@@ -6,20 +6,68 @@
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import type { ListeningPracticeGrade } from "../../../../src/contracts/listeningPractice.contract";
 
 export const DATA_ROOT = "/Users/bagsoseon/todays-math-data";
-export const ORIGINAL_DIR = path.join(
-  DATA_ROOT,
-  "listening-originals",
-  "중2",
-  "2026-2",
-);
-export const VARIANT_ROOT = path.join(
-  DATA_ROOT,
-  "listening-variants",
-  "중2",
-  "2026-2",
-);
+
+/** 학년 표기(폴더 이름 · `--grade` 값) → 계약의 학년 값. */
+export const GRADE_CODES = {
+  중1: "middle1",
+  중2: "middle2",
+  중3: "middle3",
+  고1: "high1",
+  고2: "high2",
+  고3: "high3",
+} as const satisfies Record<string, ListeningPracticeGrade>;
+export type GradeKo = keyof typeof GRADE_CODES;
+export const GRADES = Object.keys(GRADE_CODES) as GradeKo[];
+
+/** 회차 하나 — `--grade 고1 --round 2025-1`. 계약이 받는 해(2025 · 2026) · 회(1 · 2)만. */
+export interface RoundRef {
+  grade: GradeKo;
+  year: 2025 | 2026;
+  round: 1 | 2;
+}
+
+const ROUND_PATTERN = /^(2025|2026)-([12])$/;
+const ROUND_USAGE =
+  "--grade 중1|중2|중3|고1|고2|고3 --round 2025-1|2025-2|2026-1|2026-2";
+
+/** 학년 · 회차 글을 읽는다 — 기본값은 없다. 빠지거나 틀리면 거절한다. */
+export function parseRoundRef(
+  grade: string | null | undefined,
+  round: string | null | undefined,
+): RoundRef {
+  if (!grade || !round) throw new Error(`학년 · 회차를 주세요: ${ROUND_USAGE}`);
+  if (!(grade in GRADE_CODES))
+    throw new Error(`모르는 학년 «${grade}» — ${ROUND_USAGE}`);
+  const match = ROUND_PATTERN.exec(round);
+  if (!match) throw new Error(`모르는 회차 «${round}» — ${ROUND_USAGE}`);
+  return {
+    grade: grade as GradeKo,
+    year: Number(match[1]) as RoundRef["year"],
+    round: Number(match[2]) as RoundRef["round"],
+  };
+}
+
+/** 명령줄의 `--grade` · `--round` — 모든 명령이 같은 인자를 받는다. */
+export const roundFromArgs = (argv = process.argv): RoundRef =>
+  parseRoundRef(argValue("--grade", argv), argValue("--round", argv));
+
+/** 폴더 이름 «2025-1». */
+export const roundName = (ref: RoundRef) => `${ref.year}-${ref.round}`;
+/** 화면 · 보고용 «고1 2025-1». */
+export const roundLabel = (ref: RoundRef) => `${ref.grade} ${roundName(ref)}`;
+export const gradeCode = (ref: RoundRef): ListeningPracticeGrade =>
+  GRADE_CODES[ref.grade];
+
+/** 원본(읽기만): `listening-originals/{학년}/{해-회}/`. */
+export const originalDir = (ref: RoundRef) =>
+  path.join(DATA_ROOT, "listening-originals", ref.grade, roundName(ref));
+/** 만든 것: `listening-variants/{학년}/{해-회}/`. */
+export const variantRoot = (ref: RoundRef) =>
+  path.join(DATA_ROOT, "listening-variants", ref.grade, roundName(ref));
+
 export const LEVELS = ["low", "mid", "high"] as const;
 export type VariantLevel = (typeof LEVELS)[number];
 export const LEVEL_LABELS: Record<VariantLevel, string> = {
@@ -27,13 +75,23 @@ export const LEVEL_LABELS: Record<VariantLevel, string> = {
   mid: "중",
   high: "상",
 };
-export const levelDir = (level: VariantLevel) => path.join(VARIANT_ROOT, level);
+export const levelDir = (ref: RoundRef, level: VariantLevel) =>
+  path.join(variantRoot(ref), level);
 /** 합성 조각 캐시 — 같은 글 · 목소리 · 설정이면 다시 사지 않는다. */
-export const CLIP_CACHE_DIR = path.join(VARIANT_ROOT, "_clip-cache");
-export const ORIGINAL_STRUCTURE_DIR = path.join(
-  VARIANT_ROOT,
-  "_original-structure",
-);
+export const clipCacheDir = (ref: RoundRef) =>
+  path.join(variantRoot(ref), "_clip-cache");
+export const originalStructureDir = (ref: RoundRef) =>
+  path.join(variantRoot(ref), "_original-structure");
+/** 회차와 무관한 것(시작 신호음 파일). */
+export const SHARED_DIR = path.join(DATA_ROOT, "listening-variants", "_shared");
+
+/** `--level low|mid|high` — 빠지거나 틀리면 거절. */
+export function levelFromArgs(argv = process.argv): VariantLevel {
+  const level = argValue("--level", argv) as VariantLevel | null;
+  if (!level || !LEVELS.includes(level))
+    throw new Error("--level low|mid|high 를 주세요.");
+  return level;
+}
 export const NGSL_FORMS_CSV = path.join(
   DATA_ROOT,
   "wordlists",

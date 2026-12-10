@@ -5,8 +5,8 @@
  * 있다(2026-12-10 하 세트 첫 합성 — 조각 165개 가운데 17개). 문항 단위 전사는 그런 조각 뒤에서 받아 적기를
  * 멈춰 버려(2번 · 15번) 어느 문장이 탈인지 못 가린다 — 그래서 조각 단위로 본다.
  *
- *   npx tsx scripts/listening-practice/variants/qa-clips.ts --level low                 # 계획(값 어림)
- *   npx tsx scripts/listening-practice/variants/qa-clips.ts --level low --yes [--max-takes 4]
+ *   npx tsx scripts/listening-practice/variants/qa-clips.ts --grade 중2 --round 2026-2 --level low                 # 계획(값 어림)
+ *   npx tsx scripts/listening-practice/variants/qa-clips.ts --grade 중2 --round 2026-2 --level low --yes [--max-takes 4]
  *
  * 흠의 기준(`clipVerdict`): 영어 — 더함 + 빠짐 2낱말 이상 · 수 · 이름이 틀리게 들림 · 안쪽 멈춤 0.9초 넘음.
  * 한국어 안내 — 글자 오류율 10% 넘음 · 안쪽 멈춤 1.2초 넘음. 흠이면 다음 녹음을 사서 다시 보고,
@@ -18,16 +18,17 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
-  CLIP_CACHE_DIR,
-  LEVELS,
+  clipCacheDir,
   NGSL_FORMS_CSV,
   NGSL_STATS_CSV,
   OPENAI_ENV_FILE,
   argValue,
   hasYes,
   levelDir,
+  levelFromArgs,
+  roundFromArgs,
+  roundLabel,
   readKeyFromFile,
-  type VariantLevel,
 } from "./lib/paths";
 import { speechRequests } from "./synthesize";
 import { mapLimit, speechPcm, transcribe } from "./lib/openai";
@@ -115,14 +116,13 @@ function pcmToMp3(pcm: Int16Array): Buffer {
 }
 
 async function main() {
-  const level = argValue("--level") as VariantLevel | null;
-  if (!level || !LEVELS.includes(level))
-    throw new Error("--level low|mid|high");
+  const ref = roundFromArgs();
+  const level = levelFromArgs();
   const yes = hasYes();
   const maxTakes = Number(argValue("--max-takes") ?? 4);
-  const dir = levelDir(level);
+  const dir = levelDir(ref, level);
   const transcriptDir = path.join(dir, "clip-transcripts");
-  const { source, requests } = speechRequests(level);
+  const { source, requests } = speechRequests(ref, level);
   const list = parseNgsl(
     readFileSync(NGSL_FORMS_CSV, "utf8"),
     readFileSync(NGSL_STATS_CSV, "utf8"),
@@ -171,7 +171,7 @@ async function main() {
   // 빠르기의 기준 — 첫 녹음(캐시)의 초당 글자 중앙값을 영어 말 · 한국어 안내로 따로.
   const firstPace = new Map<string, number>();
   for (const { clip, request } of requests) {
-    const audio = await speechPcm(request, CLIP_CACHE_DIR, null, 0);
+    const audio = await speechPcm(request, clipCacheDir(ref), null, 0);
     if (!audio) continue;
     const view = new Int16Array(
       audio.pcm.buffer,
@@ -217,7 +217,7 @@ async function main() {
         defects: string[];
       }[] = [];
       for (let take = startTake; take <= maxTakes; take++) {
-        const audio = await speechPcm(request, CLIP_CACHE_DIR, key, take);
+        const audio = await speechPcm(request, clipCacheDir(ref), key, take);
         if (!audio) {
           plan.missingClips++;
           return null;
@@ -325,7 +325,7 @@ async function main() {
       if (nameOnly) {
         const audio = (await speechPcm(
           request,
-          CLIP_CACHE_DIR,
+          clipCacheDir(ref),
           null,
           best.take,
         ))!;
@@ -395,7 +395,7 @@ async function main() {
 
   if (plan.missingClips || plan.missingTranscripts) {
     console.log(
-      `[${level}] 조각 ${requests.length}개 — 녹음 없는 것 ${plan.missingClips}개(먼저 synthesize.ts) · 전사 없는 것 ${plan.missingTranscripts}개` +
+      `[${roundLabel(ref)} ${level}] 조각 ${requests.length}개 — 녹음 없는 것 ${plan.missingClips}개(먼저 synthesize.ts) · 전사 없는 것 ${plan.missingTranscripts}개` +
         ` · 전사 어림 ${(plan.transcribeSeconds / 60).toFixed(1)}분 ≈ US$${((plan.transcribeSeconds / 60) * OPENAI_TRANSCRIBE_USD_PER_MINUTE).toFixed(3)}` +
         ` (흠 있는 조각을 다시 사는 값은 따로 — 조각마다 많아야 ${maxTakes}번)`,
     );
@@ -457,7 +457,7 @@ async function main() {
     `${JSON.stringify(report, null, 2)}\n`,
   );
   console.log(
-    `[${level}] 조각 ${done.length}개 · 첫 녹음에 흠 ${firstTakeDefective.length}개 · 다시 녹음을 고른 것 ${Object.keys(retakes).length}개` +
+    `[${roundLabel(ref)} ${level}] 조각 ${done.length}개 · 첫 녹음에 흠 ${firstTakeDefective.length}개 · 다시 녹음을 고른 것 ${Object.keys(retakes).length}개` +
       ` · 끝까지 흠 ${stillDefective.length}개(이름 표기 차이 ${spellingOnly.length}개 따로) · 이번에 든 값 ≈ US$${usd.toFixed(3)} · ${report.wallSeconds}초`,
   );
   for (const r of firstTakeDefective)

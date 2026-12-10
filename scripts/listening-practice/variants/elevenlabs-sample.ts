@@ -2,11 +2,13 @@
  * ElevenLabs 견줌 — **같은 두 문항만**(중 세트 10번 독백 · 13번 대화) 같은 방식(문장 하나씩 합성 → 같은 쉼으로 잇기)으로
  * 만들어 OpenAI 판과 나란히 둔다. 두 판 모두 같은 전사 모델로 받아 적어 낱말 오류율을 견준다.
  *
- *   npx tsx scripts/listening-practice/variants/elevenlabs-sample.ts            # 계획(글자 수 · 값)
- *   npx tsx scripts/listening-practice/variants/elevenlabs-sample.ts --yes      # 합성 + 전사(값 듦)
+ *   npx tsx scripts/listening-practice/variants/elevenlabs-sample.ts --grade 중2 --round 2026-2            # 계획(글자 수 · 값)
+ *   npx tsx scripts/listening-practice/variants/elevenlabs-sample.ts --grade 중2 --round 2026-2 --yes      # 합성 + 전사(값 듦)
+ *
+ * 엔진은 OpenAI 로 정해졌다(원장님 2026-12-11) — 이 도구는 시범의 견줌 기록을 다시 낼 때만 쓴다.
  *
  * 키: `ELEVENLABS_API_KEY` 는 at-lec 의 `.env.local` 에서 **읽기만** 한다(그 폴더의 다른 것은 만지지 않는다).
- * 내는 것(저장소 밖): `listening-variants/중2/2026-2/compare/` — `openai-q10.mp3` · `elevenlabs-q10.mp3` · … · `compare.json`.
+ * 내는 것(저장소 밖): `listening-variants/{학년}/{해-회}/compare/` — `openai-q10.mp3` · `elevenlabs-q10.mp3` · … · `compare.json`.
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -17,10 +19,12 @@ import {
   NGSL_FORMS_CSV,
   NGSL_STATS_CSV,
   OPENAI_ENV_FILE,
-  VARIANT_ROOT,
   hasYes,
   levelDir,
   readKeyFromFile,
+  roundFromArgs,
+  variantRoot,
+  type RoundRef,
 } from "./lib/paths";
 import { speechRequests } from "./synthesize";
 import { transcribe, withRetry } from "./lib/openai";
@@ -42,8 +46,7 @@ import type { CastMember } from "./lib/source";
 export const COMPARE_LEVEL = "mid" as const;
 export const COMPARE_ITEMS = [10, 13] as const;
 export const ELEVENLABS_MODEL = "eleven_multilingual_v2";
-const COMPARE_DIR = path.join(VARIANT_ROOT, "compare");
-const CACHE_DIR = path.join(COMPARE_DIR, "_eleven-cache");
+const compareDir = (ref: RoundRef) => path.join(variantRoot(ref), "compare");
 
 interface ElevenVoice {
   voice_id: string;
@@ -158,6 +161,7 @@ function cutMp3(file: string, startMs: number, endMs: number): Buffer {
 }
 
 async function elevenSpeech(
+  cacheDir: string,
   key: string | null,
   voiceId: string,
   text: string,
@@ -177,7 +181,7 @@ async function elevenSpeech(
   const hash = createHash("sha256")
     .update(JSON.stringify({ voiceId, body }))
     .digest("hex");
-  const file = path.join(CACHE_DIR, `${hash}.mp3`);
+  const file = path.join(cacheDir, `${hash}.mp3`);
   if (existsSync(file)) return readFileSync(file);
   if (!key) return null;
   const audio = await withRetry(`eleven ${text.slice(0, 30)}`, async () => {
@@ -200,7 +204,7 @@ async function elevenSpeech(
       );
     return Buffer.from(await response.arrayBuffer());
   });
-  mkdirSync(CACHE_DIR, { recursive: true });
+  mkdirSync(cacheDir, { recursive: true });
   writeFileSync(file, audio);
   writeFileSync(
     file.replace(/\.mp3$/, ".json"),
@@ -210,8 +214,10 @@ async function elevenSpeech(
 }
 
 async function main() {
+  const ref = roundFromArgs();
+  const COMPARE_DIR = compareDir(ref);
   const yes = hasYes();
-  const { source } = speechRequests(COMPARE_LEVEL);
+  const { source } = speechRequests(ref, COMPARE_LEVEL);
   const items = source.items.filter((item) =>
     (COMPARE_ITEMS as readonly number[]).includes(item.number),
   );
@@ -243,12 +249,18 @@ async function main() {
   );
 
   const timeline = JSON.parse(
-    readFileSync(path.join(levelDir(COMPARE_LEVEL), "timeline.json"), "utf8"),
+    readFileSync(
+      path.join(levelDir(ref, COMPARE_LEVEL), "timeline.json"),
+      "utf8",
+    ),
   ) as {
     spans: { number: number; dialogueStartMs: number; dialogueEndMs: number }[];
   };
   const synthesis = JSON.parse(
-    readFileSync(path.join(levelDir(COMPARE_LEVEL), "synthesis.json"), "utf8"),
+    readFileSync(
+      path.join(levelDir(ref, COMPARE_LEVEL), "synthesis.json"),
+      "utf8",
+    ),
   ) as {
     voices: Record<string, string>;
   };
@@ -269,6 +281,7 @@ async function main() {
     for (const [index, line] of item.lines.entries()) {
       const role = source.cast[line.who].role;
       const audio = await elevenSpeech(
+        path.join(COMPARE_DIR, "_eleven-cache"),
         elevenKey,
         voices[role].voice_id,
         line.en,
@@ -291,7 +304,7 @@ async function main() {
     encodeMp3(total, elevenFile);
     const span = timeline.spans.find((s) => s.number === item.number)!;
     const openaiAudio = cutMp3(
-      path.join(levelDir(COMPARE_LEVEL), "audio.mp3"),
+      path.join(levelDir(ref, COMPARE_LEVEL), "audio.mp3"),
       span.dialogueStartMs - 150,
       span.dialogueEndMs + 250,
     );

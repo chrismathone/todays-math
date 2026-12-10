@@ -4,12 +4,17 @@
  * 짜임은 원본 음원에서 잰 것을 따른다(`measure-original.ts --analyze`, 2026-12-10):
  *   처음 안내 → «이제 시작하겠습니다» → 문항마다 [«N번 + 발문»(한국어 목소리) → 1.0초 → 대화(한 번만)
  *   → 답 쓰는 시간 13초] → 끝맺음 안내. 19 · 20 은 묶음 안내 뒤에 «19번» 을 다시 읽는다.
- * 원본의 시그널 음악(처음 15초 · 14초 · 끝)은 우리 음원에 없다 — 그 자리는 짧은 쉼이다.
+ * 원본의 시그널 음악(처음 15초 · 14초 · 끝)은 쓰지 않는다. 맨 앞(시작 시그널 자리)에만 우리가 만든 차임을 넣는다
+ * (`startSignal` — 원장님 2026-12-11 «시작 신호음만», 소리는 `chime.ts`). 나머지 자리는 짧은 쉼이다.
+ * 한 담화 두 문항(고2 · 고3 【19-20】, 고3 2025-1 원본에서 잼): 묶음 안내 → 담화(한 번) → «19번 + 발문» → 답 시간
+ *   → «20번 + 발문» → 답 시간.
+ * 학년마다 원본의 답 쓰는 시간은 12.6 ~ 13.3초(중1 · 중2 · 고1 잰 값)라 한 값(13초)을 쓴다.
  *
  * 시각은 표본 수로 센다(24kHz → 1ms = 24표본) — 조각 길이가 정확하면 문장 구간도 정확하다.
  */
 import type { VariantSource } from "./source";
 import { spokenItemNumbers } from "./korean";
+import type { GradeKo } from "./paths";
 
 export const SAMPLE_RATE = 24_000;
 export const SAMPLES_PER_MS = SAMPLE_RATE / 1000;
@@ -45,12 +50,25 @@ export interface SilenceStep {
   kind: "silence";
   ms: number;
 }
-export type PlanStep = ClipStep | SilenceStep;
+/** 시작 신호음(우리 차임) — 표본 수만 차례표에 둔다. */
+export interface SignalStep {
+  kind: "signal";
+  samples: number;
+}
+export type PlanStep = ClipStep | SilenceStep | SignalStep;
 
 export const LEVEL_NAMES_KO = { low: "하", mid: "중", high: "상" } as const;
 
-export function introText(level: VariantSource["level"]): string {
-  return `지금부터 오늘의 영어 듣기 연습, 중학교 2학년 ${LEVEL_NAMES_KO[level]} 단계를 시작하겠습니다. 대화와 담화는 한 번씩만 나옵니다. 잘 듣고 알맞은 답을 고르세요.`;
+/** «중학교 2학년» · «고등학교 1학년». */
+export function schoolYearText(grade: GradeKo): string {
+  return `${grade.startsWith("고") ? "고등학교" : "중학교"} ${grade.slice(1)}학년`;
+}
+
+export function introText(
+  level: VariantSource["level"],
+  grade: GradeKo,
+): string {
+  return `지금부터 오늘의 영어 듣기 연습, ${schoolYearText(grade)} ${LEVEL_NAMES_KO[level]} 단계를 시작하겠습니다. 대화와 담화는 한 번씩만 나옵니다. 잘 듣고 알맞은 답을 고르세요.`;
 }
 export const START_TEXT = "이제 시작하겠습니다.";
 export const OUTRO_TEXT =
@@ -65,11 +83,24 @@ export function promptText(
   return `${item.number}번. ${item.stemSpokenKo ?? item.stemKo}`;
 }
 
-/** 묶음 안내를 받은 문항과 그 묶음의 나머지(같은 발문)를 가린다. */
+/** 담화를 다른 문항과 같이 쓰는 앞 문항(`sharedWith` 가 가리키는 번호). */
+export function passageNumbers(source: VariantSource): Set<number> {
+  return new Set(
+    source.items.flatMap((item) =>
+      item.sharedWith === undefined ? [] : [item.sharedWith],
+    ),
+  );
+}
+
+/**
+ * 묶음 안내를 받은 문항과 그 묶음의 나머지(같은 발문)를 가린다 — 이 문항들은 번호만 읽는다.
+ * 한 담화 두 문항은 문항마다 발문이 달라 담화 뒤에 발문을 다 읽는다(여기에 넣지 않는다).
+ */
 export function sharedStemNumbers(source: VariantSource): Set<number> {
   const shared = new Set<number>();
+  const passages = passageNumbers(source);
   source.items.forEach((item, position) => {
-    if (!item.groupIntroKo) return;
+    if (!item.groupIntroKo || passages.has(item.number)) return;
     shared.add(item.number);
     for (const next of source.items.slice(position + 1)) {
       if (next.groupIntroKo || next.stemKo !== item.stemKo) break;
@@ -79,32 +110,37 @@ export function sharedStemNumbers(source: VariantSource): Set<number> {
   return shared;
 }
 
-export function planSetAudio(source: VariantSource): PlanStep[] {
+export interface PlanOptions {
+  /** 처음 안내의 학년(기본 중2 — 시험용). 명령은 늘 `--grade` 로 준다. */
+  grade?: GradeKo;
+  /** 맨 앞 시작 신호음과 그 뒤 쉼. */
+  startSignal?: { samples: number; gapMs: number };
+}
+
+export function planSetAudio(
+  source: VariantSource,
+  options: PlanOptions = {},
+): PlanStep[] {
   const steps: PlanStep[] = [];
   const clip = (step: Omit<ClipStep, "kind">) =>
     steps.push({ kind: "clip", ...step });
   const silence = (ms: number) => steps.push({ kind: "silence", ms });
+  if (options.startSignal) {
+    steps.push({ kind: "signal", samples: options.startSignal.samples });
+    silence(options.startSignal.gapMs);
+  }
   clip({
     clipId: "intro",
     role: "intro",
-    text: introText(source.level),
+    text: introText(source.level, options.grade ?? "중2"),
     narrator: true,
   });
   silence(ORIGINAL_TIMING.afterIntroMs);
   clip({ clipId: "start", role: "start", text: START_TEXT, narrator: true });
   silence(ORIGINAL_TIMING.afterStartMs);
   const shared = sharedStemNumbers(source);
-  source.items.forEach((item) => {
-    if (item.groupIntroKo) {
-      clip({
-        clipId: `q${item.number}-group`,
-        role: "group",
-        text: spokenItemNumbers(item.groupIntroKo),
-        narrator: true,
-        itemNumber: item.number,
-      });
-      silence(ORIGINAL_TIMING.afterGroupIntroMs);
-    }
+  const passages = passageNumbers(source);
+  const prompt = (item: VariantSource["items"][number]) =>
     clip({
       clipId: `q${item.number}-prompt`,
       role: "prompt",
@@ -112,7 +148,7 @@ export function planSetAudio(source: VariantSource): PlanStep[] {
       narrator: true,
       itemNumber: item.number,
     });
-    silence(ORIGINAL_TIMING.promptToDialogueMs);
+  const dialogue = (item: VariantSource["items"][number]) =>
     item.lines.forEach((line, index) => {
       if (index > 0) silence(source.turnPauseMs);
       clip({
@@ -125,6 +161,42 @@ export function planSetAudio(source: VariantSource): PlanStep[] {
         lineIndex: index,
       });
     });
+  source.items.forEach((item) => {
+    // 한 담화 두 문항의 뒤 문항: 담화는 이미 나왔다 — 발문 → 답 시간.
+    if (item.sharedWith !== undefined) {
+      prompt(item);
+      silence(ORIGINAL_TIMING.answerGapMs);
+      return;
+    }
+    // 한 담화 두 문항의 앞 문항: 묶음 안내 → 담화 → 발문 → 답 시간.
+    if (passages.has(item.number)) {
+      clip({
+        clipId: `q${item.number}-group`,
+        role: "group",
+        text: spokenItemNumbers(item.groupIntroKo!),
+        narrator: true,
+        itemNumber: item.number,
+      });
+      silence(ORIGINAL_TIMING.afterGroupIntroMs);
+      dialogue(item);
+      silence(ORIGINAL_TIMING.promptToDialogueMs);
+      prompt(item);
+      silence(ORIGINAL_TIMING.answerGapMs);
+      return;
+    }
+    if (item.groupIntroKo) {
+      clip({
+        clipId: `q${item.number}-group`,
+        role: "group",
+        text: spokenItemNumbers(item.groupIntroKo),
+        narrator: true,
+        itemNumber: item.number,
+      });
+      silence(ORIGINAL_TIMING.afterGroupIntroMs);
+    }
+    prompt(item);
+    silence(ORIGINAL_TIMING.promptToDialogueMs);
+    dialogue(item);
     silence(ORIGINAL_TIMING.answerGapMs);
   });
   clip({ clipId: "outro", role: "outro", text: OUTRO_TEXT, narrator: true });
@@ -138,6 +210,8 @@ export interface PlacedClip extends ClipStep {
 }
 export interface Timeline {
   clips: PlacedClip[];
+  /** 시작 신호음 자리. */
+  signals: { startSample: number; endSample: number }[];
   totalSamples: number;
 }
 
@@ -148,9 +222,15 @@ export function placeTimeline(
 ): Timeline {
   let cursor = 0;
   const clips: PlacedClip[] = [];
+  const signals: Timeline["signals"] = [];
   for (const step of steps) {
     if (step.kind === "silence") {
       cursor += Math.round(step.ms * SAMPLES_PER_MS);
+      continue;
+    }
+    if (step.kind === "signal") {
+      signals.push({ startSample: cursor, endSample: cursor + step.samples });
+      cursor += step.samples;
       continue;
     }
     const length = clipSamples(step.clipId);
@@ -159,7 +239,7 @@ export function placeTimeline(
     clips.push({ ...step, startSample: cursor, endSample: cursor + length });
     cursor += length;
   }
-  return { clips, totalSamples: cursor };
+  return { clips, signals, totalSamples: cursor };
 }
 
 export const samplesToMs = (samples: number) =>
@@ -175,8 +255,14 @@ export interface ItemSpan {
   sentences: { lineIndex: number; startMs: number; endMs: number }[];
 }
 
-/** 문항 음원 구간: 묶음 안내(있으면) 또는 «N번» 시작 → 마지막 말 끝 + 꼬리. */
-export function itemSpans(timeline: Timeline): ItemSpan[] {
+/**
+ * 문항 음원 구간: 묶음 안내(있으면) 또는 «N번» 시작 → 마지막 말 끝 + 꼬리.
+ * 한 담화 두 문항의 뒤 문항(`sharedWith` — 뒤 번호 → 앞 번호)은 앞 문항의 구간을 그대로 쓴다.
+ */
+export function itemSpans(
+  timeline: Timeline,
+  sharedWith: Map<number, number> = new Map(),
+): ItemSpan[] {
   const byItem = new Map<number, PlacedClip[]>();
   for (const clip of timeline.clips) {
     if (clip.itemNumber === undefined) continue;
@@ -185,7 +271,8 @@ export function itemSpans(timeline: Timeline): ItemSpan[] {
     byItem.set(clip.itemNumber, list);
   }
   const numbers = [...byItem.keys()].sort((a, b) => a - b);
-  return numbers.map((number, position) => {
+  const spans = numbers.map((number, position) => {
+    if (sharedWith.has(number)) return null;
     const clips = byItem.get(number)!;
     const lines = clips.filter((clip) => clip.role === "line");
     if (!lines.length) throw new Error(`${number}번에 대화가 없습니다.`);
@@ -209,6 +296,23 @@ export function itemSpans(timeline: Timeline): ItemSpan[] {
         startMs: samplesToMs(line.startSample),
         endMs: samplesToMs(line.endSample),
       })),
+    };
+  });
+  const byNumber = new Map(
+    spans.flatMap((span) => (span ? [[span.number, span]] : [])),
+  );
+  return numbers.map((number, position) => {
+    const own = spans[position];
+    if (own) return own;
+    const passage = byNumber.get(sharedWith.get(number)!);
+    if (!passage)
+      throw new Error(
+        `${number}번이 가리키는 담화(${sharedWith.get(number)}번)가 없습니다.`,
+      );
+    return {
+      ...passage,
+      number,
+      sentences: passage.sentences.map((s) => ({ ...s })),
     };
   });
 }

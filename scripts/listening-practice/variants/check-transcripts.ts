@@ -3,8 +3,8 @@
  * 틀리게 들린 수 · 이름 · 그 문장, 그리고 한국어 발문의 글자 오류율(CER).
  * 전사 없이도 도는 검사: 조각 안의 긴 멈춤(0.9초 넘게)과 말 빠르기 이상(중앙값의 0.55배 밑 · 1.6배 위).
  *
- *   npx tsx scripts/listening-practice/variants/check-transcripts.ts --level low          # 전사 없는 검사 + 값 계획
- *   npx tsx scripts/listening-practice/variants/check-transcripts.ts --level low --yes    # 전사(값 듦)
+ *   npx tsx scripts/listening-practice/variants/check-transcripts.ts --grade 중2 --round 2026-2 --level low          # 전사 없는 검사 + 값 계획
+ *   npx tsx scripts/listening-practice/variants/check-transcripts.ts --grade 중2 --round 2026-2 --level low --yes    # 전사(값 듦)
  *
  * 전사는 `{level}/transcripts/` 에 받아 둔다(같은 소리면 다시 사지 않는다).
  * 결과: `{level}/transcript-check.json`. 전사 모델은 원고를 미리 알려 주지 않는다(prompt 없음) — 이름을 맞혀 주지 않으려고.
@@ -14,16 +14,16 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
-  CLIP_CACHE_DIR,
-  LEVELS,
+  clipCacheDir,
   NGSL_FORMS_CSV,
   NGSL_STATS_CSV,
   OPENAI_ENV_FILE,
-  argValue,
   hasYes,
   levelDir,
+  levelFromArgs,
+  roundFromArgs,
+  roundLabel,
   readKeyFromFile,
-  type VariantLevel,
 } from "./lib/paths";
 import { speechRequests } from "./synthesize";
 import { speechPcm, transcribe, mapLimit } from "./lib/openai";
@@ -129,20 +129,19 @@ export const FALLBACK_TRANSCRIBE_MODEL = "gpt-4o-mini-transcribe";
 export const FALLBACK_TRANSCRIBE_USD_PER_MINUTE = 0.003;
 
 async function main() {
-  const level = argValue("--level") as VariantLevel | null;
-  if (!level || !LEVELS.includes(level))
-    throw new Error("--level low|mid|high");
+  const ref = roundFromArgs();
+  const level = levelFromArgs();
   const yes = hasYes();
-  const dir = levelDir(level);
+  const dir = levelDir(ref, level);
   const audioFile = path.join(dir, "audio.mp3");
   if (!existsSync(audioFile))
     throw new Error(
-      `음원이 없습니다 — 먼저 synthesize.ts --level ${level} --yes`,
+      `음원이 없습니다 — 먼저 synthesize.ts --grade … --round … --level ${level} --yes`,
     );
   const timeline = JSON.parse(
     readFileSync(path.join(dir, "timeline.json"), "utf8"),
   ) as TimelineFile;
-  const { source, requests } = speechRequests(level);
+  const { source, requests } = speechRequests(ref, level);
   const requestById = new Map(
     requests.map((entry) => [entry.clip.clipId, entry]),
   );
@@ -165,7 +164,7 @@ async function main() {
       );
     const cached = await speechPcm(
       entry.request,
-      CLIP_CACHE_DIR,
+      clipCacheDir(ref),
       null,
       entry.take,
     );
@@ -213,15 +212,24 @@ async function main() {
         c.itemNumber === item.number &&
         (c.role === "prompt" || c.role === "group"),
     );
+    // 한 담화 두 문항의 뒤 문항은 말이 없다 — 담화는 앞 문항에서 한 번 받아 적는다.
+    const dialogue = lines.length
+      ? [
+          {
+            kind: "dialogue" as const,
+            itemNumber: item.number,
+            label: `q${String(item.number).padStart(2, "0")}-dialogue`,
+            startMs: Math.max(0, lines[0].startMs - 150),
+            endMs: Math.min(
+              timeline.totalMs,
+              lines[lines.length - 1].endMs + 250,
+            ),
+            language: "en",
+          },
+        ]
+      : [];
     return [
-      {
-        kind: "dialogue" as const,
-        itemNumber: item.number,
-        label: `q${String(item.number).padStart(2, "0")}-dialogue`,
-        startMs: Math.max(0, lines[0].startMs - 150),
-        endMs: Math.min(timeline.totalMs, lines[lines.length - 1].endMs + 250),
-        language: "en",
-      },
+      ...dialogue,
       ...prompts.map((c) => ({
         kind: "prompt" as const,
         itemNumber: item.number,
@@ -252,7 +260,7 @@ async function main() {
   const missing = texts.filter((t) => t === null).length;
 
   console.log(
-    `[${level}] 전사 없는 검사: 조각 ${clipStats.length}개 · 말 빠르기 중앙값 ${medianCps.toFixed(1)}자/초`,
+    `[${roundLabel(ref)} ${level}] 전사 없는 검사: 조각 ${clipStats.length}개 · 말 빠르기 중앙값 ${medianCps.toFixed(1)}자/초`,
   );
   for (const c of flaggedClips)
     console.log(
@@ -260,7 +268,7 @@ async function main() {
     );
   if (missing) {
     console.log(
-      `[${level}] 전사 단위 ${units.length}개(${minutes.toFixed(1)}분) 가운데 받아 둔 것 없는 ${missing}개 · 어림 값 US$${estimatedUsd.toFixed(3)} (${OPENAI_TRANSCRIBE_MODEL})`,
+      `[${roundLabel(ref)} ${level}] 전사 단위 ${units.length}개(${minutes.toFixed(1)}분) 가운데 받아 둔 것 없는 ${missing}개 · 어림 값 US$${estimatedUsd.toFixed(3)} (${OPENAI_TRANSCRIBE_MODEL})`,
     );
     console.log("계획만 출력했습니다. 전사하려면 --yes 를 붙이세요.");
     return;
@@ -272,7 +280,7 @@ async function main() {
   );
   let fallbackSeconds = 0;
   const items = [];
-  for (const item of source.items) {
+  for (const item of source.items.filter((i) => i.lines.length)) {
     const lines = item.lines.map((line) => line.en);
     const names = [...nameTokens(lines, list)].flatMap((name) =>
       werTokens(name),
@@ -409,7 +417,7 @@ async function main() {
   );
 
   console.log(
-    `[${level}] 세트 WER ${(report.setWer * 100).toFixed(1)}% · 틀리게 들린 수 · 이름 ${report.criticalMisses}곳 · 발문 CER ${(report.promptCer * 100).toFixed(1)}% · 전사 ${minutes.toFixed(1)}분 ≈ US$${estimatedUsd.toFixed(3)}`,
+    `[${roundLabel(ref)} ${level}] 세트 WER ${(report.setWer * 100).toFixed(1)}% · 틀리게 들린 수 · 이름 ${report.criticalMisses}곳 · 발문 CER ${(report.promptCer * 100).toFixed(1)}% · 전사 ${minutes.toFixed(1)}분 ≈ US$${estimatedUsd.toFixed(3)}`,
   );
   if (report.fallback.items.length)
     console.log(

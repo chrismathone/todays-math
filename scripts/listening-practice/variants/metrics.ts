@@ -1,8 +1,10 @@
 /**
  * 세 세트의 결정적 검사 — 원본과의 겹침 · 난이도 사다리 · 정답 분포 · 원고 꼴.
  *
- *   npx tsx scripts/listening-practice/variants/metrics.ts            # 표를 찍고 `metrics.json` 을 쓴다
- *   npx tsx scripts/listening-practice/variants/metrics.ts --strict   # 기준을 넘으면 실패(종료 코드 1)
+ *   npx tsx scripts/listening-practice/variants/metrics.ts --grade 고1 --round 2025-1            # 표를 찍고 `metrics.json` 을 쓴다
+ *   npx tsx scripts/listening-practice/variants/metrics.ts --grade 고1 --round 2025-1 --strict   # 기준을 넘으면 실패(종료 코드 1)
+ *
+ * 한 담화 두 문항(`sharedWith`)은 담화를 한 번만 센다(원본도 담화를 앞 번호에 둔다 — `parseOriginalScript`).
  *
  * 원본 대본은 PDF 에서 그 자리에서 읽는다(파일로 남기지 않는다). 겹친 4-gram 글은 저장소 밖
  * `metrics.json` 에만 두고, 화면 · 보고서에는 수치만 낸다.
@@ -16,10 +18,13 @@ import {
   NGSL_FORMS_CSV,
   NGSL_STATS_CSV,
   KR_VOCAB_PDF,
-  ORIGINAL_DIR,
-  ORIGINAL_STRUCTURE_DIR,
-  VARIANT_ROOT,
   levelDir,
+  originalDir,
+  originalStructureDir,
+  roundFromArgs,
+  roundLabel,
+  variantRoot,
+  type RoundRef,
   type VariantLevel,
 } from "./lib/paths";
 import { readOriginalScriptPdf } from "./lib/originalScript";
@@ -32,7 +37,12 @@ import {
   type ItemText,
   type LadderRow,
 } from "./lib/metrics";
-import { variantSourceSchema, type VariantSource } from "./lib/source";
+import {
+  sharedWithMap,
+  spokenItemTexts,
+  variantSourceSchema,
+  type VariantSource,
+} from "./lib/source";
 import {
   answerDistribution,
   isAnswerBalanced,
@@ -61,10 +71,10 @@ export const THRESHOLDS = {
 };
 
 /** 원본 정답 차례 — 정답 PDF 에서 읽는다. */
-function originalAnswers(): number[] {
+function originalAnswers(ref: RoundRef): number[] {
   const text = execFileSync("pdftotext", [
     "-layout",
-    path.join(ORIGINAL_DIR, "answer.pdf"),
+    path.join(originalDir(ref), "answer.pdf"),
     "-",
   ]).toString("utf8");
   const circled = "①②③④⑤";
@@ -74,8 +84,8 @@ function originalAnswers(): number[] {
   return Array.from({ length: 20 }, (_, i) => answers.get(i + 1) ?? 0);
 }
 
-function loadSource(level: VariantLevel): VariantSource | null {
-  const file = path.join(levelDir(level), "source.json");
+function loadSource(ref: RoundRef, level: VariantLevel): VariantSource | null {
+  const file = path.join(levelDir(ref, level), "source.json");
   if (!existsSync(file)) return null;
   return variantSourceSchema.parse(JSON.parse(readFileSync(file, "utf8")));
 }
@@ -90,17 +100,18 @@ interface TimelineFile {
   spans: { number: number; dialogueStartMs: number; dialogueEndMs: number }[];
 }
 
-function timingFor(level: VariantLevel, source: VariantSource) {
-  const file = path.join(levelDir(level), "timeline.json");
+function timingFor(ref: RoundRef, level: VariantLevel, source: VariantSource) {
+  const file = path.join(levelDir(ref, level), "timeline.json");
   if (!existsSync(file)) return undefined;
   const timeline = JSON.parse(readFileSync(file, "utf8")) as TimelineFile;
   const speechMs = timeline.clips
     .filter((clip) => clip.role === "line")
     .reduce((n, clip) => n + clip.endMs - clip.startMs, 0);
-  const dialogueMs = timeline.spans.reduce(
-    (n, s) => n + s.dialogueEndMs - s.dialogueStartMs,
-    0,
-  );
+  // 한 담화 두 문항의 뒤 문항은 앞 문항과 같은 구간이다 — 한 번만 센다.
+  const shared = sharedWithMap(source);
+  const dialogueMs = timeline.spans
+    .filter((span) => !shared.has(span.number))
+    .reduce((n, s) => n + s.dialogueEndMs - s.dialogueStartMs, 0);
   const words = source.items.reduce(
     (n, item) =>
       n + item.lines.reduce((m, line) => m + englishTokens(line.en).length, 0),
@@ -113,11 +124,29 @@ function timingFor(level: VariantLevel, source: VariantSource) {
   };
 }
 
-/** 원본의 말 속도 — whisper 낱말 시각이 믿을 만한 문항(발문 끝 → 대화 시작 ≤ 4초)만. */
-function originalTiming(original: ReturnType<typeof readOriginalScriptPdf>) {
-  const file = path.join(ORIGINAL_STRUCTURE_DIR, "structure.json");
+/**
+ * 원본의 대화 속도. 새 회차는 영어로 받아 적어 대본에 맞댄 값(`structure.json` 의 `dialogue`)을 쓴다.
+ * 시범(중2 2026-2)은 한국어 번호 · 발문 시각으로 잰 예전 값 — whisper 낱말 시각이 믿을 만한 문항(발문 끝 → 대화 시작 ≤ 4초)만.
+ */
+function originalTiming(
+  ref: RoundRef,
+  original: ReturnType<typeof readOriginalScriptPdf>,
+) {
+  const file = path.join(originalStructureDir(ref), "structure.json");
   if (!existsSync(file)) return undefined;
-  const structure = JSON.parse(readFileSync(file, "utf8")) as {
+  const parsed = JSON.parse(readFileSync(file, "utf8")) as {
+    dialogue?: { seconds: number; words: number; used: number[] };
+    items?: unknown[];
+  };
+  if (parsed.dialogue)
+    return parsed.dialogue.seconds > 0
+      ? {
+          dialogueSeconds: parsed.dialogue.seconds,
+          words: parsed.dialogue.words,
+          used: parsed.dialogue.used,
+        }
+      : undefined;
+  const structure = parsed as unknown as {
     items: {
       number: number;
       promptStart: number;
@@ -134,6 +163,7 @@ function originalTiming(original: ReturnType<typeof readOriginalScriptPdf>) {
     const next = structure.items[index + 1];
     if (
       !next ||
+      next.number !== item.number + 1 ||
       item.promptEnd === null ||
       item.promptToNextWord === null ||
       item.promptToNextWord > 4
@@ -193,6 +223,7 @@ export function numberLadder(
 }
 
 function main() {
+  const ref = roundFromArgs();
   const strict = process.argv.includes("--strict");
   const list = parseNgsl(
     readFileSync(NGSL_FORMS_CSV, "utf8"),
@@ -203,12 +234,14 @@ function main() {
       stdio: ["ignore", "pipe", "ignore"],
     }).toString("utf8"),
   );
-  const original = readOriginalScriptPdf(path.join(ORIGINAL_DIR, "script.pdf"));
+  const original = readOriginalScriptPdf(
+    path.join(originalDir(ref), "script.pdf"),
+  );
   const originalItems: ItemText[] = original.map((item) => ({
     number: item.number,
     lines: item.lines.map((line) => line.en),
   }));
-  const origTiming = originalTiming(original);
+  const origTiming = originalTiming(ref, original);
   const rows: LadderRow[] = [
     {
       ...ladderRow("원본", originalItems, list, kr),
@@ -217,23 +250,21 @@ function main() {
         : null,
     },
   ];
-  const answersOriginal = originalAnswers();
+  const answersOriginal = originalAnswers(ref);
   const itemsByLevel = new Map<VariantLevel, ItemText[]>();
   const failures: string[] = [];
   const result: Record<string, unknown> = {
+    round: roundLabel(ref),
     thresholds: THRESHOLDS,
     originalDialogueWpmItems: origTiming?.used ?? [],
   };
   for (const level of LEVELS) {
-    const source = loadSource(level);
+    const source = loadSource(ref, level);
     if (!source) continue;
-    const items: ItemText[] = source.items.map((item) => ({
-      number: item.number,
-      lines: item.lines.map((line) => line.en),
-    }));
+    const items: ItemText[] = spokenItemTexts(source);
     itemsByLevel.set(level, items);
     const overlap = overlapByItem(items, original);
-    const timing = timingFor(level, source);
+    const timing = timingFor(ref, level, source);
     rows.push(
       ladderRow(`${LEVEL_LABELS[level]}(${level})`, items, list, kr, timing),
     );
@@ -248,7 +279,7 @@ function main() {
     );
     console.log("|---:|---|---:|---:|---:|---:|");
     overlap.forEach((row) => {
-      const item = source.items[row.number - 1];
+      const item = source.items.find((i) => i.number === row.number)!;
       console.log(
         `| ${row.number} | ${item.type} | ${row.words} | ${pct(row.lengthRatio, 0)} | ${pct(row.sameNumber4gram)} | ${pct(row.wholeScript4gram)} |`,
       );
@@ -332,6 +363,10 @@ function main() {
         `사다리 ${label}: 하 ${values[0]!.toFixed(3)} · 중 ${values[1]!.toFixed(3)} · 상 ${values[2]!.toFixed(3)} — 오르지 않음`,
       );
   }
+  if (!originalRow.dialogueWpm)
+    console.log(
+      "\n원본 대화 속도가 없습니다 — measure-original.ts --yes · --analyze 를 먼저(속도 «원본 대비» 기준을 건너뜀).",
+    );
   if (originalRow.dialogueWpm)
     for (const level of LEVELS) {
       const row = byLevel.get(level);
@@ -345,7 +380,7 @@ function main() {
         failures.push(`${level} 대화 구간 속도 원본 대비 ${pct(ratio)}`);
     }
   writeFileSync(
-    path.join(VARIANT_ROOT, "metrics.json"),
+    path.join(variantRoot(ref), "metrics.json"),
     `${JSON.stringify(result, null, 2)}\n`,
   );
   if (failures.length) {
@@ -355,4 +390,9 @@ function main() {
   } else console.log("\n기준을 넘은 것 없음.");
 }
 
-main();
+try {
+  main();
+} catch (error) {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+}

@@ -28,6 +28,7 @@ import {
 import {
   ORIGINAL_TIMING,
   SAMPLES_PER_MS,
+  introText,
   itemSpans,
   placeTimeline,
   planSetAudio,
@@ -35,18 +36,36 @@ import {
   type ClipStep,
 } from "../../../scripts/listening-practice/variants/lib/timeline";
 import {
+  START_CHIME,
+  START_CHIME_SAMPLES,
+  startChimePcm,
+  wavBytes,
+} from "../../../scripts/listening-practice/variants/lib/chime";
+import {
+  gradeCode,
+  levelDir,
+  originalDir,
+  parseRoundRef,
+  roundFromArgs,
+} from "../../../scripts/listening-practice/variants/lib/paths";
+import { needsSmallerUpload } from "../../../scripts/listening-practice/variants/measure-original";
+import {
   answerDistribution,
   isAnswerBalanced,
   nameUuid,
   sameAnswerPositions,
+  setKey,
   toPracticeSet,
 } from "../../../scripts/listening-practice/variants/lib/build";
 import {
+  sharedWithMap,
+  spokenItemTexts,
   variantSourceSchema,
   type VariantSource,
 } from "../../../scripts/listening-practice/variants/lib/source";
 import { parseOriginalScript } from "../../../scripts/listening-practice/variants/lib/originalScript";
 import {
+  alignDialogueSpans,
   findItemStarts,
   summarizeOriginalStructure,
   type WhisperWord,
@@ -67,6 +86,9 @@ import { solveSheet } from "../../../scripts/listening-practice/variants/solve-s
 import { listeningPracticeSetSchema } from "@/contracts/listeningPractice.contract";
 
 /* ───────────── 합성 원고 ───────────── */
+
+/** 시범 회차(중2 2026-2). */
+const PILOT = { grade: "중2", year: 2026, round: 2 } as const;
 
 function makeSource(level: VariantSource["level"] = "mid"): VariantSource {
   const answers = [1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5];
@@ -422,7 +444,7 @@ describe("planSetAudio · placeTimeline · itemSpans", () => {
   });
   it("toPracticeSet 은 계약 parse 를 통과하고 D-166 승인을 싣는다", () => {
     const spans = itemSpans(placeTimeline(steps, () => 24_000));
-    const set = toPracticeSet(source, spans);
+    const set = toPracticeSet(source, spans, PILOT);
     expect(listeningPracticeSetSchema.parse(set)).toEqual(set);
     expect(set.approval.decision).toBe("D-166");
     expect(set.items[0].choices[0]).toMatchObject({
@@ -431,7 +453,7 @@ describe("planSetAudio · placeTimeline · itemSpans", () => {
     });
     expect(set.items[0].sentences.every((s) => s.ko.length > 0)).toBe(true);
     // 다시 만들어도 같은 ID.
-    expect(toPracticeSet(source, spans).setId).toBe(set.setId);
+    expect(toPracticeSet(source, spans, PILOT).setId).toBe(set.setId);
     expect(nameUuid("x")).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
     );
@@ -680,5 +702,372 @@ describe("solveSheet — 정답 없는 풀이지", () => {
     expect(sheet).not.toMatch(/수의사|개 주인|둘째 말/);
     expect(sheet).toContain("[그림] 그림 3");
     expect(sheet).toContain("### [19~20] 대화를 듣고, 알맞은 것을 고르시오.");
+  });
+});
+
+/* ───────────── 학년 · 회차 인자 (2026-12-11) ───────────── */
+
+describe("학년 · 회차 인자 — 기본값 없이", () => {
+  it("빠지거나 모르는 값은 거절한다", () => {
+    expect(() => parseRoundRef(null, "2025-1")).toThrow(/학년 · 회차/);
+    expect(() => parseRoundRef("고1", undefined)).toThrow(/학년 · 회차/);
+    expect(() => parseRoundRef("고4", "2025-1")).toThrow(/모르는 학년/);
+    expect(() => parseRoundRef("고1", "2024-1")).toThrow(/모르는 회차/);
+    expect(() => parseRoundRef("고1", "2025-3")).toThrow(/모르는 회차/);
+    expect(() => roundFromArgs(["node", "x.ts", "--level", "mid"])).toThrow();
+  });
+  it("경로 · 계약 학년 값 · 세트 열쇠가 인자를 따른다", () => {
+    const ref = roundFromArgs([
+      "node",
+      "x.ts",
+      "--grade",
+      "고1",
+      "--round",
+      "2025-1",
+    ]);
+    expect(ref).toEqual({ grade: "고1", year: 2025, round: 1 });
+    expect(gradeCode(ref)).toBe("high1");
+    expect(originalDir(ref)).toBe(
+      "/Users/bagsoseon/todays-math-data/listening-originals/고1/2025-1",
+    );
+    expect(levelDir(ref, "low")).toBe(
+      "/Users/bagsoseon/todays-math-data/listening-variants/고1/2025-1/low",
+    );
+    // 시범(중2 2026-2)의 ID 는 그대로 — 열쇠가 같다.
+    expect(setKey({ grade: "중2", year: 2026, round: 2 })).toBe(
+      "middle2:2026:2",
+    );
+  });
+  it("처음 안내는 학년을 읽는다 — 중2 는 시범과 같은 글(받아 둔 조각을 그대로 쓴다)", () => {
+    expect(introText("mid", "중2")).toBe(
+      "지금부터 오늘의 영어 듣기 연습, 중학교 2학년 중 단계를 시작하겠습니다. 대화와 담화는 한 번씩만 나옵니다. 잘 듣고 알맞은 답을 고르세요.",
+    );
+    expect(introText("high", "고3")).toMatch(/고등학교 3학년 상 단계/);
+  });
+  it("전사 상한을 넘는 원본만 줄인 사본을 보낸다", () => {
+    expect(needsSmallerUpload(19_250_762)).toBe(false);
+    expect(needsSmallerUpload(31_578_937)).toBe(true);
+  });
+});
+
+/* ───────────── 시작 신호음 ───────────── */
+
+describe("시작 신호음 — 우리가 만든 차임", () => {
+  const pcm = startChimePcm();
+  it("같은 입력이면 같은 바이트 · 1 ~ 1.5초 · 봉우리 -12 dBFS · 앞뒤가 0 근처", () => {
+    const again = startChimePcm();
+    expect(Buffer.from(again.buffer).equals(Buffer.from(pcm.buffer))).toBe(
+      true,
+    );
+    expect(pcm.length).toBe(START_CHIME_SAMPLES);
+    expect(pcm.length / SAMPLES_PER_MS).toBeGreaterThanOrEqual(1000);
+    expect(pcm.length / SAMPLES_PER_MS).toBeLessThanOrEqual(1500);
+    let peak = 0;
+    for (const v of pcm) peak = Math.max(peak, Math.abs(v));
+    expect(peak).toBe(Math.round(START_CHIME.peak * 32767));
+    expect(Math.abs(pcm[0])).toBeLessThan(50);
+    expect(Math.abs(pcm[pcm.length - 1])).toBeLessThan(50);
+    const wav = wavBytes(pcm);
+    expect(wav.subarray(0, 4).toString("ascii")).toBe("RIFF");
+    expect(wav.length).toBe(44 + pcm.length * 2);
+  });
+  it("맨 앞에만 넣고, 모든 문장 · 문항 구간을 «신호음 + 쉼»만큼 민다", () => {
+    const source = makeSource();
+    const signal = {
+      samples: START_CHIME_SAMPLES,
+      gapMs: START_CHIME.gapAfterMs,
+    };
+    const plain = itemSpans(placeTimeline(planSetAudio(source), () => 24_000));
+    const steps = planSetAudio(source, { startSignal: signal });
+    expect(steps[0]).toEqual({ kind: "signal", samples: START_CHIME_SAMPLES });
+    expect(steps.filter((s) => s.kind === "signal")).toHaveLength(1);
+    const timeline = placeTimeline(steps, () => 24_000);
+    expect(timeline.signals).toEqual([
+      { startSample: 0, endSample: START_CHIME_SAMPLES },
+    ]);
+    const shifted = itemSpans(timeline);
+    const shiftMs = START_CHIME.totalMs + START_CHIME.gapAfterMs;
+    shifted.forEach((span, i) => {
+      expect(span.startMs - plain[i].startMs).toBe(shiftMs);
+      expect(span.endMs - plain[i].endMs).toBe(shiftMs);
+      span.sentences.forEach((s, j) => {
+        expect(s.startMs - plain[i].sentences[j].startMs).toBe(shiftMs);
+        expect(s.endMs - plain[i].sentences[j].endMs).toBe(shiftMs);
+      });
+    });
+    const set = toPracticeSet(source, shifted, {
+      grade: "중2",
+      year: 2026,
+      round: 2,
+    });
+    expect(listeningPracticeSetSchema.parse(set)).toEqual(set);
+    expect(set.items[0].audio.startMs).toBeGreaterThanOrEqual(shiftMs);
+  });
+});
+
+/* ───────────── 한 담화 두 문항(sharedWith) ───────────── */
+
+function makePassageSource(): VariantSource {
+  const raw = JSON.parse(JSON.stringify(makeSource()));
+  raw.items[18] = {
+    ...raw.items[18],
+    groupIntroKo: "19번과 20번. 다음을 듣고, 물음에 답하시오.",
+    stemKo: "남자가 무엇을 말하는지 고르시오.",
+    lines: [
+      {
+        who: "a",
+        en: "Hello, listeners. Today I talk about bridges.",
+        ko: "안녕하세요.",
+      },
+      {
+        who: "a",
+        en: "First, stone bridges. Second, rope bridges.",
+        ko: "첫째.",
+      },
+    ],
+  };
+  raw.items[19] = {
+    ...raw.items[19],
+    stemKo: "언급된 다리가 아닌 것을 고르시오.",
+    sharedWith: 19,
+    lines: [],
+  };
+  return variantSourceSchema.parse(raw);
+}
+
+describe("한 담화 두 문항 — sharedWith", () => {
+  it("뒤 문항은 lines 가 비고 앞 문항을 가리킨다 · 어긋나면 거절", () => {
+    const source = makePassageSource();
+    expect(source.items[19].sharedWith).toBe(19);
+    type Raw = {
+      items: { lines: unknown[]; sharedWith?: number; groupIntroKo?: string }[];
+    };
+    const bad = (mutate: (raw: Raw) => void) => {
+      const raw = JSON.parse(JSON.stringify(source));
+      mutate(raw);
+      return variantSourceSchema.safeParse(raw).success;
+    };
+    expect(bad((r) => (r.items[19].lines = r.items[18].lines))).toBe(false);
+    expect(bad((r) => (r.items[19].sharedWith = 20))).toBe(false);
+    expect(bad((r) => (r.items[19].sharedWith = 18))).toBe(false);
+    expect(bad((r) => delete r.items[19].sharedWith)).toBe(false);
+    expect(bad((r) => delete r.items[18].groupIntroKo)).toBe(false);
+  });
+  it("담화는 한 번 — 묶음 안내 → 담화 → 19 발문 → 답 시간 → 20 발문 → 답 시간", () => {
+    const source = makePassageSource();
+    const steps = planSetAudio(source);
+    const clips = steps.filter((s): s is ClipStep => s.kind === "clip");
+    const tail = clips.slice(clips.findIndex((c) => c.clipId === "q19-group"));
+    expect(tail.map((c) => c.clipId)).toEqual([
+      "q19-group",
+      "q19-l0",
+      "q19-l1",
+      "q19-prompt",
+      "q20-prompt",
+      "outro",
+    ]);
+    expect(clips.find((c) => c.clipId === "q19-prompt")!.text).toBe(
+      "십구 번. 남자가 무엇을 말하는지 고르시오.",
+    );
+    expect(clips.find((c) => c.clipId === "q20-prompt")!.text).toBe(
+      "이십 번. 언급된 다리가 아닌 것을 고르시오.",
+    );
+    expect(clips.some((c) => c.clipId.startsWith("q20-l"))).toBe(false);
+  });
+  it("set.json 에서 두 문항이 같은 audio 구간 · 같은 sentences — 계약 parse 통과", () => {
+    const source = makePassageSource();
+    const spans = itemSpans(
+      placeTimeline(planSetAudio(source), () => 24_000),
+      sharedWithMap(source),
+    );
+    expect(spans).toHaveLength(20);
+    const set = toPracticeSet(source, spans, {
+      grade: "고3",
+      year: 2025,
+      round: 1,
+    });
+    expect(listeningPracticeSetSchema.parse(set)).toEqual(set);
+    expect(set.grade).toBe("high3");
+    expect(set.items[19].audio).toEqual(set.items[18].audio);
+    expect(set.items[19].sentences).toEqual(set.items[18].sentences);
+    expect(set.items[19].sentences).toHaveLength(2);
+    expect(set.items[19].itemId).not.toBe(set.items[18].itemId);
+  });
+  it("겹침 · 길이는 담화를 한 번만 센다", () => {
+    const source = makePassageSource();
+    const spoken = spokenItemTexts(source);
+    expect(spoken).toHaveLength(19);
+    expect(spoken.map((i) => i.number)).not.toContain(20);
+  });
+  it("풀이지는 뒤 문항에 «앞 담화» 표시만", () => {
+    const sheet = solveSheet(makePassageSource(), "시험");
+    expect(sheet).toContain("## 20. 언급된 다리가 아닌 것을 고르시오.");
+    expect(sheet).toContain("(19번과 같은 담화)");
+    expect(sheet.match(/Hello, listeners/g)).toHaveLength(1);
+  });
+});
+
+/* ───────────── 원본 읽기 — 묶음 머리 · 그림 상황 대화 ───────────── */
+
+describe("parseOriginalScript — 【묶음】 머리", () => {
+  it("【19-20】 뒤에 담화가 오면 19 의 것 — 앞 문항(18)에 붙이지 않는다 · 20 은 담화가 없다", () => {
+    const text = [
+      "18번 상황을 듣고 Kate 의 말을 고르시오.",
+      "W: Kate and Tom are friends.",
+      "   In this situation, what would Kate say?",
+      "【19-20】 다음을 듣고, 물음에 답하시오.",
+      "M: Hello, listeners. Today, bridges.",
+      "   Thanks for tuning in.",
+      "19번 남자가 무엇을 말하는지 고르시오.",
+      "",
+      "20번 언급된 다리가 아닌 것을 고르시오.",
+      "시그널 IN",
+      " ANN : 이것으로 마칩니다.",
+    ].join("\n");
+    expect(parseOriginalScript(text)).toEqual([
+      {
+        number: 18,
+        lines: [
+          {
+            speaker: "W",
+            en: "Kate and Tom are friends. In this situation, what would Kate say?",
+          },
+        ],
+      },
+      {
+        number: 19,
+        lines: [
+          {
+            speaker: "M",
+            en: "Hello, listeners. Today, bridges. Thanks for tuning in.",
+          },
+        ],
+      },
+    ]);
+  });
+  it("【16-17】 뒤에 «16번»이 바로 오면 문항마다 제 대화 · 빈 답 칸 «M:» 은 빼고 · 안내(ANN)는 말이 아니다", () => {
+    const text = [
+      "【16-17】 대화를 듣고, 알맞은 응답을 고르시오.",
+      "",
+      "16번",
+      "W: Where are you going?",
+      "M:",
+      "",
+      "17번",
+      "M: Hi.",
+      "W: Hello.",
+      "M:",
+      " ANN : 이것으로 마칩니다.",
+    ].join("\n");
+    expect(parseOriginalScript(text)).toEqual([
+      {
+        number: 16,
+        lines: [{ speaker: "W", en: "Where are you going?" }],
+      },
+      {
+        number: 17,
+        lines: [
+          { speaker: "M", en: "Hi." },
+          { speaker: "W", en: "Hello." },
+        ],
+      },
+    ]);
+  });
+});
+
+describe("그림 상황에 알맞은 대화 — 보기가 소리뿐", () => {
+  it("발문 그림(pending) · 보기 «첫째 대화» ~ «다섯째 대화» · 번호 읽기 «Number one.» 을 받는다", () => {
+    const raw = JSON.parse(JSON.stringify(makeSource()));
+    const ordinals = ["첫째", "둘째", "셋째", "넷째", "다섯째"];
+    const words = ["one", "two", "three", "four", "five"];
+    raw.cast.n = { speaker: "M", role: "man", label: "번호 읽는 이" };
+    raw.items[14] = {
+      ...raw.items[14],
+      type: "visual",
+      stemKo: "다음 그림의 상황에 가장 적절한 대화를 고르시오.",
+      stemImage: {
+        key: "pending/test/q15-stem.png",
+        width: 600,
+        height: 400,
+        alt: "카페 계산대에서 주문하는 장면",
+        draw: "A flat illustration of a cafe counter. No text.",
+      },
+      imageContrast: "그림은 하나 — 대화 다섯이 갈린다.",
+      choices: ordinals.map((o) => ({ kind: "text", text: `${o} 대화` })),
+      lines: words.flatMap((w) => [
+        { who: "n", en: `Number ${w}.`, ko: `${w}번.` },
+        { who: "b", en: "Can I help you?", ko: "도와드릴까요?" },
+        { who: "a", en: "Yes, please.", ko: "네." },
+      ]),
+    };
+    const source = variantSourceSchema.parse(raw);
+    const spans = itemSpans(placeTimeline(planSetAudio(source), () => 24_000));
+    const set = toPracticeSet(source, spans, {
+      grade: "고1",
+      year: 2025,
+      round: 1,
+    });
+    expect(set.items[14].choices[0]).toEqual({
+      kind: "text",
+      text: "첫째 대화",
+    });
+    expect(set.items[14].sentences).toHaveLength(15);
+    expect(set.items[14].sentences[0]).toMatchObject({
+      speaker: "M",
+      en: "Number one.",
+    });
+  });
+});
+
+/* ───────────── 원본 대화 구간 — 영어로 받아 적은 원본을 대본에 맞대기 ───────────── */
+
+describe("alignDialogueSpans — 영어 전사(whisper language=en)에서 문항마다 대화의 처음 · 끝", () => {
+  const stream = (text: string, start: number, step = 0.4): WhisperWord[] =>
+    text.split(" ").map((word, i) => ({
+      word,
+      start: start + i * step,
+      end: start + i * step + 0.3,
+    }));
+  it("앞 다섯 낱말 · 뒤 다섯 낱말이 넷 이상 맞으면 그 사이가 대화 구간 · 못 찾은 문항은 뺀다", () => {
+    const words = [
+      ...stream("Number one Listen to the dialogue and choose", 0),
+      ...stream(
+        "Hi Mina where are you going now I am going to the library to study",
+        10,
+      ),
+      ...stream("Number two choose the answer", 30),
+      ...stream("Something completely different was said here today", 40),
+      ...stream("Number three", 60),
+      ...stream("Do you want fifteen apples or twenty please tell me soon", 70),
+    ];
+    const items = [
+      {
+        number: 1,
+        lines: [
+          { speaker: "W", en: "Hi, Mina. Where are you going now?" },
+          { speaker: "M", en: "I'm going to the library to study." },
+        ],
+      },
+      {
+        number: 2,
+        lines: [
+          { speaker: "M", en: "This line was never heard at all by whisper." },
+        ],
+      },
+      {
+        number: 3,
+        lines: [
+          {
+            speaker: "W",
+            en: "Do you want 15 apples or 20? Please tell me soon.",
+          },
+        ],
+      },
+    ];
+    const spans = alignDialogueSpans(words, items);
+    expect(spans.map((s) => s.number)).toEqual([1, 3]);
+    expect(spans[0].start).toBe(10);
+    expect(spans[0].end).toBeCloseTo(10 + 14 * 0.4 + 0.3);
+    expect(spans[1].words).toBe(11);
   });
 });

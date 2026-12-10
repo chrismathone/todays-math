@@ -2,7 +2,7 @@
  * 변형 세트의 «쓴 원고» 꼴 — 일꾼(Claude)이 직접 쓴 대본 · 발문 · 보기 · 정답 · 근거.
  * 이것에 합성 시각을 더하면 계약(`listeningPracticeSetSchema`)의 세트가 된다.
  *
- * 원고는 저장소 밖(`listening-variants/중2/2026-2/{level}/source.json`)에 둔다 — 만든 것이다.
+ * 원고는 저장소 밖(`listening-variants/{학년}/{해-회}/{level}/source.json`)에 둔다 — 만든 것이다.
  * 정답 근거(`evidence`) · 오답 까닭(`distractorNotes`)은 검토용이라 계약 세트에는 싣지 않는다.
  */
 import { z } from "zod";
@@ -59,10 +59,16 @@ export const sourceItemSchema = z
     stemSpokenKo: z.string().trim().min(1).max(1000).optional(),
     /** 묶음 안내(19 · 20 처럼 두 문항이 발문 하나를 나눠 쓸 때 첫 문항에만). */
     groupIntroKo: z.string().trim().min(1).max(300).optional(),
+    /**
+     * 한 담화 두 문항(고2 · 고3 의 【19-20】): 뒤 문항이 앞 문항의 담화를 같이 쓴다 — 앞 문항 번호.
+     * 이 문항은 `lines` 가 비고, 담화는 앞 문항(`groupIntroKo` 가 있는 문항)에 한 번만 쓴다.
+     */
+    sharedWith: z.number().int().min(1).max(30).optional(),
     stemImage: pendingImageSchema.optional(),
     choices: z.array(z.union([textChoice, imageChoice])).length(5),
     answer: z.number().int().min(1).max(5),
-    lines: z.array(sourceLineSchema).min(1).max(40),
+    /** 말 차례. `sharedWith` 문항만 비어 있다. */
+    lines: z.array(sourceLineSchema).max(40),
     /** 정답 근거 — 대본의 몇째 말에 무엇이 있어 답이 하나인가. */
     evidence: z.string().trim().min(1).max(600),
     /** 오답 보기마다 왜 아닌가(정답 자리는 «정답»). */
@@ -91,7 +97,51 @@ export const variantSourceSchema = z
     items: z.array(sourceItemSchema).length(20),
   })
   .superRefine((source, ctx) => {
+    const byNumber = new Map(source.items.map((item) => [item.number, item]));
     source.items.forEach((item, position) => {
+      const path = ["items", position];
+      if (item.sharedWith === undefined) {
+        if (!item.lines.length)
+          ctx.addIssue({
+            code: "custom",
+            path: [...path, "lines"],
+            message:
+              "말 차례가 없습니다(한 담화 두 문항이면 sharedWith 를 주세요).",
+          });
+      } else {
+        const passage = byNumber.get(item.sharedWith);
+        const previous = source.items[position - 1];
+        if (item.lines.length)
+          ctx.addIssue({
+            code: "custom",
+            path: [...path, "lines"],
+            message:
+              "sharedWith 문항은 lines 가 비어야 합니다(담화는 앞 문항에 한 번).",
+          });
+        if (
+          !passage ||
+          passage.number >= item.number ||
+          passage.sharedWith !== undefined ||
+          !passage.lines.length ||
+          !passage.groupIntroKo
+        )
+          ctx.addIssue({
+            code: "custom",
+            path: [...path, "sharedWith"],
+            message:
+              "sharedWith 는 앞에 있는, 담화와 묶음 안내(groupIntroKo)를 가진 문항이어야 합니다.",
+          });
+        if (
+          !previous ||
+          (previous.number !== item.sharedWith &&
+            previous.sharedWith !== item.sharedWith)
+        )
+          ctx.addIssue({
+            code: "custom",
+            path: [...path, "sharedWith"],
+            message: "한 담화의 문항은 이어진 번호여야 합니다.",
+          });
+      }
       if (item.number !== position + 1)
         ctx.addIssue({
           code: "custom",
@@ -112,3 +162,24 @@ export const variantSourceSchema = z
 export type VariantSource = z.infer<typeof variantSourceSchema>;
 export type SourceItem = z.infer<typeof sourceItemSchema>;
 export type CastMember = z.infer<typeof castMemberSchema>;
+
+/** 뒤 문항 번호 → 담화를 가진 앞 문항 번호. */
+export function sharedWithMap(source: VariantSource): Map<number, number> {
+  return new Map(
+    source.items.flatMap((item) =>
+      item.sharedWith === undefined ? [] : [[item.number, item.sharedWith]],
+    ),
+  );
+}
+
+/** 말이 있는 문항만(한 담화 두 문항은 담화를 한 번) — 겹침 · 길이 · 어휘를 잴 때. */
+export function spokenItemTexts(
+  source: VariantSource,
+): { number: number; lines: string[] }[] {
+  return source.items
+    .filter((item) => item.sharedWith === undefined)
+    .map((item) => ({
+      number: item.number,
+      lines: item.lines.map((line) => line.en),
+    }));
+}

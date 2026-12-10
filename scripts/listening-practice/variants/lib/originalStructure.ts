@@ -6,6 +6,9 @@
  * whisper 의 구간 시각은 30초 창에 붙어 어긋난다(2026-12-10 첫 측정) — 그래서 낱말 시각으로 잰다.
  * whisper 는 대화 일부를 건너뛰기도 한다 — «발문 끝 → 대화 시작»은 짧은 것(≤ 4초)만 믿는다.
  */
+import { englishTokens, werTokens } from "./textMetrics";
+import type { ScriptItem } from "./originalScript";
+
 export interface WhisperWord {
   word: string;
   start: number;
@@ -137,5 +140,115 @@ export function summarizeOriginalStructure(
         ),
       ),
     },
+  };
+}
+
+/* ───────────── 영어로 받아 적은 원본 — 대화 구간 (2026-12-11) ───────────── */
+
+/**
+ * 한국어로 정해진 받아 적기는 영어 대화를 한국어로 **옮겨** 적기도 한다(고3 2025-1: 낱말 818개 가운데 영어 2개).
+ * 그래서 새 회차는 `language=en` 으로 한 번 받아 적고(한국어 안내는 영어로 옮겨진다 — 쓰지 않는다),
+ * 문항마다 대본의 앞 낱말 · 뒤 낱말을 찾아 대화의 처음과 끝을 정한다.
+ */
+export interface DialogueSpan {
+  number: number;
+  /** 대화 첫 낱말의 시작(초). */
+  start: number;
+  /** 대화 마지막 낱말의 끝(초). */
+  end: number;
+  /** 대본의 낱말 수(`englishTokens`). */
+  words: number;
+}
+
+/** 낱말 열의 `at` 자리부터 `pattern` 과 자리마다 견줘 맞은 수. */
+function matchesAt(tokens: string[], at: number, pattern: string[]): number {
+  let same = 0;
+  pattern.forEach((token, offset) => {
+    if (tokens[at + offset] === token) same++;
+  });
+  return same;
+}
+
+export function alignDialogueSpans(
+  words: WhisperWord[],
+  items: ScriptItem[],
+  anchor = 5,
+  searchWindow = 600,
+): DialogueSpan[] {
+  // 받아 적은 낱말을 견줄 꼴로(수 낱말 → 숫자 등). 한 낱말이 둘로 갈리면 같은 시각을 나눠 준다.
+  const tokens: string[] = [];
+  const times: { start: number; end: number }[] = [];
+  for (const word of words)
+    for (const token of werTokens(word.word)) {
+      tokens.push(token);
+      times.push({ start: word.start, end: word.end });
+    }
+  const spans: DialogueSpan[] = [];
+  let pointer = 0;
+  for (const item of items) {
+    const text = item.lines.map((line) => line.en).join(" ");
+    const script = werTokens(text);
+    if (script.length < anchor * 2) continue;
+    const head = script.slice(0, anchor);
+    const tail = script.slice(-anchor);
+    const need = anchor - 1;
+    let start = -1;
+    for (
+      let at = pointer;
+      at <= Math.min(tokens.length - anchor, pointer + searchWindow);
+      at++
+    )
+      if (matchesAt(tokens, at, head) >= need) {
+        start = at;
+        break;
+      }
+    if (start < 0) continue;
+    let end = -1;
+    const from = start + Math.floor(script.length * 0.5);
+    const to = Math.min(
+      tokens.length - anchor,
+      start + Math.ceil(script.length * 1.5) + 10,
+    );
+    for (let at = from; at <= to; at++)
+      if (matchesAt(tokens, at, tail) >= need) {
+        end = at + anchor - 1;
+        break;
+      }
+    if (end < 0) {
+      pointer = start + anchor;
+      continue;
+    }
+    spans.push({
+      number: item.number,
+      start: times[start].start,
+      end: times[end].end,
+      words: englishTokens(text).length,
+    });
+    pointer = end + 1;
+  }
+  return spans;
+}
+
+/**
+ * 원본의 대화 구간 속도(쉼 포함 wpm) — 맞대어 찾은 문항만. 1초에 1 ~ 4.5낱말 밖은 잘못 맞댄 것으로 보고 뺀다.
+ */
+export function dialogueWpmFromSpans(spans: DialogueSpan[]): {
+  wpm: number | null;
+  used: number[];
+  seconds: number;
+  words: number;
+} {
+  const usable = spans.filter((span) => {
+    const seconds = span.end - span.start;
+    const perSecond = seconds > 0 ? span.words / seconds : 0;
+    return perSecond >= 1 && perSecond <= 4.5;
+  });
+  const seconds = usable.reduce((n, s) => n + s.end - s.start, 0);
+  const words = usable.reduce((n, s) => n + s.words, 0);
+  return {
+    wpm: seconds > 0 ? words / (seconds / 60) : null,
+    used: usable.map((s) => s.number),
+    seconds: Math.round(seconds * 100) / 100,
+    words,
   };
 }
