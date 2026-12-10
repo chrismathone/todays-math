@@ -230,6 +230,7 @@ const toHomeworkRecord = (r: RunRecordRow): HomeworkItemRecord => ({
   late: finishedLate(r),
   runId: r.id,
   setVersion: r.set_version,
+  finishedOn: r.finished_at ? kstDateOf(new Date(r.finished_at)) : null,
 });
 
 /**
@@ -1025,6 +1026,18 @@ export function createPracticeService(deps: {
                 set.items,
                 runs.filter((r) => r.set_id === set.setId).map(resumeRun),
               ),
+              // 문항 칸(학생 화면 F8) — 회차 줄의 수와 같은 원천(`roundReport`)
+              items: report.items.map((i) => ({
+                itemId: i.itemId,
+                number: i.number,
+                type: i.type,
+                done: i.record?.done === true,
+                firstTryCorrect: i.firstTry,
+                dictationFirstScore: i.record?.dictationFirstScore ?? null,
+                dictationFirstPassed: i.record?.dictationFirstPassed ?? null,
+                sentencePlays: i.record?.sentencePlays ?? 0,
+                elapsedMs: i.record?.elapsedMs ?? null,
+              })),
               byType: report.byType,
             };
           }),
@@ -1446,7 +1459,6 @@ export function createPracticeService(deps: {
         records: records.map((r) => ({
           ...toHomeworkRecord(r),
           choices: r.choices,
-          finishedOn: r.finished_at ? kstDateOf(new Date(r.finished_at)) : null,
         })),
         answerOf: (setId, itemId, version) =>
           sets

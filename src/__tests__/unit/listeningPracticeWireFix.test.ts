@@ -731,6 +731,31 @@ describe("F5 학생 회차 기록 — 한 번에 맞힘 / 문항 수 · 받아�
         sentencePlays: 3,
         // 1 · 2번을 혼자 연습으로 끝냈다 — 이어 할 번호는 3
         resumeNumber: 3,
+        // 문항 칸(학생 화면 F8) — 회차 줄의 수와 같은 원천
+        items: [
+          expect.objectContaining({
+            itemId: ITEMS[0],
+            number: 1,
+            done: true,
+            firstTryCorrect: true,
+            dictationFirstScore: scores[0],
+          }),
+          expect.objectContaining({
+            itemId: ITEMS[1],
+            number: 2,
+            done: true,
+            firstTryCorrect: false,
+            dictationFirstScore: scores[1],
+            dictationFirstPassed: scores[1]! >= 70,
+          }),
+          expect.objectContaining({
+            itemId: ITEMS[2],
+            number: 3,
+            done: false,
+            firstTryCorrect: null,
+            dictationFirstScore: null,
+          }),
+        ],
         byType: {
           reply: { total: 1, done: 1, firstTryCorrect: 1 },
           number: { total: 1, done: 1, firstTryCorrect: 0 },

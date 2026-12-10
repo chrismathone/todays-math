@@ -370,6 +370,23 @@ export interface PracticeStudentRecords {
     sentencePlays: number;
     /** 이어 할 번호 — `PracticeSetOutline.resumeNumber` 와 같은 값 */
     resumeNumber: number | null;
+    /**
+     * 문항 칸(학생 화면 검토 F8 — 회차 끝이 서버 숫자만 쓰게) · 번호 차례. 위의 `done` · `firstTryCorrect` 와 같은 원천이다.
+     * `firstTryCorrect` = 그 문항의 첫 답(아직 답이 없으면 null). 나머지는 그 문항을 **마지막으로 끝낸 판**(끝낸 판이 없으면
+     * 마지막 판)의 것 — `dictationFirstScore` · `dictationFirstPassed` = 그 판의 처음 받아쓰기 점수 · 합격(받아쓰기가 없던 판이면
+     * null) · `sentencePlays` = 그 판에서 문장을 다시 튼 수 · `elapsedMs` = 그 판에 걸린 시간(끝나지 않았으면 null).
+     */
+    items: {
+      itemId: string;
+      number: number;
+      type: string;
+      done: boolean;
+      firstTryCorrect: boolean | null;
+      dictationFirstScore: number | null;
+      dictationFirstPassed: boolean | null;
+      sentencePlays: number;
+      elapsedMs: number | null;
+    }[];
     byType: Record<
       string,
       { total: number; done: number; firstTryCorrect: number }

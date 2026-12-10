@@ -25,8 +25,10 @@ import { memoryPracticeCatalog } from "@/lib/english/listening/practice/catalog"
 import type { ItemRecord } from "@/lib/english/listening/practice/flow";
 import {
   homeworkDayRecord,
+  homeworkDays,
   homeworkSetIds,
   resumeNumber,
+  summarizeDays,
   type FirstTryOf,
 } from "@/lib/english/listening/practice/report";
 import {
@@ -44,10 +46,10 @@ const ANSWER = SET.items.map((i) => i.answer);
 const TEACHER = uuid(1);
 const OTHER = uuid(2);
 const BRANCH = uuid(3);
-const [S1, S2, S3, S4, S5, S6] = Array.from({ length: 6 }, (_, i) =>
+const [S1, S2, S3, S4, S5, S6, S7] = Array.from({ length: 7 }, (_, i) =>
   uuid(61 + i),
 );
-const STUDENTS = [S1, S2, S3, S4, S5, S6] as string[];
+const STUDENTS = [S1, S2, S3, S4, S5, S6, S7] as string[];
 /** S3 은 이 교사가 볼 수만 있다(쓰기 — test:write — 없음) */
 const READ_ONLY = new Set([S3]);
 /** 이 교사가 잠시 못 보는 학생(반이 바뀐 것처럼) — 시험이 넣고 뺀다 */
@@ -265,6 +267,8 @@ describe("6.1 그날 기록 — GET homeworks/{id}/students/{id}/days/{date}", (
     expect(a4.days[0]!.items.map((i) => i.firstTry?.correct ?? null)).toEqual(
       day.items.map((i) => i.correct),
     );
+    // 늦게 한 날은 A4 의 날에도 낸 날이 있다(교사 화면 검토 F1 — 늦게 한 날이 그냥 ○ 로 보이지 않게)
+    expect(a4.days[0]!.lateOn).toBe("2027-01-06");
   });
 
   it("안 한 날 — 문항은 계획 차례 그대로 · 고른 것 없음 · 정답은 지금 판", async () => {
@@ -506,6 +510,39 @@ describe("6.3 · 6.4 A4 의 숙제 줄 · 숙제가 쓰는 세트", () => {
   });
 });
 
+describe("오늘 날 기록(교사 화면 검토 B2)", () => {
+  it("A4 의 days 는 오늘(학원 날짜)까지 — 오늘은 셈에서 뺀다(counted: false) · 그날 기록도 오늘", async () => {
+    const hw = await service.createHomework(TEACHER, {
+      requestId: uuid(802),
+      classIds: [],
+      studentIds: [S7],
+      settings: { ...SETTINGS, startDate: "2027-01-07" },
+    });
+    await answer(S7, await homeworkRun(S7, hw.homeworkId, 0, "2027-01-07"), [
+      ANSWER[0]!,
+    ]);
+    const a4 = await service.studentReport(TEACHER, S7, {
+      from: "2027-01-01",
+      to: "2027-01-31",
+    });
+    expect(
+      a4.days.map((d) => [d.date, d.mark, d.counted, d.done, d.lateOn]),
+    ).toEqual([["2027-01-07", "partial", false, 1, null]]);
+    // 수치는 오늘을 빼고 센다(오늘 다 해도 내일부터 든다 — 3차 결정 그대로)
+    expect(a4.homework).toMatchObject({ dueDays: 0, itemsDone: 0 });
+    const day = await service.homeworkDay(
+      TEACHER,
+      hw.homeworkId,
+      S7,
+      "2027-01-07",
+    );
+    expect([day.mark, day.items.map((i) => i.done)]).toEqual([
+      "partial",
+      [true, false],
+    ]);
+  });
+});
+
 describe("학생 — 이어 할 번호 · 서버 지금 시각", () => {
   it("이어 할 번호 — 혼자 연습에서 이번 회독에 아직 안 끝낸 가장 앞 번호(records 줄 · sets/{id} 같은 값)", async () => {
     at("2027-01-08T01:00:00.000Z");
@@ -532,6 +569,70 @@ describe("학생 — 이어 할 번호 · 서버 지금 시각", () => {
     expect(await resume(S4)).toBeNull();
     await answer(S4, await selfRun(S4, 0), [ANSWER[0]!]);
     expect(await resume(S4)).toBe(2);
+    // 문항 칸(학생 화면 F8) — 마지막으로 끝낸 판의 받아쓰기 처음 점수 · 합격
+    const [round] = (
+      await service.studentRecords(session(S4), { setId: SET.setId })
+    ).rounds;
+    expect(
+      round!.items.map((i) => [
+        i.number,
+        i.done,
+        i.firstTryCorrect,
+        i.dictationFirstScore,
+        i.dictationFirstPassed,
+      ]),
+    ).toEqual([
+      [1, true, true, 100, true],
+      [2, true, true, 100, true],
+      [3, true, true, 100, true],
+    ]);
+  });
+
+  it("records 회차 줄의 문항 칸 — 번호 차례 · 끝냈나 · 한 번에 맞힘(첫 답) · 받아쓰기 처음 점수 · 다시 들은 수 · 걸린 시간", async () => {
+    const [round] = (
+      await service.studentRecords(session(S1), { setId: SET.setId })
+    ).rounds;
+    // 걸린 시간은 아래에서 따로 본다
+    expect(round!.items).toEqual([
+      expect.objectContaining({
+        itemId: ITEMS[0],
+        number: 1,
+        type: "reply",
+        done: true,
+        firstTryCorrect: false,
+        dictationFirstScore: null,
+        dictationFirstPassed: null,
+        sentencePlays: 3,
+      }),
+      expect.objectContaining({
+        // 첫 답은 01-03 혼자 연습(틀림) · 기록은 마지막으로 끝낸 숙제 판(받아쓰기 없음)
+        itemId: ITEMS[1],
+        number: 2,
+        type: "number",
+        done: true,
+        firstTryCorrect: false,
+        dictationFirstScore: null,
+        dictationFirstPassed: null,
+        sentencePlays: 0,
+      }),
+      expect.objectContaining({
+        itemId: ITEMS[2],
+        number: 3,
+        type: "gist",
+        done: false,
+        firstTryCorrect: null,
+        dictationFirstScore: null,
+        dictationFirstPassed: null,
+        sentencePlays: 0,
+      }),
+    ]);
+    expect(typeof round!.items[0]!.elapsedMs).toBe("number");
+    expect(round!.items[2]!.elapsedMs).toBeNull();
+    // 회차 줄의 수와 문항 칸이 같은 원천
+    expect(round!.done).toBe(round!.items.filter((i) => i.done).length);
+    expect(round!.firstTryCorrect).toBe(
+      round!.items.filter((i) => i.firstTryCorrect).length,
+    );
   });
 
   it("숙제 판 · 실전은 이어 하기에 세지 않는다", async () => {
@@ -679,7 +780,8 @@ describe("그날 기록의 받아쓰기 칸(순수)", () => {
       wrong: 2,
       form: "advanced",
       firstScore: 75,
-      firstPassed: false,
+      // 날 합격은 날 점수(처음 점수 평균 75) ≥ 합격선 70 — 문항마다가 아니다(원장님 규칙 · 리드 결정)
+      firstPassed: true,
       lastScore: 85,
     });
   });
@@ -733,5 +835,85 @@ describe("이어 할 번호(순수)", () => {
     expect(
       resumeNumber(items, [{ itemId: "a", done: true, homework: true }]),
     ).toBe(1);
+  });
+});
+
+describe("받아쓰기 합격률 — 원장님 규칙(교사 화면 검토 B3 · F2)", () => {
+  const dictated = (score: number, first: number) =>
+    record({
+      firstTryCorrect: false,
+      dictationForm: "basic",
+      dictationAttempts: first === score ? 1 : 2,
+      dictationFirstScore: first,
+      dictationFirstPassed: first >= 70,
+      dictationScore: score,
+      dictationPassed: score >= 70,
+    });
+  it("받아쓰기 한 날만 분모 · 날 점수 = 그날 받아쓴 문항의 처음 점수 평균 · 합격 = 날 점수 ≥ 합격선 · 평균은 날 점수의 평균", () => {
+    const sequence = Array.from({ length: 10 }, (_, i) => ({
+      setId: "s",
+      itemId: `i${i + 1}`,
+    }));
+    const settings = {
+      ...SETTINGS,
+      itemsPerDay: 2,
+      startDate: "2027-02-01",
+      endDate: "2027-02-28",
+      dictationScope: "wrongOnly" as const,
+      passMark: 70,
+    };
+    const on = (date: string, itemId: string, r: ItemRecord) => ({
+      studentId: "st",
+      date,
+      itemId,
+      record: r,
+      late: false,
+    });
+    const days = homeworkDays({
+      settings,
+      sequence,
+      records: [
+        // 02-01 처음에 다 맞힘 — 받아쓰기가 없는 날
+        on("2027-02-01", "i1", record()),
+        on("2027-02-01", "i2", record()),
+        // 02-02 하나 틀림 — 처음 60(미달) · 다시 해서 80
+        on("2027-02-02", "i3", dictated(80, 60)),
+        on("2027-02-02", "i4", record()),
+        // 02-03 둘 틀림 — 처음 90 · 60 → 날 점수 75 ≥ 70(문항 하나가 미달이어도 날은 합격)
+        on("2027-02-03", "i5", dictated(90, 90)),
+        on("2027-02-03", "i6", dictated(60, 60)),
+        // 02-04 안 함 — 받아쓰기가 없는 날
+        // 02-05 하나만 함 — 틀림 · 처음 80
+        on("2027-02-05", "i9", dictated(80, 80)),
+      ],
+      from: "2027-02-01",
+      to: "2027-02-28",
+      today: "2027-02-06",
+      studentId: "st",
+    });
+    expect(days.map((d) => [d.date, d.mark, d.dictationScore, d.pass])).toEqual(
+      [
+        ["2027-02-01", "done", null, null],
+        ["2027-02-02", "done", 60, "retry"],
+        ["2027-02-03", "done", 75, "first"],
+        ["2027-02-04", "missed", null, null],
+        ["2027-02-05", "partial", 80, "first"],
+      ],
+    );
+    expect(summarizeDays(days)).toMatchObject({
+      dictated: 4,
+      dictationDays: 3,
+      passFirstDays: 2,
+      passRetryDays: 1,
+      passRate: 67,
+      // 날 점수(60 · 75 · 80)의 평균 — 문항 평균(60 · 90 · 60 · 80 → 73)이 아니다
+      averageScore: 72,
+    });
+    // 받아쓰기 한 날이 없으면 합격률 · 평균은 null
+    expect(summarizeDays(days.slice(0, 1))).toMatchObject({
+      dictationDays: 0,
+      passRate: null,
+      averageScore: null,
+    });
   });
 });
