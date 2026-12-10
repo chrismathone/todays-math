@@ -316,6 +316,8 @@ describe("숙제 — 교사가 걸고 학생이 오늘 몫을 하고 검사표�
   };
 
   it("반으로 건다 — 남의 반 · 맞는 문항이 없는 조건은 거절", async () => {
+    // 숙제 시작일은 오늘부터(검토 S8) — 시작일 전날 건다
+    clock = Date.parse("2026-12-06T01:00:00.000Z");
     await rejects(
       service.createHomework(OTHER_TEACHER, {
         requestId: uuid(700),

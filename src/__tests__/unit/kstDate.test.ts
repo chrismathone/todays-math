@@ -15,6 +15,7 @@ import {
   kstDateOf,
   kstDateTimeLabel,
   kstKoreanDateTime,
+  kstMidnight,
 } from "@/lib/kstDate";
 
 describe("🔴 학원 날짜(KST) — 서버 시계의 UTC 자정이 아니다", () => {
@@ -28,6 +29,16 @@ describe("🔴 학원 날짜(KST) — 서버 시계의 UTC 자정이 아니다",
     expect(kstDateOf(new Date("2026-01-15T15:00:00.000Z"))).toBe("2026-01-16");
     expect(kstDateOf(new Date("2026-07-15T14:59:59.999Z"))).toBe("2026-07-15");
     expect(kstDateOf(new Date("2026-12-31T15:00:00.000Z"))).toBe("2027-01-01");
+  });
+
+  it("학원 날짜의 0시 = 전날 UTC 15:00 — kstDateOf 로 되돌리면 그 날짜 · 1초 앞은 전날", () => {
+    expect(kstMidnight("2027-03-01")).toBe("2027-02-28T15:00:00.000Z");
+    expect(kstMidnight("2027-01-01")).toBe("2026-12-31T15:00:00.000Z");
+    for (const date of ["2027-03-01", "2027-01-01", "2028-02-29"]) {
+      const t = Date.parse(kstMidnight(date));
+      expect(kstDateOf(new Date(t))).toBe(date);
+      expect(kstDateOf(new Date(t - 1))).not.toBe(date);
+    }
   });
 
   it("시각 글의 날짜는 kstDateOf 와 같다", () => {

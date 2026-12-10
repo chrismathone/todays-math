@@ -278,7 +278,8 @@ const settings = {
   kind: "original" as const,
   weekdays: [1, 3, 5],
   itemsPerDay: 1,
-  startDate: "2026-12-01",
+  // 시작일은 오늘(학원 날짜)부터 — 이 시험의 시계는 2026-12-14(검토 S8)
+  startDate: "2026-12-14",
   endDate: "2026-12-31",
   dictationScope: "none" as const,
   dictationForm: "basic" as const,

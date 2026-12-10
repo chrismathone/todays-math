@@ -13,7 +13,11 @@ import {
   listeningPracticeSetSchema,
   type ListeningPracticeSet,
 } from "@/contracts/listeningPractice.contract";
-import { summarizeSet, type PracticeCatalog } from "./catalog";
+import {
+  summarizeSet,
+  type PracticeCatalog,
+  type VersionedPracticeSet,
+} from "./catalog";
 import {
   practiceMediaMismatches,
   practiceSetMediaSchema,
@@ -70,7 +74,8 @@ export function practiceContentSha256(input: {
     .digest("hex");
 }
 
-export interface StoredPracticeSet {
+/** 판을 아는 목록의 한 판(`catalog.ts` `VersionedPracticeSet`) + 매체 지도 · 내용 지문 */
+export interface StoredPracticeSet extends VersionedPracticeSet {
   set: ListeningPracticeSet;
   version: number;
   media: PracticeSetMedia;
@@ -111,10 +116,15 @@ function parseVersion(row: VersionRow): StoredPracticeSet {
   };
 }
 
+/**
+ * 운영 목록 — `PracticeCatalog` 의 선택 자리 `current` · `version` 을 채운다. 연습 서비스는 판 · 실전을 열 때 `current` 의 판 번호를
+ * 적고(`set_version`), 문항 화면 · 채점 · 리포트의 문장 글을 `version` 으로 읽는다(`catalog.ts` `currentSet` · `setAtVersion`).
+ * 음원 · 그림 길(`media.ts`)도 같은 두 자리로 그 판의 매체 지도를 읽는다.
+ */
 export interface StoredPracticeCatalog extends PracticeCatalog {
-  /** 지금 판(원본은 스위치가 켜져 있을 때만) — 음원 · 그림 길이 매체 지도를 읽는다 */
+  /** 지금 판(원본은 스위치가 켜져 있을 때만) — 판 · 실전을 열 때 · 음원 · 그림 길이 매체 지도를 읽는다 */
   current(setId: string): Promise<StoredPracticeSet | null>;
-  /** 옛 판 — 학생 기록이 옛 판을 가리킬 때(원본 스위치는 같게 본다) */
+  /** 옛 판 — 판 · 실전이 적은 판 번호로(원본 스위치는 같게 본다 · 판은 지우지 않으니 적힌 판은 늘 있다) */
   version(setId: string, version: number): Promise<StoredPracticeSet | null>;
   /** 보이는 세트 전부의 지금 판 — 학년 · 해 · 회 · 난이도 차례(교사 «회차» 탭) */
   list(): Promise<StoredPracticeSet[]>;
