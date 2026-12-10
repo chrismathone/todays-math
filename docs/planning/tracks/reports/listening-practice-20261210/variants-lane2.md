@@ -330,3 +330,102 @@ if (write) {
 |---|---|---|---|---|
 | 발문 | 640×400 | `pending/middle3-2025-1/high/q06-stem.png` | 도서관 열람실에서 큰 소리로 통화하는 남자에게 여자가 다가가 손으로 출입문 쪽을 가리키는 그림 | A simple flat illustration of a quiet library reading room: a man at a table is talking loudly on his phone with an open mouth, while a woman standing beside him politely points toward the door. Other students at nearby tables are looking up, annoyed, from their books. A sign on the wall shows only a finger-on-lips icon, with no words. No text anywhere. |
 
+
+## 3. 중3 2025-2
+
+| 항목 | 하 | 중 | 상 |
+|---|---|---|---|
+| 겹침 최대(같은 번호 / 원본 전체) | 4.5% / 4.5% | 1.5% / 6.3% | 1.1% / 3.2% |
+| 길이(원본 1597낱말 대비) | 1241 · 77.7% | 1576 · 98.7% | 1977 · 123.8% |
+| 빠르기 · 말 사이 쉼 | 0.85 · 1100ms | 0.85 · 800ms | 0.95 · 900ms |
+| 대화 속도(원본 세트 124.8 wpm 대비) | 114 wpm · 91.2% | 128 · 102.4% | 145 · 115.8% |
+| 정답 분포 · 원본 같은 자리 | 4/4/4/4/4 · 0 | 4/4/4/4/4 · 0 | 4/4/4/4/4 · 0 |
+| 세트 WER | 0.6% | 0.4% | 0.2% |
+| 틀리게 들린 수 | 0 | 0 | 0 |
+| 이름 · 수 표기 차이(사람이 들을 것) | Sora(«Zora») | Jun(«June») · «twelve thirty»↔«12.30» · «percent»↔«%» · 9번 «100»↔«one hundred»(조각) | 0 |
+| 발문 CER 10% 넘음(사람이 들을 것) | — | 4번 17.4% — 번호 «사 번» 빠짐 · «탈 배의»→«택배» | 13번 11.5% — «십삼 번»→«6번» · «천체»→«청체» |
+| 정답 없는 풀이 검산(합성 전) | 20/20 · 애매 0 | 20/20 · 애매 0 | 20/20 · 애매 0 |
+| 고친 것 → 다시 풀기 | 3 · 17 · 20 → 3/3 | 2 · 13 → 2/2 · 13 → 1/1(셋째) | 2 · 3 → 2/2 · 3 → 1/1(셋째) |
+| 그림 자리 | 6 | 6 | 6 |
+| 든 값(세트) | $0.357 | $0.400 | $0.422 |
+
+- 0단계는 돌리지 않았다 — 원본 세트의 문장 시각으로 잰 124.8 wpm(20문항 · 1454낱말 / 698.8초 — §0.3 의 스크립트)을 썼다. 그래서 `cost-report` 합계 줄이 `US$NaN` 으로 찍힌다(whisper 값이 없는 회차 — 도구 쪽 표시). 합성 $0.748 + 전사 $0.528 = **회차 든 값 $1.276**(회차 상한 $2).
+- 하 세트는 갈래 3 실측(0.75~0.8 이면 첫 녹음 흠이 몰림)을 따라 0.85 + 쉼 1100ms 로 읽혔다 — 첫 녹음 흠 18/189(9.5%).
+- 조각 검수(4): 첫 녹음 흠 18 / 14 / 11 → 끝까지 흠은 중 9번 «100» 표기 차이 하나. 되먹임 0 — 4 → 5 → 6 을 다시 돈 것은 없다.
+- 번호별 어휘 사다리: «중 > 상» 0(원고 때 7 · 20번을 고침) · «하 > 중» 7문항(3 · 5 · 8 · 10 · 11 · 14 · 17 — 알리기만).
+
+### 3.1 정답 없는 풀이 검산에서 고친 것(합성 전)
+
+| 세트 · 번호 | 짚인 흠 | 고친 것 |
+|---|---|---|
+| 하 3 | «Your card with this number» 어색 | «A card with your phone number» |
+| 하 17 | 카메라 이야기에서 나무 이야기로 이음말 없이 넘어감 | «Then let's try it now.» 를 앞에 |
+| 하 20 | 상황 설명이 «suggest studying together» 로 답을 그대로 말함 · 오답이 동떨어짐 | 상황은 «주말에 시간이 있고 월요일 전에 돕고 싶다»로 · ① 을 «나도 걱정돼»(돕지 않음)로 |
+| 세 세트 2번 | 정답이 세 세트 모두 «준비물»(번호 자리만 다름) — 한 학생이 여러 세트를 풀면 짐작됨 | 중은 «한 반 인원»으로(앞치마 대사를 더해 준비물은 나오게), 상은 «장소»로(장소 대사를 준비물 대사로 바꿈) |
+| 중 13 | «our school's birthday» 어색 · (round2) 8일에 빠지는 까닭이 없음 | «school's anniversary» · «시험이 8일까지» 한 줄 |
+| 상 3 | 남자(Ethan 의 아빠)가 «Lucas 는 괜찮냐»고 물음 — 이름 뒤바뀜 · (round2 · 3) 오답 근거 없음 · 정답 보기만 김 | «Ethan» · 오답을 대본의 낱말(연습 요일 · 교통 · 회비 · 다침)에 기대게 · 다섯 보기 길이를 고르게 |
+
+### 3.2 그림 자리 — Codex 가 그릴 것(18자리)
+
+- 세트마다 1번(보기 그림 다섯) · 6번(그림 상황 발문 그림 하나)이다. 12번 표는 글 보기라 그림이 없다.
+
+#### 하 1번 — 정답 ②
+
+- 맞는 그림과 틀린 그림을 가르는 것: 컵 다섯 개는 높이(높음 · 낮음), 그림(고양이 · 강아지), 뚜껑(있음 · 없음) 세 가지로만 갈린다. 색 · 각도는 다섯 장 모두 같게. 정답 ② 와 ④ 는 «뚜껑»으로만, ② 와 ③ 은 «고양이 · 강아지»로만 갈리니 동물 얼굴은 귀 모양으로 또렷하게 가른다.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| ① | 300×300 | `pending/middle3-2025-2/low/q01-c1.png` | 낮은 컵, 고양이 그림, 뚜껑 없음 | A short, wide white mug with a simple cat face drawn on the side and no lid. Plain white background, no text. |
+| ② | 300×300 | `pending/middle3-2025-2/low/q01-c2.png` | 높은 컵, 고양이 그림, 뚜껑 없음 | A tall, narrow white mug with a simple cat face drawn on the side and no lid. Plain white background, no text. |
+| ③ | 300×300 | `pending/middle3-2025-2/low/q01-c3.png` | 높은 컵, 강아지 그림, 뚜껑 없음 | A tall, narrow white mug with a simple dog face drawn on the side and no lid. Plain white background, no text. |
+| ④ | 300×300 | `pending/middle3-2025-2/low/q01-c4.png` | 높은 컵, 고양이 그림, 뚜껑 있음 | A tall, narrow white mug with a simple cat face drawn on the side and a round lid on top. Plain white background, no text. |
+| ⑤ | 300×300 | `pending/middle3-2025-2/low/q01-c5.png` | 낮은 컵, 강아지 그림, 뚜껑 있음 | A short, wide white mug with a simple dog face drawn on the side and a round lid on top. Plain white background, no text. |
+
+#### 하 6번 — 정답 ④
+
+- 맞는 그림과 틀린 그림을 가르는 것: 보기는 소리(짧은 대화 다섯)다. 그림 한 장에 «넘어져 무릎을 잡은 여자아이 + 반창고를 건네는 남자»가 또렷해야 한다. 우산 · 비 · 휴대전화 · 음식처럼 다른 대화의 단서는 그리지 않는다. 글자 없는 그림으로.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| 발문 | 640×400 | `pending/middle3-2025-2/low/q06-stem.png` | 공원에서 넘어져 무릎을 다친 여자아이에게 남자가 반창고를 건네는 그림 | A simple flat illustration in a park: a young girl is sitting on the path holding her scraped knee after falling, and a kind man crouches beside her, handing her a bandage. A small bicycle or scooter is not shown. Trees in the background. No text. |
+
+#### 중 1번 — 정답 ③
+
+- 맞는 그림과 틀린 그림을 가르는 것: 열쇠고리 다섯 개는 동물(곰 · 토끼), 방울(있음 · 없음), 이름표(있음 · 없음) 세 가지로만 갈린다. 색 · 크기 · 각도는 다섯 장 모두 같게. 정답 ③ 과 ④ 는 «이름표»로만 갈리니 이름표는 고리에 매달린 빈 네모 꼬리표로 또렷하게(글자 없음). 곰과 토끼는 귀 모양으로 바로 갈리게.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| ① | 300×300 | `pending/middle3-2025-2/mid/q01-c1.png` | 곰 열쇠고리, 방울 없음, 이름표 있음 | A small bear-shaped key ring with a blank name tag hanging from the ring and no bell. Plain white background, no text on the tag. |
+| ② | 300×300 | `pending/middle3-2025-2/mid/q01-c2.png` | 토끼 열쇠고리, 방울 있음, 이름표 없음 | A small rabbit-shaped key ring with a tiny round bell hanging from the ring and no name tag. Plain white background, no text. |
+| ③ | 300×300 | `pending/middle3-2025-2/mid/q01-c3.png` | 곰 열쇠고리, 방울 있음, 이름표 없음 | A small bear-shaped key ring with a tiny round bell hanging from the ring and no name tag. Plain white background, no text. |
+| ④ | 300×300 | `pending/middle3-2025-2/mid/q01-c4.png` | 곰 열쇠고리, 방울 있음, 이름표 있음 | A small bear-shaped key ring with both a tiny round bell and a blank name tag hanging from the ring. Plain white background, no text on the tag. |
+| ⑤ | 300×300 | `pending/middle3-2025-2/mid/q01-c5.png` | 토끼 열쇠고리, 방울 없음, 이름표 있음 | A small rabbit-shaped key ring with a blank name tag hanging from the ring and no bell. Plain white background, no text on the tag. |
+
+#### 중 6번 — 정답 ⑤
+
+- 맞는 그림과 틀린 그림을 가르는 것: 보기는 소리(짧은 대화 다섯)다. 그림 한 장에 «엘리베이터 문을 손으로 잡아 주는 남자 + 짐을 들고 뛰어오는 여자»가 또렷해야 한다. 의자 · 책 · 영화관처럼 다른 대화의 단서는 그리지 않는다. 층 숫자 등 글자 없는 그림으로.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| 발문 | 640×400 | `pending/middle3-2025-2/mid/q06-stem.png` | 엘리베이터 안의 남자가 문을 잡아 주고, 짐을 든 여자가 뛰어오는 그림 | A simple flat illustration of an apartment lobby: a man inside an open elevator is holding the door open with his hand, while a woman carrying two heavy shopping bags hurries toward the elevator. No text, no floor numbers. |
+
+#### 상 1번 — 정답 ⑤
+
+- 맞는 그림과 틀린 그림을 가르는 것: 시계 다섯 개는 얼굴 모양(둥금 · 네모), 줄(갈색 가죽 · 은색 금속), 날짜 창(있음 · 없음) 세 가지로만 갈린다. 시곗바늘 시각 · 각도 · 크기는 다섯 장 모두 같게. 정답 ⑤ 와 ① 은 «날짜 창»으로만 갈리니 ① 의 3시 자리 작은 네모 창은 또렷하게(숫자 없이), ⑤ 에는 창이 없게.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| ① | 300×300 | `pending/middle3-2025-2/high/q01-c1.png` | 둥근 얼굴, 가죽 줄, 날짜 창 있음 | A men's wristwatch with a round face, a brown leather strap and a small date window at the three o'clock position. Plain white background, no numbers on the date window, no logos. |
+| ② | 300×300 | `pending/middle3-2025-2/high/q01-c2.png` | 네모 얼굴, 금속 줄, 날짜 창 없음 | A men's wristwatch with a square face, a silver metal link band and no date window. Plain white background, no logos. |
+| ③ | 300×300 | `pending/middle3-2025-2/high/q01-c3.png` | 둥근 얼굴, 금속 줄, 날짜 창 있음 | A men's wristwatch with a round face, a silver metal link band and a small date window at the three o'clock position. Plain white background, no numbers on the date window, no logos. |
+| ④ | 300×300 | `pending/middle3-2025-2/high/q01-c4.png` | 네모 얼굴, 가죽 줄, 날짜 창 없음 | A men's wristwatch with a square face, a brown leather strap and no date window. Plain white background, no logos. |
+| ⑤ | 300×300 | `pending/middle3-2025-2/high/q01-c5.png` | 둥근 얼굴, 가죽 줄, 날짜 창 없음 | A men's wristwatch with a round face, a brown leather strap and no date window. Plain white background, no logos. |
+
+#### 상 6번 — 정답 ③
+
+- 맞는 그림과 틀린 그림을 가르는 것: 보기는 소리(짧은 대화 다섯)다. 그림 한 장에 «분수대 앞 관광객 둘 + 지나가던 남자에게 휴대전화를 건네는 손짓»이 또렷해야 한다. 사람이 많이 붐비는 모습 · 박물관 건물 · 지하철 표지 · 이미 찍은 사진을 보는 모습처럼 다른 대화의 단서는 두드러지지 않게. 글자 없는 그림으로.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| 발문 | 640×400 | `pending/middle3-2025-2/high/q06-stem.png` | 분수대 앞에서 여자 관광객 둘이 지나가던 남자에게 휴대전화를 건네며 사진을 부탁하는 그림 | A simple flat illustration of a city square with a large fountain: two women tourists with backpacks stand in front of the fountain, and one of them is handing her phone to a passing man and gesturing toward the fountain, asking him to take their photo. No text, no signs. |
+
