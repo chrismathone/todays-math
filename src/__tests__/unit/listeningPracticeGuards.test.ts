@@ -418,6 +418,47 @@ describe("1-4 가드 — 그 줄만 막는 입력", () => {
     );
   });
 
+  it("M36 문제 단계에는 대본이 없다 — 처음 답하기 전에도 · 다시 듣기에서 돌아온 뒤에도", async () => {
+    at("2026-12-31T05:00:00.000Z");
+    const script = SET.items[2]!.sentences.flatMap((x) => [x.en, x.ko]);
+    const noScript = (v: unknown) => {
+      expect((v as { practice: unknown }).practice).toBeNull();
+      const json = JSON.stringify(v);
+      for (const line of script) expect(json).not.toContain(line);
+    };
+    let v = await service.startRun(session(S3), {
+      setId: SET.setId,
+      itemId: SET_ITEMS[2]!,
+    });
+    tick(30);
+    v = await service.runCommand(session(S3), v.runId, {
+      revision: v.revision,
+      event: { type: "listened" },
+    });
+    expect(v.phase).toBe("question");
+    noScript(v);
+    v = await service.runCommand(session(S3), v.runId, {
+      revision: v.revision,
+      event: { type: "answer", choice: 5 },
+    });
+    // 다시 듣기에서는 영문이 보인다(해석은 아직)
+    expect(JSON.stringify(v)).toContain(SET.items[2]!.sentences[0]!.en);
+    for (const sentence of [0, 1, 2]) {
+      tick(3);
+      v = await service.runCommand(session(S3), v.runId, {
+        revision: v.revision,
+        event: { type: "heard", sentence },
+      });
+    }
+    v = await service.runCommand(session(S3), v.runId, {
+      revision: v.revision,
+      event: { type: "retry" },
+    });
+    expect(v.phase).toBe("question");
+    noScript(v);
+    noScript(await service.getRun(session(S3), v.runId));
+  });
+
   it("M08 볼 수 없는 학생을 섞어 보내면 숙제 전체가 404 — 보이는 학생에게만 조용히 걸리지 않는다", async () => {
     at("2026-12-28T02:00:00.000Z");
     const requestId = uuid(890);
