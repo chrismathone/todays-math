@@ -350,11 +350,11 @@ describe("문장 구간 맞춤", () => {
       { speaker: "M", en: "Can you lend me a pencil?" },
       { speaker: "W", en: "Sure, here you are." },
     ];
-    // «pencil» 을 흘렸고, 1.6초 뒤에 잡음 낱말 하나가 찍혔다.
+    // «pencil» 을 흘렸고, 뒤 문장 바로 앞(0.3초)에 잡음 낱말 하나가 찍혔다 — 앞 문장과는 2.6초 떨어져 있다.
     const words = [
       ...speak(["Can you lend me a"], { startMs: 0 }),
-      { text: "um", startMs: 4_000, endMs: 4_300 },
-      ...speak(["Sure, here you are."], { startMs: 6_000 }),
+      { text: "um", startMs: 5_000, endMs: 5_300 },
+      ...speak(["Sure, here you are."], { startMs: 5_600 }),
     ];
     const result = alignScriptToWords(lines, words, { leadMs: 0, tailMs: 0 });
     // 끝 짝 «a» 는 2,000 ~ 2,400ms — 흘린 한 낱말만큼(350ms)만 늘린다.
@@ -362,6 +362,46 @@ describe("문장 구간 맞춤", () => {
       endMs: 2_750,
       status: "aligned",
     });
+  });
+  it("잘못 알아들은 첫 낱말(부르는 이름) 뒤에 쉼이 길어도, 앞이 비어 있으면 그 낱말에서 시작한다", () => {
+    // 앞 문항이 끝나고 오래 비었다 → 이름을 잘못 알아들었다(20,500 ~ 21,300ms) → 쉼표의 쉼 0.7초 → 나머지.
+    const words: ListeningAsrWord[] = [
+      ...speak(["Okay, see you then."], { startMs: 0 }),
+      { text: "Mena", startMs: 20_500, endMs: 21_300 },
+      ...speak(["can you lend me a pencil?"], { startMs: 22_000 }),
+    ];
+    const result = alignScriptToWords(
+      [
+        { speaker: "W", en: "Okay, see you then." },
+        { speaker: "M", en: "Brenda, can you lend me a pencil?" },
+      ],
+      words,
+      { leadMs: 0, tailMs: 0 },
+    );
+    expect(result.sentences[1]).toMatchObject({
+      startMs: 20_500,
+      status: "aligned",
+    });
+  });
+  it("잘못 알아들은 첫 낱말이 앞 문장 끝에 바짝 붙어 있어도, 안쪽 낱말과 붙어 있으면 넓힌다", () => {
+    const words: ListeningAsrWord[] = [
+      { text: "see", startMs: 0, endMs: 400 },
+      { text: "you", startMs: 450, endMs: 850 },
+      // «The» 를 «A» 로 들었다 — 앞 낱말과 50ms, 뒤 낱말과 100ms.
+      { text: "a", startMs: 900, endMs: 1_300 },
+      { text: "bus", startMs: 1_400, endMs: 1_800 },
+      { text: "is", startMs: 1_900, endMs: 2_100 },
+      { text: "here", startMs: 2_200, endMs: 2_600 },
+    ];
+    const result = alignScriptToWords(
+      [
+        { speaker: "W", en: "See you." },
+        { speaker: "M", en: "The bus is here." },
+      ],
+      words,
+      { leadMs: 0, tailMs: 0 },
+    );
+    expect(result.sentences[1].startMs).toBe(900);
   });
   it("흘린 첫 낱말만큼 당기더라도 앞 문장의 짝 낱말 끝을 넘지 않는다", () => {
     const lines: ListeningScriptSentence[] = [

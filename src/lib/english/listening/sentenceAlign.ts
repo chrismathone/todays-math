@@ -73,9 +73,10 @@ const BLURRED_WORD_MS = 60;
 const BLURRED_START_MS = 250;
 const BLURRED_END_MS = 300;
 /**
- * 문장 가장자리의 «다름» 짝으로 넓힐 때, 그 전사 낱말과 안쪽 짝 낱말 사이가 이보다 멀면 넓히지 않는다 — 첫(끝) 낱말을
- * 흘린 문장이 앞(뒤)의 문항 사이 안내 · 잡음 낱말을 제 낱말로 삼아 몇 초씩 늘어나던 것을 막는다(검토 R1).
- * 잘못 알아들은 가장자리 낱말은 보통 안쪽 낱말에 붙어 있다(낱말 사이 0.1 ~ 0.3초).
+ * 문장 가장자리의 «다름» 짝으로 넓힐 때, 그 전사 낱말이 안쪽 짝 낱말과 이보다 멀고 **반대쪽 이웃 낱말에 더 가까우면**
+ * 넓히지 않는다 — 첫(끝) 낱말을 흘린 문장이 앞(뒤)의 문항 사이 안내 · 잡음 낱말을 제 낱말로 삼아 몇 초씩 늘어나던 것을
+ * 막는다(검토 R1). 잘못 알아들은 가장자리 낱말은 안쪽 낱말에 붙어 있거나(0.1 ~ 0.3초), 부르는 이름 뒤 쉼표처럼 쉼이
+ * 길어도 반대쪽이 비어 있다(중2 2026-2 실측: 이름 뒤 0.66초 · 앞은 22초 빔). 문턱만 두면 그 이름을 잘랐다.
  */
 const WIDEN_MISMATCH_GAP_MS = 600;
 
@@ -449,12 +450,23 @@ export function alignScriptToWords(
     b.j === a.j + 1 &&
     tokens[a.i].sentence === tokens[b.i].sentence;
   const wordAt = (pair: Pair) => used[asrTokens[pair.j].word];
-  /** «다름» 짝은 안쪽 짝 낱말과 붙어 있을 때만 문장의 낱말로 삼는다. */
-  const close = (outer: Pair, inner: Pair, before: boolean) =>
-    outer.kind !== "mismatch" ||
-    (before
-      ? wordAt(inner).startMs - wordAt(outer).endMs
-      : wordAt(outer).startMs - wordAt(inner).endMs) <= WIDEN_MISMATCH_GAP_MS;
+  /** «다름» 짝은 안쪽 짝 낱말에 붙어 있거나, 반대쪽 이웃보다 문장 쪽에 가까울 때만 문장의 낱말로 삼는다. */
+  const close = (outer: Pair, inner: Pair, before: boolean) => {
+    if (outer.kind !== "mismatch") return true;
+    const at = asrTokens[outer.j].word;
+    const word = used[at];
+    const toSentence = before
+      ? wordAt(inner).startMs - word.endMs
+      : word.startMs - wordAt(inner).endMs;
+    if (toSentence <= WIDEN_MISMATCH_GAP_MS) return true;
+    const neighbour = used[before ? at - 1 : at + 1];
+    const away = !neighbour
+      ? Number.POSITIVE_INFINITY
+      : before
+        ? word.startMs - neighbour.endMs
+        : neighbour.startMs - word.endMs;
+    return toSentence <= away;
+  };
   for (const span of spans) {
     if (span.first < 0) continue;
     for (let step = 0; step < 2; step += 1) {
