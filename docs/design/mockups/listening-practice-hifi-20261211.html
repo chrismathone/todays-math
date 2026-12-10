@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>학생 듣기평가 연습 — Hi-fi 5안 (2026-12-11)</title>
+<style>
+@font-face{font-family:Pretendard;src:url('../../../public/fonts/PretendardVariable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+/* 학생 앱의 실제 토큰 — src/app/globals.css :root 의 --learn-* · 바탕은 StudentAppShell 의 #f7f5f0 · 학생 틀은 파랑 */
+:root{
+  --ink:#172b4d; --muted:#596c86; --accent:#3b82f6; --accent-hover:#2563eb;
+  --soft:#eff6ff; --soft-hover:#dbeafe; --line:#bfdbfe; --wash:#f5f9ff;
+  --neutral:#edf0f6; --track:#dde3ec; --control:#b8c4d6; --focus:#93c5fd;
+  --done:#1d7550; --done-bg:#e9f5ee; --warn:#8a5a06; --warn-bg:#fff4df;
+  --danger:#b42318; --danger-bg:#fff0ee; --nav:#14243d; --shell:#f7f5f0;
+  --r:14px; --r-sm:10px; --cr:8px;
+  --font: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#e3e7ee;color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.6}
+h1,h2,h3,h4,p,ol,ul{margin:0}
+button{font:inherit;color:inherit}
+button:not(:disabled){cursor:pointer}
+label.tap:has(input:enabled){cursor:pointer}
+
+/* ── 문서 틀 ───────────────────────────────── */
+.doc{padding:30px 40px 6px}
+.doc h1{font-size:24px;line-height:1.35}
+.doc .sub{color:var(--muted);margin-top:4px}
+.exmark{display:inline-block;padding:1px 8px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-size:12px;font-weight:700;vertical-align:2px}
+.block{word-break:keep-all;background:#fff;border:1px solid var(--track);border-radius:14px;margin:18px 40px;padding:24px 28px;width:1240px}
+.block h2{font-size:19px;margin-bottom:10px}
+.block h3{font-size:15px;margin:18px 0 6px}
+.block p,.block li{font-size:14px}
+.block ul,.block ol{padding-left:20px}
+.block li{margin:3px 0}
+.block .muted{color:var(--muted)}
+.tbl{border-collapse:collapse;width:100%;font-size:13.5px}
+.tbl th,.tbl td{border-bottom:1px solid var(--track);padding:7px 9px;text-align:left;vertical-align:top}
+.tbl thead th{color:var(--muted);font-weight:700;background:#fafbfd}
+.tbl tbody th{font-weight:700;white-space:nowrap}
+.vtag{display:inline-grid;place-items:center;min-width:30px;height:26px;padding:0 6px;border-radius:8px;background:var(--accent);color:#fff;font-weight:800;font-size:13px;margin-right:8px;vertical-align:-1px}
+.ask li{margin:7px 0}
+.ask b{color:var(--ink)}
+
+.variant{background:#fff;border:1px solid var(--track);border-radius:14px;margin:26px 40px;padding:24px 28px;width:max-content;min-width:1240px}
+.variant > header h2{font-size:20px}
+.variant > header .why{color:var(--muted);margin-top:6px;max-width:1180px}
+.variant > header .why b{color:var(--ink)}
+.scene{margin-top:26px;padding:18px 18px 22px;border:1px dashed var(--track);border-radius:12px;width:max-content;background:#fff}
+.scene > h3{font-size:16px;margin-bottom:14px}
+.scene > h3 small{font-weight:400;color:var(--muted);font-size:13px;margin-left:8px}
+.row{display:flex;gap:30px;align-items:flex-start}
+.row + .row{margin-top:30px}
+figure.shot{margin:0;width:max-content}
+figure.shot figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px;font-weight:700;margin-bottom:8px}
+figure.shot figcaption small{font-weight:600;font-size:11px;color:var(--warn);background:var(--warn-bg);padding:1px 6px;border-radius:5px;white-space:nowrap}
+.ann{width:390px;margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:12.5px;line-height:1.55;word-break:keep-all}
+.ann li{margin:2px 0}
+.ann b{color:var(--ink)}
+.pcshot .ann{width:900px}
+
+/* ── 폰 틀: 학생 앱 실제 폭 390 × 844 ──────────── */
+.phone{word-break:keep-all;box-sizing:content-box;width:390px;height:844px;border:1px solid #aab4c3;border-radius:24px;overflow:hidden;background:var(--shell);display:flex;flex-direction:column;box-shadow:0 3px 14px rgba(20,36,61,.14);font-size:14px;line-height:1.55}
+.vp{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;overflow:hidden}
+.ct{flex:1;min-height:0;padding:16px 12px;overflow:hidden;position:relative}
+.ct.withnav{padding-bottom:96px}
+/* LearnTopBar (learn.module.css .top · ≤480) */
+.tb{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:68px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--track)}
+.tb > b{font-size:17px;font-weight:800;letter-spacing:-.4px}
+.tb .who{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.tbtn{min-height:44px;min-width:88px;padding:10px 14px;border:1px solid var(--track);border-radius:12px;background:var(--soft);color:var(--ink);font-weight:700;font-size:14px}
+.tbtn:hover{text-decoration:underline}
+.pc .tb{padding:10px 24px}
+.pc .tb > b{font-size:20px}
+.pc .tb .who{font-size:14px}
+/* StudentMobileNav (≤767) */
+.bnav{position:absolute;left:0;right:0;bottom:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:7px 8px;border-top:1px solid var(--track);background:#fff;box-shadow:0 -8px 28px rgb(20 36 61 / 7%)}
+.bnav a{display:grid;justify-items:center;align-content:center;gap:2px;min-height:54px;border-radius:10px;color:var(--muted);font-size:11px;font-weight:700;text-decoration:none}
+.bnav a[aria-current]{color:var(--accent);background:var(--soft)}
+.bnav svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+/* 폰 자판 (기기 화면 — 우리 화면이 아니다) */
+.kb{flex:none;height:291px;background:#d2d5db;padding:9px 3px 0;display:flex;flex-direction:column;gap:11px;position:relative;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif}
+.kb .kr{display:flex;justify-content:center;gap:6px}
+.kb i{font-style:normal;width:33px;height:42px;background:#fff;border-radius:5px;display:grid;place-items:center;font-size:19px;color:#111;box-shadow:0 1px 0 #8f9196}
+.kb i.w{width:44px;background:#abb1ba;font-size:13px}
+.kb i.sp{width:170px;font-size:13px}
+.kb i.rt{width:88px;background:#abb1ba;font-size:13px}
+.kb .klbl{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:10.5px;color:#4b5563}
+/* PC 틀 1280 × 800 */
+.pc{word-break:keep-all;box-sizing:content-box;width:1280px;height:800px;border:1px solid #aab4c3;border-radius:10px;overflow:hidden;background:var(--shell);display:flex;flex-direction:column;box-shadow:0 3px 14px rgba(20,36,61,.14);font-size:15px;line-height:1.55}
+.pc .ct{padding:24px}
+
+/* ══ 공용 부품 — H1 이 기본값, 다른 안은 아래에서 결만 바꾼다 ══ */
+.btn{min-height:44px;padding:9px 14px;border:1px solid var(--control);border-radius:var(--cr);background:#fff;color:var(--ink);font-weight:700;font-size:14px;line-height:1.3}
+.btn:not(:disabled):hover{background:var(--neutral)}
+.btn.pri{border-color:var(--accent);background:var(--accent);color:#fff}
+.btn.pri:not(:disabled):hover{background:var(--accent-hover)}
+.btn.line{color:var(--accent);border-color:var(--accent)}
+.btn.line:not(:disabled):hover{background:var(--soft)}
+.btn:disabled{background:var(--neutral);border-color:var(--track);color:var(--muted)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn.wide{width:100%}
+.btn.big{min-height:52px;font-size:16px}
+kbd{display:inline-block;margin-left:7px;padding:0 6px;border:1px solid currentColor;border-radius:5px;font:inherit;font-size:11px;font-weight:700;line-height:17px;opacity:.75}
+.muted{color:var(--muted)}
+.s12{font-size:12px}
+.eyebrow{color:var(--muted);font-size:12px;font-weight:700}
+.full{display:flex;flex-direction:column;height:100%}
+.grow{flex:1;min-height:0}
+.mid{display:grid;align-content:center}
+
+/* 머리 — 문항 번호 · 진행 · 나가기 */
+.hd{display:flex;align-items:center;gap:12px;min-height:44px}
+.hd .tag{font-size:12px;font-weight:800;color:var(--accent);background:var(--soft);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.hd .no{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:18px}
+.hd .no small{font-size:13px;color:var(--muted);font-weight:700;margin-left:3px}
+.hd .prog{flex:1;display:flex;height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.hd .prog i{flex:1}
+.hd .prog i.on{background:var(--accent)}
+.hd .el{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+.stp{text-align:center;font-size:13px;font-weight:800;color:var(--accent);margin-top:16px}
+
+/* 듣기 원 */
+.ringw{position:relative;display:grid;place-items:center;margin:34px 0 14px}
+.ring{width:208px;height:208px;border-radius:50%;background:conic-gradient(var(--accent) var(--p),var(--track) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 10px),#000 calc(100% - 10px));mask:radial-gradient(farthest-side,transparent calc(100% - 10px),#000 calc(100% - 10px))}
+.ringw .rt{position:absolute;display:grid;justify-items:center;text-align:center}
+.ringw .rt b{font-size:42px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;letter-spacing:-.5px}
+.ringw .rt span{font-size:12px;color:var(--muted);font-weight:700}
+.listen-note{text-align:center;color:var(--muted)}
+
+/* 문제 */
+.legend{font-size:17px;font-weight:700;line-height:1.5;margin:14px 0 12px}
+.choices{display:grid;gap:8px}
+.choice{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:11px 14px;border:1px solid var(--control);border-radius:var(--cr);background:#fff;font-size:15px}
+.choice input{width:18px;height:18px;flex:none;accent-color:var(--accent);margin:0}
+.choice.on{outline:2px solid var(--accent);outline-offset:-2px;background:var(--soft)}
+.choice:has(input:enabled):hover{background:var(--soft-hover)}
+.cn{color:var(--muted);font-weight:700;font-size:17px;line-height:1;flex:none}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pics label{position:relative;display:grid;gap:6px;padding:8px;border:1px solid var(--control);border-radius:var(--cr);background:#fff}
+.pics label .cn{position:absolute;left:13px;top:12px;background:#fff;border-radius:4px;padding:1px 4px;z-index:1}
+.pics label input{position:absolute;right:13px;top:13px;accent-color:var(--accent);width:18px;height:18px;margin:0;z-index:1}
+.pics label.on{outline:2px solid var(--accent);outline-offset:-2px;background:var(--soft)}
+.pics label:has(input:enabled):hover{background:var(--soft-hover)}
+.pic{display:grid;place-items:center;width:100%;height:96px;border:1px solid var(--track);border-radius:6px;background:var(--wash);color:var(--muted);font-size:10.5px;text-align:center;line-height:1.3;padding:3px;word-break:keep-all}
+
+/* 틀렸을 때 */
+.wrong{text-align:center}
+.wrong h2{font-size:22px;font-weight:800}
+.wrong p{color:var(--muted);margin-top:8px}
+
+/* 다시 듣기 */
+.swrow{display:flex;justify-content:center;margin-top:8px}
+.sent{text-align:center;padding:0 8px}
+.spk{display:inline-grid;place-items:center;min-width:28px;height:24px;padding:0 7px;border-radius:6px;background:var(--neutral);color:var(--muted);font-size:12px;font-weight:800}
+.sent .en{font-size:21px;font-weight:700;line-height:1.45;margin-top:12px;letter-spacing:-.2px}
+.sent .ko{font-size:15px;color:var(--muted);margin-top:6px}
+.ctl{display:flex;justify-content:center;align-items:center;gap:18px;margin:30px 0 14px}
+.ctl .btn{min-width:64px}
+.play{display:grid;place-content:center;justify-items:center;gap:2px;width:80px;height:80px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-weight:800;font-size:14px;line-height:1.25}
+.play:not(:disabled):hover{background:var(--accent-hover)}
+.play svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--control);background:#fff;font-size:0;font-style:normal}
+.dots i.a{background:var(--control);border-color:var(--control)}
+.dots i.c{background:var(--accent);border-color:var(--accent)}
+.note{text-align:center;font-size:12px;margin-top:16px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;min-height:44px}
+.sw .t{position:relative;width:40px;height:24px;border-radius:12px;background:var(--track);flex:none}
+.sw .t::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw.on .t{background:var(--accent)}
+.sw.on .t::after{left:19px}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+
+/* 받아쓰기 — 대화 꼴 */
+.chat{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.bub{max-width:90%;padding:8px 12px 9px;border-radius:12px;background:#fff;border:1px solid var(--track)}
+.bub.m{align-self:flex-end;background:var(--wash);border-color:var(--line)}
+.bub .who{font-size:11px;font-weight:800;color:var(--muted);display:block}
+.bub.cur{outline:2px solid var(--accent);outline-offset:-1px}
+.bub.todo{opacity:.5}
+.bact{display:flex;gap:8px;margin-top:6px}
+.dl{font-size:16px;line-height:2;overflow-wrap:normal}
+.dl.deep{word-spacing:.32em}
+.word{white-space:nowrap}
+.cell{display:inline-block;width:.66em;height:1.3em;border-bottom:2px solid var(--control);text-align:center;margin:0 1px;line-height:1.3;vertical-align:-.28em}
+.cell.f{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+.cell.bad{background:var(--danger-bg);border-bottom:3px solid var(--danger);border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 1.5px var(--danger)}
+.pn{font-weight:700}
+.caret{display:inline-block;width:2px;height:1.25em;background:var(--accent);vertical-align:-.25em;margin:0 0 0 1px}
+.typed{color:var(--accent);font-weight:600}
+.typed.u{border-bottom:2px solid var(--accent)}
+.dl.deep .typed{word-spacing:normal}
+
+/* 받아쓰기 끝 */
+.score{padding:18px 16px;background:#fff;border:1px solid var(--track);border-radius:var(--r-sm)}
+.score .big{display:flex;align-items:baseline;gap:8px}
+.score .big b{font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+.pass,.fail{display:inline-block;padding:2px 9px;border-radius:6px;font-size:12px;font-weight:800}
+.pass{background:var(--done-bg);color:var(--done)}
+.fail{background:var(--warn-bg);color:var(--warn)}
+.sbar{position:relative;height:10px;border-radius:5px;background:var(--track);margin:18px 0 6px}
+.sbar > i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--accent)}
+.sbar > em{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.sleg{position:relative;height:18px;font-size:11.5px;color:var(--muted)}
+.sleg span{position:absolute;top:0}
+
+/* 회차 목록 */
+.pagehead h1{font-size:22px;line-height:1.35}
+.pickline{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--track);border-radius:var(--r-sm);padding:4px 4px 4px 14px;margin-top:12px}
+.pickline .muted{font-size:12px;font-weight:700}
+.pickline b{flex:1;font-size:15px}
+.hw{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin-top:10px;padding:12px 10px 12px 14px;border-radius:var(--r-sm);background:var(--soft);border:1px solid var(--line)}
+.hw .tag{grid-column:1;font-size:11.5px;font-weight:800;color:var(--accent)}
+.hw b{grid-column:1;font-size:15px}
+.hw p{grid-column:1;font-size:12.5px;color:var(--muted)}
+.hw .btn{grid-column:2;grid-row:1 / span 3}
+.lh{font-size:12px;font-weight:800;color:var(--muted);margin:16px 2px 6px;display:flex;justify-content:space-between}
+.lh span{font-weight:600}
+.rc{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--track);border-radius:var(--r-sm);padding:9px 10px 9px 14px}
+.rc + .rc{margin-top:8px}
+.rc > div{flex:1;min-width:0}
+.rc b.t{font-size:15px;display:block}
+.pans{display:flex;gap:10px;font-size:12px;color:var(--muted);white-space:nowrap}
+.pans span b{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:2px}
+.pans span.cont b{color:var(--accent)}
+.pans span.none b{color:var(--control);font-weight:600}
+.ex{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 10px 12px 14px;background:#fff;border:1px solid var(--track);border-radius:var(--r-sm)}
+.ex > div{flex:1}
+.ex b{font-size:15px}
+.ex p{font-size:12.5px;color:var(--muted)}
+/* 고르기 창 (PickerDialog 꼴) */
+.backdrop{position:absolute;inset:0;background:#10213fb3}
+.pdlg{position:absolute;left:16px;right:16px;top:118px;background:#fff;border:1px solid var(--track);border-radius:14px;box-shadow:0 18px 60px #14243d26;overflow:hidden}
+.pdlg header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 12px 16px;border-bottom:1px solid var(--track)}
+.pdlg header h2{font-size:16px}
+.pdlg header .hb{min-height:44px;padding:8px 18px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-weight:700}
+.pdlg header .hb:hover{background:var(--accent-hover)}
+.pdlg header .hx{min-height:44px;padding:8px 12px;border:1px solid var(--control);border-radius:8px;background:#fff;font-weight:700}
+.pdlg header .hx:hover{background:var(--neutral)}
+.pdlg .body{padding:6px 14px 16px;display:grid;gap:8px}
+.pdlg .sub{font-size:12px;font-weight:800;color:var(--muted);margin:8px 0 0}
+.opt{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border:1px solid var(--control);border-radius:var(--cr);background:#fff}
+.opt input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+.opt.on{outline:2px solid var(--accent);outline-offset:-2px;background:var(--soft)}
+.opt:has(input:enabled):hover{background:var(--soft-hover)}
+.opt > span{flex:1;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.opt small{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--control);border-radius:var(--cr);overflow:hidden}
+.seg button{min-height:44px;border:0;background:#fff;font-weight:700;font-size:14px;color:var(--muted)}
+.seg button + button{border-left:1px solid var(--control)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.seg button[aria-pressed="false"]:hover{background:var(--neutral)}
+
+/* 결과 */
+.rtop{text-align:center;margin:10px 0 12px}
+.rtop .lab{font-size:12.5px;font-weight:800;color:var(--muted)}
+.rtop .num{font-size:56px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.rtop .num small{font-size:22px;color:var(--muted);font-weight:700;margin-left:4px;letter-spacing:0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.tiles > div{background:#fff;border:1px solid var(--track);border-radius:var(--r-sm);padding:10px 12px}
+.tiles small{display:block;color:var(--muted);font-size:12px;font-weight:700}
+.tiles b{font-size:24px;font-variant-numeric:tabular-nums;line-height:1.3}
+.tiles b em{font-style:normal;font-size:13px;color:var(--muted);font-weight:600;margin-left:2px}
+.tiles span{display:block;font-size:12px;color:var(--muted)}
+.tiles .lowmark{color:var(--warn);font-weight:700}
+.tcard{background:#fff;border:1px solid var(--track);border-radius:var(--r-sm);padding:12px}
+.tcard h4{font-size:12.5px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between}
+.tbars{display:grid;gap:7px}
+.mini{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.mini > span:first-child{width:78px;flex:none}
+.mini .bar{flex:1;height:8px;border-radius:4px;background:var(--track);position:relative;overflow:hidden}
+.mini .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:4px}
+.mini .v{width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.strip{display:none}
+.donut{display:none}
+.btns{display:grid;gap:8px;margin-top:12px}
+
+/* 실전처럼 */
+.rules{background:#fff;border:1px solid var(--track);border-radius:var(--r-sm);padding:14px 16px;margin-top:14px}
+.rules ol{padding-left:20px;display:grid;gap:7px}
+.fillbtn{position:relative;overflow:hidden}
+.fillbtn > i{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.26)}
+.fillbtn > span{position:relative}
+.cdn{display:none}
+.cdbar{display:none}
+
+/* PC 받아쓰기 */
+.pcc{max-width:760px;margin:0 auto}
+.pcc .dl{font-size:18px}
+.keys{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:22px;padding:12px;background:#fff;border-top:1px solid var(--track);font-size:13px;color:var(--muted);font-weight:700}
+.keys kbd{margin:0 6px 0 0;color:var(--ink);opacity:1;border-color:var(--control);background:var(--neutral);font-size:12px;padding:1px 8px}
+
+/* ══ H2 큰 글자 ══════════════════════════════ */
+.sk2{font-size:15.5px}
+.sk2 .hd .no{font-size:23px}
+.sk2 .hd .prog{height:8px;border-radius:4px}
+.sk2 .stp{font-size:15px;margin-top:18px}
+.sk2 .ring{width:252px;height:252px;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 18px),#000 calc(100% - 18px));mask:radial-gradient(farthest-side,transparent calc(100% - 18px),#000 calc(100% - 18px))}
+.sk2 .ringw .rt b{font-size:60px}
+.sk2 .ringw .rt span{font-size:14px}
+.sk2 .listen-note{font-size:16px}
+.sk2 .legend{font-size:20px;line-height:1.45}
+.sk2 .choice{min-height:60px;font-size:17px;border-radius:12px;padding:12px 16px;gap:14px}
+.sk2 .choice input{width:20px;height:20px}
+.sk2 .cn{font-size:20px}
+.sk2 .pics label{border-radius:12px}
+.sk2 .pic{height:112px}
+.sk2 .btn{font-size:15px}
+.sk2 .btn.big{min-height:60px;font-size:18px;border-radius:12px}
+.sk2 .wrong h2{font-size:28px}
+.sk2 .wrong p{font-size:16px}
+.sk2 .sent .en{font-size:25px}
+.sk2 .sent .ko{font-size:17px}
+.sk2 .spk{font-size:14px;height:28px;min-width:34px}
+.sk2 .ctl .btn{min-height:56px;min-width:76px;font-size:16px;border-radius:12px}
+.sk2 .play{width:108px;height:108px;font-size:17px}
+.sk2 .dots i{width:15px;height:15px}
+.sk2 .note{font-size:14px}
+.sk2 .sw{font-size:15px}
+.sk2 .bub{border-radius:16px;padding:10px 14px}
+.sk2 .bub .who{font-size:12.5px}
+.sk2 .dl{font-size:19px}
+.sk2 .cell{border-bottom-width:3px}
+.sk2 .score .big b{font-size:64px}
+.sk2 .sbar{height:14px;border-radius:7px}
+.sk2 .sbar > i{border-radius:7px}
+.sk2 .rtop .num{font-size:84px}
+.sk2 .rtop .num small{font-size:28px}
+.sk2 .rtop .lab{font-size:14px}
+.sk2 .tiles b{font-size:28px}
+.sk2 .mini{font-size:14px}
+.sk2 .mini > span:first-child{width:90px}
+.sk2 .mini .bar{height:12px;border-radius:6px}
+.sk2 .tbars{gap:9px}
+.sk2 .pagehead h1{font-size:25px}
+.sk2 .rc b.t,.sk2 .hw b,.sk2 .ex b{font-size:17px}
+.sk2 .pans{font-size:13px}
+.sk2 .pans span b{font-size:15px}
+.sk2 .cdn{display:inline-block;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;margin:0 2px 0 8px;vertical-align:-4px}
+.sk2 .rules ol{gap:9px;font-size:16px}
+.sk2 .pcc .dl{font-size:21px}
+.sk2 .opt{min-height:56px;font-size:15.5px}
+.sk2 .pdlg header h2{font-size:18px}
+
+/* ══ H3 남색 무대 — 듣는 화면만 어둡게 ══════════ */
+.sk3.dk .ct{background:var(--nav);color:#fff}
+.sk3.dk .muted,.sk3.dk .listen-note,.sk3.dk .note{color:#b6c4dc}
+.sk3.dk .hd .no small,.sk3.dk .hd .el{color:#b6c4dc}
+.sk3.dk .hd .prog{background:#2b3f60}
+.sk3.dk .hd .tag{background:#22375a;color:var(--focus)}
+.sk3.dk .btn{background:transparent;border-color:#44597d;color:#fff}
+.sk3.dk .btn:not(:disabled):hover{background:#1f3352}
+.sk3.dk .btn.pri{background:var(--accent);border-color:var(--accent)}
+.sk3.dk .btn.pri:not(:disabled):hover{background:var(--accent-hover)}
+.sk3.dk .btn:disabled{background:#1b2e4b;border-color:#2b3f60;color:#7f93b3}
+.sk3.dk .stp{color:var(--focus)}
+.sk3 .ring{width:216px;height:216px}
+.sk3.dk .ring{background:conic-gradient(var(--accent) var(--p),#2b3f60 0)}
+.sk3.dk .ringw::before{content:"";position:absolute;width:250px;height:250px;border-radius:50%;background:radial-gradient(closest-side,rgb(59 130 246 / 22%),transparent)}
+.sk3.dk .ringw .rt span{color:#b6c4dc}
+.sk3.dk .spk{background:#22375a;color:var(--focus)}
+.sk3.dk .sent .en{font-size:22px}
+.sk3.dk .sent .ko{color:#b6c4dc}
+.sk3.dk .dots i{border-color:#44597d;background:transparent}
+.sk3.dk .dots i.a{background:#5b7299;border-color:#5b7299}
+.sk3.dk .dots i.c{background:var(--focus);border-color:var(--focus)}
+.sk3 .play{box-shadow:0 0 0 8px rgb(59 130 246 / 18%)}
+.sk3.dk .sw .t{background:#2b3f60}
+.sk3.dk .sw.on .t{background:var(--accent)}
+.sk3.dk .choice{background:#1b2e4b;border-color:#2f4568;color:#fff}
+.sk3.dk .choice.on{background:#1d3a69;outline-color:var(--focus)}
+.sk3.dk .choice:has(input:enabled):hover{background:#22406f}
+.sk3.dk .cn{color:#b6c4dc}
+.sk3.dk .pics label{background:#1b2e4b;border-color:#2f4568}
+.sk3.dk .pics label.on{background:#1d3a69;outline-color:var(--focus)}
+.sk3.dk .pics label:has(input:enabled):hover{background:#22406f}
+.sk3.dk .pics label .cn{background:#1b2e4b}
+.sk3.dk .pics label.on .cn{background:#1d3a69}
+.sk3.dk .legend{color:#fff}
+.sk3.dk .wrong p{color:#b6c4dc}
+.sk3 .bub.cur{background:var(--nav);border-color:var(--nav);color:#fff;outline:0;box-shadow:0 8px 22px rgb(20 36 61 / 22%)}
+.sk3 .bub.cur .who{color:#b6c4dc}
+.sk3 .bub.cur .cell{border-bottom-color:#5b7299}
+.sk3 .bub.cur .cell.f{color:var(--focus);border-bottom-color:var(--focus)}
+.sk3 .bub.cur .cell.bad{background:var(--danger-bg);border-bottom-color:#ff8a7a}
+.sk3 .bub.cur .caret{background:var(--focus)}
+.sk3 .bub.cur .btn{background:transparent;border-color:#44597d;color:#fff}
+.sk3 .bub.cur .btn.line{border-color:var(--focus);color:var(--focus)}
+.sk3 .bub.cur .btn:not(:disabled):hover{background:#1f3352}
+.sk3 .rtop{background:var(--nav);color:#fff;border-radius:var(--r);padding:16px 14px 14px;margin-top:8px}
+.sk3 .rtop .lab{color:#b6c4dc}
+.sk3 .rtop .num small{color:#b6c4dc}
+.sk3 .rtop .eyebrow{color:#b6c4dc}
+.sk3 .rtop .tiles{margin:12px 0 0}
+.sk3 .rtop .tiles > div{background:#1b2e4b;border-color:#2f4568;text-align:left}
+.sk3 .rtop .tiles small,.sk3 .rtop .tiles span,.sk3 .rtop .tiles b em{color:#b6c4dc}
+.sk3 .rtop .tiles .lowmark{color:#f5c26b}
+.sk3.dk .fillbtn > i{background:rgba(255,255,255,.22)}
+.sk3 .ex{background:var(--nav);border-color:var(--nav);color:#fff}
+.sk3 .ex p{color:#b6c4dc}
+.sk3 .ex .btn{background:transparent;border-color:#44597d;color:#fff}
+.sk3 .ex .btn:hover{background:#1f3352}
+.sk3.dk .rules{background:#1b2e4b;border-color:#2f4568}
+
+/* ══ H4 둥근 카드 ═══════════════════════════════ */
+.sk4 .ct{padding:14px 12px}
+.sk4 .ct.withnav{padding-bottom:96px}
+.sk4 .full{background:#fff;border-radius:22px;box-shadow:0 10px 30px rgb(20 36 61 / 9%);padding:14px 14px 16px;overflow:hidden}
+.sk4 .hd .prog{height:8px;border-radius:4px;background:var(--soft-hover)}
+
+.sk4 .btn{border-radius:12px}
+.sk4 .btn.big{border-radius:16px}
+.sk4 .stp{display:table;margin:14px auto 0;padding:3px 12px;border-radius:999px;background:var(--soft);font-size:12.5px}
+.sk4 .ring{width:232px;height:232px;-webkit-mask:none;mask:none;background:conic-gradient(var(--line) var(--p),var(--soft) 0)}
+.sk4 .ringw .rt{width:158px;height:158px;border-radius:50%;background:#fff;box-shadow:0 8px 22px rgb(20 36 61 / 12%);place-content:center}
+.sk4 .ringw .rt b{color:var(--accent-hover)}
+.sk4 .choice{border:0;background:var(--wash);border-radius:16px;min-height:54px}
+.sk4 .choice input{position:absolute;opacity:0;pointer-events:none}
+.sk4 .cn{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(20 36 61 / 12%);font-size:0}
+.sk4 .cn::after{content:attr(data-n);font-size:14px;color:var(--muted);font-weight:800}
+.sk4 .choice.on{outline:2px solid var(--accent);outline-offset:-2px;background:var(--soft)}
+.sk4 .choice.on .cn{background:var(--accent)}
+.sk4 .choice.on .cn::after{color:#fff}
+.sk4 .pics label{border:0;background:var(--wash);border-radius:16px}
+.sk4 .pics label input{position:absolute;opacity:0;pointer-events:none}
+.sk4 .pics label .cn{left:14px;top:14px;padding:0;border-radius:50%}
+.sk4 .pics label.on{outline:2px solid var(--accent);background:var(--soft)}
+.sk4 .pics label.on .cn{background:var(--accent)}
+.sk4 .pics label.on .cn::after{color:#fff}
+.sk4 .pic{border-radius:10px;background:#fff;height:100px}
+.sk4 .spk{border-radius:999px;background:var(--soft);color:var(--accent)}
+.sk4 .play{width:92px;height:92px;border-radius:28px;box-shadow:0 10px 22px rgb(59 130 246 / 30%)}
+.sk4 .ctl .btn{min-width:64px;border-radius:999px}
+.sk4 .dots i{width:22px;height:8px;border-radius:4px;border:0;background:var(--soft-hover)}
+.sk4 .dots i.a{background:var(--line)}
+.sk4 .dots i.c{background:var(--accent)}
+.sk4 .sw .t{background:var(--soft-hover)}
+.sk4 .sw.on .t{background:var(--accent)}
+.sk4 .bub{border:0;background:var(--wash);border-radius:18px 18px 18px 6px}
+.sk4 .bub.m{background:var(--soft);border-radius:18px 18px 6px 18px}
+.sk4 .bub.cur{background:#fff;outline:2px solid var(--accent);box-shadow:0 8px 20px rgb(59 130 246 / 16%)}
+.sk4 .cell{width:.8em;height:1.32em;border:1px solid var(--control);border-radius:5px;background:#fff;margin:0 1.5px;vertical-align:-.3em}
+.sk4 .cell.f{background:var(--soft);border-color:var(--line)}
+.sk4 .cell.bad{border:2px solid var(--danger);background:var(--danger-bg);border-radius:5px}
+.sk4 .typed.u{border-bottom:0;background:var(--soft);border-radius:4px;box-shadow:0 0 0 3px var(--soft)}
+.sk4 .dl.deep{word-spacing:.2em}
+.sk4 .score{border:0;background:var(--wash);border-radius:18px}
+.sk4 .sbar{height:12px;border-radius:6px;background:var(--soft-hover)}
+.sk4 .sbar > i{border-radius:6px}
+.sk4 .rtop .num{display:none}
+.sk4 .donut{display:grid;place-items:center;position:relative;margin:6px auto 0;width:146px;height:146px;border-radius:50%;background:conic-gradient(var(--accent) var(--p),var(--soft-hover) 0)}
+.sk4 .donut::before{content:"";position:absolute;inset:14px;border-radius:50%;background:#fff}
+.sk4 .donut b{position:relative;font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.sk4 .donut b small{display:block;text-align:center;font-size:15px;color:var(--muted);font-weight:700;margin-top:4px}
+.sk4 .tiles > div,.sk4 .tcard{border:0;background:#fff;border-radius:16px;box-shadow:0 4px 14px rgb(20 36 61 / 6%)}
+.sk4 .tiles > div{padding:8px 12px}
+.sk4 .tbars{gap:6px}
+.sk4 .mini .bar{background:var(--soft-hover);height:10px;border-radius:5px}
+.sk4 .hw{border:0;border-radius:18px;background:var(--soft)}
+.sk4 .rc,.sk4 .ex,.sk4 .pickline{border:0;border-radius:16px;box-shadow:0 4px 14px rgb(20 36 61 / 6%)}
+.sk4 .pdlg{border-radius:22px}
+.sk4 .opt{border:0;background:var(--wash);border-radius:14px}
+.sk4 .opt.on{background:var(--soft)}
+.sk4 .seg{border:0;background:var(--wash);border-radius:12px;padding:4px;gap:4px}
+.sk4 .seg button{border-radius:9px;background:transparent}
+.sk4 .seg button + button{border-left:0}
+.sk4 .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.sk4 .rules{border:0;border-radius:18px;box-shadow:0 4px 14px rgb(20 36 61 / 6%)}
+.sk4 .cdbar{display:block;position:relative;margin-top:10px;height:30px;border-radius:999px;background:var(--warn-bg);overflow:hidden}
+.sk4 .cdbar i{position:absolute;left:0;top:0;bottom:0;background:#f7dfb0;border-radius:999px}
+.sk4 .cdbar span{position:relative;display:block;text-align:center;line-height:30px;font-size:13px;font-weight:800;color:var(--warn)}
+.sk4 .pcc .full{padding:20px 28px}
+
+/* ══ H5 시험지 결 — 선과 숫자 ═══════════════════ */
+.sk5 .btn{border-radius:4px}
+.sk5 .btn.pri{border-radius:4px}
+.sk5 .hd .no{font-size:28px;letter-spacing:-.5px}
+.sk5 .hd .no small{font-size:14px}
+.sk5 .hd .prog{background:none;gap:3px;height:10px;border-radius:0}
+.sk5 .hd .prog i{background:var(--track);border-radius:1px}
+.sk5 .hd .prog i.on{background:var(--accent)}
+.sk5 .hd .tag{background:none;border:1px solid var(--accent);border-radius:3px}
+.sk5 .stp{text-align:left;color:var(--ink);font-size:12.5px;letter-spacing:.06em;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-top:14px}
+.sk5 .ring{width:224px;height:224px;background:conic-gradient(var(--accent) var(--p),var(--control) 0);-webkit-mask:repeating-conic-gradient(#000 0 1.4deg,transparent 1.4deg 6deg),radial-gradient(farthest-side,transparent calc(100% - 18px),#000 calc(100% - 18px));-webkit-mask-composite:source-in;mask:repeating-conic-gradient(#000 0 1.4deg,transparent 1.4deg 6deg),radial-gradient(farthest-side,transparent calc(100% - 18px),#000 calc(100% - 18px));mask-composite:intersect}
+.sk5 .ringw .rt b{font-size:48px;font-weight:700}
+.sk5 .legend{font-size:17px;font-weight:600;padding-bottom:10px}
+.sk5 .choices{gap:0;border-top:1px solid var(--ink)}
+.sk5 .choice{border:0;border-bottom:1px solid var(--track);border-radius:0;background:transparent;min-height:54px;padding:10px 8px}
+.sk5 .choice input{position:absolute;opacity:0;pointer-events:none}
+.sk5 .cn{font-size:24px;color:var(--ink);font-weight:400;width:28px;text-align:center}
+.sk5 .choice.on{outline:0;background:var(--soft);box-shadow:inset 3px 0 0 var(--accent)}
+.sk5 .choice.on .cn{color:var(--accent);font-weight:800}
+.sk5 .choice.on > span:last-child{font-weight:700}
+.sk5 .pics{gap:0;border-top:1px solid var(--ink);grid-template-columns:1fr 1fr}
+.sk5 .pics label{border:0;border-bottom:1px solid var(--track);border-radius:0;background:transparent;padding:8px 6px 8px 34px}
+.sk5 .pics label:nth-child(odd){border-right:1px solid var(--track)}
+.sk5 .pics label input{position:absolute;opacity:0;pointer-events:none}
+.sk5 .pics label .cn{left:4px;top:8px;background:none;font-size:22px}
+.sk5 .pics label.on{outline:0;background:var(--soft);box-shadow:inset 3px 0 0 var(--accent)}
+.sk5 .pics label.on .cn{color:var(--accent);font-weight:800}
+.sk5 .pic{border-radius:0;height:92px}
+.sk5 .wrong h2{font-weight:700;border-bottom:2px solid var(--ink);display:inline-block;padding:0 6px 4px}
+.sk5 .spk{background:none;border:1px solid var(--ink);border-radius:3px;color:var(--ink)}
+.sk5 .sent .en{font-weight:600}
+.sk5 .play{background:#fff;border:2px solid var(--accent);color:var(--accent)}
+.sk5 .play:not(:disabled):hover{background:var(--soft)}
+.sk5 .dots{gap:4px}
+.sk5 .dots i{display:grid;place-items:center;width:28px;height:28px;border-radius:3px;border:1px solid var(--control);font-size:12px;font-weight:800;color:var(--muted)}
+.sk5 .dots i.a{background:var(--neutral);border-color:var(--control);color:var(--ink)}
+.sk5 .dots i.c{background:var(--accent);border-color:var(--accent);color:#fff}
+.sk5 .sw .t{border-radius:4px}
+.sk5 .sw .t::after{border-radius:3px}
+.sk5 .bub{border-radius:4px;background:#fff;border-color:var(--control)}
+.sk5 .bub.m{background:#fff;border-color:var(--control)}
+.sk5 .bub .who{color:var(--ink)}
+.sk5 .bub.cur{outline:0;border:2px solid var(--accent);padding:7px 11px 8px}
+.sk5 .cell{border-bottom:1.5px solid var(--ink)}
+.sk5 .cell.f{color:var(--ink);border-bottom:2px solid var(--accent);font-weight:600}
+.sk5 .typed{color:var(--ink)}
+.sk5 .typed.u{border-bottom:2px solid var(--accent)}
+.sk5 .cell.bad{background:var(--danger-bg);border-bottom:3px solid var(--danger);border-radius:0}
+.sk5 .score{border-radius:4px;border-color:var(--control)}
+.sk5 .score .big b{font-weight:700}
+.sk5 .sbar{height:8px;border-radius:0}
+.sk5 .sbar > i{border-radius:0}
+.sk5 .rtop{text-align:left;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.sk5 .rtop .num{font-size:60px;font-weight:700}
+.sk5 .strip{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:8px}
+.sk5 .strip i{display:grid;place-items:center;height:26px;font-style:normal;font-size:11.5px;font-weight:800;border:1px solid var(--control);color:var(--muted);background:#fff;font-variant-numeric:tabular-nums}
+.sk5 .strip i.ok{background:var(--accent);border-color:var(--accent);color:#fff}
+.sk5 .strip i.re{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.sk5 .strip i.x{background:#fff;border-color:var(--ink);color:var(--ink)}
+.sk5 .sleg5{display:flex;gap:12px;font-size:11.5px;color:var(--muted);margin-top:6px}
+.sk5 .sleg5 i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px;border:1px solid var(--accent)}
+.sk5 .tiles{gap:0;border-bottom:1px solid var(--track)}
+.sk5 .tiles > div{border:0;border-radius:0;background:transparent;padding:10px 4px}
+.sk5 .tiles > div + div{border-left:1px solid var(--track);padding-left:14px}
+.sk5 .tcard{border:0;background:transparent;padding:4px 0}
+.sk5 .mini{border-bottom:1px solid var(--track);padding-bottom:3px}
+.sk5 .tbars{gap:4px}
+.sk5 .mini .bar{height:4px;border-radius:0}
+.sk5 .mini .bar i{border-radius:0}
+.sk5 .rc,.sk5 .ex,.sk5 .pickline,.sk5 .hw,.sk5 .rules,.sk5 .tiles > div{border-radius:4px}
+.sk5 .hw{background:#fff;border:1px solid var(--accent)}
+.sk5 .pdlg{border-radius:6px}
+.sk5 .opt{border-radius:4px}
+.sk5 .seg{border-radius:4px}
+.sk5 .pagehead h1{border-bottom:2px solid var(--ink);padding-bottom:6px}
+.sk5 .cd5{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--muted)}
+.sk5 .cd5 b{display:grid;place-items:center;width:52px;height:40px;border:2px solid var(--ink);border-radius:4px;font-size:24px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* 비교 */
+.cmp-grid{display:grid;grid-template-columns:110px repeat(5,max-content);gap:14px 16px;align-items:start;margin-top:12px}
+.cmp-grid h4{font-size:14px;margin:0}
+.cmp-grid .rl{font-size:13px;font-weight:800;color:var(--muted);padding-top:8px}
+.cmp-cell{width:196px;height:430px;overflow:hidden}
+.cmp-cell figure{zoom:.5}
+.cmp-cell figcaption,.cmp-cell .ann{display:none !important}
+</style>
+</head>
+<body>
+
+<div class="doc">
+  <h1>학생 듣기평가 연습 — Hi-fi 5안 <span class="exmark">예시 자료 · 지어낸 이름</span></h1>
+  <p class="sub">오늘의 영어 · 학생 앱 · 2026-12-11 · D-07 둘째 단계(시각 결 고르기). Wire B안(단계마다 새 화면)의 짜임을 부품 단위로 그대로 두고, 다섯 안은 시각 결만 다르다. 대화 · 이름 · 점수는 모두 지어낸 것이고 실제 기출 문장은 옮기지 않았다.</p>
+</div>
+
+<section class="block" id="notes">
+  <h2>정해진 것 — 원장님 2026-12-11 «추천으로»</h2>
+  <table class="tbl">
+    <thead><tr><th style="width:190px">물음</th><th>답 · 이 시안에서 어디에 보이나</th></tr></thead>
+    <tbody>
+      <tr><th>짜임</th><td><b>B안 — 단계마다 새 화면.</b> 위는 문항 번호 · 진행 · 나가기뿐, 듣기는 원 하나, 다시 듣기는 문장 하나, 받아쓰기는 대화 꼴.</td></tr>
+      <tr><th>실전처럼</th><td>넣는다. 끝나면 <b>«틀린 문항 연습하기»</b>로 다시 듣기 · 받아쓰기 흐름에 이어 간다 — 7장면.</td></tr>
+      <tr><th>받아쓰기 형</th><td>숙제는 선생님이 정한다. 혼자 연습은 <b>회차를 시작할 때 한 번</b> 고른다 — 판 고르기 창 안. 문항마다 묻는 화면은 뺐다.</td></tr>
+      <tr><th>받아쓰기 범위</th><td>기본은 모든 문항. «틀린 것만»은 숙제 설정에서 선생님이 — 회차 목록의 숙제 줄에 보인다.</td></tr>
+      <tr><th>대표 숫자</th><td><b>한 번에 맞힌 수 / 20</b> + 받아쓰기 평균 — 회차 목록 · 고르기 창 · 회차 끝.</td></tr>
+      <tr><th>받아쓰기 70 미만</th><td>숙제는 그 숙제의 설정(다시 · 넘김). 혼자 연습은 <b>«미달» 표시만</b> 하고 넘어간다.</td></tr>
+      <tr><th>틀린 글자</th><td>들어가지 않고 <b>칸이 잠깐 빨갛게</b> — 심화형 장면이 그 순간이다.</td></tr>
+      <tr><th>학년</th><td>자기 학년이 기본, «바꾸기»로 다른 학년(공용 고르기 창).</td></tr>
+      <tr><th>색 · 단축키</th><td>학생 앱 파랑 그대로. PC 는 <b>Space 다시 재생 · Enter 넘기기</b> — PC 받아쓰기 장면.</td></tr>
+    </tbody>
+  </table>
+  <h3>장면 — 다섯 안이 모두 같다 (안마다 PNG 일곱 장)</h3>
+  <table class="tbl">
+    <tbody>
+      <tr><th style="width:190px">1 회차 고르기</th><td>회차 목록(학년 한 줄 · 숙제 · 회차마다 네 판의 한 번에 맞힌 수 · 실전처럼) → 고르기 창(판 + 받아쓰기 형)</td></tr>
+      <tr><th>2 듣기 · 문제</th><td>듣기(글자 없음 · 남은 시간) → 문제 글 보기 → 문제 그림 보기</td></tr>
+      <tr><th>3 틀렸을 때</th><td>«틀렸습니다» 한 장 → 문장 다시 듣기 첫 번째(영문만) → 두 번째(해석 켬 · 다 들음)</td></tr>
+      <tr><th>4 받아쓰기</th><td>기본형(자판 올라옴) → 심화형 · <b>틀린 글자를 친 순간</b> → 받아쓰기 끝(점수 · 합격선 70)</td></tr>
+      <tr><th>5 PC 받아쓰기</th><td>1280 폭 · 단추 안에 키 이름 · 아래 띠에 단축키</td></tr>
+      <tr><th>6 회차 끝</th><td>한 번에 맞힌 수 / 20 · 받아쓰기 평균 · 다시 들은 횟수 · 유형별</td></tr>
+      <tr><th>7 실전처럼</th><td>안내 → 도는 중(남은 10초) → 끝 → 틀린 문항 연습(다시 듣기부터)</td></tr>
+    </tbody>
+  </table>
+  <h3>틀과 색</h3>
+  <ul>
+    <li>폰은 학생 앱의 실제 폭 <b>390 × 844</b>, 윗줄 68px · 아래 메뉴는 지금 제품 그대로. 문항을 푸는 동안(실전처럼 포함) 아래 메뉴는 숨긴다 — 지금 제품의 규칙과 같다.</li>
+    <li>색은 학생 앱 토큰(파랑 #3b82f6 · 바탕 #f7f5f0 · 남색 #14243d), 글꼴은 Pretendard 하나, 누르는 것은 모두 44px 이상. 손가락 커서는 단추 · 고를 수 있는 칸에만.</li>
+    <li>받아쓰기 폰 장면은 폰 자판(291px — 기기 화면)이 올라온 모습.</li>
+    <li>그림 보기는 <b>그리지 않았다</b> — 실제 크기의 빈 틀에 «그림 자리 · Codex 생성 예정»만. 크기는 문서 끝 «그림 자리 목록». 화면 기호는 제품에 이미 있는 아이콘(아래 메뉴의 헤드폰)만 썼다.</li>
+  </ul>
+  <h3>다섯 안 — 한 줄씩 (자세한 견줌은 문서 끝)</h3>
+  <table class="tbl" id="vlist"><tbody></tbody></table>
+</section>
+
+<section class="block" id="compare" style="width:max-content">
+  <h2>다섯 안 한눈에 — 같은 순간을 반 크기로</h2>
+  <p class="muted">줄은 장면, 칸은 안. 듣기 · 다시 듣기 첫 번째 · 받아쓰기 심화형(틀린 글자를 친 순간) · 회차 끝 · 실전처럼 도는 중.</p>
+  <div class="cmp-grid" id="cmpGrid"></div>
+</section>
+
+<div id="variants"></div>
+
+<section class="block" id="summary" style="width:max-content;min-width:1240px">
+  <h2>안 다섯 — 무엇이 다른가</h2>
+  <p class="muted">짜임 · 장면 · 문구는 다섯 안이 같다(Wire B). 다른 것은 아래 줄뿐이다.</p>
+  <table class="tbl" style="margin-top:10px;width:1560px">
+    <thead><tr><th style="width:120px"></th><th>H1 차분한 판</th><th>H2 큰 글자</th><th>H3 남색 무대</th><th>H4 둥근 카드</th><th>H5 시험지 결</th></tr></thead>
+    <tbody>
+      <tr><th>한 줄</th><td>지금 학생 화면의 결 그대로 — 흰 판 · 얇은 선 · 파랑은 고른 것에만</td><td>모든 것을 한 치수 크게 — 보기 칸 60 · 문장 25 · 재생 원 252</td><td>듣는 화면만 남색으로 어둡게, 쓰고 고르는 화면은 밝게</td><td>한 장면이 흰 카드 한 장 — 둥근 모서리 · 그림자 · 옅은 파랑 바탕</td><td>그림자 없이 선과 숫자 — 시험지처럼 ① ~ ⑤ 줄 · 진행은 칸 스무 개</td></tr>
+      <tr><th>글자 크기</th><td>본문 14 · 발문 17 · 문장 21</td><td>본문 15.5 · 발문 20 · 문장 25 · 받아쓰기 19</td><td>H1 과 같다(남색 위 문장 22)</td><td>H1 과 같다</td><td>H1 과 같다 · 번호와 숫자만 크게(문항 번호 28 · 보기 번호 24)</td></tr>
+      <tr><th>판의 꼴</th><td>흰 칸 · 테두리 1px · 모서리 8</td><td>H1 꼴에 모서리 12 · 칸 높이 60</td><td>듣기 · 다시 듣기 · 실전 도는 중은 남색 판, 나머지는 H1</td><td>화면 전체가 흰 카드(모서리 22 · 그림자) · 보기는 테두리 없는 옅은 파랑 칸 · 번호는 동그라미 1 ~ 5</td><td>칸 없이 가는 줄 · 위에 굵은 먹선 · 고른 줄은 왼쪽 파랑 막대</td></tr>
+      <tr><th>재생 원</th><td>가는 고리 10px</td><td>굵은 고리 18px · 남은 시간 60</td><td>남색 위 파랑 고리 · 둘레가 은은히 빛남</td><td>차오르는 옅은 원판 + 가운데 흰 원</td><td>눈금 예순 개가 차오름</td></tr>
+      <tr><th>다시 재생 단추</th><td>파랑 원 80 · 글자</td><td>파랑 원 108 · 큰 글자</td><td>파랑 원 + 헤드폰 아이콘 · 바깥 빛 테</td><td>둥근 네모 92 + 헤드폰 아이콘 · 그림자</td><td>흰 원에 파랑 테 · 들은 문장은 번호 칸 1 ~ 8</td></tr>
+      <tr><th>받아쓰기 칸</th><td>글자 밑줄 · 들어간 글자 파랑</td><td>밑줄 3px · 글자 19</td><td>지금 말은 남색 말풍선 · 들어간 글자 연파랑</td><td>글자마다 네모 칸(모서리 5) · 말풍선은 꼬리 쪽 모서리만 각</td><td>먹색 밑줄 · 들어간 글자는 먹색 + 파랑 밑줄</td></tr>
+      <tr><th>틀린 글자</th><td colspan="5">다섯 안 모두 «글자는 안 들어가고 칸이 잠깐 빨갛게»(제품 빨강 #b42318 · 바탕 #fff0ee). 안마다 칸 꼴만 따라간다 — 밑줄 칸은 굵은 빨간 밑줄 + 가는 빨간 테 + 옅은 빨간 바탕, H4 는 네모 테가 굵게 빨갛게.</td></tr>
+      <tr><th>결과 숫자</th><td>가운데 56 · 아래 두 칸</td><td>가운데 84</td><td>남색 띠 안에 흰 숫자 + 두 칸</td><td>도넛 안에 숫자(14 / 20 만큼 참)</td><td>왼쪽 60 + 문항 칸 스무 개(한 번에 · 다시 · 틀림)</td></tr>
+      <tr><th>실전 긴장감</th><td>«다음 문항» 단추에 10초가 차오름</td><td>단추 안 남은 초를 크게(30)</td><td>문제까지 화면 전체가 남색</td><td>위에 갈색 띠가 줄어듦 «다음 문항까지 6초»</td><td>먹선 네모 안 두 자리 «06»</td></tr>
+      <tr><th>새로 짓는 것</th><td>가장 적다 — 지금 부품의 크기만</td><td>큰 치수 한 벌(학생 틀 전체에 번질 수 있다)</td><td>남색 위의 선 · 칸 색 넷(토큰에 없음 — 새로 정한다)</td><td>카드 · 그림자 · 동그라미 번호 · 도넛 · 글자 네모 칸</td><td>눈금 원 · 번호 칸 · 문항 칸 스무 개</td></tr>
+    </tbody>
+  </table>
+  <h3>남은 세부 질문</h3>
+  <ol class="ask">
+    <li><b>안 고르기</b> — 다섯 가운데 하나(또는 «H1 + H3 의 남색 실전»처럼 섞기).</li>
+    <li><b>빨간 칸</b> — 칸만 빨갛게(지금 그림) / 친 글자를 빨갛게 잠깐 보였다가 지우기. 빨간 시간은 0.4초로 잡았다.</li>
+    <li><b>실전처럼 «다음 문항»</b> — 10초 전에 눌러 넘어갈 수 있게(지금 그림) / 10초를 다 기다리게(시험과 같게). 답을 안 고르고 넘어간 문항은 «틀림»으로 센다.</li>
+    <li><b>틀린 문항 연습의 해석</b> — 실전에서 틀린 것을 «첫 번째 틀림»으로 쳐서, 연습에서 한 번 더 틀리면 해석을 켤 수 있게 할지(지금 그림은 그렇게 셌다).</li>
+    <li><b>Enter 넘기기</b> — 넘긴 문장은 0점이다. 잘못 누름을 막으려고 «한 번 더 Enter» 를 받을지 / 바로 넘길지(지금 그림은 바로).</li>
+    <li><b>숙제 줄</b> — 회차 목록 맨 위에 숙제를 둔다. 숙제를 내는 교사 화면(판 · 형 · 범위 · 70 미만 처리 · 기한)은 아직 시안이 없다 — 따로 Wire 로.</li>
+  </ol>
+  <h3>그림 자리 목록 — 12-11 14시 뒤 Codex</h3>
+  <p class="muted">이 문서를 그린 뒤 빈 틀을 직접 잰 값(px, CSS 픽셀). 다섯 장은 한 벌(같은 화풍 · 흰 바탕 · 글자 없음)로 만들고, 고르신 안의 크기에 맞춘다. 가장 큰 칸에 맞춰 한 번 만들고 줄여 써도 된다. 실제 기출의 그림은 원본 PDF 에서 잘라 쓴다 — 아래는 변형본 · 예시용이다.</p>
+  <table class="tbl" id="figList" style="margin-top:8px"><thead><tr><th style="width:300px">장면</th><th style="width:120px">크기(px)</th><th style="width:60px">개수</th><th>무엇을 그릴지</th></tr></thead><tbody></tbody></table>
+</section>
+
+<script>
+/* ── 지어낸 예시 자료 ─────────────────────────── */
+const S = [
+  ['W', "Leo, what are you going to do this weekend?", "레오, 이번 주말에 뭐 할 거야?"],
+  ['M', "I was going to go camping with my family.", "가족이랑 캠핑을 가려고 했어."],
+  ['W', "Sounds fun. Where are you going?", "재밌겠다. 어디로 가?"],
+  ['M', "Well, we canceled it because of the rain.", "음, 비 때문에 취소했어."],
+  ['W', "That's too bad. Then what will you do?", "아쉽다. 그럼 뭐 할 거야?"],
+  ['M', "I'll fix my bike. The chain is broken.", "자전거를 고칠 거야. 체인이 끊어졌거든."],
+  ['W', "Can you do it by yourself?", "혼자 할 수 있어?"],
+  ['M', "Sure. My uncle showed me how last month.", "그럼. 지난달에 삼촌이 방법을 알려 주셨어."],
+];
+const BL = [['weekend'],['camping'],['Where'],['canceled','rain'],['bad'],['fix','bike','broken'],['yourself'],['uncle','month']];
+const Q3 = '대화를 듣고, 남자가 이번 주말에 할 일로 가장 적절한 것을 고르시오.';
+const TC = ['캠핑 가기','도서관 가기','자전거 고치기','할머니 댁 방문하기','축구 연습하기'];
+const Q7 = '대화를 듣고, 여자가 고른 필통으로 가장 적절한 것을 고르시오.';
+const PC_ = ['별 무늬','줄무늬','곰 얼굴','지퍼 둘','둥근 통'];
+const CIRC = '①②③④⑤';
+const TYPES = [['그림 묘사',3,2],['목적 · 의도',2,2],['장소 · 관계',2,2],['심정 · 태도',2,1],['할 일 · 부탁',3,2],['액수 · 시간',3,1],['내용 일치',2,2],['적절한 응답',3,2]];
+const TYPES_EX = [['그림 묘사',3,2],['목적 · 의도',2,1],['장소 · 관계',2,2],['심정 · 태도',2,1],['할 일 · 부탁',3,2],['액수 · 시간',3,1],['내용 일치',2,2],['적절한 응답',3,2]];
+const RETRY = [3,5,9,12,16,18];          // 회차 끝: 다시 듣고 맞힌 문항
+const EXWRONG = [4,6,9,12,15,17,19];     // 실전처럼: 틀린 문항
+const ROUNDS = [
+  {t:'2026 가을', p:[{k:'기출',cont:'7번까지'},{k:'하'},{k:'중'},{k:'상'}]},
+  {t:'2026 봄',   p:[{k:'기출',v:14,d:82},{k:'하',v:18,d:90},{k:'중'},{k:'상'}]},
+  {t:'2025 가을', p:[{k:'기출',v:16,d:77},{k:'하'},{k:'중'},{k:'상'}]},
+  {t:'2025 봄',   p:[{k:'기출',v:12,d:64},{k:'하',v:17,d:85},{k:'중',v:15,d:79},{k:'상'}]},
+];
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let UID = 0; const uid = p => `${p}${++UID}`;
+const pad2 = n => String(n).padStart(2,'0');
+
+/* ── 틀 ───────────────────────────────────────── */
+const ICON = {
+  compass:'<circle cx="12" cy="12" r="8.5"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z"/>',
+  book:'<path d="M12 6.5c-2.5-1.7-5.1-1.8-8-1v12c2.9-.8 5.5-.7 8 1 2.5-1.7 5.1-1.8 8-1v-12c-2.9-.8-5.5-.7-8 1Z"/><path d="M12 6.5v12"/>',
+  play:'<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="m10 9 5 3-5 3V9Z"/>',
+  headphones:'<path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/>',
+};
+const topbar = () => `<header class="tb"><b>오늘 수학</b><span class="who"><span>김하늘 · 중2 A반</span><span aria-hidden="true">·</span><button type="button" class="tbtn">로그아웃</button></span></header>`;
+const bnav = () => `<nav class="bnav" aria-label="학생 학습 메뉴">${[['탐험','compass'],['도감','book'],['강의','play'],['영어 듣기','headphones']].map(([l,i])=>`<a href="#" ${l==='영어 듣기'?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[i]}</svg><span>${l}</span></a>`).join('')}</nav>`;
+const kb = () => `<div class="kb" aria-hidden="true"><div class="kr">${'qwertyuiop'.split('').map(c=>`<i>${c}</i>`).join('')}</div><div class="kr">${'asdfghjkl'.split('').map(c=>`<i>${c}</i>`).join('')}</div><div class="kr"><i class="w">⇧</i>${'zxcvbnm'.split('').map(c=>`<i>${c}</i>`).join('')}<i class="w">⌫</i></div><div class="kr"><i class="w">123</i><i class="w">한/영</i><i class="sp">space</i><i class="rt">return</i></div><div class="klbl">폰 자판 — 기기 화면</div></div>`;
+const annList = a => a && a.length ? `<ul class="ann">${a.map(x=>`<li>${x}</li>`).join('')}</ul>` : '';
+function phone(o, body){
+  return `<figure class="shot"${o.cmp?` data-cmp="${o.cmp}"`:''}><figcaption>${o.cap}<small>예시 자료 · 지어낸 이름</small></figcaption>
+  <div class="phone sk${o.k}${o.dark?' dk':''}"><div class="vp">${topbar()}<div class="ct${o.nav?' withnav':''}">${body}</div>${o.nav?bnav():''}${o.overlay||''}</div>${o.kb?kb():''}</div>${annList(o.ann)}</figure>`;
+}
+function pcf(o, body){
+  return `<figure class="shot pcshot"><figcaption>${o.cap}<small>예시 자료 · 지어낸 이름</small></figcaption><div class="pc sk${o.k}"><div class="vp">${topbar()}<div class="ct">${body}</div>${o.foot||''}</div></div>${annList(o.ann)}</figure>`;
+}
+const scene = (id, title, sub, rows) => `<div class="scene" id="${id}" data-png="${id}"><h3>${title}<small>${sub}</small></h3>${rows.map(r=>`<div class="row">${r.join('')}</div>`).join('')}</div>`;
+
+/* ── 부품 ─────────────────────────────────────── */
+const hd = (k, no, o={}) => { const of = o.of||20; return `<div class="hd">${o.tag?`<span class="tag">${o.tag}</span>`:''}<span class="no"><b>${k===5?pad2(no):no}</b><small>/ ${of}</small></span><span class="prog" aria-hidden="true">${Array.from({length:of},(_,i)=>`<i class="${i<no?'on':''}"></i>`).join('')}</span>${o.right ?? '<button type="button" class="btn sm">나가기</button>'}</div>`; };
+const stp = t => `<p class="stp">${t}</p>`;
+const ring = (frac, big, label) => `<div class="ringw"><div class="ring" style="--p:${Math.round(frac*100)}%" aria-hidden="true"></div><div class="rt"><b>${big}</b><span>${label}</span></div></div>`;
+const choices = (on) => { const n = uid('c'); return `<div class="choices" role="radiogroup">${TC.map((t,i)=>`<label class="choice tap${on===i?' on':''}"><input type="radio" name="${n}" ${on===i?'checked':''}><span class="cn" data-n="${i+1}">${CIRC[i]}</span><span>${t}</span></label>`).join('')}</div>`; };
+const pic = i => `<span class="pic" data-fig="7번 보기 ${CIRC[i]} — ${PC_[i]} 필통">그림 자리 · Codex 생성 예정</span>`;
+const pics = (on) => { const n = uid('p'); return `<div class="pics" role="radiogroup">${PC_.map((_,i)=>`<label class="tap${on===i?' on':''}"><span class="cn" data-n="${i+1}">${CIRC[i]}</span><input type="radio" name="${n}" ${on===i?'checked':''} aria-label="${i+1}번">${pic(i)}</label>`).join('')}</div>`; };
+const sw = (on, txt) => `<label class="sw tap ${on?'on':''}"><input type="checkbox" ${on?'checked':''}><span class="t"></span>${txt}</label>`;
+const play = k => `<button type="button" class="play">${k===3||k===4?`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON.headphones}</svg>`:''}<span>${k===1?'다시<br>재생':'다시 재생'}</span></button>`;
+const dots = (heard, cur) => `<div class="dots" aria-hidden="true">${S.map((_,i)=>`<i class="${i===cur?'c':i<heard?'a':''}">${i+1}</i>`).join('')}</div>`;
+
+function splitWord(t){ const m = t.match(/^([A-Za-z']+)([^A-Za-z']*)$/); return m ? [m[1], m[2]] : ['', t]; }
+function basic(i, mode, typed=0, flash=false){
+  let count=0, caret=false;
+  return S[i][1].split(' ').map(t=>{
+    const [w,p] = splitWord(t);
+    if (BL[i].includes(w)) {
+      if (mode==='done') return `<span class="word"><span class="typed u">${w}</span>${esc(p)}</span>`;
+      let h='';
+      for (const ch of w) {
+        if (mode==='cur' && count<typed) h += `<span class="cell f">${ch}</span>`;
+        else if (mode==='cur' && count===typed && !caret) { h += `<span class="caret"></span><span class="cell${flash?' bad':''}"></span>`; caret=true; }
+        else h += '<span class="cell"></span>';
+        count++;
+      }
+      return `<span class="word">${h}${esc(p)}</span>`;
+    }
+    return `<span class="word">${esc(t)}</span>`;
+  }).join(' ');
+}
+function deep(i, mode, typed=0, flash=false){
+  if (mode==='done') return `<span class="typed">${esc(S[i][1])}</span>`;
+  let count=0, caret=false;
+  return S[i][1].split(' ').map(t=>{
+    let h='';
+    for (const ch of t) {
+      if (/[A-Za-z]/.test(ch)) {
+        if (mode==='cur' && count<typed) h += `<span class="cell f">${ch}</span>`;
+        else if (mode==='cur' && count===typed && !caret) { h += `<span class="caret"></span><span class="cell${flash?' bad':''}"></span>`; caret=true; }
+        else h += '<span class="cell"></span>';
+        count++;
+      } else h += `<span class="pn">${esc(ch)}</span>`;
+    }
+    return `<span class="word">${h}</span>`;
+  }).join(' ');
+}
+const dline = (form, i, mode, typed, flash) => `<div class="dl${form==='deep'?' deep':''}">${form==='deep'?deep(i,mode,typed,flash):basic(i,mode,typed,flash)}</div>`;
+function chat(form, from, to, o={}){
+  return S.map((s,i)=>{
+    if (i<from || i>to) return '';
+    const st = i<5?'done':i===5?'cur':'todo';
+    const act = i===5 ? `<div class="bact"><button type="button" class="btn sm line">다시 재생${o.pc?'<kbd>Space</kbd>':''}</button><button type="button" class="btn sm">넘기기${o.pc?'<kbd>Enter</kbd>':''}</button></div>` : '';
+    return `<div class="bub ${s[0]==='M'?'m':''} ${st==='done'?'':st}"><span class="who">${s[0]}${i===5?' · 6 / 8':''}</span>${dline(form,i,st,form==='deep'?10:4,o.flash)}${act}</div>`;
+  }).join('');
+}
+function score(){
+  const v = 88;
+  return `<div class="score"><div class="big"><b>${v}</b><span>점</span><span class="pass">합격</span></div>
+  <div class="sbar"><i style="width:${v}%"></i><em style="left:70%"></em></div>
+  <div class="sleg"><span style="left:0">0</span><span style="left:calc(70% - 26px)">합격선 70</span><span style="right:0">100</span></div>
+  <p class="muted s12" style="margin-top:8px">8문장 가운데 7문장 · 넘긴 문장 1 (4번)</p></div>`;
+}
+const typeBars = (T) => `<div class="tbars">${T.map(([t,n,k])=>`<div class="mini"><span>${t}</span><span class="bar"><i style="width:${k/n*100}%"></i></span><span class="v">${k} / ${n}</span></div>`).join('')}</div>`;
+const strip = (bad, cls) => `<div class="strip" aria-hidden="true">${Array.from({length:20},(_,i)=>`<i class="${bad.includes(i+1)?cls:'ok'}">${i+1}</i>`).join('')}</div>`;
+function rtop(k, o){
+  const tiles = o.tiles ? `<div class="tiles">${o.tiles}</div>` : '';
+  return `<div class="rtop">${k===3?`<p class="eyebrow" style="text-align:left;margin-bottom:6px">${o.eyebrow}</p>`:''}<p class="lab">${o.lab}</p><p class="num">${o.n}<small>/ 20</small></p><div class="donut" style="--p:${o.n/20*100}%"><b>${o.n}<small>/ 20</small></b></div>${strip(o.bad,o.badCls)}<div class="sleg5" style="display:${k===5?'flex':'none'}">${o.legend}</div>${k===3?tiles:''}</div>${k===3?'':tiles}`;
+}
+
+/* ── 장면 만들기 (안 k) ─────────────────────────── */
+const NAME = {1:'차분한 판',2:'큰 글자',3:'남색 무대',4:'둥근 카드',5:'시험지 결'};
+const WHY = {
+  1:'지금 학생 화면의 결을 그대로 쓴다 — 흰 칸 · 얇은 테두리 · 파랑은 고른 것과 지금 할 일에만. 재생 원은 가는 고리, 받아쓰기는 글자 밑줄. 새로 지을 것이 가장 적다.',
+  2:'모든 것을 한 치수 크게 — 보기 칸 60 · 다시 듣기 문장 25 · 재생 원 252 · 받아쓰기 19 · 결과 숫자 84. 중1 이 폰을 멀리 들고 봐도 읽힌다. 대신 받아쓰기에서 자판 위에 보이는 말이 하나 줄어든다.',
+  3:'<b>듣는 화면만 남색으로 어둡게</b>(듣기 · 틀렸을 때 · 다시 듣기 · 실전처럼 도는 중) — 귀에 모으는 시간이라는 신호. 쓰고 고르는 화면은 밝고, 받아쓰기는 지금 말만 남색 말풍선. 실전처럼은 문제까지 남색이라 긴장감이 가장 크다.',
+  4:'한 장면이 흰 카드 한 장 — 둥근 모서리 22 · 그림자 · 옅은 파랑 칸. 보기는 테두리 없는 칸에 동그라미 번호, 재생 원은 차오르는 원판, 받아쓰기는 <b>글자마다 네모 칸</b>, 결과는 도넛. 가장 부드럽고 앱 같은 결.',
+  5:'그림자 없이 선과 숫자만 — 시험지처럼. 보기는 칸 없이 ① ~ ⑤ 줄과 가는 선, 진행은 칸 스무 개, 재생 원은 눈금 예순 개, 들은 문장은 번호 칸 1 ~ 8. 결과는 문항 칸 스무 개로 «어느 문항을 다시 들었나»가 보인다.',
+};
+const ANN = { // 동작 설명 — H1 에만 단다
+  list:['학년은 공용 «고르기 창» 한 줄 — 자기 학년이 기본, «바꾸기»로 다른 학년.','숙제는 맨 위. 판 · 받아쓰기 형 · 범위 · 70 미만 처리는 선생님이 정한 값.','숫자는 판마다 <b>한 번에 맞힌 문항</b>(20문항 중). 줄은 눌리지 않고 단추만.'],
+  picker:['공용 «고르기 창» 꼴 — 판 넷 가운데 하나 + <b>받아쓰기 형</b>을 회차를 시작할 때 한 번.','판 옆은 지난 기록(한 번에 맞힌 수 · 받아쓰기 평균).'],
+  listen:['위에는 문항 번호 · 진행 · 나가기뿐. 글자 없이 남은 시간만.'],
+  qtext:['고르고 확인. 맞으면 결과 표시 없이 받아쓰기로.'],
+  qpic:['그림 보기는 두 줄 칸(2 · 2 · 1). 그림은 빈 틀 — Codex 가 그린다.'],
+  wrong:['정답은 알려 주지 않는다. 다음 할 일만.'],
+  rl1:['문장 하나만 크게. 첫 번째는 영문만.','«문제로 돌아가기»는 여덟 문장을 다 들어야 켜진다.'],
+  rl2:['두 번째로 틀리면 해석 스위치가 생긴다(켠 모습). 맞힐 때까지 되풀이.'],
+  dbasic:['회차를 시작할 때 고른 형 그대로 — 문항마다 묻지 않는다.','대화 꼴. 맞는 글자만 파랗게 들어간다.'],
+  ddeep:['<b>틀린 글자를 친 순간</b> — 글자는 안 들어가고 칸이 잠깐 빨갛게.','문장 부호와 \' 는 미리 찍혀 있다.'],
+  dend:['혼자 연습에서 70 미만은 «미달» 표시만 하고 다음 문항으로.'],
+  pc:['PC 는 단축키 — <b>Space 다시 재생 · Enter 넘기기</b>. 단추 안과 아래 띠에 키 이름.','심화형도 낱말 사이는 저절로 건너가므로 Space 를 재생에 쓴다.'],
+  result:['대표 숫자는 <b>한 번에 맞힌 문항 / 20</b> + 받아쓰기 평균.','유형별은 막대(ELTO 리포트를 가볍게).'],
+  exintro:['회차 목록의 «실전처럼» → 고르기 창(회차 · 판) → 이 안내.'],
+  exrun:['아래 메뉴 · 나가기 없음. 음성이 끝나면 남은 10초를 보인다.'],
+  exend:['끝나면 <b>틀린 7문항 연습하기</b> — 다시 듣기 · 받아쓰기 흐름으로.'],
+  expractice:['틀린 문항만 차례로(1 / 7 = 원래 4번). 실전에서 이미 틀렸으니 다시 듣기부터.'],
+};
+const SKANN = {
+  2:{listen:['재생 원 252 · 고리 18 · 남은 시간 60.'],qtext:['보기 칸 60 · 글자 17 · 발문 20.'],rl1:['문장 25 · 재생 원 108 · 이전 · 다음 56.'],dbasic:['글자 19 · 자판 위에 말 셋.'],result:['한 번에 맞힌 수 84.'],exrun:['단추 안 남은 초를 크게.']},
+  3:{list:['«실전처럼» 줄만 남색 — 시험 쪽 입구라는 표시.'],listen:['듣기는 남색 판 · 파랑 고리 둘레가 은은히 빛난다.'],qtext:['문제는 밝게 — 고르는 화면.'],wrong:['틀렸을 때부터 다시 듣기까지 남색.'],rl1:['재생 원에 헤드폰 아이콘(아래 메뉴의 것) · 바깥 빛 테.'],dbasic:['지금 말만 남색 말풍선 — 들어간 글자는 연파랑.'],ddeep:['남색 위에서도 빨간 칸은 같은 빨강.'],result:['남색 띠 안에 흰 숫자.'],exrun:['<b>실전처럼은 문제까지 남색</b> — 시험 시간이라는 신호.'],exend:['끝나면 다시 밝게.']},
+  4:{list:['회차 · 숙제 · 실전처럼 모두 그림자 있는 둥근 칸.'],picker:['판 · 받아쓰기 형도 테두리 없는 둥근 칸.'],listen:['차오르는 옅은 원판 + 가운데 흰 원.'],qtext:['보기는 테두리 없는 칸 · 동그라미 번호 1 ~ 5(동그라미가 곧 고른 표시).'],rl1:['둥근 네모 재생 단추 + 헤드폰 아이콘 · 들은 문장은 짧은 막대.'],dbasic:['<b>글자마다 네모 칸</b> · 들어간 글자는 옅은 파랑 칸.'],ddeep:['빨간 칸 = 네모 테가 빨갛게.'],result:['도넛 안에 숫자.'],exrun:['위에 갈색 띠가 줄어든다 «다음 문항까지 6초».']},
+  5:{list:['굵은 먹선 제목 · 칸은 모서리 4.'],listen:['눈금 예순 개가 차오르는 원 · 문항 번호는 두 자리.'],qtext:['칸 없이 줄 — ① ~ ⑤ 가 곧 고르는 자리 · 고른 줄은 왼쪽 파랑 막대.'],qpic:['그림 보기도 줄 칸(가는 선으로 나눔).'],rl1:['흰 원에 파랑 테 · 들은 문장은 번호 칸 1 ~ 8.'],dbasic:['먹색 밑줄 · 들어간 글자는 먹색 + 파랑 밑줄.'],result:['문항 칸 스무 개 — 한 번에(파랑) · 다시 들음(옅은 파랑).'],exrun:['먹선 네모 안 두 자리 «06».'],exend:['틀린 문항은 먹선 칸.']},
+};
+
+const V = [];
+function build(k){
+  const a = id => k===1 ? ANN[id] : (SKANN[k]?.[id] || []);
+  const L = '2026 봄 · 중2 · 실제 기출';
+  const P = (o, body) => phone({k, ...o, ann:a(o.id)}, body);
+
+  /* 1 회차 고르기 */
+  const listBody = `<div class="pagehead"><h1>듣기평가 연습</h1></div>
+    <div class="pickline"><span class="muted">학년</span><b>중2</b><button type="button" class="btn">바꾸기</button></div>
+    <div class="hw"><span class="tag">숙제 · 12월 13일까지</span><b>2026 봄 · 변형 중</b><p>받아쓰기 심화형 · 틀린 문항만 · 70 미만 다시</p><button type="button" class="btn pri">시작</button></div>
+    <p class="lh">혼자 연습<span>한 번에 맞힌 수 · 20문항</span></p>
+    ${ROUNDS.map(r=>`<div class="rc"><div><b class="t">${r.t}</b><span class="pans">${r.p.map(p=>p.cont?`<span class="cont">${p.k}<b>${p.cont}</b></span>`:p.v?`<span>${p.k}<b>${p.v}</b></span>`:`<span class="none">${p.k}<b>–</b></span>`).join('')}</span></div><button type="button" class="btn${r.p[0].cont?' pri':''}">${r.p[0].cont?'이어 하기':'열기'}</button></div>`).join('')}
+    <div class="ex"><div><b>실전처럼</b><p>20문항을 시험처럼 한 번에 · 대화는 한 번씩</p></div><button type="button" class="btn">열기</button></div>`;
+  const list = P({id:'list', cap:'1 · 회차 목록', nav:true}, listBody);
+  const g = uid('pk');
+  const picker = P({id:'picker', cap:'2 · 고르기 창 — 판 · 받아쓰기 형', nav:true, overlay:`<div class="backdrop"></div><div class="pdlg" role="dialog" aria-label="2026 봄 · 중2"><header><h2>2026 봄 · 중2</h2><span style="display:flex;gap:6px"><button type="button" class="hx">닫기</button><button type="button" class="hb">시작</button></span></header><div class="body"><p class="sub">판</p>${ROUNDS[1].p.map((p,i)=>`<label class="opt tap${i===2?' on':''}"><input type="radio" name="${g}" ${i===2?'checked':''}><span><b>${p.k==='기출'?'실제 기출':'변형 '+p.k}</b><small>${p.v?'한 번에 '+p.v+' / 20 · 받아쓰기 '+p.d:'안 함'}</small></span></label>`).join('')}<p class="sub">받아쓰기</p><div class="seg"><button type="button" aria-pressed="true">기본형</button><button type="button" aria-pressed="false">심화형</button></div><p class="muted s12">기본형은 핵심어만 빈칸, 심화형은 문장 전체가 빈칸입니다. 이 회차 동안 그대로 갑니다.</p></div></div>`}, listBody);
+
+  /* 2 듣기 · 문제 */
+  const listen = P({id:'listen', cap:'3 · 듣기', dark:true, cmp:`${k}-listen`}, `<div class="full">${hd(k,3)}${stp('듣기')}<div class="grow">${ring(.62,'0:24','남은 시간')}<p class="listen-note">대화를 한 번 들려줍니다.</p></div></div>`);
+  const qtext = P({id:'qtext', cap:'4 · 문제 — 글 보기'}, `<div class="full">${hd(k,3)}${stp('문제')}<div class="grow"><p class="legend">3. ${Q3}</p>${choices(0)}</div><button type="button" class="btn pri wide big">확인</button></div>`);
+  const qpic = P({id:'qpic', cap:'5 · 문제 — 그림 보기'}, `<div class="full">${hd(k,7)}${stp('문제')}<div class="grow"><p class="legend">7. ${Q7}</p>${pics(3)}</div><button type="button" class="btn pri wide big" style="margin-top:10px">확인</button></div>`);
+
+  /* 3 틀렸을 때 */
+  const wrong = P({id:'wrong', cap:'6 · 틀렸을 때', dark:true}, `<div class="full">${hd(k,3)}<div class="grow mid"><div class="wrong"><h2>틀렸습니다</h2><p>문장을 하나씩 다시 듣습니다.<br>모든 문장을 들으면 다시 풉니다.</p></div></div><button type="button" class="btn pri wide big">다시 듣기 시작</button></div>`);
+  const relisten = (o) => `<div class="full">${hd(k,o.no??3,o.hd||{})}${stp(o.step)}${o.second?`<div class="swrow">${sw(true,'해석 보기')}</div>`:''}<div class="grow mid"><div class="sent"><span class="spk">${S[o.i][0]}</span><p class="en">${esc(S[o.i][1])}</p>${o.second?`<p class="ko">${S[o.i][2]}</p>`:''}</div><div class="ctl"><button type="button" class="btn">이전</button>${play(k)}<button type="button" class="btn">다음</button></div>${dots(o.heard,o.i)}<p class="muted note">${o.note}</p></div><button type="button" class="btn pri wide big" ${o.ready?'':'disabled'}>문제로 돌아가기</button></div>`;
+  const rl1 = P({id:'rl1', cap:'7 · 다시 듣기 — 첫 번째', dark:true, cmp:`${k}-rl1`}, relisten({i:2, heard:2, step:'다시 듣기 · 3 / 8', note:'해석은 두 번째로 틀리면 켤 수 있습니다.<br>여덟 문장을 다 들으면 문제로 돌아갑니다.'}));
+  const rl2 = P({id:'rl2', cap:'8 · 다시 듣기 — 두 번째 · 해석 켬', dark:true}, relisten({i:5, heard:8, second:true, ready:true, step:'다시 듣기 · 6 / 8', note:'다 들었습니다.'}));
+
+  /* 4 받아쓰기 */
+  const from = k===2||k===4 ? 4 : 3;
+  const dbasic = P({id:'dbasic', cap:'9 · 받아쓰기 기본형 (자판 올라옴)', kb:true}, `<div class="full">${hd(k,3)}${stp('받아쓰기 · 기본형')}<div class="chat">${chat('basic',from,6)}</div></div>`);
+  const ddeep = P({id:'ddeep', cap:'10 · 심화형 — 틀린 글자를 친 순간', kb:true, cmp:`${k}-deep`}, `<div class="full">${hd(k,3)}${stp('받아쓰기 · 심화형')}<div class="chat">${chat('deep',4,6,{flash:true})}</div></div>`);
+  const dend = P({id:'dend', cap:'11 · 받아쓰기 끝'}, `<div class="full">${hd(k,3)}${stp('받아쓰기 끝')}<div class="grow" style="margin-top:18px">${score()}<button type="button" class="btn wide" style="margin-top:10px">문장별 보기</button></div><button type="button" class="btn pri wide big">다음 문항</button></div>`);
+
+  /* 5 PC */
+  const pc = pcf({k, cap:'12 · 받아쓰기 심화형 — PC 1280', ann:a('pc'), foot:`<div class="keys"><span><kbd>Space</kbd>다시 재생</span><span><kbd>Enter</kbd>넘기기</span><span>맞는 글자만 들어갑니다</span></div>`},
+    `<div class="pcc"><div class="full" style="height:auto">${hd(k,3)}${stp('받아쓰기 · 심화형')}<div class="chat" style="margin-top:14px">${chat('deep',1,7,{pc:true})}</div></div></div>`);
+
+  /* 6 회차 끝 */
+  const tilesR = `<div><small>받아쓰기 평균</small><b>82<em>점</em></b><span class="lowmark">미달 3문항</span></div><div><small>다시 들은 횟수</small><b>9<em>번</em></b><span>6문항 · 26분</span></div>`;
+  const result = P({id:'result', cap:'13 · 회차 끝', nav:true, cmp:`${k}-result`}, `${k===3?'':`<p class="eyebrow">${L}</p>`}${rtop(k,{eyebrow:L, lab:'한 번에 맞힌 문항', n:14, bad:RETRY, badCls:'re', legend:'<span><i style="background:var(--accent)"></i>한 번에</span><span><i style="background:var(--soft)"></i>다시 듣고 맞힘</span>', tiles:tilesR})}<div class="tcard"><h4>유형별 <span>한 번에 / 문항</span></h4>${typeBars(TYPES)}</div><div class="btns"><button type="button" class="btn pri wide">회차 목록으로</button></div>`);
+
+  /* 7 실전처럼 */
+  const exintro = P({id:'exintro', cap:'14 · 실전처럼 — 안내', nav:true}, `<div class="pagehead"><h1>실전처럼</h1></div><p class="muted" style="margin-top:2px">${L}</p><div class="rules"><ol><li>20문항을 한 번에 풉니다.</li><li>문항마다 대화는 <b>한 번만</b> 들려줍니다.</li><li>음성이 끝나고 <b>10초</b>가 지나면 다음 문항으로 넘어갑니다.</li><li>PC 에서는 숫자 키 1 ~ 5 로도 답합니다.</li><li>시작하면 멈출 수 없습니다. 끝나면 틀린 문항을 연습합니다.</li></ol></div><button type="button" class="btn pri wide big" style="margin-top:14px">시작</button>`);
+  const cd = k===4 ? `<div class="cdbar" aria-hidden="true"><i style="width:60%"></i><span>다음 문항까지 6초</span></div>` : '';
+  const exBtn = k===4||k===5 ? `<button type="button" class="btn pri wide big" style="margin-top:10px">다음 문항</button>` : `<button type="button" class="btn pri wide big fillbtn" style="margin-top:10px"><i style="width:40%"></i><span>다음 문항${k===2?'<b class="cdn">6</b>초':' · 6초'}</span></button>`;
+  const exRight = k===5 ? `<span class="cd5"><span>다음까지</span><b>06</b></span>` : `<span class="el">경과 3:40</span>`;
+  const exrun = P({id:'exrun', cap:'15 · 실전처럼 — 도는 중', dark:true, cmp:`${k}-exrun`}, `<div class="full">${hd(k,7,{tag:'실전처럼', right:exRight})}${cd}<div class="grow"><p class="legend">7. ${Q7}</p>${pics(1)}</div>${exBtn}</div>`);
+  const tilesE = `<div><small>걸린 시간</small><b>14<em>분</em></b><span>20문항</span></div><div><small>틀린 문항</small><b>7<em>문항</em></b><span>4 · 6 · 9 · 12 · 15 · 17 · 19번</span></div>`;
+  const exend = P({id:'exend', cap:'16 · 실전처럼 — 끝', nav:true}, `${k===3?'':`<p class="eyebrow">실전처럼 · ${L}</p>`}${rtop(k,{eyebrow:'실전처럼 · '+L, lab:'맞힌 문항', n:13, bad:EXWRONG, badCls:'x', legend:'<span><i style="background:var(--accent)"></i>맞힘</span><span><i style="background:#fff;border-color:var(--ink)"></i>틀림</span>', tiles:tilesE})}<div class="tcard"><h4>유형별 <span>맞힘 / 문항</span></h4>${typeBars(TYPES_EX)}</div><div class="btns"><button type="button" class="btn pri wide big">틀린 7문항 연습하기</button><button type="button" class="btn wide">회차 목록으로</button></div>`);
+  const expractice = P({id:'expractice', cap:'17 · 틀린 문항 연습 — 다시 듣기부터', dark:true}, relisten({no:1, hd:{of:7, tag:'틀린 문항'}, i:0, heard:0, step:'4번 · 다시 듣기 · 1 / 8', note:'실전에서 틀린 문항입니다. 문장을 하나씩 듣고 다시 풉니다.'}));
+
+  V.push({k, scenes:[
+    scene(`h${k}-1-pick`,`H${k} · 1. 회차 고르기`,'회차 목록 → 고르기 창',[[list,picker]]),
+    scene(`h${k}-2-question`,`H${k} · 2. 듣기 · 문제`,'글자 없는 듣기 → 글 보기 · 그림 보기',[[listen,qtext,qpic]]),
+    scene(`h${k}-3-relisten`,`H${k} · 3. 틀렸을 때`,'틀렸습니다 → 문장 다시 듣기 첫 번째 · 두 번째',[[wrong,rl1,rl2]]),
+    scene(`h${k}-4-dictation`,`H${k} · 4. 받아쓰기`,'기본형 · 심화형(틀린 글자를 친 순간) · 끝',[[dbasic,ddeep,dend]]),
+    scene(`h${k}-5-pc`,`H${k} · 5. PC 받아쓰기`,'단축키 Space · Enter',[[pc]]),
+    scene(`h${k}-6-result`,`H${k} · 6. 회차 끝`,'',[[result]]),
+    scene(`h${k}-7-exam`,`H${k} · 7. 실전처럼`,'안내 → 도는 중 → 끝 → 틀린 문항 연습',[[exintro,exrun,exend,expractice]]),
+  ]});
+}
+[1,2,3,4,5].forEach(build);
+
+document.getElementById('variants').innerHTML = V.map(v=>`<section class="variant" id="v-h${v.k}"><header><h2><span class="vtag">H${v.k}</span>${NAME[v.k]}</h2><p class="why"><b>무엇이 다른가</b> — ${WHY[v.k]}</p></header>${v.scenes.join('')}</section>`).join('');
+document.querySelector('#vlist tbody').innerHTML = V.map(v=>`<tr><td style="width:190px"><span class="vtag">H${v.k}</span><b>${NAME[v.k]}</b></td><td>${WHY[v.k]}</td></tr>`).join('');
+
+/* 비교 — 같은 순간을 반 크기로 */
+{
+  const grid = document.getElementById('cmpGrid');
+  const moments = [['listen','듣기'],['rl1','다시 듣기<br>첫 번째'],['deep','받아쓰기<br>틀린 글자'],['result','회차 끝'],['exrun','실전처럼<br>도는 중']];
+  let h = '<div></div>' + V.map(v=>`<h4><span class="vtag">H${v.k}</span>${NAME[v.k]}</h4>`).join('');
+  for (const [m,lab] of moments) h += `<div class="rl">${lab}</div>` + V.map(v=>`<div class="cmp-cell" data-from="${v.k}-${m}"></div>`).join('');
+  grid.innerHTML = h;
+  grid.querySelectorAll('.cmp-cell').forEach(cell => {
+    const f = document.querySelector(`#variants [data-cmp="${cell.dataset.from}"]`);
+    if (!f) return;
+    const c = f.cloneNode(true); c.removeAttribute('data-cmp');
+    c.querySelectorAll('input[type=radio]').forEach(x=>x.name = x.name + '-cmp');
+    cell.appendChild(c);
+  });
+}
+/* 그림 자리 목록 — 빈 틀을 재어 표로 */
+{
+  const rows = new Map();
+  document.querySelectorAll('#variants .scene').forEach(sc => {
+    sc.querySelectorAll('figure.shot').forEach(fig => {
+      const ps = fig.querySelectorAll('.pic');
+      if (!ps.length) return;
+      const r = ps[0].getBoundingClientRect();
+      const size = `${Math.round(r.width)} × ${Math.round(r.height)}`;
+      const vk = sc.querySelector('h3').firstChild.textContent.trim().split(' · ')[0];
+      const cap = fig.querySelector('figcaption').firstChild.textContent.trim().replace(/^\d+ · /,'');
+      const key = `${vk}|${size}`;
+      const row = rows.get(key) || {vk, size, n:ps.length, caps:[]};
+      row.caps.push(cap); rows.set(key, row);
+    });
+  });
+  document.querySelector('#figList tbody').innerHTML = [...rows.values()].map(v=>`<tr><td><b>${v.vk}</b> · ${v.caps.join(' · ')}</td><td style="font-variant-numeric:tabular-nums">${v.size}</td><td>${v.n}</td><td>7번 그림 보기 — 필통 다섯(지어낸 예시: ① 별 무늬 · ② 줄무늬 · ③ 곰 얼굴 · ④ 지퍼 둘 · ⑤ 둥근 통). 한 벌 · 같은 화풍 · 흰 바탕 · 글자 없음</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
