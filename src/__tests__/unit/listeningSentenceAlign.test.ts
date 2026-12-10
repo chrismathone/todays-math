@@ -84,6 +84,36 @@ describe("낱말 고르기", () => {
         "off",
       ],
     );
+    expect(
+      normalizeListeningTokens("OK, o.k. Okay. Pen & Paper at 1.40 p.m."),
+    ).toEqual([
+      "okay",
+      "okay",
+      "okay",
+      "pen",
+      "and",
+      "paper",
+      "at",
+      "one",
+      "forty",
+      "pm",
+    ]);
+    expect(normalizeListeningTokens("from 8am to 8 p.m.")).toEqual([
+      "from",
+      "eight",
+      "am",
+      "to",
+      "eight",
+      "pm",
+    ]);
+    expect(normalizeListeningTokens("It costs 2.5 dollars.")).toEqual([
+      "it",
+      "costs",
+      "two",
+      "point",
+      "five",
+      "dollars",
+    ]);
     expect(normalizeListeningTokens("fifteen-year-old ’Mom’")).toEqual([
       "fifteen",
       "year",
@@ -136,6 +166,43 @@ describe("문장 구간 맞춤", () => {
     // 첫 문장 끝 낱말 4900ms, 둘째 문장 첫 낱말 5100ms → 가운데 5000ms.
     expect(first.endMs).toBe(5000);
     expect(second.startMs).toBe(5000);
+  });
+  it("전사가 문장 끝 낱말을 흘리면 흘린 낱말 수만큼 끝을 늘리되 다음 문장 앞에서 멈춘다", () => {
+    // «What should I do first?» 의 «first» 를 전사가 안 적었다.
+    const lines: ListeningScriptSentence[] = [
+      { speaker: "M", en: "What should I do first?" },
+      { speaker: "W", en: "Please put on these shoes." },
+    ];
+    const words = speak(["What should I do", "Please put on these shoes."], {
+      startMs: 0,
+      pauseMs: 2_000,
+    });
+    const result = alignScriptToWords(lines, words, { leadMs: 0, tailMs: 0 });
+    // 끝 낱말 «do» 는 1500 ~ 1900ms. 흘린 한 낱말만큼(350ms) 늘린다.
+    expect(result.sentences[0].endMs).toBe(2_250);
+    const tight = speak(["What should I do", "Please put on these shoes."], {
+      startMs: 0,
+      pauseMs: 100,
+    });
+    const capped = alignScriptToWords(lines, tight, { leadMs: 0, tailMs: 0 });
+    // 다음 문장 첫 낱말이 2100ms 에 시작한다 — 넘지 않는다.
+    expect(capped.sentences[0].endMs).toBeLessThanOrEqual(2_100);
+    expect(capped.sentences[1].startMs).toBeGreaterThanOrEqual(
+      capped.sentences[0].endMs,
+    );
+  });
+  it("첫 · 끝 짝 낱말의 길이가 0 이면(전사 시각이 뭉개짐) 그쪽을 더 넓힌다", () => {
+    const words = speak(plain);
+    const blurred = words.map((word, index) =>
+      index === 8 ? { ...word, endMs: word.startMs } : word,
+    );
+    const sharp = alignScriptToWords(script, words, { leadMs: 0, tailMs: 0 });
+    const blurry = alignScriptToWords(script, blurred, {
+      leadMs: 0,
+      tailMs: 0,
+    });
+    expect(sharp.sentences[1].startMs).toBe(words[8].startMs);
+    expect(blurry.sentences[1].startMs).toBe(words[8].startMs - 250);
   });
   it("문항 사이의 안내 · 잡음 낱말은 건너뛴다", () => {
     const head = speak(

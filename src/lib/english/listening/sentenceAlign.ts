@@ -45,14 +45,23 @@ export interface ListeningAlignment {
 export interface ListeningAlignOptions {
   /** 이 구간 안의 낱말만 쓰고, 결과도 이 안으로 묶는다(문항 음원 구간). */
   window?: { startMs: number; endMs: number };
-  /** 첫 낱말 앞 여유. 기본 150ms. */
+  /** 첫 낱말 앞 여유. 기본 250ms. */
   leadMs?: number;
-  /** 끝 낱말 뒤 여유. 기본 250ms. */
+  /** 끝 낱말 뒤 여유. 기본 350ms. */
   tailMs?: number;
 }
 
 /** 정렬표의 칸 수 상한 — 넘으면 문항마다 나눠 맞춘다(회차 전체 한 번은 이 안에 든다). */
 export const LISTENING_ALIGN_MAX_CELLS = 25_000_000;
+/**
+ * 전사가 문장 앞뒤 낱말을 흘렸을 때 낱말 하나에 주는 몫, 길이가 이보다 짧은 낱말은 시각이 뭉개진 것으로 본다.
+ * 2026-12-10 중2 2026-2 실측: whisper-1 이 «Seoul» · «do» 를 길이 0 으로 찍고 «first» 를 안 적어 문장 끝이 잘렸다
+ * (`docs/planning/tracks/reports/listening-practice-20261210/core.md`).
+ */
+const MISSING_WORD_MS = 350;
+const BLURRED_WORD_MS = 60;
+const BLURRED_START_MS = 250;
+const BLURRED_END_MS = 300;
 
 // ─────────────────────────────────────────────
 // 대본 글 → 문장
@@ -206,6 +215,8 @@ function ordinalWords(value: number): string[] {
     (last.endsWith("y") ? `${last.slice(0, -1)}ieth` : `${last}th`);
   return words;
 }
+/** 같은 말의 다른 표기. */
+const SPELLINGS: Record<string, string> = { ok: "okay" };
 const CONTRACTIONS: [RegExp, string][] = [
   [/\bcan't\b/g, "can not"],
   [/\bwon't\b/g, "will not"],
@@ -226,7 +237,11 @@ export function normalizeListeningTokens(text: string): string[] {
     .replace(/(\d),(?=\d{3}\b)/g, "$1")
     .replace(/\$(\d+(?:\.\d+)?)/g, "$1 dollars")
     .replace(/(\d)%/g, "$1 percent")
+    .replace(/&/g, " and ")
+    .replace(/(\d)(am|pm)\b/g, "$1 $2")
     .replace(/(\d):(\d)/g, "$1 $2")
+    // 전사는 시각을 «1.40 p.m.» 로도 적는다 — 소수가 아니라 시각이다.
+    .replace(/\b(\d{1,2})\.(\d{2})(?=\s*[ap]\.?\s?m\b)/g, "$1 $2")
     .replace(/(\d)\.(\d)/g, "$1 point $2")
     .replace(/\b([a-z])\.(?=[a-z]\.)/g, "$1")
     .replace(/\b([a-z]{1,4})\.(?=[\s,;!?"')\]]|$)/g, "$1");
@@ -242,7 +257,7 @@ export function normalizeListeningTokens(text: string): string[] {
       if (/^\d+$/.test(token)) return numberWords(Number(token));
       const ordinal = token.match(/^(\d+)(st|nd|rd|th)$/);
       if (ordinal) return ordinalWords(Number(ordinal[1]));
-      return [token];
+      return [SPELLINGS[token] ?? token];
     });
 }
 
@@ -363,8 +378,8 @@ export function alignScriptToWords(
   options: ListeningAlignOptions = {},
 ): ListeningAlignment {
   if (!script.length) throw new Error("맞출 대본 문장이 없습니다.");
-  const leadMs = options.leadMs ?? 150;
-  const tailMs = options.tailMs ?? 250;
+  const leadMs = options.leadMs ?? 250;
+  const tailMs = options.tailMs ?? 350;
   const window = options.window;
   const used = words.filter(
     (word) =>
@@ -429,6 +444,7 @@ export function alignScriptToWords(
   }
 
   const wordOf = (position: number) => used[asrTokens[pairs[position].j].word];
+  const extend = script.map(() => ({ start: 0, end: 0 }));
   const result: AlignedListeningSentence[] = script.map((sentence, index) => {
     const span = spans[index];
     const { count } = sentenceTokens[index];
@@ -443,10 +459,25 @@ export function alignScriptToWords(
         matchedTokens: 0,
         totalTokens: count,
       };
-    const rawStart = wordOf(span.first).startMs;
-    const rawEnd = wordOf(span.last).endMs;
+    const firstWord = wordOf(span.first);
+    const lastWord = wordOf(span.last);
+    const rawStart = firstWord.startMs;
+    const rawEnd = lastWord.endMs;
     const firstToken = pairs[span.first].i - sentenceTokens[index].first;
     const lastToken = pairs[span.last].i - sentenceTokens[index].first;
+    // 전사가 흘린 앞뒤 낱말 · 길이 0 으로 뭉갠 끝 낱말만큼 넓힐 몫(이웃 문장 앞에서 멈춘다 — 아래).
+    extend[index] = {
+      start:
+        firstToken * MISSING_WORD_MS +
+        (firstWord.endMs - firstWord.startMs < BLURRED_WORD_MS
+          ? BLURRED_START_MS
+          : 0),
+      end:
+        (count - 1 - lastToken) * MISSING_WORD_MS +
+        (lastWord.endMs - lastWord.startMs < BLURRED_WORD_MS
+          ? BLURRED_END_MS
+          : 0),
+    };
     const edgesCovered = firstToken <= 1 && lastToken >= count - 2;
     return {
       index,
@@ -461,11 +492,18 @@ export function alignScriptToWords(
     };
   });
 
-  // 여유를 붙이고, 이웃과 겹치면 두 문장 사이(여유 붙이기 전)의 가운데에서 자른다.
+  // 흘린 낱말 몫을 넓히되 이웃 문장의 짝 낱말을 넘지 않는다. 그 뒤 여유를 붙이고,
+  // 이웃과 겹치면 두 문장 사이(여유 붙이기 전)의 가운데에서 자른다.
   const anchored = result.filter((sentence) => sentence.status !== "unaligned");
-  const raw = anchored.map((sentence) => ({
-    start: sentence.startMs,
-    end: sentence.endMs,
+  const raw = anchored.map((sentence, k) => ({
+    start: Math.max(
+      sentence.startMs - extend[sentence.index].start,
+      k > 0 ? anchored[k - 1].endMs : low,
+    ),
+    end: Math.min(
+      sentence.endMs + extend[sentence.index].end,
+      k < anchored.length - 1 ? anchored[k + 1].startMs : high,
+    ),
   }));
   anchored.forEach((sentence, k) => {
     sentence.startMs = clamp(raw[k].start - leadMs, low, high);
