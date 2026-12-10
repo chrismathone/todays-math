@@ -250,6 +250,21 @@ const ACTIVE_RULES: readonly Rule[] = [
   },
   {
     methods: PAGE,
+    path: "/api/english/learn/listening/practice/media/sets/{id}/audio/{id}",
+    why: "보이는 연습 회차의 음원 전체 — 실전 중인 회차는 거절",
+  },
+  {
+    methods: PAGE,
+    path: "/api/english/learn/listening/practice/media/exams/{id}/items/{id}/audio",
+    why: "본인 실전의 지금 문항 구간 — 재생 뒤 한 번",
+  },
+  {
+    methods: PAGE,
+    path: "/api/english/learn/listening/practice/media/sets/{id}/images/**",
+    why: "보이는 연습 회차의 그림 — 실전 중이면 지금 문항의 것만",
+  },
+  {
+    methods: PAGE,
     path: "/learn/math-explorers",
     why: "학생별 개념 탐험과 기억 복습",
   },

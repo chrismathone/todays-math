@@ -21,6 +21,19 @@ const STUDENT = [
   ["POST", "/api/english/learn/listening/practice/exams"],
   ["GET", `/api/english/learn/listening/practice/exams/${ID}`],
   ["POST", `/api/english/learn/listening/practice/exams/${ID}/events`],
+  ["GET", `/api/english/learn/listening/practice/media/sets/${ID}/audio/${ID}`],
+  [
+    "HEAD",
+    `/api/english/learn/listening/practice/media/sets/${ID}/audio/${ID}`,
+  ],
+  [
+    "GET",
+    `/api/english/learn/listening/practice/media/exams/${ID}/items/3/audio`,
+  ],
+  [
+    "GET",
+    `/api/english/learn/listening/practice/media/sets/${ID}/images/listening-original/middle2/2026-2/q01-stem.png`,
+  ],
 ] as const;
 const TEACHER = [
   ["GET", "/api/english/listening/practice/homeworks"],
@@ -40,6 +53,12 @@ describe("듣기평가 연습의 관문", () => {
       expect(studentOptionalMenuForPath(path), path).toBe("english-listening");
       expect(studentOptionalMenuAllowed([], path), path).toBe(false);
     }
+    // 음원 · 그림은 읽기만
+    for (const path of [
+      `/api/english/learn/listening/practice/media/sets/${ID}/audio/${ID}`,
+      `/api/english/learn/listening/practice/media/exams/${ID}/items/0/audio`,
+    ])
+      expect(studentGateFor(false, "POST", path).kind, path).toBe("forbidden");
     // 적지 않은 방법은 닫힌다
     expect(
       studentGateFor(

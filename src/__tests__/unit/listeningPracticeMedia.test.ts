@@ -1,0 +1,555 @@
+// @vitest-environment node
+/**
+ * 듣기평가 연습 — 학생 음원 · 그림 길(D-166). 싣기 도구로 지어낸 세트 둘(원본 · 변형 low)을 PGlite 표에 넣고,
+ * 실제 연습 서비스(실전 시작 · 재생 사건)와 실제 기존 음원 길(`createListeningMediaService` + 비공개 Storage API · 가짜 fetch)을 잇는다.
+ *
+ * 지키는 것: 보이는 세트의 것만 · 실전 중인 회차의 음원 전체는 거절 · 실전은 지금 문항 구간만 · 재생 사건 뒤 한 번의 창 안에서만 ·
+ * 남의 실전은 없는 것 · 범위 요청은 구간 안의 자리로 · 그림은 세트의 열쇠만(실전 중이면 지금 문항의 것만).
+ */
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import {
+  practiceSetPglite,
+  rejects,
+  studentSession as session,
+  uuid,
+} from "../helpers/listeningPracticeFixture";
+import {
+  memoryPracticeAudio,
+  writeOriginalFolder,
+  writeVariantFolder,
+} from "../helpers/listeningPracticeSetFolder";
+import { decodeMp3 } from "@/lib/english/listening/media/mp3";
+import { createListeningMediaService } from "@/lib/english/listening/media/service";
+import type { ListeningMediaStore } from "@/lib/english/listening/media/store";
+import {
+  clipResponse,
+  createPracticeMedia,
+  EXAM_MEDIA_WINDOW_MS,
+  type PracticeAudioGrant,
+  type PracticeMediaDeps,
+} from "@/lib/english/listening/practice/media";
+import { handlePracticeMediaHttp } from "@/lib/english/listening/practice/mediaHttp";
+import { practiceMediaPaths } from "@/lib/english/listening/practice/mediaPaths";
+import {
+  applyPracticeImportPlan,
+  planPracticeSetFolder,
+} from "@/lib/english/listening/practice/setImport";
+import {
+  createStoredPracticeCatalog,
+  readPracticeImage,
+  type StoredPracticeSet,
+} from "@/lib/english/listening/practice/setStore";
+import {
+  createPracticeService,
+  type PracticeAccess,
+} from "@/lib/english/listening/practice/service";
+import type { PracticeDatabase } from "@/lib/english/listening/practice/store";
+
+vi.mock("server-only", () => ({}));
+
+const OWNER = uuid(1);
+const S1 = uuid(11);
+const S2 = uuid(12);
+let root: string;
+let db: PracticeDatabase;
+let clock = Date.parse("2026-12-14T01:00:00.000Z");
+let originals = true;
+let ids = 5000;
+let original: StoredPracticeSet;
+let variant: StoredPracticeSet;
+let originalAudio: Buffer;
+const audioStore = memoryPracticeAudio();
+const tick = (ms: number) => {
+  clock += ms;
+};
+
+const access: PracticeAccess = {
+  teacher: async () => {
+    throw new Error("교사 없음");
+  },
+  student: async (s) => ({
+    studentId: s.studentId,
+    ownerId: OWNER,
+    branchId: null,
+  }),
+};
+const media = createListeningMediaService<PracticeAudioGrant>({
+  store: {
+    get: async (assetId: string) => audioStore.records.get(assetId) ?? null,
+  } as unknown as ListeningMediaStore,
+  storage: audioStore.storage,
+  mp3PlaybackEncoding: "scrubbed_mp3",
+  authorize: async (grant, target) =>
+    target.action === "playback" &&
+    target.setId === grant.carrierSetId &&
+    target.assetId === grant.assetId,
+  resolveScope: async (_grant, setId) => {
+    const carrier = audioStore.carriers.get(setId);
+    return carrier ? { ownerId: carrier.ownerId, branchId: null } : null;
+  },
+});
+let catalog: ReturnType<typeof createStoredPracticeCatalog>;
+let service: ReturnType<typeof createPracticeService>;
+let practice: ReturnType<typeof createPracticeMedia>;
+const deps = (): PracticeMediaDeps => ({
+  db,
+  student: (s) => access.student(s),
+  current: (setId) => catalog.current(setId),
+  serveAudio: (grant, request, signal) =>
+    media.serve(
+      grant,
+      {
+        setId: grant.carrierSetId,
+        assetId: grant.assetId,
+        method: request.method,
+        range: request.range,
+      },
+      { signal },
+    ),
+  readImage: (sha256) => readPracticeImage(db, sha256),
+  now: () => new Date(clock),
+});
+const GET = { method: "GET" as const, range: null };
+const bytes = async (response: Response) =>
+  Buffer.from(await response.arrayBuffer());
+
+beforeAll(async () => {
+  root = mkdtempSync(path.join(tmpdir(), "practice-media-"));
+  ({ db } = await practiceSetPglite({
+    users: [OWNER],
+    branches: [],
+    classes: [],
+    students: [S1, S2],
+  }));
+  for (const folder of [
+    writeOriginalFolder(root).folder,
+    writeVariantFolder(root, "low").folder,
+  ])
+    await applyPracticeImportPlan(
+      await planPracticeSetFolder({ folder, nationalImport: true }),
+      { ownerId: OWNER },
+      { db, audio: audioStore.audio },
+    );
+  catalog = createStoredPracticeCatalog(db, {
+    includeOriginals: () => originals,
+  });
+  service = createPracticeService({
+    db,
+    access,
+    catalog,
+    now: () => new Date(clock),
+    newId: () => uuid(ids++),
+  });
+  practice = createPracticeMedia(deps());
+  const sets = await catalog.summaries();
+  original = (await catalog.current(sets[0]!.setId))!;
+  variant = (await catalog.current(sets[1]!.setId))!;
+  expect([original.set.kind, variant.set.kind]).toEqual(["original", "low"]);
+  originalAudio = writeOriginalFolder(root).audio;
+});
+afterAll(() => rmSync(root, { recursive: true, force: true }));
+beforeEach(() => {
+  originals = true;
+});
+
+const audioId = (s: StoredPracticeSet) => s.media.audio[0]!.assetId;
+
+describe("회차 음원 전체 — 혼자 연습 · 숙제", () => {
+  it("보이는 세트의 음원 — 재생 표현 전체 · 범위 요청 · HEAD", async () => {
+    const full = await practice.setAudio(
+      session(S1),
+      original.set.setId,
+      audioId(original),
+      GET,
+    );
+    expect(full.status).toBe(200);
+    expect(full.headers.get("cache-control")).toBe("private, no-store");
+    expect((await bytes(full)).equals(originalAudio)).toBe(true);
+    const part = await practice.setAudio(
+      session(S1),
+      original.set.setId,
+      audioId(original),
+      { method: "GET", range: "bytes=100-199" },
+    );
+    expect(part.status).toBe(206);
+    expect(part.headers.get("content-range")).toBe(
+      `bytes 100-199/${originalAudio.length}`,
+    );
+    expect((await bytes(part)).equals(originalAudio.subarray(100, 200))).toBe(
+      true,
+    );
+    const head = await practice.setAudio(
+      session(S1),
+      variant.set.setId,
+      audioId(variant),
+      { method: "HEAD", range: null },
+    );
+    expect(head.status).toBe(200);
+    expect(head.headers.get("content-length")).toBe(
+      String(variant.media.audio[0]!.playbackBytes),
+    );
+  });
+
+  it("다른 세트의 자산 · 없는 세트 · 스위치가 꺼진 원본은 없는 것", async () => {
+    await rejects(
+      practice.setAudio(session(S1), original.set.setId, audioId(variant), GET),
+      404,
+      "NOT_FOUND",
+    );
+    await rejects(
+      practice.setAudio(session(S1), uuid(404), audioId(original), GET),
+      404,
+      "NOT_FOUND",
+    );
+    originals = false;
+    await rejects(
+      practice.setAudio(
+        session(S1),
+        original.set.setId,
+        audioId(original),
+        GET,
+      ),
+      404,
+      "NOT_FOUND",
+    );
+    // 변형은 그대로
+    expect(
+      (
+        await practice.setAudio(
+          session(S1),
+          variant.set.setId,
+          audioId(variant),
+          GET,
+        )
+      ).status,
+    ).toBe(200);
+  });
+
+  it("저장소 설정이 없으면 503", async () => {
+    const none = createPracticeMedia({ ...deps(), serveAudio: null });
+    await rejects(
+      none.setAudio(session(S1), variant.set.setId, audioId(variant), GET),
+      503,
+      "UNAVAILABLE",
+    );
+  });
+});
+
+describe("실전 — 지금 문항 구간만 · 한 번", () => {
+  it("남의 실전 · 재생 전 · 다른 문항 · 창이 지난 뒤 · 음성 끝 뒤는 거절, 그 사이에는 구간만", async () => {
+    clock = Date.parse("2026-12-15T01:00:00.000Z");
+    let exam = await service.startExam(session(S2), original.set.setId);
+    const clip = original.media.clips[original.set.items[0]!.itemId]!;
+    const playback = originalAudio.subarray(0); // ID3 없는 원본 — 재생 표현 = 파일
+    await rejects(
+      practice.examAudio(session(S1), exam.examId, 0, GET),
+      404,
+      "NOT_FOUND",
+    );
+    await rejects(
+      practice.examAudio(session(S2), exam.examId, 0, GET),
+      409,
+      "NOT_PLAYED",
+    );
+    // 실전 중에는 같은 회차의 음원 전체를 못 받는다 — 다른 회차는 된다
+    await rejects(
+      practice.setAudio(
+        session(S2),
+        original.set.setId,
+        audioId(original),
+        GET,
+      ),
+      409,
+      "EXAM_OPEN",
+    );
+    expect(
+      (
+        await practice.setAudio(
+          session(S2),
+          variant.set.setId,
+          audioId(variant),
+          GET,
+        )
+      ).status,
+    ).toBe(200);
+
+    exam = await service.examCommand(session(S2), exam.examId, {
+      revision: exam.revision,
+      event: { type: "played", index: 0 },
+    });
+    await rejects(
+      practice.examAudio(session(S2), exam.examId, 1, GET),
+      409,
+      "MOVED_ON",
+    );
+    const response = await practice.examAudio(session(S2), exam.examId, 0, GET);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    const body = await bytes(response);
+    expect(body.equals(playback.subarray(clip.start, clip.endExclusive))).toBe(
+      true,
+    );
+    expect(body.length).toBeLessThan(playback.length / 3);
+    const decoded = await decodeMp3(
+      body,
+      { maxDurationMs: 600_000, maxPlaybackBytes: 50_000_000 },
+      async () => {},
+    );
+    expect(decoded.durationMs).toBeGreaterThanOrEqual(7_000);
+
+    // 범위 요청은 구간 안의 자리 — 밖은 416
+    const length = clip.endExclusive - clip.start;
+    const part = await practice.examAudio(session(S2), exam.examId, 0, {
+      method: "GET",
+      range: "bytes=10-19",
+    });
+    expect(part.status).toBe(206);
+    expect(part.headers.get("content-range")).toBe(`bytes 10-19/${length}`);
+    expect(
+      (await bytes(part)).equals(
+        playback.subarray(clip.start + 10, clip.start + 20),
+      ),
+    ).toBe(true);
+    const outside = await practice.examAudio(session(S2), exam.examId, 0, {
+      method: "GET",
+      range: `bytes=${length}-${length + 10}`,
+    });
+    expect(outside.status).toBe(416);
+    expect(outside.headers.get("content-range")).toBe(`bytes */${length}`);
+
+    // 그림 — 지금 문항(1번 발문 그림)만, 3번 보기 그림은 실전이 지나갈 때까지 닫힘
+    const stem = original.set.items[0]!.stemImage!.key;
+    const choice = (
+      original.set.items[2]!.choices[0] as { image: { key: string } }
+    ).image.key;
+    expect(
+      (await practice.image(session(S2), original.set.setId, stem, GET)).status,
+    ).toBe(200);
+    await rejects(
+      practice.image(session(S2), original.set.setId, choice, GET),
+      409,
+      "EXAM_OPEN",
+    );
+    // 실전이 없는 학생에게는 열려 있다
+    expect(
+      (await practice.image(session(S1), original.set.setId, choice, GET))
+        .status,
+    ).toBe(200);
+
+    // 재생 + 문항 길이 + 창이 지나면 같은 문항도 거절
+    tick(7_000 + EXAM_MEDIA_WINDOW_MS + 1);
+    await rejects(
+      practice.examAudio(session(S2), exam.examId, 0, GET),
+      409,
+      "ALREADY_PLAYED",
+    );
+  });
+
+  it("음성 끝을 알린 뒤 · 다음 문항으로 넘어간 뒤 · 끝난 뒤는 거절", async () => {
+    clock = Date.parse("2026-12-16T01:00:00.000Z");
+    let exam = await service.startExam(session(S1), variant.set.setId);
+    exam = await service.examCommand(session(S1), exam.examId, {
+      revision: exam.revision,
+      event: { type: "played", index: 0 },
+    });
+    tick(6_500);
+    exam = await service.examCommand(session(S1), exam.examId, {
+      revision: exam.revision,
+      event: { type: "audioEnded", index: 0 },
+    });
+    await rejects(
+      practice.examAudio(session(S1), exam.examId, 0, GET),
+      409,
+      "ALREADY_PLAYED",
+    );
+    exam = await service.examCommand(session(S1), exam.examId, {
+      revision: exam.revision,
+      event: { type: "next", index: 0 },
+    });
+    await rejects(
+      practice.examAudio(session(S1), exam.examId, 0, GET),
+      409,
+      "MOVED_ON",
+    );
+    await rejects(
+      practice.examAudio(session(S1), exam.examId, 1, GET),
+      409,
+      "NOT_PLAYED",
+    );
+    // 실전이 넘어가면 그 문항의 그림만
+    const choice = (
+      variant.set.items[2]!.choices[0] as { image: { key: string } }
+    ).image.key;
+    await rejects(
+      practice.image(session(S1), variant.set.setId, choice, GET),
+      409,
+      "EXAM_OPEN",
+    );
+    tick(10 * 60_000);
+    await rejects(
+      practice.examAudio(session(S1), exam.examId, 1, GET),
+      409,
+      "FINISHED",
+    );
+    // 끝나면 음원 전체 · 그림이 다시 열린다
+    expect(
+      (
+        await practice.setAudio(
+          session(S1),
+          variant.set.setId,
+          audioId(variant),
+          GET,
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (await practice.image(session(S1), variant.set.setId, choice, GET))
+        .status,
+    ).toBe(200);
+  });
+
+  it("위쪽 음원의 전체 크기가 판과 다르면(자산이 바뀌었다) 404", async () => {
+    const fetchRange = async (range: string) => {
+      const [, a, b] = /bytes=(\d+)-(\d+)/.exec(range)!;
+      return new Response("x", {
+        status: 206,
+        headers: { "Content-Range": `bytes ${a}-${b}/999` },
+      });
+    };
+    const response = await clipResponse(
+      fetchRange,
+      { start: 10, endExclusive: 20, totalBytes: 1000, etag: '"e"' },
+      GET,
+    );
+    expect(response.status).toBe(404);
+  });
+});
+
+describe("그림", () => {
+  it("세트의 열쇠만 · 바이트 그대로 · 지문 ETag 로 304 · 다른 세트의 열쇠는 없는 것", async () => {
+    const key = variant.set.items[0]!.stemImage!.key;
+    const response = await practice.image(
+      session(S1),
+      variant.set.setId,
+      key,
+      GET,
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("image/png");
+    const body = await bytes(response);
+    expect(body.subarray(1, 4).toString("ascii")).toBe("PNG");
+    expect(body.length).toBe(variant.media.images[key]!.bytes);
+    const etag = response.headers.get("etag")!;
+    expect(
+      (
+        await practice.image(session(S1), variant.set.setId, key, {
+          ...GET,
+          ifNoneMatch: etag,
+        })
+      ).status,
+    ).toBe(304);
+    await rejects(
+      practice.image(
+        session(S1),
+        original.set.setId,
+        key, // 변형 세트의 열쇠
+        GET,
+      ),
+      404,
+      "NOT_FOUND",
+    );
+    originals = false;
+    await rejects(
+      practice.image(
+        session(S1),
+        original.set.setId,
+        original.set.items[0]!.stemImage!.key,
+        GET,
+      ),
+      404,
+      "NOT_FOUND",
+    );
+  });
+});
+
+describe("주소", () => {
+  const fake = {
+    setAudio: vi.fn(async () => new Response("a")),
+    examAudio: vi.fn(async () => new Response("e")),
+    image: vi.fn(async () => new Response("i")),
+  } as unknown as ReturnType<typeof createPracticeMedia>;
+  const http = (method: string, url: string, enabled = true) =>
+    handlePracticeMediaHttp(
+      new Request(`http://x${url}`, { method }),
+      url
+        .slice("/api/english/learn/listening/practice/media/".length)
+        .split("/")
+        .map(decodeURIComponent),
+      session(S1),
+      { media: fake, enabled: () => enabled },
+    );
+
+  it("화면이 쓸 주소가 판정으로 이어진다 · 읽기만 · 스위치 · 모르는 꼴은 404", async () => {
+    const setId = uuid(50);
+    expect(
+      await (
+        await http("GET", practiceMediaPaths.setAudio(setId, uuid(51)))
+      ).text(),
+    ).toBe("a");
+    expect(
+      await (await http("GET", practiceMediaPaths.examAudio(setId, 3))).text(),
+    ).toBe("e");
+    expect(
+      await (
+        await http(
+          "GET",
+          practiceMediaPaths.image(
+            setId,
+            "listening-variant/middle2/2026-2/low/q01-stem.png",
+          ),
+        )
+      ).text(),
+    ).toBe("i");
+    expect(fake.image).toHaveBeenCalledWith(
+      session(S1),
+      setId,
+      "listening-variant/middle2/2026-2/low/q01-stem.png",
+      expect.objectContaining({ method: "GET" }),
+    );
+    expect(
+      (await http("POST", practiceMediaPaths.setAudio(setId, uuid(51)))).status,
+    ).toBe(405);
+    expect(
+      (await http("GET", practiceMediaPaths.setAudio(setId, uuid(51)), false))
+        .status,
+    ).toBe(404);
+    for (const bad of [
+      `sets/${setId}/audio/not-a-uuid`,
+      `exams/${setId}/items/x/audio`,
+      `exams/${setId}/items/100/audio`,
+      `sets/${setId}/images/a/../b.png`,
+      `sets/${setId}/images/q01.gif`,
+      `sets/${setId}`,
+    ])
+      expect(
+        (
+          await http(
+            "GET",
+            `/api/english/learn/listening/practice/media/${bad}`,
+          )
+        ).status,
+        bad,
+      ).toBe(404);
+  });
+});
