@@ -11,6 +11,9 @@ import {
   EDGE_LOOSE_TAIL_MS,
   EDGE_TAIL_MS,
   edgeFlags,
+  edgeStart,
+  headOnset,
+  inQuiet,
   trimEdgeEnd,
   trimEdgeStart,
   wordOffset,
@@ -233,5 +236,199 @@ describe("가장자리 가드", () => {
       { index: 0, reason: "edge_lead_in", wordMs: 9_500 },
       { index: 0, reason: "edge_tail_out", wordMs: 14_000 },
     ]);
+  });
+});
+
+/**
+ * 문항 첫 낱말 시각이 쉼 없는 소리 안일 때 — 파형으로 첫 소리를 정한다(4차 검토 4F1).
+ * 지어낸 회차: 안내 덩이 30.0 ~ 32.0초 · 쉼 32.0 ~ 33.0초 · 첫 낱말 소리 33.0 ~ 33.4초 · 쉼 33.4 ~ 33.7초 · 대화 33.7 ~ 40.0초 ·
+ * 쉼 40.0 ~ 41.0초 · 짧은 덩이 41.0 ~ 41.6초 · 쉼 41.6 ~ 42.0초.
+ */
+describe("문항 머리 — 파형으로 정한 첫 소리(4차 검토 4F1)", () => {
+  const wave = [
+    { startMs: 29_000, endMs: 30_000 },
+    { startMs: 32_000, endMs: 33_000 },
+    { startMs: 33_400, endMs: 33_700 },
+    { startMs: 40_000, endMs: 41_000 },
+    { startMs: 41_600, endMs: 42_000 },
+  ];
+  // 첫 낱말이 안내 덩이 끝에 길게 찍혔고(31.4 ~ 32.2초), 다음 전사 낱말은 대화 덩이에서 시작한다.
+  const prompted = [
+    { startMs: 31_400, endMs: 32_200 },
+    { startMs: 33_900, endMs: 34_300 },
+  ];
+  it("A꼴 — 1초 넘는 덩이 끝에 찍힌 첫 낱말 뒤로 0.5초 넘는 쉼이 오면 그 쉼 끝이 첫 소리다", () => {
+    expect(headOnset(31_400, wave, prompted)).toEqual({
+      soundMs: 33_000,
+      quietFromMs: 32_000,
+      kind: "prompt",
+      headEndMs: 33_400,
+      headTailMs: 33_700,
+    });
+  });
+  it("A꼴이 아닌 것 — 덩이 안에 뒤 낱말이 둘 이상 · 쉼이 0.5초 아래 · 쉼 끝이 3초 밖 · 전사 낱말을 모름", () => {
+    const busy = [
+      ...prompted,
+      { startMs: 31_600, endMs: 31_700 },
+      { startMs: 31_800, endMs: 31_900 },
+    ];
+    expect(headOnset(31_400, wave, busy).kind).toBe("none");
+    const short = [
+      { startMs: 29_000, endMs: 30_000 },
+      { startMs: 32_000, endMs: 32_450 },
+      { startMs: 33_400, endMs: 33_700 },
+    ];
+    expect(headOnset(31_400, short, prompted).kind).toBe("none");
+    // 안내 덩이 26.0 ~ 32.0초 한가운데(29.5초)에 찍힌 낱말 — 쉼 끝 33.0초가 3.5초 뒤다.
+    const far = [
+      { startMs: 25_000, endMs: 26_000 },
+      { startMs: 32_000, endMs: 33_000 },
+      { startMs: 33_400, endMs: 33_700 },
+    ];
+    expect(
+      headOnset(29_500, far, [
+        { startMs: 29_500, endMs: 30_300 },
+        { startMs: 33_900, endMs: 34_300 },
+      ]).kind,
+    ).toBe("none");
+    expect(headOnset(31_400, wave).kind).toBe("none");
+    expect(headOnset(31_400, wave).soundMs).toBe(31_400);
+    // 그 뒤 쉼 다음에 쉼이 더 없으면(음원 끝) 첫 소리의 끝을 몰라 A꼴로 보지 않는다.
+    expect(
+      headOnset(
+        31_400,
+        [
+          { startMs: 29_000, endMs: 30_000 },
+          { startMs: 32_000, endMs: 33_000 },
+        ],
+        prompted,
+      ).kind,
+    ).toBe("none");
+  });
+  it("A꼴은 1초 넘는 덩이만 — 뒤 쉼이 길어도 짧은 덩이는 B꼴이다", () => {
+    expect(
+      headOnset(
+        41_450,
+        [
+          { startMs: 40_000, endMs: 41_000 },
+          { startMs: 41_600, endMs: 42_500 },
+          { startMs: 43_000, endMs: 43_300 },
+        ],
+        [{ startMs: 41_450, endMs: 41_600 }],
+      ),
+    ).toEqual({ soundMs: 41_000, quietFromMs: 40_000, kind: "late" });
+  });
+  it("B꼴 — 쉼 뒤 0.9초 아래 짧은 덩이 안에 늦게 찍힌 첫 낱말은 덩이 머리가 첫 소리다 · 덩이 머리에 다른 전사 낱말이 있으면 아니다", () => {
+    expect(headOnset(41_450, wave)).toEqual({
+      soundMs: 41_000,
+      quietFromMs: 40_000,
+      kind: "late",
+    });
+    expect(
+      headOnset(41_450, wave, [{ startMs: 41_050, endMs: 41_300 }]).kind,
+    ).toBe("none");
+    // 덩이 머리 앞(쉼 안)에서 시작해 덩이 안에서 끝나는 전사 낱말도 덩이 머리의 소리다.
+    expect(
+      headOnset(41_450, wave, [{ startMs: 40_800, endMs: 41_200 }]).kind,
+    ).toBe("none");
+    // 덩이가 0.9초를 넘으면(대화 덩이 33.7 ~ 40.0초) 낱말 시각 그대로.
+    expect(headOnset(34_500, wave).kind).toBe("none");
+  });
+  it("쉼 안 · 덩이 머리 0.3초 안은 전처럼(quiet · snap)", () => {
+    expect(headOnset(32_500, wave, prompted)).toMatchObject({
+      kind: "quiet",
+      soundMs: 33_000,
+    });
+    expect(headOnset(33_900, wave, prompted)).toMatchObject({
+      kind: "snap",
+      soundMs: 33_700,
+    });
+  });
+  it("A꼴 고침 — 시작을 안내 뒤 쉼 안으로 옮기고, 문장이 첫 소리 끝보다 일찍 끝나면 끝도 다음 문장 시작까지만 옮긴다", () => {
+    // 한 낱말 문장이 통째로 안내 덩이 안에 찍혔다(31.15 ~ 32.55초).
+    expect(
+      edgeStart({ startMs: 31_150, endMs: 32_550, firstWordMs: 31_400 }, wave, {
+        words: prompted,
+        next: { startMs: 33_650, endMs: 36_000 },
+      }),
+    ).toEqual({ startMs: 32_750, endMs: 33_650, kind: "prompt" });
+    expect(
+      edgeStart({ startMs: 31_150, endMs: 32_550, firstWordMs: 31_400 }, wave, {
+        words: prompted,
+      }),
+    ).toEqual({ startMs: 32_750, endMs: 33_700, kind: "prompt" });
+    // 다음 문장 시작이 첫 소리 덩이 안(33.2초)이고 다음 문장 첫 낱말 소리가 그 뒤 쉼 끝(33.7초)이면 — 경계를 그 쉼 안으로 함께 옮긴다.
+    expect(
+      edgeStart({ startMs: 31_150, endMs: 32_550, firstWordMs: 31_400 }, wave, {
+        words: prompted,
+        next: { startMs: 33_200, endMs: 36_000, firstWordMs: 33_600 },
+      }),
+    ).toEqual({
+      startMs: 32_750,
+      endMs: 33_450,
+      kind: "prompt",
+      nextStartMs: 33_450,
+    });
+    // 옮기면 다음 문장이 200ms 아래가 될 때는 옮기지 않는다.
+    expect(
+      edgeStart({ startMs: 31_150, endMs: 32_550, firstWordMs: 31_400 }, wave, {
+        words: prompted,
+        next: { startMs: 33_200, endMs: 33_620, firstWordMs: 33_450 },
+      }),
+    ).toEqual({ startMs: 32_750, endMs: 33_200, kind: "prompt" });
+    // 다음 문장 첫 소리가 그 덩이 안이면 옮기지 않고 다음 문장 시작까지만.
+    expect(
+      edgeStart({ startMs: 31_150, endMs: 32_550, firstWordMs: 31_400 }, wave, {
+        words: prompted,
+        next: { startMs: 33_200, endMs: 36_000, firstWordMs: 33_250 },
+      }),
+    ).toEqual({ startMs: 32_750, endMs: 33_200, kind: "prompt" });
+    // 끝이 이미 첫 소리 뒤면 끝은 그대로.
+    expect(
+      edgeStart({ startMs: 31_150, endMs: 36_000, firstWordMs: 31_400 }, wave, {
+        words: prompted,
+      }),
+    ).toEqual({ startMs: 32_750, endMs: 36_000, kind: "prompt" });
+    expect(
+      trimEdgeStart(31_150, 36_000, 31_400, wave, undefined, prompted),
+    ).toBe(32_750);
+  });
+  it("B꼴 고침 — 시작을 덩이 머리 앞 여유까지 당긴다(늘린다) · 앞 쉼 시작 · 앞 전사 낱말 끝을 넘지 않는다", () => {
+    expect(
+      edgeStart({ startMs: 41_200, endMs: 43_000, firstWordMs: 41_450 }, wave),
+    ).toEqual({ startMs: 40_750, endMs: 43_000, kind: "late" });
+    expect(
+      edgeStart({ startMs: 41_200, endMs: 43_000, firstWordMs: 41_450 }, wave, {
+        outsideMs: 40_900,
+      }).startMs,
+    ).toBe(40_900);
+    const near = [
+      { startMs: 40_900, endMs: 41_000 },
+      { startMs: 41_600, endMs: 42_000 },
+    ];
+    expect(
+      edgeStart({ startMs: 41_200, endMs: 43_000, firstWordMs: 41_450 }, [
+        { startMs: 39_000, endMs: 40_500 },
+        ...near,
+      ]).startMs,
+    ).toBe(40_900);
+  });
+  it("가드도 같은 첫 소리로 잰다 — 고친 머리는 울지 않는다", () => {
+    const sentence = (startMs: number, firstWordMs: number) => ({
+      startMs,
+      endMs: startMs + 3_000,
+      status: "aligned" as const,
+      firstWordMs,
+      lastWordMs: startMs + 2_650,
+    });
+    expect(edgeFlags([sentence(40_750, 41_450)], wave)).toEqual([]);
+    expect(edgeFlags([sentence(32_750, 31_400)], wave, prompted)).toEqual([]);
+  });
+  it("쉼 안(앞뒤 0.05초 너그러움)", () => {
+    expect(inQuiet(32_500, wave)).toBe(true);
+    expect(inQuiet(33_040, wave)).toBe(true);
+    expect(inQuiet(33_100, wave)).toBe(false);
+    expect(inQuiet(31_960, wave)).toBe(true);
+    expect(inQuiet(31_900, wave)).toBe(false);
   });
 });
