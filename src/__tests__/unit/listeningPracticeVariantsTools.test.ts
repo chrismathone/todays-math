@@ -5,7 +5,13 @@
  * 원본 글은 쓰지 않는다(지어낸 글 · 가짜 소리만). 값이 드는 호출은 없다.
  */
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -31,7 +37,10 @@ import {
   START_CHIME_SAMPLES,
   startChimePcm,
 } from "../../../scripts/listening-practice/variants/lib/chime";
-import { checkCap } from "../../../scripts/listening-practice/variants/lib/cost";
+import {
+  checkCap,
+  transcribeSpend,
+} from "../../../scripts/listening-practice/variants/lib/cost";
 import {
   NoRetryError,
   mapLimit,
@@ -88,6 +97,7 @@ import {
 import { dialogueTimingFromOriginalSet } from "../../../scripts/listening-practice/variants/lib/originalSetTiming";
 import {
   bestCorrelation,
+  migratedCopyJson,
   segmentCorrelation,
 } from "../../../scripts/listening-practice/variants/migrate-transcript-keys";
 import {
@@ -532,6 +542,70 @@ describe("compareItems — 한 담화 두 문항", () => {
 });
 
 /* ───────────── B1 — 예산 문 ───────────── */
+
+describe("값 셈 — 옮김 사본은 값 0", () => {
+  it("옮김이 만든 사본(migratedFrom)이 있어도 회차의 전사 값은 옮기기 전과 같다", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "variants-cost-"));
+    try {
+      const originals: [string, string, Record<string, unknown>][] = [
+        [
+          "low/transcripts",
+          "q01-dialogue-aaaaaaaaaaaaaaaaaaaaaaaa.json",
+          {
+            model: "gpt-4o-transcribe",
+            language: "en",
+            seconds: 24.78,
+            text: "Hello there.",
+          },
+        ],
+        [
+          "low/transcripts",
+          "q01-prompt-bbbbbbbbbbbbbbbbbbbbbbbb.json",
+          {
+            model: "gpt-4o-transcribe",
+            language: "ko",
+            text: "알맞은 것을 고르시오.",
+          },
+        ],
+        [
+          "mid/clip-transcripts",
+          "q2-l0-t0-cccccccccccccccccccccccc.json",
+          {
+            model: "gpt-4o-mini-transcribe",
+            language: "en",
+            seconds: 3.1,
+            text: "See you.",
+          },
+        ],
+      ];
+      for (const [folder, name, record] of originals) {
+        mkdirSync(path.join(root, folder), { recursive: true });
+        writeFileSync(path.join(root, folder, name), JSON.stringify(record));
+      }
+      const before = transcribeSpend(REF, root);
+      expect(before.calls).toBe(3);
+      expect(before.usd).toBeGreaterThan(0);
+      // 옮김 도구가 쓰는 그대로 새 이름의 사본을 둔다(옛 파일은 남는다).
+      originals.forEach(([folder, name, record], index) =>
+        writeFileSync(
+          path.join(
+            root,
+            folder,
+            `copy-${index}-dddddddddddddddddddddddd.json`,
+          ),
+          migratedCopyJson(record as never, name),
+        ),
+      );
+      const after = transcribeSpend(REF, root);
+      expect(after.usd).toBe(before.usd);
+      expect(after.calls).toBe(before.calls);
+      expect(after.minutes).toBe(before.minutes);
+      expect(after.migratedCopies).toBe(3);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
 
 describe("예산 문", () => {
   let dir: string;
