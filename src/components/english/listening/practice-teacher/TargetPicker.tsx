@@ -148,6 +148,7 @@ export function TargetPicker({
       onClose={() => onApply(ordered(target))}
       onCancel={onCancel}
       returnFocus={returnFocus}
+      size="fit"
       footer={
         <span className={s.pickerFoot}>
           고른 대상 · {summary || "아직 고르지 않음"}
@@ -156,7 +157,7 @@ export function TargetPicker({
     >
       <div className={`${s.root} ${s.picker}`}>
         <div className={s.pickerList}>
-          <label className={s.row} style={{ gap: 6 }}>
+          <label className={s.searchBox}>
             <span className="sr-only">반 이름 찾기</span>
             <input
               ref={searchRef}
@@ -166,7 +167,7 @@ export function TargetPicker({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <Icon name="search" />
+            <Icon name="search" size={16} />
           </label>
           <p className={s.lbl}>반 · {shown.length}</p>
           {shown.map((c) => (

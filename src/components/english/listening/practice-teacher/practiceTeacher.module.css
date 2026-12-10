@@ -63,15 +63,17 @@
 .root button.btn.pri:enabled:hover {
   background: var(--pt-accent-h);
 }
-.root button.btn.pri:disabled {
-  border-color: var(--pt-line);
-  background: var(--pt-soft-h);
-  color: #fff;
-}
+/* 시안 .btn.dis — 제 모양 그대로 흐리게(작업실의 회색 바탕을 덮는다) */
 .root button.btn:disabled {
-  color: #a7b1c2;
+  color: var(--pt-ink);
   background: #fff;
-  border-color: var(--pt-track);
+  border-color: var(--pt-control);
+  opacity: 0.42;
+}
+.root button.btn.pri:disabled {
+  border-color: var(--pt-accent);
+  background: var(--pt-accent);
+  color: #fff;
 }
 .root button.sm {
   min-height: 36px;
@@ -114,8 +116,8 @@
 /* ── 밑줄 탭(숙제 · 검사표 · 회차) ── */
 .root .utabs {
   display: flex;
-  gap: 0;
-  margin: 0 0 20px;
+  gap: 8px;
+  margin: -4px 0 16px;
   border-bottom: 1px solid var(--pt-track);
 }
 .root button.ut {
@@ -360,6 +362,12 @@
 }
 .root select.select {
   width: 100%;
+  /* 시안의 고르기 칸 — 가는 꺾쇠(.sel::after) */
+  appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23596c86' stroke-width='1.6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
 }
 .root select.selSm {
   min-height: 36px;
@@ -494,8 +502,8 @@
 .root .crumb {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 14px;
+  gap: 10px;
+  margin: -4px 0 14px;
 }
 .root .crumb b {
   font-size: 18px;
@@ -504,7 +512,6 @@
 .root .pfnote {
   margin: 0 0 14px;
   padding: 10px 14px;
-  border: 1px solid var(--pt-line);
   border-radius: 8px;
   background: var(--pt-soft);
   color: var(--pt-accent-h);
@@ -517,8 +524,7 @@
   align-items: start;
 }
 .root .side {
-  position: sticky;
-  top: 16px;
+  min-width: 0;
 }
 .root .side > header {
   padding: 16px 20px;
@@ -539,6 +545,8 @@
   gap: 6px;
   margin: 0;
   padding-left: 18px;
+  list-style: disc;
+  color: #33465f;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -831,40 +839,65 @@
   z-index: 20;
   width: 470px;
   max-width: calc(100% - 16px);
-  border: 1px solid var(--pt-track);
+  overflow: hidden;
+  border: 1px solid var(--pt-control);
   border-radius: 10px;
   background: #fff;
-  box-shadow: 0 12px 32px #172b4d29;
+  box-shadow: 0 14px 40px #14243d33;
 }
 .root .pop > header {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 12px 8px 16px;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px 6px 16px;
+  border-bottom: 1px solid var(--pt-track);
 }
 .root .pop h3 {
   margin: 0;
-  font-size: 17px;
-  font-weight: 750;
+  font-size: 15px;
+  font-weight: 700;
 }
-.root .pop > header > button {
-  margin-left: auto;
+.root .popBody {
+  display: grid;
+  gap: 10px;
+  padding: 12px 16px 14px;
 }
 .root .popLine {
   display: flex;
   align-items: center;
   gap: 8px;
   margin: 0;
-  padding: 0 16px 10px;
   font-size: 13px;
 }
-.root .pop .tb th:first-child,
-.root .pop .tb td:first-child {
-  padding-left: 16px;
+.root .dayt th {
+  padding: 7px 8px;
+  font-size: 12px;
 }
-.root .pop .tb th:last-child,
-.root .pop .tb td:last-child {
-  padding-right: 16px;
+.root .dayt td {
+  padding: 6px 8px;
+  font-size: 13px;
+}
+.root .dayt .c {
+  text-align: center;
+}
+.root .dayt td small {
+  display: block;
+  color: var(--pt-muted);
+  font-size: 11px;
+  line-height: 1.2;
+}
+.root .dayt tr.un td {
+  color: var(--pt-muted);
+}
+.root .cn {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1;
+}
+.root .no {
+  color: var(--pt-danger);
+  font-weight: 800;
 }
 .root .ok {
   color: var(--pt-done);
@@ -876,12 +909,13 @@
 }
 .root .popFoot {
   margin: 0;
-  padding: 10px 16px;
-  border-top: 1px solid var(--pt-track);
-  border-radius: 0 0 10px 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
   background: var(--pt-neutral);
-  color: #3d4f6b;
-  font-size: 12.5px;
+  font-size: 13px;
+}
+.root .popFoot > b:first-child {
+  margin-right: 8px;
 }
 .root .earlier {
   display: block;
@@ -1397,9 +1431,30 @@
   accent-color: var(--pt-accent);
 }
 .root .pickerFoot {
-  color: var(--pt-ink);
+  color: #3d4f6b;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
+}
+/* 반 이름 찾기 — 돋보기는 칸 안 오른쪽(final-11) */
+.root .searchBox {
+  position: relative;
+  display: block;
+  margin-bottom: 8px;
+}
+.root .searchBox input.input:not([type="checkbox"]):not([type="range"]) {
+  width: 100%;
+  min-height: 36px;
+  margin: 0;
+  padding-right: 36px;
+  font-size: 13px;
+}
+.root .searchBox svg {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  color: var(--pt-muted);
+  pointer-events: none;
 }
 
 /* ── 반 전체 A4 창 ── */
@@ -1439,4 +1494,29 @@
   border: 0;
   border-radius: 0;
   background: transparent;
+}
+
+/* «다시 듣기 넘어가기» 옆 풀이 — 칸 아래 줄에 맞춘다 */
+.root .relistenHint {
+  align-self: end;
+  margin: 0 0 12px;
+}
+
+/* 반 전체 A4(final-8) — 기간 고르기는 머리 오른쪽, 취소 · 인쇄 옆 */
+.root .classA4 dialog > header > span:first-of-type {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+}
+.root select.classA4Period {
+  width: 160px;
+  margin-left: auto;
+}
+.root .classA4 dialog > header button svg {
+  margin-right: 6px;
+  vertical-align: -3px;
+}
+.root .classA4Body {
+  padding: 14px 20px 16px;
 }

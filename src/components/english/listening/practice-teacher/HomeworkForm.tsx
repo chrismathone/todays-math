@@ -210,10 +210,15 @@ export function HomeworkForm({
   }
 
   const dict = dictationLine(settings);
+  // 학년은 대상 이름이 이미 말하면 뺀다(«중2 화목반» → «2025 1회부터» — final-1), 아니면 앞에(final-10)
+  const sameGrade =
+    groups.length > 0 &&
+    groups.every((g) => g.name.startsWith(gradeLabel(grade)));
+  const gradeHead = sameGrade ? "" : `${gradeLabel(grade)} · `;
   const what =
     scope === "round"
-      ? `${gradeLabel(grade)} · ${roundLabel(year, round)}부터`
-      : `${gradeLabel(grade)} · ${typeLabel(type)}만`;
+      ? `${gradeHead}${roundLabel(year, round)}부터`
+      : `${gradeHead}${typeLabel(type)}만`;
   const next = scope === "round" ? afterText(after, grade, kind) : null;
 
   return (
@@ -503,24 +508,24 @@ export function HomeworkForm({
                 </Field>
               </>
             ) : null}
-            <Field label="다시 듣기 넘어가기" span>
-              <span className={s.row}>
-                <Seg
-                  label="다시 듣기 넘어가기"
-                  value={relisten}
-                  options={[
-                    ["manual", RELISTEN_LABEL.manual],
-                    ["auto", RELISTEN_LABEL.auto],
-                  ]}
-                  onChange={setRelisten}
-                />
-                <span className={s.hint}>
-                  {relisten === "manual"
-                    ? "한 문장이 끝나면 멈추고 [다음]을 기다립니다"
-                    : "0.8초 쉬고 다음 문장으로 끝까지 갑니다"}
-                </span>
-              </span>
+            {/* 리드 2026-12-11 — 숙제를 만들 때 고르는 옵션(기본은 시험 종류의 값 · 전국 듣기평가 = 누를 때만) */}
+            <Field label="다시 듣기 넘어가기">
+              <Seg
+                label="다시 듣기 넘어가기"
+                full
+                value={relisten}
+                options={[
+                  ["manual", RELISTEN_LABEL.manual],
+                  ["auto", RELISTEN_LABEL.auto],
+                ]}
+                onChange={setRelisten}
+              />
             </Field>
+            <p className={`${s.hint} ${s.relistenHint}`}>
+              {relisten === "manual"
+                ? "문장마다 멈추고 [다시 재생] · [다음]을 기다립니다"
+                : "0.8초 쉬고 다음 문장으로 끝까지 이어 갑니다"}
+            </p>
           </div>
         </div>
 

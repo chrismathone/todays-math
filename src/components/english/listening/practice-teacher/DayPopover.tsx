@@ -123,84 +123,100 @@ export function DayPopover({
           <Icon name="close" size={14} />
         </button>
       </header>
-      {loading ? (
-        <p className={s.popLine}>그날 기록을 읽는 중입니다.</p>
-      ) : error ? (
-        <p className={s.popLine} role="alert">
-          {error}
-        </p>
-      ) : record ? (
-        <>
-          <p className={s.popLine}>
-            {glyph ? (
-              <span className={s.s} data-mark={glyph} aria-hidden="true">
-                {GLYPH[glyph]}
-              </span>
-            ) : null}
-            <span>
-              {lead}
-              {where ? ` · ${where}` : ""}
-            </span>
+      <div className={s.popBody}>
+        {loading ? (
+          <p className={s.popLine}>그날 기록을 읽는 중입니다.</p>
+        ) : error ? (
+          <p className={s.popLine} role="alert">
+            {error}
           </p>
-          <table className={s.tb}>
-            <thead>
-              <tr>
-                <th>문항</th>
-                <th>유형</th>
-                <th>처음 답</th>
-                <th>맞음</th>
-                <th className={s.r}>다시 들음</th>
-              </tr>
-            </thead>
-            <tbody>
-              {record.items.map((item) => (
-                <tr key={item.itemId}>
-                  <td className={s.num}>{item.number ?? "—"}번</td>
-                  <td>{typeLabel(item.type)}</td>
-                  {item.done ? (
-                    <>
-                      <td>
-                        {circled(item.firstChoice)}
-                        {item.earlier ? (
-                          <small className={s.earlier}>
-                            먼저 {FIRST_KIND[item.earlier.kind]} ·{" "}
-                            {mdw(item.earlier.date)}
-                          </small>
-                        ) : null}
-                      </td>
-                      <td>
-                        {item.correct === null ? (
-                          "—"
-                        ) : item.correct ? (
-                          <span className={s.ok}>○</span>
-                        ) : (
-                          <>
-                            <span className={s.ng}>X</span>
-                            {item.answer ? (
-                              <span className={s.mut}>
-                                {" "}
-                                정답 {circled(item.answer)}
-                              </span>
-                            ) : null}
-                          </>
-                        )}
-                      </td>
-                      <td className={`${s.r} ${s.num}`}>
-                        {item.replays === null ? "—" : `${item.replays}번`}
-                      </td>
-                    </>
-                  ) : (
-                    <td colSpan={3} className={s.mut}>
-                      {MARK_TEXT[mark === "open" ? "open" : "missed"]}
-                    </td>
-                  )}
+        ) : record ? (
+          <>
+            <p className={s.popLine}>
+              {glyph ? (
+                <span className={s.s} data-mark={glyph} aria-hidden="true">
+                  {GLYPH[glyph]}
+                </span>
+              ) : null}
+              <span>
+                {lead}
+                {where ? ` · ${where}` : ""}
+              </span>
+            </p>
+            <table className={`${s.tb} ${s.dayt}`}>
+              <colgroup>
+                <col style={{ width: 58 }} />
+                <col />
+                <col style={{ width: 62 }} />
+                <col style={{ width: 96 }} />
+                <col style={{ width: 58 }} />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>문항</th>
+                  <th>유형</th>
+                  <th className={s.c}>처음 답</th>
+                  <th className={s.c}>맞음</th>
+                  <th className={s.r}>다시 들음</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          {dictText ? <p className={s.popFoot}>{dictText}</p> : null}
-        </>
-      ) : null}
+              </thead>
+              <tbody>
+                {record.items.map((item) => (
+                  <tr key={item.itemId} className={item.done ? "" : s.un}>
+                    <td className={s.num}>{item.number ?? "—"}번</td>
+                    <td>{typeLabel(item.type)}</td>
+                    {item.done ? (
+                      <>
+                        <td className={s.c}>
+                          <span className={s.cn}>
+                            {circled(item.firstChoice)}
+                          </span>
+                          {item.earlier ? (
+                            <small>
+                              먼저 {FIRST_KIND[item.earlier.kind]} ·{" "}
+                              {mdw(item.earlier.date)}
+                            </small>
+                          ) : null}
+                        </td>
+                        <td className={s.c}>
+                          {item.correct === null ? (
+                            "—"
+                          ) : item.correct ? (
+                            "○"
+                          ) : (
+                            <>
+                              <span className={s.no}>X</span>
+                              {item.answer ? (
+                                <small>정답 {circled(item.answer)}</small>
+                              ) : null}
+                            </>
+                          )}
+                        </td>
+                        <td className={`${s.r} ${s.num}`}>
+                          {item.replays === null ? "—" : `${item.replays}번`}
+                        </td>
+                      </>
+                    ) : (
+                      <td colSpan={3}>
+                        {MARK_TEXT[mark === "open" ? "open" : "missed"]}
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {dictText ? (
+              <p className={s.popFoot}>
+                <b>받아쓰기</b>
+                {dictText
+                  .replace(/^받아쓰기 ?/, "")
+                  .split(/(\d+점)/)
+                  .map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}
+              </p>
+            ) : null}
+          </>
+        ) : null}
+      </div>
     </section>
   );
 }

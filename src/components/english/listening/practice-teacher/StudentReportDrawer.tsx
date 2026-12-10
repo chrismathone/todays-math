@@ -209,6 +209,13 @@ export function StudentReportDrawer({
                     {rounds.length
                       ? kindsFlow(
                           rounds.flatMap((r) => (r.kind ? [r.kind] : [])),
+                        ).replace(
+                          // 실제 기출을 네 회차 다 풀었으면 그렇게 적는다(final-4)
+                          /^실제 기출(?= →|$)/,
+                          rounds.filter((r) => r.kind === "original").length ===
+                            4
+                            ? "실제 기출 네 회차"
+                            : "실제 기출",
                         )
                       : "이 기간에 푼 회차가 없습니다"}
                   </small>

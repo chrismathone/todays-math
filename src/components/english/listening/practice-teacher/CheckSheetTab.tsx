@@ -173,14 +173,12 @@ export function CheckSheetTab({
     }
     const area = areaRef.current?.getBoundingClientRect();
     const cell = el.getBoundingClientRect();
+    // 시안의 자리(placePops) — 칸 오른쪽 10px, 넘치면 칸 왼쪽 · 위는 칸 위 56px(머리 줄이 칸과 나란하게)
     const width = Math.min(470, (area?.width ?? 470) - 16);
-    const left = area
-      ? Math.max(
-          8,
-          Math.min(cell.left - area.left - 12, area.width - width - 8),
-        )
-      : 0;
-    const top = area ? cell.bottom - area.top + 8 : 0;
+    let left = area ? cell.right - area.left + 10 : 0;
+    if (area && left + width > area.width - 16)
+      left = Math.max(8, cell.left - area.left - width - 10);
+    const top = area ? Math.max(16, cell.top - area.top - 56) : 0;
     if (!sheetKey) return;
     setPop({
       sheetKey,

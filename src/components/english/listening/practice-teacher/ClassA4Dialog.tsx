@@ -9,7 +9,7 @@ import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import { PaperStrip } from "@/components/paper-strip/PaperStrip";
 import type { CatalogSetSummary } from "@/lib/english/listening/practice/homework";
 import { defaultPeriod, periodLong, periodOptions } from "./model";
-import { useLoaded } from "./parts";
+import { Icon, useLoaded } from "./parts";
 import { ReportPaper } from "./ReportPaper";
 import {
   type HomeworkSummary,
@@ -77,14 +77,13 @@ export function ClassA4Dialog({
       <PickerDialog
         title="반 전체 A4"
         titleAside={
-          <span className={s.row} style={{ gap: 12 }}>
+          <>
             <span className={s.mut} style={{ fontSize: 13 }}>
               {className} {students.length}명 · 한 학생에 한 장
             </span>
             <select
               aria-label="기간"
-              className={`${s.select} ${s.selSm}`}
-              style={{ width: 150 }}
+              className={`${s.select} ${s.classA4Period}`}
               value={month}
               onChange={(e) => setMonth(e.target.value)}
             >
@@ -94,10 +93,16 @@ export function ClassA4Dialog({
                 </option>
               ))}
             </select>
-          </span>
+          </>
         }
         cancelLabel="취소"
-        doneLabel={`${students.length}장 인쇄하기`}
+        doneLabel={
+          <>
+            <Icon name="print" size={16} />
+            {students.length}장 인쇄하기
+          </>
+        }
+        size="fit"
         doneDisabled={!reports}
         onClose={() => onPrint(papers)}
         onCancel={onClose}
@@ -120,6 +125,7 @@ export function ClassA4Dialog({
           ) : null}
           <PaperStrip
             label="반 전체 A4 지면"
+            maxScale={0.26}
             busy={!reports}
             hint={`한마디를 쓰지 않은 ${blank}명은 줄 친 빈 칸으로 나갑니다. 쪽을 누르면 크게 봅니다.`}
             pages={(reports ?? []).map((r, i) => ({

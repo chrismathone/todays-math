@@ -240,7 +240,11 @@ export function PracticeTeacher({
           onPrintSheet={(sheet, title, headline) =>
             print(
               [
-                <div key="sheet" className={paper.landSheet}>
+                <div
+                  key="sheet"
+                  // 표 모양은 `.root` 아래에만 걸린다 — 인쇄 뿌리(body)에서도 같은 뿌리로
+                  className={`${s.root} ${paper.landSheet}`}
+                >
                   <h2>{title}</h2>
                   <p>
                     {headline} · {FORMULA}

@@ -21,7 +21,8 @@ const BASE = `http://localhost:${PORT}/dev/listening-practice-teacher`;
 mkdirSync(OUT, { recursive: true });
 
 const results = { styles: {}, a4: {}, pdf: {} };
-const browser = await chromium.launch();
+// 날짜 칸이 한국어 꼴(2026. 12. 14.)로 보이게 — 맥락의 locale 은 날짜 입력의 꼴을 안 바꾼다
+const browser = await chromium.launch({ args: ["--lang=ko-KR"] });
 const context = await browser.newContext({
   viewport: { width: 1440, height: 1000 },
   deviceScaleFactor: 1,
@@ -39,6 +40,9 @@ const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));
 
 const shot = async (name, opts = {}) => {
+  // 개발 서버의 알림 단추(서버 로그 — 워크트리에 .env 가 없어 auth 비밀 없음)는 찍지 않는다
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  if (opts.fullPage !== false) await page.evaluate(() => window.scrollTo(0, 0));
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(150);
   await page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage: true, ...opts });
@@ -86,7 +90,8 @@ await page.getByRole("dialog", { name: /김도현 · 11-24/ }).getByRole("table"
 await shot("3-day", { fullPage: false });
 await page.keyboard.press("Escape");
 
-// ── 학생 리포트 옆 창 ──
+// ── 학생 리포트 옆 창(final-4 는 창 높이 1450) ──
+await page.setViewportSize({ width: 1440, height: 1450 });
 await page.getByRole("button", { name: "김도현", exact: true }).click();
 const drawer = page.getByRole("dialog", { name: "김도현 리포트" });
 await drawer.getByRole("group", { name: "한 번에 맞힘" }).waitFor();
@@ -95,7 +100,12 @@ await drawer
   .fill(
     "11월에는 숙제를 거의 빠짐없이 했습니다. 한 번에 맞히는 비율이 꾸준히 올랐고, 세부 정보 문항에서 같은 문장을 여러 번 다시 듣는 버릇이 보입니다. 12월에는 숫자 · 시각이 나오는 문장을 처음 들을 때 메모하는 연습을 합니다.",
   );
+await drawer.locator("textarea").evaluate((el) => el.blur());
+await page.evaluate(() => {
+  for (const el of document.querySelectorAll('[role="dialog"] *')) if (el.scrollTop) el.scrollTop = 0;
+});
 await shot("4-report", { fullPage: false });
+await page.setViewportSize({ width: 1440, height: 1000 });
 
 // ── A4 — 인쇄 뿌리를 인쇄 매체로 찍는다 ──
 async function measureA4(label) {
@@ -207,6 +217,12 @@ await page.waitForFunction(() => document.querySelector("[data-print-root]"));
 await page.emulateMedia({ media: "print" });
 // 찍기를 먼저 — `page.pdf()` 는 afterprint 를 일으켜 인쇄 뿌리를 걷는다
 await page.locator("[data-print-root]").screenshot({ path: path.join(OUT, "2p-check-print.png") });
+// 인쇄 뿌리에서도 표 모양이 걸렸나(화면 CSS 는 .root 아래에만 — 2026-12-11 빠졌던 것)
+results.styles.sheetPrint = await page.evaluate(() => {
+  const th = document.querySelector("[data-print-root] table thead th");
+  const cs = th && getComputedStyle(th);
+  return cs ? { height: cs.height, borderBottom: cs.borderBottomWidth, fontSize: cs.fontSize } : null;
+});
 const pdfSheet = await page.pdf({ preferCSSPageSize: true, printBackground: true });
 writeFileSync(path.join(OUT, "check-sheet.pdf"), pdfSheet);
 results.pdf.sheet = (pdfSheet.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
@@ -216,9 +232,17 @@ await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
 // ── 회차 · 재생 줄 · 숙제에 쓰기 ──
 await tab("회차");
 await page.getByRole("table", { name: "회차" }).waitFor();
-const playable = page.getByRole("button", { name: /^중2 2025 1회 실제 기출 재생$/ });
-await playable.click();
-await page.getByRole("region", { name: "재생 줄" }).waitFor();
+// 최종 그림(final-9)의 자리 — 중1 2025 2회 변형 하. 음원이 없는(지어낸) 세트면 다음 후보로
+for (const name of ["중1 2025 2회 변형 하", "중1 2025 1회 변형 하", "중2 2025 1회 변형 중", "중1 2025 2회 실제 기출"]) {
+  await page.getByRole("button", { name: `${name} 재생` }).click();
+  await page.getByRole("region", { name: "재생 줄" }).waitFor();
+  await page.waitForFunction(() => !/읽는 중/.test(document.querySelector('[aria-label="재생 줄"]').textContent));
+  const text = await page.getByRole("region", { name: "재생 줄" }).textContent();
+  if (!text.includes("음원이 없는")) {
+    results.roundsPlayed = name;
+    break;
+  }
+}
 await page.waitForTimeout(1200);
 await shot("9-rounds", { fullPage: false });
 results.player = await page.evaluate(() => {

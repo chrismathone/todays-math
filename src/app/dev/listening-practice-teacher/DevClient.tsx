@@ -69,7 +69,7 @@ export function PracticeTeacherDevClient({
 
   return (
     <div
-      className={workroom.workspace}
+      className={`${workroom.workspace} ${f.frame}`}
       data-product="english"
       data-dev-practice-teacher=""
     >
@@ -96,6 +96,7 @@ export function PracticeTeacherDevClient({
             </li>
           ))}
         </ul>
+        <p className={f.origin}>{originNote}</p>
         <p className={f.account}>
           <span aria-hidden="true">원장</span>
           <span>
@@ -154,10 +155,7 @@ export function PracticeTeacherDevClient({
           </section>
         </main>
       </div>
-      <p className={f.tag}>
-        예시 자료 · 지어낸 이름
-        <span>{originNote}</span>
-      </p>
+      <p className={f.tag}>예시 자료 · 지어낸 이름</p>
     </div>
   );
 }
