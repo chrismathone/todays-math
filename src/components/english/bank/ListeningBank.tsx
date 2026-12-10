@@ -76,10 +76,19 @@ export default function ListeningBank({
     generation,
   );
   const result = own;
+  // 서버 스위치(전국 원본 들이기)는 한 번 켜짐을 보면 이 화면 동안 유지한다 — 다시 읽는 동안 등록 중인 선택지가 사라지지 않게.
+  const [nationalImport, setNationalImport] = useState(false);
+  if (
+    !nationalImport &&
+    own.status === "ready" &&
+    own.data.meta.nationalImport === true
+  )
+    setNationalImport(true);
   return (
     <>
       <ListeningAssessmentImport
         active={active}
+        nationalImport={nationalImport}
         onState={reportUpload}
         onImported={(id) => {
           setKind("own");

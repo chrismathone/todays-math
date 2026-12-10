@@ -12,11 +12,20 @@ import {
 } from "@/lib/classAccess";
 import type { ListeningDraft } from "@/contracts/englishListeningHttp.contract";
 import {
+  D166_LISTENING_SOURCE_ID_PATTERN,
+  LISTENING_TRIM_CHARACTERS,
   isKnownExternalListeningDocument,
   RETIRED_LISTENING_ASSESSMENT_KINDS,
   RETIRED_LISTENING_PROVIDERS,
   RETIRED_LISTENING_SOURCE_ID_PATTERN,
 } from "../externalSourcePolicy";
+import { ENGLISH_GRADES } from "@/contracts/english.contract";
+import {
+  LISTENING_D166_PROVIDER,
+  LISTENING_D166_ROUND_MONTHS,
+  LISTENING_D166_YEARS,
+  LISTENING_SOURCE_APPROVAL_D166,
+} from "@/contracts/englishListeningSource.contract";
 import type {
   EnglishListeningAssignment,
   EnglishListeningAttempt,
@@ -55,17 +64,40 @@ export async function one<T>(
 }
 export const json = (value: unknown) =>
   Prisma.sql`${JSON.stringify(value)}::jsonb`;
+const jsonbNumbers = (values: readonly number[]) =>
+  Prisma.join(values.map((value) => Prisma.sql`${String(value)}::jsonb`));
+/**
+ * D-166 범위 안의 출처 한 줄 — `externalSourcePolicy.ts` 의 `d166Approved` 와 같은 판정.
+ * 수는 jsonb 로 견준다(글자 "2026" 은 해가 아니다). NULL 이 섞이면 «승인 아님»으로 읽히게 `IS TRUE` 로 감싼다.
+ */
+function d166ApprovedMetadata() {
+  const round = (value: 1 | 2) =>
+    Prisma.sql`(metadata->'round' = ${String(value)}::jsonb AND (metadata->>'month' IS NULL OR metadata->'month' IN (${jsonbNumbers(LISTENING_D166_ROUND_MONTHS[value])})))`;
+  return Prisma.sql`(
+    metadata->'approval' = ${JSON.stringify(LISTENING_SOURCE_APPROVAL_D166)}::jsonb
+    AND COALESCE(metadata->>'kind', metadata->>'assessmentKind') = 'national_listening'
+    AND (metadata->>'assessmentKind' IS NULL OR metadata->>'assessmentKind' = 'national_listening')
+    AND metadata->'provider' = to_jsonb(${LISTENING_D166_PROVIDER}::text)
+    AND metadata->'year' IN (${jsonbNumbers(LISTENING_D166_YEARS)})
+    AND (${round(1)} OR ${round(2)})
+    AND metadata->'level' IN (${Prisma.join(ENGLISH_GRADES.map((grade) => Prisma.sql`to_jsonb(${grade}::text)`))})
+    AND (metadata->>'sourceRecordId' IS NULL OR (jsonb_typeof(metadata->'sourceRecordId') = 'string' AND metadata->>'sourceRecordId' ~ ${D166_LISTENING_SOURCE_ID_PATTERN}))
+  ) IS TRUE`;
+}
 /** Apply the same provenance rules before SQL pagination, including assembled questions. */
 export function availableListeningDocument(document: Prisma.Sql) {
   return Prisma.sql`NOT EXISTS (
     SELECT 1 FROM (
-      SELECT ${document}->'source' AS metadata
+      SELECT (${document}->'source') || jsonb_build_object('level', ${document}->'level') AS metadata
       UNION ALL SELECT jsonb_path_query(${document}, '$.groups[*].questions[*].metadata')
     ) listening_source
-    WHERE metadata->>'kind' IN (${Prisma.join([...RETIRED_LISTENING_ASSESSMENT_KINDS])})
-      OR metadata->>'assessmentKind' IN (${Prisma.join([...RETIRED_LISTENING_ASSESSMENT_KINDS])})
-      OR lower(btrim(metadata->>'provider')) IN (${Prisma.join([...RETIRED_LISTENING_PROVIDERS])})
-      OR metadata->>'sourceRecordId' ~ ${RETIRED_LISTENING_SOURCE_ID_PATTERN}
+    WHERE (jsonb_typeof(metadata->'sourceRecordId') = 'string' AND metadata->>'sourceRecordId' ~ ${RETIRED_LISTENING_SOURCE_ID_PATTERN})
+      OR (
+        (metadata->>'kind' IN (${Prisma.join([...RETIRED_LISTENING_ASSESSMENT_KINDS])})
+          OR metadata->>'assessmentKind' IN (${Prisma.join([...RETIRED_LISTENING_ASSESSMENT_KINDS])})
+          OR lower(btrim(metadata->>'provider', ${LISTENING_TRIM_CHARACTERS})) IN (${Prisma.join([...RETIRED_LISTENING_PROVIDERS])}))
+        AND NOT ${d166ApprovedMetadata()}
+      )
   )`;
 }
 export async function lock(tx: ListeningTx, resource: string) {

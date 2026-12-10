@@ -12,6 +12,7 @@
  *    시험지가 없어진 묶음의 줄은 배치가 지운다.
  * 5. 달은 한국 시각으로 센다(원본은 UTC `toISOString().slice(0, 7)`).
  */
+import { KST_OFFSET_MS } from "@/lib/kstDate";
 import { schoolKeyOf, type InsightPaper } from "./examIdentity";
 import { trendDifficulty, trendQuestionType } from "./trendKeys";
 
@@ -67,7 +68,7 @@ export function schoolTrendRowPrefix(branchId: string, subject: string) {
 
 /** 집계한 달 «YYYY-MM» — 한국 시각 */
 export function schoolTrendPeriod(now: Date): string {
-  const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+  const kst = new Date(now.getTime() + KST_OFFSET_MS);
   return kst.toISOString().slice(0, 7);
 }
 

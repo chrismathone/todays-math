@@ -1,0 +1,124 @@
+/**
+ * 듣기평가 연습 — 운영 연결(D-166). 표는 Prisma 의 원시 SQL, 권한은 기존 듣기 · 반 헬퍼, 세트는 listen-core 가 서기 전까지 503.
+ *
+ * 🔴 표는 미적용 초안이다 — 적용 전에는 모든 요청이 503(`PracticeUnavailableError`)이다. DB 먼저 · 코드 나중.
+ * 권한: 교사는 기존 듣기(`english-listening` 메뉴 · `teacher()`), 학생은 기존 학생 듣기(`student()`)와 같은 판정이다.
+ * 숙제를 거는 반은 `assertClassWrite(…, "test:write")` · 학생은 `accessibleStudentsWhere`(쓰기면 test:write · 읽기면 student:read).
+ */
+import "server-only";
+import type { Prisma } from "@prisma/client";
+import { db } from "@/lib/db";
+import { sameOriginMutation } from "@/lib/accountAccess";
+import {
+  accessibleStudentsWhere,
+  assertClassWrite,
+  ClassAccessDenied,
+  studentsInClassWhere,
+} from "@/lib/classAccess";
+import { listeningServiceEnabled } from "@/lib/listeningPilot";
+import {
+  ListeningRuntimeError,
+  student as listeningStudent,
+  teacher as listeningTeacher,
+} from "../runtime/database";
+import { unavailablePracticeCatalog } from "./catalog";
+import { createPracticeService, type PracticeAccess } from "./service";
+import {
+  practiceDatabaseError,
+  PracticeError,
+  type PracticeDatabase,
+  type PracticeSql,
+} from "./store";
+
+function bind(
+  client: Pick<Prisma.TransactionClient, "$queryRawUnsafe">,
+): PracticeSql {
+  return {
+    query: <T extends object>(sql: string, values: readonly unknown[] = []) =>
+      client.$queryRawUnsafe<T[]>(sql, ...values).catch(practiceDatabaseError),
+  };
+}
+
+export const practiceDatabase: PracticeDatabase = {
+  ...bind(db),
+  transaction: (run) =>
+    db
+      .$transaction((tx) => run(bind(tx)), { maxWait: 5_000, timeout: 10_000 })
+      .catch(practiceDatabaseError),
+};
+
+async function asPractice<T>(run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    if (error instanceof ListeningRuntimeError)
+      throw new PracticeError(error.status, error.code, error.message);
+    throw error;
+  }
+}
+
+export const prismaPracticeAccess: PracticeAccess = {
+  async teacher(userId) {
+    const account = await asPractice(() =>
+      db.$transaction((tx) =>
+        listeningTeacher(tx, { kind: "teacher", userId }),
+      ),
+    );
+    return {
+      viewer: account,
+      async classStudentIds(classId) {
+        try {
+          return await db.$transaction(async (tx) => {
+            await assertClassWrite(tx, account, classId, "test:write");
+            const rows = await tx.student.findMany({
+              where: studentsInClassWhere(classId, false),
+              select: { id: true },
+              orderBy: { id: "asc" },
+            });
+            return rows.map((r) => r.id);
+          });
+        } catch (error) {
+          if (error instanceof ClassAccessDenied) return null;
+          throw error;
+        }
+      },
+      async students(ids, write) {
+        if (!ids.length) return [];
+        const scope = await accessibleStudentsWhere(
+          account,
+          write ? "test:write" : "student:read",
+        );
+        return db.student.findMany({
+          where: { AND: [{ id: { in: [...ids] } }, scope] },
+          select: { id: true, name: true },
+          orderBy: { id: "asc" },
+        });
+      },
+    };
+  },
+  async student(session) {
+    const account = await asPractice(() =>
+      db.$transaction((tx) =>
+        listeningStudent(tx, { kind: "student", session }),
+      ),
+    );
+    return {
+      studentId: account.studentId,
+      ownerId: account.student.class.userId,
+      branchId:
+        account.student.branchId ?? account.student.class.branchId ?? null,
+    };
+  },
+};
+
+export const practiceService = createPracticeService({
+  db: practiceDatabase,
+  access: prismaPracticeAccess,
+  catalog: unavailablePracticeCatalog,
+});
+
+export const practiceHttpDeps = {
+  service: practiceService,
+  enabled: listeningServiceEnabled,
+  sameOrigin: sameOriginMutation,
+};
