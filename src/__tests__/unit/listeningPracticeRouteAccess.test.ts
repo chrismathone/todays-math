@@ -14,7 +14,10 @@ import {
 const ID = "eb4a3b82-1de6-4e2c-96a1-3d8830226ef9";
 const STUDENT = [
   ["GET", "/api/english/learn/listening/practice/sets"],
+  ["GET", `/api/english/learn/listening/practice/sets/${ID}`],
+  ["GET", "/api/english/learn/listening/practice/me"],
   ["GET", "/api/english/learn/listening/practice/today"],
+  ["GET", "/api/english/learn/listening/practice/records"],
   ["POST", "/api/english/learn/listening/practice/runs"],
   ["GET", `/api/english/learn/listening/practice/runs/${ID}`],
   ["POST", `/api/english/learn/listening/practice/runs/${ID}/events`],
@@ -29,6 +32,7 @@ const TEACHER = [
   ["POST", `/api/english/listening/practice/homeworks/${ID}/cancel`],
   ["GET", `/api/english/listening/practice/homeworks/${ID}/plan`],
   ["GET", `/api/english/listening/practice/homeworks/${ID}/check`],
+  ["GET", `/api/english/listening/practice/students/${ID}/report`],
   ["GET", `/api/english/listening/practice/students/${ID}/sets/${ID}/report`],
 ] as const;
 

@@ -10,7 +10,10 @@ import type { DictationResult } from "./dictation";
 import type { ExamGrade, ExamState } from "./exam";
 import { itemRecord, type ItemFlowState, type ItemRecord } from "./flow";
 import type { PlannedItem } from "./homework";
-import type { ListeningPracticeHomeworkSettings } from "@/contracts/listeningPracticeHttp.contract";
+import {
+  listeningPracticeHomeworkSettingsSchema,
+  type ListeningPracticeHomeworkSettings,
+} from "@/contracts/listeningPracticeHttp.contract";
 
 export interface PracticeSql {
   query<T extends object>(
@@ -83,6 +86,16 @@ export interface HomeworkRow {
 }
 const HOMEWORK_COLUMNS = `h.id::text AS id, h.owner_id::text AS owner_id, h.branch_id::text AS branch_id,
   h.revision, h.settings, h.sequence, ${TS("h.created_at")} AS created_at, ${TS("h.cancelled_at")} AS cancelled_at`;
+/**
+ * 저장된 설정을 지금 계약으로 다시 읽는다(검토 S7) — 칸이 생기기 전에 만든 숙제도 새 기본값(받아쓰기 형 · 미달이면 다시 ·
+ * 네 회차를 다 돌면)을 받는다. 계약에 안 맞는 옛 값은 그대로 둔다(읽기가 숙제를 못 쓰게 만들지 않게).
+ */
+function readHomework<T extends HomeworkRow>(row: T): T {
+  const parsed = listeningPracticeHomeworkSettingsSchema.safeParse(
+    row.settings,
+  );
+  return parsed.success ? { ...row, settings: parsed.data } : row;
+}
 
 /** `ownedRowsWhere` 와 같은 조건 — 서비스 관리자는 전부 · 지점 관리자는 그 지점 · 그 밖은 내 것(내 지점 또는 지점 없음) */
 export interface HomeworkScope {
@@ -167,7 +180,7 @@ export async function findHomeworkByRequest(
      WHERE h.owner_id = $1::uuid AND h.request_id = $2::uuid`,
     [ownerId, requestId],
   );
-  return rows[0] ?? null;
+  return rows[0] ? readHomework(rows[0]) : null;
 }
 
 export async function listHomeworks(
@@ -175,11 +188,12 @@ export async function listHomeworks(
   viewer: HomeworkScope,
 ): Promise<HomeworkRow[]> {
   const scope = homeworkScope(viewer, 1);
-  return tx.query<HomeworkRow>(
+  const rows = await tx.query<HomeworkRow>(
     `SELECT ${HOMEWORK_COLUMNS} FROM english_listening_practice_homework h
      WHERE ${scope.sql} ORDER BY h.created_at DESC, h.id LIMIT 200`,
     scope.values,
   );
+  return rows.map(readHomework);
 }
 
 export async function findHomework(
@@ -192,7 +206,7 @@ export async function findHomework(
      WHERE h.id = $1::uuid${lock ? " FOR UPDATE" : ""}`,
     [id],
   );
-  return rows[0] ?? null;
+  return rows[0] ? readHomework(rows[0]) : null;
 }
 
 export async function cancelHomework(
@@ -238,7 +252,7 @@ export async function studentHomeworks(
   to: string = from,
   includeCancelled = false,
 ): Promise<HomeworkRow[]> {
-  return tx.query<HomeworkRow>(
+  const rows = await tx.query<HomeworkRow>(
     `SELECT ${HOMEWORK_COLUMNS} FROM english_listening_practice_homework h
      JOIN english_listening_practice_homework_target t ON t.homework_id = h.id
      WHERE t.student_id = $1::uuid AND t.revoked_at IS NULL
@@ -247,6 +261,7 @@ export async function studentHomeworks(
      ORDER BY h.created_at, h.id`,
     [studentId, from, to, includeCancelled],
   );
+  return rows.map(readHomework);
 }
 
 /** 학생 · 숙제 한 벌의 기간 안 판(오늘 목록 · 늦은 몫의 상태) */
@@ -289,6 +304,8 @@ export interface RunRow {
   homework_id: string | null;
   homework_date: string | null;
   set_id: string;
+  /** 판을 연 때 세트의 판 — 문항 화면 · 받아쓰기 채점이 이 판을 읽는다 */
+  set_version: number;
   item_id: string;
   revision: number;
   state: ItemFlowState;
@@ -297,8 +314,8 @@ export interface RunRow {
   finished_at: string | null;
 }
 const RUN_COLUMNS = `r.id::text AS id, r.student_id::text AS student_id, r.homework_id::text AS homework_id,
-  ${DAY("r.homework_date")} AS homework_date, r.set_id::text AS set_id, r.item_id::text AS item_id,
-  r.revision, r.state, r.dictation_result, ${TS("r.started_at")} AS started_at, ${TS("r.finished_at")} AS finished_at`;
+  ${DAY("r.homework_date")} AS homework_date, r.set_id::text AS set_id, r.set_version::int AS set_version,
+  r.item_id::text AS item_id, r.revision, r.state, r.dictation_result, ${TS("r.started_at")} AS started_at, ${TS("r.finished_at")} AS finished_at`;
 
 /** 상태에서 기록 칸을 뽑는다 — 표 칸은 언제나 상태와 같다 */
 function recordValues(state: ItemFlowState) {
@@ -330,6 +347,7 @@ export async function insertRun(
     homeworkId: string | null;
     homeworkDate: string | null;
     setId: string;
+    setVersion: number;
     itemId: string;
     state: ItemFlowState;
   },
@@ -339,11 +357,11 @@ export async function insertRun(
        (id, student_id, owner_id, branch_id, homework_id, homework_date, set_id, item_id, state,
         phase, first_try_correct, wrong_count, sentence_plays, translation_used, dictation_form,
         dictation_score, dictation_passed, dictation_first_score, dictation_first_passed,
-        dictation_attempts, elapsed_ms, finished_at, started_at)
+        dictation_attempts, elapsed_ms, finished_at, started_at, set_version)
      VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::date, $7::uuid, $8::uuid, $9::jsonb,
         $10::varchar, $11::boolean, $12::int, $13::int, $14::boolean, $15::varchar,
         $16::int, $17::boolean, $18::int, $19::boolean,
-        $20::int, $21::int, $22::timestamptz, $23::timestamptz)
+        $20::int, $21::bigint, $22::timestamptz, $23::timestamptz, $24::int)
      ON CONFLICT DO NOTHING
      RETURNING ${RUN_COLUMNS}`,
     [
@@ -358,6 +376,7 @@ export async function insertRun(
       JSON.stringify(row.state),
       ...recordValues(row.state),
       row.state.startedAt,
+      row.setVersion,
     ],
   );
   return rows[0] ?? null;
@@ -420,7 +439,7 @@ export async function updateRun(
        sentence_plays = $8::int, translation_used = $9::boolean, dictation_form = $10::varchar,
        dictation_score = $11::int, dictation_passed = $12::boolean,
        dictation_first_score = $13::int, dictation_first_passed = $14::boolean, dictation_attempts = $15::int,
-       elapsed_ms = $16::int, finished_at = $17::timestamptz
+       elapsed_ms = $16::bigint, finished_at = $17::timestamptz
      WHERE r.id = $1::uuid AND r.revision = $2::int
      RETURNING ${RUN_COLUMNS}`,
     [
@@ -435,18 +454,30 @@ export async function updateRun(
 }
 
 export interface RunRecordRow {
+  id: string;
   student_id: string;
+  homework_id: string | null;
+  /** 실전에서 틀린 문항을 이은 판이면 그 실전 — 첫 답을 새로 만들지 않는다 */
+  from_exam: string | null;
   homework_date: string | null;
   set_id: string;
+  set_version: number;
   item_id: string;
   started_at: string;
   finished_at: string | null;
+  /** 처음 답을 고른 때 · 그 답(검토 2차 B5 · S9) — 아직 안 골랐으면 null */
+  first_answered_at: string | null;
+  first_choice: number | null;
   record: ItemRecord;
 }
 interface RawRecordRow {
+  id: string;
   student_id: string;
+  homework_id: string | null;
+  from_exam: string | null;
   homework_date: string | null;
   set_id: string;
+  set_version: number;
   item_id: string;
   started_at: string;
   finished_at: string | null;
@@ -461,24 +492,39 @@ interface RawRecordRow {
   dictation_first_score: number | null;
   dictation_first_passed: boolean | null;
   dictation_attempts: number;
-  elapsed_ms: number | null;
+  /** 운영(Prisma 6)은 bigint 칸을 BigInt 로 준다 */
+  elapsed_ms: number | bigint | string | null;
   heard_counts: unknown;
+  first_answered_at: string | null;
+  first_choice: number | null;
 }
 /** 문장마다 다시 들은 횟수는 칸을 따로 두지 않고 상태에서 읽는다(리포트의 «가장 많이 다시 들은 문장»만 쓴다) */
-const RECORD_COLUMNS = `r.student_id::text AS student_id, ${DAY("r.homework_date")} AS homework_date,
-  r.set_id::text AS set_id, r.item_id::text AS item_id, ${TS("r.started_at")} AS started_at,
+/** 처음 답을 고른 때(상태 칸 — 옛 상태는 판을 연 때) · 처음 고른 답 */
+const FIRST_ANSWER_COLUMNS = `CASE WHEN r.state->>'firstAnsweredAt' IS NULL THEN NULL
+    ELSE to_char((r.state->>'firstAnsweredAt')::timestamptz AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') END AS first_answered_at,
+  (r.state->'answers'->>0)::int AS first_choice`;
+const RECORD_COLUMNS = `r.id::text AS id, r.student_id::text AS student_id, r.homework_id::text AS homework_id,
+  r.state->>'fromExam' AS from_exam, ${DAY("r.homework_date")} AS homework_date,
+  r.set_id::text AS set_id, r.set_version::int AS set_version, r.item_id::text AS item_id, ${TS("r.started_at")} AS started_at,
   ${TS("r.finished_at")} AS finished_at, r.phase,
   r.first_try_correct, r.wrong_count, r.sentence_plays, r.translation_used, r.dictation_form,
   r.dictation_score, r.dictation_passed, r.dictation_first_score, r.dictation_first_passed,
-  r.dictation_attempts, r.elapsed_ms, r.state->'heardCounts' AS heard_counts`;
+  r.dictation_attempts, r.elapsed_ms, r.state->'heardCounts' AS heard_counts,
+  ${FIRST_ANSWER_COLUMNS}`;
 const numberOrNull = (v: number | null) => (v === null ? null : Number(v));
 const toRecord = (r: RawRecordRow): RunRecordRow => ({
+  id: r.id,
   student_id: r.student_id,
+  homework_id: r.homework_id,
+  from_exam: r.from_exam,
   homework_date: r.homework_date,
   set_id: r.set_id,
+  set_version: Number(r.set_version),
   item_id: r.item_id,
   started_at: r.started_at,
   finished_at: r.finished_at,
+  first_answered_at: r.first_answered_at,
+  first_choice: numberOrNull(r.first_choice),
   record: {
     done: r.phase === "done",
     firstTryCorrect: r.first_try_correct,
@@ -513,6 +559,58 @@ export async function homeworkRunRecords(
   return rows.map(toRecord);
 }
 
+/** 학생 한 명의 모든 판(혼자 연습 + 숙제) — 학생 회차 기록 · 첫 답 */
+export async function studentRunRecords(
+  tx: PracticeSql,
+  studentId: string,
+): Promise<RunRecordRow[]> {
+  const rows = await tx.query<RawRecordRow>(
+    `SELECT ${RECORD_COLUMNS} FROM english_listening_practice_run r
+     WHERE r.student_id = $1::uuid ORDER BY r.started_at, r.id`,
+    [studentId],
+  );
+  return rows.map(toRecord);
+}
+
+/** 여러 학생의 판에서 첫 답을 가리는 데 드는 칸만(검사표 — 반 학생 전부를 한 번에) */
+export interface AnswerRunRow {
+  id: string;
+  student_id: string;
+  set_id: string;
+  set_version: number;
+  item_id: string;
+  homework_id: string | null;
+  from_exam: string | null;
+  started_at: string;
+  /** 처음 답을 고른 때 — 이 칸이 없는 옛 상태는 null(판을 연 때로 읽는다) */
+  first_answered_at: string | null;
+  first_choice: number | null;
+  first_try_correct: boolean | null;
+}
+export async function studentsAnswerRuns(
+  tx: PracticeSql,
+  studentIds: readonly string[],
+): Promise<AnswerRunRow[]> {
+  if (!studentIds.length) return [];
+  return tx
+    .query<AnswerRunRow>(
+      `SELECT r.id::text AS id, r.student_id::text AS student_id, r.set_id::text AS set_id,
+       r.set_version::int AS set_version, r.item_id::text AS item_id,
+       r.homework_id::text AS homework_id, r.state->>'fromExam' AS from_exam,
+       ${TS("r.started_at")} AS started_at, ${FIRST_ANSWER_COLUMNS}, r.first_try_correct
+     FROM english_listening_practice_run r
+     WHERE r.student_id = ANY($1::text[]::uuid[]) AND r.first_try_correct IS NOT NULL`,
+      [[...studentIds]],
+    )
+    .then((rows) =>
+      rows.map((r) => ({
+        ...r,
+        set_version: Number(r.set_version),
+        first_choice: r.first_choice === null ? null : Number(r.first_choice),
+      })),
+    );
+}
+
 /** 학생 한 명 · 회차 하나의 모든 판(혼자 연습 + 숙제) */
 export async function studentSetRunRecords(
   tx: PracticeSql,
@@ -533,6 +631,8 @@ export interface ExamRow {
   id: string;
   student_id: string;
   set_id: string;
+  /** 실전을 시작한 때 세트의 판 — 실전 화면 · 결과가 이 판의 문항을 읽는다 */
+  set_version: number;
   revision: number;
   state: ExamState;
   grade: ExamGrade | null;
@@ -540,7 +640,7 @@ export interface ExamRow {
   finished_at: string | null;
 }
 const EXAM_COLUMNS = `e.id::text AS id, e.student_id::text AS student_id, e.set_id::text AS set_id,
-  e.revision, e.state, e.grade, ${TS("e.started_at")} AS started_at, ${TS("e.finished_at")} AS finished_at`;
+  e.set_version::int AS set_version, e.revision, e.state, e.grade, ${TS("e.started_at")} AS started_at, ${TS("e.finished_at")} AS finished_at`;
 
 export async function insertExam(
   tx: PracticeSql,
@@ -550,13 +650,14 @@ export async function insertExam(
     ownerId: string;
     branchId: string | null;
     setId: string;
+    setVersion: number;
     state: ExamState;
   },
 ): Promise<ExamRow | null> {
   const rows = await tx.query<ExamRow>(
     `INSERT INTO english_listening_practice_exam AS e
-       (id, student_id, owner_id, branch_id, set_id, state, started_at)
-     VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::jsonb, $7::timestamptz)
+       (id, student_id, owner_id, branch_id, set_id, state, started_at, set_version)
+     VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::jsonb, $7::timestamptz, $8::int)
      ON CONFLICT DO NOTHING
      RETURNING ${EXAM_COLUMNS}`,
     [
@@ -567,6 +668,7 @@ export async function insertExam(
       row.setId,
       JSON.stringify(row.state),
       row.state.startedAt,
+      row.setVersion,
     ],
   );
   return rows[0] ?? null;
@@ -632,6 +734,19 @@ export async function studentSetExams(
     `SELECT ${EXAM_COLUMNS} FROM english_listening_practice_exam e
      WHERE e.student_id = $1::uuid AND e.set_id = $2::uuid ORDER BY e.started_at, e.id`,
     [studentId, setId],
+  );
+}
+
+/** 여러 학생의 모든 실전(첫 답 · 학생 회차 기록) — 열린 판은 부르는 쪽이 메모리에서 시각으로 닫는다 */
+export async function studentsExams(
+  tx: PracticeSql,
+  studentIds: readonly string[],
+): Promise<ExamRow[]> {
+  if (!studentIds.length) return [];
+  return tx.query<ExamRow>(
+    `SELECT ${EXAM_COLUMNS} FROM english_listening_practice_exam e
+     WHERE e.student_id = ANY($1::text[]::uuid[]) ORDER BY e.started_at, e.id`,
+    [[...studentIds]],
   );
 }
 

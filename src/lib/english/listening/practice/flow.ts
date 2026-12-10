@@ -19,6 +19,7 @@
  * 🔴 «듣기 끝»은 판 시작 + 음원 길이, «들음»은 앞 표시(틀린 때 · 앞 «들음») + 그 문장 길이보다 일찍 오면
  *    `TOO_EARLY` — 재생기 반올림 1초까지 받는다(실전과 같은 결). 기록 «다시 들은 문장 · 걸린 시간»을 지킨다.
  */
+import type { PracticeRelistenAdvance } from "@/contracts/listeningPracticeHttp.contract";
 import type { DictationForm } from "./dictation";
 
 export type ItemPhase =
@@ -32,6 +33,11 @@ export interface ItemFlowPolicy {
   dictationForm: DictationForm;
   passMark: number;
   retryBelowPass: boolean;
+  /**
+   * 다시 듣기 넘어가기(원장님 2026-12-11) — 판을 시작할 때 적어 판 동안 바뀌지 않는다(숙제 판은 숙제의 값 · 혼자 연습은
+   * 종류 기본값). 이 칸이 없는 옛 상태는 `manual`.
+   */
+  relistenAdvance?: PracticeRelistenAdvance;
 }
 
 export interface ItemShape {
@@ -66,6 +72,11 @@ export interface ItemFlowState {
   answers: number[];
   wrongCount: number;
   firstTryCorrect: boolean | null;
+  /**
+   * 처음 답을 고른 때(서버 시각) — «한 번에 맞힘»의 «처음»은 판을 연 때가 아니라 이 때다(검토 2차 B5 · 원장님 2026-12-11).
+   * 아직 안 골랐으면 null. 이 칸이 없는 옛 상태는 판을 연 때로 읽는다.
+   */
+  firstAnsweredAt?: string | null;
   /** `since` = 이 라운드에서 마지막으로 표시한 때(틀린 때 · 앞 «들음») — 다음 «들음»은 여기서 센다 */
   practice: {
     round: number;
@@ -123,7 +134,8 @@ export function startItem(
 ): ItemFlowState {
   return {
     v: 1,
-    phase: "listen",
+    // 실전에서 틀린 문항을 잇는 판은 다시 듣기 첫 라운드부터(학생 Hi-fi 최종 17 — 실전에서 이미 들었다 · 검토 B1)
+    phase: carried ? "practice" : "listen",
     item,
     policy,
     startedAt: now,
@@ -131,8 +143,11 @@ export function startItem(
     answers: [],
     wrongCount: carried ? 1 : 0,
     firstTryCorrect: carried ? false : null,
+    firstAnsweredAt: null,
     fromExam: carried?.examId ?? null,
-    practice: null,
+    practice: carried
+      ? { round: 1, heard: [], translationOn: false, since: now }
+      : null,
     sentencePlays: 0,
     heardCounts: Array.from({ length: item.sentenceCount }, () => 0),
     translationUsed: false,
@@ -181,6 +196,7 @@ export function advanceItem(
       const answers = [...state.answers, event.choice];
       const firstTryCorrect =
         state.firstTryCorrect ?? event.choice === state.item.answer;
+      const firstAnsweredAt = state.firstAnsweredAt ?? now;
       if (event.choice !== state.item.answer) {
         const wrongCount = state.wrongCount + 1;
         return {
@@ -189,6 +205,7 @@ export function advanceItem(
             ...state,
             answers,
             firstTryCorrect,
+            firstAnsweredAt,
             wrongCount,
             phase: "practice",
             practice: {
@@ -200,7 +217,13 @@ export function advanceItem(
           },
         };
       }
-      const answered = { ...state, answers, firstTryCorrect, practice: null };
+      const answered = {
+        ...state,
+        answers,
+        firstTryCorrect,
+        firstAnsweredAt,
+        practice: null,
+      };
       if (!needsDictation(answered))
         return { ok: true, state: finish(answered, now) };
       return { ok: true, state: { ...answered, phase: "dictation" } };

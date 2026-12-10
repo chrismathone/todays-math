@@ -10,6 +10,7 @@
  *    서버가 대본 전체 글로 다시 견줘 정한다(화면이 보낸 글을 믿지 않는다).
  *  - 끝: 정답 · 대본 전체(영문 + 해석) · 받아쓰기 채점과 문장마다의 정답.
  */
+import type { PracticeRelistenAdvance } from "@/contracts/listeningPracticeHttp.contract";
 import type {
   ListeningPracticeItem,
   ListeningPracticeSet,
@@ -31,6 +32,13 @@ export interface PracticeRunView {
   homeworkId: string | null;
   homeworkDate: string | null;
   phase: ItemFlowState["phase"];
+  /** 이 판의 받아쓰기 형 — 판을 열 때 정해진다. 열린 판을 다른 형으로 다시 열어도 이 값이 온다(검토 S2) */
+  dictationForm: "basic" | "advanced";
+  /**
+   * 다시 듣기 넘어가기(원장님 2026-12-11) — 판을 열 때 정해져 판 동안 바뀌지 않는다(숙제 판은 숙제의 값 · 혼자 연습은 종류
+   * 기본값). `manual` = 한 문장 끝나면 멈춤 · `auto` = 0.8초 쉬고 다음 문장. 이 값이 없던 옛 판은 `manual`.
+   */
+  relistenAdvance: PracticeRelistenAdvance;
   audio: ListeningPracticeItem["audio"];
   sentenceTimes: { index: number; startMs: number; endMs: number }[];
   question: {
@@ -100,6 +108,8 @@ export function projectRun(
     homeworkId: run.homework_id,
     homeworkDate: run.homework_date,
     phase: state.phase,
+    dictationForm: form,
+    relistenAdvance: state.policy.relistenAdvance ?? "manual",
     audio: item.audio,
     sentenceTimes: item.sentences.map((s) => ({
       index: s.index,
@@ -186,21 +196,31 @@ export interface PracticeExamView {
   setId: string;
   startedAt: string;
   finished: boolean;
+  /** 서버의 시각으로 끝났다(마지막 «다음»을 누르지 않았다) — 결과 화면 · 리포트의 «시간 끝» */
+  timeUp: boolean;
+  /** 문항 수(채점 · 점수의 분모) */
   total: number;
+  /** 걸음 수 — 걸음은 문항 하나 또는 한 담화를 같이 쓰는 묶음(고2 · 고3 19 · 20번 · 원장님 2026-12-11) */
+  steps: number;
+  /** 지금 걸음(사건의 `index`) */
   current: number;
-  /** 지금 문항이 저절로 넘어가는 시각 */
+  /** 지금 걸음이 저절로 넘어가는 시각 */
   deadline: string | null;
-  item: {
-    number: number;
-    type: string;
-    stemKo: string;
-    stemImage?: ListeningPracticeItem["stemImage"];
-    choices: ListeningPracticeItem["choices"];
+  /** 지금 걸음 — 음원은 한 구간 · 한 번, 물음은 하나 또는 묶음 둘(한 화면에 차례대로) */
+  step: {
     audio: ListeningPracticeItem["audio"];
-    choice: number | null;
-    /** 이 문항을 이미 틀었나 — 실전은 한 번 듣기 */
+    /** 이 걸음을 이미 틀었나 — 실전은 한 번 듣기 */
     played: boolean;
     audioEnded: boolean;
+    items: {
+      itemId: string;
+      number: number;
+      type: string;
+      stemKo: string;
+      stemImage?: ListeningPracticeItem["stemImage"];
+      choices: ListeningPracticeItem["choices"];
+      choice: number | null;
+    }[];
   } | null;
   /** 끝난 뒤에만 — 문항마다 정답 번호를 붙인다. 점수에 등급 · 학년 이름은 없다. 다시 보기는 횟수 제한 없음 */
   grade: (ExamGrade & { answers: Record<string, number> }) | null;
@@ -220,9 +240,17 @@ export function projectExam(
 ): PracticeExamView {
   const state = exam.state;
   const finished = state.finishedAt !== null;
-  const shape = finished ? null : state.items[state.current]!;
-  const item = shape ? set.items.find((i) => i.itemId === shape.itemId)! : null;
-  const entry = finished ? null : state.entries[state.current]!;
+  // 채점은 한 곳 — 적힌 판은 `persistExam` 이, 시각으로 막 끝난(아직 안 적힌) 판은 서비스의 `settledExam` 이 채운다
+  const grade = finished ? exam.grade : null;
+  const step = finished ? null : state.steps[state.current]!;
+  const questions = step
+    ? step.items.map((position) => ({
+        item: set.items.find(
+          (i) => i.itemId === state.items[position]!.itemId,
+        )!,
+        choice: state.entries[position]!.choice,
+      }))
+    : [];
   const deadline = examDeadline(state);
   return {
     examId: exam.id,
@@ -230,44 +258,47 @@ export function projectExam(
     setId: exam.set_id,
     startedAt: state.startedAt,
     finished,
+    timeUp: finished && state.timeUp === true,
     total: state.items.length,
+    steps: state.steps.length,
     current: state.current,
     deadline: deadline === null ? null : new Date(deadline).toISOString(),
-    item:
-      item && entry
-        ? {
+    step: step
+      ? {
+          // 묶음의 물음은 같은 구간이다(`examSteps` 가 그렇게 묶었다) — 첫 물음의 것을 쓴다
+          audio: questions[0]!.item.audio,
+          played: step.playedAt !== null,
+          audioEnded: step.audioEndedAt !== null,
+          items: questions.map(({ item, choice }) => ({
+            itemId: item.itemId,
             number: item.number,
             type: item.type,
             stemKo: item.stemKo,
             ...(item.stemImage ? { stemImage: item.stemImage } : {}),
             choices: item.choices,
-            audio: item.audio,
-            choice: entry.choice,
-            played: entry.playedAt !== null,
-            audioEnded: entry.audioEndedAt !== null,
-          }
-        : null,
-    grade:
-      finished && exam.grade
-        ? {
-            ...exam.grade,
-            answers: Object.fromEntries(
-              state.items.map((i) => [i.itemId, i.answer]),
-            ),
-          }
-        : null,
-    wrong:
-      finished && exam.grade
-        ? exam.grade.items
-            .filter((i) => !i.correct)
-            .map((i) => {
-              const item = set.items.find((x) => x.itemId === i.itemId);
-              return {
-                itemId: i.itemId,
-                number: item?.number ?? 0,
-                type: i.type,
-              };
-            })
-        : null,
+            choice,
+          })),
+        }
+      : null,
+    grade: grade
+      ? {
+          ...grade,
+          answers: Object.fromEntries(
+            state.items.map((i) => [i.itemId, i.answer]),
+          ),
+        }
+      : null,
+    wrong: grade
+      ? grade.items
+          .filter((i) => !i.correct)
+          .map((i) => {
+            const item = set.items.find((x) => x.itemId === i.itemId);
+            return {
+              itemId: i.itemId,
+              number: item?.number ?? 0,
+              type: i.type,
+            };
+          })
+      : null,
   };
 }

@@ -2,12 +2,13 @@
  * 듣기평가 연습 API(D-166) — 경로 나누기 · 요청 계약 · 오류 꼴. 서비스와 스위치는 주입이다(시험이 그대로 부른다).
  *
  * 학생 `/api/english/learn/listening/practice/…`
- *   GET  sets · GET today · POST runs · GET runs/{id} · POST runs/{id}/events
- *   POST exams · GET exams/{id} · POST exams/{id}/events
+ *   GET  sets · GET today · GET records[?setId=](회차 기록 · 한 번에 맞힘) · POST runs · GET runs/{id} · POST runs/{id}/events
+ *   POST exams(숙제 몫에 든 문항이 있는 회차는 409 HOMEWORK_FIRST) · GET exams/{id}(저장하지 않는다) · POST exams/{id}/events
  * 교사 `/api/english/listening/practice/…`
  *   GET homeworks · POST homeworks · GET homeworks/{id} · POST homeworks/{id}/cancel
  *   GET homeworks/{id}/plan?date= · GET homeworks/{id}/check[?month=](없으면 이번 달)
- *   GET students/{id}/report[?from=&to=&homeworkId=](학생 리포트 A4 — 없으면 이번 달) · GET students/{id}/sets/{setId}/report
+ *   GET students/{id}/report[?from=&to=&homeworkId=](학생 리포트 A4 — 기간은 둘 다 또는 둘 다 빼기 · 빼면 지난달)
+ *   GET students/{id}/sets/{setId}/report
  * 서비스 스위치 `ENGLISH_LISTENING_ENABLED=false` 면 전부 404. 쓰기는 같은 사이트 요청만.
  */
 import { z, ZodError } from "zod";
@@ -18,6 +19,7 @@ import {
   practiceExamStartSchema,
   practiceHomeworkCreateSchema,
   practiceMonthSchema,
+  practiceRecordsQuerySchema,
   practiceRevisionSchema,
   practiceRunCommandSchema,
   practiceRunStartSchema,
@@ -110,8 +112,26 @@ export async function handlePracticeHttp(
       if (rest.length || d !== undefined) return notFound();
       if (method === "GET" && a === "sets" && b === undefined)
         return ok(await service.sets(s));
+      if (
+        method === "GET" &&
+        a === "sets" &&
+        b !== undefined &&
+        c === undefined
+      )
+        return ok(await service.setOutline(s, id(b)));
+      if (method === "GET" && a === "me" && b === undefined)
+        return ok(await service.me(s));
       if (method === "GET" && a === "today" && b === undefined)
         return ok(await service.today(s));
+      if (method === "GET" && a === "records" && b === undefined)
+        return ok(
+          await service.studentRecords(
+            s,
+            practiceRecordsQuerySchema.parse(
+              Object.fromEntries(url.searchParams),
+            ),
+          ),
+        );
       if (a === "runs") {
         if (method === "POST" && b === undefined)
           return ok(

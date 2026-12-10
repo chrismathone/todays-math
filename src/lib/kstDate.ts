@@ -16,6 +16,13 @@ export function kstDateOf(at: Date): string {
   return new Date(at.getTime() + KST_OFFSET_MS).toISOString().slice(0, 10);
 }
 
+/** 학원 날짜(YYYY-MM-DD)의 00:00 KST — 그 순간의 UTC ISO 시각(기간을 시각 칸에 견줄 때의 경계 · 듣기평가 연습 리포트) */
+export function kstMidnight(date: string): string {
+  return new Date(
+    Date.parse(`${date}T00:00:00Z`) - KST_OFFSET_MS,
+  ).toISOString();
+}
+
 /** Readable KST clock. The date half is kstDateOf so the offset is not calculated again. */
 export function kstDateTimeLabel(at: Date | string): string {
   const date = at instanceof Date ? at : new Date(at);

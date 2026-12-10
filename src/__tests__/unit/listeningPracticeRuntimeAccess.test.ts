@@ -123,6 +123,9 @@ const student = (id: string, classId: string, branchId: string): Row => ({
   eywaBindingId: null,
   isTest: false,
   eywaWithdrawnAt: null,
+  // 학생 표의 학교급 · 학년(연습 학년 — 학생 화면 갈래 2026-12-11). 가온은 «고 2», 나머지는 빈 칸
+  schoolLevel: id === SA1 ? "고" : null,
+  schoolGrade: id === SA1 ? 2 : null,
 });
 
 function seed() {
@@ -278,7 +281,8 @@ const settings = {
   kind: "original" as const,
   weekdays: [1, 3, 5],
   itemsPerDay: 1,
-  startDate: "2026-12-01",
+  // 시작일은 오늘(학원 날짜)부터 — 이 시험의 시계는 2026-12-14(검토 S8)
+  startDate: "2026-12-14",
   endDate: "2026-12-31",
   dictationScope: "none" as const,
   dictationForm: "basic" as const,
@@ -395,13 +399,18 @@ describe("운영 권한 배선 — 읽기", () => {
 });
 
 describe("운영 권한 배선 — 학생 · 계정", () => {
-  it("학생 판의 주인 · 지점은 반의 것 · 꺼진 학생 계정과 모르는 교사는 404", async () => {
+  it("학생 판의 주인 · 지점은 반의 것 · 연습 학년은 학생 표의 학교급 · 학년 · 꺼진 학생 계정과 모르는 교사는 404", async () => {
     expect(
       await prismaPracticeAccess.student({
         ...studentSession(SA1),
         accountId: ACCOUNT_SA1,
       }),
-    ).toEqual({ studentId: SA1, ownerId: TEACHER_A1, branchId: BA });
+    ).toEqual({
+      studentId: SA1,
+      ownerId: TEACHER_A1,
+      branchId: BA,
+      grade: "high2",
+    });
     await rejects(
       prismaPracticeAccess.student({
         ...studentSession(SA1B),
