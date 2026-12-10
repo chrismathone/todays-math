@@ -3,16 +3,19 @@
  *
  * 회차 하나에서 읽는 것:
  * - 맞춤 결과 `{work}/align/{stem}.repaired/questions.json`(없으면 `.final`) — 문항 · 문장 · 상태 · 발문
+ * - 고침 `{work}/overrides/{stem}.json`(사람 · `relocate-flagged.mts` — 문장 시각 · 화자 · 발문. 영어에 묶인다) — 회차
+ *   폴더 밖에 있어 다시 만들어도 남는다
  * - 정답 answer.pdf(`listeningPdfAnswers`) · manifest 의 정답 표(견주기)
  * - 문제지 question.pdf — 문항 상자(`listeningPdfQuestionBoxes`) → 보기의 꼴(`originalPaper.ts`) → 그림은 쪽을 216dpi 로
  *   그려 **잘라 낸다**(그리는 것이 아니다). 그림 보기는 보기마다 나눠 자르고, 못 나누면 묶음 그림을 발문 그림으로 +
  *   번호 보기 + 사람 확인.
- * - 번역 `{work}/ko/{stem}.json`(`translation-input.mts` 의 열쇠)
- * 쓰는 것(저장소 밖 `--out`): `{학년}/{연도-회}/set.json`(계약을 지날 때 — 못 지나면 `set.invalid.json`) · `images/`
- * · `review.json`(사람 확인 목록 · 자동 고침 · 문제지 꼴). 맨 위 `summary.json` 은 번호 · 수치만.
+ * - 번역 `{work}/ko/{stem}.json`(`translation-input.mts` 의 열쇠 · `seal-translations.mts` 가 붙인 영어 sha256)
+ * 쓰는 것(저장소 밖 `--out` — 회차 폴더는 통째로 다시 쓴다): `{학년}/{연도-회}/set.json`(확인 목록이 빌 때만 —
+ * 확인 대기는 `set.pending.json`, 계약 실패는 `set.invalid.json`) · `images/` · `review.json`(사람 확인 목록 · 고침으로
+ * 닫힌 것 · 자동 고침 · 문제지 꼴). 맨 위 `summary.json` 은 번호 · 수치만.
  *
  * 그림 키는 `listening-original/{학년 slug}/{연도-회}/qNN-stem.png` · `qNN-cK.png` — 파일은 `images/` 아래 같은 이름.
- * 음원 ID 는 음원 sha256 에서 정한 자리표다 — 은행에 들일 때 실제 자산 ID 로 바꾼다.
+ * 음원 ID 는 음원 sha256 에서 정한 자리표다 — 은행에 들이는 도구(listen-store 갈래)가 실제 자산 ID 로 바꾼다.
  * 🔴 유료 호출 없음. 운영 DB 에 올리지 않는다. 출력은 저장소 밖이어야 한다(`outPath.mts`).
  *
  *   npx tsx scripts/listening-practice/build-original-sets.mts [--only 중2/2026-2] [--out …] [--work …]
@@ -46,18 +49,25 @@ const { listeningPdfAnswers, listeningPdfQuestionBoxes } =
   await load<PdfModule>(import("@/components/english/bank/listeningPdfImport"));
 const {
   planPaperQuestion,
+  paperPrompt,
+  orderPictureSlices,
   findPictureCuts,
   inkBox,
   nonTextInkBox,
   CHOICE_GLYPHS,
+  labelChoiceTexts,
 } = await load<PaperModule>(import("@/lib/english/listening/originalPaper"));
-const { buildOriginalPracticeSet } = await load<SetModule>(
+const { buildOriginalPracticeSet, originalSetFileName } = await load<SetModule>(
   import("@/lib/english/listening/originalSet"),
 );
 type PaperText = import("@/lib/english/listening/originalPaper").PaperText;
 type PaperRect = import("@/lib/english/listening/originalPaper").PaperRect;
 type PaperQuestion =
   import("@/lib/english/listening/originalSet").OriginalPaperQuestion;
+type Translation =
+  import("@/lib/english/listening/originalSet").OriginalTranslation;
+type Overrides =
+  import("@/lib/english/listening/originalSet").OriginalOverrides;
 
 const options = args();
 const originals = String(
@@ -204,6 +214,8 @@ async function save(raster: Raster, r: PaperRect, file: string) {
 /**
  * 잘라 낸 자리의 왼쪽 · 오른쪽 가장자리(4pt) 안에서 높이의 60% 넘게 이어진 세로 줄을 지운다 — 두 단 사이의 가름줄이
  * 문항 상자 끝에 걸쳐 그림 보기 다섯째 칸에 딸려 들어왔다(2026-12-11 중2 2026-2). 그림 안의 테두리는 건드리지 않는다.
+ * 잴 때만 지운다 — 저장하는 여백(`PAD`)에서도 지워 보니(검토 S6) 여백에 든 «지운 열» 네 곳이 모두 상자 끝에 닿은 표 ·
+ * 그림의 테두리였다(가름줄 0). 그래서 저장본에는 손대지 않는다.
  */
 function eraseEdgeRules(gray: Uint8Array, width: number, height: number) {
   const edge = 4 * SCALE;
@@ -286,25 +298,23 @@ async function pictureChoices(
       if (gray[y * px.width + x] < INK) count += 1;
     return count >= 2;
   });
-  const cuts = findPictureCuts(
-    ink,
-    centers.map((c) => c * SCALE - px.x),
-  );
+  const local = centers.map((c) => c * SCALE - px.x);
+  const cuts = findPictureCuts(ink, local);
   if (!cuts) return null;
   const edges = [0, ...cuts, px.width];
+  // 칸은 번호 자리로 보기에 붙인다 — 번호 ⓚ 의 가운데가 든 칸이 보기 k(`orderPictureSlices`).
+  const ordered = orderPictureSlices(
+    edges.slice(0, -1).map((x, k) => ({ x, width: edges[k + 1] - x })),
+    local,
+  );
+  if (!ordered) return null;
   const out: Array<{ name: string; width: number; height: number }> = [];
-  for (let k = 0; k < CHOICE_GLYPHS.length; k += 1) {
-    const slice = {
-      x: edges[k],
-      y: 0,
-      width: edges[k + 1] - edges[k],
-      height: px.height,
-    };
+  for (const [k, slice] of ordered.entries()) {
     const sliceGray = crop(
       { ...raster, gray, width: px.width, height: px.height },
-      slice,
+      { ...slice, y: 0, height: px.height },
     );
-    const box = inkBox(sliceGray, slice.width, slice.height, INK);
+    const box = inkBox(sliceGray, slice.width, px.height, INK);
     if (!box || box.width < 8 * SCALE || box.height < 8 * SCALE) return null;
     const name = `${stem}-c${k + 1}.png`;
     const size = await save(
@@ -367,8 +377,23 @@ for (const round of rounds) {
     ]),
   );
   const koPath = path.join(work, "ko", `${round.stem}.json`);
-  const translations = existsSync(koPath)
-    ? JSON.parse(readFileSync(koPath, "utf8"))
+  // 지문이 안 붙은 칸(글자만)은 지문 «»로 — 다리가 translation_stale 로 낸다(`seal-translations.mts` 를 먼저).
+  const translations = Object.fromEntries(
+    Object.entries(
+      existsSync(koPath)
+        ? (JSON.parse(readFileSync(koPath, "utf8")) as Record<
+            string,
+            string | Translation
+          >)
+        : {},
+    ).map(([key, value]) => [
+      key,
+      typeof value === "string" ? { ko: value, enSha256: "" } : value,
+    ]),
+  );
+  const overridesPath = path.join(work, "overrides", `${round.stem}.json`);
+  const overrides: Overrides = existsSync(overridesPath)
+    ? JSON.parse(readFileSync(overridesPath, "utf8"))
     : {};
 
   const outDir = path.join(outRoot, round.grade, round.name);
@@ -410,6 +435,7 @@ for (const round of rounds) {
             kind: "text" as const,
             text,
           })),
+          prompt: paperPrompt(box, page.items),
           notes: [],
         };
         let figureRegion = plan.figure;
@@ -436,8 +462,14 @@ for (const round of rounds) {
             entry.notes.push("picture_split_failed");
             figureRegion = plan.choices.region;
           }
-        } else if (plan.choices.why === "unreadable")
-          entry.notes.push("choices_unreadable");
+        } else {
+          entry.choices = labelChoiceTexts(plan.choices.why).map((text) => ({
+            kind: "text" as const,
+            text,
+          }));
+          if (plan.choices.why === "unreadable")
+            entry.notes.push("choices_unreadable");
+        }
         if (figureRegion) {
           const name = `q${n}-stem.png`;
           const size = await figureImage(
@@ -455,6 +487,14 @@ for (const round of rounds) {
         )
           entry.notes.push("figure_missing");
         if (!entry.stemImage && entry.notes.includes("picture_split_failed"))
+          entry.notes.push("figure_missing");
+        // 소리 보기 위에 그림 후보 자리가 있는데 못 잘랐다 — 장면 그림 없이 «그림을 보고» 문항이 나간다.
+        if (
+          !entry.stemImage &&
+          plan.figure &&
+          plan.choices.kind === "labels" &&
+          plan.choices.why === "spoken"
+        )
           entry.notes.push("figure_missing");
         paper[box.number] = entry;
         layout.push({
@@ -484,9 +524,11 @@ for (const round of rounds) {
     answerKey,
     paper,
     translations,
+    overrides,
   });
+  const setFile = originalSetFileName(result);
   writeFileSync(
-    path.join(outDir, result.parsed ? "set.json" : "set.invalid.json"),
+    path.join(outDir, setFile),
     JSON.stringify(result.set, null, 1),
   );
   writeFileSync(
@@ -499,6 +541,7 @@ for (const round of rounds) {
         parsed: result.parsed,
         issues: result.issues,
         review: result.review,
+        closed: result.closed,
         fixes: result.fixes,
         paper: layout,
       },
@@ -518,7 +561,7 @@ for (const round of rounds) {
   );
   summary.push({
     id: round.id,
-    align: alignDir.endsWith(".repaired") ? "repaired" : "final",
+    align: path.extname(alignDir).slice(1),
     items: (result.set.items as unknown[]).length,
     sentences: (result.set.items as Array<{ sentences: unknown[] }>).reduce(
       (n, i) => n + i.sentences.length,
@@ -528,7 +571,9 @@ for (const round of rounds) {
     issues: result.issues.length,
     review: result.review.length,
     reviewItems: new Set(result.review.map((r) => r.number)).size,
+    setFile,
     reasons,
+    closed: count(result.closed, (c) => c.reason),
     fixes: count(result.fixes, (f) => f.fix),
     images: readdirSync(imageDir).length,
     choiceKinds: count(layout, (l) => String(l.choices)),
@@ -537,7 +582,7 @@ for (const round of rounds) {
     types,
   });
   console.log(
-    `${round.id} · 계약 ${result.parsed ? "통과" : "실패"} · 확인 ${result.review.length}(문항 ${new Set(result.review.map((r) => r.number)).size}) · 그림 ${readdirSync(imageDir).length}`,
+    `${round.id} · ${setFile} · 확인 ${result.review.length}(문항 ${new Set(result.review.map((r) => r.number)).size}) · 고침으로 닫힘 ${result.closed.length} · 그림 ${readdirSync(imageDir).length}`,
   );
 }
 mkdirSync(outRoot, { recursive: true });

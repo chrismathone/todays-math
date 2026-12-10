@@ -16,7 +16,9 @@
 | `align-all.mts` | 24회차를 한 번에 — 전사가 없는 회차만 `transcribe.mts --call` 하고 이어 `align-round.mts` 로 `align/{학년-연도-회}.final/` 에 맞춘다. 계획(회차마다 초 · 값 어림 · 합)을 먼저 찍고 합이 `--cap`(기본 $5)을 넘으면 부르지 않는다. `--yes` 가 없으면 계획만 |
 | `repair-asr.mts` | 맞춤이 안 된 구간(믿을 문장 사이)만 쉼에서 잘라 **다시 전사해** 그 낱말을 끼우고 `align/{…}.repaired/` 에 다시 맞춘다. 회차 전체 전사가 한국어 안내를 영어로 옮긴 뒤 같은 문장을 되풀이하며 대화를 덮는 것을 고친다(`asrRepair.ts`). 두 번째는 `--from repaired --min-ms 6000 --max-ms 20000`(짧은 조각 — 안내와 대화를 다른 조각으로). 계획 · `--cap`(기본 $2) · `--yes` 는 위와 같다 |
 | `translation-input.mts` | 번역할 문장을 회차마다 `ko-input/{…}.json`(열쇠 `문항:문장` — 묶음 지문은 앞 문항 번호로 한 번)으로 낸다. 번역은 `ko/{…}.json`(열쇠 → 우리말) |
-| `build-original-sets.mts` | 회차마다 원본 연습 세트(`kind: "original"`)를 만든다 — 맞춤(`.repaired` 가 있으면 그것) · answer.pdf 정답 · question.pdf 보기(`originalPaper.ts`) · 번역을 다리(`originalSet.ts`)로 계약에 옮긴다. 그림 보기 · 표 · 장면 그림은 쪽을 216dpi 로 그려 **잘라 낸다**. 출력은 `listening-original-sets/{학년}/{연도-회}/`(`set.json` — 계약을 못 지나면 `set.invalid.json` · `images/` · `review.json` 사람 확인 목록)과 맨 위 `summary.json`(번호 · 수치만). 유료 호출 없음 |
+| `seal-translations.mts` | 번역 칸마다 번역할 때의 영어 sha256 을 붙인다(`{ "ko", "enSha256" }`). 다리는 영어가 다르면 그 번역을 쓰지 않고 `translation_stale` 로 낸다. **번역을 받은 바로 뒤에** 돌린다. 바꾸기 전 파일은 `ko/{…}.unsealed.json`. 유료 호출 없음 |
+| `relocate-flagged.mts` | 사람 확인 문장(긴 틈 · review · unaligned)의 앞뒤 닻 사이에서 말소리 구간만 다시 전사해, 지금 맞춤 기준으로 맞으면 그 자리로 옮긴다(`originalRelocate.ts`). 결과는 고침 파일 `overrides/{…}.json` 의 `sentences`(`by: "relocate-flagged"`) · 기록 `relocate/{…}.json`. 받은 전사는 `asr/{…}.relocate.json` 에 두고 다시 부르지 않는다. 계획 · `--cap`(기본 $0.5) · `--yes` 는 위와 같다 — **부를 구간이 0 이 될 때까지** 다시 돌린다(옮긴 뒤 새로 드러난 문장이 새 구간을 바랄 수 있다) |
+| `build-original-sets.mts` | 회차마다 원본 연습 세트(`kind: "original"`)를 만든다 — 맞춤(`.repaired` 가 있으면 그것) · 고침(`overrides/`) · answer.pdf 정답 · question.pdf 보기(`originalPaper.ts`) · 번역을 다리(`originalSet.ts`)로 계약에 옮긴다. 그림 보기 · 표 · 장면 그림은 쪽을 216dpi 로 그려 **잘라 낸다**. 출력은 `listening-original-sets/{학년}/{연도-회}/`(확인 목록이 빌 때만 `set.json` — 확인 대기는 `set.pending.json`, 계약 실패는 `set.invalid.json` · `images/` · `review.json` 사람 확인 목록 · 고침으로 닫힌 것)과 맨 위 `summary.json`(번호 · 수치만). 회차 폴더는 통째로 다시 쓴다 — 사람 고침은 폴더 밖 `overrides/` 에. 유료 호출 없음 |
 
 ```bash
 R=/Users/bagsoseon/todays-math-data/listening-originals/중2/2026-2
@@ -26,15 +28,45 @@ npx tsx scripts/listening-practice/align-round.mts --round $R --asr $W/asr/중2-
   --out $W/align/중2-2026-2 --verify 1,5,9,13,17 --call
 ```
 
-24회차 묶음:
+24회차 묶음(2026-12-11 의 세트를 만든 차례 그대로):
 
 ```bash
+W=/Users/bagsoseon/todays-math-data/listening-practice-work
 npx tsx scripts/listening-practice/align-all.mts            # 계획만 — 값 어림을 보고
 npx tsx scripts/listening-practice/align-all.mts --yes
-npx tsx scripts/listening-practice/repair-asr.mts --yes
-npx tsx scripts/listening-practice/repair-asr.mts --from repaired --min-ms 6000 --max-ms 20000 --yes
+npx tsx scripts/listening-practice/repair-asr.mts --yes     # 1차 — 30 ~ 90초 조각
+# 🔴 `--from repaired` 는 `.repaired` 를 제자리에서 덮는다 — 고치기 전에 그 회의 결과를 떠 둔다.
+mkdir -p $W/pass1 && cp -R $W/align/*.repaired $W/asr/*.whisper-1.repaired.json $W/pass1/
+npx tsx scripts/listening-practice/repair-asr.mts --from repaired --min-ms 6000 --max-ms 20000 --yes   # 2차
+mkdir -p $W/pass2 && cp -R $W/align/*.repaired $W/asr/*.whisper-1.repaired.json $W/pass2/
+npx tsx scripts/listening-practice/repair-asr.mts --from repaired --min-ms 2000 --max-ms 8000 --yes    # 3차
+# 3차에서 aligned 가 준 회차(2026-12-11: 중3 2025-1 · 2026-2)는 2차 결과로 되돌린다 — 회차마다:
+#   S=중3-2025-1; rm -rf $W/align/$S.repaired && cp -R $W/pass2/$S.repaired $W/align/ && cp $W/pass2/$S.whisper-1.repaired.json $W/asr/
 npx tsx scripts/listening-practice/translation-input.mts    # → ko-input/ — 번역은 ko/ 에
+npx tsx scripts/listening-practice/seal-translations.mts    # 번역을 받은 바로 뒤 — 영어 sha256 을 붙인다
+npx tsx scripts/listening-practice/relocate-flagged.mts     # 계획만 — 부를 구간 · 값 어림
+npx tsx scripts/listening-practice/relocate-flagged.mts --yes   # 계획의 부를 구간이 0 이 될 때까지 되풀이
 npx tsx scripts/listening-practice/build-original-sets.mts
 ```
+
+고침 파일 `{work}/overrides/{학년-연도-회}.json` — 사람이 귀로 듣고 고친 것과 `relocate-flagged.mts` 가 옮긴 것이 같이 든다.
+다리는 영어(발문) sha256 이 같은 것만 먹고, 먹은 문장의 확인 까닭은 `review.json` 의 `closed`(고침으로 닫힘)로 옮긴다.
+sha256 이 다르면(대본 읽기가 바뀌면) 먹지 않고 `override_unmatched` 로 운다. 도구는 다시 돌 때 `by: "relocate-flagged"` 줄만
+새로 쓰고 사람이 쓴 줄은 그대로 둔다.
+
+```json
+{
+ "round": "중1/2025-1",
+ "sentences": [
+  { "number": 15, "index": 9, "enSha256": "<그 문장 영어의 sha256>", "startMs": 715290, "endMs": 716200,
+    "speaker": "M", "by": "<고친 사람>", "at": "2026-12-11", "note": "귀로 들음" }
+ ],
+ "stems": [
+  { "number": 13, "stemSha256": "<대본 발문(«시오.» 까지)의 sha256>", "stemKo": "<고친 발문>", "by": "<고친 사람>", "at": "2026-12-11" }
+ ]
+}
+```
+
+시각 · 화자는 준 것만 바뀐다. 묶음 지문(19 – 20)은 앞 문항 번호로 적으면 두 문항 모두에 먹는다.
 
 결과 해석과 첫 실측은 `docs/planning/tracks/reports/listening-practice-20261210/core.md`, 24회차 원본 세트는 같은 폴더의 `original-sets.md`.

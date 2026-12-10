@@ -11,6 +11,10 @@ import {
   buildOriginalPracticeSet,
   classifyNationalListeningType,
   originalPracticeUuid,
+  originalSetFileName,
+  stemNeedsFigure,
+  textSha256,
+  type OriginalAlignedQuestion,
   type OriginalRoundInput,
 } from "@/lib/english/listening/originalSet";
 
@@ -35,11 +39,39 @@ const line = (
 const textChoices = (...texts: string[]) =>
   texts.map((text) => ({ kind: "text" as const, text }));
 const image = (key: string) => ({ key, width: 120, height: 90 });
+/** 번역을 그 영어 문장에 묶는다(`seal-translations.mts` 와 같은 일). */
+const seal = (
+  ko: Record<string, string>,
+  questions: readonly OriginalAlignedQuestion[],
+) => {
+  const en = new Map(
+    questions
+      .filter((q) => !q.shared || q.shared.from === q.number)
+      .flatMap((q) =>
+        q.sentences.map((s, i): [string, string] => [`${q.number}:${i}`, s.en]),
+      ),
+  );
+  return Object.fromEntries(
+    Object.entries(ko).map(([key, value]) => [
+      key,
+      { ko: value, enSha256: textSha256(en.get(key) ?? "") },
+    ]),
+  );
+};
+const KO = {
+  "1:0": "어느 색을 원하니?",
+  "1:1": "초록색으로 줄래.",
+  "2:0": "1번.",
+  "2:1": "점심 뒤에 구름이 몰려옵니다.",
+  "2:2": "얇은 겉옷을 챙기세요.",
+  "19:0": "강변 산책길에 오신 것을 환영합니다.",
+  "19:1": "길을 벗어나지 마세요.",
+};
 
 function round(
   overrides: Partial<OriginalRoundInput> = {},
 ): OriginalRoundInput {
-  return {
+  const input: OriginalRoundInput = {
     grade: "middle2",
     year: 2026,
     round: 2,
@@ -108,17 +140,12 @@ function round(
       19: { choices: textChoices("강", "산", "들", "바다", "숲"), notes: [] },
       20: { choices: textChoices("가", "나", "다", "라", "마"), notes: [] },
     },
-    translations: {
-      "1:0": "어느 색을 원하니?",
-      "1:1": "초록색으로 줄래.",
-      "2:0": "1번.",
-      "2:1": "점심 뒤에 구름이 몰려옵니다.",
-      "2:2": "얇은 겉옷을 챙기세요.",
-      "19:0": "강변 산책길에 오신 것을 환영합니다.",
-      "19:1": "길을 벗어나지 마세요.",
-    },
+    translations: {},
     ...overrides,
   };
+  return overrides.translations
+    ? input
+    : { ...input, translations: seal(KO, input.questions) };
 }
 
 describe("원본 연습 세트 다리", () => {
@@ -181,6 +208,22 @@ describe("원본 연습 세트 다리", () => {
     expect(other.setId).not.toBe(a.setId);
   });
 
+  it.each([
+    ["학년만", { grade: "middle3" as const }],
+    ["연도만", { year: 2025 as const }],
+    ["회만", { round: 1 as const }],
+  ])("%s 달라도 setId · itemId 가 모두 다르다", (_, other) => {
+    const ids = (input: OriginalRoundInput) => {
+      const set = listeningPracticeSetSchema.parse(
+        buildOriginalPracticeSet(input).set,
+      );
+      return [set.setId, ...set.items.map((i) => i.itemId)];
+    };
+    const a = ids(round());
+    const b = ids(round(other));
+    expect(b.filter((id) => a.includes(id))).toEqual([]);
+  });
+
   it("묶음 지문은 두 문항이 같은 문장 · 앞 문항 번호의 번역을 쓴다", () => {
     const set = listeningPracticeSetSchema.parse(
       buildOriginalPracticeSet(round()).set,
@@ -226,7 +269,10 @@ describe("원본 연습 세트 다리", () => {
       11_600,
     );
     base.questions[0].sentences.push(line(2, "W", "Got it.", 11_650, 12_000));
-    base.translations["1:2"] = "알았어.";
+    base.translations["1:2"] = {
+      ko: "알았어.",
+      enSha256: textSha256("Got it."),
+    };
     const result = buildOriginalPracticeSet(base);
     expect(result.parsed).toBe(true);
     expect(result.review).toEqual(
@@ -294,6 +340,317 @@ describe("원본 연습 세트 다리", () => {
     expect(
       buildOriginalPracticeSet(base).review.filter(
         (r) => r.reason === "long_gap",
+      ),
+    ).toEqual([]);
+  });
+
+  it("고침(overrides) — 영어에 묶인 고침만 먹고, 고친 문장의 까닭은 «고침으로 닫힘» · 영어가 바뀌면 «못 맞댐»", () => {
+    const base = round();
+    base.questions[0].sentences[1] = line(
+      1,
+      "M",
+      "The green one, please.",
+      18_000,
+      19_400,
+    );
+    base.overrides = {
+      sentences: [
+        {
+          number: 1,
+          index: 1,
+          enSha256: textSha256("The green one, please."),
+          startMs: 11_800,
+          endMs: 13_000,
+          by: "relocate-flagged",
+          at: "2026-12-11",
+          from: { startMs: 18_000, endMs: 19_400 },
+        },
+        {
+          number: 2,
+          index: 1,
+          enSha256: textSha256("Clouds will roll in after lunch."),
+          speaker: "W",
+          by: "사람",
+          at: "2026-12-11",
+        },
+        {
+          number: 2,
+          index: 2,
+          enSha256: textSha256("A sentence that was read before."),
+          startMs: 43_400,
+          endMs: 44_000,
+          by: "사람",
+          at: "2026-12-10",
+        },
+      ],
+    };
+    const result = buildOriginalPracticeSet(base);
+    const set = listeningPracticeSetSchema.parse(result.set);
+    expect(set.items[0].sentences[1]).toMatchObject({
+      startMs: 11_800,
+      endMs: 13_000,
+    });
+    expect(set.items[1].sentences[1].speaker).toBe("W");
+    // 영어가 바뀐 고침은 안 먹는다 — 그 문장은 그대로 확인 목록에.
+    expect(set.items[1].sentences[2]).toMatchObject({
+      startMs: 43_200,
+      endMs: 44_300,
+    });
+    expect(result.closed).toEqual([
+      {
+        number: 1,
+        index: 1,
+        reason: "long_gap",
+        by: "relocate-flagged",
+        at: "2026-12-11",
+      },
+      {
+        number: 2,
+        index: 1,
+        reason: "sentence_review",
+        by: "사람",
+        at: "2026-12-11",
+      },
+    ]);
+    expect(
+      result.review.map((r) => [r.number, r.index ?? null, r.reason]),
+    ).toEqual([
+      [2, 2, "override_unmatched"],
+      [2, 2, "sentence_unaligned"],
+      [19, null, "type_unknown"],
+      [20, null, "type_unknown"],
+    ]);
+    expect(result.fixes).toEqual(
+      expect.arrayContaining([
+        { number: 1, index: 1, fix: "override", by: "relocate-flagged" },
+        { number: 2, index: 1, fix: "override", by: "사람" },
+      ]),
+    );
+    // 표지는 세트로 나가지 않는다.
+    expect(Object.keys(set.items[0].sentences[1]).sort()).toEqual([
+      "en",
+      "endMs",
+      "index",
+      "ko",
+      "speaker",
+      "startMs",
+    ]);
+  });
+
+  it("묶음 지문의 고침은 앞 문항 번호로 — 두 문항 모두에 먹는다", () => {
+    const base = round({
+      overrides: {
+        sentences: [
+          {
+            number: 19,
+            index: 1,
+            enSha256: textSha256("Stay on the path."),
+            startMs: 502_100,
+            endMs: 503_000,
+            by: "사람",
+            at: "2026-12-11",
+          },
+        ],
+      },
+    });
+    const set = listeningPracticeSetSchema.parse(
+      buildOriginalPracticeSet(base).set,
+    );
+    expect(set.items[2].sentences[1]).toMatchObject({ endMs: 503_000 });
+    expect(set.items[3].sentences[1]).toMatchObject({ endMs: 503_000 });
+  });
+
+  it("발문 고침 — 대본 발문에 묶여 먹고, 문제지 발문과 다른 발문(공백 빼고)은 목록에", () => {
+    const paper = round().paper;
+    const withPrompt = (prompt: string) => ({
+      ...paper,
+      1: { ...paper[1], prompt },
+    });
+    const same = buildOriginalPracticeSet(
+      round({
+        paper: withPrompt("1. 짧은 대화 뒤 두 사람이 구입할 물건을 고르 시오."),
+      }),
+    );
+    expect(same.review.filter((r) => r.reason === "stem_mismatch")).toEqual([]);
+    const differs = round({
+      paper: withPrompt(
+        "1. 짧은 대화 뒤 두 사람이 구입할 물건을 하나 고르시오.",
+      ),
+    });
+    expect(
+      buildOriginalPracticeSet(differs).review.filter(
+        (r) => r.reason === "stem_mismatch",
+      ),
+    ).toEqual([{ number: 1, reason: "stem_mismatch" }]);
+    differs.overrides = {
+      stems: [
+        {
+          number: 1,
+          stemSha256: textSha256(
+            "짧은 대화 뒤 두 사람이 구입할 물건을 고르시오.",
+          ),
+          stemKo: "짧은 대화 뒤 두 사람이 구입할 물건을 하나 고르시오.",
+          by: "사람",
+          at: "2026-12-11",
+        },
+      ],
+    };
+    const fixed = buildOriginalPracticeSet(differs);
+    expect(fixed.review.filter((r) => r.reason === "stem_mismatch")).toEqual(
+      [],
+    );
+    expect(fixed.closed).toEqual([
+      { number: 1, reason: "stem_mismatch", by: "사람", at: "2026-12-11" },
+    ]);
+    expect(listeningPracticeSetSchema.parse(fixed.set).items[0].stemKo).toBe(
+      "짧은 대화 뒤 두 사람이 구입할 물건을 하나 고르시오.",
+    );
+  });
+
+  it("문제지 묶음 머리(【a-b】) 아래 둘째 문항은 머리의 발문으로 견준다 · 견줄 발문이 없으면 견주지 않는다", () => {
+    const base = round();
+    base.questions[0].promptKo = "대화를 듣고 남자가 할 대답을 하나 고르시오.";
+    base.questions[1].promptKo = "대화를 듣고 남자가 할 대답을 하나 고르시오.";
+    base.paper[1] = {
+      ...base.paper[1],
+      prompt: "【1-2】대화를 듣고 남자가 할 대답을 하나 고르시오. 1. Man:",
+    };
+    base.paper[2] = { ...base.paper[2], prompt: "2. Man:" };
+    base.paper[19] = { ...base.paper[19], prompt: "19. Woman:" };
+    expect(
+      buildOriginalPracticeSet(base).review.filter(
+        (r) => r.reason === "stem_mismatch",
+      ),
+    ).toEqual([]);
+    base.questions[1].promptKo = "대화를 듣고 여자가 할 대답을 하나 고르시오.";
+    expect(
+      buildOriginalPracticeSet(base).review.filter(
+        (r) => r.reason === "stem_mismatch",
+      ),
+    ).toEqual([{ number: 2, reason: "stem_mismatch" }]);
+  });
+
+  it("확인 목록이 빈 세트만 set.json — 확인 대기는 set.pending.json · 계약 실패는 set.invalid.json", () => {
+    const clean = round({
+      paper: {
+        ...round().paper,
+        19: { choices: textChoices("강", "산", "들", "바다", "숲"), notes: [] },
+      },
+    });
+    clean.questions[2].promptKo =
+      "방송을 듣고 다음 물음에 대한 목적을 고르시오.";
+    clean.questions[3].promptKo = "방송을 듣고 그 목적을 고르시오.";
+    clean.questions[1].sentences = clean.questions[1].sentences.map((s) => ({
+      ...s,
+      status: "aligned" as const,
+    }));
+    const ok = buildOriginalPracticeSet(clean);
+    expect(ok.review).toEqual([]);
+    expect(originalSetFileName(ok)).toBe("set.json");
+    expect(originalSetFileName(buildOriginalPracticeSet(round()))).toBe(
+      "set.pending.json",
+    );
+    const broken = round();
+    delete broken.translations["1:1"];
+    expect(originalSetFileName(buildOriginalPracticeSet(broken))).toBe(
+      "set.invalid.json",
+    );
+  });
+
+  it("번역은 번역할 때의 영어에 묶인다 — 영어가 바뀌면 translation_stale(쓰지 않는다) · 안 쓴 열쇠는 translation_unused", () => {
+    const base = round();
+    // 대본 읽기가 바뀌어 1번 둘째 문장이 빠지면, 셋째 문장의 번역이 한 칸 당겨 붙는다.
+    base.questions[0].sentences = [
+      base.questions[0].sentences[0],
+      line(1, "M", "Here you are.", 12_000, 13_400),
+    ];
+    const result = buildOriginalPracticeSet(base);
+    expect(result.parsed).toBe(false);
+    expect(result.review).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          number: 1,
+          index: 1,
+          reason: "translation_stale",
+        }),
+      ]),
+    );
+    const extra = round();
+    extra.translations["1:5"] = { ko: "남는 번역.", enSha256: "0".repeat(64) };
+    expect(
+      buildOriginalPracticeSet(extra).review.filter(
+        (r) => r.reason === "translation_unused",
+      ),
+    ).toEqual([{ number: 1, index: 5, reason: "translation_unused" }]);
+  });
+
+  it("정답 · 문제지 · 정답 표가 아는 번호인데 맞춤 결과에 없는 문항은 missing_question", () => {
+    const base = round({ answerKey: { 1: 2, 2: 5, 3: 4, 19: 1, 20: 3 } });
+    base.questions = base.questions.filter((q) => q.number !== 2);
+    const result = buildOriginalPracticeSet(base);
+    expect(result.parsed).toBe(true);
+    expect(
+      result.review
+        .filter((r) => r.reason === "missing_question")
+        .map((r) => r.number),
+    ).toEqual([2, 3]);
+  });
+
+  it("짧은 구간은 앞뒤 문항의 문장 안으로 넓히지 않는다", () => {
+    const base = round();
+    // 2번 첫 문장(100ms)이 1번 끝에 붙어 있다 — 앞은 1번 끝, 뒤는 다음 문장이라 넓힐 자리가 모자란다.
+    base.questions[1].sentences[0] = line(
+      0,
+      "M",
+      "Number One.",
+      13_450,
+      13_550,
+    );
+    base.questions[1].sentences[1] = line(
+      1,
+      "M",
+      "Clouds will roll in after lunch.",
+      13_560,
+      15_000,
+    );
+    const result = buildOriginalPracticeSet(base);
+    expect(result.review).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ number: 2, index: 0, reason: "short_span" }),
+      ]),
+    );
+    const set = listeningPracticeSetSchema.parse(result.set);
+    expect(set.items[1].audio.startMs).toBeGreaterThanOrEqual(
+      set.items[0].audio.endMs,
+    );
+  });
+
+  it("발문이 그림 · 표 · 빈칸 · <보기> 를 가리키는데 발문 그림도 그림 보기도 없으면 figure_missing", () => {
+    expect(
+      [
+        "다음 그림의 상황에 알맞은 것을 고르시오.",
+        "표를 보면서 고르시오.",
+        "빈칸에 들어갈 말",
+        "<보기> 에서 고르시오.",
+      ].map(stemNeedsFigure),
+    ).toEqual([true, true, true, true]);
+    expect(
+      ["발표의 목적을 고르시오.", "표현으로 알맞은 것", "대표가 한 일"].map(
+        stemNeedsFigure,
+      ),
+    ).toEqual([false, false, false]);
+    const base = round();
+    base.questions[0].promptKo =
+      "대화를 듣고 표에서 두 사람이 고른 것을 고르시오.";
+    expect(
+      buildOriginalPracticeSet(base).review.filter(
+        (r) => r.reason === "figure_missing",
+      ),
+    ).toEqual([{ number: 1, reason: "figure_missing" }]);
+    base.paper[1] = { ...base.paper[1], stemImage: image("q01-stem.png") };
+    expect(
+      buildOriginalPracticeSet(base).review.filter(
+        (r) => r.reason === "figure_missing",
       ),
     ).toEqual([]);
   });

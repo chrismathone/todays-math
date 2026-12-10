@@ -5,7 +5,7 @@
  * 🔴 키는 이 워크트리의 `.env` 가 아니라 main 의 `.env` 를 **경로로** 읽는다(워크트리에는 `.env` 가 없다).
  *    키 값은 찍지 않는다.
  */
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -29,6 +29,21 @@ export function args(argv = process.argv.slice(2)) {
     }
   }
   return out;
+}
+
+/**
+ * 값 상한(달러) — 숫자가 아니거나 음수면 거절한다. `Number("abc")` 는 NaN 이고 `total > NaN` 은 늘 거짓이라 상한 없이
+ * 부르게 된다(2026-12-11 검토 S3).
+ */
+export function capArg(value: string | true | undefined, fallback: number) {
+  const cap = value === undefined ? fallback : Number(value);
+  if (!Number.isFinite(cap) || cap < 0) {
+    console.error(
+      `--cap 은 0 이상의 숫자여야 합니다(받은 값: ${String(value)}).`,
+    );
+    process.exit(2);
+  }
+  return cap;
 }
 
 export function refuseUnderTests() {
@@ -187,4 +202,34 @@ export async function whisper(
       throw new Error(`전사 API ${response.status}: ${body.slice(0, 300)}`);
     await new Promise((resolve) => setTimeout(resolve, 2_000 * attempt));
   }
+}
+
+/** ffmpeg silencedetect — 0.35초 넘게 -35dB 아래인 자리(기록은 stderr 로 나온다). */
+export function silenceSpans(audio: string) {
+  const log = spawnSync(
+    "ffmpeg",
+    [
+      "-hide_banner",
+      "-i",
+      audio,
+      "-af",
+      "silencedetect=noise=-35dB:d=0.35",
+      "-f",
+      "null",
+      "-",
+    ],
+    { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+  ).stderr;
+  const spans: Array<{ startMs: number; endMs: number }> = [];
+  let start: number | null = null;
+  for (const line of (log ?? "").split("\n")) {
+    const s = line.match(/silence_start: ([\d.]+)/);
+    if (s) start = Math.round(Number(s[1]) * 1000);
+    const e = line.match(/silence_end: ([\d.]+)/);
+    if (e && start !== null) {
+      spans.push({ startMs: start, endMs: Math.round(Number(e[1]) * 1000) });
+      start = null;
+    }
+  }
+  return spans;
 }

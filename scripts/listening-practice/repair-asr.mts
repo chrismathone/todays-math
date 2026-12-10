@@ -16,7 +16,7 @@
  *   npx tsx scripts/listening-practice/repair-asr.mts [--only 고3/2026-2] [--cap 2] [--parallel 3] [--from repaired]
  *     [--min-ms 30000] [--max-ms 90000] [--yes]
  */
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import {
   existsSync,
   mkdtempSync,
@@ -29,10 +29,12 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  capArg,
   args,
   cutClip,
   MAIN_ENV,
   readEnvKey,
+  silenceSpans,
   whisper,
   WHISPER_USD_PER_MINUTE,
 } from "./common.mts";
@@ -55,7 +57,7 @@ const work = checkedOutPath(
     options.work ?? "/Users/bagsoseon/todays-math-data/listening-practice-work",
   ),
 );
-const cap = Number(options.cap ?? 2);
+const cap = capArg(options.cap, 2);
 const parallel = Math.max(1, Math.min(4, Number(options.parallel ?? 3)));
 const pieceMs = {
   minMs: Number(options["min-ms"] ?? 30_000),
@@ -82,36 +84,6 @@ interface AlignQuestion {
     status: "aligned" | "review" | "unaligned";
     usableSpan?: boolean;
   }>;
-}
-
-/** ffmpeg silencedetect — 0.35초 넘게 -35dB 아래인 자리(기록은 stderr 로 나온다). */
-function silenceSpans(audio: string) {
-  const log = spawnSync(
-    "ffmpeg",
-    [
-      "-hide_banner",
-      "-i",
-      audio,
-      "-af",
-      "silencedetect=noise=-35dB:d=0.35",
-      "-f",
-      "null",
-      "-",
-    ],
-    { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
-  ).stderr;
-  const spans: Array<{ startMs: number; endMs: number }> = [];
-  let start: number | null = null;
-  for (const line of (log ?? "").split("\n")) {
-    const s = line.match(/silence_start: ([\d.]+)/);
-    if (s) start = Math.round(Number(s[1]) * 1000);
-    const e = line.match(/silence_end: ([\d.]+)/);
-    if (e && start !== null) {
-      spans.push({ startMs: start, endMs: Math.round(Number(e[1]) * 1000) });
-      start = null;
-    }
-  }
-  return spans;
 }
 
 const rounds = ["중1", "중2", "중3", "고1", "고2", "고3"]
