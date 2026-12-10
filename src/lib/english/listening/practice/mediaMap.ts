@@ -199,6 +199,33 @@ export function practiceClipRanges(
   });
 }
 
+/**
+ * 회차 음원이 가변 비트율(VBR)이면 그 까닭, 고정 비트율(CBR)이면 null.
+ * 혼자 연습은 회차 음원 전체 안을 `currentTime` 으로 옮겨 문장 구간을 튼다 — VBR 이면 브라우저(Safari 등)가 시각을 바이트로
+ * 어림하다 문장 경계가 어긋난다(학생 화면 검토 S4). 그래서 싣기가 거절한다(`AUDIO_VBR`).
+ * - 첫 프레임의 머리 표지가 `Xing`(LAME 의 VBR 표지) 또는 `VBRI` 면 VBR. `Info`(CBR 표지)는 CBR.
+ * - 소리 프레임(머리 프레임을 뺀)의 비트율이 둘 이상이면 VBR(머리 없는 VBR).
+ * 프레임 읽기는 `parseMp3` 그대로 — 같은 꼴 · 같은 표본률의 프레임만 받는다(아니면 던진다).
+ */
+export function practiceVariableBitrate(original: Buffer): string | null {
+  const parsed = parseMp3(original, MAX_DURATION_MS);
+  const first = parsed.frames[0]!;
+  const a = first[1]!;
+  const mpeg1 = ((a >> 3) & 3) === 3;
+  const mono = first[3]! >> 6 === 3;
+  const side = mpeg1 ? (mono ? 17 : 32) : mono ? 9 : 17;
+  const at = 4 + (a & 1 ? 0 : 2) + side;
+  const marker = first.subarray(at, at + 4).toString("latin1");
+  const vbri = first.subarray(36, 40).toString("latin1") === "VBRI";
+  if (marker === "Xing") return "첫 프레임이 Xing 머리(VBR 표지)입니다";
+  if (vbri) return "첫 프레임이 VBRI 머리(VBR 표지)입니다";
+  const sound = marker === "Info" ? parsed.frames.slice(1) : parsed.frames;
+  const rates = new Set(sound.map((frame) => frame[2]! >> 4));
+  return rates.size > 1
+    ? `소리 프레임의 비트율이 ${rates.size}가지입니다`
+    : null;
+}
+
 /** PNG 머리(IHDR)의 가로 · 세로. PNG 가 아니면 null */
 export function pngSize(
   bytes: Uint8Array,

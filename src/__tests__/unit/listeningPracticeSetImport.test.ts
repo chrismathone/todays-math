@@ -179,6 +179,55 @@ describe("계획 — 아무것도 쓰지 않는다", () => {
     });
   });
 
+  it("VBR 음원은 거절 — Xing 머리 · 고르지 않은 프레임 비트율 · Info 머리(CBR)는 통과(혼자 연습은 currentTime 으로 옮겨 튼다)", async () => {
+    // 지어낸 사인파 둘(fixtures README) — 둘 다 22.05kHz 모노 · LAME Info 머리
+    const fixture = (name: string) =>
+      readFileSync(
+        path.join(__dirname, "..", "fixtures", "english-listening", name),
+      );
+    const info = fixture("tone-info-28s.mp3");
+    const variant = (audio: Buffer) =>
+      planPracticeSetFolder({
+        folder: writeVariantFolder(root, "low", { audio }).folder,
+        nationalImport: false,
+      });
+    // Info 머리 · 비트율 하나(8k) — 통과
+    expect((await variant(info)).refusals).toEqual([]);
+    // 같은 바이트에 머리 표지만 Xing(VBR 표지)으로 — 비트율이 고르더라도 거절
+    const marker = info.indexOf("Info", 0, "latin1");
+    expect(marker).toBeGreaterThan(0);
+    expect(marker).toBeLessThan(64);
+    const xing = Buffer.from(info);
+    xing.write("Xing", marker, "latin1");
+    const refusedXing = await variant(xing);
+    expect(codes(refusedXing)).toEqual(["AUDIO_VBR"]);
+    expect(refusedXing.refusals[0]!.message).toContain("Xing");
+    // 첫 프레임 36바이트 자리의 VBRI 표지(Fraunhofer 의 VBR 표지)도 — 이 시험 소리는 ID3 가 없어 첫 프레임이 0 에서 시작한다
+    const vbri = Buffer.from(info);
+    vbri.write("VBRI", 36, "latin1");
+    const refusedVbri = await variant(vbri);
+    expect(codes(refusedVbri)).toEqual(["AUDIO_VBR"]);
+    expect(refusedVbri.refusals[0]!.message).toContain("VBRI");
+    // 머리 없이 프레임 비트율이 둘(8k 다음 64k) — 거절
+    const body = (bytes: Buffer) =>
+      Buffer.concat(parseMp3(bytes, 600_000).frames.slice(1));
+    const uneven = Buffer.concat([body(info), body(fixture("tone-mpeg2.mp3"))]);
+    const refusedUneven = await variant(uneven);
+    expect(codes(refusedUneven)).toEqual(["AUDIO_VBR"]);
+    expect(refusedUneven.refusals[0]!.message).toContain("2가지");
+    // 머리 없이 비트율 하나 — 통과
+    expect((await variant(body(info))).refusals).toEqual([]);
+    // 원본도 같은 규칙
+    expect(
+      codes(
+        await planPracticeSetFolder({
+          folder: writeOriginalFolder(root, { audio: uneven }).folder,
+          nationalImport: true,
+        }),
+      ),
+    ).toEqual(["AUDIO_VBR"]);
+  });
+
   it("변형 — ID3 머리는 재생 표현에서 빠지고, pending/ 열쇠 · 없는 그림 · 크기 다른 그림은 거절", async () => {
     const low = writeVariantFolder(root, "low");
     const plan = await planPracticeSetFolder({

@@ -21,6 +21,8 @@
  *    원본은 원본 다리가, 변형은 변형 도구가 «검수 끝»(정답 대조 · 구간 흠 0 · 대본 대조 · 그림 열쇠)을 같은 꼴로 쓴다.
  * 🔴 변형 음원이 **그 회차의** 원본 음원(`listening-originals/{학년}/{해-회}/audio.mp3` — 파일 sha256 또는 재생 표현 sha256)과
  *    같으면 거절한다(검토 F4 — 원본을 변형 표지로 싣지 않게). 그 회차의 원본 음원이 없으면 견줄 수 없어 거절한다(2차 2F1 — 닫힌 쪽).
+ * 🔴 가변 비트율(VBR) 음원은 거절한다(`AUDIO_VBR` — Xing · VBRI 머리 또는 소리 프레임 비트율이 둘 이상, LAME `Info` 머리 CBR 은 통과):
+ *    혼자 연습은 회차 음원 안을 `currentTime` 으로 옮겨 트는데 VBR 이면 Safari 등에서 문장 경계가 어긋난다(store.md §15).
  * 🔴 같은 폴더를 두 번 돌려도 하나다 — 내용 지문이 지금 판과 같으면 아무것도 쓰지 않고, 음원 자산 ID 는 운반 세트 · 원본 음원
  *    sha256 에서 정해져(다시 올리지 않는다) 중간에 끊긴 뒤 다시 돌려도 자산이 둘이 되지 않는다.
  * 계획은 글(대본 · 발문 · 보기)을 찍지 않는다 — 번호 · 수 · 크기 · 지문만.
@@ -47,6 +49,7 @@ import {
   PRACTICE_CLIP_GAP_WARN_MS,
   PRACTICE_CLIP_RULE,
   practiceClipRanges,
+  practiceVariableBitrate,
   practiceImageRefs,
   pngSize,
   type PracticeSetMedia,
@@ -347,6 +350,18 @@ export async function planPracticeSetFolder(input: {
   }
   if (plan.audio) {
     const audio = plan.audio;
+    // 가변 비트율(VBR)은 거절 — 혼자 연습이 회차 음원 안을 시각으로 옮겨 트는데 VBR 이면 문장 경계가 어긋난다
+    let vbr: string | null = null;
+    try {
+      vbr = practiceVariableBitrate(audio.bytes);
+    } catch {
+      refuse("AUDIO_INVALID", "음원의 프레임 머리를 읽지 못했습니다.");
+    }
+    if (vbr)
+      refuse(
+        "AUDIO_VBR",
+        `음원이 가변 비트율(VBR)입니다 — ${vbr}. 혼자 연습은 음원 안을 시각으로 옮겨 트는데 VBR 이면 브라우저(Safari 등)에서 문장 경계가 어긋납니다. 고정 비트율(CBR)로 다시 구운 뒤 싣습니다.`,
+      );
     if (
       set.kind === "original" &&
       audio.placeholder !== originalAudioPlaceholder(audio.originalSha256)
