@@ -429,3 +429,116 @@ if (write) {
 |---|---|---|---|---|
 | 발문 | 640×400 | `pending/middle3-2025-2/high/q06-stem.png` | 분수대 앞에서 여자 관광객 둘이 지나가던 남자에게 휴대전화를 건네며 사진을 부탁하는 그림 | A simple flat illustration of a city square with a large fountain: two women tourists with backpacks stand in front of the fountain, and one of them is handing her phone to a passing man and gesturing toward the fountain, asking him to take their photo. No text, no signs. |
 
+
+## 4. 중3 2026-1
+
+| 항목 | 하 | 중 | 상 |
+|---|---|---|---|
+| 겹침 최대(같은 번호 / 원본 전체) | 6.0% / 6.0% | 4.8% / 8.1% | 3.3% / 3.3% |
+| 길이(원본 1594낱말 대비) | 1174 · 73.7% | 1579 · 99.1% | 2019 · 126.7% |
+| 빠르기 · 말 사이 쉼 | 0.85 · 1100ms | 0.85 · 800ms | 0.95 · 900ms |
+| 대화 속도(원본 세트 124.6 wpm 대비) | 112 wpm · 89.6% | 131 · 105.2% | 142 · 114.4% |
+| 정답 분포 · 원본 같은 자리 | 4/4/4/4/4 · 0 | 4/4/4/4/4 · 0 | 4/4/4/4/4 · 0 |
+| 세트 WER | 0.3% | 0.2% | 0.2% |
+| 틀리게 들린 수 | 0 | 0 | 0 |
+| 이름 · 수 표기 차이(사람이 들을 것) | 0 | Jun(«June» — 조각) · 4번 «three thirty»↔«3:30»(세트 전사의 낱말 가르기 — 조각 전사는 1 · 2:30 · 3 · 3:30 그대로) | 0 |
+| 발문 CER 10% 넘음 | 14번 20.7% · 15번 11.5% · 20번 13.8% — 세트 전사가 앞머리(«십사 번. 대화를» 등)를 잘랐다. **조각 전사는 셋 다 온전**(«14번. 대화를 듣고 …») | — | — |
+| 정답 없는 풀이 검산(합성 전) | 20/20 · 애매 0 | 20/20 · 애매 0 | 20/20 · 애매 0 |
+| 고친 것 → 다시 풀기 | 10문항 → 10/10 · 14 → 1/1(셋째) | 8문항 → 8/8 · 4 · 13 → 2/2(셋째) | 7문항 → 7/7 · 20 → 1/1(셋째) |
+| 그림 자리 | 6 | 6 | 6 |
+| 든 값(세트) | $0.329 | $0.391 | $0.447 |
+
+- 원본 대화 속도는 §0.3 의 스크립트로 원본 세트의 문장 시각에서 쟀다(20문항 · 124.6 wpm). `cost-report` 합계는 이 회차도 `US$NaN`(whisper 값이 없는 회차 — 도구 쪽 표시) — 합성 $0.758 + 전사 $0.526 = **회차 든 값 $1.284**(회차 상한 $2).
+- 조각 검수(4): 첫 녹음 흠 14 / 16 / 16 → 끝까지 흠 0(중 Jun 이름 표기 차이 하나 따로). 되먹임 0 — 4 → 5 → 6 을 다시 돈 것은 없다.
+- 번호별 어휘 사다리: «중 > 상» 0(원고 때 5 · 8 · 10 · 12 · 13 · 19 · 20 일곱 문항을 고침 — 중의 낱말을 낮추고 상의 낱말을 올림 · 11번 길이 거꾸로도 고침) · «하 > 중» 2문항(4 · 8 — 알리기만).
+- 2026 달력으로 날짜 · 요일을 맞췄다(4월 4일 토 · 5월 13일 수 · 8월 1 · 8 · 15일 토) — 검산 에이전트도 같은 달력으로 확인했다.
+
+### 4.1 정답 없는 풀이 검산에서 고친 것(합성 전)
+
+짚인 흠과 **세 세트끼리 · 이웃 회차 원본과 겹치는 줄거리**를 블록째 바꿨다.
+
+| 세트 · 번호 | 짚인 흠 | 고친 것 |
+|---|---|---|
+| 하 3 · 11 | 줄거리가 중 · 상 같은 번호와 겹침 | 보건실 반창고 · 공기 주입기(정답 ③) |
+| 하 8 | 날짜와 요일이 2026 달력과 어긋남 | 4월 4일 토요일 |
+| 하 13 | 빠지는 날의 까닭이 없음 | 어린이날은 할머니 댁 · 10 · 11일은 캠핑 |
+| 하 14 · 15 | 계획 취소가 답을 흐림 · 오답이 동떨어짐 · (round2) «so» 연달아 · 오답 근거 하나뿐 | 피자 만들기 · 수영은 «오늘» · 관련 오답 · (셋째) «하루 종일 자전거?»를 «No» 로 지움 |
+| 하 16 | 계산 근거가 흐림 | 머핀 2 × 2 + 우유 1 = $5 |
+| 하 17 ~ 19 | 오답이 대화와 무관해 너무 쉬움 · (round2) 정답 보기만 김 | «Sure» 꼴의 오답 · 보기 길이 고르게 |
+| 중 4 | 정답 근거 · (round2) 빈 시각을 두 번에 나눠 말함 | 보기 1:00 / 2:00 / 2:30 / 3:00 / 3:30 · 정답 ④ · «4시까지 집에» · 빈 시각을 한 번에 · «Then three» |
+| 중 5 · 6 | 심정 · 그림 장면이 다른 세트와 겹침 | 노래 대회 결선 탈락(disappointed ⑤) · 도서관 맨 위 칸과 사다리 |
+| 중 8 | 소재가 중3 2026-2 원본의 한 문항과 겹침 | Book Swap Day · 신청 방법이 정답 ③ |
+| 중 13 | 이미 고른 날을 다시 꺼냄 · (셋째) 일요일 «아침» 하나로 하루를 뺌 | 공휴일 15일 → 붐빔 · 9일은 하루 종일 수영 연습 · 8일 토요일 |
+| 중 17 ~ 19 | 오답이 너무 쉬움 | 오답 · 정답 문장을 바꿈 |
+| 상 4 | 시각 논리가 어긋남 | 4:10 버스 · 택시 15분 · 저녁 5:40 |
+| 상 7 | 줄거리가 다른 세트와 겹침 | 월요일 팀 회의 진행(정답 ⑤) · 화분은 Jake |
+| 상 14 · 17 ~ 19 | 오답이 대본에 기대지 않음 | 대본의 낱말에 기댄 오답 · «Sure» 꼴의 오답 |
+| 상 20 | 상황 설명이 답을 드러냄 · 보기 길이 · (round2) 오늘 왔다는 말이 없음 · (셋째) «내일 아침»의 근거 · 오답이 동떨어짐 | 덜 드러내고 보기 길이를 고르게 · «오늘 저녁에도 늘처럼 왔다» · «아침마다 출근길에 빵집 앞을 지나간다» · ② 를 «다음 금요일에 오세요»(한 주를 기다리게 함)로 |
+
+- 다시 풀기: round2(25문항) 25/25 · 애매 0 → 가벼운 흠 여섯 고침 → 셋째(4문항) 4/4 · 애매 0 → 남은 가벼운 흠 셋(중 4 말 잇기 · 중 13 까닭 · 상 20 근거와 오답)을 다듬었다 — **이 마지막 다듬기는 다시 풀리지 않았다**(답이 바뀌는 고침이 아님).
+
+### 4.2 그림 자리 — Codex 가 그릴 것(18자리)
+
+- 세트마다 1번(보기 그림 다섯) · 6번(그림 상황 발문 그림 하나)이다. 12번 표는 글 보기라 그림이 없다.
+
+#### 하 1번 — 정답 ②
+
+- 맞는 그림과 틀린 그림을 가르는 것: 필통 다섯 개는 모양(둥근 통 · 네모 상자), 그림(곰 · 토끼), 여닫는 것(지퍼 · 단추) 세 가지로만 갈린다. 색 · 크기 · 놓인 각도는 다섯 장 모두 같게. 곰과 토끼 얼굴은 귀 모양으로 또렷이 갈리게.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| ① | 300×300 | `pending/middle3-2026-1/low/q01-c1.png` | 둥근 필통, 곰 그림, 지퍼 | A round, tube-shaped pencil case with a simple bear face printed on the side and a zipper along the top. Plain white background, no text. |
+| ② | 300×300 | `pending/middle3-2026-1/low/q01-c2.png` | 네모난 필통, 곰 그림, 지퍼 | A square, box-shaped pencil case with a simple bear face printed on the front and a zipper along the top. Plain white background, no text. |
+| ③ | 300×300 | `pending/middle3-2026-1/low/q01-c3.png` | 네모난 필통, 토끼 그림, 지퍼 | A square, box-shaped pencil case with a simple rabbit face printed on the front and a zipper along the top. Plain white background, no text. |
+| ④ | 300×300 | `pending/middle3-2026-1/low/q01-c4.png` | 네모난 필통, 곰 그림, 단추 | A square, box-shaped pencil case with a simple bear face printed on the front and a flap closed with one round button. Plain white background, no text. |
+| ⑤ | 300×300 | `pending/middle3-2026-1/low/q01-c5.png` | 둥근 필통, 토끼 그림, 단추 | A round, tube-shaped pencil case with a simple rabbit face printed on the side and a flap closed with one round button. Plain white background, no text. |
+
+#### 하 6번 — 정답 ⑤
+
+- 맞는 그림과 틀린 그림을 가르는 것: 보기는 소리(짧은 대화 다섯)다. «빈 물컵을 들어 보이는 손님 + 물병을 든 종업원»이 또렷해야 한다. 탁자에는 음식이 이미 놓여 있어 주문 장면(넷째)과 갈리게. 메뉴판 · 시계 · 화장실 표지는 그리지 않는다. 글자 없는 그림으로.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| 발문 | 640×400 | `pending/middle3-2026-1/low/q06-stem.png` | 식당 탁자에 앉은 여자가 빈 물컵을 들어 보이며, 물병을 든 남자 종업원에게 물을 더 달라고 하는 그림 | A simple flat illustration inside a family restaurant: a woman sitting at a table is holding up her empty water glass toward a male waiter who is walking by with a water pitcher in his hand. Plates of food are on the table. No text, no menus. |
+
+#### 중 1번 — 정답 ④
+
+- 맞는 그림과 틀린 그림을 가르는 것: 스탠드 다섯 개는 고정(둥근 받침대 · 집게), 목(곧은 막대 · 주름진 휘는 목), 색(흰색 · 검은색) 세 가지로만 갈린다. 갓 모양 · 크기 · 놓인 각도는 다섯 장 모두 같게. 휘는 목은 주름 무늬로, 곧은 목은 매끈한 막대로 또렷이.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| ① | 300×300 | `pending/middle3-2026-1/mid/q01-c1.png` | 받침대, 곧은 목, 흰색 | A white desk lamp standing on a round base, with a straight, stiff neck and a small cone-shaped shade. Plain white background, no text. |
+| ② | 300×300 | `pending/middle3-2026-1/mid/q01-c2.png` | 집게, 휘는 목, 검은색 | A black reading lamp with a clamp clip at the bottom instead of a base, a bendable gooseneck and a small cone-shaped shade. Plain white background, no text. |
+| ③ | 300×300 | `pending/middle3-2026-1/mid/q01-c3.png` | 받침대, 휘는 목, 흰색 | A white desk lamp standing on a round base, with a bendable gooseneck and a small cone-shaped shade. Plain white background, no text. |
+| ④ | 300×300 | `pending/middle3-2026-1/mid/q01-c4.png` | 집게, 휘는 목, 흰색 | A white reading lamp with a clamp clip at the bottom instead of a base, a bendable gooseneck and a small cone-shaped shade. Plain white background, no text. |
+| ⑤ | 300×300 | `pending/middle3-2026-1/mid/q01-c5.png` | 집게, 곧은 목, 흰색 | A white reading lamp with a clamp clip at the bottom instead of a base, a straight, stiff neck and a small cone-shaped shade. Plain white background, no text. |
+
+#### 중 6번 — 정답 ③
+
+- 맞는 그림과 틀린 그림을 가르는 것: 보기는 소리(짧은 대화 다섯)다. «발끝을 들어도 맨 위 칸에 손이 닿지 않는 아이 + 작은 사다리를 들고 오는 사서»가 또렷해야 한다. 휴대전화 · 화장실 표지 · 대출대는 그리지 않는다. 글자 없는 그림으로.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| 발문 | 640×400 | `pending/middle3-2026-1/mid/q06-stem.png` | 도서관에서 키 작은 남자아이가 맨 위 칸의 책에 손을 뻗고, 여자 사서가 작은 사다리를 들고 다가오는 그림 | A simple flat illustration inside a library: a short boy on tiptoe is reaching up toward a book on the top shelf but cannot reach it, and a female librarian is walking toward him carrying a small step ladder. No text, no phones, no signs. |
+
+#### 상 1번 — 정답 ③
+
+- 맞는 그림과 틀린 그림을 가르는 것: 운동화 다섯 짝은 목 높이(발목 위 · 발목 아래), 여미는 것(신발 끈 · 찍찍이 두 줄), 옆 무늬(작은 별 · 없음) 세 가지로만 갈린다. 색 · 크기 · 놓인 방향(옆모습)은 다섯 장 모두 같게. 정답 ③ 과 ⑤ 는 별 무늬로만 갈리니 별은 또렷하게.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| ① | 300×300 | `pending/middle3-2026-1/high/q01-c1.png` | 발목이 높은 운동화, 찍찍이 끈, 옆에 별 무늬 | A child's high-top sneaker that covers the ankle, fastened with two hook-and-loop straps, with a few small stars printed on the side. Plain white background, no text, no logos. |
+| ② | 300×300 | `pending/middle3-2026-1/high/q01-c2.png` | 발목이 낮은 운동화, 끈, 무늬 없음 | A child's low-top sneaker below the ankle, fastened with shoelaces, plain sides with no pattern. Plain white background, no text, no logos. |
+| ③ | 300×300 | `pending/middle3-2026-1/high/q01-c3.png` | 발목이 낮은 운동화, 찍찍이 끈, 무늬 없음 | A child's low-top sneaker below the ankle, fastened with two hook-and-loop straps, plain sides with no pattern. Plain white background, no text, no logos. |
+| ④ | 300×300 | `pending/middle3-2026-1/high/q01-c4.png` | 발목이 높은 운동화, 끈, 무늬 없음 | A child's high-top sneaker that covers the ankle, fastened with shoelaces, plain sides with no pattern. Plain white background, no text, no logos. |
+| ⑤ | 300×300 | `pending/middle3-2026-1/high/q01-c5.png` | 발목이 낮은 운동화, 찍찍이 끈, 옆에 별 무늬 | A child's low-top sneaker below the ankle, fastened with two hook-and-loop straps, with a few small stars printed on the side. Plain white background, no text, no logos. |
+
+#### 상 6번 — 정답 ②
+
+- 맞는 그림과 틀린 그림을 가르는 것: 보기는 소리(짧은 대화 다섯)다. «부표 줄 밖까지 나간 사람 + 호루라기를 물고 돌아오라고 손짓하는 안전요원 + 높아지는 파도»가 또렷해야 한다. 맨발로 모래를 걷는 사람 · 선크림 · 파라솔 · 대여점은 그리지 않는다. 글자 없는 그림으로.
+
+| 자리 | 크기(px) | 열쇠 | 그림 내용 | Codex 지시문(영어) |
+|---|---|---|---|---|
+| 발문 | 640×400 | `pending/middle3-2026-1/high/q06-stem.png` | 바닷가에서 남자 안전요원이 호루라기를 물고, 부표 줄 밖까지 헤엄쳐 나간 여자에게 손짓으로 돌아오라고 하는 그림 | A simple flat illustration of a beach: a male lifeguard standing at the water's edge with a whistle in his mouth is waving his arm toward a woman swimmer who has gone beyond a line of floating buoys, where the waves are getting high. No text, no parasols, no sunscreen bottles. |
+
+
