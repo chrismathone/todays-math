@@ -11,6 +11,7 @@ import {
   type HomeworkItemRecord,
   examAttempts,
   firstAnswers,
+  rejudgeFirstAnswer,
 } from "@/lib/english/listening/practice/report";
 import {
   advanceExam,
@@ -426,19 +427,19 @@ describe("«한 번에 맞힘»은 그 문항을 처음 푼 판으로(원장님 
   const attempt = (
     itemId: string,
     sourceId: string,
-    startedAt: string,
+    answeredAt: string,
     correct: boolean | null,
     kind: "self" | "exam" | "homework" = "self",
   ) => ({
     itemId,
     kind,
     sourceId,
-    startedAt,
-    date: startedAt.slice(0, 10),
+    answeredAt,
+    date: answeredAt.slice(0, 10),
     correct,
   });
 
-  it("시작이 가장 이른 판 가운데 답을 고른 것 — 입력 차례 · 뒤 판의 정답과 무관 · 아직 안 고른 판은 건너뛴다", () => {
+  it("가장 먼저 고른 답 — 입력 차례 · 뒤 판의 정답과 무관 · 아직 안 고른 판은 건너뛴다", () => {
     const first = firstAnswers([
       attempt("a", "r3", "2027-03-03T01:00:00.000Z", true, "homework"),
       attempt("a", "r1", "2027-03-01T01:00:00.000Z", null),
@@ -459,7 +460,7 @@ describe("«한 번에 맞힘»은 그 문항을 처음 푼 판으로(원장님 
     expect(first.has("z")).toBe(false);
   });
 
-  it("실전 — 넘어간 문항만 답이 정해진다(안 고름 = 틀림) · 지금 문항 · 남은 문항은 아직", () => {
+  it("실전 — 넘어간 걸음의 문항만 답이 정해진다(안 고름 = 틀림) · 지금 걸음 · 남은 걸음은 아직 · 묶음(한 담화 두 물음)은 함께", () => {
     const T = "2027-03-02T01:00:00.000Z";
     const t = (s: number) => new Date(Date.parse(T) + s * 1000).toISOString();
     const items = ["a", "b", "c"].map((itemId, i) => ({
@@ -467,34 +468,123 @@ describe("«한 번에 맞힘»은 그 문항을 처음 푼 판으로(원장님 
       type: "reply",
       answer: i + 1,
       choiceCount: 5,
-      durationMs: 20_000,
     }));
-    let s = startExam(items, T);
+    // a 하나 · b 와 c 는 한 담화(한 걸음)
+    let s = startExam(
+      items,
+      [
+        { items: [0], durationMs: 20_000 },
+        { items: [1, 2], durationMs: 60_000 },
+      ],
+      T,
+    );
     for (const event of [
       { type: "played", index: 0 },
-      { type: "answer", index: 0, choice: 1 },
+      { type: "answer", index: 0, itemId: "a", choice: 1 },
       { type: "next", index: 0 },
+      { type: "played", index: 1 },
+      // 묶음의 한 물음에 답해도 걸음을 넘기 전에는 «아직»
+      { type: "answer", index: 1, itemId: "b", choice: 2 },
     ] as const) {
       const r = advanceExam(s, event, t(1));
       if (!r.ok) throw new Error(r.code);
       s = r.state;
     }
-    expect(examAttempts("e", s, "2027-03-02").map((a) => a.correct)).toEqual([
-      true,
-      null,
-      null,
-    ]);
+    expect(
+      examAttempts("e", s, () => "2027-03-02").map((a) => a.correct),
+    ).toEqual([true, null, null]);
     const finished = settleExam(s, t(600));
     expect(
-      examAttempts("e", finished, "2027-03-02").map((a) => [
+      examAttempts("e", finished, () => "2027-03-02").map((a) => [
         a.itemId,
         a.kind,
         a.correct,
       ]),
     ).toEqual([
       ["a", "exam", true],
-      ["b", "exam", false],
+      ["b", "exam", true],
       ["c", "exam", false],
     ]);
+  });
+
+  it("실전의 «답을 고른 때»는 그 걸음이 넘어간 때 — 다음 걸음이 보인 때 · 마지막은 끝난 때(검토 2차 B5)", () => {
+    const T = "2027-03-02T01:00:00.000Z";
+    const t = (s: number) => new Date(Date.parse(T) + s * 1000).toISOString();
+    const items = ["a", "b", "c"].map((itemId, i) => ({
+      itemId,
+      type: "reply",
+      answer: i + 1,
+      choiceCount: 5,
+    }));
+    let s = startExam(
+      items,
+      [
+        { items: [0], durationMs: 20_000 },
+        { items: [1, 2], durationMs: 60_000 },
+      ],
+      T,
+    );
+    for (const [event, sec] of [
+      [{ type: "played", index: 0 }, 0],
+      [{ type: "answer", index: 0, itemId: "a", choice: 1 }, 3],
+      [{ type: "next", index: 0 }, 7],
+    ] as const) {
+      const r = advanceExam(s, event, t(sec));
+      if (!r.ok) throw new Error(r.code);
+      s = r.state;
+    }
+    const finished = settleExam(s, t(600));
+    // 7 + 60 + 10 = 77초에 시각으로 끝난다 — 묶음 둘 다 그때 정해진다
+    expect(
+      examAttempts("e", finished, (iso) => iso.slice(0, 10)).map((a) => [
+        a.itemId,
+        a.answeredAt,
+      ]),
+    ).toEqual([
+      ["a", t(7)],
+      ["b", t(77)],
+      ["c", t(77)],
+    ]);
+  });
+});
+
+describe("판이 오르며 정답만 고쳐졌으면 첫 답을 지금 정답으로 다시 본다(검토 2차 S9 — 리드 결정)", () => {
+  const face = (answer: number, over: object = {}) => ({
+    stemKo: "1번 발문",
+    choices: [{ kind: "text", text: "one" }],
+    answer,
+    ...over,
+  });
+  it("정답만 바뀜 → 고른 답을 새 정답으로 · 발문 · 보기 · 발문 그림이 바뀌었으면 그대로 · 모르면 그대로", () => {
+    // 옛 판 정답 3, 학생은 4 → 새 판이 정답을 4 로 고침 → 맞음
+    expect(rejudgeFirstAnswer(false, 4, face(3), face(4))).toBe(true);
+    // 옛 판에서 맞았던 3 → 새 정답 4 → 틀림
+    expect(rejudgeFirstAnswer(true, 3, face(3), face(4))).toBe(false);
+    // 정답이 같으면 저장된 판정 그대로
+    expect(rejudgeFirstAnswer(false, 4, face(3), face(3))).toBe(false);
+    // 발문 · 보기 · 발문 그림이 바뀌었으면 옛 판의 판정 그대로
+    expect(
+      rejudgeFirstAnswer(false, 4, face(3), face(4, { stemKo: "고친 발문" })),
+    ).toBe(false);
+    expect(
+      rejudgeFirstAnswer(
+        false,
+        4,
+        face(3),
+        face(4, { choices: [{ kind: "text", text: "two" }] }),
+      ),
+    ).toBe(false);
+    expect(
+      rejudgeFirstAnswer(
+        false,
+        4,
+        face(3),
+        face(4, { stemImage: { key: "x" } }),
+      ),
+    ).toBe(false);
+    // 고른 답이 없거나(실전 안 고름) 판을 모르면 그대로
+    expect(rejudgeFirstAnswer(false, null, face(3), face(4))).toBe(false);
+    expect(rejudgeFirstAnswer(false, 4, undefined, face(4))).toBe(false);
+    expect(rejudgeFirstAnswer(false, 4, face(3), undefined)).toBe(false);
   });
 });

@@ -180,7 +180,12 @@ async function sitExam(studentId: string, choices: (number | null)[]) {
       continue;
     }
     tick(2);
-    e = await exam(studentId, e, { type: "answer", index, choice });
+    e = await exam(studentId, e, {
+      type: "answer",
+      index,
+      itemId: ITEMS[index]!,
+      choice,
+    });
     e = await exam(studentId, e, { type: "next", index });
   }
   return e;
@@ -211,11 +216,21 @@ describe("B1 · F2 · F3 «틀린 문항 연습»은 다시 듣기부터 · 시�
     examId = e.examId;
     e = await exam(SA, e, { type: "played", index: 0 });
     tick(2);
-    e = await exam(SA, e, { type: "answer", index: 0, choice: 1 });
+    e = await exam(SA, e, {
+      type: "answer",
+      index: 0,
+      itemId: ITEMS[0]!,
+      choice: 1,
+    });
     e = await exam(SA, e, { type: "next", index: 0 });
     e = await exam(SA, e, { type: "played", index: 1 });
     tick(2);
-    e = await exam(SA, e, { type: "answer", index: 1, choice: ANSWER[1] });
+    e = await exam(SA, e, {
+      type: "answer",
+      index: 1,
+      itemId: ITEMS[1]!,
+      choice: ANSWER[1],
+    });
     e = await exam(SA, e, { type: "next", index: 1 });
     e = await exam(SA, e, { type: "played", index: 2 });
     // 안 고른 채 «다음» — 음성 끝 + 10초 전에는 서버도 받지 않는다(Hi-fi «고르기 전에는 단추가 잠겨 10초»)
@@ -241,7 +256,12 @@ describe("B1 · F2 · F3 «틀린 문항 연습»은 다시 듣기부터 · 시�
     expect(before.finished).toBe(false);
     // 쓰는 요청이 오면 그때 시각으로 닫아 적는다(끝났으니 FINISHED 와 새 상태)
     const error = await rejects(
-      exam(SA, read[0]!, { type: "answer", index: 2, choice: 1 }),
+      exam(SA, read[0]!, {
+        type: "answer",
+        index: 2,
+        itemId: ITEMS[2]!,
+        choice: 1,
+      }),
       409,
       "FINISHED",
     );
@@ -902,17 +922,17 @@ describe("판 번호 — 판 · 실전은 연 때의 세트 판으로 읽는다(
     tick(60);
     let e = await service.startExam(session(SK), WIRE.setId);
     expect(await versionOf("exam", e.examId)).toBe(2);
-    expect(e.item?.stemKo).toBe("1번 발문 2판");
+    expect(e.step?.items[0]?.stemKo).toBe("1번 발문 2판");
     expect(catalog.publish(edited("1번 발문 3판"))).toBe(3);
     e = await service.getExam(session(SK), e.examId);
-    expect(e.item?.stemKo).toBe("1번 발문 2판");
+    expect(e.step?.items[0]?.stemKo).toBe("1번 발문 2판");
     e = await exam(SK, e, { type: "played", index: 0 });
-    expect(e.item?.stemKo).toBe("1번 발문 2판");
+    expect(e.step?.items[0]?.stemKo).toBe("1번 발문 2판");
     // 새 실전은 지금 판(3)
     tick(600);
     const next = await service.startExam(session(SK), WIRE.setId);
     expect(next.examId).not.toBe(e.examId);
     expect(await versionOf("exam", next.examId)).toBe(3);
-    expect(next.item?.stemKo).toBe("1번 발문 3판");
+    expect(next.step?.items[0]?.stemKo).toBe("1번 발문 3판");
   });
 });

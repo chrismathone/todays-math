@@ -33,9 +33,12 @@ export interface AnswerAttempt {
   kind: FirstAnswerKind;
   /** 판 id(연습 판 · 실전) */
   sourceId: string;
-  /** 판을 시작한 시각 */
-  startedAt: string;
-  /** 판을 시작한 학원 날짜 */
+  /**
+   * 첫 답을 고른 시각(검토 2차 B5) — 연습 판은 처음 고른 때, 실전은 그 걸음이 넘어간 때(답이 정해진 때). 판을 연 때가
+   * 아니다 — 먼저 열어만 둔 판에서 나중에 고른 답이 첫 답이 되지 않게
+   */
+  answeredAt: string;
+  /** 첫 답을 고른 학원 날짜 */
   date: string;
   /** 처음 고른 답이 맞았나 — 아직 안 골랐으면 null */
   correct: boolean | null;
@@ -60,7 +63,7 @@ export interface FirstTryMark {
 }
 
 /**
- * 문항마다 첫 답 — 시작이 가장 이른 판 가운데 답을 고른 것의 처음 고른 답(원장님 2026-12-11 «처음 푼 때로»).
+ * 문항마다 첫 답 — 가장 먼저 고른 답(원장님 2026-12-11 «처음 푼 때로» · 검토 2차 B5 «처음 = 답을 고른 때»).
  * 같은 시각이면 판 id 차례(결정적으로).
  */
 export function firstAnswers(
@@ -71,7 +74,7 @@ export function firstAnswers(
     .filter((a) => a.correct !== null)
     .sort(
       (a, b) =>
-        Date.parse(a.startedAt) - Date.parse(b.startedAt) ||
+        Date.parse(a.answeredAt) - Date.parse(b.answeredAt) ||
         a.sourceId.localeCompare(b.sourceId),
     );
   for (const a of sorted)
@@ -85,21 +88,61 @@ export function firstAnswers(
   return out;
 }
 
-/** 실전 한 판의 문항마다 — 넘어간 문항만 답이 정해졌다(안 고른 것은 틀림). 지금 문항 · 남은 문항은 아직(null) */
+/**
+ * 실전 한 판의 문항마다 — 넘어간 걸음의 문항만 답이 정해졌다(안 고른 것은 틀림). 지금 걸음 · 남은 걸음은 아직(null).
+ * 답을 고른 때는 그 걸음이 넘어간 때(다음 걸음이 보인 때 · 끝난 때)다 — 그때까지는 답을 바꿀 수 있다.
+ * `dateOf` — 그 시각의 학원 날짜(부르는 쪽이 준다).
+ */
 export function examAttempts(
   examId: string,
   state: ExamState,
-  date: string,
+  dateOf: (iso: string) => string,
 ): AnswerAttempt[] {
-  const passed = state.finishedAt ? state.items.length : state.current;
-  return state.items.map((item, i) => ({
-    itemId: item.itemId,
-    kind: "exam" as const,
-    sourceId: examId,
-    startedAt: state.startedAt,
-    date,
-    correct: i < passed ? state.entries[i]!.choice === item.answer : null,
-  }));
+  const closedAt = new Map<number, string>();
+  state.steps.forEach((step, s) => {
+    const closed =
+      s < state.current
+        ? (state.steps[s + 1]?.shownAt ?? state.finishedAt)
+        : null;
+    if (closed) for (const i of step.items) closedAt.set(i, closed);
+  });
+  return state.items.map((item, i) => {
+    const at = closedAt.get(i) ?? null;
+    return {
+      itemId: item.itemId,
+      kind: "exam" as const,
+      sourceId: examId,
+      answeredAt: at ?? state.startedAt,
+      date: dateOf(at ?? state.startedAt),
+      correct: at ? state.entries[i]!.choice === item.answer : null,
+    };
+  });
+}
+
+/**
+ * 판이 오른 뒤의 첫 답 판정(검토 2차 S9 — 리드 결정 · 원장님 위임). 그 문항의 **정답만** 고쳐졌으면(발문 · 발문 그림 ·
+ * 보기가 같으면) 고른 답을 지금 판의 정답으로 다시 본다 — 맞게 고른 학생이 틀림으로 남지 않게. 발문이나 보기가 바뀌었으면
+ * 그 판의 판정 그대로. 어느 판인지 모르거나(옛 판이 없다) 고른 답이 없으면 그대로.
+ */
+export function rejudgeFirstAnswer(
+  stored: boolean,
+  choice: number | null,
+  answeredOn: QuestionFace | undefined,
+  current: QuestionFace | undefined,
+): boolean {
+  if (choice === null || !answeredOn || !current) return stored;
+  if (answeredOn.answer === current.answer) return stored;
+  const face = (q: QuestionFace) =>
+    JSON.stringify([q.stemKo, q.stemImage ?? null, q.choices]);
+  if (face(answeredOn) !== face(current)) return stored;
+  return choice === current.answer;
+}
+/** 판정에 쓰는 문항의 겉 — 발문 · 발문 그림 · 보기 · 정답 */
+export interface QuestionFace {
+  stemKo: string;
+  stemImage?: unknown;
+  choices: unknown;
+  answer: number;
 }
 
 export function dayMark(

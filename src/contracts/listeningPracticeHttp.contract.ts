@@ -9,6 +9,7 @@ import { z } from "zod";
 import {
   listeningPracticeGradeSchema,
   listeningPracticeSetKindSchema,
+  type ListeningPracticeGrade,
 } from "./listeningPractice.contract";
 import { listeningQuestionTypeSchema } from "./englishListeningMetadata.contract";
 
@@ -56,6 +57,17 @@ export const practiceHomeworkStartSchema = z.discriminatedUnion("mode", [
  * 요일 · 하루 문항 수 · 기간 · 난이도 · 받아쓰기(없음 · 전부 · 틀린 것만)와 형(교사가 정한다) · 합격선 · 미달이면 다시 ·
  * 네 회차를 다 돌면. 쉬는 날 달력은 없다(요일과 기간으로만).
  */
+/**
+ * 다시 듣기 넘어가기(원장님 2026-12-11) — 시험(숙제)을 만들 때 고르는 옵션. `manual` = 한 문장 끝나면 멈춤 · [다시 재생] ·
+ * [다음] · `auto` = 0.8초 쉬고 다음 문장, 끝까지. 안 주면 서버가 시험 종류의 기본값(전국 영어듣기능력평가 = `manual` ·
+ * `src/lib/english/listening/practice/playback.ts`)을 채워 **저장**한다.
+ */
+export const PRACTICE_RELISTEN_ADVANCES = ["manual", "auto"] as const;
+export const practiceRelistenAdvanceSchema = z.enum(PRACTICE_RELISTEN_ADVANCES);
+export type PracticeRelistenAdvance = z.infer<
+  typeof practiceRelistenAdvanceSchema
+>;
+
 export const listeningPracticeHomeworkSettingsSchema = z
   .strictObject({
     start: practiceHomeworkStartSchema,
@@ -77,6 +89,8 @@ export const listeningPracticeHomeworkSettingsSchema = z
     /** 합격선 미달이면 그 문항 받아쓰기를 다시(Wire A 의 기본은 켬) · 끄면 «미달»로 넘긴다 */
     retryBelowPass: z.boolean().default(true),
     afterRounds: practiceAfterRoundsSchema.default("nextLevel"),
+    /** 다시 듣기 넘어가기 — 안 주면 종류 기본값을 서버가 채워 저장(옛 숙제는 읽을 때 기본값) */
+    relistenAdvance: practiceRelistenAdvanceSchema.optional(),
   })
   .refine((s) => s.startDate <= s.endDate, {
     path: ["endDate"],
@@ -174,18 +188,30 @@ export const practiceRunCommandSchema = z.strictObject({
 });
 
 export const practiceExamStartSchema = z.strictObject({ setId: z.uuid() });
-/** 화면이 보이던 문항(`current`) — 서버가 시각으로 넘겼으면 409 `MOVED_ON` 과 새 상태 */
+/**
+ * 화면이 보이던 **걸음**(`current`) — 서버가 시각으로 넘겼으면 409 `MOVED_ON` 과 새 상태. 걸음은 문항 하나 또는
+ * 한 담화를 같이 쓰는 묶음(고2 · 고3 19 · 20번 — 한 화면에 물음 둘 · 원장님 2026-12-11)
+ */
 const examIndex = z.number().int().min(0).max(199);
 export const practiceExamEventSchema = z.discriminatedUnion("type", [
-  /** 재생을 시작했다 — 문항마다 한 번(두 번째는 409 `ALREADY_PLAYED`) */
+  /** 재생을 시작했다 — 걸음마다 한 번(두 번째는 409 `ALREADY_PLAYED`) */
   z.strictObject({ type: z.literal("played"), index: examIndex }),
   z.strictObject({ type: z.literal("audioEnded"), index: examIndex }),
+  /** 그 걸음의 한 물음에 답한다 — `itemId` 가 그 걸음의 문항이 아니면 400 `INVALID` */
   z.strictObject({
     type: z.literal("answer"),
     index: examIndex,
+    itemId: z.uuid(),
     choice: z.number().int().min(1).max(5),
   }),
-  /** 다음 문항으로 — 답을 골랐으면 언제든 · 안 골랐으면 음성 끝 + 10초(마감) 뒤에만(그 전은 409 `NOT_YET`) */
+  /**
+   * 다음 걸음으로 — 걸음의 물음을 다 골랐으면 언제든. 안 골랐으면(검토 2차 F7 · 화면 갈래가 보낼 때):
+   *  - 서버는 «마감 − 1초»부터 받는다. 마감 = (음성 끝 알림 또는 서버 시각 «재생 + 담화 길이» 가운데 이른 것) + 10초 —
+   *    음성 끝 알림이 늦거나 빠져도 서버 시각으로 열린다. 위 끝은 없다(시각으로 이미 넘어간 걸음의 «다음»은 상태 그대로 200).
+   *  - 그 전이면 409 `NOT_YET` — `detail.remainingMs`(열리기까지 남은 ms) · `detail.exam`(새 상태). 화면은 남은 ms 뒤 다시 보낸다.
+   *  - 재생이 늦어도 걸음은 «보인 때 + 10초 + 담화 길이 + 10초»에 닫힌다 — 보이고 10초 넘게 재생이 늦으면 답할 10초가 줄고,
+   *    20초 넘게 늦으면(버퍼링) 소리가 아직 나는 중에 닫힌다(검토 2차 S11 — 화면은 재생이 늦으면 그 사실을 알린다).
+   */
   z.strictObject({ type: z.literal("next"), index: examIndex }),
 ]);
 export const practiceExamCommandSchema = z.strictObject({
@@ -195,7 +221,8 @@ export const practiceExamCommandSchema = z.strictObject({
 
 /**
  * 학생 리포트(A4)의 기간 — 둘 다 주거나 둘 다 뺀다(한쪽만은 400 · 검토 S6). 빼면 **지난달**(학원 날짜 — KST 1일 0시가
- * 경계 · 1월이면 전해 12월 · 원장님 2026-12-11 «월 1회 인쇄»). 검사표의 기본(이번 달)과 다르다. `homeworkId` 를 주면 그 숙제만
+ * 경계 · 1월이면 전해 12월 · 원장님 2026-12-11 «월 1회 인쇄»). 검사표의 기본(이번 달)과 다르다. `homeworkId` 를 주면 그 숙제만 —
+ * 기간 없이 숙제만 주면 그 숙제의 기간(시작날 ~ 끝날 · 검토 2차 S12). 남의 숙제 · 없는 숙제는 404.
  */
 export const practiceStudentReportQuerySchema = z
   .strictObject({
@@ -254,4 +281,23 @@ export interface PracticeStudentRecords {
       { total: number; done: number; firstTryCorrect: number }
     >;
   }[];
+}
+
+/**
+ * 학생 — 회차 하나의 문항 차례(`GET sets/{setId}` · 학생 화면 갈래 2026-12-11). 정답 · 대본 · 발문은 싣지 않는다.
+ * `steps` 는 실전의 걸음(한 담화 두 물음 — 고2 · 고3 19 · 20 — 은 한 걸음에 둘). 없는 회차(열리지 않은 세트)는 404.
+ */
+export interface PracticeSetOutline {
+  setId: string;
+  grade: string;
+  year: number;
+  round: number;
+  kind: string;
+  items: { itemId: string; number: number; type: string }[];
+  steps: { itemIds: string[] }[];
+}
+
+/** 학생 — 나(`GET me`). `grade` = 학생 표의 학교급 · 학년을 연습 학년으로(중1 ~ 고3 밖이거나 비었으면 null) */
+export interface PracticeMe {
+  grade: ListeningPracticeGrade | null;
 }
