@@ -48,8 +48,11 @@ const alignModule =
 const parseNationalListeningScript =
   scriptModule.parseNationalListeningScript ??
   scriptModule.default!.parseNationalListeningScript;
-const { alignScriptToWords, normalizeListeningTokens } =
-  alignModule.alignScriptToWords ? alignModule : alignModule.default!;
+const alignScriptToWords =
+  alignModule.alignScriptToWords ?? alignModule.default!.alignScriptToWords;
+const normalizeListeningTokens =
+  alignModule.normalizeListeningTokens ??
+  alignModule.default!.normalizeListeningTokens;
 
 const options = args();
 const round = String(options.round ?? "");

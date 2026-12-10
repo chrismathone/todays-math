@@ -23,6 +23,10 @@ import {
   listeningFixtureIds,
   listeningFixtureNow,
 } from "@/mocks/englishListeningFixture";
+import {
+  d166NationalSource,
+  d166QuestionMetadata,
+} from "@/lib/english/listening/d166Source";
 
 const pdf = vi.hoisted(() => ({
   questions: vi.fn(),
@@ -398,6 +402,89 @@ describe("ListeningAssessmentImport", () => {
     ).toHaveAttribute("aria-expanded", "false");
     expect(onState).toHaveBeenLastCalledWith(false, false);
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:assessment-audio");
+  });
+
+  it("registers a D-166 national round with the approval record on the source and every question", async () => {
+    const server = serverFixture();
+    const { onImported } = openForm();
+    expect(screen.getByLabelText("시험 종류")).toHaveValue("other");
+    fireEvent.change(screen.getByLabelText("시험 종류"), {
+      target: { value: "national_listening" },
+    });
+    expect(screen.getByLabelText("출제 기관")).toHaveValue("시·도교육청");
+    expect(screen.getByLabelText("출제 기관")).toHaveAttribute("readonly");
+    expect(
+      screen.queryByRole("option", { name: /모의고사/ }),
+    ).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("제목", { exact: true }), {
+      target: { value: "2026 2회 중2 전국 영어듣기능력평가" },
+    });
+    fireEvent.change(screen.getByLabelText("학년", { exact: true }), {
+      target: { value: "중2" },
+    });
+    fireEvent.change(screen.getByLabelText("연도"), {
+      target: { value: "2026" },
+    });
+    fireEvent.change(screen.getByLabelText("회차"), {
+      target: { value: "2" },
+    });
+    fireEvent.change(screen.getByLabelText("출처·사용 근거"), {
+      target: { value: "D-166 원장님 승인(2026-12-10)" },
+    });
+    chooseFile("음원 MP3·WAV", "audio.mp3", "audio/mpeg");
+    chooseFile("문제지 PDF", "question.pdf", "application/pdf");
+    fireEvent.click(screen.getByRole("button", { name: "문항 읽기" }));
+    await screen.findByText(/2문항을 읽었습니다/);
+    expect(screen.getAllByText("회차 전체 원본 음원")).toHaveLength(1);
+    expect(
+      screen.queryByLabelText(/전체 음원 (시작|끝)/),
+    ).not.toBeInTheDocument();
+    confirmRights();
+    register();
+    await waitFor(() => expect(onImported).toHaveBeenCalledOnce());
+    const round = { level: "중2", year: 2026, round: 2, month: null };
+    const create = listeningCreateSetSchema.parse(server.calls("POST")[0].body);
+    expect(create.source).toEqual(
+      d166NationalSource({ ...round, originalFilename: "question.pdf" }),
+    );
+    const patch = listeningUpdateSetSchema.parse(server.calls("PATCH")[0].body);
+    expect(patch.groups[0].questions.map((q) => q.metadata)).toEqual(
+      [1, 2].map((sourceNumber) =>
+        d166QuestionMetadata({ ...round, sourceNumber }),
+      ),
+    );
+  });
+
+  it("refuses a national round outside D-166 before any request", async () => {
+    const server = serverFixture();
+    openForm();
+    fireEvent.change(screen.getByLabelText("시험 종류"), {
+      target: { value: "national_listening" },
+    });
+    fireEvent.change(screen.getByLabelText("제목", { exact: true }), {
+      target: { value: "2024 중2 전국" },
+    });
+    fireEvent.change(screen.getByLabelText("연도"), {
+      target: { value: "2024" },
+    });
+    fireEvent.change(screen.getByLabelText("출처·사용 근거"), {
+      target: { value: "범위 밖" },
+    });
+    chooseFile("음원 MP3·WAV", "audio.mp3", "audio/mpeg");
+    chooseFile("문제지 PDF", "question.pdf", "application/pdf");
+    fireEvent.click(screen.getByRole("button", { name: "문항 읽기" }));
+    await screen.findByText(/2문항을 읽었습니다/);
+    confirmRights();
+    // 숫자 칸의 범위(2025 ~ 2026)가 먼저 막는다 — 그 제약을 건너뛴 제출도 화면이 막는지 본다.
+    expect(screen.getByLabelText("연도")).toHaveAttribute("min", "2025");
+    expect(screen.getByLabelText("회차")).toHaveAttribute("max", "2");
+    fireEvent.submit(
+      screen.getByRole("button", { name: "듣기은행에 등록" }).closest("form")!,
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "2025 · 2026년 1 · 2회만",
+    );
+    expect(server.requests).toEqual([]);
   });
 
   it("imports own listening with the 30-question bound and leaves absent answers undecided", async () => {
