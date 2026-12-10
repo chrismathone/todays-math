@@ -6,7 +6,8 @@
  * 화면이 하는 일은 둘뿐이다 — 걸음이 바뀔 때 `begin(step, round)`, 일이 일어날 때 `record({ type, … })`. 나가기 단추는 `exit()`.
  * 꽂을 자리(사건 → 화면 부품 · 콜백)는 보고서 `docs/planning/tracks/reports/listening-practice-20261210/signals.md` §5 표.
  * 훅이 스스로 적는 것: 판 화면 열기(`open` — 새로 고침 · 이어 하기) · 기기(`device`) · 입력 수단(`input`) · 화면 이탈 · 창 초점 ·
- * 떠남(`pagehide`). 화면이 가려지면(폰에서 앱 바꾸기) 모은 것을 beacon 으로 먼저 보낸다.
+ * 떠남(`pagehide`). 화면이 가려지면(폰에서 앱 바꾸기) 모은 것을 beacon 으로 먼저 보낸다. 떠난 화면이 뒤로 가기 캐시에서
+ * 살아나면(`pageshow` 의 `persisted`) 새 화면으로 다시 연다(`open` back_forward · 이어 하기 — 검토 S4).
  *
  * 🔴 키 하나마다 네트워크를 쓰지 않는다(`signalRecorder.ts`). `record` 는 배열에 넣고 크기만 더한다.
  * 🔴 학생 화면을 느리게 하지 않는다 — 보내기는 기다리지 않고(`void`), 실패는 화면에 알리지 않는다(기록에만 `netFail`).
@@ -106,14 +107,20 @@ export function usePracticeSignals(
     });
     recorder.current = r;
     const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
-    r.record({ type: "open", nav: navigationType(), resume });
-    r.record({
-      type: "device",
-      w: Math.round(window.innerWidth),
-      h: Math.round(window.innerHeight),
-      touch: coarse,
-      kind: deviceKindOf(window.innerWidth, window.innerHeight, coarse),
-    });
+    const opened = (
+      nav: "navigate" | "reload" | "back_forward" | "other",
+      resumed: boolean,
+    ) => {
+      r.record({ type: "open", nav, resume: resumed });
+      r.record({
+        type: "device",
+        w: Math.round(window.innerWidth),
+        h: Math.round(window.innerHeight),
+        touch: coarse,
+        kind: deviceKindOf(window.innerWidth, window.innerHeight, coarse),
+      });
+    };
+    opened(navigationType(), resume);
     const seen = new Set<string>();
     const input = (
       via: "touch" | "mouse" | "pen" | "keyboard" | "softkeyboard",
@@ -143,7 +150,14 @@ export function usePracticeSignals(
     };
     const onBlur = () => r.record({ type: "blur" });
     const onFocus = () => r.record({ type: "focus" });
+    // 떠날 때는 늘 «떠남»을 적어 보낸다(캐시에 들어간 화면도 그대로 버려질 수 있다). 캐시에서 살아나면 새 화면으로 다시 연다.
     const onPageHide = () => r.leave("pagehide");
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      r.reopen();
+      seen.clear();
+      opened("back_forward", true);
+    };
     window.addEventListener("pointerdown", onPointer, {
       capture: true,
       passive: true,
@@ -153,6 +167,7 @@ export function usePracticeSignals(
     window.addEventListener("blur", onBlur);
     window.addEventListener("focus", onFocus);
     window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("pageshow", onPageShow);
     return () => {
       window.removeEventListener("pointerdown", onPointer, { capture: true });
       window.removeEventListener("keydown", onKey, { capture: true });
@@ -160,6 +175,7 @@ export function usePracticeSignals(
       window.removeEventListener("blur", onBlur);
       window.removeEventListener("focus", onFocus);
       window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("pageshow", onPageShow);
       // 화면 안에서 다음 판으로 — 남은 것을 보통으로 보낸다
       r.flush();
       if (recorder.current === r) recorder.current = null;

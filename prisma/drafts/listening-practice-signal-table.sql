@@ -8,11 +8,11 @@
 --       listeningPracticeSignalsStorage.test.ts 가 교사 읽기의 실제 질의로 색인을 타는지(EXPLAIN) · 디스크 크기를 잰다.
 --
 -- 🔴 지우지 않는다 — 원장님 2026-12-11 «누적해서 계속 쌓아가야함. db를 활용해서. 그래야 학원 데이터가 쌓이지».
---    보관 기간 · 지움 작업을 만들지 않는다. 보통 문항 판 하나 ≈ 9.3 KiB(표 + 색인 — 보고서 §3.3 실측).
+--    보관 기간 · 지움 작업을 만들지 않는다. 보통 문항 판 하나 ≈ 9.3 KiB(꾸러미 표 + 색인) + 결과 한 줄(보고서 §3.3 실측).
 --
 -- 한 줄 = 학생 화면이 보낸 꾸러미 하나(계약 `src/contracts/listeningPracticeSignals.contract.ts`). 꾸러미는 받은 그대로
--- 둔다 — 지표(첫 반응 · 머뭇거림 · 취약 낱말 …)는 따로 저장하지 않고 읽을 때마다 이 꾸러미에서 다시 계산한다
--- (`src/lib/english/listening/practice/signals/` — 규칙을 고치면 지난 판도 새 규칙으로 다시 나온다).
+-- 둔다 — 원 기록이 정본이다. 판마다의 계산 결과는 아래 결과 표에 규칙 판 번호와 함께 캐시로 둔다(검토 F6 · 리드 2026-12-11):
+-- 규칙(`src/lib/english/listening/practice/signals/` · `SIGNAL_RULES_VERSION`)을 고치면 지난 판도 꾸러미에서 새 규칙으로 다시 나온다.
 --
 -- 소유 범위: 판 표와 같은 결 — 학생 id 가 열쇠이고 owner_id · branch_id 는 그 판(또는 실전)의 것을 그대로 옮긴다.
 -- 교사가 볼 수 있는지는 판 표와 같이 학생 접근(`accessibleStudentsWhere`)으로 가른다.
@@ -38,7 +38,8 @@ CREATE TABLE IF NOT EXISTS english_listening_practice_signal (
   step varchar(10) NOT NULL CHECK (step IN ('page', 'listen', 'question', 'practice', 'dictation', 'exam')),
   round integer NOT NULL CHECK (round BETWEEN 0 AND 999),
   packet jsonb NOT NULL CHECK (jsonb_typeof(packet) = 'object'),
-  -- 받은 본문의 UTF-8 바이트 — 상한은 계약 PRACTICE_SIGNAL_PACKET_MAX_BYTES(60 KiB)와 같다
+  -- 받은 본문의 UTF-8 바이트 — 상한은 계약 PRACTICE_SIGNAL_PACKET_MAX_BYTES(60 KiB)와 같다. 판 하나의 합은
+  -- PRACTICE_SIGNAL_MAX_TARGET_BYTES(1 MiB — 검토 F7)까지 받는다(받기가 센다)
   bytes integer NOT NULL CHECK (bytes BETWEEN 1 AND 61440),
   -- 학생 기기의 벽시계(보낸 때) · 서버가 받은 때 — 둘의 차이가 시계 어긋남 + 망 지연
   sent_at timestamptz NOT NULL,
@@ -48,10 +49,11 @@ CREATE TABLE IF NOT EXISTS english_listening_practice_signal (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS english_listening_practice_signal_packet_key
   ON english_listening_practice_signal(student_id, packet_id);
+-- 판 · 실전 id 로 꾸러미를 읽는다. `bytes` 를 품어 받기의 상한 세기 · 결과가 맞는지 보는 합(수 · 바이트)을 색인만 읽고 낸다.
 CREATE INDEX IF NOT EXISTS english_listening_practice_signal_run_idx
-  ON english_listening_practice_signal(run_id, received_at) WHERE run_id IS NOT NULL;
+  ON english_listening_practice_signal(run_id, received_at) INCLUDE (bytes) WHERE run_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS english_listening_practice_signal_exam_idx
-  ON english_listening_practice_signal(exam_id, received_at) WHERE exam_id IS NOT NULL;
+  ON english_listening_practice_signal(exam_id, received_at) INCLUDE (bytes) WHERE exam_id IS NOT NULL;
 -- 🔴 원 기록은 지우지 않고 쌓는다(원장님 2026-12-11). 그래서 읽는 길에 없는 색인은 두지 않는다 — 꾸러미는 늘 판 · 실전 id 로
 --    읽고(위 둘), 학생 · 기간 · 세트는 판 · 실전 표에서 고른다(아래 둘 · 연습 표의 (학생, 세트, 시작 시각) 색인).
 -- 교사의 기간 읽기(세트 없이 «이 학생의 지난 30일»)는 판 · 실전 표를 (학생, 시작 시각)으로 좁혀야 한다 — 연습 표의 색인은
@@ -61,15 +63,44 @@ CREATE INDEX IF NOT EXISTS english_listening_practice_run_student_started_idx
 CREATE INDEX IF NOT EXISTS english_listening_practice_exam_student_started_idx
   ON english_listening_practice_exam(student_id, started_at);
 
+-- 판마다의 계산 결과(검토 F6 · 리드 2026-12-11 «판마다 계산 결과를 규칙 판 번호와 함께 저장하는 쪽을 지금 짓는다»).
+-- 🔴 캐시다 — 원 기록(위 표)이 정본. 판 · 실전마다 한 줄이고, 읽을 때 아래 넷이 하나라도 다르면 버리고 꾸러미에서 다시
+-- 계산해 갈아 끼운다: 규칙 판(`rules_version` = 코드의 SIGNAL_RULES_VERSION) · 판 상태의 판 번호(`revision` — 답이 바뀌면
+-- 오른다) · 꾸러미 수 · 바이트 합(꾸러미는 넣기만 하므로 새 꾸러미가 오면 둘이 바뀐다).
+-- 저장하지 않는 것: 세트 판을 못 읽고 낸 결과(세트가 돌아오면 제 값) · 아직 안 끝난 실전(시각이 걸음을 넘기면 판 번호 없이
+-- 답이 바뀐다). 학생 요약 · 취약 낱말 · 유형은 저장하지 않고 이 결과들에서 낸다(규칙 판이 바뀌어도 요약은 늘 새로).
+-- 반 읽기는 이 결과만 읽는다 — 반 20명 · 31일 · 하루 10판의 꾸러미(약 50 MB)를 매번 펴지 않는다.
+CREATE TABLE IF NOT EXISTS english_listening_practice_signal_result (
+  -- 판 또는 실전 id(둘 중 하나와 같다) — 한 줄의 열쇠
+  target_id uuid PRIMARY KEY,
+  run_id uuid NULL REFERENCES english_listening_practice_run(id) ON DELETE RESTRICT,
+  exam_id uuid NULL REFERENCES english_listening_practice_exam(id) ON DELETE RESTRICT,
+  student_id uuid NOT NULL REFERENCES student(id) ON DELETE RESTRICT,
+  set_id uuid NOT NULL,
+  rules_version integer NOT NULL CHECK (rules_version >= 1),
+  revision integer NOT NULL CHECK (revision >= 1),
+  packets integer NOT NULL CHECK (packets >= 0),
+  bytes integer NOT NULL CHECK (bytes >= 0),
+  -- `RunSignals` 또는 `ExamSignals` 그대로(signals/runSignals.ts · examSignals.ts)
+  result jsonb NOT NULL CHECK (jsonb_typeof(result) = 'object'),
+  computed_at timestamptz NOT NULL DEFAULT now(),
+  CHECK ((run_id IS NULL) <> (exam_id IS NULL)),
+  CHECK (target_id = COALESCE(run_id, exam_id))
+);
+
 -- RLS — 연습 표 초안과 같다: 켜고, 공개 역할(anon · authenticated)과 PUBLIC 의 권한을 걷는다. 앱은 표 주인 역할로 붙는다.
 DO $$
-DECLARE r text;
+DECLARE
+  r text;
+  t text;
 BEGIN
-  ALTER TABLE english_listening_practice_signal ENABLE ROW LEVEL SECURITY;
-  REVOKE ALL ON TABLE english_listening_practice_signal FROM PUBLIC;
-  FOREACH r IN ARRAY ARRAY['anon', 'authenticated'] LOOP
-    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN
-      EXECUTE format('REVOKE ALL ON TABLE english_listening_practice_signal FROM %I', r);
-    END IF;
+  FOREACH t IN ARRAY ARRAY['english_listening_practice_signal', 'english_listening_practice_signal_result'] LOOP
+    EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
+    EXECUTE format('REVOKE ALL ON TABLE %I FROM PUBLIC', t);
+    FOREACH r IN ARRAY ARRAY['anon', 'authenticated'] LOOP
+      IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN
+        EXECUTE format('REVOKE ALL ON TABLE %I FROM %I', t, r);
+      END IF;
+    END LOOP;
   END LOOP;
 END $$;

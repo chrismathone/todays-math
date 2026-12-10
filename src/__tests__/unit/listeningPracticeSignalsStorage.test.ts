@@ -22,6 +22,7 @@ import {
 } from "@/lib/english/listening/practice/service";
 import { createSignalService } from "@/lib/english/listening/practice/signals/service";
 import {
+  countSignals,
   findSignalTarget,
   insertSignal,
 } from "@/lib/english/listening/practice/signals/store";
@@ -244,7 +245,9 @@ afterAll(() => pg.close());
 async function capture(run: () => Promise<unknown>) {
   const seen: { sql: string; values: readonly unknown[] }[] = [];
   setHook(async (sql, values, next) => {
-    if (/english_listening_practice_(signal|run|exam)\b/.test(sql))
+    if (
+      /english_listening_practice_(signal|signal_result|run|exam)\b/.test(sql)
+    )
       seen.push({ sql, values: values ?? [] });
     return next(sql, values);
   });
@@ -267,6 +270,19 @@ async function plan(sql: string, values: readonly unknown[]) {
     await pg.exec("SET enable_seqscan = on");
   }
 }
+/**
+ * 색인만 읽고 끝나는가 — 운영의 자동 VACUUM 이 가시성 지도를 채운 뒤처럼(이 시험의 표는 막 넣어 지도가 비어 계획기가 비트맵을
+ * 고른다). 판 색인이 `bytes` 를 품지 않으면 여기서 «Index Only Scan» 이 나올 수 없다.
+ */
+async function indexOnlyPlan(sql: string, values: readonly unknown[]) {
+  await pg.exec("VACUUM english_listening_practice_signal");
+  await pg.exec("SET enable_bitmapscan = off");
+  try {
+    return await plan(sql, values);
+  } finally {
+    await pg.exec("SET enable_bitmapscan = on");
+  }
+}
 
 describe("(가) 오래 쌓여도 — 읽는 길이 색인을 탄다", () => {
   it("학생 기간 읽기 — 판 · 실전은 (학생, 시작 시각) · 꾸러미는 판 id 로", async () => {
@@ -282,9 +298,25 @@ describe("(가) 오래 쌓여도 — 읽는 길이 색인을 탄다", () => {
     const exams = seen.find((q) =>
       /FROM english_listening_practice_exam/.test(q.sql),
     )!;
-    const rows = seen.find((q) =>
-      /FROM english_listening_practice_signal s/.test(q.sql),
+    // 꾸러미 펴기 · 결과가 맞는지 보는 합(수 · 바이트) · 저장된 결과 — 셋 다 판 id 로(처음 읽기라 결과가 비어 꾸러미를 편다)
+    const rows = seen.find(
+      (q) =>
+        /FROM english_listening_practice_signal s/.test(q.sql) &&
+        q.sql.includes("s.packet"),
     )!;
+    const totals = seen.find((q) => /GROUP BY s\.run_id/.test(q.sql))!;
+    const results = seen.find((q) =>
+      /FROM english_listening_practice_signal_result r/.test(q.sql),
+    )!;
+    expect(await plan(totals.sql, totals.values)).toMatch(
+      /Index.*english_listening_practice_signal_run_idx/,
+    );
+    expect(await indexOnlyPlan(totals.sql, totals.values)).toMatch(
+      /Index Only Scan using english_listening_practice_signal_run_idx/,
+    );
+    expect(await plan(results.sql, results.values)).toMatch(
+      /Index.*english_listening_practice_signal_result_pkey/,
+    );
     expect(await plan(runs.sql, runs.values)).toMatch(
       /Index.*english_listening_practice_run_student_started_idx[\s\S]*Index Cond: \(\(student_id = ANY[\s\S]*started_at >=/,
     );
@@ -308,14 +340,25 @@ describe("(가) 오래 쌓여도 — 읽는 길이 색인을 탄다", () => {
       /Index.*english_listening_practice_run_student_(set|started)_idx[\s\S]*Index Cond: \(\(?student_id = ANY/,
     );
     expect(roundPlan).not.toMatch(/Seq Scan/);
-    const count = await capture(async () =>
+    // 받기 — 같은 꾸러미는 중복 열쇠로 먼저 거르고(세기 앞 · 검토 S3), 꾸러미 수 · 바이트 합은 판 색인만 읽는다(검토 F7)
+    const dup = await capture(async () =>
       expect(
         await signals.receive(session(S1), "run", runIds[0]!, stored[0]!, 100),
       ).toEqual({ stored: false, duplicate: true }),
     );
-    const counting = count.find((q) => /count\(\*\)/.test(q.sql))!;
-    expect(await plan(counting.sql, counting.values)).toMatch(
+    const known = dup.find((q) => q.sql.includes("s.packet_id = $2"))!;
+    expect(await plan(known.sql, known.values)).toMatch(
+      /Index.*english_listening_practice_signal_packet_key/,
+    );
+    expect(dup.some((q) => /count\(\*\)/.test(q.sql))).toBe(false);
+    const count = await capture(() =>
+      countSignals(db, { kind: "run", id: runIds[0]! }),
+    );
+    expect(await plan(count[0]!.sql, count[0]!.values)).toMatch(
       /Index.*english_listening_practice_signal_run_idx/,
+    );
+    expect(await indexOnlyPlan(count[0]!.sql, count[0]!.values)).toMatch(
+      /Index Only Scan using english_listening_practice_signal_run_idx/,
     );
   });
 
@@ -379,6 +422,32 @@ describe("(나) 디스크 크기 — 보통 판 하나", () => {
     expect(m!.packets).toBe(COPIES * typical.length);
     // 보통 판 하나가 디스크(표 + 색인)에서 차지하는 몫 — 잰 값(보고서 §3.3)에 넉넉한 여유. 색인 · 칸을 더해 크게 늘면 운다
     expect(perRun.total).toBeLessThan(16 * 1024);
+  });
+
+  it("판마다의 계산 결과 한 줄(검토 F6) — 꾸러미보다 훨씬 작다", async () => {
+    // (가)의 교사 읽기가 1번 학생의 판 결과를 채웠다(읽으며 채움)
+    const [r] = (
+      await pg.query<{
+        rows: number;
+        result_bytes: number;
+        total: number;
+      }>(
+        `SELECT count(*)::int AS rows, COALESCE(sum(pg_column_size(result)), 0)::int AS result_bytes,
+           pg_total_relation_size('english_listening_practice_signal_result')::int AS total
+         FROM english_listening_practice_signal_result`,
+      )
+    ).rows;
+    if (process.env.SIGNAL_SIZE_REPORT)
+      console.log(
+        JSON.stringify({
+          resultRows: r!.rows,
+          resultBytesPerRow: Math.round(r!.result_bytes / r!.rows),
+          totalPerRow: Math.round(r!.total / r!.rows),
+        }),
+      );
+    expect(r!.rows).toBeGreaterThan(0);
+    // 보통 판 하나의 결과 jsonb — 꾸러미(판 하나 ≈ 9 KiB)보다 작아야 반 읽기가 이 표만 읽는 뜻이 있다
+    expect(r!.result_bytes / r!.rows).toBeLessThan(6 * 1024);
   });
 
   it("큰 꾸러미(48 KiB 가까이)는 TOAST 가 눌러 담는다", async () => {

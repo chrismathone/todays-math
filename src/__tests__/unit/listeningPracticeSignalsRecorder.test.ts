@@ -16,7 +16,10 @@ import {
   PracticeSignalRecorder,
   type SendResult,
 } from "@/components/learn/english-listening/practice/signalRecorder";
-import { signalUrl } from "@/components/learn/english-listening/practice/usePracticeSignals";
+import {
+  browserSignalTransport,
+  signalUrl,
+} from "@/components/learn/english-listening/practice/usePracticeSignals";
 
 type Outcome = { result: SendResult; status: number };
 function harness(results: SendResult[] = [], hold?: () => Promise<Outcome>) {
@@ -262,5 +265,62 @@ describe("주소 · 기기", () => {
     expect(deviceKindOf(390, 844, true)).toBe("phone");
     expect(deviceKindOf(820, 1180, true)).toBe("tablet");
     expect(deviceKindOf(1280, 800, false)).toBe("pc");
+  });
+});
+
+describe("검토 반영 — S4 뒤로 가기 캐시 · R9 보통 보내기의 갈래", () => {
+  it("S4 — 떠난 뒤 다시 살아나면(bfcache) 새 화면으로 다시 적는다 · 차례는 0부터 · 앞 화면 꾸러미와 섞이지 않는다", async () => {
+    const h = harness();
+    h.recorder.record({ type: "blur" });
+    h.recorder.leave("pagehide");
+    const before = h.recorder.session;
+    h.recorder.record({ type: "focus" }); // 멈춘 동안은 적지 않는다
+    h.tick(60_000);
+    h.recorder.reopen();
+    expect(h.recorder.session).not.toBe(before);
+    h.recorder.record({ type: "open", nav: "back_forward", resume: true });
+    h.recorder.flush();
+    await settle();
+    const sent = h.parsed(h.posts.at(-1)!);
+    expect(sent).toMatchObject({ session: h.recorder.session, seq: 0 });
+    // 새 화면의 시각 원점은 다시 연 때
+    expect(sent.events).toEqual([
+      { type: "open", t: 0, nav: "back_forward", resume: true },
+    ]);
+    expect(
+      h.beacons.flatMap((b) => h.parsed(b).events.map((e) => e.type)),
+    ).toEqual(["blur", "leave"]);
+  });
+
+  it("R9 — 브라우저 보내기: 받으면 ok · 4xx 는 버림 · 5xx · 429 · 망 끊김은 다시", async () => {
+    const real = globalThis.fetch;
+    const answer = (status: number) => async () =>
+      new Response("{}", { status });
+    try {
+      const cases: [() => Promise<Response>, SendResult, number][] = [
+        [answer(200), "ok", 200],
+        [answer(404), "drop", 404],
+        [answer(409), "drop", 409],
+        [answer(413), "drop", 413],
+        [answer(429), "retry", 429],
+        [answer(503), "retry", 503],
+        [
+          async () => {
+            throw new TypeError("network");
+          },
+          "retry",
+          0,
+        ],
+      ];
+      for (const [reply, result, status] of cases) {
+        globalThis.fetch = reply as typeof fetch;
+        expect(await browserSignalTransport.post("/x", "{}")).toEqual({
+          result,
+          status,
+        });
+      }
+    } finally {
+      globalThis.fetch = real;
+    }
   });
 });

@@ -34,6 +34,12 @@ export const PRACTICE_SIGNAL_MAX_EVENTS = 2_000;
 export const PRACTICE_SIGNAL_LATE_MS = 5 * 60_000;
 /** 한 판(문항 판 · 실전)에 받는 꾸러미 수 상한 — 정상 판은 수십 개(보고서 §3) */
 export const PRACTICE_SIGNAL_MAX_PACKETS = 1_000;
+/**
+ * 한 판(문항 판 · 실전)에 받는 꾸러미 바이트 합 상한 — 보통 판(8 KB)의 100배 남짓. 수만으로는 1,000 × 60 KiB = 58.6 MiB 까지
+ * 찼다(검토 F7) — 원 기록은 지우지 않으므로(원장님 2026-12-11) 기록기 고장 하나가 판 하나를 그만큼 남기고 그 학생의 읽기마다
+ * 다시 편다. 넘는 꾸러미는 409 `SIGNAL_FULL`.
+ */
+export const PRACTICE_SIGNAL_MAX_TARGET_BYTES = 1024 * 1024;
 /** 상대 ms 의 위 끝 — 한 화면을 7일 넘게 열어 두지 않는다 */
 export const PRACTICE_SIGNAL_MAX_T = 7 * 24 * 3_600_000;
 
@@ -41,8 +47,9 @@ export const PRACTICE_SIGNAL_MAX_T = 7 * 24 * 3_600_000;
  * 걸음 — 꾸러미가 어느 걸음의 것인가. `round` 와 함께 쓴다.
  *  - `page` — 화면 자체(열기 · 기기 · 이탈 · 떠남). round 0
  *  - `listen` — 문항 듣기. round 1
- *  - `question` — 문제 풀기 n 번째(1 = 처음 · 2 = 다시 듣기 뒤 둘째 답 …)
- *  - `practice` — 틀린 뒤 문장별 다시 듣기 n 번째 라운드(1부터)
+ *  - `question` — 문제 풀기 n 번째(1 = 처음 · 2 = 다시 듣기 뒤 둘째 답 …). 서버 판 상태의 몇 번째 답과 같다 — 실전에서 틀린
+ *    문항을 이은 판은 실전의 답이 1 이라 2 부터(= 판 상태의 `wrongCount + 1`). 새로 고쳐도 같은 풀기는 같은 n.
+ *  - `practice` — 틀린 뒤 문장별 다시 듣기 n 번째 라운드(1부터 · 판 상태의 `practice.round`)
  *  - `dictation` — 받아쓰기 n 번째(1 = 처음 · 2 = 합격선 미달로 다시 …)
  *  - `exam` — 실전 걸음 번호(0부터 — 서버 실전 상태의 `current` 와 같다. 19 · 20 묶음은 한 걸음)
  */

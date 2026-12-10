@@ -3,6 +3,8 @@
  * 듣기평가 연습 신호의 계산(D-166 · listen-signals) — 손으로 지은 사건 열로 값이 맞는지 잰다.
  * 첫 반응(음수 따로) · 답 바꿈 · 확인까지 · 다시 듣기 머문 시간 · 받아쓰기 첫 키 · 틀린 글자(무엇을 무엇으로) · 지움 · 다시 재생 ·
  * 머뭇거림 문턱(초과) · 낱말 묶기 · 속도(뺀 값 · 넣은 값) · 화면 이탈 빼기 · 실전 묶음 차례 · 취약 낱말(학생 · 반) · 취약 유형.
+ * 🔴 답 · 맞음은 서버 판 상태(`state`)에서 온다 — 시험은 판 상태를 같이 준다(검토 F1 ~ F3 · 검토 반영 시험은
+ * `listeningPracticeSignalsReview.test.ts`).
  */
 import { describe, expect, it } from "vitest";
 import { HESITATION_MS } from "@/lib/english/listening/practice/signals/constants";
@@ -33,36 +35,46 @@ import {
 } from "../helpers/listeningPracticeSignals";
 
 const ITEM = itemContext(1, "reply", 2);
-const run = (rows: Parameters<typeof runSignals>[0]["rows"], extra = {}) =>
+type RunInput = Parameters<typeof runSignals>[0];
+/** 판 상태 — 고른 답(차례대로) · 판을 연 때의 정답 */
+const state = (
+  answers: number[] = [],
+  key = ITEM.answer,
+): RunInput["state"] => ({ answers, key, carried: false });
+const run = (rows: RunInput["rows"], extra: Partial<RunInput> = {}) =>
   runSignals({
     runId: nextUuid(),
     itemId: ITEM.itemId,
     finished: true,
     dictationForm: "advanced",
     item: ITEM,
+    state: state(),
     rows,
     ...extra,
   });
 
 describe("답 — 첫 반응 · 고른 차례 · 바꾼 횟수 · 확인까지", () => {
-  it("소리 끝 → 첫 고름 · 바꾼 횟수 둘 · 마지막 고름 → 확인 · 정답은 세트로", () => {
+  it("소리 끝 → 첫 고름 · 바꾼 횟수 둘 · 마지막 고름 → 확인 · 답 · 맞음은 판 상태로", () => {
     const sc = screen();
-    const r = run([
-      sc.packet("page", 0, [
-        { type: "open", t: 0, nav: "navigate", resume: false },
-        { type: "device", t: 1, w: 390, h: 844, touch: true, kind: "phone" },
-      ]),
-      sc.packet("listen", 1, [
-        { type: "play", t: 100, delay: 250 },
-        { type: "end", t: 30_100 },
-      ]),
-      sc.packet("question", 1, [
-        { type: "choose", t: 32_600, choice: 2 },
-        { type: "choose", t: 33_100, choice: 3 },
-        { type: "choose", t: 34_000, choice: 2 },
-        { type: "confirm", t: 35_000, choice: 2, ok: false },
-      ]),
-    ]);
+    const r = run(
+      [
+        sc.packet("page", 0, [
+          { type: "open", t: 0, nav: "navigate", resume: false },
+          { type: "device", t: 1, w: 390, h: 844, touch: true, kind: "phone" },
+        ]),
+        sc.packet("listen", 1, [
+          { type: "play", t: 100, delay: 250 },
+          { type: "end", t: 30_100 },
+        ]),
+        sc.packet("question", 1, [
+          { type: "choose", t: 32_600, choice: 2 },
+          { type: "choose", t: 33_100, choice: 3 },
+          { type: "choose", t: 34_000, choice: 2 },
+          { type: "confirm", t: 35_000, choice: 2, ok: false },
+        ]),
+      ],
+      { state: state([2]) },
+    );
     const first = r.tries[0]!;
     expect(first.reaction).toEqual({
       ms: 2_500,
@@ -77,7 +89,8 @@ describe("답 — 첫 반응 · 고른 차례 · 바꾼 횟수 · 확인까지",
     ]);
     expect(first.changes).toBe(2);
     expect(first.decide).toEqual({ ms: 1_000, excluded: false });
-    // 화면의 ok(false)보다 세트의 정답(2)이 먼저
+    // 화면의 ok(false)는 읽지 않는다 — 판 상태의 답(2)과 정답(2)
+    expect(first.answer).toBe(2);
     expect(first.correct).toBe(true);
     expect(r.firstAnswer).toBe(2);
     expect(r.firstCorrect).toBe(true);
@@ -88,7 +101,7 @@ describe("답 — 첫 반응 · 고른 차례 · 바꾼 횟수 · 확인까지",
     expect(r.page.devices).toEqual(["phone"]);
   });
 
-  it("소리 중에 고르면 음수로 따로(early) — 세트가 없으면 화면의 ok", () => {
+  it("소리 중에 고르면 음수로 따로(early) — 세트가 없어도 맞음은 판 상태의 정답으로 · 문맥 없음 표지", () => {
     const sc = screen();
     const r = run(
       [
@@ -99,27 +112,31 @@ describe("답 — 첫 반응 · 고른 차례 · 바꾼 횟수 · 확인까지",
           { type: "confirm", t: 31_000, choice: 4, ok: false },
         ]),
       ],
-      { item: null },
+      { item: null, state: state([4]) },
     );
     expect(r.tries[0]!.reaction).toMatchObject({ ms: -2_000, early: true });
     expect(r.tries[0]!.correct).toBe(false);
     expect(r.type).toBeNull();
+    expect(r.context).toBe("missing");
   });
 
   it("🔴 화면 이탈이 낀 반응은 값을 빼고 «뺐다»", () => {
     const sc = screen();
-    const r = run([
-      sc.packet("listen", 1, [
-        { type: "play", t: 0 },
-        { type: "end", t: 30_000 },
-      ]),
-      sc.packet("question", 1, [
-        { type: "hidden", t: 31_000 },
-        { type: "visible", t: 90_000 },
-        { type: "choose", t: 91_000, choice: 2 },
-        { type: "confirm", t: 92_000, choice: 2 },
-      ]),
-    ]);
+    const r = run(
+      [
+        sc.packet("listen", 1, [
+          { type: "play", t: 0 },
+          { type: "end", t: 30_000 },
+        ]),
+        sc.packet("question", 1, [
+          { type: "hidden", t: 31_000 },
+          { type: "visible", t: 90_000 },
+          { type: "choose", t: 91_000, choice: 2 },
+          { type: "confirm", t: 92_000, choice: 2 },
+        ]),
+      ],
+      { state: state([2]) },
+    );
     expect(r.tries[0]!.reaction).toEqual({
       ms: null,
       early: false,
@@ -141,36 +158,39 @@ describe("답 — 첫 반응 · 고른 차례 · 바꾼 횟수 · 확인까지",
 describe("틀린 뒤 — 다시 듣기 라운드 · 둘째 답", () => {
   it("문장별 재생 · 끝까지 · 끊음 · 머문 시간 · 해석 · 돌아가기까지 · 둘째 답의 반응은 돌아온 때부터", () => {
     const sc = screen();
-    const r = run([
-      sc.packet("listen", 1, [
-        { type: "play", t: 0 },
-        { type: "end", t: 30_000 },
-      ]),
-      sc.packet("question", 1, [
-        { type: "choose", t: 33_000, choice: 1 },
-        { type: "confirm", t: 35_000, choice: 1, ok: false },
-      ]),
-      sc.packet("practice", 1, [
-        { type: "sentence", t: 36_000, s: 0 },
-        { type: "play", t: 36_000, s: 0, auto: true },
-        { type: "end", t: 38_000, s: 0 },
-        { type: "sentence", t: 38_500, s: 1 },
-        { type: "play", t: 38_500, s: 1 },
-        { type: "stop", t: 39_000, s: 1, at: 500 },
-        { type: "play", t: 39_200, s: 1 },
-        { type: "end", t: 42_200, s: 1 },
-        { type: "translation", t: 42_300, on: true },
-        { type: "translation", t: 43_000, on: false },
-        { type: "sentence", t: 43_000, s: 2 },
-        { type: "play", t: 43_000, s: 2 },
-        { type: "end", t: 45_000, s: 2 },
-        { type: "back", t: 45_500 },
-      ]),
-      sc.packet("question", 2, [
-        { type: "choose", t: 46_700, choice: 2 },
-        { type: "confirm", t: 47_000, choice: 2, ok: true },
-      ]),
-    ]);
+    const r = run(
+      [
+        sc.packet("listen", 1, [
+          { type: "play", t: 0 },
+          { type: "end", t: 30_000 },
+        ]),
+        sc.packet("question", 1, [
+          { type: "choose", t: 33_000, choice: 1 },
+          { type: "confirm", t: 35_000, choice: 1, ok: false },
+        ]),
+        sc.packet("practice", 1, [
+          { type: "sentence", t: 36_000, s: 0 },
+          { type: "play", t: 36_000, s: 0, auto: true },
+          { type: "end", t: 38_000, s: 0 },
+          { type: "sentence", t: 38_500, s: 1 },
+          { type: "play", t: 38_500, s: 1 },
+          { type: "stop", t: 39_000, s: 1, at: 500 },
+          { type: "play", t: 39_200, s: 1 },
+          { type: "end", t: 42_200, s: 1 },
+          { type: "translation", t: 42_300, on: true },
+          { type: "translation", t: 43_000, on: false },
+          { type: "sentence", t: 43_000, s: 2 },
+          { type: "play", t: 43_000, s: 2 },
+          { type: "end", t: 45_000, s: 2 },
+          { type: "back", t: 45_500 },
+        ]),
+        sc.packet("question", 2, [
+          { type: "choose", t: 46_700, choice: 2 },
+          { type: "confirm", t: 47_000, choice: 2, ok: true },
+        ]),
+      ],
+      { state: state([1, 2]) },
+    );
     const round = r.practice[0]!;
     expect(round.toBack).toEqual({ ms: 10_500, excluded: false });
     expect(round.sentences).toEqual([
@@ -327,8 +347,10 @@ describe("받아쓰기 한 문장 — 키 · 머뭇거림 · 속도", () => {
       hesitations: 2,
       hesitationMs: 3_900,
       activeMs: 1_200,
+      speedLetters: 6,
       lpm: 300,
       skipped: false,
+      unreached: false,
     });
     expect(words[1]).toMatchObject({ wrong: 0, hesitations: 0, lpm: 300 });
   });
@@ -390,12 +412,12 @@ describe("받아쓰기 한 문장 — 키 · 머뭇거림 · 속도", () => {
     expect(d.firstKey).toEqual({ ms: -500, early: true, excluded: false });
     expect(d.enterStops).toBe(1);
     expect(d).toMatchObject({ skipped: true, skipVia: "enter", done: false });
-    // «Do» 는 다 쳤고 «you» 부터는 못 쳤다 — 넘긴 낱말은 만난 것으로 센다
-    expect(d.words.map((w) => [w.text, w.skipped])).toEqual([
-      ["do", false],
-      ["you", true],
-      ["like", true],
-      ["apples", true],
+    // «Do» 는 다 쳤고 커서는 «you» 에 멈췄다 — 넘긴 낱말은 거기 하나 · 뒤는 «닿지 않음»(만남이 아니다 · 검토 F5)
+    expect(d.words.map((w) => [w.text, w.skipped, w.unreached])).toEqual([
+      ["do", false, false],
+      ["you", true, false],
+      ["like", false, true],
+      ["apples", false, true],
     ]);
   });
 });
@@ -458,12 +480,23 @@ describe("실전 — 걸음 · 묶음(19 · 20) 안에서 고른 차례 · 잠�
     const i20 = itemContext(20, "inference", 3);
     const i1 = itemContext(1, "reply", 2);
     const sc = screen();
+    // 고름 · 맞음은 서버 실전 상태(entries)에서 — 시간이 넘긴 걸음의 안 고른 물음은 timedOut(검토 F3)
+    const fact = (
+      i: ReturnType<typeof itemContext>,
+      choice: number | null,
+      timedOut = false,
+    ) => ({
+      itemId: i.itemId,
+      type: i.type,
+      answer: i.answer,
+      choice,
+      timedOut,
+    });
     const e = examSignals({
       examId: nextUuid(),
       finished: true,
       timeUp: false,
-      steps: [[i19.itemId, i20.itemId], [i1.itemId]],
-      items: new Map([i19, i20, i1].map((i) => [i.itemId, i])),
+      steps: [[fact(i19, 1), fact(i20, 3)], [fact(i1, null, true)]],
       rows: [
         sc.packet("exam", 0, [
           { type: "shown", t: 0 },
@@ -502,7 +535,11 @@ describe("실전 — 걸음 · 묶음(19 · 20) 안에서 고른 차례 · 잠�
       windowLeftMs: 9_000,
     });
     expect(single!).toMatchObject({ next: "auto", lockedLeft: [6_500] });
-    expect(single!.items[0]).toMatchObject({ choice: null, correct: false });
+    expect(single!.items[0]).toMatchObject({
+      choice: null,
+      correct: null,
+      timedOut: true,
+    });
     expect(e).toMatchObject({
       autoNext: 1,
       unanswered: 1,
@@ -527,8 +564,10 @@ describe("취약 낱말 · 취약 유형", () => {
     hesitations: 0,
     hesitationMs: 0,
     activeMs: 800,
+    speedLetters: 4,
     lpm: 300,
     skipped: false,
+    unreached: false,
     ...over,
   });
 
@@ -554,6 +593,7 @@ describe("취약 낱말 · 취약 유형", () => {
         word("bought", { wrong: 2, letters: 6, hesitationMs: 3_000 }),
         word("apple"),
         word("never", { keys: 0 }), // 만나지 않았다
+        word("later", { keys: 0, unreached: true }), // 넘긴 문장에서 닿지 않았다 — 차례에 없다
       ],
       300,
     );
@@ -608,6 +648,7 @@ describe("취약 낱말 · 취약 유형", () => {
         finished: true,
         dictationForm: null,
         item: ctx,
+        state: { answers: [choice], key: answer, carried: false },
         rows: [
           sc.packet("listen", 1, [
             { type: "play", t: 0 },

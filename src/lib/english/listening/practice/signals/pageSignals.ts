@@ -23,7 +23,7 @@ export interface AudioSignals {
   /** 누름 → 소리 난 때(늦게 시작) — 중앙값과 재생마다의 값(기간 지표가 다시 모은다) */
   startDelay: MedianOf;
   startDelays: number[];
-  /** 소리가 실제로 난 시간의 합 */
+  /** 소리가 실제로 난 시간의 합 — 재생 구간(재생 · 이어 듣기 → 끝 · 멈춤 · 끊음 · 실패)에서 그 안의 버퍼링을 뺐다(검토 S1) */
   heardMs: number;
 }
 
@@ -70,6 +70,13 @@ export function audioSignals(
   const delays: number[] = [];
   for (const session of sessions) {
     let playing: number | null = null;
+    /** 지금 재생 구간 안에서 버퍼링으로 멈춘 ms — 구간을 닫을 때 뺀다(소리가 안 난 시간) */
+    let stalled = 0;
+    const close = (t: number) => {
+      if (playing !== null) heardMs += Math.max(0, t - playing - stalled);
+      playing = null;
+      stalled = 0;
+    };
     for (const x of session.events) {
       if (!pick(x)) continue;
       const e = x.e;
@@ -78,7 +85,7 @@ export function audioSignals(
           out.plays++;
           if (e.delay !== undefined) delays.push(e.delay);
           // 앞 구간이 끝 사건 없이 새 구간으로 넘어갔다(재생기가 앞을 멈췄다)
-          if (playing !== null) heardMs += x.t - playing;
+          close(x.t);
           playing = x.t;
           break;
         case "resume":
@@ -93,12 +100,12 @@ export function audioSignals(
           if (e.type === "stop") out.cuts++;
           if (e.type === "end") out.ends++;
           if (e.type === "audioFail") out.fails++;
-          if (playing !== null) heardMs += Math.max(0, x.t - playing);
-          playing = null;
+          close(x.t);
           break;
         case "stall":
           out.stalls++;
           out.stallMs += e.ms;
+          if (playing !== null) stalled += e.ms;
           break;
         default:
       }

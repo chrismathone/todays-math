@@ -9,6 +9,7 @@
  *    `netFail`(signal)을 적는다. 4xx(남의 판 · 끝난 판 · 너무 큼)는 다시 보내지 않는다.
  *  - 떠날 때는 아직 답을 못 받은 꾸러미와 남은 사건을 `sendBeacon` 으로 — 꾸러미마다 따로(브라우저가 64 KiB 까지만 싣는다 —
  *    꾸러미 상한 60 KiB).
+ *  - 떠난 화면이 뒤로 가기 캐시(bfcache)에서 살아나면 `reopen()` — 새 화면(session · 차례 0 · 시각 원점)으로 다시 적는다(검토 S4).
  * 🔴 이 파일은 학생 화면 쪽이라 `@/lib/english/**` 를 import 하지 않는다(영어 울타리) — 계약만.
  */
 import {
@@ -58,8 +59,8 @@ export interface SignalRecorderOptions {
 const ENVELOPE_BYTES = 320;
 
 export class PracticeSignalRecorder {
-  readonly session: string;
-  private readonly origin: number;
+  private sessionId: string;
+  private origin: number;
   private seq = 0;
   private step: PracticeSignalStep = "page";
   private round = 0;
@@ -72,8 +73,27 @@ export class PracticeSignalRecorder {
   dropped = 0;
 
   constructor(private readonly options: SignalRecorderOptions) {
-    this.session = options.newId();
+    this.sessionId = options.newId();
     this.origin = options.now();
+  }
+
+  /** 판 화면 한 번 — `t` 의 원점 */
+  get session(): string {
+    return this.sessionId;
+  }
+
+  /**
+   * 떠난 화면이 다시 살아났다(뒤로 가기 캐시) — 새 화면으로 다시 적는다. 앞 화면은 `leave` 로 닫혔으므로 거기 잇지 않는다
+   * (계산은 화면마다 원점이 다르다). 걸음은 그대로 — 화면이 `begin` 으로 다시 알린다.
+   */
+  reopen(): void {
+    this.sessionId = this.options.newId();
+    this.origin = this.options.now();
+    this.seq = 0;
+    this.lastT = 0;
+    this.buffer = [];
+    this.bytes = 0;
+    this.stopped = false;
   }
 
   private t(): number {
@@ -116,7 +136,7 @@ export class PracticeSignalRecorder {
     const packet: PracticeSignalPacketInput = {
       v: 1,
       packetId: id,
-      session: this.session,
+      session: this.sessionId,
       seq: this.seq++,
       step: this.step,
       round: this.round,

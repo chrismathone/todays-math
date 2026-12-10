@@ -5,13 +5,21 @@
  *  - 판 주인만(세션의 studentId — 요청의 학생 id 를 믿지 않는다). 남의 판 · 없는 판은 404.
  *  - 끝난 판도 `PRACTICE_SIGNAL_LATE_MS`(5분) 안에는 받는다(마지막 꾸러미 · 떠날 때 beacon). 그 뒤는 409 `SIGNAL_CLOSED`.
  *    실전은 시각으로 끝났어도(창을 닫아 아직 안 적힘) 메모리에서 닫아 본 끝난 때로 센다.
- *  - 같은 꾸러미 두 번은 한 번(같은 학생 · 같은 꾸러미 id) — 두 번째는 200 `duplicate`.
- *  - 판 하나에 꾸러미 `PRACTICE_SIGNAL_MAX_PACKETS` 개까지(그 뒤 409 `SIGNAL_FULL`).
+ *  - 같은 꾸러미 두 번은 한 번(같은 학생 · 같은 꾸러미 id) — 두 번째는 200 `duplicate`. 🔴 중복 확인이 세기 앞이다(검토 S3 —
+ *    상한에 닿은 판에 재시도 · beacon 이 와도 409 가 아니다).
+ *  - 판 하나에 꾸러미 `PRACTICE_SIGNAL_MAX_PACKETS` 개 · 바이트 합 `PRACTICE_SIGNAL_MAX_TARGET_BYTES` 까지(그 뒤 409
+ *    `SIGNAL_FULL` — 검토 F7). 세기 → 넣기는 한 거래가 아니다: 같은 판에 꾸러미가 동시에 오면 상한을 그 동시 수만큼 넘을 수
+ *    있다(기록기는 한 화면에서 차례로 보낸다 — 넘쳐도 꾸러미 몇 개). 같은 꾸러미의 경주는 표의 유일 열쇠가 막는다.
  *  - 문항 판에는 실전 걸음(`exam`)을, 실전에는 문항 걸음을 받지 않는다(400).
  * 읽기 🔴
  *  - 교사 관문 · 소유 범위는 연습 서버의 학생 리포트와 같다 — 학생은 `teacher.students([id], false)`(학생 접근 · 읽기),
  *    반은 그 반의 학생 가운데 이 교사가 볼 수 있는 학생만(하나도 없으면 404).
- *  - 지표는 저장하지 않고 꾸러미에서 매번 다시 계산한다(`runSignals` · `examSignals` · `summary`).
+ *  - 🔴 판마다의 계산 결과(`runSignals` · `examSignals`)를 규칙 판 번호와 함께 저장하고(검토 F6 · 리드 2026-12-11), 읽기는
+ *    그 결과에서 요약한다(`summary` — 요약은 저장하지 않는다). 결과는 캐시다 — 규칙 판 · 판 상태의 판 번호 · 꾸러미 수 · 바이트
+ *    합이 다르면 원 기록(꾸러미)에서 다시 계산해 갈아 끼운다. 세트 판을 못 읽은 판 · 아직 안 끝난 실전은 저장하지 않는다.
+ *  - 다시 계산할 때 꾸러미는 묶음(`SIGNAL_READ_CHUNK_BYTES`)마다 펴고 결과만 남긴다. 한 요청이 펴는 합(`SIGNAL_READ_MAX_BYTES`)을
+ *    넘으면 남은 판은 이번 응답에서 빼고 `pending` 으로 알린다(늘 하나는 나아간다 — 다음 읽기가 잇는다). 반 읽기는 학생을
+ *    하나씩 계산해 요약 · 낱말 값 · 유형만 남긴다.
  *  - 🔴 취약 낱말의 차례 값(`priority`)은 응답에서 걷는다 — 학생 점수로 보이지 않게(23번 문서 · 보고서 §4.4).
  */
 import { kstDateOf, kstMidnight } from "@/lib/kstDate";
@@ -19,6 +27,7 @@ import type { ScopeViewer } from "@/lib/ownerScope";
 import {
   PRACTICE_SIGNAL_LATE_MS,
   PRACTICE_SIGNAL_MAX_PACKETS,
+  PRACTICE_SIGNAL_MAX_TARGET_BYTES,
   type PracticeSignalPacket,
   type PracticeSignalReceipt,
 } from "@/contracts/listeningPracticeSignals.contract";
@@ -36,6 +45,9 @@ import {
 import {
   SIGNAL_CLASS_PERIOD_DAYS,
   SIGNAL_DEFAULT_PERIOD_DAYS,
+  SIGNAL_READ_CHUNK_BYTES,
+  SIGNAL_READ_MAX_BYTES,
+  SIGNAL_RULES_VERSION,
   SIGNAL_STUDENT_PERIOD_DAYS,
 } from "./constants";
 import { examSignals, type ExamSignals } from "./examSignals";
@@ -45,10 +57,11 @@ import {
   type SignalItemContext,
 } from "./runSignals";
 import {
-  classWeakWordRanking,
-  ownNetLpm,
+  classWeakTypes,
+  mergeClassWords,
+  ownWordLpm,
   studentSignalSummary,
-  weakTypes,
+  wordTotals,
   type ClassWeakWord,
   type StudentSignalSummary,
   type WeakWord,
@@ -57,9 +70,13 @@ import {
   countSignals,
   findSignalTarget,
   insertSignal,
+  saveSignalResults,
   signalExamsOf,
+  signalResultsOf,
   signalRowsOf,
   signalRunsOf,
+  signalStored,
+  signalTotalsOf,
   type SignalExamRow,
   type SignalRunRow,
   type StoredSignalRow,
@@ -77,6 +94,10 @@ export interface SignalServiceDeps {
   catalog: PracticeCatalog;
   now?: () => Date;
   newId?: () => string;
+  /** 계산 규칙의 판 번호(시험이 갈아 낀다 — 운영은 `SIGNAL_RULES_VERSION`) */
+  rulesVersion?: number;
+  /** 한 요청이 펴는 꾸러미 바이트(시험이 줄여 잰다) */
+  readBudget?: { chunkBytes: number; maxBytes: number };
 }
 
 /** 응답의 취약 낱말 — 차례 값을 걷었다 */
@@ -107,10 +128,35 @@ export interface SignalPeriodQuery {
   to?: string;
 }
 
+/** 이번 응답에서 뺀 판 · 실전(펴는 바이트 상한 — 다음 읽기가 잇는다) */
+export interface SignalPending {
+  runs: number;
+  exams: number;
+}
+
+type Owned<T> = T & { studentId: string; setId: string };
+interface Head {
+  id: string;
+  student_id: string;
+  set_id: string;
+  revision: number;
+}
+interface Budget {
+  spent: number;
+  chunkBytes: number;
+  maxBytes: number;
+}
+
 export function createSignalService(deps: SignalServiceDeps) {
   const { db, access, catalog } = deps;
   const now = () => (deps.now ?? (() => new Date()))();
   const newId = deps.newId ?? (() => crypto.randomUUID());
+  const rulesVersion = deps.rulesVersion ?? SIGNAL_RULES_VERSION;
+  const newBudget = (): Budget => ({
+    spent: 0,
+    chunkBytes: deps.readBudget?.chunkBytes ?? SIGNAL_READ_CHUNK_BYTES,
+    maxBytes: deps.readBudget?.maxBytes ?? SIGNAL_READ_MAX_BYTES,
+  });
 
   function period(query: SignalPeriodQuery, maxDays: number) {
     if ((query.from === undefined) !== (query.to === undefined))
@@ -128,7 +174,7 @@ export function createSignalService(deps: SignalServiceDeps) {
     };
   }
 
-  /** 세트 판 → 문항 문맥(정답 · 유형 · 문장). 판마다 한 번 읽는다 */
+  /** 세트 판 → 문항 문맥(유형 · 번호 · 문장). 판마다 한 번 읽는다 */
   function contexts() {
     const cache = new Map<string, Promise<Map<string, SignalItemContext>>>();
     return (setId: string, version: number) => {
@@ -159,6 +205,7 @@ export function createSignalService(deps: SignalServiceDeps) {
       return found;
     };
   }
+  type Contexts = ReturnType<typeof contexts>;
 
   const toRows = (rows: readonly StoredSignalRow[]): SignalPacketRow[] =>
     rows.map((r) => ({ packet: r.packet, receivedAt: r.received_at }));
@@ -172,66 +219,186 @@ export function createSignalService(deps: SignalServiceDeps) {
     return map;
   };
 
-  async function computeRuns(
-    runs: readonly SignalRunRow[],
-    context: ReturnType<typeof contexts>,
-  ): Promise<(RunSignals & { studentId: string; setId: string })[]> {
-    const rows = byTarget(
-      await signalRowsOf(
+  /**
+   * 판 · 실전마다의 결과 — 저장된 결과가 맞으면 그것, 아니면 꾸러미를 묶음마다 펴서 계산하고 저장(읽으며 채움). 펴는 바이트가
+   * 요청 상한을 넘으면 남은 판은 결과에서 빼고 `pending` 으로 센다.
+   */
+  async function resultsOf<H extends Head, R extends object>(
+    kind: "run" | "exam",
+    heads: readonly H[],
+    compute: (
+      head: H,
+      rows: SignalPacketRow[],
+    ) => Promise<{ result: R; cacheable: boolean }>,
+    budget: Budget,
+  ): Promise<{ results: Owned<R>[]; pending: number }> {
+    if (!heads.length) return { results: [], pending: 0 };
+    const ids = heads.map((h) => h.id);
+    const totals = await signalTotalsOf(db, kind, ids);
+    const stored = await signalResultsOf(db, ids, rulesVersion);
+    const found = new Map<string, R>();
+    const todo: { head: H; packets: number; bytes: number }[] = [];
+    for (const head of heads) {
+      const t = totals.get(head.id) ?? { packets: 0, bytes: 0 };
+      const hit = stored.get(head.id);
+      if (
+        hit &&
+        hit.revision === head.revision &&
+        hit.packets === t.packets &&
+        hit.bytes === t.bytes
+      )
+        found.set(head.id, hit.result as R);
+      else todo.push({ head, ...t });
+    }
+    // 묶음 — 바이트 합이 묶음 상한 안 · 요청 합 상한 안(앞에 편 것이 없으면 하나는 편다)
+    let pending = 0;
+    const chunks: (typeof todo)[] = [];
+    let current: typeof todo = [];
+    let currentBytes = 0;
+    for (const item of todo) {
+      if (
+        item.bytes > 0 &&
+        budget.spent > 0 &&
+        budget.spent + item.bytes > budget.maxBytes
+      ) {
+        pending++;
+        continue;
+      }
+      budget.spent += item.bytes;
+      if (current.length && currentBytes + item.bytes > budget.chunkBytes) {
+        chunks.push(current);
+        current = [];
+        currentBytes = 0;
+      }
+      current.push(item);
+      currentBytes += item.bytes;
+    }
+    if (current.length) chunks.push(current);
+    for (const chunk of chunks) {
+      const withPackets = chunk
+        .filter((c) => c.packets > 0)
+        .map((c) => c.head.id);
+      const rows = withPackets.length
+        ? byTarget(await signalRowsOf(db, kind, withPackets), kind)
+        : new Map<string, StoredSignalRow[]>();
+      const save: Parameters<typeof saveSignalResults>[2][number][] = [];
+      for (const { head, packets, bytes } of chunk) {
+        const { result, cacheable } = await compute(
+          head,
+          toRows(rows.get(head.id) ?? []),
+        );
+        found.set(head.id, result);
+        if (cacheable)
+          save.push({
+            targetId: head.id,
+            studentId: head.student_id,
+            setId: head.set_id,
+            revision: head.revision,
+            packets,
+            bytes,
+            result,
+          });
+      }
+      await saveSignalResults(
         db,
-        "run",
-        runs.map((r) => r.id),
-      ),
-      "run",
-    );
-    return Promise.all(
-      runs.map(async (r) => ({
-        ...runSignals({
-          runId: r.id,
-          itemId: r.item_id,
-          finished: r.finished_at !== null,
-          dictationForm: r.dictation_form,
-          item: (await context(r.set_id, r.set_version)).get(r.item_id) ?? null,
-          rows: toRows(rows.get(r.id) ?? []),
-        }),
-        studentId: r.student_id,
-        setId: r.set_id,
-      })),
-    );
+        kind,
+        save,
+        rulesVersion,
+        now().toISOString(),
+      );
+    }
+    return {
+      results: heads.flatMap((h) => {
+        const result = found.get(h.id);
+        return result
+          ? [{ ...result, studentId: h.student_id, setId: h.set_id }]
+          : [];
+      }),
+      pending,
+    };
   }
 
-  async function computeExams(
-    exams: readonly SignalExamRow[],
-    context: ReturnType<typeof contexts>,
-  ): Promise<(ExamSignals & { studentId: string; setId: string })[]> {
-    const rows = byTarget(
-      await signalRowsOf(
-        db,
-        "exam",
-        exams.map((e) => e.id),
-      ),
-      "exam",
+  const runResults = (
+    heads: readonly SignalRunRow[],
+    context: Contexts,
+    budget: Budget,
+  ) =>
+    resultsOf<SignalRunRow, RunSignals>(
+      "run",
+      heads,
+      async (r, rows) => {
+        const item =
+          (await context(r.set_id, r.set_version)).get(r.item_id) ?? null;
+        return {
+          result: runSignals({
+            runId: r.id,
+            itemId: r.item_id,
+            finished: r.finished_at !== null,
+            dictationForm: r.dictation_form,
+            item,
+            state: {
+              answers: (r.answers ?? []).map(Number),
+              key: Number(r.answer_key),
+              carried: r.carried,
+            },
+            rows,
+          }),
+          // 🔴 세트 판을 못 읽고 낸 결과는 저장하지 않는다 — 세트가 돌아오면 바로 제 값(검토 S2)
+          cacheable: item !== null,
+        };
+      },
+      budget,
     );
+
+  const examResults = (heads: readonly SignalExamRow[], budget: Budget) => {
     const at = now().toISOString();
-    return Promise.all(
-      exams.map(async (e) => {
+    return resultsOf<SignalExamRow, ExamSignals>(
+      "exam",
+      heads,
+      async (e, rows) => {
         const state = settleExam(e.state, at);
         return {
-          ...examSignals({
+          result: examSignals({
             examId: e.id,
             finished: state.finishedAt !== null,
             timeUp: state.finishedAt ? state.timeUp === true : null,
             steps: state.steps.map((step) =>
-              step.items.map((i) => state.items[i]!.itemId),
+              step.items.map((i) => ({
+                itemId: state.items[i]!.itemId,
+                type: state.items[i]!.type,
+                answer: state.items[i]!.answer,
+                choice: state.entries[i]!.choice,
+                timedOut: state.entries[i]!.timedOut,
+              })),
             ),
-            items: await context(e.set_id, e.set_version),
-            rows: toRows(rows.get(e.id) ?? []),
+            rows,
           }),
-          studentId: e.student_id,
-          setId: e.set_id,
+          // 안 끝난 실전은 시각이 걸음을 넘기면(판 번호 없이) 답이 바뀐다 — 끝난 것만 저장
+          cacheable: state.finishedAt !== null,
         };
-      }),
+      },
+      budget,
     );
+  };
+
+  /** 학생 한 명의 판 · 실전 결과(기간 또는 한 세트) */
+  async function studentResults(
+    studentId: string,
+    range: { from: string; to: string } | null,
+    setId: string | undefined,
+    context: Contexts,
+    budget: Budget,
+  ) {
+    const runHeads = await signalRunsOf(db, [studentId], range, setId);
+    const examHeads = await signalExamsOf(db, [studentId], range, setId);
+    const runs = await runResults(runHeads, context, budget);
+    const exams = await examResults(examHeads, budget);
+    return {
+      heads: runHeads.length + examHeads.length,
+      runs: runs.results,
+      exams: exams.results,
+      pending: { runs: runs.pending, exams: exams.pending },
+    };
   }
 
   return {
@@ -254,6 +421,9 @@ export function createSignalService(deps: SignalServiceDeps) {
       const target = await findSignalTarget(db, kind, targetId);
       if (!target || target.student_id !== me.studentId)
         throw practiceNotFound();
+      // 이미 받은 꾸러미(재시도 · 떠날 때 beacon)는 닫힘 · 상한보다 먼저 — 멱등(검토 S3)
+      if (await signalStored(db, target, packet.packetId))
+        return { stored: false, duplicate: true };
       const finishedAt =
         target.finished_at ??
         (target.state
@@ -268,7 +438,11 @@ export function createSignalService(deps: SignalServiceDeps) {
           "SIGNAL_CLOSED",
           "끝난 지 오래된 판입니다. 기록을 더 받지 않습니다.",
         );
-      if ((await countSignals(db, target)) >= PRACTICE_SIGNAL_MAX_PACKETS)
+      const count = await countSignals(db, target);
+      if (
+        count.packets >= PRACTICE_SIGNAL_MAX_PACKETS ||
+        count.bytes + bytes > PRACTICE_SIGNAL_MAX_TARGET_BYTES
+      )
         throw new PracticeError(
           409,
           "SIGNAL_FULL",
@@ -294,23 +468,25 @@ export function createSignalService(deps: SignalServiceDeps) {
       const [student] = await teacher.students([studentId], false);
       if (!student) throw practiceNotFound();
       const p = period(query, SIGNAL_STUDENT_PERIOD_DAYS);
-      const context = contexts();
-      const runs = await computeRuns(
-        await signalRunsOf(db, [studentId], p.range),
-        context,
-      );
-      const exams = await computeExams(
-        await signalExamsOf(db, [studentId], p.range),
-        context,
+      const mine = await studentResults(
+        studentId,
+        p.range,
+        undefined,
+        contexts(),
+        newBudget(),
       );
       return {
         student,
         period: { from: p.from, to: p.to },
-        summary: viewSummary(studentSignalSummary(runs, exams)),
+        pending: mine.pending,
+        summary: viewSummary(studentSignalSummary(mine.runs, mine.exams)),
       };
     },
 
-    /** 교사 — 반 전체(31일까지): 학생마다 지표 · 반의 취약 낱말 · 반의 취약 유형 */
+    /**
+     * 교사 — 반 전체(31일까지): 학생마다 지표 · 반의 취약 낱말 · 반의 취약 유형. 학생을 하나씩 계산해 요약 · 낱말 값 · 유형만
+     * 남긴다(판의 결과를 반 전체로 쌓지 않는다 — 검토 F6). 낱말 · 유형은 학생마다 같은 무게로 모은다(§4.3 · 검토 S5).
+     */
     async classSignals(
       userId: string,
       classId: string,
@@ -320,48 +496,51 @@ export function createSignalService(deps: SignalServiceDeps) {
       const students = await deps.classStudents(teacher.viewer, classId);
       if (!students.length) throw practiceNotFound();
       const p = period(query, SIGNAL_CLASS_PERIOD_DAYS);
-      const ids = students.map((s) => s.id);
       const context = contexts();
-      const runs = await computeRuns(
-        await signalRunsOf(db, ids, p.range),
-        context,
-      );
-      const exams = await computeExams(
-        await signalExamsOf(db, ids, p.range),
-        context,
-      );
-      const perStudent = students.map((student) => {
-        const mine = runs.filter((r) => r.studentId === student.id);
-        const myExams = exams.filter((e) => e.studentId === student.id);
-        return {
-          student,
-          runs: mine,
-          summary: studentSignalSummary(mine, myExams),
-        };
-      });
+      const budget = newBudget();
+      const pending: SignalPending = { runs: 0, exams: 0 };
+      const rows: {
+        student: { id: string; name: string };
+        summary: StudentSignalSummaryView;
+      }[] = [];
+      const words: ReturnType<typeof wordTotals>[] = [];
+      const types: StudentSignalSummary["weakTypes"][] = [];
+      for (const student of students) {
+        const mine = await studentResults(
+          student.id,
+          p.range,
+          undefined,
+          context,
+          budget,
+        );
+        pending.runs += mine.pending.runs;
+        pending.exams += mine.pending.exams;
+        const summary = studentSignalSummary(mine.runs, mine.exams);
+        rows.push({ student, summary: viewSummary(summary) });
+        const sentences = mine.runs.flatMap((r) => r.dictation);
+        words.push(
+          wordTotals(
+            sentences.flatMap((s) => s.words),
+            ownWordLpm(sentences),
+          ),
+        );
+        types.push(summary.weakTypes);
+      }
       return {
         period: { from: p.from, to: p.to },
-        students: perStudent.map(({ student, summary }) => ({
-          student,
-          summary: viewSummary(summary),
-        })),
+        pending,
+        students: rows,
         weakWords: viewWords(
-          classWeakWordRanking(
-            perStudent.map(({ student, runs: mine }) => {
-              const sentences = mine.flatMap((r) => r.dictation);
-              return {
-                studentId: student.id,
-                words: sentences.flatMap((s) => s.words),
-                ownLpm: ownNetLpm(sentences),
-              };
-            }),
-          ),
+          mergeClassWords(words),
         ) satisfies ClassWeakWordView[],
-        weakTypes: weakTypes(runs, exams),
+        weakTypes: classWeakTypes(types),
       };
     },
 
-    /** 교사 — 학생 한 명의 한 회차: 문항 판마다 · 실전마다 자세한 신호 */
+    /**
+     * 교사 — 학생 한 명의 한 회차: 문항 판마다 · 실전마다 자세한 신호. 세트를 목록에서 내렸어도 판이 있으면 읽는다(머리 없이 —
+     * 원 기록은 지우지 않는데 읽는 문만 닫히지 않게 · 검토 S6). 판도 세트도 없으면 404.
+     */
     async studentRoundSignals(
       userId: string,
       studentId: string,
@@ -371,28 +550,29 @@ export function createSignalService(deps: SignalServiceDeps) {
       const [student] = await teacher.students([studentId], false);
       if (!student) throw practiceNotFound();
       const set = await catalog.get(setId);
-      if (!set) throw practiceNotFound();
-      const context = contexts();
-      const runs = await computeRuns(
-        await signalRunsOf(db, [studentId], null, setId),
-        context,
+      const mine = await studentResults(
+        studentId,
+        null,
+        setId,
+        contexts(),
+        newBudget(),
       );
-      const exams = await computeExams(
-        await signalExamsOf(db, [studentId], null, setId),
-        context,
-      );
+      if (!set && !mine.heads) throw practiceNotFound();
       return {
         student,
-        set: {
-          setId: set.setId,
-          grade: set.grade,
-          year: set.year,
-          round: set.round,
-          kind: set.kind,
-        },
-        runs: runs.map((r) => without(r, "studentId", "setId")),
-        exams: exams.map((e) => without(e, "studentId", "setId")),
-        summary: viewSummary(studentSignalSummary(runs, exams)),
+        set: set
+          ? {
+              setId: set.setId,
+              grade: set.grade,
+              year: set.year,
+              round: set.round,
+              kind: set.kind,
+            }
+          : null,
+        pending: mine.pending,
+        runs: mine.runs.map((r) => without(r, "studentId", "setId")),
+        exams: mine.exams.map((e) => without(e, "studentId", "setId")),
+        summary: viewSummary(studentSignalSummary(mine.runs, mine.exams)),
       };
     },
   };
