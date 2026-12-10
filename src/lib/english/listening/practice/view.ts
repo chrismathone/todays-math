@@ -31,6 +31,8 @@ export interface PracticeRunView {
   homeworkId: string | null;
   homeworkDate: string | null;
   phase: ItemFlowState["phase"];
+  /** 이 판의 받아쓰기 형 — 판을 열 때 정해진다. 열린 판을 다른 형으로 다시 열어도 이 값이 온다(검토 S2) */
+  dictationForm: "basic" | "advanced";
   audio: ListeningPracticeItem["audio"];
   sentenceTimes: { index: number; startMs: number; endMs: number }[];
   question: {
@@ -100,6 +102,7 @@ export function projectRun(
     homeworkId: run.homework_id,
     homeworkDate: run.homework_date,
     phase: state.phase,
+    dictationForm: form,
     audio: item.audio,
     sentenceTimes: item.sentences.map((s) => ({
       index: s.index,
@@ -186,6 +189,8 @@ export interface PracticeExamView {
   setId: string;
   startedAt: string;
   finished: boolean;
+  /** 서버의 시각으로 끝났다(마지막 «다음»을 누르지 않았다) — 결과 화면 · 리포트의 «시간 끝» */
+  timeUp: boolean;
   total: number;
   current: number;
   /** 지금 문항이 저절로 넘어가는 시각 */
@@ -220,6 +225,8 @@ export function projectExam(
 ): PracticeExamView {
   const state = exam.state;
   const finished = state.finishedAt !== null;
+  // 채점은 한 곳 — 적힌 판은 `persistExam` 이, 시각으로 막 끝난(아직 안 적힌) 판은 서비스의 `settledExam` 이 채운다
+  const grade = finished ? exam.grade : null;
   const shape = finished ? null : state.items[state.current]!;
   const item = shape ? set.items.find((i) => i.itemId === shape.itemId)! : null;
   const entry = finished ? null : state.entries[state.current]!;
@@ -230,6 +237,7 @@ export function projectExam(
     setId: exam.set_id,
     startedAt: state.startedAt,
     finished,
+    timeUp: finished && state.timeUp === true,
     total: state.items.length,
     current: state.current,
     deadline: deadline === null ? null : new Date(deadline).toISOString(),
@@ -247,27 +255,25 @@ export function projectExam(
             audioEnded: entry.audioEndedAt !== null,
           }
         : null,
-    grade:
-      finished && exam.grade
-        ? {
-            ...exam.grade,
-            answers: Object.fromEntries(
-              state.items.map((i) => [i.itemId, i.answer]),
-            ),
-          }
-        : null,
-    wrong:
-      finished && exam.grade
-        ? exam.grade.items
-            .filter((i) => !i.correct)
-            .map((i) => {
-              const item = set.items.find((x) => x.itemId === i.itemId);
-              return {
-                itemId: i.itemId,
-                number: item?.number ?? 0,
-                type: i.type,
-              };
-            })
-        : null,
+    grade: grade
+      ? {
+          ...grade,
+          answers: Object.fromEntries(
+            state.items.map((i) => [i.itemId, i.answer]),
+          ),
+        }
+      : null,
+    wrong: grade
+      ? grade.items
+          .filter((i) => !i.correct)
+          .map((i) => {
+            const item = set.items.find((x) => x.itemId === i.itemId);
+            return {
+              itemId: i.itemId,
+              number: item?.number ?? 0,
+              type: i.type,
+            };
+          })
+      : null,
   };
 }

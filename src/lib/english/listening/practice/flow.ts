@@ -123,7 +123,8 @@ export function startItem(
 ): ItemFlowState {
   return {
     v: 1,
-    phase: "listen",
+    // 실전에서 틀린 문항을 잇는 판은 다시 듣기 첫 라운드부터(학생 Hi-fi 최종 17 — 실전에서 이미 들었다 · 검토 B1)
+    phase: carried ? "practice" : "listen",
     item,
     policy,
     startedAt: now,
@@ -132,7 +133,9 @@ export function startItem(
     wrongCount: carried ? 1 : 0,
     firstTryCorrect: carried ? false : null,
     fromExam: carried?.examId ?? null,
-    practice: null,
+    practice: carried
+      ? { round: 1, heard: [], translationOn: false, since: now }
+      : null,
     sentencePlays: 0,
     heardCounts: Array.from({ length: item.sentenceCount }, () => 0),
     translationUsed: false,

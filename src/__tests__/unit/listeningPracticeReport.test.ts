@@ -9,7 +9,14 @@ import {
   studentReport,
   summarizeDays,
   type HomeworkItemRecord,
+  examAttempts,
+  firstAnswers,
 } from "@/lib/english/listening/practice/report";
+import {
+  advanceExam,
+  settleExam,
+  startExam,
+} from "@/lib/english/listening/practice/exam";
 import type {
   HomeworkPlanSettings,
   PlannedItem,
@@ -343,8 +350,21 @@ describe("학생 리포트(A4) — 검사표와 같은 날 셈에서", () => {
       number: { done: 2, firstTryCorrect: 1 },
     });
     expect(report.replayed.slice(0, 2)).toEqual([
-      { itemId: "i2", date: "2026-12-07", sentence: 0, plays: 4 },
-      { itemId: "i3", date: "2026-12-09", sentence: 1, plays: 3 },
+      // 판 번호는 기록이 안 주면 1 — 서비스가 그 판의 문장 글을 읽는다
+      {
+        itemId: "i2",
+        date: "2026-12-07",
+        sentence: 0,
+        plays: 4,
+        setVersion: 1,
+      },
+      {
+        itemId: "i3",
+        date: "2026-12-09",
+        sentence: 1,
+        plays: 3,
+        setVersion: 1,
+      },
     ]);
     expect(report.replayed.length).toBeLessThanOrEqual(5);
   });
@@ -399,5 +419,82 @@ describe("학생 한 명의 회차 리포트", () => {
         gist: { total: 1, done: 1, firstTryCorrect: 1 },
       },
     });
+  });
+});
+
+describe("«한 번에 맞힘»은 그 문항을 처음 푼 판으로(원장님 2026-12-11)", () => {
+  const attempt = (
+    itemId: string,
+    sourceId: string,
+    startedAt: string,
+    correct: boolean | null,
+    kind: "self" | "exam" | "homework" = "self",
+  ) => ({
+    itemId,
+    kind,
+    sourceId,
+    startedAt,
+    date: startedAt.slice(0, 10),
+    correct,
+  });
+
+  it("시작이 가장 이른 판 가운데 답을 고른 것 — 입력 차례 · 뒤 판의 정답과 무관 · 아직 안 고른 판은 건너뛴다", () => {
+    const first = firstAnswers([
+      attempt("a", "r3", "2027-03-03T01:00:00.000Z", true, "homework"),
+      attempt("a", "r1", "2027-03-01T01:00:00.000Z", null),
+      attempt("a", "r2", "2027-03-02T01:00:00.000Z", false, "exam"),
+      attempt("b", "r9", "2027-03-05T01:00:00.000Z", true),
+      // 같은 시각이면 판 id 차례
+      attempt("c", "x2", "2027-03-05T01:00:00.000Z", true),
+      attempt("c", "x1", "2027-03-05T01:00:00.000Z", false),
+    ]);
+    expect(first.get("a")).toEqual({
+      correct: false,
+      kind: "exam",
+      date: "2027-03-02",
+      sourceId: "r2",
+    });
+    expect(first.get("b")?.correct).toBe(true);
+    expect(first.get("c")?.sourceId).toBe("x1");
+    expect(first.has("z")).toBe(false);
+  });
+
+  it("실전 — 넘어간 문항만 답이 정해진다(안 고름 = 틀림) · 지금 문항 · 남은 문항은 아직", () => {
+    const T = "2027-03-02T01:00:00.000Z";
+    const t = (s: number) => new Date(Date.parse(T) + s * 1000).toISOString();
+    const items = ["a", "b", "c"].map((itemId, i) => ({
+      itemId,
+      type: "reply",
+      answer: i + 1,
+      choiceCount: 5,
+      durationMs: 20_000,
+    }));
+    let s = startExam(items, T);
+    for (const event of [
+      { type: "played", index: 0 },
+      { type: "answer", index: 0, choice: 1 },
+      { type: "next", index: 0 },
+    ] as const) {
+      const r = advanceExam(s, event, t(1));
+      if (!r.ok) throw new Error(r.code);
+      s = r.state;
+    }
+    expect(examAttempts("e", s, "2027-03-02").map((a) => a.correct)).toEqual([
+      true,
+      null,
+      null,
+    ]);
+    const finished = settleExam(s, t(600));
+    expect(
+      examAttempts("e", finished, "2027-03-02").map((a) => [
+        a.itemId,
+        a.kind,
+        a.correct,
+      ]),
+    ).toEqual([
+      ["a", "exam", true],
+      ["b", "exam", false],
+      ["c", "exam", false],
+    ]);
   });
 });

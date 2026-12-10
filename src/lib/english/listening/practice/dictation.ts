@@ -28,7 +28,7 @@ export type DictationPart =
 export interface DictationSheet {
   /** 화면에 그릴 조각 — 빈칸의 답은 없다 */
   parts: DictationPart[];
-  /** 빈칸 차례대로의 답 — 🔴 학생에게 보내지 않는다 */
+  /** 빈칸 차례대로의 답 — 🔴 그 문항의 받아쓰기 단계에서만 학생에게 간다(`view.ts` — 서일처럼 글자마다 판정). 듣기 · 문제 · 다시 듣기 · 실전 화면에는 없다 */
   answers: string[];
 }
 

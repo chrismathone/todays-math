@@ -219,6 +219,11 @@ const ACTIVE_RULES: readonly Rule[] = [
     why: "본인의 오늘 듣기 숙제",
   },
   {
+    methods: ["GET"],
+    path: "/api/english/learn/listening/practice/records",
+    why: "본인의 듣기 연습 회차 기록 · 한 번에 맞힘",
+  },
+  {
     methods: ["POST"],
     path: "/api/english/learn/listening/practice/runs",
     why: "본인의 듣기 연습 한 문항 시작",
