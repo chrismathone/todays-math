@@ -20,7 +20,15 @@ import {
   type PracticeAccess,
 } from "@/lib/english/listening/practice/service";
 import { createSignalService } from "@/lib/english/listening/practice/signals/service";
-import { handleSignalHttp } from "@/lib/english/listening/practice/signals/http";
+import {
+  handleSignalHttp,
+  signalReceiver,
+} from "@/lib/english/listening/practice/signals/http";
+import {
+  handlePracticeHttp,
+  type PracticeHttpDeps,
+  type PracticeSignalReceiver,
+} from "@/lib/english/listening/practice/http";
 import {
   PracticeError,
   type PracticeDatabase,
@@ -514,6 +522,52 @@ describe("받는 길 — 본문 상한은 계약 상수 하나", () => {
       { ...deps, sameOrigin: () => false },
     );
     expect(cross.status).toBe(403);
+  });
+
+  it("연습 라우터의 학생 경로 표가 신호 두 줄을 받는 쪽에 넘긴다 · 받는 쪽이 없으면 503", async () => {
+    const open = (
+      await practice.startRun(session(S2), {
+        setId: SET.setId,
+        itemId: SET_ITEMS[0]!,
+        dictationForm: "basic",
+      })
+    ).runId;
+    const body = JSON.stringify(packet("listen", 1, [{ type: "play", t: 10 }]));
+    const base: PracticeHttpDeps = {
+      service: practice,
+      enabled: () => true,
+      sameOrigin: () => true,
+    };
+    const route = (target: "runs" | "exams", id: string, d: PracticeHttpDeps) =>
+      handlePracticeHttp(
+        new Request(
+          `https://x.test/api/english/learn/listening/practice/${target}/${id}/signals`,
+          { method: "POST", body },
+        ),
+        [target, id, "signals"],
+        { kind: "student", session: session(S2) },
+        d,
+      );
+    const res = await route("runs", open, {
+      ...base,
+      signals: signalReceiver(deps),
+    });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ stored: true, duplicate: false });
+    // 실전 줄은 실전으로 · uuid 가 아니면 받는 쪽에 닿지 않는다 · 받는 쪽이 없으면 503
+    const seen: [string, string][] = [];
+    const spy: PracticeSignalReceiver = async (_request, target, id) => {
+      seen.push([target, id]);
+      return Response.json({ stored: true, duplicate: false });
+    };
+    expect(
+      (await route("exams", uuid(7777), { ...base, signals: spy })).status,
+    ).toBe(200);
+    expect(
+      (await route("runs", "nope", { ...base, signals: spy })).status,
+    ).toBe(404);
+    expect(seen).toEqual([["exam", uuid(7777)]]);
+    expect((await route("runs", open, base)).status).toBe(503);
   });
 
   it("교사 읽기 길 — 모르는 쿼리는 400 · 학생은 404", async () => {

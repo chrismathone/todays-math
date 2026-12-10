@@ -237,9 +237,6 @@ const REMOVED_ENGLISH_REQUESTS = [
   `HEAD /api/english/learn/listening/${UUID}/media/${UUID}`,
   "GET /api/english/learn/listening/sound-check",
   "HEAD /api/english/learn/listening/sound-check",
-  // 듣기평가 연습 학습 신호(D-166 · listen-signals) — 따로 선 라우트 파일이라 쓸어 보기에 잡힌다. 영어듣기 메뉴가 꺼진 학생은 막힘
-  `POST /api/english/learn/listening/practice/runs/${UUID}/signals`,
-  `POST /api/english/learn/listening/practice/exams/${UUID}/signals`,
 ];
 
 /**

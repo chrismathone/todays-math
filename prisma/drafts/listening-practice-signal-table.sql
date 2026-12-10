@@ -5,6 +5,10 @@
 --    적용은 리드가 원장님께 여쭌 뒤. 적용할 때는 이 저장소의 관례대로 `schema.prisma` 의 `@@map` 모델과
 --    `prisma/migrations/` 폴더를 같이 만든다(연습 표 초안의 머리말과 같다).
 -- 시험: src/__tests__/unit/listeningPracticeSignalsService.test.ts 가 PGlite 에 연습 표 초안과 이 파일을 차례로 적용한다.
+--       listeningPracticeSignalsStorage.test.ts 가 교사 읽기의 실제 질의로 색인을 타는지(EXPLAIN) · 디스크 크기를 잰다.
+--
+-- 🔴 지우지 않는다 — 원장님 2026-12-11 «누적해서 계속 쌓아가야함. db를 활용해서. 그래야 학원 데이터가 쌓이지».
+--    보관 기간 · 지움 작업을 만들지 않는다. 보통 문항 판 하나 ≈ 9.3 KiB(표 + 색인 — 보고서 §3.3 실측).
 --
 -- 한 줄 = 학생 화면이 보낸 꾸러미 하나(계약 `src/contracts/listeningPracticeSignals.contract.ts`). 꾸러미는 받은 그대로
 -- 둔다 — 지표(첫 반응 · 머뭇거림 · 취약 낱말 …)는 따로 저장하지 않고 읽을 때마다 이 꾸러미에서 다시 계산한다
@@ -48,8 +52,14 @@ CREATE INDEX IF NOT EXISTS english_listening_practice_signal_run_idx
   ON english_listening_practice_signal(run_id, received_at) WHERE run_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS english_listening_practice_signal_exam_idx
   ON english_listening_practice_signal(exam_id, received_at) WHERE exam_id IS NOT NULL;
-CREATE INDEX IF NOT EXISTS english_listening_practice_signal_student_idx
-  ON english_listening_practice_signal(student_id, received_at);
+-- 🔴 원 기록은 지우지 않고 쌓는다(원장님 2026-12-11). 그래서 읽는 길에 없는 색인은 두지 않는다 — 꾸러미는 늘 판 · 실전 id 로
+--    읽고(위 둘), 학생 · 기간 · 세트는 판 · 실전 표에서 고른다(아래 둘 · 연습 표의 (학생, 세트, 시작 시각) 색인).
+-- 교사의 기간 읽기(세트 없이 «이 학생의 지난 30일»)는 판 · 실전 표를 (학생, 시작 시각)으로 좁혀야 한다 — 연습 표의 색인은
+-- 세트가 가운데 있어 시작 시각을 색인으로 못 좁힌다(학생의 판이 쌓일수록 다 훑는다). 신호 읽기를 위한 색인이라 이 파일에 둔다.
+CREATE INDEX IF NOT EXISTS english_listening_practice_run_student_started_idx
+  ON english_listening_practice_run(student_id, started_at);
+CREATE INDEX IF NOT EXISTS english_listening_practice_exam_student_started_idx
+  ON english_listening_practice_exam(student_id, started_at);
 
 -- RLS — 연습 표 초안과 같다: 켜고, 공개 역할(anon · authenticated)과 PUBLIC 의 권한을 걷는다. 앱은 표 주인 역할로 붙는다.
 DO $$

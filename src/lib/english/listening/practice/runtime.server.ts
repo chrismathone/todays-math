@@ -7,6 +7,7 @@
  */
 import "server-only";
 import type { Prisma } from "@prisma/client";
+import type { PracticeHttpDeps } from "./http";
 import { db } from "@/lib/db";
 import { sameOriginMutation } from "@/lib/accountAccess";
 import {
@@ -125,8 +126,16 @@ export const practiceService = createPracticeService({
   catalog: unavailablePracticeCatalog,
 });
 
-export const practiceHttpDeps = {
+export const practiceHttpDeps: PracticeHttpDeps = {
   service: practiceService,
   enabled: listeningServiceEnabled,
   sameOrigin: sameOriginMutation,
+  // 학습 신호 꾸러미(listen-signals) — 신호의 운영 연결이 이 파일을 부르므로 그쪽은 받을 때 부른다(고리 없음)
+  signals: async (...args) => {
+    const [{ signalReceiver }, { signalHttpDeps }] = await Promise.all([
+      import("./signals/http"),
+      import("./signals/runtime.server"),
+    ]);
+    return signalReceiver(signalHttpDeps)(...args);
+  },
 };

@@ -2,7 +2,9 @@
  * 듣기평가 연습 신호 API(D-166 · listen-signals) — 경로 나누기 · 요청 계약 · 오류 꼴. 서비스와 스위치는 주입이다.
  *
  * 학생 `/api/english/learn/listening/practice/…`
- *   POST runs/{runId}/signals · POST exams/{examId}/signals — 꾸러미 하나(본문 = 계약 `practiceSignalPacketSchema`)
+ *   POST runs/{runId}/signals · POST exams/{examId}/signals — 꾸러미 하나(본문 = 계약 `practiceSignalPacketSchema`).
+ *   따로 선 라우트 파일이 없다 — 연습 라우터의 학생 경로 표(`../http.ts` `PRACTICE_STUDENT_ROUTES`)가 이 두 줄을 나눠
+ *   `signalReceiver` 로 넘긴다(검토 3차 F9 — 학생 갈래는 표 하나 · 관문 전수 시험이 그 표를 편다).
  * 교사 `/api/english/listening/practice/…`
  *   GET students/{id}/signals[?from=&to=] — 학생 기간 지표(빼면 오늘까지 30일 · 92일까지)
  *   GET classes/{id}/signals[?from=&to=] — 반(31일까지)
@@ -20,7 +22,7 @@ import {
   practiceSignalPacketSchema,
 } from "@/contracts/listeningPracticeSignals.contract";
 import { practiceDateSchema } from "@/contracts/listeningPracticeHttp.contract";
-import type { PracticeActor } from "../http";
+import type { PracticeActor, PracticeSignalReceiver } from "../http";
 import { PracticeError } from "../store";
 import type { SignalService } from "./service";
 
@@ -156,3 +158,14 @@ export async function handleSignalHttp(
     throw error;
   }
 }
+
+/** 연습 라우터의 학생 경로 표(`runs/{id}/signals` · `exams/{id}/signals`)에 꽂는 받기 */
+export const signalReceiver =
+  (deps: SignalHttpDeps): PracticeSignalReceiver =>
+  (request, target, id, session) =>
+    handleSignalHttp(
+      request,
+      { kind: "receive", target, id },
+      { kind: "student", session },
+      deps,
+    );

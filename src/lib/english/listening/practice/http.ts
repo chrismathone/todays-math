@@ -5,6 +5,7 @@
  *   GET sets · GET sets/{id}(문항 차례 · 걸음) · GET me(연습 학년) · GET today · GET records[?setId=](회차 기록 · 한 번에 맞힘)
  *   POST runs · GET runs/{id} · POST runs/{id}/events
  *   POST exams(숙제 몫에 든 문항이 있는 회차는 409 HOMEWORK_FIRST) · GET exams/{id}(저장하지 않는다) · POST exams/{id}/events
+ *   POST runs/{id}/signals · POST exams/{id}/signals(학습 신호 꾸러미 — `deps.signals` 가 받는다)
  * 교사 `/api/english/listening/practice/…`
  *   GET homeworks · POST homeworks · GET homeworks/{id} · POST homeworks/{id}/cancel
  *   GET homeworks/{id}/plan?date= · GET homeworks/{id}/check[?month=](없으면 이번 달)
@@ -33,10 +34,22 @@ export type PracticeActor =
   | { kind: "teacher"; userId: string }
   | { kind: "student"; session: StudentSession };
 
+/**
+ * 학습 신호 꾸러미 받기(listen-signals — `./signals/http.ts`). 라우터는 표의 줄로 나누기만 하고 본문(상한 60 KiB)은 받는 쪽이 읽는다.
+ */
+export type PracticeSignalReceiver = (
+  request: Request,
+  target: "run" | "exam",
+  id: string,
+  session: StudentSession,
+) => Promise<Response>;
+
 export interface PracticeHttpDeps {
   service: PracticeService;
   enabled: () => boolean;
   sameOrigin: (request: Request) => boolean;
+  /** 없으면 신호 받기는 503 */
+  signals?: PracticeSignalReceiver;
 }
 
 const MAX_BODY_BYTES = 256 * 1024;
@@ -101,7 +114,17 @@ interface StudentRouteContext {
   url: URL;
   /** 경로의 `{id}` 자리 값(차례대로 · uuid 로 거른 것) */
   ids: string[];
+  signals?: PracticeSignalReceiver;
 }
+const receiveSignals = (c: StudentRouteContext, target: "run" | "exam") => {
+  if (!c.signals)
+    throw new PracticeError(
+      503,
+      "UNAVAILABLE",
+      "학습 기록을 받을 수 없습니다.",
+    );
+  return c.signals(c.request, target, c.ids[0]!, c.session);
+};
 export interface PracticeStudentRoute {
   method: "GET" | "POST";
   /** `…/practice/` 뒤의 경로 — `{id}` 는 uuid 자리(아니면 404) */
@@ -177,6 +200,12 @@ export const PRACTICE_STUDENT_ROUTES: readonly PracticeStudentRoute[] = [
       ),
   },
   {
+    // 학습 신호 꾸러미(listen-signals) — 판 주인만 · 끝난 판도 5분 · 같은 꾸러미는 한 번
+    method: "POST",
+    path: "runs/{id}/signals",
+    run: (c) => receiveSignals(c, "run"),
+  },
+  {
     method: "POST",
     path: "exams",
     run: async (c) =>
@@ -204,6 +233,11 @@ export const PRACTICE_STUDENT_ROUTES: readonly PracticeStudentRoute[] = [
           practiceExamCommandSchema.parse(await body(c.request)),
         ),
       ),
+  },
+  {
+    method: "POST",
+    path: "exams/{id}/signals",
+    run: (c) => receiveSignals(c, "exam"),
   },
 ];
 
@@ -248,6 +282,7 @@ export async function handlePracticeHttp(
         request,
         url,
         ids: found.ids,
+        signals: deps.signals,
       });
     }
     const u = actor.userId;
