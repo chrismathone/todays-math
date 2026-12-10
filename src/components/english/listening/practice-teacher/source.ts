@@ -18,25 +18,16 @@ import type {
 } from "@/contracts/listeningPractice.contract";
 import type {
   ListeningPracticeHomeworkSettings,
+  PracticeRelistenAdvance,
   practiceHomeworkCreateSchema,
 } from "@/contracts/listeningPracticeHttp.contract";
 import type { ListeningClassOption } from "@/contracts/englishListeningHttp.contract";
 import { practicePreviewPaths } from "@/lib/english/listening/practice/mediaPaths";
 
-/**
- * 다시 듣기에서 다음 문장으로 넘어가는 법 — 숙제(시험)를 만들 때 고르는 옵션(리드 2026-12-11 정정 · 세트 칸이 아니다).
- * 🔴 서버 갈래가 계약에 더하는 중이다(`relistenAdvance`) — 이 가지의 계약에는 아직 없어 여기서 덧붙인다.
- */
-export type RelistenAdvance = "manual" | "auto";
-export type HomeworkSettings = ListeningPracticeHomeworkSettings & {
-  relistenAdvance?: RelistenAdvance;
-};
-type ContractCreateInput = z.input<typeof practiceHomeworkCreateSchema>;
-export type HomeworkCreateInput = Omit<ContractCreateInput, "settings"> & {
-  settings: ContractCreateInput["settings"] & {
-    relistenAdvance?: RelistenAdvance;
-  };
-};
+/** 다시 듣기에서 다음 문장으로 넘어가는 법 — 숙제(시험)를 만들 때 고르는 옵션(계약 5차 · 세트 칸이 아니다) */
+export type RelistenAdvance = PracticeRelistenAdvance;
+export type HomeworkSettings = ListeningPracticeHomeworkSettings;
+export type HomeworkCreateInput = z.input<typeof practiceHomeworkCreateSchema>;
 export type ClassOption = ListeningClassOption;
 export type DayMark = "done" | "partial" | "missed" | "open";
 

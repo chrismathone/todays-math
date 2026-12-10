@@ -319,12 +319,7 @@ export function createLocalTeacherSource(
     },
     createHomework: async (input, signal) => {
       created.push(input);
-      // 이 가지의 계약에는 `relistenAdvance` 가 아직 없다(서버 갈래가 더하는 중) — 떼어 거르고 다시 붙여 둔다
-      const { relistenAdvance, ...contractSettings } = input.settings;
-      const parsed = practiceHomeworkCreateSchema.safeParse({
-        ...input,
-        settings: contractSettings,
-      });
+      const parsed = practiceHomeworkCreateSchema.safeParse(input);
       if (!parsed.success)
         throw new PracticeRequestError(
           parsed.error.issues[0]?.message ?? "요청을 확인해 주세요.",
@@ -333,9 +328,11 @@ export function createLocalTeacherSource(
         );
       const prior = requests.get(parsed.data.requestId);
       if (prior) return wait(prior, signal);
+      // 안 주면 서버처럼 종류 기본값을 적어 둔다(계약 5차 27)
       const settings = {
         ...parsed.data.settings,
-        relistenAdvance: relistenAdvance ?? DEFAULT_RELISTEN,
+        relistenAdvance:
+          parsed.data.settings.relistenAdvance ?? DEFAULT_RELISTEN,
       };
       if (settings.startDate < today)
         throw new PracticeRequestError(

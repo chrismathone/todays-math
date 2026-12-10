@@ -12,6 +12,7 @@ import {
   type ListeningPracticeGrade,
   type ListeningPracticeSetKind,
 } from "@/contracts/listeningPractice.contract";
+import { defaultRelistenAdvance } from "@/lib/english/listening/practice/playback";
 import { LISTENING_QUESTION_TYPE_LABELS } from "@/contracts/englishListeningMetadata.contract";
 import {
   addDays,
@@ -384,7 +385,5 @@ export const RELISTEN_LABEL: Record<RelistenAdvance, string> = {
   manual: "누를 때만",
   auto: "저절로",
 };
-/**
- * 시험 종류의 기본값 — 지금 숙제는 모두 전국 영어듣기능력평가라 «누를 때만»(서버 갈래의 종류 기본값 표와 같게 · 리드 2026-12-11).
- */
-export const DEFAULT_RELISTEN: RelistenAdvance = "manual";
+/** 시험 종류의 기본값 — 서버의 종류 기본값 표 그대로(지금 숙제는 모두 전국 영어듣기능력평가 = «누를 때만») */
+export const DEFAULT_RELISTEN: RelistenAdvance = defaultRelistenAdvance();
