@@ -8,7 +8,7 @@
  *
  * README 9단계 끝에 돌린다. 여러 번 돌려도 같다(`builtAt` 만 바뀐다).
  * `files` 는 싣는 바이트 전부의 지문 — 세트 폴더 기준 POSIX 경로 → 소문자 hex sha256, `set.json` · `audio.mp3` ·
- * `images/` 아래 파일 전부(작업 파일 — cost.json · transcripts · clip-* · timeline · solve-*.md … — 은 넣지 않는다).
+ * `images/` 아래 파일 전부 — 숨김(«.» 로 시작)은 뺀다(작업 파일 — cost.json · transcripts · clip-* · timeline · solve-*.md … — 은 넣지 않는다).
  * 세트 저장소의 싣기는 지금 바이트가 이것과 하나라도 다르면 `REVIEW_STALE` 로 거절한다 — 그림을 붙인 뒤 · 다시 합성한 뒤
  * 표지를 다시 쓴다. `setSha256`(set.json 만)은 옛 읽기용으로 남긴다.
  */
@@ -60,7 +60,7 @@ const readJson = <T>(file: string): T | null => {
 const sha256 = (file: string) =>
   createHash("sha256").update(readFileSync(file)).digest("hex");
 
-/** 표지의 `files` — 싣는 바이트 전부(`set.json` · `audio.mp3` · `images/` 아래 전부)의 지문. 열쇠는 정렬한다. */
+/** 표지의 `files` — 싣는 바이트 전부(`set.json` · `audio.mp3` · `images/` 아래 전부 · 숨김 제외)의 지문. 열쇠는 정렬한다. */
 export function reviewFiles(dir: string): Record<string, string> {
   const out: [string, string][] = [];
   for (const name of ["set.json", "audio.mp3"]) {
@@ -71,6 +71,8 @@ export function reviewFiles(dir: string): Record<string, string> {
   const walk = (rel: string) => {
     const abs = path.join(dir, ...rel.split("/"));
     for (const entry of readdirSync(abs)) {
+      // 숨김(«.» 로 시작 — Finder 의 .DS_Store · ._* 등)은 싣는 그림이 아니다 — 그 하나로 표지가 낡지 않게 뺀다.
+      if (entry.startsWith(".")) continue;
       const childRel = `${rel}/${entry}`;
       const child = path.join(abs, entry);
       const stat = statSync(child);

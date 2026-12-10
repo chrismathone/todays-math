@@ -1141,6 +1141,13 @@ describe("검수 끝 표지 — 싣는 바이트 전부의 지문(files)", () =>
     writeFileSync(path.join(dir, "cost.json"), '{"x":1}');
     writeFileSync(path.join(dir, "timeline.json"), '{"x":1}');
     expect(reviewFiles(dir)).toEqual(added);
+    // 숨김 파일(Finder 의 .DS_Store 등 — 이름이 «.» 로 시작)은 넣지 않는다 — 그 하나로 표지가 낡지 않게.
+    writeFileSync(path.join(dir, "images", ".DS_Store"), Buffer.from([0]));
+    writeFileSync(
+      path.join(dir, "images", "sub", "._q02-c1.png"),
+      Buffer.from([0]),
+    );
+    expect(reviewFiles(dir)).toEqual(added);
   });
   it("판정하는 동안 바이트가 바뀌면 stable 이 거짓 — 표지를 쓰지 않는다", async () => {
     const calm = await judgeWithFiles(dir, () => "판정");
