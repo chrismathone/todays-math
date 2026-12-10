@@ -250,6 +250,16 @@ const ACTIVE_RULES: readonly Rule[] = [
   },
   {
     methods: ["POST"],
+    path: "/api/english/learn/listening/practice/runs/{id}/signals",
+    why: "본인의 듣기 연습 한 문항 학습 신호(반응 · 키 · 머뭇거림) 꾸러미 — 판 주인만",
+  },
+  {
+    methods: ["POST"],
+    path: "/api/english/learn/listening/practice/exams/{id}/signals",
+    why: "본인의 듣기 실전 학습 신호 꾸러미 — 판 주인만",
+  },
+  {
+    methods: ["POST"],
     path: "/api/english/learn/listening/practice/exams",
     why: "본인의 듣기 실전 시작 — 취소 없음",
   },

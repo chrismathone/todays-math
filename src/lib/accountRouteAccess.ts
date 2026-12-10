@@ -150,6 +150,13 @@ export function englishRouteAllowed(
     )
   )
     return listening && read;
+  // 듣기평가 연습 학습 신호 지표(D-166 · listen-signals) — 학생 기간 · 학생 회차 · 반. 읽기만
+  if (
+    /^\/api\/english\/listening\/practice\/(students\/[^/]+\/(sets\/[^/]+\/)?|classes\/[^/]+\/)signals$/.test(
+      path,
+    )
+  )
+    return listening && read;
   if (/^\/english\/sets\/[^/]+\/print$/.test(path)) return read && library;
   if (path === "/api/english/generate") return method === "POST" && maker;
   if (path === "/api/english/exams")

@@ -93,6 +93,8 @@ describe("🔴 학생이 할 수 있는 것 전부 — 늘거나 넓어지면 �
       "POST /api/english/learn/listening/practice/runs",
       "GET /api/english/learn/listening/practice/runs/{id}",
       "POST /api/english/learn/listening/practice/runs/{id}/events",
+      "POST /api/english/learn/listening/practice/runs/{id}/signals",
+      "POST /api/english/learn/listening/practice/exams/{id}/signals",
       "POST /api/english/learn/listening/practice/exams",
       "GET /api/english/learn/listening/practice/exams/{id}",
       "POST /api/english/learn/listening/practice/exams/{id}/events",
