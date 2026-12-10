@@ -1,0 +1,237 @@
+/**
+ * 듣기평가 연습 교사 화면(D-166) — 시연 화면을 진짜 브라우저로 찍고 잰다.
+ *
+ *   node scripts/qa/listening-practice-teacher/shots.mjs [포트=3005] [나갈 폴더]
+ *
+ * 개발 서버가 `/dev/listening-practice-teacher` 를 내야 한다(`LISTENING_PRACTICE_DEV_ROOT` 가 있으면 실제 세트 · 음원).
+ * 찍는 장면은 최종 그림(`docs/design/mockups/listening-practice-teacher-hifi-20261211/final-*.png`)과 같은 차례 —
+ * PC 1440 폭 화면 열 장 + A4 넷(채운 한마디 · 빈 칸 · 흑백 · 인쇄 PDF).
+ * 재는 것(🔴 지면은 글꼴을 다 싣고 잰다 — 2026-10-03 · 2026-10-21 교훈):
+ *  - 계산된 스타일 셋 — 작업실 틀 안의 밑줄 탭 · 눌린 마디 · 지면 띠의 «크게 보기» 덮개(2026-11-25 교훈)
+ *  - A4 넘침 0 — 지면 상자 밖으로 나간 글자(지면이 `overflow: hidden` 이라 잘린 것이 안 보인다) · 칸 넘침
+ *  - 인쇄 PDF 쪽 수(한 학생 = 한 장 · 반 전체 = 학생 수)
+ */
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { chromium } from "playwright";
+
+const PORT = process.argv[2] ?? "3005";
+const OUT = process.argv[3] ?? ".qa-artifacts/listening-practice-teacher";
+const BASE = `http://localhost:${PORT}/dev/listening-practice-teacher`;
+mkdirSync(OUT, { recursive: true });
+
+const results = { styles: {}, a4: {}, pdf: {} };
+const browser = await chromium.launch();
+const context = await browser.newContext({
+  viewport: { width: 1440, height: 1000 },
+  deviceScaleFactor: 1,
+  locale: "ko-KR",
+  timezoneId: "Asia/Seoul",
+});
+const page = await context.newPage();
+// 인쇄 창은 띄우지 않는다 — 지면(인쇄 뿌리)은 그대로 남아 잰다
+await page.addInitScript(() => {
+  window.print = () => {
+    window.__printed = (window.__printed ?? 0) + 1;
+  };
+});
+const errors = [];
+page.on("pageerror", (e) => errors.push(String(e)));
+
+const shot = async (name, opts = {}) => {
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage: true, ...opts });
+};
+const tab = (name) => page.getByRole("tab", { name, exact: true }).click();
+
+await page.goto(BASE, { waitUntil: "networkidle" });
+await page.getByRole("heading", { name: /걸린 숙제/ }).waitFor();
+await shot("0-list");
+
+// ── 계산된 스타일: 밑줄 탭(선택) · 영역 탭 ──
+results.styles.innerTab = await page.evaluate(() => {
+  const el = document.querySelector('[role="tab"][aria-selected="true"]');
+  const cs = getComputedStyle(el);
+  return { color: cs.color, borderBottom: cs.borderBottomColor, boxShadow: cs.boxShadow, fontSize: cs.fontSize, cursor: cs.cursor };
+});
+
+// ── 새 숙제 + 대상 고르기 ──
+await page.getByRole("button", { name: "새 숙제" }).click();
+await page.getByRole("button", { name: "대상 고르기" }).click();
+const picker = page.getByRole("dialog", { name: "대상 고르기" });
+await picker.getByRole("button", { name: /^중2 화목반/ }).click();
+await shot("11-picker", { fullPage: false });
+await picker.getByRole("button", { name: "적용" }).click();
+const grade = page.getByRole("group", { name: "학년" });
+await grade.getByRole("button", { name: "중2" }).click();
+await page.getByRole("group", { name: "난이도" }).getByRole("button", { name: "중" }).click();
+for (const d of ["월", "화", "수", "목", "금"])
+  await page.getByRole("group", { name: "숙제 요일" }).getByRole("button", { name: d }).click();
+await page.getByRole("group", { name: "받아쓰기" }).getByRole("button", { name: "틀린 것만" }).click();
+results.styles.segPressed = await page.evaluate(() => {
+  const el = document.querySelector('[role="group"][aria-label="학년"] button[aria-pressed="true"]');
+  const cs = getComputedStyle(el);
+  return { background: cs.backgroundColor, color: cs.color, borderRadius: cs.borderRadius, fontSize: cs.fontSize };
+});
+await shot("1-assign");
+
+// ── 검사표 · 11월 ──
+await tab("검사표");
+await page.getByRole("group", { name: "달" }).getByRole("button", { name: "11월" }).click();
+await page.getByRole("table", { name: "검사표" }).waitFor();
+await shot("2-check");
+await page.getByRole("button", { name: /^김도현 11-24\(화\)/ }).click();
+await page.getByRole("dialog", { name: /김도현 · 11-24/ }).getByRole("table").waitFor();
+await shot("3-day", { fullPage: false });
+await page.keyboard.press("Escape");
+
+// ── 학생 리포트 옆 창 ──
+await page.getByRole("button", { name: "김도현", exact: true }).click();
+const drawer = page.getByRole("dialog", { name: "김도현 리포트" });
+await drawer.getByRole("group", { name: "한 번에 맞힘" }).waitFor();
+await drawer
+  .getByRole("textbox", { name: "A4 에 넣을 한마디" })
+  .fill(
+    "11월에는 숙제를 거의 빠짐없이 했습니다. 한 번에 맞히는 비율이 꾸준히 올랐고, 세부 정보 문항에서 같은 문장을 여러 번 다시 듣는 버릇이 보입니다. 12월에는 숫자 · 시각이 나오는 문장을 처음 들을 때 메모하는 연습을 합니다.",
+  );
+await shot("4-report", { fullPage: false });
+
+// ── A4 — 인쇄 뿌리를 인쇄 매체로 찍는다 ──
+async function measureA4(label) {
+  return page.evaluate((label) => {
+    const papers = [...document.querySelectorAll("[data-print-root] article")];
+    return papers.map((a) => {
+      const box = a.getBoundingClientRect();
+      const out = [];
+      for (const el of a.querySelectorAll("*")) {
+        const r = el.getBoundingClientRect();
+        if (!r.width && !r.height) continue;
+        if (r.bottom > box.bottom + 0.5 || r.right > box.right + 0.5 || r.left < box.left - 0.5)
+          out.push(`${el.tagName.toLowerCase()}.${el.className} ${Math.round(r.bottom - box.bottom)}px`);
+        // 칸 넘침(말줄임 «…» 으로 둔 영어 문장은 뺀다)
+        const cs = getComputedStyle(el);
+        if (el.scrollWidth > el.clientWidth + 1 && cs.textOverflow !== "ellipsis" && cs.overflowX !== "visible")
+          out.push(`가로 넘침 ${el.tagName.toLowerCase()}.${el.className}`);
+      }
+      const note = a.querySelector("section:last-of-type");
+      const serif = getComputedStyle(a.querySelector("h2")).fontFamily;
+      return {
+        label,
+        size: [Math.round(box.width), Math.round(box.height)],
+        overflow: out,
+        noteHeight: note ? Math.round(note.getBoundingClientRect().height) : null,
+        serif,
+      };
+    });
+  }, label);
+}
+await page.evaluate(() => {
+  window.__printed = 0;
+});
+await drawer.getByRole("button", { name: "A4 인쇄" }).click();
+await page.waitForFunction(() => window.__printed > 0);
+await page.emulateMedia({ media: "print" });
+await page.evaluate(() => document.fonts.ready);
+results.fontsLoaded = await page.evaluate(async () => {
+  // 지면이 쓰는 글꼴 낯(face)이 실제로 실렸나 — 대체 글꼴로 재지 않는다
+  const used = new Set();
+  for (const el of document.querySelectorAll("[data-print-root] article *")) {
+    const cs = getComputedStyle(el);
+    used.add(`${cs.fontWeight} ${cs.fontFamily.split(",")[0].replace(/"/g, "").trim()}`);
+  }
+  const faces = [...document.fonts].map((f) => ({ family: f.family.replace(/"/g, ""), weight: f.weight, status: f.status }));
+  const families = [...new Set([...used].map((u) => u.split(" ").slice(1).join(" ")))];
+  return {
+    families,
+    loaded: families.map((fam) => ({
+      fam,
+      faces: faces.filter((f) => f.family === fam).map((f) => `${f.weight}:${f.status}`),
+    })),
+  };
+});
+results.a4.filled = await measureA4("한마디 있음");
+const a4 = page.locator("[data-print-root] article").first();
+await a4.screenshot({ path: path.join(OUT, "5-a4.png") });
+await page.evaluate(() => {
+  document.documentElement.style.filter = "grayscale(1)";
+});
+await a4.screenshot({ path: path.join(OUT, "7-a4-gray.png") });
+await page.evaluate(() => {
+  document.documentElement.style.filter = "";
+});
+const pdf1 = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+writeFileSync(path.join(OUT, "a4-one.pdf"), pdf1);
+results.pdf.one = (pdf1.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+await page.emulateMedia({ media: "screen" });
+await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+
+// 빈 한마디
+await drawer.getByRole("textbox", { name: "A4 에 넣을 한마디" }).fill("");
+await drawer.getByRole("button", { name: "A4 인쇄" }).click();
+await page.waitForFunction(() => document.querySelector("[data-print-root] article"));
+await page.emulateMedia({ media: "print" });
+results.a4.blank = await measureA4("빈 칸");
+await page.locator("[data-print-root] article").first().screenshot({ path: path.join(OUT, "6-a4-blank.png") });
+await page.emulateMedia({ media: "screen" });
+await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+await drawer.getByRole("button", { name: "닫기" }).click();
+
+// ── 반 전체 A4 ──
+await page.getByRole("button", { name: "반 전체 A4" }).click();
+const classA4 = page.getByRole("dialog", { name: "반 전체 A4" });
+await classA4.getByRole("figure").first().waitFor();
+results.styles.stripEnlarge = await page.evaluate(() => {
+  const el = document.querySelector('dialog [aria-label$="크게 보기"]');
+  if (!el) return null;
+  const cs = getComputedStyle(el);
+  return { background: cs.backgroundColor, border: cs.borderTopWidth, opacity: cs.opacity };
+});
+await shot("8-class-a4", { fullPage: false });
+await page.evaluate(() => {
+  window.__printed = 0;
+});
+await classA4.getByRole("button", { name: /장 인쇄하기/ }).click();
+await page.waitForFunction(() => window.__printed > 0);
+await page.emulateMedia({ media: "print" });
+results.a4.class = (await measureA4("반 전체")).map((x, i) => ({ i, overflow: x.overflow, size: x.size }));
+const pdfAll = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+writeFileSync(path.join(OUT, "a4-class.pdf"), pdfAll);
+results.pdf.class = (pdfAll.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+await page.emulateMedia({ media: "screen" });
+await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+
+// ── 검사표 인쇄(가로) ──
+await page.getByRole("button", { name: "인쇄하기", exact: true }).click();
+await page.waitForFunction(() => document.querySelector("[data-print-root]"));
+await page.emulateMedia({ media: "print" });
+// 찍기를 먼저 — `page.pdf()` 는 afterprint 를 일으켜 인쇄 뿌리를 걷는다
+await page.locator("[data-print-root]").screenshot({ path: path.join(OUT, "2p-check-print.png") });
+const pdfSheet = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+writeFileSync(path.join(OUT, "check-sheet.pdf"), pdfSheet);
+results.pdf.sheet = (pdfSheet.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+await page.emulateMedia({ media: "screen" });
+await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+
+// ── 회차 · 재생 줄 · 숙제에 쓰기 ──
+await tab("회차");
+await page.getByRole("table", { name: "회차" }).waitFor();
+const playable = page.getByRole("button", { name: /^중2 2025 1회 실제 기출 재생$/ });
+await playable.click();
+await page.getByRole("region", { name: "재생 줄" }).waitFor();
+await page.waitForTimeout(1200);
+await shot("9-rounds", { fullPage: false });
+results.player = await page.evaluate(() => {
+  const bar = document.querySelector('[aria-label="재생 줄"]');
+  const wrap = document.querySelector('[class*="roundsWrap"]');
+  const cs = getComputedStyle(wrap);
+  return { bar: Math.round(bar.getBoundingClientRect().height), padBottom: cs.paddingBottom, marginBottom: cs.marginBottom };
+});
+await page.getByRole("button", { name: "숙제에 쓰기" }).click();
+await page.getByRole("button", { name: "대상 고르기" }).waitFor();
+await shot("10-prefill", { fullPage: false });
+
+results.errors = errors;
+writeFileSync(path.join(OUT, "results.json"), JSON.stringify(results, null, 2));
+console.log(JSON.stringify(results, null, 2));
+await browser.close();

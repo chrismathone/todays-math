@@ -1,0 +1,412 @@
+"use client";
+
+/**
+ * 듣기평가 연습 — 교사 화면(D-166 · Hi-fi H1 «지금 작업실 그대로» + A4 H4). 영어듣기 스튜디오의 넷째 영역.
+ * 밑줄 탭 셋: 숙제(걸린 숙제 · 새 숙제) · 검사표 · 회차. 원천(`TeacherPracticeSource`)만 알고 서버 꼴은 `source.ts` 한 곳.
+ * 선생님 한마디는 저장하지 않는다(feature.md §8) — 이 화면이 떠 있는 동안 학생마다 들고 있다가 A4 에 찍는다.
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { CatalogSetSummary } from "@/lib/english/listening/practice/homework";
+import {
+  CheckGrid,
+  CheckSheetTab,
+  FORMULA,
+  homeworkTarget,
+} from "./CheckSheetTab";
+import { ClassA4Dialog } from "./ClassA4Dialog";
+import { HomeworkForm, type Prefill } from "./HomeworkForm";
+import {
+  dictationLine,
+  homeworkHeadline,
+  homeworkLine,
+  homeworkLive,
+  md,
+} from "./model";
+import { usePrinter } from "./print";
+import { RoundsTab } from "./RoundsTab";
+import { StudentReportDrawer } from "./StudentReportDrawer";
+import {
+  practiceErrorText,
+  type ClassOption,
+  type HomeworkDetail,
+  type HomeworkSummary,
+  type PreviewSetSummary,
+  type TeacherPracticeSource,
+} from "./source";
+import s from "./practiceTeacher.module.css";
+import paper from "./reportPaper.module.css";
+
+type Tab = "homework" | "check" | "rounds";
+const TABS: readonly (readonly [Tab, string])[] = [
+  ["homework", "숙제"],
+  ["check", "검사표"],
+  ["rounds", "회차"],
+];
+
+export function PracticeTeacher({
+  source,
+  active = true,
+}: {
+  source: TeacherPracticeSource;
+  active?: boolean;
+}) {
+  const today = source.today();
+  const [tab, setTab] = useState<Tab>("homework");
+  const [view, setView] = useState<"list" | "form">("list");
+  const [prefill, setPrefill] = useState<Prefill | null>(null);
+  const [formKey, setFormKey] = useState(0);
+  const [classes, setClasses] = useState<ClassOption[]>([]);
+  const [homeworks, setHomeworks] = useState<HomeworkSummary[] | null>(null);
+  const [details, setDetails] = useState<Map<string, HomeworkDetail>>(
+    new Map(),
+  );
+  const [sets, setSets] = useState<PreviewSetSummary[]>([]);
+  const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
+  const [checkId, setCheckId] = useState<string | null>(null);
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [drawer, setDrawer] = useState<{
+    student: { id: string; name: string };
+    homeworkId: string;
+  } | null>(null);
+  const [classA4, setClassA4] = useState<{
+    homeworkId: string;
+    students: { id: string; name: string }[];
+  } | null>(null);
+  const a4Ref = useRef<HTMLButtonElement>(null);
+  const started = useRef(false);
+  const { print, portal } = usePrinter();
+
+  const catalog: CatalogSetSummary[] = useMemo(
+    () =>
+      sets.map((x) => ({
+        setId: x.setId,
+        grade: x.grade,
+        year: x.year,
+        round: x.round,
+        kind: x.kind,
+        items: x.items,
+      })),
+    [sets],
+  );
+
+  const loadHomeworks = useCallback(async () => {
+    const list = await source.homeworks();
+    const full = await Promise.all(
+      list.map((h) => source.homework(h.homeworkId)),
+    );
+    setDetails(new Map(full.map((d) => [d.homeworkId, d])));
+    setHomeworks(list);
+    return list;
+  }, [source]);
+
+  useEffect(() => {
+    if (!active || started.current) return;
+    started.current = true;
+    void (async () => {
+      try {
+        const [cls, list, previews] = await Promise.all([
+          source.classes(),
+          loadHomeworks(),
+          source.previewSets().catch((e) => {
+            setError(practiceErrorText(e));
+            return [] as PreviewSetSummary[];
+          }),
+        ]);
+        setClasses(cls);
+        setSets(previews);
+        // 처음 보이는 검사표 — 걸린 숙제 가운데 가장 먼저 시작한 것(가장 오래 쌓인 반)
+        const first = [...list]
+          .filter((h) => homeworkLive(h, today))
+          .sort((a, b) =>
+            a.settings.startDate.localeCompare(b.settings.startDate),
+          )[0];
+        setCheckId((first ?? list[0])?.homeworkId ?? null);
+      } catch (e) {
+        setError(practiceErrorText(e));
+        setHomeworks([]);
+      }
+    })();
+  }, [active, source, loadHomeworks, today]);
+
+  const live = (homeworks ?? []).filter((h) => homeworkLive(h, today));
+  const liveDetails = live
+    .map((h) => details.get(h.homeworkId))
+    .filter((d): d is HomeworkDetail => !!d);
+  const earliest =
+    (homeworks ?? []).map((h) => h.settings.startDate).sort()[0] ?? null;
+  const classOf = (homeworkId: string) =>
+    homeworkTarget(details.get(homeworkId), classes).name;
+
+  function openForm(fill: Prefill | null) {
+    setPrefill(fill);
+    setFormKey((k) => k + 1);
+    setStatus("");
+    setView("form");
+    setTab("homework");
+  }
+
+  return (
+    <div className={s.root}>
+      <nav className={s.utabs} role="tablist" aria-label="듣기평가 연습">
+        {TABS.map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={tab === key}
+            className={s.ut}
+            onClick={() => {
+              setTab(key);
+              setStatus("");
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+
+      {error ? (
+        <p role="alert" className={s.error}>
+          {error}
+        </p>
+      ) : null}
+      {status ? (
+        <p role="status" className={s.status}>
+          {status}
+        </p>
+      ) : null}
+      {homeworks === null ? (
+        <p className={s.loading}>숙제를 읽는 중입니다.</p>
+      ) : null}
+
+      {homeworks && tab === "homework" && view === "list" ? (
+        <HomeworkList
+          homeworks={homeworks}
+          live={live.length}
+          details={details}
+          classes={classes}
+          catalog={catalog}
+          today={today}
+          onNew={() => openForm(null)}
+          onCheck={(id) => {
+            setCheckId(id);
+            setTab("check");
+          }}
+        />
+      ) : null}
+      {homeworks && tab === "homework" && view === "form" ? (
+        <HomeworkForm
+          key={formKey}
+          source={source}
+          classes={classes}
+          live={liveDetails}
+          sets={catalog}
+          today={today}
+          prefill={prefill}
+          backLabel={prefill ? "회차" : `걸린 숙제 ${live.length}개`}
+          onBack={() => {
+            setView("list");
+            if (prefill) setTab("rounds");
+          }}
+          onCreated={async (result) => {
+            await loadHomeworks();
+            setView("list");
+            setPrefill(null);
+            setStatus(
+              `숙제를 걸었습니다. 학생 ${result.students}명 · ${result.sequenceLength}문항 차례.`,
+            );
+          }}
+        />
+      ) : null}
+      {homeworks && tab === "check" ? (
+        <CheckSheetTab
+          source={source}
+          homeworks={homeworks}
+          details={details}
+          classes={classes}
+          sets={sets}
+          catalog={catalog}
+          today={today}
+          homeworkId={checkId}
+          a4Ref={a4Ref}
+          onSelectHomework={setCheckId}
+          onOpenStudent={(student, homeworkId) =>
+            setDrawer({ student, homeworkId })
+          }
+          onClassA4={(homeworkId, students) =>
+            setClassA4({ homeworkId, students })
+          }
+          onPrintSheet={(sheet, title, headline) =>
+            print(
+              [
+                <div key="sheet" className={paper.landSheet}>
+                  <h2>{title}</h2>
+                  <p>
+                    {headline} · {FORMULA}
+                  </p>
+                  <CheckGrid
+                    sheet={sheet}
+                    withPass={sheet.dictationScope !== "none"}
+                    lateRows={new Set()}
+                  />
+                </div>,
+              ],
+              true,
+            )
+          }
+        />
+      ) : null}
+      {homeworks && tab === "rounds" ? (
+        <RoundsTab
+          source={source}
+          sets={sets}
+          homeworks={homeworks}
+          details={details}
+          classes={classes}
+          today={today}
+          onUse={(fill) => openForm(fill)}
+        />
+      ) : null}
+
+      {drawer ? (
+        <StudentReportDrawer
+          source={source}
+          student={drawer.student}
+          className={classOf(drawer.homeworkId)}
+          homeworks={homeworks ?? []}
+          sets={catalog}
+          today={today}
+          earliest={earliest}
+          note={notes[drawer.student.id] ?? ""}
+          onNote={(note) =>
+            setNotes((all) => ({ ...all, [drawer.student.id]: note }))
+          }
+          onPrint={(node) => print([node])}
+          onClose={() => setDrawer(null)}
+        />
+      ) : null}
+      {classA4 ? (
+        <ClassA4Dialog
+          source={source}
+          className={classOf(classA4.homeworkId)}
+          students={classA4.students}
+          notes={notes}
+          homeworks={homeworks ?? []}
+          sets={catalog}
+          today={today}
+          earliest={earliest}
+          returnFocus={a4Ref}
+          onPrint={(papers) => {
+            print(papers);
+            setClassA4(null);
+          }}
+          onClose={() => setClassA4(null)}
+        />
+      ) : null}
+      {portal}
+    </div>
+  );
+}
+
+/** 걸린 숙제 목록 — Hi-fi 에 그림이 없어 작업실 표 꼴로 지었다(teacher-ui.md §3) */
+function HomeworkList({
+  homeworks,
+  live,
+  details,
+  classes,
+  catalog,
+  today,
+  onNew,
+  onCheck,
+}: {
+  homeworks: readonly HomeworkSummary[];
+  live: number;
+  details: ReadonlyMap<string, HomeworkDetail>;
+  classes: readonly ClassOption[];
+  catalog: readonly CatalogSetSummary[];
+  today: string;
+  onNew: () => void;
+  onCheck: (id: string) => void;
+}) {
+  const ordered = [...homeworks].sort(
+    (a, b) =>
+      Number(homeworkLive(b, today)) - Number(homeworkLive(a, today)) ||
+      a.settings.startDate.localeCompare(b.settings.startDate),
+  );
+  return (
+    <>
+      <div className={s.listHead}>
+        <h2>걸린 숙제 {live}개</h2>
+        <button type="button" className={`${s.btn} ${s.pri}`} onClick={onNew}>
+          새 숙제
+        </button>
+      </div>
+      {ordered.length ? (
+        <div className={s.card} style={{ overflow: "hidden" }}>
+          <table className={`${s.tb} ${s.listTable}`}>
+            <thead>
+              <tr>
+                <th>대상</th>
+                <th>무엇을</th>
+                <th>언제</th>
+                <th>받아쓰기</th>
+                <th>
+                  <span className="sr-only">검사표</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {ordered.map((h) => {
+                const t = homeworkTarget(details.get(h.homeworkId), classes);
+                const d = dictationLine(h.settings);
+                const state = h.cancelledAt
+                  ? "취소함"
+                  : h.settings.endDate < today
+                    ? "끝남"
+                    : h.settings.startDate > today
+                      ? "시작 전"
+                      : null;
+                return (
+                  <tr key={h.homeworkId}>
+                    <td>
+                      <b>{t.name}</b>
+                      <span className={s.sub}>
+                        {t.count}명{state ? ` · ${state}` : ""}
+                      </span>
+                    </td>
+                    <td>
+                      {homeworkHeadline(h.settings, catalog).split(" · ")[0]}
+                    </td>
+                    <td>
+                      {homeworkLine(h.settings)}
+                      <span className={s.sub} style={{ display: "block" }}>
+                        {md(h.settings.startDate)} ~ {md(h.settings.endDate)}
+                      </span>
+                    </td>
+                    <td>
+                      {d.tail
+                        ? `${d.scope.replace(" 받아쓰기", "")} · ${h.settings.passMark}점`
+                        : "없음"}
+                    </td>
+                    <td className={s.r}>
+                      <button
+                        type="button"
+                        className={`${s.btn} ${s.sm}`}
+                        onClick={() => onCheck(h.homeworkId)}
+                      >
+                        검사표
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className={s.note}>걸린 숙제가 없습니다. «새 숙제»로 거세요.</p>
+      )}
+    </>
+  );
+}

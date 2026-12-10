@@ -1,0 +1,117 @@
+/* `/dev/listening-practice-teacher` 의 틀 — 작업실 옆 메뉴(영어 색)의 모양만. 누르는 것이 없다(D-30 — 손가락 · hover 없음). */
+.side {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  width: 240px;
+  padding: 18px;
+  background: #38242c;
+  border-right: 1px solid #49323c;
+  color: #d9c2ca;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 22px;
+  padding: 0 4px;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 780;
+  letter-spacing: -1px;
+}
+.mark {
+  display: inline-grid;
+  color: #fff;
+}
+.menu {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.menu li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.menu li svg {
+  color: #b594a2;
+}
+.menu li[data-on] {
+  background: #63414f;
+  color: #fff;
+}
+.menu li[data-on] svg {
+  color: #edbac7;
+}
+.low {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #583b48;
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: auto 0 0;
+  padding: 14px 6px 0;
+  border-top: 1px solid #583b48;
+}
+.account > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #63414f;
+  color: #f7e6eb;
+  font-size: 12px;
+  font-weight: 700;
+}
+.account b {
+  display: block;
+  color: #ead5de;
+  font-size: 13px;
+}
+.account small {
+  color: #bea0ac;
+  font-size: 12px;
+}
+.main {
+  margin-left: 240px;
+  min-height: 100dvh;
+}
+.notice {
+  color: var(--muted);
+}
+.tag {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 50;
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  margin: 0;
+  padding: 4px 9px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #fff;
+  color: #444;
+  font-size: 12px;
+  font-weight: 600;
+}
+.tag span {
+  color: #777;
+  font-size: 11px;
+  font-weight: 450;
+}

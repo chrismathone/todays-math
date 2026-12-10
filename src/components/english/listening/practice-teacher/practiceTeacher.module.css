@@ -1,0 +1,1442 @@
+/*
+ * 듣기평가 연습 — 교사 화면(D-166 · Hi-fi H1 «지금 작업실 그대로»).
+ * 기준 그림: docs/design/mockups/listening-practice-teacher-hifi-20261211/final-1 ~ 11.
+ *
+ * 🔴 이 화면은 영어듣기 스튜디오의 `.workspace` 안에 선다. 거기의 `.workspace button`(0,1,1) ·
+ *    `.workspace button[aria-pressed="true"]`(0,2,1) · `:hover`(0,3,1)가 모든 단추를 44px · 흰 바탕으로 칠한다(2026-11-25 교훈).
+ *    그래서 단추 규칙은 늘 `.root button.이름`(0,2,1 이상)으로 쓰고, 눌린 꼴은 `[aria-pressed]` 를 함께 적는다.
+ * 색은 작업실 토큰(--learn-*)만 — 영어 제품이 장미색으로 덮는다.
+ */
+.root {
+  --pt-accent: var(--learn-accent, #f43f5e);
+  --pt-accent-h: var(--learn-accent-hover, #e11d48);
+  --pt-soft: var(--learn-soft, #fff1f2);
+  --pt-soft-h: var(--learn-soft-hover, #ffe4e6);
+  --pt-line: var(--learn-line, #fecdd3);
+  --pt-wash: var(--learn-wash, #fff8f9);
+  --pt-ink: var(--learn-ink, #172b4d);
+  --pt-muted: var(--learn-muted, #596c86);
+  --pt-control: var(--learn-control, #d5bdc3);
+  --pt-track: var(--learn-track, #e8dce0);
+  --pt-bg: var(--learn-bg, #f8f5f6);
+  --pt-neutral: var(--learn-neutral, #edf0f6);
+  --pt-done: var(--learn-done, #1d7550);
+  --pt-done-bg: var(--learn-done-bg, #e9f5ee);
+  --pt-warn: var(--learn-warning, #8a5a06);
+  --pt-warn-bg: var(--learn-warning-bg, #fff4df);
+  --pt-danger: var(--learn-danger, #b42318);
+  --pt-danger-bg: var(--learn-danger-bg, #fff0ee);
+  --pt-we: #f4f0f2;
+  min-width: 0;
+  color: var(--pt-ink);
+  font-size: 14px;
+}
+.root [hidden] {
+  display: none;
+}
+
+/* ── 단추 ── */
+.root button.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  --control-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--pt-control);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--pt-ink);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.root button.btn:enabled:hover {
+  background: var(--pt-bg);
+}
+.root button.btn.pri {
+  border-color: var(--pt-accent);
+  background: var(--pt-accent);
+  color: #fff;
+}
+.root button.btn.pri:enabled:hover {
+  background: var(--pt-accent-h);
+}
+.root button.btn.pri:disabled {
+  border-color: var(--pt-line);
+  background: var(--pt-soft-h);
+  color: #fff;
+}
+.root button.btn:disabled {
+  color: #a7b1c2;
+  background: #fff;
+  border-color: var(--pt-track);
+}
+.root button.sm {
+  min-height: 36px;
+  --control-height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.root button.xs {
+  min-height: 30px;
+  --control-height: 30px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+.root button.on {
+  border-color: var(--pt-accent);
+  background: var(--pt-soft);
+  color: var(--pt-accent-h);
+}
+.root button.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  --control-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--pt-accent-h);
+  font-size: 13px;
+  font-weight: 600;
+}
+.root button.link:enabled:hover {
+  background: var(--pt-soft);
+}
+.root .icon {
+  flex: none;
+}
+
+/* ── 밑줄 탭(숙제 · 검사표 · 회차) ── */
+.root .utabs {
+  display: flex;
+  gap: 0;
+  margin: 0 0 20px;
+  border-bottom: 1px solid var(--pt-track);
+}
+.root button.ut {
+  position: relative;
+  min-height: 44px;
+  --control-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--pt-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.root button.ut:enabled:hover {
+  background: transparent;
+  color: var(--pt-ink);
+}
+.root button.ut[aria-selected="true"] {
+  color: var(--pt-accent-h);
+}
+.root button.ut[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--pt-accent);
+}
+
+/* ── 공통 ── */
+.root .card {
+  border: 1px solid var(--pt-track);
+  border-radius: 12px;
+  background: #fff;
+}
+.root .pad {
+  padding: 20px 24px 24px;
+}
+.root .secH {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.root .secH small {
+  margin-left: 8px;
+  color: var(--pt-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.root .g2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px 20px;
+}
+.root .span {
+  grid-column: 1 / -1;
+}
+.root .field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.root .lbl {
+  color: var(--pt-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.root .sep {
+  height: 1px;
+  margin: 20px 0;
+  background: var(--pt-track);
+}
+.root .hint {
+  color: var(--pt-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.root .mut {
+  color: var(--pt-muted);
+}
+.root .row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.root .end {
+  justify-content: flex-end;
+}
+.root .note {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--pt-neutral);
+  color: #3d4f6b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.root .status {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid #b9dcc8;
+  border-radius: 10px;
+  background: var(--pt-done-bg);
+  color: var(--pt-done);
+  font-size: 14px;
+  font-weight: 600;
+}
+.root .error {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid #f3c2ba;
+  border-radius: 10px;
+  background: var(--pt-danger-bg);
+  color: var(--pt-danger);
+  font-size: 14px;
+  font-weight: 600;
+}
+.root .loading {
+  padding: 24px 0;
+  color: var(--pt-muted);
+}
+.root .pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--pt-neutral);
+  color: var(--pt-muted);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.root .pillAcc {
+  background: var(--pt-soft);
+  color: var(--pt-accent-h);
+}
+
+/* ── 고르는 칸(세그먼트 · 요일 · 수 고르기) ── */
+.root .seg {
+  display: inline-flex;
+  min-width: 0;
+  border: 1px solid var(--pt-control);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+.root .segFull {
+  display: flex;
+}
+.root .seg button.segItem {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 42px;
+  --control-height: 42px;
+  padding: 0 14px;
+  border: 0;
+  border-left: 1px solid var(--pt-control);
+  border-radius: 0;
+  background: #fff;
+  color: var(--pt-ink);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.root .seg button.segItem:first-child {
+  border-left: 0;
+}
+.root .seg button.segItem:enabled:hover {
+  background: var(--pt-bg);
+}
+.root .seg button.segItem[aria-pressed="true"] {
+  border-color: var(--pt-control);
+  background: var(--pt-soft);
+  color: var(--pt-accent-h);
+}
+.root .days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.root .days button.day {
+  width: 44px;
+  min-height: 44px;
+  --control-height: 44px;
+  padding: 0;
+  border: 1px solid var(--pt-control);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 650;
+}
+.root .days button.day[aria-pressed="true"] {
+  border-color: var(--pt-accent);
+  background: var(--pt-soft);
+  color: var(--pt-accent-h);
+}
+.root .stepper {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--pt-control);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+.root .stepper button.step {
+  width: 44px;
+  min-height: 42px;
+  --control-height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  font-size: 18px;
+  font-weight: 600;
+}
+.root .stepper output {
+  display: grid;
+  place-items: center;
+  min-width: 68px;
+  border-left: 1px solid var(--pt-control);
+  border-right: 1px solid var(--pt-control);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.root select.select,
+.root input.input:not([type="checkbox"]):not([type="range"]) {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--pt-control);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--pt-ink);
+  font: inherit;
+  font-size: 14px;
+}
+.root select.select {
+  width: 100%;
+}
+.root select.selSm {
+  min-height: 36px;
+  font-size: 13px;
+}
+.root .dateBox {
+  display: inline-flex;
+  align-items: center;
+  width: 184px;
+  min-height: 44px;
+  padding: 0 12px;
+  gap: 6px;
+  border: 1px solid var(--pt-control);
+  border-radius: 8px;
+  background: #fff;
+}
+.root .dateBox input:not([type="checkbox"]):not([type="range"]) {
+  min-width: 0;
+  flex: 1;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--pt-ink);
+  font: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.root .dateBox input:focus-visible {
+  outline: none;
+}
+.root .dateBox:focus-within {
+  outline: 3px solid var(--learn-focus, #fda4af);
+  outline-offset: 2px;
+}
+.root .fixed {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--pt-bg);
+  color: #3d4f6b;
+  font-size: 14px;
+}
+.root .pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 4px 4px 14px;
+  border: 1px solid var(--pt-control);
+  border-radius: 8px;
+  background: #fff;
+}
+.root .pick b {
+  font-weight: 700;
+}
+.root .pick em {
+  color: var(--pt-muted);
+  font-style: normal;
+  font-size: 13px;
+}
+.root .pick > :last-child {
+  margin-left: auto;
+}
+.root .pickEmpty {
+  border-style: dashed;
+}
+/* 켜고 끄는 칸(반 전원 · 다시 받아쓰기) */
+.root .switchRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.root button.switch {
+  position: relative;
+  flex: none;
+  width: 40px;
+  min-height: 24px;
+  --control-height: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #cfd6e1;
+}
+.root button.switch:enabled:hover {
+  background: #c2cad7;
+}
+.root button.switch[aria-checked="true"],
+.root button.switch[aria-checked="true"]:enabled:hover {
+  background: var(--pt-accent);
+}
+.root .switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px #0003;
+  transition: left 0.15s;
+}
+.root .switch[aria-checked="true"]::after {
+  left: 19px;
+}
+.root .switchRow b {
+  font-size: 14px;
+  font-weight: 700;
+}
+.root .switchRow span {
+  color: var(--pt-muted);
+  font-size: 12px;
+}
+
+/* ── 숙제 목록 · 폼 ── */
+.root .listHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.root .listHead h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 750;
+}
+.root .listHead > :last-child {
+  margin-left: auto;
+}
+.root .crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.root .crumb b {
+  font-size: 18px;
+  font-weight: 750;
+}
+.root .pfnote {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--pt-line);
+  border-radius: 8px;
+  background: var(--pt-soft);
+  color: var(--pt-accent-h);
+  font-size: 13px;
+}
+.root .assign {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 20px;
+  align-items: start;
+}
+.root .side {
+  position: sticky;
+  top: 16px;
+}
+.root .side > header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--pt-track);
+}
+.root .side h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.root .sideBody {
+  display: grid;
+  gap: 14px;
+  padding: 16px 20px 20px;
+}
+.root .sideBody ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.root .sideBody ul b {
+  font-weight: 700;
+}
+
+/* 표(숙제 목록 · 첫 주 · 회차별 · 그날 기록) */
+.root .tb {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.root .tb th {
+  padding: 9px 12px;
+  background: var(--pt-bg);
+  color: var(--pt-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.root .tb td {
+  padding: 9px 12px;
+  border-top: 1px solid var(--pt-track);
+  vertical-align: middle;
+}
+.root .tb .r {
+  text-align: right;
+}
+.root .tb .num {
+  font-variant-numeric: tabular-nums;
+}
+.root .tb tr.tot td {
+  background: var(--pt-bg);
+  color: var(--pt-muted);
+  font-weight: 650;
+}
+.root .plan td {
+  padding: 8px 10px;
+  border-top: 0;
+  border-bottom: 1px solid var(--pt-track);
+}
+.root .plan tr:last-child td {
+  border-bottom: 0;
+}
+.root .listTable td:first-child b {
+  display: block;
+  font-size: 14px;
+}
+.root .listTable .sub {
+  color: var(--pt-muted);
+  font-size: 12px;
+}
+
+/* ── 검사표 ── */
+.root .tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.root .tools > .toolsEnd {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+.root .classPick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 280px;
+  min-height: 44px;
+  padding: 4px 4px 4px 12px;
+  border: 1px solid var(--pt-control);
+  border-radius: 8px;
+  background: #fff;
+}
+.root .classPick b {
+  font-weight: 700;
+}
+.root .classPick em {
+  color: var(--pt-muted);
+  font-style: normal;
+  font-size: 13px;
+}
+.root .classPick > button {
+  margin-left: auto;
+}
+.root .summary {
+  color: var(--pt-muted);
+  font-size: 13px;
+}
+.root .banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 12px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: var(--pt-danger-bg);
+}
+.root .banner > b {
+  color: var(--pt-danger);
+  font-size: 14px;
+  font-weight: 700;
+}
+.root button.chip {
+  min-height: 32px;
+  --control-height: 32px;
+  padding: 0 12px;
+  border: 1px solid #f0c3bb;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--pt-danger);
+  font-size: 13px;
+  font-weight: 650;
+}
+.root button.chip:enabled:hover {
+  background: #fff7f5;
+}
+.root .banner > .bannerEnd {
+  margin-left: auto;
+  color: #3d4f6b;
+  font-size: 13px;
+}
+.root .gridWrap {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--pt-track);
+  border-radius: 12px;
+  background: #fff;
+}
+.root .grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+.root .grid th,
+.root .grid td {
+  height: 40px;
+  padding: 0;
+  border-bottom: 1px solid var(--pt-track);
+  text-align: center;
+  white-space: nowrap;
+}
+.root .grid thead th {
+  height: 46px;
+  color: var(--pt-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.root .grid thead th b {
+  display: block;
+  color: var(--pt-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.root .grid tbody tr:last-child td {
+  border-bottom: 0;
+}
+.root .grid .nmH,
+.root .grid .nm {
+  width: 120px;
+  padding: 0 4px 0 12px;
+  text-align: left;
+}
+.root .grid button.nmBtn {
+  min-height: 32px;
+  --control-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--pt-ink);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: var(--pt-control);
+  text-underline-offset: 4px;
+}
+.root .grid button.nmBtn:enabled:hover {
+  background: var(--pt-soft);
+}
+.root .grid .we {
+  width: 14px;
+  min-width: 14px;
+  background: var(--pt-we);
+}
+.root .grid .dc {
+  min-width: 30px;
+}
+.root .grid .m {
+  padding: 0 14px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.root .grid .m1 {
+  border-left: 1px solid var(--pt-track);
+}
+.root .grid .m b {
+  font-weight: 750;
+}
+.root .grid .m small {
+  margin-left: 4px;
+  color: var(--pt-muted);
+  font-size: 12px;
+}
+.root .grid tr.sum td {
+  color: var(--pt-muted);
+  font-size: 12px;
+}
+.root .grid tr.late td.nm {
+  box-shadow: inset 3px 0 0 var(--pt-danger);
+}
+/* 기호 칸 — 누르면 그날 기록 */
+.root .grid button.s,
+.root .s {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+  --control-height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+.root .grid button.s:enabled:hover {
+  box-shadow: 0 0 0 1px var(--pt-control);
+  background: transparent;
+}
+.root .grid button.s[aria-expanded="true"] {
+  outline: 2px solid var(--pt-accent);
+  outline-offset: 2px;
+}
+.root .s[data-mark="done"] {
+  color: var(--pt-done);
+}
+.root .s[data-mark="partial"] {
+  color: var(--pt-warn);
+}
+.root .grid button.s[data-mark="missed"],
+.root .s[data-mark="missed"] {
+  background: var(--pt-danger-bg);
+  color: var(--pt-danger);
+}
+.root .grid button.s[data-mark="late"],
+.root .s[data-mark="late"] {
+  background: var(--pt-warn-bg);
+  color: var(--pt-warn);
+  font-size: 12px;
+  font-weight: 750;
+}
+.root .s[data-mark="open"] {
+  color: var(--pt-muted);
+}
+.root .legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-top: 12px;
+  color: var(--pt-muted);
+  font-size: 13px;
+}
+.root .legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.root .formula {
+  margin: 6px 0 0;
+  color: var(--pt-muted);
+  font-size: 12px;
+  text-align: right;
+}
+
+/* 그날 기록 작은 창 */
+.root .pop {
+  position: absolute;
+  z-index: 20;
+  width: 470px;
+  max-width: calc(100% - 16px);
+  border: 1px solid var(--pt-track);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 12px 32px #172b4d29;
+}
+.root .pop > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 12px 8px 16px;
+}
+.root .pop h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 750;
+}
+.root .pop > header > button {
+  margin-left: auto;
+}
+.root .popLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0 16px 10px;
+  font-size: 13px;
+}
+.root .pop .tb th:first-child,
+.root .pop .tb td:first-child {
+  padding-left: 16px;
+}
+.root .pop .tb th:last-child,
+.root .pop .tb td:last-child {
+  padding-right: 16px;
+}
+.root .ok {
+  color: var(--pt-done);
+  font-weight: 800;
+}
+.root .ng {
+  color: var(--pt-danger);
+  font-weight: 800;
+}
+.root .popFoot {
+  margin: 0;
+  padding: 10px 16px;
+  border-top: 1px solid var(--pt-track);
+  border-radius: 0 0 10px 10px;
+  background: var(--pt-neutral);
+  color: #3d4f6b;
+  font-size: 12.5px;
+}
+.root .earlier {
+  display: block;
+  color: var(--pt-muted);
+  font-size: 11.5px;
+}
+
+/* ── 학생 리포트 옆 창 ── */
+.root .veil {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #10213f59;
+}
+.root .drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  width: min(620px, 100vw);
+  background: #fff;
+  box-shadow: -12px 0 32px #172b4d29;
+}
+.root .drawer > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 72px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--pt-track);
+}
+.root .drawer h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 750;
+}
+.root .drawer h2 span {
+  margin-left: 8px;
+  color: var(--pt-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.root .drawer > header > .drawerTools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.root .drawer .periodSel {
+  width: 150px;
+}
+.root .drawerBody {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  padding: 18px 20px 52px;
+  overflow-y: auto;
+}
+.root .tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.root .tile {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  padding: 12px 12px 10px;
+  border: 1px solid var(--pt-track);
+  border-radius: 10px;
+}
+.root .tile > span:first-child {
+  color: var(--pt-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.root .tile b {
+  font-size: 24px;
+  font-weight: 750;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.root .tile > span:last-child {
+  color: var(--pt-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.root .tilePri {
+  border-color: var(--pt-accent);
+  box-shadow: inset 0 0 0 1px var(--pt-accent);
+}
+.root .types {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.root .ty {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) 44px 38px;
+  align-items: center;
+  gap: 10px;
+  min-height: 21px;
+  font-size: 13px;
+}
+.root .ty b {
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.root .ty em {
+  color: var(--pt-muted);
+  font-style: normal;
+  font-size: 12px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.root .bar {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: #eef0f4;
+  overflow: hidden;
+}
+.root .bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 5px;
+  background: #7a8aa3;
+}
+.root .ty[data-weak] > span:first-child,
+.root .ty[data-weak] em {
+  color: var(--pt-danger);
+  font-weight: 700;
+}
+.root .ty[data-weak] .bar i {
+  background: #d96447;
+}
+.root .two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+}
+.root .dict {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 64px;
+  border-bottom: 1px solid var(--pt-track);
+}
+.root .dict i {
+  flex: 1 1 0;
+  min-width: 3px;
+  border-radius: 2px 2px 0 0;
+}
+.root .dict i[data-ok] {
+  background: #8cc2a6;
+}
+.root .dict i[data-no] {
+  background: #e8a598;
+}
+.root .dict .cut {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed #5b6b82;
+}
+.root .dx {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  color: var(--pt-muted);
+  font-size: 11.5px;
+}
+.root .band {
+  position: relative;
+  height: 28px;
+}
+.root .band::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 11px;
+  height: 6px;
+  border-radius: 3px;
+  background: #eef0f4;
+}
+.root .band span {
+  position: absolute;
+  top: 5px;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border: 2.5px solid var(--pt-accent);
+  border-radius: 50%;
+  background: #fff;
+}
+.root .band span[data-last] {
+  background: var(--pt-accent);
+}
+.root .bandax {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: var(--pt-muted);
+  font-size: 11.5px;
+}
+.root .bandl {
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+  color: #3d4f6b;
+  font-size: 12px;
+}
+.root .sent {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.root .sent li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--pt-track);
+}
+.root .sent li:last-child {
+  border-bottom: 0;
+}
+.root .sent p {
+  margin: 0;
+  font-size: 14px;
+}
+.root .sent small {
+  display: block;
+  color: var(--pt-muted);
+  font-size: 12px;
+}
+.root .sent em {
+  color: var(--pt-muted);
+  font-style: normal;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.root .noteLabel {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--pt-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.root .noteLabel span {
+  margin-left: 6px;
+  font-weight: 500;
+}
+.root textarea.textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 12px;
+  border: 1px solid var(--pt-control);
+  border-radius: 8px;
+  color: var(--pt-ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+/* ── 회차 ── */
+.root .legendDots {
+  display: flex;
+  gap: 14px;
+  margin-left: auto;
+  color: var(--pt-muted);
+  font-size: 12px;
+}
+.root .dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #c3cad6;
+  vertical-align: 1px;
+}
+.root .dotOk {
+  background: var(--pt-done);
+}
+.root .rt {
+  table-layout: fixed;
+}
+.root .rt td {
+  padding: 7px 12px;
+}
+.root .rt tr.gr td {
+  padding: 8px 14px;
+  background: var(--pt-wash);
+  font-size: 13px;
+  font-weight: 750;
+}
+.root .rt tr.gr td span {
+  margin-left: 6px;
+  color: var(--pt-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.root .rt td.lv {
+  white-space: nowrap;
+}
+.root .rt td.cur {
+  background: var(--pt-wash);
+  box-shadow: inset 0 0 0 1.5px var(--pt-accent);
+}
+.root .rt .lvc {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--pt-muted);
+}
+.root .uses {
+  color: var(--pt-muted);
+  font-size: 12px;
+}
+.root .roundsWrap {
+  overflow: hidden;
+}
+.root .player {
+  position: sticky;
+  bottom: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--pt-track);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px #172b4d1f;
+}
+.root .player button.pb {
+  min-width: 82px;
+  border-color: var(--pt-accent);
+  color: var(--pt-accent-h);
+}
+.root .playerInfo {
+  min-width: 230px;
+}
+.root .playerInfo b {
+  display: block;
+  font-size: 14px;
+  font-weight: 750;
+}
+.root .playerInfo span {
+  color: var(--pt-muted);
+  font-size: 12px;
+}
+.root .player .itemSel {
+  width: 120px;
+}
+.root .player input.range {
+  flex: 1 1 auto;
+  min-width: 120px;
+  accent-color: var(--pt-accent);
+}
+.root .tm {
+  color: var(--pt-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.root .playerGap {
+  height: 84px;
+}
+.root .script {
+  display: grid;
+  gap: 18px;
+}
+.root .script section {
+  display: grid;
+  gap: 6px;
+}
+.root .script h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.root .script p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.root .script p span {
+  display: inline-block;
+  width: 22px;
+  color: var(--pt-muted);
+  font-weight: 700;
+}
+.root .script small {
+  display: block;
+  margin-left: 22px;
+  color: var(--pt-muted);
+  font-size: 12.5px;
+}
+
+/* ── 대상 고르기 창 ── */
+.root .picker {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+.root .pickerList {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 16px;
+  border-right: 1px solid var(--pt-track);
+  overflow-y: auto;
+}
+.root .pickerList input.input,
+.root .pickerList input.input {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.root .pickerList .lbl {
+  margin: 0 0 2px;
+}
+.root .pickerList button.cls,
+.root .pickerList button.cls {
+  display: grid;
+  justify-items: start;
+  gap: 0;
+  min-height: 52px;
+  --control-height: 52px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  font-weight: 650;
+}
+.root .pickerList button.cls span {
+  color: var(--pt-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.root .pickerList button.cls:hover {
+  background: var(--pt-bg);
+}
+.root .pickerList button.cls[aria-pressed="true"] {
+  border-color: var(--pt-accent);
+  background: var(--pt-soft);
+  color: var(--pt-accent-h);
+}
+.root .pickerList button.cls[aria-pressed="true"] span {
+  color: var(--pt-accent-h);
+}
+.root .pickerMain {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 16px 20px;
+  overflow-y: auto;
+}
+.root .pickerMainHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.root .students {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--pt-track);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.root .students li + li {
+  border-top: 1px solid var(--pt-track);
+}
+.root .students label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  cursor: pointer;
+}
+.root .students label b {
+  font-weight: 600;
+}
+.root .students label span {
+  margin-left: auto;
+  color: var(--pt-muted);
+  font-size: 12px;
+}
+.root .students input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--pt-accent);
+}
+.root .pickerFoot {
+  color: var(--pt-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ── 반 전체 A4 창 ── */
+.root .classA4 {
+  --workspace-dialog-max-width: 1080px;
+}
+.root .thumb {
+  width: calc(794px * var(--paper-strip-scale, 1));
+  height: calc(1123px * var(--paper-strip-scale, 1));
+  overflow: hidden;
+  background: #fff;
+}
+.root .thumb > * {
+  transform: scale(var(--paper-strip-scale, 1));
+  transform-origin: 0 0;
+}
+.root .thumbCap b {
+  margin-right: 6px;
+}
+.root .thumbCap span {
+  color: var(--pt-muted);
+}
+
+.root /*
+ * 지면 띠의 «크게 보기»는 쪽 위의 투명한 누름 면이다. 영어듣기 작업실의 `.workspace button`(0,
+.root 1,
+.root 1 · hover 0,
+.root 3,
+.root 1)이
+ * 흰 바탕 · 테두리로 칠해 쪽을 가렸다(2026-11-25 교훈과 같은 자리) — 이 창 안에서만 표면을 걷는다(공용 부품은 그대로).
+ */
+.classA4 button[aria-label$="크게 보기"],
+.root .classA4 button[aria-label$="크게 보기"]:enabled:hover {
+  min-height: 0;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}

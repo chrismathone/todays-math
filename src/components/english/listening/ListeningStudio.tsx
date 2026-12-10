@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   ListeningSetDetail,
   ListeningSetSummary,
@@ -16,6 +16,8 @@ import {
   type ListeningReviewKind,
 } from "./ListeningReviewPanel";
 import { ListeningAssignments } from "./ListeningAssignments";
+import { PracticeTeacher } from "./practice-teacher/PracticeTeacher";
+import { createHttpTeacherSource } from "./practice-teacher/source";
 import {
   editListeningDraft,
   emptyListeningEdit,
@@ -31,7 +33,7 @@ import WorkspacePageHeader from "@/components/unified/WorkspacePageHeader";
 import s from "./ListeningTeacherWorkspace.module.css";
 import tabs from "../EnglishTabs.module.css";
 
-type Area = "materials" | "create" | "assignments";
+type Area = "materials" | "create" | "assignments" | "practice";
 
 export default function ListeningStudio({
   active = true,
@@ -43,6 +45,8 @@ export default function ListeningStudio({
   onSetOpened?: (version: number) => void;
 }) {
   const [area, setArea] = useState<Area>("materials");
+  // 듣기평가 연습(D-166) — 교사 API 원천은 한 번만 만든다
+  const practiceSource = useMemo(() => createHttpTeacherSource(), []);
   const [materials, setMaterials] = useState<ListeningSetSummary[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [selected, setSelected] = useState<ListeningSetDetail | null>(null);
@@ -375,6 +379,7 @@ export default function ListeningStudio({
               ["materials", "듣기 자료"],
               ["create", "만들기"],
               ["assignments", "과제와 결과"],
+              ["practice", "듣기평가 연습"],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -574,6 +579,12 @@ export default function ListeningStudio({
           active={active && area === "assignments"}
           materials={materials}
           onDirtyChange={setAssignmentDirty}
+        />
+      </div>
+      <div hidden={area !== "practice"}>
+        <PracticeTeacher
+          source={practiceSource}
+          active={active && area === "practice"}
         />
       </div>
     </section>
