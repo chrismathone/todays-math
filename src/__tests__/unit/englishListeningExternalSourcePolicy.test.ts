@@ -3,7 +3,15 @@
 import { randomUUID } from "node:crypto";
 import { PGlite } from "@electric-sql/pglite";
 import { Prisma } from "@prisma/client";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import type { AccountAccess } from "@/contracts/accountAccess.contract";
 import type { EnglishListeningDocument } from "@/contracts/englishListening.contract";
 import { englishListeningFixture } from "@/mocks/englishListeningFixture";
@@ -19,9 +27,14 @@ import { searchListeningBank } from "@/lib/english/listening/runtime/bank";
 import {
   createSet,
   listSets,
+  publishSet,
   setDetail,
   updateSet,
 } from "@/lib/english/listening/runtime/sets";
+import {
+  carriesNationalListening,
+  listeningNationalImportEnabled,
+} from "@/lib/english/listening/nationalImport";
 import {
   composeListeningSet,
   composeSource,
@@ -236,6 +249,17 @@ const d166Cases: [string, unknown, boolean][] = [
     false,
   ],
   ["D-166 whole round without month", approvedWhole({ month: null }), false],
+  // 학년은 문서의 것이다 — 출처 안에 다른 학년이 적혀 있어도 문서 학년이 이긴다(SQL 의 `||` 도 오른쪽이 이긴다).
+  [
+    "D-166 document grade 중2 over a grade 초6 inside the source",
+    approvedWhole({ level: "초6" }),
+    false,
+  ],
+  [
+    "D-166 document grade 초6 over a grade 중2 inside the source",
+    approvedWhole({ level: "중2" }, "초6"),
+    true,
+  ],
   ["D-166 assembled question", approvedAssembled(), false],
   [
     "D-166 assembled question without source ID",
@@ -576,6 +600,7 @@ describe("known external listening policy", () => {
     expect((await setDetail(tx, account, own.id)).document).toEqual(own);
   });
   it("D-166 승인 원본은 은행 · 상세 · 구성 · 음원 · 발행 · 등록을 지난다", async () => {
+    vi.stubEnv("ENGLISH_LISTENING_NATIONAL_IMPORT", "on");
     const approved = englishListeningFixture();
     approved.id = randomUUID();
     approved.title = "2026 2회 중2 전국 영어듣기능력평가";
@@ -711,5 +736,197 @@ describe("known external listening policy", () => {
         new Date().toISOString(),
       ),
     ).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+/**
+ * 병합 순서(검토 R5): 원장님이 권리를 확인하시기 전에는 아무도 전국 원본을 들이지 못한다.
+ * 승인 기록은 화면이 붙이는 범위 표지일 뿐이라, 서버 스위치 `ENGLISH_LISTENING_NATIONAL_IMPORT=on` 이 있어야 등록 · 발행된다.
+ */
+describe("전국 영어듣기능력평가 들이기 스위치", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const national = () => {
+    const document = englishListeningFixture();
+    document.id = randomUUID();
+    document.title = "2026 1회 고2 전국 영어듣기능력평가";
+    document.level = "고2";
+    document.source = approvedSource({
+      round: 1,
+      month: 4,
+    }) as EnglishListeningDocument["source"];
+    let number = 0;
+    for (const group of document.groups)
+      for (const question of group.questions)
+        question.metadata = approvedMetadata({
+          sourceRecordId: "d166-2026-high2-1",
+          round: 1,
+          month: 4,
+          level: "고2",
+          sourceNumber: (number += 1),
+        }) as never;
+    // 메타를 바꿨으니 검수 기록의 내용 지문을 다시 맞춘다(발행이 확인한다).
+    const contentHash = listeningContentHash(document);
+    for (const group of document.groups)
+      group.reviews = {
+        content: { ...group.reviews.content!, contentHash },
+        audio: { ...group.reviews.audio!, contentHash },
+        alignment: { ...group.reviews.alignment!, contentHash },
+      };
+    return document;
+  };
+  const createInput = (document: EnglishListeningDocument) => ({
+    title: document.title,
+    level: document.level,
+    source: JSON.parse(JSON.stringify(document.source)),
+    rights: document.rights,
+    basis: "D-166 원장님 승인(2026-12-10)",
+  });
+  const updateInput = (document: EnglishListeningDocument) => ({
+    expectedRevision: 1,
+    title: document.title,
+    level: document.level,
+    examId: null,
+    rights: document.rights,
+    basis: document.provenance.basis,
+    groups: document.groups.map(({ id, audio, transcript, questions }) => ({
+      id,
+      audio,
+      transcript,
+      questions,
+    })),
+  });
+  async function insert(document: EnglishListeningDocument) {
+    await memory.query(
+      "INSERT INTO english_listening_set(id,owner_id,branch_id,revision,document,updated_at) VALUES($1,$2,$3,1,$4,$5)",
+      [
+        document.id,
+        document.ownerId,
+        document.branchId,
+        JSON.stringify(document),
+        new Date(Date.UTC(2026, 11, 10, 1)),
+      ],
+    );
+  }
+  const closed = { status: 403, code: "FORBIDDEN" };
+
+  it("값이 정확히 on 일 때만 켜진다", () => {
+    expect(listeningNationalImportEnabled({})).toBe(false);
+    for (const value of ["", "off", "true", "1", "ON", " on"])
+      expect(
+        listeningNationalImportEnabled({
+          ENGLISH_LISTENING_NATIONAL_IMPORT: value,
+        }),
+      ).toBe(false);
+    expect(
+      listeningNationalImportEnabled({
+        ENGLISH_LISTENING_NATIONAL_IMPORT: "on",
+      }),
+    ).toBe(true);
+  });
+  it("전국 원본을 싣고 있는지는 출처와 문항 메타 둘 다 본다", () => {
+    const document = national();
+    expect(carriesNationalListening(document)).toBe(true);
+    expect(carriesNationalListening({ source: document.source })).toBe(true);
+    expect(
+      carriesNationalListening({
+        groups: [{ questions: [{}, { metadata: approvedMetadata() }] }],
+      }),
+    ).toBe(true);
+    expect(carriesNationalListening(own)).toBe(false);
+    expect(
+      carriesNationalListening({
+        source: source("other"),
+        groups: [{ questions: [{ metadata: { assessmentKind: "other" } }] }],
+      }),
+    ).toBe(false);
+  });
+  it("꺼져 있으면 전국 원본의 등록 · 저장 · 발행을 거절하고, 은행 응답에 켜짐 표지가 없다", async () => {
+    const document = national();
+    await insert(document);
+    execute.mockClear();
+    await expect(
+      createSet(tx, account, createInput(document), new Date().toISOString()),
+    ).rejects.toMatchObject(closed);
+    await expect(
+      updateSet(
+        tx,
+        account,
+        document.id,
+        updateInput(document),
+        new Date().toISOString(),
+      ),
+    ).rejects.toMatchObject(closed);
+    await expect(
+      publishSet(tx, account, document.id, 1, new Date().toISOString()),
+    ).rejects.toMatchObject(closed);
+    expect(execute).not.toHaveBeenCalled();
+    // 직접 제작 자료는 스위치와 무관하다.
+    await expect(
+      createSet(
+        tx,
+        account,
+        {
+          title: "직접 제작",
+          level: "중2",
+          source: source("other"),
+          rights: own.rights,
+          basis: "직접 작성·녹음",
+        },
+        new Date().toISOString(),
+      ),
+    ).resolves.toMatchObject({ document: { source: { kind: "other" } } });
+    expect((await searchListeningBank(tx, account, {})).meta).toEqual({
+      nextCursor: null,
+    });
+  });
+  it("켜져 있으면 같은 원본이 등록 · 저장 · 발행을 지나고, 은행 응답이 켜짐을 알린다", async () => {
+    vi.stubEnv("ENGLISH_LISTENING_NATIONAL_IMPORT", "on");
+    const document = national();
+    await insert(document);
+    const created = await createSet(
+      tx,
+      account,
+      createInput(document),
+      new Date().toISOString(),
+    );
+    expect(created.document.source?.kind).toBe("national_listening");
+    const updated = await updateSet(
+      tx,
+      account,
+      document.id,
+      updateInput(document),
+      new Date().toISOString(),
+    );
+    expect(updated.revision).toBe(2);
+    // 이미 낸 발행본이 있으면 그것을 돌려준다 — 스위치 문을 지나 발행 경로 끝까지 간다.
+    const publicationId = randomUUID();
+    const snapshot = publishListeningDocument(document, {
+      id: publicationId,
+      publishedAt: "2026-12-10T00:00:00.000Z",
+      verifiedMedia: document.groups.map((group) => ({
+        ...group.audio,
+        readiness: "ready" as const,
+        ownerId: document.ownerId,
+        branchId: document.branchId,
+        verifiedAt: "2026-12-10T00:00:00.000Z",
+      })),
+    });
+    await memory.query(
+      "INSERT INTO english_listening_publication(id,set_id,source_revision,snapshot) VALUES($1,$2,$3,$4)",
+      [
+        publicationId,
+        document.id,
+        updated.document.revision,
+        JSON.stringify(snapshot),
+      ],
+    );
+    expect(
+      (await publishSet(tx, account, document.id, 2, new Date().toISOString()))
+        .id,
+    ).toBe(publicationId);
+    expect((await searchListeningBank(tx, account, {})).meta).toEqual({
+      nextCursor: null,
+      nationalImport: true,
+    });
   });
 });

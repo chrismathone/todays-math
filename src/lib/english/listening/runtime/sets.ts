@@ -22,6 +22,11 @@ import { publishListeningWithVerifiedMedia } from "../verifiedPublication";
 import { listeningQuestionMetadata } from "../metadata";
 import { isKnownExternalListeningDocument } from "../externalSourcePolicy";
 import {
+  carriesNationalListening,
+  listeningNationalImportEnabled,
+} from "../nationalImport";
+import {
+  ListeningRuntimeError,
   audit,
   availableListeningDocument,
   denied,
@@ -36,6 +41,17 @@ import {
 } from "./database";
 
 const noReviews = () => ({ content: null, audio: null, alignment: null });
+/** D-166 원본은 서버 스위치가 켜져야 들인다 — 승인 기록은 화면이 붙이는 범위 표지일 뿐이다(`nationalImport.ts`). */
+function assertNationalImportOpen(
+  document: Parameters<typeof carriesNationalListening>[0],
+) {
+  if (carriesNationalListening(document) && !listeningNationalImportEnabled())
+    throw new ListeningRuntimeError(
+      403,
+      "FORBIDDEN",
+      "전국 영어듣기능력평가 등록이 아직 열려 있지 않습니다.",
+    );
+}
 export function teacherMediaUrls(setId: string, assetIds: string[]) {
   return Object.fromEntries(
     assetIds.map((id) => [
@@ -115,6 +131,7 @@ export async function createSet(
     })
   )
     throw denied();
+  assertNationalImportOpen({ source: data.source });
   await checkExam(tx, account, data.examId ?? null);
   const id = randomUUID();
   const document = listeningDraftSchema.parse({
@@ -202,6 +219,7 @@ export async function updateSet(
     groups,
   });
   if (isKnownExternalListeningDocument(document)) throw denied();
+  assertNationalImportOpen(document);
   const ids = [
     id,
     ...groups.flatMap((g) => [
@@ -331,6 +349,7 @@ export async function publishSet(
   now: string,
 ) {
   const row = await ownedSet(tx, account, id);
+  assertNationalImportOpen(row.document);
   expected(row.revision, revision);
   const existing = await one<PublicationRow>(
     tx,

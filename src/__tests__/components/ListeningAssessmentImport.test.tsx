@@ -195,11 +195,15 @@ function serverFixture(
   };
 }
 
-function openForm() {
+function openForm({ nationalImport = false } = {}) {
   const onImported = vi.fn();
   const onState = vi.fn();
   const rendered = render(
-    <ListeningAssessmentImport onImported={onImported} onState={onState} />,
+    <ListeningAssessmentImport
+      onImported={onImported}
+      onState={onState}
+      nationalImport={nationalImport}
+    />,
   );
   fireEvent.click(screen.getByRole("button", { name: "듣기평가 파일 등록" }));
   return { ...rendered, onImported, onState };
@@ -404,9 +408,21 @@ describe("ListeningAssessmentImport", () => {
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:assessment-audio");
   });
 
+  it("without the server switch shows no exam-kind field, as before D-166", () => {
+    openForm();
+    expect(screen.queryByLabelText("시험 종류")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("option", { name: "전국 영어듣기능력평가" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByLabelText("출제 기관")).not.toHaveAttribute("readonly");
+    expect(
+      screen.getByRole("heading", { name: "직접 제작한 듣기 자료 등록" }),
+    ).toBeInTheDocument();
+  });
+
   it("registers a D-166 national round with the approval record on the source and every question", async () => {
     const server = serverFixture();
-    const { onImported } = openForm();
+    const { onImported } = openForm({ nationalImport: true });
     expect(screen.getByLabelText("시험 종류")).toHaveValue("other");
     fireEvent.change(screen.getByLabelText("시험 종류"), {
       target: { value: "national_listening" },
@@ -435,6 +451,8 @@ describe("ListeningAssessmentImport", () => {
     chooseFile("문제지 PDF", "question.pdf", "application/pdf");
     fireEvent.click(screen.getByRole("button", { name: "문항 읽기" }));
     await screen.findByText(/2문항을 읽었습니다/);
+    // 학원 사용자에게 내부 결정 번호를 보이지 않는다.
+    expect(screen.queryByText(/D-166/)).not.toBeInTheDocument();
     expect(screen.getAllByText("회차 전체 원본 음원")).toHaveLength(1);
     expect(
       screen.queryByLabelText(/전체 음원 (시작|끝)/),
@@ -457,7 +475,7 @@ describe("ListeningAssessmentImport", () => {
 
   it("refuses a national round outside D-166 before any request", async () => {
     const server = serverFixture();
-    openForm();
+    openForm({ nationalImport: true });
     fireEvent.change(screen.getByLabelText("시험 종류"), {
       target: { value: "national_listening" },
     });
@@ -481,9 +499,9 @@ describe("ListeningAssessmentImport", () => {
     fireEvent.submit(
       screen.getByRole("button", { name: "듣기은행에 등록" }).closest("form")!,
     );
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "2025 · 2026년 1 · 2회만",
-    );
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("2025 · 2026년 1 · 2회만");
+    expect(alert).not.toHaveTextContent("D-166");
     expect(server.requests).toEqual([]);
   });
 

@@ -33,10 +33,13 @@ import b from "./ListeningAssessmentImport.module.css";
 
 export function ListeningAssessmentImport({
   active = true,
+  nationalImport = false,
   onImported,
   onState,
 }: {
   active?: boolean;
+  /** 서버 스위치 `ENGLISH_LISTENING_NATIONAL_IMPORT=on`(은행 응답 `meta.nationalImport`) — 꺼져 있으면 «시험 종류» 칸이 없다. */
+  nationalImport?: boolean;
   onImported: (id: string) => void;
   onState?: (dirty: boolean, busy: boolean) => void;
 }) {
@@ -44,8 +47,9 @@ export function ListeningAssessmentImport({
   const [title, setTitle] = useState("");
   const [level, setLevel] = useState("중1");
   // D-166(2026-12-10): 10-04 의 «시험 종류»를 되살린다 — 전국 영어듣기능력평가만, 승인 범위 안에서. 모의고사는 되살리지 않는다.
+  // 서버 스위치가 꺼져 있으면 칸 자체가 없다(main 화면 그대로) — 서버도 전국 원본의 등록 · 발행을 거절한다.
   const [kind, setKind] = useState<"other" | "national_listening">("other");
-  const national = kind === "national_listening";
+  const national = nationalImport && kind === "national_listening";
   const [year, setYear] = useState(new Date().getFullYear());
   const [round, setRound] = useState(2);
   const [provider, setProvider] = useState("직접 제작");
@@ -158,7 +162,7 @@ export function ListeningAssessmentImport({
     }
     if (national && !isD166Round(level, year, round)) {
       setError(
-        "전국 영어듣기능력평가는 2025 · 2026년 1 · 2회만 등록할 수 있습니다(D-166).",
+        "전국 영어듣기능력평가는 2025 · 2026년 1 · 2회만 등록할 수 있습니다.",
       );
       return;
     }
@@ -340,21 +344,23 @@ export function ListeningAssessmentImport({
                 ))}
               </select>
             </label>
-            <label className={s.field}>
-              시험 종류
-              <select
-                value={kind}
-                onChange={(event) => {
-                  setKind(event.target.value as typeof kind);
-                  setQuestions([]);
-                }}
-              >
-                <option value="other">직접 제작한 듣기 자료</option>
-                <option value="national_listening">
-                  전국 영어듣기능력평가
-                </option>
-              </select>
-            </label>
+            {nationalImport ? (
+              <label className={s.field}>
+                시험 종류
+                <select
+                  value={kind}
+                  onChange={(event) => {
+                    setKind(event.target.value as typeof kind);
+                    setQuestions([]);
+                  }}
+                >
+                  <option value="other">직접 제작한 듣기 자료</option>
+                  <option value="national_listening">
+                    전국 영어듣기능력평가
+                  </option>
+                </select>
+              </label>
+            ) : null}
             <label className={s.field}>
               출제 기관
               <input
@@ -436,7 +442,7 @@ export function ListeningAssessmentImport({
           </fieldset>
           <p>
             {national
-              ? "2025 · 2026년 중1~고3 전국 영어듣기능력평가만 등록합니다(D-166). 회차 전체 음원과 문제지를 그대로 보관합니다."
+              ? "2025 · 2026년 중1~고3 전국 영어듣기능력평가만 등록합니다. 회차 전체 음원과 문제지를 그대로 보관합니다."
               : "직접 작성·녹음하거나 직접 작성한 대본으로 만든 TTS 음원과 문제지를 등록하세요."}{" "}
             음원 최대 64MB·30분. 그림·표를 보존하며 정답이 없는 문항은 미정으로
             남깁니다.
