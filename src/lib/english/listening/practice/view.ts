@@ -26,6 +26,11 @@ import { itemRecord, type ItemFlowState, type ItemRecord } from "./flow";
 
 export interface PracticeRunView {
   runId: string;
+  /**
+   * 서버의 지금 시각(ISO · 학생 화면 갈래 2026-12-11) — 이 응답을 지은 때. 화면은 기기 시계와의 차를 재어 마감 · 남은 시간을
+   * 서버 시각으로 센다(기기 시계가 앞서 재생 중에 저절로 넘기기를 보내지 않게).
+   */
+  serverNow: string;
   revision: number;
   setId: string;
   itemId: string;
@@ -96,12 +101,14 @@ export function projectRun(
     dictation_result: DictationResult | null;
   },
   item: ListeningPracticeItem,
+  serverNow: string,
 ): PracticeRunView {
   const state = run.state;
   const names = itemNames(item.sentences);
   const form = state.dictation.form;
   return {
     runId: run.id,
+    serverNow,
     revision: run.revision,
     setId: run.set_id,
     itemId: run.item_id,
@@ -192,6 +199,11 @@ export function projectRun(
 
 export interface PracticeExamView {
   examId: string;
+  /**
+   * 서버의 지금 시각(ISO · 학생 화면 갈래 2026-12-11) — 이 응답을 지은 때. 화면은 기기 시계와의 차를 재어 마감 · 남은 시간을
+   * 서버 시각으로 센다(기기 시계가 앞서 재생 중에 저절로 넘기기를 보내지 않게).
+   */
+  serverNow: string;
   revision: number;
   setId: string;
   startedAt: string;
@@ -237,6 +249,7 @@ export function projectExam(
     grade: ExamGrade | null;
   },
   set: ListeningPracticeSet,
+  serverNow: string,
 ): PracticeExamView {
   const state = exam.state;
   const finished = state.finishedAt !== null;
@@ -254,6 +267,7 @@ export function projectExam(
   const deadline = examDeadline(state);
   return {
     examId: exam.id,
+    serverNow,
     revision: exam.revision,
     setId: exam.set_id,
     startedAt: state.startedAt,

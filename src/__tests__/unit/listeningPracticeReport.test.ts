@@ -143,7 +143,7 @@ describe("검사표 — Wire A(원장님 2026-12-11)", () => {
     expect(d!.late).toMatchObject({ "2026-12-07": true, "2026-12-09": false });
     expect(a!.late["2026-12-07"]).toBe(false);
   });
-  it("수행률 = ○ 날 ÷ 숙제 날(오늘은 빼고) · 합격률 = 받아쓰기 첫 번에 합격한 날 ÷ 숙제 날 · 한 번에 = 처음 고른 답이 맞은 문항 ÷ 푼 문항", () => {
+  it("수행률 = ○ 날 ÷ 숙제 날(오늘은 빼고) · 합격률 = 날 점수가 합격선 이상인 날 ÷ 받아쓰기 한 날(원장님 규칙) · 한 번에 = 처음 고른 답이 맞은 문항 ÷ 푼 문항", () => {
     expect(a).toMatchObject({
       dueDays: 2,
       doneDays: 2,
@@ -157,10 +157,11 @@ describe("검사표 — Wire A(원장님 2026-12-11)", () => {
       firstTryRate: 75,
       dictated: 4,
       dictationDays: 2,
-      passFirstDays: 1,
-      passRetryDays: 1,
-      passRate: 50,
-      // 평균은 처음 점수로 — 80 · 60 · 80 · 80
+      // 12-07 은 처음 80 · 60 → 날 점수 70 ≥ 70 — 문항 하나가 미달이어도 날은 첫 번에 합격(날 단위 · 리드 결정)
+      passFirstDays: 2,
+      passRetryDays: 0,
+      passRate: 100,
+      // 평균은 날 점수(70 · 80)의 평균
       averageScore: 75,
     });
     expect(b).toMatchObject({
@@ -170,15 +171,19 @@ describe("검사표 — Wire A(원장님 2026-12-11)", () => {
       performanceRate: 0,
       itemsDone: 1,
       firstTryRate: 100,
-      passFirstDays: 0,
-      passRate: 0,
+      // 일부 한 날(12-07)도 받아쓰기를 했으면 받아쓰기 한 날 · 안 한 날(12-09)은 분모에서 빠진다
+      dictationDays: 1,
+      passFirstDays: 1,
+      passRate: 100,
     });
     expect(c).toMatchObject({
       dueDays: 2,
       missedDays: 2,
       itemsDone: 0,
       firstTryRate: null,
-      passRate: 0,
+      // 받아쓰기 한 날이 없다 — 0 % 가 아니라 없음
+      dictationDays: 0,
+      passRate: null,
       averageScore: null,
     });
     expect(d).toMatchObject({
@@ -187,7 +192,8 @@ describe("검사표 — Wire A(원장님 2026-12-11)", () => {
       lateDays: 1,
       performanceRate: 50,
       passFirstDays: 1,
-      passRate: 50,
+      dictationDays: 1,
+      passRate: 100,
     });
   });
   it("지난 숙제 안 한 학생 · 반 합계", () => {
@@ -198,7 +204,8 @@ describe("검사표 — Wire A(원장님 2026-12-11)", () => {
     expect(sheet.totals).toEqual({
       students: 4,
       performanceRate: 38,
-      passRate: 25,
+      // 받아쓰기 한 날이 없는 학생(c)은 반 합계에서 빠진다
+      passRate: 100,
       firstTryRate: 92,
       averageScore: 78,
     });
@@ -333,9 +340,13 @@ describe("학생 리포트(A4) — 검사표와 같은 날 셈에서", () => {
     ).toEqual(summary);
   });
   it("숙제 날마다 · 회차별 · 유형별 · 가장 많이 다시 들은 문장", () => {
-    expect(report.days.map((d) => [d.date, d.mark, d.dictationScore])).toEqual([
-      ["2026-12-07", "done", 70],
-      ["2026-12-09", "done", 80],
+    // 날은 오늘(12-11)까지 — 오늘은 셈에 안 든다(counted: false · 회차별 · 유형별에도 없다)
+    expect(
+      report.days.map((d) => [d.date, d.mark, d.dictationScore, d.counted]),
+    ).toEqual([
+      ["2026-12-07", "done", 70, true],
+      ["2026-12-09", "done", 80, true],
+      ["2026-12-11", "partial", 80, false],
     ]);
     expect(report.rounds).toEqual([
       {

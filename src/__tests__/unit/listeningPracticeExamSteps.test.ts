@@ -22,6 +22,11 @@ import {
   studentSession as session,
   uuid,
 } from "../helpers/listeningPracticeFixture";
+import {
+  variantAudioPlaceholderId,
+  variantItemId,
+  variantSetId,
+} from "../../../scripts/listening-practice/variants/lib/variantIds.mjs";
 import { listeningPracticeHomeworkSettingsSchema } from "@/contracts/listeningPracticeHttp.contract";
 import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
 import { memoryPracticeCatalog } from "@/lib/english/listening/practice/catalog";
@@ -63,23 +68,22 @@ const EDIT: ListeningPracticeSet = {
   items: SET.items.map((item, i) => ({ ...item, itemId: uuid(310 + i) })),
 };
 const EDIT_ITEMS = EDIT.items.map((i) => i.itemId);
-/** UUID v5(RFC 9562 — 이름 공간 + 이름의 SHA-1). 변형 도구가 문항 id 를 이렇게 지어 다시 만들어도 같은 id 다(검토 3차 B6) */
-function uuidV5(
-  name: string,
-  namespace = "6ba7b811-9dad-11d1-80b4-00c04fd430c8",
-) {
-  const hash = createHash("sha1")
-    .update(Buffer.from(namespace.replace(/-/g, ""), "hex"))
-    .update(name, "utf8")
-    .digest();
-  hash[6] = (hash[6]! & 0x0f) | 0x50;
-  hash[8] = (hash[8]! & 0x3f) | 0x80;
-  const hex = hash.subarray(0, 16).toString("hex");
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+/** 흉내 낼 변형 — 중2 · 2026 · 2회 · 중(변형 도구의 id 이름 머리) */
+const VARIANT_KEY = { grade: "middle2", year: 2026, round: 2, kind: "mid" };
+/**
+ * 운영에 실린 음원 자산 id 의 흉내 — 싣기(`listen-store` `setImport.ts` `practiceAudioAssetId`)는 음원 sha256 에서 id 를 정한다.
+ * 여기서는 «음원»을 글 한 줄로 두고 그 sha256 을 uuid(판 8) 꼴로 쓴다(같은 음원 → 같은 id · 다시 만든 음원 → 새 id).
+ */
+function audioAssetLike(audio: string) {
+  const bytes = createHash("sha256").update(`audio:${audio}`).digest();
+  bytes[6] = (bytes[6]! & 0x0f) | 0x80;
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+  const hex = bytes.subarray(0, 16).toString("hex");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
 }
 /**
- * 변형 한 벌을 «만든다» — 문항 id 는 이름(학년 · 회차 · 난이도 · 번호)에서, 음원 자산 id 는 음원 지문에서 짓는다(싣기 쪽과
- * 같은 결정적 꼴). 대화를 새로 쓰면 음원이 새로 나와 자산 id 가 바뀌어도 문항 id 는 그대로다.
+ * 변형 한 벌을 «만든다» — 세트 · 문항 id 는 **변형 도구와 같은 규칙**(`variantIds.mjs` — 이름에서 만든 v5 꼴 · 검토 4차 S14)으로,
+ * 음원 자산 id 는 음원 지문의 흉내로 짓는다. 대화를 새로 쓰면 음원이 새로 나와 자산 id 가 바뀌어도 문항 id 는 그대로다.
  */
 function buildVariant(over: {
   audioOf: (n: number) => string;
@@ -88,15 +92,15 @@ function buildVariant(over: {
 }): ListeningPracticeSet {
   return {
     ...SET,
-    setId: uuid(82),
+    setId: variantSetId(VARIANT_KEY),
     kind: "mid",
     items: SET.items.slice(0, 2).map((item) => ({
       ...item,
-      itemId: uuidV5(`listening-variants/중2/2026-2/mid#${item.number}`),
+      itemId: variantItemId(VARIANT_KEY, item.number),
       answer: over.answerOf(item.number),
       audio: {
         ...item.audio,
-        assetId: uuidV5(`audio-sha256:${over.audioOf(item.number)}`),
+        assetId: audioAssetLike(over.audioOf(item.number)),
       },
       sentences: item.sentences.map((x) => ({
         ...x,
@@ -278,6 +282,8 @@ describe("한 담화 두 물음 — 실전에서는 한 걸음(원장님 2026-12
         { itemIds: [ITEMS[1]] },
         { itemIds: [ITEMS[2], ITEMS[3]] },
       ],
+      // 판을 하나도 안 열었다 — 1번부터
+      resumeNumber: 1,
     });
     const json = JSON.stringify(outline);
     for (const word of ['"answer"', '"sentences"', '"stemKo"', "apples"])
@@ -438,18 +444,37 @@ describe("실제 세트 — 걸음 묶음은 `examSteps` 한 곳 · 변형 원�
       expect(groupsOf(s), s.label).toEqual(s.sharedWith);
   });
 
-  it("변형 문항 id 는 UUID v5(이름에서 만든 값 — 다시 만들어도 같은 id · 검토 3차 B6) · 원본은 v5 가 아니다", () => {
-    type WithIds = Fixture & { idVersions: string[] };
+  it("변형 id 규칙(variantIds.mjs)은 실제 변형 세트의 id 를 글자 그대로 다시 만든다 — 중2 · 2026 · 2회 · 중", () => {
+    // 저장소 밖 `listening-variants/중2/2026-2/mid/set.json` 의 값(고정본은 맞았나만 싣는다 — 규칙 자체를 여기서 잠근다)
+    expect(variantSetId(VARIANT_KEY)).toBe(
+      "4cfc38e7-8bb5-5317-8963-63e6fc5ef058",
+    );
+    expect(variantItemId(VARIANT_KEY, 1)).toBe(
+      "fefde05d-cee4-5d82-8150-64f1a2ec2a4b",
+    );
+    expect(variantAudioPlaceholderId(VARIANT_KEY)).toBe(
+      "1683fc67-57e2-51a7-b48d-82a45483deff",
+    );
+  });
+
+  it("변형의 세트 · 문항 id · 음원 자리표는 변형 도구의 이름 규칙 그대로다(다시 만들어도 같은 id · 검토 3차 B6 · 4차 S14) · 원본은 아니다", () => {
+    type WithIds = Fixture & { idVersions: string[]; idsFromName: boolean };
     const all = sets as WithIds[];
     const variants = all.filter(
       (s) => !s.label.startsWith("listening-original-sets/"),
     );
     expect(variants.length).toBeGreaterThanOrEqual(50);
-    for (const s of variants) expect(s.idVersions, s.label).toEqual(["5"]);
+    for (const s of variants) {
+      // 판 번호(v5)는 «SHA-1 로 이름에서»라는 뜻뿐 — 이름이 내용을 품지 않는다는 것은 규칙으로 다시 만들어 맞춰 본다
+      expect(s.idVersions, s.label).toEqual(["5"]);
+      expect(s.idsFromName, s.label).toBe(true);
+    }
     for (const s of all.filter((x) =>
       x.label.startsWith("listening-original-sets/"),
-    ))
+    )) {
       expect(s.idVersions, s.label).not.toContain("5");
+      expect(s.idsFromName, s.label).toBe(false);
+    }
   });
 
   it("원본 회차 — 고2 · 고3 은 19 · 20번 한 묶음 · 나머지 학년은 묶음 없음", () => {

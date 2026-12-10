@@ -182,6 +182,8 @@ export interface HomeworkItemRecord {
   runId?: string;
   /** 판이 연 세트의 판 — 다시 들은 문장의 글을 그 판에서 읽는다(없으면 1) */
   setVersion?: number;
+  /** 판을 끝낸 학원 날짜 — 늦게 한 날의 «낸 날»(`lateOn`). 없으면 모른다 */
+  finishedOn?: string | null;
 }
 
 export type CheckPlanSettings = Pick<
@@ -211,10 +213,20 @@ export interface DayFact {
     firstTry: FirstTryMark | null;
     setVersion: number;
   }[];
+  /** 늦게 끝낸 문항 가운데 가장 늦게 끝낸 학원 날짜(교사 화면 검토 F1) — 늦은 것이 없거나 모르면 null */
+  lateOn: string | null;
   /** 이 숙제에 받아쓰기가 있다 */
   dictation: boolean;
   passMark: number;
-  /** 다 한 날의 받아쓰기 합격 — 첫 번에 · 다시 해서 · 아님(null) */
+  /**
+   * 날 점수 — 그날 받아쓰기를 한 문항(끝낸 문항)의 처음 점수 평균(반올림). 받아쓰기를 한 문항이 없으면 null — «받아쓰기가 없는
+   * 날»(처음에 다 맞힌 날 · 안 한 날 — 원장님 규칙)이라 합격률 · 평균의 분모에서 빠진다. A4 점 그래프의 점 하나와 같은 값.
+   */
+  dictationScore: number | null;
+  /**
+   * 받아쓰기 한 날의 합격(리드 결정 — 날 단위): 날 점수 ≥ 합격선이면 첫 번에(`first`), 아니고 그 문항들의 마지막 점수 평균 ≥ 합격선이면
+   * 다시 해서(`retry`), 아니면 null. 받아쓰기가 없는 날도 null(분모에 없다)
+   */
   pass: "first" | "retry" | null;
   /** 오늘 전의 숙제 날 — 셈에 든다 */
   counted: boolean;
@@ -309,18 +321,38 @@ function dayFact(
   const done = [...(day?.values() ?? [])].filter((r) => r.record.done);
   const dayMarked = dayMark(plan.size, done.length, date, today);
   const dictation = settings.dictationScope !== "none";
-  let pass: DayFact["pass"] = null;
-  if (dayMarked === "done" && dictation) {
-    const dictated = done.filter((r) => r.record.dictationAttempts > 0);
-    if (dictated.every((r) => r.record.dictationPassed !== false))
-      pass = dictated.every((r) => r.record.dictationFirstPassed === true)
+  // 원장님 규칙(교사 화면 검토 B3 · F2): 받아쓰기 한 날만 센다 · 날 점수 = 받아쓴 문항의 처음 점수 평균 · 합격 = 날 점수 ≥ 합격선
+  // 받아쓰기 없음 숙제는 받아쓰기 한 날이 없다
+  const dictated = dictation
+    ? done.filter((r) => r.record.dictationAttempts > 0)
+    : [];
+  const scoreOf = (pickScore: (r: ItemRecord) => number | null) =>
+    average(
+      dictated
+        .map((r) => pickScore(r.record))
+        .filter((v): v is number => v !== null),
+    );
+  const dictationScore = scoreOf((r) => r.dictationFirstScore);
+  const lastScore = scoreOf((r) => r.dictationScore);
+  const pass: DayFact["pass"] =
+    dictationScore === null
+      ? null
+      : dictationScore >= settings.passMark
         ? "first"
-        : "retry";
-  }
+        : lastScore !== null && lastScore >= settings.passMark
+          ? "retry"
+          : null;
+  const late = done.filter((r) => r.late);
   return {
     date,
     mark: dayMarked,
-    late: done.some((r) => r.late),
+    late: late.length > 0,
+    lateOn:
+      late
+        .map((r) => r.finishedOn ?? null)
+        .filter((d): d is string => d !== null)
+        .sort()
+        .at(-1) ?? null,
     planned: plan.size,
     items: [...plan].map((itemId) => ({
       itemId,
@@ -335,6 +367,7 @@ function dayFact(
     })),
     dictation,
     passMark: settings.passMark,
+    dictationScore,
     pass,
     counted: dayMarked !== null && date < today,
   };
@@ -384,12 +417,15 @@ export interface HomeworkSummary {
   firstTryRate: number | null;
   /** 받아쓰기를 한 문항 */
   dictated: number;
-  /** 받아쓰기가 있는 숙제의 숙제 날 — 합격률의 분모 */
+  /** 받아쓰기 한 날(날 점수가 있는 날) — 합격률 · 평균의 분모. 처음에 다 맞힌 날 · 안 한 날은 빠진다(원장님 규칙) */
   dictationDays: number;
+  /** 날 점수 ≥ 합격선인 날 */
   passFirstDays: number;
+  /** 날 점수는 미달 · 마지막 점수 평균 ≥ 합격선인 날 */
   passRetryDays: number;
+  /** 첫 번에 합격한 날 ÷ 받아쓰기 한 날 */
   passRate: number | null;
-  /** 처음 받아쓰기 점수의 평균 */
+  /** 받아쓰기 한 날의 날 점수 평균(날 단위 — A4 점 그래프의 점들의 평균) */
   averageScore: number | null;
 }
 
@@ -400,8 +436,10 @@ export function summarizeDays(days: readonly DayFact[]): HomeworkSummary {
   const dictated = items.filter((r) => r.dictationAttempts > 0);
   const dueDays = counted.length;
   const doneDays = counted.filter((d) => d.mark === "done").length;
-  const dictationDays = counted.filter((d) => d.dictation).length;
-  const passFirstDays = counted.filter((d) => d.pass === "first").length;
+  // 받아쓰기 한 날만(원장님 규칙 · 교사 화면 검토 B3 · F2)
+  const scored = counted.filter((d) => d.dictationScore !== null);
+  const dictationDays = scored.length;
+  const passFirstDays = scored.filter((d) => d.pass === "first").length;
   // 그 문항의 첫 답으로 센다(숙제 판의 처음 고른 답이 아니다 — 원장님 2026-12-11)
   const firstTryCorrect = done.filter((x) => x.firstTry?.correct).length;
   return {
@@ -418,13 +456,9 @@ export function summarizeDays(days: readonly DayFact[]): HomeworkSummary {
     dictated: dictated.length,
     dictationDays,
     passFirstDays,
-    passRetryDays: counted.filter((d) => d.pass === "retry").length,
+    passRetryDays: scored.filter((d) => d.pass === "retry").length,
     passRate: dictationDays ? percent(passFirstDays, dictationDays) : null,
-    averageScore: average(
-      dictated
-        .map((r) => r.dictationFirstScore)
-        .filter((v): v is number => v !== null),
-    ),
+    averageScore: average(scored.map((d) => d.dictationScore!)),
   };
 }
 
@@ -597,25 +631,31 @@ export function studentReport(input: {
 
   return {
     homework: summarizeDays(days),
-    days: counted.map((d) => ({
-      date: d.date,
-      homeworkId: d.homeworkId,
-      mark: d.mark,
-      late: d.late,
-      planned: d.planned,
-      done: d.done.length,
-      firstTryCorrect: d.done.filter((x) => x.firstTry?.correct).length,
-      dictationScore: firstScores(d.done.map((x) => x.record)),
-      passMark: d.passMark,
-      pass: d.pass,
-      /** 그날의 문항 — 첫 답이 앞선 판(혼자 연습 · 실전 · 다른 숙제 날)에서 났으면 `firstTry.earlier` */
-      items: d.items.map((x) => ({
-        itemId: x.itemId,
-        number: input.items.get(x.itemId)?.number ?? null,
-        done: x.done,
-        firstTry: x.firstTry,
+    // 오늘(학원 날짜)까지의 숙제 날(교사 화면 검토 B2) — 오늘은 `counted: false`(수치 · 회차별 · 유형별에는 내일부터 든다)
+    days: days
+      .filter((d) => d.mark !== null)
+      .map((d) => ({
+        date: d.date,
+        homeworkId: d.homeworkId,
+        counted: d.counted,
+        mark: d.mark,
+        late: d.late,
+        lateOn: d.lateOn,
+        planned: d.planned,
+        done: d.done.length,
+        firstTryCorrect: d.done.filter((x) => x.firstTry?.correct).length,
+        /** 날 점수(점 그래프의 점) — 받아쓰기를 한 문항이 없으면 null */
+        dictationScore: d.dictationScore,
+        passMark: d.passMark,
+        pass: d.pass,
+        /** 그날의 문항 — 첫 답이 앞선 판(혼자 연습 · 실전 · 다른 숙제 날)에서 났으면 `firstTry.earlier` */
+        items: d.items.map((x) => ({
+          itemId: x.itemId,
+          number: input.items.get(x.itemId)?.number ?? null,
+          done: x.done,
+          firstTry: x.firstTry,
+        })),
       })),
-    })),
     rounds: [...rounds.values()].map((r) => ({
       setId: r.setId,
       done: r.records.length,
@@ -705,4 +745,142 @@ export function roundReport(
     averageScore: scored ? Math.round(scoreSum / scored) : null,
     byType,
   };
+}
+
+// ── 교사 화면 갈래의 빈 자리(7차 — teacher-ui.md §6) ─────────────────────────
+
+/** 그날 기록에 싣는 숙제 판 하나 — 고른 보기(차례대로)를 더한다 */
+export type HomeworkDayRun = HomeworkItemRecord & {
+  choices: readonly number[];
+};
+
+/**
+ * 학생 한 명 · 숙제 한 날의 기록(교사 화면 갈래 §6.1 · 응답 꼴은 계약 `PracticeHomeworkDay`). 검사표 · A4 와 같은 날 사실
+ * (`homeworkDays` — 날 표지 · 첫 답)에서 짓는다 — 화면이 A4 와 다른 «맞음»을 보지 않게. 숙제 날이 아니면(취소한 날부터 포함) null.
+ * `answerOf(setId, itemId, version)` — 그 판의 정답(판이 없으면 `version` 없이 지금 판).
+ */
+export function homeworkDayRecord(input: {
+  studentId: string;
+  date: string;
+  today: string;
+  settings: CheckPlanSettings;
+  sequence: readonly PlannedItem[];
+  cancelledDate: string | null;
+  items: ReadonlyMap<string, { number: number; type: string }>;
+  records: readonly HomeworkDayRun[];
+  answerOf: (setId: string, itemId: string, version?: number) => number | null;
+  firstTry?: FirstTryOf;
+}) {
+  const runs = input.records.filter(
+    (r) => r.studentId === input.studentId && r.date === input.date,
+  );
+  const [fact] = homeworkDays({
+    ...input,
+    records: runs,
+    from: input.date,
+    to: input.date,
+  });
+  if (!fact) return null;
+  const plan = planForDate(input.settings, input.sequence, input.date);
+  // 날 사실과 같은 판을 고른다(끝난 판이 있으면 그것)
+  const chosen =
+    pick(runs, new Map([[input.date, new Set(plan.map((p) => p.itemId))]])).get(
+      `${input.studentId}|${input.date}`,
+    ) ?? new Map<string, HomeworkItemRecord>();
+  const runOf = (itemId: string) =>
+    chosen.get(itemId) as HomeworkDayRun | undefined;
+  const items = plan.map((p, i) => {
+    const run = runOf(p.itemId);
+    const mark = fact.items[i]!.firstTry;
+    const item = input.items.get(p.itemId);
+    return {
+      itemId: p.itemId,
+      setId: p.setId,
+      number: item?.number ?? null,
+      type: item?.type ?? null,
+      done: run?.record.done === true,
+      firstChoice: run?.choices[0] ?? null,
+      laterChoices: run ? run.choices.slice(1) : [],
+      correct: mark?.correct ?? null,
+      answer: input.answerOf(p.setId, p.itemId, run?.setVersion),
+      replays: run ? run.record.sentencePlays : null,
+      earlier: mark?.earlier ? mark : null,
+    };
+  });
+  const finished = plan
+    .map((p) => runOf(p.itemId))
+    .filter((r): r is HomeworkDayRun => r?.record.done === true);
+  const dictated = finished.filter((r) => r.record.dictationAttempts > 0);
+  const scores = (pickScore: (r: ItemRecord) => number | null) =>
+    average(
+      dictated
+        .map((r) => pickScore(r.record))
+        .filter((v): v is number => v !== null),
+    );
+  return {
+    date: input.date,
+    mark: fact.mark,
+    lateOn: fact.lateOn,
+    // 머리의 회차는 첫 문항의 것(옛 화면 호환) — 화면은 문항마다의 `setId` 를 쓴다
+    setId: plan[0]?.setId ?? null,
+    items,
+    dictation:
+      fact.dictation && dictated.length
+        ? {
+            wrong: finished.filter((r) => r.record.firstTryCorrect === false)
+              .length,
+            form: dictated[0]!.record.dictationForm,
+            firstScore: fact.dictationScore,
+            // 날 합격(날 점수 ≥ 합격선) — 검사표 · A4 의 합격과 같은 값
+            firstPassed: fact.pass === "first",
+            lastScore: scores((r) => r.dictationScore),
+          }
+        : null,
+  };
+}
+
+/**
+ * 숙제가 실제로 쓰는 세트(교사 화면 갈래 §6.4) — 기간 안 숙제 날의 계획에 든 세트를 처음 나온 차례로(취소한 날부터는 안 센다).
+ * 화면이 숙제 차례를 다시 셈하지 않게 서버가 준다. 기간이 차례보다 짧으면 앞쪽 세트만 든다.
+ */
+export function homeworkSetIds(
+  settings: Pick<
+    HomeworkPlanSettings,
+    "start" | "weekdays" | "startDate" | "endDate" | "itemsPerDay"
+  >,
+  sequence: readonly PlannedItem[],
+  cancelledDate: string | null,
+): string[] {
+  const out = new Set<string>();
+  for (const date of homeworkDates(
+    settings,
+    sequence,
+    settings.startDate,
+    settings.endDate,
+  )) {
+    if (cancelledDate && date >= cancelledDate) break;
+    for (const p of planForDate(settings, sequence, date)) out.add(p.setId);
+  }
+  return [...out];
+}
+
+/**
+ * 이어 할 번호(학생 화면 갈래 2026-12-11 · 계약 `PracticeSetOutline.resumeNumber`). 혼자 연습 판만 센다(`homework` 판 · 끝나지
+ * 않은 판은 빼고) — 문항마다 끝낸 판의 수, 가장 적은 수가 이번 회독이다. 그 수인 문항 가운데 가장 앞 번호 · 다 같은 수(≥ 1)면
+ * 한 회독이 끝났다(null) · 하나도 안 했으면 첫 번호.
+ */
+export function resumeNumber(
+  items: readonly { itemId: string; number: number }[],
+  runs: readonly { itemId: string; done: boolean; homework: boolean }[],
+): number | null {
+  if (!items.length) return null;
+  const finished = new Map<string, number>();
+  for (const r of runs)
+    if (r.done && !r.homework)
+      finished.set(r.itemId, (finished.get(r.itemId) ?? 0) + 1);
+  const ordered = [...items].sort((a, b) => a.number - b.number);
+  const counts = ordered.map((i) => finished.get(i.itemId) ?? 0);
+  const least = Math.min(...counts);
+  if (least > 0 && counts.every((c) => c === least)) return null;
+  return ordered[counts.indexOf(least)]!.number;
 }
