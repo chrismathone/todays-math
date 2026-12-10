@@ -286,6 +286,10 @@ kbd{display:inline-block;margin-left:7px;padding:0 6px;border:1px solid currentC
 .cdn{display:none}
 .cdbar{display:none}
 
+/* 넘기기 확인 (PC 첫 Enter) · 실전처럼 잠김 줄 */
+.confirm{display:inline-block;margin:2px 0 2px;padding:3px 10px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-size:13px;font-weight:700}
+.btn.armed{border-color:var(--warn);background:var(--warn-bg);color:var(--warn)}
+.lockline{text-align:center;font-size:12.5px;margin-top:12px}
 /* PC 받아쓰기 */
 .pcc{max-width:760px;margin:0 auto}
 .pcc .dl{font-size:18px}
@@ -345,41 +349,41 @@ kbd{display:inline-block;margin-left:7px;padding:0 6px;border:1px solid currentC
 .sk2 .pdlg header h2{font-size:18px}
 
 /* ══ H3 남색 무대 — 듣는 화면만 어둡게 ══════════ */
-.sk3.dk .ct{background:var(--nav);color:#fff}
-.sk3.dk .muted,.sk3.dk .listen-note,.sk3.dk .note{color:#b6c4dc}
-.sk3.dk .hd .no small,.sk3.dk .hd .el{color:#b6c4dc}
-.sk3.dk .hd .prog{background:#2b3f60}
-.sk3.dk .hd .tag{background:#22375a;color:var(--focus)}
-.sk3.dk .btn{background:transparent;border-color:#44597d;color:#fff}
-.sk3.dk .btn:not(:disabled):hover{background:#1f3352}
-.sk3.dk .btn.pri{background:var(--accent);border-color:var(--accent)}
-.sk3.dk .btn.pri:not(:disabled):hover{background:var(--accent-hover)}
-.sk3.dk .btn:disabled{background:#1b2e4b;border-color:#2b3f60;color:#7f93b3}
-.sk3.dk .stp{color:var(--focus)}
+.phone.dk .ct{background:var(--nav);color:#fff}
+.phone.dk .muted,.phone.dk .listen-note,.phone.dk .note{color:#b6c4dc}
+.phone.dk .hd .no small,.phone.dk .hd .el{color:#b6c4dc}
+.phone.dk .hd .prog{background:#2b3f60}
+.phone.dk .hd .tag{background:#22375a;color:var(--focus)}
+.phone.dk .btn{background:transparent;border-color:#44597d;color:#fff}
+.phone.dk .btn:not(:disabled):hover{background:#1f3352}
+.phone.dk .btn.pri{background:var(--accent);border-color:var(--accent)}
+.phone.dk .btn.pri:not(:disabled):hover{background:var(--accent-hover)}
+.phone.dk .btn:disabled{background:#1b2e4b;border-color:#2b3f60;color:#7f93b3}
+.phone.dk .stp{color:var(--focus)}
 .sk3 .ring{width:216px;height:216px}
-.sk3.dk .ring{background:conic-gradient(var(--accent) var(--p),#2b3f60 0)}
-.sk3.dk .ringw::before{content:"";position:absolute;width:250px;height:250px;border-radius:50%;background:radial-gradient(closest-side,rgb(59 130 246 / 22%),transparent)}
-.sk3.dk .ringw .rt span{color:#b6c4dc}
-.sk3.dk .spk{background:#22375a;color:var(--focus)}
-.sk3.dk .sent .en{font-size:22px}
-.sk3.dk .sent .ko{color:#b6c4dc}
-.sk3.dk .dots i{border-color:#44597d;background:transparent}
-.sk3.dk .dots i.a{background:#5b7299;border-color:#5b7299}
-.sk3.dk .dots i.c{background:var(--focus);border-color:var(--focus)}
+.phone.dk .ring{background:conic-gradient(var(--accent) var(--p),#2b3f60 0)}
+.phone.dk .ringw::before{content:"";position:absolute;width:250px;height:250px;border-radius:50%;background:radial-gradient(closest-side,rgb(59 130 246 / 22%),transparent)}
+.phone.dk .ringw .rt span{color:#b6c4dc}
+.phone.dk .spk{background:#22375a;color:var(--focus)}
+.phone.dk .sent .en{font-size:22px}
+.phone.dk .sent .ko{color:#b6c4dc}
+.phone.dk .dots i{border-color:#44597d;background:transparent}
+.phone.dk .dots i.a{background:#5b7299;border-color:#5b7299}
+.phone.dk .dots i.c{background:var(--focus);border-color:var(--focus)}
 .sk3 .play{box-shadow:0 0 0 8px rgb(59 130 246 / 18%)}
-.sk3.dk .sw .t{background:#2b3f60}
-.sk3.dk .sw.on .t{background:var(--accent)}
-.sk3.dk .choice{background:#1b2e4b;border-color:#2f4568;color:#fff}
-.sk3.dk .choice.on{background:#1d3a69;outline-color:var(--focus)}
-.sk3.dk .choice:has(input:enabled):hover{background:#22406f}
-.sk3.dk .cn{color:#b6c4dc}
-.sk3.dk .pics label{background:#1b2e4b;border-color:#2f4568}
-.sk3.dk .pics label.on{background:#1d3a69;outline-color:var(--focus)}
-.sk3.dk .pics label:has(input:enabled):hover{background:#22406f}
-.sk3.dk .pics label .cn{background:#1b2e4b}
-.sk3.dk .pics label.on .cn{background:#1d3a69}
-.sk3.dk .legend{color:#fff}
-.sk3.dk .wrong p{color:#b6c4dc}
+.phone.dk .sw .t{background:#2b3f60}
+.phone.dk .sw.on .t{background:var(--accent)}
+.phone.dk .choice{background:#1b2e4b;border-color:#2f4568;color:#fff}
+.phone.dk .choice.on{background:#1d3a69;outline-color:var(--focus)}
+.phone.dk .choice:has(input:enabled):hover{background:#22406f}
+.phone.dk .cn{color:#b6c4dc}
+.phone.dk .pics label{background:#1b2e4b;border-color:#2f4568}
+.phone.dk .pics label.on{background:#1d3a69;outline-color:var(--focus)}
+.phone.dk .pics label:has(input:enabled):hover{background:#22406f}
+.phone.dk .pics label .cn{background:#1b2e4b}
+.phone.dk .pics label.on .cn{background:#1d3a69}
+.phone.dk .legend{color:#fff}
+.phone.dk .wrong p{color:#b6c4dc}
 .sk3 .bub.cur{background:var(--nav);border-color:var(--nav);color:#fff;outline:0;box-shadow:0 8px 22px rgb(20 36 61 / 22%)}
 .sk3 .bub.cur .who{color:#b6c4dc}
 .sk3 .bub.cur .cell{border-bottom-color:#5b7299}
@@ -397,12 +401,12 @@ kbd{display:inline-block;margin-left:7px;padding:0 6px;border:1px solid currentC
 .sk3 .rtop .tiles > div{background:#1b2e4b;border-color:#2f4568;text-align:left}
 .sk3 .rtop .tiles small,.sk3 .rtop .tiles span,.sk3 .rtop .tiles b em{color:#b6c4dc}
 .sk3 .rtop .tiles .lowmark{color:#f5c26b}
-.sk3.dk .fillbtn > i{background:rgba(255,255,255,.22)}
+.phone.dk .fillbtn > i{background:rgba(255,255,255,.22)}
 .sk3 .ex{background:var(--nav);border-color:var(--nav);color:#fff}
 .sk3 .ex p{color:#b6c4dc}
 .sk3 .ex .btn{background:transparent;border-color:#44597d;color:#fff}
 .sk3 .ex .btn:hover{background:#1f3352}
-.sk3.dk .rules{background:#1b2e4b;border-color:#2f4568}
+.phone.dk .rules{background:#1b2e4b;border-color:#2f4568}
 
 /* ══ H4 둥근 카드 ═══════════════════════════════ */
 .sk4 .ct{padding:14px 12px}
@@ -564,8 +568,24 @@ kbd{display:inline-block;margin-left:7px;padding:0 6px;border:1px solid currentC
 
 <div class="doc">
   <h1>학생 듣기평가 연습 — Hi-fi 5안 <span class="exmark">예시 자료 · 지어낸 이름</span></h1>
-  <p class="sub">오늘의 영어 · 학생 앱 · 2026-12-11 · D-07 둘째 단계(시각 결 고르기). Wire B안(단계마다 새 화면)의 짜임을 부품 단위로 그대로 두고, 다섯 안은 시각 결만 다르다. 대화 · 이름 · 점수는 모두 지어낸 것이고 실제 기출 문장은 옮기지 않았다.</p>
+  <p class="sub">오늘의 영어 · 학생 앱 · 2026-12-11 · D-07 둘째 단계(시각 결 고르기). Wire B안(단계마다 새 화면)의 짜임을 부품 단위로 그대로 두고, 다섯 안은 시각 결만 다르다. <b>12-11 원장님 선택 — H1 + 실전처럼만 남색</b>(바로 아래 «고른 것» · «최종»). 대화 · 이름 · 점수는 모두 지어낸 것이고 실제 기출 문장은 옮기지 않았다.</p>
 </div>
+
+<section class="block" id="chosen">
+  <h2>고른 것 — 원장님 2026-12-11</h2>
+  <table class="tbl">
+    <tbody>
+      <tr><th style="width:190px">안</th><td><b>H1 차분한 판 + 실전처럼만 남색.</b> H3 의 실전처럼 — 도는 중 · 틀린 문항 연습의 다시 듣기 화면이 남색. 실전처럼 안내 · 끝 화면은 H1 밝은 판. 연습의 듣기 · 다시 듣기도 밝은 판.</td></tr>
+      <tr><th>빨간 칸</th><td><b>칸만 빨갛게</b>(0.4초) — 친 글자는 보이지 않는다.</td></tr>
+      <tr><th>실전처럼 «다음 문항»</th><td><b>답을 고르면 넘길 수 있다.</b> 고르기 전에는 단추가 잠겨 10초를 기다린다 — 10초가 지나면 저절로 넘어가고 안 고른 문항은 틀림.</td></tr>
+      <tr><th>Enter 넘기기</th><td><b>한 번 더 Enter 로 확인.</b> 첫 Enter 에 문장 칸 안에 «한 번 더 누르면 넘깁니다» 한 줄, 다시 누르면 넘긴다. 폰의 [넘기기] 단추는 한 번에 넘긴다.</td></tr>
+      <tr><th>해석 시점</th><td>실전에서 틀린 것을 <b>첫 번째 틀림</b>으로 친다 — 틀린 문항 연습에서 또 틀리면 해석을 켤 수 있다.</td></tr>
+    </tbody>
+  </table>
+  <p class="muted" style="margin-top:10px">구현의 기준 그림은 바로 아래 «최종» 장면(final-*.png) 하나다. 그 아래 정해진 것 · 다섯 안 · 견줌 표는 고르실 때의 기록으로 그대로 둔다. 숙제를 내는 교사 화면은 아직 시안이 없다.</p>
+</section>
+
+<div id="final"></div>
 
 <section class="block" id="notes">
   <h2>정해진 것 — 원장님 2026-12-11 «추천으로»</h2>
@@ -632,7 +652,7 @@ kbd{display:inline-block;margin-left:7px;padding:0 6px;border:1px solid currentC
       <tr><th>새로 짓는 것</th><td>가장 적다 — 지금 부품의 크기만</td><td>큰 치수 한 벌(학생 틀 전체에 번질 수 있다)</td><td>남색 위의 선 · 칸 색 넷(토큰에 없음 — 새로 정한다)</td><td>카드 · 그림자 · 동그라미 번호 · 도넛 · 글자 네모 칸</td><td>눈금 원 · 번호 칸 · 문항 칸 스무 개</td></tr>
     </tbody>
   </table>
-  <h3>남은 세부 질문</h3>
+  <h3>남은 세부 질문 <span class="muted" style="font-weight:400;font-size:13px">— 12-11 답은 맨 위 «고른 것»(6 숙제 교사 화면은 아직)</span></h3>
   <ol class="ask">
     <li><b>안 고르기</b> — 다섯 가운데 하나(또는 «H1 + H3 의 남색 실전»처럼 섞기).</li>
     <li><b>빨간 칸</b> — 칸만 빨갛게(지금 그림) / 친 글자를 빨갛게 잠깐 보였다가 지우기. 빨간 시간은 0.4초로 잡았다.</li>
@@ -691,7 +711,7 @@ const kb = () => `<div class="kb" aria-hidden="true"><div class="kr">${'qwertyui
 const annList = a => a && a.length ? `<ul class="ann">${a.map(x=>`<li>${x}</li>`).join('')}</ul>` : '';
 function phone(o, body){
   return `<figure class="shot"${o.cmp?` data-cmp="${o.cmp}"`:''}><figcaption>${o.cap}<small>예시 자료 · 지어낸 이름</small></figcaption>
-  <div class="phone sk${o.k}${o.dark?' dk':''}"><div class="vp">${topbar()}<div class="ct${o.nav?' withnav':''}">${body}</div>${o.nav?bnav():''}${o.overlay||''}</div>${o.kb?kb():''}</div>${annList(o.ann)}</figure>`;
+  <div class="phone sk${o.k}${(o.dark&&o.k===3)||o.navy?' dk':''}"><div class="vp">${topbar()}<div class="ct${o.nav?' withnav':''}">${body}</div>${o.nav?bnav():''}${o.overlay||''}</div>${o.kb?kb():''}</div>${annList(o.ann)}</figure>`;
 }
 function pcf(o, body){
   return `<figure class="shot pcshot"><figcaption>${o.cap}<small>예시 자료 · 지어낸 이름</small></figcaption><div class="pc sk${o.k}"><div class="vp">${topbar()}<div class="ct">${body}</div>${o.foot||''}</div></div>${annList(o.ann)}</figure>`;
@@ -749,7 +769,7 @@ function chat(form, from, to, o={}){
   return S.map((s,i)=>{
     if (i<from || i>to) return '';
     const st = i<5?'done':i===5?'cur':'todo';
-    const act = i===5 ? `<div class="bact"><button type="button" class="btn sm line">다시 재생${o.pc?'<kbd>Space</kbd>':''}</button><button type="button" class="btn sm">넘기기${o.pc?'<kbd>Enter</kbd>':''}</button></div>` : '';
+    const act = i===5 ? `${o.confirm?'<p class="confirm" role="status">한 번 더 누르면 넘깁니다</p>':''}<div class="bact"><button type="button" class="btn sm line">다시 재생${o.pc?'<kbd>Space</kbd>':''}</button><button type="button" class="btn sm${o.confirm?' armed':''}">넘기기${o.pc?'<kbd>Enter</kbd>':''}</button></div>` : '';
     return `<div class="bub ${s[0]==='M'?'m':''} ${st==='done'?'':st}"><span class="who">${s[0]}${i===5?' · 6 / 8':''}</span>${dline(form,i,st,form==='deep'?10:4,o.flash)}${act}</div>`;
   }).join('');
 }
@@ -802,11 +822,23 @@ const SKANN = {
   5:{list:['굵은 먹선 제목 · 칸은 모서리 4.'],listen:['눈금 예순 개가 차오르는 원 · 문항 번호는 두 자리.'],qtext:['칸 없이 줄 — ① ~ ⑤ 가 곧 고르는 자리 · 고른 줄은 왼쪽 파랑 막대.'],qpic:['그림 보기도 줄 칸(가는 선으로 나눔).'],rl1:['흰 원에 파랑 테 · 들은 문장은 번호 칸 1 ~ 8.'],dbasic:['먹색 밑줄 · 들어간 글자는 먹색 + 파랑 밑줄.'],result:['문항 칸 스무 개 — 한 번에(파랑) · 다시 들음(옅은 파랑).'],exrun:['먹선 네모 안 두 자리 «06».'],exend:['틀린 문항은 먹선 칸.']},
 };
 
+const FANN = { // 최종 — 고른 안의 동작 설명
+  listen:['위에는 문항 번호 · 진행 · 나가기뿐. 글자 없이 남은 시간만.','연습의 듣기 · 다시 듣기는 밝은 판 — 남색은 실전처럼에만.'],
+  dbasic:['회차를 시작할 때 고른 형 그대로 — 문항마다 묻지 않는다.','대화 꼴. 맞는 글자만 파랗게 들어간다.','폰의 [넘기기] 단추는 <b>한 번에</b> 넘긴다(확인 없음).'],
+  ddeep:['<b>틀린 글자를 친 순간</b> — 글자는 안 들어가고 <b>칸만</b> 0.4초 빨갛게. 친 글자는 보이지 않는다.','문장 부호와 \' 는 미리 찍혀 있다.'],
+  pcenter:['<b>첫 Enter</b> — 문장 칸 안에 «한 번 더 누르면 넘깁니다» 한 줄, [넘기기] 단추도 같은 갈색.','<b>다시 Enter</b> 면 넘긴다(그 문장은 0점). 글자를 치면 줄이 사라지고 이어 쓴다.'],
+  exintro:['회차 목록의 «실전처럼» → 고르기 창(회차 · 판) → 이 안내. 안내는 밝은 판.'],
+  exrun:['<b>실전처럼 도는 중은 남색</b>(H3 의 남색을 H1 부품에). 아래 메뉴 · 나가기 없음.','답을 고른 모습 — 잠김 · 풀림은 9번 장면.'],
+  exend:['끝은 밝은 판. <b>틀린 7문항 연습하기</b> — 다시 듣기 · 받아쓰기 흐름으로.'],
+  expractice:['틀린 문항 연습의 다시 듣기도 남색.','실전에서 틀린 것을 <b>첫 번째 틀림</b>으로 친다 — 연습에서 또 틀리면 해석을 켤 수 있다.'],
+  exlock:['<b>답을 안 고름</b> — «다음 문항»은 잠겨 있고 남은 10초를 보인다.','10초가 지나면 저절로 다음 문항, 이 문항은 틀림.'],
+  exopen:['<b>답을 고름</b> — 단추가 켜져 바로 넘길 수 있다. 남은 초는 단추 안에 찬다.','안 누르면 남은 6초 뒤 저절로 넘어간다.'],
+};
 const V = [];
-function build(k){
-  const a = id => k===1 ? ANN[id] : (SKANN[k]?.[id] || []);
+function build(k, F=false){
+  const a = id => F ? (FANN[id] ?? ANN[id]) : k===1 ? ANN[id] : (SKANN[k]?.[id] || []);
   const L = '2026 봄 · 중2 · 실제 기출';
-  const P = (o, body) => phone({k, ...o, ann:a(o.id)}, body);
+  const P = (o, body) => phone({k, ...o, cmp:F?undefined:o.cmp, ann:a(o.id)}, body);
 
   /* 1 회차 고르기 */
   const listBody = `<div class="pagehead"><h1>듣기평가 연습</h1></div>
@@ -845,15 +877,34 @@ function build(k){
   const result = P({id:'result', cap:'13 · 회차 끝', nav:true, cmp:`${k}-result`}, `${k===3?'':`<p class="eyebrow">${L}</p>`}${rtop(k,{eyebrow:L, lab:'한 번에 맞힌 문항', n:14, bad:RETRY, badCls:'re', legend:'<span><i style="background:var(--accent)"></i>한 번에</span><span><i style="background:var(--soft)"></i>다시 듣고 맞힘</span>', tiles:tilesR})}<div class="tcard"><h4>유형별 <span>한 번에 / 문항</span></h4>${typeBars(TYPES)}</div><div class="btns"><button type="button" class="btn pri wide">회차 목록으로</button></div>`);
 
   /* 7 실전처럼 */
-  const exintro = P({id:'exintro', cap:'14 · 실전처럼 — 안내', nav:true}, `<div class="pagehead"><h1>실전처럼</h1></div><p class="muted" style="margin-top:2px">${L}</p><div class="rules"><ol><li>20문항을 한 번에 풉니다.</li><li>문항마다 대화는 <b>한 번만</b> 들려줍니다.</li><li>음성이 끝나고 <b>10초</b>가 지나면 다음 문항으로 넘어갑니다.</li><li>PC 에서는 숫자 키 1 ~ 5 로도 답합니다.</li><li>시작하면 멈출 수 없습니다. 끝나면 틀린 문항을 연습합니다.</li></ol></div><button type="button" class="btn pri wide big" style="margin-top:14px">시작</button>`);
+  const exintro = P({id:'exintro', cap:'14 · 실전처럼 — 안내', nav:true}, `<div class="pagehead"><h1>실전처럼</h1></div><p class="muted" style="margin-top:2px">${L}</p><div class="rules"><ol><li>20문항을 한 번에 풉니다.</li><li>문항마다 대화는 <b>한 번만</b> 들려줍니다.</li><li>음성이 끝나고 <b>10초</b>가 지나면 다음 문항으로 넘어갑니다.${F?' 답을 고르면 바로 넘길 수 있습니다.</li><li>고르지 않고 넘어간 문항은 틀림입니다.':''}</li><li>PC 에서는 숫자 키 1 ~ 5 로도 답합니다.</li><li>시작하면 멈출 수 없습니다. 끝나면 틀린 문항을 연습합니다.</li></ol></div><button type="button" class="btn pri wide big" style="margin-top:14px">시작</button>`);
   const cd = k===4 ? `<div class="cdbar" aria-hidden="true"><i style="width:60%"></i><span>다음 문항까지 6초</span></div>` : '';
   const exBtn = k===4||k===5 ? `<button type="button" class="btn pri wide big" style="margin-top:10px">다음 문항</button>` : `<button type="button" class="btn pri wide big fillbtn" style="margin-top:10px"><i style="width:40%"></i><span>다음 문항${k===2?'<b class="cdn">6</b>초':' · 6초'}</span></button>`;
   const exRight = k===5 ? `<span class="cd5"><span>다음까지</span><b>06</b></span>` : `<span class="el">경과 3:40</span>`;
-  const exrun = P({id:'exrun', cap:'15 · 실전처럼 — 도는 중', dark:true, cmp:`${k}-exrun`}, `<div class="full">${hd(k,7,{tag:'실전처럼', right:exRight})}${cd}<div class="grow"><p class="legend">7. ${Q7}</p>${pics(1)}</div>${exBtn}</div>`);
+  const exBody = (locked) => `<div class="full">${hd(k,7,{tag:'실전처럼', right:exRight})}${cd}<div class="grow"><p class="legend">7. ${Q7}</p>${pics(locked?null:1)}</div>${locked?`<p class="muted lockline">답을 고르면 넘길 수 있습니다.</p><button type="button" class="btn pri wide big fillbtn" style="margin-top:8px" disabled><i style="width:0%"></i><span>다음 문항 · 10초</span></button>`:exBtn}</div>`;
+  const exrun = P({id:'exrun', cap:'15 · 실전처럼 — 도는 중', dark:true, navy:F, cmp:`${k}-exrun`}, exBody(false));
   const tilesE = `<div><small>걸린 시간</small><b>14<em>분</em></b><span>20문항</span></div><div><small>틀린 문항</small><b>7<em>문항</em></b><span>4 · 6 · 9 · 12 · 15 · 17 · 19번</span></div>`;
   const exend = P({id:'exend', cap:'16 · 실전처럼 — 끝', nav:true}, `${k===3?'':`<p class="eyebrow">실전처럼 · ${L}</p>`}${rtop(k,{eyebrow:'실전처럼 · '+L, lab:'맞힌 문항', n:13, bad:EXWRONG, badCls:'x', legend:'<span><i style="background:var(--accent)"></i>맞힘</span><span><i style="background:#fff;border-color:var(--ink)"></i>틀림</span>', tiles:tilesE})}<div class="tcard"><h4>유형별 <span>맞힘 / 문항</span></h4>${typeBars(TYPES_EX)}</div><div class="btns"><button type="button" class="btn pri wide big">틀린 7문항 연습하기</button><button type="button" class="btn wide">회차 목록으로</button></div>`);
-  const expractice = P({id:'expractice', cap:'17 · 틀린 문항 연습 — 다시 듣기부터', dark:true}, relisten({no:1, hd:{of:7, tag:'틀린 문항'}, i:0, heard:0, step:'4번 · 다시 듣기 · 1 / 8', note:'실전에서 틀린 문항입니다. 문장을 하나씩 듣고 다시 풉니다.'}));
+  const expractice = P({id:'expractice', cap:'17 · 틀린 문항 연습 — 다시 듣기부터', dark:true, navy:F}, relisten({no:1, hd:{of:7, tag:'틀린 문항'}, i:0, heard:0, step:'4번 · 다시 듣기 · 1 / 8', note:'실전에서 틀린 문항입니다. 문장을 하나씩 듣고 다시 풉니다.'}));
 
+  if (F) {
+    const pcEnter = pcf({k, cap:'12-2 · PC 받아쓰기 — 첫 Enter 뒤', ann:a('pcenter'), foot:`<div class="keys"><span><kbd>Space</kbd>다시 재생</span><span><kbd>Enter</kbd>넘기기 · 두 번</span><span>맞는 글자만 들어갑니다</span></div>`},
+      `<div class="pcc"><div class="full" style="height:auto">${hd(k,3)}${stp('받아쓰기 · 심화형')}<div class="chat" style="margin-top:14px">${chat('deep',1,7,{pc:true, confirm:true})}</div></div></div>`);
+    const exLock = P({id:'exlock', cap:'15-1 · «다음 문항» 잠김 — 답 안 고름 · 10초 남음', navy:true}, exBody(true));
+    const exOpen = P({id:'exopen', cap:'15-2 · «다음 문항» 풀림 — 답 고름 · 6초 남음', navy:true}, exBody(false));
+    FINAL.push(
+      scene('final-1-pick','최종 · 1. 회차 고르기','회차 목록 → 고르기 창(판 · 받아쓰기 형)',[[list,picker]]),
+      scene('final-2-question','최종 · 2. 듣기 · 문제','밝은 판 — 글자 없는 듣기 → 글 보기 · 그림 보기',[[listen,qtext,qpic]]),
+      scene('final-3-relisten','최종 · 3. 틀렸을 때','밝은 판 — 틀렸습니다 → 문장 다시 듣기 첫 번째 · 두 번째',[[wrong,rl1,rl2]]),
+      scene('final-4-dictation','최종 · 4. 받아쓰기','기본형 · 심화형(칸만 빨갛게 0.4초) · 끝',[[dbasic,ddeep,dend]]),
+      scene('final-5-pc','최종 · 5. PC 받아쓰기','단축키 Space · Enter',[[pc]]),
+      scene('final-6-pc-enter','최종 · 6. PC 받아쓰기 — 한 번 더 Enter','첫 Enter 에 문장 칸 안 한 줄 · 다시 누르면 넘긴다',[[pcEnter]]),
+      scene('final-7-result','최종 · 7. 회차 끝','',[[result]]),
+      scene('final-8-exam','최종 · 8. 실전처럼','안내(밝게) → 도는 중(남색) → 끝(밝게) → 틀린 문항 연습(남색)',[[exintro,exrun,exend,expractice]]),
+      scene('final-9-exam-next','최종 · 9. 실전처럼 «다음 문항»','답을 고르기 전에는 잠김 · 고르면 풀림',[[exLock,exOpen]]),
+    );
+    return;
+  }
   V.push({k, scenes:[
     scene(`h${k}-1-pick`,`H${k} · 1. 회차 고르기`,'회차 목록 → 고르기 창',[[list,picker]]),
     scene(`h${k}-2-question`,`H${k} · 2. 듣기 · 문제`,'글자 없는 듣기 → 글 보기 · 그림 보기',[[listen,qtext,qpic]]),
@@ -864,7 +915,10 @@ function build(k){
     scene(`h${k}-7-exam`,`H${k} · 7. 실전처럼`,'안내 → 도는 중 → 끝 → 틀린 문항 연습',[[exintro,exrun,exend,expractice]]),
   ]});
 }
-[1,2,3,4,5].forEach(build);
+const FINAL = [];
+build(1, true);
+document.getElementById('final').innerHTML = `<section class="variant" id="v-final"><header><h2><span class="vtag">최종</span>H1 차분한 판 + 실전처럼만 남색 — 구현 기준</h2><p class="why"><b>무엇이 다른가</b> — H1 의 장면 그대로. 남색은 <b>실전처럼 도는 중</b>과 <b>틀린 문항 연습의 다시 듣기</b>에만(H3 의 남색을 H1 부품에 입힘). 연습의 듣기 · 다시 듣기 · 실전처럼 안내 · 끝은 밝은 판. 원장님이 12-11 에 정하신 «다음 문항» 잠김 · 풀림과 PC 의 «한 번 더 Enter» 를 더했다.</p></header>${FINAL.join('')}</section>`;
+[1,2,3,4,5].forEach(k => build(k));
 
 document.getElementById('variants').innerHTML = V.map(v=>`<section class="variant" id="v-h${v.k}"><header><h2><span class="vtag">H${v.k}</span>${NAME[v.k]}</h2><p class="why"><b>무엇이 다른가</b> — ${WHY[v.k]}</p></header>${v.scenes.join('')}</section>`).join('');
 document.querySelector('#vlist tbody').innerHTML = V.map(v=>`<tr><td style="width:190px"><span class="vtag">H${v.k}</span><b>${NAME[v.k]}</b></td><td>${WHY[v.k]}</td></tr>`).join('');
@@ -887,14 +941,14 @@ document.querySelector('#vlist tbody').innerHTML = V.map(v=>`<tr><td style="widt
 /* 그림 자리 목록 — 빈 틀을 재어 표로 */
 {
   const rows = new Map();
-  document.querySelectorAll('#variants .scene').forEach(sc => {
+  document.querySelectorAll('#final .scene, #variants .scene').forEach(sc => {
     sc.querySelectorAll('figure.shot').forEach(fig => {
       const ps = fig.querySelectorAll('.pic');
       if (!ps.length) return;
       const r = ps[0].getBoundingClientRect();
       const size = `${Math.round(r.width)} × ${Math.round(r.height)}`;
       const vk = sc.querySelector('h3').firstChild.textContent.trim().split(' · ')[0];
-      const cap = fig.querySelector('figcaption').firstChild.textContent.trim().replace(/^\d+ · /,'');
+      const cap = fig.querySelector('figcaption').firstChild.textContent.trim().replace(/^[\d-]+ · /,'');
       const key = `${vk}|${size}`;
       const row = rows.get(key) || {vk, size, n:ps.length, caps:[]};
       row.caps.push(cap); rows.set(key, row);
