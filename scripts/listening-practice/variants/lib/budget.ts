@@ -112,6 +112,47 @@ export function budgetVerdict(check: BudgetCheck): {
   };
 }
 
+/** 전체 든 값을 다시 세는 간격 — 회차 하나는 30ms 남짓이지만 전체는 1 ~ 6초 걸린다. */
+export const TOTAL_RECHECK_MS = 30_000;
+
+/**
+ * 사는 도중의 문(2차 검토 2S1). 계획 어림은 평균이라 실제 구매가 넘칠 수 있고, 갈래 넷이 같이 돌면 전체 상한이 겹친다.
+ * 새 구매(다시 녹음)를 열기 직전마다 부른다 — 지금 든 값이 상한에 닿았거나 셀 수 없으면 `open: false`(새 구매를 열지 않는다).
+ * 회차 든 값은 부를 때마다, 전체 든 값은 `TOTAL_RECHECK_MS` 마다 다시 센다. `--over-cap-ok` 로 덮은 명령이면 늘 열린다.
+ */
+export function spendingGuard(options: {
+  ref: RoundRef;
+  argv?: string[];
+  budget?: Budget;
+  /** 시험용 — 주면 캐시를 세지 않는다. */
+  roundSpent?: () => number;
+  totalSpent?: () => number;
+  now?: () => number;
+}): () => { open: boolean; why: string | null } {
+  const argv = options.argv ?? process.argv;
+  if (overCapReason(argv)) return () => ({ open: true, why: null });
+  const caps = capsFor(argv, options.budget ?? readBudget());
+  const roundSpent =
+    options.roundSpent ?? (() => roundCost(options.ref).spent.totalUsd);
+  const totalSpent = options.totalSpent ?? (() => allRoundCosts().totalUsd);
+  const now = options.now ?? Date.now;
+  let total: { at: number; usd: number } | null = null;
+  return () => {
+    const round = roundSpent();
+    if (!total || now() - total.at >= TOTAL_RECHECK_MS)
+      total = { at: now(), usd: totalSpent() };
+    const why = [
+      unreadable(round) || round >= caps.roundCapUsd
+        ? `회차 든 값 US$${round.toFixed(3)} ≥ 상한 US$${caps.roundCapUsd}`
+        : null,
+      unreadable(total.usd) || total.usd >= caps.totalCapUsd
+        ? `전체 든 값 US$${total.usd.toFixed(3)} ≥ 상한 US$${caps.totalCapUsd}`
+        : null,
+    ].filter((line): line is string => line !== null);
+    return { open: why.length === 0, why: why.length ? why.join(" · ") : null };
+  };
+}
+
 /** `--over-cap-ok "<까닭>"` — 까닭이 없으면 거절. 없으면 null. */
 export function overCapReason(argv: string[]): string | null {
   if (!argv.includes("--over-cap-ok")) return null;

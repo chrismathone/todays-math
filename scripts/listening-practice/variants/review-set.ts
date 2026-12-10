@@ -190,15 +190,48 @@ function targets(): { ref: RoundRef; level: VariantLevel }[] {
   return out;
 }
 
-async function main() {
-  const write = process.argv.includes("--write");
+/** 판 하나의 판정(`reviewLevel` 의 값) — 시험은 판정을 바꿔 끼운다. */
+export type LevelReview = Awaited<ReturnType<typeof reviewLevel>>;
+
+/** 표지 `review.json` 의 글. */
+export function reviewJson(
+  ref: RoundRef,
+  level: VariantLevel,
+  result: LevelReview,
+  builtAt = new Date(),
+) {
+  return {
+    round: `${ref.grade}/${ref.year}-${ref.round}`,
+    level,
+    builtAt: builtAt.toISOString(),
+    setSha256: result.setSha256,
+    files: result.files,
+    issues: [],
+    review: result.review,
+    humanListen: result.humanListen,
+    checks: result.checks,
+  };
+}
+
+/**
+ * 판마다 판정하고(`--write` 면) 표지를 쓴다. 판정하는 동안 싣는 바이트가 바뀐 판(`stable: false`)은 쓰지 않고 건너뛰며,
+ * 그런 판이 하나라도 있으면 종료 코드 1 — 갈래가 «다 썼다»로 읽지 않게(2차 검토 §6.1).
+ */
+export async function runReviews(
+  list: { ref: RoundRef; level: VariantLevel }[],
+  options: {
+    write: boolean;
+    judge?: (ref: RoundRef, level: VariantLevel) => Promise<LevelReview>;
+  },
+): Promise<{ done: number; open: number; busy: string[]; exitCode: 0 | 1 }> {
+  const judge = options.judge ?? reviewLevel;
   let done = 0;
   let open = 0;
   const busy: string[] = [];
   const reasons = new Map<string, number>();
-  for (const { ref, level } of targets()) {
+  for (const { ref, level } of list) {
     if (!existsSync(path.join(levelDir(ref, level), "source.json"))) continue;
-    const result = await reviewLevel(ref, level);
+    const result = await judge(ref, level);
     const label = `${roundLabel(ref)} ${LEVEL_LABELS[level]}`;
     if (!result.stable) {
       // 판정하는 동안 싣는 바이트가 바뀌었다 — 다른 프로세스가 쓰는 중. 표지를 쓰지 않는다(옛 표지는 지문이 안 맞아 거절된다).
@@ -220,34 +253,26 @@ async function main() {
         ? `${label}: 남음 ${result.review.length} — ${result.review.map((r) => r.note).join(" | ")}${listen}`
         : `${label}: 끝${listen}`,
     );
-    if (write)
+    if (options.write)
       writeFileAtomic(
         path.join(levelDir(ref, level), "review.json"),
-        `${JSON.stringify(
-          {
-            round: `${ref.grade}/${ref.year}-${ref.round}`,
-            level,
-            builtAt: new Date().toISOString(),
-            setSha256: result.setSha256,
-            files: result.files,
-            issues: [],
-            review: result.review,
-            humanListen: result.humanListen,
-            checks: result.checks,
-          },
-          null,
-          2,
-        )}\n`,
+        `${JSON.stringify(reviewJson(ref, level, result), null, 2)}\n`,
       );
   }
   console.log(
     `\n끝 ${done}판 · 남음 ${open}판${reasons.size ? ` (까닭: ${[...reasons].map(([r, n]) => `${r} ${n}`).join(" · ")})` : ""}` +
       (busy.length ? ` · 건너뜀 ${busy.length}판(쓰는 중)` : "") +
-      (write
+      (options.write
         ? " — review.json 을 썼습니다."
         : " — 판정만 찍었습니다. 쓰려면 --write."),
   );
-  if (busy.length) process.exitCode = 1;
+  return { done, open, busy, exitCode: busy.length ? 1 : 0 };
+}
+
+async function main() {
+  process.exitCode = (
+    await runReviews(targets(), { write: process.argv.includes("--write") })
+  ).exitCode;
 }
 
 if (process.argv[1]?.endsWith("review-set.ts"))

@@ -36,6 +36,7 @@ import {
 import { speechRequests, trimmedSamples, type SpeechEntry } from "./synthesize";
 import {
   estimateSpeechSeconds,
+  hasSpeech,
   mapLimit,
   speechPcm,
   transcribe,
@@ -61,7 +62,7 @@ import {
   pcmToMp3,
   transcriptKey,
 } from "./lib/transcriptUnits";
-import { budgetGate } from "./lib/budget";
+import { budgetGate, spendingGuard } from "./lib/budget";
 
 /** `--max-takes` — 정수 0 ~ 4 만(기본 4). 아니면 거절한다 — 녹음 0개로 죽거나 위 상한 없이 사지 않게(검토 F7). */
 export const MAX_TAKES_LIMIT = 4;
@@ -196,6 +197,9 @@ async function main() {
     transcribeSeconds: 0,
     retakesBought: 0,
   };
+  // 새 다시 녹음을 열기 전마다 지금 든 값을 다시 본다(2차 검토 2S1) — 상한에 닿으면 새 녹음을 열지 않는다.
+  const retakeOpen = yes ? spendingGuard({ ref }) : null;
+  const cappedClips: { clipId: string; why: string }[] = [];
 
   // 빠르기의 기준 — 첫 녹음(캐시)의 초당 글자 중앙값을 영어 말 · 한국어 안내로 따로.
   const firstPace = new Map<string, number>();
@@ -291,6 +295,18 @@ async function main() {
     } | null = null;
     const language = clip.narrator ? "ko" : "en";
     for (let take = 0; take <= maxTakes; take++) {
+      if (
+        take > 0 &&
+        key &&
+        retakeOpen &&
+        !hasSpeech(request, clipCacheDir(ref), take)
+      ) {
+        const gate = retakeOpen();
+        if (!gate.open) {
+          cappedClips.push({ clipId: clip.clipId, why: gate.why ?? "" });
+          break;
+        }
+      }
       const audio = await speechPcm(request, clipCacheDir(ref), key, take);
       if (!audio) {
         if (plan && take === 0) plan.missingFirstClips++;
@@ -510,6 +526,8 @@ async function main() {
       defects: r.chosen.defects,
       hypothesis: r.chosen.hypothesis,
     })),
+    /** 상한에 닿아 다시 녹음을 더 열지 않은 조각(2S1) — 그 조각은 지금까지 고른 녹음으로 남는다. */
+    cappedRetakes: cappedClips,
     spend: { ...spend, estimatedUsd: Number(usd.toFixed(4)) },
     wallSeconds: Math.round((Date.now() - started) / 1000),
     results: done,
@@ -535,6 +553,10 @@ async function main() {
   for (const r of stillDefective)
     console.log(
       `  ✗ ${r.clipId}: ${r.chosen.defects.join(", ")} | 원고 ${r.text} | 전사 ${r.chosen.hypothesis}`,
+    );
+  if (cappedClips.length)
+    console.log(
+      `\n상한에 닿아 다시 녹음을 더 열지 않은 조각 ${cappedClips.length}개(${cappedClips[0].why}) — 리드에게 묻고, 덮으려면 --over-cap-ok "<까닭>": ${cappedClips.map((c) => c.clipId).join(", ")}`,
     );
   if (strict && stillDefective.length) {
     console.log(

@@ -6,15 +6,20 @@
  *   npx tsx scripts/listening-practice/variants/solve-sheet.ts --grade 고1 --round 2025-1 --level mid
  *   npx tsx scripts/listening-practice/variants/solve-sheet.ts --grade 고1 --round 2025-1 --stamp round3.json
  *
- * 내는 것(저장소 밖): `{level}/solve-{level}.md`.
+ * 내는 것(저장소 밖): `{level}/solve-{level}.md` 와 곁 파일 `{level}/solve-{level}.sheet.json`(만든 시각 · 풀이지 sha256 ·
+ * 문항별 풀이지 지문). 글이 그대로면 둘 다 다시 쓰지 않는다 — 시각이 «풀이지가 바뀐 때»를 뜻하게.
  *
- * `--stamp <blind-solve 안의 파일>` — 풀이를 적은 뒤에 돌린다. 그 파일에 든 판마다 «지금 원고로 지은 풀이지»가 디스크의
- * `solve-{level}.md` 와 글자 그대로 같을 때만(= 풀이자가 본 것이 지금 원고다) 풀이 항목마다 그 문항 풀이지의 지문(`sheet`)을 적는다.
- * 다르면 아무것도 안 쓰고 멈춘다(풀이지를 다시 만들고 다시 풀어야 한다). 검수 끝 표지(`review-set.ts`)는 `sheet` 가 있는 풀이를
- * 내용으로 가르고(그 문항 풀이지가 바뀌었으면 «다시 풀이 대기»), 없는 옛 풀이는 시각(mtime)으로 가른다.
+ * `--stamp <blind-solve 안의 파일>` — 풀이를 적은 **바로 뒤에** 돌린다. 그 파일에 든 판마다 곁 파일의 문항 지문을 풀이 항목에
+ * `sheet` 로 적는다(풀이자가 본 풀이지의 지문 — 지금 원고의 것이 아니다). 다음이면 아무것도 안 쓰고 멈춘다(2차 검토 2F1):
+ *   ① 풀이지(`solve-{level}.md`)가 풀이 파일보다 새것 — 풀이 뒤에 풀이지가 바뀌었다.
+ *   ② 항목에 이미 다른 `sheet` 가 있다 — 덮지 않는다(같으면 그대로).
+ *   ③ 곁 파일이 없거나 · 풀이 파일보다 앞서 만든 것이 아니거나 · 디스크 풀이지와 sha256 이 다르다.
+ * 🔴 옛 풀이 파일(지문 없음)에는 찍지 않는다 — 그 풀이는 시각 규칙으로 가른다(README 2b).
+ * 검수 끝 표지(`review-set.ts`)는 `sheet` 가 있는 풀이를 내용으로 가르고(그 문항 풀이지가 바뀌었으면 «다시 풀이 대기»),
+ * 없는 옛 풀이는 시각(mtime)으로 가른다.
  */
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import {
   LEVELS,
@@ -102,46 +107,125 @@ export function solveSheetDigests(source: VariantSource): Map<number, string> {
   );
 }
 
+/** 풀이지 곁 파일 — 풀이지를 만들 때 함께 쓴다(2F1 ③). */
+export interface SheetSide {
+  version: 1;
+  /** 만든 시각(ISO) — 풀이지 파일을 쓰기 직전. */
+  builtAt: string;
+  /** 그 풀이지(`solve-{level}.md`) 글의 sha256(소문자 hex). */
+  sheetSha256: string;
+  /** 문항 번호 → 그 문항 풀이지 지문(`solveSheetDigests`). */
+  items: Record<string, string>;
+}
+
+const sha256 = (text: string) =>
+  createHash("sha256").update(text).digest("hex");
+
+export function sheetSide(
+  source: VariantSource,
+  sheet: string,
+  builtAt: Date,
+): SheetSide {
+  return {
+    version: 1,
+    builtAt: builtAt.toISOString(),
+    sheetSha256: sha256(sheet),
+    items: Object.fromEntries(
+      [...solveSheetDigests(source)].map(([n, d]) => [String(n), d]),
+    ),
+  };
+}
+
+/** 곁 파일 글 → 값. 꼴이 틀리면 null(없는 것으로 — 찍기가 거절한다). */
+export function parseSheetSide(text: string | null): SheetSide | null {
+  if (text === null) return null;
+  try {
+    const raw = JSON.parse(text) as Partial<SheetSide>;
+    if (
+      raw.version !== 1 ||
+      typeof raw.builtAt !== "string" ||
+      !Number.isFinite(Date.parse(raw.builtAt)) ||
+      typeof raw.sheetSha256 !== "string" ||
+      !raw.items ||
+      typeof raw.items !== "object"
+    )
+      return null;
+    return raw as SheetSide;
+  } catch {
+    return null;
+  }
+}
+
+export const sheetSideFile = (ref: RoundRef, level: VariantLevel) =>
+  path.join(levelDir(ref, level), `solve-${level}.sheet.json`);
+
 export const sheetTitle = (ref: RoundRef, level: VariantLevel) =>
   `${ref.grade} ${ref.year}년 ${ref.round}회 변형 ${LEVEL_LABELS[level]}`;
 
-/** `--stamp` — 풀이 파일의 항목에 문항 풀이지 지문을 적은 새 값(파일은 부르는 쪽이 쓴다). 판마다 풀이지가 지금 원고와 다르면 던진다. */
+/** 찍기가 판마다 보는 것 — 곁 파일 · 디스크 풀이지 글 · 그 풀이지의 mtime. */
+export interface StampSheet {
+  side: SheetSide | null;
+  onDisk: string | null;
+  sheetMtimeMs: number | null;
+}
+
+/**
+ * `--stamp` — 풀이 파일의 항목에 곁 파일의 문항 지문을 적은 새 값(파일은 부르는 쪽이 쓴다). 위 ① ② ③ 가운데 하나라도
+ * 걸리면 던진다(아무것도 안 쓴다). `solveMtimeMs` 는 풀이 파일의 mtime.
+ */
 export function stampSolveJson(
   json: unknown,
   fileLevel: VariantLevel | null,
-  sheets: Partial<
-    Record<
-      VariantLevel,
-      { source: VariantSource; title: string; onDisk: string | null }
-    >
-  >,
+  sheets: Partial<Record<VariantLevel, StampSheet>>,
+  solveMtimeMs: number,
 ): { json: unknown; stamped: Partial<Record<VariantLevel, number>> } {
-  const digests = new Map<VariantLevel, Map<number, string>>();
+  const nothing = "아무것도 쓰지 않았습니다.";
+  const digests = new Map<VariantLevel, Record<string, string>>();
   for (const level of LEVELS) {
     const entries = solveEntriesFor(json, level, fileLevel);
     if (!entries?.length) continue;
+    const label = `${LEVEL_LABELS[level]} 풀이지(solve-${level}.md)`;
     const sheet = sheets[level];
-    if (!sheet) throw new Error(`${LEVEL_LABELS[level]} 원고가 없습니다.`);
-    if (sheet.onDisk !== solveSheet(sheet.source, sheet.title))
+    if (!sheet?.side)
       throw new Error(
-        `${LEVEL_LABELS[level]} 풀이지(solve-${level}.md)가 지금 원고와 다릅니다 — solve-sheet 를 다시 돌리고 바뀐 문항을 다시 푸세요. 아무것도 쓰지 않았습니다.`,
+        `${label}의 곁 파일(solve-${level}.sheet.json)이 없습니다 — 옛 풀이지로 푼 풀이에는 찍지 않습니다(시각 규칙으로 가른다). ${nothing}`,
       );
-    const map = solveSheetDigests(sheet.source);
-    for (const entry of entries)
-      if (!map.has(entry.number))
+    if (
+      sheet.onDisk === null ||
+      sha256(sheet.onDisk) !== sheet.side.sheetSha256
+    )
+      throw new Error(
+        `${label}가 곁 파일과 다릅니다 — solve-sheet 를 다시 돌리고 바뀐 문항을 다시 푸세요. ${nothing}`,
+      );
+    if (sheet.sheetMtimeMs === null || sheet.sheetMtimeMs > solveMtimeMs)
+      throw new Error(
+        `${label}가 풀이 파일보다 새것입니다 — 풀이 뒤에 풀이지가 바뀌었습니다. 바뀐 문항을 다시 푸세요. ${nothing}`,
+      );
+    if (!(Date.parse(sheet.side.builtAt) < solveMtimeMs))
+      throw new Error(
+        `${label}의 곁 파일을 풀이 뒤에 만들었습니다(${sheet.side.builtAt}) — 바뀐 문항을 다시 푸세요. ${nothing}`,
+      );
+    for (const entry of entries) {
+      const digest = sheet.side.items[String(entry.number)];
+      if (!digest)
         throw new Error(
-          `${LEVEL_LABELS[level]} ${entry.number}번이 원고에 없습니다. 아무것도 쓰지 않았습니다.`,
+          `${LEVEL_LABELS[level]} ${entry.number}번이 풀이지에 없습니다. ${nothing}`,
         );
-    digests.set(level, map);
+      if (entry.sheet !== undefined && entry.sheet !== digest)
+        throw new Error(
+          `${LEVEL_LABELS[level]} ${entry.number}번에 이미 다른 풀이지 지문이 있습니다(${String(entry.sheet)}) — 덮지 않습니다. ${nothing}`,
+        );
+    }
+    digests.set(level, sheet.side.items);
   }
   if (!digests.size)
     throw new Error("풀이 항목이 없습니다(판 · set 칸을 확인하세요).");
   const stamped: Partial<Record<VariantLevel, number>> = {};
   const out = mapSolveEntries(json, fileLevel, (entry, level) => {
-    const map = digests.get(level);
-    if (!map) return entry;
+    const items = digests.get(level);
+    if (!items) return entry;
     stamped[level] = (stamped[level] ?? 0) + 1;
-    return { ...entry, sheet: map.get(entry.number as number) };
+    return { ...entry, sheet: items[String(entry.number)] };
   });
   return { json: out, stamped };
 }
@@ -154,18 +238,21 @@ function stamp(ref: RoundRef, name: string) {
     );
   const file = path.join(variantRoot(ref), "blind-solve", name);
   if (!existsSync(file)) throw new Error(`없는 파일: ${file}`);
+  const solveMtimeMs = statSync(file).mtimeMs;
   const json = JSON.parse(readFileSync(file, "utf8")) as unknown;
-  const sheets: Parameters<typeof stampSolveJson>[2] = {};
+  const sheets: Partial<Record<VariantLevel, StampSheet>> = {};
   for (const level of LEVELS) {
-    if (!existsSync(path.join(levelDir(ref, level), "source.json"))) continue;
     const md = path.join(levelDir(ref, level), `solve-${level}.md`);
+    const side = sheetSideFile(ref, level);
     sheets[level] = {
-      source: loadSource(ref, level),
-      title: sheetTitle(ref, level),
+      side: parseSheetSide(
+        existsSync(side) ? readFileSync(side, "utf8") : null,
+      ),
       onDisk: existsSync(md) ? readFileSync(md, "utf8") : null,
+      sheetMtimeMs: existsSync(md) ? statSync(md).mtimeMs : null,
     };
   }
-  const result = stampSolveJson(json, fileLevel, sheets);
+  const result = stampSolveJson(json, fileLevel, sheets, solveMtimeMs);
   writeFileAtomic(file, `${JSON.stringify(result.json, null, 2)}\n`);
   console.log(
     `${file}: 풀이지 지문을 적었습니다 — ${Object.entries(result.stamped)
@@ -184,7 +271,28 @@ function main() {
   for (const level of only ? [only] : LEVELS) {
     const source = loadSource(ref, level);
     const file = path.join(levelDir(ref, level), `solve-${level}.md`);
-    writeFileSync(file, solveSheet(source, sheetTitle(ref, level)));
+    const sideFile = sheetSideFile(ref, level);
+    const sheet = solveSheet(source, sheetTitle(ref, level));
+    const side = parseSheetSide(
+      existsSync(sideFile) ? readFileSync(sideFile, "utf8") : null,
+    );
+    // 글이 그대로면 다시 쓰지 않는다 — 풀이지 · 곁 파일의 시각이 «바뀐 때»를 뜻하게(찍기 ① ③).
+    if (
+      existsSync(file) &&
+      readFileSync(file, "utf8") === sheet &&
+      side?.sheetSha256 === sha256(sheet) &&
+      JSON.stringify(side.items) ===
+        JSON.stringify(sheetSide(source, sheet, new Date()).items)
+    ) {
+      console.log(`${file} — 그대로(다시 쓰지 않음)`);
+      continue;
+    }
+    const builtAt = new Date();
+    writeFileAtomic(
+      sideFile,
+      `${JSON.stringify(sheetSide(source, sheet, builtAt), null, 2)}\n`,
+    );
+    writeFileAtomic(file, sheet);
     console.log(file);
   }
 }

@@ -44,6 +44,7 @@ import {
   transcriptKey,
   transcriptUnits,
   unitPcm,
+  type TranscriptUnit,
 } from "./lib/transcriptUnits";
 import { transcriptFileName } from "./check-transcripts";
 import { clipTranscriptName } from "./qa-clips";
@@ -63,7 +64,11 @@ export function legacyKey(
 }
 
 /** 옛 `check-transcripts` 의 잘라 내기(인자 그대로). */
-function legacyCutMp3(file: string, startMs: number, endMs: number): Buffer {
+export function legacyCutMp3(
+  file: string,
+  startMs: number,
+  endMs: number,
+): Buffer {
   return execFileSync(
     "ffmpeg",
     [
@@ -91,7 +96,7 @@ function legacyCutMp3(file: string, startMs: number, endMs: number): Buffer {
 }
 
 /** 옛 `qa-clips` 의 PCM → MP3(인자 그대로). */
-function legacyPcmToMp3(pcm: Int16Array): Buffer {
+export function legacyPcmToMp3(pcm: Int16Array): Buffer {
   return execFileSync(
     "ffmpeg",
     [
@@ -272,7 +277,40 @@ function readRecord(file: string): Record_ | null {
   }
 }
 
-async function migrateLevel(
+/** 세트 음원의 차례표 파일(`timeline.json`)에서 옮김이 읽는 칸. */
+export interface TimelineOnFile {
+  totalMs: number;
+  clips: {
+    clipId: string;
+    role: string;
+    itemNumber: number | null;
+    startMs: number;
+    endMs: number;
+  }[];
+}
+
+/**
+ * 옛 도구가 문항 전사 단위를 잘라 낸 창(ms) — 그 음원 자신의 차례표에서, 옛 도구가 정한 그대로(대화 앞 150 · 뒤 250,
+ * 발문 앞 100 · 뒤 200). 차례표에 그 단위의 조각이 없으면 null.
+ */
+export function legacyItemWindow(
+  unit: Pick<TranscriptUnit, "kind" | "itemNumber" | "clipId">,
+  onFile: TimelineOnFile,
+): { startMs: number; endMs: number } | null {
+  const old = onFile.clips.filter((c) =>
+    unit.kind === "dialogue"
+      ? c.itemNumber === unit.itemNumber && c.role === "line"
+      : c.clipId === unit.clipId,
+  );
+  if (!old.length) return null;
+  const [lead, tail] = unit.kind === "dialogue" ? [150, 250] : [100, 200];
+  return {
+    startMs: Math.max(0, old[0].startMs - lead),
+    endMs: Math.min(onFile.totalMs, old[old.length - 1].endMs + tail),
+  };
+}
+
+export async function migrateLevel(
   ref: RoundRef,
   level: VariantLevel,
   apply: boolean,
@@ -331,16 +369,9 @@ async function migrateLevel(
       result.item.different += oldItems.size;
     } else {
       // 옛 창은 그 음원 자신의 차례표(`timeline.json`)에서 — 원고를 고친 뒤 아직 다시 잇지 않은 세트도 고치지 않은 문항은 옮긴다.
-      const onFile = JSON.parse(readFileSync(timelineFile, "utf8")) as {
-        totalMs: number;
-        clips: {
-          clipId: string;
-          role: string;
-          itemNumber: number | null;
-          startMs: number;
-          endMs: number;
-        }[];
-      };
+      const onFile = JSON.parse(
+        readFileSync(timelineFile, "utf8"),
+      ) as TimelineOnFile;
       // 새 열쇠의 소리는 지금 원고 · 캐시로 짓는다. 캐시에 없는 조각(고친 문장)은 자리만 채운다 — 그 조각이 든 단위는 건너뛴다.
       const placed = await placeCachedClips(steps, requests, cacheDir);
       const timeline =
@@ -356,19 +387,10 @@ async function migrateLevel(
             c.endSample > unit.startSample && c.startSample < unit.endSample,
         );
         if (inside.some((c) => !placed.pcmById.has(c.clipId))) continue;
-        const old = onFile.clips.filter((c) =>
-          unit.kind === "dialogue"
-            ? c.itemNumber === unit.itemNumber && c.role === "line"
-            : c.clipId === unit.clipId,
-        );
-        if (!old.length) continue;
         // 옛 창(ms) — 옛 도구가 timeline.json 의 ms 로 정한 그대로.
-        const [lead, tail] = unit.kind === "dialogue" ? [150, 250] : [100, 200];
-        const startMs = Math.max(0, old[0].startMs - lead);
-        const endMs = Math.min(
-          onFile.totalMs,
-          old[old.length - 1].endMs + tail,
-        );
+        const window = legacyItemWindow(unit, onFile);
+        if (!window) continue;
+        const { startMs, endMs } = window;
         const candidates = [...oldItems.keys()].filter(
           (name) => OLD_ITEM.exec(name)![1] === unit.label,
         );
