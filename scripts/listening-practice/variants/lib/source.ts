@@ -60,6 +60,11 @@ export const sourceItemSchema = z
     /** 묶음 안내(19 · 20 처럼 두 문항이 발문 하나를 나눠 쓸 때 첫 문항에만). */
     groupIntroKo: z.string().trim().min(1).max(300).optional(),
     /**
+     * 묶음의 문항 수(묶음 안내가 있는 첫 문항에만 · 기본 2 — 원본 24회차의 묶음은 모두 두 문항). 묶음의 나머지는
+     * 발문 없이 번호만 읽힌다 — 발문 글이 우연히 같은 다음 문항까지 번호만 읽히지 않게 수로 정한다(검토 S6).
+     */
+    groupSize: z.number().int().min(2).max(3).optional(),
+    /**
      * 한 담화 두 문항(고2 · 고3 의 【19-20】): 뒤 문항이 앞 문항의 담화를 같이 쓴다 — 앞 문항 번호.
      * 이 문항은 `lines` 가 비고, 담화는 앞 문항(`groupIntroKo` 가 있는 문항)에 한 번만 쓴다.
      */
@@ -98,8 +103,41 @@ export const variantSourceSchema = z
   })
   .superRefine((source, ctx) => {
     const byNumber = new Map(source.items.map((item) => [item.number, item]));
+    const passages = new Set(
+      source.items.flatMap((item) =>
+        item.sharedWith === undefined ? [] : [item.sharedWith],
+      ),
+    );
     source.items.forEach((item, position) => {
       const path = ["items", position];
+      // 발문을 나눠 쓰는 묶음 — 뒤 문항들은 묶음 안내 없이 같은 발문이어야 한다(번호만 읽힌다).
+      if (item.groupSize !== undefined && !item.groupIntroKo)
+        ctx.addIssue({
+          code: "custom",
+          path: [...path, "groupSize"],
+          message:
+            "groupSize 는 묶음 안내(groupIntroKo)가 있는 첫 문항에만 둡니다.",
+        });
+      if (item.groupIntroKo && !passages.has(item.number)) {
+        const rest = source.items.slice(
+          position + 1,
+          position + (item.groupSize ?? 2),
+        );
+        if (
+          rest.length !== (item.groupSize ?? 2) - 1 ||
+          rest.some(
+            (next) =>
+              next.groupIntroKo ||
+              next.sharedWith !== undefined ||
+              next.stemKo !== item.stemKo,
+          )
+        )
+          ctx.addIssue({
+            code: "custom",
+            path: [...path, "groupIntroKo"],
+            message: `묶음(${item.groupSize ?? 2}문항)의 뒤 문항은 묶음 안내 없이 같은 발문(stemKo)이어야 합니다.`,
+          });
+      }
       if (item.sharedWith === undefined) {
         if (!item.lines.length)
           ctx.addIssue({

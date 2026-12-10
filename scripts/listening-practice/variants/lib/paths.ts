@@ -39,7 +39,11 @@ export function parseRoundRef(
   round: string | null | undefined,
 ): RoundRef {
   if (!grade || !round) throw new Error(`학년 · 회차를 주세요: ${ROUND_USAGE}`);
-  if (!(grade in GRADE_CODES))
+  // Finder 에서 붙여 넣은 글은 NFD(«중1» 이 자모로 갈린다)일 수 있다 — NFC 로 맞춘다.
+  // `in` 은 `toString` · `__proto__` 를 받는다 — 제 열쇠만 본다.
+  grade = grade.normalize("NFC");
+  round = round.normalize("NFC");
+  if (!Object.hasOwn(GRADE_CODES, grade))
     throw new Error(`모르는 학년 «${grade}» — ${ROUND_USAGE}`);
   const match = ROUND_PATTERN.exec(round);
   if (!match) throw new Error(`모르는 회차 «${round}» — ${ROUND_USAGE}`);
@@ -53,6 +57,22 @@ export function parseRoundRef(
 /** 명령줄의 `--grade` · `--round` — 모든 명령이 같은 인자를 받는다. */
 export const roundFromArgs = (argv = process.argv): RoundRef =>
   parseRoundRef(argValue("--grade", argv), argValue("--round", argv));
+
+/**
+ * 끝난 시범 회차(기준 세트) — 값이 들거나 그 회차의 파일을 덮는 명령은 `--pilot` 을 같이 줄 때만 돈다
+ * (예시를 그대로 붙여 시범 음원 · `retakes.json` 을 바꾸는 일을 막는다).
+ */
+export const PILOT_ROUND: RoundRef = { grade: "중2", year: 2026, round: 2 };
+export const isPilotRound = (ref: RoundRef) =>
+  ref.grade === PILOT_ROUND.grade &&
+  ref.year === PILOT_ROUND.year &&
+  ref.round === PILOT_ROUND.round;
+export function guardPilotRound(ref: RoundRef, argv = process.argv): void {
+  if (isPilotRound(ref) && !argv.includes("--pilot"))
+    throw new Error(
+      `${roundLabel(ref)} 은 끝난 시범 회차(기준 세트)입니다 — 이 회차에 쓰려면 --pilot 을 같이 주세요.`,
+    );
+}
 
 /** 폴더 이름 «2025-1». */
 export const roundName = (ref: RoundRef) => `${ref.year}-${ref.round}`;
@@ -144,7 +164,21 @@ export function readKeyFromFile(file: string, name: string): string {
 
 /** `--yes` 없이는 값이 드는 호출을 하지 않는다. */
 export const hasYes = (argv = process.argv) => argv.includes("--yes");
+
+/**
+ * 값을 받는 인자. 없으면 null. 🔴 같은 인자가 두 번 오면 거절한다 — `R="--grade 고1 …"` 뒤에 `--grade 고2` 를
+ * 덧붙이면 앞의 것(R 의 회차)에서 돌아 그 회차의 파일을 덮었다(검토 F5).
+ * 인자 뒤에 값이 없거나 다음 인자(`--…`)가 오면 거절한다(«`--cap`» 처럼 값을 빠뜨린 오타).
+ */
 export function argValue(flag: string, argv = process.argv): string | null {
-  const index = argv.indexOf(flag);
-  return index >= 0 && index + 1 < argv.length ? argv[index + 1] : null;
+  const positions = argv.flatMap((value, index) =>
+    value === flag ? [index] : [],
+  );
+  if (!positions.length) return null;
+  if (positions.length > 1)
+    throw new Error(`${flag} 를 두 번 주었습니다 — 하나만 주세요.`);
+  const value = argv[positions[0] + 1];
+  if (value === undefined || value.startsWith("--"))
+    throw new Error(`${flag} 뒤에 값이 없습니다.`);
+  return value;
 }

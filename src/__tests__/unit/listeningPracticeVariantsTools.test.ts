@@ -1,0 +1,1364 @@
+/**
+ * 듣기평가 연습 변형본(D-166) 제작 도구 — 검토(2026-12-11 `variants-tool-review.md`)의 고침을 지키는 시험.
+ * F1 전사 열쇠 · B1 예산 문 · F4 · F5 · F7 · F8(살아남은 변이 M3 · M4 · M6 · M7 · M11 · M12 · M13 · M14 · M19 · M20)
+ * · 숫자 · 이름 표기 · S6 묶음 크기 · 원본 세트로 속도 재기 · 그림 붙이기.
+ * 원본 글은 쓰지 않는다(지어낸 글 · 가짜 소리만). 값이 드는 호출은 없다.
+ */
+import { spawnSync } from "node:child_process";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  buildSpeechRequests,
+  mixSetAudio,
+  START_SIGNAL,
+} from "../../../scripts/listening-practice/variants/synthesize";
+import {
+  ORIGINAL_TIMING,
+  SAMPLES_PER_MS,
+  itemSpans,
+  placeTimeline,
+  planSetAudio,
+  samplesToMs,
+  sharedStemNumbers,
+  type ClipStep,
+  type PlanStep,
+  type Timeline,
+} from "../../../scripts/listening-practice/variants/lib/timeline";
+import {
+  START_CHIME,
+  START_CHIME_SAMPLES,
+  startChimePcm,
+} from "../../../scripts/listening-practice/variants/lib/chime";
+import {
+  checkCap,
+  transcribeSpend,
+} from "../../../scripts/listening-practice/variants/lib/cost";
+import {
+  NoRetryError,
+  mapLimit,
+  speechCacheKey,
+  withRetry,
+  type SpeechRequest,
+} from "../../../scripts/listening-practice/variants/lib/openai";
+import { parseMaxTakes } from "../../../scripts/listening-practice/variants/qa-clips";
+import {
+  compareItems,
+  summarize,
+} from "../../../scripts/listening-practice/variants/check-transcripts";
+import {
+  pcmToMp3,
+  transcriptKey,
+  transcriptUnits,
+  unitPcm,
+} from "../../../scripts/listening-practice/variants/lib/transcriptUnits";
+import {
+  DEFAULT_BUDGET,
+  budgetGate,
+  budgetVerdict,
+  parseBudget,
+} from "../../../scripts/listening-practice/variants/lib/budget";
+import {
+  PILOT_ROUND,
+  argValue,
+  guardPilotRound,
+  parseRoundRef,
+} from "../../../scripts/listening-practice/variants/lib/paths";
+import {
+  werTokens,
+  type WordList,
+} from "../../../scripts/listening-practice/variants/lib/textMetrics";
+import {
+  clipVerdict,
+  criticalNames,
+  isNameSpelling,
+  koreanCer,
+  lineErrors,
+} from "../../../scripts/listening-practice/variants/lib/transcriptCheck";
+import {
+  sharedWithMap,
+  variantSourceSchema,
+  type VariantSource,
+} from "../../../scripts/listening-practice/variants/lib/source";
+import { toPracticeSet } from "../../../scripts/listening-practice/variants/lib/build";
+import {
+  attachImages,
+  pendingImages,
+  pngSize,
+  variantImageKey,
+} from "../../../scripts/listening-practice/variants/lib/images";
+import { dialogueTimingFromOriginalSet } from "../../../scripts/listening-practice/variants/lib/originalSetTiming";
+import {
+  bestCorrelation,
+  migratedCopyJson,
+  segmentCorrelation,
+} from "../../../scripts/listening-practice/variants/migrate-transcript-keys";
+import {
+  mapSolveEntries,
+  reviewSet,
+  solveEntriesFor,
+  solveFileLevel,
+  type ReviewInput,
+} from "../../../scripts/listening-practice/variants/lib/review";
+import {
+  solveSheet,
+  solveSheetDigests,
+  stampSolveJson,
+} from "../../../scripts/listening-practice/variants/solve-sheet";
+import { listeningPracticeSetSchema } from "@/contracts/listeningPractice.contract";
+
+/* ───────────── 지어낸 원고 · 가짜 소리 ───────────── */
+
+const REF = { grade: "중2", year: 2026, round: 1 } as const;
+
+function makeSource(): VariantSource {
+  const items = Array.from({ length: 20 }, (_, index) => {
+    const number = index + 1;
+    const base = {
+      number,
+      type: "detail" as const,
+      function: "시험용",
+      stemKo: "대화를 듣고, 알맞은 것을 고르시오.",
+      choices: ["가", "나", "다", "라", "마"].map((text) => ({
+        kind: "text" as const,
+        text,
+      })),
+      answer: (index % 5) + 1,
+      lines: [
+        { who: "a", en: `Hello, item ${number}.`, ko: `안녕, ${number}번.` },
+        { who: "b", en: "Thanks. See you later.", ko: "고마워. 나중에 봐." },
+      ],
+      evidence: "둘째 말",
+      distractorNotes: ["가", "나", "다", "라", "마"],
+    };
+    if (number === 1)
+      return {
+        ...base,
+        type: "visual" as const,
+        choices: [1, 2, 3, 4, 5].map((c) => ({
+          kind: "image" as const,
+          image: {
+            key: `pending/test/q01-c${c}.png`,
+            width: 300,
+            height: 300,
+            alt: `그림 ${c}`,
+            draw: "A simple flat illustration for a test. No text.",
+          },
+        })),
+        imageContrast: "그림마다 하나씩 다르다.",
+      };
+    if (number === 19)
+      return {
+        ...base,
+        groupIntroKo: "19번과 20번. 대화를 듣고, 알맞은 것을 고르시오.",
+      };
+    return base;
+  });
+  return variantSourceSchema.parse({
+    level: "low",
+    speechSpeed: 1,
+    turnPauseMs: 500,
+    cast: {
+      a: { speaker: "M", role: "man", label: "남자" },
+      b: { speaker: "W", role: "woman", label: "여자" },
+    },
+    items,
+  });
+}
+
+/** 19 · 20 이 한 담화를 같이 쓰는 원고. */
+function makePassageSource(): VariantSource {
+  const raw = JSON.parse(JSON.stringify(makeSource()));
+  raw.items[18] = {
+    ...raw.items[18],
+    groupIntroKo: "19번과 20번. 다음을 듣고, 물음에 답하시오.",
+    stemKo: "남자가 무엇을 말하는지 고르시오.",
+    lines: [
+      {
+        who: "a",
+        en: "Hello, listeners. Today I talk about bridges.",
+        ko: "안녕하세요.",
+      },
+      {
+        who: "a",
+        en: "First, stone bridges. Second, rope bridges.",
+        ko: "첫째.",
+      },
+    ],
+  };
+  raw.items[19] = {
+    ...raw.items[19],
+    stemKo: "언급된 다리가 아닌 것을 고르시오.",
+    sharedWith: 19,
+    lines: [],
+  };
+  return variantSourceSchema.parse(raw);
+}
+
+/** 글(과 목소리)에서 정해지는 가짜 소리 — 길이도 글마다 다르다(0.1 ~ 0.3초). */
+function fakePcm(seed: string): Int16Array {
+  let h = 2166136261;
+  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  const n = 2400 + ((h >>> 0) % 4800);
+  const out = new Int16Array(n);
+  let x = h >>> 0 || 1;
+  for (let i = 0; i < n; i++) {
+    x ^= x << 13;
+    x ^= x >>> 17;
+    x ^= x << 5;
+    out[i] = ((x >>> 0) % 20000) - 10000 || 1;
+  }
+  return out;
+}
+
+/** 원고 → 차례표 · 조각 소리(가짜). `override` 로 조각 하나의 소리를 바꾼다(다시 녹음). */
+function assemble(
+  source: VariantSource,
+  override: Record<string, Int16Array> = {},
+) {
+  const { steps, requests } = buildSpeechRequests(source, {}, "중2");
+  const pcm = new Map(
+    requests.map((r) => [
+      r.clip.clipId,
+      override[r.clip.clipId] ??
+        fakePcm(`${r.request.input}|${r.request.voice}|${r.request.speed}`),
+    ]),
+  );
+  const pcmOf = (id: string) => pcm.get(id)!;
+  const timeline = placeTimeline(steps, (id) => pcmOf(id).length);
+  return { steps, requests, timeline, pcmOf };
+}
+
+const stepNames = (steps: PlanStep[]) =>
+  steps.map((s) =>
+    s.kind === "clip"
+      ? s.clipId
+      : s.kind === "silence"
+        ? `쉼 ${s.ms}`
+        : "신호음",
+  );
+
+const WORDS = [
+  "hello",
+  "today",
+  "first",
+  "second",
+  "thanks",
+  "see",
+  "are",
+  "you",
+  "ready",
+  "look",
+  "i",
+];
+const LIST: WordList = {
+  formToLemma: new Map(WORDS.map((w) => [w, w])),
+  lemmaRank: new Map(WORDS.map((w, i) => [w, i + 1])),
+};
+
+/* ───────────── F8 — 신호음 (M3 · M4) ───────────── */
+
+describe("시작 신호음 — 합성 요청과 음원", () => {
+  it("합성 요청의 차례표 첫 단계가 신호음 · 그 뒤 쉼 · 처음 안내 (M3)", () => {
+    const { steps, requests } = buildSpeechRequests(makeSource(), {}, "중2");
+    expect(steps[0]).toEqual({ kind: "signal", samples: START_CHIME_SAMPLES });
+    expect(steps[1]).toEqual({ kind: "silence", ms: START_CHIME.gapAfterMs });
+    expect(START_SIGNAL.samples).toBe(START_CHIME_SAMPLES);
+    expect(requests[0].clip.clipId).toBe("intro");
+  });
+  it("세트 음원의 맨 앞은 차임 그대로 · 처음 안내는 신호음 + 쉼 뒤 (M4)", () => {
+    const { timeline, pcmOf } = assemble(makeSource());
+    const chime = startChimePcm();
+    const audio = mixSetAudio(timeline, pcmOf, chime);
+    expect(audio.length).toBe(timeline.totalSamples);
+    expect([...audio.subarray(0, chime.length)]).toEqual([...chime]);
+    expect(chime.some((v) => Math.abs(v) > 1000)).toBe(true);
+    const intro = timeline.clips[0];
+    expect(intro.clipId).toBe("intro");
+    expect(intro.startSample).toBe(
+      START_CHIME_SAMPLES + Math.round(START_CHIME.gapAfterMs * SAMPLES_PER_MS),
+    );
+    expect([...audio.subarray(intro.startSample, intro.endSample)]).toEqual([
+      ...pcmOf("intro"),
+    ]);
+    expect(() => mixSetAudio(timeline, pcmOf, chime.subarray(1))).toThrow();
+  });
+});
+
+/* ───────────── F8 — 한 담화 두 문항의 쉼 (M6 · M7) ───────────── */
+
+describe("한 담화 두 문항 — 쉼까지", () => {
+  it("담화 → 1초 → 19 발문 → 답 시간 → 20 발문 → 답 시간 → 끝 안내", () => {
+    const steps = planSetAudio(makePassageSource());
+    const names = stepNames(steps);
+    const at = names.indexOf("q19-l1");
+    const gap = `쉼 ${ORIGINAL_TIMING.answerGapMs}`;
+    expect(names.slice(at + 1, at + 7)).toEqual([
+      `쉼 ${ORIGINAL_TIMING.promptToDialogueMs}`,
+      "q19-prompt",
+      gap,
+      "q20-prompt",
+      gap,
+      "outro",
+    ]);
+  });
+  it("답 시간은 문항마다 하나 — 스무 번", () => {
+    for (const source of [makeSource(), makePassageSource()]) {
+      const gaps = planSetAudio(source).filter(
+        (s) => s.kind === "silence" && s.ms === ORIGINAL_TIMING.answerGapMs,
+      );
+      expect(gaps).toHaveLength(20);
+    }
+  });
+});
+
+/* ───────────── F8 — 문항 구간 꼬리 (M11) ───────────── */
+
+describe("itemSpans — 꼬리는 다음 문항 앞에서 자른다", () => {
+  const clip = (
+    clipId: string,
+    role: ClipStep["role"],
+    itemNumber: number,
+    startMs: number,
+    endMs: number,
+  ) => ({
+    kind: "clip" as const,
+    clipId,
+    role,
+    text: "x",
+    narrator: role !== "line",
+    itemNumber,
+    lineIndex: role === "line" ? 0 : undefined,
+    startSample: startMs * SAMPLES_PER_MS,
+    endSample: endMs * SAMPLES_PER_MS,
+  });
+  it("다음 문항이 꼬리 안에서 시작하면 거기서 끊고, 멀면 꼬리만큼", () => {
+    const timeline: Timeline = {
+      signals: [],
+      clips: [
+        clip("q1-prompt", "prompt", 1, 0, 1000),
+        clip("q1-l0", "line", 1, 1500, 3000),
+        clip("q2-prompt", "prompt", 2, 3200, 4000),
+        clip("q2-l0", "line", 2, 4500, 6000),
+      ],
+      totalSamples: 20_000 * SAMPLES_PER_MS,
+    };
+    const spans = itemSpans(timeline);
+    expect(spans[0].endMs).toBe(3200);
+    expect(spans[1].endMs).toBe(6000 + ORIGINAL_TIMING.itemTailMs);
+  });
+});
+
+/* ───────────── F8 — 값 상한 · 캐시 열쇠 · 다시 녹음 수 (M12 · M13 · M14 · M20) ───────────── */
+
+describe("cost-report 상한 — checkCap (M12)", () => {
+  it("넘으면 over · 같으면 안 · 없으면 판정 안 함 · 숫자가 아니면 거절", () => {
+    expect(checkCap(2.5, "2")).toEqual({ cap: 2, over: true });
+    expect(checkCap(2, "2")).toEqual({ cap: 2, over: false });
+    expect(checkCap(1, "2")).toEqual({ cap: 2, over: false });
+    expect(checkCap(100, null)).toBeNull();
+    expect(() => checkCap(1, "abc")).toThrow();
+    expect(() => checkCap(1, "0")).toThrow();
+  });
+});
+
+describe("조각 캐시 열쇠 — speechCacheKey (M13 · M14)", () => {
+  const base: SpeechRequest = {
+    model: "gpt-4o-mini-tts",
+    voice: "cedar",
+    input: "Hello, item 3.",
+    instructions: "Speak clearly.",
+    speed: 1,
+  };
+  it("같은 요청 · 같은 녹음 번호면 같다", () => {
+    expect(speechCacheKey({ ...base })).toBe(speechCacheKey(base, 0));
+  });
+  it("녹음 번호 · 빠르기 · 지시문 · 목소리 · 글 · 모델이 다르면 다르다", () => {
+    const keys = [
+      speechCacheKey(base, 0),
+      speechCacheKey(base, 1),
+      speechCacheKey(base, 2),
+      speechCacheKey({ ...base, speed: 0.9 }),
+      speechCacheKey({ ...base, instructions: "Speak slowly." }),
+      speechCacheKey({ ...base, voice: "marin" }),
+      speechCacheKey({ ...base, input: "Hello, item 4." }),
+      speechCacheKey({ ...base, model: "tts-1" }),
+    ];
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+});
+
+describe("qa-clips --max-takes (M20 · F7)", () => {
+  it("기본 4 · 0 ~ 4 의 정수만", () => {
+    expect(parseMaxTakes(null)).toBe(4);
+    expect(parseMaxTakes("0")).toBe(0);
+    expect(parseMaxTakes("2")).toBe(2);
+    for (const bad of ["5", "100", "-1", "2.5", "", "abc", "1e1"])
+      expect(() => parseMaxTakes(bad)).toThrow();
+  });
+});
+
+/* ───────────── F1 · 3번 — 전사 열쇠는 소리로 · 고친 문항만 다시 ───────────── */
+
+describe("전사 단위 · 열쇠 (F1)", () => {
+  it("단위 소리 = 세트 음원의 같은 자리(표본까지)", () => {
+    const source = makePassageSource();
+    const { timeline, pcmOf } = assemble(source);
+    const audio = mixSetAudio(timeline, pcmOf, startChimePcm());
+    const units = transcriptUnits(source, timeline);
+    for (const unit of units)
+      expect([...unitPcm(unit, timeline, pcmOf)]).toEqual([
+        ...audio.subarray(unit.startSample, unit.endSample),
+      ]);
+  });
+  it("한 문장을 고치면 그 문항의 대화 열쇠만 바뀐다 — 뒤 문항들이 밀려도", () => {
+    const keys = (
+      source: VariantSource,
+      override?: Record<string, Int16Array>,
+    ) => {
+      const { timeline, pcmOf } = assemble(source, override);
+      return new Map(
+        transcriptUnits(source, timeline).map((u) => [
+          u.label,
+          transcriptKey(
+            unitPcm(u, timeline, pcmOf),
+            "gpt-4o-transcribe",
+            u.language,
+          ),
+        ]),
+      );
+    };
+    const source = makeSource();
+    const before = keys(source);
+    const edited = JSON.parse(JSON.stringify(source));
+    edited.items[4].lines[1].en =
+      "Thanks a lot. See you tomorrow morning, then.";
+    const after = keys(variantSourceSchema.parse(edited));
+    const changed = [...before.keys()].filter(
+      (label) => before.get(label) !== after.get(label),
+    );
+    expect(changed).toEqual(["q05-dialogue"]);
+    // 뒤 문항이 실제로 밀렸는지(자리와 무관함을 보인다).
+    const shift =
+      assemble(variantSourceSchema.parse(edited)).timeline.totalSamples -
+      assemble(source).timeline.totalSamples;
+    expect(shift).not.toBe(0);
+    // 다시 녹음(같은 글 · 다른 소리)도 그 문항만.
+    const retaken = keys(source, { "q7-l0": fakePcm("다른 녹음") });
+    expect(
+      [...before.keys()].filter(
+        (label) => before.get(label) !== retaken.get(label),
+      ),
+    ).toEqual(["q07-dialogue"]);
+  });
+  it("열쇠는 모델 · 언어 · 알려 준 글마다 다르다", () => {
+    const pcm = fakePcm("x");
+    const keys = [
+      transcriptKey(pcm, "gpt-4o-transcribe", "en"),
+      transcriptKey(pcm, "gpt-4o-mini-transcribe", "en"),
+      transcriptKey(pcm, "gpt-4o-transcribe", "ko"),
+      transcriptKey(
+        pcm,
+        "gpt-4o-transcribe",
+        "en",
+        "Names in this dialogue: Yujin.",
+      ),
+      transcriptKey(pcm.subarray(1), "gpt-4o-transcribe", "en"),
+    ];
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(transcriptKey(new Int16Array(pcm), "gpt-4o-transcribe", "en")).toBe(
+      keys[0],
+    );
+  });
+  const hasFfmpeg = spawnSync("ffmpeg", ["-version"]).status === 0;
+  it.skipIf(!hasFfmpeg)(
+    "보낼 MP3 는 같은 소리면 같은 바이트 · 판 꼬리표 없음",
+    () => {
+      const pcm = fakePcm("mp3");
+      const a = pcmToMp3(pcm);
+      const b = pcmToMp3(new Int16Array(pcm));
+      expect(a.equals(b)).toBe(true);
+      expect(a.includes(Buffer.from("Lavf"))).toBe(false);
+    },
+  );
+});
+
+describe("옮김 도구 — 같은 소리 맞대기", () => {
+  it("밀린 같은 소리는 상관 ≈ 1 · 다른 소리는 낮다", () => {
+    const a = fakePcm("one");
+    const shifted = new Int16Array(a.length + 120);
+    shifted.set(a, 120);
+    const same = bestCorrelation(a, shifted);
+    expect(same.correlation).toBeGreaterThan(0.99);
+    expect(same.lag).toBe(120);
+    expect(bestCorrelation(a, fakePcm("two")).correlation).toBeLessThan(0.3);
+  });
+});
+
+/* ───────────── F4 · M19 — 담화 뒤 문항의 발문도 견준다 ───────────── */
+
+describe("compareItems — 한 담화 두 문항", () => {
+  it("20번은 대화 없이 발문만 견준다 · 틀리게 읽힌 20 발문이 잡힌다", () => {
+    const source = makePassageSource();
+    const { timeline, requests } = assemble(source);
+    const units = transcriptUnits(source, timeline);
+    const text = new Map(requests.map((r) => [r.clip.clipId, r.request.input]));
+    const rows = compareItems({
+      source,
+      units,
+      primary: (unit) =>
+        unit.kind === "dialogue"
+          ? source.items[unit.itemNumber - 1].lines.map((l) => l.en).join(" ")
+          : unit.clipId === "q20-prompt"
+            ? "이십 번. 고르시오."
+            : text.get(unit.clipId!)!,
+      fallback: () => null,
+      promptReference: (clipId) => text.get(clipId)!,
+      list: LIST,
+    });
+    expect(rows).toHaveLength(20);
+    expect(rows[19].dialogue).toBeNull();
+    expect(rows[19].sharedWith).toBe(19);
+    expect(rows[19].prompts.map((p) => p.label)).toEqual(["q20-prompt"]);
+    expect(rows[19].prompts[0].cer).toBeGreaterThan(0.1);
+    expect(rows[18].dialogue?.wer).toBe(0);
+    expect(rows[18].prompts.map((p) => p.label).sort()).toEqual([
+      "q19-group",
+      "q19-prompt",
+    ]);
+    const summary = summarize(rows);
+    expect(summary.setWer).toBe(0);
+    expect(summary.promptsCompared).toBe(
+      units.filter((u) => u.kind === "prompt").length,
+    );
+  });
+});
+
+/* ───────────── B1 — 예산 문 ───────────── */
+
+describe("값 셈 — 옮김 사본은 값 0", () => {
+  it("옮김이 만든 사본(migratedFrom)이 있어도 회차의 전사 값은 옮기기 전과 같다", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "variants-cost-"));
+    try {
+      const originals: [string, string, Record<string, unknown>][] = [
+        [
+          "low/transcripts",
+          "q01-dialogue-aaaaaaaaaaaaaaaaaaaaaaaa.json",
+          {
+            model: "gpt-4o-transcribe",
+            language: "en",
+            seconds: 24.78,
+            text: "Hello there.",
+          },
+        ],
+        [
+          "low/transcripts",
+          "q01-prompt-bbbbbbbbbbbbbbbbbbbbbbbb.json",
+          {
+            model: "gpt-4o-transcribe",
+            language: "ko",
+            text: "알맞은 것을 고르시오.",
+          },
+        ],
+        [
+          "mid/clip-transcripts",
+          "q2-l0-t0-cccccccccccccccccccccccc.json",
+          {
+            model: "gpt-4o-mini-transcribe",
+            language: "en",
+            seconds: 3.1,
+            text: "See you.",
+          },
+        ],
+      ];
+      for (const [folder, name, record] of originals) {
+        mkdirSync(path.join(root, folder), { recursive: true });
+        writeFileSync(path.join(root, folder, name), JSON.stringify(record));
+      }
+      const before = transcribeSpend(REF, root);
+      expect(before.calls).toBe(3);
+      expect(before.usd).toBeGreaterThan(0);
+      // 옮김 도구가 쓰는 그대로 새 이름의 사본을 둔다(옛 파일은 남는다).
+      originals.forEach(([folder, name, record], index) =>
+        writeFileSync(
+          path.join(
+            root,
+            folder,
+            `copy-${index}-dddddddddddddddddddddddd.json`,
+          ),
+          migratedCopyJson(record as never, name),
+        ),
+      );
+      const after = transcribeSpend(REF, root);
+      expect(after.usd).toBe(before.usd);
+      expect(after.calls).toBe(before.calls);
+      expect(after.minutes).toBe(before.minutes);
+      expect(after.migratedCopies).toBe(3);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("예산 문", () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = mkdtempSync(path.join(tmpdir(), "budget-test-"));
+    vi.spyOn(console, "log").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+    vi.restoreAllMocks();
+  });
+  it("budget.json — 없으면 기본(전체 50 · 회차 2.0) · 숫자가 아니면 거절", () => {
+    expect(parseBudget(null)).toEqual({ roundCapUsd: 2.0, totalCapUsd: 50 });
+    expect(DEFAULT_BUDGET).toEqual({ roundCapUsd: 2.0, totalCapUsd: 50 });
+    expect(parseBudget('{"roundCapUsd": 3, "note": "x"}')).toEqual({
+      roundCapUsd: 3,
+      totalCapUsd: 50,
+    });
+    expect(() => parseBudget('{"totalCapUsd": "50"}')).toThrow();
+    expect(() => parseBudget('{"roundCapUsd": 0}')).toThrow();
+  });
+  it("회차 든 값 + 계획 · 전체 든 값 + 계획을 각각 견준다 · 계획 0 은 막지 않는다", () => {
+    const caps = { roundCapUsd: 2, totalCapUsd: 50 };
+    expect(
+      budgetVerdict({ roundSpentUsd: 1, totalSpentUsd: 10, planUsd: 0.9, caps })
+        .over,
+    ).toEqual([]);
+    expect(
+      budgetVerdict({ roundSpentUsd: 1, totalSpentUsd: 10, planUsd: 1.1, caps })
+        .over,
+    ).toHaveLength(1);
+    expect(
+      budgetVerdict({
+        roundSpentUsd: 0,
+        totalSpentUsd: 49.9,
+        planUsd: 0.2,
+        caps,
+      }).over,
+    ).toHaveLength(1);
+    expect(
+      budgetVerdict({
+        roundSpentUsd: 1.9,
+        totalSpentUsd: 49.9,
+        planUsd: 0.2,
+        caps,
+      }).over,
+    ).toHaveLength(2);
+    expect(
+      budgetVerdict({ roundSpentUsd: 5, totalSpentUsd: 60, planUsd: 0, caps })
+        .over,
+    ).toEqual([]);
+  });
+  it("--yes 로 넘으면 사기 전에 던진다 · 계획만이면 찍기만 · --over-cap-ok 까닭은 장부에", () => {
+    const overridesFile = path.join(dir, "overrides.jsonl");
+    const gate = (argv: string[], yes: boolean, planUsd = 1.5) =>
+      budgetGate({
+        ref: REF,
+        command: "시험",
+        planUsd,
+        yes,
+        argv,
+        spent: { roundUsd: 1, totalUsd: 10 },
+        budget: DEFAULT_BUDGET,
+        overridesFile,
+      });
+    expect(() => gate([], true, 0.5)).not.toThrow();
+    expect(() => gate([], true)).toThrow(/예산 문/);
+    expect(() => gate([], false)).not.toThrow();
+    expect(() => gate(["--round-cap", "3"], true)).not.toThrow();
+    expect(() => gate(["--over-cap-ok"], true)).toThrow();
+    expect(() =>
+      gate(["--over-cap-ok", "리드 승인 — 시험"], true),
+    ).not.toThrow();
+    const lines = readFileSync(overridesFile, "utf8").trim().split("\n");
+    expect(lines).toHaveLength(1);
+    expect(JSON.parse(lines[0])).toMatchObject({
+      reason: "리드 승인 — 시험",
+      round: "중2 2026-1",
+    });
+  });
+});
+
+/* ───────────── F5 · F2 · S5 — 인자 ───────────── */
+
+describe("인자 — 겹침 · 빈 값 · 학년 · 시범 회차", () => {
+  it("같은 인자가 두 번이면 · 값이 없거나 다른 인자면 거절", () => {
+    expect(argValue("--level", ["--level", "low"])).toBe("low");
+    expect(argValue("--level", [])).toBeNull();
+    expect(() =>
+      argValue("--level", ["--level", "low", "--level", "mid"]),
+    ).toThrow();
+    expect(() => argValue("--level", ["--level"])).toThrow();
+    expect(() => argValue("--level", ["--level", "--yes"])).toThrow();
+  });
+  it("학년은 NFC 로 맞추고 목록 밖(toString 같은 이름)은 거절", () => {
+    expect(parseRoundRef("중2".normalize("NFD"), "2026-1").grade).toBe("중2");
+    expect(() => parseRoundRef("toString", "2026-1")).toThrow();
+    expect(() => parseRoundRef("constructor", "2026-1")).toThrow();
+  });
+  it("시범 회차는 --pilot 과 같이만", () => {
+    expect(() => guardPilotRound(PILOT_ROUND, ["node", "x"])).toThrow();
+    expect(() =>
+      guardPilotRound(PILOT_ROUND, ["node", "x", "--pilot"]),
+    ).not.toThrow();
+    expect(() => guardPilotRound(REF, ["node", "x"])).not.toThrow();
+  });
+});
+
+/* ───────────── 5번 — 숫자 표기 · 이름 표기 ───────────── */
+
+describe("숫자 표기는 견주기 전에 한 꼴로", () => {
+  it("퍼센트 · 백 · 천 · 서수", () => {
+    expect(werTokens("It was 20% off.")).toEqual([
+      "it",
+      "was",
+      "20",
+      "percent",
+      "off",
+    ]);
+    expect(werTokens("twenty per cent")).toEqual(["20", "percent"]);
+    expect(werTokens("three hundred dollars")).toEqual(werTokens("$300"));
+    expect(werTokens("a hundred and twenty")).toEqual(["120"]);
+    expect(werTokens("two thousand twenty six")).toEqual(["2026"]);
+    expect(werTokens("the twenty-first")).toEqual(werTokens("the 21st"));
+    // 곱하는 말 없이 이어진 수(시각)는 합치지 않는다.
+    expect(werTokens("two twenty")).toEqual(["2", "20"]);
+    expect(
+      lineErrors(["It costs three hundred dollars."], "It costs $300.")
+        .criticalMisses,
+    ).toEqual([]);
+  });
+  it("한국어 번호 — 한자 수 · 番 · 本 · 아라비아 숫자", () => {
+    for (const heard of [
+      "20番. 고르시오.",
+      "20本。고르시오.",
+      "二十번. 고르시오.",
+      "이십 번 고르시오",
+    ])
+      expect(koreanCer("이십 번. 고르시오.", heard).distance).toBe(0);
+    expect(koreanCer("십구 번.", "十九번.").distance).toBe(0);
+    expect(koreanCer("십구 번.", "십팔 번.").distance).toBeGreaterThan(0);
+  });
+});
+
+describe("이름 표기 차이는 흠이 아니라 따로", () => {
+  it("뼈대가 같은 로마자 갈래는 같은 이름 · 다른 이름은 다르다", () => {
+    for (const [name, heard] of [
+      ["yujin", "eugene"],
+      ["minjae", "minje"],
+      ["jina", "gina"],
+      ["haeun", "hyeun"],
+      ["gangneung", "gengnong"],
+      ["jun", "june"],
+      ["ann", "anne"],
+    ])
+      expect(isNameSpelling(name, heard), `${name}/${heard}`).toBe(true);
+    for (const [name, heard] of [
+      ["tom", "tim"],
+      ["emma", "anna"],
+      ["mina", "nina"],
+      ["jake", "jack"],
+    ])
+      expect(isNameSpelling(name, heard), `${name}/${heard}`).toBe(false);
+  });
+  it("lineErrors — 표기 차이는 spellingVariants 로 · 다른 이름은 criticalMisses 로", () => {
+    const spelled = lineErrors(
+      ["Yujin, are you ready?"],
+      "Eugene, are you ready?",
+      ["yujin"],
+    );
+    expect(spelled.criticalMisses).toEqual([]);
+    expect(spelled.spellingVariants).toEqual([
+      { name: "yujin", heard: "eugene" },
+    ]);
+    const wrong = lineErrors(["Emma, are you ready?"], "Anna, are you ready?", [
+      "emma",
+    ]);
+    expect(wrong.criticalMisses.map((m) => m.ref)).toEqual(["emma"]);
+  });
+  it("이음말(Hmm · Wow)은 반드시 맞아야 할 이름이 아니다", () => {
+    expect(
+      criticalNames(["Hmm, Yujin. Look!", "Wow, Minjae!"], LIST).sort(),
+    ).toEqual(["minjae", "yujin"]);
+  });
+  it("clipVerdict — 흠이 이름 하나뿐이면 nameOnly(이름 알려 주기 먼저)", () => {
+    const only = clipVerdict({
+      kind: "en",
+      check: lineErrors(["Emma, are you ready?"], "Anna, are you ready?", [
+        "emma",
+      ]),
+      innerSilenceMs: 0,
+    });
+    expect(only.defects).toHaveLength(1);
+    expect(only.nameOnly).toBe(true);
+    const more = clipVerdict({
+      kind: "en",
+      check: lineErrors(["Emma, are you ready?"], "Anna, are you ready?", [
+        "emma",
+      ]),
+      innerSilenceMs: 5000,
+    });
+    expect(more.nameOnly).toBe(false);
+  });
+});
+
+/* ───────────── S6 — 묶음 크기 ───────────── */
+
+describe("묶음(발문을 나눠 쓰는 문항) 크기 — groupSize", () => {
+  it("같은 발문이 이어져도 묶음은 두 문항(기본)까지만 번호만 읽는다", () => {
+    const raw = JSON.parse(JSON.stringify(makeSource()));
+    raw.items[14].groupIntroKo =
+      "15번과 16번. 대화를 듣고, 알맞은 것을 고르시오.";
+    const source = variantSourceSchema.parse(raw);
+    const shared = sharedStemNumbers(source);
+    expect([...shared].sort((a, b) => a - b)).toEqual([15, 16, 19, 20]);
+    const prompt = (n: number) =>
+      planSetAudio(source).find(
+        (s): s is ClipStep => s.kind === "clip" && s.clipId === `q${n}-prompt`,
+      )!.text;
+    expect(prompt(16)).toBe("십육 번.");
+    expect(prompt(17)).toBe("십칠 번. 대화를 듣고, 알맞은 것을 고르시오.");
+  });
+  it("묶음 뒤 문항의 발문이 다르거나 · groupSize 가 안내 없는 문항에 있으면 거절", () => {
+    const raw = JSON.parse(JSON.stringify(makeSource()));
+    raw.items[19].stemKo = "다른 발문을 고르시오.";
+    expect(variantSourceSchema.safeParse(raw).success).toBe(false);
+    const raw2 = JSON.parse(JSON.stringify(makeSource()));
+    raw2.items[5].groupSize = 2;
+    expect(variantSourceSchema.safeParse(raw2).success).toBe(false);
+    const raw3 = JSON.parse(JSON.stringify(makeSource()));
+    raw3.items[17].groupIntroKo =
+      "18번부터 20번까지. 대화를 듣고, 알맞은 것을 고르시오.";
+    raw3.items[17].groupSize = 3;
+    delete raw3.items[18].groupIntroKo;
+    const three = variantSourceSchema.parse(raw3);
+    expect([...sharedStemNumbers(three)].sort((a, b) => a - b)).toEqual([
+      18, 19, 20,
+    ]);
+  });
+});
+
+/* ───────────── 6번 — 원본 세트의 문장 시각으로 속도 ───────────── */
+
+describe("dialogueTimingFromOriginalSet", () => {
+  const s = (startMs: number, endMs: number, en: string) => ({
+    startMs,
+    endMs,
+    en,
+  });
+  const items = [
+    {
+      number: 1,
+      sentences: [
+        s(0, 2000, "we will meet at the park"),
+        s(2000, 4000, "see you there then"),
+        s(4000, 9000, "okay bye"),
+      ],
+    },
+    {
+      number: 2,
+      sentences: [
+        s(10000, 12000, "do you like the new song"),
+        s(12500, 14000, "yes it is great"),
+        s(14000, 15000, "me too"),
+      ],
+    },
+    // 한 담화 두 문항의 뒤 문항(같은 문장 시각).
+    {
+      number: 3,
+      sentences: [
+        s(10000, 12000, "do you like the new song"),
+        s(12500, 14000, "yes it is great"),
+        s(14000, 15000, "me too"),
+      ],
+    },
+    {
+      number: 4,
+      sentences: [
+        s(20000, 22000, "one two three four"),
+        s(22000, 24000, "five six"),
+      ],
+    },
+    { number: 5, sentences: [s(30000, 31000, "hello")] },
+  ];
+  it("첫 문장 시작 → 마지막 문장 시작 · 마지막 문장 낱말 뺌 · 확인 목록 · 뒤 문항 · 한 문장 뺌", () => {
+    const result = dialogueTimingFromOriginalSet(items, {
+      issues: [],
+      review: [{ number: 4, reason: "sentence_review" }],
+    });
+    expect(result.used).toEqual([1, 2]);
+    // 1번: 6 + 4 낱말 / 4초 · 2번: 6 + 4 낱말 / 4초(마지막 문장 «okay bye» · «me too» 는 뺀다).
+    expect(result.words).toBe(20);
+    expect(result.seconds).toBe(8);
+    expect(result.wpm).toBeCloseTo(150, 6);
+    expect(result.excluded.map((e) => e.number)).toEqual([3, 4, 5]);
+    expect(result.pauses).toMatchObject({
+      turnGapMedianMs: 500,
+      turnPairsMeasured: 1,
+      turnPairsContiguous: 3,
+      turnPairs: 4,
+      betweenDialoguesMedianMs: 5000,
+    });
+  });
+  it("issues 에 걸린 문항도 뺀다 · 확인 목록이 없으면 다 쓴다", () => {
+    expect(
+      dialogueTimingFromOriginalSet(items, { issues: [{ number: 1 }] }).used,
+    ).toEqual([2, 4]);
+    expect(dialogueTimingFromOriginalSet(items, null).used).toEqual([1, 2, 4]);
+  });
+});
+
+/* ───────────── 그림 붙이기 ───────────── */
+
+function pngHeader(width: number, height: number): Uint8Array {
+  const bytes = new Uint8Array(33);
+  bytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
+  bytes.set(
+    [..."IHDR"].map((c) => c.charCodeAt(0)),
+    12,
+  );
+  const view = new DataView(bytes.buffer);
+  view.setUint32(16, width);
+  view.setUint32(20, height);
+  return bytes;
+}
+
+describe("그림 붙이기 — 자리 열쇠 → 정식 열쇠", () => {
+  const set = () => {
+    const source = makeSource();
+    const spans = itemSpans(
+      placeTimeline(planSetAudio(source), () => 24_000),
+      sharedWithMap(source),
+    );
+    return { source, set: toPracticeSet(source, spans, REF) };
+  };
+  it("PNG 머리에서 크기를 읽는다 · PNG 가 아니면 null", () => {
+    expect(pngSize(pngHeader(640, 360))).toEqual({ width: 640, height: 360 });
+    expect(pngSize(new Uint8Array(40))).toBeNull();
+  });
+  it("다 있으면 정식 열쇠 · 실제 크기로 · 두 번 돌려도 같다", () => {
+    const { set: original } = set();
+    const first = attachImages(original, REF, "low", () => ({
+      width: 320,
+      height: 300,
+    }));
+    expect(first.missing).toEqual([]);
+    expect(first.slots).toBe(5);
+    expect(first.changed).toBe(5);
+    const choice = first.set.items[0].choices[2];
+    expect(choice.kind === "image" && choice.image.key).toBe(
+      "listening-variant/middle2/2026-1/low/q01-c3.png",
+    );
+    expect(choice.kind === "image" && choice.image.width).toBe(320);
+    expect(variantImageKey(REF, "high", 15, "stem")).toBe(
+      "listening-variant/middle2/2026-1/high/q15-stem.png",
+    );
+    expect(listeningPracticeSetSchema.parse(first.set)).toEqual(first.set);
+    const again = attachImages(first.set, REF, "low", () => ({
+      width: 320,
+      height: 300,
+    }));
+    expect(again.changed).toBe(0);
+    expect(again.set).toEqual(first.set);
+    // 원래 세트는 건드리지 않는다.
+    const before = original.items[0].choices[0];
+    expect(before.kind === "image" && before.image.key).toBe(
+      "pending/test/q01-c1.png",
+    );
+  });
+  it("하나라도 없으면 하나도 안 바꾼다(빈 그림 수만)", () => {
+    const { set: original } = set();
+    const result = attachImages(original, REF, "low", (name) =>
+      name === "q01-c4.png" ? null : { width: 300, height: 300 },
+    );
+    expect(result.missing).toEqual(["q01-c4.png"]);
+    expect(result.changed).toBe(0);
+    expect(result.set).toBe(original);
+  });
+  it("빈 그림 목록 — 열쇠 · 파일 자리 · 크기 · alt · 그림 설명 · 문맥", () => {
+    const { source } = set();
+    const list = pendingImages(
+      source,
+      REF,
+      "low",
+      "/data/images",
+      (name) => name === "q01-c2.png",
+    );
+    expect(list.map((e) => e.slot)).toEqual(["c1", "c3", "c4", "c5"]);
+    expect(list[0]).toMatchObject({
+      set: "중2 2026-1 low",
+      item: 1,
+      key: "listening-variant/middle2/2026-1/low/q01-c1.png",
+      pendingKey: "pending/test/q01-c1.png",
+      file: "/data/images/q01-c1.png",
+      width: 300,
+      height: 300,
+      alt: "그림 1",
+      brief: "A simple flat illustration for a test. No text.",
+      contrast: "그림마다 하나씩 다르다.",
+    });
+    expect(list[0].context).toContain("1번 보기 1");
+  });
+});
+
+/* ───────────── S4 — 실패 뒤 새 일 · 다시 하지 않을 오류 ───────────── */
+
+describe("mapLimit · withRetry", () => {
+  it("하나가 실패하면 새 일은 시작하지 않고 돌던 일을 기다린 뒤 던진다", async () => {
+    const started: number[] = [];
+    const finished: number[] = [];
+    await expect(
+      mapLimit([0, 1, 2, 3, 4, 5], 2, async (v) => {
+        started.push(v);
+        if (v === 0) throw new Error("boom");
+        await new Promise((r) => setTimeout(r, 20));
+        finished.push(v);
+        return v;
+      }),
+    ).rejects.toThrow("boom");
+    expect(started).toEqual([0, 1]);
+    expect(finished).toEqual([1]);
+  });
+  it("NoRetryError 는 다시 하지 않는다", async () => {
+    let calls = 0;
+    await expect(
+      withRetry("시험", async () => {
+        calls++;
+        throw new NoRetryError("값을 또 낸다");
+      }),
+    ).rejects.toThrow("값을 또 낸다");
+    expect(calls).toBe(1);
+  });
+});
+
+/* ───────────── 옮김 — 단위 안 조각 하나가 바뀌면 ───────────── */
+
+describe("옮김 도구 — 조각마다 상관", () => {
+  it("단위 안 조각 하나가 다른 녹음이면 그 조각의 상관이 떨어진다", () => {
+    const a = fakePcm("앞 조각");
+    const b = fakePcm("뒤 조각");
+    const unit = new Int16Array(a.length + 2400 + b.length);
+    unit.set(a, 0);
+    unit.set(b, a.length + 2400);
+    const heard = new Int16Array(unit.length + 300);
+    heard.set(unit, 300);
+    const { lag } = bestCorrelation(unit, heard);
+    expect(lag).toBe(300);
+    expect(segmentCorrelation(unit, heard, lag, 0, a.length)).toBeGreaterThan(
+      0.99,
+    );
+    // 뒤 조각을 같은 길이의 다른 녹음으로.
+    const other = fakePcm("다른 녹음");
+    const swapped = new Int16Array(heard);
+    swapped.set(other.subarray(0, b.length), 300 + a.length + 2400);
+    expect(segmentCorrelation(unit, swapped, lag, 0, a.length)).toBeGreaterThan(
+      0.99,
+    );
+    expect(
+      segmentCorrelation(unit, swapped, lag, a.length + 2400, unit.length),
+    ).toBeLessThan(0.3);
+  });
+});
+
+/* ───────────── 검수 끝 표지 — review.json ───────────── */
+
+describe("검수 끝 표지", () => {
+  const source = makeSource();
+  const set = () => {
+    const spans = itemSpans(
+      placeTimeline(planSetAudio(source), () => 24_000),
+      sharedWithMap(source),
+    );
+    const built = toPracticeSet(source, spans, REF);
+    return attachImages(built, REF, "low", () => ({ width: 300, height: 300 }))
+      .set;
+  };
+  const solved = source.items.map((item) => ({
+    number: item.number,
+    answer: item.answer,
+  }));
+  const base = (): ReviewInput => ({
+    level: "low",
+    source,
+    set: set(),
+    mtimes: { source: 100, set: 200, audio: 200, transcriptCheck: 300 },
+    synthesisCurrent: true,
+    solves: [{ name: "low.json", mtimeMs: 150, entries: solved }],
+    sheetDigests: solveSheetDigests(source),
+    clips: new Map([["q1-l0", "Hello, item 1."]]),
+    clipQa: {
+      transcriptKey: "pcm1",
+      stillDefective: [],
+      nameSpellingOnly: [],
+      spellingVariants: [{ clipId: "q3-l0", name: "yujin", heard: "eugene" }],
+      results: [{ clipId: "q1-l0", text: "Hello, item 1." }],
+    },
+    transcriptCheck: {
+      transcriptKey: "pcm1",
+      setWer: 0.004,
+      criticalMisses: 0,
+      promptCer: 0.02,
+      items: [{ number: 1, feedback: [] }],
+    },
+  });
+  const reasons = (input: ReviewInput) =>
+    reviewSet(input).review.map((r) => r.reason);
+  it("다 맞으면 review 가 비고 · 이름 표기 차이는 사람 청취로만", () => {
+    const result = reviewSet(base());
+    expect(result.review).toEqual([]);
+    expect(result.humanListen).toHaveLength(1);
+  });
+  it("풀이가 정답과 다름 · 마지막 풀이 뒤에 원고를 고침 · 다시 푼 것이 이긴다", () => {
+    const wrong = base();
+    wrong.solves = [
+      {
+        name: "low.json",
+        mtimeMs: 150,
+        entries: solved.map((s) =>
+          s.number === 4 ? { ...s, answer: (s.answer % 5) + 1 } : s,
+        ),
+      },
+    ];
+    expect(reviewSet(wrong).review).toMatchObject([
+      { reason: "blind_solve_mismatch", number: 4 },
+    ]);
+    wrong.solves.push({
+      name: "round2.json",
+      mtimeMs: 160,
+      entries: [solved[3]],
+    });
+    expect(reasons(wrong)).toEqual([]);
+    const edited = base();
+    edited.mtimes.source = 170;
+    expect(reasons(edited)).toContain("blind_solve_pending");
+  });
+  it("다시 합성 대기 · 조각 검사가 못 본 조각 · 남은 흠 · 전사 검사가 음원보다 옛것 · 기준 밖", () => {
+    const stale = base();
+    stale.synthesisCurrent = false;
+    expect(reasons(stale)).toContain("resynthesis_pending");
+    const unseen = base();
+    unseen.clips = new Map([["q1-l0", "Hello, item one."]]);
+    expect(reasons(unseen)).toContain("clip_qa_pending");
+    const defect = base();
+    defect.clipQa!.stillDefective = [
+      { clipId: "q2-l1", defects: ["더함 1 · 빠짐 1"] },
+    ];
+    expect(reasons(defect)).toEqual(["clip_defect"]);
+    const old = base();
+    old.mtimes.transcriptCheck = 150;
+    expect(reasons(old)).toEqual(["transcript_check_pending"]);
+    const failed = base();
+    failed.transcriptCheck!.criticalMisses = 1;
+    failed.transcriptCheck!.items = [{ number: 2, feedback: [{}] }];
+    expect(reviewSet(failed).review).toMatchObject([
+      {
+        reason: "transcript_check_failed",
+        failures: ["틀리게 들린 수 · 이름 1곳", "feedback 1개"],
+      },
+    ]);
+  });
+  it("그림 대기 N · 세트 없음", () => {
+    const pending = base();
+    pending.set = toPracticeSet(
+      source,
+      itemSpans(
+        placeTimeline(planSetAudio(source), () => 24_000),
+        sharedWithMap(source),
+      ),
+      REF,
+    );
+    expect(reviewSet(pending).review).toMatchObject([
+      { reason: "images_pending", count: 5 },
+    ]);
+    const none = base();
+    none.set = null;
+    expect(reasons(none)).toContain("set_missing");
+  });
+  it("한 담화 두 문항 세트의 옛 도구 전사 검사는 «새 도구로 다시»", () => {
+    const passage = makePassageSource();
+    const input = base();
+    input.source = passage;
+    input.solves = [
+      {
+        name: "low.json",
+        mtimeMs: 150,
+        entries: passage.items.map((i) => ({
+          number: i.number,
+          answer: i.answer,
+        })),
+      },
+    ];
+    input.set = attachImages(
+      toPracticeSet(
+        passage,
+        itemSpans(
+          placeTimeline(planSetAudio(passage), () => 24_000),
+          sharedWithMap(passage),
+        ),
+        REF,
+      ),
+      REF,
+      "low",
+      () => ({ width: 300, height: 300 }),
+    ).set;
+    expect(reasons(input)).toEqual([]);
+    delete input.transcriptCheck!.transcriptKey;
+    expect(reasons(input)).toEqual(["transcript_check_passage_prompt"]);
+  });
+  it("풀이지 지문이 있는 풀이는 내용으로 — 같으면 원고 시각이 새것이어도 끝 · 바뀐 문항만 대기", () => {
+    const digests = solveSheetDigests(source);
+    const stamped = base();
+    stamped.solves = [
+      {
+        name: "low.json",
+        mtimeMs: 150,
+        entries: solved.map((s) => ({ ...s, sheet: digests.get(s.number) })),
+      },
+    ];
+    stamped.mtimes.source = 170; // 같은 내용으로 다시 씀
+    expect(reasons(stamped)).toEqual([]);
+    expect(reviewSet(stamped).checks.blindSolve).toMatchObject({
+      byContent: 20,
+      byTime: 0,
+    });
+    const edited = JSON.parse(JSON.stringify(source));
+    edited.items[3].lines[0].en = "Hello, item four, again.";
+    stamped.sheetDigests = solveSheetDigests(edited);
+    expect(reviewSet(stamped).review).toMatchObject([
+      { reason: "blind_solve_pending", numbers: [4] },
+    ]);
+    // 4번만 다시 풀어 찍으면 풀린다 · 옛 풀이(지문 없음)가 섞이면 그 문항은 시각으로.
+    stamped.solves.push({
+      name: "round2.json",
+      mtimeMs: 180,
+      entries: [{ ...solved[3], sheet: stamped.sheetDigests.get(4) }],
+    });
+    expect(reasons(stamped)).toEqual([]);
+    stamped.solves[0].entries[0] = solved[0];
+    stamped.mtimes.source = 190;
+    expect(reasons(stamped)).toEqual(["blind_solve_pending"]);
+  });
+  it("풀이지 지문 — 풀이지에 나오는 것만 · 한 담화 뒤 문항은 앞 담화까지", () => {
+    const passage = makePassageSource();
+    const before = solveSheetDigests(passage);
+    const hidden = JSON.parse(JSON.stringify(passage));
+    hidden.items[5].lines[0].ko = "다른 번역";
+    hidden.items[5].answer = (hidden.items[5].answer % 5) + 1;
+    hidden.items[5].evidence = "다른 근거";
+    hidden.cast.a.label = "아저씨";
+    expect([...solveSheetDigests(variantSourceSchema.parse(hidden))]).toEqual([
+      ...before,
+    ]);
+    const talk = JSON.parse(JSON.stringify(passage));
+    talk.items[18].lines[1].en = "First, stone bridges. Second, iron bridges.";
+    const after = solveSheetDigests(variantSourceSchema.parse(talk));
+    const moved = [...after]
+      .filter(([n, d]) => before.get(n) !== d)
+      .map(([n]) => n);
+    expect(moved).toEqual([19, 20]);
+  });
+  it("찍기 — 디스크 풀이지가 지금 원고와 같을 때만 · 세 꼴을 지킨다", () => {
+    const title = "중2 2026년 1회 변형 하";
+    const sheet = solveSheet(source, title);
+    const digests = solveSheetDigests(source);
+    const list = [{ number: 4, answer: 4, confidence: "high", difficulty: 1 }];
+    const out = stampSolveJson(list, "low", {
+      low: { source, title, onDisk: sheet },
+    });
+    expect(out.json).toEqual([{ ...list[0], sheet: digests.get(4) }]);
+    expect(out.stamped).toEqual({ low: 1 });
+    expect(() =>
+      stampSolveJson(list, "low", {
+        low: { source, title, onDisk: `${sheet}더함` },
+      }),
+    ).toThrow(/다릅니다/);
+    expect(() =>
+      stampSolveJson(list, "low", { low: { source, title, onDisk: null } }),
+    ).toThrow(/다릅니다/);
+    expect(() =>
+      stampSolveJson([{ number: 99, answer: 1 }], "low", {
+        low: { source, title, onDisk: sheet },
+      }),
+    ).toThrow(/원고에 없습니다/);
+    const mixed = [
+      { set: "low", number: 4, answer: 4 },
+      { set: "high", number: 5, answer: 1 },
+    ];
+    // 파일에 든 판은 모두 풀이지가 맞아야 한다 — 한 판이라도 없으면 아무것도 안 쓴다.
+    expect(() =>
+      stampSolveJson(mixed, null, { low: { source, title, onDisk: sheet } }),
+    ).toThrow(/상 원고가 없습니다/);
+    const both = { source, title, onDisk: sheet };
+    expect(stampSolveJson(mixed, null, { low: both, high: both }).json).toEqual(
+      [
+        { ...mixed[0], sheet: digests.get(4) },
+        { ...mixed[1], sheet: digests.get(5) },
+      ],
+    );
+    expect(
+      stampSolveJson({ mid: [{ number: 6, answer: 1 }] }, null, { mid: both })
+        .json,
+    ).toEqual({
+      mid: [{ number: 6, answer: 1, sheet: digests.get(6) }],
+    });
+  });
+  it("항목 바꾸기는 꼴을 지킨다 · 풀이 파일 이름", () => {
+    const tag = (e: Record<string, unknown>, level: string) => ({
+      ...e,
+      tag: level,
+    });
+    expect(mapSolveEntries([{ number: 1 }], "mid", tag)).toEqual([
+      { number: 1, tag: "mid" },
+    ]);
+    expect(
+      mapSolveEntries({ low: [{ number: 1 }], note: "x" }, null, tag),
+    ).toEqual({ low: [{ number: 1, tag: "low" }], note: "x" });
+    expect(
+      mapSolveEntries([{ set: "high", number: 2 }, { number: 3 }], null, tag),
+    ).toEqual([{ set: "high", number: 2, tag: "high" }, { number: 3 }]);
+    expect(solveFileLevel("low.json")).toBe("low");
+    expect(solveFileLevel("round3.json")).toBeNull();
+    expect(solveFileLevel("notes.json")).toBeUndefined();
+    expect(solveFileLevel("low.md")).toBeUndefined();
+  });
+  it("풀이 파일 세 꼴 — 판 파일 · {판: [...]} · [{set: 판}]", () => {
+    const list = [{ number: 1, answer: 2, confidence: "확실" }];
+    expect(solveEntriesFor(list, "low", "low")).toEqual([
+      { number: 1, answer: 2 },
+    ]);
+    expect(solveEntriesFor(list, "mid", "low")).toBeNull();
+    expect(
+      solveEntriesFor(
+        { low: list, mid: [{ number: 3, answer: 4 }] },
+        "mid",
+        null,
+      ),
+    ).toEqual([{ number: 3, answer: 4 }]);
+    expect(solveEntriesFor({ low: list }, "high", null)).toBeNull();
+    expect(
+      solveEntriesFor(
+        [
+          { number: 5, answer: 1, set: "low" },
+          { number: 6, answer: 2, set: "high" },
+        ],
+        "high",
+        null,
+      ),
+    ).toEqual([{ number: 6, answer: 2 }]);
+  });
+});
+
+/* 쓰지 않은 import 를 막는 자리 — 시각 함수가 내보내져 있는지. */
+it("samplesToMs 는 반올림한 ms", () => {
+  expect(samplesToMs(24 * 1500 + 11)).toBe(1500);
+  expect(samplesToMs(24 * 1500 + 13)).toBe(1501);
+});

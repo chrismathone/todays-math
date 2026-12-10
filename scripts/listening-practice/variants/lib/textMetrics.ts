@@ -5,15 +5,20 @@
 
 /** 낱말 꼴을 맞춘다 — 소문자 · 굽은 따옴표 → 곧은 따옴표 · 수의 쉼표 제거 · «p.m.» → «pm». */
 export function normalizeEnglish(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[‘’ʼ]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/\b([ap])\.\s?m\./g, "$1m")
-    .replace(/(\d),(?=\d{3}\b)/g, "$1")
-    .replace(/\$(\d+(?:\.\d+)?)/g, "$1 dollars");
+  return (
+    text
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[‘’ʼ]/g, "'")
+      .replace(/[“”]/g, '"')
+      .replace(/\b([ap])\.\s?m\./g, "$1m")
+      .replace(/(\d),(?=\d{3}\b)/g, "$1")
+      .replace(/\$(\d+(?:\.\d+)?)/g, "$1 dollars")
+      // 전사기는 «25 percent» 를 «25%» 로 적는다(갈래 셋이 겪음) — 같은 낱말로.
+      .replace(/(\d)\s*%/g, "$1 percent")
+      .replace(/\bper\s+cent\b/g, "percent")
+  );
 }
 
 /** 영어 낱말(수 포함). 아포스트로피 축약은 한 낱말(«don't»). 시각 «1:40» 은 «1 40». */
@@ -77,17 +82,87 @@ const NUMBER_WORDS: Record<string, string> = {
   eighty: "80",
   ninety: "90",
 };
+/** 서수 낱말 → 기수 낱말(«twenty-first» 는 «twenty one» 으로 읽혀 21 이 된다). */
 const ORDINALS: Record<string, string> = {
-  first: "1st",
-  second: "2nd",
-  third: "3rd",
-  fourth: "4th",
-  fifth: "5th",
+  first: "one",
+  second: "two",
+  third: "three",
+  fourth: "four",
+  fifth: "five",
+  sixth: "six",
+  seventh: "seven",
+  eighth: "eight",
+  ninth: "nine",
+  tenth: "ten",
+  eleventh: "eleven",
+  twelfth: "twelve",
+  thirteenth: "thirteen",
+  fourteenth: "fourteen",
+  fifteenth: "fifteen",
+  sixteenth: "sixteen",
+  seventeenth: "seventeen",
+  eighteenth: "eighteen",
+  nineteenth: "nineteen",
+  twentieth: "twenty",
+  thirtieth: "thirty",
 };
 
+const MULTIPLIERS: Record<string, number> = { hundred: 100, thousand: 1000 };
+const wordValue = (token: string | undefined): number | null =>
+  token !== undefined && NUMBER_WORDS[token] !== undefined
+    ? Number(NUMBER_WORDS[token])
+    : null;
+
+/** `raw[i]` 부터 100 밑의 수 하나(«twenty five» · «seven» · «a» + 곱하는 말). 못 읽으면 null. */
+function readUnder100(
+  raw: string[],
+  i: number,
+): { value: number; next: number } | null {
+  if (raw[i] === "a" && MULTIPLIERS[raw[i + 1] ?? ""] !== undefined)
+    return { value: 1, next: i + 1 };
+  const value = wordValue(raw[i]);
+  if (value === null) return null;
+  const unit = wordValue(raw[i + 1]);
+  if (value >= 20 && value % 10 === 0 && unit !== null && unit > 0 && unit < 10)
+    return { value: value + unit, next: i + 2 };
+  return { value, next: i + 1 };
+}
+
 /**
- * 전사 견줌용 낱말 — 수 낱말을 숫자로(«twenty five» → «25»), «o'clock» 은 지운다,
- * 서수 접미(«17th»)는 숫자만, «ok/okay» 같은 철자 차이는 하나로.
+ * `raw[i]` 부터 수 낱말 한 덩이 — «three hundred (and) twenty» → 320 · «a thousand» → 1000.
+ * 곱하는 말(hundred · thousand) 없이 이어진 수(«two twenty» = 2:20)는 합치지 않는다.
+ */
+function readNumber(
+  raw: string[],
+  i: number,
+): { value: number; next: number } | null {
+  const first = readUnder100(raw, i);
+  if (!first) return null;
+  let total = 0;
+  let current = first.value;
+  let at = first.next;
+  for (;;) {
+    const multiplier = MULTIPLIERS[raw[at] ?? ""];
+    if (multiplier === undefined) break;
+    if (multiplier === 100 && current >= 100) break;
+    current *= multiplier;
+    at++;
+    if (multiplier === 1000) {
+      total += current;
+      current = 0;
+    }
+    const andAt = raw[at] === "and" ? at + 1 : at;
+    const rest = readUnder100(raw, andAt);
+    if (!rest || raw[andAt] === "a") break;
+    current += rest.value;
+    at = rest.next;
+  }
+  return { value: total + current, next: at };
+}
+
+/**
+ * 전사 견줌용 낱말 — 수 낱말을 숫자로(«twenty five» → «25» · «three hundred» → «300»), «o'clock» 은 지운다,
+ * 서수(«17th» · «twenty-first»)는 숫자만, «ok/okay» 같은 철자 차이는 하나로, «%» 는 «percent».
  */
 export function werTokens(text: string): string[] {
   const raw = englishTokens(
@@ -102,25 +177,15 @@ export function werTokens(text: string): string[] {
     .map((token) => ORDINALS[token] ?? token)
     .map((token) => token.replace(/(\d+)(st|nd|rd|th)$/, "$1"));
   const out: string[] = [];
-  for (let i = 0; i < raw.length; i++) {
-    const token = raw[i];
-    const value = NUMBER_WORDS[token];
-    if (value === undefined) {
-      out.push(token);
+  for (let i = 0; i < raw.length;) {
+    const number = readNumber(raw, i);
+    if (number) {
+      out.push(String(number.value));
+      i = number.next;
       continue;
     }
-    const next = NUMBER_WORDS[raw[i + 1] ?? ""];
-    if (
-      Number(value) >= 20 &&
-      Number(value) % 10 === 0 &&
-      next &&
-      Number(next) < 10
-    ) {
-      out.push(String(Number(value) + Number(next)));
-      i++;
-      continue;
-    }
-    out.push(value);
+    out.push(raw[i]);
+    i++;
   }
   return out;
 }
