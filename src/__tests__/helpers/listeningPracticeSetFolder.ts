@@ -183,6 +183,8 @@ export function writeOriginalFolder(
   options: {
     audio?: Buffer;
     review?: number;
+    /** 원본 다리처럼 확인이 남은 회차를 `set.pending.json` 으로만 쓴다 */
+    pending?: boolean;
     firstStem?: string;
     shade?: number;
     edit?: (set: ListeningPracticeSet) => ListeningPracticeSet;
@@ -200,7 +202,13 @@ export function writeOriginalFolder(
   if (options.edit) set = options.edit(set);
   const folder = path.join(root, "listening-original-sets", "중2", "2026-2");
   const audioFolder = path.join(root, "listening-originals", "중2", "2026-2");
-  writeFolder(folder, set, setImages(set, options.shade), options.review);
+  writeFolder(
+    folder,
+    set,
+    setImages(set, options.shade),
+    options.review,
+    options.pending ? "set.pending.json" : "set.json",
+  );
   mkdirSync(audioFolder, { recursive: true });
   writeFileSync(path.join(audioFolder, "audio.mp3"), audio);
   return { folder, set, audio, placeholder };
@@ -239,9 +247,10 @@ function writeFolder(
   set: ListeningPracticeSet,
   images: Map<string, Buffer>,
   review: number | undefined,
+  setFile = "set.json",
 ) {
   mkdirSync(path.join(folder, "images"), { recursive: true });
-  writeFileSync(path.join(folder, "set.json"), JSON.stringify(set, null, 2));
+  writeFileSync(path.join(folder, setFile), JSON.stringify(set, null, 2));
   if (review !== undefined)
     writeFileSync(
       path.join(folder, "review.json"),

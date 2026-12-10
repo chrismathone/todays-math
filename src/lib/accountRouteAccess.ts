@@ -150,6 +150,14 @@ export function englishRouteAllowed(
     )
   )
     return listening && read;
+  // 교사 미리 듣기 — 세트 목록 · 세트(대본) · 회차 음원 · 그림. 읽기만
+  if (
+    path === "/api/english/listening/practice/preview/sets" ||
+    /^\/api\/english\/listening\/practice\/preview\/sets\/[^/]+(\/audio\/[^/]+|\/images\/.+)?$/.test(
+      path,
+    )
+  )
+    return listening && read;
   if (/^\/english\/sets\/[^/]+\/print$/.test(path)) return read && library;
   if (path === "/api/english/generate") return method === "POST" && maker;
   if (path === "/api/english/exams")

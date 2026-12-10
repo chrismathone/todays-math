@@ -340,35 +340,49 @@ describe("싣기 — 자리표를 실제 자산으로 · 다시 돌려도 하나
     expect(media.records.size).toBe(1);
   });
 
-  it("거절된 계획 · 사람 확인이 남은 계획은 쓰지 않는다(--allow-review 로만)", async () => {
+  it("거절된 계획 · 사람 확인이 남은 회차는 쓰지 않는다 — set.pending.json 은 «확인 대기 N건», set.json 이어도 목록이 남으면 거절", async () => {
     const { db } = await bench();
     const media = memoryPracticeAudio();
-    const { folder } = writeOriginalFolder(root, { review: 2 });
+    const deps = { db, audio: media.audio };
+    // 원본 다리가 확인이 남은 회차를 set.pending.json 으로만 쓴 폴더
+    const { folder } = writeOriginalFolder(root, { review: 2, pending: true });
+    const pending = await planPracticeSetFolder({
+      folder,
+      nationalImport: true,
+    });
+    expect(codes(pending)).toEqual(["REVIEW_PENDING"]);
+    expect(pending.refusals[0]!.message).toContain("확인 대기 2건");
+    expect(describePracticeImportPlan(pending)).toContain(
+      "  확인 대기 2건 — 확인을 마친 뒤에 싣는다",
+    );
+    await expect(
+      applyPracticeImportPlan(pending, { ownerId: OWNER }, deps),
+    ).rejects.toThrow("REVIEW_PENDING");
+    // set.json 인데 확인 목록이 남은 폴더(어긋난 상태)도 거절 — 넘기는 손잡이는 없다
+    writeOriginalFolder(root, { review: 2 });
+    const left = await planPracticeSetFolder({ folder, nationalImport: true });
+    expect(codes(left)).toEqual(["REVIEW_LEFT"]);
+    await expect(
+      applyPracticeImportPlan(left, { ownerId: OWNER }, deps),
+    ).rejects.toThrow("REVIEW_LEFT");
+    // 스위치가 꺼진 원본도 쓰지 않는다
+    writeOriginalFolder(root, { review: 0 });
     const off = await planPracticeSetFolder({ folder, nationalImport: false });
     await expect(
-      applyPracticeImportPlan(
-        off,
-        { ownerId: OWNER },
-        { db, audio: media.audio },
-      ),
+      applyPracticeImportPlan(off, { ownerId: OWNER }, deps),
     ).rejects.toThrow("NATIONAL_IMPORT_OFF");
-    const on = await planPracticeSetFolder({ folder, nationalImport: true });
-    expect(on.review).toBe(2);
-    await expect(
-      applyPracticeImportPlan(
-        on,
-        { ownerId: OWNER },
-        { db, audio: media.audio },
-      ),
-    ).rejects.toThrow("사람 확인이 2건");
     expect(media.calls).toEqual({ ensureCarrier: 0, putAsset: 0 });
+    // 확인을 마치면(목록 0건) 싣는다
+    const done = await planPracticeSetFolder({ folder, nationalImport: true });
+    expect(done.refusals).toEqual([]);
+    expect(describePracticeImportPlan(done)).toContain("  사람 확인: 끝(0건)");
     expect(
-      await applyPracticeImportPlan(
-        on,
-        { ownerId: OWNER, allowReview: true },
-        { db, audio: media.audio },
-      ),
+      await applyPracticeImportPlan(done, { ownerId: OWNER }, deps),
     ).toMatchObject({ outcome: "created", version: 1 });
+    // 계획을 손으로 바꿔 확인 수를 남겨도 쓰기가 한 번 더 막는다
+    await expect(
+      applyPracticeImportPlan({ ...done, review: 1 }, { ownerId: OWNER }, deps),
+    ).rejects.toThrow("확인 대기 1건");
   });
 
   it("같은 ID 의 자산이 다른 음원이면 멈춘다", async () => {

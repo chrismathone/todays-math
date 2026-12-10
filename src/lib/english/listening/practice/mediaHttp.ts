@@ -1,15 +1,21 @@
 /**
- * 듣기평가 연습 — 학생 음원 · 그림 경로 나누기(D-166). 판정은 `media.ts`, 운영 연결은 `media.server.ts` — 여기는 주소만.
+ * 듣기평가 연습 — 음원 · 그림 경로 나누기(D-166). 판정은 `media.ts`, 운영 연결은 `media.server.ts` — 여기는 주소만.
  *
  * 학생 `/api/english/learn/listening/practice/media/…` (GET · HEAD 만)
  *   sets/{setId}/audio/{assetId}          회차 음원 전체 — 범위 요청(Range)
  *   exams/{examId}/items/{index}/audio    실전 지금 문항 구간 — 재생 사건 뒤 한 번의 창 안에서만
  *   sets/{setId}/images/{열쇠…}            그림(열쇠는 `/` 가 든 그대로)
+ *
+ * 교사 미리 듣기 `/api/english/listening/practice/preview/…` (GET · HEAD 만 — 영어듣기 메뉴)
+ *   sets                                  보이는 세트 요약(«회차» 탭)
+ *   sets/{setId}                          세트 하나(대본 · 해석 · 정답 · 문항 구간)
+ *   sets/{setId}/audio/{assetId}          회차 음원 전체 — 범위 요청
+ *   sets/{setId}/images/{열쇠…}            그림
  * 서비스 스위치 `ENGLISH_LISTENING_ENABLED=false` 면 404.
  */
 import { z } from "zod";
 import type { StudentSession } from "@/contracts/studentAccount.contract";
-import type { PracticeMedia } from "./media";
+import type { PracticeMedia, PracticeMediaRequest } from "./media";
 import { PracticeError } from "./store";
 
 const HEADERS = {
@@ -31,27 +37,47 @@ const notFound = () =>
 const uuid = (value: string | undefined) => z.uuid().safeParse(value).success;
 const IMAGE_KEY = /^[A-Za-z0-9][A-Za-z0-9/_.-]*\.(?:png|webp)$/;
 
+/** 그림 열쇠 — `/` 가 든 그대로 이어 붙이고, 계약의 꼴이 아니거나 `..` 가 있으면 null */
+function imageKey(parts: readonly (string | undefined)[]): string | null {
+  const key = parts.filter((p) => p !== undefined).join("/");
+  return IMAGE_KEY.test(key) && !key.split("/").includes("..") ? key : null;
+}
+
+/** 공통 — 스위치 · 읽기만 · 오류 꼴 */
+async function readOnly(
+  request: Request,
+  enabled: () => boolean,
+  run: (media: PracticeMediaRequest) => Promise<Response>,
+): Promise<Response> {
+  if (!enabled()) return notFound();
+  const method = request.method;
+  if (method !== "GET" && method !== "HEAD")
+    return fail(405, "METHOD_NOT_ALLOWED", "읽기만 할 수 있습니다.", {
+      Allow: "GET, HEAD",
+    });
+  try {
+    return await run({
+      method,
+      range: request.headers.get("range"),
+      signal: request.signal,
+    });
+  } catch (error) {
+    if (error instanceof PracticeError)
+      return fail(error.status, error.code, error.message);
+    throw error;
+  }
+}
+
 export async function handlePracticeMediaHttp(
   request: Request,
   path: readonly string[],
   session: StudentSession,
   deps: { media: PracticeMedia; enabled: () => boolean },
 ): Promise<Response> {
-  if (!deps.enabled()) return notFound();
-  const method = request.method;
-  if (method !== "GET" && method !== "HEAD")
-    return fail(405, "METHOD_NOT_ALLOWED", "읽기만 할 수 있습니다.", {
-      Allow: "GET, HEAD",
-    });
-  const media = {
-    method,
-    range: request.headers.get("range"),
-    signal: request.signal,
-  } as const;
   const [a, b, c, d, e, ...rest] = path;
-  try {
+  return readOnly(request, deps.enabled, async (media) => {
     if (a === "sets" && uuid(b) && c === "audio" && uuid(d) && e === undefined)
-      return await deps.media.setAudio(session, b!, d!, media);
+      return deps.media.setAudio(session, b!, d!, media);
     if (
       a === "exams" &&
       uuid(b) &&
@@ -60,20 +86,52 @@ export async function handlePracticeMediaHttp(
       e === "audio" &&
       !rest.length
     )
-      return await deps.media.examAudio(session, b!, Number(d), media);
+      return deps.media.examAudio(session, b!, Number(d), media);
     if (a === "sets" && uuid(b) && c === "images" && d !== undefined) {
-      const key = [d, ...(e === undefined ? [] : [e]), ...rest].join("/");
-      if (!IMAGE_KEY.test(key) || key.split("/").includes(".."))
-        return notFound();
-      return await deps.media.image(session, b!, key, {
+      const key = imageKey([d, e, ...rest]);
+      if (!key) return notFound();
+      return deps.media.image(session, b!, key, {
         ...media,
         ifNoneMatch: request.headers.get("if-none-match"),
       });
     }
     return notFound();
-  } catch (error) {
-    if (error instanceof PracticeError)
-      return fail(error.status, error.code, error.message);
-    throw error;
-  }
+  });
+}
+
+export async function handlePracticePreviewHttp(
+  request: Request,
+  path: readonly string[],
+  userId: string,
+  deps: { media: PracticeMedia; enabled: () => boolean },
+): Promise<Response> {
+  const [a, b, c, d, e, ...rest] = path;
+  return readOnly(request, deps.enabled, async (media) => {
+    const json = (data: unknown) => Response.json(data, { headers: HEADERS });
+    if (a !== "sets") return notFound();
+    if (b === undefined) {
+      const data = await deps.media.previewSets(userId);
+      return media.method === "HEAD"
+        ? new Response(null, { headers: HEADERS })
+        : json(data);
+    }
+    if (!uuid(b)) return notFound();
+    if (c === undefined) {
+      const data = await deps.media.previewSet(userId, b);
+      return media.method === "HEAD"
+        ? new Response(null, { headers: HEADERS })
+        : json(data);
+    }
+    if (c === "audio" && uuid(d) && e === undefined)
+      return deps.media.previewAudio(userId, b, d!, media);
+    if (c === "images" && d !== undefined) {
+      const key = imageKey([d, e, ...rest]);
+      if (!key) return notFound();
+      return deps.media.previewImage(userId, b, key, {
+        ...media,
+        ifNoneMatch: request.headers.get("if-none-match"),
+      });
+    }
+    return notFound();
+  });
 }

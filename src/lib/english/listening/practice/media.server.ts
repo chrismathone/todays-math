@@ -1,5 +1,5 @@
 /**
- * 듣기평가 연습 — 학생 음원 · 그림 길의 운영 연결(D-166).
+ * 듣기평가 연습 — 학생 음원 · 그림 길과 교사 미리 듣기의 운영 연결(D-166).
  *
  * 음원은 기존 듣기 음원 길(`createListeningMediaService` · 비공개 Storage · 범위 요청)을 그대로 쓴다. 허락(`authorize`)은
  * 연습 판정(`media.ts`)이 이 요청에 낸 «운반 세트의 이 자산 하나»뿐이고, 범위(`resolveScope`)는 숨긴 운반 세트 줄에서 읽는다.
@@ -40,7 +40,10 @@ const audio = storage
 export const practiceMedia = createPracticeMedia({
   db: practiceDatabase,
   student: (session) => prismaPracticeAccess.student(session),
+  // 교사 미리 듣기 — 기존 교사 듣기 판정(영어듣기 메뉴 · 계정 상태)을 그대로 지난다
+  teacher: (userId) => prismaPracticeAccess.teacher(userId),
   current: (setId) => practiceCatalog.current(setId),
+  list: () => practiceCatalog.list(),
   serveAudio: audio
     ? (grant, request, signal) =>
         audio.serve(

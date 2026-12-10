@@ -43,6 +43,15 @@ const TEACHER = [
   ["GET", `/api/english/listening/practice/homeworks/${ID}/plan`],
   ["GET", `/api/english/listening/practice/homeworks/${ID}/check`],
   ["GET", `/api/english/listening/practice/students/${ID}/sets/${ID}/report`],
+  // 교사 미리 듣기(«회차» 탭) — 세트 목록 · 세트(대본) · 회차 음원 · 그림
+  ["GET", "/api/english/listening/practice/preview/sets"],
+  ["GET", `/api/english/listening/practice/preview/sets/${ID}`],
+  ["GET", `/api/english/listening/practice/preview/sets/${ID}/audio/${ID}`],
+  ["HEAD", `/api/english/listening/practice/preview/sets/${ID}/audio/${ID}`],
+  [
+    "GET",
+    `/api/english/listening/practice/preview/sets/${ID}/images/listening-original/middle2/2026-2/q01-stem.png`,
+  ],
 ] as const;
 
 describe("듣기평가 연습의 관문", () => {
@@ -84,6 +93,18 @@ describe("듣기평가 연습의 관문", () => {
       ["DELETE", `/api/english/listening/practice/homeworks/${ID}`],
       ["POST", `/api/english/listening/practice/homeworks/${ID}/check`],
       ["GET", "/api/english/listening/practice/admin"],
+      // 미리 듣기는 읽기만 · 적지 않은 꼴은 닫힘
+      ["POST", `/api/english/listening/practice/preview/sets/${ID}`],
+      [
+        "DELETE",
+        `/api/english/listening/practice/preview/sets/${ID}/audio/${ID}`,
+      ],
+      ["GET", "/api/english/listening/practice/preview"],
+      ["GET", `/api/english/listening/practice/preview/sets/${ID}/script`],
+      [
+        "GET",
+        `/api/english/listening/practice/preview/sets/${ID}/audio/${ID}/x`,
+      ],
     ])
       expect(
         englishRouteAllowed(["english-listening"], method, path),

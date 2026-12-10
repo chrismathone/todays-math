@@ -10,6 +10,8 @@
  *  그림 파일은 열쇠의 마지막 이름으로 `images/` 에서 찾는다.
  *
  * 🔴 원본은 서버 스위치 `ENGLISH_LISTENING_NATIONAL_IMPORT=on` 일 때만 싣는다(꺼져 있으면 계획부터 «거절»).
+ * 🔴 사람 확인을 마친 회차만 싣는다 — `set.json` 만 읽고, `set.pending.json` 뿐인 폴더는 «확인 대기 N건»으로 거절한다.
+ *    `set.json` 인데 review.json 의 확인 목록이 남아 있어도 거절한다(넘기는 손잡이는 없다 — 원장님 위임 결정 2026-12-11).
  * 🔴 같은 폴더를 두 번 돌려도 하나다 — 내용 지문이 지금 판과 같으면 아무것도 쓰지 않고, 음원 자산 ID 는 운반 세트 · 원본 음원
  *    sha256 에서 정해져(다시 올리지 않는다) 중간에 끊긴 뒤 다시 돌려도 자산이 둘이 되지 않는다.
  * 계획은 글(대본 · 발문 · 보기)을 찍지 않는다 — 번호 · 수 · 크기 · 지문만.
@@ -180,13 +182,37 @@ export async function planPracticeSetFolder(input: {
     return plan;
   };
 
+  // ── 사람 확인 — 확인을 마친 회차만 싣는다(원장님 위임 결정 2026-12-11) ──
+  // 원본 다리(listen-core)는 확인 목록이 빈 회차만 set.json 으로, 남은 회차는 set.pending.json 으로 쓴다(검토 F1).
+  const reviewFile = path.join(folder, "review.json");
+  if (await exists(reviewFile)) {
+    try {
+      const review = JSON.parse(await readFile(reviewFile, "utf8")) as {
+        review?: unknown[];
+      };
+      plan.review = Array.isArray(review.review) ? review.review.length : 0;
+    } catch {
+      refuse("REVIEW_UNREADABLE", "review.json 을 읽지 못했습니다.");
+    }
+  }
+
   // ── 세트 ──
   let raw: unknown;
   try {
     raw = JSON.parse(await readFile(path.join(folder, "set.json"), "utf8"));
   } catch {
+    if (await exists(path.join(folder, "set.pending.json")))
+      return refuse(
+        "REVIEW_PENDING",
+        `확인 대기 ${plan.review ?? "?"}건 — set.pending.json 은 싣지 않습니다(확인을 마치면 set.json 이 됩니다).`,
+      );
     return refuse("SET_MISSING", "set.json 을 읽지 못했습니다.");
   }
+  if (plan.review)
+    refuse(
+      "REVIEW_LEFT",
+      `set.json 인데 확인 목록이 ${plan.review}건 남았습니다 — 확인을 마친 뒤에 싣습니다.`,
+    );
   const parsed = listeningPracticeSetSchema.safeParse(raw);
   if (!parsed.success) {
     const issue = parsed.error.issues[0]!;
@@ -219,17 +245,6 @@ export async function planPracticeSetFolder(input: {
     plan.warnings.push(
       "폴더 이름이 «{학년}/{해-회}[/{난이도}]» 꼴이 아니라 세트와 견주지 못했습니다.",
     );
-  const reviewFile = path.join(folder, "review.json");
-  if (await exists(reviewFile)) {
-    try {
-      const review = JSON.parse(await readFile(reviewFile, "utf8")) as {
-        review?: unknown[];
-      };
-      plan.review = Array.isArray(review.review) ? review.review.length : 0;
-    } catch {
-      refuse("REVIEW_UNREADABLE", "review.json 을 읽지 못했습니다.");
-    }
-  }
 
   // ── 음원 ──
   const placeholders = [...new Set(set.items.map((i) => i.audio.assetId))];
@@ -402,7 +417,9 @@ export function describePracticeImportPlan(
     );
   if (plan.review !== null)
     lines.push(
-      `  사람 확인 남음 ${plan.review}건${plan.review ? " — 싣기에 --allow-review 가 있어야 한다" : ""}`,
+      plan.review
+        ? `  확인 대기 ${plan.review}건 — 확인을 마친 뒤에 싣는다`
+        : "  사람 확인: 끝(0건)",
     );
   if (plan.audio)
     lines.push(
@@ -478,17 +495,16 @@ export const practiceAudioAssetId = (
  */
 export async function applyPracticeImportPlan(
   plan: PracticeImportPlan,
-  options: { ownerId: string; allowReview?: boolean },
+  options: { ownerId: string },
   deps: { db: PracticeDatabase; audio: PracticeAudioStore; now?: () => Date },
 ): Promise<PracticeImportResult> {
   if (plan.refusals.length || !plan.set || !plan.audio || !plan.contentSha256)
     throw new Error(
       `거절된 계획은 싣지 않습니다: ${plan.refusals.map((r) => r.code).join(", ") || "계획 불완전"}`,
     );
-  if (plan.review && !options.allowReview)
-    throw new Error(
-      `사람 확인이 ${plan.review}건 남았습니다 — 확인 뒤 --allow-review 로 싣습니다.`,
-    );
+  // 계획이 거르지만 한 번 더 — 확인을 마친 회차만(넘기는 손잡이는 두지 않는다)
+  if (plan.review)
+    throw new Error(`확인 대기 ${plan.review}건 — 확인을 마친 뒤에 싣습니다.`);
   const now = (deps.now ?? (() => new Date()))();
   const set = plan.set;
   const audio = plan.audio;

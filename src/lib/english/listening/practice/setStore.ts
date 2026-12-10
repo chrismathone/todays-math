@@ -116,6 +116,8 @@ export interface StoredPracticeCatalog extends PracticeCatalog {
   current(setId: string): Promise<StoredPracticeSet | null>;
   /** 옛 판 — 학생 기록이 옛 판을 가리킬 때(원본 스위치는 같게 본다) */
   version(setId: string, version: number): Promise<StoredPracticeSet | null>;
+  /** 보이는 세트 전부의 지금 판 — 학년 · 해 · 회 · 난이도 차례(교사 «회차» 탭) */
+  list(): Promise<StoredPracticeSet[]>;
 }
 
 export function createStoredPracticeCatalog(
@@ -180,21 +182,23 @@ export function createStoredPracticeCatalog(
     async get(setId) {
       return (await versionOf(setId, null))?.set ?? null;
     },
+    list,
     async summaries() {
-      const filter = originFilter(1);
-      const rows = await db.query<{ id: string; version: number }>(
-        `SELECT s.id::text AS id, s.current_version AS version
-         FROM english_listening_practice_set s
-         WHERE ${filter.sql}
-         ORDER BY ${GRADE_ORDER}, s.year, s.round, ${KIND_ORDER}`,
-        [filter.value],
-      );
-      const stored = await load(
-        rows.map((r) => ({ setId: r.id, version: Number(r.version) })),
-      );
-      return stored.map((s) => summarizeSet(s.set));
+      return (await list()).map((s) => summarizeSet(s.set));
     },
   };
+
+  async function list() {
+    const filter = originFilter(1);
+    const rows = await db.query<{ id: string; version: number }>(
+      `SELECT s.id::text AS id, s.current_version AS version
+       FROM english_listening_practice_set s
+       WHERE ${filter.sql}
+       ORDER BY ${GRADE_ORDER}, s.year, s.round, ${KIND_ORDER}`,
+      [filter.value],
+    );
+    return load(rows.map((r) => ({ setId: r.id, version: Number(r.version) })));
+  }
 }
 
 // ── 쓰기(싣기 도구) ─────────────────────────────────────────────────────

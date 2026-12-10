@@ -5,6 +5,7 @@
  *
  * 지키는 것: 보이는 세트의 것만 · 실전 중인 회차의 음원 전체는 거절 · 실전은 지금 문항 구간만 · 재생 사건 뒤 한 번의 창 안에서만 ·
  * 남의 실전은 없는 것 · 범위 요청은 구간 안의 자리로 · 그림은 세트의 열쇠만(실전 중이면 지금 문항의 것만).
+ * 교사 미리 듣기: 영어듣기 교사만 · 보이는 세트만(원본은 스위치) · 대본 · 해석 · 정답 · 음원(범위 요청) · 그림 · 실전 제한 없음.
  */
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -39,8 +40,14 @@ import {
   type PracticeAudioGrant,
   type PracticeMediaDeps,
 } from "@/lib/english/listening/practice/media";
-import { handlePracticeMediaHttp } from "@/lib/english/listening/practice/mediaHttp";
-import { practiceMediaPaths } from "@/lib/english/listening/practice/mediaPaths";
+import {
+  handlePracticeMediaHttp,
+  handlePracticePreviewHttp,
+} from "@/lib/english/listening/practice/mediaHttp";
+import {
+  practiceMediaPaths,
+  practicePreviewPaths,
+} from "@/lib/english/listening/practice/mediaPaths";
 import {
   applyPracticeImportPlan,
   planPracticeSetFolder,
@@ -54,11 +61,17 @@ import {
   createPracticeService,
   type PracticeAccess,
 } from "@/lib/english/listening/practice/service";
-import type { PracticeDatabase } from "@/lib/english/listening/practice/store";
+import {
+  PracticeError,
+  type PracticeDatabase,
+} from "@/lib/english/listening/practice/store";
 
 vi.mock("server-only", () => ({}));
 
 const OWNER = uuid(1);
+/** 영어듣기 메뉴 교사 — 이 사람만 교사 판정을 지난다 */
+const TEACHER = uuid(2);
+const STRANGER = uuid(3);
 const S1 = uuid(11);
 const S2 = uuid(12);
 let root: string;
@@ -105,7 +118,12 @@ let practice: ReturnType<typeof createPracticeMedia>;
 const deps = (): PracticeMediaDeps => ({
   db,
   student: (s) => access.student(s),
+  teacher: async (userId) => {
+    if (userId !== TEACHER)
+      throw new PracticeError(403, "FORBIDDEN", "영어듣기 메뉴가 없습니다.");
+  },
   current: (setId) => catalog.current(setId),
+  list: () => catalog.list(),
   serveAudio: (grant, request, signal) =>
     media.serve(
       grant,
@@ -551,5 +569,179 @@ describe("주소", () => {
         ).status,
         bad,
       ).toBe(404);
+  });
+});
+
+describe("교사 미리 듣기 — «회차» 탭", () => {
+  it("목록 · 세트(대본 · 해석 · 정답) — 원본은 스위치 뒤", async () => {
+    const { sets } = await practice.previewSets(TEACHER);
+    expect(
+      sets.map((s) => [s.kind, s.origin, s.version, s.items.length]),
+    ).toEqual([
+      ["original", "original", 1, 3],
+      ["low", "variant", 1, 3],
+    ]);
+    expect(sets[0]!.durationMs).toBe(original.media.audio[0]!.durationMs);
+    const one = await practice.previewSet(TEACHER, original.set.setId);
+    expect(one).toMatchObject({
+      version: 1,
+      origin: "original",
+      audio: [{ assetId: audioId(original), durationMs: expect.any(Number) }],
+    });
+    // «대본 보기» — 문장 · 해석 · 화자 · 시각, 그리고 정답
+    expect(one.set.items[0]!.sentences[0]).toMatchObject({
+      speaker: "M",
+      en: "This is a made-up line.",
+      ko: "지어낸 줄입니다.",
+    });
+    expect(one.set.items[0]!.answer).toBe(2);
+    expect(one.set.items[0]!.audio.assetId).toBe(audioId(original));
+
+    originals = false;
+    expect(
+      (await practice.previewSets(TEACHER)).sets.map((s) => s.kind),
+    ).toEqual(["low"]);
+    await rejects(
+      practice.previewSet(TEACHER, original.set.setId),
+      404,
+      "NOT_FOUND",
+    );
+    await rejects(
+      practice.previewAudio(
+        TEACHER,
+        original.set.setId,
+        audioId(original),
+        GET,
+      ),
+      404,
+      "NOT_FOUND",
+    );
+  });
+
+  it("회차 음원(범위 요청) · 그림 — 학생이 실전 중이어도 교사는 듣는다", async () => {
+    clock = Date.parse("2026-12-17T01:00:00.000Z");
+    await service.startExam(session(S2), variant.set.setId);
+    await rejects(
+      practice.setAudio(session(S2), variant.set.setId, audioId(variant), GET),
+      409,
+      "EXAM_OPEN",
+    );
+    const part = await practice.previewAudio(
+      TEACHER,
+      variant.set.setId,
+      audioId(variant),
+      { method: "GET", range: "bytes=0-99" },
+    );
+    expect(part.status).toBe(206);
+    expect(part.headers.get("content-range")).toBe(
+      `bytes 0-99/${variant.media.audio[0]!.playbackBytes}`,
+    );
+    expect((await bytes(part)).length).toBe(100);
+    await rejects(
+      practice.previewAudio(TEACHER, variant.set.setId, audioId(original), GET),
+      404,
+      "NOT_FOUND",
+    );
+    const choice = (
+      variant.set.items[2]!.choices[0] as { image: { key: string } }
+    ).image.key;
+    const image = await practice.previewImage(
+      TEACHER,
+      variant.set.setId,
+      choice,
+      GET,
+    );
+    expect(image.status).toBe(200);
+    expect((await bytes(image)).length).toBe(
+      variant.media.images[choice]!.bytes,
+    );
+    await rejects(
+      practice.previewImage(
+        TEACHER,
+        variant.set.setId,
+        original.set.items[0]!.stemImage!.key,
+        GET,
+      ),
+      404,
+      "NOT_FOUND",
+    );
+    tick(10 * 60_000);
+  });
+
+  it("영어듣기 교사가 아니면 넷 다 닫힘", async () => {
+    await rejects(practice.previewSets(STRANGER), 403, "FORBIDDEN");
+    await rejects(
+      practice.previewSet(STRANGER, variant.set.setId),
+      403,
+      "FORBIDDEN",
+    );
+    await rejects(
+      practice.previewAudio(STRANGER, variant.set.setId, audioId(variant), GET),
+      403,
+      "FORBIDDEN",
+    );
+    await rejects(
+      practice.previewImage(
+        STRANGER,
+        variant.set.setId,
+        variant.set.items[0]!.stemImage!.key,
+        GET,
+      ),
+      403,
+      "FORBIDDEN",
+    );
+  });
+
+  it("주소 — 목록 · 세트 · 음원 · 그림만, 읽기만", async () => {
+    const http = (method: string, url: string, userId = TEACHER) =>
+      handlePracticePreviewHttp(
+        new Request(`http://x${url}`, { method }),
+        url
+          .slice("/api/english/listening/practice/preview/".length)
+          .split("/")
+          .map(decodeURIComponent),
+        userId,
+        { media: practice, enabled: () => true },
+      );
+    const list = await http("GET", practicePreviewPaths.sets());
+    expect(list.status).toBe(200);
+    expect(list.headers.get("cache-control")).toBe("private, no-store");
+    expect(((await list.json()) as { sets: unknown[] }).sets).toHaveLength(2);
+    const one = await http("GET", practicePreviewPaths.set(variant.set.setId));
+    expect(((await one.json()) as { set: { setId: string } }).set.setId).toBe(
+      variant.set.setId,
+    );
+    expect(
+      (
+        await http(
+          "GET",
+          practicePreviewPaths.audio(variant.set.setId, audioId(variant)),
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (
+        await http(
+          "GET",
+          practicePreviewPaths.image(
+            variant.set.setId,
+            variant.set.items[0]!.stemImage!.key,
+          ),
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (await http("GET", practicePreviewPaths.sets(), STRANGER)).status,
+    ).toBe(403);
+    expect(
+      (await http("POST", practicePreviewPaths.set(variant.set.setId))).status,
+    ).toBe(405);
+    for (const bad of [
+      "/api/english/listening/practice/preview/runs",
+      `/api/english/listening/practice/preview/sets/not-a-uuid`,
+      `/api/english/listening/practice/preview/sets/${variant.set.setId}/script`,
+      `/api/english/listening/practice/preview/sets/${variant.set.setId}/images/a/../b.png`,
+    ])
+      expect((await http("GET", bad)).status, bad).toBe(404);
   });
 });

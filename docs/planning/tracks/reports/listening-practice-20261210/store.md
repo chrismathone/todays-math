@@ -4,6 +4,9 @@
 화면은 만지지 않았다(다른 갈래). 🔴 표는 **미적용 초안**이고, 싣기 도구의 `--apply` 는 돌리지 않았다 — 공유 DB · 운영 저장소에는
 읽기도 쓰기도 하지 않았다. 원본 대본 · 발문 · 보기 글은 코드 · 시험 · 이 문서 어디에도 없다(시험의 글은 지어낸 것).
 
+> **2차(같은 날 오후) — 리드의 §9 결정(원장님 «추천으로 진행» 위임)과 §8 나눔을 반영했다.** 사람 확인이 남은 회차는 싣지 않는다(§3.5) ·
+> 실전 «한 번»은 이 수준 그대로(feature.md §8.2 에 한계 한 줄) · **교사 미리 듣기 길을 더했다(§4.1)** · §8 · §9 는 결정과 맡은 곳으로 고쳐 적었다.
+
 ## 0. 한 줄
 
 연습 서비스의 세트 목록이 503 이던 자리(`unavailablePracticeCatalog`)를 **표에서 읽는 운영 목록**으로 바꿨고, 학생이 회차 음원 · 실전
@@ -16,17 +19,19 @@
 | `prisma/drafts/listening-practice-set-tables.sql` | 표 초안 셋 — 세트 · 판 · 그림(§2). 미적용 |
 | `src/lib/english/listening/practice/setStore.ts` | 운영 `PracticeCatalog`(`createStoredPracticeCatalog` — 지금 판 · 옛 판 · 원본 스위치 · 판 기억) · 판 넣기(`putPracticeSetVersion`) · 그림 넣기/읽기 · 내용 지문 |
 | `src/lib/english/listening/practice/mediaMap.ts` | 판의 `media` 칸 꼴(음원 자산 · 실전 구간 · 그림 지문) · 실전 구간을 MP3 프레임 경계로 재는 함수 · PNG 크기 읽기 |
-| `src/lib/english/listening/practice/media.ts` | 학생 음원 · 그림 판정(§4) — 회차 음원 전체 · 실전 지금 문항 구간 · 그림 |
-| `src/lib/english/listening/practice/mediaHttp.ts` · `mediaPaths.ts` | 경로 나누기 · 화면이 쓸 주소 함수(아무것도 import 하지 않아 화면이 불러도 된다) |
-| `src/lib/english/listening/practice/media.server.ts` | 운영 연결 — 기존 `createListeningMediaService` + 비공개 Storage. 허락은 «운반 세트의 이 자산 하나»뿐 |
+| `src/lib/english/listening/practice/media.ts` | 학생 음원 · 그림 판정(§4) — 회차 음원 전체 · 실전 지금 문항 구간 · 그림. 교사 미리 듣기(§4.1 — `preview*`) |
+| `src/lib/english/listening/practice/mediaHttp.ts` · `mediaPaths.ts` | 경로 나누기(학생 · 교사) · 화면이 쓸 주소 함수 `practiceMediaPaths` · `practicePreviewPaths`(아무것도 import 하지 않아 화면이 불러도 된다) |
+| `src/lib/english/listening/practice/media.server.ts` | 운영 연결 — 기존 `createListeningMediaService` + 비공개 Storage. 허락은 «운반 세트의 이 자산 하나»뿐 · 교사 판정은 기존 `prismaPracticeAccess.teacher` |
 | `src/app/api/english/learn/listening/practice/media/[...path]/route.ts` | 학생 라우트(GET · HEAD) — 영어 울타리 안 · `withErrorLog` |
+| `src/app/api/english/listening/practice/preview/[...path]/route.ts` | 교사 미리 듣기 라우트(GET · HEAD · 2차) — `auth()` · `withErrorLog`. 옆 `practice/[[...path]]` 보다 정적 자리가 먼저 |
+| `src/lib/accountRouteAccess.ts` | 교사 관문에 한 규칙(2차) — 미리 듣기 넷은 영어듣기 메뉴 · 읽기만 |
 | `src/lib/english/listening/practice/setImport.ts` · `.server.ts` | 싣기의 속(계획 · 쓰기) · 운영 자리(운반 세트 · 음원 자산 올리기 — 32MB 넘으면 조각) |
 | `scripts/listening-practice/load-practice-sets.mts` | CLI — 기본은 계획만 · `--against-db` 는 읽기만 · `--apply --owner <id>` 만 쓴다 |
 | `src/lib/studentRouteAccess.ts` | 학생 관문에 세 줄(회차 음원 · 실전 구간 · 그림 `/**`) |
 | `runtime.server.ts` | 한 줄 바꿈 — `catalog: unavailablePracticeCatalog` → 표 목록(`practiceCatalog` 를 내보낸다) |
 
-시험: `listeningPracticeSetStore.test.ts`(11) · `listeningPracticeSetImport.test.ts`(9) · `listeningPracticeMedia.test.ts`(8) — 새로 28건.
-관문 시험 둘(`studentRouteAccess` · `listeningPracticeRouteAccess`)에 새 줄 · 영어 울타리 허용 목록에 초안 SQL 한 줄(§5).
+시험: `listeningPracticeSetStore.test.ts`(11) · `listeningPracticeSetImport.test.ts`(9) · `listeningPracticeMedia.test.ts`(12 — 2차에 교사 4) — 새로 32건.
+관문 시험 둘(`studentRouteAccess` · `listeningPracticeRouteAccess`)에 새 줄(2차에 교사 미리 듣기 줄) · 영어 울타리 허용 목록에 초안 SQL 한 줄(§5).
 
 ## 2. 표 초안
 
@@ -71,6 +76,7 @@ document = {id, ownerId, branchId: null, practiceMediaCarrier: {decision: "D-166
 구간 안의 자리로 읽는다(206 · 416 `bytes */구간길이`).
 
 견준 다른 길과 버린 까닭:
+
 - **기존 PCM 자르기(`clip.ts` · `mp3Clip.ts` · `sampleClip.ts`)** — WAV 로 나온다. 1분에 약 10MB 라 실전 한 번에 회차 MP3(약 1MB/분)의
   열 배를 내보내고, 미리 만들어 두면 96세트 × 20문항이 20GB 남짓이다. 학생 폰 망에 무겁다.
 - **한 번 쓰는 서명 주소** — 표가 하나 더 들고(발급 · 사용 기록), 브라우저 `<audio>` 는 한 재생에도 범위 요청을 여러 번 보낸다 — «한 번»을
@@ -96,7 +102,18 @@ PNG 만 받는다(서명 · IHDR 크기가 세트의 width · height 와 같아�
 ### 3.4 원본 스위치 — 싣기와 읽기 둘 다
 
 `ENGLISH_LISTENING_NATIONAL_IMPORT=on` 이 아니면 싣기 도구가 원본 폴더를 계획에서부터 거절하고(`NATIONAL_IMPORT_OFF`), 운영 목록도 원본을
-목록 · `get` · 음원 · 그림에서 뺀다(없는 세트 — 404). 이미 실린 원본도 스위치를 끄면 학생에게서 사라진다 — §9 ①.
+목록 · `get` · 음원 · 그림에서 뺀다(없는 세트 — 404). 이미 실린 원본도 스위치를 끄면 학생에게서 사라진다 — **그대로 두기로 정해졌다**(§9 ① —
+권리 확인 전 상태를 지킨다). 교사 미리 듣기도 같은 목록을 읽어 원본은 스위치 뒤에 있다.
+
+### 3.5 사람 확인을 마친 회차만 싣는다(2차 — §9 ②)
+
+listen-core(검토 F1)가 확인 목록이 빈 회차만 `set.json` 으로 쓰고, 남은 회차는 `set.pending.json` 으로 가른다. 싣기는 `set.json` 만 읽는다.
+
+- `set.json` 이 없고 `set.pending.json` 이 있으면 계획에 «확인 대기 N건 — 확인을 마친 뒤에 싣는다»를 찍고 `REVIEW_PENDING` 으로 거절(N 은 `review.json` 의 확인 목록 수).
+- `set.json` 인데 `review.json` 의 확인 목록이 남아 있으면(두 갈래가 어긋난 상태) `REVIEW_LEFT` 로 거절.
+- 1차의 `--allow-review` 손잡이는 걷었다 — 넘기는 길이 없다. 쓰기(`applyPracticeImportPlan`)도 확인 수가 남은 계획을 한 번 더 거절한다.
+- 실제 자료로 계획만 돌려 봤다(2026-12-11 오후): `중2/2025-2`(pending 뿐) → «확인 대기 1건» · `REVIEW_PENDING`, `고3/2026-2`(set.json) → «사람 확인: 끝(0건)» · 통과.
+  그 시각에 `set.pending.json` 뿐인 원본 폴더는 10개였다.
 
 ## 4. 학생 권한 (`media.ts`)
 
@@ -109,18 +126,42 @@ PNG 만 받는다(서명 · IHDR 크기가 세트의 width · height 와 같아�
 숙제는 목록의 세트로만 짜이므로 «숙제가 따로 여는 세트»는 없다 — 목록에 있는 세트면 혼자 연습 · 숙제 둘 다 같은 길로 듣는다.
 화면은 `mediaPaths.ts` 의 `practiceMediaPaths` 로 주소를 짓는다(문항 보기 `view.ts` 의 `setId` · `audio.assetId` · 실전의 `examId` · `current`).
 
+### 4.1 교사 미리 듣기 (2차 — §9 ⑤ · 교사 Hi-fi 최종의 «회차» 탭)
+
+교사 Hi-fi 최종(main `docs/design/mockups/listening-practice-teacher-hifi-20261211/final-9-rounds.png`)의 «회차» 탭은 세트마다 [재생] ·
+아래 재생 줄(문항 고르기 · 시각 막대) · «대본 보기»를 쓴다. 그 셋이 읽을 길이다. 주소는 `practicePreviewPaths`.
+
+| 요청 (`/api/english/listening/practice/preview/…`) | 내 주는 것 | 여는 조건 · 거절 |
+|---|---|---|
+| `sets` | 보이는 세트 요약 — 학년 · 해 · 회 · 난이도 · 문항(번호 · 유형) + 판 · 원본/변형 · 회차 음원 길이. 학년 → 해 → 회 → 난이도 차례 | 영어듣기 메뉴 교사(기존 교사 듣기 판정 — 아니면 403) |
+| `sets/{setId}` | 계약 세트 그대로(문항 · 보기 · 정답 · 문장 영문 · 해석 · 화자 · 구간 시각) + 판 · 회차 음원 자산 · 길이 | 위 + 보이는 세트(원본은 스위치) — 아니면 404 |
+| `sets/{setId}/audio/{assetId}` | 회차 음원 전체(범위 요청 206/416 · HEAD). **실전 제한 없음** — 학생이 실전 중이어도 교사는 듣는다 | 위 + 자산이 그 판의 것 — 아니면 404 · 503(저장소 설정 없음) |
+| `sets/{setId}/images/{열쇠…}` | 그림(지문 ETag · 304) | 위 + 열쇠가 그 판의 것 — 아니면 404 |
+
+- 관문(`accountRouteAccess.ts`)은 이 넷만 영어듣기 메뉴 · 읽기만으로 연다. 쓰기 · 적지 않은 꼴(`preview` 맨 · `sets/{id}/script` 등)은 닫힌다.
+- 재생 줄의 «3/20번»은 `sets/{setId}` 의 `items[].audio.startMs · endMs` 로 화면이 회차 음원 안에서 시각을 고른다 — 문항 구간 주소는 따로 두지 않았다.
+- 🔴 **«회차» 탭의 상태 «준비됨 / 검수 대기 / 만드는 중» 셋 가운데 DB 는 «준비됨»만 안다** — 표에는 실린(확인을 마친) 세트만 있다. 검수 대기
+  (`set.pending.json`) · 만드는 중(폴더 없음 · `pending/` 그림)은 작업 폴더에만 있는 상태라 이 길로 못 준다. 화면 갈래 · 리드가 정할 일(§8 ⑧).
+- 숙제 쪽 «쓰는 숙제» 칸은 숙제 API(연습 서버 갈래)의 일이라 여기서 주지 않는다.
+
 ## 5. 시험 · 변이
 
 - 저장소(11): 판 1 → 그대로 → 판 2(옛 판 남음) · 되돌린 내용도 새 판 · 회차가 다른 같은 setId 와 같은 회차의 다른 setId 는 409 ·
   매체 지도가 어긋난 판은 쓰지 않음 · 지금 판 FK · 원본 스위치(목록 · get) · 계약을 못 지나는 판은 500 · 표 없음 503 · 그림 CHECK · RLS.
 - 싣기(9): 계획(원본 스위치 꺼짐 거절 · 음원 · 구간 · 그림 · 지문 · 구간이 그 바이트만으로 풀림 · 계획 줄에 글 없음) · ID3 머리 · `pending/` ·
   없는 그림 · 크기 다른 그림 · 다른 회차 음원(자리표 불일치) · 짧은 음원 · 폴더와 세트 불일치 · 계약 실패 · 자리표 → 실제 자산 ID ·
-  두 번 돌려도 하나(올리기 1번) · 글을 고치면 판 2(음원 다시 씀) · 끊긴 뒤 다시 돌려도 올리기 1번 · 사람 확인 남음 · 같은 ID 다른 자산.
+  두 번 돌려도 하나(올리기 1번) · 글을 고치면 판 2(음원 다시 씀) · 끊긴 뒤 다시 돌려도 올리기 1번 · 같은 ID 다른 자산 ·
+  (2차) `set.pending.json` 뿐 → «확인 대기 2건» `REVIEW_PENDING` · `set.json` 인데 목록 남음 → `REVIEW_LEFT` · 둘 다 쓰지 않음(올리기 0번) · 확인을 마치면 판 1 ·
+  손으로 확인 수를 남긴 계획은 쓰기가 한 번 더 거절.
 - 음원 · 그림(8): 실제 연습 서비스(실전 시작 · `played` · `audioEnded` · `next`) + 실제 기존 음원 길(비공개 Storage API · 가짜 fetch)로
   위 표의 거절을 모두 · 구간 바이트가 판의 구간과 같고 풀림 · 범위 요청 206/416 · 다른 세트의 자산 · 스위치 꺼진 원본 · 저장소 없음 503 ·
   그림 304 · 주소 나누기(읽기만 · `..` · 모르는 꼴).
+- 교사 미리 듣기(2차 · 4): 목록 차례 · 판 · 원본/변형 · 세트의 문장 · 해석 · 정답 · 원본 스위치를 끄면 목록 · 세트 · 음원 404 ·
+  학생이 실전 중(그 학생은 409)이어도 교사는 범위 요청 206 · 다른 세트의 자산 · 그림 404 · 교사 아닌 사람은 넷 다 403 · 주소(읽기만 405 · 모르는 꼴 404).
 - 변이 12개를 넣어 모두 잡혔다: 다른 문항 허용 · 창 없앰 · 실전 중 전체 음원 허용 · 재생 전 허용 · 원본 스위치(읽기) · 지문 견주기 ·
   원본 스위치(싣기) · 자리표 그대로 · 실전 중 그림 허용 · 남의 실전 허용 · 구간 끝 줄임 · 자산 다시 올리기.
+  2차에 8개를 더 넣어 모두 잡혔다: 교사 판정 뺌(음원 · 목록 · 그림 각각) · 미리 듣기의 자산 검사 뺌 · 관문 «읽기만» 뺌 ·
+  «확인 대기» 거절 뺌 · «set.json 인데 목록 남음» 거절 뺌 · 쓰기의 한 번 더 뺌.
 - 돌린 시험(관련만 · `--maxWorkers=2`): 연습 시험 전부 · 관문 넷 · 영어 울타리 · 오류 기록 라우트 전수 · 듣기 Storage · 메뉴 관문 — 초록.
   `npm run type-check` 초록 · 바꾼 파일 eslint 초록.
 - 영어 울타리: 초안 SQL 머리말이 운반 세트를 설명하느라 `english_listening_set` 이름을 적어 «표 이름» 검사에 걸렸다. 영어 초안의 선례
@@ -148,36 +189,39 @@ PNG 만 받는다(서명 · IHDR 크기가 세트의 width · height 와 같아�
    npx tsx --conditions=react-server scripts/listening-practice/load-practice-sets.mts --set <폴더> --apply --owner <사용자 id>
    ```
    변형부터(스위치 불필요 — 그림 열쇠가 정해진 뒤). 원본은 권리 근거 확인 → 운영(Vercel)과 싣는 셸 **둘 다** `ENGLISH_LISTENING_NATIONAL_IMPORT=on` 뒤에.
-   사람 확인이 남은 회차는 확인 뒤 `--allow-review`. 같은 명령을 다시 돌려도 하나다.
+   사람 확인이 남은 회차(`set.pending.json`)는 싣지 않는다 — 확인을 마쳐 `set.json` 이 된 뒤에 같은 명령으로. 같은 명령을 다시 돌려도 하나다.
 4. 확인: 학생 `GET …/practice/sets` 에 세트가 보이고 · 회차 음원 206 · 실전 구간이 `played` 뒤에만 열리는지.
 
 되돌림: 판 표는 지우지 않는다(옛 판이 남는다). 세트를 내리려면 세트 줄을 지우는 대신 스위치(원본) 또는 새 판으로 — 지우는 도구는 만들지 않았다.
 
 ## 8. 리드 · 다른 갈래에 (바꾸지 않고 적어 둔 것)
 
+2차 — 리드가 나눴다: ① 도구 갈래(제안대로 정함) · ② ③ 연습 서버 갈래 · ④ 이 보고서 그대로 · ⑤ 이 갈래가 만들었다(§4.1) · ⑥ 화면 갈래 · ⑦ 두 갈래가 합쳐질 때 리드. ⑧ 은 2차에 새로.
+
 1. **변형 그림 열쇠** — 지금 `pending/middle2-2026-2/low/q17-stem.png` 꼴이고 `images/` 폴더가 없다. 싣기는 `pending/` 를 거절한다.
-   제안: `listening-variant/{학년 slug}/{해-회}/{low|mid|high}/qNN-….png` · 파일은 그 세트 폴더의 `images/<마지막 이름>`(원본과 같은 관례).
+   **정함(리드 → 도구 갈래)**: `listening-variant/{학년 slug}/{해-회}/{low|mid|high}/qNN-….png` · 파일은 그 세트 폴더의 `images/<마지막 이름>`(원본과 같은 관례).
 2. **실전 · 연습 줄에 판 번호가 없다** — `english_listening_practice_run` · `_exam` 은 `set_id` 만 적는다. 판이 바뀌면 리포트가 지금 판의 정답으로
    옛 판의 답을 읽는다(문항 ID 가 같으면). 제안: 두 표에 `set_version` 칸 · 서비스가 시작할 때 적기(서비스 · 초안 바꿈이라 손대지 않았다).
    저장소는 옛 판을 읽을 수 있다(`practiceCatalog.version(setId, n)`).
 3. **`listening-practice-tables.sql` 에 RLS 가 없다** — 기존 듣기 표 · 이 초안은 RLS 를 켜고 anon · authenticated 를 걷는다. 같은 DO 블록을 넣기를 권한다.
 4. **정리 도구** — `scripts/qa/english-listening/retirement/purge-live.mts` 는 목록(manifest)에 적힌 «지운 세트»만 지운다. 운반 세트도
    `deleted_at` 이 있으니 **목록에 넣지 말 것**(넣으면 연습 음원이 함께 지워진다).
-5. **교사 미리 듣기** — 교사 화면에서 연습 음원 · 그림을 보는 길은 만들지 않았다(이 갈래 범위는 학생). 필요하면 같은 판정 위에 교사 판을 더한다.
+5. **교사 미리 듣기** — ✅ 2차에 만들었다(§4.1).
 6. **화면 갈래** — 혼자 연습 · 숙제는 `practiceMediaPaths.setAudio(setId, audio.assetId)` 를 `<audio>` 에 걸고 문항 · 문장 구간은 시각으로 고른다.
    실전은 `played` 를 보낸 **뒤** `practiceMediaPaths.examAudio(examId, current)` 를 처음부터 끝까지 튼다(실전 중 회차 음원 전체는 409).
-   그림은 `practiceMediaPaths.image(setId, key)`.
+   그림은 `practiceMediaPaths.image(setId, key)`. 교사 «회차» 탭은 `practicePreviewPaths.sets()` · `.set(setId)` · `.audio(setId, assetId)` · `.image(setId, key)`.
 7. 원본 세트의 음원 자리표 식(`sha256("d166-original-practice:audio:" + 음원 sha256)`)을 싣기 쪽에 한 번 더 적었다(`originalAudioPlaceholder`) —
    원본 다리(listen-core `originalSet.ts`)가 이 가지에 없어서다. 두 갈래가 합쳐지면 한 함수로 모은다.
+8. **(2차 · 화면 갈래 · 리드) «회차» 탭의 «검수 대기 / 만드는 중»** — DB 에는 실린 세트(«준비됨»)만 있다(§4.1). 두 상태를 화면에 보이려면
+   작업 폴더의 상태를 DB 에 적는 길(예: 싣기 도구가 «확인 대기» 회차를 세트 없이 상태 줄로만 적기)이 따로 있어야 한다. 이 갈래에서는 만들지 않았다.
 
-## 9. 원장님께 여쭐 것
+## 9. 원장님께 여쭐 것 → 2차에 정해짐(리드 — 원장님 «추천으로 진행» 위임 · 2026-12-11)
 
-1. **원본 스위치를 끄면 이미 실린 원본도 학생에게서 사라진다** — 권리 확인 전 상태를 지키려고 그렇게 했다. 이대로 좋은지.
-2. **사람 확인이 남은 회차** — 원본 9회차에 14건(첫 실측 때)이 «확인 필요»로 남아 있다. 확인을 마친 뒤에만 실을지, 표시만 하고 실을지.
-3. **실전의 «한 번»** — 지금은 «재생을 누른 뒤 문항 길이 + 5초 동안만 그 문항 소리를 받을 수 있음»이다. 그 사이 소리를 따로 저장해 두는 학생은
-   막지 못한다(웹 재생은 바이트를 내려받는다). 이 수준으로 충분한지.
-4. **들이는 계정(`--owner`)** — 음원이 그 계정의 듣기 저장소 쿼터(80GB · 8192개)를 쓴다. 96세트면 약 1.5GB · 96개다. 원장님 계정으로 할지, 따로 둘지.
-5. 교사 화면에서 연습 음원을 미리 들을 필요가 있는지(§8 ⑤).
+1. ✅ **그대로** — 원본 스위치를 끄면 이미 실린 원본도 학생(그리고 교사 미리 듣기)에게서 사라진다. 권리 확인 전 상태를 지킨다.
+2. ✅ **확인을 마친 뒤에만 싣는다** — §3.5. `set.pending.json` 은 «확인 대기 N건»으로 계획에 찍고 거절 · `--allow-review` 를 걷었다.
+3. ✅ **이 수준으로 충분** — 재생 뒤 문항 길이 + 5초. 연습이지 시험이 아니다. 한계는 feature.md §8.2 에 한 줄로 적었다.
+4. ⏳ **들이는 계정(`--owner`)** — DB 적용 때 리드가 원장님께 함께 여쭌다. 음원이 그 계정의 듣기 저장소 쿼터(80GB · 8192개)를 쓴다. 96세트면 약 1.5GB · 96개다.
+5. ✅ **교사 미리 듣기 — 필요하다** — §4.1 로 만들었다.
 
 ## 10. 한계
 

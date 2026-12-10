@@ -11,6 +11,27 @@
 export const PRACTICE_MEDIA_BASE =
   "/api/english/learn/listening/practice/media";
 
+/**
+ * 교사 미리 듣기(영어듣기 메뉴 — 교사 Hi-fi 최종의 «회차» 탭). 실전 제한은 없고 원본은 학생과 같이 스위치 뒤에 있다.
+ *  - `sets`     보이는 세트 요약(판 · 원본/변형 · 회차 음원 길이 · 문항 번호 · 유형)
+ *  - `set`      세트 하나 — 계약 세트 그대로(문항 · 보기 · 정답 · 문장 · 해석 · 문항 구간)와 회차 음원 자산 · 길이
+ *  - `audio`    회차 음원 전체(범위 요청) — 재생 줄의 문항 · 문장 구간은 화면이 시각으로 고른다
+ *  - `image`    세트의 그림
+ */
+export const PRACTICE_PREVIEW_BASE = "/api/english/listening/practice/preview";
+
+export const practicePreviewPaths = {
+  sets: () => `${PRACTICE_PREVIEW_BASE}/sets`,
+  set: (setId: string) => `${PRACTICE_PREVIEW_BASE}/sets/${setId}`,
+  audio: (setId: string, assetId: string) =>
+    `${PRACTICE_PREVIEW_BASE}/sets/${setId}/audio/${assetId}`,
+  image: (setId: string, key: string) =>
+    `${PRACTICE_PREVIEW_BASE}/sets/${setId}/images/${key
+      .split("/")
+      .map(encodeURIComponent)
+      .join("/")}`,
+};
+
 export const practiceMediaPaths = {
   setAudio: (setId: string, assetId: string) =>
     `${PRACTICE_MEDIA_BASE}/sets/${setId}/audio/${assetId}`,
