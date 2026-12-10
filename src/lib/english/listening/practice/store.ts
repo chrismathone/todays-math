@@ -1,0 +1,551 @@
+/**
+ * 듣기평가 연습 — 표 읽기 · 쓰기(D-166). 표는 미적용 초안 `prisma/drafts/listening-practice-tables.sql` 의 것이다.
+ *
+ * 🔴 모든 SQL 매개변수에 형을 적는다(`$1::uuid` · `$2::jsonb` …) — Prisma 6 은 문자열을 text 로 보낸다
+ *    (교훈 2026-11-25 «같은 SQL 을 시험했지만 드라이버가 보내는 형이 달랐다»). 시험은 PGlite 에 Prisma 의 형을 흉내 내어 돈다.
+ * 🔴 날짜 · 시각은 글자로 꺼낸다(`to_char`) — 드라이버마다 Date 로 바꾸는 방식이 달라서.
+ * 표가 없으면(42P01 · P2021 …) `PracticeUnavailableError`(503) — DB 먼저 · 코드 나중을 지키지 않은 배포가 500 이 되지 않게.
+ */
+import type { DictationResult } from "./dictation";
+import type { ExamGrade, ExamState } from "./exam";
+import { itemRecord, type ItemFlowState, type ItemRecord } from "./flow";
+import type { PlannedItem } from "./homework";
+import type { ListeningPracticeHomeworkSettings } from "@/contracts/listeningPracticeHttp.contract";
+
+export interface PracticeSql {
+  query<T extends object>(
+    sql: string,
+    values?: readonly unknown[],
+  ): Promise<T[]>;
+}
+export interface PracticeDatabase extends PracticeSql {
+  transaction<T>(run: (tx: PracticeSql) => Promise<T>): Promise<T>;
+}
+
+export class PracticeError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = "PracticeError";
+  }
+}
+export class PracticeUnavailableError extends PracticeError {
+  constructor() {
+    super(
+      503,
+      "UNAVAILABLE",
+      "듣기평가 연습 저장소가 준비되지 않았습니다. DB 적용 후 다시 이용해 주세요.",
+    );
+  }
+}
+export const practiceNotFound = () =>
+  new PracticeError(404, "NOT_FOUND", "듣기평가 연습을 찾을 수 없습니다.");
+export const practiceConflict = () =>
+  new PracticeError(
+    409,
+    "CONFLICT",
+    "다른 요청에서 바뀌었습니다. 새로고침 후 다시 시도해 주세요.",
+  );
+export const practiceInvalid = (message: string) =>
+  new PracticeError(400, "VALIDATION_ERROR", message);
+
+/** 표가 없을 때만 503 — 다른 실패를 «마이그레이션 안내»로 바꾸지 않는다 */
+export function practiceDatabaseError(error: unknown): never {
+  const e = error as { code?: string; meta?: { code?: string } };
+  if (
+    ["42P01", "42703", "P2021", "P2022"].includes(e?.code ?? "") ||
+    ["42P01", "42703"].includes(e?.meta?.code ?? "")
+  )
+    throw new PracticeUnavailableError();
+  throw error;
+}
+
+const TS = (col: string) =>
+  `to_char(${col} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`;
+const DAY = (col: string) => `to_char(${col}, 'YYYY-MM-DD')`;
+
+// ── 숙제 ────────────────────────────────────────────────────────────────
+
+export interface HomeworkRow {
+  id: string;
+  owner_id: string;
+  branch_id: string | null;
+  revision: number;
+  settings: ListeningPracticeHomeworkSettings;
+  sequence: PlannedItem[];
+  created_at: string;
+  cancelled_at: string | null;
+}
+const HOMEWORK_COLUMNS = `h.id::text AS id, h.owner_id::text AS owner_id, h.branch_id::text AS branch_id,
+  h.revision, h.settings, h.sequence, ${TS("h.created_at")} AS created_at, ${TS("h.cancelled_at")} AS cancelled_at`;
+
+/** `ownedRowsWhere` 와 같은 조건 — 서비스 관리자는 전부 · 지점 관리자는 그 지점 · 그 밖은 내 것(내 지점 또는 지점 없음) */
+export interface HomeworkScope {
+  id: string;
+  isAdmin?: boolean;
+  isSuperAdmin?: boolean;
+  branchId?: string | null;
+}
+function homeworkScope(viewer: HomeworkScope, first: number) {
+  if (viewer.isSuperAdmin === true) return { sql: "TRUE", values: [] };
+  if (viewer.isAdmin === true && viewer.branchId)
+    return { sql: `h.branch_id = $${first}::uuid`, values: [viewer.branchId] };
+  return {
+    sql: `h.owner_id = $${first}::uuid AND (h.branch_id IS NULL OR h.branch_id = $${first + 1}::uuid)`,
+    values: [viewer.id, viewer.branchId ?? null],
+  };
+}
+
+export async function insertHomework(
+  tx: PracticeSql,
+  row: {
+    id: string;
+    ownerId: string;
+    branchId: string | null;
+    settings: ListeningPracticeHomeworkSettings;
+    sequence: PlannedItem[];
+    now: string;
+    targets: { studentId: string; classId: string | null }[];
+  },
+) {
+  await tx.query(
+    `INSERT INTO english_listening_practice_homework
+       (id, owner_id, branch_id, settings, sequence, start_date, end_date, created_at)
+     VALUES ($1::uuid, $2::uuid, $3::uuid, $4::jsonb, $5::jsonb, $6::date, $7::date, $8::timestamptz)
+     RETURNING id::text AS id`,
+    [
+      row.id,
+      row.ownerId,
+      row.branchId,
+      JSON.stringify(row.settings),
+      JSON.stringify(row.sequence),
+      row.settings.startDate,
+      row.settings.endDate,
+      row.now,
+    ],
+  );
+  for (const t of row.targets)
+    await tx.query(
+      `INSERT INTO english_listening_practice_homework_target (homework_id, student_id, class_id)
+       VALUES ($1::uuid, $2::uuid, $3::uuid) RETURNING student_id::text AS student_id`,
+      [row.id, t.studentId, t.classId],
+    );
+}
+
+export async function listHomeworks(
+  tx: PracticeSql,
+  viewer: HomeworkScope,
+): Promise<HomeworkRow[]> {
+  const scope = homeworkScope(viewer, 1);
+  return tx.query<HomeworkRow>(
+    `SELECT ${HOMEWORK_COLUMNS} FROM english_listening_practice_homework h
+     WHERE ${scope.sql} ORDER BY h.created_at DESC, h.id LIMIT 200`,
+    scope.values,
+  );
+}
+
+export async function findHomework(
+  tx: PracticeSql,
+  id: string,
+  lock = false,
+): Promise<HomeworkRow | null> {
+  const rows = await tx.query<HomeworkRow>(
+    `SELECT ${HOMEWORK_COLUMNS} FROM english_listening_practice_homework h
+     WHERE h.id = $1::uuid${lock ? " FOR UPDATE" : ""}`,
+    [id],
+  );
+  return rows[0] ?? null;
+}
+
+export async function cancelHomework(
+  tx: PracticeSql,
+  id: string,
+  revision: number,
+  now: string,
+): Promise<boolean> {
+  const rows = await tx.query<{ id: string }>(
+    `UPDATE english_listening_practice_homework
+     SET cancelled_at = $3::timestamptz, revision = revision + 1
+     WHERE id = $1::uuid AND revision = $2::int AND cancelled_at IS NULL
+     RETURNING id::text AS id`,
+    [id, revision, now],
+  );
+  return rows.length === 1;
+}
+
+export interface TargetRow {
+  student_id: string;
+  class_id: string | null;
+}
+export async function homeworkTargets(
+  tx: PracticeSql,
+  homeworkId: string,
+): Promise<TargetRow[]> {
+  return tx.query<TargetRow>(
+    `SELECT student_id::text AS student_id, class_id::text AS class_id
+     FROM english_listening_practice_homework_target
+     WHERE homework_id = $1::uuid AND revoked_at IS NULL ORDER BY student_id`,
+    [homeworkId],
+  );
+}
+
+/** 학생에게 걸린 숙제 중 그날이 기간 안인 것 */
+export async function studentHomeworks(
+  tx: PracticeSql,
+  studentId: string,
+  date: string,
+): Promise<HomeworkRow[]> {
+  return tx.query<HomeworkRow>(
+    `SELECT ${HOMEWORK_COLUMNS} FROM english_listening_practice_homework h
+     JOIN english_listening_practice_homework_target t ON t.homework_id = h.id
+     WHERE t.student_id = $1::uuid AND t.revoked_at IS NULL AND h.cancelled_at IS NULL
+       AND h.start_date <= $2::date AND h.end_date >= $2::date
+     ORDER BY h.created_at, h.id`,
+    [studentId, date],
+  );
+}
+
+export async function isHomeworkTarget(
+  tx: PracticeSql,
+  homeworkId: string,
+  studentId: string,
+): Promise<boolean> {
+  const rows = await tx.query<{ ok: number }>(
+    `SELECT 1::int AS ok FROM english_listening_practice_homework_target
+     WHERE homework_id = $1::uuid AND student_id = $2::uuid AND revoked_at IS NULL`,
+    [homeworkId, studentId],
+  );
+  return rows.length === 1;
+}
+
+// ── 문항 한 판 ─────────────────────────────────────────────────────────
+
+export interface RunRow {
+  id: string;
+  student_id: string;
+  homework_id: string | null;
+  homework_date: string | null;
+  set_id: string;
+  item_id: string;
+  revision: number;
+  state: ItemFlowState;
+  dictation_result: DictationResult | null;
+  started_at: string;
+  finished_at: string | null;
+}
+const RUN_COLUMNS = `r.id::text AS id, r.student_id::text AS student_id, r.homework_id::text AS homework_id,
+  ${DAY("r.homework_date")} AS homework_date, r.set_id::text AS set_id, r.item_id::text AS item_id,
+  r.revision, r.state, r.dictation_result, ${TS("r.started_at")} AS started_at, ${TS("r.finished_at")} AS finished_at`;
+
+/** 상태에서 기록 칸을 뽑는다 — 표 칸은 언제나 상태와 같다 */
+function recordValues(state: ItemFlowState) {
+  const r = itemRecord(state);
+  return [
+    state.phase,
+    r.firstTryCorrect,
+    r.wrongCount,
+    r.sentencePlays,
+    r.translationUsed,
+    r.dictationForm,
+    r.dictationScore,
+    r.dictationPassed,
+    r.dictationAttempts,
+    r.elapsedMs,
+    state.finishedAt,
+  ];
+}
+
+export async function insertRun(
+  tx: PracticeSql,
+  row: {
+    id: string;
+    studentId: string;
+    ownerId: string;
+    branchId: string | null;
+    homeworkId: string | null;
+    homeworkDate: string | null;
+    setId: string;
+    itemId: string;
+    state: ItemFlowState;
+  },
+): Promise<RunRow | null> {
+  const rows = await tx.query<RunRow>(
+    `INSERT INTO english_listening_practice_run AS r
+       (id, student_id, owner_id, branch_id, homework_id, homework_date, set_id, item_id, state,
+        phase, first_try_correct, wrong_count, sentence_plays, translation_used, dictation_form,
+        dictation_score, dictation_passed, dictation_attempts, elapsed_ms, finished_at, started_at)
+     VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::date, $7::uuid, $8::uuid, $9::jsonb,
+        $10::varchar, $11::boolean, $12::int, $13::int, $14::boolean, $15::varchar,
+        $16::int, $17::boolean, $18::int, $19::int, $20::timestamptz, $21::timestamptz)
+     ON CONFLICT DO NOTHING
+     RETURNING ${RUN_COLUMNS}`,
+    [
+      row.id,
+      row.studentId,
+      row.ownerId,
+      row.branchId,
+      row.homeworkId,
+      row.homeworkDate,
+      row.setId,
+      row.itemId,
+      JSON.stringify(row.state),
+      ...recordValues(row.state),
+      row.state.startedAt,
+    ],
+  );
+  return rows[0] ?? null;
+}
+
+export async function findRun(
+  tx: PracticeSql,
+  id: string,
+): Promise<RunRow | null> {
+  const rows = await tx.query<RunRow>(
+    `SELECT ${RUN_COLUMNS} FROM english_listening_practice_run r WHERE r.id = $1::uuid`,
+    [id],
+  );
+  return rows[0] ?? null;
+}
+
+/** 숙제 그날 그 문항의 판(있으면 하나) · 혼자 연습의 열린 판 */
+export async function findRunByKey(
+  tx: PracticeSql,
+  key: {
+    studentId: string;
+    itemId: string;
+    homeworkId: string | null;
+    homeworkDate: string | null;
+  },
+): Promise<RunRow | null> {
+  const rows = key.homeworkId
+    ? await tx.query<RunRow>(
+        `SELECT ${RUN_COLUMNS} FROM english_listening_practice_run r
+         WHERE r.homework_id = $1::uuid AND r.homework_date = $2::date
+           AND r.student_id = $3::uuid AND r.item_id = $4::uuid`,
+        [key.homeworkId, key.homeworkDate, key.studentId, key.itemId],
+      )
+    : await tx.query<RunRow>(
+        `SELECT ${RUN_COLUMNS} FROM english_listening_practice_run r
+         WHERE r.homework_id IS NULL AND r.finished_at IS NULL
+           AND r.student_id = $1::uuid AND r.item_id = $2::uuid`,
+        [key.studentId, key.itemId],
+      );
+  return rows[0] ?? null;
+}
+
+/** 판 하나를 고쳐 쓴다 — 판 번호가 다르면 false(다른 요청이 먼저 바꿨다) */
+export async function updateRun(
+  tx: PracticeSql,
+  id: string,
+  revision: number,
+  state: ItemFlowState,
+  dictationResult: DictationResult | null,
+): Promise<RunRow | null> {
+  const rows = await tx.query<RunRow>(
+    `UPDATE english_listening_practice_run AS r SET
+       revision = r.revision + 1, state = $3::jsonb, dictation_result = $4::jsonb,
+       phase = $5::varchar, first_try_correct = $6::boolean, wrong_count = $7::int,
+       sentence_plays = $8::int, translation_used = $9::boolean, dictation_form = $10::varchar,
+       dictation_score = $11::int, dictation_passed = $12::boolean, dictation_attempts = $13::int,
+       elapsed_ms = $14::int, finished_at = $15::timestamptz
+     WHERE r.id = $1::uuid AND r.revision = $2::int
+     RETURNING ${RUN_COLUMNS}`,
+    [
+      id,
+      revision,
+      JSON.stringify(state),
+      dictationResult ? JSON.stringify(dictationResult) : null,
+      ...recordValues(state),
+    ],
+  );
+  return rows[0] ?? null;
+}
+
+export interface RunRecordRow {
+  student_id: string;
+  homework_date: string | null;
+  set_id: string;
+  item_id: string;
+  started_at: string;
+  record: ItemRecord;
+}
+interface RawRecordRow {
+  student_id: string;
+  homework_date: string | null;
+  set_id: string;
+  item_id: string;
+  started_at: string;
+  phase: string;
+  first_try_correct: boolean | null;
+  wrong_count: number;
+  sentence_plays: number;
+  translation_used: boolean;
+  dictation_form: "basic" | "advanced" | null;
+  dictation_score: number | null;
+  dictation_passed: boolean | null;
+  dictation_attempts: number;
+  elapsed_ms: number | null;
+}
+const RECORD_COLUMNS = `r.student_id::text AS student_id, ${DAY("r.homework_date")} AS homework_date,
+  r.set_id::text AS set_id, r.item_id::text AS item_id, ${TS("r.started_at")} AS started_at, r.phase,
+  r.first_try_correct, r.wrong_count, r.sentence_plays, r.translation_used, r.dictation_form,
+  r.dictation_score, r.dictation_passed, r.dictation_attempts, r.elapsed_ms`;
+const toRecord = (r: RawRecordRow): RunRecordRow => ({
+  student_id: r.student_id,
+  homework_date: r.homework_date,
+  set_id: r.set_id,
+  item_id: r.item_id,
+  started_at: r.started_at,
+  record: {
+    done: r.phase === "done",
+    firstTryCorrect: r.first_try_correct,
+    wrongCount: Number(r.wrong_count),
+    sentencePlays: Number(r.sentence_plays),
+    translationUsed: r.translation_used,
+    dictationForm: r.dictation_form,
+    dictationScore:
+      r.dictation_score === null ? null : Number(r.dictation_score),
+    dictationPassed: r.dictation_passed,
+    dictationAttempts: Number(r.dictation_attempts),
+    elapsedMs: r.elapsed_ms === null ? null : Number(r.elapsed_ms),
+  },
+});
+
+/** 숙제 한 벌의 기간 안 기록(검사표) */
+export async function homeworkRunRecords(
+  tx: PracticeSql,
+  homeworkId: string,
+  from: string,
+  to: string,
+): Promise<RunRecordRow[]> {
+  const rows = await tx.query<RawRecordRow>(
+    `SELECT ${RECORD_COLUMNS} FROM english_listening_practice_run r
+     WHERE r.homework_id = $1::uuid AND r.homework_date BETWEEN $2::date AND $3::date`,
+    [homeworkId, from, to],
+  );
+  return rows.map(toRecord);
+}
+
+/** 학생 한 명 · 회차 하나의 모든 판(혼자 연습 + 숙제) */
+export async function studentSetRunRecords(
+  tx: PracticeSql,
+  studentId: string,
+  setId: string,
+): Promise<RunRecordRow[]> {
+  const rows = await tx.query<RawRecordRow>(
+    `SELECT ${RECORD_COLUMNS} FROM english_listening_practice_run r
+     WHERE r.student_id = $1::uuid AND r.set_id = $2::uuid ORDER BY r.started_at, r.id`,
+    [studentId, setId],
+  );
+  return rows.map(toRecord);
+}
+
+// ── 실전 한 판 ─────────────────────────────────────────────────────────
+
+export interface ExamRow {
+  id: string;
+  student_id: string;
+  set_id: string;
+  revision: number;
+  state: ExamState;
+  grade: ExamGrade | null;
+  started_at: string;
+  finished_at: string | null;
+}
+const EXAM_COLUMNS = `e.id::text AS id, e.student_id::text AS student_id, e.set_id::text AS set_id,
+  e.revision, e.state, e.grade, ${TS("e.started_at")} AS started_at, ${TS("e.finished_at")} AS finished_at`;
+
+export async function insertExam(
+  tx: PracticeSql,
+  row: {
+    id: string;
+    studentId: string;
+    ownerId: string;
+    branchId: string | null;
+    setId: string;
+    state: ExamState;
+  },
+): Promise<ExamRow | null> {
+  const rows = await tx.query<ExamRow>(
+    `INSERT INTO english_listening_practice_exam AS e
+       (id, student_id, owner_id, branch_id, set_id, state, started_at)
+     VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::jsonb, $7::timestamptz)
+     ON CONFLICT DO NOTHING
+     RETURNING ${EXAM_COLUMNS}`,
+    [
+      row.id,
+      row.studentId,
+      row.ownerId,
+      row.branchId,
+      row.setId,
+      JSON.stringify(row.state),
+      row.state.startedAt,
+    ],
+  );
+  return rows[0] ?? null;
+}
+
+export async function findExam(
+  tx: PracticeSql,
+  id: string,
+): Promise<ExamRow | null> {
+  const rows = await tx.query<ExamRow>(
+    `SELECT ${EXAM_COLUMNS} FROM english_listening_practice_exam e WHERE e.id = $1::uuid`,
+    [id],
+  );
+  return rows[0] ?? null;
+}
+
+export async function openExam(
+  tx: PracticeSql,
+  studentId: string,
+): Promise<ExamRow | null> {
+  const rows = await tx.query<ExamRow>(
+    `SELECT ${EXAM_COLUMNS} FROM english_listening_practice_exam e
+     WHERE e.student_id = $1::uuid AND e.finished_at IS NULL`,
+    [studentId],
+  );
+  return rows[0] ?? null;
+}
+
+export async function updateExam(
+  tx: PracticeSql,
+  id: string,
+  revision: number,
+  state: ExamState,
+  grade: ExamGrade | null,
+): Promise<ExamRow | null> {
+  const rows = await tx.query<ExamRow>(
+    `UPDATE english_listening_practice_exam AS e SET
+       revision = e.revision + 1, state = $3::jsonb, grade = $4::jsonb,
+       score = $5::int, correct = $6::int, total = $7::int, finished_at = $8::timestamptz
+     WHERE e.id = $1::uuid AND e.revision = $2::int
+     RETURNING ${EXAM_COLUMNS}`,
+    [
+      id,
+      revision,
+      JSON.stringify(state),
+      grade ? JSON.stringify(grade) : null,
+      grade?.score ?? null,
+      grade?.correct ?? null,
+      grade?.total ?? null,
+      state.finishedAt,
+    ],
+  );
+  return rows[0] ?? null;
+}
+
+export async function studentSetExams(
+  tx: PracticeSql,
+  studentId: string,
+  setId: string,
+): Promise<ExamRow[]> {
+  return tx.query<ExamRow>(
+    `SELECT ${EXAM_COLUMNS} FROM english_listening_practice_exam e
+     WHERE e.student_id = $1::uuid AND e.set_id = $2::uuid ORDER BY e.started_at, e.id`,
+    [studentId, setId],
+  );
+}

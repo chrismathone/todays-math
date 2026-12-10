@@ -1,0 +1,234 @@
+// @vitest-environment node
+import { describe, expect, it } from "vitest";
+import {
+  advanceItem,
+  itemRecord,
+  startItem,
+  type ItemFlowPolicy,
+  type ItemFlowState,
+  type ItemFlowEvent,
+} from "@/lib/english/listening/practice/flow";
+
+const policy = (over: Partial<ItemFlowPolicy> = {}): ItemFlowPolicy => ({
+  dictationScope: "all",
+  dictationForm: null,
+  passMark: 70,
+  retryBelowPass: false,
+  ...over,
+});
+const T0 = "2026-12-10T10:00:00.000Z";
+const at = (s: number) => new Date(Date.parse(T0) + s * 1000).toISOString();
+const start = (p = policy()) =>
+  startItem({ sentenceCount: 3, choiceCount: 5, answer: 2 }, p, T0);
+
+function run(state: ItemFlowState, events: [ItemFlowEvent, number][]) {
+  for (const [event, s] of events) {
+    const next = advanceItem(state, event, at(s));
+    if (!next.ok) throw new Error(`${event.type}: ${next.code}`);
+    state = next.state;
+  }
+  return state;
+}
+const hearAll = (s: number): [ItemFlowEvent, number][] => [
+  [{ type: "heard", sentence: 0 }, s],
+  [{ type: "heard", sentence: 1 }, s + 1],
+  [{ type: "heard", sentence: 2 }, s + 2],
+];
+
+describe("한 문항의 흐름 — 서버가 차례를 지킨다", () => {
+  it("듣기 → 문제 → 맞으면 받아쓰기 → 끝", () => {
+    let s = run(start(), [
+      [{ type: "listened" }, 30],
+      [{ type: "answer", choice: 2 }, 40],
+    ]);
+    expect(s.phase).toBe("dictation");
+    expect(s.firstTryCorrect).toBe(true);
+    s = run(s, [
+      [{ type: "chooseDictation", form: "basic" }, 41],
+      [{ type: "dictated", form: "basic", score: 80 }, 90],
+    ]);
+    expect(s.phase).toBe("done");
+    expect(itemRecord(s)).toMatchObject({
+      firstTryCorrect: true,
+      wrongCount: 0,
+      sentencePlays: 0,
+      translationUsed: false,
+      dictationForm: "basic",
+      dictationScore: 80,
+      dictationPassed: true,
+      elapsedMs: 90_000,
+    });
+  });
+
+  it("건너뛰기는 거절 — 듣기 전에 답 · 문제에서 받아쓰기 · 끝난 뒤 다시 답", () => {
+    const s = start();
+    expect(advanceItem(s, { type: "answer", choice: 2 }, at(1))).toMatchObject({
+      ok: false,
+      code: "OUT_OF_ORDER",
+    });
+    const q = run(s, [[{ type: "listened" }, 30]]);
+    expect(
+      advanceItem(q, { type: "dictated", form: "basic", score: 100 }, at(31)),
+    ).toMatchObject({ ok: false, code: "OUT_OF_ORDER" });
+    expect(advanceItem(q, { type: "retry" }, at(31))).toMatchObject({
+      ok: false,
+      code: "OUT_OF_ORDER",
+    });
+    const done = run(start(policy({ dictationScope: "none" })), [
+      [{ type: "listened" }, 30],
+      [{ type: "answer", choice: 2 }, 40],
+    ]);
+    expect(done.phase).toBe("done");
+    expect(
+      advanceItem(done, { type: "answer", choice: 2 }, at(50)),
+    ).toMatchObject({ ok: false, code: "OUT_OF_ORDER" });
+  });
+
+  it("없는 보기 · 없는 문장은 잘못된 요청", () => {
+    const q = run(start(), [[{ type: "listened" }, 30]]);
+    expect(advanceItem(q, { type: "answer", choice: 6 }, at(31))).toMatchObject(
+      { ok: false, code: "INVALID" },
+    );
+    const p = run(q, [[{ type: "answer", choice: 1 }, 32]]);
+    expect(
+      advanceItem(p, { type: "heard", sentence: 3 }, at(33)),
+    ).toMatchObject({ ok: false, code: "INVALID" });
+  });
+
+  it("틀리면 문장별 다시 듣기 — 모든 문장을 다 들어야 문제로 돌아간다", () => {
+    let s = run(start(), [
+      [{ type: "listened" }, 30],
+      [{ type: "answer", choice: 1 }, 40],
+    ]);
+    expect(s.phase).toBe("practice");
+    expect(s.practice).toMatchObject({ round: 1, heard: [] });
+    s = run(s, [
+      [{ type: "heard", sentence: 0 }, 41],
+      [{ type: "heard", sentence: 0 }, 42],
+      [{ type: "heard", sentence: 2 }, 43],
+    ]);
+    expect(advanceItem(s, { type: "retry" }, at(44))).toMatchObject({
+      ok: false,
+      code: "NOT_ALL_HEARD",
+    });
+    s = run(s, [
+      [{ type: "heard", sentence: 1 }, 45],
+      [{ type: "retry" }, 46],
+    ]);
+    expect(s.phase).toBe("question");
+    expect(s.sentencePlays).toBe(4);
+  });
+
+  it("첫 다시 듣기는 영문만 — 두 번째로 틀려야 해석을 켤 수 있다", () => {
+    let s = run(start(), [
+      [{ type: "listened" }, 30],
+      [{ type: "answer", choice: 1 }, 40],
+    ]);
+    expect(
+      advanceItem(s, { type: "translation", on: true }, at(41)),
+    ).toMatchObject({ ok: false, code: "TRANSLATION_LOCKED" });
+    s = run(s, [
+      ...hearAll(41),
+      [{ type: "retry" }, 45],
+      [{ type: "answer", choice: 3 }, 50],
+    ]);
+    expect(s.practice).toMatchObject({
+      round: 2,
+      heard: [],
+      translationOn: false,
+    });
+    s = run(s, [[{ type: "translation", on: true }, 51]]);
+    expect(s.practice?.translationOn).toBe(true);
+    expect(s.translationUsed).toBe(true);
+  });
+
+  it("맞힐 때까지 되풀이 — 틀린 횟수 · 처음에 못 맞힘 · 고른 답의 차례가 남는다", () => {
+    const s = run(start(policy({ dictationScope: "none" })), [
+      [{ type: "listened" }, 30],
+      [{ type: "answer", choice: 1 }, 40],
+      ...hearAll(41),
+      [{ type: "retry" }, 45],
+      [{ type: "answer", choice: 4 }, 50],
+      ...hearAll(51),
+      [{ type: "retry" }, 55],
+      [{ type: "answer", choice: 2 }, 60],
+    ]);
+    expect(s.phase).toBe("done");
+    expect(s.answers).toEqual([1, 4, 2]);
+    expect(itemRecord(s)).toMatchObject({
+      firstTryCorrect: false,
+      wrongCount: 2,
+      sentencePlays: 6,
+      dictationForm: null,
+      dictationScore: null,
+    });
+  });
+
+  it("받아쓰기 범위 «틀린 것만» — 한 번에 맞히면 받아쓰기 없이 끝", () => {
+    const once = run(start(policy({ dictationScope: "wrongOnly" })), [
+      [{ type: "listened" }, 30],
+      [{ type: "answer", choice: 2 }, 40],
+    ]);
+    expect(once.phase).toBe("done");
+    const wrong = run(start(policy({ dictationScope: "wrongOnly" })), [
+      [{ type: "listened" }, 30],
+      [{ type: "answer", choice: 5 }, 40],
+      ...hearAll(41),
+      [{ type: "retry" }, 45],
+      [{ type: "answer", choice: 2 }, 50],
+    ]);
+    expect(wrong.phase).toBe("dictation");
+  });
+
+  it("받아쓰기 형 — 숙제가 정했으면 그 형만 · 안 정했으면 학생이 먼저 고른다", () => {
+    const fixed = run(start(policy({ dictationForm: "advanced" })), [
+      [{ type: "listened" }, 30],
+      [{ type: "answer", choice: 2 }, 40],
+    ]);
+    expect(fixed.dictation.form).toBe("advanced");
+    expect(
+      advanceItem(fixed, { type: "chooseDictation", form: "basic" }, at(41)),
+    ).toMatchObject({ ok: false, code: "OUT_OF_ORDER" });
+    expect(
+      advanceItem(
+        fixed,
+        { type: "dictated", form: "basic", score: 100 },
+        at(41),
+      ),
+    ).toMatchObject({ ok: false, code: "INVALID" });
+    const free = run(start(), [
+      [{ type: "listened" }, 30],
+      [{ type: "answer", choice: 2 }, 40],
+    ]);
+    expect(
+      advanceItem(
+        free,
+        { type: "dictated", form: "basic", score: 100 },
+        at(41),
+      ),
+    ).toMatchObject({ ok: false, code: "OUT_OF_ORDER" });
+  });
+
+  it("합격선 미달이면 다시 — «미달이면 다시»가 켜졌을 때만", () => {
+    const base = (p: ItemFlowPolicy) =>
+      run(start(p), [
+        [{ type: "listened" }, 30],
+        [{ type: "answer", choice: 2 }, 40],
+        [{ type: "chooseDictation", form: "basic" }, 41],
+        [{ type: "dictated", form: "basic", score: 50 }, 60],
+      ]);
+    expect(base(policy()).phase).toBe("done");
+    const again = base(policy({ retryBelowPass: true }));
+    expect(again.phase).toBe("dictation");
+    expect(again.dictation.form).toBe("basic");
+    const passed = run(again, [
+      [{ type: "dictated", form: "basic", score: 90 }, 90],
+    ]);
+    expect(passed.phase).toBe("done");
+    expect(itemRecord(passed)).toMatchObject({
+      dictationScore: 90,
+      dictationPassed: true,
+      dictationAttempts: 2,
+    });
+  });
+});

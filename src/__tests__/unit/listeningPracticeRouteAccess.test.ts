@@ -1,0 +1,74 @@
+// @vitest-environment node
+/**
+ * 듣기평가 연습(D-166)의 경로가 **실제 관문**에 적혀 있는가 — 라우트 시험만으로는 관문의 빠진 줄을 못 본다
+ * (교훈 2026-10-20 «학생의 알겠어요가 운영에서 403»). 학생 · 교사 · 메뉴 세 관문을 같이 잰다.
+ */
+import { describe, expect, it } from "vitest";
+import { englishRouteAllowed } from "@/lib/accountRouteAccess";
+import { studentGateFor } from "@/lib/studentRouteAccess";
+import {
+  studentOptionalMenuAllowed,
+  studentOptionalMenuForPath,
+} from "@/lib/learn/studentLearningMenuPolicy";
+
+const ID = "eb4a3b82-1de6-4e2c-96a1-3d8830226ef9";
+const STUDENT = [
+  ["GET", "/api/english/learn/listening/practice/sets"],
+  ["GET", "/api/english/learn/listening/practice/today"],
+  ["POST", "/api/english/learn/listening/practice/runs"],
+  ["GET", `/api/english/learn/listening/practice/runs/${ID}`],
+  ["POST", `/api/english/learn/listening/practice/runs/${ID}/events`],
+  ["POST", "/api/english/learn/listening/practice/exams"],
+  ["GET", `/api/english/learn/listening/practice/exams/${ID}`],
+  ["POST", `/api/english/learn/listening/practice/exams/${ID}/events`],
+] as const;
+const TEACHER = [
+  ["GET", "/api/english/listening/practice/homeworks"],
+  ["POST", "/api/english/listening/practice/homeworks"],
+  ["GET", `/api/english/listening/practice/homeworks/${ID}`],
+  ["POST", `/api/english/listening/practice/homeworks/${ID}/cancel`],
+  ["GET", `/api/english/listening/practice/homeworks/${ID}/plan`],
+  ["GET", `/api/english/listening/practice/homeworks/${ID}/check`],
+  ["GET", `/api/english/listening/practice/students/${ID}/sets/${ID}/report`],
+] as const;
+
+describe("듣기평가 연습의 관문", () => {
+  it("학생 — 첫 비밀번호를 바꾼 학생에게 연습 경로가 열리고, 영어듣기 메뉴를 따른다", () => {
+    for (const [method, path] of STUDENT) {
+      expect(studentGateFor(false, method, path).kind, path).toBe("allow");
+      expect(studentGateFor(true, method, path).kind, path).toBe("forbidden");
+      expect(studentOptionalMenuForPath(path), path).toBe("english-listening");
+      expect(studentOptionalMenuAllowed([], path), path).toBe(false);
+    }
+    // 적지 않은 방법은 닫힌다
+    expect(
+      studentGateFor(
+        false,
+        "DELETE",
+        `/api/english/learn/listening/practice/runs/${ID}`,
+      ).kind,
+    ).toBe("forbidden");
+  });
+
+  it("교사 — 영어듣기 메뉴에만 · 학생에게는 닫힘", () => {
+    for (const [method, path] of TEACHER) {
+      expect(
+        englishRouteAllowed(["english-listening"], method, path),
+        path,
+      ).toBe(true);
+      expect(englishRouteAllowed(["english-bank"], method, path), path).toBe(
+        false,
+      );
+      expect(studentGateFor(false, method, path).kind, path).toBe("forbidden");
+    }
+    for (const [method, path] of [
+      ["DELETE", `/api/english/listening/practice/homeworks/${ID}`],
+      ["POST", `/api/english/listening/practice/homeworks/${ID}/check`],
+      ["GET", "/api/english/listening/practice/admin"],
+    ])
+      expect(
+        englishRouteAllowed(["english-listening"], method, path),
+        path,
+      ).toBe(false);
+  });
+});
