@@ -13,3 +13,23 @@ The bank lists owned material, and shared provenance checks block retired extern
 Retained verification receipts contain aggregate counts only. Private corpus packets, source coverage receipts, scoped deletion manifests and temporary source inspection files are disposable inputs and are removed after verification. Source-dependent reproduction is deliberately unavailable afterward; the aggregate loader, deterministic blueprint builder and synthetic tests operate independently of original material.
 
 This records removal from the current service and audited work folders. Git history and service-managed backup retention are outside this disposal operation.
+
+## 2026-12-10 — D-166: 범위를 좁혀 다시 들인다
+
+원장님 결정(D-166, 2026-12-10)에 따라, 오늘의 영어 «듣기평가 연습»에 쓸 원본을 다시 들인다. 범위는 **2025 · 2026 중1 ~ 고3 전국 영어듣기능력평가(봄 · 가을 24회차)** 뿐이다.
+
+위의 정리(10-06)는 지우지 않는다. 그때 지운 것은 지운 채로 둔다. 그때 지운 까닭은 기록에 없다.
+
+다시 들이는 원본은 두 조건을 모두 채울 때만 은행 · 시험지 구성 · 발행 · 학생 접근 · 음원 권한을 지난다.
+
+- 문서 안에 승인 기록(결정 D-166 · 2026-12-10 · 범위 `national_listening:2025-2026:middle1-high3`)이 있다.
+- 출처 칸이 그 범위에 맞는다.
+
+그 밖의 것은 지금처럼 막힌다(`src/lib/english/listening/externalSourcePolicy.ts` · `availableListeningDocument`).
+
+- 10-06 에 지운 옛 출처 ID(`ebs-middle-…` · `ebsi-high-…`)
+- 모의고사
+- EBS 표기
+- 승인 기록이 없는 외부 자료
+
+원본 파일은 저장소 밖(`/Users/bagsoseon/todays-math-data/listening-originals/`)에 있다. 운영 DB 에 들이는 일은 리드가 원장님께 여쭌 뒤에 한다. 기록: `docs/planning/tracks/reports/listening-practice-20261210/core.md`.

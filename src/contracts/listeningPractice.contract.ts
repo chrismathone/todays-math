@@ -180,7 +180,7 @@ export const listeningPracticeSetSchema = z
     setId: z.uuid(),
     grade: listeningPracticeGradeSchema,
     year: z.union([z.literal(2025), z.literal(2026)]),
-    /** 1 = 봄(중학 4월 · 고등 3월), 2 = 가을(9월). */
+    /** 1 = 봄(3월 말 ~ 4월 초 시행), 2 = 가을(9월 초 시행). */
     round: z.union([z.literal(1), z.literal(2)]),
     kind: listeningPracticeSetKindSchema,
     /** 원장님 승인 기록(D-166) — 원본도 변형도 이 결정 아래에 있다. */

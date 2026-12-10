@@ -321,3 +321,14 @@ for grade-specific question allocations and generation constraints. Keep observe
 inferred and unknown evidence distinct, and exclude reconstructed questions from
 official style quotas. Use these patterns to author new scripts, questions and
 audio; retired originals and transcripts are not generation inputs.
+
+**D-166 (원장님 2026-12-10) — 범위를 좁혀 원본을 다시 들인다.** 2025 · 2026 중1 ~ 고3
+전국 영어듣기능력평가(봄 · 가을 24회차)만 다시 들인다. 문서 안에 승인 기록
+`{ decision: "D-166", approvedOn: "2026-12-10", scope: "national_listening:2025-2026:middle1-high3" }`
+이 있어야 하고, 출처 칸도 그 범위에 맞아야 한다(전국 · 시·도교육청 · 해 · 회차 · 학년 · 출처 ID 는 `d166-…` 이거나 없음).
+그래야 은행 · 시험지 구성 · 발행 · 학생 접근 · 음원 권한을 지난다. 판정은 `externalSourcePolicy.ts` 와 SQL 이 똑같이 한다.
+그 밖의 것은 지금처럼 막힌다: 10-06 에 지운 옛 출처 ID · 모의고사 · EBS 표기 · 승인 기록이 없는 외부 자료.
+등록할 때는 `d166Source.ts` 가 출처와 문항 메타에 승인 기록을 붙인다.
+이 원본은 D-166 연습 세트의 재료다(원본 + 변형 하 · 중 · 상, 72세트 · `src/contracts/listeningPractice.contract.ts`).
+위 패턴 문서의 «retired originals are not generation inputs» 는 10-06 에 지운 원본에 대한 말이라 그대로 둔다.
+기록은 [`docs/planning/tracks/reports/listening-practice-20261210/core.md`](docs/planning/tracks/reports/listening-practice-20261210/core.md).
