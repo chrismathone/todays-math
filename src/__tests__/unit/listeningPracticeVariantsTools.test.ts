@@ -165,6 +165,11 @@ import {
   type ReviewInput,
 } from "../../../scripts/listening-practice/variants/lib/review";
 import {
+  clipForName,
+  groupHumanListen,
+  type HumanListenSource,
+} from "../../../scripts/listening-practice/variants/lib/humanListen";
+import {
   solveSheet,
   sheetSide,
   solveSheetDigests,
@@ -2782,4 +2787,152 @@ describe("검수 끝 표지", () => {
 it("samplesToMs 는 반올림한 ms", () => {
   expect(samplesToMs(24 * 1500 + 11)).toBe(1500);
   expect(samplesToMs(24 * 1500 + 13)).toBe(1501);
+});
+
+describe("사람 청취 묶음 — groupHumanListen · clipForName", () => {
+  const src = (
+    set: string,
+    entry: HumanListenSource["entry"],
+  ): HumanListenSource => ({ set, label: set.replaceAll("/", " "), entry });
+
+  it("같은 이름은 여러 판이어도 한 줄 — 가장 나쁜 갈래 · 그 갈래에서 가장 잦게 들린 낱말의 조각을 고른다", () => {
+    const rows = groupHumanListen([
+      src("중1/2025-1/low", {
+        reason: "name_spelling",
+        clipId: "q2-l0",
+        name: "jisu",
+        heard: "jisoo",
+      }),
+      src("중1/2025-1/mid", {
+        reason: "name_spelling",
+        number: 4,
+        name: "jisu",
+        heard: "cheese",
+      }),
+      src("중1/2025-2/low", {
+        reason: "name_spelling",
+        clipId: "q5-l3",
+        name: "jisu",
+        heard: "jesse",
+      }),
+      src("중1/2025-2/high", {
+        reason: "name_spelling",
+        clipId: "q6-l1",
+        name: "jisu",
+        heard: "cheese",
+      }),
+      src("중1/2025-2/high", {
+        reason: "name_spelling",
+        number: 6,
+        name: "jisu",
+        heard: "cheese",
+      }),
+    ]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      category: "다른 낱말",
+      word: "jisu",
+      sets: 4,
+      lines: 5,
+    });
+    expect(rows[0].heard).toEqual([
+      { word: "cheese", count: 3 },
+      { word: "jesse", count: 1 },
+      { word: "jisoo", count: 1 },
+    ]);
+    // 가장 잦은 «cheese» 가운데 조각에서 들린 것(문항 전사 4번이 앞에 있어도)
+    expect(rows[0].pick).toMatchObject({
+      set: "중1/2025-2/high",
+      clipId: "q6-l1",
+      heard: "cheese",
+      from: "조각",
+    });
+  });
+
+  it("호칭 · 감탄사는 이름과 따로 한 줄씩 — 조각이 없으면 문항 전사를 고른다", () => {
+    const rows = groupHumanListen([
+      src("고1/2026-1/low", {
+        reason: "name_spelling",
+        clipId: "q9-l0",
+        name: "ms",
+        heard: "miss",
+      }),
+      src("고2/2026-1/mid", {
+        reason: "name_spelling",
+        number: 9,
+        name: "ms",
+        heard: "miss",
+      }),
+      src("고2/2026-2/high", {
+        reason: "name_spelling",
+        number: 7,
+        name: "ha",
+        heard: "huh",
+      }),
+    ]);
+    expect(rows.map((r) => [r.category, r.word, r.sets, r.lines])).toEqual([
+      ["호칭", "ms", 2, 2],
+      ["감탄사", "ha", 1, 1],
+    ]);
+    expect(rows[1].pick).toMatchObject({
+      clipId: null,
+      number: 7,
+      from: "문항 전사",
+    });
+  });
+
+  it("빠짐이 다른 낱말보다 앞 · 띄어 적은 같은 이름은 철자 차이 · 이름 없는 줄과 조각 흠은 조각마다", () => {
+    const rows = groupHumanListen([
+      src("중2/2025-1/low", {
+        reason: "name_spelling",
+        clipId: "q1-l0",
+        name: "jisu",
+        heard: "ji su",
+      }),
+      src("중2/2025-1/low", {
+        reason: "name_spelling",
+        clipId: "q2-l0",
+        name: "mina",
+        heard: "nina",
+      }),
+      src("중2/2025-1/mid", {
+        reason: "name_spelling",
+        number: 2,
+        name: "mina",
+        heard: "∅",
+      }),
+      src("중2/2025-1/mid", { reason: "name_spelling", clipId: "q8-l2" }),
+      src("중2/2025-1/high", {
+        reason: "clip_defect",
+        clipId: "q19-l2",
+        defects: ["너무 김 ×0.56"],
+      }),
+    ]);
+    expect(rows.map((r) => [r.category, r.word ?? r.pick.clipId])).toEqual([
+      ["조각 흠", "q19-l2"],
+      ["빠짐", "mina"],
+      ["이름을 알려 주면 맞음", "q8-l2"],
+      ["철자 차이", "jisu"],
+    ]);
+    const mina = rows[1];
+    expect(mina.sets).toBe(2);
+    expect(mina.pick).toMatchObject({ number: 2, heard: "∅" });
+    expect(mina.heard.map((h) => h.word).sort()).toEqual(["nina", "∅"].sort());
+    expect(rows[0].heard).toEqual([{ word: "너무 김 ×0.56", count: 1 }]);
+  });
+
+  it("clipForName — 이름이 든 문장의 조각 id (붙임표로 나뉜 이름까지) · 없으면 null", () => {
+    const item = {
+      number: 7,
+      lines: [
+        { en: "Hello, everyone." },
+        { en: "I'm Ji-woo from the art club." },
+        { en: "Hi, Mina!" },
+      ],
+    };
+    expect(clipForName(item, "mina")).toBe("q7-l2");
+    expect(clipForName(item, "jiwoo")).toBe("q7-l1");
+    expect(clipForName(item, "woo")).toBe("q7-l1");
+    expect(clipForName(item, "tom")).toBeNull();
+  });
 });

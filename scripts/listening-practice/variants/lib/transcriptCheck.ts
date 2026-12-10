@@ -77,6 +77,16 @@ const INTERJECTION_SOUNDS = new Set([
   "heh",
 ]);
 
+/** 원고 낱말(이름 목록의 낱말)의 갈래 — 호칭 · 감탄사 · 이름. 표기 차이 줄의 `kind` 와 사람 청취 묶음이 같이 쓴다. */
+export const spellingKindOfWord = (
+  ref: string,
+): NonNullable<SpellingVariant["kind"]> =>
+  TITLES.has(ref)
+    ? "title"
+    : INTERJECTION_SOUNDS.has(ref)
+      ? "interjection"
+      : "name";
+
 /**
  * 원고의 이름 자리(`ref`)를 전사기가 `heard` 로 적은 것이 표기 차이인가 — 그러면 그 갈래, 아니면 null.
  * 이름 자리의 **그 낱말 하나**만 본다(옆 낱말의 바뀜 · 빠짐 · 더함은 그대로 센다). 표기 차이로 보지 않는 것:
@@ -90,11 +100,7 @@ function spellingKind(
   resolvedLine: boolean,
 ): SpellingVariant["kind"] | null {
   if (!/^[a-z]+$/.test(ref)) return null;
-  const kind = TITLES.has(ref)
-    ? "title"
-    : INTERJECTION_SOUNDS.has(ref)
-      ? "interjection"
-      : "name";
+  const kind = spellingKindOfWord(ref);
   if (resolvedLine) return kind;
   if (heard === null || !/^[a-z']+$/.test(heard)) return null;
   if (isNameSpelling(ref, heard)) return kind;
