@@ -129,7 +129,7 @@ export function englishRouteAllowed(
     )
   )
     return listening && method === "POST";
-  // 듣기평가 연습(D-166) — 숙제 · 검사표 · 학생 회차 리포트. 영어듣기 메뉴와 같은 판정
+  // 듣기평가 연습(D-166) — 숙제 · 검사표 · 학생 리포트(A4) · 학생 회차 리포트. 영어듣기 메뉴와 같은 판정
   if (path === "/api/english/listening/practice/homeworks")
     return listening && (read || method === "POST");
   if (/^\/api\/english\/listening\/practice\/homeworks\/[^/]+$/.test(path))
@@ -145,7 +145,7 @@ export function englishRouteAllowed(
   )
     return listening && method === "POST";
   if (
-    /^\/api\/english\/listening\/practice\/students\/[^/]+\/sets\/[^/]+\/report$/.test(
+    /^\/api\/english\/listening\/practice\/students\/[^/]+\/(sets\/[^/]+\/)?report$/.test(
       path,
     )
   )

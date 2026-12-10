@@ -5,10 +5,15 @@
  *  - 달력: 숙제 날마다 ○(done) · △(partial) · X(missed) · 오늘 아직(open) · 앞날은 비움. 늦게 한 날은 따로 표시(late).
  *  - 수행률 = ○ 날 ÷ 숙제 날. 합격률 = 받아쓰기 **첫 번에** 합격한 날 ÷ 숙제 날(받아쓰기 없는 숙제는 없음 — 대신
  *    «한 번에 맞힘»). 한 번에 맞힘 = 처음 고른 답이 맞은 문항 ÷ 푼 문항. 받아쓰기 평균은 처음 점수로.
+ *  - 🔴 «처음 고른 답»은 그 학생 · 그 문항을 **처음 푼 판**의 것이다(원장님 2026-12-11 — 검토 F1 · F6). 혼자 연습 · 실전 ·
+ *    숙제 어느 판이든 가장 먼저 시작한 판(답을 고른 것)의 첫 답 하나(`firstAnswers`). 그 뒤의 판은 이 셈을 바꾸지 않는다 —
+ *    숙제 날의 문항이라도 첫 답이 숙제 전의 혼자 연습 · 실전에서 났을 수 있다(그날 기록에 `earlier` 표지).
+ *    실전은 고른 답이 그 문항의 답(안 고름 = 틀림) · 실전에서 이어받은 판은 새 첫 답을 만들지 않는다.
  *  - 🔴 «숙제 날»은 **오늘 전**의 숙제 날이다(오늘은 칸에만 찍고 셈에서 뺀다). 늦게 다 한 날도 ○ 로 세고 «늦음» 수를 따로 낸다.
  *  - 🔴 셈은 `homeworkDays` → `summarizeDays` 한 길이다. 검사표의 학생 줄과 학생 리포트(A4)의 숙제 칸이 같은 원천이다.
  * 🔴 그날 계획에 없는 문항의 기록은 세지 않는다(계획이 바뀐 뒤의 옛 기록이 섞이지 않게). 취소한 날부터는 숙제 날이 아니다.
  */
+import type { ExamState } from "./exam";
 import type { ItemRecord } from "./flow";
 import {
   homeworkDates,
@@ -19,6 +24,83 @@ import {
 } from "./homework";
 
 export type DayMark = "done" | "partial" | "missed" | "open";
+
+/** 첫 답이 난 판 — 혼자 연습 · 실전 · 숙제 */
+export type FirstAnswerKind = "self" | "exam" | "homework";
+/** 학생 한 명이 문항 하나에 답을 고른(또는 고를) 판 하나 */
+export interface AnswerAttempt {
+  itemId: string;
+  kind: FirstAnswerKind;
+  /** 판 id(연습 판 · 실전) */
+  sourceId: string;
+  /** 판을 시작한 시각 */
+  startedAt: string;
+  /** 판을 시작한 학원 날짜 */
+  date: string;
+  /** 처음 고른 답이 맞았나 — 아직 안 골랐으면 null */
+  correct: boolean | null;
+}
+export interface FirstAnswer {
+  correct: boolean;
+  kind: FirstAnswerKind;
+  date: string;
+  sourceId: string;
+}
+/** 학생 · 문항의 첫 답 — 부르는 쪽이 학생의 모든 판(`firstAnswers`)으로 짓는다 */
+export type FirstTryOf = (
+  studentId: string,
+  itemId: string,
+) => FirstAnswer | null;
+/** 그날 기록에 싣는 첫 답 표지 — `earlier` = 첫 답이 이 숙제 판이 아닌 앞선 판에서 났다 */
+export interface FirstTryMark {
+  correct: boolean;
+  kind: FirstAnswerKind;
+  date: string;
+  earlier: boolean;
+}
+
+/**
+ * 문항마다 첫 답 — 시작이 가장 이른 판 가운데 답을 고른 것의 처음 고른 답(원장님 2026-12-11 «처음 푼 때로»).
+ * 같은 시각이면 판 id 차례(결정적으로).
+ */
+export function firstAnswers(
+  attempts: readonly AnswerAttempt[],
+): Map<string, FirstAnswer> {
+  const out = new Map<string, FirstAnswer>();
+  const sorted = attempts
+    .filter((a) => a.correct !== null)
+    .sort(
+      (a, b) =>
+        Date.parse(a.startedAt) - Date.parse(b.startedAt) ||
+        a.sourceId.localeCompare(b.sourceId),
+    );
+  for (const a of sorted)
+    if (!out.has(a.itemId))
+      out.set(a.itemId, {
+        correct: a.correct!,
+        kind: a.kind,
+        date: a.date,
+        sourceId: a.sourceId,
+      });
+  return out;
+}
+
+/** 실전 한 판의 문항마다 — 넘어간 문항만 답이 정해졌다(안 고른 것은 틀림). 지금 문항 · 남은 문항은 아직(null) */
+export function examAttempts(
+  examId: string,
+  state: ExamState,
+  date: string,
+): AnswerAttempt[] {
+  const passed = state.finishedAt ? state.items.length : state.current;
+  return state.items.map((item, i) => ({
+    itemId: item.itemId,
+    kind: "exam" as const,
+    sourceId: examId,
+    startedAt: state.startedAt,
+    date,
+    correct: i < passed ? state.entries[i]!.choice === item.answer : null,
+  }));
+}
 
 export function dayMark(
   planned: number,
@@ -39,6 +121,10 @@ export interface HomeworkItemRecord {
   itemId: string;
   record: ItemRecord;
   late: boolean;
+  /** 판 id — 첫 답이 이 판에서 났는지(`earlier`)를 가른다 */
+  runId?: string;
+  /** 판이 연 세트의 판 — 다시 들은 문장의 글을 그 판에서 읽는다(없으면 1) */
+  setVersion?: number;
 }
 
 export type CheckPlanSettings = Pick<
@@ -59,8 +145,15 @@ export interface DayFact {
   /** 늦게 끝낸 문항이 있다 */
   late: boolean;
   planned: number;
-  /** 계획에 든 끝낸 문항 */
-  done: { itemId: string; record: ItemRecord }[];
+  /** 그날 계획의 문항(계획 차례) — 끝냈나 · 그 문항의 첫 답 */
+  items: { itemId: string; done: boolean; firstTry: FirstTryMark | null }[];
+  /** 계획에 든 끝낸 문항 — `firstTry` 는 그 문항의 첫 답(이 판의 것이 아닐 수 있다) · `setVersion` 은 그 판이 연 세트의 판 */
+  done: {
+    itemId: string;
+    record: ItemRecord;
+    firstTry: FirstTryMark | null;
+    setVersion: number;
+  }[];
   /** 이 숙제에 받아쓰기가 있다 */
   dictation: boolean;
   passMark: number;
@@ -79,6 +172,8 @@ interface DaysInput {
   today: string;
   /** 취소한 날(학원 날짜) — 이날부터는 숙제 날이 아니다 */
   cancelledDate?: string | null;
+  /** 문항의 첫 답 — 없으면 숙제 판의 처음 고른 답(그 판이 첫 판인 것으로 본다) */
+  firstTry?: FirstTryOf;
 }
 
 function planned(input: Omit<DaysInput, "records" | "today">) {
@@ -88,6 +183,7 @@ function planned(input: Omit<DaysInput, "records" | "today">) {
     input.from,
     input.to,
   ).filter((d) => !input.cancelledDate || d < input.cancelledDate);
+  // Set 은 넣은 차례를 지킨다 — 그날 기록의 문항 차례가 계획 차례
   const plans = new Map(
     dates.map((date) => [
       date,
@@ -97,6 +193,32 @@ function planned(input: Omit<DaysInput, "records" | "today">) {
     ]),
   );
   return { dates, plans };
+}
+
+function firstTryMark(
+  studentId: string,
+  itemId: string,
+  own: HomeworkItemRecord | undefined,
+  firstTry: FirstTryOf | undefined,
+): FirstTryMark | null {
+  if (firstTry) {
+    const first = firstTry(studentId, itemId);
+    return first
+      ? {
+          correct: first.correct,
+          kind: first.kind,
+          date: first.date,
+          earlier: own?.runId === undefined || first.sourceId !== own.runId,
+        }
+      : null;
+  }
+  if (!own || own.record.firstTryCorrect === null) return null;
+  return {
+    correct: own.record.firstTryCorrect,
+    kind: "homework",
+    date: own.date,
+    earlier: false,
+  };
 }
 
 /** 학생 · 날 · 문항마다 하나 — 끝난 기록이 있으면 먼저 끝난 것 */
@@ -122,12 +244,16 @@ function dayFact(
   day: Map<string, HomeworkItemRecord> | undefined,
   settings: CheckPlanSettings,
   today: string,
+  studentId: string,
+  firstTry: FirstTryOf | undefined,
 ): DayFact {
+  const mark = (itemId: string) =>
+    firstTryMark(studentId, itemId, day?.get(itemId), firstTry);
   const done = [...(day?.values() ?? [])].filter((r) => r.record.done);
-  const mark = dayMark(plan.size, done.length, date, today);
+  const dayMarked = dayMark(plan.size, done.length, date, today);
   const dictation = settings.dictationScope !== "none";
   let pass: DayFact["pass"] = null;
-  if (mark === "done" && dictation) {
+  if (dayMarked === "done" && dictation) {
     const dictated = done.filter((r) => r.record.dictationAttempts > 0);
     if (dictated.every((r) => r.record.dictationPassed !== false))
       pass = dictated.every((r) => r.record.dictationFirstPassed === true)
@@ -136,14 +262,24 @@ function dayFact(
   }
   return {
     date,
-    mark,
+    mark: dayMarked,
     late: done.some((r) => r.late),
     planned: plan.size,
-    done: done.map((r) => ({ itemId: r.itemId, record: r.record })),
+    items: [...plan].map((itemId) => ({
+      itemId,
+      done: day?.get(itemId)?.record.done === true,
+      firstTry: mark(itemId),
+    })),
+    done: done.map((r) => ({
+      itemId: r.itemId,
+      record: r.record,
+      firstTry: mark(r.itemId),
+      setVersion: r.setVersion ?? 1,
+    })),
     dictation,
     passMark: settings.passMark,
     pass,
-    counted: mark !== null && date < today,
+    counted: dayMarked !== null && date < today,
   };
 }
 
@@ -163,6 +299,8 @@ export function homeworkDays(
       records.get(`${input.studentId}|${date}`),
       input.settings,
       input.today,
+      input.studentId,
+      input.firstTry,
     ),
   );
 }
@@ -200,13 +338,15 @@ export interface HomeworkSummary {
 
 export function summarizeDays(days: readonly DayFact[]): HomeworkSummary {
   const counted = days.filter((d) => d.counted);
-  const items = counted.flatMap((d) => d.done.map((x) => x.record));
+  const done = counted.flatMap((d) => d.done);
+  const items = done.map((x) => x.record);
   const dictated = items.filter((r) => r.dictationAttempts > 0);
   const dueDays = counted.length;
   const doneDays = counted.filter((d) => d.mark === "done").length;
   const dictationDays = counted.filter((d) => d.dictation).length;
   const passFirstDays = counted.filter((d) => d.pass === "first").length;
-  const firstTryCorrect = items.filter((r) => r.firstTryCorrect).length;
+  // 그 문항의 첫 답으로 센다(숙제 판의 처음 고른 답이 아니다 — 원장님 2026-12-11)
+  const firstTryCorrect = done.filter((x) => x.firstTry?.correct).length;
   return {
     dueDays,
     doneDays,
@@ -262,6 +402,7 @@ export function checkSheet(input: {
   month: string;
   today: string;
   cancelledDate?: string | null;
+  firstTry?: FirstTryOf;
 }): CheckSheet {
   const { from, to } = monthRange(input.month);
   const { dates } = planned({ ...input, from, to });
@@ -322,6 +463,7 @@ export function studentReport(input: {
     cancelledDate: string | null;
     records: readonly HomeworkItemRecord[];
   }[];
+  firstTry?: FirstTryOf;
 }) {
   const days = input.homeworks
     .flatMap((hw) =>
@@ -334,6 +476,7 @@ export function studentReport(input: {
         from: input.from,
         to: input.to,
         today: input.today,
+        firstTry: input.firstTry,
       }).map((d) => ({ ...d, homeworkId: hw.homeworkId })),
     )
     .sort(
@@ -352,20 +495,28 @@ export function studentReport(input: {
         .filter((v): v is number => v !== null),
     );
 
-  const rounds = new Map<string, { setId: string; records: ItemRecord[] }>();
+  const rounds = new Map<
+    string,
+    { setId: string; records: ItemRecord[]; firstTryCorrect: number }
+  >();
   const byType: Record<string, { done: number; firstTryCorrect: number }> = {};
   for (const x of done) {
     const item = input.items.get(x.itemId);
     const setId = item?.setId ?? "unknown";
-    const round = rounds.get(setId) ?? { setId, records: [] };
+    const round = rounds.get(setId) ?? {
+      setId,
+      records: [],
+      firstTryCorrect: 0,
+    };
     round.records.push(x.record);
+    if (x.firstTry?.correct) round.firstTryCorrect++;
     rounds.set(setId, round);
     const t = (byType[item?.type ?? "unknown"] ??= {
       done: 0,
       firstTryCorrect: 0,
     });
     t.done++;
-    if (x.record.firstTryCorrect) t.firstTryCorrect++;
+    if (x.firstTry?.correct) t.firstTryCorrect++;
   }
   const replayed = done
     .flatMap((x) =>
@@ -374,6 +525,7 @@ export function studentReport(input: {
         date: x.date,
         sentence,
         plays,
+        setVersion: x.setVersion,
       })),
     )
     .filter((r) => r.plays > 0)
@@ -395,15 +547,22 @@ export function studentReport(input: {
       late: d.late,
       planned: d.planned,
       done: d.done.length,
-      firstTryCorrect: d.done.filter((x) => x.record.firstTryCorrect).length,
+      firstTryCorrect: d.done.filter((x) => x.firstTry?.correct).length,
       dictationScore: firstScores(d.done.map((x) => x.record)),
       passMark: d.passMark,
       pass: d.pass,
+      /** 그날의 문항 — 첫 답이 앞선 판(혼자 연습 · 실전 · 다른 숙제 날)에서 났으면 `firstTry.earlier` */
+      items: d.items.map((x) => ({
+        itemId: x.itemId,
+        number: input.items.get(x.itemId)?.number ?? null,
+        done: x.done,
+        firstTry: x.firstTry,
+      })),
     })),
     rounds: [...rounds.values()].map((r) => ({
       setId: r.setId,
       done: r.records.length,
-      firstTryCorrect: r.records.filter((x) => x.firstTryCorrect).length,
+      firstTryCorrect: r.firstTryCorrect,
       sentencePlays: r.records.reduce((n, x) => n + x.sentencePlays, 0),
       averageScore: firstScores(r.records),
     })),
@@ -425,7 +584,7 @@ export interface RoundReport {
     number: number;
     type: string;
     runs: number;
-    /** 그 문항의 첫 판에서 처음 고른 답이 맞았나 — «한 번에 맞힘»(원장님 2026-12-11) */
+    /** 그 문항을 처음 푼 판(혼자 연습 · 실전 · 숙제)에서 처음 고른 답이 맞았나 — «한 번에 맞힘»(원장님 2026-12-11) */
     firstTry: boolean | null;
     record: ItemRecord | null;
   }[];
@@ -440,12 +599,13 @@ export interface RoundReport {
 
 /**
  * 학생 한 명 · 회차 하나 — 문항마다 마지막으로 끝낸 판(끝낸 판이 없으면 마지막 판)의 기록.
- * «한 번에 맞힘»은 그 문항의 **첫 판**(답을 고른 판 가운데 가장 먼저 시작한 것)으로 센다 — 혼자 연습을 되풀이해
- * 나중 판에서 한 번에 맞혀도 «처음 고른 답»은 바뀌지 않는다.
+ * «한 번에 맞힘»은 그 문항의 **첫 답**(`firstTry` — 혼자 연습 · 실전 · 숙제 가운데 처음 푼 판)으로 센다 — 되풀이해
+ * 나중 판에서 한 번에 맞혀도 «처음 고른 답»은 바뀌지 않는다. `firstTry` 를 안 넘기면 이 연습 판들 가운데 첫 판.
  */
 export function roundReport(
   set: { items: readonly { itemId: string; number: number; type: string }[] },
   runs: readonly RoundRun[],
+  firstTry?: (itemId: string) => FirstAnswer | null,
 ): RoundReport {
   const items = [...set.items]
     .sort((a, b) => a.number - b.number)
@@ -455,13 +615,16 @@ export function roundReport(
         .sort((a, b) => a.startedAt.localeCompare(b.startedAt));
       const chosen =
         mine.filter((r) => r.record.done).at(-1) ?? mine.at(-1) ?? null;
-      const first = mine.find((r) => r.record.firstTryCorrect !== null);
+      const first = firstTry
+        ? (firstTry(item.itemId)?.correct ?? null)
+        : (mine.find((r) => r.record.firstTryCorrect !== null)?.record
+            .firstTryCorrect ?? null);
       return {
         itemId: item.itemId,
         number: item.number,
         type: item.type,
         runs: mine.length,
-        firstTry: first?.record.firstTryCorrect ?? null,
+        firstTry: first,
         record: chosen?.record ?? null,
       };
     });

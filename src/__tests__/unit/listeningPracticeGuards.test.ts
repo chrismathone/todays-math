@@ -261,9 +261,11 @@ describe("1-1 연습 판으로 정답 얻기를 닫는다", () => {
       self.runId,
     );
 
-    // 다음 날(2번이 몫) — 실전 중이면 숙제 판도 닫는다
-    at("2026-12-23T01:00:00.000Z");
+    // 실전 중이면 숙제 판도 닫는다 — 숙제 몫이 남은 회차는 실전을 시작하지 못하니(검토 B2), 오늘 몫을 끝낸 밤
+    // (2번은 내일 몫이라 잠그지 않는다)에 시작한 실전이 학원 날짜를 넘겨 열려 있는 때
+    at("2026-12-22T14:58:30.000Z"); // 학원 12-22 23:58:30
     await service.startExam(session(S1), SET.setId);
+    at("2026-12-22T15:00:10.000Z"); // 학원 12-23 00:00:10 — 2번이 오늘 몫 · 실전은 아직 3번
     await rejects(
       service.startRun(session(S1), {
         setId: SET.setId,
@@ -357,8 +359,9 @@ describe("1-4 가드 — 그 줄만 막는 입력", () => {
   });
 
   it("M06 · M09 남의 실전에 사건을 못 보내고 · 낡은 판 번호의 사건은 CONFLICT", async () => {
+    // S3 는 M05 숙제 몫이 남아 이 회차의 실전을 시작하지 못한다(검토 B2) — 숙제가 없는 S4 로
     at("2026-12-29T01:00:00.000Z");
-    const mine = await service.startExam(session(S3), SET.setId);
+    const mine = await service.startExam(session(S4), SET.setId);
     // M06 — 판 번호 · 문항 번호가 다 맞아도 남의 것이면 404, 그 실전은 그대로
     await rejects(
       service.examCommand(session(S2), mine.examId, {
@@ -369,23 +372,23 @@ describe("1-4 가드 — 그 줄만 막는 입력", () => {
       "NOT_FOUND",
     );
     expect(
-      (await service.getExam(session(S3), mine.examId)).item?.choice,
+      (await service.getExam(session(S4), mine.examId)).item?.choice,
     ).toBeNull();
     // M09 — 한 번 받은 판 번호로 또 보내면 CONFLICT, 먼저 것이 남는다
-    const first = await service.examCommand(session(S3), mine.examId, {
+    const first = await service.examCommand(session(S4), mine.examId, {
       revision: mine.revision,
       event: { type: "answer", index: 0, choice: 2 },
     });
     expect(first.item?.choice).toBe(2);
     await rejects(
-      service.examCommand(session(S3), mine.examId, {
+      service.examCommand(session(S4), mine.examId, {
         revision: mine.revision,
         event: { type: "answer", index: 0, choice: 3 },
       }),
       409,
       "CONFLICT",
     );
-    expect((await service.getExam(session(S3), mine.examId)).item?.choice).toBe(
+    expect((await service.getExam(session(S4), mine.examId)).item?.choice).toBe(
       2,
     );
     tick(600);
@@ -484,7 +487,7 @@ describe("1-4 가드 — 그 줄만 막는 입력", () => {
         requestId,
         classIds: [],
         studentIds: [S1, STRANGER],
-        settings: settings(),
+        settings: settings({ startDate: "2026-12-28" }),
       }),
       404,
       "NOT_FOUND",
@@ -500,7 +503,9 @@ describe("1-4 가드 — 그 줄만 막는 입력", () => {
     at("2026-12-28T03:00:00.000Z");
     const made: Record<string, string> = {};
     for (const userId of [TA1, TA2, TB1, AA, AB])
-      made[userId] = (await homework(userId, [S1])).homeworkId;
+      made[userId] = (
+        await homework(userId, [S1], { startDate: "2026-12-28" })
+      ).homeworkId;
     const list = async (userId: string) =>
       (await service.listHomeworks(userId)).map((h) => h.homeworkId).sort();
     const of = (...users: string[]) => users.map((u) => made[u]!).sort();
@@ -581,7 +586,7 @@ describe("§2-6 같은 요청 두 번", () => {
       requestId,
       classIds: [],
       studentIds: [S1, S2],
-      settings: settings(),
+      settings: settings({ startDate: "2027-01-05" }),
     };
     const first = await service.createHomework(TEACHER, input);
     const again = await service.createHomework(TEACHER, input);
