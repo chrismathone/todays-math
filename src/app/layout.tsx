@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import AccountActivity from "@/components/account/AccountActivity";
+import DevLauncherGate from "@/components/dev-launcher/DevLauncherGate";
 import ClientErrorLog from "@/components/errorLog/ClientErrorLog";
 // sumaek: KaTeX CSS 는 루트에서 한 번만. 일부 라우트만 로드하면 MathML 이 이중으로 보인다.
 import "katex/dist/katex.min.css";
@@ -27,6 +28,10 @@ export default function RootLayout({
         {/* 브라우저 오류 보고 — 그리는 것 없음(src/lib/errorLog/clientReporter.ts) */}
         <ClientErrorLog />
         {children}
+        {/* 개발 화면 바로가기 — 승인된 최고관리자에게만 서는 떠 있는 단추(2026-12-11). 다른 요청에는 아무것도 안 내린다 */}
+        <Suspense fallback={null}>
+          <DevLauncherGate />
+        </Suspense>
       </body>
     </html>
   );
