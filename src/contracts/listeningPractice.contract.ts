@@ -80,6 +80,11 @@ export const listeningPracticeImageRefSchema = z.strictObject({
   height: z.number().int().min(1).max(4000),
   /** 화면 읽기용 짧은 한국어 설명. */
   alt: z.string().trim().max(200).optional(),
+  /** 그림 바이트의 sha256(소문자 hex) — 싣기가 채운다 · 없으면 다시 판정은 «바뀜»으로 본다(세트 저장소 3차 3F1). */
+  sha256: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/)
+    .optional(),
 });
 export type ListeningPracticeImageRef = z.infer<
   typeof listeningPracticeImageRefSchema

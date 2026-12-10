@@ -38,6 +38,8 @@ import {
   PRACTICE_CLIP_LEAD_FRAMES,
   PRACTICE_CLIP_RULE,
   PRACTICE_CLIP_TRAIL_FRAMES,
+  practiceImageRefs,
+  practiceVariableBitrate,
 } from "@/lib/english/listening/practice/mediaMap";
 import { examSteps } from "@/lib/english/listening/practice/exam";
 
@@ -228,6 +230,170 @@ describe("계획 — 아무것도 쓰지 않는다", () => {
     ).toEqual(["AUDIO_VBR"]);
   });
 
+  it("VBR 판정의 표지 자리는 CRC 가 있어도 «4 + 곁 정보» — LAME · ffmpeg 와 같다 · CRC 뒤(6 + 곁 정보)도 받는다(세트 저장소 3차 3S1)", () => {
+    const fixture = (name: string) =>
+      readFileSync(
+        path.join(__dirname, "..", "fixtures", "english-listening", name),
+      );
+    // LAME `-p`(CRC)로 구운 지어낸 사인파 1초 둘(fixtures README) — MPEG-2 모노라 곁 정보 9바이트, 표지는 13 자리
+    const cbr = fixture("tone-crc-cbr.mp3");
+    const vbr = fixture("tone-crc-vbr.mp3");
+    for (const bytes of [cbr, vbr]) expect(bytes[1]! & 1).toBe(0);
+    expect(cbr.subarray(13, 17).toString("latin1")).toBe("Info");
+    expect(vbr.subarray(13, 17).toString("latin1")).toBe("Xing");
+    expect(practiceVariableBitrate(cbr)).toBeNull();
+    expect(practiceVariableBitrate(vbr)).toContain("Xing");
+    // ffmpeg 처럼 머리 프레임만 비트율이 다른 CBR(시험 소리의 182바이트 머리)에 CRC 표지가 붙어도 CBR
+    const info = fixture("tone-info-28s.mp3");
+    const withCrc = (bytes: Buffer) =>
+      Buffer.concat(
+        parseMp3(bytes, 600_000).frames.map((frame) => {
+          const copy = Buffer.from(frame);
+          copy[1] = copy[1]! & 0xfe;
+          return copy;
+        }),
+      );
+    const crc = withCrc(info);
+    expect(crc.subarray(13, 17).toString("latin1")).toBe("Info");
+    expect(practiceVariableBitrate(crc)).toBeNull();
+    // 표지를 CRC 뒤(15)에 둔 꼴도 받는다 — 머리 프레임의 나머지는 2바이트 뒤로 민다
+    const head = parseMp3(info, 600_000).frames[0]!.length;
+    const late = Buffer.from(crc);
+    crc.copy(late, 15, 13, head - 2);
+    late.fill(0, 13, 15);
+    expect(late.subarray(15, 19).toString("latin1")).toBe("Info");
+    expect(practiceVariableBitrate(late)).toBeNull();
+    late.write("Xing", 15, "latin1");
+    expect(practiceVariableBitrate(late)).toContain("Xing");
+    // 옛 인코더의 «CBR 인데 Xing 표지»는 닫힌 쪽(거절) — 사유에 비트율 수를 같이 적어 사람이 가린다
+    const xing = Buffer.from(info);
+    xing.write("Xing", 13, "latin1");
+    expect(practiceVariableBitrate(xing)).toContain("비트율 1가지");
+  });
+
+  it("세트의 그림 참조마다 그림 바이트의 sha256 을 채워 싣는다 · set.json 이 적은 지문이 다르면 거절(세트 저장소 3차 3F1)", async () => {
+    const low = writeVariantFolder(root, "low");
+    const planOf = () =>
+      planPracticeSetFolder({ folder: low.folder, nationalImport: false });
+    const shaOfImage = (key: string) =>
+      createHash("sha256")
+        .update(
+          readFileSync(
+            path.join(low.folder, "images", path.posix.basename(key)),
+          ),
+        )
+        .digest("hex");
+    const plan = await planOf();
+    expect(plan.refusals).toEqual([]);
+    const refs = practiceImageRefs(plan.set!);
+    expect(refs).toHaveLength(6);
+    for (const ref of refs) expect(ref.sha256).toBe(shaOfImage(ref.key));
+    // 보기 그림 · 발문 그림 모두(참조가 놓인 자리마다)
+    for (const item of plan.set!.items) {
+      if (item.stemImage)
+        expect(item.stemImage.sha256).toBe(shaOfImage(item.stemImage.key));
+      for (const choice of item.choices)
+        if (choice.kind === "image")
+          expect(choice.image.sha256).toBe(shaOfImage(choice.image.key));
+    }
+    // 저장된 판도 — 그림 참조의 지문이 판의 그림 자료와 같다
+    const { db } = await bench();
+    const media = memoryPracticeAudio();
+    await applyPracticeImportPlan(
+      plan,
+      { ownerId: OWNER },
+      { db, audio: media.audio },
+    );
+    const stored = (await createStoredPracticeCatalog(db, {
+      includeOriginals: () => true,
+    }).current(plan.set!.setId))!;
+    for (const ref of practiceImageRefs(stored.set))
+      expect(ref.sha256).toBe(stored.media.images[ref.key]!.sha256);
+
+    // set.json 이 지문을 적어 왔으면 그림 바이트와 같아야 한다 — 같으면 채운 것과 같은 판(내용 지문이 같다)
+    const rewrite = (edit: (sha: string) => string) => {
+      const setFile = path.join(low.folder, "set.json");
+      const set = JSON.parse(readFileSync(setFile, "utf8")) as {
+        items: { stemImage?: { key: string; sha256?: string } }[];
+      };
+      const stem = set.items[0]!.stemImage!;
+      stem.sha256 = edit(shaOfImage(stem.key));
+      const bytes = Buffer.from(JSON.stringify(set, null, 2));
+      writeFileSync(setFile, bytes);
+      const reviewFile = path.join(low.folder, "review.json");
+      const review = JSON.parse(readFileSync(reviewFile, "utf8")) as {
+        setSha256: string;
+        files: Record<string, string>;
+      };
+      review.setSha256 = review.files["set.json"] = createHash("sha256")
+        .update(bytes)
+        .digest("hex");
+      writeFileSync(reviewFile, JSON.stringify(review));
+    };
+    rewrite((sha) => sha);
+    const carried = await planOf();
+    expect(carried.refusals).toEqual([]);
+    expect(carried.contentSha256).toBe(plan.contentSha256);
+    rewrite((sha) => sha.replace(/^./, (c) => (c === "0" ? "1" : "0")));
+    const wrong = await planOf();
+    expect(codes(wrong)).toEqual(["IMAGE_SHA256"]);
+    expect(wrong.refusals[0]!.message).toContain("q01-stem.png");
+  });
+
+  it("set.json 의 uuid 는 소문자만 — 대문자면 계획에서 거절(세트 저장소 3차 3S2)", async () => {
+    const planOf = (folder: string) =>
+      planPracticeSetFolder({ folder, nationalImport: false });
+    const upperItem = await planOf(
+      writeVariantFolder(root, "low", {
+        edit: (set) => ({
+          ...set,
+          items: set.items.map((item, i) =>
+            i === 0 ? { ...item, itemId: item.itemId.toUpperCase() } : item,
+          ),
+        }),
+      }).folder,
+    );
+    expect(codes(upperItem)).toEqual(["ID_CASE"]);
+    expect(upperItem.refusals[0]!.message).toContain("items.0.itemId");
+    const upperSet = await planOf(
+      writeVariantFolder(root, "low", {
+        edit: (set) => ({
+          ...set,
+          setId: set.setId.toUpperCase(),
+          items: set.items.map((item) => ({
+            ...item,
+            audio: { ...item.audio, assetId: item.audio.assetId.toUpperCase() },
+          })),
+        }),
+      }).folder,
+    );
+    expect(codes(upperSet)).toEqual(["ID_CASE"]);
+    expect(upperSet.refusals[0]!.message).toContain("setId");
+    expect(upperSet.refusals[0]!.message).toContain("items.0.audio.assetId");
+  });
+
+  it("files 만 있는 표지(옛 칸 setSha256 없음)에서도 set.json 만 바꾸면 낡은 표지(세트 저장소 3차 3S3)", async () => {
+    const low = writeVariantFolder(root, "low");
+    const planOf = () =>
+      planPracticeSetFolder({ folder: low.folder, nationalImport: false });
+    const reviewFile = path.join(low.folder, "review.json");
+    const review = JSON.parse(readFileSync(reviewFile, "utf8")) as {
+      setSha256?: string;
+    };
+    delete review.setSha256;
+    writeFileSync(reviewFile, JSON.stringify(review));
+    expect((await planOf()).refusals).toEqual([]);
+    const setFile = path.join(low.folder, "set.json");
+    const set = JSON.parse(readFileSync(setFile, "utf8")) as {
+      items: { stemKo: string }[];
+    };
+    set.items[0]!.stemKo = "검수 뒤에 고친 지어낸 발문";
+    writeFileSync(setFile, JSON.stringify(set, null, 2));
+    const stale = await planOf();
+    expect(codes(stale)).toEqual(["REVIEW_STALE"]);
+    expect(stale.refusals[0]!.message).toContain("set.json");
+  });
+
   it("변형 — ID3 머리는 재생 표현에서 빠지고, pending/ 열쇠 · 없는 그림 · 크기 다른 그림은 거절", async () => {
     const low = writeVariantFolder(root, "low");
     const plan = await planPracticeSetFolder({
@@ -280,7 +446,8 @@ describe("계획 — 아무것도 쓰지 않는다", () => {
           nationalImport: true,
         }),
       ),
-    ).toEqual(["PLACEHOLDER_MISMATCH"]);
+      // 표지의 files["audio.mp3"] 는 그 회차의 원본 음원 지문이라 다른 음원은 표지와도 어긋난다(3차 — 원본도 files 필수)
+    ).toEqual(["PLACEHOLDER_MISMATCH", "REVIEW_STALE"]);
     const short = path.join(root, "short.mp3");
     writeFileSync(short, toneAudio(20));
     expect(
@@ -291,7 +458,7 @@ describe("계획 — 아무것도 쓰지 않는다", () => {
           nationalImport: true,
         }),
       ),
-    ).toEqual(["PLACEHOLDER_MISMATCH", "AUDIO_SHORT"]);
+    ).toEqual(["PLACEHOLDER_MISMATCH", "AUDIO_SHORT", "REVIEW_STALE"]);
   });
 
   it("폴더 이름과 세트가 다르면 거절 · 계약을 지나지 못하면 거절", async () => {
@@ -731,7 +898,7 @@ describe("확인 표지 · 원본 견주기 · 걸음(검토 F2 · F4 · F1 · S
         }),
       ),
     ).toEqual(["REVIEW_STALE"]);
-    // 원본은 칸이 있을 때만 잰다
+    // 원본도 옛 칸이 다르면 낡은 표지 · files 없이 옛 칸만 맞는 표지도 이제 거절(3차 — 원본의 files 예외를 걷었다)
     const originalSet = path.join(folder, "set.json");
     writeFileSync(
       path.join(folder, "review.json"),
@@ -749,9 +916,12 @@ describe("확인 표지 · 원본 견주기 · 걸음(검토 F2 · F4 · F1 · S
           .digest("hex"),
       }),
     );
-    expect(
-      (await planPracticeSetFolder({ folder, nationalImport: true })).refusals,
-    ).toEqual([]);
+    const onlyOld = await planPracticeSetFolder({
+      folder,
+      nationalImport: true,
+    });
+    expect(codes(onlyOld)).toEqual(["REVIEW_STALE"]);
+    expect(onlyOld.refusals[0]!.message).toContain("files");
 
     // 손으로 표지를 지운 계획도 쓰기가 한 번 더 막는다
     writeVariantFolder(root, "low");
@@ -922,9 +1092,11 @@ describe("확인 표지 · 원본 견주기 · 걸음(검토 F2 · F4 · F1 · S
     });
     expect(codes(await planOf(low.folder))).toEqual(["REVIEW_UNREADABLE"]);
 
-    // 원본 — files 가 없으면 지금 규칙(칸이 있을 때만) · 있으면 폴더 밖 원본 음원까지 «audio.mp3» 로 견준다
-    const original = writeOriginalFolder(root);
-    expect((await planOf(original.folder, true)).refusals).toEqual([]);
+    // 원본도 files 가 있어야 한다(3차 — 원본 다리가 늘 쓴다 · store.md §14.2 의 예외를 걷음) · 폴더 밖 원본 음원까지 «audio.mp3» 로 견준다
+    const original = writeOriginalFolder(root, { stamp: false });
+    expect(codes(await planOf(original.folder, true))).toEqual([
+      "REVIEW_STALE",
+    ]);
     writeOriginalFolder(root, { stamp: true });
     expect(stampOf(original.folder).files!["audio.mp3"]).toBe(
       createHash("sha256").update(original.audio).digest("hex"),

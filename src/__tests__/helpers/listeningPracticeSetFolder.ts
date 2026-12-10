@@ -191,7 +191,7 @@ export function writeOriginalFolder(
     edit?: (set: ListeningPracticeSet) => ListeningPracticeSet;
     /** 학년(기본 중2) — 2026-2 회차 */
     grade?: ListeningPracticeSet["grade"];
-    /** 원본 다리가 `files`(싣는 바이트 전부의 지문 — 음원은 폴더 밖 원본 음원)를 쓴 표지 — 기본은 쓰지 않는다(원본은 칸이 있을 때만 잰다) */
+    /** 원본 다리처럼 `files`(싣는 바이트 전부의 지문 — 음원은 폴더 밖 원본 음원)를 쓴 표지 — 기본 참(3차 — 원본도 `files` 가 있어야 싣는다) */
     stamp?: boolean;
   } = {},
 ) {
@@ -225,7 +225,7 @@ export function writeOriginalFolder(
     setImages(set, options.shade),
     options.review === undefined ? 0 : options.review,
     options.pending ? "set.pending.json" : "set.json",
-    options.stamp ? audio : null,
+    options.stamp === false ? null : audio,
   );
   mkdirSync(audioFolder, { recursive: true });
   writeFileSync(path.join(audioFolder, "audio.mp3"), audio);

@@ -16,11 +16,14 @@
  *    🔴 표지는 싣는 바이트 전부에 묶인다(2차 2F2): `files` = { 세트 폴더 기준 POSIX 경로 → 소문자 hex sha256 }. 싣기는 **자기가 읽는
  *    파일마다**(`set.json` · `audio.mp3` — 싣기가 읽는 음원, 원본은 폴더 밖 `listening-originals/…/audio.mp3` · set.json 이 가리키는
  *    그림 `images/{이름}`) `files[경로]` 가 있고 같아야 한다 — 없거나 다르면 «낡은 검수 표지»(`REVIEW_STALE`). `files` 의 나머지 열쇠
- *    (안 쓰는 그림 · manifest.json · 작업 파일)는 보지 않는다(통째 견주기 아님). 변형은 `files` 가 있어야 하고, 원본은 칸이 있을 때만
- *    잰다(원본 다리가 쓰기 시작하면 걷는다 — store.md §14). 옛 칸 `setSha256`(set.json 만)도 있으면 견준다.
+ *    (안 쓰는 그림 · manifest.json · 작업 파일)는 보지 않는다(통째 견주기 아님). 원본 · 변형 모두 `files` 가 있어야 한다(3차 — 원본의
+ *    예외를 걷었다 · store.md §16). 옛 칸 `setSha256`(set.json 만)도 있으면 견준다.
  *    원본은 원본 다리가, 변형은 변형 도구가 «검수 끝»(정답 대조 · 구간 흠 0 · 대본 대조 · 그림 열쇠)을 같은 꼴로 쓴다.
  * 🔴 변형 음원이 **그 회차의** 원본 음원(`listening-originals/{학년}/{해-회}/audio.mp3` — 파일 sha256 또는 재생 표현 sha256)과
  *    같으면 거절한다(검토 F4 — 원본을 변형 표지로 싣지 않게). 그 회차의 원본 음원이 없으면 견줄 수 없어 거절한다(2차 2F1 — 닫힌 쪽).
+ * 🔴 세트 안의 uuid(세트 · 문항 · 음원 자리표 …)는 소문자만 받는다(`ID_CASE` — 3차 3S2: 학생 요청 · DB 는 소문자 한 꼴로 견준다).
+ * 🔴 싣는 세트의 그림 참조마다 그림 바이트의 `sha256` 을 채운다(3차 3F1 — 다시 판정이 같은 열쇠의 다른 그림을 가린다). set.json 이
+ *    적어 온 값이 그림 바이트와 다르면 거절(`IMAGE_SHA256`).
  * 🔴 가변 비트율(VBR) 음원은 거절한다(`AUDIO_VBR` — Xing · VBRI 머리 또는 소리 프레임 비트율이 둘 이상, LAME `Info` 머리 CBR 은 통과):
  *    혼자 연습은 회차 음원 안을 `currentTime` 으로 옮겨 트는데 VBR 이면 Safari 등에서 문장 경계가 어긋난다(store.md §15).
  * 🔴 같은 폴더를 두 번 돌려도 하나다 — 내용 지문이 지금 판과 같으면 아무것도 쓰지 않고, 음원 자산 ID 는 운반 세트 · 원본 음원
@@ -35,6 +38,7 @@ import {
   LISTENING_PRACTICE_GRADE_LABELS,
   listeningPracticeSetSchema,
   type ListeningPracticeGrade,
+  type ListeningPracticeImageRef,
   type ListeningPracticeSet,
 } from "@/contracts/listeningPractice.contract";
 import {
@@ -268,6 +272,13 @@ export async function planPracticeSetFolder(input: {
   }
   const set = parsed.data;
   plan.set = set;
+  // uuid 는 소문자 한 꼴만(3차 3S2) — 학생 요청은 계약이 소문자로 바꾸고(2S1) 판 표 CHECK 는 소문자로 견준다
+  const upper = upperCaseIds(set);
+  if (upper.length)
+    refuse(
+      "ID_CASE",
+      `세트의 uuid 는 소문자만 받습니다 — 대문자가 든 자리: ${upper.slice(0, 5).join(", ")}${upper.length > 5 ? ` 외 ${upper.length - 5}곳` : ""}.`,
+    );
   plan.origin = set.kind === "original" ? "original" : "variant";
   plan.sentences = set.items.reduce((n, i) => n + i.sentences.length, 0);
   // 실전 걸음(같은 구간을 쓰는 이웃 문항 — 검토 F1 · 묶음의 정의는 실전의 `examSteps` 한 곳)과 걸음 사이의 쉼(검토 S1)
@@ -490,6 +501,18 @@ export async function planPracticeSetFolder(input: {
     });
   }
 
+  // 그림 참조마다 그림 바이트의 지문(3차 3F1) — 싣는 판과 내용 지문이 이 세트를 쓴다
+  const stamped = stampImageSha256(
+    set,
+    new Map(plan.images.map((image) => [image.key, image.sha256])),
+  );
+  plan.set = stamped.set;
+  if (stamped.wrong.length)
+    refuse(
+      "IMAGE_SHA256",
+      `세트가 적은 그림 지문이 그림 파일과 다릅니다: ${stamped.wrong.map((key) => `images/${path.posix.basename(key)}`).join(", ")}`,
+    );
+
   // ── 검수 표지 — 싣는 바이트 전부(2차 2F2) ──
   if (reviewFound && plan.review === 0) {
     const files = reviewedFiles;
@@ -506,17 +529,14 @@ export async function planPracticeSetFolder(input: {
         "REVIEW_UNREADABLE",
         "review.json 의 파일 지문(files)이 «경로: 소문자 sha256» 꼴이 아닙니다.",
       );
-    else if (files === undefined && plan.origin === "variant")
+    else if (files === undefined)
       refuse(
         "REVIEW_STALE",
         "검수 표지(review.json)에 파일 지문(files)이 없습니다 — 검수를 다시 돌리세요.",
       );
     else {
-      // 원본은 `files` 가 있을 때만(원본 다리가 쓰기 시작하면 이 예외를 걷는다 — store.md §14)
-      const stamped = files as Record<string, string> | undefined;
-      const stale = stamped
-        ? [...reads].filter(([key, value]) => stamped[key] !== value)
-        : [];
+      const listed = files as Record<string, string>;
+      const stale = [...reads].filter(([key, value]) => listed[key] !== value);
       const names = stale.map(([key]) => key);
       if (
         reviewedSetSha256 !== undefined &&
@@ -534,7 +554,7 @@ export async function planPracticeSetFolder(input: {
 
   if (plan.audio && !plan.refusals.length)
     plan.contentSha256 = practiceContentSha256({
-      set,
+      set: stamped.set,
       audio: [
         {
           placeholder: plan.audio.placeholder,
@@ -545,6 +565,56 @@ export async function planPracticeSetFolder(input: {
       clipRule: PRACTICE_CLIP_RULE,
     });
   return plan;
+}
+
+const UUID_SHAPE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** 세트 안의 uuid 꼴 글자 가운데 소문자 한 꼴(`practiceId`)이 아닌 것의 자리(`items.0.itemId` 꼴) */
+function upperCaseIds(value: unknown, at: string[] = []): string[] {
+  if (typeof value === "string")
+    return UUID_SHAPE.test(value) && value !== practiceId(value)
+      ? [at.join(".") || "세트"]
+      : [];
+  if (Array.isArray(value))
+    return value.flatMap((v, i) => upperCaseIds(v, [...at, String(i)]));
+  if (value && typeof value === "object")
+    return Object.entries(value).flatMap(([k, v]) =>
+      upperCaseIds(v, [...at, k]),
+    );
+  return [];
+}
+
+/**
+ * 세트의 그림 참조(발문 그림 · 그림 보기)마다 그림 바이트의 sha256 을 채운다(3차 3F1). 지문이 없는 열쇠(읽지 못한 그림 — 다른 사유로
+ * 거절된다)는 그대로 둔다. set.json 이 적어 온 값이 그림 바이트와 다르면 그 열쇠를 `wrong` 에 모은다.
+ */
+function stampImageSha256(
+  set: ListeningPracticeSet,
+  shas: ReadonlyMap<string, string>,
+) {
+  const wrong = new Set<string>();
+  const stamp = <T extends ListeningPracticeImageRef>(ref: T): T => {
+    const sha = shas.get(ref.key);
+    if (!sha) return ref;
+    if (ref.sha256 !== undefined && ref.sha256 !== sha) wrong.add(ref.key);
+    return { ...ref, sha256: sha };
+  };
+  return {
+    set: {
+      ...set,
+      items: set.items.map((item) => ({
+        ...item,
+        ...(item.stemImage ? { stemImage: stamp(item.stemImage) } : {}),
+        choices: item.choices.map((choice) =>
+          choice.kind === "image"
+            ? { ...choice, image: stamp(choice.image) }
+            : choice,
+        ),
+      })),
+    },
+    wrong: [...wrong],
+  };
 }
 
 /** 변형 폴더 → 원본 음원 폴더(`listening-variants` → 같은 자리의 `listening-originals`). 관례 밖이면 null */
