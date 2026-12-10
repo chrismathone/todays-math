@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { listeningSourceApprovalSchema } from "./englishListeningSource.contract";
 
 export const listeningQuestionTypeSchema = z.enum([
   "gist",
@@ -47,6 +48,8 @@ export const listeningQuestionMetadataSchema = z
       model: z.string().trim().min(1).max(100).nullable(),
       confidence: z.number().min(0).max(1).nullable(),
     }),
+    /** D-166 원장님 승인 기록 — 묶은 시험지로 옮겨 가도 문항마다 따라간다. */
+    approval: listeningSourceApprovalSchema.optional(),
     reconstruction: z
       .strictObject({
         model: z.string().trim().min(1).max(100),
