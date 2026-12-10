@@ -65,14 +65,19 @@ export const LISTENING_PRACTICE_TEACHER_BASE =
  * 경로(미리 듣기 · 신호 읽기 — 합칠 때)도 이 표에 쓴다 — 그 파일이 HEAD 를 내보내면 HEAD 줄도.
  */
 export const LISTENING_PRACTICE_TEACHER_RULES: readonly {
-  method: "GET" | "HEAD" | "POST";
-  /** 뿌리 뒤의 경로 — `{id}` 는 빈칸이 아닌 한 조각 · 끝의 `/**` 는 그 아래 전부(`compileRoutePattern` 과 같은 문법) */
+  method: "GET" | "HEAD" | "POST" | "PUT";
+  /**
+   * 뿌리 뒤의 경로 — `{id}` · `{date}` 는 빈칸이 아닌 한 조각(값은 라우터가 거른다 — uuid · 학원 날짜) · 끝의 `/**` 는 그 아래 전부
+   * (`compileRoutePattern` 과 같은 문법 — `{date}` 는 `{id}` 로 바꿔 컴파일한다)
+   */
   path: string;
 }[] = [
   { method: "GET", path: "homeworks" },
   { method: "POST", path: "homeworks" },
   { method: "GET", path: "homeworks/{id}" },
   { method: "POST", path: "homeworks/{id}/cancel" },
+  { method: "GET", path: "homeworks/{id}/students/{id}/days/{date}" },
+  { method: "PUT", path: "students/{id}/report-note" },
   { method: "GET", path: "homeworks/{id}/plan" },
   { method: "GET", path: "homeworks/{id}/check" },
   { method: "GET", path: "students/{id}/report" },
@@ -81,7 +86,9 @@ export const LISTENING_PRACTICE_TEACHER_RULES: readonly {
 const LISTENING_PRACTICE_TEACHER_COMPILED =
   LISTENING_PRACTICE_TEACHER_RULES.map((rule) => ({
     method: rule.method,
-    re: compileRoutePattern(`${LISTENING_PRACTICE_TEACHER_BASE}/${rule.path}`),
+    re: compileRoutePattern(
+      `${LISTENING_PRACTICE_TEACHER_BASE}/${rule.path.replaceAll("{date}", "{id}")}`,
+    ),
   }));
 const listeningPracticeTeacherRule = (method: string, path: string) =>
   LISTENING_PRACTICE_TEACHER_COMPILED.some(

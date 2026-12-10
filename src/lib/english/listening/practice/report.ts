@@ -706,3 +706,149 @@ export function roundReport(
     byType,
   };
 }
+
+// ── 교사 화면 갈래의 빈 자리(7차 — teacher-ui.md §6) ─────────────────────────
+
+/** 그날 기록에 싣는 숙제 판 하나 — 고른 보기(차례대로) · 끝낸 학원 날짜를 더한다 */
+export type HomeworkDayRun = HomeworkItemRecord & {
+  choices: readonly number[];
+  finishedOn: string | null;
+};
+
+/**
+ * 학생 한 명 · 숙제 한 날의 기록(교사 화면 갈래 §6.1 · 응답 꼴은 계약 `PracticeHomeworkDay`). 검사표 · A4 와 같은 날 사실
+ * (`homeworkDays` — 날 표지 · 첫 답)에서 짓는다 — 화면이 A4 와 다른 «맞음»을 보지 않게. 숙제 날이 아니면(취소한 날부터 포함) null.
+ * `answerOf(setId, itemId, version)` — 그 판의 정답(판이 없으면 `version` 없이 지금 판).
+ */
+export function homeworkDayRecord(input: {
+  studentId: string;
+  date: string;
+  today: string;
+  settings: CheckPlanSettings;
+  sequence: readonly PlannedItem[];
+  cancelledDate: string | null;
+  items: ReadonlyMap<string, { number: number; type: string }>;
+  records: readonly HomeworkDayRun[];
+  answerOf: (setId: string, itemId: string, version?: number) => number | null;
+  firstTry?: FirstTryOf;
+}) {
+  const runs = input.records.filter(
+    (r) => r.studentId === input.studentId && r.date === input.date,
+  );
+  const [fact] = homeworkDays({
+    ...input,
+    records: runs,
+    from: input.date,
+    to: input.date,
+  });
+  if (!fact) return null;
+  const plan = planForDate(input.settings, input.sequence, input.date);
+  // 날 사실과 같은 판을 고른다(끝난 판이 있으면 그것)
+  const chosen =
+    pick(runs, new Map([[input.date, new Set(plan.map((p) => p.itemId))]])).get(
+      `${input.studentId}|${input.date}`,
+    ) ?? new Map<string, HomeworkItemRecord>();
+  const runOf = (itemId: string) =>
+    chosen.get(itemId) as HomeworkDayRun | undefined;
+  const items = plan.map((p, i) => {
+    const run = runOf(p.itemId);
+    const mark = fact.items[i]!.firstTry;
+    const item = input.items.get(p.itemId);
+    return {
+      itemId: p.itemId,
+      setId: p.setId,
+      number: item?.number ?? null,
+      type: item?.type ?? null,
+      done: run?.record.done === true,
+      firstChoice: run?.choices[0] ?? null,
+      laterChoices: run ? run.choices.slice(1) : [],
+      correct: mark?.correct ?? null,
+      answer: input.answerOf(p.setId, p.itemId, run?.setVersion),
+      replays: run ? run.record.sentencePlays : null,
+      earlier: mark?.earlier ? mark : null,
+    };
+  });
+  const finished = plan
+    .map((p) => runOf(p.itemId))
+    .filter((r): r is HomeworkDayRun => r?.record.done === true);
+  const lateOn =
+    finished
+      .filter((r) => r.late && r.finishedOn)
+      .map((r) => r.finishedOn!)
+      .sort()
+      .at(-1) ?? null;
+  const dictated = finished.filter((r) => r.record.dictationAttempts > 0);
+  const scores = (pickScore: (r: ItemRecord) => number | null) =>
+    average(
+      dictated
+        .map((r) => pickScore(r.record))
+        .filter((v): v is number => v !== null),
+    );
+  return {
+    date: input.date,
+    mark: fact.mark,
+    lateOn,
+    // 머리의 회차는 첫 문항의 것(옛 화면 호환) — 화면은 문항마다의 `setId` 를 쓴다
+    setId: plan[0]?.setId ?? null,
+    items,
+    dictation:
+      fact.dictation && dictated.length
+        ? {
+            wrong: finished.filter((r) => r.record.firstTryCorrect === false)
+              .length,
+            form: dictated[0]!.record.dictationForm,
+            firstScore: scores((r) => r.dictationFirstScore),
+            firstPassed: dictated.every(
+              (r) => r.record.dictationFirstPassed === true,
+            ),
+            lastScore: scores((r) => r.dictationScore),
+          }
+        : null,
+  };
+}
+
+/**
+ * 숙제가 실제로 쓰는 세트(교사 화면 갈래 §6.4) — 기간 안 숙제 날의 계획에 든 세트를 처음 나온 차례로(취소한 날부터는 안 센다).
+ * 화면이 숙제 차례를 다시 셈하지 않게 서버가 준다. 기간이 차례보다 짧으면 앞쪽 세트만 든다.
+ */
+export function homeworkSetIds(
+  settings: Pick<
+    HomeworkPlanSettings,
+    "start" | "weekdays" | "startDate" | "endDate" | "itemsPerDay"
+  >,
+  sequence: readonly PlannedItem[],
+  cancelledDate: string | null,
+): string[] {
+  const out = new Set<string>();
+  for (const date of homeworkDates(
+    settings,
+    sequence,
+    settings.startDate,
+    settings.endDate,
+  )) {
+    if (cancelledDate && date >= cancelledDate) break;
+    for (const p of planForDate(settings, sequence, date)) out.add(p.setId);
+  }
+  return [...out];
+}
+
+/**
+ * 이어 할 번호(학생 화면 갈래 2026-12-11 · 계약 `PracticeSetOutline.resumeNumber`). 혼자 연습 판만 센다(`homework` 판 · 끝나지
+ * 않은 판은 빼고) — 문항마다 끝낸 판의 수, 가장 적은 수가 이번 회독이다. 그 수인 문항 가운데 가장 앞 번호 · 다 같은 수(≥ 1)면
+ * 한 회독이 끝났다(null) · 하나도 안 했으면 첫 번호.
+ */
+export function resumeNumber(
+  items: readonly { itemId: string; number: number }[],
+  runs: readonly { itemId: string; done: boolean; homework: boolean }[],
+): number | null {
+  if (!items.length) return null;
+  const finished = new Map<string, number>();
+  for (const r of runs)
+    if (r.done && !r.homework)
+      finished.set(r.itemId, (finished.get(r.itemId) ?? 0) + 1);
+  const ordered = [...items].sort((a, b) => a.number - b.number);
+  const counts = ordered.map((i) => finished.get(i.itemId) ?? 0);
+  const least = Math.min(...counts);
+  if (least > 0 && counts.every((c) => c === least)) return null;
+  return ordered[counts.indexOf(least)]!.number;
+}

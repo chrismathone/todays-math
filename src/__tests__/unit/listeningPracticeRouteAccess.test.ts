@@ -38,6 +38,14 @@ import {
 } from "@/lib/learn/studentLearningMenuPolicy";
 
 const ID = "eb4a3b82-1de6-4e2c-96a1-3d8830226ef9";
+/** `{date}` 자리(학원 날짜) */
+const DATE = "2027-01-04";
+/** 표의 경로 → 실제 조각(`{id}` 는 uuid · `{date}` 는 날짜 · 끝의 `**` 는 두 조각) */
+const fill = (path: string) =>
+  path
+    .replaceAll("{id}", ID)
+    .replaceAll("{date}", DATE)
+    .replace(/\*\*$/, "a/b.png");
 const APP = path.join(process.cwd(), "src", "app");
 const STUDENT_ROOT = "/api/english/learn/listening/practice";
 const TEACHER_ROOT = LISTENING_PRACTICE_TEACHER_BASE;
@@ -124,12 +132,12 @@ function fileProblems(files: RouteFile[], table: Table): string[] {
   }
   return problems;
 }
-/** 표의 줄 → 요청(`{id}` 는 uuid 하나 · 끝의 `**` 는 두 조각) */
+/** 표의 줄 → 요청(`fill`) */
 const requestsOf = (root: string, table: Table) =>
   table.map((r) => ({
     method: r.method,
     pattern: `${root}/${r.path}`,
-    url: `${root}/${r.path.replaceAll("{id}", ID).replace(/\*\*$/, "a/b.png")}`,
+    url: `${root}/${fill(r.path)}`,
   }));
 
 const STUDENT_FILES = routeFiles(STUDENT_ROOT, "student");
@@ -151,17 +159,14 @@ async function expectRouted(
     handlePracticeHttp(
       new Request(`https://app.test/x/${segments.join("/")}`, {
         method,
-        ...(method === "POST" ? { body: "{}" } : {}),
+        ...(method === "POST" || method === "PUT" ? { body: "{}" } : {}),
       }),
       segments,
       actor,
       deps,
     );
   for (const r of table) {
-    const segments = r.path
-      .replaceAll("{id}", ID)
-      .replace(/\*\*$/, "a/b.png")
-      .split("/");
+    const segments = fill(r.path).split("/");
     const status = (await send(r.method, segments)).status;
     if (r.run === undefined) {
       expect(status, `${r.path} — 다른 파일이 받는 줄`).toBe(404);
@@ -172,6 +177,18 @@ async function expectRouted(
       (await send(r.method, [...segments, "x"])).status,
       `${r.path}/x`,
     ).toBe(404);
+    // `{date}` 자리는 학원 날짜만 — 없는 날 · 날짜 아닌 조각은 404
+    if (r.path.includes("{date}"))
+      for (const bad of ["2027-02-30", "x"])
+        expect(
+          (
+            await send(
+              r.method,
+              fill(r.path.replaceAll("{date}", bad)).split("/"),
+            )
+          ).status,
+          `${r.path} — ${bad}`,
+        ).toBe(404);
   }
 }
 const ENGLISH_MENUS = ALL_WORKSPACE_MENUS.filter((m) =>
@@ -282,6 +299,11 @@ describe("듣기평가 연습의 관문", () => {
         expect(
           englishRouteAllowed(all, method, url.replaceAll(ID, "")),
           `${method} ${url.replaceAll(ID, "")}`,
+        ).toBe(false);
+      if (pattern.includes("{date}"))
+        expect(
+          englishRouteAllowed(all, method, url.replaceAll(DATE, "")),
+          `${method} ${url.replaceAll(DATE, "")}`,
         ).toBe(false);
       for (const other of ["HEAD", "PUT", "PATCH", "DELETE"])
         if (!tabled.has(`${other} ${pattern}`))

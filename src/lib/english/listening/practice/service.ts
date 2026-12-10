@@ -26,7 +26,11 @@ import { kstDateOf, kstMidnight } from "@/lib/kstDate";
 import { withinOwnerScope, type ScopeViewer } from "@/lib/ownerScope";
 import type {
   ListeningPracticeHomeworkSettings,
+  PracticeHomeworkDay,
   PracticeMe,
+  PracticeReportNote,
+  PracticeReportNoteInput,
+  PracticeReportNoteSaved,
   PracticeRunEvent,
   PracticeSetOutline,
   PracticeStudentRecords,
@@ -74,7 +78,10 @@ import {
   checkSheet,
   examAttempts,
   firstAnswers,
+  homeworkDayRecord,
+  homeworkSetIds,
   rejudgeFirstAnswer,
+  resumeNumber,
   roundReport,
   studentReport,
   type AnswerAttempt,
@@ -88,6 +95,7 @@ import {
   findExam,
   findHomework,
   findHomeworkByRequest,
+  findReportNote,
   findRun,
   findRunByKey,
   homeworkRunRecords,
@@ -102,6 +110,7 @@ import {
   PracticeError,
   practiceInvalid,
   practiceNotFound,
+  saveReportNote,
   studentFinishedExams,
   studentHomeworkRuns,
   studentHomeworks,
@@ -202,6 +211,16 @@ const FLOW_STATUS: Record<ItemFlowRejection, number> = {
   TOO_EARLY: 409,
   INVALID: 400,
 };
+
+/** 숙제를 취소한 학원 날짜 — 이날부터는 숙제 날이 아니다 */
+const cancelledDateOf = (hw: Pick<HomeworkRow, "cancelled_at">) =>
+  hw.cancelled_at ? kstDateOf(new Date(hw.cancelled_at)) : null;
+/** 이어 할 번호의 셈에 드는 판의 꼴(`resumeNumber`) — 숙제 판은 세지 않는다 */
+const resumeRun = (r: RunRecordRow) => ({
+  itemId: r.item_id,
+  done: r.record.done,
+  homework: r.homework_id !== null,
+});
 
 const toHomeworkRecord = (r: RunRecordRow): HomeworkItemRecord => ({
   studentId: r.student_id,
@@ -525,6 +544,7 @@ export function createPracticeService(deps: {
       const found = await currentSet(catalog, setId);
       if (!found) throw practiceNotFound();
       const { set } = found;
+      const runs = await studentSetRunRecords(db, session.studentId, setId);
       return {
         setId: set.setId,
         grade: set.grade,
@@ -539,6 +559,7 @@ export function createPracticeService(deps: {
         steps: examSteps(set).map((step) => ({
           itemIds: step.items.map((i) => set.items[i]!.itemId),
         })),
+        resumeNumber: resumeNumber(set.items, runs.map(resumeRun)),
       };
     },
 
@@ -732,22 +753,24 @@ export function createPracticeService(deps: {
         row.set_version === version
           ? item
           : (await setItem(row.set_id, row.item_id, row.set_version)).item,
+        at,
       );
     },
 
     async getRun(session: PracticeStudentSession, runId: string) {
       const me = await access.student(session);
       const run = await ownRun(db, me.studentId, runId);
+      const clock = now();
       // 끝난 판의 결과에는 정답이 있다 — 잠긴 동안은 읽기도 닫는다
       await assertPracticeOpen(
         db,
         me.studentId,
         run.item_id,
         run.homework_id !== null,
-        now(),
+        clock,
       );
       const { item } = await setItem(run.set_id, run.item_id, run.set_version);
-      return projectRun(run, item);
+      return projectRun(run, item, clock.toISOString());
     },
 
     async runCommand(
@@ -819,7 +842,7 @@ export function createPracticeService(deps: {
         if (!saved) throw practiceConflict();
         return saved;
       });
-      return projectRun(row, item);
+      return projectRun(row, item, at);
     },
 
     async startExam(session: PracticeStudentSession, setId: string) {
@@ -879,6 +902,7 @@ export function createPracticeService(deps: {
         row.set_id === setId && row.set_version === version
           ? set
           : await examSet(row.set_id, row.set_version),
+        at.toISOString(),
       );
     },
 
@@ -890,9 +914,11 @@ export function createPracticeService(deps: {
       const me = await access.student(session);
       const exam = await findExam(db, examId);
       if (!exam || exam.student_id !== me.studentId) throw practiceNotFound();
+      const at = now().toISOString();
       return projectExam(
-        settledExam(exam, now().toISOString()),
+        settledExam(exam, at),
         await examSet(exam.set_id, exam.set_version),
+        at,
       );
     },
 
@@ -924,6 +950,7 @@ export function createPracticeService(deps: {
       const view = projectExam(
         outcome.row,
         await examSet(outcome.row.set_id, outcome.row.set_version),
+        at,
       );
       if (outcome.rejection) {
         const { code, message, waitMs } = outcome.rejection;
@@ -993,6 +1020,10 @@ export function createPracticeService(deps: {
               sentencePlays: report.items.reduce(
                 (n, i) => n + (i.record?.sentencePlays ?? 0),
                 0,
+              ),
+              resumeNumber: resumeNumber(
+                set.items,
+                runs.filter((r) => r.set_id === set.setId).map(resumeRun),
               ),
               byType: report.byType,
             };
@@ -1099,6 +1130,7 @@ export function createPracticeService(deps: {
         revision: h.revision,
         settings: h.settings,
         sequenceLength: h.sequence.length,
+        setIds: homeworkSetIds(h.settings, h.sequence, cancelledDateOf(h)),
         createdAt: h.created_at,
         cancelledAt: h.cancelled_at,
       }));
@@ -1118,6 +1150,7 @@ export function createPracticeService(deps: {
         revision: hw.revision,
         settings: hw.settings,
         sequenceLength: hw.sequence.length,
+        setIds: homeworkSetIds(hw.settings, hw.sequence, cancelledDateOf(hw)),
         createdAt: hw.created_at,
         cancelledAt: hw.cancelled_at,
         students: targets
@@ -1174,9 +1207,7 @@ export function createPracticeService(deps: {
         records: records.map(toHomeworkRecord),
         month: shown,
         today,
-        cancelledDate: hw.cancelled_at
-          ? kstDateOf(new Date(hw.cancelled_at))
-          : null,
+        cancelledDate: cancelledDateOf(hw),
         firstTry: await firstTryOf(db, studentIds, now()),
       });
       const names = new Map(visible.map((s) => [s.id, s.name]));
@@ -1247,9 +1278,7 @@ export function createPracticeService(deps: {
             homeworkId: hw.id,
             settings: hw.settings,
             sequence: hw.sequence,
-            cancelledDate: hw.cancelled_at
-              ? kstDateOf(new Date(hw.cancelled_at))
-              : null,
+            cancelledDate: cancelledDateOf(hw),
             records: (await homeworkRunRecords(db, hw.id, from, to))
               .filter((r) => r.student_id === studentId)
               .map(toHomeworkRecord),
@@ -1298,18 +1327,34 @@ export function createPracticeService(deps: {
         Date.parse(closed.finished_at) < Date.parse(end)
       )
         exams.push(closed);
+      const note = await findReportNote(db, studentId, from, to);
       return {
         student,
         period: { from, to },
         today,
+        // 숙제 설정 계약의 칸 그대로(교사 화면 갈래 §6.3) · 실제로 쓰는 세트(§6.4)
         homeworks: homeworks.map((h) => ({
           homeworkId: h.id,
           startDate: h.settings.startDate,
           endDate: h.settings.endDate,
+          weekdays: h.settings.weekdays,
+          itemsPerDay: h.settings.itemsPerDay,
+          start: h.settings.start,
+          kind: h.settings.kind,
+          afterRounds: h.settings.afterRounds,
           dictationScope: h.settings.dictationScope,
           passMark: h.settings.passMark,
+          setIds: homeworkSetIds(h.settings, h.sequence, cancelledDateOf(h)),
           cancelledAt: h.cancelled_at,
         })),
+        /** 이 기간의 선생님 한마디(§6.2) — 없으면 null */
+        note: note
+          ? ({
+              text: note.note,
+              revision: note.revision,
+              updatedAt: note.updated_at,
+            } satisfies PracticeReportNote)
+          : null,
         homework: report.homework,
         days: report.days,
         rounds: report.rounds.map(({ setId, ...r }) => ({
@@ -1348,6 +1393,99 @@ export function createPracticeService(deps: {
               timeUp: e.state.timeUp === true,
             };
           }),
+      };
+    },
+
+    /**
+     * 학생 한 명 · 숙제 한 날의 기록(교사 화면 갈래 §6.1 · 계약 `PracticeHomeworkDay`). 범위 밖 숙제 · 숙제를 받지 않은 학생
+     * (걷힌 대상 포함 — A4 와 같다) · 이 교사가 볼 수 없는 학생 · 숙제 날이 아닌 날은 404. 첫 답은 A4 · 검사표와 같은 셈.
+     */
+    async homeworkDay(
+      userId: string,
+      homeworkId: string,
+      studentId: string,
+      date: string,
+    ): Promise<PracticeHomeworkDay> {
+      const teacher = await access.teacher(userId);
+      const hw = await scopedHomework(db, teacher.viewer, homeworkId);
+      if (!(await isHomeworkTarget(db, homeworkId, studentId)))
+        throw practiceNotFound();
+      const [student] = await teacher.students([studentId], false);
+      if (!student) throw practiceNotFound();
+      const clock = now();
+      const records = (
+        await homeworkRunRecords(db, homeworkId, date, date)
+      ).filter((r) => r.student_id === studentId);
+      // 정답은 판이 연 세트 판의 것 · 판이 없으면 지금 판
+      const sets = new Map<string, ListeningPracticeSet | null>();
+      const keyOf = (setId: string, version?: number) =>
+        `${setId}@${version ?? "current"}`;
+      const wanted = [
+        ...planForDate(hw.settings, hw.sequence, date).map((p) => ({
+          setId: p.setId,
+          version: undefined as number | undefined,
+        })),
+        ...records.map((r) => ({ setId: r.set_id, version: r.set_version })),
+      ];
+      for (const { setId, version } of wanted)
+        if (!sets.has(keyOf(setId, version)))
+          sets.set(
+            keyOf(setId, version),
+            version === undefined
+              ? ((await currentSet(catalog, setId))?.set ?? null)
+              : await setAtVersion(catalog, setId, version),
+          );
+      const day = homeworkDayRecord({
+        studentId,
+        date,
+        today: kstDateOf(clock),
+        settings: hw.settings,
+        sequence: hw.sequence,
+        cancelledDate: cancelledDateOf(hw),
+        items: (await catalogIndex()).items,
+        records: records.map((r) => ({
+          ...toHomeworkRecord(r),
+          choices: r.choices,
+          finishedOn: r.finished_at ? kstDateOf(new Date(r.finished_at)) : null,
+        })),
+        answerOf: (setId, itemId, version) =>
+          sets
+            .get(keyOf(setId, version))
+            ?.items.find((i) => i.itemId === itemId)?.answer ?? null,
+        firstTry: await firstTryOf(db, [studentId], clock),
+      });
+      if (!day) throw practiceNotFound();
+      return { homeworkId, studentId, ...day };
+    },
+
+    /**
+     * 학생 리포트(A4)의 선생님 한마디를 쓴다(교사 화면 갈래 §6.2). 학생 · 기간마다 한 글 — `revision` 0 은 새로, 그 밖은 그 판
+     * 번호일 때만 고친다(어긋나면 409). 쓰기는 숙제를 걸 수 있는 학생만(볼 수만 있으면 404). 표가 없으면 503(연습 표와 같다).
+     */
+    async putReportNote(
+      userId: string,
+      studentId: string,
+      input: PracticeReportNoteInput,
+    ): Promise<PracticeReportNoteSaved> {
+      const teacher = await access.teacher(userId);
+      const [student] = await teacher.students([studentId], true);
+      if (!student) throw practiceNotFound();
+      const saved = await saveReportNote(db, {
+        id: newId(),
+        studentId,
+        from: input.from,
+        to: input.to,
+        note: input.note,
+        revision: input.revision,
+        userId,
+        branchId: teacher.viewer.branchId ?? null,
+        now: now().toISOString(),
+      });
+      if (!saved) throw practiceConflict();
+      return {
+        note: saved.note,
+        revision: saved.revision,
+        updatedAt: saved.updated_at,
       };
     },
 

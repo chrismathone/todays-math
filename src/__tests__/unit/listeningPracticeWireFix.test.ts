@@ -729,6 +729,8 @@ describe("F5 학생 회차 기록 — 한 번에 맞힘 / 문항 수 · 받아�
         firstTryCorrect: 1,
         dictationAverage: Math.round((scores[0]! + scores[1]!) / 2),
         sentencePlays: 3,
+        // 1 · 2번을 혼자 연습으로 끝냈다 — 이어 할 번호는 3
+        resumeNumber: 3,
         byType: {
           reply: { total: 1, done: 1, firstTryCorrect: 1 },
           number: { total: 1, done: 1, firstTryCorrect: 0 },

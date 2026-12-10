@@ -25,6 +25,7 @@ import {
   practiceRunCommandSchema,
   practiceRunStartSchema,
   practiceStudentReportQuerySchema,
+  practiceReportNoteSchema,
 } from "@/contracts/listeningPracticeHttp.contract";
 import type { PracticeService } from "./service";
 import { PracticeError } from "./store";
@@ -94,12 +95,25 @@ const id = (value: string | undefined) => {
   return parsed.data;
 };
 
+const day = (value: string | undefined) => {
+  const parsed = practiceDateSchema.safeParse(value);
+  if (!parsed.success)
+    throw new PracticeError(
+      404,
+      "NOT_FOUND",
+      "듣기평가 연습을 찾을 수 없습니다.",
+    );
+  return parsed.data;
+};
+
 interface RouteContext {
   service: PracticeService;
   request: Request;
   url: URL;
   /** 경로의 `{id}` 자리 값(차례대로 · uuid 로 거른 것) */
   ids: string[];
+  /** 경로의 `{date}` 자리 값(차례대로 · 학원 날짜 YYYY-MM-DD 로 거른 것 — 아니면 404) */
+  dates: string[];
 }
 /**
  * 경로 표의 한 줄 — `Who` 는 부르는 사람(학생 `{ session }` · 교사 `{ userId }`).
@@ -109,7 +123,7 @@ interface RouteContext {
  * 때문이다(검토 4차 F12 — 표에 없는 라우트 파일은 운다).
  */
 export type PracticeRoute<Who> = {
-  method: "GET" | "HEAD" | "POST";
+  method: "GET" | "HEAD" | "POST" | "PUT";
   /** `…/practice/` 뒤의 경로 — `{id}` 는 uuid 자리(아니면 404). 끝의 `/**` 는 그 아래 전부(다른 파일이 받는 줄만) */
   path: string;
 } & (
@@ -300,6 +314,31 @@ export const PRACTICE_TEACHER_ROUTES: readonly PracticeRoute<{
       ),
   },
   {
+    method: "PUT",
+    path: "students/{id}/report-note",
+    run: async (c) =>
+      ok(
+        await c.service.putReportNote(
+          c.userId,
+          c.ids[0]!,
+          practiceReportNoteSchema.parse(await body(c.request)),
+        ),
+      ),
+  },
+  {
+    method: "GET",
+    path: "homeworks/{id}/students/{id}/days/{date}",
+    run: async (c) =>
+      ok(
+        await c.service.homeworkDay(
+          c.userId,
+          c.ids[0]!,
+          c.ids[1]!,
+          c.dates[0]!,
+        ),
+      ),
+  },
+  {
     method: "GET",
     path: "students/{id}/sets/{id}/report",
     run: async (c) =>
@@ -315,19 +354,24 @@ async function dispatch<Who>(
   routes: readonly PracticeRoute<Who>[],
   method: string,
   path: readonly string[],
-  context: Omit<RouteContext, "ids"> & Who,
+  context: Omit<RouteContext, "ids" | "dates"> & Who,
 ): Promise<Response> {
   for (const route of routes) {
     if (!route.run || route.method !== method) continue;
     const parts = route.path.split("/");
     if (
       parts.length !== path.length ||
-      !parts.every((part, i) => part === "{id}" || part === path[i])
+      !parts.every(
+        (part, i) => part === "{id}" || part === "{date}" || part === path[i],
+      )
     )
       continue;
     return route.run({
       ...context,
       ids: parts.flatMap((part, i) => (part === "{id}" ? [id(path[i])] : [])),
+      dates: parts.flatMap((part, i) =>
+        part === "{date}" ? [day(path[i])] : [],
+      ),
     });
   }
   return notFound();
