@@ -14,6 +14,7 @@
 
 36. «한 번에 맞힘»을 판이 오른 뒤 다시 보는 조건(S9)이 좁아졌다(검토 3차 B6) — **본 것**(발문 · 발문 그림 · 보기)과 **들은 것**(음원 자산 id · 구간, 대본의 문장마다 화자 · 영어 글)이 다 같고 정답만 바뀐 문항만 다시 본다. 음원 자산 id 는 음원 sha256 에서 정해지므로(세트 싣기) 다시 만든 음원은 다른 판으로 읽힌다. 문장의 구간 · 해석만 바뀐 판은 다시 본다. 응답 꼴은 그대로.
 37. 학생 경로는 라우터의 **경로 표 `PRACTICE_STUDENT_ROUTES`(`http.ts`) 하나**로 나뉜다(검토 3차 F9). 🔴 학생 경로를 더하거나 이름을 바꾸면 **이 표에 줄을 쓰고, 관문 `studentRouteAccess.ts` 에도 같은 줄을 쓴다** — 둘 중 하나를 잊으면 `listeningPracticeRouteAccess.test.ts`(학생 라우트 파일을 파일 시스템에서 세어 이 표를 펴고 관문에 묻는 전수 시험)가 빨개진다. 경로 · 응답은 그대로.
+39. 교사 경로도 학생과 같은 꼴로 닫았다(6차 뒤 · 리드 지시) — 라우터는 **교사 경로 표 `PRACTICE_TEACHER_ROUTES`(`http.ts`) 하나**로 나누고, 관문(`accountRouteAccess.ts`)은 연습 뿌리 `/api/english/listening/practice` 아래를 **표 `LISTENING_PRACTICE_TEACHER_RULES` 하나**로만 본다(영어듣기 메뉴 · 표 밖은 닫힘). `listeningPracticeRouteAccess.test.ts` 의 교사 손 목록을 걷고 전수로 — 교사 라우트 파일을 파일 시스템에서 세어 라우터 표를 펴고 관문(`englishRouteAllowed` · 프록시 입구 `accountRouteAllowed`)에 묻는다(빠진 줄 · 남는 줄 · 내보낸 방법 · 라우터 통과 · 다른 영어 메뉴와 학생은 닫힘 · 표 밖 조각 · 빈 `{id}`). 🔴 교사 연습 경로를 더하거나 바꾸면 **두 표를 같이** 고친다. 경로 · 응답은 그대로이고, 하나만 바뀌었다 — 교사 읽기 경로의 **HEAD 를 관문이 더는 열지 않는다**(라우터가 HEAD 를 404 로 돌리던 «남는 줄»). RED(라우터 표가 없어 파일째 죽음) → GREEN · 관련 25파일 415개 · 변이 12개 모두 잡힘(빈 `{id}` 조각 변이는 처음에 살아남아 시험을 더했다). 커밋 `df7305119`.
 38. 시험 고정본 `listeningExamSteps.json` 에 세트마다 문항 id 의 UUID 판 번호(`idVersions`)를 더했다 — 다시 만든 고정본은 세트 99(원본 24 · 변형 75) · 원고 72 · 묶음 있는 원고 24. 변형은 모두 v5(이름에서 만든 값), 원본은 v8.
 
 ### 5차 (§10)
@@ -576,7 +577,7 @@
 | F11 N09 기간 시작 쪽 | 시험 — 4월 1일에 시각으로 끝난 열린 실전은 5월 A4 에도 없다 | ExamSteps N09 · F11 |
 
 - 시험: 관련 **22파일 317개 통과**(연습 15 · `studentRouteAccess` · `englishListeningRouteAccess` · `englishFence` · `errorLogRouteCoverage` · `kstDate` · `accountRouteAccess` · `proxyStudentGate`) · `npm run type-check` 통과 · 바꾼 파일 ESLint 깨끗.
-- 남은 것: 교사 쪽(`accountRouteAccess.ts` 의 영어 메뉴 경로)은 아직 손 목록 둘의 짝이다 — 같은 꼴(교사 경로 표 + 전수)로 닫을 수 있다. 이번 범위는 학생(F9)이라 하지 않았다.
+- 남은 것: 교사 쪽(`accountRouteAccess.ts` 의 영어 메뉴 경로)은 아직 손 목록 둘의 짝이다 — 같은 꼴(교사 경로 표 + 전수)로 닫을 수 있다. 이번 범위는 학생(F9)이라 하지 않았다. → **닫음**(§0 39).
 
 - 변이 13개 — 마른 실행으로 자리를 하나씩 확인하고, 관련 19파일(연습 15 · `studentRouteAccess` · `englishListeningRouteAccess` · `accountRouteAccess` · `kstDate`)을 돌린 뒤 되돌렸다(돌린 뒤 마른 실행을 다시 돌려 바꿀 글 13곳이 그대로임을 확인). **살아남음 0** — 검토 3차의 생존 셋(Z03 · Z07 · Z09)이 W06 · W08 · W07 로 잡힌다.
 
