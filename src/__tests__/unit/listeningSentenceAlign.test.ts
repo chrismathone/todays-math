@@ -191,6 +191,19 @@ describe("문장 구간 맞춤", () => {
       capped.sentences[0].endMs,
     );
   });
+  it("전사가 문장 첫 낱말을 흘리면 흘린 낱말 수만큼 시작을 당긴다", () => {
+    const lines: ListeningScriptSentence[] = [
+      { speaker: "W", en: "Thank you so much." },
+      { speaker: "M", en: "Well, I can help you." },
+    ];
+    // «Well» 을 전사가 안 적었다.
+    const words = speak(["Thank you so much.", "I can help you."], {
+      startMs: 0,
+      pauseMs: 2_000,
+    });
+    const result = alignScriptToWords(lines, words, { leadMs: 0, tailMs: 0 });
+    expect(result.sentences[1].startMs).toBe(words[4].startMs - 350);
+  });
   it("첫 · 끝 짝 낱말의 길이가 0 이면(전사 시각이 뭉개짐) 그쪽을 더 넓힌다", () => {
     const words = speak(plain);
     const blurred = words.map((word, index) =>
@@ -282,6 +295,23 @@ describe("문장 구간 맞춤", () => {
       totalTokens: 4,
     });
     expect(result.summary).toMatchObject({ aligned: 3, review: 1 });
+  });
+  it("한 문장 안의 낱말 시각이 거꾸로 찍히고 이웃과 붙어 있어도 구간은 차례를 지킨다", () => {
+    const words = speak(plain, { pauseMs: 100 });
+    // 둘째 문장의 첫 낱말이 셋째 문장보다 뒤 시각으로 찍혔다.
+    words[8] = {
+      ...words[8],
+      startMs: words[16].startMs + 2_000,
+      endMs: words[16].startMs + 2_400,
+    };
+    const result = alignScriptToWords(script, words);
+    result.sentences.forEach((sentence, index) => {
+      expect(sentence.startMs).toBeLessThan(sentence.endMs);
+      if (index > 0)
+        expect(sentence.startMs).toBeGreaterThanOrEqual(
+          result.sentences[index - 1].endMs,
+        );
+    });
   });
   it("전사 시각이 뒤엉켜도 구간은 차례를 지키고 길이가 있다", () => {
     const words = speak(plain);
