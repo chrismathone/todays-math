@@ -42,6 +42,9 @@ mkdir -p $W/pass2 && cp -R $W/align/*.repaired $W/asr/*.whisper-1.repaired.json 
 npx tsx scripts/listening-practice/repair-asr.mts --from repaired --min-ms 2000 --max-ms 8000 --yes    # 3차
 # 3차에서 aligned 가 준 회차(2026-12-11: 중3 2025-1 · 2026-2)는 2차 결과로 되돌린다 — 회차마다:
 #   S=중3-2025-1; rm -rf $W/align/$S.repaired && cp -R $W/pass2/$S.repaired $W/align/ && cp $W/pass2/$S.whisper-1.repaired.json $W/asr/
+# 다시 전사 조각 머리 낱말을 처음 전사 시각으로(유료 호출 없음 · 바뀐 회차의 맞춤을 다시 만든다 · 2026-12-11 3차 검토 3F1)
+npx tsx scripts/listening-practice/restore-piece-edges.mts            # 계획만 — 회차마다 되돌릴 낱말 수
+npx tsx scripts/listening-practice/restore-piece-edges.mts --write
 npx tsx scripts/listening-practice/translation-input.mts    # → ko-input/ — 번역은 ko/ 에
 npx tsx scripts/listening-practice/seal-translations.mts    # 번역을 받은 바로 뒤 — 영어 sha256 을 붙인다
 npx tsx scripts/listening-practice/relocate-flagged.mts     # 계획만 — 부를 구간 · 값 어림
@@ -86,5 +89,33 @@ npx tsx scripts/listening-practice/align-round.mts --round $O/중1/2025-1 \
 npx tsx scripts/listening-practice/relocate-flagged.mts     # 부를 구간 0 → 고침 줄에 낱말 시각
 npx tsx scripts/listening-practice/build-original-sets.mts
 ```
+
+맞춤 코드(`sentenceAlign.ts`)를 바꾸면 24회차를 모두 다시 맞춘다 — 도구들은 `.repaired` 를 먼저 읽으므로, 다시 전사가 있는
+회차는 그 전사로 `.repaired` 를, 없는 회차(중2 2026-2)는 처음 전사로 `.final` 을 다시 만든다(유료 호출 없음).
+
+```bash
+for g in 중1 중2 중3 고1 고2 고3; do for r in 2025-1 2025-2 2026-1 2026-2; do
+  s=$g-$r
+  if [ -f $W/asr/$s.whisper-1.repaired.json ]; then a=$W/asr/$s.whisper-1.repaired.json; k=repaired
+  else a=$W/asr/$s.whisper-1.json; k=final; fi
+  npx tsx scripts/listening-practice/align-round.mts --round $O/$g/$r --asr $a --out $W/align/$s.$k
+done; done
+```
+
+확인 목록의 까닭(`review.json` 의 `review`) — 4차까지의 것에 더해 3차 검토(2026-12-11)로 다섯이 늘었다. 하나라도 있으면
+`set.pending.json` 으로 낸다.
+
+| 까닭 | 뜻 |
+|---|---|
+| `word_gap` | 한 문장 안 이웃 짝 전사 낱말 사이가 3초 넘게 벌어졌다 — 짝 하나가 엉뚱한 자리에 붙었다(시각을 고친 문장은 빼고) |
+| `span_quiet` | 문장 구간의 85% 넘게가 쉼이다 — 문장 다시 듣기가 쉼만 튼다 |
+| `audio_korean` | 문항 음원 안에 한글 전사 낱말이 있다 — 한국어 번호 · 발문 읽기가 문항 음원에 들었다 |
+| `audio_overlap` | 문항 음원이 다른 문항(묶음 지문 짝은 빼고)과 겹친다 — 사람 고침이 낼 수 있다 |
+| `choice_order` | 그림 보기 k 의 그림 이름이 `-c{k+1}.png` 가 아니다 — 도구 줄에서 보기 차례가 뒤집혔다 |
+
+`review.json` 의 `files` — 싣기가 세트 폴더에서 읽는 파일의 지문(열쇠는 세트 폴더 기준 POSIX 상대 경로, 값은 소문자 hex
+sha256 · `review.json` 자신은 빼고). 열쇠 `audio.mp3` 의 뜻은 «이 세트를 실을 때 싣기가 읽는 음원»이다 — 원본 세트는 음원을
+복사하지 않으므로 `listening-originals/{학년}/{해-회}/audio.mp3` 의 지문이다(리드 결정 2026-12-11). 세트를 쓸 때마다 새로 쓴다.
+`setSha256` 은 세트 파일(`setFile`) 글의 sha256 이다.
 
 결과 해석과 첫 실측은 `docs/planning/tracks/reports/listening-practice-20261210/core.md`, 24회차 원본 세트는 같은 폴더의 `original-sets.md`.

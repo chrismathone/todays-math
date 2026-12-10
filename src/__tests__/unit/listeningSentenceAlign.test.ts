@@ -420,6 +420,53 @@ describe("문장 구간 맞춤", () => {
       status: "aligned",
     });
   });
+  it("잘못 알아들은 첫 낱말 자리의 짝이 1.5초 넘게 떨어져 있으면 반대쪽이 더 멀어도 넓히지 않는다(3차 검토 3F1 b)", () => {
+    // 첫 낱말(부르는 이름)을 흘렸고, 8초 앞에 다음 문항 번호를 읽은 한국어가 숫자로 전사돼 있다 — 앞 문항 끝은 그보다 더 멀다.
+    const words: ListeningAsrWord[] = [
+      ...speak(["Okay, see you then."], { startMs: 0 }),
+      { text: "11", startMs: 14_000, endMs: 14_400 },
+      ...speak(["can you lend me a pencil?"], { startMs: 22_500 }),
+    ];
+    const result = alignScriptToWords(
+      [
+        { speaker: "W", en: "Okay, see you then." },
+        { speaker: "M", en: "Brenda, can you lend me a pencil?" },
+      ],
+      words,
+      { leadMs: 0, tailMs: 0 },
+    );
+    // 흘린 첫 낱말 몫(350ms)만 당긴다 — 한국어 번호 자리까지 가지 않는다.
+    expect(result.sentences[1].startMs).toBe(22_150);
+    expect(result.sentences[1].firstWordMs).toBeUndefined();
+  });
+  it("문장 안 이웃 짝 낱말 사이의 가장 긴 틈을 같이 낸다(3차 검토 3F1 a)", () => {
+    const words: ListeningAsrWord[] = [
+      ...speak(["Purple kites drift"], { startMs: 0 }),
+      // 다시 전사 조각 경계에서 끝 낱말이 10초 뒤로 밀렸다.
+      ...speak(["past noon?"], { startMs: 11_400 }),
+      ...speak(["Behind old barns."], { startMs: 14_000 }),
+    ];
+    const result = alignScriptToWords(
+      [
+        { speaker: "M", en: "Purple kites drift past noon?" },
+        { speaker: "W", en: "Behind old barns." },
+      ],
+      words,
+      { leadMs: 0, tailMs: 0 },
+    );
+    expect(result.sentences[0].wordGapMs).toBe(11_400 - 1_400);
+    expect(result.sentences[1].wordGapMs).toBe(100);
+    // 첫 낱말이 앞에 홀로 남은 꼴(첫 짝과 둘째 짝 사이의 틈)도 잰다.
+    const head = alignScriptToWords(
+      [{ speaker: "M", en: "Purple kites drift past noon?" }],
+      [
+        ...speak(["Purple"], { startMs: 0 }),
+        ...speak(["kites drift past noon?"], { startMs: 9_000 }),
+      ],
+      { leadMs: 0, tailMs: 0 },
+    );
+    expect(head.sentences[0].wordGapMs).toBeGreaterThan(8_000);
+  });
   it("잘못 알아들은 첫 낱말이 앞 문장 끝에 바짝 붙어 있어도, 안쪽 낱말과 붙어 있으면 넓힌다", () => {
     const words: ListeningAsrWord[] = [
       { text: "see", startMs: 0, endMs: 400 },

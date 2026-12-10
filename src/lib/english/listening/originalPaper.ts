@@ -14,6 +14,7 @@
  * 좌표는 pdfjs 의 쪽 좌표(pt · 위에서 아래)다. 글 조각의 `y` 는 글줄 바닥선이다.
  * 순수 함수만 둔다 — 그리기 · 자르기는 `scripts/listening-practice/build-original-sets.mts`.
  */
+import type { ListeningPracticeChoice } from "@/contracts/listeningPractice.contract";
 export interface PaperText {
   str: string;
   x: number;
@@ -63,6 +64,62 @@ export function labelChoiceTexts(
 ): readonly string[] {
   return why === "spoken" ? SPOKEN_CHOICE_TEXTS : CHOICE_GLYPHS;
 }
+
+// ── 도구 줄에서 뺀 것(2차 검토 2S3) — 보기 · 정답의 차례를 정하는 줄은 여기서 시험한다. 도구는 부르기만 한다. ──
+
+/** 그림 보기 칸 이름 — 칸 차례(= 보기 차례 · `orderPictureSlices`) 그대로 보기 k(0부터)의 그림은 `{stem}-c{k+1}.png`. */
+export function pictureSliceNames<T>(
+  ordered: readonly T[],
+  stem: string,
+): Array<{ name: string; slice: T }> {
+  return ordered.map((slice, k) => ({ name: `${stem}-c${k + 1}.png`, slice }));
+}
+
+/** 그림 보기 — 보기 k 는 자른 그림 k · 대체 글 «보기 ⓚ 그림». 그림 키는 `{keyBase}/{이름}`. */
+export function pictureChoiceList(
+  pictures: ReadonlyArray<{ name: string; width: number; height: number }>,
+  keyBase: string,
+): ListeningPracticeChoice[] {
+  return pictures.map((picture, k) => ({
+    kind: "image",
+    image: {
+      key: `${keyBase}/${picture.name}`,
+      width: picture.width,
+      height: picture.height,
+      alt: `보기 ${CHOICE_GLYPHS[k]} 그림`,
+    },
+  }));
+}
+
+/** 글 보기는 문제지 글 그대로, 번호뿐인 보기는 `labelChoiceTexts`. */
+export function paperTextChoices(
+  plan: Extract<PaperChoicePlan, { kind: "text" | "labels" }>,
+): ListeningPracticeChoice[] {
+  const texts = plan.kind === "text" ? plan.texts : labelChoiceTexts(plan.why);
+  return texts.map((text) => ({ kind: "text", text }));
+}
+
+/** answer.pdf 의 정답(`listeningPdfAnswers` — 0부터) → 문항 번호마다 1부터. */
+export function answersFromPdf(
+  answers: ReadonlyMap<number, number>,
+): Record<number, number> {
+  return Object.fromEntries(
+    [...answers].map(([number, answer]) => [number, answer + 1]),
+  );
+}
+
+/** 내려받을 때 적은 정답 표(문항 번호 → 보기 글자) → 1부터. 모르는 글자는 0(answer.pdf 와 어긋나 운다). */
+export function answersFromKey(
+  key: Readonly<Record<string, string>>,
+): Record<number, number> {
+  return Object.fromEntries(
+    Object.entries(key).map(([number, glyph]) => [
+      Number(number),
+      CHOICE_GLYPHS.indexOf(glyph as (typeof CHOICE_GLYPHS)[number]) + 1,
+    ]),
+  );
+}
+
 const GLYPH = /[①②③④⑤]/;
 /** 그림 보기로 볼 번호 줄 아래 자리의 최소 높이(pt). */
 const PICTURE_MIN_HEIGHT = 25;

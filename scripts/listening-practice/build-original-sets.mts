@@ -57,10 +57,18 @@ const {
   inkBox,
   nonTextInkBox,
   CHOICE_GLYPHS,
-  labelChoiceTexts,
+  pictureSliceNames,
+  pictureChoiceList,
+  paperTextChoices,
+  answersFromPdf,
+  answersFromKey,
 } = await load<PaperModule>(import("@/lib/english/listening/originalPaper"));
-const { buildOriginalPracticeSet, originalSetFileName } = await load<SetModule>(
-  import("@/lib/english/listening/originalSet"),
+const { buildOriginalPracticeSet, originalSetFileName, textSha256 } =
+  await load<SetModule>(import("@/lib/english/listening/originalSet"));
+type ReviewFilesModule =
+  typeof import("@/lib/english/listening/originalReviewFiles");
+const { originalReviewFiles } = await load<ReviewFilesModule>(
+  import("@/lib/english/listening/originalReviewFiles"),
 );
 type PaperText = import("@/lib/english/listening/originalPaper").PaperText;
 type PaperRect = import("@/lib/english/listening/originalPaper").PaperRect;
@@ -311,14 +319,13 @@ async function pictureChoices(
   );
   if (!ordered) return null;
   const out: Array<{ name: string; width: number; height: number }> = [];
-  for (const [k, slice] of ordered.entries()) {
+  for (const { name, slice } of pictureSliceNames(ordered, stem)) {
     const sliceGray = crop(
       { ...raster, gray, width: px.width, height: px.height },
       { ...slice, y: 0, height: px.height },
     );
     const box = inkBox(sliceGray, slice.width, px.height, INK);
     if (!box || box.width < 8 * SCALE || box.height < 8 * SCALE) return null;
-    const name = `${stem}-c${k + 1}.png`;
     const size = await save(
       raster,
       {
@@ -369,17 +376,25 @@ for (const round of rounds) {
   const questions = JSON.parse(
     readFileSync(path.join(alignDir, "questions.json"), "utf8"),
   );
-  const answers = Object.fromEntries(
-    [...listeningPdfAnswers(pdfText(path.join(round.dir, "answer.pdf")))].map(
-      ([n, a]) => [n, a + 1],
-    ),
+  const answers = answersFromPdf(
+    listeningPdfAnswers(pdfText(path.join(round.dir, "answer.pdf"))),
   );
-  const answerKey = Object.fromEntries(
-    Object.entries(manifest.checks.answer.answerKey).map(([n, g]) => [
-      Number(n),
-      CHOICE_GLYPHS.indexOf(g as (typeof CHOICE_GLYPHS)[number]) + 1,
-    ]),
+  const answerKey = answersFromKey(manifest.checks.answer.answerKey);
+  // 맞춤이 쓴 전사 — 쉼 없는 가장자리 여유를 이웃 낱말까지로 묶고, 문항 음원 안 한글 낱말을 찾는다.
+  const asrPath = path.join(
+    work,
+    "asr",
+    alignDir.endsWith(".repaired")
+      ? `${round.stem}.whisper-1.repaired.json`
+      : `${round.stem}.whisper-1.json`,
   );
+  const words = existsSync(asrPath)
+    ? (
+        JSON.parse(readFileSync(asrPath, "utf8")) as {
+          words: Array<{ text: string; startMs: number; endMs: number }>;
+        }
+      ).words
+    : undefined;
   const koPath = path.join(work, "ko", `${round.stem}.json`);
   // 지문이 안 붙은 칸(글자만)은 지문 «»로 — 다리가 translation_stale 로 낸다(`seal-translations.mts` 를 먼저).
   const translations = Object.fromEntries(
@@ -444,10 +459,7 @@ for (const round of rounds) {
         };
         let figureRegion = plan.figure;
         if (plan.choices.kind === "text")
-          entry.choices = plan.choices.texts.map((text) => ({
-            kind: "text" as const,
-            text,
-          }));
+          entry.choices = paperTextChoices(plan.choices);
         else if (plan.choices.kind === "pictures") {
           const pictures = await pictureChoices(
             raster,
@@ -457,20 +469,14 @@ for (const round of rounds) {
             `q${n}`,
           );
           if (pictures) {
-            entry.choices = pictures.map((p, k) => ({
-              kind: "image" as const,
-              image: ref(p.name, p, `보기 ${CHOICE_GLYPHS[k]} 그림`),
-            }));
+            entry.choices = pictureChoiceList(pictures, keyBase);
             entry.pictureChoices = true;
           } else {
             entry.notes.push("picture_split_failed");
             figureRegion = plan.choices.region;
           }
         } else {
-          entry.choices = labelChoiceTexts(plan.choices.why).map((text) => ({
-            kind: "text" as const,
-            text,
-          }));
+          entry.choices = paperTextChoices(plan.choices);
           if (plan.choices.why === "unreadable")
             entry.notes.push("choices_unreadable");
         }
@@ -530,12 +536,13 @@ for (const round of rounds) {
     translations,
     overrides,
     quiet: silenceSpans(path.join(round.dir, "audio.mp3"), EDGE_QUIET_SECONDS),
+    words,
   });
   const setFile = originalSetFileName(result);
-  writeFileSync(
-    path.join(outDir, setFile),
-    JSON.stringify(result.set, null, 1),
-  );
+  const setText = JSON.stringify(result.set, null, 1);
+  writeFileSync(path.join(outDir, setFile), setText);
+  // 싣기가 이 폴더에서 읽는 파일의 지문(리드 결정 — `audio.mp3` 는 싣기가 읽는 원본 폴더의 음원). 세트를 쓸 때마다 새로.
+  const files = originalReviewFiles(outDir, path.join(round.dir, "audio.mp3"));
   writeFileSync(
     path.join(outDir, "review.json"),
     JSON.stringify(
@@ -543,6 +550,9 @@ for (const round of rounds) {
         round: round.id,
         builtAt: new Date().toISOString(),
         align: path.basename(alignDir),
+        setFile,
+        setSha256: textSha256(setText),
+        files,
         parsed: result.parsed,
         issues: result.issues,
         review: result.review,

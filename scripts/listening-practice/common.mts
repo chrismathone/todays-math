@@ -9,6 +9,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { parseArgs, parseCap } from "./cliArgs.mts";
 
 export const MAIN_ENV = "/Users/bagsoseon/orca/todays-math/.env";
 /** whisper-1 의 알려진 단가(분당 $0.006). 보고서의 «값»은 이 단가로 어림한 것이다 — 청구서로 확인할 것. */
@@ -17,29 +18,15 @@ export const WHISPER_USD_PER_MINUTE = 0.006;
 export const WHISPER_MAX_BYTES = 24.5 * 1024 * 1024;
 
 export function args(argv = process.argv.slice(2)) {
-  const out: Record<string, string | true> = {};
-  for (let i = 0; i < argv.length; i += 1) {
-    const key = argv[i];
-    if (!key.startsWith("--")) continue;
-    const next = argv[i + 1];
-    if (next === undefined || next.startsWith("--")) out[key.slice(2)] = true;
-    else {
-      out[key.slice(2)] = next;
-      i += 1;
-    }
-  }
-  return out;
+  return parseArgs(argv);
 }
 
-/**
- * 값 상한(달러) — 숫자가 아니거나 음수면 거절한다. `Number("abc")` 는 NaN 이고 `total > NaN` 은 늘 거짓이라 상한 없이
- * 부르게 된다(2026-12-11 검토 S3).
- */
+/** 값 상한(달러) — 숫자가 아니거나 음수거나 값이 없으면 거절하고 끝낸다(`parseCap`). */
 export function capArg(value: string | true | undefined, fallback: number) {
-  const cap = value === undefined ? fallback : Number(value);
-  if (!Number.isFinite(cap) || cap < 0) {
+  const cap = parseCap(value, fallback);
+  if (cap === null) {
     console.error(
-      `--cap 은 0 이상의 숫자여야 합니다(받은 값: ${String(value)}).`,
+      `--cap 은 0 이상의 숫자여야 합니다(받은 값: ${value === true ? "(값 없음)" : String(value)}).`,
     );
     process.exit(2);
   }

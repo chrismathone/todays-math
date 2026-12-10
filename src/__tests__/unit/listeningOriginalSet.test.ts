@@ -396,6 +396,7 @@ describe("원본 연습 세트 다리", () => {
       startMs: 43_200,
       endMs: 44_300,
     });
+    // 화자만 고친 고침은 시각 확인 까닭을 닫지 않는다(2차 검토 2S1) — 그 문장의 review 는 그대로 목록에.
     expect(result.closed).toEqual([
       {
         number: 1,
@@ -404,18 +405,12 @@ describe("원본 연습 세트 다리", () => {
         by: "relocate-flagged",
         at: "2026-12-11",
       },
-      {
-        number: 2,
-        index: 1,
-        reason: "sentence_review",
-        by: "사람",
-        at: "2026-12-11",
-      },
     ]);
     expect(
       result.review.map((r) => [r.number, r.index ?? null, r.reason]),
     ).toEqual([
       [2, 2, "override_unmatched"],
+      [2, 1, "sentence_review"],
       [2, 2, "sentence_unaligned"],
       [19, null, "type_unknown"],
       [20, null, "type_unknown"],
@@ -505,6 +500,56 @@ describe("원본 연습 세트 다리", () => {
     expect(listeningPracticeSetSchema.parse(fixed.set).items[0].stemKo).toBe(
       "짧은 대화 뒤 두 사람이 구입할 물건을 하나 고르시오.",
     );
+  });
+
+  it("발문 고침은 대본 발문의 sha256 이 다르면 안 먹고 «못 맞댐»으로 낸다(2차 검토 2S5)", () => {
+    const paper = round().paper;
+    const differs = round({
+      paper: {
+        ...paper,
+        1: {
+          ...paper[1],
+          prompt: "1. 짧은 대화 뒤 두 사람이 구입할 물건을 하나 고르시오.",
+        },
+      },
+      overrides: {
+        stems: [
+          {
+            number: 1,
+            stemSha256: textSha256("대본 읽기가 바뀌기 전의 발문이었다."),
+            stemKo: "짧은 대화 뒤 두 사람이 구입할 물건을 하나 고르시오.",
+            by: "사람",
+            at: "2026-12-11",
+          },
+        ],
+      },
+    });
+    const result = buildOriginalPracticeSet(differs);
+    expect(listeningPracticeSetSchema.parse(result.set).items[0].stemKo).toBe(
+      "짧은 대화 뒤 두 사람이 구입할 물건을 고르시오.",
+    );
+    expect(
+      result.review
+        .filter((r) => r.number === 1)
+        .map((r) => r.reason)
+        .sort(),
+    ).toEqual(["override_unmatched", "stem_mismatch"]);
+    expect(result.closed).toEqual([]);
+  });
+  it("문제지 묶음 머리는 제 번호 범위의 문항에만 쓴다(2차 검토 2S5)", () => {
+    const base = round();
+    base.questions[1].promptKo = "대화를 듣고 여자가 할 대답을 하나 고르시오.";
+    base.paper[2] = { ...base.paper[2], prompt: "2. Man:" };
+    // 3 ~ 4번의 묶음 머리 — 2번과 상관없다. 2번은 견줄 발문이 없다.
+    base.paper[19] = {
+      ...base.paper[19],
+      prompt: "【3-4】대화를 듣고 남자가 할 대답을 하나 고르시오. 3. Man:",
+    };
+    expect(
+      buildOriginalPracticeSet(base).review.filter(
+        (r) => r.reason === "stem_mismatch" && r.number === 2,
+      ),
+    ).toEqual([]);
   });
 
   it("문제지 묶음 머리(【a-b】) 아래 둘째 문항은 머리의 발문으로 견준다 · 견줄 발문이 없으면 견주지 않는다", () => {
@@ -818,14 +863,231 @@ describe("원본 연습 세트 다리", () => {
     });
     const item = listeningPracticeSetSchema.parse(result.set).items[0];
     // 사람 고침: 맞춤의 첫 낱말 9.4초를 버려 자르지 않는다. 도구 고침: 끝 낱말 13.0초 — 쉼(13.45초)까지 0.45초 소리가
-    // 이어져(배경음 · 다음 소리) 낱말 끝에서 끊는다.
+    // 이어져(배경음 · 다음 소리) 낱말 끝 + 작은 여유 0.13초에서 끊는다(3차 검토 3S1).
     expect(item.sentences.map((s) => [s.startMs, s.endMs])).toEqual([
       [8_200, 11_500],
-      [12_000, 13_000],
+      [12_000, 13_130],
     ]);
     expect(result.review.filter((r) => r.reason.startsWith("edge_"))).toEqual(
       [],
     );
+  });
+  it("화자만 고친 고침은 맞춤의 낱말 시각을 그대로 써서 자른다(3차 검토 3S2 · I6)", () => {
+    const base = edgeRound();
+    const result = buildOriginalPracticeSet({
+      ...base,
+      quiet,
+      overrides: {
+        sentences: [
+          {
+            number: 1,
+            index: 0,
+            enSha256: textSha256(base.questions[0].sentences[0].en),
+            speaker: "M",
+            by: "사람",
+            at: "2026-12-11",
+          },
+        ],
+      },
+    });
+    const item = listeningPracticeSetSchema.parse(result.set).items[0];
+    expect(item.sentences[0]).toMatchObject({ speaker: "M", startMs: 9_350 });
+  });
+  it("문장이 하나뿐인 문항도 처음과 끝을 다 자른다(3차 검토 3S2 · I8)", () => {
+    const base = round();
+    base.questions[0].sentences = [
+      {
+        ...line(0, "W", "Which color do you want?", 8_000, 15_000),
+        firstWordMs: 9_400,
+        lastWordMs: 13_500,
+      },
+    ];
+    base.translations = seal({ ...KO, "1:1": undefined! }, base.questions);
+    delete base.translations["1:1"];
+    const result = buildOriginalPracticeSet({ ...base, quiet });
+    const item = listeningPracticeSetSchema.parse(result.set).items[0];
+    expect(item.sentences.map((s) => [s.startMs, s.endMs])).toEqual([
+      [9_350, 13_800],
+    ]);
+  });
+  it("쉼 없이 이웃 소리와 이어진 가장자리는 작은 여유를 앞 전사 낱말 끝까지만(3차 검토 3S1)", () => {
+    const base = round();
+    base.questions[0].sentences[0] = {
+      ...line(0, "W", "Which color do you want?", 10_000, 11_500),
+      firstWordMs: 10_500,
+    };
+    const words = [
+      { text: "Okay", startMs: 10_000, endMs: 10_450 },
+      { text: "Which", startMs: 10_500, endMs: 10_800 },
+    ];
+    const near = buildOriginalPracticeSet({ ...base, quiet: [], words });
+    expect(
+      listeningPracticeSetSchema.parse(near.set).items[0].sentences[0].startMs,
+    ).toBe(10_450);
+    const alone = buildOriginalPracticeSet({ ...base, quiet: [] });
+    expect(
+      listeningPracticeSetSchema.parse(alone.set).items[0].sentences[0].startMs,
+    ).toBe(10_380);
+    // 끝 문장: 끝 낱말 13.2초 뒤 0.05초에 이웃 낱말이 붙어 있으면 거기까지만(여유 0.13초 다 못 씀).
+    base.questions[0].sentences[1] = {
+      ...line(1, "M", "The green one, please.", 12_000, 13_400),
+      lastWordMs: 13_200,
+    };
+    const tail = buildOriginalPracticeSet({
+      ...base,
+      quiet: [],
+      words: [
+        { text: "please", startMs: 12_900, endMs: 13_200 },
+        { text: "Number", startMs: 13_250, endMs: 13_600 },
+      ],
+    });
+    expect(
+      listeningPracticeSetSchema.parse(tail.set).items[0].sentences[1].endMs,
+    ).toBe(13_250);
+  });
+});
+
+describe("값싼 가드 셋 — 낱말 시각 자체가 틀린 것(3차 검토 3F1)", () => {
+  it("문장 안 이웃 짝 전사 낱말 사이가 3초 넘게 벌어지면 word_gap — 시각을 고친 문장은 빼고", () => {
+    const base = round();
+    base.questions[0].sentences[1] = {
+      ...line(1, "M", "The green one, please.", 12_000, 23_400),
+      wordGapMs: 9_000,
+    };
+    base.questions[0].sentences[0] = {
+      ...base.questions[0].sentences[0],
+      wordGapMs: 2_999,
+    };
+    const result = buildOriginalPracticeSet(base);
+    expect(result.review.filter((r) => r.reason === "word_gap")).toEqual([
+      expect.objectContaining({
+        number: 1,
+        index: 1,
+        gapMs: 9_000,
+        startMs: 12_000,
+        endMs: 23_400,
+      }),
+    ]);
+    const fixed = buildOriginalPracticeSet({
+      ...base,
+      overrides: {
+        sentences: [
+          {
+            number: 1,
+            index: 1,
+            enSha256: textSha256("The green one, please."),
+            startMs: 12_000,
+            endMs: 13_400,
+            by: "사람",
+            at: "2026-12-11",
+          },
+        ],
+      },
+    });
+    expect(fixed.review.filter((r) => r.reason === "word_gap")).toEqual([]);
+  });
+  it("문장 구간의 85% 넘게가 쉼이면 span_quiet — 짝 없는 문장은 빼고", () => {
+    const result = buildOriginalPracticeSet({
+      ...round(),
+      quiet: [
+        { startMs: 12_050, endMs: 13_400 },
+        // 짝 없는 문장(2번 셋째) 구간 — 이미 목록에 있다.
+        { startMs: 43_200, endMs: 44_300 },
+      ],
+    });
+    expect(result.review.filter((r) => r.reason === "span_quiet")).toEqual([
+      expect.objectContaining({
+        number: 1,
+        index: 1,
+        startMs: 12_000,
+        endMs: 13_400,
+        quietShare: 0.964,
+      }),
+    ]);
+  });
+  it("span_quiet 문턱은 0.85 — 0.87 은 울고 0.84 는 울지 않는다", () => {
+    const hits = (endMs: number) =>
+      buildOriginalPracticeSet({
+        ...round(),
+        quiet: [{ startMs: 12_050, endMs }],
+      }).review.filter((r) => r.reason === "span_quiet");
+    expect(hits(13_270)).toEqual([
+      expect.objectContaining({ number: 1, index: 1, quietShare: 0.871 }),
+    ]);
+    expect(hits(13_220)).toEqual([]);
+  });
+  it("문항 음원 안에 한글 전사 낱말이 있으면 audio_korean", () => {
+    const result = buildOriginalPracticeSet({
+      ...round(),
+      words: [
+        { text: "번", startMs: 10_200, endMs: 10_400 },
+        { text: "다음", startMs: 10_500, endMs: 10_700 },
+        // 문항 음원 밖의 한글(안내 읽기)은 괜찮다.
+        { text: "듣기", startMs: 30_000, endMs: 30_400 },
+      ],
+    });
+    expect(result.review.filter((r) => r.reason === "audio_korean")).toEqual([
+      expect.objectContaining({
+        number: 1,
+        startMs: 10_200,
+        endMs: 10_700,
+        koreanWords: 2,
+      }),
+    ]);
+  });
+});
+
+describe("문항 사이 겹침 · 보기 차례(2차 검토 2S2 · 2S3)", () => {
+  it("고침이 문항 음원을 앞 문항과 겹치게 하면 audio_overlap — 묶음 지문의 두 문항은 같은 음원이라 빼고", () => {
+    const base = round();
+    const result = buildOriginalPracticeSet({
+      ...base,
+      overrides: {
+        sentences: [
+          {
+            number: 2,
+            index: 0,
+            enSha256: textSha256("Number One."),
+            startMs: 12_900,
+            endMs: 13_800,
+            by: "사람",
+            at: "2026-12-11",
+          },
+        ],
+      },
+    });
+    expect(result.review.filter((r) => r.reason === "audio_overlap")).toEqual([
+      expect.objectContaining({
+        number: 2,
+        withNumber: 1,
+        overlapMs: 500,
+      }),
+    ]);
+    expect(
+      buildOriginalPracticeSet(base).review.filter(
+        (r) => r.reason === "audio_overlap",
+      ),
+    ).toEqual([]);
+  });
+  it("그림 보기 k 의 그림 이름이 cK 가 아니면 choice_order", () => {
+    const base = round();
+    base.paper[2] = {
+      ...base.paper[2],
+      choices: [2, 1, 3, 4, 5].map((k) => ({
+        kind: "image" as const,
+        image: image(`2026-2/middle2/q02-c${k}.png`),
+      })),
+    };
+    expect(
+      buildOriginalPracticeSet(base).review.filter(
+        (r) => r.reason === "choice_order",
+      ),
+    ).toEqual([{ number: 2, reason: "choice_order" }]);
+    expect(
+      buildOriginalPracticeSet(round()).review.filter(
+        (r) => r.reason === "choice_order",
+      ),
+    ).toEqual([]);
   });
 });
 
