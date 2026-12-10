@@ -10,19 +10,29 @@
 import type {
   PracticeExamEvent,
   PracticeExamView,
+  PracticeRoundRecord,
   PracticeRunEvent,
   PracticeRunStart,
   PracticeRunView,
-  PracticeSetItem,
+  PracticeSetPlan,
   PracticeSetSummary,
   PracticeToday,
 } from "./types";
 import type { ListeningPracticeGrade } from "@/contracts/listeningPractice.contract";
+import { SegmentPlayError } from "./segmentPlayer";
 
 export interface PracticeSource {
   sets(): Promise<PracticeSetSummary[]>;
-  /** 회차 안 문항의 차례 — 모르면 null(그때는 문항 수만큼 번호로 짐작하지 않고 서버에 맡긴다) */
-  setItems(setId: string): Promise<PracticeSetItem[] | null>;
+  /**
+   * 회차 안 문항의 차례와 이어 할 번호 — 모르면 null(그때는 문항 수만큼 번호로 짐작하지 않고 서버에 맡긴다).
+   * 이어 할 번호는 연습 서버가 `GET sets/{id}` 에 싣는 칸(검토 F7 — 오기 전에는 null)
+   */
+  setItems(setId: string): Promise<PracticeSetPlan | null>;
+  /**
+   * 회차 하나의 서버 기록(`GET records?setId=` — «한 번에»는 첫 실행의 첫 답 · 답한 시각) — 회차 끝의 숫자(검토 F8).
+   * 기록이 없거나 못 읽으면 null.
+   */
+  roundRecord(setId: string): Promise<PracticeRoundRecord | null>;
   today(): Promise<PracticeToday>;
   /** 학생의 학년 — 서버가 아직 안 주면 null */
   studentGrade(): Promise<ListeningPracticeGrade | null>;
@@ -42,9 +52,15 @@ export interface PracticeSource {
   ): Promise<PracticeExamView>;
   /** 회차 음원 전체의 주소 — 문항 · 문장 구간은 시각으로 고른다 */
   setAudioUrl(setId: string, assetId: string): string;
-  imageUrl(setId: string, key: string): string;
+  /** 세트의 그림 — 판(`setVersion` — 판 · 실전 응답의 것)을 싣는다(세트 저장소 2차 · 옛 판으로 연 판은 그 판의 그림) */
+  imageUrl(setId: string, setVersion: number | undefined, key: string): string;
   /** 실전 지금 문항의 소리 — 주소와 그 안의 구간(운영은 문항만 든 음원이라 0 ~ 길이) */
   examClip(exam: PracticeExamView): PracticeAudioClip | null;
+  /**
+   * 음원을 못 틀었을 때 그 주소의 까닭(검토 B2) — 음원 요소는 상태 코드를 안 알려 준다. 받을 수 있으면 null,
+   * 서버가 거절했으면 그 거절(404 · 409 `ALREADY_PLAYED` · `EXAM_OPEN`), 응답이 없으면 망 오류(던진다).
+   */
+  mediaProblem(url: string): Promise<PracticeSourceError | null>;
 }
 
 export interface PracticeAudioClip {
@@ -88,4 +104,68 @@ export function practiceErrorLine(error: unknown): string {
   if (error instanceof PracticeSourceError)
     return LINES[error.code] ?? error.message;
   return "요청을 처리하지 못했습니다. 다시 시도해 주세요.";
+}
+
+/**
+ * 다시 보낼 만한 실패인가 — 응답이 없었다(망 · `fetch` 의 TypeError) · 서버 오류(5xx). 거절(4xx)은 다시 보내도 같다.
+ * 원장님 규칙(«heard 전송 실패는 다시 보낸다»)을 전송 전부로(검토 F1 ~ F5).
+ */
+export function transientFailure(reason: unknown): boolean {
+  if (reason instanceof PracticeSourceError) return reason.status >= 500;
+  return true;
+}
+
+/** 다시 보내기의 물러남 — 1초 · 2초 · 4초, 그래도 안 되면 그 자리의 알림 + [다시 보내기] */
+export const RESEND_DELAYS_MS: readonly number[] = [1_000, 2_000, 4_000];
+
+/**
+ * 학생 사건에는 멱등 열쇠가 따로 없다 — 판 번호(revision)가 그 몫이다. 같은 판 번호로 다시 보냈는데 `CONFLICT` 면
+ * 앞 전송이 실은 들어가고 응답만 잃었을 수 있어, 다시 읽은 판에 그 사건이 들어갔는지 본다(`landed`).
+ */
+export const isConflict = (reason: unknown) =>
+  reason instanceof PracticeSourceError && reason.code === "CONFLICT";
+
+/** 음원을 못 틀었을 때의 한 줄과 [다시 듣기]를 둘지 — 까닭은 `PracticeSource.mediaProblem` */
+export function mediaFailureLine(problem: PracticeSourceError | null): {
+  line: string;
+  retry: boolean;
+} {
+  if (!problem || problem.status >= 500)
+    return { line: "음원을 받지 못했습니다.", retry: true };
+  if (problem.code === "ALREADY_PLAYED")
+    return { line: "이 문항의 대화는 다시 들을 수 없습니다.", retry: false };
+  if (problem.status === 404)
+    return { line: "음원을 찾을 수 없습니다.", retry: false };
+  return { line: practiceErrorLine(problem), retry: false };
+}
+
+/**
+ * 재생 실패를 화면의 말로 — 누름 밖에서 막혔으면 `blocked`(화면은 «듣기 시작»), 음원 오류면 원천에 그 주소의 까닭을
+ * 묻고(404 · 409), 받기가 끊겼으면 «받지 못했습니다» + 다시(검토 B2).
+ */
+export async function playFailure(
+  source: PracticeSource,
+  reason: unknown,
+): Promise<
+  { blocked: true } | { blocked: false; line: string; retry: boolean }
+> {
+  if (!(reason instanceof SegmentPlayError) || reason.kind === "blocked")
+    return { blocked: true };
+  let problem: PracticeSourceError | null = null;
+  if (reason.kind === "error")
+    problem = await source.mediaProblem(reason.url).catch(() => null);
+  return { blocked: false, ...mediaFailureLine(problem) };
+}
+
+/** 끝내 못 보낸 사건 — 다시 보내 볼 만하면(망 · 5xx · 이름 · 엇갈림) 그 자리의 한 줄 + [다시 보내기], 거절이면 그 까닭만 */
+export function sendFailure(
+  reason: unknown,
+  line: string,
+  again: () => void,
+): { line: string; again?: () => void } {
+  const retryable =
+    transientFailure(reason) ||
+    (reason instanceof PracticeSourceError &&
+      (reason.code === "TOO_EARLY" || reason.code === "CONFLICT"));
+  return retryable ? { line, again } : { line: practiceErrorLine(reason) };
 }

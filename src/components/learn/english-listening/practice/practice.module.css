@@ -93,6 +93,21 @@ button.btn {
   font-size: 13px;
   font-weight: 700;
 }
+/* 알림 줄 안의 «다시 보내기» — 줄 오른쪽 끝에 작은 단추 하나 */
+.alertRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.alertRow .btn {
+  flex: none;
+}
+/* 단계가 바뀌어 초점을 받는 머리 — 마우스로 온 초점에는 테두리를 그리지 않는다 */
+.stp:focus:not(:focus-visible),
+.wrong h2:focus:not(:focus-visible) {
+  outline: none;
+}
 
 /* ── 회차 목록 ─────────────────────────────── */
 .pagehead h1 {
@@ -781,6 +796,7 @@ button.play {
 
 /* ── 받아쓰기 — 대화 꼴(final-4 · 5 · 6) ─────────────── */
 .chat {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 8px;

@@ -10,6 +10,7 @@
  *  B5 «처음»은 답을 고른 때 · S9 정답만 고쳐졌으면 다시 본다 · F8 시험 공백 넷 · S12 A4 숙제만 주면 그 숙제의 기간.
  *  학생 화면 갈래(2026-12-11) — 회차 차례 `GET sets/{id}` · 나 `GET me`.
  */
+import { createHash } from "node:crypto";
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import steps from "../fixtures/listeningExamSteps.json";
@@ -21,6 +22,11 @@ import {
   studentSession as session,
   uuid,
 } from "../helpers/listeningPracticeFixture";
+import {
+  variantAudioPlaceholderId,
+  variantItemId,
+  variantSetId,
+} from "../../../scripts/listening-practice/variants/lib/variantIds.mjs";
 import { listeningPracticeHomeworkSettingsSchema } from "@/contracts/listeningPracticeHttp.contract";
 import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
 import { memoryPracticeCatalog } from "@/lib/english/listening/practice/catalog";
@@ -62,14 +68,59 @@ const EDIT: ListeningPracticeSet = {
   items: SET.items.map((item, i) => ({ ...item, itemId: uuid(310 + i) })),
 };
 const EDIT_ITEMS = EDIT.items.map((i) => i.itemId);
+/** 흉내 낼 변형 — 중2 · 2026 · 2회 · 중(변형 도구의 id 이름 머리) */
+const VARIANT_KEY = { grade: "middle2", year: 2026, round: 2, kind: "mid" };
+/**
+ * 운영에 실린 음원 자산 id 의 흉내 — 싣기(`listen-store` `setImport.ts` `practiceAudioAssetId`)는 음원 sha256 에서 id 를 정한다.
+ * 여기서는 «음원»을 글 한 줄로 두고 그 sha256 을 uuid(판 8) 꼴로 쓴다(같은 음원 → 같은 id · 다시 만든 음원 → 새 id).
+ */
+function audioAssetLike(audio: string) {
+  const bytes = createHash("sha256").update(`audio:${audio}`).digest();
+  bytes[6] = (bytes[6]! & 0x0f) | 0x80;
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+  const hex = bytes.subarray(0, 16).toString("hex");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+}
+/**
+ * 변형 한 벌을 «만든다» — 세트 · 문항 id 는 **변형 도구와 같은 규칙**(`variantIds.mjs` — 이름에서 만든 v5 꼴 · 검토 4차 S14)으로,
+ * 음원 자산 id 는 음원 지문의 흉내로 짓는다. 대화를 새로 쓰면 음원이 새로 나와 자산 id 가 바뀌어도 문항 id 는 그대로다.
+ */
+function buildVariant(over: {
+  audioOf: (n: number) => string;
+  scriptOf: (n: number) => string;
+  answerOf: (n: number) => number;
+}): ListeningPracticeSet {
+  return {
+    ...SET,
+    setId: variantSetId(VARIANT_KEY),
+    kind: "mid",
+    items: SET.items.slice(0, 2).map((item) => ({
+      ...item,
+      itemId: variantItemId(VARIANT_KEY, item.number),
+      answer: over.answerOf(item.number),
+      audio: {
+        ...item.audio,
+        assetId: audioAssetLike(over.audioOf(item.number)),
+      },
+      sentences: item.sentences.map((x) => ({
+        ...x,
+        en: `${over.scriptOf(item.number)} ${x.index}`,
+      })),
+    })),
+  };
+}
+const VARIANT = buildVariant({
+  audioOf: (n) => `1판 ${n}번`,
+  scriptOf: (n) => `1판 ${n}번 대화`,
+  answerOf: (n) => [0, 2, 3][n]!,
+});
+const VARIANT_ITEMS = VARIANT.items.map((i) => i.itemId);
 
 const TEACHER = uuid(1);
 const OTHER = uuid(2);
 const BRANCH = uuid(3);
-const [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13] = Array.from(
-  { length: 13 },
-  (_, i) => uuid(41 + i),
-);
+const [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14] =
+  Array.from({ length: 14 }, (_, i) => uuid(41 + i));
 const STUDENTS = [
   S1,
   S2,
@@ -84,6 +135,7 @@ const STUDENTS = [
   S11,
   S12,
   S13,
+  S14,
 ] as string[];
 const viewers: Record<string, ScopeViewer> = {
   [TEACHER]: { id: TEACHER, branchId: BRANCH },
@@ -120,7 +172,7 @@ const at = (iso: string) => {
 const tick = (seconds: number) => {
   clock += seconds * 1000;
 };
-const catalog = memoryPracticeCatalog([PAIRED, EDIT]);
+const catalog = memoryPracticeCatalog([PAIRED, EDIT, VARIANT]);
 const service = createPracticeService({
   db: {
     query: (sql, values) => db.query(sql, values),
@@ -230,6 +282,8 @@ describe("한 담화 두 물음 — 실전에서는 한 걸음(원장님 2026-12
         { itemIds: [ITEMS[1]] },
         { itemIds: [ITEMS[2], ITEMS[3]] },
       ],
+      // 판을 하나도 안 열었다 — 1번부터
+      resumeNumber: 1,
     });
     const json = JSON.stringify(outline);
     for (const word of ['"answer"', '"sentences"', '"stemKo"', "apples"])
@@ -388,6 +442,39 @@ describe("실제 세트 — 걸음 묶음은 `examSteps` 한 곳 · 변형 원�
     ).toBeGreaterThanOrEqual(18);
     for (const s of withManuscript)
       expect(groupsOf(s), s.label).toEqual(s.sharedWith);
+  });
+
+  it("변형 id 규칙(variantIds.mjs)은 실제 변형 세트의 id 를 글자 그대로 다시 만든다 — 중2 · 2026 · 2회 · 중", () => {
+    // 저장소 밖 `listening-variants/중2/2026-2/mid/set.json` 의 값(고정본은 맞았나만 싣는다 — 규칙 자체를 여기서 잠근다)
+    expect(variantSetId(VARIANT_KEY)).toBe(
+      "4cfc38e7-8bb5-5317-8963-63e6fc5ef058",
+    );
+    expect(variantItemId(VARIANT_KEY, 1)).toBe(
+      "fefde05d-cee4-5d82-8150-64f1a2ec2a4b",
+    );
+    expect(variantAudioPlaceholderId(VARIANT_KEY)).toBe(
+      "1683fc67-57e2-51a7-b48d-82a45483deff",
+    );
+  });
+
+  it("변형의 세트 · 문항 id · 음원 자리표는 변형 도구의 이름 규칙 그대로다(다시 만들어도 같은 id · 검토 3차 B6 · 4차 S14) · 원본은 아니다", () => {
+    type WithIds = Fixture & { idVersions: string[]; idsFromName: boolean };
+    const all = sets as WithIds[];
+    const variants = all.filter(
+      (s) => !s.label.startsWith("listening-original-sets/"),
+    );
+    expect(variants.length).toBeGreaterThanOrEqual(50);
+    for (const s of variants) {
+      // 판 번호(v5)는 «SHA-1 로 이름에서»라는 뜻뿐 — 이름이 내용을 품지 않는다는 것은 규칙으로 다시 만들어 맞춰 본다
+      expect(s.idVersions, s.label).toEqual(["5"]);
+      expect(s.idsFromName, s.label).toBe(true);
+    }
+    for (const s of all.filter((x) =>
+      x.label.startsWith("listening-original-sets/"),
+    )) {
+      expect(s.idVersions, s.label).not.toContain("5");
+      expect(s.idsFromName, s.label).toBe(false);
+    }
   });
 
   it("원본 회차 — 고2 · 고3 은 19 · 20번 한 묶음 · 나머지 학년은 묶음 없음", () => {
@@ -653,6 +740,66 @@ describe("S9 판이 오르며 정답만 고쳐졌으면 첫 답을 지금 정답
   });
 });
 
+describe("B6 다시 만든 변형 판 — 같은 v5 id 로 닿고, 들은 것(음원 · 대화)이 바뀌면 옛 판 정답 그대로(검토 3차)", () => {
+  it("1번은 음원 · 대화를 새로 쓰고 정답을 바꿈 → 그대로 · 2번은 정답만 바꿈 → 다시 본다 · F10 다시 보는 답은 판의 «처음» 고른 답", async () => {
+    at("2027-03-09T01:00:00.000Z");
+    // 1번: 4(1판 정답 2 → 틀림) · 2번: 4(틀림) → 다시 듣고 3(맞음) — 판의 답 [4, 3]
+    const first = await firstAnswer(
+      S14,
+      await service.startRun(session(S14), {
+        setId: VARIANT.setId,
+        itemId: VARIANT_ITEMS[0]!,
+        dictationForm: "basic",
+      }),
+      4,
+    );
+    expect(first.phase).toBe("practice");
+    let second = await firstAnswer(
+      S14,
+      await service.startRun(session(S14), {
+        setId: VARIANT.setId,
+        itemId: VARIANT_ITEMS[1]!,
+        dictationForm: "basic",
+      }),
+      4,
+    );
+    for (const sentence of [0, 1, 2]) {
+      tick(3);
+      second = await run(S14, second, { type: "heard", sentence });
+    }
+    second = await run(S14, second, { type: "retry" });
+    second = await run(S14, second, { type: "answer", choice: 3 });
+    expect(second.phase).toBe("dictation");
+    const count = async () =>
+      (await service.studentRecords(session(S14), { setId: VARIANT.setId }))
+        .rounds[0]?.firstTryCorrect;
+    expect(await count()).toBe(0);
+    // 다시 만든 2판 — 1번은 대화를 새로 써 음원도 새로 나왔고 정답이 4, 2번은 같은 대화 · 음원에 정답만 4
+    const regenerated = buildVariant({
+      audioOf: (n) => (n === 1 ? "2판 1번" : `1판 ${n}번`),
+      scriptOf: (n) => (n === 1 ? "2판 1번 대화" : `1판 ${n}번 대화`),
+      answerOf: () => 4,
+    });
+    // 같은 이름 → 같은 문항 id — 옛 판의 첫 답에 그대로 닿는다
+    expect(regenerated.items.map((i) => i.itemId)).toEqual(VARIANT_ITEMS);
+    expect(regenerated.items[0]!.audio.assetId).not.toBe(
+      VARIANT.items[0]!.audio.assetId,
+    );
+    expect(catalog.publish(regenerated)).toBe(2);
+    // 1번(들은 것이 다름)은 4 를 골랐어도 그대로 틀림 · 2번(정답만)은 처음 고른 4 가 맞음 → 1
+    expect(await count()).toBe(1);
+    const { report } = await service.studentRoundReport(
+      TEACHER,
+      S14,
+      VARIANT.setId,
+    );
+    expect(report.items.map((i) => [i.number, i.firstTry])).toEqual([
+      [1, false],
+      [2, true],
+    ]);
+  });
+});
+
 describe("F8 시험 공백", () => {
   it("N06 — 다른 숙제 날(앞 숙제)에서 난 첫 답은 «앞선 판» 표지 · 그 판의 판정", async () => {
     at("2027-03-10T01:00:00.000Z");
@@ -704,7 +851,7 @@ describe("F8 시험 공백", () => {
     ).toMatchObject({ firstTryCorrect: 1 });
   });
 
-  it("N09 — 기간 밖에서 시간으로 끝난 열린 실전은 그 달 A4 에 없다 · 끝난 달의 A4 에 있다", async () => {
+  it("N09 · F11 — 기간 밖에서 시간으로 끝난 열린 실전은 그 달 A4 에도 · 다음 달 A4 에도 없다 · 끝난 달의 A4 에 있다", async () => {
     // KST 03-31 23:59 에 시작 · 첫 걸음만 틀고 떠난다 → 걸음마다 40초 · 04-01 00:01 에 시간으로 끝난다
     at("2027-03-31T14:59:00.000Z");
     const e = await service.startExam(session(S8), PAIRED.setId);
@@ -725,6 +872,13 @@ describe("F8 시험 공백", () => {
     expect(Date.parse(april.exams[0]!.finishedAt!)).toBe(
       Date.parse("2027-03-31T15:01:00.000Z"),
     );
+    // F11(검토 3차) — 끝난 달 다음 달의 A4 에도 없다(기간 시작 쪽)
+    at("2027-06-02T01:00:00.000Z");
+    const may = await service.studentReport(TEACHER, S8, {
+      from: "2027-05-01",
+      to: "2027-05-31",
+    });
+    expect(may.exams).toEqual([]);
   });
 
   it("N11 — 시험 바탕도 운영 Prisma 6 처럼 int8 을 BigInt 로 준다(걸린 시간이 수로 나온다)", async () => {

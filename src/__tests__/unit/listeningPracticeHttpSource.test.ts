@@ -71,6 +71,9 @@ describe("운영 원천", () => {
                     dictationAverage: 82,
                     sentencePlays: 9,
                     byType: {},
+                    items: [],
+                    // 이어 할 번호(검토 F7 · 연습 서버 §0 47) — «이어 하기 · 7번까지»
+                    resumeNumber: 8,
                   },
                 ],
               },
@@ -85,7 +88,12 @@ describe("운영 원천", () => {
     expect(sets[0]).toMatchObject({
       setId: SET,
       items: 20,
-      progress: { firstTry: 5, done: 7, dictationAverage: 82 },
+      progress: {
+        firstTry: 5,
+        done: 7,
+        dictationAverage: 82,
+        resumeNumber: 8,
+      },
     });
     expect(calls.map((c) => c.url)).toEqual([
       `${BASE}/sets`,
@@ -100,24 +108,124 @@ describe("운영 원천", () => {
     expect(await createHttpPracticeSource().sets()).toEqual([]);
   });
 
-  it("회차의 문항 차례 — GET sets/{id} 의 items · 길이 없으면(404) null", async () => {
+  it("회차의 문항 차례 — GET sets/{id} 의 items · 이어 할 번호(검토 F7 · 연습 서버 §0 47) · 길이 없으면(404) null", async () => {
+    const OTHER = "7a1d0f3c-2b4e-4c5d-8e6f-0a1b2c3d4e03";
     stub((call) =>
       call.url === `${BASE}/sets/${SET}`
         ? {
             body: {
               setId: SET,
               items: [{ itemId: "a", number: 1, type: "detail" }],
+              steps: [{ itemIds: ["a"] }],
+              // 한 회독을 다 했다
+              resumeNumber: null,
+            },
+          }
+        : call.url === `${BASE}/sets/${OTHER}`
+          ? {
+              body: {
+                setId: OTHER,
+                items: [{ itemId: "b", number: 1, type: "detail" }],
+                steps: [{ itemIds: ["b"] }],
+                resumeNumber: 6,
+              },
+            }
+          : {
+              status: 404,
+              body: { error: { code: "NOT_FOUND", message: "" } },
+            },
+    );
+    const source = createHttpPracticeSource();
+    expect(await source.setItems(SET)).toEqual({
+      items: [{ itemId: "a", number: 1, type: "detail" }],
+      resumeNumber: null,
+    });
+    expect((await source.setItems(OTHER))?.resumeNumber).toBe(6);
+    expect(
+      await source.setItems("7a1d0f3c-2b4e-4c5d-8e6f-0a1b2c3d4e02"),
+    ).toBeNull();
+  });
+
+  it("회차 기록 하나 — GET records?setId= 의 회차 줄 · 문항 칸 그대로 · 없으면(404 · 줄 없음) null(검토 F8)", async () => {
+    const items = [
+      {
+        itemId: "a",
+        number: 1,
+        type: "detail",
+        done: true,
+        firstTryCorrect: false,
+        dictationFirstScore: 64,
+        dictationFirstPassed: false,
+        sentencePlays: 3,
+        elapsedMs: 95_000,
+      },
+    ];
+    const calls = stub((call) =>
+      call.url === `${BASE}/records?setId=${SET}`
+        ? {
+            body: {
+              rounds: [
+                {
+                  setId: SET,
+                  grade: "middle2",
+                  year: 2026,
+                  round: 1,
+                  kind: "original",
+                  total: 20,
+                  done: 20,
+                  firstTryCorrect: 14,
+                  dictationAverage: 81,
+                  sentencePlays: 9,
+                  resumeNumber: null,
+                  items,
+                  byType: {
+                    detail: { total: 5, done: 5, firstTryCorrect: 4 },
+                  },
+                },
+              ],
             },
           }
         : { status: 404, body: { error: { code: "NOT_FOUND", message: "" } } },
     );
     const source = createHttpPracticeSource();
-    expect(await source.setItems(SET)).toEqual([
-      { itemId: "a", number: 1, type: "detail" },
-    ]);
+    expect(await source.roundRecord(SET)).toEqual({
+      setId: SET,
+      total: 20,
+      done: 20,
+      firstTryCorrect: 14,
+      dictationAverage: 81,
+      sentencePlays: 9,
+      byType: { detail: { total: 5, done: 5, firstTryCorrect: 4 } },
+      items,
+    });
+    expect(calls[0]!.url).toBe(`${BASE}/records?setId=${SET}`);
     expect(
-      await source.setItems("7a1d0f3c-2b4e-4c5d-8e6f-0a1b2c3d4e02"),
+      await source.roundRecord("7a1d0f3c-2b4e-4c5d-8e6f-0a1b2c3d4e02"),
     ).toBeNull();
+  });
+
+  it("음원 까닭 — 첫 바이트만 다시 받아 거절을 읽는다 · 받을 수 있으면 null(검토 B2)", async () => {
+    const seen: (string | null)[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string, init?: RequestInit) => {
+        seen.push(new Headers(init?.headers).get("range"));
+        return input.endsWith("/ok")
+          ? new Response("x", { status: 206 })
+          : new Response(
+              JSON.stringify({
+                error: { code: "ALREADY_PLAYED", message: "이미 들었다" },
+              }),
+              { status: 409, headers: { "Content-Type": "application/json" } },
+            );
+      }),
+    );
+    const source = createHttpPracticeSource();
+    expect(await source.mediaProblem("/media/ok")).toBeNull();
+    const problem = await source.mediaProblem("/media/exam");
+    expect(problem).toBeInstanceOf(PracticeSourceError);
+    expect(problem).toMatchObject({ status: 409, code: "ALREADY_PLAYED" });
+    expect(seen).toEqual(["bytes=0-0", "bytes=0-0"]);
   });
 
   it("사건 — POST runs/{id}/events · 본문은 { revision, event }", async () => {
@@ -176,12 +284,16 @@ describe("운영 원천", () => {
 
   it("음원 · 그림 주소는 세트 저장소 갈래의 practiceMediaPaths 와 같다 · 실전 소리는 걸음만 든 음원(0 ~ 길이) · 번호는 걸음 번호", () => {
     const source = createHttpPracticeSource();
-    // 세트 저장소 갈래(4d77db730 mediaPaths.ts)의 길 그대로 — 합친 뒤에는 두 함수를 짝 시험으로 묶는다
+    // 세트 저장소 갈래(b9f542cb7 mediaPaths.ts)의 길 그대로 — 합친 뒤에는 두 함수를 짝 시험으로 묶는다
     expect(source.setAudioUrl(SET, "asset-1")).toBe(
       `${BASE}/media/sets/${SET}/audio/asset-1`,
     );
-    expect(source.imageUrl(SET, "q 1/stem.png")).toBe(
-      `${BASE}/media/sets/${SET}/images/q%201/stem.png`,
+    // 그림은 판을 싣는다(응답의 setVersion · store.md §14.1) — 판이 안 왔으면 1
+    expect(source.imageUrl(SET, 3, "q 1/stem.png")).toBe(
+      `${BASE}/media/sets/${SET}/images/q%201/stem.png?v=3`,
+    );
+    expect(source.imageUrl(SET, undefined, "a.png")).toBe(
+      `${BASE}/media/sets/${SET}/images/a.png?v=1`,
     );
     expect(
       source.examClip({

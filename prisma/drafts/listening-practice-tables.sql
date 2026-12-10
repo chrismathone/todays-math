@@ -1,4 +1,4 @@
--- 듣기평가 연습(D-166) — 숙제 · 문항 한 판 · 실전 한 판의 표. 🔴 미적용 초안(2026-12-10, listen-feature 갈래).
+-- 듣기평가 연습(D-166) — 숙제 · 문항 한 판 · 실전 한 판 · 리포트 한마디의 표. 🔴 미적용 초안(2026-12-10, listen-feature 갈래).
 --
 -- 적용하지 않았다. `schema.prisma` 에 모델을 넣지 않았다(코드는 원시 SQL 로만 읽고 쓴다 — 표가 없으면 503).
 -- 순서는 DB 먼저 · 코드 나중: 이 SQL 을 공유 DB 에 적용한 뒤에 연습 API 를 연다. 적용은 리드가 원장님께 여쭌 뒤.
@@ -129,6 +129,25 @@ CREATE UNIQUE INDEX IF NOT EXISTS english_listening_practice_exam_open_key
 CREATE INDEX IF NOT EXISTS english_listening_practice_exam_student_set_idx
   ON english_listening_practice_exam(student_id, set_id, started_at);
 
+-- 학생 리포트(A4)의 선생님 한마디(교사 화면 갈래 teacher-ui.md §6.2 · 2026-12-11) — 학생 · 기간마다 한 글.
+-- 기간은 A4 를 연 기간 그대로(기본은 지난달). 학생을 볼 수 있는 교사가 같은 글을 보고, 숙제를 걸 수 있는 교사(test:write)가
+-- 쓴다(코드 — run · exam 처럼 학생 접근으로 가른다). 고칠 때는 판 번호를 맞춰야 한다(어긋나면 409). 빈 글은 지운 것.
+-- 글은 400자까지(코드는 UTF-16 길이로 본다 — 이 CHECK 보다 엄하다). updated_by · branch_id 는 마지막으로 고친 교사 · 그때 지점.
+CREATE TABLE IF NOT EXISTS english_listening_practice_report_note (
+  id uuid PRIMARY KEY,
+  student_id uuid NOT NULL REFERENCES student(id) ON DELETE RESTRICT,
+  period_from date NOT NULL,
+  period_to date NOT NULL,
+  note text NOT NULL CHECK (char_length(note) <= 400),
+  revision integer NOT NULL DEFAULT 1 CHECK (revision >= 1),
+  updated_by uuid NOT NULL REFERENCES "user"(id) ON DELETE RESTRICT,
+  branch_id uuid NULL REFERENCES branch(id) ON DELETE RESTRICT,
+  created_at timestamptz NOT NULL,
+  updated_at timestamptz NOT NULL,
+  CHECK (period_from <= period_to AND period_to - period_from <= 366),
+  CONSTRAINT english_listening_practice_report_note_period_key UNIQUE (student_id, period_from, period_to)
+);
+
 -- RLS — 기존 듣기 표 · 세트 저장소 초안(`listening-practice-set-tables.sql`)과 같다: 켜고, 공개 역할(anon · authenticated)과
 -- PUBLIC 의 권한을 걷는다. 앱은 표 주인 역할로 붙어 RLS 를 지나지 않는다 — 학생 기록 · 숙제가 공개 키로 새지 않게 하는 줄이다.
 DO $$
@@ -138,7 +157,8 @@ BEGIN
     'english_listening_practice_homework',
     'english_listening_practice_homework_target',
     'english_listening_practice_run',
-    'english_listening_practice_exam'
+    'english_listening_practice_exam',
+    'english_listening_practice_report_note'
   ] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('REVOKE ALL ON TABLE %I FROM PUBLIC', t);

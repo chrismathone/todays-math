@@ -219,6 +219,16 @@ export const practiceExamCommandSchema = z.strictObject({
   event: practiceExamEventSchema,
 });
 
+/** 기간(시작날 ~ 끝날) — 끝날이 시작날보다 앞이 아니고 1년(366일)을 넘지 않는다. 리포트 기간 · 한마디 기간이 같이 쓴다 */
+const periodOrder = (q: { from?: string; to?: string }) =>
+  !q.from || !q.to || q.from <= q.to;
+const periodLength = (q: { from?: string; to?: string }) =>
+  !q.from ||
+  !q.to ||
+  (Date.parse(`${q.to}T00:00:00Z`) - Date.parse(`${q.from}T00:00:00Z`)) /
+    86_400_000 <=
+    366;
+
 /**
  * 학생 리포트(A4)의 기간 — 둘 다 주거나 둘 다 뺀다(한쪽만은 400 · 검토 S6). 빼면 **지난달**(학원 날짜 — KST 1일 0시가
  * 경계 · 1월이면 전해 12월 · 원장님 2026-12-11 «월 1회 인쇄»). 검사표의 기본(이번 달)과 다르다. `homeworkId` 를 주면 그 숙제만 —
@@ -234,22 +244,104 @@ export const practiceStudentReportQuerySchema = z
     path: ["to"],
     message: "기간은 시작날과 끝날을 함께 주세요.",
   })
-  .refine((q) => !q.from || !q.to || q.from <= q.to, {
+  .refine(periodOrder, {
     path: ["to"],
     message: "끝날이 시작날보다 앞입니다.",
   })
-  .refine(
-    (q) =>
-      !q.from ||
-      !q.to ||
-      (Date.parse(`${q.to}T00:00:00Z`) - Date.parse(`${q.from}T00:00:00Z`)) /
-        86_400_000 <=
-        366,
-    { path: ["to"], message: "기간은 1년을 넘을 수 없습니다." },
-  );
+  .refine(periodLength, {
+    path: ["to"],
+    message: "기간은 1년을 넘을 수 없습니다.",
+  });
 export type PracticeStudentReportQuery = z.infer<
   typeof practiceStudentReportQuerySchema
 >;
+
+/** 선생님 한마디의 최대 글자 수(UTF-16 길이 — DB 의 `char_length` 보다 엄하다) */
+export const PRACTICE_REPORT_NOTE_MAX = 400;
+/**
+ * 교사 — 학생 리포트(A4)의 선생님 한마디 저장(`PUT students/{id}/report-note` · 교사 화면 갈래 teacher-ui.md §6.2).
+ * 학생 · 기간(`from` ~ `to` — A4 를 연 기간 그대로)마다 한 글. `revision` 은 지금 가진 판 번호 — 처음 쓰면 0, 고치면 받은 판 번호.
+ * 어긋나면 409 `CONFLICT`(다른 사람이 먼저 고쳤다 · 이미 있다). 빈 글도 저장한다(지운 것). 응답은 `PracticeReportNoteSaved`.
+ */
+export const practiceReportNoteSchema = z
+  .strictObject({
+    from: practiceDateSchema,
+    to: practiceDateSchema,
+    note: z.string().max(PRACTICE_REPORT_NOTE_MAX),
+    revision: z.number().int().min(0),
+  })
+  .refine(periodOrder, {
+    path: ["to"],
+    message: "끝날이 시작날보다 앞입니다.",
+  })
+  .refine(periodLength, {
+    path: ["to"],
+    message: "기간은 1년을 넘을 수 없습니다.",
+  });
+export type PracticeReportNoteInput = z.infer<typeof practiceReportNoteSchema>;
+/** 한마디 저장의 응답 — 새 판 번호(처음 쓰면 1) · 고친 때(ISO) */
+export interface PracticeReportNoteSaved {
+  note: string;
+  revision: number;
+  updatedAt: string;
+}
+/** A4(`GET students/{id}/report`)의 `note` — 그 기간의 한마디(없으면 null) */
+export interface PracticeReportNote {
+  text: string;
+  revision: number;
+  updatedAt: string;
+}
+
+/** 첫 답 표지 — 첫 답이 난 판의 종류 · 학원 날짜 · 이 숙제 판보다 앞선 판인가 */
+export interface PracticeFirstTryMark {
+  correct: boolean;
+  kind: "self" | "exam" | "homework";
+  date: string;
+  earlier: boolean;
+}
+/**
+ * 교사 — 학생 한 명 · 숙제 한 날의 기록(`GET homeworks/{id}/students/{id}/days/{date}` · 교사 화면 갈래 teacher-ui.md §6.1 ·
+ * 화면 `source.ts` 의 `DayRecord`). 숙제를 받지 않은 학생 · 범위 밖 숙제 · 숙제 날이 아닌 날(취소한 날부터 포함)은 404.
+ *  - `items` 는 그날 계획 차례. 하루가 회차 여럿에 걸칠 수 있어 **문항마다 `setId`** 를 싣는다. 머리의 `setId` 는 첫 문항의 것
+ *    (옛 화면과의 호환 — 화면은 문항의 것을 쓴다).
+ *  - `firstChoice` · `laterChoices` — 이 숙제 판에서 처음 고른 보기와 그 뒤에 고른 보기(차례대로). 판이 없으면 null · [].
+ *  - `correct` — 그 문항의 **첫 답**(혼자 연습 · 실전 · 숙제 가운데 처음 고른 판 — A4 의 그날 `firstTry.correct` 와 같은 값).
+ *    첫 답이 이 판이 아니면 `earlier` 에 그 판의 표지(`earlier: true`), 이 판이면 `earlier` 는 null. 아직 답이 없으면 null.
+ *  - `answer` — 이 숙제 판이 연 세트 판의 정답(판이 없으면 지금 판). `replays` — 이 판에서 문장을 다시 튼 횟수(판이 없으면 null).
+ *  - `mark` — 검사표의 칸(`done` · `partial` · `missed` · 오늘이면 `open` · 앞날이면 null). `lateOn` — 늦게 끝낸 문항이 있으면
+ *    그 가운데 가장 늦게 끝낸 학원 날짜.
+ *  - `dictation` — 받아쓰기가 있는 숙제에서 그날 받아쓰기를 한 문항이 있을 때만: `wrong` = 그날 끝낸 문항 가운데 **이 숙제 판에서**
+ *    처음 고른 답이 틀린 수(받아쓰기 «틀린 문항만»의 대상) · `form` = 첫 받아쓰기 문항의 형 · `firstScore` · `lastScore` = 받아쓰기한
+ *    문항의 처음 · 마지막 점수 평균(반올림) · `firstPassed` = 받아쓰기한 문항이 다 처음에 합격.
+ */
+export interface PracticeHomeworkDay {
+  homeworkId: string;
+  studentId: string;
+  date: string;
+  mark: "done" | "partial" | "missed" | "open" | null;
+  lateOn: string | null;
+  setId: string | null;
+  items: {
+    itemId: string;
+    setId: string;
+    number: number | null;
+    type: string | null;
+    done: boolean;
+    firstChoice: number | null;
+    laterChoices: number[];
+    correct: boolean | null;
+    answer: number | null;
+    replays: number | null;
+    earlier: PracticeFirstTryMark | null;
+  }[];
+  dictation: {
+    wrong: number;
+    form: "basic" | "advanced" | null;
+    firstScore: number | null;
+    firstPassed: boolean;
+    lastScore: number | null;
+  } | null;
+}
 
 /** 학생 회차 기록(학생 Hi-fi 대표 숫자 «한 번에 맞힌 수 / 문항 수 · 받아쓰기 평균») — `setId` 를 주면 그 회차만 */
 export const practiceRecordsQuerySchema = z.strictObject({
@@ -276,6 +368,25 @@ export interface PracticeStudentRecords {
     dictationAverage: number | null;
     /** 다시 듣기에서 문장을 튼 횟수의 합 */
     sentencePlays: number;
+    /** 이어 할 번호 — `PracticeSetOutline.resumeNumber` 와 같은 값 */
+    resumeNumber: number | null;
+    /**
+     * 문항 칸(학생 화면 검토 F8 — 회차 끝이 서버 숫자만 쓰게) · 번호 차례. 위의 `done` · `firstTryCorrect` 와 같은 원천이다.
+     * `firstTryCorrect` = 그 문항의 첫 답(아직 답이 없으면 null). 나머지는 그 문항을 **마지막으로 끝낸 판**(끝낸 판이 없으면
+     * 마지막 판)의 것 — `dictationFirstScore` · `dictationFirstPassed` = 그 판의 처음 받아쓰기 점수 · 합격(받아쓰기가 없던 판이면
+     * null) · `sentencePlays` = 그 판에서 문장을 다시 튼 수 · `elapsedMs` = 그 판에 걸린 시간(끝나지 않았으면 null).
+     */
+    items: {
+      itemId: string;
+      number: number;
+      type: string;
+      done: boolean;
+      firstTryCorrect: boolean | null;
+      dictationFirstScore: number | null;
+      dictationFirstPassed: boolean | null;
+      sentencePlays: number;
+      elapsedMs: number | null;
+    }[];
     byType: Record<
       string,
       { total: number; done: number; firstTryCorrect: number }
@@ -295,6 +406,13 @@ export interface PracticeSetOutline {
   kind: string;
   items: { itemId: string; number: number; type: string }[];
   steps: { itemIds: string[] }[];
+  /**
+   * 이어 할 번호(학생 화면 갈래 2026-12-11) — 이 회차의 **혼자 연습**에서 이번 회독에 아직 안 끝낸 가장 앞 번호. 회독 = 문항마다
+   * 끝낸 혼자 연습 판의 수가 가장 적은 몫(다 같으면 한 회독이 끝난 것 → null · 하나도 안 했으면 1번). 그 번호로 판을 열면
+   * 열린 판이 있으면 그 판이 이어지고, 없으면 새 판이다. 혼자 연습 판만 센다 — 실전에서 이은 «틀린 문항 연습하기» 판은
+   * 혼자 연습이라 센다 · **숙제 판 · 실전 자체는 세지 않는다**.
+   */
+  resumeNumber: number | null;
 }
 
 /** 학생 — 나(`GET me`). `grade` = 학생 표의 학교급 · 학년을 연습 학년으로(중1 ~ 고3 밖이거나 비었으면 null) */

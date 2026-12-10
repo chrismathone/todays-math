@@ -468,6 +468,8 @@ export interface RunRecordRow {
   /** 처음 답을 고른 때 · 그 답(검토 2차 B5 · S9) — 아직 안 골랐으면 null */
   first_answered_at: string | null;
   first_choice: number | null;
+  /** 이 판에서 고른 보기(차례대로 — 상태의 `answers`) · 교사 그날 기록이 쓴다 */
+  choices: number[];
   record: ItemRecord;
 }
 interface RawRecordRow {
@@ -497,12 +499,13 @@ interface RawRecordRow {
   heard_counts: unknown;
   first_answered_at: string | null;
   first_choice: number | null;
+  choices: unknown;
 }
 /** 문장마다 다시 들은 횟수는 칸을 따로 두지 않고 상태에서 읽는다(리포트의 «가장 많이 다시 들은 문장»만 쓴다) */
 /** 처음 답을 고른 때(상태 칸 — 옛 상태는 판을 연 때) · 처음 고른 답 */
 const FIRST_ANSWER_COLUMNS = `CASE WHEN r.state->>'firstAnsweredAt' IS NULL THEN NULL
     ELSE to_char((r.state->>'firstAnsweredAt')::timestamptz AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') END AS first_answered_at,
-  (r.state->'answers'->>0)::int AS first_choice`;
+  (r.state->'answers'->>0)::int AS first_choice, r.state->'answers' AS choices`;
 const RECORD_COLUMNS = `r.id::text AS id, r.student_id::text AS student_id, r.homework_id::text AS homework_id,
   r.state->>'fromExam' AS from_exam, ${DAY("r.homework_date")} AS homework_date,
   r.set_id::text AS set_id, r.set_version::int AS set_version, r.item_id::text AS item_id, ${TS("r.started_at")} AS started_at,
@@ -525,6 +528,7 @@ const toRecord = (r: RawRecordRow): RunRecordRow => ({
   finished_at: r.finished_at,
   first_answered_at: r.first_answered_at,
   first_choice: numberOrNull(r.first_choice),
+  choices: Array.isArray(r.choices) ? r.choices.map(Number) : [],
   record: {
     done: r.phase === "done",
     firstTryCorrect: r.first_try_correct,
@@ -763,4 +767,85 @@ export async function studentFinishedExams(
      ORDER BY e.finished_at, e.id`,
     [studentId, from, to],
   );
+}
+
+// ── 선생님 한마디(학생 리포트 A4 · 교사 화면 갈래 teacher-ui.md §6.2) ─────────────
+
+export interface ReportNoteRow {
+  note: string;
+  revision: number;
+  updated_at: string;
+}
+const NOTE_COLUMNS = `n.note, n.revision, ${TS("n.updated_at")} AS updated_at`;
+
+/** 학생 · 기간의 한마디(없으면 null) */
+export async function findReportNote(
+  tx: PracticeSql,
+  studentId: string,
+  from: string,
+  to: string,
+): Promise<ReportNoteRow | null> {
+  const rows = await tx.query<ReportNoteRow>(
+    `SELECT ${NOTE_COLUMNS} FROM english_listening_practice_report_note n
+     WHERE n.student_id = $1::uuid AND n.period_from = $2::date AND n.period_to = $3::date`,
+    [studentId, from, to],
+  );
+  return rows[0] ? { ...rows[0], revision: Number(rows[0].revision) } : null;
+}
+
+/**
+ * 한마디를 쓴다 — `revision` 0 은 새로(이미 있으면 null), 그 밖은 그 판 번호일 때만 고친다(어긋나면 null). 부르는 쪽이 null 을 409 로.
+ */
+export async function saveReportNote(
+  tx: PracticeSql,
+  input: {
+    id: string;
+    studentId: string;
+    from: string;
+    to: string;
+    note: string;
+    revision: number;
+    userId: string;
+    branchId: string | null;
+    now: string;
+  },
+): Promise<ReportNoteRow | null> {
+  const rows =
+    input.revision === 0
+      ? await tx.query<ReportNoteRow>(
+          `INSERT INTO english_listening_practice_report_note AS n
+             (id, student_id, period_from, period_to, note, revision, updated_by, branch_id, created_at, updated_at)
+           VALUES ($1::uuid, $2::uuid, $3::date, $4::date, $5::text, 1, $6::uuid, $7::uuid, $8::timestamptz, $8::timestamptz)
+           ON CONFLICT (student_id, period_from, period_to) DO NOTHING
+           RETURNING ${NOTE_COLUMNS}`,
+          [
+            input.id,
+            input.studentId,
+            input.from,
+            input.to,
+            input.note,
+            input.userId,
+            input.branchId,
+            input.now,
+          ],
+        )
+      : await tx.query<ReportNoteRow>(
+          `UPDATE english_listening_practice_report_note AS n
+           SET note = $4::text, revision = n.revision + 1, updated_by = $6::uuid, branch_id = $7::uuid,
+               updated_at = $8::timestamptz
+           WHERE n.student_id = $1::uuid AND n.period_from = $2::date AND n.period_to = $3::date
+             AND n.revision = $5::int
+           RETURNING ${NOTE_COLUMNS}`,
+          [
+            input.studentId,
+            input.from,
+            input.to,
+            input.note,
+            input.revision,
+            input.userId,
+            input.branchId,
+            input.now,
+          ],
+        );
+  return rows[0] ? { ...rows[0], revision: Number(rows[0].revision) } : null;
 }

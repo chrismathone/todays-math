@@ -6,6 +6,9 @@
  * `GET sets/{setId}`(회차의 문항 차례 · 실전 걸음) · `GET me`(연습 학년) · `GET records`(회차 기록)는 5차에 섰다 —
  * 404 면 null(엉뚱한 회차 · 서버 스위치 꺼짐): 화면은 «이 회차의 문항을 읽지 못했습니다» · 학년은 마지막에 고른 학년 →
  * 첫 회차의 학년 · 기록은 «–».
+ *
+ * «이어 할 번호»(`resumeNumber`)는 연습 서버가 `GET records` 의 회차 줄과 `GET sets/{setId}` 에 싣는 칸이다(검토 F7 —
+ * 계약에 서기 전이라 넓힌 꼴로 읽는다). 없으면 null — 그때는 1번부터.
  */
 import type {
   PracticeMe,
@@ -14,7 +17,29 @@ import type {
 } from "@/contracts/listeningPracticeHttp.contract";
 import { practiceMediaPaths } from "./practiceMedia";
 import { PracticeSourceError, type PracticeSource } from "./source";
-import type { PracticeExamView, PracticeSetSummary } from "./types";
+import type {
+  PracticeExamView,
+  PracticeRoundRecord,
+  PracticeSetSummary,
+} from "./types";
+
+/** 이어 할 번호 — 서버가 싣기 전에는 없는 칸(검토 F7) */
+
+/** 거절의 본문 `{ error: { code, message }, exam?, remainingMs? }` */
+function rejection(status: number, data: unknown): PracticeSourceError {
+  const body = (data ?? {}) as {
+    error?: { code?: string; message?: string };
+    exam?: PracticeExamView;
+    remainingMs?: number;
+  };
+  return new PracticeSourceError(
+    status,
+    body.error?.code ?? "UNAVAILABLE",
+    body.error?.message ?? "요청을 처리하지 못했습니다.",
+    body.exam,
+    typeof body.remainingMs === "number" ? body.remainingMs : undefined,
+  );
+}
 
 const BASE = "/api/english/learn/listening/practice";
 
@@ -31,18 +56,7 @@ async function call<T>(
   });
   const data: unknown = await response.json().catch(() => null);
   if (response.ok) return data as T;
-  const body = (data ?? {}) as {
-    error?: { code?: string; message?: string };
-    exam?: PracticeExamView;
-    remainingMs?: number;
-  };
-  throw new PracticeSourceError(
-    response.status,
-    body.error?.code ?? "UNAVAILABLE",
-    body.error?.message ?? "요청을 처리하지 못했습니다.",
-    body.exam,
-    typeof body.remainingMs === "number" ? body.remainingMs : undefined,
-  );
+  throw rejection(response.status, data);
 }
 
 /** 없는 길(404)은 null — 서버가 아직 그 길을 안 냈을 때 */
@@ -75,17 +89,35 @@ export function createHttpPracticeSource(): PracticeSource {
                 firstTry: round.firstTryCorrect,
                 done: round.done,
                 dictationAverage: round.dictationAverage,
-                resumeNumber: null,
+                resumeNumber: round.resumeNumber,
               }
             : null,
         };
       });
     },
     async setItems(setId) {
-      const set = await optional<Partial<PracticeSetOutline>>(
+      const set = await optional<PracticeSetOutline>(
         `sets/${encodeURIComponent(setId)}`,
       );
-      return Array.isArray(set?.items) ? set.items : null;
+      return set ? { items: set.items, resumeNumber: set.resumeNumber } : null;
+    },
+    async roundRecord(setId) {
+      const records = await optional<PracticeStudentRecords>(
+        `records?setId=${encodeURIComponent(setId)}`,
+      ).catch(() => null);
+      const round = records?.rounds.find((r) => r.setId === setId);
+      if (!round) return null;
+      const record: PracticeRoundRecord = {
+        setId: round.setId,
+        total: round.total,
+        done: round.done,
+        firstTryCorrect: round.firstTryCorrect,
+        dictationAverage: round.dictationAverage,
+        sentencePlays: round.sentencePlays,
+        byType: round.byType,
+        items: round.items,
+      };
+      return record;
     },
     today: () => call("today"),
     async studentGrade() {
@@ -108,7 +140,9 @@ export function createHttpPracticeSource(): PracticeSource {
       }),
     setAudioUrl: (setId, assetId) =>
       practiceMediaPaths.setAudio(setId, assetId),
-    imageUrl: (setId, key) => practiceMediaPaths.image(setId, key),
+    // 판이 안 왔으면(세트 저장소 2차를 합치기 전) 판 1
+    imageUrl: (setId, setVersion, key) =>
+      practiceMediaPaths.image(setId, setVersion ?? 1, key),
     // 운영 실전 음원은 그 걸음만 든 파일(묶음은 두 물음이 같이 쓰는 한 구간) — `played` 를 보낸 뒤에 열리고, 처음부터 끝까지 튼다
     examClip(exam) {
       if (exam.finished || !exam.step) return null;
@@ -117,6 +151,22 @@ export function createHttpPracticeSource(): PracticeSource {
         startMs: 0,
         endMs: exam.step.audio.endMs - exam.step.audio.startMs,
       };
+    },
+    // 음원 요소는 상태 코드를 안 알려 준다 — 첫 바이트만 다시 받아 까닭을 읽는다(실전 음원의 창은 시각으로 닫혀 이 요청이 창을 쓰지 않는다)
+    async mediaProblem(url) {
+      const response = await fetch(url, {
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { Range: "bytes=0-0" },
+      });
+      if (response.ok) {
+        void response.body?.cancel().catch(() => {});
+        return null;
+      }
+      return rejection(
+        response.status,
+        await response.json().catch(() => null),
+      );
     },
   };
 }

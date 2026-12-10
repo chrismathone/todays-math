@@ -21,6 +21,7 @@ import {
 } from "@/lib/english/listening/practice/dictation";
 import {
   fakePlayer,
+  flaky,
   practiceSet,
   practiceSource,
   testClock,
@@ -28,6 +29,14 @@ import {
 import { installDialogPolyfill } from "../helpers/textbookContentPicker";
 
 installDialogPolyfill();
+
+/** 기다리던 일(실패한 전송의 catch)이 화면 시계에 타이머를 건 뒤에 시계를 민다 */
+async function later(clock: ReturnType<typeof testClock>, ms: number) {
+  await act(async () => {
+    await new Promise((r) => setTimeout(r, 0));
+    clock.tick(ms);
+  });
+}
 afterEach(() => localStorage.clear());
 
 const ITEM1 = practiceSet().items[0]!;
@@ -39,10 +48,12 @@ const answers = (form: "basic" | "advanced") =>
 async function toDictation(form: "기본형" | "심화형" = "기본형") {
   const clock = testClock();
   const audio = fakePlayer(clock);
+  const net = flaky(practiceSource(clock));
   render(
     <ListeningPracticeApp
-      source={practiceSource(clock)}
+      source={net.source}
       player={audio.player}
+      clock={clock.clock}
     />,
   );
   const row = await screen.findByRole("listitem", { name: "2026 봄" });
@@ -55,7 +66,7 @@ async function toDictation(form: "기본형" | "심화형" = "기본형") {
   fireEvent.click(await screen.findByRole("radio", { name: /자전거 고치기/ }));
   fireEvent.click(screen.getByRole("button", { name: "확인" }));
   await screen.findByText(`받아쓰기 · ${form}`);
-  return { audio, clock };
+  return { audio, clock, net };
 }
 
 const input = () => screen.getByLabelText("받아쓰기 입력");
@@ -229,5 +240,97 @@ describe("받아쓰기", () => {
     await waitFor(() =>
       expect(within(current()).getByText("남자 · 2 / 3")).toBeTruthy(),
     );
+  });
+});
+
+describe("받아쓰기 — 검토 반영(F3 · F6 · F9 · S8)", () => {
+  it("한 번에 들어온 여러 글자(붙여넣기 · 자판 추천어 · 음성 입력)는 한 글자씩 친 것과 같다(F6)", async () => {
+    await toDictation("심화형");
+    const a = answers("advanced")[0]!;
+    const firstWord = a[0]!;
+    fireEvent.change(input(), { target: { value: firstWord } });
+    expect(cells(current(), "filled")).toBe(firstWord.length);
+    expect(cells(current(), "bad")).toBe(0);
+    // 틀린 글자가 섞이면 그 자리에서 빨갛게 — 뒤의 맞는 글자는 한 글자씩 친 것처럼 그 칸을 갈아 쓴다
+    const second = a[1]!;
+    fireEvent.change(input(), { target: { value: `${second[0]}#` } });
+    expect(cells(current(), "bad")).toBe(1);
+    fireEvent.change(input(), { target: { value: second.slice(1) } });
+    expect(cells(current(), "bad")).toBe(0);
+    expect(cells(current(), "filled")).toBe(firstWord.length + second.length);
+  });
+
+  it("마지막 글자가 겹쳐 들어와도 받아쓰기는 한 번만 보낸다(F6)", async () => {
+    const { net } = await toDictation();
+    const a = answers("basic");
+    for (const [i, sentence] of a.entries()) {
+      const all = sentence.join("");
+      // 마지막 문장은 끝 글자를 두 번 든 한 사건
+      fireEvent.change(input(), {
+        target: { value: i === a.length - 1 ? `${all}${all.at(-1)}` : all },
+      });
+    }
+    await screen.findByText("받아쓰기 끝");
+    expect(net.count("dictation")).toBe(1);
+  });
+
+  it("한글 자판이면 빨간 한글을 칸에 남기지 않고 알림 한 줄 — 영문 글자를 치면 사라진다(F9)", async () => {
+    await toDictation();
+    fireEvent.change(input(), { target: { value: "ㅈ" } });
+    expect(cells(current(), "bad")).toBe(0);
+    expect(current().querySelector("[data-wrong-letter]")).toBeNull();
+    expect(within(current()).getByRole("status").textContent).toBe(
+      "영문 자판으로 바꿔 주세요.",
+    );
+    const [first] = answers("basic")[0]!;
+    fireEvent.change(input(), { target: { value: first![0]! } });
+    expect(within(current()).queryByRole("status")).toBeNull();
+    expect(cells(current(), "filled")).toBe(1);
+  });
+
+  it("입력 칸은 하나 — 문장이 바뀌어도 같은 칸이 초점을 지킨다(폰 자판이 내려갔다 올라오지 않게 · S8)", async () => {
+    await toDictation();
+    const box = input();
+    expect(document.activeElement).toBe(box);
+    fireEvent.change(box, {
+      target: { value: answers("basic")[0]!.join("") },
+    });
+    await waitFor(() =>
+      expect(within(current()).getByText("남자 · 2 / 3")).toBeTruthy(),
+    );
+    expect(input()).toBe(box);
+    expect(document.activeElement).toBe(box);
+  });
+
+  it("마지막 전송이 끝내 안 되면 친 것을 붙든 채 알림 + [다시 보내기] — 누르면 그 묶음을 다시 보낸다(F3)", async () => {
+    const { net, clock } = await toDictation();
+    net.fail("dictation", 4, "network");
+    for (const sentence of answers("basic"))
+      fireEvent.change(input(), { target: { value: sentence.join("") } });
+    for (const ms of [1000, 2000, 4000]) {
+      const before = net.count("dictation");
+      await later(clock, ms);
+      await waitFor(() => expect(net.count("dictation")).toBe(before + 1));
+    }
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("받아쓰기를 보내지 못했습니다.");
+    fireEvent.click(within(alert).getByRole("button", { name: "다시 보내기" }));
+    expect(await screen.findByText("받아쓰기 끝")).toBeTruthy();
+    expect((await screen.findAllByText(/^100$/)).length).toBeGreaterThan(0);
+    expect(net.count("dictation")).toBe(5);
+  });
+
+  it("응답만 잃었으면 다시 보낸 뒤 엇갈림(CONFLICT)을 다시 읽어 끝 화면으로 — 두 번 채점되지 않는다(F3)", async () => {
+    const { net, clock } = await toDictation();
+    net.fail("dictation", 1, "lost");
+    for (const sentence of answers("basic"))
+      fireEvent.change(input(), { target: { value: sentence.join("") } });
+    await waitFor(() => expect(net.count("dictation")).toBe(1));
+    await later(clock, 1000);
+    expect(await screen.findByText("받아쓰기 끝")).toBeTruthy();
+    // 들어간 것을 봤으니 더 보내지 않는다 — 시간이 더 가도 셋째 전송 · 알림 없음
+    await later(clock, 5000);
+    expect(net.count("dictation")).toBe(2);
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });

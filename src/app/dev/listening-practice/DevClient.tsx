@@ -23,6 +23,7 @@ export function ListeningPracticeDevClient({
   skipped,
   startSetId,
   startNo,
+  fake = false,
 }: {
   sets: ListeningPracticeSet[];
   labels: Record<string, string>;
@@ -31,6 +32,8 @@ export function ListeningPracticeDevClient({
   skipped: string[];
   startSetId: string | null;
   startNo: number | null;
+  /** `?fake=1` 로 열었다 — 바로 열기 · 목록이 지어낸 세트를 지킨다(검토 S11 — 실제 세트의 글로 바뀌지 않게) */
+  fake?: boolean;
 }) {
   // 바로 열 자리는 처음 그릴 때 «지금 주소»에서 읽는다 — 문항을 옮길 때마다 주소를 갱신하니,
   // 개발 서버가 화면을 다시 그려도(빠른 새로 고침) 주소의 첫 번호(1번)로 돌아가지 않고 지금 문항에서 연다.
@@ -65,7 +68,7 @@ export function ListeningPracticeDevClient({
       homework: demoHomework(sets, grade),
       setAudioUrl: (_setId, assetId) =>
         `${MEDIA}/audio/${encodeURIComponent(assetId)}`,
-      imageUrl: (_setId, key) => `${MEDIA}/image/${encodeKey(key)}`,
+      imageUrl: (_setId, _version, key) => `${MEDIA}/image/${encodeKey(key)}`,
     }),
   );
   return (
@@ -90,6 +93,7 @@ export function ListeningPracticeDevClient({
         skipped={skipped}
         setId={startSetId}
         no={startNo}
+        fake={fake}
       />
     </div>
   );
@@ -103,6 +107,7 @@ function DevJump({
   skipped,
   setId,
   no,
+  fake,
 }: {
   sets: ListeningPracticeSet[];
   labels: Record<string, string>;
@@ -110,6 +115,7 @@ function DevJump({
   skipped: string[];
   setId: string | null;
   no: number | null;
+  fake: boolean;
 }) {
   const ordered = [...sets].sort((a, b) =>
     (labels[a.setId] ?? "").localeCompare(labels[b.setId] ?? "", "ko"),
@@ -131,6 +137,7 @@ function DevJump({
     >
       <b>개발 · 문항 바로 열기</b>
       <input type="hidden" name="grade" value={grade} />
+      {fake ? <input type="hidden" name="fake" value="1" /> : null}
       <select name="set" defaultValue={setId ?? ordered[0]?.setId}>
         {ordered.map((set) => (
           <option key={set.setId} value={set.setId}>
@@ -148,7 +155,11 @@ function DevJump({
         aria-label="번호"
       />
       <button type="submit">열기</button>
-      <a href={`/dev/listening-practice?grade=${grade}`}>목록</a>
+      <a
+        href={`/dev/listening-practice?grade=${grade}${fake ? "&fake=1" : ""}`}
+      >
+        목록
+      </a>
       {skipped.length ? (
         <details style={{ flexBasis: "100%" }}>
           <summary>건너뛴 세트 {skipped.length}개</summary>
