@@ -23,8 +23,8 @@ import {
   type VariantLevel,
 } from "./lib/paths";
 import { readOriginalScriptPdf } from "./lib/originalScript";
-import { parseKrVocabList } from "./lib/krVocab";
-import { parseNgsl, englishTokens } from "./lib/textMetrics";
+import { parseKrVocabList, type KrLevel } from "./lib/krVocab";
+import { parseNgsl, englishTokens, type WordList } from "./lib/textMetrics";
 import {
   ladderRow,
   overlapByItem,
@@ -158,6 +158,40 @@ function originalTiming(original: ReturnType<typeof readOriginalScriptPdf>) {
   return { dialogueSeconds: seconds, words, used };
 }
 
+/**
+ * 번호마다 하 · 중 · 상의 어휘 무게. 한 문항은 50~80낱말이라 한두 낱말에도 흔들린다 — 막지 않고 알린다.
+ * «거꾸로»는 교육과정 초등 800 밖 비율이 위 단계에서 더 낮은 곳(차이 1%p 넘게).
+ */
+export function numberLadder(
+  itemsByLevel: Map<VariantLevel, ItemText[]>,
+  list: WordList,
+  kr: Map<string, KrLevel>,
+) {
+  if (LEVELS.some((level) => !itemsByLevel.has(level))) return [];
+  const numbers = itemsByLevel.get("mid")!.map((item) => item.number);
+  return numbers.map((number) => {
+    const rows = LEVELS.map((level) =>
+      ladderRow(
+        level,
+        itemsByLevel.get(level)!.filter((item) => item.number === number),
+        list,
+        kr,
+      ),
+    );
+    const kb = rows.map((row) => row.krBeyondElementary);
+    const reversed: string[] = [];
+    if (kb[0] > kb[1] + 0.01) reversed.push("하 > 중");
+    if (kb[1] > kb[2] + 0.01) reversed.push("중 > 상");
+    return {
+      number,
+      words: rows.map((row) => row.totalWords),
+      krBeyondElementary: kb,
+      beyond1000: rows.map((row) => row.beyond1000),
+      reversed,
+    };
+  });
+}
+
 function main() {
   const strict = process.argv.includes("--strict");
   const list = parseNgsl(
@@ -184,6 +218,7 @@ function main() {
     },
   ];
   const answersOriginal = originalAnswers();
+  const itemsByLevel = new Map<VariantLevel, ItemText[]>();
   const failures: string[] = [];
   const result: Record<string, unknown> = {
     thresholds: THRESHOLDS,
@@ -196,6 +231,7 @@ function main() {
       number: item.number,
       lines: item.lines.map((line) => line.en),
     }));
+    itemsByLevel.set(level, items);
     const overlap = overlapByItem(items, original);
     const timing = timingFor(level, source);
     rows.push(
@@ -260,6 +296,19 @@ function main() {
       `| ${row.label} | ${row.totalWords} | ${row.wordsPerItem.toFixed(1)} | ${row.wordsPerSentence.toFixed(2)} | ${pct(row.krBeyondElementary)} | ${pct(row.krBeyondMiddle)} | ${pct(row.beyond1000)} | ${pct(row.beyond2000)} | ${pct(row.longWordShare)} | ${row.speechWpm === null ? "—" : row.speechWpm.toFixed(0)} | ${row.dialogueWpm === null ? "—" : row.dialogueWpm.toFixed(0)} |`,
     );
   result.ladder = rows;
+  const perNumber = numberLadder(itemsByLevel, list, kr);
+  if (perNumber.length) {
+    console.log("\n### 번호별 사다리(어휘) — 하 / 중 / 상");
+    console.log(
+      "| 번호 | 낱말 | 교육과정 초등 800 밖 | NGSL 1000위 밖 | 거꾸로 |",
+    );
+    console.log("|---:|---|---|---|---|");
+    for (const row of perNumber)
+      console.log(
+        `| ${row.number} | ${row.words.join(" / ")} | ${row.krBeyondElementary.map((v) => pct(v, 0)).join(" / ")} | ${row.beyond1000.map((v) => pct(v, 0)).join(" / ")} | ${row.reversed.join(" · ")} |`,
+      );
+  }
+  result.perNumber = perNumber;
   // 사다리가 오르는가 — 하 < 중 < 상 (문장 길이 · 교육과정 초등 800 밖 비율 · 대화 속도).
   const byLevel = new Map(
     LEVELS.map((level) => [

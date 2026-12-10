@@ -63,6 +63,7 @@ import {
 } from "../../../scripts/listening-practice/variants/lib/metrics";
 import { assignVoices } from "../../../scripts/listening-practice/variants/lib/voices";
 import { pickElevenVoices } from "../../../scripts/listening-practice/variants/elevenlabs-sample";
+import { solveSheet } from "../../../scripts/listening-practice/variants/solve-sheet";
 import { listeningPracticeSetSchema } from "@/contracts/listeningPractice.contract";
 
 /* ───────────── 합성 원고 ───────────── */
@@ -610,6 +611,12 @@ describe("2022 교육과정 기본 어휘 목록 · 등급", () => {
     expect(krBand("classroom", list)).toBe("E");
     expect(krBand("zebra", list)).toBe("off");
   });
+  it("인칭 대명사의 격 · 소유 꼴은 주격 표제어를 따른다", () => {
+    expect(krBand("my", list)).toBe("E");
+    expect(krBand("Me", list)).toBe("E");
+    expect(krBand("myself", list)).toBe("E");
+    expect(krBand("their", list)).toBe("off");
+  });
   it("이름 · 수는 세지 않는다", () => {
     const profile = krProfile(
       ["apple", "bake", "mina", "5"],
@@ -659,5 +666,19 @@ describe("사다리 한 줄 · 이름 낱말", () => {
     expect(
       vocabProfile(["park", "we"], ngsl, new Set()).beyond1000,
     ).toBeCloseTo(0.5);
+  });
+});
+
+describe("solveSheet — 정답 없는 풀이지", () => {
+  it("화자는 M · W 만 — 역할 이름 · 근거를 싣지 않는다", () => {
+    const source = makeSource();
+    source.cast.a.label = "수의사";
+    source.cast.b.label = "개 주인";
+    const sheet = solveSheet(source, "시험");
+    expect(sheet).toContain("- **M**: Hello, item 14.");
+    expect(sheet).toContain("- **W**: Thanks. See you later.");
+    expect(sheet).not.toMatch(/수의사|개 주인|둘째 말/);
+    expect(sheet).toContain("[그림] 그림 3");
+    expect(sheet).toContain("### [19~20] 대화를 듣고, 알맞은 것을 고르시오.");
   });
 });

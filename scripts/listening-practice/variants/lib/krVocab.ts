@@ -232,7 +232,40 @@ function stems(word: string): string[] {
 }
 
 /** 굴절형 → 대표형 후보(차례대로 찾아본다). 규칙을 두 번까지 겹쳐 쓴다(«teachers» → teacher → teach). */
+/**
+ * 인칭 대명사의 격 · 소유 꼴 → 목록의 표제어(I · you · he …). 목록은 주격만 싣는다 —
+ * 이 표가 없으면 «my» · «me» 가 «목록 밖»으로 세져 한 문항(50~80낱말)의 비율이 몇 %p 씩 흔들린다(2026-12-10).
+ */
+const PRONOUN_BASE: Record<string, string> = {
+  me: "i",
+  my: "i",
+  mine: "i",
+  myself: "i",
+  your: "you",
+  yours: "you",
+  yourself: "you",
+  yourselves: "you",
+  him: "he",
+  his: "he",
+  himself: "he",
+  her: "she",
+  hers: "she",
+  herself: "she",
+  us: "we",
+  our: "we",
+  ours: "we",
+  ourselves: "we",
+  them: "they",
+  their: "they",
+  theirs: "they",
+  themselves: "they",
+  its: "it",
+  itself: "it",
+};
+
 export function lemmaCandidates(token: string): string[] {
+  const pronoun = PRONOUN_BASE[token.toLowerCase()];
+  if (pronoun) return [token.toLowerCase(), pronoun];
   const lower = token.toLowerCase();
   const word =
     lower === "can't"

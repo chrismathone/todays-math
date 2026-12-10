@@ -1,5 +1,5 @@
 /**
- * 검토용 풀이지 — 정답 · 근거 · 번역 없이 «대본 + 발문 + 보기»만(그림 칸은 그림 설명으로).
+ * 검토용 풀이지 — 정답 · 근거 · 번역 · 인물 이름 없이 «대본(M · W) + 발문 + 보기»만(그림 칸은 그림 설명으로).
  * 검토자가 정답을 모른 채 풀어 «답이 하나로 갈리는가»를 본다.
  *
  *   npx tsx scripts/listening-practice/variants/solve-sheet.ts            # 세 세트 모두
@@ -40,10 +40,9 @@ export function solveSheet(source: VariantSource, title: string): string {
         `> [발문 그림 ${item.stemImage.width}×${item.stemImage.height}] ${item.stemImage.alt}`,
         "",
       );
-    for (const line of item.lines) {
-      const member = source.cast[line.who];
-      out.push(`- **${member.speaker}** (${member.label}): ${line.en}`);
-    }
+    // 화자는 성별 표지(M · W)만 — 역할 이름(«수의사» · «편집자»)은 관계 · 장소 문항의 답을 드러낸다.
+    for (const line of item.lines)
+      out.push(`- **${source.cast[line.who].speaker}**: ${line.en}`);
     out.push("");
     item.choices.forEach((choice, index) => {
       const body =

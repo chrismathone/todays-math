@@ -18,7 +18,7 @@
 | 5 | `synthesize.ts --level L` | 고른 녹음으로 다시 잇는다(캐시만 — 값 없음) | — |
 | 6 | `check-transcripts.ts --level L --yes` | 문항 대화를 학생이 듣는 그대로 전사 → 문항 WER · 수 · 이름 · 발문 CER · 조각으로 돌려줄 흠(`feedback`) | ≈ $0.07~0.09 |
 | 7 | 6 에 `feedback` 이 있으면 4 → 5 → 6 을 다시 | | 작음 |
-| 8 | `solve-sheet.ts` | 검토용 풀이지(정답 없음) `{level}/solve-{level}.md` | — |
+| 8 | `solve-sheet.ts` | 검토용 풀이지(정답 없음 · 화자는 M · W 만) `{level}/solve-{level}.md` | — |
 | 9 | `cost-report.ts` | 캐시에서 든 값을 다시 센다 → `cost.json` | — |
 | (견줌) | `elevenlabs-sample.ts --yes` | 같은 두 문항을 ElevenLabs 로 — `compare/` | ≈ $0.05 |
 
