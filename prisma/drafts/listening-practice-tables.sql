@@ -49,6 +49,8 @@ CREATE INDEX IF NOT EXISTS english_listening_practice_target_student_idx
   ON english_listening_practice_homework_target(student_id) WHERE revoked_at IS NULL;
 
 -- 문항 한 판 — 혼자 연습(homework_id NULL) 또는 숙제의 그날 한 문항. 기록 칸은 상태(state)에서 매번 다시 적는다.
+-- 숙제 판의 homework_date 는 «그날»(기한)이다 — 늦은 숙제(기한 뒤 7일까지)도 그날로 적고, 늦음은 finished_at 의
+-- 학원 날짜가 그날보다 뒤인지로 가른다(따로 칸을 두지 않는다).
 CREATE TABLE IF NOT EXISTS english_listening_practice_run (
   id uuid PRIMARY KEY,
   student_id uuid NOT NULL REFERENCES student(id) ON DELETE RESTRICT,
@@ -58,6 +60,9 @@ CREATE TABLE IF NOT EXISTS english_listening_practice_run (
   homework_date date NULL,
   set_id uuid NOT NULL,
   item_id uuid NOT NULL,
+  -- 판을 연 때 세트의 지금 판 — 문항 화면 · 받아쓰기 채점 · 리포트의 문장 글이 이 판을 읽는다(세트를 고쳐 판이 올라가도
+  -- 연 판의 정답 · 문장으로). 판을 모르는 세트 목록은 1(listen-store 보고 store.md §8 ②)
+  set_version integer NOT NULL DEFAULT 1 CHECK (set_version >= 1),
   revision integer NOT NULL DEFAULT 1 CHECK (revision >= 1),
   -- 흐름 상태(`flow.ts` ItemFlowState) · 마지막 받아쓰기 채점(`dictation.ts` DictationResult)
   state jsonb NOT NULL CHECK (jsonb_typeof(state) = 'object'),
@@ -70,15 +75,21 @@ CREATE TABLE IF NOT EXISTS english_listening_practice_run (
   dictation_form varchar(10) NULL CHECK (dictation_form IS NULL OR dictation_form IN ('basic', 'advanced')),
   dictation_score integer NULL CHECK (dictation_score IS NULL OR dictation_score BETWEEN 0 AND 100),
   dictation_passed boolean NULL,
+  -- 처음 받아쓰기(«미달이면 다시»로 다시 하기 전) — 검사표의 «첫 번에 합격» · 받아쓰기 평균(2026-12-11 Wire 결정)
+  dictation_first_score integer NULL CHECK (dictation_first_score IS NULL OR dictation_first_score BETWEEN 0 AND 100),
+  dictation_first_passed boolean NULL,
   dictation_attempts integer NOT NULL DEFAULT 0 CHECK (dictation_attempts >= 0),
-  elapsed_ms integer NULL CHECK (elapsed_ms IS NULL OR elapsed_ms >= 0),
+  -- 판을 열고 끝낸 사이(밀리초) — 혼자 연습 판은 기한이 없어 25일(정수 칸의 끝 2^31 ms)을 넘을 수 있다(검토 B4)
+  elapsed_ms bigint NULL CHECK (elapsed_ms IS NULL OR elapsed_ms >= 0),
   started_at timestamptz NOT NULL,
   finished_at timestamptz NULL,
   FOREIGN KEY (homework_id, student_id)
     REFERENCES english_listening_practice_homework_target(homework_id, student_id) ON DELETE RESTRICT,
   CHECK ((homework_id IS NULL) = (homework_date IS NULL)),
   CHECK ((phase = 'done') = (finished_at IS NOT NULL)),
-  CHECK ((dictation_score IS NULL) = (dictation_passed IS NULL))
+  CHECK ((dictation_score IS NULL) = (dictation_passed IS NULL)),
+  CHECK ((dictation_first_score IS NULL) = (dictation_first_passed IS NULL)),
+  CHECK ((dictation_first_score IS NULL) = (dictation_attempts = 0))
 );
 -- 같은 학생 · 같은 숙제 날 · 같은 문항의 판은 하나(끝난 판이 있으면 그것을 돌려준다)
 CREATE UNIQUE INDEX IF NOT EXISTS english_listening_practice_run_homework_key
@@ -98,6 +109,8 @@ CREATE TABLE IF NOT EXISTS english_listening_practice_exam (
   owner_id uuid NOT NULL REFERENCES "user"(id) ON DELETE RESTRICT,
   branch_id uuid NULL REFERENCES branch(id) ON DELETE RESTRICT,
   set_id uuid NOT NULL,
+  -- 실전을 시작한 때 세트의 지금 판 — 실전 화면 · 결과가 이 판의 문항을 읽는다(채점은 상태에 담은 정답으로)
+  set_version integer NOT NULL DEFAULT 1 CHECK (set_version >= 1),
   revision integer NOT NULL DEFAULT 1 CHECK (revision >= 1),
   -- 진행 상태(`exam.ts` ExamState) · 끝난 뒤의 채점(`ExamGrade`)
   state jsonb NOT NULL CHECK (jsonb_typeof(state) = 'object'),
@@ -115,3 +128,24 @@ CREATE UNIQUE INDEX IF NOT EXISTS english_listening_practice_exam_open_key
   ON english_listening_practice_exam(student_id) WHERE finished_at IS NULL;
 CREATE INDEX IF NOT EXISTS english_listening_practice_exam_student_set_idx
   ON english_listening_practice_exam(student_id, set_id, started_at);
+
+-- RLS — 기존 듣기 표 · 세트 저장소 초안(`listening-practice-set-tables.sql`)과 같다: 켜고, 공개 역할(anon · authenticated)과
+-- PUBLIC 의 권한을 걷는다. 앱은 표 주인 역할로 붙어 RLS 를 지나지 않는다 — 학생 기록 · 숙제가 공개 키로 새지 않게 하는 줄이다.
+DO $$
+DECLARE t text; r text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY[
+    'english_listening_practice_homework',
+    'english_listening_practice_homework_target',
+    'english_listening_practice_run',
+    'english_listening_practice_exam'
+  ] LOOP
+    EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
+    EXECUTE format('REVOKE ALL ON TABLE %I FROM PUBLIC', t);
+    FOREACH r IN ARRAY ARRAY['anon', 'authenticated'] LOOP
+      IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN
+        EXECUTE format('REVOKE ALL ON TABLE %I FROM %I', t, r);
+      END IF;
+    END LOOP;
+  END LOOP;
+END $$;

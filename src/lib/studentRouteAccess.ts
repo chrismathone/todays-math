@@ -215,8 +215,23 @@ const ACTIVE_RULES: readonly Rule[] = [
   },
   {
     methods: ["GET"],
+    path: "/api/english/learn/listening/practice/sets/{id}",
+    why: "듣기평가 연습 회차 하나의 문항 차례 · 실전 걸음(정답 · 대본 없음)",
+  },
+  {
+    methods: ["GET"],
+    path: "/api/english/learn/listening/practice/me",
+    why: "본인의 연습 학년(학생 표의 학교급 · 학년)",
+  },
+  {
+    methods: ["GET"],
     path: "/api/english/learn/listening/practice/today",
     why: "본인의 오늘 듣기 숙제",
+  },
+  {
+    methods: ["GET"],
+    path: "/api/english/learn/listening/practice/records",
+    why: "본인의 듣기 연습 회차 기록 · 한 번에 맞힘",
   },
   {
     methods: ["POST"],
@@ -232,6 +247,16 @@ const ACTIVE_RULES: readonly Rule[] = [
     methods: ["POST"],
     path: "/api/english/learn/listening/practice/runs/{id}/events",
     why: "본인의 듣기 연습 차례 넘기기 · 받아쓰기 제출",
+  },
+  {
+    methods: ["POST"],
+    path: "/api/english/learn/listening/practice/runs/{id}/signals",
+    why: "본인의 듣기 연습 한 문항 학습 신호(반응 · 키 · 머뭇거림) 꾸러미 — 판 주인만",
+  },
+  {
+    methods: ["POST"],
+    path: "/api/english/learn/listening/practice/exams/{id}/signals",
+    why: "본인의 듣기 실전 학습 신호 꾸러미 — 판 주인만",
   },
   {
     methods: ["POST"],
