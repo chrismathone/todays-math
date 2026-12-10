@@ -4,6 +4,10 @@
  * 학생은 **자기가 볼 수 있는 세트의 것만** 받는다. 연습 세트는 서비스 전체의 것이라 «볼 수 있는 세트» = 지금 목록에 있는 세트다
  * (원본은 서버 스위치가 켜져 있을 때만 — `setStore.ts`). 숙제는 목록의 세트로만 짜이므로 숙제가 따로 여는 세트는 없다.
  *
+ * 판(version): 판 · 실전은 연 때의 판 번호(`set_version`)를 적고 문항 화면 · 채점이 그 판을 읽는다(`catalog.ts` `setAtVersion`).
+ * 음원 · 그림도 같다 — 실전 구간 · 실전 중 그림은 **그 실전의 판**에서, 회차 음원 · 그림은 지금 판에 없으면 **이 학생이 연 판**
+ * (판 · 실전에 적힌 판)에서 찾는다. 남이 연 판 · 아무도 안 연 옛 판의 자산은 404. 세트가 목록에서 빠졌으면(원본 스위치) 판과 상관없이 404.
+ *
  *  - 회차 음원 전체(`setAudio`): 혼자 연습 · 숙제 — 범위 요청(Range)을 받고, 문항 · 문장 구간 재생은 화면이 한다.
  *    🔴 열린 실전이 있으면 그 회차의 음원은 거절한다(`EXAM_OPEN`) — 실전 중 다른 탭에서 통째로 다시 듣지 못하게.
  *  - 실전 문항 구간(`examAudio`): 🔴 «지금 문항 구간만 · 한 번». 실전 상태와 맞대어
@@ -33,6 +37,13 @@ import {
   type PracticeSql,
 } from "./store";
 
+/**
+ * 연습 id(uuid)의 한 꼴 — 소문자. 경로의 uuid 검사는 대문자도 지나고 SQL `::uuid` 는 대소문자를 가리지 않지만, 판정은 DB 가 돌려준
+ * 소문자 값과 글자로 견준다. 그래서 들어오는 id(세트 · 자산 · 실전)는 모두 이 함수를 거친다(검토 B1 — 대문자 setId 로 실전 중
+ * «지금 문항의 그림만»이 풀렸다). 그림 열쇠는 거치지 않는다 — 판의 열쇠와 글자 그대로 같아야 하고, 다르면 없는 그림(404)이다.
+ */
+export const practiceId = (value: string) => value.toLowerCase();
+
 /** 실전 문항 구간을 받는 창 — 재생 사건 + 문항 길이 + 이만큼(망 · 재생기 시작 지연). 그 뒤로는 같은 문항도 거절한다 */
 export const EXAM_MEDIA_WINDOW_MS = 5_000;
 
@@ -55,6 +66,8 @@ export interface PracticeMediaDeps {
   teacher(userId: string): Promise<unknown>;
   /** 지금 판(원본 스위치 반영) */
   current(setId: string): Promise<StoredPracticeSet | null>;
+  /** 옛 판(원본 스위치 반영) — 판 · 실전이 적은 판 번호로 읽는다 */
+  version(setId: string, version: number): Promise<StoredPracticeSet | null>;
   /** 보이는 세트 전부의 지금 판(원본 스위치 반영) */
   list(): Promise<StoredPracticeSet[]>;
   /**
@@ -123,6 +136,45 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
     return stored;
   }
 
+  /**
+   * 판 · 실전이 적은 판. 그 판이 없으면 지금 판(서비스의 `setAtVersion` 과 같은 물러섬 — 문항 화면과 음원이 같은 판을 보게).
+   * 세트가 목록에 없으면 404.
+   */
+  async function setAt(setId: string, version: number) {
+    const current = await visibleSet(setId);
+    if (current.version === version) return current;
+    return (await deps.version(setId, version)) ?? current;
+  }
+
+  /**
+   * 학생이 받을 수 있는 판 가운데 `has` 를 만족하는 것 — 지금 판 먼저, 없으면 이 학생이 이 회차에서 연 판 · 실전에 적힌 판
+   * (새 판부터). 어느 판에도 없으면 404.
+   */
+  async function studentSetWith(
+    studentId: string,
+    setId: string,
+    has: (stored: StoredPracticeSet) => boolean,
+  ) {
+    const current = await visibleSet(setId);
+    if (has(current)) return current;
+    const rows = await deps.db.query<{ version: number }>(
+      `SELECT DISTINCT v.version FROM (
+         SELECT r.set_version AS version FROM english_listening_practice_run r
+         WHERE r.student_id = $1::uuid AND r.set_id = $2::uuid
+         UNION
+         SELECT e.set_version AS version FROM english_listening_practice_exam e
+         WHERE e.student_id = $1::uuid AND e.set_id = $2::uuid
+       ) v ORDER BY v.version DESC`,
+      [studentId, setId],
+    );
+    for (const { version } of rows) {
+      if (Number(version) === current.version) continue;
+      const stored = await deps.version(setId, Number(version));
+      if (stored && has(stored)) return stored;
+    }
+    throw practiceNotFound();
+  }
+
   /** 세트의 회차 음원 전체 — 자산이 그 판의 것일 때만, 범위 요청은 기존 음원 길이 그대로 */
   function setAudioResponse(
     stored: StoredPracticeSet,
@@ -175,19 +227,21 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
       assetId: string,
       request: PracticeMediaRequest,
     ): Promise<Response> {
+      setId = practiceId(setId);
+      assetId = practiceId(assetId);
       const me = await deps.student(session);
-      const stored = await visibleSet(setId);
-      if (!stored.media.audio.some((a) => a.assetId === assetId))
-        throw practiceNotFound();
+      const hasAsset = (s: StoredPracticeSet) =>
+        s.media.audio.some((a) => a.assetId === assetId);
+      const stored = await studentSetWith(me.studentId, setId, hasAsset);
       const exam = await liveExam(me.studentId);
       if (exam) {
-        const examSet =
-          exam.row.set_id === setId
-            ? stored
-            : await deps.current(exam.row.set_id);
+        const examSet = await deps
+          .version(exam.row.set_id, exam.row.set_version)
+          .then((found) => found ?? deps.current(exam.row.set_id));
+        // 같은 회차(DB 의 setId 로 견준다) · 또는 다른 세트라도 실전 판의 자산이면(같은 음원을 쓰는 세트)
         if (
-          exam.row.set_id === setId ||
-          examSet?.media.audio.some((a) => a.assetId === assetId)
+          exam.row.set_id === stored.set.setId ||
+          (examSet && hasAsset(examSet))
         )
           throw examClosed(
             "EXAM_OPEN",
@@ -204,6 +258,7 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
       index: number,
       request: PracticeMediaRequest,
     ): Promise<Response> {
+      examId = practiceId(examId);
       const me = await deps.student(session);
       const row = await findExam(deps.db, examId);
       if (!row || row.student_id !== me.studentId) throw practiceNotFound();
@@ -226,7 +281,8 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
           "ALREADY_PLAYED",
           "실전에서는 문항마다 한 번만 들을 수 있습니다.",
         );
-      const stored = await visibleSet(row.set_id);
+      // 실전이 시작한 판의 구간 — 판이 오른 뒤에도 실전 화면(그 판의 문항)과 같은 소리
+      const stored = await setAt(row.set_id, row.set_version);
       const clip = stored.media.clips[item.itemId];
       const audio = stored.media.audio.find((a) => a.assetId === clip?.assetId);
       if (!clip || !audio) throw practiceNotFound();
@@ -254,19 +310,27 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
       key: string,
       request: PracticeMediaRequest & { ifNoneMatch?: string | null },
     ): Promise<Response> {
+      setId = practiceId(setId);
       const me = await deps.student(session);
-      const stored = await visibleSet(setId);
-      if (!stored.media.images[key]) throw practiceNotFound();
       const exam = await liveExam(me.studentId);
       if (exam && exam.row.set_id === setId) {
+        // 실전 중인 회차 — 그 실전의 판에서, 지금 문항의 그림만
+        const stored = await setAt(setId, exam.row.set_version);
         const itemId = exam.state.items[exam.state.current]?.itemId;
         const item = stored.set.items.find((i) => i.itemId === itemId);
+        if (!stored.media.images[key]) throw practiceNotFound();
         if (!item || !practiceItemImageKeys(item).includes(key))
           throw examClosed(
             "EXAM_OPEN",
             "실전 중인 회차의 그림은 지금 문항의 것만 볼 수 있습니다.",
           );
+        return imageResponse(stored, key, request);
       }
+      const stored = await studentSetWith(
+        me.studentId,
+        setId,
+        (s) => !!s.media.images[key],
+      );
       return imageResponse(stored, key, request);
     },
 
@@ -293,7 +357,7 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
       setId: string,
     ): Promise<PracticePreviewSet> {
       await deps.teacher(userId);
-      const stored = await visibleSet(setId);
+      const stored = await visibleSet(practiceId(setId));
       return {
         version: stored.version,
         origin: previewOrigin(stored),
@@ -313,7 +377,11 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
       request: PracticeMediaRequest,
     ): Promise<Response> {
       await deps.teacher(userId);
-      return setAudioResponse(await visibleSet(setId), assetId, request);
+      return setAudioResponse(
+        await visibleSet(practiceId(setId)),
+        practiceId(assetId),
+        request,
+      );
     },
 
     /** 교사 — 세트의 그림 */
@@ -324,7 +392,7 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
       request: PracticeMediaRequest & { ifNoneMatch?: string | null },
     ): Promise<Response> {
       await deps.teacher(userId);
-      return imageResponse(await visibleSet(setId), key, request);
+      return imageResponse(await visibleSet(practiceId(setId)), key, request);
     },
   };
 }

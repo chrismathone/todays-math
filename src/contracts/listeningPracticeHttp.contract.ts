@@ -185,6 +185,7 @@ export const practiceExamEventSchema = z.discriminatedUnion("type", [
     index: examIndex,
     choice: z.number().int().min(1).max(5),
   }),
+  /** 다음 문항으로 — 답을 골랐으면 언제든 · 안 골랐으면 음성 끝 + 10초(마감) 뒤에만(그 전은 409 `NOT_YET`) */
   z.strictObject({ type: z.literal("next"), index: examIndex }),
 ]);
 export const practiceExamCommandSchema = z.strictObject({
@@ -192,12 +193,19 @@ export const practiceExamCommandSchema = z.strictObject({
   event: practiceExamEventSchema,
 });
 
-/** 학생 리포트(A4)의 기간 — 없으면 이번 달(학원 날짜). `homeworkId` 를 주면 그 숙제만 */
+/**
+ * 학생 리포트(A4)의 기간 — 둘 다 주거나 둘 다 뺀다(한쪽만은 400 · 검토 S6). 빼면 **지난달**(학원 날짜 — KST 1일 0시가
+ * 경계 · 1월이면 전해 12월 · 원장님 2026-12-11 «월 1회 인쇄»). 검사표의 기본(이번 달)과 다르다. `homeworkId` 를 주면 그 숙제만
+ */
 export const practiceStudentReportQuerySchema = z
   .strictObject({
     from: practiceDateSchema.optional(),
     to: practiceDateSchema.optional(),
     homeworkId: z.uuid().optional(),
+  })
+  .refine((q) => (q.from === undefined) === (q.to === undefined), {
+    path: ["to"],
+    message: "기간은 시작날과 끝날을 함께 주세요.",
   })
   .refine((q) => !q.from || !q.to || q.from <= q.to, {
     path: ["to"],
@@ -215,3 +223,35 @@ export const practiceStudentReportQuerySchema = z
 export type PracticeStudentReportQuery = z.infer<
   typeof practiceStudentReportQuerySchema
 >;
+
+/** 학생 회차 기록(학생 Hi-fi 대표 숫자 «한 번에 맞힌 수 / 문항 수 · 받아쓰기 평균») — `setId` 를 주면 그 회차만 */
+export const practiceRecordsQuerySchema = z.strictObject({
+  setId: z.uuid().optional(),
+});
+export type PracticeRecordsQuery = z.infer<typeof practiceRecordsQuerySchema>;
+
+/**
+ * 학생 회차 기록의 응답 — 학생이 판을 하나라도 연 회차마다 한 줄(회차 차례: 학년 · 해 · 회 · 난이도 이름).
+ * «한 번에 맞힘»은 그 문항을 **처음 푼 판**(혼자 연습 · 실전 · 숙제 어느 것이든)의 처음 고른 답으로 센다(원장님
+ * 2026-12-11) — 교사 회차 리포트 · 검사표 · A4 와 한 셈. 받아쓰기 평균은 문항마다 마지막으로 끝낸 판의 점수.
+ */
+export interface PracticeStudentRecords {
+  rounds: {
+    setId: string;
+    grade: string;
+    year: number;
+    round: number;
+    kind: string;
+    total: number;
+    /** 끝낸 문항 */
+    done: number;
+    firstTryCorrect: number;
+    dictationAverage: number | null;
+    /** 다시 듣기에서 문장을 튼 횟수의 합 */
+    sentencePlays: number;
+    byType: Record<
+      string,
+      { total: number; done: number; firstTryCorrect: number }
+    >;
+  }[];
+}

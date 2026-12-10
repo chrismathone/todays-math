@@ -9,6 +9,7 @@ import {
   homeworkSequence,
   isoWeekday,
   monthRange,
+  previousMonth,
   planForDate,
   type CatalogSetSummary,
   type HomeworkPlanSettings,
@@ -248,5 +249,10 @@ describe("숙제 날 · 그날 할 문항", () => {
       from: "2026-12-01",
       to: "2026-12-31",
     });
+  });
+  it("지난달 — 1월이면 전해 12월", () => {
+    expect(previousMonth("2027-03")).toBe("2027-02");
+    expect(previousMonth("2027-01")).toBe("2026-12");
+    expect(previousMonth("2026-10")).toBe("2026-09");
   });
 });

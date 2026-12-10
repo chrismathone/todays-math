@@ -15,7 +15,11 @@
  */
 import { z } from "zod";
 import type { StudentSession } from "@/contracts/studentAccount.contract";
-import type { PracticeMedia, PracticeMediaRequest } from "./media";
+import {
+  practiceId,
+  type PracticeMedia,
+  type PracticeMediaRequest,
+} from "./media";
 import { PracticeError } from "./store";
 
 const HEADERS = {
@@ -35,6 +39,8 @@ const fail = (
 const notFound = () =>
   fail(404, "NOT_FOUND", "듣기평가 연습을 찾을 수 없습니다.");
 const uuid = (value: string | undefined) => z.uuid().safeParse(value).success;
+/** 경로의 uuid 는 한 꼴(소문자)로 넘긴다 — 판정 쪽도 같은 `practiceId` 를 거친다(검토 B1) */
+const id = (value: string | undefined) => practiceId(value!);
 const IMAGE_KEY = /^[A-Za-z0-9][A-Za-z0-9/_.-]*\.(?:png|webp)$/;
 
 /** 그림 열쇠 — `/` 가 든 그대로 이어 붙이고, 계약의 꼴이 아니거나 `..` 가 있으면 null */
@@ -77,7 +83,7 @@ export async function handlePracticeMediaHttp(
   const [a, b, c, d, e, ...rest] = path;
   return readOnly(request, deps.enabled, async (media) => {
     if (a === "sets" && uuid(b) && c === "audio" && uuid(d) && e === undefined)
-      return deps.media.setAudio(session, b!, d!, media);
+      return deps.media.setAudio(session, id(b), id(d), media);
     if (
       a === "exams" &&
       uuid(b) &&
@@ -86,11 +92,11 @@ export async function handlePracticeMediaHttp(
       e === "audio" &&
       !rest.length
     )
-      return deps.media.examAudio(session, b!, Number(d), media);
+      return deps.media.examAudio(session, id(b), Number(d), media);
     if (a === "sets" && uuid(b) && c === "images" && d !== undefined) {
       const key = imageKey([d, e, ...rest]);
       if (!key) return notFound();
-      return deps.media.image(session, b!, key, {
+      return deps.media.image(session, id(b), key, {
         ...media,
         ifNoneMatch: request.headers.get("if-none-match"),
       });
@@ -117,17 +123,17 @@ export async function handlePracticePreviewHttp(
     }
     if (!uuid(b)) return notFound();
     if (c === undefined) {
-      const data = await deps.media.previewSet(userId, b);
+      const data = await deps.media.previewSet(userId, id(b));
       return media.method === "HEAD"
         ? new Response(null, { headers: HEADERS })
         : json(data);
     }
     if (c === "audio" && uuid(d) && e === undefined)
-      return deps.media.previewAudio(userId, b, d!, media);
+      return deps.media.previewAudio(userId, id(b), id(d), media);
     if (c === "images" && d !== undefined) {
       const key = imageKey([d, e, ...rest]);
       if (!key) return notFound();
-      return deps.media.previewImage(userId, b, key, {
+      return deps.media.previewImage(userId, id(b), key, {
         ...media,
         ifNoneMatch: request.headers.get("if-none-match"),
       });

@@ -7,12 +7,14 @@
  *    `--apply --owner <사용자 id>` 일 때만 쓴다(표 초안 `prisma/drafts/listening-practice-set-tables.sql` 을 적용한 **뒤에**).
  * 🔴 원본(전국 영어듣기능력평가)은 서버 스위치 `ENGLISH_LISTENING_NATIONAL_IMPORT=on` 일 때만 싣는다 — 꺼져 있으면 계획부터 거절.
  * 🔴 사람 확인을 마친 회차만 싣는다 — `set.json` 만 읽고, `set.pending.json` 뿐인 폴더는 «확인 대기 N건»으로 거절(넘기는 손잡이 없음).
+ *    review.json 이 없거나 확인 목록이 배열이 아니면 거절(원본 · 변형 모두 — 닫힌 쪽으로).
+ * 🔴 변형 음원이 원본 음원(`listening-originals`)과 같으면 거절 — 원본 폴더가 변형 폴더 옆에 없으면 `--originals <폴더>`.
  * 같은 폴더를 두 번 돌려도 하나다(내용 지문이 같으면 쓰지 않음 · 음원 자산 ID 가 정해져 있어 끊긴 뒤 다시 돌려도 다시 올리지 않음).
  * 계획 줄에는 글(대본 · 발문 · 보기)을 찍지 않는다. 키 값을 찍지 않는다.
  *
  *   npx tsx --conditions=react-server scripts/listening-practice/load-practice-sets.mts \
  *     --set /Users/bagsoseon/todays-math-data/listening-variants/중2/2026-2/low [--set …] \
- *     [--audio <mp3>] [--against-db] [--apply --owner <사용자 id>]
+ *     [--audio <mp3>] [--originals <listening-originals 폴더>] [--against-db] [--apply --owner <사용자 id>]
  */
 import { PrismaClient } from "@prisma/client";
 
@@ -42,7 +44,7 @@ const { readPracticeSetState } = await load(
 );
 
 const BOOLEAN = new Set(["apply", "against-db", "help"]);
-const VALUED = new Set(["set", "audio", "owner"]);
+const VALUED = new Set(["set", "audio", "owner", "originals"]);
 function parse(argv: readonly string[]) {
   const flags = new Set<string>();
   const values: Record<string, string[]> = {};
@@ -67,7 +69,7 @@ const { flags, values } = parse(process.argv.slice(2));
 const folders = values.set ?? [];
 if (flags.has("help") || !folders.length) {
   console.log(
-    "쓰는 법: --set <세트 폴더> [--set …] [--audio <mp3>] [--against-db] [--apply --owner <사용자 id>]",
+    "쓰는 법: --set <세트 폴더> [--set …] [--audio <mp3>] [--originals <폴더>] [--against-db] [--apply --owner <사용자 id>]",
   );
   process.exit(folders.length ? 0 : 1);
 }
@@ -111,6 +113,7 @@ try {
       folder,
       audioPath: values.audio?.[0],
       nationalImport,
+      originalsRoot: values.originals?.[0],
     });
     const state =
       database && plan.set

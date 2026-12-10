@@ -13,7 +13,10 @@ import {
 } from "../helpers/listeningPracticeFixture";
 import { makeSet } from "../helpers/listeningPracticeSetFolder";
 import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
-import type { PracticeSetMedia } from "@/lib/english/listening/practice/mediaMap";
+import {
+  PRACTICE_CLIP_RULE,
+  type PracticeSetMedia,
+} from "@/lib/english/listening/practice/mediaMap";
 import {
   canonicalJson,
   createStoredPracticeCatalog,
@@ -97,6 +100,7 @@ function stored(spec: Partial<Parameters<typeof makeSet>[0]> = {}) {
     images: Object.fromEntries(
       Object.entries(images).map(([k, v]) => [k, v.sha256]),
     ),
+    clipRule: PRACTICE_CLIP_RULE,
   });
   return { set, media, contentSha256 };
 }
@@ -216,9 +220,19 @@ describe("세트 저장소 — 판", () => {
     ).rejects.toThrow();
   });
 
-  it("내용 지문은 칸 차례에 흔들리지 않는다", () => {
+  it("내용 지문은 칸 차례에 흔들리지 않는다 · 매체 규칙 판이 바뀌면 다른 지문(검토 F3)", () => {
     expect(canonicalJson({ b: 1, a: [{ d: 2, c: 3 }] })).toBe(
       canonicalJson({ a: [{ c: 3, d: 2 }], b: 1 }),
+    );
+    const input = {
+      set: makeSet({ placeholder: PLACEHOLDER, imagePrefix: "x/y" }),
+      audio: [{ placeholder: PLACEHOLDER, playbackSha256: "b".repeat(64) }],
+      images: {},
+    };
+    expect(
+      practiceContentSha256({ ...input, clipRule: PRACTICE_CLIP_RULE }),
+    ).not.toBe(
+      practiceContentSha256({ ...input, clipRule: PRACTICE_CLIP_RULE + 1 }),
     );
   });
 });
@@ -245,13 +259,24 @@ describe("세트 저장소 — 목록 · 원본 스위치 · 표 없음", () => 
     ]);
     expect(await catalog.get(original.set.setId)).toBeNull();
     expect(await catalog.current(original.set.setId)).toBeNull();
+    // 옛 판 읽기도 같은 거름 — 판 · 실전이 적은 판 번호로 꺼진 원본을 읽지 못한다
+    expect(await catalog.version(original.set.setId, 1)).toBeNull();
     on = true;
+    expect((await catalog.version(original.set.setId, 1))?.version).toBe(1);
     expect((await catalog.summaries()).map((s) => [s.grade, s.kind])).toEqual([
       ["middle2", "original"],
       ["middle2", "low"],
       ["high1", "mid"],
     ]);
     expect((await catalog.current(original.set.setId))?.version).toBe(1);
+
+    // 캐시 상한보다 많은 판을 한 번에 읽어도 목록에서 빠지지 않는다(검토 S5)
+    const tiny = createStoredPracticeCatalog(db, {
+      includeOriginals: () => true,
+      cacheLimit: 1,
+    });
+    expect(await tiny.list()).toHaveLength(3);
+    expect(await tiny.list()).toHaveLength(3);
   });
 
   it("판의 문서가 계약을 지나지 못하면 500 — 고친 줄을 그대로 내지 않는다", async () => {

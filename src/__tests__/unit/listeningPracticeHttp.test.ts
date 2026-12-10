@@ -48,6 +48,7 @@ describe("듣기평가 연습 API", () => {
     const cases: [string, string[], unknown, string][] = [
       ["GET", ["sets"], undefined, "sets"],
       ["GET", ["today"], undefined, "today"],
+      ["GET", ["records"], undefined, "studentRecords"],
       [
         "POST",
         ["runs"],
@@ -83,6 +84,30 @@ describe("듣기평가 연습 API", () => {
       revision: 1,
       event: { type: "listened" },
     });
+  });
+
+  it("학생 회차 기록 — 회차 하나만 고를 수 있다 · 모르는 쿼리 · 엉뚱한 id 는 400 · 교사에게는 없다", async () => {
+    const d = deps();
+    const get = (query: string, actor: PracticeActor = student) =>
+      handlePracticeHttp(
+        req("GET", `${BASE}/learn/listening/practice/records${query}`),
+        ["records"],
+        actor,
+        d,
+      );
+    expect((await get(`?setId=${ID}`)).status).toBe(200);
+    expect(d.service.studentRecords).toHaveBeenLastCalledWith(student.session, {
+      setId: ID,
+    });
+    expect((await get("")).status).toBe(200);
+    expect(d.service.studentRecords).toHaveBeenLastCalledWith(
+      student.session,
+      {},
+    );
+    for (const bad of ["?setId=x", "?studentId=" + ID])
+      expect((await get(bad)).status, bad).toBe(400);
+    expect(d.service.studentRecords).toHaveBeenCalledTimes(2);
+    expect((await get("", teacher)).status).toBe(404);
   });
 
   it("교사 경로 — 쿼리 값을 계약으로 거른다", async () => {
@@ -141,12 +166,16 @@ describe("듣기평가 연습 API", () => {
       to: "2026-12-31",
       homeworkId: ID,
     });
+    // 기간을 빼면 서비스가 지난달(학원 날짜)로
     expect((await get("")).status).toBe(200);
     expect(d.service.studentReport).toHaveBeenLastCalledWith(ID, ID, {});
     for (const bad of [
       "?from=2026-12-31&to=2026-12-01",
       "?from=2025-01-01&to=2026-12-31",
       "?from=2026-02-30",
+      // 한쪽만은 400(검토 S6 — «끝날만 주면 이번 달 1일부터»로 읽혀 400 이 나던 것을 계약이 먼저 막는다)
+      "?from=2026-12-01",
+      "?to=2026-12-31",
       "?homeworkId=x",
       "?month=2026-12",
     ])
