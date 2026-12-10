@@ -8,6 +8,7 @@ import {
 } from "@/contracts/englishBank.contract";
 import { decodeBankCursor, encodeBankCursor } from "../../bank/service";
 import { availableListeningDocument, type ListeningTx } from "./database";
+import { listeningNationalImportEnabled } from "../nationalImport";
 
 export async function searchListeningBank(
   tx: ListeningTx,
@@ -71,6 +72,8 @@ export async function searchListeningBank(
         rows.length > query.limit && last
           ? encodeBankCursor(last.updated_at, last.id)
           : null,
+      // 꺼져 있으면 칸을 싣지 않는다 — main 의 응답과 글자까지 같다.
+      ...(listeningNationalImportEnabled() ? { nationalImport: true } : {}),
     },
   });
 }

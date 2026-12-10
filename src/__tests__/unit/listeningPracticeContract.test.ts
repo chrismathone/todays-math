@@ -183,5 +183,42 @@ describe("듣기평가 연습 계약", () => {
       },
     };
     expect(listeningPracticeItemSchema.safeParse(value).success).toBe(true);
+    for (const stemImage of [
+      { key: "../q01.png", width: 800, height: 400 },
+      { key: "2026-2/q01.svg", width: 800, height: 400 },
+      { key: "data:image/png;base64,AAAA", width: 800, height: 400 },
+      { key: "2026-2/q01.png", width: 0, height: 400 },
+      { key: "2026-2/q01.png", height: 400 },
+      "2026-2/q01.png",
+    ])
+      expect(
+        listeningPracticeItemSchema.safeParse({ ...item(1), stemImage })
+          .success,
+        JSON.stringify(stemImage),
+      ).toBe(false);
+  });
+  it("보기는 둘 이상 다섯 이하다", () => {
+    const base = item(1);
+    const text = (n: number) => ({ kind: "text" as const, text: `보기 ${n}` });
+    const withChoices = (count: number, answer = 1) => ({
+      ...base,
+      answer,
+      choices: Array.from({ length: count }, (_, k) => text(k + 1)),
+    });
+    expect(listeningPracticeItemSchema.safeParse(withChoices(2)).success).toBe(
+      true,
+    );
+    expect(listeningPracticeItemSchema.safeParse(withChoices(5)).success).toBe(
+      true,
+    );
+    expect(listeningPracticeItemSchema.safeParse(withChoices(1)).success).toBe(
+      false,
+    );
+    expect(listeningPracticeItemSchema.safeParse(withChoices(0)).success).toBe(
+      false,
+    );
+    expect(listeningPracticeItemSchema.safeParse(withChoices(6)).success).toBe(
+      false,
+    );
   });
 });

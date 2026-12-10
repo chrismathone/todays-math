@@ -4,6 +4,8 @@
  * 색은 화면이 정한다 — 여기는 «뜻»(tone)만 낸다(05 §2.2 상태색).
  */
 
+import { KST_OFFSET_MS } from "@/lib/kstDate";
+
 export type Tone = "ok" | "info" | "warn" | "err";
 
 /** 원본 constants QUESTION_TYPE_LABELS — 수학 4영역 + 옛 키 호환(레퍼런스 탭) */
@@ -95,10 +97,9 @@ export function confidenceTone(confidence: number): Tone {
   return pct >= 85 ? "ok" : pct >= 70 ? "info" : pct >= 50 ? "warn" : "err";
 }
 
-const KST_MS = 9 * 60 * 60 * 1000;
 const pad2 = (n: number) => String(n).padStart(2, "0");
 function kst(iso: string) {
-  const d = new Date(new Date(iso).getTime() + KST_MS);
+  const d = new Date(new Date(iso).getTime() + KST_OFFSET_MS);
   return {
     y: d.getUTCFullYear(),
     m: d.getUTCMonth() + 1,

@@ -18,7 +18,15 @@ vi.mock("@/components/english/bank/ListeningBankMaterial", () => ({
   ),
 }));
 vi.mock("@/components/english/bank/ListeningAssessmentImport", () => ({
-  ListeningAssessmentImport: () => <div>직접 제작 파일 등록</div>,
+  ListeningAssessmentImport: ({
+    nationalImport,
+  }: {
+    nationalImport?: boolean;
+  }) => (
+    <div data-testid="import">
+      직접 제작 파일 등록 · {nationalImport ? "national-on" : "national-off"}
+    </div>
+  ),
 }));
 beforeEach(() => {
   query.mockReset();
@@ -62,6 +70,22 @@ describe("own listening bank UI", () => {
         url.startsWith("/api/english/listening/bank?"),
       ),
     ).toBe(true);
+  });
+  it("서버 스위치가 은행 응답에 켜짐을 실을 때만 등록 화면에 전국 선택지를 열고, 다시 읽는 동안에도 닫지 않는다", () => {
+    const { rerender } = render(
+      <ListeningBank active onOpenListening={vi.fn()} />,
+    );
+    expect(screen.getByTestId("import")).toHaveTextContent("national-off");
+    query.mockReturnValue({
+      status: "ready",
+      data: { data: [], meta: { nextCursor: null, nationalImport: true } },
+    });
+    rerender(<ListeningBank active onOpenListening={vi.fn()} />);
+    expect(screen.getByTestId("import")).toHaveTextContent("national-on");
+    // 검색 · 쪽 넘김으로 다시 읽는 동안 등록 중인 화면의 선택지가 사라지면 안 된다.
+    query.mockReturnValue({ status: "loading", key: "next" });
+    rerender(<ListeningBank active onOpenListening={vi.fn()} />);
+    expect(screen.getByTestId("import")).toHaveTextContent("national-on");
   });
   it("filters authored and own reconstructed questions through the bank only", () => {
     render(<ListeningBank active onOpenListening={vi.fn()} />);

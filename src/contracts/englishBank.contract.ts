@@ -219,7 +219,11 @@ export type EnglishListeningBankSummary = z.infer<
 >;
 export const englishListeningBankResponseSchema = z.strictObject({
   data: z.array(englishListeningBankSummarySchema),
-  meta: z.strictObject({ nextCursor: z.string().nullable() }),
+  meta: z.strictObject({
+    nextCursor: z.string().nullable(),
+    /** 서버 스위치 `ENGLISH_LISTENING_NATIONAL_IMPORT=on` 일 때만 실린다 — 등록 화면이 «전국» 선택지를 보인다(D-166). */
+    nationalImport: z.literal(true).optional(),
+  }),
 });
 export const englishListeningReferenceSchema = z.strictObject({
   id: z.string(),
