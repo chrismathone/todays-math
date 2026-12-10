@@ -5,14 +5,17 @@
  *
  * - 사람이 볼 것(`review`)은 세트에 넣기 전에 목록으로 낸다 — 맞춤 `review` · `unaligned` 문장, 넓힐 자리가 없는 짧은
  *   구간, 앞 문장과 6초 넘게 떨어진 문장, 빠진 · 영어가 바뀐 · 안 쓴 번역, 빠진 정답 · 문항, 정답 표끼리 어긋남,
- *   문제지에서 못 읽은 보기 · 못 나눈 그림 · 없는 그림, 문제지와 다른 발문, 유형을 못 가린 문항, 못 맞댄 고침.
+ *   문제지에서 못 읽은 보기 · 못 나눈 그림 · 없는 그림, 문제지와 다른 발문, 유형을 못 가린 문항, 못 맞댄 고침,
+ *   문항 가장자리 문장이 제 낱말 소리 밖을 품음(`edge_lead_in` · `edge_tail_out` · `edge_word_missing` — `originalEdges.ts`).
  *   목록이 빈 세트만 `set.json` 이다(`originalSetFileName` — 아니면 `set.pending.json` · 계약 실패는 `set.invalid.json`).
  * - 고침(`overrides` — 저장소 밖 `work/overrides/{학년-연도-회}.json`)은 문장 시각 · 화자와 발문을 사람 · 도구가 고친
  *   것이다. 고칠 때의 영어 문장(발문) sha256 에 묶인다 — 다시 만들어도 남고, 대본 읽기가 바뀌면 «못 맞댐»으로 운다.
  *   고친 문장의 확인 까닭은 «고침으로 닫힘»(`closed`)으로 낸다.
- * - 자동으로 고치는 것(`fixes`)은 셋뿐이다 — 번호 안내(«Number One.»)의 화자를 안내(`N`)로, 200ms 보다 짧은 구간을
+ * - 자동으로 고치는 것(`fixes`)은 넷이다 — 번호 안내(«Number One.»)의 화자를 안내(`N`)로, 200ms 보다 짧은 구간을
  *   이웃 문장과 안 겹치게 200ms 로 넓히기(앞뒤 문항의 문장도 이웃이다 · 넓힐 자리가 모자라면 고치지 않고 목록에),
- *   발문을 마지막 «시오.» 까지로(대본의 마지막 문항 발문 뒤에 맺음 안내가 붙어 온다). 고침을 먹은 것도 `fixes` 에 적는다.
+ *   발문을 마지막 «시오.» 까지로(대본의 마지막 문항 발문 뒤에 맺음 안내가 붙어 온다), 문항 첫 문장의 시작 · 끝 문장의 끝을
+ *   그 문장 낱말 소리에 맞춰 자르기(`quiet` 가 있을 때 · `trimmed_start` · `trimmed_end` — 문장 다시 듣기에 한국어 번호 ·
+ *   발문 읽기 · 답 쓰는 쉼이 들지 않게. 문항 음원 구간은 자르기 전 그대로). 고침을 먹은 것도 `fixes` 에 적는다.
  * - ID 는 회차 · 문항 이름에서 정해진다(다시 만들어도 같다). 음원 ID(`audio.assetId`)는 음원 sha256 에서 정해진
  *   자리표다 — 은행에 음원을 들이는 도구(listen-store 갈래)가 실제 자산 ID 로 바꾼다.
  */
@@ -25,6 +28,12 @@ import {
   type ListeningPracticeGrade,
   type ListeningPracticeImageRef,
 } from "@/contracts/listeningPractice.contract";
+import {
+  edgeFlags,
+  trimEdgeEnd,
+  trimEdgeStart,
+  type QuietSpan,
+} from "./originalEdges";
 import { LISTENING_MIN_SENTENCE_MS } from "./sentenceAlign";
 
 type QuestionType = ListeningQuestionMetadata["questionType"];
@@ -39,6 +48,9 @@ export interface OriginalAlignedSentence {
   usableSpan?: boolean;
   matchedTokens?: number;
   totalTokens?: number;
+  /** 문장 첫 · 끝 낱말 자체의 전사 시각(`sentenceAlign.ts`) — 문항 가장자리 자르기 · 가드(`originalEdges.ts`). */
+  firstWordMs?: number;
+  lastWordMs?: number;
   /** 고침을 먹은 문장(`applySentenceOverrides`) — 세트로는 나가지 않는다. */
   override?: { by: string; at: string };
 }
@@ -76,6 +88,9 @@ export interface OriginalSentenceOverride {
   note?: string;
   /** 도구가 옮기기 전 구간. */
   from?: { startMs: number; endMs: number };
+  /** 도구가 새 전사에서 찾은 문장 첫 · 끝 낱말 시각 — 시각을 바꾼 고침은 맞춤의 낱말 시각 대신 이것을 쓴다(없으면 버린다). */
+  firstWordMs?: number;
+  lastWordMs?: number;
 }
 /** 발문 고침 — 대본에서 읽은 발문(«시오.» 까지)의 sha256 에 묶인다. */
 export interface OriginalStemOverride {
@@ -110,6 +125,8 @@ export interface OriginalRoundInput {
   /** `{문항 번호}:{문장 번호}` → 번역. 묶음 지문은 앞 문항 번호로. */
   translations: Record<string, OriginalTranslation>;
   overrides?: OriginalOverrides;
+  /** 회차 음원의 쉼(`silencedetect`) — 있으면 문항 가장자리 문장을 그 문장 소리에 맞춰 자른다(`originalEdges.ts`). */
+  quiet?: QuietSpan[];
 }
 export type OriginalReviewReason =
   | "sentence_review"
@@ -127,6 +144,9 @@ export type OriginalReviewReason =
   | "type_unknown"
   | "stem_mismatch"
   | "override_unmatched"
+  | "edge_lead_in"
+  | "edge_tail_out"
+  | "edge_word_missing"
   | OriginalPaperNote;
 export interface OriginalReviewEntry {
   number: number;
@@ -138,6 +158,10 @@ export interface OriginalReviewEntry {
   totalTokens?: number;
   /** `long_gap` — 앞 문장 끝에서 이 문장 시작까지. */
   gapMs?: number;
+  /** `edge_lead_in` · `edge_tail_out` — 첫 낱말 소리 시작 · 끝 낱말 소리 끝. */
+  wordMs?: number;
+  /** `edge_word_missing` — 문항 첫 문장의 시작 쪽 · 끝 문장의 끝 쪽. */
+  side?: "start" | "end";
   /** 사람이 찾기 쉽게 — 이 목록은 저장소 밖에만 쓴다. */
   en?: string;
 }
@@ -153,7 +177,13 @@ export interface OriginalFixEntry {
   number: number;
   /** 문장 고침일 때 문장 번호. */
   index?: number;
-  fix: "narrator_label" | "widened_span" | "trimmed_prompt" | "override";
+  fix:
+    | "narrator_label"
+    | "widened_span"
+    | "trimmed_prompt"
+    | "override"
+    | "trimmed_start"
+    | "trimmed_end";
   /** `override` — 고친 사람 · 도구. */
   by?: string;
 }
@@ -292,8 +322,20 @@ export function applySentenceOverrides<Q extends OriginalAlignedQuestion>(
             by: o.by,
             at: o.at,
           });
+        // 시각을 바꾼 고침이면 맞춤의 낱말 시각은 옛 자리의 것이다 — 고침이 준 것만 쓴다.
+        const moved = o.startMs !== undefined || o.endMs !== undefined;
+        const { firstWordMs, lastWordMs, ...rest } = sentence;
+        const words = moved
+          ? { firstWordMs: o.firstWordMs, lastWordMs: o.lastWordMs }
+          : { firstWordMs, lastWordMs };
         return {
-          ...sentence,
+          ...rest,
+          ...(words.firstWordMs !== undefined
+            ? { firstWordMs: words.firstWordMs }
+            : {}),
+          ...(words.lastWordMs !== undefined
+            ? { lastWordMs: words.lastWordMs }
+            : {}),
           startMs: o.startMs ?? sentence.startMs,
           endMs: o.endMs ?? sentence.endMs,
           speaker: o.speaker ?? sentence.speaker,
@@ -369,191 +411,262 @@ export function buildOriginalPracticeSet(
   const usedStems = new Set<OriginalStemOverride>();
 
   // 짧은 구간을 넓힐 때 앞뒤 문항의 문장도 이웃이다 — 앞 문항부터 차례로 넓히므로 앞 문항이 넓힌 끝을 뒤 문항이 본다.
+  // 문항 가장자리 문장은 그 문장 소리에 맞춰 자른다(`originalEdges.ts`) — 문항 음원 구간은 자르기 전 그대로 둔다
+  // (듣기 단계에서 통째로 트는 것).
   const prepared = overridden.questions
     .toSorted((a, b) => a.number - b.number)
-    .map((question) => ({
-      question,
-      key: question.shared?.from ?? question.number,
-      sentences: question.sentences.map((sentence, index) => ({
+    .map((question) => {
+      const sentences = question.sentences.map((sentence, index) => ({
         ...sentence,
         index,
-      })),
-    }));
-
-  const items = prepared.map(({ question, key: keyNumber, sentences }) => {
-    const number = question.number;
-    if (!sentences.length) review.push({ number, reason: "no_sentences" });
-    const others = prepared
-      .filter((p) => p.key !== keyNumber)
-      .flatMap((p) => p.sentences);
-
-    sentences.forEach((sentence, index) => {
-      if (NARRATOR.test(sentence.en.trim()) && sentence.speaker !== "N") {
-        sentence.speaker = "N";
-        fixes.push({ number, index, fix: "narrator_label" });
+      }));
+      const hull = sentences.length
+        ? {
+            startMs: Math.min(...sentences.map((s) => s.startMs)),
+            endMs: Math.max(...sentences.map((s) => s.endMs)),
+          }
+        : null;
+      const trimmed: OriginalFixEntry[] = [];
+      const first = sentences[0];
+      const last = sentences[sentences.length - 1];
+      if (input.quiet && first?.firstWordMs !== undefined) {
+        const startMs = trimEdgeStart(
+          first.startMs,
+          first.endMs,
+          first.firstWordMs,
+          input.quiet,
+        );
+        if (startMs !== first.startMs) {
+          first.startMs = startMs;
+          trimmed.push({
+            number: question.number,
+            index: 0,
+            fix: "trimmed_start",
+          });
+        }
       }
-      if (sentence.override)
-        fixes.push({
-          number,
-          index,
-          fix: "override",
-          by: sentence.override.by,
-        });
+      if (input.quiet && last?.lastWordMs !== undefined) {
+        const endMs = trimEdgeEnd(
+          last.startMs,
+          last.endMs,
+          last.lastWordMs,
+          input.quiet,
+        );
+        if (endMs !== last.endMs) {
+          last.endMs = endMs;
+          trimmed.push({
+            number: question.number,
+            index: sentences.length - 1,
+            fix: "trimmed_end",
+          });
+        }
+      }
+      return {
+        question,
+        key: question.shared?.from ?? question.number,
+        sentences,
+        hull,
+        trimmed,
+      };
     });
-    sentences.forEach((sentence, index) => {
-      const length = sentence.endMs - sentence.startMs;
-      if (length >= LISTENING_MIN_SENTENCE_MS) return;
-      const previousEnd = Math.max(
-        index > 0 ? sentences[index - 1].endMs : 0,
-        ...others
-          .filter((o) => o.endMs <= sentence.startMs)
-          .map((o) => o.endMs),
-      );
-      const nextStart = Math.min(
-        index + 1 < sentences.length
-          ? sentences[index + 1].startMs
-          : input.durationMs,
-        ...others
-          .filter((o) => o.startMs >= sentence.endMs)
-          .map((o) => o.startMs),
-      );
-      const need = LISTENING_MIN_SENTENCE_MS - length;
-      const after = Math.max(0, nextStart - sentence.endMs);
-      const before = Math.max(0, sentence.startMs - previousEnd);
-      if (after + before >= need) {
-        const later = Math.min(after, need);
-        sentence.endMs += later;
-        sentence.startMs -= need - later;
-        fixes.push({ number, index, fix: "widened_span" });
-      } else
+
+  const items = prepared.map(
+    ({ question, key: keyNumber, sentences, hull, trimmed }) => {
+      const number = question.number;
+      fixes.push(...trimmed);
+      if (!sentences.length) review.push({ number, reason: "no_sentences" });
+      const others = prepared
+        .filter((p) => p.key !== keyNumber)
+        .flatMap((p) => p.sentences);
+
+      sentences.forEach((sentence, index) => {
+        if (NARRATOR.test(sentence.en.trim()) && sentence.speaker !== "N") {
+          sentence.speaker = "N";
+          fixes.push({ number, index, fix: "narrator_label" });
+        }
+        if (sentence.override)
+          fixes.push({
+            number,
+            index,
+            fix: "override",
+            by: sentence.override.by,
+          });
+      });
+      sentences.forEach((sentence, index) => {
+        const length = sentence.endMs - sentence.startMs;
+        if (length >= LISTENING_MIN_SENTENCE_MS) return;
+        const previousEnd = Math.max(
+          index > 0 ? sentences[index - 1].endMs : 0,
+          ...others
+            .filter((o) => o.endMs <= sentence.startMs)
+            .map((o) => o.endMs),
+        );
+        const nextStart = Math.min(
+          index + 1 < sentences.length
+            ? sentences[index + 1].startMs
+            : input.durationMs,
+          ...others
+            .filter((o) => o.startMs >= sentence.endMs)
+            .map((o) => o.startMs),
+        );
+        const need = LISTENING_MIN_SENTENCE_MS - length;
+        const after = Math.max(0, nextStart - sentence.endMs);
+        const before = Math.max(0, sentence.startMs - previousEnd);
+        if (after + before >= need) {
+          const later = Math.min(after, need);
+          sentence.endMs += later;
+          sentence.startMs -= need - later;
+          fixes.push({ number, index, fix: "widened_span" });
+        } else
+          review.push({
+            number,
+            index,
+            reason: "short_span",
+            startMs: sentence.startMs,
+            endMs: sentence.endMs,
+            en: sentence.en,
+          });
+      });
+      for (const flag of sentenceAlignFlags(sentences)) {
+        const sentence = sentences[flag.index];
         review.push({
           number,
-          index,
-          reason: "short_span",
+          index: flag.index,
+          reason: flag.reason,
+          ...(flag.reason === "long_gap"
+            ? { gapMs: flag.gapMs }
+            : {
+                matchedTokens: sentence.matchedTokens,
+                totalTokens: sentence.totalTokens,
+              }),
           startMs: sentence.startMs,
           endMs: sentence.endMs,
           en: sentence.en,
         });
-    });
-    for (const flag of sentenceAlignFlags(sentences)) {
-      const sentence = sentences[flag.index];
-      review.push({
-        number,
-        index: flag.index,
-        reason: flag.reason,
-        ...(flag.reason === "long_gap"
-          ? { gapMs: flag.gapMs }
-          : {
-              matchedTokens: sentence.matchedTokens,
-              totalTokens: sentence.totalTokens,
-            }),
-        startMs: sentence.startMs,
-        endMs: sentence.endMs,
-        en: sentence.en,
+      }
+      for (const flag of edgeFlags(sentences, input.quiet)) {
+        const sentence = sentences[flag.index];
+        review.push({
+          number,
+          index: flag.index,
+          reason: flag.reason,
+          ...("wordMs" in flag ? { wordMs: flag.wordMs } : { side: flag.side }),
+          startMs: sentence.startMs,
+          endMs: sentence.endMs,
+          en: sentence.en,
+        });
+      }
+      const ko = sentences.map((sentence, index) => {
+        const key = `${keyNumber}:${index}`;
+        usedKeys.add(key);
+        const entry = input.translations[key];
+        const value = entry?.ko?.trim();
+        if (!value) {
+          review.push({
+            number,
+            index,
+            reason: "missing_translation",
+            en: sentence.en,
+          });
+          return "";
+        }
+        // 번역할 때의 영어와 다르면 쓰지 않는다 — 한 칸 밀린 번역이 소리 없이 붙는다.
+        if (entry.enSha256 !== textSha256(sentence.en)) {
+          review.push({
+            number,
+            index,
+            reason: "translation_stale",
+            en: sentence.en,
+          });
+          return "";
+        }
+        return value;
       });
-    }
-    const ko = sentences.map((sentence, index) => {
-      const key = `${keyNumber}:${index}`;
-      usedKeys.add(key);
-      const entry = input.translations[key];
-      const value = entry?.ko?.trim();
-      if (!value) {
-        review.push({
-          number,
+
+      const answer = input.answers[number];
+      if (answer === undefined)
+        review.push({ number, reason: "missing_answer" });
+      const keyed = input.answerKey?.[number];
+      if (answer !== undefined && keyed !== undefined && keyed !== answer)
+        review.push({ number, reason: "answer_mismatch" });
+
+      const paper = input.paper[number];
+      if (!paper) review.push({ number, reason: "missing_paper" });
+      for (const note of paper?.notes ?? [])
+        review.push({ number, reason: note });
+      const choices: ListeningPracticeChoice[] =
+        paper?.choices ?? LABELS.map((text) => ({ kind: "text", text }));
+
+      const type = classifyNationalListeningType(question.promptKo, {
+        pictureChoices: paper?.pictureChoices,
+      });
+      if (type === "unknown") review.push({ number, reason: "type_unknown" });
+      const end = question.promptKo.lastIndexOf(PROMPT_END);
+      let stemKo = (
+        end < 0
+          ? question.promptKo
+          : question.promptKo.slice(0, end + PROMPT_END.length)
+      ).trim();
+      if (stemKo !== question.promptKo.trim())
+        fixes.push({ number, fix: "trimmed_prompt" });
+      const paperStem = paperStemText(input.paper, number);
+      const stemMismatch =
+        paperStem !== undefined &&
+        !compact(paperStem).includes(compact(stemKo));
+      const stemOverride = input.overrides?.stems?.find(
+        (o) => o.number === number && o.stemSha256 === textSha256(stemKo),
+      );
+      if (stemOverride) {
+        usedStems.add(stemOverride);
+        if (stemMismatch)
+          closed.push({
+            number,
+            reason: "stem_mismatch",
+            by: stemOverride.by,
+            at: stemOverride.at,
+          });
+        stemKo = stemOverride.stemKo;
+        fixes.push({ number, fix: "override", by: stemOverride.by });
+      } else if (stemMismatch) review.push({ number, reason: "stem_mismatch" });
+      if (
+        paper &&
+        stemNeedsFigure(stemKo) &&
+        !paper.stemImage &&
+        !paper.pictureChoices &&
+        !paper.notes.includes("figure_missing")
+      )
+        review.push({ number, reason: "figure_missing" });
+
+      return {
+        itemId: originalPracticeUuid(`${base}:item:${number}`),
+        number,
+        type,
+        stemKo,
+        ...(paper?.stemImage ? { stemImage: paper.stemImage } : {}),
+        choices,
+        ...(answer !== undefined ? { answer } : {}),
+        audio: {
+          assetId,
+          startMs: Math.min(
+            hull?.startMs ?? Infinity,
+            ...sentences.map((s) => s.startMs),
+          ),
+          endMs: Math.max(
+            hull?.endMs ?? -Infinity,
+            ...sentences.map((s) => s.endMs),
+          ),
+        },
+        sentences: sentences.map((sentence, index) => ({
           index,
-          reason: "missing_translation",
+          speaker: sentence.speaker,
           en: sentence.en,
-        });
-        return "";
-      }
-      // 번역할 때의 영어와 다르면 쓰지 않는다 — 한 칸 밀린 번역이 소리 없이 붙는다.
-      if (entry.enSha256 !== textSha256(sentence.en)) {
-        review.push({
-          number,
-          index,
-          reason: "translation_stale",
-          en: sentence.en,
-        });
-        return "";
-      }
-      return value;
-    });
-
-    const answer = input.answers[number];
-    if (answer === undefined) review.push({ number, reason: "missing_answer" });
-    const keyed = input.answerKey?.[number];
-    if (answer !== undefined && keyed !== undefined && keyed !== answer)
-      review.push({ number, reason: "answer_mismatch" });
-
-    const paper = input.paper[number];
-    if (!paper) review.push({ number, reason: "missing_paper" });
-    for (const note of paper?.notes ?? [])
-      review.push({ number, reason: note });
-    const choices: ListeningPracticeChoice[] =
-      paper?.choices ?? LABELS.map((text) => ({ kind: "text", text }));
-
-    const type = classifyNationalListeningType(question.promptKo, {
-      pictureChoices: paper?.pictureChoices,
-    });
-    if (type === "unknown") review.push({ number, reason: "type_unknown" });
-    const end = question.promptKo.lastIndexOf(PROMPT_END);
-    let stemKo = (
-      end < 0
-        ? question.promptKo
-        : question.promptKo.slice(0, end + PROMPT_END.length)
-    ).trim();
-    if (stemKo !== question.promptKo.trim())
-      fixes.push({ number, fix: "trimmed_prompt" });
-    const paperStem = paperStemText(input.paper, number);
-    const stemMismatch =
-      paperStem !== undefined && !compact(paperStem).includes(compact(stemKo));
-    const stemOverride = input.overrides?.stems?.find(
-      (o) => o.number === number && o.stemSha256 === textSha256(stemKo),
-    );
-    if (stemOverride) {
-      usedStems.add(stemOverride);
-      if (stemMismatch)
-        closed.push({
-          number,
-          reason: "stem_mismatch",
-          by: stemOverride.by,
-          at: stemOverride.at,
-        });
-      stemKo = stemOverride.stemKo;
-      fixes.push({ number, fix: "override", by: stemOverride.by });
-    } else if (stemMismatch) review.push({ number, reason: "stem_mismatch" });
-    if (
-      paper &&
-      stemNeedsFigure(stemKo) &&
-      !paper.stemImage &&
-      !paper.pictureChoices &&
-      !paper.notes.includes("figure_missing")
-    )
-      review.push({ number, reason: "figure_missing" });
-
-    return {
-      itemId: originalPracticeUuid(`${base}:item:${number}`),
-      number,
-      type,
-      stemKo,
-      ...(paper?.stemImage ? { stemImage: paper.stemImage } : {}),
-      choices,
-      ...(answer !== undefined ? { answer } : {}),
-      audio: {
-        assetId,
-        startMs: Math.min(...sentences.map((s) => s.startMs)),
-        endMs: Math.max(...sentences.map((s) => s.endMs)),
-      },
-      sentences: sentences.map((sentence, index) => ({
-        index,
-        speaker: sentence.speaker,
-        en: sentence.en,
-        ko: ko[index],
-        startMs: sentence.startMs,
-        endMs: sentence.endMs,
-      })),
-    };
-  });
+          ko: ko[index],
+          startMs: sentence.startMs,
+          endMs: sentence.endMs,
+        })),
+      };
+    },
+  );
 
   for (const key of Object.keys(input.translations).filter(
     (k) => !usedKeys.has(k),

@@ -67,6 +67,24 @@ sha256 이 다르면(대본 읽기가 바뀌면) 먹지 않고 `override_unmatch
 }
 ```
 
-시각 · 화자는 준 것만 바뀐다. 묶음 지문(19 – 20)은 앞 문항 번호로 적으면 두 문항 모두에 먹는다.
+시각 · 화자는 준 것만 바뀐다. 묶음 지문(19 – 20)은 앞 문항 번호로 적으면 두 문항 모두에 먹는다. 도구가 쓴 줄에는 새 전사의
+첫 · 끝 낱말 시각(`firstWordMs` · `lastWordMs`)이 더 실린다 — 다리가 문항 가장자리를 자를 때 쓴다. 시각을 바꾼 고침에 이 칸이
+없으면(사람 고침) 그 문장은 자르지 않고 가드도 보지 않는다(귀로 정한 자리다).
+
+문항 가장자리(2026-12-11 · 원장님 «문장 다시 듣기에 문장 밖 소리») — 맞춤(`align-round.mts`)은 문장마다 첫 · 끝 낱말 자체의
+전사 시각을 같이 낸다. `build-original-sets.mts` 는 회차 음원의 쉼(0.2초 · −35dB)을 읽어 문항 첫 문장의 시작 · 끝 문장의
+끝을 그 소리에 맞춰 자른다(`originalEdges.ts` — 문항 음원 구간은 그대로). 이 칸이 없던 맞춤 결과는 `align-round.mts` 를
+같은 전사로 다시 돌리면 된다(유료 호출 없음 · 시각은 바이트까지 같고 칸만 는다). 옮기기 고침의 낱말 시각은
+`relocate-flagged.mts` 를 다시 돌리면 받아 둔 전사로 채운다(계획의 부를 구간 0 이면 `--yes` 없이 쓴다).
+
+```bash
+O=/Users/bagsoseon/todays-math-data/listening-originals
+W=/Users/bagsoseon/todays-math-data/listening-practice-work
+# 맞춤에 낱말 시각 칸 채우기 — 회차마다(.repaired 가 있으면 그 전사 · 없으면 회차 전체 전사)
+npx tsx scripts/listening-practice/align-round.mts --round $O/중1/2025-1 \
+  --asr $W/asr/중1-2025-1.whisper-1.repaired.json --out $W/align/중1-2025-1.repaired
+npx tsx scripts/listening-practice/relocate-flagged.mts     # 부를 구간 0 → 고침 줄에 낱말 시각
+npx tsx scripts/listening-practice/build-original-sets.mts
+```
 
 결과 해석과 첫 실측은 `docs/planning/tracks/reports/listening-practice-20261210/core.md`, 24회차 원본 세트는 같은 폴더의 `original-sets.md`.

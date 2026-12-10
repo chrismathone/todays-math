@@ -62,6 +62,9 @@ export interface RelocationOutcome {
     endMs: number;
     matchedTokens: number;
     totalTokens: number;
+    /** 새 전사에서 문장 첫 · 끝 낱말 자체의 시각(흘렸으면 없다) — 다리가 문항 가장자리를 자를 때 쓴다. */
+    firstWordMs?: number;
+    lastWordMs?: number;
   };
 }
 
@@ -244,6 +247,12 @@ export function relocateRun(
         endMs,
         matchedTokens: found.matchedTokens,
         totalTokens: found.totalTokens,
+        ...(found.firstWordMs !== undefined
+          ? { firstWordMs: found.firstWordMs }
+          : {}),
+        ...(found.lastWordMs !== undefined
+          ? { lastWordMs: found.lastWordMs }
+          : {}),
       },
     };
   });
@@ -284,6 +293,12 @@ export function relocationOverrides(
             at,
             note: o.outcome,
             from: { startMs: o.before.startMs, endMs: o.before.endMs },
+            ...(o.after.firstWordMs !== undefined
+              ? { firstWordMs: o.after.firstWordMs }
+              : {}),
+            ...(o.after.lastWordMs !== undefined
+              ? { lastWordMs: o.after.lastWordMs }
+              : {}),
           },
         ]
       : [],
