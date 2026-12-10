@@ -22,12 +22,12 @@ import {
 import { createSignalService } from "@/lib/english/listening/practice/signals/service";
 import {
   handleSignalHttp,
-  signalReceiver,
+  signalHandler,
 } from "@/lib/english/listening/practice/signals/http";
 import {
   handlePracticeHttp,
   type PracticeHttpDeps,
-  type PracticeSignalReceiver,
+  type PracticeSignalHandler,
 } from "@/lib/english/listening/practice/http";
 import {
   PracticeError,
@@ -524,7 +524,7 @@ describe("받는 길 — 본문 상한은 계약 상수 하나", () => {
     expect(cross.status).toBe(403);
   });
 
-  it("연습 라우터의 학생 경로 표가 신호 두 줄을 받는 쪽에 넘긴다 · 받는 쪽이 없으면 503", async () => {
+  it("연습 라우터의 학생 · 교사 경로 표가 신호 다섯 줄을 신호 쪽에 넘긴다 · 손잡이가 없으면 503", async () => {
     const open = (
       await practice.startRun(session(S2), {
         setId: SET.setId,
@@ -538,36 +538,81 @@ describe("받는 길 — 본문 상한은 계약 상수 하나", () => {
       enabled: () => true,
       sameOrigin: () => true,
     };
-    const route = (target: "runs" | "exams", id: string, d: PracticeHttpDeps) =>
+    const real = { ...base, signals: signalHandler(deps) };
+    const studentPost = (segments: string[], d: PracticeHttpDeps) =>
       handlePracticeHttp(
         new Request(
-          `https://x.test/api/english/learn/listening/practice/${target}/${id}/signals`,
+          `https://x.test/api/english/learn/listening/practice/${segments.join("/")}`,
           { method: "POST", body },
         ),
-        [target, id, "signals"],
+        segments,
         { kind: "student", session: session(S2) },
         d,
       );
-    const res = await route("runs", open, {
-      ...base,
-      signals: signalReceiver(deps),
-    });
+    const teacherGet = (segments: string[], d: PracticeHttpDeps, query = "") =>
+      handlePracticeHttp(
+        new Request(
+          `https://x.test/api/english/listening/practice/${segments.join("/")}${query}`,
+        ),
+        segments,
+        { kind: "teacher", userId: TEACHER },
+        d,
+      );
+
+    // 진짜 손잡이 — 받기는 저장 · 교사 읽기는 계산(쿼리는 신호 쪽이 본다)
+    const res = await studentPost(["runs", open, "signals"], real);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ stored: true, duplicate: false });
-    // 실전 줄은 실전으로 · uuid 가 아니면 받는 쪽에 닿지 않는다 · 받는 쪽이 없으면 503
-    const seen: [string, string][] = [];
-    const spy: PracticeSignalReceiver = async (_request, target, id) => {
-      seen.push([target, id]);
-      return Response.json({ stored: true, duplicate: false });
-    };
+    const period = await teacherGet(["students", S2, "signals"], real);
+    expect(period.status).toBe(200);
+    expect((await period.json()).student).toEqual({ id: S2, name: "나래" });
     expect(
-      (await route("exams", uuid(7777), { ...base, signals: spy })).status,
+      (await teacherGet(["students", S2, "signals"], real, "?x=1")).status,
+    ).toBe(400);
+    expect((await teacherGet(["classes", CLASS, "signals"], real)).status).toBe(
+      200,
+    );
+    expect(
+      (await teacherGet(["students", S2, "sets", SET.setId, "signals"], real))
+        .status,
     ).toBe(200);
+
+    // 줄마다 무엇을 넘기나 · uuid 가 아니면 신호 쪽에 닿지 않는다
+    const seen: unknown[] = [];
+    const spy: PracticeSignalHandler = async (_request, route, actor) => {
+      seen.push([route, actor.kind]);
+      return Response.json({});
+    };
+    const d = { ...base, signals: spy };
+    await studentPost(["exams", uuid(7777), "signals"], d);
+    await teacherGet(["students", uuid(7), "sets", uuid(8), "signals"], d);
+    await teacherGet(["classes", uuid(9), "signals"], d);
+    expect((await studentPost(["runs", "nope", "signals"], d)).status).toBe(
+      404,
+    );
+    expect(seen).toEqual([
+      [{ kind: "receive", target: "exam", id: uuid(7777) }, "student"],
+      [{ kind: "round", studentId: uuid(7), setId: uuid(8) }, "teacher"],
+      [{ kind: "class", classId: uuid(9) }, "teacher"],
+    ]);
+    // 학생은 교사 읽기 줄을, 교사는 받기 줄을 못 지난다(각자의 표에 없다)
     expect(
-      (await route("runs", "nope", { ...base, signals: spy })).status,
+      (
+        await handlePracticeHttp(
+          new Request("https://x.test/a"),
+          ["students", S2, "signals"],
+          { kind: "student", session: session(S2) },
+          d,
+        )
+      ).status,
     ).toBe(404);
-    expect(seen).toEqual([["exam", uuid(7777)]]);
-    expect((await route("runs", open, base)).status).toBe(503);
+    expect(seen).toHaveLength(3);
+    expect((await studentPost(["runs", open, "signals"], base)).status).toBe(
+      503,
+    );
+    expect((await teacherGet(["classes", CLASS, "signals"], base)).status).toBe(
+      503,
+    );
   });
 
   it("교사 읽기 길 — 모르는 쿼리는 400 · 학생은 404", async () => {

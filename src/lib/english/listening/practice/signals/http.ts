@@ -3,12 +3,13 @@
  *
  * 학생 `/api/english/learn/listening/practice/…`
  *   POST runs/{runId}/signals · POST exams/{examId}/signals — 꾸러미 하나(본문 = 계약 `practiceSignalPacketSchema`).
- *   따로 선 라우트 파일이 없다 — 연습 라우터의 학생 경로 표(`../http.ts` `PRACTICE_STUDENT_ROUTES`)가 이 두 줄을 나눠
- *   `signalReceiver` 로 넘긴다(검토 3차 F9 — 학생 갈래는 표 하나 · 관문 전수 시험이 그 표를 편다).
  * 교사 `/api/english/listening/practice/…`
  *   GET students/{id}/signals[?from=&to=] — 학생 기간 지표(빼면 오늘까지 30일 · 92일까지)
  *   GET classes/{id}/signals[?from=&to=] — 반(31일까지)
  *   GET students/{id}/sets/{setId}/signals — 학생 한 회차의 판마다 · 실전마다
+ * 🔴 따로 선 라우트 파일이 없다 — 연습 라우터의 학생 · 교사 경로 표(`../http.ts` `PRACTICE_STUDENT_ROUTES` ·
+ *    `PRACTICE_TEACHER_ROUTES`)가 이 다섯 줄을 나눠 `signalHandler` 로 넘긴다. 관문은 학생 허용 목록 · 교사 표
+ *    `LISTENING_PRACTICE_TEACHER_RULES` 이고, `listeningPracticeRouteAccess.test.ts` 의 전수 시험이 두 표를 펴서 짝짓는다.
  *
  * 🔴 본문 상한은 계약의 `PRACTICE_SIGNAL_PACKET_MAX_BYTES` 하나다 — 화면 기록기가 같은 상수로 꾸러미를 자른다(교훈 2026-10-21).
  * 🔴 떠날 때의 `navigator.sendBeacon` 은 `Content-Type` 을 `text/plain` 으로 보낸다(브라우저가 JSON 형 Blob 을 막는 때가 있다) —
@@ -22,7 +23,7 @@ import {
   practiceSignalPacketSchema,
 } from "@/contracts/listeningPracticeSignals.contract";
 import { practiceDateSchema } from "@/contracts/listeningPracticeHttp.contract";
-import type { PracticeActor, PracticeSignalReceiver } from "../http";
+import type { PracticeActor, PracticeSignalHandler } from "../http";
 import { PracticeError } from "../store";
 import type { SignalService } from "./service";
 
@@ -159,13 +160,8 @@ export async function handleSignalHttp(
   }
 }
 
-/** 연습 라우터의 학생 경로 표(`runs/{id}/signals` · `exams/{id}/signals`)에 꽂는 받기 */
-export const signalReceiver =
-  (deps: SignalHttpDeps): PracticeSignalReceiver =>
-  (request, target, id, session) =>
-    handleSignalHttp(
-      request,
-      { kind: "receive", target, id },
-      { kind: "student", session },
-      deps,
-    );
+/** 연습 라우터의 학생 · 교사 경로 표(신호 다섯 줄)에 꽂는 손잡이 */
+export const signalHandler =
+  (deps: SignalHttpDeps): PracticeSignalHandler =>
+  (request, route, actor) =>
+    handleSignalHttp(request, route, actor, deps);
