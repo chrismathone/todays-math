@@ -279,6 +279,19 @@ async function pickSection(name: string | RegExp) {
 const line = () => screen.getByRole("textbox", { name: "대사" });
 
 /**
+ * 고쳐서 «이 구획 저장»을 누르고, 저장이 도는 사이에 고친 것을 되돌린다 — 원고는 저장 중에도 열려 있다.
+ * 바뀐 것이 없으면 저장 단추가 잠기므로(검토 2026-12-10 S2) «미저장이 아닌 채 저장이 도는» 때는 이 길로 만든다 —
+ * 그래야 주소 동기화가 그사이에 다른 판본을 열 수 있다.
+ */
+async function saveThenRevert(saveSection: ReturnType<typeof vi.fn>) {
+  const before = (line() as HTMLTextAreaElement).value;
+  fireEvent.change(line(), { target: { value: `${before} 고침` } });
+  fireEvent.click(screen.getByRole("button", { name: "이 구획 저장" }));
+  await waitFor(() => expect(saveSection).toHaveBeenCalledOnce());
+  fireEvent.change(line(), { target: { value: before } });
+}
+
+/**
  * 열린 교재의 제목 — 초안은 3단계 세부 편집 아래 바의 굵은 제목(2026-12-10), 발행본은 완성 보기의 머리.
  * 다른 자리에 같은 글이 있어도(목록 표 등) 이 둘만 센다.
  */
@@ -915,8 +928,7 @@ describe("늦은 응답 — 그사이 다른 판본이 열렸을 때", () => {
       saveSection: saveSection as unknown as TextbookStudioApi["saveSection"],
     });
     const view = await openStudio(client);
-    fireEvent.click(screen.getByRole("button", { name: "이 구획 저장" }));
-    await waitFor(() => expect(saveSection).toHaveBeenCalledOnce());
+    await saveThenRevert(saveSection);
     await switchEdition(view, client);
 
     await act(async () => {
@@ -1344,8 +1356,7 @@ describe("늦은 응답 — 그사이 다른 판본이 열렸을 때", () => {
       ]),
     });
     const view = await openStudio(client);
-    fireEvent.click(screen.getByRole("button", { name: "이 구획 저장" }));
-    await waitFor(() => expect(saveSection).toHaveBeenCalledOnce());
+    await saveThenRevert(saveSection);
     view.rerender(<TextbookStudioView api={client} initialEditionId={E2} />);
     // 판본은 바뀌었고 그 구획은 아직 읽는 중이다 — 화면의 원고는 앞 판본의 것이다
     expect(await screen.findByText("소수의 곱셈")).toBeVisible();

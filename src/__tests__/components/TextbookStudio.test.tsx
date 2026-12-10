@@ -769,7 +769,13 @@ describe("TextbookStudioView", () => {
       ),
       { target: { value: "assigned" } },
     );
-    fireEvent.click(screen.getByRole("button", { name: "설정 저장" }));
+    // 저장은 창 머리의 [저장] — 폼을 보낸다(검토 2026-12-10 F2)
+    fireEvent.click(
+      within(screen.getByRole("dialog", { name: "교재 설정" })).getByRole(
+        "button",
+        { name: "저장" },
+      ),
+    );
     expect(await screen.findByText("설정을 저장했습니다.")).toBeVisible();
     expect(patchEdition).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -1434,7 +1440,12 @@ describe("TextbookStudioView", () => {
         target: { value: "3" },
       },
     );
-    fireEvent.click(screen.getByRole("button", { name: "설정 저장" }));
+    fireEvent.click(
+      within(screen.getByRole("dialog", { name: "교재 설정" })).getByRole(
+        "button",
+        { name: "저장" },
+      ),
+    );
     expect(await screen.findByText("설정을 저장했습니다.")).toBeVisible();
     expect(patchEdition).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -1539,10 +1550,8 @@ describe("TextbookStudioView", () => {
     ).toBeEnabled();
     fireEvent.click(screen.getByRole("button", { name: /^더 보기/ }));
     const config = await openSheet("교재 설정");
-    expect(
-      within(config).getByRole("button", { name: "설정 저장" }),
-    ).toBeDisabled();
-    fireEvent.click(within(config).getByRole("button", { name: "닫기" }));
+    expect(within(config).getByRole("button", { name: "저장" })).toBeDisabled();
+    fireEvent.click(within(config).getByRole("button", { name: "취소" }));
     const review = await openSheet("검수");
     expect(
       within(review).queryByRole("button", { name: "사전 점검" }),
@@ -1630,7 +1639,8 @@ describe("TextbookStudioView", () => {
       );
       // 구획 목록 대신 «고치는 구획» 한 줄과 원고 머리의 저장 상태(2026-12-10)
       const current = screen.getByRole("group", { name: "고치는 구획" });
-      expect(screen.getByText("저장됨")).toBeVisible();
+      // 바뀐 것이 없으면 «바뀐 것 없음»(시안 H1 — 검토 2026-12-10 S2)
+      expect(screen.getByText("바뀐 것 없음")).toBeVisible();
       expect(within(current).queryByText("저장 전")).toBeNull();
       if (changed === "concept") {
         await openTextbookTool("개념 원고");

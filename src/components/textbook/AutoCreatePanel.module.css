@@ -40,8 +40,6 @@
   font-weight: 700;
 }
 
-
-
 .fields {
   display: flex;
   flex-direction: column;
@@ -67,9 +65,11 @@
   color: var(--learn-muted);
   min-width: 0;
 }
-/* 글 칸만 — 3단계 세부 편집의 확인 칸 · 고르기 창의 단추(라디오)까지 칸 꼴로 부풀리지 않는다(2026-12-10) */
+/* 글 칸만 — 3단계 세부 편집의 확인 칸 · 고르기 창의 단추(라디오)까지 칸 꼴로 부풀리지 않는다(2026-12-10).
+   우선순위는 `.creator input` 그대로(0,1,1) — `:not()` 은 인자의 우선순위를 더해 2단계 색 칸(`.slot input[type=color]`)을
+   이겼다(176×48 — 검토 2026-12-10 F5). 라디오는 `.pickerList .pickerOption input` 이 따로 지킨다. */
 .creator select,
-.creator input:not([type="checkbox"], [type="radio"]) {
+.creator input:where(:not([type="checkbox"], [type="radio"])) {
   width: 100%;
   min-height: 48px;
   padding: 10px 12px;
@@ -138,8 +138,6 @@ button.toggle {
   transform: translateX(14px);
 }
 
-
-
 .castGroup {
   padding-top: 16px !important;
 }
@@ -175,7 +173,6 @@ button.character {
   height: 200%;
   max-width: none;
 }
-
 
 .availability {
   padding: 16px;
@@ -559,6 +556,8 @@ button.barButton {
 /* 단계 띠 아래 한 줄 알림 띠(3단계 뒤쪽) */
 .notice {
   margin: -8px 0 16px;
+  /* 알림 줄로 스크롤할 때 화면 위끝에 붙지 않게 */
+  scroll-margin-top: 16px;
   padding: 10px 14px;
   border: 1px solid #b9dcc8;
   border-radius: 10px;

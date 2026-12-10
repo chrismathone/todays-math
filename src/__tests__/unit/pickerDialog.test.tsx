@@ -31,7 +31,7 @@ function Opened(props: Partial<React.ComponentProps<typeof PickerDialog>>) {
         returnFocus={opener}
         {...props}
       >
-        <p>내용</p>
+        {props.children ?? <p>내용</p>}
       </PickerDialog>
     </>
   );
@@ -96,5 +96,64 @@ describe("PickerDialog", () => {
       "plain",
     );
     expect(dialog).toHaveAttribute("data-size", "fit");
+  });
+
+  // 교재 세부 편집 검토(2026-12-10) — F1 창 안의 알림 · F2 머리 단추가 폼을 보낸다 · F3 되돌릴 수 없는 창의 첫 초점 · S5 제목 옆
+  it("opens an irreversible confirm with focus on cancel, not on the red button", () => {
+    render(<Opened doneLabel="빼기" doneTone="danger" cancelLabel="취소" />);
+    expect(screen.getByRole("button", { name: "취소" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "빼기" })).not.toHaveFocus();
+  });
+
+  it("keeps the first focus on done when the two-button window is not irreversible", () => {
+    render(<Opened doneLabel="적용" cancelLabel="취소" />);
+    expect(screen.getByRole("button", { name: "적용" })).toHaveFocus();
+  });
+
+  it("draws the result of work done inside the window right under its head — warn or done", () => {
+    const { rerender } = render(<Opened />);
+    const dialog = screen.getByRole("dialog", { name: "구성 조건" });
+    expect(dialog.querySelector('[role="status"]')).toBeNull();
+    rerender(<Opened notice="제목이 필요합니다." noticeTone="warn" />);
+    const line = screen.getByRole("status");
+    expect(dialog).toContainElement(line);
+    expect(line).toHaveTextContent("제목이 필요합니다.");
+    expect(line).toHaveAttribute("data-tone", "warn");
+    // 몸통(스크롤) 밖 — 머리 바로 다음
+    expect(dialog.querySelector("header")?.nextElementSibling).toBe(line);
+    rerender(<Opened notice="저장했습니다." />);
+    expect(screen.getByRole("status")).toHaveAttribute("data-tone", "done");
+  });
+
+  it("makes the head button submit a form when asked — Enter in the form does the same", () => {
+    const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault());
+    const onClose = vi.fn();
+    render(
+      <Opened
+        doneLabel="저장"
+        cancelLabel="취소"
+        doneForm="config-form"
+        onClose={onClose}
+      >
+        <form id="config-form" onSubmit={onSubmit}>
+          <input aria-label="제목" />
+        </form>
+      </Opened>,
+    );
+    const save = screen.getByRole("button", { name: "저장" });
+    expect(save).toHaveAttribute("type", "submit");
+    expect(save).toHaveAttribute("form", "config-form");
+    fireEvent.click(save);
+    expect(onSubmit).toHaveBeenCalledOnce();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("puts the title-side count right beside the title, before the buttons", () => {
+    render(<Opened titleAside={<span>26구획</span>} />);
+    const head = screen.getByRole("dialog").querySelector("header");
+    const kids = [...(head?.children ?? [])];
+    expect(kids[0]?.tagName).toBe("H2");
+    expect(kids[1]).toHaveTextContent("26구획");
+    expect(kids[2]).toHaveTextContent("닫기");
   });
 });

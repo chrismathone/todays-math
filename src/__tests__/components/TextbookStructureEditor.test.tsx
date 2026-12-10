@@ -491,17 +491,24 @@ describe("고친 구조의 저장 — 실제 저장 요청으로 본다", () => 
     fireEvent.click(screen.getByRole("button", { name: "내용 수정" }));
     fireEvent.click(screen.getByRole("button", { name: "접기" }));
     expect(closing()).toBe(false);
+    // 열었다 닫기만 했으면 바뀐 것이 없다 — 저장 단추가 잠겨 있다(검토 2026-12-10 S2)
+    expect(screen.getByText("바뀐 것 없음")).toBeVisible();
+    expect(screen.getByRole("button", { name: "이 구획 저장" })).toBeDisabled();
+    // 구조 블록 밖(구획 제목)만 고쳐 저장한다 — 연 · 닫은 블록은 요청에서 한 글자도 바뀌면 안 된다
+    fireEvent.change(screen.getByRole("textbox", { name: "구획 제목" }), {
+      target: { value: `${detail.title} 고침` },
+    });
     save();
     await waitFor(() => expect(puts).toHaveLength(1));
 
-    // 같은 client 로, 화면을 거치지 않은 같은 구획을 저장한 요청
+    // 같은 client 로, 화면을 거치지 않은 같은 구획(같은 제목 고침)을 저장한 요청
     const untouched = realSave();
     await untouched.saveSection({
       editionId: EDITION_ID,
       sectionId: SECTION_ID,
       expectedRevision: 3,
       requestId: "00000000-0000-4000-8000-0000000000f1",
-      section: structuredClone(detail),
+      section: { ...structuredClone(detail), title: `${detail.title} 고침` },
     });
     expect(JSON.stringify(puts[0]!.body.section)).toBe(
       JSON.stringify(untouched.puts[0]!.body.section),

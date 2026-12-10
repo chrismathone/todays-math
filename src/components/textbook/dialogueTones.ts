@@ -3,6 +3,10 @@ import {
   getTextbookCharacter,
   textbookDialogueSeatOf,
 } from "@/lib/textbook/characters";
+import {
+  themeBubbleEdge,
+  type TextbookTheme,
+} from "@/contracts/textbookQuickCreateLayout.contract";
 import type { SectionBlock } from "./model";
 
 /**
@@ -36,10 +40,21 @@ export function dialogueToneOf(
   return turn.speaker === "선생님" ? "teacher" : "student1";
 }
 
+/**
+ * 띠의 색 — 교재에 고른 색(`config.theme`, 2단계 «색»)이 있으면 지면 말풍선과 같은 값이다(검토 2026-12-10 F4).
+ * 말풍선 바탕은 그 색, 테두리는 지면이 짓는 규칙(`themeBubbleEdge` — `render/theme.ts` 가 쓰는 것) 그대로.
+ * 판서 띠는 나무 틀이라 고른 칠판 색(`theme.board` — 칠판 바탕)과 다르다 — 지면의 틀도 색을 바꾸지 않으므로 그대로 둔다.
+ */
+export function toneColors(tone: DialogueTone, theme?: TextbookTheme) {
+  if (tone === "board" || !theme) return DIALOGUE_TONES[tone];
+  return { fill: theme[tone], line: themeBubbleEdge(tone, theme[tone]) };
+}
+
 /** 띠의 색을 인라인 변수로 — 칸의 CSS 는 `var(--tone-fill)` · `var(--tone-line)` 만 읽는다. */
-export function toneStyle(tone: DialogueTone) {
+export function toneStyle(tone: DialogueTone, theme?: TextbookTheme) {
+  const colors = toneColors(tone, theme);
   return {
-    "--tone-fill": DIALOGUE_TONES[tone].fill,
-    "--tone-line": DIALOGUE_TONES[tone].line,
+    "--tone-fill": colors.fill,
+    "--tone-line": colors.line,
   } as CSSProperties;
 }

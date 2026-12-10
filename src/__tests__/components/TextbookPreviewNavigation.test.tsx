@@ -424,7 +424,8 @@ describe("textbook preview page and section navigation", () => {
       "학습 안내",
       "학습 계획",
       "질문 기록",
-      "수와 식",
+      // 단원 도입은 «… · 단원 도입»(검토 2026-12-10 S7)
+      "수와 식 · 단원 도입",
       "유리수와 소수 · 개념 대화",
       "유리수와 소수 · 준비 학습",
       "유리수와 소수 · 오류 점검",
@@ -451,7 +452,7 @@ describe("textbook preview page and section navigation", () => {
     expect([...labels.values()]).toEqual(expected);
     await wholeBook(preview);
     // 세부 편집은 앞붙이 다음의 첫 본문 구획(대단원 여는 쪽)에서 열린다 — 창의 띠도 그 구획에서 시작한다
-    expect(where(preview)).toBe("1. 수와 식 › 수와 식");
+    expect(where(preview)).toBe("1. 수와 식 › 수와 식 · 단원 도입");
     scrollToTextbookSection("표지 · 목차");
     expect(where(preview)).toBe("교재 사용 안내 › 표지 · 목차");
     scrollToTextbookSection("유리수와 소수 · 자유 개념 백지");

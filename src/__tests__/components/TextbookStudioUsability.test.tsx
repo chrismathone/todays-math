@@ -1055,11 +1055,8 @@ describe("T07 — 내보낸 파일 링크", () => {
     edit("고친 문장");
     fireEvent.click(screen.getByRole("button", { name: "이 구획 저장" }));
     await waitFor(() => expect(saveSection).toHaveBeenCalledOnce());
-    await waitFor(() =>
-      expect(
-        screen.getByRole("button", { name: "이 구획 저장" }),
-      ).toBeEnabled(),
-    );
+    // 저장이 끝났다 — 바뀐 것이 없으면 «이 구획 저장»은 잠기고 «바뀐 것 없음»(검토 2026-12-10 S2)
+    expect(await screen.findByText("바뀐 것 없음")).toBeVisible();
     const fresh = await openSheet("내보내기");
     const link = await within(fresh).findByRole("link", {
       name: "분수의 덧셈 교환 파일",

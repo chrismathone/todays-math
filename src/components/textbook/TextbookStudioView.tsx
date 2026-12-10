@@ -49,6 +49,8 @@ import type { TextbookConcept } from "@/contracts/textbookConcept.contract";
 import {
   AssignmentPanel,
   ConfigPanel,
+  StudioNoticeContext,
+  type DialogNotice,
   LectureLink,
   ObservationForm,
   PreviewModeButtons,
@@ -100,6 +102,39 @@ function warning(text: string): Notice {
 }
 function noticeText(notice: Notice | null): string | null {
   return notice === null || typeof notice === "string" ? notice : notice.text;
+}
+/** 창에 찍는 꼴 — 창이 열려 있으면 알림은 그 창 머리 아래에 찍힌다(검토 2026-12-10 F1) */
+function dialogNoticeOf(notice: Notice | null): DialogNotice {
+  if (notice === null) return null;
+  return typeof notice === "string"
+    ? { text: notice, tone: "done" }
+    : { text: notice.text, tone: "warn" };
+}
+/** «교재 설정» 창의 폼 — 창 머리의 [저장]이 이 폼을 보낸다 */
+const CONFIG_FORM_ID = "textbook-config-form";
+
+/**
+ * 저장본과 다른 곳의 수 — 블록 하나 · 제목 · 시작 면 · 메모 …를 한 곳으로 센다(«저장 전 · N곳», 검토 2026-12-10 S3).
+ * 새로 생긴 블록과 빠진 블록도 한 곳씩이다.
+ */
+function changedPlaces(draft: SectionDetail, saved: SectionDetail): number {
+  const before = new Map(
+    saved.blocks.map((block) => [block.id, JSON.stringify(block)]),
+  );
+  const now = new Set(draft.blocks.map((block) => block.id));
+  let count = 0;
+  for (const block of draft.blocks)
+    if (before.get(block.id) !== JSON.stringify(block)) count += 1;
+  for (const id of before.keys()) if (!now.has(id)) count += 1;
+  const left = draft as unknown as Record<string, unknown>;
+  const right = saved as unknown as Record<string, unknown>;
+  for (const key of new Set([...Object.keys(left), ...Object.keys(right)]))
+    if (
+      key !== "blocks" &&
+      JSON.stringify(left[key]) !== JSON.stringify(right[key])
+    )
+      count += 1;
+  return count;
 }
 const SHEET_TITLES: Record<Sheet, string> = {
   review: "검수",
@@ -251,6 +286,21 @@ export function TextbookStudioView({
   const [bookOpen, setBookOpen] = useState(false);
   /** «제목 바꾸기» 창의 입력 — null 이면 창이 닫혀 있다 */
   const [renameDraft, setRenameDraft] = useState<string | null>(null);
+  /** 원고 열의 도구 창이 열려 있는 수 — 열려 있으면 알림은 그 창에 찍힌다(검토 2026-12-10 F1) */
+  const [toolDialogs, setToolDialogs] = useState(0);
+  /** «교재 설정» 창에서 칸을 고쳤다 · 닫기 전에 묻는 줄을 띄웠다(검토 2026-12-10 F2) */
+  const [configEdited, setConfigEdited] = useState(false);
+  const [configAsk, setConfigAsk] = useState(false);
+  const noticeHost = useMemo(
+    () => ({
+      opened: () => {
+        setNotice(null);
+        setToolDialogs((count) => count + 1);
+        return () => setToolDialogs((count) => Math.max(0, count - 1));
+      },
+    }),
+    [],
+  );
   const moreButton = useRef<HTMLButtonElement>(null);
   const moreWrap = useRef<HTMLDivElement>(null);
   const pickerButton = useRef<HTMLButtonElement>(null);
@@ -316,11 +366,11 @@ export function TextbookStudioView({
   }, []);
   /** busy 가운데 «이 구획 저장» 이 도는 동안 — 이때만 원고 입력을 열어 둔다 */
   const [savingManuscript, setSavingManuscript] = useState(false);
-  /** 교재 만들기 흐름(1 범위와 구성 · 2 구성 확인 · 3 조판)이 열려 있다 — 목록 대신 그린다(2026-12-09 H1) */
+  /** 교재 만들기 흐름(1 범위와 구성 · 2 구성 확인 · 3 세부 편집)이 열려 있다 — 목록 대신 그린다(2026-12-09 H1 · 12-10) */
   const [creating, setCreating] = useState(false);
   /**
-   * 3단계 «조판»의 뒤쪽 — 흐름에서 초안을 담았거나(«draft») 목록의 «이어서 만들기»로 연 교재. 완성 보기 위에 단계 띠와 PDF 진행을 그린다.
-   * «세부 편집»을 누르면 흐름은 끝난다 — 교재 화면에서 바로 PDF 를 만들고, 3단계로 돌아오는 단추는 없다(원장님 2026-12-09).
+   * 3단계 «세부 편집» — 흐름에서 초안을 담았거나 목록에서 초안 · «이어서 만들기»로 연 교재. 단계 띠 · 고치는 구획 · 원고 | 지면 ·
+   * 아래 바(«PDF 만들기»)를 그린다. PDF 는 흐름 안에서 만들고, 끝나면 3단계에 머문 채 원고가 잠긴다(원장님 2026-12-10).
    */
   const [flowStage, setFlowStage] = useState<{ editionId: string } | null>(
     null,
@@ -1530,7 +1580,7 @@ export function TextbookStudioView({
     }
   }
 
-  /** «세부 편집» — 흐름은 여기서 끝난다. 교재 화면에서 바로 PDF 를 만든다(3단계로 돌아오는 단추 없음) */
+  /** 완성 보기(발행본)의 «세부 편집» — 흐름 밖에서 원고를 연다. 초안은 흐름 3단계가 세부 편집이다(2026-12-10) */
   function openDetailEdit() {
     setFlowStage(null);
     setSimplePreview(false);
@@ -1788,6 +1838,10 @@ export function TextbookStudioView({
   function openSheet(next: Sheet) {
     setMoreOpen(false);
     if (!edition) return;
+    // 창을 열 때 앞일의 알림은 걷는다 — 창 안에는 그 창에서 생긴 알림만 찍힌다(검토 2026-12-10 F1)
+    setNotice(null);
+    setConfigEdited(false);
+    setConfigAsk(false);
     if (next === "export" && !startExport()) return;
     if (next === "assign")
       api
@@ -1815,6 +1869,17 @@ export function TextbookStudioView({
   function closeSheet() {
     if (sheet === "export") forgetExport();
     setSheet(null);
+    setConfigEdited(false);
+    setConfigAsk(false);
+  }
+
+  /** «교재 설정»의 [취소] · Esc — 고친 칸이 있으면 한 번 묻는다(검토 2026-12-10 F2) */
+  function cancelSheet() {
+    if (sheet === "config" && configEdited) {
+      setConfigAsk(true);
+      return;
+    }
+    closeSheet();
   }
 
   // «더 보기» 메뉴 — 바깥을 누르거나 Esc 면 닫는다
@@ -2146,8 +2211,29 @@ export function TextbookStudioView({
   /** 교재 만들기 흐름(1 · 2단계, 3단계 세부 편집)의 머리 — «← 교재 목록» + «교재 만들기» */
   const flowEdit = edition !== null && inFlow && !simplePreview;
   const flowHead = (creating && !edition) || flowEdit;
+  /**
+   * 창이 열려 있으면 알림은 그 창 머리 아래에 찍히고 화면 머리에서는 숨는다 — 창 밖은 흐린 바탕 뒤라 보이지 않는다
+   * (검토 2026-12-10 F1). 창을 열 때 앞일의 알림은 걷으므로, 창 안의 알림은 그 창에서 생긴 것뿐이다.
+   */
+  const dialogOpen =
+    pickerOpen ||
+    removeOpen ||
+    bookOpen ||
+    sheet !== null ||
+    renameDraft !== null ||
+    toolDialogs > 0;
+  const headNotice = dialogOpen ? null : notice;
+  const noticeContext = useMemo(
+    () => ({
+      notice: dialogOpen ? dialogNoticeOf(notice) : null,
+      host: noticeHost,
+    }),
+    [notice, dialogOpen, noticeHost],
+  );
+  const dialogNotice = noticeContext.notice;
 
-  return (
+  // 창 안 알림의 문맥 — 원고 열의 도구 창이 같은 알림을 읽고, 열리면 화면 머리를 비운다(검토 2026-12-10 F1)
+  const view = (
     <div
       ref={rootRef}
       className={styles.studio}
@@ -2214,6 +2300,7 @@ export function TextbookStudioView({
                 className={styles.button}
                 onClick={() => {
                   setMoreOpen(false);
+                  setNotice(null);
                   setBookOpen(true);
                 }}
               >
@@ -2300,7 +2387,9 @@ export function TextbookStudioView({
           </button>
         </p>
       ) : null}
-      {notice && !flowEdit ? <p role="status">{noticeText(notice)}</p> : null}
+      {headNotice && !flowEdit ? (
+        <p role="status">{noticeText(headNotice)}</p>
+      ) : null}
       {pendingNav ? (
         // 보기 분기 밖에 둔다 — 완성 보기에서도 세부 편집에서도 같은 자리에 뜬다
         <div
@@ -2618,7 +2707,10 @@ export function TextbookStudioView({
                       type="button"
                       className={styles.dangerText}
                       disabled={frozen}
-                      onClick={() => setRemoveOpen(true)}
+                      onClick={() => {
+                        setNotice(null);
+                        setRemoveOpen(true);
+                      }}
                     >
                       이 구획 빼기
                     </button>
@@ -2630,6 +2722,7 @@ export function TextbookStudioView({
                     disabled={all.length === 0}
                     onClick={() => {
                       setPickerQuery("");
+                      setNotice(null);
                       setPickerOpen(true);
                     }}
                   >
@@ -2655,6 +2748,8 @@ export function TextbookStudioView({
                 }
                 onClose={() => setPickerOpen(false)}
                 returnFocus={pickerButton}
+                notice={dialogNotice?.text}
+                noticeTone={dialogNotice?.tone}
                 footer={
                   <p className={styles.muted}>
                     순서는 2단계(구성 확인)에서 정했습니다. 여기서는 고칠 구획만
@@ -2737,6 +2832,8 @@ export function TextbookStudioView({
                   onCancel={() => setRemoveOpen(false)}
                   onClose={removeSection}
                   returnFocus={removeButton}
+                  notice={dialogNotice?.text}
+                  noticeTone={dialogNotice?.tone}
                 >
                   <div className={styles.dialogBody}>
                     <p>
@@ -2752,6 +2849,8 @@ export function TextbookStudioView({
                 width="wide"
                 onClose={() => setBookOpen(false)}
                 returnFocus={bookButton}
+                notice={dialogNotice?.text}
+                noticeTone={dialogNotice?.tone}
               >
                 {/* 완성 보기와 같이 — 별책을 고르면 띠 대신 별책 */}
                 {solutionsIn(false) ?? (
@@ -2805,7 +2904,7 @@ export function TextbookStudioView({
                       </button>
                     ) : null}
                   </div>
-                  <ReviewTable issues={issues} />
+                  <ReviewTable issues={issues} titled={false} />
                   {draft &&
                   audience === "teacher" &&
                   draft.templateKey.startsWith("auto-lesson") ? (
@@ -2816,99 +2915,140 @@ export function TextbookStudioView({
                   ) : null}
                 </div>
               ) : sheet === "config" ? (
-                <ConfigPanel
-                  frozen={frozen}
-                  title={edition.title}
-                  volumeCode={edition.config.volumeCode}
-                  pageTarget={String(
-                    edition.structureSource?.config.pageBudget.target ?? "",
-                  )}
-                  videoPolicy={edition.config.videoPolicy}
-                  studentSolutionPolicy={edition.config.studentSolutionPolicy}
-                  print={
-                    edition.structureSource?.config.print
-                      ? {
-                          coverMode:
-                            edition.structureSource.config.print.coverMode,
-                          firstPhysicalPageIndex:
-                            edition.structureSource.config.print
-                              .firstPhysicalPageIndex,
-                        }
-                      : undefined
-                  }
-                  locked={locked}
-                  busy={busy}
-                  onSave={(value) => {
-                    if (refuseLocked()) return;
-                    if (!edition.structureSource) {
-                      setNotice(warning("설정 원본이 없어 저장하지 않습니다."));
-                      return;
+                <>
+                  {configAsk ? (
+                    <div
+                      className={styles.note}
+                      role="group"
+                      aria-label="저장하지 않은 설정"
+                    >
+                      <p>저장하지 않은 설정이 있습니다.</p>
+                      <button
+                        type="button"
+                        className={styles.button}
+                        onClick={() => setConfigAsk(false)}
+                      >
+                        계속 편집
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.button}
+                        onClick={closeSheet}
+                      >
+                        버리고 닫기
+                      </button>
+                    </div>
+                  ) : null}
+                  <ConfigPanel
+                    formId={CONFIG_FORM_ID}
+                    onEdit={() => setConfigEdited(true)}
+                    frozen={frozen}
+                    title={edition.title}
+                    volumeCode={edition.config.volumeCode}
+                    pageTarget={String(
+                      edition.structureSource?.config.pageBudget.target ?? "",
+                    )}
+                    videoPolicy={edition.config.videoPolicy}
+                    studentSolutionPolicy={edition.config.studentSolutionPolicy}
+                    print={
+                      edition.structureSource?.config.print
+                        ? {
+                            coverMode:
+                              edition.structureSource.config.print.coverMode,
+                            firstPhysicalPageIndex:
+                              edition.structureSource.config.print
+                                .firstPhysicalPageIndex,
+                          }
+                        : undefined
                     }
-                    if (
-                      value.title.trim() === "" ||
-                      value.volumeCode.trim() === ""
-                    ) {
-                      setNotice(warning("제목과 권 코드가 필요합니다."));
-                      return;
-                    }
-                    const pages = Number(value.pageTarget);
-                    if (
-                      value.pageTarget.trim() !== "" &&
-                      (!Number.isSafeInteger(pages) || pages < 1)
-                    ) {
-                      setNotice(warning("목표 쪽수는 1 이상의 정수입니다."));
-                      return;
-                    }
-                    let firstPhysicalPageIndex: number | undefined;
-                    if (value.firstPhysicalPageIndex !== undefined) {
-                      const page = Number(value.firstPhysicalPageIndex);
-                      if (!Number.isInteger(page) || page < 1 || page > 1000) {
-                        setNotice(warning("첫 쪽은 1부터 1000까지입니다."));
+                    locked={locked}
+                    onSave={(value) => {
+                      if (refuseLocked()) return;
+                      if (!edition.structureSource) {
+                        setNotice(
+                          warning("설정 원본이 없어 저장하지 않습니다."),
+                        );
                         return;
                       }
-                      firstPhysicalPageIndex = page;
-                    }
-                    const edited = applyEditionEdits(edition.structureSource, {
-                      title: value.title.trim(),
-                      volumeCode: value.volumeCode.trim(),
-                      videoPolicy: value.videoPolicy,
-                      studentSolutionPolicy: value.studentSolutionPolicy,
-                      ...(value.pageTarget.trim() === ""
-                        ? {}
-                        : { pageTarget: pages }),
-                      ...(value.coverMode
-                        ? { coverMode: value.coverMode }
-                        : {}),
-                      ...(firstPhysicalPageIndex !== undefined
-                        ? { firstPhysicalPageIndex }
-                        : {}),
-                    });
-                    if (!edited.ok) {
-                      setNotice(warning(edited.message));
-                      return;
-                    }
-                    // 설정 저장도 판본을 바꾼다 — 다른 작업과 겹쳐 돌지 않고, 응답은 그 판본에만 올린다
-                    if (!begin()) return;
-                    const target = edition.editionId;
-                    api
-                      .patchEdition({
-                        editionId: edition.editionId,
-                        expectedRevision: edition.structureRevision,
-                        requestId: newRequestId(),
-                        source: edited.source,
-                      })
-                      .then((next) => {
-                        if (!editionOpen(target)) return;
-                        setEdition(next);
-                        setNotice("설정을 저장했습니다.");
-                      })
-                      .catch((reason: unknown) => {
-                        if (editionOpen(target))
-                          setNotice(warning(messageOf(reason)));
-                      })
-                      .finally(() => setBusy(false));
-                  }}
-                />
+                      if (
+                        value.title.trim() === "" ||
+                        value.volumeCode.trim() === ""
+                      ) {
+                        setNotice(warning("제목과 권 코드가 필요합니다."));
+                        return;
+                      }
+                      const pages = Number(value.pageTarget);
+                      if (
+                        value.pageTarget.trim() !== "" &&
+                        (!Number.isSafeInteger(pages) || pages < 1)
+                      ) {
+                        setNotice(warning("목표 쪽수는 1 이상의 정수입니다."));
+                        return;
+                      }
+                      let firstPhysicalPageIndex: number | undefined;
+                      if (value.firstPhysicalPageIndex !== undefined) {
+                        const page = Number(value.firstPhysicalPageIndex);
+                        if (
+                          !Number.isInteger(page) ||
+                          page < 1 ||
+                          page > 1000
+                        ) {
+                          setNotice(warning("첫 쪽은 1부터 1000까지입니다."));
+                          return;
+                        }
+                        firstPhysicalPageIndex = page;
+                      }
+                      const edited = applyEditionEdits(
+                        edition.structureSource,
+                        {
+                          title: value.title.trim(),
+                          volumeCode: value.volumeCode.trim(),
+                          videoPolicy: value.videoPolicy,
+                          studentSolutionPolicy: value.studentSolutionPolicy,
+                          ...(value.pageTarget.trim() === ""
+                            ? {}
+                            : { pageTarget: pages }),
+                          ...(value.coverMode
+                            ? { coverMode: value.coverMode }
+                            : {}),
+                          ...(firstPhysicalPageIndex !== undefined
+                            ? { firstPhysicalPageIndex }
+                            : {}),
+                        },
+                      );
+                      if (!edited.ok) {
+                        setNotice(warning(edited.message));
+                        return;
+                      }
+                      // 설정 저장도 판본을 바꾼다 — 다른 작업과 겹쳐 돌지 않고, 응답은 그 판본에만 올린다
+                      if (!begin()) return;
+                      const target = edition.editionId;
+                      api
+                        .patchEdition({
+                          editionId: edition.editionId,
+                          expectedRevision: edition.structureRevision,
+                          requestId: newRequestId(),
+                          source: edited.source,
+                        })
+                        .then((next) => {
+                          if (!editionOpen(target)) return;
+                          setEdition(next);
+                          // 저장되면 창을 닫는다 — 결과는 화면 머리에(«제목 바꾸기»와 같다)
+                          setSheet((current) =>
+                            current === "config" ? null : current,
+                          );
+                          setConfigEdited(false);
+                          setConfigAsk(false);
+                          setNotice("설정을 저장했습니다.");
+                        })
+                        .catch((reason: unknown) => {
+                          if (editionOpen(target))
+                            setNotice(warning(messageOf(reason)));
+                        })
+                        .finally(() => setBusy(false));
+                    }}
+                  />
+                </>
               ) : sheet === "export" ? (
                 exportVisible && exportLink ? (
                   <a
@@ -3116,9 +3256,23 @@ export function TextbookStudioView({
                 size={sheet === "export" || sheet === "config" ? "fit" : "fill"}
                 onClose={closeSheet}
                 returnFocus={moreButton}
+                notice={dialogNotice?.text}
+                noticeTone={dialogNotice?.tone}
+                // 교재 설정은 «제목 바꾸기»와 같은 꼴 — [취소] [저장], 저장은 폼 제출(검토 2026-12-10 F2)
+                {...(sheet === "config"
+                  ? {
+                      cancelLabel: "취소",
+                      doneLabel: "저장",
+                      doneForm: CONFIG_FORM_ID,
+                      doneDisabled: locked || frozen || busy,
+                      onCancel: cancelSheet,
+                    }
+                  : {})}
               >
-                {sheet === "review" || sheet === "export" ? (
-                  // 검수 · 내보내기는 판(.panel)이 아니다 — 창 몸통의 여백을 준다
+                {sheet === "review" ||
+                sheet === "export" ||
+                sheet === "config" ? (
+                  // 검수 · 내보내기 · 교재 설정은 판(.panel)이 아니다 — 창 몸통의 여백을 준다(F8)
                   <div className={styles.dialogBody}>{sheetBody}</div>
                 ) : (
                   sheetBody
@@ -3136,6 +3290,8 @@ export function TextbookStudioView({
                   onCancel={() => setRenameDraft(null)}
                   onClose={() => void renameEdition(renameDraft)}
                   returnFocus={renameButton}
+                  notice={dialogNotice?.text}
+                  noticeTone={dialogNotice?.tone}
                 >
                   <form
                     className={styles.dialogBody}
@@ -3266,7 +3422,8 @@ export function TextbookStudioView({
                 </div>
                 <div className={styles.workspace} data-pane={pane}>
                   <div
-                    className={styles.manuscript}
+                    // 원고도 지면 열과 같은 판 — 시안 H1 은 같은 꼴의 판 둘(검토 2026-12-10 S4)
+                    className={`${styles.panel} ${styles.manuscript}`}
                     id={`${editorTabsId}-manuscript-panel`}
                     role={narrow ? "tabpanel" : undefined}
                     aria-labelledby={
@@ -3598,6 +3755,12 @@ export function TextbookStudioView({
                             .finally(() => setBusy(false));
                         }}
                         dirty={workDirty}
+                        dirtyPlaces={
+                          saved
+                            ? changedPlaces(draft, saved) + (linksDirty ? 1 : 0)
+                            : 0
+                        }
+                        theme={edition.structureSource?.config.theme}
                         lectureLink={
                           <LectureLink
                             disabled={locked || frozen}
@@ -3718,12 +3881,13 @@ export function TextbookStudioView({
             const pdfNoteId = `pdf-publish-note-${edition.editionId}`;
             return (
               <CreateFrame
-                notice={noticeText(notice)}
+                notice={noticeText(headNotice)}
                 noticeKind={
-                  notice !== null && typeof notice !== "string"
-                    ? notice.kind
+                  headNotice !== null && typeof headNotice !== "string"
+                    ? headNotice.kind
                     : undefined
                 }
+                noticeStamp={headNotice}
                 bar={
                   <CreateBar
                     title={edition.title}
@@ -3734,7 +3898,10 @@ export function TextbookStudioView({
                           type="button"
                           className={styles.textButton}
                           disabled={busy}
-                          onClick={() => setRenameDraft(edition.title)}
+                          onClick={() => {
+                            setNotice(null);
+                            setRenameDraft(edition.title);
+                          }}
                         >
                           제목 바꾸기
                         </button>
@@ -3745,7 +3912,12 @@ export function TextbookStudioView({
                         ? "PDF 완성"
                         : busy && pdfJob
                           ? `PDF 조판 ${pdfJob.completedSteps ?? 0}/${pdfJob.totalSteps ?? "…"}`
-                          : `초안 · ${all.length}구획`
+                          : `초안 · ${all.length}구획${
+                              // 시안 H1 «초안 · 15구획 · 24문제 · 9개 개념» — 판본의 재료를 읽은 뒤에(검토 2026-12-10 S1)
+                              material
+                                ? ` · ${material.items.length}문제 · ${material.concepts.length}개 개념`
+                                : ""
+                            }`
                     }
                   >
                     {!locked ? (
@@ -3801,6 +3973,11 @@ export function TextbookStudioView({
           })()
         : null}
     </div>
+  );
+  return (
+    <StudioNoticeContext.Provider value={noticeContext}>
+      {view}
+    </StudioNoticeContext.Provider>
   );
 }
 

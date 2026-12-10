@@ -911,6 +911,22 @@
   gap: 8px;
   font-size: 13px;
 }
+/* «고급»의 펼침 표시(▸ · ▾) — 글처럼 보이지 않게(검토 2026-12-10 S10) */
+.disclosure {
+  display: inline-block;
+  width: 1em;
+  margin-right: 2px;
+  font-size: 13px;
+  line-height: 1;
+}
+/* 라벨 + 입력 칸 + 단추의 줄 — 단추는 입력 칸의 아랫선에 맞춘다(S10) */
+.fieldRow {
+  align-items: flex-end;
+}
+/* 안내 문단 — 낱말 가운데서 «않습니 / 다.»로 끊지 않는다(S8) */
+.keepWords {
+  word-break: keep-all;
+}
 /* 대사 줄의 «⋯»(자리 · 표정) */
 .studio button.dots {
   min-width: 36px;
@@ -951,7 +967,8 @@
 }
 .utterance {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) auto;
+  /* 얼굴 30 + 사이 8 + «서연 선생님» 한 줄(S9 — 시안 H1 은 한 줄) */
+  grid-template-columns: 128px minmax(0, 1fr) auto;
   gap: 10px;
   align-items: start;
   padding: 8px 8px 8px 10px;
@@ -961,11 +978,19 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   min-height: 44px;
   font-size: 13px;
   font-weight: 600;
   /* «서연 선생님»은 낱말에서 꺾는다 — 글자 가운데서 «선생 / 님»으로 끊지 않는다 */
   word-break: keep-all;
+}
+/* 이름은 한 줄 — 칸보다 길면 말줄임(시안 H1 · 검토 2026-12-10 S9) */
+.speakerName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .face {
   position: relative;

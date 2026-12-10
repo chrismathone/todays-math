@@ -1,7 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import { DIFFICULTY_LADDER } from "@/contracts/difficulty";
 import type { TextbookConcept } from "@/contracts/textbookConcept.contract";
@@ -10,6 +18,7 @@ import { TextbookConceptLinkEditor } from "@/components/textbook/TextbookConcept
 import { getTextbookCharacter } from "@/lib/textbook/characters";
 import { MathText } from "@/components/math/MathText";
 import { dialogueToneOf, toneStyle } from "./dialogueTones";
+import type { TextbookTheme } from "@/contracts/textbookQuickCreateLayout.contract";
 import { textPrintsFromStructure } from "@/lib/textbook/render/blocks/semantic";
 import {
   editStructure,
@@ -96,6 +105,8 @@ export function SectionEditor({
   lectureSummary,
   observation,
   dirty = false,
+  dirtyPlaces = 0,
+  theme,
 }: {
   draft: SectionDetail;
   editionId: string;
@@ -158,8 +169,12 @@ export function SectionEditor({
   lectureSummary?: string;
   /** 발행한 교재의 «종이 활동 기록» 창 — 없으면 그 줄을 두지 않는다 */
   observation?: ReactNode;
-  /** 저장하지 않은 수정이 있다 — 원고 머리의 상태 글(«저장 전 · 저장됨»). */
+  /** 저장하지 않은 수정이 있다 — 원고 머리의 상태 글(«저장 전 · N곳» · «바뀐 것 없음»)과 «이 구획 저장»의 잠금. */
   dirty?: boolean;
+  /** 저장본과 다른 곳의 수(블록 하나 · 제목 · 시작 면 …를 한 곳으로) — 0 이면 «저장 전»만 */
+  dirtyPlaces?: number;
+  /** 교재에 고른 색 — 대사 띠가 지면 말풍선과 같은 색을 쓴다 */
+  theme?: TextbookTheme;
 }) {
   const order = orderBlankPicks(draft.picks);
   const mirrorsOk = draft.portraits.every((portrait) =>
@@ -211,12 +226,16 @@ export function SectionEditor({
           className={styles.saveState}
           data-dirty={dirty ? "true" : undefined}
         >
-          {dirty ? "저장 전" : "저장됨"}
+          {dirty
+            ? `저장 전${dirtyPlaces > 0 ? ` · ${dirtyPlaces}곳` : ""}`
+            : "바뀐 것 없음"}
         </span>
         <button
           type="button"
           className={`${styles.primary} ${styles.end}`}
+          // 바뀐 것이 없으면 잠근다 — 시안 H1 의 흐린 단추(검토 2026-12-10 S2)
           disabled={
+            !dirty ||
             locked ||
             frozen ||
             saving ||
@@ -292,7 +311,7 @@ export function SectionEditor({
                   key={block.id}
                   className={`${styles.block} ${board ? styles.toned : ""}`}
                   data-tone={board ? "board" : undefined}
-                  style={board ? toneStyle("board") : undefined}
+                  style={board ? toneStyle("board", theme) : undefined}
                 >
                   <div className={styles.blockHead}>
                     <span>
@@ -511,7 +530,7 @@ export function SectionEditor({
                 key={turn.id}
                 className={`${styles.utterance} ${styles.toned}`}
                 data-tone={tone}
-                style={toneStyle(tone)}
+                style={toneStyle(tone, theme)}
               >
                 <div className={styles.speaker}>
                   {character ? (
@@ -525,7 +544,9 @@ export function SectionEditor({
                       />
                     </span>
                   ) : null}
-                  <span>{character?.name ?? turn.speaker}</span>
+                  <span className={styles.speakerName}>
+                    {character?.name ?? turn.speaker}
+                  </span>
                 </div>
                 <label className={`${styles.field} ${styles.line}`}>
                   <span>{turnLabel(index, block.turns.length)}</span>
@@ -761,7 +782,7 @@ export function SectionEditor({
               />
             </label>
             <p
-              className={styles.muted}
+              className={`${styles.muted} ${styles.keepWords}`}
               id={`section-answer-note-${draft.sectionId}`}
             >
               PDF에 인쇄되지 않습니다. 교사 원고와 교환 파일에만 저장하고 학생
@@ -921,6 +942,19 @@ function countLabel(count: number, unit: string): string {
   return count > 0 ? `${count}${unit}` : "없음";
 }
 
+/** 창에 찍을 알림 한 줄 — `PickerDialog` 의 `notice` · `noticeTone` */
+export type DialogNotice = { text: string; tone: "done" | "warn" } | null;
+
+/**
+ * 교재 화면의 알림을 창으로 — 창이 열려 있으면 창 밖은 흐린 바탕 뒤라, 창 안에서 한 일의 결과는 그 창 머리 아래에 찍는다
+ * (검토 2026-12-10 F1). `opened()` 는 창을 열 때 부른다: 앞일의 알림을 걷고(창에 따라 들어오지 않게) 화면 머리의 알림을
+ * 창이 닫힐 때까지 숨긴다. 돌려주는 함수로 닫는다. 교재 화면(`TextbookStudioView`)이 준다 — 없으면 알림 없이 돈다.
+ */
+export const StudioNoticeContext = createContext<{
+  notice: DialogNotice;
+  host: { opened: () => () => void };
+} | null>(null);
+
 /**
  * 원고 열의 도구 한 줄 — 이름 · 지금 상태 · 단추 하나(H1 카드의 결). 단추를 누르면 공용 고르기 창(`PickerDialog`)
  * 안에서 그 도구를 그대로 쓴다. 창은 잠겨 있어도 열린다(보는 것은 된다) — 잠금은 도구마다 고치는 칸에만 건다
@@ -942,6 +976,10 @@ function ToolRow({
 }) {
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
+  const studio = useContext(StudioNoticeContext);
+  const host = studio?.host;
+  // 열려 있는 동안 화면 머리의 알림은 숨고, 창 안에서 생긴 알림은 이 창에 찍힌다 — 구획을 바꿔 줄이 새로 서도 닫힌다
+  useEffect(() => (open && host ? host.opened() : undefined), [open, host]);
   return (
     <div className={styles.toolRow} data-tool={name}>
       <strong>{name}</strong>
@@ -962,6 +1000,8 @@ function ToolRow({
           title={title}
           size="fit"
           returnFocus={opener}
+          notice={studio?.notice?.text}
+          noticeTone={studio?.notice?.tone}
           onClose={() => setOpen(false)}
         >
           <div className={styles.toolBody}>{children}</div>
@@ -1007,6 +1047,10 @@ function AdvancedToggle({
         aria-controls={controls}
         onClick={onToggle}
       >
+        {/* 펼침 표시 — 이름(«고급»)에는 들지 않는다(검토 2026-12-10 S10) */}
+        <span className={styles.disclosure} aria-hidden="true">
+          {open ? "▾" : "▸"}
+        </span>
         고급
       </button>
       <span className={styles.muted}>{hint}</span>
@@ -1083,7 +1127,7 @@ function PickEditor({
         </ul>
       ) : null}
       <form
-        className={styles.row}
+        className={`${styles.row} ${styles.fieldRow}`}
         onSubmit={(event) => {
           event.preventDefault();
           const data = new FormData(event.currentTarget);
@@ -1172,7 +1216,7 @@ function PickEditor({
 function PickAdd({ onAdd }: { onAdd: (pick: BlankPick) => void }) {
   return (
     <form
-      className={styles.row}
+      className={`${styles.row} ${styles.fieldRow}`}
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -1317,6 +1361,8 @@ function ConceptFields({
           className={styles.stack}
           onSubmit={(event) => {
             event.preventDefault();
+            // 개념 키가 비었으면 «개념 키와 제목이 필요합니다» 가 가리키는 칸이 보이게 «고급»을 편다(검토 2026-12-10 F1)
+            if (!newKey.trim()) setAdvanced(true);
             onCreate(newKey.trim(), newTitle.trim());
           }}
         >
@@ -1827,9 +1873,12 @@ function ItemCapture({
         <button
           type="submit"
           className={styles.button}
+          // 출처와 대상(시험지 · 고른 문제)이 서기 전에는 잠근다 — 눌러도 아무 일이 없는 단추를 두지 않는다(검토 2026-12-10 F6)
           disabled={
-            (sourceMode === "test" && !testsReady) ||
-            (sourceMode === "problems" && !problemsReady)
+            sourceMode === null ||
+            (sourceMode === "test" && (!testsReady || !testId)) ||
+            (sourceMode === "problems" &&
+              (!problemsReady || problemIds.length === 0))
           }
         >
           문항 가져오기
@@ -2385,10 +2434,17 @@ export function paperInput(
   };
 }
 
-export function ReviewTable({ issues }: { issues: StudioIssue[] }) {
+export function ReviewTable({
+  issues,
+  titled = true,
+}: {
+  issues: StudioIssue[];
+  /** 창(«더 보기 › 검수») 안에서는 창 제목이 이름이다 — 몸통에 «검수»를 또 찍지 않는다(검토 2026-12-10 S14) */
+  titled?: boolean;
+}) {
   return (
     <section className={styles.panel} aria-label="검수">
-      <h2>검수</h2>
+      {titled ? <h2>검수</h2> : null}
       {issues.length === 0 ? (
         <p className={styles.muted}>표시할 검수 항목이 없습니다.</p>
       ) : null}
@@ -2471,7 +2527,6 @@ export function AssignmentPanel({
   }, [classId, kind, onLoadStudents]);
   return (
     <section className={styles.panel} aria-label="배정">
-      <h2>배정</h2>
       <p className={styles.muted}>
         판본 전체에 배정합니다. 반과 학생은 함께 고르지 않습니다.
       </p>
@@ -2599,7 +2654,6 @@ export function ReissuePanel({
   }
   return (
     <section className={styles.panel} aria-label="다시 출제">
-      <h2>다시 출제</h2>
       <p className={styles.muted}>
         발행본의 배치를 고른 차례대로 이 반의 시험지로 만듭니다. 제목은 시험지에
         저장되지 않습니다.
@@ -2771,7 +2825,6 @@ export function VideoPanel({
     : (choices[0]?.id ?? "");
   return (
     <section className={styles.panel} aria-label="영상">
-      <h2>영상</h2>
       <form
         className={styles.row}
         onSubmit={(event) => {
@@ -3024,7 +3077,8 @@ export function ConfigPanel({
   print,
   locked,
   frozen = false,
-  busy,
+  formId,
+  onEdit,
   onSave,
 }: {
   volumeCode: string;
@@ -3039,7 +3093,10 @@ export function ConfigPanel({
   locked: boolean;
   /** 처리 중 — 끝날 때까지 설정 입력을 잠근다 */
   frozen?: boolean;
-  busy: boolean;
+  /** 폼 id — 창 머리의 «저장»이 이 폼을 보낸다(검토 2026-12-10 F2) */
+  formId: string;
+  /** 칸을 하나라도 고쳤다 — 창이 닫기 전에 묻는다 */
+  onEdit: () => void;
   onSave: (value: {
     volumeCode: string;
     title: string;
@@ -3052,8 +3109,10 @@ export function ConfigPanel({
 }) {
   return (
     <form
+      id={formId}
       className={styles.stack}
       aria-label="교재 설정"
+      onChange={onEdit}
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -3080,7 +3139,7 @@ export function ConfigPanel({
         });
       }}
     >
-      <h2>설정</h2>
+      {/* 제목은 창 머리(«교재 설정»)가 · 저장은 창 머리의 [저장]이 한다(검토 2026-12-10 F2 · F8) */}
       <fieldset className={styles.stack} disabled={locked || frozen}>
         <label className={styles.field}>
           <span>제목</span>
@@ -3141,9 +3200,6 @@ export function ConfigPanel({
             </p>
           </>
         ) : null}
-        <button type="submit" className={styles.primary} disabled={busy}>
-          설정 저장
-        </button>
       </fieldset>
     </form>
   );

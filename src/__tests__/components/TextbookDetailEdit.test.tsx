@@ -69,6 +69,10 @@ import {
 import { measureTextbookPreview } from "@/lib/textbook/render/browser";
 import { DIALOGUE_CSS } from "@/lib/textbook/render/blocks/dialogueCss";
 import { DIALOGUE_TONES } from "@/components/textbook/dialogueTones";
+import {
+  TEXTBOOK_THEME_PRESETS,
+  themeBubbleEdge,
+} from "@/contracts/textbookQuickCreateLayout.contract";
 import productionNavigation from "@/__tests__/fixtures/textbookProductionNavigation.json";
 import { installDialogPolyfill } from "@/__tests__/helpers/textbookContentPicker";
 import { TextbookStudioView } from "@/components/textbook/TextbookStudioView";
@@ -575,7 +579,8 @@ describe("3단계 세부 편집", () => {
       "학습 안내",
       "학습 계획",
       "질문 기록",
-      "수와 식",
+      // 단원 도입은 «… · 단원 도입»(검토 2026-12-10 S7)
+      "수와 식 · 단원 도입",
       "유리수와 소수 · 개념 대화",
       "유리수와 소수 · 준비 학습",
       "유리수와 소수 · 오류 점검",
@@ -599,7 +604,7 @@ describe("3단계 세부 편집", () => {
       "유형 색인",
     ]);
     expect(
-      within(dialog).getByRole("radio", { name: "수와 식" }),
+      within(dialog).getByRole("radio", { name: "수와 식 · 단원 도입" }),
     ).toBeChecked();
     // 상태는 예외만 — «초안 · 저장됨»을 줄마다 찍지 않는다
     expect(dialog).toHaveTextContent("지금 고치는 구획");
@@ -1076,14 +1081,296 @@ describe("원고 열의 도구 — 한 줄 + 고르기 창(검토 2026-12-10)", 
     expect(more).toHaveTextContent("⋯");
     expect(more).not.toHaveTextContent("자리");
     const strip = await screen.findByRole("region", { name: "이 구획 지면" });
-    const captions = [...strip.querySelectorAll("figcaption")].map((caption) =>
-      caption.textContent?.replace(/\s+/g, " ").trim(),
-    );
-    expect(captions.length).toBeGreaterThan(0);
-    expect(captions).toEqual(
-      captions.map((_, index) => `${index + 1} / ${captions.length}`),
-    );
     const pane = screen.getByRole("region", { name: "이 구획 미리보기" });
-    expect(pane).toHaveTextContent(`이 구획만 · ${captions.length}쪽`);
+    // 쪽 수는 잰 뒤 효과로 머리에 오른다 — 쪽 그림과 머리를 같은 기다림 안에서 읽는다(검토 2026-12-10 F7)
+    await waitFor(() => {
+      const captions = [...strip.querySelectorAll("figcaption")].map(
+        (caption) => caption.textContent?.replace(/\s+/g, " ").trim(),
+      );
+      expect(captions.length).toBeGreaterThan(0);
+      expect(captions).toEqual(
+        captions.map((_, index) => `${index + 1} / ${captions.length}`),
+      );
+      expect(pane).toHaveTextContent(`이 구획만 · ${captions.length}쪽`);
+    });
+  });
+});
+
+describe("다른 에이전트 검토 반영(2026-12-10 — F1 ~ F8 · 작은 것)", () => {
+  const openMoreSheet = async (name: string) => {
+    fireEvent.click(screen.getByRole("button", { name: /^더 보기/ }));
+    const menu = screen.getByRole("group", { name: "더 보기" });
+    fireEvent.click(
+      within(menu).getByRole("button", { name: new RegExp(`^${name}`) }),
+    );
+    return screen.findByRole("dialog", { name });
+  };
+
+  it("F1 — 창 안에서 한 일의 결과는 그 창 머리 아래에 찍힌다 · 접힌 «고급» 칸을 가리키면 «고급»을 편다", async () => {
+    await openDraft(api());
+    fireEvent.click(
+      await screen.findByRole("button", { name: "개념 원고 열기" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "개념 원고" });
+    // 창을 연 때의 알림(«교재를 열었습니다» 같은 앞일)은 창에 따라 들어오지 않는다
+    expect(within(dialog).queryByRole("status")).toBeNull();
+    fireEvent.click(within(dialog).getByRole("button", { name: "고급" }));
+    fireEvent.change(within(dialog).getByRole("textbox", { name: "개념 키" }), {
+      target: { value: "" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "고급" }));
+    expect(
+      within(dialog).queryByRole("textbox", { name: "개념 키" }),
+    ).toBeNull();
+    fireEvent.change(
+      within(dialog).getByRole("textbox", { name: "개념 제목" }),
+      { target: { value: "유리수" } },
+    );
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "개념 원고 만들기" }),
+    );
+    const status = await within(dialog).findByRole("status");
+    expect(status).toHaveTextContent("개념 키와 제목이 필요합니다.");
+    expect(status).toHaveAttribute("data-tone", "warn");
+    // 한 번만 찍힌다 — 창 뒤 머리에 같은 줄을 또 두지 않는다
+    expect(screen.getAllByText("개념 키와 제목이 필요합니다.")).toHaveLength(1);
+    // 가리킨 칸(개념 키)이 보이게 «고급»이 펼쳐진다
+    expect(
+      within(dialog).getByRole("textbox", { name: "개념 키" }),
+    ).toBeVisible();
+    // 창을 닫으면 그 결과는 화면 머리에 남는다
+    fireEvent.click(within(dialog).getByRole("button", { name: "닫기" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "개념 원고" })).toBeNull(),
+    );
+    expect(screen.getByText("개념 키와 제목이 필요합니다.")).toBeVisible();
+  });
+
+  it("F1 — 창이 없을 때 알림이 바뀌면 그 줄로 스크롤한다(아래 바의 «PDF 만들기» → 위의 막힘 알림)", async () => {
+    const scrolled: Element[] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this);
+    };
+    try {
+      await openDraft(api());
+      await pickSection("유리수와 소수 · 개념 대화");
+      const first = (
+        await screen.findAllByRole("textbox", { name: /대사/ })
+      )[0]!;
+      fireEvent.change(first, { target: { value: "고친 문장" } });
+      scrolled.length = 0;
+      fireEvent.click(screen.getByRole("button", { name: "PDF 만들기" }));
+      const notice = await screen.findByText(
+        "수정한 원고를 저장한 뒤 PDF를 만들어 주세요.",
+      );
+      await waitFor(() => expect(scrolled).toContain(notice));
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
+  it("F2 · F8 — 교재 설정은 [취소] [저장] 창 · 몸통에 «설정» 제목 · «설정 저장» 단추가 없다 · 고친 채 취소 · Esc 면 묻는다", async () => {
+    await openDraft(api());
+    let dialog = await openMoreSheet("교재 설정");
+    expect(within(dialog).queryByRole("heading", { name: "설정" })).toBeNull();
+    expect(
+      within(dialog).queryByRole("button", { name: "설정 저장" }),
+    ).toBeNull();
+    // 몸통은 창의 여백을 받는다(F8 — 폼이 창 가장자리에 붙지 않는다)
+    expect(
+      within(dialog)
+        .getByRole("form", { name: "교재 설정" })
+        .closest('[class*="dialogBody"]'),
+    ).not.toBeNull();
+    // 고친 것이 없으면 취소는 바로 닫는다
+    fireEvent.click(within(dialog).getByRole("button", { name: "취소" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "교재 설정" })).toBeNull(),
+    );
+
+    dialog = await openMoreSheet("교재 설정");
+    const title = within(dialog).getByRole("textbox", { name: "제목" });
+    fireEvent.change(title, { target: { value: "고친 제목" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "취소" }));
+    const ask = within(dialog).getByRole("group", {
+      name: "저장하지 않은 설정",
+    });
+    fireEvent.click(within(ask).getByRole("button", { name: "계속 편집" }));
+    expect(
+      within(dialog).queryByRole("group", { name: "저장하지 않은 설정" }),
+    ).toBeNull();
+    expect(title).toHaveValue("고친 제목");
+    // Esc 도 묻는다
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
+    fireEvent.click(
+      within(
+        within(dialog).getByRole("group", { name: "저장하지 않은 설정" }),
+      ).getByRole("button", { name: "버리고 닫기" }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "교재 설정" })).toBeNull(),
+    );
+    dialog = await openMoreSheet("교재 설정");
+    expect(within(dialog).getByRole("textbox", { name: "제목" })).toHaveValue(
+      "중2 1학기 수와 식",
+    );
+  });
+
+  it("F2 · F1 — 머리 «저장»이 폼을 보낸다 · 막히면 그 까닭은 창 안 · 저장되면 창이 닫히고 화면에 알린다", async () => {
+    const { edition } = fixture();
+    const patchEdition = vi.fn(async () => ({
+      ...structuredClone(edition),
+      title: "고친 제목",
+    }));
+    await openDraft(
+      api("draft", {
+        patchEdition:
+          patchEdition as unknown as TextbookStudioApi["patchEdition"],
+      }),
+    );
+    const dialog = await openMoreSheet("교재 설정");
+    fireEvent.change(within(dialog).getByRole("textbox", { name: "권 코드" }), {
+      target: { value: "" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "저장" }));
+    expect(await within(dialog).findByRole("status")).toHaveTextContent(
+      "제목과 권 코드가 필요합니다.",
+    );
+    expect(patchEdition).not.toHaveBeenCalled();
+    fireEvent.change(within(dialog).getByRole("textbox", { name: "권 코드" }), {
+      target: { value: "2-1-1" },
+    });
+    fireEvent.change(within(dialog).getByRole("textbox", { name: "제목" }), {
+      target: { value: "고친 제목" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "저장" }));
+    await waitFor(() => expect(patchEdition).toHaveBeenCalledOnce());
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "교재 설정" })).toBeNull(),
+    );
+    expect(await screen.findByText("설정을 저장했습니다.")).toBeVisible();
+  });
+
+  it("S14 — «검수» 창에는 «검수» 제목이 한 번", async () => {
+    await openDraft(api());
+    const dialog = await openMoreSheet("검수");
+    expect(
+      within(dialog).getAllByRole("heading", { name: "검수" }),
+    ).toHaveLength(1);
+  });
+
+  it("F3 — «이 구획 빼기» 창을 열면 초점은 [취소] — 빨간 «빼기»가 아니다", async () => {
+    await openDraft(api());
+    fireEvent.click(screen.getByRole("button", { name: "이 구획 빼기" }));
+    const dialog = await screen.findByRole("dialog", { name: "이 구획 빼기" });
+    expect(within(dialog).getByRole("button", { name: "취소" })).toHaveFocus();
+  });
+
+  it("F4 — 대사 띠는 교재 색(config.theme)을 따른다 · 테두리는 지면과 같은 규칙 · 판서 나무 틀은 그대로", async () => {
+    const { edition } = fixture();
+    const theme = {
+      ...TEXTBOOK_THEME_PRESETS.ocean.theme,
+      teacher: "#fff8e8",
+    };
+    edition.structureSource!.config.theme = theme;
+    await openDraft(
+      api("draft", {
+        openEdition: vi.fn(async () => structuredClone(edition)),
+      }),
+    );
+    await pickSection("유리수와 소수 · 개념 대화");
+    await screen.findAllByRole("textbox", { name: /대사/ });
+    const tone = (name: string) =>
+      document.querySelector<HTMLElement>(`[data-tone="${name}"]`)!;
+    for (const slot of ["teacher", "student1", "student2"] as const) {
+      expect(tone(slot).style.getPropertyValue("--tone-fill")).toBe(
+        theme[slot],
+      );
+      expect(tone(slot).style.getPropertyValue("--tone-line")).toBe(
+        themeBubbleEdge(slot, theme[slot]),
+      );
+    }
+    expect(tone("board").style.getPropertyValue("--tone-fill")).toBe(
+      DIALOGUE_TONES.board.fill,
+    );
+  });
+
+  it("F6 — «문항 가져오기»는 출처와 대상을 고르기 전에는 잠겨 있다", async () => {
+    await openDraft(
+      api("draft", {
+        listClasses: vi.fn(async () => [{ id: "c1", label: "1반" }]),
+        listStudents: vi.fn(async () => []),
+        listOwnedTests: vi.fn(async () => [{ id: "t1", label: "시험지 1" }]),
+      } as unknown as Partial<TextbookStudioApi>),
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "문항 열기" }));
+    const dialog = await screen.findByRole("dialog", { name: "문항 가져오기" });
+    const submit = within(dialog).getByRole("button", {
+      name: "문항 가져오기",
+    });
+    expect(submit).toBeDisabled();
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "시험지에서 가져오기" }),
+    );
+    await waitFor(() => expect(submit).toBeEnabled());
+  });
+
+  it("S1 — 아래 바는 «초안 · N구획 · N문제 · N개 개념»", async () => {
+    const { edition } = fixture();
+    const count = edition.units.flatMap((unit) => unit.sections).length;
+    await openDraft(
+      api("draft", {
+        readPreviewMaterial: vi.fn(async () => ({
+          items: [{ itemId: "i1" }, { itemId: "i2" }, { itemId: "i3" }],
+          snapshots: [],
+          assets: [],
+          concepts: [{ conceptKey: "a" }, { conceptKey: "b" }],
+          qrTargets: [],
+          conceptQrTargets: [],
+        })) as unknown as TextbookStudioApi["readPreviewMaterial"],
+      }),
+    );
+    const bar = screen.getByRole("group", { name: "교재 만들기 진행" });
+    await waitFor(() =>
+      expect(bar).toHaveTextContent(`초안 · ${count}구획 · 3문제 · 2개 개념`),
+    );
+  });
+
+  it("S2 · S3 — 바뀐 것이 없으면 «바뀐 것 없음» · «이 구획 저장» 잠김, 고치면 «저장 전 · N곳»", async () => {
+    await openDraft(api());
+    await pickSection("유리수와 소수 · 개념 대화");
+    const lines = await screen.findAllByRole("textbox", { name: /대사/ });
+    const save = screen.getByRole("button", { name: "이 구획 저장" });
+    const head = save.parentElement!;
+    expect(head).toHaveTextContent("바뀐 것 없음");
+    expect(save).toBeDisabled();
+    fireEvent.change(lines[0]!, { target: { value: "고친 문장" } });
+    expect(head).toHaveTextContent("저장 전 · 1곳");
+    expect(save).toBeEnabled();
+    fireEvent.change(lines[1]!, { target: { value: "또 고친 문장" } });
+    expect(head).toHaveTextContent("저장 전 · 2곳");
+  });
+
+  it("S7 — 단원 도입 구획의 이름은 «… · 단원 도입»", async () => {
+    await openDraft(api());
+    const current = screen.getByRole("group", { name: "고치는 구획" });
+    await waitFor(() =>
+      expect(current).toHaveTextContent("수와 식 · 단원 도입"),
+    );
+  });
+
+  it("S10 — «고급»에 펼침 표시(▸ · ▾) — 이름은 «고급» 그대로", async () => {
+    await openDraft(api());
+    fireEvent.click(
+      await screen.findByRole("button", { name: "개념 백지 열기" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "개념 백지 고르기",
+    });
+    const advanced = within(dialog).getByRole("button", { name: "고급" });
+    expect(advanced).toHaveTextContent("▸");
+    fireEvent.click(advanced);
+    expect(advanced).toHaveTextContent("▾");
   });
 });

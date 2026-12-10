@@ -123,20 +123,39 @@ export function CreateBar({
 export function CreateFrame({
   notice,
   noticeKind,
+  noticeStamp,
   bar,
   children,
 }: {
   notice?: ReactNode;
   /** «warn» — 막힘 · 실패는 주의 색(2단계 «되돌릴 수 없음»과 같은 노랑). 없으면 끝난 일의 초록 */
   noticeKind?: "warn";
+  /**
+   * 알림이 새로 섰다는 표 — 바뀌면 알림 줄로 스크롤한다. 아래로 내려 고친 뒤 아래 바의 «PDF 만들기»를 누르면 막힘 알림이
+   * 화면 위 밖에 찍혀 «아무 일 없음»으로 보였다(검토 2026-12-10 F1). 이미 보이면 움직이지 않는다(`block: "nearest"`).
+   */
+  noticeStamp?: unknown;
   bar: ReactNode;
   children: ReactNode;
 }) {
+  const noticeRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (noticeStamp == null) return;
+    noticeRef.current?.scrollIntoView?.({
+      block: "nearest",
+      behavior: "smooth",
+    });
+  }, [noticeStamp]);
   return (
     <section className={styles.creator} aria-label="교재 만들기">
       <CreateSteps current={2} />
       {notice ? (
-        <p role="status" className={styles.notice} data-kind={noticeKind}>
+        <p
+          ref={noticeRef}
+          role="status"
+          className={styles.notice}
+          data-kind={noticeKind}
+        >
           {notice}
         </p>
       ) : null}
