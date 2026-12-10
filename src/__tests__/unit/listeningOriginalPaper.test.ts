@@ -8,8 +8,11 @@ import {
   findPictureCuts,
   inkBox,
   nonTextInkBox,
+  orderPictureSlices,
+  paperPrompt,
   planPaperQuestion,
   type PaperText,
+  labelChoiceTexts,
 } from "@/lib/english/listening/originalPaper";
 
 const text = (str: string, x: number, y: number, width = str.length * 5) => ({
@@ -176,6 +179,57 @@ describe("문항 상자 안의 보기 꼴", () => {
   });
 });
 
+describe("문제지 발문 줄 · 조각 잇기", () => {
+  it("발문은 보기 앞 줄까지를 잇는다(대본 발문과 견줄 글)", () => {
+    const items: PaperText[] = [
+      text("6. 들은 뒤 두 사람이 만날", 32, 110),
+      text("장소를 고르시오.", 40, 122),
+      text("① 정문", 40, 136),
+      text("② 후문", 100, 136),
+      text("③ 매점", 160, 136),
+      text("④ 강당", 220, 136),
+      text("⑤ 운동장", 280, 136),
+    ];
+    expect(paperPrompt(box(6, 100, 60), items)).toBe(
+      "6. 들은 뒤 두 사람이 만날 장소를 고르시오.",
+    );
+  });
+
+  it("같은 줄의 마침표 · 쉼표 조각은 앞 글자에 붙어 있으면 빈칸 없이 잇는다", () => {
+    const items: PaperText[] = [
+      text("7. 알맞은 응답을 고르시오.", 32, 110),
+      text("① Yes, I can", 40, 124, 60),
+      text(".", 100, 124, 2),
+      text("② Not at all", 40, 138, 60),
+      text(".", 110, 138, 2),
+      text("③ Sure", 40, 152),
+      text("④ No way", 40, 166),
+      text("⑤ Maybe later", 40, 180),
+    ];
+    const plan = planPaperQuestion(box(7, 100, 100), items);
+    expect(plan.choices).toEqual({
+      kind: "text",
+      texts: ["Yes, I can.", "Not at all .", "Sure", "No way", "Maybe later"],
+    });
+  });
+});
+
+describe("번호뿐인 보기의 글", () => {
+  it("소리 보기는 변형본과 같은 «첫째 대화» ~ «다섯째 대화» — 화면이 앞에 번호를 그린다", () => {
+    expect(labelChoiceTexts("spoken")).toEqual([
+      "첫째 대화",
+      "둘째 대화",
+      "셋째 대화",
+      "넷째 대화",
+      "다섯째 대화",
+    ]);
+  });
+  it("표 안의 번호 · 못 읽은 보기는 번호 글자 하나 그대로", () => {
+    expect(labelChoiceTexts("table")).toEqual(["①", "②", "③", "④", "⑤"]);
+    expect(labelChoiceTexts("unreadable")).toEqual(["①", "②", "③", "④", "⑤"]);
+  });
+});
+
 describe("그림 보기를 나눌 자리", () => {
   // 열마다 잉크가 있나(true) — 그림 다섯이 빈 열로 떨어져 있다.
   const columns = (blocks: Array<[number, number]>, width = 100) =>
@@ -210,6 +264,30 @@ describe("그림 보기를 나눌 자리", () => {
       [84, 98],
     ]);
     expect(findPictureCuts(ink, [9, 29, 51, 70, 91])).toBeNull();
+  });
+});
+
+describe("그림 보기 붙이기", () => {
+  it("번호 ⓚ 의 가운데가 든 칸이 보기 k — 칸이 어떤 차례로 와도", () => {
+    const slices = [
+      { x: 240, width: 60, name: "d" },
+      { x: 0, width: 60, name: "a" },
+      { x: 120, width: 60, name: "c" },
+      { x: 300, width: 60, name: "e" },
+      { x: 60, width: 60, name: "b" },
+    ];
+    expect(
+      orderPictureSlices(slices, [30, 90, 150, 270, 330])?.map((s) => s.name),
+    ).toEqual(["a", "b", "c", "d", "e"]);
+  });
+
+  it("칸 하나에 번호가 둘이거나 번호가 없는 칸이 있으면 붙이지 않는다(null)", () => {
+    const slices = [0, 60, 120, 180, 240].map((x) => ({ x, width: 60 }));
+    expect(orderPictureSlices(slices, [30, 40, 150, 210, 270])).toBeNull();
+    expect(orderPictureSlices(slices, [30, 90, 150, 210, 400])).toBeNull();
+    expect(
+      orderPictureSlices(slices.slice(0, 4), [30, 90, 150, 210, 270]),
+    ).toBeNull();
   });
 });
 

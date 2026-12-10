@@ -15,7 +15,12 @@ import { spawn } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { args, audioSeconds, WHISPER_USD_PER_MINUTE } from "./common.mts";
+import {
+  capArg,
+  args,
+  audioSeconds,
+  WHISPER_USD_PER_MINUTE,
+} from "./common.mts";
 import { checkedOutPath } from "./outPath.mts";
 
 const options = args();
@@ -27,7 +32,7 @@ const work = checkedOutPath(
     options.work ?? "/Users/bagsoseon/todays-math-data/listening-practice-work",
   ),
 );
-const cap = Number(options.cap ?? 5);
+const cap = capArg(options.cap, 5);
 const parallel = Math.max(1, Math.min(4, Number(options.parallel ?? 3)));
 const only =
   typeof options.only === "string" ? new Set(options.only.split(",")) : null;
