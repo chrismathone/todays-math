@@ -23,15 +23,22 @@ import { createLocalTeacherSource } from "@/components/english/listening/practic
 import {
   DEMO_CLASSES,
   demoStudentId,
+  demoUuid,
 } from "@/components/english/listening/practice-teacher/demoData";
 import {
+  homeworkLive,
+  lateWindow,
+  nextMonday,
   periodOptions,
   typeLines,
+  weekdaysLabel,
 } from "@/components/english/listening/practice-teacher/model";
+import { glyphOf } from "@/components/english/listening/practice-teacher/parts";
 import { DayPopover } from "@/components/english/listening/practice-teacher/DayPopover";
 import { calendarRows } from "@/components/english/listening/practice-teacher/ReportPaper";
 import {
   createHttpTeacherSource,
+  kstToday,
   type DayRecord,
   type StudentReport,
 } from "@/components/english/listening/practice-teacher/source";
@@ -151,22 +158,21 @@ describe("숙제 — 새 숙제 폼", () => {
     await waitFor(() => expect(source.created).toHaveLength(1));
     const sent = source.created[0]!;
     expect(sent.requestId).toMatch(/^[0-9a-f-]{36}$/);
-    expect(sent).toMatchObject({
-      classIds: [mid2.id],
-      studentIds: [],
-      settings: {
-        start: { mode: "round", grade: "middle2", year: 2025, round: 1 },
-        kind: "mid",
-        weekdays: [1, 2, 3, 4, 5],
-        itemsPerDay: 5,
-        startDate: "2026-12-14",
-        endDate: "2027-01-08",
-        dictationScope: "wrongOnly",
-        dictationForm: "basic",
-        passMark: 70,
-        retryBelowPass: true,
-        afterRounds: "nextLevel",
-      },
+    expect(sent).toMatchObject({ classIds: [mid2.id], studentIds: [] });
+    // 설정은 칸 하나 빠짐없이(다시 듣기 넘어가기까지 — 검토 T10)
+    expect(sent.settings).toEqual({
+      start: { mode: "round", grade: "middle2", year: 2025, round: 1 },
+      kind: "mid",
+      weekdays: [1, 2, 3, 4, 5],
+      itemsPerDay: 5,
+      startDate: "2026-12-14",
+      endDate: "2027-01-08",
+      dictationScope: "wrongOnly",
+      dictationForm: "basic",
+      passMark: 70,
+      retryBelowPass: true,
+      afterRounds: "nextLevel",
+      relistenAdvance: "manual",
     });
     await screen.findByRole("heading", { name: "걸린 숙제 4개" });
     expect(screen.getByRole("status")).toHaveTextContent("숙제를 걸었습니다.");
@@ -206,6 +212,11 @@ describe("숙제 — 새 숙제 폼", () => {
       fireEvent.click(
         within(group("숙제 요일")).getByRole("button", { name: day }),
       );
+    fireEvent.click(
+      within(group("다시 듣기 넘어가기")).getByRole("button", {
+        name: "저절로",
+      }),
+    );
     fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
     await waitFor(() => expect(source.created).toHaveLength(1));
     expect(source.created[0]).toMatchObject({
@@ -215,6 +226,7 @@ describe("숙제 — 새 숙제 폼", () => {
         start: { mode: "type", type: "detail", grades: ["middle1"] },
         weekdays: [1, 3],
         dictationScope: "none",
+        relistenAdvance: "auto",
       },
     });
   });
@@ -252,7 +264,8 @@ describe("검사표", () => {
     const sum = within(table).getByText("반 · 한 학생").closest("tr")!;
     const doneOn = (date: string) =>
       sheet.rows.filter((r) => r.marks[date] === "done").length;
-    expect(within(sum).getAllByRole("cell")[1]).toHaveTextContent(
+    // 이름 칸은 줄 머리(th) — 첫 칸(cell)이 첫 날
+    expect(within(sum).getAllByRole("cell")[0]).toHaveTextContent(
       String(doneOn("2026-11-02")),
     );
     expect(sum).toHaveTextContent(`평균 ${sheet.totals.firstTryRate}%`);
@@ -300,11 +313,16 @@ describe("검사표", () => {
       const plays = cells[cells.length - 1]!.textContent ?? "";
       if (cells.length === 5) expect(plays).toMatch(/^(\d+회|—)$/);
     }
+    expect(document.activeElement).toBe(
+      within(pop).getByRole("button", { name: "닫기" }),
+    );
     fireEvent.click(within(pop).getByRole("button", { name: "닫기" }));
     expect(
       screen.queryByRole("dialog", { name: "김도현 · 11-24(화)" }),
     ).toBeNull();
     expect(cell).toHaveAttribute("aria-expanded", "false");
+    // 닫으면 누른 칸으로 초점이 돌아간다(검토 T13)
+    expect(document.activeElement).toBe(cell);
   });
 });
 
@@ -526,6 +544,357 @@ describe("서버 값만 — 날 합격 · 늦은 날 · 오늘 칸(검토 B2 · 
   });
 });
 
+describe("검사표 — 달 첫날 띠 · 이름 줄 머리 · 옆 창 초점(검토 F5 · S8 · F6)", () => {
+  it("이번 달에 지난 숙제 날이 없으면(12월 1일) 띠는 지난달 마지막 숙제 날의 안 한 학생", async () => {
+    const source = createLocalTeacherSource({ today: "2026-12-01" });
+    render(<PracticeTeacher source={source} />);
+    await screen.findByRole("heading", { name: /걸린 숙제/ });
+    await openCheck();
+    const nov = await source.check(demoUuid("homework:mid2"), "2026-11");
+    expect(nov.lastDue).not.toBeNull();
+    const banner = await screen.findByRole("region", { name: "지난 숙제" });
+    expect(banner).toHaveTextContent(
+      `지난 숙제(${nov.lastDue!.date.slice(5)} 월)를 안 한 학생 ${nov.lastDue!.missedStudentIds.length}명`,
+    );
+    expect(banner).toHaveTextContent("12-07 까지 늦게 낼 수 있음");
+  });
+
+  it("학생 이름 칸은 줄 머리(th scope=row)", async () => {
+    setup();
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await openCheck();
+    const table = screen.getByRole("table", { name: "검사표" });
+    const heads = within(table).getAllByRole("rowheader");
+    expect(heads.map((h) => h.textContent)).toEqual([
+      ...mid2.students.map((st) => st.name),
+      "반 · 한 학생",
+    ]);
+    for (const h of heads) expect(h).toHaveAttribute("scope", "row");
+  });
+
+  it("옆 창 — 처음 초점은 닫기 · Tab 은 창 안에서 돈다 · Esc 는 바탕에서도 닫고 연 단추로 돌아간다", async () => {
+    setup();
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await openCheck();
+    const name = screen.getByRole("button", { name: "김도현" });
+    name.focus();
+    fireEvent.click(name);
+    const drawer = await screen.findByRole("dialog", { name: "김도현 리포트" });
+    await within(drawer).findByRole("group", { name: "한 번에 맞힘" });
+    const close = within(drawer).getByRole("button", { name: "닫기" });
+    expect(document.activeElement).toBe(close);
+    const items = [
+      ...drawer.querySelectorAll<HTMLElement>(
+        "button:not([disabled]), select:not([disabled]), textarea:not([disabled])",
+      ),
+    ];
+    const first = items[0]!;
+    const last = items.at(-1)!;
+    last.focus();
+    fireEvent.keyDown(last, { key: "Tab" });
+    expect(document.activeElement).toBe(first);
+    fireEvent.keyDown(first, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(last);
+    // 초점이 바탕으로 빠져도 Esc 로 닫힌다
+    (document.activeElement as HTMLElement).blur();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("dialog", { name: "김도현 리포트" }),
+      ).toBeNull(),
+    );
+    expect(document.activeElement).toBe(name);
+  });
+});
+
+describe("검토 S3 · S4 · S9 — 경주 · 멱등 열쇠 · 살아남은 변이", () => {
+  it("회차 탭 — A 를 누르고 곧 B 를 누르면 늦게 온 A 의 응답은 버린다(S3)", async () => {
+    const local = createLocalTeacherSource();
+    const sets = await local.previewSets();
+    const pick = (kind: string) =>
+      sets.find(
+        (x) =>
+          x.grade === "middle1" &&
+          x.year === 2025 &&
+          x.round === 2 &&
+          x.kind === kind,
+      )!;
+    const [a, b] = [pick("low"), pick("mid")];
+    const aAsset = (await local.previewSet(a.setId)).set.items[0]!.audio
+      .assetId;
+    let releaseA!: () => void;
+    const urls: [string, string][] = [];
+    const source = {
+      ...local,
+      previewSet: async (setId: string) => {
+        const set = await local.previewSet(setId);
+        if (setId === a.setId)
+          await new Promise<void>((r) => {
+            releaseA = r;
+          });
+        return set;
+      },
+      audioUrl: (setId: string, assetId: string) => {
+        urls.push([setId, assetId]);
+        return `/a/${setId}/${assetId}`;
+      },
+    };
+    render(<PracticeTeacher source={source} />);
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    fireEvent.click(screen.getByRole("tab", { name: "회차" }));
+    const table = await screen.findByRole("table", { name: "회차" });
+    fireEvent.click(
+      within(table).getByRole("button", { name: "중1 2025 2회 변형 하 재생" }),
+    );
+    fireEvent.click(
+      within(table).getByRole("button", { name: "중1 2025 2회 변형 중 재생" }),
+    );
+    const bar = await screen.findByRole("region", { name: "재생 줄" });
+    await waitFor(() =>
+      expect(bar).toHaveTextContent("중1 · 2025 2회 · 변형 중"),
+    );
+    await waitFor(() => expect(urls.some(([id]) => id === b.setId)).toBe(true));
+    await act(async () => releaseA());
+    expect(bar).toHaveTextContent("중1 · 2025 2회 · 변형 중");
+    expect(
+      urls.filter(([id, asset]) => id === b.setId && asset === aAsset),
+    ).toEqual([]);
+  });
+
+  it("숙제 폼 — 실패 뒤 같은 내용은 같은 열쇠, 내용을 바꾸면 새 열쇠(S4)", async () => {
+    const local = createLocalTeacherSource();
+    const keys: string[] = [];
+    let fail = 2;
+    const source = {
+      ...local,
+      createHomework: async (
+        ...args: Parameters<typeof local.createHomework>
+      ) => {
+        keys.push(args[0].requestId);
+        if (fail-- > 0) throw new Error("응답을 잃음");
+        return local.createHomework(...args);
+      },
+    };
+    render(<PracticeTeacher source={source} />);
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    fireEvent.click(screen.getByRole("button", { name: "새 숙제" }));
+    fireEvent.click(screen.getByRole("button", { name: "대상 고르기" }));
+    const picker = await screen.findByRole("dialog", { name: "대상 고르기" });
+    fireEvent.click(
+      within(picker).getByRole("button", { name: /^중2 화목반/ }),
+    );
+    fireEvent.click(within(picker).getByRole("button", { name: "적용" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "대상 고르기" })).toBeNull(),
+    );
+    fireEvent.click(
+      within(group("숙제 요일")).getByRole("button", { name: "월" }),
+    );
+    const submit = screen.getByRole("button", { name: "숙제 걸기" });
+    fireEvent.click(submit);
+    await waitFor(() => expect(keys).toHaveLength(1));
+    await waitFor(() => expect(submit).toBeEnabled());
+    fireEvent.click(submit);
+    await waitFor(() => expect(keys).toHaveLength(2));
+    expect(keys[1]).toBe(keys[0]);
+    await waitFor(() => expect(submit).toBeEnabled());
+    fireEvent.click(
+      within(group("숙제 요일")).getByRole("button", { name: "수" }),
+    );
+    fireEvent.click(submit);
+    await waitFor(() => expect(keys).toHaveLength(3));
+    expect(keys[2]).not.toBe(keys[1]);
+    await screen.findByRole("heading", { name: "걸린 숙제 4개" });
+  });
+
+  it("숙제 폼 — 시작일은 오늘부터(오늘은 된다 · 어제는 안 된다 · T11)", async () => {
+    setup();
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    fireEvent.click(screen.getByRole("button", { name: "새 숙제" }));
+    const start = screen.getByLabelText("시작일");
+    fireEvent.change(start, { target: { value: "2026-12-10" } });
+    expect(screen.queryByText("시작일은 오늘부터 고를 수 있습니다")).toBeNull();
+    expect(screen.queryByText("끝날이 시작일보다 앞입니다")).toBeNull();
+    fireEvent.change(start, { target: { value: "2026-12-09" } });
+    expect(
+      screen.getByText("시작일은 오늘부터 고를 수 있습니다"),
+    ).toBeInTheDocument();
+  });
+
+  it("다음 월요일 · 요일 묶음 · 걸려 있음 · KST 오늘 · 늦은 기호(T3 · T4 · T5 · T6 · T7)", () => {
+    expect(nextMonday("2026-12-14")).toBe("2026-12-21"); // 월요일이면 다음 주 월요일
+    expect(nextMonday("2026-12-13")).toBe("2026-12-14"); // 일요일이면 내일
+    expect(nextMonday("2026-12-10")).toBe("2026-12-14");
+    expect(weekdaysLabel([1, 2])).toBe("월 · 화");
+    expect(weekdaysLabel([1, 2, 3])).toBe("월 ~ 수");
+    expect(weekdaysLabel([1, 3, 5])).toBe("월 · 수 · 금");
+    const hw = (endDate: string) => ({
+      settings: { endDate } as never,
+      cancelledAt: null,
+    });
+    expect(homeworkLive(hw("2026-12-11"), "2026-12-11")).toBe(true);
+    expect(homeworkLive(hw("2026-12-10"), "2026-12-11")).toBe(false);
+    expect(kstToday(new Date("2026-12-10T14:59:59Z"))).toBe("2026-12-10");
+    expect(kstToday(new Date("2026-12-10T15:00:00Z"))).toBe("2026-12-11");
+    expect(glyphOf("done", true)).toBe("late");
+    expect(glyphOf("partial", true)).toBe("partial");
+    expect(glyphOf("done", false)).toBe("done");
+  });
+
+  it("끝나는 날의 숙제는 «끝남»이 아니다(T5 — 목록)", async () => {
+    const source = createLocalTeacherSource({ today: "2026-12-11" });
+    render(<PracticeTeacher source={source} />);
+    const row = (
+      await screen.findByRole("cell", { name: /중2 화목반/ })
+    ).closest("tr")!;
+    expect(row).not.toHaveTextContent("끝남");
+  });
+
+  it("늦게 낼 기한 — 7일째 당일까지 열림 · 8일째 닫힘(T18 · T19 — 작은 창 · 띠가 같은 함수)", () => {
+    expect(lateWindow("2026-12-03", "2026-12-10")).toEqual({
+      until: "2026-12-10",
+      open: true,
+    });
+    expect(lateWindow("2026-12-03", "2026-12-11").open).toBe(false);
+    const missed = {
+      homeworkId: "h",
+      studentId: "s",
+      date: "2026-12-03",
+      mark: "missed" as const,
+      lateOn: null,
+      setId: null,
+      items: [],
+      dictation: null,
+    };
+    const at = (today: string) =>
+      render(
+        <DayPopover
+          name="오태민"
+          date="2026-12-03"
+          record={missed}
+          loading={false}
+          error=""
+          sets={[]}
+          cellGlyph="missed"
+          passMark={70}
+          dictationScope="wrongOnly"
+          today={today}
+          position={{ left: 0, top: 0 }}
+          onClose={() => {}}
+        />,
+      );
+    const open = at("2026-12-10");
+    expect(open.container).toHaveTextContent(/12-10\(.\) 까지 늦게 낼 수 있음/);
+    open.unmount();
+    expect(at("2026-12-11").container).toHaveTextContent("이 지났습니다");
+  });
+
+  it("그날 기록 — 첫 답이 앞선 판이면 그 표지, 아니면 없음(T17)", () => {
+    const item = {
+      itemId: "i",
+      setId: "x",
+      number: 7,
+      type: "purpose",
+      done: true,
+      firstChoice: 1,
+      laterChoices: [],
+      correct: true,
+      answer: 1,
+      replays: 0,
+    };
+    const record = (earlier: DayRecord["items"][number]["earlier"]) => ({
+      homeworkId: "h",
+      studentId: "s",
+      date: "2026-12-03",
+      mark: "done" as const,
+      lateOn: null,
+      setId: null,
+      items: [{ ...item, earlier }],
+      dictation: null,
+    });
+    const view = (r: DayRecord) =>
+      render(
+        <DayPopover
+          name="김도현"
+          date={r.date}
+          record={r}
+          loading={false}
+          error=""
+          sets={[]}
+          cellGlyph={null}
+          passMark={70}
+          dictationScope="wrongOnly"
+          today="2026-12-10"
+          position={{ left: 0, top: 0 }}
+          onClose={() => {}}
+        />,
+      );
+    const a = view(
+      record({
+        correct: true,
+        kind: "self",
+        date: "2026-11-30",
+        earlier: true,
+      }),
+    );
+    expect(a.container).toHaveTextContent(/먼저 .+ · 11-30/);
+    a.unmount();
+    expect(view(record(null)).container).not.toHaveTextContent("먼저");
+  });
+
+  it("옆 창 다시 들은 문장은 셋 · A4 는 넷 · 공백만인 한마디는 빈 칸(T21 · T22)", async () => {
+    const local = createLocalTeacherSource();
+    const report = await local.report(demoStudentId("김도현"), {
+      from: "2026-11-01",
+      to: "2026-11-30",
+    });
+    expect(report.replayed.length).toBeGreaterThan(4);
+    const { container } = render(
+      <ReportPaper
+        report={report}
+        sets={[]}
+        className="중2 화목반"
+        academy={null}
+        note={"  \n  "}
+        printedOn="2026-12-10"
+      />,
+    );
+    expect(container.querySelectorAll("[data-rule]")).toHaveLength(4);
+    expect(
+      [...container.querySelectorAll("b")].filter((b) =>
+        /^\d+회$/.test(b.textContent ?? ""),
+      ),
+    ).toHaveLength(4);
+    cleanup();
+    setup();
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await openCheck();
+    fireEvent.click(screen.getByRole("button", { name: "김도현" }));
+    const drawer = await screen.findByRole("dialog", { name: "김도현 리포트" });
+    await waitFor(() =>
+      expect(
+        within(drawer).getAllByRole("button", { name: "재생" }),
+      ).toHaveLength(3),
+    );
+  });
+
+  it("받아쓰기 없는 숙제의 검사표 — 합격률 칸이 없고 그 까닭을 적는다(T24)", async () => {
+    setup();
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    const row = screen.getByRole("cell", { name: /고1 토요반/ }).closest("tr")!;
+    fireEvent.click(within(row).getByRole("button", { name: "검사표" }));
+    const table = await screen.findByRole("table", { name: "검사표" });
+    const heads = within(table)
+      .getAllByRole("columnheader")
+      .map((h) => h.textContent);
+    expect(heads).toContain("수행률");
+    expect(heads).not.toContain("합격률");
+    expect(
+      screen.getByText(/받아쓰기가 없는 숙제라 합격률 칸이 없습니다/),
+    ).toBeInTheDocument();
+  });
+});
+
 describe("A4 숙제한 날 — 한 달 31칸 · 숙제 둘(검토 F3 · S5 · 큰 반 장면)", () => {
   it("한 줄은 24칸까지 — 넘으면 두 줄로 접고, 숙제가 둘이면 줄 앞에 숙제 이름 · 합격선 둘", async () => {
     const source = createLocalTeacherSource({ scene: "big" });
@@ -603,6 +972,19 @@ describe("그날 기록 작은 창 — 글(DayPopover)", () => {
         replays: 2,
         earlier: null,
       },
+      {
+        itemId: "i2",
+        setId: "x",
+        number: 4,
+        type: "place",
+        done: true,
+        firstChoice: 1,
+        laterChoices: [],
+        correct: true,
+        answer: 1,
+        replays: 0,
+        earlier: null,
+      },
     ],
     dictation: {
       wrong: 1,
@@ -657,7 +1039,7 @@ describe("그날 기록 작은 창 — 글(DayPopover)", () => {
   it("«전부» 받아쓰기는 끝낸 문항 수를 대상으로 적는다", () => {
     const { container } = pop(base, { dictationScope: "all" });
     expect(container.querySelector("p:last-of-type")).toHaveTextContent(
-      /^받아쓰기1문항 · 기본형/,
+      /^받아쓰기2문항 · 기본형/,
     );
   });
   it("늦은 칸 — 낸 날이 있으면 그날, 모르면 «기한 뒤에 냄»", () => {
@@ -910,8 +1292,26 @@ describe("회차 · 반 전체 A4", () => {
     expect(screen.getByRole("button", { name: "숙제 걸기" })).toBeDisabled();
   });
 
-  it("반 전체 A4 — 한 학생에 한 장 · 빈 칸 수", async () => {
-    setup();
+  it("반 전체 A4 — 한 학생에 한 장 · 빈 칸 수(서버 한마디 · 공백만이면 빈 칸)", async () => {
+    const local = createLocalTeacherSource();
+    // 서버에 적힌 한마디 — 윤채원은 글, 김도현은 공백만(검토 T16)
+    const notes: Record<string, string> = {
+      [demoStudentId("윤채원")]: "꾸준합니다.",
+      [demoStudentId("김도현")]: "   ",
+    };
+    const source = {
+      ...local,
+      report: async (
+        ...args: Parameters<typeof local.report>
+      ): Promise<StudentReport> => {
+        const r = await local.report(...args);
+        const text = notes[args[0]];
+        return text === undefined
+          ? r
+          : { ...r, note: { text, revision: 1, updatedAt: "2026-12-01" } };
+      },
+    };
+    render(<PracticeTeacher source={source} />);
     await screen.findByRole("heading", { name: "걸린 숙제 3개" });
     await openCheck("11월");
     fireEvent.click(screen.getByRole("button", { name: "반 전체 A4" }));
@@ -924,11 +1324,20 @@ describe("회차 · 반 전체 A4", () => {
       expect(strip.querySelectorAll("figure")).toHaveLength(12),
     );
     expect(dialog).toHaveTextContent(
-      "한마디를 쓰지 않은 12명은 줄 친 빈 칸으로 나갑니다. 쪽을 누르면 크게 봅니다.",
+      "한마디를 쓰지 않은 11명은 줄 친 빈 칸으로 나갑니다. 쪽을 누르면 크게 봅니다.",
     );
     expect(dialog).toHaveTextContent(
-      "12장 · A4 세로 · 기간 2026년 11월 · 한마디 있음 0명 · 빈 칸 12명",
+      "12장 · A4 세로 · 기간 2026년 11월 · 한마디 있음 1명 · 빈 칸 11명",
     );
+    const has = within(strip).getAllByText("한마디 있음");
+    expect(has.map((e) => e.parentElement!.textContent)).toEqual([
+      expect.stringContaining("윤채원"),
+    ]);
+    expect(
+      within(strip)
+        .getAllByText("한마디 빈 칸")
+        .some((e) => e.parentElement!.textContent!.includes("김도현")),
+    ).toBe(true);
 
     // 찍으면 창을 닫고, 인쇄 뿌리에 열두 장이 선다
     const print = vi.spyOn(window, "print").mockImplementation(() => {});

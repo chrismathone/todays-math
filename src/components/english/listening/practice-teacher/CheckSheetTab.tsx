@@ -8,12 +8,12 @@
 import { Fragment, useMemo, useRef, useState } from "react";
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import {
-  addDays,
   daysBetween,
   type CatalogSetSummary,
 } from "@/lib/english/listening/practice/homework";
 import {
   homeworkHeadline,
+  lateWindow,
   md,
   monthNumber,
   monthOf,
@@ -137,6 +137,16 @@ export function CheckSheetTab({
   const sheet = sheetQ.value;
   const now = nowQ.value;
   const error = sheetQ.error;
+  // 이번 달에 지난 숙제 날이 아직 없으면(달 첫날들) 띠는 지난달의 마지막 숙제 날로 — 늦게 낼 기한이 달을 넘는다(검토 F5)
+  const thisMonth = month === current ? sheet : now;
+  const lastMonth = previousMonth(current);
+  const needLast = !!thisMonth && thisMonth.lastDue === null;
+  const lastQ = useLoaded(
+    homeworkId && needLast && month !== lastMonth
+      ? `${homeworkId}|${lastMonth}`
+      : null,
+    (signal) => source.check(homeworkId!, lastMonth, signal),
+  );
   const open = pop && pop.sheetKey === sheetKey ? pop : null;
   const dayQ = useLoaded(
     open && homeworkId ? `${homeworkId}|${open.studentId}|${open.date}` : null,
@@ -152,13 +162,17 @@ export function CheckSheetTab({
     );
   if (!homework) return null;
 
-  const latest = month === current ? sheet : now;
+  const latest = needLast
+    ? month === lastMonth
+      ? sheet
+      : lastQ.value
+    : thisMonth;
   const lastDue = latest?.lastDue ?? null;
   const missed = (lastDue?.missedStudentIds ?? [])
     .map((id) => latest?.rows.find((r) => r.studentId === id))
     .filter((r): r is CheckRow => !!r);
-  const notYet = latest?.dates.includes(today)
-    ? latest.rows.filter(
+  const notYet = thisMonth?.dates.includes(today)
+    ? thisMonth.rows.filter(
         (r) => r.marks[today] === "open" || r.marks[today] === "partial",
       ).length
     : null;
@@ -281,8 +295,8 @@ export function CheckSheetTab({
             </button>
           ))}
           <span className={s.bannerEnd}>
-            {addDays(lastDue.date, 7) >= today
-              ? `${md(addDays(lastDue.date, 7))} 까지 늦게 낼 수 있음`
+            {lateWindow(lastDue.date, today).open
+              ? `${md(lateWindow(lastDue.date, today).until)} 까지 늦게 낼 수 있음`
               : "늦게 낼 기한이 지났음"}
             {notYet !== null ? ` · 오늘(${md(today)}) 아직 ${notYet}명` : ""}
           </span>
@@ -459,7 +473,7 @@ export function CheckGrid({
               key={row.studentId}
               className={lateRows.has(row.studentId) ? s.late : undefined}
             >
-              <td className={s.nm}>
+              <th scope="row" className={s.nm}>
                 {onName ? (
                   <button
                     type="button"
@@ -471,7 +485,7 @@ export function CheckGrid({
                 ) : (
                   row.name
                 )}
-              </td>
+              </th>
               {sheet.dates.map((date, i) => {
                 const mark = row.marks[date] ?? null;
                 const glyph: GlyphMark | null = mark
@@ -521,7 +535,9 @@ export function CheckGrid({
             </tr>
           ))}
           <tr className={s.sum}>
-            <td className={s.nm}>반 · 한 학생</td>
+            <th scope="row" className={s.nm}>
+              반 · 한 학생
+            </th>
             {sheet.dates.map((date, i) => (
               <Fragment key={date}>
                 {gapBefore(i) ? (

@@ -6,8 +6,7 @@
  * 🔴 운영에는 «처음 고른 답 · 다시 들음 · 낸 날» 길이 아직 없다 — 그 칸은 «—»로 보인다(teacher-ui.md §5).
  */
 import { useEffect, useRef } from "react";
-import { addDays } from "@/lib/english/listening/practice/homework";
-import { KIND_REPORT, mdw, roundLabel, typeLabel } from "./model";
+import { KIND_REPORT, lateWindow, mdw, roundLabel, typeLabel } from "./model";
 import {
   GLYPH,
   Icon,
@@ -100,10 +99,12 @@ export function DayPopover({
       return `늦게 함 — ${record.lateOn ? `${mdw(record.lateOn)}에 냄` : "기한 뒤에 냄"}`;
     if (glyph === "partial")
       return `일부 — ${record.items.length}문항 중 ${doneCount}문항`;
-    if (glyph === "missed")
-      return addDays(date, 7) >= today
-        ? `안 함 — ${mdw(addDays(date, 7))} 까지 늦게 낼 수 있음`
-        : `안 함 — 늦게 낼 기한(${mdw(addDays(date, 7))})이 지났습니다`;
+    if (glyph === "missed") {
+      const late = lateWindow(date, today);
+      return late.open
+        ? `안 함 — ${mdw(late.until)} 까지 늦게 낼 수 있음`
+        : `안 함 — 늦게 낼 기한(${mdw(late.until)})이 지났습니다`;
+    }
     if (glyph === "open") return "오늘 아직";
     return "다 함";
   })();

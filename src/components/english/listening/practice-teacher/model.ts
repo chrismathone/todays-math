@@ -354,6 +354,12 @@ export function dictationLine(
   };
 }
 
+/** 늦게 낼 수 있는 마지막 날 — 숙제 날 + 7일. 그날까지(그날 포함) 열려 있다(작은 창 · 띠가 같이 쓴다) */
+export function lateWindow(date: string, today: string) {
+  const until = addDays(date, 7);
+  return { until, open: until >= today };
+}
+
 /** 그 숙제가 지금(오늘) 걸려 있나 — 끝나지 않았고 취소하지 않았다 */
 export const homeworkLive = (
   h: { settings: HomeworkSettings; cancelledAt: string | null },

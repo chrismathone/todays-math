@@ -3,9 +3,9 @@
 /**
  * 새 숙제 폼(final-1 · «숙제에 쓰기»로 연 꼴 final-10). 왼쪽 카드 하나에 묶음 넷(대상 · 무엇을 · 언제 · 받아쓰기 · 합격),
  * 오른쪽 «이렇게 나갑니다»(첫 주 일정 · 숙제 수 · 구성). 첫 주는 서버와 같은 순수 함수(`homework.ts`)로 짠다.
- * 요청은 계약(`practiceHomeworkCreateSchema`)의 꼴 그대로 — 멱등 열쇠 `requestId` 는 폼을 열 때마다 하나.
+ * 요청은 계약(`practiceHomeworkCreateSchema`)의 꼴 그대로 — 멱등 열쇠 `requestId` 는 보내는 내용마다 하나(같은 내용 다시 보내기는 같은 열쇠).
  */
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { LISTENING_QUESTION_TYPE_LABELS } from "@/contracts/englishListeningMetadata.contract";
 import type {
   ListeningPracticeGrade,
@@ -115,7 +115,11 @@ export function HomeworkForm({
   onCreated: (result: HomeworkCreated) => void;
 }) {
   const id = useId();
-  const requestId = useMemo(() => newRequestId(), []);
+  /**
+   * 멱등 열쇠 — 같은 내용을 다시 보내면 같은 열쇠(응답만 잃은 첫 요청을 서버가 알아본다), 내용이 바뀌면 새 열쇠
+   * (안 그러면 서버가 처음 것을 돌려주고 바꾼 설정은 말없이 버려진다 — 검토 S4)
+   */
+  const sent = useRef<{ body: string; requestId: string } | null>(null);
   const pickRef = useRef<HTMLButtonElement>(null);
   const [picking, setPicking] = useState(false);
   const [target, setTarget] = useState<Target>(EMPTY_TARGET);
@@ -192,12 +196,16 @@ export function HomeworkForm({
     if (!ready || busy) return;
     setBusy(true);
     setError("");
-    const input: HomeworkCreateInput = {
-      requestId,
+    const payload = {
       classIds: target.classIds,
       studentIds: target.studentIds,
       settings,
     };
+    const body = JSON.stringify(payload);
+    const requestId =
+      sent.current?.body === body ? sent.current.requestId : newRequestId();
+    sent.current = { body, requestId };
+    const input: HomeworkCreateInput = { requestId, ...payload };
     try {
       onCreated(await source.createHomework(input));
     } catch (e) {

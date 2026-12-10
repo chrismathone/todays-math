@@ -67,6 +67,8 @@ export function RoundsTab({
   const scriptRef = useRef<HTMLButtonElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const wantPlay = useRef(false);
+  /** 마지막으로 누른 회차 — 늦게 온 앞 회차의 응답은 버린다(검토 S3) */
+  const opening = useRef<string | null>(null);
 
   const slot = (g: string, y: number, r: number, k: string) =>
     sets.find(
@@ -102,10 +104,12 @@ export function RoundsTab({
     setPosition(0);
     setError("");
     wantPlay.current = true;
+    opening.current = x.setId;
     try {
-      setFull(await source.previewSet(x.setId));
+      const set = await source.previewSet(x.setId);
+      if (opening.current === x.setId) setFull(set);
     } catch (e) {
-      setError(practiceErrorText(e));
+      if (opening.current === x.setId) setError(practiceErrorText(e));
     }
   }
   function pause() {
