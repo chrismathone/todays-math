@@ -7,6 +7,7 @@
  * 활용은 하루 둘: 섞어 오르기에 하나, 혼자 풀기에 하나 — 유형 넷은 날마다 돌아간다.
  * 시안: docs/design/mockups/stepwise-flow30-{wire-20261130,hifi-20261202}.html
  */
+import { KST_OFFSET_MS } from "@/lib/kstDate";
 import {
   buildAnswerItem,
   buildFindErrorItem,
@@ -111,7 +112,7 @@ export function dayWordKinds(day: number): { mixed: WordKind; solo: WordKind } {
 
 /** 한국 날짜로 센 날 번호. */
 export const dayNumber = (now: number) =>
-  Math.floor((now + 9 * 3600_000) / 86_400_000);
+  Math.floor((now + KST_OFFSET_MS) / 86_400_000);
 
 export interface FlowPos {
   segment: Segment;

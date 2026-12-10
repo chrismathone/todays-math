@@ -29,6 +29,13 @@ import type {
 } from "@/components/textbook/model";
 import type { TextbookConcept } from "@/contracts/textbookConcept.contract";
 import { TextbookStudioView } from "@/components/textbook/TextbookStudioView";
+import {
+  installDialogPolyfill,
+  openAdvanced,
+  openTextbookTool,
+} from "@/__tests__/helpers/textbookContentPicker";
+
+installDialogPolyfill();
 
 const book: BookSummary = {
   bookId: "book-1",
@@ -207,8 +214,26 @@ async function openStudio(
 ) {
   render(<TextbookStudioView api={client} audience={audience} />);
   fireEvent.click(await screen.findByRole("button", { name: "열기" }));
-  fireEvent.click(await screen.findByRole("button", { name: "세부 편집" }));
+  // 초안은 곧장 3단계 세부 편집이다(2026-12-10) — 발행본만 완성 보기의 «세부 편집»을 거친다
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("textbox", { name: "대사" }) ??
+        screen.queryByRole("button", { name: "세부 편집" }),
+    ).not.toBeNull(),
+  );
+  const enter = screen.queryByRole("button", { name: "세부 편집" });
+  if (enter) fireEvent.click(enter);
   expect(await screen.findByRole("textbox", { name: "대사" })).toBeVisible();
+}
+
+/** «더 보기» 메뉴에서 창을 연다(2026-12-10 — 검수 · 교재 설정 · 내보내기 · 배정 · 영상 · 다시 출제) */
+async function openSheet(name: string) {
+  fireEvent.click(screen.getByRole("button", { name: /^더 보기/ }));
+  const menu = screen.getByRole("group", { name: "더 보기" });
+  fireEvent.click(
+    within(menu).getByRole("button", { name: new RegExp(`^${name}`) }),
+  );
+  return screen.findByRole("dialog", { name });
 }
 
 function wireConcept(
@@ -283,6 +308,8 @@ describe("TextbookStudioView", () => {
     if (dialogue?.kind !== "dialogue") throw new Error("fixture");
     dialogue.turns[0]!.speakerId = "tb-portrait-student-f3";
     await openStudio(api({ getSection: vi.fn(async () => draft) }));
+    // 화자 · 자리 · 표정은 대사 줄의 «자리 · 표정»을 펴야 보인다(2026-12-10)
+    fireEvent.click(screen.getByRole("button", { name: "자리 · 표정" }));
     expect(screen.getByRole("combobox", { name: "화자" })).toBeDisabled();
     expect(screen.getByRole("option", { name: "유나" })).toBeInTheDocument();
     fireEvent.change(screen.getByRole("textbox", { name: "대사" }), {
@@ -290,7 +317,7 @@ describe("TextbookStudioView", () => {
     });
     expect(screen.getByRole("option", { name: "유나" })).toBeInTheDocument();
   });
-  it("opens a finished preview and creates PDF with one click using one reservation", async () => {
+  it("creates PDF with one click from the detail edit bar using one reservation, then locks the manuscript", async () => {
     const job = {
       jobId: "pdf-reservation",
       issues: [],
@@ -342,8 +369,11 @@ describe("TextbookStudioView", () => {
       "edition-1",
       "pdf-reservation",
     );
+    expect(client.reserve).toHaveBeenCalledOnce();
+    // 발행된 판본의 원고는 잠긴다 — 같은 3단계에 남아 읽기만 한다
+    expect(screen.getByRole("textbox", { name: "대사" })).toBeDisabled();
     expect(
-      screen.queryByRole("textbox", { name: "대사" }),
+      screen.queryByRole("button", { name: "PDF 만들기" }),
     ).not.toBeInTheDocument();
   });
 
@@ -413,6 +443,7 @@ describe("TextbookStudioView", () => {
   it("rejects a blank pick that returns to an earlier group", async () => {
     await openStudio(api());
     async function add(form: string, sectionKey: string, entryId: string) {
+      openAdvanced(await openTextbookTool("개념 백지"));
       fireEvent.change(screen.getByRole("textbox", { name: "소단원" }), {
         target: { value: sectionKey },
       });
@@ -433,7 +464,8 @@ describe("TextbookStudioView", () => {
     expect(screen.getByRole("button", { name: "이 구획 저장" })).toBeDisabled();
   });
 
-  it("shows a failed preflight and does not enable finalize", async () => {
+  it("shows a failed preflight in the review window and does not reserve or publish", async () => {
+    const reserve = vi.fn();
     const client = api({
       preflight: vi.fn(async () => ({
         ok: false as const,
@@ -441,16 +473,27 @@ describe("TextbookStudioView", () => {
           { severity: "error" as const, message: "필수 영상이 없습니다." },
         ],
       })),
+      reserve: reserve as unknown as TextbookStudioApi["reserve"],
     });
     await openStudio(client);
-    fireEvent.click(screen.getByRole("button", { name: "발행" }));
-    fireEvent.click(screen.getByRole("button", { name: "발행 전 확인" }));
+    // 발행 · 예약 · 확정 판은 없다 — 점검은 «더 보기 › 검수» 창에서(2026-12-10)
+    const review = await openSheet("검수");
+    fireEvent.click(within(review).getByRole("button", { name: "사전 점검" }));
     expect(
-      await screen.findByText("발행 전 확인에서 막혔습니다."),
+      await within(review).findByText("발행 전 확인에서 막혔습니다."),
     ).toBeVisible();
-    expect(screen.getByText("필수 영상이 없습니다.")).toBeVisible();
-    expect(screen.getByRole("button", { name: "확정" })).toBeDisabled();
+    expect(within(review).getByText("필수 영상이 없습니다.")).toBeVisible();
+    expect(reserve).not.toHaveBeenCalled();
     expect(screen.queryByText("발행됨")).not.toBeInTheDocument();
+    // 메뉴의 «검수»에 걸린 수가 붙는다
+    fireEvent.click(within(review).getByRole("button", { name: "닫기" }));
+    fireEvent.click(screen.getByRole("button", { name: /^더 보기/ }));
+    expect(
+      within(screen.getByRole("group", { name: "더 보기" })).getByRole(
+        "button",
+        { name: /^검수/ },
+      ),
+    ).toHaveTextContent("1건");
   });
 
   it("does not show the answer on the student page or to a student audience", async () => {
@@ -517,6 +560,7 @@ describe("TextbookStudioView", () => {
       aggregateRevision: 12,
     }));
     await openStudio(api({ saveConcept, saveSection }));
+    openAdvanced(await openTextbookTool("개념 원고"));
     fireEvent.change(screen.getByRole("textbox", { name: "개념 키" }), {
       target: { value: "common-denominator" },
     });
@@ -535,6 +579,7 @@ describe("TextbookStudioView", () => {
       "aria-pressed",
       "true",
     );
+    openAdvanced(await openTextbookTool("개념 백지"));
     fireEvent.change(screen.getByRole("textbox", { name: "소단원" }), {
       target: { value: "초5::약분::통분" },
     });
@@ -546,12 +591,14 @@ describe("TextbookStudioView", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "항목 추가" }));
     fireEvent.click(screen.getByRole("button", { name: "e5-1 확인 요청" }));
+    await openTextbookTool("개념 원고");
     fireEvent.click(screen.getByRole("button", { name: "개념 저장" }));
     expect(await screen.findByText("개념을 저장했습니다.")).toBeVisible();
     expect(saveConcept).toHaveBeenCalledOnce();
     expect(saveConcept).toHaveBeenCalledWith(
       expect.objectContaining({ links: [], confirmLinkIds: [] }),
     );
+    await openTextbookTool("개념 백지");
     expect(screen.getByText(/e5-1 · 확인/)).toBeVisible();
     expect(saveSection).toHaveBeenCalledOnce();
     expect(saveSection).toHaveBeenCalledWith(
@@ -570,61 +617,84 @@ describe("TextbookStudioView", () => {
     );
   });
 
-  it("reorders the outline with the structure revision and restores it after 409", async () => {
-    const patchEdition = vi.fn(
-      async (input: {
-        expectedRevision: number;
-        source: NonNullable<EditionDetail["structureSource"]>;
-      }) => {
-        expect(input.expectedRevision).toBe(3);
-        return {
-          ...edition,
-          structureSource: input.source,
-          units: input.source.outline.map((unit) => ({
-            unitKey: unit.unitKey,
-            title: unit.title,
-            sections: unit.sections.map((row) => ({
-              sectionId: row.id,
-              title: row.title,
-              status: "saved" as const,
-              parity: "continue" as const,
-            })),
-          })),
-        };
-      },
-    );
-    await openStudio(api({ patchEdition }));
-    fireEvent.click(screen.getByRole("button", { name: "대화 아래로" }));
-    expect(await screen.findByText("목차를 저장했습니다.")).toBeVisible();
-    expect(
-      patchEdition.mock.calls[0]?.[0].source.outline[0]?.sections.map(
-        (row) => row.id,
-      ),
-    ).toEqual(["section-2", "section-1"]);
-    const practice = screen.getByRole("button", { name: "연습 아래로" });
-    const dialogue = screen.getByRole("button", { name: "대화 아래로" });
-    expect(
-      practice.compareDocumentPosition(dialogue) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-  });
-
-  it("restores the outline when the structure save conflicts", async () => {
+  it("keeps the outline order fixed in detail edit — the order was set in step 2", async () => {
+    // 세부 편집에는 위로 · 아래로 단추도 끌기도 없다(원장님 2026-12-10 — 순서는 2단계에서만)
+    const patchEdition = vi.fn();
     await openStudio(
       api({
-        patchEdition: vi.fn(async () => {
-          throw new TextbookRequestError("다른 저장", 409);
-        }),
+        patchEdition:
+          patchEdition as unknown as TextbookStudioApi["patchEdition"],
       }),
     );
-    fireEvent.click(screen.getByRole("button", { name: "대화 아래로" }));
-    expect(await screen.findByText("다른 저장")).toBeVisible();
-    const dialogue = screen.getByRole("button", { name: "대화 아래로" });
-    const practice = screen.getByRole("button", { name: "연습 아래로" });
+    expect(screen.queryByRole("button", { name: /위로|아래로/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "구획 고르기" }));
+    const picker = await screen.findByRole("dialog", { name: "구획 고르기" });
     expect(
-      dialogue.compareDocumentPosition(practice) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+      within(picker)
+        .getAllByRole("radio")
+        .map((radio) => radio.getAttribute("aria-label")),
+    ).toEqual(["대화", "연습"]);
+    expect(
+      within(picker).queryByRole("button", { name: /위로|아래로/ }),
+    ).toBeNull();
+    expect(picker.querySelector("[draggable='true']")).toBeNull();
+    expect(
+      within(picker).getByText(
+        "순서는 2단계(구성 확인)에서 정했습니다. 여기서는 고칠 구획만 고릅니다.",
+      ),
+    ).toBeVisible();
+    expect(patchEdition).not.toHaveBeenCalled();
+  });
+
+  it("renames the edition with the structure revision and keeps the typed title after 409", async () => {
+    // 세부 편집이 판본 구조를 저장하는 일은 아래 바의 «제목 바꾸기» 하나다(2026-12-10)
+    const patchEdition = vi
+      .fn()
+      .mockImplementationOnce(async () => {
+        throw new TextbookRequestError("다른 저장", 409);
+      })
+      .mockImplementationOnce(
+        async (input: {
+          expectedRevision: number;
+          source: NonNullable<EditionDetail["structureSource"]>;
+        }) => ({
+          ...edition,
+          title: input.source.config.title,
+          structureSource: input.source,
+        }),
+      );
+    await openStudio(api({ patchEdition }));
+    const bar = screen.getByRole("group", { name: "교재 만들기 진행" });
+    fireEvent.click(within(bar).getByRole("button", { name: "제목 바꾸기" }));
+    const dialog = await screen.findByRole("dialog", { name: "제목 바꾸기" });
+    fireEvent.change(
+      within(dialog).getByRole("textbox", { name: "교재 제목" }),
+      {
+        target: { value: "분수 교재" },
+      },
+    );
+    fireEvent.click(within(dialog).getByRole("button", { name: "저장" }));
+    expect(await screen.findByText("다른 저장")).toBeVisible();
+    expect(patchEdition.mock.calls[0]?.[0].expectedRevision).toBe(3);
+    // 충돌하면 화면의 제목은 그대로 · 고쳐 쓴 제목은 창에 남는다
+    expect(within(bar).getByText(edition.title)).toBeVisible();
+    expect(
+      within(screen.getByRole("dialog", { name: "제목 바꾸기" })).getByRole(
+        "textbox",
+        { name: "교재 제목" },
+      ),
+    ).toHaveValue("분수 교재");
+    fireEvent.click(
+      within(screen.getByRole("dialog", { name: "제목 바꾸기" })).getByRole(
+        "button",
+        { name: "저장" },
+      ),
+    );
+    expect(await screen.findByText("제목을 바꿨습니다.")).toBeVisible();
+    expect(within(bar).getByText("분수 교재")).toBeVisible();
+    expect(patchEdition.mock.calls[1]?.[0].source.config.title).toBe(
+      "분수 교재",
+    );
   });
 
   it("captures with the aggregate revision and keeps an unsaved sentence", async () => {
@@ -668,6 +738,7 @@ describe("TextbookStudioView", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "대사" }), {
       target: { value: "고친 문장" },
     });
+    await openTextbookTool("문항");
     fireEvent.click(screen.getByRole("button", { name: "문제에서 가져오기" }));
     fireEvent.click(
       await screen.findByRole("checkbox", { name: "E51402-K7M2" }),
@@ -689,6 +760,8 @@ describe("TextbookStudioView", () => {
   it("saves an explicit student solution policy with the structure revision", async () => {
     const patchEdition = vi.fn(async () => edition);
     await openStudio(api({ patchEdition }));
+    // 교재 설정은 «더 보기 › 교재 설정» 창에 있다(2026-12-10)
+    await openSheet("교재 설정");
     fireEvent.change(
       within(screen.getByRole("form", { name: "교재 설정" })).getByRole(
         "combobox",
@@ -696,7 +769,13 @@ describe("TextbookStudioView", () => {
       ),
       { target: { value: "assigned" } },
     );
-    fireEvent.click(screen.getByRole("button", { name: "설정 저장" }));
+    // 저장은 창 머리의 [저장] — 폼을 보낸다(검토 2026-12-10 F2)
+    fireEvent.click(
+      within(screen.getByRole("dialog", { name: "교재 설정" })).getByRole(
+        "button",
+        { name: "저장" },
+      ),
+    );
     expect(await screen.findByText("설정을 저장했습니다.")).toBeVisible();
     expect(patchEdition).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -726,15 +805,17 @@ describe("TextbookStudioView", () => {
     const updateVideo = vi.fn(async () => {
       throw new TextbookRequestError("영상을 찾지 못했습니다.", 404);
     });
+    // 영상은 발행 뒤의 일이다 — «더 보기 › 영상»(2026-12-10)
     await openStudio(
       api({
+        openEdition: vi.fn(async () => publishedEdition()),
         listVideos: vi.fn(async () => [row]),
         listVideoChoices: vi.fn(async () => []),
         readPreviewMaterial: vi.fn(async () => videoMaterial()),
         updateVideo,
       }),
     );
-    fireEvent.click(screen.getByRole("button", { name: "영상" }));
+    await openSheet("영상");
     expect(await screen.findByText(/예제 영상 · 초안/)).toBeVisible();
     // 내용을 보기 전에는 게시를 보낼 수 없다
     expect(screen.getByRole("button", { name: "게시" })).toBeDisabled();
@@ -783,6 +864,7 @@ describe("TextbookStudioView", () => {
         linkItem,
       }),
     );
+    await openTextbookTool("문항");
     fireEvent.click(screen.getByRole("button", { name: "연결" }));
     expect(await screen.findByRole("option", { name: "E56-1" })).toBeVisible();
     expect(readItemDetail).toHaveBeenCalledWith("edition-1", "item-1");
@@ -839,6 +921,7 @@ describe("TextbookStudioView", () => {
         listUnits: vi.fn(async () => [{ id: unitId, label: "초5 분수 통분" }]),
       }),
     );
+    await openTextbookTool("문항");
     fireEvent.click(screen.getByRole("button", { name: "등록" }));
     expect(
       await screen.findByRole("option", { name: "초5 분수 통분" }),
@@ -889,6 +972,7 @@ describe("TextbookStudioView", () => {
         ]),
       }),
     );
+    await openTextbookTool("문항");
     fireEvent.click(screen.getByRole("button", { name: "등록" }));
     expect(
       await screen.findByRole("option", { name: "초5 분수 통분" }),
@@ -922,6 +1006,7 @@ describe("TextbookStudioView", () => {
         linkItem,
       }),
     );
+    await openTextbookTool("문항");
     fireEvent.click(screen.getByRole("button", { name: "연결" }));
     expect(
       await screen.findByText("연결할 은행 문항이 없습니다."),
@@ -940,12 +1025,12 @@ describe("TextbookStudioView", () => {
         initialEditionId="00000000-0000-4000-8000-0000000000aa"
       />,
     );
-    fireEvent.click(await screen.findByRole("button", { name: "세부 편집" }));
+    // 주소로 연 초안도 곧장 세부 편집이다(2026-12-10)
     expect(await screen.findByRole("textbox", { name: "대사" })).toBeVisible();
     expect(client.openEdition).toHaveBeenCalledWith(
       "00000000-0000-4000-8000-0000000000aa",
     );
-    fireEvent.click(screen.getByRole("button", { name: "목록" }));
+    fireEvent.click(screen.getByRole("button", { name: "교재 목록" }));
     expect(await screen.findByRole("button", { name: "열기" })).toBeVisible();
     expect(client.openEdition).toHaveBeenCalledOnce();
   });
@@ -966,7 +1051,6 @@ describe("TextbookStudioView", () => {
         initialEditionId="00000000-0000-4000-8000-0000000000aa"
       />,
     );
-    fireEvent.click(await screen.findByRole("button", { name: "세부 편집" }));
     const sentence = await screen.findByRole("textbox", { name: "대사" });
     fireEvent.change(sentence, { target: { value: "고친 문장" } });
     rerender(<TextbookStudioView api={client} initialEditionId={nextId} />);
@@ -1019,6 +1103,7 @@ describe("TextbookStudioView", () => {
         patchEdition,
       }),
     );
+    await openTextbookTool("개념 준비 강의");
     fireEvent.click(screen.getByRole("button", { name: "강의 찾기" }));
     expect(
       await screen.findByRole("option", { name: "통분 강의" }),
@@ -1093,6 +1178,7 @@ describe("TextbookStudioView", () => {
         listStudents: vi.fn(async () => [{ id: studentId, label: "김민서" }]),
       }),
     );
+    await openTextbookTool("종이 활동 기록");
     const form = screen.getByRole("form", { name: "종이 활동" });
     expect(
       await within(form).findByRole("option", { name: "김민서" }),
@@ -1134,7 +1220,7 @@ describe("TextbookStudioView", () => {
         createAssignment,
       }),
     );
-    fireEvent.click(screen.getByRole("button", { name: "배정" }));
+    await openSheet("배정");
     const panel = await screen.findByRole("region", { name: "배정" });
     expect(
       await within(panel).findByRole("option", { name: "월수반 · 초5" }),
@@ -1226,7 +1312,7 @@ describe("TextbookStudioView", () => {
         reissue,
       }),
     );
-    fireEvent.click(screen.getByRole("button", { name: "다시 출제" }));
+    await openSheet("다시 출제");
     const panel = await screen.findByRole("region", { name: "다시 출제" });
     expect(
       await within(panel).findByRole("option", { name: "월수반 · 초5" }),
@@ -1343,6 +1429,7 @@ describe("TextbookStudioView", () => {
         patchEdition,
       }),
     );
+    await openSheet("교재 설정");
     const form = screen.getByRole("form", { name: "교재 설정" });
     fireEvent.change(within(form).getByRole("combobox", { name: "표지" }), {
       target: { value: "included" },
@@ -1353,7 +1440,12 @@ describe("TextbookStudioView", () => {
         target: { value: "3" },
       },
     );
-    fireEvent.click(screen.getByRole("button", { name: "설정 저장" }));
+    fireEvent.click(
+      within(screen.getByRole("dialog", { name: "교재 설정" })).getByRole(
+        "button",
+        { name: "저장" },
+      ),
+    );
     expect(await screen.findByText("설정을 저장했습니다.")).toBeVisible();
     expect(patchEdition).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -1441,13 +1533,32 @@ describe("TextbookStudioView", () => {
       }),
     );
     expect(screen.getByRole("button", { name: "이 구획 저장" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "설정 저장" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "대화 위로" })).toBeDisabled();
+    // 구획 순서는 세부 편집에서 바꾸지 않는다 — 움직임 단추 자체가 없다(2026-12-10)
+    expect(screen.queryByRole("button", { name: /위로|아래로/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "이 구획 빼기" })).toBeNull();
+    // 개념 원고 창은 발행본에서도 열린다 — 고치는 칸은 잠기고, 정의 불러오기는 눌린다
+    const conceptTool = await openTextbookTool("개념 원고");
     expect(screen.getByRole("button", { name: "정의 불러오기" })).toBeEnabled();
-    expect(screen.getByRole("button", { name: "내보내기" })).toBeEnabled();
-    expect(screen.getByRole("button", { name: "다시 출제" })).toBeEnabled();
-    fireEvent.click(screen.getByRole("button", { name: "발행" }));
-    expect(screen.getByRole("button", { name: "발행 전 확인" })).toBeDisabled();
+    // 창은 모달이다 — 실제 화면처럼 닫은 뒤에 다른 단추를 누른다(창 안에서 본 알림은 닫을 때 걷힌다 · 2차 검토 N1)
+    fireEvent.click(within(conceptTool).getByRole("button", { name: "닫기" }));
+    // «더 보기» — 내보내기 · 다시 출제는 열리고, 설정 저장 · 사전 점검은 잠긴다
+    fireEvent.click(screen.getByRole("button", { name: /^더 보기/ }));
+    const menu = screen.getByRole("group", { name: "더 보기" });
+    expect(
+      within(menu).getByRole("button", { name: "내보내기" }),
+    ).toBeEnabled();
+    expect(
+      within(menu).getByRole("button", { name: "다시 출제" }),
+    ).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: /^더 보기/ }));
+    const config = await openSheet("교재 설정");
+    expect(within(config).getByRole("button", { name: "저장" })).toBeDisabled();
+    fireEvent.click(within(config).getByRole("button", { name: "취소" }));
+    const review = await openSheet("검수");
+    expect(
+      within(review).queryByRole("button", { name: "사전 점검" }),
+    ).toBeNull();
+    fireEvent.click(within(review).getByRole("button", { name: "닫기" }));
     fireEvent.click(screen.getByRole("button", { name: "새 초안" }));
     expect(await screen.findByText("새 초안을 만들었습니다.")).toBeVisible();
     expect(createEdition).toHaveBeenCalledWith(
@@ -1528,16 +1639,22 @@ describe("TextbookStudioView", () => {
           saveSection,
         }),
       );
-      expect(screen.getByRole("button", { name: "대화저장됨" })).toBeVisible();
+      // 구획 목록 대신 «고치는 구획» 한 줄과 원고 머리의 저장 상태(2026-12-10)
+      const current = screen.getByRole("group", { name: "고치는 구획" });
+      // 바뀐 것이 없으면 «바뀐 것 없음»(시안 H1 — 검토 2026-12-10 S2)
+      expect(screen.getByText("바뀐 것 없음")).toBeVisible();
+      expect(within(current).queryByText("저장 전")).toBeNull();
       if (changed === "concept") {
+        await openTextbookTool("개념 원고");
         fireEvent.change(screen.getByRole("textbox", { name: "예" }), {
           target: { value: "임시표식" },
         });
       } else {
+        await openTextbookTool("개념 백지");
         fireEvent.click(screen.getByRole("button", { name: "거절" }));
       }
-      expect(screen.getByRole("button", { name: "대화저장 전" })).toBeVisible();
-      fireEvent.click(screen.getByRole("button", { name: "목록" }));
+      expect(within(current).getByText("저장 전")).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "교재 목록" }));
       expect(screen.getByText("저장하지 않은 수정이 있습니다.")).toBeVisible();
       expect(screen.getByRole("textbox", { name: "대사" })).toBeVisible();
       expect(saveConcept).not.toHaveBeenCalled();
@@ -1545,11 +1662,12 @@ describe("TextbookStudioView", () => {
       expect(
         screen.queryByText("저장하지 않은 수정이 있습니다."),
       ).not.toBeInTheDocument();
+      await openTextbookTool("개념 원고");
       expect(screen.getByRole("textbox", { name: "예" })).toHaveValue(
         changed === "concept" ? "임시표식" : "기존 예",
       );
       expect(saveConcept).not.toHaveBeenCalled();
-      fireEvent.click(screen.getByRole("button", { name: "목록" }));
+      fireEvent.click(screen.getByRole("button", { name: "교재 목록" }));
       fireEvent.click(screen.getByRole("button", { name: "저장 후 이동" }));
       expect(await screen.findByRole("button", { name: "열기" })).toBeVisible();
       expect(saveConcept).toHaveBeenCalledWith(
@@ -1642,13 +1760,19 @@ describe("TextbookStudioView", () => {
       });
       await openStudio(client);
       expect(placed.picks).toEqual([]);
-      const existing = screen.getByRole("list", { name: "기존 개념백지 연결" });
+      // 기존 연결 목록은 «개념 백지» 창 안에 있다 — 다른 창을 다녀오면 다시 연다
+      const existingList = async () => {
+        await openTextbookTool("개념 백지");
+        return screen.getByRole("list", { name: "기존 개념백지 연결" });
+      };
+      let existing = await existingList();
       expect(within(existing).getByText(/m1-01-02-c3 · 확인/)).toBeVisible();
       fireEvent.click(
         within(existing).getByRole("button", { name: "m1-01-02-c3 확인 요청" }),
       );
       const hasPick = mode === "shadow-reject" || mode === "new-body";
       if (hasPick) {
+        openAdvanced(await openTextbookTool("개념 백지"));
         fireEvent.change(screen.getByRole("textbox", { name: "소단원" }), {
           target: { value: reference.blankSectionKey },
         });
@@ -1663,10 +1787,12 @@ describe("TextbookStudioView", () => {
         );
       }
       if (mode !== "confirmation" && mode !== "shadow-reject") {
+        await openTextbookTool("개념 원고");
         fireEvent.change(screen.getByRole("textbox", { name: "예" }), {
           target: { value: "수정된 예" },
         });
         if (!hasPick) {
+          existing = await existingList();
           expect(
             within(existing).getByText(/본문 변경 · 재확인 필요/),
           ).toBeVisible();
@@ -1677,16 +1803,18 @@ describe("TextbookStudioView", () => {
           );
         }
       }
-      fireEvent.click(screen.getByRole("button", { name: "목록" }));
+      fireEvent.click(screen.getByRole("button", { name: "교재 목록" }));
       expect(screen.getByText("저장하지 않은 수정이 있습니다.")).toBeVisible();
       fireEvent.click(screen.getByRole("button", { name: "저장 후 이동" }));
       if (mode === "conflict") {
         expect(await screen.findByText("다른 곳에서 수정됨")).toBeVisible();
+        existing = await existingList();
         expect(
           within(existing).getByRole("button", {
             name: "m1-01-02-c3 확인 취소",
           }),
         ).toBeVisible();
+        await openTextbookTool("개념 원고");
         expect(screen.getByRole("textbox", { name: "예" })).toHaveValue(
           "수정된 예",
         );

@@ -296,15 +296,40 @@ afterAll(() =>
   }),
 );
 
-/** 완성 보기를 연다 — 미리보기 카드에 표지가 조판돼 올라올 때까지. */
+/**
+ * 책 전체 띠를 연다 — 미리보기 카드에 표지가 조판돼 올라올 때까지.
+ * 초안은 곧장 세부 편집으로 열리고(2026-12-10) 책 전체 띠는 머리의 «책 전체 보기» 창에 있다.
+ * 발행본은 완성 보기가 곧 책 전체 띠다.
+ */
 async function openPreview(client: TextbookStudioApi) {
   render(<TextbookStudioView api={client} />);
   fireEvent.click(await screen.findByRole("button", { name: "열기" }));
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("group", { name: "고치는 구획" }) ??
+        screen.queryByRole("region", { name: "미리보기" }),
+    ).not.toBeNull(),
+  );
+  if (screen.queryByRole("group", { name: "고치는 구획" }))
+    await openWholeBook();
   const preview = await screen.findByRole("region", { name: "미리보기" });
   await waitFor(() =>
     expect(preview.querySelector(".tb-cover")).not.toBeNull(),
   );
   return preview;
+}
+
+/** 세부 편집 머리의 «책 전체 보기» 창 */
+async function openWholeBook() {
+  fireEvent.click(screen.getByRole("button", { name: "책 전체 보기" }));
+  return screen.findByRole("dialog", { name: "책 전체 보기" });
+}
+
+/** «구획 고르기» 창에서 구획을 고른다 — 세부 편집의 구획 옮기기(2026-12-10 — 쪽 넘김 · 왼쪽 목차 대신) */
+function pickSection(name: string) {
+  fireEvent.click(screen.getByRole("button", { name: "구획 고르기" }));
+  const dialog = screen.getByRole("dialog", { name: "구획 고르기" });
+  fireEvent.click(within(dialog).getByRole("radio", { name }));
 }
 
 /** 띠가 교재 전체를 다 조판할 때까지 — 안내 줄이 «조판 n/m 구획» 에서 «N쪽» 으로 바뀐다. */
@@ -368,7 +393,13 @@ describe("textbook preview page and section navigation", () => {
       1,
       expect.any(AbortSignal),
     );
-    fireEvent.click(screen.getByRole("button", { name: "교사용" }));
+    // 별책 판에도 같은 지면 종류 단추가 있다 — 창 안의 것을 누른다
+    fireEvent.click(
+      within(screen.getByRole("dialog", { name: "책 전체 보기" })).getByRole(
+        "button",
+        { name: "교사용" },
+      ),
+    );
     await waitFor(() =>
       expect(
         screen
@@ -393,7 +424,8 @@ describe("textbook preview page and section navigation", () => {
       "학습 안내",
       "학습 계획",
       "질문 기록",
-      "수와 식",
+      // 단원 도입은 «… · 단원 도입»(검토 2026-12-10 S7)
+      "수와 식 · 단원 도입",
       "유리수와 소수 · 개념 대화",
       "유리수와 소수 · 준비 학습",
       "유리수와 소수 · 오류 점검",
@@ -419,6 +451,9 @@ describe("textbook preview page and section navigation", () => {
     const labels = simpleSectionLabels(edition, sections[0]!);
     expect([...labels.values()]).toEqual(expected);
     await wholeBook(preview);
+    // 세부 편집은 앞붙이 다음의 첫 본문 구획(대단원 여는 쪽)에서 열린다 — 창의 띠도 그 구획에서 시작한다
+    expect(where(preview)).toBe("1. 수와 식 › 수와 식 · 단원 도입");
+    scrollToTextbookSection("표지 · 목차");
     expect(where(preview)).toBe("교재 사용 안내 › 표지 · 목차");
     scrollToTextbookSection("유리수와 소수 · 자유 개념 백지");
     expect(where(preview)).toBe("1. 수와 식 › 유리수와 소수 · 자유 개념 백지");
@@ -574,7 +609,11 @@ describe("textbook preview page and section navigation", () => {
       within(dialog).getByText(`${at + 1} / ${items.length}쪽`),
     ).toBeVisible();
     fireEvent.click(within(dialog).getByRole("button", { name: "닫기" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "지면 확대 보기" })).toBeNull();
+    // 확대를 닫으면 책 전체 보기 창으로 돌아온다
+    expect(
+      screen.getByRole("dialog", { name: "책 전체 보기" }),
+    ).toBeInTheDocument();
   });
 
   it("opens the editor on the section seen in the strip", async () => {
@@ -586,8 +625,15 @@ describe("textbook preview page and section navigation", () => {
     expect(where(preview)).toBe("평면도형 › 다음 단원");
     scrollToTextbookSection("유형 연습");
     expect(where(preview)).toBe("덧셈과 뺄셈 › 유형 연습");
-    fireEvent.click(screen.getByRole("button", { name: "세부 편집" }));
+    // 쪽 아래 구획 이름이 단추다 — 누르면 창을 닫고 그 구획을 고친다
+    fireEvent.click(
+      within(strip(preview)).getAllByRole("button", { name: "유형 연습" })[0]!,
+    );
     expect(await screen.findByDisplayValue("유형 연습 본문 1")).toBeVisible();
+    expect(screen.queryByRole("dialog", { name: "책 전체 보기" })).toBeNull();
+    expect(
+      screen.getByRole("group", { name: "고치는 구획" }),
+    ).toHaveTextContent("유형 연습");
   });
 
   it("switches the whole strip between student and teacher paper", async () => {
@@ -620,40 +666,40 @@ describe("textbook preview page and section navigation", () => {
 
   it("keeps the unsaved-edit guard and backward destination in the editor", async () => {
     const { client } = fixture();
-    const preview = await openPreview(client);
-    await wholeBook(preview);
-    scrollToTextbookSection("유형 연습");
-    await waitFor(() => expect(where(preview)).toBe("덧셈과 뺄셈 › 유형 연습"));
-    fireEvent.click(screen.getByRole("button", { name: "세부 편집" }));
+    render(<TextbookStudioView api={client} />);
+    fireEvent.click(await screen.findByRole("button", { name: "열기" }));
+    await screen.findByDisplayValue("학습 안내 본문 1");
+    pickSection("유형 연습");
     await screen.findByDisplayValue("유형 연습 본문 1");
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "이전 쪽" })).toBeEnabled(),
-    );
     fireEvent.change(screen.getAllByRole("textbox", { name: "본문" })[0]!, {
       target: { value: "수정한 유형 연습" },
     });
     const before = vi.mocked(client.getSection).mock.calls.length;
-    fireEvent.click(screen.getByRole("button", { name: "이전 쪽" }));
+    // 앞 구획으로 — 고친 것이 있으면 먼저 묻는다
+    pickSection("학습 안내");
     expect(
       await screen.findByRole("button", { name: "버리고 이동" }),
     ).toBeVisible();
     expect(client.getSection).toHaveBeenCalledTimes(before);
     fireEvent.click(screen.getByRole("button", { name: "버리고 이동" }));
+    expect(await screen.findByDisplayValue("학습 안내 본문 1")).toBeVisible();
+    // 그 구획의 지면은 쪽을 다 보인다 — 마지막 쪽까지
     expect(
-      await within(screen.getByRole("region", { name: "미리보기" })).findByText(
-        "학습 안내 본문 3",
-      ),
+      await within(
+        await screen.findByRole("region", { name: "이 구획 지면" }),
+      ).findByText("학습 안내 본문 3"),
     ).toBeVisible();
   });
 
-  it("draws unsaved edits in the strip and guards opening the editor on another section from the complete preview", async () => {
+  it("draws unsaved edits in the strip and guards opening the editor on another section from the whole-book window", async () => {
     const { client } = fixture();
-    await openPreview(client);
-    fireEvent.click(screen.getByRole("button", { name: "세부 편집" }));
+    render(<TextbookStudioView api={client} />);
+    fireEvent.click(await screen.findByRole("button", { name: "열기" }));
+    await screen.findByDisplayValue("학습 안내 본문 1");
     fireEvent.change(screen.getAllByRole("textbox", { name: "본문" })[0]!, {
       target: { value: "아직 저장하지 않은 본문" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "완성 교재 보기" }));
+    await openWholeBook();
     const preview = screen.getByRole("region", { name: "미리보기" });
     await wholeBook(preview);
     // 띠의 그 구획은 저장본이 아니라 지금 원고다.
@@ -661,7 +707,9 @@ describe("textbook preview page and section navigation", () => {
       within(strip(preview)).getByText("아직 저장하지 않은 본문"),
     ).toBeVisible();
     scrollToTextbookSection("유형 연습");
-    fireEvent.click(screen.getByRole("button", { name: "세부 편집" }));
+    fireEvent.click(
+      within(strip(preview)).getAllByRole("button", { name: "유형 연습" })[0]!,
+    );
     expect(
       await screen.findByText("저장하지 않은 수정이 있습니다."),
     ).toBeVisible();
@@ -671,15 +719,12 @@ describe("textbook preview page and section navigation", () => {
     );
   });
 
-  it("disables both turn controls in the editor while the next section loads, preventing duplicate requests", async () => {
+  it("does not start another section read while the picked section loads, preventing duplicate requests", async () => {
+    // 쪽 넘김 단추는 세부 편집에 없다(2026-12-10) — 구획은 «구획 고르기» 창으로 옮긴다
     const { client, sections } = fixture();
-    const complete = await openPreview(client);
-    await wholeBook(complete);
-    fireEvent.click(screen.getByRole("button", { name: "세부 편집" }));
-    const preview = screen.getByRole("region", { name: "미리보기" });
-    await waitFor(() =>
-      expect(preview.querySelector(".tb-cover")).not.toBeNull(),
-    );
+    render(<TextbookStudioView api={client} />);
+    fireEvent.click(await screen.findByRole("button", { name: "열기" }));
+    await screen.findByDisplayValue("학습 안내 본문 1");
     let completeSection: (section: SectionDetail) => void = () => {
       throw new Error("missing resolver");
     };
@@ -688,21 +733,20 @@ describe("textbook preview page and section navigation", () => {
     });
     vi.mocked(client.getSection).mockImplementationOnce(() => delayed);
     const before = vi.mocked(client.getSection).mock.calls.length;
-    const next = within(preview).getByRole("button", { name: "다음 쪽" });
-    const previous = within(preview).getByRole("button", { name: "이전 쪽" });
-    fireEvent.click(next);
-    await within(preview).findByText("학습 안내 본문 1");
-    fireEvent.click(next);
-    await within(preview).findByText("학습 안내 본문 3");
-    fireEvent.click(next);
-    expect(next).toBeDisabled();
-    expect(previous).toBeDisabled();
-    fireEvent.click(next);
-    fireEvent.click(previous);
+    pickSection("유형 연습");
+    await waitFor(() =>
+      expect(client.getSection).toHaveBeenCalledTimes(before + 1),
+    );
+    // 읽는 동안 다시 고르면 — 새 읽기를 시작하지 않고 끝난 뒤 다시 누르라고 알린다
+    pickSection("다음 단원");
+    expect(
+      await screen.findByText("처리 중입니다. 끝난 뒤 다시 눌러 주세요."),
+    ).toBeVisible();
     expect(client.getSection).toHaveBeenCalledTimes(before + 1);
     completeSection(sections[1]!);
-    expect(await within(preview).findByText("유형 연습 본문 1")).toBeVisible();
-    expect(next).toBeEnabled();
-    expect(previous).toBeEnabled();
+    expect(await screen.findByDisplayValue("유형 연습 본문 1")).toBeVisible();
+    expect(
+      screen.getByRole("group", { name: "고치는 구획" }),
+    ).toHaveTextContent("유형 연습");
   });
 });

@@ -41,6 +41,11 @@ import { buildSectionPreview } from "@/components/textbook/previewModel";
 import { editStructure } from "@/components/textbook/structureFields";
 import { TextbookStudioView } from "@/components/textbook/TextbookStudioView";
 import {
+  installDialogPolyfill,
+  openAdvanced,
+  openTextbookTool,
+} from "@/__tests__/helpers/textbookContentPicker";
+import {
   createTextbookApi,
   type TextbookStudioApi,
 } from "@/lib/textbook/client";
@@ -335,8 +340,8 @@ async function openStudio(
       })}
     />,
   );
+  // 초안은 곧장 3단계 세부 편집이다(2026-12-10)
   fireEvent.click(await screen.findByRole("button", { name: "열기" }));
-  fireEvent.click(await screen.findByRole("button", { name: "세부 편집" }));
   await screen.findByRole("button", { name: "내용 수정" });
   return save;
 }
@@ -349,6 +354,9 @@ const closing = () => {
 const save = () =>
   fireEvent.click(screen.getByRole("button", { name: "이 구획 저장" }));
 const plain = (value: unknown) => JSON.parse(JSON.stringify(value));
+
+// «구획 고르기» · «이 구획 빼기» 창은 <dialog> 다(2026-12-10)
+installDialogPolyfill();
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -483,17 +491,24 @@ describe("고친 구조의 저장 — 실제 저장 요청으로 본다", () => 
     fireEvent.click(screen.getByRole("button", { name: "내용 수정" }));
     fireEvent.click(screen.getByRole("button", { name: "접기" }));
     expect(closing()).toBe(false);
+    // 열었다 닫기만 했으면 바뀐 것이 없다 — 저장 단추가 잠겨 있다(검토 2026-12-10 S2)
+    expect(screen.getByText("바뀐 것 없음")).toBeVisible();
+    expect(screen.getByRole("button", { name: "이 구획 저장" })).toBeDisabled();
+    // 구조 블록 밖(구획 제목)만 고쳐 저장한다 — 연 · 닫은 블록은 요청에서 한 글자도 바뀌면 안 된다
+    fireEvent.change(screen.getByRole("textbox", { name: "구획 제목" }), {
+      target: { value: `${detail.title} 고침` },
+    });
     save();
     await waitFor(() => expect(puts).toHaveLength(1));
 
-    // 같은 client 로, 화면을 거치지 않은 같은 구획을 저장한 요청
+    // 같은 client 로, 화면을 거치지 않은 같은 구획(같은 제목 고침)을 저장한 요청
     const untouched = realSave();
     await untouched.saveSection({
       editionId: EDITION_ID,
       sectionId: SECTION_ID,
       expectedRevision: 3,
       requestId: "00000000-0000-4000-8000-0000000000f1",
-      section: structuredClone(detail),
+      section: { ...structuredClone(detail), title: `${detail.title} 고침` },
     });
     expect(JSON.stringify(puts[0]!.body.section)).toBe(
       JSON.stringify(untouched.puts[0]!.body.section),
@@ -649,6 +664,7 @@ describe("저장을 막는 구조 — 단추만 막은 것이 아니다", () => 
     const { puts } = await openStudio(sectionWith("auto-lesson", invalid()), {
       saveConcept: saveConcept as unknown as TextbookStudioApi["saveConcept"],
     });
+    openAdvanced(await openTextbookTool("개념 원고"));
     fireEvent.change(screen.getByRole("textbox", { name: "개념 키" }), {
       target: { value: "common-denominator" },
     });
@@ -656,6 +672,7 @@ describe("저장을 막는 구조 — 단추만 막은 것이 아니다", () => 
       target: { value: "통분" },
     });
     fireEvent.click(screen.getByRole("button", { name: "개념 원고 만들기" }));
+    await openTextbookTool("개념 원고");
     fireEvent.click(screen.getByRole("button", { name: "개념 저장" }));
     await waitFor(() => expect(saveConcept).toHaveBeenCalledOnce());
     expect(
@@ -698,12 +715,12 @@ describe("연 상태는 그 구획의 것이다", () => {
     fireEvent.click(screen.getByRole("button", { name: "내용 수정" }));
     expect(screen.getByRole("button", { name: "접기" })).toBeVisible();
 
-    // 세부 화면의 목차로 옮긴다 — 편집기는 화면에 그대로 남고 원고만 바뀐다
-    const outline = within(screen.getByRole("navigation", { name: "단원" }));
-    const sectionButton = (title: string) =>
-      outline
-        .getAllByRole("button", { name: new RegExp(title) })
-        .find((button) => !button.hasAttribute("aria-label"))!;
+    // «구획 고르기» 창으로 옮긴다(2026-12-10 — 왼쪽 목차 대신) — 편집기는 화면에 그대로 남고 원고만 바뀐다
+    const sectionButton = (title: string) => {
+      fireEvent.click(screen.getByRole("button", { name: "구획 고르기" }));
+      const dialog = screen.getByRole("dialog", { name: "구획 고르기" });
+      return within(dialog).getByRole("radio", { name: new RegExp(title) });
+    };
     fireEvent.click(sectionButton("둘째 쪽"));
     expect(await screen.findByRole("textbox", { name: "본문" })).toHaveValue(
       "둘째 쪽 본문",

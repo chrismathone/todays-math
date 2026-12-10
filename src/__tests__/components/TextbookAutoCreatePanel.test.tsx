@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { AutoCreatePanel } from "@/components/textbook/AutoCreatePanel";
@@ -107,14 +108,16 @@ function pickEnd(label: string) {
   fireEvent.click(screen.getByRole("button", { name: "닫기" }));
 }
 const NEXT_REVIEW = "다음 — 구성 확인";
-/** Step 1's button no longer makes the book: it opens «2 구성 확인»; «3 조판» starts it. */
+/**
+ * Step 1's button no longer makes the book: it opens «2 구성 확인», whose «초안 담기» makes it
+ * (2026-12-10 — the third step is «세부 편집», drawn by the studio after the draft exists).
+ */
 async function review() {
   fireEvent.click(screen.getByRole("button", { name: NEXT_REVIEW }));
-  return screen.findByRole("button", { name: "다음 — 조판" });
+  return screen.findByRole("button", { name: "초안 담기" });
 }
 function startFromReview() {
-  fireEvent.click(screen.getByRole("button", { name: "다음 — 조판" }));
-  fireEvent.click(screen.getByRole("button", { name: "조판 시작" }));
+  fireEvent.click(screen.getByRole("button", { name: "초안 담기" }));
 }
 async function reviewAndStart() {
   await review();
@@ -274,9 +277,12 @@ describe("simple textbook creation", () => {
           ),
         }),
       );
-      // «이전» twice (the bottom bar) returns to step 1 with every selection kept.
+      // «이전» once (the bottom bar of step 2 — the last step before drafting) returns to step 1
+      // with every selection kept.
       fireEvent.click(screen.getByRole("button", { name: "이전" }));
-      fireEvent.click(screen.getByRole("button", { name: "이전" }));
+      expect(
+        screen.queryByRole("button", { name: "이전" }),
+      ).not.toBeInTheDocument();
       for (const control of screen.getAllByRole("switch"))
         expect(control).toHaveAttribute("aria-checked", "true");
       expect(controls).toHaveLength(28);
@@ -492,7 +498,7 @@ describe("simple textbook creation", () => {
     await loaded();
     await reviewAndStart();
     await screen.findByRole("alert");
-    fireEvent.click(screen.getByRole("button", { name: "조판 시작" }));
+    fireEvent.click(screen.getByRole("button", { name: "초안 담기" }));
     await waitFor(() => expect(create).toHaveBeenCalledTimes(2));
     expect(create.mock.calls[0]![0].requestId).toBe(
       create.mock.calls[1]![0].requestId,
@@ -509,7 +515,7 @@ describe("세 단계 흐름 (2026-12-09 Hi-fi H1)", () => {
       .getByRole("list", { name: "교재 만들기 단계" })
       .querySelector('[aria-current="step"]')?.textContent;
 
-  it("keeps one step bar and one bottom bar: 취소 · 다음, then 이전 · 다음, then 이전 · 조판 시작", async () => {
+  it("keeps one step bar and one bottom bar: 취소 · 다음, then 이전 · 초안 담기", async () => {
     const onCancel = vi.fn();
     render(
       <AutoCreatePanel
@@ -540,36 +546,47 @@ describe("세 단계 흐름 (2026-12-09 Hi-fi H1)", () => {
     expect(screen.queryAllByRole("switch")).toHaveLength(0);
     expect(screen.getAllByRole("button", { name: "이전" })).toHaveLength(1);
 
-    fireEvent.click(screen.getByRole("button", { name: "다음 — 조판" }));
-    expect(steps()).toContain("조판");
-    expect(screen.getByRole("textbox", { name: "교재 제목" })).toBeVisible();
+    // 2단계가 마지막 판이다 — «초안 담기»가 담고, 3단계 «세부 편집»은 교재 화면이 그린다(2026-12-10)
+    const chips = screen
+      .getByRole("list", { name: "교재 만들기 단계" })
+      .querySelectorAll("li");
+    expect(chips[2]).toHaveTextContent("세부 편집");
+    expect(screen.queryByText(/조판/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("textbox", { name: "교재 제목" }),
+    ).not.toBeInTheDocument();
     expect(screen.getAllByText(/되돌릴 수 없/)).toHaveLength(1);
-    expect(screen.getByRole("button", { name: "조판 시작" })).toBeEnabled();
+    expect(
+      within(screen.getByRole("group", { name: "교재 만들기 진행" }))
+        .getAllByRole("button")
+        .map((button) => button.textContent),
+    ).toEqual(["이전", "초안 담기"]);
+    expect(screen.getByRole("button", { name: "초안 담기" })).toBeEnabled();
   });
 
-  it("picks the range in a picker and the format in step 1, and sends the step-3 title", async () => {
+  it("picks the range in a picker and the format in step 1, and drafts with the automatic title", async () => {
     const client = api();
     render(<AutoCreatePanel api={client} onCreated={async () => {}} />);
     await loaded();
     expect(screen.getByRole("radiogroup", { name: "형태" })).toBeVisible();
     pickEnd("순환소수");
     await review();
-    fireEvent.click(screen.getByRole("button", { name: "다음 — 조판" }));
-    expect(
-      screen.getByText(/유리수와 소수 ~ 순환소수 · 소단원 2개/),
-    ).toBeVisible();
-    fireEvent.change(screen.getByRole("textbox", { name: "교재 제목" }), {
-      target: { value: "중2 겨울 특강" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "조판 시작" }));
+    // 2단계 아래 바는 1단계와 같은 요약(고른 소단원 수)에 형태를 더한다 — 담기 전 마지막 확인
+    const bar = screen.getByRole("group", { name: "교재 만들기 진행" });
+    expect(within(bar).getByText(/소단원 2개/)).toBeVisible();
+    expect(bar).toHaveTextContent(/대화형/);
+    fireEvent.click(screen.getByRole("button", { name: "초안 담기" }));
     await waitFor(() =>
       expect(client.create).toHaveBeenCalledWith(
         expect.objectContaining({
-          title: "중2 겨울 특강",
           startUnitId: ids[0],
           endUnitId: ids[1],
         }),
       ),
+    );
+    // 제목은 담은 뒤 3단계 아래 바의 «제목 바꾸기»로 — 담을 때는 서버의 자동 제목
+    expect(vi.mocked(client.create).mock.calls[0]![0]).not.toHaveProperty(
+      "title",
     );
   });
 });

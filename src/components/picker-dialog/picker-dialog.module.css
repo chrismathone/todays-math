@@ -29,7 +29,9 @@
 .dialog[data-width="wide"] > header h2 {
   font-weight: 700;
 }
-.dialog[data-width="wide"] .headActions {
+.dialog[data-width="wide"] .headActions,
+.dialog[data-width="wide"] > header > button {
+  /* 넓은 창도 단추는 머리 오른끝 — 취소가 없는 «닫기» 하나여도(검토 2026-12-10 S6) */
   margin-left: auto;
 }
 .dialog[data-width="wide"] > header button {
@@ -54,6 +56,29 @@
   font-size: 17px;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+/* 제목 옆 고른 수 · 이름 — 제목 바로 옆에 붙이고 단추는 오른끝으로 민다(검토 2026-12-10 S5) */
+.titleAside {
+  margin-right: auto;
+  min-width: 0;
+}
+/* 창 안에서 한 일의 결과 — 머리 바로 아래, 몸통 스크롤 밖(검토 2026-12-10 F1) */
+.notice {
+  flex-shrink: 0;
+  margin: 12px 20px 0;
+  padding: 10px 14px;
+  border: 1px solid #b9dcc8;
+  border-radius: 10px;
+  background: var(--learn-done-bg, #e9f5ee);
+  color: var(--learn-done, #1d7550);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.notice[data-tone="warn"] {
+  border-color: #f0d9a8;
+  background: var(--learn-warning-bg, #fff4df);
+  color: var(--learn-warning, #8a5a06);
 }
 /* 내용만큼의 높이 — 넘치면 몸통만 스크롤한다(W4 구성 조건). */
 .dialog[data-size="fit"] {
@@ -103,6 +128,13 @@
 }
 .dialog > header button[data-tone="primary"]:hover:not(:disabled) {
   background: var(--learn-accent-hover, #2649c4);
+}
+/* 되돌릴 수 없는 일을 거는 단추(교재 «이 구획 빼기») — 빨강 바탕 · 흰 글. */
+.dialog > header button[data-tone="danger"] {
+  background: var(--learn-danger, #b42318);
+}
+.dialog > header button[data-tone="danger"]:hover:not(:disabled) {
+  background: #912018;
 }
 .body {
   /* 창의 남은 높이를 다 쓴다 — 짧은 목록도 단의 줄이 창 끝까지 간다. */
