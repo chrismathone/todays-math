@@ -26,6 +26,12 @@ export const practiceMonthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
 
 export const PRACTICE_DICTATION_SCOPES = ["none", "all", "wrongOnly"] as const;
 export const practiceDictationFormSchema = z.enum(["basic", "advanced"]);
+/** 네 회차를 다 돌면 — 같은 학년 한 단계 위(기본) · 다음 학년 · 멈춤(`homework.ts` HOMEWORK_AFTER_ROUNDS 와 같은 값) */
+export const practiceAfterRoundsSchema = z.enum([
+  "nextLevel",
+  "nextGrade",
+  "stop",
+]);
 
 export const practiceHomeworkStartSchema = z.discriminatedUnion("mode", [
   z.strictObject({
@@ -45,7 +51,11 @@ export const practiceHomeworkStartSchema = z.discriminatedUnion("mode", [
   }),
 ]);
 
-/** 숙제 설정 — 서일 숙제 설정의 기능(분석 보고서 §4.1) 중 이번에 지은 것 */
+/**
+ * 숙제 설정 — 서일 숙제 설정의 기능(분석 보고서 §4.1)을 교사 Wire A(원장님 2026-12-11)의 칸으로.
+ * 요일 · 하루 문항 수 · 기간 · 난이도 · 받아쓰기(없음 · 전부 · 틀린 것만)와 형(교사가 정한다) · 합격선 · 미달이면 다시 ·
+ * 네 회차를 다 돌면. 쉬는 날 달력은 없다(요일과 기간으로만).
+ */
 export const listeningPracticeHomeworkSettingsSchema = z
   .strictObject({
     start: practiceHomeworkStartSchema,
@@ -61,10 +71,12 @@ export const listeningPracticeHomeworkSettingsSchema = z
     startDate: practiceDateSchema,
     endDate: practiceDateSchema,
     dictationScope: z.enum(PRACTICE_DICTATION_SCOPES),
-    /** null = 학생이 고른다 */
-    dictationForm: practiceDictationFormSchema.nullable(),
+    /** 기본형(핵심어 빈칸) · 심화형(문장 전체) — 숙제는 교사가 정한다(학생이 고르지 않는다) */
+    dictationForm: practiceDictationFormSchema.default("basic"),
     passMark: z.number().int().min(50).max(100).default(70),
-    retryBelowPass: z.boolean().default(false),
+    /** 합격선 미달이면 그 문항 받아쓰기를 다시(Wire A 의 기본은 켬) · 끄면 «미달»로 넘긴다 */
+    retryBelowPass: z.boolean().default(true),
+    afterRounds: practiceAfterRoundsSchema.default("nextLevel"),
   })
   .refine((s) => s.startDate <= s.endDate, {
     path: ["endDate"],
@@ -98,12 +110,31 @@ export const practiceRevisionSchema = z.strictObject({
   revision: z.number().int().min(1),
 });
 
-export const practiceRunStartSchema = z.strictObject({
-  setId: z.uuid(),
-  itemId: z.uuid(),
-  /** 숙제로 푸는 판이면 그 숙제. 날짜는 서버가 오늘(학원 날짜)로 정한다 */
-  homeworkId: z.uuid().optional(),
-});
+export const practiceRunStartSchema = z
+  .strictObject({
+    setId: z.uuid(),
+    itemId: z.uuid(),
+    /** 숙제로 푸는 판이면 그 숙제 */
+    homeworkId: z.uuid().optional(),
+    /** 숙제의 그날 — 없으면 오늘(학원 날짜). 늦은 숙제는 기한 뒤 7일까지 */
+    homeworkDate: practiceDateSchema.optional(),
+    /** 혼자 연습의 받아쓰기 형 — 학생이 회차를 시작할 때 한 번 고른다(숙제 판은 교사의 형을 쓰고 이 값은 안 본다) */
+    dictationForm: practiceDictationFormSchema.optional(),
+    /** «틀린 문항 연습하기» — 이 실전에서 틀린 문항이면 그 틀림을 «첫 번째 틀림»으로 이어받는다(혼자 연습만) */
+    fromExamId: z.uuid().optional(),
+  })
+  .refine((v) => v.homeworkId !== undefined || v.dictationForm !== undefined, {
+    path: ["dictationForm"],
+    message: "혼자 연습은 받아쓰기 형을 골라 주세요.",
+  })
+  .refine((v) => v.homeworkId !== undefined || v.homeworkDate === undefined, {
+    path: ["homeworkDate"],
+    message: "숙제 날짜는 숙제 판에만 씁니다.",
+  })
+  .refine((v) => v.homeworkId === undefined || v.fromExamId === undefined, {
+    path: ["fromExamId"],
+    message: "실전에서 잇는 판은 혼자 연습입니다.",
+  });
 
 const typed = z.string().max(200);
 export const practiceRunEventSchema = z.discriminatedUnion("type", [
@@ -118,10 +149,6 @@ export const practiceRunEventSchema = z.discriminatedUnion("type", [
   }),
   z.strictObject({ type: z.literal("translation"), on: z.boolean() }),
   z.strictObject({ type: z.literal("retry") }),
-  z.strictObject({
-    type: z.literal("chooseDictation"),
-    form: practiceDictationFormSchema,
-  }),
   z.strictObject({
     type: z.literal("dictation"),
     form: practiceDictationFormSchema,
@@ -150,6 +177,8 @@ export const practiceExamStartSchema = z.strictObject({ setId: z.uuid() });
 /** 화면이 보이던 문항(`current`) — 서버가 시각으로 넘겼으면 409 `MOVED_ON` 과 새 상태 */
 const examIndex = z.number().int().min(0).max(199);
 export const practiceExamEventSchema = z.discriminatedUnion("type", [
+  /** 재생을 시작했다 — 문항마다 한 번(두 번째는 409 `ALREADY_PLAYED`) */
+  z.strictObject({ type: z.literal("played"), index: examIndex }),
   z.strictObject({ type: z.literal("audioEnded"), index: examIndex }),
   z.strictObject({
     type: z.literal("answer"),
@@ -162,3 +191,27 @@ export const practiceExamCommandSchema = z.strictObject({
   revision: z.number().int().min(1),
   event: practiceExamEventSchema,
 });
+
+/** 학생 리포트(A4)의 기간 — 없으면 이번 달(학원 날짜). `homeworkId` 를 주면 그 숙제만 */
+export const practiceStudentReportQuerySchema = z
+  .strictObject({
+    from: practiceDateSchema.optional(),
+    to: practiceDateSchema.optional(),
+    homeworkId: z.uuid().optional(),
+  })
+  .refine((q) => !q.from || !q.to || q.from <= q.to, {
+    path: ["to"],
+    message: "끝날이 시작날보다 앞입니다.",
+  })
+  .refine(
+    (q) =>
+      !q.from ||
+      !q.to ||
+      (Date.parse(`${q.to}T00:00:00Z`) - Date.parse(`${q.from}T00:00:00Z`)) /
+        86_400_000 <=
+        366,
+    { path: ["to"], message: "기간은 1년을 넘을 수 없습니다." },
+  );
+export type PracticeStudentReportQuery = z.infer<
+  typeof practiceStudentReportQuerySchema
+>;

@@ -271,9 +271,9 @@ const service = createPracticeService({
 const settings = {
   start: {
     mode: "round" as const,
-    grade: "middle1" as const,
-    year: 2025 as const,
-    round: 1 as const,
+    grade: "middle2" as const,
+    year: 2026 as const,
+    round: 2 as const,
   },
   kind: "original" as const,
   weekdays: [1, 3, 5],
@@ -281,9 +281,10 @@ const settings = {
   startDate: "2026-12-01",
   endDate: "2026-12-31",
   dictationScope: "none" as const,
-  dictationForm: null,
+  dictationForm: "basic" as const,
   passMark: 70,
   retryBelowPass: false,
+  afterRounds: "nextLevel" as const,
 };
 let requests = 9500;
 const create = (

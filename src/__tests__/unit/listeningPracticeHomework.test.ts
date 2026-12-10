@@ -1,6 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import {
+  addDays,
+  daysBetween,
+  HOMEWORK_LATE_DAYS,
   homeworkDates,
   homeworkDayIndex,
   homeworkSequence,
@@ -47,14 +50,76 @@ const settings = (
   startDate: "2026-12-07",
   endDate: "2026-12-31",
   dictationScope: "all",
-  dictationForm: null,
+  dictationForm: "basic",
   passMark: 70,
   retryBelowPass: false,
+  afterRounds: "nextGrade",
   ...over,
 });
 
+// 중1 의 실제 둘 · 하 둘 · 상 하나(중은 아직 없다) · 중2 실제 하나 — 일부러 뒤섞어 둔다
+const ladder = [
+  set("m2-2025-1", "middle2", 2025, 1),
+  set("m1-2026-2", "middle1", 2026, 2),
+  set("m1-2025-1-high", "middle1", 2025, 1, "high"),
+  set("m1-2026-1", "middle1", 2026, 1),
+  set("m1-2025-2-low", "middle1", 2025, 2, "low"),
+  set("m1-2025-1-low", "middle1", 2025, 1, "low"),
+  set("m1-2025-1", "middle1", 2025, 1),
+  set("m2-2025-1-low", "middle2", 2025, 1, "low"),
+];
+const setsOf = (s: Partial<HomeworkPlanSettings>) => [
+  ...new Set(homeworkSequence(settings(s), ladder).map((x) => x.setId)),
+];
+
+describe("숙제 차례 — 네 회차를 다 돌면(원장님 2026-12-11)", () => {
+  it("기본은 같은 학년 변형으로 한 단계씩 — 실제 → 하 → 중 → 상, 없는 단계는 건너뛰고 상 다음에 멈춘다", () => {
+    const start = {
+      mode: "round",
+      grade: "middle1",
+      year: 2026,
+      round: 1,
+    } as const;
+    expect(setsOf({ start, afterRounds: undefined } as never)).toEqual([
+      "m1-2026-1",
+      "m1-2026-2",
+      "m1-2025-1-low",
+      "m1-2025-2-low",
+      "m1-2025-1-high",
+    ]);
+    expect(setsOf({ start, afterRounds: "nextLevel" })).toEqual(
+      setsOf({ start, afterRounds: undefined } as never),
+    );
+    // 변형에서 시작하면 그 위 단계부터 — 중2 는 안 든다
+    expect(
+      setsOf({
+        start: { mode: "round", grade: "middle1", year: 2025, round: 2 },
+        kind: "low",
+        afterRounds: "nextLevel",
+      }),
+    ).toEqual(["m1-2025-2-low", "m1-2025-1-high"]);
+  });
+  it("설정으로 바꾼다 — 다음 학년(같은 난이도) · 멈춤", () => {
+    const start = {
+      mode: "round",
+      grade: "middle1",
+      year: 2026,
+      round: 1,
+    } as const;
+    expect(setsOf({ start, afterRounds: "nextGrade" })).toEqual([
+      "m1-2026-1",
+      "m1-2026-2",
+      "m2-2025-1",
+    ]);
+    expect(setsOf({ start, afterRounds: "stop" })).toEqual([
+      "m1-2026-1",
+      "m1-2026-2",
+    ]);
+  });
+});
+
 describe("숙제 차례", () => {
-  it("회차를 고르면 거기서부터 위로 — 학년 → 해 → 회차 · 같은 난이도만", () => {
+  it("다음 학년으로 — 회차를 고르면 거기서부터 위로 · 학년 → 해 → 회차 · 같은 난이도만", () => {
     const seq = homeworkSequence(settings(), catalog);
     expect([...new Set(seq.map((s) => s.setId))]).toEqual([
       "m1-2026-1",
@@ -91,6 +156,16 @@ describe("숙제 차례", () => {
       "m2-2025-2-1",
       "m2-2025-2-3",
     ]);
+  });
+});
+
+describe("늦은 숙제 — 기한 뒤 7일까지(원장님 2026-12-11)", () => {
+  it("날짜 셈 — 달 · 해를 넘는다", () => {
+    expect(HOMEWORK_LATE_DAYS).toBe(7);
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+    expect(addDays("2027-03-01", -7)).toBe("2027-02-22");
+    expect(daysBetween("2026-12-28", "2027-01-04")).toBe(7);
+    expect(daysBetween("2027-01-04", "2026-12-28")).toBe(-7);
   });
 });
 

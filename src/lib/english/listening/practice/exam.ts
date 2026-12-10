@@ -3,11 +3,16 @@
  *
  * 서일 ELTO 듣기 인증시험의 진행 방식(분석 보고서 §4.4)을 기능으로 따랐다.
  *  - 시작하면 취소가 없다(취소 사건이 없다).
- *  - 문항마다 음원은 한 번만. 음성이 끝나고 10초 안에 고른다. 10초가 지나면 저절로 다음 문항.
+ *  - 문항마다 음원은 한 번만(원장님 2026-12-11 «실전처럼»). 화면이 막고, 서버는 재생 사건(`played`)을 받아 두어
+ *    **두 번째 재생 요청을 거절한다**(`ALREADY_PLAYED`). 기록에 «다시 들음»만 남기는 길은 쓰지 않았다 — 막는 화면은
+ *    두 번째 재생을 알리지 않으니 그 기록은 늘 0 이다. 거절은 상태 하나(`playedAt`)로 끝나고, 학생 음원 길이
+ *    구간을 내 줄 때 «이 문항을 이미 틀었나»를 물을 자리가 된다.
+ *  - 답을 고르면 바로 다음으로 넘길 수 있다(음성이 끝나기 전이어도 — 원장님 2026-12-11 학생 Hi-fi 세부). 고르지 않았으면
+ *    음성이 끝나야 넘길 수 있고, 음성 끝 + 10초가 지나면 저절로 다음. 안 고른 문항은 틀림(빈 답 = 틀림).
  *  - 학생이 창을 닫아도 서버가 시각으로 넘긴다 — 요청이 올 때마다 `settleExam` 이 지난 문항을 «시간 끝»으로 닫는다.
- *  - 음성이 끝났다는 알림은 그 문항 음원 길이보다 이르면 받지 않는다(듣기를 건너뛰지 못하게).
- *  - 끝나면 채점 — 유형별 · 묶음별 맞힌 수 · 점수(100점 환산) · 점수 띠.
- * 🔴 넣을지는 Wire 와 함께 원장님께 여쭌다(지시서). 점수 띠의 이름 · 경계는 정해진 것이 아니다(보고서 «여쭐 것»).
+ *  - 음성이 끝났다는 알림은 재생 전이면 `NOT_PLAYED`, 재생 + 음원 길이보다 이르면 `TOO_EARLY`(듣기를 건너뛰지 못하게).
+ *  - 끝나면 채점 — 유형별 · 묶음별 맞힌 수 · 점수(100점 환산). 🔴 등급 · 학년 이름은 붙이지 않는다(원장님 2026-12-11).
+ *  - 끝난 뒤 결과 다시 보기는 횟수 제한이 없다(원장님 2026-12-11).
  */
 
 export const EXAM_ANSWER_WINDOW_MS = 10_000;
@@ -26,6 +31,8 @@ export interface ExamItemShape {
 
 export interface ExamEntry {
   shownAt: string | null;
+  /** 재생한 때 — 문항마다 한 번 */
+  playedAt: string | null;
   audioEndedAt: string | null;
   choice: number | null;
   answeredAt: string | null;
@@ -46,12 +53,19 @@ export interface ExamState {
  * 늦게 온 사건이 아직 안 본 다음 문항에 적히지 않게 — 다르면 `MOVED_ON`(넘긴 상태는 서비스가 저장한다).
  */
 export type ExamEvent =
+  | { type: "played"; index: number }
   | { type: "audioEnded"; index: number }
   | { type: "answer"; index: number; choice: number }
   | { type: "next"; index: number };
 
 export type ExamRejection =
-  "FINISHED" | "TOO_EARLY" | "INVALID" | "OUT_OF_ORDER" | "MOVED_ON";
+  | "FINISHED"
+  | "TOO_EARLY"
+  | "INVALID"
+  | "OUT_OF_ORDER"
+  | "MOVED_ON"
+  | "ALREADY_PLAYED"
+  | "NOT_PLAYED";
 export type ExamResult =
   | { ok: true; state: ExamState }
   | { ok: false; code: ExamRejection; message: string };
@@ -60,8 +74,11 @@ const MESSAGES: Record<ExamRejection, string> = {
   FINISHED: "이미 끝난 시험입니다.",
   TOO_EARLY: "음성이 끝난 뒤에 알려 주세요.",
   INVALID: "요청 값을 확인해 주세요.",
-  OUT_OF_ORDER: "음성이 끝난 뒤에 다음 문제로 넘어갈 수 있습니다.",
+  OUT_OF_ORDER:
+    "답을 고르거나 음성이 끝난 뒤에 다음 문제로 넘어갈 수 있습니다.",
   MOVED_ON: "시간이 지나 다음 문제로 넘어갔습니다.",
+  ALREADY_PLAYED: "실전에서는 문항마다 한 번만 들을 수 있습니다.",
+  NOT_PLAYED: "음성을 먼저 재생해 주세요.",
 };
 const reject = (code: ExamRejection): ExamResult => ({
   ok: false,
@@ -80,6 +97,7 @@ export function startExam(items: ExamItemShape[], now: string): ExamState {
     items,
     entries: items.map((_, i) => ({
       shownAt: i === 0 ? now : null,
+      playedAt: null,
       audioEndedAt: null,
       choice: null,
       answeredAt: null,
@@ -88,14 +106,14 @@ export function startExam(items: ExamItemShape[], now: string): ExamState {
   };
 }
 
-/** 지금 문항이 저절로 넘어가는 시각(망 여유 제외) */
+/** 지금 문항이 저절로 넘어가는 시각(망 여유 제외) — 음성 끝(알림 또는 재생 · 보인 때 + 길이) + 10초 */
 export function examDeadline(state: ExamState): number | null {
   if (state.finishedAt) return null;
   const item = state.items[state.current]!;
   const entry = state.entries[state.current]!;
   const ended = entry.audioEndedAt
     ? ms(entry.audioEndedAt)
-    : ms(entry.shownAt!) + item.durationMs;
+    : ms(entry.playedAt ?? entry.shownAt!) + item.durationMs;
   return ended + EXAM_ANSWER_WINDOW_MS;
 }
 
@@ -137,10 +155,14 @@ export function advanceExam(
     ),
   });
   switch (event.type) {
+    case "played":
+      if (entry.playedAt) return reject("ALREADY_PLAYED");
+      return { ok: true, state: replace({ playedAt: now }) };
     case "audioEnded": {
+      if (!entry.playedAt) return reject("NOT_PLAYED");
       if (entry.audioEndedAt) return { ok: true, state: settled };
       const earliest =
-        ms(entry.shownAt!) + item.durationMs - EXAM_AUDIO_TOLERANCE_MS;
+        ms(entry.playedAt) + item.durationMs - EXAM_AUDIO_TOLERANCE_MS;
       if (ms(now) < earliest) return reject("TOO_EARLY");
       return { ok: true, state: replace({ audioEndedAt: now }) };
     }
@@ -156,7 +178,8 @@ export function advanceExam(
         state: replace({ choice: event.choice, answeredAt: now }),
       };
     case "next":
-      if (!entry.audioEndedAt) return reject("OUT_OF_ORDER");
+      if (!entry.audioEndedAt && entry.choice === null)
+        return reject("OUT_OF_ORDER");
       return { ok: true, state: moveOn(settled, ms(now), false) };
     default:
       return reject("INVALID");
@@ -181,17 +204,6 @@ export function examGroupOf(type: string): ExamGroup {
   return "other";
 }
 
-/** 점수 띠의 아래 경계(100점 환산) — 위부터 band1 … 아래는 band5. 🔴 원장님 확정 전 임시 값 */
-export const EXAM_BAND_FLOORS = [90, 75, 60, 40] as const;
-export type ExamBand = "band1" | "band2" | "band3" | "band4" | "band5";
-export function examBand(
-  score: number,
-  floors: readonly number[] = EXAM_BAND_FLOORS,
-): ExamBand {
-  const at = floors.findIndex((floor) => score >= floor);
-  return `band${at === -1 ? floors.length + 1 : at + 1}` as ExamBand;
-}
-
 export interface Tally {
   total: number;
   correct: number;
@@ -201,7 +213,6 @@ export interface ExamGrade {
   correct: number;
   unanswered: number;
   score: number;
-  band: ExamBand;
   byType: Record<string, Tally>;
   byGroup: Partial<Record<ExamGroup, Tally>>;
   items: {
@@ -235,7 +246,6 @@ export function gradeExam(state: ExamState): ExamGrade {
     correct,
     unanswered: items.filter((i) => i.choice === null).length,
     score,
-    band: examBand(score),
     byType,
     byGroup,
     items,

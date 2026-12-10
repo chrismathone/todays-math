@@ -49,6 +49,8 @@ CREATE INDEX IF NOT EXISTS english_listening_practice_target_student_idx
   ON english_listening_practice_homework_target(student_id) WHERE revoked_at IS NULL;
 
 -- 문항 한 판 — 혼자 연습(homework_id NULL) 또는 숙제의 그날 한 문항. 기록 칸은 상태(state)에서 매번 다시 적는다.
+-- 숙제 판의 homework_date 는 «그날»(기한)이다 — 늦은 숙제(기한 뒤 7일까지)도 그날로 적고, 늦음은 finished_at 의
+-- 학원 날짜가 그날보다 뒤인지로 가른다(따로 칸을 두지 않는다).
 CREATE TABLE IF NOT EXISTS english_listening_practice_run (
   id uuid PRIMARY KEY,
   student_id uuid NOT NULL REFERENCES student(id) ON DELETE RESTRICT,
@@ -70,6 +72,9 @@ CREATE TABLE IF NOT EXISTS english_listening_practice_run (
   dictation_form varchar(10) NULL CHECK (dictation_form IS NULL OR dictation_form IN ('basic', 'advanced')),
   dictation_score integer NULL CHECK (dictation_score IS NULL OR dictation_score BETWEEN 0 AND 100),
   dictation_passed boolean NULL,
+  -- 처음 받아쓰기(«미달이면 다시»로 다시 하기 전) — 검사표의 «첫 번에 합격» · 받아쓰기 평균(2026-12-11 Wire 결정)
+  dictation_first_score integer NULL CHECK (dictation_first_score IS NULL OR dictation_first_score BETWEEN 0 AND 100),
+  dictation_first_passed boolean NULL,
   dictation_attempts integer NOT NULL DEFAULT 0 CHECK (dictation_attempts >= 0),
   elapsed_ms integer NULL CHECK (elapsed_ms IS NULL OR elapsed_ms >= 0),
   started_at timestamptz NOT NULL,
@@ -78,7 +83,9 @@ CREATE TABLE IF NOT EXISTS english_listening_practice_run (
     REFERENCES english_listening_practice_homework_target(homework_id, student_id) ON DELETE RESTRICT,
   CHECK ((homework_id IS NULL) = (homework_date IS NULL)),
   CHECK ((phase = 'done') = (finished_at IS NOT NULL)),
-  CHECK ((dictation_score IS NULL) = (dictation_passed IS NULL))
+  CHECK ((dictation_score IS NULL) = (dictation_passed IS NULL)),
+  CHECK ((dictation_first_score IS NULL) = (dictation_first_passed IS NULL)),
+  CHECK ((dictation_first_score IS NULL) = (dictation_attempts = 0))
 );
 -- 같은 학생 · 같은 숙제 날 · 같은 문항의 판은 하나(끝난 판이 있으면 그것을 돌려준다)
 CREATE UNIQUE INDEX IF NOT EXISTS english_listening_practice_run_homework_key

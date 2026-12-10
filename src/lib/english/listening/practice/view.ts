@@ -4,7 +4,10 @@
  *  - 듣기: 음원 구간만(글자 없음 — 서일의 LISTEN 화면처럼).
  *  - 문제부터: 발문 · 보기. 정답 번호는 끝난 뒤에만.
  *  - 다시 듣기: 문장 영문 · 문장 구간. 해석은 켰을 때만(두 번째로 틀린 뒤부터 켤 수 있다).
- *  - 받아쓰기: 빈칸 지면만(답 없음). 다시 쓰기 중에는 지난 점수만.
+ *  - 받아쓰기: 빈칸 지면과 **빈칸마다의 답**(원장님 2026-12-11 — 서일처럼 글자마다 판정: 화면이 `acceptedPrefix` 로
+ *    맞는 글자만 받고 틀린 글자에는 칸이 잠깐 빨갛게). 🔴 이 문항의 답을 낸 뒤(받아쓰기 단계)에만, 이 문항의 것만 —
+ *    듣기 · 문제 · 다시 듣기 · 실전 화면에는 없다(`listeningPracticeWire.test.ts` 가 잰다). 끝낸 받아쓰기의 점수는
+ *    서버가 대본 전체 글로 다시 견줘 정한다(화면이 보낸 글을 믿지 않는다).
  *  - 끝: 정답 · 대본 전체(영문 + 해석) · 받아쓰기 채점과 문장마다의 정답.
  */
 import type {
@@ -47,12 +50,17 @@ export interface PracticeRunView {
     sentences: { index: number; speaker: string; en: string; ko?: string }[];
   } | null;
   dictation: {
-    form: "basic" | "advanced" | null;
-    formChoosable: boolean;
+    form: "basic" | "advanced";
     attempts: number;
     lastScore: number | null;
     passMark: number;
-    sheet: { index: number; speaker: string; parts: DictationPart[] }[] | null;
+    /** 문장마다 빈칸 지면과 빈칸 차례의 답 — 받아쓰기 단계에서만 */
+    sheet: {
+      index: number;
+      speaker: string;
+      parts: DictationPart[];
+      answers: string[];
+    }[];
   } | null;
   result: {
     correctAnswer: number;
@@ -129,17 +137,18 @@ export function projectRun(
       state.phase === "dictation"
         ? {
             form,
-            formChoosable: form === null,
             attempts: state.dictation.attempts.length,
             lastScore: state.dictation.attempts.at(-1)?.score ?? null,
             passMark: state.policy.passMark,
-            sheet: form
-              ? item.sentences.map((s) => ({
-                  index: s.index,
-                  speaker: s.speaker,
-                  parts: buildDictation(s.en, form, names).parts,
-                }))
-              : null,
+            sheet: item.sentences.map((s) => {
+              const sheet = buildDictation(s.en, form, names);
+              return {
+                index: s.index,
+                speaker: s.speaker,
+                parts: sheet.parts,
+                answers: sheet.answers,
+              };
+            }),
           }
         : null,
     result:
@@ -189,10 +198,14 @@ export interface PracticeExamView {
     choices: ListeningPracticeItem["choices"];
     audio: ListeningPracticeItem["audio"];
     choice: number | null;
+    /** 이 문항을 이미 틀었나 — 실전은 한 번 듣기 */
+    played: boolean;
     audioEnded: boolean;
   } | null;
-  /** 끝난 뒤에만 — 문항마다 정답 번호를 붙인다 */
+  /** 끝난 뒤에만 — 문항마다 정답 번호를 붙인다. 점수에 등급 · 학년 이름은 없다. 다시 보기는 횟수 제한 없음 */
   grade: (ExamGrade & { answers: Record<string, number> }) | null;
+  /** 끝난 뒤에만 — 틀린 문항(안 고른 것 포함). «틀린 문항 연습하기»가 이 문항들로 연습 판을 연다 */
+  wrong: { itemId: string; number: number; type: string }[] | null;
 }
 
 export function projectExam(
@@ -230,6 +243,7 @@ export function projectExam(
             choices: item.choices,
             audio: item.audio,
             choice: entry.choice,
+            played: entry.playedAt !== null,
             audioEnded: entry.audioEndedAt !== null,
           }
         : null,
@@ -241,6 +255,19 @@ export function projectExam(
               state.items.map((i) => [i.itemId, i.answer]),
             ),
           }
+        : null,
+    wrong:
+      finished && exam.grade
+        ? exam.grade.items
+            .filter((i) => !i.correct)
+            .map((i) => {
+              const item = set.items.find((x) => x.itemId === i.itemId);
+              return {
+                itemId: i.itemId,
+                number: item?.number ?? 0,
+                type: i.type,
+              };
+            })
         : null,
   };
 }

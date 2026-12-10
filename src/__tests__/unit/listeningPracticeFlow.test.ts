@@ -11,7 +11,7 @@ import {
 
 const policy = (over: Partial<ItemFlowPolicy> = {}): ItemFlowPolicy => ({
   dictationScope: "all",
-  dictationForm: null,
+  dictationForm: "basic",
   passMark: 70,
   retryBelowPass: false,
   ...over,
@@ -50,10 +50,7 @@ describe("한 문항의 흐름 — 서버가 차례를 지킨다", () => {
     ]);
     expect(s.phase).toBe("dictation");
     expect(s.firstTryCorrect).toBe(true);
-    s = run(s, [
-      [{ type: "chooseDictation", form: "basic" }, 41],
-      [{ type: "dictated", form: "basic", score: 80 }, 90],
-    ]);
+    s = run(s, [[{ type: "dictated", form: "basic", score: 80 }, 90]]);
     expect(s.phase).toBe("done");
     expect(itemRecord(s)).toMatchObject({
       firstTryCorrect: true,
@@ -63,6 +60,9 @@ describe("한 문항의 흐름 — 서버가 차례를 지킨다", () => {
       dictationForm: "basic",
       dictationScore: 80,
       dictationPassed: true,
+      dictationFirstScore: 80,
+      dictationFirstPassed: true,
+      heardCounts: [0, 0, 0],
       elapsedMs: 90_000,
     });
   });
@@ -124,6 +124,9 @@ describe("한 문항의 흐름 — 서버가 차례를 지킨다", () => {
     ]);
     expect(s.phase).toBe("question");
     expect(s.sentencePlays).toBe(4);
+    // 문장마다 다시 들은 횟수 — 리포트의 «가장 많이 다시 들은 문장»
+    expect(s.heardCounts).toEqual([2, 1, 1]);
+    expect(itemRecord(s).heardCounts).toEqual([2, 1, 1]);
   });
 
   it("«듣기 끝» · «들음»은 음원이 실제로 끝날 만큼 지나야 받는다 — 재생기 반올림 1초까지", () => {
@@ -226,15 +229,20 @@ describe("한 문항의 흐름 — 서버가 차례를 지킨다", () => {
     expect(wrong.phase).toBe("dictation");
   });
 
-  it("받아쓰기 형 — 숙제가 정했으면 그 형만 · 안 정했으면 학생이 먼저 고른다", () => {
+  it("받아쓰기 형은 판을 열 때 정해진다 — 숙제는 교사가 · 혼자 연습은 학생이 회차를 시작할 때. 고르는 사건은 없다", () => {
     const fixed = run(start(policy({ dictationForm: "advanced" })), [
       [{ type: "listened" }, 30],
       [{ type: "answer", choice: 2 }, 40],
     ]);
+    expect(fixed.phase).toBe("dictation");
     expect(fixed.dictation.form).toBe("advanced");
     expect(
-      advanceItem(fixed, { type: "chooseDictation", form: "basic" }, at(41)),
-    ).toMatchObject({ ok: false, code: "OUT_OF_ORDER" });
+      advanceItem(
+        fixed,
+        { type: "chooseDictation", form: "basic" } as never,
+        at(41),
+      ),
+    ).toMatchObject({ ok: false, code: "INVALID" });
     expect(
       advanceItem(
         fixed,
@@ -242,17 +250,39 @@ describe("한 문항의 흐름 — 서버가 차례를 지킨다", () => {
         at(41),
       ),
     ).toMatchObject({ ok: false, code: "INVALID" });
-    const free = run(start(), [
+  });
+
+  it("실전에서 틀린 문항을 잇는 판 — 실전의 틀림이 «첫 번째 틀림»이라 연습에서 한 번 더 틀리면 해석을 켤 수 있다 · 처음 고른 답은 틀림", () => {
+    const carried = startItem(SHAPE, policy(), T0, { examId: "e1" });
+    expect(carried).toMatchObject({
+      wrongCount: 1,
+      firstTryCorrect: false,
+      fromExam: "e1",
+    });
+    let s = run(carried, [
+      [{ type: "listened" }, 30],
+      [{ type: "answer", choice: 1 }, 40],
+    ]);
+    expect(s.practice).toMatchObject({ round: 2 });
+    s = run(s, [[{ type: "translation", on: true }, 41]]);
+    expect(s.practice?.translationOn).toBe(true);
+    // 잇지 않은 판은 첫 틀림에 해석이 잠겨 있다
+    const plain = run(start(), [
+      [{ type: "listened" }, 30],
+      [{ type: "answer", choice: 1 }, 40],
+    ]);
+    expect(
+      advanceItem(plain, { type: "translation", on: true }, at(41)),
+    ).toMatchObject({ ok: false, code: "TRANSLATION_LOCKED" });
+    // 연습에서 바로 맞혀도 «한 번에»가 아니다 — 처음 고른 답은 실전의 것
+    const right = run(startItem(SHAPE, policy(), T0, { examId: "e1" }), [
       [{ type: "listened" }, 30],
       [{ type: "answer", choice: 2 }, 40],
     ]);
-    expect(
-      advanceItem(
-        free,
-        { type: "dictated", form: "basic", score: 100 },
-        at(41),
-      ),
-    ).toMatchObject({ ok: false, code: "OUT_OF_ORDER" });
+    expect(itemRecord(right)).toMatchObject({
+      firstTryCorrect: false,
+      wrongCount: 1,
+    });
   });
 
   it("합격선 미달이면 다시 — «미달이면 다시»가 켜졌을 때만", () => {
@@ -260,10 +290,16 @@ describe("한 문항의 흐름 — 서버가 차례를 지킨다", () => {
       run(start(p), [
         [{ type: "listened" }, 30],
         [{ type: "answer", choice: 2 }, 40],
-        [{ type: "chooseDictation", form: "basic" }, 41],
         [{ type: "dictated", form: "basic", score: 50 }, 60],
       ]);
-    expect(base(policy()).phase).toBe("done");
+    // 넘김(혼자 연습의 기본) — 끝나고 기록에 «미달»
+    const below = base(policy());
+    expect(below.phase).toBe("done");
+    expect(itemRecord(below)).toMatchObject({
+      dictationScore: 50,
+      dictationPassed: false,
+      dictationFirstPassed: false,
+    });
     const again = base(policy({ retryBelowPass: true }));
     expect(again.phase).toBe("dictation");
     expect(again.dictation.form).toBe("basic");
@@ -271,9 +307,12 @@ describe("한 문항의 흐름 — 서버가 차례를 지킨다", () => {
       [{ type: "dictated", form: "basic", score: 90 }, 90],
     ]);
     expect(passed.phase).toBe("done");
+    // 처음 점수는 따로 남는다 — 검사표의 «첫 번에 합격» · 평균은 이것으로 센다
     expect(itemRecord(passed)).toMatchObject({
       dictationScore: 90,
       dictationPassed: true,
+      dictationFirstScore: 50,
+      dictationFirstPassed: false,
       dictationAttempts: 2,
     });
   });

@@ -111,9 +111,9 @@ const service = createPracticeService({
 const settings = (over: Record<string, unknown> = {}) => ({
   start: {
     mode: "round" as const,
-    grade: "middle1" as const,
-    year: 2025 as const,
-    round: 1 as const,
+    grade: "middle2" as const,
+    year: 2026 as const,
+    round: 2 as const,
   },
   kind: "original" as const,
   weekdays: [1, 2, 3, 4, 5, 6, 7],
@@ -121,9 +121,10 @@ const settings = (over: Record<string, unknown> = {}) => ({
   startDate: "2026-12-01",
   endDate: "2027-01-31",
   dictationScope: "none" as const,
-  dictationForm: null,
+  dictationForm: "basic" as const,
   passMark: 70,
   retryBelowPass: false,
+  afterRounds: "nextLevel" as const,
   ...over,
 });
 let requests = 800;
@@ -180,6 +181,7 @@ describe("1-1 연습 판으로 정답 얻기를 닫는다", () => {
     const before = await service.startRun(session(S2), {
       setId: SET.setId,
       itemId: SET_ITEMS[2]!,
+      dictationForm: "basic",
     });
     const exam = await service.startExam(session(S2), SET.setId);
     expect(exam.finished).toBe(false);
@@ -187,6 +189,7 @@ describe("1-1 연습 판으로 정답 얻기를 닫는다", () => {
       service.startRun(session(S2), {
         setId: SET.setId,
         itemId: SET_ITEMS[0]!,
+        dictationForm: "basic",
       }),
       409,
       "EXAM_OPEN",
@@ -211,6 +214,7 @@ describe("1-1 연습 판으로 정답 얻기를 닫는다", () => {
         await service.startRun(session(S2), {
           setId: SET.setId,
           itemId: SET_ITEMS[0]!,
+          dictationForm: "basic",
         })
       ).phase,
     ).toBe("listen");
@@ -222,6 +226,7 @@ describe("1-1 연습 판으로 정답 얻기를 닫는다", () => {
     const self = await service.startRun(session(S1), {
       setId: SET.setId,
       itemId: SET_ITEMS[0]!,
+      dictationForm: "basic",
     });
     const hw = await homework(TEACHER, [S1], { startDate: "2026-12-22" });
     // 12-22 의 몫은 1번
@@ -230,6 +235,7 @@ describe("1-1 연습 판으로 정답 얻기를 닫는다", () => {
         service.startRun(session(S1), {
           setId: SET.setId,
           itemId: SET_ITEMS[0]!,
+          dictationForm: "basic",
         }),
       () => service.getRun(session(S1), self.runId),
       () =>
@@ -245,6 +251,7 @@ describe("1-1 연습 판으로 정답 얻기를 닫는다", () => {
         await service.startRun(session(S1), {
           setId: SET.setId,
           itemId: SET_ITEMS[1]!,
+          dictationForm: "basic",
         })
       ).phase,
     ).toBe("listen");
@@ -283,6 +290,10 @@ describe("1-2 실전 늦은 답 — 넘긴 상태는 저장하고 409 MOVED_ON �
   it("마감 + 여유를 넘긴 답은 다음 문항에 안 적힌다 · 409 본문에 새 상태 · 판 번호가 오른다", async () => {
     at("2026-12-24T01:00:00.000Z");
     let e = await service.startExam(session(S4), SET.setId);
+    e = await service.examCommand(session(S4), e.examId, {
+      revision: e.revision,
+      event: { type: "played", index: 0 },
+    });
     tick(30);
     e = await service.examCommand(session(S4), e.examId, {
       revision: e.revision,
@@ -383,6 +394,10 @@ describe("1-4 가드 — 그 줄만 막는 입력", () => {
   it("M16 끝나기 전의 실전에는 정답표가 없다 — «answers» 도, 문항 번호에 붙은 정답도", async () => {
     at("2026-12-30T01:00:00.000Z");
     let e = await service.startExam(session(S2), SET.setId);
+    e = await service.examCommand(session(S2), e.examId, {
+      revision: e.revision,
+      event: { type: "played", index: 0 },
+    });
     tick(30);
     e = await service.examCommand(session(S2), e.examId, {
       revision: e.revision,
@@ -419,7 +434,8 @@ describe("1-4 가드 — 그 줄만 막는 입력", () => {
   });
 
   it("M36 문제 단계에는 대본이 없다 — 처음 답하기 전에도 · 다시 듣기에서 돌아온 뒤에도", async () => {
-    at("2026-12-31T05:00:00.000Z");
+    // S3 의 M05 숙제(12-28 ~ 12-30 몫)를 안 했으니 기한 뒤 7일까지는 그 문항의 혼자 연습이 잠긴다 — 그 뒤로
+    at("2027-01-07T05:00:00.000Z");
     const script = SET.items[2]!.sentences.flatMap((x) => [x.en, x.ko]);
     const noScript = (v: unknown) => {
       expect((v as { practice: unknown }).practice).toBeNull();
@@ -429,6 +445,7 @@ describe("1-4 가드 — 그 줄만 막는 입력", () => {
     let v = await service.startRun(session(S3), {
       setId: SET.setId,
       itemId: SET_ITEMS[2]!,
+      dictationForm: "basic",
     });
     tick(30);
     v = await service.runCommand(session(S3), v.runId, {

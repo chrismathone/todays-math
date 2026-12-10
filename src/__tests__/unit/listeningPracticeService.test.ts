@@ -92,14 +92,20 @@ describe("혼자 연습 — 한 문항의 흐름이 저장 · 투영된다", () 
     let v = await service.startRun(s, {
       setId: SET.setId,
       itemId: SET_ITEMS[0]!,
+      dictationForm: "basic",
     });
     expect(v.phase).toBe("listen");
     expect(v.question).toBeNull();
     expect(JSON.stringify(v)).not.toContain("apples");
     // 같은 문항을 다시 열면 열린 판을 돌려준다
     expect(
-      (await service.startRun(s, { setId: SET.setId, itemId: SET_ITEMS[0]! }))
-        .runId,
+      (
+        await service.startRun(s, {
+          setId: SET.setId,
+          itemId: SET_ITEMS[0]!,
+          dictationForm: "basic",
+        })
+      ).runId,
     ).toBe(v.runId);
 
     await rejects(
@@ -191,21 +197,19 @@ describe("혼자 연습 — 한 문항의 흐름이 저장 · 투영된다", () 
       event: { type: "answer", choice: 2 },
     });
     expect(v.phase).toBe("dictation");
-    expect(v.dictation).toMatchObject({
-      form: null,
-      formChoosable: true,
-      sheet: null,
+    // 형은 회차를 시작할 때 고른 기본형 · 빈칸마다의 답이 같이 온다(화면이 글자마다 판정 — 원장님 2026-12-11)
+    expect(v.dictation).toMatchObject({ form: "basic", attempts: 0 });
+    expect(v.dictation).not.toHaveProperty("formChoosable");
+    expect(v.dictation?.sheet[0]).toEqual({
+      index: 0,
+      speaker: "M",
+      parts: [
+        { kind: "text", text: "Do you like " },
+        { kind: "blank", slot: 0, letters: 6 },
+        { kind: "text", text: "?" },
+      ],
+      answers: ["apples"],
     });
-    v = await service.runCommand(s, v.runId, {
-      revision: v.revision,
-      event: { type: "chooseDictation", form: "basic" },
-    });
-    expect(v.dictation?.sheet?.[0]?.parts).toEqual([
-      { kind: "text", text: "Do you like " },
-      { kind: "blank", slot: 0, letters: 6 },
-      { kind: "text", text: "?" },
-    ]);
-    expect(JSON.stringify(v.dictation)).not.toContain("apples");
     tick(60);
     v = await service.runCommand(s, v.runId, {
       revision: v.revision,
@@ -261,8 +265,13 @@ describe("혼자 연습 — 한 문항의 흐름이 저장 · 투영된다", () 
     });
     // 끝난 뒤 같은 문항은 새 판
     expect(
-      (await service.startRun(s, { setId: SET.setId, itemId: SET_ITEMS[0]! }))
-        .runId,
+      (
+        await service.startRun(s, {
+          setId: SET.setId,
+          itemId: SET_ITEMS[0]!,
+          dictationForm: "basic",
+        })
+      ).runId,
     ).not.toBe(v.runId);
   });
 
@@ -270,10 +279,15 @@ describe("혼자 연습 — 한 문항의 흐름이 저장 · 투영된다", () 
     const v = await service.startRun(session(S1), {
       setId: SET.setId,
       itemId: SET_ITEMS[1]!,
+      dictationForm: "advanced",
     });
     await rejects(service.getRun(session(S2), v.runId), 404, "NOT_FOUND");
     await rejects(
-      service.startRun(session(S1), { setId: SET.setId, itemId: uuid(999) }),
+      service.startRun(session(S1), {
+        setId: SET.setId,
+        itemId: uuid(999),
+        dictationForm: "basic",
+      }),
       404,
       "NOT_FOUND",
     );
@@ -285,9 +299,9 @@ describe("숙제 — 교사가 걸고 학생이 오늘 몫을 하고 검사표�
   const settings = {
     start: {
       mode: "round" as const,
-      grade: "middle1" as const,
-      year: 2025 as const,
-      round: 1 as const,
+      grade: "middle2" as const,
+      year: 2026 as const,
+      round: 2 as const,
     },
     kind: "original" as const,
     weekdays: [1, 3, 5],
@@ -298,6 +312,7 @@ describe("숙제 — 교사가 걸고 학생이 오늘 몫을 하고 검사표�
     dictationForm: "basic" as const,
     passMark: 70,
     retryBelowPass: false,
+    afterRounds: "nextLevel" as const,
   };
 
   it("반으로 건다 — 남의 반 · 맞는 문항이 없는 조건은 거절", async () => {
@@ -416,7 +431,7 @@ describe("숙제 — 교사가 걸고 학생이 오늘 몫을 하고 검사표�
       revision: v.revision,
       event: { type: "answer", choice: 3 },
     });
-    expect(v.dictation).toMatchObject({ form: "basic", formChoosable: false });
+    expect(v.dictation).toMatchObject({ form: "basic" });
     v = await service.runCommand(session(S1), v.runId, {
       revision: v.revision,
       event: {
@@ -465,7 +480,10 @@ describe("숙제 — 교사가 걸고 학생이 오늘 몫을 하고 검사표�
       performanceRate: 50,
       firstTryCorrect: 1,
       dictated: 1,
-      passed: 0,
+      // 합격률의 분모는 받아쓰기가 있는 숙제의 숙제 날(안 한 날도 불합격으로 든다)
+      dictationDays: 2,
+      passFirstDays: 0,
+      passRetryDays: 0,
       passRate: 0,
       averageScore: 50,
     });
@@ -507,6 +525,10 @@ describe("실전 — 한 번에 · 취소 없음 · 시각으로 닫힘 · 채�
     expect((await service.startExam(session(S2), SET.setId)).examId).toBe(
       e.examId,
     );
+    e = await service.examCommand(session(S2), e.examId, {
+      revision: e.revision,
+      event: { type: "played", index: 0 },
+    });
     await rejects(
       service.examCommand(session(S2), e.examId, {
         revision: e.revision,

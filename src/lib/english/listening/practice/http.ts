@@ -6,7 +6,8 @@
  *   POST exams · GET exams/{id} · POST exams/{id}/events
  * 교사 `/api/english/listening/practice/…`
  *   GET homeworks · POST homeworks · GET homeworks/{id} · POST homeworks/{id}/cancel
- *   GET homeworks/{id}/plan?date= · GET homeworks/{id}/check?month= · GET students/{id}/sets/{setId}/report
+ *   GET homeworks/{id}/plan?date= · GET homeworks/{id}/check[?month=](없으면 이번 달)
+ *   GET students/{id}/report[?from=&to=&homeworkId=](학생 리포트 A4 — 없으면 이번 달) · GET students/{id}/sets/{setId}/report
  * 서비스 스위치 `ENGLISH_LISTENING_ENABLED=false` 면 전부 404. 쓰기는 같은 사이트 요청만.
  */
 import { z, ZodError } from "zod";
@@ -20,6 +21,7 @@ import {
   practiceRevisionSchema,
   practiceRunCommandSchema,
   practiceRunStartSchema,
+  practiceStudentReportQuerySchema,
 } from "@/contracts/listeningPracticeHttp.contract";
 import type { PracticeService } from "./service";
 import { PracticeError } from "./store";
@@ -182,15 +184,32 @@ export async function handlePracticeHttp(
             practiceDateSchema.parse(url.searchParams.get("date")),
           ),
         );
-      if (method === "GET" && b && c === "check")
+      if (method === "GET" && b && c === "check") {
+        const month = url.searchParams.get("month");
         return ok(
           await service.homeworkCheck(
             u,
             id(b),
-            practiceMonthSchema.parse(url.searchParams.get("month")),
+            month === null ? undefined : practiceMonthSchema.parse(month),
           ),
         );
+      }
     }
+    if (
+      method === "GET" &&
+      a === "students" &&
+      c === "report" &&
+      d === undefined
+    )
+      return ok(
+        await service.studentReport(
+          u,
+          id(b),
+          practiceStudentReportQuerySchema.parse(
+            Object.fromEntries(url.searchParams),
+          ),
+        ),
+      );
     if (
       method === "GET" &&
       a === "students" &&

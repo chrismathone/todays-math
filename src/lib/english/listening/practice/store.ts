@@ -227,19 +227,44 @@ export async function homeworkTargets(
   );
 }
 
-/** 학생에게 걸린 숙제 중 그날이 기간 안인 것 */
+/**
+ * 학생에게 걸린 숙제 중 기간이 `from` ~ `to` 와 겹치는 것(하루면 from = to). 취소한 숙제는 빼는 것이 기본 —
+ * 리포트만 넣어 읽는다(취소한 날 전의 숙제 날은 숙제였다).
+ */
 export async function studentHomeworks(
   tx: PracticeSql,
   studentId: string,
-  date: string,
+  from: string,
+  to: string = from,
+  includeCancelled = false,
 ): Promise<HomeworkRow[]> {
   return tx.query<HomeworkRow>(
     `SELECT ${HOMEWORK_COLUMNS} FROM english_listening_practice_homework h
      JOIN english_listening_practice_homework_target t ON t.homework_id = h.id
-     WHERE t.student_id = $1::uuid AND t.revoked_at IS NULL AND h.cancelled_at IS NULL
-       AND h.start_date <= $2::date AND h.end_date >= $2::date
+     WHERE t.student_id = $1::uuid AND t.revoked_at IS NULL
+       AND ($4::boolean OR h.cancelled_at IS NULL)
+       AND h.start_date <= $3::date AND h.end_date >= $2::date
      ORDER BY h.created_at, h.id`,
-    [studentId, date],
+    [studentId, from, to, includeCancelled],
+  );
+}
+
+/** 학생 · 숙제 한 벌의 기간 안 판(오늘 목록 · 늦은 몫의 상태) */
+export async function studentHomeworkRuns(
+  tx: PracticeSql,
+  homeworkId: string,
+  studentId: string,
+  from: string,
+  to: string,
+): Promise<
+  { id: string; item_id: string; homework_date: string; phase: string }[]
+> {
+  return tx.query(
+    `SELECT r.id::text AS id, r.item_id::text AS item_id, ${DAY("r.homework_date")} AS homework_date, r.phase
+     FROM english_listening_practice_run r
+     WHERE r.homework_id = $1::uuid AND r.student_id = $2::uuid
+       AND r.homework_date BETWEEN $3::date AND $4::date`,
+    [homeworkId, studentId, from, to],
   );
 }
 
@@ -287,6 +312,8 @@ function recordValues(state: ItemFlowState) {
     r.dictationForm,
     r.dictationScore,
     r.dictationPassed,
+    r.dictationFirstScore,
+    r.dictationFirstPassed,
     r.dictationAttempts,
     r.elapsedMs,
     state.finishedAt,
@@ -311,10 +338,12 @@ export async function insertRun(
     `INSERT INTO english_listening_practice_run AS r
        (id, student_id, owner_id, branch_id, homework_id, homework_date, set_id, item_id, state,
         phase, first_try_correct, wrong_count, sentence_plays, translation_used, dictation_form,
-        dictation_score, dictation_passed, dictation_attempts, elapsed_ms, finished_at, started_at)
+        dictation_score, dictation_passed, dictation_first_score, dictation_first_passed,
+        dictation_attempts, elapsed_ms, finished_at, started_at)
      VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::date, $7::uuid, $8::uuid, $9::jsonb,
         $10::varchar, $11::boolean, $12::int, $13::int, $14::boolean, $15::varchar,
-        $16::int, $17::boolean, $18::int, $19::int, $20::timestamptz, $21::timestamptz)
+        $16::int, $17::boolean, $18::int, $19::boolean,
+        $20::int, $21::int, $22::timestamptz, $23::timestamptz)
      ON CONFLICT DO NOTHING
      RETURNING ${RUN_COLUMNS}`,
     [
@@ -389,8 +418,9 @@ export async function updateRun(
        revision = r.revision + 1, state = $3::jsonb, dictation_result = $4::jsonb,
        phase = $5::varchar, first_try_correct = $6::boolean, wrong_count = $7::int,
        sentence_plays = $8::int, translation_used = $9::boolean, dictation_form = $10::varchar,
-       dictation_score = $11::int, dictation_passed = $12::boolean, dictation_attempts = $13::int,
-       elapsed_ms = $14::int, finished_at = $15::timestamptz
+       dictation_score = $11::int, dictation_passed = $12::boolean,
+       dictation_first_score = $13::int, dictation_first_passed = $14::boolean, dictation_attempts = $15::int,
+       elapsed_ms = $16::int, finished_at = $17::timestamptz
      WHERE r.id = $1::uuid AND r.revision = $2::int
      RETURNING ${RUN_COLUMNS}`,
     [
@@ -410,6 +440,7 @@ export interface RunRecordRow {
   set_id: string;
   item_id: string;
   started_at: string;
+  finished_at: string | null;
   record: ItemRecord;
 }
 interface RawRecordRow {
@@ -418,6 +449,7 @@ interface RawRecordRow {
   set_id: string;
   item_id: string;
   started_at: string;
+  finished_at: string | null;
   phase: string;
   first_try_correct: boolean | null;
   wrong_count: number;
@@ -426,29 +458,41 @@ interface RawRecordRow {
   dictation_form: "basic" | "advanced" | null;
   dictation_score: number | null;
   dictation_passed: boolean | null;
+  dictation_first_score: number | null;
+  dictation_first_passed: boolean | null;
   dictation_attempts: number;
   elapsed_ms: number | null;
+  heard_counts: unknown;
 }
+/** 문장마다 다시 들은 횟수는 칸을 따로 두지 않고 상태에서 읽는다(리포트의 «가장 많이 다시 들은 문장»만 쓴다) */
 const RECORD_COLUMNS = `r.student_id::text AS student_id, ${DAY("r.homework_date")} AS homework_date,
-  r.set_id::text AS set_id, r.item_id::text AS item_id, ${TS("r.started_at")} AS started_at, r.phase,
+  r.set_id::text AS set_id, r.item_id::text AS item_id, ${TS("r.started_at")} AS started_at,
+  ${TS("r.finished_at")} AS finished_at, r.phase,
   r.first_try_correct, r.wrong_count, r.sentence_plays, r.translation_used, r.dictation_form,
-  r.dictation_score, r.dictation_passed, r.dictation_attempts, r.elapsed_ms`;
+  r.dictation_score, r.dictation_passed, r.dictation_first_score, r.dictation_first_passed,
+  r.dictation_attempts, r.elapsed_ms, r.state->'heardCounts' AS heard_counts`;
+const numberOrNull = (v: number | null) => (v === null ? null : Number(v));
 const toRecord = (r: RawRecordRow): RunRecordRow => ({
   student_id: r.student_id,
   homework_date: r.homework_date,
   set_id: r.set_id,
   item_id: r.item_id,
   started_at: r.started_at,
+  finished_at: r.finished_at,
   record: {
     done: r.phase === "done",
     firstTryCorrect: r.first_try_correct,
     wrongCount: Number(r.wrong_count),
     sentencePlays: Number(r.sentence_plays),
+    heardCounts: Array.isArray(r.heard_counts)
+      ? r.heard_counts.map(Number)
+      : [],
     translationUsed: r.translation_used,
     dictationForm: r.dictation_form,
-    dictationScore:
-      r.dictation_score === null ? null : Number(r.dictation_score),
+    dictationScore: numberOrNull(r.dictation_score),
     dictationPassed: r.dictation_passed,
+    dictationFirstScore: numberOrNull(r.dictation_first_score),
+    dictationFirstPassed: r.dictation_first_passed,
     dictationAttempts: Number(r.dictation_attempts),
     elapsedMs: r.elapsed_ms === null ? null : Number(r.elapsed_ms),
   },
@@ -588,5 +632,20 @@ export async function studentSetExams(
     `SELECT ${EXAM_COLUMNS} FROM english_listening_practice_exam e
      WHERE e.student_id = $1::uuid AND e.set_id = $2::uuid ORDER BY e.started_at, e.id`,
     [studentId, setId],
+  );
+}
+
+/** 학생의 끝난 실전 중 끝난 때가 `from` 이상 `to` 미만인 것(리포트) */
+export async function studentFinishedExams(
+  tx: PracticeSql,
+  studentId: string,
+  from: string,
+  to: string,
+): Promise<ExamRow[]> {
+  return tx.query<ExamRow>(
+    `SELECT ${EXAM_COLUMNS} FROM english_listening_practice_exam e
+     WHERE e.student_id = $1::uuid AND e.finished_at >= $2::timestamptz AND e.finished_at < $3::timestamptz
+     ORDER BY e.finished_at, e.id`,
+    [studentId, from, to],
   );
 }
