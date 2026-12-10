@@ -10,6 +10,8 @@
  *  - 계산된 스타일 셋 — 작업실 틀 안의 밑줄 탭 · 눌린 마디 · 지면 띠의 «크게 보기» 덮개(2026-11-25 교훈)
  *  - A4 넘침 0 — 지면 상자 밖으로 나간 글자(지면이 `overflow: hidden` 이라 잘린 것이 안 보인다) · 칸 넘침
  *  - 인쇄 PDF 쪽 수(한 학생 = 한 장 · 반 전체 = 학생 수)
+ *  - 검토 반영(2026-12-11): B1 인쇄 작업이 없을 때 인쇄 매체에서 작업실이 보이나 · 큰 반 장면(`?scene=big&today=2026-12-31`)의
+ *    검사표 인쇄 31칸 × 30명이 가로 A4 본문(1047 × 718px)에 드나 · 숙제 둘 · 31칸 A4 의 넘침 · 숙제한 날 줄의 칸 수
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -254,6 +256,96 @@ results.player = await page.evaluate(() => {
 await page.getByRole("button", { name: "숙제에 쓰기" }).click();
 await page.getByRole("button", { name: "대상 고르기" }).waitFor();
 await shot("10-prefill", { fullPage: false });
+
+// ── 검토 반영(2026-12-11) — B1 · F3 · F4 를 진짜 브라우저로 잰다 ──
+// B1: 이 화면이 인쇄하지 않을 때(인쇄 작업 없음) 인쇄 매체로 바꿔도 작업실이 가려지지 않는다(다른 인쇄가 빈 종이가 되던 것)
+await page.goto(BASE, { waitUntil: "networkidle" });
+await page.getByRole("heading", { name: /걸린 숙제/ }).waitFor();
+const shown = () =>
+  page.evaluate(() =>
+    [...document.body.children].map((el) => getComputedStyle(el).display !== "none"),
+  );
+const onScreen = await shown();
+await page.emulateMedia({ media: "print" });
+const onPrint = await shown();
+results.b1 = {
+  flag: await page.evaluate(() => document.body.hasAttribute("data-practice-printing")),
+  // 화면에서 보이던 것이 인쇄 매체에서 가려진 수 — 0 이어야 한다
+  newlyHidden: onScreen.filter((v, i) => v && !onPrint[i]).length,
+};
+await page.emulateMedia({ media: "screen" });
+
+// 큰 반 장면 — 30명 매일 숙제(고1 매일반) · 그중 여섯 명은 월 ~ 토 숙제 하나 더. 오늘 = 12-31(이번 달 31칸)
+await page.goto(`${BASE}?scene=big&today=2026-12-31`, { waitUntil: "networkidle" });
+await page.getByRole("heading", { name: /걸린 숙제/ }).waitFor();
+await tab("검사표");
+await page.getByRole("table", { name: "검사표" }).waitFor();
+// 첫 검사표 = 가장 먼저 시작한 숙제(고1 매일반) — 이번 달(12월) 31칸
+results.big = {
+  sheet: await page.evaluate(() => {
+    const t = document.querySelector('table[aria-label="검사표"]');
+    return {
+      students: t.querySelectorAll("tbody tr").length - 1,
+      dates: t.querySelectorAll("thead th").length,
+    };
+  }),
+};
+await page.getByRole("button", { name: "인쇄하기", exact: true }).click();
+await page.waitForFunction(() => document.querySelector("[data-print-root]"));
+await page.emulateMedia({ media: "print" });
+await page.evaluate(() => document.fonts.ready);
+// 가로 A4 본문(277 × 190mm = 1047 × 718px) 안에 드나 — 화면 폭(1440)에서도 인쇄 매체의 칸 크기로 잰다
+results.big.sheetPrint = await page.evaluate(() => {
+  const sheet = document.querySelector("[data-print-root] > *");
+  const table = sheet.querySelector("table");
+  const r = table.getBoundingClientRect();
+  const s = sheet.getBoundingClientRect();
+  return {
+    sheetWidth: Math.round(s.width),
+    tableWidth: Math.round(r.width),
+    tableScroll: table.parentElement.scrollWidth,
+    height: Math.round(s.height),
+    fitsWidth: r.width <= 1047,
+    fitsHeight: s.height <= 718,
+  };
+});
+await page.locator("[data-print-root]").screenshot({ path: path.join(OUT, "12-big-check-print.png") });
+const pdfBig = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+writeFileSync(path.join(OUT, "big-check-sheet.pdf"), pdfBig);
+results.big.sheetPages = (pdfBig.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+await page.emulateMedia({ media: "screen" });
+await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+
+// A4 — 숙제 둘 · 이번 달(12월) 31칸 + 월 ~ 토 · 합격선 70 · 80
+await page
+  .getByRole("table", { name: "검사표" })
+  .getByRole("button", { name: "강다온", exact: true })
+  .click();
+const bigDrawer = page.getByRole("dialog", { name: "강다온 리포트" });
+await bigDrawer.getByRole("group", { name: "한 번에 맞힘" }).waitFor();
+await bigDrawer.getByRole("combobox", { name: "기간" }).selectOption("2026-12");
+await bigDrawer.getByRole("group", { name: "한 번에 맞힘" }).waitFor();
+await page.waitForTimeout(300);
+await page.evaluate(() => {
+  window.__printed = 0;
+});
+await bigDrawer.getByRole("button", { name: "A4 인쇄" }).click();
+await page.waitForFunction(() => window.__printed > 0);
+await page.emulateMedia({ media: "print" });
+await page.evaluate(() => document.fonts.ready);
+results.big.a4 = await measureA4("숙제 둘 · 31칸");
+results.big.a4cal = await page.evaluate(() =>
+  [...document.querySelectorAll("[data-print-root] [data-cal-row]")].map((tr) => ({
+    cells: tr.querySelectorAll("td").length,
+    width: Math.round(tr.getBoundingClientRect().width),
+  })),
+);
+await page.locator("[data-print-root] article").first().screenshot({ path: path.join(OUT, "13-big-a4.png") });
+const pdfBigA4 = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+writeFileSync(path.join(OUT, "big-a4.pdf"), pdfBigA4);
+results.big.a4Pages = (pdfBigA4.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+await page.emulateMedia({ media: "screen" });
+await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
 
 results.errors = errors;
 writeFileSync(path.join(OUT, "results.json"), JSON.stringify(results, null, 2));

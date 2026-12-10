@@ -632,7 +632,7 @@ export const TRIAGE: Record<string, TriageEntry> = {
     sheet: "english-listening",
     line: "듣기 숙제 A4 가 한 장에 들고 흑백에서도 낮음 · 미달이 갈린다",
     prep: "/dev/listening-practice-teacher → 검사표 → 학생 이름 → A4 인쇄(한마디 씀 · 비움)를 A4 100% 컬러 · 흑백",
-    how: "내부로 먼저: `scripts/qa/listening-practice-teacher/shots.mjs` 가 print 매체로 A4 를 그려 넘침(scrollHeight − clientHeight) 0 · page.pdf 쪽 수 1 · 글꼴 둘(Pretendard · Noto Serif KR) loaded 를 잰다(지어낸 학생 12명 전부 · 숙제 둘인 학생의 «그 앞 N회차» 접힘 포함). 회차 일곱 줄 · 유형 열둘 상한은 `listeningPracticeTeacher.test.tsx` 가 잠근다. 그다음 종이.",
+    how: "내부로 먼저: `scripts/qa/listening-practice-teacher/shots.mjs` 가 print 매체로 A4 를 그려 넘침(scrollHeight − clientHeight) 0 · page.pdf 쪽 수 1 · 글꼴 둘(Pretendard · Noto Serif KR) loaded 를 잰다(지어낸 학생 12명 전부 · 숙제 둘인 학생의 «그 앞 N회차» 접힘 포함). 큰 반 장면(`?scene=big&today=2026-12-31`)의 숙제 둘 · 31칸 장도 넘침 0 · 1쪽 · 숙제한 날 줄 폭(636px)을 잰다. 회차 여섯 줄(다섯 + «그 앞 N회차») · 유형 열둘 상한 · 숙제한 날 24칸 접기 · 숙제 ① ② 머리 · 합격선 점선 둘은 `listeningPracticeTeacher.test.tsx` 가 잠근다. 그다음 종이.",
     hold: "흑백 레이저에서 낮은 유형의 빈 막대 · 미달의 속 빈 점 · 점선 합격선이 구별되는지는 종이만 안다 — 원장님 실물 검수.",
   },
   "listening-practice-class-a4": {
@@ -647,7 +647,7 @@ export const TRIAGE: Record<string, TriageEntry> = {
     sheet: "english-listening",
     line: "검사표 인쇄가 A4 가로 한 장에 들고 기호가 모양으로 갈린다",
     prep: "/dev/listening-practice-teacher → 검사표(11월) → 인쇄하기",
-    how: "`shots.mjs` 가 print 매체에서 표 머리 칸의 계산된 스타일(높이 · 아래 금 — 화면 CSS 가 인쇄 뿌리에도 걸렸나) · page.pdf 쪽 수 1 · PDF 를 그림으로 바꿔 오른쪽 칸 잘림 0 을 본다. ○ △ 늦 X 는 글자 모양이 달라 색 없이도 갈린다(X · 늦의 옅은 바탕은 덤).",
+    how: "`shots.mjs` 가 print 매체에서 표 머리 칸의 계산된 스타일(높이 · 아래 금 — 화면 CSS 가 인쇄 뿌리에도 걸렸나) · page.pdf 쪽 수 1 · PDF 를 그림으로 바꿔 오른쪽 칸 잘림 0 을 본다. ○ △ 늦 X 는 글자 모양이 달라 색 없이도 갈린다(X · 늦의 옅은 바탕은 덤). 큰 반 장면(`?scene=big&today=2026-12-31` — 31칸 × 30명)은 표가 가로 본문(1047 × 718px) 안(2026-12-11 잰 값 1045 × 608) · page.pdf 1쪽인지 잰다.",
   },
   "english-listening-student-teacher": {
     verdict: "내부",

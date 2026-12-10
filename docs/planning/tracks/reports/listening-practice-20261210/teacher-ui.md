@@ -13,7 +13,7 @@
 | 숙제 | `HomeworkForm.tsx` · `TargetPicker.tsx` | 목록 · 새 숙제 폼(대상 / 무엇을 / 언제 / 받아쓰기 · 합격) · 공용 `PickerDialog` «대상 고르기» · 늦은 숙제 고정 문구 · 오른쪽 «이렇게 나갑니다»(첫 주 미리 보기) · «다시 듣기 넘어가기 [누를 때만 \| 저절로]»(리드 2026-12-11) |
 | 검사표 | `CheckSheetTab.tsx` · `DayPopover.tsx` | ○ △ 늦 X 칸 · 숫자 셋(한 번에 맞힘 · 수행률 · 합격률) · 반 한 학생 줄 · 지난 숙제를 안 한 학생 띠 · 칸 작은 창(그날 기록) · 인쇄하기(A4 가로) · 반 전체 A4 |
 | 학생 옆 창 | `StudentReportDrawer.tsx` | 기본 지난달 · 숫자 넷 · 회차별 · 유형별(낮음 = 전체보다 10 이상 낮음) · 받아쓰기 막대 · 실전 띠 · 가장 많이 다시 들은 문장(그 문장만 재생) · 한마디 · A4 인쇄 |
-| A4(H4) | `ReportPaper.tsx` · `reportPaper.module.css` · `print.tsx` | 한 장 · 한마디가 비면 줄 친 칸 넷 · 회차 일곱 줄 넘으면 «그 앞 N회차» 한 줄 · 유형 열둘까지(«그 밖 N유형») · `@page practice-a4` · 글꼴을 다 읽은 뒤 인쇄 창 |
+| A4(H4) | `ReportPaper.tsx` · `reportPaper.module.css` · `print.tsx` | 한 장 · 한마디가 비면 줄 친 칸 넷 · 회차는 여섯 줄까지(다섯 + 앞을 접은 «그 앞 N회차» 한 줄) · 유형 열둘까지(«그 밖 N유형») · `@page practice-a4` · 글꼴을 다 읽은 뒤 인쇄 창 |
 | 반 전체 A4 | `ClassA4Dialog.tsx` | `PickerDialog` + 공용 `PaperStrip`(작은 쪽 · 누르면 크게) · 기간 · «N장 인쇄하기» |
 | 회차 | `RoundsTab.tsx` | 학년 탭 · 24회차 × 넷 · 재생 줄(대본 보기 · 숙제에 쓰기 — 학년 · 시작 회차 · 난이도만 채움) |
 | 응답 읽기 한 곳 | `source.ts` | `/api/english/listening/practice/…` · 미리 듣기 `/api/english/listening/practice/preview/**` 의 꼴을 여기서만 안다 |
@@ -21,7 +21,7 @@
 
 - 공용 부품: `PickerDialog` 의 `doneLabel` 을 `ReactNode` 로 넓혔다(인쇄 아이콘을 앞에 — 글자 단추는 그대로).
 - 서버 파일(`src/lib/english/listening/practice/**`) · 계약은 고치지 않았다.
-- 시험: `src/__tests__/components/listeningPracticeTeacher.test.tsx` 15개.
+- 시험: `src/__tests__/components/listeningPracticeTeacher.test.tsx` 15개(검토 반영 뒤 41개 · 인쇄 범위 `listeningPracticePrintScope.test.tsx` 3개 — §9).
 - 찍기 · 재기: `scripts/qa/listening-practice-teacher/shots.mjs`(출력은 `.qa-artifacts/`).
 
 ## 2. 서버 합침 · 꼴 맞춤
@@ -110,6 +110,8 @@ TDD 를 솔직하게 적는다:
 
 ## 6. 서버 빈 자리 — 연습 서버 갈래에 넘길 것
 
+> 2026-12-11 — 6.1 ~ 6.4 는 서버 7차(`chrismathone/listen-feature` `0e1adcf8f`)가 채웠고 화면이 받았다(§9.2). 아래는 그때의 기록.
+
 화면은 지금 있는 응답으로 채우고, 없는 칸은 비워 둔다(`null` → 화면은 그 줄을 안 그린다).
 
 ### 6.1 그날 기록(검사표 칸 작은 창 · final-3)
@@ -173,3 +175,74 @@ TDD 를 솔직하게 적는다:
 - §6 서버 빈 자리 셋 — 연습 서버 갈래(리드가 넘긴다).
 - 운영 화면은 공유 DB 에 연습 표가 적용된 뒤에야 산다. 지금은 데모만 실제 세트로 돈다.
 - 데모 서버는 3005 번에 켜 둔다(리드가 직접 본다). 원장님께 열어 드리려고 본 저장소의 `.env` 를 읽힌 채로 다시 띄웠다(워크트리에 `.env` 를 만들지 않았다). 그래서 auth 의 MissingSecret «2 Issues» 표시가 없다(재 보니 0). 3000 · 3001 은 건드리지 않았다.
+
+## 9. 검토 반영 (2026-12-11 — `teacher-ui-review.md` · B3 F6 S9)
+
+검토: 가지 `chrismathone/listen-store-rev` `e95e148ce` 의 `docs/planning/tracks/reports/listening-practice-20261210/teacher-ui-review.md`.
+커밋: `b10cdbe72`(1) → `cec63f7cf`(서버 7차 합침) → `b366c81e8`(2 — 7차를 받음) → `a70b28b62`(3) → 이 커밋(4 — 시연 장면 · 재기 · 인쇄 검수 · 이 문서).
+
+### 9.1 B · F · S — 무엇을 했나
+
+| 검토 | 한 것 | 지키는 시험 · 잰 것 |
+|---|---|---|
+| **B1** 인쇄 CSS 전역 | `print.tsx` 가 인쇄 작업이 있는 동안만 몸에 `data-practice-printing` 을 단다(작업이 끝나면 걷음). `reportPaper.module.css` 의 «인쇄 뿌리 말고 다 숨김»은 `:global(body[data-practice-printing]) > :not(.printRoot)` 에만 걸린다. 영어듣기를 연 작업실의 다른 인쇄(WorksheetEditor 등)는 그대로 나온다 | `listeningPracticePrintScope.test.tsx` 셋(작업 없음 → 표지 없음 · 작업 중 → 표지 · 걷힘). `shots.mjs` 실측: 작업 없을 때 인쇄 매체에서 새로 가려지는 몸 자식 **0** |
+| **B2 · B3 · F1 · F2** 서버 몫 | 서버 7차를 합치고(§9.2) 화면이 다시 세던 곳을 걷었다 — A4 · 옆 창의 받아쓰기 점 · 막대 판정은 서버 `pass`(날 합격 = 날 점수 ≥ 합격선 · 리드 결정), 평균은 서버 `dictationAverage`, 오늘 칸은 `counted: false`(점선 테 · 셈에서 뺌), 늦은 날은 `lateOn`. 작은 창의 날 합격은 `firstPassed`, 다시 해서 합격은 `lastScore ≥ 합격선`(서버 규칙과 같다) | «서버 값만» 시험 여섯 — 서버 판정을 일부러 점수와 어긋나게 준 원천에서 점 · 막대가 서버를 따른다 · **«받아쓰기 N번 중»의 N = 지면의 점 수**(김도현 · 오태민 · 윤채원 — 리드 요청) · 받아쓰기 한 날 0 이면 «받아쓰기 한 날 없음» |
+| **F3 · S5** A4 숙제한 날 잘림 · 숙제 둘 | 숙제한 날은 숙제 × 달마다 한 줄, 24칸을 넘으면 둘로 접는다. 숙제가 둘이면 줄 위에 «숙제 ① 월 ~ 일 하루 3문항 · 합격선 70» 머리. 받아쓰기 점선은 합격선마다(70 · 80) | 큰 반 장면 강다온(매일 31칸 + 월 ~ 토): 줄 ≤ 24칸 · ① ② 머리 · 점선 둘. 실측: 줄 16 · 15 · 23칸, 폭 636px · 넘침 0 · PDF 1쪽 |
+| **F4** 검사표 가로 인쇄 잘림 | 인쇄에서는 화면의 가로 넘김을 풀고 칸을 좁힌다(`.landGrid` — 날 22px · 이름 64px · 줄 17px · 글자 10.5px) | 실측(큰 반 31칸 × 30명): 표 1045 × 608px ≤ 가로 본문 1047 × 718 · PDF **1쪽** |
+| **F5** 달 첫날 띠 | 이번 달에 지난 숙제 날이 없으면 띠는 지난달의 마지막 숙제 날을 본다(늦게 낼 기한이 달을 넘는다) | `today: "2026-12-01"` → 11월 마지막 날 · «12-07 까지 늦게 낼 수 있음» |
+| **F6** 옆 창 초점 | 열면 «닫기»에 초점 · Tab / Shift+Tab 은 창 안에서 돈다 · 바탕에서 Esc 도 닫는다 · 닫으면 누른 이름 단추로 돌아간다 | 시험 하나(넷 다) |
+| **S1** A4 학원 이름 | 화면이 지점 이름을 알 길이 없다 — 화면은 그대로 두고 서버 빈 자리로 적는다(§9.4) | — |
+| **S2** 옆 창 재생 판 어긋남 | 미리 듣기 판의 문장 글이 리포트 글(`en`)과 다르면 재생하지 않고 «이 문장은 학생이 들은 뒤 고쳐져 지금 음원과 맞지 않습니다.» | 시험 하나 |
+| **S3** 회차 탭 재생 경주 | 마지막으로 누른 회차만 받는다(`opening` 참조) — 늦게 온 응답 · 오류는 버린다 | A 를 붙잡아 두고 B 를 누른 뒤 A 를 풀어도 머리 · 음원 주소가 B |
+| **S4** 멱등 열쇠 | 보낸 본문(대상 · 설정)이 같으면 같은 `requestId`, 바뀌면 새 열쇠 | 실패 둘 뒤: 같은 내용 → 같은 열쇠 · 요일을 바꾸면 → 새 열쇠 |
+| **S6** 데모가 운영과 다름 | 데모의 오늘 칸 · 취소 날(KST) · `firstTry` 를 서버 순수 함수 그대로 — 데모도 `homeworkDayRecord` · `studentReport` · `checkSheet` 를 부른다 | (B2 · F1 시험이 데모 원천으로 돈다) |
+| **S7** 회차 줄 수 글 | «일곱 줄» → «여섯 줄(다섯 + «그 앞 N회차»)» — 이 문서 §1 · 인쇄 검수 `listening-practice-a4-report` 의 `changed` · `triage.ts` 의 `how` | — |
+| **S8** 검사표 줄 머리 | 학생 이름 칸 · «반 · 한 학생» 칸을 `th scope="row"` 로 | 줄 머리 = 학생 이름 + «반 · 한 학생» |
+| **S9** 변이 생존 15 | 아래 §9.3 | 변이 30개 전부 잡힘 |
+
+리드 답(Q1 · Q2)은 그대로 따랐다 — 검사표 처음은 이번 달, A4 는 지난달 · 서버 셈은 원장님 규칙.
+
+### 9.2 서버 7차를 받은 것(리드 `msg_53447c52b294` · feature.md §10.8 교사 일곱)
+
+- 합침 `cec63f7cf`(`git merge chrismathone/listen-feature` — `0e1adcf8f`).
+- 충돌 둘: `src/lib/accountRouteAccess.ts` · `listeningPracticeRouteAccess.test.ts` — 7차의 표(`LISTENING_PRACTICE_TEACHER_RULES`)를 받고 미리 듣기 `preview/sets/**` 네 줄(GET · HEAD)을 표에 더했다.
+- 🔴 **서버 파일 하나를 만졌다** — `src/lib/english/listening/practice/http.ts` 의 라우트 표에 `file` 줄을 더했다.
+  - 학생 `media/[...path]`(세트 음원 · 시험 음원 · 그림), 교사 `preview/[...path]`(네 길), 둘 다 GET · HEAD.
+  - 7차의 «라우트 파일을 다 세어 표에 줄이 있어야 한다» 시험이 이 가지의 두 라우트 파일(세트 저장소 갈래가 지은 것)을 찾아 빨갛게 했기 때문이다. 길의 뜻은 바꾸지 않았다. 연습 서버 갈래가 같은 줄을 더하면 그쪽 것을 받는다.
+- 화면이 바꾼 것:
+  - ① 그날 기록 → 새 길 `GET homeworks/{id}/students/{id}/days/{date}`(`PracticeHomeworkDay`). 화면이 리포트로 그날을 다시 짓던 `dayFromReport` 는 걷었다.
+  - ② 한마디 저장 → `PUT students/{id}/report-note`(판 번호). 409 면 리포트를 다시 읽고, 503(표 없음)이면 «저장 안 됨 — 아직 저장할 수 없습니다. 인쇄에는 나갑니다».
+  - ③ A4 `homeworks[]` 의 요일 · 하루 문항 · 시작 · 난이도 · 뒤 회차 · `setIds` → 머리 줄은 응답만으로 그린다(숙제 목록과 맞대지 않음).
+  - ④ 숙제 목록 · 상세의 `setIds` → «쓰는 숙제»를 화면이 다시 세지 않는다.
+  - ⑤ 받아쓰기 합격률 새 셈(분모 = 받아쓰기 한 날) · ⑥ 오늘 날(`counted`) · ⑦ `lateOn`.
+
+### 9.3 변이 — 시험이 지키는가
+
+검토의 생존 15개와 이번에 고친 자리 15개, 모두 30개. 교사 시험 두 파일로 하나씩 돌렸다(`scratchpad/mutate.py` — 저장소 밖):
+
+- 검토에서 생존하던 것: T3 다음 월요일(월요일이면 +7) · T4 요일 둘은 «·» · T5 끝나는 날은 «끝남» 아님(목록 · `homeworkLive`) · T6 KST 오늘 · T7 일부+늦 · T10 다시 듣기 넘어가기를 보냄(«저절로» → `auto`) · T11 오늘 시작 허용 · T13 작은 창 초점 돌려줌 · T16 반 A4 공백만인 한마디 = 빈 칸 · T18 · T19 7일째 경계(작은 창 · 띠가 한 함수 `lateWindow`) · T21 옆 창 문장 셋 · T22 A4 공백 한마디 · T23 다시 해서 합격은 마지막 점수 · T24 받아쓰기 없는 숙제엔 합격률 칸 없음.
+- 이번에 고친 자리: F2 점 · 막대 · 작은 창을 점수로 다시 판정 · F3 접지 않음 · S5 숙제 머리 없음 · B2 오늘 칸을 셈에 넣음 · F5 지난달 띠 없음 · F6 가두기 · 돌려주기 · 바탕 Esc · S3 · S4 둘 · S8 · §10.8 «받아쓰기 대상 N문항».
+- 결과: **30개 다 잡힘**. 처음 돌렸을 때 둘이 살았다 — T11(오늘 날짜의 오류 글을 하나만 보았다)과 «대상 N문항»(시험 자료의 틀린 수 = 한 수 문항 수). 시험을 조여 잡았다.
+- 시험 수: 교사 화면 41 · 인쇄 범위 3.
+
+### 9.4 서버 쪽에 남는 것(연습 서버 갈래 · 리드)
+
+- **S1 학원 · 지점 이름** — A4 머리 «지어낸 영어학원» 자리는 운영에서 늘 «오늘의 영어»다. 리포트 응답에 `academy: string | null`(지점 이름)을 더하면 화면은 그 칸만 읽으면 된다.
+- 계약 주석이 낡았다 — `listeningPracticeHttp.contract.ts` 의 `PracticeHomeworkDay.dictation.firstPassed` 주석은 «받아쓰기한 문항이 다 처음에 합격»인데, 코드(`report.ts` — `fact.pass === "first"`)는 **날 합격**(날 점수 ≥ 합격선)이다. 화면은 코드의 뜻으로 읽는다. 이름도 `dayPassed` 쪽이 맞다.
+- 그날 기록 응답에 날 판정 `pass`(`first` · `retry` · `fail`)를 그대로 주면 작은 창이 «다시 해서 합격»을 `lastScore ≥ 합격선`으로 다시 세지 않아도 된다.
+- 세트 저장소 `b9f542cb7`(그림 주소 `?v={판}`)은 **학생** 미디어 길만 바꿨다. 교사 미리 보기 길 `preview/sets/{id}/images/{열쇠}` 는 그대로라 교사 화면은 고칠 것이 없다(회차 탭 · 대본 보기의 그림이 이 길).
+
+### 9.5 시연 · 재기 · 인쇄 검수
+
+- 시연 주소에 장면을 더했다: `/dev/listening-practice-teacher?scene=big&today=2026-12-31` — «고1 매일반» 30명(지어낸 이름) 매일 숙제 · 그중 여섯 명은 월 ~ 토 숙제 하나 더(합격선 80). `today` 는 오늘로 볼 학원 날짜. 관문은 같다(`devPageVisible()` — 운영에서 닫힘).
+- `shots.mjs` 가 B1 · F3 · F4 를 잰다(§9.1 의 값 — 2026-12-11 3005 번).
+- 인쇄 검수(대기)에 경우를 더했다 — 새 항목이 아니라 있는 둘에:
+  - `listening-practice-a4-report`: 매일 31칸 · 숙제 둘 · 합격선 둘(큰 반 장면 강다온 12월).
+  - `listening-practice-check-sheet`: 31칸 × 30명 가로 한 장(큰 반 장면).
+
+### 9.6 그 밖
+
+- `PrintCheckTriage.test.tsx` 의 빨강 셋은 이 일 전부터다 — `exam-report-v2-note-symbols-20261209` 항목에 판정 칸이 없다(main 도 같다). 손대지 않았다.
+- 범위 밖(검토가 적어 둔 것): `next.config.ts` 의 `allowedDevOrigins` 에 LAN · 테일스케일 주소, 루트 `layout.tsx` 의 개발 전용 인라인 스크립트(`randomUUID` 채움) — 이 갈래의 일이 아니라 그대로 둔다.
+- 데모 서버 3005 번은 켜 둔다.
+

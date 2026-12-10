@@ -44,14 +44,22 @@ type Area = "materials" | "create" | "assignments" | "practice";
 export function PracticeTeacherDevClient({
   real,
   originNote,
+  scene = "default",
+  today,
 }: {
   real: DemoSet[];
   originNote: string;
+  /** `big` = 30명 매일 숙제 · 숙제 둘(인쇄 잘림 재기) */
+  scene?: "default" | "big";
+  /** 오늘로 볼 학원 날짜(없으면 시연 기본) */
+  today?: string;
 }) {
   // 원천은 한 번만 짓는다 — 걸어 둔 숙제 · 한마디가 다시 그릴 때 사라지지 않게
   const [source] = useState(() =>
     createLocalTeacherSource({
       real,
+      scene,
+      today,
       fetchReal: async (setId, signal) => {
         const res = await fetch(
           `/dev/listening-practice-teacher/set/${setId}`,
