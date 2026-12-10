@@ -372,8 +372,13 @@ describe("실전 — 지금 문항 구간만 · 한 번", () => {
         .status,
     ).toBe(200);
 
+    // 창은 «재생 + 문항 길이 + 5초» — 5초가 지나도 문항 길이 안이면 아직 받는다(긴 문항의 범위 재요청 · 검토 S9 M2)
+    tick(EXAM_MEDIA_WINDOW_MS + 500);
+    expect(
+      (await practice.examAudio(session(S2), exam.examId, 0, GET)).status,
+    ).toBe(200);
     // 재생 + 문항 길이 + 창이 지나면 같은 문항도 거절
-    tick(7_000 + EXAM_MEDIA_WINDOW_MS + 1);
+    tick(7_000 - 500 + 1);
     await rejects(
       practice.examAudio(session(S2), exam.examId, 0, GET),
       409,
@@ -894,5 +899,83 @@ describe("판이 오른 뒤 — 연 판의 채점 · 음원 · 구간 · 그림(
       404,
       "NOT_FOUND",
     );
+  });
+});
+
+describe("id 는 한 꼴로 견준다(검토 B1)", () => {
+  it("대문자 setId 로도 실전 중 제한이 풀리지 않는다 · 같은 음원을 쓰는 다른 세트의 음원도 실전 중에는 닫힌다", async () => {
+    clock = Date.parse("2026-12-19T01:00:00.000Z");
+    originals = true;
+    const setId = variant.set.setId;
+    const upper = setId.toUpperCase();
+    const choice = (
+      variant.set.items[2]!.choices[0] as { image: { key: string } }
+    ).image.key;
+    await service.startExam(session(S1), setId);
+    await rejects(
+      practice.image(session(S1), upper, choice, GET),
+      409,
+      "EXAM_OPEN",
+    );
+    await rejects(
+      practice.setAudio(
+        session(S1),
+        upper,
+        audioId(variant).toUpperCase(),
+        GET,
+      ),
+      409,
+      "EXAM_OPEN",
+    );
+    // 주소로도 — 경로의 uuid 는 대문자도 지나지만 한 꼴로 넘긴다
+    const http = (url: string) =>
+      handlePracticeMediaHttp(
+        new Request(`http://x${url}`),
+        url
+          .slice("/api/english/learn/listening/practice/media/".length)
+          .split("/")
+          .map(decodeURIComponent),
+        session(S1),
+        { media: practice, enabled: () => true },
+      );
+    expect((await http(practiceMediaPaths.image(upper, choice))).status).toBe(
+      409,
+    );
+    expect((await http(practiceMediaPaths.image(setId, choice))).status).toBe(
+      409,
+    );
+
+    // 같은 음원 파일을 쓰는 다른 세트(변형 mid) — 자산이 같다. 실전 중인 판의 자산이면 다른 세트로 물어도 닫힌다
+    const mid = writeVariantFolder(root, "mid", {
+      audio: writeVariantFolder(root, "low").audio,
+    });
+    expect(
+      await applyPracticeImportPlan(
+        await planPracticeSetFolder({
+          folder: mid.folder,
+          nationalImport: true,
+        }),
+        { ownerId: OWNER },
+        { db, audio: audioStore.audio },
+      ),
+    ).toMatchObject({ outcome: "created", audio: "reused" });
+    const midSet = (await catalog.current(mid.set.setId))!;
+    expect(audioId(midSet)).toBe(audioId(variant));
+    await rejects(
+      practice.setAudio(session(S1), midSet.set.setId, audioId(midSet), GET),
+      409,
+      "EXAM_OPEN",
+    );
+    // 실전이 없는 학생은 받는다
+    expect(
+      (
+        await practice.setAudio(
+          session(S3),
+          midSet.set.setId.toUpperCase(),
+          audioId(midSet),
+          GET,
+        )
+      ).status,
+    ).toBe(200);
   });
 });

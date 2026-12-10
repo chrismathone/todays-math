@@ -37,6 +37,13 @@ import {
   type PracticeSql,
 } from "./store";
 
+/**
+ * 연습 id(uuid)의 한 꼴 — 소문자. 경로의 uuid 검사는 대문자도 지나고 SQL `::uuid` 는 대소문자를 가리지 않지만, 판정은 DB 가 돌려준
+ * 소문자 값과 글자로 견준다. 그래서 들어오는 id(세트 · 자산 · 실전)는 모두 이 함수를 거친다(검토 B1 — 대문자 setId 로 실전 중
+ * «지금 문항의 그림만»이 풀렸다). 그림 열쇠는 거치지 않는다 — 판의 열쇠와 글자 그대로 같아야 하고, 다르면 없는 그림(404)이다.
+ */
+export const practiceId = (value: string) => value.toLowerCase();
+
 /** 실전 문항 구간을 받는 창 — 재생 사건 + 문항 길이 + 이만큼(망 · 재생기 시작 지연). 그 뒤로는 같은 문항도 거절한다 */
 export const EXAM_MEDIA_WINDOW_MS = 5_000;
 
@@ -220,6 +227,8 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
       assetId: string,
       request: PracticeMediaRequest,
     ): Promise<Response> {
+      setId = practiceId(setId);
+      assetId = practiceId(assetId);
       const me = await deps.student(session);
       const hasAsset = (s: StoredPracticeSet) =>
         s.media.audio.some((a) => a.assetId === assetId);
@@ -229,7 +238,11 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
         const examSet = await deps
           .version(exam.row.set_id, exam.row.set_version)
           .then((found) => found ?? deps.current(exam.row.set_id));
-        if (exam.row.set_id === setId || (examSet && hasAsset(examSet)))
+        // 같은 회차(DB 의 setId 로 견준다) · 또는 다른 세트라도 실전 판의 자산이면(같은 음원을 쓰는 세트)
+        if (
+          exam.row.set_id === stored.set.setId ||
+          (examSet && hasAsset(examSet))
+        )
           throw examClosed(
             "EXAM_OPEN",
             "실전 중인 회차의 음원은 실전이 끝난 뒤에 들을 수 있습니다.",
@@ -245,6 +258,7 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
       index: number,
       request: PracticeMediaRequest,
     ): Promise<Response> {
+      examId = practiceId(examId);
       const me = await deps.student(session);
       const row = await findExam(deps.db, examId);
       if (!row || row.student_id !== me.studentId) throw practiceNotFound();
@@ -296,6 +310,7 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
       key: string,
       request: PracticeMediaRequest & { ifNoneMatch?: string | null },
     ): Promise<Response> {
+      setId = practiceId(setId);
       const me = await deps.student(session);
       const exam = await liveExam(me.studentId);
       if (exam && exam.row.set_id === setId) {
@@ -342,7 +357,7 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
       setId: string,
     ): Promise<PracticePreviewSet> {
       await deps.teacher(userId);
-      const stored = await visibleSet(setId);
+      const stored = await visibleSet(practiceId(setId));
       return {
         version: stored.version,
         origin: previewOrigin(stored),
@@ -362,7 +377,11 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
       request: PracticeMediaRequest,
     ): Promise<Response> {
       await deps.teacher(userId);
-      return setAudioResponse(await visibleSet(setId), assetId, request);
+      return setAudioResponse(
+        await visibleSet(practiceId(setId)),
+        practiceId(assetId),
+        request,
+      );
     },
 
     /** 교사 — 세트의 그림 */
@@ -373,7 +392,7 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
       request: PracticeMediaRequest & { ifNoneMatch?: string | null },
     ): Promise<Response> {
       await deps.teacher(userId);
-      return imageResponse(await visibleSet(setId), key, request);
+      return imageResponse(await visibleSet(practiceId(setId)), key, request);
     },
   };
 }

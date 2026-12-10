@@ -49,18 +49,21 @@ export function canonicalJson(value: unknown): string {
 }
 
 /**
- * 내용 지문 — 자리표 그대로의 세트 + 재생 음원 sha256(자리표마다) + 그림 sha256(열쇠마다).
- * 자산 ID(올릴 때마다 정해지는 값)는 넣지 않는다 — 같은 폴더를 두 번 들이면 같은 지문이다.
+ * 내용 지문 — 자리표 그대로의 세트 + 재생 음원 sha256(자리표마다) + 그림 sha256(열쇠마다) + 매체 규칙 판(`PRACTICE_CLIP_RULE`).
+ * 자산 ID(올릴 때마다 정해지는 값)는 넣지 않는다 — 같은 폴더를 두 번 들이면 같은 지문이다. 자르기 규칙을 바꾸면 규칙 판이 올라
+ * 같은 폴더도 새 판이 된다(검토 F3 — 판의 `media.clips` 가 옛 규칙으로 남지 않게).
  */
 export function practiceContentSha256(input: {
   set: ListeningPracticeSet;
   audio: readonly { placeholder: string; playbackSha256: string }[];
   images: Readonly<Record<string, string>>;
+  clipRule: number;
 }): string {
   return createHash("sha256")
     .update(
       canonicalJson({
         v: 1,
+        clipRule: input.clipRule,
         set: input.set,
         audio: [...input.audio]
           .map((a) => ({
@@ -146,10 +149,20 @@ export function createStoredPracticeCatalog(
     value: options.includeOriginals(),
   });
 
+  /**
+   * 판 여럿 — 캐시에 있는 것은 먼저 집어 두고, 없는 것만 한 번에 읽는다. 답은 이 호출에서 모은 것으로 낸다 — 캐시가 상한을 넘겨
+   * 앞엣것을 지워도 목록에서 조용히 빠지지 않게(검토 S5).
+   */
   async function load(
     keys: { setId: string; version: number }[],
   ): Promise<StoredPracticeSet[]> {
-    const missing = keys.filter((k) => !cache.has(`${k.setId}:${k.version}`));
+    const found = new Map<string, StoredPracticeSet>();
+    const missing: { setId: string; version: number }[] = [];
+    for (const k of keys) {
+      const hit = cache.get(`${k.setId}:${k.version}`);
+      if (hit) found.set(`${k.setId}:${k.version}`, hit);
+      else missing.push(k);
+    }
     if (missing.length) {
       const rows = await db.query<VersionRow>(
         `SELECT v.set_id::text AS set_id, v.version, v.document, v.media, v.content_sha256
@@ -158,10 +171,13 @@ export function createStoredPracticeCatalog(
            ON v.set_id = k.set_id::uuid AND v.version = k.version`,
         [missing.map((k) => k.setId), missing.map((k) => k.version)],
       );
-      for (const row of rows) remember(parseVersion(row));
+      for (const row of rows) {
+        const stored = remember(parseVersion(row));
+        found.set(`${stored.set.setId}:${stored.version}`, stored);
+      }
     }
     return keys.flatMap((k) => {
-      const hit = cache.get(`${k.setId}:${k.version}`);
+      const hit = found.get(`${k.setId}:${k.version}`);
       return hit ? [hit] : [];
     });
   }

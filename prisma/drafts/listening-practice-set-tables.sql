@@ -58,8 +58,6 @@ CREATE TABLE IF NOT EXISTS english_listening_practice_set_version (
   CHECK (document->>'setId' = set_id::text),
   CHECK (document->'approval' = approval)
 );
-CREATE INDEX IF NOT EXISTS english_listening_practice_set_version_content_idx
-  ON english_listening_practice_set_version(set_id, content_sha256);
 
 -- 지금 판은 있는 판이어야 한다 — 세트 줄과 첫 판을 한 거래에서 넣으므로 거래 끝에 잰다
 ALTER TABLE english_listening_practice_set
