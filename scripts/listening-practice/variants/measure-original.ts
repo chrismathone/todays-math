@@ -68,7 +68,8 @@ import {
 import {
   WHISPER_LEDGER,
   WHISPER_USD_PER_MINUTE,
-  readWhisperLedger,
+  legacyWhisperRun,
+  withLegacyRun,
 } from "./lib/cost";
 import { writeFileAtomic } from "./lib/openai";
 import { budgetGate } from "./lib/budget";
@@ -135,6 +136,12 @@ function uploadableAudio(audio: string): { file: string; cleanup: () => void } {
 
 async function transcribeOriginal(ref: RoundRef, seconds: number) {
   const { audio, dir, english } = files(ref);
+  // 옛 구매를 사기 전에 장부로 옮겨 둔다 — 사다가 죽어도 앞의 값이 셈에 남게.
+  if (legacyWhisperRun(dir, path.basename(english)))
+    writeFileAtomic(
+      path.join(dir, WHISPER_LEDGER),
+      `${JSON.stringify(withLegacyRun(dir, path.basename(english)), null, 2)}\n`,
+    );
   const key = readKeyFromFile(OPENAI_ENV_FILE, "OPENAI_API_KEY");
   const upload = uploadableAudio(audio);
   const bytes = (() => {
@@ -169,7 +176,7 @@ async function transcribeOriginal(ref: RoundRef, seconds: number) {
       path.join(dir, WHISPER_LEDGER),
       `${JSON.stringify(
         [
-          ...readWhisperLedger(dir),
+          ...withLegacyRun(dir, path.basename(english)),
           {
             at: new Date().toISOString(),
             file: path.basename(english),

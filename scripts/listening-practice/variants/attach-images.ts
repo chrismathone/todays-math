@@ -5,11 +5,14 @@
  *
  *   npx tsx scripts/listening-practice/variants/attach-images.ts --grade 고1 --round 2025-1 [--level low]
  *   npx tsx scripts/listening-practice/variants/attach-images.ts --all
- *   npx tsx scripts/listening-practice/variants/attach-images.ts --list-pending [--grade … --round … [--level …]] [--out 목록.json]
+ *   npx tsx scripts/listening-practice/variants/attach-images.ts --list-pending [--json] [--grade … --round … [--level …]] [--out 목록.json]
  *
- * `--list-pending` 은 아직 파일이 없는 그림 칸을 JSON 으로 낸다 — 세트 · 열쇠 · 파일 자리 · 크기 · alt · 그림 설명(`draw`)
- * · 문항 문맥 한 줄(우리 원고의 발문). 리드가 Codex 에 넘길 목록이다. 원본 글은 싣지 않는다.
- * 다시 합성(`synthesize.ts`)해도 그림이 다 있으면 정식 열쇠로 쓴다(같은 규칙).
+ * `--list-pending` 은 그릴 그림 칸을 JSON 으로 낸다(`--json` 은 같은 뜻 — 늘 JSON) — 세트 · 열쇠 · 파일 자리 · 크기 · alt
+ * · 그림 설명(`draw`) · 설명 지문(`briefSha256`) · 까닭(`status`: missing 파일 없음 · unrecorded manifest 에 안 적힘 ·
+ * brief_changed 그린 뒤 설명이 바뀜) · 문항 문맥 한 줄(우리 원고의 발문). 리드가 Codex 에 넘길 목록이다. 원본 글은 싣지 않는다.
+ * 그림을 받으면 `images/` 에 두고 `record-image.ts` 로 그 줄의 `briefSha256` 을 `images/manifest.json` 에 적는다.
+ * 붙이기는 지금 원고의 설명 지문과 manifest 가 다 같을 때만 한다(다르면 «그림이 원고와 어긋남 N» — 2차 검토 2F2).
+ * 다시 합성(`synthesize.ts`)해도 그림이 다 있고 짝이 맞으면 정식 열쇠로 쓴다(같은 규칙).
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
@@ -30,11 +33,13 @@ import {
 } from "./lib/paths";
 import {
   attachImages,
+  imageBriefs,
   imageFileSize,
   imagesDir,
   pendingImages,
+  readImageManifest,
 } from "./lib/images";
-import { variantSourceSchema } from "./lib/source";
+import { variantSourceSchema, type VariantSource } from "./lib/source";
 import { writeFileAtomic } from "./lib/openai";
 
 function targets(): { ref: RoundRef; level: VariantLevel }[] {
@@ -79,28 +84,49 @@ function listPending() {
       level,
       imagesDir(ref, level),
       (name) => size(name) !== null,
+      readImageManifest(imagesDir(ref, level)),
     );
   });
   const json = `${JSON.stringify(list, null, 2)}\n`;
   const out = argValue("--out");
   if (out) {
     writeFileAtomic(out, json);
-    console.log(`빈 그림 ${list.length}칸 → ${out}`);
+    const redo = list.filter((e) => e.status !== "missing").length;
+    console.log(
+      `그릴 그림 ${list.length}칸${redo ? `(그 가운데 원고와 어긋나 다시 그릴 칸 ${redo})` : ""} → ${out}`,
+    );
   } else process.stdout.write(json);
+}
+
+function loadSource(file: string): VariantSource {
+  return variantSourceSchema.parse(JSON.parse(readFileSync(file, "utf8")));
 }
 
 function attach() {
   let changedSets = 0;
   let incomplete = 0;
+  let mismatchedSets = 0;
   for (const { ref, level } of targets()) {
     const setFile = path.join(levelDir(ref, level), "set.json");
     if (!existsSync(setFile)) continue;
     const set = listeningPracticeSetSchema.parse(
       JSON.parse(readFileSync(setFile, "utf8")),
     );
-    const result = attachImages(set, ref, level, imageFileSize(ref, level));
+    const result = attachImages(set, ref, level, imageFileSize(ref, level), {
+      briefs: imageBriefs(
+        loadSource(path.join(levelDir(ref, level), "source.json")),
+      ),
+      manifest: readImageManifest(imagesDir(ref, level)),
+    });
     const label = `${roundLabel(ref)} ${LEVEL_LABELS[level]}(${level})`;
     if (!result.slots) continue;
+    if (result.mismatched.length) {
+      mismatchedSets++;
+      console.log(
+        `${label}: 그림이 원고와 어긋남 ${result.mismatched.length} — 바꾸지 않음 (${result.mismatched.slice(0, 6).join(", ")}${result.mismatched.length > 6 ? " …" : ""}). --list-pending 으로 다시 그릴 칸을 보세요`,
+      );
+      continue;
+    }
     if (result.missing.length) {
       incomplete++;
       console.log(
@@ -123,7 +149,9 @@ function attach() {
     for (const r of result.resized)
       console.log(`  크기 ${r.fileName}: ${r.from} → ${r.to}`);
   }
-  console.log(`붙인 세트 ${changedSets} · 그림이 덜 온 세트 ${incomplete}`);
+  console.log(
+    `붙인 세트 ${changedSets} · 그림이 덜 온 세트 ${incomplete} · 그림이 원고와 어긋난 세트 ${mismatchedSets}`,
+  );
 }
 
 if (process.argv[1]?.endsWith("attach-images.ts"))

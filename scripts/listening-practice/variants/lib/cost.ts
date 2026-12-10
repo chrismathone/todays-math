@@ -43,6 +43,8 @@ export interface WhisperRun {
   at: string;
   file: string;
   seconds: number;
+  /** 장부가 생기기 전에 산 것을 다시 사기 직전에 옮겨 적은 줄(2차 검토 2S2). */
+  legacy?: true;
 }
 
 export function readWhisperLedger(dir: string): WhisperRun[] {
@@ -52,39 +54,63 @@ export function readWhisperLedger(dir: string): WhisperRun[] {
     : [];
 }
 
-/** 원본 짜임 재기에 든 전사 — 장부의 줄 + 장부에 없는 옛 파일(한 번씩). */
-export function originalWhisper(ref: RoundRef): {
-  runs: number;
-  minutes: number;
-} {
-  const dir = originalStructureDir(ref);
-  if (!existsSync(dir)) return { runs: 0, minutes: 0 };
-  const ledger = readWhisperLedger(dir);
-  const inLedger = new Set(ledger.map((run) => run.file));
-  let seconds = ledger.reduce((n, run) => n + run.seconds, 0);
-  let runs = ledger.length;
+/**
+ * 장부에 없는 옛 원본 전사 파일 하나 — 그 구매를 장부 한 줄 꼴로(길이는 파일의 `duration`, 없으면 `structure.json` 의 길이).
+ * 장부에 이미 있거나 파일이 없으면 null.
+ */
+export function legacyWhisperRun(dir: string, name: string): WhisperRun | null {
+  const file = path.join(dir, name);
+  if (!existsSync(file)) return null;
+  if (readWhisperLedger(dir).some((run) => run.file === name)) return null;
   const structureFile = path.join(dir, "structure.json");
-  const structureSeconds = existsSync(structureFile)
+  let seconds = existsSync(structureFile)
     ? ((
         JSON.parse(readFileSync(structureFile, "utf8")) as {
           durationSeconds?: number;
         }
       ).durationSeconds ?? 0)
     : 0;
+  try {
+    seconds =
+      (JSON.parse(readFileSync(file, "utf8")) as { duration?: number })
+        .duration ?? seconds;
+  } catch {
+    /* 읽지 못하면 구조의 길이로 */
+  }
+  return {
+    at: statSync(file).mtime.toISOString(),
+    file: name,
+    seconds: Math.round(seconds * 100) / 100,
+    legacy: true,
+  };
+}
+
+/**
+ * 장부 + (같은 이름의 옛 파일이 장부에 없으면) 그 옛 구매 한 줄 — 2차 검토 2S2. 장부가 생기기 전에 산 파일 위에
+ * `--force` 로 다시 사면 새 줄이 같은 이름을 «장부에 있음»으로 바꿔 앞의 값이 셈에서 빠졌다.
+ */
+export function withLegacyRun(dir: string, name: string): WhisperRun[] {
+  const legacy = legacyWhisperRun(dir, name);
+  return [...readWhisperLedger(dir), ...(legacy ? [legacy] : [])];
+}
+
+/** 원본 짜임 재기에 든 전사 — 장부의 줄 + 장부에 없는 옛 파일(한 번씩). */
+export function originalWhisper(
+  ref: RoundRef,
+  dir = originalStructureDir(ref),
+): {
+  runs: number;
+  minutes: number;
+} {
+  if (!existsSync(dir)) return { runs: 0, minutes: 0 };
+  const ledger = readWhisperLedger(dir);
+  let seconds = ledger.reduce((n, run) => n + run.seconds, 0);
+  let runs = ledger.length;
   for (const name of readdirSync(dir)) {
-    if (!/^whisper-1\..*\.json$/.test(name) || inLedger.has(name)) continue;
-    let duration = structureSeconds;
-    try {
-      duration =
-        (
-          JSON.parse(readFileSync(path.join(dir, name), "utf8")) as {
-            duration?: number;
-          }
-        ).duration ?? structureSeconds;
-    } catch {
-      /* 읽지 못하면 구조의 길이로 */
-    }
-    seconds += duration;
+    if (!/^whisper-1\..*\.json$/.test(name)) continue;
+    const legacy = legacyWhisperRun(dir, name);
+    if (!legacy) continue;
+    seconds += legacy.seconds;
     runs++;
   }
   return { runs, minutes: seconds / 60 };
@@ -147,6 +173,8 @@ export function transcriptUsd(entry: TranscriptRecord): {
 /**
  * 회차의 전사 값 — `cost-report` 와 예산 문(`lib/budget.ts` → `roundCost` · `allRoundCosts`)이 같은 이 합을 쓴다.
  * 옮김(`migrate-transcript-keys.ts`)이 만든 사본(`migratedFrom`)은 값 0 — 산 것은 원래 파일 하나다.
+ * 🔴 다만 원래 파일이 같은 폴더에 있을 때만이다(2차 검토 2S3). 누가 옛 파일을 지우면 사본이 그 값을 센다 —
+ * 그러지 않으면 지운 만큼 든 값이 사라져 예산 문이 느슨해진다. (옛 파일은 지우지 않는다 — README.)
  * `roundDir` 은 시험용(기본은 그 회차의 폴더).
  */
 export function transcribeSpend(ref: RoundRef, roundDir = variantRoot(ref)) {
@@ -169,7 +197,10 @@ export function transcribeSpend(ref: RoundRef, roundDir = variantRoot(ref)) {
         } catch {
           continue; // 쓰는 중인 파일 — 다음에 센다
         }
-        if (entry.migratedFrom) {
+        if (
+          entry.migratedFrom &&
+          existsSync(path.join(dir, path.basename(entry.migratedFrom)))
+        ) {
           migratedCopies++;
           continue;
         }

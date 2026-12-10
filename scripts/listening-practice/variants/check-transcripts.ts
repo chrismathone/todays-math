@@ -75,8 +75,55 @@ export const STRICT = { setWer: 0.01, promptCer: 0.1 } as const;
 export const TRUNCATION_DELETE_SHARE = 0.3;
 export const FALLBACK_TRANSCRIBE_MODEL = "gpt-4o-mini-transcribe";
 export const FALLBACK_TRANSCRIBE_USD_PER_MINUTE = 0.003;
-/** 계획 어림에 넣는 다시 받아 적기 몫(대화 단위 분의 이만큼을 작은 모델로). */
+/** 계획 어림에 넣는 다시 받아 적기 몫(기본 전사가 아직 없는 대화 단위 분의 이만큼을 작은 모델로). */
 export const FALLBACK_PLAN_SHARE = 0.25;
+
+export interface TranscriptPlanEntry {
+  dialogue: boolean;
+  seconds: number;
+  primaryCached: boolean;
+  fallbackCached: boolean;
+  /** 기본 전사를 받아 둔 대화 단위에서만 부른다 — 그 전사로 «멈춘 받아 적기»인지 가린다(값 0). */
+  fallbackNeeded: () => boolean;
+}
+
+/**
+ * 살 것의 어림(순수 — 2차 검토 2F3 a). 기본 전사가 없는 단위는 기본 모델 값 + 다시 받아 적기 몫(어림),
+ * 기본 전사를 받아 둔 대화 단위는 그 전사로 지금 가려서 다시 받아 적을 것만 작은 모델 값으로 센다.
+ * 그래서 «기본은 다 받아 두고 다시 받아 적기만 남은» 때도 계획이 0 이 아니고 예산 문을 지난다.
+ */
+export function transcriptPlan(entries: TranscriptPlanEntry[]) {
+  let primarySeconds = 0;
+  let fallbackSeconds = 0;
+  let allowanceSeconds = 0;
+  let primaryMissing = 0;
+  let fallbackMissing = 0;
+  for (const entry of entries) {
+    if (!entry.primaryCached) {
+      primaryMissing++;
+      primarySeconds += entry.seconds;
+      if (entry.dialogue && !entry.fallbackCached)
+        allowanceSeconds += entry.seconds;
+      continue;
+    }
+    if (entry.dialogue && !entry.fallbackCached && entry.fallbackNeeded()) {
+      fallbackMissing++;
+      fallbackSeconds += entry.seconds;
+    }
+  }
+  const primaryUsd = (primarySeconds / 60) * OPENAI_TRANSCRIBE_USD_PER_MINUTE;
+  const fallbackUsd =
+    ((fallbackSeconds + allowanceSeconds * FALLBACK_PLAN_SHARE) / 60) *
+    FALLBACK_TRANSCRIBE_USD_PER_MINUTE;
+  return {
+    primaryMissing,
+    primaryMinutes: primarySeconds / 60,
+    fallbackMissing,
+    fallbackMinutes: fallbackSeconds / 60,
+    allowanceMinutes: (allowanceSeconds / 60) * FALLBACK_PLAN_SHARE,
+    planUsd: primaryUsd + fallbackUsd,
+  };
+}
 
 /** 받아 둔 전사 파일 이름 — `{label}{-모델}-{열쇠}.json`(기본 모델은 꼬리 없음). */
 export function transcriptFileName(
@@ -334,37 +381,51 @@ async function main() {
     existsSync(file)
       ? (JSON.parse(readFileSync(file, "utf8")) as { text: string }).text
       : null;
-  const missing = units.filter(
-    (u) => !existsSync(u.file(OPENAI_TRANSCRIBE_MODEL)),
+  // 낱말 목록은 기본 전사를 받아 둔 단위가 있을 때만 읽는다(계획의 다시 받아 적기 가리기 · 비교).
+  let wordList: WordList | null = null;
+  const words = () =>
+    (wordList ??= parseNgsl(
+      readFileSync(NGSL_FORMS_CSV, "utf8"),
+      readFileSync(NGSL_STATS_CSV, "utf8"),
+    ));
+  const dialogueCheck = (entry: (typeof units)[number], hypothesis: string) => {
+    const item = source.items.find((i) => i.number === entry.unit.itemNumber)!;
+    const lines = item.lines.map((line) => line.en);
+    return lineErrors(lines, hypothesis, criticalNames(lines, words()));
+  };
+  const plan = transcriptPlan(
+    units.map((entry) => ({
+      dialogue: entry.unit.kind === "dialogue",
+      seconds: entry.seconds,
+      primaryCached: existsSync(entry.file(OPENAI_TRANSCRIBE_MODEL)),
+      fallbackCached: existsSync(entry.file(FALLBACK_TRANSCRIBE_MODEL)),
+      fallbackNeeded: () =>
+        needsFallback(
+          dialogueCheck(entry, read(entry.file(OPENAI_TRANSCRIBE_MODEL))!),
+        ),
+    })),
   );
-  const missingMinutes = missing.reduce((n, u) => n + u.seconds, 0) / 60;
-  const fallbackAllowanceMinutes =
-    (missing
-      .filter((u) => u.unit.kind === "dialogue")
-      .reduce((n, u) => n + u.seconds, 0) /
-      60) *
-    FALLBACK_PLAN_SHARE;
-  const planUsd =
-    missingMinutes * OPENAI_TRANSCRIBE_USD_PER_MINUTE +
-    fallbackAllowanceMinutes * FALLBACK_TRANSCRIBE_USD_PER_MINUTE;
   const totalMinutes = units.reduce((n, u) => n + u.seconds, 0) / 60;
-  if (missing.length) {
-    console.log(
-      `[${roundLabel(ref)} ${level}] 전사 단위 ${units.length}개(${totalMinutes.toFixed(1)}분) 가운데 받아 둔 것 없는 ${missing.length}개(${missingMinutes.toFixed(1)}분)` +
-        ` · 어림 값 US$${planUsd.toFixed(3)} (${OPENAI_TRANSCRIBE_MODEL} · 멈춘 받아 적기를 다시 적는 몫 포함)`,
-    );
-    budgetGate({
-      ref,
-      command: `check-transcripts ${level}`,
-      planUsd,
-      yes,
-    });
-    if (!yes) {
-      console.log("계획만 출력했습니다. 전사하려면 --yes 를 붙이세요.");
-      return;
-    }
+  console.log(
+    `[${roundLabel(ref)} ${level}] 전사 단위 ${units.length}개(${totalMinutes.toFixed(1)}분) 가운데 받아 둔 것 없는 ${plan.primaryMissing}개(${plan.primaryMinutes.toFixed(1)}분)` +
+      ` · 다시 받아 적을 것 ${plan.fallbackMissing}개(${plan.fallbackMinutes.toFixed(1)}분)` +
+      ` · 어림 값 US$${plan.planUsd.toFixed(3)} (${OPENAI_TRANSCRIBE_MODEL} · 멈춘 받아 적기를 다시 적는 몫 포함)`,
+  );
+  // 문은 늘 지난다 — 다시 받아 적기만 남았을 때도(2차 검토 2F3 a).
+  budgetGate({
+    ref,
+    command: `check-transcripts ${level}`,
+    planUsd: plan.planUsd,
+    yes,
+  });
+  if (plan.planUsd > 0 && !yes) {
+    console.log("계획만 출력했습니다. 전사하려면 --yes 를 붙이세요.");
+    return;
   }
-  const key = yes ? readKeyFromFile(OPENAI_ENV_FILE, "OPENAI_API_KEY") : null;
+  const key =
+    yes && plan.planUsd > 0
+      ? readKeyFromFile(OPENAI_ENV_FILE, "OPENAI_API_KEY")
+      : null;
   const started = Date.now();
   let boughtSeconds = 0;
   let fallbackSeconds = 0;
@@ -411,21 +472,12 @@ async function main() {
   const primaryByLabel = new Map(
     units.map((entry, index) => [entry.unit.label, primaryTexts[index]!]),
   );
-  const list = parseNgsl(
-    readFileSync(NGSL_FORMS_CSV, "utf8"),
-    readFileSync(NGSL_STATS_CSV, "utf8"),
-  );
+  const list = words();
   // 멈춘 받아 적기 — 작은 모델로 한 번 더(받아 둔 것이 있으면 그것).
   const fallbackByLabel = new Map<string, string | null>();
   for (const entry of units) {
     if (entry.unit.kind !== "dialogue") continue;
-    const item = source.items.find((i) => i.number === entry.unit.itemNumber)!;
-    const lines = item.lines.map((line) => line.en);
-    const check = lineErrors(
-      lines,
-      primaryByLabel.get(entry.unit.label)!,
-      criticalNames(lines, list),
-    );
+    const check = dialogueCheck(entry, primaryByLabel.get(entry.unit.label)!);
     if (needsFallback(check))
       fallbackByLabel.set(
         entry.unit.label,

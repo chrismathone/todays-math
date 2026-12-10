@@ -68,7 +68,14 @@ export interface BudgetCheck {
   caps: Budget;
 }
 
-/** 판정(순수) — 계획이 0 이면 넘을 것이 없다(이미 넘었어도 쓰지 않으니 막지 않는다). */
+/** 셀 수 없는 값(NaN · 무한 · 음수) — 문은 «넘음»(닫힌 쪽)으로 읽는다(2차 검토 2F3 b). */
+const unreadable = (value: number) => !Number.isFinite(value) || value < 0;
+
+/**
+ * 판정(순수) — 계획이 0 이면 넘을 것이 없다(이미 넘었어도 쓰지 않으니 막지 않는다).
+ * 든 값 · 계획 · 상한 가운데 하나라도 셀 수 없으면(NaN · 무한 · 음수 — 장부 한 줄에 칸이 빠진 때 등)
+ * 계획과 상관없이 «넘음»이다.
+ */
 export function budgetVerdict(check: BudgetCheck): {
   over: string[];
   summary: string;
@@ -77,6 +84,20 @@ export function budgetVerdict(check: BudgetCheck): {
   const roundAfter = check.roundSpentUsd + check.planUsd;
   const totalAfter = check.totalSpentUsd + check.planUsd;
   const over: string[] = [];
+  const broken = (
+    [
+      ["회차 든 값", check.roundSpentUsd],
+      ["전체 든 값", check.totalSpentUsd],
+      ["계획", check.planUsd],
+      ["회차 상한", check.caps.roundCapUsd],
+      ["전체 상한", check.caps.totalCapUsd],
+    ] as const
+  ).filter(([, value]) => unreadable(value));
+  if (broken.length)
+    over.push(
+      `셀 수 없는 값 — ${broken.map(([name, value]) => `${name} ${value}`).join(" · ")}` +
+        " (장부 · 캐시 기록을 고치세요)",
+    );
   if (check.planUsd > 0 && roundAfter > check.caps.roundCapUsd)
     over.push(
       `회차 ${usd(check.roundSpentUsd)} + 계획 ${usd(check.planUsd)} = ${usd(roundAfter)} > 회차 상한 US$${check.caps.roundCapUsd}`,

@@ -5,21 +5,38 @@
  * 원본 글은 쓰지 않는다(지어낸 글 · 가짜 소리만). 값이 드는 호출은 없다.
  */
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import {
   buildSpeechRequests,
   mixSetAudio,
+  placeCachedClips,
   START_SIGNAL,
+  timelineClipsForFile,
 } from "../../../scripts/listening-practice/variants/synthesize";
+import {
+  OPENAI_TRANSCRIBE_MODEL,
+  OPENAI_TRANSCRIBE_USD_PER_MINUTE,
+} from "../../../scripts/listening-practice/variants/lib/voices";
 import {
   ORIGINAL_TIMING,
   SAMPLES_PER_MS,
@@ -38,20 +55,29 @@ import {
   startChimePcm,
 } from "../../../scripts/listening-practice/variants/lib/chime";
 import {
+  WHISPER_LEDGER,
   checkCap,
+  originalWhisper,
   transcribeSpend,
+  withLegacyRun,
 } from "../../../scripts/listening-practice/variants/lib/cost";
 import {
   NoRetryError,
   mapLimit,
   speechCacheKey,
+  speechCachePath,
   withRetry,
   type SpeechRequest,
 } from "../../../scripts/listening-practice/variants/lib/openai";
 import { parseMaxTakes } from "../../../scripts/listening-practice/variants/qa-clips";
 import {
+  FALLBACK_PLAN_SHARE,
+  FALLBACK_TRANSCRIBE_USD_PER_MINUTE,
   compareItems,
   summarize,
+  transcriptFileName,
+  transcriptPlan,
+  type TranscriptPlanEntry,
 } from "../../../scripts/listening-practice/variants/check-transcripts";
 import {
   pcmToMp3,
@@ -63,6 +89,7 @@ import {
   DEFAULT_BUDGET,
   budgetGate,
   budgetVerdict,
+  overCapReason,
   parseBudget,
 } from "../../../scripts/listening-practice/variants/lib/budget";
 import {
@@ -91,7 +118,10 @@ import { toPracticeSet } from "../../../scripts/listening-practice/variants/lib/
 import {
   attachImages,
   pendingImages,
+  briefSha256,
+  imageBriefs,
   pngSize,
+  recordImageBrief,
   variantImageKey,
 } from "../../../scripts/listening-practice/variants/lib/images";
 import { dialogueTimingFromOriginalSet } from "../../../scripts/listening-practice/variants/lib/originalSetTiming";
@@ -605,6 +635,13 @@ describe("값 셈 — 옮김 사본은 값 0", () => {
       expect(after.calls).toBe(before.calls);
       expect(after.minutes).toBe(before.minutes);
       expect(after.migratedCopies).toBe(3);
+      // 옛 파일을 지우면 사본이 그 값을 센다(2S3) — 든 값이 사라지지 않는다.
+      for (const [folder, name] of originals)
+        rmSync(path.join(root, folder, name));
+      const orphaned = transcribeSpend(REF, root);
+      expect(orphaned.usd).toBeCloseTo(before.usd, 10);
+      expect(orphaned.calls).toBe(before.calls);
+      expect(orphaned.migratedCopies).toBe(0);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -689,6 +726,340 @@ describe("예산 문", () => {
       reason: "리드 승인 — 시험",
       round: "중2 2026-1",
     });
+  });
+});
+
+/* ───────────── 2F3 · 2F4 · 2S2 — 예산 문의 구멍 · 문을 부르는 줄 ───────────── */
+
+describe("예산 문 — 셀 수 없는 값 · 빈 까닭 · 문항 전사 계획(2F3)", () => {
+  beforeEach(() => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+  });
+  afterEach(() => vi.restoreAllMocks());
+  const caps = { roundCapUsd: 2, totalCapUsd: 50 };
+  it("든 값 · 계획 · 상한이 NaN · 무한 · 음수면 계획과 상관없이 «넘음»", () => {
+    for (const bad of [Number.NaN, Infinity, -0.5]) {
+      const verdict = (over: Partial<Parameters<typeof budgetVerdict>[0]>) =>
+        budgetVerdict({
+          roundSpentUsd: 0,
+          totalSpentUsd: 0,
+          planUsd: 0.1,
+          caps,
+          ...over,
+        }).over.some((line) => line.startsWith("셀 수 없는 값"));
+      expect(verdict({ roundSpentUsd: bad })).toBe(true);
+      expect(verdict({ totalSpentUsd: bad, planUsd: 0 })).toBe(true);
+      expect(verdict({ planUsd: bad })).toBe(true);
+      expect(verdict({ caps: { ...caps, roundCapUsd: bad } })).toBe(true);
+      expect(verdict({ caps: { ...caps, totalCapUsd: bad } })).toBe(true);
+    }
+    expect(() =>
+      budgetGate({
+        ref: REF,
+        command: "시험",
+        planUsd: 0.1,
+        yes: true,
+        argv: [],
+        spent: { roundUsd: Number.NaN, totalUsd: 0 },
+        budget: DEFAULT_BUDGET,
+      }),
+    ).toThrow(/셀 수 없는 값/);
+  });
+  it("--over-cap-ok 의 까닭이 빈칸뿐이면 거절", () => {
+    expect(() => overCapReason(["--over-cap-ok", "   "])).toThrow(/까닭/);
+    expect(overCapReason(["--over-cap-ok", " 리드 승인 "])).toBe("리드 승인");
+    expect(overCapReason([])).toBeNull();
+  });
+  it("기본 전사를 다 받아 두고 다시 받아 적기만 남아도 계획에 값이 있다", () => {
+    const entry = (
+      over: Partial<TranscriptPlanEntry> = {},
+    ): TranscriptPlanEntry => ({
+      dialogue: true,
+      seconds: 60,
+      primaryCached: true,
+      fallbackCached: false,
+      fallbackNeeded: () => false,
+      ...over,
+    });
+    expect(transcriptPlan([entry()]).planUsd).toBe(0);
+    const onlyFallback = transcriptPlan([
+      entry({ fallbackNeeded: () => true }),
+      entry({ fallbackNeeded: () => true, fallbackCached: true }),
+      entry({ dialogue: false, fallbackNeeded: () => true }),
+    ]);
+    expect(onlyFallback.fallbackMissing).toBe(1);
+    expect(onlyFallback.planUsd).toBeCloseTo(
+      FALLBACK_TRANSCRIBE_USD_PER_MINUTE,
+      10,
+    );
+    // 기본 전사가 없는 대화 단위 — 기본 값 + 다시 받아 적기 몫(그 전사로 가리지 않는다).
+    const fresh = transcriptPlan([
+      entry({
+        primaryCached: false,
+        fallbackNeeded: () => {
+          throw new Error("기본 전사 없이 부르지 않는다");
+        },
+      }),
+    ]);
+    expect(FALLBACK_PLAN_SHARE).toBeGreaterThan(0);
+    expect(fresh.planUsd).toBeCloseTo(
+      OPENAI_TRANSCRIBE_USD_PER_MINUTE +
+        FALLBACK_PLAN_SHARE * FALLBACK_TRANSCRIBE_USD_PER_MINUTE,
+      10,
+    );
+  });
+});
+
+describe("원본 전사 장부 — 한 번씩 · 다시 사기 전 옛 구매(F3 · 2S2)", () => {
+  let dir: string;
+  const NAME = "whisper-1.en.words.json";
+  beforeEach(() => {
+    dir = mkdtempSync(path.join(tmpdir(), "whisper-ledger-"));
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+  it("장부에 있는 파일은 한 번만 센다", () => {
+    writeFileSync(path.join(dir, NAME), JSON.stringify({ duration: 999 }));
+    writeFileSync(
+      path.join(dir, WHISPER_LEDGER),
+      JSON.stringify([{ at: "x", file: NAME, seconds: 60 }]),
+    );
+    expect(originalWhisper(REF, dir)).toEqual({ runs: 1, minutes: 1 });
+  });
+  it("장부 없는 옛 파일 위에 다시 살 때 — 옛 구매를 먼저 장부로 옮겨 값이 빠지지 않는다", () => {
+    writeFileSync(
+      path.join(dir, "structure.json"),
+      JSON.stringify({ durationSeconds: 90 }),
+    );
+    writeFileSync(path.join(dir, NAME), JSON.stringify({ duration: 120 }));
+    expect(originalWhisper(REF, dir)).toEqual({ runs: 1, minutes: 2 });
+    const ledger = withLegacyRun(dir, NAME);
+    expect(ledger).toMatchObject([{ file: NAME, seconds: 120, legacy: true }]);
+    writeFileSync(path.join(dir, WHISPER_LEDGER), JSON.stringify(ledger));
+    expect(originalWhisper(REF, dir)).toEqual({ runs: 1, minutes: 2 });
+    // 다시 산 뒤 = 옛 줄 + 새 줄.
+    writeFileSync(
+      path.join(dir, WHISPER_LEDGER),
+      JSON.stringify([...ledger, { at: "y", file: NAME, seconds: 120 }]),
+    );
+    expect(originalWhisper(REF, dir)).toEqual({ runs: 2, minutes: 4 });
+    expect(withLegacyRun(dir, NAME)).toHaveLength(2);
+    expect(withLegacyRun(dir, "whisper-1.words.json")).toHaveLength(2);
+  });
+});
+
+/**
+ * 값이 드는 명령 넷을 통째로 돌린다 — 데이터 자리를 임시 폴더로 덮고(`LISTENING_VARIANTS_TEST_ROOT`) 키 파일은 두지 않는다.
+ * 문이 있으면 «예산 문에서 멈췄습니다»로 끝나고, 문을 부르는 줄이 빠지면 키를 읽다가 «키 파일 없음»으로 끝난다
+ * (어느 쪽이든 아무것도 사지 않는다 — 키가 없다). 든 값은 그 자리의 장부 · 캐시에서 센다(배선까지 본다 — N6 · N7).
+ */
+describe("예산 문 — 명령째로(시험 자리 · 키 파일 없음 — 2F4)", () => {
+  const TSX = path.resolve("node_modules/.bin/tsx");
+  const SCRIPTS = path.resolve("scripts/listening-practice/variants");
+  const STOPPED = /예산 문에서 멈췄습니다/;
+  const hasFfmpeg = spawnSync("ffmpeg", ["-version"]).status === 0;
+  const source = makeSource();
+  const { steps, requests } = buildSpeechRequests(source, {}, "중2");
+  let root: string;
+  let roundDir: string;
+  const cacheDir = () => path.join(roundDir, "_clip-cache");
+  const writeJson = (file: string, value: unknown) => {
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, JSON.stringify(value));
+  };
+  const tone = () => {
+    const pcm = new Int16Array(24_000);
+    for (let i = 2_400; i < pcm.length - 2_400; i++)
+      pcm[i] = Math.round(3_000 * Math.sin(i / 7));
+    return Buffer.from(pcm.buffer);
+  };
+  const run = (script: string, args: string[]) =>
+    spawnSync(
+      TSX,
+      [
+        path.join(SCRIPTS, script),
+        "--grade",
+        "중2",
+        "--round",
+        "2026-1",
+        ...args,
+      ],
+      {
+        env: { ...process.env, LISTENING_VARIANTS_TEST_ROOT: root },
+        encoding: "utf8",
+        timeout: 120_000,
+      },
+    );
+  const budget = (caps: { roundCapUsd: number; totalCapUsd: number }) =>
+    writeJson(
+      path.join(root, "listening-variants", "_shared", "budget.json"),
+      caps,
+    );
+  const retry = (round: string | null, usd: number) =>
+    writeFileSync(
+      path.join(root, "listening-variants", "_shared", "retry-ledger.jsonl"),
+      `${JSON.stringify({ at: "2026-12-11T00:00:00Z", round, kind: "speech", reason: "시험", usd })}\n`,
+    );
+  beforeAll(() => {
+    // 덮기가 먹지 않으면 진짜 데이터 · 진짜 키로 돌 수 있다 — 그때는 아무 명령도 돌리지 않고 멈춘다.
+    const probe = spawnSync(
+      TSX,
+      [
+        "-e",
+        `import(${JSON.stringify(path.join(SCRIPTS, "lib/paths.ts"))}).then((m) => { const x = m.DATA_ROOT ? m : m.default; console.log(JSON.stringify([x.DATA_ROOT, x.OPENAI_ENV_FILE, x.ELEVENLABS_ENV_FILE])); })`,
+      ],
+      {
+        env: { ...process.env, LISTENING_VARIANTS_TEST_ROOT: "/덮은-자리" },
+        encoding: "utf8",
+      },
+    );
+    expect(JSON.parse(probe.stdout.trim())).toEqual([
+      "/덮은-자리",
+      "/덮은-자리/keys/openai.env",
+      "/덮은-자리/keys/elevenlabs.env",
+    ]);
+  }, 60_000);
+  beforeEach(() => {
+    root = mkdtempSync(path.join(tmpdir(), "variants-gate-"));
+    roundDir = path.join(root, "listening-variants", "중2", "2026-1");
+    writeJson(path.join(roundDir, "low", "source.json"), source);
+    mkdirSync(cacheDir(), { recursive: true });
+    for (const { request, take } of requests)
+      writeFileSync(speechCachePath(request, cacheDir(), take), tone());
+    mkdirSync(path.join(root, "wordlists"), { recursive: true });
+    writeFileSync(
+      path.join(root, "wordlists", "ngsl-1.2-lemmatized-research.csv"),
+      "hello,hellos\n",
+    );
+    writeFileSync(
+      path.join(root, "wordlists", "ngsl-1.2-stats.csv"),
+      "lemma,rank\nhello,1\n",
+    );
+    // 회차 상한 1.0 · 이 회차의 다시 함 장부 1.5 — 든 값을 세면 넘고, 안 세면(0) 계획만으로는 안 넘는다.
+    budget({ roundCapUsd: 1, totalCapUsd: 1_000 });
+    retry("중2/2026-1", 1.5);
+  });
+  afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+  /** 문항 전사 검사가 읽는 세트 음원 자리(차례표는 캐시의 조각으로 지은 것과 같게). */
+  const placeSet = async () => {
+    const placed = await placeCachedClips(steps, requests, cacheDir());
+    const timeline = placed.timeline!;
+    writeJson(path.join(roundDir, "low", "timeline.json"), {
+      clips: timelineClipsForFile(timeline),
+    });
+    writeFileSync(path.join(roundDir, "low", "audio.mp3"), Buffer.from([0]));
+    return { timeline, pcmOf: (id: string) => placed.pcmById.get(id)! };
+  };
+
+  it("합성 — 회차 든 값(장부)으로 상한을 넘으면 사기 전에 멈춘다", () => {
+    const missing = speechCachePath(requests[3].request, cacheDir(), 0);
+    rmSync(missing);
+    const result = run("synthesize.ts", ["--level", "low", "--yes"]);
+    expect(result.stderr).toMatch(STOPPED);
+    expect(result.status).toBe(1);
+    expect(existsSync(missing)).toBe(false);
+    expect(existsSync(path.join(roundDir, "low", "set.json"))).toBe(false);
+  }, 120_000);
+  it("합성 — 전체 든 값(회차에 안 묶인 장부)으로 넘어도 멈춘다", () => {
+    budget({ roundCapUsd: 1_000, totalCapUsd: 1 });
+    retry(null, 1.5);
+    rmSync(speechCachePath(requests[3].request, cacheDir(), 0));
+    const result = run("synthesize.ts", ["--level", "low", "--yes"]);
+    expect(result.stderr).toMatch(STOPPED);
+    expect(result.stdout).toMatch(/전체 US\$1\.5/);
+  }, 120_000);
+  it("조각 검사 — 받아 둘 전사가 있으면 문을 지난다", () => {
+    const result = run("qa-clips.ts", ["--level", "low", "--yes"]);
+    expect(result.stderr).toMatch(STOPPED);
+    expect(
+      existsSync(path.join(roundDir, "low", "clip-transcripts")) &&
+        readdirSync(path.join(roundDir, "low", "clip-transcripts")).length,
+    ).toBeFalsy();
+  }, 120_000);
+  it("문항 전사 검사 — 받아 둔 전사가 없으면 문을 지난다", async () => {
+    await placeSet();
+    const result = run("check-transcripts.ts", ["--level", "low", "--yes"]);
+    expect(result.stderr).toMatch(STOPPED);
+  }, 120_000);
+  it("문항 전사 검사 — 기본 전사를 다 받아 두고 다시 받아 적기만 남아도 문을 지난다(2F3 a)", async () => {
+    const { timeline, pcmOf } = await placeSet();
+    const dir = path.join(roundDir, "low", "transcripts");
+    mkdirSync(dir, { recursive: true });
+    const units = transcriptUnits(source, timeline);
+    for (const unit of units) {
+      const pcm = unitPcm(unit, timeline, pcmOf);
+      const key = transcriptKey(pcm, OPENAI_TRANSCRIBE_MODEL, unit.language);
+      // 대화는 첫 말만 적고 멈춘 전사(다시 받아 적을 것) · 발문은 아무 글.
+      writeFileSync(
+        path.join(
+          dir,
+          transcriptFileName(unit.label, OPENAI_TRANSCRIBE_MODEL, key),
+        ),
+        JSON.stringify({
+          text: unit.kind === "dialogue" ? "Hello." : "고르시오.",
+        }),
+      );
+    }
+    const result = run("check-transcripts.ts", ["--level", "low", "--yes"]);
+    expect(result.stdout).toMatch(/받아 둔 것 없는 0개/);
+    expect(result.stdout).toMatch(/다시 받아 적을 것 [1-9]/);
+    expect(result.stderr).toMatch(STOPPED);
+  }, 120_000);
+  describe.skipIf(!hasFfmpeg)("원본 재기 --whisper", () => {
+    const originalAudio = () =>
+      path.join(root, "listening-originals", "중2", "2026-1", "audio.mp3");
+    const structureDir = () => path.join(roundDir, "_original-structure");
+    beforeEach(() => {
+      mkdirSync(path.dirname(originalAudio()), { recursive: true });
+      const made = spawnSync("ffmpeg", [
+        "-y",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-f",
+        "lavfi",
+        "-i",
+        "anullsrc=r=24000:cl=mono",
+        "-t",
+        "3",
+        originalAudio(),
+      ]);
+      expect(made.status).toBe(0);
+    });
+    it("살 것이 있으면 문을 지난다", () => {
+      const result = run("measure-original.ts", ["--whisper", "--yes"]);
+      expect(result.stderr).toMatch(STOPPED);
+    }, 120_000);
+    it("받아 둔 전사가 있으면 사지 않는다(--force 없이)", () => {
+      budget({ roundCapUsd: 1_000, totalCapUsd: 1_000 });
+      writeJson(path.join(structureDir(), "whisper-1.en.words.json"), {
+        duration: 3,
+      });
+      const result = run("measure-original.ts", ["--whisper", "--yes"]);
+      expect(result.status).toBe(0);
+      expect(result.stdout).toMatch(/받아 둔 것이 있어 사지 않습니다/);
+    }, 120_000);
+    it("장부 없는 옛 전사 위의 --force — 키를 읽기 전에 옛 구매를 장부로 옮긴다", () => {
+      budget({ roundCapUsd: 1_000, totalCapUsd: 1_000 });
+      writeJson(path.join(structureDir(), "whisper-1.en.words.json"), {
+        duration: 3,
+      });
+      const result = run("measure-original.ts", [
+        "--whisper",
+        "--force",
+        "--yes",
+      ]);
+      // 키 파일이 없으니 사지 못하고 끝난다 — 그 전에 옛 줄이 장부에 있어야 한다.
+      expect(result.status).toBe(1);
+      expect(result.stderr).toMatch(/openai\.env/);
+      expect(
+        JSON.parse(
+          readFileSync(path.join(structureDir(), WHISPER_LEDGER), "utf8"),
+        ),
+      ).toMatchObject([
+        { file: "whisper-1.en.words.json", seconds: 3, legacy: true },
+      ]);
+    }, 120_000);
   });
 });
 
@@ -936,6 +1307,12 @@ function pngHeader(width: number, height: number): Uint8Array {
   return bytes;
 }
 
+/** 그림 짝 — manifest 가 지금 원고의 설명 지문과 다 맞는 경우. */
+function paired(source: VariantSource) {
+  const briefs = imageBriefs(source);
+  return { briefs, manifest: Object.fromEntries(briefs) };
+}
+
 describe("그림 붙이기 — 자리 열쇠 → 정식 열쇠", () => {
   const set = () => {
     const source = makeSource();
@@ -951,10 +1328,13 @@ describe("그림 붙이기 — 자리 열쇠 → 정식 열쇠", () => {
   });
   it("다 있으면 정식 열쇠 · 실제 크기로 · 두 번 돌려도 같다", () => {
     const { set: original } = set();
-    const first = attachImages(original, REF, "low", () => ({
-      width: 320,
-      height: 300,
-    }));
+    const first = attachImages(
+      original,
+      REF,
+      "low",
+      () => ({ width: 320, height: 300 }),
+      paired(makeSource()),
+    );
     expect(first.missing).toEqual([]);
     expect(first.slots).toBe(5);
     expect(first.changed).toBe(5);
@@ -967,10 +1347,13 @@ describe("그림 붙이기 — 자리 열쇠 → 정식 열쇠", () => {
       "listening-variant/middle2/2026-1/high/q15-stem.png",
     );
     expect(listeningPracticeSetSchema.parse(first.set)).toEqual(first.set);
-    const again = attachImages(first.set, REF, "low", () => ({
-      width: 320,
-      height: 300,
-    }));
+    const again = attachImages(
+      first.set,
+      REF,
+      "low",
+      () => ({ width: 320, height: 300 }),
+      paired(makeSource()),
+    );
     expect(again.changed).toBe(0);
     expect(again.set).toEqual(first.set);
     // 원래 세트는 건드리지 않는다.
@@ -981,8 +1364,12 @@ describe("그림 붙이기 — 자리 열쇠 → 정식 열쇠", () => {
   });
   it("하나라도 없으면 하나도 안 바꾼다(빈 그림 수만)", () => {
     const { set: original } = set();
-    const result = attachImages(original, REF, "low", (name) =>
-      name === "q01-c4.png" ? null : { width: 300, height: 300 },
+    const result = attachImages(
+      original,
+      REF,
+      "low",
+      (name) => (name === "q01-c4.png" ? null : { width: 300, height: 300 }),
+      paired(makeSource()),
     );
     expect(result.missing).toEqual(["q01-c4.png"]);
     expect(result.changed).toBe(0);
@@ -996,6 +1383,7 @@ describe("그림 붙이기 — 자리 열쇠 → 정식 열쇠", () => {
       "low",
       "/data/images",
       (name) => name === "q01-c2.png",
+      paired(source).manifest,
     );
     expect(list.map((e) => e.slot)).toEqual(["c1", "c3", "c4", "c5"]);
     expect(list[0]).toMatchObject({
@@ -1011,6 +1399,68 @@ describe("그림 붙이기 — 자리 열쇠 → 정식 열쇠", () => {
       contrast: "그림마다 하나씩 다르다.",
     });
     expect(list[0].context).toContain("1번 보기 1");
+    expect(list[0].briefSha256).toBe(imageBriefs(source).get("q01-c1.png"));
+    expect(list[0].status).toBe("missing");
+  });
+  it("그림 짝 — 보기 둘의 차례를 바꾸면 붙지 않고 목록에 다시 나온다", () => {
+    const before = makeSource();
+    const manifest = paired(before).manifest; // 그릴 때의 설명 지문
+    const swapped = JSON.parse(JSON.stringify(before));
+    const [c1, c2] = swapped.items[0].choices;
+    swapped.items[0].choices[0] = c2;
+    swapped.items[0].choices[1] = c1;
+    const source = variantSourceSchema.parse(swapped);
+    const spans = itemSpans(
+      placeTimeline(planSetAudio(source), () => 24_000),
+      sharedWithMap(source),
+    );
+    const built = toPracticeSet(source, spans, REF);
+    const size = () => ({ width: 300, height: 300 });
+    const result = attachImages(built, REF, "low", size, {
+      briefs: imageBriefs(source),
+      manifest,
+    });
+    expect(result.mismatched).toEqual(["q01-c1.png", "q01-c2.png"]);
+    expect(result.changed).toBe(0);
+    expect(result.set).toBe(built);
+    const list = pendingImages(source, REF, "low", "/d", () => true, manifest);
+    expect(list.map((e) => [e.slot, e.status])).toEqual([
+      ["c1", "brief_changed"],
+      ["c2", "brief_changed"],
+    ]);
+  });
+  it("그림 짝 — manifest 에 적히지 않은 그림은 붙지 않는다", () => {
+    const { set: original, source } = set();
+    const { briefs, manifest } = paired(source);
+    delete manifest["q01-c3.png"];
+    const result = attachImages(
+      original,
+      REF,
+      "low",
+      () => ({ width: 300, height: 300 }),
+      { briefs, manifest },
+    );
+    expect(result.mismatched).toEqual(["q01-c3.png"]);
+    expect(result.changed).toBe(0);
+    const list = pendingImages(source, REF, "low", "/d", () => true, manifest);
+    expect(list.map((e) => e.status)).toEqual(["unrecorded"]);
+  });
+  it("설명 지문은 draw · alt 에만 달린다 · manifest 적기는 이름과 지문을 검사한다", () => {
+    const base = { draw: "A cat on a mat.", alt: "고양이" };
+    const hash = briefSha256(base);
+    expect(hash).toMatch(/^[0-9a-f]{64}$/);
+    expect(briefSha256({ ...base, alt: "개" })).not.toBe(hash);
+    expect(briefSha256({ ...base, draw: "A dog." })).not.toBe(hash);
+    expect(briefSha256({ ...base, key: "x", width: 1 } as never)).toBe(hash);
+    expect(
+      recordImageBrief({ "q01-c1.png": "a".repeat(64) }, "q02-stem.png", hash),
+    ).toEqual({
+      "q01-c1.png": "a".repeat(64),
+      "q02-stem.png": hash,
+    });
+    expect(() => recordImageBrief({}, "q02-c6.png", hash)).toThrow(/이름/);
+    expect(() => recordImageBrief({}, "../q02-c1.png", hash)).toThrow(/이름/);
+    expect(() => recordImageBrief({}, "q02-c1.png", "ABC")).toThrow(/지문/);
   });
 });
 
@@ -1164,6 +1614,20 @@ describe("검수 끝 표지 — 싣는 바이트 전부의 지문(files)", () =>
     });
     expect(work.stable).toBe(true);
   });
+  it("안 쓰는 그림 · 숨김 파일이 더 있어도 싣는 쪽이 읽는 파일마다 지도와 맞는다", () => {
+    writeFileSync(path.join(dir, "images", "q09-c1.png"), Buffer.from([4])); // 안 쓰는 그림
+    writeFileSync(path.join(dir, "images", ".DS_Store"), Buffer.from([0]));
+    writeFileSync(path.join(dir, "images", "manifest.json"), "{}");
+    const files = reviewFiles(dir);
+    // 싣는 쪽: 읽는 파일마다 files[경로] 가 있고 그 바이트의 sha256 과 같다(통째 견주기 없음).
+    const sha = (rel: string) =>
+      createHash("sha256")
+        .update(readFileSync(path.join(dir, ...rel.split("/"))))
+        .digest("hex");
+    for (const rel of ["set.json", "audio.mp3", "images/q01-stem.png"])
+      expect(files[rel]).toBe(sha(rel));
+    expect(files["images/.DS_Store"]).toBeUndefined();
+  });
   it("없는 것은 빠진다 — 합성 전 판은 빈 꼴", () => {
     rmSync(path.join(dir, "audio.mp3"));
     rmSync(path.join(dir, "images"), { recursive: true });
@@ -1181,8 +1645,13 @@ describe("검수 끝 표지", () => {
       sharedWithMap(source),
     );
     const built = toPracticeSet(source, spans, REF);
-    return attachImages(built, REF, "low", () => ({ width: 300, height: 300 }))
-      .set;
+    return attachImages(
+      built,
+      REF,
+      "low",
+      () => ({ width: 300, height: 300 }),
+      paired(source),
+    ).set;
   };
   const solved = source.items.map((item) => ({
     number: item.number,
@@ -1311,6 +1780,7 @@ describe("검수 끝 표지", () => {
       REF,
       "low",
       () => ({ width: 300, height: 300 }),
+      paired(passage),
     ).set;
     expect(reasons(input)).toEqual([]);
     delete input.transcriptCheck!.transcriptKey;

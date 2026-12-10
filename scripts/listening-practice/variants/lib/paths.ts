@@ -8,7 +8,14 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { ListeningPracticeGrade } from "../../../../src/contracts/listeningPractice.contract";
 
-export const DATA_ROOT = "/Users/bagsoseon/todays-math-data";
+/**
+ * 시험만 쓰는 자리(2차 검토 2F4) — 값이 있으면 데이터 자리를 그 임시 폴더로 덮고, 키 파일 자리도 그 안으로 옮긴다.
+ * 그래서 시험이 명령을 통째로 돌려도 진짜 데이터 · 진짜 키에 닿지 않는다(문이 빠진 변이도 키를 못 읽고 멈춘다).
+ * 운영에서는 비워 둔다.
+ */
+export const TEST_ROOT = process.env.LISTENING_VARIANTS_TEST_ROOT || null;
+
+export const DATA_ROOT = TEST_ROOT ?? "/Users/bagsoseon/todays-math-data";
 
 /** 학년 표기(폴더 이름 · `--grade` 값) → 계약의 학년 값. */
 export const GRADE_CODES = {
@@ -132,9 +139,12 @@ export const KR_VOCAB_PDF = path.join(
 );
 
 /** OpenAI 키는 main 의 .env, ElevenLabs 키는 at-lec 의 .env.local — 경로로 읽기만. */
-export const OPENAI_ENV_FILE = "/Users/bagsoseon/orca/todays-math/.env";
-export const ELEVENLABS_ENV_FILE =
-  "/Users/bagsoseon/orca/workspaces/todays-math/at-lec/.env.local";
+export const OPENAI_ENV_FILE = TEST_ROOT
+  ? path.join(TEST_ROOT, "keys", "openai.env")
+  : "/Users/bagsoseon/orca/todays-math/.env";
+export const ELEVENLABS_ENV_FILE = TEST_ROOT
+  ? path.join(TEST_ROOT, "keys", "elevenlabs.env")
+  : "/Users/bagsoseon/orca/workspaces/todays-math/at-lec/.env.local";
 
 /** dotenv 꼴 글에서 이름 하나의 값을 꺼낸다(따옴표 벗김). 없으면 null. */
 export function readEnvValue(text: string, name: string): string | null {

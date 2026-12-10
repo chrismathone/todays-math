@@ -78,7 +78,13 @@ import {
 } from "./lib/openai";
 import { answerDistribution, toPracticeSet } from "./lib/build";
 import { budgetGate } from "./lib/budget";
-import { attachImages, imageFileSize } from "./lib/images";
+import {
+  attachImages,
+  imageBriefs,
+  imageFileSize,
+  imagesDir,
+  readImageManifest,
+} from "./lib/images";
 
 export function loadSource(ref: RoundRef, level: VariantLevel) {
   const raw = JSON.parse(
@@ -293,6 +299,10 @@ async function main() {
     ref,
     level,
     imageFileSize(ref, level),
+    {
+      briefs: imageBriefs(source),
+      manifest: readImageManifest(imagesDir(ref, level)),
+    },
   ).set;
 
   const dir = levelDir(ref, level);
