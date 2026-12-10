@@ -15,7 +15,10 @@ import {
 import type { AccountAccess } from "@/contracts/accountAccess.contract";
 import type { EnglishListeningDocument } from "@/contracts/englishListening.contract";
 import { englishListeningFixture } from "@/mocks/englishListeningFixture";
-import { isKnownExternalListeningDocument } from "@/lib/english/listening/externalSourcePolicy";
+import {
+  LISTENING_TRIM_CHARACTERS,
+  isKnownExternalListeningDocument,
+} from "@/lib/english/listening/externalSourcePolicy";
 import { LISTENING_SOURCE_APPROVAL_D166 } from "@/contracts/englishListeningSource.contract";
 import {
   availableListeningDocument,
@@ -61,6 +64,18 @@ const cases: [string, unknown, boolean][] = [
   ["mock source", { source: source("mock_exam") }, true],
   ["EBS provider", { source: source("other", " EBS 중학 ") }, true],
   ["EBSi provider", { source: source("other", "EBSi") }, true],
+  // 앞뒤 공백은 JS trim() 이 지우는 글자 전부를 SQL 도 지운다(main 부터 TS 는 탭 · NBSP 까지, SQL 은 빈칸만 지웠다).
+  ["EBS provider after a tab", { source: source("other", "\tEBS") }, true],
+  [
+    "EBSi provider in no-break and ideographic spaces",
+    { source: source("other", "\u00a0EBSi\u3000") },
+    true,
+  ],
+  [
+    "EBS provider after a line break and BOM",
+    { source: source("other", "\ufeffEBS 중학\n") },
+    true,
+  ],
   [
     "education authority provider",
     { source: source("other", "시·도교육청") },
@@ -432,6 +447,16 @@ beforeAll(async () => {
 });
 afterAll(() => memory.close());
 describe("known external listening policy", () => {
+  it("SQL btrim 에 넘기는 공백 글자는 JS trim() 이 지우는 글자와 정확히 같다", () => {
+    const set = new Set(LISTENING_TRIM_CHARACTERS);
+    for (let code = 0; code <= 0xffff; code += 1) {
+      const character = String.fromCharCode(code);
+      if (code >= 0xd800 && code <= 0xdfff) continue;
+      expect(`${character}x${character}`.trim() === "x").toBe(
+        set.has(character),
+      );
+    }
+  });
   it.each(cases)(
     "%s has matching deterministic and PostgreSQL policy",
     async (_label, document, external) => {

@@ -13,6 +13,7 @@ import {
 import type { ListeningDraft } from "@/contracts/englishListeningHttp.contract";
 import {
   D166_LISTENING_SOURCE_ID_PATTERN,
+  LISTENING_TRIM_CHARACTERS,
   isKnownExternalListeningDocument,
   RETIRED_LISTENING_ASSESSMENT_KINDS,
   RETIRED_LISTENING_PROVIDERS,
@@ -94,7 +95,7 @@ export function availableListeningDocument(document: Prisma.Sql) {
       OR (
         (metadata->>'kind' IN (${Prisma.join([...RETIRED_LISTENING_ASSESSMENT_KINDS])})
           OR metadata->>'assessmentKind' IN (${Prisma.join([...RETIRED_LISTENING_ASSESSMENT_KINDS])})
-          OR lower(btrim(metadata->>'provider')) IN (${Prisma.join([...RETIRED_LISTENING_PROVIDERS])}))
+          OR lower(btrim(metadata->>'provider', ${LISTENING_TRIM_CHARACTERS})) IN (${Prisma.join([...RETIRED_LISTENING_PROVIDERS])}))
         AND NOT ${d166ApprovedMetadata()}
       )
   )`;

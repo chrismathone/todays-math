@@ -32,6 +32,12 @@ const record = (value: unknown): Record<string, unknown> | null =>
   value !== null && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : null;
+/**
+ * JS `trim()` 이 지우는 글자 전부(ECMAScript 공백 · 줄 끝) — SQL 은 `btrim(값, 이 글자들)` 로 같게 지운다.
+ * main 부터 TS 는 탭 · NBSP 까지, SQL `btrim(값)` 은 빈칸만 지워 «\tEBS» 에서 둘이 갈렸다(검토 S6).
+ */
+export const LISTENING_TRIM_CHARACTERS =
+  "\t\n\v\f\r \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff";
 const retiredKind = (value: unknown) =>
   RETIRED_LISTENING_ASSESSMENT_KINDS.some((kind) => kind === value);
 const retiredProvider = (value: unknown) =>
