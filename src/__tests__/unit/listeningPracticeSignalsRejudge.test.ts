@@ -7,6 +7,8 @@
  * 장면: 1판 — 1번(글 보기 · 정답 2) · 2번(그림 보기 다섯 · 그림 sha256 A · 정답 3) · 3번(정답 1). 혼자 연습(가온)과 실전(나래)에서
  * 1 · 2번에 4 를 고른다(틀림). 2판 — 1번은 정답만 4 로 · 2번은 정답 4 와 3번 보기 그림(같은 열쇠 · 다른 바이트 B)을 같이 고쳤다.
  * → 1번은 둘 다 맞음 · 2번은 둘 다 옛 판정(틀림). 신호는 2판 전에 한 번 읽어 결과가 저장된 뒤다(저장된 결과에도 다시 판정이 든다).
+ * 2차 검토 2S5: 2판에서 연 판 둘(가온 3번 — 첫 답 틀림 → 다시 듣기 → 둘째 맞음 · 나래 1번 — 실전에서 이은 판)을 3판(정답만)으로
+ * 다시 판정한다 — 판의 풀기 모두에 같은 판정(J6) · 이은 판의 첫 맞음은 판에 첫 풀기가 없어 null(J5).
  */
 import { readFileSync } from "node:fs";
 import type { PGlite } from "@electric-sql/pglite";
@@ -133,6 +135,25 @@ async function firstAnswer(studentId: string, itemId: string, choice: number) {
     event: { type: "answer", choice },
   });
 }
+/** 틀린 판 — 문장 셋을 다시 듣고 문제로 돌아가 다시 고른다(둘째 풀기) */
+async function answerAgain(studentId: string, v: RunView, choice: number) {
+  for (const sentence of [0, 1, 2]) {
+    tick(5);
+    v = await practice.runCommand(session(studentId), v.runId, {
+      revision: v.revision,
+      event: { type: "heard", sentence },
+    });
+  }
+  v = await practice.runCommand(session(studentId), v.runId, {
+    revision: v.revision,
+    event: { type: "retry" },
+  });
+  return practice.runCommand(session(studentId), v.runId, {
+    revision: v.revision,
+    event: { type: "answer", choice },
+  });
+}
+let examId = "";
 /** 실전 — 걸음마다 재생 → 2초 → 고름 → 다음 */
 async function sit(studentId: string, picks: number[]) {
   let e = await practice.startExam(session(studentId), V1.setId);
@@ -204,6 +225,7 @@ beforeAll(async () => {
   // 나래 — 실전 1 · 2번 4(틀림) · 3번 1(맞음)
   const e = await sit(S2, [4, 4, 1]);
   expect(e.grade?.correct).toBe(1);
+  examId = e.examId;
 });
 afterAll(() => pg.close());
 
@@ -286,6 +308,84 @@ describe("정답만 고친 판 — 리포트와 신호의 맞음이 같다(B6 ·
     expect(klass.weakTypes.find((t) => t.type === "visual")).toMatchObject({
       answered: 2,
       firstCorrect: 0,
+    });
+  });
+});
+
+describe("2차 검토 2S5 — 다시 판정의 시험 빈칸 둘(J5 · J6)", () => {
+  /** 3판 — 1번 정답 4 → 5 · 3번 정답 1 → 2(둘 다 정답만) */
+  const V3 = {
+    ...V2,
+    items: [
+      { ...V2.items[0]!, answer: 5 },
+      V2.items[1]!,
+      { ...V2.items[2]!, answer: 2 },
+    ],
+  } as ListeningPracticeSet;
+  let twoTries = "";
+  let carried = "";
+
+  beforeAll(async () => {
+    // 가온 3번(2판 · 정답 1) — 2(틀림) → 다시 듣기 → 1(맞음)
+    let v = await firstAnswer(S1, ITEMS[2]!, 2);
+    expect(v.phase).toBe("practice");
+    v = await answerAgain(S1, v, 1);
+    expect(v.phase).not.toBe("practice");
+    twoTries = v.runId;
+    // 나래 1번 — 실전에서 틀린 문항을 잇는 판(2판 · 정답 4). 다시 듣기부터 → 4(맞음) — 판의 풀기는 2부터
+    let c: RunView = await practice.startRun(session(S2), {
+      setId: V1.setId,
+      itemId: ITEMS[0]!,
+      dictationForm: "basic",
+      fromExamId: examId,
+    });
+    expect(c.phase).toBe("practice");
+    c = await answerAgain(S2, c, 4);
+    expect(c.phase).not.toBe("practice");
+    carried = c.runId;
+    // 3판 전에 한 번 읽어 결과를 저장해 둔다
+    const before = await signals.studentRoundSignals(TEACHER, S1, V1.setId);
+    expect(before.runs.find((r) => r.runId === twoTries)).toMatchObject({
+      firstCorrect: false,
+      lastCorrect: true,
+    });
+    await signals.studentRoundSignals(TEACHER, S2, V1.setId);
+    expect(catalog.publish(V3)).toBe(3);
+  });
+
+  it("J6 — 풀기 둘인 판을 정답만 고치면 첫 답 맞음 · 둘째(= 마지막) 답 틀림 — 판의 풀기 모두에 같은 판정", async () => {
+    const out = await signals.studentRoundSignals(TEACHER, S1, V1.setId);
+    const r = out.runs.find((x) => x.runId === twoTries)!;
+    expect(r.tries.map((x) => [x.try, x.answer, x.correct])).toEqual([
+      [1, 2, true],
+      [2, 1, false],
+    ]);
+    expect(r).toMatchObject({
+      firstAnswer: 2,
+      firstCorrect: true,
+      secondAnswer: 1,
+      lastAnswer: 1,
+      lastCorrect: false,
+    });
+    // 리포트의 «한 번에 맞힘»과 같다
+    expect((await reportFirstTry(S1)).find(([n]) => n === 3)).toEqual([
+      3,
+      true,
+    ]);
+  });
+
+  it("J5 — 실전에서 이은 판: 둘째 풀기가 다시 판정으로 틀림이 돼도 첫 맞음은 null 그대로", async () => {
+    const out = await signals.studentRoundSignals(TEACHER, S2, V1.setId);
+    const r = out.runs.find((x) => x.runId === carried)!;
+    expect(r.carried).toBe(true);
+    expect(r.tries.map((x) => [x.try, x.answer, x.correct])).toEqual([
+      [2, 4, false],
+    ]);
+    expect(r).toMatchObject({
+      firstAnswer: null,
+      firstCorrect: null,
+      lastAnswer: 4,
+      lastCorrect: false,
     });
   });
 });

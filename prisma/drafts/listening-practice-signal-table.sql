@@ -64,26 +64,31 @@ CREATE INDEX IF NOT EXISTS english_listening_practice_exam_student_started_idx
   ON english_listening_practice_exam(student_id, started_at);
 
 -- 판마다의 계산 결과(검토 F6 · 리드 2026-12-11 «판마다 계산 결과를 규칙 판 번호와 함께 저장하는 쪽을 지금 짓는다»).
--- 🔴 캐시다 — 원 기록(위 표)이 정본. 판 · 실전마다 한 줄이고, 읽을 때 아래 넷이 하나라도 다르면 버리고 꾸러미에서 다시
--- 계산해 갈아 끼운다: 규칙 판(`rules_version` = 코드의 SIGNAL_RULES_VERSION) · 판 상태의 판 번호(`revision` — 답이 바뀌면
--- 오른다) · 꾸러미 수 · 바이트 합(꾸러미는 넣기만 하므로 새 꾸러미가 오면 둘이 바뀐다).
+-- 🔴 캐시다 — 원 기록(위 표)이 정본. 판 · 실전 하나 · 규칙 판 하나 · 규칙 지문 하나에 한 줄이다(열쇠 (target_id, rules_version, rules_digest) — 2차 검토 2S2 · 3차 3F1:
+-- 규칙 판이 다른 두 코드(배포 · 미리보기 · 작업 가지)가 이 DB 를 같이 읽어도 서로의 줄을 갈아 끼우지 않는다). 코드는 제 규칙 판
+-- (`rules_version` = 코드의 SIGNAL_RULES_VERSION · `rules_digest` = SIGNAL_RULES_DIGEST)의 줄만 읽고, 아래 셋이 하나라도 다르면 꾸러미에서 다시 계산해 그 줄을 갈아
+-- 끼운다: 판 상태의 판 번호(`revision` — 답이 바뀌면 오른다) · 꾸러미 수 · 바이트 합(꾸러미는 넣기만 하므로 새 꾸러미가 오면
+-- 둘이 바뀐다). 옛 규칙 판의 줄은 아무 때나 지워도 된다(원 기록이 아니다) — 지움 작업은 짓지 않았다.
 -- 저장하지 않는 것: 세트 판을 못 읽고 낸 결과(세트가 돌아오면 제 값) · 아직 안 끝난 실전(시각이 걸음을 넘기면 판 번호 없이
 -- 답이 바뀐다). 학생 요약 · 취약 낱말 · 유형은 저장하지 않고 이 결과들에서 낸다(규칙 판이 바뀌어도 요약은 늘 새로).
 -- 반 읽기는 이 결과만 읽는다 — 반 20명 · 31일 · 하루 10판의 꾸러미(약 50 MB)를 매번 펴지 않는다.
 CREATE TABLE IF NOT EXISTS english_listening_practice_signal_result (
-  -- 판 또는 실전 id(둘 중 하나와 같다) — 한 줄의 열쇠
-  target_id uuid PRIMARY KEY,
+  -- 판 또는 실전 id(둘 중 하나와 같다) — 규칙 판과 함께 한 줄의 열쇠
+  target_id uuid NOT NULL,
   run_id uuid NULL REFERENCES english_listening_practice_run(id) ON DELETE RESTRICT,
   exam_id uuid NULL REFERENCES english_listening_practice_exam(id) ON DELETE RESTRICT,
   student_id uuid NOT NULL REFERENCES student(id) ON DELETE RESTRICT,
   set_id uuid NOT NULL,
   rules_version integer NOT NULL CHECK (rules_version >= 1),
+  -- 규칙 지문(signals/rulesDigest.ts — 계산 파일의 바이트 지문 · 3차 검토 3F1). 번호는 이름표, 지문이 바뀌면 다시 계산한다
+  rules_digest text NOT NULL CHECK (rules_digest ~ '^[0-9a-f]{64}$'),
   revision integer NOT NULL CHECK (revision >= 1),
   packets integer NOT NULL CHECK (packets >= 0),
   bytes integer NOT NULL CHECK (bytes >= 0),
   -- `RunSignals` 또는 `ExamSignals` 그대로(signals/runSignals.ts · examSignals.ts)
   result jsonb NOT NULL CHECK (jsonb_typeof(result) = 'object'),
   computed_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (target_id, rules_version, rules_digest),
   CHECK ((run_id IS NULL) <> (exam_id IS NULL)),
   CHECK (target_id = COALESCE(run_id, exam_id))
 );

@@ -223,12 +223,18 @@ export const practiceSignalEventSchema = z.discriminatedUnion("type", [
   }),
   /** 첫 Enter(«한 번 더 누르면 넘깁니다») */
   z.strictObject({ type: z.literal("enter"), t, s: sentence }),
-  /** 넘김 — 두 번째 Enter · [넘기기] 단추 */
+  /**
+   * 넘김 — 두 번째 Enter · [넘기기] 단추. `slot` · `pos` = 넘긴 때의 커서(칸 · 그 칸에 들어간 글자 수 `filled[slot]`) — 둘을
+   * 함께 싣는다(검토 2차 2F1 · 리드 2026-12-11). 서버는 그 칸의 낱말을 «멈춘 낱말»로 본다 — 화면이 둘인 문장(새로 고침 · 뒤로
+   * 가기 캐시)에서 키만으로는 커서를 못 짚는다. 없는 꾸러미는 끝낸 화면의 키로 어림한다.
+   */
   z.strictObject({
     type: z.literal("skip"),
     t,
     s: sentence,
     via: z.enum(["enter", "button"]),
+    slot: slot.optional(),
+    pos: pos.optional(),
   }),
   /** 문장의 빈칸을 다 채웠다 */
   z.strictObject({ type: z.literal("done"), t, s: sentence }),
@@ -283,6 +289,15 @@ export const practiceSignalPacketSchema = z
   .superRefine((packet, ctx) => {
     let last = 0;
     packet.events.forEach((event, i) => {
+      if (
+        event.type === "skip" &&
+        (event.slot === undefined) !== (event.pos === undefined)
+      )
+        ctx.addIssue({
+          code: "custom",
+          path: ["events", i],
+          message: "넘김의 커서는 칸과 자리를 함께 싣습니다.",
+        });
       if (event.t < last)
         ctx.addIssue({
           code: "custom",
