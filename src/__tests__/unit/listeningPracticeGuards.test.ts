@@ -72,6 +72,7 @@ const access: PracticeAccess = {
     if (!viewer) throw new PracticeError(404, "NOT_FOUND", "없음");
     return {
       viewer,
+      branchName: async () => null,
       classStudentIds: async (classId) => (classId === CLASS ? [S1, S2] : null),
       students: async (wanted) =>
         wanted
@@ -612,6 +613,68 @@ describe("§2-6 같은 요청 두 번", () => {
       { owner: TEACHER, targets: 2 },
       { owner: OTHER, targets: 2 },
     ]);
+  });
+
+  it("같은 열쇠 · 다른 내용이면 409 IDEMPOTENCY_CONFLICT — 숙제가 말없이 둘이 되지 않는다(교사 화면 2차 검토 2S1)", async () => {
+    at("2027-01-05T01:00:00.000Z");
+    const requestId = uuid(892);
+    const input = {
+      requestId,
+      classIds: [],
+      studentIds: [S1, S2],
+      settings: settings({ startDate: "2027-01-05" }),
+    };
+    const first = await service.createHomework(TEACHER, input);
+    // 같은 내용 — 학생 차례 · 겹침 · 기본값을 적었나는 내용이 아니다(처음 것)
+    for (const same of [
+      { ...input, studentIds: [S2, S1, S2] },
+      {
+        ...input,
+        settings: { ...input.settings, relistenAdvance: "manual" as const },
+      },
+    ])
+      expect(await service.createHomework(TEACHER, same)).toEqual(first);
+    // 다른 내용 — 설정 한 칸 · 학생 · 반으로 걸기
+    for (const changed of [
+      { ...input, settings: { ...input.settings, passMark: 80 } },
+      { ...input, settings: { ...input.settings, endDate: "2027-01-30" } },
+      { ...input, studentIds: [S1] },
+      { ...input, classIds: [CLASS], studentIds: [] },
+    ])
+      await rejects(
+        service.createHomework(TEACHER, changed),
+        409,
+        "IDEMPOTENCY_CONFLICT",
+      );
+    // 이튿날(시작일이 지난날이 된 뒤)의 다시 보내기도 같다 — 같은 내용이면 처음 것 · 다르면 409
+    at("2027-01-06T01:00:00.000Z");
+    expect(await service.createHomework(TEACHER, input)).toEqual(first);
+    await rejects(
+      service.createHomework(TEACHER, {
+        ...input,
+        settings: { ...input.settings, passMark: 80 },
+      }),
+      409,
+      "IDEMPOTENCY_CONFLICT",
+    );
+    // 다른 교사의 같은 열쇠는 그 교사의 것 — 내용이 달라도 409 가 아니다
+    expect(
+      (
+        await service.createHomework(OTHER, {
+          ...input,
+          settings: {
+            ...input.settings,
+            startDate: "2027-01-06",
+            passMark: 80,
+          },
+        })
+      ).homeworkId,
+    ).not.toBe(first.homeworkId);
+    const rows = await pg.query<{ n: number }>(
+      `SELECT count(*)::int AS n FROM english_listening_practice_homework WHERE request_id = $1 AND owner_id = $2`,
+      [requestId, TEACHER],
+    );
+    expect(rows.rows).toEqual([{ n: 1 }]);
   });
 
   it("실전 시작 둘이 함께 오면 둘째는 유일 색인에 걸린다 — 409 가 아니라 먼저 선 판을 돌려준다", async () => {

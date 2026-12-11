@@ -17,8 +17,12 @@ CREATE TABLE IF NOT EXISTS english_listening_practice_homework (
   id uuid PRIMARY KEY,
   owner_id uuid NOT NULL REFERENCES "user"(id) ON DELETE RESTRICT,
   branch_id uuid NULL REFERENCES branch(id) ON DELETE RESTRICT,
-  -- 멱등 열쇠(화면이 만들기 창마다 하나) — 같은 교사 · 같은 열쇠의 두 번째 요청은 처음 것을 돌려받는다
+  -- 멱등 열쇠(화면이 만들기 창마다 하나) — 같은 교사 · 같은 열쇠 · 같은 내용의 두 번째 요청은 처음 것을 돌려받는다
   request_id uuid NOT NULL,
+  -- 그 요청의 내용 지문(sha256 hex — 반 · 학생(차례 · 겹침 없이) · 설정(기본값을 채운 뒤)). 같은 열쇠에 다른 내용이면
+  -- 처음 것을 돌려주지 않고 409 IDEMPOTENCY_CONFLICT(교사 화면 2차 검토 2S1 — 응답을 잃은 뒤 설정을 바꿔 다시 보내도
+  -- 숙제가 말없이 둘이 되지 않게)
+  request_digest char(64) NOT NULL CHECK (request_digest ~ '^[0-9a-f]{64}$'),
   revision integer NOT NULL DEFAULT 1 CHECK (revision >= 1),
   -- 숙제 설정(계약 `listeningPracticeHomeworkSettingsSchema`)
   settings jsonb NOT NULL CHECK (jsonb_typeof(settings) = 'object'),

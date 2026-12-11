@@ -11,7 +11,7 @@
  *  판 번호(listen-store store.md §8 ②) — 판 · 실전은 연 때의 세트 판을 적고 그 판의 문장 · 문항으로 읽는다(맨 끝 — 판을 올린다).
  */
 import { readdirSync, readFileSync } from "node:fs";
-import type { PGlite } from "@electric-sql/pglite";
+import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   practicePglite,
@@ -81,6 +81,7 @@ const access: PracticeAccess = {
     if (userId !== TEACHER) throw new PracticeError(404, "NOT_FOUND", "없음");
     return {
       viewer,
+      branchName: async () => null,
       classStudentIds: async () => null,
       students: async (wanted) =>
         wanted
@@ -848,19 +849,33 @@ describe("S2 · S4 · S7 · S8", () => {
 
 describe("초안 SQL 의 RLS — 기존 듣기 표와 같이(store.md §8 ③)", () => {
   it("초안이 만드는 표 전부(손 목록이 아니라 CREATE TABLE 에서 — 5차 검토 F15)에 RLS 가 켜져 있고 PUBLIC 에 권한이 없다", async () => {
-    // 연습 표 초안 전부(세트 저장소를 합치면 `listening-practice-set-tables.sql` 도 든다)
-    const sql = readdirSync("prisma/drafts")
+    // 연습 표 초안 전부 — 세트 저장소를 합치면 `listening-practice-set-tables.sql` 도 든다. 읽은 초안을 **이 시험의 새 DB 에
+    // 다 깐다**(6차 검토 F16 — 공용 바탕 `practicePglite` 는 초안 하나만 깔아, 세트 표 초안이 들어오면 RLS 가 맞아도
+    // «읽은 표 8 · DB 의 표 5»로 빨갛던 것). 읽은 것 = 깐 것이 짜임으로 맞아 합칠 때 바꿀 것이 없다. 차례는 이름 차례
+    // (세트 표 초안이 먼저 — 그 초안 머리말의 적용 차례와 같다)
+    const drafts = readdirSync("prisma/drafts")
       .filter((name) => /^listening-practice.*\.sql$/.test(name))
-      .map((name) => readFileSync(`prisma/drafts/${name}`, "utf8"))
-      .join("\n");
+      .sort()
+      .map((name) => readFileSync(`prisma/drafts/${name}`, "utf8"));
     const tables = [
-      ...sql.matchAll(/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(\w+)/gi),
+      ...drafts
+        .join("\n")
+        .matchAll(/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(\w+)/gi),
     ].map((m) => m[1]!.toLowerCase());
     // 모집단이 빈 것으로 초록이 되지 않게 — 지금 다섯(한마디 표 포함)
     expect(tables).toContain("english_listening_practice_report_note");
     expect(tables.length).toBeGreaterThanOrEqual(5);
+    const own = new PGlite();
+    // 초안이 기대는 바탕 표(공용 바탕 `practicePglite` 와 같은 넷)
+    await own.exec(`
+      CREATE TABLE "user"(id uuid PRIMARY KEY);
+      CREATE TABLE branch(id uuid PRIMARY KEY);
+      CREATE TABLE class(id uuid PRIMARY KEY);
+      CREATE TABLE student(id uuid PRIMARY KEY);
+    `);
+    for (const draft of drafts) await own.exec(draft);
     const rows = (
-      await pg.query<{
+      await own.query<{
         relname: string;
         rls: boolean;
         select: boolean;
@@ -876,6 +891,7 @@ describe("초안 SQL 의 RLS — 기존 듣기 표와 같이(store.md §8 ③)",
          ORDER BY c.relname`,
       )
     ).rows;
+    await own.close();
     // 만든 표 = 연습 표 전부 = RLS 를 켠 표 = PUBLIC 권한 없음
     expect(rows).toEqual(
       [...tables].sort().map((relname) => ({

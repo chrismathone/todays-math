@@ -46,6 +46,7 @@ const access: PracticeAccess = {
     const mine = userId === TEACHER;
     return {
       viewer: { id: userId, branchId: BRANCH },
+      branchName: async () => null,
       classStudentIds: async (classId) =>
         mine && classId === CLASS ? [S1, S2] : null,
       students: async (wanted) =>

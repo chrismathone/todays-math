@@ -136,6 +136,7 @@ function seed() {
     branches.length,
     ...[BA, BB].map((id) => ({
       id,
+      name: id === BA ? "가람 영어" : "나루 영어",
       disabledMenus: [],
       ownerDisabledMenus: [],
       menuRevision: 1,
@@ -218,6 +219,18 @@ function seed() {
               branch: branches.find((b) => b.id === row.branchId) ?? null,
             }
           : null;
+      },
+    },
+    branch: {
+      async findUnique(args: {
+        where: { id: string };
+        select?: Record<string, boolean>;
+      }) {
+        const row = branches.find((b) => b.id === args.where.id);
+        if (!row) return null;
+        return args.select
+          ? Object.fromEntries(Object.keys(args.select).map((k) => [k, row[k]]))
+          : row;
       },
     },
     studentAccount: {
@@ -367,6 +380,15 @@ describe("운영 권한 배선 — 읽기", () => {
     ).toBe("다솜");
     await hidden(service.studentRoundReport(MANAGER_A, SB1, SET.setId));
     await hidden(service.studentRoundReport(TEACHER_B1, SA1, SET.setId));
+  });
+
+  it("A4 머리의 지점 이름 — 보는 교사의 지점(Branch.name · 교사 화면 2차 검토 S1)", async () => {
+    expect((await service.studentReport(TEACHER_A1, SA1, {})).branchName).toBe(
+      "가람 영어",
+    );
+    expect((await service.studentReport(TEACHER_B1, SB1, {})).branchName).toBe(
+      "나루 영어",
+    );
   });
 
   it("검사표 · 숙제 보기 — 다른 지점으로 옮긴 학생은 빠지고 · 남의 숙제는 404", async () => {

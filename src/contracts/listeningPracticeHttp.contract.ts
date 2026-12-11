@@ -110,7 +110,11 @@ export type ListeningPracticeHomeworkSettings = z.infer<
 
 export const practiceHomeworkCreateSchema = z
   .strictObject({
-    /** 멱등 열쇠 — 화면이 숙제 만들기 창을 열 때 하나 짓는다. 같은 교사가 같은 열쇠로 두 번 보내면 처음 것 하나 */
+    /**
+     * 멱등 열쇠 — 화면이 숙제 만들기 창을 열 때 하나 짓는다. 같은 교사가 같은 열쇠 · 같은 내용으로 두 번 보내면 처음 것 하나.
+     * 같은 열쇠에 **다른 내용**(반 · 학생 · 설정)이면 409 `IDEMPOTENCY_CONFLICT`(교사 화면 2차 검토 2S1) — 앞 요청이 이미
+     * 들어갔다는 뜻이라 화면은 숙제 목록을 다시 읽는다. 학생 차례 · 겹침과 서버가 채우는 기본값은 내용이 아니다.
+     */
     requestId: z.uuid(),
     classIds: z.array(z.uuid()).max(30).default([]),
     studentIds: z.array(z.uuid()).max(300).default([]),
@@ -284,6 +288,13 @@ export interface PracticeReportNoteSaved {
   note: string;
   revision: number;
   updatedAt: string;
+}
+/**
+ * A4(`GET students/{id}/report`)의 머리(교사 화면 2차 검토 S1). `branchName` = **보는 교사의 지점 이름**(`Branch.name`) —
+ * 지점이 없는 계정(서비스 관리자 등)이거나 이름을 모르면 null(화면은 «오늘의 영어»). 반 전체 A4 도 학생마다 이 응답이다.
+ */
+export interface PracticeReportHead {
+  branchName: string | null;
 }
 /** A4(`GET students/{id}/report`)의 `note` — 그 기간의 한마디(없으면 null) */
 export interface PracticeReportNote {

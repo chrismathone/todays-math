@@ -54,6 +54,13 @@ export const practiceConflict = () =>
     "CONFLICT",
     "다른 요청에서 바뀌었습니다. 새로고침 후 다시 시도해 주세요.",
   );
+/** 같은 멱등 열쇠 · 다른 내용(교사 화면 2차 검토 2S1) — 처음 요청이 이미 들어갔다. 화면은 숙제 목록을 다시 읽는다 */
+export const practiceIdempotencyConflict = () =>
+  new PracticeError(
+    409,
+    "IDEMPOTENCY_CONFLICT",
+    "같은 요청으로 다른 내용의 숙제가 이미 만들어졌습니다. 숙제 목록을 다시 확인해 주세요.",
+  );
 export const practiceInvalid = (message: string) =>
   new PracticeError(400, "VALIDATION_ERROR", message);
 
@@ -127,6 +134,8 @@ export async function insertHomework(
     ownerId: string;
     branchId: string | null;
     requestId: string;
+    /** 요청 내용의 지문(`homeworkRequestDigest`) */
+    requestDigest: string;
     settings: ListeningPracticeHomeworkSettings;
     sequence: PlannedItem[];
     now: string;
@@ -135,8 +144,8 @@ export async function insertHomework(
 ): Promise<boolean> {
   const inserted = await tx.query<{ id: string }>(
     `INSERT INTO english_listening_practice_homework
-       (id, owner_id, branch_id, request_id, settings, sequence, start_date, end_date, created_at)
-     VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::jsonb, $6::jsonb, $7::date, $8::date, $9::timestamptz)
+       (id, owner_id, branch_id, request_id, request_digest, settings, sequence, start_date, end_date, created_at)
+     VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $10::text, $5::jsonb, $6::jsonb, $7::date, $8::date, $9::timestamptz)
      ON CONFLICT (owner_id, request_id) DO NOTHING
      RETURNING id::text AS id`,
     [
@@ -149,6 +158,7 @@ export async function insertHomework(
       row.settings.startDate,
       row.settings.endDate,
       row.now,
+      row.requestDigest,
     ],
   );
   if (!inserted.length) return false;
@@ -171,9 +181,13 @@ export async function findHomeworkByRequest(
   tx: PracticeSql,
   ownerId: string,
   requestId: string,
-): Promise<(HomeworkRow & { students: number }) | null> {
-  const rows = await tx.query<HomeworkRow & { students: number }>(
-    `SELECT ${HOMEWORK_COLUMNS},
+): Promise<
+  (HomeworkRow & { students: number; request_digest: string }) | null
+> {
+  const rows = await tx.query<
+    HomeworkRow & { students: number; request_digest: string }
+  >(
+    `SELECT ${HOMEWORK_COLUMNS}, h.request_digest::text AS request_digest,
        (SELECT count(*)::int FROM english_listening_practice_homework_target t
         WHERE t.homework_id = h.id AND t.revoked_at IS NULL) AS students
      FROM english_listening_practice_homework h
