@@ -12,7 +12,7 @@
  *   ④ 그림 열쇠에 `pending/` 이 없음 — 있으면 «그림 대기 N».
  *   ⑤ 8단계 잰 값(`metrics.json` 의 `verdict` — 사다리 · 속도 · 겹침 · 길이 · 정답 분포)에 이 판 · 회차 전체의 기준 밖 줄이
  *      없음(3차 검토 3S3). 리드가 받은 줄(`_shared/metrics-accepted.jsonl`)은 뺀다. 잰 뒤에 원고 · 차례표 · 원본 잰 값이
- *      바뀌었으면 «metrics 다시 대기».
+ *      바뀌었으면 «metrics 다시 대기» — 세 판 가운데 어느 판이 바뀌어도(사다리는 세 판으로 잰다 — 4S2).
  * 그 앞에: `set.json` 이 있고 계약 parse 를 통과하고, 지금 원고 · 고른 녹음과 같은 음원이어야 한다(아니면 «다시 합성 대기»).
  *   «원고가 세트보다 새것»은 합성이 남긴 원고 지문(`synthesis.json` 의 `sourceSha256`)으로 가린다 — 시각으로 가리면
  *   그림 붙이기가 `set.json` 을 다시 쓸 때 신호가 지워진다(3차 검토 3F2). 지문이 없는 옛 합성만 시각으로.
@@ -176,6 +176,16 @@ export interface ReviewInput {
       originalStructureSha256: string | null;
       sourceSha256: string | null;
       timelineSha256: string | null;
+      /**
+       * 회차 세 판의 지금 지문 — 있으면 세 판을 다 견준다(4차 검토 4S2: 사다리 줄은 세 판의 원고로 잰다 — 다른 판의
+       * 원고가 바뀌어도 «다시 대기»). `review-set.ts` 는 늘 준다.
+       */
+      levels?: Partial<
+        Record<
+          VariantLevel,
+          { sourceSha256: string | null; timelineSha256: string | null }
+        >
+      >;
     };
     accepted: ReadonlySet<string>;
   };
@@ -238,6 +248,42 @@ export function metricsLinesFor(
     ...verdict.failures.filter(mine),
     ...verdict.unmeasured.filter(mine).map((line) => `잴 것 없음: ${line}`),
   ];
+}
+
+/**
+ * 8단계 잰 값이 지금 입력과 어긋나는가 — 합성 전에 잼 · 원본 잰 값 · 이 판의 원고 · 차례표, `current.levels` 가 있으면
+ * 회차 세 판 모두(4S2). 표지(⑤)와 받기(`review-set --accept-metrics`)가 같이 쓴다.
+ */
+export function metricsStale(
+  verdict: MetricsVerdict,
+  level: VariantLevel,
+  current: NonNullable<ReviewInput["metrics"]>["current"],
+): boolean {
+  if (verdict.beforeSynthesis) return true;
+  if (
+    verdict.inputs.originalStructureSha256 !== current.originalStructureSha256
+  )
+    return true;
+  const now: NonNullable<typeof current.levels> = {
+    ...current.levels,
+    [level]: {
+      sourceSha256: current.sourceSha256,
+      timelineSha256: current.timelineSha256,
+    },
+  };
+  for (const [l, cur] of Object.entries(now) as [
+    VariantLevel,
+    { sourceSha256: string | null; timelineSha256: string | null },
+  ][]) {
+    const measured = verdict.inputs.levels[l];
+    if (
+      !measured ||
+      measured.sourceSha256 !== cur.sourceSha256 ||
+      measured.timelineSha256 !== cur.timelineSha256
+    )
+      return true;
+  }
+  return false;
 }
 
 /** 사람이 들을 표기 차이 한 줄 — 이름 · 호칭(Ms. ≈ Miss) · 감탄사, «∅» 는 이름을 알려 주면 맞던 빠짐. */
@@ -495,18 +541,10 @@ export function reviewSet(input: ReviewInput): {
         note: "8단계 잰 값(metrics.json 의 verdict)이 없음 — metrics.ts 를 돌리세요(값 0)",
       });
     else {
-      const measured = verdict.inputs.levels[input.level];
-      if (
-        verdict.beforeSynthesis ||
-        !measured ||
-        verdict.inputs.originalStructureSha256 !==
-          current.originalStructureSha256 ||
-        measured.sourceSha256 !== current.sourceSha256 ||
-        measured.timelineSha256 !== current.timelineSha256
-      )
+      if (metricsStale(verdict, input.level, current))
         review.push({
           reason: "metrics_pending",
-          note: "8단계를 잰 뒤에 원고 · 차례표 · 원본 잰 값이 바뀜(또는 합성 전에 잼) — metrics.ts 다시 대기(값 0)",
+          note: "8단계를 잰 뒤에 이 회차의 원고 · 차례표 · 원본 잰 값이 바뀜(또는 합성 전에 잼) — metrics.ts 다시 대기(값 0)",
         });
       else {
         const lines = metricsLinesFor(input.level, verdict);

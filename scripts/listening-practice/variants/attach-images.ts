@@ -151,7 +151,10 @@ function slotFileNames(
   ]);
 }
 
-/** `--shrink` — 그 세트 칸의 그림 가운데 한도를 넘는 것을 줄인다. 원본은 `images/.orig/` 에 한 번만 둔다. */
+/**
+ * `--shrink` — 그 세트 칸의 그림 가운데 한도를 넘는 것을 줄인다. 원본은 `images/.orig/` 에 한 번만 둔다 — 남는 것은
+ * **처음 줄인 원본**이다(다시 그린 큰 그림을 또 줄여도 덮지 않는다 — 4S3). `.orig/` 는 싣지 않으니 무엇이 남든 해는 없다.
+ */
 async function shrinkSetImages(dir: string, names: string[]) {
   const done: string[] = [];
   const failed: string[] = [];

@@ -553,7 +553,7 @@ npx vitest run src/__tests__/unit/listeningPracticeVariants.test.ts src/__tests_
 | **3F2** 붙이기가 «다시 합성 대기»를 지움 | «원고가 세트를 지은 뒤에 바뀜»을 **시각이 아니라 원고 내용 지문으로** 가린다. 합성은 `synthesis.json` 에 `sourceSha256`(`source.json` 바이트의 sha256)을 남긴다. 표지는 그 지문과 지금 원고의 지문을 견준다(`checks.synthesis.sourceBy`: «지문» · 옛 합성은 «시각»). `attach-images` 는 원고가 바뀐 판을 **붙이지 않는다**(«원고가 세트를 지은 뒤에 바뀜 — 붙이지 않음. 먼저 다시 합성» · 종료 코드 1). 지문이 없는 옛 합성은 시각으로 «새것 아님»을 본 뒤 지금 원고의 지문을 `synthesis.json` 에 적고 붙인다 | `synthesize.ts` · `lib/review.ts`(`sourceChangedSinceSynthesis` · `recordedSourceSha256`) · `lib/source.ts`(`sourceFileSha256`) · `attach-images.ts` |
 | **3F3** `--from` 이 목록의 지문을 믿음 | `--list-pending` 은 줄마다 뽑은 시각 `listedAt` 과 그 판의 원고 지문 `sourceSha256` 을 싣는다. `--out` 자리에 파일이 있으면 덮지 않는다(`--replace` 로만). `record-image --from` 은 다음 줄을 **적지 않고 거절해 목록으로 찍는다**(종료 코드 1): 목록을 뽑을 때 이미 그림이 있던 칸(`status` 가 `missing` 이 아님) · 그림 파일이 목록보다 먼저 있었음(2초 여유) · 목록 뒤에 그 칸의 설명이 바뀜 · 지금 원고에 그 칸이 없음 · PNG 가 아님. 목록 뒤에 원고가 바뀐 판은 알린다. `listedAt` 이 없는 옛 목록은 목록 파일의 시각을 쓴다. README 는 맡긴 목록(`맡긴-목록-{날짜}.json`)과 남은 칸(`남은-칸.json` · 화면)의 이름을 가른다 | `attach-images.ts`(`listPending`) · `record-image.ts`(`listRowRefusal` · `fromList`) · `lib/images.ts`(`PendingImage`) · README |
 | **3S1** 붙이기가 그림 한도를 안 봄 | 세트 저장소의 한도를 같은 값으로 둔다 — 한 장 **2MB**(`PRACTICE_IMAGE_MAX_BYTES` — `setImport.ts` 와 같게 · 이 가지에 그 파일이 없어 값을 옮겨 적고 주석을 달았다) · 가로 세로 **4000px**(계약 `listeningPracticeImageSchema`). 넘으면 «큰 그림 N — 바꾸지 않음»을 찍고 세트를 안 바꾼다(종료 코드 1). `--shrink` 는 넘는 그림만 PNG 로 다시 누르고, 그래도 넘으면 크기를 줄여(한 번에 0.9배 이하 · 열두 번까지) 한도 안으로 넣는다. 원본은 `images/.orig/` 에 한 번만 둔다. 세트의 `width` · `height` 는 줄인 크기로 적힌다. 지문은 설명의 것이라 다시 적을 필요가 없다 | `lib/images.ts`(`imageOverLimit` · `shrinkToLimits` · `attachImages` 의 `tooLarge`) · `attach-images.ts` |
-| **3S3** 표지가 8단계를 안 봄 | `metrics.ts` 가 `metrics.json` 에 `verdict`(기준 밖 줄 · 잴 것 없음 · 합성 전인가 · 잰 입력의 지문 — 원본 `structure.json` · 판마다 `source.json` · `timeline.json`)를 남긴다. 표지는 그 판의 줄과 회차 전체 줄을 본다. 잰 값이 없으면 `metrics_missing`, 잰 뒤에 입력이 바뀌었거나 합성 전에 쟀으면 `metrics_pending`, 받지 않은 기준 밖 줄이 남으면 `metrics_out_of_band` 다. 리드가 그대로 두기로 한 줄은 `review-set.ts $R --level L --accept-metrics "<까닭>"` 으로 받는다(`_shared/metrics-accepted.jsonl` — 판 · 줄 글자 그대로. 입력이 바뀌었으면 받지 않는다) | `metrics.ts`(`metricsInputs` · `metricsVerdict`) · `lib/review.ts`(⑤) · `review-set.ts`(`acceptMetrics` · `acceptedMetricsLines`) |
+| **3S3** 표지가 8단계를 안 봄 | `metrics.ts` 가 `metrics.json` 에 `verdict`(기준 밖 줄 · 잴 것 없음 · 합성 전인가 · 잰 입력의 지문 — 원본 `structure.json` · 판마다 `source.json` · `timeline.json`)를 남긴다. 표지는 그 판의 줄과 회차 전체 줄을 본다. 잰 값이 없으면 `metrics_missing`, 잰 뒤에 입력이 바뀌었거나 합성 전에 쟀으면 `metrics_pending`, 받지 않은 기준 밖 줄이 남으면 `metrics_out_of_band` 다. 리드가 그대로 두기로 한 줄은 `review-set.ts $R --level L --accept-metrics "<까닭>"` 으로 받는다(`_shared/metrics-accepted.jsonl` — 판 · 줄 글자 그대로. **받을 때** 잰 입력이 지금과 다르면 받지 않는다. 받은 뒤 원고가 바뀌고 다시 재어 같은 글자가 나오면 받은 결정이 이어진다 — 4차 검토 4S2 로 좁혀 적음) | `metrics.ts`(`metricsInputs` · `metricsVerdict`) · `lib/review.ts`(⑤) · `review-set.ts`(`acceptMetrics` · `acceptedMetricsLines`) |
 | **3S4** 시험이 없는 자리 | 임시 자리에서 명령째로: `--from` 의 images/ 밖 자리(아무것도 안 적음) · PNG 아님 · 이미 있던 칸 · 목록보다 먼저 있던 그림 · 바뀐 설명, 한 장 적기의 «다른 지문» 알림(I4), `--out` 덮기 거절. 이름을 숫자로 들음(T3)은 풀린 문장 안팎 둘 다 | 시험 |
 | **3S5** 사는 도중의 덮기 | 사기 전에는 상한 안이었는데 사는 도중에 닿아 `--over-cap-ok` 로 계속 사면, 처음 한 번 `budget-overrides.jsonl` 에 `command: "<명령> — 사는 도중"` · `during: true` · 그때 든 값 · 넘은 상한 · 까닭을 적는다. 덮기가 없으면 그대로 닫힌다 | `lib/budget.ts`(`spendingGuard`) · `qa-clips.ts` |
 
@@ -632,3 +632,74 @@ npx vitest run src/__tests__/unit/listeningPracticeVariants.test.ts src/__tests_
 - 그림 65판 · 사람 청취 1판(중2 2025-1 하 q19-l2) · `humanListen` 269줄.
 - «이름 → 흔한 낱말» 규칙(§11.2) — 리드 결정.
 - 그림 한도 2MB 가 두 곳에 있다(이 가지의 `lib/images.ts` 와 세트 저장소 `setImport.ts`). 두 가지가 main 에서 만나면 하나로 묶는다.
+
+## 12. 4차 검토 반영 (2026-12-11 · `task_ea90e2fbee0b`)
+
+- 검토: `chrismathone/listen-store-rev` `dcb4978df` · `variants-tool-fix-review.md` §8 — B0 F1 S4 · 3차 모두 닫힘.
+- 리드 결정 «이름 → 흔한 낱말은 사람 청취»는 그대로다(막지 않음).
+- 값 0 · 키 0. 데이터 폴더에는 **아무것도 쓰지 않았다**(Codex 갈래 셋이 그림을 두는 중이라). 표지 다시 쓰기도 하지 않았다 — 판정이 바뀐 판이 0 이라 쓸 까닭이 없다(§12.3).
+- 그림 도구의 동작은 그대로다. `record-image` · `attach-images` 의 목록 꼴 · 지문, `review-set` 의 표지 꼴은 바꾸지 않았다.
+  - `attach-images --shrink` 는 이미 `.orig/` 를 한 번만 둔다. 시험과 주석만 더했다.
+  - `review-set --accept-metrics` 의 장부 줄에는 칸(`inputs`) 하나가 늘었다. 읽는 쪽은 그대로 `round` · `level` · `line` 만 본다.
+
+### 12.1 고친 것
+
+| 지적 | 고침 | 자리 |
+|---|---|---|
+| **4F1** NGSL 낱말인 달 · 호칭(May · March · Miss)은 이름 자리 밖이라 다르게 들려도 흠이 아니었다 | 원고 문장마다 «뜻을 가르는 낱말» 자리를 따로 센다(`meaningFlags`) — 요일 · 달 · 호칭 · 수 낱말(`FIXED_WORDS` · `TITLE_FAMILY`)이면 NGSL 여부와 상관없다. May · March · Miss 는 조동사 · 동사와 글자가 같아 **원고 글자가 대문자이고 문장 첫 자리가 아닐 때만** 본다. 문장 첫 자리면 뒤를 본다: «May 3rd» 처럼 수가 오면 달, «Miss Kim» 처럼 대문자가 오면 호칭. «…, May I» 는 조동사로 본다. 이 자리는 다르게 들리거나 빠지면 `criticalMisses` 다. 호칭은 같은 무리면 표기 차이(Miss ≈ Ms)다 — `spellingKindOfWord` 가 Miss · Mister 도 호칭으로 읽는다. 이름 목록(`criticalNames` — 이름 알려 주기 요청문 · 캐시 열쇠)은 그대로라 받아 둔 전사를 그대로 쓴다 | `lib/transcriptCheck.ts`(`meaningFlags` · `lineErrors`) |
+| **4S1** 전사 쪽 수 쪼개기(원고 «45» → 전사 «4, 5»)를 같은 수로 받음 | 전사 낱말에도 `werSegments` 토막 번호를 단다. 원고의 수 하나를 둘로 적은 것은 **바로 옆이고 같은 토막**일 때만 같은 수다(«4721» ↔ «47 21» 은 그대로 같음) | `lib/transcriptCheck.ts`(`hypSegment`) |
+| **4S2** 받기의 «합성 전에 잰 값» 검사에 시험이 없음 · 받은 줄이 입력과 안 묶임 · 판 사이 신선도 | 신선도 판정을 한 함수(`metricsStale`)로 모아 표지와 받기가 같이 쓴다. `review-set` 은 **회차 세 판**의 원고 · 차례표 지문을 넘긴다 — 어느 판이 바뀌어도 세 판 모두 «metrics 다시 대기»다(사다리 줄은 세 판으로 잰다). 받은 줄에는 그때 잰 입력의 지문(`inputs`)을 같이 적는다 | `lib/review.ts`(`metricsStale`) · `review-set.ts`(`acceptMetrics`) |
+| **4S3** 시험 빈자리 둘 | 이름 열쇠에 요일 · 달을 남기면(«Fryday» 가 Friday 로 붙음) 우는 시험. `--shrink` 를 두 번 돌려도 `.orig/` 에 **첫 원본**이 남는지 보는 시험 · 그 뜻을 적은 주석 | 시험 · `attach-images.ts` 주석 |
+| **4S4** §11.1 표 한 줄 | «입력이 바뀌었으면 받지 않는다»를 «받을 때 …»로 좁혀 적었다 | 이 문서 §11.1 |
+
+### 12.2 4F1 — 검토 수치를 다시 잼(읽기만)
+
+- 72판의 받아 둔 전사를 3차 코드(`22a923224`)와 4차 코드로 둘 다 판정해 견줬다. 문항 전사는 `transcript-check.json` 의 고른 전사, 조각 전사는 `clip-qa.json` 의 고른 녹음과 이름 알려 주기 전사다.
+  - 문항 전사 **1,416** · 조각 전사 **10,823** 가운데 흠 · 표기 차이 · WER 이 바뀐 것은 **0** 이다. 검토의 «해당 0»과 같다.
+- 원고에서 이름 목록 밖인데 «뜻을 가르는 낱말»로 잡힌 자리: **May 33 · March 13 · dozen 1 · February 1 · thousand 1**.
+  - 검토의 «May 41»은 세는 법이 달라 이 수와 그대로 맞대지 않았다. 원고의 대문자 May 가운데 뒤에 «I» 가 오는 8곳은 조동사로 보아 뺐다.
+  - 잡힌 May 33 은 모두 뒤에 수가 오거나 문장 끝이다. 원고 글은 남기지 않았고, 앞뒤 낱말의 꼴만 셌다.
+- 그래서 오늘 싣는 판에는 영향이 없다. 다시 녹음하거나 새 회차를 만들 때 이 규칙이 적용된다.
+
+### 12.3 표지 — 판정만 찍어 견줌(쓰지 않음)
+
+- `review-set.ts --all`(판정만 찍고 쓰지 않음)의 결과는 끝 6 · 그림 대기 66 · clip_defect 1(중2 2025-1 하 q19-l2)이다. §11.5 의 뒤와 같다.
+- metrics 갈래의 까닭(`metrics_*`)은 0 이다. 세 판 견주기를 더해도 «다시 대기»로 바뀐 판은 없다.
+
+### 12.4 합칠 때 넣을 줄 — 2MB 상수 (검토 §8.5 · 지금 옮기지 않음)
+
+- 🔴 `setImport.ts` 에서 **바로 import 하지 않는다.** `setImport.ts` → `runtime/driveAssets.ts` → `server-only` 로 이어져, `attach-images.ts` 가 tsx 에서 바로 죽고 시험 11개가 실패한다(검토자가 확인함).
+- 두 가지(`listen-var-fix` · `listen-store-rev`)가 main 에서 만날 때 세 파일 일곱 줄을 넣는다.
+  1. `src/lib/english/listening/practice/mediaMap.ts` — `import { MAX_DURATION_MS, parseMp3 } from "../media/mp3";` 아래에 둔다.
+     ```ts
+     /** 연습 그림 한 장의 상한 — 싣기(setImport) · 변형본 도구(attach-images)가 같이 쓴다. */
+     export const PRACTICE_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
+     ```
+  2. `src/lib/english/listening/practice/setImport.ts:78` — `export const PRACTICE_IMAGE_MAX_BYTES = 2 * 1024 * 1024;` 를 다음 두 줄로 바꾼다(`setImport` 는 이미 `./mediaMap` 을 import 한다).
+     ```ts
+     import { PRACTICE_IMAGE_MAX_BYTES } from "./mediaMap";
+     export { PRACTICE_IMAGE_MAX_BYTES };
+     ```
+  3. `scripts/listening-practice/variants/lib/images.ts` 의 `export const PRACTICE_IMAGE_MAX_BYTES = 2 * 1024 * 1024;` 를 다음 두 줄로 바꾼다. 그 위 주석의 «세트 저장소 가지에 있어 여기서 import 하지 못한다»는 지운다.
+     ```ts
+     import { PRACTICE_IMAGE_MAX_BYTES } from "../../../../src/lib/english/listening/practice/mediaMap";
+     export { PRACTICE_IMAGE_MAX_BYTES };
+     ```
+- `mediaMap.ts` 의 import 는 `zod` · 계약(type 만) · `media/mp3` 뿐이라 `server-only` 로 이어지지 않는다. 확인은 검토자가 했다: 시험 다섯 파일 206/206 통과 · `attach-images --all`(빈 임시 자리) 정상 · ESLint 0.
+- 4000px 는 계약 `max(4000)` 에 숫자로 박혀 있다. `PRACTICE_IMAGE_MAX_SIDE` 는 그대로 둬도 된다.
+
+### 12.5 시험 · 변이
+
+- 시험은 두 파일만 `--maxWorkers=2` 로 돌렸다. **168/168** 통과다(더한 시험 6 · 늘린 시험 1).
+- RED 를 먼저 확인했다. 새 시험 7개 가운데 5개가 고치기 전에 실패했다.
+  - 나머지 둘(«Fryday» · `.orig/` 한 번만)은 지금 코드가 이미 맞다. 이 둘은 검토자의 생존 변이 W13 · W2 를 잡으려고 둔 것이다.
+- type-check · ESLint 는 0 이다.
+- 변이 8 가운데 7 은 잡혔고, 1 은 살았다. 산 것은 같은 낱말이 `FIXED_WORDS` 에도 있어 겹친 줄이었다. 그 줄은 지웠다.
+  - 잡힌 일곱: 전사 토막 검사 뺌 · 뜻 낱말을 흠으로 안 셈 · 조동사 가드 뺌 · Miss 를 호칭 무리로 안 봄 · 다른 판 견줌 뺌 · 장부에 입력 지문 안 적음 · 소문자도 뜻 낱말로 셈.
+  - 검토자 변이 넷은 이제 다 잡힌다: W2 · W6 · W11 · W13.
+
+### 12.6 남은 것
+
+- 그림 66판 · 사람 청취 1판(중2 2025-1 하 q19-l2) · `humanListen` 은 리드가 싣기 전에 사람이 듣는다(§11.7 ⑤).
+- 2MB 상수는 §12.4 의 일곱 줄로 묶는다. 합칠 때 한다.
+

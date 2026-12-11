@@ -88,7 +88,8 @@ const TITLE_FAMILY: Record<string, string> = {
  * 이 자리를 다른 낱말로 들으면 표기 차이가 아니라 흠이다(Friday → Sunday · July → June — 3차 검토 3F1).
  * 이름 목록(`criticalNames`)에서 빼지는 않는다 — 빼면 이름 알려 주기의 요청문이 바뀌어 받아 둔 전사를 못 쓰고,
  * 목록에 남아야 «반드시 맞아야 할 낱말»(`criticalMisses`)로 센다. 수 낱말은 `werTokens` 가 숫자로 바꿔 이미 수로 센다
- * («Three» → 3) — 숫자로 안 바뀌는 것만 여기에 둔다.
+ * («Three» → 3) — 숫자로 안 바뀌는 것만 여기에 둔다. 이름 자리 밖(NGSL 낱말인 May · March · dozen …)에서도 뜻을 가르는
+ * 낱말로 본다(`meaningFlags` — 4차 검토 4F1).
  */
 const FIXED_WORDS = new Set([
   "monday",
@@ -116,6 +117,51 @@ const FIXED_WORDS = new Set([
   "billion",
   "dozen",
 ]);
+/**
+ * NGSL 에 있어 이름 자리(`nameTokens`)에 들지 않는 요일 · 달 · 호칭 — 조동사 «may» · 동사 «march» · «miss» 와 글자가 같다.
+ * 원고 글자가 대문자이고 문장 첫 자리가 아닐 때만 뜻을 가르는 낱말로 본다(문장 첫 «May 3rd» · «Miss Kim» 은 뒤를 보고).
+ */
+const AMBIGUOUS_FIXED = new Set(["may", "march", "miss"]);
+/**
+ * 원고 문장 하나의 낱말(`werSegments` 꼴)마다 «뜻을 가르는 낱말»인가 — 요일 · 달 · 호칭 · 수 낱말(4차 검토 4F1).
+ * NGSL 여부와 상관없다: 이름 목록(`criticalNames`)은 NGSL 밖 대문자 낱말만 담아 May · March · Miss · dozen 이 빠진다.
+ * 이 자리는 다르게 들리면 흠이다(호칭은 같은 무리면 표기 차이 — `spellingKind`).
+ */
+export function meaningFlags(line: string, tokens: string[]): boolean[] {
+  const contexts = new Map<string, boolean[]>();
+  for (const word of AMBIGUOUS_FIXED) {
+    const flags: boolean[] = [];
+    for (const match of line.matchAll(
+      new RegExp(`\\b${word}\\b(?![’'])`, "gi"),
+    )) {
+      const at = match.index ?? 0;
+      const raw = match[0];
+      const before = line.slice(0, at).trimEnd();
+      const after = line.slice(at + raw.length);
+      const initial = before === "" || /[.?!:"“]$/.test(before);
+      const capital = /^[A-Z]/.test(raw);
+      // «…, May I …» 는 조동사다(쉼표 뒤라 문장 첫 자리로 안 잡힌다).
+      const modal =
+        word === "may" && /^\s+(i|we|you|he|she|they|it)\b/i.test(after);
+      flags.push(
+        capital &&
+          !modal &&
+          (!initial ||
+            (word === "miss" ? /^\.?\s+[A-Z]/ : /^\s+\d/).test(after)),
+      );
+    }
+    contexts.set(word, flags);
+  }
+  const seen = new Map<string, number>();
+  return tokens.map((token) => {
+    if (AMBIGUOUS_FIXED.has(token)) {
+      const k = seen.get(token) ?? 0;
+      seen.set(token, k + 1);
+      return contexts.get(token)?.[k] ?? false;
+    }
+    return isFixedWord(token);
+  });
+}
 /** 표기 차이로 받지 않는 낱말인가 — 요일 · 달 · 수 낱말 · 호칭. 이름 자리에서 이 낱말로 들어도 흠이다. */
 const isFixedWord = (word: string) =>
   FIXED_WORDS.has(word) || TITLE_FAMILY[word] !== undefined;
@@ -132,7 +178,7 @@ const INTERJECTION_SOUNDS = new Set([
 export const spellingKindOfWord = (
   ref: string,
 ): NonNullable<SpellingVariant["kind"]> =>
-  TITLES.has(ref)
+  TITLES.has(ref) || TITLE_FAMILY[ref] !== undefined
     ? "title"
     : INTERJECTION_SOUNDS.has(ref)
       ? "interjection"
@@ -310,9 +356,13 @@ export function lineErrors(
   const refLine: number[] = [];
   /** 원고 낱말마다 문장 부호 토막 번호 — 수 둘을 한 수로 붙여 들은 것을 받을지 가른다(3S2). */
   const refSegment: number[] = [];
+  /** 원고 낱말마다 «뜻을 가르는 낱말»(요일 · 달 · 호칭 · 수 낱말)인가 — 다르게 들리면 흠(4F1). */
+  const refMeaning: boolean[] = [];
   let segmentNo = 0;
   lines.forEach((line, index) => {
-    for (const segment of werSegments(line)) {
+    const segments = werSegments(line);
+    refMeaning.push(...meaningFlags(line, segments.flat()));
+    for (const segment of segments) {
       for (const token of segment) {
         refTokens.push(token);
         refLine.push(index);
@@ -335,10 +385,17 @@ export function lineErrors(
   );
   const resolvedLines = options.resolvedLines ?? new Set<number>();
   const spellingVariants: SpellingVariant[] = [];
-  const rawHyp = werTokens(joinSplitNames(hypothesis, critical));
+  const hypSegments = werSegments(joinSplitNames(hypothesis, critical));
+  const rawHyp = hypSegments.flat();
+  const rawHypSegment = hypSegments.flatMap((segment, n) =>
+    segment.map(() => n),
+  );
   const hyp: string[] = [];
+  /** 전사 낱말마다 문장 부호 토막 번호 — 원고의 수 하나를 두 수로 적은 것을 받을지 가른다(4S1). */
+  const hypSegment: number[] = [];
   for (let i = 0; i < rawHyp.length; i++) {
     const token = rawHyp[i];
+    hypSegment.push(rawHypSegment[i]);
     if (critical.has(token)) {
       hyp.push(token);
       continue;
@@ -397,8 +454,8 @@ export function lineErrors(
     del: [] as number[],
     ins: [] as number[],
   }));
-  const isCritical = (token: string) =>
-    critical.has(token) || /^\d/.test(token);
+  const isCritical = (token: string, at: number) =>
+    critical.has(token) || /^\d/.test(token) || refMeaning[at];
   // 바뀜 하나가 옆의 빠짐 · 더함과 한 낱말을 이루는가(«Ha ha» ↔ «Haha») — 그러면 아래 붙여 쓴 합성어 규칙이 지운다.
   const joinsNeighbour = (k: number) => {
     const op = ops[k];
@@ -418,7 +475,11 @@ export function lineErrors(
       continue;
     }
     // 원고 이름 자리를 다르게 적은 것 — 틀림으로 세지 않고 표기 차이로 따로 둔다(사람이 듣는다).
-    if (op.op !== "ins" && critical.has(op.ref) && !joinsNeighbour(k)) {
+    if (
+      op.op !== "ins" &&
+      (critical.has(op.ref) || refMeaning[refPos]) &&
+      !joinsNeighbour(k)
+    ) {
       const kind = spellingKind(
         op.ref,
         op.op === "sub" ? op.hyp : null,
@@ -454,13 +515,13 @@ export function lineErrors(
       at[refLine[refPos]].sub.push({ ref: refPos, hyp: hypPos });
       hypPos++;
       result.substitutions++;
-      if (isCritical(op.ref))
+      if (isCritical(op.ref, refPos))
         result.criticalMisses.push({ ref: op.ref, hyp: op.hyp });
     } else {
       line.deletions.push(op.ref);
       at[refLine[refPos]].del.push(refPos);
       result.deletions++;
-      if (isCritical(op.ref))
+      if (isCritical(op.ref, refPos))
         result.criticalMisses.push({ ref: op.ref, hyp: null });
     }
     line.errors++;
@@ -468,8 +529,8 @@ export function lineErrors(
   }
   // 붙여 쓴 합성어(«light bulb» ↔ «lightbulb»)는 표기 차이 — 바뀜 하나와 빠짐(또는 더함) 하나가 한 낱말을 이루면 지운다.
   // 수는 바로 붙어 있을 때만(3차 검토 3S2): 원고의 수 둘을 한 수로 들은 것은 원고에서 사이에 낱말 · 문장 부호가 없을 때만
-  // («2 20» ↔ «220» 은 받고 «4 or 5» ↔ «45» · «2, 3» ↔ «23» 은 흠), 원고의 수 하나를 둘로 적은 것은 전사에서 붙어 있을 때만
-  // («4721» ↔ «47 21» — 같은 숫자 차례).
+  // («2 20» ↔ «220» 은 받고 «4 or 5» ↔ «45» · «2, 3» ↔ «23» 은 흠), 원고의 수 하나를 둘로 적은 것은 전사에서 붙어 있고
+  // 같은 토막일 때만(«4721» ↔ «47 21» 은 같은 숫자 차례 · «45» ↔ «4, 5» 는 흠 — 4차 검토 4S1).
   perLine.forEach((line, li) => {
     const pos = at[li];
     for (let k = line.substitutions.length - 1; k >= 0; k--) {
@@ -491,7 +552,10 @@ export function lineErrors(
         const after = ref === heard + i;
         if (!numeric) return before || after;
         const p = pos.ins[j];
-        return (before && p === self.hyp - 1) || (after && p === self.hyp + 1);
+        return (
+          ((before && p === self.hyp - 1) || (after && p === self.hyp + 1)) &&
+          hypSegment[p] === hypSegment[self.hyp]
+        );
       });
       if (del < 0 && ins < 0) continue;
       line.substitutions.splice(k, 1);

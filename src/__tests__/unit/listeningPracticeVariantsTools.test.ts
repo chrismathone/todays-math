@@ -167,6 +167,7 @@ import {
 import {
   mapSolveEntries,
   metricsLinesFor,
+  metricsStale,
   readMetricsVerdict,
   recordedSourceSha256,
   reviewSet,
@@ -189,6 +190,7 @@ import {
   type StampSheet,
 } from "../../../scripts/listening-practice/variants/solve-sheet";
 import {
+  acceptMetrics,
   acceptedMetricsLines,
   judgeWithFiles,
   reviewFiles,
@@ -3618,6 +3620,26 @@ describe("3차 반영 — 그림: 맡긴 목록 · 한도 · 다시 합성 먼�
     expect(
       readFileSync(image(1)).equals(Buffer.from(pngHeader(300, 300))),
     ).toBe(true);
+    // 다시 그린 큰 그림을 또 줄여도 .orig 에는 첫 원본이 남는다(4S3 — 한 번만 둔다).
+    const redrawn = await sharp({
+      create: {
+        width: 1150,
+        height: 1150,
+        channels: 3,
+        background: { r: 100, g: 100, b: 100 },
+        noise: { type: "gaussian", mean: 100, sigma: 70 },
+      },
+    })
+      .png({ compressionLevel: 0 })
+      .toBuffer();
+    expect(redrawn.length).toBeGreaterThan(PRACTICE_IMAGE_MAX_BYTES);
+    writeFileSync(image(5), redrawn);
+    expect(run("attach-images.ts", ...R, "--shrink").status).toBe(0);
+    expect(
+      readFileSync(path.join(low, "images", ".orig", "q01-c5.png")).equals(
+        noisy,
+      ),
+    ).toBe(true);
     const direct = await shrinkToLimits(noisy);
     expect(direct!.bytes.length).toBeLessThanOrEqual(PRACTICE_IMAGE_MAX_BYTES);
     expect(pngSize(direct!.bytes)).toEqual({
@@ -3625,4 +3647,178 @@ describe("3차 반영 — 그림: 맡긴 목록 · 한도 · 다시 합성 먼�
       height: direct!.height,
     });
   }, 180_000);
+});
+
+describe("4차 반영 — 요일 · 달 · 호칭 · 수 낱말은 NGSL 이어도 뜻을 가른다(4F1)", () => {
+  it("NGSL 낱말인 달(May · March) · 호칭(Miss) · 수 낱말(dozen)이 다르게 들리면 흠", () => {
+    for (const [ref, heard, names, miss] of [
+      ["The test is in May.", "The test is in March.", [], "may"],
+      ["The test is in March.", "The test is in May.", [], "march"],
+      ["The test is in May.", "The test is in June.", [], "may"],
+      ["See you on the 5th of May.", "See you on the 5th of March.", [], "may"],
+      ["March 3rd is the day.", "May 3rd is the day.", [], "march"],
+      ["Miss Kim is here.", "Mrs. Kim is here.", ["kim"], "miss"],
+      ["Excuse me, Miss.", "Excuse me, Mrs.", [], "miss"],
+      ["Buy a dozen eggs.", "Buy a few eggs.", [], "dozen"],
+      ["Buy a dozen eggs.", "Buy eggs.", [], "dozen"],
+    ] as const) {
+      const result = lineErrors([ref], heard, [...names]);
+      expect(
+        result.criticalMisses.map((m) => m.ref),
+        `${ref} / ${heard}`,
+      ).toEqual([miss]);
+      expect(result.spellingVariants, `${ref} / ${heard}`).toEqual([]);
+    }
+  });
+  it("호칭은 같은 무리면 표기 차이(Miss ≈ Ms) · 조동사 may · 동사 march · miss 는 그대로 바뀜", () => {
+    const sameFamily = lineErrors(["Miss Kim is here."], "Ms. Kim is here.", [
+      "kim",
+    ]);
+    expect(sameFamily.criticalMisses).toEqual([]);
+    expect(sameFamily.spellingVariants).toEqual([
+      { name: "miss", heard: "ms", kind: "title" },
+    ]);
+    for (const [ref, heard] of [
+      ["May I help you?", "Can I help you?"],
+      ["Excuse me, May I come in?", "Excuse me, Can I come in?"],
+      ["You may go now.", "You can go now."],
+      ["We march at noon.", "We marched at noon."],
+      ["I miss you.", "I kiss you."],
+      ["Did you miss the bus?", "Did you kiss the bus?"],
+    ]) {
+      const result = lineErrors([ref], heard, []);
+      expect(result.criticalMisses, `${ref} / ${heard}`).toEqual([]);
+      expect(result.substitutions, `${ref} / ${heard}`).toBe(1);
+    }
+  });
+  it("이름 열쇠는 요일 · 달을 붙이지 않는다 — «Fryday» 는 Friday 가 아니다(4S3)", () => {
+    expect(
+      lineErrors(["We meet on Friday."], "We meet on Fryday.", ["friday"])
+        .criticalMisses,
+    ).toEqual([{ ref: "friday", hyp: "fryday" }]);
+    expect(
+      lineErrors(["Ask Jisu about it."], "Ask Jisoo about it.", ["jisu"])
+        .criticalMisses,
+    ).toEqual([]);
+  });
+});
+
+describe("4차 반영 — 전사 쪽 수 쪼개기도 같은 토막일 때만 한 수(4S1)", () => {
+  const misses = (ref: string, heard: string) =>
+    lineErrors([ref], heard, []).criticalMisses;
+  it("원고 «45» 를 «4, 5» · «four or five» 로 들으면 흠 · 붙어 있으면 같은 수", () => {
+    expect(misses("We need 45 chairs.", "We need 4, 5 chairs.")).not.toEqual(
+      [],
+    );
+    expect(
+      misses("We need 45 chairs.", "We need four or five chairs."),
+    ).not.toEqual([]);
+    expect(
+      misses("Call me at 4721 tonight.", "Call me at 47 21 tonight."),
+    ).toEqual([]);
+  });
+});
+
+describe("4차 반영 — 8단계 받기 · 판 사이 신선도(4S2)", () => {
+  const measured = {
+    originalStructureSha256: "o",
+    levels: {
+      low: { sourceSha256: "sl", timelineSha256: "tl" },
+      mid: { sourceSha256: "sm", timelineSha256: "tm" },
+      high: { sourceSha256: "sh", timelineSha256: "th" },
+    },
+  };
+  const verdict = (over: Partial<MetricsVerdict> = {}): MetricsVerdict => ({
+    beforeSynthesis: false,
+    failures: ["mid 대화 구간 속도 원본 대비 92.3%"],
+    unmeasured: [],
+    inputs: measured,
+    ...over,
+  });
+  const current = (
+    levels = measured.levels,
+  ): NonNullable<ReviewInput["metrics"]>["current"] => ({
+    originalStructureSha256: "o",
+    sourceSha256: levels.mid.sourceSha256,
+    timelineSha256: levels.mid.timelineSha256,
+    levels,
+  });
+  it("다른 판의 원고 · 차례표가 바뀌어도 사다리가 바뀌니 «다시 대기»", () => {
+    expect(metricsStale(verdict(), "mid", current())).toBe(false);
+    expect(
+      metricsStale(
+        verdict(),
+        "mid",
+        current({
+          ...measured.levels,
+          high: { sourceSha256: "sh2", timelineSha256: "th" },
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      metricsStale(
+        verdict(),
+        "mid",
+        current({
+          ...measured.levels,
+          low: { sourceSha256: "sl", timelineSha256: "tl2" },
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      metricsStale(verdict({ beforeSynthesis: true }), "mid", current()),
+    ).toBe(true);
+  });
+  it("받기 — 합성 전에 잰 값 · 다른 판이 바뀐 값은 받지 않는다 · 받은 줄에 그때의 입력 지문을 적는다", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "variants-accept4-"));
+    try {
+      const file = path.join(dir, "metrics-accepted.jsonl");
+      const metrics = (v: MetricsVerdict, now = current()) => ({
+        verdict: v,
+        current: now,
+        accepted: new Set<string>(),
+      });
+      expect(() =>
+        acceptMetrics(
+          REF,
+          "mid",
+          "리드",
+          file,
+          metrics(verdict({ beforeSynthesis: true })),
+        ),
+      ).toThrow(/먼저 metrics\.ts/);
+      expect(() =>
+        acceptMetrics(
+          REF,
+          "mid",
+          "리드",
+          file,
+          metrics(
+            verdict(),
+            current({
+              ...measured.levels,
+              high: { sourceSha256: "sh2", timelineSha256: "th" },
+            }),
+          ),
+        ),
+      ).toThrow(/먼저 metrics\.ts/);
+      expect(existsSync(file)).toBe(false);
+      expect(
+        acceptMetrics(REF, "mid", "리드", file, metrics(verdict())),
+      ).toEqual(["mid 대화 구간 속도 원본 대비 92.3%"]);
+      const entry = JSON.parse(readFileSync(file, "utf8").trim());
+      expect(entry).toMatchObject({
+        round: "중2/2026-1",
+        level: "mid",
+        line: "mid 대화 구간 속도 원본 대비 92.3%",
+        reason: "리드",
+        inputs: measured,
+      });
+      expect([...acceptedMetricsLines(REF, "mid", file)]).toEqual([
+        "mid 대화 구간 속도 원본 대비 92.3%",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
