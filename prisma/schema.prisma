@@ -3910,3 +3910,206 @@ model MathlabMetadataCorrectionLog {
   @@index([field, topic])
   @@map("mathlab_metadata_correction_log")
 }
+
+/// 듣기평가 연습(D-166 · 원장님 승인 2026-12-11) — 마이그레이션 `20261211120000_listening_practice_set_tables` ·
+/// `20261211120100_listening_practice_tables` · `20261211120200_listening_practice_signal_table`(본문은 `prisma/drafts/listening-practice-*.sql`).
+/// 코드는 원시 SQL 로만 읽고 쓴다(`src/lib/english/listening/practice/`). 여기 모델은 표류를 막는 거울이다 —
+/// CHECK · 부분 색인 · INCLUDE 색인 · 미룬 FK · 사용자 · 학생 · 지점 · 반 FK 는 SQL 에만 있다(Prisma 가 적지 못하거나, 바깥 모델을 넓히지 않으려고).
+model EnglishListeningPracticeSet {
+  id             String                               @id @db.Uuid
+  grade          String                               @db.VarChar(10)
+  year           Int                                  @db.SmallInt
+  round          Int                                  @db.SmallInt
+  kind           String                               @db.VarChar(10)
+  origin         String                               @db.VarChar(10)
+  currentVersion Int                                  @map("current_version")
+  createdAt      DateTime                             @map("created_at") @db.Timestamptz
+  updatedAt      DateTime                             @map("updated_at") @db.Timestamptz
+  versions       EnglishListeningPracticeSetVersion[]
+
+  @@unique([grade, year, round, kind], map: "english_listening_practice_set_round_key")
+  @@map("english_listening_practice_set")
+}
+
+model EnglishListeningPracticeSetVersion {
+  setId         String                      @map("set_id") @db.Uuid
+  version       Int
+  document      Json                        @db.JsonB
+  approval      Json                        @db.JsonB
+  media         Json                        @db.JsonB
+  contentSha256 String                      @map("content_sha256") @db.Char(64)
+  source        Json                        @db.JsonB
+  importedAt    DateTime                    @map("imported_at") @db.Timestamptz
+  importedBy    String                      @map("imported_by") @db.Uuid
+  set           EnglishListeningPracticeSet @relation(fields: [setId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([setId, version])
+  @@map("english_listening_practice_set_version")
+}
+
+model EnglishListeningPracticeImage {
+  sha256     String   @id @db.Char(64)
+  mimeType   String   @map("mime_type") @db.VarChar(20)
+  width      Int
+  height     Int
+  byteLength Int      @map("byte_length")
+  bytes      Bytes
+  createdAt  DateTime @map("created_at") @db.Timestamptz
+
+  @@map("english_listening_practice_image")
+}
+
+model EnglishListeningPracticeHomework {
+  id            String                                   @id @db.Uuid
+  ownerId       String                                   @map("owner_id") @db.Uuid
+  branchId      String?                                  @map("branch_id") @db.Uuid
+  requestId     String                                   @map("request_id") @db.Uuid
+  requestDigest String                                   @map("request_digest") @db.Char(64)
+  revision      Int                                      @default(1)
+  settings      Json                                     @db.JsonB
+  sequence      Json                                     @db.JsonB
+  startDate     DateTime                                 @map("start_date") @db.Date
+  endDate       DateTime                                 @map("end_date") @db.Date
+  createdAt     DateTime                                 @default(now()) @map("created_at") @db.Timestamptz
+  cancelledAt   DateTime?                                @map("cancelled_at") @db.Timestamptz
+  targets       EnglishListeningPracticeHomeworkTarget[]
+
+  @@unique([ownerId, requestId], map: "english_listening_practice_homework_request_key")
+  @@index([ownerId, createdAt], map: "english_listening_practice_homework_owner_idx")
+  @@index([branchId, createdAt], map: "english_listening_practice_homework_branch_idx")
+  @@map("english_listening_practice_homework")
+}
+
+model EnglishListeningPracticeHomeworkTarget {
+  homeworkId String                           @map("homework_id") @db.Uuid
+  studentId  String                           @map("student_id") @db.Uuid
+  classId    String?                          @map("class_id") @db.Uuid
+  revokedAt  DateTime?                        @map("revoked_at") @db.Timestamptz
+  homework   EnglishListeningPracticeHomework @relation(fields: [homeworkId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  runs       EnglishListeningPracticeRun[]
+
+  @@id([homeworkId, studentId])
+  @@map("english_listening_practice_homework_target")
+}
+
+model EnglishListeningPracticeRun {
+  id                   String                                  @id @db.Uuid
+  studentId            String                                  @map("student_id") @db.Uuid
+  ownerId              String                                  @map("owner_id") @db.Uuid
+  branchId             String?                                 @map("branch_id") @db.Uuid
+  homeworkId           String?                                 @map("homework_id") @db.Uuid
+  homeworkDate         DateTime?                               @map("homework_date") @db.Date
+  setId                String                                  @map("set_id") @db.Uuid
+  itemId               String                                  @map("item_id") @db.Uuid
+  setVersion           Int                                     @default(1) @map("set_version")
+  revision             Int                                     @default(1)
+  state                Json                                    @db.JsonB
+  dictationResult      Json?                                   @map("dictation_result") @db.JsonB
+  phase                String                                  @db.VarChar(20)
+  firstTryCorrect      Boolean?                                @map("first_try_correct")
+  wrongCount           Int                                     @default(0) @map("wrong_count")
+  sentencePlays        Int                                     @default(0) @map("sentence_plays")
+  translationUsed      Boolean                                 @default(false) @map("translation_used")
+  dictationForm        String?                                 @map("dictation_form") @db.VarChar(10)
+  dictationScore       Int?                                    @map("dictation_score")
+  dictationPassed      Boolean?                                @map("dictation_passed")
+  dictationFirstScore  Int?                                    @map("dictation_first_score")
+  dictationFirstPassed Boolean?                                @map("dictation_first_passed")
+  dictationAttempts    Int                                     @default(0) @map("dictation_attempts")
+  elapsedMs            BigInt?                                 @map("elapsed_ms")
+  startedAt            DateTime                                @map("started_at") @db.Timestamptz
+  finishedAt           DateTime?                               @map("finished_at") @db.Timestamptz
+  target               EnglishListeningPracticeHomeworkTarget? @relation(fields: [homeworkId, studentId], references: [homeworkId, studentId], onDelete: Restrict, onUpdate: NoAction)
+  signals              EnglishListeningPracticeSignal[]
+  signalResults        EnglishListeningPracticeSignalResult[]
+
+  @@index([studentId, setId, startedAt], map: "english_listening_practice_run_student_set_idx")
+  @@index([studentId, startedAt], map: "english_listening_practice_run_student_started_idx")
+  @@map("english_listening_practice_run")
+}
+
+model EnglishListeningPracticeExam {
+  id            String                                 @id @db.Uuid
+  studentId     String                                 @map("student_id") @db.Uuid
+  ownerId       String                                 @map("owner_id") @db.Uuid
+  branchId      String?                                @map("branch_id") @db.Uuid
+  setId         String                                 @map("set_id") @db.Uuid
+  setVersion    Int                                    @default(1) @map("set_version")
+  revision      Int                                    @default(1)
+  state         Json                                   @db.JsonB
+  grade         Json?                                  @db.JsonB
+  score         Int?
+  correct       Int?
+  total         Int?
+  startedAt     DateTime                               @map("started_at") @db.Timestamptz
+  finishedAt    DateTime?                              @map("finished_at") @db.Timestamptz
+  signals       EnglishListeningPracticeSignal[]
+  signalResults EnglishListeningPracticeSignalResult[]
+
+  @@index([studentId, setId, startedAt], map: "english_listening_practice_exam_student_set_idx")
+  @@index([studentId, startedAt], map: "english_listening_practice_exam_student_started_idx")
+  @@map("english_listening_practice_exam")
+}
+
+model EnglishListeningPracticeReportNote {
+  id         String   @id @db.Uuid
+  studentId  String   @map("student_id") @db.Uuid
+  periodFrom DateTime @map("period_from") @db.Date
+  periodTo   DateTime @map("period_to") @db.Date
+  note       String
+  revision   Int      @default(1)
+  updatedBy  String   @map("updated_by") @db.Uuid
+  branchId   String?  @map("branch_id") @db.Uuid
+  createdAt  DateTime @map("created_at") @db.Timestamptz
+  updatedAt  DateTime @map("updated_at") @db.Timestamptz
+
+  @@unique([studentId, periodFrom, periodTo], map: "english_listening_practice_report_note_period_key")
+  @@map("english_listening_practice_report_note")
+}
+
+model EnglishListeningPracticeSignal {
+  id          String                        @id @db.Uuid
+  studentId   String                        @map("student_id") @db.Uuid
+  ownerId     String                        @map("owner_id") @db.Uuid
+  branchId    String?                       @map("branch_id") @db.Uuid
+  runId       String?                       @map("run_id") @db.Uuid
+  examId      String?                       @map("exam_id") @db.Uuid
+  setId       String                        @map("set_id") @db.Uuid
+  itemId      String?                       @map("item_id") @db.Uuid
+  setVersion  Int                           @map("set_version")
+  runRevision Int                           @map("run_revision")
+  packetId    String                        @map("packet_id") @db.Uuid
+  sessionId   String                        @map("session_id") @db.Uuid
+  seq         Int
+  step        String                        @db.VarChar(10)
+  round       Int
+  packet      Json                          @db.JsonB
+  bytes       Int
+  sentAt      DateTime                      @map("sent_at") @db.Timestamptz
+  receivedAt  DateTime                      @default(now()) @map("received_at") @db.Timestamptz
+  run         EnglishListeningPracticeRun?  @relation(fields: [runId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  exam        EnglishListeningPracticeExam? @relation(fields: [examId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([studentId, packetId], map: "english_listening_practice_signal_packet_key")
+  @@map("english_listening_practice_signal")
+}
+
+model EnglishListeningPracticeSignalResult {
+  targetId     String                        @map("target_id") @db.Uuid
+  runId        String?                       @map("run_id") @db.Uuid
+  examId       String?                       @map("exam_id") @db.Uuid
+  studentId    String                        @map("student_id") @db.Uuid
+  setId        String                        @map("set_id") @db.Uuid
+  rulesVersion Int                           @map("rules_version")
+  rulesDigest  String                        @map("rules_digest")
+  revision     Int
+  packets      Int
+  bytes        Int
+  result       Json                          @db.JsonB
+  computedAt   DateTime                      @default(now()) @map("computed_at") @db.Timestamptz
+  run          EnglishListeningPracticeRun?  @relation(fields: [runId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  exam         EnglishListeningPracticeExam? @relation(fields: [examId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@id([targetId, rulesVersion, rulesDigest])
+  @@map("english_listening_practice_signal_result")
+}
