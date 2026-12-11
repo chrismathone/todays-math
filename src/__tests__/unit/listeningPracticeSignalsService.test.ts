@@ -774,15 +774,12 @@ describe("검토 반영 — 판마다 계산 결과 저장(F6) · 판 바이트 
     } finally {
       setHook(null);
     }
-    // 새 규칙 판의 줄이 따로 선다 — 옛 판의 줄은 그대로(규칙 판이 다른 코드가 같은 DB 를 읽어도 서로 갈아 끼우지 않는다 · 2차 2S2)
+    // 새 규칙 판의 줄이 서고 옛 판의 줄은 지운다(4차 4S2 — 결과는 캐시 · 판마다 한 줄)
     const saved = await pg.query<{ rules_version: number }>(
       "SELECT rules_version FROM english_listening_practice_signal_result WHERE run_id = $1 ORDER BY rules_version",
       [s2Run],
     );
-    expect(saved.rows).toEqual([
-      { rules_version: SIGNAL_RULES_VERSION },
-      { rules_version: SIGNAL_RULES_VERSION + 1 },
-    ]);
+    expect(saved.rows).toEqual([{ rules_version: SIGNAL_RULES_VERSION + 1 }]);
   });
 
   it("F6 — 한 요청이 펴는 꾸러미 바이트에 상한 · 넘으면 남은 판은 «계산 대기»로 두고 다음 읽기가 잇는다", async () => {

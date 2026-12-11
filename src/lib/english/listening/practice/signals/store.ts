@@ -210,7 +210,12 @@ export interface SignalRules {
   digest: string;
 }
 
-/** 판마다의 계산 결과를 넣거나 갈아 끼운다(판 · 규칙 판 · 규칙 지문마다 한 줄 — 다른 규칙의 줄은 건드리지 않는다) */
+/**
+ * 판마다의 계산 결과를 넣거나 갈아 끼운다(열쇠는 판 · 규칙 판 · 규칙 지문). 🔴 같은 판의 다른 (번호, 지문) 줄은 같은 문장에서
+ * 지운다(4차 검토 4S2 — 지문은 주석 고침에도 바뀌어 옛 줄이 판마다 쌓인다). 결과 표는 원 기록(꾸러미)에서 다시 계산할 수 있는
+ * 캐시라 지워도 된다 — 🔴 원 기록(꾸러미 · 판 · 실전 표)은 지우지 않는다(원장님 2026-12-11). 값: 규칙이 다른 두 코드(배포 ·
+ * 미리보기)가 같은 DB 를 번갈아 읽으면 서로의 줄을 지워 읽을 때마다 다시 계산한다(값은 맞다 · 펴는 상한 안에서 나눠 잇는다).
+ */
 export async function saveSignalResults(
   tx: PracticeSql,
   kind: "run" | "exam",
@@ -229,10 +234,18 @@ export async function saveSignalResults(
   if (!rows.length) return;
   const column = kind === "run" ? "run_id" : "exam_id";
   await tx.query(
-    `INSERT INTO english_listening_practice_signal_result
+    `WITH x AS (
+       SELECT * FROM jsonb_to_recordset($1::jsonb)
+         AS x(target_id uuid, student_id uuid, set_id uuid, revision int, packets int, bytes int, result jsonb)
+     ), stale AS (
+       DELETE FROM english_listening_practice_signal_result r
+       USING x
+       WHERE r.target_id = x.target_id AND (r.rules_version <> $2::int OR r.rules_digest <> $3::text)
+     )
+     INSERT INTO english_listening_practice_signal_result
        (target_id, ${column}, student_id, set_id, rules_version, rules_digest, revision, packets, bytes, result, computed_at)
      SELECT x.target_id, x.target_id, x.student_id, x.set_id, $2::int, $3::text, x.revision, x.packets, x.bytes, x.result, $4::timestamptz
-     FROM jsonb_to_recordset($1::jsonb) AS x(target_id uuid, student_id uuid, set_id uuid, revision int, packets int, bytes int, result jsonb)
+     FROM x
      ON CONFLICT (target_id, rules_version, rules_digest) DO UPDATE SET
        revision = EXCLUDED.revision, packets = EXCLUDED.packets,
        bytes = EXCLUDED.bytes, result = EXCLUDED.result, computed_at = EXCLUDED.computed_at`,
