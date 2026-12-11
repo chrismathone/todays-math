@@ -1,10 +1,11 @@
 import type { ArcadeGameId, ArcadeSummary } from "./types";
+import type { BoardDifficulty } from "./board";
 import { CRUSH_LEVELS, type CrushDifficulty, type CrushSummary } from "./crush";
 
 /**
  * 오락실의 «내 기록» — 그 브라우저에만 둔다(§8.27 «실제로 논 내 기록만» · 학생 공개 · DB 저장은 뒤의 일).
  *
- * - 같은 조건끼리만 견준다: A · B · C 는 대단원 열쇠, D 는 학년, E 는 한 벌, F(계산 블록 깨기)는 학년 × 난이도(열쇠는 부르는 쪽이 정한다).
+ * - 같은 조건끼리만 견준다. 복습판 뒤집기와 계산 블록 깨기는 학년 × 난이도로 나눈다.
  * - 견주는 값은 **첫 답으로 맞힌 수**다(합의: 결과 수 · 눈금 · 최장 연속은 같은 판의 첫 답에서). 계산 블록 깨기는 터뜨린 블록 수.
  * - 처음 논 판에는 «지난 판» · «내 최고»가 없다 — 지어낸 기록을 보이지 않는다(codex 1차 ⑤). 계산 블록 깨기도 같다.
  * - 틀린 것만 다시 한 판은 넣지 않는다 — 세 문장만 다시 푼 «3 / 3»이 «9 / 10»을 덮으면 안 된다.
@@ -19,7 +20,12 @@ export type ArcadeRecord<Snapshot = ArcadeScore> = {
 };
 
 export const arcadeRecordKey = (game: ArcadeGameId, condition: string) =>
-  `math-arcade:v1:${game}:${condition}`;
+  `math-arcade:${game === "board" ? "v2" : "v1"}:${game}:${condition}`;
+
+export const boardRecordCondition = (
+  grade: string,
+  difficulty: BoardDifficulty,
+) => `${grade}::${difficulty}`;
 
 export const crushRecordCondition = (
   grade: string,

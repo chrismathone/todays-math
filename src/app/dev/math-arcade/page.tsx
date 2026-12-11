@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { GUIDE_IDS, type GuideId } from "@/contracts/mathSrsGuide.contract";
 import { getConceptBlankGradeBank } from "@/lib/concept-blank/bank/runtime";
 import { devPageVisible } from "@/lib/devPageAccess";
+import { boardDifficulty } from "@/lib/math-arcade/board";
 import { arcadeBoardCards } from "@/lib/math-arcade/boardCards";
 import {
   DEFAULT_ARCADE_CHAPTER,
@@ -82,6 +83,7 @@ export default async function MathArcadeDevPage({
       guide={guide}
       today={today}
       start={start}
+      startBoardDifficulty={boardDifficulty(one("boardDifficulty"))}
       startCrushDifficulty={crushDifficulty(one("crushDifficulty"))}
       startRainMode={one("rainMode") === "input" ? "input" : "choice"}
       startRainDifficulty={

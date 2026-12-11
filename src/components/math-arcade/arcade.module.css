@@ -570,6 +570,10 @@ button.readyButton:focus-visible {
   width: 10px;
   height: 10px;
 }
+.stage[data-game="board"] .cell svg,
+[data-board-end] .endStrip .cell svg {
+  max-width: 100%;
+}
 .cell[data-cell="right"],
 .cell[data-cell="fill"] {
   background: var(--ok-edge);

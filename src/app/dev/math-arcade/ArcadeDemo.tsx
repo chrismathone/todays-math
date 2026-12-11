@@ -19,6 +19,10 @@ import {
 import { StudentAppShell } from "@/components/learn/StudentAppShell";
 import type { RainDifficulty, RainMode } from "@/lib/math-arcade/rainInput";
 import {
+  BOARD_DIFFICULTIES,
+  type BoardDifficulty,
+} from "@/lib/math-arcade/board";
+import {
   CRUSH_DIFFICULTIES,
   type CrushDifficulty,
 } from "@/lib/math-arcade/crush";
@@ -57,6 +61,7 @@ export function ArcadeDemo({
   start,
   startRainMode,
   startRainDifficulty,
+  startBoardDifficulty,
   startCrushDifficulty,
   seed,
 }: {
@@ -70,6 +75,7 @@ export function ArcadeDemo({
   start: ArcadeDemoStart;
   startRainMode: RainMode;
   startRainDifficulty: RainDifficulty;
+  startBoardDifficulty: BoardDifficulty;
   startCrushDifficulty: CrushDifficulty;
   seed: number;
 }) {
@@ -79,7 +85,12 @@ export function ArcadeDemo({
   const set = (key: string, value: string) => {
     const next = new URLSearchParams(search.toString());
     next.set(key, value);
-    if (key !== "start" && key !== "crushDifficulty") next.delete("start");
+    if (
+      key !== "start" &&
+      key !== "crushDifficulty" &&
+      key !== "boardDifficulty"
+    )
+      next.delete("start");
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
   };
   const grade = chapterKey.split("::")[0]!;
@@ -176,6 +187,21 @@ export function ArcadeDemo({
               ))}
             </select>
           </label>
+          {start === "board" ? (
+            <label className={s.field}>
+              <span>복습판 난이도</span>
+              <select
+                value={startBoardDifficulty}
+                onChange={(event) => set("boardDifficulty", event.target.value)}
+              >
+                {Object.entries(BOARD_DIFFICULTIES).map(([id, { label }]) => (
+                  <option key={id} value={id}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           {start === "crush" ? (
             <label className={s.field}>
               <span>블록 깨기 난이도</span>
@@ -203,7 +229,7 @@ export function ArcadeDemo({
       >
         <LearningSoundsProvider arcade>
           <ArcadeApp
-            key={`${chapterKey}|${theme.id}|${guide}|${today}|${start}|${startRainMode}|${startRainDifficulty}|${startCrushDifficulty}|${seed}`}
+            key={`${chapterKey}|${theme.id}|${guide}|${today}|${start}|${startRainMode}|${startRainDifficulty}|${startCrushDifficulty}|${startBoardDifficulty}|${seed}`}
             pool={pool}
             boardCards={boardCards}
             theme={theme}
@@ -213,6 +239,7 @@ export function ArcadeDemo({
             start={start}
             startRainMode={startRainMode}
             startRainDifficulty={startRainDifficulty}
+            startBoardDifficulty={startBoardDifficulty}
             startCrushDifficulty={startCrushDifficulty}
           />
         </LearningSoundsProvider>

@@ -208,12 +208,18 @@ export function ArcadeEnd({
 }) {
   const info = ARCADE_GAMES[summary.game];
   const best = save.record?.best ?? null;
+  const boardCleared =
+    summary.game === "board" &&
+    summary.extras.some(
+      (extra) => extra.label === "클리어" && extra.value === "완료",
+    );
   const chips: string[] = [];
   if (summary.bestStreak > 0)
     chips.push(`최고 연속 ${summary.bestStreak}${streakUnit(summary.game)}`);
   chips.push(durationText(summary.elapsedMs));
   for (const extra of summary.extras) {
     if (summary.game === "rain" && extra.label === "물 높이") continue;
+    if (boardCleared && extra.label === "클리어") continue;
     chips.push(`${extra.label} ${extra.value}`);
   }
   if (save.saved && best && save.bestBefore)
@@ -236,7 +242,10 @@ export function ArcadeEnd({
   }
 
   return (
-    <div className={s.screen}>
+    <div
+      className={s.screen}
+      data-board-end={summary.game === "board" || undefined}
+    >
       <EndHero
         theme={theme}
         guide={guide}
@@ -261,6 +270,9 @@ export function ArcadeEnd({
           </span>
         ))}
       </div>
+      {boardCleared ? (
+        <p className={s.allRight}>복습판을 클리어했어요.</p>
+      ) : null}
       {summary.wrong.length > 0 ? (
         <>
           <div className={s.listTitle}>{wrongTitle}</div>
@@ -317,7 +329,7 @@ export function ArcadeEnd({
             })}
           </ul>
         </>
-      ) : (
+      ) : boardCleared ? null : (
         <p className={s.allRight}>이 판은 틀린 것이 없어요.</p>
       )}
       <EndActions

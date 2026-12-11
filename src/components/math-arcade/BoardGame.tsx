@@ -1,27 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { JourneyTheme } from "@/lib/math-explorers/journeyThemes";
 import { streakWindowMs } from "@/lib/math-arcade/streak";
 import {
-  BOARD_COLS,
   boardAnswer,
-  boardClose,
   boardFinish,
   boardOpen,
   boardStart,
   boardSummary,
   boardTargetMs,
-  completedRows,
+  pickBoardCards,
+  resolveBoardFeedback,
+  type BoardDifficulty,
   type BoardPick,
+  type BoardWave,
 } from "@/lib/math-arcade/board";
 import type { ArcadeBoardCard, ArcadeSummary } from "@/lib/math-arcade/types";
 import { FadingMath } from "@/components/fading/FadingMath";
+import { useLearningMotion } from "@/components/math-srs/LearningMotion";
 import { useAnswerKeys } from "@/components/math-srs/useAnswerKeys";
 import {
   ArcadeBand,
   ArcadeChoice,
-  ArcadeEffect,
   ArcadeNext,
   ArcadeStreak,
   ArcadeSubHeader,
@@ -31,19 +32,22 @@ import {
   type BandCell,
   type ChoiceState,
 } from "./ArcadeParts";
-import { RIGHT_PAUSE_MS } from "./TruthGame";
 import { useArcadeRoundSounds, useArcadeState } from "./useArcadeRound";
 import { useAnswerTimer } from "./useAnswerTimer";
 import s from "./arcade.module.css";
 import g from "./games.module.css";
 
-/**
- * C · 복습판 뒤집기 — 오늘의 복습이 아니라 따로 도는 연습판(§8.27). 배운 개념 12칸(탐험 카드)에서 칸을 열면
- * 한 번 누르는 물음 하나(뜻 문장 빈칸 · 함정 문장 ○×). 틀린 칸은 «다시» — 다시 열면 같은 카드의 다른 물음.
- * 세는 것은 셋을 이름으로 — 맞혀 뒤집은 칸 · 줄 완성 · 다시 볼 칸. 완성한 줄은 색만이 아니라 «줄» 표지로.
- */
+const ERASE_MS = 200;
+const FALL_MS = 400;
+type BoardMotion = {
+  waves: BoardWave[];
+  index: number;
+  phase: "erase" | "fall";
+};
+
 export function BoardGame({
   cards,
+  difficulty,
   seed,
   theme,
   crumb,
@@ -51,60 +55,87 @@ export function BoardGame({
   onDone,
 }: {
   cards: ArcadeBoardCard[];
+  difficulty: BoardDifficulty;
   seed: number;
   theme: JourneyTheme;
   crumb: string;
   onExit: () => void;
   onDone: (summary: ArcadeSummary) => void;
 }) {
-  const [state, commit] = useArcadeState(() => boardStart(cards, seed));
+  const [state, commit] = useArcadeState(() =>
+    boardStart(pickBoardCards(cards, seed), seed, difficulty),
+  );
   const { gesture, answer: answerSound, cue } = useArcadeRoundSounds();
-  const [recentFlip, setRecentFlip] = useState<number | null>(null);
+  const { reduceMotion } = useLearningMotion();
+  const [motion, setMotion] = useState<BoardMotion | null>(null);
+  const activeMotion = reduceMotion ? null : motion;
+  const wave = activeMotion?.waves[activeMotion.index];
+  const cells = wave
+    ? activeMotion?.phase === "erase"
+      ? wave.before
+      : wave.after
+    : state.cells;
+  const canPlay = state.phase === "board" && !activeMotion;
+  const [recentFlip, setRecentFlip] = useState<string | null>(null);
   const scope = useRef<HTMLDivElement>(null);
   const tileGrid = useRef<HTMLOListElement>(null);
   const lastOpen = useRef<number | null>(null);
   const questionText = useRef<HTMLDivElement>(null);
   const backButton = useRef<HTMLButtonElement>(null);
+  const openCell = state.open == null ? null : state.cells[state.open];
+  const questionKey = `${openCell?.card.id ?? "-"}:${openCell?.attempts ?? 0}`;
   useAnswerKeys(scope);
   useEffect(() => tileGrid.current?.focus({ preventScroll: true }), []);
-  const elapsed = useAnswerTimer(
-    `${state.open ?? "-"}:${state.open == null ? 0 : state.cells[state.open]!.attempts}`,
-  );
+  const elapsed = useAnswerTimer(questionKey);
 
-  const close = useCallback(() => {
-    const result = commit(boardClose);
-    if (!result) return;
-    if (result.next.phase === "done") cue("complete", "end");
-    else if (result.previous.feedback?.mark === "right") {
-      setRecentFlip(result.previous.open);
-      cue("arcade-flip", "flip:" + result.previous.open);
+  const close = () => {
+    const { next, waves } = resolveBoardFeedback(state);
+    if (!commit((now) => (now === state ? next : now))) return;
+    gesture();
+    if (waves.length > 0 && !reduceMotion)
+      setMotion({ waves, index: 0, phase: "erase" });
+    const cell = state.open === null ? null : state.cells[state.open];
+    if (cell && state.feedback?.mark === "right") {
+      if (!waves.length && !reduceMotion) setRecentFlip(cell.card.id);
+      cue("arcade-flip", `flip:${cell.card.id}`);
     }
-  }, [commit, cue]);
+  };
+  useEffect(() => {
+    if (!motion) return;
+    const timer = window.setTimeout(
+      () => {
+        if (reduceMotion) setMotion(null);
+        else if (motion.phase === "erase")
+          setMotion({ ...motion, phase: "fall" });
+        else if (motion.index + 1 < motion.waves.length)
+          setMotion({ ...motion, index: motion.index + 1, phase: "erase" });
+        else setMotion(null);
+      },
+      reduceMotion ? 0 : motion.phase === "erase" ? ERASE_MS : FALL_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [motion, reduceMotion]);
   const finish = () => {
     gesture();
-    if (commit(boardFinish)?.next.phase === "done") cue("complete", "end");
+    commit(boardFinish);
   };
 
   const sent = useRef(false);
   useEffect(() => {
-    if (state.phase !== "done" || sent.current) return;
+    if (state.phase !== "done" || activeMotion || sent.current) return;
     sent.current = true;
+    if (state.deck.length > 0) cue("complete", "end");
     onDone(boardSummary(state));
-  }, [state, onDone]);
+  }, [state, activeMotion, onDone, cue]);
   const feedback = state.feedback;
   useEffect(() => {
-    if (feedback?.mark === "right") {
-      questionText.current?.focus();
-      const timer = window.setTimeout(close, RIGHT_PAUSE_MS);
-      return () => window.clearTimeout(timer);
-    }
     if (feedback) backButton.current?.focus();
-  }, [close, feedback]);
+  }, [feedback]);
   useEffect(() => {
     if (state.phase === "asking") {
       lastOpen.current = state.open;
       questionText.current?.focus();
-    } else if (state.phase === "board" && lastOpen.current !== null) {
+    } else if (canPlay && lastOpen.current !== null) {
       const tiles = Array.from(
         tileGrid.current?.querySelectorAll<HTMLButtonElement>(
           "button[data-board-index]",
@@ -117,18 +148,15 @@ export function BoardGame({
       (next ?? tiles[0])?.focus();
       lastOpen.current = null;
     }
-  }, [state.open, state.phase]);
+  }, [state.open, state.phase, canPlay]);
 
-  const rows = new Set(completedRows(state));
-  const flipped = state.cells.filter((c) => c.state === "flipped").length;
-  const retry = state.cells.filter((c) => c.state === "retry").length;
-  const total = state.cells.length;
-  const stripCells: BandCell[] = state.cells.map((_, i) =>
-    i < flipped ? "fill" : "todo",
+  const retry = cells.filter((cell) => cell?.state === "retry").length;
+  const total = state.deck.length;
+  const stripCells: BandCell[] = state.deck.map((_, i) =>
+    i < state.removed ? "fill" : "todo",
   );
-  const answered = state.order.length > 0;
+  const answered = state.marks.length > 0;
   const question = state.question;
-  const openCell = state.open == null ? null : state.cells[state.open]!;
   const pick = (value: BoardPick) => {
     gesture();
     const result = commit((now) => boardAnswer(now, value, elapsed()));
@@ -137,7 +165,7 @@ export function BoardGame({
     const cell = result.previous.cells[result.previous.open]!;
     answerSound(
       result.next.feedback.mark,
-      "answer:" + result.previous.open + ":" + cell.attempts,
+      `answer:${cell.card.id}:${cell.attempts}`,
       result.previous.streak,
       result.next.streak,
     );
@@ -167,10 +195,10 @@ export function BoardGame({
         <ArcadeBand
           theme={theme}
           title="복습판 뒤집기"
-          count={countOf(flipped, total, "칸")}
+          count={<>지운 카드 {countOf(state.removed, total, "장")}</>}
           cells={stripCells}
-          riderAt={flipped === 0 ? 0 : (flipped - 0.5) / total}
-          stripLabel="맞혀 뒤집은 칸"
+          riderAt={state.removed === 0 ? 0 : (state.removed - 0.5) / total}
+          stripLabel="지운 카드"
         />
       </div>
       <div
@@ -185,24 +213,41 @@ export function BoardGame({
               tabIndex={-1}
               className={g.tileGrid}
               data-arcade-rect="tiles"
+              data-board-size={state.size}
+              data-board-motion={activeMotion?.phase}
+              style={{ "--board-size": state.size || 3 } as CSSProperties}
               aria-label="복습판 — 칸을 누르면 문제가 열려요"
             >
-              {state.cells.map((cell, i) => {
-                const row = Math.floor(i / BOARD_COLS);
-                const look =
-                  feedback?.mark === "right" && state.open === i
-                    ? cell.attempts > 1
-                      ? "retry"
-                      : "closed"
-                    : cell.state === "flipped" && rows.has(row)
-                      ? "row"
-                      : cell.state;
+              {cells.map((cell, i) => {
+                if (!cell)
+                  return (
+                    <li
+                      key={`empty-${i}`}
+                      data-empty="true"
+                      aria-hidden="true"
+                    />
+                  );
+                const row = Math.floor(i / state.size);
+                const previousSlot = wave?.before.indexOf(cell) ?? -1;
+                const falling = activeMotion?.phase === "fall";
+                const distance =
+                  previousSlot < 0
+                    ? row + 1
+                    : row - Math.floor(previousSlot / state.size);
+                const erased =
+                  activeMotion?.phase === "erase" && wave?.removed.includes(i);
+                const tileMotion = erased
+                  ? "erase"
+                  : falling && distance > 0
+                    ? previousSlot < 0
+                      ? "enter"
+                      : "drop"
+                    : undefined;
+                const look = erased ? "row" : cell.state;
                 const head = (
                   <span className={g.tileHead}>
                     <span className={g.tileNumber}>{i + 1}</span>
-                    {look === "row" ? (
-                      <span className={g.rowDone}>줄 완성</span>
-                    ) : look === "flipped" ? (
+                    {look === "row" || look === "flipped" ? (
                       Icon.check
                     ) : look === "retry" ? (
                       <span className={g.retryTag}>다시</span>
@@ -214,13 +259,18 @@ export function BoardGame({
                     <FadingMath text={cell.card.name} />
                   </span>
                 );
-                const canOpen =
-                  state.phase === "board" && cell.state !== "flipped";
+                const canOpen = canPlay && cell.state !== "flipped";
                 return (
                   <li
                     key={cell.card.id}
+                    data-tile-motion={tileMotion}
+                    style={
+                      falling && distance > 0
+                        ? ({ "--tile-rise": -distance } as CSSProperties)
+                        : undefined
+                    }
                     data-flip={
-                      recentFlip === i && state.phase === "board"
+                      recentFlip === cell.card.id && canPlay && !reduceMotion
                         ? true
                         : undefined
                     }
@@ -258,9 +308,6 @@ export function BoardGame({
               맞혀 뒤집은 칸
             </span>
             <span>
-              <i data-tile="row" />줄 완성
-            </span>
-            <span>
               <i data-tile="retry" />
               다시 볼 칸
             </span>
@@ -269,15 +316,20 @@ export function BoardGame({
               아직
             </span>
           </div>
+          <p className={g.boardInstruction}>
+            가로 · 세로 · 대각선 한 줄을 다 맞히면 그 줄이 사라져요.
+          </p>
           <div className={g.boardFoot}>
-            <span>
-              줄 완성 {rows.size}줄{retry > 0 ? ` · 다시 볼 칸 ${retry}칸` : ""}
+            <span role="status">
+              줄 완성 {state.lines}줄
+              {state.chains > 0 ? ` · 연쇄 ${state.chains}회` : ""}
+              {retry > 0 ? ` · 다시 볼 칸 ${retry}칸` : ""}
             </span>
             <button
               type="button"
               className={s.quiet}
-              data-hidden={!(answered && state.phase === "board") || undefined}
-              disabled={!(answered && state.phase === "board")}
+              data-hidden={!(answered && canPlay) || undefined}
+              disabled={!(answered && canPlay)}
               onClick={finish}
             >
               여기까지 하고 결과 보기
@@ -294,7 +346,7 @@ export function BoardGame({
               <ArcadeStreak
                 windowMs={streakWindowMs(boardTargetMs(question))}
                 running={state.phase === "asking"}
-                resetKey={`${state.open}-${openCell.attempts}`}
+                resetKey={questionKey}
                 streak={state.streak}
                 grew={state.grew}
                 unit="칸"
@@ -350,16 +402,12 @@ export function BoardGame({
                   )}
                 </>
               ) : (
-                <p className={g.boardHint}>
-                  칸을 누르면 문제가 열려요. 한 줄을 다 뒤집으면 줄 완성이에요.
-                </p>
+                <p className={g.boardHint}>칸을 누르면 문제가 열려요.</p>
               )}
             </div>
             <div
               className={s.playDeck}
-              data-covered={
-                feedback && feedback.mark !== "right" ? true : undefined
-              }
+              data-covered={Boolean(feedback) || undefined}
             >
               <div
                 className={s.playHint}
@@ -419,16 +467,11 @@ export function BoardGame({
                       })
                     : null}
               </div>
-              {question && feedback && feedback.mark !== "right" ? (
+              {question && feedback ? (
                 <div className={s.playFeedback} data-arcade-rect="feedback">
-                  {feedback.mark === "wrong" ? (
-                    <ArcadeEffect kind="wrong" />
-                  ) : null}
-                  <ArcadeWhy
-                    label={question.kind === "blank" ? "맞는 낱말" : "까닭"}
-                  >
+                  <ArcadeWhy label="까닭">
                     <div className={s.said}>
-                      {feedback.pick !== null ? (
+                      {feedback.mark === "wrong" && feedback.pick !== null ? (
                         <span className={s.mine}>
                           내 답{" "}
                           <FadingMath
@@ -456,9 +499,7 @@ export function BoardGame({
                         />
                       </span>
                     </div>
-                    {question.kind === "trap" ? (
-                      <FadingMath text={question.why} />
-                    ) : null}
+                    <FadingMath text={question.why} />
                   </ArcadeWhy>
                   <ArcadeNext
                     buttonRef={backButton}
