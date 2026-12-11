@@ -632,7 +632,11 @@ export const TRIAGE: Record<string, TriageEntry> = {
     sheet: "english-listening",
     line: "듣기 숙제 A4 가 한 장에 들고 흑백에서도 낮음 · 미달이 갈린다",
     prep: "/dev/listening-practice-teacher → 검사표 → 학생 이름 → A4 인쇄(한마디 씀 · 비움)를 A4 100% 컬러 · 흑백",
-    how: "내부로 먼저: `scripts/qa/listening-practice-teacher/shots.mjs` 가 print 매체로 A4 를 그려 넘침(scrollHeight − clientHeight) 0 · page.pdf 쪽 수 1 · 글꼴 둘(Pretendard · Noto Serif KR) loaded 를 잰다(지어낸 학생 12명 전부 · 숙제 둘인 학생의 «그 앞 N회차» 접힘 포함). 큰 반 장면(`?scene=big&today=2026-12-31`)의 숙제 둘 · 31칸 장도 넘침 0 · 1쪽 · 숙제한 날 줄 폭(636px)을 잰다. 회차 여섯 줄(다섯 + «그 앞 N회차») · 유형 열둘 상한 · 숙제한 날 24칸 접기 · 숙제 ① ② 머리 · 합격선 점선 둘은 `listeningPracticeTeacher.test.tsx` 가 잠근다. 그다음 종이.",
+    how:
+      "내부로 먼저: `scripts/qa/listening-practice-teacher/shots.mjs` 가 print 매체로 A4 를 그려 장마다 세로 넘침(scrollHeight − clientHeight) · 한마디 글이 칸 밖으로 나간 몫 · page.pdf 쪽 수 · 글꼴 둘(Pretendard · Noto Serif KR) loaded 를 잰다. " +
+      "«넘침 0»의 근거(2026-12-11 2차 검토 뒤 다시 잰 값 — 1차의 «넘침 0»은 이번 달 장만 잰 것이라 지난달 숙제 둘 여섯 장의 넘침을 놓쳤다): 반 전체 A4 의 **기본 기간(지난달)** 기본 장면 12장 · 큰 반 30장(숙제 둘 여섯 장 포함) 모두 0 · PDF 12쪽 · 30쪽, 큰 반 이번 달 31칸 장 0 · 1쪽. " +
+      "🔴 400자 한마디 장은 지면은 0 이지만 한마디 글이 칸 밖 35px(꼬리말에 겹침) — 한마디 길이 규칙(원장님 답 대기) 뒤에 다시 잰다. " +
+      "한 장 예산(`paperBudget`)의 줄 수 · 회차 여섯 줄 · 유형 열둘 상한 · 숙제한 날 24칸 접기 · 숙제 ① ② 머리 · 합격선 점선 둘은 `listeningPracticeTeacher.test.tsx` 가 잠근다(jsdom 은 높이를 못 재 — 높이는 `shots.mjs`). 그다음 종이.",
     hold: "흑백 레이저에서 낮은 유형의 빈 막대 · 미달의 속 빈 점 · 점선 합격선이 구별되는지는 종이만 안다 — 원장님 실물 검수.",
   },
   "listening-practice-class-a4": {

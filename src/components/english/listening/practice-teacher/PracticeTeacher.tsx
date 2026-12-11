@@ -210,12 +210,15 @@ export function PracticeTeacher({
             setView("list");
             if (prefill) setTab("rounds");
           }}
-          onCreated={async (result) => {
+          known={homeworks.map((h) => h.homeworkId)}
+          onCreated={async (result, already) => {
             await loadHomeworks();
             setView("list");
             setPrefill(null);
             setStatus(
-              `숙제를 걸었습니다. 학생 ${result.students}명 · ${result.sequenceLength}문항 차례.`,
+              already
+                ? `이미 걸렸습니다 — 앞서 보낸 요청이 들어가 있었습니다. 학생 ${result.students}명 · ${result.sequenceLength}문항 차례.`
+                : `숙제를 걸었습니다. 학생 ${result.students}명 · ${result.sequenceLength}문항 차례.`,
             );
           }}
         />

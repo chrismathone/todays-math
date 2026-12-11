@@ -100,49 +100,108 @@ export function StudentReportDrawer({
   } | null>(null);
   const noteStatus = noteState?.key === key ? noteState : null;
 
-  async function saveNote() {
-    if (!server || note === server.text) return;
+  // 남이 먼저 고친 글(409) — 칸에는 내 글을 그대로 두고 그 글을 옆에 보인다. 고를 때까지 저절로 덮지 않는다(검토 2S3)
+  const [conflict, setConflict] = useState<{
+    key: string;
+    theirs: string;
+  } | null>(null);
+  const conflictNow = conflict?.key === key ? conflict : null;
+  // 같은 글의 저장이 가는 중이면 그 요청을 같이 기다린다(칸을 떠남 + 닫기가 겹쳐도 한 번)
+  const inflight = useRef<{
+    key: string;
+    text: string;
+    run: Promise<boolean>;
+  } | null>(null);
+  // 닫기를 한 번 거절한 글 — 같은 글로 다시 닫으면 저장하지 않고 닫는다(503 처럼 계속 실패해도 창에 갇히지 않게)
+  const refused = useRef<string | null>(null);
+
+  /** 저장하지 않은 글이 있으면 보낸다 — 끝나면 true(저장했거나 보낼 것이 없음) · 실패면 false(실패 줄을 띄운다) */
+  function saveNote(mine = false): Promise<boolean> {
+    if (!server || note === server.text) return Promise.resolve(true);
+    if (conflictNow && !mine) return Promise.resolve(false);
+    const now = inflight.current;
+    if (now && now.key === key && now.text === note) return now.run;
     const body = {
       from: period.from,
       to: period.to,
       note,
       revision: server.revision,
     };
-    setNoteState({ key, status: "saving", message: "저장하는 중" });
-    try {
-      const done = await source.saveNote(student.id, body);
-      setSaved({ key, text: done.note, revision: done.revision });
-      setNoteState({ key, status: "saved", message: "저장함" });
-    } catch (e) {
-      if (e instanceof PracticeRequestError && e.status === 409) {
-        // 남이 먼저 고쳤다 — 그 글을 다시 읽어 보인다(내 글은 버린다)
-        try {
-          const fresh = await source.report(student.id, {
-            from: period.from,
-            to: period.to,
-          });
-          const text = fresh.note?.text ?? "";
-          setSaved({ key, text, revision: fresh.note?.revision ?? 0 });
-          onNote(key, text);
-        } catch {
-          // 다시 읽기도 안 되면 내 글을 둔다
+    const run = (async () => {
+      setNoteState({ key, status: "saving", message: "저장하는 중" });
+      try {
+        const done = await source.saveNote(student.id, body);
+        setSaved({ key, text: done.note, revision: done.revision });
+        setConflict(null);
+        setNoteState({ key, status: "saved", message: "저장함" });
+        return true;
+      } catch (e) {
+        if (e instanceof PracticeRequestError && e.status === 409) {
+          // 남이 먼저 고쳤다 — 그 글(새 판 번호)을 다시 읽어 옆에 보인다. 칸의 내 글은 지우지 않는다
+          try {
+            const fresh = await source.report(student.id, {
+              from: period.from,
+              to: period.to,
+            });
+            const theirs = fresh.note?.text ?? "";
+            setSaved({
+              key,
+              text: theirs,
+              revision: fresh.note?.revision ?? 0,
+            });
+            setConflict({ key, theirs });
+            setNoteState({
+              key,
+              status: "failed",
+              message:
+                "저장 안 됨 — 다른 사람이 먼저 고쳤습니다. 칸에는 내 글이 그대로 있습니다",
+            });
+          } catch {
+            setNoteState({
+              key,
+              status: "failed",
+              message:
+                "저장 안 됨 — 다른 사람이 먼저 고쳤는데 그 글을 읽지 못했습니다",
+            });
+          }
+          return false;
         }
         setNoteState({
           key,
           status: "failed",
-          message: "다른 사람이 먼저 고쳐 그 글을 불러왔습니다",
+          message:
+            e instanceof PracticeRequestError && e.status === 503
+              ? "저장 안 됨 — 아직 저장할 수 없습니다. 인쇄에는 나갑니다"
+              : `저장 안 됨 — ${practiceErrorText(e)}`,
         });
-        return;
+        return false;
       }
-      setNoteState({
-        key,
-        status: "failed",
-        message:
-          e instanceof PracticeRequestError && e.status === 503
-            ? "저장 안 됨 — 아직 저장할 수 없습니다. 인쇄에는 나갑니다"
-            : `저장 안 됨 — ${practiceErrorText(e)}`,
-      });
-    }
+    })();
+    inflight.current = { key, text: note, run };
+    void run.finally(() => {
+      if (inflight.current?.run === run) inflight.current = null;
+    });
+    return run;
+  }
+
+  /**
+   * 닫는 길은 모두 여기로(Esc · 닫기 — 검토 2B1). 저장하지 않은 글이 있으면 먼저 보내고, 실패하면 닫지 않고 실패 줄을 둔다.
+   * 같은 글로 한 번 더 닫으면 저장하지 않고 닫는다(글은 이 화면에 남아 인쇄에는 나간다).
+   */
+  async function requestClose() {
+    if (!server || note === server.text) return onClose();
+    const mark = `${key}\n${note}`;
+    if (refused.current === mark) return onClose();
+    if (await saveNote()) return onClose();
+    refused.current = mark;
+    setNoteState((st) =>
+      st && st.key === key && st.status === "failed"
+        ? {
+            ...st,
+            message: `${st.message} — 한 번 더 닫으면 저장하지 않고 닫습니다`,
+          }
+        : st,
+    );
   }
 
   // 연 단추를 기억해 닫을 때 돌려준다 · 처음 초점은 닫기
@@ -159,15 +218,15 @@ export function StudentReportDrawer({
     };
   }, [opener]);
   // Esc 는 창 밖(초점이 바탕으로 빠졌을 때)에서도 닫는다
-  const closeRefFn = useRef(onClose);
+  const closeRefFn = useRef(requestClose);
   useEffect(() => {
-    closeRefFn.current = onClose;
+    closeRefFn.current = requestClose;
   });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !e.defaultPrevented) {
         e.preventDefault();
-        closeRefFn.current();
+        void closeRefFn.current();
       }
     };
     document.addEventListener("keydown", onKey);
@@ -301,7 +360,7 @@ export function StudentReportDrawer({
               type="button"
               className={`${s.btn} ${s.sm}`}
               aria-label="닫기"
-              onClick={onClose}
+              onClick={() => void requestClose()}
             >
               <Icon name="close" />
             </button>
@@ -608,6 +667,38 @@ export function StudentReportDrawer({
               >
                 {noteStatus.message}
               </p>
+            ) : null}
+            {conflictNow ? (
+              <div
+                className={s.noteConflict}
+                role="group"
+                aria-label="먼저 저장된 한마디"
+              >
+                <p>
+                  <b>먼저 저장된 글</b>
+                  {conflictNow.theirs || "(빈 칸)"}
+                </p>
+                <div>
+                  <button
+                    type="button"
+                    className={`${s.btn} ${s.xs}`}
+                    onClick={() => void saveNote(true)}
+                  >
+                    내 글로 저장
+                  </button>
+                  <button
+                    type="button"
+                    className={`${s.btn} ${s.xs}`}
+                    onClick={() => {
+                      onNote(key, conflictNow.theirs);
+                      setConflict(null);
+                      setNoteState(null);
+                    }}
+                  >
+                    먼저 저장된 글로 바꾸기
+                  </button>
+                </div>
+              </div>
             ) : null}
           </div>
         </div>

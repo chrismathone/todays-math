@@ -1274,6 +1274,29 @@
 .root .noteStatus[data-failed] {
   color: var(--pt-danger);
 }
+/* 남이 먼저 고친 한마디(409) — 그 글을 보이고 둘 중 하나를 고른다(검토 2S3) */
+.root .noteConflict {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--pt-control);
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.root .noteConflict p {
+  margin: 0 0 8px;
+  white-space: pre-wrap;
+}
+.root .noteConflict b {
+  display: block;
+  color: var(--pt-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.root .noteConflict div {
+  display: flex;
+  gap: 6px;
+}
 
 /* ── 회차 ── */
 .root .legendDots {

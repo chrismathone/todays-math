@@ -14,9 +14,12 @@ import {
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { PracticeTeacher } from "@/components/english/listening/practice-teacher/PracticeTeacher";
 import {
+  PAPER_PX,
   ReportPaper,
+  paperBudget,
   paperRounds,
   paperTypes,
+  passMarks,
   reportRounds,
 } from "@/components/english/listening/practice-teacher/ReportPaper";
 import { createLocalTeacherSource } from "@/components/english/listening/practice-teacher/localSource";
@@ -37,6 +40,7 @@ import { glyphOf } from "@/components/english/listening/practice-teacher/parts";
 import { DayPopover } from "@/components/english/listening/practice-teacher/DayPopover";
 import { calendarRows } from "@/components/english/listening/practice-teacher/ReportPaper";
 import {
+  PracticeRequestError,
   createHttpTeacherSource,
   kstToday,
   type DayRecord,
@@ -282,7 +286,7 @@ describe("검사표", () => {
     );
     expect(
       screen.getByText(
-        "한 번에 맞힘 = 처음 고른 답이 맞은 문항 ÷ 푼 문항 · 수행률 = 한 날(늦게 포함) ÷ 숙제 날 · 합격률 = 받아쓰기 첫 번에 합격한 날 ÷ 받아쓰기 한 날",
+        "한 번에 맞힘 = 처음 고른 답이 맞은 문항 ÷ 푼 문항 · 수행률 = 한 날(늦게 포함) ÷ 숙제 날 · 합격률 = 그날 첫 점수 평균이 합격선 이상인 날 ÷ 받아쓰기 한 날",
       ),
     ).toBeInTheDocument();
   });
@@ -1019,7 +1023,7 @@ describe("그날 기록 작은 창 — 글(DayPopover)", () => {
   it("다시 해서 합격 — 마지막 점수가 합격선 이상이면 «합격»(첫 점수가 아니라)", () => {
     const { container } = pop(base);
     expect(container).toHaveTextContent(
-      "대상 1문항 · 기본형 — 첫 번 60점 미달 → 다시 해서 80점 합격",
+      "대상 1문항 · 기본형 — 첫 점수 평균 60점 미달 → 다시 해서 평균 80점 합격",
     );
   });
   it("다시 해도 미달이면 «미달»", () => {
@@ -1027,14 +1031,14 @@ describe("그날 기록 작은 창 — 글(DayPopover)", () => {
       ...base,
       dictation: { ...base.dictation!, lastScore: 65 },
     });
-    expect(container).toHaveTextContent("→ 다시 해서 65점 미달");
+    expect(container).toHaveTextContent("→ 다시 해서 평균 65점 미달");
   });
   it("날 합격은 서버 판정(firstPassed) — 점수가 합격선 아래여도 그대로", () => {
     const { container } = pop({
       ...base,
       dictation: { ...base.dictation!, firstScore: 60, firstPassed: true },
     });
-    expect(container).toHaveTextContent("첫 번 60점 합격");
+    expect(container).toHaveTextContent("첫 점수 평균 60점 합격");
   });
   it("«전부» 받아쓰기는 끝낸 문항 수를 대상으로 적는다", () => {
     const { container } = pop(base, { dictationScope: "all" });
@@ -1190,10 +1194,16 @@ describe("학생 리포트 옆 창 · A4", () => {
         printedOn="2026-12-10"
       />,
     );
-    // 회차 표: 머리 + 여섯 줄 + 합계
-    expect(
-      container.querySelectorAll("table")[1]!.querySelectorAll("tr"),
-    ).toHaveLength(8);
+    // 회차 표: 머리 + 한 장 예산의 줄 수(여섯까지 · 숙제 둘이면 줄 수 있다 — 검토 2F1) + 합계
+    const cap = Number(
+      container.querySelector("article")!.dataset.budget!.split("/")[0],
+    );
+    expect(cap).toBeLessThanOrEqual(6);
+    const roundTable = container.querySelectorAll("table")[1]!;
+    expect(roundTable.querySelectorAll("tr")).toHaveLength(cap + 2);
+    expect(roundTable.querySelectorAll("tbody tr")[0]).toHaveTextContent(
+      `그 앞 ${rows.length - (cap - 1)}회차`,
+    );
   });
 
   it("A4 유형 줄은 열둘까지 — 낮음과 많이 푼 유형을 남긴다", () => {
@@ -1354,5 +1364,578 @@ describe("회차 · 반 전체 A4", () => {
     });
     expect(document.querySelector("[data-print-root]")).toBeNull();
     print.mockRestore();
+  });
+});
+
+describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는 실패 · 시험 빈칸", () => {
+  const NOV = { from: "2026-11-01", to: "2026-11-30" };
+  const dialogOf = (name: string) =>
+    screen.queryByRole("dialog", { name: `${name} 리포트` });
+  /** 검사표(이번 달)에서 이름을 눌러 옆 창 — 한마디 칸이 열릴 때까지(리포트를 읽은 뒤) */
+  async function openDrawer(
+    source: ReturnType<typeof createLocalTeacherSource>,
+    name = "김도현",
+  ) {
+    render(<PracticeTeacher source={source} />);
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await openCheck();
+    fireEvent.click(screen.getByRole("button", { name }));
+    const drawer = await screen.findByRole("dialog", {
+      name: `${name} 리포트`,
+    });
+    const box = within(drawer).getByRole("textbox", {
+      name: "A4 에 넣을 한마디",
+    });
+    await waitFor(() => expect(box).toBeEnabled());
+    return { drawer, box };
+  }
+
+  it("칸에 쓰고 Esc — 닫기 전에 한 번 저장하고 닫는다(2B1)", async () => {
+    const local = createLocalTeacherSource();
+    const saveNote = vi.fn(local.saveNote);
+    const { box } = await openDrawer({ ...local, saveNote });
+    box.focus();
+    fireEvent.change(box, { target: { value: "꾸준합니다." } });
+    fireEvent.keyDown(box, { key: "Escape" });
+    await waitFor(() => expect(dialogOf("김도현")).toBeNull());
+    expect(saveNote).toHaveBeenCalledTimes(1);
+    expect(saveNote.mock.calls[0]![1]).toEqual({
+      ...NOV,
+      note: "꾸준합니다.",
+      revision: 0,
+    });
+    const report = await local.report(demoStudentId("김도현"), NOV);
+    expect(report.note?.text).toBe("꾸준합니다.");
+  });
+
+  it("칸을 떠나 저장하는 중에 «닫기» — 요청은 한 번, 저장이 끝나면 닫힌다 · 같은 글로 다시 떠나도 다시 보내지 않는다(2B1 · V11)", async () => {
+    const local = createLocalTeacherSource();
+    let release: (() => void) | null = null;
+    const saveNote = vi.fn(
+      async (...args: Parameters<typeof local.saveNote>) => {
+        if (saveNote.mock.calls.length === 2)
+          await new Promise<void>((r) => {
+            release = r;
+          });
+        return local.saveNote(...args);
+      },
+    );
+    const { drawer, box } = await openDrawer({ ...local, saveNote });
+    fireEvent.change(box, { target: { value: "하나" } });
+    fireEvent.blur(box);
+    await within(drawer).findByText("저장함");
+    fireEvent.blur(box);
+    expect(saveNote).toHaveBeenCalledTimes(1);
+
+    fireEvent.change(box, { target: { value: "하나 둘" } });
+    fireEvent.blur(box);
+    await waitFor(() => expect(release).not.toBeNull());
+    fireEvent.click(within(drawer).getByRole("button", { name: "닫기" }));
+    expect(saveNote).toHaveBeenCalledTimes(2);
+    expect(dialogOf("김도현")).not.toBeNull();
+    await act(async () => release!());
+    await waitFor(() => expect(dialogOf("김도현")).toBeNull());
+    expect(saveNote).toHaveBeenCalledTimes(2);
+    // 둘째 저장은 첫 저장이 돌려준 판 번호로(안 받으면 409 — V28)
+    expect(saveNote.mock.calls[1]![1]).toMatchObject({ revision: 1 });
+    const report = await local.report(demoStudentId("김도현"), NOV);
+    expect(report.note).toMatchObject({ text: "하나 둘", revision: 2 });
+  });
+
+  it("저장이 실패하면 닫지 않고 실패 줄(503) — 같은 글로 한 번 더 닫으면 저장하지 않고 닫는다 · 반 전체 A4 는 화면의 글을 쓴다(2B1 · V9 · V16)", async () => {
+    const local = createLocalTeacherSource();
+    const saveNote = vi.fn(async () => {
+      throw new PracticeRequestError("표가 없습니다", 503, "UNAVAILABLE");
+    });
+    const { drawer, box } = await openDrawer({ ...local, saveNote });
+    box.focus();
+    fireEvent.change(box, { target: { value: "화면에만 있는 글" } });
+    fireEvent.keyDown(box, { key: "Escape" });
+    expect(
+      await within(drawer).findByText(
+        "저장 안 됨 — 아직 저장할 수 없습니다. 인쇄에는 나갑니다 — 한 번 더 닫으면 저장하지 않고 닫습니다",
+      ),
+    ).toHaveAttribute("role", "alert");
+    expect(dialogOf("김도현")).not.toBeNull();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    await waitFor(() => expect(dialogOf("김도현")).toBeNull());
+    expect(saveNote).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "반 전체 A4" }));
+    const dialog = await screen.findByRole("dialog", { name: "반 전체 A4" });
+    await waitFor(() => expect(dialog).toHaveTextContent("한마디 있음 1명"));
+    expect(
+      within(dialog)
+        .getAllByText("한마디 있음")
+        .map((e) => e.parentElement!.textContent),
+    ).toEqual([expect.stringContaining("김도현")]);
+  });
+
+  it("409 — 칸의 내 글은 그대로 · 먼저 저장된 글을 보이고 고를 때까지 저절로 덮지 않는다 · «내 글로 저장»(2S3 · V8)", async () => {
+    const local = createLocalTeacherSource();
+    const saveNote = vi.fn(local.saveNote);
+    const { drawer, box } = await openDrawer({ ...local, saveNote });
+    // 옆 창이 리포트를 읽은 뒤 다른 사람이 먼저 저장
+    await local.saveNote(demoStudentId("김도현"), {
+      ...NOV,
+      note: "다른 선생님 글",
+      revision: 0,
+    });
+    fireEvent.change(box, { target: { value: "내 글" } });
+    fireEvent.blur(box);
+    expect(
+      await within(drawer).findByText(
+        "저장 안 됨 — 다른 사람이 먼저 고쳤습니다. 칸에는 내 글이 그대로 있습니다",
+      ),
+    ).toBeInTheDocument();
+    expect(box).toHaveValue("내 글");
+    const theirs = within(drawer).getByRole("group", {
+      name: "먼저 저장된 한마디",
+    });
+    expect(theirs).toHaveTextContent("다른 선생님 글");
+    fireEvent.blur(box);
+    expect(saveNote).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(
+      within(theirs).getByRole("button", { name: "내 글로 저장" }),
+    );
+    await within(drawer).findByText("저장함");
+    expect(saveNote).toHaveBeenCalledTimes(2);
+    expect(saveNote.mock.calls[1]![1]).toMatchObject({
+      note: "내 글",
+      revision: 1,
+    });
+    expect(
+      within(drawer).queryByRole("group", { name: "먼저 저장된 한마디" }),
+    ).toBeNull();
+    expect((await local.report(demoStudentId("김도현"), NOV)).note?.text).toBe(
+      "내 글",
+    );
+  });
+
+  it("409 — «먼저 저장된 글로 바꾸기»면 칸이 그 글 · 닫을 때 보낼 것이 없다(2S3)", async () => {
+    const local = createLocalTeacherSource();
+    const saveNote = vi.fn(local.saveNote);
+    const { drawer, box } = await openDrawer({ ...local, saveNote });
+    await local.saveNote(demoStudentId("김도현"), {
+      ...NOV,
+      note: "다른 선생님 글",
+      revision: 0,
+    });
+    fireEvent.change(box, { target: { value: "내 글" } });
+    fireEvent.blur(box);
+    const theirs = await within(drawer).findByRole("group", {
+      name: "먼저 저장된 한마디",
+    });
+    fireEvent.click(
+      within(theirs).getByRole("button", { name: "먼저 저장된 글로 바꾸기" }),
+    );
+    expect(box).toHaveValue("다른 선생님 글");
+    expect(within(drawer).queryByRole("alert")).toBeNull();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    await waitFor(() => expect(dialogOf("김도현")).toBeNull());
+    expect(saveNote).toHaveBeenCalledTimes(1);
+  });
+
+  it("옆 창 재생 — 학생이 들은 뒤 고쳐진 문장은 틀지 않는다 · 같으면 튼다(S2 · 2S4 · V12)", async () => {
+    const local = createLocalTeacherSource();
+    const report = await local.report(demoStudentId("김도현"), NOV);
+    const first = report.replayed[0]!;
+    expect(first.en).not.toBeNull();
+    const play = HTMLMediaElement.prototype.play as unknown as ReturnType<
+      typeof vi.fn
+    >;
+    const run = async (changed: boolean) => {
+      play.mockClear();
+      const source = {
+        ...local,
+        audioUrl: () => "/a.mp3",
+        previewSet: async (
+          ...args: Parameters<typeof local.previewSet>
+        ): ReturnType<typeof local.previewSet> => {
+          const x = await local.previewSet(...args);
+          if (!changed) return x;
+          return {
+            ...x,
+            set: {
+              ...x.set,
+              items: x.set.items.map((i) =>
+                i.itemId !== first.itemId
+                  ? i
+                  : {
+                      ...i,
+                      sentences: i.sentences.map((st) =>
+                        st.index === first.sentence
+                          ? { ...st, en: `${st.en} (고침)` }
+                          : st,
+                      ),
+                    },
+              ),
+            },
+          };
+        },
+      };
+      const { drawer } = await openDrawer(source);
+      await waitFor(() =>
+        expect(
+          within(drawer).getAllByRole("button", { name: "재생" }).length,
+        ).toBeGreaterThan(0),
+      );
+      fireEvent.click(
+        within(drawer).getAllByRole("button", { name: "재생" })[0]!,
+      );
+      return drawer;
+    };
+    const drawer = await run(true);
+    expect(
+      await within(drawer).findByText(
+        "이 문장은 학생이 들은 뒤 고쳐져 지금 음원과 맞지 않습니다.",
+      ),
+    ).toBeInTheDocument();
+    expect(play).not.toHaveBeenCalled();
+    cleanup();
+    const plain = await run(false);
+    await waitFor(() => expect(play).toHaveBeenCalledTimes(1));
+    expect(within(plain).queryByText(/고쳐져 지금 음원과/)).toBeNull();
+  });
+
+  it("작은 창 «다시 해서» — 마지막 평균이 합격선과 같으면 합격(V17)", () => {
+    const record: DayRecord = {
+      homeworkId: "h",
+      studentId: "s",
+      date: "2026-11-24",
+      mark: "done",
+      lateOn: null,
+      setId: null,
+      items: [
+        {
+          itemId: "i",
+          setId: "x",
+          number: 3,
+          type: "purpose",
+          done: true,
+          firstChoice: 2,
+          laterChoices: [1],
+          correct: false,
+          answer: 1,
+          replays: 1,
+          earlier: null,
+        },
+      ],
+      dictation: {
+        wrong: 1,
+        form: "basic",
+        firstScore: 60,
+        firstPassed: false,
+        lastScore: 70,
+      },
+    };
+    const { container } = render(
+      <DayPopover
+        name="김도현"
+        date={record.date}
+        record={record}
+        loading={false}
+        error=""
+        sets={[]}
+        cellGlyph={null}
+        passMark={70}
+        dictationScope="wrongOnly"
+        today="2026-12-10"
+        position={{ left: 0, top: 0 }}
+        onClose={() => {}}
+      />,
+    );
+    expect(container).toHaveTextContent(
+      "첫 점수 평균 60점 미달 → 다시 해서 평균 70점 합격",
+    );
+  });
+
+  it("받아쓰기 없는 숙제의 합격선은 점선이 아니다 · 옆 창 막대에 오늘(셈 전)은 없다(V26 · V27)", async () => {
+    const local = createLocalTeacherSource();
+    const report = await local.report(demoStudentId("서예준"), NOV);
+    expect(report.homeworks).toHaveLength(2);
+    const [a, b] = report.homeworks as [
+      StudentReport["homeworks"][number],
+      StudentReport["homeworks"][number],
+    ];
+    const mixed: StudentReport = {
+      ...report,
+      homeworks: [
+        { ...a, dictationScope: "wrongOnly", passMark: 70 },
+        { ...b, dictationScope: "none", passMark: 95 },
+      ],
+    };
+    expect(passMarks(mixed)).toEqual([70]);
+    const { container } = render(
+      <ReportPaper
+        report={mixed}
+        sets={[]}
+        className="중2 화목반"
+        academy={null}
+        note=""
+        printedOn="2026-12-10"
+      />,
+    );
+    expect(
+      [...container.querySelectorAll("[data-pass-mark]")].map((e) =>
+        e.getAttribute("data-pass-mark"),
+      ),
+    ).toEqual(["70"]);
+    cleanup();
+
+    // 오늘 받아쓴 날 — 셈 전(counted false)이라 막대에 없다
+    const today = "2026-12-10";
+    const withToday = {
+      ...local,
+      report: async (
+        ...args: Parameters<typeof local.report>
+      ): Promise<StudentReport> => {
+        const r = await local.report(...args);
+        const last = r.days.at(-1)!;
+        return {
+          ...r,
+          days: [
+            ...r.days,
+            {
+              ...last,
+              date: today,
+              counted: false,
+              dictationScore: 40,
+              pass: "fail" as never,
+            },
+          ],
+        };
+      },
+    };
+    const { drawer } = await openDrawer(withToday);
+    const bars = await within(drawer).findByLabelText("받아쓰기 점수 막대");
+    expect(bars.querySelectorAll(`[data-dict-day="${today}"]`)).toHaveLength(0);
+    expect(bars.querySelectorAll("[data-dict-day]").length).toBeGreaterThan(0);
+  });
+
+  it("응답을 잃은 숙제 걸기 — 목록을 다시 읽어 앞 요청이 들어갔으면 «이미 걸렸습니다»(2S1)", async () => {
+    const local = createLocalTeacherSource();
+    const source = {
+      ...local,
+      createHomework: async (
+        ...args: Parameters<typeof local.createHomework>
+      ) => {
+        await local.createHomework(...args);
+        throw new TypeError("Failed to fetch");
+      },
+    };
+    render(<PracticeTeacher source={source} />);
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await fillNewHomework();
+    fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
+    expect(await screen.findByText(/^이미 걸렸습니다/)).toHaveTextContent(
+      /^이미 걸렸습니다 — 앞서 보낸 요청이 들어가 있었습니다\. 학생 \d+명 · \d+문항 차례\.$/,
+    );
+    await screen.findByRole("heading", { name: "걸린 숙제 4개" });
+  });
+
+  it("결과 모르는 실패(5xx)인데 들어가지 않았으면 실패 글 그대로 · 목록 그대로(2S1)", async () => {
+    const local = createLocalTeacherSource();
+    const homeworks = vi.fn(local.homeworks);
+    const source = {
+      ...local,
+      homeworks,
+      createHomework: async () => {
+        throw new PracticeRequestError(
+          "게이트웨이가 응답하지 않았습니다",
+          502,
+          "BAD_GATEWAY",
+        );
+      },
+    };
+    render(<PracticeTeacher source={source} />);
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await fillNewHomework();
+    const before = homeworks.mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
+    expect(
+      await screen.findByText("게이트웨이가 응답하지 않았습니다"),
+    ).toBeInTheDocument();
+    expect(homeworks.mock.calls.length).toBe(before + 1);
+    expect(screen.queryByText(/이미 걸렸습니다/)).toBeNull();
+    expect(screen.getByRole("button", { name: "숙제 걸기" })).toBeEnabled();
+  });
+
+  it("400 같은 «결과를 아는» 실패는 목록을 다시 읽지 않는다(2S1)", async () => {
+    const local = createLocalTeacherSource();
+    const homeworks = vi.fn(local.homeworks);
+    const source = {
+      ...local,
+      homeworks,
+      createHomework: async () => {
+        throw new PracticeRequestError("요청을 확인해 주세요.", 400, "INVALID");
+      },
+    };
+    render(<PracticeTeacher source={source} />);
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await fillNewHomework();
+    const before = homeworks.mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
+    expect(
+      await screen.findByText("요청을 확인해 주세요."),
+    ).toBeInTheDocument();
+    expect(homeworks.mock.calls.length).toBe(before);
+  });
+
+  it("다시 읽은 목록에서 «이미 있던 같은 숙제» · «설정이 다른 새 숙제»는 앞 요청으로 치지 않는다(2S1)", async () => {
+    const local = createLocalTeacherSource();
+    let mode: "ok" | "lost" | "other" = "ok";
+    const source = {
+      ...local,
+      createHomework: async (
+        ...args: Parameters<typeof local.createHomework>
+      ) => {
+        if (mode === "ok") return local.createHomework(...args);
+        if (mode === "other") {
+          // 그사이 같은 대상에 설정이 다른 숙제가 생겼다(다른 창 · 다른 사람)
+          const [input] = args;
+          await local.createHomework({
+            ...input,
+            requestId: demoUuid("other-request"),
+            settings: { ...input.settings, weekdays: [2] },
+          });
+        }
+        throw new TypeError("Failed to fetch");
+      },
+    };
+    render(<PracticeTeacher source={source} />);
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await fillNewHomework();
+    fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
+    expect(await screen.findByText(/^숙제를 걸었습니다/)).toBeInTheDocument();
+    await screen.findByRole("heading", { name: "걸린 숙제 4개" });
+
+    // 같은 내용을 다시 — 이번엔 들어가지 않고 응답만 잃음. 이미 있던 같은 숙제(아는 id)는 앞 요청이 아니다
+    mode = "lost";
+    await fillNewHomework();
+    fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
+    expect(
+      await screen.findByText(
+        "요청을 처리하지 못했습니다. 다시 시도해 주세요.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/^이미 걸렸습니다/)).toBeNull();
+
+    // 그사이 설정이 다른 새 숙제가 생겼어도 앞 요청이 아니다
+    mode = "other";
+    fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "숙제 걸기" })).toBeEnabled(),
+    );
+    expect(
+      screen.getByText("요청을 처리하지 못했습니다. 다시 시도해 주세요."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/^이미 걸렸습니다/)).toBeNull();
+  });
+
+  /** 새 숙제 — 중2 화목반 · 월요일(나머지는 기본값) */
+  async function fillNewHomework() {
+    fireEvent.click(screen.getByRole("button", { name: "새 숙제" }));
+    fireEvent.click(screen.getByRole("button", { name: "대상 고르기" }));
+    const picker = await screen.findByRole("dialog", { name: "대상 고르기" });
+    fireEvent.click(
+      within(picker).getByRole("button", { name: /^중2 화목반/ }),
+    );
+    fireEvent.click(within(picker).getByRole("button", { name: "적용" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "대상 고르기" })).toBeNull(),
+    );
+    fireEvent.click(
+      within(group("숙제 요일")).getByRole("button", { name: "월" }),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "숙제 걸기" })).toBeEnabled(),
+    );
+  }
+
+  it("한 장 예산 — 숙제 하나 · 날 줄 둘이면 줄이지 않고, 숙제 둘 · 가득 찬 달이면 문장 → 회차 → 유형 차례로 줄인다(2F1)", () => {
+    const single = paperBudget({
+      calRows: 2,
+      calLabels: 0,
+      rounds: 6,
+      types: 8,
+      exams: 2,
+      sentences: 4,
+    });
+    expect(single).toMatchObject({ rounds: 6, types: 12, sentences: 4 });
+    expect(single.exams).toBe(Number.POSITIVE_INFINITY);
+    // 큰 반 · 지난달(11월) 숙제 둘 — 날 줄 넷 + 숙제 머리 둘
+    const full = paperBudget({
+      calRows: 4,
+      calLabels: 2,
+      rounds: 6,
+      types: 8,
+      exams: 2,
+      sentences: 4,
+    });
+    expect(full).toMatchObject({ rounds: 3, types: 6, sentences: 2 });
+    expect(full.height).toBeLessThanOrEqual(PAPER_PX.inner);
+    // 실전 넷이면 실전 글을 셋으로(앞은 «그 앞 N번»)
+    expect(
+      paperBudget({
+        calRows: 4,
+        calLabels: 2,
+        rounds: 6,
+        types: 8,
+        exams: 4,
+        sentences: 4,
+      }),
+    ).toMatchObject({ rounds: 3, types: 6, exams: 3, sentences: 2 });
+    // 기본 장면 서예준(숙제 둘 · 날 줄 둘) — 유형 칸이 더 높아 회차를 줄여도 소용없다 → 되돌려 문장만 줄인다
+    const two = paperBudget({
+      calRows: 2,
+      calLabels: 2,
+      rounds: 6,
+      types: 10,
+      exams: 2,
+      sentences: 4,
+    });
+    expect(two).toMatchObject({ rounds: 6, types: 12, sentences: 2 });
+    expect(two.height).toBeLessThanOrEqual(PAPER_PX.inner);
+    // 유형 열둘 · 실전 여덟 — 숙제 하나라도 넘치면 줄인다
+    const many = paperBudget({
+      calRows: 2,
+      calLabels: 0,
+      rounds: 6,
+      types: 12,
+      exams: 8,
+      sentences: 4,
+    });
+    expect(many.height).toBeLessThanOrEqual(PAPER_PX.inner);
+    expect(many.exams).toBeLessThan(8);
+  });
+
+  it("한 장 예산이 지면에 걸린다 — 큰 반 강다온(지난달 · 숙제 둘): 회차 셋 · 유형 여섯 · 문장 둘(2F1)", async () => {
+    const source = createLocalTeacherSource({ scene: "big" });
+    const report = await source.report(demoStudentId("강다온"), NOV);
+    const { container } = render(
+      <ReportPaper
+        report={report}
+        sets={[]}
+        className="고1 매일반"
+        academy={null}
+        note=""
+        printedOn="2026-12-10"
+      />,
+    );
+    const article = container.querySelector("article")!;
+    expect(article.dataset.budget).toMatch(/^3\/6\/.+\/2$/);
+    const roundBody = [
+      ...container.querySelectorAll("table[class*='art'] tbody tr"),
+    ];
+    expect(roundBody).toHaveLength(3 + 1);
+    expect(roundBody[0]).toHaveTextContent(/^그 앞 \d+회차/);
+    const typeRows = container.querySelectorAll("div[class*='aty'] > div");
+    expect(typeRows).toHaveLength(5);
+    expect(container).toHaveTextContent(/그 밖 \d+유형 — 옆 창에서 봅니다/);
+    expect(
+      container.querySelectorAll("div[class*='asent'] > div"),
+    ).toHaveLength(2);
   });
 });

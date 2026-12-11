@@ -10,6 +10,8 @@
  *  - 계산된 스타일 셋 — 작업실 틀 안의 밑줄 탭 · 눌린 마디 · 지면 띠의 «크게 보기» 덮개(2026-11-25 교훈)
  *  - A4 넘침 0 — 지면 상자 밖으로 나간 글자(지면이 `overflow: hidden` 이라 잘린 것이 안 보인다) · 칸 넘침
  *  - 인쇄 PDF 쪽 수(한 학생 = 한 장 · 반 전체 = 학생 수)
+ *  - 2차 검토(2026-12-11 · 2F1): 반 전체 A4 의 기본 기간(지난달)을 장마다 — 세로 넘침(scrollHeight − clientHeight) 0 ·
+ *    한마디 글이 칸 밖 0. 기본 장면 12장 · 큰 반 30장(숙제 둘 여섯 장) · 400자 한마디 장 하나.
  *  - 검토 반영(2026-12-11): B1 인쇄 작업이 없을 때 인쇄 매체에서 작업실이 보이나 · 큰 반 장면(`?scene=big&today=2026-12-31`)의
  *    검사표 인쇄 31칸 × 30명이 가로 A4 본문(1047 × 718px)에 드나 · 숙제 둘 · 31칸 A4 의 넘침 · 숙제한 날 줄의 칸 수
  */
@@ -126,12 +128,26 @@ async function measureA4(label) {
         if (el.scrollWidth > el.clientWidth + 1 && cs.textOverflow !== "ellipsis" && cs.overflowX !== "visible")
           out.push(`가로 넘침 ${el.tagName.toLowerCase()}.${el.className}`);
       }
-      const note = a.querySelector("section:last-of-type");
+      const note = a.querySelector("section[class*='anote']");
       const serif = getComputedStyle(a.querySelector("h2")).fontFamily;
       return {
         label,
         size: [Math.round(box.width), Math.round(box.height)],
         overflow: out,
+        // 지면 세로 넘침(검토 2F1) — 0 이어야 한다(지면이 overflow: hidden 이라 넘친 몫은 말없이 잘린다)
+        scroll: Math.round(a.scrollHeight - a.clientHeight),
+        // 한마디 글이 칸 테두리 밖으로 나간 몫
+        noteOver: note
+          ? Math.max(
+              0,
+              Math.round(
+                Math.max(...[...note.children].map((c) => c.getBoundingClientRect().bottom)) -
+                  note.getBoundingClientRect().bottom,
+              ),
+            )
+          : 0,
+        budget: a.dataset.budget,
+        name: a.getAttribute("aria-label")?.split(" ")[0],
         noteHeight: note ? Math.round(note.getBoundingClientRect().height) : null,
         serif,
       };
@@ -206,7 +222,16 @@ await page.evaluate(() => {
 await classA4.getByRole("button", { name: /장 인쇄하기/ }).click();
 await page.waitForFunction(() => window.__printed > 0);
 await page.emulateMedia({ media: "print" });
-results.a4.class = (await measureA4("반 전체")).map((x, i) => ({ i, overflow: x.overflow, size: x.size }));
+// 반 전체 A4 의 기본 기간은 지난달 — 장마다 세로 넘침까지(검토 2F1)
+results.a4.class = (await measureA4("반 전체")).map((x, i) => ({
+  i,
+  name: x.name,
+  budget: x.budget,
+  scroll: x.scroll,
+  noteOver: x.noteOver,
+  overflow: x.overflow,
+  size: x.size,
+}));
 const pdfAll = await page.pdf({ preferCSSPageSize: true, printBackground: true });
 writeFileSync(path.join(OUT, "a4-class.pdf"), pdfAll);
 results.pdf.class = (pdfAll.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
@@ -274,6 +299,65 @@ results.b1 = {
   newlyHidden: onScreen.filter((v, i) => v && !onPrint[i]).length,
 };
 await page.emulateMedia({ media: "screen" });
+
+// 400자 한마디 장 하나(칸 · 서버 상한 400자 — 한마디 길이 규칙은 원장님 답 대기 · 검토 2F1)
+await page.goto(BASE, { waitUntil: "networkidle" });
+await page.getByRole("heading", { name: /걸린 숙제/ }).waitFor();
+await tab("검사표");
+await page.getByRole("table", { name: "검사표" }).waitFor();
+await page.getByRole("table", { name: "검사표" }).getByRole("button", { name: "윤채원", exact: true }).click();
+const noteDrawer = page.getByRole("dialog", { name: "윤채원 리포트" });
+await noteDrawer.getByRole("group", { name: "한 번에 맞힘" }).waitFor();
+const LONG = "11월에는 숙제를 거의 빠짐없이 했고 한 번에 맞히는 비율이 꾸준히 올랐습니다. 세부 정보 문항에서 같은 문장을 여러 번 다시 듣는 버릇이 보입니다. "
+  .repeat(6)
+  .slice(0, 400);
+await noteDrawer.getByRole("textbox", { name: "A4 에 넣을 한마디" }).fill(LONG);
+await page.evaluate(() => {
+  window.__printed = 0;
+});
+await noteDrawer.getByRole("button", { name: "A4 인쇄" }).click();
+await page.waitForFunction(() => window.__printed > 0);
+await page.emulateMedia({ media: "print" });
+await page.evaluate(() => document.fonts.ready);
+results.note400 = { chars: LONG.length, ...(await measureA4("400자 한마디"))[0] };
+await page.locator("[data-print-root] article").first().screenshot({ path: path.join(OUT, "14-a4-note400.png") });
+await page.emulateMedia({ media: "screen" });
+await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+await page.keyboard.press("Escape");
+
+// 큰 반 · 기본 기간(지난달 11월) 반 전체 A4 30장 — 숙제 둘인 여섯 장이 넘치던 자리(검토 2F1)
+await page.goto(`${BASE}?scene=big`, { waitUntil: "networkidle" });
+await page.getByRole("heading", { name: /걸린 숙제/ }).waitFor();
+await tab("검사표");
+await page.getByRole("table", { name: "검사표" }).waitFor();
+await page.getByRole("button", { name: "반 전체 A4" }).click();
+const bigClass = page.getByRole("dialog", { name: "반 전체 A4" });
+await bigClass.getByRole("figure").first().waitFor();
+await page.evaluate(() => {
+  window.__printed = 0;
+});
+await bigClass.getByRole("button", { name: /장 인쇄하기/ }).click();
+await page.waitForFunction(() => window.__printed > 0);
+await page.emulateMedia({ media: "print" });
+await page.evaluate(() => document.fonts.ready);
+const bigPages = await measureA4("큰 반 지난달");
+results.bigClassLastMonth = {
+  pages: bigPages.length,
+  over: bigPages.filter((x) => x.scroll > 0 || x.noteOver > 0 || x.overflow.length).map((x) => x.name),
+  budgets: Object.entries(
+    bigPages.reduce((m, x) => ({ ...m, [x.budget]: [...(m[x.budget] ?? []), x.name] }), {}),
+  ).map(([budget, names]) => ({ budget, count: names.length, names: names.slice(0, 6) })),
+};
+await page
+  .locator("[data-print-root] article")
+  .filter({ hasText: "강해솔" })
+  .first()
+  .screenshot({ path: path.join(OUT, "15-big-a4-last-month.png") });
+const pdfBigClass = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+results.bigClassLastMonth.pdfPages = (pdfBigClass.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+await page.emulateMedia({ media: "screen" });
+await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+await page.keyboard.press("Escape");
 
 // 큰 반 장면 — 30명 매일 숙제(고1 매일반) · 그중 여섯 명은 월 ~ 토 숙제 하나 더. 오늘 = 12-31(이번 달 31칸)
 await page.goto(`${BASE}?scene=big&today=2026-12-31`, { waitUntil: "networkidle" });

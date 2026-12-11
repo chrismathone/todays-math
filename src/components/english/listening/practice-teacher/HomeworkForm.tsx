@@ -46,6 +46,7 @@ import {
   type Target,
 } from "./TargetPicker";
 import {
+  PracticeRequestError,
   practiceErrorText,
   type ClassOption,
   type HomeworkCreateInput,
@@ -102,6 +103,7 @@ export function HomeworkForm({
   backLabel,
   onBack,
   onCreated,
+  known,
 }: {
   source: TeacherPracticeSource;
   classes: readonly ClassOption[];
@@ -112,7 +114,10 @@ export function HomeworkForm({
   prefill: Prefill | null;
   backLabel: string;
   onBack: () => void;
-  onCreated: (result: HomeworkCreated) => void;
+  /** `already` = 응답은 잃었지만 앞 요청이 들어가 있었다(목록을 다시 읽어 찾았다 — 검토 2S1) */
+  onCreated: (result: HomeworkCreated, already?: boolean) => void;
+  /** 보내기 전에 화면이 아는 숙제 id(취소 · 끝난 것까지) — 다시 읽은 목록에서 «새로 생긴 것»을 가른다 */
+  known: readonly string[];
 }) {
   const id = useId();
   /**
@@ -206,13 +211,60 @@ export function HomeworkForm({
       sent.current?.body === body ? sent.current.requestId : newRequestId();
     sent.current = { body, requestId };
     const input: HomeworkCreateInput = { requestId, ...payload };
+    const before = new Set(known);
     try {
       onCreated(await source.createHomework(input));
     } catch (e) {
+      // 결과를 모르는 실패(망 · 5xx) — 앞 요청이 들어갔을 수 있다. 목록을 다시 읽어 같은 숙제가 새로 생겼나 본다(검토 2S1)
+      const unknown = !(e instanceof PracticeRequestError) || e.status >= 500;
+      if (unknown) {
+        const found = await findSent(before, payload).catch(() => undefined);
+        if (found) {
+          onCreated(found, true);
+          return;
+        }
+        setError(
+          found === undefined
+            ? `${practiceErrorText(e)} 숙제 목록도 다시 읽지 못했습니다 — 목록에서 걸렸는지 먼저 보세요.`
+            : practiceErrorText(e),
+        );
+        return;
+      }
       setError(practiceErrorText(e));
     } finally {
       setBusy(false);
     }
+  }
+
+  /** 보낸 것과 같은 숙제(새 id · 같은 설정 · 같은 학생)가 목록에 생겼나 — 있으면 그 결과, 없으면 null */
+  async function findSent(
+    before: ReadonlySet<string>,
+    payload: Pick<HomeworkCreateInput, "classIds" | "studentIds" | "settings">,
+  ): Promise<HomeworkCreated | null> {
+    const list = await source.homeworks();
+    const want = canonical(payload.settings);
+    const expected = new Set([
+      ...(payload.studentIds ?? []),
+      ...classes
+        .filter((c) => (payload.classIds ?? []).includes(c.id))
+        .flatMap((c) => c.students.map((st) => st.id)),
+    ]);
+    for (const h of list) {
+      if (before.has(h.homeworkId) || h.cancelledAt) continue;
+      if (canonical(h.settings) !== want) continue;
+      const detail = await source.homework(h.homeworkId);
+      if (
+        detail.students.length &&
+        detail.students.every((st) => expected.has(st.studentId))
+      )
+        return {
+          homeworkId: h.homeworkId,
+          revision: h.revision,
+          students: detail.students.length,
+          sequenceLength: h.sequenceLength,
+        };
+    }
+    return null;
   }
 
   const dict = dictationLine(settings);
@@ -658,5 +710,18 @@ export function HomeworkForm({
         />
       ) : null}
     </>
+  );
+}
+
+/** 열쇠 차례를 맞춘 JSON — 서버가 돌려준 설정과 보낸 설정을 견준다 */
+function canonical(value: unknown): string {
+  return JSON.stringify(value, (_key, v: unknown) =>
+    v && typeof v === "object" && !Array.isArray(v)
+      ? Object.fromEntries(
+          Object.entries(v as Record<string, unknown>).sort(([a], [b]) =>
+            a < b ? -1 : a > b ? 1 : 0,
+          ),
+        )
+      : v,
   );
 }

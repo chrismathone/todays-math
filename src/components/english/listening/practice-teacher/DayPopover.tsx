@@ -129,13 +129,14 @@ export function DayPopover({
     const head = `${target}${form ? ` · ${form}` : ""}`;
     if (dict.firstScore === null) return head;
     // 날 합격은 서버 판정(`firstPassed` = 날 점수 ≥ 합격선 — 검사표 · A4 와 같은 값 · 검토 F2)
-    if (dict.firstPassed) return `${head} — 첫 번 ${dict.firstScore}점 합격`;
+    if (dict.firstPassed)
+      return `${head} — 첫 점수 평균 ${dict.firstScore}점 합격`;
     // 다시 해서 합격 = 서버 규칙 그대로(마지막 점수 평균 ≥ 합격선 · feature.md §0 50) — 그날 기록에는 이 판정 칸이 없다
     const retry =
       dict.lastScore !== null && dict.lastScore !== dict.firstScore
-        ? ` → 다시 해서 ${dict.lastScore}점 ${dict.lastScore >= passMark ? "합격" : "미달"}`
+        ? ` → 다시 해서 평균 ${dict.lastScore}점 ${dict.lastScore >= passMark ? "합격" : "미달"}`
         : "";
-    return `${head} — 첫 번 ${dict.firstScore}점 미달${retry}`;
+    return `${head} — 첫 점수 평균 ${dict.firstScore}점 미달${retry}`;
   })();
 
   return (

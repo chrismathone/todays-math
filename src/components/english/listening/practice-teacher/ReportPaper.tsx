@@ -198,6 +198,131 @@ export function calendarRows(
   return rows;
 }
 
+/**
+ * A4 한 장 예산(검토 2F1) — 지면 안 높이(297mm − 위 14mm − 아래 10mm)에 칸 높이를 더해 넘으면 줄을 줄인다.
+ * 높이는 크롬 인쇄 · 제품 글꼴로 잰 값(2026-12-11 · `shots.mjs`). 한마디 칸은 최소 높이(88px)만 셈에 넣는다 — 남는 높이는 한마디가 받는다.
+ * 줄이는 차례(앞에서부터 하나씩, 들 때까지): 다시 들은 문장 3 → 실전 글 3줄(앞은 «그 앞 N번» 한 줄) → 회차 5 → 유형 10
+ * → 문장 2 → 회차 4 → 유형 8 → 회차 3 → 유형 6 → 문장 1 → 실전 글 2줄. 그다음 거꾸로 되돌려 보아 들어가는 것은 다시 늘린다
+ * (회차를 줄여도 유형 칸이 더 높으면 높이가 그대로라서). 날 줄 둘 · 숙제 하나(지금 대부분의 장)에는 줄이지 않는다.
+ */
+export const PAPER_PX = {
+  /** 1122.5 − 52.9 − 37.8 */
+  inner: 1031.8,
+  /** 머리 105.8 + 숫자 넷 93 + 꼬리말 34.5 + 칸 사이 17 × 7 */
+  fixed: 352.3,
+  h3: 28.1,
+  none: 17,
+  calRow: 37.9,
+  /** 숙제 머리 줄 — 첫 줄 18.3 · 다음부터 22.3(앞 날 줄과의 틈) */
+  calLabelFirst: 18.3,
+  calLabel: 22.3,
+  roundHead: 22,
+  roundRow: 25.8,
+  roundTotal: 25.3,
+  typeRow: 19.5,
+  dictation: 108.9,
+  examBase: 74.4,
+  examLine: 17.8,
+  /** 문장 줄 위의 금 */
+  sentenceTop: 1.1,
+  sentence: 29.1,
+  noteMin: 88,
+} as const;
+
+export interface PaperCaps {
+  /** 회차 줄(«그 앞 N회차» 포함) */
+  rounds: number;
+  /** 유형 줄(«그 밖 N유형» 포함) */
+  types: number;
+  /** 실전 글 줄(«그 앞 N번» 포함) */
+  exams: number;
+  /** 다시 들은 문장 줄 */
+  sentences: number;
+}
+
+export function paperBudget(c: {
+  calRows: number;
+  calLabels: number;
+  rounds: number;
+  types: number;
+  exams: number;
+  sentences: number;
+}): PaperCaps & { height: number } {
+  const X = PAPER_PX;
+  const caps: PaperCaps = {
+    rounds: 6,
+    types: 12,
+    exams: Number.POSITIVE_INFINITY,
+    sentences: 4,
+  };
+  const height = () => {
+    const cal = c.calRows
+      ? X.h3 +
+        c.calRows * X.calRow +
+        (c.calLabels ? X.calLabelFirst + (c.calLabels - 1) * X.calLabel : 0)
+      : X.h3 + X.none;
+    const rounds =
+      X.h3 +
+      X.roundHead +
+      Math.min(c.rounds, caps.rounds) * X.roundRow +
+      X.roundTotal;
+    const types =
+      X.h3 + (c.types ? Math.min(c.types, caps.types) * X.typeRow : X.none);
+    const exams = c.exams
+      ? X.examBase + Math.min(c.exams, caps.exams) * X.examLine
+      : 0;
+    const sentences =
+      X.h3 +
+      (c.sentences
+        ? X.sentenceTop + Math.min(c.sentences, caps.sentences) * X.sentence
+        : X.none);
+    return (
+      X.fixed +
+      cal +
+      Math.max(rounds, types) +
+      Math.max(X.dictation, exams) +
+      sentences +
+      X.noteMin
+    );
+  };
+  const steps: [keyof PaperCaps, number][] = [
+    ["sentences", 3],
+    ["exams", 3],
+    ["rounds", 5],
+    ["types", 10],
+    ["sentences", 2],
+    ["rounds", 4],
+    ["types", 8],
+    ["rounds", 3],
+    ["types", 6],
+    ["sentences", 1],
+    ["exams", 2],
+  ];
+  const cut: [keyof PaperCaps, number][] = [];
+  for (const [what, cap] of steps) {
+    if (height() <= X.inner) break;
+    if (caps[what] <= cap) continue;
+    cut.push([what, caps[what]]);
+    caps[what] = cap;
+  }
+  // 되돌려 보기 — 줄였어도 높이가 그대로였던 것(다른 쪽 칸이 더 높았다)은 들어가는 한 다시 늘린다
+  for (const [what, before] of cut.reverse()) {
+    const now = caps[what];
+    caps[what] = before;
+    if (height() > X.inner) caps[what] = now;
+  }
+  return { ...caps, height: Math.round(height()) };
+}
+
+/** 실전 글 줄 — 넘으면 앞을 «그 앞 N번» 한 줄로(점은 띠에 다 있다) */
+export function paperExams<T>(exams: readonly T[], max: number) {
+  if (exams.length <= max) return { earlier: 0, shown: [...exams] };
+  return {
+    earlier: exams.length - (max - 1),
+    shown: exams.slice(exams.length - (max - 1)),
+  };
+}
+
 const examTitle = (e: StudentReport["exams"][number]) =>
   `${e.year && e.round ? `${e.year} ${e.round}회` : "회차"} ${e.kind ? KIND_LONG[e.kind] : ""}`.trim();
 
@@ -219,21 +344,31 @@ export function ReportPaper({
   const h = report.homework;
   const nums = reportNumbers(report);
   const rounds = reportRounds(report, sets);
-  const roundRows = paperRounds(rounds);
   const { cut, lines } = typeLines(report);
-  const types = paperTypes(lines);
+  const calRows = calendarRows(report);
+  const exams = [...report.exams].sort((a, b) =>
+    a.finishedAt.localeCompare(b.finishedAt),
+  );
+  // 한 장 예산 — 넘으면 회차 · 유형 · 실전 글 · 다시 들은 문장 줄을 줄인다(검토 2F1)
+  const caps = paperBudget({
+    calRows: calRows.length,
+    calLabels: calRows.filter((r) => r.label).length,
+    rounds: Math.min(rounds.length, 6),
+    types: Math.min(lines.length, 12),
+    exams: exams.length,
+    sentences: Math.min(report.replayed.length, 4),
+  });
+  const roundRows = paperRounds(rounds, caps.rounds);
+  const types = paperTypes(lines, caps.types);
+  const examText = paperExams(exams, caps.exams);
   // 머리의 «숙제» 줄 — A4 응답의 숙제 칸 그대로(숙제 목록에서 따로 찾지 않는다 · feature.md §10.8 4)
   const lineOf = [...new Set(report.homeworks.map((x) => homeworkLine(x)))];
   const marks = passMarks(report);
   const days = report.days;
-  const calRows = calendarRows(report);
   const hasToday = days.some((d) => !d.counted);
   // 점 그래프는 셈에 든 날만(오늘은 내일부터 — feature.md §0 51)
   const dotDays = days.filter((d) => d.counted);
   const plays = rounds.reduce((n, r) => n + r.sentencePlays, 0);
-  const exams = [...report.exams].sort((a, b) =>
-    a.finishedAt.localeCompare(b.finishedAt),
-  );
   const kstDate = (iso: string) =>
     new Date(Date.parse(iso) + 9 * 3_600_000).toISOString().slice(0, 10);
   const dotH = 62;
@@ -242,7 +377,11 @@ export function ReportPaper({
   const trimmed = note.trim();
 
   return (
-    <article className={p.a4} aria-label={`${report.student.name} A4 리포트`}>
+    <article
+      className={p.a4}
+      aria-label={`${report.student.name} A4 리포트`}
+      data-budget={`${caps.rounds}/${caps.types}/${Number.isFinite(caps.exams) ? caps.exams : "-"}/${caps.sentences}`}
+    >
       <header className={p.ah}>
         <p className={p.k}>{academy ?? "오늘의 영어"}</p>
         <h2>영어 듣기 숙제 리포트</h2>
@@ -437,9 +576,14 @@ export function ReportPaper({
                 <span>100</span>
               </div>
               <p className={p.abt}>
-                {exams.map((e, i) => (
+                {examText.earlier ? (
+                  <span data-exams-earlier="">
+                    ○ 그 앞 {examText.earlier}번 — 띠의 점
+                  </span>
+                ) : null}
+                {examText.shown.map((e, i) => (
                   <span key={e.examId}>
-                    {i === exams.length - 1 ? "●" : "○"}{" "}
+                    {i === examText.shown.length - 1 ? "●" : "○"}{" "}
                     {md(kstDate(e.finishedAt))} <b>{e.score}점</b> ·{" "}
                     {examTitle(e)}
                     {e.timeUp ? " · 시간 끝" : ""}
@@ -457,7 +601,7 @@ export function ReportPaper({
         <h3>가장 많이 다시 들은 문장</h3>
         {report.replayed.length ? (
           <div className={p.asent}>
-            {report.replayed.slice(0, 4).map((r) => {
+            {report.replayed.slice(0, caps.sentences).map((r) => {
               const set = sets.find((x) => x.setId === r.setId);
               return (
                 <div key={`${r.itemId}-${r.sentence}-${r.date}`}>
@@ -494,8 +638,8 @@ export function ReportPaper({
       <footer className={p.afoot}>
         <span>
           한 번에 맞힘 = 처음 고른 답이 맞은 문항 ÷ 푼 문항 · 수행률은 늦게 한
-          날을 넣어 셈 · 받아쓰기 합격률 = 그날 첫 번 점수가 합격선 이상인 날 ÷
-          받아쓰기 한 날 · 유형 «낮음» = 전체 한 번에 맞힘보다 10 이상 낮음
+          날을 넣어 셈 · 받아쓰기 합격률 = 그날 첫 점수 평균이 합격선 이상인 날
+          ÷ 받아쓰기 한 날 · 유형 «낮음» = 전체 한 번에 맞힘보다 10 이상 낮음
         </span>
         <span>{printedOn} · 1 / 1</span>
       </footer>
