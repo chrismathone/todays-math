@@ -9,7 +9,8 @@
  *
  * 8단계 잰 값(`metrics.json` 의 `verdict`)의 기준 밖 줄은 «metrics_out_of_band» 로 남는다(3차 검토 3S3). 리드가 받기로
  * 정한 판은 `--accept-metrics "<까닭>"`(한 판만 — `--level` 이 있어야 한다)으로 그 판의 지금 기준 밖 줄을
- * `_shared/metrics-accepted.jsonl` 에 적는다. 받은 줄은 글자 그대로 견준다 — 다시 재어 값이 바뀌면 다시 정한다.
+ * `_shared/metrics-accepted.jsonl` 에 적는다(그때 잰 입력의 지문 `inputs` 도 같이 — 무엇을 보고 받았나). 받은 줄은 글자
+ * 그대로 견준다 — 다시 재어 값이 바뀌면 다시 정한다. 원고가 바뀐 뒤 다시 재어 같은 글자가 나오면 받은 결정이 이어진다(4S2).
  *
  * README 9단계 끝에 돌린다. 여러 번 돌려도 같다(`builtAt` 만 바뀐다).
  * `files` 는 싣는 바이트 전부의 지문 — 세트 폴더 기준 POSIX 경로 → 소문자 hex sha256, `set.json` · `audio.mp3` ·
@@ -52,6 +53,7 @@ import {
 } from "./synthesize";
 import {
   metricsLinesFor,
+  metricsStale,
   readMetricsVerdict,
   recordedSourceSha256,
   reviewSet,
@@ -105,6 +107,7 @@ function metricsFor(ref: RoundRef, level: VariantLevel) {
       originalStructureSha256: inputs.originalStructureSha256,
       sourceSha256: inputs.levels[level].sourceSha256,
       timelineSha256: inputs.levels[level].timelineSha256,
+      levels: inputs.levels,
     },
     accepted: acceptedMetricsLines(ref, level),
   };
@@ -119,19 +122,13 @@ export function acceptMetrics(
   level: VariantLevel,
   reason: string,
   file = METRICS_ACCEPTED,
+  metrics: Pick<
+    NonNullable<ReviewInput["metrics"]>,
+    "verdict" | "current"
+  > = metricsFor(ref, level),
 ): string[] {
-  const metrics = metricsFor(ref, level);
   const { verdict, current } = metrics;
-  const measured = verdict?.inputs.levels[level];
-  if (
-    !verdict ||
-    verdict.beforeSynthesis ||
-    !measured ||
-    verdict.inputs.originalStructureSha256 !==
-      current.originalStructureSha256 ||
-    measured.sourceSha256 !== current.sourceSha256 ||
-    measured.timelineSha256 !== current.timelineSha256
-  )
+  if (!verdict || metricsStale(verdict, level, current))
     throw new Error(
       "8단계 잰 값이 없거나 지금 원고 · 차례표 · 원본과 다릅니다 — 먼저 metrics.ts 를 돌리세요(값 0).",
     );
@@ -145,7 +142,7 @@ export function acceptMetrics(
       lines
         .map(
           (line) =>
-            `${JSON.stringify({ at: new Date().toISOString(), round: roundKey(ref), level, line, reason })}\n`,
+            `${JSON.stringify({ at: new Date().toISOString(), round: roundKey(ref), level, line, reason, inputs: verdict.inputs })}\n`,
         )
         .join(""),
     );

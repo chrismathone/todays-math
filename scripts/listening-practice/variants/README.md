@@ -51,7 +51,7 @@
 | 5 | `synthesize.ts $R --level L` | 고른 녹음으로 다시 잇는다(캐시만 — 계획이 0 이라 `--yes` 없이도 잇는다) | 3 과 같다 | — |
 | 6 | `check-transcripts.ts $R --level L` → `--yes [--strict]` | 문항 대화를 학생이 듣는 그대로 전사 → 문항 WER · 수 · 이름 · 발문 CER(한 담화 두 문항의 뒤 문항 발문까지) · 조각으로 돌려줄 흠(`feedback`) | 세트 WER ≤ 1% · 틀리게 들린 **수 · 이름 0**(이름 표기 차이 · 숫자 표기 차이는 따로) · 발문 CER ≤ 10% · `feedback` 0 | ≈ $0.08 ~ 0.09 |
 | 7 | 6 에 `feedback` 이 있으면 4 → 5 → 6 을 다시 | 소리가 바뀐 문항만 다시 산다(전사 열쇠가 소리다). 원고가 원인이면(합성기가 늘 같은 꼴로 읽는 글 — 예: «20 for the longer one» → «$20») 원고를 고쳐 2 부터 | `feedback` 0 | 작음 |
-| 8 | `metrics.ts $R --strict` | 시각이 생긴 뒤의 사다리 | 2 의 기준 + 대화 속도 원본 대비 하 80 ~ 97% · 중 93 ~ 107% · 상 105 ~ 130% 와 하 < 중 < 상 · 원본 속도 · 단계마다 속도가 다 있어야 한다. 판정은 `metrics.json` 의 `verdict`(기준 밖 줄 · 잴 것 없음 · 잰 입력의 지문)에 남고 9 의 표지가 읽는다 — 기준 밖 줄이 남으면 그 판은 «끝»이 아니다. 리드가 그대로 두기로 한 줄만 `review-set.ts $R --level mid --accept-metrics "<까닭>"` 으로 받는다(`_shared/metrics-accepted.jsonl` — 판 · 줄 글자 그대로 · 3차 검토 3S3) | — |
+| 8 | `metrics.ts $R --strict` | 시각이 생긴 뒤의 사다리 | 2 의 기준 + 대화 속도 원본 대비 하 80 ~ 97% · 중 93 ~ 107% · 상 105 ~ 130% 와 하 < 중 < 상 · 원본 속도 · 단계마다 속도가 다 있어야 한다. 판정은 `metrics.json` 의 `verdict`(기준 밖 줄 · 잴 것 없음 · 잰 입력의 지문)에 남고 9 의 표지가 읽는다 — 기준 밖 줄이 남으면 그 판은 «끝»이 아니다. 리드가 그대로 두기로 한 줄만 `review-set.ts $R --level mid --accept-metrics "<까닭>"` 으로 받는다(`_shared/metrics-accepted.jsonl` — 판 · 줄 글자 그대로 · 그때 잰 입력의 지문 `inputs` 도 같이 · 3차 검토 3S3). 사다리 줄은 세 판으로 재므로 **어느 판**의 원고 · 차례표가 바뀌어도 세 판 모두 «metrics 다시 대기»다(4S2) | — |
 | 9 | `cost-report.ts $R --cap 2` · `cost-report.ts --all --cap 50` → **`review-set.ts $R --write`** | 캐시 · 장부에서 든 값을 다시 센다 → `cost.json` · 회차 모두의 합. 끝에 판 폴더마다 «검수 끝» 표지 `review.json`(`review: []` 이면 끝 · 남으면 항목마다 까닭 — 풀이 정답 · 다시 풀이 대기 · 다시 합성 대기 · 조각 검사 남은 흠 · 문항 전사 검사 · 그림 대기 N). 표지에는 그때 **싣는 바이트 전부의 지문** `files`(세트 폴더 기준 경로 → sha256 — `set.json` · `audio.mp3` · `images/` 아래 전부 — 숨김 파일 `.DS_Store` 등은 뺀다)가 적힌다. 세트 저장소는 끝난 판만, 그리고 지금 바이트가 `files` 와 하나도 다르지 않은 판만 싣는다 — 🔴 **다시 합성한 뒤 · 그림을 붙인 뒤 표지를 다시 쓰지 않으면 싣기가 `REVIEW_STALE` 로 거절한다.** 판정하는 동안 그 바이트가 바뀌면(다른 프로세스가 쓰는 중) 그 판은 쓰지 않고 건너뛴다(종료 코드 1 — 끝난 뒤 다시). `setSha256`(set.json 만)은 옛 읽기용 | 상한 안(종료 코드 0) · `review: []`. 이름 표기 차이는 `humanListen` 에 남는다(막지 않음) — 🔴 **싣기는 `humanListen` 을 읽지 않는다.** 싣기 전에 사람 청취 목록(`human-listen.ts`)을 듣고 온다. «다시 합성 대기»는 원고의 **내용 지문**으로 가른다(`synthesis.json` 의 `sourceSha256` 과 지금 `source.json` — 3차 검토 3F2. 지문이 없는 옛 합성만 시각으로) | — |
 | 10 | (그림이 온 뒤 — «그림 받기» 절) `record-image.ts --from 맡긴-목록-{날짜}.json` → `attach-images.ts $R` → `review-set.ts $R --write` → (싣기 전) 사람 청취 | 세트 폴더 `images/` 에 그림이 다 있고 `images/manifest.json` 의 설명 지문이 지금 원고와 다 같으면 `set.json` 의 자리 열쇠(`pending/…`)를 정식 열쇠 `listening-variant/{학년 slug}/{해-회}/{판}/qNN-stem.png` · `qNN-cK.png` 로. 하나라도 없으면 «빈 그림 N», 짝이 어긋나면 «그림이 원고와 어긋남 N»만 찍고 안 바꾼다. 붙인 뒤 표지를 다시 쓴다 — 안 쓰면 `REVIEW_STALE`(그림 · `set.json` 의 지문이 바뀌었다) | 빈 그림 0 · `review: []` | — |
 
@@ -129,6 +129,9 @@
   🔴 **요일 · 달 · 호칭 · 수 낱말(hundred · dozen …)은 이름 자리가 아니다**(3차 검토 3F1) — 대문자라도 다르게 들리면 흠이다(Friday → Sunday · July → June ·
   Mr → Mrs · Ms → Mrs). 호칭은 같은 무리 안에서만 표기 차이다(Ms ≈ Miss ≈ Mz · Mr ≈ Mister · Mrs ≈ Missus). 이름을 요일 · 호칭 · 숫자로 들은 것도 흠.
   이름을 알려 주고 풀린 문장에서도 요일 · 호칭 · 숫자는 풀어 주지 않는다.
+  NGSL 낱말이라 이름 자리에 안 드는 달 · 호칭 · 수 낱말(**May · March · Miss · dozen** …)도 같다(4차 검토 4F1) — 원고 글자가 대문자이고
+  문장 첫 자리가 아닐 때(문장 첫 «May 3rd» · «Miss Kim» 은 뒤를 보고) 다르게 들리면 흠이다. 조동사 «May I» · 동사 «march» · «miss» 는 그대로 바뀜.
+  원고의 수 하나를 전사가 둘로 적은 것도 붙어 있고 같은 토막일 때만 같은 수다(4S1 — «45» → «4, 5» · «four or five» 는 흠).
   수 둘을 한 수로 이어 읽는 것은 **원고에서(또는 전사에서) 바로 붙어 있고 사이에 쉼표 · 마침표가 없을 때만**이다(3S2) — «four or five» → «forty-five» ·
   «2, 3» → «23» 은 흠. 점수처럼 외따로 선 «7-0» 은 «7 to 0» 으로 읽는다. 원고에 그대로 있는 낱말 · 짝(«free day» · «am I»)은
   이름(Friday · Amy)으로 붙이지 않는다. 조각 검사가 이름을 알려 주고 풀었던 문장(세트에 쓴 그 녹음)은 문항 전사도 그 판정을 따른다.
