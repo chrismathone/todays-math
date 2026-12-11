@@ -17,6 +17,8 @@ import { ARCADE_GAME_IDS, ARCADE_GAMES } from "@/lib/math-arcade/types";
 import { JOURNEY_THEMES } from "@/lib/math-explorers/journeyThemes";
 
 const summary: CrushSummary = {
+  score: 410,
+  maxChain: 2,
   clearedBlocks: 17,
   clearedGroups: 4,
   largestGroup: 6,
@@ -64,17 +66,24 @@ describe("계산 블록 깨기의 오락실 연결", () => {
     }
   });
 
-  it("학년과 난이도별로 결과를 저장하고 터뜨린 블록 수로 최고 기록을 보존한다", () => {
+  it("학년과 난이도별로 결과를 저장하고 새 열쇠에서 점수로 최고 기록을 보존한다", () => {
     const condition = crushRecordCondition("초5", "hard");
     expect(arcadeRecordKey("crush", condition)).toBe(
-      "math-arcade:v1:crush:초5::hard",
+      "math-arcade:v2:crush:초5::hard",
     );
+    localStorage.setItem(
+      "math-arcade:v1:crush:초5::hard",
+      JSON.stringify({ best: summary, last: summary }),
+    );
+    expect(readCrushRecord(localStorage, condition)).toBeNull();
     const latest = {
       ...summary,
-      clearedBlocks: 3,
-      clearedGroups: 1,
+      clearedBlocks: 18,
+      clearedGroups: 6,
       largestGroup: 3,
-      level: 1,
+      score: 180,
+      maxChain: 1,
+      level: 3,
       reason: "time" as const,
     };
     expect(saveCrushRound(localStorage, condition, summary).saved).toBe(true);
@@ -116,7 +125,11 @@ describe("계산 블록 깨기의 오락실 연결", () => {
     const onAgain = vi.fn();
     const onConfigure = vi.fn();
     const condition = crushRecordCondition("초5", "hard");
-    saveCrushRound(localStorage, condition, { ...summary, clearedBlocks: 12 });
+    saveCrushRound(localStorage, condition, {
+      ...summary,
+      clearedBlocks: 12,
+      score: 360,
+    });
     render(
       <CrushArcadeEnd
         summary={summary}
@@ -130,13 +143,16 @@ describe("계산 블록 깨기의 오락실 연결", () => {
       />,
     );
     for (const text of [
-      "터뜨린 블록",
+      "점수",
+      "410",
+      "최대 연쇄 2",
+      "터뜨린 블록 17개",
       "묶음 4개",
       "가장 큰 묶음 6블록",
       "레벨 3",
       "헛입력 2번",
       "블록이 위까지 찼어요",
-      "내 최고 17블록",
+      "내 최고 410점",
     ]) {
       expect(screen.getByText(text, { exact: true })).toBeVisible();
     }

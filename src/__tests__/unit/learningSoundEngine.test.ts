@@ -81,6 +81,17 @@ describe("기본은 끔 — 요청 0 · AudioContext 0", () => {
 });
 
 describe("켜기 — 준비만 하고 소리는 내지 않는다", () => {
+  it("기존 소리를 지정한 반음 수만큼 올려 재생할 수 있다", async () => {
+    const { engine, ready, context } = setup();
+    await ready();
+    engine.play("correct", "plain");
+    engine.play("correct", "step-2", 1);
+    engine.play("correct", "step-3", 2);
+    expect(
+      context().sources.map(({ playbackRate }) => playbackRate.value),
+    ).toEqual([1, 2 ** (1 / 12), 2 ** (2 / 12)]);
+  });
+
   it("켜는 조작 안에서 context 하나 · gain 0.2 · 파일 셋을 요청하고, 다 되면 준비됨이다", async () => {
     const { world, engine, serve, status, context } = setup();
     engine.setEnabled(true);

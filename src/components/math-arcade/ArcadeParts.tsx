@@ -114,14 +114,14 @@ export function CrushMeters({
   difficulty,
   seconds,
   level,
-  clearedBlocks,
+  score,
   ended,
 }: {
   id: string;
   difficulty: CrushDifficulty;
   seconds: number;
   level: number;
-  clearedBlocks: number;
+  score: number;
   ended: boolean;
 }) {
   const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
@@ -158,8 +158,8 @@ export function CrushMeters({
           </dd>
         </div>
         <div className={crush.meter}>
-          <dt>터뜨린 블록</dt>
-          <dd>{clearedBlocks}</dd>
+          <dt>점수</dt>
+          <dd>{score.toLocaleString("ko-KR")}</dd>
         </div>
       </dl>
     </header>
@@ -167,6 +167,9 @@ export function CrushMeters({
 }
 
 export const crushBlockText = (count: number) => `${count}블록`;
+export const crushScoreText = (score: number) =>
+  `${score.toLocaleString("ko-KR")}점`;
+export const crushRuleText = "같은 색 켜진 블록이 3개 이상 이어지면 터져요.";
 
 export const crushEndText = (reason: CrushEndReason) =>
   reason === "time" ? "시간이 다 됐어요" : "블록이 위까지 찼어요";

@@ -101,6 +101,7 @@ describe("계산 블록 깨기 화면", () => {
   });
 
   it("마지막 답에 묶음이 터지고 계기는 올라가며 판과 입력 요소를 유지한다", async () => {
+    window.localStorage.setItem(LEARNING_MOTION_KEY, "reduce");
     fixture(BLOCKS.map((block, i) => [{ ...block, lit: i < 2 }]));
     const user = userEvent.setup();
     render(<CrushGame grade="초3" seed={1} onDone={vi.fn()} />);
@@ -110,13 +111,51 @@ describe("계산 블록 깨기 화면", () => {
     await user.click(submit());
     expect(screen.getByRole("status")).toHaveTextContent("블록 3개가 터졌어요");
     expect(within(board()).queryAllByRole("listitem")).toHaveLength(0);
-    expect(
-      screen.getByText("터뜨린 블록").nextElementSibling,
-    ).toHaveTextContent("3");
+    expect(screen.getByText("점수").nextElementSibling).toHaveTextContent("30");
+    expect(screen.queryByText("연쇄 2")).toBeNull();
     expect(board()).toBe(mountedBoard);
     expect(input()).toBe(mountedInput);
     expect(mountedInput).toHaveFocus();
   });
+
+  it.each([false, true])(
+    "연쇄를 순서대로 보여 주고 움직임 줄이기(%s)에서는 바로 적용한다",
+    (reduce) => {
+      vi.useFakeTimers();
+      if (reduce) window.localStorage.setItem(LEARNING_MOTION_KEY, "reduce");
+      const blue = (id: number): CrushBlock => ({
+        ...BLOCKS[0]!,
+        color: "blue",
+        id,
+        lit: true,
+      });
+      fixture([
+        [{ ...BLOCKS[0]!, lit: true }, blue(4)],
+        [BLOCKS[1]!, { ...BLOCKS[2]!, lit: true }, blue(5)],
+        [blue(6)],
+      ]);
+      render(<CrushGame grade="초3" seed={1} onDone={vi.fn()} />);
+      fireEvent.change(input(), { target: { value: "7" } });
+      fireEvent.submit(input().closest("form")!);
+      const score = screen.getByText("점수").nextElementSibling;
+      if (!reduce) {
+        expect(score).toHaveTextContent("30");
+        expect(within(board()).getAllByRole("listitem")).toHaveLength(6);
+        expect(screen.queryByText("연쇄 2")).toBeNull();
+        expect(input()).toHaveAttribute("readonly");
+        expect(input()).toHaveFocus();
+        act(() => vi.advanceTimersByTime(420));
+        expect(screen.getByText("연쇄 2")).toBeVisible();
+        expect(within(board()).getAllByRole("listitem")).toHaveLength(3);
+        expect(score).toHaveTextContent("90");
+        act(() => vi.advanceTimersByTime(420));
+      }
+      expect(screen.queryByText("연쇄 2")).toBeNull();
+      expect(within(board()).queryAllByRole("listitem")).toHaveLength(0);
+      expect(input()).not.toHaveAttribute("readonly");
+      expect(score).toHaveTextContent("90");
+    },
+  );
 
   it("헛입력은 라이브 안내를 남기고 남은 시간과 블록은 그대로다", async () => {
     fixture(BLOCKS.map((block) => [block]));
@@ -223,6 +262,8 @@ describe("계산 블록 깨기 화면", () => {
       clearedBlocks: 0,
       clearedGroups: 0,
       largestGroup: 0,
+      score: 0,
+      maxChain: 0,
       level: 1,
       misses: 1,
     });

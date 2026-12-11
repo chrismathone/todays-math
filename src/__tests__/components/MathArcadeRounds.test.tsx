@@ -308,9 +308,9 @@ describe("오락실의 준비, 확정 전이와 이 기기의 효과음", () => 
     expect(world.played.at(-1)).toBe(SOUND_URLS.soft);
   });
 
-  it("블록 켜짐, 터짐, 레벨 오름, 헛입력과 끝에서 해당 소리를 한 번씩 낸다", async () => {
+  it("블록 켜짐과 연쇄 단계마다 소리를 한 번씩 내고 처음 논 판의 최고 점수를 숨긴다", async () => {
     localStorage.setItem(LEARNING_SOUND_KEY, "on");
-    mount("crush", "choice", 5);
+    mount("crush", "choice", 1);
     expect(screen.queryByRole("timer")).toBeNull();
     fireEvent.click(ready());
     await loadSounds();
@@ -320,21 +320,22 @@ describe("오락실의 준비, 확정 전이와 이 기기의 효과음", () => 
       fireEvent.change(field, { target: { value } });
       fireEvent.submit(field.closest("form")!);
     }
-    for (const value of ["16", "16", "3", "7", "63"]) answer(value);
-    expect(world.played).toEqual([
-      SOUND_URLS.correct,
-      SOUND_URLS.correct,
-      SOUND_URLS.correct,
-      SOUND_URLS.correct,
-      sample("flip"),
-    ]);
-    for (const value of ["56", "24", "30", "2", "6", "17", "5"]) answer(value);
-    expect(world.played.at(-1)).toBe(sample("flip"));
-    tick(330);
-    expect(world.played.at(-1)).toBe(sample("streak"));
+    for (const value of ["17", "7", "42", "22", "30", "42", "3"]) answer(value);
+    expect(world.played).toEqual(Array(7).fill(SOUND_URLS.correct));
+    answer("10");
+    const streaks = () =>
+      world.played.filter((cue) => cue === sample("streak"));
+    expect(streaks()).toHaveLength(1);
+    tick(420);
+    expect(screen.getByText("연쇄 2")).toBeVisible();
+    expect(streaks()).toHaveLength(2);
+    expect(
+      world.contexts[0]!.sources.at(-1)!.playbackRate.value,
+    ).toBeGreaterThan(1);
+    tick(420);
     answer("9999999");
     expect(world.played.at(-1)).toBe(SOUND_URLS.soft);
-    tick(167_670);
+    tick(176_000 - 840);
     expect(field).toBeDisabled();
     expect(world.played.at(-1)).toBe(SOUND_URLS.complete);
     tick(650);
@@ -348,5 +349,6 @@ describe("오락실의 준비, 확정 전이와 이 기기의 효과음", () => 
     ).toHaveLength(1);
     fireEvent.click(button("설정 바꾸기"));
     expect(screen.getByRole("radio", { name: "보통" })).toBeChecked();
+    expect(screen.getByText(/같은 색 켜진 블록이 3개 이상/)).toBeVisible();
   });
 });

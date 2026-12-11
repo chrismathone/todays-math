@@ -34,20 +34,23 @@ export function useArcadeRoundSounds() {
   useEffect(() => clearAccent, [clearAccent, status]);
 
   const cue = useCallback(
-    (name: LearningSoundCue, event: string) => {
+    (name: LearningSoundCue, event: string, semitones?: number) => {
       clearAccent();
-      play(name, `${id}:${event}`);
+      const key = `${id}:${event}`;
+      if (semitones === undefined) play(name, key);
+      else play(name, key, semitones);
     },
     [clearAccent, id, play],
   );
   const streakAccent = useCallback(
-    (event: string) => {
+    (event: string, semitones?: number) => {
       clearAccent();
-      if (status === "ready")
-        accent.current = window.setTimeout(
-          () => cue("arcade-streak", `${event}:streak`),
-          330,
-        );
+      if (status !== "ready") return;
+      const playAccent = () =>
+        cue("arcade-streak", `${event}:streak`, semitones);
+      if (semitones === undefined)
+        accent.current = window.setTimeout(playAccent, 330);
+      else playAccent();
     },
     [clearAccent, cue, status],
   );

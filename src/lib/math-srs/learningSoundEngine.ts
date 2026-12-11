@@ -60,7 +60,7 @@ export type LearningSoundEngine = {
   /** 사용자 조작. 준비돼 있으면 `correct` 를 한 번 낸다 — 아니면 버린다. */
   preview(): void;
   /** 확정된 전이에서 부른다. 같은 `eventKey` 는 다시 내지 않는다(직전 하나만 기억). */
-  play(cue: LearningSoundCue, eventKey: string): void;
+  play(cue: LearningSoundCue, eventKey: string, semitones?: number): void;
   /** 학생이 바뀌면 울리던 소리 · 받던 음원 · 직전 키를 버린다. 기기 설정은 그대로다. */
   resetStudent(studentId: string | null): void;
   /** 다른 탭의 `storage` 사건 */
@@ -324,7 +324,7 @@ export function createLearningSoundEngine({
     if (!buffers && !loading && !failure) load(context);
   }
 
-  function emit(cue: LearningSoundCue) {
+  function emit(cue: LearningSoundCue, semitones?: number) {
     restore();
     if (!enabled || host.hidden()) return;
     const buffer = buffers?.get(cue);
@@ -334,6 +334,8 @@ export function createLearningSoundEngine({
       const node = context.createBufferSource();
       source = node;
       node.buffer = buffer;
+      if (semitones !== undefined)
+        node.playbackRate.value = 2 ** (semitones / 12);
       node.connect(output);
       node.onended = () => {
         // 다 울렸다 — 멈출 것은 없고 자리만 비운다.
@@ -398,11 +400,13 @@ export function createLearningSoundEngine({
       arm(true);
       emit("correct");
     }),
-    play: method((cue: LearningSoundCue, eventKey: string) => {
-      if (eventKey === lastKey) return;
-      lastKey = eventKey;
-      emit(cue);
-    }),
+    play: method(
+      (cue: LearningSoundCue, eventKey: string, semitones?: number) => {
+        if (eventKey === lastKey) return;
+        lastKey = eventKey;
+        emit(cue, semitones);
+      },
+    ),
     resetStudent: method((studentId: string | null) => {
       const next = studentId ?? null;
       if (next === student) return;

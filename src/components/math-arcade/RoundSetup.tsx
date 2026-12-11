@@ -37,6 +37,7 @@ export function restoreRoundSetupSelection(
 
 export function RoundSetup({
   title,
+  description,
   crumb,
   groups,
   storageKey,
@@ -46,6 +47,7 @@ export function RoundSetup({
   onStart,
 }: {
   title: string;
+  description?: string;
   crumb: string;
   groups: readonly RoundSetupGroup[];
   storageKey: string;
@@ -94,6 +96,7 @@ export function RoundSetup({
           </h1>
         </div>
         <div className={s.setupBody}>
+          {description && <p className={s.setupDescription}>{description}</p>}
           {groups.map(({ key, label, options }) => (
             <fieldset key={key} className={s.setupGroup}>
               <legend>{label}</legend>

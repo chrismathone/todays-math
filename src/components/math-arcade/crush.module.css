@@ -160,6 +160,10 @@
   isolation: isolate;
   background: var(--tile-art) center / 100% 100% no-repeat;
   color: #202138;
+  animation-duration: 310ms, 180ms, 125ms;
+  animation-timing-function:
+    cubic-bezier(0.45, 0.12, 0.88, 0.65), ease-out, ease-out;
+  animation-fill-mode: both, none, both;
   transition: inset-block-end 210ms cubic-bezier(0.42, 0, 0.8, 0.65);
 }
 
@@ -179,14 +183,29 @@
   --tile-art: url("../../../public/images/arcade/crush-block-blue.webp");
 }
 
-.tile[data-lit="true"]::after {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: url("../../../public/images/arcade/crush-glow.webp") center / 100%
-    100% no-repeat;
-  content: "";
-  pointer-events: none;
+.tile[data-color="red"][data-lit="true"] {
+  --tile-art: url("../../../public/images/arcade/crush-block-red-lit.webp");
+  --tile-light: #ff5b75;
+}
+
+.tile[data-color="yellow"][data-lit="true"] {
+  --tile-art: url("../../../public/images/arcade/crush-block-yellow-lit.webp");
+  --tile-light: #ffd457;
+}
+
+.tile[data-color="green"][data-lit="true"] {
+  --tile-art: url("../../../public/images/arcade/crush-block-green-lit.webp");
+  --tile-light: #5bee9a;
+}
+
+.tile[data-color="blue"][data-lit="true"] {
+  --tile-art: url("../../../public/images/arcade/crush-block-blue-lit.webp");
+  --tile-light: #60bfff;
+}
+
+.tile[data-lit="true"] {
+  z-index: 1;
+  filter: drop-shadow(0 0 3px var(--tile-light));
 }
 
 .equation {
@@ -205,8 +224,32 @@
   }
 }
 
-.tile[data-dropped="true"] {
-  animation: settle 310ms cubic-bezier(0.45, 0.12, 0.88, 0.65) both;
+.tile:where([data-dropped="true"]) {
+  animation-name: settle, none, none;
+}
+
+.tile:where([data-lit="true"]) {
+  animation-name: none, light-on, none;
+}
+
+.tile:where([data-dropped="true"][data-lit="true"]) {
+  animation-name: settle, light-on, none;
+}
+
+.tile:where([data-bursting="true"]) {
+  animation-name: none, light-on, dissolve;
+}
+
+@keyframes light-on {
+  50% {
+    scale: 1.06;
+  }
+}
+
+@keyframes dissolve {
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes settle {
@@ -226,8 +269,8 @@
 .burst {
   z-index: 2;
   background: url("../../../public/images/arcade/crush-burst.webp") center /
-    contain no-repeat;
-  animation: pop 450ms ease-out both;
+    auto 115% no-repeat;
+  animation: pop 420ms ease-out both;
 }
 
 @keyframes pop {
@@ -235,13 +278,32 @@
     opacity: 0;
     transform: scale(0.55);
   }
-  24% {
+  24%,
+  42% {
     opacity: 1;
   }
   100% {
     opacity: 0;
     transform: scale(1.7);
   }
+}
+
+.chain {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: 8px;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 3px 12px;
+  border: 1px solid #ffda8d;
+  border-radius: 7px;
+  background: #49242c;
+  color: #fff4b8;
+  font-size: 17px;
+  font-weight: 850;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .console {

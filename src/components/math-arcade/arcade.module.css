@@ -463,6 +463,9 @@ button.soundToggle[aria-pressed="true"]:hover {
   line-height: 1.35;
   word-break: keep-all;
 }
+p.setupDescription {
+  margin: 0;
+}
 .setupStatus {
   min-height: 16px;
   margin: 0;
@@ -1522,11 +1525,15 @@ button.start {
   color: var(--learn-muted, #596c86);
   font-size: 13px;
 }
-.allRight {
+.allRight,
+.crushEndReason {
   margin: 12px 2px 0;
   color: var(--learn-done, #1d7550);
   font-size: 13px;
   font-weight: 700;
+}
+.crushEndReason[data-reason="overflow"] {
+  color: var(--learn-muted, #596c86);
 }
 .endActions {
   display: grid;
