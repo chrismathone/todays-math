@@ -244,7 +244,11 @@ export function BoardGame({
         data-arcade-rect="frame"
         data-open={question ? "true" : "false"}
       >
-        <div className={g.boardPanel} data-arcade-rect="board">
+        <div
+          className={g.boardPanel}
+          data-arcade-rect="board"
+          data-board-size={state.size}
+        >
           <div className={g.tiles}>
             <ol
               ref={tileGrid}

@@ -124,10 +124,20 @@
   grid-template-rows: repeat(var(--board-size), minmax(50px, 1fr));
   height: 100%;
   min-height: 0;
-  gap: var(--tile-gap);
+  gap: var(--tile-gap) var(--tile-column-gap, var(--tile-gap));
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.tileGrid[data-board-size="5"] {
+  --tile-frame-content: "";
+  --tile-background: none;
+  --tile-frame-inline: 10px;
+  --tile-frame-block: 9px;
+  --tile-face-padding-block: 2px;
+  --tile-badge-size: 14px;
+  --tile-head-inset: -3px 1px auto;
+  --tile-head-font-size: 9px;
 }
 .tile {
   --tile-art: var(--tile-back);
@@ -140,11 +150,25 @@
   padding: 0;
   border: 2px solid transparent;
   border-radius: 9px;
-  background: var(--tile-art) center / 100% 100% no-repeat;
+  background: var(
+    --tile-background,
+    var(--tile-picture, var(--tile-art)) center / 100% 100% no-repeat
+  );
   color: #133352;
   filter: drop-shadow(0 3px 1px #140f2988);
   font: inherit;
   text-align: center;
+}
+.tile::before {
+  /* On dense boards, stretch the artwork's center independently of its edges. */
+  content: var(--tile-frame-content, none);
+  position: absolute;
+  inset: 0;
+  border-style: solid;
+  border-width: var(--tile-frame-block) var(--tile-frame-inline);
+  border-color: transparent;
+  border-image: var(--tile-picture, var(--tile-art)) 64 65 fill;
+  pointer-events: none;
 }
 button.tile {
   cursor: pointer;
@@ -207,15 +231,15 @@ button.tile:not(:disabled):hover {
 }
 @keyframes tileTurn {
   0% {
-    background-image: var(--tile-back);
+    --tile-picture: var(--tile-back);
     transform: perspective(380px) rotateY(0);
   }
   45% {
-    background-image: var(--tile-back);
+    --tile-picture: var(--tile-back);
     transform: perspective(380px) rotateY(89deg);
   }
   46% {
-    background-image: var(--tile-art);
+    --tile-picture: var(--tile-art);
     transform: perspective(380px) rotateY(-89deg);
   }
   100% {
@@ -224,23 +248,23 @@ button.tile:not(:disabled):hover {
 }
 .tileHead {
   position: absolute;
-  inset: -2px 2px auto;
+  inset: var(--tile-head-inset, -2px 2px auto);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1px;
   min-width: 0;
-  font-size: 10px;
+  font-size: var(--tile-head-font-size, 10px);
   font-weight: 850;
   pointer-events: none;
 }
 .tileNumber,
 .tileHead svg {
   display: grid;
-  flex: 0 0 19px;
+  flex: 0 0 var(--tile-badge-size, 19px);
   place-items: center;
-  width: 19px;
-  height: 19px;
+  width: var(--tile-badge-size, 19px);
+  height: var(--tile-badge-size, 19px);
   border: 1px solid #e6dbb6;
   border-radius: 50%;
   background: #283856;
@@ -261,7 +285,10 @@ button.tile:not(:disabled):hover {
 .tileFace {
   /* Inside x=65–383 and y=64–228 on the 448×292 tile-back.webp. */
   position: absolute;
-  inset: 22% calc(14.75% + 2px);
+  inset: calc(
+      var(--tile-frame-block, 22%) + var(--tile-face-padding-block, 0px)
+    )
+    calc(var(--tile-frame-inline, 14.75%) + 2px);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
@@ -271,7 +298,7 @@ button.tile:not(:disabled):hover {
 .tileName {
   inline-size: 100%;
   font-size: clamp(
-    8px,
+    10px,
     min(27cqi, 29cqb, 100cqi / var(--tile-word-width)),
     15px
   );
@@ -366,6 +393,24 @@ button.tile:not(:disabled):hover {
   .boardLayout[data-open="true"] .boardPanel,
   .boardLayout[data-open="false"] .question {
     visibility: hidden;
+  }
+
+  .boardPanel:is([data-board-size="4"], [data-board-size="5"]) {
+    padding-inline: 3px;
+  }
+  .boardPanel:is([data-board-size="4"], [data-board-size="5"]) .tiles {
+    padding-inline: 3px;
+  }
+  .tileGrid:is([data-board-size="4"], [data-board-size="5"]) {
+    --tile-column-gap: 4px;
+    --tile-frame-content: "";
+    --tile-background: none;
+    --tile-frame-inline: 6px;
+    --tile-frame-block: 11px;
+    --tile-face-padding-block: 2px;
+    --tile-badge-size: 14px;
+    --tile-head-inset: -3px 1px auto;
+    --tile-head-font-size: 9px;
   }
 }
 
