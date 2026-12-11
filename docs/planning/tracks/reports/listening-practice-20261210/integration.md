@@ -109,52 +109,66 @@
   - **오류 275 는 모두 이 통합이 건드리지 않은 파일 21개**에 있다. `docs/planning/tracks/reports/concept-student-clear-20261006/**` 의 일회용 `.ts` 들이고, main 에 이미 있던 것이다.
   - 이 통합이 바꾼 코드 파일 188개만 ESLint 로 따로 돌리면 오류 0 · 경고 1 이다. 경고는 `lint-staged.config.mjs` 의 `import/no-anonymous-default-export` 다.
 
-## 3. 운영 영향 — 이 판을 main 에 올려 배포했는데 공유 DB 에 연습 표가 없으면
+## 3. 운영 영향 — 연습 전용 스위치 `ENGLISH_LISTENING_PRACTICE` 기준
 
-### 3.1 보이는 것
+통합 1단계 뒤 리드 지시로 연습 전용 스위치를 두었다(커밋은 §5). 표 적용이 원장님 승인 대기라, **이 판을 main 에 올려 배포해도
+스위치를 켜기 전에는 연습이 아무 데도 보이지 않게** 하려는 것이다.
 
-**교사**(영어 «영어 듣기» 메뉴 `/#english-listening`)
+### 3.1 스위치
 
-- 탭 줄에 새 탭 **«듣기평가 연습»** 이 늘 보인다. 기존 «듣기 자료 · 만들기 · 과제와 결과» 다음이다.
-- 그 탭을 처음 열면 반 목록 · 숙제 목록 · 미리 듣기 세트 목록을 읽는다(`PracticeTeacher.tsx`).
-  - 숙제 · 세트 표가 없으니 연습 API 가 503 `UNAVAILABLE` 이다.
-  - 탭 위에 빨간 알림 한 줄이 뜬다: «듣기평가 연습을 아직 쓸 수 없습니다. 잠시 뒤 다시 시도해 주세요.»(`practiceErrorText`)
-  - 숙제 목록은 빈다. «회차» 탭은 세트가 없어 모든 회차가 «준비 중»이다.
-  - 숙제 만들기 · 한마디 저장 · 검사표 · A4 도 같은 503 알림이다.
-- 기존 세 탭(자료 · 만들기 · 과제)은 영향이 없다. 표가 다르다.
+- 서버 환경 변수 `ENGLISH_LISTENING_PRACTICE`. **값이 없으면 꺼짐**, 글자 그대로 `on` 이면 켜짐이다.
+  - 그 밖의 값은 모두 꺼짐이다(`ON` · `On` · 앞뒤 공백 · `true` · `1` · `yes` · `off` · 오타 — 시험이 잰다).
+- 읽는 곳은 한 함수다: `src/lib/listeningPilot.ts` 의 `listeningPracticeEnabled()`. 이름 상수는 `LISTENING_PRACTICE_ENV`.
+- 서비스 전체 스위치 `ENGLISH_LISTENING_ENABLED=false`(`listeningServiceEnabled`)는 지금처럼 따로 위에서 다 막는다.
+  - 두 스위치는 겹치지 않는다. 연습이 열리려면 서비스가 켜져 있고(기본) 연습이 `on` 이어야 한다.
+- 개발 화면 `/dev/listening-practice` · `/dev/listening-practice-teacher` 는 스위치를 읽지 않는다. 운영 API 를 쓰지 않으므로 그대로 돈다.
+
+### 3.2 꺼져 있을 때(기본) — 표가 없어도 보이는 것이 없다
+
+**교사**(«영어 듣기» 메뉴 `/#english-listening`)
+
+- 탭 줄은 «듣기 자료 · 만들기 · 과제와 결과» 셋뿐이다. «듣기평가 연습» 탭이 없다.
+- 탭이 없으니 그 부품(`PracticeTeacher`)도 그리지 않는다. 연습 API 를 한 번도 부르지 않는다.
+- 이어 주는 길: `WorkspacePage`(서버)가 `listeningPracticeEnabled()` 를 읽어 `UnifiedWorkspace` 에 넘기고, 그것이 `ListeningStudio` 의 `practice` 로 간다. 부품의 기본값은 꺼짐이다.
 
 **학생**
 
-- `/learn/english-listening`(과제 목록) 맨 위에 카드 **«듣기평가 연습 — 회차 연습 · 실전처럼 · 듣기 숙제 [열기]»** 가 늘 보인다.
-- 그 카드는 `/learn/english-listening/practice` 로 간다.
-  - 화면 머리 «듣기평가 연습» 아래에 알림 한 줄이 뜬다: «듣기평가 연습을 아직 쓸 수 없습니다.»(`practiceErrorLine` · 코드 `UNAVAILABLE`)
-  - 회차 목록은 그려지지 않는다.
+- `/learn/english-listening`(과제 목록)에 «듣기평가 연습» 입구 카드가 없다. 페이지(서버)가 스위치를 읽어 `ListeningAssignments` 의 `practice` 로 넘긴다.
+- `/learn/english-listening/practice` 주소로 바로 와도 404(`notFound()`)다.
 - 학생의 첫 화면 `/learn`(수학 탐험)은 바뀌지 않았다.
-- 신호 기록기는 503 을 «한 번 다시 보내기 → 버림»으로 넘긴다. 화면은 멈추지 않는다. 다만 표가 없으면 판이 생기지 않아 보낼 일도 없다.
 
-**오류 기록**
+**API** — 연습 라우트 넷 전부
 
-- 연습 라우트는 `withErrorLog` 로 감싸여 있다. 그래서 503 한 번마다 `error_log` 에 `api-error` 한 줄이 남는다.
-- 교사가 탭을 열 때 두 줄(숙제 · 미리 듣기)이 남는다. 학생이 화면을 열 때 한두 줄(`sets` · `records`)이 남는다.
-- 표를 깔기 전까지 쌓인다.
+- 넷은 교사 연습(숙제 · 검사표 · A4 · 한마디 · 그날 기록 · 신호 읽기), 교사 미리 듣기, 학생 연습(판 · 실전 · 숙제 · 신호 받기), 학생 음원 · 그림이다.
+- 처리기의 첫 줄에서 404 로 끝난다. 본문은 기존 «없음» 꼴 `{ error: { code: "NOT_FOUND", message: "듣기평가 연습을 찾을 수 없습니다." } }` 이다.
+  - 로그인(`auth` · `requireStudent`) 전이다.
+  - 연습 모듈(`http` · `runtime.server` · `mediaHttp` · `media.server`)을 불러오기 전이다. 그러니 DB 에 닿지 않는다.
+- **`error_log` 에 남지 않는다.**
+  - 라우트 틀 `withErrorLog` 에 `unlogged` 선택을 더했다. 라우트가 `{ unlogged: isPracticeOffResponse }` 로 «스위치가 꺼져 낸 그 응답 객체»만 가린다.
+  - 같은 라우트의 다른 거절(401 · 403 · 409 · 503 …)은 여느 때처럼 남는다.
+- 라우트 목록은 시험이 손 목록 없이 센다(`listeningPracticeSwitch.test.ts`). `src/app/api/**/route.ts` 가운데 연습 모듈을 부르는 파일이 전부다.
+  - 새 연습 라우트가 스위치나 `unlogged` 를 빠뜨리면 그 시험이 운다.
+  - 변이 둘(스위치 줄 뺌 · `unlogged` 뺌)이 둘 다 잡혔다.
 
-**음원 · 그림**
+### 3.3 켜져 있을 때 — 표가 없으면(차례를 어기면)
 
-- 표가 있어도 비공개 Storage 설정이 없으면 매체 라우트(`media/…` · `preview/…`)가 503 이다(`media.ts`).
+- 교사 탭 · 학생 카드가 보인다. 연습 API 는 표가 없어 503 `UNAVAILABLE` 이다.
+  - 교사 화면: «듣기평가 연습을 아직 쓸 수 없습니다. 잠시 뒤 다시 시도해 주세요.»
+  - 학생 화면: «듣기평가 연습을 아직 쓸 수 없습니다.»
+- 503 한 번마다 `error_log` 에 `api-error` 한 줄이 남는다.
+- 그래서 **스위치는 표 셋 · 세트 싣기 뒤에 켠다**(3.5).
+- 음원 · 그림은 표가 있어도 비공개 Storage 설정이 없으면 503 이다(`media.ts`).
 
-### 3.2 연습만 가리는 스위치는 없다
+### 3.4 다른 스위치와의 관계
 
-| 스위치 | 무엇을 하나 | 연습만 가리나 |
-|---|---|---|
-| `ENGLISH_LISTENING_ENABLED=false`(`src/lib/listeningPilot.ts`) | 영어 듣기 **전체**를 끈다. 연습 API 는 404 다 | 아니다. 기존 듣기 자료 · 과제도 같이 꺼진다 |
-| 계정 · 지점 메뉴 `english-listening` | 영어 듣기 메뉴를 사람 · 지점마다 켜고 끈다 | 아니다. 같은 메뉴라 연습만 끌 수 없다 |
-| `ENGLISH_LISTENING_NATIONAL_IMPORT=on` | 세트 목록에 **원본** 세트를 넣을지 정한다. 꺼져 있으면 변형만 든다 | 아니다. 세트 범위의 스위치다 |
+| 스위치 | 무엇을 하나 |
+|---|---|
+| `ENGLISH_LISTENING_ENABLED=false` | 영어 듣기 **전체**를 끈다(기존 자료 · 과제 포함). 연습도 같이 닫힌다 |
+| 계정 · 지점 메뉴 `english-listening` | 영어 듣기 메뉴를 사람 · 지점마다 켜고 끈다. 메뉴가 없으면 연습 탭 · 카드도 닿지 않는다 |
+| **`ENGLISH_LISTENING_PRACTICE=on`**(새것) | 연습만 연다. 기본 꺼짐 |
+| `ENGLISH_LISTENING_NATIONAL_IMPORT=on` | 세트 목록에 **원본** 세트를 넣을지 정한다. 꺼져 있으면 변형만 든다 |
 
-- 교사 탭 «듣기평가 연습»과 학생 카드는 코드에 박혀 있다. 감추는 손잡이가 없다.
-- 그래서 표보다 코드가 먼저 나가면 3.1 의 알림이 그대로 보인다.
-- 가리려면 새 스위치(예: 연습 전용 환경 변수 하나로 탭 · 카드 · API 를 같이 끔)가 필요하다. 이번 범위가 아니라 만들지 않았다.
-
-### 3.3 표 초안과 적용 순서
+### 3.5 표 초안과 켜는 차례 — 표 셋 → 세트 싣기 → 스위치 on
 
 초안은 셋, 표는 열이다. 🔴 모두 미적용 초안이고, `schema.prisma` 에 모델이 없다.
 
@@ -168,17 +182,21 @@
   - ① 의 머리말: «이 파일을 먼저, 그다음 `listening-practice-tables.sql`». ①과 ② 사이에 FK 는 없다.
   - ③ 의 머리말: «연습 표 초안을 먼저 적용한 뒤». ③은 `english_listening_practice_run` · `_exam` 을 가리킨다.
 - 셋 모두 RLS 를 켜고 PUBLIC 권한을 걷는다. 시험(5-e)이 지킨다.
-- **DB 먼저 · 코드 나중**: 셋을 적용하고, 그때 `schema.prisma` 의 `@@map` 모델과 `prisma/migrations/` 폴더를 같이 만든다(초안 머리말의 관례). 그 뒤에 코드를 배포한다.
-- 세트가 보이려면 싣기 도구를 한 번 더 돌려야 한다: `scripts/listening-practice/load-practice-sets.mts --apply`.
-  - 지금 통과하는 폴더는 14다(원본 8 · 변형 6 — `store.md` §17.4 계획 실측).
-  - 원본은 `ENGLISH_LISTENING_NATIONAL_IMPORT=on` 일 때만 목록에 든다.
-- 적용 · 싣기는 원장님 승인 뒤 리드가 한다. 이 갈래는 하지 않았다.
+- 스위치가 꺼진 채로는 **코드를 먼저 main 에 올려 배포해도 된다**(3.2 — 보이는 것 · 기록되는 것이 없다).
+- **켜는 차례**:
+  1. **표 셋** — ① → ② → ③ 차례로 적용한다. 그때 `schema.prisma` 의 `@@map` 모델과 `prisma/migrations/` 폴더를 같이 만든다(초안 머리말의 관례).
+  2. **세트 싣기** — `scripts/listening-practice/load-practice-sets.mts --apply`.
+     - 지금 통과하는 폴더는 14다(원본 8 · 변형 6 — `store.md` §17.4 계획 실측).
+     - 원본은 `ENGLISH_LISTENING_NATIONAL_IMPORT=on` 일 때만 목록에 든다.
+     - 음원 · 그림을 내려면 비공개 Storage 설정이 있어야 한다.
+  3. **스위치 on** — 운영 환경 변수 `ENGLISH_LISTENING_PRACTICE=on` 을 넣고 다시 배포한다.
+- 되돌리기: 변수를 지우거나(또는 `on` 이 아닌 값) 다시 배포하면 탭 · 카드 · API 가 다시 닫힌다. 표 · 기록은 그대로 남는다.
+- 적용 · 싣기 · 켜기는 원장님 승인 뒤 리드가 한다. 이 갈래는 하지 않았다.
 
 ## 4. 남은 것
 
-1. **main 병합 · 배포**는 리드 몫이다. 3.3 의 차례(DB 셋 → 싣기 → 코드)를 지킨다.
-   - 표 없이 코드만 나가면 3.1 의 알림이 교사 탭 · 학생 카드 뒤에 보인다.
-   - 미리 가리려면 연습 전용 스위치를 따로 만든다(3.2).
+1. **main 병합 · 배포**는 리드 몫이다. 스위치가 꺼진 채(기본)라면 표보다 먼저 올려도 된다. 켜는 차례는 3.5(표 셋 → 세트 싣기 → `ENGLISH_LISTENING_PRACTICE=on`)다.
+   - `listen-ui-s` 에 개발 화면 «단계 바로 가기»가 지어지는 중이다. 그 가지는 나중에 한 번 더 합친다.
 2. **2단계** — `listen-core` · `listen-core-rev` · `listen-core-rev2`(원본 세트)는 검토가 끝나면 이 가지에 이어 합친다.
    - `listeningOriginal*` 시험은 그때 묶음에 넣는다.
    - 신호 지문 시험은 연습 갈래의 `dictation.ts` · `exam.ts` 가 바뀌면 운다. `signals.md` §7 ⑤ 를 따른다.
@@ -186,3 +204,20 @@
 4. **실기기 대기** — 학생 화면 검토의 S3 · S4 · S5 · S8 · F2-1 · F2-2 · S2-2(`student-ui-review.md` §3-4) 그대로다.
 5. **린트 오류 275** — main 에 이미 있던 `concept-student-clear-20261006` 의 일회용 스크립트들이다. 이 통합과 무관하다. 고치지 않았다.
 6. **변형 도구 검토의 남은 지적** — `variants-tool-fix-review.md` 의 2F1 ~ 2F4 · 2S 가운데 «작성자»로 남긴 것은 이 통합에서 손대지 않았다.
+
+## 5. 연습 전용 스위치(통합 뒤 · 리드 지시 2026-12-11)
+
+- 바꾼 곳:
+  - `src/lib/listeningPilot.ts` — `LISTENING_PRACTICE_ENV` · `listeningPracticeEnabled()` · `practiceOffResponse()` · `isPracticeOffResponse()`.
+  - `src/lib/errorLog/withErrorLog.ts` — 선택 `unlogged`. 응답 하나만 가린다(3.2).
+  - 연습 라우트 넷 — 첫 줄 스위치 · `{ unlogged: isPracticeOffResponse }`.
+  - `WorkspacePage` → `UnifiedWorkspace` → `ListeningStudio`(`practice`).
+  - `/learn/english-listening` → `ListeningAssignments`(`practice`).
+  - `/learn/english-listening/practice` — 꺼짐이면 `notFound()`.
+- 시험(RED 먼저 — 새 시험 34개가 빨강, 화면 7개가 빨강):
+  - `listeningPracticeSwitch.test.ts` — 값 열두 가지 · 라우트 전수. 꺼짐 · 이상한 값마다 내보낸 방법 전부 404 · 로그인 · 연습 모듈 · `error_log` 0. 켜짐은 로그인 관문에 닿는다(401 · 기록 1).
+  - `listeningPracticeSwitchScreens.test.tsx` — 교사 탭 · 학생 카드 · 두 학생 페이지가 서버 스위치를 따른다.
+  - 기존 `listeningAssignmentsPracticeEntry` 는 `practice` 를 켜고 그린다.
+- 결과:
+  - 관련 66파일 **1,206개 통과**(`--maxWorkers=2` — 연습 전부 · 화면 · 전수 가드 · `withErrorLog` · `errorLogRouteCoverage` · `UnifiedWorkspace.access` · `englishListeningStudio`).
+  - `npm run type-check` 0 · `npm run lint:affordance` 0 · 바꾼 파일 ESLint 0 · prettier 깨끗.

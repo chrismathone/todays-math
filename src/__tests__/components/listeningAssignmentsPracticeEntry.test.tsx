@@ -21,7 +21,8 @@ describe("영어듣기 첫 화면의 듣기평가 연습 입구", () => {
       "fetch",
       vi.fn(() => new Promise(() => {})),
     );
-    render(<ListeningAssignments />);
+    // 연습 스위치가 켜진 때(서버가 `practice` 를 내려준다 — 꺼짐은 listeningPracticeSwitchScreens.test.tsx)
+    render(<ListeningAssignments practice />);
     const entry = screen.getByRole("list", { name: "듣기평가 연습" });
     expect(
       within(entry).getByRole("heading", { name: "듣기평가 연습" }),

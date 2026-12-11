@@ -4,11 +4,18 @@
  */
 import { auth } from "@/lib/auth";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
+import {
+  isPracticeOffResponse,
+  listeningPracticeEnabled,
+  practiceOffResponse,
+} from "@/lib/listeningPilot";
 
 export const runtime = "nodejs";
 type Context = { params: Promise<{ path?: string[] }> };
 
 async function handle(request: Request, context: Context) {
+  // 연습 전용 스위치(`ENGLISH_LISTENING_PRACTICE` — 값이 없으면 꺼짐) — 로그인 · DB 전에 404 · error_log 없음
+  if (!listeningPracticeEnabled()) return practiceOffResponse();
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId)
@@ -31,12 +38,15 @@ async function handle(request: Request, context: Context) {
 export const GET = withErrorLog(
   "/api/english/listening/practice/[[...path]]",
   handle,
+  { unlogged: isPracticeOffResponse },
 );
 export const POST = withErrorLog(
   "/api/english/listening/practice/[[...path]]",
   handle,
+  { unlogged: isPracticeOffResponse },
 );
 export const PUT = withErrorLog(
   "/api/english/listening/practice/[[...path]]",
   handle,
+  { unlogged: isPracticeOffResponse },
 );

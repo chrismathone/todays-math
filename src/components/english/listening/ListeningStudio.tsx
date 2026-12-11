@@ -39,8 +39,11 @@ export default function ListeningStudio({
   active = true,
   openSetRequest,
   onSetOpened,
+  practice = false,
 }: {
   active?: boolean;
+  /** 듣기평가 연습 탭을 보일까 — 서버 스위치 `ENGLISH_LISTENING_PRACTICE`(`listeningPracticeEnabled`)가 정한다 · 기본은 꺼짐 */
+  practice?: boolean;
   openSetRequest?: { id: string; version: number };
   onSetOpened?: (version: number) => void;
 }) {
@@ -381,21 +384,23 @@ export default function ListeningStudio({
               ["assignments", "과제와 결과"],
               ["practice", "듣기평가 연습"],
             ] as const
-          ).map(([key, label]) => (
-            <button
-              type="button"
-              key={key}
-              className={tabs.tab}
-              aria-pressed={area === key}
-              disabled={busy}
-              onClick={() => {
-                if (key === "create" && !draft) beginEdit(null);
-                else setArea(key);
-              }}
-            >
-              {label}
-            </button>
-          ))}
+          )
+            .filter(([key]) => key !== "practice" || practice)
+            .map(([key, label]) => (
+              <button
+                type="button"
+                key={key}
+                className={tabs.tab}
+                aria-pressed={area === key}
+                disabled={busy}
+                onClick={() => {
+                  if (key === "create" && !draft) beginEdit(null);
+                  else setArea(key);
+                }}
+              >
+                {label}
+              </button>
+            ))}
         </nav>
         {pending ? (
           <div role="status" className={s.notice}>
@@ -581,12 +586,14 @@ export default function ListeningStudio({
           onDirtyChange={setAssignmentDirty}
         />
       </div>
-      <div hidden={area !== "practice"}>
-        <PracticeTeacher
-          source={practiceSource}
-          active={active && area === "practice"}
-        />
-      </div>
+      {practice ? (
+        <div hidden={area !== "practice"}>
+          <PracticeTeacher
+            source={practiceSource}
+            active={active && area === "practice"}
+          />
+        </div>
+      ) : null}
     </section>
   );
 }

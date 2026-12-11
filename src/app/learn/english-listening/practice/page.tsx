@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { ListeningPracticePage } from "@/components/learn/english-listening/practice/ListeningPracticePage";
 import { getStudentSession } from "@/lib/learn/studentRequest";
+import { listeningPracticeEnabled } from "@/lib/listeningPilot";
 
 export const metadata: Metadata = { title: "듣기평가 연습 · 오늘 영어" };
 
@@ -10,6 +12,8 @@ export const metadata: Metadata = { title: "듣기평가 연습 · 오늘 영어
  * 학생 번호는 이 기기의 «열린 실전» 표지를 학생마다 두는 데만 쓴다(2차 검토 S2-4 — 학원 공용 PC).
  */
 export default async function Page() {
+  // 연습 전용 스위치(`ENGLISH_LISTENING_PRACTICE` — 값이 없으면 꺼짐)가 꺼져 있으면 이 주소는 없다
+  if (!listeningPracticeEnabled()) notFound();
   const student = await getStudentSession();
   return <ListeningPracticePage owner={student?.studentId} />;
 }

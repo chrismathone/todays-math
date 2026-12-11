@@ -488,6 +488,7 @@ export default function UnifiedWorkspace({
   currentUser,
   allowedMenus,
   fadingGate = "off",
+  listeningPractice = false,
   examReportTestId,
 }: {
   initialData: BankData;
@@ -496,6 +497,8 @@ export default function UnifiedWorkspace({
   currentUser?: WorkspaceIdentity;
   allowedMenus?: WorkspaceMenu[];
   fadingGate?: FadingGate;
+  /** 듣기평가 연습 탭 — 서버 스위치 `ENGLISH_LISTENING_PRACTICE`(기본 꺼짐) */
+  listeningPractice?: boolean;
   examReportTestId?: string;
 }) {
   const access = useWorkspaceAccess(currentUser, allowedMenus, storageScope);
@@ -509,6 +512,7 @@ export default function UnifiedWorkspace({
         currentUser={access.currentUser}
         allowedMenus={access.allowedMenus}
         fadingGate={fadingGate}
+        listeningPractice={listeningPractice}
         examReportTestId={examReportTestId}
       />
     </DevAiProvider>
@@ -521,6 +525,7 @@ function UnifiedWorkspaceContent({
   currentUser,
   allowedMenus,
   fadingGate,
+  listeningPractice,
   examReportTestId,
 }: {
   initialData: BankData;
@@ -529,6 +534,7 @@ function UnifiedWorkspaceContent({
   currentUser?: WorkspaceIdentity;
   allowedMenus: WorkspaceMenu[];
   fadingGate: FadingGate;
+  listeningPractice: boolean;
   examReportTestId?: string;
 }) {
   const router = useRouter();
@@ -2763,6 +2769,7 @@ function UnifiedWorkspaceContent({
                   >
                     <ListeningStudio
                       active={view === "english-listening"}
+                      practice={listeningPractice}
                       openSetRequest={openListening}
                       onSetOpened={(version) =>
                         setOpenListening((current) =>
