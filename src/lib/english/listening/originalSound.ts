@@ -10,8 +10,10 @@
  *  - 소리 높이 — 40ms 창(10ms 걸음 · −35dB 넘는 창만)의 정규 자기상관 최고점(50 ~ 1,000Hz)이 0.6 넘으면 유성. 주기가 1kHz 보다
  *    짧으면(가장 이른 봉우리가 범위 끝 이하) 높이를 «잴 수 없음»으로 두고 `aboveRangeShare` 로 센다(7S2). `voicedShare` 는 유성
  *    창의 몫(전체 창 대비), `f0Hz` 는 유성 창 높이의 중앙값, `f0SpreadSt` 는 높이의 사분위 범위(반음).
- *    말소리는 높이가 70 ~ 400Hz 에서 오르내린다(24회차 말 덩이 118 ~ 302Hz · 2.5 ~ 13 반음). 차임은 한 높이에 머문다
- *    (1초 이상 덩이만 — 7S1). 중2/2026-1 16 의 2.6초 덩이는 주기가 1kHz 보다 짧은 잦아드는 친 소리다(범위 밖).
+ *    말소리는 높이가 70 ~ 400Hz 에 있다(24회차 말 덩이 118 ~ 302Hz). 높이 범위는 재어 적기만 한다 — 한 높이로 끈 실제 말을 신호음으로
+ *    읽고 아는 신호음은 하나도 가르지 않아 걷었다(8S2). 높이는 50Hz 고역 통과 뒤의 소리로 잰다(직류 · 낮은 소리가 섞인 말 — 8S1).
+ *    중2/2026-1 16 의 2.6초 덩이는 100Hz 아래가 에너지의 91%(0 ~ 50Hz 54% · 50 ~ 100Hz 37% · 1kHz 위 3.5%)인 낮은 소리다 —
+ *    상관이 20ms 안에 0 아래로 잘 안 내려가 유성 창이 거의 없어 잡음이다(8F1 · 범위 밖 몫 0).
  * 🔴 순수 함수 — 음원을 읽지 않는다(표본을 받는다).
  */
 
@@ -31,13 +33,6 @@ export interface ChunkSound {
 export const SPEECH_MIN_VOICED = 0.3;
 /** 크기 변화가 이 아래면 평평한 지속음(신호음)이다. */
 export const SPEECH_MIN_DELTA_DB = 0.3;
-/** 높이의 사분위 범위가 이 아래(반음)면 한 높이에 머무는 소리(신호음)다 — `SPREAD_MIN_LEN_MS` 넘는 덩이에만. */
-export const SPEECH_MIN_SPREAD_ST = 1.5;
-/**
- * 높이 범위 문턱을 거는 덩이 길이 — 짧은 말(«Oh.» 꼴의 한 높이 한 음절)은 범위가 좁다. 문장 안 실제 말 덩이 6,056 가운데 이 문턱이
- * 2.7%(0.5초 아래는 16%)를 말이 아니라 읽었고, 1초 이상에만 걸면 0.5초 아래 놓침이 61 → 17 이다(7차 검토 7S1). 차임 · 벨은 대개 길다.
- */
-export const SPREAD_MIN_LEN_MS = 1_000;
 /** 범위 밖 창이 이 몫 이상이면 주기가 1kHz 보다 짧은 소리(신호음)다. */
 export const SPEECH_MAX_ABOVE_RANGE = 0.5;
 /** 높이 중앙값이 이 위(Hz)면 말소리 높이가 아니다(신호음). */
@@ -59,6 +54,40 @@ const WINDOW = RATE / 25; // 40ms
 const MIN_LAG = RATE / 1_000;
 const MAX_LAG = RATE / 50;
 
+/**
+ * 높이를 재기 전에 이 아래(Hz) 소리를 걷는다(2차 버터워스 고역 통과) — 직류 · 15Hz 같은 낮은 성분이 섞이면 창의 상관이 0 아래로
+ * 안 내려가 말소리 창을 유성에서 뺐다(8차 검토 8S1). 가장 낮은 말 높이(70Hz)는 1.5dB 남짓만 준다. 크기 변화(`deltaDb`)는 원래 소리로 잰다.
+ */
+export const PITCH_HIGHPASS_HZ = 50;
+
+/** 2차 버터워스 고역 통과 — 첫 표본을 앞서 이어진 값으로 보아 덩이 머리에 계단이 생기지 않게. */
+function highpass(samples: Float32Array, cutoffHz: number): Float32Array {
+  const w = (2 * Math.PI * cutoffHz) / RATE;
+  const alpha = Math.sin(w) / Math.SQRT2;
+  const cos = Math.cos(w);
+  const a0 = 1 + alpha;
+  const b0 = (1 + cos) / 2 / a0;
+  const b1 = -(1 + cos) / a0;
+  const a1 = (-2 * cos) / a0;
+  const a2 = (1 - alpha) / a0;
+  const out = new Float32Array(samples.length);
+  const first = samples[0] ?? 0;
+  let x1 = 0;
+  let x2 = 0;
+  let y1 = 0;
+  let y2 = 0;
+  for (let i = 0; i < samples.length; i++) {
+    const x = samples[i] - first;
+    const y = b0 * x + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2;
+    out[i] = y;
+    x2 = x1;
+    x1 = x;
+    y2 = y1;
+    y1 = y;
+  }
+  return out;
+}
+
 const median = (values: readonly number[]) => {
   const sorted = [...values].sort((a, b) => a - b);
   return sorted[sorted.length >> 1];
@@ -66,6 +95,40 @@ const median = (values: readonly number[]) => {
 const decibel = (sum: number, n: number) => 10 * Math.log10(sum / n + 1e-12);
 const round = (value: number, digits: number) =>
   Math.round(value * 10 ** digits) / 10 ** digits;
+
+/**
+ * 창 하나의 정규 자기상관(`rs[i]` = 자리 i+1 표본, 1 ~ 20ms)을 읽는다 — 유성이 아니면 `"unvoiced"`, 주기가 높이 재기 범위(1kHz)보다
+ * 짧으면 `"aboveRange"`, 아니면 주기(표본 수). 🔴 상관이 20ms 안에 한 번도 0 아래로 안 내려가는 창은 유성이 아니다 — 고역 통과 뒤에도
+ * 그런 창은 50Hz 아래 소리뿐이다(8차 검토 8S1 · 이 갈래를 시험이 지킨다).
+ */
+export function readWindow(
+  rs: readonly number[],
+): "unvoiced" | "aboveRange" | number {
+  const best = Math.max(...rs.slice(MIN_LAG - 1));
+  // 주기의 배수(두 배 · 세 배 늦은 자리)도 상관이 거의 같다 — 최고점의 95% 에 닿는 가장 이른 봉우리를 주기로(옥타브 아래로 떨어지지 않게).
+  // 봉우리는 상관이 처음 0 아래로 내려간 뒤부터 찾는다(짧은 자리의 상관은 소리가 매끄러워 늘 높다).
+  const dip = rs.findIndex((r) => r <= 0);
+  const k = rs.findIndex(
+    (r, i) =>
+      dip >= 0 &&
+      i > dip &&
+      r >= best * VOICE_PEAK_SHARE &&
+      r >= (rs[i - 1] ?? -1) &&
+      r >= (rs[i + 1] ?? -1),
+  );
+  if (best <= VOICED_R || k < 0) return "unvoiced";
+  // 가장 이른 봉우리가 범위 끝(1kHz) 이하 자리면 높이를 잴 수 없다 — 범위 끝 · 그 약수를 높이로 적지 않는다.
+  // 범위 끝(1ms) 이하 자리에 봉우리가 있으면 — 높이 봉우리(최고점의 95%)든 그만 못해도 상관이 `ABOVE_RANGE_R` 넘든 — 잴 수 없다.
+  const short = rs.some(
+    (r, i) =>
+      i > dip &&
+      i + 1 <= MIN_LAG &&
+      r >= Math.min(ABOVE_RANGE_R, best * VOICE_PEAK_SHARE) &&
+      r >= rs[i - 1] &&
+      r >= rs[i + 1],
+  );
+  return short ? "aboveRange" : k + 1;
+}
 
 /** 16kHz 모노 표본(−1 ~ 1)의 덩이 소리 꼴. */
 export function chunkSound(samples: Float32Array): ChunkSound {
@@ -80,9 +143,10 @@ export function chunkSound(samples: Float32Array): ChunkSound {
   let windows = 0;
   let voiced = 0;
   let above = 0;
-  for (let i = 0; i + WINDOW <= samples.length; i += CELL) {
+  const filtered = highpass(samples, PITCH_HIGHPASS_HZ);
+  for (let i = 0; i + WINDOW <= filtered.length; i += CELL) {
     windows++;
-    const w = samples.subarray(i, i + WINDOW);
+    const w = filtered.subarray(i, i + WINDOW);
     let energy = 0;
     for (const v of w) energy += v * v;
     if (decibel(energy, WINDOW) < -35) continue;
@@ -99,32 +163,11 @@ export function chunkSound(samples: Float32Array): ChunkSound {
       }
       rs.push(c / Math.sqrt(a * b + 1e-12));
     }
-    const best = Math.max(...rs.slice(MIN_LAG - 1));
-    // 주기의 배수(두 배 · 세 배 늦은 자리)도 상관이 거의 같다 — 최고점의 95% 에 닿는 가장 이른 봉우리를 주기로(옥타브 아래로 떨어지지 않게).
-    // 봉우리는 상관이 처음 0 아래로 내려간 뒤부터 찾는다(짧은 자리의 상관은 소리가 매끄러워 늘 높다).
-    const dip = rs.findIndex((r) => r <= 0);
-    const k = rs.findIndex(
-      (r, i) =>
-        dip >= 0 &&
-        i > dip &&
-        r >= best * VOICE_PEAK_SHARE &&
-        r >= (rs[i - 1] ?? -1) &&
-        r >= (rs[i + 1] ?? -1),
-    );
-    if (best <= VOICED_R || k < 0) continue;
+    const read = readWindow(rs);
+    if (read === "unvoiced") continue;
     voiced++;
-    // 가장 이른 봉우리가 범위 끝(1kHz) 이하 자리면 높이를 잴 수 없다 — 범위 끝 · 그 약수를 높이로 적지 않는다.
-    // 범위 끝(1ms) 이하 자리에 봉우리가 있으면 — 높이 봉우리(최고점의 95%)든 그만 못해도 상관이 `ABOVE_RANGE_R` 넘든 — 잴 수 없다.
-    const short = rs.some(
-      (r, i) =>
-        i > dip &&
-        i + 1 <= MIN_LAG &&
-        r >= Math.min(ABOVE_RANGE_R, best * VOICE_PEAK_SHARE) &&
-        r >= rs[i - 1] &&
-        r >= rs[i + 1],
-    );
-    if (short) above++;
-    else pitches.push(RATE / (k + 1));
+    if (read === "aboveRange") above++;
+    else pitches.push(RATE / read);
   }
   const semitones = pitches
     .map((f) => 12 * Math.log2(f / 100))
@@ -148,18 +191,13 @@ export function chunkSound(samples: Float32Array): ChunkSound {
 
 /**
  * 말소리 · 신호음 · 잡음 가르기 — 차례대로: 유성 몫이 작으면 잡음 · 범위 밖(주기 1kHz 미만) 창이 절반 이상이면 신호음 · 높이가 없으면
- * 잡음 · 평평하거나 높거나 (1초 이상 덩이가) 한 높이면 신호음 · 나머지가 말소리.
+ * 잡음 · 평평하거나 높으면 신호음 · 나머지가 말소리. 높이 범위(`f0SpreadSt`)는 재어 적기만 하고 가르지 않는다(8차 검토 8S2).
  */
 export function chunkKind(sound: ChunkSound): ChunkKind {
   if (sound.voicedShare < SPEECH_MIN_VOICED) return "noise";
   if (sound.aboveRangeShare >= SPEECH_MAX_ABOVE_RANGE) return "tone";
   if (sound.f0Hz === null) return "noise";
-  if (
-    sound.deltaDb < SPEECH_MIN_DELTA_DB ||
-    sound.f0Hz > SPEECH_MAX_F0_HZ ||
-    (sound.lenMs >= SPREAD_MIN_LEN_MS &&
-      (sound.f0SpreadSt ?? 0) < SPEECH_MIN_SPREAD_ST)
-  )
+  if (sound.deltaDb < SPEECH_MIN_DELTA_DB || sound.f0Hz > SPEECH_MAX_F0_HZ)
     return "tone";
   return "speech";
 }
