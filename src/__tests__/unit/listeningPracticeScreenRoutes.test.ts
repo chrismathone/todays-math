@@ -6,9 +6,8 @@
  * 안 부르면 운다. 경로 표는 연습 서버 갈래의 폴더 전수 시험(`listeningPracticeRouteAccess.test.ts`)이 `route.ts` 파일과 묶는
  * 그 표다 — 같은 모집단.
  *
- * 🔴 소리 · 그림 길(`media/**`)은 세트 저장소 갈래(`listen-store`)에 있다 — 이 가지에는 아직 없어 그 시험은 `it.fails`.
- * 병합 차례 «연습 서버 → 세트 저장소 → 학생 화면» 의 둘째를 합치면 초록이 되어 `it.fails` 가 운다 — 그때 `it` 으로 켠다
- * (보고서 «합칠 때 켤 시험»).
+ * 소리 · 그림 길(`media/**`)은 세트 저장소 갈래(`listen-store`)의 라우트 파일이 받는다 — 그 갈래를 합치고(2026-12-11 · `2d2d787e9`)
+ * 학생 경로 표에 `file` 줄을 넣은 뒤 `it.fails` 에서 `it` 으로 켰다(학생 화면 보고서 §10.3 · §11).
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -126,20 +125,16 @@ describe("학생 화면이 부르는 주소 — 관문 · 학생 길(검토 B1)"
     expect(api.filter((c) => !inTable(c))).toEqual([]);
   });
 
-  // 🔴 합칠 때 켤 시험 — 세트 저장소(`listen-store`)의 매체 길 · 관문 줄이 들어오면 `it` 으로
-  it.fails(
-    "소리 · 그림 · 실전 소리 — 화면의 주소 함수로 지은 주소 · 음원 까닭 탐침(Range)이 관문 · 학생 길에 있다(세트 저장소를 합친 뒤)",
-    async () => {
-      const calls = recordCalls();
-      const source = createHttpPracticeSource();
-      await CALLS.mediaProblem!(source);
-      const media: Call[] = [
-        ...mediaUrls(source).map((path) => ({ method: "GET", path })),
-        ...calls,
-      ];
-      expect(media.length).toBe(4);
-      expect(media.filter((c) => !gateOpen(c))).toEqual([]);
-      expect(media.filter((c) => !inTable(c))).toEqual([]);
-    },
-  );
+  it("소리 · 그림 · 실전 소리 — 화면의 주소 함수로 지은 주소 · 음원 까닭 탐침(Range)이 관문 · 학생 길에 있다", async () => {
+    const calls = recordCalls();
+    const source = createHttpPracticeSource();
+    await CALLS.mediaProblem!(source);
+    const media: Call[] = [
+      ...mediaUrls(source).map((path) => ({ method: "GET", path })),
+      ...calls,
+    ];
+    expect(media.length).toBe(4);
+    expect(media.filter((c) => !gateOpen(c))).toEqual([]);
+    expect(media.filter((c) => !inTable(c))).toEqual([]);
+  });
 });

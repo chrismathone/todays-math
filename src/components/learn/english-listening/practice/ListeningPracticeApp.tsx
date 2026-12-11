@@ -83,11 +83,13 @@ function groupRounds(
 }
 
 /**
- * 이어 할 번호가 «이어 하기»인가 — 서버는 하나도 안 했으면 첫 번호(1), 한 회독을 다 했으면 null 을 준다(연습 서버 §0 47).
- * 1번이면 처음부터라 «열기»로 둔다(«0번까지»가 아니게).
+ * 이어 할 번호가 «이어 하기»인가 — 서버는 이어 할 것이 없으면(안 한 회차 · 한 회독 끝) null 을 준다(연습 서버 9차 §0 64 ·
+ * 학생 화면 2차 검토 §2-3). 그래서 null 이 아니면 늘 «이어 하기»다 — 첫 번호(1)여도(앞 문항만 남은 회독).
  */
 const resumable = (n: number | null | undefined): n is number =>
-  typeof n === "number" && n > 1;
+  typeof n === "number";
+/** 목록의 이어 하기 글 — 앞 문항을 다 끝냈으면 «N−1번까지», 첫 번호부터 남았으면 «N번부터»(«0번까지»가 아니게) */
+const resumeLabel = (n: number) => (n > 1 ? `${n - 1}번까지` : `${n}번부터`);
 const resumeKind = (group: RoundGroup) =>
   KINDS.find((k) => resumable(group.kinds[k]?.progress?.resumeNumber)) ?? null;
 
@@ -181,6 +183,7 @@ export function ListeningPracticeApp({
   originNote,
   startAt,
   onPosition,
+  owner,
   clock = realClock,
 }: {
   source: PracticeSource;
@@ -196,7 +199,13 @@ export function ListeningPracticeApp({
    * 개발 서버가 화면을 다시 그려도(빠른 새로 고침) 1번으로 돌아가지 않는다.
    */
   onPosition?: (at: { setId: string; number: number } | null) => void;
+  /**
+   * 이 화면을 쓰는 학생(세션의 학생 번호) — 열린 실전 표지를 학생마다 둔다(2차 S2-4 · 학원 공용 PC 에서 다른 학생이 앞 학생의
+   * 표지를 묻고 걷지 않게). 시연은 없음.
+   */
+  owner?: string;
 }) {
+  const examKey = openExamKey(owner);
   // 재생기는 한 벌 — memo 값은 React 가 버릴 수 있어 state 로 쥔다(검토 S12)
   const [own] = useState(() => (injected ? null : createAudioSegmentPlayer()));
   const player = injected ?? own!;
@@ -256,9 +265,11 @@ export function ListeningPracticeApp({
           return;
         }
         const ordered = [...items].sort((a, b) => a.number - b.number);
-        // 이어 할 번호 — 회차를 열 때 받은 것이 목록의 것보다 새롭다(검토 F7)
+        // 이어 할 번호 — 회차를 열 때 받은 것이 목록의 것보다 새롭다(검토 F7). 받은 null 은 «모른다»가 아니라
+        // «이어 할 것 없음»이라 목록 값으로 넘어가지 않는다(2차 S2-1)
         const resume =
-          from ?? plan?.resumeNumber ?? set.progress?.resumeNumber ?? null;
+          from ??
+          (plan ? plan.resumeNumber : (set.progress?.resumeNumber ?? null));
         const index = Math.max(
           0,
           resume === null ? 0 : ordered.findIndex((i) => i.number === resume),
@@ -290,14 +301,14 @@ export function ListeningPracticeApp({
   useEffect(() => {
     if (exam || session) return;
     // 표지가 없으면 그대로(끝낸 실전은 `finishExam` 이 표지와 함께 걷는다)
-    const memo = readOpenExam();
+    const memo = readOpenExam(examKey);
     if (!memo) return;
     let cancelled = false;
     source.getExam(memo.examId).then(
       (view) => {
         if (cancelled) return;
         if (view.finished) {
-          forgetOpenExam();
+          forgetOpenExam(examKey);
           setOpenExam(null);
         } else setOpenExam(memo);
       },
@@ -305,14 +316,14 @@ export function ListeningPracticeApp({
         if (cancelled) return;
         // 없는 판(404)이면 잊는다 · 망 오류면 표지만 안 띄운다
         if (reason instanceof PracticeSourceError && reason.status === 404)
-          forgetOpenExam();
+          forgetOpenExam(examKey);
         setOpenExam(null);
       },
     );
     return () => {
       cancelled = true;
     };
-  }, [exam, session, source, reload]);
+  }, [exam, session, source, reload, examKey]);
 
   async function resumeExam(memo: { examId: string; title: string }) {
     if (examBusy) return;
@@ -414,7 +425,7 @@ export function ListeningPracticeApp({
       const own = sets?.find((x) => x.setId === view.setId);
       const name = view.setId === set.setId || !own ? title : titleOf(own);
       onPosition?.(null);
-      rememberOpenExam({ examId: view.examId, title: name });
+      rememberOpenExam(examKey, { examId: view.examId, title: name });
       setExam({ at: "run", view, title: name });
     } catch (reason) {
       setExamError(practiceErrorLine(reason));
@@ -425,7 +436,7 @@ export function ListeningPracticeApp({
 
   const finishExam = useCallback(
     (view: PracticeExamView, at: number) => {
-      forgetOpenExam();
+      forgetOpenExam(examKey);
       setOpenExam(null);
       const elapsedMs = Math.max(0, at - Date.parse(view.startedAt));
       setExam((stage) =>
@@ -445,7 +456,7 @@ export function ListeningPracticeApp({
           () => {},
         );
     },
-    [source],
+    [source, examKey],
   );
 
   /**
@@ -669,7 +680,7 @@ export function ListeningPracticeApp({
                             return (
                               <span key={kind} className={s.cont}>
                                 {KIND_SHORT[kind]}
-                                <b>{progress.resumeNumber - 1}번까지</b>
+                                <b>{resumeLabel(progress.resumeNumber)}</b>
                               </span>
                             );
                           return progress && progress.done > 0 ? (
@@ -878,11 +889,13 @@ function RoundPicker({
   );
 }
 
-/** 이 기기에서 시작한 끝나지 않은 실전(검토 S9) — 열쇠 하나 · 판 id 와 제목만 */
+/** 이 기기에서 시작한 끝나지 않은 실전(검토 S9) — 학생마다 열쇠 하나(2차 S2-4) · 판 id 와 제목만 */
 const OPEN_EXAM_KEY = "listening-practice.open-exam";
-function readOpenExam(): { examId: string; title: string } | null {
+const openExamKey = (owner: string | undefined) =>
+  owner ? `${OPEN_EXAM_KEY}:${owner}` : OPEN_EXAM_KEY;
+function readOpenExam(key: string): { examId: string; title: string } | null {
   try {
-    const raw = localStorage.getItem(OPEN_EXAM_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return null;
     const value = JSON.parse(raw) as { examId?: unknown; title?: unknown };
     return typeof value.examId === "string" && typeof value.title === "string"
@@ -892,12 +905,15 @@ function readOpenExam(): { examId: string; title: string } | null {
     return null;
   }
 }
-function rememberOpenExam(memo: { examId: string; title: string }) {
-  remember(OPEN_EXAM_KEY, JSON.stringify(memo));
+function rememberOpenExam(
+  key: string,
+  memo: { examId: string; title: string },
+) {
+  remember(key, JSON.stringify(memo));
 }
-function forgetOpenExam() {
+function forgetOpenExam(key: string) {
   try {
-    localStorage.removeItem(OPEN_EXAM_KEY);
+    localStorage.removeItem(key);
   } catch {
     // 개인 정보 보호 창
   }

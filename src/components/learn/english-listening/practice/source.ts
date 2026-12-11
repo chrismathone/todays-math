@@ -53,7 +53,7 @@ export interface PracticeSource {
   /** 회차 음원 전체의 주소 — 문항 · 문장 구간은 시각으로 고른다 */
   setAudioUrl(setId: string, assetId: string): string;
   /** 세트의 그림 — 판(`setVersion` — 판 · 실전 응답의 것)을 싣는다(세트 저장소 2차 · 옛 판으로 연 판은 그 판의 그림) */
-  imageUrl(setId: string, setVersion: number | undefined, key: string): string;
+  imageUrl(setId: string, setVersion: number, key: string): string;
   /** 실전 지금 문항의 소리 — 주소와 그 안의 구간(운영은 문항만 든 음원이라 0 ~ 길이) */
   examClip(exam: PracticeExamView): PracticeAudioClip | null;
   /**
@@ -139,22 +139,29 @@ export function mediaFailureLine(problem: PracticeSourceError | null): {
   return { line: practiceErrorLine(problem), retry: false };
 }
 
+/** 소리가 밖에서 멈췄다(이어폰 빼기 · 잠금 화면 — 2차 F2-1) */
+export const PAUSED_LINE = "소리가 멈췄습니다.";
+
 /**
  * 재생 실패를 화면의 말로 — 누름 밖에서 막혔으면 `blocked`(화면은 «듣기 시작»), 음원 오류면 원천에 그 주소의 까닭을
- * 묻고(404 · 409), 받기가 끊겼으면 «받지 못했습니다» + 다시(검토 B2).
+ * 묻고(404 · 409), 받기가 끊겼으면 «받지 못했습니다» + 다시(검토 B2). 밖에서 멈췄으면 `paused`(듣기는 [이어 듣기] ·
+ * 실전은 다시 틀지 않는다 — 2차 F2-1).
  */
 export async function playFailure(
   source: PracticeSource,
   reason: unknown,
 ): Promise<
-  { blocked: true } | { blocked: false; line: string; retry: boolean }
+  | { blocked: true }
+  | { blocked: false; paused: boolean; line: string; retry: boolean }
 > {
   if (!(reason instanceof SegmentPlayError) || reason.kind === "blocked")
     return { blocked: true };
+  if (reason.kind === "paused")
+    return { blocked: false, paused: true, line: PAUSED_LINE, retry: true };
   let problem: PracticeSourceError | null = null;
   if (reason.kind === "error")
     problem = await source.mediaProblem(reason.url).catch(() => null);
-  return { blocked: false, ...mediaFailureLine(problem) };
+  return { blocked: false, paused: false, ...mediaFailureLine(problem) };
 }
 
 /** 끝내 못 보낸 사건 — 다시 보내 볼 만하면(망 · 5xx · 이름 · 엇갈림) 그 자리의 한 줄 + [다시 보내기], 거절이면 그 까닭만 */

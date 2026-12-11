@@ -5,7 +5,7 @@ import { useState } from "react";
 import { createHttpPracticeSource } from "./httpPracticeSource";
 import { ListeningPracticeApp } from "./ListeningPracticeApp";
 
-export function ListeningPracticePage() {
+export function ListeningPracticePage({ owner }: { owner?: string }) {
   const [source] = useState(createHttpPracticeSource);
-  return <ListeningPracticeApp source={source} />;
+  return <ListeningPracticeApp source={source} owner={owner} />;
 }

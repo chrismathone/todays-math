@@ -37,7 +37,9 @@ type Submission = { index: number; answers?: string[]; skipped?: boolean };
 
 /** 영문 자판으로 칠 수 있는 글자 — 라틴 글자 · 숫자 · 부호. 그 밖(한글 등)은 칸에 넣지 않고 알린다(검토 F9) */
 const TYPABLE = /^[\p{Script=Latin}\p{N}\p{P}\p{S}]$/u;
-/** 원장님께 묻는 중인 문구(검토 F9) — 답이 오면 여기만 바꾼다 */
+/** 칠 수 없는 글자(한글 자판 등) — 빈칸은 아니다 */
+const isForeign = (ch: string) => !/\s/.test(ch) && !TYPABLE.test(ch);
+/** 원장님 문구(검토 F9 · 2026-12-11) */
 export const KEYBOARD_NOTICE = "영문 자판으로 바꿔 주세요.";
 const DICTATION_FAILED = "받아쓰기를 보내지 못했습니다.";
 
@@ -251,6 +253,8 @@ export function PracticeDictation({
   };
   const { slot, filled, wrong } = cursor;
   const [foreign, setForeign] = useState(false);
+  // 자판이 낱말을 조합하는 중(compositionstart ~ compositionend — 2차 F2-2)
+  const composing = useRef(false);
   const [armed, setArmed] = useState(false);
   const [sent, setSent] = useState<Submission[]>([]);
   const sentRef = useRef<Submission[]>([]);
@@ -363,7 +367,7 @@ export function PracticeDictation({
     let typed = false;
     for (const ch of Array.from(text)) {
       if (/\s/.test(ch)) continue;
-      if (!TYPABLE.test(ch)) {
+      if (isForeign(ch)) {
         foreignSeen = true;
         continue;
       }
@@ -387,6 +391,8 @@ export function PracticeDictation({
   }
 
   function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    // 조합 중의 키(Enter 로 낱말 확정 · Space · 지우기)는 자판의 것이다(2차 F2-2)
+    if (composing.current || event.nativeEvent.isComposing) return;
     if (event.key === "Backspace") {
       event.preventDefault();
       setCursor({ ...cursorRef.current, wrong: null });
@@ -401,9 +407,25 @@ export function PracticeDictation({
     }
   }
 
+  /** 칸에 든 글자를 판정하고 칸을 비운다 */
+  function take(box: HTMLInputElement) {
+    const text = box.value;
+    box.value = "";
+    letters(text);
+  }
+
   function onChange(event: React.ChangeEvent<HTMLInputElement>) {
+    // 조합 중(예측 자판 · 한글)에는 자판이 낱말을 통째로 다시 보낸다 — 확정 전에는 판정하지도 칸을 비우지도 않는다(2차 F2-2).
+    // 영문 밖 글자(한글 조합)면 안내만 바로(F9)
+    if (
+      composing.current ||
+      (event.nativeEvent as InputEvent).isComposing === true
+    ) {
+      if (Array.from(event.target.value).some(isForeign)) setForeign(true);
+      return;
+    }
     // 폰 자판은 keydown 이 «Unidentified» 라 글자는 여기서 받는다 · 칸은 늘 비워 둔다
-    letters(event.target.value);
+    take(event.target);
   }
 
   if (retry)
@@ -446,9 +468,15 @@ export function PracticeDictation({
           id={inputId}
           className={s.typeIn}
           aria-label="받아쓰기 입력"
-          value=""
           onChange={onChange}
           onKeyDown={onKeyDown}
+          onCompositionStart={() => {
+            composing.current = true;
+          }}
+          onCompositionEnd={(event) => {
+            composing.current = false;
+            take(event.currentTarget);
+          }}
           readOnly={cur === null}
           autoComplete="off"
           autoCapitalize="off"

@@ -10,10 +10,12 @@
  *  그 문항의 첫 답 하나. 검사표 · 옆 창 · A4 · 회차 리포트 · 학생 숫자가 모두 이 셈을 쓴다.
  *  판 번호(listen-store store.md §8 ②) — 판 · 실전은 연 때의 세트 판을 적고 그 판의 문장 · 문항으로 읽는다(맨 끝 — 판을 올린다).
  */
+import { readdirSync, readFileSync } from "node:fs";
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   practicePglite,
+  practiceSetPglite,
   rejects,
   SET,
   studentSession as session,
@@ -69,11 +71,11 @@ const UNTOUCHED: ListeningPracticeSet = {
 
 const TEACHER = uuid(1);
 const BRANCH = uuid(3);
-const [SA, SB, SC, SD, SE, SF, SG, SH, SI, SJ, SK] = Array.from(
-  { length: 11 },
+const [SA, SB, SC, SD, SE, SF, SG, SH, SI, SJ, SK, SL] = Array.from(
+  { length: 12 },
   (_, i) => uuid(21 + i),
 );
-const STUDENTS = [SA, SB, SC, SD, SE, SF, SG, SH, SI, SJ, SK] as string[];
+const STUDENTS = [SA, SB, SC, SD, SE, SF, SG, SH, SI, SJ, SK, SL] as string[];
 const viewer: ScopeViewer = { id: TEACHER, branchId: BRANCH };
 const access: PracticeAccess = {
   teacher: async (userId) => {
@@ -846,25 +848,52 @@ describe("S2 · S4 · S7 · S8", () => {
 });
 
 describe("초안 SQL 의 RLS — 기존 듣기 표와 같이(store.md §8 ③)", () => {
-  it("네 표 모두 RLS 가 켜져 있고 PUBLIC 에 권한이 없다", async () => {
+  it("초안이 만드는 표 전부(손 목록이 아니라 CREATE TABLE 에서 — 5차 검토 F15)에 RLS 가 켜져 있고 PUBLIC 에 권한이 없다", async () => {
+    // 연습 표 초안 전부(세트 저장소를 합치면 `listening-practice-set-tables.sql` 도 든다)
+    const sql = readdirSync("prisma/drafts")
+      .filter((name) => /^listening-practice.*\.sql$/.test(name))
+      .map((name) => readFileSync(`prisma/drafts/${name}`, "utf8"))
+      .join("\n");
     const tables = [
-      "english_listening_practice_homework",
-      "english_listening_practice_homework_target",
-      "english_listening_practice_run",
-      "english_listening_practice_exam",
-    ];
+      ...sql.matchAll(/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(\w+)/gi),
+    ].map((m) => m[1]!.toLowerCase());
+    // 모집단이 빈 것으로 초록이 되지 않게 — 연습 표 다섯(한마디 표 포함) + 세트 저장소 표 셋(세트 · 판 · 그림)
+    expect(tables).toContain("english_listening_practice_report_note");
+    expect(tables).toContain("english_listening_practice_image");
+    expect(tables.length).toBeGreaterThanOrEqual(8);
+    // 초안 전부를 깐 바탕에서 잰다 — 이 파일의 바탕(`pg`)은 연습 표 초안만 깐다(세트 저장소를 합친 뒤 · 학생 화면 갈래)
+    const { pg: drafts } = await practiceSetPglite({
+      users: [],
+      branches: [],
+      classes: [],
+      students: [],
+    });
     const rows = (
-      await pg.query<{ relname: string; rls: boolean; public: boolean }>(
+      await drafts.query<{
+        relname: string;
+        rls: boolean;
+        select: boolean;
+        write: boolean;
+      }>(
         `SELECT c.relname, c.relrowsecurity AS rls,
-           has_table_privilege('public', c.oid, 'SELECT') AS public
-         FROM pg_class c WHERE c.relname = ANY($1::text[]) ORDER BY c.relname`,
-        [tables],
+           has_table_privilege('public', c.oid, 'SELECT') AS select,
+           has_table_privilege('public', c.oid, 'INSERT')
+             OR has_table_privilege('public', c.oid, 'UPDATE')
+             OR has_table_privilege('public', c.oid, 'DELETE') AS write
+         FROM pg_class c
+         WHERE c.relkind = 'r' AND c.relname LIKE 'english\\_listening\\_practice\\_%'
+         ORDER BY c.relname`,
       )
     ).rows;
+    await drafts.close();
+    // 만든 표 = 연습 표 전부 = RLS 를 켠 표 = PUBLIC 권한 없음
     expect(rows).toEqual(
-      [...tables]
-        .sort()
-        .map((relname) => ({ relname, rls: true, public: false })),
+      [...tables].sort().map((relname) => ({
+        relname,
+        rls: true,
+        select: false,
+        write: false,
+      })),
     );
   });
 });
@@ -908,9 +937,10 @@ describe("판 번호 — 판 · 실전은 연 때의 세트 판으로 읽는다(
     );
     expect(await versionOf("run", v.runId)).toBe(1);
     expect(catalog.publish(edited("1번 발문 2판"))).toBe(2);
-    // 다시 읽어도 · 다시 열어도 1판의 문장
+    // 다시 읽어도 · 다시 열어도 1판의 문장 · 판 응답의 판 번호도 1(그림 주소의 판 — 세트 저장소 2차 2B1)
     v = await service.getRun(session(SK), v.runId);
     expect(v.practice?.sentences[0]?.en).toBe("Where is the station?");
+    expect(v.setVersion).toBe(1);
     const reopened = await service.startRun(session(SK), {
       setId: WIRE.setId,
       itemId: ITEMS[1]!,
@@ -941,6 +971,7 @@ describe("판 번호 — 판 · 실전은 연 때의 세트 판으로 읽는다(
       dictationForm: "basic",
     });
     expect(await versionOf("run", fresh.runId)).toBe(2);
+    expect(fresh.setVersion).toBe(2);
     const done = await answer(SK, fresh, [4]);
     expect(done.phase).toBe("dictation");
     expect(JSON.stringify(done.dictation)).toContain("museum");
@@ -955,11 +986,67 @@ describe("판 번호 — 판 · 실전은 연 때의 세트 판으로 읽는다(
     expect(e.step?.items[0]?.stemKo).toBe("1번 발문 2판");
     e = await exam(SK, e, { type: "played", index: 0 });
     expect(e.step?.items[0]?.stemKo).toBe("1번 발문 2판");
+    expect(e.setVersion).toBe(2);
+    // 열린 실전을 다시 시작해도 그 실전의 판(2판)으로 보인다(세트 저장소 2차 2S3 — R19)
+    const again = await service.startExam(session(SK), WIRE.setId);
+    expect([
+      again.examId,
+      again.setVersion,
+      again.step?.items[0]?.stemKo,
+    ]).toEqual([e.examId, 2, "1번 발문 2판"]);
     // 새 실전은 지금 판(3)
     tick(600);
     const next = await service.startExam(session(SK), WIRE.setId);
     expect(next.examId).not.toBe(e.examId);
     expect(await versionOf("exam", next.examId)).toBe(3);
     expect(next.step?.items[0]?.stemKo).toBe("1번 발문 3판");
+  });
+
+  it("A4 의 «다시 들은 문장» 글은 그 판이 연 판의 것 · 숙제 줄의 판 번호(세트 저장소 2차 2S3 — R20 · 2B1)", async () => {
+    at("2027-05-03T01:00:00.000Z");
+    const hw = await homework([SL], "2027-05-03", { endDate: "2027-05-31" });
+    const todayItem = async () =>
+      (await service.today(session(SL))).homeworks[0]!.items[0]!;
+    expect(await todayItem()).toMatchObject({
+      itemId: ITEMS[0],
+      setVersion: null,
+    });
+    // 지금 판(3)으로 연 숙제 판 — 한 번 틀리고 문장을 다 듣고 맞힌다(받아쓰기 없음이라 끝)
+    let v = await service.startRun(session(SL), {
+      setId: WIRE.setId,
+      itemId: ITEMS[0]!,
+      homeworkId: hw.homeworkId,
+    });
+    expect(v.setVersion).toBe(3);
+    v = await answer(SL, v, [1, ANSWER[0]!]);
+    expect(v.phase).toBe("done");
+    expect(await todayItem()).toMatchObject({ status: "done", setVersion: 3 });
+    // 4판 — 1번 첫 문장의 글이 바뀐다
+    expect(
+      catalog.publish({
+        ...edited("1번 발문 3판"),
+        items: edited("1번 발문 3판").items.map((item, i) =>
+          i === 0
+            ? {
+                ...item,
+                sentences: item.sentences.map((x) =>
+                  x.index === 0 ? { ...x, en: "Do you like pears?" } : x,
+                ),
+              }
+            : item,
+        ),
+      }),
+    ).toBe(4);
+    // A4 는 오늘 전 숙제 날을 센다 — 다음 날 읽는다
+    at("2027-05-04T01:00:00.000Z");
+    const report = await service.studentReport(TEACHER, SL, {
+      homeworkId: hw.homeworkId,
+    });
+    expect(report.replayed[0]).toMatchObject({
+      itemId: ITEMS[0],
+      sentence: 0,
+      plays: 1,
+      en: "Do you like apples?",
+    });
   });
 });

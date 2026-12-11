@@ -155,8 +155,10 @@ export interface FakePlay {
   finish(): void;
   settled: boolean;
   cancel(): void;
-  /** 틀 수 없다 — 누름 밖(blocked) · 음원 오류(error) · 받기 끊김(stalled) */
+  /** 틀 수 없다 — 누름 밖(blocked) · 음원 오류(error) · 받기 끊김(stalled) · 밖에서 멈춤(paused) */
   fail(kind: SegmentFailure): void;
+  /** 구간 안에서 `ms` 만큼 지났다고 알린다(재생기의 `onTick` — 듣기 원 · 멈춘 자리) */
+  progress(ms: number): void;
 }
 
 export function fakePlayer(clock: ReturnType<typeof testClock>) {
@@ -169,7 +171,7 @@ export function fakePlayer(clock: ReturnType<typeof testClock>) {
     stop: () => {
       for (const p of plays) if (!p.settled) p.cancel();
     },
-    play(url, startMs, endMs): SegmentPlayback {
+    play(url, startMs, endMs, onTick): SegmentPlayback {
       for (const p of plays) if (!p.settled) p.cancel();
       let resolve!: (v: boolean) => void;
       let reject!: (e: unknown) => void;
@@ -194,6 +196,9 @@ export function fakePlayer(clock: ReturnType<typeof testClock>) {
         fail(kind) {
           play.settled = true;
           reject(new SegmentPlayError(kind, url));
+        },
+        progress(ms) {
+          onTick?.(ms);
         },
       };
       plays.push(play);
@@ -220,7 +225,7 @@ export function practiceSource(
     homework,
     setAudioUrl: (setId, id) => `/media/${setId}/audio/${id}`,
     imageUrl: (setId, version, key) =>
-      `/media/${setId}/image/${key}?v=${version ?? 1}`,
+      `/media/${setId}/image/${key}?v=${version}`,
     now: clock.now,
     newId: () => `9b0e3f7a-1c2d-4e5f-8a9b-${String(++n).padStart(12, "0")}`,
   });
@@ -306,6 +311,8 @@ export function flaky(inner: PracticeSource) {
       });
     },
     count: (type: string) => sent.filter((x) => x.type === type).length,
+    /** 원천에 실제로 있는 판(응답을 잃어도 저장된 것) */
+    stored: (id: string) => inner.getRun(id),
     /** 원천에 실제로 저장된 «들은 문장» — 화면의 점은 지금 문장을 «지금»으로 그려 들음을 가린다 */
     heard: async () => {
       const id = sent.find((x) => x.type === "heard")?.id;

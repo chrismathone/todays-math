@@ -197,6 +197,33 @@ describe("듣기평가 연습 계약", () => {
         JSON.stringify(stemImage),
       ).toBe(false);
   });
+  it("그림 자리의 sha256 은 뺄 수 있고 넣으면 소문자 hex 64자(세트 저장소 3차 3F1 — 다시 판정이 그림 바이트를 본다)", () => {
+    const hash = "0123456789abcdef".repeat(4);
+    const withImage = (sha256: unknown) => ({
+      ...item(1),
+      stemImage: {
+        key: "2026-2/middle2/q01.png",
+        width: 800,
+        height: 400,
+        sha256,
+      },
+    });
+    expect(listeningPracticeItemSchema.safeParse(withImage(hash)).success).toBe(
+      true,
+    );
+    for (const bad of [
+      hash.toUpperCase(),
+      hash.slice(1),
+      `${hash}0`,
+      `${hash.slice(1)}g`,
+      "",
+      1,
+    ])
+      expect(
+        listeningPracticeItemSchema.safeParse(withImage(bad)).success,
+        String(bad),
+      ).toBe(false);
+  });
   it("보기는 둘 이상 다섯 이하다", () => {
     const base = item(1);
     const text = (n: number) => ({ kind: "text" as const, text: `보기 ${n}` });

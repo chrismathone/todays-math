@@ -82,6 +82,14 @@ export type SendRun = (
 /** 끝내 못 보낸 사건의 알림 — 다시 보내 볼 만하면 [다시 보내기] */
 type Failed = { line: string; again?: () => void };
 
+/** 그 자리(회차 음원 안의 ms)가 든 문장의 처음 — 첫 문장 앞이면 문항 구간의 처음 */
+function sentenceStart(view: PracticeRunView, at: number): number {
+  return Math.max(
+    view.audio.startMs,
+    ...view.sentenceTimes.filter((t) => t.startMs <= at).map((t) => t.startMs),
+  );
+}
+
 export function PracticeItemFlow({
   source,
   player,
@@ -112,11 +120,14 @@ export function PracticeItemFlow({
   const playToken = useRef(0);
   const [remaining, setRemaining] = useState<number | null>(null);
   const [blocked, setBlocked] = useState(false);
-  // 듣기의 음원을 못 틀었다(검토 B2) — 까닭 한 줄과 [다시 듣기]를 둘지
+  // 듣기의 음원을 못 틀었다(검토 B2) — 까닭 한 줄과 [다시 듣기]를 둘지 · 밖에서 멈췄으면 이어 들을 자리(2차 F2-1)
   const [listenTrouble, setListenTrouble] = useState<{
     line: string;
     retry: boolean;
+    resumeAt?: number;
   } | null>(null);
+  // 듣기에서 어디까지 틀었나(회차 음원 안의 ms) — 밖에서 멈추면 그 문장 처음부터 잇는다
+  const listenedTo = useRef(0);
   const [failed, setFailed] = useState<Failed | null>(null);
   const [busy, setBusy] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
@@ -294,33 +305,49 @@ export function PracticeItemFlow({
     [send],
   );
 
-  const listen = useCallback(() => {
-    const view = runRef.current;
-    if (!view) return;
-    const total = view.audio.endMs - view.audio.startMs;
-    setRemaining(total);
-    setBlocked(false);
-    setListenTrouble(null);
-    const playback = player.play(
-      source.setAudioUrl(view.setId, view.audio.assetId),
-      view.audio.startMs,
-      view.audio.endMs,
-      (elapsed) => setRemaining(total - elapsed),
-    );
-    playback.done.then(
-      (ended) => {
-        if (!ended || !alive.current) return;
-        setRemaining(0);
-        void sendListened();
-      },
-      async (reason: unknown) => {
-        const trouble = await playFailure(source, reason);
-        if (!alive.current) return;
-        if (trouble.blocked) setBlocked(true);
-        else setListenTrouble({ line: trouble.line, retry: trouble.retry });
-      },
-    );
-  }, [player, sendListened, source]);
+  const listen = useCallback(
+    (resumeAt?: number) => {
+      const view = runRef.current;
+      if (!view) return;
+      const total = view.audio.endMs - view.audio.startMs;
+      const from = Math.max(view.audio.startMs, resumeAt ?? view.audio.startMs);
+      listenedTo.current = from;
+      setRemaining(view.audio.endMs - from);
+      setBlocked(false);
+      setListenTrouble(null);
+      const playback = player.play(
+        source.setAudioUrl(view.setId, view.audio.assetId),
+        from,
+        view.audio.endMs,
+        (elapsed) => {
+          listenedTo.current = from + elapsed;
+          setRemaining(total - (from - view.audio.startMs) - elapsed);
+        },
+      );
+      playback.done.then(
+        (ended) => {
+          if (!ended || !alive.current) return;
+          setRemaining(0);
+          void sendListened();
+        },
+        async (reason: unknown) => {
+          const trouble = await playFailure(source, reason);
+          if (!alive.current) return;
+          if (trouble.blocked) setBlocked(true);
+          else
+            setListenTrouble({
+              line: trouble.line,
+              retry: trouble.retry,
+              // 밖에서 멈췄다 — 멈춘 문장의 처음부터 끝까지(2차 F2-1)
+              resumeAt: trouble.paused
+                ? sentenceStart(view, listenedTo.current)
+                : undefined,
+            });
+        },
+      );
+    },
+    [player, sendListened, source],
+  );
 
   const listenKey = run?.phase === "listen" ? run.runId : null;
   useEffect(() => {
@@ -564,10 +591,14 @@ export function PracticeItemFlow({
             className={`${s.btn} ${s.pri} ${s.wide} ${s.big} ${s.bottom}`}
             onClick={() => {
               player.unlock();
-              listen();
+              listen(blocked ? undefined : listenTrouble?.resumeAt);
             }}
           >
-            {blocked ? "듣기 시작" : "다시 듣기"}
+            {blocked
+              ? "듣기 시작"
+              : listenTrouble?.resumeAt !== undefined
+                ? "이어 듣기"
+                : "다시 듣기"}
           </button>
         ) : null}
       </>

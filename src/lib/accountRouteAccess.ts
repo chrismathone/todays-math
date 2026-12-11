@@ -82,6 +82,15 @@ export const LISTENING_PRACTICE_TEACHER_RULES: readonly {
   { method: "GET", path: "homeworks/{id}/check" },
   { method: "GET", path: "students/{id}/report" },
   { method: "GET", path: "students/{id}/sets/{id}/report" },
+  // 교사 미리 듣기(세트 저장소 `preview/[...path]/route.ts` — 세트 목록 · 세트(대본) · 회차 음원 · 그림 · 읽기만 · 그 파일이 HEAD 를 내보낸다)
+  { method: "GET", path: "preview/sets" },
+  { method: "HEAD", path: "preview/sets" },
+  { method: "GET", path: "preview/sets/{id}" },
+  { method: "HEAD", path: "preview/sets/{id}" },
+  { method: "GET", path: "preview/sets/{id}/audio/{id}" },
+  { method: "HEAD", path: "preview/sets/{id}/audio/{id}" },
+  { method: "GET", path: "preview/sets/{id}/images/**" },
+  { method: "HEAD", path: "preview/sets/{id}/images/**" },
 ];
 const LISTENING_PRACTICE_TEACHER_COMPILED =
   LISTENING_PRACTICE_TEACHER_RULES.map((rule) => ({

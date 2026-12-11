@@ -322,6 +322,7 @@ async function startFlakyExam(
   await screen.findByText("1. 대화를 듣고, 남자가 주말에 할 일을 고르시오.");
   return { t, audio, net, view, source };
 }
+const STEP1 = "1. 대화를 듣고, 남자가 주말에 할 일을 고르시오.";
 const STEP2 = "2. 표를 보면서 대화를 듣고, 고른 수업을 고르시오.";
 const radio = (name: RegExp) =>
   screen.getByRole("radio", { name }) as HTMLInputElement;
@@ -449,6 +450,111 @@ describe("실전처럼 — 보내기 실패 · 음원 실패(검토 F4 · F5 · 
     expect(screen.queryByRole("button", { name: "다시 듣기" })).toBeNull();
   });
 
+  it("«다음» 앞에 줄 선 답이 시간으로 «넘어갔다»(MOVED_ON)를 받아도 — 손으로 넘긴 걸음이라 알리지 않는다(F10 · 2차 S2-5 N16)", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const { t, net } = await startFlakyExam(undefined, (source) => ({
+      ...source,
+      examEvent: async (id, revision, event) => {
+        if (event.type === "answer") await gate;
+        return source.examEvent(id, revision, event);
+      },
+    }));
+    fireEvent.click(radio(/자전거 고치기/));
+    // 답이 가는 사이에 «다음» — 그 뒤 서버 마감(재생 + 6초 + 10초)이 지나 답이 늦는다
+    await waitFor(() => expect(nextButton().disabled).toBe(false));
+    fireEvent.click(nextButton());
+    t.advance(30_000);
+    await act(async () => release());
+    expect(await screen.findByText(STEP2)).toBeTruthy();
+    await later(t, 0);
+    expect(net.count("answer")).toBe(1);
+    expect(net.count("next")).toBe(1);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("저절로 넘기기가 끝내 안 가면(망이 1분 넘게 끊김) 한 줄 + [다시 보내기] · 망이 돌아오면(online) 다시 보낸다(2차 S2-3)", async () => {
+    // 저절로 넘기기 7번 × 보내기마다 4번(처음 + 1 · 2 · 4초)
+    const { t, audio, net } = await startFlakyExam((n) =>
+      n.fail("next", 28, "network"),
+    );
+    await act(async () => audio.last().finish());
+    await later(t, 10_000);
+    for (let i = 0; i < 120 && !screen.queryByRole("alert"); i++)
+      await later(t, 1000);
+    expect(net.count("next")).toBe(28);
+    const alert = screen.getByRole("alert");
+    expect(alert.textContent).toContain("다음 문항으로 넘어가지 못했습니다.");
+    expect(
+      within(alert).getByRole("button", { name: "다시 보내기" }),
+    ).toBeTruthy();
+    // 더는 혼자 보내지 않는다
+    await later(t, 30_000);
+    expect(net.count("next")).toBe(28);
+    await act(async () => {
+      window.dispatchEvent(new Event("online"));
+    });
+    // 그동안 서버는 시간으로 뒤 걸음까지 넘겼다 — 받은 상태로 간다(첫 걸음을 떠난다)
+    await waitFor(() => expect(net.count("next")).toBe(29));
+    await waitFor(() => expect(screen.queryByText(STEP1)).toBeNull());
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("끝내 안 간 저절로 넘기기는 [다시 보내기]로도 다시 — 처음부터 되보내기(2차 S2-3)", async () => {
+    const { t, audio, net } = await startFlakyExam((n) =>
+      n.fail("next", 30, "network"),
+    );
+    await act(async () => audio.last().finish());
+    await later(t, 10_000);
+    for (let i = 0; i < 120 && !screen.queryByRole("alert"); i++)
+      await later(t, 1000);
+    expect(net.count("next")).toBe(28);
+    fireEvent.click(screen.getByRole("button", { name: "다시 보내기" }));
+    expect(screen.queryByRole("alert")).toBeNull();
+    // 남은 실패 둘 — 1 · 2초 뒤 되보내기로 들어간다
+    await waitFor(() => expect(net.count("next")).toBe(29));
+    await later(t, 1000);
+    await waitFor(() => expect(net.count("next")).toBe(30));
+    await later(t, 2000);
+    await waitFor(() => expect(screen.queryByText(STEP1)).toBeNull());
+  });
+
+  it("저절로 넘기기가 거절(4xx)로 끝내 안 가면 서버의 까닭 한 줄 — [다시 보내기] 없음(2차 S2-3)", async () => {
+    const { t, audio, net } = await startFlakyExam((n) =>
+      n.fail("next", 7, new PracticeSourceError(403, "FORBIDDEN", "막힘")),
+    );
+    await act(async () => audio.last().finish());
+    await later(t, 10_000);
+    for (let i = 0; i < 60 && !screen.queryByRole("alert"); i++)
+      await later(t, 1000);
+    expect(net.count("next")).toBe(7);
+    const alert = screen.getByRole("alert");
+    expect(alert.textContent).toBe("막힘");
+    expect(within(alert).queryByRole("button")).toBeNull();
+  });
+
+  it("소리가 밖에서 멈추면(2차 F2-1) 한 줄 · 다시 틀기 없음 · 서버 마감까지 남은 초를 단추에 — 다 세면 저절로 넘긴다", async () => {
+    const { t, audio } = await startFlakyExam();
+    await waitFor(() => expect(audio.plays.at(-1)?.settled).toBe(false));
+    // 대화(6초) 2초째에 멈췄다 — 마감은 재생 + 6초 + 10초
+    await act(async () => {
+      t.advance(2000);
+      audio.last().fail("paused");
+    });
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "소리가 멈췄습니다.",
+    );
+    expect(
+      screen.queryByRole("button", { name: /다시 듣기|듣기 시작/ }),
+    ).toBeNull();
+    await waitFor(() => expect(nextButton().textContent).toContain("10초"));
+    await act(async () => t.tick(6000));
+    expect(nextButton().textContent).toContain("8초");
+    expect(audio.plays).toHaveLength(1);
+    await later(t, 8500);
+    expect(await screen.findByText(STEP2)).toBeTruthy();
+  });
+
   it("«다음 문항»을 보낸 뒤 응답 전에는 그 걸음의 숫자 키 · 보기가 듣지 않는다 — 틀린 «시간이 지나» 알림 없음(F10)", async () => {
     const { net } = await startFlakyExam();
     fireEvent.click(radio(/자전거 고치기/));
@@ -534,6 +640,33 @@ describe("실전처럼 — 서버 시각 · 다시 열기(검토 S2 · S1)", () 
     );
     await screen.findByText("1. 대화를 듣고, 남자가 주말에 할 일을 고르시오.");
     expect(nextButton().textContent).toContain("10초");
+  });
+
+  it("실전 끝 «걸린 시간»도 서버 시각으로 — 서버 시계가 2분 늦어도 2분을 더 세지 않는다(2차 S2-5 N19)", async () => {
+    type Exam = Awaited<ReturnType<PracticeSource["getExam"]>>;
+    const back = (iso: string | null) =>
+      iso && new Date(Date.parse(iso) - 120_000).toISOString();
+    const shift = (v: Exam): Exam => ({
+      ...v,
+      serverNow: back(v.serverNow)!,
+      startedAt: back(v.startedAt)!,
+      deadline: back(v.deadline),
+    });
+    await startFlakyExam(undefined, (source) => ({
+      ...source,
+      startExam: async (id) => shift(await source.startExam(id)),
+      getExam: async (id) => shift(await source.getExam(id)),
+      examEvent: async (...a) => shift(await source.examEvent(...a)),
+    }));
+    fireEvent.click(radio(/자전거 고치기/));
+    await waitFor(() => expect(nextButton().disabled).toBe(false));
+    fireEvent.click(nextButton());
+    await screen.findByText(STEP2);
+    fireEvent.click(radio(/③/));
+    await waitFor(() => expect(nextButton().disabled).toBe(false));
+    fireEvent.click(nextButton());
+    const tile = (await screen.findByText("걸린 시간")).parentElement!;
+    expect(tile.querySelector("b")!.textContent).toBe("1분");
   });
 
   it("다른 기기에서 열린 실전을 다시 시작하면(서버가 열린 판을 돌려준다) 이미 튼 걸음은 다시 틀지 않는다 · «재생함»도 다시 안 보낸다(M9)", async () => {
@@ -644,5 +777,52 @@ describe("열린 실전의 표지(검토 S9)", () => {
       await within(await card()).findByRole("button", { name: "열기" }),
     ).toBeTruthy();
     again.unmount();
+  });
+
+  it("표지는 학생마다 — 공용 PC 에서 다른 학생이 열어도 앞 학생의 판을 묻거나 걷지 않는다(2차 S2-4)", async () => {
+    const t = testClock();
+    const base = practiceSource(t);
+    const asked: string[] = [];
+    const source: PracticeSource = {
+      ...base,
+      getExam: async (id) => {
+        asked.push(id);
+        return base.getExam(id);
+      },
+    };
+    const card = async () =>
+      (await screen.findByRole("heading", { name: "실전처럼" })).closest("div")!
+        .parentElement!;
+    const open = (owner: string) =>
+      render(
+        <ListeningPracticeApp
+          source={source}
+          player={fakePlayer(t).player}
+          clock={t.clock}
+          owner={owner}
+        />,
+      );
+    const a = open("student-a");
+    fireEvent.click(within(await card()).getByRole("button", { name: "열기" }));
+    const dialog = await screen.findByRole("dialog", { name: "실전처럼" });
+    fireEvent.click(within(dialog).getByRole("radio", { name: /2026 봄/ }));
+    fireEvent.click(within(dialog).getByRole("radio", { name: /실제 기출/ }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "다음" }));
+    fireEvent.click(await screen.findByRole("button", { name: "시작" }));
+    await screen.findByText(STEP1);
+    a.unmount();
+
+    const b = open("student-b");
+    expect(
+      await within(await card()).findByRole("button", { name: "열기" }),
+    ).toBeTruthy();
+    await later(t, 0);
+    expect(asked).toEqual([]);
+    b.unmount();
+
+    open("student-a");
+    expect(
+      await within(await card()).findByRole("button", { name: "이어 하기" }),
+    ).toBeTruthy();
   });
 });

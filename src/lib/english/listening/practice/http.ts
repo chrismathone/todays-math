@@ -12,7 +12,7 @@
  *   GET students/{id}/sets/{setId}/report
  * 서비스 스위치 `ENGLISH_LISTENING_ENABLED=false` 면 전부 404. 쓰기는 같은 사이트 요청만.
  */
-import { z, ZodError } from "zod";
+import { ZodError } from "zod";
 import type { StudentSession } from "@/contracts/studentAccount.contract";
 import {
   practiceDateSchema,
@@ -26,6 +26,7 @@ import {
   practiceRunStartSchema,
   practiceStudentReportQuerySchema,
   practiceReportNoteSchema,
+  practiceUuidSchema,
 } from "@/contracts/listeningPracticeHttp.contract";
 import type { PracticeService } from "./service";
 import { PracticeError } from "./store";
@@ -85,7 +86,7 @@ async function body(request: Request): Promise<unknown> {
   }
 }
 const id = (value: string | undefined) => {
-  const parsed = z.uuid().safeParse(value);
+  const parsed = practiceUuidSchema.safeParse(value);
   if (!parsed.success)
     throw new PracticeError(
       404,
@@ -229,6 +230,20 @@ export const PRACTICE_STUDENT_ROUTES: readonly PracticeRoute<{
         ),
       ),
   },
+  // 세트 저장소의 매체 라우트(`media/[...path]/route.ts` — GET · HEAD) — 이 라우터가 아니라 그 파일이 받는다(전수 시험의 모집단)
+  ...(
+    [
+      "sets/{id}/audio/{id}",
+      "exams/{id}/items/{id}/audio",
+      "sets/{id}/images/**",
+    ] as const
+  ).flatMap((rest) =>
+    (["GET", "HEAD"] as const).map((method) => ({
+      method,
+      path: `media/${rest}`,
+      file: "media/[...path]",
+    })),
+  ),
 ];
 
 /**
@@ -344,6 +359,21 @@ export const PRACTICE_TEACHER_ROUTES: readonly PracticeRoute<{
     run: async (c) =>
       ok(await c.service.studentRoundReport(c.userId, c.ids[0]!, c.ids[1]!)),
   },
+  // 세트 저장소의 교사 미리 듣기 라우트(`preview/[...path]/route.ts` — GET · HEAD) — 그 파일이 받는다
+  ...(
+    [
+      "sets",
+      "sets/{id}",
+      "sets/{id}/audio/{id}",
+      "sets/{id}/images/**",
+    ] as const
+  ).flatMap((rest) =>
+    (["GET", "HEAD"] as const).map((method) => ({
+      method,
+      path: `preview/${rest}`,
+      file: "preview/[...path]",
+    })),
+  ),
 ];
 
 /**

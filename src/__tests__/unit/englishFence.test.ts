@@ -156,6 +156,8 @@ const TABLE_ALLOWED = [
   "scripts/qa/apply-english-set-meta-migration.ts",
   // 세트의 «형식 판» 칸 — 🔴 미적용 SQL 초안과 그 검사 도구(자료 개선 M0, 2026-10-02). 영어 모듈을 import 하지 않고 표 이름만 안다
   "prisma/drafts/english-set-schema-version/",
+  // 듣기평가 연습 세트 저장소(D-166) — 🔴 미적용 SQL 초안. 머리말이 음원 자산을 매다는 «숨긴 운반 세트»(english_listening_set 한 줄)를 적는다
+  "prisma/drafts/listening-practice-set-tables.sql",
   "scripts/qa/check-english-schema-version-draft.ts",
   "scripts/qa/english-schema-version/",
   "src/lib/english/",
@@ -343,6 +345,9 @@ const learnerDatabase = (abs: string) => {
 // unfiltered English/teacher-contract graph above is still checked for every edge.
 const EXISTING_STUDENT_SERVER_EDGES = new Set([
   "src/app/learn/english-listening/layout.tsx → src/lib/learn/studentRequest.ts",
+  // 듣기평가 연습의 학생 페이지(2026-12-11 · 학생 화면 2차 검토 S2-4) — 위 layout 과 같은 세션 읽기 하나다(학생 번호로 이 기기의
+  // «열린 실전» 표지를 학생마다 둔다 · 학원 공용 PC). 화면 부품(`src/components/learn/**`)은 그대로 막힌다.
+  "src/app/learn/english-listening/practice/page.tsx → src/lib/learn/studentRequest.ts",
   // «오늘의 기억»의 학생 페이지(2026-10-06) — 다른 학생 서버 페이지와 같은 세션 읽기 하나다(문이 꺼져 있으면 그 전에 404).
   "src/app/learn/fading/page.tsx → src/lib/learn/studentRequest.ts",
   "src/app/learn/layout.tsx → src/lib/learn/studentRequest.ts",

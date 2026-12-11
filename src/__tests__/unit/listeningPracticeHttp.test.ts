@@ -129,6 +129,50 @@ describe("듣기평가 연습 API", () => {
     expect((await get("", teacher)).status).toBe(404);
   });
 
+  it("id 는 대문자로 와도 소문자 한 꼴로 서비스에 넘긴다 — 경로 · 쿼리 · 본문(세트 저장소 2차 2S1)", async () => {
+    const d = deps();
+    const UP = ID.toUpperCase();
+    const call = (method: string, path: string[], body?: unknown) =>
+      handlePracticeHttp(
+        req(method, `${BASE}/learn/listening/practice/${path.join("/")}`, body),
+        path,
+        student,
+        d,
+      );
+    expect((await call("GET", ["sets", UP])).status).toBe(200);
+    expect(d.service.setOutline).toHaveBeenLastCalledWith(student.session, ID);
+    expect((await call("GET", ["runs", UP])).status).toBe(200);
+    expect(d.service.getRun).toHaveBeenLastCalledWith(student.session, ID);
+    expect(
+      (
+        await handlePracticeHttp(
+          req("GET", `${BASE}/learn/listening/practice/records?setId=${UP}`),
+          ["records"],
+          student,
+          d,
+        )
+      ).status,
+    ).toBe(200);
+    expect(d.service.studentRecords).toHaveBeenLastCalledWith(student.session, {
+      setId: ID,
+    });
+    expect(
+      (
+        await call("POST", ["runs"], {
+          setId: UP,
+          itemId: UP,
+          homeworkId: UP,
+        })
+      ).status,
+    ).toBe(201);
+    expect(d.service.startRun).toHaveBeenLastCalledWith(
+      student.session,
+      expect.objectContaining({ setId: ID, itemId: ID, homeworkId: ID }),
+    );
+    expect((await call("POST", ["exams"], { setId: UP })).status).toBe(201);
+    expect(d.service.startExam).toHaveBeenLastCalledWith(student.session, ID);
+  });
+
   it("교사 경로 — 쿼리 값을 계약으로 거른다", async () => {
     const d = deps();
     const check = await handlePracticeHttp(
@@ -420,6 +464,19 @@ describe("듣기평가 연습 API", () => {
       deps({ sameOrigin: () => false }),
     );
     expect(cross.status).toBe(403);
+    // 쓰기는 방법마다 — 교사의 PUT(선생님 한마디)도 같은 사이트만(5차 검토 S18 · V28)
+    const crossPut = await handlePracticeHttp(
+      req("PUT", `${BASE}/x`, {
+        from: "2027-01-01",
+        to: "2027-01-31",
+        note: "x",
+        revision: 0,
+      }),
+      ["students", ID, "report-note"],
+      teacher,
+      deps({ sameOrigin: () => false }),
+    );
+    expect(crossPut.status).toBe(403);
     const d = deps();
     d.service.today = vi.fn(async () => {
       throw new PracticeError(503, "UNAVAILABLE", "준비 중");

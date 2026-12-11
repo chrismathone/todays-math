@@ -160,6 +160,61 @@ describe("createAudioSegmentPlayer", () => {
     expect(audio.paused).toBe(true);
   });
 
+  it("밖에서 멈추면(이어폰 빼기 · 잠금 화면 — 우리가 안 멈춘 pause) «paused» 로 거절(2차 F2-1)", async () => {
+    const player = createAudioSegmentPlayer();
+    const { done } = player.play("/a.mp3", 0, 4000);
+    const failed = done.catch((e: unknown) => e);
+    const audio = FakeAudio.last!;
+    audio.resolvePlays();
+    await Promise.resolve();
+    audio.currentTime = 1.5;
+    await vi.advanceTimersByTimeAsync(60);
+    audio.paused = true;
+    audio.emit("pause");
+    expect(await failed).toMatchObject({ kind: "paused" });
+  });
+
+  it("멈춤 알림(pause)이 안 와도 요소가 멈춘 채면 «paused» 로 거절", async () => {
+    const player = createAudioSegmentPlayer();
+    const { done } = player.play("/a.mp3", 0, 4000);
+    const failed = done.catch((e: unknown) => e);
+    const audio = FakeAudio.last!;
+    audio.resolvePlays();
+    await Promise.resolve();
+    audio.currentTime = 1;
+    audio.paused = true;
+    await vi.advanceTimersByTimeAsync(60);
+    expect(await failed).toMatchObject({ kind: "paused" });
+  });
+
+  it("우리가 멈춘 것(멈추기 · 다른 구간 · 파일 끝)과 지난 재생의 늦은 pause 는 거절이 아니다", async () => {
+    const player = createAudioSegmentPlayer();
+    const first = player.play("/a.mp3", 0, 4000);
+    const audio = FakeAudio.last!;
+    audio.resolvePlays();
+    await Promise.resolve();
+    // 다른 구간 — 앞 재생의 pause 알림은 새 재생이 이미 돌 때 온다
+    const second = player.play("/a.mp3", 4000, 8000);
+    await expect(first.done).resolves.toBe(false);
+    audio.resolvePlays();
+    await Promise.resolve();
+    audio.emit("pause");
+    audio.currentTime = 4.5;
+    await vi.advanceTimersByTimeAsync(60);
+    player.stop();
+    audio.emit("pause");
+    await expect(second.done).resolves.toBe(false);
+    // 파일 끝 — 브라우저는 끝에서 pause 를 먼저 알린다
+    const third = player.play("/a.mp3", 8000, 9000);
+    audio.resolvePlays();
+    await Promise.resolve();
+    audio.currentTime = 8.5;
+    audio.ended = true;
+    audio.paused = true;
+    audio.emit("pause");
+    await expect(third.done).resolves.toBe(true);
+  });
+
   it("음원 머리(metadata)가 끝내 안 오면 «stalled» 로 거절", async () => {
     FakeAudio.startReady = 0;
     const player = createAudioSegmentPlayer();
