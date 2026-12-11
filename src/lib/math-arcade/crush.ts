@@ -38,6 +38,11 @@ export function crushDifficulty(value: string | undefined): CrushDifficulty {
 export const CRUSH_BLOCKS_PER_LEVEL = 7;
 export const CRUSH_GROUP_MIN = 3;
 export const CRUSH_NEIGHBOR_CHANCE = 0.7;
+/**
+ * 켜진 블록이 묶음을 기다리는 시간(원장님 2026-12-12 «시간 지나면 사라짐»).
+ * 이 안에 같은 색 3개가 이어지지 않으면 점수 없이 사라진다 — 다른 색에 둘러싸여 영영 남는 블록이 없게.
+ */
+export const CRUSH_LIT_MS = 10_000;
 const COLORS = ["red", "yellow", "green", "blue"] as const;
 
 export type CrushColor = (typeof COLORS)[number];
@@ -46,6 +51,8 @@ export type CrushBlock = {
   readonly color: CrushColor;
   readonly item: CrushItem;
   readonly lit: boolean;
+  /** 켠 시각(판 시작부터 ms). 켜진 블록에만 있다 — 없으면 0으로 본다. */
+  readonly litAtMs?: number;
 };
 
 /** 각 열은 아래부터 위로 쌓인다. */
@@ -84,6 +91,16 @@ export type CrushBurstStage = {
   groups: CrushPosition[][];
   score: number;
 };
+
+/** 시간이 흘러 생긴 일 — 사라진 켜진 블록과, 그 자리로 내려온 블록이 만든 터짐. */
+export type CrushTick = {
+  state: CrushState;
+  faded: CrushPosition[];
+  stages: CrushBurstStage[];
+};
+
+export const crushFadeAtMs = (block: CrushBlock) =>
+  (block.litAtMs ?? 0) + CRUSH_LIT_MS;
 
 function neighbors(
   board: CrushBoard,
@@ -191,32 +208,133 @@ function dropInterval(state: CrushState, level = state.level): number {
   return CRUSH_DIFFICULTIES[state.difficulty].dropMs[level - 1]!;
 }
 
-/** elapsedMs is the round's absolute elapsed time. Expiration wins a tie with a drop. */
-export function crushAdvance(state: CrushState, elapsedMs: number): CrushState {
+/** 켜진 같은 색 3개 이상 묶음을 연쇄가 멎을 때까지 터뜨리고, 집계 · 레벨 · 다음 낙하 시각을 맞춘다. */
+function settle(
+  state: CrushState,
+  board: CrushBoard,
+): { state: CrushState; stages: CrushBurstStage[] } {
+  let columns = board;
+  const stages: CrushBurstStage[] = [];
+  let score = state.score;
+  let clearedBlocks = state.clearedBlocks;
+  let clearedGroups = state.clearedGroups;
+  let largestGroup = state.largestGroup;
+  for (;;) {
+    const completed = crushGroups(columns).filter(
+      (group) => group.length >= CRUSH_GROUP_MIN,
+    );
+    if (completed.length === 0) break;
+    const multiplier = stages.length + 1;
+    const stageScore = completed.reduce(
+      (total, { length: size }) => total + 10 * size * (size - 2) * multiplier,
+      0,
+    );
+    stages.push({ columns, groups: completed, score: stageScore });
+    const cleared = new Set(completed.flat().map(({ block }) => block.id));
+    score += stageScore;
+    clearedBlocks += cleared.size;
+    clearedGroups += completed.length;
+    largestGroup = Math.max(
+      largestGroup,
+      ...completed.map((group) => group.length),
+    );
+    columns = columns.map((pile) => pile.filter(({ id }) => !cleared.has(id)));
+  }
+
+  if (!stages.length) return { state: { ...state, columns }, stages };
+  const level = Math.min(
+    CRUSH_LEVELS,
+    1 + Math.floor(clearedBlocks / CRUSH_BLOCKS_PER_LEVEL),
+  );
+  const nextDropAtMs =
+    level === state.level
+      ? state.nextDropAtMs
+      : Math.min(
+          state.nextDropAtMs,
+          state.elapsedMs + dropInterval(state, level),
+        );
+  return {
+    stages,
+    state: {
+      ...state,
+      columns,
+      score,
+      maxChain: Math.max(state.maxChain, stages.length),
+      clearedBlocks,
+      clearedGroups,
+      largestGroup,
+      level,
+      nextDropAtMs,
+    },
+  };
+}
+
+function nextFadeAtMs(board: CrushBoard): number {
+  let at = Infinity;
+  for (const pile of board)
+    for (const block of pile)
+      if (block.lit) at = Math.min(at, crushFadeAtMs(block));
+  return at;
+}
+
+/**
+ * elapsedMs is the round's absolute elapsed time. Drops and fading lit blocks happen in time order;
+ * a fade wins a tie with a drop, and expiration wins a tie with both.
+ */
+export function crushTick(state: CrushState, elapsedMs: number): CrushTick {
   if (
     state.reason ||
     elapsedMs <= state.elapsedMs ||
     !Number.isFinite(elapsedMs)
   )
-    return state;
+    return { state, faded: [], stages: [] };
   const until = Math.min(elapsedMs, CRUSH_DURATION_MS);
+  const faded: CrushPosition[] = [];
+  const stages: CrushBurstStage[] = [];
   let next = state;
-  while (next.nextDropAtMs <= until && next.nextDropAtMs < CRUSH_DURATION_MS) {
-    const at = next.nextDropAtMs;
+  for (;;) {
+    const fadeAt = nextFadeAtMs(next.columns);
+    const at = Math.min(fadeAt, next.nextDropAtMs);
+    if (at > until || at >= CRUSH_DURATION_MS) break;
+    if (fadeAt <= next.nextDropAtMs) {
+      const gone = new Set<number>();
+      next.columns.forEach((pile, column) =>
+        pile.forEach((block, row) => {
+          if (!block.lit || crushFadeAtMs(block) > at) return;
+          gone.add(block.id);
+          faded.push({ column, row, block });
+        }),
+      );
+      const settled = settle(
+        { ...next, elapsedMs: at },
+        next.columns.map((pile) => pile.filter(({ id }) => !gone.has(id))),
+      );
+      stages.push(...settled.stages);
+      next = settled.state;
+      continue;
+    }
     const rng = blockRng(next);
     next = addBlock(
       { ...next, elapsedMs: at },
       rng.int(0, CRUSH_COLUMNS - 1),
       rng,
     );
-    if (next.reason) return next;
+    if (next.reason) return { state: next, faded, stages };
     next = { ...next, nextDropAtMs: at + dropInterval(next) };
   }
   return {
-    ...next,
-    elapsedMs: until,
-    reason: until === CRUSH_DURATION_MS ? "time" : null,
+    state: {
+      ...next,
+      elapsedMs: until,
+      reason: until === CRUSH_DURATION_MS ? "time" : null,
+    },
+    faded,
+    stages,
   };
+}
+
+export function crushAdvance(state: CrushState, elapsedMs: number): CrushState {
+  return crushTick(state, elapsedMs).state;
 }
 
 export function normalizeCrushAnswer(raw: string): number | null {
@@ -259,70 +377,29 @@ export function crushSubmit(state: CrushState, raw: string): CrushResult {
   const answer = normalizeCrushAnswer(raw);
   const target =
     answer === null ? undefined : answerPosition(state.columns, answer);
-  if (!target)
-    return { kind: "miss", state: { ...state, misses: state.misses + 1 } };
+  if (!target) {
+    // 헛입력은 블록 하나를 더 떨어뜨린다(원장님 2026-12-12). 정해진 낙하 시각은 그대로다.
+    const rng = blockRng(state);
+    return {
+      kind: "miss",
+      state: addBlock(
+        { ...state, misses: state.misses + 1 },
+        rng.int(0, CRUSH_COLUMNS - 1),
+        rng,
+      ),
+    };
+  }
 
-  const block = { ...target.block, lit: true };
-  let columns = state.columns.map((pile, column) =>
+  const block = { ...target.block, lit: true, litAtMs: state.elapsedMs };
+  const columns = state.columns.map((pile, column) =>
     column === target.column
       ? pile.map((cell) => (cell.id === block.id ? block : cell))
       : pile,
   );
-  const stages: CrushBurstStage[] = [];
-  let score = state.score;
-  let clearedBlocks = state.clearedBlocks;
-  let clearedGroups = state.clearedGroups;
-  let largestGroup = state.largestGroup;
-  for (;;) {
-    const completed = crushGroups(columns).filter(
-      (group) => group.length >= CRUSH_GROUP_MIN,
-    );
-    if (completed.length === 0) break;
-    const multiplier = stages.length + 1;
-    const stageScore = completed.reduce(
-      (total, { length: size }) => total + 10 * size * (size - 2) * multiplier,
-      0,
-    );
-    stages.push({ columns, groups: completed, score: stageScore });
-    const cleared = new Set(completed.flat().map(({ block }) => block.id));
-    score += stageScore;
-    clearedBlocks += cleared.size;
-    clearedGroups += completed.length;
-    largestGroup = Math.max(
-      largestGroup,
-      ...completed.map((group) => group.length),
-    );
-    columns = columns.map((pile) => pile.filter(({ id }) => !cleared.has(id)));
-  }
-
-  if (!stages.length)
-    return { kind: "lit", block, state: { ...state, columns } };
-  const level = Math.min(
-    CRUSH_LEVELS,
-    1 + Math.floor(clearedBlocks / CRUSH_BLOCKS_PER_LEVEL),
-  );
-  const nextDropAtMs =
-    level === state.level
-      ? state.nextDropAtMs
-      : Math.min(
-          state.nextDropAtMs,
-          state.elapsedMs + dropInterval(state, level),
-        );
-  return {
-    kind: "burst",
-    stages,
-    state: {
-      ...state,
-      columns,
-      score,
-      maxChain: Math.max(state.maxChain, stages.length),
-      clearedBlocks,
-      clearedGroups,
-      largestGroup,
-      level,
-      nextDropAtMs,
-    },
-  };
+  const settled = settle(state, columns);
+  return settled.stages.length
+    ? { kind: "burst", stages: settled.stages, state: settled.state }
+    : { kind: "lit", block, state: settled.state };
 }
 
 export function crushSummary(state: CrushState): CrushSummary | null {

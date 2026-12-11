@@ -15,6 +15,7 @@ import {
   CRUSH_COLUMNS,
   CRUSH_DROP_MS,
   CRUSH_DURATION_MS,
+  CRUSH_LIT_MS,
   CRUSH_ROWS,
   crushStart,
   type CrushBlock,
@@ -157,16 +158,90 @@ describe("계산 블록 깨기 화면", () => {
     },
   );
 
-  it("헛입력은 라이브 안내를 남기고 남은 시간과 블록은 그대로다", async () => {
+  it("헛입력은 블록 하나를 떨어뜨리고 틀을 흔든다 · 연달아 틀려도 다시 흔든다", async () => {
+    fixture(BLOCKS.map((block) => [block]));
+    const user = userEvent.setup();
+    render(<CrushGame grade="초3" seed={1} onDone={vi.fn()} />);
+    const cabinet = screen.getByRole("region", { name: "계산 블록 깨기" });
+    expect(cabinet).not.toHaveAttribute("data-shake");
+    await user.type(input(), "999{Enter}");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "맞는 블록이 없어요 · 블록 하나가 내려왔어요",
+    );
+    expect(within(board()).getAllByRole("listitem")).toHaveLength(4);
+    const first = cabinet.getAttribute("data-shake");
+    expect(first).toBeTruthy();
+    expect(screen.getByRole("timer")).toHaveTextContent("3:00");
+    expect(input()).toHaveValue("");
+    expect(input()).toHaveFocus();
+
+    await user.type(input(), "998{Enter}");
+    expect(within(board()).getAllByRole("listitem")).toHaveLength(5);
+    expect(cabinet.getAttribute("data-shake")).toBeTruthy();
+    expect(cabinet.getAttribute("data-shake")).not.toBe(first);
+
+    await user.type(input(), "2{Enter}");
+    expect(cabinet).not.toHaveAttribute("data-shake");
+  });
+
+  it("움직임 줄이기에서는 흔들지 않고 블록만 떨어뜨린다", async () => {
+    window.localStorage.setItem(LEARNING_MOTION_KEY, "reduce");
     fixture(BLOCKS.map((block) => [block]));
     const user = userEvent.setup();
     render(<CrushGame grade="초3" seed={1} onDone={vi.fn()} />);
     await user.type(input(), "999{Enter}");
-    expect(screen.getByRole("status")).toHaveTextContent("맞는 블록이 없어요");
-    expect(within(board()).getAllByRole("listitem")).toHaveLength(3);
-    expect(screen.getByRole("timer")).toHaveTextContent("3:00");
-    expect(input()).toHaveValue("");
-    expect(input()).toHaveFocus();
+    expect(within(board()).getAllByRole("listitem")).toHaveLength(4);
+    expect(
+      screen.getByRole("region", { name: "계산 블록 깨기" }),
+    ).not.toHaveAttribute("data-shake");
+  });
+
+  it("켜진 블록은 흐려지다가 10초가 지나면 사라진다", () => {
+    vi.useFakeTimers({
+      toFake: ["setInterval", "clearInterval", "performance"],
+    });
+    fixture(
+      BLOCKS.map((block) => [block]),
+      { nextDropAtMs: CRUSH_DURATION_MS },
+    );
+    render(<CrushGame grade="초3" seed={1} onDone={vi.fn()} />);
+    fireEvent.change(input(), { target: { value: "2" } });
+    fireEvent.submit(input().closest("form")!);
+    const tile = () => screen.queryByText("1+1")?.closest("li");
+    expect(tile()).toHaveTextContent("빨강, 켜짐");
+    expect(tile()).not.toHaveAttribute("data-fading");
+    act(() => vi.advanceTimersByTime(7_000));
+    expect(tile()).toHaveAttribute("data-fading", "true");
+    expect(Number(tile()!.style.getPropertyValue("--fade"))).toBeGreaterThan(0);
+    act(() => vi.advanceTimersByTime(CRUSH_LIT_MS - 7_000 + 100));
+    expect(tile()).toBeUndefined();
+    expect(within(board()).getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  it("사라진 자리로 내려온 켜진 블록이 3개로 이어지면 터졌다고 알린다", () => {
+    vi.useFakeTimers({
+      toFake: ["setInterval", "clearInterval", "performance"],
+    });
+    window.localStorage.setItem(LEARNING_MOTION_KEY, "reduce");
+    const red = (id: number): CrushBlock => ({
+      ...BLOCKS[0]!,
+      id,
+      lit: true,
+      litAtMs: 5_000,
+    });
+    fixture(
+      [
+        [{ ...BLOCKS[1]!, color: "yellow", lit: true, litAtMs: 0 }, red(4)],
+        [red(5), { ...BLOCKS[2]!, color: "green" }],
+        [red(6)],
+      ],
+      { nextDropAtMs: CRUSH_DURATION_MS },
+    );
+    render(<CrushGame grade="초3" seed={1} onDone={vi.fn()} />);
+    act(() => vi.advanceTimersByTime(CRUSH_LIT_MS + 100));
+    expect(screen.getByRole("status")).toHaveTextContent("블록 3개가 터졌어요");
+    expect(screen.getByText("점수").nextElementSibling).toHaveTextContent("30");
+    expect(within(board()).getAllByRole("listitem")).toHaveLength(1);
   });
 
   it("음수가 있는 학년은 마이너스를 입력할 수 있다", async () => {

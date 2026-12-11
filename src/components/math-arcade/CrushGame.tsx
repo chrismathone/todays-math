@@ -15,11 +15,14 @@ import {
   CRUSH_COLUMNS,
   CRUSH_DIFFICULTIES,
   CRUSH_DURATION_MS,
+  CRUSH_LIT_MS,
   CRUSH_ROWS,
-  crushAdvance,
+  crushFadeAtMs,
   crushStart,
   crushSubmit,
   crushSummary,
+  crushTick,
+  type CrushBlock,
   type CrushBurstStage,
   type CrushColor,
   type CrushDifficulty,
@@ -48,8 +51,18 @@ const COLOR_NAME: Record<CrushColor, string> = {
 const TICK_MS = 100;
 const BURST_STAGE_MS = 420;
 const FINISH_HOLD_MS = 650;
+/** 켠 뒤 이만큼은 또렷하고, 그 뒤 사라질 때까지 흐려진다(`crush.module.css` 의 `--fade`). */
+const FADE_FROM_MS = 4_000;
 const remainingSeconds = (state: CrushState) =>
   Math.ceil((CRUSH_DURATION_MS - state.elapsedMs) / 1000);
+
+/** 0 = 또렷함 · 1 = 사라지기 직전. 켜지지 않은 블록은 없음. */
+function fadeOf(block: CrushBlock, elapsedMs: number): number | undefined {
+  if (!block.lit) return undefined;
+  const left = crushFadeAtMs(block) - elapsedMs;
+  const span = CRUSH_LIT_MS - FADE_FROM_MS;
+  return Math.min(1, Math.max(0, (span - left) / span));
+}
 
 type Feedback = {
   id: number;
@@ -71,7 +84,12 @@ function feedbackFor(
 ): Feedback {
   switch (result.kind) {
     case "miss":
-      return { id, kind: "miss", text: "맞는 블록이 없어요", stages: [] };
+      return {
+        id,
+        kind: "miss",
+        text: "맞는 블록이 없어요 · 블록 하나가 내려왔어요",
+        stages: [],
+      };
     case "lit":
       return {
         id,
@@ -95,23 +113,46 @@ function updateScene(
   animateBursts: boolean,
 ): Scene {
   if (scene.stageIndex !== null) return scene;
-  const state = crushAdvance(scene.state, atMs);
+  const tick = crushTick(scene.state, atMs);
+  const { state } = tick;
+  const nextId = (scene.feedback?.id ?? 0) + 1;
+  const withLevel = (
+    feedback: Feedback,
+    after: CrushState,
+    before: CrushState,
+  ) => {
+    if (after.level > before.level) feedback.text += ` · 레벨 ${after.level}`;
+    return feedback;
+  };
   if (answer !== undefined) {
     const result = crushSubmit(state, answer);
     if (result.kind !== "ignored") {
-      const feedback = feedbackFor(
-        result,
-        (scene.feedback?.id ?? 0) + 1,
-        state,
-      );
-      if (result.state.level > state.level)
-        feedback.text += ` · 레벨 ${result.state.level}`;
       return {
         state: result.state,
-        feedback,
+        feedback: withLevel(
+          feedbackFor(result, nextId, state),
+          result.state,
+          state,
+        ),
         stageIndex: result.kind === "burst" && animateBursts ? 0 : null,
       };
     }
+  }
+  if (tick.stages.length) {
+    // 켜진 블록이 사라진 자리로 내려온 블록이 묶음을 이뤘다 — 답으로 터뜨린 것과 똑같이 보인다.
+    return {
+      state,
+      feedback: withLevel(
+        feedbackFor(
+          { kind: "burst", state, stages: tick.stages },
+          nextId,
+          scene.state,
+        ),
+        state,
+        scene.state,
+      ),
+      stageIndex: animateBursts ? 0 : null,
+    };
   }
   if (
     state.columns === scene.state.columns &&
@@ -122,11 +163,15 @@ function updateScene(
   return { ...scene, state };
 }
 
-function cellStyle({
-  column,
-  row,
-}: Pick<CrushPosition, "column" | "row">): CSSProperties {
-  return { "--column": column, "--row": row } as CSSProperties;
+function cellStyle(
+  { column, row }: Pick<CrushPosition, "column" | "row">,
+  fade?: number,
+): CSSProperties {
+  return {
+    "--column": column,
+    "--row": row,
+    ...(fade ? { "--fade": fade.toFixed(3) } : {}),
+  } as CSSProperties;
 }
 
 export function CrushGame({
@@ -287,6 +332,13 @@ export function CrushGame({
     : stage
       ? `${chain ? `연쇄 ${chain} · ` : ""}블록 ${bursting.length}개가 터졌어요`
       : (feedback?.text ?? crushRuleText);
+  // 틀리면 틀을 흔든다. 연달아 틀려도 다시 흔들리도록 이름을 번갈아 준다(같은 이름이면 애니메이션이 다시 안 돈다).
+  const shake =
+    !reduceMotion && feedback?.kind === "miss"
+      ? feedback.id % 2
+        ? "odd"
+        : "even"
+      : undefined;
   const score =
     stage && feedback && stageIndex !== null
       ? state.score -
@@ -313,6 +365,7 @@ export function CrushGame({
         data-reduced-motion={reduceMotion || undefined}
         data-arcade-rect="frame"
         data-crush-ending={reason ?? undefined}
+        data-shake={shake}
         style={
           { "--columns": CRUSH_COLUMNS, "--rows": CRUSH_ROWS } as CSSProperties
         }
@@ -332,22 +385,26 @@ export function CrushGame({
             aria-label="계산 블록 판"
             data-arcade-rect="board"
           >
-            {blocks.map((cell) => (
-              <li
-                key={cell.block.id}
-                className={s.tile}
-                data-color={cell.block.color}
-                data-lit={cell.block.lit}
-                data-dropped={cell.block.id > startingBlocks || undefined}
-                data-bursting={burstingIds.has(cell.block.id) || undefined}
-                style={cellStyle(cell)}
-              >
-                <span className={s.equation}>{cell.block.item.text}</span>
-                <span className={s.srOnly}>
-                  {`, ${COLOR_NAME[cell.block.color]}, ${cell.block.lit ? "켜짐" : "안 켜짐"}, 위에서 ${CRUSH_ROWS - cell.row}줄 왼쪽에서 ${cell.column + 1}칸`}
-                </span>
-              </li>
-            ))}
+            {blocks.map((cell) => {
+              const fade = fadeOf(cell.block, state.elapsedMs);
+              return (
+                <li
+                  key={cell.block.id}
+                  className={s.tile}
+                  data-color={cell.block.color}
+                  data-lit={cell.block.lit}
+                  data-dropped={cell.block.id > startingBlocks || undefined}
+                  data-bursting={burstingIds.has(cell.block.id) || undefined}
+                  data-fading={fade ? true : undefined}
+                  style={cellStyle(cell, fade)}
+                >
+                  <span className={s.equation}>{cell.block.item.text}</span>
+                  <span className={s.srOnly}>
+                    {`, ${COLOR_NAME[cell.block.color]}, ${cell.block.lit ? "켜짐" : "안 켜짐"}, 위에서 ${CRUSH_ROWS - cell.row}줄 왼쪽에서 ${cell.column + 1}칸`}
+                  </span>
+                </li>
+              );
+            })}
           </ul>
           {stage && (
             <div key={stageIndex} className={s.effects} aria-hidden="true">

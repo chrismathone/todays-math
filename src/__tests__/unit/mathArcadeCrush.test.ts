@@ -5,12 +5,14 @@ import {
   CRUSH_COLUMNS,
   CRUSH_DROP_MS,
   CRUSH_DURATION_MS,
+  CRUSH_LIT_MS,
   CRUSH_ROWS,
   crushAdvance,
   crushGroups,
   crushStart,
   crushSubmit,
   crushSummary,
+  crushTick,
   normalizeCrushAnswer,
   type CrushBlock,
   type CrushState,
@@ -24,12 +26,14 @@ function block(
   color: CrushBlock["color"],
   answer = id,
   lit = false,
+  litAtMs?: number,
 ): CrushBlock {
   return {
     id,
     color,
     item: { text: `1+${answer - 1}`, answer, kind: "test" },
     lit,
+    ...(litAtMs === undefined ? {} : { litAtMs }),
   };
 }
 
@@ -244,12 +248,134 @@ describe("계산 블록 판", () => {
     });
   });
 
-  it("없는 답과 이미 켠 블록은 헛입력만 세고 빈 제출은 무시한다", () => {
+  it("없는 답과 이미 켠 블록은 헛입력으로 세고 블록 하나를 떨어뜨린다 · 빈 제출은 무시한다", () => {
     const start = game([[block(1, "red", 7, true)]]);
     expect(crushSubmit(start, " ").kind).toBe("ignored");
     const miss = crushSubmit(start, "7");
-    expect(miss).toEqual({ kind: "miss", state: { ...start, misses: 1 } });
-    expect(crushSubmit(miss.state, "2.5").state.misses).toBe(2);
+    expect(miss.kind).toBe("miss");
+    expect(miss.state).toMatchObject({
+      misses: 1,
+      nextId: start.nextId + 1,
+      nextDropAtMs: start.nextDropAtMs,
+      elapsedMs: start.elapsedMs,
+      reason: null,
+      score: 0,
+    });
+    const blocks = miss.state.columns.flat();
+    expect(blocks).toHaveLength(2);
+    expect(blocks.find(({ id }) => id === start.nextId)).toMatchObject({
+      lit: false,
+    });
+    expect(crushSubmit(start, "7")).toEqual(miss);
+    const second = crushSubmit(miss.state, "2.5");
+    expect(second.state.misses).toBe(2);
+    expect(second.state.columns.flat()).toHaveLength(3);
+  });
+
+  it("헛입력의 블록이 가득 찬 열에 들어가면 넘침으로 끝난다", () => {
+    const full = Array.from({ length: CRUSH_ROWS }, (_, id) =>
+      block(id + 100, "red"),
+    );
+    const start = game(Array.from({ length: CRUSH_COLUMNS }, () => full));
+    const miss = crushSubmit(start, "999");
+    expect(miss.kind).toBe("miss");
+    expect(crushSummary(miss.state)).toMatchObject({
+      reason: "overflow",
+      misses: 1,
+    });
+  });
+
+  it("헛입력의 블록은 정해진 낙하 시각을 바꾸지 않는다", () => {
+    const start = crushStart("초5", 700);
+    const miss = crushSubmit(start, "-1");
+    const dropped = crushAdvance(miss.state, CRUSH_DROP_MS[0]);
+    expect(dropped.columns.flat()).toHaveLength(26);
+    expect(dropped.nextDropAtMs).toBe(CRUSH_DROP_MS[0] * 2);
+  });
+
+  it("켠 블록은 켠 시각을 기억하고 10초 안에 터지지 않으면 점수 없이 사라진다", () => {
+    const start = {
+      ...game([[block(1, "red"), block(2, "blue")], [block(3, "green")]]),
+      nextDropAtMs: CRUSH_DURATION_MS,
+    };
+    const lit = crushSubmit(crushAdvance(start, 3_000), "1");
+    expect(lit.kind).toBe("lit");
+    expect(lit.state.columns[0]![0]).toMatchObject({
+      lit: true,
+      litAtMs: 3_000,
+    });
+    expect(CRUSH_LIT_MS).toBe(10_000);
+
+    const waiting = crushTick(lit.state, 3_000 + CRUSH_LIT_MS - 1);
+    expect(waiting.faded).toEqual([]);
+    expect(waiting.state.columns[0]).toHaveLength(2);
+
+    const gone = crushTick(waiting.state, 3_000 + CRUSH_LIT_MS);
+    expect(gone.faded.map(({ block }) => block.id)).toEqual([1]);
+    expect(gone.stages).toEqual([]);
+    expect(gone.state.columns[0]!.map(({ id }) => id)).toEqual([2]);
+    expect(gone.state).toMatchObject({
+      score: 0,
+      clearedBlocks: 0,
+      clearedGroups: 0,
+    });
+  });
+
+  it("사라진 자리로 켜진 블록이 내려와 같은 색 3개가 이어지면 그때 터진다", () => {
+    const start = {
+      ...game([
+        [block(1, "yellow", 1, true, 0), block(2, "red", 2, true, 5_000)],
+        [block(3, "red", 3, true, 5_000), block(4, "green")],
+        [block(5, "red", 5, true, 5_000)],
+      ]),
+      nextDropAtMs: CRUSH_DURATION_MS,
+    };
+    expect(crushTick(start, CRUSH_LIT_MS - 1).stages).toEqual([]);
+    const tick = crushTick(start, CRUSH_LIT_MS);
+    expect(tick.faded.map(({ block }) => block.id)).toEqual([1]);
+    expect(tick.stages).toHaveLength(1);
+    expect(
+      tick.stages[0]!.groups.map((group) =>
+        group.map(({ block }) => block.id).sort(),
+      ),
+    ).toEqual([[2, 3, 5]]);
+    expect(tick.stages[0]!.columns[0]!.map(({ id }) => id)).toEqual([2]);
+    expect(tick.state.columns.map((pile) => pile.map(({ id }) => id))).toEqual([
+      [],
+      [4],
+      [],
+      [],
+      [],
+      [],
+    ]);
+    expect(tick.state).toMatchObject({
+      score: 30,
+      clearedBlocks: 3,
+      clearedGroups: 1,
+      largestGroup: 3,
+      maxChain: 1,
+    });
+    expect(crushAdvance(start, CRUSH_LIT_MS)).toEqual(tick.state);
+  });
+
+  it("사라짐과 낙하를 시각 순서대로 처리해 한꺼번에 흘려도 결과가 같다", () => {
+    const start = crushStart("초5", 700);
+    const first = crushSubmit(start, String(start.columns[0]![0]!.item.answer));
+    expect(first.kind).not.toBe("miss");
+    const later = crushAdvance(first.state, 4_000);
+    const second = crushSubmit(
+      later,
+      String(later.columns[3]![1]!.item.answer),
+    );
+    const end = 3 * CRUSH_DROP_MS[0] + CRUSH_LIT_MS;
+    expect(crushAdvance(crushAdvance(second.state, 9_500), end)).toEqual(
+      crushAdvance(second.state, end),
+    );
+    expect(
+      crushAdvance(second.state, end)
+        .columns.flat()
+        .some(({ lit }) => lit),
+    ).toBe(false);
   });
 
   it("낙하 시각마다 한 블록을 빈칸 없이 쌓고 한꺼번에 흘려도 결과가 같다", () => {

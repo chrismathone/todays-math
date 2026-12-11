@@ -335,8 +335,18 @@ describe("오락실의 준비, 확정 전이와 이 기기의 효과음", () => 
     tick(420);
     answer("9999999");
     expect(world.played.at(-1)).toBe(SOUND_URLS.soft);
-    tick(176_000 - 840);
+    // 켜진 블록이 10초 뒤 사라지며 저절로 터질 수 있고, 헛입력의 블록 때문에 넘쳐 일찍 끝날 수도 있다 —
+    // 브라우저처럼 잘게 흘려(터짐 연출이 끝나게) 판이 끝나는 순간에 멈춘다.
+    for (
+      let left = 176_000 - 840;
+      left > 0 && !(field as HTMLInputElement).disabled;
+      left -= 100
+    )
+      tick(Math.min(100, left));
     expect(field).toBeDisabled();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      /시간이 다 됐어요|블록이 위까지 찼어요/,
+    );
     expect(world.played.at(-1)).toBe(SOUND_URLS.complete);
     tick(650);
     expect(
