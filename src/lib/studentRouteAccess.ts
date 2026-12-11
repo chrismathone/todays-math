@@ -175,6 +175,11 @@ const ACTIVE_RULES: readonly Rule[] = [
   },
   {
     methods: PAGE,
+    path: "/learn/english-listening/practice",
+    why: "듣기평가 연습 — 회차 목록 · 한 문항 · 실전처럼 · 숙제(D-166)",
+  },
+  {
+    methods: PAGE,
     path: "/learn/english-listening/{id}",
     why: "본인의 영어듣기 학습·응시",
   },

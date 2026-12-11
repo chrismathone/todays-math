@@ -862,9 +862,10 @@ describe("초안 SQL 의 RLS — 기존 듣기 표와 같이(store.md §8 ③)",
         .join("\n")
         .matchAll(/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(\w+)/gi),
     ].map((m) => m[1]!.toLowerCase());
-    // 모집단이 빈 것으로 초록이 되지 않게 — 지금 다섯(한마디 표 포함)
+    // 모집단이 빈 것으로 초록이 되지 않게 — 연습 표 다섯(한마디 표 포함) + 세트 저장소 표 셋(세트 · 판 · 그림)
     expect(tables).toContain("english_listening_practice_report_note");
-    expect(tables.length).toBeGreaterThanOrEqual(5);
+    expect(tables).toContain("english_listening_practice_image");
+    expect(tables.length).toBeGreaterThanOrEqual(8);
     const own = new PGlite();
     // 단정이 빨가도 PGlite 를 닫는다(7차 검토 메모)
     let rows: {

@@ -1,0 +1,15 @@
+import type { Metadata } from "next";
+import { ListeningPracticePage } from "@/components/learn/english-listening/practice/ListeningPracticePage";
+import { getStudentSession } from "@/lib/learn/studentRequest";
+
+export const metadata: Metadata = { title: "듣기평가 연습 · 오늘 영어" };
+
+/**
+ * 듣기평가 연습 — 학생 화면(D-166 · Hi-fi H1). 로그인 · 비밀번호 확인은 위 `layout.tsx`, 메뉴(`english-listening`)는
+ * 학생 관문(`src/lib/studentRouteAccess.ts`)이 본다. 서비스가 꺼져 있으면 API 가 404 — 화면은 한 줄로 알린다.
+ * 학생 번호는 이 기기의 «열린 실전» 표지를 학생마다 두는 데만 쓴다(2차 검토 S2-4 — 학원 공용 PC).
+ */
+export default async function Page() {
+  const student = await getStudentSession();
+  return <ListeningPracticePage owner={student?.studentId} />;
+}

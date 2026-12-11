@@ -62,6 +62,18 @@ export function ListeningAssignments() {
           학습 홈
         </Link>
       </header>
+      {/* 듣기평가 연습(D-166) — 회차 연습 · 실전처럼 · 숙제의 입구. 이 화면의 카드 · 단추 그대로 */}
+      <ul className={`${s.list} ${s.entry}`} aria-label="듣기평가 연습">
+        <li>
+          <div>
+            <h2>듣기평가 연습</h2>
+            <p className={s.meta}>회차 연습 · 실전처럼 · 듣기 숙제</p>
+          </div>
+          <Link href="/learn/english-listening/practice" prefetch={false}>
+            열기
+          </Link>
+        </li>
+      </ul>
       {error ? (
         <div className={s.notice} role="alert">
           <p>{error}</p>
