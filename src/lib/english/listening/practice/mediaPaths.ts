@@ -22,18 +22,25 @@ export const PRACTICE_MEDIA_BASE =
  *  - `image`    세트의 그림
  */
 export const PRACTICE_PREVIEW_BASE = "/api/english/listening/practice/preview";
+export const LISTENING_PRACTICE_DEV_PATH = "/dev/listening-practice";
+export const PRACTICE_DIRECTOR_PREVIEW_BASE = `${LISTENING_PRACTICE_DEV_PATH}/preview`;
 
-export const practicePreviewPaths = {
-  sets: () => `${PRACTICE_PREVIEW_BASE}/sets`,
-  set: (setId: string) => `${PRACTICE_PREVIEW_BASE}/sets/${setId}`,
+const previewPaths = (base: string) => ({
+  sets: () => `${base}/sets`,
+  set: (setId: string) => `${base}/sets/${setId}`,
   audio: (setId: string, assetId: string) =>
-    `${PRACTICE_PREVIEW_BASE}/sets/${setId}/audio/${assetId}`,
+    `${base}/sets/${setId}/audio/${assetId}`,
   image: (setId: string, key: string) =>
-    `${PRACTICE_PREVIEW_BASE}/sets/${setId}/images/${key
+    `${base}/sets/${setId}/images/${key
       .split("/")
       .map(encodeURIComponent)
       .join("/")}`,
-};
+});
+
+export const practicePreviewPaths = previewPaths(PRACTICE_PREVIEW_BASE);
+export const practiceDirectorPreviewPaths = previewPaths(
+  PRACTICE_DIRECTOR_PREVIEW_BASE,
+);
 
 export const practiceMediaPaths = {
   setAudio: (setId: string, assetId: string) =>

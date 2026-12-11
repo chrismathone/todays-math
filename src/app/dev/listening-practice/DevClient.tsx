@@ -1,22 +1,36 @@
 "use client";
 
 /** `/dev/listening-practice` 의 손 — 메모리 원천을 짓고 학생 화면을 띄운다(학생 앱의 판 · 토큰 안에서). */
-import { useCallback, useEffect, useRef, useState } from "react";
-import type {
-  ListeningPracticeGrade,
-  ListeningPracticeSet,
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  listeningPracticeSetSchema,
+  type ListeningPracticeGrade,
+  type ListeningPracticeSet,
 } from "@/contracts/listeningPractice.contract";
 import {
   ListeningPracticeApp,
   type PracticeDevOpen,
 } from "@/components/learn/english-listening/practice/ListeningPracticeApp";
-import type { PracticeSource } from "@/components/learn/english-listening/practice/source";
+import {
+  PracticeSourceError,
+  type PracticeSource,
+} from "@/components/learn/english-listening/practice/source";
+import {
+  memoryPracticeCatalog,
+  type PracticeCatalog,
+} from "@/lib/english/listening/practice/catalog";
+import {
+  LISTENING_PRACTICE_DEV_PATH,
+  practiceDirectorPreviewPaths,
+} from "@/lib/english/listening/practice/mediaPaths";
 import { createLocalPracticeSource } from "@/lib/english/listening/practiceLocalSource";
 import {
   devStageAvailable,
   isPracticeDevStage,
   prepareDevStage,
   PRACTICE_DEV_STAGES,
+  summarizeDevSet,
+  type PracticeDevSetSummary,
   type PracticeDevStageGroup,
   type PracticeDevStageId,
 } from "@/lib/english/listening/practiceDevStages";
@@ -24,13 +38,54 @@ import { StudentAppShell } from "@/components/learn/StudentAppShell";
 import { kstDateOf } from "@/lib/kstDate";
 import learn from "@/components/learn/learn.module.css";
 
-const MEDIA = "/dev/listening-practice/media";
+const MEDIA = `${LISTENING_PRACTICE_DEV_PATH}/media`;
 const encodeKey = (key: string) =>
   key.split("/").map(encodeURIComponent).join("/");
-const setAudioUrl = (_setId: string, assetId: string) =>
-  `${MEDIA}/audio/${encodeURIComponent(assetId)}`;
-const imageUrl = (_setId: string, _version: number, key: string) =>
-  `${MEDIA}/image/${encodeKey(key)}`;
+const folderMedia = {
+  setAudioUrl: (_setId: string, assetId: string) =>
+    `${MEDIA}/audio/${encodeURIComponent(assetId)}`,
+  imageUrl: (_setId: string, _version: number, key: string) =>
+    `${MEDIA}/image/${encodeKey(key)}`,
+};
+const directorMedia = {
+  setAudioUrl: practiceDirectorPreviewPaths.audio,
+  imageUrl: (setId: string, _version: number, key: string) =>
+    practiceDirectorPreviewPaths.image(setId, key),
+};
+
+/** 연 회차만 가져오고, 같은 화면의 연습과 여러 단계에서는 같은 판을 쓴다. */
+function directorCatalog(summaries: PracticeDevSetSummary[]): PracticeCatalog {
+  const known = new Set(summaries.map((set) => set.setId));
+  const opened = new Map<string, Promise<ListeningPracticeSet>>();
+  return {
+    summaries: async () => summaries,
+    async get(setId) {
+      if (!known.has(setId)) return null;
+      const pending = opened.get(setId);
+      if (pending) return pending;
+      const load = fetch(practiceDirectorPreviewPaths.set(setId), {
+        cache: "no-store",
+      })
+        .then(async (response) => {
+          if (response.status === 404)
+            throw new PracticeSourceError(
+              404,
+              "NOT_FOUND",
+              "듣기평가 연습을 찾을 수 없습니다.",
+            );
+          if (!response.ok) throw new Error("회차를 읽지 못했습니다.");
+          const { set } = await response.json();
+          return listeningPracticeSetSchema.parse(set);
+        })
+        .catch((error: unknown) => {
+          opened.delete(setId);
+          throw error;
+        });
+      opened.set(setId, load);
+      return load;
+    },
+  };
+}
 
 /** 단계 바로 가기로 지은 화면 — 단계마다 새 원천 · 화면은 `nonce` 로 새로 선다 */
 interface StageView {
@@ -42,6 +97,7 @@ interface StageView {
 
 export function ListeningPracticeDevClient({
   sets,
+  storedSets,
   labels,
   grade,
   originNote,
@@ -51,7 +107,6 @@ export function ListeningPracticeDevClient({
   startStage = null,
   fake = false,
 }: {
-  sets: ListeningPracticeSet[];
   labels: Record<string, string>;
   grade: ListeningPracticeGrade;
   originNote: string;
@@ -62,7 +117,15 @@ export function ListeningPracticeDevClient({
   startStage?: string | null;
   /** `?fake=1` 로 열었다 — 바로 열기 · 목록이 지어낸 세트를 지킨다(검토 S11 — 실제 세트의 글로 바뀌지 않게) */
   fake?: boolean;
-}) {
+} & (
+  | { sets: ListeningPracticeSet[]; storedSets?: never }
+  | { sets?: never; storedSets: PracticeDevSetSummary[] }
+)) {
+  const summaries = useMemo(
+    () => storedSets ?? sets!.map(summarizeDevSet),
+    [sets, storedSets],
+  );
+  const media = storedSets ? directorMedia : folderMedia;
   // 바로 열 자리는 처음 그릴 때 «지금 주소»에서 읽는다 — 문항을 옮길 때마다 주소를 갱신하니,
   // 개발 서버가 화면을 다시 그려도(빠른 새로 고침) 주소의 첫 번호(1번)로 돌아가지 않고 지금 문항에서 연다.
   const [startAt] = useState(() => {
@@ -100,14 +163,16 @@ export function ListeningPracticeDevClient({
     [],
   );
   // 원천은 한 번만 짓는다 — 서버가 세트를 다시 읽어 배열이 새로 와도 푸는 중인 기록(메모리)을 잃지 않는다
-  const [homework] = useState(() => demoHomework(sets, grade));
+  const [homework] = useState(() => demoHomework(summaries, grade));
+  const [catalog] = useState(() =>
+    storedSets ? directorCatalog(storedSets) : memoryPracticeCatalog(sets!),
+  );
   const [source] = useState(() =>
     createLocalPracticeSource({
-      sets,
+      catalog,
       grade,
       homework,
-      setAudioUrl,
-      imageUrl,
+      ...media,
     }),
   );
   // 단계 바로 가기 — 주소의 `stage=` 로 처음부터 그 단계를 연다(새로 고침해도 그 단계 · 서버가 주소에서 읽어 준다)
@@ -131,10 +196,10 @@ export function ListeningPracticeDevClient({
       String(form?.get("set") ?? "") || query.get("set") || startSetId;
     const no = Number(form?.get("no") ?? query.get("no") ?? startNo);
     return {
-      setId: sets.some((x) => x.setId === setId) ? setId : null,
+      setId: summaries.some((x) => x.setId === setId) ? setId : null,
       number: Number.isInteger(no) && no > 0 ? no : null,
     };
-  }, [sets, startSetId, startNo]);
+  }, [summaries, startSetId, startNo]);
   const goStage = useCallback(
     async (stage: PracticeDevStageId) => {
       setPreparing(stage);
@@ -143,13 +208,12 @@ export function ListeningPracticeDevClient({
       try {
         const prepared = await prepareDevStage({
           stage,
-          sets,
+          catalog,
           grade,
           homework,
           setId: at.setId,
           number: at.number,
-          setAudioUrl,
-          imageUrl,
+          ...media,
         });
         const url = new URL(window.location.href);
         url.searchParams.set("stage", stage);
@@ -166,7 +230,7 @@ export function ListeningPracticeDevClient({
         setPreparing(null);
       }
     },
-    [basis, sets, grade, homework],
+    [basis, catalog, grade, homework, media],
   );
   useEffect(() => {
     if (initialStage) void Promise.resolve().then(() => goStage(initialStage));
@@ -174,9 +238,9 @@ export function ListeningPracticeDevClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const baseSet =
-    sets.find((x) => x.setId === baseSetId) ??
-    sets.find((x) => x.grade === grade) ??
-    sets[0];
+    summaries.find((x) => x.setId === baseSetId) ??
+    summaries.find((x) => x.grade === grade) ??
+    summaries[0];
   return (
     <div className={learn.page} data-dev-listening-practice="true">
       <StageBar
@@ -223,7 +287,7 @@ export function ListeningPracticeDevClient({
       <DevJump
         formRef={jumpForm}
         onSetChange={setBaseSetId}
-        sets={sets}
+        sets={summaries}
         labels={labels}
         grade={grade}
         skipped={skipped}
@@ -250,7 +314,7 @@ function DevJump({
   formRef: React.RefObject<HTMLFormElement | null>;
   /** 고른 세트가 바뀌었다 — 띠가 «이 세트에 있는 단계»를 다시 본다 */
   onSetChange: (setId: string) => void;
-  sets: ListeningPracticeSet[];
+  sets: PracticeDevSetSummary[];
   labels: Record<string, string>;
   grade: ListeningPracticeGrade;
   skipped: string[];
@@ -265,7 +329,7 @@ function DevJump({
     <form
       ref={formRef}
       method="get"
-      action="/dev/listening-practice"
+      action={LISTENING_PRACTICE_DEV_PATH}
       style={{
         display: "flex",
         flexWrap: "wrap",
@@ -304,7 +368,7 @@ function DevJump({
       />
       <button type="submit">열기</button>
       <a
-        href={`/dev/listening-practice?grade=${grade}${fake ? "&fake=1" : ""}`}
+        href={`${LISTENING_PRACTICE_DEV_PATH}?grade=${grade}${fake ? "&fake=1" : ""}`}
       >
         목록
       </a>
@@ -450,7 +514,7 @@ function StageBar({
  * 숙제 칸(final-1)을 보이려는 것이다 — 교사가 낸 숙제가 아니다.
  */
 function demoHomework(
-  sets: ListeningPracticeSet[],
+  sets: PracticeDevSetSummary[],
   grade: ListeningPracticeGrade,
 ) {
   const own = sets.filter((s) => s.grade === grade);

@@ -58,12 +58,12 @@ export interface PracticeMediaRequest {
   signal?: AbortSignal;
 }
 
-export interface PracticeMediaDeps {
+export interface PracticeMediaDeps<Actor = string> {
   db: PracticeSql;
   /** 학생 세션 → 학생(기존 학생 듣기 판정 — 활성 · 비밀번호 바꿈 · 메뉴) */
   student(session: StudentSession): Promise<{ studentId: string }>;
-  /** 교사(기존 교사 듣기 판정 — 영어듣기 메뉴). 들일 수 없으면 `PracticeError` 를 던진다 */
-  teacher(userId: string): Promise<unknown>;
+  /** 미리 듣기 권한. 들일 수 없으면 `PracticeError` 를 던진다 */
+  teacher(actor: Actor): Promise<unknown>;
   /** 지금 판(원본 스위치 반영) */
   current(setId: string): Promise<StoredPracticeSet | null>;
   /** 옛 판(원본 스위치 반영) — 판 · 실전이 적은 판 번호로 읽는다 */
@@ -110,7 +110,9 @@ export interface PracticePreviewSet {
 const previewOrigin = (stored: StoredPracticeSet) =>
   stored.set.kind === "original" ? ("original" as const) : ("variant" as const);
 
-export function createPracticeMedia(deps: PracticeMediaDeps) {
+export function createPracticeMedia<Actor = string>(
+  deps: PracticeMediaDeps<Actor>,
+) {
   const now = () => (deps.now ?? (() => new Date()))();
   const serveAudio = () => {
     if (!deps.serveAudio)
@@ -395,9 +397,9 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
 
     /** 교사 «회차» 탭 — 보이는 세트의 요약(학년 · 해 · 회 · 난이도 차례) */
     async previewSets(
-      userId: string,
+      actor: Actor,
     ): Promise<{ sets: PracticePreviewSetSummary[] }> {
-      await deps.teacher(userId);
+      await deps.teacher(actor);
       return {
         sets: (await deps.list()).map((stored) => ({
           ...summarizeSet(stored.set),
@@ -409,11 +411,8 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
     },
 
     /** 교사 — 세트 하나(대본 · 해석 · 정답 포함). «대본 보기»와 재생 줄의 문항 구간이 여기서 나온다 */
-    async previewSet(
-      userId: string,
-      setId: string,
-    ): Promise<PracticePreviewSet> {
-      await deps.teacher(userId);
+    async previewSet(actor: Actor, setId: string): Promise<PracticePreviewSet> {
+      await deps.teacher(actor);
       const stored = await visibleSet(practiceId(setId));
       return {
         version: stored.version,
@@ -428,12 +427,12 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
 
     /** 교사 — 회차 음원 전체(범위 요청). 실전 제한 없음 */
     async previewAudio(
-      userId: string,
+      actor: Actor,
       setId: string,
       assetId: string,
       request: PracticeMediaRequest,
     ): Promise<Response> {
-      await deps.teacher(userId);
+      await deps.teacher(actor);
       return setAudioResponse(
         await visibleSet(practiceId(setId)),
         practiceId(assetId),
@@ -443,17 +442,19 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
 
     /** 교사 — 세트의 그림 */
     async previewImage(
-      userId: string,
+      actor: Actor,
       setId: string,
       key: string,
       request: PracticeMediaRequest & { ifNoneMatch?: string | null },
     ): Promise<Response> {
-      await deps.teacher(userId);
+      await deps.teacher(actor);
       return imageResponse(await visibleSet(practiceId(setId)), key, request);
     },
   };
 }
-export type PracticeMedia = ReturnType<typeof createPracticeMedia>;
+export type PracticeMedia<Actor = string> = ReturnType<
+  typeof createPracticeMedia<Actor>
+>;
 
 /**
  * 재생 표현의 바이트 구간 하나를 «그것만 있는 MP3»로 내 준다. 학생의 범위 요청은 구간 안의 자리로 읽는다.

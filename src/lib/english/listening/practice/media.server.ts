@@ -7,13 +7,18 @@
  */
 import "server-only";
 import { db } from "@/lib/db";
+import { devPageVisible } from "@/lib/devPageAccess";
 import { createListeningMediaService } from "../media/service";
 import {
   createListeningStorageApi,
   readListeningStorageConfig,
 } from "../media/storageApi";
 import { PrismaStorageListeningMediaStore } from "../media/storageStore";
-import { createPracticeMedia, type PracticeAudioGrant } from "./media";
+import {
+  createPracticeMedia,
+  type PracticeAudioGrant,
+  type PracticeMediaDeps,
+} from "./media";
 import {
   practiceCatalog,
   practiceDatabase,
@@ -21,6 +26,7 @@ import {
 } from "./runtime.server";
 import { practiceCarrierScope } from "./setImport.server";
 import { readPracticeImage } from "./setStore";
+import { practiceNotFound } from "./store";
 
 const storageConfig = readListeningStorageConfig();
 const storage = storageConfig ? createListeningStorageApi(storageConfig) : null;
@@ -37,11 +43,9 @@ const audio = storage
     })
   : null;
 
-export const practiceMedia = createPracticeMedia({
+const mediaDeps = {
   db: practiceDatabase,
   student: (session) => prismaPracticeAccess.student(session),
-  // 교사 미리 듣기 — 기존 교사 듣기 판정(영어듣기 메뉴 · 계정 상태)을 그대로 지난다
-  teacher: (userId) => prismaPracticeAccess.teacher(userId),
   current: (setId) => practiceCatalog.current(setId),
   version: (setId, version) => practiceCatalog.version(setId, version),
   list: () => practiceCatalog.list(),
@@ -59,4 +63,23 @@ export const practiceMedia = createPracticeMedia({
         )
     : null,
   readImage: (sha256) => readPracticeImage(practiceDatabase, sha256),
+} satisfies Omit<PracticeMediaDeps, "teacher">;
+
+export const practiceMedia = createPracticeMedia({
+  ...mediaDeps,
+  teacher: (userId) => prismaPracticeAccess.teacher(userId),
+});
+
+/** 원장 시연은 같은 세트 · 매체 판정에 원장 전용 관문을 붙인다. */
+export const practiceDirectorPreview = createPracticeMedia<undefined>({
+  ...mediaDeps,
+  async teacher() {
+    if (
+      !(await devPageVisible(
+        { directorOnly: true },
+        { requireSuperAdmin: true },
+      ))
+    )
+      throw practiceNotFound();
+  },
 });

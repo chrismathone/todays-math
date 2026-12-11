@@ -23,10 +23,17 @@
  *    (손 목록은 새고, 새면 안 적힌 화면이 조용히 열리거나 닫힌다).
  */
 import { auth } from "@/lib/auth";
+import { canUseDevLauncher } from "@/lib/devLauncher/access";
 
 export async function devPageVisible(
   opts: { directorOnly?: boolean } = {},
+  { requireSuperAdmin = false } = {},
 ): Promise<boolean> {
+  // 운영 자료를 읽는 시연은 검수 스위치와 개발 서버에서도 원장 세션을 확인한다.
+  if (requireSuperAdmin) {
+    const user = (await auth())?.user;
+    return Boolean(user?.id && canUseDevLauncher(user));
+  }
   // 개발·시험에서는 늘 연다 — 이 화면들의 본래 자리다.
   if (process.env.NODE_ENV !== "production") return true;
   // 검수용으로 통째로 여는 옛 스위치. 기본은 꺼져 있고, 켜는 것은 의도된 선택이다.

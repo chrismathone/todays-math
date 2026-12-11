@@ -22,6 +22,15 @@ import {
 import { routeAccessFor } from "@/lib/routeAccess";
 import { isTextbookEditorialRead } from "@/lib/textbook/render/editorialAssets";
 import { accountRouteAllowed } from "@/lib/accountRouteAccess";
+import { canUseDevLauncher } from "@/lib/devLauncher/access";
+import {
+  LISTENING_PRACTICE_DEV_PATH,
+  PRACTICE_DIRECTOR_PREVIEW_BASE,
+} from "@/lib/english/listening/practice/mediaPaths";
+import {
+  listeningPracticeEnabled,
+  listeningServiceEnabled,
+} from "@/lib/listeningPilot";
 import {
   examAnalysisHiddenStatus,
   isExamAnalysisApiPath,
@@ -139,6 +148,25 @@ export const proxy = auth(async (req) => {
    * 쓰기와 `/lab` 밖은 아래 규칙 그대로다 — 학생 세션이 `/lab` 밖에서 얻는 것은 늘지 않는다.
    */
   if (isLabRead(req.method, pathname)) return NextResponse.next();
+  // 원장 시연은 페이지와 매체를 같은 조건으로 숨긴다. 일반 역할 리다이렉트나 요청 기록을 거치지 않는다.
+  if (
+    process.env.NODE_ENV === "production" &&
+    (req.method === "GET" || req.method === "HEAD") &&
+    (pathname === LISTENING_PRACTICE_DEV_PATH ||
+      pathname.startsWith(`${PRACTICE_DIRECTOR_PREVIEW_BASE}/`))
+  ) {
+    if (
+      req.auth?.user?.id &&
+      canUseDevLauncher(req.auth.user) &&
+      listeningPracticeEnabled() &&
+      listeningServiceEnabled()
+    )
+      return NextResponse.next();
+    return new NextResponse(null, {
+      status: 404,
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  }
   // Only the enumerated published illustrations, fonts and license are public.
   if (isTextbookEditorialRead(req.method, pathname)) return NextResponse.next();
   /**

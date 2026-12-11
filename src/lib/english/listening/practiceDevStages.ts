@@ -22,9 +22,12 @@ import type {
   PracticeRunView,
 } from "@/components/learn/english-listening/practice/types";
 import { examSteps } from "./practice/exam";
+import { memoryPracticeCatalog, summarizeSet } from "./practice/catalog";
+import type { CatalogSetSummary } from "./practice/homework";
 import {
   createLocalPracticeSource,
   type LocalPracticeHomework,
+  type LocalPracticeSets,
 } from "./practiceLocalSource";
 
 export type PracticeDevStageGroup = "self" | "exam" | "homework";
@@ -67,17 +70,27 @@ export const isPracticeDevStage = (
 export const hasPairStep = (set: ListeningPracticeSet) =>
   examSteps(set).some((step) => step.items.length > 1);
 
+export interface PracticeDevSetSummary extends CatalogSetSummary {
+  hasPairStep: boolean;
+}
+
+export function summarizeDevSet(
+  set: ListeningPracticeSet,
+): PracticeDevSetSummary {
+  return { ...summarizeSet(set), hasPairStep: hasPairStep(set) };
+}
+
 /** 그 세트 · 숙제로 닿을 수 있는 단계인가 */
 export function devStageAvailable(
   stage: PracticeDevStageId,
-  set: ListeningPracticeSet | undefined,
+  set: PracticeDevSetSummary | undefined,
   homework: LocalPracticeHomework | null,
 ): boolean {
   if (stage === "list") return true;
   if (stage === "homework" || stage === "homework-dictation-retry")
     return !!homework;
   if (!set) return false;
-  if (stage === "exam-pair") return hasPairStep(set);
+  if (stage === "exam-pair") return set.hasPairStep;
   return true;
 }
 
@@ -91,18 +104,20 @@ export interface PreparedDevStage {
  * 그 단계까지 빨리 감은 원천과 화면이 열 자리. 원천은 단계마다 새로 짓는다(메모리 — 앞 단계의 기록이 섞이지 않게).
  * 기준 문항은 `setId` · `number`(없으면 첫 문항).
  */
-export async function prepareDevStage(input: {
-  stage: PracticeDevStageId;
-  sets: readonly ListeningPracticeSet[];
-  grade: ListeningPracticeGrade;
-  homework: LocalPracticeHomework | null;
-  setId: string | null;
-  number: number | null;
-  setAudioUrl: (setId: string, assetId: string) => string;
-  imageUrl: (setId: string, setVersion: number, key: string) => string;
-  /** 시계의 바탕 — 시험은 손으로 미는 시계 · 시연은 기기 시계 */
-  baseNow?: () => number;
-}): Promise<PreparedDevStage> {
+export async function prepareDevStage(
+  input: LocalPracticeSets & {
+    stage: PracticeDevStageId;
+    grade: ListeningPracticeGrade;
+    homework: LocalPracticeHomework | null;
+    setId: string | null;
+    number: number | null;
+    setAudioUrl: (setId: string, assetId: string) => string;
+    imageUrl: (setId: string, setVersion: number, key: string) => string;
+    /** 시계의 바탕 — 시험은 손으로 미는 시계 · 시연은 기기 시계 */
+    baseNow?: () => number;
+  },
+): Promise<PreparedDevStage> {
+  const catalog = input.catalog ?? memoryPracticeCatalog(input.sets);
   const base = input.baseNow ?? (() => Date.now());
   let skew = 0;
   const clock = {
@@ -113,7 +128,7 @@ export async function prepareDevStage(input: {
     },
   };
   const local = createLocalPracticeSource({
-    sets: input.sets,
+    catalog,
     grade: input.grade,
     homework: input.homework,
     setAudioUrl: input.setAudioUrl,
@@ -133,14 +148,32 @@ export async function prepareDevStage(input: {
     },
   };
 
-  const set =
-    input.sets.find((s) => s.setId === input.setId) ??
-    input.sets.find((s) => s.grade === input.grade) ??
-    input.sets[0];
-  const ordered = set ? [...set.items].sort((a, b) => a.number - b.number) : [];
+  if (input.stage === "list") return { source, open: null };
+  if (input.stage === "homework") return { source, open: { at: "homework" } };
+
+  const summaries = await catalog.summaries();
+  const basis =
+    summaries.find((s) => s.setId === input.setId) ??
+    summaries.find((s) => s.grade === input.grade) ??
+    summaries[0];
+  const setId =
+    input.stage === "homework-dictation-retry"
+      ? input.homework?.setId
+      : basis?.setId;
+  if (!setId) throw new Error("열 수 있는 회차가 없습니다.");
+  if (input.stage === "picker")
+    return { source, open: { at: "roundPicker", setId } };
+  if (input.stage === "exam-picker")
+    return { source, open: { at: "examPicker", setId } };
+  if (input.stage === "exam-intro")
+    return { source, open: { at: "examIntro", setId } };
+
+  const set = await catalog.get(setId);
+  if (!set) throw new Error("열 수 있는 회차가 없습니다.");
+  const ordered = [...set.items].sort((a, b) => a.number - b.number);
   const item = ordered.find((i) => i.number === input.number) ?? ordered[0];
   const answerOf = (itemId: string) =>
-    set?.items.find((i) => i.itemId === itemId)?.answer ?? 1;
+    set.items.find((i) => i.itemId === itemId)?.answer ?? 1;
   /** 일부러 틀리는 답 — 정답이 아닌 첫 보기 */
   const wrongOf = (itemId: string) => (answerOf(itemId) === 1 ? 2 : 1);
 
@@ -175,7 +208,7 @@ export async function prepareDevStage(input: {
     });
   }
   const selfStart = (itemId: string, form: PracticeDictationForm) =>
-    local.startRun({ setId: set!.setId, itemId, dictationForm: form });
+    local.startRun({ setId, itemId, dictationForm: form });
   /** 한 문항을 끝까지 — 처음에 틀리면 다시 듣고 다시 풀어 맞힌 뒤 받아쓰기 */
   async function finishItem(itemId: string, wrongFirst: boolean) {
     let run = await listened(await selfStart(itemId, "basic"));
@@ -208,24 +241,20 @@ export async function prepareDevStage(input: {
       });
     return exev(view, { type: "next", index });
   }
-  async function finishedExam() {
-    let view = await local.startExam(set!.setId);
+  async function finishedExam(setId: string) {
+    let view = await local.startExam(setId);
     while (!view.finished && view.step) view = await examStep(view);
     return view;
   }
 
   const forItem = (form: PracticeDictationForm = "basic"): PracticeDevOpen => ({
     at: "item",
-    setId: set!.setId,
+    setId,
     number: item!.number,
     form,
   });
 
   switch (input.stage) {
-    case "list":
-      return { source, open: null };
-    case "picker":
-      return { source, open: { at: "roundPicker", setId: set!.setId } };
     case "listen":
       return { source, open: forItem() };
     case "question":
@@ -265,45 +294,38 @@ export async function prepareDevStage(input: {
     }
     case "round-end":
       for (const i of ordered) await finishItem(i.itemId, i.number % 3 === 0);
-      return { source, open: { at: "roundEnd", setId: set!.setId } };
-    case "exam-picker":
-      return { source, open: { at: "examPicker", setId: set!.setId } };
-    case "exam-intro":
-      return { source, open: { at: "examIntro", setId: set!.setId } };
+      return { source, open: { at: "roundEnd", setId } };
     case "exam": {
-      const view = await local.startExam(set!.setId);
+      const view = await local.startExam(setId);
       return {
         source,
-        open: { at: "exam", examId: view.examId, setId: set!.setId },
+        open: { at: "exam", examId: view.examId, setId },
       };
     }
     case "exam-pair": {
-      if (!hasPairStep(set!))
+      if (!hasPairStep(set))
         throw new Error(
           "이 세트에는 한 화면 두 물음이 없습니다(고2 · 고3 세트에서 엽니다).",
         );
-      let view = await local.startExam(set!.setId);
+      let view = await local.startExam(setId);
       while (view.step && view.step.items.length < 2 && !view.finished)
         view = await examStep(view);
       return {
         source,
-        open: { at: "exam", examId: view.examId, setId: set!.setId },
+        open: { at: "exam", examId: view.examId, setId },
       };
     }
     case "exam-end": {
-      const view = await finishedExam();
+      const view = await finishedExam(setId);
       return { source, open: { at: "examEnd", examId: view.examId } };
     }
     case "exam-wrong": {
-      const view = await finishedExam();
+      const view = await finishedExam(setId);
       return { source, open: { at: "examWrong", examId: view.examId } };
     }
-    case "homework":
-      return { source, open: { at: "homework" } };
     case "homework-dictation-retry": {
       const hw = input.homework!;
-      const hwSet = input.sets.find((s) => s.setId === hw.setId);
-      const first = [...(hwSet?.items ?? [])]
+      const first = [...set.items]
         .filter((i) => hw.itemIds.includes(i.itemId))
         .sort((a, b) => a.number - b.number)[0];
       if (!first) return { source, open: { at: "homework" } };

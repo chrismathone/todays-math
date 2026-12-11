@@ -103,35 +103,35 @@ export async function handlePracticeMediaHttp(
   });
 }
 
-export async function handlePracticePreviewHttp(
+export async function handlePracticePreviewHttp<Actor = string>(
   request: Request,
   path: readonly string[],
-  userId: string,
-  deps: { media: PracticeMedia; enabled: () => boolean },
+  actor: Actor,
+  deps: { media: PracticeMedia<Actor>; enabled: () => boolean },
 ): Promise<Response> {
   const [a, b, c, d, e, ...rest] = path;
   return readOnly(request, deps.enabled, async (media) => {
     const json = (data: unknown) => Response.json(data, { headers: HEADERS });
     if (a !== "sets") return notFound();
     if (b === undefined) {
-      const data = await deps.media.previewSets(userId);
+      const data = await deps.media.previewSets(actor);
       return media.method === "HEAD"
         ? new Response(null, { headers: HEADERS })
         : json(data);
     }
     if (!uuid(b)) return notFound();
     if (c === undefined) {
-      const data = await deps.media.previewSet(userId, id(b));
+      const data = await deps.media.previewSet(actor, id(b));
       return media.method === "HEAD"
         ? new Response(null, { headers: HEADERS })
         : json(data);
     }
     if (c === "audio" && uuid(d) && e === undefined)
-      return deps.media.previewAudio(userId, id(b), id(d), media);
+      return deps.media.previewAudio(actor, id(b), id(d), media);
     if (c === "images" && d !== undefined) {
       const key = imageKey([d, e, ...rest]);
       if (!key) return notFound();
-      return deps.media.previewImage(userId, id(b), key, {
+      return deps.media.previewImage(actor, id(b), key, {
         ...media,
         ifNoneMatch: request.headers.get("if-none-match"),
       });

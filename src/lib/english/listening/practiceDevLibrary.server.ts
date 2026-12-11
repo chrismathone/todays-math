@@ -1,8 +1,8 @@
 /**
  * `/dev/listening-practice` 의 세트 · 음원 · 그림 — 저장소 밖 실제 세트를 읽거나, 없으면 지어낸 세트(D-166).
  *
- * 🔴 개발 서버 전용이다 — 부르는 곳은 `page.dev.tsx` · `route.dev.ts` 뿐이고(운영 빌드는 그 확장자를 모른다),
- *    둘 다 `devPageVisible()` 를 먼저 본다. 세트 · 음원 · 그림을 저장소에 넣지 않는다.
+ * 개발 서버에서만 이 폴더를 읽는다. 운영 학생 시연은 세트 저장소의 지금 판을 쓴다.
+ * 세트 · 음원 · 그림을 저장소에 넣지 않는다.
  *
  * 뿌리 `LISTENING_PRACTICE_DEV_ROOT`(예: `/Users/bagsoseon/todays-math-data`) 아래 두 곳을 읽는다.
  *  - 변형본 `listening-variants/{학년}/{해-회}/{low|mid|high}/set.json` — 음원은 같은 폴더의 `audio.mp3`.
