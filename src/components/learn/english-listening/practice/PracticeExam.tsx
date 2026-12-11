@@ -29,6 +29,7 @@ import {
   practiceErrorLine,
   PracticeSourceError,
   RESEND_DELAYS_MS,
+  sendFailure,
   transientFailure,
   type PracticeSource,
 } from "./source";
@@ -50,6 +51,8 @@ const EXAM_GRACE_MS = 2_500;
 const AUTO_NEXT_TRIES = 6;
 const ANSWER_FAILED = "답을 보내지 못했습니다. 다시 골라 주세요.";
 const PLAYED_FAILED = "대화를 시작하지 못했습니다.";
+/** 저절로 넘기기를 끝내 못 보냈다(2차 S2-3 — 그 전에는 말 없이 멈췄다) */
+const NEXT_FAILED = "다음 문항으로 넘어가지 못했습니다.";
 
 interface ExamSendOptions {
   /** 넘어갔다(MOVED_ON · FINISHED)는 알림을 내지 않는다 */
@@ -241,14 +244,22 @@ export function ExamRun({
     [clock],
   );
   const [error, setError] = useState("");
-  // 음원을 못 틀었다(검토 B2) — 그 걸음 · 까닭 한 줄 · [다시 듣기]를 둘지
+  // 음원을 못 틀었다(검토 B2) — 그 걸음 · 까닭 한 줄 · [다시 듣기]를 둘지. 밖에서 멈췄으면(2차 F2-1) 다시 틀지 않고
+  // 서버 마감까지 남은 초를 단추에 보인다(실전 규칙 — 대화는 한 번)
   const [audioTrouble, setAudioTrouble] = useState<{
     index: number;
     line: string;
     retry: boolean;
+    paused?: boolean;
   } | null>(null);
   // «재생함»을 끝내 못 보낸 걸음(검토 F5) — [듣기 시작]이 «재생함»부터 다시
   const [playedFailed, setPlayedFailed] = useState<number | null>(null);
+  // 저절로 넘기기를 끝내 못 보낸 걸음 — 한 줄 · 다시 보낼 만하면 [다시 보내기](망이 돌아오면 저절로도 · 2차 S2-3)
+  const [stuck, setStuck] = useState<{
+    index: number;
+    line: string;
+    again?: () => void;
+  } | null>(null);
   // «다음»을 보내고 응답을 기다리는 걸음(검토 F10)
   const leaving = useRef(-1);
   const [now, setNow] = useState(() => clock.now());
@@ -375,7 +386,8 @@ export function ExamRun({
             setAudioTrouble({
               index,
               line: trouble.line,
-              retry: trouble.retry,
+              retry: trouble.retry && !trouble.paused,
+              paused: trouble.paused,
             });
         },
       );
@@ -457,7 +469,19 @@ export function ExamRun({
           { quiet: true, landed: (v) => v.current !== at || v.finished },
         );
       } catch (reason) {
-        if (!alive.current || tries >= AUTO_NEXT_TRIES) return;
+        if (!alive.current) return;
+        if (tries >= AUTO_NEXT_TRIES) {
+          const now = examRef.current;
+          if (now.finished || now.current !== at) return;
+          setStuck({
+            index: at,
+            ...sendFailure(reason, NEXT_FAILED, () => {
+              setStuck(null);
+              void go(at);
+            }),
+          });
+          return;
+        }
         const wait =
           reason instanceof PracticeSourceError &&
           reason.code === "NOT_YET" &&
@@ -473,6 +497,13 @@ export function ExamRun({
     },
     [clock, send],
   );
+  // 망이 돌아오면 끝내 못 보낸 저절로 넘기기를 다시
+  const stuckAgain = stuck?.index === index ? stuck.again : undefined;
+  useEffect(() => {
+    if (!stuckAgain) return;
+    window.addEventListener("online", stuckAgain);
+    return () => window.removeEventListener("online", stuckAgain);
+  }, [stuckAgain]);
   useEffect(() => {
     if (exam.finished || remaining === null || remaining > 0) return;
     if (autoFor.current === index) return;
@@ -561,8 +592,9 @@ export function ExamRun({
   }
 
   const elapsed = Math.max(0, now + skew - Date.parse(exam.startedAt));
+  const stopped = audioTrouble?.index === index && !!audioTrouble.paused;
   const seconds =
-    audioDone && remaining !== null
+    (audioDone || stopped) && remaining !== null
       ? Math.min(10, Math.ceil(remaining / 1000))
       : null;
   const fill =
@@ -630,6 +662,15 @@ export function ExamRun({
       )}
       {playedFailed === index ? (
         <AlertLine line={PLAYED_FAILED} />
+      ) : stuck?.index === index ? (
+        <AlertLine
+          line={stuck.line}
+          action={
+            stuck.again
+              ? { label: "다시 보내기", onClick: stuck.again }
+              : undefined
+          }
+        />
       ) : audioTrouble?.index === index && !audioDone ? (
         <AlertLine line={audioTrouble.line} />
       ) : error ? (

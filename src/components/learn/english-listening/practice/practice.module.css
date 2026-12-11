@@ -41,8 +41,10 @@
 button.btn {
   cursor: pointer;
 }
-.btn:not(:disabled):hover {
-  background: var(--learn-neutral);
+@media (hover: hover) {
+  .btn:not(:disabled):hover {
+    background: var(--learn-neutral);
+  }
 }
 .btn:disabled {
   background: var(--learn-neutral);
@@ -60,15 +62,19 @@ button.btn {
   background: var(--learn-accent);
   color: var(--learn-on-accent);
 }
-.pri:not(:disabled):hover {
-  background: var(--learn-accent-hover);
+@media (hover: hover) {
+  .pri:not(:disabled):hover {
+    background: var(--learn-accent-hover);
+  }
 }
 .line {
   color: var(--learn-accent);
   border-color: var(--learn-accent);
 }
-.line:not(:disabled):hover {
-  background: var(--learn-soft);
+@media (hover: hover) {
+  .line:not(:disabled):hover {
+    background: var(--learn-soft);
+  }
 }
 .sm {
   padding: 6px 12px;
@@ -273,8 +279,10 @@ button.btn {
 label.opt:has(input:enabled) {
   cursor: pointer;
 }
-.opt:has(input:enabled):hover {
-  background: var(--learn-soft-hover);
+@media (hover: hover) {
+  .opt:has(input:enabled):hover {
+    background: var(--learn-soft-hover);
+  }
 }
 .opt:has(input:checked) {
   outline: 2px solid var(--learn-accent);
@@ -325,8 +333,10 @@ label.opt:has(input:enabled) {
   background: var(--learn-accent);
   color: var(--learn-on-accent);
 }
-.seg button[aria-pressed="false"]:hover {
-  background: var(--learn-neutral);
+@media (hover: hover) {
+  .seg button[aria-pressed="false"]:hover {
+    background: var(--learn-neutral);
+  }
 }
 
 /* ── 푸는 화면 — 머리 · 단계 ─────────────────── */
@@ -494,9 +504,11 @@ label.opt:has(input:enabled) {
 .pics label:has(input:enabled) {
   cursor: pointer;
 }
-.choice:has(input:enabled):hover,
-.pics label:has(input:enabled):hover {
-  background: var(--learn-soft-hover);
+@media (hover: hover) {
+  .choice:has(input:enabled):hover,
+  .pics label:has(input:enabled):hover {
+    background: var(--learn-soft-hover);
+  }
 }
 .choice:has(input:checked),
 .pics label:has(input:checked) {
@@ -676,8 +688,10 @@ label.sw {
 button.play {
   cursor: pointer;
 }
-.play:not(:disabled):hover {
-  background: var(--learn-accent-hover);
+@media (hover: hover) {
+  .play:not(:disabled):hover {
+    background: var(--learn-accent-hover);
+  }
 }
 .dots {
   display: flex;
@@ -730,15 +744,19 @@ button.play {
   border-color: var(--lp-navy-ctl);
   color: #fff;
 }
-.app[data-tone="navy"] .btn:not(:disabled):hover {
-  background: var(--lp-navy-hover);
+@media (hover: hover) {
+  .app[data-tone="navy"] .btn:not(:disabled):hover {
+    background: var(--lp-navy-hover);
+  }
 }
 .app[data-tone="navy"] .pri {
   background: var(--learn-accent);
   border-color: var(--learn-accent);
 }
-.app[data-tone="navy"] .pri:not(:disabled):hover {
-  background: var(--learn-accent-hover);
+@media (hover: hover) {
+  .app[data-tone="navy"] .pri:not(:disabled):hover {
+    background: var(--learn-accent-hover);
+  }
 }
 .app[data-tone="navy"] .btn:disabled {
   background: var(--lp-navy-card);
@@ -780,9 +798,11 @@ button.play {
   background: var(--lp-navy-on);
   outline-color: var(--learn-focus);
 }
-.app[data-tone="navy"] .choice:has(input:enabled):hover,
-.app[data-tone="navy"] .pics label:has(input:enabled):hover {
-  background: #22406f;
+@media (hover: hover) {
+  .app[data-tone="navy"] .choice:has(input:enabled):hover,
+  .app[data-tone="navy"] .pics label:has(input:enabled):hover {
+    background: #22406f;
+  }
 }
 .app[data-tone="navy"] .cn {
   color: var(--lp-navy-muted);
@@ -972,8 +992,10 @@ button.play {
   background: var(--learn-warning-bg);
   color: var(--learn-warning);
 }
-.armed:not(:disabled):hover {
-  background: var(--learn-warning-bg);
+@media (hover: hover) {
+  .armed:not(:disabled):hover {
+    background: var(--learn-warning-bg);
+  }
 }
 .kbd,
 .keys kbd {

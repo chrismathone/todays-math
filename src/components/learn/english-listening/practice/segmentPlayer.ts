@@ -6,13 +6,15 @@
  *  - `blocked` 누름 밖의 첫 재생을 브라우저가 막았다 → 화면은 «듣기 시작»
  *  - `error`   음원을 못 받았다(404 · 409 · 망) — 까닭은 화면이 원천에 묻는다(`PracticeSource.mediaProblem`)
  *  - `stalled` 음원 머리가 안 오거나, 재생 중 시각이 한동안 그대로다(받기가 끊겼다)
+ *  - `paused`  우리가 멈추지 않았는데 멈췄다 — 이어폰 빼기 · 잠금 화면 · 블루투스 멈춤 · 전화(2차 F2-1 — 그 전에는 멈춘 채
+ *              거절도 끝도 없이 돌아 듣기 화면에 «나가기»만 남았다)
  */
 export interface SegmentPlayback {
   /** 구간을 끝까지 들었으면 true · 멈췄으면(`stop` · 다른 구간) false · 틀 수 없으면 거절 */
   done: Promise<boolean>;
 }
 
-export type SegmentFailure = "blocked" | "error" | "stalled";
+export type SegmentFailure = "blocked" | "error" | "stalled" | "paused";
 
 export class SegmentPlayError extends Error {
   constructor(
@@ -119,6 +121,7 @@ export function createAudioSegmentPlayer(): SegmentPlayer {
           a.removeEventListener("timeupdate", check);
           a.removeEventListener("error", onError);
           a.removeEventListener("stalled", check);
+          a.removeEventListener("pause", check);
           if (current === own) current = null;
         };
         const own = {
@@ -144,11 +147,17 @@ export function createAudioSegmentPlayer(): SegmentPlayer {
             own.finish(true);
             return;
           }
+          // 우리가 멈출 때는 늘 먼저 이 재생을 끝낸다(멈추기 · 다른 구간 · 끝) — 그래서 여기서 멈춰 있으면 밖에서 멈춘 것.
+          // 앞 재생을 멈춘 늦은 pause 알림은 이 재생이 이미 돌 때 와서(`paused` 거짓) 걸리지 않는다
+          if (a.paused) {
+            own.fail("paused");
+            return;
+          }
           const now = Date.now();
           if (at !== lastAt) {
             lastAt = at;
             lastMoved = now;
-          } else if (!a.paused && now - lastMoved >= STALL_MS) {
+          } else if (now - lastMoved >= STALL_MS) {
             own.fail("stalled");
             return;
           }
@@ -167,6 +176,7 @@ export function createAudioSegmentPlayer(): SegmentPlayer {
               lastMoved = Date.now();
               a.addEventListener("timeupdate", check);
               a.addEventListener("stalled", check);
+              a.addEventListener("pause", check);
               check();
             },
             () => {

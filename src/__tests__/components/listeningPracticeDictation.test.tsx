@@ -22,6 +22,7 @@ import {
 import {
   fakePlayer,
   flaky,
+  practiceHomework,
   practiceSet,
   practiceSource,
   testClock,
@@ -288,6 +289,56 @@ describe("받아쓰기 — 검토 반영(F3 · F6 · F9 · S8)", () => {
     expect(cells(current(), "filled")).toBe(1);
   });
 
+  it("조합 입력(예측 자판이 낱말째 다시 보냄)은 확정(compositionend) 전에는 판정하지 않는다 — 치지 않은 글자가 안 들어간다(2차 F2-2)", async () => {
+    await toDictation("심화형");
+    const a = answers("advanced")[0]!;
+    const before = a.slice(0, -1).join("");
+    const last = a.at(-1)!;
+    expect(last.toLowerCase().startsWith("week")).toBe(true);
+    fireEvent.change(input(), { target: { value: before } });
+    const filled = cells(current(), "filled");
+    expect(filled).toBe(before.length);
+    // 자판이 «w» → «we» → «wee» → «week» 를 차례로 다시 보내고 «week» 로 확정한다
+    fireEvent.compositionStart(input());
+    for (const typed of ["w", "we", "wee", "week"]) {
+      fireEvent.change(input(), { target: { value: typed } });
+      expect(cells(current(), "filled")).toBe(filled);
+      expect(cells(current(), "bad")).toBe(0);
+    }
+    fireEvent.compositionEnd(input(), { data: "week" });
+    expect(cells(current(), "filled")).toBe(filled + 4);
+    expect(cells(current(), "bad")).toBe(0);
+    expect((input() as HTMLInputElement).value).toBe("");
+  });
+
+  it("한글 조합은 확정 전에도 안내 한 줄 — 칸에는 아무것도 안 들어가고 확정 뒤 칸이 빈다(2차 F2-2 · F9)", async () => {
+    await toDictation();
+    fireEvent.compositionStart(input());
+    fireEvent.change(input(), { target: { value: "ㅈ" } });
+    expect(within(current()).getByRole("status").textContent).toBe(
+      "영문 자판으로 바꿔 주세요.",
+    );
+    fireEvent.change(input(), { target: { value: "저" } });
+    fireEvent.compositionEnd(input(), { data: "저" });
+    expect(cells(current(), "filled")).toBe(0);
+    expect(cells(current(), "bad")).toBe(0);
+    expect((input() as HTMLInputElement).value).toBe("");
+    expect(within(current()).getByRole("status").textContent).toBe(
+      "영문 자판으로 바꿔 주세요.",
+    );
+  });
+
+  it("조합 중의 Enter · Space 는 자판의 것 — 넘기지도 다시 틀지도 않는다(2차 F2-2)", async () => {
+    const { audio } = await toDictation();
+    const plays = audio.plays.length;
+    fireEvent.compositionStart(input());
+    fireEvent.keyDown(input(), { key: "Enter", isComposing: true });
+    fireEvent.keyDown(input(), { key: "Enter", isComposing: true });
+    fireEvent.keyDown(input(), { key: " ", isComposing: true });
+    expect(within(current()).getByText("여자 · 1 / 3")).toBeTruthy();
+    expect(audio.plays).toHaveLength(plays);
+  });
+
   it("입력 칸은 하나 — 문장이 바뀌어도 같은 칸이 초점을 지킨다(폰 자판이 내려갔다 올라오지 않게 · S8)", async () => {
     await toDictation();
     const box = input();
@@ -331,6 +382,51 @@ describe("받아쓰기 — 검토 반영(F3 · F6 · F9 · S8)", () => {
     // 들어간 것을 봤으니 더 보내지 않는다 — 시간이 더 가도 셋째 전송 · 알림 없음
     await later(clock, 5000);
     expect(net.count("dictation")).toBe(2);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("합격선 아래에서 응답만 잃어도 — 판은 받아쓰기에 남고 시도 수만 는다 · 그것을 보고 다시 채점하지 않는다(2차 S2-5 N29)", async () => {
+    // 숙제(70 미만 다시)만 합격선 아래에서 받아쓰기에 남는다 — 받아쓰기는 문항 전부로
+    const clock = testClock();
+    const audio = fakePlayer(clock);
+    const hw = practiceHomework();
+    const net = flaky(
+      practiceSource(clock, [practiceSet()], {
+        ...hw,
+        policy: { ...hw.policy, dictationScope: "all" },
+      }),
+    );
+    render(
+      <ListeningPracticeApp
+        source={net.source}
+        player={audio.player}
+        clock={clock.clock}
+      />,
+    );
+    const card = await screen.findByRole("group", { name: "숙제" });
+    fireEvent.click(within(card).getByRole("button", { name: "시작" }));
+    await waitFor(() => expect(audio.plays.at(-1)?.settled).toBe(false));
+    await act(async () => audio.last().finish());
+    fireEvent.click(
+      await screen.findByRole("radio", { name: /자전거 고치기/ }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "확인" }));
+    await screen.findByText("받아쓰기 · 심화형");
+    net.fail("dictation", 1, "lost");
+    // 세 문장을 다 넘겨 0점 — 합격선(70) 아래
+    for (let i = 0; i < ITEM1.sentences.length; i++)
+      fireEvent.click(
+        within(current()).getByRole("button", { name: /넘기기/ }),
+      );
+    await waitFor(() => expect(net.count("dictation")).toBe(1));
+    await later(clock, 1000);
+    expect(
+      await screen.findByRole("button", { name: "다시 받아쓰기" }),
+    ).toBeTruthy();
+    await later(clock, 5000);
+    expect(net.count("dictation")).toBe(2);
+    const id = net.sent.find((x) => x.type === "dictation")!.id;
+    expect((await net.stored(id))?.dictation?.attempts).toBe(1);
     expect(screen.queryByRole("alert")).toBeNull();
   });
 });
