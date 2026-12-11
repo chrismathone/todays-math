@@ -330,14 +330,12 @@ export function ReportPaper({
   report,
   sets,
   className,
-  academy,
   note,
   printedOn,
 }: {
   report: StudentReport;
   sets: readonly CatalogSetSummary[];
   className: string;
-  academy: string | null;
   note: string;
   printedOn: string;
 }) {
@@ -383,7 +381,7 @@ export function ReportPaper({
       data-budget={`${caps.rounds}/${caps.types}/${Number.isFinite(caps.exams) ? caps.exams : "-"}/${caps.sentences}`}
     >
       <header className={p.ah}>
-        <p className={p.k}>{academy ?? "오늘의 영어"}</p>
+        <p className={p.k}>{report.branchName ?? "오늘의 영어"}</p>
         <h2>영어 듣기 숙제 리포트</h2>
         <div className={p.meta}>
           <span>

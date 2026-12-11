@@ -66,7 +66,6 @@ export function ClassA4Dialog({
       report={r}
       sets={sets}
       className={className}
-      academy={source.academy}
       note={noteOf(r)}
       printedOn={today}
     />

@@ -165,6 +165,8 @@ export interface ReportExam {
 /** 학생 리포트(A4) — `GET students/{id}/report` (4차 꼴) */
 export interface StudentReport {
   student: { id: string; name: string };
+  /** A4 머리의 학원 이름 — 보는 교사의 지점 이름(서버 `PracticeReportHead`). null 이면 머리에 «오늘의 영어» */
+  branchName: string | null;
   period: { from: string; to: string };
   today: string;
   /** 숙제 설정 계약의 칸 그대로(서버 7차 45 · 46) — 머리의 «숙제» 줄은 이것으로 쓴다(숙제 목록에서 따로 찾지 않는다) */
@@ -226,8 +228,6 @@ export interface PreviewSet {
 export interface TeacherPracticeSource {
   /** 학원 날짜(KST) 오늘 */
   today(): string;
-  /** A4 머리의 학원 이름 — 모르면 null(머리에 «오늘의 영어») */
-  academy: string | null;
   classes(signal?: AbortSignal): Promise<ClassOption[]>;
   homeworks(signal?: AbortSignal): Promise<HomeworkSummary[]>;
   homework(id: string, signal?: AbortSignal): Promise<HomeworkDetail>;
@@ -324,13 +324,10 @@ export function kstToday(now = new Date()): string {
 }
 
 /** 운영 원천 — 교사 연습 API · 미리 듣기 · 반 목록 */
-export function createHttpTeacherSource(
-  options: { academy?: string | null } = {},
-): TeacherPracticeSource {
+export function createHttpTeacherSource(): TeacherPracticeSource {
   const api = PRACTICE_TEACHER_API;
   const source: TeacherPracticeSource = {
     today: () => kstToday(),
-    academy: options.academy ?? null,
     classes: async (signal) => {
       const response = await request<{ data: ClassOption[] }>(
         "/api/english/listening/classes",

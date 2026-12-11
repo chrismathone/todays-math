@@ -424,7 +424,6 @@ describe("서버 값만 — 날 합격 · 늦은 날 · 오늘 칸(검토 B2 · 
         report={report}
         sets={sets}
         className="중2 화목반"
-        academy={null}
         note=""
         printedOn="2026-12-10"
       />,
@@ -858,7 +857,6 @@ describe("검토 S3 · S4 · S9 — 경주 · 멱등 열쇠 · 살아남은 변�
         report={report}
         sets={[]}
         className="중2 화목반"
-        academy={null}
         note={"  \n  "}
         printedOn="2026-12-10"
       />,
@@ -925,7 +923,6 @@ describe("A4 숙제한 날 — 한 달 31칸 · 숙제 둘(검토 F3 · S5 · �
         report={report}
         sets={[]}
         className="고1 매일반"
-        academy={null}
         note=""
         printedOn="2026-12-10"
       />,
@@ -1139,7 +1136,6 @@ describe("학생 리포트 옆 창 · A4", () => {
         report={report}
         sets={sets}
         className="중2 화목반"
-        academy="지어낸 영어학원"
         note=""
         printedOn="2026-12-10"
       />,
@@ -1152,13 +1148,42 @@ describe("학생 리포트 옆 창 · A4", () => {
         report={report}
         sets={sets}
         className="중2 화목반"
-        academy="지어낸 영어학원"
         note="받아쓰기 다시 하기를 잘 지켰습니다."
         printedOn="2026-12-10"
       />,
     );
     expect(container.querySelectorAll("[data-rule]")).toHaveLength(0);
     expect(container).toHaveTextContent("받아쓰기 다시 하기를 잘 지켰습니다.");
+  });
+
+  it("A4 머리 — 응답의 branchName(보는 교사의 지점) · null 이면 «오늘의 영어»", async () => {
+    const named = createLocalTeacherSource({ branchName: "서일 영어학원" });
+    const sets = await named.previewSets();
+    const report = await named.report(demoStudentId("김도현"), {
+      from: "2026-11-01",
+      to: "2026-11-30",
+    });
+    expect(report.branchName).toBe("서일 영어학원");
+    const head = (r: typeof report) => {
+      const { container, unmount } = render(
+        <ReportPaper
+          report={r}
+          sets={sets}
+          className="중2 화목반"
+          note=""
+          printedOn="2026-12-10"
+        />,
+      );
+      const text = container.querySelector("header p")!.textContent;
+      unmount();
+      return text;
+    };
+    expect(head(report)).toBe("서일 영어학원");
+    const none = await createLocalTeacherSource({ branchName: null }).report(
+      demoStudentId("김도현"),
+      { from: "2026-11-01", to: "2026-11-30" },
+    );
+    expect(head(none)).toBe("오늘의 영어");
   });
 
   it("A4 — 숙제 둘(반 숙제 + 따로 받은 숙제)이면 회차에 학년을 붙이고, 여섯 줄을 넘는 앞 회차는 한 줄로 묶는다", async () => {
@@ -1189,7 +1214,6 @@ describe("학생 리포트 옆 창 · A4", () => {
         report={report}
         sets={sets}
         className="중2 화목반"
-        academy={null}
         note=""
         printedOn="2026-12-10"
       />,
@@ -1672,7 +1696,6 @@ describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는
         report={mixed}
         sets={[]}
         className="중2 화목반"
-        academy={null}
         note=""
         printedOn="2026-12-10"
       />,
@@ -1834,6 +1857,94 @@ describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는
     expect(screen.queryByText(/^이미 걸렸습니다/)).toBeNull();
   });
 
+  it("409 IDEMPOTENCY_CONFLICT — 앞 요청이 지금 설정 그대로 들어갔으면 «이미 걸렸습니다»", async () => {
+    const local = createLocalTeacherSource();
+    const homeworks = vi.fn(local.homeworks);
+    const source = {
+      ...local,
+      homeworks,
+      createHomework: async (
+        ...args: Parameters<typeof local.createHomework>
+      ) => {
+        await local.createHomework(...args);
+        throw new PracticeRequestError(
+          "같은 요청으로 다른 내용의 숙제가 이미 만들어졌습니다.",
+          409,
+          "IDEMPOTENCY_CONFLICT",
+        );
+      },
+    };
+    render(<PracticeTeacher source={source} />);
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await fillNewHomework();
+    const before = homeworks.mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
+    expect(await screen.findByText(/^이미 걸렸습니다/)).toBeInTheDocument();
+    expect(homeworks.mock.calls.length).toBeGreaterThan(before);
+    await screen.findByRole("heading", { name: "걸린 숙제 4개" });
+  });
+
+  it("409 IDEMPOTENCY_CONFLICT — 앞 요청이 다른 설정으로 들어갔으면 알리고, 다시 누르면 새 열쇠로 지금 설정을 건다", async () => {
+    const local = createLocalTeacherSource();
+    const keys: string[] = [];
+    const source = {
+      ...local,
+      createHomework: async (
+        ...args: Parameters<typeof local.createHomework>
+      ) => {
+        const [input] = args;
+        keys.push(input.requestId);
+        if (keys.length === 1) {
+          // 같은 열쇠로 다른 설정(화요일)이 먼저 들어가 있었다
+          await local.createHomework({
+            ...input,
+            settings: { ...input.settings, weekdays: [2] },
+          });
+          return local.createHomework(...args);
+        }
+        return local.createHomework(...args);
+      },
+    };
+    render(<PracticeTeacher source={source} />);
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    await fillNewHomework();
+    fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
+    expect(
+      await screen.findByText(
+        "앞서 보낸 요청이 다른 설정으로 걸렸습니다. 숙제 목록을 확인하세요. 이 설정으로도 걸려면 «이 설정으로 다시 걸기»를 누르세요.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/^이미 걸렸습니다/)).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: "이 설정으로 다시 걸기" }),
+    );
+    expect(await screen.findByText(/^숙제를 걸었습니다/)).toBeInTheDocument();
+    expect(keys).toHaveLength(2);
+    expect(keys[1]).not.toBe(keys[0]);
+    await screen.findByRole("heading", { name: "걸린 숙제 5개" });
+  });
+
+  it("시연 원천도 서버처럼 — 같은 열쇠 · 같은 내용은 처음 것, 다른 내용은 409 IDEMPOTENCY_CONFLICT", async () => {
+    const source = createLocalTeacherSource();
+    const [klass] = await source.classes();
+    const input = {
+      requestId: demoUuid("idem-test"),
+      classIds: [klass!.id],
+      studentIds: [],
+      settings: (await source.homeworks())[0]!.settings,
+    };
+    const today = source.today();
+    const settings = { ...input.settings, startDate: today, endDate: today };
+    const first = await source.createHomework({ ...input, settings });
+    expect(await source.createHomework({ ...input, settings })).toEqual(first);
+    await expect(
+      source.createHomework({
+        ...input,
+        settings: { ...settings, itemsPerDay: settings.itemsPerDay + 1 },
+      }),
+    ).rejects.toMatchObject({ status: 409, code: "IDEMPOTENCY_CONFLICT" });
+  });
+
   /** 새 숙제 — 중2 화목반 · 월요일(나머지는 기본값) */
   async function fillNewHomework() {
     fireEvent.click(screen.getByRole("button", { name: "새 숙제" }));
@@ -1919,7 +2030,6 @@ describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는
         report={report}
         sets={[]}
         className="고1 매일반"
-        academy={null}
         note=""
         printedOn="2026-12-10"
       />,

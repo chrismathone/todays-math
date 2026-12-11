@@ -21,7 +21,8 @@
   overflow: hidden;
   background: #fff;
   color: var(--aink);
-  font-family: var(--font-pretendard), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-family:
+    var(--font-pretendard), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   font-size: 13px;
   line-height: 1.55;
   print-color-adjust: exact;

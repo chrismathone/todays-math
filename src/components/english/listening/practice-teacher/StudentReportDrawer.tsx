@@ -345,7 +345,6 @@ export function StudentReportDrawer({
                     report={report}
                     sets={sets}
                     className={className}
-                    academy={source.academy}
                     note={note}
                     printedOn={today}
                   />,

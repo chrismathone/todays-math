@@ -74,6 +74,8 @@ export interface LocalSourceOptions {
   delay?: number;
   /** 장면 — `big` 은 30명 매일 숙제 · 숙제 둘(인쇄 잘림을 재는 자리 · 검토 F3 · F4) */
   scene?: "default" | "big";
+  /** A4 머리의 지점 이름(서버 `branchName`) — 없으면 지어낸 학원 이름 · null 이면 지점 없는 계정 */
+  branchName?: string | null;
 }
 
 interface StoredHomework extends DemoHomework {
@@ -157,7 +159,10 @@ export function createLocalTeacherSource(
     students: homeworkStudents(h),
     sequence: homeworkSequence(h.settings, summaries),
   }));
-  const requests = new Map<string, HomeworkCreated>();
+  const requests = new Map<
+    string,
+    { content: string; result: HomeworkCreated }
+  >();
   const created: HomeworkCreateInput[] = [];
 
   const wait = async <T>(value: T, signal?: AbortSignal): Promise<T> => {
@@ -265,6 +270,8 @@ export function createLocalTeacherSource(
     const end = `${query.to}T23:59:59+09:00`;
     return {
       student: { id: studentId, name: studentName.get(studentId)! },
+      branchName:
+        options.branchName === undefined ? DEMO_ACADEMY : options.branchName,
       period: { from: query.from, to: query.to },
       today,
       homeworks: mine.map((h) => ({
@@ -334,7 +341,6 @@ export function createLocalTeacherSource(
   const source: TeacherPracticeSource & { created: HomeworkCreateInput[] } = {
     created,
     today: () => today,
-    academy: DEMO_ACADEMY,
     classes: (signal) => wait(classes, signal),
     homeworks: (signal) =>
       wait(
@@ -357,8 +363,18 @@ export function createLocalTeacherSource(
           400,
           "INVALID",
         );
+      // 같은 열쇠 · 같은 내용이면 처음 것 · 다른 내용이면 409(서버 6차 — 같은 열쇠 다른 내용)
+      const content = JSON.stringify({ ...parsed.data, requestId: undefined });
       const prior = requests.get(parsed.data.requestId);
-      if (prior) return wait(prior, signal);
+      if (prior) {
+        if (prior.content !== content)
+          throw new PracticeRequestError(
+            "같은 요청으로 다른 내용의 숙제가 이미 만들어졌습니다. 숙제 목록을 다시 확인해 주세요.",
+            409,
+            "IDEMPOTENCY_CONFLICT",
+          );
+        return wait(prior.result, signal);
+      }
       // 안 주면 서버처럼 종류 기본값을 적어 둔다(계약 5차 27)
       const settings = {
         ...parsed.data.settings,
@@ -397,7 +413,7 @@ export function createLocalTeacherSource(
         students: ids.size,
         sequenceLength: sequence.length,
       };
-      requests.set(parsed.data.requestId, result);
+      requests.set(parsed.data.requestId, { content, result });
       return wait(result, signal);
     },
     check: async (homeworkId, month, signal) => {

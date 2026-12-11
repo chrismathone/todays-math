@@ -125,6 +125,8 @@ export function HomeworkForm({
    * (안 그러면 서버가 처음 것을 돌려주고 바꾼 설정은 말없이 버려진다 — 검토 S4)
    */
   const sent = useRef<{ body: string; requestId: string } | null>(null);
+  /** 409 IDEMPOTENCY_CONFLICT 뒤 — 다음 누름은 새 열쇠(단추 글도 바뀐다) */
+  const [fresh, setFresh] = useState(false);
   const pickRef = useRef<HTMLButtonElement>(null);
   const [picking, setPicking] = useState(false);
   const [target, setTarget] = useState<Target>(EMPTY_TARGET);
@@ -214,7 +216,29 @@ export function HomeworkForm({
     const before = new Set(known);
     try {
       onCreated(await source.createHomework(input));
+      setFresh(false);
     } catch (e) {
+      // 같은 열쇠 · 다른 내용(409 IDEMPOTENCY_CONFLICT) — 앞 요청이 이미 들어갔다. 목록을 다시 읽어 지금 설정과 같으면
+      // «이미 걸렸습니다», 아니면 알리고 다음 누름은 새 열쇠로 보낸다(서버 6차 · 교사 화면 2S1)
+      if (
+        e instanceof PracticeRequestError &&
+        e.code === "IDEMPOTENCY_CONFLICT"
+      ) {
+        const found = await findSent(before, payload).catch(() => undefined);
+        if (found) {
+          setFresh(false);
+          onCreated(found, true);
+          return;
+        }
+        sent.current = null;
+        setFresh(true);
+        setError(
+          found === undefined
+            ? "앞서 보낸 요청이 먼저 걸렸습니다. 숙제 목록을 읽지 못했습니다 — 목록을 먼저 확인하세요."
+            : "앞서 보낸 요청이 다른 설정으로 걸렸습니다. 숙제 목록을 확인하세요. 이 설정으로도 걸려면 «이 설정으로 다시 걸기»를 누르세요.",
+        );
+        return;
+      }
       // 결과를 모르는 실패(망 · 5xx) — 앞 요청이 들어갔을 수 있다. 목록을 다시 읽어 같은 숙제가 새로 생겼나 본다(검토 2S1)
       const unknown = !(e instanceof PracticeRequestError) || e.status >= 500;
       if (unknown) {
@@ -690,7 +714,7 @@ export function HomeworkForm({
                 disabled={!ready || busy}
                 onClick={() => void submit()}
               >
-                숙제 걸기
+                {fresh ? "이 설정으로 다시 걸기" : "숙제 걸기"}
               </button>
             </div>
           </div>
