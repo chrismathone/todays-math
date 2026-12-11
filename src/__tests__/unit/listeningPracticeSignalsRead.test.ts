@@ -267,32 +267,32 @@ describe("2S3 — 펴는 바이트 상한(묶음 = 판 둘 · 요청 = 판 다�
   });
 });
 
-describe("2S2 — 규칙 판이 다른 두 코드가 번갈아 읽는다", () => {
-  it("판마다 결과 줄이 따로 있어 서로 갈아 끼우지 않는다 — 두 번째 차례부터는 둘 다 꾸러미를 펴지 않는다", async () => {
+describe("2S2 · 4S2 — 규칙 판이 다른 두 코드가 번갈아 읽는다", () => {
+  it("값은 늘 제 규칙의 것 · 쓰는 쪽이 같은 판의 다른 규칙 줄을 지운다(판마다 한 줄) — 번갈아 읽으면 매번 다시 계산한다", async () => {
     const older = service(101);
     const newer = service(102);
     const w = watch();
+    let a: Awaited<ReturnType<typeof older.classSignals>>;
+    let b: Awaited<ReturnType<typeof older.classSignals>>;
     try {
-      await older.classSignals(TEACHER, CLASS, {});
+      a = await older.classSignals(TEACHER, CLASS, {});
       await newer.classSignals(TEACHER, CLASS, {});
-      expect(w.packetReads.flat().sort()).toEqual(
-        [...runs, ...runs, examId, examId].sort(),
-      );
       w.packetReads.length = 0;
-      for (let i = 0; i < 2; i++) {
-        await older.classSignals(TEACHER, CLASS, {});
-        await newer.classSignals(TEACHER, CLASS, {});
-      }
-      expect(w.packetReads).toEqual([]);
+      b = await older.classSignals(TEACHER, CLASS, {});
+      // 4S2 의 값 — 남이 지운 줄이라 다시 편다(규칙 판을 올린 배포 · 미리보기가 겹치는 동안만)
+      expect(w.packetReads.flat().sort()).toEqual([...runs, examId].sort());
     } finally {
       setHook(null);
     }
+    expect(b.students.map((s) => s.summary)).toEqual(
+      a.students.map((s) => s.summary),
+    );
     const rows = await pg.query<{ rules_version: number }>(
       `SELECT rules_version FROM english_listening_practice_signal_result
-       WHERE target_id = $1 AND rules_version IN (101, 102) ORDER BY rules_version`,
+       WHERE target_id = $1 ORDER BY rules_version`,
       [runs[0]],
     );
-    expect(rows.rows).toEqual([{ rules_version: 101 }, { rules_version: 102 }]);
+    expect(rows.rows).toEqual([{ rules_version: 101 }]);
   });
 });
 
@@ -387,7 +387,7 @@ describe("3F2 — 문항 문맥은 판을 연 세트 판에서(3차 검토)", ()
 });
 
 describe("3F1 — 규칙 지문이 결과 캐시의 열쇠(3차 검토)", () => {
-  it("같은 규칙 판 번호라도 지문이 다르면 서로의 줄을 읽지 않고 다시 계산한다 · 줄은 지문마다 따로", async () => {
+  it("같은 규칙 판 번호라도 지문이 다르면 서로의 줄을 읽지 않고 다시 계산한다 · 같은 판에 남는 줄은 마지막에 쓴 지문 하나(4S2)", async () => {
     const a = service(601, { rulesDigest: "a".repeat(64) });
     const b = service(601, { rulesDigest: "b".repeat(64) });
     const w = watch();
@@ -398,7 +398,6 @@ describe("3F1 — 규칙 지문이 결과 캐시의 열쇠(3차 검토)", () => 
       await b.classSignals(TEACHER, CLASS, {});
       expect(w.packetReads.flat().sort()).toEqual([...runs, examId].sort());
       w.packetReads.length = 0;
-      await a.classSignals(TEACHER, CLASS, {});
       await b.classSignals(TEACHER, CLASS, {});
       expect(w.packetReads).toEqual([]);
     } finally {
@@ -406,10 +405,42 @@ describe("3F1 — 규칙 지문이 결과 캐시의 열쇠(3차 검토)", () => 
     }
     const rows = await pg.query<{ rules_digest: string }>(
       `SELECT rules_digest FROM english_listening_practice_signal_result
-       WHERE target_id = $1 AND rules_version = 601 ORDER BY rules_digest`,
+       WHERE target_id = $1 ORDER BY rules_digest`,
       [runs[0]],
     );
-    expect(rows.rows.map((r) => r.rules_digest[0])).toEqual(["a", "b"]);
+    expect(rows.rows.map((r) => r.rules_digest[0])).toEqual(["b"]);
+  });
+});
+
+describe("4S2 — 옛 결과 줄은 지우고 원 기록은 그대로(4차 검토)", () => {
+  it("규칙 지문이 셋 바뀌어도 판마다 결과 줄은 하나 · 꾸러미 · 판 · 실전 줄 수는 그대로", async () => {
+    const counts = async () =>
+      (
+        await pg.query<{ signals: number; runs: number; exams: number }>(
+          `SELECT (SELECT count(*)::int FROM english_listening_practice_signal) AS signals,
+                  (SELECT count(*)::int FROM english_listening_practice_run) AS runs,
+                  (SELECT count(*)::int FROM english_listening_practice_exam) AS exams`,
+        )
+      ).rows[0]!;
+    const before = await counts();
+    for (const d of ["c", "d", "e"])
+      await service(701, { rulesDigest: d.repeat(64) }).classSignals(
+        TEACHER,
+        CLASS,
+        {},
+      );
+    expect(await counts()).toEqual(before);
+    const rows = await pg.query<{ target_id: string; n: number }>(
+      `SELECT target_id::text, count(*)::int AS n FROM english_listening_practice_signal_result
+       GROUP BY target_id HAVING count(*) > 1`,
+    );
+    expect(rows.rows).toEqual([]);
+    const total = await pg.query<{ n: number }>(
+      `SELECT count(*)::int AS n FROM english_listening_practice_signal_result
+       WHERE rules_version = 701 AND rules_digest = $1`,
+      ["e".repeat(64)],
+    );
+    expect(total.rows[0]!.n).toBe(runs.length + 1);
   });
 });
 
