@@ -124,10 +124,13 @@ export async function practicePglite(rows: {
       ).catch(practiceDatabaseError),
   });
   const db: PracticeDatabase = {
-    ...wrap(bindPrismaPglite(pg)),
+    // 운영처럼 int8 결과는 BigInt 로(검토 2차 F8 N11)
+    ...wrap(bindPrismaPglite(pg, { int8AsBigInt: true })),
     transaction: (run) =>
       pg
-        .transaction((tx) => run(wrap(bindPrismaPglite(tx))))
+        .transaction((tx) =>
+          run(wrap(bindPrismaPglite(tx, { int8AsBigInt: true }))),
+        )
         .catch(practiceDatabaseError),
   };
   return {

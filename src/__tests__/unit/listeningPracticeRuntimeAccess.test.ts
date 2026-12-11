@@ -51,6 +51,8 @@ const TEACHER_A1 = uuid(313);
 const TEACHER_A2 = uuid(314);
 const TEACHER_B1 = uuid(315);
 const DELEGATE_A = uuid(316);
+// 가람 지점에 묶인 최고관리자 — 모든 지점의 학생을 본다(7차 검토 S25)
+const SUPER_A = uuid(317);
 const C_A1 = uuid(321);
 const C_A2 = uuid(322);
 const C_B1 = uuid(323);
@@ -123,6 +125,9 @@ const student = (id: string, classId: string, branchId: string): Row => ({
   eywaBindingId: null,
   isTest: false,
   eywaWithdrawnAt: null,
+  // 학생 표의 학교급 · 학년(연습 학년 — 학생 화면 갈래 2026-12-11). 가온은 «고 2», 나머지는 빈 칸
+  schoolLevel: id === SA1 ? "고" : null,
+  schoolGrade: id === SA1 ? 2 : null,
 });
 
 function seed() {
@@ -133,6 +138,7 @@ function seed() {
     branches.length,
     ...[BA, BB].map((id) => ({
       id,
+      name: id === BA ? "가람 영어" : "나루 영어",
       disabledMenus: [],
       ownerDisabledMenus: [],
       menuRevision: 1,
@@ -145,6 +151,7 @@ function seed() {
     user(TEACHER_A2, BA, "teacher"),
     user(TEACHER_B1, BB, "teacher"),
     user(DELEGATE_A, BA, "teacher"),
+    { ...user(SUPER_A, BA, "owner"), isSuperAdmin: true },
   );
   t.class!.push(
     legacyClass(C_A1, TEACHER_A1, BA),
@@ -217,6 +224,18 @@ function seed() {
           : null;
       },
     },
+    branch: {
+      async findUnique(args: {
+        where: { id: string };
+        select?: Record<string, boolean>;
+      }) {
+        const row = branches.find((b) => b.id === args.where.id);
+        if (!row) return null;
+        return args.select
+          ? Object.fromEntries(Object.keys(args.select).map((k) => [k, row[k]]))
+          : row;
+      },
+    },
     studentAccount: {
       async findUnique(args: { where: { id: string } }) {
         const account = find("studentAccount", args.where.id);
@@ -271,19 +290,21 @@ const service = createPracticeService({
 const settings = {
   start: {
     mode: "round" as const,
-    grade: "middle1" as const,
-    year: 2025 as const,
-    round: 1 as const,
+    grade: "middle2" as const,
+    year: 2026 as const,
+    round: 2 as const,
   },
   kind: "original" as const,
   weekdays: [1, 3, 5],
   itemsPerDay: 1,
-  startDate: "2026-12-01",
+  // 시작일은 오늘(학원 날짜)부터 — 이 시험의 시계는 2026-12-14(검토 S8)
+  startDate: "2026-12-14",
   endDate: "2026-12-31",
   dictationScope: "none" as const,
-  dictationForm: null,
+  dictationForm: "basic" as const,
   passMark: 70,
   retryBelowPass: false,
+  afterRounds: "nextLevel" as const,
 };
 let requests = 9500;
 const create = (
@@ -364,6 +385,56 @@ describe("운영 권한 배선 — 읽기", () => {
     await hidden(service.studentRoundReport(TEACHER_B1, SA1, SET.setId));
   });
 
+  it("A4 머리의 지점 이름 — 보는 교사의 지점(Branch.name · 교사 화면 2차 검토 S1)", async () => {
+    expect((await service.studentReport(TEACHER_A1, SA1, {})).branchName).toBe(
+      "가람 영어",
+    );
+    expect((await service.studentReport(TEACHER_B1, SB1, {})).branchName).toBe(
+      "나루 영어",
+    );
+  });
+
+  it("A4 머리의 지점 이름은 학생의 지점 — 가람에 묶인 최고관리자가 나루 학생의 A4 를 뽑아도 «나루 영어»(7차 검토 S25)", async () => {
+    // 학부모에게 가는 종이다 — 보는 사람의 지점이 아니라 학생의 지점
+    expect((await service.studentReport(SUPER_A, SB1, {})).branchName).toBe(
+      "나루 영어",
+    );
+    expect((await service.studentReport(SUPER_A, SA1, {})).branchName).toBe(
+      "가람 영어",
+    );
+    // 학생 칸에 지점이 비었으면 반의 지점(학생 세션과 같은 차례)
+    const row = fixture.tables.student!.find((r) => r.id === SB1)!;
+    row.branchId = null;
+    try {
+      expect((await service.studentReport(SUPER_A, SB1, {})).branchName).toBe(
+        "나루 영어",
+      );
+    } finally {
+      row.branchId = BB;
+    }
+  });
+
+  it("학생 · 반 지점이 둘 다 비면 보는 교사의 지점 — 그것도 없으면 null(8차 검토 S26)", async () => {
+    const row = fixture.tables.student!.find((r) => r.id === SB1)!;
+    const klass = fixture.tables.class!.find((r) => r.id === C_B1)!;
+    const superUser = fixture.tables.user!.find((r) => r.id === SUPER_A)!;
+    row.branchId = null;
+    klass.branchId = null;
+    try {
+      expect((await service.studentReport(SUPER_A, SB1, {})).branchName).toBe(
+        "가람 영어",
+      );
+      superUser.branchId = null;
+      expect(
+        (await service.studentReport(SUPER_A, SB1, {})).branchName,
+      ).toBeNull();
+    } finally {
+      row.branchId = BB;
+      klass.branchId = BB;
+      superUser.branchId = BA;
+    }
+  });
+
   it("검사표 · 숙제 보기 — 다른 지점으로 옮긴 학생은 빠지고 · 남의 숙제는 404", async () => {
     const hw = await create(MANAGER_A, { classIds: [C_A1, C_A2] });
     const names = async (userId: string) =>
@@ -394,13 +465,18 @@ describe("운영 권한 배선 — 읽기", () => {
 });
 
 describe("운영 권한 배선 — 학생 · 계정", () => {
-  it("학생 판의 주인 · 지점은 반의 것 · 꺼진 학생 계정과 모르는 교사는 404", async () => {
+  it("학생 판의 주인 · 지점은 반의 것 · 연습 학년은 학생 표의 학교급 · 학년 · 꺼진 학생 계정과 모르는 교사는 404", async () => {
     expect(
       await prismaPracticeAccess.student({
         ...studentSession(SA1),
         accountId: ACCOUNT_SA1,
       }),
-    ).toEqual({ studentId: SA1, ownerId: TEACHER_A1, branchId: BA });
+    ).toEqual({
+      studentId: SA1,
+      ownerId: TEACHER_A1,
+      branchId: BA,
+      grade: "high2",
+    });
     await rejects(
       prismaPracticeAccess.student({
         ...studentSession(SA1B),

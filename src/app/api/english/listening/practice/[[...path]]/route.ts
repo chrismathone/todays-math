@@ -1,5 +1,5 @@
 /**
- * 듣기평가 연습 — 교사 API(D-166). 숙제 · 검사표 · 학생 회차 리포트.
+ * 듣기평가 연습 — 교사 API(D-166). 숙제 · 검사표 · 학생 리포트 · 한마디 · 그날 기록 · 학생 회차 리포트.
  * 처리는 `src/lib/english/listening/practice/http.ts`. 표가 적용되기 전에는 503.
  */
 import { auth } from "@/lib/auth";
@@ -33,6 +33,10 @@ export const GET = withErrorLog(
   handle,
 );
 export const POST = withErrorLog(
+  "/api/english/listening/practice/[[...path]]",
+  handle,
+);
+export const PUT = withErrorLog(
   "/api/english/listening/practice/[[...path]]",
   handle,
 );
