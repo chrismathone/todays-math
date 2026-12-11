@@ -1,16 +1,43 @@
 import { spawnSync } from "node:child_process";
+import { statSync } from "node:fs";
 import { planBuild } from "./build-next-plan.mjs";
 
 // tsc first, then next build — each in its own process, so the type checker and
 // Turbopack are never in memory together (see build-next-plan.mjs).
+// 단계마다 걸린 시간과 «지난 검사 기록이 있었나»를 한 줄씩 남긴다 — Vercel 로그에서
+// tsc 단계는 다른 출력이 없어 시간을 잴 수 없었다(2026-12-11 빌드 시간 점검).
+const sizeOf = (file) => {
+  try {
+    return statSync(file).size;
+  } catch {
+    return 0;
+  }
+};
+
 for (const step of planBuild({
   env: process.env,
   argv: process.argv.slice(2),
   execPath: process.execPath,
   cwd: process.cwd(),
 })) {
-  const result = spawnSync(step.command, step.args, { stdio: "inherit", env: step.env });
+  if (step.cacheFile) {
+    const bytes = sizeOf(step.cacheFile);
+    console.log(
+      bytes > 0
+        ? `[build] ${step.label}: 지난 검사 기록 있음 (${(bytes / 1e6).toFixed(1)}MB) — 바뀐 곳만 다시 검사한다`
+        : `[build] ${step.label}: 지난 검사 기록 없음 — 처음부터 검사한다`,
+    );
+  }
+  const startedAt = Date.now();
+  const result = spawnSync(step.command, step.args, {
+    stdio: "inherit",
+    env: step.env,
+  });
   if (result.error) throw result.error;
+  console.log(
+    `[build] ${step.label}: ${((Date.now() - startedAt) / 1000).toFixed(1)}s` +
+      (result.status === 0 ? "" : ` (실패 ${result.status})`),
+  );
   if (result.status !== 0) {
     process.exitCode = result.status ?? 1;
     break;

@@ -1,7 +1,7 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "tsBuildInfoFile": "./tsconfig.build.tsbuildinfo"
+    "tsBuildInfoFile": "./.next/cache/tsc/tsconfig.build.tsbuildinfo"
   },
   "exclude": [
     "node_modules",
