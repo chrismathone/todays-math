@@ -1266,6 +1266,16 @@
   resize: vertical;
 }
 /* 한마디 저장 — 칸을 떠나면 저장 · 결과 한 줄 */
+/* 한마디 줄 수 — «A4 에는 4줄까지 · 지금 N줄»(원장님 2026-12-11) */
+.root .noteLines {
+  margin: 4px 0 0;
+  color: var(--pt-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.root .noteLines[data-refused] {
+  color: var(--pt-danger);
+}
 .root .noteStatus {
   margin: 6px 0 0;
   color: var(--pt-muted);

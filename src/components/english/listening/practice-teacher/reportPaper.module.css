@@ -405,10 +405,19 @@
 .anote h3 {
   margin-bottom: 4px !important;
 }
+/* 한마디는 네 줄까지(원장님 2026-12-11) — 줄 수는 `noteFit.ts` 가 이 칸의 폭 · 글꼴로 센다(띄어쓰기에서만 줄 바꿈 —
+   성적표 v2 한마디와 같은 조판 · 같은 셈). 셈을 지나 들어온 옛 글도 넷째 줄에서 끊어 꼬리말을 덮지 않는다. */
 .anote p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
   font-size: 12.5px;
   line-height: 1.7;
   white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .rules {
   flex: 1;

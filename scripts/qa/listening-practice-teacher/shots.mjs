@@ -11,7 +11,7 @@
  *  - A4 넘침 0 — 지면 상자 밖으로 나간 글자(지면이 `overflow: hidden` 이라 잘린 것이 안 보인다) · 칸 넘침
  *  - 인쇄 PDF 쪽 수(한 학생 = 한 장 · 반 전체 = 학생 수)
  *  - 2차 검토(2026-12-11 · 2F1): 반 전체 A4 의 기본 기간(지난달)을 장마다 — 세로 넘침(scrollHeight − clientHeight) 0 ·
- *    한마디 글이 칸 밖 0. 기본 장면 12장 · 큰 반 30장(숙제 둘 여섯 장) · 400자 한마디 장 하나.
+ *    한마디 글이 칸 밖 0. 기본 장면 12장 · 큰 반 30장(숙제 둘 여섯 장) · «네 줄 가득» 한마디 장 하나(네 줄 · 칸 밖 0 · 한 자 더는 칸이 막음).
  *  - 검토 반영(2026-12-11): B1 인쇄 작업이 없을 때 인쇄 매체에서 작업실이 보이나 · 큰 반 장면(`?scene=big&today=2026-12-31`)의
  *    검사표 인쇄 31칸 × 30명이 가로 A4 본문(1047 × 718px)에 드나 · 숙제 둘 · 31칸 A4 의 넘침 · 숙제한 날 줄의 칸 수
  */
@@ -45,11 +45,17 @@ page.on("pageerror", (e) => errors.push(String(e)));
 
 const shot = async (name, opts = {}) => {
   // 개발 서버의 알림 단추(서버 로그 — 워크트리에 .env 가 없어 auth 비밀 없음)는 찍지 않는다
-  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  await page.addStyleTag({
+    content: "nextjs-portal { display: none !important; }",
+  });
   if (opts.fullPage !== false) await page.evaluate(() => window.scrollTo(0, 0));
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(150);
-  await page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage: true, ...opts });
+  await page.screenshot({
+    path: path.join(OUT, `${name}.png`),
+    fullPage: true,
+    ...opts,
+  });
 };
 const tab = (name) => page.getByRole("tab", { name, exact: true }).click();
 
@@ -61,7 +67,13 @@ await shot("0-list");
 results.styles.innerTab = await page.evaluate(() => {
   const el = document.querySelector('[role="tab"][aria-selected="true"]');
   const cs = getComputedStyle(el);
-  return { color: cs.color, borderBottom: cs.borderBottomColor, boxShadow: cs.boxShadow, fontSize: cs.fontSize, cursor: cs.cursor };
+  return {
+    color: cs.color,
+    borderBottom: cs.borderBottomColor,
+    boxShadow: cs.boxShadow,
+    fontSize: cs.fontSize,
+    cursor: cs.cursor,
+  };
 });
 
 // ── 새 숙제 + 대상 고르기 ──
@@ -73,24 +85,46 @@ await shot("11-picker", { fullPage: false });
 await picker.getByRole("button", { name: "적용" }).click();
 const grade = page.getByRole("group", { name: "학년" });
 await grade.getByRole("button", { name: "중2" }).click();
-await page.getByRole("group", { name: "난이도" }).getByRole("button", { name: "중" }).click();
+await page
+  .getByRole("group", { name: "난이도" })
+  .getByRole("button", { name: "중" })
+  .click();
 for (const d of ["월", "화", "수", "목", "금"])
-  await page.getByRole("group", { name: "숙제 요일" }).getByRole("button", { name: d }).click();
-await page.getByRole("group", { name: "받아쓰기" }).getByRole("button", { name: "틀린 것만" }).click();
+  await page
+    .getByRole("group", { name: "숙제 요일" })
+    .getByRole("button", { name: d })
+    .click();
+await page
+  .getByRole("group", { name: "받아쓰기" })
+  .getByRole("button", { name: "틀린 것만" })
+  .click();
 results.styles.segPressed = await page.evaluate(() => {
-  const el = document.querySelector('[role="group"][aria-label="학년"] button[aria-pressed="true"]');
+  const el = document.querySelector(
+    '[role="group"][aria-label="학년"] button[aria-pressed="true"]',
+  );
   const cs = getComputedStyle(el);
-  return { background: cs.backgroundColor, color: cs.color, borderRadius: cs.borderRadius, fontSize: cs.fontSize };
+  return {
+    background: cs.backgroundColor,
+    color: cs.color,
+    borderRadius: cs.borderRadius,
+    fontSize: cs.fontSize,
+  };
 });
 await shot("1-assign");
 
 // ── 검사표 · 11월 ──
 await tab("검사표");
-await page.getByRole("group", { name: "달" }).getByRole("button", { name: "11월" }).click();
+await page
+  .getByRole("group", { name: "달" })
+  .getByRole("button", { name: "11월" })
+  .click();
 await page.getByRole("table", { name: "검사표" }).waitFor();
 await shot("2-check");
 await page.getByRole("button", { name: /^김도현 11-24\(화\)/ }).click();
-await page.getByRole("dialog", { name: /김도현 · 11-24/ }).getByRole("table").waitFor();
+await page
+  .getByRole("dialog", { name: /김도현 · 11-24/ })
+  .getByRole("table")
+  .waitFor();
 await shot("3-day", { fullPage: false });
 await page.keyboard.press("Escape");
 
@@ -106,7 +140,8 @@ await drawer
   );
 await drawer.locator("textarea").evaluate((el) => el.blur());
 await page.evaluate(() => {
-  for (const el of document.querySelectorAll('[role="dialog"] *')) if (el.scrollTop) el.scrollTop = 0;
+  for (const el of document.querySelectorAll('[role="dialog"] *'))
+    if (el.scrollTop) el.scrollTop = 0;
 });
 await shot("4-report", { fullPage: false });
 await page.setViewportSize({ width: 1440, height: 1000 });
@@ -121,11 +156,21 @@ async function measureA4(label) {
       for (const el of a.querySelectorAll("*")) {
         const r = el.getBoundingClientRect();
         if (!r.width && !r.height) continue;
-        if (r.bottom > box.bottom + 0.5 || r.right > box.right + 0.5 || r.left < box.left - 0.5)
-          out.push(`${el.tagName.toLowerCase()}.${el.className} ${Math.round(r.bottom - box.bottom)}px`);
+        if (
+          r.bottom > box.bottom + 0.5 ||
+          r.right > box.right + 0.5 ||
+          r.left < box.left - 0.5
+        )
+          out.push(
+            `${el.tagName.toLowerCase()}.${el.className} ${Math.round(r.bottom - box.bottom)}px`,
+          );
         // 칸 넘침(말줄임 «…» 으로 둔 영어 문장은 뺀다)
         const cs = getComputedStyle(el);
-        if (el.scrollWidth > el.clientWidth + 1 && cs.textOverflow !== "ellipsis" && cs.overflowX !== "visible")
+        if (
+          el.scrollWidth > el.clientWidth + 1 &&
+          cs.textOverflow !== "ellipsis" &&
+          cs.overflowX !== "visible"
+        )
           out.push(`가로 넘침 ${el.tagName.toLowerCase()}.${el.className}`);
       }
       const note = a.querySelector("section[class*='anote']");
@@ -141,14 +186,36 @@ async function measureA4(label) {
           ? Math.max(
               0,
               Math.round(
-                Math.max(...[...note.children].map((c) => c.getBoundingClientRect().bottom)) -
-                  note.getBoundingClientRect().bottom,
+                Math.max(
+                  ...[...note.children].map(
+                    (c) => c.getBoundingClientRect().bottom,
+                  ),
+                ) - note.getBoundingClientRect().bottom,
               ),
             )
           : 0,
         budget: a.dataset.budget,
         name: a.getAttribute("aria-label")?.split(" ")[0],
-        noteHeight: note ? Math.round(note.getBoundingClientRect().height) : null,
+        noteHeight: note
+          ? Math.round(note.getBoundingClientRect().height)
+          : null,
+        // 한마디 글이 차지한 줄 수(줄 수 제한 전의 높이 ÷ 줄 높이) · 글 폭 — 네 줄까지(원장님 12-11 · noteFit.ts 의 654px)
+        ...(() => {
+          const p = note?.querySelector("p");
+          if (!p) return { noteLines: 0, noteWidth: null };
+          const lh = parseFloat(getComputedStyle(p).lineHeight);
+          const shown = Math.round(p.getBoundingClientRect().height / lh);
+          const clamp = p.style.cssText;
+          p.style.display = "block";
+          p.style.webkitLineClamp = "none";
+          const full = Math.round(p.getBoundingClientRect().height / lh);
+          p.style.cssText = clamp;
+          return {
+            noteLines: full,
+            noteShown: shown,
+            noteWidth: p.clientWidth,
+          };
+        })(),
         serif,
       };
     });
@@ -166,15 +233,25 @@ results.fontsLoaded = await page.evaluate(async () => {
   const used = new Set();
   for (const el of document.querySelectorAll("[data-print-root] article *")) {
     const cs = getComputedStyle(el);
-    used.add(`${cs.fontWeight} ${cs.fontFamily.split(",")[0].replace(/"/g, "").trim()}`);
+    used.add(
+      `${cs.fontWeight} ${cs.fontFamily.split(",")[0].replace(/"/g, "").trim()}`,
+    );
   }
-  const faces = [...document.fonts].map((f) => ({ family: f.family.replace(/"/g, ""), weight: f.weight, status: f.status }));
-  const families = [...new Set([...used].map((u) => u.split(" ").slice(1).join(" ")))];
+  const faces = [...document.fonts].map((f) => ({
+    family: f.family.replace(/"/g, ""),
+    weight: f.weight,
+    status: f.status,
+  }));
+  const families = [
+    ...new Set([...used].map((u) => u.split(" ").slice(1).join(" "))),
+  ];
   return {
     families,
     loaded: families.map((fam) => ({
       fam,
-      faces: faces.filter((f) => f.family === fam).map((f) => `${f.weight}:${f.status}`),
+      faces: faces
+        .filter((f) => f.family === fam)
+        .map((f) => `${f.weight}:${f.status}`),
     })),
   };
 });
@@ -190,17 +267,24 @@ await page.evaluate(() => {
 });
 const pdf1 = await page.pdf({ preferCSSPageSize: true, printBackground: true });
 writeFileSync(path.join(OUT, "a4-one.pdf"), pdf1);
-results.pdf.one = (pdf1.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+results.pdf.one = (
+  pdf1.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []
+).length;
 await page.emulateMedia({ media: "screen" });
 await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
 
 // 빈 한마디
 await drawer.getByRole("textbox", { name: "A4 에 넣을 한마디" }).fill("");
 await drawer.getByRole("button", { name: "A4 인쇄" }).click();
-await page.waitForFunction(() => document.querySelector("[data-print-root] article"));
+await page.waitForFunction(() =>
+  document.querySelector("[data-print-root] article"),
+);
 await page.emulateMedia({ media: "print" });
 results.a4.blank = await measureA4("빈 칸");
-await page.locator("[data-print-root] article").first().screenshot({ path: path.join(OUT, "6-a4-blank.png") });
+await page
+  .locator("[data-print-root] article")
+  .first()
+  .screenshot({ path: path.join(OUT, "6-a4-blank.png") });
 await page.emulateMedia({ media: "screen" });
 await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
 await drawer.getByRole("button", { name: "닫기" }).click();
@@ -213,7 +297,11 @@ results.styles.stripEnlarge = await page.evaluate(() => {
   const el = document.querySelector('dialog [aria-label$="크게 보기"]');
   if (!el) return null;
   const cs = getComputedStyle(el);
-  return { background: cs.backgroundColor, border: cs.borderTopWidth, opacity: cs.opacity };
+  return {
+    background: cs.backgroundColor,
+    border: cs.borderTopWidth,
+    opacity: cs.opacity,
+  };
 });
 await shot("8-class-a4", { fullPage: false });
 await page.evaluate(() => {
@@ -232,9 +320,14 @@ results.a4.class = (await measureA4("반 전체")).map((x, i) => ({
   overflow: x.overflow,
   size: x.size,
 }));
-const pdfAll = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+const pdfAll = await page.pdf({
+  preferCSSPageSize: true,
+  printBackground: true,
+});
 writeFileSync(path.join(OUT, "a4-class.pdf"), pdfAll);
-results.pdf.class = (pdfAll.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+results.pdf.class = (
+  pdfAll.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []
+).length;
 await page.emulateMedia({ media: "screen" });
 await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
 
@@ -243,16 +336,29 @@ await page.getByRole("button", { name: "인쇄하기", exact: true }).click();
 await page.waitForFunction(() => document.querySelector("[data-print-root]"));
 await page.emulateMedia({ media: "print" });
 // 찍기를 먼저 — `page.pdf()` 는 afterprint 를 일으켜 인쇄 뿌리를 걷는다
-await page.locator("[data-print-root]").screenshot({ path: path.join(OUT, "2p-check-print.png") });
+await page
+  .locator("[data-print-root]")
+  .screenshot({ path: path.join(OUT, "2p-check-print.png") });
 // 인쇄 뿌리에서도 표 모양이 걸렸나(화면 CSS 는 .root 아래에만 — 2026-12-11 빠졌던 것)
 results.styles.sheetPrint = await page.evaluate(() => {
   const th = document.querySelector("[data-print-root] table thead th");
   const cs = th && getComputedStyle(th);
-  return cs ? { height: cs.height, borderBottom: cs.borderBottomWidth, fontSize: cs.fontSize } : null;
+  return cs
+    ? {
+        height: cs.height,
+        borderBottom: cs.borderBottomWidth,
+        fontSize: cs.fontSize,
+      }
+    : null;
 });
-const pdfSheet = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+const pdfSheet = await page.pdf({
+  preferCSSPageSize: true,
+  printBackground: true,
+});
 writeFileSync(path.join(OUT, "check-sheet.pdf"), pdfSheet);
-results.pdf.sheet = (pdfSheet.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+results.pdf.sheet = (
+  pdfSheet.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []
+).length;
 await page.emulateMedia({ media: "screen" });
 await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
 
@@ -260,11 +366,23 @@ await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
 await tab("회차");
 await page.getByRole("table", { name: "회차" }).waitFor();
 // 최종 그림(final-9)의 자리 — 중1 2025 2회 변형 하. 음원이 없는(지어낸) 세트면 다음 후보로
-for (const name of ["중1 2025 2회 변형 하", "중1 2025 1회 변형 하", "중2 2025 1회 변형 중", "중1 2025 2회 실제 기출"]) {
+for (const name of [
+  "중1 2025 2회 변형 하",
+  "중1 2025 1회 변형 하",
+  "중2 2025 1회 변형 중",
+  "중1 2025 2회 실제 기출",
+]) {
   await page.getByRole("button", { name: `${name} 재생` }).click();
   await page.getByRole("region", { name: "재생 줄" }).waitFor();
-  await page.waitForFunction(() => !/읽는 중/.test(document.querySelector('[aria-label="재생 줄"]').textContent));
-  const text = await page.getByRole("region", { name: "재생 줄" }).textContent();
+  await page.waitForFunction(
+    () =>
+      !/읽는 중/.test(
+        document.querySelector('[aria-label="재생 줄"]').textContent,
+      ),
+  );
+  const text = await page
+    .getByRole("region", { name: "재생 줄" })
+    .textContent();
   if (!text.includes("음원이 없는")) {
     results.roundsPlayed = name;
     break;
@@ -276,7 +394,11 @@ results.player = await page.evaluate(() => {
   const bar = document.querySelector('[aria-label="재생 줄"]');
   const wrap = document.querySelector('[class*="roundsWrap"]');
   const cs = getComputedStyle(wrap);
-  return { bar: Math.round(bar.getBoundingClientRect().height), padBottom: cs.paddingBottom, marginBottom: cs.marginBottom };
+  return {
+    bar: Math.round(bar.getBoundingClientRect().height),
+    padBottom: cs.paddingBottom,
+    marginBottom: cs.marginBottom,
+  };
 });
 await page.getByRole("button", { name: "숙제에 쓰기" }).click();
 await page.getByRole("button", { name: "대상 고르기" }).waitFor();
@@ -288,30 +410,48 @@ await page.goto(BASE, { waitUntil: "networkidle" });
 await page.getByRole("heading", { name: /걸린 숙제/ }).waitFor();
 const shown = () =>
   page.evaluate(() =>
-    [...document.body.children].map((el) => getComputedStyle(el).display !== "none"),
+    [...document.body.children].map(
+      (el) => getComputedStyle(el).display !== "none",
+    ),
   );
 const onScreen = await shown();
 await page.emulateMedia({ media: "print" });
 const onPrint = await shown();
 results.b1 = {
-  flag: await page.evaluate(() => document.body.hasAttribute("data-practice-printing")),
+  flag: await page.evaluate(() =>
+    document.body.hasAttribute("data-practice-printing"),
+  ),
   // 화면에서 보이던 것이 인쇄 매체에서 가려진 수 — 0 이어야 한다
   newlyHidden: onScreen.filter((v, i) => v && !onPrint[i]).length,
 };
 await page.emulateMedia({ media: "screen" });
 
-// 400자 한마디 장 하나(칸 · 서버 상한 400자 — 한마디 길이 규칙은 원장님 답 대기 · 검토 2F1)
+// «네 줄 가득» 한마디 장 하나(원장님 12-11 — 한마디는 A4 네 줄까지 · 칸이 셈으로 막는다)
 await page.goto(BASE, { waitUntil: "networkidle" });
 await page.getByRole("heading", { name: /걸린 숙제/ }).waitFor();
 await tab("검사표");
 await page.getByRole("table", { name: "검사표" }).waitFor();
-await page.getByRole("table", { name: "검사표" }).getByRole("button", { name: "윤채원", exact: true }).click();
+await page
+  .getByRole("table", { name: "검사표" })
+  .getByRole("button", { name: "윤채원", exact: true })
+  .click();
 const noteDrawer = page.getByRole("dialog", { name: "윤채원 리포트" });
 await noteDrawer.getByRole("group", { name: "한 번에 맞힘" }).waitFor();
-const LONG = "11월에는 숙제를 거의 빠짐없이 했고 한 번에 맞히는 비율이 꾸준히 올랐습니다. 세부 정보 문항에서 같은 문장을 여러 번 다시 듣는 버릇이 보입니다. "
-  .repeat(6)
-  .slice(0, 400);
-await noteDrawer.getByRole("textbox", { name: "A4 에 넣을 한마디" }).fill(LONG);
+const SENT =
+  "11월에는 숙제를 거의 빠짐없이 했고 한 번에 맞히는 비율이 꾸준히 올랐습니다. 세부 정보 문항에서 같은 문장을 여러 번 다시 듣는 버릇이 보입니다. ".repeat(
+    8,
+  );
+// 셈이 받는 가장 긴 앞부분(288자 — listeningPracticeNoteFit.test.ts) · 한 자 더는 칸이 받지 않는다
+const FULL = SENT.slice(0, 288);
+const noteBox = noteDrawer.getByRole("textbox", { name: "A4 에 넣을 한마디" });
+await noteBox.fill(FULL);
+const fullHint = await noteDrawer.getByText(/^A4 에는 4줄까지/).textContent();
+await noteBox.press("End");
+await noteBox.type("다");
+const refused = {
+  value: (await noteBox.inputValue()).length,
+  hint: await noteDrawer.getByText(/^A4 에는 4줄까지/).textContent(),
+};
 await page.evaluate(() => {
   window.__printed = 0;
 });
@@ -319,8 +459,16 @@ await noteDrawer.getByRole("button", { name: "A4 인쇄" }).click();
 await page.waitForFunction(() => window.__printed > 0);
 await page.emulateMedia({ media: "print" });
 await page.evaluate(() => document.fonts.ready);
-results.note400 = { chars: LONG.length, ...(await measureA4("400자 한마디"))[0] };
-await page.locator("[data-print-root] article").first().screenshot({ path: path.join(OUT, "14-a4-note400.png") });
+results.noteFull = {
+  chars: FULL.length,
+  fullHint,
+  refused,
+  ...(await measureA4("네 줄 가득 한마디"))[0],
+};
+await page
+  .locator("[data-print-root] article")
+  .first()
+  .screenshot({ path: path.join(OUT, "14-a4-note-full.png") });
 await page.emulateMedia({ media: "screen" });
 await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
 await page.keyboard.press("Escape");
@@ -343,24 +491,40 @@ await page.evaluate(() => document.fonts.ready);
 const bigPages = await measureA4("큰 반 지난달");
 results.bigClassLastMonth = {
   pages: bigPages.length,
-  over: bigPages.filter((x) => x.scroll > 0 || x.noteOver > 0 || x.overflow.length).map((x) => x.name),
+  over: bigPages
+    .filter((x) => x.scroll > 0 || x.noteOver > 0 || x.overflow.length)
+    .map((x) => x.name),
   budgets: Object.entries(
-    bigPages.reduce((m, x) => ({ ...m, [x.budget]: [...(m[x.budget] ?? []), x.name] }), {}),
-  ).map(([budget, names]) => ({ budget, count: names.length, names: names.slice(0, 6) })),
+    bigPages.reduce(
+      (m, x) => ({ ...m, [x.budget]: [...(m[x.budget] ?? []), x.name] }),
+      {},
+    ),
+  ).map(([budget, names]) => ({
+    budget,
+    count: names.length,
+    names: names.slice(0, 6),
+  })),
 };
 await page
   .locator("[data-print-root] article")
   .filter({ hasText: "강해솔" })
   .first()
   .screenshot({ path: path.join(OUT, "15-big-a4-last-month.png") });
-const pdfBigClass = await page.pdf({ preferCSSPageSize: true, printBackground: true });
-results.bigClassLastMonth.pdfPages = (pdfBigClass.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+const pdfBigClass = await page.pdf({
+  preferCSSPageSize: true,
+  printBackground: true,
+});
+results.bigClassLastMonth.pdfPages = (
+  pdfBigClass.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []
+).length;
 await page.emulateMedia({ media: "screen" });
 await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
 await page.keyboard.press("Escape");
 
 // 큰 반 장면 — 30명 매일 숙제(고1 매일반) · 그중 여섯 명은 월 ~ 토 숙제 하나 더. 오늘 = 12-31(이번 달 31칸)
-await page.goto(`${BASE}?scene=big&today=2026-12-31`, { waitUntil: "networkidle" });
+await page.goto(`${BASE}?scene=big&today=2026-12-31`, {
+  waitUntil: "networkidle",
+});
 await page.getByRole("heading", { name: /걸린 숙제/ }).waitFor();
 await tab("검사표");
 await page.getByRole("table", { name: "검사표" }).waitFor();
@@ -393,10 +557,17 @@ results.big.sheetPrint = await page.evaluate(() => {
     fitsHeight: s.height <= 718,
   };
 });
-await page.locator("[data-print-root]").screenshot({ path: path.join(OUT, "12-big-check-print.png") });
-const pdfBig = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+await page
+  .locator("[data-print-root]")
+  .screenshot({ path: path.join(OUT, "12-big-check-print.png") });
+const pdfBig = await page.pdf({
+  preferCSSPageSize: true,
+  printBackground: true,
+});
 writeFileSync(path.join(OUT, "big-check-sheet.pdf"), pdfBig);
-results.big.sheetPages = (pdfBig.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+results.big.sheetPages = (
+  pdfBig.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []
+).length;
 await page.emulateMedia({ media: "screen" });
 await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
 
@@ -419,15 +590,25 @@ await page.emulateMedia({ media: "print" });
 await page.evaluate(() => document.fonts.ready);
 results.big.a4 = await measureA4("숙제 둘 · 31칸");
 results.big.a4cal = await page.evaluate(() =>
-  [...document.querySelectorAll("[data-print-root] [data-cal-row]")].map((tr) => ({
-    cells: tr.querySelectorAll("td").length,
-    width: Math.round(tr.getBoundingClientRect().width),
-  })),
+  [...document.querySelectorAll("[data-print-root] [data-cal-row]")].map(
+    (tr) => ({
+      cells: tr.querySelectorAll("td").length,
+      width: Math.round(tr.getBoundingClientRect().width),
+    }),
+  ),
 );
-await page.locator("[data-print-root] article").first().screenshot({ path: path.join(OUT, "13-big-a4.png") });
-const pdfBigA4 = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+await page
+  .locator("[data-print-root] article")
+  .first()
+  .screenshot({ path: path.join(OUT, "13-big-a4.png") });
+const pdfBigA4 = await page.pdf({
+  preferCSSPageSize: true,
+  printBackground: true,
+});
 writeFileSync(path.join(OUT, "big-a4.pdf"), pdfBigA4);
-results.big.a4Pages = (pdfBigA4.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+results.big.a4Pages = (
+  pdfBigA4.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []
+).length;
 await page.emulateMedia({ media: "screen" });
 await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
 

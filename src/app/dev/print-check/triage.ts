@@ -635,7 +635,7 @@ export const TRIAGE: Record<string, TriageEntry> = {
     how:
       "내부로 먼저: `scripts/qa/listening-practice-teacher/shots.mjs` 가 print 매체로 A4 를 그려 장마다 세로 넘침(scrollHeight − clientHeight) · 한마디 글이 칸 밖으로 나간 몫 · page.pdf 쪽 수 · 글꼴 둘(Pretendard · Noto Serif KR) loaded 를 잰다. " +
       "«넘침 0»의 근거(2026-12-11 2차 검토 뒤 다시 잰 값 — 1차의 «넘침 0»은 이번 달 장만 잰 것이라 지난달 숙제 둘 여섯 장의 넘침을 놓쳤다): 반 전체 A4 의 **기본 기간(지난달)** 기본 장면 12장 · 큰 반 30장(숙제 둘 여섯 장 포함) 모두 0 · PDF 12쪽 · 30쪽, 큰 반 이번 달 31칸 장 0 · 1쪽. " +
-      "🔴 400자 한마디 장은 지면은 0 이지만 한마디 글이 칸 밖 35px(꼬리말에 겹침) — 한마디 길이 규칙(원장님 답 대기) 뒤에 다시 잰다. " +
+      "한마디는 네 줄까지(원장님 2026-12-11) — 칸이 A4 한마디 칸의 폭(654px) · 글꼴로 줄을 세어 다섯째 줄을 막고, «네 줄 가득» 장(288자)은 네 줄 · 칸 밖 0 · 지면 넘침 0 이다(`shots.mjs` · 줄 셈의 보정은 `listeningPracticeNoteFit.test.ts`). " +
       "한 장 예산(`paperBudget`)의 줄 수 · 회차 여섯 줄 · 유형 열둘 상한 · 숙제한 날 24칸 접기 · 숙제 ① ② 머리 · 합격선 점선 둘은 `listeningPracticeTeacher.test.tsx` 가 잠근다(jsdom 은 높이를 못 재 — 높이는 `shots.mjs`). 그다음 종이.",
     hold: "흑백 레이저에서 낮은 유형의 빈 막대 · 미달의 속 빈 점 · 점선 합격선이 구별되는지는 종이만 안다 — 원장님 실물 검수.",
   },

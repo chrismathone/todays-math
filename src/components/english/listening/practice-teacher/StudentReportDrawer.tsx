@@ -6,7 +6,7 @@
  * 실전 모드 · 가장 많이 다시 들은 문장(그 문장만 재생) · A4 에 넣을 한마디(학생 · 기간마다 서버에 한 글 — 칸을 떠나면 저장).
  * 창은 모달이다 — 초점은 창 안에서만 돌고, Esc 는 어디서든 닫고, 닫으면 연 단추(이름 · 띠의 이름)로 초점이 돌아간다(검토 F6).
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { PracticeRequestError } from "./source";
 import type { CatalogSetSummary } from "@/lib/english/listening/practice/homework";
 import {
@@ -32,6 +32,12 @@ import {
   type TeacherPracticeSource,
 } from "./source";
 import s from "./practiceTeacher.module.css";
+import {
+  PRACTICE_NOTE_LINES,
+  acceptNoteInput,
+  practiceNoteLines,
+} from "./noteFit";
+import { PRACTICE_REPORT_NOTE_MAX } from "@/contracts/listeningPracticeHttp.contract";
 
 export function StudentReportDrawer({
   source,
@@ -101,6 +107,9 @@ export function StudentReportDrawer({
   const noteStatus = noteState?.key === key ? noteState : null;
 
   // 남이 먼저 고친 글(409) — 칸에는 내 글을 그대로 두고 그 글을 옆에 보인다. 고를 때까지 저절로 덮지 않는다(검토 2S3)
+  /** 네 줄을 넘는 입력을 막은 칸(그 열쇠) — 칸 아래 줄이 «들어가지 않습니다»로 바뀐다 */
+  const [refusedKey, setRefusedKey] = useState<string | null>(null);
+  const linesId = useId();
   const [conflict, setConflict] = useState<{
     key: string;
     theirs: string;
@@ -653,11 +662,26 @@ export function StudentReportDrawer({
               aria-label="A4 에 넣을 한마디"
               className={s.textarea}
               value={note}
-              maxLength={400}
+              maxLength={PRACTICE_REPORT_NOTE_MAX}
+              aria-describedby={linesId}
               disabled={!server}
-              onChange={(e) => onNote(key, e.target.value)}
+              onChange={(e) => {
+                // A4 한마디 칸은 네 줄까지 — 넘는 입력은 받지 않는다(원장님 2026-12-11 · noteFit.ts)
+                const next = acceptNoteInput(note, e.target.value);
+                setRefusedKey(next.refused ? key : null);
+                if (!next.refused) onNote(key, next.value);
+              }}
               onBlur={() => void saveNote()}
             />
+            <p
+              id={linesId}
+              className={s.noteLines}
+              data-refused={refusedKey === key ? "" : undefined}
+            >
+              {refusedKey === key
+                ? `A4 에는 ${PRACTICE_NOTE_LINES}줄까지 — 더 들어가지 않습니다`
+                : `A4 에는 ${PRACTICE_NOTE_LINES}줄까지 · 지금 ${Math.min(practiceNoteLines(note), 99)}줄`}
+            </p>
             {noteStatus ? (
               <p
                 className={s.noteStatus}

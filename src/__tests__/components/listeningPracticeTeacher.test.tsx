@@ -1414,6 +1414,54 @@ describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는
     return { drawer, box };
   }
 
+  it("한마디는 A4 네 줄까지 — 칸 아래 «A4 에는 4줄까지 · 지금 N줄» · 다섯째 줄은 들어가지 않는다(원장님 12-11)", async () => {
+    const local = createLocalTeacherSource();
+    const saveNote = vi.fn(local.saveNote);
+    const { drawer, box } = await openDrawer({ ...local, saveNote });
+    const lines = () => box.getAttribute("aria-describedby")!;
+    const hint = () => document.getElementById(lines())!;
+    expect(hint()).toHaveTextContent("A4 에는 4줄까지 · 지금 0줄");
+    fireEvent.change(box, { target: { value: "가\n나\n다\n라" } });
+    expect(box).toHaveValue("가\n나\n다\n라");
+    expect(hint()).toHaveTextContent("A4 에는 4줄까지 · 지금 4줄");
+    fireEvent.change(box, { target: { value: "가\n나\n다\n라\n마" } });
+    expect(box).toHaveValue("가\n나\n다\n라");
+    expect(hint()).toHaveTextContent("A4 에는 4줄까지 — 더 들어가지 않습니다");
+    expect(hint()).toHaveAttribute("data-refused");
+    // 긴 한 문단도 줄로 센다(글자 수가 아니라 칸 폭)
+    const long = "꾸준히 숙제를 해 왔습니다. ".repeat(40);
+    fireEvent.change(box, { target: { value: long } });
+    expect(box).toHaveValue("가\n나\n다\n라");
+    fireEvent.change(box, { target: { value: "가\n나" } });
+    expect(hint()).toHaveTextContent("A4 에는 4줄까지 · 지금 2줄");
+    expect(hint()).not.toHaveAttribute("data-refused");
+    fireEvent.blur(box);
+    await waitFor(() => expect(saveNote).toHaveBeenCalledTimes(1));
+    expect(saveNote.mock.calls[0]![1]).toMatchObject({ note: "가\n나" });
+    expect(drawer).toBeInTheDocument();
+  });
+
+  it("A4 지면 — 셈 전에 저장된 넷 줄 넘는 글도 넷째 줄에서 끊는 조판(줄 수 제한 클래스)", async () => {
+    const source = createLocalTeacherSource();
+    const report = await source.report(demoStudentId("김도현"), {
+      from: "2026-11-01",
+      to: "2026-11-30",
+    });
+    const { container } = render(
+      <ReportPaper
+        report={report}
+        sets={await source.previewSets()}
+        className="중2 화목반"
+        note={"가\n나\n다\n라\n마\n바"}
+        printedOn="2026-12-10"
+      />,
+    );
+    // jsdom 은 조판을 못 한다 — 글은 그대로 싣고, 끊기는 CSS(`-webkit-line-clamp: 4` · 단위 시험이 CSS 를 읽어 지킨다)
+    expect(
+      container.querySelector("section[class*='anote'] p"),
+    ).toHaveTextContent("가 나 다 라 마 바", { normalizeWhitespace: true });
+  });
+
   it("칸에 쓰고 Esc — 닫기 전에 한 번 저장하고 닫는다(2B1)", async () => {
     const local = createLocalTeacherSource();
     const saveNote = vi.fn(local.saveNote);
