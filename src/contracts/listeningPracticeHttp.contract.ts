@@ -264,7 +264,8 @@ export type PracticeStudentReportQuery = z.infer<
  * 선생님 한마디의 안전 상한(원장님 «A4 한마디는 네 줄까지» · 리드 결정 2026-12-11). **화면이 A4 칸 폭으로 네 줄을 막고**
  * (교사 화면 갈래 `noteFit` — 네 줄 ≈ 한국어 304자 · 영어 497자, 지면도 넷째 줄에서 끊는다), **서버는 500자 · 줄바꿈 3 까지만
  * 본다** — 서버는 글꼴로 줄을 재지 않는다. 글자 수는 UTF-16 길이(DB 의 `char_length` 보다 엄하다) · 줄바꿈은 `\r\n` · `\r` · `\n`
- * 을 하나씩 센다. 넘으면 400.
+ * 을 하나씩 센다. 둘 다 **앞뒤 공백 · 줄바꿈을 걷은 글**로 세고 그 글을 저장한다(가운데 빈 줄은 그대로 — 화면 noteFit 과 같은
+ * 셈 · 9차 검토 F17). 넘으면 400.
  */
 export const PRACTICE_REPORT_NOTE_MAX = 500;
 /** 한마디의 줄바꿈 상한 — 셋이면 넷째 줄까지 */
@@ -279,8 +280,10 @@ export const practiceReportNoteSchema = z
   .strictObject({
     from: practiceDateSchema,
     to: practiceDateSchema,
+    // 앞뒤 공백 · 줄바꿈을 걷은 글로 세고 그 글을 저장한다(가운데는 그대로) — 화면 noteFit 과 같은 셈(9차 검토 F17)
     note: z
       .string()
+      .trim()
       .max(PRACTICE_REPORT_NOTE_MAX)
       .refine(
         (note) => lineBreaks(note) <= PRACTICE_REPORT_NOTE_MAX_BREAKS,

@@ -405,6 +405,46 @@ describe("듣기평가 연습 API", () => {
     expect((await send(settings, "again")).status).toBe(400);
   });
 
+  it("한마디는 앞뒤 공백 · 줄바꿈을 걷은 글로 줄을 세고 그 글을 넘긴다 — 화면 noteFit 과 같은 셈(9차 검토 F17)", async () => {
+    const put = async (note: string) => {
+      const d = deps();
+      const seen: string[] = [];
+      d.service.putReportNote = vi.fn(
+        async (_u: string, _s: string, input: { note: string }) => {
+          seen.push(input.note);
+          return {
+            note: input.note,
+            revision: 1,
+            updatedAt: "2027-01-07T01:00:00.000Z",
+          };
+        },
+      ) as typeof d.service.putReportNote;
+      const res = await handlePracticeHttp(
+        req("PUT", `${BASE}/x`, {
+          from: "2027-01-01",
+          to: "2027-01-31",
+          note,
+          revision: 0,
+        }),
+        ["students", ID, "report-note"],
+        teacher,
+        d,
+      );
+      return { status: res.status, seen };
+    };
+    const FOUR = "가\n나\n다\n라";
+    // 넷째 줄 끝에서 Enter · 앞 빈 줄 · 앞뒤 공백 — 화면엔 네 줄이다
+    for (const note of [`${FOUR}\n`, `\n${FOUR}`, `  \r\n${FOUR}\n\n  `])
+      expect(await put(note)).toEqual({ status: 200, seen: [FOUR] });
+    // 가운데 빈 줄은 그대로 센다 — 다섯 줄이면 400
+    expect((await put("가\n\n나\n다\n라")).status).toBe(400);
+    // 글자 수도 걷은 글로 — 앞뒤 공백을 빼면 500자
+    expect(await put(`   ${"가".repeat(500)}\n`)).toEqual({
+      status: 200,
+      seen: ["가".repeat(500)],
+    });
+  });
+
   it("서비스 스위치가 꺼지면 404 · 다른 사이트의 쓰기는 403 · 서비스 오류는 그 꼴 그대로", async () => {
     const off = await handlePracticeHttp(
       req("GET", `${BASE}/x`),
