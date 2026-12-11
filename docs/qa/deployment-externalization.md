@@ -132,7 +132,9 @@ After every public object passes the full-byte check:
    and absence of these directories from deployment static output. Only then
    enable the two figure settings in production and deploy.
 
-The exclusion script runs inside Vercel's cloud `/vercel/pathN` checkout and
+The exclusion script runs inside Vercel's cloud checkout — `/vercel/pathN` until
+2026-12-11, `/vercel/build` from 2026-12-12 (both are accepted; any other path
+fails the build and the log names the path it saw) — and
 unlinks only individually verified files under the two managed directories.
 It refuses local `vercel build` when the exclusion switch is inherited. For
 local builds, unset that switch. Repository originals remain available for

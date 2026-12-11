@@ -11,6 +11,7 @@ import {
 import {
   excludeVerifiedFigures,
   failureReason,
+  isVercelCloudCheckout,
   prepareSharedFigures,
 } from "./prepare-shared-figures.mjs";
 
@@ -114,6 +115,30 @@ test("a Vercel-flagged build outside /vercel/pathN names the checkout it saw", a
     },
   );
   assert.deepEqual(await readFile(f.image), f.bytes);
+});
+
+test("both Vercel cloud checkout layouts are recognised, nothing else", () => {
+  // 2026-12-12: Vercel builds moved from /vercel/path0 to /vercel/build.
+  for (const root of [
+    "/vercel/path0",
+    "/vercel/path12",
+    "/vercel/path0/apps/web",
+    "/vercel/build",
+    "/vercel/build/apps/web",
+  ])
+    assert.equal(isVercelCloudCheckout(root), true, root);
+  for (const root of [
+    "/vercel/path",
+    "/vercel/pathX",
+    "/vercel/builds",
+    "/vercel/build-cache",
+    "/vercel",
+    "/home/vercel/build",
+    "/tmp/vercel/path0",
+    "/Users/someone/todays-math",
+    "C:\\vercel\\build",
+  ])
+    assert.equal(isVercelCloudCheckout(root), false, root);
 });
 
 test("the build log names our own checks but never raw system errors", () => {

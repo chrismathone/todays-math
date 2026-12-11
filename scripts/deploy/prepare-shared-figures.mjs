@@ -29,10 +29,16 @@ export async function prepareSharedFigures({
   // The checkout path is named only once VERCEL=1: on Vercel it is the build
   // directory, so the failing log says where the build actually ran.
   ensure(
-    /^\/vercel\/path\d+(?:\/|$)/.test(root),
+    isVercelCloudCheckout(root),
     `External figure exclusion is only supported in the Vercel cloud build checkout (checkout: ${root}). Unset SHARED_FIGURE_ASSETS_EXTERNALIZED for local builds.`,
   );
   return excludeVerifiedFigures(root, env.SHARED_FIGURE_CDN_BASE_URL);
+}
+
+// Vercel's cloud checkout was /vercel/pathN until 2026-12-11 and is
+// /vercel/build from 2026-12-12. Neither exists on a developer's machine.
+export function isVercelCloudCheckout(root) {
+  return /^\/vercel\/(?:path\d+|build)(?:\/|$)/.test(root);
 }
 
 // Our own MigrationError texts are safe to print. Anything else may carry
