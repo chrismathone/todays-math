@@ -443,9 +443,9 @@ const average = (values: number[]) =>
     : null;
 
 /**
- * 받아쓰기 날 합격의 기준 — **바꾸려면 이 값 하나만**(5차 검토 S16 · 원장님께 확인 중). 원장님 글(«첫 번에 합격선 이상인 날
+ * 받아쓰기 날 합격의 기준 — **바꾸려면 이 값 하나만**(5차 검토 S16 · 원장님 확인 2026-12-11 «그날 평균»). 원장님 글(«첫 번에 합격선 이상인 날
  * ÷ 받아쓰기 한 날»)은 두 읽기를 다 받는다.
- *  - `dayAverage`(지금 · 리드 결정): 날 점수(그날 받아쓴 문항의 처음 점수 평균 · 반올림) ≥ 합격선. 다시 해서 합격 = 마지막 점수
+ *  - `dayAverage`(쓰는 값 · 원장님 확인 2026-12-11): 날 점수(그날 받아쓴 문항의 처음 점수 평균 · 반올림) ≥ 합격선. 다시 해서 합격 = 마지막 점수
  *    평균 ≥ 합격선. 미달 문항이 있어도 평균이 넘으면 합격이다.
  *  - `everyItem`: 그날 받아쓴 문항이 다 처음 점수 ≥ 합격선. 다시 해서 합격 = 다 마지막 점수 ≥ 합격선.
  * 날 점수(A4 점 그래프의 점 · 평균)는 어느 쪽이든 처음 점수 평균이다. 검사표 · A4 · 그날 기록(`firstPassed`)이 다 이 함수를 거친다.
@@ -942,8 +942,9 @@ export function homeworkSetIds(
 
 /**
  * 이어 할 번호(학생 화면 갈래 2026-12-11 · 계약 `PracticeSetOutline.resumeNumber`). 혼자 연습 판만 센다(`homework` 판 · 끝나지
- * 않은 판은 빼고) — 문항마다 끝낸 판의 수, 가장 적은 수가 이번 회독이다. 그 수인 문항 가운데 가장 앞 번호 · 다 같은 수(≥ 1)면
- * 한 회독이 끝났다(null) · 하나도 안 했으면 첫 번호.
+ * 않은 판은 빼고) — 문항마다 끝낸 판의 수, 가장 적은 수가 이번 회독이다. 그 수인 문항 가운데 가장 앞 번호.
+ * **이어 할 것이 없으면 null**(학생 화면 2차 검토 §2-3) — 이번 회독에 끝낸 문항이 0 이다 = 문항마다 끝낸 수가 다 같다
+ * (안 한 회차 · 연 판만 있는 회차 · 한 회독을 막 끝낸 회차). 그래서 null 이 아니면 늘 «이어 하기»다.
  */
 export function resumeNumber(
   items: readonly { itemId: string; number: number }[],
@@ -957,6 +958,6 @@ export function resumeNumber(
   const ordered = [...items].sort((a, b) => a.number - b.number);
   const counts = ordered.map((i) => finished.get(i.itemId) ?? 0);
   const least = Math.min(...counts);
-  if (least > 0 && counts.every((c) => c === least)) return null;
+  if (counts.every((c) => c === least)) return null;
   return ordered[counts.indexOf(least)]!.number;
 }
