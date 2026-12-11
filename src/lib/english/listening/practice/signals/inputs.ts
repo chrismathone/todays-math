@@ -1,12 +1,42 @@
 /**
- * 판 · 실전 줄 → 계산의 입력. 저장되는 판마다의 결과를 정하는 배선이라 계산 파일과 같이 규칙 판 지문에 든다(2차 검토 2F2 —
- * `listeningPracticeSignalsRulesVersion.test.ts`). 🔴 답 · 정답 · 안 고름은 서버 판 · 실전 상태에서(검토 F1 ~ F3).
+ * 판 · 실전 줄 → 계산의 입력. 저장되는 판마다의 결과를 정하는 배선이라 계산 파일과 같이 규칙 지문에 든다(2차 검토 2F2 · 3차
+ * 3F2 — `listeningPracticeSignalsRulesVersion.test.ts` · 지문은 결과 캐시의 열쇠다). 🔴 답 · 정답 · 안 고름은 서버 판 · 실전
+ * 상태에서(검토 F1 ~ F3). 🔴 문항 문맥(유형 · 번호 · 정답 · 문장)은 **판을 연 세트 판**에서(지금 판이 아니다 — 3차 3F2).
  */
+import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
 import { settleExam } from "../exam";
 import type { ExamSignalInput } from "./examSignals";
 import type { RunSignalInput, SignalItemContext } from "./runSignals";
 import type { SignalExamRow, SignalRunRow } from "./heads";
 import type { SignalPacketRow } from "./timeline";
+
+/** 세트 판 하나를 읽는 길(세트 id · 판 번호) — 못 읽으면 null */
+export type SetAtVersion = (
+  setId: string,
+  version: number,
+) => Promise<ListeningPracticeSet | null>;
+
+/** 문항 판의 문맥 — 그 판을 연 세트 판(`set_version`)의 그 문항. 세트 판을 못 읽었거나 문항이 없으면 null */
+export async function runItemOf(
+  row: SignalRunRow,
+  setAt: SetAtVersion,
+): Promise<SignalItemContext | null> {
+  const set = await setAt(row.set_id, row.set_version);
+  const i = set?.items.find((x) => x.itemId === row.item_id);
+  return i
+    ? {
+        itemId: i.itemId,
+        number: i.number,
+        type: i.type,
+        answer: i.answer,
+        sentences: i.sentences.map((s) => ({
+          index: s.index,
+          speaker: s.speaker,
+          en: s.en,
+        })),
+      }
+    : null;
+}
 
 /** 문항 판 하나 — 세트 판을 못 읽었으면(`item` null) 저장하지 않는다(세트가 돌아오면 바로 제 값 · 검토 S2) */
 export function runInputOf(

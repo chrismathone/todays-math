@@ -9,6 +9,7 @@
  *  - 2S3: 묶음 = 판 둘 · 요청 = 판 다섯(바이트로) — 묶음마다 판 둘 · 요청마다 다섯 · 반 읽기도 다섯(학생을 가로질러) · 경계
  *    바로 위(합 = 상한)는 편다(K11) · 상한은 바이트다(꾸러미 수가 아니다 — K17).
  *  - 2S4: 결과가 다 찬 반 읽기의 질의 수는 학생 수와 무관하다(머리 · 합 · 결과를 반 전체로 한 번씩).
+ *  - 3차: 3S2 같은 규칙 판의 줄 갈아 끼우기 · 3F2 문항 문맥은 연 세트 판 · 3F1 규칙 지문이 열쇠 · 3S1 판 609 에서도 질의 여섯(맨 끝).
  */
 import { readFileSync } from "node:fs";
 import type { PGlite } from "@electric-sql/pglite";
@@ -322,5 +323,124 @@ describe("2S4 — 결과가 다 찬 반 읽기의 질의 수는 학생 수와 �
       expect(row.summary).toEqual(alone.summary);
     }
     expect(oneOut.students[0]!.summary).toEqual(threeOut.students[2]!.summary);
+  });
+});
+
+describe("3S2 — 같은 규칙 판의 줄 갈아 끼우기(3차 검토)", () => {
+  it("결과가 찬 판에 새 꾸러미가 오면 다음 읽기가 한 번 펴서 갈아 끼우고, 그 뒤 읽기는 펴지 않는다(펴는 판 1 · 0 · 0)", async () => {
+    const signals = service(301);
+    await signals.classSignals(TEACHER, CLASS, {});
+    const target = runs[0]!;
+    tick(1);
+    await signals.receive(
+      session(STUDENTS[0]!.id),
+      "run",
+      target,
+      packet("listen", 2, [
+        { type: "play", t: 0 },
+        { type: "end", t: 30_000 },
+      ]),
+      BYTES,
+    );
+    const w = watch();
+    const opened: number[] = [];
+    try {
+      for (let i = 0; i < 3; i++) {
+        w.packetReads.length = 0;
+        await signals.classSignals(TEACHER, CLASS, {});
+        opened.push(w.packetReads.flat().filter((id) => id === target).length);
+      }
+    } finally {
+      setHook(null);
+    }
+    expect(opened).toEqual([1, 0, 0]);
+    const rows = await pg.query<{ packets: number; bytes: number }>(
+      `SELECT packets, bytes FROM english_listening_practice_signal_result
+       WHERE target_id = $1 AND rules_version = 301`,
+      [target],
+    );
+    expect(rows.rows).toEqual([{ packets: 2, bytes: 2 * BYTES }]);
+  });
+});
+
+describe("3F2 — 문항 문맥은 판을 연 세트 판에서(3차 검토)", () => {
+  it("판을 연 뒤 세트가 고쳐져 판이 올라도 옛 판의 결과는 연 판의 유형으로 계산된다", async () => {
+    const edited = memoryPracticeCatalog([SET]);
+    edited.publish({
+      ...SET,
+      items: SET.items.map((i, n) => (n === 0 ? { ...i, type: "gist" } : i)),
+    });
+    const signals = service(401, { catalog: edited });
+    await signals.studentSignals(TEACHER, STUDENTS[0]!.id, {});
+    const rows = await pg.query<{ result: { type: string; number: number } }>(
+      `SELECT result FROM english_listening_practice_signal_result
+       WHERE target_id = $1 AND rules_version = 401`,
+      [runs[0]],
+    );
+    expect(rows.rows).toHaveLength(1);
+    expect(rows.rows[0]!.result).toMatchObject({
+      type: "reply",
+      number: 1,
+      context: "ok",
+    });
+  });
+});
+
+describe("3F1 — 규칙 지문이 결과 캐시의 열쇠(3차 검토)", () => {
+  it("같은 규칙 판 번호라도 지문이 다르면 서로의 줄을 읽지 않고 다시 계산한다 · 줄은 지문마다 따로", async () => {
+    const a = service(601, { rulesDigest: "a".repeat(64) });
+    const b = service(601, { rulesDigest: "b".repeat(64) });
+    const w = watch();
+    try {
+      await a.classSignals(TEACHER, CLASS, {});
+      expect(w.packetReads.flat().sort()).toEqual([...runs, examId].sort());
+      w.packetReads.length = 0;
+      await b.classSignals(TEACHER, CLASS, {});
+      expect(w.packetReads.flat().sort()).toEqual([...runs, examId].sort());
+      w.packetReads.length = 0;
+      await a.classSignals(TEACHER, CLASS, {});
+      await b.classSignals(TEACHER, CLASS, {});
+      expect(w.packetReads).toEqual([]);
+    } finally {
+      setHook(null);
+    }
+    const rows = await pg.query<{ rules_digest: string }>(
+      `SELECT rules_digest FROM english_listening_practice_signal_result
+       WHERE target_id = $1 AND rules_version = 601 ORDER BY rules_digest`,
+      [runs[0]],
+    );
+    expect(rows.rows.map((r) => r.rules_digest[0])).toEqual(["a", "b"]);
+  });
+});
+
+/** 🔴 맨 끝에 둔다 — 판 줄을 600 개 불려 넣어 위 시험들의 장면을 바꾼다 */
+describe("3S1 — 반 읽기의 질의 수는 판 수와도 무관(3차 검토)", () => {
+  it("판 609(학생 셋) · 결과가 다 찬 반 읽기는 질의 여섯 — 판 200 마다 늘지 않는다", async () => {
+    // 끝난 판으로 복제한다(열린 혼자 연습 판은 학생 · 문항마다 하나)
+    await pg.query(
+      `INSERT INTO english_listening_practice_run
+         (id, student_id, owner_id, branch_id, set_id, item_id, set_version, revision, state, phase, started_at, finished_at)
+       SELECT gen_random_uuid(), r.student_id, r.owner_id, r.branch_id, r.set_id, r.item_id, r.set_version, r.revision,
+              r.state, 'done', r.started_at, r.started_at
+       FROM english_listening_practice_run r, generate_series(1, 200)
+       WHERE r.id = ANY($1::uuid[])`,
+      [runs.slice(0, 3)],
+    );
+    const n = await pg.query<{ n: number }>(
+      `SELECT count(*)::int AS n FROM english_listening_practice_run`,
+    );
+    expect(n.rows[0]!.n).toBe(609);
+    const signals = service(501);
+    await signals.classSignals(TEACHER, CLASS, {});
+    const w = watch();
+    let out: Awaited<ReturnType<typeof signals.classSignals>>;
+    try {
+      out = await signals.classSignals(TEACHER, CLASS, {});
+    } finally {
+      setHook(null);
+    }
+    expect(w.all.n).toBe(6);
+    expect(w.packetReads).toEqual([]);
+    expect(out.students.map((s) => s.summary.runs.opened)).toEqual([603, 3, 3]);
   });
 });

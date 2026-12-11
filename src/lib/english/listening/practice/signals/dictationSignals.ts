@@ -14,9 +14,10 @@
  *    마지막으로 끝낸 조각의 것.
  *  - 🔴 넘긴 문장(검토 F5 · 2차 2F1): 멈춘 낱말 하나만 `skipped`(오답 1) — 친 글자가 0 이어도 커서는 거기 닿았다. 그 뒤 낱말
  *    가운데 친 글자가 없는 것은 `unreached`(안 침 — 만나지 않았다 · 오답에 넣지 않는다).
- *    멈춘 낱말 = 넘긴 때의 커서(`skip` 의 `slot` — 없는 꾸러미는 끝낸 화면에서 처음으로 다 못 친 낱말로 어림한다. 한 화면 안에서는
- *    둘이 같다: 커서는 맞는 글자만 밀고 맞은 글자는 못 지운다)의 낱말부터, 이 문장의 어느 화면에서도 글자를 다 맞게 치지 못한
- *    첫 낱말. 새로 고친 화면은 칸을 비우고 커서를 첫 빈칸에 두므로(받아쓰기 칸은 서버에 남지 않는다) 앞 화면에서 다 친 낱말을
+ *    멈춘 낱말 = 넘긴 때의 커서(`skip` 의 `slot` — 없는 꾸러미는 첫 낱말)의 낱말부터, 이 문장의 어느 화면에서도 글자를 다 맞게
+ *    치지 못한 첫 낱말. 커서 없는 꾸러미의 이 어림은 «끝낸 화면에서 처음으로 다 못 친 낱말»과 같다(커서는 맞는 글자만 밀고 화면은
+ *    맞은 글자를 못 지운다 — 그 앞 낱말은 다 쳤다). 맞은 키의 수가 아니라 자리로 세므로, 계약이 받는 «맞은 글자를 지우고 다시
+ *    친» 꾸러미도 낱말을 «다 침»으로 잘못 읽지 않는다(3차 3S3). 새로 고친 화면은 칸을 비우고 커서를 첫 빈칸에 두므로(받아쓰기 칸은 서버에 남지 않는다) 앞 화면에서 다 친 낱말을
  *    건너뛴다(2차 D3). 한 글자도 안 친 문장은 첫 빈칸 낱말이 멈춘 낱말이다(2차 2S1 — 리드 결정 «F5 규칙 그대로»).
  */
 import { HESITATION_MS, SPEED_MIN_LETTERS } from "./constants";
@@ -188,7 +189,6 @@ export function dictationSentenceSignal(input: {
   let final: {
     part: DictationPart;
     finish: TimedEvent;
-    okByWord: Map<number, number>;
   } | null = null;
   /** 칸마다 맞게 친 자리 — 화면을 가로질러(새로 고친 화면은 처음부터 · 살아난 화면은 이어서 친다) */
   const okAt = new Map<number, Set<number>>();
@@ -202,7 +202,6 @@ export function dictationSentenceSignal(input: {
       (x): x is Input => x.e.type === "key" || x.e.type === "erase",
     );
     const partKeys = inputs.filter((x) => x.e.type === "key");
-    const okByWord = new Map<number, number>();
 
     // 첫 키 반응 — 처음으로 키를 친 화면에서
     const k0 = partKeys[0];
@@ -237,10 +236,8 @@ export function dictationSentenceSignal(input: {
         const entry = word(w);
         if (x.e.type === "key") {
           entry.keys++;
-          if (x.e.ok) {
-            entry.ok++;
-            okByWord.set(w, (okByWord.get(w) ?? 0) + 1);
-          } else entry.wrong++;
+          if (x.e.ok) entry.ok++;
+          else entry.wrong++;
         } else entry.erases++;
       }
       if (x.e.type === "key" && !x.e.ok)
@@ -308,7 +305,7 @@ export function dictationSentenceSignal(input: {
 
     const finish =
       events.find((x) => x.e.type === "skip" || x.e.type === "done") ?? null;
-    if (finish) final = { part, finish, okByWord };
+    if (finish) final = { part, finish };
   }
 
   const skipEvent =
@@ -335,11 +332,8 @@ export function dictationSentenceSignal(input: {
     const cursor =
       cursorSlot !== undefined && wordOf(cursorSlot) !== null
         ? wordOf(cursorSlot)!
-        : map.words.findIndex(
-            (w, index) => (final!.okByWord.get(index) ?? 0) < lettersOf(w),
-          );
-    if (cursor >= 0)
-      stop = map.words.findIndex((w, index) => index >= cursor && !typedAll(w));
+        : 0;
+    stop = map.words.findIndex((w, index) => index >= cursor && !typedAll(w));
   }
   const words: DictationWordSignal[] = map
     ? map.words.map((w, index) => {

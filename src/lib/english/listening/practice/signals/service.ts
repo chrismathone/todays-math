@@ -14,13 +14,13 @@
  * 읽기 🔴
  *  - 교사 관문 · 소유 범위는 연습 서버의 학생 리포트와 같다 — 학생은 `teacher.students([id], false)`(학생 접근 · 읽기),
  *    반은 그 반의 학생 가운데 이 교사가 볼 수 있는 학생만(하나도 없으면 404).
- *  - 🔴 판마다의 계산 결과(`runSignals` · `examSignals`)를 규칙 판 번호와 함께 저장하고(검토 F6 · 리드 2026-12-11), 읽기는
- *    그 결과에서 요약한다(`summary` — 요약은 저장하지 않는다). 결과는 캐시다 — 판 · 규칙 판마다 한 줄이고(2차 2S2), 판 상태의
- *    판 번호 · 꾸러미 수 · 바이트 합이 다르면 원 기록(꾸러미)에서 다시 계산해 갈아 끼운다. 세트 판을 못 읽은 판 · 아직 안 끝난
- *    실전은 저장하지 않는다.
+ *  - 🔴 판마다의 계산 결과(`runSignals` · `examSignals`)를 규칙 판 번호 · 규칙 지문과 함께 저장하고(검토 F6 · 리드 2026-12-11 ·
+ *    3차 3F1), 읽기는 그 결과에서 요약한다(`summary` — 요약은 저장하지 않는다). 결과는 캐시다 — 판 · 규칙(번호 · 지문)마다 한
+ *    줄이고(2차 2S2), 판 상태의 판 번호 · 꾸러미 수 · 바이트 합이 다르면 원 기록(꾸러미)에서 다시 계산해 갈아 끼운다. 세트 판을
+ *    못 읽은 판 · 아직 안 끝난 실전은 저장하지 않는다.
  *  - 다시 계산할 때 꾸러미는 묶음(`SIGNAL_READ_CHUNK_BYTES`)마다 펴고 결과만 남긴다. 한 요청이 펴는 합(`SIGNAL_READ_MAX_BYTES`)을
  *    넘으면 남은 판은 이번 응답에서 빼고 `pending` 으로 알린다(늘 하나는 나아간다 — 다음 읽기가 잇는다).
- *  - 반 읽기는 머리 · 합 · 결과를 반 전체로 한 번씩 읽고(질의 수가 학생 수와 무관 — 2차 2S4) 요약 · 낱말 값 · 유형은 학생마다
+ *  - 반 읽기는 머리 · 합 · 결과를 반 전체로 한 번씩 읽고(질의 수가 학생 수 · 판 수와 무관 — 2차 2S4 · 3차 3S1) 요약 · 낱말 값 · 유형은 학생마다
  *    낸다. 펴는 바이트 상한은 반 전체에 하나다(학생을 가로질러 연 차례대로).
  *  - 🔴 취약 낱말의 차례 값(`priority`)은 응답에서 걷는다 — 학생 점수로 보이지 않게(23번 문서 · 보고서 §4.4).
  */
@@ -54,19 +54,16 @@ import {
   SIGNAL_STUDENT_PERIOD_DAYS,
 } from "./constants";
 import { examSignals, type ExamSignals } from "./examSignals";
+import { SIGNAL_RULES_DIGEST } from "./rulesDigest";
 import {
   signalExamsOf,
   signalRunsOf,
   type SignalExamRow,
   type SignalRunRow,
 } from "./heads";
-import { examInputOf, runInputOf } from "./inputs";
+import { examInputOf, runInputOf, runItemOf } from "./inputs";
 import { rejudgeExam, rejudgeRun, type AnswerFaces } from "./rejudge";
-import {
-  runSignals,
-  type RunSignals,
-  type SignalItemContext,
-} from "./runSignals";
+import { runSignals, type RunSignals } from "./runSignals";
 import {
   classWeakTypes,
   mergeClassWords,
@@ -103,6 +100,8 @@ export interface SignalServiceDeps {
   newId?: () => string;
   /** 계산 규칙의 판 번호(시험이 갈아 낀다 — 운영은 `SIGNAL_RULES_VERSION`) */
   rulesVersion?: number;
+  /** 규칙 지문 — 결과 캐시의 열쇠(시험이 갈아 낀다 — 운영은 `SIGNAL_RULES_DIGEST` · 3차 3F1) */
+  rulesDigest?: string;
   /** 한 요청이 펴는 꾸러미 바이트(시험이 줄여 잰다) */
   readBudget?: { chunkBytes: number; maxBytes: number };
 }
@@ -158,7 +157,10 @@ export function createSignalService(deps: SignalServiceDeps) {
   const { db, access, catalog } = deps;
   const now = () => (deps.now ?? (() => new Date()))();
   const newId = deps.newId ?? (() => crypto.randomUUID());
-  const rulesVersion = deps.rulesVersion ?? SIGNAL_RULES_VERSION;
+  const rules = {
+    version: deps.rulesVersion ?? SIGNAL_RULES_VERSION,
+    digest: deps.rulesDigest ?? SIGNAL_RULES_DIGEST,
+  };
   const newBudget = (): Budget => ({
     spent: 0,
     chunkBytes: deps.readBudget?.chunkBytes ?? SIGNAL_READ_CHUNK_BYTES,
@@ -183,7 +185,7 @@ export function createSignalService(deps: SignalServiceDeps) {
 
   /**
    * 요청 하나의 세트 읽기 — 판 · 실전을 연 세트 판과 지금 판을 세트마다 한 번씩 읽는다(리포트의 `firstTryFrom` 과 같은 두 판).
-   * `context` = 계산에 쓰는 문항 문맥(유형 · 번호 · 문장) · `faces` = 다시 판정에 쓰는 문항의 겉 둘(`rejudge.ts`).
+   * `setAt` = 판을 연 세트 판(계산의 문항 문맥은 `inputs.ts` 가 뽑는다) · `faces` = 다시 판정에 쓰는 문항의 겉 둘(`rejudge.ts`).
    */
   function contexts() {
     const versions = new Map<string, Promise<ListeningPracticeSet | null>>();
@@ -208,26 +210,8 @@ export function createSignalService(deps: SignalServiceDeps) {
     const itemOf = (set: ListeningPracticeSet | null, itemId: string) =>
       set?.items.find((i) => i.itemId === itemId);
     return {
-      async context(
-        setId: string,
-        version: number,
-        itemId: string,
-      ): Promise<SignalItemContext | null> {
-        const i = itemOf(await setAt(setId, version), itemId);
-        return i
-          ? {
-              itemId: i.itemId,
-              number: i.number,
-              type: i.type,
-              answer: i.answer,
-              sentences: i.sentences.map((s) => ({
-                index: s.index,
-                speaker: s.speaker,
-                en: s.en,
-              })),
-            }
-          : null;
-      },
+      /** 판을 연 세트 판 — 문항 문맥은 `inputs.ts` `runItemOf` 가 뽑는다(3차 3F2) */
+      setAt,
       async faces(
         setId: string,
         version: number,
@@ -270,7 +254,7 @@ export function createSignalService(deps: SignalServiceDeps) {
     if (!heads.length) return { results: [], pending: 0 };
     const ids = heads.map((h) => h.id);
     const totals = await signalTotalsOf(db, kind, ids);
-    const stored = await signalResultsOf(db, ids, rulesVersion);
+    const stored = await signalResultsOf(db, ids, rules);
     const found = new Map<string, R>();
     const todo: { head: H; packets: number; bytes: number }[] = [];
     for (const head of heads) {
@@ -334,13 +318,7 @@ export function createSignalService(deps: SignalServiceDeps) {
             result,
           });
       }
-      await saveSignalResults(
-        db,
-        kind,
-        save,
-        rulesVersion,
-        now().toISOString(),
-      );
+      await saveSignalResults(db, kind, save, rules, now().toISOString());
     }
     return {
       results: heads.flatMap((h) => {
@@ -362,8 +340,11 @@ export function createSignalService(deps: SignalServiceDeps) {
       "run",
       heads,
       async (r, rows) => {
-        const item = await context.context(r.set_id, r.set_version, r.item_id);
-        const { input, cacheable } = runInputOf(r, item, rows);
+        const { input, cacheable } = runInputOf(
+          r,
+          await runItemOf(r, context.setAt),
+          rows,
+        );
         return { result: runSignals(input), cacheable };
       },
       budget,
