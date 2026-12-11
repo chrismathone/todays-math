@@ -104,6 +104,14 @@ export interface SignalServiceDeps {
   rulesDigest?: string;
   /** 한 요청이 펴는 꾸러미 바이트(시험이 줄여 잰다) */
   readBudget?: { chunkBytes: number; maxBytes: number };
+  /**
+   * 결과 캐시 쓰기가 실패했을 때(5차 검토 5S2 — 규칙이 다른 두 코드가 같은 판을 같은 순간 쓰면 드물게 교착). 읽기는 실패시키지
+   * 않는다 — 결과는 이미 셈해 응답에 들었고 다음 읽기가 다시 쓴다. 운영은 오류 기록에 남긴다(`runtime.server.ts`).
+   */
+  onCacheWriteError?: (
+    error: unknown,
+    info: { kind: "run" | "exam"; targets: number },
+  ) => void | Promise<void>;
 }
 
 /** 응답의 취약 낱말 — 차례 값을 걷었다 */
@@ -318,7 +326,19 @@ export function createSignalService(deps: SignalServiceDeps) {
             result,
           });
       }
-      await saveSignalResults(db, kind, save, rules, now().toISOString());
+      try {
+        await saveSignalResults(db, kind, save, rules, now().toISOString());
+      } catch (error) {
+        // 🔴 캐시 쓰기의 실패는 읽기의 실패가 아니다(5S2) — 남기고 셈한 값을 그대로 낸다
+        try {
+          await deps.onCacheWriteError?.(error, {
+            kind,
+            targets: save.length,
+          });
+        } catch {
+          /* 남기기의 실패도 읽기를 막지 않는다 */
+        }
+      }
     }
     return {
       results: heads.flatMap((h) => {

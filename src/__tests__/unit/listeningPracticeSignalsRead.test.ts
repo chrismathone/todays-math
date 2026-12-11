@@ -441,6 +441,58 @@ describe("4S2 — 옛 결과 줄은 지우고 원 기록은 그대로(4차 검�
       ["e".repeat(64)],
     );
     expect(total.rows[0]!.n).toBe(runs.length + 1);
+    // 5S1 — 지우기는 «쓴 판»만이다: 학생 한 명을 다른 지문으로 읽어도 다른 학생 판의 줄은 그대로(변이 D1 «판 조건 뺌»을 문다)
+    await service(701, { rulesDigest: "f".repeat(64) }).studentSignals(
+      TEACHER,
+      STUDENTS[0]!.id,
+      {},
+    );
+    const left = await pg.query<{ target_id: string; d: string }>(
+      `SELECT target_id::text, left(rules_digest, 1) AS d FROM english_listening_practice_signal_result
+       WHERE target_id = ANY($1::uuid[]) ORDER BY target_id`,
+      [[...runs.slice(3), examId]],
+    );
+    expect(left.rows.map((r) => r.d)).toEqual(
+      Array(runs.length - 3 + 1).fill("e"),
+    );
+  });
+});
+
+describe("5S2 — 결과 캐시 쓰기가 던져도 읽기는 셈한 값을 낸다(5차 검토)", () => {
+  it("쓰기가 던지는 db — 반 읽기는 성공 · 값은 정상 읽기와 같다 · 실패는 남긴다", async () => {
+    const normal = await service(801).classSignals(TEACHER, CLASS, {});
+    const failing: typeof proxyDb = {
+      query: (sql, values) =>
+        /INSERT INTO english_listening_practice_signal_result/.test(sql)
+          ? Promise.reject(new Error("deadlock detected"))
+          : db.query(sql, values),
+      transaction: (run) => db.transaction(run),
+    };
+    const seen: { message: string; info: unknown }[] = [];
+    const out = await service(802, {
+      db: failing,
+      onCacheWriteError: (error, info) => {
+        seen.push({ message: (error as Error).message, info });
+      },
+    }).classSignals(TEACHER, CLASS, {});
+    expect(out.students).toEqual(normal.students);
+    expect(out.pending).toEqual({ runs: 0, exams: 0 });
+    expect(seen).toEqual([
+      { message: "deadlock detected", info: { kind: "run", targets: 9 } },
+      { message: "deadlock detected", info: { kind: "exam", targets: 1 } },
+    ]);
+    const rows = await pg.query<{ n: number }>(
+      `SELECT count(*)::int AS n FROM english_listening_practice_signal_result WHERE rules_version = 802`,
+    );
+    expect(rows.rows[0]!.n).toBe(0);
+    // 남기기가 던져도 읽기는 성공한다
+    const again = await service(803, {
+      db: failing,
+      onCacheWriteError: () => {
+        throw new Error("오류 기록 실패");
+      },
+    }).classSignals(TEACHER, CLASS, {});
+    expect(again.students).toEqual(normal.students);
   });
 });
 

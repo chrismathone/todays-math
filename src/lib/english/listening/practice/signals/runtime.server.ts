@@ -15,6 +15,7 @@ import {
   accessibleStudentsWhere,
   studentsInClassWhere,
 } from "@/lib/classAccess";
+import { recordErrorLog } from "@/lib/errorLog/record";
 import { listeningServiceEnabled } from "@/lib/listeningPilot";
 import type { ScopeViewer } from "@/lib/ownerScope";
 import { unavailablePracticeCatalog } from "../catalog";
@@ -38,6 +39,16 @@ export const signalService = createSignalService({
   access: prismaPracticeAccess,
   classStudents: prismaClassStudents,
   catalog: unavailablePracticeCatalog,
+  // 5S2 — 결과 캐시 쓰기 실패는 읽기를 막지 않고 오류 기록에 남긴다(던지지 않는다)
+  onCacheWriteError: async (error, info) => {
+    await recordErrorLog({
+      source: "server",
+      kind: "api-error",
+      action: "listening-signal-cache-write",
+      message: error instanceof Error ? error.message : String(error),
+      context: info,
+    });
+  },
 });
 
 export const signalHttpDeps = {
