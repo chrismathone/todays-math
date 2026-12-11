@@ -3,6 +3,7 @@ import type { BankData } from "./types";
 import type { SessionUser } from "@/lib/session";
 import { getAccountAccess } from "@/lib/accountAccess";
 import { fadingGate } from "@/lib/fading/enabled";
+import { listeningPracticeEnabled } from "@/lib/listeningPilot";
 import { WORKSPACE_PRODUCT_BOOT_SCRIPT } from "./workspaceProductBoot";
 
 /** Shared authenticated entry for the main page and existing /studio links. */
@@ -36,6 +37,7 @@ export default async function WorkspacePage({
         deferBankMetadata
         storageScope={user.id}
         fadingGate={fadingGate()}
+        listeningPractice={listeningPracticeEnabled()}
         examReportTestId={examReportTestId}
         currentUser={{
           ...user,

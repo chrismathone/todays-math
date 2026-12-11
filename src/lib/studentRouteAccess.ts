@@ -175,6 +175,11 @@ const ACTIVE_RULES: readonly Rule[] = [
   },
   {
     methods: PAGE,
+    path: "/learn/english-listening/practice",
+    why: "듣기평가 연습 — 회차 목록 · 한 문항 · 실전처럼 · 숙제(D-166)",
+  },
+  {
+    methods: PAGE,
     path: "/learn/english-listening/{id}",
     why: "본인의 영어듣기 학습·응시",
   },
@@ -215,8 +220,23 @@ const ACTIVE_RULES: readonly Rule[] = [
   },
   {
     methods: ["GET"],
+    path: "/api/english/learn/listening/practice/sets/{id}",
+    why: "듣기평가 연습 회차 하나의 문항 차례 · 실전 걸음(정답 · 대본 없음)",
+  },
+  {
+    methods: ["GET"],
+    path: "/api/english/learn/listening/practice/me",
+    why: "본인의 연습 학년(학생 표의 학교급 · 학년)",
+  },
+  {
+    methods: ["GET"],
     path: "/api/english/learn/listening/practice/today",
     why: "본인의 오늘 듣기 숙제",
+  },
+  {
+    methods: ["GET"],
+    path: "/api/english/learn/listening/practice/records",
+    why: "본인의 듣기 연습 회차 기록 · 한 번에 맞힘",
   },
   {
     methods: ["POST"],
@@ -235,6 +255,16 @@ const ACTIVE_RULES: readonly Rule[] = [
   },
   {
     methods: ["POST"],
+    path: "/api/english/learn/listening/practice/runs/{id}/signals",
+    why: "본인의 듣기 연습 한 문항 학습 신호(반응 · 키 · 머뭇거림) 꾸러미 — 판 주인만",
+  },
+  {
+    methods: ["POST"],
+    path: "/api/english/learn/listening/practice/exams/{id}/signals",
+    why: "본인의 듣기 실전 학습 신호 꾸러미 — 판 주인만",
+  },
+  {
+    methods: ["POST"],
     path: "/api/english/learn/listening/practice/exams",
     why: "본인의 듣기 실전 시작 — 취소 없음",
   },
@@ -247,6 +277,21 @@ const ACTIVE_RULES: readonly Rule[] = [
     methods: ["POST"],
     path: "/api/english/learn/listening/practice/exams/{id}/events",
     why: "본인의 듣기 실전 답 · 다음 문항",
+  },
+  {
+    methods: PAGE,
+    path: "/api/english/learn/listening/practice/media/sets/{id}/audio/{id}",
+    why: "보이는 연습 회차의 음원 전체 — 실전 중인 회차는 거절",
+  },
+  {
+    methods: PAGE,
+    path: "/api/english/learn/listening/practice/media/exams/{id}/items/{id}/audio",
+    why: "본인 실전의 지금 문항 구간 — 재생 뒤 한 번",
+  },
+  {
+    methods: PAGE,
+    path: "/api/english/learn/listening/practice/media/sets/{id}/images/**",
+    why: "보이는 연습 회차의 그림 — 실전 중이면 지금 문항의 것만",
   },
   {
     methods: PAGE,

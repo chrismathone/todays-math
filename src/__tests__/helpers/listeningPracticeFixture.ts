@@ -93,12 +93,15 @@ export type QueryHook = (
   next: PracticeSql["query"],
 ) => Promise<object[]>;
 
-export async function practicePglite(rows: {
-  users: readonly string[];
-  branches: readonly string[];
-  classes: readonly string[];
-  students: readonly string[];
-}) {
+export async function practicePglite(
+  rows: {
+    users: readonly string[];
+    branches: readonly string[];
+    classes: readonly string[];
+    students: readonly string[];
+  },
+  options: { setTables?: boolean } = {},
+) {
   const pg = new PGlite();
   const values = (ids: readonly string[]) =>
     ids.map((id) => `('${id}')`).join(", ");
@@ -112,6 +115,11 @@ export async function practicePglite(rows: {
     ${rows.classes.length ? `INSERT INTO class VALUES ${values(rows.classes)};` : ""}
     ${rows.students.length ? `INSERT INTO student VALUES ${values(rows.students)};` : ""}
   `);
+  // 세트 저장소(세트 · 판 · 그림)를 먼저 — 초안 머리말의 적용 차례
+  if (options.setTables)
+    await pg.exec(
+      readFileSync("prisma/drafts/listening-practice-set-tables.sql", "utf8"),
+    );
   await pg.exec(
     readFileSync("prisma/drafts/listening-practice-tables.sql", "utf8"),
   );
@@ -124,10 +132,13 @@ export async function practicePglite(rows: {
       ).catch(practiceDatabaseError),
   });
   const db: PracticeDatabase = {
-    ...wrap(bindPrismaPglite(pg)),
+    // 운영처럼 int8 결과는 BigInt 로(검토 2차 F8 N11)
+    ...wrap(bindPrismaPglite(pg, { int8AsBigInt: true })),
     transaction: (run) =>
       pg
-        .transaction((tx) => run(wrap(bindPrismaPglite(tx))))
+        .transaction((tx) =>
+          run(wrap(bindPrismaPglite(tx, { int8AsBigInt: true }))),
+        )
         .catch(practiceDatabaseError),
   };
   return {
@@ -138,6 +149,10 @@ export async function practicePglite(rows: {
     },
   };
 }
+
+/** 세트 저장소 표까지 깐 바탕 — `listening-practice-set-tables.sql` 을 그대로 적용한다 */
+export const practiceSetPglite = (rows: Parameters<typeof practicePglite>[0]) =>
+  practicePglite(rows, { setTables: true });
 
 /** 서비스 오류의 꼴 — 상태 · 까닭 코드를 보고, 오류를 돌려준다(본문 검사용) */
 export async function rejects(

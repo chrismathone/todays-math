@@ -1,0 +1,828 @@
+"use client";
+
+/**
+ * 한 문항의 흐름(D-166 · Hi-fi H1) — 듣기 → 문제 → 맞으면 받아쓰기 · 틀리면 «틀렸습니다» → 문장 다시 듣기 → 문제.
+ * 차례는 서버가 지킨다 — 화면은 받은 판(`PracticeRunView.phase`)대로 그리고, 사건을 보낸 뒤 돌아온 판으로 갈아 끼운다.
+ *
+ * 보내기가 실패하면(검토 F1 · F2 · F3 — 원장님 «heard 전송 실패는 다시 보낸다»를 전송 전부로) 망 · 5xx 는 같은 판 번호로
+ * 1 · 2 · 4초 뒤 다시, 엇갈리면(CONFLICT) 다시 읽어 그 사건이 들어갔는지 본다. 그래도 안 되면 그 자리의 알림 + [다시 보내기].
+ * 음원을 못 틀면(검토 B2) 까닭 한 줄 — 듣기는 [다시 듣기](같은 구간) · 막혔으면 «듣기 시작».
+ */
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+  isConflict,
+  playFailure,
+  practiceErrorLine,
+  PracticeSourceError,
+  RESEND_DELAYS_MS,
+  sendFailure,
+  transientFailure,
+  type PracticeSource,
+} from "./source";
+import type { SegmentPlayer } from "./segmentPlayer";
+import { realClock, type PracticeClock } from "./clock";
+import type {
+  PracticeDictationForm,
+  PracticeItemRecord,
+  PracticeRunEvent,
+  PracticeRunView,
+} from "./types";
+import {
+  AlertLine,
+  Choices,
+  Dots,
+  ListenRing,
+  SolveHeader,
+  Step,
+} from "./parts";
+import { nativeCount, showSpeakers, speakerName } from "./labels";
+import { DictationEnd, PracticeDictation } from "./PracticeDictation";
+import s from "./practice.module.css";
+
+export interface SessionItem {
+  setId: string;
+  itemId: string;
+  number: number;
+  /** 유형(회차 끝의 «유형별») — 모르면 «unknown» */
+  type?: string;
+}
+
+export interface SessionSpec {
+  mode: "self" | "homework" | "wrong";
+  /** «2026 봄 · 중2 · 실제 기출» */
+  title: string;
+  items: SessionItem[];
+  form?: PracticeDictationForm;
+  homeworkId?: string;
+  homeworkDate?: string;
+  fromExamId?: string;
+}
+
+const LISTENED_RETRIES = 5;
+/** «저절로» 넘어갈 때 문장 사이 쉼(원장님 2026-12-11) */
+export const RELISTEN_GAP_MS = 800;
+const HEARD_FAILED = "들은 문장을 저장하지 못했습니다.";
+const LISTENED_FAILED = "들은 것을 저장하지 못했습니다.";
+
+export interface SendOptions {
+  /** 알림 줄을 내지 않는다(부르는 쪽이 그 자리의 알림을 낸다) */
+  quiet?: boolean;
+  /** 엇갈림(CONFLICT) 뒤 다시 읽은 판에 이 사건이 이미 들어갔나 — 응답만 잃은 앞 전송 */
+  landed?: (view: PracticeRunView) => boolean;
+  /** 이르면(TOO_EARLY) 1초 뒤 다시 */
+  retryEarly?: boolean;
+  /** 들어가지 않은 채 엇갈렸으면 1초 뒤 새 번호로 다시 */
+  retryConflict?: boolean;
+}
+export type SendRun = (
+  event: PracticeRunEvent,
+  options?: SendOptions,
+) => Promise<PracticeRunView | null>;
+
+/** 끝내 못 보낸 사건의 알림 — 다시 보내 볼 만하면 [다시 보내기] */
+type Failed = { line: string; again?: () => void };
+
+/** 그 자리(회차 음원 안의 ms)가 든 문장의 처음 — 첫 문장 앞이면 문항 구간의 처음 */
+function sentenceStart(view: PracticeRunView, at: number): number {
+  return Math.max(
+    view.audio.startMs,
+    ...view.sentenceTimes.filter((t) => t.startMs <= at).map((t) => t.startMs),
+  );
+}
+
+export function PracticeItemFlow({
+  source,
+  player,
+  spec,
+  index,
+  onExit,
+  onDone,
+  clock = realClock,
+}: {
+  source: PracticeSource;
+  player: SegmentPlayer;
+  clock?: PracticeClock;
+  spec: SessionSpec;
+  index: number;
+  onExit: () => void;
+  /** 문항을 끝냈다(그 판의 기록 — 판을 열지 못해 넘기면 null) */
+  onDone: (record: PracticeItemRecord | null) => void;
+}) {
+  const item = spec.items[index]!;
+  const name = useId();
+  const [run, setRun] = useState<PracticeRunView | null>(null);
+  const [error, setError] = useState("");
+  const [selected, setSelected] = useState<number | null>(null);
+  const [wrongIntro, setWrongIntro] = useState(false);
+  const [cursor, setCursor] = useState(0);
+  // 다시 듣기에서 지금 틀고 있는 문장(끝나거나 다른 문장으로 옮기면 null) — 안내 줄이 «끝났는가»를 본다
+  const [playingAt, setPlayingAt] = useState<number | null>(null);
+  const playToken = useRef(0);
+  const [remaining, setRemaining] = useState<number | null>(null);
+  const [blocked, setBlocked] = useState(false);
+  // 듣기의 음원을 못 틀었다(검토 B2) — 까닭 한 줄과 [다시 듣기]를 둘지 · 밖에서 멈췄으면 이어 들을 자리(2차 F2-1)
+  const [listenTrouble, setListenTrouble] = useState<{
+    line: string;
+    retry: boolean;
+    resumeAt?: number;
+  } | null>(null);
+  // 듣기에서 어디까지 틀었나(회차 음원 안의 ms) — 밖에서 멈추면 그 문장 처음부터 잇는다
+  const listenedTo = useRef(0);
+  const [failed, setFailed] = useState<Failed | null>(null);
+  const [busy, setBusy] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  // 사건은 늘 «방금 받은 판»의 번호로 보낸다 — 판을 바꾸는 곳은 `apply` 하나
+  const runRef = useRef<PracticeRunView | null>(null);
+  const apply = useCallback((view: PracticeRunView) => {
+    runRef.current = view;
+    setRun(view);
+  }, []);
+  const alive = useRef(true);
+  // 실전에서 틀린 문항의 판은 다시 듣기부터 열린다(연습 서버 4차 · 최종 17) — 그때는 «틀렸습니다» 없이 첫 문장을 튼다
+  const openAtRelisten = useRef(false);
+  // «저절로»(판의 relistenAdvance — 시험 · 숙제를 만들 때 고른 값)일 때 다음 문장으로 넘길 기다림 — 손으로 옮기면 걷는다
+  const chain = useRef<(() => void) | null>(null);
+  const dropChain = useCallback(() => {
+    chain.current?.();
+    chain.current = null;
+  }, []);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      dropChain();
+      player.stop();
+    };
+  }, [player, dropChain]);
+
+  // 판을 연다 — 열린 판이 있으면 서버가 그 판을 돌려준다
+  useEffect(() => {
+    // 문항마다 새로 선다(부르는 쪽이 문항으로 key 를 준다) — 판을 비우는 일은 없다
+    let cancelled = false;
+    source
+      .startRun({
+        setId: item.setId,
+        itemId: item.itemId,
+        ...(spec.homeworkId
+          ? { homeworkId: spec.homeworkId, homeworkDate: spec.homeworkDate }
+          : { dictationForm: spec.form ?? "basic" }),
+        ...(spec.fromExamId ? { fromExamId: spec.fromExamId } : {}),
+      })
+      .then(
+        (view) => {
+          if (cancelled) return;
+          apply(view);
+          const fresh =
+            view.phase === "practice" &&
+            (view.practice?.heard.length ?? 0) === 0;
+          const direct =
+            fresh && spec.mode === "wrong" && view.answers.length === 0;
+          openAtRelisten.current = direct;
+          setWrongIntro(fresh && !direct);
+        },
+        (reason: unknown) => {
+          if (!cancelled) setError(practiceErrorLine(reason));
+        },
+      );
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    apply,
+    source,
+    item.setId,
+    item.itemId,
+    spec.homeworkId,
+    spec.homeworkDate,
+    spec.form,
+    spec.fromExamId,
+    spec.mode,
+  ]);
+
+  const pause = useCallback(
+    (ms: number) => new Promise<void>((resolve) => clock.after(ms, resolve)),
+    [clock],
+  );
+
+  /**
+   * 사건을 보낸다 — 늘 «방금 받은 판»의 번호로. 망 · 5xx 는 같은 번호로 1 · 2 · 4초 뒤 다시(학생 사건의 멱등 열쇠는 판 번호다),
+   * 엇갈리면(CONFLICT) 다시 읽어 그 사건이 들어갔는지(`landed`) 본다 — 응답만 잃은 앞 전송이면 거기서 끝.
+   * 그래도 안 되면 알림 줄(조용히가 아니면)을 내고 던진다.
+   */
+  const send: SendRun = useCallback(
+    async (event, options = {}) => {
+      let net = 0;
+      let early = 0;
+      let crossed = 0;
+      for (;;) {
+        const current = runRef.current;
+        if (!current) return null;
+        try {
+          const view = await source.runEvent(
+            current.runId,
+            current.revision,
+            event,
+          );
+          if (alive.current) {
+            apply(view);
+            setError("");
+          }
+          return view;
+        } catch (reason) {
+          if (!alive.current) return null;
+          let again = false;
+          if (isConflict(reason)) {
+            const fresh = await source.getRun(current.runId).catch(() => null);
+            if (!alive.current) return null;
+            if (fresh) apply(fresh);
+            if (fresh && options.landed?.(fresh)) {
+              setError("");
+              return fresh;
+            }
+            again = !!options.retryConflict && crossed++ < LISTENED_RETRIES;
+            if (again) await pause(1000);
+          } else if (
+            transientFailure(reason) &&
+            net < RESEND_DELAYS_MS.length
+          ) {
+            await pause(RESEND_DELAYS_MS[net++]!);
+            again = true;
+          } else if (
+            options.retryEarly &&
+            reason instanceof PracticeSourceError &&
+            reason.code === "TOO_EARLY" &&
+            early++ < LISTENED_RETRIES
+          ) {
+            await pause(1000);
+            again = true;
+          }
+          if (!alive.current) return null;
+          if (again) continue;
+          if (!options.quiet) setError(practiceErrorLine(reason));
+          throw reason;
+        }
+      }
+    },
+    [apply, pause, source],
+  );
+
+  /** 음원을 못 틀었다 — 다시 듣기 · 받아쓰기의 문장은 [다시 재생]이 다시 하는 길이라 한 줄만 */
+  const sentenceTrouble = useCallback(
+    async (reason: unknown) => {
+      const trouble = await playFailure(source, reason);
+      if (!alive.current) return;
+      setError(
+        trouble.blocked
+          ? "소리를 틀지 못했습니다. 다시 재생해 주세요."
+          : trouble.retry
+            ? `${trouble.line} 다시 재생해 주세요.`
+            : trouble.line,
+      );
+    },
+    [source],
+  );
+
+  // ── 듣기: 문항 구간을 한 번 튼다. 끝나면 «듣기 끝» ──
+  // «듣기 끝»을 끝내 못 보내면 소리를 다시 틀지 않고 «듣기 끝»만 다시 보낸다(검토 F2)
+  const sendListened = useCallback(
+    async function deliver(): Promise<void> {
+      setFailed(null);
+      try {
+        await send(
+          { type: "listened" },
+          {
+            quiet: true,
+            retryEarly: true,
+            retryConflict: true,
+            landed: (view) => view.phase !== "listen",
+          },
+        );
+      } catch (reason) {
+        if (alive.current)
+          setFailed(sendFailure(reason, LISTENED_FAILED, () => void deliver()));
+      }
+    },
+    [send],
+  );
+
+  const listen = useCallback(
+    (resumeAt?: number) => {
+      const view = runRef.current;
+      if (!view) return;
+      const total = view.audio.endMs - view.audio.startMs;
+      const from = Math.max(view.audio.startMs, resumeAt ?? view.audio.startMs);
+      listenedTo.current = from;
+      setRemaining(view.audio.endMs - from);
+      setBlocked(false);
+      setListenTrouble(null);
+      const playback = player.play(
+        source.setAudioUrl(view.setId, view.audio.assetId),
+        from,
+        view.audio.endMs,
+        (elapsed) => {
+          listenedTo.current = from + elapsed;
+          setRemaining(total - (from - view.audio.startMs) - elapsed);
+        },
+      );
+      playback.done.then(
+        (ended) => {
+          if (!ended || !alive.current) return;
+          setRemaining(0);
+          void sendListened();
+        },
+        async (reason: unknown) => {
+          const trouble = await playFailure(source, reason);
+          if (!alive.current) return;
+          if (trouble.blocked) setBlocked(true);
+          else
+            setListenTrouble({
+              line: trouble.line,
+              retry: trouble.retry,
+              // 밖에서 멈췄다 — 멈춘 문장의 처음부터 끝까지(2차 F2-1)
+              resumeAt: trouble.paused
+                ? sentenceStart(view, listenedTo.current)
+                : undefined,
+            });
+        },
+      );
+    },
+    [player, sendListened, source],
+  );
+
+  const listenKey = run?.phase === "listen" ? run.runId : null;
+  useEffect(() => {
+    if (listenKey) listen();
+  }, [listenKey, listen]);
+
+  // ── 다시 듣기: 문장 하나를 튼다. 끝까지 들으면 «들음» ──
+  // 들음을 못 보내면 점이 빈 채 남는다 — 망 · 5xx 는 1 · 2 · 4초 뒤, 이르면 · 엇갈리면 1초 뒤 다시, 끝내 안 되면 알림 + [다시 보내기]
+  const markHeard = useCallback(
+    async function deliver(at: number): Promise<void> {
+      setFailed(null);
+      try {
+        await send(
+          { type: "heard", sentence: at },
+          {
+            quiet: true,
+            retryEarly: true,
+            retryConflict: true,
+            landed: (view) => view.practice?.heard.includes(at) ?? true,
+          },
+        );
+      } catch (reason) {
+        if (alive.current)
+          setFailed(sendFailure(reason, HEARD_FAILED, () => void deliver(at)));
+      }
+    },
+    [send],
+  );
+
+  const playSentence = useCallback(
+    function play(at: number) {
+      dropChain();
+      const view = runRef.current;
+      const time = view?.sentenceTimes[at];
+      if (!view || !time) return;
+      const token = ++playToken.current;
+      setPlayingAt(at);
+      const settle = () => {
+        if (alive.current && playToken.current === token) setPlayingAt(null);
+      };
+      player
+        .play(
+          source.setAudioUrl(view.setId, view.audio.assetId),
+          time.startMs,
+          time.endMs,
+        )
+        .done.then(
+          (ended) => {
+            settle();
+            if (!ended || !alive.current) return;
+            void markHeard(at);
+            const now = runRef.current;
+            const count = now?.practice?.sentences.length ?? 0;
+            // «저절로» — 다음 문장으로. 마지막 뒤에는 앞에 못 들은 문장이 남았으면 처음 못 들은 문장으로(원장님 2026-12-11 ·
+            // «누를 때만»의 마지막 [다음]과 같은 흐름), 다 들었으면 멈춘다
+            const heard = now?.practice?.heard ?? [];
+            const unheard = Array.from({ length: count }, (_, i) => i).filter(
+              (i) => i !== at && !heard.includes(i),
+            );
+            const next = !unheard.length
+              ? undefined
+              : at + 1 < count
+                ? at + 1
+                : unheard[0];
+            if (now?.relistenAdvance === "auto" && next !== undefined)
+              chain.current = clock.after(RELISTEN_GAP_MS, () => {
+                chain.current = null;
+                if (!alive.current || runRef.current?.phase !== "practice")
+                  return;
+                setCursor(next);
+                play(next);
+              });
+          },
+          (reason: unknown) => {
+            settle();
+            if (alive.current) void sentenceTrouble(reason);
+          },
+        );
+    },
+    [clock, dropChain, markHeard, player, sentenceTrouble, source],
+  );
+
+  // 단계가 바뀌어 누른 단추가 사라지면 초점이 body 로 빠진다 — 새 단계의 머리로 옮긴다(검토 S7).
+  // 받아쓰기처럼 제 칸에 초점을 둔 단계는 건드리지 않는다.
+  const scene = run ? `${run.phase}-${wrongIntro}` : "opening";
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root) return;
+    const active = document.activeElement;
+    if (active && active !== document.body && root.contains(active)) return;
+    root
+      .querySelector<HTMLElement>("[data-focus-head]")
+      ?.focus({ preventScroll: true });
+  }, [scene]);
+
+  const relistening = run?.phase === "practice" && !wrongIntro;
+  useEffect(() => {
+    if (!relistening || !openAtRelisten.current) return;
+    openAtRelisten.current = false;
+    playSentence(0);
+  }, [relistening, playSentence]);
+  useEffect(() => {
+    if (!relistening) return;
+    // Space 는 «다시 재생» — 초점이 단추에 있어도 그 단추를 누르지 않는다(단추는 keyup 에서 눌리니 그것도 막는다).
+    // 글 칸 · 스위치(체크 상자)는 제 일을 한다.
+    const own = (event: KeyboardEvent) =>
+      event.key === " " &&
+      !(
+        event.target instanceof Element &&
+        event.target.closest("input, textarea, select")
+      );
+    const onKey = (event: KeyboardEvent) => {
+      if (!own(event)) return;
+      event.preventDefault();
+      if (!event.repeat) playSentence(cursor);
+    };
+    const onUp = (event: KeyboardEvent) => {
+      if (own(event)) event.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("keyup", onUp);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onUp);
+    };
+  }, [relistening, cursor, playSentence]);
+
+  async function confirm() {
+    if (selected === null || busy) return;
+    setBusy(true);
+    try {
+      const before = runRef.current?.answers.length ?? 0;
+      const view = await send(
+        { type: "answer", choice: selected },
+        { landed: (v) => v.answers.length > before },
+      );
+      if (!view) return;
+      setSelected(null);
+      if (view.phase === "practice") {
+        player.stop();
+        setWrongIntro(true);
+        setCursor(0);
+      } else if (view.phase === "done") onDone(view.result?.record ?? null);
+    } catch {
+      // 까닭은 알림 줄에
+    } finally {
+      if (alive.current) setBusy(false);
+    }
+  }
+
+  function startRelisten() {
+    setWrongIntro(false);
+    setCursor(0);
+    playSentence(0);
+  }
+
+  function move(to: number) {
+    setCursor(to);
+    playSentence(to);
+  }
+
+  async function backToQuestion() {
+    if (busy) return;
+    setBusy(true);
+    dropChain();
+    player.stop();
+    try {
+      await send({ type: "retry" }, { landed: (v) => v.phase === "question" });
+      setSelected(null);
+    } catch {
+      // 알림 줄
+    } finally {
+      if (alive.current) setBusy(false);
+    }
+  }
+
+  function exit() {
+    player.stop();
+    onExit();
+  }
+
+  const header = (
+    <SolveHeader
+      no={index + 1}
+      of={spec.items.length}
+      tag={
+        spec.mode === "wrong"
+          ? "틀린 문항"
+          : spec.mode === "homework"
+            ? "숙제"
+            : undefined
+      }
+      onExit={exit}
+    />
+  );
+  const alert = failed ? (
+    <AlertLine
+      line={failed.line}
+      action={
+        failed.again
+          ? { label: "다시 보내기", onClick: failed.again }
+          : undefined
+      }
+    />
+  ) : listenTrouble && run?.phase === "listen" ? (
+    <AlertLine line={listenTrouble.line} />
+  ) : error ? (
+    <AlertLine line={error} />
+  ) : null;
+  const tone = spec.mode === "wrong" && relistening ? "navy" : undefined;
+
+  let body: React.ReactNode;
+  if (!run)
+    body = (
+      <>
+        {header}
+        <div className={`${s.grow} ${s.middle}`}>
+          {error ? null : (
+            <p className={s.listenNote} role="status">
+              문항을 여는 중입니다.
+            </p>
+          )}
+        </div>
+        {alert}
+      </>
+    );
+  else if (run.phase === "listen") {
+    const total = run.audio.endMs - run.audio.startMs;
+    body = (
+      <>
+        {header}
+        <Step>듣기</Step>
+        <div className={s.grow}>
+          <ListenRing remainingMs={remaining ?? total} totalMs={total} />
+          <p className={s.listenNote}>대화를 한 번 들려줍니다.</p>
+        </div>
+        {alert}
+        {blocked || listenTrouble?.retry ? (
+          <button
+            type="button"
+            className={`${s.btn} ${s.pri} ${s.wide} ${s.big} ${s.bottom}`}
+            onClick={() => {
+              player.unlock();
+              listen(blocked ? undefined : listenTrouble?.resumeAt);
+            }}
+          >
+            {blocked
+              ? "듣기 시작"
+              : listenTrouble?.resumeAt !== undefined
+                ? "이어 듣기"
+                : "다시 듣기"}
+          </button>
+        ) : null}
+      </>
+    );
+  } else if (run.phase === "question" && run.question) {
+    const q = run.question;
+    body = (
+      <>
+        {header}
+        <Step>문제</Step>
+        <div className={s.grow}>
+          <p className={s.legend} id={`${name}-stem`}>
+            {q.number}. {q.stemKo}
+          </p>
+          {q.stemImage ? (
+            // eslint-disable-next-line @next/next/no-img-element -- 회차 그림은 원천의 주소 그대로
+            <img
+              className={s.stemImage}
+              src={source.imageUrl(run.setId, run.setVersion, q.stemImage.key)}
+              alt={q.stemImage.alt ?? `${q.number}번 그림`}
+              width={q.stemImage.width}
+              height={q.stemImage.height}
+            />
+          ) : null}
+          <Choices
+            name={name}
+            choices={q.choices}
+            value={selected}
+            onChange={setSelected}
+            imageUrl={(key) => source.imageUrl(run.setId, run.setVersion, key)}
+            labelledBy={`${name}-stem`}
+          />
+        </div>
+        {alert}
+        <button
+          type="button"
+          className={`${s.btn} ${s.pri} ${s.wide} ${s.big} ${s.bottom}`}
+          disabled={selected === null || busy}
+          onClick={() => void confirm()}
+        >
+          확인
+        </button>
+      </>
+    );
+  } else if (run.phase === "practice" && run.practice && wrongIntro) {
+    body = (
+      <>
+        {header}
+        <div className={`${s.grow} ${s.middle}`}>
+          <div className={s.wrong}>
+            <h2 tabIndex={-1} data-focus-head="true">
+              틀렸습니다
+            </h2>
+            <p>
+              문장을 하나씩 다시 듣습니다.
+              <br />
+              모든 문장을 들으면 다시 풉니다.
+            </p>
+          </div>
+        </div>
+        {alert}
+        <button
+          type="button"
+          className={`${s.btn} ${s.pri} ${s.wide} ${s.big} ${s.bottom}`}
+          onClick={startRelisten}
+        >
+          다시 듣기 시작
+        </button>
+      </>
+    );
+  } else if (run.phase === "practice" && run.practice) {
+    const p = run.practice;
+    const count = p.sentences.length;
+    const at = Math.min(cursor, count - 1);
+    const sentence = p.sentences[at]!;
+    const all = p.heard.length >= count;
+    const unheard = p.sentences
+      .map((_, i) => i)
+      .filter((i) => !p.heard.includes(i));
+    // 지금 문장이 끝났는데 앞에 끝까지 안 들은 문장이 있으면 그 번호를 말한다(원장님 2026-12-11)
+    const missed = playingAt === null ? unheard.filter((i) => i < at) : [];
+    const named = showSpeakers(p.sentences.map((x) => x.speaker));
+    const note = all
+      ? "다 들었습니다."
+      : missed.length
+        ? `${missed.map((i) => i + 1).join(" · ")}번 문장을 끝까지 듣지 않았습니다.`
+        : spec.mode === "wrong"
+          ? "실전에서 틀린 문항입니다. 문장을 하나씩 듣고 다시 풉니다."
+          : p.translationAllowed
+            ? `${nativeCount(count)} 문장을 다 들으면 문제로 돌아갑니다.`
+            : `해석은 두 번째로 틀리면 켤 수 있습니다.\n${nativeCount(count)} 문장을 다 들으면 문제로 돌아갑니다.`;
+    body = (
+      <>
+        {header}
+        <Step>
+          {spec.mode === "wrong" ? `${item.number}번 · ` : ""}다시 듣기 ·{" "}
+          {at + 1} / {count}
+        </Step>
+        {p.translationAllowed ? (
+          <div className={s.swrow}>
+            <label className={s.sw}>
+              <input
+                type="checkbox"
+                checked={p.translationOn}
+                onChange={(event) => {
+                  const on = event.target.checked;
+                  void send(
+                    { type: "translation", on },
+                    { landed: (v) => v.practice?.translationOn === on },
+                  ).catch(() => {});
+                }}
+              />
+              <span className={s.track} aria-hidden="true" />
+              해석 보기
+            </label>
+          </div>
+        ) : null}
+        <div className={`${s.grow} ${s.middle}`}>
+          <div className={s.sent}>
+            {named ? (
+              <span className={s.spk}>{speakerName(sentence.speaker)}</span>
+            ) : null}
+            <p className={s.en} lang="en">
+              {sentence.en}
+            </p>
+            {p.translationOn && sentence.ko ? (
+              <p className={s.ko}>{sentence.ko}</p>
+            ) : null}
+          </div>
+          <div className={s.ctl}>
+            <button
+              type="button"
+              className={s.btn}
+              disabled={at === 0}
+              onClick={() => move(at - 1)}
+            >
+              이전
+            </button>
+            <button
+              type="button"
+              className={s.play}
+              onClick={() => playSentence(at)}
+            >
+              다시
+              <br />
+              재생
+            </button>
+            <button
+              type="button"
+              className={s.btn}
+              disabled={at >= count - 1 && all}
+              onClick={() =>
+                // 마지막 문장에서는 처음 안 들은 문장으로 가서 튼다
+                move(at < count - 1 ? at + 1 : (unheard[0] ?? at))
+              }
+            >
+              다음
+            </button>
+          </div>
+          <Dots count={count} current={at} heard={p.heard} />
+          <p className={s.note}>{note}</p>
+        </div>
+        {alert}
+        <button
+          type="button"
+          className={`${s.btn} ${s.pri} ${s.wide} ${s.big} ${s.bottom}`}
+          disabled={!all || busy}
+          onClick={() => void backToQuestion()}
+        >
+          문제로 돌아가기
+        </button>
+      </>
+    );
+  } else if (run.phase === "dictation" && run.dictation) {
+    body = (
+      <PracticeDictation
+        key={run.dictation.attempts}
+        header={header}
+        run={run}
+        source={source}
+        player={player}
+        send={send}
+        alert={alert}
+        onAudioFail={sentenceTrouble}
+        onFailed={setFailed}
+      />
+    );
+  } else if (run.phase === "done" && run.result?.dictation) {
+    body = (
+      <DictationEnd
+        header={header}
+        result={run.result.dictation}
+        script={run.result.script}
+        alert={alert}
+        onNext={() => onDone(run.result?.record ?? null)}
+      />
+    );
+  } else {
+    body = (
+      <>
+        {header}
+        <div className={`${s.grow} ${s.middle}`} />
+        {alert}
+        <button
+          type="button"
+          className={`${s.btn} ${s.pri} ${s.wide} ${s.big} ${s.bottom}`}
+          onClick={() => onDone(run.result?.record ?? null)}
+        >
+          다음 문항
+        </button>
+      </>
+    );
+  }
+
+  return (
+    <section
+      ref={sectionRef}
+      className={`${s.app} ${s.solve}`}
+      data-student-practice="true"
+      data-listening-practice="solving"
+      data-tone={tone}
+      aria-label={`${item.number}번 문항`}
+    >
+      {body}
+    </section>
+  );
+}

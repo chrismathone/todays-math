@@ -26,7 +26,10 @@ const date = (value: string) =>
     minute: "2-digit",
   }).format(new Date(value));
 
-export function ListeningAssignments() {
+/** `practice` — 듣기평가 연습 입구 카드를 보일까(서버 스위치 `ENGLISH_LISTENING_PRACTICE` · 기본은 꺼짐) */
+export function ListeningAssignments({
+  practice = false,
+}: { practice?: boolean } = {}) {
   const [items, setItems] = useState<ListeningStudentListItem[] | null>(null);
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
@@ -62,6 +65,20 @@ export function ListeningAssignments() {
           학습 홈
         </Link>
       </header>
+      {/* 듣기평가 연습(D-166) — 회차 연습 · 실전처럼 · 숙제의 입구. 이 화면의 카드 · 단추 그대로 · 스위치가 켜졌을 때만 */}
+      {practice ? (
+        <ul className={`${s.list} ${s.entry}`} aria-label="듣기평가 연습">
+          <li>
+            <div>
+              <h2>듣기평가 연습</h2>
+              <p className={s.meta}>회차 연습 · 실전처럼 · 듣기 숙제</p>
+            </div>
+            <Link href="/learn/english-listening/practice" prefetch={false}>
+              열기
+            </Link>
+          </li>
+        </ul>
+      ) : null}
       {error ? (
         <div className={s.notice} role="alert">
           <p>{error}</p>

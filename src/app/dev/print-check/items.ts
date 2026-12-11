@@ -4671,6 +4671,85 @@ export const ITEMS: PrintCheckItem[] = [
       "중1 1학기 «1. 소인수분해» 다섯 소단원을 «유형·실전 문제»를 맨 앞으로 옮겨 간편 생성 — 목차 1쪽과 소단원 둘의 첫 쪽을 컬러로.",
     changedOn: "2026-12-08",
   },
+  {
+    id: "listening-practice-a4-report",
+    changedOn: "2026-12-11",
+    title: "듣기평가 연습 — 학생 A4 리포트(H4 먹 한 색)",
+    changed:
+      "학생 한 명 · 한 기간(기본 지난달)의 듣기 숙제를 A4 세로 한 장에 담는다 — 겹줄 머리 · 대표 숫자 넷(«한 번에 맞힘» 먼저) · 숙제한 날 기호 · 회차별 표 · 유형별 막대(낮음은 빈 막대) · 받아쓰기 점 그래프(속 빈 점 = 미달) · 실전 띠 · 가장 많이 다시 들은 문장 · 선생님 한마디(비우면 줄 넷). " +
+      "회차는 여섯 줄까지(다섯 + 앞 회차를 접은 «그 앞 N회차» 한 줄) · 유형은 열둘까지(나머지는 «그 밖 N유형»). 이름 있는 쪽 `@page practice-a4`(여백 0) · 글꼴을 다 읽은 뒤 인쇄 창. " +
+      "2026-12-11 검토 반영: 숙제한 날은 숙제 × 달마다 한 줄 · 한 줄이 24칸을 넘으면 둘로 접는다(매일 숙제 31칸 · 월 ~ 토 27칸) · 숙제가 둘이면 줄 위에 «숙제 ① 월 ~ 일 하루 3문항 · 합격선 70» 머리 · 받아쓰기 점선은 숙제마다(70 · 80) · 오늘 칸은 점선 테(아직 셈 전). " +
+      "2026-12-11 2차 검토 반영(2F1): 한 장 예산 — 칸 높이를 더해 지면(1032px)을 넘으면 다시 들은 문장 → 실전 글 → 회차 → 유형 차례로 줄을 줄인다(숙제 둘 · 가득 찬 지난달이면 회차 셋 · 유형 여섯 · 문장 둘, 실전 넷이면 글 셋 «그 앞 N번 — 띠의 점»). 숙제 하나 · 날 줄 둘인 장은 그대로. " +
+      "2026-12-11 원장님 답: 선생님 한마디는 네 줄까지 · 글자 크기는 늘 같다 — 쓰는 칸이 A4 칸 폭 · 글꼴로 줄을 세어 다섯째 줄을 막고(칸 아래 «A4 에는 4줄까지 · 지금 N줄»), 지면은 띄어쓰기에서만 줄을 바꾸고 넷째 줄에서 끊는다. " +
+      "2026-12-11 3차 검토(3S1): «숙제한 날» 줄은 넷까지 — 숙제째 뒤(나중 숙제)부터 싣고 앞 숙제는 «외 N건 — 앞 숙제의 날은 검사표에서» 한 줄. 예산을 다 써도 넘으면(숙제 다섯이 저마다 머리 줄) 날 줄을 하나씩 더 접는다. " +
+      "4차 검토(4S2): 머리 숙제 줄이 길어 두 줄 이상이 되면 예산이 그 높이를 센다 · 합격선이 셋 이상이면 숫자 칸 밑줄은 «날마다 첫 번 점수»만(합격선은 점선 머리에). 장면: ?scene=big → 반 전체 A4(11월) → 나윤슬(숙제 넷).",
+    look:
+      "근거(시안 «고른 것» · final-7): 컬러 · 흑백 둘 다 뽑아 흑백 프린터에서도 가르는 것(낮은 유형의 빈 막대 · 미달의 속 빈 점 · 안 함 X · 늦 표지)이 남는가. " +
+      "(제안) ① 한 장에 다 들어가고 둘째 쪽이 생기지 않는가 ② 아래 꼬리말(셈 풀이 · 날짜 · 1 / 1)이 잘리지 않는가 ③ 한마디를 비운 장은 줄 넷이 같은 간격으로 찍히는가 ④ 영어 문장(명조)과 숫자 굵기가 화면과 같은가 " +
+      "⑤ 매일 숙제(한 달 31칸)와 숙제 둘(매일 + 월 ~ 토)인 장에서 «숙제한 날» 줄이 오른쪽으로 잘리지 않고, 접힌 둘째 줄 · 숙제 ① ② 머리가 찍히는가 ⑥ 합격선이 다른 숙제 둘(70 · 80)의 점선이 둘 다 보이는가 " +
+      "⑦ 숙제 둘 · 지난달 · 가득 찬 달(큰 반 강해솔 11월)에서 꼬리말과 한마디 칸이 다 찍히고, 줄인 표(«그 앞 N회차» · «그 밖 N유형» · «그 앞 N번 — 띠의 점»)가 읽히는가 " +
+      "⑧ «네 줄 가득» 한마디 장(원장님 2026-12-11 — 한마디는 네 줄까지 · 글자 크기는 늘 같다) — 넷째 줄이 칸 안에 다 찍히고 꼬리말과 겹치지 않는가. " +
+      "불합격: 둘째 쪽 · 꼬리말 잘림 · 숙제한 날 칸 잘림 · 한마디 글이 칸 밖 · 흑백에서 낮은 유형과 보통 유형이 같아 보임 · 점선(합격선)이 안 보임.",
+    lookFromSource: false,
+    evidence: [
+      "docs/design/mockups/listening-practice-teacher-hifi-20261211.html («고른 것» · final-5 ~ final-7)",
+      "src/components/english/listening/practice-teacher/ReportPaper.tsx",
+      "src/components/english/listening/practice-teacher/reportPaper.module.css",
+      "src/components/english/listening/practice-teacher/print.tsx",
+      "docs/planning/tracks/reports/listening-practice-20261210/teacher-ui.md",
+    ],
+    scale: "듣기 숙제를 건 학생 한 명마다 한 장",
+    status: "대기",
+    needs:
+      "개발 화면 «교사 듣기평가 연습»(/dev/listening-practice-teacher — 지어낸 학생) → 검사표 → 학생 이름(김도현 · 서예준) → «A4 인쇄». 한마디를 쓴 장과 비운 장을 하나씩 · A4 100% 로 컬러 한 번 · 흑백 한 번. 서예준은 숙제가 둘이라 «그 앞 N회차» 접힘이 나온다. " +
+      "큰 반 장면 한 장 더: /dev/listening-practice-teacher?scene=big&today=2026-12-31 → 검사표(고1 매일반) → 강다온 → 기간 «2026년 12월» → «A4 인쇄»(매일 31칸 + 월 ~ 토 숙제 둘 · 합격선 70 · 80). " +
+      "숙제 둘 · 지난달 · 가득 찬 달: ?scene=big → 검사표 → «반 전체 A4»(기본 기간 11월) → 강해솔 · 강다온 장. " +
+      "네 줄 가득 한마디: 기본 장면 → 검사표 → 윤채원 → 한마디 칸에 «A4 에는 4줄까지 · 지금 4줄»이 될 때까지 쓴다(더는 칸이 받지 않는다) → «A4 인쇄».",
+  },
+  {
+    id: "listening-practice-class-a4",
+    changedOn: "2026-12-11",
+    title: "듣기평가 연습 — 반 전체 A4(한 학생에 한 장)",
+    changed:
+      "검사표의 «반 전체 A4»에서 기간을 골라 반 학생 수만큼 A4 리포트를 한 번에 인쇄한다(지면 띠로 미리 보기). 장마다 학생 한 명 · 쪽 나눔은 장 사이.",
+    look:
+      "근거(시안 «고른 것»): 반 전체 A4 12장을 컬러 · 흑백 둘 다. (제안) ① 12명이면 꼭 12쪽인가(빈 쪽 · 두 장에 걸친 학생이 없는가) ② 장마다 학생 이름 · 반 · 기간이 맞는가 ③ 한마디는 비어 줄 넷으로 나오는가(반 전체에서는 한마디를 쓰지 않는다). " +
+      "불합격: 쪽 수가 학생 수와 다름 · 한 학생이 두 쪽에 걸침 · 장 머리가 다음 쪽으로 밀림.",
+    lookFromSource: false,
+    evidence: [
+      "docs/design/mockups/listening-practice-teacher-hifi-20261211.html («고른 것» · final-8)",
+      "src/components/english/listening/practice-teacher/ClassA4Dialog.tsx",
+      "src/components/english/listening/practice-teacher/print.tsx",
+    ],
+    scale: "반 학생 수만큼",
+    status: "대기",
+    needs:
+      "개발 화면 «교사 듣기평가 연습» → 검사표(중2 화목반) → «반 전체 A4» → «12장 인쇄하기». 컬러 한 번 · 흑백 한 번.",
+  },
+  {
+    id: "listening-practice-check-sheet",
+    changedOn: "2026-12-11",
+    title: "듣기평가 연습 — 검사표 인쇄(A4 가로)",
+    changed:
+      "한 숙제 · 한 달의 검사표(학생 × 숙제 날 ○ △ 늦 X · 한 번에 맞힘 · 수행률 · 합격률 · 반 한 학생 줄)를 A4 가로 한 장으로 인쇄한다. 이름 있는 쪽 `@page practice-a4-land`(여백 10mm). " +
+      "2026-12-11 검토 반영: 인쇄에서는 화면의 가로 넘김을 풀고 칸을 좁힌다(날 22px · 이름 64px · 줄 17px · 글자 10.5px) — 매일 숙제 31칸 × 30명이 가로 한 장.",
+    look:
+      "(제안) ① 한 달 숙제 날(스무 날 남짓 · 매일 숙제면 31칸)과 숫자 세 칸이 가로 한 장에 다 들어가는가 ② 흑백에서 ○ △ 늦 X 가 모양으로 갈리는가(X 와 늦의 바탕색이 회색으로 뭉개지지 않는가) ③ 머리 줄의 셈 풀이가 잘리지 않는가 " +
+      "④ 30명 반(31칸)이 둘째 쪽 없이 한 장에 들고, 좁힌 칸에서 기호 · 숫자 · 이름이 읽히는가. " +
+      "불합격: 오른쪽 칸 잘림 · 둘째 쪽 · 흑백에서 기호가 안 갈림 · 좁힌 칸의 글자가 겹침.",
+    lookFromSource: false,
+    evidence: [
+      "src/components/english/listening/practice-teacher/CheckSheetTab.tsx(CheckGrid)",
+      "src/components/english/listening/practice-teacher/PracticeTeacher.tsx(onPrintSheet)",
+      "src/components/english/listening/practice-teacher/reportPaper.module.css(.landSheet)",
+      "src/components/english/listening/practice-teacher/practiceTeacher.module.css(.landGrid)",
+    ],
+    scale: "숙제 하나 · 한 달마다 한 장",
+    status: "대기",
+    needs:
+      "개발 화면 «교사 듣기평가 연습» → 검사표(중2 화목반 · 11월) → «인쇄하기». 컬러 한 번 · 흑백 한 번. " +
+      "큰 반 장면 한 장 더: /dev/listening-practice-teacher?scene=big&today=2026-12-31 → 검사표(고1 매일반 · 12월 31칸 × 30명) → «인쇄하기».",
+  },
 ];
 
 /** 한 번에 다 보려면 어떤 시험지를 뽑아야 하나. */

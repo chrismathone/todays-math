@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   ListeningSetDetail,
@@ -31,14 +32,23 @@ import WorkspacePageHeader from "@/components/unified/WorkspacePageHeader";
 import s from "./ListeningTeacherWorkspace.module.css";
 import tabs from "../EnglishTabs.module.css";
 
-type Area = "materials" | "create" | "assignments";
+/** 듣기평가 연습(D-166) — 스위치가 켜졌을 때만 그리므로 그때만 싣는다(통합 검토 S3) */
+const PracticeTeacherPanel = dynamic(
+  () => import("./practice-teacher/PracticeTeacherPanel"),
+  { ssr: false },
+);
+
+type Area = "materials" | "create" | "assignments" | "practice";
 
 export default function ListeningStudio({
   active = true,
   openSetRequest,
   onSetOpened,
+  practice = false,
 }: {
   active?: boolean;
+  /** 듣기평가 연습 탭을 보일까 — 서버 스위치 `ENGLISH_LISTENING_PRACTICE`(`listeningPracticeEnabled`)가 정한다 · 기본은 꺼짐 */
+  practice?: boolean;
   openSetRequest?: { id: string; version: number };
   onSetOpened?: (version: number) => void;
 }) {
@@ -375,22 +385,25 @@ export default function ListeningStudio({
               ["materials", "듣기 자료"],
               ["create", "만들기"],
               ["assignments", "과제와 결과"],
+              ["practice", "듣기평가 연습"],
             ] as const
-          ).map(([key, label]) => (
-            <button
-              type="button"
-              key={key}
-              className={tabs.tab}
-              aria-pressed={area === key}
-              disabled={busy}
-              onClick={() => {
-                if (key === "create" && !draft) beginEdit(null);
-                else setArea(key);
-              }}
-            >
-              {label}
-            </button>
-          ))}
+          )
+            .filter(([key]) => key !== "practice" || practice)
+            .map(([key, label]) => (
+              <button
+                type="button"
+                key={key}
+                className={tabs.tab}
+                aria-pressed={area === key}
+                disabled={busy}
+                onClick={() => {
+                  if (key === "create" && !draft) beginEdit(null);
+                  else setArea(key);
+                }}
+              >
+                {label}
+              </button>
+            ))}
         </nav>
         {pending ? (
           <div role="status" className={s.notice}>
@@ -576,6 +589,11 @@ export default function ListeningStudio({
           onDirtyChange={setAssignmentDirty}
         />
       </div>
+      {practice ? (
+        <div hidden={area !== "practice"}>
+          <PracticeTeacherPanel active={active && area === "practice"} />
+        </div>
+      ) : null}
     </section>
   );
 }

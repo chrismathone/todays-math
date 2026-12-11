@@ -332,7 +332,14 @@ type RouteHandler = (
 export function withErrorLog<H extends RouteHandler>(
   route: string,
   handler: H,
-  options: { metadataOnly?: boolean } = {},
+  options: {
+    metadataOnly?: boolean;
+    /**
+     * 이 거절은 기록하지 않는다 — 꺼둔 기능의 404 처럼 «오류가 아닌» 응답을 그 라우트가 **응답 하나로** 가려 준다
+     * (듣기평가 연습 스위치 `isPracticeOffResponse`). 판정은 응답 객체 그대로 — 같은 라우트의 다른 거절은 그대로 남는다.
+     */
+    unlogged?: (response: Response) => boolean;
+  } = {},
 ): ((...args: Parameters<H>) => Promise<Awaited<ReturnType<H>>>) & {
   readonly [ERROR_LOG_ROUTE]: string;
 } {
@@ -381,7 +388,11 @@ export function withErrorLog<H extends RouteHandler>(
       throw error;
     }
     // 처리기가 아무것도 안 돌려준 것(형으로만 가능 — Next 가 500 으로 바꾼다)은 여기서 판정하지 않는다
-    if (response instanceof Response && response.status >= 400)
+    if (
+      response instanceof Response &&
+      response.status >= 400 &&
+      !skipsLog(options.unlogged, response)
+    )
       logRejection(
         response,
         { ...base(), status: response.status },
@@ -393,6 +404,19 @@ export function withErrorLog<H extends RouteHandler>(
     return response;
   };
   return Object.assign(wrapped, { [ERROR_LOG_ROUTE]: route });
+}
+
+/** `unlogged` 판정 — 던지면 «기록함» 쪽(처리기의 응답을 잃지 않는다 · 통합 검토 S1). 쓰는 곳은 errorLogUnlogged.test.ts 가 센다 */
+function skipsLog(
+  unlogged: ((response: Response) => boolean) | undefined,
+  response: Response,
+): boolean {
+  if (!unlogged) return false;
+  try {
+    return unlogged(response) === true;
+  } catch {
+    return false;
+  }
 }
 
 /** 거절 응답 하나를 기록한다 — 본문은 복제해서 읽고, 머리에 줄 id 를 붙인다. */

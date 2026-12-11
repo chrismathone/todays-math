@@ -627,6 +627,32 @@ export const TRIAGE: Record<string, TriageEntry> = {
     prep: "초6 원기둥 전개도·정육면체 문항과 직육면체 문항을 담아 출력",
     how: "엔진 SVG(`elementaryBankFixFigures.test.ts`)와 공유 DB 적재본(읽기) 둘 다 기하로 판정: 원기둥 전개도 — 두 원의 중심 · 반지름과 옆면 직사각형 긴 변 좌표로 «접함(거리 = 반지름 ±0.5) · 서로 반대쪽», 정육면체 역산 — 그 문항 SVG 의 글자에 답 길이 0 · 치수선 요소 0 · 숨은 모서리 점선(dasharray) 존재, 치수를 주는 직육면체 문항은 치수 글자 유지. 🔴 적재본이 고친 엔진과 같은지 `scripts/qa/refresh-engine-content.ts` 드라이런(18 §3.1)으로 먼저 — 엔진만 고치고 적재본은 옛 그림일 수 있다.",
   },
+  "listening-practice-a4-report": {
+    verdict: "실물",
+    sheet: "english-listening",
+    line: "듣기 숙제 A4 가 한 장에 들고 흑백에서도 낮음 · 미달이 갈린다",
+    prep: "/dev/listening-practice-teacher → 검사표 → 학생 이름 → A4 인쇄(한마디 씀 · 비움)를 A4 100% 컬러 · 흑백",
+    how:
+      "내부로 먼저: `scripts/qa/listening-practice-teacher/shots.mjs` 가 print 매체로 A4 를 그려 장마다 세로 넘침(scrollHeight − clientHeight) · 한마디 글이 칸 밖으로 나간 몫 · page.pdf 쪽 수 · 글꼴 둘(Pretendard · Noto Serif KR) loaded 를 잰다. " +
+      "«넘침 0»의 근거(2026-12-11 2차 검토 뒤 다시 잰 값 — 1차의 «넘침 0»은 이번 달 장만 잰 것이라 지난달 숙제 둘 여섯 장의 넘침을 놓쳤다): 반 전체 A4 의 **기본 기간(지난달)** 기본 장면 12장 · 큰 반 30장(숙제 둘 여섯 장 포함) 모두 0 · PDF 12쪽 · 30쪽, 큰 반 이번 달 31칸 장 0 · 1쪽. " +
+      "한마디는 네 줄까지(원장님 2026-12-11) — 칸이 A4 한마디 칸의 폭(654px) · 글꼴로 줄을 세어 다섯째 줄을 막고, «네 줄 가득» 장(288자)은 네 줄 · 칸 밖 0 · 지면 넘침 0 이다(`shots.mjs` · 줄 셈의 보정은 `listeningPracticeNoteFit.test.ts`). " +
+      "한 장 예산(`paperBudget`)의 줄 수 · 회차 여섯 줄 · 유형 열둘 상한 · 숙제한 날 24칸 접기 · 숙제 ① ② 머리 · 합격선 점선 둘은 `listeningPracticeTeacher.test.tsx` 가 잠근다(jsdom 은 높이를 못 재 — 높이는 `shots.mjs`). 그다음 종이.",
+    hold: "흑백 레이저에서 낮은 유형의 빈 막대 · 미달의 속 빈 점 · 점선 합격선이 구별되는지는 종이만 안다 — 원장님 실물 검수.",
+  },
+  "listening-practice-class-a4": {
+    verdict: "내부",
+    sheet: "english-listening",
+    line: "반 전체 A4 가 학생 수만큼의 쪽으로 나오고 한 학생이 두 쪽에 걸치지 않는다",
+    prep: "/dev/listening-practice-teacher → 검사표 → 반 전체 A4 → 12장 인쇄하기",
+    how: "`shots.mjs` 가 반 전체 인쇄 뿌리를 print 매체로 그려 장마다 넘침 0 · page.pdf 쪽 수 = 학생 수(12)를 잰다. 인쇄 뒤 창이 닫히고 afterprint 에 뿌리가 걷히는 것은 `listeningPracticeTeacher.test.tsx` 가 잠근다. 흑백 구별은 학생 A4 항목(listening-practice-a4-report)과 같은 지면이라 그쪽 종이로 본다.",
+  },
+  "listening-practice-check-sheet": {
+    verdict: "내부",
+    sheet: "english-listening",
+    line: "검사표 인쇄가 A4 가로 한 장에 들고 기호가 모양으로 갈린다",
+    prep: "/dev/listening-practice-teacher → 검사표(11월) → 인쇄하기",
+    how: "`shots.mjs` 가 print 매체에서 표 머리 칸의 계산된 스타일(높이 · 아래 금 — 화면 CSS 가 인쇄 뿌리에도 걸렸나) · page.pdf 쪽 수 1 · PDF 를 그림으로 바꿔 오른쪽 칸 잘림 0 을 본다. ○ △ 늦 X 는 글자 모양이 달라 색 없이도 갈린다(X · 늦의 옅은 바탕은 덤). 큰 반 장면(`?scene=big&today=2026-12-31` — 31칸 × 30명)은 표가 가로 본문(1047 × 718px) 안(2026-12-11 잰 값 1045 × 608) · page.pdf 1쪽인지 잰다.",
+  },
   "english-listening-student-teacher": {
     verdict: "내부",
     sheet: "english-listening",
