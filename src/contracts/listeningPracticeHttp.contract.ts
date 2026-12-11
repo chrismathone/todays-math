@@ -113,7 +113,7 @@ export const practiceHomeworkCreateSchema = z
     /**
      * 멱등 열쇠 — 화면이 숙제 만들기 창을 열 때 하나 짓는다. 같은 교사가 같은 열쇠 · 같은 내용으로 두 번 보내면 처음 것 하나.
      * 같은 열쇠에 **다른 내용**(반 · 학생 · 설정)이면 409 `IDEMPOTENCY_CONFLICT`(교사 화면 2차 검토 2S1) — 앞 요청이 이미
-     * 들어갔다는 뜻이라 화면은 숙제 목록을 다시 읽는다. 학생 차례 · 겹침과 서버가 채우는 기본값은 내용이 아니다.
+     * 들어갔다는 뜻이라 화면은 숙제 목록을 다시 읽는다. 학생 차례 · 겹침 · id 대소문자, 요일 · 유형 모드 학년의 차례, 서버가 채우는 기본값은 내용이 아니다(7차 검토 S23).
      */
     requestId: z.uuid(),
     classIds: z.array(z.uuid()).max(30).default([]),
@@ -290,8 +290,9 @@ export interface PracticeReportNoteSaved {
   updatedAt: string;
 }
 /**
- * A4(`GET students/{id}/report`)의 머리(교사 화면 2차 검토 S1). `branchName` = **보는 교사의 지점 이름**(`Branch.name`) —
- * 지점이 없는 계정(서비스 관리자 등)이거나 이름을 모르면 null(화면은 «오늘의 영어»). 반 전체 A4 도 학생마다 이 응답이다.
+ * A4(`GET students/{id}/report`)의 머리(교사 화면 2차 검토 S1). `branchName` = **학생의 지점 이름**(`Branch.name` — 학생 칸,
+ * 비었으면 반의 지점 · 7차 검토 S25: 학부모에게 가는 종이라 다른 지점 학생을 보는 최고관리자도 학생의 지점이 찍힌다). 학생 쪽에
+ * 지점이 없으면 보는 교사의 지점 · 그것도 없거나 이름을 모르면 null(화면은 «오늘의 영어»). 반 전체 A4 도 학생마다 이 응답이다.
  */
 export interface PracticeReportHead {
   branchName: string | null;

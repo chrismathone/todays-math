@@ -629,7 +629,7 @@ describe("오늘 날 기록(교사 화면 검토 B2)", () => {
 });
 
 describe("A4 머리의 지점 이름(교사 화면 2차 검토 S1)", () => {
-  it("A4 응답의 branchName — 보는 교사의 지점 이름 · 지점 이름을 모르면 null(화면은 «오늘의 영어»)", async () => {
+  it("A4 응답의 branchName — 접근 배선이 준 이름 그대로 · 이름을 모르면 null(화면은 «오늘의 영어») · 학생의 지점을 고르는 운영 배선은 RuntimeAccess 시험(7차 검토 S25)", async () => {
     at("2027-01-08T01:00:00.000Z");
     const period = { from: "2027-01-01", to: "2027-01-31" };
     expect((await service.studentReport(TEACHER, S1, period)).branchName).toBe(

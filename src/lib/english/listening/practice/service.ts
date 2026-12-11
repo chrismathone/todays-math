@@ -136,8 +136,11 @@ import { projectExam, projectRun } from "./view";
 
 export interface PracticeTeacherAccess {
   viewer: ScopeViewer;
-  /** 이 교사의 지점 이름(`Branch.name` — A4 머리 · 교사 화면 2차 검토 S1). 지점이 없거나 모르면 null */
-  branchName(): Promise<string | null>;
+  /**
+   * A4 머리의 지점 이름(`Branch.name` — 교사 화면 2차 검토 S1 · 7차 검토 S25) — **학생의 지점**(학생 칸 → 반의 지점),
+   * 그것도 없으면 보는 교사의 지점 · 다 없거나 이름을 모르면 null. 학생 범위 검사를 지난 뒤에만 부른다.
+   */
+  branchName(studentId: string): Promise<string | null>;
   /** 숙제를 걸 수 있는 반이면 그 반의 지금 학생 id, 아니면 null */
   classStudentIds(classId: string): Promise<string[] | null>;
   /** 이 교사가 볼 수 있는(write 면 숙제를 걸 수 있는) 학생만, 이름과 함께 */
@@ -169,21 +172,32 @@ export function practiceGradeOf(
   return null;
 }
 /**
- * 숙제 만들기 요청의 내용 지문(교사 화면 2차 검토 2S1) — 멱등 열쇠와 같이 둔다. 반 · 학생은 차례 · 겹침 없이,
- * 설정은 서버가 기본값을 채운 뒤의 값이다(안 준 칸과 기본값을 준 칸은 같은 내용). 열쇠 자체는 넣지 않는다.
+ * 숙제 만들기 요청의 내용 지문(교사 화면 2차 검토 2S1) — 멱등 열쇠와 같이 둔다. 반 · 학생은 차례 · 겹침 · 대소문자 없이,
+ * 설정은 서버가 기본값을 채운 뒤의 값이다(안 준 칸과 기본값을 준 칸은 같은 내용). 설정의 집합 칸 — 요일 · 유형 모드의
+ * 학년 — 은 정렬해 넣는다(누른 차례는 내용이 아니다 · 7차 검토 S23). 열쇠 자체는 넣지 않는다.
  */
 export function homeworkRequestDigest(input: {
   classIds: readonly string[];
   studentIds: readonly string[];
   settings: ListeningPracticeHomeworkSettings;
 }): string {
-  const ids = (xs: readonly string[]) => [...new Set(xs)].sort();
+  const ids = (xs: readonly string[]) =>
+    [...new Set(xs.map((x) => x.toLowerCase()))].sort();
+  const { settings } = input;
+  const start =
+    settings.start.mode === "type"
+      ? { ...settings.start, grades: [...settings.start.grades].sort() }
+      : settings.start;
   return listeningValueHash(
     JSON.parse(
       JSON.stringify({
         classIds: ids(input.classIds),
         studentIds: ids(input.studentIds),
-        settings: input.settings,
+        settings: {
+          ...settings,
+          start,
+          weekdays: [...settings.weekdays].sort((a, b) => a - b),
+        },
       }),
     ),
   );
@@ -1378,9 +1392,9 @@ export function createPracticeService(deps: {
       const note = await findReportNote(db, studentId, from, to);
       return {
         student,
-        // A4 머리의 학원 이름 — 보는 교사의 지점(교사 화면 2차 검토 S1)
+        // A4 머리의 학원 이름 — 학생의 지점(학부모에게 가는 종이 · 교사 화면 2차 검토 S1 · 7차 검토 S25)
         ...({
-          branchName: await teacher.branchName(),
+          branchName: await teacher.branchName(studentId),
         } satisfies PracticeReportHead),
         period: { from, to },
         today,
