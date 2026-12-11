@@ -1,0 +1,275 @@
+/*
+ * 수학 오락실 — 게임마다 다른 자리(B 초성 칸). 공통 모양은 `arcade.module.css`.
+ * 값의 출처: Hi-fi `scripts/design/math-arcade-hifi/base.mjs` 의 B 조각(K.cell · K.sentence).
+ */
+.sentence {
+  margin: 0 0 12px;
+  font-size: 19px;
+  line-height: 2;
+}
+.cells {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  row-gap: 4px;
+  vertical-align: -0.32em;
+}
+.cellBox {
+  flex: 0 0 1.5em;
+  height: 1.55em;
+  margin: 0 1.5px;
+  border-radius: 6px;
+  font-weight: 700;
+  line-height: 1.45em;
+  text-align: center;
+  border: 2px dashed var(--learn-control, #b8c4d6);
+  background: #fff;
+  color: var(--learn-muted, #596c86);
+}
+.cellBox[data-cell="typed"] {
+  border: 2px solid var(--learn-accent, #3b82f6);
+  background: var(--learn-soft, #eff6ff);
+  color: var(--learn-accent-hover, #2563eb);
+}
+.cellBox[data-cell="ok"] {
+  border: 2px solid #20845f;
+  background: #e7f7ee;
+  color: #166346;
+}
+.cellBox[data-cell="no"] {
+  border: 2px solid #d26163;
+  background: #fff0ef;
+  color: #a94247;
+}
+.cellBox[data-cell="next"] {
+  border-style: solid;
+  border-color: var(--learn-accent, #3b82f6);
+}
+/* 칸 위에 겹친 진짜 입력 — 글자는 칸이 보이고, 입력 칸은 보이지 않게 둔다(한글 조합 · 화면 자판을 기기에 맡긴다) */
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px;
+  opacity: 0;
+  cursor: text;
+}
+.inputRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.submit {
+  display: flex;
+  justify-content: flex-end;
+}
+.submit button {
+  width: auto;
+  min-width: 140px;
+}
+
+@media (min-width: 768px) {
+  .sentence {
+    font-size: 24px;
+  }
+}
+
+/* ── C 복습판 — 판은 테마 그림 위에, 칸은 받침(H3 · Hi-fi `skins.mjs` h3 의 TILE) ── */
+.boardLayout {
+  display: grid;
+  gap: 12px;
+}
+.boardLayout[data-open="true"] .boardPanel {
+  display: none;
+}
+.boardPanel {
+  min-width: 0;
+}
+.tiles {
+  padding: 9px;
+  border: 1px solid var(--learn-control, #b8c4d6);
+  border-radius: 14px;
+  background-color: var(--learn-soft, #eff6ff);
+  background-image: var(--arcade-board, none);
+  background-position: center;
+  background-size: 240%;
+}
+.tileGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  min-height: 86px;
+  padding: 8px 9px;
+  border: 2px solid rgb(255 255 255 / 88%);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 90%);
+  color: var(--learn-ink, #172b4d);
+  font: inherit;
+  text-align: left;
+}
+button.tile {
+  cursor: pointer;
+}
+button.tile:not(:disabled):hover {
+  border-color: var(--learn-accent, #3b82f6);
+}
+.tile[data-tile="flipped"] {
+  border-color: #9fd2b8;
+  background: rgb(233 245 238 / 95%);
+  color: #166346;
+}
+.tile[data-tile="retry"] {
+  border-color: #e9c583;
+  background: rgb(255 244 223 / 96%);
+  color: var(--learn-warning, #8a5a06);
+}
+.tile[data-tile="row"] {
+  border-color: var(--learn-done, #1d7550);
+  background: var(--learn-done, #1d7550);
+  color: #fff;
+}
+.tileHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 16px;
+  font-size: 11px;
+  font-weight: 800;
+}
+.tileHead svg {
+  width: 15px;
+  height: 15px;
+}
+.rowDone {
+  white-space: nowrap;
+}
+.tileName {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 10px;
+  color: var(--learn-muted, #596c86);
+  font-size: 12px;
+  font-weight: 600;
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend i {
+  width: 18px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid var(--learn-track, #dde3ec);
+  background: #fff;
+}
+.legend i[data-tile="flipped"] {
+  border-color: #9fd2b8;
+  background: #e9f5ee;
+}
+.legend i[data-tile="row"] {
+  border-color: var(--learn-done, #1d7550);
+  background: var(--learn-done, #1d7550);
+}
+.legend i[data-tile="retry"] {
+  border-color: #e9c583;
+  background: #fff4df;
+}
+.boardFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--learn-muted, #596c86);
+  font-size: 12px;
+}
+.blankBox {
+  display: inline-block;
+  min-width: 3.5em;
+  margin: 0 3px;
+  border-bottom: 2.5px solid var(--learn-accent, #3b82f6);
+  color: var(--learn-accent, #3b82f6);
+  text-align: center;
+}
+.blankBox[data-state="ok"] {
+  border-color: #20845f;
+  color: #166346;
+}
+.choices4 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.question {
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .boardLayout {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: start;
+  }
+  .boardLayout[data-open="true"] .boardPanel {
+    display: block;
+  }
+  .tiles {
+    padding: 12px;
+  }
+  .tileGrid {
+    gap: 10px;
+  }
+  .tile {
+    min-height: 100px;
+    padding: 10px 11px;
+  }
+  .tileName {
+    font-size: 15px;
+  }
+}
+
+.bandSheet {
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom-width: 1px;
+}
+.boardHint {
+  margin: 0 2px;
+}
+@media (min-width: 768px) {
+  .boardHint {
+    padding: 20px;
+    border: 1px dashed var(--learn-control, #b8c4d6);
+    border-radius: 14px;
+    background: #fff;
+    font-size: 14px;
+    text-align: center;
+  }
+}

@@ -1,0 +1,231 @@
+/*
+ * D 연산 산성비 — 흰 머리 줄 + 옅은 테마 들판(05 §8.27 · codex 2차 나).
+ * 들판: 테마 그림 위에 흰 막 40%, 방울이 지나는 가운데 길과 물 경계는 단색에 가깝게(흰 78%) — 움직이는 식과 과녁을 바로 찾게.
+ * 방울은 흰 면 · 과녁(가장 아래)은 굵은 코발트 테두리. 그림 없는 기본 판 · 움직임 줄이기는 단색 들판.
+ */
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--learn-track, #dde3ec);
+  border-radius: 14px;
+  background: #fff;
+}
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+.time {
+  display: grid;
+  justify-items: end;
+  color: var(--learn-muted, #596c86);
+  font-size: 11px;
+  font-weight: 700;
+}
+.time b {
+  color: var(--learn-ink, #172b4d);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+}
+.time[data-low="true"] b {
+  color: var(--learn-accent-hover, #2563eb);
+}
+.water {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--learn-muted, #596c86);
+  font-size: 12px;
+  font-weight: 700;
+}
+.levels {
+  display: flex;
+  gap: 5px;
+}
+.levels i {
+  width: 22px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--learn-track, #dde3ec);
+}
+.levels i[data-on="true"] {
+  background: var(--learn-accent, #3b82f6);
+}
+
+/* ── 들판 ─────────────────────────────────────────────────── */
+.field {
+  --drop-clearance: 48px;
+  position: relative;
+  height: clamp(180px, calc(100dvh - 490px), 420px);
+  overflow: hidden;
+  border: 1px solid var(--learn-control, #b8c4d6);
+  border-radius: 14px;
+  background-color: var(--learn-wash, #f5f9ff);
+  background-image: var(--arcade-board, none);
+  background-position: center 60%;
+  background-size: cover;
+}
+.field::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 40%);
+}
+.lane {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: min(calc(100% - 16px), 620px);
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0%),
+    rgb(255 255 255 / 78%) 6%,
+    rgb(255 255 255 / 78%) 94%,
+    rgb(255 255 255 / 0%)
+  );
+}
+.field[data-art="none"] .lane,
+.field[data-art="none"]::before {
+  background: none;
+}
+.drop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(calc(100% - 16px), 620px);
+  padding: 7px 13px;
+  border: 2px solid var(--learn-control, #b8c4d6);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--learn-ink, #172b4d);
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-align: center;
+  transform: translateX(-50%);
+  will-change: top;
+}
+.drop[data-target="true"] {
+  z-index: 1;
+  border: 3px solid var(--learn-accent, #3b82f6);
+  box-shadow: 0 0 0 4px rgb(191 219 254 / 90%);
+}
+.drop[data-flash="right"] {
+  border-color: #20845f;
+  background: #e7f7ee;
+  color: #166346;
+}
+.drop[data-flash="wrong"],
+.drop[data-flash="missed"] {
+  border-color: #d26163;
+  background: #fff0ef;
+  color: #a94247;
+}
+.dropTime {
+  margin-left: 8px;
+  color: var(--learn-muted, #596c86);
+  font-size: 12px;
+  font-weight: 700;
+}
+.waterBody {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-top: 2px solid var(--learn-accent, #3b82f6);
+  background: rgb(59 130 246 / 30%);
+  transition: height 300ms ease;
+}
+.flash {
+  min-height: 24px;
+  margin: 8px 2px 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.flash[data-kind="right"] {
+  color: #166346;
+}
+.flash[data-kind="wrong"],
+.flash[data-kind="missed"] {
+  color: #a94247;
+}
+.ask {
+  margin: 0 2px 6px;
+  color: var(--learn-accent-hover, #2563eb);
+  font-size: 13px;
+  font-weight: 700;
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.choices button {
+  min-height: 60px;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 움직임 줄이기 — 방울이 움직이지 않는다. 차례대로 칸에 서고, 가장 아래가 과녁, 방울마다 남은 초. */
+.queue {
+  position: absolute;
+  inset: 0 0 var(--water-h, 0%);
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 4px 12px 8px;
+}
+.queue .drop {
+  position: static;
+  flex: none;
+  max-width: 100%;
+  padding: 4px 10px;
+  line-height: 1.3;
+  transform: none;
+}
+
+@media (min-width: 768px) {
+  .head {
+    padding: 12px 18px;
+  }
+  .title {
+    font-size: 15px;
+  }
+  .time b {
+    font-size: 34px;
+  }
+  .field {
+    --drop-clearance: 54px;
+    height: clamp(240px, calc(100dvh - 470px), 400px);
+  }
+  .drop {
+    padding: 9px 18px;
+    font-size: 17px;
+  }
+  .choices {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waterBody {
+    transition: none;
+  }
+}

@@ -1,0 +1,941 @@
+/*
+ * 수학 오락실 — 공통 모양 (05 §8.27 · 리드·codex 합의 2026-12-11).
+ * 값의 출처: Hi-fi 시안 `scripts/design/math-arcade-hifi/{kit,base,skins}.mjs`(H1 흰 문제지 · H3 테마 띠 · 목록 · 한 판 끝).
+ * 색은 학생 앱의 `--learn-*` 그대로, 맞음 · 틀림은 초등 연습의 값(`elementary-practice.module.css`)이다 — 새 색 없음.
+ * 폰 ↔ PC 는 학생 틀(`StudentAppShell`)과 같은 768px 에서 가른다.
+ */
+.screen {
+  --ok-edge: #20845f;
+  --ok-bg: #e7f7ee;
+  --ok-ink: #166346;
+  --no-edge: #d26163;
+  --no-bg: #fff0ef;
+  --no-ink: #a94247;
+  --title-ink: #203653;
+  --strip-inset: 12px;
+  width: min(100%, 1204px);
+  margin-inline: auto;
+  color: var(--learn-ink, #172b4d);
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+/* 화면 읽기를 위해 초점만 옮겨 두는 글(새 물음 · 결과 제목) — 누르는 것이 아니라 테두리를 그리지 않는다 */
+.screen [tabindex="-1"]:focus {
+  outline: none;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── 위 줄: «그만하기» · 어디 ─────────────────────────────── */
+.subHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--learn-control, #b8c4d6);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--learn-ink, #172b4d);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+button.back {
+  cursor: pointer;
+}
+.back svg {
+  width: 18px;
+  height: 18px;
+}
+.crumb {
+  min-width: 0;
+  color: var(--learn-muted, #596c86);
+  font-size: 12px;
+  text-align: right;
+}
+
+/* ── 흰 문제지(H1) ─────────────────────────────────────────── */
+.sheet {
+  overflow: hidden;
+  border: 1px solid var(--learn-control, #b8c4d6);
+  border-bottom-width: 5px;
+  border-radius: 14px;
+  background: #fff;
+}
+.sheetBody {
+  padding: 12px 18px 18px;
+}
+
+/* ── 낮은 테마 띠(H3) + 눈금 ───────────────────────────────── */
+.band {
+  position: relative;
+  height: 56px;
+  background-color: var(--learn-soft, #eff6ff);
+  background-image: var(--arcade-board, none);
+  background-position: center top;
+  background-size: 220%;
+}
+.band[data-art="none"] {
+  height: 44px;
+}
+.pad {
+  position: absolute;
+  top: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(58% - 14px);
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 92%);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.padTitle {
+  left: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.padCount {
+  right: 8px;
+  color: var(--learn-muted, #596c86);
+  font-weight: 500;
+}
+.padCount b {
+  color: var(--learn-accent, #3b82f6);
+  font-weight: 700;
+}
+.rider {
+  position: absolute;
+  bottom: 0;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  transform: translateX(-50%) scaleX(-1);
+  transition: left 420ms ease;
+  pointer-events: none;
+}
+.strip {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 6px var(--strip-inset) 0;
+  list-style: none;
+}
+.cell {
+  display: grid;
+  flex: 1 1 0;
+  place-items: center;
+  min-width: 0;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--learn-track, #dde3ec);
+  color: #fff;
+}
+.cell svg {
+  width: 10px;
+  height: 10px;
+}
+.cell[data-cell="right"],
+.cell[data-cell="fill"] {
+  background: var(--ok-edge);
+}
+.cell[data-cell="wrong"] {
+  background: var(--no-edge);
+}
+.cell[data-cell="pass"] {
+  background: var(--learn-control, #b8c4d6);
+}
+.cell[data-cell="now"] {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--learn-accent, #3b82f6);
+}
+
+/* ── 연속 시간 줄 ─────────────────────────────────────────── */
+.streakRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-bottom: 12px;
+  color: var(--learn-muted, #596c86);
+}
+.streakLabel {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.streakTrack {
+  flex: 1 1 96px;
+  min-width: 96px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--learn-track, #dde3ec);
+}
+.streakFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--learn-done, #1d7550);
+  transform-origin: left center;
+  animation-name: streakShrink;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes streakShrink {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+.streakNote {
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--learn-done-bg, #e9f5ee);
+  color: var(--learn-done, #1d7550);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.pill[data-pop="true"] {
+  animation: pillPop 360ms ease-out 1;
+}
+@keyframes pillPop {
+  from {
+    transform: scale(1.18);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* ── 문제 글 ──────────────────────────────────────────────── */
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.chip {
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: var(--learn-soft, #eff6ff);
+  color: var(--learn-accent-hover, #2563eb);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.chipLabel {
+  font-size: 15px;
+}
+.statement {
+  margin: 0 0 14px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.5px;
+}
+.hintRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.hint {
+  color: var(--learn-accent-hover, #2563eb);
+  font-size: 13px;
+  font-weight: 700;
+}
+.quiet {
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--learn-ink, #172b4d);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+button.quiet {
+  cursor: pointer;
+}
+
+/* ── 보기 단추 ────────────────────────────────────────────── */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 72px;
+  padding: 10px;
+  border: 2px solid var(--learn-track, #dde3ec);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--learn-ink, #172b4d);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+}
+button.choice {
+  cursor: pointer;
+}
+.choice:disabled {
+  cursor: default;
+}
+.choice[data-state="ok"] {
+  --answer-key-ink: var(--ok-ink);
+  --answer-key-edge: var(--ok-edge);
+  --answer-key-depth: var(--ok-edge);
+  border-color: var(--ok-edge);
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+.choice[data-state="no"] {
+  --answer-key-ink: var(--no-ink);
+  --answer-key-edge: var(--no-edge);
+  --answer-key-depth: var(--no-edge);
+  border-color: var(--no-edge);
+  background: var(--no-bg);
+  color: var(--no-ink);
+}
+.choice[data-state="rest"] {
+  opacity: 0.55;
+}
+.choiceText {
+  min-width: 0;
+}
+.choiceText:has(.mark) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.1em;
+  height: 1.1em;
+}
+.mark svg {
+  width: 100%;
+  height: 100%;
+}
+.num {
+  display: grid;
+  flex: 0 0 24px;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--learn-neutral, #edf0f6);
+  color: var(--learn-muted, #596c86);
+  font-size: 12px;
+  font-weight: 700;
+}
+.choice[data-state="ok"] .num,
+.choice[data-state="no"] .num {
+  background: #fff;
+  color: inherit;
+}
+.tag {
+  position: absolute;
+  top: -10px;
+  right: 8px;
+  padding: 0 8px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 19px;
+}
+.choice[data-state="ok"] .tag {
+  background: var(--ok-ink);
+}
+.choice[data-state="no"] .tag {
+  background: var(--no-ink);
+}
+
+/* ── 까닭 · 넘김 ──────────────────────────────────────────── */
+.why {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--learn-line, #bfdbfe);
+  border-radius: 10px;
+  background: var(--learn-wash, #f5f9ff);
+}
+.whyLabel {
+  margin-bottom: 3px;
+  color: var(--learn-muted, #596c86);
+  font-size: 12px;
+  font-weight: 700;
+}
+.whyBody {
+  font-size: 15px;
+  line-height: 1.55;
+}
+.action {
+  margin-top: 12px;
+}
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--learn-accent-hover, #2563eb);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.button:not(:disabled):hover {
+  background: var(--learn-accent-strong, #1d4ed8);
+}
+.button:disabled {
+  background: var(--learn-neutral, #edf0f6);
+  color: var(--learn-muted, #596c86);
+  cursor: default;
+}
+.button:disabled kbd {
+  border-color: currentColor;
+  color: inherit;
+}
+.button svg {
+  width: 18px;
+  height: 18px;
+}
+.soft {
+  background: var(--learn-soft, #eff6ff);
+  color: var(--learn-accent-hover, #2563eb);
+}
+.soft:not(:disabled):hover {
+  background: var(--learn-soft-hover, #dbeafe);
+}
+.note {
+  margin: 10px 2px 0;
+  color: var(--learn-muted, #596c86);
+  font-size: 12px;
+}
+
+/* ── 그림 머리(H3 — 목록 · 한 판 끝) ──────────────────────── */
+.scene {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--learn-control, #b8c4d6);
+  border-radius: 14px;
+  background-color: var(--learn-soft, #eff6ff);
+  background-image: var(--arcade-board, none);
+}
+.lobbyScene {
+  height: 104px;
+  margin: 4px 0 10px;
+  background-position: center top;
+  background-size: 250%;
+}
+.endScene {
+  height: 150px;
+  background-position: center top;
+  background-size: 360%;
+}
+.scenePad {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 6px 12px 8px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 90%);
+}
+.eyebrow {
+  color: var(--learn-accent-hover, #2563eb);
+  font-size: 12px;
+  font-weight: 700;
+}
+.lobbyTitle {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.3;
+  letter-spacing: -0.5px;
+}
+.sceneRider {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  transform: scaleX(-1);
+  pointer-events: none;
+}
+.sceneGuide {
+  position: absolute;
+  right: 10px;
+  bottom: 0;
+  width: 100px;
+  height: auto;
+  pointer-events: none;
+}
+.lead {
+  margin: 0 0 10px;
+  color: var(--learn-muted, #596c86);
+  font-size: 13px;
+}
+.opened {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--learn-done-bg, #e9f5ee);
+  color: var(--learn-done, #1d7550);
+  font-size: 13px;
+  font-weight: 700;
+}
+.opened svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.opened[data-open="false"] {
+  background: var(--learn-wash, #f5f9ff);
+  color: var(--learn-muted, #596c86);
+}
+
+/* ── 목록 ─────────────────────────────────────────────────── */
+.games {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.game {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--learn-track, #dde3ec);
+  border-radius: 14px;
+  background: #fff;
+}
+.thumb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--learn-line-soft, #dbeafe);
+  border-radius: 12px;
+  background: #fff;
+  color: #405a80;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+}
+.thumb[data-mark="nextLine"] {
+  font-family: "Times New Roman", Times, serif;
+  font-style: italic;
+  font-size: 20px;
+}
+.gameText {
+  flex: 1;
+  min-width: 0;
+}
+.gameName {
+  font-size: 15px;
+  font-weight: 700;
+}
+.gameLine {
+  color: var(--learn-muted, #596c86);
+  font-size: 12px;
+}
+.demoTag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--learn-warning-bg, #fff4df);
+  color: var(--learn-warning, #8a5a06);
+  font-size: 11px;
+  font-weight: 700;
+}
+.start {
+  flex: none;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--learn-soft, #eff6ff);
+  color: var(--learn-accent-hover, #2563eb);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+button.start {
+  cursor: pointer;
+}
+.start:not(:disabled):hover {
+  background: var(--learn-soft-hover, #dbeafe);
+}
+
+/* ── 탐험 홈의 카드 ──────────────────────────────────────── */
+.homeCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--learn-track, #dde3ec);
+  border-radius: 14px;
+  background: #fff;
+}
+.homeMarks {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  grid-column: 1 / -1;
+}
+.homeMarks span {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 3px;
+  border: 1px solid var(--learn-line-soft, #dbeafe);
+  border-radius: 8px;
+  color: #405a80;
+  font-size: 11px;
+  font-weight: 800;
+}
+.homeLocked {
+  color: var(--learn-muted, #596c86);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ── 한 판 끝 ─────────────────────────────────────────────── */
+.endBig {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.endBig b {
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+.endBig span {
+  color: var(--learn-muted, #596c86);
+  font-size: 15px;
+}
+.endStrip {
+  margin-top: 10px;
+  padding: 0;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.statChip {
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: var(--learn-neutral, #edf0f6);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.listTitle {
+  margin: 12px 2px 6px;
+  color: var(--learn-muted, #596c86);
+  font-size: 13px;
+  font-weight: 700;
+}
+.reviews {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.review {
+  display: grid;
+  gap: 4px;
+  padding: 11px 13px;
+  border: 1px solid var(--learn-track, #dde3ec);
+  border-radius: 12px;
+  background: #fff;
+}
+.reviewText {
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.reviewBlank {
+  display: inline-block;
+  width: 2.6em;
+  margin-inline: 3px;
+  border-bottom: 2px solid var(--learn-control, #b8c4d6);
+}
+.said {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.mine {
+  color: var(--no-ink);
+}
+.right {
+  color: var(--ok-ink);
+}
+.reviewWhy {
+  color: var(--learn-muted, #596c86);
+  font-size: 13px;
+}
+.allRight {
+  margin: 12px 2px 0;
+  color: var(--learn-done, #1d7550);
+  font-size: 13px;
+  font-weight: 700;
+}
+.endActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.endActions[data-count="1"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ── PC ───────────────────────────────────────────────────── */
+@media (min-width: 768px) {
+  .homeCard {
+    display: flex;
+  }
+  .screen {
+    --strip-inset: 22px;
+    padding-inline: 14px;
+  }
+  .crumb {
+    font-size: 13px;
+  }
+  .back {
+    border-radius: 8px;
+    font-weight: 650;
+  }
+  .sheetBody {
+    padding: 20px 32px 28px;
+  }
+  .band {
+    height: 80px;
+    background-size: cover;
+  }
+  .band[data-art="none"] {
+    height: 52px;
+  }
+  .pad {
+    top: 12px;
+  }
+  .padTitle {
+    left: 14px;
+  }
+  .padCount {
+    right: 14px;
+  }
+  .rider {
+    width: 44px;
+    height: 44px;
+  }
+  .strip {
+    padding-top: 8px;
+  }
+  .cell {
+    height: 18px;
+  }
+  .chipLabel {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--title-ink);
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: -0.98px;
+  }
+  .statement {
+    font-size: 26px;
+  }
+  .choice {
+    min-height: 70px;
+  }
+  .whyBody {
+    font-size: 16px;
+  }
+  .action {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 14px;
+  }
+  .action .button,
+  .endActions .button {
+    width: auto;
+    min-width: 200px;
+    min-height: 52px;
+    gap: 7px;
+  }
+  .lobbyScene {
+    height: 176px;
+    margin-bottom: 14px;
+    border-radius: 20px;
+    background-position: center 1%;
+    background-size: 130%;
+  }
+  .endScene {
+    height: 190px;
+    background-size: 140%;
+  }
+  .scenePad {
+    top: 20px;
+    left: 20px;
+    padding: 10px 18px 12px;
+  }
+  .lobbyTitle {
+    font-size: 38px;
+    font-weight: 750;
+    line-height: 1.25;
+    letter-spacing: -1.52px;
+  }
+  .sceneRider {
+    width: 64px;
+    height: 64px;
+  }
+  .sceneGuide {
+    right: 32px;
+    width: 150px;
+  }
+  .lead {
+    margin-bottom: 14px;
+    font-size: 15px;
+  }
+  .opened {
+    margin-bottom: 16px;
+  }
+  .games {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .game {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 20px;
+    border-color: #dee4ea;
+    border-radius: 20px;
+    box-shadow: 0 6px 24px rgb(32 54 83 / 5%);
+  }
+  .thumb {
+    width: 84px;
+    height: 84px;
+    font-size: 22px;
+  }
+  .gameText {
+    flex: 1;
+  }
+  .gameName {
+    font-size: 18px;
+    font-weight: 750;
+  }
+  .gameLine {
+    font-size: 13px;
+  }
+  .start {
+    min-height: 48px;
+    border-radius: 13px;
+  }
+  .endBig b {
+    font-size: 44px;
+  }
+  .reviews {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 12px;
+  }
+  .review {
+    padding: 14px 16px;
+    border-color: var(--learn-line, #bfdbfe);
+    background: var(--learn-wash, #f5f9ff);
+  }
+  .endActions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+  }
+  .endActions .soft {
+    min-width: 150px;
+  }
+  .endActions[data-count="2"] {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rider {
+    transition: none;
+  }
+  .pill[data-pop="true"] {
+    animation: none;
+  }
+  .streakFill {
+    animation-timing-function: steps(10, end);
+  }
+}

@@ -1,0 +1,167 @@
+/*
+ * E 다음 줄 고르기 — 단계별 풀이 칠판(05 §8.27 «어느 옷에서나»). 칠판 에셋은 «단계별 풀이 고르기»와 같은 것
+ * (`public/images/stepwise/boards/` — Codex 제작). 판 둘레 · 표면은 그 화면의 `.board` 와 같은 값.
+ */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--learn-track, #dde3ec);
+  border-radius: 14px;
+  background: #fff;
+}
+.title {
+  font-size: 14px;
+  font-weight: 800;
+}
+.count {
+  color: var(--learn-muted, #596c86);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.layout {
+  display: grid;
+  gap: 12px;
+}
+.board {
+  --board-surface: url("/images/stepwise/boards/chalkboard-surface.png");
+  --board-frame: url("/images/stepwise/boards/chalkboard-frame.svg");
+  --frame-slice: 26;
+  --frame-width: 16px;
+  --recess: #101b15a8;
+  --board-base: #203e34;
+  --board-ink: #f4f5e9;
+  --board-accent: #ffdf86;
+  --board-tag: #addfff;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 170px;
+  padding: calc(var(--frame-width) + 12px) calc(var(--frame-width) + 12px)
+    calc(var(--frame-width) + 14px);
+  color: var(--board-ink);
+  filter: drop-shadow(0 4px 5px #231b172e);
+}
+.board::before,
+.board::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.board::before {
+  z-index: -1;
+  inset: var(--frame-width);
+  background: var(--board-surface) repeat var(--board-base);
+  box-shadow: inset 0 3px 9px var(--recess);
+}
+.board::after {
+  inset: 0;
+  border: var(--frame-width) solid transparent;
+  border-image: var(--board-frame) var(--frame-slice) stretch;
+}
+.boardLabel {
+  color: var(--board-tag);
+  font-size: 13px;
+  font-weight: 700;
+}
+.lines {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.line {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 6px;
+  align-items: baseline;
+}
+.lineMark {
+  color: var(--board-accent);
+  font-size: 13px;
+  font-weight: 800;
+}
+.lineMark[data-kind="reveal"] {
+  color: var(--board-tag);
+}
+.lineMath {
+  min-width: 0;
+  font-size: 21px;
+  overflow-wrap: anywhere;
+}
+.lineNote {
+  display: block;
+  margin-top: 1px;
+  color: var(--board-ink);
+  font-size: 13px;
+  opacity: 0.85;
+}
+.blank {
+  display: inline-grid;
+  place-items: center;
+  width: 130px;
+  height: 34px;
+  border: 2px dashed var(--board-tag);
+  border-radius: 8px;
+  color: var(--board-tag);
+  font-weight: 700;
+}
+.prompt {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.choiceList {
+  display: grid;
+  gap: 8px;
+}
+.choiceList button {
+  justify-content: flex-start;
+  min-height: 54px;
+  font-size: 19px;
+}
+.reason {
+  margin-top: 12px;
+}
+
+@media (min-width: 768px) {
+  .head {
+    padding: 12px 18px;
+  }
+  .title {
+    font-size: 15px;
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .board {
+    min-height: 420px;
+  }
+  .lineMath {
+    font-size: 25px;
+  }
+  .prompt {
+    font-size: 21px;
+  }
+  .choiceList button {
+    min-height: 58px;
+    font-size: 21px;
+  }
+}
+.choiceLabel {
+  display: block;
+  margin-top: 2px;
+  color: var(--learn-muted, #596c86);
+  font-size: 13px;
+  font-weight: 600;
+}

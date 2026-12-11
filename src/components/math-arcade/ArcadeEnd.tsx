@@ -1,0 +1,215 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import type { GuideId } from "@/contracts/mathSrsGuide.contract";
+import type { JourneyTheme } from "@/lib/math-explorers/journeyThemes";
+import { guideAssetPath } from "@/lib/math-srs/guideAssets";
+import { ARCADE_GAMES, type ArcadeSummary } from "@/lib/math-arcade/types";
+import type { ArcadeSaveResult } from "@/lib/math-arcade/records";
+import { FadingMath } from "@/components/fading/FadingMath";
+import {
+  ArcadeStrip,
+  ArcadeSubHeader,
+  Icon,
+  boardStyle,
+  scoreText,
+  streakUnit,
+  type BandCell,
+} from "./ArcadeParts";
+import s from "./arcade.module.css";
+
+/** 걸린 시간 «2분 08초» · «48초» */
+export function durationText(ms: number) {
+  const total = Math.max(0, Math.round(ms / 1000));
+  const min = Math.floor(total / 60);
+  const sec = total % 60;
+  return min > 0 ? `${min}분 ${String(sec).padStart(2, "0")}초` : `${sec}초`;
+}
+
+/**
+ * 한 판 끝(H3) — 테마 그림 머리에 점수 · 탈것 · 길잡이 «마침» 한 번(§8.27). 아래에 같은 판의 첫 답 눈금 · 기록 칩 ·
+ * 틀린 것과 까닭 · «틀린 것만 다시» / «한 판 더». 수는 전부 같은 판의 첫 답에서 나온다(codex 1차 — H4 의 «최고 연속 5»가 칸과 어긋났다).
+ */
+export function ArcadeEnd({
+  summary,
+  save,
+  theme,
+  guide,
+  crumb,
+  onLobby,
+  onRetry,
+  onAgain,
+}: {
+  summary: ArcadeSummary;
+  save: ArcadeSaveResult;
+  theme: JourneyTheme;
+  guide: GuideId | null;
+  crumb: string;
+  onLobby: () => void;
+  onRetry: (() => void) | null;
+  onAgain: (() => void) | null;
+}) {
+  const info = ARCADE_GAMES[summary.game];
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
+  const rider = theme.boardImage ? (theme.riderImages?.left ?? null) : null;
+  const best = save.record?.best ?? null;
+  const chips: string[] = [];
+  if (summary.bestStreak > 0)
+    chips.push(`최고 연속 ${summary.bestStreak}${streakUnit(summary.game)}`);
+  chips.push(durationText(summary.elapsedMs));
+  for (const extra of summary.extras) {
+    if (summary.game === "rain" && extra.label === "물 높이") continue;
+    chips.push(`${extra.label} ${extra.value}`);
+  }
+  if (save.saved && best && save.bestBefore)
+    chips.push(`내 최고 ${scoreText(summary.game, best)}`);
+  if (save.saved && save.previous)
+    chips.push(`지난 판 ${scoreText(summary.game, save.previous)}`);
+  const wrongTitle =
+    summary.game === "rain"
+      ? "다시 볼 방울"
+      : summary.game === "chosung"
+        ? `틀린 낱말 ${summary.wrong.length}개`
+        : summary.game === "board"
+          ? `틀린 ${summary.wrong.length}칸`
+          : `틀린 ${summary.wrong.length}${info.unit} — 까닭과 함께`;
+  const marks: BandCell[] = [...summary.marks];
+  if (summary.game === "board" && marks.length > 0) {
+    while (marks.length < summary.total) marks.push("todo");
+  }
+
+  return (
+    <div className={s.screen}>
+      <ArcadeSubHeader back="오락실" onBack={onLobby} crumb={crumb} />
+      <div className={`${s.scene} ${s.endScene}`} style={boardStyle(theme)}>
+        <div className={s.scenePad}>
+          <h2
+            ref={heading}
+            tabIndex={-1}
+            className={s.eyebrow}
+            style={{ margin: 0, outline: "none" }}
+          >
+            {info.name}
+            {summary.retryOnly ? " · 틀린 것만" : ""} · 한 판 끝
+          </h2>
+          <div className={s.endBig}>
+            <b>
+              {summary.score} / {summary.total}
+            </b>
+            <span>{info.unit}</span>
+          </div>
+        </div>
+        {rider ? (
+          // eslint-disable-next-line @next/next/no-img-element -- 공개 그림 한 장(진도판의 탈것)
+          <img
+            className={s.sceneRider}
+            src={rider}
+            alt=""
+            style={{ right: "34%", top: 12 }}
+          />
+        ) : null}
+        {guide ? (
+          // eslint-disable-next-line @next/next/no-img-element -- 학생이 고른 길잡이의 «마침» 자세(공개 그림)
+          <img
+            className={s.sceneGuide}
+            src={guideAssetPath(guide, "done")}
+            alt=""
+            width={200}
+            height={152}
+          />
+        ) : null}
+      </div>
+      {marks.length > 0 ? (
+        <ArcadeStrip
+          className={s.endStrip}
+          cells={marks}
+          label="이 판의 첫 답"
+        />
+      ) : null}
+      <div className={s.chips}>
+        {chips.map((chip) => (
+          <span key={chip} className={s.statChip}>
+            {chip}
+          </span>
+        ))}
+      </div>
+      {summary.wrong.length > 0 ? (
+        <>
+          <div className={s.listTitle}>{wrongTitle}</div>
+          <ul className={s.reviews}>
+            {summary.wrong.map((item, i) => {
+              const blank =
+                summary.game === "board" ? item.prompt.indexOf("( )") : -1;
+              const cloze = summary.game === "chosung";
+              const missed = summary.game === "rain" && item.mine === "놓침";
+              const explainsAnswer =
+                summary.game === "nextLine" && item.why.includes(item.correct);
+              return (
+                <li key={`${item.id}-${i}`} className={s.review}>
+                  <div className={s.reviewText}>
+                    {blank >= 0 ? (
+                      <>
+                        <FadingMath text={item.prompt.slice(0, blank)} />
+                        <span
+                          className={s.reviewBlank}
+                          role="img"
+                          aria-label="빈칸"
+                        />
+                        <FadingMath text={item.prompt.slice(blank + 3)} />
+                      </>
+                    ) : (
+                      <FadingMath
+                        text={cloze ? item.why || item.prompt : item.prompt}
+                      />
+                    )}
+                  </div>
+                  <div className={s.said}>
+                    <span className={s.mine}>
+                      {missed ? (
+                        "놓쳤어요"
+                      ) : (
+                        <>
+                          내 답 <FadingMath text={item.mine} />
+                        </>
+                      )}
+                    </span>
+                    {explainsAnswer ? null : (
+                      <span className={s.right}>
+                        정답 <FadingMath text={item.correct} />
+                      </span>
+                    )}
+                  </div>
+                  {item.why && !cloze && blank < 0 ? (
+                    <div className={s.reviewWhy}>
+                      <FadingMath text={item.why} />
+                    </div>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      ) : (
+        <p className={s.allRight}>이 판은 틀린 것이 없어요.</p>
+      )}
+      {onAgain ? (
+        <div className={s.endActions} data-count={onRetry ? 2 : 1}>
+          {onRetry ? (
+            <button type="button" className={s.button} onClick={onRetry}>
+              <span>틀린 것만 다시</span>
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className={onRetry ? `${s.button} ${s.soft}` : s.button}
+            onClick={onAgain}
+          >
+            <span>한 판 더</span>
+            {onRetry ? null : Icon.next}
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
