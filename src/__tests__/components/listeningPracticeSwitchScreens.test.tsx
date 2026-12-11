@@ -4,7 +4,7 @@
  *  - 학생 «영어듣기»의 «듣기평가 연습» 입구 카드 — 꺼져 있으면 없다. 연습 화면 주소는 404.
  * 스위치는 서버가 읽고(`listeningPracticeEnabled`) 화면에는 참 · 거짓만 내려준다 — 화면 부품의 기본값은 «꺼짐».
  */
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -31,8 +31,11 @@ afterEach(() => {
 });
 
 function stubFetch() {
-  const fetcher = vi.fn(async (url: string) =>
-    Response.json(url.includes("/practice") ? [] : { data: [] }),
+  // 연습 API 는 답하지 않는다(읽는 중) — 이 시험은 «무엇을 그리나»만 본다
+  const fetcher = vi.fn((url: string) =>
+    url.includes("/practice")
+      ? new Promise<Response>(() => {})
+      : Promise.resolve(Response.json({ data: [] })),
   );
   vi.stubGlobal("fetch", fetcher);
   return fetcher;
@@ -50,12 +53,21 @@ describe("교사 — «듣기평가 연습» 탭", () => {
     ).toBe(false);
   });
 
-  it("practice 이면 탭이 있다", async () => {
+  it("practice 이면 탭이 있고, 연습 화면을 늦게 실어 그린다(next/dynamic — 통합 검토 S3)", async () => {
     stubFetch();
     render(<ListeningStudio practice />);
+    const tab = await screen.findByRole("button", { name: "듣기평가 연습" });
+    fireEvent.click(tab);
     expect(
-      await screen.findByRole("button", { name: "듣기평가 연습" }),
+      await screen.findByRole("tablist", { name: "듣기평가 연습" }),
     ).toBeTruthy();
+  });
+
+  it("꺼져 있으면 연습 화면의 탭 줄이 없다", async () => {
+    const fetcher = stubFetch();
+    render(<ListeningStudio />);
+    await waitFor(() => expect(fetcher).toHaveBeenCalled());
+    expect(screen.queryByRole("tablist", { name: "듣기평가 연습" })).toBeNull();
   });
 });
 

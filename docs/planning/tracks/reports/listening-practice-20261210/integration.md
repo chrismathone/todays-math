@@ -189,8 +189,16 @@
      - 지금 통과하는 폴더는 14다(원본 8 · 변형 6 — `store.md` §17.4 계획 실측).
      - 원본은 `ENGLISH_LISTENING_NATIONAL_IMPORT=on` 일 때만 목록에 든다.
      - 음원 · 그림을 내려면 비공개 Storage 설정이 있어야 한다.
-  3. **스위치 on** — 운영 환경 변수 `ENGLISH_LISTENING_PRACTICE=on` 을 넣고 다시 배포한다.
-- 되돌리기: 변수를 지우거나(또는 `on` 이 아닌 값) 다시 배포하면 탭 · 카드 · API 가 다시 닫힌다. 표 · 기록은 그대로 남는다.
+  3. **스위치 on** — 아래 세 걸음을 체크리스트로 한다(통합 검토 S4).
+     - [ ] ① 변수 추가 — 운영(Production) 환경 변수에 `ENGLISH_LISTENING_PRACTICE=on`(글자 그대로 · 소문자 · 공백 없이).
+     - [ ] ② 다시 배포 — Vercel 은 환경 변수를 바꾼 뒤 **다시 배포해야** 반영된다. 변수만 넣고 끝내면 그대로 꺼져 있다.
+     - [ ] ③ 확인 — 학생 계정(영어 듣기 메뉴가 켜진)으로 `/learn/english-listening` 에 «듣기평가 연습» 카드가 서는지 본다.
+       교사 «영어 듣기»에 «듣기평가 연습» 탭이 서는지도 본다.
+- **끌 때(되돌리기)도 같은 세 걸음**이다.
+  - [ ] ① 변수 지우기(또는 `on` 이 아닌 값).
+  - [ ] ② 다시 배포.
+  - [ ] ③ `/learn/english-listening` 에서 카드가 **사라졌는지** 본다. 교사 탭도 없어야 한다.
+  - 끄면 탭 · 카드 · API 가 다시 닫힌다. 표 · 기록은 그대로 남는다.
 - 적용 · 싣기 · 켜기는 원장님 승인 뒤 리드가 한다. 이 갈래는 하지 않았다.
 
 ## 4. 남은 것
@@ -221,3 +229,24 @@
 - 결과:
   - 관련 66파일 **1,206개 통과**(`--maxWorkers=2` — 연습 전부 · 화면 · 전수 가드 · `withErrorLog` · `errorLogRouteCoverage` · `UnifiedWorkspace.access` · `englishListeningStudio`).
   - `npm run type-check` 0 · `npm run lint:affordance` 0 · 바꾼 파일 ESLint 0 · prettier 깨끗.
+
+## 6. 통합 검토 반영(`integration-review.md` — B0 · F1 · S4)
+
+- **S1** — `withErrorLog` 의 `unlogged` 판정을 try 로 감쌌다. 던지면 «기록함» 쪽이다(응답을 잃지 않는다).
+  - 새 전수 시험 `errorLogUnlogged.test.ts` 는 `src/app/**/route*.ts` 전부를 훑는다. `unlogged` 가 `isPracticeOffResponse` 하고만 쓰이는지 본다.
+  - 음성 대조 넷: `() => true` · 다른 이름 · 줄임 꼴 · 줄 바꿈.
+  - RED 를 먼저 봤다. «던지는 판정» 시험은 고치기 전에 빨갰다. 미리 듣기 라우트를 `() => true` 로 바꾼 변이도 빨갰다.
+- **S2** — 스위치 전수 시험의 모집단에 경로 조건을 합집합으로 더했다. 경로에 `listening` 다음 `practice` 조각이 있는 `route.ts` 다.
+  - `api/exam/practice/**` 는 수학 «시험 연습»이라 `listening` 을 같이 본다.
+  - 변이: 연습 모듈을 부르지 않는 가짜 라우트 `…/learn/listening/practice/zz-fake/route.ts` 를 넣었다. 그 결과 6개가 빨갰다. 가짜 라우트는 지웠다.
+- **S3** — `ListeningStudio` 가 교사 연습 화면을 `next/dynamic` 으로 싣는다. 새 파일 `practice-teacher/PracticeTeacherPanel.tsx` 가 운영 원천과 `PracticeTeacher` 를 묶는다.
+  - `practice` 가 참일 때만 그리므로 그때만 싣는다.
+  - 화면 시험에 둘을 더했다: 켜면 탭을 눌러 연습 탭 줄이 늦게 실려 서고, 끄면 없다.
+- **S4** — §3.5 의 켜는 차례 ③ 을 «변수 추가 → 다시 배포 → 카드 확인» 체크리스트로 바꿨다. 끌 때도 같은 세 걸음이다.
+- **F1** — 개발 화면 바로가기 목록(`src/lib/devLauncher/registry.ts` `FEATURE`)에 두 줄을 더했다. `PROD` 는 없다.
+  - `["listening-practice", "듣기평가 연습 · 학생 화면"]`
+  - `["listening-practice-teacher", "듣기평가 연습 · 교사 화면"]`
+  - 리드 정정: `listen-ui-s` 에는 이 목록 파일이 없어(main 에 나중에 들어옴) 그 가지는 줄을 못 더한다. 그래서 여기서 고쳤다.
+  - `devLauncherRegistry.test.ts` 는 고치기 전에 빨갰다(두 주소). 고친 뒤 11/11 이다.
+  - `listen-ui-s` 의 새 커밋(«단계 바로 가기»)은 검토 중이라 아직 합치지 않았다.
+- 시험: 관련 67파일 **1,214개 통과**(`--maxWorkers=2`) · `devLauncherRegistry` 11/11 · `npm run type-check` 0 · `npm run lint:affordance` 0 · 바꾼 파일 ESLint 0.

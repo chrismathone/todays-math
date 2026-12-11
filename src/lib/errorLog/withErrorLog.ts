@@ -391,7 +391,7 @@ export function withErrorLog<H extends RouteHandler>(
     if (
       response instanceof Response &&
       response.status >= 400 &&
-      !options.unlogged?.(response)
+      !skipsLog(options.unlogged, response)
     )
       logRejection(
         response,
@@ -404,6 +404,19 @@ export function withErrorLog<H extends RouteHandler>(
     return response;
   };
   return Object.assign(wrapped, { [ERROR_LOG_ROUTE]: route });
+}
+
+/** `unlogged` 판정 — 던지면 «기록함» 쪽(처리기의 응답을 잃지 않는다 · 통합 검토 S1). 쓰는 곳은 errorLogUnlogged.test.ts 가 센다 */
+function skipsLog(
+  unlogged: ((response: Response) => boolean) | undefined,
+  response: Response,
+): boolean {
+  if (!unlogged) return false;
+  try {
+    return unlogged(response) === true;
+  } catch {
+    return false;
+  }
 }
 
 /** 거절 응답 하나를 기록한다 — 본문은 복제해서 읽고, 머리에 줄 id 를 붙인다. */

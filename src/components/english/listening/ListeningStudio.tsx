@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   ListeningSetDetail,
   ListeningSetSummary,
@@ -16,8 +17,6 @@ import {
   type ListeningReviewKind,
 } from "./ListeningReviewPanel";
 import { ListeningAssignments } from "./ListeningAssignments";
-import { PracticeTeacher } from "./practice-teacher/PracticeTeacher";
-import { createHttpTeacherSource } from "./practice-teacher/source";
 import {
   editListeningDraft,
   emptyListeningEdit,
@@ -32,6 +31,12 @@ import { uploadListeningAudio } from "./listeningUpload";
 import WorkspacePageHeader from "@/components/unified/WorkspacePageHeader";
 import s from "./ListeningTeacherWorkspace.module.css";
 import tabs from "../EnglishTabs.module.css";
+
+/** 듣기평가 연습(D-166) — 스위치가 켜졌을 때만 그리므로 그때만 싣는다(통합 검토 S3) */
+const PracticeTeacherPanel = dynamic(
+  () => import("./practice-teacher/PracticeTeacherPanel"),
+  { ssr: false },
+);
 
 type Area = "materials" | "create" | "assignments" | "practice";
 
@@ -48,8 +53,6 @@ export default function ListeningStudio({
   onSetOpened?: (version: number) => void;
 }) {
   const [area, setArea] = useState<Area>("materials");
-  // 듣기평가 연습(D-166) — 교사 API 원천은 한 번만 만든다
-  const practiceSource = useMemo(() => createHttpTeacherSource(), []);
   const [materials, setMaterials] = useState<ListeningSetSummary[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [selected, setSelected] = useState<ListeningSetDetail | null>(null);
@@ -588,10 +591,7 @@ export default function ListeningStudio({
       </div>
       {practice ? (
         <div hidden={area !== "practice"}>
-          <PracticeTeacher
-            source={practiceSource}
-            active={active && area === "practice"}
-          />
+          <PracticeTeacherPanel active={active && area === "practice"} />
         </div>
       ) : null}
     </section>

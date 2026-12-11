@@ -69,9 +69,21 @@ function routeFiles(dir: string): string[] {
   });
 }
 
-/** 연습 모듈을 부르는 라우트 파일 전부(손 목록이 아니다) */
-const practiceRoutes = routeFiles(API_ROOT).filter((file) =>
-  readFileSync(file, "utf8").includes(PRACTICE_MODULE),
+/**
+ * 듣기평가 연습 라우트 전부(손 목록이 아니다) — 두 조건의 합집합(통합 검토 S2):
+ *  ① 연습 모듈(`@/lib/english/listening/practice/…`)을 글자 그대로 부르는 파일
+ *  ② 경로에 `listening` 과 `practice` 조각이 둘 다 있는 파일(`src/app/api/**\/listening/**\/practice/**\/route.ts`) —
+ *     상대 경로 · 다시 내보내는 모듈로 연습에 닿는 새 라우트도 든다.
+ *     `listening` 을 같이 보는 까닭: `api/exam/practice/**` 는 수학 «시험 연습»이라 이 스위치 밖이다.
+ */
+function practicePath(file: string): boolean {
+  const segments = path.relative(API_ROOT, file).split(path.sep);
+  const at = segments.indexOf("listening");
+  return at >= 0 && segments.indexOf("practice", at + 1) > at;
+}
+const practiceRoutes = routeFiles(API_ROOT).filter(
+  (file) =>
+    practicePath(file) || readFileSync(file, "utf8").includes(PRACTICE_MODULE),
 );
 
 function urlOf(file: string): string {
