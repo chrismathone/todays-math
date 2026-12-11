@@ -41,6 +41,7 @@ import {
 } from "./lib/paths";
 import {
   sharedWithMap,
+  sourceFileSha256,
   variantSourceSchema,
   type VariantSource,
 } from "./lib/source";
@@ -233,6 +234,10 @@ async function main() {
   guardPilotRound(ref);
   const level = levelFromArgs();
   const yes = hasYes();
+  // 원고 지문은 원고를 읽기 전에 잰다 — 그 사이에 원고가 바뀌면 남긴 지문이 옛것이라 표지가 «다시 합성 대기»로 닫힌다(3F2).
+  const sourceSha256 = sourceFileSha256(
+    path.join(levelDir(ref, level), "source.json"),
+  );
   const { source, steps, requests, voices } = speechRequests(ref, level);
   const cacheDir = clipCacheDir(ref);
 
@@ -365,6 +370,8 @@ async function main() {
   const synthesis = {
     round: roundLabel(ref),
     level,
+    /** 이 세트를 지은 원고의 지문 — 표지 · 그림 붙이기가 «원고가 세트보다 새것»을 이것으로 가린다(3F2). */
+    sourceSha256,
     startChime: {
       ms: samplesToMs(START_CHIME_SAMPLES),
       gapAfterMs: START_CHIME.gapAfterMs,

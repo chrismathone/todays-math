@@ -5,6 +5,8 @@
  * 원고는 저장소 밖(`listening-variants/{학년}/{해-회}/{level}/source.json`)에 둔다 — 만든 것이다.
  * 정답 근거(`evidence`) · 오답 까닭(`distractorNotes`)은 검토용이라 계약 세트에는 싣지 않는다.
  */
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { z } from "zod";
 import { listeningQuestionTypeSchema } from "../../../../src/contracts/englishListeningMetadata.contract";
 
@@ -221,3 +223,10 @@ export function spokenItemTexts(
       lines: item.lines.map((line) => line.en),
     }));
 }
+
+/**
+ * 원고 파일(`source.json`)의 지문 — 바이트 그대로의 소문자 hex sha256. 합성이 `synthesis.json` 에 남기고
+ * 표지 · 그림 붙이기가 «원고가 세트보다 새것»을 시각이 아니라 이것으로 가린다(3차 검토 3F2). 그림 목록에도 싣는다(3F3).
+ */
+export const sourceFileSha256 = (file: string): string =>
+  createHash("sha256").update(readFileSync(file)).digest("hex");

@@ -118,19 +118,25 @@ export const TOTAL_RECHECK_MS = 30_000;
 /**
  * 사는 도중의 문(2차 검토 2S1). 계획 어림은 평균이라 실제 구매가 넘칠 수 있고, 갈래 넷이 같이 돌면 전체 상한이 겹친다.
  * 새 구매(다시 녹음)를 열기 직전마다 부른다 — 지금 든 값이 상한에 닿았거나 셀 수 없으면 `open: false`(새 구매를 열지 않는다).
- * 회차 든 값은 부를 때마다, 전체 든 값은 `TOTAL_RECHECK_MS` 마다 다시 센다. `--over-cap-ok` 로 덮은 명령이면 늘 열린다.
+ * 회차 든 값은 부를 때마다, 전체 든 값은 `TOTAL_RECHECK_MS` 마다 다시 센다.
+ * `--over-cap-ok` 로 덮은 명령이면 닿아도 열린다 — 그때 처음 한 번 장부(`budget-overrides.jsonl`)에 «사는 도중» 줄을
+ * 남긴다. 시작 문이 상한 안이라 장부에 아무것도 안 적힌 채 습관처럼 붙인 덮기가 도중의 넘침을 소리 없이 열지 않게(3차 검토 3S5).
  */
 export function spendingGuard(options: {
   ref: RoundRef;
   argv?: string[];
   budget?: Budget;
+  /** 장부에 적을 명령 이름(덮기가 도중의 문을 열 때). */
+  command?: string;
+  overridesFile?: string;
   /** 시험용 — 주면 캐시를 세지 않는다. */
   roundSpent?: () => number;
   totalSpent?: () => number;
   now?: () => number;
 }): () => { open: boolean; why: string | null } {
   const argv = options.argv ?? process.argv;
-  if (overCapReason(argv)) return () => ({ open: true, why: null });
+  const override = overCapReason(argv);
+  let logged = false;
   const caps = capsFor(argv, options.budget ?? readBudget());
   const roundSpent =
     options.roundSpent ?? (() => roundCost(options.ref).spent.totalUsd);
@@ -149,7 +155,35 @@ export function spendingGuard(options: {
         ? `전체 든 값 US$${total.usd.toFixed(3)} ≥ 상한 US$${caps.totalCapUsd}`
         : null,
     ].filter((line): line is string => line !== null);
-    return { open: why.length === 0, why: why.length ? why.join(" · ") : null };
+    if (!why.length) return { open: true, why: null };
+    if (!override) return { open: false, why: why.join(" · ") };
+    if (!logged) {
+      logged = true;
+      const file = options.overridesFile ?? BUDGET_OVERRIDES;
+      mkdirSync(path.dirname(file), { recursive: true });
+      appendFileSync(
+        file,
+        `${JSON.stringify({
+          at: new Date().toISOString(),
+          round: roundLabel(options.ref),
+          command: `${options.command ?? "?"} — 사는 도중`,
+          during: true,
+          roundSpentUsd: Number.isFinite(round)
+            ? Number(round.toFixed(4))
+            : null,
+          totalSpentUsd: Number.isFinite(total.usd)
+            ? Number(total.usd.toFixed(4))
+            : null,
+          caps,
+          over: why,
+          reason: override,
+        })}\n`,
+      );
+      console.log(
+        `사는 도중에 상한에 닿았으나 덮습니다(장부에 남김): ${why.join(" · ")} — ${override}`,
+      );
+    }
+    return { open: true, why: null };
   };
 }
 

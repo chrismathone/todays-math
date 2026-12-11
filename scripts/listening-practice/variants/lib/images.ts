@@ -13,6 +13,10 @@
  * 그 자리에 붙을 수 있다. 그래서 그림을 둘 때 `images/manifest.json`(파일 이름 → 그 그림을 그린 설명의 지문
  * `briefSha256`)을 같이 두고, 붙이기는 지금 원고의 설명 지문과 manifest 의 값이 다 같을 때만 붙인다
  * (적히지 않음 · 다름 = «그림이 원고와 어긋남»). 빈 그림 목록은 어긋난 칸을 다시 낸다.
+ *
+ * 그림 한도(3차 검토 3S1): 세트 저장소의 싣기는 2MB 넘는 그림을 `IMAGE_TOO_LARGE` 로 거절하고, 계약은 너비 · 높이
+ * 4000px 까지다. 붙이기는 같은 한도를 먼저 본다 — 넘는 그림이 있으면 붙이지 않는다(«큰 그림 N»). `--shrink` 는 넘는
+ * 그림을 한도 안으로 줄이고(원본은 `images/.orig/` 에 둔다) 붙인다. 지문은 설명의 것이라 줄여도 다시 적지 않는다.
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -48,12 +52,75 @@ export const variantImageKey = (
 export const imagesDir = (ref: RoundRef, level: VariantLevel) =>
   path.join(levelDir(ref, level), "images");
 
-/** 그 세트 `images/` 의 파일 크기(PNG 머리). 없거나 PNG 가 아니면 null. */
+/**
+ * 세트 저장소의 그림 한도 — `src/lib/english/listening/practice/setImport.ts` 의 `PRACTICE_IMAGE_MAX_BYTES`(2MB)와 같다.
+ * 그 파일은 세트 저장소 가지에 있어 여기서 import 하지 못한다 — 값을 바꾸면 둘을 같이 바꾼다.
+ */
+export const PRACTICE_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
+/** 계약(`listeningPracticeImageSchema`)의 너비 · 높이 상한. */
+export const PRACTICE_IMAGE_MAX_SIDE = 4000;
+
+/** 그림 한 장의 크기 — 너비 · 높이(PNG 머리) · 파일 바이트(없으면 재지 않은 것). */
+export interface ImageFileInfo {
+  width: number;
+  height: number;
+  bytes?: number;
+}
+
+/** 한도를 넘으면 그 까닭(«3.1MB > 2MB» · «5000×300 > 4000px»), 안이면 null. */
+export function imageOverLimit(info: ImageFileInfo): string | null {
+  const over: string[] = [];
+  if (info.bytes !== undefined && info.bytes > PRACTICE_IMAGE_MAX_BYTES)
+    over.push(`${(info.bytes / 1024 / 1024).toFixed(1)}MB > 2MB`);
+  if (
+    info.width > PRACTICE_IMAGE_MAX_SIDE ||
+    info.height > PRACTICE_IMAGE_MAX_SIDE
+  )
+    over.push(`${info.width}×${info.height} > ${PRACTICE_IMAGE_MAX_SIDE}px`);
+  return over.length ? over.join(" · ") : null;
+}
+
+/** 그 세트 `images/` 의 파일 크기(PNG 머리) · 바이트. 없거나 PNG 가 아니면 null. */
 export const imageFileSize =
-  (ref: RoundRef, level: VariantLevel) => (name: string) => {
+  (ref: RoundRef, level: VariantLevel) =>
+  (name: string): ImageFileInfo | null => {
     const file = path.join(imagesDir(ref, level), name);
-    return existsSync(file) ? pngSize(readFileSync(file)) : null;
+    if (!existsSync(file)) return null;
+    const bytes = readFileSync(file);
+    const size = pngSize(bytes);
+    return size ? { ...size, bytes: bytes.length } : null;
   };
+
+/**
+ * 한도를 넘는 PNG 를 한도 안으로(`--shrink`). 먼저 크기를 그대로 두고 다시 눌러 보고, 그래도 넘으면 가로세로 비를 지켜
+ * 줄여 가며 다시 누른다. 못 맞추면 null. sharp 는 부를 때만 읽는다(시험 · 다른 명령이 끌고 오지 않게).
+ */
+export async function shrinkToLimits(
+  bytes: Buffer,
+): Promise<{ bytes: Buffer; width: number; height: number } | null> {
+  const size = pngSize(bytes);
+  if (!size) return null;
+  const sharp = (await import("sharp")).default;
+  let scale = Math.min(
+    1,
+    PRACTICE_IMAGE_MAX_SIDE / Math.max(size.width, size.height),
+  );
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const width = Math.max(1, Math.floor(size.width * scale));
+    const height = Math.max(1, Math.floor(size.height * scale));
+    const out = await sharp(bytes)
+      .resize(width, height, { fit: "fill" })
+      .png({ compressionLevel: 9, adaptiveFiltering: true })
+      .toBuffer();
+    if (!imageOverLimit({ width, height, bytes: out.length }))
+      return { bytes: out, width, height };
+    scale *= Math.min(
+      0.9,
+      Math.sqrt(PRACTICE_IMAGE_MAX_BYTES / out.length) * 0.95,
+    );
+  }
+  return null;
+}
 
 export const isPendingKey = (key: string) => key.startsWith("pending/");
 
@@ -192,7 +259,7 @@ export function attachImages(
   set: ListeningPracticeSet,
   ref: RoundRef,
   level: VariantLevel,
-  file: (fileName: string) => { width: number; height: number } | null,
+  file: (fileName: string) => ImageFileInfo | null,
   pairing: ImagePairing,
 ): {
   set: ListeningPracticeSet;
@@ -200,6 +267,8 @@ export function attachImages(
   missing: string[];
   /** 파일은 있으나 manifest 에 없거나 지금 설명 지문과 다른 그림 — «그림이 원고와 어긋남». */
   mismatched: string[];
+  /** 세트 저장소 · 계약 한도(2MB · 4000px)를 넘는 그림 — «큰 그림»(3S1). */
+  tooLarge: { fileName: string; why: string }[];
   changed: number;
   resized: { fileName: string; from: string; to: string }[];
 } {
@@ -207,6 +276,7 @@ export function attachImages(
   const found = new Map<string, { width: number; height: number }>();
   const missing: string[] = [];
   const mismatched: string[] = [];
+  const tooLarge: { fileName: string; why: string }[] = [];
   for (const { number, slot } of slots) {
     const fileName = variantImageFileName(number, slot);
     const size = file(fileName);
@@ -216,14 +286,19 @@ export function attachImages(
       pairing.manifest[fileName] !== pairing.briefs.get(fileName)
     )
       mismatched.push(fileName);
-    else found.set(fileName, size);
+    else {
+      const why = imageOverLimit(size);
+      if (why) tooLarge.push({ fileName, why });
+      else found.set(fileName, { width: size.width, height: size.height });
+    }
   }
-  if (missing.length || mismatched.length)
+  if (missing.length || mismatched.length || tooLarge.length)
     return {
       set,
       slots: slots.length,
       missing,
       mismatched,
+      tooLarge,
       changed: 0,
       resized: [],
     };
@@ -256,6 +331,7 @@ export function attachImages(
     slots: slots.length,
     missing: [],
     mismatched: [],
+    tooLarge: [],
     changed,
     resized,
   };
@@ -279,6 +355,12 @@ export interface PendingImage {
   status: "missing" | "unrecorded" | "brief_changed";
   context: string;
   contrast: string | null;
+  /**
+   * 목록을 만든 시각(ISO) · 그때 원고(`source.json`)의 지문 — `attach-images.ts --list-pending` 이 싣는다.
+   * `record-image.ts --from` 이 «목록보다 먼저 있던 그림» · «목록 뒤에 바뀐 설명»을 거절하는 데 쓴다(3차 검토 3F3).
+   */
+  listedAt?: string;
+  sourceSha256?: string;
 }
 
 /**

@@ -137,14 +137,21 @@ import {
 } from "../../../scripts/listening-practice/variants/lib/source";
 import { toPracticeSet } from "../../../scripts/listening-practice/variants/lib/build";
 import {
+  PRACTICE_IMAGE_MAX_BYTES,
   attachImages,
   pendingImages,
   briefSha256,
   imageBriefs,
+  imageOverLimit,
   pngSize,
   recordImageBrief,
+  shrinkToLimits,
   variantImageKey,
 } from "../../../scripts/listening-practice/variants/lib/images";
+import {
+  LIST_TIME_SLACK_MS,
+  listRowRefusal,
+} from "../../../scripts/listening-practice/variants/record-image";
 import { dialogueTimingFromOriginalSet } from "../../../scripts/listening-practice/variants/lib/originalSetTiming";
 import {
   bestCorrelation,
@@ -159,9 +166,14 @@ import {
 } from "../../../scripts/listening-practice/variants/migrate-transcript-keys";
 import {
   mapSolveEntries,
+  metricsLinesFor,
+  readMetricsVerdict,
+  recordedSourceSha256,
   reviewSet,
   solveEntriesFor,
   solveFileLevel,
+  sourceChangedSinceSynthesis,
+  type MetricsVerdict,
   type ReviewInput,
 } from "../../../scripts/listening-practice/variants/lib/review";
 import {
@@ -177,6 +189,7 @@ import {
   type StampSheet,
 } from "../../../scripts/listening-practice/variants/solve-sheet";
 import {
+  acceptedMetricsLines,
   judgeWithFiles,
   reviewFiles,
   reviewLevel,
@@ -2935,4 +2948,681 @@ describe("사람 청취 묶음 — groupHumanListen · clipForName", () => {
     expect(clipForName(item, "woo")).toBe("q7-l1");
     expect(clipForName(item, "tom")).toBeNull();
   });
+});
+
+/* ───────────── 3차 검토(variants-tool-fix-review.md §7) 반영 ───────────── */
+
+describe("3차 반영 — 이름 자리의 요일 · 달 · 호칭 · 수는 표기 차이가 아니다(3F1)", () => {
+  const check = (ref: string, heard: string, names: string[]) =>
+    lineErrors([ref], heard, names);
+  it("요일 · 달이 다르면 흠 · 호칭은 무리가 같을 때만 표기 차이(Ms ≈ Miss · Mr ≈ Mister)", () => {
+    for (const [ref, heard, names, miss] of [
+      ["We meet on Friday.", "We meet on Sunday.", ["friday"], "friday"],
+      ["We meet on Friday.", "We meet on Thursday.", ["friday"], "friday"],
+      ["It starts in July.", "It starts in June.", ["july"], "july"],
+      ["It starts in July.", "It starts in Julie.", ["july"], "july"],
+      ["Mr. Kim is here.", "Mrs. Kim is here.", ["mr", "kim"], "mr"],
+      ["Ms. Kim is here.", "Mrs. Kim is here.", ["ms", "kim"], "ms"],
+      ["Ms. Kim is here.", "Mr. Kim is here.", ["ms", "kim"], "ms"],
+    ] as const) {
+      const result = check(ref, heard, [...names]);
+      expect(result.criticalMisses, `${ref} / ${heard}`).toEqual([
+        { ref: miss, hyp: expect.any(String) },
+      ]);
+      expect(result.spellingVariants, `${ref} / ${heard}`).toEqual([]);
+    }
+    expect(
+      check("Ms. Kim is here.", "Miss Kim is here.", ["ms", "kim"])
+        .spellingVariants,
+    ).toEqual([{ name: "ms", heard: "miss", kind: "title" }]);
+    expect(
+      check("Mr. Kim is here.", "Mister Kim is here.", ["mr", "kim"])
+        .criticalMisses,
+    ).toEqual([]);
+    // 호칭이 빠진 것도 흠이다(표기 차이가 아니다).
+    expect(
+      check("Ms. Kim is here.", "Kim is here.", ["ms", "kim"]).criticalMisses,
+    ).toEqual([{ ref: "ms", hyp: null }]);
+  });
+  it("이름을 요일 · 호칭 · 숫자로 들으면 흠 · 철자 차이는 그대로 표기 차이", () => {
+    expect(
+      check("Ask Dorin about it.", "Ask Friday about it.", ["dorin"])
+        .criticalMisses,
+    ).toEqual([{ ref: "dorin", hyp: "friday" }]);
+    expect(
+      check("Ask Dorin about it.", "Ask Mrs about it.", ["dorin"])
+        .criticalMisses,
+    ).toEqual([{ ref: "dorin", hyp: "mrs" }]);
+    // 이름 자리를 숫자로 들음(3S4 — T3 생존).
+    expect(
+      check("Ask Dorin about it.", "Ask 4 about it.", ["dorin"]).criticalMisses,
+    ).toEqual([{ ref: "dorin", hyp: "4" }]);
+    expect(
+      check("Ask Dorin about it.", "Ask Doreen about it.", ["dorin"])
+        .spellingVariants,
+    ).toEqual([{ name: "dorin", heard: "doreen", kind: "name" }]);
+    // 이름 → 흔한 낱말(him)은 리드가 정한 범위 밖 — 지금은 사람 청취로(막지 않음).
+    expect(
+      check("Ask Dorin about it.", "Ask him about it.", ["dorin"])
+        .spellingVariants,
+    ).toEqual([{ name: "dorin", heard: "him", kind: "name" }]);
+  });
+  it("이름을 알려 주고 풀린 문장이어도 요일 · 호칭 · 숫자는 풀어 주지 않는다 — 이름 빠짐 · 다른 철자만 풀린다", () => {
+    const resolved = { resolvedLines: new Set([0]) };
+    expect(
+      lineErrors(
+        ["See you on Friday, Dorin."],
+        "See you on Sunday, Dorin.",
+        ["friday", "dorin"],
+        resolved,
+      ).criticalMisses,
+    ).toEqual([{ ref: "friday", hyp: "sunday" }]);
+    expect(
+      lineErrors(
+        ["See you on Friday, Dorin."],
+        "See you on Friday, 4.",
+        ["friday", "dorin"],
+        resolved,
+      ).criticalMisses,
+    ).toEqual([{ ref: "dorin", hyp: "4" }]);
+    expect(
+      lineErrors(
+        ["See you on Friday, Dorin."],
+        "See you on Friday.",
+        ["friday", "dorin"],
+        resolved,
+      ).spellingVariants,
+    ).toEqual([{ name: "dorin", heard: "∅", kind: "name" }]);
+  });
+  it("문장 첫 수 낱말(«Three …»)은 이름 목록에 들어도 수로 센다", () => {
+    const lines = ["Three people came."];
+    const names = criticalNames(lines, LIST);
+    expect(names).toEqual(["3"]);
+    expect(
+      lineErrors(lines, "Tree people came.", names).criticalMisses,
+    ).toEqual([{ ref: "3", hyp: "tree" }]);
+  });
+});
+
+describe("3차 반영 — 수는 붙어 있을 때만 한 수로 본다(3S2)", () => {
+  const misses = (ref: string, heard: string) =>
+    lineErrors([ref], heard, []).criticalMisses;
+  it("원고의 수 둘을 한 수로 들은 것 — 사이에 낱말 · 문장 부호가 있으면 흠", () => {
+    expect(
+      misses("We need four or five chairs.", "We need forty-five chairs."),
+    ).not.toEqual([]);
+    expect(
+      misses("Give me 2, 3 more minutes.", "Give me 23 more minutes."),
+    ).not.toEqual([]);
+    expect(misses("It leaves at two twenty.", "It leaves at 220.")).toEqual([]);
+  });
+  it("원고의 수 하나를 붙은 두 수로 적은 것은 같은 수 · 점수의 붙임표는 «to»", () => {
+    for (const [ref, heard] of [
+      ["Call me at 4721 tonight.", "Call me at 47-21 tonight."],
+      ["I'd go up to 120 for it.", "I'd go up to 1 20 for it."],
+      ["We lost seven to zero.", "We lost 7-0."],
+      ["We lost 7 to 0.", "We lost 7-0."],
+    ]) {
+      const result = lineErrors([ref], heard, []);
+      expect(result.criticalMisses, heard).toEqual([]);
+      expect(result.wer, heard).toBe(0);
+    }
+    expect(werTokens("7-0")).toEqual(["7", "to", "0"]);
+    expect(werTokens("4-7-2-1")).toEqual(["4721"]);
+    // 다른 수는 그대로 잡는다 · 낱말 합성어는 그대로 받는다.
+    expect(misses("Bus number 7 is late.", "Bus number 17 is late.")).toEqual([
+      { ref: "7", hyp: "17" },
+    ]);
+    expect(lineErrors(["A light bulb."], "A lightbulb.", []).wer).toBe(0);
+  });
+});
+
+describe("3차 반영 — 표지: 원고 지문 · 8단계 기준 밖(3F2 · 3S3)", () => {
+  const source = makeSource();
+  const built = () =>
+    attachImages(
+      toPracticeSet(
+        source,
+        itemSpans(
+          placeTimeline(planSetAudio(source), () => 24_000),
+          sharedWithMap(source),
+        ),
+        REF,
+      ),
+      REF,
+      "low",
+      () => ({ width: 300, height: 300 }),
+      paired(source),
+    ).set;
+  const base = (level: "low" | "mid" | "high" = "low"): ReviewInput => ({
+    level,
+    source,
+    set: built(),
+    mtimes: { source: 100, set: 200, audio: 200, transcriptCheck: 300 },
+    synthesisCurrent: true,
+    solves: [
+      {
+        name: "low.json",
+        mtimeMs: 150,
+        entries: source.items.map((i) => ({
+          number: i.number,
+          answer: i.answer,
+        })),
+      },
+    ],
+    sheetDigests: solveSheetDigests(source),
+    clips: new Map(),
+    clipQa: { transcriptKey: "pcm1", stillDefective: [], results: [] },
+    transcriptCheck: {
+      transcriptKey: "pcm1",
+      setWer: 0.004,
+      criticalMisses: 0,
+      promptCer: 0.02,
+      items: [],
+    },
+  });
+  const reasons = (input: ReviewInput) =>
+    reviewSet(input).review.map((r) => r.reason);
+  it("원고 지문이 있으면 시각이 아니라 지문으로 — 붙이기가 set.json 을 새로 써도 «다시 합성 대기»가 남는다", () => {
+    const stale = base();
+    stale.sourceSha256 = "a".repeat(64);
+    stale.synthesizedSourceSha256 = "b".repeat(64);
+    expect(reasons(stale)).toContain("resynthesis_pending");
+    expect(reviewSet(stale).checks.synthesis).toEqual({
+      current: true,
+      sourceBy: "지문",
+    });
+    const same = base();
+    same.sourceSha256 = "a".repeat(64);
+    same.synthesizedSourceSha256 = "a".repeat(64);
+    same.mtimes.source = 999; // 원고 시각만 새것(내용은 같음)
+    expect(reasons(same)).not.toContain("resynthesis_pending");
+    // 지문이 없는 옛 합성은 시각으로.
+    const legacy = base();
+    legacy.mtimes.source = 250;
+    expect(reasons(legacy)).toContain("resynthesis_pending");
+    expect(
+      sourceChangedSinceSynthesis({
+        sourceSha256: "a",
+        synthesizedSourceSha256: null,
+        mtimes: { source: 100, set: null },
+      }),
+    ).toBe(true);
+    expect(recordedSourceSha256({ sourceSha256: "c".repeat(64) })).toBe(
+      "c".repeat(64),
+    );
+    expect(recordedSourceSha256({ sourceSha256: "abc" })).toBeNull();
+    expect(recordedSourceSha256(null)).toBeNull();
+  });
+  const verdict = (over: Partial<MetricsVerdict> = {}): MetricsVerdict => ({
+    beforeSynthesis: false,
+    failures: [
+      "mid 대화 구간 속도 원본 대비 92.3%",
+      "사다리 문장당 낱말: 하 9.000 · 중 8.000 · 상 10.000 — 오르지 않음",
+    ],
+    unmeasured: [],
+    inputs: {
+      originalStructureSha256: "o",
+      levels: {
+        low: { sourceSha256: "s", timelineSha256: "t" },
+        mid: { sourceSha256: "s", timelineSha256: "t" },
+      },
+    },
+    ...over,
+  });
+  const current: NonNullable<ReviewInput["metrics"]>["current"] = {
+    originalStructureSha256: "o",
+    sourceSha256: "s",
+    timelineSha256: "t",
+  };
+  const withMetrics = (
+    level: "low" | "mid",
+    v: MetricsVerdict | null,
+    accepted: string[] = [],
+    now = current,
+  ) => {
+    const input = base(level);
+    input.metrics = { verdict: v, current: now, accepted: new Set(accepted) };
+    return reviewSet(input);
+  };
+  it("8단계 기준 밖 — 그 판의 줄과 회차 전체 줄만 · 리드가 받은 줄은 뺀다", () => {
+    const low = withMetrics("low", verdict());
+    expect(low.review).toMatchObject([
+      {
+        reason: "metrics_out_of_band",
+        lines: [expect.stringMatching(/^사다리/)],
+      },
+    ]);
+    const mid = withMetrics("mid", verdict());
+    expect(mid.review[0]).toMatchObject({
+      reason: "metrics_out_of_band",
+      lines: verdict().failures,
+    });
+    const accepted = withMetrics("mid", verdict(), verdict().failures);
+    expect(accepted.review).toEqual([]);
+    expect(accepted.checks.metrics).toEqual({ lines: 2, accepted: 2 });
+    expect(
+      withMetrics("low", verdict({ failures: [] })).review.map((r) => r.reason),
+    ).toEqual([]);
+  });
+  it("잰 값이 없거나 · 잰 뒤에 원고 · 차례표 · 원본이 바뀌었거나 · 합성 전에 잼 — 기다린다", () => {
+    expect(withMetrics("low", null).review.map((r) => r.reason)).toEqual([
+      "metrics_missing",
+    ]);
+    for (const now of [
+      { ...current, timelineSha256: "t2" },
+      { ...current, sourceSha256: "s2" },
+      { ...current, originalStructureSha256: null },
+    ])
+      expect(
+        withMetrics("low", verdict(), [], now).review.map((r) => r.reason),
+      ).toEqual(["metrics_pending"]);
+    expect(
+      withMetrics("low", verdict({ beforeSynthesis: true })).review.map(
+        (r) => r.reason,
+      ),
+    ).toEqual(["metrics_pending"]);
+    // 옛 시험처럼 8단계를 안 주면 보지 않는다.
+    expect(reasons(base())).toEqual([]);
+  });
+  it("판정 읽기 · 판별 줄 고르기 · 받은 줄 장부", () => {
+    expect(readMetricsVerdict({})).toBeNull();
+    expect(readMetricsVerdict(null)).toBeNull();
+    expect(readMetricsVerdict({ verdict: verdict() })).toEqual(verdict());
+    expect(
+      metricsLinesFor("high", {
+        failures: verdict().failures,
+        unmeasured: [
+          "mid 대화 속도가 없음(timeline.json — 합성 전?)",
+          "원본 대화 속도(structure.json)가 없음",
+        ],
+      }),
+    ).toEqual([
+      verdict().failures[1],
+      "잴 것 없음: 원본 대화 속도(structure.json)가 없음",
+    ]);
+    const dir = mkdtempSync(path.join(tmpdir(), "variants-accept-"));
+    try {
+      const file = path.join(dir, "metrics-accepted.jsonl");
+      writeFileSync(
+        file,
+        [
+          { round: "중2/2026-1", level: "mid", line: "가", reason: "리드" },
+          { round: "중2/2026-1", level: "low", line: "나", reason: "리드" },
+          { round: "중2/2025-1", level: "mid", line: "다", reason: "리드" },
+        ]
+          .map((e) => JSON.stringify(e))
+          .join("\n") + "\n",
+      );
+      expect([...acceptedMetricsLines(REF, "mid", file)]).toEqual(["가"]);
+      expect(acceptedMetricsLines(REF, "high", path.join(dir, "없음"))).toEqual(
+        new Set(),
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("3차 반영 — 사는 도중의 덮기도 장부에(3S5)", () => {
+  it("덮기가 닫힌 문을 열 때 처음 한 번 «사는 도중» 줄 · 안 닫혔으면 적지 않는다 · 덮기가 없으면 닫힌다", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "variants-guard-"));
+    try {
+      const file = path.join(dir, "budget-overrides.jsonl");
+      let round = 1.0;
+      const guard = spendingGuard({
+        ref: REF,
+        argv: ["--over-cap-ok", "리드 승인 — 시험"],
+        budget: DEFAULT_BUDGET,
+        command: "qa-clips low",
+        overridesFile: file,
+        roundSpent: () => round,
+        totalSpent: () => 0,
+      });
+      expect(guard()).toEqual({ open: true, why: null });
+      expect(existsSync(file)).toBe(false);
+      round = 2.5;
+      expect(guard()).toEqual({ open: true, why: null });
+      expect(guard().open).toBe(true);
+      const lines = readFileSync(file, "utf8")
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line));
+      expect(lines).toHaveLength(1);
+      expect(lines[0]).toMatchObject({
+        command: "qa-clips low — 사는 도중",
+        during: true,
+        roundSpentUsd: 2.5,
+        reason: "리드 승인 — 시험",
+        over: [expect.stringMatching(/회차/)],
+      });
+      const closed = spendingGuard({
+        ref: REF,
+        argv: [],
+        budget: DEFAULT_BUDGET,
+        overridesFile: file,
+        roundSpent: () => 2.5,
+        totalSpent: () => 0,
+      });
+      expect(closed().open).toBe(false);
+      expect(readFileSync(file, "utf8").trim().split("\n")).toHaveLength(1);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("3차 반영 — 그림: 맡긴 목록 · 한도 · 다시 합성 먼저(3F3 · 3S1 · 3F2 · 3S4)", () => {
+  const TSX = path.resolve("node_modules/.bin/tsx");
+  const dirOf = path.resolve("scripts/listening-practice/variants");
+  const R = ["--grade", "중2", "--round", "2026-1", "--level", "low"];
+  let root: string;
+  let low: string;
+  const run = (script: string, ...args: string[]) =>
+    spawnSync(TSX, [path.join(dirOf, script), ...args], {
+      env: { ...process.env, LISTENING_VARIANTS_TEST_ROOT: root },
+      encoding: "utf8",
+      timeout: 120_000,
+    });
+  const sha = (file: string) =>
+    createHash("sha256").update(readFileSync(file)).digest("hex");
+  const image = (c: number) => path.join(low, "images", `q01-c${c}.png`);
+  const manifest = () =>
+    JSON.parse(
+      readFileSync(path.join(low, "images", "manifest.json"), "utf8"),
+    ) as Record<string, string>;
+  const writeSource = (source: VariantSource) =>
+    writeFileSync(path.join(low, "source.json"), JSON.stringify(source));
+  beforeEach(() => {
+    root = mkdtempSync(path.join(tmpdir(), "variants-3rd-"));
+    low = path.join(root, "listening-variants", "중2", "2026-1", "low");
+    mkdirSync(path.join(low, "images"), { recursive: true });
+    const source = makeSource();
+    writeSource(source);
+    const spans = itemSpans(
+      placeTimeline(planSetAudio(source), () => 24_000),
+      sharedWithMap(source),
+    );
+    writeFileSync(
+      path.join(low, "set.json"),
+      JSON.stringify(toPracticeSet(source, spans, REF)),
+    );
+  });
+  afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+  it("listRowRefusal — 이미 있던 칸 · 목록보다 먼저 있던 그림 · 바뀐 설명 · 없는 칸", () => {
+    const ok = {
+      status: "missing",
+      briefSha256: "b",
+      imageMtimeMs: 10_000,
+      listedAtMs: 10_000,
+      currentBrief: "b",
+    };
+    expect(listRowRefusal(ok)).toBeNull();
+    expect(
+      listRowRefusal({ ...ok, imageMtimeMs: 10_000 - LIST_TIME_SLACK_MS }),
+    ).toBeNull();
+    expect(listRowRefusal({ ...ok, status: "brief_changed" })).toMatch(
+      /이미 그림이 있던 칸/,
+    );
+    expect(listRowRefusal({ ...ok, status: "unrecorded" })).toMatch(
+      /이미 그림이 있던 칸/,
+    );
+    expect(
+      listRowRefusal({ ...ok, imageMtimeMs: 10_000 - LIST_TIME_SLACK_MS - 1 }),
+    ).toMatch(/목록보다 먼저/);
+    expect(listRowRefusal({ ...ok, currentBrief: "c" })).toMatch(/설명이 바뀜/);
+    expect(listRowRefusal({ ...ok, currentBrief: undefined })).toMatch(
+      /칸이 없음/,
+    );
+  });
+
+  it("record-image --from — 맡긴 목록만 적는다 · 덮지 않는 목록 · PNG 아님 · images 밖 · 한 장 적기의 알림(3F3 · 3S4)", () => {
+    const handed = path.join(root, "맡긴-목록.json");
+    expect(
+      run(
+        "attach-images.ts",
+        "--list-pending",
+        ...R.slice(0, 4),
+        "--out",
+        handed,
+      ).status,
+    ).toBe(0);
+    const rows = JSON.parse(readFileSync(handed, "utf8")) as {
+      file: string;
+      status: string;
+      briefSha256: string;
+      listedAt: string;
+      sourceSha256: string;
+    }[];
+    expect(rows).toHaveLength(5);
+    for (const row of rows) {
+      expect(Number.isFinite(Date.parse(row.listedAt))).toBe(true);
+      expect(row.sourceSha256).toBe(sha(path.join(low, "source.json")));
+    }
+    // 남은 칸을 보려고 같은 이름으로 다시 뽑으면 덮지 않는다.
+    const handedText = readFileSync(handed, "utf8");
+    const again = run(
+      "attach-images.ts",
+      "--list-pending",
+      ...R.slice(0, 4),
+      "--out",
+      handed,
+    );
+    expect(again.status).toBe(1);
+    expect(again.stderr).toMatch(/덮지 않습니다/);
+    expect(readFileSync(handed, "utf8")).toBe(handedText);
+    // 그림 두기 — c1 ~ c3 은 맞게, c4 는 목록보다 한 시간 앞, c5 는 PNG 아님.
+    for (const c of [1, 2, 3, 4]) writeFileSync(image(c), pngHeader(300, 300));
+    const hourBefore = (Date.parse(rows[0].listedAt) - 3_600_000) / 1000;
+    utimesSync(image(4), hourBefore, hourBefore);
+    writeFileSync(image(5), "그림이 아닌 글");
+    const first = run("record-image.ts", "--from", handed);
+    expect(first.status).toBe(1);
+    expect(first.stdout).toMatch(
+      /q01-c4\.png: 그림 파일이 목록보다 먼저 있었음/,
+    );
+    expect(first.stdout).toMatch(/q01-c5\.png: PNG 가 아님/);
+    expect(first.stdout).toMatch(/적은 그림 3장 · 거절 2/);
+    expect(Object.keys(manifest())).toEqual([
+      "q01-c1.png",
+      "q01-c2.png",
+      "q01-c3.png",
+    ]);
+    const recorded = manifest();
+    // 설명이 바뀐 뒤(보기 1 · 2 차례 바꿈) — 새로 뽑은 목록은 «이미 있던 칸», 맡긴 목록은 «설명이 바뀜».
+    const swapped = JSON.parse(JSON.stringify(makeSource()));
+    [swapped.items[0].choices[0], swapped.items[0].choices[1]] = [
+      swapped.items[0].choices[1],
+      swapped.items[0].choices[0],
+    ];
+    writeSource(variantSourceSchema.parse(swapped));
+    const remaining = path.join(root, "남은-칸.json");
+    expect(
+      run(
+        "attach-images.ts",
+        "--list-pending",
+        ...R.slice(0, 4),
+        "--out",
+        remaining,
+      ).status,
+    ).toBe(0);
+    const second = run("record-image.ts", "--from", remaining);
+    expect(second.status).toBe(1);
+    expect(second.stdout).toMatch(
+      /q01-c1\.png: 목록을 뽑을 때 이미 그림이 있던 칸\(brief_changed\)/,
+    );
+    expect(manifest()).toEqual(recorded);
+    const third = run("record-image.ts", "--from", handed);
+    expect(third.stdout).toMatch(
+      /q01-c1\.png: 목록 뒤에 그 칸의 그림 설명이 바뀜/,
+    );
+    expect(third.stdout).toMatch(
+      /q01-c2\.png: 목록 뒤에 그 칸의 그림 설명이 바뀜/,
+    );
+    expect(third.stdout).toMatch(/목록 뒤에 원고가 바뀜/);
+    expect(manifest()).toEqual(recorded);
+    // 한 장 적기 — 지금 원고와 다른 지문이면 적되 알린다(I4).
+    const one = run(
+      "record-image.ts",
+      ...R,
+      "--file",
+      "q01-c1.png",
+      "--brief",
+      rows[0].briefSha256,
+    );
+    expect(one.stdout).toMatch(/다른 지문이라 붙지 않습니다/);
+    // images/ 밖 자리가 든 목록은 아무것도 적지 않는다(I1).
+    const outside = path.join(root, "밖.json");
+    writeFileSync(
+      outside,
+      JSON.stringify([
+        { ...rows[2], file: path.join(root, "elsewhere", "q01-c3.png") },
+      ]),
+    );
+    const bad = run("record-image.ts", "--from", outside);
+    expect(bad.status).toBe(1);
+    expect(bad.stderr).toMatch(/images\/ 밖 자리/);
+  }, 180_000);
+
+  it("붙이기 — 원고가 바뀐 판은 붙이지 않는다(지문) · 옛 합성은 지문을 적고 붙인다(3F2)", () => {
+    const source = makeSource();
+    for (let c = 1; c <= 5; c++) writeFileSync(image(c), pngHeader(300, 300));
+    writeFileSync(
+      path.join(low, "images", "manifest.json"),
+      JSON.stringify(paired(source).manifest),
+    );
+    const sourceFile = path.join(low, "source.json");
+    const setFile = path.join(low, "set.json");
+    const synthesisFile = path.join(low, "synthesis.json");
+    const original = readFileSync(sourceFile);
+    writeFileSync(
+      synthesisFile,
+      JSON.stringify({ level: "low", sourceSha256: sha(sourceFile) }),
+    );
+    // 번역 한 줄만 고침 — 그림 설명 · 소리는 같다. set.json 의 시각을 더 새것으로 두어도(붙이기가 다시 쓴 꼴) 막는다.
+    const edited = JSON.parse(original.toString("utf8"));
+    edited.items[1].lines[0].ko = "고친 번역.";
+    writeFileSync(sourceFile, JSON.stringify(edited));
+    const later = Date.now() / 1000 + 60;
+    utimesSync(setFile, later, later);
+    const setBefore = readFileSync(setFile, "utf8");
+    const refused = run("attach-images.ts", ...R);
+    expect(refused.status).toBe(1);
+    expect(refused.stdout).toMatch(
+      /원고가 세트를 지은 뒤에 바뀜 — 붙이지 않음/,
+    );
+    expect(readFileSync(setFile, "utf8")).toBe(setBefore);
+    // 원고를 되돌리면 붙는다.
+    writeFileSync(sourceFile, original);
+    const attached = run("attach-images.ts", ...R);
+    expect(attached.status).toBe(0);
+    expect(attached.stdout).toMatch(/정식 열쇠로 붙였습니다/);
+    // 옛 합성(지문 없음) — 시각으로 새것이 아니면 지문을 적고 붙인다.
+    writeFileSync(setFile, setBefore);
+    writeFileSync(synthesisFile, JSON.stringify({ level: "low", clips: 3 }));
+    const past = Date.now() / 1000 - 600;
+    utimesSync(sourceFile, past, past);
+    const backfilled = run("attach-images.ts", ...R);
+    expect(backfilled.status).toBe(0);
+    expect(JSON.parse(readFileSync(synthesisFile, "utf8"))).toEqual({
+      level: "low",
+      clips: 3,
+      sourceSha256: sha(sourceFile),
+    });
+    // 옛 합성 + 원고가 set.json 보다 새것 — 붙이지 않고 지문도 적지 않는다.
+    writeFileSync(setFile, setBefore);
+    writeFileSync(synthesisFile, JSON.stringify({ level: "low" }));
+    utimesSync(setFile, past - 60, past - 60);
+    const legacyStale = run("attach-images.ts", ...R);
+    expect(legacyStale.status).toBe(1);
+    expect(JSON.parse(readFileSync(synthesisFile, "utf8"))).toEqual({
+      level: "low",
+    });
+  }, 180_000);
+
+  it("큰 그림 — 한도를 넘으면 붙이지 않고 · --shrink 는 줄여(원본은 .orig) 붙인다(3S1)", async () => {
+    expect(imageOverLimit({ width: 300, height: 300, bytes: 10 })).toBeNull();
+    expect(
+      imageOverLimit({
+        width: 300,
+        height: 300,
+        bytes: PRACTICE_IMAGE_MAX_BYTES + 1,
+      }),
+    ).toMatch(/> 2MB/);
+    expect(imageOverLimit({ width: 4001, height: 10 })).toMatch(/4000px/);
+    const source = makeSource();
+    const pureSet = toPracticeSet(
+      source,
+      itemSpans(
+        placeTimeline(planSetAudio(source), () => 24_000),
+        sharedWithMap(source),
+      ),
+      REF,
+    );
+    const pure = attachImages(
+      pureSet,
+      REF,
+      "low",
+      (name) =>
+        name === "q01-c2.png"
+          ? { width: 300, height: 300, bytes: PRACTICE_IMAGE_MAX_BYTES + 1 }
+          : { width: 300, height: 300, bytes: 100 },
+      paired(source),
+    );
+    expect(pure.tooLarge).toEqual([
+      { fileName: "q01-c2.png", why: expect.stringMatching(/2MB/) },
+    ]);
+    expect(pure.set).toBe(pureSet);
+    // 명령째로 — 잡음 그림(2MB 넘음)을 하나 둔다.
+    const sharp = (await import("sharp")).default;
+    const noisy = await sharp({
+      create: {
+        width: 1100,
+        height: 1100,
+        channels: 3,
+        background: { r: 128, g: 128, b: 128 },
+        noise: { type: "gaussian", mean: 128, sigma: 70 },
+      },
+    })
+      .png({ compressionLevel: 0 })
+      .toBuffer();
+    expect(noisy.length).toBeGreaterThan(PRACTICE_IMAGE_MAX_BYTES);
+    for (let c = 1; c <= 4; c++) writeFileSync(image(c), pngHeader(300, 300));
+    writeFileSync(image(5), noisy);
+    writeFileSync(
+      path.join(low, "images", "manifest.json"),
+      JSON.stringify(paired(source).manifest),
+    );
+    const setFile = path.join(low, "set.json");
+    const setBefore = readFileSync(setFile, "utf8");
+    const refused = run("attach-images.ts", ...R);
+    expect(refused.status).toBe(1);
+    expect(refused.stdout).toMatch(/큰 그림 1 — 바꾸지 않음 \(q01-c5\.png/);
+    expect(readFileSync(setFile, "utf8")).toBe(setBefore);
+    const shrunk = run("attach-images.ts", ...R, "--shrink");
+    expect(shrunk.status).toBe(0);
+    expect(shrunk.stdout).toMatch(/줄임 q01-c5\.png/);
+    expect(shrunk.stdout).toMatch(/정식 열쇠로 붙였습니다/);
+    const after = readFileSync(image(5));
+    expect(after.length).toBeLessThanOrEqual(PRACTICE_IMAGE_MAX_BYTES);
+    expect(pngSize(after)).not.toBeNull();
+    expect(
+      readFileSync(path.join(low, "images", ".orig", "q01-c5.png")).equals(
+        noisy,
+      ),
+    ).toBe(true);
+    const set = JSON.parse(readFileSync(setFile, "utf8"));
+    expect(set.items[0].choices[4].image.width).toBe(pngSize(after)!.width);
+    // 줄이기는 한도 안에 든 그림을 건드리지 않는다.
+    expect(
+      readFileSync(image(1)).equals(Buffer.from(pngHeader(300, 300))),
+    ).toBe(true);
+    const direct = await shrinkToLimits(noisy);
+    expect(direct!.bytes.length).toBeLessThanOrEqual(PRACTICE_IMAGE_MAX_BYTES);
+    expect(pngSize(direct!.bytes)).toEqual({
+      width: direct!.width,
+      height: direct!.height,
+    });
+  }, 180_000);
 });

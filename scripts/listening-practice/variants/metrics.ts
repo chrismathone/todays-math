@@ -12,7 +12,11 @@
  *
  * 원본 대본은 PDF 에서 그 자리에서 읽는다(파일로 남기지 않는다). 겹친 4-gram 글은 저장소 밖
  * `metrics.json` 에만 두고, 화면 · 보고서에는 수치만 낸다.
+ *
+ * `metrics.json` 의 `verdict` — 기준 밖 줄(`failures`) · 잴 것이 없던 줄(`unmeasured`) · 잰 입력의 지문(판마다 원고 ·
+ * 차례표, 원본 잰 값). 검수 표지(`review-set.ts`)가 이것을 읽어 기준 밖 판을 «끝»으로 두지 않는다(3차 검토 3S3).
  */
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -226,6 +230,47 @@ export function numberLadder(
   });
 }
 
+const fileSha256 = (file: string) =>
+  existsSync(file)
+    ? createHash("sha256").update(readFileSync(file)).digest("hex")
+    : null;
+
+/** 표지가 견줄 «잰 입력»의 지문 — 원본 잰 값(`structure.json`) · 판마다 원고 · 차례표(없으면 null). */
+export function metricsInputs(ref: RoundRef) {
+  return {
+    originalStructureSha256: fileSha256(
+      path.join(originalStructureDir(ref), "structure.json"),
+    ),
+    levels: Object.fromEntries(
+      LEVELS.map((level) => [
+        level,
+        {
+          sourceSha256: fileSha256(
+            path.join(levelDir(ref, level), "source.json"),
+          ),
+          timelineSha256: fileSha256(
+            path.join(levelDir(ref, level), "timeline.json"),
+          ),
+        },
+      ]),
+    ) as Record<
+      VariantLevel,
+      { sourceSha256: string | null; timelineSha256: string | null }
+    >,
+  };
+}
+
+function metricsVerdict(
+  ref: RoundRef,
+  found: { beforeSynthesis: boolean; failures: string[]; unmeasured: string[] },
+) {
+  return {
+    at: new Date().toISOString(),
+    ...found,
+    inputs: metricsInputs(ref),
+  };
+}
+
 function main() {
   const ref = roundFromArgs();
   const strict = process.argv.includes("--strict");
@@ -401,6 +446,11 @@ function main() {
       if (ratio < lo || ratio > hi)
         failures.push(`${level} 대화 구간 속도 원본 대비 ${pct(ratio)}`);
     }
+  result.verdict = metricsVerdict(ref, {
+    beforeSynthesis,
+    failures,
+    unmeasured,
+  });
   writeFileSync(
     path.join(variantRoot(ref), "metrics.json"),
     `${JSON.stringify(result, null, 2)}\n`,

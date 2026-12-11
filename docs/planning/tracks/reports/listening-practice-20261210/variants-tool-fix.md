@@ -537,3 +537,98 @@ npx vitest run src/__tests__/unit/listeningPracticeVariants.test.ts src/__tests_
 - 원장님께 드릴 목록은 **데이터 폴더에만** 있다 — `listening-variants/_shared/human-listen.md`(표 — 갈래 · 원고 낱말 · 들린 낱말(줄 수) · 판 수 · 대표 조각 · 들을 곳(그 판 `audio.mp3` 의 시각) · 문장 · 파일) · `human-listen.json`(같은 것 + 줄마다 나온 곳 전부) · `human-listen/*.mp3`(대표 조각을 앞뒤 0.3초 붙여 자른 것 70개). 문장 · 낱말은 저장소에 옮기지 않았다.
 - 철자 차이 33개는 원장님이 건너뛰셔도 된다 — 받아 적기가 우리 이름의 로마자 철자를 달리 적은 것이다(«Jisu» ≈ «Jisoo»). 먼저 들으실 것은 다른 낱말 33개 · 호칭 · 감탄사 · 조각 흠이다.
 - 목록은 표지를 다시 쓸 때마다 다시 만든다(`review-set --write` 뒤 `human-listen.ts --write --clips` — README).
+
+## 11. 3차 검토 반영 (2026-12-11 · `task_5f0643eb0a83`)
+
+검토: `chrismathone/listen-store-rev` `3ed738cbe` · `variants-tool-fix-review.md` §7(B0 F3 S5 · 2차 지적 모두 닫힘).
+리드 지시: 3F1 · 3F2 · 3F3 · S 다섯을 권고대로 고친다. 특히 2MB 넘는 그림을 붙이는 단계에서 막는다 — 오후에 Codex 그림을 이 길로 붙인다. 남은 «다시 풀이 대기»(중2 2026-2 상)는 다른 읽는 이에게 정답 없이 풀린다.
+값 0 · 키를 읽지 않았다 · 다시 합성 0 · 원 대본은 이 보고서에 싣지 않는다(수치만).
+
+### 11.1 고친 것
+
+| 지적 | 고침 | 어디 |
+|---|---|---|
+| **3F1** 이름 자리의 «다른 한 낱말» | **요일 7 · 달 12 · 호칭 · 수 낱말(hundred · thousand · million · billion · dozen)은 이름 자리가 아니다.** 대문자라도 다르게 들리면 흠(`criticalMisses`)이다: Friday → Sunday · July → June · July → Julie · Mr → Mrs · Ms → Mrs · Ms → Mr. 호칭은 **같은 무리 안에서만** 표기 차이다(ms ≈ miss ≈ mz · mrs ≈ missus ≈ missis · mr ≈ mister). 호칭이 빠지면 흠이다. 이름을 요일 · 달 · 호칭 · **숫자**로 들은 것도 흠이다(Dorin → Friday · Dorin → 4). 이름을 알려 주고 풀린 문장에서도 요일 · 호칭 · 숫자는 풀어 주지 않는다. 풀리는 것은 이름 빠짐과 다른 철자뿐이다. 이름 목록(`criticalNames`)은 그대로 둔다 — 조각 검사의 이름 알려 주기 요청문과 캐시 열쇠가 바뀌지 않게 | `lib/transcriptCheck.ts`(`TITLE_FAMILY` · `FIXED_WORDS` · `spellingKind` · `nameByKey`) |
+| **3S2** 합성어 규칙이 수 놓침을 지움 | 수 둘을 한 수로 이어 읽는 것은 **원고에서(또는 전사에서) 바로 붙어 있고, 같은 문장 부호 토막 안일 때만** 받는다. «four or five» → «forty-five» · «2, 3» → «23» 은 흠이다. «4721» ↔ «47 21» · «120» ↔ «1 20» · «two twenty» ↔ «220» 은 그대로 같다. 외따로 선 «7-0»(점수)은 «7 to 0» 으로 읽는다 — 이 규칙이 없으면 낱자리 잇기가 «70» 을 만들어 거짓 흠이 난다(72판에서 1건). 낱말 합성어(light bulb ↔ lightbulb)는 옛 규칙 그대로 | `lib/transcriptCheck.ts`(합성어 짝 — 원고 · 전사 자리 · `werSegments`) · `lib/textMetrics.ts`(`werSegments` · «d-d → d to d») |
+| **3F2** 붙이기가 «다시 합성 대기»를 지움 | «원고가 세트를 지은 뒤에 바뀜»을 **시각이 아니라 원고 내용 지문으로** 가린다. 합성은 `synthesis.json` 에 `sourceSha256`(`source.json` 바이트의 sha256)을 남긴다. 표지는 그 지문과 지금 원고의 지문을 견준다(`checks.synthesis.sourceBy`: «지문» · 옛 합성은 «시각»). `attach-images` 는 원고가 바뀐 판을 **붙이지 않는다**(«원고가 세트를 지은 뒤에 바뀜 — 붙이지 않음. 먼저 다시 합성» · 종료 코드 1). 지문이 없는 옛 합성은 시각으로 «새것 아님»을 본 뒤 지금 원고의 지문을 `synthesis.json` 에 적고 붙인다 | `synthesize.ts` · `lib/review.ts`(`sourceChangedSinceSynthesis` · `recordedSourceSha256`) · `lib/source.ts`(`sourceFileSha256`) · `attach-images.ts` |
+| **3F3** `--from` 이 목록의 지문을 믿음 | `--list-pending` 은 줄마다 뽑은 시각 `listedAt` 과 그 판의 원고 지문 `sourceSha256` 을 싣는다. `--out` 자리에 파일이 있으면 덮지 않는다(`--replace` 로만). `record-image --from` 은 다음 줄을 **적지 않고 거절해 목록으로 찍는다**(종료 코드 1): 목록을 뽑을 때 이미 그림이 있던 칸(`status` 가 `missing` 이 아님) · 그림 파일이 목록보다 먼저 있었음(2초 여유) · 목록 뒤에 그 칸의 설명이 바뀜 · 지금 원고에 그 칸이 없음 · PNG 가 아님. 목록 뒤에 원고가 바뀐 판은 알린다. `listedAt` 이 없는 옛 목록은 목록 파일의 시각을 쓴다. README 는 맡긴 목록(`맡긴-목록-{날짜}.json`)과 남은 칸(`남은-칸.json` · 화면)의 이름을 가른다 | `attach-images.ts`(`listPending`) · `record-image.ts`(`listRowRefusal` · `fromList`) · `lib/images.ts`(`PendingImage`) · README |
+| **3S1** 붙이기가 그림 한도를 안 봄 | 세트 저장소의 한도를 같은 값으로 둔다 — 한 장 **2MB**(`PRACTICE_IMAGE_MAX_BYTES` — `setImport.ts` 와 같게 · 이 가지에 그 파일이 없어 값을 옮겨 적고 주석을 달았다) · 가로 세로 **4000px**(계약 `listeningPracticeImageSchema`). 넘으면 «큰 그림 N — 바꾸지 않음»을 찍고 세트를 안 바꾼다(종료 코드 1). `--shrink` 는 넘는 그림만 PNG 로 다시 누르고, 그래도 넘으면 크기를 줄여(한 번에 0.9배 이하 · 열두 번까지) 한도 안으로 넣는다. 원본은 `images/.orig/` 에 한 번만 둔다. 세트의 `width` · `height` 는 줄인 크기로 적힌다. 지문은 설명의 것이라 다시 적을 필요가 없다 | `lib/images.ts`(`imageOverLimit` · `shrinkToLimits` · `attachImages` 의 `tooLarge`) · `attach-images.ts` |
+| **3S3** 표지가 8단계를 안 봄 | `metrics.ts` 가 `metrics.json` 에 `verdict`(기준 밖 줄 · 잴 것 없음 · 합성 전인가 · 잰 입력의 지문 — 원본 `structure.json` · 판마다 `source.json` · `timeline.json`)를 남긴다. 표지는 그 판의 줄과 회차 전체 줄을 본다. 잰 값이 없으면 `metrics_missing`, 잰 뒤에 입력이 바뀌었거나 합성 전에 쟀으면 `metrics_pending`, 받지 않은 기준 밖 줄이 남으면 `metrics_out_of_band` 다. 리드가 그대로 두기로 한 줄은 `review-set.ts $R --level L --accept-metrics "<까닭>"` 으로 받는다(`_shared/metrics-accepted.jsonl` — 판 · 줄 글자 그대로. 입력이 바뀌었으면 받지 않는다) | `metrics.ts`(`metricsInputs` · `metricsVerdict`) · `lib/review.ts`(⑤) · `review-set.ts`(`acceptMetrics` · `acceptedMetricsLines`) |
+| **3S4** 시험이 없는 자리 | 임시 자리에서 명령째로: `--from` 의 images/ 밖 자리(아무것도 안 적음) · PNG 아님 · 이미 있던 칸 · 목록보다 먼저 있던 그림 · 바뀐 설명, 한 장 적기의 «다른 지문» 알림(I4), `--out` 덮기 거절. 이름을 숫자로 들음(T3)은 풀린 문장 안팎 둘 다 | 시험 |
+| **3S5** 사는 도중의 덮기 | 사기 전에는 상한 안이었는데 사는 도중에 닿아 `--over-cap-ok` 로 계속 사면, 처음 한 번 `budget-overrides.jsonl` 에 `command: "<명령> — 사는 도중"` · `during: true` · 그때 든 값 · 넘은 상한 · 까닭을 적는다. 덮기가 없으면 그대로 닫힌다 | `lib/budget.ts`(`spendingGuard`) · `qa-clips.ts` |
+
+### 11.2 3F1 · 3S2 전후로 72판의 받아 둔 전사를 다시 판정(읽기만)
+
+문항 전사 1,416 · 조각 전사 10,823(고른 녹음 · 이름 알려 주기). 바뀐 것은 **2** 이고 판정(흠 · 표기 차이)이 바뀐 것은 **0** 이다:
+
+- 고3 2026-1 상 문항 6: WER 0.0059 → 0.0000
+- 같은 판 조각 q6-l2: WER 0.04 → 0 — 둘 다 점수 «7-0» 을 «7 to 0» 으로 읽게 된 덕이다
+
+그래서 `transcript-check.json` · `clip-qa.json` 은 다시 쓰지 않았다(그 판의 문항 WER 은 파일에 옛 값 0.0059 가 남는다 — 기준 안이라 표지와 무관). 요일 · 달 · 호칭이 다르게 들린 자리는 지금 72판에 없다 — 리드 지시는 «앞으로 막는다»다.
+
+검토자가 적은 셋째 규칙 «이름을 흔한 낱말(NGSL)로 들으면 흠»은 리드 지시 밖이라 넣지 않았다. 지금 데이터로 9줄(조각 4 · 문항 5 — 검토자 셈)이 걸린다. 그 줄들은 `humanListen` 에 남아 사람이 듣는다(Ben → then · Sumi → me 등). 넣을지는 리드가 정한다.
+
+### 11.3 정답 없는 풀이 — 중2 2026-2 상
+
+- 읽는 이: 이 일꾼이 띄운 별도 서브 에이전트 하나. 풀이지 글(`solve-sheet.ts` 가 만든 `solve-high.md`)만 프롬프트에 넣었다. 원고 · 정답 · 파일 경로는 주지 않았다. 도구 사용 0.
+- 결과 파일: `중2/2026-2/blind-solve/round3.json` → `solve-sheet.ts --stamp round3.json`(풀이지 지문 20문항).
+- **20문항 모두 정답과 같다** — 표지의 `blind_solve_pending` 이 풀렸다.
+- 읽는 이가 짚은 것 둘(정답은 안 바뀐다고 적음 — 고치지 않았다):
+  - 8번: «that comes first» 의 지시어가 조금 흐리다.
+  - 12번: 부탁을 «Would you mind?» 에 담아 중2 에게 한 단계 추론이 더 든다.
+  - 상 판이라 둘 다 의도한 난이도 안으로 본다.
+
+### 11.4 8단계 다시 재기(값 0)와 받은 줄
+
+- 24회차 모두 `metrics.ts --grade G --round R` 를 돌려 `verdict` 를 남겼다(앞의 `metrics.json` 24개는 스크래치에 백업).
+- 기준 밖 줄은 **1** 이다 — 중2 2026-1 중 «대화 구간 속도 원본 대비 92.3%»(띠 93 ~ 107%). 잴 것 없음 0 · 합성 전 0.
+- 이 줄은 리드 결정(기준 이동으로 띠 아래 0.7%p · 하 85.3% < 중 92.3% < 상 110.0% 의 차례는 지켜짐 · 그대로 둠)에 따라 `--accept-metrics` 로 받았다. 장부 `_shared/metrics-accepted.jsonl` 의 첫 줄이다.
+- `verdict` 밖에서 값이 달라진 곳은 하나다 — 중1 2025-2 하의 속도 둘(speechWpm 128.717 → 128.759 · dialogueWpm 100.869 → 100.895). 앞의 `metrics.json`(05:21)보다 그 판의 `timeline.json`(05:22)이 1분 새것이었다. 앞의 잼이 그 판을 다시 잇기 직전에 돈 것이고, 지금 값이 지금 차례표의 것이다. 기준 안이다.
+
+### 11.5 72판 표지 다시 쓰기 · 원고 지문 미리 적기
+
+- 72판 `synthesis.json` 에 원고 지문을 미리 적었다. `attach-images` 의 backfill 과 같은 규칙이다(옛 합성 · 시각으로 새것 아님 · 표지가 합성 현행). 72판 모두 해당됐고, 건너뛴 것 0. `sourceSha256` 밖의 값은 그대로다(백업 · 대조). 이제 오후의 붙이기부터 «다시 합성 대기»를 지문으로 가린다. `synthesis.json` 은 표지의 `files`(싣는 바이트)에 들지 않는다.
+- 앞의 `review.json` 72개를 백업한 뒤, 회차마다 `review-set.ts $R --write` 를 돌렸다(쓰는 프로세스 · 3분 안에 바뀐 파일이 있는 회차는 건너뛰는 스크립트).
+
+| 상태 | 앞 | 뒤 |
+|---|---:|---:|
+| 끝 | 6 | 6 |
+| 그림만 남음 | 64 | **65** |
+| 사람 청취(조각 흠 — 중2 2025-1 하 q19-l2 «너무 김 ×0.56») | 1 | 1 |
+| 그 밖 | 1 | **0** |
+
+- 바뀐 판은 중2 2026-2 상 하나다(다시 풀이 대기 → 그림만).
+- 지문을 적은 뒤 한 번 더 썼다 — 72판 모두 `checks.synthesis.sourceBy` 가 «지문»이고 상태 수는 위와 같다.
+- 사람 청취 줄(`humanListen`)은 269 → 269 로 같다.
+- 중2 2026-1 중은 `checks.metrics` 가 «줄 1 · 받음 1» 이다 — 그림을 붙이면 «끝».
+
+### 11.6 시험 · 변이
+
+- 두 시험 파일 **162/162**(이번에 더한 시험 15 — 지어낸 글만). 타입 검사 · ESLint 0. Prettier 는 바꾼 코드 파일에 적용했다(README 는 HEAD 에서도 Prettier 와 어긋나 손대지 않았다).
+- 시험이 진짜 데이터 자리에 닿지 않는다 — 예산 덮기 시험은 임시 장부(`overridesFile`)에만 쓴다. 진짜 `budget-overrides.jsonl` 은 시험 뒤에도 11줄 그대로다.
+- 변이 **18 — 18 잡힘 · 0 생존**(하나씩 넣고 그 묶음 시험을 돌린 뒤 되돌림 · 끝에 파일 대조):
+
+| 묶음 | 변이 |
+|---|---|
+| 3F1 | 요일 · 달을 이름 자리에서 안 뺌 · 호칭 무리 안 봄 · 이름을 요일 · 호칭으로 들어도 표기 차이 |
+| 3S4 | 풀린 문장에서 숫자로 들림을 풀어 줌 |
+| 3S2 | 같은 토막 안 봄 · 바로 옆 안 봄 · 점수 붙임표를 to 로 안 읽음 |
+| 3F2 | 표지가 지문 안 봄 · 붙이기가 낡은 판을 안 막음 |
+| 3F3 | 이미 있던 칸 안 막음 · 목록보다 먼저 있던 그림 안 막음 · 바뀐 설명 안 막음 · `--out` 덮음 |
+| 3S1 | 큰 그림도 붙임 · 바이트 한도 안 봄 |
+| 3S3 | 받은 줄 안 뺌 · 잰 뒤 차례표 바뀜 안 봄 |
+| 3S5 | 사는 도중 장부 안 남김 |
+
+### 11.7 리드에게 — 오후 그림 붙이기
+
+1. 맡길 목록을 뽑는다: `attach-images.ts --list-pending --json --out 맡긴-목록-1211.json`. 이 이름으로는 두 번 뽑히지 않는다. 남은 칸은 `--out 남은-칸.json` 처럼 다른 이름으로 본다.
+2. 그림을 둔 뒤 `record-image.ts --from 맡긴-목록-1211.json` 을 돌린다. 거절 줄이 찍히면 그 칸은 다시 그린다.
+3. 붙인다: `attach-images.ts $R`. «큰 그림 N»이 나오면 `--shrink` 를 붙여 다시 돌린다.
+4. `review-set.ts $R --write` 로 표지를 다시 쓴다.
+5. 🔴 **싣기는 `humanListen` 을 읽지 않는다.** «끝»인 판도 사람 청취 목록(`human-listen.ts --write --clips`)을 듣고 싣는다.
+
+### 11.8 남은 것
+
+- 그림 65판 · 사람 청취 1판(중2 2025-1 하 q19-l2) · `humanListen` 269줄.
+- «이름 → 흔한 낱말» 규칙(§11.2) — 리드 결정.
+- 그림 한도 2MB 가 두 곳에 있다(이 가지의 `lib/images.ts` 와 세트 저장소 `setImport.ts`). 두 가지가 main 에서 만나면 하나로 묶는다.

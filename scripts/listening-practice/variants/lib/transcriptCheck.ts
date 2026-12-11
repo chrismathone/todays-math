@@ -8,6 +8,7 @@
  */
 import {
   alignWords,
+  werSegments,
   werTokens,
   type WerResult,
   type WordList,
@@ -68,6 +69,56 @@ const INTERJECTIONS = new Set([
 
 /** 호칭 — «Ms.» 는 «Miss» 로 들린다. */
 const TITLES = new Set(["ms", "mrs", "mr"]);
+/**
+ * 호칭의 한 무리 — 같은 무리 안의 다른 적기만 표기 차이다(«Ms.» ≈ «Miss» · «Mr.» ≈ «Mister»).
+ * 무리가 다르면(Mr ↔ Mrs · Ms ↔ Mrs) 뜻이 다르다 — 흠(3차 검토 3F1).
+ */
+const TITLE_FAMILY: Record<string, string> = {
+  ms: "ms",
+  miss: "ms",
+  mz: "ms",
+  mrs: "mrs",
+  missus: "mrs",
+  missis: "mrs",
+  mr: "mr",
+  mister: "mr",
+};
+/**
+ * 이름 자리(대문자 · NGSL 밖)에 들지만 이름이 아닌 낱말 — 요일 · 달 · 수 낱말. 듣기 문항은 이것이 답이 되는 일이 많다.
+ * 이 자리를 다른 낱말로 들으면 표기 차이가 아니라 흠이다(Friday → Sunday · July → June — 3차 검토 3F1).
+ * 이름 목록(`criticalNames`)에서 빼지는 않는다 — 빼면 이름 알려 주기의 요청문이 바뀌어 받아 둔 전사를 못 쓰고,
+ * 목록에 남아야 «반드시 맞아야 할 낱말»(`criticalMisses`)로 센다. 수 낱말은 `werTokens` 가 숫자로 바꿔 이미 수로 센다
+ * («Three» → 3) — 숫자로 안 바뀌는 것만 여기에 둔다.
+ */
+const FIXED_WORDS = new Set([
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+  "hundred",
+  "thousand",
+  "million",
+  "billion",
+  "dozen",
+]);
+/** 표기 차이로 받지 않는 낱말인가 — 요일 · 달 · 수 낱말 · 호칭. 이름 자리에서 이 낱말로 들어도 흠이다. */
+const isFixedWord = (word: string) =>
+  FIXED_WORDS.has(word) || TITLE_FAMILY[word] !== undefined;
 /** 이름 목록에 남아 있지만 감탄사인 소리(«Ha,» — 목록에서 빼면 이름 알려 주기의 요청문이 바뀌어 받아 둔 전사를 못 쓴다). */
 const INTERJECTION_SOUNDS = new Set([
   ...INTERJECTIONS,
@@ -90,7 +141,9 @@ export const spellingKindOfWord = (
 /**
  * 원고의 이름 자리(`ref`)를 전사기가 `heard` 로 적은 것이 표기 차이인가 — 그러면 그 갈래, 아니면 null.
  * 이름 자리의 **그 낱말 하나**만 본다(옆 낱말의 바뀜 · 빠짐 · 더함은 그대로 센다). 표기 차이로 보지 않는 것:
- * 수(원고가 숫자) · 숫자나 다른 글자로 들림 · 원고의 **다른 이름**으로 들림(다른 사람이다 — 철자 차이면 표기 차이).
+ * 수(원고가 숫자) · 숫자나 다른 글자로 들림 · 원고의 **다른 이름**으로 들림(다른 사람이다 — 철자 차이면 표기 차이)
+ * · 원고 자리가 요일 · 달 · 수 낱말(`FIXED_WORDS`) · 호칭이 다른 무리로 들림(Mr ↔ Mrs) · 이름을 요일 · 달 · 호칭으로 들음
+ * (3차 검토 3F1 — 이 셋은 이름을 알려 준 전사로 풀린 문장에서도 흠이다: 알려 준 낱말 쪽으로 적힐 수 있다).
  * `resolvedLine` — 같은 녹음을 이름을 알려 주고 받아 적었더니 맞았던 문장(⑤): 소리는 그 이름이다.
  */
 function spellingKind(
@@ -100,9 +153,18 @@ function spellingKind(
   resolvedLine: boolean,
 ): SpellingVariant["kind"] | null {
   if (!/^[a-z]+$/.test(ref)) return null;
+  if (FIXED_WORDS.has(ref)) return null;
   const kind = spellingKindOfWord(ref);
+  if (kind === "title")
+    return heard !== null && TITLE_FAMILY[heard] === TITLE_FAMILY[ref]
+      ? kind
+      : null;
+  if (heard !== null && isFixedWord(heard) && !isNameSpelling(ref, heard))
+    return null;
+  // 이름을 숫자로 들음 — 이름을 알려 주고 풀린 문장이어도 흠(3F1 · 3S4).
+  if (heard !== null && !/^[a-z']+$/.test(heard)) return null;
   if (resolvedLine) return kind;
-  if (heard === null || !/^[a-z']+$/.test(heard)) return null;
+  if (heard === null) return null;
   if (isNameSpelling(ref, heard)) return kind;
   if (critical.has(heard)) return null;
   return kind;
@@ -246,15 +308,23 @@ export function lineErrors(
   const critical = new Set(criticalWords);
   const refTokens: string[] = [];
   const refLine: number[] = [];
+  /** 원고 낱말마다 문장 부호 토막 번호 — 수 둘을 한 수로 붙여 들은 것을 받을지 가른다(3S2). */
+  const refSegment: number[] = [];
+  let segmentNo = 0;
   lines.forEach((line, index) => {
-    for (const token of werTokens(line)) {
-      refTokens.push(token);
-      refLine.push(index);
+    for (const segment of werSegments(line)) {
+      for (const token of segment) {
+        refTokens.push(token);
+        refLine.push(index);
+        refSegment.push(segmentNo);
+      }
+      segmentNo++;
     }
   });
+  // 들은 낱말을 표기 열쇠로 이름에 붙이는 것은 이름만 — 요일 · 달 · 호칭은 글자 그대로 맞아야 한다(3F1).
   const nameByKey = new Map(
     [...critical]
-      .filter((word) => /^[a-z]{3,}$/.test(word))
+      .filter((word) => /^[a-z]{3,}$/.test(word) && !isFixedWord(word))
       .map((word) => [nameKey(word), word]),
   );
   // 원고에 그대로 있는 낱말 · 낱말 짝은 이름으로 붙이지 않는다 — «free day» 를 원고의 다른 이름 «Friday» 로,
@@ -320,6 +390,13 @@ export function lineErrors(
     spellingVariants,
   };
   let refPos = 0;
+  let hypPos = 0;
+  /** 문장마다 바뀜 · 빠짐 · 더함의 자리(원고 · 전사 낱말 번호) — 목록과 같은 차례. 수를 붙여 쓴 것을 가를 때만 쓴다. */
+  const at = perLine.map(() => ({
+    sub: [] as { ref: number; hyp: number }[],
+    del: [] as number[],
+    ins: [] as number[],
+  }));
   const isCritical = (token: string) =>
     critical.has(token) || /^\d/.test(token);
   // 바뀜 하나가 옆의 빠짐 · 더함과 한 낱말을 이루는가(«Ha ha» ↔ «Haha») — 그러면 아래 붙여 쓴 합성어 규칙이 지운다.
@@ -337,6 +414,7 @@ export function lineErrors(
   for (const [k, op] of ops.entries()) {
     if (op.op === "equal") {
       refPos++;
+      hypPos++;
       continue;
     }
     // 원고 이름 자리를 다르게 적은 것 — 틀림으로 세지 않고 표기 차이로 따로 둔다(사람이 듣는다).
@@ -354,26 +432,33 @@ export function lineErrors(
           kind,
         });
         refPos++;
+        if (op.op === "sub") hypPos++;
         continue;
       }
     }
     if (op.op === "ins") {
-      const line = perLine[refLine[Math.max(refPos - 1, 0)] ?? 0];
+      const index = refLine[Math.max(refPos - 1, 0)] ?? 0;
+      const line = perLine[index];
       if (line) {
         line.insertions.push(op.hyp);
+        at[index].ins.push(hypPos);
         line.errors++;
       }
       result.insertions++;
+      hypPos++;
       continue;
     }
     const line = perLine[refLine[refPos]];
     if (op.op === "sub") {
       line.substitutions.push({ ref: op.ref, hyp: op.hyp });
+      at[refLine[refPos]].sub.push({ ref: refPos, hyp: hypPos });
+      hypPos++;
       result.substitutions++;
       if (isCritical(op.ref))
         result.criticalMisses.push({ ref: op.ref, hyp: op.hyp });
     } else {
       line.deletions.push(op.ref);
+      at[refLine[refPos]].del.push(refPos);
       result.deletions++;
       if (isCritical(op.ref))
         result.criticalMisses.push({ ref: op.ref, hyp: null });
@@ -382,21 +467,40 @@ export function lineErrors(
     refPos++;
   }
   // 붙여 쓴 합성어(«light bulb» ↔ «lightbulb»)는 표기 차이 — 바뀜 하나와 빠짐(또는 더함) 하나가 한 낱말을 이루면 지운다.
-  for (const line of perLine) {
+  // 수는 바로 붙어 있을 때만(3차 검토 3S2): 원고의 수 둘을 한 수로 들은 것은 원고에서 사이에 낱말 · 문장 부호가 없을 때만
+  // («2 20» ↔ «220» 은 받고 «4 or 5» ↔ «45» · «2, 3» ↔ «23» 은 흠), 원고의 수 하나를 둘로 적은 것은 전사에서 붙어 있을 때만
+  // («4721» ↔ «47 21» — 같은 숫자 차례).
+  perLine.forEach((line, li) => {
+    const pos = at[li];
     for (let k = line.substitutions.length - 1; k >= 0; k--) {
       const { ref, hyp: heard } = line.substitutions[k];
-      const del = line.deletions.findIndex(
-        (d) => heard === d + ref || heard === ref + d,
-      );
-      const ins = line.insertions.findIndex(
-        (i) => ref === heard + i || ref === i + heard,
-      );
+      const numeric = /^\d/.test(ref) || /^\d/.test(heard);
+      const self = pos.sub[k];
+      const del = line.deletions.findIndex((d, j) => {
+        const before = heard === d + ref;
+        const after = heard === ref + d;
+        if (!numeric) return before || after;
+        const p = pos.del[j];
+        return (
+          ((before && p === self.ref - 1) || (after && p === self.ref + 1)) &&
+          refSegment[p] === refSegment[self.ref]
+        );
+      });
+      const ins = line.insertions.findIndex((i, j) => {
+        const before = ref === i + heard;
+        const after = ref === heard + i;
+        if (!numeric) return before || after;
+        const p = pos.ins[j];
+        return (before && p === self.hyp - 1) || (after && p === self.hyp + 1);
+      });
       if (del < 0 && ins < 0) continue;
       line.substitutions.splice(k, 1);
+      pos.sub.splice(k, 1);
       result.substitutions--;
       line.errors -= 2;
       if (del >= 0) {
         const [dropped] = line.deletions.splice(del, 1);
+        pos.del.splice(del, 1);
         result.deletions--;
         const miss = result.criticalMisses.findIndex(
           (m) => m.ref === dropped && m.hyp === null,
@@ -404,6 +508,7 @@ export function lineErrors(
         if (miss >= 0) result.criticalMisses.splice(miss, 1);
       } else {
         line.insertions.splice(ins, 1);
+        pos.ins.splice(ins, 1);
         result.insertions--;
       }
       const miss = result.criticalMisses.findIndex(
@@ -411,7 +516,7 @@ export function lineErrors(
       );
       if (miss >= 0) result.criticalMisses.splice(miss, 1);
     }
-  }
+  });
   result.wer = refTokens.length
     ? (result.substitutions + result.deletions + result.insertions) /
       refTokens.length
