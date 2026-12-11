@@ -407,6 +407,26 @@ describe("숙제 주인 범위 — 학생은 읽지만 숙제 주인이 아닌 �
 
 describe("6.2 선생님 한마디 — PUT students/{id}/report-note · A4 의 note", () => {
   const PERIOD = { from: "2027-01-01", to: "2027-01-31" };
+  it("앞뒤 공백 · 줄바꿈을 걷은 글을 저장하고 응답 · A4 에 그 글을 싣는다(9차 검토 F17 — 화면이 그 글로 칸을 맞춘다)", async () => {
+    const input = practiceReportNoteSchema.parse({
+      from: "2026-10-01",
+      to: "2026-10-31",
+      note: "\n  가\n나\n\n라 \n",
+      revision: 0,
+    });
+    expect(input.note).toBe("가\n나\n\n라");
+    const saved = await service.putReportNote(TEACHER, S1, input);
+    expect(saved.note).toBe("가\n나\n\n라");
+    expect(
+      (
+        await service.studentReport(TEACHER, S1, {
+          from: "2026-10-01",
+          to: "2026-10-31",
+        })
+      ).note?.text,
+    ).toBe("가\n나\n\n라");
+  });
+
   it("표의 CHECK 도 500자 · 줄바꿈 3 까지 — 계약이 받는 가장 긴 글이 DB 에서 막히지 않는다", async () => {
     const long = await service.putReportNote(TEACHER, S1, {
       from: "2026-11-01",
@@ -487,7 +507,13 @@ describe("6.2 선생님 한마디 — PUT students/{id}/report-note · A4 의 no
     const ok = { ...PERIOD, note: "가".repeat(500), revision: 0 };
     expect(practiceReportNoteSchema.safeParse(ok).success).toBe(true);
     // 줄바꿈 셋(넷째 줄까지)은 받는다 — \r\n 은 한 번으로 센다
-    for (const four of ["가\n나\n다\n라", "가\r\n나\r\n다\r\n라", "가\n\n\n"])
+    // 앞뒤 줄바꿈은 걷은 뒤 센다 — 빈 줄뿐이면 빈 글(지운 것 · 9차 검토 F17)
+    for (const four of [
+      "가\n나\n다\n라",
+      "가\r\n나\r\n다\r\n라",
+      "가\n\n\n",
+      "\n\n\n\n\n",
+    ])
       expect(
         practiceReportNoteSchema.safeParse({ ...ok, note: four }).success,
       ).toBe(true);
@@ -495,7 +521,7 @@ describe("6.2 선생님 한마디 — PUT students/{id}/report-note · A4 의 no
       { ...ok, note: "가".repeat(501) },
       { ...ok, note: "가\n나\n다\n라\n마" },
       { ...ok, note: "가\r\n나\r다\n라\r\n마" },
-      { ...ok, note: "\n\n\n\n" },
+      { ...ok, note: "a\n\n\n\nb" },
       { ...ok, from: "2027-02-01" },
       { ...ok, from: "2025-01-01" },
       { ...ok, revision: -1 },
