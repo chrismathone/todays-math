@@ -1,0 +1,311 @@
+// @vitest-environment node
+import { describe, expect, it } from "vitest";
+import {
+  CRUSH_COLUMNS,
+  CRUSH_DROP_MS,
+  CRUSH_DURATION_MS,
+  CRUSH_ROWS,
+  crushAdvance,
+  crushGroups,
+  crushStart,
+  crushSubmit,
+  crushSummary,
+  normalizeCrushAnswer,
+  type CrushBlock,
+  type CrushState,
+} from "@/lib/math-arcade/crush";
+import { crushItem, fitsCrushBlock } from "@/lib/math-arcade/crushItems";
+import { RAIN_GRADES } from "@/lib/math-arcade/rainItems";
+import { arcadeRng } from "@/lib/math-arcade/rng";
+
+function block(
+  id: number,
+  color: CrushBlock["color"],
+  answer = id,
+  lit = false,
+): CrushBlock {
+  return {
+    id,
+    color,
+    item: { text: `1+${answer - 1}`, answer, kind: "test" },
+    lit,
+  };
+}
+
+function game(columns: CrushState["columns"], clearedGroups = 0): CrushState {
+  return {
+    ...crushStart("초3", 1),
+    columns: Array.from({ length: CRUSH_COLUMNS }, (_, i) => columns[i] ?? []),
+    clearedGroups,
+  };
+}
+
+describe("계산 블록 판", () => {
+  it("6×9 판의 아래 네 줄에서 시작하고 씨앗과 입력 시각이 같으면 재현된다", () => {
+    const start = crushStart("초4", 920);
+    expect([CRUSH_COLUMNS, CRUSH_ROWS]).toEqual([6, 9]);
+    expect(start.columns.map((column) => column.length)).toEqual([
+      4, 4, 4, 4, 4, 4,
+    ]);
+    expect(new Set(start.columns.flat().map(({ id }) => id)).size).toBe(24);
+    const input = String(start.columns[2]![1]!.item.answer);
+    const play = (state: CrushState) =>
+      crushAdvance(crushSubmit(state, input).state, 28_001);
+    expect(play(start)).toEqual(play(crushStart("초4", 920)));
+    expect(start.columns.flat().every(({ lit }) => !lit)).toBe(true);
+  });
+
+  it("같은 답 중 켜진 같은 색의 이웃, 가장 아래, 왼쪽 순으로 우선한다", () => {
+    const start = game([
+      [block(1, "blue", 7)],
+      [block(2, "blue", 7)],
+      [block(3, "red", 9, true), block(4, "red", 7)],
+      [block(5, "red", 8), block(6, "blue", 7)],
+    ]);
+    const first = crushSubmit(start, "7");
+    expect(first).toMatchObject({ kind: "lit", block: { id: 4 } });
+    const second = crushSubmit(first.state, "7");
+    expect(second).toMatchObject({ kind: "lit", block: { id: 1 } });
+    expect(crushSubmit(second.state, "7")).toMatchObject({
+      kind: "lit",
+      block: { id: 2 },
+    });
+  });
+
+  it("세 개 중 두 개가 켜져도 묶음 전체를 풀 때까지 남는다", () => {
+    const start = game([
+      [block(1, "red")],
+      [block(2, "red")],
+      [block(3, "red")],
+    ]);
+    const a = crushSubmit(start, "1");
+    const b = crushSubmit(a.state, "2");
+    expect(b.state.columns.flat().map(({ lit }) => lit)).toEqual([
+      true,
+      true,
+      false,
+    ]);
+    const result = crushSubmit(b.state, "3");
+    expect(result).toMatchObject({
+      kind: "burst",
+      state: { clearedBlocks: 3, clearedGroups: 1, largestGroup: 3 },
+    });
+    expect(result.state.columns.flat()).toEqual([]);
+  });
+
+  it("네 블록이 이어졌다면 세 블록만 켜서는 터지지 않는다", () => {
+    const start = game([
+      [block(1, "red", 1, true), block(2, "red", 2, true)],
+      [block(3, "red"), block(4, "red")],
+    ]);
+    const third = crushSubmit(start, "3");
+    expect(third.kind).toBe("lit");
+    expect(crushSubmit(third.state, "4").state).toMatchObject({
+      clearedBlocks: 4,
+      clearedGroups: 1,
+      largestGroup: 4,
+    });
+  });
+
+  it("켜진 1~2개와 대각선은 유지하고 묶음이 커지면 함께 터진다", () => {
+    const start = game([
+      [block(1, "red")],
+      [block(2, "red", 2, true)],
+      [block(3, "green"), block(4, "red", 4, true)],
+    ]);
+    const pair = crushSubmit(start, "1");
+    expect(pair.kind).toBe("lit");
+    expect(
+      crushGroups(pair.state.columns)
+        .map((group) => group.length)
+        .sort(),
+    ).toEqual([1, 1, 2]);
+    const bridge = block(5, "red");
+    const joined = {
+      ...pair.state,
+      columns: [
+        [pair.state.columns[0]![0]!, bridge],
+        ...pair.state.columns.slice(1),
+      ],
+    };
+    // The taller block only touches its own column until another red fills the gap to its right.
+    const three = crushSubmit(joined, "5");
+    expect(three.kind).toBe("burst");
+    expect(three.state.columns.flat().map(({ id }) => id)).toEqual([3, 4]);
+  });
+
+  it("중력으로 새로 이어진 켜진 묶음도 터뜨리고 남은 블록을 다시 내린다", () => {
+    const start = game(
+      [
+        [block(1, "red", 1, true), block(2, "blue", 2, true)],
+        [
+          block(3, "red"),
+          block(4, "red", 4, true),
+          block(5, "blue", 5, true),
+          block(6, "green"),
+        ],
+        [block(7, "blue", 7, true)],
+      ],
+      1,
+    );
+    const result = crushSubmit(start, "3");
+    expect(result).toMatchObject({
+      kind: "burst",
+      state: {
+        clearedBlocks: 6,
+        clearedGroups: 3,
+        largestGroup: 3,
+        level: 2,
+        nextDropAtMs: CRUSH_DROP_MS[1],
+      },
+    });
+    if (result.kind !== "burst") throw new Error("두 묶음이 터져야 합니다");
+    expect(
+      result.groups.map((group) => group.map(({ block }) => block.color)),
+    ).toEqual([
+      ["red", "red", "red"],
+      ["blue", "blue", "blue"],
+    ]);
+    expect(result.state.columns[1]).toEqual([start.columns[1]![3]]);
+    expect(result.state.columns.flat()).toHaveLength(1);
+  });
+
+  it("마지막 레벨은 7이며 묶음이 더 터져도 속도는 그대로다", () => {
+    const start = {
+      ...game(
+        [
+          [block(1, "red")],
+          [block(2, "red", 2, true)],
+          [block(3, "red", 3, true)],
+        ],
+        14,
+      ),
+      level: 7,
+      nextDropAtMs: CRUSH_DROP_MS[6],
+    };
+    expect(crushSubmit(start, "1").state).toMatchObject({
+      level: 7,
+      clearedGroups: 15,
+      nextDropAtMs: CRUSH_DROP_MS[6],
+    });
+    expect(CRUSH_DROP_MS).toHaveLength(7);
+    expect(
+      CRUSH_DROP_MS.every((ms, i) => i === 0 || ms < CRUSH_DROP_MS[i - 1]!),
+    ).toBe(true);
+  });
+
+  it("없는 답과 이미 켠 블록은 헛입력만 세고 빈 제출은 무시한다", () => {
+    const start = game([[block(1, "red", 7, true)]]);
+    expect(crushSubmit(start, " ").kind).toBe("ignored");
+    const miss = crushSubmit(start, "7");
+    expect(miss).toEqual({ kind: "miss", state: { ...start, misses: 1 } });
+    expect(crushSubmit(miss.state, "2.5").state.misses).toBe(2);
+  });
+
+  it("낙하 시각마다 한 블록을 빈칸 없이 쌓고 한꺼번에 흘려도 결과가 같다", () => {
+    const start = crushStart("초5", 700);
+    const interval = CRUSH_DROP_MS[0];
+    const before = crushAdvance(start, interval - 1);
+    const one = crushAdvance(before, interval);
+    expect(before.columns).toBe(start.columns);
+    expect(one.columns.flat()).toHaveLength(25);
+    expect(one.columns.map((column) => column.length).sort()).toEqual([
+      4, 4, 4, 4, 4, 5,
+    ]);
+    expect(crushAdvance(one, interval * 2)).toEqual(
+      crushAdvance(start, interval * 2),
+    );
+    expect(crushAdvance(one, interval - 1)).toBe(one);
+  });
+
+  it("가득 찬 열에 블록이 들어오면 넘침으로 끝나고 이후 입력을 막는다", () => {
+    const completed = Array.from({ length: CRUSH_ROWS }, (_, id) =>
+      block(id + 100, "red"),
+    );
+    const start = game(Array.from({ length: CRUSH_COLUMNS }, () => completed));
+    const end = crushAdvance(start, CRUSH_DROP_MS[0]);
+    expect(end.columns).toBe(start.columns);
+    expect(crushSummary(end)).toEqual({
+      reason: "overflow",
+      clearedBlocks: 0,
+      clearedGroups: 0,
+      largestGroup: 0,
+      level: 1,
+      misses: 0,
+    });
+    expect(crushSubmit(end, "100")).toEqual({ kind: "ignored", state: end });
+    expect(crushAdvance(end, CRUSH_DURATION_MS)).toBe(end);
+  });
+
+  it("3분이 되는 순간에는 새 블록을 넣기 전에 시간 종료한다", () => {
+    const start = { ...game([]), nextDropAtMs: CRUSH_DURATION_MS };
+    const end = crushAdvance(start, CRUSH_DURATION_MS + 1200);
+    expect(crushSummary(start)).toBeNull();
+    expect(end.elapsedMs).toBe(180_000);
+    expect(end.columns).toBe(start.columns);
+    expect(crushSummary(end)?.reason).toBe("time");
+  });
+
+  it("일곱 학년 700개 씨앗에서 첫 60초 내 3개 묶음이 없는 판이 1% 이하다", () => {
+    let noGroup = 0;
+    let total = 0;
+    for (const grade of RAIN_GRADES) {
+      for (let seed = 1; seed <= 100; seed++) {
+        let state = crushStart(grade, seed);
+        let found = crushGroups(state.columns).some(
+          (group) => group.length >= 3,
+        );
+        for (
+          let time = CRUSH_DROP_MS[0];
+          !found && !state.reason && time <= 60_000;
+          time += CRUSH_DROP_MS[0]
+        ) {
+          state = crushAdvance(state, time);
+          found = crushGroups(state.columns).some((group) => group.length >= 3);
+        }
+        noGroup += Number(!found);
+        total++;
+      }
+    }
+    expect(noGroup / total).toBeLessThanOrEqual(0.01);
+  });
+});
+
+describe("계산 블록의 답과 식", () => {
+  it.each([
+    ["  −７ ", -7],
+    ["-７", -7],
+    ["－１２", -12],
+    ["　０２　", 2],
+    ["-0", 0],
+    ["0", 0],
+    ["", null],
+    ["1 2", null],
+    ["0x20", null],
+    ["2.0", null],
+    ["²", null],
+    ["9007199254740992", null],
+  ])("%j를 정수 또는 읽을 수 없는 답으로 정규화한다", (raw, answer) => {
+    expect(normalizeCrushAnswer(raw)).toBe(answer);
+  });
+
+  it.each(RAIN_GRADES)(
+    "%s에 판에 들어가는 종류가 세 가지 이상 있다",
+    (grade) => {
+      const rng = arcadeRng(100);
+      const items = Array.from({ length: 400 }, () => crushItem(grade, rng));
+      expect(
+        items.every(
+          ({ answer, text }) =>
+            Number.isInteger(answer) && fitsCrushBlock(text),
+        ),
+      ).toBe(true);
+      expect(
+        new Set(items.map(({ kind }) => kind)).size,
+      ).toBeGreaterThanOrEqual(3);
+      expect(items.some(({ answer }) => answer < 0)).toBe(
+        grade.startsWith("중"),
+      );
+    },
+  );
+});

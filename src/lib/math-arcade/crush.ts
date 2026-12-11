@@ -1,0 +1,274 @@
+import { crushItem, type CrushItem } from "./crushItems";
+import { arcadeRng } from "./rng";
+
+export const CRUSH_COLUMNS = 6;
+export const CRUSH_ROWS = 9;
+export const CRUSH_START_ROWS = 4;
+export const CRUSH_DURATION_MS = 180_000;
+export const CRUSH_DROP_MS = [
+  8000, 7000, 6000, 5100, 4400, 3800, 3200,
+] as const;
+export const CRUSH_GROUPS_PER_LEVEL = 2;
+export const CRUSH_GROUP_MIN = 3;
+export const CRUSH_NEIGHBOR_CHANCE = 0.7;
+const COLORS = ["red", "yellow", "green", "blue"] as const;
+
+export type CrushColor = (typeof COLORS)[number];
+export type CrushBlock = {
+  readonly id: number;
+  readonly color: CrushColor;
+  readonly item: CrushItem;
+  readonly lit: boolean;
+};
+
+/** 각 열은 아래부터 위로 쌓인다. */
+export type CrushBoard = readonly (readonly CrushBlock[])[];
+export type CrushPosition = { column: number; row: number; block: CrushBlock };
+export type CrushEndReason = "time" | "overflow";
+type CrushCounts = {
+  readonly clearedBlocks: number;
+  readonly clearedGroups: number;
+  readonly largestGroup: number;
+  readonly level: number;
+  readonly misses: number;
+};
+export type CrushSummary = CrushCounts & { readonly reason: CrushEndReason };
+export type CrushState = CrushCounts & {
+  readonly columns: CrushBoard;
+  readonly seed: number;
+  readonly grade: string;
+  readonly nextId: number;
+  readonly elapsedMs: number;
+  readonly nextDropAtMs: number;
+  readonly reason: CrushEndReason | null;
+};
+export type CrushResult =
+  | { kind: "ignored"; state: CrushState }
+  | { kind: "miss"; state: CrushState }
+  | { kind: "lit"; state: CrushState; block: CrushBlock }
+  | { kind: "burst"; state: CrushState; groups: CrushPosition[][] };
+
+function neighbors(
+  board: CrushBoard,
+  column: number,
+  row: number,
+): CrushPosition[] {
+  const offsets = [
+    [-1, 0],
+    [1, 0],
+    [0, -1],
+    [0, 1],
+  ] as const;
+  return offsets.flatMap(([dx, dy]) => {
+    const block = board[column + dx]?.[row + dy];
+    return block ? [{ column: column + dx, row: row + dy, block }] : [];
+  });
+}
+
+/** 켜졌는지와 관계없이 상하좌우 같은 색의 최대 묶음을 찾는다. */
+export function crushGroups(board: CrushBoard): CrushPosition[][] {
+  const groups: CrushPosition[][] = [];
+  const seen = new Set<number>();
+  board.forEach((blocks, column) => {
+    blocks.forEach((block, row) => {
+      if (seen.has(block.id)) return;
+      const group: CrushPosition[] = [{ column, row, block }];
+      seen.add(block.id);
+      for (const position of group) {
+        for (const next of neighbors(board, position.column, position.row)) {
+          if (next.block.color !== block.color || seen.has(next.block.id))
+            continue;
+          seen.add(next.block.id);
+          group.push(next);
+        }
+      }
+      groups.push(group);
+    });
+  });
+  return groups;
+}
+
+function blockRng(state: CrushState) {
+  // Each block has its own stream, so ticks and inputs never consume its RNG.
+  return arcadeRng(state.seed ^ Math.imul(state.nextId, 0x9e3779b9));
+}
+
+function addBlock(
+  state: CrushState,
+  column: number,
+  rng: ReturnType<typeof blockRng>,
+): CrushState {
+  const pile = state.columns[column]!;
+  if (pile.length === CRUSH_ROWS) return { ...state, reason: "overflow" };
+  const nearby = neighbors(state.columns, column, pile.length);
+  const color =
+    nearby.length && rng.next() < CRUSH_NEIGHBOR_CHANCE
+      ? rng.pick(nearby).block.color
+      : rng.pick(COLORS);
+  const block = {
+    id: state.nextId,
+    color,
+    item: crushItem(state.grade, rng),
+    lit: false,
+  };
+  const columns = state.columns.map((blocks, i) =>
+    i === column ? [...blocks, block] : blocks,
+  );
+  return { ...state, columns, nextId: state.nextId + 1 };
+}
+
+export function crushStart(grade: string, seed: number): CrushState {
+  let state: CrushState = {
+    grade,
+    seed,
+    columns: Array.from({ length: CRUSH_COLUMNS }, () => []),
+    nextId: 1,
+    elapsedMs: 0,
+    nextDropAtMs: CRUSH_DROP_MS[0],
+    reason: null,
+    clearedBlocks: 0,
+    clearedGroups: 0,
+    largestGroup: 0,
+    level: 1,
+    misses: 0,
+  };
+  for (let i = 0; i < CRUSH_COLUMNS * CRUSH_START_ROWS; i++) {
+    state = addBlock(state, i % CRUSH_COLUMNS, blockRng(state));
+  }
+  return state;
+}
+
+function dropInterval(level: number): number {
+  return CRUSH_DROP_MS[level - 1]!;
+}
+
+/** elapsedMs is the round's absolute elapsed time. Expiration wins a tie with a drop. */
+export function crushAdvance(state: CrushState, elapsedMs: number): CrushState {
+  if (
+    state.reason ||
+    elapsedMs <= state.elapsedMs ||
+    !Number.isFinite(elapsedMs)
+  )
+    return state;
+  const until = Math.min(elapsedMs, CRUSH_DURATION_MS);
+  let next = state;
+  while (next.nextDropAtMs <= until && next.nextDropAtMs < CRUSH_DURATION_MS) {
+    const at = next.nextDropAtMs;
+    const rng = blockRng(next);
+    next = addBlock(
+      { ...next, elapsedMs: at },
+      rng.int(0, CRUSH_COLUMNS - 1),
+      rng,
+    );
+    if (next.reason) return next;
+    next = { ...next, nextDropAtMs: at + dropInterval(next.level) };
+  }
+  return {
+    ...next,
+    elapsedMs: until,
+    reason: until === CRUSH_DURATION_MS ? "time" : null,
+  };
+}
+
+export function normalizeCrushAnswer(raw: string): number | null {
+  const digits = "０１２３４５６７８９";
+  const value = raw
+    .trim()
+    .replace(/[０-９]/g, (digit) => String(digits.indexOf(digit)))
+    .replace(/^[−－]/, "-");
+  if (!/^[+-]?\d+$/.test(value)) return null;
+  const number = Number(value);
+  return Number.isSafeInteger(number) ? number + 0 : null;
+}
+
+function answerPosition(
+  board: CrushBoard,
+  answer: number,
+): CrushPosition | undefined {
+  let lowest: CrushPosition | undefined;
+  for (let row = 0; row < CRUSH_ROWS; row++) {
+    for (let column = 0; column < CRUSH_COLUMNS; column++) {
+      const block = board[column]?.[row];
+      if (!block || block.lit || block.item.answer !== answer) continue;
+      const position = { column, row, block };
+      if (
+        neighbors(board, column, row).some(
+          ({ block: adjacent }) =>
+            adjacent.lit && adjacent.color === block.color,
+        )
+      ) {
+        return position;
+      }
+      lowest ??= position;
+    }
+  }
+  return lowest;
+}
+
+export function crushSubmit(state: CrushState, raw: string): CrushResult {
+  if (state.reason || !raw.trim()) return { kind: "ignored", state };
+  const answer = normalizeCrushAnswer(raw);
+  const target =
+    answer === null ? undefined : answerPosition(state.columns, answer);
+  if (!target)
+    return { kind: "miss", state: { ...state, misses: state.misses + 1 } };
+
+  const block = { ...target.block, lit: true };
+  let columns = state.columns.map((pile, column) =>
+    column === target.column
+      ? pile.map((cell) => (cell.id === block.id ? block : cell))
+      : pile,
+  );
+  const groups: CrushPosition[][] = [];
+  let clearedBlocks = state.clearedBlocks;
+  let largestGroup = state.largestGroup;
+  for (;;) {
+    const completed = crushGroups(columns).filter(
+      (group) =>
+        group.length >= CRUSH_GROUP_MIN &&
+        group.every(({ block }) => block.lit),
+    );
+    if (completed.length === 0) break;
+    groups.push(...completed);
+    const cleared = new Set(completed.flat().map(({ block }) => block.id));
+    clearedBlocks += cleared.size;
+    largestGroup = Math.max(
+      largestGroup,
+      ...completed.map((group) => group.length),
+    );
+    columns = columns.map((pile) => pile.filter(({ id }) => !cleared.has(id)));
+  }
+
+  if (!groups.length)
+    return { kind: "lit", block, state: { ...state, columns } };
+  const clearedGroups = state.clearedGroups + groups.length;
+  const level = Math.min(
+    CRUSH_DROP_MS.length,
+    1 + Math.floor(clearedGroups / CRUSH_GROUPS_PER_LEVEL),
+  );
+  const nextDropAtMs =
+    level === state.level
+      ? state.nextDropAtMs
+      : Math.min(state.nextDropAtMs, state.elapsedMs + dropInterval(level));
+  return {
+    kind: "burst",
+    groups,
+    state: {
+      ...state,
+      columns,
+      clearedBlocks,
+      clearedGroups,
+      largestGroup,
+      level,
+      nextDropAtMs,
+    },
+  };
+}
+
+export function crushSummary(state: CrushState): CrushSummary | null {
+  const { reason, clearedBlocks, clearedGroups, largestGroup, level, misses } =
+    state;
+  return reason
+    ? { reason, clearedBlocks, clearedGroups, largestGroup, level, misses }
+    : null;
+}

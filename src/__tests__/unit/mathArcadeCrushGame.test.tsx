@@ -1,0 +1,247 @@
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { StrictMode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CrushGame } from "@/components/math-arcade/CrushGame";
+import { LEARNING_MOTION_KEY } from "@/components/math-srs/LearningMotion";
+import {
+  CRUSH_COLUMNS,
+  CRUSH_DROP_MS,
+  CRUSH_DURATION_MS,
+  CRUSH_ROWS,
+  crushStart,
+  type CrushBlock,
+  type CrushState,
+} from "@/lib/math-arcade/crush";
+
+vi.mock("@/lib/math-arcade/crush", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/lib/math-arcade/crush")>();
+  return { ...actual, crushStart: vi.fn(actual.crushStart) };
+});
+
+const START = crushStart("초3", 1);
+const BLOCKS: readonly CrushBlock[] = [
+  {
+    id: 1,
+    color: "red",
+    lit: false,
+    item: { text: "1+1", answer: 2, kind: "test" },
+  },
+  {
+    id: 2,
+    color: "red",
+    lit: false,
+    item: { text: "9−2", answer: 7, kind: "test" },
+  },
+  {
+    id: 3,
+    color: "red",
+    lit: false,
+    item: { text: "3×4", answer: 12, kind: "test" },
+  },
+];
+
+function fixture(
+  columns: CrushState["columns"],
+  options: Partial<CrushState> = {},
+) {
+  vi.mocked(crushStart).mockReturnValue({
+    ...START,
+    columns: Array.from({ length: CRUSH_COLUMNS }, (_, i) => columns[i] ?? []),
+    ...options,
+  });
+}
+
+const board = () => screen.getByRole("list", { name: "계산 블록 판" });
+const input = () => screen.getByRole("textbox", { name: "계산 답" });
+const submit = () => screen.getByRole("button", { name: "입력" });
+
+beforeEach(() => vi.mocked(crushStart).mockReset());
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  window.localStorage.removeItem(LEARNING_MOTION_KEY);
+});
+
+describe("계산 블록 깨기 화면", () => {
+  it("24개 블록의 식과 켜짐 상태를 읽을 수 있고 처음에 답에 초점이 있다", () => {
+    render(<CrushGame grade="초3" seed={1} onDone={vi.fn()} />);
+    expect(within(board()).getAllByRole("listitem")).toHaveLength(24);
+    expect(within(board()).queryByRole("button")).toBeNull();
+    expect(within(board()).getAllByRole("listitem")[0]).toHaveTextContent(
+      /안 켜짐, 위에서 6줄/,
+    );
+    expect(input()).toHaveFocus();
+    expect(input()).toHaveAttribute("inputmode", "numeric");
+  });
+
+  it("Enter로 전각 답을 넣으면 해당 블록이 켜지고 입력 자리를 비운다", async () => {
+    fixture(BLOCKS.map((block) => [block]));
+    const user = userEvent.setup();
+    render(<CrushGame grade="초3" seed={1} onDone={vi.fn()} />);
+    await user.type(input(), "２{Enter}");
+    expect(screen.getByRole("status")).toHaveTextContent("1+1 블록이 켜졌어요");
+    expect(screen.getByText("1+1").closest("li")).toHaveTextContent(
+      "빨강, 켜짐",
+    );
+    expect(screen.getByText("9−2").closest("li")).toHaveTextContent(
+      "빨강, 안 켜짐",
+    );
+    expect(input()).toHaveValue("");
+    expect(input()).toHaveFocus();
+  });
+
+  it("마지막 답에 묶음이 터지고 계기는 올라가며 판과 입력 요소를 유지한다", async () => {
+    fixture(BLOCKS.map((block, i) => [{ ...block, lit: i < 2 }]));
+    const user = userEvent.setup();
+    render(<CrushGame grade="초3" seed={1} onDone={vi.fn()} />);
+    const mountedBoard = board();
+    const mountedInput = input();
+    await user.type(mountedInput, "12");
+    await user.click(submit());
+    expect(screen.getByRole("status")).toHaveTextContent("블록 3개가 터졌어요");
+    expect(within(board()).queryAllByRole("listitem")).toHaveLength(0);
+    expect(
+      screen.getByText("터뜨린 블록").nextElementSibling,
+    ).toHaveTextContent("3");
+    expect(board()).toBe(mountedBoard);
+    expect(input()).toBe(mountedInput);
+    expect(mountedInput).toHaveFocus();
+  });
+
+  it("헛입력은 라이브 안내를 남기고 남은 시간과 블록은 그대로다", async () => {
+    fixture(BLOCKS.map((block) => [block]));
+    const user = userEvent.setup();
+    render(<CrushGame grade="초3" seed={1} onDone={vi.fn()} />);
+    await user.type(input(), "999{Enter}");
+    expect(screen.getByRole("status")).toHaveTextContent("맞는 블록이 없어요");
+    expect(within(board()).getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.getByRole("timer")).toHaveTextContent("3:00");
+    expect(input()).toHaveValue("");
+    expect(input()).toHaveFocus();
+  });
+
+  it("음수가 있는 학년은 마이너스를 입력할 수 있다", async () => {
+    fixture([
+      [
+        {
+          id: 1,
+          color: "blue",
+          lit: false,
+          item: { text: "1−3", answer: -2, kind: "test" },
+        },
+      ],
+    ]);
+    const user = userEvent.setup();
+    render(<CrushGame grade="중1" seed={1} onDone={vi.fn()} />);
+    expect(input()).toHaveAttribute("inputmode", "text");
+    await user.type(input(), "-2{Enter}");
+    expect(screen.getByRole("listitem")).toHaveTextContent("파랑, 켜짐");
+  });
+
+  it("자판이 시각 뷰포트만 줄일 때도 같은 판과 입력 칸으로 높이를 다시 잡는다", () => {
+    const viewport = Object.assign(new EventTarget(), {
+      height: window.innerHeight,
+    });
+    vi.stubGlobal("visualViewport", viewport);
+    render(<CrushGame grade="초4" seed={1} onDone={vi.fn()} />);
+    const cabinet = screen.getByRole("region", { name: "계산 블록 깨기" });
+    const mountedBoard = board();
+    const mountedInput = input();
+
+    viewport.height = 500;
+    viewport.dispatchEvent(new Event("resize"));
+    expect(cabinet.style.getPropertyValue("--crush-viewport-height")).toBe(
+      "500px",
+    );
+    expect(board()).toBe(mountedBoard);
+    expect(input()).toBe(mountedInput);
+    expect(mountedInput).toHaveFocus();
+
+    viewport.height = window.innerHeight;
+    viewport.dispatchEvent(new Event("resize"));
+    expect(cabinet.style.getPropertyValue("--crush-viewport-height")).toBe("");
+  });
+
+  it("움직임 줄이기로도 낙하 시각과 놓인 블록은 같다", () => {
+    vi.useFakeTimers({
+      toFake: ["setInterval", "clearInterval", "performance"],
+    });
+    window.localStorage.setItem(LEARNING_MOTION_KEY, "reduce");
+    fixture([]);
+    render(<CrushGame grade="초5" seed={1} onDone={vi.fn()} />);
+    expect(
+      screen.getByRole("region", { name: "계산 블록 깨기" }),
+    ).toHaveAttribute("data-reduced-motion", "true");
+    act(() => vi.advanceTimersByTime(CRUSH_DROP_MS[0] - 100));
+    expect(within(board()).queryByRole("listitem")).toBeNull();
+    act(() => vi.advanceTimersByTime(100));
+    expect(within(board()).getByRole("listitem")).toHaveTextContent(
+      "위에서 9줄",
+    );
+  });
+
+  it("3분이 지나면 입력을 닫고 최종 집계를 한 번 건넨다", () => {
+    vi.useFakeTimers({
+      toFake: ["setInterval", "clearInterval", "performance"],
+    });
+    fixture(
+      BLOCKS.map((block) => [block]),
+      { nextDropAtMs: CRUSH_DURATION_MS },
+    );
+    const onDone = vi.fn();
+    render(
+      <StrictMode>
+        <CrushGame grade="초3" seed={1} onDone={onDone} />
+      </StrictMode>,
+    );
+    fireEvent.change(input(), { target: { value: "999" } });
+    fireEvent.click(submit());
+    act(() => vi.advanceTimersByTime(CRUSH_DURATION_MS));
+    expect(screen.getByRole("status")).toHaveTextContent("시간이 다 됐어요");
+    expect(input()).toBeDisabled();
+    expect(submit()).toBeDisabled();
+    expect(onDone).toHaveBeenCalledExactlyOnceWith({
+      reason: "time",
+      clearedBlocks: 0,
+      clearedGroups: 0,
+      largestGroup: 0,
+      level: 1,
+      misses: 1,
+    });
+    act(() => vi.advanceTimersByTime(1000));
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it("열을 넘기면 시간 종료와 다른 까닭을 알린다", () => {
+    vi.useFakeTimers({
+      toFake: ["setInterval", "clearInterval", "performance"],
+    });
+    fixture(
+      Array.from({ length: CRUSH_COLUMNS }, (_, column) =>
+        Array.from({ length: CRUSH_ROWS }, (_, row) => ({
+          ...BLOCKS[0]!,
+          id: column * CRUSH_ROWS + row + 1,
+        })),
+      ),
+    );
+    const onDone = vi.fn();
+    render(<CrushGame grade="초3" seed={1} onDone={onDone} />);
+    act(() => vi.advanceTimersByTime(CRUSH_DROP_MS[0]));
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "블록이 위까지 찼어요",
+    );
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ reason: "overflow" }),
+    );
+  });
+});
