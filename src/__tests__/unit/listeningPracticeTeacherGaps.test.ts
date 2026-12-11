@@ -63,12 +63,16 @@ const viewers: Record<string, ScopeViewer> = {
   [OTHER]: { id: OTHER, branchId: uuid(4) },
   [CO]: { id: CO, branchId: BRANCH },
 };
+/** 지점 이름(A4 머리 — 교사 화면 2차 검토 S1) — 보는 교사의 지점 */
+const BRANCH_NAMES: Record<string, string> = { [BRANCH]: "푸른숲 영어" };
 const access: PracticeAccess = {
   teacher: async (userId) => {
     const viewer = viewers[userId];
     if (!viewer) throw new PracticeError(404, "NOT_FOUND", "없음");
     return {
       viewer,
+      branchName: async () =>
+        (viewer.branchId && BRANCH_NAMES[viewer.branchId]) || null,
       classStudentIds: async () => null,
       students: async (wanted, write) =>
         userId === TEACHER || (userId === CO && !write)
@@ -624,6 +628,25 @@ describe("오늘 날 기록(교사 화면 검토 B2)", () => {
   });
 });
 
+describe("A4 머리의 지점 이름(교사 화면 2차 검토 S1)", () => {
+  it("A4 응답의 branchName — 보는 교사의 지점 이름 · 지점 이름을 모르면 null(화면은 «오늘의 영어»)", async () => {
+    at("2027-01-08T01:00:00.000Z");
+    const period = { from: "2027-01-01", to: "2027-01-31" };
+    expect((await service.studentReport(TEACHER, S1, period)).branchName).toBe(
+      "푸른숲 영어",
+    );
+    const saved = BRANCH_NAMES[BRANCH]!;
+    delete BRANCH_NAMES[BRANCH];
+    try {
+      expect(
+        (await service.studentReport(TEACHER, S1, period)).branchName,
+      ).toBeNull();
+    } finally {
+      BRANCH_NAMES[BRANCH] = saved;
+    }
+  });
+});
+
 describe("학생 — 이어 할 번호 · 서버 지금 시각", () => {
   it("이어 할 번호 — 혼자 연습에서 이번 회독에 아직 안 끝낸 가장 앞 번호(records 줄 · sets/{id} 같은 값)", async () => {
     at("2027-01-08T01:00:00.000Z");
@@ -762,6 +785,22 @@ describe("학생 — 이어 할 번호 · 서버 지금 시각", () => {
       done: true,
       dictationFirstScore: 0,
       dictationFirstPassed: false,
+    });
+    // 그날 기록 — 다시 받아써서 합격한 날은 «처음에 합격»이 아니다 · A4 그날의 «다시 해서 합격»과 같은 날(6차 검토 S19)
+    const day = await service.homeworkDay(
+      TEACHER,
+      hw.homeworkId,
+      S8,
+      "2027-01-10",
+    );
+    expect(day!.dictation).toMatchObject({ firstScore: 0, firstPassed: false });
+    expect(day!.dictation!.lastScore).toBeGreaterThanOrEqual(70);
+    const a4 = await service.studentReport(TEACHER, S8, {
+      homeworkId: hw.homeworkId,
+    });
+    expect(a4.days.find((d) => d.date === "2027-01-10")).toMatchObject({
+      dictationScore: 0,
+      pass: "retry",
     });
   });
 

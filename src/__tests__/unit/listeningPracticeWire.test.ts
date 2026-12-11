@@ -86,6 +86,7 @@ const access: PracticeAccess = {
     if (!viewer) throw new PracticeError(404, "NOT_FOUND", "없음");
     return {
       viewer,
+      branchName: async () => null,
       classStudentIds: async () => null,
       students: async (wanted) =>
         wanted

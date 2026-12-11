@@ -115,13 +115,25 @@ function fileProblems(files: RouteFile[], table: Table): string[] {
         );
     const fixed = fixedPath(f.dir);
     if (fixed === null) {
-      // 묶음 경로 파일도 내보낸 방법마다 표에 그 파일의 줄이 하나는 있다 — 표 · 관문 둘 다 HEAD 를 잊으면 운영에서 관문 403 인
-      // 죽은 길이다(5차 검토 S17). 경로는 표가 펴니 방법만 본다
+      // 묶음 경로 파일도 내보낸 방법마다 표에 그 파일의 줄이 하나는 있다(5차 검토 S17)
       for (const method of f.methods)
         if (!mine.some((r) => r.method === method))
           problems.push(
             `${method} — ${f.file} 가 내보내는데 표에 그 방법의 줄이 없다`,
           );
+      // 라우터가 아닌 묶음 경로 파일(`file` 줄 — 미리 듣기 · 매체)은 표가 펴는 경로마다 내보낸 방법 전부(경로 × 방법 —
+      // 6차 검토 S20). 표 · 관문 둘 다 한 경로의 HEAD 만 잊어도 운영에서 그 경로의 HEAD 는 관문 403 인 죽은 길이다.
+      // 라우터는 경로마다 받는 방법이 달라(표가 정한다) 빼고, 경로마다 방법이 다른 `file` 묶음이 생기면 파일을 가른다(§10.7)
+      if (f.dir !== ROUTER_DIR)
+        for (const p of new Set(mine.map((r) => r.path)))
+          for (const method of f.methods)
+            if (
+              mine.some((r) => r.method === method) &&
+              !mine.some((r) => r.method === method && r.path === p)
+            )
+              problems.push(
+                `${method} ${p} — ${f.file} 가 ${method} 를 내보내는데 표에 그 경로의 줄이 없다`,
+              );
       continue;
     }
     for (const method of f.methods)
