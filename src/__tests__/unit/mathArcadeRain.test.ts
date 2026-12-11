@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import {
+  RAIN_END_LINE_PCT,
   RAIN_FLOW,
   RAIN_MAX_DROPS,
   RAIN_SECONDS,
@@ -488,6 +489,15 @@ describe("연산 산성비 — 들판의 물 높이", () => {
 
   it("네 칸이 찬 판에도 방울이 떨어질 하늘이 절반 넘게 남는다", () => {
     expect(rainWaterPct(RAIN_WATER_MAX - 1)).toBeLessThan(50);
+  });
+
+  it("끝 선은 네 칸째보다 한 칸 위에 있고 들판 꼭대기보다 낮다", () => {
+    const last = rainWaterPct(RAIN_WATER_MAX - 1);
+    const rise = last - rainWaterPct(RAIN_WATER_MAX - 2);
+
+    expect(RAIN_END_LINE_PCT).toBeGreaterThan(last);
+    expect(RAIN_END_LINE_PCT).toBeLessThan(100);
+    expect(RAIN_END_LINE_PCT - last).toBe(rise);
   });
 });
 

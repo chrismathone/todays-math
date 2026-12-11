@@ -161,6 +161,35 @@
 .field[data-art="none"]::before {
   background: none;
 }
+.endLine {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 0;
+  border-top: 2px dashed #a4432c;
+  color: #863622;
+  pointer-events: none;
+}
+.endLineLabel {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 8px;
+  transform: translateY(-50%);
+  padding: 2px 7px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  background: #fff4e7;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.endLine[data-water-last="true"] {
+  border-top: 3px dashed #832a19;
+  color: #762314;
+}
+.endLine[data-water-last="true"] .endLineLabel {
+  background: #ffe2cd;
+}
 .drop {
   --drop-art: url("../../../public/images/arcade/rain-drop.webp");
   position: absolute;
