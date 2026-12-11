@@ -35,9 +35,11 @@ import {
   headGapFlag,
   inQuiet,
   innerStart,
+  orphanChunks,
   trimEdgeEnd,
   type QuietSpan,
 } from "./originalEdges";
+import type { ChunkKind } from "./originalSound";
 import { LISTENING_MIN_SENTENCE_MS } from "./sentenceAlign";
 
 type QuestionType = ListeningQuestionMetadata["questionType"];
@@ -141,6 +143,15 @@ export interface OriginalRoundInput {
    * 한글 전사 낱말을 찾는다(`audio_korean`).
    */
   words?: ReadonlyArray<{ text: string; startMs: number; endMs: number }>;
+  /**
+   * 회차 음원의 소리 — 있으면 문항 음원 안 «문장 밖 덩이»(`orphanChunks`) 가운데 말소리 꼴(`originalSound.ts` `chunkKind`)을
+   * 확인 목록에 낸다(`orphan_speech` — 리드 결정 2026-12-11: 원고에 없는 말이 섞였을 수 있어 사람이 듣기 전에는 싣지 않는다).
+   * `loudAt(ms)` 는 그 자리 10ms 칸의 크기(dB), `kindOf` 는 그 구간 소리의 꼴이다. 도구가 음원을 풀어 준다.
+   */
+  sound?: {
+    loudAt: (ms: number) => number;
+    kindOf: (startMs: number, endMs: number) => ChunkKind;
+  };
 }
 export type OriginalReviewReason =
   | "sentence_review"
@@ -168,6 +179,7 @@ export type OriginalReviewReason =
   | "word_gap"
   | "span_quiet"
   | "audio_korean"
+  | "orphan_speech"
   | "audio_overlap"
   | "choice_order"
   | OriginalPaperNote;
@@ -184,7 +196,7 @@ export interface OriginalReviewEntry {
    * `head_late_gap` — 첫 소리 덩이 뒤 쉼의 길이.
    */
   gapMs?: number;
-  /** `span_quiet` — 문장 구간 가운데 쉼의 몫(소수 셋째 자리)과 구간 안 소리 길이. */
+  /** `span_quiet` — 문장 구간 가운데 쉼의 몫(소수 셋째 자리)과 구간 안 소리 길이 · `orphan_speech` — 덩이 안 −30dB 넘는 소리 길이. */
   quietShare?: number;
   soundMs?: number;
   /** `audio_korean` — 문항 음원 안 한글 전사 낱말 수(`startMs` ~ `endMs` 는 첫 · 끝 한글 낱말). */
@@ -950,6 +962,22 @@ export function buildOriginalPracticeSet(
           startMs: Math.min(...korean.map((w) => w.startMs)),
           endMs: Math.max(...korean.map((w) => w.endMs)),
         });
+      // 문항 음원 안 문장 밖 덩이 가운데 말소리 꼴 — 원고에 없는 말일 수 있다(리드 결정 · 6차 검토 6S3 뒤). 신호음 · 잡음은 장면 소리라 두지 않는다.
+      if (input.quiet && input.sound)
+        for (const chunk of orphanChunks(
+          audio,
+          sentences,
+          input.quiet,
+          input.sound.loudAt,
+        ))
+          if (input.sound.kindOf(chunk.startMs, chunk.endMs) === "speech")
+            review.push({
+              number,
+              reason: "orphan_speech",
+              startMs: chunk.startMs,
+              endMs: chunk.endMs,
+              soundMs: chunk.loudMs,
+            });
 
       return {
         itemId: originalPracticeUuid(`${base}:item:${number}`),

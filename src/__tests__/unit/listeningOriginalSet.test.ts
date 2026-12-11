@@ -1620,3 +1620,53 @@ describe("문항 유형 가리기", () => {
     ).toBe("unknown");
   });
 });
+
+describe("문장 밖 말소리 덩이 — 확인 목록(리드 결정 · 6S3 뒤)", () => {
+  // 1번 문장 10.0 ~ 11.5초 · 12.0 ~ 13.4초. 쉼 11.5 ~ 11.6초 · 11.95 ~ 12.05초 사이 0.35초 덩이는 어느 문장에도 없다.
+  const quiet = [
+    { startMs: 8_000, endMs: 10_000 },
+    { startMs: 11_500, endMs: 11_600 },
+    { startMs: 11_950, endMs: 12_050 },
+    { startMs: 13_400, endMs: 14_000 },
+    { startMs: 39_000, endMs: 40_000 },
+    { startMs: 44_300, endMs: 60_000 },
+    { startMs: 499_000, endMs: 500_000 },
+    { startMs: 502_200, endMs: 510_000 },
+  ];
+  const asked: Array<[number, number]> = [];
+  const build = (kind?: "speech" | "tone" | "noise", loud = -20) =>
+    buildOriginalPracticeSet({
+      ...round(),
+      quiet,
+      ...(kind
+        ? {
+            sound: {
+              loudAt: () => loud,
+              kindOf: (startMs: number, endMs: number) => {
+                asked.push([startMs, endMs]);
+                return kind;
+              },
+            },
+          }
+        : {}),
+    }).review.filter((r) => r.reason === "orphan_speech");
+  it("말소리 꼴이면 확인 목록에 낸다 — 덩이 자리와 큰 소리 길이", () => {
+    asked.length = 0;
+    expect(build("speech")).toEqual([
+      {
+        number: 1,
+        reason: "orphan_speech",
+        startMs: 11_600,
+        endMs: 11_950,
+        soundMs: 350,
+      },
+    ]);
+    expect(asked).toContainEqual([11_600, 11_950]);
+  });
+  it("신호음 · 잡음 꼴 · 작은 소리 · 소리를 모르면 내지 않는다", () => {
+    expect(build("tone")).toEqual([]);
+    expect(build("noise")).toEqual([]);
+    expect(build("speech", -31)).toEqual([]);
+    expect(build()).toEqual([]);
+  });
+});
