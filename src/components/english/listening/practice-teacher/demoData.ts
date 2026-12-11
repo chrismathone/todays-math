@@ -537,6 +537,66 @@ export const DEMO_BIG_HOMEWORKS: DemoHomework[] = [
       passMark: 80,
     },
   },
+  // 숙제가 넷(설정이 다 다름)인 학생 — 머리 숙제 줄이 길어지는 장(4차 검토 4S2 · shots.mjs)
+  {
+    homeworkId: demoUuid("homework:big-wide-1"),
+    revision: 1,
+    createdAt: "2026-10-31T06:00:00.000Z",
+    cancelledAt: null,
+    classKey: null,
+    extra: [BIG_NAMES[6]!],
+    settings: {
+      ...base,
+      start: { mode: "round", grade: "high1", year: 2026, round: 1 },
+      kind: "original",
+      weekdays: [1, 3, 5],
+      itemsPerDay: 4,
+      startDate: "2026-11-03",
+      endDate: "2026-12-31",
+      dictationScope: "none",
+      passMark: 70,
+    },
+  },
+  // 숙제가 넷(설정이 다 다름)인 학생 — 머리 숙제 줄이 길어지는 장(4차 검토 4S2 · shots.mjs)
+  {
+    homeworkId: demoUuid("homework:big-wide-2"),
+    revision: 1,
+    createdAt: "2026-10-31T06:00:00.000Z",
+    cancelledAt: null,
+    classKey: null,
+    extra: [BIG_NAMES[6]!],
+    settings: {
+      ...base,
+      start: { mode: "type", type: "purpose", grades: ["high1"] },
+      kind: "mid",
+      weekdays: [2, 4],
+      itemsPerDay: 5,
+      startDate: "2026-11-04",
+      endDate: "2026-12-31",
+      dictationScope: "wrongOnly",
+      passMark: 80,
+    },
+  },
+  // 숙제가 넷(설정이 다 다름)인 학생 — 머리 숙제 줄이 길어지는 장(4차 검토 4S2 · shots.mjs)
+  {
+    homeworkId: demoUuid("homework:big-wide-3"),
+    revision: 1,
+    createdAt: "2026-10-31T06:00:00.000Z",
+    cancelledAt: null,
+    classKey: null,
+    extra: [BIG_NAMES[6]!],
+    settings: {
+      ...base,
+      start: { mode: "type", type: "visual", grades: ["high1"] },
+      kind: "high",
+      weekdays: [6, 7],
+      itemsPerDay: 2,
+      startDate: "2026-11-07",
+      endDate: "2026-12-31",
+      dictationScope: "all",
+      passMark: 90,
+    },
+  },
 ];
 
 // ── 기록 ──

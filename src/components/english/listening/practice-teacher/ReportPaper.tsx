@@ -6,6 +6,7 @@
  * 점 그래프 · 받아쓰기 숫자는 셈에 든 날(`counted`)만 — 점의 수 = «받아쓰기 N번»의 N · 찬 점의 수 = «첫 번에 M번»의 M.
  */
 import { kstDateOf } from "@/lib/kstDate";
+import { noteCharEm, noteParagraphLines } from "@/lib/examReport/v2Note";
 import { Fragment } from "react";
 import type { CatalogSetSummary } from "@/lib/english/listening/practice/homework";
 import {
@@ -153,7 +154,11 @@ export function reportNumbers(report: StudentReport) {
         ? "받아쓰기 없는 숙제"
         : none
           ? "받아쓰기 한 날 없음"
-          : `날마다 첫 번 점수 · 합격선 ${marks.join(" · ")}`,
+          : // 합격선이 셋 이상이면 숫자를 늘어놓지 않는다 — 두 줄이 되어 숫자 칸이 높아진다(4S2 실측 6.9px).
+            // 숙제마다의 합격선은 아래 받아쓰기 점선 머리(«점선 = 합격선 70 · 80 · 90»)에 있다
+            marks.length > 2
+            ? "날마다 첫 번 점수"
+            : `날마다 첫 번 점수 · 합격선 ${marks.join(" · ")}`,
     },
   ];
 }
@@ -228,6 +233,47 @@ export function paperCalRows<T extends { homeworkId: string }>(
   };
 }
 
+/** 머리 학생 · 반 · 기간 · 숙제 칸(`.meta` — 12px · 칸 사이 18px · 이름표 굵게 + 5px)의 폭 · 글자(2026-12-11 실측 · 4S2) */
+export const PAPER_META = {
+  widthPx: 680,
+  fontPx: 12,
+  gapPx: 18,
+  labelGapPx: 5,
+};
+
+/**
+ * 머리 줄 수 어림(4차 검토 4S2) — 네 칸을 `flex-wrap` 처럼 앞에서부터 한 줄에 담고, 한 줄보다 긴 칸(숙제 줄이 여럿)은 그 칸만으로
+ * 줄을 센다(한마디와 같은 Pretendard 글자 폭 표 · 띄어쓰기에서 바꿈 · 한 줄에 4% 여유 · 굵은 이름표는 8% 넓게).
+ * 실제보다 적게 세지 않는 쪽으로만 어림한다.
+ */
+export function paperMetaLines(items: { label: string; value: string }[]) {
+  const M = PAPER_META;
+  const lineEm = (M.widthPx / M.fontPx) * 0.96;
+  const em = (t: string) => [...t].reduce((n, ch) => n + noteCharEm(ch), 0);
+  let lines = 1;
+  let used = 0;
+  for (const it of items) {
+    const label = em(it.label) * 1.08 + M.labelGapPx / M.fontPx;
+    const width = label + em(it.value);
+    if (width > lineEm) {
+      // 칸 하나가 한 줄을 넘는다 — 새 줄에서 그 칸만으로 센다(이름표 폭은 띄어쓰기 없는 낱말로 앞에 붙인다)
+      const own = noteParagraphLines(
+        `${"가".repeat(Math.ceil(label / noteCharEm("가")))} ${it.value}`,
+        lineEm,
+      );
+      lines += (used > 0 ? 1 : 0) + own - 1;
+      used = lineEm; // 다음 칸은 새 줄
+      continue;
+    }
+    const gap = used > 0 ? M.gapPx / M.fontPx : 0;
+    if (used > 0 && used + gap + width > lineEm) {
+      lines++;
+      used = width;
+    } else used += gap + width;
+  }
+  return lines;
+}
+
 /**
  * 한 장 맞춤(2F1 · 3S1) — «숙제한 날» 줄을 넷까지(앞 숙제는 «외 N건») 두고 예산을 잡는다. 예산을 다 써도 넘으면
  * (숙제 다섯이 저마다 머리 줄을 달 때) 날 줄을 하나씩 더 접는다 — 꼬리말이 말없이 잘리는 일은 없게.
@@ -236,7 +282,13 @@ export function paperFit<
   T extends { homeworkId: string; label: string | null },
 >(
   rows: readonly T[],
-  counts: { rounds: number; types: number; exams: number; sentences: number },
+  counts: {
+    rounds: number;
+    types: number;
+    exams: number;
+    sentences: number;
+    metaLines?: number;
+  },
 ) {
   let result!: {
     calFold: { shown: T[]; more: number };
@@ -274,6 +326,8 @@ export const PAPER_PX = {
   /** 숙제 머리 줄 — 첫 줄 18.3 · 다음부터 22.3(앞 날 줄과의 틈) */
   calLabelFirst: 18.3,
   calLabel: 22.3,
+  /** 머리 학생 · 반 · 기간 · 숙제 줄이 하나 늘 때(12px × 1.55 + 줄 사이 4) — 4차 검토 4S2 */
+  metaLine: 22.6,
   roundHead: 22,
   roundRow: 25.8,
   roundTotal: 25.3,
@@ -303,6 +357,8 @@ export function paperBudget(c: {
   calLabels: number;
   /** «외 N건» 접힌 줄이 있나(3S1) */
   calMore?: boolean;
+  /** 머리의 학생 · 반 · 기간 · 숙제 줄 수(`paperMetaLines` · 없으면 1 — `fixed` 는 한 줄 머리로 잰 값 · 4S2) */
+  metaLines?: number;
   rounds: number;
   types: number;
   exams: number;
@@ -339,6 +395,7 @@ export function paperBudget(c: {
         : X.none);
     return (
       X.fixed +
+      Math.max(0, (c.metaLines ?? 1) - 1) * X.metaLine +
       cal +
       Math.max(rounds, types) +
       Math.max(X.dictation, exams) +
@@ -408,7 +465,17 @@ export function ReportPaper({
     a.finishedAt.localeCompare(b.finishedAt),
   );
   // 한 장 예산 — 넘으면 회차 · 유형 · 실전 글 · 다시 들은 문장 줄을 줄이고, 그래도 넘으면 «숙제한 날» 줄을 접는다(2F1 · 3S1)
+  // 머리의 «숙제» 줄 — A4 응답의 숙제 칸 그대로(숙제 목록에서 따로 찾지 않는다 · feature.md §10.8 4)
+  const lineOf = [...new Set(report.homeworks.map((x) => homeworkLine(x)))];
+  const homeworkMeta = `${h.dueDays}번${lineOf.length ? ` · ${lineOf.join(" / ")}` : ""}`;
+  const metaLines = paperMetaLines([
+    { label: "학생", value: report.student.name },
+    { label: "반", value: className },
+    { label: "기간", value: periodLong(report.period) },
+    { label: "숙제", value: homeworkMeta },
+  ]);
   const { calFold, caps } = paperFit(calendarRows(report), {
+    metaLines,
     rounds: Math.min(rounds.length, 6),
     types: Math.min(lines.length, 12),
     exams: exams.length,
@@ -418,8 +485,6 @@ export function ReportPaper({
   const roundRows = paperRounds(rounds, caps.rounds);
   const types = paperTypes(lines, caps.types);
   const examText = paperExams(exams, caps.exams);
-  // 머리의 «숙제» 줄 — A4 응답의 숙제 칸 그대로(숙제 목록에서 따로 찾지 않는다 · feature.md §10.8 4)
-  const lineOf = [...new Set(report.homeworks.map((x) => homeworkLine(x)))];
   const marks = passMarks(report);
   const days = report.days;
   const hasToday = days.some((d) => !d.counted);
@@ -436,6 +501,7 @@ export function ReportPaper({
     <article
       className={p.a4}
       aria-label={`${report.student.name} A4 리포트`}
+      data-meta-lines={metaLines}
       data-budget={`${caps.rounds}/${caps.types}/${Number.isFinite(caps.exams) ? caps.exams : "-"}/${caps.sentences}`}
     >
       <header className={p.ah}>
@@ -456,7 +522,7 @@ export function ReportPaper({
           </span>
           <span>
             <b>숙제</b>
-            {h.dueDays}번{lineOf.length ? ` · ${lineOf.join(" / ")}` : ""}
+            {homeworkMeta}
           </span>
         </div>
       </header>

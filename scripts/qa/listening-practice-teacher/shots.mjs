@@ -195,6 +195,18 @@ async function measureA4(label) {
             )
           : 0,
         budget: a.dataset.budget,
+        // 머리 학생 · 반 · 기간 · 숙제 줄 — 실제 줄 수(높이 + 줄 사이 4 ÷ 22.6)와 예산의 어림(4차 검토 4S2)
+        metaRows: (() => {
+          const m = a.querySelector("header div[class*='meta']");
+          return m
+            ? Math.round((m.getBoundingClientRect().height + 4) / 22.6)
+            : null;
+        })(),
+        metaEst: Number(a.dataset.metaLines),
+        headerH:
+          Math.round(
+            a.querySelector("header").getBoundingClientRect().height * 10,
+          ) / 10,
         name: a.getAttribute("aria-label")?.split(" ")[0],
         noteHeight: note
           ? Math.round(note.getBoundingClientRect().height)
@@ -504,7 +516,27 @@ results.bigClassLastMonth = {
     count: names.length,
     names: names.slice(0, 6),
   })),
+  // 머리 줄: 어림이 실제보다 적은 장(있으면 안 된다) · 두 줄 넘는 장
+  metaUnder: bigPages
+    .filter((x) => x.metaEst < x.metaRows)
+    .map((x) => `${x.name} ${x.metaEst}<${x.metaRows}`),
+  metaMulti: bigPages
+    .filter((x) => x.metaRows > 1)
+    .map((x) => ({
+      name: x.name,
+      rows: x.metaRows,
+      est: x.metaEst,
+      budget: x.budget,
+      scroll: x.scroll,
+      headerH: x.headerH,
+    })),
 };
+// 숙제 넷(설정이 다 다름)인 나윤슬 — 머리 숙제 줄이 길어지는 장(4S2)
+await page
+  .locator("[data-print-root] article")
+  .filter({ hasText: "나윤슬" })
+  .first()
+  .screenshot({ path: path.join(OUT, "16-big-a4-four-homeworks.png") });
 await page
   .locator("[data-print-root] article")
   .filter({ hasText: "강해솔" })

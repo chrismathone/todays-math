@@ -20,6 +20,7 @@ import {
   paperCalRows,
   paperExams,
   paperFit,
+  paperMetaLines,
   paperRounds,
   paperTypes,
   passMarks,
@@ -1531,7 +1532,12 @@ describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는
       ),
     ).toBeInTheDocument();
     fireEvent.keyDown(box, { key: "Escape" });
-    await within(drawer).findByText(/한 번 더 닫으면 저장하지 않고 닫습니다/);
+    // 넘는 글의 닫기 거절은 글을 잃는다는 것을 분명히(4S1 · 리드 문구)
+    expect(
+      await within(drawer).findByText(
+        "A4 에는 4줄까지만 저장됩니다. 한 번 더 닫으면 이 글은 저장되지 않습니다.",
+      ),
+    ).toBeInTheDocument();
     expect(dialogOf("김도현")).not.toBeNull();
     expect(saveNote).not.toHaveBeenCalled();
     expect(box).toHaveValue(six);
@@ -1540,6 +1546,24 @@ describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는
     expect(hint()).toHaveTextContent("A4 에는 4줄까지 · 지금 4줄");
     fireEvent.blur(box);
     await waitFor(() => expect(saveNote).toHaveBeenCalledTimes(1));
+  });
+
+  it("바뀜 없는 붙여 넣기 뒤에 손으로 치는 다섯째 줄은 막힌다(4S3)", async () => {
+    const local = createLocalTeacherSource();
+    const { box } = await openDrawer(local);
+    const four = "가\n나\n다\n라";
+    fireEvent.change(box, { target: { value: four } });
+    // change 가 오지 않는 붙여 넣기(빈 클립보드 · 상한 · 같은 글)
+    fireEvent.paste(box);
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    fireEvent.change(box, { target: { value: `${four}\n마` } });
+    expect(box).toHaveValue(four);
+    // 진짜 붙여 넣기(같은 틀의 change)는 여전히 받는다
+    fireEvent.paste(box);
+    fireEvent.change(box, { target: { value: `${four}\n마` } });
+    expect(box).toHaveValue(`${four}\n마`);
   });
 
   it("저장하는 사이 더 쓴 글은 응답의 글로 덮지 않는다(9차 F17)", async () => {
@@ -2299,6 +2323,90 @@ describe("3차 검토 — 숙제 다섯 줄 · 시험 빈칸(3S1 · 3S4)", () =>
     expect(shown).toBeLessThanOrEqual(4);
     const more = container.querySelector("[data-cal-more]")!;
     expect(more).toHaveTextContent(/^외 \d+건 — 앞 숙제의 날은 검사표에서$/);
+  });
+
+  it("머리 줄 어림 — 짧으면 한 줄 · 설정이 다른 숙제 넷이면 두 줄 · 더 길면 셋(4S2)", () => {
+    const meta = (hw: string, cls = "고1 매일반") => [
+      { label: "학생", value: "나윤슬" },
+      { label: "반", value: cls },
+      { label: "기간", value: "2026년 11월" },
+      { label: "숙제", value: hw },
+    ];
+    expect(paperMetaLines(meta("21번 · 월 ~ 금 하루 5문항"))).toBe(1);
+    // shots 실측 2줄(나윤슬 — 큰 반 숙제 넷)
+    expect(
+      paperMetaLines(
+        meta(
+          "57번 · 월 ~ 일 하루 3문항 / 월 · 수 · 금 하루 4문항 / 화 · 목 하루 5문항 / 토 · 일 하루 2문항",
+        ),
+      ),
+    ).toBe(2);
+    expect(
+      paperMetaLines(
+        meta(
+          "88번 · 월 ~ 일 하루 3문항 / 월 · 수 · 금 하루 4문항 / 화 · 목 하루 5문항 / 토 · 일 하루 2문항 / 월 · 화 · 수 하루 6문항 / 목 · 금 하루 1문항",
+          "고1 매일반 · 주말 듣기 특강 심화반",
+        ),
+      ),
+    ).toBeGreaterThanOrEqual(3);
+  });
+
+  it("예산은 머리 줄 · «외 N건» 줄의 높이를 센다(4S2 · 4차 변이 U4)", () => {
+    const small = {
+      calRows: 2,
+      calLabels: 0,
+      rounds: 1,
+      types: 1,
+      exams: 0,
+      sentences: 1,
+    };
+    const one = paperBudget(small).height;
+    expect(paperBudget({ ...small, calMore: true }).height - one).toBeCloseTo(
+      PAPER_PX.calLabel,
+      0,
+    );
+    expect(paperBudget({ ...small, metaLines: 3 }).height - one).toBeCloseTo(
+      2 * PAPER_PX.metaLine,
+      0,
+    );
+    // 머리가 세 줄이면 예산 끝자락의 장(숙제 넷이 저마다 머리 줄)은 날 줄까지 더 접어 한 장에 든다
+    const rows = ["a", "b", "c", "d"].map((id) => row(id, id));
+    const counts = { rounds: 6, types: 12, exams: 4, sentences: 4 };
+    const flat = paperFit(rows, counts);
+    const tall = paperFit(rows, { ...counts, metaLines: 3 });
+    expect(flat.calFold.more).toBe(0);
+    expect(tall.caps.height).toBeLessThanOrEqual(PAPER_PX.inner);
+    expect(tall.calFold.shown.length).toBeLessThan(flat.calFold.shown.length);
+  });
+
+  it("지면 — 숙제 넷(설정이 다 다름)인 나윤슬: 머리 두 줄을 예산에 넣는다 · 합격선 셋이면 숫자 칸 밑줄은 한 줄(4S2)", async () => {
+    const source = createLocalTeacherSource({ scene: "big" });
+    const report = await source.report(demoStudentId("나윤슬"), NOV);
+    expect(report.homeworks).toHaveLength(4);
+    const { container } = render(
+      <ReportPaper
+        report={report}
+        sets={[]}
+        className="고1 매일반"
+        note=""
+        printedOn="2026-12-10"
+      />,
+    );
+    const article = container.querySelector("article")!;
+    expect(article.dataset.metaLines).toBe("2");
+    expect(container.querySelector("[data-cal-more]")).toHaveTextContent(
+      "외 1건 — 앞 숙제의 날은 검사표에서",
+    );
+    expect(container).toHaveTextContent("날마다 첫 번 점수");
+    expect(container).not.toHaveTextContent(/날마다 첫 번 점수 · 합격선/);
+    const fit = paperFit(calendarRows(report), {
+      metaLines: 2,
+      rounds: 6,
+      types: 12,
+      exams: report.exams.length,
+      sentences: Math.min(report.replayed.length, 4),
+    });
+    expect(fit.caps.height).toBeLessThanOrEqual(PAPER_PX.inner);
   });
 
   it("실전 다섯에 예산 셋이면 «그 앞 3번» · 뒤 둘(3S4 T8)", () => {

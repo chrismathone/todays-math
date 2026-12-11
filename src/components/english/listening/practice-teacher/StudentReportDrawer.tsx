@@ -249,7 +249,10 @@ export function StudentReportDrawer({
       st && st.key === key && st.status === "failed"
         ? {
             ...st,
-            message: `${st.message} — 한 번 더 닫으면 저장하지 않고 닫습니다`,
+            // 넘는 글은 다시 열면 서버 글이 실려 없어진다 — 그것을 분명히(4차 검토 4S1 · 리드 문구)
+            message: overLines
+              ? `A4 에는 ${PRACTICE_NOTE_LINES}줄까지만 저장됩니다. 한 번 더 닫으면 이 글은 저장되지 않습니다.`
+              : `${st.message} — 한 번 더 닫으면 저장하지 않고 닫습니다`,
           }
         : st,
     );
@@ -708,12 +711,19 @@ export function StudentReportDrawer({
               aria-describedby={linesId}
               disabled={!server}
               onPaste={() => {
+                // 붙여 넣기에 change 가 안 오면(빈 클립보드 · 상한 · 같은 글) 표지가 남아 손으로 치는 줄을 받던 구멍 —
+                // 다음 틀에 걷는다(4차 검토 4S3). 붙여 넣기의 change 는 같은 틀 안에 온다
                 pasting.current = true;
+                setTimeout(() => {
+                  pasting.current = false;
+                }, 0);
               }}
               onChange={(e) => {
                 // A4 한마디 칸은 네 줄까지 — 손으로 치는 넘는 입력은 받지 않는다(원장님 2026-12-11 · noteFit.ts).
                 // 붙여 넣은 글은 넘어도 칸에 넣고, 칸 아래 줄이 «줄여 주세요»가 되고 저장은 막힌다(3S2)
-                const pasted = pasting.current;
+                const pasted =
+                  pasting.current ||
+                  (e.nativeEvent as InputEvent).inputType === "insertFromPaste";
                 pasting.current = false;
                 const next = pasted
                   ? { value: e.target.value, refused: false }
