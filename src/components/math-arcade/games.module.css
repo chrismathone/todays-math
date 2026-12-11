@@ -298,7 +298,7 @@ button.tile:not(:disabled):hover {
 .tileName {
   inline-size: 100%;
   font-size: clamp(
-    10px,
+    var(--tile-min-font, 10px),
     min(27cqi, 29cqb, 100cqi / var(--tile-word-width)),
     15px
   );
@@ -421,6 +421,45 @@ button.tile:not(:disabled):hover {
   }
   .tiles {
     padding: 10px;
+  }
+  .boardLayout[data-board-size="5"] {
+    grid-template-columns: minmax(0, 2fr) minmax(min(42%, 365px), 1fr);
+  }
+  .boardLayout[data-board-size="5"] .boardPanel {
+    padding: 4px 5px 6px;
+  }
+  .boardLayout[data-board-size="5"] .tiles {
+    padding: 5px 7px;
+  }
+  .boardLayout[data-board-size="5"] .tileGrid {
+    --tile-gap: 4px;
+    --tile-column-gap: 6px;
+    --tile-frame-inline: 8px;
+    --tile-frame-block: 5px;
+    --tile-face-padding-block: 1px;
+    --tile-head-inset: -3px -5px auto;
+  }
+  .boardLayout[data-board-size="5"] .sentence {
+    margin-bottom: 0;
+    font-size: 17px;
+    line-height: 1.42;
+  }
+  .boardLayout[data-board-size="5"] .blankBox {
+    min-width: 2.5em;
+  }
+  .boardLayout[data-board-size="5"] .choices4 {
+    grid-template-rows: none;
+    grid-auto-rows: minmax(44px, auto);
+    gap: 5px;
+  }
+  .boardLayout[data-board-size="5"] .wideChoice {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .boardLayout[data-board-size="5"] .tileGrid {
+    --tile-min-font: 13px;
   }
 }
 

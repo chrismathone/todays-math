@@ -1557,6 +1557,55 @@ button.start {
   .playBody {
     padding-inline: 22px;
   }
+  [data-arcade-rect="frame"][data-board-size="5"] .playBody {
+    grid-template-rows: minmax(44px, auto) minmax(0, 1fr) auto;
+    row-gap: 4px;
+    padding: 8px 12px;
+  }
+  [data-arcade-rect="frame"][data-board-size="5"] .streakRow {
+    padding-block: 3px;
+  }
+  [data-arcade-rect="frame"][data-board-size="5"] .playBody :global(.katex) {
+    font-size: 1em;
+  }
+  [data-arcade-rect="frame"][data-board-size="5"] .playProblem {
+    padding-block: 2px;
+  }
+  [data-arcade-rect="frame"][data-board-size="5"] .playProblem .chipRow {
+    margin-bottom: 4px;
+  }
+  [data-arcade-rect="frame"][data-board-size="5"] .playProblem .chipLabel {
+    flex-basis: auto;
+    font-size: 18px;
+  }
+  [data-arcade-rect="frame"][data-board-size="5"] .playProblem .statement {
+    font-size: 22px;
+  }
+  [data-arcade-rect="frame"][data-board-size="5"] .choice {
+    padding-block: 4px;
+    font-size: 16px;
+  }
+  [data-arcade-rect="frame"][data-board-size="5"]
+    .choiceText:has(:global(.katex)) {
+    padding-bottom: 4px;
+  }
+  [data-arcade-rect="frame"][data-board-size="5"]
+    .playDeck[data-covered="true"] {
+    display: block;
+  }
+  [data-arcade-rect="frame"][data-board-size="5"]
+    .playDeck[data-covered="true"]
+    > :is(.playHint, [data-arcade-rect="answers"]) {
+    display: none;
+  }
+  [data-arcade-rect="frame"][data-board-size="5"] .playFeedback {
+    position: static;
+    grid-template-rows: auto 46px;
+  }
+  [data-arcade-rect="frame"][data-board-size="5"] .playFeedback .whyBody {
+    font-size: 15px;
+    line-height: 1.4;
+  }
   .homeCard {
     display: flex;
   }

@@ -242,6 +242,7 @@ export function BoardGame({
       <div
         className={g.boardLayout}
         data-arcade-rect="frame"
+        data-board-size={state.size}
         data-open={question ? "true" : "false"}
       >
         <div
@@ -476,6 +477,7 @@ export function BoardGame({
                           state={look}
                           tag={tagOf(look)}
                           reaction={reactionOf(i)}
+                          className={word.length > 5 ? g.wideChoice : undefined}
                           disabled={state.phase !== "asking"}
                           onPick={() => pick(i)}
                         >
