@@ -57,6 +57,7 @@ export function BoardGame({
   onDone: (summary: ArcadeSummary) => void;
 }) {
   const [state, setState] = useState(() => boardStart(cards, seed));
+  const [recentFlip, setRecentFlip] = useState<number | null>(null);
   const scope = useRef<HTMLDivElement>(null);
   const tileGrid = useRef<HTMLOListElement>(null);
   const lastOpen = useRef<number | null>(null);
@@ -77,14 +78,14 @@ export function BoardGame({
   useEffect(() => {
     if (feedback?.mark === "right") {
       questionText.current?.focus();
-      const timer = window.setTimeout(
-        () => setState((now) => boardClose(now)),
-        RIGHT_PAUSE_MS,
-      );
+      const timer = window.setTimeout(() => {
+        setRecentFlip(state.open);
+        setState((now) => boardClose(now));
+      }, RIGHT_PAUSE_MS);
       return () => window.clearTimeout(timer);
     }
     if (feedback) backButton.current?.focus();
-  }, [feedback]);
+  }, [feedback, state.open]);
   useEffect(() => {
     if (state.phase === "asking") {
       lastOpen.current = state.open;
@@ -129,6 +130,10 @@ export function BoardGame({
   };
   const tagOf = (state: ChoiceState) =>
     state === "ok" ? "정답" : state === "no" ? "내 답" : undefined;
+  const reactionOf = (value: BoardPick) =>
+    feedback && feedback.mark !== "pass" && feedback.pick === value
+      ? feedback.mark
+      : undefined;
 
   return (
     <div ref={scope} className={s.screen} data-student-practice="true">
@@ -154,9 +159,13 @@ export function BoardGame({
               {state.cells.map((cell, i) => {
                 const row = Math.floor(i / BOARD_COLS);
                 const look =
-                  cell.state === "flipped" && rows.has(row)
-                    ? "row"
-                    : cell.state;
+                  feedback?.mark === "right" && state.open === i
+                    ? cell.attempts > 1
+                      ? "retry"
+                      : "closed"
+                    : cell.state === "flipped" && rows.has(row)
+                      ? "row"
+                      : cell.state;
                 const head = (
                   <span className={g.tileHead}>
                     <span>{i + 1}</span>
@@ -177,14 +186,24 @@ export function BoardGame({
                 const canOpen =
                   state.phase === "board" && cell.state !== "flipped";
                 return (
-                  <li key={cell.card.id}>
+                  <li
+                    key={cell.card.id}
+                    data-flip={
+                      recentFlip === i && state.phase === "board"
+                        ? true
+                        : undefined
+                    }
+                  >
                     {canOpen ? (
                       <button
                         type="button"
                         className={g.tile}
                         data-tile={look}
                         data-board-index={i}
-                        onClick={() => setState((now) => boardOpen(now, i))}
+                        onClick={() => {
+                          setRecentFlip(null);
+                          setState((now) => boardOpen(now, i));
+                        }}
                         aria-label={`${i + 1}번 칸 ${cell.card.name}${cell.state === "retry" ? " — 다시 볼 칸" : ""}`}
                       >
                         {head}
@@ -295,6 +314,7 @@ export function BoardGame({
                           index={i}
                           state={look}
                           tag={tagOf(look)}
+                          reaction={reactionOf(i)}
                           disabled={state.phase !== "asking"}
                           onPick={() => pick(i)}
                         >
@@ -330,6 +350,7 @@ export function BoardGame({
                           index={i}
                           state={look}
                           tag={tagOf(look)}
+                          reaction={reactionOf(value)}
                           disabled={state.phase !== "asking"}
                           onPick={() => pick(value)}
                         >

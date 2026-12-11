@@ -11,20 +11,59 @@ import {
   rainSummary,
   rainTarget,
   rainTick,
+  type RainDrop,
+  type RainState,
 } from "@/lib/math-arcade/rain";
 import type { ArcadeSummary } from "@/lib/math-arcade/types";
 import { useAnswerKeys } from "@/components/math-srs/useAnswerKeys";
 import { useLearningMotion } from "@/components/math-srs/LearningMotion";
-import { ArcadeChoice, ArcadeSubHeader, boardStyle } from "./ArcadeParts";
+import {
+  ArcadeChoice,
+  ArcadeSubHeader,
+  StreakBadge,
+  boardStyle,
+} from "./ArcadeParts";
 import s from "./arcade.module.css";
 import r from "./rain.module.css";
 
 /** 방금 일(맞음 · 틀림 · 놓침)을 들판 아래에 보여 두는 시간. */
 const FLASH_MS = 1400;
+const EFFECT_MS = 690;
 /** 탭을 떠난 동안에는 판을 쉬게 한다. 돌아와도 지난 시간을 한꺼번에 흘리지 않는다. */
 const MAX_STEP_MS = 250;
 /** 들판 위 방울 길의 폭(가운데 길 — `rain.module.css .lane` 과 같은 값). */
 const LANE = "min(100% - 16px, 620px)";
+const laneLeft = (x: number) => `calc(50% - ${LANE} / 2 + ${LANE} * ${x})`;
+const dropTop = (y: number, waterPct: number) =>
+  `calc((100% - ${waterPct}% - var(--drop-clearance)) * ${Math.min(1, y)})`;
+
+type RainScene = {
+  state: RainState;
+  effect: { drop: RainDrop; choice?: number; waterPct: number } | null;
+};
+
+const waterHeight = (state: RainState) => 6 + state.water * 8;
+
+// Every flash can still use the position of the drop removed by the engine.
+function updateScene(
+  previous: RainScene,
+  state: RainState,
+  choice?: number,
+): RainScene {
+  if (state === previous.state) return previous;
+  if (!state.flash || state.flash === previous.state.flash) {
+    return { ...previous, state };
+  }
+  const drop = previous.state.drops.find(
+    (item) => item.id === state.flash?.dropId,
+  );
+  return {
+    state,
+    effect: drop
+      ? { drop, choice, waterPct: waterHeight(previous.state) }
+      : null,
+  };
+}
 
 const clock = (ms: number) => {
   const sec = Math.ceil(ms / 1000);
@@ -50,7 +89,10 @@ export function RainGame({
   onExit: () => void;
   onDone: (summary: ArcadeSummary) => void;
 }) {
-  const [state, setState] = useState(() => rainStart(grade, seed));
+  const [{ state, effect }, setScene] = useState<RainScene>(() => ({
+    state: rainStart(grade, seed),
+    effect: null,
+  }));
   const id = useId();
   const scope = useRef<HTMLDivElement>(null);
   useAnswerKeys(scope);
@@ -64,7 +106,7 @@ export function RainGame({
     const step = (now: number) => {
       const dt = Math.min(MAX_STEP_MS, Math.max(0, now - last));
       last = now;
-      setState((current) => rainTick(current, dt));
+      setScene((current) => updateScene(current, rainTick(current.state, dt)));
       frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
@@ -83,18 +125,24 @@ export function RainGame({
   const targetTime = target
     ? Math.ceil(rainDropRemainingMs(target) / 1000)
     : null;
-  const waterPct = 6 + state.water * 8;
+  const waterPct = waterHeight(state);
   const flash =
     state.flash && state.timeMs - state.flash.atMs < FLASH_MS
       ? state.flash
       : null;
   const drops = [...state.drops].sort((a, b) => b.y - a.y);
   const art = theme.boardImage && !reduceMotion ? "theme" : "none";
+  const movingEffect =
+    !reduceMotion && effect && flash && state.timeMs - flash.atMs < EFFECT_MS
+      ? { ...effect, kind: flash.kind }
+      : null;
   const pick = (index: number) => {
     if (!target) return;
     const dropId = target.id;
-    setState((now) =>
-      rainTarget(now)?.id === dropId ? rainAnswer(now, index) : now,
+    setScene((now) =>
+      rainTarget(now.state)?.id === dropId
+        ? updateScene(now, rainAnswer(now.state, index), index)
+        : now,
     );
   };
 
@@ -104,9 +152,7 @@ export function RainGame({
       <div className={r.head}>
         <div className={r.title}>
           <span>연산 산성비</span>
-          {state.streak >= 3 ? (
-            <span className={s.pill}>{state.streak}방울 연속 정답</span>
-          ) : null}
+          <StreakBadge streak={state.streak} unit="방울" grew />
         </div>
         <div
           className={r.time}
@@ -124,7 +170,7 @@ export function RainGame({
               <i key={i} data-on={i < state.water ? "true" : "false"} />
             ))}
           </span>
-          <span aria-hidden="true">
+          <span aria-hidden="true" className={r.waterCount}>
             {state.water} / {RAIN_WATER_MAX}
           </span>
           <span className={s.srOnly}>
@@ -150,7 +196,7 @@ export function RainGame({
                 className={r.drop}
                 data-target={drop === target ? "true" : "false"}
               >
-                {drop.item.text}
+                <span>{drop.item.text}</span>
                 <span className={r.dropTime}>
                   {Math.ceil(rainDropRemainingMs(drop) / 1000)}초
                 </span>
@@ -164,8 +210,8 @@ export function RainGame({
               className={r.drop}
               data-target={drop === target ? "true" : "false"}
               style={{
-                left: `calc(50% - ${LANE} / 2 + ${LANE} * ${drop.x})`,
-                top: `calc((100% - ${waterPct}% - var(--drop-clearance)) * ${Math.min(1, drop.y)})`,
+                left: laneLeft(drop.x),
+                top: dropTop(drop.y, waterPct),
                 transform: `translateX(${-drop.x * 100}%)`,
               }}
             >
@@ -173,7 +219,27 @@ export function RainGame({
             </span>
           ))
         )}
-        <div className={r.waterBody} style={{ height: `${waterPct}%` }} />
+        <div className={r.waterBody} style={{ height: `${waterPct}%` }}>
+          {movingEffect?.kind === "missed" ? (
+            <div
+              key={movingEffect.drop.id}
+              className={r.effect}
+              data-effect="missed"
+              style={{ left: laneLeft(movingEffect.drop.x) }}
+            />
+          ) : null}
+        </div>
+        {movingEffect && movingEffect.kind !== "missed" ? (
+          <div
+            key={movingEffect.drop.id}
+            className={r.effect}
+            data-effect={movingEffect.kind}
+            style={{
+              left: laneLeft(movingEffect.drop.x),
+              top: dropTop(movingEffect.drop.y, movingEffect.waterPct),
+            }}
+          />
+        ) : null}
       </div>
       <p className={r.flash} data-kind={flash?.kind ?? "none"} role="status">
         {flash
@@ -207,6 +273,11 @@ export function RainGame({
             <ArcadeChoice
               key={i}
               index={i}
+              reaction={
+                movingEffect?.kind === "right" && movingEffect.choice === i
+                  ? "splash"
+                  : undefined
+              }
               disabled={!target || over}
               onPick={() => pick(i)}
             >

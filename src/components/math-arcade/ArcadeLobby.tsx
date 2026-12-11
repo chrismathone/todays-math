@@ -2,13 +2,13 @@
 
 import type { GuideId } from "@/contracts/mathSrsGuide.contract";
 import type { JourneyTheme } from "@/lib/math-explorers/journeyThemes";
-import { guideAssetPath } from "@/lib/math-srs/guideAssets";
 import {
   ARCADE_GAMES,
   ARCADE_GAME_IDS,
   type ArcadeGameId,
 } from "@/lib/math-arcade/types";
 import type { ArcadeScore } from "@/lib/math-arcade/records";
+import { ArcadeGuide } from "./ArcadeGuide";
 import { ArcadeSubHeader, Icon, boardStyle, scoreText } from "./ArcadeParts";
 import s from "./arcade.module.css";
 
@@ -55,8 +55,8 @@ export function ArcadeHomeCard({
 }
 
 /**
- * 오락실 목록(H3) — 테마 그림 머리(«배운 개념으로 한 판 · 오락실» · 탈것 · 길잡이 `guide` 자세) + 게임 다섯 줄.
- * 표지는 흰 면 위 진한 기호(어느 테마에서나 같은 게임을 찾게 — codex 2차). 기록은 내 것만, 처음이면 비운다.
+ * 오락실 목록(H3) — 테마 머리 · 탈것 · 길잡이 `guide` 자세.
+ * 표지 그림과 진한 기호는 테마 공용이다. 내 최고 기록은 첫 판 뒤에 보인다.
  */
 export function ArcadeLobby({
   theme,
@@ -84,29 +84,12 @@ export function ArcadeLobby({
     <div className={s.screen}>
       <ArcadeSubHeader back="학습 홈" onBack={onBack} crumb={crumb} />
       <div className={`${s.scene} ${s.lobbyScene}`} style={boardStyle(theme)}>
-        <div className={s.scenePad}>
-          <div className={s.eyebrow}>배운 개념으로 한 판</div>
-          <h1 className={s.lobbyTitle}>오락실</h1>
-        </div>
+        <h1 className={s.lobbyTitle}>수학 오락실</h1>
         {rider ? (
           // eslint-disable-next-line @next/next/no-img-element -- 진도판의 탈것(공개 그림)
-          <img
-            className={s.sceneRider}
-            src={rider}
-            alt=""
-            style={{ left: "48%", top: 12 }}
-          />
+          <img className={s.sceneRider} src={rider} alt="" aria-hidden="true" />
         ) : null}
-        {guide ? (
-          // eslint-disable-next-line @next/next/no-img-element -- 학생이 고른 길잡이(공개 그림)
-          <img
-            className={s.sceneGuide}
-            src={guideAssetPath(guide, "guide")}
-            alt=""
-            width={200}
-            height={152}
-          />
-        ) : null}
+        {guide ? <ArcadeGuide id={guide} pose="guide" /> : null}
       </div>
       <p className={s.lead}>틀린 답은 한 판이 끝나면 다시 볼 수 있어요.</p>
       <div className={s.opened} data-open={open} role="status">
@@ -124,10 +107,12 @@ export function ArcadeLobby({
           const info = ARCADE_GAMES[id];
           const record = best[id];
           return (
-            <li key={id} className={s.game}>
-              <span className={s.thumb} data-mark={id} aria-hidden="true">
-                {info.mark}
-              </span>
+            <li key={id} className={s.game} data-game={id}>
+              <div className={s.cover} aria-hidden="true">
+                <span className={s.thumb} data-mark={id}>
+                  {info.mark}
+                </span>
+              </div>
               <div className={s.gameText}>
                 <div className={s.gameName}>
                   {info.name}

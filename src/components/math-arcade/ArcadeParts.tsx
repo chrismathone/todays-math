@@ -171,6 +171,7 @@ export function ArcadeBand({
             className={s.rider}
             src={rider}
             alt=""
+            aria-hidden="true"
             style={{
               left: `calc(var(--strip-inset) + (100% - 2 * var(--strip-inset)) * ${at})`,
             }}
@@ -222,20 +223,36 @@ export function ArcadeStreak({
           }}
         />
       </span>
-      {streak >= 3 ? (
-        <span
-          key={`${resetKey}-${streak}`}
-          className={s.pill}
-          data-pop={grew ? "true" : "false"}
-          role="status"
-        >
-          {streak}
-          {unit} 연속 정답
-        </span>
-      ) : null}
+      <StreakBadge streak={streak} unit={unit} grew={grew} />
       <span className={s.streakNote}>줄어도 문제는 남아요</span>
     </div>
   );
+}
+
+export function StreakBadge({
+  streak,
+  unit,
+  grew,
+}: {
+  streak: number;
+  unit: string;
+  grew: boolean;
+}) {
+  if (streak < 3) return null;
+  return (
+    <span className={s.pill} role="status">
+      <b key={streak} className={s.streakBadge} data-pop={grew || undefined}>
+        {streak}
+      </b>
+      <span>{unit} 연속 정답</span>
+    </span>
+  );
+}
+
+type AnswerEffect = "right" | "wrong";
+
+export function ArcadeEffect({ kind }: { kind: AnswerEffect }) {
+  return <span className={s.effect} data-effect={kind} aria-hidden="true" />;
 }
 
 /* ── 보기 단추 ─────────────────────────────────────────────── */
@@ -253,6 +270,7 @@ export function ArcadeChoice({
   onPick,
   children,
   className,
+  reaction,
 }: {
   index: number;
   state?: ChoiceState;
@@ -261,12 +279,14 @@ export function ArcadeChoice({
   onPick: () => void;
   children: ReactNode;
   className?: string;
+  reaction?: AnswerEffect | "splash";
 }) {
   return (
     <button
       type="button"
       className={className ? `${s.choice} ${className}` : s.choice}
       data-state={state}
+      data-reaction={reaction}
       data-answer-control=""
       aria-keyshortcuts={disabled ? undefined : answerKey(index)}
       disabled={disabled}
@@ -275,6 +295,9 @@ export function ArcadeChoice({
       <NumberKey index={index} className={s.num} />
       <span className={s.choiceText}>{children}</span>
       {tag ? <span className={s.tag}>{tag}</span> : null}
+      {reaction && reaction !== "splash" ? (
+        <ArcadeEffect kind={reaction} />
+      ) : null}
     </button>
   );
 }

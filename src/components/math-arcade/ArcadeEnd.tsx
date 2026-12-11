@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { GuideId } from "@/contracts/mathSrsGuide.contract";
 import type { JourneyTheme } from "@/lib/math-explorers/journeyThemes";
-import { guideAssetPath } from "@/lib/math-srs/guideAssets";
 import { ARCADE_GAMES, type ArcadeSummary } from "@/lib/math-arcade/types";
 import type { ArcadeSaveResult } from "@/lib/math-arcade/records";
 import { FadingMath } from "@/components/fading/FadingMath";
+import { useLearningMotion } from "@/components/math-srs/LearningMotion";
+import { ArcadeGuide } from "./ArcadeGuide";
 import {
   ArcadeStrip,
   ArcadeSubHeader,
@@ -24,6 +25,35 @@ export function durationText(ms: number) {
   const min = Math.floor(total / 60);
   const sec = total % 60;
   return min > 0 ? `${min}분 ${String(sec).padStart(2, "0")}초` : `${sec}초`;
+}
+
+function ResultCount({ score, total }: { score: number; total: number }) {
+  const { reduceMotion } = useLearningMotion();
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (reduceMotion || score === 0) return;
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const progress = Math.min(1, Math.max(0, (now - start) / 480));
+      setCount(Math.floor(score * progress));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [reduceMotion, score]);
+
+  return (
+    <b>
+      <span aria-hidden="true">
+        {reduceMotion ? score : count} / {total}
+      </span>
+      <span className={s.srOnly}>
+        {score} / {total}
+      </span>
+    </b>
+  );
 }
 
 /**
@@ -83,42 +113,27 @@ export function ArcadeEnd({
     <div className={s.screen}>
       <ArcadeSubHeader back="오락실" onBack={onLobby} crumb={crumb} />
       <div className={`${s.scene} ${s.endScene}`} style={boardStyle(theme)}>
-        <div className={s.scenePad}>
-          <h2
-            ref={heading}
-            tabIndex={-1}
-            className={s.eyebrow}
-            style={{ margin: 0, outline: "none" }}
-          >
-            {info.name}
-            {summary.retryOnly ? " · 틀린 것만" : ""} · 한 판 끝
-          </h2>
-          <div className={s.endBig}>
-            <b>
-              {summary.score} / {summary.total}
-            </b>
-            <span>{info.unit}</span>
+        <h2 ref={heading} tabIndex={-1} className={s.endTitle}>
+          한 판 끝
+        </h2>
+        <div className={s.result}>
+          <div className={s.trophy} aria-hidden="true" />
+          <div className={s.resultText}>
+            <p className={s.resultGame}>
+              {info.name}
+              {summary.retryOnly ? " · 틀린 것만" : ""}
+            </p>
+            <div className={s.endBig}>
+              <ResultCount score={summary.score} total={summary.total} />
+              <span>{info.unit}</span>
+            </div>
           </div>
         </div>
         {rider ? (
           // eslint-disable-next-line @next/next/no-img-element -- 공개 그림 한 장(진도판의 탈것)
-          <img
-            className={s.sceneRider}
-            src={rider}
-            alt=""
-            style={{ right: "34%", top: 12 }}
-          />
+          <img className={s.sceneRider} src={rider} alt="" aria-hidden="true" />
         ) : null}
-        {guide ? (
-          // eslint-disable-next-line @next/next/no-img-element -- 학생이 고른 길잡이의 «마침» 자세(공개 그림)
-          <img
-            className={s.sceneGuide}
-            src={guideAssetPath(guide, "done")}
-            alt=""
-            width={200}
-            height={152}
-          />
-        ) : null}
+        {guide ? <ArcadeGuide id={guide} pose="done" /> : null}
       </div>
       {marks.length > 0 ? (
         <ArcadeStrip

@@ -18,6 +18,7 @@ import { FadingMath } from "@/components/fading/FadingMath";
 import { EnterKey } from "@/components/math-srs/AnswerKeyCaps";
 import {
   ArcadeBand,
+  ArcadeEffect,
   ArcadeNext,
   ArcadeStreak,
   ArcadeSubHeader,
@@ -164,6 +165,9 @@ export function ChosungGame({
                     {shown[i] ?? hints[i] ?? ""}
                   </span>
                 ))}
+                {answer && answer.mark !== "pass" ? (
+                  <ArcadeEffect kind={answer.mark} />
+                ) : null}
                 {state.phase === "asking" ? (
                   <input
                     ref={input}

@@ -10,7 +10,8 @@
   gap: 4px 12px;
   margin-bottom: 10px;
   padding: 10px 14px;
-  border: 1px solid var(--learn-track, #dde3ec);
+  border: 1px solid #adc3e0;
+  border-bottom: 4px solid #9eb4d1;
   border-radius: 14px;
   background: #fff;
 }
@@ -32,8 +33,8 @@
 }
 .time b {
   color: var(--learn-ink, #172b4d);
-  font-size: 30px;
-  font-weight: 800;
+  font-size: 32px;
+  font-weight: 900;
   line-height: 1.1;
   letter-spacing: -0.5px;
   font-variant-numeric: tabular-nums;
@@ -49,6 +50,13 @@
   color: var(--learn-muted, #596c86);
   font-size: 12px;
   font-weight: 700;
+}
+
+.waterCount {
+  color: var(--arcade-blue);
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.15;
 }
 .levels {
   display: flex;
@@ -66,7 +74,7 @@
 
 /* ── 들판 ─────────────────────────────────────────────────── */
 .field {
-  --drop-clearance: 48px;
+  --drop-clearance: 56px;
   position: relative;
   height: clamp(180px, calc(100dvh - 490px), 420px);
   overflow: hidden;
@@ -103,53 +111,82 @@
   background: none;
 }
 .drop {
+  --drop-art: url("../../../public/images/arcade/rain-drop.webp");
   position: absolute;
   top: 0;
   left: 0;
+  display: grid;
+  align-content: end;
   width: max-content;
-  max-width: min(calc(100% - 16px), 620px);
-  padding: 7px 13px;
-  border: 2px solid var(--learn-control, #b8c4d6);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--learn-ink, #172b4d);
+  min-width: 82px;
+  max-width: min(100% - 16px, 210px);
+  min-height: 50px;
+  padding: 17px 14px 7px;
+  background: var(--drop-art) center / 100% 100% no-repeat;
+  color: #122746;
   font-size: 15px;
-  font-weight: 700;
-  overflow-wrap: anywhere;
+  font-weight: 850;
+  line-height: 1.15;
+  white-space: nowrap;
   text-align: center;
   transform: translateX(-50%);
   will-change: top;
 }
 .drop[data-target="true"] {
+  --drop-art: url("../../../public/images/arcade/rain-target.webp");
   z-index: 1;
-  border: 3px solid var(--learn-accent, #3b82f6);
-  box-shadow: 0 0 0 4px rgb(191 219 254 / 90%);
-}
-.drop[data-flash="right"] {
-  border-color: #20845f;
-  background: #e7f7ee;
-  color: #166346;
-}
-.drop[data-flash="wrong"],
-.drop[data-flash="missed"] {
-  border-color: #d26163;
-  background: #fff0ef;
-  color: #a94247;
 }
 .dropTime {
-  margin-left: 8px;
   color: var(--learn-muted, #596c86);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
 }
 .waterBody {
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
-  border-top: 2px solid var(--learn-accent, #3b82f6);
-  background: rgb(59 130 246 / 30%);
+  min-height: 12px;
+  background:
+    url("../../../public/images/arcade/rain-water.webp") left top / 174px 24px
+      repeat-x,
+    linear-gradient(transparent 7px, #2395c4 23px, #1773ab);
   transition: height 300ms ease;
+}
+.effect {
+  position: absolute;
+  z-index: 2;
+  width: 98px;
+  height: 62px;
+  background: url("../../../public/images/arcade/rain-hit.webp") center /
+    contain no-repeat;
+  pointer-events: none;
+  animation: waterBurst 680ms ease-out both;
+}
+.effect[data-effect="wrong"] {
+  background-image: var(--puff-art);
+}
+.effect[data-effect="missed"] {
+  top: -36px;
+  width: 115px;
+  height: 43px;
+  background-image: url("../../../public/images/arcade/rain-splash.webp");
+}
+@keyframes waterBurst {
+  0% {
+    opacity: 0.35;
+    transform: translateX(-50%) scale(0.65);
+  }
+  18% {
+    opacity: 1;
+  }
+  68% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -6px) scale(1.15);
+  }
 }
 .flash {
   min-height: 24px;
@@ -189,16 +226,26 @@
   flex-direction: column-reverse;
   align-items: center;
   justify-content: flex-start;
-  gap: 4px;
-  padding: 4px 12px 8px;
+  gap: 3px;
+  padding: 3px 12px 6px;
 }
 .queue .drop {
   position: static;
+  display: flex;
+  gap: 7px;
+  align-items: baseline;
   flex: none;
+  min-height: 27px;
   max-width: 100%;
   padding: 4px 10px;
-  line-height: 1.3;
+  border: 1px solid #aac7e3;
+  border-radius: 12px;
+  background: #fff;
+  line-height: 1.15;
   transform: none;
+}
+.queue .drop[data-target="true"] {
+  border: 2px solid #1d4ed8;
 }
 
 @media (min-width: 768px) {
@@ -212,11 +259,13 @@
     font-size: 34px;
   }
   .field {
-    --drop-clearance: 54px;
+    --drop-clearance: 63px;
     height: clamp(240px, calc(100dvh - 470px), 400px);
   }
   .drop {
-    padding: 9px 18px;
+    min-width: 95px;
+    min-height: 56px;
+    padding: 22px 17px 8px;
     font-size: 17px;
   }
   .choices {

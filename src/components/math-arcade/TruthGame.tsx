@@ -154,8 +154,16 @@ export function TruthGame({
           <div className={s.choices}>
             <ArcadeChoice
               index={0}
+              className={s.door}
               state={choiceState(true)}
               tag={choiceTag(true)}
+              reaction={
+                answer?.pick === true
+                  ? answer.mark === "right"
+                    ? "right"
+                    : "wrong"
+                  : undefined
+              }
               disabled={state.phase !== "asking"}
               onPick={() => pick(true)}
             >
@@ -163,8 +171,16 @@ export function TruthGame({
             </ArcadeChoice>
             <ArcadeChoice
               index={1}
+              className={s.door}
               state={choiceState(false)}
               tag={choiceTag(false)}
+              reaction={
+                answer?.pick === false
+                  ? answer.mark === "right"
+                    ? "right"
+                    : "wrong"
+                  : undefined
+              }
               disabled={state.phase !== "asking"}
               onPick={() => pick(false)}
             >

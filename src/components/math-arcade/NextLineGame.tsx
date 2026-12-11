@@ -98,8 +98,8 @@ export function NextLineGame({
       <div className={n.head}>
         <span className={n.title}>다음 줄 고르기</span>
         <span className={n.count}>
-          문제 {view.problemIndex + 1} / {view.problemCount} · 줄{" "}
-          {view.doneSteps} / {view.totalSteps}
+          문제 <b>{view.problemIndex + 1}</b> / {view.problemCount} · 줄{" "}
+          <b>{view.doneSteps}</b> / {view.totalSteps}
         </span>
       </div>
       <div className={n.layout}>
@@ -188,6 +188,15 @@ export function NextLineGame({
                     index={i}
                     state={look}
                     tag={tag}
+                    reaction={
+                      i === picked
+                        ? right
+                          ? "right"
+                          : wrong
+                            ? "wrong"
+                            : undefined
+                        : undefined
+                    }
                     disabled={!asking || choice.disabled}
                     onPick={() => pick(i)}
                   >

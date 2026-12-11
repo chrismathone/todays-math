@@ -10,7 +10,8 @@
   gap: 6px 12px;
   margin-bottom: 10px;
   padding: 10px 14px;
-  border: 1px solid var(--learn-track, #dde3ec);
+  border: 1px solid #adc3e0;
+  border-bottom: 4px solid #9eb4d1;
   border-radius: 14px;
   background: #fff;
 }
@@ -23,6 +24,11 @@
   font-size: 13px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+.count b {
+  color: var(--arcade-blue);
+  font-size: 18px;
+  font-weight: 900;
 }
 .layout {
   display: grid;
