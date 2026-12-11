@@ -95,6 +95,25 @@ export function practiceImageRefs(set: Pick<ListeningPracticeSet, "items">) {
   return [...refs.values()];
 }
 
+/**
+ * 판 문서가 이 열쇠의 그림 참조에 적은 지문 전부 — 열쇠가 두 자리 이상에 놓이면 자리마다(겹친 열쇠의 뒤 자리도 본다).
+ * 지문이 없는 참조(지문을 채우기 전에 실린 판)는 뺀다. 다시 판정은 이 값을 믿고, 그림 길은 매체 지도의 지문으로 바이트를 찾는다 —
+ * 둘이 하나여야 학생이 본 그림과 다시 판정이 믿는 그림이 같다(세트 저장소 4차 4S3).
+ */
+export function practiceImageSha256s(
+  set: Pick<ListeningPracticeSet, "items">,
+  key: string,
+): string[] {
+  return set.items.flatMap((item) =>
+    [
+      ...(item.stemImage ? [item.stemImage] : []),
+      ...item.choices.flatMap((c) => (c.kind === "image" ? [c.image] : [])),
+    ].flatMap((ref) =>
+      ref.key === key && ref.sha256 !== undefined ? [ref.sha256] : [],
+    ),
+  );
+}
+
 /** 한 문항이 화면에 그리는 그림 열쇠(실전 중 «지금 문항»의 그림만 내 줄 때) */
 export function practiceItemImageKeys(
   item: ListeningPracticeSet["items"][number],
@@ -106,7 +125,8 @@ export function practiceItemImageKeys(
 }
 
 /**
- * 세트 문서가 매체 지도와 맞는가 — 모든 문항 음원이 지도의 자산이고, 실전 구간이 있고, 모든 그림 열쇠가 지도에 있다.
+ * 세트 문서가 매체 지도와 맞는가 — 모든 문항 음원이 지도의 자산이고, 실전 구간이 있고, 모든 그림 열쇠가 지도에 있고 크기 ·
+ * 지문(판 문서가 적었으면 — 4차 4S3)이 같다. 쓸 때(`putPracticeSetVersion`)와 읽을 때(`parseVersion`) 둘 다 거른다.
  * 맞지 않는 까닭을 글로 돌려준다(빈 배열이면 맞다).
  */
 export function practiceMediaMismatches(
@@ -127,6 +147,10 @@ export function practiceMediaMismatches(
     if (!image) out.push(`그림 ${ref.key} 가 매체 지도에 없습니다.`);
     else if (image.width !== ref.width || image.height !== ref.height)
       out.push(`그림 ${ref.key} 의 크기가 다릅니다.`);
+    else if (
+      practiceImageSha256s(set, ref.key).some((sha) => sha !== image.sha256)
+    )
+      out.push(`그림 ${ref.key} 의 지문이 매체 지도와 다릅니다.`);
   }
   if (Object.keys(media.clips).length !== set.items.length)
     out.push("실전 구간 수가 문항 수와 다릅니다.");

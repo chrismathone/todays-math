@@ -8,6 +8,7 @@
  * 판이 오른 뒤: 판 · 실전은 연 판(`set_version`)의 채점 · 음원 · 구간 · 그림 — 저장소의 `version()` 으로 · 남이 연 옛 판은 404.
  * 교사 미리 듣기: 영어듣기 교사만 · 보이는 세트만(원본은 스위치) · 대본 · 해석 · 정답 · 음원(범위 요청) · 그림 · 실전 제한 없음.
  */
+import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -527,6 +528,106 @@ describe("그림", () => {
       404,
       "NOT_FOUND",
     );
+  });
+});
+
+describe("그림 — 내 줄 때 판 문서의 지문과 바이트를 견준다(세트 저장소 4차 4S3)", () => {
+  const key = () => variant.set.items[0]!.stemImage!.key;
+  const quiet = () => vi.spyOn(console, "error").mockImplementation(() => {});
+
+  it("싣기가 채운 판 문서의 지문 = 매체 지도의 지문 = 바이트의 지문", async () => {
+    const ref = variant.set.items[0]!.stemImage!;
+    expect(ref.sha256).toBe(variant.media.images[ref.key]!.sha256);
+    const body = await bytes(
+      await practice.previewImage(TEACHER, variant.set.setId, ref.key, GET),
+    );
+    expect(createHash("sha256").update(body).digest("hex")).toBe(ref.sha256);
+  });
+
+  it("바이트가 지문과 다르면(크기는 같게) 내주지 않는다 · 서버 기록에 한 줄", async () => {
+    const tampered = createPracticeMedia({
+      ...deps(),
+      readImage: async (sha256) => {
+        const found = await readPracticeImage(db, sha256);
+        if (!found) return null;
+        const bytes = Buffer.from(found.bytes);
+        bytes[bytes.length - 1] ^= 0xff;
+        return { ...found, bytes };
+      },
+    });
+    const log = quiet();
+    try {
+      await rejects(
+        tampered.image(session(S1), variant.set.setId, 1, key(), GET),
+        404,
+        "NOT_FOUND",
+      );
+      await rejects(
+        tampered.previewImage(TEACHER, variant.set.setId, key(), GET),
+        404,
+        "NOT_FOUND",
+      );
+      expect(log).toHaveBeenCalledTimes(2);
+      const line = log.mock.calls[0]!;
+      expect(line).toHaveLength(1);
+      expect(String(line[0])).not.toContain("\n");
+      expect(String(line[0])).toContain("[listening-practice]");
+      expect(String(line[0])).toContain(key());
+      expect(String(line[0])).toContain(variant.set.setId);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("판 문서의 지문이 매체 지도와 다르면 바이트를 읽기 전에 — 지문 ETag 로 물어도(304 아님) 내주지 않는다", async () => {
+    const split: StoredPracticeSet = {
+      ...variant,
+      set: {
+        ...variant.set,
+        items: variant.set.items.map((item, i) =>
+          i === 0
+            ? {
+                ...item,
+                stemImage: { ...item.stemImage!, sha256: "e".repeat(64) },
+              }
+            : item,
+        ),
+      },
+    };
+    const read = vi.fn(deps().readImage);
+    const off = createPracticeMedia({
+      ...deps(),
+      current: async (setId) =>
+        setId === variant.set.setId ? split : catalog.current(setId),
+      readImage: read,
+    });
+    const etag = `"${variant.media.images[key()]!.sha256}"`;
+    const log = quiet();
+    try {
+      for (const request of [GET, { ...GET, ifNoneMatch: etag }])
+        await rejects(
+          off.previewImage(TEACHER, variant.set.setId, key(), request),
+          404,
+          "NOT_FOUND",
+        );
+      expect(read).not.toHaveBeenCalled();
+      expect(log).toHaveBeenCalledTimes(2);
+      // 다른 열쇠(지문이 맞는 그림)는 그대로
+      const other = variant.set.items[2]!.choices[0]!;
+      expect(other.kind).toBe("image");
+      expect(
+        (
+          await off.previewImage(
+            TEACHER,
+            variant.set.setId,
+            other.kind === "image" ? other.image.key : "",
+            GET,
+          )
+        ).status,
+      ).toBe(200);
+    } finally {
+      log.mockRestore();
+    }
   });
 });
 

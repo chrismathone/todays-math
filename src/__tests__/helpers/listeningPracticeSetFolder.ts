@@ -80,13 +80,15 @@ export interface SetSpec {
   firstStem?: string;
 }
 
+/** 문항 하나 — 문항 id 는 세트마다 다르다(`setKey` — 연습 서버는 문항 id 를 세트를 넘어 열쇠로 쓴다 · 싣기의 `ITEM_ID_COLLISION`) */
 const item = (
+  setKey: string,
   n: number,
   start: number,
   placeholder: string,
   extra: Partial<ListeningPracticeSet["items"][number]> = {},
 ): ListeningPracticeSet["items"][number] => ({
-  itemId: id(`item:${n}`),
+  itemId: id(`item:${setKey}:${n}`),
   number: n,
   type: "gist",
   stemKo: `${n}번 지어낸 발문`,
@@ -123,20 +125,21 @@ export function makeSet(spec: SetSpec): ListeningPracticeSet {
   const round = spec.round ?? 2;
   const kind = spec.kind ?? "original";
   const key = (name: string) => `${spec.imagePrefix}/${name}`;
+  const setKey = `set:${grade}:${year}:${round}:${kind}`;
   return {
-    setId: id(`set:${grade}:${year}:${round}:${kind}`),
+    setId: id(setKey),
     grade,
     year,
     round,
     kind,
     approval: { ...LISTENING_SOURCE_APPROVAL_D166 },
     items: [
-      item(1, 1_000, spec.placeholder, {
+      item(setKey, 1, 1_000, spec.placeholder, {
         stemKo: spec.firstStem ?? "1번 지어낸 발문",
         stemImage: { key: key("q01-stem.png"), width: 40, height: 20 },
       }),
-      item(2, 10_000, spec.placeholder),
-      item(3, 20_000, spec.placeholder, {
+      item(setKey, 2, 10_000, spec.placeholder),
+      item(setKey, 3, 20_000, spec.placeholder, {
         choices: [1, 2, 3, 4, 5].map((c) => ({
           kind: "image" as const,
           image: { key: key(`q03-choice${c}.png`), width: 16, height: 16 },

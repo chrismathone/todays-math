@@ -9,6 +9,7 @@
  * 🔴 사람 확인을 마친 회차만 싣는다 — `set.json` 만 읽고, `set.pending.json` 뿐인 폴더는 «확인 대기 N건»으로 거절(넘기는 손잡이 없음).
  *    review.json 이 없거나 확인 목록이 배열이 아니면 거절(원본 · 변형 모두 — 닫힌 쪽으로).
  * 🔴 변형 음원이 원본 음원(`listening-originals`)과 같으면 거절 — 원본 폴더가 변형 폴더 옆에 없으면 `--originals <폴더>`.
+ * 🔴 문항 id 가 다른 세트와 겹치면 거절(`ITEM_ID_COLLISION`) — 같은 실행의 앞 폴더와는 늘, DB 의 실린 판(옛 판까지)과는 DB 를 읽을 때.
  * 같은 폴더를 두 번 돌려도 하나다(내용 지문이 같으면 쓰지 않음 · 음원 자산 ID 가 정해져 있어 끊긴 뒤 다시 돌려도 다시 올리지 않음).
  * 계획 줄에는 글(대본 · 발문 · 보기)을 찍지 않는다. 키 값을 찍지 않는다.
  *
@@ -35,6 +36,7 @@ const {
   applyPracticeImportPlan,
   describePracticeImportPlan,
   planPracticeSetFolder,
+  checkPracticeItemIdCollisions,
 } = await load(import("@/lib/english/listening/practice/setImport"));
 const { practiceSqlOf, prismaPracticeAudioStore } = await load(
   import("@/lib/english/listening/practice/setImport.server"),
@@ -108,6 +110,8 @@ if (apply) {
 }
 
 let refused = 0;
+/** 같은 실행에서 앞서 계획한 폴더의 문항 id → 세트 id(거절된 폴더도 — 고쳐 실을 때 어차피 겹친다) */
+const planned = new Map<string, string>();
 try {
   for (const folder of folders) {
     const plan = await planPracticeSetFolder({
@@ -116,6 +120,8 @@ try {
       nationalImport,
       originalsRoot: values.originals?.[0],
     });
+    // 문항 id 가 다른 세트와 겹치면 거절(연습 서버 6차 S22) — 같은 실행의 앞 폴더 · DB 를 읽을 때는 실린 판(옛 판까지)
+    await checkPracticeItemIdCollisions(plan, { planned, db: database });
     const state =
       database && plan.set
         ? await readPracticeSetState(database, plan.set.setId)
