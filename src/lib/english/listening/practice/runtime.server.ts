@@ -73,10 +73,24 @@ export const prismaPracticeAccess: PracticeAccess = {
     );
     return {
       viewer: account,
-      async branchName() {
-        if (!account.branchId) return null;
+      async branchName(studentId) {
+        // 학생의 지점(학생 칸 → 반의 지점 — 학생 세션과 같은 차례) · 없으면 보는 교사의 지점(7차 검토 S25)
+        const student = await db.student.findUnique({
+          where: { id: studentId },
+          select: { branchId: true, classId: true },
+        });
+        const classBranch =
+          student && !student.branchId
+            ? await db.class.findUnique({
+                where: { id: student.classId },
+                select: { branchId: true },
+              })
+            : null;
+        const branchId =
+          student?.branchId ?? classBranch?.branchId ?? account.branchId;
+        if (!branchId) return null;
         const branch = await db.branch.findUnique({
-          where: { id: account.branchId },
+          where: { id: branchId },
           select: { name: true },
         });
         return branch?.name ?? null;

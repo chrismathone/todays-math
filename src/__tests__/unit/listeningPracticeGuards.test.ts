@@ -22,6 +22,7 @@ import {
 import { memoryPracticeCatalog } from "@/lib/english/listening/practice/catalog";
 import {
   createPracticeService,
+  homeworkRequestDigest,
   type PracticeAccess,
 } from "@/lib/english/listening/practice/service";
 import {
@@ -632,6 +633,11 @@ describe("§2-6 같은 요청 두 번", () => {
         ...input,
         settings: { ...input.settings, relistenAdvance: "manual" as const },
       },
+      // 요일은 집합이다 — 누른 차례가 달라도 같은 숙제(7차 검토 S23)
+      {
+        ...input,
+        settings: { ...input.settings, weekdays: [7, 6, 5, 4, 3, 2, 1] },
+      },
     ])
       expect(await service.createHomework(TEACHER, same)).toEqual(first);
     // 다른 내용 — 설정 한 칸 · 학생 · 반으로 걸기
@@ -640,6 +646,8 @@ describe("§2-6 같은 요청 두 번", () => {
       { ...input, settings: { ...input.settings, endDate: "2027-01-30" } },
       { ...input, studentIds: [S1] },
       { ...input, classIds: [CLASS], studentIds: [] },
+      // 학생은 그대로 · 반만 더함 — 반 칸 하나로만 갈린다(7차 검토 S24)
+      { ...input, classIds: [CLASS] },
     ])
       await rejects(
         service.createHomework(TEACHER, changed),
@@ -675,6 +683,65 @@ describe("§2-6 같은 요청 두 번", () => {
       [requestId, TEACHER],
     );
     expect(rows.rows).toEqual([{ n: 1 }]);
+  });
+
+  it("내용 지문은 집합 칸의 차례 · uuid 대소문자를 내용으로 세지 않는다 — 반 칸만 달라도 갈린다(7차 검토 S23 · S24)", () => {
+    // 시험 uuid 는 숫자뿐이라 대소문자가 안 갈린다 — 글자 든 id 둘
+    const HEX_CLASS = "0000000a-0000-4000-8000-00000000abcd";
+    const HEX_STUDENT = "0000000b-0000-4000-8000-00000000cdef";
+    const base = {
+      classIds: [HEX_CLASS],
+      studentIds: [S1, HEX_STUDENT],
+      settings: {
+        ...settings(),
+        weekdays: [1, 3, 5],
+        start: {
+          mode: "type" as const,
+          type: "purpose" as const,
+          grades: ["middle3" as const, "high1" as const],
+        },
+      },
+    };
+    const digest = homeworkRequestDigest(
+      base as Parameters<typeof homeworkRequestDigest>[0],
+    );
+    for (const same of [
+      { ...base, settings: { ...base.settings, weekdays: [5, 3, 1] } },
+      {
+        ...base,
+        settings: {
+          ...base.settings,
+          start: { ...base.settings.start, grades: ["high1", "middle3"] },
+        },
+      },
+      {
+        ...base,
+        classIds: [HEX_CLASS.toUpperCase()],
+        studentIds: [HEX_STUDENT.toUpperCase(), S1],
+      },
+    ])
+      expect(
+        homeworkRequestDigest(
+          same as Parameters<typeof homeworkRequestDigest>[0],
+        ),
+      ).toBe(digest);
+    for (const changed of [
+      { ...base, classIds: [] },
+      { ...base, studentIds: [S1] },
+      { ...base, settings: { ...base.settings, weekdays: [1, 3] } },
+      {
+        ...base,
+        settings: {
+          ...base.settings,
+          start: { ...base.settings.start, grades: ["middle3"] },
+        },
+      },
+    ])
+      expect(
+        homeworkRequestDigest(
+          changed as Parameters<typeof homeworkRequestDigest>[0],
+        ),
+      ).not.toBe(digest);
   });
 
   it("실전 시작 둘이 함께 오면 둘째는 유일 색인에 걸린다 — 409 가 아니라 먼저 선 판을 돌려준다", async () => {

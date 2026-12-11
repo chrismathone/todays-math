@@ -113,7 +113,7 @@ export const practiceHomeworkCreateSchema = z
     /**
      * 멱등 열쇠 — 화면이 숙제 만들기 창을 열 때 하나 짓는다. 같은 교사가 같은 열쇠 · 같은 내용으로 두 번 보내면 처음 것 하나.
      * 같은 열쇠에 **다른 내용**(반 · 학생 · 설정)이면 409 `IDEMPOTENCY_CONFLICT`(교사 화면 2차 검토 2S1) — 앞 요청이 이미
-     * 들어갔다는 뜻이라 화면은 숙제 목록을 다시 읽는다. 학생 차례 · 겹침과 서버가 채우는 기본값은 내용이 아니다.
+     * 들어갔다는 뜻이라 화면은 숙제 목록을 다시 읽는다. 학생 차례 · 겹침 · id 대소문자, 요일 · 유형 모드 학년의 차례, 서버가 채우는 기본값은 내용이 아니다(7차 검토 S23).
      */
     requestId: z.uuid(),
     classIds: z.array(z.uuid()).max(30).default([]),
@@ -260,8 +260,17 @@ export type PracticeStudentReportQuery = z.infer<
   typeof practiceStudentReportQuerySchema
 >;
 
-/** 선생님 한마디의 최대 글자 수(UTF-16 길이 — DB 의 `char_length` 보다 엄하다) */
-export const PRACTICE_REPORT_NOTE_MAX = 400;
+/**
+ * 선생님 한마디의 안전 상한(원장님 «A4 한마디는 네 줄까지» · 리드 결정 2026-12-11). **화면이 A4 칸 폭으로 네 줄을 막고**
+ * (교사 화면 갈래 `noteFit` — 네 줄 ≈ 한국어 304자 · 영어 497자, 지면도 넷째 줄에서 끊는다), **서버는 500자 · 줄바꿈 3 까지만
+ * 본다** — 서버는 글꼴로 줄을 재지 않는다. 글자 수는 UTF-16 길이(DB 의 `char_length` 보다 엄하다) · 줄바꿈은 `\r\n` · `\r` · `\n`
+ * 을 하나씩 센다. 둘 다 **앞뒤 공백 · 줄바꿈을 걷은 글**로 세고 그 글을 저장한다(가운데 빈 줄은 그대로 — 화면 noteFit 과 같은
+ * 셈 · 9차 검토 F17). 넘으면 400.
+ */
+export const PRACTICE_REPORT_NOTE_MAX = 500;
+/** 한마디의 줄바꿈 상한 — 셋이면 넷째 줄까지 */
+export const PRACTICE_REPORT_NOTE_MAX_BREAKS = 3;
+const lineBreaks = (text: string) => text.match(/\r\n|\r|\n/g)?.length ?? 0;
 /**
  * 교사 — 학생 리포트(A4)의 선생님 한마디 저장(`PUT students/{id}/report-note` · 교사 화면 갈래 teacher-ui.md §6.2).
  * 학생 · 기간(`from` ~ `to` — A4 를 연 기간 그대로)마다 한 글. `revision` 은 지금 가진 판 번호 — 처음 쓰면 0, 고치면 받은 판 번호.
@@ -271,7 +280,15 @@ export const practiceReportNoteSchema = z
   .strictObject({
     from: practiceDateSchema,
     to: practiceDateSchema,
-    note: z.string().max(PRACTICE_REPORT_NOTE_MAX),
+    // 앞뒤 공백 · 줄바꿈을 걷은 글로 세고 그 글을 저장한다(가운데는 그대로) — 화면 noteFit 과 같은 셈(9차 검토 F17)
+    note: z
+      .string()
+      .trim()
+      .max(PRACTICE_REPORT_NOTE_MAX)
+      .refine(
+        (note) => lineBreaks(note) <= PRACTICE_REPORT_NOTE_MAX_BREAKS,
+        "한마디는 네 줄까지 씁니다.",
+      ),
     revision: z.number().int().min(0),
   })
   .refine(periodOrder, {
@@ -290,8 +307,9 @@ export interface PracticeReportNoteSaved {
   updatedAt: string;
 }
 /**
- * A4(`GET students/{id}/report`)의 머리(교사 화면 2차 검토 S1). `branchName` = **보는 교사의 지점 이름**(`Branch.name`) —
- * 지점이 없는 계정(서비스 관리자 등)이거나 이름을 모르면 null(화면은 «오늘의 영어»). 반 전체 A4 도 학생마다 이 응답이다.
+ * A4(`GET students/{id}/report`)의 머리(교사 화면 2차 검토 S1). `branchName` = **학생의 지점 이름**(`Branch.name` — 학생 칸,
+ * 비었으면 반의 지점 · 7차 검토 S25: 학부모에게 가는 종이라 다른 지점 학생을 보는 최고관리자도 학생의 지점이 찍힌다). 학생 쪽에
+ * 지점이 없으면 보는 교사의 지점 · 그것도 없거나 이름을 모르면 null(화면은 «오늘의 영어»). 반 전체 A4 도 학생마다 이 응답이다.
  */
 export interface PracticeReportHead {
   branchName: string | null;

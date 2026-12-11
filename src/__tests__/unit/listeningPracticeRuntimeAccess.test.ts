@@ -51,6 +51,8 @@ const TEACHER_A1 = uuid(313);
 const TEACHER_A2 = uuid(314);
 const TEACHER_B1 = uuid(315);
 const DELEGATE_A = uuid(316);
+// 가람 지점에 묶인 최고관리자 — 모든 지점의 학생을 본다(7차 검토 S25)
+const SUPER_A = uuid(317);
 const C_A1 = uuid(321);
 const C_A2 = uuid(322);
 const C_B1 = uuid(323);
@@ -149,6 +151,7 @@ function seed() {
     user(TEACHER_A2, BA, "teacher"),
     user(TEACHER_B1, BB, "teacher"),
     user(DELEGATE_A, BA, "teacher"),
+    { ...user(SUPER_A, BA, "owner"), isSuperAdmin: true },
   );
   t.class!.push(
     legacyClass(C_A1, TEACHER_A1, BA),
@@ -389,6 +392,47 @@ describe("운영 권한 배선 — 읽기", () => {
     expect((await service.studentReport(TEACHER_B1, SB1, {})).branchName).toBe(
       "나루 영어",
     );
+  });
+
+  it("A4 머리의 지점 이름은 학생의 지점 — 가람에 묶인 최고관리자가 나루 학생의 A4 를 뽑아도 «나루 영어»(7차 검토 S25)", async () => {
+    // 학부모에게 가는 종이다 — 보는 사람의 지점이 아니라 학생의 지점
+    expect((await service.studentReport(SUPER_A, SB1, {})).branchName).toBe(
+      "나루 영어",
+    );
+    expect((await service.studentReport(SUPER_A, SA1, {})).branchName).toBe(
+      "가람 영어",
+    );
+    // 학생 칸에 지점이 비었으면 반의 지점(학생 세션과 같은 차례)
+    const row = fixture.tables.student!.find((r) => r.id === SB1)!;
+    row.branchId = null;
+    try {
+      expect((await service.studentReport(SUPER_A, SB1, {})).branchName).toBe(
+        "나루 영어",
+      );
+    } finally {
+      row.branchId = BB;
+    }
+  });
+
+  it("학생 · 반 지점이 둘 다 비면 보는 교사의 지점 — 그것도 없으면 null(8차 검토 S26)", async () => {
+    const row = fixture.tables.student!.find((r) => r.id === SB1)!;
+    const klass = fixture.tables.class!.find((r) => r.id === C_B1)!;
+    const superUser = fixture.tables.user!.find((r) => r.id === SUPER_A)!;
+    row.branchId = null;
+    klass.branchId = null;
+    try {
+      expect((await service.studentReport(SUPER_A, SB1, {})).branchName).toBe(
+        "가람 영어",
+      );
+      superUser.branchId = null;
+      expect(
+        (await service.studentReport(SUPER_A, SB1, {})).branchName,
+      ).toBeNull();
+    } finally {
+      row.branchId = BB;
+      klass.branchId = BB;
+      superUser.branchId = BA;
+    }
   });
 
   it("검사표 · 숙제 보기 — 다른 지점으로 옮긴 학생은 빠지고 · 남의 숙제는 404", async () => {
