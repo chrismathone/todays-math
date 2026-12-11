@@ -91,6 +91,10 @@ export const LISTENING_PRACTICE_TEACHER_RULES: readonly {
       "preview/sets/{id}/images/**",
     ].map((path) => ({ method, path })),
   ),
+  // 학습 신호 지표(listen-signals) — 학생 기간 · 학생 한 회차 · 반. 읽기만 · 🔴 교사만(학생 화면에는 없다 — 원장님 2026-12-11)
+  { method: "GET", path: "students/{id}/signals" },
+  { method: "GET", path: "students/{id}/sets/{id}/signals" },
+  { method: "GET", path: "classes/{id}/signals" },
 ];
 const LISTENING_PRACTICE_TEACHER_COMPILED =
   LISTENING_PRACTICE_TEACHER_RULES.map((rule) => ({

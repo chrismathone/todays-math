@@ -851,12 +851,42 @@ describe("초안 SQL 의 RLS — 기존 듣기 표와 같이(store.md §8 ③)",
   it("초안이 만드는 표 전부(손 목록이 아니라 CREATE TABLE 에서 — 5차 검토 F15)에 RLS 가 켜져 있고 PUBLIC 에 권한이 없다", async () => {
     // 연습 표 초안 전부 — 세트 저장소를 합치면 `listening-practice-set-tables.sql` 도 든다. 읽은 초안을 **이 시험의 새 DB 에
     // 다 깐다**(6차 검토 F16 — 공용 바탕 `practicePglite` 는 초안 하나만 깔아, 세트 표 초안이 들어오면 RLS 가 맞아도
-    // «읽은 표 8 · DB 의 표 5»로 빨갛던 것). 읽은 것 = 깐 것이 짜임으로 맞아 합칠 때 바꿀 것이 없다. 차례는 이름 차례
-    // (세트 표 초안이 먼저 — 그 초안 머리말의 적용 차례와 같다)
-    const drafts = readdirSync("prisma/drafts")
+    // «읽은 표 8 · DB 의 표 5»로 빨갛던 것). 읽은 것 = 깐 것이 짜임으로 맞아 합칠 때 바꿀 것이 없다. 차례는 **참조 차례** —
+    // 다른 초안의 표를 REFERENCES 로 가리키는 초안은 그 초안 뒤(이름 차례만 두면 신호 표 초안 `…-signal-table.sql` 이 판 · 실전 표
+    // 초안 `…-tables.sql` 보다 먼저 깔려 «relation does not exist» — 통합 때 고침). 같은 차례 안에서는 이름 차례
+    const unordered = readdirSync("prisma/drafts")
       .filter((name) => /^listening-practice.*\.sql$/.test(name))
       .sort()
-      .map((name) => readFileSync(`prisma/drafts/${name}`, "utf8"));
+      .map((name) => {
+        const sql = readFileSync(`prisma/drafts/${name}`, "utf8");
+        const code = sql.replace(/--[^\n]*/g, "");
+        const names = (re: RegExp) =>
+          new Set([...code.matchAll(re)].map((m) => m[1]!.toLowerCase()));
+        return {
+          name,
+          sql,
+          creates: names(/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(\w+)/gi),
+          refers: names(/REFERENCES\s+"?(\w+)"?/gi),
+        };
+      });
+    const drafts: string[] = [];
+    const laid = new Set<string>();
+    while (laid.size < unordered.length) {
+      const next = unordered.find(
+        (d) =>
+          !laid.has(d.name) &&
+          unordered.every(
+            (o) =>
+              o === d ||
+              laid.has(o.name) ||
+              ![...d.refers].some((t) => o.creates.has(t) && !d.creates.has(t)),
+          ),
+      );
+      // 서로 가리키는 초안이 생기면 여기서 멈춘다(차례를 지을 수 없다)
+      expect(next, "초안끼리 서로 가리킨다").toBeDefined();
+      laid.add(next!.name);
+      drafts.push(next!.sql);
+    }
     const tables = [
       ...drafts
         .join("\n")
