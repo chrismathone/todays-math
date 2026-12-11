@@ -4,8 +4,8 @@
  * 🔴 연습 저장소(`../store.ts`)와 같은 규칙 — 모든 매개변수에 형을 적고(Prisma 6 은 문자열을 text 로 보낸다 · 교훈 2026-11-25),
  *    시각은 글자로 꺼내고, 표가 없으면 503(`practiceDatabaseError` 는 운영 연결 · 시험 바탕이 감싼다).
  * 판 · 실전 표는 연습 표 초안의 것을 **읽기만** 한다(머리 칸 · 기간 안의 판).
- * 판마다의 계산 결과 표(`english_listening_practice_signal_result`)는 캐시다 — 원 기록(꾸러미)이 정본이고, 규칙 판 · 판 상태의
- * 판 번호 · 꾸러미 수 · 바이트 합이 하나라도 다르면 버리고 다시 계산한다(검토 F6).
+ * 판마다의 계산 결과 표(`english_listening_practice_signal_result`)는 캐시다 — 원 기록(꾸러미)이 정본이고, 판 · 규칙 판마다 한
+ * 줄이다(2차 검토 2S2). 제 규칙 판의 줄이 없거나 판 상태의 판 번호 · 꾸러미 수 · 바이트 합이 하나라도 다르면 다시 계산한다(검토 F6).
  */
 import type { PracticeSignalPacket } from "@/contracts/listeningPracticeSignals.contract";
 import type { ExamState } from "../exam";
@@ -198,7 +198,7 @@ export async function signalResultsOf(
   return out;
 }
 
-/** 판마다의 계산 결과를 넣거나 갈아 끼운다(판 · 실전마다 한 줄 — 규칙 판이 바뀌면 그 줄을 새 결과로) */
+/** 판마다의 계산 결과를 넣거나 갈아 끼운다(판 · 규칙 판마다 한 줄 — 다른 규칙 판의 줄은 건드리지 않는다) */
 export async function saveSignalResults(
   tx: PracticeSql,
   kind: "run" | "exam",
@@ -221,8 +221,8 @@ export async function saveSignalResults(
        (target_id, ${column}, student_id, set_id, rules_version, revision, packets, bytes, result, computed_at)
      SELECT x.target_id, x.target_id, x.student_id, x.set_id, $2::int, x.revision, x.packets, x.bytes, x.result, $3::timestamptz
      FROM jsonb_to_recordset($1::jsonb) AS x(target_id uuid, student_id uuid, set_id uuid, revision int, packets int, bytes int, result jsonb)
-     ON CONFLICT (target_id) DO UPDATE SET
-       rules_version = EXCLUDED.rules_version, revision = EXCLUDED.revision, packets = EXCLUDED.packets,
+     ON CONFLICT (target_id, rules_version) DO UPDATE SET
+       revision = EXCLUDED.revision, packets = EXCLUDED.packets,
        bytes = EXCLUDED.bytes, result = EXCLUDED.result, computed_at = EXCLUDED.computed_at`,
     [
       JSON.stringify(
