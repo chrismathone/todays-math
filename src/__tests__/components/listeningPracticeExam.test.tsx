@@ -533,25 +533,104 @@ describe("실전처럼 — 보내기 실패 · 음원 실패(검토 F4 · F5 · 
     expect(within(alert).queryByRole("button")).toBeNull();
   });
 
-  it("소리가 밖에서 멈추면(2차 F2-1) 한 줄 · 다시 틀기 없음 · 서버 마감까지 남은 초를 단추에 — 다 세면 저절로 넘긴다", async () => {
-    const { t, audio } = await startFlakyExam();
+  it("일곱 번째 저절로 넘기기 실패에 걸음이 이미 넘어갔으면(실린 상태) 줄을 띄우지 않는다 · 망이 돌아와도 옛 걸음을 다시 보내지 않는다(3차 3S2 S1)", async () => {
+    let nexts = 0;
+    let moved: Awaited<ReturnType<PracticeSource["getExam"]>> | undefined;
+    const { t, audio, net } = await startFlakyExam(undefined, (source) => ({
+      ...source,
+      examEvent: async (id, revision, event) => {
+        if (event.type !== "next") return source.examEvent(id, revision, event);
+        nexts++;
+        // 첫 번째는 서버에 닿아 넘어갔지만 응답을 잃었다 — 그 상태를 쥐어 두고, 일곱 번째 거절에 실어 보낸다
+        if (nexts === 1) moved = await source.examEvent(id, revision, event);
+        // 일곱 번째는 다시 보낼 만한 거절(«이르다») — 줄에 [다시 보내기] · `online` 손이 붙는 갈래
+        throw nexts === 7
+          ? new PracticeSourceError(409, "TOO_EARLY", "막힘", moved)
+          : new PracticeSourceError(403, "FORBIDDEN", "막힘");
+      },
+    }));
+    await act(async () => audio.last().finish());
+    for (let i = 0; i < 200 && nexts < 7; i++) await later(t, 500);
+    expect(nexts).toBe(7);
+    expect(await screen.findByText(STEP2)).toBeTruthy();
+    expect(screen.queryByText("다음 문항으로 넘어가지 못했습니다.")).toBeNull();
+    expect(screen.queryByText("막힘")).toBeNull();
+    await act(async () => window.dispatchEvent(new Event("online")));
+    for (let i = 0; i < 5; i++) await later(t, 100);
+    expect(nexts).toBe(7);
+    // 서버에 닿은 «다음»은 일곱 번째 안에서 상태를 지은 한 번뿐
+    expect(net.count("next")).toBe(1);
+  });
+
+  /** 대화(6초)를 `at` ms 째 듣다가 밖에서 멈춤 — 마감은 재생 + 6초 + 10초 */
+  async function pauseAt(at: number) {
+    const opened = await startFlakyExam();
+    const { t, audio } = opened;
     await waitFor(() => expect(audio.plays.at(-1)?.settled).toBe(false));
-    // 대화(6초) 2초째에 멈췄다 — 마감은 재생 + 6초 + 10초
     await act(async () => {
-      t.advance(2000);
+      t.advance(at);
+      audio.last().progress(at);
       audio.last().fail("paused");
     });
     expect((await screen.findByRole("alert")).textContent).toBe(
       "소리가 멈췄습니다.",
     );
+    return opened;
+  }
+  const view = () => document.body;
+  const resumeButton = () =>
+    screen.queryByRole("button", { name: "이어 듣기" });
+
+  it("소리가 밖에서 멈추면(3차 3F1) 단추는 서버 마감까지 실제 남은 초 — 10초에 서지 않고 준다 · 띠도", async () => {
+    const { t } = await pauseAt(500);
+    fireEvent.click(radio(/자전거 고치기/));
+    const fill = () =>
+      parseFloat(
+        (view().querySelector('[data-fill="true"]') as HTMLElement).style.width,
+      );
+    // 마감까지 15.5초 — 10초 상한 없이 · 띠는 멈춘 때부터 마감까지(멈춘 때 0)
+    await waitFor(() => expect(nextButton().textContent).toContain("16초"));
+    expect(fill()).toBe(0);
+    await act(async () => t.tick(1000));
+    expect(nextButton().textContent).toContain("15초");
+    await act(async () => t.tick(5000));
+    expect(nextButton().textContent).toContain("10초");
+    // 15.5초 가운데 6초 — 39%
+    expect(fill()).toBe(39);
     expect(
       screen.queryByRole("button", { name: /다시 듣기|듣기 시작/ }),
     ).toBeNull();
+  });
+
+  it("멈춘 지 5초 안쪽(4.9초)이면 [이어 듣기] — 멈춘 자리부터 끝까지 이어 튼다 · 줄을 거둔다(3F1 · 리드 (나))", async () => {
+    const { t, audio } = await pauseAt(2000);
+    await act(async () => t.tick(4900));
+    fireEvent.click(resumeButton()!);
+    await waitFor(() => expect(audio.plays).toHaveLength(2));
+    expect([audio.last().startMs, audio.last().endMs]).toEqual([
+      audio.plays[0]!.startMs + 2000,
+      audio.plays[0]!.endMs,
+    ]);
+    expect(audio.plays[1]!.url).toBe(audio.plays[0]!.url);
+    expect(screen.queryByRole("alert")).toBeNull();
+    // 다시 트는 동안에는 초를 세지 않는다 — 끝나면 10초
+    expect(nextButton().textContent).not.toContain("초");
+    await act(async () => audio.last().finish());
     await waitFor(() => expect(nextButton().textContent).toContain("10초"));
-    await act(async () => t.tick(6000));
-    expect(nextButton().textContent).toContain("8초");
+  });
+
+  it("멈춘 지 5초가 지나면(5.1초) [이어 듣기]를 거두고 한 줄만 — 남은 초는 서버 마감대로 세고 저절로 넘긴다", async () => {
+    // 2.01초 — 창이 닫히는 때(멈춘 + 5초)가 화면의 250ms 갱신 틈 사이에 끼게
+    const { t, audio } = await pauseAt(2010);
+    await act(async () => t.tick(4900));
+    expect(resumeButton()).not.toBeNull();
+    await act(async () => t.tick(200));
+    expect(resumeButton()).toBeNull();
+    expect(screen.getByRole("alert").textContent).toBe("소리가 멈췄습니다.");
+    // 마감은 재생 + 16초 — 지금 7.11초째
+    expect(nextButton().textContent).toContain("9초");
     expect(audio.plays).toHaveLength(1);
-    await later(t, 8500);
+    await later(t, 9500);
     expect(await screen.findByText(STEP2)).toBeTruthy();
   });
 

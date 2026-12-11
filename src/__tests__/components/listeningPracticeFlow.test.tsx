@@ -1063,6 +1063,11 @@ describe("밖에서 멈추면(2차 F2-1 — 이어폰 빼기 · 잠금 화면)",
     await waitFor(() => expect(audio.plays).toHaveLength(2));
     expect(audio.last()).toMatchObject({ startMs: 2000, endMs: 6000 });
     expect(screen.queryByRole("alert")).toBeNull();
+    // 원의 남은 시간은 이어 든 자리부터 — 2초부터 1초를 더 들었으면 3초 남음(3차 3S2 S2)
+    const timer = () => screen.getByRole("timer", { name: "남은 시간" });
+    expect(timer().textContent).toContain("0:04");
+    act(() => audio.last().progress(1000));
+    expect(timer().textContent).toContain("0:03");
     await act(async () => audio.last().finish());
     expect(await screen.findByText("문제")).toBeTruthy();
   });

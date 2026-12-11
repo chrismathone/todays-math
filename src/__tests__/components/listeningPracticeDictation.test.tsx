@@ -339,6 +339,50 @@ describe("받아쓰기 — 검토 반영(F3 · F6 · F9 · S8)", () => {
     expect(audio.plays).toHaveLength(plays);
   });
 
+  it("조합 시작만 왔고 키에는 조합 표시가 없어도(Safari 의 확정 키 229) Enter · Space 는 자판의 것(3차 3S2 S3)", async () => {
+    const { audio } = await toDictation();
+    const plays = audio.plays.length;
+    fireEvent.compositionStart(input());
+    fireEvent.keyDown(input(), { key: "Enter", isComposing: false });
+    fireEvent.keyDown(input(), { key: "Enter", isComposing: false });
+    fireEvent.keyDown(input(), { key: " ", isComposing: false });
+    expect(within(current()).getByText("여자 · 1 / 3")).toBeTruthy();
+    expect(audio.plays).toHaveLength(plays);
+  });
+
+  it("조합 시작을 놓쳤어도(초점 전에 조합이 시작됨) 키에 조합 표시가 있으면 Enter · Space 는 자판의 것(3차 3S2 S3)", async () => {
+    const { audio } = await toDictation();
+    const plays = audio.plays.length;
+    fireEvent.keyDown(input(), { key: "Enter", isComposing: true });
+    fireEvent.keyDown(input(), { key: "Enter", isComposing: true });
+    fireEvent.keyDown(input(), { key: " ", isComposing: true });
+    expect(within(current()).getByText("여자 · 1 / 3")).toBeTruthy();
+    expect(audio.plays).toHaveLength(plays);
+  });
+
+  it("조합 시작을 놓쳤어도 입력에 조합 표시가 있으면 확정 전에는 판정하지 않는다(3차 3S2 S4)", async () => {
+    await toDictation("심화형");
+    const a = answers("advanced")[0]!;
+    const before = a.slice(0, -1).join("");
+    fireEvent.change(input(), { target: { value: before } });
+    const filled = cells(current(), "filled");
+    for (const typed of ["w", "we", "wee"]) {
+      const box = input() as HTMLInputElement;
+      // React 의 값 추적기를 지나게 원래 세터로 넣는다(fireEvent.change 와 같은 길) — 조합 표시는 InputEvent 에만 실린다
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      )!.set!.call(box, typed);
+      fireEvent(
+        box,
+        new InputEvent("input", { bubbles: true, isComposing: true }),
+      );
+      expect(cells(current(), "filled")).toBe(filled);
+      expect(cells(current(), "bad")).toBe(0);
+    }
+    expect((input() as HTMLInputElement).value).toBe("wee");
+  });
+
   it("입력 칸은 하나 — 문장이 바뀌어도 같은 칸이 초점을 지킨다(폰 자판이 내려갔다 올라오지 않게 · S8)", async () => {
     await toDictation();
     const box = input();

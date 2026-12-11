@@ -140,7 +140,7 @@ export function createHttpPracticeSource(): PracticeSource {
       }),
     setAudioUrl: (setId, assetId) =>
       practiceMediaPaths.setAudio(setId, assetId),
-    // 판이 안 왔으면(세트 저장소 2차를 합치기 전) 판 1
+    // 그림은 판 · 실전 응답의 판(`setVersion`)을 싣는다
     imageUrl: (setId, setVersion, key) =>
       practiceMediaPaths.image(setId, setVersion, key),
     // 운영 실전 음원은 그 걸음만 든 파일(묶음은 두 물음이 같이 쓰는 한 구간) — `played` 를 보낸 뒤에 열리고, 처음부터 끝까지 튼다
