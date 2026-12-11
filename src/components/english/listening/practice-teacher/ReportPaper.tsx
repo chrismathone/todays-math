@@ -5,6 +5,7 @@
  * 한마디는 서버에 저장한 글(옆 창에서 쓴다) — 비우면 줄 친 빈 칸 넷.
  * 점 그래프 · 받아쓰기 숫자는 셈에 든 날(`counted`)만 — 점의 수 = «받아쓰기 N번»의 N · 찬 점의 수 = «첫 번에 M번»의 M.
  */
+import { kstDateOf } from "@/lib/kstDate";
 import { Fragment } from "react";
 import type { CatalogSetSummary } from "@/lib/english/listening/practice/homework";
 import {
@@ -170,6 +171,7 @@ export function calendarRows(
     report.homeworks.length > 1;
   const rows: {
     key: string;
+    homeworkId: string;
     head: string;
     label: string | null;
     days: StudentReport["days"];
@@ -184,6 +186,7 @@ export function calendarRows(
       for (let k = 0; k < parts; k++)
         rows.push({
           key: `${hw.homeworkId}-${m}-${k}`,
+          homeworkId: hw.homeworkId,
           head: k === 0 ? `${monthNumber(m)}월` : "",
           label:
             many && mi === 0 && k === 0
@@ -196,6 +199,61 @@ export function calendarRows(
     });
   });
   return rows;
+}
+
+/** 지면의 «숙제한 날» 줄 상한(3차 검토 3S1 — 날 줄 다섯이면 예산을 다 써도 55px 넘친다) */
+export const PAPER_CAL_ROWS = 4;
+
+/**
+ * «숙제한 날» 줄을 넷까지 — 숙제 단위로 뒤(나중 숙제)부터 담고, 담지 못한 앞 숙제는 «외 N건» 한 줄로 접는다(3S1).
+ * 숙제 하나가 넷을 넘는 일은 없다(한 달 기간 · 숙제마다 두 줄까지)지만, 그래도 마지막 숙제 하나는 늘 싣는다.
+ */
+export function paperCalRows<T extends { homeworkId: string }>(
+  rows: readonly T[],
+  max = PAPER_CAL_ROWS,
+): { shown: T[]; more: number } {
+  if (rows.length <= max) return { shown: [...rows], more: 0 };
+  const order = [...new Set(rows.map((r) => r.homeworkId))];
+  const kept = new Set<string>();
+  let count = 0;
+  for (const id of [...order].reverse()) {
+    const n = rows.filter((r) => r.homeworkId === id).length;
+    if (kept.size && count + n > max) break;
+    kept.add(id);
+    count += n;
+  }
+  return {
+    shown: rows.filter((r) => kept.has(r.homeworkId)),
+    more: order.length - kept.size,
+  };
+}
+
+/**
+ * 한 장 맞춤(2F1 · 3S1) — «숙제한 날» 줄을 넷까지(앞 숙제는 «외 N건») 두고 예산을 잡는다. 예산을 다 써도 넘으면
+ * (숙제 다섯이 저마다 머리 줄을 달 때) 날 줄을 하나씩 더 접는다 — 꼬리말이 말없이 잘리는 일은 없게.
+ */
+export function paperFit<
+  T extends { homeworkId: string; label: string | null },
+>(
+  rows: readonly T[],
+  counts: { rounds: number; types: number; exams: number; sentences: number },
+) {
+  let result!: {
+    calFold: { shown: T[]; more: number };
+    caps: PaperCaps & { height: number };
+  };
+  for (let max = PAPER_CAL_ROWS; max >= 1; max--) {
+    const calFold = paperCalRows(rows, max);
+    const caps = paperBudget({
+      calRows: calFold.shown.length,
+      calLabels: calFold.shown.filter((r) => r.label).length,
+      calMore: calFold.more > 0,
+      ...counts,
+    });
+    result = { calFold, caps };
+    if (caps.height <= PAPER_PX.inner || calFold.shown.length <= 1) break;
+  }
+  return result;
 }
 
 /**
@@ -243,6 +301,8 @@ export interface PaperCaps {
 export function paperBudget(c: {
   calRows: number;
   calLabels: number;
+  /** «외 N건» 접힌 줄이 있나(3S1) */
+  calMore?: boolean;
   rounds: number;
   types: number;
   exams: number;
@@ -259,7 +319,8 @@ export function paperBudget(c: {
     const cal = c.calRows
       ? X.h3 +
         c.calRows * X.calRow +
-        (c.calLabels ? X.calLabelFirst + (c.calLabels - 1) * X.calLabel : 0)
+        (c.calLabels ? X.calLabelFirst + (c.calLabels - 1) * X.calLabel : 0) +
+        (c.calMore ? X.calLabel : 0)
       : X.h3 + X.none;
     const rounds =
       X.h3 +
@@ -343,19 +404,17 @@ export function ReportPaper({
   const nums = reportNumbers(report);
   const rounds = reportRounds(report, sets);
   const { cut, lines } = typeLines(report);
-  const calRows = calendarRows(report);
   const exams = [...report.exams].sort((a, b) =>
     a.finishedAt.localeCompare(b.finishedAt),
   );
-  // 한 장 예산 — 넘으면 회차 · 유형 · 실전 글 · 다시 들은 문장 줄을 줄인다(검토 2F1)
-  const caps = paperBudget({
-    calRows: calRows.length,
-    calLabels: calRows.filter((r) => r.label).length,
+  // 한 장 예산 — 넘으면 회차 · 유형 · 실전 글 · 다시 들은 문장 줄을 줄이고, 그래도 넘으면 «숙제한 날» 줄을 접는다(2F1 · 3S1)
+  const { calFold, caps } = paperFit(calendarRows(report), {
     rounds: Math.min(rounds.length, 6),
     types: Math.min(lines.length, 12),
     exams: exams.length,
     sentences: Math.min(report.replayed.length, 4),
   });
+  const calRows = calFold.shown;
   const roundRows = paperRounds(rounds, caps.rounds);
   const types = paperTypes(lines, caps.types);
   const examText = paperExams(exams, caps.exams);
@@ -367,8 +426,7 @@ export function ReportPaper({
   // 점 그래프는 셈에 든 날만(오늘은 내일부터 — feature.md §0 51)
   const dotDays = days.filter((d) => d.counted);
   const plays = rounds.reduce((n, r) => n + r.sentencePlays, 0);
-  const kstDate = (iso: string) =>
-    new Date(Date.parse(iso) + 9 * 3_600_000).toISOString().slice(0, 10);
+  const kstDate = (iso: string) => kstDateOf(new Date(iso));
   const dotH = 62;
   const y = (score: number) =>
     (Math.max(0, Math.min(100, score) - 50) * dotH) / 50;
@@ -424,6 +482,13 @@ export function ReportPaper({
         {days.length ? (
           <table className={p.cal}>
             <tbody>
+              {calFold.more ? (
+                <tr className={p.calHw} data-cal-more="">
+                  <th colSpan={25}>
+                    외 {calFold.more}건 — 앞 숙제의 날은 검사표에서
+                  </th>
+                </tr>
+              ) : null}
               {calRows.map((row) => (
                 <Fragment key={row.key}>
                   {row.label ? (

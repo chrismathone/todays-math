@@ -25,6 +25,7 @@ import {
 } from "@/lib/english/listening/practice/report";
 import {
   PRACTICE_REPORT_NOTE_MAX,
+  PRACTICE_REPORT_NOTE_MAX_BREAKS,
   type PracticeReportNote,
 } from "@/contracts/listeningPracticeHttp.contract";
 import {
@@ -488,8 +489,12 @@ export function createLocalTeacherSource(
       return wait(result, signal);
     },
     saveNote: async (studentId, input, signal) => {
+      // 서버처럼 앞뒤 공백 · 줄바꿈을 걷은 글로 세고 그 글을 저장한다(9차 검토 F17)
+      input = { ...input, note: input.note.trim() };
       if (
         input.note.length > PRACTICE_REPORT_NOTE_MAX ||
+        (input.note.match(/\r\n|\r|\n/g)?.length ?? 0) >
+          PRACTICE_REPORT_NOTE_MAX_BREAKS ||
         input.from > input.to ||
         input.revision < 0
       )

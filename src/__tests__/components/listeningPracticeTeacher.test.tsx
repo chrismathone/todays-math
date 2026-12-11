@@ -17,6 +17,9 @@ import {
   PAPER_PX,
   ReportPaper,
   paperBudget,
+  paperCalRows,
+  paperExams,
+  paperFit,
   paperRounds,
   paperTypes,
   passMarks,
@@ -1441,6 +1444,126 @@ describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는
     expect(drawer).toBeInTheDocument();
   });
 
+  it("네 줄 + 끝 Enter → 저장 200 · 칸은 서버가 걷은 글(앞뒤 빈 줄이 칸에서도 사라짐 · 커서는 끝 — 9차 F17)", async () => {
+    const local = createLocalTeacherSource();
+    const saveNote = vi.fn(local.saveNote);
+    const { box } = await openDrawer({ ...local, saveNote });
+    box.focus();
+    fireEvent.change(box, { target: { value: "\n가\n나\n다\n라\n" } });
+    expect(box).toHaveValue("\n가\n나\n다\n라\n");
+    fireEvent.blur(box);
+    await waitFor(() => expect(box).toHaveValue("가\n나\n다\n라"));
+    expect(saveNote).toHaveBeenCalledTimes(1);
+    await expect(saveNote.mock.results[0]!.value).resolves.toMatchObject({
+      note: "가\n나\n다\n라",
+      revision: 1,
+    });
+    expect((box as HTMLTextAreaElement).selectionStart).toBe(7);
+    expect((box as HTMLTextAreaElement).selectionEnd).toBe(7);
+    // 맞춘 글은 서버 글과 같다 — 다시 떠나도 보내지 않는다
+    fireEvent.blur(box);
+    expect(saveNote).toHaveBeenCalledTimes(1);
+  });
+
+  it("409 충돌 뒤 저장 없이 닫고 다시 열면 칸은 서버의 지금 글 — Esc 만으로 남의 글을 덮지 않는다(3F1)", async () => {
+    const local = createLocalTeacherSource();
+    let period: { from: string; to: string } | null = null;
+    const saveNote = vi.fn(
+      async (...args: Parameters<typeof local.saveNote>) => {
+        const [studentId, input] = args;
+        if (!period) {
+          // 내 글이 가기 직전 다른 선생님이 먼저 저장했다
+          period = { from: input.from, to: input.to };
+          await local.saveNote(studentId, {
+            ...period,
+            note: "다른 선생님 글",
+            revision: 0,
+          });
+        }
+        return local.saveNote(...args);
+      },
+    );
+    const source = { ...local, saveNote };
+    const { box } = await openDrawer(source);
+    fireEvent.change(box, { target: { value: "내 글" } });
+    fireEvent.blur(box);
+    await screen.findByRole("group", { name: "먼저 저장된 한마디" });
+    fireEvent.keyDown(box, { key: "Escape" });
+    await screen.findByText(/한 번 더 닫으면 저장하지 않고 닫습니다/);
+    fireEvent.keyDown(box, { key: "Escape" });
+    await waitFor(() => expect(dialogOf("김도현")).toBeNull());
+
+    fireEvent.click(screen.getByRole("button", { name: "김도현" }));
+    const again = await screen.findByRole("dialog", { name: "김도현 리포트" });
+    const box2 = within(again).getByRole("textbox", {
+      name: "A4 에 넣을 한마디",
+    });
+    await waitFor(() => expect(box2).toHaveValue("다른 선생님 글"));
+    const calls = saveNote.mock.calls.length;
+    fireEvent.blur(box2);
+    fireEvent.keyDown(box2, { key: "Escape" });
+    await waitFor(() => expect(dialogOf("김도현")).toBeNull());
+    expect(saveNote.mock.calls.length).toBe(calls);
+    const now = await local.report(demoStudentId("김도현"), period!);
+    expect(now.note?.text).toBe("다른 선생님 글");
+  });
+
+  it("붙여 넣은 글은 네 줄을 넘어도 칸에 넣는다 — «지금 N줄 — 4줄까지 줄여 주세요» · 저장 · 닫기 저장은 막는다 · 손으로 치는 줄은 여전히 막는다(3S2)", async () => {
+    const local = createLocalTeacherSource();
+    const saveNote = vi.fn(local.saveNote);
+    const { drawer, box } = await openDrawer({ ...local, saveNote });
+    const hint = () =>
+      document.getElementById(box.getAttribute("aria-describedby")!)!;
+    const six = "가\n나\n다\n라\n마\n바";
+    fireEvent.paste(box);
+    fireEvent.change(box, { target: { value: six } });
+    expect(box).toHaveValue(six);
+    expect(hint()).toHaveTextContent("지금 6줄 — 4줄까지 줄여 주세요");
+    expect(hint()).toHaveAttribute("data-refused");
+    // 손으로 더 치는 줄은 받지 않는다
+    fireEvent.change(box, { target: { value: `${six}\n사` } });
+    expect(box).toHaveValue(six);
+    // 저장 · 닫기 저장은 막는다(글은 칸에 그대로)
+    fireEvent.blur(box);
+    expect(
+      await within(drawer).findByText(
+        "저장 안 됨 — A4 에는 4줄까지입니다. 줄여 주세요",
+      ),
+    ).toBeInTheDocument();
+    fireEvent.keyDown(box, { key: "Escape" });
+    await within(drawer).findByText(/한 번 더 닫으면 저장하지 않고 닫습니다/);
+    expect(dialogOf("김도현")).not.toBeNull();
+    expect(saveNote).not.toHaveBeenCalled();
+    expect(box).toHaveValue(six);
+    // 줄이면 저장한다
+    fireEvent.change(box, { target: { value: "가\n나\n다\n라" } });
+    expect(hint()).toHaveTextContent("A4 에는 4줄까지 · 지금 4줄");
+    fireEvent.blur(box);
+    await waitFor(() => expect(saveNote).toHaveBeenCalledTimes(1));
+  });
+
+  it("저장하는 사이 더 쓴 글은 응답의 글로 덮지 않는다(9차 F17)", async () => {
+    const local = createLocalTeacherSource();
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const saveNote = vi.fn(
+      async (...args: Parameters<typeof local.saveNote>) => {
+        await gate;
+        return local.saveNote(...args);
+      },
+    );
+    const { box } = await openDrawer({ ...local, saveNote });
+    fireEvent.change(box, { target: { value: "가\n" } });
+    fireEvent.blur(box);
+    fireEvent.change(box, { target: { value: "가\n나" } });
+    release();
+    await waitFor(() => expect(saveNote).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      await saveNote.mock.results[0]!.value;
+    });
+    expect(box).toHaveValue("가\n나");
+  });
+
   it("A4 지면 — 셈 전에 저장된 넷 줄 넘는 글도 넷째 줄에서 끊는 조판(줄 수 제한 클래스)", async () => {
     const source = createLocalTeacherSource();
     const report = await source.report(demoStudentId("김도현"), {
@@ -2095,5 +2218,181 @@ describe("2차 검토 — 한마디 저장 · 한 장 예산 · 결과 모르는
     expect(
       container.querySelectorAll("div[class*='asent'] > div"),
     ).toHaveLength(2);
+  });
+});
+
+describe("3차 검토 — 숙제 다섯 줄 · 시험 빈칸(3S1 · 3S4)", () => {
+  const NOV = { from: "2026-11-01", to: "2026-11-30" };
+  const row = (homeworkId: string, label: string | null) => ({
+    homeworkId,
+    label,
+  });
+
+  it("«숙제한 날» 줄은 넷까지 — 숙제째 뒤부터 담고 앞 숙제는 «외 N건»(3S1)", () => {
+    const five = ["a", "b", "c", "d", "e"].map((id) => row(id, id));
+    expect(paperCalRows(five)).toEqual({ shown: five.slice(1), more: 1 });
+    // 숙제 하나가 두 줄(24칸 넘음)이면 그 숙제째 — 반쪽만 싣지 않는다
+    const split = [
+      row("a", "a"),
+      row("b", "b"),
+      row("b", null),
+      row("c", "c"),
+      row("c", null),
+    ];
+    expect(paperCalRows(split)).toEqual({ shown: split.slice(1), more: 1 });
+    expect(paperCalRows(split.slice(0, 3))).toEqual({
+      shown: split.slice(0, 3),
+      more: 0,
+    });
+  });
+
+  it("숙제 다섯이 저마다 머리 줄을 달아도 한 장에 든다 — 예산을 다 쓰면 날 줄을 더 접는다(3S1)", () => {
+    const counts = { rounds: 6, types: 12, exams: 4, sentences: 4 };
+    // 접지 않으면 넘친다(검토의 숫자 — 1087)
+    expect(
+      paperBudget({ calRows: 5, calLabels: 5, ...counts }).height,
+    ).toBeGreaterThan(PAPER_PX.inner);
+    const five = ["a", "b", "c", "d", "e"].map((id) => row(id, id));
+    const fit = paperFit(five, counts);
+    expect(fit.caps.height).toBeLessThanOrEqual(PAPER_PX.inner);
+    expect(fit.calFold.shown.length).toBeLessThanOrEqual(4);
+    expect(fit.calFold.shown.length + fit.calFold.more).toBe(5);
+    // 날 줄 둘 · 숙제 하나는 그대로
+    const one = paperFit([row("a", null), row("a", null)], counts);
+    expect(one.calFold).toEqual({
+      shown: [row("a", null), row("a", null)],
+      more: 0,
+    });
+  });
+
+  it("지면 — 숙제 다섯인 장은 «외 N건» 한 줄 · 날 줄 넷 이하(3S1)", async () => {
+    const source = createLocalTeacherSource({ scene: "big" });
+    const base = await source.report(demoStudentId("강다온"), NOV);
+    const extra = [1, 2, 3].map((k) => ({
+      ...base.homeworks[0]!,
+      homeworkId: `${base.homeworks[0]!.homeworkId}-${k}`,
+    }));
+    const report: StudentReport = {
+      ...base,
+      homeworks: [...extra, ...base.homeworks],
+      days: [
+        ...extra.flatMap((h) =>
+          base.days
+            .filter((d) => d.homeworkId === base.homeworks[0]!.homeworkId)
+            .slice(0, 10)
+            .map((d) => ({ ...d, homeworkId: h.homeworkId })),
+        ),
+        ...base.days,
+      ],
+    };
+    expect(calendarRows(report).length).toBeGreaterThanOrEqual(5);
+    const { container } = render(
+      <ReportPaper
+        report={report}
+        sets={[]}
+        className="고1 매일반"
+        note=""
+        printedOn="2026-12-10"
+      />,
+    );
+    const shown = container.querySelectorAll("[data-cal-row]").length;
+    expect(shown).toBeLessThanOrEqual(4);
+    const more = container.querySelector("[data-cal-more]")!;
+    expect(more).toHaveTextContent(/^외 \d+건 — 앞 숙제의 날은 검사표에서$/);
+  });
+
+  it("실전 다섯에 예산 셋이면 «그 앞 3번» · 뒤 둘(3S4 T8)", () => {
+    const five = [1, 2, 3, 4, 5];
+    expect(paperExams(five, 3)).toEqual({ earlier: 3, shown: [4, 5] });
+    expect(paperExams(five, 5)).toEqual({ earlier: 0, shown: five });
+  });
+
+  async function openNew(
+    source: Parameters<typeof PracticeTeacher>[0]["source"],
+  ) {
+    render(<PracticeTeacher source={source} />);
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    fireEvent.click(screen.getByRole("button", { name: "새 숙제" }));
+    fireEvent.click(screen.getByRole("button", { name: "대상 고르기" }));
+    const picker = await screen.findByRole("dialog", { name: "대상 고르기" });
+    fireEvent.click(
+      within(picker).getByRole("button", { name: /^중2 화목반/ }),
+    );
+    fireEvent.click(within(picker).getByRole("button", { name: "적용" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "대상 고르기" })).toBeNull(),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "월" }));
+  }
+
+  it("500 은 «결과 모름» — 목록을 다시 읽어 들어갔으면 «이미 걸렸습니다»(3S4 T4)", async () => {
+    const local = createLocalTeacherSource();
+    const source = {
+      ...local,
+      createHomework: async (
+        ...args: Parameters<typeof local.createHomework>
+      ) => {
+        await local.createHomework(...args);
+        throw new PracticeRequestError("서버 오류", 500, "INTERNAL");
+      },
+    };
+    await openNew(source);
+    fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
+    expect(await screen.findByText(/^이미 걸렸습니다/)).toBeInTheDocument();
+  });
+
+  it("다시 읽은 목록의 같은 설정 · 다른 학생 숙제는 앞 요청이 아니다(3S4 T3)", async () => {
+    const local = createLocalTeacherSource();
+    const classes = await local.classes();
+    const source = {
+      ...local,
+      createHomework: async (
+        ...args: Parameters<typeof local.createHomework>
+      ) => {
+        const [input] = args;
+        const other = classes.find((c) => !input.classIds?.includes(c.id))!;
+        await local.createHomework({
+          ...input,
+          requestId: demoUuid("other-class"),
+          classIds: [other.id],
+          studentIds: [],
+        });
+        throw new TypeError("Failed to fetch");
+      },
+    };
+    await openNew(source);
+    fireEvent.click(screen.getByRole("button", { name: "숙제 걸기" }));
+    expect(
+      await screen.findByText(
+        "요청을 처리하지 못했습니다. 다시 시도해 주세요.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/^이미 걸렸습니다/)).toBeNull();
+  });
+
+  it("닫기가 저장 실패로 한 번 거절된 뒤 글을 고치면, 다음 닫기는 다시 저장한다(3S4 T1)", async () => {
+    const local = createLocalTeacherSource();
+    const saveNote = vi.fn(async () => {
+      throw new PracticeRequestError("잠시 쓸 수 없습니다", 503, "UNAVAILABLE");
+    });
+    render(<PracticeTeacher source={{ ...local, saveNote }} />);
+    await screen.findByRole("heading", { name: "걸린 숙제 3개" });
+    fireEvent.click(screen.getByRole("tab", { name: "검사표" }));
+    fireEvent.click(await screen.findByRole("button", { name: "김도현" }));
+    const drawer = await screen.findByRole("dialog", { name: "김도현 리포트" });
+    const box = within(drawer).getByRole("textbox", {
+      name: "A4 에 넣을 한마디",
+    });
+    await waitFor(() => expect(box).toBeEnabled());
+    fireEvent.change(box, { target: { value: "첫 글" } });
+    fireEvent.keyDown(box, { key: "Escape" });
+    await within(drawer).findByText(/한 번 더 닫으면 저장하지 않고 닫습니다/);
+    expect(saveNote).toHaveBeenCalledTimes(1);
+    fireEvent.change(box, { target: { value: "고친 글" } });
+    fireEvent.keyDown(box, { key: "Escape" });
+    await waitFor(() => expect(saveNote).toHaveBeenCalledTimes(2));
+    expect(
+      screen.getByRole("dialog", { name: "김도현 리포트" }),
+    ).toBeInTheDocument();
   });
 });

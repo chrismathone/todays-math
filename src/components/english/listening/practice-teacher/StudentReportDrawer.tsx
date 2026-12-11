@@ -6,6 +6,7 @@
  * 실전 모드 · 가장 많이 다시 들은 문장(그 문장만 재생) · A4 에 넣을 한마디(학생 · 기간마다 서버에 한 글 — 칸을 떠나면 저장).
  * 창은 모달이다 — 초점은 창 안에서만 돌고, Esc 는 어디서든 닫고, 닫으면 연 단추(이름 · 띠의 이름)로 초점이 돌아간다(검토 F6).
  */
+import { kstDateOf } from "@/lib/kstDate";
 import { useEffect, useId, useRef, useState } from "react";
 import { PracticeRequestError } from "./source";
 import type { CatalogSetSummary } from "@/lib/english/listening/practice/homework";
@@ -99,6 +100,20 @@ export function StudentReportDrawer({
           }
         : null;
   const note = notes[key] ?? server?.text ?? "";
+  const noteLines = practiceNoteLines(note);
+  const overLines = noteLines > PRACTICE_NOTE_LINES;
+  /** 붙여 넣기 — 네 줄을 넘어도 칸에는 넣는다(글을 잃지 않는다 · 자르지 않는다 — 3S2). 손으로 치는 다섯째 줄은 막는다 */
+  const pasting = useRef(false);
+  // 이 창에서 처음 읽은 열쇠는 칸을 서버의 지금 글로 싣는다 — 저장 없이 닫힌 옛 내 글을 들고 오면, 칸을 떠나거나 닫기만 해도
+  // 그 글이 새 판 번호로 남의 글을 덮는다(3차 검토 3F1). 판 번호도 그 판(`server`)이다.
+  const freshKeys = useRef(new Set<string>());
+  useEffect(() => {
+    if (!report || freshKeys.current.has(key)) return;
+    if (noteKey(report.student.id, report.period) !== key) return;
+    freshKeys.current.add(key);
+    const text = report.note?.text ?? "";
+    if (notes[key] !== undefined && notes[key] !== text) onNote(key, text);
+  }, [report, key, notes, onNote]);
   const [noteState, setNoteState] = useState<{
     key: string;
     status: "saving" | "saved" | "failed";
@@ -123,11 +138,33 @@ export function StudentReportDrawer({
   } | null>(null);
   // 닫기를 한 번 거절한 글 — 같은 글로 다시 닫으면 저장하지 않고 닫는다(503 처럼 계속 실패해도 창에 갇히지 않게)
   const refused = useRef<string | null>(null);
+  // 칸의 지금 글 · 칸 — 저장이 끝났을 때 칸이 보낸 글 그대로인지 보고, 응답의 글(서버가 앞뒤를 걷은 것)로 맞춘다(9차 F17)
+  const noteNow = useRef(note);
+  useEffect(() => {
+    noteNow.current = note;
+  });
+  const noteBox = useRef<HTMLTextAreaElement>(null);
+  const caretToEnd = useRef(false);
+  useEffect(() => {
+    const box = noteBox.current;
+    if (!caretToEnd.current || !box) return;
+    caretToEnd.current = false;
+    box.setSelectionRange(box.value.length, box.value.length);
+  }, [note]);
 
   /** 저장하지 않은 글이 있으면 보낸다 — 끝나면 true(저장했거나 보낼 것이 없음) · 실패면 false(실패 줄을 띄운다) */
   function saveNote(mine = false): Promise<boolean> {
     if (!server || note === server.text) return Promise.resolve(true);
     if (conflictNow && !mine) return Promise.resolve(false);
+    // 네 줄을 넘는 글(붙여 넣은 글 · 옛 글)은 보내지 않는다 — 칸에 두고 줄이게 한다(3차 검토 3S2 · 리드 결정)
+    if (overLines) {
+      setNoteState({
+        key,
+        status: "failed",
+        message: `저장 안 됨 — A4 에는 ${PRACTICE_NOTE_LINES}줄까지입니다. 줄여 주세요`,
+      });
+      return Promise.resolve(false);
+    }
     const now = inflight.current;
     if (now && now.key === key && now.text === note) return now.run;
     const body = {
@@ -141,6 +178,11 @@ export function StudentReportDrawer({
       try {
         const done = await source.saveNote(student.id, body);
         setSaved({ key, text: done.note, revision: done.revision });
+        // 서버는 앞뒤 공백 · 줄바꿈을 걷은 글을 저장한다 — 칸이 보낸 글 그대로면 그 글로 맞춘다(그사이 더 쓴 글은 건드리지 않는다)
+        if (done.note !== body.note && noteNow.current === body.note) {
+          caretToEnd.current = true;
+          onNote(key, done.note);
+        }
         setConflict(null);
         setNoteState({ key, status: "saved", message: "저장함" });
         return true;
@@ -311,8 +353,7 @@ export function StudentReportDrawer({
   const exams = report
     ? [...report.exams].sort((a, b) => a.finishedAt.localeCompare(b.finishedAt))
     : [];
-  const kstDay = (iso: string) =>
-    new Date(Date.parse(iso) + 9 * 3_600_000).toISOString().slice(0, 10);
+  const kstDay = (iso: string) => kstDateOf(new Date(iso));
 
   return (
     <>
@@ -659,15 +700,24 @@ export function StudentReportDrawer({
               <span>비우면 A4 에 줄 친 빈 칸으로 나갑니다</span>
             </span>
             <textarea
+              ref={noteBox}
               aria-label="A4 에 넣을 한마디"
               className={s.textarea}
               value={note}
               maxLength={PRACTICE_REPORT_NOTE_MAX}
               aria-describedby={linesId}
               disabled={!server}
+              onPaste={() => {
+                pasting.current = true;
+              }}
               onChange={(e) => {
-                // A4 한마디 칸은 네 줄까지 — 넘는 입력은 받지 않는다(원장님 2026-12-11 · noteFit.ts)
-                const next = acceptNoteInput(note, e.target.value);
+                // A4 한마디 칸은 네 줄까지 — 손으로 치는 넘는 입력은 받지 않는다(원장님 2026-12-11 · noteFit.ts).
+                // 붙여 넣은 글은 넘어도 칸에 넣고, 칸 아래 줄이 «줄여 주세요»가 되고 저장은 막힌다(3S2)
+                const pasted = pasting.current;
+                pasting.current = false;
+                const next = pasted
+                  ? { value: e.target.value, refused: false }
+                  : acceptNoteInput(note, e.target.value);
                 setRefusedKey(next.refused ? key : null);
                 if (!next.refused) onNote(key, next.value);
               }}
@@ -676,11 +726,13 @@ export function StudentReportDrawer({
             <p
               id={linesId}
               className={s.noteLines}
-              data-refused={refusedKey === key ? "" : undefined}
+              data-refused={refusedKey === key || overLines ? "" : undefined}
             >
               {refusedKey === key
                 ? `A4 에는 ${PRACTICE_NOTE_LINES}줄까지 — 더 들어가지 않습니다`
-                : `A4 에는 ${PRACTICE_NOTE_LINES}줄까지 · 지금 ${Math.min(practiceNoteLines(note), 99)}줄`}
+                : overLines
+                  ? `지금 ${Math.min(noteLines, 99)}줄 — ${PRACTICE_NOTE_LINES}줄까지 줄여 주세요`
+                  : `A4 에는 ${PRACTICE_NOTE_LINES}줄까지 · 지금 ${noteLines}줄`}
             </p>
             {noteStatus ? (
               <p

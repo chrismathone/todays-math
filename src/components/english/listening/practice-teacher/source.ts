@@ -10,6 +10,7 @@
  * 숫자는 서버가 센 것을 그대로 보인다(검사표 · 옆 창 · A4 · 그날 기록이 한 원천 — 받아쓰기 합격률 · 날 합격은 원장님 규칙의
  * 서버 셈). 화면이 다시 세는 것은 «낮음» 문턱(적힌 숫자끼리)과 «반 · 한 학생» 줄의 칸별 다 한 학생 수뿐이다.
  */
+import { kstDateOf } from "@/lib/kstDate";
 import type { z } from "zod";
 import type {
   ListeningPracticeGrade,
@@ -320,7 +321,7 @@ export function practiceErrorText(error: unknown): string {
 
 /** KST 오늘(학원 날짜 — UTC 15시에 바뀐다) */
 export function kstToday(now = new Date()): string {
-  return new Date(now.getTime() + 9 * 3_600_000).toISOString().slice(0, 10);
+  return kstDateOf(now);
 }
 
 /** 운영 원천 — 교사 연습 API · 미리 듣기 · 반 목록 */
