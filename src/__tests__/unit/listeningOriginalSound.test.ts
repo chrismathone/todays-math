@@ -111,11 +111,65 @@ describe("소리 덩이 가르기 — 말소리 · 신호음 · 잡음(리드 �
     expect(sound.voicedShare).toBeLessThan(0.6);
     expect(sound.f0Hz).toBeLessThan(SPEECH_MAX_F0_HZ);
   });
+  it("높이 범위 문턱은 1초 이상 덩이에만 건다 — 한 높이의 짧은 말(«Oh.» 꼴)은 말소리다(7차 검토 7S1)", () => {
+    const short = chunkSound(voice(() => 200, syllables).subarray(0, RATE / 2));
+    expect(short.lenMs).toBe(500);
+    expect(short.f0SpreadSt).toBeLessThan(SPEECH_MIN_SPREAD_ST);
+    expect(chunkKind(short)).toBe("speech");
+    // 1초 이상이면 전처럼 신호음(차임 · 벨).
+    expect(
+      chunkKind(chunkSound(voice(() => 200, syllables).subarray(0, RATE))),
+    ).toBe("tone");
+  });
+  it("주기가 높이 재기 범위(1kHz)보다 짧은 소리는 높이를 «잴 수 없음»으로 둔다 — 범위 끝 · 그 약수를 높이로 적지 않는다(7차 검토 7S2)", () => {
+    // 3.37kHz 순음 — 전에는 842Hz(4분의 1)로 적혔다.
+    const high = chunkSound(
+      make((t) => 0.3 * Math.sin(2 * Math.PI * 3_370 * t)),
+    );
+    expect(high).toMatchObject({
+      f0Hz: null,
+      f0SpreadSt: null,
+      aboveRangeShare: 1,
+    });
+    expect(chunkKind(high)).toBe("tone");
+    // 1kHz(주기가 범위 끝과 같다) — 전에는 1,000Hz 로 적혔다.
+    const edge = chunkSound(
+      make((t) => 0.3 * Math.sin(2 * Math.PI * 1_000 * t)),
+    );
+    expect(edge).toMatchObject({ f0Hz: null, aboveRangeShare: 1 });
+    // 잡음이 섞여 범위 끝 봉우리의 상관이 0.8 아래여도(최고점의 95% 이상이면) 잴 수 없음.
+    let seed = 11;
+    const noisyEdge = chunkSound(
+      make((t) => {
+        seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
+        return (
+          0.3 * Math.sin(2 * Math.PI * 1_000 * t) +
+          0.24 * (seed / 1_073_741_824 - 1)
+        );
+      }),
+    );
+    expect(noisyEdge.voicedShare).toBeGreaterThan(0.5);
+    expect(noisyEdge.f0Hz).toBeNull();
+    // 크기가 출렁여도(친 소리 · 차임) 범위 밖이 절반 넘으면 신호음.
+    const struck = chunkSound(
+      make((t) => 0.3 * syllables(t) * Math.sin(2 * Math.PI * 2_400 * t)),
+    );
+    expect(struck.deltaDb).toBeGreaterThan(SPEECH_MIN_DELTA_DB);
+    expect(struck.f0Hz).toBeNull();
+    expect(chunkKind(struck)).toBe("tone");
+    // 말소리는 범위 밖 창이 없다.
+    expect(
+      chunkSound(
+        voice((t) => 140 + 80 * Math.sin(2 * Math.PI * 1.5 * t), syllables),
+      ).aboveRangeShare,
+    ).toBe(0);
+  });
   it("문턱 — 하나라도 넘지 못하면 말소리가 아니다(24회차 말 덩이의 가장 가까운 값: 크기 변화 0.68 · 유성 0.47 · 높이 302Hz · 범위 2.48 반음)", () => {
     const base: ChunkSound = {
-      lenMs: 800,
+      lenMs: 1_000,
       deltaDb: 0.68,
       voicedShare: 0.47,
+      aboveRangeShare: 0,
       f0Hz: 302,
       f0SpreadSt: 2.48,
     };
@@ -132,6 +186,15 @@ describe("소리 덩이 가르기 — 말소리 · 신호음 · 잡음(리드 �
     );
     expect(chunkKind({ ...base, f0SpreadSt: 1.49 })).toBe("tone");
     expect(chunkKind({ ...base, f0SpreadSt: null })).toBe("tone");
+    // 범위 문턱은 1초 이상만 — 0.99초 덩이는 범위가 좁아도 말소리.
+    expect(chunkKind({ ...base, lenMs: 990, f0SpreadSt: 1.49 })).toBe("speech");
+    expect(chunkKind({ ...base, lenMs: 990, f0SpreadSt: null })).toBe("speech");
+    // 범위 밖 창이 절반이면 신호음.
+    expect(chunkKind({ ...base, aboveRangeShare: 0.49 })).toBe("speech");
+    expect(chunkKind({ ...base, aboveRangeShare: 0.5 })).toBe("tone");
+    expect(
+      chunkKind({ ...base, aboveRangeShare: 1, f0Hz: null, f0SpreadSt: null }),
+    ).toBe("tone");
     expect(chunkKind({ ...base, f0Hz: SPEECH_MAX_F0_HZ })).toBe("speech");
     expect(chunkKind({ ...base, f0Hz: 401 })).toBe("tone");
   });
