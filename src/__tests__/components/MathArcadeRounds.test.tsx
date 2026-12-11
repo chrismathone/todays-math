@@ -12,6 +12,7 @@ import { LearningSoundsProvider } from "@/components/math-srs/LearningSounds";
 import { LEARNING_MOTION_KEY } from "@/components/math-srs/LearningMotion";
 import { LEARNING_SOUND_KEY } from "@/lib/math-srs/learningSoundEngine";
 import { JOURNEY_THEMES } from "@/lib/math-explorers/journeyThemes";
+import { RAIN_END_LINE_PCT } from "@/lib/math-arcade/rain";
 import type { ArcadeGameId, ArcadePool } from "@/lib/math-arcade/types";
 import {
   installSoundWorld,
@@ -166,6 +167,32 @@ describe("오락실의 준비, 확정 전이와 이 기기의 효과음", () => 
     tick(650);
     expect(screen.getByText(/^과녁 /)).toBeInTheDocument();
   });
+
+  it.each(["choice", "input"] as const)(
+    "산성비 %s 모드의 들판 끝 선은 규칙 높이에 있고 물이 네 칸일 때 강조된다",
+    (mode) => {
+      const { container } = mount("rain", mode);
+      fireEvent.click(ready());
+      const field = container.querySelector('[data-arcade-rect="problem"]');
+      const endLine = screen.getByText("여기까지 차면 끝나요").parentElement;
+      expect(field).toContainElement(endLine);
+      expect(endLine).toHaveStyle({ bottom: `${RAIN_END_LINE_PCT}%` });
+      expect(endLine).toHaveAttribute("aria-hidden", "true");
+      expect(endLine).not.toHaveAttribute("data-water-last");
+
+      for (
+        let step = 0;
+        step < 160 && !screen.queryByText("5칸 중 4칸");
+        step++
+      ) {
+        tick(250);
+      }
+
+      expect(screen.getByText("5칸 중 4칸")).toBeInTheDocument();
+      expect(endLine).toHaveAttribute("data-water-last", "true");
+      expect(endLine).toHaveStyle({ bottom: `${RAIN_END_LINE_PCT}%` });
+    },
+  );
 
   it("켜고 난 뒤에만 준비·시작·답·완료를 내고, 한 답의 두 번 누름을 거른다", async () => {
     mount();

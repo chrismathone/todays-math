@@ -11,6 +11,7 @@ import {
 } from "react";
 import type { JourneyTheme } from "@/lib/math-explorers/journeyThemes";
 import {
+  RAIN_END_LINE_PCT,
   RAIN_WATER_MAX,
   rainAnswer,
   rainDropRemainingMs,
@@ -214,6 +215,7 @@ export function RainGame({
     ? Math.ceil(rainDropRemainingMs(target) / 1000)
     : null;
   const waterPct = waterHeight(state);
+  const waterLast = state.water >= RAIN_WATER_MAX - 1 ? "true" : undefined;
   const flooded = state.water >= RAIN_WATER_MAX;
   const flash =
     state.flash && state.timeMs - state.flash.atMs < FLASH_MS
@@ -289,9 +291,7 @@ export function RainGame({
           <div
             className={r.water}
             id={`${id}-water`}
-            data-water-last={
-              state.water >= RAIN_WATER_MAX - 1 ? "true" : undefined
-            }
+            data-water-last={waterLast}
           >
             <span>물 높이</span>
             <span className={r.levels} aria-hidden="true">
@@ -314,6 +314,14 @@ export function RainGame({
           aria-hidden="true"
         >
           <div className={r.lane} />
+          <div
+            className={r.endLine}
+            style={{ bottom: `${RAIN_END_LINE_PCT}%` }}
+            data-water-last={waterLast}
+            aria-hidden="true"
+          >
+            <span className={r.endLineLabel}>여기까지 차면 끝나요</span>
+          </div>
           {reduceMotion ? (
             <div
               className={r.queue}

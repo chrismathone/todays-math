@@ -22,6 +22,11 @@ import {
 export const RAIN_SECONDS = 60;
 export const RAIN_WATER_MAX = 5;
 
+const rainWaterStepPct = (water: number) => 6 + Math.max(0, water) * 9;
+
+/** 마지막 한 칸의 높이. 판 전체가 차오르기 전 기준으로 끝 선을 그린다. */
+export const RAIN_END_LINE_PCT = rainWaterStepPct(RAIN_WATER_MAX);
+
 /**
  * 들판에 그리는 물 높이(%) — 칸마다 9%씩 오르고, 다섯째 칸(끝)에서 들판을 다 채운다.
  *
@@ -31,7 +36,7 @@ export const RAIN_WATER_MAX = 5;
  */
 export function rainWaterPct(water: number): number {
   if (water >= RAIN_WATER_MAX) return 100;
-  return 6 + Math.max(0, water) * 9;
+  return rainWaterStepPct(water);
 }
 
 type Curve = { start: number; step: number; min: number };
