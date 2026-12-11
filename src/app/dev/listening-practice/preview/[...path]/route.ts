@@ -1,4 +1,6 @@
+import { withErrorLog } from "@/lib/errorLog/withErrorLog";
 import {
+  isPracticeOffResponse,
   listeningPracticeEnabled,
   listeningServiceEnabled,
   practiceOffResponse,
@@ -23,5 +25,18 @@ async function preview(request: Request, { params }: Context) {
   });
 }
 
-export const GET = preview;
-export const HEAD = preview;
+// 운영에 실리는 길이라 저장소 · 스토리지 오류의 500 은 error_log 에 남긴다(검토 F1) · 꺼짐 404 는 남기지 않는다.
+export const GET = withErrorLog(
+  "/dev/listening-practice/preview/[...path]",
+  preview,
+  {
+    unlogged: isPracticeOffResponse,
+  },
+);
+export const HEAD = withErrorLog(
+  "/dev/listening-practice/preview/[...path]",
+  preview,
+  {
+    unlogged: isPracticeOffResponse,
+  },
+);

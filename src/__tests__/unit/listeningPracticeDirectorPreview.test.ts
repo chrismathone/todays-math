@@ -56,6 +56,9 @@ vi.mock("@/lib/auth", () => ({
       : Promise.resolve(session()),
 }));
 vi.mock("@/lib/audit", () => ({ recordAudit: audit }));
+// 운영 오류 기록(withErrorLog)은 학생 기록이 아니다 — 쓰기 검출(write)에서 떼어 따로 본다.
+const errorLogged = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/errorLog/record", () => ({ recordErrorLog: errorLogged }));
 vi.mock("@/lib/db", () => ({
   db: new Proxy(
     { $queryRawUnsafe: read },
