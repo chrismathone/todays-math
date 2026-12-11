@@ -136,13 +136,16 @@ CREATE INDEX IF NOT EXISTS english_listening_practice_exam_student_set_idx
 -- 학생 리포트(A4)의 선생님 한마디(교사 화면 갈래 teacher-ui.md §6.2 · 2026-12-11) — 학생 · 기간마다 한 글.
 -- 기간은 A4 를 연 기간 그대로(기본은 지난달). 학생을 볼 수 있는 교사가 같은 글을 보고, 숙제를 걸 수 있는 교사(test:write)가
 -- 쓴다(코드 — run · exam 처럼 학생 접근으로 가른다). 고칠 때는 판 번호를 맞춰야 한다(어긋나면 409). 빈 글은 지운 것.
--- 글은 400자까지(코드는 UTF-16 길이로 본다 — 이 CHECK 보다 엄하다). updated_by · branch_id 는 마지막으로 고친 교사 · 그때 지점.
+-- 글은 500자 · 줄바꿈 3(넷째 줄)까지 — 안전 상한이다(네 줄 폭은 화면이 막는다 · 코드는 UTF-16 길이로 본다 — 이 CHECK 보다 엄하다). updated_by · branch_id 는 마지막으로 고친 교사 · 그때 지점.
 CREATE TABLE IF NOT EXISTS english_listening_practice_report_note (
   id uuid PRIMARY KEY,
   student_id uuid NOT NULL REFERENCES student(id) ON DELETE RESTRICT,
   period_from date NOT NULL,
   period_to date NOT NULL,
-  note text NOT NULL CHECK (char_length(note) <= 400),
+  note text NOT NULL CHECK (
+    char_length(note) <= 500
+    AND array_length(regexp_split_to_array(note, E'\r\n|\r|\n'), 1) <= 4
+  ),
   revision integer NOT NULL DEFAULT 1 CHECK (revision >= 1),
   updated_by uuid NOT NULL REFERENCES "user"(id) ON DELETE RESTRICT,
   branch_id uuid NULL REFERENCES branch(id) ON DELETE RESTRICT,
