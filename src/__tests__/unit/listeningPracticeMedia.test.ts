@@ -8,6 +8,7 @@
  * 판이 오른 뒤: 판 · 실전은 연 판(`set_version`)의 채점 · 음원 · 구간 · 그림 — 저장소의 `version()` 으로 · 남이 연 옛 판은 404.
  * 교사 미리 듣기: 영어듣기 교사만 · 보이는 세트만(원본은 스위치) · 대본 · 해석 · 정답 · 음원(범위 요청) · 그림 · 실전 제한 없음.
  */
+import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -362,16 +363,17 @@ describe("실전 — 지금 문항 구간만 · 한 번", () => {
       original.set.items[2]!.choices[0] as { image: { key: string } }
     ).image.key;
     expect(
-      (await practice.image(session(S2), original.set.setId, stem, GET)).status,
+      (await practice.image(session(S2), original.set.setId, 1, stem, GET))
+        .status,
     ).toBe(200);
     await rejects(
-      practice.image(session(S2), original.set.setId, choice, GET),
+      practice.image(session(S2), original.set.setId, 1, choice, GET),
       409,
       "EXAM_OPEN",
     );
     // 실전이 없는 학생에게는 열려 있다
     expect(
-      (await practice.image(session(S1), original.set.setId, choice, GET))
+      (await practice.image(session(S1), original.set.setId, 1, choice, GET))
         .status,
     ).toBe(200);
 
@@ -435,7 +437,7 @@ describe("실전 — 지금 문항 구간만 · 한 번", () => {
       variant.set.items[2]!.choices[0] as { image: { key: string } }
     ).image.key;
     await rejects(
-      practice.image(session(S1), variant.set.setId, choice, GET),
+      practice.image(session(S1), variant.set.setId, 1, choice, GET),
       409,
       "EXAM_OPEN",
     );
@@ -457,7 +459,7 @@ describe("실전 — 지금 문항 구간만 · 한 번", () => {
       ).status,
     ).toBe(200);
     expect(
-      (await practice.image(session(S1), variant.set.setId, choice, GET))
+      (await practice.image(session(S1), variant.set.setId, 1, choice, GET))
         .status,
     ).toBe(200);
   });
@@ -485,6 +487,7 @@ describe("그림", () => {
     const response = await practice.image(
       session(S1),
       variant.set.setId,
+      1,
       key,
       GET,
     );
@@ -496,7 +499,7 @@ describe("그림", () => {
     const etag = response.headers.get("etag")!;
     expect(
       (
-        await practice.image(session(S1), variant.set.setId, key, {
+        await practice.image(session(S1), variant.set.setId, 1, key, {
           ...GET,
           ifNoneMatch: etag,
         })
@@ -506,6 +509,7 @@ describe("그림", () => {
       practice.image(
         session(S1),
         original.set.setId,
+        1,
         key, // 변형 세트의 열쇠
         GET,
       ),
@@ -517,12 +521,113 @@ describe("그림", () => {
       practice.image(
         session(S1),
         original.set.setId,
+        1,
         original.set.items[0]!.stemImage!.key,
         GET,
       ),
       404,
       "NOT_FOUND",
     );
+  });
+});
+
+describe("그림 — 내 줄 때 판 문서의 지문과 바이트를 견준다(세트 저장소 4차 4S3)", () => {
+  const key = () => variant.set.items[0]!.stemImage!.key;
+  const quiet = () => vi.spyOn(console, "error").mockImplementation(() => {});
+
+  it("싣기가 채운 판 문서의 지문 = 매체 지도의 지문 = 바이트의 지문", async () => {
+    const ref = variant.set.items[0]!.stemImage!;
+    expect(ref.sha256).toBe(variant.media.images[ref.key]!.sha256);
+    const body = await bytes(
+      await practice.previewImage(TEACHER, variant.set.setId, ref.key, GET),
+    );
+    expect(createHash("sha256").update(body).digest("hex")).toBe(ref.sha256);
+  });
+
+  it("바이트가 지문과 다르면(크기는 같게) 내주지 않는다 · 서버 기록에 한 줄", async () => {
+    const tampered = createPracticeMedia({
+      ...deps(),
+      readImage: async (sha256) => {
+        const found = await readPracticeImage(db, sha256);
+        if (!found) return null;
+        const bytes = Buffer.from(found.bytes);
+        bytes[bytes.length - 1] ^= 0xff;
+        return { ...found, bytes };
+      },
+    });
+    const log = quiet();
+    try {
+      await rejects(
+        tampered.image(session(S1), variant.set.setId, 1, key(), GET),
+        404,
+        "NOT_FOUND",
+      );
+      await rejects(
+        tampered.previewImage(TEACHER, variant.set.setId, key(), GET),
+        404,
+        "NOT_FOUND",
+      );
+      expect(log).toHaveBeenCalledTimes(2);
+      const line = log.mock.calls[0]!;
+      expect(line).toHaveLength(1);
+      expect(String(line[0])).not.toContain("\n");
+      expect(String(line[0])).toContain("[listening-practice]");
+      expect(String(line[0])).toContain(key());
+      expect(String(line[0])).toContain(variant.set.setId);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("판 문서의 지문이 매체 지도와 다르면 바이트를 읽기 전에 — 지문 ETag 로 물어도(304 아님) 내주지 않는다", async () => {
+    const split: StoredPracticeSet = {
+      ...variant,
+      set: {
+        ...variant.set,
+        items: variant.set.items.map((item, i) =>
+          i === 0
+            ? {
+                ...item,
+                stemImage: { ...item.stemImage!, sha256: "e".repeat(64) },
+              }
+            : item,
+        ),
+      },
+    };
+    const read = vi.fn(deps().readImage);
+    const off = createPracticeMedia({
+      ...deps(),
+      current: async (setId) =>
+        setId === variant.set.setId ? split : catalog.current(setId),
+      readImage: read,
+    });
+    const etag = `"${variant.media.images[key()]!.sha256}"`;
+    const log = quiet();
+    try {
+      for (const request of [GET, { ...GET, ifNoneMatch: etag }])
+        await rejects(
+          off.previewImage(TEACHER, variant.set.setId, key(), request),
+          404,
+          "NOT_FOUND",
+        );
+      expect(read).not.toHaveBeenCalled();
+      expect(log).toHaveBeenCalledTimes(2);
+      // 다른 열쇠(지문이 맞는 그림)는 그대로
+      const other = variant.set.items[2]!.choices[0]!;
+      expect(other.kind).toBe("image");
+      expect(
+        (
+          await off.previewImage(
+            TEACHER,
+            variant.set.setId,
+            other.kind === "image" ? other.image.key : "",
+            GET,
+          )
+        ).status,
+      ).toBe(200);
+    } finally {
+      log.mockRestore();
+    }
   });
 });
 
@@ -536,6 +641,7 @@ describe("주소", () => {
     handlePracticeMediaHttp(
       new Request(`http://x${url}`, { method }),
       url
+        .split("?")[0]!
         .slice("/api/english/learn/listening/practice/media/".length)
         .split("/")
         .map(decodeURIComponent),
@@ -559,6 +665,7 @@ describe("주소", () => {
           "GET",
           practiceMediaPaths.image(
             setId,
+            1,
             "listening-variant/middle2/2026-2/low/q01-stem.png",
           ),
         )
@@ -567,6 +674,7 @@ describe("주소", () => {
     expect(fake.image).toHaveBeenCalledWith(
       session(S1),
       setId,
+      1,
       "listening-variant/middle2/2026-2/low/q01-stem.png",
       expect.objectContaining({ method: "GET" }),
     );
@@ -581,8 +689,12 @@ describe("주소", () => {
       `sets/${setId}/audio/not-a-uuid`,
       `exams/${setId}/items/x/audio`,
       `exams/${setId}/items/100/audio`,
-      `sets/${setId}/images/a/../b.png`,
-      `sets/${setId}/images/q01.gif`,
+      `sets/${setId}/images/a/../b.png?v=1`,
+      `sets/${setId}/images/q01.gif?v=1`,
+      // 그림은 판을 싣는다(2차 2B1) — 없거나 꼴이 아니면 404
+      `sets/${setId}/images/q01.png`,
+      `sets/${setId}/images/q01.png?v=0`,
+      `sets/${setId}/images/q01.png?v=x`,
       `sets/${setId}`,
     ])
       expect(
@@ -798,6 +910,8 @@ describe("판이 오른 뒤 — 연 판의 채점 · 음원 · 구간 · 그림(
               ? {
                   ...it,
                   answer: 4,
+                  // 같은 열쇠의 다른 그림 — 크기도 바뀐다(2차 2B1)
+                  stemImage: { ...it.stemImage!, width: 50 },
                   sentences: it.sentences.map((x) => ({
                     ...x,
                     en: `Changed ${x.en}`,
@@ -886,14 +1000,61 @@ describe("판이 오른 뒤 — 연 판의 채점 · 음원 · 구간 · 그림(
       ),
     ).toBe(true);
 
-    // 그림 — 실전 중이면 그 실전의 판, 아니면 지금 판(옛 판을 연 학생은 옛 그림도)
-    const etag = async (studentId: string) =>
-      (await practice.image(session(studentId), setId, stem, GET)).headers.get(
-        "etag",
-      );
-    expect(await etag(S4)).toBe(`"${original.media.images[stem]!.sha256}"`);
-    expect(await etag(S1)).toBe(`"${second.media.images[stem]!.sha256}"`);
-    expect(await etag(S3)).toBe(`"${second.media.images[stem]!.sha256}"`);
+    // 그림 — 물은 판(?v=)으로(2차 2B1). 실전 중이면 그 실전의 판만, 아니면 지금 판 · 이 학생이 연 판만
+    const picture = (studentId: string, version: number) =>
+      practice.image(session(studentId), setId, version, stem, GET);
+    const etag = async (studentId: string, version: number) =>
+      (await picture(studentId, version)).headers.get("etag");
+    const v1 = `"${original.media.images[stem]!.sha256}"`;
+    const v2 = `"${second.media.images[stem]!.sha256}"`;
+    expect(await etag(S4, 1)).toBe(v1);
+    await rejects(picture(S4, 2), 409, "EXAM_OPEN");
+    expect(await etag(S1, 2)).toBe(v2);
+    await rejects(picture(S1, 1), 404, "NOT_FOUND");
+    // 1 판으로 연 판(S3)은 1 판 그림 — 그 판의 정답으로 채점하니까. 지금 판도 받는다 · 없는 판은 404
+    expect(await etag(S3, 1)).toBe(v1);
+    expect(await etag(S3, 2)).toBe(v2);
+    await rejects(picture(S3, 3), 404, "NOT_FOUND");
+    // 판 응답이 그림 주소의 판과 크기를 준다 — 1 판 그림의 PNG 가로(40)와 판 응답의 크기가 같다(2 판은 50)
+    const pngWidth = async (response: Response) =>
+      (await bytes(response)).readUInt32BE(16);
+    expect(run.setVersion).toBe(1);
+    expect(run.question!.stemImage!.width).toBe(40);
+    expect(await pngWidth(await picture(S3, run.setVersion))).toBe(40);
+    expect(await pngWidth(await picture(S3, 2))).toBe(50);
+    // 열린 실전을 다시 시작해도 그 실전의 판(2S3 — R19)
+    const again = await service.startExam(session(S4), setId);
+    expect([again.examId, again.setVersion]).toEqual([exam.examId, 1]);
+    expect(again.step!.items[0]!.stemImage!.width).toBe(40);
+
+    // 실전 중 회차 음원 — 대문자 setId 로 2 판 자산을 물어도 닫힌다(2S3 — R3)
+    await rejects(
+      practice.setAudio(session(S4), setId.toUpperCase(), audioId(second), GET),
+      409,
+      "EXAM_OPEN",
+    );
+    // 같은 음원 파일을 쓰는 다른 회차(중1 원본)로 실전 판(1 판)의 자산을 물어도 닫힌다 — 지금 판(2 판)과 대조하지 않는다(2S3 — R5)
+    await applyPracticeImportPlan(
+      await planPracticeSetFolder({
+        folder: writeOriginalFolder(root, { grade: "middle1" }).folder,
+        nationalImport: true,
+      }),
+      { ownerId: OWNER },
+      { db, audio: audioStore.audio },
+    );
+    const twin = (await catalog.summaries()).find(
+      (s) => s.grade === "middle1",
+    )!.setId;
+    expect(audioId((await catalog.current(twin))!)).toBe(audioId(original));
+    await rejects(
+      practice.setAudio(session(S4), twin, audioId(original), GET),
+      409,
+      "EXAM_OPEN",
+    );
+    expect(
+      (await practice.setAudio(session(S1), twin, audioId(original), GET))
+        .status,
+    ).toBe(200);
 
     // 원본 스위치를 끄면 판과 상관없이 없는 것
     originals = false;
@@ -907,6 +1068,16 @@ describe("판이 오른 뒤 — 연 판의 채점 · 음원 · 구간 · 그림(
       404,
       "NOT_FOUND",
     );
+    await rejects(picture(S3, 1), 404, "NOT_FOUND");
+
+    // 실전으로만 연 판도 «연 판»이다 — 실전이 끝난 뒤 S4 는 1 판의 그림 · 음원을 받는다(2S3 — R11)
+    originals = true;
+    tick(10 * 60_000);
+    expect(await etag(S4, 1)).toBe(v1);
+    expect(
+      (await practice.setAudio(session(S4), setId, audioId(original), GET))
+        .status,
+    ).toBe(200);
   });
 });
 
@@ -921,7 +1092,7 @@ describe("id 는 한 꼴로 견준다(검토 B1)", () => {
     ).image.key;
     await service.startExam(session(S1), setId);
     await rejects(
-      practice.image(session(S1), upper, choice, GET),
+      practice.image(session(S1), upper, 1, choice, GET),
       409,
       "EXAM_OPEN",
     );
@@ -940,18 +1111,19 @@ describe("id 는 한 꼴로 견준다(검토 B1)", () => {
       handlePracticeMediaHttp(
         new Request(`http://x${url}`),
         url
+          .split("?")[0]!
           .slice("/api/english/learn/listening/practice/media/".length)
           .split("/")
           .map(decodeURIComponent),
         session(S1),
         { media: practice, enabled: () => true },
       );
-    expect((await http(practiceMediaPaths.image(upper, choice))).status).toBe(
-      409,
-    );
-    expect((await http(practiceMediaPaths.image(setId, choice))).status).toBe(
-      409,
-    );
+    expect(
+      (await http(practiceMediaPaths.image(upper, 1, choice))).status,
+    ).toBe(409);
+    expect(
+      (await http(practiceMediaPaths.image(setId, 1, choice))).status,
+    ).toBe(409);
 
     // 같은 음원 파일을 쓰는 다른 세트(변형 mid) — 자산이 같다. 실전 중인 판의 자산이면 다른 세트로 물어도 닫힌다
     const mid = writeVariantFolder(root, "mid", {
@@ -1054,10 +1226,10 @@ describe("실전 걸음 — 한 담화 두 물음은 한 구간 · 한 번(고2 
     const choice = (three!.choices[0] as { image: { key: string } }).image.key;
     for (const key of [one!.stemImage!.key, two!.stemImage!.key])
       expect(
-        (await practice.image(session(S5), high.set.setId, key, GET)).status,
+        (await practice.image(session(S5), high.set.setId, 1, key, GET)).status,
       ).toBe(200);
     await rejects(
-      practice.image(session(S5), high.set.setId, choice, GET),
+      practice.image(session(S5), high.set.setId, 1, choice, GET),
       409,
       "EXAM_OPEN",
     );
@@ -1087,7 +1259,8 @@ describe("실전 걸음 — 한 담화 두 물음은 한 구간 · 한 번(고2 
     expect(next.status).toBe(200);
     expect(next.headers.get("etag")).toBe(etag(three!.itemId));
     expect(
-      (await practice.image(session(S5), high.set.setId, choice, GET)).status,
+      (await practice.image(session(S5), high.set.setId, 1, choice, GET))
+        .status,
     ).toBe(200);
     await rejects(
       practice.examAudio(session(S5), exam.examId, 2, GET),

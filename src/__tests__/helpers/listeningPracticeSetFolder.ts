@@ -6,7 +6,7 @@
  *  - 세트: 문항 셋(1 ~ 8초 · 10 ~ 17초 · 20 ~ 27초). 1번은 발문 그림, 3번은 그림 보기 다섯.
  */
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { crc32, deflateSync } from "node:zlib";
 import { LISTENING_SOURCE_APPROVAL_D166 } from "@/contracts/englishListeningSource.contract";
@@ -80,13 +80,15 @@ export interface SetSpec {
   firstStem?: string;
 }
 
+/** 문항 하나 — 문항 id 는 세트마다 다르다(`setKey` — 연습 서버는 문항 id 를 세트를 넘어 열쇠로 쓴다 · 싣기의 `ITEM_ID_COLLISION`) */
 const item = (
+  setKey: string,
   n: number,
   start: number,
   placeholder: string,
   extra: Partial<ListeningPracticeSet["items"][number]> = {},
 ): ListeningPracticeSet["items"][number] => ({
-  itemId: id(`item:${n}`),
+  itemId: id(`item:${setKey}:${n}`),
   number: n,
   type: "gist",
   stemKo: `${n}번 지어낸 발문`,
@@ -123,20 +125,21 @@ export function makeSet(spec: SetSpec): ListeningPracticeSet {
   const round = spec.round ?? 2;
   const kind = spec.kind ?? "original";
   const key = (name: string) => `${spec.imagePrefix}/${name}`;
+  const setKey = `set:${grade}:${year}:${round}:${kind}`;
   return {
-    setId: id(`set:${grade}:${year}:${round}:${kind}`),
+    setId: id(setKey),
     grade,
     year,
     round,
     kind,
     approval: { ...LISTENING_SOURCE_APPROVAL_D166 },
     items: [
-      item(1, 1_000, spec.placeholder, {
+      item(setKey, 1, 1_000, spec.placeholder, {
         stemKo: spec.firstStem ?? "1번 지어낸 발문",
         stemImage: { key: key("q01-stem.png"), width: 40, height: 20 },
       }),
-      item(2, 10_000, spec.placeholder),
-      item(3, 20_000, spec.placeholder, {
+      item(setKey, 2, 10_000, spec.placeholder),
+      item(setKey, 3, 20_000, spec.placeholder, {
         choices: [1, 2, 3, 4, 5].map((c) => ({
           kind: "image" as const,
           image: { key: key(`q03-choice${c}.png`), width: 16, height: 16 },
@@ -189,26 +192,43 @@ export function writeOriginalFolder(
     firstStem?: string;
     shade?: number;
     edit?: (set: ListeningPracticeSet) => ListeningPracticeSet;
+    /** 학년(기본 중2) — 2026-2 회차 */
+    grade?: ListeningPracticeSet["grade"];
+    /** 원본 다리처럼 `files`(싣는 바이트 전부의 지문 — 음원은 폴더 밖 원본 음원)를 쓴 표지 — 기본 참(3차 — 원본도 `files` 가 있어야 싣는다) */
+    stamp?: boolean;
   } = {},
 ) {
   const audio = options.audio ?? toneAudio(30);
+  const grade = options.grade ?? "middle2";
   const placeholder = originalAudioPlaceholder(
     createHash("sha256").update(audio).digest("hex"),
   );
   let set = makeSet({
+    grade,
     placeholder,
-    imagePrefix: "listening-original/middle2/2026-2",
+    imagePrefix: `listening-original/${grade}/2026-2`,
     firstStem: options.firstStem,
   });
   if (options.edit) set = options.edit(set);
-  const folder = path.join(root, "listening-original-sets", "중2", "2026-2");
-  const audioFolder = path.join(root, "listening-originals", "중2", "2026-2");
+  const folder = path.join(
+    root,
+    "listening-original-sets",
+    GRADE_FOLDER[grade],
+    "2026-2",
+  );
+  const audioFolder = path.join(
+    root,
+    "listening-originals",
+    GRADE_FOLDER[grade],
+    "2026-2",
+  );
   writeFolder(
     folder,
     set,
     setImages(set, options.shade),
     options.review === undefined ? 0 : options.review,
     options.pending ? "set.pending.json" : "set.json",
+    options.stamp === false ? null : audio,
   );
   mkdirSync(audioFolder, { recursive: true });
   writeFileSync(path.join(audioFolder, "audio.mp3"), audio);
@@ -216,8 +236,10 @@ export function writeOriginalFolder(
 }
 
 /**
- * 변형 세트 폴더 — `{root}/listening-variants/중2/2026-2/{low|mid|high}/` 에 set.json · review.json(검수 끝 표지) · audio.mp3 · images/.
- * 변형 음원은 원본과 견주므로(`listening-originals`) 그 폴더를 만들어 둔다. 기본 음원(29초 · ID3)은 원본 기본(30초)과 재생 표현이 다르다.
+ * 변형 세트 폴더 — `{root}/listening-variants/중2/2026-2/{low|mid|high}/` 에 set.json · review.json(검수 끝 표지 — 변형 도구처럼
+ * `setSha256` · `files`) · audio.mp3 · images/.
+ * 변형 음원은 그 회차의 원본 음원과 견주므로(2차 2F1) `listening-originals/중2/2026-2/audio.mp3` 가 없으면 원본 기본 음원(30초)을 둔다.
+ * 기본 변형 음원(29초 · ID3)은 원본 기본(30초)과 재생 표현이 다르다.
  */
 export function writeVariantFolder(
   root: string,
@@ -232,7 +254,10 @@ export function writeVariantFolder(
   } = {},
 ) {
   const audio = options.audio ?? toneAudio(29, { id3: true });
-  mkdirSync(path.join(root, "listening-originals"), { recursive: true });
+  const originalRound = path.join(root, "listening-originals", "중2", "2026-2");
+  mkdirSync(originalRound, { recursive: true });
+  if (!existsSync(path.join(originalRound, "audio.mp3")))
+    writeFileSync(path.join(originalRound, "audio.mp3"), toneAudio(30));
   let set = makeSet({
     kind: level,
     placeholder: id(`variant:${level}:audio`),
@@ -247,7 +272,7 @@ export function writeVariantFolder(
     options.images === false ? new Map() : setImages(set),
     options.review === undefined ? 0 : options.review,
     "set.json",
-    true,
+    audio,
   );
   writeFileSync(path.join(folder, "audio.mp3"), audio);
   return { folder, set, audio };
@@ -259,12 +284,17 @@ function writeFolder(
   images: Map<string, Buffer>,
   review: number | null,
   setFile = "set.json",
-  /** 변형 도구처럼 검수한 set.json 의 sha256(`setSha256`)을 표지에 적는다 */
-  stamp = false,
+  /**
+   * 변형 도구처럼 검수한 바이트를 표지에 적는다 — `setSha256`(옛 칸 · set.json) · `files`(2차 2F2 — set.json · 싣기가 읽는 음원 ·
+   * images/ 아래 파일). 값은 싣기가 읽을 음원(변형은 폴더의 audio.mp3 · 원본은 폴더 밖 원본 음원). null 이면 표지에 지문을 안 적는다
+   */
+  stamp: Buffer | null = null,
 ) {
   mkdirSync(path.join(folder, "images"), { recursive: true });
   const setBytes = Buffer.from(JSON.stringify(set, null, 2));
   writeFileSync(path.join(folder, setFile), setBytes);
+  const sha = (bytes: Uint8Array) =>
+    createHash("sha256").update(bytes).digest("hex");
   if (review !== null)
     writeFileSync(
       path.join(folder, "review.json"),
@@ -272,7 +302,17 @@ function writeFolder(
         review: Array.from({ length: review }, (_, i) => ({ number: i + 1 })),
         ...(stamp
           ? {
-              setSha256: createHash("sha256").update(setBytes).digest("hex"),
+              setSha256: sha(setBytes),
+              files: {
+                [setFile]: sha(setBytes),
+                "audio.mp3": sha(stamp),
+                ...Object.fromEntries(
+                  [...images].map(([name, bytes]) => [
+                    `images/${name}`,
+                    sha(bytes),
+                  ]),
+                ),
+              },
             }
           : {}),
       }),

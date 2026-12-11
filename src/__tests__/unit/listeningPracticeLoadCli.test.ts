@@ -12,9 +12,12 @@ import { writeVariantFolder } from "../helpers/listeningPracticeSetFolder";
 
 let root: string;
 let folder: string;
+let firstItemId: string;
 beforeAll(() => {
   root = mkdtempSync(path.join(tmpdir(), "practice-cli-"));
-  folder = writeVariantFolder(root, "low").folder;
+  const low = writeVariantFolder(root, "low");
+  folder = low.folder;
+  firstItemId = low.set.items[0]!.itemId;
 });
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
@@ -70,5 +73,40 @@ describe("싣기 CLI", () => {
     expect(noOwner.status).not.toBe(0);
     expect(noOwner.out).toContain("--apply 에는 --owner");
     expect(noOwner.out).not.toContain("■ 중2/2026-2/low");
+  }, 120_000);
+
+  it("같은 실행의 앞 폴더(다른 세트)와 문항 id 가 겹치면 계획에서 거절 — DB 없이도(연습 서버 6차 S22)", () => {
+    const mid = writeVariantFolder(root, "mid", {
+      edit: (set) => ({
+        ...set,
+        items: set.items.map((item, i) =>
+          i === 0 ? { ...item, itemId: firstItemId } : item,
+        ),
+      }),
+    }).folder;
+    const high = writeVariantFolder(root, "high").folder;
+    const plan = run([
+      "--set",
+      folder,
+      "--set",
+      mid,
+      "--set",
+      high,
+      "--set",
+      folder,
+    ]);
+    const blocks = (label: string) =>
+      plan.out
+        .split("■ ")
+        .filter((b) => b.startsWith(label))
+        .map((b) => b.split("계획만 세웠습니다")[0]!);
+    expect(blocks("중2/2026-2/mid")[0]).toContain("✗ ITEM_ID_COLLISION");
+    expect(blocks("중2/2026-2/mid")[0]).toContain("1번");
+    expect(blocks("중2/2026-2/high")[0]).not.toContain("✗");
+    // 같은 세트를 두 번 적어도 겹침이 아니다(앞뒤의 low)
+    expect(blocks("중2/2026-2/low")).toHaveLength(2);
+    for (const b of blocks("중2/2026-2/low")) expect(b).not.toContain("✗");
+    expect(plan.out).toContain("거절된 폴더 1개");
+    expect(plan.status).toBe(1);
   }, 120_000);
 });

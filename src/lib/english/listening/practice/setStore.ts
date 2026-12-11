@@ -271,12 +271,36 @@ export async function readPracticeSetState(
     : null;
 }
 
+/**
+ * 다른 세트의 판(옛 판까지 — 판은 지우지 않고, 연 판 · 실전이 옛 판의 문항 id 를 쥔다)이 쓰는 문항 id 가운데 `itemIds` 에 든 것 →
+ * 그 세트 id. 같은 세트(`setId`)의 판은 뺀다 — 새 판이 제 문항 id 를 그대로 쓰는 것은 겹침이 아니다.
+ * 연습 서버는 문항 id 를 세트를 넘어 열쇠로 쓴다(연습 서버 6차 검토 S22) — 싣기 계획(`checkPracticeItemIdCollisions`)과
+ * 판을 넣는 거래(`putPracticeSetVersion`)가 이것으로 막는다.
+ */
+export async function readPracticeItemIdOwners(
+  tx: PracticeSql,
+  setId: string,
+  itemIds: readonly string[],
+): Promise<Map<string, string>> {
+  if (!itemIds.length) return new Map();
+  const rows = await tx.query<{ item_id: string; set_id: string }>(
+    `SELECT DISTINCT i.value->>'itemId' AS item_id, v.set_id::text AS set_id
+     FROM english_listening_practice_set_version v
+     CROSS JOIN LATERAL jsonb_array_elements(v.document->'items') AS i(value)
+     WHERE v.set_id <> $1::uuid AND i.value->>'itemId' = ANY($2::text[])
+     ORDER BY 1, 2`,
+    [setId, [...itemIds]],
+  );
+  return new Map(rows.map((r) => [r.item_id, r.set_id]));
+}
+
 export type PracticeSetPutOutcome = "created" | "new_version" | "unchanged";
 
 /**
  * 세트 한 판을 넣는다(🔴 거래 안에서 부른다 — 지금 판 FK 는 거래 끝에 잰다).
  * 세트 줄이 없으면 만들고 첫 판, 있으면 지금 판의 지문과 견줘 같으면 그대로 · 다르면 판을 올린다.
- * 같은 setId 의 학년 · 해 · 회 · 난이도가 다르거나, 같은 회차 · 난이도에 다른 setId 가 있으면 409.
+ * 같은 setId 의 학년 · 해 · 회 · 난이도가 다르거나, 같은 회차 · 난이도에 다른 setId 가 있거나, 문항 id 가 다른 세트의 판과 겹치면 409
+ * (`ITEM_ID_COLLISION` — 판을 넣기 직전에 잰다. 표에 문항 id 의 유일 제약은 없다 — 싣기는 리드 한 사람이 차례로 돌린다).
  */
 export async function putPracticeSetVersion(
   tx: PracticeSql,
@@ -295,8 +319,19 @@ export async function putPracticeSetVersion(
   if (mismatch.length)
     throw new PracticeError(400, "VALIDATION_ERROR", mismatch[0]!);
   const origin = set.kind === "original" ? "original" : "variant";
-  const insertVersion = (version: number) =>
-    tx.query(
+  const insertVersion = async (version: number) => {
+    const taken = await readPracticeItemIdOwners(
+      tx,
+      set.setId,
+      set.items.map((item) => item.itemId),
+    );
+    if (taken.size)
+      throw new PracticeError(
+        409,
+        "ITEM_ID_COLLISION",
+        `문항 id 가 다른 세트와 겹칩니다: ${[...taken].map(([itemId, owner]) => `${itemId}(세트 ${owner})`).join(", ")}`,
+      );
+    return tx.query(
       `INSERT INTO english_listening_practice_set_version
          (set_id, version, document, approval, media, content_sha256, source, imported_at, imported_by)
        VALUES ($1::uuid, $2::int, $3::jsonb, $4::jsonb, $5::jsonb, $6::text, $7::jsonb, $8::timestamptz, $9::uuid)`,
@@ -312,6 +347,7 @@ export async function putPracticeSetVersion(
         input.importedBy,
       ],
     );
+  };
   let state = await readPracticeSetState(tx, set.setId, true);
   if (!state) {
     const inserted = await tx.query<{ id: string }>(

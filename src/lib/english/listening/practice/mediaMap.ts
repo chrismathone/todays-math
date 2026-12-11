@@ -8,7 +8,10 @@
  *  - `images`: 그림 열쇠 → 지문(sha256). 그림 바이트는 `english_listening_practice_image` 에 지문으로 한 번 둔다.
  */
 import { z } from "zod";
-import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
+import type {
+  ListeningPracticeImageRef,
+  ListeningPracticeSet,
+} from "@/contracts/listeningPractice.contract";
 import { MAX_DURATION_MS, parseMp3 } from "../media/mp3";
 
 const sha256 = z.string().regex(/^[a-f0-9]{64}$/);
@@ -78,7 +81,7 @@ export type PracticeSetMedia = z.infer<typeof practiceSetMediaSchema>;
 export function practiceImageRefs(set: Pick<ListeningPracticeSet, "items">) {
   const refs = new Map<
     string,
-    { key: string; width: number; height: number; itemId: string }
+    ListeningPracticeImageRef & { itemId: string }
   >();
   for (const item of set.items) {
     const images = [
@@ -92,6 +95,25 @@ export function practiceImageRefs(set: Pick<ListeningPracticeSet, "items">) {
   return [...refs.values()];
 }
 
+/**
+ * 판 문서가 이 열쇠의 그림 참조에 적은 지문 전부 — 열쇠가 두 자리 이상에 놓이면 자리마다(겹친 열쇠의 뒤 자리도 본다).
+ * 지문이 없는 참조(지문을 채우기 전에 실린 판)는 뺀다. 다시 판정은 이 값을 믿고, 그림 길은 매체 지도의 지문으로 바이트를 찾는다 —
+ * 둘이 하나여야 학생이 본 그림과 다시 판정이 믿는 그림이 같다(세트 저장소 4차 4S3).
+ */
+export function practiceImageSha256s(
+  set: Pick<ListeningPracticeSet, "items">,
+  key: string,
+): string[] {
+  return set.items.flatMap((item) =>
+    [
+      ...(item.stemImage ? [item.stemImage] : []),
+      ...item.choices.flatMap((c) => (c.kind === "image" ? [c.image] : [])),
+    ].flatMap((ref) =>
+      ref.key === key && ref.sha256 !== undefined ? [ref.sha256] : [],
+    ),
+  );
+}
+
 /** 한 문항이 화면에 그리는 그림 열쇠(실전 중 «지금 문항»의 그림만 내 줄 때) */
 export function practiceItemImageKeys(
   item: ListeningPracticeSet["items"][number],
@@ -103,7 +125,8 @@ export function practiceItemImageKeys(
 }
 
 /**
- * 세트 문서가 매체 지도와 맞는가 — 모든 문항 음원이 지도의 자산이고, 실전 구간이 있고, 모든 그림 열쇠가 지도에 있다.
+ * 세트 문서가 매체 지도와 맞는가 — 모든 문항 음원이 지도의 자산이고, 실전 구간이 있고, 모든 그림 열쇠가 지도에 있고 크기 ·
+ * 지문(판 문서가 적었으면 — 4차 4S3)이 같다. 쓸 때(`putPracticeSetVersion`)와 읽을 때(`parseVersion`) 둘 다 거른다.
  * 맞지 않는 까닭을 글로 돌려준다(빈 배열이면 맞다).
  */
 export function practiceMediaMismatches(
@@ -124,6 +147,10 @@ export function practiceMediaMismatches(
     if (!image) out.push(`그림 ${ref.key} 가 매체 지도에 없습니다.`);
     else if (image.width !== ref.width || image.height !== ref.height)
       out.push(`그림 ${ref.key} 의 크기가 다릅니다.`);
+    else if (
+      practiceImageSha256s(set, ref.key).some((sha) => sha !== image.sha256)
+    )
+      out.push(`그림 ${ref.key} 의 지문이 매체 지도와 다릅니다.`);
   }
   if (Object.keys(media.clips).length !== set.items.length)
     out.push("실전 구간 수가 문항 수와 다릅니다.");
@@ -197,6 +224,39 @@ export function practiceClipRanges(
       frames: last - first,
     };
   });
+}
+
+/**
+ * 회차 음원이 가변 비트율(VBR)이면 그 까닭, 고정 비트율(CBR)이면 null.
+ * 혼자 연습은 회차 음원 전체 안을 `currentTime` 으로 옮겨 문장 구간을 튼다 — VBR 이면 브라우저(Safari 등)가 시각을 바이트로
+ * 어림하다 문장 경계가 어긋난다(학생 화면 검토 S4). 그래서 싣기가 거절한다(`AUDIO_VBR`).
+ * - 첫 프레임의 머리 표지가 `Xing`(LAME 의 VBR 표지) 또는 `VBRI` 면 VBR. `Info`(CBR 표지)는 CBR.
+ * - 소리 프레임(머리 프레임을 뺀)의 비트율이 둘 이상이면 VBR(머리 없는 VBR).
+ * 프레임 읽기는 `parseMp3` 그대로 — 같은 꼴 · 같은 표본률의 프레임만 받는다(아니면 던진다).
+ */
+export function practiceVariableBitrate(original: Buffer): string | null {
+  const parsed = parseMp3(original, MAX_DURATION_MS);
+  const first = parsed.frames[0]!;
+  const a = first[1]!;
+  const mpeg1 = ((a >> 3) & 3) === 3;
+  const mono = first[3]! >> 6 === 3;
+  const side = mpeg1 ? (mono ? 17 : 32) : mono ? 9 : 17;
+  // 표지는 «머리 4 + 곁 정보» 자리 — CRC 가 있어도 LAME · ffmpeg 는 그 자리에 쓴다(세트 저장소 3차 3S1).
+  // CRC 뒤(6 + 곁 정보)에 둔 꼴도 받는다(공용 `parseMp3` 가 그 자리를 읽는다)
+  const at = [4 + side, ...(a & 1 ? [] : [6 + side])];
+  const marker =
+    at
+      .map((n) => first.subarray(n, n + 4).toString("latin1"))
+      .find((m) => m === "Xing" || m === "Info") ?? null;
+  const vbri = first.subarray(36, 40).toString("latin1") === "VBRI";
+  const sound = marker || vbri ? parsed.frames.slice(1) : parsed.frames;
+  const rates = new Set(sound.map((frame) => frame[2]! >> 4)).size;
+  // 머리 표지가 VBR 이면 비트율 수를 같이 적는다 — «CBR 인데 Xing 표지»(옛 인코더)를 사람이 가린다
+  if (marker === "Xing")
+    return `첫 프레임이 Xing 머리(VBR 표지)입니다(소리 프레임 비트율 ${rates}가지)`;
+  if (vbri)
+    return `첫 프레임이 VBRI 머리(VBR 표지)입니다(소리 프레임 비트율 ${rates}가지)`;
+  return rates > 1 ? `소리 프레임의 비트율이 ${rates}가지입니다` : null;
 }
 
 /** PNG 머리(IHDR)의 가로 · 세로. PNG 가 아니면 null */

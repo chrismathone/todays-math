@@ -286,10 +286,17 @@ export async function studentHomeworkRuns(
   from: string,
   to: string,
 ): Promise<
-  { id: string; item_id: string; homework_date: string; phase: string }[]
+  {
+    id: string;
+    item_id: string;
+    homework_date: string;
+    phase: string;
+    set_version: number;
+  }[]
 > {
   return tx.query(
-    `SELECT r.id::text AS id, r.item_id::text AS item_id, ${DAY("r.homework_date")} AS homework_date, r.phase
+    `SELECT r.id::text AS id, r.item_id::text AS item_id, ${DAY("r.homework_date")} AS homework_date, r.phase,
+       r.set_version
      FROM english_listening_practice_run r
      WHERE r.homework_id = $1::uuid AND r.student_id = $2::uuid
        AND r.homework_date BETWEEN $3::date AND $4::date`,
