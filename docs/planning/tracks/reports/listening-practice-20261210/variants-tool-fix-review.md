@@ -1,5 +1,7 @@
 # 변형본 도구 고침 — 다른 에이전트 검토 2차 (D-166)
 
+> **5차(2026-12-11 · 가지 `listen-store-rev`)는 §9** — `d7d3b5543`(작성자 §12). **B0 · F0 · S1** · 4차 지적 닫힘 · 변이 9 모두 잡힘 · 맡긴 목록 474줄 지문 그대로 · 문장 머리 «May is …» 는 못 잡음(지금 원고 0).
+>
 > **4차(2026-12-11 · 가지 `listen-store-rev`)는 §8** — `22a923224`(작성자 §11). **B0 · F1 · S4** · 3차 지적 여덟은 닫힘 · 리드 결정(«이름 → 흔한 낱말»은 사람 청취로) 받아들임 · 2MB 상수를 합칠 때 넣을 줄은 §8.5.
 >
 > **3차(2026-12-11 · 가지 `listen-store-rev`)는 §7** — `398079db1` · `e677e2773` · `e2685ae1e` · `f2974e9e2`. **B0 · F3 · S5** · 2차 지적은 닫힘 · 그림 길 손 한 판 통과 · 변이 26(생존 4).
@@ -675,3 +677,98 @@
 - NGSL 낱말 확인: `wordlists/ngsl-1.2-lemmatized-research.csv` 를 `grep` 으로 읽기만 했다.
 - 변이: 스크래치 `mut4.py`. 두 시험 파일만 돌렸다(`--maxWorkers=2`).
 - 상수 합침 확인: 세 파일을 임시로 바꾸고 시험 다섯 파일 · `attach-images --all`(빈 임시 자리) · ESLint 를 돌린 뒤 `git checkout` 으로 되돌렸다.
+
+## 9. 5차 — `d7d3b5543` (2026-12-11)
+
+- 대상: `chrismathone/listen-var-fix` `d7d3b5543`(작성자 `variants-tool-fix.md` §12 — 4F1 · 4S1 ~ 4S4 반영)이다. 이 가지에 `ecb094a15` 로 합쳐 읽었다(충돌 0).
+- 유료 호출 0 · 키 0. 데이터 폴더는 **읽기만** 했다. 쓰는 명령은 하나도 안 돌렸다.
+- 시험: 관련 두 파일만 `--maxWorkers=2` 로 돌렸다. **168/168** 통과.
+- 이 절에도 원 대본 · 문항 글은 없다. 탐침 문장은 내가 지은 것이다.
+
+### 9.0 한 줄
+
+**B0 · F0 · S1.**
+
+- 4F1 · 4S1 ~ 4S4 는 **닫혔다.** 새 코드에 넣은 내 변이 9개는 **다 잡혔다.**
+- 리드가 물은 셋의 답은 이렇다.
+  - **문장 머리 «May»** — «May 3rd …» 처럼 수가 따르면 달로 잡는다. 수 없이 달로 시작하는 문장(«May is …» · «Okay. March is …» · «"May is fine," …»)은 **못 잡는다**(5S1). 지금 72판 원고에는 그런 자리가 **0** 이다. 문장 머리 May 는 «May I» 8 과 «May + 수» 1 뿐이다.
+  - **호칭** — Mr ≈ Mister · Mrs ≈ Missus · Miss ≈ Ms 는 표기 차이(`title`)다. Mr → Mrs · Miss → Mrs 는 흠이다. 맞다.
+  - **그림 목록 · 지문** — `record-image.ts` · `lib/images.ts` · `lib/source.ts` · `synthesize.ts` 는 `22a923224` 와 **바이트까지 같다.** `attach-images.ts` 는 주석만 바뀌었다. 데이터의 `_shared/맡긴-목록-1211.json`(474줄 · 모두 `missing` · `listedAt` 하나)을 지금 코드로 다시 견줬다. 설명 지문 474/474 · 원고 지문 474/474 가 지금 원고와 같다. 리드가 오늘 붙여도 목록 꼴 때문에 막힐 것은 없다.
+    - 견준 그때 그 474칸의 `file` 자리에는 아직 그림이 없었다. 그래서 «적힐 것 · 거절될 것»은 세지 못했다.
+
+### 9.1 4차 지적은 닫혔나
+
+| 지적 | 고친 자리 | 내가 본 것 | 판정 |
+|---|---|---|---|
+| 4F1 NGSL 낱말인 달 · 호칭 | `transcriptCheck.ts` `meaningFlags` · `AMBIGUOUS_FIXED` · `isCritical(token, at)` · `spellingKindOfWord` | 탐침(실제 NGSL)은 아래 표. «in May» → «March» · «Is it May or June?» · «From May-June» · «a dozen» → «cousin» · «Thank you, Miss Kim.» → «Mrs.» · «Excuse me, Miss.» → «Mrs.» 는 `criticalMisses` 다. «May I help you?» → «Can I» · «Yes, May I» · «I miss you» → «kiss» · «They march» → «marched» 는 바뀜일 뿐 흠이 아니다. 데이터 정렬: 72판 원고 모든 줄에서 정규식 자리 수와 낱말(`werSegments`) 수가 May · March · Miss 셋 다 **줄마다 같다**(어긋남 0). 그래서 `meaningFlags` 의 차례 맞추기는 지금 원고에서 틀리지 않는다. 뜻 자리 May 33 · March 13 은 작성자 셈과 같다. | **닫힘**(남은 것 5S1) |
+| 4S1 전사 쪽 수 쪼개기 | `hypSegment` | «45» ↔ «4, 5» → `criticalMisses` 1. «4721» ↔ «47 21» 은 그대로 같다. 이름 둘을 붙이는 갈래(`i++`)도 한 낱말에 한 번만 적어 차례가 맞다. | **닫힘** |
+| 4S2 받기 · 세 판 신선도 | `review.ts` `metricsStale` · `review-set.ts` `acceptMetrics`(inputs 적기) | 표지와 받기가 한 함수를 쓴다. 세 판의 원고 · 차례표를 다 견주고, 받은 줄에 `inputs` 가 남는다. 그림 붙이기는 원고 · 차례표를 안 바꾸니 오늘 흐름에서 새 «대기»는 나지 않는다. | **닫힘** |
+| 4S3 이름 열쇠 · `.orig` | 시험 · 주석 | 작성자 시험이 있다. 주석은 «처음 줄인 원본이 남는다». | **닫힘** |
+| 4S4 보고서 한 줄 | `variants-tool-fix.md` §11.1 | 고쳐졌다. | **닫힘** |
+
+탐침(지은 문장 · `lineErrors` + `criticalNames` + 실제 NGSL)
+
+| 원고 | 들은 것 | 결과 |
+|---|---|---|
+| May 3rd is the day. | March 3rd … | 흠(`may→march`) |
+| **May is my favorite month.** | March is … | **바뀜 1 · 흠 0**(5S1) |
+| **March is cold here.** | May is … | **바뀜 1 · 흠 0**(5S1) |
+| **Okay. May is better.** | Okay. March … | **바뀜 1 · 흠 0**(5S1) |
+| **It's in May I think.** | … March I think. | **바뀜 1 · 흠 0**(5S1 — 문장 가운데인데 조동사로 봄) |
+| We leave in May, I think. | … March, I think. | 흠 |
+| May's weather is nice. | March's … | 바뀜 1 · 흠 0(소유격은 정규식이 뺀다 — 드물다) |
+| Mr. Kim | Mister Kim | 표기 차이 `title` |
+| Mrs. Kim | Missus Kim | 표기 차이 `title` |
+| Miss Kim | Ms. Kim | 표기 차이 `title` |
+| Mr. Kim / Miss Kim | Mrs. Kim | 흠 |
+
+### 9.2 5S1 — 수가 따르지 않는 문장 머리의 달 · 문장 가운데 «May I …»
+
+- 자리: `meaningFlags`.
+  - 문장 첫 자리이면 May · March 는 바로 뒤가 수일 때만 뜻 낱말이다(Miss 는 뒤가 대문자일 때만).
+  - 조동사 예외(`May` + 대명사)는 **자리와 상관없이** 먹는다.
+- 그래서 두 꼴을 놓친다.
+  - ① 수 없이 달로 시작하는 문장: «May is …» · «March was …» · 인용 첫머리 · 마침표 뒤.
+  - ② 문장 가운데의 달 뒤에 대명사가 오는 꼴: «in May I think» · «until May we …». 쉼표가 있으면 «, I» 라 잡힌다.
+  - Miss 도 문장 첫 부름말(«Miss, can I …»)은 못 잡는다.
+- **지금 데이터는 0 이다.** 72판 원고의 대문자 May · March 는 다음뿐이다.
+  - 문장 머리 «May I» 8 · «May + 수» 1
+  - 문장 가운데 «May + 대명사» 0
+  - 대문자 Miss 0
+- 그래서 오늘은 아무것도 놓치지 않는다. 다시 쓰거나 새 회차를 만들 때 이 길을 탄다.
+- 기대(작게)
+  - 조동사 예외는 **문장 첫 자리이거나 쉼표 뒤**일 때만 먹인다. 문장 가운데 «in May I» 는 달이다.
+  - 문장 첫 자리의 May 는 «뒤가 대명사가 아니면 달»로 본다(«May is …» 는 달 · «May I …» 는 조동사).
+  - 문장 첫 자리의 March 는 늘 달로 본다. 명령형 «March!» 는 듣기 원고에 거의 없다.
+  - 문장 첫 자리의 Miss 는 뒤가 대문자 · 쉼표 · 문장 끝이면 호칭이다.
+  - 시험 넷을 더한다: «May is …» · «March is …» · «in May I think» · «Miss, can I …».
+
+### 9.3 변이 9개 — 9 잡힘
+
+하나씩 넣고 두 시험 파일을 돌린 뒤 `git checkout` 으로 되돌렸다. 끝에 `git status` 는 깨끗하다.
+
+| 변이 | 결과 |
+|---|---|
+| X1 조동사 예외 끔 | 잡힘 |
+| X2 문장 첫 자리 + 수 예외 끔 | 잡힘 |
+| X3 대문자 검사 끔(동사 march · miss 도 뜻 낱말) | 잡힘 |
+| X4 Miss 문장 첫 자리 + 이름 예외 끔 | 잡힘 |
+| X5 전사 쪽 «같은 토막» 검사 끔(4S1) | 잡힘 |
+| X6 `isCritical` 의 뜻 낱말 끔 | 잡힘 |
+| X7 호칭 무리(miss · mister · missus)를 `title` 갈래로 안 봄 | 잡힘 |
+| X8 세 판 신선도를 이 판만 | 잡힘 |
+| X9 받은 줄 장부에 `inputs` 안 적음 | 잡힘 |
+
+### 9.4 리드에게
+
+1. 오늘 그림 붙이기(맡긴-목록-1211.json → `record-image --from` → `attach-images` → `review-set --write`)는 그대로 하면 된다. 목록 꼴 · 지문 · 붙이기 규칙은 `22a923224` 와 같다. 맡긴 목록 474줄은 지금 원고와 지문이 다 맞는다.
+2. 5S1 은 지금 원고에 해당하는 자리가 0 이다. 다음 손질 때 같이 하면 된다.
+3. 2MB 상수는 작성자 §12.4 가 §8.5 의 일곱 줄을 옮겨 적었다. 합칠 때 그대로 쓴다.
+
+### 9.5 방법
+
+- 탐침: `lineErrors` · `criticalNames` · `meaningFlags` · `werSegments` 와 실제 NGSL 을 부르는 임시 시험 파일을 썼고, 돌린 뒤 지웠다.
+  - 지은 문장 24개를 넣었다.
+  - 72판 `source.json` 은 읽기만 했다: 줄마다 정규식 자리 수와 낱말 수 대조 · 뜻 자리 셈 · 문장 머리 꼴 셈.
+- 맡긴 목록 대조: `_shared/맡긴-목록-1211.json` 의 줄마다 `imageBriefs` · `sourceFileSha256` · `listRowRefusal` 을 불러 읽기만 했다.
+- 변이: 스크래치 `mut5.py`. 두 시험 파일만 돌렸다(`--maxWorkers=2`).
