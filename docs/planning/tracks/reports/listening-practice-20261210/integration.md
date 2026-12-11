@@ -250,3 +250,12 @@
   - `devLauncherRegistry.test.ts` 는 고치기 전에 빨갰다(두 주소). 고친 뒤 11/11 이다.
   - `listen-ui-s` 의 새 커밋(«단계 바로 가기»)은 검토 중이라 아직 합치지 않았다.
 - 시험: 관련 67파일 **1,214개 통과**(`--maxWorkers=2`) · `devLauncherRegistry` 11/11 · `npm run type-check` 0 · `npm run lint:affordance` 0 · 바꾼 파일 ESLint 0.
+
+## 7. 기출 세트 가지 병합(`listen-core-rev2` — D-166 2단계 · 2026-12-11)
+
+- 먼저 main(`45265e8b8`)에 빨리 감기로 맞춘 뒤 `chrismathone/listen-core-rev2`(listen-core 전체 + 7·8·9차 검토 · 9차 B0 F0)를 합쳤다. 들어온 파일 32개 — 원본 다리 · 문제지 · 소리 · 가장자리 · 옮기기 · 검수 파일 · 전사 고침(`src/lib/english/listening/original*.ts` · `asrRepair.ts`) · 스크립트 · 시험 8 · 보고서.
+- 충돌 1:
+  - `docs/planning/tracks/reports/listening-practice-20261210/variants-tool-fix-review.md` — **통합(HEAD) 쪽.** 통합 쪽이 2차 본문 그대로에 3 ~ 5차(§7 ~ §9)와 머리 요약을 더한 상위 집합이다(가지 쪽은 2차까지만 — 줄 비교로 빠지는 줄 0 확인).
+- 통합 쪽(스위치 · `withErrorLog` · 신호 · 변형 도구 · 학생 화면)은 이 병합에서 고친 줄이 없다 — 가지가 건드린 코드 파일은 `common.mts` · `sentenceAlign.ts`(자동 병합)와 새 파일뿐이다.
+- 🔴 원본 글 검사: 원본 폴더의 대본 · 문제지 PDF 48개를 글로 뽑아 영어 대본 문장(6낱말 이상) 3,401개와 한국어 발문 215개를 표본이 아니라 전부 대어 봤다. 대상은 `main^1`(`45265e8b8^1`)에서 이 병합까지 바뀐 파일 301개. 대본 문장 **0건**. 발문 일치 2건은 회차 32곳 · 8곳에 똑같이 나오는 유형 지시문(«다음 그림의 상황에 가장 적절한 대화를 고르시오.» · «대화를 듣고, 두 사람이 하는 말의 주제로 가장 적절한 것을 고르시오.»)이라 원본 고유 글이 아니다 — 그대로 둔다. 이진 · `set.json` 파일은 들어오지 않았다(세트는 저장소 밖 `listening-original-sets/` 로 짓는다).
+- 원본 등록 스위치: 가지는 라우트를 더하지 않았다. 원본을 싣는 길은 기존 `setImport.ts` 하나이고 `ENGLISH_LISTENING_NATIONAL_IMPORT` 가 `on` 이 아니면 계획부터 `NATIONAL_IMPORT_OFF` 로 거절한다 · `setStore` 는 원본을 안 보인다. 꺼진 채 운영에 올라가도 열리는 길이 없다.
