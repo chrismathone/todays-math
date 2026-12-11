@@ -15,11 +15,19 @@
  *
  * 문항 첫 낱말 시각이 쉼 없는 소리 안이면 전사 시각이 제 소리에서 어긋났을 수 있다(4차 검토 4F1 — 24회차 46문항). 파형(쉼)으로
  * 첫 소리를 정하는 꼴이 둘이다(`headOnset`).
- *  - **A꼴(«prompt»)** — 첫 낱말이 앞 한국어 안내 덩이 **끝**에 길게 찍혔다. 그 덩이 뒤 쉼 다음의 짧은 소리가 실제 첫 낱말이다.
+ *  - **A꼴(«prompt»)** — 첫 낱말이 앞 한국어 안내 덩이(또는 안내 뒤 작은 다른 소리 — 5차 검토 5S4) **끝**에 길게 찍혔다. 그 덩이 뒤 쉼 다음의 짧은 소리가 실제 첫 낱말이다.
  *    → 시작을 그 쉼 안으로 옮긴다(첫 문장이 그 짧은 소리 앞에서 끝나면 끝도 다음 문장 시작까지). 문항 음원 시작도 따라간다(다리).
  *  - **B꼴(«late»)** — 쉼 뒤 짧은 덩이(0.9초 아래)가 첫 낱말인데 전사가 덩이 뒤쪽에 늦게 찍었다. → 시작을 덩이 머리 앞 여유까지
  *    **당긴다**(이 꼴만 늘린다 — 앞 쉼 시작 · 앞 전사 낱말 끝까지만).
  * 어느 꼴도 아니면 전처럼 낱말 시각에서 끊고, 다리가 «시작이 쉼 없는 소리 안»을 확인 목록에 낸다.
+ *
+ * 쉼 안에서 고른 첫 소리가 틀린 것은 시작이 쉼 안이라 위 가드가 못 본다(5차 검토). 그래서 가드 둘을 더한다.
+ *  - B꼴인데 그 덩이 뒤 쉼이 0.8초 넘는다(`gapMs` — 안내 마지막 마디를 첫 낱말로 고른 것일 수 있다 · 5S3).
+ *  - 첫 소리 덩이에 전사 낱말이 하나 이하이고 그 뒤 0.8초 넘는 쉼 너머에 같은 문장의 끝 낱말이 있다(`headGapFlag` — 첫 낱말이
+ *    안내 마지막 마디 **앞 쉼**에 찍혀 «쉼 끝 = 첫 소리»가 안내 마디를 잡은 꼴 · 5F1).
+ *
+ * 문항 **안** 문장 경계도 B꼴과 같은 까닭으로 낱말 첫소리를 먹는다(5차 검토 5F2 — 24회차 101곳). 맞춤 경계(«첫 낱말 − 0.25초»)가
+ * 늦게 찍힌 첫 낱말 때문에 소리 덩이 안에 떨어진 것이다 → 덩이 머리 앞 여유(쉼 안)로 당긴다(`innerStart` — 앞 문장 끝도 같이).
  *
  * 🔴 순수 함수다 — 음원을 읽지 않는다. 문항 음원 구간(듣기 단계에서 통째로 트는 것)은 이것으로 바꾸지 않는다(다리가 그대로 둔다).
  */
@@ -56,6 +64,13 @@ export const HEAD_PROMPT_GAP_MS = 500;
 export const HEAD_PROMPT_REACH_MS = 3_000;
 /** B꼴 — 쉼 뒤 이보다 짧은 덩이는 한 낱말 소리다(24회차 B꼴 0.53 ~ 0.88초 · 대화 덩이는 1초를 넘는다). */
 export const HEAD_LATE_CHUNK_MS = 900;
+/**
+ * 머리 가드의 쉼 — 첫 소리 덩이 뒤 쉼이 이보다 길면 그 덩이가 안내 마지막 마디일 수 있다(5차 검토 5F1 · 5S3). 24회차에서 첫 낱말이
+ * 쉼 안에 찍힌 문항 333 의 안내 → 대화 쉼은 0.41 ~ 2.60초(94% 가 0.8초 넘음) · B 덩이 뒤 쉼은 0.24 ~ 0.77초다.
+ */
+export const HEAD_GAP_GUARD_MS = 800;
+/** 문항 안 경계 — 늦게 찍힌 첫 낱말이 덩이 머리에서 이만큼 안일 때만 당긴다(24회차 0.09 ~ 0.74초 · 5차 검토 5F2). */
+export const INNER_LATE_REACH_MS = 1_000;
 
 const quietAt = (ms: number, quiet: readonly QuietSpan[]) =>
   quiet.find((q) => q.startMs <= ms && ms <= q.endMs);
@@ -92,6 +107,8 @@ export interface HeadOnset {
   /** A꼴 — 첫 소리(짧은 덩이)의 끝과, 그 뒤 쉼 안의 뒤 여유 끝. */
   headEndMs?: number;
   headTailMs?: number;
+  /** B꼴 — 그 짧은 덩이 뒤 쉼의 길이(머리 가드 — 5차 검토 5S3). */
+  gapMs?: number;
 }
 export interface AsrTime {
   startMs: number;
@@ -144,7 +161,12 @@ export function headOnset(
     after.startMs - before.endMs < HEAD_LATE_CHUNK_MS &&
     !(words ?? []).some((w) => w.endMs > before.endMs && w.startMs < wordMs)
   )
-    return { soundMs: before.endMs, quietFromMs: before.startMs, kind: "late" };
+    return {
+      soundMs: before.endMs,
+      quietFromMs: before.startMs,
+      kind: "late",
+      gapMs: after.endMs - after.startMs,
+    };
   return { ...base, kind: "none" };
 }
 
@@ -172,6 +194,8 @@ export interface EdgeStart {
   kind: HeadKind;
   /** A꼴 — 다음 문장 시작도 옮겼을 때 그 새 시작(= 이 문장의 새 끝). */
   nextStartMs?: number;
+  /** B꼴 — 첫 소리 덩이 뒤 쉼의 길이(`HeadOnset.gapMs`). */
+  gapMs?: number;
 }
 
 /**
@@ -238,8 +262,8 @@ export function edgeStart(
       ),
     );
   }
-  if (head.kind === "late" && head.quietFromMs !== null)
-    return fits(
+  if (head.kind === "late" && head.quietFromMs !== null) {
+    const late = fits(
       Math.max(
         head.soundMs - EDGE_LEAD_MS,
         head.quietFromMs,
@@ -247,6 +271,8 @@ export function edgeStart(
       ),
       span.endMs,
     );
+    return head.gapMs === undefined ? late : { ...late, gapMs: head.gapMs };
+  }
   const want =
     head.quietFromMs === null
       ? Math.min(
@@ -258,6 +284,75 @@ export function edgeStart(
         )
       : Math.max(head.soundMs - EDGE_LEAD_MS, head.quietFromMs);
   return fits(Math.max(span.startMs, want), span.endMs);
+}
+
+/**
+ * 문항 **안** 문장(둘째부터)의 새 시작 — 맞춤 경계가 소리 덩이 안에 떨어졌고 그 문장 첫 낱말이 같은 덩이에 늦게 찍혔으면(덩이 머리에서
+ * `INNER_LATE_REACH_MS` 안) 덩이 머리가 그 문장 첫 소리다(5차 검토 5F2 · 4F1 B꼴의 문항 안 판). 시작을 덩이 머리 앞 여유까지
+ * 당긴다 — 앞 쉼 시작 · 앞 전사 낱말 끝(`words` 가운데 첫 낱말 앞에서 시작한 것) · `floorMs`(앞 문장이 최소 길이를 지키는 자리)까지만.
+ * 덩이 머리 ~ 첫 낱말에 걸친 다른 전사 낱말이 있으면(그 낱말이 덩이 머리의 소리 — 앞 문장) · 경계가 쉼 안이면 · 전사 낱말을 모르면
+ * `null`. 당긴 자리는 쉼 안이라 앞 문장 끝을 거기까지 당겨도 앞 문장은 잃는 소리가 없다(다리가 한다).
+ */
+export function innerStart(
+  span: { startMs: number; endMs: number; firstWordMs: number },
+  quiet: readonly QuietSpan[],
+  options: { words?: readonly AsrTime[]; floorMs?: number } = {},
+): number | null {
+  const words = options.words;
+  if (!words || inQuiet(span.startMs, quiet)) return null;
+  const before = quiet.filter((q) => q.endMs <= span.startMs).at(-1);
+  const after = quiet.find((q) => q.startMs > span.startMs);
+  if (!before) return null;
+  const f = span.firstWordMs;
+  if (
+    f < before.endMs ||
+    f >= (after?.startMs ?? Infinity) ||
+    f - before.endMs > INNER_LATE_REACH_MS
+  )
+    return null;
+  if (words.some((w) => w.endMs > before.endMs && w.startMs < f)) return null;
+  const outside = words.filter((w) => w.startMs < f).map((w) => w.endMs);
+  const startMs = Math.max(
+    before.endMs - EDGE_LEAD_MS,
+    before.startMs,
+    outside.length ? Math.max(...outside) : -Infinity,
+    options.floorMs ?? -Infinity,
+  );
+  return startMs < span.startMs &&
+    span.endMs - startMs >= LISTENING_MIN_SENTENCE_MS
+    ? startMs
+    : null;
+}
+
+/**
+ * 머리 가드(5차 검토 5F1) — 문항 첫 문장의 첫 소리 덩이에 전사 낱말이 하나 이하이고, 그 뒤 `HEAD_GAP_GUARD_MS` 넘는 쉼 너머에 같은
+ * 문장의 끝 낱말이 있으면 그 덩이와 쉼을 낸다. 첫 낱말이 안내 마지막 마디 앞 쉼에 찍히면 «쉼 끝 = 첫 소리»가 안내 마디를 잡는다 —
+ * 시작이 쉼 안이라 `edge_start_sound` 가 못 본다. 파형만으로는 그 덩이가 안내인지 첫 낱말인지 못 가른다(귀 · 고침 파일의 몫).
+ */
+export function headGapFlag(
+  sentence: { startMs: number; endMs: number; lastWordMs?: number },
+  quiet: readonly QuietSpan[],
+  words?: readonly AsrTime[],
+): { chunkStartMs: number; chunkEndMs: number; gapMs: number } | null {
+  if (!words || sentence.lastWordMs === undefined) return null;
+  const onset = quietAt(sentence.startMs, quiet)?.endMs ?? sentence.startMs;
+  const gap = quiet.find((q) => q.startMs > onset);
+  if (
+    !gap ||
+    gap.endMs - gap.startMs <= HEAD_GAP_GUARD_MS ||
+    gap.endMs >= sentence.lastWordMs
+  )
+    return null;
+  const inside = words.filter(
+    (w) => w.endMs > onset && w.startMs < gap.startMs,
+  ).length;
+  return inside <= 1
+    ? {
+        chunkStartMs: onset,
+        chunkEndMs: gap.startMs,
+        gapMs: gap.endMs - gap.startMs,
+      }
+    : null;
 }
 
 /** `edgeStart` 의 시작만 — 전사 낱말을 주면 A꼴도 본다. */

@@ -12,7 +12,9 @@ import {
   EDGE_TAIL_MS,
   edgeFlags,
   edgeStart,
+  headGapFlag,
   headOnset,
+  innerStart,
   inQuiet,
   trimEdgeEnd,
   trimEdgeStart,
@@ -316,13 +318,19 @@ describe("문항 머리 — 파형으로 정한 첫 소리(4차 검토 4F1)", ()
         ],
         [{ startMs: 41_450, endMs: 41_600 }],
       ),
-    ).toEqual({ soundMs: 41_000, quietFromMs: 40_000, kind: "late" });
+    ).toEqual({
+      soundMs: 41_000,
+      quietFromMs: 40_000,
+      kind: "late",
+      gapMs: 900,
+    });
   });
   it("B꼴 — 쉼 뒤 0.9초 아래 짧은 덩이 안에 늦게 찍힌 첫 낱말은 덩이 머리가 첫 소리다 · 덩이 머리에 다른 전사 낱말이 있으면 아니다", () => {
     expect(headOnset(41_450, wave)).toEqual({
       soundMs: 41_000,
       quietFromMs: 40_000,
       kind: "late",
+      gapMs: 400,
     });
     expect(
       headOnset(41_450, wave, [{ startMs: 41_050, endMs: 41_300 }]).kind,
@@ -396,7 +404,7 @@ describe("문항 머리 — 파형으로 정한 첫 소리(4차 검토 4F1)", ()
   it("B꼴 고침 — 시작을 덩이 머리 앞 여유까지 당긴다(늘린다) · 앞 쉼 시작 · 앞 전사 낱말 끝을 넘지 않는다", () => {
     expect(
       edgeStart({ startMs: 41_200, endMs: 43_000, firstWordMs: 41_450 }, wave),
-    ).toEqual({ startMs: 40_750, endMs: 43_000, kind: "late" });
+    ).toEqual({ startMs: 40_750, endMs: 43_000, kind: "late", gapMs: 400 });
     expect(
       edgeStart({ startMs: 41_200, endMs: 43_000, firstWordMs: 41_450 }, wave, {
         outsideMs: 40_900,
@@ -430,5 +438,117 @@ describe("문항 머리 — 파형으로 정한 첫 소리(4차 검토 4F1)", ()
     expect(inQuiet(33_100, wave)).toBe(false);
     expect(inQuiet(31_960, wave)).toBe(true);
     expect(inQuiet(31_900, wave)).toBe(false);
+  });
+});
+
+describe("문항 안 문장 경계 — 늦게 찍힌 첫 낱말(5차 검토 5F2)", () => {
+  // 앞 문장은 10.0초 앞에서 끝났고 쉼 10.0 ~ 11.5초 · 소리 덩이 11.5 ~ 14.0초 · 쉼 14.0 ~ 14.3초.
+  const prev = [{ startMs: 9_200, endMs: 9_900 }];
+  const at = (startMs: number, firstWordMs: number) => ({
+    startMs,
+    endMs: 13_900,
+    firstWordMs,
+  });
+  it("경계가 소리 덩이 안이고 그 문장 첫 낱말이 같은 덩이에 늦게 찍혔으면 덩이 머리 앞 여유까지 당긴다", () => {
+    expect(innerStart(at(11_700, 11_950), quiet, { words: prev })).toBe(
+      11_500 - EDGE_LEAD_MS,
+    );
+    // 여러 낱말 문장이어도 같다 — 첫 낱말 뒤 낱말은 보지 않는다.
+    expect(
+      innerStart(at(11_700, 11_950), quiet, {
+        words: [
+          ...prev,
+          { startMs: 11_950, endMs: 12_200 },
+          { startMs: 12_300, endMs: 12_600 },
+        ],
+      }),
+    ).toBe(11_250);
+  });
+  it("앞 쉼 시작 · 앞 전사 낱말 끝 · 앞 문장의 최소 길이를 넘지 않는다", () => {
+    expect(
+      innerStart(at(11_700, 11_950), quiet, {
+        words: [{ startMs: 10_900, endMs: 11_350 }],
+      }),
+    ).toBe(11_350);
+    expect(
+      innerStart(at(11_700, 11_950), quiet, { words: prev, floorMs: 11_400 }),
+    ).toBe(11_400);
+    expect(
+      innerStart(
+        { startMs: 14_500, endMs: 16_000, firstWordMs: 14_700 },
+        [{ startMs: 14_000, endMs: 14_200 }],
+        {
+          words: prev,
+        },
+      ),
+    ).toBe(14_000);
+  });
+  it("당기지 않는 것 — 경계가 쉼 안 · 덩이 머리에 걸친 전사 낱말 · 첫 낱말이 덩이 밖 · 1초 넘게 늦은 첫 낱말 · 전사 낱말을 모름", () => {
+    expect(innerStart(at(11_480, 11_700), quiet, { words: prev })).toBeNull();
+    // 쉼 끝 너그러움(0.05초) 안의 경계도 쉼 안이다 — 앞 쉼이 그 쉼이라도 당기지 않는다.
+    expect(innerStart(at(11_530, 11_700), quiet, { words: prev })).toBeNull();
+    // 덩이가 짧아 첫 낱말이 다음 쉼 뒤(다음 덩이)에 찍혔으면 — 거리는 1초 안이어도 덩이 머리가 그 낱말의 소리가 아니다.
+    expect(
+      innerStart(
+        { startMs: 11_700, endMs: 13_900, firstWordMs: 12_100 },
+        [quiet[0], { startMs: 11_800, endMs: 12_000 }, ...quiet.slice(1)],
+        { words: prev },
+      ),
+    ).toBeNull();
+    expect(
+      innerStart(at(11_700, 11_950), quiet, {
+        words: [...prev, { startMs: 11_300, endMs: 11_600 }],
+      }),
+    ).toBeNull();
+    expect(innerStart(at(11_700, 14_400), quiet, { words: prev })).toBeNull();
+    expect(innerStart(at(12_400, 12_650), quiet, { words: prev })).toBeNull();
+    expect(innerStart(at(11_700, 11_950), quiet)).toBeNull();
+    // 당긴 자리가 앞 문장 최소 길이에 막혀 경계보다 뒤면 그대로.
+    expect(
+      innerStart(at(11_700, 11_950), quiet, { words: prev, floorMs: 11_800 }),
+    ).toBeNull();
+  });
+});
+
+describe("문항 머리 가드 — 첫 소리 덩이 뒤 긴 쉼(5차 검토 5F1)", () => {
+  // 첫 낱말이 쉼 9.5 ~ 10.2초에 찍혔고 · 덩이 10.2 ~ 10.9초 · 쉼 10.9 ~ 11.9초 · 덩이 11.9 ~ 12.4초에 끝 낱말.
+  const split = [
+    { startMs: 9_500, endMs: 10_200 },
+    { startMs: 10_900, endMs: 11_900 },
+    { startMs: 12_400, endMs: 13_000 },
+  ];
+  const sentence = { startMs: 9_950, endMs: 12_650, lastWordMs: 12_300 };
+  const words = [
+    { startMs: 9_900, endMs: 10_000 },
+    { startMs: 12_100, endMs: 12_300 },
+  ];
+  it("첫 소리 덩이에 전사 낱말이 하나 이하이고 그 뒤 0.8초 넘는 쉼 너머에 같은 문장 끝 낱말이 있으면 운다", () => {
+    expect(headGapFlag(sentence, split, words)).toEqual({
+      chunkStartMs: 10_200,
+      chunkEndMs: 10_900,
+      gapMs: 1_000,
+    });
+    // 첫 낱말이 덩이에 걸쳐도 하나면 운다.
+    expect(
+      headGapFlag(sentence, split, [
+        { startMs: 10_100, endMs: 10_400 },
+        words[1],
+      ]),
+    ).not.toBeNull();
+  });
+  it("울지 않는 것 — 쉼 0.8초 이하 · 덩이에 전사 낱말 둘 · 끝 낱말이 쉼 앞 · 전사 낱말을 모름", () => {
+    const shorter = [split[0], { startMs: 10_900, endMs: 11_700 }, split[2]];
+    expect(headGapFlag(sentence, shorter, words)).toBeNull();
+    expect(
+      headGapFlag(sentence, split, [
+        ...words,
+        { startMs: 10_300, endMs: 10_500 },
+        { startMs: 10_600, endMs: 10_800 },
+      ]),
+    ).toBeNull();
+    expect(
+      headGapFlag({ ...sentence, lastWordMs: 10_800 }, split, words),
+    ).toBeNull();
+    expect(headGapFlag(sentence, split)).toBeNull();
   });
 });
