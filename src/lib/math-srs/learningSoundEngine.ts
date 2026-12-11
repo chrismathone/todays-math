@@ -1,3 +1,8 @@
+import type {
+  ARCADE_SOUND_FILES,
+  LEARNING_SOUND_FILES,
+} from "./learningSoundManifest";
+
 /**
  * 학생 수학 효과음 엔진 (3자 합의 사운드 v3 2 · 5 · 8 · 9항, 2026-10-04).
  *
@@ -7,15 +12,18 @@
  * - 기본은 끔. 꺼져 있으면 음원 요청 0 · AudioContext 0.
  * - 켜져 있어도 마운트에서는 설정만 읽는다. context 를 만들고 resume 하고 음원을 받는 것은
  *   사용자 조작(`setEnabled(true)` · `preview()` · `gesture()`)의 같은 호출 안에서뿐이다.
- * - 준비(running + 세 파일)가 안 됐거나 화면이 가려져 있으면 소리를 버린다. 쌓아 두었다가 나중에 내지 않는다.
- * - source 는 하나 — 새 소리는 앞 소리를 멈춘다. 캐시는 파일 셋뿐이다.
+ * - 준비(running + 공급자가 선택한 파일)가 안 됐거나 화면이 가려져 있으면 소리를 버린다.
+ * - source 는 하나 — 새 소리는 앞 소리를 멈춘다.
  * - 공개 메서드는 모두 동기 void 이고 던지지 않는다. 소리의 실패가 풀이 · 저장의 실패가 되지 않는다.
  */
 
 /** 이 기기의 설정이다 — 학생 id 가 들어가지 않고, 학습 기록 · 움직임 설정과 따로 저장된다. */
 export const LEARNING_SOUND_KEY = "todays-math:learning-sound:v1";
 
-export type LearningSoundCue = "correct" | "soft" | "complete";
+type ExplorerCue = keyof typeof LEARNING_SOUND_FILES;
+type ArcadeCue = keyof typeof ARCADE_SOUND_FILES;
+export type LearningSoundCue = ExplorerCue | ArcadeCue;
+type SoundFile = { readonly url: string };
 /**
  * - `off` 꺼짐
  * - `idle` 켜져 있고 다음 사용자 조작을 기다린다(마운트 직후 · 가려졌다 돌아온 뒤)
@@ -98,11 +106,13 @@ export function createLearningSoundEngine({
   gain,
   host = browserHost,
 }: {
-  files: Readonly<Record<LearningSoundCue, { readonly url: string }>>;
+  files: Readonly<
+    Record<ExplorerCue, SoundFile> & Partial<Record<ArcadeCue, SoundFile>>
+  >;
   gain: number;
   host?: LearningSoundHost;
 }): LearningSoundEngine {
-  const cues = Object.keys(files) as LearningSoundCue[];
+  const entries = Object.entries(files) as [LearningSoundCue, SoundFile][];
   const listeners = new Set<() => void>();
   let snapshot = OFF;
   /** 저장된 설정은 브라우저에서 처음 물을 때 한 번 읽는다(서버 렌더는 묻지 않는다). */
@@ -111,7 +121,7 @@ export function createLearningSoundEngine({
   let context: AudioContext | null = null;
   let output: GainNode | null = null;
   let source: AudioBufferSourceNode | null = null;
-  /** 세 파일이 다 됐을 때만 채운다 — 일부만 된 상태는 없다. */
+  /** 선택한 파일이 다 됐을 때만 채운다 — 일부만 된 상태는 없다. */
   let buffers: ReadonlyMap<LearningSoundCue, AudioBuffer> | null = null;
   let loading: { controller: AbortController | null; live: boolean } | null =
     null;
@@ -266,8 +276,8 @@ export function createLearningSoundEngine({
     loading = job;
     const signal = job.controller?.signal;
     Promise.all(
-      cues.map(async (cue) => {
-        const response = await host.fetch(files[cue].url, signal);
+      entries.map(async ([cue, file]) => {
+        const response = await host.fetch(file.url, signal);
         // 관문이 돌려준 200 HTML 을 음원으로 읽지 않는다.
         if (
           !response.ok ||

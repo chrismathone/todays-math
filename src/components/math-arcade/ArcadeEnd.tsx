@@ -69,6 +69,7 @@ export function ArcadeEnd({
   onLobby,
   onRetry,
   onAgain,
+  onConfigure,
 }: {
   summary: ArcadeSummary;
   save: ArcadeSaveResult;
@@ -78,6 +79,7 @@ export function ArcadeEnd({
   onLobby: () => void;
   onRetry: (() => void) | null;
   onAgain: (() => void) | null;
+  onConfigure?: () => void;
 }) {
   const info = ARCADE_GAMES[summary.game];
   const heading = useRef<HTMLHeadingElement>(null);
@@ -98,7 +100,9 @@ export function ArcadeEnd({
     chips.push(`지난 판 ${scoreText(summary.game, save.previous)}`);
   const wrongTitle =
     summary.game === "rain"
-      ? "다시 볼 방울"
+      ? summary.extras.some((extra) => extra.label === "헛입력")
+        ? "놓친 방울"
+        : "다시 볼 방울"
       : summary.game === "chosung"
         ? `틀린 낱말 ${summary.wrong.length}개`
         : summary.game === "board"
@@ -209,7 +213,10 @@ export function ArcadeEnd({
         <p className={s.allRight}>이 판은 틀린 것이 없어요.</p>
       )}
       {onAgain ? (
-        <div className={s.endActions} data-count={onRetry ? 2 : 1}>
+        <div
+          className={s.endActions}
+          data-count={onRetry || onConfigure ? 2 : 1}
+        >
           {onRetry ? (
             <button type="button" className={s.button} onClick={onRetry}>
               <span>틀린 것만 다시</span>
@@ -223,6 +230,15 @@ export function ArcadeEnd({
             <span>한 판 더</span>
             {onRetry ? null : Icon.next}
           </button>
+          {onConfigure ? (
+            <button
+              type="button"
+              className={`${s.button} ${s.soft}`}
+              onClick={onConfigure}
+            >
+              설정 바꾸기
+            </button>
+          ) : null}
         </div>
       ) : null}
     </div>

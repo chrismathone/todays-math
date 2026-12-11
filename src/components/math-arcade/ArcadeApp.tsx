@@ -12,6 +12,13 @@ import {
 } from "@/lib/math-arcade/records";
 import { pickTruthRound } from "@/lib/math-arcade/truth";
 import { pickChosungRound } from "@/lib/math-arcade/chosung";
+import {
+  RAIN_DIFFICULTY_LABELS,
+  RAIN_MODE_LABELS,
+  rainRecordCondition,
+  type RainDifficulty,
+  type RainMode,
+} from "@/lib/math-arcade/rainInput";
 import { pickBoardCards } from "@/lib/math-arcade/board";
 import {
   ARCADE_GAME_IDS,
@@ -34,19 +41,24 @@ import { ChosungGame } from "./ChosungGame";
 import { BoardGame } from "./BoardGame";
 import { RainGame } from "./RainGame";
 import { NextLineGame } from "./NextLineGame";
+import { ArcadeReady } from "./ArcadeReady";
+import { RoundSetup, type RoundSetupSelection } from "./RoundSetup";
+import { scoreText } from "./ArcadeParts";
+import { useArcadeRoundSounds } from "./useArcadeRound";
 import s from "./arcade.module.css";
 
 type Round =
   | { game: "truth"; items: ArcadeTruthItem[]; retryOnly: boolean }
   | { game: "chosung"; items: ArcadeClozeItem[]; retryOnly: boolean }
   | { game: "board"; cards: ArcadeBoardCard[] }
-  | { game: "rain" }
+  | { game: "rain"; mode: RainMode; difficulty: RainDifficulty }
   | { game: "nextLine" };
 
 type View =
   | { kind: "home" }
   | { kind: "lobby" }
-  | { kind: "play"; round: Round; seed: number; key: number }
+  | { kind: "rainSetup"; repeat?: RoundSetupSelection }
+  | { kind: "ready" | "play"; round: Round; seed: number; key: number }
   | {
       kind: "end";
       round: Round;
@@ -57,6 +69,59 @@ type View =
 
 const ELEMENTARY = /^초/;
 const subscribeNever = () => () => {};
+const RAIN_MODE_KEY = "math-arcade:rain-mode:v1";
+const RAIN_SETUP_KEY = "math-arcade:rain-setup:v1";
+const MODE_OPTIONS = [
+  {
+    value: "choice",
+    label: RAIN_MODE_LABELS.choice,
+    description: "보기에서 답을 골라요.",
+  },
+  {
+    value: "input",
+    label: RAIN_MODE_LABELS.input,
+    description: "어느 방울이든 답을 써요.",
+  },
+] as const;
+const DIFFICULTY_OPTIONS = [
+  {
+    value: "easy",
+    label: RAIN_DIFFICULTY_LABELS.easy,
+    description: "방울이 적고 천천히 와요.",
+  },
+  {
+    value: "normal",
+    label: RAIN_DIFFICULTY_LABELS.normal,
+    description: "보통 속도로 내려와요.",
+  },
+  {
+    value: "hard",
+    label: RAIN_DIFFICULTY_LABELS.hard,
+    description: "방울이 많고 빠르게 와요.",
+  },
+] as const;
+
+function rainSettings(selection: RoundSetupSelection) {
+  const mode =
+    MODE_OPTIONS.find(({ value }) => value === selection.mode)?.value ??
+    "choice";
+  const difficulty =
+    DIFFICULTY_OPTIONS.find(({ value }) => value === selection.difficulty)
+      ?.value ?? "normal";
+  return { mode, difficulty };
+}
+
+function preferredRainMode(): RainMode {
+  try {
+    const stored = window.localStorage.getItem(RAIN_MODE_KEY);
+    if (stored === "choice" || stored === "input") return stored;
+  } catch {
+    // The device default also works when storage is blocked.
+  }
+  return window.matchMedia?.("(min-width: 768px) and (pointer: fine)").matches
+    ? "input"
+    : "choice";
+}
 
 /**
  * 수학 오락실 — 탐험 홈 카드 → 목록 → 게임 다섯 → 한 판 끝(§8.27).
@@ -70,6 +135,8 @@ export function ArcadeApp({
   today,
   seed,
   start = "lobby",
+  startRainMode = "choice",
+  startRainDifficulty = "normal",
 }: {
   pool: ArcadePool;
   boardCards: ArcadeBoardCard[];
@@ -79,13 +146,20 @@ export function ArcadeApp({
   seed: number;
   /** 처음 보일 자리 — 시연 · 화면 찍기가 바로 그 게임을 연다 */
   start?: "home" | "lobby" | ArcadeGameId;
+  startRainMode?: RainMode;
+  startRainDifficulty?: RainDifficulty;
 }) {
   const grade = pool.grade;
+  const { gesture, cue } = useArcadeRoundSounds();
   const open = arcadeOpen(today);
   const conditionOf = useCallback(
-    (game: ArcadeGameId) =>
+    (
+      game: ArcadeGameId,
+      rainMode: RainMode = "choice",
+      difficulty: RainDifficulty = "normal",
+    ) =>
       game === "rain"
-        ? grade
+        ? rainRecordCondition(grade, rainMode, difficulty)
         : game === "nextLine"
           ? "중1"
           : game === "board"
@@ -93,19 +167,24 @@ export function ArcadeApp({
             : pool.chapterKey,
     [grade, pool.chapterKey],
   );
-  const crumbOf = (game: ArcadeGameId | null) =>
-    game === "rain"
-      ? `${grade} · 계산`
-      : game === "nextLine"
+  const crumbOf = (round: Round) =>
+    round.game === "rain"
+      ? `${grade} · ${RAIN_MODE_LABELS[round.mode]} · ${RAIN_DIFFICULTY_LABELS[round.difficulty]}`
+      : round.game === "nextLine"
         ? ELEMENTARY.test(grade)
           ? "중1 시연 · 일차방정식"
           : "중1 · 일차방정식"
-        : game === "board"
+        : round.game === "board"
           ? `${grade} · 배운 개념`
           : `${grade} · ${pool.chapterTitle}`;
 
   const roundOf = useCallback(
-    (game: ArcadeGameId, roundSeed: number): Round => {
+    (
+      game: ArcadeGameId,
+      roundSeed: number,
+      mode: RainMode = "choice",
+      difficulty: RainDifficulty = "normal",
+    ): Round => {
       if (game === "truth")
         return {
           game,
@@ -120,16 +199,22 @@ export function ArcadeApp({
         };
       if (game === "board")
         return { game, cards: pickBoardCards(boardCards, roundSeed) };
-      return { game };
+      return game === "rain" ? { game, mode, difficulty } : { game };
     },
     [pool, boardCards],
   );
 
   const [counter, setCounter] = useState(1);
+  const [selectedRain, setSelectedRain] = useState<RoundSetupSelection>();
   const [view, setView] = useState<View>(() =>
     start === "home" || start === "lobby"
       ? { kind: start }
-      : { kind: "play", round: roundOf(start, seed), seed, key: 0 },
+      : {
+          kind: "ready",
+          round: roundOf(start, seed, startRainMode, startRainDifficulty),
+          seed,
+          key: 0,
+        },
   );
   // 기록은 브라우저에만 있다 — 서버가 그린 첫 화면과 어긋나지 않게 붙은 뒤에만 읽는다.
   const hydrated = useSyncExternalStore(
@@ -153,19 +238,36 @@ export function ArcadeApp({
     (round: Round) => {
       if (!open) return;
       const next = counter + 1;
+      gesture();
+      cue("arcade-ready", `ready:${next}`);
       setCounter(next);
-      setView({ kind: "play", round, seed: seed + next * 7919, key: next });
+      setView({ kind: "ready", round, seed: seed + next * 7919, key: next });
     },
-    [counter, open, seed],
+    [counter, cue, gesture, open, seed],
   );
-  const startGame = (game: ArcadeGameId) =>
+  const startGame = (game: ArcadeGameId) => {
+    if (!open) return;
+    if (game === "rain") {
+      setView({ kind: "rainSetup" });
+      return;
+    }
     play(roundOf(game, seed + (counter + 1) * 7919));
+  };
   const toLobby = () => setView({ kind: "lobby" });
+  const beginPlay = useCallback(() => {
+    setView((current) =>
+      current.kind === "ready" ? { ...current, kind: "play" } : current,
+    );
+  }, []);
   const finish = useCallback(
     (round: Round, key: number) => (summary: ArcadeSummary) => {
       const save = saveArcadeRound(
         browserArcadeStore(),
-        conditionOf(summary.game),
+        conditionOf(
+          summary.game,
+          round.game === "rain" ? round.mode : undefined,
+          round.game === "rain" ? round.difficulty : undefined,
+        ),
         summary,
       );
       setView({ kind: "end", round, summary, save, key });
@@ -204,6 +306,51 @@ export function ArcadeApp({
       />
     );
 
+  if (view.kind === "rainSetup")
+    return (
+      <div
+        className={s.stage}
+        data-game="rain"
+        data-theme={theme.id}
+        data-student-practice="true"
+      >
+        <RoundSetup
+          title="연산 산성비"
+          crumb={grade}
+          groups={[
+            {
+              key: "mode",
+              label: "답 내는 방법",
+              defaultValue: preferredRainMode(),
+              options: MODE_OPTIONS,
+            },
+            {
+              key: "difficulty",
+              label: "난이도",
+              defaultValue: "normal",
+              options: DIFFICULTY_OPTIONS,
+            },
+          ]}
+          storageKey={RAIN_SETUP_KEY}
+          repeat={view.repeat ?? selectedRain}
+          status={(selection) => {
+            const { mode, difficulty } = rainSettings(selection);
+            const record = readArcadeRecord(
+              browserArcadeStore(),
+              "rain",
+              conditionOf("rain", mode, difficulty),
+            );
+            return record ? `내 최고 ${scoreText("rain", record.best)}` : "";
+          }}
+          onBack={toLobby}
+          onStart={(selection) => {
+            setSelectedRain(selection);
+            play({ game: "rain", ...rainSettings(selection) });
+          }}
+        />
+      </div>
+    );
+
   if (view.kind === "end") {
     const { round, summary } = view;
     const wrongIds = new Set(open ? summary.wrong.map((w) => w.id) : []);
@@ -230,16 +377,30 @@ export function ArcadeApp({
         save={view.save}
         theme={theme}
         guide={guide}
-        crumb={crumbOf(round.game)}
+        crumb={crumbOf(round)}
         onLobby={toLobby}
         onRetry={retry}
-        onAgain={open ? () => startGame(round.game) : null}
+        onConfigure={
+          open && round.game === "rain"
+            ? () =>
+                setView({
+                  kind: "rainSetup",
+                  repeat: { mode: round.mode, difficulty: round.difficulty },
+                })
+            : undefined
+        }
+        onAgain={
+          open
+            ? () =>
+                round.game === "rain" ? play(round) : startGame(round.game)
+            : null
+        }
       />
     );
   }
 
   const { round } = view;
-  const crumb = crumbOf(round.game);
+  const crumb = crumbOf(round);
   const common = {
     theme,
     onExit: toLobby,
@@ -285,6 +446,8 @@ export function ArcadeApp({
       playScreen = (
         <RainGame
           key={view.key}
+          mode={round.mode}
+          difficulty={round.difficulty}
           crumb={crumb}
           grade={grade}
           seed={view.seed}
@@ -310,7 +473,11 @@ export function ArcadeApp({
       data-theme={theme.id}
       data-student-practice="true"
     >
-      {playScreen}
+      {view.kind === "ready" ? (
+        <ArcadeReady key={view.key} onPlay={beginPlay} />
+      ) : (
+        playScreen
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  ARCADE_SOUND_FILES,
   LEARNING_SOUND_FILES,
   LEARNING_SOUND_GAIN,
 } from "@/lib/math-srs/learningSoundManifest";
@@ -12,6 +13,11 @@ describe("shipped CC0 learning samples", () => {
     expect(readdirSync(root).sort()).toEqual([
       "LICENSE.txt",
       "README.md",
+      "arcade-flip.wav",
+      "arcade-ready.wav",
+      "arcade-splash.wav",
+      "arcade-start.wav",
+      "arcade-streak.wav",
       "complete.wav",
       "correct.wav",
       "neutral.wav",
@@ -21,7 +27,7 @@ describe("shipped CC0 learning samples", () => {
     );
     expect(LEARNING_SOUND_GAIN).toBe(0.2);
   });
-  it.each(Object.entries(LEARNING_SOUND_FILES))(
+  it.each(Object.entries({ ...LEARNING_SOUND_FILES, ...ARCADE_SOUND_FILES }))(
     "verifies %s bytes, PCM duration and peak before gain",
     (cue, file) => {
       const data = readFileSync(resolve(root, file.url.split("/").at(-1)!));
@@ -37,8 +43,17 @@ describe("shipped CC0 learning samples", () => {
       expect(seconds).toBeCloseTo(file.durationSeconds, 6);
       expect(seconds).toBeLessThan(cue === "complete" ? 0.8 : 0.4);
       let peak = 0;
-      for (let i = 44; i < data.length; i += 2)
-        peak = Math.max(peak, Math.abs(data.readInt16LE(i) / 32768));
+      let squares = 0;
+      for (let i = 44; i < data.length; i += 2) {
+        const sample = data.readInt16LE(i) / 32768;
+        peak = Math.max(peak, Math.abs(sample));
+        squares += sample ** 2;
+      }
+      expect(peak).toBeCloseTo(file.peak, 6);
+      expect(Math.sqrt(squares / ((data.length - 44) / 2))).toBeCloseTo(
+        file.rms,
+        6,
+      );
       expect(peak * LEARNING_SOUND_GAIN).toBeLessThan(0.2);
     },
   );

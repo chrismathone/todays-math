@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import type { JourneyTheme } from "@/lib/math-explorers/journeyThemes";
 import { streakWindowMs } from "@/lib/math-arcade/streak";
 import {
@@ -18,6 +18,7 @@ import { useAnswerKeys } from "@/components/math-srs/useAnswerKeys";
 import {
   ArcadeBand,
   ArcadeChoice,
+  ArcadeEffect,
   ArcadeNext,
   ArcadeStreak,
   ArcadeSubHeader,
@@ -27,6 +28,7 @@ import {
   type BandCell,
   type ChoiceState,
 } from "./ArcadeParts";
+import { useArcadeRoundSounds, useArcadeState } from "./useArcadeRound";
 import { useAnswerTimer } from "./useAnswerTimer";
 import s from "./arcade.module.css";
 
@@ -51,7 +53,13 @@ export function TruthGame({
   onExit: () => void;
   onDone: (summary: ArcadeSummary) => void;
 }) {
-  const [state, setState] = useState(() => truthStart(items, { retryOnly }));
+  const [state, commit] = useArcadeState(() =>
+    truthStart(items, { retryOnly }),
+  );
+  const { gesture, answer: answerSound, cue } = useArcadeRoundSounds();
+  const advance = useCallback(() => {
+    if (commit(truthNext)?.next.phase === "done") cue("complete", "end");
+  }, [commit, cue]);
   const scope = useRef<HTMLDivElement>(null);
   const questionText = useRef<HTMLDivElement>(null);
   const nextButton = useRef<HTMLButtonElement>(null);
@@ -69,19 +77,26 @@ export function TruthGame({
   useEffect(() => {
     if (answer?.mark === "right") {
       questionText.current?.focus();
-      const timer = window.setTimeout(
-        () => setState((now) => truthNext(now)),
-        RIGHT_PAUSE_MS,
-      );
+      const timer = window.setTimeout(advance, RIGHT_PAUSE_MS);
       return () => window.clearTimeout(timer);
     }
     if (answer) nextButton.current?.focus();
     else if (state.phase === "asking") questionText.current?.focus();
-  }, [answer, state.index, state.phase]);
+  }, [advance, answer, state.index, state.phase]);
 
   if (!item) return null;
-  const pick = (value: TruthPick) =>
-    setState((now) => truthAnswer(now, value, elapsed()));
+  const pick = (value: TruthPick) => {
+    gesture();
+    const result = commit((now) => truthAnswer(now, value, elapsed()));
+    const mark = result?.next.answers.at(-1)?.mark;
+    if (result && mark)
+      answerSound(
+        mark,
+        "answer:" + result.previous.index,
+        result.previous.streak,
+        result.next.streak,
+      );
+  };
   const choiceState = (value: boolean): ChoiceState => {
     if (!answer) return "base";
     if (value === item.answer) return "ok";
@@ -106,7 +121,11 @@ export function TruthGame({
   return (
     <div ref={scope} className={s.screen}>
       <ArcadeSubHeader back="그만하기" onBack={onExit} crumb={crumb} />
-      <section className={s.sheet} aria-label="참·거짓 가리기">
+      <section
+        className={s.sheet}
+        data-arcade-rect="frame"
+        aria-label="참·거짓 가리기"
+      >
         <ArcadeBand
           theme={theme}
           title={retryOnly ? "참·거짓 · 틀린 것만" : "참·거짓 가리기"}
@@ -115,7 +134,7 @@ export function TruthGame({
           riderAt={(state.index + 0.5) / state.items.length}
           stripLabel="문장마다 첫 답"
         />
-        <div className={s.sheetBody}>
+        <div className={s.playBody}>
           <ArcadeStreak
             windowMs={streakWindowMs(truthTargetMs(item))}
             running={state.phase === "asking"}
@@ -123,86 +142,113 @@ export function TruthGame({
             streak={state.streak}
             grew={state.grew}
           />
-          <div className={s.chipRow}>
-            <span className={s.chip}>개념</span>
-            {item.label ? (
-              <span className={s.chipLabel}>
-                <MathText text={item.label} />
-              </span>
-            ) : null}
+          <div
+            className={s.playProblem}
+            data-arcade-rect="problem"
+            tabIndex={0}
+          >
+            <div className={s.chipRow}>
+              <span className={s.chip}>개념</span>
+              {item.label ? (
+                <span className={s.chipLabel}>
+                  <MathText text={item.label} />
+                </span>
+              ) : null}
+            </div>
+            <div
+              key={state.index}
+              ref={questionText}
+              className={s.statement}
+              tabIndex={-1}
+            >
+              <FadingMath text={item.statement} />
+            </div>
           </div>
           <div
-            key={state.index}
-            ref={questionText}
-            className={s.statement}
-            tabIndex={-1}
+            className={s.playDeck}
+            data-covered={answer && answer.mark !== "right" ? true : undefined}
           >
-            <FadingMath text={item.statement} />
-          </div>
-          {state.phase === "asking" ? (
-            <div className={s.hintRow}>
+            <div
+              className={s.playHint}
+              data-hidden={state.phase !== "asking" || undefined}
+            >
               <span className={s.hint}>답을 누르면 바로 확인해요</span>
               <button
                 type="button"
                 className={s.quiet}
+                disabled={state.phase !== "asking"}
                 onClick={() => pick(null)}
               >
                 아직 모르겠어요
               </button>
             </div>
-          ) : null}
-          <div className={s.choices}>
-            <ArcadeChoice
-              index={0}
-              className={s.door}
-              state={choiceState(true)}
-              tag={choiceTag(true)}
-              reaction={
-                answer?.pick === true
-                  ? answer.mark === "right"
-                    ? "right"
-                    : "wrong"
-                  : undefined
-              }
-              disabled={state.phase !== "asking"}
-              onPick={() => pick(true)}
-            >
-              <span className={s.mark}>{Icon.circle}</span> 맞다
-            </ArcadeChoice>
-            <ArcadeChoice
-              index={1}
-              className={s.door}
-              state={choiceState(false)}
-              tag={choiceTag(false)}
-              reaction={
-                answer?.pick === false
-                  ? answer.mark === "right"
-                    ? "right"
-                    : "wrong"
-                  : undefined
-              }
-              disabled={state.phase !== "asking"}
-              onPick={() => pick(false)}
-            >
-              <span className={s.mark}>{Icon.cross}</span> 틀리다
-            </ArcadeChoice>
-          </div>
-          {answer && answer.mark !== "right" ? (
-            <>
-              <ArcadeWhy>
-                <FadingMath text={item.why} />
-              </ArcadeWhy>
-              <ArcadeNext
-                buttonRef={nextButton}
-                label={
-                  state.index + 1 < state.items.length
-                    ? "다음 문장"
-                    : "결과 보기"
+            <div className={s.choices} data-arcade-rect="answers">
+              <ArcadeChoice
+                index={0}
+                className={s.door}
+                state={choiceState(true)}
+                tag={choiceTag(true)}
+                reaction={
+                  answer?.pick === true
+                    ? answer.mark === "right"
+                      ? "right"
+                      : "wrong"
+                    : undefined
                 }
-                onClick={() => setState((now) => truthNext(now))}
-              />
-            </>
-          ) : null}
+                disabled={state.phase !== "asking"}
+                onPick={() => pick(true)}
+              >
+                <span className={s.mark}>{Icon.circle}</span> 맞다
+              </ArcadeChoice>
+              <ArcadeChoice
+                index={1}
+                className={s.door}
+                state={choiceState(false)}
+                tag={choiceTag(false)}
+                reaction={
+                  answer?.pick === false
+                    ? answer.mark === "right"
+                      ? "right"
+                      : "wrong"
+                    : undefined
+                }
+                disabled={state.phase !== "asking"}
+                onPick={() => pick(false)}
+              >
+                <span className={s.mark}>{Icon.cross}</span> 틀리다
+              </ArcadeChoice>
+            </div>
+            {answer && answer.mark !== "right" ? (
+              <div className={s.playFeedback} data-arcade-rect="feedback">
+                {answer.mark === "wrong" ? <ArcadeEffect kind="wrong" /> : null}
+                <ArcadeWhy scrollable>
+                  <div className={s.said}>
+                    <span className={s.mine}>
+                      내 답{" "}
+                      {answer.pick === null
+                        ? "모르겠어요"
+                        : answer.pick
+                          ? "맞다"
+                          : "틀리다"}
+                    </span>
+                    <span className={s.right}>
+                      정답 {item.answer ? "맞다" : "틀리다"}
+                    </span>
+                  </div>
+                  <FadingMath text={item.why} />
+                </ArcadeWhy>
+                <ArcadeNext
+                  buttonRef={nextButton}
+                  label={
+                    state.index + 1 < state.items.length
+                      ? "다음 문장"
+                      : "결과 보기"
+                  }
+                  onClick={advance}
+                />
+              </div>
+            ) : null}
+          </div>
         </div>
       </section>
     </div>

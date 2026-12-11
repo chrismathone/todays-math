@@ -13,9 +13,22 @@ import type { ArcadeSummary, ArcadeWrongItem } from "./types";
  * n번째 방울은 씨앗과 차례만으로 정해진다. 그래서 같은 씨앗이면 학생이 어떻게 풀든 같은 방울이 같은 차례로 온다.
  * 시계(`Date.now`)도 읽지 않는다 — 시간은 화면이 `rainTick` 으로 넣어 준다.
  */
+import {
+  normalizeRainAnswer,
+  type RainDifficulty,
+  type RainMode,
+} from "./rainInput";
+
 export const RAIN_SECONDS = 60;
 export const RAIN_WATER_MAX = 5;
-export const RAIN_MAX_DROPS = 4;
+type Curve = { start: number; step: number; min: number };
+type Flow = {
+  firstDropMs: number;
+  openingDrops: number;
+  maxDrops: number;
+  gapMs: Curve;
+  fallMs: Curve;
+};
 
 /**
  * 흐름의 수 — 재서 정한 값이 아니다(어림). 학생이 실제로 해 본 기록이 쌓이면 다시 잡는다.
@@ -24,13 +37,36 @@ export const RAIN_MAX_DROPS = 4;
  *  - 내려오는 시간은 11초에서 시작해 방울마다 0.15초씩 줄어 7.5초까지.
  *  - 가로 자리는 네 길 가운데 하나. 시간은 `sliceMs` 씩 끊어 흘린다.
  */
+export const RAIN_DIFFICULTY_FLOW = {
+  easy: {
+    firstDropMs: 0,
+    openingDrops: 1,
+    maxDrops: 2,
+    gapMs: { start: 5000, step: 65, min: 3700 },
+    fallMs: { start: 14500, step: 105, min: 12500 },
+  },
+  normal: {
+    firstDropMs: 600,
+    openingDrops: 1,
+    maxDrops: 4,
+    gapMs: { start: 3400, step: 60, min: 2200 },
+    fallMs: { start: 11000, step: 150, min: 7500 },
+  },
+  hard: {
+    firstDropMs: 0,
+    openingDrops: 2,
+    maxDrops: 5,
+    gapMs: { start: 2350, step: 45, min: 1950 },
+    fallMs: { start: 10100, step: 130, min: 6800 },
+  },
+} as const satisfies Record<RainDifficulty, Flow>;
+
 export const RAIN_FLOW = {
-  firstDropMs: 600,
-  gapMs: { start: 3400, step: 60, min: 2200 },
-  fallMs: { start: 11000, step: 150, min: 7500 },
+  ...RAIN_DIFFICULTY_FLOW.normal,
   lanes: [0.125, 0.375, 0.625, 0.875],
   sliceMs: 50,
 } as const;
+export const RAIN_MAX_DROPS = RAIN_FLOW.maxDrops;
 
 export type RainDrop = {
   /** 내려온 차례(0부터). */
@@ -56,6 +92,7 @@ export type RainFlash = {
 export type RainState = {
   grade: string;
   seed: number;
+  difficulty?: RainDifficulty;
   timeMs: number;
   /** 화면의 방울 — 내려온 차례대로(앞의 것이 더 아래). */
   drops: RainDrop[];
@@ -66,6 +103,8 @@ export type RainState = {
   caught: number;
   wrong: number;
   missed: number;
+  /** 직접 입력에서 방울과 맞지 않았던 제출은 방울 기록과 별도로 센다. */
+  input?: { unmatched: number; lastUnmatchedMs: number | null };
   streak: number;
   bestStreak: number;
   /**
@@ -82,8 +121,6 @@ const END_MS = RAIN_SECONDS * 1000;
 /** n번째 방울의 씨앗은 `seed + n × 7919`. */
 const SEED_STRIDE = 7919;
 const LANE_INDEXES = RAIN_FLOW.lanes.map((_, i) => i);
-/** 한 방울과 화면에 함께 떠 있을 수 있는 앞 방울의 수 — 이만큼의 앞 방울과는 글이 달라야 한다. */
-const TOGETHER = RAIN_MAX_DROPS - 1;
 /** 글이 겹칠 때 다시 뽑는 횟수의 끝 — 종류가 셋 넘게 있어 한두 번이면 된다. 끝없이 돌지 않게만 둔다. */
 const REDRAW_LIMIT = 8;
 /**
@@ -92,13 +129,8 @@ const REDRAW_LIMIT = 8;
  */
 const LANDED = 1 - 1e-9;
 
-type Curve = { start: number; step: number; min: number };
 const eased = (curve: Curve, n: number) =>
   Math.max(curve.min, curve.start - curve.step * n);
-/** n번째 방울 뒤에 다음 방울이 나오기까지. */
-const gapAfter = (n: number) => eased(RAIN_FLOW.gapMs, n);
-/** n번째 방울이 내려오는 시간. */
-const fallOf = (n: number) => eased(RAIN_FLOW.fallMs, n);
 
 /**
  * n번째 방울의 식과 길 — `arcadeRng(seed + n × 7919)` 하나로 만든다.
@@ -128,29 +160,61 @@ function makeDrop(
  * `index` 번째 방울 — 앞 방울의 글과 길에 기대므로 0번부터 다시 지어 온다(한 판에 스무 남짓 · 방울이 날 때만).
  * 상태에 «앞 방울의 길»을 두지 않으려는 값이다: 방울 차례가 씨앗만의 함수라야 학생이 어떻게 풀든 같은 판이 된다.
  */
-function dropAt(grade: string, seed: number, index: number) {
+function dropAt(grade: string, seed: number, index: number, flow: Flow) {
   let made = makeDrop(grade, seed, 0, [], -1);
   const texts = [made.item.text];
   for (let n = 1; n <= index; n++) {
-    const recent = texts.slice(Math.max(0, texts.length - TOGETHER));
+    const recent = texts.slice(-(flow.maxDrops - 1));
     made = makeDrop(grade, seed, n, recent, made.lane);
     texts.push(made.item.text);
   }
   return made;
 }
 
-export function rainStart(grade: string, seed: number): RainState {
+function spawnDrop(
+  grade: string,
+  seed: number,
+  id: number,
+  flow: Flow,
+  ageMs: number,
+): RainDrop {
+  const { item, lane } = dropAt(grade, seed, id, flow);
+  const fallMs = eased(flow.fallMs, id);
+  // 어려움은 동시에 나오는 두 방울을 좌우로 띄우고 이후에도 두 길을 번갈아 쓴다.
+  const x =
+    flow === RAIN_DIFFICULTY_FLOW.hard
+      ? id % 2
+        ? 0.82
+        : 0.18
+      : RAIN_FLOW.lanes[lane];
+  return { id, item, x, y: ageMs / fallMs, fallMs };
+}
+
+export function rainStart(
+  grade: string,
+  seed: number,
+  mode: RainMode = "choice",
+  difficulty: RainDifficulty = "normal",
+): RainState {
+  const flow = RAIN_DIFFICULTY_FLOW[difficulty];
+  const opening = flow.firstDropMs === 0 ? flow.openingDrops : 0;
   return {
     grade,
     seed,
+    ...(difficulty === "normal" ? {} : { difficulty }),
     timeMs: 0,
-    drops: [],
-    spawned: 0,
-    nextSpawnMs: RAIN_FLOW.firstDropMs,
+    drops: Array.from({ length: opening }, (_, id) =>
+      spawnDrop(grade, seed, id, flow, 0),
+    ),
+    spawned: opening,
+    nextSpawnMs: opening ? flow.gapMs.start : flow.firstDropMs,
     water: 0,
     caught: 0,
     wrong: 0,
     missed: 0,
+    ...(mode === "input"
+      ? { input: { unmatched: 0, lastUnmatchedMs: null } }
+      : {}),
     streak: 0,
     bestStreak: 0,
     flash: null,
@@ -161,6 +225,7 @@ export function rainStart(grade: string, seed: number): RainState {
 
 /** 한 조각(`sliceMs` 이하)만큼 흘린다: 내려옴 → 놓침 → 끝 → 새 방울. */
 function advance(s: RainState, stepMs: number): RainState {
+  const flow = RAIN_DIFFICULTY_FLOW[s.difficulty ?? "normal"];
   // 시간은 60초에서 멈춘다 — 마지막 조각은 남은 만큼만 간다
   const timeMs = Math.min(END_MS, s.timeMs + stepMs);
   const dt = timeMs - s.timeMs;
@@ -198,22 +263,14 @@ function advance(s: RainState, stepMs: number): RainState {
 
   const over = water >= RAIN_WATER_MAX || timeMs >= END_MS;
   let { spawned, nextSpawnMs } = s;
-  if (!over && timeMs >= nextSpawnMs && drops.length < RAIN_MAX_DROPS) {
+  if (!over && timeMs >= nextSpawnMs && drops.length < flow.maxDrops) {
     // 때가 이 조각 안에 있었으면 그때 태어난 것으로 친다 — 그래야 화면이 시간을 어떻게 끊어 줘도(16ms · 400ms)
     // 방울이 같은 때에 같은 자리에 있고, 다음 방울의 때가 프레임만큼 밀리지 않는다.
     // 조각이 시작하기 전부터 밀려 있었으면(화면이 꽉 차 있었다) 지금 맨 위에서 태어난다.
     const bornMs = nextSpawnMs > s.timeMs ? nextSpawnMs : timeMs;
-    const { item, lane } = dropAt(s.grade, s.seed, spawned);
-    const fallMs = fallOf(spawned);
-    drops.push({
-      id: spawned,
-      item,
-      x: RAIN_FLOW.lanes[lane],
-      y: (timeMs - bornMs) / fallMs,
-      fallMs,
-    });
+    drops.push(spawnDrop(s.grade, s.seed, spawned, flow, timeMs - bornMs));
     // 다음 방울은 이 방울이 태어난 때에서 잰다 — 밀린 차례를 한꺼번에 쏟지 않는다
-    nextSpawnMs = bornMs + gapAfter(spawned);
+    nextSpawnMs = bornMs + eased(flow.gapMs, spawned);
     spawned += 1;
   }
 
@@ -250,8 +307,12 @@ export function rainTick(state: RainState, dtMs: number): RainState {
 
 /** 과녁 — y 가 가장 큰(가장 아래) 방울. 같으면 먼저 내려온 것. */
 export function rainTarget(state: RainState): RainDrop | null {
+  return lowestDrop(state.drops);
+}
+
+function lowestDrop(drops: readonly RainDrop[]): RainDrop | null {
   let target: RainDrop | null = null;
-  for (const drop of state.drops)
+  for (const drop of drops)
     if (
       target === null ||
       drop.y > target.y ||
@@ -266,13 +327,14 @@ export function rainTarget(state: RainState): RainDrop | null {
  * 끝난 판 · 과녁이 없을 때 · 번호가 0 ~ 3 밖일 때는 받은 상태 그대로 돌려준다.
  */
 export function rainAnswer(state: RainState, choiceIndex: number): RainState {
-  if (state.phase !== "playing") return state;
+  if (state.phase !== "playing" || state.input) return state;
   const target = rainTarget(state);
   if (target === null) return state;
   const { item } = target;
   // 0 ~ 3 밖의 번호(음수 · 4 이상 · 소수 · NaN)는 보기가 없다
   const picked = item.choices[choiceIndex];
   if (picked === undefined) return state;
+  if (choiceIndex === item.answerIndex) return catchDrop(state, target);
 
   const drops = state.drops.filter((drop) => drop !== target);
   const said = {
@@ -281,17 +343,6 @@ export function rainAnswer(state: RainState, choiceIndex: number): RainState {
     answer: item.answer,
     atMs: state.timeMs,
   };
-  if (choiceIndex === item.answerIndex) {
-    const streak = state.streak + 1;
-    return {
-      ...state,
-      drops,
-      caught: state.caught + 1,
-      streak,
-      bestStreak: Math.max(state.bestStreak, streak),
-      flash: { ...said, kind: "right" },
-    };
-  }
   const water = state.water + 1;
   return {
     ...state,
@@ -312,6 +363,43 @@ export function rainAnswer(state: RainState, choiceIndex: number): RainState {
       },
     ],
     phase: water >= RAIN_WATER_MAX ? "over" : "playing",
+  };
+}
+
+function catchDrop(state: RainState, drop: RainDrop): RainState {
+  const streak = state.streak + 1;
+  return {
+    ...state,
+    drops: state.drops.filter((item) => item !== drop),
+    caught: state.caught + 1,
+    streak,
+    bestStreak: Math.max(state.bestStreak, streak),
+    flash: {
+      kind: "right",
+      dropId: drop.id,
+      text: drop.item.text,
+      answer: drop.item.answer,
+      atMs: state.timeMs,
+    },
+  };
+}
+
+/** 입력과 일치하는 답 가운데 가장 아래의 방울 하나만 잡는다. */
+export function rainInputAnswer(state: RainState, raw: string): RainState {
+  if (state.phase !== "playing" || !state.input || !raw.trim()) return state;
+  const answer = normalizeRainAnswer(raw);
+  const drop = lowestDrop(
+    state.drops.filter((item) => item.item.answer === answer),
+  );
+  if (drop) return catchDrop(state, drop);
+  return {
+    ...state,
+    streak: 0,
+    flash: null,
+    input: {
+      unmatched: state.input.unmatched + 1,
+      lastUnmatchedMs: state.timeMs,
+    },
   };
 }
 
@@ -339,7 +427,9 @@ export function rainSummary(state: RainState): ArcadeSummary {
     marks: [],
     wrong: state.log.slice(0, 8),
     extras: [
-      { label: "틀림", value: `${state.wrong}방울` },
+      state.input
+        ? { label: "헛입력", value: `${state.input.unmatched}번` }
+        : { label: "틀림", value: `${state.wrong}방울` },
       { label: "놓침", value: `${state.missed}방울` },
       { label: "물 높이", value: `${state.water} / ${RAIN_WATER_MAX}` },
     ],

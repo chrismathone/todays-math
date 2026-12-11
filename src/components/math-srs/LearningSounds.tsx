@@ -16,6 +16,7 @@ import {
   type LearningSoundStatus,
 } from "@/lib/math-srs/learningSoundEngine";
 import {
+  ARCADE_SOUND_FILES,
   LEARNING_SOUND_FILES,
   LEARNING_SOUND_GAIN,
 } from "@/lib/math-srs/learningSoundManifest";
@@ -54,15 +55,23 @@ const serverSnapshot = () => SERVER;
 
 const SoundsContext = createContext(OUTSIDE);
 
-const createEngine = () =>
+const createEngine = (arcade: boolean) =>
   createLearningSoundEngine({
-    files: LEARNING_SOUND_FILES,
+    files: arcade
+      ? { ...LEARNING_SOUND_FILES, ...ARCADE_SOUND_FILES }
+      : LEARNING_SOUND_FILES,
     gain: LEARNING_SOUND_GAIN,
   });
 
-/** 학생 수학 탐험 경계에만 둔다. Context 뿐이고 DOM 을 더하지 않는다. */
-export function LearningSoundsProvider({ children }: { children: ReactNode }) {
-  const [engine] = useState(createEngine);
+/** 학생 수학 경계의 context. 오락실에서만 추가 음원을 고른다. */
+export function LearningSoundsProvider({
+  children,
+  arcade = false,
+}: {
+  children: ReactNode;
+  arcade?: boolean;
+}) {
+  const [engine] = useState(() => createEngine(arcade));
   const { enabled, status } = useSyncExternalStore(
     engine.subscribe,
     engine.getSnapshot,

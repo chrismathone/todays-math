@@ -1,11 +1,20 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type CSSProperties,
+} from "react";
 import type { JourneyTheme } from "@/lib/math-explorers/journeyThemes";
 import {
   RAIN_WATER_MAX,
   rainAnswer,
   rainDropRemainingMs,
+  rainInputAnswer,
   rainRemainingMs,
   rainStart,
   rainSummary,
@@ -15,15 +24,29 @@ import {
   type RainState,
 } from "@/lib/math-arcade/rain";
 import type { ArcadeSummary } from "@/lib/math-arcade/types";
+import {
+  RAIN_DIFFICULTY_LABELS,
+  rainInputKeyboard,
+  type RainDifficulty,
+  type RainMode,
+} from "@/lib/math-arcade/rainInput";
+import { EnterKey } from "@/components/math-srs/AnswerKeyCaps";
 import { useAnswerKeys } from "@/components/math-srs/useAnswerKeys";
 import { useLearningMotion } from "@/components/math-srs/LearningMotion";
-import { ArcadeChoice, ArcadeSubHeader, StreakBadge } from "./ArcadeParts";
+import {
+  ArcadeChoice,
+  ArcadeSoundToggle,
+  ArcadeSubHeader,
+  StreakBadge,
+} from "./ArcadeParts";
+import { useArcadeRoundSounds, useArcadeState } from "./useArcadeRound";
 import s from "./arcade.module.css";
 import r from "./rain.module.css";
 
 /** 방금 일(맞음 · 틀림 · 놓침)을 들판 아래에 보여 두는 시간. */
 const FLASH_MS = 1400;
 const EFFECT_MS = 690;
+const FINISH_HOLD_MS = 800;
 /** 탭을 떠난 동안에는 판을 쉬게 한다. 돌아와도 지난 시간을 한꺼번에 흘리지 않는다. */
 const MAX_STEP_MS = 250;
 /** 들판 위 방울 길의 폭(가운데 길 — `rain.module.css .lane` 과 같은 값). */
@@ -71,6 +94,8 @@ const clock = (ms: number) => {
  */
 export function RainGame({
   grade,
+  mode = "choice",
+  difficulty = "normal",
   seed,
   theme,
   crumb,
@@ -78,21 +103,84 @@ export function RainGame({
   onDone,
 }: {
   grade: string;
+  mode?: RainMode;
+  difficulty?: RainDifficulty;
   seed: number;
   theme: JourneyTheme;
   crumb: string;
   onExit: () => void;
   onDone: (summary: ArcadeSummary) => void;
 }) {
-  const [{ state, effect }, setScene] = useState<RainScene>(() => ({
-    state: rainStart(grade, seed),
+  const [{ state, effect }, commit] = useArcadeState<RainScene>(() => ({
+    state: rainStart(grade, seed, mode, difficulty),
     effect: null,
   }));
   const id = useId();
+  const typing = mode === "input";
+  const [typed, setTyped] = useState("");
+  const entry = useRef<HTMLInputElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const scope = useRef<HTMLDivElement>(null);
   useAnswerKeys(scope);
   const { reduceMotion } = useLearningMotion();
   const over = state.phase === "over";
+
+  const { gesture, answer: answerSound, cue } = useArcadeRoundSounds();
+  const finishTimer = useRef<number | undefined>(undefined);
+  const instruction = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (typing) entry.current?.focus({ preventScroll: true });
+    else instruction.current?.focus();
+    return () => window.clearTimeout(finishTimer.current);
+  }, [typing]);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const root = scope.current;
+    if (!typing || !viewport || !root) return;
+    const resize = () => {
+      root.style.setProperty("--rain-visible-height", viewport.height + "px");
+      if (viewport.scale === 1 && window.innerHeight - viewport.height > 100) {
+        frame.current?.scrollIntoView({ block: "nearest" });
+      }
+    };
+    resize();
+    viewport.addEventListener("resize", resize);
+    return () => viewport.removeEventListener("resize", resize);
+  }, [typing]);
+
+  const advance = useCallback(
+    (update: (scene: RainScene) => RainScene) => {
+      const result = commit(update);
+      if (!result) return;
+      const before = result.previous.state;
+      const after = result.next.state;
+      if (after.flash && before.flash !== after.flash) {
+        const event = "drop:" + after.flash.dropId;
+        if (after.flash.kind === "missed") cue("arcade-splash", event);
+        else answerSound(after.flash.kind, event, before.streak, after.streak);
+      }
+      if (
+        after.input &&
+        after.input.unmatched > (before.input?.unmatched ?? 0)
+      ) {
+        answerSound(
+          "wrong",
+          "unmatched:" + after.input.unmatched,
+          before.streak,
+          after.streak,
+        );
+      }
+      if (after.phase === "over" && before.phase === "playing") {
+        const finish = () => {
+          cue("complete", "end");
+          onDone(rainSummary(after));
+        };
+        if (reduceMotion) finish();
+        else finishTimer.current = window.setTimeout(finish, FINISH_HOLD_MS);
+      }
+    },
+    [answerSound, commit, cue, onDone, reduceMotion],
+  );
 
   useEffect(() => {
     if (over) return;
@@ -101,21 +189,14 @@ export function RainGame({
     const step = (now: number) => {
       const dt = Math.min(MAX_STEP_MS, Math.max(0, now - last));
       last = now;
-      setScene((current) => updateScene(current, rainTick(current.state, dt)));
+      advance((current) => updateScene(current, rainTick(current.state, dt)));
       frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
-  }, [over]);
+  }, [advance, over]);
 
-  const sent = useRef(false);
-  useEffect(() => {
-    if (!over || sent.current) return;
-    sent.current = true;
-    onDone(rainSummary(state));
-  }, [over, state, onDone]);
-
-  const target = rainTarget(state);
+  const target = typing ? null : rainTarget(state);
   const remaining = rainRemainingMs(state);
   const targetTime = target
     ? Math.ceil(rainDropRemainingMs(target) / 1000)
@@ -125,6 +206,9 @@ export function RainGame({
     state.flash && state.timeMs - state.flash.atMs < FLASH_MS
       ? state.flash
       : null;
+  const unmatchedAt = state.input?.lastUnmatchedMs;
+  const unmatched =
+    !flash && unmatchedAt != null && state.timeMs - unmatchedAt < FLASH_MS;
   const drops = [...state.drops].sort((a, b) => b.y - a.y);
   const art = theme.id !== "classic" && !reduceMotion ? "theme" : "none";
   const movingEffect =
@@ -132,22 +216,51 @@ export function RainGame({
       ? { ...effect, kind: flash.kind }
       : null;
   const pick = (index: number) => {
-    if (!target) return;
+    if (!target || over) return;
+    gesture();
     const dropId = target.id;
-    setScene((now) =>
+    advance((now) =>
       rainTarget(now.state)?.id === dropId
         ? updateScene(now, rainAnswer(now.state, index), index)
         : now,
     );
   };
 
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (over) return;
+    if (typed.trim()) {
+      gesture();
+      advance((now) => updateScene(now, rainInputAnswer(now.state, typed)));
+      setTyped("");
+    }
+    entry.current?.focus({ preventScroll: true });
+  };
+
   return (
     <div ref={scope} className={s.screen}>
-      <ArcadeSubHeader back="그만하기" onBack={onExit} crumb={crumb} />
-      <div className={r.cabinet}>
+      <ArcadeSubHeader
+        back="그만하기"
+        onBack={onExit}
+        backDisabled={over}
+        crumb={crumb}
+      />
+      <div
+        ref={frame}
+        className={r.cabinet}
+        data-rain-ending={over || undefined}
+        data-rain-mode={mode}
+        data-rain-difficulty={difficulty}
+        data-arcade-rect="frame"
+      >
         <div className={r.head}>
           <div className={r.title}>
-            <span>연산 산성비</span>
+            <span className={r.titleText}>
+              연산 산성비{" "}
+              <span className={r.difficulty}>
+                {RAIN_DIFFICULTY_LABELS[difficulty]}
+              </span>
+            </span>
             <StreakBadge streak={state.streak} unit="방울" grew />
           </div>
           <div
@@ -159,6 +272,7 @@ export function RainGame({
             <b aria-hidden="true">{clock(remaining)}</b>
             <span className={s.srOnly}>{Math.ceil(remaining / 1000)}초</span>
           </div>
+          <ArcadeSoundToggle />
           <div className={r.water} id={`${id}-water`}>
             <span>물 높이</span>
             <span className={r.levels} aria-hidden="true">
@@ -174,7 +288,12 @@ export function RainGame({
             </span>
           </div>
         </div>
-        <div className={r.field} data-art={art} aria-hidden="true">
+        <div
+          className={r.field}
+          data-art={art}
+          data-arcade-rect="problem"
+          aria-hidden="true"
+        >
           <div className={r.lane} />
           {reduceMotion ? (
             <div
@@ -235,7 +354,7 @@ export function RainGame({
         <div className={r.console}>
           <p
             className={r.flash}
-            data-kind={flash?.kind ?? "none"}
+            data-kind={flash?.kind ?? (unmatched ? "wrong" : "none")}
             role="status"
           >
             {flash
@@ -246,42 +365,96 @@ export function RainGame({
                       ? " · 물에 닿았어요"
                       : " · 물이 한 칸 올라요"
                 }`
-              : " "}
+              : unmatched
+                ? "맞는 방울이 없어요"
+                : " "}
           </p>
-          <p className={r.ask}>가장 아래 방울의 답을 골라요</p>
-          <p className={s.srOnly} id={`${id}-target`} role="status">
-            {target ? `과녁 ${target.item.text}` : "과녁이 아직 없어요"}
+          <p ref={instruction} id={`${id}-ask`} tabIndex={-1} className={r.ask}>
+            {typing
+              ? "방울의 답을 쓰고 Enter를 눌러요"
+              : "가장 아래 방울의 답을 골라요"}
           </p>
-          {targetTime !== null && reduceMotion ? (
-            <p className={s.srOnly} id={`${id}-target-time`}>
-              과녁에 남은 시간 {targetTime}초
-            </p>
-          ) : null}
-          <div
-            className={r.choices}
-            role="group"
-            aria-label="답 고르기"
-            aria-describedby={`${id}-target ${id}-time ${id}-water${targetTime !== null && reduceMotion ? ` ${id}-target-time` : ""}`}
-          >
-            {Array.from({ length: 4 }, (_, i) => {
-              const value = target?.item.choices[i];
-              return (
-                <ArcadeChoice
-                  key={i}
-                  index={i}
-                  reaction={
-                    movingEffect?.kind === "right" && movingEffect.choice === i
-                      ? "splash"
-                      : undefined
-                  }
-                  disabled={!target || over}
-                  onPick={() => pick(i)}
-                >
-                  {value ?? "·"}
-                </ArcadeChoice>
-              );
-            })}
-          </div>
+          {typing ? (
+            <ul className={s.srOnly} aria-label="떨어지는 방울">
+              {drops.map((drop) => (
+                <li key={drop.id}>
+                  {drop.item.text}
+                  {reduceMotion
+                    ? " · " + Math.ceil(rainDropRemainingMs(drop) / 1000) + "초"
+                    : ""}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <>
+              <p className={s.srOnly} id={`${id}-target`} role="status">
+                {target ? "과녁 " + target.item.text : "과녁이 아직 없어요"}
+              </p>
+              {targetTime !== null && reduceMotion ? (
+                <p className={s.srOnly} id={`${id}-target-time`}>
+                  과녁에 남은 시간 {targetTime}초
+                </p>
+              ) : null}
+            </>
+          )}
+          {typing ? (
+            <form
+              className={r.typeAnswer}
+              onSubmit={submit}
+              data-arcade-rect="answers"
+            >
+              <input
+                ref={entry}
+                aria-label="방울의 답"
+                aria-describedby={`${id}-ask ${id}-time ${id}-water`}
+                inputMode={rainInputKeyboard(grade)}
+                value={typed}
+                onChange={(event) => setTyped(event.target.value)}
+                disabled={over}
+                enterKeyHint="done"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
+                maxLength={32}
+              />
+              <button
+                type="submit"
+                aria-keyshortcuts="Enter"
+                className={s.button}
+                disabled={over || !typed.trim()}
+              >
+                입력 <EnterKey />
+              </button>
+            </form>
+          ) : (
+            <div
+              className={r.choices}
+              data-arcade-rect="answers"
+              role="group"
+              aria-label="답 고르기"
+              aria-describedby={`${id}-target ${id}-time ${id}-water${targetTime !== null && reduceMotion ? ` ${id}-target-time` : ""}`}
+            >
+              {Array.from({ length: 4 }, (_, i) => {
+                const value = target?.item.choices[i];
+                return (
+                  <ArcadeChoice
+                    key={i}
+                    index={i}
+                    reaction={
+                      movingEffect?.kind === "right" &&
+                      movingEffect.choice === i
+                        ? "splash"
+                        : undefined
+                    }
+                    disabled={!target || over}
+                    onPick={() => pick(i)}
+                  >
+                    {value ?? "·"}
+                  </ArcadeChoice>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     </div>

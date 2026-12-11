@@ -3,6 +3,10 @@
 import type { CSSProperties, ReactNode, Ref } from "react";
 import type { JourneyTheme } from "@/lib/math-explorers/journeyThemes";
 import { NumberKey } from "@/components/math-srs/AnswerKeyCaps";
+import {
+  useHasLearningSounds,
+  useLearningSounds,
+} from "@/components/math-srs/LearningSounds";
 import { answerKey } from "@/components/math-srs/useAnswerKeys";
 import {
   ARCADE_GAMES,
@@ -61,16 +65,23 @@ export const Icon = {
 export function ArcadeSubHeader({
   back,
   onBack,
+  backDisabled,
   crumb,
 }: {
   back: string;
   onBack?: () => void;
+  backDisabled?: boolean;
   crumb: string;
 }) {
   return (
     <div className={s.subHeader}>
       {onBack ? (
-        <button type="button" className={s.back} onClick={onBack}>
+        <button
+          type="button"
+          className={s.back}
+          onClick={onBack}
+          disabled={backDisabled}
+        >
           {Icon.back}
           <span>{back}</span>
         </button>
@@ -79,6 +90,31 @@ export function ArcadeSubHeader({
       )}
       <span className={s.crumb}>{crumb}</span>
     </div>
+  );
+}
+
+export function ArcadeSoundToggle({ className }: { className?: string }) {
+  const available = useHasLearningSounds();
+  const { enabled, status, setEnabled } = useLearningSounds();
+  if (!available) return null;
+  return (
+    <button
+      type="button"
+      aria-label="효과음"
+      aria-pressed={enabled}
+      className={className ? `${s.soundToggle} ${className}` : s.soundToggle}
+      data-learning-sound-status={status}
+      onClick={() => setEnabled(!enabled)}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" {...stroke} strokeWidth={1.8}>
+        <path d="M3.5 9.5h4l5-4v13l-5-4h-4z" />
+        {enabled ? (
+          <path d="M16 9a4.2 4.2 0 0 1 0 6m2.4-8.3a7.4 7.4 0 0 1 0 10.6" />
+        ) : (
+          <path d="m16 9.5 5 5m0-5-5 5" />
+        )}
+      </svg>
+    </button>
   );
 }
 
@@ -161,6 +197,7 @@ export function ArcadeBand({
       <div className={s.band} data-art={theme.boardImage ? "theme" : "none"}>
         <span className={`${s.pad} ${s.padTitle}`}>{title}</span>
         <span className={`${s.pad} ${s.padCount}`}>{count}</span>
+        <ArcadeSoundToggle className={s.bandSound} />
         {rider && theme.boardImage ? (
           // eslint-disable-next-line @next/next/no-img-element -- 공개 그림 한 장 · 크기 고정(진도판과 같은 그림)
           <img
@@ -195,6 +232,7 @@ export const countOf = (now: number, total: number, unit: string) => (
  * (codex 1차 — H4 에서 이 말이 빠지자 막대가 제한 시간으로 읽혔다). `resetKey` 가 바뀌면 다시 찬다.
  */
 export function ArcadeStreak({
+  compact,
   windowMs,
   running,
   resetKey,
@@ -202,6 +240,7 @@ export function ArcadeStreak({
   grew,
   unit = "문제",
 }: {
+  compact?: boolean;
   windowMs: number;
   running: boolean;
   resetKey: string | number;
@@ -210,7 +249,7 @@ export function ArcadeStreak({
   unit?: string;
 }) {
   return (
-    <div className={s.streakRow}>
+    <div className={s.streakRow} data-compact={compact || undefined}>
       <span className={s.streakLabel}>연속 시간</span>
       <span className={s.streakTrack} aria-hidden="true">
         <span
@@ -305,12 +344,14 @@ export function ArcadeChoice({
 export function ArcadeWhy({
   label = "까닭",
   children,
+  scrollable,
 }: {
   label?: string;
   children: ReactNode;
+  scrollable?: boolean;
 }) {
   return (
-    <div className={s.why}>
+    <div className={s.why} tabIndex={scrollable ? 0 : undefined}>
       <div className={s.whyLabel}>{label}</div>
       <div className={s.whyBody}>{children}</div>
     </div>

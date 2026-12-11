@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import type { JourneyTheme } from "@/lib/math-explorers/journeyThemes";
 import { streakWindowMs } from "@/lib/math-arcade/streak";
 import {
@@ -27,6 +33,7 @@ import {
   type BandCell,
 } from "./ArcadeParts";
 import { RIGHT_PAUSE_MS } from "./TruthGame";
+import { useArcadeRoundSounds, useArcadeState } from "./useArcadeRound";
 import { useAnswerTimer } from "./useAnswerTimer";
 import s from "./arcade.module.css";
 import g from "./games.module.css";
@@ -52,7 +59,10 @@ export function ChosungGame({
   onExit: () => void;
   onDone: (summary: ArcadeSummary) => void;
 }) {
-  const [state, setState] = useState(() => chosungStart(items, { retryOnly }));
+  const [state, commit] = useArcadeState(() =>
+    chosungStart(items, { retryOnly }),
+  );
+  const { gesture, answer: answerSound, cue } = useArcadeRoundSounds();
   const [value, setValue] = useState("");
   const [focused, setFocused] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -60,6 +70,11 @@ export function ChosungGame({
   const elapsed = useAnswerTimer(state.index);
   const item = state.items[state.index];
   const answer = state.phase === "feedback" ? state.answers.at(-1) : undefined;
+
+  const next = useCallback(() => {
+    setValue("");
+    if (commit(chosungNext)?.next.phase === "done") cue("complete", "end");
+  }, [commit, cue]);
 
   const sent = useRef(false);
   useEffect(() => {
@@ -69,14 +84,11 @@ export function ChosungGame({
   }, [state, onDone]);
   useEffect(() => {
     if (answer?.mark === "right") {
-      const timer = window.setTimeout(() => {
-        setValue("");
-        setState((now) => chosungNext(now));
-      }, RIGHT_PAUSE_MS);
+      const timer = window.setTimeout(next, RIGHT_PAUSE_MS);
       return () => window.clearTimeout(timer);
     }
     if (answer) nextButton.current?.focus();
-  }, [answer]);
+  }, [answer, next]);
   useEffect(() => {
     if (state.phase === "asking") input.current?.focus();
   }, [state.index, state.phase]);
@@ -104,16 +116,23 @@ export function ChosungGame({
     if (i < typed.length) return "typed";
     return focused && i === typed.length ? "next" : "hint";
   };
+  const pick = (input: string | null) => {
+    gesture();
+    const result = commit((now) => chosungAnswer(now, input, elapsed()));
+    const mark = result?.next.answers.at(-1)?.mark;
+    if (result && mark)
+      answerSound(
+        mark,
+        "answer:" + result.previous.index,
+        result.previous.streak,
+        result.next.streak,
+      );
+  };
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!value.trim() || state.phase !== "asking") return;
-    setState((now) => chosungAnswer(now, value, elapsed()));
+    if (value.trim()) pick(value);
   };
-  const giveUp = () => setState((now) => chosungAnswer(now, null, elapsed()));
-  const next = () => {
-    setValue("");
-    setState((now) => chosungNext(now));
-  };
+  const giveUp = () => pick(null);
   const cells: BandCell[] = state.items.map((_, i) =>
     i < state.answers.length
       ? state.answers[i]!.mark
@@ -125,7 +144,11 @@ export function ChosungGame({
   return (
     <div className={s.screen}>
       <ArcadeSubHeader back="그만하기" onBack={onExit} crumb={crumb} />
-      <section className={s.sheet} aria-label="초성 빈칸">
+      <section
+        className={s.sheet}
+        data-arcade-rect="frame"
+        aria-label="초성 빈칸"
+      >
         <ArcadeBand
           theme={theme}
           title={retryOnly ? "초성 · 틀린 것만" : "초성 빈칸"}
@@ -134,7 +157,7 @@ export function ChosungGame({
           riderAt={(state.index + 0.5) / state.items.length}
           stripLabel="낱말마다 첫 답"
         />
-        <div className={s.sheetBody}>
+        <form className={s.playBody} onSubmit={submit}>
           <ArcadeStreak
             windowMs={streakWindowMs(chosungTargetMs(item))}
             running={state.phase === "asking"}
@@ -143,15 +166,19 @@ export function ChosungGame({
             grew={state.grew}
             unit="낱말"
           />
-          {item.label ? (
-            <div className={s.chipRow}>
-              <span className={s.chip}>개념</span>
-              <span className={s.chipLabel}>
-                <MathText text={item.label} />
-              </span>
-            </div>
-          ) : null}
-          <form onSubmit={submit}>
+          <div
+            className={s.playProblem}
+            data-arcade-rect="problem"
+            tabIndex={0}
+          >
+            {item.label ? (
+              <div className={s.chipRow}>
+                <span className={s.chip}>개념</span>
+                <span className={s.chipLabel}>
+                  <MathText text={item.label} />
+                </span>
+              </div>
+            ) : null}
             <div className={g.sentence}>
               <FadingMath text={item.before} />
               <span className={g.cells}>
@@ -189,45 +216,56 @@ export function ChosungGame({
               </span>
               <FadingMath text={item.after} />
             </div>
-            {state.phase === "asking" ? (
-              <>
-                <div className={g.inputRow}>
-                  <span className={s.hint}>초성에 맞는 낱말을 써요</span>
-                  <button type="button" className={s.quiet} onClick={giveUp}>
-                    아직 모르겠어요
-                  </button>
-                </div>
-                <div className={g.submit}>
-                  <button
-                    type="submit"
-                    className={s.button}
-                    aria-keyshortcuts="Enter"
-                    disabled={!value.trim()}
-                  >
-                    <span>확인</span>
-                    <EnterKey />
-                  </button>
-                </div>
-              </>
+          </div>
+          <div
+            className={s.playDeck}
+            data-compact="true"
+            data-covered={answer && answer.mark !== "right" ? true : undefined}
+          >
+            <div
+              className={s.playHint}
+              data-hidden={state.phase !== "asking" || undefined}
+            >
+              <span className={s.hint}>초성에 맞는 낱말을 써요</span>
+              <button
+                type="button"
+                className={s.quiet}
+                disabled={state.phase !== "asking"}
+                onClick={giveUp}
+              >
+                아직 모르겠어요
+              </button>
+            </div>
+            <div className={g.submit} data-arcade-rect="answers">
+              <button
+                type="submit"
+                className={s.button}
+                aria-keyshortcuts="Enter"
+                disabled={state.phase !== "asking" || !value.trim()}
+              >
+                <span>확인</span>
+                <EnterKey />
+              </button>
+            </div>
+
+            {answer && answer.mark !== "right" ? (
+              <div className={s.playFeedback} data-arcade-rect="feedback">
+                <ArcadeWhy label={answer.input ? "맞는 낱말" : "이 칸의 낱말"}>
+                  <b>{item.answer}</b>
+                </ArcadeWhy>
+                <ArcadeNext
+                  buttonRef={nextButton}
+                  label={
+                    state.index + 1 < state.items.length
+                      ? "다음 낱말"
+                      : "결과 보기"
+                  }
+                  onClick={next}
+                />
+              </div>
             ) : null}
-          </form>
-          {answer && answer.mark !== "right" ? (
-            <>
-              <ArcadeWhy label={answer.input ? "맞는 낱말" : "이 칸의 낱말"}>
-                <b>{item.answer}</b>
-              </ArcadeWhy>
-              <ArcadeNext
-                buttonRef={nextButton}
-                label={
-                  state.index + 1 < state.items.length
-                    ? "다음 낱말"
-                    : "결과 보기"
-                }
-                onClick={next}
-              />
-            </>
-          ) : null}
-        </div>
+          </div>
+        </form>
       </section>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { JourneyTheme } from "@/lib/math-explorers/journeyThemes";
 import { streakWindowMs } from "@/lib/math-arcade/streak";
 import {
@@ -21,6 +21,7 @@ import { useAnswerKeys } from "@/components/math-srs/useAnswerKeys";
 import {
   ArcadeBand,
   ArcadeChoice,
+  ArcadeEffect,
   ArcadeNext,
   ArcadeStreak,
   ArcadeSubHeader,
@@ -31,6 +32,7 @@ import {
   type ChoiceState,
 } from "./ArcadeParts";
 import { RIGHT_PAUSE_MS } from "./TruthGame";
+import { useArcadeRoundSounds, useArcadeState } from "./useArcadeRound";
 import { useAnswerTimer } from "./useAnswerTimer";
 import s from "./arcade.module.css";
 import g from "./games.module.css";
@@ -55,7 +57,8 @@ export function BoardGame({
   onExit: () => void;
   onDone: (summary: ArcadeSummary) => void;
 }) {
-  const [state, setState] = useState(() => boardStart(cards, seed));
+  const [state, commit] = useArcadeState(() => boardStart(cards, seed));
+  const { gesture, answer: answerSound, cue } = useArcadeRoundSounds();
   const [recentFlip, setRecentFlip] = useState<number | null>(null);
   const scope = useRef<HTMLDivElement>(null);
   const tileGrid = useRef<HTMLOListElement>(null);
@@ -63,9 +66,24 @@ export function BoardGame({
   const questionText = useRef<HTMLDivElement>(null);
   const backButton = useRef<HTMLButtonElement>(null);
   useAnswerKeys(scope);
+  useEffect(() => tileGrid.current?.focus({ preventScroll: true }), []);
   const elapsed = useAnswerTimer(
     `${state.open ?? "-"}:${state.open == null ? 0 : state.cells[state.open]!.attempts}`,
   );
+
+  const close = useCallback(() => {
+    const result = commit(boardClose);
+    if (!result) return;
+    if (result.next.phase === "done") cue("complete", "end");
+    else if (result.previous.feedback?.mark === "right") {
+      setRecentFlip(result.previous.open);
+      cue("arcade-flip", "flip:" + result.previous.open);
+    }
+  }, [commit, cue]);
+  const finish = () => {
+    gesture();
+    if (commit(boardFinish)?.next.phase === "done") cue("complete", "end");
+  };
 
   const sent = useRef(false);
   useEffect(() => {
@@ -77,14 +95,11 @@ export function BoardGame({
   useEffect(() => {
     if (feedback?.mark === "right") {
       questionText.current?.focus();
-      const timer = window.setTimeout(() => {
-        setRecentFlip(state.open);
-        setState((now) => boardClose(now));
-      }, RIGHT_PAUSE_MS);
+      const timer = window.setTimeout(close, RIGHT_PAUSE_MS);
       return () => window.clearTimeout(timer);
     }
     if (feedback) backButton.current?.focus();
-  }, [feedback, state.open]);
+  }, [close, feedback]);
   useEffect(() => {
     if (state.phase === "asking") {
       lastOpen.current = state.open;
@@ -114,8 +129,19 @@ export function BoardGame({
   const answered = state.order.length > 0;
   const question = state.question;
   const openCell = state.open == null ? null : state.cells[state.open]!;
-  const pick = (value: BoardPick) =>
-    setState((now) => boardAnswer(now, value, elapsed()));
+  const pick = (value: BoardPick) => {
+    gesture();
+    const result = commit((now) => boardAnswer(now, value, elapsed()));
+    if (!result || !result.next.feedback || result.previous.open === null)
+      return;
+    const cell = result.previous.cells[result.previous.open]!;
+    answerSound(
+      result.next.feedback.mark,
+      "answer:" + result.previous.open + ":" + cell.attempts,
+      result.previous.streak,
+      result.next.streak,
+    );
+  };
 
   const blankState = (i: number): ChoiceState => {
     if (!feedback || question?.kind !== "blank") return "base";
@@ -147,12 +173,18 @@ export function BoardGame({
           stripLabel="맞혀 뒤집은 칸"
         />
       </div>
-      <div className={g.boardLayout} data-open={question ? "true" : "false"}>
-        <div className={g.boardPanel}>
+      <div
+        className={g.boardLayout}
+        data-arcade-rect="frame"
+        data-open={question ? "true" : "false"}
+      >
+        <div className={g.boardPanel} data-arcade-rect="board">
           <div className={g.tiles}>
             <ol
               ref={tileGrid}
+              tabIndex={-1}
               className={g.tileGrid}
+              data-arcade-rect="tiles"
               aria-label="복습판 — 칸을 누르면 문제가 열려요"
             >
               {state.cells.map((cell, i) => {
@@ -201,7 +233,8 @@ export function BoardGame({
                         data-board-index={i}
                         onClick={() => {
                           setRecentFlip(null);
-                          setState((now) => boardOpen(now, i));
+                          gesture();
+                          commit((now) => boardOpen(now, i));
                         }}
                         aria-label={`${i + 1}번 칸 ${cell.card.name}${cell.state === "retry" ? " — 다시 볼 칸" : ""}`}
                       >
@@ -240,23 +273,24 @@ export function BoardGame({
             <span>
               줄 완성 {rows.size}줄{retry > 0 ? ` · 다시 볼 칸 ${retry}칸` : ""}
             </span>
-            {answered && state.phase === "board" ? (
-              <button
-                type="button"
-                className={s.quiet}
-                onClick={() => setState((now) => boardFinish(now))}
-              >
-                여기까지 하고 결과 보기
-              </button>
-            ) : null}
+            <button
+              type="button"
+              className={s.quiet}
+              data-hidden={!(answered && state.phase === "board") || undefined}
+              disabled={!(answered && state.phase === "board")}
+              onClick={finish}
+            >
+              여기까지 하고 결과 보기
+            </button>
           </div>
         </div>
-        {question && openCell ? (
-          <section
-            className={`${s.sheet} ${g.question}`}
-            aria-label="칸의 문제"
-          >
-            <div className={s.sheetBody}>
+        <section
+          className={`${s.sheet} ${g.question}`}
+          data-arcade-rect="questionFrame"
+          aria-label="칸의 문제"
+        >
+          <div className={s.playBody}>
+            {question && openCell ? (
               <ArcadeStreak
                 windowMs={streakWindowMs(boardTargetMs(question))}
                 running={state.phase === "asking"}
@@ -265,47 +299,89 @@ export function BoardGame({
                 grew={state.grew}
                 unit="칸"
               />
-              <div className={s.chipRow}>
-                <span className={s.chip}>
-                  {(state.open ?? 0) + 1}번 칸
-                  {openCell.state === "retry" && !feedback ? " · 다시" : ""}
-                </span>
-                <span className={s.chipLabel}>
-                  <FadingMath text={openCell.card.name} />
-                </span>
-              </div>
-              {question.kind === "blank" ? (
+            ) : (
+              <span aria-hidden="true" />
+            )}
+            <div
+              className={s.playProblem}
+              data-arcade-rect="problem"
+              tabIndex={0}
+            >
+              {question && openCell ? (
                 <>
-                  <div ref={questionText} className={g.sentence} tabIndex={-1}>
-                    <FadingMath text={question.before} />
-                    <span
-                      className={g.blankBox}
-                      data-state={feedback ? "ok" : "base"}
-                    >
-                      {feedback ? (
-                        <FadingMath
-                          text={question.choices[question.answerIndex]!}
-                        />
-                      ) : (
-                        <span className={s.srOnly}>빈칸</span>
-                      )}
+                  <div className={s.chipRow}>
+                    <span className={s.chip}>
+                      {(state.open ?? 0) + 1}번 칸
+                      {openCell.state === "retry" && !feedback ? " · 다시" : ""}
                     </span>
-                    <FadingMath text={question.after} />
+                    <span className={s.chipLabel}>
+                      <FadingMath text={openCell.card.name} />
+                    </span>
                   </div>
-                  {state.phase === "asking" ? (
-                    <div className={s.hintRow}>
-                      <span className={s.hint}>빈칸에 맞는 낱말을 골라요</span>
-                      <button
-                        type="button"
-                        className={s.quiet}
-                        onClick={() => pick(null)}
+                  {question.kind === "blank" ? (
+                    <div
+                      ref={questionText}
+                      className={g.sentence}
+                      tabIndex={-1}
+                    >
+                      <FadingMath text={question.before} />
+                      <span
+                        className={g.blankBox}
+                        data-state={feedback ? "ok" : "base"}
                       >
-                        아직 모르겠어요
-                      </button>
+                        {feedback ? (
+                          <FadingMath
+                            text={question.choices[question.answerIndex]!}
+                          />
+                        ) : (
+                          <span className={s.srOnly}>빈칸</span>
+                        )}
+                      </span>
+                      <FadingMath text={question.after} />
                     </div>
-                  ) : null}
-                  <div className={g.choices4}>
-                    {question.choices.map((word, i) => {
+                  ) : (
+                    <div
+                      ref={questionText}
+                      className={s.statement}
+                      tabIndex={-1}
+                    >
+                      <FadingMath text={question.statement} />
+                    </div>
+                  )}
+                </>
+              ) : (
+                <p className={g.boardHint}>
+                  칸을 누르면 문제가 열려요. 한 줄을 다 뒤집으면 줄 완성이에요.
+                </p>
+              )}
+            </div>
+            <div
+              className={s.playDeck}
+              data-covered={
+                feedback && feedback.mark !== "right" ? true : undefined
+              }
+            >
+              <div
+                className={s.playHint}
+                data-hidden={state.phase !== "asking" || undefined}
+              >
+                <span className={s.hint}>
+                  {question?.kind === "blank"
+                    ? "빈칸에 맞는 낱말을 골라요"
+                    : "이 문장이 맞는지 골라요"}
+                </span>
+                <button
+                  type="button"
+                  className={s.quiet}
+                  disabled={state.phase !== "asking"}
+                  onClick={() => pick(null)}
+                >
+                  아직 모르겠어요
+                </button>
+              </div>
+              <div className={g.choices4} data-arcade-rect="answers">
+                {question?.kind === "blank"
+                  ? question.choices.map((word, i) => {
                       const look = blankState(i);
                       return (
                         <ArcadeChoice
@@ -320,70 +396,80 @@ export function BoardGame({
                           <FadingMath text={word} />
                         </ArcadeChoice>
                       );
-                    })}
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div ref={questionText} className={s.statement} tabIndex={-1}>
-                    <FadingMath text={question.statement} />
-                  </div>
-                  {state.phase === "asking" ? (
-                    <div className={s.hintRow}>
-                      <span className={s.hint}>이 문장이 맞는지 골라요</span>
-                      <button
-                        type="button"
-                        className={s.quiet}
-                        onClick={() => pick(null)}
-                      >
-                        아직 모르겠어요
-                      </button>
+                    })
+                  : question?.kind === "trap"
+                    ? [true, false].map((value, i) => {
+                        const look = trapState(value);
+                        return (
+                          <ArcadeChoice
+                            key={String(value)}
+                            index={i}
+                            state={look}
+                            tag={tagOf(look)}
+                            reaction={reactionOf(value)}
+                            disabled={state.phase !== "asking"}
+                            onPick={() => pick(value)}
+                          >
+                            <span className={s.mark}>
+                              {value ? Icon.circle : Icon.cross}
+                            </span>{" "}
+                            {value ? "맞다" : "틀리다"}
+                          </ArcadeChoice>
+                        );
+                      })
+                    : null}
+              </div>
+              {question && feedback && feedback.mark !== "right" ? (
+                <div className={s.playFeedback} data-arcade-rect="feedback">
+                  {feedback.mark === "wrong" ? (
+                    <ArcadeEffect kind="wrong" />
+                  ) : null}
+                  <ArcadeWhy
+                    label={question.kind === "blank" ? "맞는 낱말" : "까닭"}
+                  >
+                    <div className={s.said}>
+                      {feedback.pick !== null ? (
+                        <span className={s.mine}>
+                          내 답{" "}
+                          <FadingMath
+                            text={
+                              question.kind === "blank" &&
+                              typeof feedback.pick === "number"
+                                ? question.choices[feedback.pick]!
+                                : feedback.pick
+                                  ? "맞다"
+                                  : "틀리다"
+                            }
+                          />
+                        </span>
+                      ) : null}
+                      <span className={s.right}>
+                        정답{" "}
+                        <FadingMath
+                          text={
+                            question.kind === "blank"
+                              ? question.choices[question.answerIndex]!
+                              : question.answer
+                                ? "맞다"
+                                : "틀리다"
+                          }
+                        />
+                      </span>
                     </div>
-                  ) : null}
-                  <div className={s.choices}>
-                    {[true, false].map((value, i) => {
-                      const look = trapState(value);
-                      return (
-                        <ArcadeChoice
-                          key={String(value)}
-                          index={i}
-                          state={look}
-                          tag={tagOf(look)}
-                          reaction={reactionOf(value)}
-                          disabled={state.phase !== "asking"}
-                          onPick={() => pick(value)}
-                        >
-                          <span className={s.mark}>
-                            {value ? Icon.circle : Icon.cross}
-                          </span>{" "}
-                          {value ? "맞다" : "틀리다"}
-                        </ArcadeChoice>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
-              {feedback && feedback.mark !== "right" ? (
-                <>
-                  {question.kind === "trap" ? (
-                    <ArcadeWhy>
+                    {question.kind === "trap" ? (
                       <FadingMath text={question.why} />
-                    </ArcadeWhy>
-                  ) : null}
+                    ) : null}
+                  </ArcadeWhy>
                   <ArcadeNext
                     buttonRef={backButton}
                     label="판으로 돌아가기"
-                    onClick={() => setState((now) => boardClose(now))}
+                    onClick={close}
                   />
-                </>
+                </div>
               ) : null}
             </div>
-          </section>
-        ) : (
-          <p className={`${s.note} ${g.boardHint}`}>
-            칸을 누르면 문제가 열려요. 한 줄을 다 뒤집으면 줄 완성이에요.
-          </p>
-        )}
+          </div>
+        </section>
       </div>
     </div>
   );

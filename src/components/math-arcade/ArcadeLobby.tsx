@@ -9,7 +9,13 @@ import {
 } from "@/lib/math-arcade/types";
 import type { ArcadeScore } from "@/lib/math-arcade/records";
 import { ArcadeGuide } from "./ArcadeGuide";
-import { ArcadeSubHeader, Icon, boardStyle, scoreText } from "./ArcadeParts";
+import {
+  ArcadeSoundToggle,
+  ArcadeSubHeader,
+  Icon,
+  boardStyle,
+  scoreText,
+} from "./ArcadeParts";
 import s from "./arcade.module.css";
 
 /** 오늘 학습의 상태 — 마치면 그날 내내 열리고, 할 공부가 없는 날도 열린다(§8.27 «열리는 때»). */
@@ -85,6 +91,7 @@ export function ArcadeLobby({
       <ArcadeSubHeader back="학습 홈" onBack={onBack} crumb={crumb} />
       <div className={`${s.scene} ${s.lobbyScene}`} style={boardStyle(theme)}>
         <h1 className={s.lobbyTitle}>수학 오락실</h1>
+        <ArcadeSoundToggle className={s.lobbySound} />
         {rider ? (
           // eslint-disable-next-line @next/next/no-img-element -- 진도판의 탈것(공개 그림)
           <img className={s.sceneRider} src={rider} alt="" aria-hidden="true" />
@@ -123,7 +130,8 @@ export function ArcadeLobby({
                 <div className={s.gameLine}>{info.line}</div>
                 {record ? (
                   <div className={s.gameLine}>
-                    내 최고 {scoreText(id, record)}
+                    {id === "rain" ? "보통 · 번호 고르기 최고" : "내 최고"}{" "}
+                    {scoreText(id, record)}
                   </div>
                 ) : null}
               </div>

@@ -17,7 +17,9 @@ import {
   type JourneyTheme,
 } from "@/lib/math-explorers/journeyThemes";
 import { StudentAppShell } from "@/components/learn/StudentAppShell";
+import type { RainDifficulty, RainMode } from "@/lib/math-arcade/rainInput";
 import { ArcadeApp } from "@/components/math-arcade/ArcadeApp";
+import { LearningSoundsProvider } from "@/components/math-srs/LearningSounds";
 import type { ArcadeToday } from "@/components/math-arcade/ArcadeLobby";
 import s from "./demo.module.css";
 
@@ -49,6 +51,8 @@ export function ArcadeDemo({
   guide,
   today,
   start,
+  startRainMode,
+  startRainDifficulty,
   seed,
 }: {
   chapters: { grade: string; chapters: ArcadeChapter[] }[];
@@ -59,6 +63,8 @@ export function ArcadeDemo({
   guide: GuideId | null;
   today: ArcadeToday;
   start: ArcadeDemoStart;
+  startRainMode: RainMode;
+  startRainDifficulty: RainDifficulty;
   seed: number;
 }) {
   const router = useRouter();
@@ -174,16 +180,20 @@ export function ArcadeDemo({
         preview
         previewPath="/learn"
       >
-        <ArcadeApp
-          key={`${chapterKey}|${theme.id}|${guide}|${today}|${start}|${seed}`}
-          pool={pool}
-          boardCards={boardCards}
-          theme={theme}
-          guide={guide}
-          today={today}
-          seed={seed}
-          start={start}
-        />
+        <LearningSoundsProvider arcade>
+          <ArcadeApp
+            key={`${chapterKey}|${theme.id}|${guide}|${today}|${start}|${startRainMode}|${startRainDifficulty}|${seed}`}
+            pool={pool}
+            boardCards={boardCards}
+            theme={theme}
+            guide={guide}
+            today={today}
+            seed={seed}
+            start={start}
+            startRainMode={startRainMode}
+            startRainDifficulty={startRainDifficulty}
+          />
+        </LearningSoundsProvider>
       </StudentAppShell>
     </div>
   );

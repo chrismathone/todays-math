@@ -69,6 +69,7 @@ export default async function MathArcadeDevPage({
       : "lobby";
   const seedParam = Number(one("seed"));
   const seed = Number.isInteger(seedParam) ? seedParam : 20261211;
+  const rainDifficulty = one("rainDifficulty");
 
   return (
     <ArcadeDemo
@@ -80,6 +81,12 @@ export default async function MathArcadeDevPage({
       guide={guide}
       today={today}
       start={start}
+      startRainMode={one("rainMode") === "input" ? "input" : "choice"}
+      startRainDifficulty={
+        rainDifficulty === "easy" || rainDifficulty === "hard"
+          ? rainDifficulty
+          : "normal"
+      }
       seed={seed}
     />
   );

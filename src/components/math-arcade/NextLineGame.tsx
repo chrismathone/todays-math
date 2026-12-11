@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef } from "react";
 import type { JourneyTheme } from "@/lib/math-explorers/journeyThemes";
 import { streakWindowMs } from "@/lib/math-arcade/streak";
 import {
@@ -18,12 +18,14 @@ import {
   ArcadeChoice,
   ArcadeNext,
   ArcadeStreak,
+  ArcadeSoundToggle,
   ArcadeSubHeader,
   ArcadeWhy,
   Icon,
   type ChoiceState,
 } from "./ArcadeParts";
 import { RIGHT_PAUSE_MS } from "./TruthGame";
+import { useArcadeRoundSounds, useArcadeState } from "./useArcadeRound";
 import { useAnswerTimer } from "./useAnswerTimer";
 import s from "./arcade.module.css";
 import n from "./nextLine.module.css";
@@ -47,11 +49,13 @@ export function NextLineGame({
   onExit: () => void;
   onDone: (summary: ArcadeSummary) => void;
 }) {
-  const [{ state, picked }, setRound] = useState(() => ({
+  const [{ state, picked }, commit] = useArcadeState(() => ({
     state: nextLineStart(seed),
     picked: null as number | null,
   }));
+  const { gesture, answer: answerSound, cue } = useArcadeRoundSounds();
   const scope = useRef<HTMLDivElement>(null);
+  const boardLines = useRef<HTMLOListElement>(null);
   const prompt = useRef<HTMLParagraphElement>(null);
   const nextButton = useRef<HTMLButtonElement>(null);
   const reasonId = useId();
@@ -61,11 +65,12 @@ export function NextLineGame({
   const elapsed = useAnswerTimer(questionKey);
   const view = nextLineView(state);
   const advance = useCallback(() => {
-    setRound((current) => ({
-      state: nextLineContinue(current.state),
-      picked: null,
-    }));
-  }, []);
+    const result = commit((current) => {
+      const next = nextLineContinue(current.state);
+      return next === current.state ? current : { state: next, picked: null };
+    });
+    if (result?.next.state.phase === "done") cue("complete", "end");
+  }, [commit, cue]);
 
   const sent = useRef(false);
   useEffect(() => {
@@ -82,14 +87,34 @@ export function NextLineGame({
     }
   }, [advance, questionKey, state.phase]);
 
+  useLayoutEffect(() => {
+    const lines = boardLines.current;
+    if (!lines) return;
+    lines.scrollTop = lines.scrollHeight;
+    const frame = requestAnimationFrame(() => {
+      lines.scrollTop = lines.scrollHeight;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [view.lines.length]);
+
   if (state.phase === "done") return null;
   const asking = state.phase === "asking" || state.phase === "reason";
   const pick = (index: number | null) => {
+    gesture();
     const spent = elapsed();
-    setRound((current) => {
+    const result = commit((current) => {
       const next = nextLinePick(current.state, index, spent);
       return next === current.state ? current : { state: next, picked: index };
     });
+    if (!result) return;
+    const { state: before } = result.previous;
+    const { state: after } = result.next;
+    answerSound(
+      after.phase === "right" ? "right" : index === null ? "pass" : "wrong",
+      "answer:" + before.problem + ":" + before.step + ":" + before.tries,
+      before.streak,
+      after.streak,
+    );
   };
 
   return (
@@ -97,21 +122,29 @@ export function NextLineGame({
       <ArcadeSubHeader back="그만하기" onBack={onExit} crumb={crumb} />
       <div className={n.head}>
         <span className={n.title}>다음 줄 고르기</span>
-        <span className={n.count}>
-          문제{" "}
-          <b>
-            {view.problemIndex + 1} / {view.problemCount}
-          </b>{" "}
-          · 줄{" "}
-          <b>
-            {view.doneSteps} / {view.totalSteps}
-          </b>
-        </span>
+        <div className={n.readout}>
+          <span className={n.count}>
+            문제{" "}
+            <b>
+              {view.problemIndex + 1} / {view.problemCount}
+            </b>{" "}
+            · 줄{" "}
+            <b>
+              {view.doneSteps} / {view.totalSteps}
+            </b>
+          </span>
+          <ArcadeSoundToggle />
+        </div>
       </div>
-      <div className={n.layout}>
-        <div className={n.board}>
+      <div className={n.layout} data-arcade-rect="frame">
+        <div className={n.board} data-arcade-rect="board">
           <span className={n.boardLabel}>방정식을 풀어요</span>
-          <ol className={n.lines} aria-label="풀이">
+          <ol
+            ref={boardLines}
+            className={n.lines}
+            aria-label="풀이"
+            tabIndex={0}
+          >
             {view.lines.map((line, i) => (
               <li key={`${state.problem}-${i}`} className={n.line}>
                 <span
@@ -140,8 +173,9 @@ export function NextLineGame({
           </ol>
         </div>
         <section className={s.sheet} aria-label="지금 물음">
-          <div className={s.sheetBody}>
+          <div className={s.playBody}>
             <ArcadeStreak
+              compact
               windowMs={streakWindowMs(NEXT_LINE_TARGET_MS)}
               running={asking}
               resetKey={questionKey}
@@ -149,92 +183,108 @@ export function NextLineGame({
               grew={state.grew}
               unit="줄"
             />
-            <p
-              key={questionKey}
-              ref={prompt}
-              className={n.prompt}
-              tabIndex={-1}
-              aria-describedby={state.phase === "reason" ? reasonId : undefined}
+            <div
+              className={s.playProblem}
+              data-arcade-rect="problem"
+              tabIndex={0}
             >
-              {view.reveal ? "맞는 줄" : view.prompt}
-            </p>
-            {asking ? (
-              <div className={s.hintRow}>
-                <span className={s.hint}>
-                  {state.phase === "reason"
-                    ? "한 번 더 골라요"
-                    : "다음에 쓸 줄을 골라요"}
-                </span>
-                <button
-                  type="button"
-                  className={s.quiet}
-                  onClick={() => pick(null)}
-                >
-                  아직 모르겠어요
-                </button>
-              </div>
-            ) : null}
-            <div className={n.choiceList}>
-              {view.choices.map((choice, i) => {
-                const right = view.reveal
-                  ? choice.latex === view.reveal.latex
-                  : state.phase === "right" && i === picked;
-                const wrong = choice.disabled || (view.reveal && i === picked);
-                const look: ChoiceState = right ? "ok" : wrong ? "no" : "base";
-                const tag = right
-                  ? "정답"
-                  : wrong
-                    ? i === picked
-                      ? "내 답"
-                      : "첫 답"
-                    : undefined;
-                return (
-                  <ArcadeChoice
-                    key={`${state.problem}-${state.step}-${i}`}
-                    index={i}
-                    state={look}
-                    tag={tag}
-                    reaction={
-                      i === picked
-                        ? right
-                          ? "right"
-                          : wrong
-                            ? "wrong"
-                            : undefined
-                        : undefined
-                    }
-                    disabled={!asking || choice.disabled}
-                    onPick={() => pick(i)}
-                  >
-                    <MathText text={tex(choice.latex)} />
-                    {choice.label ? (
-                      <span className={n.choiceLabel}>
-                        <MathText text={choice.label} />
-                      </span>
-                    ) : null}
-                  </ArcadeChoice>
-                );
-              })}
+              <p
+                key={questionKey}
+                ref={prompt}
+                className={n.prompt}
+                tabIndex={-1}
+                aria-describedby={
+                  state.phase === "reason" ? reasonId : undefined
+                }
+              >
+                {view.reveal ? "맞는 줄" : view.prompt}
+              </p>
+              {view.reason && state.phase === "reason" ? (
+                <div className={n.reason} id={reasonId}>
+                  <ArcadeWhy>
+                    <MathText text={view.reason} />
+                  </ArcadeWhy>
+                </div>
+              ) : null}
+              {view.reveal ? (
+                <ArcadeWhy>
+                  <MathText text={view.reveal.act + " 칠판에 쓴 줄이 돼요."} />
+                </ArcadeWhy>
+              ) : null}
             </div>
-            {view.reason && state.phase === "reason" ? (
-              <div className={n.reason} id={reasonId}>
-                <ArcadeWhy>
-                  <MathText text={view.reason} />
-                </ArcadeWhy>
+            <div className={s.playDeck}>
+              <div className={s.playHint}>
+                {asking ? (
+                  <>
+                    <span className={s.hint}>
+                      {state.phase === "reason"
+                        ? "한 번 더 골라요"
+                        : "다음에 쓸 줄을 골라요"}
+                    </span>
+                    <button
+                      type="button"
+                      className={s.quiet}
+                      onClick={() => pick(null)}
+                    >
+                      아직 모르겠어요
+                    </button>
+                  </>
+                ) : view.reveal ? (
+                  <ArcadeNext
+                    buttonRef={nextButton}
+                    label="다음"
+                    onClick={advance}
+                  />
+                ) : null}
               </div>
-            ) : null}
-            {view.reveal ? (
-              <>
-                <ArcadeWhy>
-                  <MathText text={`${view.reveal.act} 칠판에 쓴 줄이 돼요.`} />
-                </ArcadeWhy>
-                <ArcadeNext
-                  buttonRef={nextButton}
-                  label="다음"
-                  onClick={advance}
-                />
-              </>
-            ) : null}
+              <div className={n.choiceList} data-arcade-rect="answers">
+                {view.choices.map((choice, i) => {
+                  const right = view.reveal
+                    ? choice.latex === view.reveal.latex
+                    : state.phase === "right" && i === picked;
+                  const wrong =
+                    choice.disabled || (view.reveal && i === picked);
+                  const look: ChoiceState = right
+                    ? "ok"
+                    : wrong
+                      ? "no"
+                      : "base";
+                  const tag = right
+                    ? "정답"
+                    : wrong
+                      ? i === picked
+                        ? "내 답"
+                        : "첫 답"
+                      : undefined;
+                  return (
+                    <ArcadeChoice
+                      key={`${state.problem}-${state.step}-${i}`}
+                      index={i}
+                      state={look}
+                      tag={tag}
+                      reaction={
+                        i === picked
+                          ? right
+                            ? "right"
+                            : wrong
+                              ? "wrong"
+                              : undefined
+                          : undefined
+                      }
+                      disabled={!asking || choice.disabled}
+                      onPick={() => pick(i)}
+                    >
+                      <MathText text={tex(choice.latex)} />
+                      {choice.label ? (
+                        <span className={n.choiceLabel}>
+                          <MathText text={choice.label} />
+                        </span>
+                      ) : null}
+                    </ArcadeChoice>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </section>
       </div>
