@@ -153,7 +153,7 @@
 **저장 · 세트(listen-store 갈래)**
 17. 초안 SQL: `english_listening_practice_run.elapsed_ms` **`bigint`**(B4) · run · exam 에 **`set_version integer NOT NULL DEFAULT 1`** · 네 표에 **RLS DO 블록**(세트 표 초안과 같은 꼴).
 18. `PracticeCatalog` 에 선택 자리 **`current(setId)`** · **`version(setId, n)`** — 세트 저장소 갈래의 `StoredPracticeCatalog` 와 같은 이름 · 꼴(`{ set, version, … }`)이라 그 가지가 합쳐지면 그대로 꽂힌다. 판 · 실전은 연 때의 판 번호를 적고 문항 화면 · 받아쓰기 채점 · 실전 화면 · A4 의 «다시 들은 문장» 글을 그 판에서 읽는다. 판을 모르는 목록 · 그 판이 없어진 목록은 지금 판. `memoryPracticeCatalog` 에 시험용 `publish(set)`.
-19. 🔴 세트 저장소 갈래의 학생 음원 · 그림 길(`media.ts` — 이 가지에 없다)은 **지금 판**의 매체 지도를 읽는다. 판이 오른 뒤 열린 판 · 실전의 음원 구간 · 그림은 그 판의 것이어야 한다 — 합칠 때 `run.set_version` · `exam.set_version` 으로 `version(setId, n)` 을 읽게 바꿀 자리다(store.md §10 «판이 바뀌면 열린 실전 · 연습은 지금 판의 구간 · 그림을 받는다»).
+19. ✅ **listen-store 에 합쳤다(2026-12-11 · store.md §11).** 학생 음원 · 그림 길(`media.ts`)은 판 · 실전에 적힌 판을 읽는다 — 실전 구간 · 실전 중 그림은 `exam.set_version` 의 판, 회차 음원 · 그림은 지금 판에 없으면 이 학생이 연 판(판 · 실전의 `set_version`). 운영 목록(`createStoredPracticeCatalog`)이 `current` · `version` 을 채워 문항 화면 · 채점 · 리포트의 `setAtVersion` 도 저장소의 옛 판을 읽는다. 대역 `unavailablePracticeCatalog` 는 걷었다.
 
 > **3차(2026-12-11) — 원장님이 Wire 를 추천대로 고르셨다(학생 B · 교사 A + D 의 A4) · 학생 Hi-fi 세부(실전 넘기기 · 해석 시점).** 그 답을 속(서버 · 계약)에 맞췄다 — §8. 화면은 Hi-fi 뒤라 짓지 않았다. 아래 §1 ~ §4 와 §6 의 해결 표시는 3차 기준으로 고쳐 적었다.
 
@@ -444,6 +444,7 @@
 - 화면이 다시 재생을 막으므로, 화면을 거쳐서는 두 번째 재생이 오지 않는다. «다시 들음» 기록은 언제나 0 이라 리포트에 실을 값이 없다.
 - 거절은 상태 칸 하나(`playedAt`)와 거절 둘이면 된다. 기록으로 하면 횟수 칸 · 리포트 칸 · 그 뜻(«다시 들은 문항의 점수를 어떻게 읽나»)까지 정해야 한다.
 - listen-core 의 학생 음원 길이 «이 문항을 이미 틀었나»를 물을 자리가 생긴다(`ExamEntry.playedAt`). 음원 파일을 «지금 문항 구간만, 한 번» 내 주는 일은 여전히 listen-core 와 정할 일이다(§5) — 상태가 막아도 음원 주소를 통째로 받으면 다시 들을 수 있다.
+- **«한 번»의 한계(원장님 위임 결정 2026-12-11 — 이 수준으로 충분):** listen-store 의 실전 구간 길(`practice/media.ts` `examAudio`)은 재생 사건 뒤 «문항 길이 + 5초» 창 안에서만 그 문항 구간을 내 준다. 그 창 안에서는 같은 구간을 여러 번 받을 수 있고, 받아 둔 바이트를 내려받아 두는 것도 못 막는다. 연습이지 시험이 아니라서 더 조이지 않는다.
 
 ### 8.3 적어 둘 사실
 

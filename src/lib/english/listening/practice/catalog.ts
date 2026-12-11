@@ -1,20 +1,21 @@
 /**
  * 듣기평가 연습 세트를 어디서 읽나 — 연습 서비스가 기대는 자리(D-166).
  *
- * 세트를 들이는 길(원본 받기 · 문장 구간 · 승인 기록)은 `listen-core` 갈래의 몫이다. 그 저장소가 서기 전까지
- * 운영은 `unavailablePracticeCatalog`(503)다. 시험과 /dev 는 `memoryPracticeCatalog` 를 쓴다.
+ * 세트를 들이는 길(원본 받기 · 문장 구간 · 승인 기록)은 `listen-core` 갈래의 몫이고, 들인 세트를 싣고 읽는 저장소는
+ * `setStore.ts`(`createStoredPracticeCatalog` — 운영 `runtime.server.ts` 의 `practiceCatalog`, 표가 없으면 503)다.
+ * 시험과 /dev 는 `memoryPracticeCatalog` 를 쓴다(표가 서기 전의 대역 `unavailablePracticeCatalog` 는 저장소가 서서 걷었다).
  * 🔴 어느 쪽이든 세트는 계약(`listeningPracticeSetSchema`)으로 한 번 거른다 — 승인 기록(D-166)이 없는 세트는 못 들어온다.
  *
  * 판(version) — 세트를 고치면 판이 오른다. 판 · 실전은 연 때의 판 번호를 적고(`set_version`), 문항 화면 · 받아쓰기 채점 ·
- * 리포트의 문장 글은 그 판을 읽는다(`setAtVersion`). 판을 아는 목록(세트 저장소 갈래의 `createStoredPracticeCatalog`)은
- * `current` · `version` 을 준다 — 이 두 자리는 그 갈래의 `StoredPracticeCatalog` 와 같은 이름 · 꼴이다. 판을 모르는 목록은 1 판.
+ * 리포트의 문장 글은 그 판을 읽는다(`setAtVersion`). 판을 아는 목록(운영 `createStoredPracticeCatalog` — `setStore.ts`)은
+ * `current` · `version` 을 준다(`StoredPracticeSet` 은 `VersionedPracticeSet` 에 매체 지도를 더한 꼴). 판을 모르는 목록은 1 판.
+ * 음원 · 그림 길(`media.ts`)도 판 · 실전에 적힌 판으로 같은 `version` 을 읽는다.
  */
 import {
   listeningPracticeSetSchema,
   type ListeningPracticeSet,
 } from "@/contracts/listeningPractice.contract";
 import type { CatalogSetSummary } from "./homework";
-import { PracticeError } from "./store";
 
 export interface PracticeCatalog {
   get(setId: string): Promise<ListeningPracticeSet | null>;
@@ -103,20 +104,3 @@ export function memoryPracticeCatalog(
     },
   };
 }
-
-export const unavailablePracticeCatalog: PracticeCatalog = {
-  get: async () => {
-    throw new PracticeError(
-      503,
-      "UNAVAILABLE",
-      "듣기평가 연습 세트가 아직 들어오지 않았습니다.",
-    );
-  },
-  summaries: async () => {
-    throw new PracticeError(
-      503,
-      "UNAVAILABLE",
-      "듣기평가 연습 세트가 아직 들어오지 않았습니다.",
-    );
-  },
-};

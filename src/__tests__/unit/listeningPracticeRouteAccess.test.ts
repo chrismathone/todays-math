@@ -240,6 +240,12 @@ describe("듣기평가 연습의 관문", () => {
       expect(studentOptionalMenuForPath(url), what).toBe("english-listening");
       expect(studentOptionalMenuAllowed([], url), what).toBe(false);
     }
+    // 음원 · 그림은 읽기만
+    for (const path of [
+      `/api/english/learn/listening/practice/media/sets/${ID}/audio/${ID}`,
+      `/api/english/learn/listening/practice/media/exams/${ID}/items/0/audio`,
+    ])
+      expect(studentGateFor(false, "POST", path).kind, path).toBe("forbidden");
     // 적지 않은 방법은 닫힌다
     expect(
       studentGateFor(false, "DELETE", `${STUDENT_ROOT}/runs/${ID}`).kind,
@@ -298,6 +304,27 @@ describe("듣기평가 연습의 관문", () => {
       );
       expect(studentGateFor(false, method, url).kind, what).toBe("forbidden");
     }
+    for (const [method, path] of [
+      ["DELETE", `/api/english/listening/practice/homeworks/${ID}`],
+      ["POST", `/api/english/listening/practice/homeworks/${ID}/check`],
+      ["GET", "/api/english/listening/practice/admin"],
+      // 미리 듣기는 읽기만 · 적지 않은 꼴은 닫힘
+      ["POST", `/api/english/listening/practice/preview/sets/${ID}`],
+      [
+        "DELETE",
+        `/api/english/listening/practice/preview/sets/${ID}/audio/${ID}`,
+      ],
+      ["GET", "/api/english/listening/practice/preview"],
+      ["GET", `/api/english/listening/practice/preview/sets/${ID}/script`],
+      [
+        "GET",
+        `/api/english/listening/practice/preview/sets/${ID}/audio/${ID}/x`,
+      ],
+    ])
+      expect(
+        englishRouteAllowed(["english-listening"], method, path),
+        path,
+      ).toBe(false);
   });
 
   it("교사 — 관문이 연 연습 경로는 표에 다 있다(남는 줄 없음) · 그 뿌리 아래 표 밖 경로는 닫힘", () => {

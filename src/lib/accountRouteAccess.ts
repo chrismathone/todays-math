@@ -82,6 +82,15 @@ export const LISTENING_PRACTICE_TEACHER_RULES: readonly {
   { method: "GET", path: "homeworks/{id}/check" },
   { method: "GET", path: "students/{id}/report" },
   { method: "GET", path: "students/{id}/sets/{id}/report" },
+  // 교사 미리 듣기(«회차» 탭) — 세트 목록 · 세트(대본) · 회차 음원 · 그림. 읽기만(`preview/[...path]` 가 GET · HEAD 를 받는다)
+  ...(["GET", "HEAD"] as const).flatMap((method) =>
+    [
+      "preview/sets",
+      "preview/sets/{id}",
+      "preview/sets/{id}/audio/{id}",
+      "preview/sets/{id}/images/**",
+    ].map((path) => ({ method, path })),
+  ),
 ];
 const LISTENING_PRACTICE_TEACHER_COMPILED =
   LISTENING_PRACTICE_TEACHER_RULES.map((rule) => ({

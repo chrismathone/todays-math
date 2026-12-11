@@ -1,0 +1,143 @@
+/**
+ * 듣기평가 연습 — 음원 · 그림 경로 나누기(D-166). 판정은 `media.ts`, 운영 연결은 `media.server.ts` — 여기는 주소만.
+ *
+ * 학생 `/api/english/learn/listening/practice/media/…` (GET · HEAD 만)
+ *   sets/{setId}/audio/{assetId}          회차 음원 전체 — 범위 요청(Range)
+ *   exams/{examId}/items/{걸음}/audio     실전 지금 걸음 구간 — 재생 사건 뒤 한 번의 창 안에서만(번호는 사건의 `index` 와 같은 걸음 번호)
+ *   sets/{setId}/images/{열쇠…}            그림(열쇠는 `/` 가 든 그대로)
+ *
+ * 교사 미리 듣기 `/api/english/listening/practice/preview/…` (GET · HEAD 만 — 영어듣기 메뉴)
+ *   sets                                  보이는 세트 요약(«회차» 탭)
+ *   sets/{setId}                          세트 하나(대본 · 해석 · 정답 · 문항 구간)
+ *   sets/{setId}/audio/{assetId}          회차 음원 전체 — 범위 요청
+ *   sets/{setId}/images/{열쇠…}            그림
+ * 서비스 스위치 `ENGLISH_LISTENING_ENABLED=false` 면 404.
+ */
+import { z } from "zod";
+import type { StudentSession } from "@/contracts/studentAccount.contract";
+import {
+  practiceId,
+  type PracticeMedia,
+  type PracticeMediaRequest,
+} from "./media";
+import { PracticeError } from "./store";
+
+const HEADERS = {
+  "Cache-Control": "private, no-store",
+  "X-Content-Type-Options": "nosniff",
+};
+const fail = (
+  status: number,
+  code: string,
+  message: string,
+  extra?: Record<string, string>,
+) =>
+  Response.json(
+    { error: { code, message } },
+    { status, headers: { ...HEADERS, ...extra } },
+  );
+const notFound = () =>
+  fail(404, "NOT_FOUND", "듣기평가 연습을 찾을 수 없습니다.");
+const uuid = (value: string | undefined) => z.uuid().safeParse(value).success;
+/** 경로의 uuid 는 한 꼴(소문자)로 넘긴다 — 판정 쪽도 같은 `practiceId` 를 거친다(검토 B1) */
+const id = (value: string | undefined) => practiceId(value!);
+const IMAGE_KEY = /^[A-Za-z0-9][A-Za-z0-9/_.-]*\.(?:png|webp)$/;
+
+/** 그림 열쇠 — `/` 가 든 그대로 이어 붙이고, 계약의 꼴이 아니거나 `..` 가 있으면 null */
+function imageKey(parts: readonly (string | undefined)[]): string | null {
+  const key = parts.filter((p) => p !== undefined).join("/");
+  return IMAGE_KEY.test(key) && !key.split("/").includes("..") ? key : null;
+}
+
+/** 공통 — 스위치 · 읽기만 · 오류 꼴 */
+async function readOnly(
+  request: Request,
+  enabled: () => boolean,
+  run: (media: PracticeMediaRequest) => Promise<Response>,
+): Promise<Response> {
+  if (!enabled()) return notFound();
+  const method = request.method;
+  if (method !== "GET" && method !== "HEAD")
+    return fail(405, "METHOD_NOT_ALLOWED", "읽기만 할 수 있습니다.", {
+      Allow: "GET, HEAD",
+    });
+  try {
+    return await run({
+      method,
+      range: request.headers.get("range"),
+      signal: request.signal,
+    });
+  } catch (error) {
+    if (error instanceof PracticeError)
+      return fail(error.status, error.code, error.message);
+    throw error;
+  }
+}
+
+export async function handlePracticeMediaHttp(
+  request: Request,
+  path: readonly string[],
+  session: StudentSession,
+  deps: { media: PracticeMedia; enabled: () => boolean },
+): Promise<Response> {
+  const [a, b, c, d, e, ...rest] = path;
+  return readOnly(request, deps.enabled, async (media) => {
+    if (a === "sets" && uuid(b) && c === "audio" && uuid(d) && e === undefined)
+      return deps.media.setAudio(session, id(b), id(d), media);
+    if (
+      a === "exams" &&
+      uuid(b) &&
+      c === "items" &&
+      /^(0|[1-9]\d?)$/.test(d ?? "") &&
+      e === "audio" &&
+      !rest.length
+    )
+      return deps.media.examAudio(session, id(b), Number(d), media);
+    if (a === "sets" && uuid(b) && c === "images" && d !== undefined) {
+      const key = imageKey([d, e, ...rest]);
+      if (!key) return notFound();
+      return deps.media.image(session, id(b), key, {
+        ...media,
+        ifNoneMatch: request.headers.get("if-none-match"),
+      });
+    }
+    return notFound();
+  });
+}
+
+export async function handlePracticePreviewHttp(
+  request: Request,
+  path: readonly string[],
+  userId: string,
+  deps: { media: PracticeMedia; enabled: () => boolean },
+): Promise<Response> {
+  const [a, b, c, d, e, ...rest] = path;
+  return readOnly(request, deps.enabled, async (media) => {
+    const json = (data: unknown) => Response.json(data, { headers: HEADERS });
+    if (a !== "sets") return notFound();
+    if (b === undefined) {
+      const data = await deps.media.previewSets(userId);
+      return media.method === "HEAD"
+        ? new Response(null, { headers: HEADERS })
+        : json(data);
+    }
+    if (!uuid(b)) return notFound();
+    if (c === undefined) {
+      const data = await deps.media.previewSet(userId, id(b));
+      return media.method === "HEAD"
+        ? new Response(null, { headers: HEADERS })
+        : json(data);
+    }
+    if (c === "audio" && uuid(d) && e === undefined)
+      return deps.media.previewAudio(userId, id(b), id(d), media);
+    if (c === "images" && d !== undefined) {
+      const key = imageKey([d, e, ...rest]);
+      if (!key) return notFound();
+      return deps.media.previewImage(userId, id(b), key, {
+        ...media,
+        ifNoneMatch: request.headers.get("if-none-match"),
+      });
+    }
+    return notFound();
+  });
+}

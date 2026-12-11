@@ -156,6 +156,8 @@ const TABLE_ALLOWED = [
   "scripts/qa/apply-english-set-meta-migration.ts",
   // 세트의 «형식 판» 칸 — 🔴 미적용 SQL 초안과 그 검사 도구(자료 개선 M0, 2026-10-02). 영어 모듈을 import 하지 않고 표 이름만 안다
   "prisma/drafts/english-set-schema-version/",
+  // 듣기평가 연습 세트 저장소(D-166) — 🔴 미적용 SQL 초안. 머리말이 음원 자산을 매다는 «숨긴 운반 세트»(english_listening_set 한 줄)를 적는다
+  "prisma/drafts/listening-practice-set-tables.sql",
   "scripts/qa/check-english-schema-version-draft.ts",
   "scripts/qa/english-schema-version/",
   "src/lib/english/",

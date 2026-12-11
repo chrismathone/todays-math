@@ -229,6 +229,14 @@ export const PRACTICE_STUDENT_ROUTES: readonly PracticeRoute<{
         ),
       ),
   },
+  // 세트 저장소의 음원 · 그림(`media/[...path]` — 이 라우터가 아니다 · 읽기만) — 합칠 때 더한 줄(listen-store ↔ listen-feature)
+  ...(["GET", "HEAD"] as const).flatMap((method) =>
+    [
+      "media/sets/{id}/audio/{id}",
+      "media/exams/{id}/items/{id}/audio",
+      "media/sets/{id}/images/**",
+    ].map((path) => ({ method, path, file: "media/[...path]" })),
+  ),
 ];
 
 /**
@@ -344,6 +352,15 @@ export const PRACTICE_TEACHER_ROUTES: readonly PracticeRoute<{
     run: async (c) =>
       ok(await c.service.studentRoundReport(c.userId, c.ids[0]!, c.ids[1]!)),
   },
+  // 교사 미리 듣기(«회차» 탭 · `preview/[...path]` — 이 라우터가 아니다 · 읽기만) — 합칠 때 더한 줄(listen-store ↔ listen-feature)
+  ...(["GET", "HEAD"] as const).flatMap((method) =>
+    [
+      "preview/sets",
+      "preview/sets/{id}",
+      "preview/sets/{id}/audio/{id}",
+      "preview/sets/{id}/images/**",
+    ].map((path) => ({ method, path, file: "preview/[...path]" })),
+  ),
 ];
 
 /**
