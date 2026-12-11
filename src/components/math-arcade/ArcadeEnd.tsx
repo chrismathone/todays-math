@@ -149,7 +149,9 @@ export function CrushArcadeEnd({
           </span>
         ))}
       </div>
-      <p className={s.allRight}>{crushEndText(summary.reason)}</p>
+      <p className={s.crushEndReason} data-reason={summary.reason}>
+        {crushEndText(summary.reason)}
+      </p>
       <EndActions onAgain={onAgain} onConfigure={onConfigure} />
     </div>
   );

@@ -42,4 +42,4 @@
 
 ## 계산 블록 깨기
 
-내장 ImageGen으로 만든 `crush-cover.webp`는 하늘섬과 터지는 블록을 그린 960×640 표지입니다. 블록 4색은 밝은 제 색으로 가운데를 채운 기본 그림 `crush-block-{red,yellow,green,blue}.webp`과 테두리가 흰색으로 빛나는 켜진 그림 `crush-block-{red,yellow,green,blue}-lit.webp`을 씁니다. 두 상태 모두 448×210 투명 WebP입니다. `crush-burst.webp`는 둥근 빛과 블록 조각 효과입니다. 식은 실제 텍스트로 표시합니다.
+내장 ImageGen으로 만든 `crush-cover.webp`는 하늘섬과 터지는 블록을 그린 960×640 표지입니다. 각 색에는 거의 흰색으로 가운데를 채운 기본 그림 `crush-block-{red,yellow,green,blue}.webp`과 가운데를 진한 제 색으로 채우고 테두리에 흰 빛을 넣은 켜진 그림 `crush-block-{red,yellow,green,blue}-lit.webp`이 있습니다. 두 상태 모두 448×210 투명 WebP입니다. `crush-burst.webp`는 둥근 빛과 블록 조각 효과입니다. 식은 실제 텍스트로 표시합니다.

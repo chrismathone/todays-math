@@ -35,7 +35,7 @@ export function crushDifficulty(value: string | undefined): CrushDifficulty {
   return value === "easy" || value === "hard" ? value : "normal";
 }
 
-export const CRUSH_GROUPS_PER_LEVEL = 3;
+export const CRUSH_BLOCKS_PER_LEVEL = 7;
 export const CRUSH_GROUP_MIN = 3;
 export const CRUSH_NEIGHBOR_CHANCE = 0.7;
 const COLORS = ["red", "yellow", "green", "blue"] as const;
@@ -299,7 +299,7 @@ export function crushSubmit(state: CrushState, raw: string): CrushResult {
     return { kind: "lit", block, state: { ...state, columns } };
   const level = Math.min(
     CRUSH_LEVELS,
-    1 + Math.floor(clearedGroups / CRUSH_GROUPS_PER_LEVEL),
+    1 + Math.floor(clearedBlocks / CRUSH_BLOCKS_PER_LEVEL),
   );
   const nextDropAtMs =
     level === state.level

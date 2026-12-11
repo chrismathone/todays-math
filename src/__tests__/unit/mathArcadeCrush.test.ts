@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import {
+  CRUSH_BLOCKS_PER_LEVEL,
   CRUSH_COLUMNS,
   CRUSH_DROP_MS,
   CRUSH_DURATION_MS,
-  CRUSH_GROUPS_PER_LEVEL,
   CRUSH_ROWS,
   crushAdvance,
   crushGroups,
@@ -33,11 +33,10 @@ function block(
   };
 }
 
-function game(columns: CrushState["columns"], clearedGroups = 0): CrushState {
+function game(columns: CrushState["columns"]): CrushState {
   return {
     ...crushStart("초3", 1),
     columns: Array.from({ length: CRUSH_COLUMNS }, (_, i) => columns[i] ?? []),
-    clearedGroups,
   };
 }
 
@@ -155,8 +154,8 @@ describe("계산 블록 판", () => {
   });
 
   it("중력으로 새로 이어진 켜진 묶음도 터뜨리고 남은 블록을 다시 내린다", () => {
-    const start = game(
-      [
+    const start = {
+      ...game([
         [block(1, "red", 1, true), block(2, "blue", 2, true)],
         [
           block(3, "red"),
@@ -165,15 +164,16 @@ describe("계산 블록 판", () => {
           block(6, "green"),
         ],
         [block(7, "blue", 7, true)],
-      ],
-      CRUSH_GROUPS_PER_LEVEL - 1,
-    );
+      ]),
+      clearedBlocks: 3,
+      clearedGroups: 1,
+    };
     const result = crushSubmit(start, "3");
     expect(result).toMatchObject({
       kind: "burst",
       state: {
-        clearedBlocks: 6,
-        clearedGroups: CRUSH_GROUPS_PER_LEVEL + 1,
+        clearedBlocks: 9,
+        clearedGroups: 3,
         largestGroup: 3,
         score: 90,
         maxChain: 2,
@@ -200,26 +200,48 @@ describe("계산 블록 판", () => {
 
   it("마지막 레벨은 7이며 묶음이 더 터져도 속도는 그대로다", () => {
     const start = {
-      ...game(
-        [
-          [block(1, "red")],
-          [block(2, "red", 2, true)],
-          [block(3, "red", 3, true)],
-        ],
-        CRUSH_GROUPS_PER_LEVEL * 7,
-      ),
+      ...game([
+        [block(1, "red")],
+        [block(2, "red", 2, true)],
+        [block(3, "red", 3, true)],
+      ]),
+      clearedBlocks: CRUSH_BLOCKS_PER_LEVEL * 7,
+      clearedGroups: 15,
       level: 7,
       nextDropAtMs: CRUSH_DROP_MS[6],
     };
     expect(crushSubmit(start, "1").state).toMatchObject({
       level: 7,
-      clearedGroups: CRUSH_GROUPS_PER_LEVEL * 7 + 1,
+      clearedBlocks: CRUSH_BLOCKS_PER_LEVEL * 7 + 3,
+      clearedGroups: 16,
       nextDropAtMs: CRUSH_DROP_MS[6],
     });
     expect(CRUSH_DROP_MS).toHaveLength(7);
     expect(
       CRUSH_DROP_MS.every((ms, i) => i === 0 || ms < CRUSH_DROP_MS[i - 1]!),
     ).toBe(true);
+  });
+
+  it("터진 블록이 누적 7개가 되는 순간 묶음 수와 관계없이 레벨과 낙하 간격이 바뀐다", () => {
+    const start = game([
+      [block(1, "red", 1, true), block(2, "red", 2, true)],
+      [block(3, "red")],
+      [block(4, "red", 4, true)],
+    ]);
+    expect(crushSubmit(start, "3").state).toMatchObject({
+      clearedBlocks: 4,
+      clearedGroups: 1,
+      level: 1,
+      nextDropAtMs: CRUSH_DROP_MS[0],
+    });
+    expect(
+      crushSubmit({ ...start, clearedBlocks: 3, clearedGroups: 1 }, "3").state,
+    ).toMatchObject({
+      clearedBlocks: 7,
+      clearedGroups: 2,
+      level: 2,
+      nextDropAtMs: CRUSH_DROP_MS[1],
+    });
   });
 
   it("없는 답과 이미 켠 블록은 헛입력만 세고 빈 제출은 무시한다", () => {

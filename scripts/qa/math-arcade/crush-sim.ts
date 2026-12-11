@@ -10,7 +10,10 @@ import {
 } from "../../../src/lib/math-arcade/crush";
 
 const ROUNDS = 2_000;
-const ANSWER_INTERVAL_MS = 4_000;
+const pace = process.argv[2];
+if (pace !== undefined && pace !== "3" && pace !== "4")
+  throw new Error("답 간격은 3초 또는 4초로 지정하세요.");
+const answerSeconds = pace === undefined ? [3, 4] : [Number(pace)];
 
 function answerChoices({ columns }: CrushState) {
   const all: number[] = [];
@@ -79,6 +82,7 @@ function play(
   seed: number,
   difficulty: CrushDifficulty,
   targetNeighbors: boolean,
+  answerIntervalMs: number,
 ) {
   let state = crushStart("초5", seed * 7919, difficulty);
   let random = (seed * 104729) % 2147483647;
@@ -86,9 +90,9 @@ function play(
   let firstBurst: number | null = null;
   let bursts = 0;
   for (
-    let time = ANSWER_INTERVAL_MS;
+    let time = answerIntervalMs;
     time <= CRUSH_DURATION_MS;
-    time += ANSWER_INTERVAL_MS
+    time += answerIntervalMs
   ) {
     state = crushAdvance(state, time);
     if (state.reason) break;
@@ -127,28 +131,33 @@ function median(values: number[]) {
 
 const percent = (count: number) => `${((100 * count) / ROUNDS).toFixed(2)}%`;
 
-console.log(
-  "| 난이도 | 학생 | 첫 터짐 문항 중앙값 | 무터짐 | 터진 입력 중앙값 | 터진 묶음 중앙값 | 연쇄 2 이상 | 레벨 7 |",
-);
-console.log("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |");
-for (const difficulty of ["easy", "normal", "hard"] as const) {
-  for (const targetNeighbors of [false, true]) {
-    const rounds = Array.from({ length: ROUNDS }, (_, index) =>
-      play(index + 1, difficulty, targetNeighbors),
-    );
-    const firstBursts = rounds.flatMap(({ firstBurst }) =>
-      firstBurst === null ? [] : [firstBurst],
-    );
-    const cells = [
-      CRUSH_DIFFICULTIES[difficulty].label,
-      targetNeighbors ? "같은 색 켜진 이웃" : "아무 블록",
-      median(firstBursts),
-      percent(ROUNDS - firstBursts.length),
-      median(rounds.map(({ bursts }) => bursts)),
-      median(rounds.map(({ groups }) => groups)),
-      percent(rounds.filter(({ maxChain }) => maxChain >= 2).length),
-      percent(rounds.filter(({ level }) => level === CRUSH_LEVELS).length),
-    ];
-    console.log(`| ${cells.join(" | ")} |`);
+for (const seconds of answerSeconds) {
+  console.log(`### ${seconds}초에 한 문제\n`);
+  console.log(
+    "| 난이도 | 학생 | 첫 터짐 문항 중앙값 | 무터짐 | 터진 입력 중앙값 | 터진 묶음 중앙값 | 연쇄 2 이상 | 마지막 레벨 중앙값 | 레벨 7 |",
+  );
+  console.log("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
+  for (const difficulty of ["easy", "normal", "hard"] as const) {
+    for (const targetNeighbors of [false, true]) {
+      const rounds = Array.from({ length: ROUNDS }, (_, index) =>
+        play(index + 1, difficulty, targetNeighbors, seconds * 1_000),
+      );
+      const firstBursts = rounds.flatMap(({ firstBurst }) =>
+        firstBurst === null ? [] : [firstBurst],
+      );
+      const cells = [
+        CRUSH_DIFFICULTIES[difficulty].label,
+        targetNeighbors ? "같은 색 켜진 이웃" : "아무 블록",
+        median(firstBursts),
+        percent(ROUNDS - firstBursts.length),
+        median(rounds.map(({ bursts }) => bursts)),
+        median(rounds.map(({ groups }) => groups)),
+        percent(rounds.filter(({ maxChain }) => maxChain >= 2).length),
+        median(rounds.map(({ level }) => level)),
+        percent(rounds.filter(({ level }) => level === CRUSH_LEVELS).length),
+      ];
+      console.log(`| ${cells.join(" | ")} |`);
+    }
   }
+  console.log();
 }
