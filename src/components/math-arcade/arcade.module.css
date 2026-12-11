@@ -463,6 +463,9 @@ button.soundToggle[aria-pressed="true"]:hover {
   line-height: 1.35;
   word-break: keep-all;
 }
+p.setupDescription {
+  margin: 0;
+}
 .setupStatus {
   min-height: 16px;
   margin: 0;

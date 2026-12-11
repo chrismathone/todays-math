@@ -4,6 +4,7 @@ import {
   CRUSH_COLUMNS,
   CRUSH_DROP_MS,
   CRUSH_DURATION_MS,
+  CRUSH_GROUPS_PER_LEVEL,
   CRUSH_ROWS,
   crushAdvance,
   crushGroups,
@@ -93,17 +94,36 @@ describe("계산 블록 판", () => {
     expect(result.state.columns.flat()).toEqual([]);
   });
 
-  it("네 블록이 이어졌다면 세 블록만 켜서는 터지지 않는다", () => {
+  it("같은 색 네 블록 중 이어진 세 개가 켜지면 그 세 개만 터진다", () => {
     const start = game([
       [block(1, "red", 1, true), block(2, "red", 2, true)],
       [block(3, "red"), block(4, "red")],
     ]);
     const third = crushSubmit(start, "3");
-    expect(third.kind).toBe("lit");
-    expect(crushSubmit(third.state, "4").state).toMatchObject({
-      clearedBlocks: 4,
+    expect(third.kind).toBe("burst");
+    expect(third.state).toMatchObject({
+      clearedBlocks: 3,
       clearedGroups: 1,
-      largestGroup: 4,
+      largestGroup: 3,
+      score: 30,
+      maxChain: 1,
+    });
+    expect(third.state.columns.flat()).toEqual([start.columns[1]![1]]);
+  });
+
+  it("꺼진 칸은 켜진 블록을 잇지 않고 그 칸을 켜면 큰 묶음에 더 많은 점수를 준다", () => {
+    const start = game([
+      [block(1, "red", 1, true), block(2, "red", 2, true)],
+      [block(3, "red")],
+      [block(4, "red", 4, true), block(5, "red", 5, true)],
+    ]);
+    expect(crushGroups(start.columns).map((group) => group.length)).toEqual([
+      2, 2,
+    ]);
+    const joined = crushSubmit(start, "3");
+    expect(joined).toMatchObject({
+      kind: "burst",
+      state: { clearedBlocks: 5, largestGroup: 5, score: 150, maxChain: 1 },
     });
   });
 
@@ -119,7 +139,7 @@ describe("계산 블록 판", () => {
       crushGroups(pair.state.columns)
         .map((group) => group.length)
         .sort(),
-    ).toEqual([1, 1, 2]);
+    ).toEqual([1, 2]);
     const bridge = block(5, "red");
     const joined = {
       ...pair.state,
@@ -146,26 +166,34 @@ describe("계산 블록 판", () => {
         ],
         [block(7, "blue", 7, true)],
       ],
-      1,
+      CRUSH_GROUPS_PER_LEVEL - 1,
     );
     const result = crushSubmit(start, "3");
     expect(result).toMatchObject({
       kind: "burst",
       state: {
         clearedBlocks: 6,
-        clearedGroups: 3,
+        clearedGroups: CRUSH_GROUPS_PER_LEVEL + 1,
         largestGroup: 3,
+        score: 90,
+        maxChain: 2,
         level: 2,
         nextDropAtMs: CRUSH_DROP_MS[1],
       },
     });
     if (result.kind !== "burst") throw new Error("두 묶음이 터져야 합니다");
+    expect(result.stages).toHaveLength(2);
+    expect(result.stages.map(({ score }) => score)).toEqual([30, 60]);
     expect(
-      result.groups.map((group) => group.map(({ block }) => block.color)),
-    ).toEqual([
-      ["red", "red", "red"],
-      ["blue", "blue", "blue"],
-    ]);
+      result.stages.map(({ groups }) =>
+        groups.map((group) => group.map(({ block }) => block.color)),
+      ),
+    ).toEqual([[["red", "red", "red"]], [["blue", "blue", "blue"]]]);
+    expect(result.stages[0]!.columns[1]![0]).toMatchObject({
+      id: 3,
+      lit: true,
+    });
+    expect(result.stages[1]!.columns[1]!.map(({ id }) => id)).toEqual([5, 6]);
     expect(result.state.columns[1]).toEqual([start.columns[1]![3]]);
     expect(result.state.columns.flat()).toHaveLength(1);
   });
@@ -178,14 +206,14 @@ describe("계산 블록 판", () => {
           [block(2, "red", 2, true)],
           [block(3, "red", 3, true)],
         ],
-        14,
+        CRUSH_GROUPS_PER_LEVEL * 7,
       ),
       level: 7,
       nextDropAtMs: CRUSH_DROP_MS[6],
     };
     expect(crushSubmit(start, "1").state).toMatchObject({
       level: 7,
-      clearedGroups: 15,
+      clearedGroups: CRUSH_GROUPS_PER_LEVEL * 7 + 1,
       nextDropAtMs: CRUSH_DROP_MS[6],
     });
     expect(CRUSH_DROP_MS).toHaveLength(7);
@@ -230,6 +258,8 @@ describe("계산 블록 판", () => {
       clearedBlocks: 0,
       clearedGroups: 0,
       largestGroup: 0,
+      score: 0,
+      maxChain: 0,
       level: 1,
       misses: 0,
     });
@@ -252,16 +282,20 @@ describe("계산 블록 판", () => {
     for (const grade of RAIN_GRADES) {
       for (let seed = 1; seed <= 100; seed++) {
         let state = crushStart(grade, seed);
-        let found = crushGroups(state.columns).some(
-          (group) => group.length >= 3,
-        );
+        const hasSupply = () =>
+          crushGroups(
+            state.columns.map((pile) =>
+              pile.map((block) => ({ ...block, lit: true })),
+            ),
+          ).some((group) => group.length >= 3);
+        let found = hasSupply();
         for (
           let time = CRUSH_DROP_MS[0];
           !found && !state.reason && time <= 60_000;
           time += CRUSH_DROP_MS[0]
         ) {
           state = crushAdvance(state, time);
-          found = crushGroups(state.columns).some((group) => group.length >= 3);
+          found = hasSupply();
         }
         noGroup += Number(!found);
         total++;

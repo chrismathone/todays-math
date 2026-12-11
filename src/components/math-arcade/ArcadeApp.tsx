@@ -57,7 +57,7 @@ import {
   restoreRoundSetupSelection,
   type RoundSetupSelection,
 } from "./RoundSetup";
-import { crushBlockText, scoreText } from "./ArcadeParts";
+import { crushRuleText, crushScoreText, scoreText } from "./ArcadeParts";
 import { useArcadeRoundSounds } from "./useArcadeRound";
 import s from "./arcade.module.css";
 
@@ -288,7 +288,7 @@ export function ArcadeApp({
       crushRecordCondition(grade, difficulty),
     );
     if (crush)
-      out.crush = `${CRUSH_DIFFICULTIES[difficulty].label} · 내 최고 ${crushBlockText(crush.best.clearedBlocks)}`;
+      out.crush = `${CRUSH_DIFFICULTIES[difficulty].label} · 내 최고 ${crushScoreText(crush.best.score)}`;
     return out;
   }, [hydrated, view, conditionOf, grade, selectedCrush]);
 
@@ -419,6 +419,7 @@ export function ArcadeApp({
       >
         <RoundSetup
           title={ARCADE_GAMES.crush.name}
+          description={`답을 맞히면 블록이 켜져요. ${crushRuleText} 한 번에 많이 터뜨리거나 연달아 터뜨리면 점수가 커요.`}
           crumb={grade}
           groups={CRUSH_SETUP_GROUPS}
           storageKey={CRUSH_SETUP_KEY}
@@ -429,9 +430,7 @@ export function ArcadeApp({
               crushDifficulty(selection.difficulty),
             );
             const record = readCrushRecord(browserArcadeStore(), condition);
-            return record
-              ? `내 최고 ${crushBlockText(record.best.clearedBlocks)}`
-              : "";
+            return record ? `내 최고 ${crushScoreText(record.best.score)}` : "";
           }}
           onBack={toLobby}
           onStart={(selection) => {

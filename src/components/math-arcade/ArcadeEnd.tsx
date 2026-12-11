@@ -16,6 +16,7 @@ import {
   boardStyle,
   crushBlockText,
   crushEndText,
+  crushScoreText,
   scoreText,
   streakUnit,
   type BandCell,
@@ -130,16 +131,18 @@ export function CrushArcadeEnd({
   return (
     <div className={s.screen}>
       <EndHero {...header} title={ARCADE_GAMES.crush.name}>
-        <b>{summary.clearedBlocks}</b>
-        <span>터뜨린 블록</span>
+        <b>{summary.score.toLocaleString("ko-KR")}</b>
+        <span>점수</span>
       </EndHero>
       <div className={s.chips}>
         {[
+          `최대 연쇄 ${summary.maxChain}`,
+          `터뜨린 블록 ${summary.clearedBlocks}개`,
           `묶음 ${summary.clearedGroups}개`,
           `가장 큰 묶음 ${crushBlockText(summary.largestGroup)}`,
           `레벨 ${summary.level}`,
           `헛입력 ${summary.misses}번`,
-          ...(best ? [`내 최고 ${crushBlockText(best.clearedBlocks)}`] : []),
+          ...(best ? [`내 최고 ${crushScoreText(best.score)}`] : []),
         ].map((chip) => (
           <span key={chip} className={s.statChip}>
             {chip}

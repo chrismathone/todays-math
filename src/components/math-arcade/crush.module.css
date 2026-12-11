@@ -179,14 +179,20 @@
   --tile-art: url("../../../public/images/arcade/crush-block-blue.webp");
 }
 
-.tile[data-lit="true"]::after {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: url("../../../public/images/arcade/crush-glow.webp") center / 100%
-    100% no-repeat;
-  content: "";
-  pointer-events: none;
+.tile[data-color="red"][data-lit="true"] {
+  --tile-art: url("../../../public/images/arcade/crush-block-red-lit.webp");
+}
+
+.tile[data-color="yellow"][data-lit="true"] {
+  --tile-art: url("../../../public/images/arcade/crush-block-yellow-lit.webp");
+}
+
+.tile[data-color="green"][data-lit="true"] {
+  --tile-art: url("../../../public/images/arcade/crush-block-green-lit.webp");
+}
+
+.tile[data-color="blue"][data-lit="true"] {
+  --tile-art: url("../../../public/images/arcade/crush-block-blue-lit.webp");
 }
 
 .equation {
@@ -209,6 +215,16 @@
   animation: settle 310ms cubic-bezier(0.45, 0.12, 0.88, 0.65) both;
 }
 
+.tile[data-bursting="true"] {
+  animation: dissolve 125ms ease-out both;
+}
+
+@keyframes dissolve {
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes settle {
   from {
     transform: translateY(calc((var(--row) - var(--rows)) * 100% - 20px));
@@ -226,8 +242,8 @@
 .burst {
   z-index: 2;
   background: url("../../../public/images/arcade/crush-burst.webp") center /
-    contain no-repeat;
-  animation: pop 450ms ease-out both;
+    auto 115% no-repeat;
+  animation: pop 420ms ease-out both;
 }
 
 @keyframes pop {
@@ -235,13 +251,32 @@
     opacity: 0;
     transform: scale(0.55);
   }
-  24% {
+  24%,
+  42% {
     opacity: 1;
   }
   100% {
     opacity: 0;
     transform: scale(1.7);
   }
+}
+
+.chain {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: 8px;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 3px 12px;
+  border: 1px solid #ffda8d;
+  border-radius: 7px;
+  background: #49242c;
+  color: #fff4b8;
+  font-size: 17px;
+  font-weight: 850;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .console {

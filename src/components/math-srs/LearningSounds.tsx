@@ -35,7 +35,7 @@ export type LearningSounds = {
   setEnabled(value: boolean): void;
   gesture(): void;
   preview(): void;
-  play(cue: LearningSoundCue, eventKey: string): void;
+  play(cue: LearningSoundCue, eventKey: string, semitones?: number): void;
   resetStudent(studentId: string | null): void;
 };
 

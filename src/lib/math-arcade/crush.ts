@@ -35,7 +35,7 @@ export function crushDifficulty(value: string | undefined): CrushDifficulty {
   return value === "easy" || value === "hard" ? value : "normal";
 }
 
-export const CRUSH_GROUPS_PER_LEVEL = 2;
+export const CRUSH_GROUPS_PER_LEVEL = 3;
 export const CRUSH_GROUP_MIN = 3;
 export const CRUSH_NEIGHBOR_CHANCE = 0.7;
 const COLORS = ["red", "yellow", "green", "blue"] as const;
@@ -53,6 +53,8 @@ export type CrushBoard = readonly (readonly CrushBlock[])[];
 export type CrushPosition = { column: number; row: number; block: CrushBlock };
 export type CrushEndReason = "time" | "overflow";
 type CrushCounts = {
+  readonly score: number;
+  readonly maxChain: number;
   readonly clearedBlocks: number;
   readonly clearedGroups: number;
   readonly largestGroup: number;
@@ -74,7 +76,14 @@ export type CrushResult =
   | { kind: "ignored"; state: CrushState }
   | { kind: "miss"; state: CrushState }
   | { kind: "lit"; state: CrushState; block: CrushBlock }
-  | { kind: "burst"; state: CrushState; groups: CrushPosition[][] };
+  | { kind: "burst"; state: CrushState; stages: CrushBurstStage[] };
+
+export type CrushBurstStage = {
+  /** Board at the start of this stage, before its groups are removed. */
+  columns: CrushBoard;
+  groups: CrushPosition[][];
+  score: number;
+};
 
 function neighbors(
   board: CrushBoard,
@@ -93,18 +102,22 @@ function neighbors(
   });
 }
 
-/** 켜졌는지와 관계없이 상하좌우 같은 색의 최대 묶음을 찾는다. */
+/** 상하좌우로 이어진 같은 색의 켜진 블록만 묶는다. */
 export function crushGroups(board: CrushBoard): CrushPosition[][] {
   const groups: CrushPosition[][] = [];
   const seen = new Set<number>();
   board.forEach((blocks, column) => {
     blocks.forEach((block, row) => {
-      if (seen.has(block.id)) return;
+      if (!block.lit || seen.has(block.id)) return;
       const group: CrushPosition[] = [{ column, row, block }];
       seen.add(block.id);
       for (const position of group) {
         for (const next of neighbors(board, position.column, position.row)) {
-          if (next.block.color !== block.color || seen.has(next.block.id))
+          if (
+            !next.block.lit ||
+            next.block.color !== block.color ||
+            seen.has(next.block.id)
+          )
             continue;
           seen.add(next.block.id);
           group.push(next);
@@ -160,6 +173,8 @@ export function crushStart(
     elapsedMs: 0,
     nextDropAtMs: dropMs[0],
     reason: null,
+    score: 0,
+    maxChain: 0,
     clearedBlocks: 0,
     clearedGroups: 0,
     largestGroup: 0,
@@ -253,19 +268,26 @@ export function crushSubmit(state: CrushState, raw: string): CrushResult {
       ? pile.map((cell) => (cell.id === block.id ? block : cell))
       : pile,
   );
-  const groups: CrushPosition[][] = [];
+  const stages: CrushBurstStage[] = [];
+  let score = state.score;
   let clearedBlocks = state.clearedBlocks;
+  let clearedGroups = state.clearedGroups;
   let largestGroup = state.largestGroup;
   for (;;) {
     const completed = crushGroups(columns).filter(
-      (group) =>
-        group.length >= CRUSH_GROUP_MIN &&
-        group.every(({ block }) => block.lit),
+      (group) => group.length >= CRUSH_GROUP_MIN,
     );
     if (completed.length === 0) break;
-    groups.push(...completed);
+    const multiplier = stages.length + 1;
+    const stageScore = completed.reduce(
+      (total, { length: size }) => total + 10 * size * (size - 2) * multiplier,
+      0,
+    );
+    stages.push({ columns, groups: completed, score: stageScore });
     const cleared = new Set(completed.flat().map(({ block }) => block.id));
+    score += stageScore;
     clearedBlocks += cleared.size;
+    clearedGroups += completed.length;
     largestGroup = Math.max(
       largestGroup,
       ...completed.map((group) => group.length),
@@ -273,9 +295,8 @@ export function crushSubmit(state: CrushState, raw: string): CrushResult {
     columns = columns.map((pile) => pile.filter(({ id }) => !cleared.has(id)));
   }
 
-  if (!groups.length)
+  if (!stages.length)
     return { kind: "lit", block, state: { ...state, columns } };
-  const clearedGroups = state.clearedGroups + groups.length;
   const level = Math.min(
     CRUSH_LEVELS,
     1 + Math.floor(clearedGroups / CRUSH_GROUPS_PER_LEVEL),
@@ -289,10 +310,12 @@ export function crushSubmit(state: CrushState, raw: string): CrushResult {
         );
   return {
     kind: "burst",
-    groups,
+    stages,
     state: {
       ...state,
       columns,
+      score,
+      maxChain: Math.max(state.maxChain, stages.length),
       clearedBlocks,
       clearedGroups,
       largestGroup,
@@ -303,9 +326,26 @@ export function crushSubmit(state: CrushState, raw: string): CrushResult {
 }
 
 export function crushSummary(state: CrushState): CrushSummary | null {
-  const { reason, clearedBlocks, clearedGroups, largestGroup, level, misses } =
-    state;
+  const {
+    reason,
+    score,
+    maxChain,
+    clearedBlocks,
+    clearedGroups,
+    largestGroup,
+    level,
+    misses,
+  } = state;
   return reason
-    ? { reason, clearedBlocks, clearedGroups, largestGroup, level, misses }
+    ? {
+        reason,
+        score,
+        maxChain,
+        clearedBlocks,
+        clearedGroups,
+        largestGroup,
+        level,
+        misses,
+      }
     : null;
 }

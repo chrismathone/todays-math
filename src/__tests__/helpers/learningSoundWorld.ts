@@ -65,6 +65,7 @@ export type SoundWorld = {
 
 export class FakeSource {
   buffer: { url: string } | null = null;
+  playbackRate = { value: 1 };
   onended: (() => void) | null = null;
   target: unknown = null;
   started = 0;
