@@ -260,8 +260,16 @@ export type PracticeStudentReportQuery = z.infer<
   typeof practiceStudentReportQuerySchema
 >;
 
-/** 선생님 한마디의 최대 글자 수(UTF-16 길이 — DB 의 `char_length` 보다 엄하다) */
-export const PRACTICE_REPORT_NOTE_MAX = 400;
+/**
+ * 선생님 한마디의 안전 상한(원장님 «A4 한마디는 네 줄까지» · 리드 결정 2026-12-11). **화면이 A4 칸 폭으로 네 줄을 막고**
+ * (교사 화면 갈래 `noteFit` — 네 줄 ≈ 한국어 304자 · 영어 497자, 지면도 넷째 줄에서 끊는다), **서버는 500자 · 줄바꿈 3 까지만
+ * 본다** — 서버는 글꼴로 줄을 재지 않는다. 글자 수는 UTF-16 길이(DB 의 `char_length` 보다 엄하다) · 줄바꿈은 `\r\n` · `\r` · `\n`
+ * 을 하나씩 센다. 넘으면 400.
+ */
+export const PRACTICE_REPORT_NOTE_MAX = 500;
+/** 한마디의 줄바꿈 상한 — 셋이면 넷째 줄까지 */
+export const PRACTICE_REPORT_NOTE_MAX_BREAKS = 3;
+const lineBreaks = (text: string) => text.match(/\r\n|\r|\n/g)?.length ?? 0;
 /**
  * 교사 — 학생 리포트(A4)의 선생님 한마디 저장(`PUT students/{id}/report-note` · 교사 화면 갈래 teacher-ui.md §6.2).
  * 학생 · 기간(`from` ~ `to` — A4 를 연 기간 그대로)마다 한 글. `revision` 은 지금 가진 판 번호 — 처음 쓰면 0, 고치면 받은 판 번호.
@@ -271,7 +279,13 @@ export const practiceReportNoteSchema = z
   .strictObject({
     from: practiceDateSchema,
     to: practiceDateSchema,
-    note: z.string().max(PRACTICE_REPORT_NOTE_MAX),
+    note: z
+      .string()
+      .max(PRACTICE_REPORT_NOTE_MAX)
+      .refine(
+        (note) => lineBreaks(note) <= PRACTICE_REPORT_NOTE_MAX_BREAKS,
+        "한마디는 네 줄까지 씁니다.",
+      ),
     revision: z.number().int().min(0),
   })
   .refine(periodOrder, {

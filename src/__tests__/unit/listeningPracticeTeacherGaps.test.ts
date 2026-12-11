@@ -407,6 +407,27 @@ describe("숙제 주인 범위 — 학생은 읽지만 숙제 주인이 아닌 �
 
 describe("6.2 선생님 한마디 — PUT students/{id}/report-note · A4 의 note", () => {
   const PERIOD = { from: "2027-01-01", to: "2027-01-31" };
+  it("표의 CHECK 도 500자 · 줄바꿈 3 까지 — 계약이 받는 가장 긴 글이 DB 에서 막히지 않는다", async () => {
+    const long = await service.putReportNote(TEACHER, S1, {
+      from: "2026-11-01",
+      to: "2026-11-30",
+      note: `${"가".repeat(497)}\n\n\n`,
+      revision: 0,
+    });
+    expect(long.note).toHaveLength(500);
+    await expect(
+      pg.query(
+        `UPDATE english_listening_practice_report_note SET note = $1 WHERE period_from = '2026-11-01'`,
+        ["가".repeat(501)],
+      ),
+    ).rejects.toThrow(/check/i);
+    await expect(
+      pg.query(
+        `UPDATE english_listening_practice_report_note SET note = $1 WHERE period_from = '2026-11-01'`,
+        ["가\n나\n다\n라\n마"],
+      ),
+    ).rejects.toThrow(/check/i);
+  });
   it("판 번호 0 으로 새로 쓰고, 그 판 번호로만 고친다 — 어긋나면 409 · A4 는 그 기간의 글을 싣는다", async () => {
     const first = await service.putReportNote(TEACHER, S1, {
       ...PERIOD,
@@ -462,11 +483,19 @@ describe("6.2 선생님 한마디 — PUT students/{id}/report-note · A4 의 no
     );
   });
 
-  it("계약 — 글은 400자까지 · 기간은 시작 ≤ 끝 · 1년 안 · 판 번호는 0 이상", () => {
-    const ok = { ...PERIOD, note: "가".repeat(400), revision: 0 };
+  it("계약 — 글은 500자 · 줄바꿈 3 까지(넷째 줄까지 — 네 줄 폭은 화면이 막는다) · 기간은 시작 ≤ 끝 · 1년 안 · 판 번호는 0 이상", () => {
+    const ok = { ...PERIOD, note: "가".repeat(500), revision: 0 };
     expect(practiceReportNoteSchema.safeParse(ok).success).toBe(true);
+    // 줄바꿈 셋(넷째 줄까지)은 받는다 — \r\n 은 한 번으로 센다
+    for (const four of ["가\n나\n다\n라", "가\r\n나\r\n다\r\n라", "가\n\n\n"])
+      expect(
+        practiceReportNoteSchema.safeParse({ ...ok, note: four }).success,
+      ).toBe(true);
     for (const bad of [
-      { ...ok, note: "가".repeat(401) },
+      { ...ok, note: "가".repeat(501) },
+      { ...ok, note: "가\n나\n다\n라\n마" },
+      { ...ok, note: "가\r\n나\r다\n라\r\n마" },
+      { ...ok, note: "\n\n\n\n" },
       { ...ok, from: "2027-02-01" },
       { ...ok, from: "2025-01-01" },
       { ...ok, revision: -1 },

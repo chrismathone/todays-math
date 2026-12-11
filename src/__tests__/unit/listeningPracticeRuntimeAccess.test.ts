@@ -414,6 +414,27 @@ describe("운영 권한 배선 — 읽기", () => {
     }
   });
 
+  it("학생 · 반 지점이 둘 다 비면 보는 교사의 지점 — 그것도 없으면 null(8차 검토 S26)", async () => {
+    const row = fixture.tables.student!.find((r) => r.id === SB1)!;
+    const klass = fixture.tables.class!.find((r) => r.id === C_B1)!;
+    const superUser = fixture.tables.user!.find((r) => r.id === SUPER_A)!;
+    row.branchId = null;
+    klass.branchId = null;
+    try {
+      expect((await service.studentReport(SUPER_A, SB1, {})).branchName).toBe(
+        "가람 영어",
+      );
+      superUser.branchId = null;
+      expect(
+        (await service.studentReport(SUPER_A, SB1, {})).branchName,
+      ).toBeNull();
+    } finally {
+      row.branchId = BB;
+      klass.branchId = BB;
+      superUser.branchId = BA;
+    }
+  });
+
   it("검사표 · 숙제 보기 — 다른 지점으로 옮긴 학생은 빠지고 · 남의 숙제는 404", async () => {
     const hw = await create(MANAGER_A, { classIds: [C_A1, C_A2] });
     const names = async (userId: string) =>
