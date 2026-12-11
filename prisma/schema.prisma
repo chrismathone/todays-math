@@ -3941,7 +3941,7 @@ model EnglishListeningPracticeSetVersion {
   source        Json                        @db.JsonB
   importedAt    DateTime                    @map("imported_at") @db.Timestamptz
   importedBy    String                      @map("imported_by") @db.Uuid
-  set           EnglishListeningPracticeSet @relation(fields: [setId], references: [id], onDelete: Restrict)
+  set           EnglishListeningPracticeSet @relation(fields: [setId], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
   @@id([setId, version])
   @@map("english_listening_practice_set_version")
@@ -3985,7 +3985,7 @@ model EnglishListeningPracticeHomeworkTarget {
   studentId  String                           @map("student_id") @db.Uuid
   classId    String?                          @map("class_id") @db.Uuid
   revokedAt  DateTime?                        @map("revoked_at") @db.Timestamptz
-  homework   EnglishListeningPracticeHomework @relation(fields: [homeworkId], references: [id], onDelete: Restrict)
+  homework   EnglishListeningPracticeHomework @relation(fields: [homeworkId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   runs       EnglishListeningPracticeRun[]
 
   @@id([homeworkId, studentId])
@@ -4019,7 +4019,7 @@ model EnglishListeningPracticeRun {
   elapsedMs            BigInt?                                 @map("elapsed_ms")
   startedAt            DateTime                                @map("started_at") @db.Timestamptz
   finishedAt           DateTime?                               @map("finished_at") @db.Timestamptz
-  target               EnglishListeningPracticeHomeworkTarget? @relation(fields: [homeworkId, studentId], references: [homeworkId, studentId], onDelete: Restrict)
+  target               EnglishListeningPracticeHomeworkTarget? @relation(fields: [homeworkId, studentId], references: [homeworkId, studentId], onDelete: Restrict, onUpdate: NoAction)
   signals              EnglishListeningPracticeSignal[]
   signalResults        EnglishListeningPracticeSignalResult[]
 
@@ -4087,8 +4087,8 @@ model EnglishListeningPracticeSignal {
   bytes       Int
   sentAt      DateTime                      @map("sent_at") @db.Timestamptz
   receivedAt  DateTime                      @default(now()) @map("received_at") @db.Timestamptz
-  run         EnglishListeningPracticeRun?  @relation(fields: [runId], references: [id], onDelete: Restrict)
-  exam        EnglishListeningPracticeExam? @relation(fields: [examId], references: [id], onDelete: Restrict)
+  run         EnglishListeningPracticeRun?  @relation(fields: [runId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  exam        EnglishListeningPracticeExam? @relation(fields: [examId], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
   @@unique([studentId, packetId], map: "english_listening_practice_signal_packet_key")
   @@map("english_listening_practice_signal")
@@ -4107,8 +4107,8 @@ model EnglishListeningPracticeSignalResult {
   bytes        Int
   result       Json                          @db.JsonB
   computedAt   DateTime                      @default(now()) @map("computed_at") @db.Timestamptz
-  run          EnglishListeningPracticeRun?  @relation(fields: [runId], references: [id], onDelete: Restrict)
-  exam         EnglishListeningPracticeExam? @relation(fields: [examId], references: [id], onDelete: Restrict)
+  run          EnglishListeningPracticeRun?  @relation(fields: [runId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  exam         EnglishListeningPracticeExam? @relation(fields: [examId], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
   @@id([targetId, rulesVersion, rulesDigest])
   @@map("english_listening_practice_signal_result")
