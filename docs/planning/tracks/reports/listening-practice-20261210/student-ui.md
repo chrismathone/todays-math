@@ -11,7 +11,8 @@
 | `9aee33b1f` | `cf823ba8c` 합침(충돌 없음) |
 | `90f0813cd` | 서버 5차 꼴(실전 걸음) 맞춤 · 기본형 미리 찍힌 글은 보통 글 · 남색 판 바탕 |
 | `fead6a04e` · `099823234` · `dab741511` | 1차 검토 반영(§9) · 연습 서버 7차(`0e1adcf8f`) 합침 |
-| `d0edd1b0d` · (이 커밋) | 연습 서버 9차(`6036d1f4d` — 이어 할 번호 null) 합침 · 2차 검토 반영(§10) |
+| `d0edd1b0d` · `0282e86cb` | 연습 서버 9차(`6036d1f4d` — 이어 할 번호 null) 합침 · 2차 검토 반영(§10) |
+| (이 커밋) | 세트 저장소(`listen-store` `2d2d787e9`) 합침 · 매체 관문 시험 켬 · `setVersion` 필수(§11) |
 
 ## 1. 지은 것
 
@@ -215,3 +216,43 @@ PC 1280 — `c01-list` · `c02-question` · `c03-dictation-advanced` · `c04-dic
 2. 문구 확인 — «N번부터»(§10.2) · «다음 문항으로 넘어가지 못했습니다.»(S2-3).
 3. 공용 «고르기 창»의 hover(S2-2 — 리드).
 4. §9.6 의 1 · 2 그대로(실전 뒤 «틀린 문항 연습하기»의 회차 끝 · 재생이 늦을 때의 알림).
+
+## 11. 세트 저장소 합침 (2026-12-11 밤 — 교사 화면 2차 검토 `fa19f495b` «합침 타입 오류 둘»)
+
+`chrismathone/listen-store` 머리 `2d2d787e9` 를 합쳤다(병합 차례 «서버 ← 교사 화면 ← 세트 저장소 ← 학생 화면»의 넷째 앞 — 이 가지에 세트 저장소를 먼저 얹음). §10.3 의 차례대로 갔다.
+
+### 11.1 충돌 넷 — 서버 파일은 충돌 풀기만
+
+| 파일 | 푼 꼴 |
+|---|---|
+| `src/lib/english/listening/practice/http.ts` | 가져오기 한 줄 — `practiceReportNoteSchema` · `practiceUuidSchema` 둘 다 |
+| `src/contracts/listeningPractice.contract.ts` | 그림 `sha256` 의 주석만 갈림 — 이 가지(서버 9차)의 긴 주석을 둠. 스키마는 같다 |
+| `src/lib/accountRouteAccess.ts` | 이 가지의 «뿌리 아래는 표만 본다» 갈래를 둠 — 세트 저장소의 정규식 줄(숙제 · 리포트 · 미리 듣기)은 **지움**. 미리 듣기 여덟 줄은 아래 11.2 로 표에 옮김(서버 보고서 `feature.md` §10.7 «🔴 교사 관문») |
+| `src/__tests__/unit/listeningPracticeRouteAccess.test.ts` | 이 가지의 폴더 전수 · 표 맞춤 시험을 둠 — 세트 저장소의 손 목록(`STUDENT` · `TEACHER` · 미리 듣기 닫힘 꼴)은 폴더 전수와 «표 밖 경로는 닫힘»이 덮는다 |
+
+`studentRouteAccess.ts` · 그 시험은 저절로 합쳐져 학생 매체 관문 세 줄(GET · HEAD)이 들어왔다.
+
+### 11.2 폴더 전수가 먼저 울고 → 표 줄 → `it.fails` 가 울고 → `it`
+
+1. 합친 직후 — **3 실패 + 기대 실패 1 그대로**: 학생 폴더 전수(`media/[...path]/route.ts` 가 표에 없음 · GET · HEAD 줄 없음) · 학생 «관문의 남는 줄» · 교사 폴더 전수(`preview/[...path]/route.ts`).
+2. 서버 보고서 `feature.md` §10.7 «합칠 때 넣을 줄» 그대로 넣음(🔴 서버 파일 둘 — 리드 지시의 «학생 표 file 줄 여섯»과 그 짝):
+   - 학생 `PRACTICE_STUDENT_ROUTES` 여섯 — `media/sets/{id}/audio/{id}` · `media/exams/{id}/items/{id}/audio` · `media/sets/{id}/images/**` × GET · HEAD, `file: "media/[...path]"`.
+   - 교사 `PRACTICE_TEACHER_ROUTES` 여덟 — `preview/sets` · `preview/sets/{id}` · `preview/sets/{id}/audio/{id}` · `preview/sets/{id}/images/**` × GET · HEAD, `file: "preview/[...path]"`.
+   - 교사 관문 `LISTENING_PRACTICE_TEACHER_RULES` 같은 여덟(지운 정규식 줄 대신).
+3. → 폴더 전수 초록 · **`it.fails` 가 «Expect test to fail»로 빨강** → `it` 으로 켬(머리 주석 · 이름의 «합친 뒤» 걷음) → 초록.
+4. 학생 관문 줄 수 잠금(`studentRouteAccess.test.ts` «첫 비밀번호를 바꾼 학생» — 목록 자체가 잠금이다): 서버 가지의 77 → 80 은 이 가지에서 **78 → 81**(학생 페이지 `/learn/english-listening/practice` 한 줄이 이 가지에 이미 있다). 저절로 합쳐진 세 줄로 맞았다 — 따로 고친 수는 없다.
+
+### 11.3 판 번호 `setVersion` — 필수 · 물러섬 걷음
+
+- `practiceLocalSource.ts` 판 · 실전 행에 `set_version` — 세트 저장소 `b9f542cb7` 가 `projectRun` · `projectExam` 의 행에 판을 요구한다(타입 오류 둘). 메모리 원천은 세트를 한 판만 쥐어 **늘 1**(`LOCAL_SET_VERSION` — 저장소의 첫 판과 같은 수).
+- `types.ts` 판 · 실전 꼴의 `setVersion?` → 필수 · `source.ts` · 메모리 원천의 `imageUrl(setId, setVersion: number, key)` · `httpPracticeSource.imageUrl` 의 `setVersion ?? 1` 걷음 · 그 시험의 «판이 안 오면 1» 단정 걷음 · 시험 도우미의 `?? 1` 걷음.
+- 주소 함수 두 벌 짝 시험(`listeningPracticeHttpSource.test.ts`) — 화면 `practiceMedia.ts`(영어 울타리라 서버 파일을 못 부른다) ↔ 세트 저장소 `mediaPaths.ts` 가 뿌리 · 함수 이름 · 주소 글자(빈칸 · `#?%` · 한글 · 판 번호)까지 같다. 화면 쪽 인코딩을 빼는 변이 — 잡힘.
+
+### 11.4 합치고 드러난 빨강 둘
+
+1. `listeningPracticeWireFix.test.ts` «초안 SQL 의 RLS»(서버 5차 F15 — 초안 전부의 `CREATE TABLE` 을 모집단으로) — 세트 저장소에는 그 시험이 없었고, 이 파일의 바탕은 연습 표 초안만 깔아 세트 표 셋이 «만든 표»에 없었다(조합 빨강). 그 시험만 **세트 표까지 깐 바탕**(`practiceSetPglite`)에서 재게 고침 · 모집단 문턱 5 → 8(그림 표 포함). 세트 표 초안의 RLS 목록에서 그림 표를 빼는 변이 — 잡힘.
+2. `kstDate.test.ts` «+9시간은 한 곳에만» — **합치기 전부터** 빨강이었다(이 가지의 메모리 원천 · 시연 화면이 `9 * 3_600_000` 을 손으로 적음 · 앞 관련 묶음에 이 시험이 없어 못 봤다). `kstDateOf` 로 바꿈.
+
+### 11.5 시험
+
+- 관련 36파일 **494 통과**(기대 실패 0 — 연습 전부 · 세트 저장소 · 관문 · 울타리 · `kstDate`, `--maxWorkers=2`) · 라우트 전수 가드 7파일 228 통과(오류 기록 덮음 · 학생 세션 전수 · 메뉴별 관문 …) · `npm run type-check` 종료 0 · 바꾼 파일 ESLint · `lint:affordance` 깨끗.

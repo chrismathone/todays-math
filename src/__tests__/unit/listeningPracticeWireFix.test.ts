@@ -15,6 +15,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   practicePglite,
+  practiceSetPglite,
   rejects,
   SET,
   studentSession as session,
@@ -856,11 +857,19 @@ describe("초안 SQL 의 RLS — 기존 듣기 표와 같이(store.md §8 ③)",
     const tables = [
       ...sql.matchAll(/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(\w+)/gi),
     ].map((m) => m[1]!.toLowerCase());
-    // 모집단이 빈 것으로 초록이 되지 않게 — 지금 다섯(한마디 표 포함)
+    // 모집단이 빈 것으로 초록이 되지 않게 — 연습 표 다섯(한마디 표 포함) + 세트 저장소 표 셋(세트 · 판 · 그림)
     expect(tables).toContain("english_listening_practice_report_note");
-    expect(tables.length).toBeGreaterThanOrEqual(5);
+    expect(tables).toContain("english_listening_practice_image");
+    expect(tables.length).toBeGreaterThanOrEqual(8);
+    // 초안 전부를 깐 바탕에서 잰다 — 이 파일의 바탕(`pg`)은 연습 표 초안만 깐다(세트 저장소를 합친 뒤 · 학생 화면 갈래)
+    const { pg: drafts } = await practiceSetPglite({
+      users: [],
+      branches: [],
+      classes: [],
+      students: [],
+    });
     const rows = (
-      await pg.query<{
+      await drafts.query<{
         relname: string;
         rls: boolean;
         select: boolean;
@@ -876,6 +885,7 @@ describe("초안 SQL 의 RLS — 기존 듣기 표와 같이(store.md §8 ③)",
          ORDER BY c.relname`,
       )
     ).rows;
+    await drafts.close();
     // 만든 표 = 연습 표 전부 = RLS 를 켠 표 = PUBLIC 권한 없음
     expect(rows).toEqual(
       [...tables].sort().map((relname) => ({

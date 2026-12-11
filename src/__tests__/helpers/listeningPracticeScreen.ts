@@ -225,7 +225,7 @@ export function practiceSource(
     homework,
     setAudioUrl: (setId, id) => `/media/${setId}/audio/${id}`,
     imageUrl: (setId, version, key) =>
-      `/media/${setId}/image/${key}?v=${version ?? 1}`,
+      `/media/${setId}/image/${key}?v=${version}`,
     now: clock.now,
     newId: () => `9b0e3f7a-1c2d-4e5f-8a9b-${String(++n).padStart(12, "0")}`,
   });

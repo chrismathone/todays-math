@@ -55,11 +55,19 @@ import {
   type AnswerAttempt,
 } from "./practice/report";
 import { projectExam, projectRun } from "./practice/view";
+import { kstDateOf } from "@/lib/kstDate";
+
+/**
+ * 메모리 원천의 세트 판 — 세트를 한 판만 쥐므로 늘 1(세트 저장소의 첫 판과 같은 수). 서버 행처럼 판 · 실전 행에 싣고 꼴
+ * (`projectRun` · `projectExam`)이 그림 주소의 판으로 내보낸다(세트 저장소 `b9f542cb7` — 교사 화면 2차 검토 «합침 타입 오류 둘»).
+ */
+const LOCAL_SET_VERSION = 1;
 
 interface RunRow {
   id: string;
   revision: number;
   set_id: string;
+  set_version: number;
   item_id: string;
   homework_id: string | null;
   homework_date: string | null;
@@ -70,6 +78,7 @@ interface ExamRow {
   id: string;
   revision: number;
   set_id: string;
+  set_version: number;
   state: ExamState;
   grade: ExamGrade | null;
 }
@@ -97,11 +106,7 @@ export function createLocalPracticeSource(input: {
   homework?: LocalPracticeHomework | null;
   /** 회차 음원 · 그림 주소 — 시연은 `/dev/listening-practice/media/…` · 시험은 아무 글 */
   setAudioUrl: (setId: string, assetId: string) => string;
-  imageUrl: (
-    setId: string,
-    setVersion: number | undefined,
-    key: string,
-  ) => string;
+  imageUrl: (setId: string, setVersion: number, key: string) => string;
   now?: () => Date;
   newId?: () => string;
   /** 음원을 못 틀었을 때의 까닭 — 시연은 음원 길에 첫 바이트를 묻는다 · 없으면 «까닭 모름»(null) */
@@ -167,8 +172,7 @@ export function createLocalPracticeSource(input: {
     exams.set(row.id, next);
     return next;
   }
-  const kstDate = (iso: string) =>
-    new Date(Date.parse(iso) + 9 * 3_600_000).toISOString().slice(0, 10);
+  const kstDate = (iso: string) => kstDateOf(new Date(iso));
   /** 문항마다 첫 답 — 서버 `firstTryFrom` 과 같은 셈(실전에서 잇는 판은 빼고, 답한 시각이 가장 이른 것) */
   function firstTry() {
     const at = now().toISOString();
@@ -315,9 +319,7 @@ export function createLocalPracticeSource(input: {
     mediaProblem: input.mediaProblem ?? (async () => null),
     async today() {
       const hw = input.homework;
-      const date =
-        hw?.date ??
-        new Date(now().getTime() + 9 * 3_600_000).toISOString().slice(0, 10);
+      const date = hw?.date ?? kstDateOf(now());
       if (!hw) return { date, homeworks: [] };
       const set = await catalog.get(hw.setId);
       const homework: PracticeTodayHomework = {
@@ -420,6 +422,7 @@ export function createLocalPracticeSource(input: {
         id: newId(),
         revision: 1,
         set_id: start.setId,
+        set_version: LOCAL_SET_VERSION,
         item_id: start.itemId,
         homework_id: homework?.homeworkId ?? null,
         homework_date: homeworkDate,
@@ -516,6 +519,7 @@ export function createLocalPracticeSource(input: {
         id: newId(),
         revision: 1,
         set_id: setId,
+        set_version: LOCAL_SET_VERSION,
         grade: null,
         state: startExam(
           set.items.map((i) => ({

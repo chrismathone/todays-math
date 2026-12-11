@@ -9,6 +9,7 @@ import type {
 import { ListeningPracticeApp } from "@/components/learn/english-listening/practice/ListeningPracticeApp";
 import { createLocalPracticeSource } from "@/lib/english/listening/practiceLocalSource";
 import { StudentAppShell } from "@/components/learn/StudentAppShell";
+import { kstDateOf } from "@/lib/kstDate";
 import learn from "@/components/learn/learn.module.css";
 
 const MEDIA = "/dev/listening-practice/media";
@@ -187,7 +188,7 @@ function demoHomework(
   if (!set) return null;
   return {
     homeworkId: "6e2d9c1b-0a3f-4b5e-8d7c-1f2e3a4b5c6d",
-    date: new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10),
+    date: kstDateOf(new Date()),
     setId: set.setId,
     itemIds: [...set.items]
       .sort((a, b) => a.number - b.number)

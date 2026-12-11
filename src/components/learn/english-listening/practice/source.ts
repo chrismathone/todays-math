@@ -53,7 +53,7 @@ export interface PracticeSource {
   /** 회차 음원 전체의 주소 — 문항 · 문장 구간은 시각으로 고른다 */
   setAudioUrl(setId: string, assetId: string): string;
   /** 세트의 그림 — 판(`setVersion` — 판 · 실전 응답의 것)을 싣는다(세트 저장소 2차 · 옛 판으로 연 판은 그 판의 그림) */
-  imageUrl(setId: string, setVersion: number | undefined, key: string): string;
+  imageUrl(setId: string, setVersion: number, key: string): string;
   /** 실전 지금 문항의 소리 — 주소와 그 안의 구간(운영은 문항만 든 음원이라 0 ~ 길이) */
   examClip(exam: PracticeExamView): PracticeAudioClip | null;
   /**

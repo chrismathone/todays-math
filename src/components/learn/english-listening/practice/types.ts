@@ -74,11 +74,8 @@ export interface PracticeRunView {
   serverNow: string;
   revision: number;
   setId: string;
-  /**
-   * 이 판이 연 세트의 판 — 그림 주소에 싣는다(세트 저장소 2차 b9f542cb7 · store.md §14.1). 그 갈래를 합치면 늘 온다 —
-   * 그때 필수로 바꾼다(보고서 «합칠 때»). 없으면 주소는 판 1.
-   */
-  setVersion?: number;
+  /** 이 판이 연 세트의 판 — 그림 주소에 싣는다(세트 저장소 2차 b9f542cb7 · store.md §14.1 · 서버가 늘 싣는다) */
+  setVersion: number;
   itemId: string;
   homeworkId: string | null;
   homeworkDate: string | null;
@@ -151,8 +148,8 @@ export interface PracticeExamView {
   serverNow: string;
   revision: number;
   setId: string;
-  /** 이 실전이 연 세트의 판 — 그림 주소에 싣는다(세트 저장소 2차 · 합치면 필수) */
-  setVersion?: number;
+  /** 이 실전이 연 세트의 판 — 그림 주소에 싣는다(세트 저장소 2차 · 서버가 늘 싣는다) */
+  setVersion: number;
   startedAt: string;
   finished: boolean;
   /** 서버의 시각으로 끝났다(마지막 «다음»을 누르지 않았다) */

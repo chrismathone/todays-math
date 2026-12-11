@@ -6,6 +6,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createHttpPracticeSource } from "@/components/learn/english-listening/practice/httpPracticeSource";
 import { PracticeSourceError } from "@/components/learn/english-listening/practice/source";
+import {
+  PRACTICE_MEDIA_BASE as SCREEN_MEDIA_BASE,
+  practiceMediaPaths as screenMediaPaths,
+} from "@/components/learn/english-listening/practice/practiceMedia";
+import {
+  PRACTICE_MEDIA_BASE as STORE_MEDIA_BASE,
+  practiceMediaPaths as storeMediaPaths,
+} from "@/lib/english/listening/practice/mediaPaths";
 
 const SET = "7a1d0f3c-2b4e-4c5d-8e6f-0a1b2c3d4e01";
 const EXAM = "9b0e3f7a-1c2d-4e5f-8a9b-000000000001";
@@ -284,16 +292,13 @@ describe("운영 원천", () => {
 
   it("음원 · 그림 주소는 세트 저장소 갈래의 practiceMediaPaths 와 같다 · 실전 소리는 걸음만 든 음원(0 ~ 길이) · 번호는 걸음 번호", () => {
     const source = createHttpPracticeSource();
-    // 세트 저장소 갈래(b9f542cb7 mediaPaths.ts)의 길 그대로 — 합친 뒤에는 두 함수를 짝 시험으로 묶는다
+    // 세트 저장소의 길(mediaPaths.ts) 그대로 — 두 벌은 아래 «짝» 시험이 묶는다
     expect(source.setAudioUrl(SET, "asset-1")).toBe(
       `${BASE}/media/sets/${SET}/audio/asset-1`,
     );
-    // 그림은 판을 싣는다(응답의 setVersion · store.md §14.1) — 판이 안 왔으면 1
+    // 그림은 판을 싣는다(응답의 setVersion · store.md §14.1)
     expect(source.imageUrl(SET, 3, "q 1/stem.png")).toBe(
       `${BASE}/media/sets/${SET}/images/q%201/stem.png?v=3`,
-    );
-    expect(source.imageUrl(SET, undefined, "a.png")).toBe(
-      `${BASE}/media/sets/${SET}/images/a.png?v=1`,
     );
     expect(
       source.examClip({
@@ -315,5 +320,29 @@ describe("운영 원천", () => {
         step: null,
       } as never),
     ).toBeNull();
+  });
+
+  it("주소 함수 두 벌 짝 — 화면(practiceMedia.ts · 영어 울타리라 서버 파일을 못 부른다)과 세트 저장소(mediaPaths.ts)가 글자까지 같다", () => {
+    expect(SCREEN_MEDIA_BASE).toBe(STORE_MEDIA_BASE);
+    expect(Object.keys(screenMediaPaths).sort()).toEqual(
+      Object.keys(storeMediaPaths).sort(),
+    );
+    for (const asset of ["asset-1", EXAM])
+      expect(screenMediaPaths.setAudio(SET, asset)).toBe(
+        storeMediaPaths.setAudio(SET, asset),
+      );
+    for (const step of [1, 19, 20])
+      expect(screenMediaPaths.examAudio(EXAM, step)).toBe(
+        storeMediaPaths.examAudio(EXAM, step),
+      );
+    for (const [version, key] of [
+      [1, "a.png"],
+      [3, "q 1/stem.png"],
+      [12, "listening-original/middle2/2026-2/q01 #?%.png"],
+      [2, "그림/보기 ①.png"],
+    ] as const)
+      expect(screenMediaPaths.image(SET, version, key)).toBe(
+        storeMediaPaths.image(SET, version, key),
+      );
   });
 });
