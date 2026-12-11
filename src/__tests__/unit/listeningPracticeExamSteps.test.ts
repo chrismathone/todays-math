@@ -282,8 +282,8 @@ describe("한 담화 두 물음 — 실전에서는 한 걸음(원장님 2026-12
         { itemIds: [ITEMS[1]] },
         { itemIds: [ITEMS[2], ITEMS[3]] },
       ],
-      // 판을 하나도 안 열었다 — 1번부터
-      resumeNumber: 1,
+      // 판을 하나도 안 열었다 — 이어 할 것이 없다(화면은 «열기» · 첫 번호부터)
+      resumeNumber: null,
     });
     const json = JSON.stringify(outline);
     for (const word of ['"answer"', '"sentences"', '"stemKo"', "apples"])

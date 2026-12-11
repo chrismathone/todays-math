@@ -24,6 +24,8 @@ import {
 import { memoryPracticeCatalog } from "@/lib/english/listening/practice/catalog";
 import type { ItemRecord } from "@/lib/english/listening/practice/flow";
 import {
+  DICTATION_DAY_PASS_RULE,
+  dictationDayPass,
   homeworkDayRecord,
   homeworkDays,
   homeworkSetIds,
@@ -46,10 +48,12 @@ const ANSWER = SET.items.map((i) => i.answer);
 const TEACHER = uuid(1);
 const OTHER = uuid(2);
 const BRANCH = uuid(3);
-const [S1, S2, S3, S4, S5, S6, S7] = Array.from({ length: 7 }, (_, i) =>
+/** 같은 지점 · 같은 학생을 읽을 수 있지만 숙제 주인은 아닌 교사(반을 같이 보는 교사 — 5차 검토 F14) */
+const CO = uuid(5);
+const [S1, S2, S3, S4, S5, S6, S7, S8] = Array.from({ length: 8 }, (_, i) =>
   uuid(61 + i),
 );
-const STUDENTS = [S1, S2, S3, S4, S5, S6, S7] as string[];
+const STUDENTS = [S1, S2, S3, S4, S5, S6, S7, S8] as string[];
 /** S3 은 이 교사가 볼 수만 있다(쓰기 — test:write — 없음) */
 const READ_ONLY = new Set([S3]);
 /** 이 교사가 잠시 못 보는 학생(반이 바뀐 것처럼) — 시험이 넣고 뺀다 */
@@ -57,6 +61,7 @@ const HIDDEN = new Set<string>();
 const viewers: Record<string, ScopeViewer> = {
   [TEACHER]: { id: TEACHER, branchId: BRANCH },
   [OTHER]: { id: OTHER, branchId: uuid(4) },
+  [CO]: { id: CO, branchId: BRANCH },
 };
 const access: PracticeAccess = {
   teacher: async (userId) => {
@@ -66,7 +71,7 @@ const access: PracticeAccess = {
       viewer,
       classStudentIds: async () => null,
       students: async (wanted, write) =>
-        userId === TEACHER
+        userId === TEACHER || (userId === CO && !write)
           ? wanted
               .filter((id) => STUDENTS.includes(id))
               .filter((id) => !HIDDEN.has(id))
@@ -173,7 +178,7 @@ const SETTINGS: ListeningPracticeHomeworkSettings = {
 
 beforeAll(async () => {
   const made = await practicePglite({
-    users: [TEACHER, OTHER],
+    users: [TEACHER, OTHER, CO],
     branches: [BRANCH, uuid(4)],
     classes: [],
     students: STUDENTS,
@@ -314,6 +319,12 @@ describe("6.1 그날 기록 — GET homeworks/{id}/students/{id}/days/{date}", (
         404,
         "NOT_FOUND",
       );
+    // 학생은 읽지만 숙제 주인이 아닌 교사도 404 — 학생 검사가 대신 막지 않는 자리(5차 검토 F14)
+    await rejects(
+      service.homeworkDay(CO, homeworkId, S1, "2027-01-04"),
+      404,
+      "NOT_FOUND",
+    );
     // 숙제는 범위 안이어도 이 교사가 볼 수 없는 학생은 404
     HIDDEN.add(S1);
     try {
@@ -345,6 +356,45 @@ describe("6.1 그날 기록 — GET homeworks/{id}/students/{id}/days/{date}", (
     await service.cancelHomework(TEACHER, cancelled.homeworkId, 1);
     await rejects(
       service.homeworkDay(TEACHER, cancelled.homeworkId, S2, "2027-01-07"),
+      404,
+      "NOT_FOUND",
+    );
+  });
+});
+
+describe("숙제 주인 범위 — 학생은 읽지만 숙제 주인이 아닌 교사(5차 검토 F14 — 세 검사가 겹친 교사 경로)", () => {
+  it("그날 기록 · 숙제 하나 · 계획 · 검사표는 404 · A4 에는 그 교사 범위의 숙제만(숙제를 고르면 404)", async () => {
+    // 학생은 보인다 — 학생 검사가 대신 404 를 내지 않는다
+    expect(
+      (
+        await service.studentReport(CO, S1, {
+          from: "2027-01-01",
+          to: "2027-01-31",
+        })
+      ).homeworks,
+    ).toEqual([]);
+    for (const call of [
+      () => service.homeworkDay(CO, homeworkId, S1, "2027-01-04"),
+      () => service.getHomework(CO, homeworkId),
+      () => service.homeworkPlan(CO, homeworkId, "2027-01-04"),
+      () => service.homeworkCheck(CO, homeworkId, "2027-01"),
+      () => service.studentReport(CO, S1, { homeworkId }),
+      () =>
+        service.studentReport(CO, S1, {
+          from: "2027-01-01",
+          to: "2027-01-31",
+          homeworkId,
+        }),
+    ])
+      await rejects(call(), 404, "NOT_FOUND");
+    // 쓰기(숙제를 걸 수 있는 학생)가 아니니 한마디도 404
+    await rejects(
+      service.putReportNote(CO, S1, {
+        from: "2027-01-01",
+        to: "2027-01-31",
+        note: "x",
+        revision: 0,
+      }),
       404,
       "NOT_FOUND",
     );
@@ -486,6 +536,21 @@ describe("6.3 · 6.4 A4 의 숙제 줄 · 숙제가 쓰는 세트", () => {
     expect((await service.getHomework(TEACHER, homeworkId)).setIds).toEqual([
       SET.setId,
     ]);
+    // 첫날 취소한 숙제는 쓰는 세트가 없다 — 목록 · 숙제 하나가 같은 셈(5차 검토 S18 · V25)
+    const cancelled = await service.createHomework(TEACHER, {
+      requestId: uuid(803),
+      classIds: [],
+      studentIds: [S2],
+      settings: { ...SETTINGS, startDate: "2027-01-07" },
+    });
+    await service.cancelHomework(TEACHER, cancelled.homeworkId, 1);
+    const after = await service.listHomeworks(TEACHER);
+    expect(
+      after.find((h) => h.homeworkId === cancelled.homeworkId)!.setIds,
+    ).toEqual([]);
+    expect(
+      (await service.getHomework(TEACHER, cancelled.homeworkId)).setIds,
+    ).toEqual([]);
   });
 
   it("쓰는 세트는 실제 숙제 날의 계획에서 센다 — 기간이 차례보다 짧으면 앞쪽만 · 취소한 날부터는 안 센다", () => {
@@ -540,6 +605,22 @@ describe("오늘 날 기록(교사 화면 검토 B2)", () => {
       "partial",
       [true, false],
     ]);
+    // 오늘은 학원 날짜(KST) — UTC 15:30 은 이미 이튿날이라 그날은 «열림»(UTC 로 셈하면 앞날 · null — 5차 검토 S18 · V10)
+    const saved = clock;
+    try {
+      at("2027-01-07T15:30:00.000Z");
+      expect(
+        (await service.homeworkDay(TEACHER, hw.homeworkId, S7, "2027-01-08"))
+          .mark,
+      ).toBe("open");
+      at("2027-01-07T14:59:59.999Z");
+      expect(
+        (await service.homeworkDay(TEACHER, hw.homeworkId, S7, "2027-01-08"))
+          .mark,
+      ).toBeNull();
+    } finally {
+      clock = saved;
+    }
   });
 });
 
@@ -556,8 +637,12 @@ describe("학생 — 이어 할 번호 · 서버 지금 시각", () => {
         expect(records.rounds[0]!.resumeNumber).toBe(outline.resumeNumber);
       return outline.resumeNumber;
     };
-    expect(await resume(S4)).toBe(1);
-    await answer(S4, await selfRun(S4, 0), [ANSWER[0]!]);
+    // 안 한 회차 — 이어 할 것이 없다(학생 화면 2차 검토 §2-3 — «1번부터»와 «안 함»을 겸하지 않는다)
+    expect(await resume(S4)).toBeNull();
+    const first = await selfRun(S4, 0);
+    // 연 판만 있고 끝낸 문항이 없어도 null — 그 번호(1번)로 열면 그 판이 이어진다
+    expect(await resume(S4)).toBeNull();
+    await answer(S4, first, [ANSWER[0]!]);
     // 연 채로 둔 판은 끝낸 것이 아니다 — 그 번호로 열면 그 판이 이어진다
     const open = await selfRun(S4, 1);
     expect(await resume(S4)).toBe(2);
@@ -635,6 +720,51 @@ describe("학생 — 이어 할 번호 · 서버 지금 시각", () => {
     );
   });
 
+  it("records 문항 칸의 받아쓰기 처음 점수 · 합격은 그 판의 처음 받아쓰기 — 다시 받아써서 합격한 문항(5차 검토 S18 · V27)", async () => {
+    at("2027-01-10T01:00:00.000Z");
+    const hw = await service.createHomework(TEACHER, {
+      requestId: uuid(804),
+      classIds: [],
+      studentIds: [S8],
+      settings: {
+        ...SETTINGS,
+        startDate: "2027-01-10",
+        dictationScope: "all",
+        retryBelowPass: true,
+      },
+    });
+    let v = await homeworkRun(S8, hw.homeworkId, 0, "2027-01-10");
+    tick(30);
+    v = await run(S8, v, { type: "listened" });
+    v = await run(S8, v, { type: "answer", choice: ANSWER[0]! });
+    expect(v.phase).toBe("dictation");
+    const sheet = (right: boolean) =>
+      v.dictation!.sheet.map((x) => ({
+        index: x.index,
+        answers: right ? x.answers : x.answers.map(() => "zzz"),
+      }));
+    // 처음은 다 틀려 미달 → 다시(합격선 미달이면 다시) → 다 맞혀 합격
+    v = await run(S8, v, {
+      type: "dictation",
+      form: v.dictation!.form,
+      sentences: sheet(false),
+    });
+    expect(v.phase).toBe("dictation");
+    v = await run(S8, v, {
+      type: "dictation",
+      form: v.dictation!.form,
+      sentences: sheet(true),
+    });
+    const [round] = (
+      await service.studentRecords(session(S8), { setId: SET.setId })
+    ).rounds;
+    expect(round!.items[0]).toMatchObject({
+      done: true,
+      dictationFirstScore: 0,
+      dictationFirstPassed: false,
+    });
+  });
+
   it("숙제 판 · 실전은 이어 하기에 세지 않는다", async () => {
     // S1 은 숙제로 1 · 2번, 혼자 연습으로 2번을 끝냈다 — 혼자 연습만 세면 1번이 아직
     expect(
@@ -658,8 +788,9 @@ describe("학생 — 이어 할 번호 · 서버 지금 시각", () => {
       });
     }
     expect(e.finished).toBe(true);
+    // 실전만 친 회차는 혼자 연습으로는 안 한 회차 — 이어 할 것이 없다
     const records = await service.studentRecords(session(S5), {});
-    expect(records.rounds.map((r) => r.resumeNumber)).toEqual([1]);
+    expect(records.rounds.map((r) => r.resumeNumber)).toEqual([null]);
   });
 
   it("서버 지금 시각 — 판 · 실전 응답에 serverNow(ISO)", async () => {
@@ -776,6 +907,25 @@ describe("그날 기록의 받아쓰기 칸(순수)", () => {
     expect(day.items.map((i) => i.setId)).toEqual(["s1", "s1", "s2"]);
     expect(day.setId).toBe("s1");
     expect(day.lateOn).toBe("2027-01-05");
+    // 늦은 문항이 둘이고 낸 날이 다르면 가장 늦게 낸 날(기록 차례와 무관 — 5차 검토 S18 · V09)
+    expect(
+      homeworkDayRecord({
+        ...base,
+        records: [
+          homework("i1", record(), "2027-01-06"),
+          homework("i3", record(), "2027-01-05"),
+        ],
+      })!.lateOn,
+    ).toBe("2027-01-06");
+    expect(
+      homeworkDayRecord({
+        ...base,
+        records: [
+          homework("i1", record(), "2027-01-05"),
+          homework("i3", record(), "2027-01-06"),
+        ],
+      })!.lateOn,
+    ).toBe("2027-01-06");
     expect(day.dictation).toEqual({
       wrong: 2,
       form: "advanced",
@@ -825,16 +975,31 @@ describe("이어 할 번호(순수)", () => {
     homework: false,
   });
   it("이번 회독에 아직 안 끝낸 가장 앞 번호 · 다 끝냈으면 null · 숙제 판과 끝나지 않은 판은 세지 않는다", () => {
-    expect(resumeNumber(items, [])).toBe(1);
     expect(resumeNumber(items, [self("a"), self("b", false)])).toBe(2);
     expect(resumeNumber(items, [self("a"), self("c")])).toBe(2);
     expect(resumeNumber(items, [self("a"), self("b"), self("c")])).toBeNull();
+    // 둘째 회독에 2번을 끝냈다(예: 실전의 «틀린 문항 연습하기») — 이어 할 것이 있고, 이번 회독은 1번부터
     expect(
       resumeNumber(items, [self("a"), self("b"), self("c"), self("b")]),
     ).toBe(1);
+  });
+  it("이어 할 것이 없으면 null — 안 한 회차 · 연 판만 있음 · 숙제 판만 있음 · 첫 번호가 1 이 아닌 회차(학생 화면 2차 검토 §2-3)", () => {
+    expect(resumeNumber(items, [])).toBeNull();
+    // 연 채로 둔 판은 끝낸 것이 아니다 — 이번 회독에 끝낸 문항이 0
+    expect(resumeNumber(items, [self("a", false)])).toBeNull();
     expect(
       resumeNumber(items, [{ itemId: "a", done: true, homework: true }]),
-    ).toBe(1);
+    ).toBeNull();
+    const later = [
+      { itemId: "p", number: 16 },
+      { itemId: "q", number: 17 },
+    ];
+    expect(resumeNumber(later, [])).toBeNull();
+    expect(resumeNumber(later, [self("p")])).toBe(17);
+    expect(resumeNumber(later, [self("q")])).toBe(16);
+    expect(resumeNumber([], [self("a")])).toBeNull();
+    // 문항이 번호 차례로 오지 않아도 번호로 센다
+    expect(resumeNumber([...items].reverse(), [self("a")])).toBe(2);
   });
 });
 
@@ -915,5 +1080,33 @@ describe("받아쓰기 합격률 — 원장님 규칙(교사 화면 검토 B3 ·
       passRate: null,
       averageScore: null,
     });
+  });
+
+  it("날 합격은 한 함수 · 한 상수 — 날 평균(5차 검토 S16 · 원장님 확인 2026-12-11) · «문항마다 다»는 바꿀 자리로 남김", () => {
+    // 원장님 확인 2026-12-11 — 날 평균
+    expect(DICTATION_DAY_PASS_RULE).toBe("dayAverage");
+    const day = (...pairs: [number, number][]) =>
+      pairs.map(([first, last]) => ({ first, last }));
+    // 처음 90 · 60 → 날 점수 75: 날 평균이면 합격 · 문항마다면 하나가 미달(마지막도 60 이라 다시 해서도 아님)
+    expect(dictationDayPass(day([90, 90], [60, 60]), 70)).toBe("first");
+    expect(
+      dictationDayPass(day([90, 90], [60, 60]), 70, "everyItem"),
+    ).toBeNull();
+    // 미달 문항을 다시 받아써 80 → 문항마다면 «다시 해서 합격»
+    expect(dictationDayPass(day([90, 90], [60, 80]), 70, "everyItem")).toBe(
+      "retry",
+    );
+    expect(dictationDayPass(day([90, 90], [80, 80]), 70, "everyItem")).toBe(
+      "first",
+    );
+    // 다시 해서 합격의 경계 — 마지막 점수 평균이 합격선과 같으면 합격(5차 검토 S18 · V13)
+    expect(dictationDayPass(day([60, 70]), 70)).toBe("retry");
+    expect(dictationDayPass(day([60, 69]), 70)).toBeNull();
+    expect(dictationDayPass(day([60, 70]), 70, "everyItem")).toBe("retry");
+    // 날 점수는 반올림한 뒤 견준다(69.5 → 70 — A4 점 그래프의 점과 같은 값)
+    expect(dictationDayPass(day([70, 70], [69, 69]), 70)).toBe("first");
+    // 받아쓴 문항이 없으면 null
+    expect(dictationDayPass([], 70)).toBeNull();
+    expect(dictationDayPass([], 70, "everyItem")).toBeNull();
   });
 });

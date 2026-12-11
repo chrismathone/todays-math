@@ -128,6 +128,8 @@ export function examAttempts(
  * 하나라도 바뀌었으면 고른 때의 판정 그대로다(검토 3차 B6 — 변형은 다시 만들어도 `itemId` 가 같아(UUID v5 · 이름에서 만든 값)
  * 대화를 새로 쓴 판도 같은 문항으로 닿는다). 문장의 구간 · 해석은 보지 않는다(같은 음원 안의 맞춤 · 우리 말 고침은 학생이
  * 고른 답의 근거를 바꾸지 않는다). 어느 판인지 모르거나(옛 판이 없다) 고른 답이 없으면 그대로.
+ * 그림(발문 그림 · 그림 보기)은 열쇠 · 크기 · 설명에 **그림 바이트의 sha256** 까지 같아야 같다(세트 저장소 3차 3F1 — 열쇠는 이름이라
+ * 같은 열쇠의 다른 그림이 있다). 두 판 가운데 어느 한쪽이라도 그림에 sha256 이 없으면 «바뀜»이다(다시 판정하지 않는다).
  */
 export function rejudgeFirstAnswer(
   stored: boolean,
@@ -137,15 +139,55 @@ export function rejudgeFirstAnswer(
 ): boolean {
   if (choice === null || !answeredOn || !current) return stored;
   if (answeredOn.answer === current.answer) return stored;
+  // 그림 바이트를 모르는 판은 «같다»고 말할 수 없다
+  if (!imagesPinned(answeredOn) || !imagesPinned(current)) return stored;
   if (faceOf(answeredOn) !== faceOf(current)) return stored;
   return choice === current.answer;
 }
+/** 그림 자리 하나의 겉 — 칸 차례와 무관하게 열쇠 · 크기 · 설명 · 바이트 지문 */
+interface ImageFace {
+  key?: unknown;
+  width?: unknown;
+  height?: unknown;
+  alt?: unknown;
+  sha256?: unknown;
+}
+const imageFace = (img: ImageFace) => [
+  img.key ?? null,
+  img.width ?? null,
+  img.height ?? null,
+  img.alt ?? null,
+  img.sha256 ?? null,
+];
+const isImageChoice = (c: unknown): c is { kind: "image"; image: ImageFace } =>
+  typeof c === "object" &&
+  c !== null &&
+  (c as { kind?: unknown }).kind === "image" &&
+  typeof (c as { image?: unknown }).image === "object" &&
+  (c as { image?: unknown }).image !== null;
+/** 문항에 든 그림 — 발문 그림 · 그림 보기 */
+const imagesOf = (q: QuestionFace): ImageFace[] => [
+  ...(q.stemImage ? [q.stemImage as ImageFace] : []),
+  ...(Array.isArray(q.choices) ? q.choices : [])
+    .filter(isImageChoice)
+    .map((c) => c.image),
+];
+const SHA256 = /^[0-9a-f]{64}$/;
+/** 그림마다 바이트 지문이 있다(그림이 없는 문항은 참) */
+const imagesPinned = (q: QuestionFace) =>
+  imagesOf(q).every(
+    (img) => typeof img.sha256 === "string" && SHA256.test(img.sha256),
+  );
 /** 정답을 뺀 문항의 겉 — 학생이 본 것 · 들은 것 */
 const faceOf = (q: QuestionFace) =>
   JSON.stringify([
     q.stemKo,
-    q.stemImage ?? null,
-    q.choices,
+    q.stemImage ? imageFace(q.stemImage as ImageFace) : null,
+    Array.isArray(q.choices)
+      ? q.choices.map((c) =>
+          isImageChoice(c) ? ["image", imageFace(c.image)] : c,
+        )
+      : q.choices,
     [q.audio.assetId, q.audio.startMs, q.audio.endMs],
     q.sentences.map((x) => [x.speaker, x.en]),
   ]);
@@ -333,15 +375,13 @@ function dayFact(
         .filter((v): v is number => v !== null),
     );
   const dictationScore = scoreOf((r) => r.dictationFirstScore);
-  const lastScore = scoreOf((r) => r.dictationScore);
-  const pass: DayFact["pass"] =
-    dictationScore === null
-      ? null
-      : dictationScore >= settings.passMark
-        ? "first"
-        : lastScore !== null && lastScore >= settings.passMark
-          ? "retry"
-          : null;
+  const pass = dictationDayPass(
+    dictated.map((r) => ({
+      first: r.record.dictationFirstScore,
+      last: r.record.dictationScore,
+    })),
+    settings.passMark,
+  );
   const late = done.filter((r) => r.late);
   return {
     date,
@@ -401,6 +441,42 @@ const average = (values: number[]) =>
   values.length
     ? Math.round(values.reduce((a, b) => a + b, 0) / values.length)
     : null;
+
+/**
+ * 받아쓰기 날 합격의 기준 — **바꾸려면 이 값 하나만**(5차 검토 S16 · 원장님 확인 2026-12-11 «그날 평균»). 원장님 글(«첫 번에 합격선 이상인 날
+ * ÷ 받아쓰기 한 날»)은 두 읽기를 다 받는다.
+ *  - `dayAverage`(쓰는 값 · 원장님 확인 2026-12-11): 날 점수(그날 받아쓴 문항의 처음 점수 평균 · 반올림) ≥ 합격선. 다시 해서 합격 = 마지막 점수
+ *    평균 ≥ 합격선. 미달 문항이 있어도 평균이 넘으면 합격이다.
+ *  - `everyItem`: 그날 받아쓴 문항이 다 처음 점수 ≥ 합격선. 다시 해서 합격 = 다 마지막 점수 ≥ 합격선.
+ * 날 점수(A4 점 그래프의 점 · 평균)는 어느 쪽이든 처음 점수 평균이다. 검사표 · A4 · 그날 기록(`firstPassed`)이 다 이 함수를 거친다.
+ */
+export type DictationDayPassRule = "dayAverage" | "everyItem";
+export const DICTATION_DAY_PASS_RULE: DictationDayPassRule = "dayAverage";
+
+/** 받아쓰기 한 날의 합격 — 받아쓴 문항마다 처음 · 마지막 점수. 받아쓴 문항이 없으면 null */
+export function dictationDayPass(
+  scores: readonly { first: number | null; last: number | null }[],
+  passMark: number,
+  rule: DictationDayPassRule = DICTATION_DAY_PASS_RULE,
+): "first" | "retry" | null {
+  const firsts = scores
+    .map((x) => x.first)
+    .filter((v): v is number => v !== null);
+  if (!firsts.length) return null;
+  const lasts = scores
+    .map((x) => x.last)
+    .filter((v): v is number => v !== null);
+  if (rule === "everyItem") {
+    if (scores.every((x) => x.first !== null && x.first >= passMark))
+      return "first";
+    return scores.every((x) => x.last !== null && x.last >= passMark)
+      ? "retry"
+      : null;
+  }
+  if (average(firsts)! >= passMark) return "first";
+  const last = average(lasts);
+  return last !== null && last >= passMark ? "retry" : null;
+}
 
 export interface HomeworkSummary {
   /** 숙제 날(오늘 전) */
@@ -866,8 +942,9 @@ export function homeworkSetIds(
 
 /**
  * 이어 할 번호(학생 화면 갈래 2026-12-11 · 계약 `PracticeSetOutline.resumeNumber`). 혼자 연습 판만 센다(`homework` 판 · 끝나지
- * 않은 판은 빼고) — 문항마다 끝낸 판의 수, 가장 적은 수가 이번 회독이다. 그 수인 문항 가운데 가장 앞 번호 · 다 같은 수(≥ 1)면
- * 한 회독이 끝났다(null) · 하나도 안 했으면 첫 번호.
+ * 않은 판은 빼고) — 문항마다 끝낸 판의 수, 가장 적은 수가 이번 회독이다. 그 수인 문항 가운데 가장 앞 번호.
+ * **이어 할 것이 없으면 null**(학생 화면 2차 검토 §2-3) — 이번 회독에 끝낸 문항이 0 이다 = 문항마다 끝낸 수가 다 같다
+ * (안 한 회차 · 연 판만 있는 회차 · 한 회독을 막 끝낸 회차). 그래서 null 이 아니면 늘 «이어 하기»다.
  */
 export function resumeNumber(
   items: readonly { itemId: string; number: number }[],
@@ -881,6 +958,6 @@ export function resumeNumber(
   const ordered = [...items].sort((a, b) => a.number - b.number);
   const counts = ordered.map((i) => finished.get(i.itemId) ?? 0);
   const least = Math.min(...counts);
-  if (least > 0 && counts.every((c) => c === least)) return null;
+  if (counts.every((c) => c === least)) return null;
   return ordered[counts.indexOf(least)]!.number;
 }
