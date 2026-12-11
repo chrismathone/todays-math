@@ -158,6 +158,8 @@ const TABLE_ALLOWED = [
   "prisma/drafts/english-set-schema-version/",
   // 듣기평가 연습 세트 저장소(D-166) — 🔴 미적용 SQL 초안. 머리말이 음원 자산을 매다는 «숨긴 운반 세트»(english_listening_set 한 줄)를 적는다
   "prisma/drafts/listening-practice-set-tables.sql",
+  // 같은 초안을 공유 DB 에 적용한 마이그레이션(원장님 승인 2026-12-11) — 본문이 초안 그대로라 같은 머리말을 품는다
+  "prisma/migrations/20261211120000_listening_practice_set_tables/",
   "scripts/qa/check-english-schema-version-draft.ts",
   "scripts/qa/english-schema-version/",
   "src/lib/english/",
