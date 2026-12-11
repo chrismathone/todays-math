@@ -866,32 +866,42 @@ describe("초안 SQL 의 RLS — 기존 듣기 표와 같이(store.md §8 ③)",
     expect(tables).toContain("english_listening_practice_report_note");
     expect(tables.length).toBeGreaterThanOrEqual(5);
     const own = new PGlite();
-    // 초안이 기대는 바탕 표(공용 바탕 `practicePglite` 와 같은 넷)
-    await own.exec(`
-      CREATE TABLE "user"(id uuid PRIMARY KEY);
-      CREATE TABLE branch(id uuid PRIMARY KEY);
-      CREATE TABLE class(id uuid PRIMARY KEY);
-      CREATE TABLE student(id uuid PRIMARY KEY);
-    `);
-    for (const draft of drafts) await own.exec(draft);
-    const rows = (
-      await own.query<{
-        relname: string;
-        rls: boolean;
-        select: boolean;
-        write: boolean;
-      }>(
-        `SELECT c.relname, c.relrowsecurity AS rls,
-           has_table_privilege('public', c.oid, 'SELECT') AS select,
-           has_table_privilege('public', c.oid, 'INSERT')
-             OR has_table_privilege('public', c.oid, 'UPDATE')
-             OR has_table_privilege('public', c.oid, 'DELETE') AS write
-         FROM pg_class c
-         WHERE c.relkind = 'r' AND c.relname LIKE 'english\\_listening\\_practice\\_%'
-         ORDER BY c.relname`,
-      )
-    ).rows;
-    await own.close();
+    // 단정이 빨가도 PGlite 를 닫는다(7차 검토 메모)
+    let rows: {
+      relname: string;
+      rls: boolean;
+      select: boolean;
+      write: boolean;
+    }[];
+    try {
+      // 초안이 기대는 바탕 표(공용 바탕 `practicePglite` 와 같은 넷)
+      await own.exec(`
+        CREATE TABLE "user"(id uuid PRIMARY KEY);
+        CREATE TABLE branch(id uuid PRIMARY KEY);
+        CREATE TABLE class(id uuid PRIMARY KEY);
+        CREATE TABLE student(id uuid PRIMARY KEY);
+      `);
+      for (const draft of drafts) await own.exec(draft);
+      rows = (
+        await own.query<{
+          relname: string;
+          rls: boolean;
+          select: boolean;
+          write: boolean;
+        }>(
+          `SELECT c.relname, c.relrowsecurity AS rls,
+             has_table_privilege('public', c.oid, 'SELECT') AS select,
+             has_table_privilege('public', c.oid, 'INSERT')
+               OR has_table_privilege('public', c.oid, 'UPDATE')
+               OR has_table_privilege('public', c.oid, 'DELETE') AS write
+           FROM pg_class c
+           WHERE c.relkind = 'r' AND c.relname LIKE 'english\\_listening\\_practice\\_%'
+           ORDER BY c.relname`,
+        )
+      ).rows;
+    } finally {
+      await own.close();
+    }
     // 만든 표 = 연습 표 전부 = RLS 를 켠 표 = PUBLIC 권한 없음
     expect(rows).toEqual(
       [...tables].sort().map((relname) => ({
