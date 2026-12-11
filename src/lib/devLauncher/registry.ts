@@ -53,7 +53,7 @@ const FEATURE: Row[] = [
   ["unified", "통합 작업실 미리보기"],
   ["arithmetic", "연산대장 미리보기"],
   ["exam-report-v2", "월말평가 성적표 v2", PROD],
-  ["listening-practice", "듣기평가 연습 · 학생 화면"],
+  ["listening-practice", "듣기평가 연습 · 학생 화면", PROD],
   ["listening-practice-teacher", "듣기평가 연습 · 교사 화면"],
 ];
 

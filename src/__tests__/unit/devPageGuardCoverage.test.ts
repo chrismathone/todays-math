@@ -125,7 +125,7 @@ describe("[/dev 운영 빌드] 운영에 드는 /dev 화면은 원장에게 여�
     const closed = shipped
       .filter(
         (file) =>
-          !/devPageVisible\(\{\s*directorOnly:\s*true\s*\}\)/.test(
+          !/devPageVisible\(\s*\{\s*directorOnly:\s*true\s*\}\s*[,)]/.test(
             stripComments(readFileSync(file, "utf8")),
           ),
       )

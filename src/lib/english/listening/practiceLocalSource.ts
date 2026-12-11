@@ -3,7 +3,7 @@
  *
  * 오늘의 기억의 `createLocalFadingSource` 와 같은 결: 화면은 `PracticeSource` 하나만 알고, 이 원천은 **서버가 쓰는
  * 순수 함수 그대로**(`flow` · `exam` · `dictation` · `view` 의 `projectRun` · `projectExam`)로 메모리 표를 돌린다.
- * 그래서 화면이 받는 꼴 · 차례 · 거절은 학생 API 와 같다. 세트는 `memoryPracticeCatalog`(계약으로 거른다).
+ * 그래서 화면이 받는 꼴 · 차례 · 거절은 학생 API 와 같다. 세트는 메모리 목록이나 읽기 전용 목록에서 읽는다.
  *
  * 서버와 다른 것: 표가 메모리다(새로 고침하면 처음부터) · 숙제는 부르는 쪽이 준 «오늘 몫» 하나만 ·
  * 잠금(`EXAM_OPEN` · `HOMEWORK_FIRST`)은 서버만 본다. 시각은 기기의 시계다(서버처럼 «듣기 끝»의 이른 한계를 잰다).
@@ -24,7 +24,10 @@ import type {
   PracticeSetProgress,
   PracticeTodayHomework,
 } from "@/components/learn/english-listening/practice/types";
-import { memoryPracticeCatalog } from "./practice/catalog";
+import {
+  memoryPracticeCatalog,
+  type PracticeCatalog,
+} from "./practice/catalog";
 import {
   itemNames,
   scoreDictation,
@@ -100,19 +103,24 @@ const SELF_POLICY = {
 
 const FLOW_STATUS: Record<string, number> = { INVALID: 400 };
 
-export function createLocalPracticeSource(input: {
-  sets: readonly unknown[];
-  grade?: ListeningPracticeGrade | null;
-  homework?: LocalPracticeHomework | null;
-  /** 회차 음원 · 그림 주소 — 시연은 `/dev/listening-practice/media/…` · 시험은 아무 글 */
-  setAudioUrl: (setId: string, assetId: string) => string;
-  imageUrl: (setId: string, setVersion: number, key: string) => string;
-  now?: () => Date;
-  newId?: () => string;
-  /** 음원을 못 틀었을 때의 까닭 — 시연은 음원 길에 첫 바이트를 묻는다 · 없으면 «까닭 모름»(null) */
-  mediaProblem?: (url: string) => Promise<PracticeSourceError | null>;
-}): PracticeSource {
-  const catalog = memoryPracticeCatalog(input.sets);
+export type LocalPracticeSets =
+  | { sets: readonly unknown[]; catalog?: never }
+  | { sets?: never; catalog: PracticeCatalog };
+
+export function createLocalPracticeSource(
+  input: LocalPracticeSets & {
+    grade?: ListeningPracticeGrade | null;
+    homework?: LocalPracticeHomework | null;
+    /** 회차 음원 · 그림 주소 — 시연은 `/dev/listening-practice/media/…` · 시험은 아무 글 */
+    setAudioUrl: (setId: string, assetId: string) => string;
+    imageUrl: (setId: string, setVersion: number, key: string) => string;
+    now?: () => Date;
+    newId?: () => string;
+    /** 음원을 못 틀었을 때의 까닭 — 시연은 음원 길에 첫 바이트를 묻는다 · 없으면 «까닭 모름»(null) */
+    mediaProblem?: (url: string) => Promise<PracticeSourceError | null>;
+  },
+): PracticeSource {
+  const catalog = input.catalog ?? memoryPracticeCatalog(input.sets);
   const now = input.now ?? (() => new Date());
   let counter = 0;
   const newId =
@@ -321,7 +329,9 @@ export function createLocalPracticeSource(input: {
       const hw = input.homework;
       const date = hw?.date ?? kstDateOf(now());
       if (!hw) return { date, homeworks: [] };
-      const set = await catalog.get(hw.setId);
+      const set = (await catalog.summaries()).find(
+        (set) => set.setId === hw.setId,
+      );
       const homework: PracticeTodayHomework = {
         homeworkId: hw.homeworkId,
         policy: hw.policy,

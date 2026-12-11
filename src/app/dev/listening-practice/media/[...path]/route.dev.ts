@@ -82,7 +82,8 @@ export const GET = withErrorLog(
     request: Request,
     context: { params: Promise<{ path: string[] }> },
   ) => {
-    if (!(await devPageVisible())) return NOT_FOUND();
+    if (process.env.NODE_ENV === "production" || !(await devPageVisible()))
+      return NOT_FOUND();
     const [kind, ...rest] = (await context.params).path;
     const lib = practiceDevLibrary();
     if (kind === "audio" && rest.length === 1) {

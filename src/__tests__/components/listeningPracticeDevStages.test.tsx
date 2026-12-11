@@ -18,10 +18,12 @@ vi.mock("next/navigation", () => ({
 import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
 import { ListeningPracticeApp } from "@/components/learn/english-listening/practice/ListeningPracticeApp";
 import { ListeningPracticeDevClient } from "@/app/dev/listening-practice/DevClient";
+import { practiceDirectorPreviewPaths } from "@/lib/english/listening/practice/mediaPaths";
 import {
   devStageAvailable,
   hasPairStep,
   prepareDevStage,
+  summarizeDevSet,
   PRACTICE_DEV_STAGES,
   type PracticeDevStageId,
 } from "@/lib/english/listening/practiceDevStages";
@@ -38,7 +40,10 @@ import {
 import { installDialogPolyfill } from "../helpers/textbookContentPicker";
 
 installDialogPolyfill();
-afterEach(() => localStorage.clear());
+afterEach(() => {
+  localStorage.clear();
+  vi.unstubAllGlobals();
+});
 
 /** 지어낸 세트에 한 담화를 같이 쓰는 3 · 4번을 더한다(고2 · 고3 19 · 20번의 꼴) */
 function pairSet() {
@@ -267,7 +272,7 @@ describe("단계 바로 가기 — 빨리 감은 뒤 화면이 그 단계다", (
   });
 
   it("두 물음은 그 걸음이 있는 세트에서만 열린다", () => {
-    const plain = asSets([practiceSet()])[0];
+    const plain = summarizeDevSet(asSets([practiceSet()])[0]!);
     expect(devStageAvailable("exam-pair", plain, null)).toBe(false);
     expect(devStageAvailable("homework", plain, null)).toBe(false);
     expect(devStageAvailable("exam", plain, null)).toBe(true);
@@ -275,6 +280,49 @@ describe("단계 바로 가기 — 빨리 감은 뒤 화면이 그 단계다", (
 });
 
 describe("단계 띠(개발 화면)", () => {
+  it("운영 목록에서 대본을 미리 받지 않고 연 회차만 가져와 메모리에서 단계를 진행한다", async () => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() =>
+      Promise.reject(new DOMException("blocked", "NotAllowedError")),
+    );
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
+    window.history.replaceState(null, "", "/dev/listening-practice");
+    const [set] = asSets([practiceSet()]);
+    const fetchSet = vi.fn(async () => Response.json({ set, version: 2 }));
+    vi.stubGlobal("fetch", fetchSet);
+    await act(async () => {
+      render(
+        <ListeningPracticeDevClient
+          storedSets={[summarizeDevSet(set!)]}
+          labels={{}}
+          grade="middle2"
+          originNote=""
+          skipped={[]}
+          startSetId={null}
+          startNo={null}
+        />,
+      );
+    });
+    expect(fetchSet).not.toHaveBeenCalled();
+    const bar = screen.getByRole("navigation", {
+      name: "개발 · 단계 바로 가기",
+    });
+    await act(async () => {
+      fireEvent.click(within(bar).getByRole("button", { name: /틀림 안내$/ }));
+    });
+    expect(
+      await screen.findByRole("heading", { name: "틀렸습니다" }),
+    ).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(within(bar).getByRole("button", { name: /문항 결과$/ }));
+    });
+    expect(await screen.findByText("받아쓰기 끝")).toBeTruthy();
+    expect(fetchSet).toHaveBeenCalledExactlyOnceWith(
+      practiceDirectorPreviewPaths.set(SET_ID),
+      { cache: "no-store" },
+    );
+  });
+
   it("단계를 전부 늘어놓고, 누르면 주소에 stage= · 지금 단계 표시", async () => {
     // 개발 화면은 실제 재생기를 쓴다 — jsdom 에는 재생이 없다
     vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() =>
@@ -370,7 +418,7 @@ describe("운영 울타리 — 빨리 감기는 개발 화면만 안다", () => 
       .filter((f) => readFileSync(f, "utf8").includes("practiceDevStages"))
       .filter(
         (f) =>
-          // 개발 화면 가운데서도 운영 빌드에서 빠지는 이 화면만(`src/app/dev/*/page.tsx` 는 운영에 실린다 · 검토 S2)
+          // 원장 시연만 빨리 감기를 쓴다(학생용 화면과 API 제외).
           !f.startsWith(join("src", "app", "dev", "listening-practice")) &&
           !f.startsWith(join("src", "__tests__")) &&
           !f.endsWith("practiceDevStages.ts"),

@@ -20,7 +20,7 @@ export const LISTENING_PRACTICE_ENV = "ENGLISH_LISTENING_PRACTICE";
  * `true`)은 꺼짐(켜려다 낸 오타가 표 없는 연습을 열지 않는다). 꺼져 있으면 교사 탭 · 학생 입구 카드가 안 보이고, 연습 API 전부
  * (연습 · 신호 · 한마디 · 매체 · 미리 듣기)가 로그인 · DB 전에 404(`practiceOffResponse` — error_log 에 안 남는다)다.
  * 서비스 전체 스위치 `ENGLISH_LISTENING_ENABLED=false`(`listeningServiceEnabled`)는 이것과 따로 위에서 다 막는다.
- * 개발 화면(`/dev/listening-practice` · `-teacher`)은 이 스위치를 읽지 않는다.
+ * 원장 학생 시연(`/dev/listening-practice`)도 이 스위치를 읽는다.
  */
 export function listeningPracticeEnabled(
   env: Readonly<Record<string, string | undefined>> = process.env,
