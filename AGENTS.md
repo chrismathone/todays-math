@@ -287,6 +287,17 @@ Concept source changes require actual text/digest correspondence checks before
 regeneration. These content reviews do not claim complete official achievement
 standard alignment or measured student learning effects.
 
+# Every /dev page goes in the dev launcher
+
+The user's standing rule (2026-12-11): every page under `src/app/dev/` must be
+listed in the floating «개발 화면» launcher, because the user finds these pages
+by name there and does not remember `/dev` URLs. When you add a `/dev` page,
+add one row to `src/lib/devLauncher/registry.ts` in the same commit — a short
+Korean title saying what the page does, with `PROD` when it ships as
+`page.tsx` (`page.dev.tsx` only appears on the dev server).
+`devLauncherRegistry.test.ts` fails when a row is missing. When pointing the
+user to a page, use its launcher title, not only the URL.
+
 # Check the remote before every push
 
 Immediately before every push, fetch the target remote branch and compare it
