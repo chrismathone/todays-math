@@ -19,6 +19,7 @@
 | `seal-translations.mts` | 번역 칸마다 번역할 때의 영어 sha256 을 붙인다(`{ "ko", "enSha256" }`). 다리는 영어가 다르면 그 번역을 쓰지 않고 `translation_stale` 로 낸다. **번역을 받은 바로 뒤에** 돌린다. 바꾸기 전 파일은 `ko/{…}.unsealed.json`. 유료 호출 없음 |
 | `relocate-flagged.mts` | 사람 확인 문장(긴 틈 · review · unaligned)의 앞뒤 닻 사이에서 말소리 구간만 다시 전사해, 지금 맞춤 기준으로 맞으면 그 자리로 옮긴다(`originalRelocate.ts`). 결과는 고침 파일 `overrides/{…}.json` 의 `sentences`(`by: "relocate-flagged"`) · 기록 `relocate/{…}.json`. 받은 전사는 `asr/{…}.relocate.json` 에 두고 다시 부르지 않는다. 계획 · `--cap`(기본 $0.5) · `--yes` 는 위와 같다 — **부를 구간이 0 이 될 때까지** 다시 돌린다(옮긴 뒤 새로 드러난 문장이 새 구간을 바랄 수 있다) |
 | `build-original-sets.mts` | 회차마다 원본 연습 세트(`kind: "original"`)를 만든다 — 맞춤(`.repaired` 가 있으면 그것) · 고침(`overrides/`) · answer.pdf 정답 · question.pdf 보기(`originalPaper.ts`) · 번역을 다리(`originalSet.ts`)로 계약에 옮긴다. 그림 보기 · 표 · 장면 그림은 쪽을 216dpi 로 그려 **잘라 낸다**. 출력은 `listening-original-sets/{학년}/{연도-회}/`(확인 목록이 빌 때만 `set.json` — 확인 대기는 `set.pending.json`, 계약 실패는 `set.invalid.json` · `images/` · `review.json` 사람 확인 목록 · 고침으로 닫힌 것)과 맨 위 `summary.json`(번호 · 수치만). 회차 폴더는 통째로 다시 쓴다 — 사람 고침은 폴더 밖 `overrides/` 에. 유료 호출 없음 |
+| `count-orphan-chunks.mts` | 세트의 문항 음원 안에서 어느 문장에도 들지 않는 큰 소리 덩이(`originalEdges.ts` `orphanChunks`)와 그 꼴(말소리 · 신호음 · 잡음 — `originalSound.ts`)을 번호 · 시각 · 잰 값만 찍는다. 재는 자 · 아무것도 쓰지 않는다(말소리 꼴은 `build-original-sets.mts` 가 확인 목록 `orphan_speech` 로 낸다). 유료 호출 없음 |
 
 ```bash
 R=/Users/bagsoseon/todays-math-data/listening-originals/중2/2026-2
@@ -50,6 +51,7 @@ npx tsx scripts/listening-practice/seal-translations.mts    # 번역을 받은 �
 npx tsx scripts/listening-practice/relocate-flagged.mts     # 계획만 — 부를 구간 · 값 어림
 npx tsx scripts/listening-practice/relocate-flagged.mts --yes   # 계획의 부를 구간이 0 이 될 때까지 되풀이
 npx tsx scripts/listening-practice/build-original-sets.mts
+npx tsx scripts/listening-practice/count-orphan-chunks.mts   # 재는 자 — 문항 음원 안 «문장 밖 덩이»와 그 꼴(쓰지 않음 · 6차 검토 6S3 · 리드 결정)
 ```
 
 고침 파일 `{work}/overrides/{학년-연도-회}.json` — 사람이 귀로 듣고 고친 것과 `relocate-flagged.mts` 가 옮긴 것이 같이 든다.

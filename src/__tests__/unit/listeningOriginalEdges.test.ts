@@ -16,6 +16,7 @@ import {
   headOnset,
   innerStart,
   inQuiet,
+  orphanChunks,
   trimEdgeEnd,
   trimEdgeStart,
   wordOffset,
@@ -481,7 +482,36 @@ describe("문항 안 문장 경계 — 늦게 찍힌 첫 낱말(5차 검토 5F2)
           words: prev,
         },
       ),
-    ).toBe(14_000);
+    ).toBe(14_100);
+  });
+  it("짧은 쉼(0.5초 아래)이면 경계를 쉼 시작 쪽이 아니라 쉼 한가운데에 둔다 — 앞 문장의 잦아드는 꼬리를 남긴다(6차 검토 6S2)", () => {
+    const at14 = (quietEndMs: number) =>
+      innerStart(
+        { startMs: 14_500, endMs: 16_000, firstWordMs: 14_700 },
+        [{ startMs: 14_000, endMs: quietEndMs }],
+        { words: prev },
+      );
+    expect(at14(14_220)).toBe(14_110);
+    // 쉼이 꼭 0.25초면 앞 여유 자리가 쉼 시작이다 — 이것도 한가운데로.
+    expect(at14(14_250)).toBe(14_125);
+    // 쉼이 0.5초 아래면 앞 여유 자리가 쉼 시작 쪽 절반에 든다 — 0.29초 쉼(중3/2025-2 2·1 꼴)도 한가운데로.
+    expect(at14(14_290)).toBe(14_145);
+    // 쉼이 0.5초 넘으면 전처럼 덩이 머리 − 0.25초(한가운데보다 뒤).
+    expect(
+      innerStart(
+        { startMs: 14_800, endMs: 16_000, firstWordMs: 15_000 },
+        [{ startMs: 14_000, endMs: 14_600 }],
+        { words: prev },
+      ),
+    ).toBe(14_350);
+    // 한가운데여도 앞 전사 낱말 끝은 넘지 않는다.
+    expect(
+      innerStart(
+        { startMs: 14_500, endMs: 16_000, firstWordMs: 14_700 },
+        [{ startMs: 14_000, endMs: 14_200 }],
+        { words: [{ startMs: 13_500, endMs: 14_150 }] },
+      ),
+    ).toBe(14_150);
   });
   it("당기지 않는 것 — 경계가 쉼 안 · 덩이 머리에 걸친 전사 낱말 · 첫 낱말이 덩이 밖 · 1초 넘게 늦은 첫 낱말 · 전사 낱말을 모름", () => {
     expect(innerStart(at(11_480, 11_700), quiet, { words: prev })).toBeNull();
@@ -550,5 +580,78 @@ describe("문항 머리 가드 — 첫 소리 덩이 뒤 긴 쉼(5차 검토 5F1
       headGapFlag({ ...sentence, lastWordMs: 10_800 }, split, words),
     ).toBeNull();
     expect(headGapFlag(sentence, split)).toBeNull();
+  });
+});
+
+describe("문장 밖 덩이를 세는 자(6차 검토 6S3)", () => {
+  // 문항 음원 10.0 ~ 20.0초 · 쉼 9.0 ~ 11.0 · 13.0 ~ 13.5 · 14.5 ~ 15.0 · 17.0 ~ 18.0 · 19.5 ~ 21.0초.
+  // 덩이: 11.0 ~ 13.0 · 13.5 ~ 14.5 · 15.0 ~ 17.0 · 18.0 ~ 19.5초.
+  const quiet6 = [
+    { startMs: 9_000, endMs: 11_000 },
+    { startMs: 13_000, endMs: 13_500 },
+    { startMs: 14_500, endMs: 15_000 },
+    { startMs: 17_000, endMs: 18_000 },
+    { startMs: 19_500, endMs: 21_000 },
+  ];
+  const audio = { startMs: 10_000, endMs: 20_000 };
+  const sentences = [
+    { startMs: 10_800, endMs: 13_200 },
+    { startMs: 14_800, endMs: 17_200 },
+  ];
+  it("어느 문장에도 들지 않는 큰 소리 덩이를 낸다 — 문장이 품은 덩이 · 작은 덩이는 내지 않는다", () => {
+    expect(orphanChunks(audio, sentences, quiet6, () => -20)).toEqual([
+      { startMs: 13_500, endMs: 14_500, loudMs: 1_000 },
+      { startMs: 18_000, endMs: 19_500, loudMs: 1_500 },
+    ]);
+    expect(orphanChunks(audio, sentences, quiet6, () => -31)).toEqual([]);
+    // 큰 소리가 0.3초뿐이면 내지 않는다 · 0.31초면 낸다.
+    const burst = (ms: number) =>
+      ms >= 13_500 && ms < 13_500 + 300 ? -20 : -40;
+    expect(orphanChunks(audio, sentences, quiet6, burst)).toEqual([]);
+    const longer = (ms: number) => (ms >= 13_500 && ms < 13_810 ? -20 : -40);
+    expect(orphanChunks(audio, sentences, quiet6, longer)).toEqual([
+      { startMs: 13_500, endMs: 14_500, loudMs: 310 },
+    ]);
+  });
+  it("덩이의 일부를 문장이 품으면(문장 밖 몫 0.9 이하) 내지 않는다 · 문항 음원 밖 덩이는 보지 않는다", () => {
+    // 13.5 ~ 14.5초 덩이는 0.05초만 품겨 몫 0.95(낸다) · 18.0 ~ 19.5초 덩이는 0.2초를 품겨 몫 0.87(안 낸다).
+    expect(
+      orphanChunks(
+        audio,
+        [
+          ...sentences,
+          { startMs: 13_400, endMs: 13_550 },
+          { startMs: 18_000, endMs: 18_200 },
+        ],
+        quiet6,
+        () => -20,
+      ),
+    ).toEqual([{ startMs: 13_500, endMs: 14_500, loudMs: 950 }]);
+    expect(
+      orphanChunks(
+        { startMs: 10_000, endMs: 17_500 },
+        sentences,
+        quiet6,
+        () => -20,
+      ),
+    ).toEqual([{ startMs: 13_500, endMs: 14_500, loudMs: 1_000 }]);
+    // 몫이 꼭 0.9 면 내지 않는다(0.1초를 품긴 13.5 ~ 14.5초 덩이).
+    expect(
+      orphanChunks(
+        audio,
+        [...sentences, { startMs: 13_400, endMs: 13_600 }],
+        quiet6,
+        () => -20,
+      ),
+    ).toEqual([{ startMs: 18_000, endMs: 19_500, loudMs: 1_500 }]);
+    // 문항 음원 끝이 덩이 안이면(덩이 뒤 쉼이 문항 음원 밖) 그 덩이는 보지 않는다 — 이웃 쉼 둘 사이만 덩이다.
+    expect(
+      orphanChunks(
+        { startMs: 10_000, endMs: 14_000 },
+        sentences,
+        quiet6,
+        () => -20,
+      ),
+    ).toEqual([]);
   });
 });

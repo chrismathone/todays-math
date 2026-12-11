@@ -1331,11 +1331,12 @@ describe("문항 안 문장 경계 — 늦게 찍힌 첫 낱말(5차 검토 5F2)
     listeningPracticeSetSchema
       .parse(r.set)
       .items[0].sentences.map((s) => [s.startMs, s.endMs]);
-  it("경계를 덩이 머리 앞 여유(쉼 안)로 당기고 앞 문장 끝도 같이 당긴다 — 문항 음원은 그대로", () => {
+  it("경계를 덩이 머리 앞 쉼 안으로 당기고 앞 문장 끝도 같이 당긴다 — 문항 음원은 그대로", () => {
     const result = build();
+    // 쉼이 0.3초라 덩이 머리 − 0.25초(11.55초)가 아니라 쉼 한가운데(11.65초 — 6차 검토 6S2).
     expect(spans(result)).toEqual([
-      [10_000, 11_550],
-      [11_550, 13_400],
+      [10_000, 11_650],
+      [11_650, 13_400],
     ]);
     expect(result.fixes).toContainEqual({
       number: 1,
@@ -1382,10 +1383,10 @@ describe("문항 안 문장 경계 — 늦게 찍힌 첫 낱말(5차 검토 5F2)
     ]);
   });
   it("앞 문장이 최소 길이(0.2초)를 지키는 자리보다 앞으로는 당기지 않는다", () => {
-    // 앞 문장이 쉼 안 11.45초에서 시작하면 당긴 자리 11.55초는 앞 문장을 0.1초로 만든다 — 11.65초까지만.
-    expect(spans(build([], false, 11_450))).toEqual([
-      [11_450, 11_650],
-      [11_650, 13_400],
+    // 앞 문장이 쉼 안 11.52초에서 시작하면 당긴 자리 11.65초(쉼 한가운데)는 앞 문장을 0.13초로 만든다 — 11.72초까지만.
+    expect(spans(build([], false, 11_520))).toEqual([
+      [11_520, 11_720],
+      [11_720, 13_400],
     ]);
   });
 });
@@ -1617,5 +1618,55 @@ describe("문항 유형 가리기", () => {
     expect(
       classifyNationalListeningType("이어서 두 물음에 답하시오.", {}),
     ).toBe("unknown");
+  });
+});
+
+describe("문장 밖 말소리 덩이 — 확인 목록(리드 결정 · 6S3 뒤)", () => {
+  // 1번 문장 10.0 ~ 11.5초 · 12.0 ~ 13.4초. 쉼 11.5 ~ 11.6초 · 11.95 ~ 12.05초 사이 0.35초 덩이는 어느 문장에도 없다.
+  const quiet = [
+    { startMs: 8_000, endMs: 10_000 },
+    { startMs: 11_500, endMs: 11_600 },
+    { startMs: 11_950, endMs: 12_050 },
+    { startMs: 13_400, endMs: 14_000 },
+    { startMs: 39_000, endMs: 40_000 },
+    { startMs: 44_300, endMs: 60_000 },
+    { startMs: 499_000, endMs: 500_000 },
+    { startMs: 502_200, endMs: 510_000 },
+  ];
+  const asked: Array<[number, number]> = [];
+  const build = (kind?: "speech" | "tone" | "noise", loud = -20) =>
+    buildOriginalPracticeSet({
+      ...round(),
+      quiet,
+      ...(kind
+        ? {
+            sound: {
+              loudAt: () => loud,
+              kindOf: (startMs: number, endMs: number) => {
+                asked.push([startMs, endMs]);
+                return kind;
+              },
+            },
+          }
+        : {}),
+    }).review.filter((r) => r.reason === "orphan_speech");
+  it("말소리 꼴이면 확인 목록에 낸다 — 덩이 자리와 큰 소리 길이", () => {
+    asked.length = 0;
+    expect(build("speech")).toEqual([
+      {
+        number: 1,
+        reason: "orphan_speech",
+        startMs: 11_600,
+        endMs: 11_950,
+        soundMs: 350,
+      },
+    ]);
+    expect(asked).toContainEqual([11_600, 11_950]);
+  });
+  it("신호음 · 잡음 꼴 · 작은 소리 · 소리를 모르면 내지 않는다", () => {
+    expect(build("tone")).toEqual([]);
+    expect(build("noise")).toEqual([]);
+    expect(build("speech", -31)).toEqual([]);
+    expect(build()).toEqual([]);
   });
 });

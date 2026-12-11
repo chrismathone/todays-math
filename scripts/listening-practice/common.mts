@@ -224,3 +224,41 @@ export function silenceSpans(audio: string, minSeconds = 0.35) {
   }
   return spans;
 }
+
+/**
+ * 음원을 16kHz 모노(−1 ~ 1)로 푼다 — 소리 덩이 꼴(`originalSound.ts`)과 10ms 칸 크기(`soundLevels`)를 재려고. 🔴 유료 호출 없음.
+ */
+export function decodeMono16k(audio: string): Float32Array {
+  const pcm = spawnSync(
+    "ffmpeg",
+    [
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-i",
+      audio,
+      "-ac",
+      "1",
+      "-ar",
+      "16000",
+      "-f",
+      "s16le",
+      "-",
+    ],
+    { maxBuffer: 1 << 30 },
+  ).stdout;
+  const samples = new Int16Array(pcm.buffer, pcm.byteOffset, pcm.length >> 1);
+  return Float32Array.from(samples, (v) => v / 32768);
+}
+
+/** 16kHz 표본의 10ms 칸 크기(RMS dB) — 칸 `i` 는 `i * 10` ms 부터. */
+export function soundLevels(samples: Float32Array): Float32Array {
+  const cells = Math.floor(samples.length / 160);
+  const db = new Float32Array(cells);
+  for (let i = 0; i < cells; i++) {
+    let sum = 0;
+    for (let j = 0; j < 160; j++) sum += samples[i * 160 + j] ** 2;
+    db[i] = 10 * Math.log10(sum / 160 + 1e-12);
+  }
+  return db;
+}

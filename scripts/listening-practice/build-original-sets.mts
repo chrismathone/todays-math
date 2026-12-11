@@ -37,7 +37,13 @@ import path from "node:path";
 import sharp from "sharp";
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import type { ListeningPracticeGrade } from "@/contracts/listeningPractice.contract";
-import { args, pdfText, silenceSpans } from "./common.mts";
+import {
+  args,
+  decodeMono16k,
+  pdfText,
+  silenceSpans,
+  soundLevels,
+} from "./common.mts";
 import { checkedOutPath } from "./outPath.mts";
 
 type PdfModule = typeof import("@/components/english/bank/listeningPdfImport");
@@ -65,6 +71,10 @@ const {
 } = await load<PaperModule>(import("@/lib/english/listening/originalPaper"));
 const { buildOriginalPracticeSet, originalSetFileName, textSha256 } =
   await load<SetModule>(import("@/lib/english/listening/originalSet"));
+type SoundModule = typeof import("@/lib/english/listening/originalSound");
+const { chunkSound, chunkKind } = await load<SoundModule>(
+  import("@/lib/english/listening/originalSound"),
+);
 type ReviewFilesModule =
   typeof import("@/lib/english/listening/originalReviewFiles");
 const { originalReviewFiles } = await load<ReviewFilesModule>(
@@ -523,6 +533,8 @@ for (const round of rounds) {
     rmSync(scratch, { recursive: true, force: true });
   }
 
+  const samples = decodeMono16k(path.join(round.dir, "audio.mp3"));
+  const levels = soundLevels(samples);
   const result = buildOriginalPracticeSet({
     grade: gradeSlug,
     year: manifest.year as 2025 | 2026,
@@ -537,6 +549,12 @@ for (const round of rounds) {
     overrides,
     quiet: silenceSpans(path.join(round.dir, "audio.mp3"), EDGE_QUIET_SECONDS),
     words,
+    // 문장 밖 덩이의 말소리 꼴 — 음원을 한 번 풀어 크기 칸과 덩이 꼴을 준다(리드 결정 · `orphan_speech`).
+    sound: {
+      loudAt: (ms) => levels[Math.floor(ms / 10)] ?? -120,
+      kindOf: (startMs, endMs) =>
+        chunkKind(chunkSound(samples.subarray(startMs * 16, endMs * 16))),
+    },
   });
   const setFile = originalSetFileName(result);
   const setText = JSON.stringify(result.set, null, 1);

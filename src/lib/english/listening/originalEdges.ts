@@ -289,7 +289,7 @@ export function edgeStart(
 /**
  * 문항 **안** 문장(둘째부터)의 새 시작 — 맞춤 경계가 소리 덩이 안에 떨어졌고 그 문장 첫 낱말이 같은 덩이에 늦게 찍혔으면(덩이 머리에서
  * `INNER_LATE_REACH_MS` 안) 덩이 머리가 그 문장 첫 소리다(5차 검토 5F2 · 4F1 B꼴의 문항 안 판). 시작을 덩이 머리 앞 여유까지
- * 당긴다 — 앞 쉼 시작 · 앞 전사 낱말 끝(`words` 가운데 첫 낱말 앞에서 시작한 것) · `floorMs`(앞 문장이 최소 길이를 지키는 자리)까지만.
+ * 당긴다 — 앞 쉼 한가운데(쉼이 0.5초 넘으면 덩이 머리 − 여유 — 6S2) · 앞 전사 낱말 끝(`words` 가운데 첫 낱말 앞에서 시작한 것) · `floorMs`(앞 문장이 최소 길이를 지키는 자리)까지만.
  * 덩이 머리 ~ 첫 낱말에 걸친 다른 전사 낱말이 있으면(그 낱말이 덩이 머리의 소리 — 앞 문장) · 경계가 쉼 안이면 · 전사 낱말을 모르면
  * `null`. 당긴 자리는 쉼 안이라 앞 문장 끝을 거기까지 당겨도 앞 문장은 잃는 소리가 없다(다리가 한다).
  */
@@ -312,9 +312,11 @@ export function innerStart(
     return null;
   if (words.some((w) => w.endMs > before.endMs && w.startMs < f)) return null;
   const outside = words.filter((w) => w.startMs < f).map((w) => w.endMs);
+  // 쉼이 짧으면(0.5초 아래) 앞 여유 자리가 쉼 시작 쪽 절반에 들어, 앞 문장 끝을 거기까지 당기면 잦아드는 꼬리(−35 ~ −50dB ·
+  // 50ms 남짓)가 이 문장 머리로 간다 — 그때는 쉼 한가운데에 둔다(6차 검토 6S2). 쉼 시작 · 앞 쉼 밖으로는 어느 쪽도 안 간다.
   const startMs = Math.max(
     before.endMs - EDGE_LEAD_MS,
-    before.startMs,
+    Math.round((before.startMs + before.endMs) / 2),
     outside.length ? Math.max(...outside) : -Infinity,
     options.floorMs ?? -Infinity,
   );
@@ -447,4 +449,53 @@ export function edgeFlags(
       flags.push({ index: last, reason: "edge_word_missing", side: "end" });
   }
   return flags;
+}
+
+/** 문장 밖 덩이 — 이보다 큰 소리(10ms 크기 dB)를 센다(6차 검토 6S3). */
+export const ORPHAN_LOUD_DB = -30;
+/** 문장 밖 덩이 — 문장 밖의 큰 소리가 이보다 길어야 낸다. */
+export const ORPHAN_MIN_MS = 300;
+/** 문장 밖 덩이 — 덩이의 이만큼 넘게가 어느 문장 구간에도 들지 않아야 한다(가장자리를 조금 넘긴 덩이는 빼려고). */
+export const ORPHAN_OUTSIDE_SHARE = 0.9;
+
+/**
+ * 문항 음원 안에서 어느 문장에도 들지 않는 소리 덩이(6차 검토 6S3 — 재는 자 · 확인 목록에는 넣지 않는다).
+ * 문장 다시 듣기에서는 사라지고 문항 전체 재생에만 남는 소리다. 문장은 원 대본에서 오므로 대개 대본 밖 소리(장면 효과음 ·
+ * 신호음)이지만, 문장 구간이 밀려 대본 낱말이 빠진 것일 수도 있다 — 귀의 몫이다.
+ * 덩이는 문항 음원과 겹치는 이웃 쉼 둘 사이다(첫 쉼 앞 · 마지막 쉼 뒤의 소리는 보지 않는다 — 문항 음원 가장자리는 따로 잰다). 10ms 칸마다 «어느 문장 구간 `[start, end)` 에도 없음»을
+ * 세어, 그 몫이 `ORPHAN_OUTSIDE_SHARE` 넘고 그 가운데 `ORPHAN_LOUD_DB` 넘는 칸이 `ORPHAN_MIN_MS` 넘으면 낸다.
+ * `loudAt(ms)` 는 그 자리 10ms 칸의 소리 크기(dB)다. 🔴 순수 함수 — 음원을 읽지 않는다.
+ */
+export function orphanChunks(
+  audio: { startMs: number; endMs: number },
+  sentences: readonly { startMs: number; endMs: number }[],
+  quiet: readonly QuietSpan[],
+  loudAt: (ms: number) => number,
+): Array<{ startMs: number; endMs: number; loudMs: number }> {
+  const spans = quiet.filter(
+    (q) => q.endMs > audio.startMs && q.startMs < audio.endMs,
+  );
+  const covered = (ms: number) =>
+    sentences.some((s) => s.startMs <= ms && ms < s.endMs);
+  const out: Array<{ startMs: number; endMs: number; loudMs: number }> = [];
+  for (let i = 0; i + 1 < spans.length; i++) {
+    const startMs = spans[i].endMs;
+    const endMs = spans[i + 1].startMs;
+    let cells = 0;
+    let outside = 0;
+    let loudMs = 0;
+    for (let ms = startMs; ms < endMs; ms += 10) {
+      cells++;
+      if (covered(ms)) continue;
+      outside++;
+      if (loudAt(ms) > ORPHAN_LOUD_DB) loudMs += 10;
+    }
+    if (
+      cells &&
+      outside / cells > ORPHAN_OUTSIDE_SHARE &&
+      loudMs > ORPHAN_MIN_MS
+    )
+      out.push({ startMs, endMs, loudMs });
+  }
+  return out;
 }
