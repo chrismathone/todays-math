@@ -110,7 +110,11 @@ export type ListeningPracticeHomeworkSettings = z.infer<
 
 export const practiceHomeworkCreateSchema = z
   .strictObject({
-    /** 멱등 열쇠 — 화면이 숙제 만들기 창을 열 때 하나 짓는다. 같은 교사가 같은 열쇠로 두 번 보내면 처음 것 하나 */
+    /**
+     * 멱등 열쇠 — 화면이 숙제 만들기 창을 열 때 하나 짓는다. 같은 교사가 같은 열쇠 · 같은 내용으로 두 번 보내면 처음 것 하나.
+     * 같은 열쇠에 **다른 내용**(반 · 학생 · 설정)이면 409 `IDEMPOTENCY_CONFLICT`(교사 화면 2차 검토 2S1) — 앞 요청이 이미
+     * 들어갔다는 뜻이라 화면은 숙제 목록을 다시 읽는다. 학생 차례 · 겹침과 서버가 채우는 기본값은 내용이 아니다.
+     */
     requestId: z.uuid(),
     classIds: z.array(z.uuid()).max(30).default([]),
     studentIds: z.array(z.uuid()).max(300).default([]),
@@ -285,6 +289,13 @@ export interface PracticeReportNoteSaved {
   revision: number;
   updatedAt: string;
 }
+/**
+ * A4(`GET students/{id}/report`)의 머리(교사 화면 2차 검토 S1). `branchName` = **보는 교사의 지점 이름**(`Branch.name`) —
+ * 지점이 없는 계정(서비스 관리자 등)이거나 이름을 모르면 null(화면은 «오늘의 영어»). 반 전체 A4 도 학생마다 이 응답이다.
+ */
+export interface PracticeReportHead {
+  branchName: string | null;
+}
 /** A4(`GET students/{id}/report`)의 `note` — 그 기간의 한마디(없으면 null) */
 export interface PracticeReportNote {
   text: string;
@@ -312,7 +323,8 @@ export interface PracticeFirstTryMark {
  *    그 가운데 가장 늦게 끝낸 학원 날짜.
  *  - `dictation` — 받아쓰기가 있는 숙제에서 그날 받아쓰기를 한 문항이 있을 때만: `wrong` = 그날 끝낸 문항 가운데 **이 숙제 판에서**
  *    처음 고른 답이 틀린 수(받아쓰기 «틀린 문항만»의 대상) · `form` = 첫 받아쓰기 문항의 형 · `firstScore` · `lastScore` = 받아쓰기한
- *    문항의 처음 · 마지막 점수 평균(반올림) · `firstPassed` = 받아쓰기한 문항이 다 처음에 합격.
+ *    문항의 처음 · 마지막 점수 평균(반올림 — `firstScore` 가 날 점수 · A4 의 그날 `dictationScore`) · `firstPassed` = **날 합격**
+ *    (날 점수 ≥ 합격선 — 문항마다가 아니다 · A4 의 그날 `pass === "first"` 와 같은 값 · 기준은 `report.ts` `DICTATION_DAY_PASS_RULE`).
  */
 export interface PracticeHomeworkDay {
   homeworkId: string;
@@ -408,7 +420,9 @@ export interface PracticeSetOutline {
   steps: { itemIds: string[] }[];
   /**
    * 이어 할 번호(학생 화면 갈래 2026-12-11) — 이 회차의 **혼자 연습**에서 이번 회독에 아직 안 끝낸 가장 앞 번호. 회독 = 문항마다
-   * 끝낸 혼자 연습 판의 수가 가장 적은 몫(다 같으면 한 회독이 끝난 것 → null · 하나도 안 했으면 1번). 그 번호로 판을 열면
+   * 끝낸 혼자 연습 판의 수가 가장 적은 몫. **이어 할 것이 없으면 null**(학생 화면 2차 검토 §2-3) — 이번 회독에 끝낸 문항이 0
+   * 이다(안 한 회차 · 연 판만 있는 회차 · 한 회독을 막 끝낸 회차). null 이면 «열기»(첫 번호부터) · 아니면 «이어 하기». 첫 번호가
+   * 아니어도 «이어 하기»일 수 있다(둘째 회독에 뒤 번호만 끝냈으면 첫 번호). 그 번호로 판을 열면
    * 열린 판이 있으면 그 판이 이어지고, 없으면 새 판이다. 혼자 연습 판만 센다 — 실전에서 이은 «틀린 문항 연습하기» 판은
    * 혼자 연습이라 센다 · **숙제 판 · 실전 자체는 세지 않는다**.
    */

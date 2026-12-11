@@ -73,6 +73,14 @@ export const prismaPracticeAccess: PracticeAccess = {
     );
     return {
       viewer: account,
+      async branchName() {
+        if (!account.branchId) return null;
+        const branch = await db.branch.findUnique({
+          where: { id: account.branchId },
+          select: { name: true },
+        });
+        return branch?.name ?? null;
+      },
       async classStudentIds(classId) {
         try {
           return await db.$transaction(async (tx) => {

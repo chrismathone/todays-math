@@ -24,10 +24,12 @@
  */
 import { kstDateOf, kstMidnight } from "@/lib/kstDate";
 import { withinOwnerScope, type ScopeViewer } from "@/lib/ownerScope";
+import { listeningValueHash } from "../publication";
 import type {
   ListeningPracticeHomeworkSettings,
   PracticeHomeworkDay,
   PracticeMe,
+  PracticeReportHead,
   PracticeReportNote,
   PracticeReportNoteInput,
   PracticeReportNoteSaved,
@@ -107,6 +109,7 @@ import {
   listHomeworks,
   openExam,
   practiceConflict,
+  practiceIdempotencyConflict,
   PracticeError,
   practiceInvalid,
   practiceNotFound,
@@ -133,6 +136,8 @@ import { projectExam, projectRun } from "./view";
 
 export interface PracticeTeacherAccess {
   viewer: ScopeViewer;
+  /** 이 교사의 지점 이름(`Branch.name` — A4 머리 · 교사 화면 2차 검토 S1). 지점이 없거나 모르면 null */
+  branchName(): Promise<string | null>;
   /** 숙제를 걸 수 있는 반이면 그 반의 지금 학생 id, 아니면 null */
   classStudentIds(classId: string): Promise<string[] | null>;
   /** 이 교사가 볼 수 있는(write 면 숙제를 걸 수 있는) 학생만, 이름과 함께 */
@@ -163,6 +168,27 @@ export function practiceGradeOf(
   if (level === "고") return `high${schoolGrade}` as ListeningPracticeGrade;
   return null;
 }
+/**
+ * 숙제 만들기 요청의 내용 지문(교사 화면 2차 검토 2S1) — 멱등 열쇠와 같이 둔다. 반 · 학생은 차례 · 겹침 없이,
+ * 설정은 서버가 기본값을 채운 뒤의 값이다(안 준 칸과 기본값을 준 칸은 같은 내용). 열쇠 자체는 넣지 않는다.
+ */
+export function homeworkRequestDigest(input: {
+  classIds: readonly string[];
+  studentIds: readonly string[];
+  settings: ListeningPracticeHomeworkSettings;
+}): string {
+  const ids = (xs: readonly string[]) => [...new Set(xs)].sort();
+  return listeningValueHash(
+    JSON.parse(
+      JSON.stringify({
+        classIds: ids(input.classIds),
+        studentIds: ids(input.studentIds),
+        settings: input.settings,
+      }),
+    ),
+  );
+}
+
 /** 학생 세션 그대로 — 서비스는 그 안의 studentId 만 믿는다 */
 export type PracticeStudentSession = StudentSession;
 export interface PracticeAccess {
@@ -1048,7 +1074,7 @@ export function createPracticeService(deps: {
     async createHomework(
       userId: string,
       input: {
-        /** 멱등 열쇠 — 같은 교사가 같은 열쇠로 다시 보내면 처음 것을 돌려준다 */
+        /** 멱등 열쇠 — 같은 교사가 같은 열쇠 · 같은 내용으로 다시 보내면 처음 것 · 다른 내용이면 409 IDEMPOTENCY_CONFLICT */
         requestId: string;
         classIds: string[];
         studentIds: string[];
@@ -1084,6 +1110,24 @@ export function createPracticeService(deps: {
       const id = newId();
       const clock = now();
       const at = clock.toISOString();
+      const requestDigest = homeworkRequestDigest({
+        classIds: input.classIds,
+        studentIds: input.studentIds,
+        settings,
+      });
+      // 같은 열쇠의 처음 것 — 내용이 다르면 409(교사 화면 2차 검토 2S1 — 응답을 잃은 뒤 설정을 바꿔 다시 보낸 것)
+      const firstOf = (
+        first: NonNullable<Awaited<ReturnType<typeof findHomeworkByRequest>>>,
+      ) => {
+        if (first.request_digest !== requestDigest)
+          throw practiceIdempotencyConflict();
+        return {
+          homeworkId: first.id,
+          revision: first.revision,
+          students: first.students,
+          sequenceLength: first.sequence.length,
+        };
+      };
       return db.transaction(async (tx) => {
         // 시작일은 오늘(학원 날짜)부터 — 지난날은 만든 날 전부터 X · 늦은 몫으로 열린다(검토 S8). 같은 열쇠의 재시도는 처음 것
         if (input.settings.startDate < kstDateOf(clock)) {
@@ -1094,18 +1138,14 @@ export function createPracticeService(deps: {
           );
           if (!first)
             throw practiceInvalid("숙제 시작일은 오늘부터 고를 수 있습니다.");
-          return {
-            homeworkId: first.id,
-            revision: first.revision,
-            students: first.students,
-            sequenceLength: first.sequence.length,
-          };
+          return firstOf(first);
         }
         const created = await insertHomework(tx, {
           id,
           ownerId: teacher.viewer.id,
           branchId: teacher.viewer.branchId ?? null,
           requestId: input.requestId,
+          requestDigest,
           settings,
           sequence,
           now: at,
@@ -1127,12 +1167,7 @@ export function createPracticeService(deps: {
           input.requestId,
         );
         if (!first) throw practiceConflict();
-        return {
-          homeworkId: first.id,
-          revision: first.revision,
-          students: first.students,
-          sequenceLength: first.sequence.length,
-        };
+        return firstOf(first);
       });
     },
 
@@ -1343,6 +1378,10 @@ export function createPracticeService(deps: {
       const note = await findReportNote(db, studentId, from, to);
       return {
         student,
+        // A4 머리의 학원 이름 — 보는 교사의 지점(교사 화면 2차 검토 S1)
+        ...({
+          branchName: await teacher.branchName(),
+        } satisfies PracticeReportHead),
         period: { from, to },
         today,
         // 숙제 설정 계약의 칸 그대로(교사 화면 갈래 §6.3) · 실제로 쓰는 세트(§6.4)
