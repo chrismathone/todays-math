@@ -1,6 +1,6 @@
 "use client";
 
-/** 듣기평가 연습 — 여러 장면이 같이 쓰는 부품(머리 · 듣기 원 · 보기 · 점). 시안 H1 의 부품 그대로. */
+/** 듣기평가 연습 — 여러 장면이 같이 쓰는 부품(머리 · 듣기 원 · 보기 · 점). */
 import type { ListeningPracticeChoice } from "@/contracts/listeningPractice.contract";
 import { CIRCLED, clock, isNumberOnly } from "./labels";
 import s from "./practice.module.css";
@@ -97,7 +97,7 @@ export function ListenRing({
   );
 }
 
-/** 보기 — 글은 한 줄씩, 그림은 두 줄 칸(2 · 2 · 1). 번호뿐인 보기는 번호를 한 번만. */
+/** 시험지형 보기 — 글은 한 줄씩, 그림은 PC 3열 · 폰 2열. */
 export function Choices({
   name,
   choices,
@@ -119,34 +119,34 @@ export function Choices({
   const pictures = choices.every((c) => c.kind === "image");
   return (
     <fieldset
-      className={pictures ? s.pics : s.choices}
+      className={pictures ? `${s.choices} ${s.pics}` : s.choices}
       aria-labelledby={labelledBy}
     >
       {labelledBy ? null : <legend className="sr-only">보기</legend>}
       {choices.map((choice, i) => {
         const n = i + 1;
-        const input = (
-          <input
-            type="radio"
-            name={name}
-            checked={value === n}
-            disabled={disabled}
-            onChange={() => onChange(n)}
-            aria-label={
-              choice.kind === "image"
-                ? `${CIRCLED[i]} ${choice.image.alt ?? `${n}번 그림`}`
-                : undefined
-            }
-          />
-        );
-        if (choice.kind === "image")
-          return (
-            <label key={n}>
-              <span className={s.cn} aria-hidden="true">
-                {CIRCLED[i]}
-              </span>
-              {input}
-              {/* eslint-disable-next-line @next/next/no-img-element -- 회차 그림은 원천의 주소 그대로(최적화 길을 타지 않는다) */}
+        const picture = choice.kind === "image";
+        return (
+          <label
+            key={n}
+            className={picture ? `${s.choice} ${s.pictureChoice}` : s.choice}
+          >
+            <input
+              className="sr-only"
+              type="radio"
+              name={name}
+              checked={value === n}
+              disabled={disabled}
+              onChange={() => onChange(n)}
+              aria-label={
+                picture
+                  ? `${CIRCLED[i]} ${choice.image.alt ?? `${n}번 그림`}`
+                  : undefined
+              }
+            />
+            <span className={s.cn} data-number={n} aria-hidden="true" />
+            {picture ? (
+              // eslint-disable-next-line @next/next/no-img-element -- 회차 그림은 원천의 주소 그대로(최적화 길을 타지 않는다)
               <img
                 className={s.pic}
                 src={imageUrl(choice.image.key)}
@@ -154,13 +154,15 @@ export function Choices({
                 width={choice.image.width}
                 height={choice.image.height}
               />
-            </label>
-          );
-        return (
-          <label key={n} className={s.choice}>
-            {input}
-            <span className={s.cn}>{CIRCLED[i]}</span>
-            {isNumberOnly(choice.text) ? null : <span>{choice.text}</span>}
+            ) : (
+              <>
+                <span className="sr-only">{CIRCLED[i]}</span>
+                <span className={s.choiceText}>
+                  {isNumberOnly(choice.text) ? null : choice.text}
+                  <span className={s.textCheck} aria-hidden="true" />
+                </span>
+              </>
+            )}
           </label>
         );
       })}

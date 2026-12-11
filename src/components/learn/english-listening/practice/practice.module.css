@@ -4,12 +4,13 @@
  */
 .app {
   --lp-navy-card: #1b2e4b;
-  --lp-navy-line: #2f4568;
   --lp-navy-track: #2b3f60;
   --lp-navy-ctl: #44597d;
   --lp-navy-muted: #b6c4dc;
-  --lp-navy-on: #1d3a69;
   --lp-navy-hover: #1f3352;
+  --lp-choice-mark: var(--learn-accent-hover);
+  --lp-choice-mark-ink: var(--learn-on-accent);
+  --lp-choice-number: var(--learn-muted);
   width: min(100%, 760px);
   margin: 0 auto;
   color: var(--learn-ink);
@@ -483,93 +484,117 @@ label.opt:has(input:enabled) {
 }
 .choices {
   display: grid;
-  gap: 8px;
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 .choice {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   min-height: 52px;
-  padding: 11px 14px;
-  border: 1px solid var(--learn-control);
-  border-radius: var(--control-radius, 8px);
-  background: var(--learn-surface);
-  font-size: 15px;
+  padding: 8px;
+  font-size: 16px;
 }
-.choice:has(input:enabled),
-.pics label:has(input:enabled) {
+label.choice:has(input:enabled) {
   cursor: pointer;
 }
 @media (hover: hover) {
-  .choice:has(input:enabled):hover,
-  .pics label:has(input:enabled):hover {
-    background: var(--learn-soft-hover);
+  .choice:has(input:enabled:not(:checked)):hover {
+    background: color-mix(in srgb, var(--lp-choice-mark) 5%, transparent);
+  }
+  .choice:has(input:enabled:not(:checked)):hover .cn {
+    color: var(--lp-choice-mark);
   }
 }
-.choice:has(input:checked),
-.pics label:has(input:checked) {
-  outline: 2px solid var(--learn-accent);
+.choice:has(input:focus-visible) {
+  outline: 2px solid var(--lp-choice-mark);
   outline-offset: -2px;
-  background: var(--learn-soft);
-}
-.choice input,
-.pics input {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--learn-accent);
 }
 .cn {
-  flex: none;
-  font-size: 17px;
+  display: grid;
+  grid-area: 1 / 1;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1;
-  color: var(--learn-muted);
+  color: var(--lp-choice-number);
+}
+.cn::before {
+  content: attr(data-number);
+}
+.choiceText {
+  overflow-wrap: anywhere;
+}
+.choice:has(input:checked) .choiceText {
+  font-weight: 700;
+}
+.choice:has(input:checked) .cn {
+  border-color: var(--lp-choice-mark);
+  background: var(--lp-choice-mark);
+  color: var(--lp-choice-mark-ink);
+}
+.choice:has(input:checked) .textCheck::after {
+  content: "\00a0\2713";
+  color: var(--lp-choice-mark);
+}
+@media (forced-colors: active) {
+  .choice:has(input:checked) .cn {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
 }
 .pics {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  border: 0;
 }
-.pics label {
-  position: relative;
-  display: grid;
-  padding: 8px;
-  border: 1px solid var(--learn-control);
-  border-radius: var(--control-radius, 8px);
-  background: var(--learn-surface);
+@media (min-width: 768px) {
+  .pics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 16px;
+  }
 }
-.pics .cn {
-  position: absolute;
-  z-index: 1;
-  left: 13px;
-  top: 12px;
-  padding: 1px 4px;
-  border-radius: 4px;
-  background: var(--learn-surface);
+.pictureChoice {
+  align-items: start;
+  gap: 6px;
 }
-.pics input {
-  position: absolute;
-  z-index: 1;
-  right: 13px;
-  top: 13px;
+.pictureChoice:has(input:checked)::after {
+  content: "";
+  grid-area: 1 / 1;
+  align-self: start;
+  justify-self: center;
+  margin-top: 32px;
+  width: 7px;
+  height: 12px;
+  border: solid var(--lp-choice-mark);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
 }
 .pic {
   display: block;
   width: 100%;
-  height: 96px;
+  height: auto;
+  max-height: 120px;
+  aspect-ratio: 1.12;
   object-fit: contain;
-  border: 1px solid var(--learn-track);
-  border-radius: 6px;
-  background: var(--learn-wash);
+  mix-blend-mode: multiply;
+}
+.choices:not(.pics) .pic {
+  max-width: 195px;
+}
+@media (min-width: 768px) {
+  .pic {
+    max-height: 174px;
+  }
 }
 
 /* 틀렸을 때 */
@@ -723,6 +748,9 @@ button.play {
 
 /* ── 남색 — 실전처럼 도는 중 · 틀린 문항 연습의 다시 듣기만 ─────── */
 .app[data-tone="navy"] {
+  --lp-choice-mark: var(--learn-focus);
+  --lp-choice-mark-ink: var(--learn-nav);
+  --lp-choice-number: var(--lp-navy-muted);
   color: #fff;
 }
 .app[data-tone="navy"]
@@ -787,31 +815,9 @@ button.play {
 .app[data-tone="navy"] .sw:has(input:checked) .track {
   background: var(--learn-accent);
 }
-.app[data-tone="navy"] .choice,
-.app[data-tone="navy"] .pics label {
-  background: var(--lp-navy-card);
-  border-color: var(--lp-navy-line);
-  color: #fff;
-}
-.app[data-tone="navy"] .choice:has(input:checked),
-.app[data-tone="navy"] .pics label:has(input:checked) {
-  background: var(--lp-navy-on);
-  outline-color: var(--learn-focus);
-}
-@media (hover: hover) {
-  .app[data-tone="navy"] .choice:has(input:enabled):hover,
-  .app[data-tone="navy"] .pics label:has(input:enabled):hover {
-    background: #22406f;
-  }
-}
-.app[data-tone="navy"] .cn {
-  color: var(--lp-navy-muted);
-}
-.app[data-tone="navy"] .pics .cn {
-  background: var(--lp-navy-card);
-}
-.app[data-tone="navy"] .pics label:has(input:checked) .cn {
-  background: var(--lp-navy-on);
+.app[data-tone="navy"] .pic {
+  background: var(--learn-surface);
+  mix-blend-mode: normal;
 }
 
 /* ── 받아쓰기 — 대화 꼴(final-4 · 5 · 6) ─────────────── */
