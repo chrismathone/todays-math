@@ -31,7 +31,10 @@ import {
 import {
   edgeFlags,
   edgeStart,
+  HEAD_GAP_GUARD_MS,
+  headGapFlag,
   inQuiet,
+  innerStart,
   trimEdgeEnd,
   type QuietSpan,
 } from "./originalEdges";
@@ -160,6 +163,8 @@ export type OriginalReviewReason =
   | "edge_word_missing"
   | "edge_start_sound"
   | "audio_start_sound"
+  | "head_gap"
+  | "head_late_gap"
   | "word_gap"
   | "span_quiet"
   | "audio_korean"
@@ -174,7 +179,10 @@ export interface OriginalReviewEntry {
   endMs?: number;
   matchedTokens?: number;
   totalTokens?: number;
-  /** `long_gap` — 앞 문장 끝에서 이 문장 시작까지 · `word_gap` — 문장 안 이웃 짝 낱말 사이의 가장 긴 틈. */
+  /**
+   * `long_gap` — 앞 문장 끝에서 이 문장 시작까지 · `word_gap` — 문장 안 이웃 짝 낱말 사이의 가장 긴 틈 · `head_gap` ·
+   * `head_late_gap` — 첫 소리 덩이 뒤 쉼의 길이.
+   */
   gapMs?: number;
   /** `span_quiet` — 문장 구간 가운데 쉼의 몫(소수 셋째 자리)과 구간 안 소리 길이. */
   quietShare?: number;
@@ -212,7 +220,8 @@ export interface OriginalFixEntry {
     | "trimmed_end"
     | "head_prompt"
     | "head_late"
-    | "audio_head";
+    | "audio_head"
+    | "inner_late";
   /** `override` — 고친 사람 · 도구. */
   by?: string;
 }
@@ -437,8 +446,9 @@ export const SPAN_QUIET_SHARE = 0.85;
 /**
  * 몫으로는 한 낱말 문장을 못 본다 — 구간이 짧으면 낱말 꼬리 0.16초만 품어도 몫이 0.68 이다(4차 검토 4S1 · 중1 2025-1 14번 일곱째).
  * 구간 안 소리가 이보다 짧고 구간 가장자리가 소리 덩이를 자르면(시작 · 끝이 쉼 밖) 운다. 가장자리가 다 쉼 안이면 덩이 하나를
- * 통째로 품은 한 낱말 문장이라 울지 않는다 — 24회차에서 소리 0.3초 아래 세트 구간 열하나 가운데 덩이를 자른 넷(0.16 ~ 0.29초)이
- * 모두 낱말 꼬리 · 머리만 품었고, 통째로 품은 일곱(0.22 ~ 0.33초 덩이)은 멀쩡한 한 낱말이었다(2026-12-11).
+ * 통째로 품은 한 낱말 문장이라 울지 않는다 — 24회차(7차 판)에서 몫 0.85 아래이고 소리 0.3초 아래인 세트 구간 여섯 가운데 덩이를
+ * 자른 넷(0.16 ~ 0.29초)은 모두 낱말 꼬리 · 머리만 품었고, 통째로 품은 둘(0.22 · 0.24초 덩이)은 멀쩡한 한 음절 낱말이었다
+ * (2026-12-11 · 5차 검토 5S2 가 «열하나 · 일곱» 을 바로잡음). 가장자리 하나만 잘라도 운다(5S1).
  */
 export const SPAN_SOUND_MIN_MS = 300;
 const HANGUL = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]/;
@@ -511,6 +521,7 @@ export function buildOriginalPracticeSet(
           }
         : null;
       const trimmed: OriginalFixEntry[] = [];
+      let lateGapMs: number | undefined;
       const first = sentences[0];
       const last = sentences[sentences.length - 1];
       if (input.quiet && first?.firstWordMs !== undefined) {
@@ -533,6 +544,7 @@ export function buildOriginalPracticeSet(
             },
           },
         );
+        if (head.kind === "late") lateGapMs = head.gapMs;
         if (head.startMs !== first.startMs || head.endMs !== first.endMs) {
           first.startMs = head.startMs;
           first.endMs = head.endMs;
@@ -559,6 +571,41 @@ export function buildOriginalPracticeSet(
           }
         }
       }
+      // 문항 안 문장 경계 — 늦게 찍힌 첫 낱말 때문에 경계가 소리 덩이 안에 떨어졌으면 덩이 머리 앞 쉼으로 당긴다(5차 검토 5F2).
+      // 앞 문장 끝도 같이 — 그 쉼 안이라 앞 문장은 잃는 소리가 없다. 시각을 고친 문장(이 문장 · 앞 문장)은 건드리지 않는다.
+      // A꼴이 함께 옮긴 둘째 문장은 시작이 쉼 안이라 `innerStart` 가 스스로 `null` 이다.
+      if (input.quiet && input.words)
+        for (let k = 1; k < sentences.length; k++) {
+          const sentence = sentences[k];
+          const previous = sentences[k - 1];
+          if (
+            sentence.status === "unaligned" ||
+            sentence.override?.timed ||
+            previous.override?.timed ||
+            sentence.firstWordMs === undefined
+          )
+            continue;
+          const startMs = innerStart(
+            {
+              startMs: sentence.startMs,
+              endMs: sentence.endMs,
+              firstWordMs: sentence.firstWordMs,
+            },
+            input.quiet,
+            {
+              words: input.words,
+              floorMs: previous.startMs + LISTENING_MIN_SENTENCE_MS,
+            },
+          );
+          if (startMs === null) continue;
+          previous.endMs = Math.min(previous.endMs, startMs);
+          sentence.startMs = startMs;
+          trimmed.push({
+            number: question.number,
+            index: k,
+            fix: "inner_late",
+          });
+        }
       if (input.quiet && last?.lastWordMs !== undefined) {
         const endMs = trimEdgeEnd(
           last.startMs,
@@ -582,11 +629,12 @@ export function buildOriginalPracticeSet(
         sentences,
         hull,
         trimmed,
+        lateGapMs,
       };
     });
 
   const items = prepared.map(
-    ({ question, key: keyNumber, sentences, hull, trimmed }) => {
+    ({ question, key: keyNumber, sentences, hull, trimmed, lateGapMs }) => {
       const number = question.number;
       fixes.push(...trimmed);
       if (!sentences.length) review.push({ number, reason: "no_sentences" });
@@ -678,6 +726,35 @@ export function buildOriginalPracticeSet(
           number,
           index: 0,
           reason: "edge_start_sound",
+          startMs: head.startMs,
+          endMs: head.endMs,
+          en: head.en,
+        });
+      // 쉼 안에서 고른 첫 소리가 안내 마지막 마디일 수 있다 — 시작이 쉼 안이라 위 가드가 못 본다(5차 검토 5F1 · 5S3).
+      if (
+        headWatched &&
+        lateGapMs !== undefined &&
+        lateGapMs > HEAD_GAP_GUARD_MS
+      )
+        review.push({
+          number,
+          index: 0,
+          reason: "head_late_gap",
+          gapMs: lateGapMs,
+          startMs: head.startMs,
+          endMs: head.endMs,
+          en: head.en,
+        });
+      const gap =
+        headWatched && input.quiet
+          ? headGapFlag(head, input.quiet, input.words)
+          : null;
+      if (gap)
+        review.push({
+          number,
+          index: 0,
+          reason: "head_gap",
+          gapMs: gap.gapMs,
           startMs: head.startMs,
           endMs: head.endMs,
           en: head.en,

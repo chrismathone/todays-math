@@ -1161,6 +1161,233 @@ describe("문항 머리 — 파형으로 정한 첫 소리(4차 검토 4F1)", ()
     });
     expect(audioOnly.fixes).toContainEqual({ number: 1, fix: "audio_head" });
   });
+  it("문항 음원 시작이 첫 문장 시작과 같으면 audio_start_sound 는 겹쳐 내지 않는다(5차 검토 5S5 · S9)", () => {
+    const base = round();
+    base.questions[0].sentences[0] = {
+      ...line(0, "W", "Which color do you want?", 10_000, 11_500),
+      firstWordMs: 10_100,
+    };
+    const result = buildOriginalPracticeSet({
+      ...base,
+      quiet: [{ startMs: 8_000, endMs: 9_000 }, ...others],
+    });
+    expect(head(result)).toMatchObject({
+      sentence: [10_000, 11_500],
+      audio: 10_000,
+      review: [["edge_start_sound", 10_000]],
+    });
+  });
+  it("가장자리 가드가 이미 운 첫 문장에는 edge_start_sound 를 겹쳐 내지 않는다(5차 검토 5S5 · S4)", () => {
+    const base = round();
+    // 자르면 200ms 아래라 그대로 두는 짧은 첫 문장 — 첫 낱말 소리가 시작보다 0.38초 뒤라 edge_lead_in 이 운다.
+    base.questions[0].sentences[0] = {
+      ...line(0, "W", "Which color do you want?", 10_000, 10_300),
+      firstWordMs: 10_380,
+    };
+    const result = buildOriginalPracticeSet({
+      ...base,
+      quiet: [{ startMs: 8_000, endMs: 9_000 }, ...others],
+    });
+    expect(
+      result.review
+        .filter((x) => x.number === 1 && x.index === 0)
+        .map((x) => x.reason),
+    ).toEqual(["edge_lead_in"]);
+  });
+  it("B꼴인데 덩이 뒤 쉼이 0.8초 넘으면 확인 목록(head_late_gap — 5차 검토 5S3 · 안내 마지막 마디를 첫 낱말로 고른 것일 수 있다)", () => {
+    const base = round();
+    base.questions[0].sentences[0] = {
+      ...line(0, "W", "Which color do you want?", 10_200, 11_500),
+      firstWordMs: 10_450,
+    };
+    const build = (gapEndMs: number) =>
+      buildOriginalPracticeSet({
+        ...base,
+        quiet: [
+          { startMs: 9_000, endMs: 10_000 },
+          { startMs: 10_600, endMs: gapEndMs },
+          ...others,
+        ],
+      });
+    expect(head(build(11_450)).review).toEqual([["head_late_gap", 9_750]]);
+    expect(
+      build(11_450).review.find((x) => x.reason === "head_late_gap")?.gapMs,
+    ).toBe(850);
+    expect(head(build(11_400)).review).toEqual([]);
+  });
+  it("첫 문장의 첫 소리 덩이 뒤 0.8초 넘는 쉼 너머에 그 문장 끝 낱말이 있으면 확인 목록(head_gap — 5차 검토 5F1)", () => {
+    // 첫 낱말이 쉼 9.5 ~ 10.2초에 찍혔고 · 덩이 10.2 ~ 10.9초(안내 마지막 마디일 수 있다) · 쉼 · 끝 낱말 12.1 ~ 12.25초.
+    const build = (gapEndMs: number, timed = false) => {
+      const base = round();
+      base.questions[0].sentences[0] = {
+        ...line(0, "W", "Which color do you want?", 9_800, 12_600),
+        firstWordMs: 9_900,
+        lastWordMs: 12_250,
+      };
+      base.questions[0].sentences[1] = line(
+        1,
+        "M",
+        "The green one, please.",
+        12_600,
+        13_400,
+      );
+      return buildOriginalPracticeSet({
+        ...base,
+        quiet: [
+          { startMs: 9_500, endMs: 10_200 },
+          { startMs: 10_900, endMs: gapEndMs },
+          { startMs: 12_300, endMs: 12_500 },
+          ...others,
+        ],
+        words: [
+          { text: "Which", startMs: 9_900, endMs: 10_000 },
+          { text: "want", startMs: 12_100, endMs: 12_250 },
+        ],
+        overrides: timed
+          ? {
+              sentences: [
+                {
+                  number: 1,
+                  index: 0,
+                  enSha256: textSha256("Which color do you want?"),
+                  startMs: 11_600,
+                  endMs: 12_600,
+                  by: "t",
+                  at: "d",
+                },
+              ],
+            }
+          : undefined,
+      });
+    };
+    const flagged = build(11_800);
+    expect(head(flagged).review).toEqual([["head_gap", 9_950]]);
+    expect(flagged.review.find((x) => x.reason === "head_gap")?.gapMs).toBe(
+      900,
+    );
+    expect(head(build(11_600)).review).toEqual([]);
+    // 귀 · 파형으로 정한 시각 고침(사람 고침)은 가드가 보지 않는다.
+    expect(head(build(11_800, true)).review).toEqual([]);
+  });
+});
+
+describe("문항 안 문장 경계 — 늦게 찍힌 첫 낱말(5차 검토 5F2)", () => {
+  // 1번 첫 문장 10.0 ~ 12.0초 · 둘째 문장 12.0 ~ 13.4초. 쉼 11.5 ~ 11.8초 뒤 덩이 머리에서 둘째 문장 소리가 시작하는데
+  // 전사는 첫 낱말을 12.3초에 찍었다 — 맞춤 경계(12.0초)가 덩이 머리 0.2초를 먹는다.
+  type Timed = {
+    index: number;
+    startMs: number;
+    endMs: number;
+    firstWordMs?: number;
+  };
+  const EN = ["Which color do you want?", "The green one, please."];
+  const build = (
+    extra: Array<{ text: string; startMs: number; endMs: number }> = [],
+    timed: boolean | Timed = false,
+    firstStartMs = 10_000,
+  ) => {
+    const base = round();
+    base.questions[0].sentences[1] = {
+      ...line(1, "M", EN[1], 12_000, 13_400),
+      firstWordMs: 12_300,
+    };
+    base.questions[0].sentences[0] = line(0, "W", EN[0], firstStartMs, 12_000);
+    const fix: Timed | null =
+      timed === true
+        ? { index: 1, startMs: 12_000, endMs: 13_400 }
+        : timed || null;
+    return buildOriginalPracticeSet({
+      ...base,
+      quiet: [
+        { startMs: 9_000, endMs: 10_050 },
+        { startMs: 11_500, endMs: 11_800 },
+        { startMs: 13_400, endMs: 14_000 },
+        { startMs: 39_000, endMs: 40_000 },
+        { startMs: 44_300, endMs: 60_000 },
+        { startMs: 499_000, endMs: 500_000 },
+        { startMs: 502_200, endMs: 510_000 },
+      ],
+      words: [
+        { text: "Which", startMs: 10_100, endMs: 11_400 },
+        { text: "The", startMs: 12_300, endMs: 12_500 },
+        ...extra,
+      ],
+      overrides: fix
+        ? {
+            sentences: [
+              {
+                number: 1,
+                enSha256: textSha256(EN[fix.index]),
+                by: "t",
+                at: "d",
+                ...fix,
+              },
+            ],
+          }
+        : undefined,
+    });
+  };
+  const spans = (r: ReturnType<typeof buildOriginalPracticeSet>) =>
+    listeningPracticeSetSchema
+      .parse(r.set)
+      .items[0].sentences.map((s) => [s.startMs, s.endMs]);
+  it("경계를 덩이 머리 앞 여유(쉼 안)로 당기고 앞 문장 끝도 같이 당긴다 — 문항 음원은 그대로", () => {
+    const result = build();
+    expect(spans(result)).toEqual([
+      [10_000, 11_550],
+      [11_550, 13_400],
+    ]);
+    expect(result.fixes).toContainEqual({
+      number: 1,
+      index: 1,
+      fix: "inner_late",
+    });
+    expect(
+      listeningPracticeSetSchema.parse(result.set).items[0].audio,
+    ).toMatchObject({ startMs: 10_000, endMs: 13_400 });
+  });
+  it("덩이 머리에 걸친 전사 낱말이 있거나(앞 문장 소리) 시각을 고친 문장이면 당기지 않는다", () => {
+    expect(
+      spans(build([{ text: "x", startMs: 11_700, endMs: 11_900 }])),
+    ).toEqual([
+      [10_000, 12_000],
+      [12_000, 13_400],
+    ]);
+    const timed = build([], true);
+    expect(spans(timed)).toEqual([
+      [10_000, 12_000],
+      [12_000, 13_400],
+    ]);
+    expect(timed.fixes.filter((f) => f.fix === "inner_late")).toEqual([]);
+    // 고침이 첫 낱말 시각을 들고 와도 — 사람이 정한 시각은 다리가 옮기지 않는다.
+    expect(
+      spans(
+        build([], {
+          index: 1,
+          startMs: 12_000,
+          endMs: 13_400,
+          firstWordMs: 12_300,
+        }),
+      ),
+    ).toEqual([
+      [10_000, 12_000],
+      [12_000, 13_400],
+    ]);
+    // 앞 문장의 시각을 고쳤으면 그 끝을 당기지 않으려고 경계째 그대로 둔다.
+    expect(
+      spans(build([], { index: 0, startMs: 10_000, endMs: 12_000 })),
+    ).toEqual([
+      [10_000, 12_000],
+      [12_000, 13_400],
+    ]);
+  });
+  it("앞 문장이 최소 길이(0.2초)를 지키는 자리보다 앞으로는 당기지 않는다", () => {
+    // 앞 문장이 쉼 안 11.45초에서 시작하면 당긴 자리 11.55초는 앞 문장을 0.1초로 만든다 — 11.65초까지만.
+    expect(spans(build([], false, 11_450))).toEqual([
+      [11_450, 11_650],
+      [11_650, 13_400],
+    ]);
+  });
 });
 
 describe("값싼 가드 셋 — 낱말 시각 자체가 틀린 것(3차 검토 3F1)", () => {
@@ -1261,6 +1488,17 @@ describe("값싼 가드 셋 — 낱말 시각 자체가 틀린 것(3차 검토 3
         { startMs: 12_650, endMs: 14_000 },
       ]),
     ).toEqual([]);
+  });
+  it("가장자리 하나만 소리를 잘라도 span_quiet(5차 검토 5S1 — 시작만 소리 안 · 끝은 쉼 안)", () => {
+    // 1번 둘째 문장 12.0 ~ 13.4초 — 쉼 12.25 ~ 13.45초: 소리는 머리 0.25초뿐이고 끝은 쉼 안이다.
+    expect(
+      buildOriginalPracticeSet({
+        ...round(),
+        quiet: [{ startMs: 12_250, endMs: 13_450 }],
+      })
+        .review.filter((r) => r.reason === "span_quiet" && r.number === 1)
+        .map((r) => [r.index, r.quietShare, r.soundMs]),
+    ).toEqual([[1, 0.821, 250]]);
   });
   it("문항 음원 안의 전사 낱말이 영어뿐이면 audio_korean 이 없다(4차 검토 4S2 · G4b)", () => {
     expect(
