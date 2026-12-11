@@ -30,8 +30,9 @@ import {
 } from "@/contracts/listeningPractice.contract";
 import {
   edgeFlags,
+  edgeStart,
+  inQuiet,
   trimEdgeEnd,
-  trimEdgeStart,
   type QuietSpan,
 } from "./originalEdges";
 import { LISTENING_MIN_SENTENCE_MS } from "./sentenceAlign";
@@ -157,6 +158,8 @@ export type OriginalReviewReason =
   | "edge_lead_in"
   | "edge_tail_out"
   | "edge_word_missing"
+  | "edge_start_sound"
+  | "audio_start_sound"
   | "word_gap"
   | "span_quiet"
   | "audio_korean"
@@ -173,8 +176,9 @@ export interface OriginalReviewEntry {
   totalTokens?: number;
   /** `long_gap` — 앞 문장 끝에서 이 문장 시작까지 · `word_gap` — 문장 안 이웃 짝 낱말 사이의 가장 긴 틈. */
   gapMs?: number;
-  /** `span_quiet` — 문장 구간 가운데 쉼의 몫(소수 셋째 자리). */
+  /** `span_quiet` — 문장 구간 가운데 쉼의 몫(소수 셋째 자리)과 구간 안 소리 길이. */
   quietShare?: number;
+  soundMs?: number;
   /** `audio_korean` — 문항 음원 안 한글 전사 낱말 수(`startMs` ~ `endMs` 는 첫 · 끝 한글 낱말). */
   koreanWords?: number;
   /** `audio_overlap` — 겹친 앞 문항 번호와 겹친 길이. */
@@ -205,7 +209,10 @@ export interface OriginalFixEntry {
     | "trimmed_prompt"
     | "override"
     | "trimmed_start"
-    | "trimmed_end";
+    | "trimmed_end"
+    | "head_prompt"
+    | "head_late"
+    | "audio_head";
   /** `override` — 고친 사람 · 도구. */
   by?: string;
 }
@@ -427,6 +434,13 @@ export const WORD_GAP_MS = 3_000;
  * 소리 머리로 옮긴 문장 다섯이 거짓으로 울어 버렸다.
  */
 export const SPAN_QUIET_SHARE = 0.85;
+/**
+ * 몫으로는 한 낱말 문장을 못 본다 — 구간이 짧으면 낱말 꼬리 0.16초만 품어도 몫이 0.68 이다(4차 검토 4S1 · 중1 2025-1 14번 일곱째).
+ * 구간 안 소리가 이보다 짧고 구간 가장자리가 소리 덩이를 자르면(시작 · 끝이 쉼 밖) 운다. 가장자리가 다 쉼 안이면 덩이 하나를
+ * 통째로 품은 한 낱말 문장이라 울지 않는다 — 24회차에서 소리 0.3초 아래 세트 구간 열하나 가운데 덩이를 자른 넷(0.16 ~ 0.29초)이
+ * 모두 낱말 꼬리 · 머리만 품었고, 통째로 품은 일곱(0.22 ~ 0.33초 덩이)은 멀쩡한 한 낱말이었다(2026-12-11).
+ */
+export const SPAN_SOUND_MIN_MS = 300;
 const HANGUL = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]/;
 
 /** 구간 가운데 쉼과 겹치는 몫. */
@@ -490,7 +504,7 @@ export function buildOriginalPracticeSet(
         ...sentence,
         index,
       }));
-      const hull = sentences.length
+      let hull = sentences.length
         ? {
             startMs: Math.min(...sentences.map((s) => s.startMs)),
             endMs: Math.max(...sentences.map((s) => s.endMs)),
@@ -500,20 +514,49 @@ export function buildOriginalPracticeSet(
       const first = sentences[0];
       const last = sentences[sentences.length - 1];
       if (input.quiet && first?.firstWordMs !== undefined) {
-        const startMs = trimEdgeStart(
-          first.startMs,
-          first.endMs,
-          first.firstWordMs,
+        // 첫 소리는 파형으로 정한다(4차 검토 4F1) — A꼴(안내 끝에 찍힌 첫 낱말)은 시작을 안내 뒤 쉼 안으로 옮기고 문항 음원도
+        // 따라가며, B꼴(짧은 덩이 뒤쪽에 늦게 찍힌 첫 낱말)은 시작을 덩이 머리 앞으로 당긴다.
+        const second = sentences[1];
+        const head = edgeStart(
+          { ...first, firstWordMs: first.firstWordMs },
           input.quiet,
-          outsideBefore(first.firstWordMs),
+          {
+            outsideMs: outsideBefore(first.firstWordMs),
+            words: input.words,
+            next: second && {
+              startMs: second.startMs,
+              endMs: second.endMs,
+              firstWordMs:
+                second.status === "unaligned" || second.override?.timed
+                  ? undefined
+                  : second.firstWordMs,
+            },
+          },
         );
-        if (startMs !== first.startMs) {
-          first.startMs = startMs;
+        if (head.startMs !== first.startMs || head.endMs !== first.endMs) {
+          first.startMs = head.startMs;
+          first.endMs = head.endMs;
+          if (head.kind === "prompt" && hull)
+            hull = { startMs: head.startMs, endMs: hull.endMs };
           trimmed.push({
             number: question.number,
             index: 0,
-            fix: "trimmed_start",
+            fix:
+              head.kind === "prompt"
+                ? "head_prompt"
+                : head.kind === "late"
+                  ? "head_late"
+                  : "trimmed_start",
           });
+          // A꼴 — 맞춤의 «첫 낱말 − 0.25초»가 첫 소리 덩이 꼬리에 떨어진 둘째 문장의 시작도 같은 경계로.
+          if (second && head.nextStartMs !== undefined) {
+            second.startMs = head.nextStartMs;
+            trimmed.push({
+              number: question.number,
+              index: 1,
+              fix: "head_prompt",
+            });
+          }
         }
       }
       if (input.quiet && last?.lastWordMs !== undefined) {
@@ -616,7 +659,30 @@ export function buildOriginalPracticeSet(
           en: sentence.en,
         });
       }
-      for (const flag of edgeFlags(sentences, input.quiet)) {
+      const flags = edgeFlags(sentences, input.quiet, input.words);
+      // 고친 뒤에도 첫 문장 시작이 쉼 없는 소리 안이면 — 학생이 앞 소리 꼬리를 듣거나 첫 낱말 머리가 잘린다(4차 검토 4F1).
+      // 가장자리 가드가 이미 운 첫 문장은 겹쳐 내지 않는다.
+      const head = sentences[0];
+      const headWatched =
+        input.quiet !== undefined &&
+        head !== undefined &&
+        head.status !== "unaligned" &&
+        !head.override?.timed;
+      if (
+        headWatched &&
+        head.firstWordMs !== undefined &&
+        !flags.some((f) => f.index === 0 && f.reason !== "edge_tail_out") &&
+        !inQuiet(head.startMs, input.quiet ?? [])
+      )
+        review.push({
+          number,
+          index: 0,
+          reason: "edge_start_sound",
+          startMs: head.startMs,
+          endMs: head.endMs,
+          en: head.en,
+        });
+      for (const flag of flags) {
         const sentence = sentences[flag.index];
         review.push({
           number,
@@ -647,12 +713,22 @@ export function buildOriginalPracticeSet(
           });
         if (input.quiet) {
           const share = quietShareOf(sentence, input.quiet);
-          if (share >= SPAN_QUIET_SHARE)
+          const soundMs = Math.round(
+            (sentence.endMs - sentence.startMs) * (1 - share),
+          );
+          const cuts =
+            !inQuiet(sentence.startMs, input.quiet) ||
+            !inQuiet(sentence.endMs, input.quiet);
+          if (
+            share >= SPAN_QUIET_SHARE ||
+            (soundMs < SPAN_SOUND_MIN_MS && cuts)
+          )
             review.push({
               number,
               index,
               reason: "span_quiet",
               quietShare: Math.round(share * 1000) / 1000,
+              soundMs,
               ...where,
             });
         }
@@ -758,6 +834,28 @@ export function buildOriginalPracticeSet(
           ...sentences.map((s) => s.endMs),
         ),
       };
+      // 문항 음원 시작(자르기 전 맞춤 구간)이 쉼 앞 소리 안이고 첫 문장 시작이 그 뒤 쉼 안이면 — 앞 안내의 꼬리다. 문항 음원도
+      // 첫 문장 시작에서 연다(4차 검토 4F1 — 안내 꼬리 0). 첫 소리는 그 쉼 끝이라 그 앞 소리는 이 문항 낱말이 아니다.
+      if (
+        headWatched &&
+        audio.startMs < head.startMs &&
+        !inQuiet(audio.startMs, input.quiet ?? []) &&
+        inQuiet(head.startMs, input.quiet ?? [])
+      ) {
+        audio.startMs = head.startMs;
+        fixes.push({ number, fix: "audio_head" });
+      }
+      // 문항 음원 시작이 쉼 없는 소리 안 — 첫 문장 시작과 다를 때만(같으면 위 가드가 본다 · 4차 검토 4F1).
+      if (
+        headWatched &&
+        audio.startMs !== head.startMs &&
+        !inQuiet(audio.startMs, input.quiet ?? [])
+      )
+        review.push({
+          number,
+          reason: "audio_start_sound",
+          startMs: audio.startMs,
+        });
       // 문항 음원 안의 한글 전사 낱말 — 한국어 번호 · 발문 읽기가 문항 음원에 들었다(3차 검토 3F1 b).
       const korean = asr.filter((w) => {
         const middle = (w.startMs + w.endMs) / 2;

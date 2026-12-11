@@ -171,6 +171,19 @@ describe("조각 머리 낱말의 옛 시각 지키기(3차 검토 3F1)", () => 
       "Sure.@30000",
     ]);
   });
+  it("맞댄 머리 낱말 가운데 하나만 1초 넘게 밀려도 다 되돌린다(4차 검토 4S2 · P5 — «모두»가 아니다)", () => {
+    const old = [word("come", 10_200), word("home", 10_600)];
+    const now = [
+      word("come", 10_400),
+      word("home", 11_900),
+      word("Sure", 30_000),
+    ];
+    expect(texts(restorePieceEdges(now, old, [piece]))).toEqual([
+      "come@10200",
+      "home@10600",
+      "Sure@30000",
+    ]);
+  });
   it("잘린 반쪽 낱말을 새 전사가 흘렸으면 옛 쪽 첫 낱말 하나를 건너뛰어 맞추고 그 낱말도 되살린다", () => {
     const old = [word("go", 10_050), word("home", 10_500), word("now", 10_900)];
     const now = [
