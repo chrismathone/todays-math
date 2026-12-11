@@ -637,8 +637,12 @@ describe("학생 — 이어 할 번호 · 서버 지금 시각", () => {
         expect(records.rounds[0]!.resumeNumber).toBe(outline.resumeNumber);
       return outline.resumeNumber;
     };
-    expect(await resume(S4)).toBe(1);
-    await answer(S4, await selfRun(S4, 0), [ANSWER[0]!]);
+    // 안 한 회차 — 이어 할 것이 없다(학생 화면 2차 검토 §2-3 — «1번부터»와 «안 함»을 겸하지 않는다)
+    expect(await resume(S4)).toBeNull();
+    const first = await selfRun(S4, 0);
+    // 연 판만 있고 끝낸 문항이 없어도 null — 그 번호(1번)로 열면 그 판이 이어진다
+    expect(await resume(S4)).toBeNull();
+    await answer(S4, first, [ANSWER[0]!]);
     // 연 채로 둔 판은 끝낸 것이 아니다 — 그 번호로 열면 그 판이 이어진다
     const open = await selfRun(S4, 1);
     expect(await resume(S4)).toBe(2);
@@ -784,8 +788,9 @@ describe("학생 — 이어 할 번호 · 서버 지금 시각", () => {
       });
     }
     expect(e.finished).toBe(true);
+    // 실전만 친 회차는 혼자 연습으로는 안 한 회차 — 이어 할 것이 없다
     const records = await service.studentRecords(session(S5), {});
-    expect(records.rounds.map((r) => r.resumeNumber)).toEqual([1]);
+    expect(records.rounds.map((r) => r.resumeNumber)).toEqual([null]);
   });
 
   it("서버 지금 시각 — 판 · 실전 응답에 serverNow(ISO)", async () => {
@@ -970,16 +975,31 @@ describe("이어 할 번호(순수)", () => {
     homework: false,
   });
   it("이번 회독에 아직 안 끝낸 가장 앞 번호 · 다 끝냈으면 null · 숙제 판과 끝나지 않은 판은 세지 않는다", () => {
-    expect(resumeNumber(items, [])).toBe(1);
     expect(resumeNumber(items, [self("a"), self("b", false)])).toBe(2);
     expect(resumeNumber(items, [self("a"), self("c")])).toBe(2);
     expect(resumeNumber(items, [self("a"), self("b"), self("c")])).toBeNull();
+    // 둘째 회독에 2번을 끝냈다(예: 실전의 «틀린 문항 연습하기») — 이어 할 것이 있고, 이번 회독은 1번부터
     expect(
       resumeNumber(items, [self("a"), self("b"), self("c"), self("b")]),
     ).toBe(1);
+  });
+  it("이어 할 것이 없으면 null — 안 한 회차 · 연 판만 있음 · 숙제 판만 있음 · 첫 번호가 1 이 아닌 회차(학생 화면 2차 검토 §2-3)", () => {
+    expect(resumeNumber(items, [])).toBeNull();
+    // 연 채로 둔 판은 끝낸 것이 아니다 — 이번 회독에 끝낸 문항이 0
+    expect(resumeNumber(items, [self("a", false)])).toBeNull();
     expect(
       resumeNumber(items, [{ itemId: "a", done: true, homework: true }]),
-    ).toBe(1);
+    ).toBeNull();
+    const later = [
+      { itemId: "p", number: 16 },
+      { itemId: "q", number: 17 },
+    ];
+    expect(resumeNumber(later, [])).toBeNull();
+    expect(resumeNumber(later, [self("p")])).toBe(17);
+    expect(resumeNumber(later, [self("q")])).toBe(16);
+    expect(resumeNumber([], [self("a")])).toBeNull();
+    // 문항이 번호 차례로 오지 않아도 번호로 센다
+    expect(resumeNumber([...items].reverse(), [self("a")])).toBe(2);
   });
 });
 
@@ -1062,8 +1082,8 @@ describe("받아쓰기 합격률 — 원장님 규칙(교사 화면 검토 B3 ·
     });
   });
 
-  it("날 합격은 한 함수 · 한 상수 — 지금은 날 평균(리드 결정) · «문항마다 다»로 바꿀 자리(5차 검토 S16 — 원장님 확인 중)", () => {
-    // 지금 셈 — 날 평균
+  it("날 합격은 한 함수 · 한 상수 — 날 평균(5차 검토 S16 · 원장님 확인 2026-12-11) · «문항마다 다»는 바꿀 자리로 남김", () => {
+    // 원장님 확인 2026-12-11 — 날 평균
     expect(DICTATION_DAY_PASS_RULE).toBe("dayAverage");
     const day = (...pairs: [number, number][]) =>
       pairs.map(([first, last]) => ({ first, last }));
