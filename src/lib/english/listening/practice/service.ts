@@ -606,6 +606,8 @@ export function createPracticeService(deps: {
               return {
                 ...item,
                 runId: run?.id ?? null,
+                // 연 판의 세트 판(그림 주소의 판 — 2차 2B1). 아직 안 연 문항은 null(열면 지금 판 · 판 응답의 `setVersion`)
+                setVersion: run ? Number(run.set_version) : null,
                 status: !run
                   ? ("todo" as const)
                   : run.phase === "done"

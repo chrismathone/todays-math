@@ -228,6 +228,12 @@ describe("듣기평가 연습의 관문", () => {
       expect(studentOptionalMenuForPath(url), what).toBe("english-listening");
       expect(studentOptionalMenuAllowed([], url), what).toBe(false);
     }
+    // 음원 · 그림은 읽기만
+    for (const path of [
+      `/api/english/learn/listening/practice/media/sets/${ID}/audio/${ID}`,
+      `/api/english/learn/listening/practice/media/exams/${ID}/items/0/audio`,
+    ])
+      expect(studentGateFor(false, "POST", path).kind, path).toBe("forbidden");
     // 적지 않은 방법은 닫힌다
     expect(
       studentGateFor(false, "DELETE", `${STUDENT_ROOT}/runs/${ID}`).kind,
