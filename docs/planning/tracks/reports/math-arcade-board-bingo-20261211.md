@@ -110,6 +110,52 @@
 
 관련 Vitest 4개 파일 91개를 `--maxWorkers=2`로 실행해 통과했다. 타입 검사, 변경 파일 ESLint·Prettier, `npm run lint:affordance`, `git diff --check`가 통과했다.
 
+### PC 5×5 판과 문제 열 재검수
+
+`origin/main`을 `29317c384`에서 빠른 병합한 뒤 수정했다. 작업 커밋은 `894ad94d1ea6421db74b4900e79feb1bd8eaa8b8`이다. PC 5×5에서 판 열에 더 넓은 폭을 배분하고, 긴 보기는 한 행을 쓰게 했다. 풀이 높이는 실제 내용으로 정한다. 1280×800에서 판 열은 약 482px에서 695px로 늘고 문제 열은 약 578px에서 365px로 줄었다.
+
+#### 1,766회 카드 이름 표 갱신
+
+PC 5×5 행은 같은 카드와 씨앗으로 재측정했다. 나머지 다섯 조합의 값은 시작 화면 전체의 픽셀 차이 0을 확인하고 직전 측정값을 유지했다. 5×5 PC는 세 해상도 각각에서 초3~중3 이름 230개를 350회 렌더링했다. 다섯 글자 낱말은 모두 한 줄이었고 낱말 안 줄바꿈은 없었다.
+
+| 판 | 화면 | 이름 | 글 크기 최소 | 낱말 안 끊김 | 최대 줄 수 | 왼쪽 여유 최소 | 오른쪽 여유 최소 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 3×3 | 폰 390×844 | 230 | 12.74px | 0 | 3 | 2.24px | 2.24px |
+| 3×3 | PC 1280×800 | 230 | 15.00px | 0 | 3 | 2.32px | 2.32px |
+| 4×4 | 폰 390×844 | 230 | 12.16px | 0 | 3 | 2.00px | 2.00px |
+| 4×4 | PC 1280×800 | 230 | 12.04px | 0 | 3 | 2.23px | 2.23px |
+| 5×5 | 폰 390×844 | 230 | 10.00px | 5 | 3 | 2.00px | 2.00px |
+| 5×5 | PC 1280×800 | 230 | 14.81px | 0 | 2 | 2.00px | 2.00px |
+
+#### 크기별 판 검증
+
+| PC 화면 | 판 열 | 문제 열 | 5×5 이름 최소 | 이름 안 끊김 | 판 위치 최대 변화 | 판·문제 열 세로 넘침 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1024×768 | 571px | 365px | 13.00px | 0 | 0px | 0px |
+| 1280×800 | 695px | 365px | 14.81px | 0 | 0px | 0px |
+| 1440×900 | 695px | 365px | 15.00px | 0 | 0px | 0px |
+
+판 위치는 각 크기에서 시작부터 모든 문제와 클리어까지 재생해, 같은 뷰포트 안에서 시작 판 대비 좌표와 사각형 크기의 변화를 비교했다. 판과 트레이 내부의 세로 넘침도 0px이었다. 시연 페이지 바깥쪽에는 별도 여백이 있으므로 표의 세로 넘침은 판·문제 열과 각 내부 스크롤 영역으로 측정했다.
+
+#### 가장 긴 실제 물음·보기·풀이
+
+초3~중3 카드 230장에 가능한 물음 세 종류를 펼쳐 학년별로 가장 긴 빈칸, ○×, 보기와 풀이를 골랐다. 같은 사례를 합쳐 빈칸 18개와 ○× 14개를 각 해상도에서 열고 일부러 틀려 내 답과 정답이 함께 뜨는 풀이까지 확인했다. 최장 물음은 중3 «근의 공식»의 분모 빈칸이었다. 가장 긴 보기는 같은 카드의 분수 수식, 긴 한글 보기는 중1 «도수»의 «가장 큰 값과 가장 작은 값의 차», 가장 긴 함정 풀이는 중2 «지수법칙»이었다. 판과 문제 열은 문항을 열거나 풀이를 볼 때도 같은 위치를 유지했다.
+
+| PC 화면 | 물음 수 | 가장 긴 물음 높이 | 보기 행 높이 최대 | 풀이 최대 높이 | 물음 가로·세로 넘침 | 보기 가로·세로 넘침 | 풀이 가로·세로 넘침 | 보기 최대 줄 수 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1024×768 | 32 | 111.59px | 56.42px | 139.59px | 0 / 0px | 0 / 0px | 0 / 0px | 1 |
+| 1280×800 | 32 | 111.59px | 56.42px | 139.59px | 0 / 0px | 0 / 0px | 0 / 0px | 1 |
+| 1440×900 | 32 | 111.59px | 56.42px | 139.59px | 0 / 0px | 0 / 0px | 0 / 0px | 1 |
+
+#### 화면 및 원시 측정값
+
+- [PC 5×5 시작 판](/Volumes/Kingston/todays-math/qa-artifacts/math-arcade-board-bingo/pc-wide/5x5-pc-start.png)
+- [PC 5×5 가장 긴 물음 · 중3 근의 공식](/Volumes/Kingston/todays-math/qa-artifacts/math-arcade-board-bingo/pc-wide/5x5-pc-longest-question.png)
+- PC 4×4 비교 [수정 전](/Volumes/Kingston/todays-math/qa-artifacts/math-arcade-board-bingo/pc-wide/4x4-pc-before.png) · [수정 후](/Volumes/Kingston/todays-math/qa-artifacts/math-arcade-board-bingo/pc-wide/4x4-pc-after.png)
+- [폰 세 난이도와 PC 3×3·4×4 픽셀 비교](/Volumes/Kingston/todays-math/qa-artifacts/math-arcade-board-bingo/pc-wide/unchanged-pixels.json) · [PC 5×5 카드](/Volumes/Kingston/todays-math/qa-artifacts/math-arcade-board-bingo/pc-wide/pc-card-coverage.json) · [물음과 풀이](/Volumes/Kingston/todays-math/qa-artifacts/math-arcade-board-bingo/pc-wide/question-layout.json) · [플레이 중 판 위치](/Volumes/Kingston/todays-math/qa-artifacts/math-arcade-board-bingo/pc-wide/pc-round-stability.json)
+
+관련 Vitest 4개 파일을 `--maxWorkers=2`로 실행해 91개가 통과했다. 타입 검사, 변경 파일 ESLint·Prettier, `npm run lint:affordance`, `git diff --check`가 통과했다.
+
 ### 이전 전체 플레이 화면
 
 | 판 | 기기 | 시작 | 줄 제거 중 | 낙하 중 | 보충 후 | 클리어 |
