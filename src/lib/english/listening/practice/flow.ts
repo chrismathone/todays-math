@@ -9,12 +9,17 @@
  *  - 첫 다시 듣기는 영문만, **두 번째로 틀린 뒤부터** 해석을 켤 수 있다.
  *  - 맞힐 때까지 되풀이한다. 틀린 횟수가 기록의 «HINT» 자리다.
  *  - 받아쓰기 범위: 없음 · 전부 · 틀린 것만(한 번이라도 틀린 문항만).
- *  - 받아쓰기 형: 숙제가 정했으면 그 형, 안 정했으면 학생이 먼저 고른다.
- *  - 합격선 미달이면 다시(숙제 설정이 켰을 때만).
+ *  - 받아쓰기 형은 판을 열 때 정해진다(원장님 2026-12-11) — 숙제는 교사가 숙제 설정에서, 혼자 연습은 학생이
+ *    회차를 시작할 때 한 번 고른다. 문항마다 고르는 사건은 없다.
+ *  - 합격선 미달이면 다시(숙제 설정이 켰을 때만). 혼자 연습은 다시 없이 끝나고 기록에 «미달»이 남는다.
+ *  - 문장마다 다시 들은 횟수(`heardCounts`)와 처음 받아쓰기 점수를 따로 둔다 — 리포트 · 검사표가 쓴다.
+ *  - 실전에서 틀린 문항을 잇는 판(«틀린 문항 연습하기»)은 실전의 틀림을 «첫 번째 틀림»으로 이어받는다(원장님
+ *    2026-12-11 학생 Hi-fi 세부) — 틀린 횟수 1 · 처음 고른 답은 틀림으로 시작해, 연습에서 한 번 더 틀리면 해석이 열린다.
  * 🔴 차례에 맞지 않는 요청은 `OUT_OF_ORDER` 로 거절한다(건너뛰기 금지). 시각은 서버가 넣는다.
  * 🔴 «듣기 끝»은 판 시작 + 음원 길이, «들음»은 앞 표시(틀린 때 · 앞 «들음») + 그 문장 길이보다 일찍 오면
  *    `TOO_EARLY` — 재생기 반올림 1초까지 받는다(실전과 같은 결). 기록 «다시 들은 문장 · 걸린 시간»을 지킨다.
  */
+import type { PracticeRelistenAdvance } from "@/contracts/listeningPracticeHttp.contract";
 import type { DictationForm } from "./dictation";
 
 export type ItemPhase =
@@ -24,10 +29,15 @@ export type DictationScope = (typeof DICTATION_SCOPES)[number];
 
 export interface ItemFlowPolicy {
   dictationScope: DictationScope;
-  /** null = 학생이 고른다 */
-  dictationForm: DictationForm | null;
+  /** 숙제는 교사가 정한 형 · 혼자 연습은 학생이 회차를 시작할 때 고른 형 */
+  dictationForm: DictationForm;
   passMark: number;
   retryBelowPass: boolean;
+  /**
+   * 다시 듣기 넘어가기(원장님 2026-12-11) — 판을 시작할 때 적어 판 동안 바뀌지 않는다(숙제 판은 숙제의 값 · 혼자 연습은
+   * 종류 기본값). 이 칸이 없는 옛 상태는 `manual`.
+   */
+  relistenAdvance?: PracticeRelistenAdvance;
 }
 
 export interface ItemShape {
@@ -62,6 +72,11 @@ export interface ItemFlowState {
   answers: number[];
   wrongCount: number;
   firstTryCorrect: boolean | null;
+  /**
+   * 처음 답을 고른 때(서버 시각) — «한 번에 맞힘»의 «처음»은 판을 연 때가 아니라 이 때다(검토 2차 B5 · 원장님 2026-12-11).
+   * 아직 안 골랐으면 null. 이 칸이 없는 옛 상태는 판을 연 때로 읽는다.
+   */
+  firstAnsweredAt?: string | null;
   /** `since` = 이 라운드에서 마지막으로 표시한 때(틀린 때 · 앞 «들음») — 다음 «들음»은 여기서 센다 */
   practice: {
     round: number;
@@ -69,10 +84,14 @@ export interface ItemFlowState {
     translationOn: boolean;
     since: string;
   } | null;
+  /** 실전에서 틀린 문항을 이은 판이면 그 실전 — 틀린 횟수 1 로 시작했다 */
+  fromExam: string | null;
   /** 다시 듣기에서 문장을 튼 횟수의 합 */
   sentencePlays: number;
+  /** 문장마다 다시 들은 횟수(문장 차례) — 합이 `sentencePlays` */
+  heardCounts: number[];
   translationUsed: boolean;
-  dictation: { form: DictationForm | null; attempts: DictationAttempt[] };
+  dictation: { form: DictationForm; attempts: DictationAttempt[] };
 }
 
 export type ItemFlowEvent =
@@ -81,7 +100,6 @@ export type ItemFlowEvent =
   | { type: "heard"; sentence: number }
   | { type: "translation"; on: boolean }
   | { type: "retry" }
-  | { type: "chooseDictation"; form: DictationForm }
   | { type: "dictated"; form: DictationForm; score: number };
 
 export type ItemFlowRejection =
@@ -112,21 +130,28 @@ export function startItem(
   item: ItemShape,
   policy: ItemFlowPolicy,
   now: string,
+  carried?: { examId: string },
 ): ItemFlowState {
   return {
     v: 1,
-    phase: "listen",
+    // 실전에서 틀린 문항을 잇는 판은 다시 듣기 첫 라운드부터(학생 Hi-fi 최종 17 — 실전에서 이미 들었다 · 검토 B1)
+    phase: carried ? "practice" : "listen",
     item,
     policy,
     startedAt: now,
     finishedAt: null,
     answers: [],
-    wrongCount: 0,
-    firstTryCorrect: null,
-    practice: null,
+    wrongCount: carried ? 1 : 0,
+    firstTryCorrect: carried ? false : null,
+    firstAnsweredAt: null,
+    fromExam: carried?.examId ?? null,
+    practice: carried
+      ? { round: 1, heard: [], translationOn: false, since: now }
+      : null,
     sentencePlays: 0,
+    heardCounts: Array.from({ length: item.sentenceCount }, () => 0),
     translationUsed: false,
-    dictation: { form: null, attempts: [] },
+    dictation: { form: policy.dictationForm, attempts: [] },
   };
 }
 
@@ -171,6 +196,7 @@ export function advanceItem(
       const answers = [...state.answers, event.choice];
       const firstTryCorrect =
         state.firstTryCorrect ?? event.choice === state.item.answer;
+      const firstAnsweredAt = state.firstAnsweredAt ?? now;
       if (event.choice !== state.item.answer) {
         const wrongCount = state.wrongCount + 1;
         return {
@@ -179,6 +205,7 @@ export function advanceItem(
             ...state,
             answers,
             firstTryCorrect,
+            firstAnsweredAt,
             wrongCount,
             phase: "practice",
             practice: {
@@ -190,20 +217,16 @@ export function advanceItem(
           },
         };
       }
-      const answered = { ...state, answers, firstTryCorrect, practice: null };
+      const answered = {
+        ...state,
+        answers,
+        firstTryCorrect,
+        firstAnsweredAt,
+        practice: null,
+      };
       if (!needsDictation(answered))
         return { ok: true, state: finish(answered, now) };
-      return {
-        ok: true,
-        state: {
-          ...answered,
-          phase: "dictation",
-          dictation: {
-            form: state.policy.dictationForm,
-            attempts: state.dictation.attempts,
-          },
-        },
-      };
+      return { ok: true, state: { ...answered, phase: "dictation" } };
     }
 
     case "heard": {
@@ -230,6 +253,9 @@ export function advanceItem(
         state: {
           ...state,
           sentencePlays: state.sentencePlays + 1,
+          heardCounts: state.heardCounts.map((n, i) =>
+            i === event.sentence ? n + 1 : n,
+          ),
           practice: { ...state.practice, heard, since: now },
         },
       };
@@ -260,20 +286,8 @@ export function advanceItem(
         state: { ...state, phase: "question", practice: null },
       };
 
-    case "chooseDictation":
-      if (state.phase !== "dictation" || state.dictation.form !== null)
-        return reject("OUT_OF_ORDER");
-      return {
-        ok: true,
-        state: {
-          ...state,
-          dictation: { ...state.dictation, form: event.form },
-        },
-      };
-
     case "dictated": {
-      if (state.phase !== "dictation" || state.dictation.form === null)
-        return reject("OUT_OF_ORDER");
+      if (state.phase !== "dictation") return reject("OUT_OF_ORDER");
       if (
         event.form !== state.dictation.form ||
         !Number.isInteger(event.score) ||
@@ -305,26 +319,35 @@ export interface ItemRecord {
   firstTryCorrect: boolean | null;
   wrongCount: number;
   sentencePlays: number;
+  /** 문장마다 다시 들은 횟수 */
+  heardCounts: number[];
   translationUsed: boolean;
   dictationForm: DictationForm | null;
   /** 마지막 받아쓰기 점수 */
   dictationScore: number | null;
   dictationPassed: boolean | null;
+  /** 처음 받아쓰기 점수 — «첫 번에 합격» · 평균은 이것으로 센다(다시 해서 합격한 것과 가른다) */
+  dictationFirstScore: number | null;
+  dictationFirstPassed: boolean | null;
   dictationAttempts: number;
   elapsedMs: number | null;
 }
 
 export function itemRecord(state: ItemFlowState): ItemRecord {
   const last = state.dictation.attempts.at(-1) ?? null;
+  const first = state.dictation.attempts[0] ?? null;
   return {
     done: state.phase === "done",
     firstTryCorrect: state.firstTryCorrect,
     wrongCount: state.wrongCount,
     sentencePlays: state.sentencePlays,
+    heardCounts: state.heardCounts,
     translationUsed: state.translationUsed,
     dictationForm: last?.form ?? null,
     dictationScore: last?.score ?? null,
     dictationPassed: last?.passed ?? null,
+    dictationFirstScore: first?.score ?? null,
+    dictationFirstPassed: first?.passed ?? null,
     dictationAttempts: state.dictation.attempts.length,
     elapsedMs: state.finishedAt
       ? Date.parse(state.finishedAt) - Date.parse(state.startedAt)

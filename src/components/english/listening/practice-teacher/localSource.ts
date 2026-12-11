@@ -1,0 +1,572 @@
+/**
+ * 서버 없이 도는 교사 원천 — `/dev/listening-practice-teacher` 시연과 화면 시험이 쓴다(D-166).
+ *
+ * 숫자는 서버와 **같은 순수 함수**(`report.ts` checkSheet · studentReport, `homework.ts`)로 센다 — 시연의 숫자가 운영의 셈과
+ * 같다. 응답 꼴은 `source.ts` 의 4차 꼴(서버 갈래 547c73a84)로 맞춘다(그날 문항 `days[].items` · 실전 `timeUp` 등).
+ * 그날 기록 창의 «처음 고른 답 · 다시 들음»은 서버에 아직 없는 칸이라 시연만 채운다(teacher-ui.md §5).
+ */
+import { practiceHomeworkCreateSchema } from "@/contracts/listeningPracticeHttp.contract";
+import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
+import {
+  daysBetween,
+  homeworkSequence,
+  monthRange,
+  type CatalogSetSummary,
+  type PlannedItem,
+} from "@/lib/english/listening/practice/homework";
+import {
+  checkSheet,
+  homeworkDayRecord,
+  homeworkSetIds,
+  studentReport,
+  type FirstAnswer,
+  type FirstTryOf,
+  type HomeworkItemRecord,
+} from "@/lib/english/listening/practice/report";
+import {
+  PRACTICE_REPORT_NOTE_MAX,
+  PRACTICE_REPORT_NOTE_MAX_BREAKS,
+  type PracticeReportNote,
+} from "@/contracts/listeningPracticeHttp.contract";
+import {
+  DEMO_ACADEMY,
+  DEMO_BIG_CLASSES,
+  DEMO_BIG_HOMEWORKS,
+  DEMO_CLASSES,
+  DEMO_HOMEWORKS,
+  DEMO_TODAY,
+  demoCatalog,
+  demoRecords,
+  homeworkStudents,
+  demoUuid,
+  fabricatedPracticeSet,
+  type DemoHomework,
+  type DemoRecord,
+  type DemoSet,
+} from "./demoData";
+import { DEFAULT_RELISTEN } from "./model";
+import {
+  PracticeRequestError,
+  kstToday,
+  type CheckSheet,
+  type DayRecord,
+  type HomeworkCreateInput,
+  type HomeworkCreated,
+  type HomeworkDetail,
+  type HomeworkSummary,
+  type PreviewSet,
+  type PreviewSetSummary,
+  type StudentReport,
+  type TeacherPracticeSource,
+} from "./source";
+
+export interface LocalSourceOptions {
+  /** 저장소 밖 자료에서 읽은 세트 요약(없으면 지어낸 세트만) */
+  real?: readonly DemoSet[];
+  /** 저장소 밖 세트의 계약 꼴(미리 듣기 · 대본) — 개발 경로로 읽는다 */
+  fetchReal?: (
+    setId: string,
+    signal?: AbortSignal,
+  ) => Promise<ListeningPracticeSet>;
+  audioUrl?: (setId: string, assetId: string) => string;
+  imageUrl?: (setId: string, key: string) => string;
+  today?: string;
+  /** 응답을 늦춘다(ms) — 시연에서 읽는 중 모습을 보려면 */
+  delay?: number;
+  /** 장면 — `big` 은 30명 매일 숙제 · 숙제 둘(인쇄 잘림을 재는 자리 · 검토 F3 · F4) */
+  scene?: "default" | "big";
+  /** A4 머리의 지점 이름(서버 `branchName`) — 없으면 지어낸 학원 이름 · null 이면 지점 없는 계정 */
+  branchName?: string | null;
+}
+
+interface StoredHomework extends DemoHomework {
+  students: { studentId: string; name: string; classId: string | null }[];
+  sequence: PlannedItem[];
+}
+
+export function createLocalTeacherSource(
+  options: LocalSourceOptions = {},
+): TeacherPracticeSource & {
+  /** 시험이 본다 — 받은 만들기 요청 */
+  created: HomeworkCreateInput[];
+} {
+  const today = options.today ?? DEMO_TODAY;
+  const real = options.real ?? [];
+  const catalog = demoCatalog(real);
+  const byId = new Map(catalog.map((s) => [s.setId, s]));
+  const summaries: CatalogSetSummary[] = catalog.map((s) => ({
+    setId: s.setId,
+    grade: s.grade,
+    year: s.year,
+    round: s.round,
+    kind: s.kind,
+    items: s.items.map(({ itemId, number, type }) => ({
+      itemId,
+      number,
+      type,
+    })),
+  }));
+  const itemIndex = new Map(
+    catalog.flatMap((s) =>
+      s.items.map(
+        (i) =>
+          [
+            i.itemId,
+            { setId: s.setId, number: i.number, type: i.type },
+          ] as const,
+      ),
+    ),
+  );
+  const big = options.scene === "big";
+  const classes = big ? DEMO_BIG_CLASSES : DEMO_CLASSES;
+  const demoHomeworks = big ? DEMO_BIG_HOMEWORKS : DEMO_HOMEWORKS;
+  const { records, exams } = demoRecords(catalog, demoHomeworks);
+  const studentName = new Map(
+    classes.flatMap((c) => c.students.map((s) => [s.id, s.name] as const)),
+  );
+  const classOf = new Map(
+    classes.flatMap((c) => c.students.map((s) => [s.id, c.id] as const)),
+  );
+  /** 숙제 판 id — 첫 답이 이 판에서 났는지(`earlier`)를 서버처럼 판 id 로 가른다 */
+  const runIdOf = (r: DemoRecord) =>
+    `run:${r.homeworkId}:${r.studentId}:${r.date}:${r.itemId}`;
+  /** 학원 날짜(KST) — 취소 시각은 UTC 로 오니 서버처럼 KST 날로 바꾼다(검토 S6) */
+  const kstDay = (iso: string) => kstToday(new Date(iso));
+  /**
+   * 학생 · 문항의 첫 답(서버 `firstTryOf` 와 같은 자리) — 그 문항의 가장 이른 기록의 첫 답.
+   * 검사표 · A4 의 «한 번에 맞힘»을 서버처럼 이것으로 센다(검토 S6).
+   */
+  const firstAnswer = new Map<string, FirstAnswer>();
+  for (const r of [...records].sort(
+    (a, b) =>
+      a.firstTry.date.localeCompare(b.firstTry.date) ||
+      a.date.localeCompare(b.date),
+  )) {
+    const key = `${r.studentId}|${r.itemId}`;
+    if (!firstAnswer.has(key))
+      firstAnswer.set(key, {
+        correct: r.firstTry.correct,
+        kind: r.firstTry.kind,
+        date: r.firstTry.date,
+        sourceId: r.firstTry.earlier ? `self:${r.itemId}` : runIdOf(r),
+      });
+  }
+  const firstTryOf: FirstTryOf = (studentId, itemId) =>
+    firstAnswer.get(`${studentId}|${itemId}`) ?? null;
+  const cancelledDateOf = (h: Pick<StoredHomework, "cancelledAt">) =>
+    h.cancelledAt ? kstDay(h.cancelledAt) : null;
+  const homeworks: StoredHomework[] = demoHomeworks.map((h) => ({
+    ...h,
+    students: homeworkStudents(h),
+    sequence: homeworkSequence(h.settings, summaries),
+  }));
+  const requests = new Map<
+    string,
+    { content: string; result: HomeworkCreated }
+  >();
+  const created: HomeworkCreateInput[] = [];
+
+  const wait = async <T>(value: T, signal?: AbortSignal): Promise<T> => {
+    if (options.delay) await new Promise((r) => setTimeout(r, options.delay));
+    if (signal?.aborted) throw new DOMException("aborted", "AbortError");
+    return value;
+  };
+  const notFound = () =>
+    new PracticeRequestError("찾을 수 없습니다.", 404, "NOT_FOUND");
+  const find = (id: string) => {
+    const hw = homeworks.find((h) => h.homeworkId === id);
+    if (!hw) throw notFound();
+    return hw;
+  };
+  const summary = (h: StoredHomework): HomeworkSummary => ({
+    homeworkId: h.homeworkId,
+    revision: h.revision,
+    settings: h.settings,
+    sequenceLength: h.sequence.length,
+    setIds: homeworkSetIds(h.settings, h.sequence, cancelledDateOf(h)),
+    createdAt: h.createdAt,
+    cancelledAt: h.cancelledAt,
+  });
+  const toItemRecord = (r: DemoRecord): HomeworkItemRecord => ({
+    studentId: r.studentId,
+    date: r.date,
+    itemId: r.itemId,
+    record: r.record,
+    late: r.late,
+    runId: runIdOf(r),
+    setVersion: 1,
+    finishedOn: r.lateOn ?? r.date,
+  });
+  /** 선생님 한마디 — 학생 · 기간마다 한 글(서버와 같은 판 번호 규칙) */
+  const notes = new Map<string, PracticeReportNote>();
+  const preview = (set: DemoSet): PreviewSetSummary => ({
+    setId: set.setId,
+    grade: set.grade,
+    year: set.year,
+    round: set.round,
+    kind: set.kind,
+    items: set.items.map(({ itemId, number, type }) => ({
+      itemId,
+      number,
+      type,
+    })),
+    version: 1,
+    origin: set.kind === "original" ? "original" : "variant",
+    durationMs: set.durationMs,
+  });
+  const fullSet = async (setId: string, signal?: AbortSignal) => {
+    const set = byId.get(setId);
+    if (!set) throw notFound();
+    if (set.fabricated) return fabricatedPracticeSet(set);
+    if (!options.fetchReal) throw notFound();
+    return options.fetchReal(setId, signal);
+  };
+
+  function report(
+    studentId: string,
+    query: { from: string; to: string; homeworkId?: string },
+  ): Omit<StudentReport, "replayed"> & {
+    replayed: (StudentReport["replayed"][number] & { sentenceIndex: number })[];
+  } {
+    if (!studentName.has(studentId)) throw notFound();
+    let mine = homeworks.filter(
+      (h) =>
+        h.students.some((s) => s.studentId === studentId) &&
+        h.settings.startDate <= query.to &&
+        h.settings.endDate >= query.from,
+    );
+    if (query.homeworkId) {
+      mine = mine.filter((h) => h.homeworkId === query.homeworkId);
+      if (!mine.length) throw notFound();
+    }
+    const result = studentReport({
+      studentId,
+      from: query.from,
+      to: query.to,
+      today,
+      items: itemIndex,
+      firstTry: firstTryOf,
+      homeworks: mine.map((h) => ({
+        homeworkId: h.homeworkId,
+        settings: h.settings,
+        sequence: h.sequence,
+        cancelledDate: cancelledDateOf(h),
+        records: records
+          .filter(
+            (r) => r.homeworkId === h.homeworkId && r.studentId === studentId,
+          )
+          .map(toItemRecord),
+      })),
+    });
+    const label = (setId: string) => {
+      const set = byId.get(setId);
+      return {
+        grade: set?.grade ?? null,
+        year: set?.year ?? null,
+        round: set?.round ?? null,
+        kind: set?.kind ?? null,
+      };
+    };
+    const start = `${query.from}T00:00:00+09:00`;
+    const end = `${query.to}T23:59:59+09:00`;
+    return {
+      student: { id: studentId, name: studentName.get(studentId)! },
+      branchName:
+        options.branchName === undefined ? DEMO_ACADEMY : options.branchName,
+      period: { from: query.from, to: query.to },
+      today,
+      homeworks: mine.map((h) => ({
+        homeworkId: h.homeworkId,
+        startDate: h.settings.startDate,
+        endDate: h.settings.endDate,
+        weekdays: h.settings.weekdays,
+        itemsPerDay: h.settings.itemsPerDay,
+        start: h.settings.start,
+        kind: h.settings.kind,
+        afterRounds: h.settings.afterRounds,
+        dictationScope: h.settings.dictationScope,
+        passMark: h.settings.passMark,
+        setIds: homeworkSetIds(h.settings, h.sequence, cancelledDateOf(h)),
+        cancelledAt: h.cancelledAt,
+      })),
+      note: notes.get(`${studentId}|${query.from}|${query.to}`) ?? null,
+      homework: result.homework,
+      // 날마다의 문항 · 첫 답 · 셈에 든 날(counted) · 낸 날(lateOn)은 서버 함수(`studentReport`)가 지은 그대로
+      days: result.days,
+      rounds: result.rounds.map(({ setId, ...r }) => ({
+        setId,
+        ...label(setId),
+        ...r,
+      })),
+      byType: result.byType,
+      replayed: result.replayed.map((r) => {
+        const item = itemIndex.get(r.itemId);
+        return {
+          itemId: r.itemId,
+          date: r.date,
+          sentence: r.sentence,
+          sentenceIndex: r.sentence,
+          plays: r.plays,
+          setId: item?.setId ?? null,
+          number: item?.number ?? null,
+          type: item?.type ?? null,
+          speaker: null,
+          en: null,
+        };
+      }),
+      exams: exams
+        .filter(
+          (e) =>
+            e.studentId === studentId &&
+            Date.parse(e.finishedAt) >= Date.parse(start) &&
+            Date.parse(e.finishedAt) <= Date.parse(end),
+        )
+        .map((e, k) => {
+          const set = byId.get(e.setId);
+          return {
+            examId: demoUuid(`exam:${studentId}:${k}`),
+            setId: e.setId,
+            year: set?.year ?? null,
+            round: set?.round ?? null,
+            kind: set?.kind ?? null,
+            finishedAt: e.finishedAt,
+            score: Math.round((100 * e.correct) / e.total),
+            correct: e.correct,
+            total: e.total,
+            timeUp: e.timeUp,
+          };
+        }),
+    };
+  }
+
+  const source: TeacherPracticeSource & { created: HomeworkCreateInput[] } = {
+    created,
+    today: () => today,
+    classes: (signal) => wait(classes, signal),
+    homeworks: (signal) =>
+      wait(
+        [...homeworks]
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+          .map(summary),
+        signal,
+      ),
+    homework: async (id, signal) => {
+      const h = find(id);
+      const detail: HomeworkDetail = { ...summary(h), students: h.students };
+      return wait(detail, signal);
+    },
+    createHomework: async (input, signal) => {
+      created.push(input);
+      const parsed = practiceHomeworkCreateSchema.safeParse(input);
+      if (!parsed.success)
+        throw new PracticeRequestError(
+          parsed.error.issues[0]?.message ?? "요청을 확인해 주세요.",
+          400,
+          "INVALID",
+        );
+      // 같은 열쇠 · 같은 내용이면 처음 것 · 다른 내용이면 409(서버 6차 — 같은 열쇠 다른 내용)
+      const content = JSON.stringify({ ...parsed.data, requestId: undefined });
+      const prior = requests.get(parsed.data.requestId);
+      if (prior) {
+        if (prior.content !== content)
+          throw new PracticeRequestError(
+            "같은 요청으로 다른 내용의 숙제가 이미 만들어졌습니다. 숙제 목록을 다시 확인해 주세요.",
+            409,
+            "IDEMPOTENCY_CONFLICT",
+          );
+        return wait(prior.result, signal);
+      }
+      // 안 주면 서버처럼 종류 기본값을 적어 둔다(계약 5차 27)
+      const settings = {
+        ...parsed.data.settings,
+        relistenAdvance:
+          parsed.data.settings.relistenAdvance ?? DEFAULT_RELISTEN,
+      };
+      if (settings.startDate < today)
+        throw new PracticeRequestError(
+          "시작일은 오늘부터 고를 수 있습니다.",
+          400,
+          "INVALID",
+        );
+      const ids = new Set(parsed.data.studentIds);
+      for (const classId of parsed.data.classIds)
+        for (const s of classes.find((c) => c.id === classId)?.students ?? [])
+          ids.add(s.id);
+      const sequence = homeworkSequence(settings, summaries);
+      const homeworkId = demoUuid(`homework:new:${parsed.data.requestId}`);
+      homeworks.push({
+        homeworkId,
+        revision: 1,
+        createdAt: `${today}T03:00:00.000Z`,
+        cancelledAt: null,
+        classKey: "mid2",
+        settings,
+        students: [...ids].map((id) => ({
+          studentId: id,
+          name: studentName.get(id) ?? "",
+          classId: classOf.get(id) ?? null,
+        })),
+        sequence,
+      });
+      const result: HomeworkCreated = {
+        homeworkId,
+        revision: 1,
+        students: ids.size,
+        sequenceLength: sequence.length,
+      };
+      requests.set(parsed.data.requestId, { content, result });
+      return wait(result, signal);
+    },
+    check: async (homeworkId, month, signal) => {
+      const h = find(homeworkId);
+      const shown = month ?? today.slice(0, 7);
+      const { from, to } = monthRange(shown);
+      const sheet = checkSheet({
+        settings: h.settings,
+        sequence: h.sequence,
+        studentIds: h.students.map((s) => s.studentId),
+        records: records
+          .filter(
+            (r) =>
+              r.homeworkId === homeworkId && r.date >= from && r.date <= to,
+          )
+          .map(toItemRecord),
+        month: shown,
+        today,
+        cancelledDate: cancelledDateOf(h),
+        firstTry: firstTryOf,
+      });
+      const result: CheckSheet = {
+        homeworkId,
+        dictationScope: h.settings.dictationScope,
+        passMark: h.settings.passMark,
+        ...sheet,
+        rows: sheet.rows.map((r) => ({
+          ...r,
+          name: studentName.get(r.studentId) ?? "",
+        })),
+      };
+      return wait(result, signal);
+    },
+    day: async (homeworkId, studentId, date, signal) => {
+      const h = find(homeworkId);
+      if (!h.students.some((x) => x.studentId === studentId)) throw notFound();
+      // 서버와 같은 함수(`homeworkDayRecord`) — 검사표 · A4 와 같은 날 사실에서 짓는다
+      const day = homeworkDayRecord({
+        studentId,
+        date,
+        today,
+        settings: h.settings,
+        sequence: h.sequence,
+        cancelledDate: cancelledDateOf(h),
+        items: new Map(
+          [...itemIndex].map(([id, i]) => [
+            id,
+            { number: i.number, type: i.type },
+          ]),
+        ),
+        records: records
+          .filter(
+            (r) =>
+              r.homeworkId === homeworkId &&
+              r.studentId === studentId &&
+              r.date === date,
+          )
+          .map((r) => ({
+            ...toItemRecord(r),
+            // 처음 고른 답 · 틀렸으면 그 뒤에 맞는 답
+            choices: r.firstTry.correct
+              ? [r.firstChoice]
+              : [r.firstChoice, r.answer],
+          })),
+        answerOf: (setId, itemId) =>
+          byId.get(setId)?.items.find((i) => i.itemId === itemId)?.answer ??
+          null,
+        firstTry: firstTryOf,
+      });
+      if (!day) throw notFound();
+      const result: DayRecord = { homeworkId, studentId, ...day };
+      return wait(result, signal);
+    },
+    saveNote: async (studentId, input, signal) => {
+      // 서버처럼 앞뒤 공백 · 줄바꿈을 걷은 글로 세고 그 글을 저장한다(9차 검토 F17)
+      input = { ...input, note: input.note.trim() };
+      if (
+        input.note.length > PRACTICE_REPORT_NOTE_MAX ||
+        (input.note.match(/\r\n|\r|\n/g)?.length ?? 0) >
+          PRACTICE_REPORT_NOTE_MAX_BREAKS ||
+        input.from > input.to ||
+        input.revision < 0
+      )
+        throw new PracticeRequestError("요청을 확인해 주세요.", 400, "INVALID");
+      const key = `${studentId}|${input.from}|${input.to}`;
+      const prior = notes.get(key) ?? null;
+      if ((prior?.revision ?? 0) !== input.revision)
+        throw new PracticeRequestError(
+          "다른 사람이 먼저 고쳤습니다. 다시 읽어 주세요.",
+          409,
+          "CONFLICT",
+        );
+      const saved = {
+        text: input.note,
+        revision: input.revision + 1,
+        updatedAt: `${today}T03:00:00.000Z`,
+      };
+      notes.set(key, saved);
+      return wait(
+        {
+          note: saved.text,
+          revision: saved.revision,
+          updatedAt: saved.updatedAt,
+        },
+        signal,
+      );
+    },
+    report: async (studentId, query, signal) => {
+      if (daysBetween(query.from, query.to) > 366 || query.from > query.to)
+        throw new PracticeRequestError("기간을 확인해 주세요.", 400, "INVALID");
+      const result = report(studentId, query);
+      // 다시 들은 문장의 글 — 그 세트에서(지어낸 세트는 지어낸 글 · 저장소 밖 세트는 그 자리에서 읽는다)
+      const replayed = await Promise.all(
+        result.replayed.map(async ({ sentenceIndex, ...r }) => {
+          if (!r.setId) return r;
+          const set = await fullSet(r.setId, signal).catch(() => null);
+          const sentence =
+            set?.items
+              .find((i) => i.itemId === r.itemId)
+              ?.sentences.find((s) => s.index === sentenceIndex) ?? null;
+          return {
+            ...r,
+            speaker: sentence?.speaker ?? null,
+            en: sentence?.en ?? null,
+          };
+        }),
+      );
+      return wait({ ...result, replayed }, signal);
+    },
+    previewSets: (signal) => wait(catalog.map(preview), signal),
+    previewSet: async (setId, signal) => {
+      const set = byId.get(setId);
+      if (!set) throw notFound();
+      const full = await fullSet(setId, signal);
+      const audio = [
+        ...new Map(
+          full.items.map((i) => [i.audio.assetId, i.audio.endMs] as const),
+        ),
+      ].map(([assetId]) => ({ assetId, durationMs: set.durationMs }));
+      const result: PreviewSet = {
+        version: 1,
+        origin: set.kind === "original" ? "original" : "variant",
+        audio,
+        set: full,
+      };
+      return wait(result, signal);
+    },
+    audioUrl: (setId, assetId) =>
+      byId.get(setId)?.fabricated
+        ? ""
+        : (options.audioUrl?.(setId, assetId) ?? ""),
+    imageUrl: (setId, key) => options.imageUrl?.(setId, key) ?? "",
+  };
+  return source;
+}

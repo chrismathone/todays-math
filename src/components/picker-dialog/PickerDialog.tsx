@@ -15,7 +15,8 @@ import s from "./picker-dialog.module.css";
  * 개념 백지의 «단원 고르기»에서 떼어 냈다(원장님 2026-10-07 «비슷한 류는 하나의 방식으로 묶기»). 단추 수십 개를 화면에 펼치지 않는다.
  * 지금 쓰는 곳: 개념 백지의 단원 고르기 · 교재 제작 완성 보기의 내용 고르기 · 문제은행의 출처 고르기(D-161 H1) ·
  * 시험지 만들기의 «구성 조건»(W4 — 머리 단추 둘 · 내용만큼의 높이)과 «문항 교체»(W3 — 밝은 닫기 · 바닥 줄) ·
- * 교재 세부 편집의 «구획 고르기» · «이 구획 빼기» · «책 전체 보기» · «더 보기»의 판들(2026-12-10).
+ * 교재 세부 편집의 «구획 고르기» · «이 구획 빼기» · «책 전체 보기» · «더 보기»의 판들(2026-12-10) ·
+ * 학생 듣기평가 연습의 «학년 바꾸기» · «회차 고르기»(판 · 받아쓰기 형 — 폰에서도 뜬 창 `phone="fit"`, 2026-12-11).
  * 열면 닫기 단추에 초점이 가고(되돌릴 수 없는 확인 창은 [취소]에), 닫으면 연 단추로 돌아간다.
  */
 export function PickerDialog({
@@ -29,6 +30,7 @@ export function PickerDialog({
   returnFocus,
   footer,
   size = "fill",
+  phone = "fill",
   width = "default",
   titleAside,
   notice,
@@ -37,8 +39,8 @@ export function PickerDialog({
   children,
 }: {
   title: string;
-  /** 머리의 닫기 단추 글. */
-  doneLabel?: string;
+  /** 머리의 닫기 단추 글(아이콘을 앞에 둘 수 있다 — 아이콘은 aria-hidden). */
+  doneLabel?: ReactNode;
   /** 머리 단추를 끈다 — 적용을 막는 까닭이 창 안에 있을 때(W4 «구성 조건»). */
   doneDisabled?: boolean;
   /**
@@ -64,6 +66,11 @@ export function PickerDialog({
   footer?: ReactNode;
   /** `fill` 은 지금처럼 높이를 채운다(긴 목록). `fit` 은 내용만큼 — 넘치면 몸통만 스크롤(W4). */
   size?: "fill" | "fit";
+  /**
+   * 폰 폭(≤520px)에서의 꼴 — 기본은 화면을 채운다. `fit` 은 폰에서도 내용만큼 뜬 창(`size="fit"` 과 같이 쓴다 ·
+   * 듣기평가 연습의 고르기 창 — 시안 H1 2026-12-11: 판 넷 · 받아쓰기 형만 있는 짧은 창).
+   */
+  phone?: "fill" | "fit";
   /** 세 칸 고르기(H2): 기본 창의 폭은 유지하고 요청한 창만 1200px까지 넓힌다. */
   width?: "default" | "wide";
   /** 제목 옆 고른 수 등 — 제목 바로 옆에 붙는다. 대화상자의 접근 가능한 제목에는 포함하지 않는다. */
@@ -127,6 +134,7 @@ export function PickerDialog({
       ref={dialogRef}
       className={s.dialog}
       data-size={size}
+      data-phone={phone === "fit" ? "fit" : undefined}
       data-width={width}
       aria-labelledby={titleId}
       onCancel={(event) => {

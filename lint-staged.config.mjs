@@ -25,10 +25,25 @@ function chunked(command, files, size = 20) {
   return out;
 }
 
+/**
+ * 듣기평가 연습 신호의 규칙 지문(4차 검토 4S1) — 신호 폴더 · 연습 갈래의 받아쓰기 지면 · 실전 정산 파일이 걸리면 지문 시험
+ * 한 파일을 돌린다. 지문이 결과 캐시의 열쇠라, 시험 없이 커밋하면 옛 지문(옛 열쇠)이 새 코드와 함께 올라가 옛 결과를 맞는 값으로
+ * 읽는다. 🔴 prettier 가 바이트를 바꾼 **뒤에** 재야 하므로 같은 배열 안 끝에 둔다(다른 glob 으로 나누면 동시에 돈다).
+ */
+const signalRulesTest =
+  "npx vitest run src/__tests__/unit/listeningPracticeSignalsRulesVersion.test.ts --reporter=dot";
+const touchesSignalRules = (files) =>
+  files.some((f) =>
+    /src[\\/]lib[\\/]english[\\/]listening[\\/]practice[\\/](signals[\\/]|dictation\.ts$|exam\.ts$)|listeningPracticeSignalsRulesVersion\.test\.ts$/.test(
+      f,
+    ),
+  );
+
 export default {
   "*.{ts,tsx}": (files) => [
     ...chunked("eslint --fix", files),
     ...chunked("prettier --write", files),
+    ...(touchesSignalRules(files) ? [signalRulesTest] : []),
   ],
   "src/**/*.{tsx,jsx,css}": (files) =>
     chunked("node src/lint/check-affordance.mjs", files),

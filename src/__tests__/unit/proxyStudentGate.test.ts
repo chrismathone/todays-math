@@ -334,11 +334,30 @@ describe("🔴 첫 비밀번호를 바꾼 학생 — 지나가는 것의 집합�
     expect(passed(await run("GET", "/learn/lectures"))).toBe(true);
     expect(passed(await run("GET", `/q/${UUID}`))).toBe(false);
     expect(passed(await run("GET", "/learn/english-listening"))).toBe(false);
+    // 듣기평가 연습(D-166) — 영어 듣기 메뉴를 따른다
+    expect(passed(await run("GET", "/learn/english-listening/practice"))).toBe(
+      false,
+    );
+    expect(
+      (await run("GET", "/api/english/learn/listening/practice/sets")).status,
+    ).toBe(403);
     learningMenus.mockResolvedValue({
       enabled: ["english-listening"],
       updatedAt: null,
     });
     expect(passed(await run("GET", "/learn/english-listening"))).toBe(true);
+    expect(passed(await run("GET", "/learn/english-listening/practice"))).toBe(
+      true,
+    );
+    for (const [method, path] of [
+      ["GET", "/api/english/learn/listening/practice/sets"],
+      ["GET", "/api/english/learn/listening/practice/today"],
+      ["POST", "/api/english/learn/listening/practice/runs"],
+      ["POST", `/api/english/learn/listening/practice/runs/${UUID}/events`],
+      ["POST", "/api/english/learn/listening/practice/exams"],
+      ["POST", `/api/english/learn/listening/practice/exams/${UUID}/events`],
+    ] as const)
+      expect(passed(await run(method, path)), `${method} ${path}`).toBe(true);
     expect(passed(await run("GET", "/api/english/learn/listening"))).toBe(true);
     expect(passed(await run("GET", "/learn/lectures"))).toBe(false);
   });

@@ -11,7 +11,7 @@ import {
 
 const policy = (over: Partial<ItemFlowPolicy> = {}): ItemFlowPolicy => ({
   dictationScope: "all",
-  dictationForm: null,
+  dictationForm: "basic",
   passMark: 70,
   retryBelowPass: false,
   ...over,
@@ -50,10 +50,7 @@ describe("한 문항의 흐름 — 서버가 차례를 지킨다", () => {
     ]);
     expect(s.phase).toBe("dictation");
     expect(s.firstTryCorrect).toBe(true);
-    s = run(s, [
-      [{ type: "chooseDictation", form: "basic" }, 41],
-      [{ type: "dictated", form: "basic", score: 80 }, 90],
-    ]);
+    s = run(s, [[{ type: "dictated", form: "basic", score: 80 }, 90]]);
     expect(s.phase).toBe("done");
     expect(itemRecord(s)).toMatchObject({
       firstTryCorrect: true,
@@ -63,6 +60,9 @@ describe("한 문항의 흐름 — 서버가 차례를 지킨다", () => {
       dictationForm: "basic",
       dictationScore: 80,
       dictationPassed: true,
+      dictationFirstScore: 80,
+      dictationFirstPassed: true,
+      heardCounts: [0, 0, 0],
       elapsedMs: 90_000,
     });
   });
@@ -124,6 +124,9 @@ describe("한 문항의 흐름 — 서버가 차례를 지킨다", () => {
     ]);
     expect(s.phase).toBe("question");
     expect(s.sentencePlays).toBe(4);
+    // 문장마다 다시 들은 횟수 — 리포트의 «가장 많이 다시 들은 문장»
+    expect(s.heardCounts).toEqual([2, 1, 1]);
+    expect(itemRecord(s).heardCounts).toEqual([2, 1, 1]);
   });
 
   it("«듣기 끝» · «들음»은 음원이 실제로 끝날 만큼 지나야 받는다 — 재생기 반올림 1초까지", () => {
@@ -226,15 +229,20 @@ describe("한 문항의 흐름 — 서버가 차례를 지킨다", () => {
     expect(wrong.phase).toBe("dictation");
   });
 
-  it("받아쓰기 형 — 숙제가 정했으면 그 형만 · 안 정했으면 학생이 먼저 고른다", () => {
+  it("받아쓰기 형은 판을 열 때 정해진다 — 숙제는 교사가 · 혼자 연습은 학생이 회차를 시작할 때. 고르는 사건은 없다", () => {
     const fixed = run(start(policy({ dictationForm: "advanced" })), [
       [{ type: "listened" }, 30],
       [{ type: "answer", choice: 2 }, 40],
     ]);
+    expect(fixed.phase).toBe("dictation");
     expect(fixed.dictation.form).toBe("advanced");
     expect(
-      advanceItem(fixed, { type: "chooseDictation", form: "basic" }, at(41)),
-    ).toMatchObject({ ok: false, code: "OUT_OF_ORDER" });
+      advanceItem(
+        fixed,
+        { type: "chooseDictation", form: "basic" } as never,
+        at(41),
+      ),
+    ).toMatchObject({ ok: false, code: "INVALID" });
     expect(
       advanceItem(
         fixed,
@@ -242,17 +250,63 @@ describe("한 문항의 흐름 — 서버가 차례를 지킨다", () => {
         at(41),
       ),
     ).toMatchObject({ ok: false, code: "INVALID" });
-    const free = run(start(), [
+  });
+
+  it("실전에서 틀린 문항을 잇는 판 — 다시 듣기부터(학생 Hi-fi 최종 17) · 실전의 틀림이 «첫 번째 틀림»이라 연습에서 한 번 더 틀리면 해석", () => {
+    const carried = startItem(SHAPE, policy(), T0, { examId: "e1" });
+    // 17 · «4번 · 다시 듣기 · 1 / 8» — 첫 화면이 다시 듣기 첫 라운드 · 아무 문장도 안 들음 · 해석 꺼짐
+    expect(carried).toMatchObject({
+      phase: "practice",
+      wrongCount: 1,
+      firstTryCorrect: false,
+      fromExam: "e1",
+      practice: { round: 1, heard: [], translationOn: false, since: T0 },
+    });
+    // 듣기 단계는 건너뛴다 — 실전에서 이미 들었다
+    expect(advanceItem(carried, { type: "listened" }, at(30))).toMatchObject({
+      ok: false,
+      code: "OUT_OF_ORDER",
+    });
+    // 첫 라운드는 영문만 · 다 들어야 문제로
+    expect(
+      advanceItem(carried, { type: "translation", on: true }, at(1)),
+    ).toMatchObject({ ok: false, code: "TRANSLATION_LOCKED" });
+    expect(advanceItem(carried, { type: "retry" }, at(1))).toMatchObject({
+      ok: false,
+      code: "NOT_ALL_HEARD",
+    });
+    // 첫 문장도 그 길이만큼 들어야(시작 때부터 센다)
+    expect(
+      advanceItem(carried, { type: "heard", sentence: 0 }, at(-0.1)),
+    ).toMatchObject({ ok: false, code: "TOO_EARLY" });
+    let s = run(carried, [...hearAll(2), [{ type: "retry" }, 5]]);
+    expect(s.phase).toBe("question");
+    // 연습에서 또 틀리면 두 번째 라운드 — 해석을 켤 수 있다
+    s = run(s, [
+      [{ type: "answer", choice: 1 }, 10],
+      [{ type: "translation", on: true }, 11],
+    ]);
+    expect(s.practice).toMatchObject({ round: 2, translationOn: true });
+    // 잇지 않은 판은 첫 틀림에 해석이 잠겨 있다
+    const plain = run(start(), [
       [{ type: "listened" }, 30],
-      [{ type: "answer", choice: 2 }, 40],
+      [{ type: "answer", choice: 1 }, 40],
     ]);
     expect(
-      advanceItem(
-        free,
-        { type: "dictated", form: "basic", score: 100 },
-        at(41),
-      ),
-    ).toMatchObject({ ok: false, code: "OUT_OF_ORDER" });
+      advanceItem(plain, { type: "translation", on: true }, at(41)),
+    ).toMatchObject({ ok: false, code: "TRANSLATION_LOCKED" });
+    // 다시 듣기 뒤 바로 맞혀도 «한 번에»가 아니다 — 처음 고른 답은 실전의 것(F6 은 원장님 답 대기 — 지금 셈 그대로)
+    const right = run(startItem(SHAPE, policy(), T0, { examId: "e1" }), [
+      ...hearAll(2),
+      [{ type: "retry" }, 5],
+      [{ type: "answer", choice: 2 }, 10],
+    ]);
+    expect(right.phase).toBe("dictation");
+    expect(itemRecord(right)).toMatchObject({
+      firstTryCorrect: false,
+      wrongCount: 1,
+      sentencePlays: 3,
+    });
   });
 
   it("합격선 미달이면 다시 — «미달이면 다시»가 켜졌을 때만", () => {
@@ -260,10 +314,16 @@ describe("한 문항의 흐름 — 서버가 차례를 지킨다", () => {
       run(start(p), [
         [{ type: "listened" }, 30],
         [{ type: "answer", choice: 2 }, 40],
-        [{ type: "chooseDictation", form: "basic" }, 41],
         [{ type: "dictated", form: "basic", score: 50 }, 60],
       ]);
-    expect(base(policy()).phase).toBe("done");
+    // 넘김(혼자 연습의 기본) — 끝나고 기록에 «미달»
+    const below = base(policy());
+    expect(below.phase).toBe("done");
+    expect(itemRecord(below)).toMatchObject({
+      dictationScore: 50,
+      dictationPassed: false,
+      dictationFirstPassed: false,
+    });
     const again = base(policy({ retryBelowPass: true }));
     expect(again.phase).toBe("dictation");
     expect(again.dictation.form).toBe("basic");
@@ -271,9 +331,12 @@ describe("한 문항의 흐름 — 서버가 차례를 지킨다", () => {
       [{ type: "dictated", form: "basic", score: 90 }, 90],
     ]);
     expect(passed.phase).toBe("done");
+    // 처음 점수는 따로 남는다 — 검사표의 «첫 번에 합격» · 평균은 이것으로 센다
     expect(itemRecord(passed)).toMatchObject({
       dictationScore: 90,
       dictationPassed: true,
+      dictationFirstScore: 50,
+      dictationFirstPassed: false,
       dictationAttempts: 2,
     });
   });

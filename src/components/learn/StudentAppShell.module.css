@@ -40,11 +40,21 @@
   display: none;
 }
 
+/* 듣기평가 연습의 남색 판(실전처럼 도는 중 · 틀린 문항 다시 듣기 — D-166 Hi-fi H1 final-8 의 15 · 17):
+   위 띠 아래가 화면 끝까지 남색이다. 판의 글이 흰색이라 바탕이 없으면 글이 안 보인다. */
+.shell:has([data-student-practice="true"][data-tone="navy"]) {
+  background: var(--learn-nav, #14243d);
+}
+
 @media (max-width: 767px) {
   .navigation {
     display: none;
   }
   .content {
     padding: 16px 12px calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+  /* 듣기평가 연습을 푸는 동안은 아래 메뉴가 숨으니 그 자리도 비우지 않는다(D-166 Hi-fi H1) */
+  .shell:has([data-listening-practice="solving"]) .content {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   }
 }

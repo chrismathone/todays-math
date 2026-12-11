@@ -22,6 +22,7 @@ import {
 import { memoryPracticeCatalog } from "@/lib/english/listening/practice/catalog";
 import {
   createPracticeService,
+  homeworkRequestDigest,
   type PracticeAccess,
 } from "@/lib/english/listening/practice/service";
 import {
@@ -72,6 +73,7 @@ const access: PracticeAccess = {
     if (!viewer) throw new PracticeError(404, "NOT_FOUND", "없음");
     return {
       viewer,
+      branchName: async () => null,
       classStudentIds: async (classId) => (classId === CLASS ? [S1, S2] : null),
       students: async (wanted) =>
         wanted
@@ -111,9 +113,9 @@ const service = createPracticeService({
 const settings = (over: Record<string, unknown> = {}) => ({
   start: {
     mode: "round" as const,
-    grade: "middle1" as const,
-    year: 2025 as const,
-    round: 1 as const,
+    grade: "middle2" as const,
+    year: 2026 as const,
+    round: 2 as const,
   },
   kind: "original" as const,
   weekdays: [1, 2, 3, 4, 5, 6, 7],
@@ -121,9 +123,10 @@ const settings = (over: Record<string, unknown> = {}) => ({
   startDate: "2026-12-01",
   endDate: "2027-01-31",
   dictationScope: "none" as const,
-  dictationForm: null,
+  dictationForm: "basic" as const,
   passMark: 70,
   retryBelowPass: false,
+  afterRounds: "nextLevel" as const,
   ...over,
 });
 let requests = 800;
@@ -180,6 +183,7 @@ describe("1-1 연습 판으로 정답 얻기를 닫는다", () => {
     const before = await service.startRun(session(S2), {
       setId: SET.setId,
       itemId: SET_ITEMS[2]!,
+      dictationForm: "basic",
     });
     const exam = await service.startExam(session(S2), SET.setId);
     expect(exam.finished).toBe(false);
@@ -187,6 +191,7 @@ describe("1-1 연습 판으로 정답 얻기를 닫는다", () => {
       service.startRun(session(S2), {
         setId: SET.setId,
         itemId: SET_ITEMS[0]!,
+        dictationForm: "basic",
       }),
       409,
       "EXAM_OPEN",
@@ -211,6 +216,7 @@ describe("1-1 연습 판으로 정답 얻기를 닫는다", () => {
         await service.startRun(session(S2), {
           setId: SET.setId,
           itemId: SET_ITEMS[0]!,
+          dictationForm: "basic",
         })
       ).phase,
     ).toBe("listen");
@@ -222,6 +228,7 @@ describe("1-1 연습 판으로 정답 얻기를 닫는다", () => {
     const self = await service.startRun(session(S1), {
       setId: SET.setId,
       itemId: SET_ITEMS[0]!,
+      dictationForm: "basic",
     });
     const hw = await homework(TEACHER, [S1], { startDate: "2026-12-22" });
     // 12-22 의 몫은 1번
@@ -230,6 +237,7 @@ describe("1-1 연습 판으로 정답 얻기를 닫는다", () => {
         service.startRun(session(S1), {
           setId: SET.setId,
           itemId: SET_ITEMS[0]!,
+          dictationForm: "basic",
         }),
       () => service.getRun(session(S1), self.runId),
       () =>
@@ -245,6 +253,7 @@ describe("1-1 연습 판으로 정답 얻기를 닫는다", () => {
         await service.startRun(session(S1), {
           setId: SET.setId,
           itemId: SET_ITEMS[1]!,
+          dictationForm: "basic",
         })
       ).phase,
     ).toBe("listen");
@@ -254,9 +263,11 @@ describe("1-1 연습 판으로 정답 얻기를 닫는다", () => {
       self.runId,
     );
 
-    // 다음 날(2번이 몫) — 실전 중이면 숙제 판도 닫는다
-    at("2026-12-23T01:00:00.000Z");
+    // 실전 중이면 숙제 판도 닫는다 — 숙제 몫이 남은 회차는 실전을 시작하지 못하니(검토 B2), 오늘 몫을 끝낸 밤
+    // (2번은 내일 몫이라 잠그지 않는다)에 시작한 실전이 학원 날짜를 넘겨 열려 있는 때
+    at("2026-12-22T14:58:30.000Z"); // 학원 12-22 23:58:30
     await service.startExam(session(S1), SET.setId);
+    at("2026-12-22T15:00:10.000Z"); // 학원 12-23 00:00:10 — 2번이 오늘 몫 · 실전은 아직 3번
     await rejects(
       service.startRun(session(S1), {
         setId: SET.setId,
@@ -283,6 +294,10 @@ describe("1-2 실전 늦은 답 — 넘긴 상태는 저장하고 409 MOVED_ON �
   it("마감 + 여유를 넘긴 답은 다음 문항에 안 적힌다 · 409 본문에 새 상태 · 판 번호가 오른다", async () => {
     at("2026-12-24T01:00:00.000Z");
     let e = await service.startExam(session(S4), SET.setId);
+    e = await service.examCommand(session(S4), e.examId, {
+      revision: e.revision,
+      event: { type: "played", index: 0 },
+    });
     tick(30);
     e = await service.examCommand(session(S4), e.examId, {
       revision: e.revision,
@@ -293,7 +308,7 @@ describe("1-2 실전 늦은 답 — 넘긴 상태는 저장하고 409 MOVED_ON �
     const error = await rejects(
       service.examCommand(session(S4), e.examId, {
         revision: e.revision,
-        event: { type: "answer", index: 0, choice: 4 },
+        event: { type: "answer", index: 0, itemId: SET_ITEMS[0]!, choice: 4 },
       }),
       409,
       "MOVED_ON",
@@ -305,17 +320,17 @@ describe("1-2 실전 늦은 답 — 넘긴 상태는 저장하고 409 MOVED_ON �
       revision: e.revision + 1,
       finished: false,
     });
-    expect(moved.item).toMatchObject({ number: 2, choice: null });
+    expect(moved.step?.items).toMatchObject([{ number: 2, choice: null }]);
     // 저장됐다 — 다시 읽어도 2번이고 비어 있다
     const read = await service.getExam(session(S4), e.examId);
     expect(read).toMatchObject({ current: 1, revision: e.revision + 1 });
-    expect(read.item?.choice).toBeNull();
+    expect(read.step?.items[0]?.choice).toBeNull();
     // 새 상태로 보내면 받는다
     const next = await service.examCommand(session(S4), e.examId, {
       revision: moved.revision,
-      event: { type: "answer", index: 1, choice: 4 },
+      event: { type: "answer", index: 1, itemId: SET_ITEMS[1]!, choice: 4 },
     });
-    expect(next.item?.choice).toBe(4);
+    expect(next.step?.items[0]?.choice).toBe(4);
   });
 });
 
@@ -346,54 +361,65 @@ describe("1-4 가드 — 그 줄만 막는 입력", () => {
   });
 
   it("M06 · M09 남의 실전에 사건을 못 보내고 · 낡은 판 번호의 사건은 CONFLICT", async () => {
+    // S3 는 M05 숙제 몫이 남아 이 회차의 실전을 시작하지 못한다(검토 B2) — 숙제가 없는 S4 로
     at("2026-12-29T01:00:00.000Z");
-    const mine = await service.startExam(session(S3), SET.setId);
+    const mine = await service.startExam(session(S4), SET.setId);
     // M06 — 판 번호 · 문항 번호가 다 맞아도 남의 것이면 404, 그 실전은 그대로
     await rejects(
       service.examCommand(session(S2), mine.examId, {
         revision: mine.revision,
-        event: { type: "answer", index: 0, choice: 5 },
+        event: { type: "answer", index: 0, itemId: SET_ITEMS[0]!, choice: 5 },
       }),
       404,
       "NOT_FOUND",
     );
     expect(
-      (await service.getExam(session(S3), mine.examId)).item?.choice,
+      (await service.getExam(session(S4), mine.examId)).step?.items[0]?.choice,
     ).toBeNull();
     // M09 — 한 번 받은 판 번호로 또 보내면 CONFLICT, 먼저 것이 남는다
-    const first = await service.examCommand(session(S3), mine.examId, {
+    const first = await service.examCommand(session(S4), mine.examId, {
       revision: mine.revision,
-      event: { type: "answer", index: 0, choice: 2 },
+      event: { type: "answer", index: 0, itemId: SET_ITEMS[0]!, choice: 2 },
     });
-    expect(first.item?.choice).toBe(2);
+    expect(first.step?.items[0]?.choice).toBe(2);
     await rejects(
-      service.examCommand(session(S3), mine.examId, {
+      service.examCommand(session(S4), mine.examId, {
         revision: mine.revision,
-        event: { type: "answer", index: 0, choice: 3 },
+        event: { type: "answer", index: 0, itemId: SET_ITEMS[0]!, choice: 3 },
       }),
       409,
       "CONFLICT",
     );
-    expect((await service.getExam(session(S3), mine.examId)).item?.choice).toBe(
-      2,
-    );
+    expect(
+      (await service.getExam(session(S4), mine.examId)).step?.items[0]?.choice,
+    ).toBe(2);
     tick(600);
   });
 
   it("M16 끝나기 전의 실전에는 정답표가 없다 — «answers» 도, 문항 번호에 붙은 정답도", async () => {
     at("2026-12-30T01:00:00.000Z");
     let e = await service.startExam(session(S2), SET.setId);
+    e = await service.examCommand(session(S2), e.examId, {
+      revision: e.revision,
+      event: { type: "played", index: 0 },
+    });
     tick(30);
     e = await service.examCommand(session(S2), e.examId, {
       revision: e.revision,
       event: { type: "audioEnded", index: 0 },
     });
     tick(13);
+    // 늦은 «다음»은 이제 받는다(검토 2차 F7) — 늦은 답으로 MOVED_ON 의 새 상태를 받는다
     const moved = (
       await rejects(
         service.examCommand(session(S2), e.examId, {
           revision: e.revision,
-          event: { type: "next", index: 0 },
+          event: {
+            type: "answer",
+            index: 0,
+            itemId: SET_ITEMS[0]!,
+            choice: 1,
+          },
         }),
         409,
         "MOVED_ON",
@@ -419,7 +445,8 @@ describe("1-4 가드 — 그 줄만 막는 입력", () => {
   });
 
   it("M36 문제 단계에는 대본이 없다 — 처음 답하기 전에도 · 다시 듣기에서 돌아온 뒤에도", async () => {
-    at("2026-12-31T05:00:00.000Z");
+    // S3 의 M05 숙제(12-28 ~ 12-30 몫)를 안 했으니 기한 뒤 7일까지는 그 문항의 혼자 연습이 잠긴다 — 그 뒤로
+    at("2027-01-07T05:00:00.000Z");
     const script = SET.items[2]!.sentences.flatMap((x) => [x.en, x.ko]);
     const noScript = (v: unknown) => {
       expect((v as { practice: unknown }).practice).toBeNull();
@@ -429,6 +456,7 @@ describe("1-4 가드 — 그 줄만 막는 입력", () => {
     let v = await service.startRun(session(S3), {
       setId: SET.setId,
       itemId: SET_ITEMS[2]!,
+      dictationForm: "basic",
     });
     tick(30);
     v = await service.runCommand(session(S3), v.runId, {
@@ -467,7 +495,7 @@ describe("1-4 가드 — 그 줄만 막는 입력", () => {
         requestId,
         classIds: [],
         studentIds: [S1, STRANGER],
-        settings: settings(),
+        settings: settings({ startDate: "2026-12-28" }),
       }),
       404,
       "NOT_FOUND",
@@ -483,7 +511,9 @@ describe("1-4 가드 — 그 줄만 막는 입력", () => {
     at("2026-12-28T03:00:00.000Z");
     const made: Record<string, string> = {};
     for (const userId of [TA1, TA2, TB1, AA, AB])
-      made[userId] = (await homework(userId, [S1])).homeworkId;
+      made[userId] = (
+        await homework(userId, [S1], { startDate: "2026-12-28" })
+      ).homeworkId;
     const list = async (userId: string) =>
       (await service.listHomeworks(userId)).map((h) => h.homeworkId).sort();
     const of = (...users: string[]) => users.map((u) => made[u]!).sort();
@@ -564,7 +594,7 @@ describe("§2-6 같은 요청 두 번", () => {
       requestId,
       classIds: [],
       studentIds: [S1, S2],
-      settings: settings(),
+      settings: settings({ startDate: "2027-01-05" }),
     };
     const first = await service.createHomework(TEACHER, input);
     const again = await service.createHomework(TEACHER, input);
@@ -584,6 +614,134 @@ describe("§2-6 같은 요청 두 번", () => {
       { owner: TEACHER, targets: 2 },
       { owner: OTHER, targets: 2 },
     ]);
+  });
+
+  it("같은 열쇠 · 다른 내용이면 409 IDEMPOTENCY_CONFLICT — 숙제가 말없이 둘이 되지 않는다(교사 화면 2차 검토 2S1)", async () => {
+    at("2027-01-05T01:00:00.000Z");
+    const requestId = uuid(892);
+    const input = {
+      requestId,
+      classIds: [],
+      studentIds: [S1, S2],
+      settings: settings({ startDate: "2027-01-05" }),
+    };
+    const first = await service.createHomework(TEACHER, input);
+    // 같은 내용 — 학생 차례 · 겹침 · 기본값을 적었나는 내용이 아니다(처음 것)
+    for (const same of [
+      { ...input, studentIds: [S2, S1, S2] },
+      {
+        ...input,
+        settings: { ...input.settings, relistenAdvance: "manual" as const },
+      },
+      // 요일은 집합이다 — 누른 차례가 달라도 같은 숙제(7차 검토 S23)
+      {
+        ...input,
+        settings: { ...input.settings, weekdays: [7, 6, 5, 4, 3, 2, 1] },
+      },
+    ])
+      expect(await service.createHomework(TEACHER, same)).toEqual(first);
+    // 다른 내용 — 설정 한 칸 · 학생 · 반으로 걸기
+    for (const changed of [
+      { ...input, settings: { ...input.settings, passMark: 80 } },
+      { ...input, settings: { ...input.settings, endDate: "2027-01-30" } },
+      { ...input, studentIds: [S1] },
+      { ...input, classIds: [CLASS], studentIds: [] },
+      // 학생은 그대로 · 반만 더함 — 반 칸 하나로만 갈린다(7차 검토 S24)
+      { ...input, classIds: [CLASS] },
+    ])
+      await rejects(
+        service.createHomework(TEACHER, changed),
+        409,
+        "IDEMPOTENCY_CONFLICT",
+      );
+    // 이튿날(시작일이 지난날이 된 뒤)의 다시 보내기도 같다 — 같은 내용이면 처음 것 · 다르면 409
+    at("2027-01-06T01:00:00.000Z");
+    expect(await service.createHomework(TEACHER, input)).toEqual(first);
+    await rejects(
+      service.createHomework(TEACHER, {
+        ...input,
+        settings: { ...input.settings, passMark: 80 },
+      }),
+      409,
+      "IDEMPOTENCY_CONFLICT",
+    );
+    // 다른 교사의 같은 열쇠는 그 교사의 것 — 내용이 달라도 409 가 아니다
+    expect(
+      (
+        await service.createHomework(OTHER, {
+          ...input,
+          settings: {
+            ...input.settings,
+            startDate: "2027-01-06",
+            passMark: 80,
+          },
+        })
+      ).homeworkId,
+    ).not.toBe(first.homeworkId);
+    const rows = await pg.query<{ n: number }>(
+      `SELECT count(*)::int AS n FROM english_listening_practice_homework WHERE request_id = $1 AND owner_id = $2`,
+      [requestId, TEACHER],
+    );
+    expect(rows.rows).toEqual([{ n: 1 }]);
+  });
+
+  it("내용 지문은 집합 칸의 차례 · uuid 대소문자를 내용으로 세지 않는다 — 반 칸만 달라도 갈린다(7차 검토 S23 · S24)", () => {
+    // 시험 uuid 는 숫자뿐이라 대소문자가 안 갈린다 — 글자 든 id 둘
+    const HEX_CLASS = "0000000a-0000-4000-8000-00000000abcd";
+    const HEX_STUDENT = "0000000b-0000-4000-8000-00000000cdef";
+    const base = {
+      classIds: [HEX_CLASS],
+      studentIds: [S1, HEX_STUDENT],
+      settings: {
+        ...settings(),
+        weekdays: [1, 3, 5],
+        start: {
+          mode: "type" as const,
+          type: "purpose" as const,
+          grades: ["middle3" as const, "high1" as const],
+        },
+      },
+    };
+    const digest = homeworkRequestDigest(
+      base as Parameters<typeof homeworkRequestDigest>[0],
+    );
+    for (const same of [
+      { ...base, settings: { ...base.settings, weekdays: [5, 3, 1] } },
+      {
+        ...base,
+        settings: {
+          ...base.settings,
+          start: { ...base.settings.start, grades: ["high1", "middle3"] },
+        },
+      },
+      {
+        ...base,
+        classIds: [HEX_CLASS.toUpperCase()],
+        studentIds: [HEX_STUDENT.toUpperCase(), S1],
+      },
+    ])
+      expect(
+        homeworkRequestDigest(
+          same as Parameters<typeof homeworkRequestDigest>[0],
+        ),
+      ).toBe(digest);
+    for (const changed of [
+      { ...base, classIds: [] },
+      { ...base, studentIds: [S1] },
+      { ...base, settings: { ...base.settings, weekdays: [1, 3] } },
+      {
+        ...base,
+        settings: {
+          ...base.settings,
+          start: { ...base.settings.start, grades: ["middle3"] },
+        },
+      },
+    ])
+      expect(
+        homeworkRequestDigest(
+          changed as Parameters<typeof homeworkRequestDigest>[0],
+        ),
+      ).not.toBe(digest);
   });
 
   it("실전 시작 둘이 함께 오면 둘째는 유일 색인에 걸린다 — 409 가 아니라 먼저 선 판을 돌려준다", async () => {

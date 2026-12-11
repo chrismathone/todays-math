@@ -15,6 +15,7 @@ import {
   ontologyOperationRoute,
   ontologyPublisherRoute,
 } from "./math-ontology/access/readPolicy";
+import { compileRoutePattern } from "./routeAccess";
 
 /** 오늘 영어 «문제 추출»의 API 셋 — ② 쪽 잘라내기 · ③ 읽기 · ③ 해설 */
 export const isEnglishExtractApiPath = (path: string) =>
@@ -51,6 +52,61 @@ function srsFadingTeacherPath(path: string) {
     /^\/api\/students\/[^/]+\/math-srs\/fading$/.test(path)
   );
 }
+
+/** 듣기평가 연습(D-166) 교사 API 의 뿌리 */
+export const LISTENING_PRACTICE_TEACHER_BASE =
+  "/api/english/listening/practice";
+/**
+ * 듣기평가 연습 교사 경로 — 숙제 · 검사표 · 학생 리포트(A4) · 학생 회차 리포트. 영어듣기 메뉴가 켜진 계정에만 연다.
+ * 🔴 이 뿌리 아래는 **이 표만** 본다(없으면 닫힘). 라우터는 `practice/http.ts` 의 `PRACTICE_TEACHER_ROUTES` 로 나눈다 —
+ * 둘은 `listeningPracticeRouteAccess.test.ts` 가 짝짓는다(교사 라우트 파일을 파일 시스템에서 세어 라우터 표를 펴고 이 관문에
+ * 묻고 · 이 표의 줄이 라우터 표에 다 있는지 본다). 경로를 더하거나 바꾸면 두 표를 같이 고친다.
+ * 방법은 라우터가 받는 그대로다(읽기에 HEAD 를 따로 열지 않는다 — 라우터가 HEAD 를 404 로 돌린다). 다른 라우트 파일이 받는
+ * 경로(미리 듣기 · 신호 읽기 — 합칠 때)도 이 표에 쓴다 — 그 파일이 HEAD 를 내보내면 HEAD 줄도.
+ */
+export const LISTENING_PRACTICE_TEACHER_RULES: readonly {
+  method: "GET" | "HEAD" | "POST" | "PUT";
+  /**
+   * 뿌리 뒤의 경로 — `{id}` · `{date}` 는 빈칸이 아닌 한 조각(값은 라우터가 거른다 — uuid · 학원 날짜) · 끝의 `/**` 는 그 아래 전부
+   * (`compileRoutePattern` 과 같은 문법 — `{date}` 는 `{id}` 로 바꿔 컴파일한다)
+   */
+  path: string;
+}[] = [
+  { method: "GET", path: "homeworks" },
+  { method: "POST", path: "homeworks" },
+  { method: "GET", path: "homeworks/{id}" },
+  { method: "POST", path: "homeworks/{id}/cancel" },
+  { method: "GET", path: "homeworks/{id}/students/{id}/days/{date}" },
+  { method: "PUT", path: "students/{id}/report-note" },
+  { method: "GET", path: "homeworks/{id}/plan" },
+  { method: "GET", path: "homeworks/{id}/check" },
+  { method: "GET", path: "students/{id}/report" },
+  { method: "GET", path: "students/{id}/sets/{id}/report" },
+  // 교사 미리 듣기(«회차» 탭) — 세트 목록 · 세트(대본) · 회차 음원 · 그림. 읽기만(`preview/[...path]` 가 GET · HEAD 를 받는다)
+  ...(["GET", "HEAD"] as const).flatMap((method) =>
+    [
+      "preview/sets",
+      "preview/sets/{id}",
+      "preview/sets/{id}/audio/{id}",
+      "preview/sets/{id}/images/**",
+    ].map((path) => ({ method, path })),
+  ),
+  // 학습 신호 지표(listen-signals) — 학생 기간 · 학생 한 회차 · 반. 읽기만 · 🔴 교사만(학생 화면에는 없다 — 원장님 2026-12-11)
+  { method: "GET", path: "students/{id}/signals" },
+  { method: "GET", path: "students/{id}/sets/{id}/signals" },
+  { method: "GET", path: "classes/{id}/signals" },
+];
+const LISTENING_PRACTICE_TEACHER_COMPILED =
+  LISTENING_PRACTICE_TEACHER_RULES.map((rule) => ({
+    method: rule.method,
+    re: compileRoutePattern(
+      `${LISTENING_PRACTICE_TEACHER_BASE}/${rule.path.replaceAll("{date}", "{id}")}`,
+    ),
+  }));
+const listeningPracticeTeacherRule = (method: string, path: string) =>
+  LISTENING_PRACTICE_TEACHER_COMPILED.some(
+    (rule) => rule.method === method && rule.re.test(path),
+  );
 
 /** 공통 목록 읽기와 각 메뉴의 전용 쓰기를 구분한다. 알 수 없는 영어 경로는 거절한다. */
 export function englishRouteAllowed(
@@ -129,27 +185,9 @@ export function englishRouteAllowed(
     )
   )
     return listening && method === "POST";
-  // 듣기평가 연습(D-166) — 숙제 · 검사표 · 학생 회차 리포트. 영어듣기 메뉴와 같은 판정
-  if (path === "/api/english/listening/practice/homeworks")
-    return listening && (read || method === "POST");
-  if (/^\/api\/english\/listening\/practice\/homeworks\/[^/]+$/.test(path))
-    return listening && read;
-  if (
-    /^\/api\/english\/listening\/practice\/homeworks\/[^/]+\/(plan|check)$/.test(
-      path,
-    )
-  )
-    return listening && read;
-  if (
-    /^\/api\/english\/listening\/practice\/homeworks\/[^/]+\/cancel$/.test(path)
-  )
-    return listening && method === "POST";
-  if (
-    /^\/api\/english\/listening\/practice\/students\/[^/]+\/sets\/[^/]+\/report$/.test(
-      path,
-    )
-  )
-    return listening && read;
+  // 듣기평가 연습(D-166) — 이 뿌리 아래는 표 하나(`LISTENING_PRACTICE_TEACHER_RULES`)만 본다 · 영어듣기 메뉴
+  if (under(path, LISTENING_PRACTICE_TEACHER_BASE))
+    return listening && listeningPracticeTeacherRule(method, path);
   if (/^\/english\/sets\/[^/]+\/print$/.test(path)) return read && library;
   if (path === "/api/english/generate") return method === "POST" && maker;
   if (path === "/api/english/exams")
