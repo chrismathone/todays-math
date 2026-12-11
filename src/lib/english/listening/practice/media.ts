@@ -24,7 +24,9 @@
  * 교사 듣기 판정)가 보이는 세트의 목록 · 세트(문항 · 대본 · 해석 · 정답) · 회차 음원(범위 요청) · 그림을 읽는다. 실전 제한은 없다.
  * 원본은 학생과 같이 서버 스위치 뒤에 있다(꺼져 있으면 없는 세트).
  * 오류는 `PracticeError`(본문은 다른 연습 API 와 같은 꼴). 성공 응답은 `private, no-store`(그림은 지문 ETag 로 다시 확인).
+ * 그림은 판 문서의 지문 · 매체 지도의 지문 · 바이트가 하나일 때만 낸다(4차 4S3 — `imageResponse`).
  */
+import { createHash } from "node:crypto";
 import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
 import { practiceId } from "@/contracts/listeningPracticeHttp.contract";
 import type { StudentSession } from "@/contracts/studentAccount.contract";
@@ -32,7 +34,7 @@ import { summarizeSet } from "./catalog";
 import type { CatalogSetSummary } from "./homework";
 import { decideListeningRange } from "../media/range";
 import { settleExam } from "./exam";
-import { practiceItemImageKeys } from "./mediaMap";
+import { practiceImageSha256s, practiceItemImageKeys } from "./mediaMap";
 import type { StoredPracticeSet } from "./setStore";
 import {
   findExam,
@@ -210,7 +212,12 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
     );
   }
 
-  /** 세트의 그림 한 장 — 지문 ETag · `private, no-cache` */
+  /**
+   * 세트의 그림 한 장 — 지문 ETag · `private, no-cache`.
+   * 🔴 판 문서의 지문(다시 판정이 믿는 그림)과 다르면 내주지 않는다(세트 저장소 4차 4S3): 판 문서 ↔ 매체 지도는 304 전에(글자 견주기),
+   * 바이트 ↔ 지문은 읽은 뒤에 sha256 을 잰다(중앙값 16KB 그림에 약 8µs · 가장 큰 377KB 에 약 0.15ms — `store.md` §17).
+   * 어긋나면 404 와 서버 기록 한 줄.
+   */
   async function imageResponse(
     stored: StoredPracticeSet,
     key: string,
@@ -218,6 +225,16 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
   ) {
     const image = stored.media.images[key];
     if (!image) throw practiceNotFound();
+    const withheld = (why: string) => {
+      console.error(
+        `[listening-practice] 그림을 내주지 않습니다(${why}) — 세트 ${stored.set.setId} 판 ${stored.version} 열쇠 ${key}`,
+      );
+      return practiceNotFound();
+    };
+    if (
+      practiceImageSha256s(stored.set, key).some((sha) => sha !== image.sha256)
+    )
+      throw withheld("판 문서의 지문이 매체 지도와 다름");
     const etag = `"${image.sha256}"`;
     const headers = {
       "Cache-Control": "private, no-cache",
@@ -228,8 +245,12 @@ export function createPracticeMedia(deps: PracticeMediaDeps) {
     if (request.ifNoneMatch === etag)
       return new Response(null, { status: 304, headers });
     const found = await deps.readImage(image.sha256);
-    if (!found || found.bytes.byteLength !== image.bytes)
-      throw practiceNotFound();
+    if (!found) throw withheld("그림 바이트 없음");
+    if (
+      found.bytes.byteLength !== image.bytes ||
+      createHash("sha256").update(found.bytes).digest("hex") !== image.sha256
+    )
+      throw withheld("바이트가 지문과 다름");
     return new Response(
       request.method === "HEAD" ? null : new Uint8Array(found.bytes),
       {

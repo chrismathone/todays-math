@@ -24,6 +24,7 @@ import {
   putPracticeImage,
   putPracticeSetVersion,
   readPracticeImage,
+  readPracticeItemIdOwners,
 } from "@/lib/english/listening/practice/setStore";
 import {
   PracticeUnavailableError,
@@ -204,6 +205,152 @@ describe("세트 저장소 — 판", () => {
     expect(
       (await pg.query(`SELECT 1 FROM english_listening_practice_set`)).rows,
     ).toHaveLength(0);
+  });
+
+  it("판 문서의 그림 지문이 매체 지도의 지문과 다르면 쓰지도 읽지도 않는다 — 겹친 열쇠의 뒤 자리까지(세트 저장소 4차 4S3)", async () => {
+    const { pg, db } = await bench();
+    const s = stored();
+    const stamp = <T extends { key: string }>(ref: T, sha?: string) => ({
+      ...ref,
+      sha256: sha ?? s.media.images[ref.key]!.sha256,
+    });
+    const stamped = (
+      edit: (
+        item: ListeningPracticeSet["items"][number],
+        i: number,
+      ) => ListeningPracticeSet["items"][number] = (item) => item,
+    ) => ({
+      ...s,
+      set: {
+        ...s.set,
+        items: s.set.items.map((item, i) =>
+          edit(
+            {
+              ...item,
+              ...(item.stemImage ? { stemImage: stamp(item.stemImage) } : {}),
+              choices: item.choices.map((c) =>
+                c.kind === "image" ? { ...c, image: stamp(c.image) } : c,
+              ),
+            },
+            i,
+          ),
+        ),
+      },
+    });
+    const wrong = "e".repeat(64);
+    // 뒤 문항의 넷째 그림 보기만 지문이 다르다
+    await rejects(
+      put(
+        db,
+        stamped((item, i) =>
+          i === 2
+            ? {
+                ...item,
+                choices: item.choices.map((c, n) =>
+                  n === 3 && c.kind === "image"
+                    ? { ...c, image: { ...c.image, sha256: wrong } }
+                    : c,
+                ),
+              }
+            : item,
+        ),
+      ),
+      400,
+      "VALIDATION_ERROR",
+    );
+    // 같은 열쇠가 두 번 — 앞 자리는 맞고 뒤 자리(2번 발문 그림)만 다르다
+    const first = s.set.items[0]!.stemImage!;
+    await rejects(
+      put(
+        db,
+        stamped((item, i) =>
+          i === 1 ? { ...item, stemImage: stamp(first, wrong) } : item,
+        ),
+      ),
+      400,
+      "VALIDATION_ERROR",
+    );
+    // 지문이 맞으면(또는 없으면 — 지문을 채우기 전에 실린 판) 쓰고 읽힌다
+    await put(db, stamped());
+    const catalog = () =>
+      createStoredPracticeCatalog(db, { includeOriginals: () => false });
+    expect(
+      (await catalog().current(s.set.setId))!.set.items[2]!.choices[3],
+    ).toMatchObject({
+      image: { sha256: expect.stringMatching(/^[0-9a-f]{64}$/) },
+    });
+    // 표를 손으로 고쳐 갈라 놓으면 읽지 않는다
+    await pg.query(
+      `UPDATE english_listening_practice_set_version
+       SET document = jsonb_set(document, '{items,2,choices,3,image,sha256}', to_jsonb($1::text))`,
+      [wrong],
+    );
+    await rejects(catalog().get(s.set.setId), 500, "SET_CORRUPT");
+  });
+
+  it("문항 id 가 다른 세트의 판(옛 판 포함)과 겹치면 409 ITEM_ID_COLLISION — 같은 세트의 새 판은 된다(연습 서버 6차 S22)", async () => {
+    const { pg, db } = await bench();
+    const s = stored();
+    await put(db, s);
+    expect(
+      (
+        await put(db, {
+          ...s,
+          set: {
+            ...s.set,
+            items: s.set.items.map((item, i) =>
+              i === 0 ? { ...item, stemKo: "고친 지어낸 발문" } : item,
+            ),
+          },
+          contentSha256: "f".repeat(64),
+        })
+      ).version,
+    ).toBe(2);
+    const other = stored({ round: 1 });
+    expect(other.set.setId).not.toBe(s.set.setId);
+    const taken = {
+      ...other,
+      set: {
+        ...other.set,
+        items: other.set.items.map((item, i) =>
+          i === 1 ? { ...item, itemId: s.set.items[1]!.itemId } : item,
+        ),
+      },
+    };
+    taken.media = {
+      ...taken.media,
+      clips: Object.fromEntries(
+        taken.set.items.map((item, n) => [
+          item.itemId,
+          Object.values(other.media.clips)[n]!,
+        ]),
+      ),
+    };
+    await rejects(put(db, taken), 409, "ITEM_ID_COLLISION");
+    expect(
+      (
+        await pg.query(
+          `SELECT 1 FROM english_listening_practice_set WHERE id = $1::uuid`,
+          [other.set.setId],
+        )
+      ).rows,
+    ).toHaveLength(0);
+    expect(
+      await readPracticeItemIdOwners(
+        db,
+        other.set.setId,
+        taken.set.items.map((i) => i.itemId),
+      ),
+    ).toEqual(new Map([[s.set.items[1]!.itemId, s.set.setId]]));
+    // 제 세트의 id 는 «겹침»이 아니다
+    expect(
+      await readPracticeItemIdOwners(
+        db,
+        s.set.setId,
+        s.set.items.map((i) => i.itemId),
+      ),
+    ).toEqual(new Map());
+    expect((await put(db, other)).outcome).toBe("created");
   });
 
   it("지금 판 FK 는 거래 끝에 잰다 — 판 없는 세트 줄은 남지 않는다", async () => {

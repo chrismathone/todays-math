@@ -24,6 +24,9 @@
  * 🔴 세트 안의 uuid(세트 · 문항 · 음원 자리표 …)는 소문자만 받는다(`ID_CASE` — 3차 3S2: 학생 요청 · DB 는 소문자 한 꼴로 견준다).
  * 🔴 싣는 세트의 그림 참조마다 그림 바이트의 `sha256` 을 채운다(3차 3F1 — 다시 판정이 같은 열쇠의 다른 그림을 가린다). set.json 이
  *    적어 온 값이 그림 바이트와 다르면 거절(`IMAGE_SHA256`).
+ * 🔴 문항 id 가 다른 세트(옛 판까지)와 겹치면 거절한다(`ITEM_ID_COLLISION` — 연습 서버 6차 S22: 연습 서버는 문항 id 를 세트를 넘어
+ *    열쇠로 쓴다). 폴더만 보는 계획은 DB 를 모르므로, CLI 가 계획 뒤에 DB 의 실린 판(`--against-db` · `--apply`)과 같은 실행의 앞
+ *    폴더로 잰다(`checkPracticeItemIdCollisions`). 판을 넣는 거래(`putPracticeSetVersion`)도 같은 것을 409 로 막는다.
  * 🔴 가변 비트율(VBR) 음원은 거절한다(`AUDIO_VBR` — Xing · VBRI 머리 또는 소리 프레임 비트율이 둘 이상, LAME `Info` 머리 CBR 은 통과):
  *    혼자 연습은 회차 음원 안을 `currentTime` 으로 옮겨 트는데 VBR 이면 Safari 등에서 문장 경계가 어긋난다(store.md §15).
  * 🔴 같은 폴더를 두 번 돌려도 하나다 — 내용 지문이 지금 판과 같으면 아무것도 쓰지 않고, 음원 자산 ID 는 운반 세트 · 원본 음원
@@ -63,11 +66,12 @@ import {
   practiceStoreUuid,
   putPracticeImage,
   putPracticeSetVersion,
+  readPracticeItemIdOwners,
   readPracticeSetState,
   type PracticeSetPutOutcome,
   type PracticeSetState,
 } from "./setStore";
-import type { PracticeDatabase } from "./store";
+import type { PracticeDatabase, PracticeSql } from "./store";
 
 /** 기존 듣기 음원의 원본 상한(64MB) — 32MB 를 넘으면 운영 자리가 기존 신뢰 등록 길처럼 1MB 조각으로 올린다(`setImport.server.ts`) */
 export const PRACTICE_AUDIO_MAX_BYTES = MAX_ORIGINAL_BYTES;
@@ -565,6 +569,41 @@ export async function planPracticeSetFolder(input: {
       clipRule: PRACTICE_CLIP_RULE,
     });
   return plan;
+}
+
+/**
+ * 문항 id 가 다른 세트와 겹치면 계획에 거절(`ITEM_ID_COLLISION`)을 더한다(연습 서버 6차 S22). 겹침의 상대는 같은 실행에서 앞서 계획한
+ * 폴더(`planned` — 문항 id → 세트 id · 이 계획의 id 를 여기에 더한다 · 거절된 폴더도 — 고쳐 실을 때 어차피 겹친다)와, `db` 가 있으면
+ * DB 의 실린 판 전부(옛 판까지 — `readPracticeItemIdOwners`). 같은 세트의 id 는 겹침이 아니다. CLI 가 폴더마다 계획 뒤에 부른다.
+ */
+export async function checkPracticeItemIdCollisions(
+  plan: PracticeImportPlan,
+  context: { planned: Map<string, string>; db: PracticeSql | null },
+) {
+  const set = plan.set;
+  if (!set) return;
+  const itemIds = set.items.map((item) => item.itemId);
+  const taken = new Map(context.planned);
+  if (context.db)
+    for (const [itemId, owner] of await readPracticeItemIdOwners(
+      context.db,
+      set.setId,
+      itemIds,
+    ))
+      taken.set(itemId, owner);
+  const hits = set.items.flatMap((item) => {
+    const owner = taken.get(item.itemId);
+    return owner !== undefined && owner !== set.setId
+      ? [`${item.number}번(세트 ${owner})`]
+      : [];
+  });
+  if (hits.length)
+    plan.refusals.push({
+      code: "ITEM_ID_COLLISION",
+      message: `문항 id 가 다른 세트와 겹칩니다: ${hits.slice(0, 5).join(", ")}${hits.length > 5 ? ` 외 ${hits.length - 5}` : ""}`,
+    });
+  for (const itemId of itemIds)
+    if (!context.planned.has(itemId)) context.planned.set(itemId, set.setId);
 }
 
 const UUID_SHAPE =

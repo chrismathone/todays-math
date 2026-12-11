@@ -23,14 +23,17 @@ import {
   writeOriginalFolder,
   writeVariantFolder,
 } from "../helpers/listeningPracticeSetFolder";
+import type { ListeningPracticeItem } from "@/contracts/listeningPractice.contract";
 import {
   applyPracticeImportPlan,
   describePracticeImportPlan,
   planPracticeSetFolder,
   practiceAudioAssetId,
+  checkPracticeItemIdCollisions,
 } from "@/lib/english/listening/practice/setImport";
 import {
   createStoredPracticeCatalog,
+  readPracticeItemIdOwners,
   readPracticeSetState,
 } from "@/lib/english/listening/practice/setStore";
 import { decodeMp3, parseMp3 } from "@/lib/english/listening/media/mp3";
@@ -370,6 +373,150 @@ describe("계획 — 아무것도 쓰지 않는다", () => {
     expect(codes(upperSet)).toEqual(["ID_CASE"]);
     expect(upperSet.refusals[0]!.message).toContain("setId");
     expect(upperSet.refusals[0]!.message).toContain("items.0.audio.assetId");
+  });
+
+  it("대문자 uuid 가 뒤 문항(그림 보기 문항)에만 있어도 거절 — 배열의 첫 자리만 보지 않는다(세트 저장소 4차 4S4)", async () => {
+    // 3번(배열 자리 2)이 그림 보기 다섯의 문항이다. 그림 참조에는 uuid 칸이 없다(열쇠 · 크기 · 설명 · 지문 — 열쇠는 .png · .webp 로
+    // 끝나 uuid 꼴이 될 수 없다) — 그래서 그 문항의 id 와, 보기 그림 뒤에 놓인 음원 자리표로 묻는다.
+    const planOf = (
+      edit: (item: ListeningPracticeItem) => ListeningPracticeItem,
+    ) =>
+      planPracticeSetFolder({
+        folder: writeVariantFolder(root, "low", {
+          edit: (set) => ({
+            ...set,
+            items: set.items.map((item, i) => (i === 2 ? edit(item) : item)),
+          }),
+        }).folder,
+        nationalImport: false,
+      });
+    const upperItem = await planOf((item) => ({
+      ...item,
+      itemId: item.itemId.toUpperCase(),
+    }));
+    expect(upperItem.set!.items[2]!.choices.map((c) => c.kind)).toEqual(
+      Array(5).fill("image"),
+    );
+    expect(codes(upperItem)).toEqual(["ID_CASE"]);
+    expect(upperItem.refusals[0]!.message).toContain("items.2.itemId");
+    expect(upperItem.refusals[0]!.message).not.toContain("items.0");
+    const upperAudio = await planOf((item) => ({
+      ...item,
+      audio: { ...item.audio, assetId: item.audio.assetId.toUpperCase() },
+    }));
+    expect(codes(upperAudio)).toContain("ID_CASE");
+    expect(
+      upperAudio.refusals.find((r) => r.code === "ID_CASE")!.message,
+    ).toContain("items.2.audio.assetId");
+  });
+
+  it("문항 id 가 이미 실린 다른 세트(옛 판 포함)와 겹치면 ITEM_ID_COLLISION — 같은 세트의 옛 판은 빼고(연습 서버 6차 S22)", async () => {
+    // 연습 서버는 문항 id 를 세트를 넘어 열쇠로 쓴다. 겹침은 DB 의 실린 판 전부(`readPracticeItemIdOwners`)와 같은 실행의 앞 폴더로 잰다
+    const { db } = await practiceSetPglite({
+      users: [uuid(1)],
+      branches: [],
+      classes: [],
+      students: [],
+    });
+    const audio = memoryPracticeAudio();
+    const load = async (folder: string) =>
+      applyPracticeImportPlan(
+        await planPracticeSetFolder({ folder, nationalImport: false }),
+        { ownerId: uuid(1) },
+        { db, audio: audio.audio },
+      );
+    const low = writeVariantFolder(root, "low");
+    await load(low.folder);
+    const lowIds = low.set.items.map((i) => i.itemId);
+    // 같은 세트의 새 판(발문만 고침) — 제 옛 판과는 겹쳐도 된다
+    const lowAgain = writeVariantFolder(root, "low", {
+      edit: (set) => ({
+        ...set,
+        items: set.items.map((item, i) =>
+          i === 0 ? { ...item, stemKo: "고친 지어낸 발문" } : item,
+        ),
+      }),
+    });
+    const again = await planPracticeSetFolder({
+      folder: lowAgain.folder,
+      nationalImport: false,
+    });
+    await checkPracticeItemIdCollisions(again, { planned: new Map(), db });
+    expect(again.refusals).toEqual([]);
+    expect((await load(lowAgain.folder)).version).toBe(2);
+    // 다른 세트(mid)가 low 의 셋째 문항 id 를 쓴다 → 계획에서 거절 · 저장소도 막는다
+    const mid = writeVariantFolder(root, "mid", {
+      edit: (set) => ({
+        ...set,
+        items: set.items.map((item, i) =>
+          i === 2 ? { ...item, itemId: lowIds[2]! } : item,
+        ),
+      }),
+    });
+    const plan = await planPracticeSetFolder({
+      folder: mid.folder,
+      nationalImport: false,
+    });
+    expect(plan.refusals).toEqual([]);
+    const owners = await readPracticeItemIdOwners(
+      db,
+      plan.set!.setId,
+      plan.set!.items.map((i) => i.itemId),
+    );
+    expect([...owners]).toEqual([[lowIds[2], low.set.setId]]);
+    const planned = new Map<string, string>();
+    await checkPracticeItemIdCollisions(plan, { planned, db });
+    expect(codes(plan)).toEqual(["ITEM_ID_COLLISION"]);
+    // 계획한 폴더의 id 는 같은 실행의 다음 폴더를 위해 적힌다(거절된 폴더도)
+    expect(planned.get(plan.set!.items[0]!.itemId)).toBe(plan.set!.setId);
+    // DB 를 안 읽으면(계획만) DB 의 실린 판과는 견주지 못한다 — 같은 실행의 앞 폴더와만
+    const offline = await planPracticeSetFolder({
+      folder: mid.folder,
+      nationalImport: false,
+    });
+    await checkPracticeItemIdCollisions(offline, {
+      planned: new Map(),
+      db: null,
+    });
+    expect(offline.refusals).toEqual([]);
+    expect(plan.refusals[0]!.message).toContain("3번");
+    expect(plan.refusals[0]!.message).toContain(low.set.setId);
+    expect(
+      describePracticeImportPlan(plan).some((line) =>
+        line.includes("ITEM_ID_COLLISION"),
+      ),
+    ).toBe(true);
+    const unchecked = await planPracticeSetFolder({
+      folder: mid.folder,
+      nationalImport: false,
+    });
+    await expect(load(mid.folder)).rejects.toMatchObject({
+      status: 409,
+      code: "ITEM_ID_COLLISION",
+    });
+    expect(unchecked.set!.setId).not.toBe(low.set.setId);
+    expect(await readPracticeSetState(db, unchecked.set!.setId)).toBeNull();
+    // 옛 판에만 있던 id 도 겹침이다 — low 3판이 첫 문항 id 를 바꿔도 1 · 2판의 id 는 남는다
+    const lowThird = writeVariantFolder(root, "low", {
+      edit: (set) => ({
+        ...set,
+        items: set.items.map((item, i) =>
+          i === 0 ? { ...item, itemId: uuid(901) } : item,
+        ),
+      }),
+    });
+    expect((await load(lowThird.folder)).version).toBe(3);
+    const high = writeVariantFolder(root, "high", {
+      edit: (set) => ({
+        ...set,
+        items: set.items.map((item, i) =>
+          i === 0 ? { ...item, itemId: lowIds[0]! } : item,
+        ),
+      }),
+    });
+    await expect(load(high.folder)).rejects.toMatchObject({
+      code: "ITEM_ID_COLLISION",
+    });
   });
 
   it("files 만 있는 표지(옛 칸 setSha256 없음)에서도 set.json 만 바꾸면 낡은 표지(세트 저장소 3차 3S3)", async () => {
