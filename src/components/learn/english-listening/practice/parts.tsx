@@ -157,9 +157,10 @@ export function Choices({
             ) : (
               <>
                 <span className="sr-only">{CIRCLED[i]}</span>
-                {isNumberOnly(choice.text) ? null : (
-                  <span className={s.choiceText}>{choice.text}</span>
-                )}
+                <span className={s.choiceText}>
+                  {isNumberOnly(choice.text) ? null : choice.text}
+                  <span className={s.textCheck} aria-hidden="true" />
+                </span>
               </>
             )}
           </label>

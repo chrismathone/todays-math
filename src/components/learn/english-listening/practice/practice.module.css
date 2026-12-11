@@ -492,7 +492,7 @@ label.opt:has(input:enabled) {
 .choice {
   position: relative;
   display: grid;
-  grid-template-columns: 26px minmax(0, 1fr) 16px;
+  grid-template-columns: 26px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   min-height: 52px;
@@ -541,15 +541,9 @@ label.choice:has(input:enabled) {
   background: var(--lp-choice-mark);
   color: var(--lp-choice-mark-ink);
 }
-.choice:has(input:checked)::after {
-  content: "";
-  grid-area: 1 / 3;
-  justify-self: center;
-  width: 7px;
-  height: 12px;
-  border: solid var(--lp-choice-mark);
-  border-width: 0 2px 2px 0;
-  transform: translateY(-2px) rotate(45deg);
+.choice:has(input:checked) .textCheck::after {
+  content: "\00a0\2713";
+  color: var(--lp-choice-mark);
 }
 @media (forced-colors: active) {
   .choice:has(input:checked) .cn {
@@ -570,20 +564,37 @@ label.choice:has(input:enabled) {
   }
 }
 .pictureChoice {
-  grid-template-columns: 26px minmax(0, 1fr);
   align-items: start;
   gap: 6px;
 }
 .pictureChoice:has(input:checked)::after {
-  grid-column: 1;
+  content: "";
+  grid-area: 1 / 1;
   align-self: start;
+  justify-self: center;
   margin-top: 32px;
+  width: 7px;
+  height: 12px;
+  border: solid var(--lp-choice-mark);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
 }
 .pic {
   display: block;
   width: 100%;
   height: auto;
+  max-height: 120px;
+  aspect-ratio: 1.12;
+  object-fit: contain;
   mix-blend-mode: multiply;
+}
+.choices:not(.pics) .pic {
+  max-width: 195px;
+}
+@media (min-width: 768px) {
+  .pic {
+    max-height: 174px;
+  }
 }
 
 /* 틀렸을 때 */
