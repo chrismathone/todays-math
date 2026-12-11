@@ -269,21 +269,23 @@ button.tile:not(:disabled):hover {
   container-type: size;
 }
 .tileName {
-  min-width: 0;
-  max-width: 100%;
-  font-size: clamp(9px, min(27cqi, 29cqb), 15px);
+  inline-size: 100%;
+  font-size: clamp(
+    8px,
+    min(27cqi, 29cqb, 100cqi / var(--tile-word-width)),
+    15px
+  );
   font-weight: 750;
   line-height: 1.12;
   word-break: keep-all;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
   text-wrap: balance;
 }
-@container (max-width: 48px) {
-  .tileName[data-long-name] {
-    font-size: max(9px, 22cqi);
-    word-break: normal;
-    word-spacing: -0.08em;
-  }
+.tileWord {
+  /* The whole word moves to the next line unless it exceeds a full line at the font floor. */
+  display: inline-block;
+  max-inline-size: 100%;
+  word-break: break-all;
 }
 .legend {
   display: flex;

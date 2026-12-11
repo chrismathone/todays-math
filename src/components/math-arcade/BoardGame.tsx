@@ -1,7 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import type { JourneyTheme } from "@/lib/math-explorers/journeyThemes";
+import { plainMathToTex } from "@/lib/math-explorers/plainMath";
 import { streakWindowMs } from "@/lib/math-arcade/streak";
 import {
   boardAnswer,
@@ -44,6 +51,37 @@ type BoardMotion = {
   index: number;
   phase: "erase" | "fall";
 };
+
+function BoardTileName({ name }: { name: string }) {
+  const words = name.trim().split(/\s+/);
+  // Pretendard's Hangul syllables advance about 0.87em at this weight.
+  const longestWordWidth = Math.max(
+    1,
+    ...words.map((word) => word.length * 0.87),
+  );
+
+  return (
+    <span className={g.tileFace}>
+      <span
+        className={g.tileName}
+        style={{ "--tile-word-width": longestWordWidth } as CSSProperties}
+      >
+        {words.map((word, index) => (
+          <Fragment key={index}>
+            {index > 0 ? " " : null}
+            <span className={g.tileWord}>
+              {plainMathToTex(word).includes("$") ? (
+                <FadingMath text={word} />
+              ) : (
+                word
+              )}
+            </span>
+          </Fragment>
+        ))}
+      </span>
+    </span>
+  );
+}
 
 export function BoardGame({
   cards,
@@ -254,16 +292,7 @@ export function BoardGame({
                     ) : null}
                   </span>
                 );
-                const name = (
-                  <span className={g.tileFace}>
-                    <span
-                      className={g.tileName}
-                      data-long-name={cell.card.name.length >= 14 || undefined}
-                    >
-                      <FadingMath text={cell.card.name} />
-                    </span>
-                  </span>
-                );
+                const name = <BoardTileName name={cell.card.name} />;
                 const canOpen = canPlay && cell.state !== "flipped";
                 return (
                   <li
