@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { GuideId } from "@/contracts/mathSrsGuide.contract";
 import type { JourneyTheme } from "@/lib/math-explorers/journeyThemes";
 import { ARCADE_GAMES, type ArcadeSummary } from "@/lib/math-arcade/types";
+import type { CrushSummary } from "@/lib/math-arcade/crush";
 import type { ArcadeSaveResult } from "@/lib/math-arcade/records";
 import { FadingMath } from "@/components/fading/FadingMath";
 import { useLearningMotion } from "@/components/math-srs/LearningMotion";
@@ -13,6 +14,8 @@ import {
   ArcadeSubHeader,
   Icon,
   boardStyle,
+  crushBlockText,
+  crushEndText,
   scoreText,
   streakUnit,
   type BandCell,
@@ -25,6 +28,128 @@ export function durationText(ms: number) {
   const min = Math.floor(total / 60);
   const sec = total % 60;
   return min > 0 ? `${min}분 ${String(sec).padStart(2, "0")}초` : `${sec}초`;
+}
+
+type EndHeader = {
+  theme: JourneyTheme;
+  guide: GuideId | null;
+  crumb: string;
+  onLobby: () => void;
+};
+
+function EndHero({
+  theme,
+  guide,
+  crumb,
+  onLobby,
+  title,
+  children,
+}: EndHeader & {
+  title: string;
+  children: ReactNode;
+}) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
+  const rider = theme.boardImage ? (theme.riderImages?.left ?? null) : null;
+  return (
+    <>
+      <ArcadeSubHeader back="오락실" onBack={onLobby} crumb={crumb} />
+      <div className={`${s.scene} ${s.endScene}`} style={boardStyle(theme)}>
+        <h2 ref={heading} tabIndex={-1} className={s.endTitle}>
+          한 판 끝
+        </h2>
+        <div className={s.result}>
+          <div className={s.trophy} aria-hidden="true" />
+          <div className={s.resultText}>
+            <p className={s.resultGame}>{title}</p>
+            <div className={s.endBig}>{children}</div>
+          </div>
+        </div>
+        {rider ? (
+          // eslint-disable-next-line @next/next/no-img-element -- 공개 그림 한 장(진도판의 탈것)
+          <img className={s.sceneRider} src={rider} alt="" aria-hidden="true" />
+        ) : null}
+        {guide ? <ArcadeGuide id={guide} pose="done" /> : null}
+      </div>
+    </>
+  );
+}
+
+function EndActions({
+  onAgain,
+  onRetry,
+  onConfigure,
+}: {
+  onAgain: (() => void) | null;
+  onRetry?: (() => void) | null;
+  onConfigure?: () => void;
+}) {
+  if (!onAgain) return null;
+  return (
+    <div className={s.endActions} data-count={onRetry || onConfigure ? 2 : 1}>
+      {onRetry ? (
+        <button type="button" className={s.button} onClick={onRetry}>
+          <span>틀린 것만 다시</span>
+        </button>
+      ) : null}
+      <button
+        type="button"
+        className={onRetry ? `${s.button} ${s.soft}` : s.button}
+        onClick={onAgain}
+      >
+        <span>한 판 더</span>
+        {onRetry ? null : Icon.next}
+      </button>
+      {onConfigure ? (
+        <button
+          type="button"
+          className={`${s.button} ${s.soft}`}
+          onClick={onConfigure}
+        >
+          설정 바꾸기
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+export function CrushArcadeEnd({
+  summary,
+  save,
+  onAgain,
+  onConfigure,
+  ...header
+}: EndHeader & {
+  summary: CrushSummary;
+  save: ArcadeSaveResult<CrushSummary>;
+  onAgain: (() => void) | null;
+  onConfigure?: () => void;
+}) {
+  // 다섯 게임과 같은 규칙 — 앞선 기록이 있을 때만 «내 최고»(처음 논 판에 지어낸 기록을 보이지 않는다)
+  const best = save.saved && save.bestBefore ? save.record?.best : undefined;
+  return (
+    <div className={s.screen}>
+      <EndHero {...header} title={ARCADE_GAMES.crush.name}>
+        <b>{summary.clearedBlocks}</b>
+        <span>터뜨린 블록</span>
+      </EndHero>
+      <div className={s.chips}>
+        {[
+          `묶음 ${summary.clearedGroups}개`,
+          `가장 큰 묶음 ${crushBlockText(summary.largestGroup)}`,
+          `레벨 ${summary.level}`,
+          `헛입력 ${summary.misses}번`,
+          ...(best ? [`내 최고 ${crushBlockText(best.clearedBlocks)}`] : []),
+        ].map((chip) => (
+          <span key={chip} className={s.statChip}>
+            {chip}
+          </span>
+        ))}
+      </div>
+      <p className={s.allRight}>{crushEndText(summary.reason)}</p>
+      <EndActions onAgain={onAgain} onConfigure={onConfigure} />
+    </div>
+  );
 }
 
 function ResultCount({ score, total }: { score: number; total: number }) {
@@ -82,9 +207,6 @@ export function ArcadeEnd({
   onConfigure?: () => void;
 }) {
   const info = ARCADE_GAMES[summary.game];
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), []);
-  const rider = theme.boardImage ? (theme.riderImages?.left ?? null) : null;
   const best = save.record?.best ?? null;
   const chips: string[] = [];
   if (summary.bestStreak > 0)
@@ -115,30 +237,16 @@ export function ArcadeEnd({
 
   return (
     <div className={s.screen}>
-      <ArcadeSubHeader back="오락실" onBack={onLobby} crumb={crumb} />
-      <div className={`${s.scene} ${s.endScene}`} style={boardStyle(theme)}>
-        <h2 ref={heading} tabIndex={-1} className={s.endTitle}>
-          한 판 끝
-        </h2>
-        <div className={s.result}>
-          <div className={s.trophy} aria-hidden="true" />
-          <div className={s.resultText}>
-            <p className={s.resultGame}>
-              {info.name}
-              {summary.retryOnly ? " · 틀린 것만" : ""}
-            </p>
-            <div className={s.endBig}>
-              <ResultCount score={summary.score} total={summary.total} />
-              <span>{info.unit}</span>
-            </div>
-          </div>
-        </div>
-        {rider ? (
-          // eslint-disable-next-line @next/next/no-img-element -- 공개 그림 한 장(진도판의 탈것)
-          <img className={s.sceneRider} src={rider} alt="" aria-hidden="true" />
-        ) : null}
-        {guide ? <ArcadeGuide id={guide} pose="done" /> : null}
-      </div>
+      <EndHero
+        theme={theme}
+        guide={guide}
+        crumb={crumb}
+        onLobby={onLobby}
+        title={`${info.name}${summary.retryOnly ? " · 틀린 것만" : ""}`}
+      >
+        <ResultCount score={summary.score} total={summary.total} />
+        <span>{info.unit}</span>
+      </EndHero>
       {marks.length > 0 ? (
         <ArcadeStrip
           className={s.endStrip}
@@ -212,35 +320,11 @@ export function ArcadeEnd({
       ) : (
         <p className={s.allRight}>이 판은 틀린 것이 없어요.</p>
       )}
-      {onAgain ? (
-        <div
-          className={s.endActions}
-          data-count={onRetry || onConfigure ? 2 : 1}
-        >
-          {onRetry ? (
-            <button type="button" className={s.button} onClick={onRetry}>
-              <span>틀린 것만 다시</span>
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className={onRetry ? `${s.button} ${s.soft}` : s.button}
-            onClick={onAgain}
-          >
-            <span>한 판 더</span>
-            {onRetry ? null : Icon.next}
-          </button>
-          {onConfigure ? (
-            <button
-              type="button"
-              className={`${s.button} ${s.soft}`}
-              onClick={onConfigure}
-            >
-              설정 바꾸기
-            </button>
-          ) : null}
-        </div>
-      ) : null}
+      <EndActions
+        onAgain={onAgain}
+        onRetry={onRetry}
+        onConfigure={onConfigure}
+      />
     </div>
   );
 }

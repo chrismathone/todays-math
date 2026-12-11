@@ -1,9 +1,13 @@
 /* The outer stage supplies --stage-art. The cabinet fills the remaining viewport
    and reserves the same header, board and control space for every game state. */
+.screen {
+  max-inline-size: 570px;
+}
+
 .cabinet {
-  --coral: #a3443a;
+  --coral: var(--cabinet, #a3443a);
   --coral-light: #e89a84;
-  --coral-dark: #57272c;
+  --coral-dark: var(--cabinet-base, #57272c);
   --cream: #fff6e3;
   --crush-available-height: calc(
     var(--crush-viewport-height, 100dvh) - var(--crush-chrome-height, 200px)
@@ -52,6 +56,15 @@
   font-weight: 850;
   line-height: 1.15;
   word-break: keep-all;
+}
+
+.difficulty {
+  display: block;
+  margin-top: 2px;
+  color: #ffe0c7;
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.1;
 }
 
 .meters {

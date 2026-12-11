@@ -1,10 +1,10 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
-  useReducer,
   useRef,
   useState,
   type CSSProperties,
@@ -13,20 +13,28 @@ import {
 import { useLearningMotion } from "@/components/math-srs/LearningMotion";
 import {
   CRUSH_COLUMNS,
-  CRUSH_DROP_MS,
+  CRUSH_DIFFICULTIES,
   CRUSH_DURATION_MS,
   CRUSH_ROWS,
-  CRUSH_START_ROWS,
   crushAdvance,
   crushStart,
   crushSubmit,
   crushSummary,
   type CrushColor,
+  type CrushDifficulty,
   type CrushPosition,
   type CrushResult,
   type CrushState,
   type CrushSummary,
 } from "@/lib/math-arcade/crush";
+import {
+  ArcadeSoundToggle,
+  ArcadeSubHeader,
+  CrushMeters,
+  crushEndText,
+} from "./ArcadeParts";
+import { useArcadeRoundSounds, useArcadeState } from "./useArcadeRound";
+import arcade from "./arcade.module.css";
 import s from "./crush.module.css";
 
 const COLOR_NAME: Record<CrushColor, string> = {
@@ -37,6 +45,7 @@ const COLOR_NAME: Record<CrushColor, string> = {
 };
 const INSTRUCTION = "답을 입력해 같은 색으로 이어진 블록을 모두 켜요";
 const TICK_MS = 100;
+const FINISH_HOLD_MS = 650;
 const remainingSeconds = (state: CrushState) =>
   Math.ceil((CRUSH_DURATION_MS - state.elapsedMs) / 1000);
 
@@ -78,10 +87,10 @@ function updateScene(scene: Scene, { atMs, answer }: Action): Scene {
   if (answer !== undefined) {
     const result = crushSubmit(state, answer);
     if (result.kind !== "ignored") {
-      return {
-        state: result.state,
-        feedback: feedbackFor(result, (scene.feedback?.id ?? 0) + 1),
-      };
+      const feedback = feedbackFor(result, (scene.feedback?.id ?? 0) + 1);
+      if (result.state.level > state.level)
+        feedback.text += ` · 레벨 ${result.state.level}`;
+      return { state: result.state, feedback };
     }
   }
   if (
@@ -91,10 +100,6 @@ function updateScene(scene: Scene, { atMs, answer }: Action): Scene {
   )
     return scene;
   return { ...scene, state };
-}
-
-function clock(seconds: number): string {
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
 function cellStyle({
@@ -107,30 +112,61 @@ function cellStyle({
 export function CrushGame({
   grade,
   seed,
+  difficulty = "normal",
+  onExit,
   onDone,
 }: {
   grade: string;
   seed: number;
+  difficulty?: CrushDifficulty;
+  onExit?: () => void;
   onDone: (summary: CrushSummary) => void;
 }) {
   const id = useId();
   const { reduceMotion } = useLearningMotion();
-  const [scene, dispatch] = useReducer(
-    updateScene,
-    { grade, seed },
-    ({ grade, seed }) => ({
-      state: crushStart(grade, seed),
-      feedback: null,
-    }),
-  );
+  const { gesture, cue, streakAccent } = useArcadeRoundSounds();
+  const [scene, commit] = useArcadeState<Scene>(() => ({
+    state: crushStart(grade, seed, difficulty),
+    feedback: null,
+  }));
   const [answer, setAnswer] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const cabinet = useRef<HTMLElement>(null);
   const startedAt = useRef<number | null>(null);
-  const reported = useRef(false);
+  const finishTimer = useRef<number | undefined>(undefined);
   const { state, feedback } = scene;
   const { reason, level, clearedBlocks } = state;
   const seconds = remainingSeconds(state);
+  const startingBlocks =
+    CRUSH_COLUMNS * CRUSH_DIFFICULTIES[difficulty].startRows;
+
+  const advance = useCallback(
+    (action: Action) => {
+      const transition = commit((current) => updateScene(current, action));
+      if (!transition) return;
+      const { previous, next } = transition;
+      if (next.feedback && previous.feedback !== next.feedback) {
+        const { kind, id } = next.feedback;
+        const event = `input:${id}`;
+        cue(
+          kind === "miss" ? "soft" : kind === "lit" ? "correct" : "arcade-flip",
+          event,
+        );
+        if (next.state.level > previous.state.level) streakAccent(event);
+      }
+      const summary = crushSummary(next.state);
+      if (summary && !previous.state.reason) {
+        cue("complete", "end");
+        if (reduceMotion) onDone(summary);
+        else
+          finishTimer.current = window.setTimeout(
+            () => onDone(summary),
+            FINISH_HOLD_MS,
+          );
+      }
+    },
+    [commit, cue, onDone, reduceMotion, streakAccent],
+  );
 
   useLayoutEffect(() => {
     const element = cabinet.current;
@@ -164,28 +200,23 @@ export function CrushGame({
   useEffect(() => {
     startedAt.current ??= performance.now();
     input.current?.focus({ preventScroll: true });
+    return () => window.clearTimeout(finishTimer.current);
   }, []);
 
   useEffect(() => {
     if (reason) return;
     const timer = window.setInterval(() => {
       if (startedAt.current !== null)
-        dispatch({ atMs: performance.now() - startedAt.current });
+        advance({ atMs: performance.now() - startedAt.current });
     }, TICK_MS);
     return () => window.clearInterval(timer);
-  }, [reason]);
-
-  useEffect(() => {
-    const summary = crushSummary(state);
-    if (!summary || reported.current) return;
-    reported.current = true;
-    onDone(summary);
-  }, [onDone, state]);
+  }, [advance, reason]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (reason || startedAt.current === null) return;
-    dispatch({ atMs: performance.now() - startedAt.current, answer });
+    gesture();
+    advance({ atMs: performance.now() - startedAt.current, answer });
     setAnswer("");
     input.current?.focus({ preventScroll: true });
   }
@@ -194,122 +225,117 @@ export function CrushGame({
     pile.map((block, row) => ({ block, column, row })),
   );
   blocks.sort((a, b) => b.row - a.row || a.column - b.column);
-  const message =
-    reason === "time"
-      ? "시간이 다 됐어요"
-      : reason === "overflow"
-        ? "블록이 위까지 찼어요"
-        : (feedback?.text ?? INSTRUCTION);
+  const message = reason
+    ? crushEndText(reason)
+    : (feedback?.text ?? INSTRUCTION);
 
   return (
-    <section
-      ref={cabinet}
-      className={s.cabinet}
-      aria-labelledby={`${id}-title`}
-      data-reduced-motion={reduceMotion || undefined}
-      style={
-        { "--columns": CRUSH_COLUMNS, "--rows": CRUSH_ROWS } as CSSProperties
-      }
-    >
-      <header className={s.header}>
-        <h2 id={`${id}-title`} className={s.title}>
-          계산 블록 깨기
-        </h2>
-        <dl className={s.meters}>
-          <div className={s.meter}>
-            <dt>남은 시간</dt>
-            <dd>
-              <span
-                role="timer"
-                aria-label="남은 시간"
-                aria-live="off"
-                data-low={(!reason && seconds <= 15) || undefined}
-              >
-                <span aria-hidden="true">{clock(seconds)}</span>
-                <span className={s.srOnly}>{seconds}초</span>
-              </span>
-            </dd>
-          </div>
-          <div className={s.meter}>
-            <dt>레벨</dt>
-            <dd>
-              {level}
-              <span className={s.meterTotal}> / {CRUSH_DROP_MS.length}</span>
-            </dd>
-          </div>
-          <div className={s.meter}>
-            <dt>터뜨린 블록</dt>
-            <dd>{clearedBlocks}</dd>
-          </div>
-        </dl>
-      </header>
-      <div className={s.field}>
-        <ul className={s.board} role="list" aria-label="계산 블록 판">
-          {blocks.map((cell) => (
-            <li
-              key={cell.block.id}
-              className={s.tile}
-              data-color={cell.block.color}
-              data-lit={cell.block.lit}
-              data-dropped={
-                cell.block.id > CRUSH_COLUMNS * CRUSH_START_ROWS || undefined
-              }
-              style={cellStyle(cell)}
-            >
-              <span className={s.equation}>{cell.block.item.text}</span>
-              <span className={s.srOnly}>
-                {`, ${COLOR_NAME[cell.block.color]}, ${cell.block.lit ? "켜짐" : "안 켜짐"}, 위에서 ${CRUSH_ROWS - cell.row}줄 왼쪽에서 ${cell.column + 1}칸`}
-              </span>
-            </li>
-          ))}
-        </ul>
-        {!reduceMotion && feedback?.kind === "burst" && (
-          <div key={feedback.id} className={s.effects} aria-hidden="true">
-            {feedback.burst.flat().map((cell) => (
-              <span
-                key={cell.block.id}
-                className={s.burst}
-                style={cellStyle(cell)}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-      <form className={s.console} onSubmit={submit}>
-        <p className={s.message} role="status" data-kind={feedback?.kind}>
-          <span key={reason ?? feedback?.id ?? 0}>{message}</span>
-        </p>
-        <label htmlFor={`${id}-answer`} className={s.srOnly}>
-          계산 답
-        </label>
-        <input
-          ref={input}
-          id={`${id}-answer`}
-          className={s.input}
-          type="text"
-          inputMode={grade.startsWith("중") ? "text" : "numeric"}
-          enterKeyHint="go"
-          spellCheck={false}
-          autoCapitalize="off"
-          autoComplete="off"
-          placeholder="답을 입력해요"
-          disabled={reason !== null}
-          value={answer}
-          onChange={(event) => setAnswer(event.currentTarget.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && event.nativeEvent.isComposing)
-              event.preventDefault();
-          }}
+    <div className={`${arcade.screen} ${s.screen}`}>
+      {onExit && (
+        <ArcadeSubHeader
+          back="그만하기"
+          onBack={onExit}
+          backDisabled={reason !== null}
+          crumb={grade}
+          trailing={<ArcadeSoundToggle />}
         />
-        <button
-          type="submit"
-          className={s.submit}
-          disabled={reason !== null}
-          onMouseDown={(event) => event.preventDefault()}
-        >
-          입력 <kbd aria-hidden="true">⏎</kbd>
-        </button>
-      </form>
-    </section>
+      )}
+      <section
+        ref={cabinet}
+        className={s.cabinet}
+        aria-labelledby={`${id}-title`}
+        data-reduced-motion={reduceMotion || undefined}
+        data-arcade-rect="frame"
+        data-crush-ending={reason ?? undefined}
+        style={
+          { "--columns": CRUSH_COLUMNS, "--rows": CRUSH_ROWS } as CSSProperties
+        }
+      >
+        <CrushMeters
+          id={`${id}-title`}
+          difficulty={difficulty}
+          seconds={seconds}
+          level={level}
+          clearedBlocks={clearedBlocks}
+          ended={reason !== null}
+        />
+        <div className={s.field}>
+          <ul
+            className={s.board}
+            role="list"
+            aria-label="계산 블록 판"
+            data-arcade-rect="board"
+          >
+            {blocks.map((cell) => (
+              <li
+                key={cell.block.id}
+                className={s.tile}
+                data-color={cell.block.color}
+                data-lit={cell.block.lit}
+                data-dropped={cell.block.id > startingBlocks || undefined}
+                style={cellStyle(cell)}
+              >
+                <span className={s.equation}>{cell.block.item.text}</span>
+                <span className={s.srOnly}>
+                  {`, ${COLOR_NAME[cell.block.color]}, ${cell.block.lit ? "켜짐" : "안 켜짐"}, 위에서 ${CRUSH_ROWS - cell.row}줄 왼쪽에서 ${cell.column + 1}칸`}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {!reduceMotion && feedback?.kind === "burst" && (
+            <div key={feedback.id} className={s.effects} aria-hidden="true">
+              {feedback.burst.flat().map((cell) => (
+                <span
+                  key={cell.block.id}
+                  className={s.burst}
+                  style={cellStyle(cell)}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+        <form className={s.console} onSubmit={submit}>
+          <p
+            className={s.message}
+            role="status"
+            data-kind={reason ? undefined : feedback?.kind}
+            data-arcade-rect="feedback"
+          >
+            <span key={reason ?? feedback?.id ?? 0}>{message}</span>
+          </p>
+          <label htmlFor={`${id}-answer`} className={s.srOnly}>
+            계산 답
+          </label>
+          <input
+            ref={input}
+            id={`${id}-answer`}
+            className={s.input}
+            data-arcade-rect="input"
+            type="text"
+            inputMode={grade.startsWith("중") ? "text" : "numeric"}
+            enterKeyHint="go"
+            spellCheck={false}
+            autoCapitalize="off"
+            autoComplete="off"
+            placeholder="답을 입력해요"
+            disabled={reason !== null}
+            value={answer}
+            onChange={(event) => setAnswer(event.currentTarget.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && event.nativeEvent.isComposing)
+                event.preventDefault();
+            }}
+          />
+          <button
+            type="submit"
+            className={s.submit}
+            disabled={reason !== null}
+            onMouseDown={(event) => event.preventDefault()}
+          >
+            입력 <kbd aria-hidden="true">⏎</kbd>
+          </button>
+        </form>
+      </section>
+    </div>
   );
 }

@@ -11,6 +11,7 @@ import {
   isArcadeChapter,
 } from "@/lib/math-arcade/pool";
 import { ARCADE_GAME_IDS } from "@/lib/math-arcade/types";
+import { crushDifficulty } from "@/lib/math-arcade/crush";
 import {
   JOURNEY_THEMES,
   JOURNEY_THEME_IDS,
@@ -81,6 +82,7 @@ export default async function MathArcadeDevPage({
       guide={guide}
       today={today}
       start={start}
+      startCrushDifficulty={crushDifficulty(one("crushDifficulty"))}
       startRainMode={one("rainMode") === "input" ? "input" : "choice"}
       startRainDifficulty={
         rainDifficulty === "easy" || rainDifficulty === "hard"

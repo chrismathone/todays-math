@@ -134,6 +134,12 @@ button.back {
   text-align: right;
 }
 
+.subHeaderEnd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .stage .back {
   border: 1px solid var(--cabinet-edge);
   border-bottom: 3px solid var(--cabinet-trim);
@@ -1273,6 +1279,12 @@ button.choice {
   --cabinet-base: #55351e;
   --cover-wash: #eee3c3;
   --cover-image: url("../../../public/images/arcade/next-line-cover.webp");
+}
+:is(.game, .stage)[data-game="crush"] {
+  --cabinet: #a3443a;
+  --cabinet-base: #57272c;
+  --cover-wash: #ffe6d7;
+  --cover-image: url("../../../public/images/arcade/crush-cover.webp");
 }
 .cover {
   position: relative;

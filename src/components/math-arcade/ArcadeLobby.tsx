@@ -7,14 +7,12 @@ import {
   ARCADE_GAME_IDS,
   type ArcadeGameId,
 } from "@/lib/math-arcade/types";
-import type { ArcadeScore } from "@/lib/math-arcade/records";
 import { ArcadeGuide } from "./ArcadeGuide";
 import {
   ArcadeSoundToggle,
   ArcadeSubHeader,
   Icon,
   boardStyle,
-  scoreText,
 } from "./ArcadeParts";
 import s from "./arcade.module.css";
 
@@ -46,7 +44,7 @@ export function ArcadeHomeCard({
       <div className={s.gameText}>
         <div className={s.gameName}>오락실</div>
         <div className={s.gameLine}>
-          {open ? "배운 개념으로 한 판 · 게임 다섯" : CLOSED_MESSAGE}
+          {open ? "배운 개념으로 한 판 · 게임 여섯" : CLOSED_MESSAGE}
         </div>
       </div>
       {open ? (
@@ -80,7 +78,7 @@ export function ArcadeLobby({
   crumb: string;
   /** E 를 초등 단원과 함께 보일 때 «중1 시연»(§8.27) */
   showDemoTag: boolean;
-  best: Partial<Record<ArcadeGameId, ArcadeScore>>;
+  best: Partial<Record<ArcadeGameId, string>>;
   onBack?: () => void;
   onStart: (game: ArcadeGameId) => void;
 }) {
@@ -128,12 +126,7 @@ export function ArcadeLobby({
                   ) : null}
                 </div>
                 <div className={s.gameLine}>{info.line}</div>
-                {record ? (
-                  <div className={s.gameLine}>
-                    {id === "rain" ? "보통 · 번호 고르기 최고" : "내 최고"}{" "}
-                    {scoreText(id, record)}
-                  </div>
-                ) : null}
+                {record ? <div className={s.gameLine}>{record}</div> : null}
               </div>
               {open ? (
                 <button

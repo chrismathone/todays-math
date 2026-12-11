@@ -192,7 +192,13 @@ describe("계산 블록 깨기 화면", () => {
 
   it("3분이 지나면 입력을 닫고 최종 집계를 한 번 건넨다", () => {
     vi.useFakeTimers({
-      toFake: ["setInterval", "clearInterval", "performance"],
+      toFake: [
+        "setInterval",
+        "clearInterval",
+        "setTimeout",
+        "clearTimeout",
+        "performance",
+      ],
     });
     fixture(
       BLOCKS.map((block) => [block]),
@@ -210,6 +216,8 @@ describe("계산 블록 깨기 화면", () => {
     expect(screen.getByRole("status")).toHaveTextContent("시간이 다 됐어요");
     expect(input()).toBeDisabled();
     expect(submit()).toBeDisabled();
+    expect(onDone).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(650));
     expect(onDone).toHaveBeenCalledExactlyOnceWith({
       reason: "time",
       clearedBlocks: 0,
@@ -224,7 +232,13 @@ describe("계산 블록 깨기 화면", () => {
 
   it("열을 넘기면 시간 종료와 다른 까닭을 알린다", () => {
     vi.useFakeTimers({
-      toFake: ["setInterval", "clearInterval", "performance"],
+      toFake: [
+        "setInterval",
+        "clearInterval",
+        "setTimeout",
+        "clearTimeout",
+        "performance",
+      ],
     });
     fixture(
       Array.from({ length: CRUSH_COLUMNS }, (_, column) =>
@@ -240,6 +254,7 @@ describe("계산 블록 깨기 화면", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "블록이 위까지 찼어요",
     );
+    act(() => vi.advanceTimersByTime(650));
     expect(onDone).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ reason: "overflow" }),
     );

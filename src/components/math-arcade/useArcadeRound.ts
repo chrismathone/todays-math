@@ -35,28 +35,33 @@ export function useArcadeRoundSounds() {
 
   const cue = useCallback(
     (name: LearningSoundCue, event: string) => {
-      if (name === "complete") clearAccent();
+      clearAccent();
       play(name, `${id}:${event}`);
     },
     [clearAccent, id, play],
   );
-  const answer = useCallback(
-    (mark: ArcadeMark, event: string, before: number, after: number) => {
+  const streakAccent = useCallback(
+    (event: string) => {
       clearAccent();
-      cue(mark === "right" ? "correct" : "soft", event);
-      if (
-        status === "ready" &&
-        mark === "right" &&
-        after > before &&
-        (after === 3 || after === 5 || after === 10)
-      ) {
+      if (status === "ready")
         accent.current = window.setTimeout(
           () => cue("arcade-streak", `${event}:streak`),
           330,
         );
-      }
     },
     [clearAccent, cue, status],
   );
-  return { gesture, cue, answer };
+  const answer = useCallback(
+    (mark: ArcadeMark, event: string, before: number, after: number) => {
+      cue(mark === "right" ? "correct" : "soft", event);
+      if (
+        mark === "right" &&
+        after > before &&
+        (after === 3 || after === 5 || after === 10)
+      )
+        streakAccent(event);
+    },
+    [cue, streakAccent],
+  );
+  return { gesture, cue, answer, streakAccent };
 }

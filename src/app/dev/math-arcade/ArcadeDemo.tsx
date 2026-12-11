@@ -18,6 +18,10 @@ import {
 } from "@/lib/math-explorers/journeyThemes";
 import { StudentAppShell } from "@/components/learn/StudentAppShell";
 import type { RainDifficulty, RainMode } from "@/lib/math-arcade/rainInput";
+import {
+  CRUSH_DIFFICULTIES,
+  type CrushDifficulty,
+} from "@/lib/math-arcade/crush";
 import { ArcadeApp } from "@/components/math-arcade/ArcadeApp";
 import { LearningSoundsProvider } from "@/components/math-srs/LearningSounds";
 import type { ArcadeToday } from "@/components/math-arcade/ArcadeLobby";
@@ -53,6 +57,7 @@ export function ArcadeDemo({
   start,
   startRainMode,
   startRainDifficulty,
+  startCrushDifficulty,
   seed,
 }: {
   chapters: { grade: string; chapters: ArcadeChapter[] }[];
@@ -65,6 +70,7 @@ export function ArcadeDemo({
   start: ArcadeDemoStart;
   startRainMode: RainMode;
   startRainDifficulty: RainDifficulty;
+  startCrushDifficulty: CrushDifficulty;
   seed: number;
 }) {
   const router = useRouter();
@@ -73,7 +79,7 @@ export function ArcadeDemo({
   const set = (key: string, value: string) => {
     const next = new URLSearchParams(search.toString());
     next.set(key, value);
-    if (key !== "start") next.delete("start");
+    if (key !== "start" && key !== "crushDifficulty") next.delete("start");
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
   };
   const grade = chapterKey.split("::")[0]!;
@@ -170,6 +176,21 @@ export function ArcadeDemo({
               ))}
             </select>
           </label>
+          {start === "crush" ? (
+            <label className={s.field}>
+              <span>블록 깨기 난이도</span>
+              <select
+                value={startCrushDifficulty}
+                onChange={(event) => set("crushDifficulty", event.target.value)}
+              >
+                {Object.entries(CRUSH_DIFFICULTIES).map(([id, { label }]) => (
+                  <option key={id} value={id}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           <span className={s.note}>
             기록은 이 브라우저에만 남아요 · 학생에게는 아직 열지 않았어요
           </span>
@@ -182,7 +203,7 @@ export function ArcadeDemo({
       >
         <LearningSoundsProvider arcade>
           <ArcadeApp
-            key={`${chapterKey}|${theme.id}|${guide}|${today}|${start}|${startRainMode}|${startRainDifficulty}|${seed}`}
+            key={`${chapterKey}|${theme.id}|${guide}|${today}|${start}|${startRainMode}|${startRainDifficulty}|${startCrushDifficulty}|${seed}`}
             pool={pool}
             boardCards={boardCards}
             theme={theme}
@@ -192,6 +213,7 @@ export function ArcadeDemo({
             start={start}
             startRainMode={startRainMode}
             startRainDifficulty={startRainDifficulty}
+            startCrushDifficulty={startCrushDifficulty}
           />
         </LearningSoundsProvider>
       </StudentAppShell>

@@ -5,11 +5,19 @@ import type { GuideId } from "@/contracts/mathSrsGuide.contract";
 import type { JourneyTheme } from "@/lib/math-explorers/journeyThemes";
 import {
   browserArcadeStore,
+  crushRecordCondition,
   readArcadeRecord,
+  readCrushRecord,
   saveArcadeRound,
+  saveCrushRound,
   type ArcadeSaveResult,
-  type ArcadeScore,
 } from "@/lib/math-arcade/records";
+import {
+  CRUSH_DIFFICULTIES,
+  crushDifficulty,
+  type CrushDifficulty,
+  type CrushSummary,
+} from "@/lib/math-arcade/crush";
 import { pickTruthRound } from "@/lib/math-arcade/truth";
 import { pickChosungRound } from "@/lib/math-arcade/chosung";
 import {
@@ -22,6 +30,7 @@ import {
 import { pickBoardCards } from "@/lib/math-arcade/board";
 import {
   ARCADE_GAME_IDS,
+  ARCADE_GAMES,
   type ArcadeBoardCard,
   type ArcadeClozeItem,
   type ArcadeGameId,
@@ -29,7 +38,7 @@ import {
   type ArcadeSummary,
   type ArcadeTruthItem,
 } from "@/lib/math-arcade/types";
-import { ArcadeEnd } from "./ArcadeEnd";
+import { ArcadeEnd, CrushArcadeEnd } from "./ArcadeEnd";
 import {
   ArcadeHomeCard,
   ArcadeLobby,
@@ -40,10 +49,15 @@ import { TruthGame } from "./TruthGame";
 import { ChosungGame } from "./ChosungGame";
 import { BoardGame } from "./BoardGame";
 import { RainGame } from "./RainGame";
+import { CrushGame } from "./CrushGame";
 import { NextLineGame } from "./NextLineGame";
 import { ArcadeReady } from "./ArcadeReady";
-import { RoundSetup, type RoundSetupSelection } from "./RoundSetup";
-import { scoreText } from "./ArcadeParts";
+import {
+  RoundSetup,
+  restoreRoundSetupSelection,
+  type RoundSetupSelection,
+} from "./RoundSetup";
+import { crushBlockText, scoreText } from "./ArcadeParts";
 import { useArcadeRoundSounds } from "./useArcadeRound";
 import s from "./arcade.module.css";
 
@@ -52,12 +66,15 @@ type Round =
   | { game: "chosung"; items: ArcadeClozeItem[]; retryOnly: boolean }
   | { game: "board"; cards: ArcadeBoardCard[] }
   | { game: "rain"; mode: RainMode; difficulty: RainDifficulty }
-  | { game: "nextLine" };
+  | { game: "nextLine" }
+  | CrushRound;
+
+type CrushRound = { game: "crush"; difficulty: CrushDifficulty };
 
 type View =
   | { kind: "home" }
   | { kind: "lobby" }
-  | { kind: "rainSetup"; repeat?: RoundSetupSelection }
+  | { kind: "setup"; game: "rain" | "crush"; repeat?: RoundSetupSelection }
   | { kind: "ready" | "play"; round: Round; seed: number; key: number }
   | {
       kind: "end";
@@ -65,12 +82,30 @@ type View =
       summary: ArcadeSummary;
       save: ArcadeSaveResult;
       key: number;
+    }
+  | {
+      kind: "crushEnd";
+      round: CrushRound;
+      summary: CrushSummary;
+      save: ArcadeSaveResult<CrushSummary>;
+      key: number;
     };
 
 const ELEMENTARY = /^초/;
 const subscribeNever = () => () => {};
 const RAIN_MODE_KEY = "math-arcade:rain-mode:v1";
 const RAIN_SETUP_KEY = "math-arcade:rain-setup:v1";
+const CRUSH_SETUP_KEY = "math-arcade:crush-setup:v1";
+const CRUSH_SETUP_GROUPS = [
+  {
+    key: "difficulty",
+    label: "난이도",
+    defaultValue: "normal",
+    options: Object.entries(CRUSH_DIFFICULTIES).map(
+      ([value, { label, description }]) => ({ value, label, description }),
+    ),
+  },
+];
 const MODE_OPTIONS = [
   {
     value: "choice",
@@ -124,7 +159,7 @@ function preferredRainMode(): RainMode {
 }
 
 /**
- * 수학 오락실 — 탐험 홈 카드 → 목록 → 게임 다섯 → 한 판 끝(§8.27).
+ * 수학 오락실 — 탐험 홈 카드 → 목록 → 놀이 → 한 판 끝(§8.27).
  * 게임 결과는 그 판의 기록으로만 남는다 — 장기 복습 일정 · 별 · 하루 칸을 건드리지 않는다. 기록은 그 브라우저에만.
  */
 export function ArcadeApp({
@@ -137,6 +172,7 @@ export function ArcadeApp({
   start = "lobby",
   startRainMode = "choice",
   startRainDifficulty = "normal",
+  startCrushDifficulty = "normal",
 }: {
   pool: ArcadePool;
   boardCards: ArcadeBoardCard[];
@@ -148,13 +184,14 @@ export function ArcadeApp({
   start?: "home" | "lobby" | ArcadeGameId;
   startRainMode?: RainMode;
   startRainDifficulty?: RainDifficulty;
+  startCrushDifficulty?: CrushDifficulty;
 }) {
   const grade = pool.grade;
   const { gesture, cue } = useArcadeRoundSounds();
   const open = arcadeOpen(today);
   const conditionOf = useCallback(
     (
-      game: ArcadeGameId,
+      game: ArcadeSummary["game"],
       rainMode: RainMode = "choice",
       difficulty: RainDifficulty = "normal",
     ) =>
@@ -170,17 +207,19 @@ export function ArcadeApp({
   const crumbOf = (round: Round) =>
     round.game === "rain"
       ? `${grade} · ${RAIN_MODE_LABELS[round.mode]} · ${RAIN_DIFFICULTY_LABELS[round.difficulty]}`
-      : round.game === "nextLine"
-        ? ELEMENTARY.test(grade)
-          ? "중1 시연 · 일차방정식"
-          : "중1 · 일차방정식"
-        : round.game === "board"
-          ? `${grade} · 배운 개념`
-          : `${grade} · ${pool.chapterTitle}`;
+      : round.game === "crush"
+        ? `${grade} · ${CRUSH_DIFFICULTIES[round.difficulty].label}`
+        : round.game === "nextLine"
+          ? ELEMENTARY.test(grade)
+            ? "중1 시연 · 일차방정식"
+            : "중1 · 일차방정식"
+          : round.game === "board"
+            ? `${grade} · 배운 개념`
+            : `${grade} · ${pool.chapterTitle}`;
 
   const roundOf = useCallback(
     (
-      game: ArcadeGameId,
+      game: ArcadeSummary["game"],
       roundSeed: number,
       mode: RainMode = "choice",
       difficulty: RainDifficulty = "normal",
@@ -206,12 +245,16 @@ export function ArcadeApp({
 
   const [counter, setCounter] = useState(1);
   const [selectedRain, setSelectedRain] = useState<RoundSetupSelection>();
+  const [selectedCrush, setSelectedCrush] = useState<RoundSetupSelection>();
   const [view, setView] = useState<View>(() =>
     start === "home" || start === "lobby"
       ? { kind: start }
       : {
           kind: "ready",
-          round: roundOf(start, seed, startRainMode, startRainDifficulty),
+          round:
+            start === "crush"
+              ? { game: "crush", difficulty: startCrushDifficulty }
+              : roundOf(start, seed, startRainMode, startRainDifficulty),
           seed,
           key: 0,
         },
@@ -224,15 +267,30 @@ export function ArcadeApp({
   );
   // 목록에 들어설 때마다 다시 읽는다(한 판 끝에서 기록이 바뀐다)
   const best = useMemo(() => {
-    const out: Partial<Record<ArcadeGameId, ArcadeScore>> = {};
+    const out: Partial<Record<ArcadeGameId, string>> = {};
     if (!hydrated || view.kind !== "lobby") return out;
     const store = browserArcadeStore();
     for (const game of ARCADE_GAME_IDS) {
+      if (game === "crush") continue;
       const record = readArcadeRecord(store, game, conditionOf(game));
-      if (record) out[game] = record.best;
+      if (record)
+        out[game] =
+          `${game === "rain" ? "보통 · 번호 고르기 최고" : "내 최고"} ${scoreText(game, record.best)}`;
     }
+    const selection = restoreRoundSetupSelection(
+      CRUSH_SETUP_KEY,
+      CRUSH_SETUP_GROUPS,
+      selectedCrush,
+    );
+    const difficulty = crushDifficulty(selection.difficulty);
+    const crush = readCrushRecord(
+      store,
+      crushRecordCondition(grade, difficulty),
+    );
+    if (crush)
+      out.crush = `${CRUSH_DIFFICULTIES[difficulty].label} · 내 최고 ${crushBlockText(crush.best.clearedBlocks)}`;
     return out;
-  }, [hydrated, view, conditionOf]);
+  }, [hydrated, view, conditionOf, grade, selectedCrush]);
 
   const play = useCallback(
     (round: Round) => {
@@ -247,8 +305,8 @@ export function ArcadeApp({
   );
   const startGame = (game: ArcadeGameId) => {
     if (!open) return;
-    if (game === "rain") {
-      setView({ kind: "rainSetup" });
+    if (game === "rain" || game === "crush") {
+      setView({ kind: "setup", game });
       return;
     }
     play(roundOf(game, seed + (counter + 1) * 7919));
@@ -306,7 +364,7 @@ export function ArcadeApp({
       />
     );
 
-  if (view.kind === "rainSetup")
+  if (view.kind === "setup" && view.game === "rain")
     return (
       <div
         className={s.stage}
@@ -351,6 +409,68 @@ export function ArcadeApp({
       </div>
     );
 
+  if (view.kind === "setup")
+    return (
+      <div
+        className={s.stage}
+        data-game="crush"
+        data-theme={theme.id}
+        data-student-practice="true"
+      >
+        <RoundSetup
+          title={ARCADE_GAMES.crush.name}
+          crumb={grade}
+          groups={CRUSH_SETUP_GROUPS}
+          storageKey={CRUSH_SETUP_KEY}
+          repeat={view.repeat ?? selectedCrush}
+          status={(selection) => {
+            const condition = crushRecordCondition(
+              grade,
+              crushDifficulty(selection.difficulty),
+            );
+            const record = readCrushRecord(browserArcadeStore(), condition);
+            return record
+              ? `내 최고 ${crushBlockText(record.best.clearedBlocks)}`
+              : "";
+          }}
+          onBack={toLobby}
+          onStart={(selection) => {
+            setSelectedCrush(selection);
+            play({
+              game: "crush",
+              difficulty: crushDifficulty(selection.difficulty),
+            });
+          }}
+        />
+      </div>
+    );
+
+  if (view.kind === "crushEnd") {
+    const { round, summary, save, key } = view;
+    return (
+      <CrushArcadeEnd
+        key={key}
+        summary={summary}
+        save={save}
+        theme={theme}
+        guide={guide}
+        crumb={crumbOf(round)}
+        onLobby={toLobby}
+        onAgain={open ? () => play(round) : null}
+        onConfigure={
+          open
+            ? () =>
+                setView({
+                  kind: "setup",
+                  game: "crush",
+                  repeat: { difficulty: round.difficulty },
+                })
+            : undefined
+        }
+      />
+    );
+  }
+
   if (view.kind === "end") {
     const { round, summary } = view;
     const wrongIds = new Set(open ? summary.wrong.map((w) => w.id) : []);
@@ -384,7 +504,8 @@ export function ArcadeApp({
           open && round.game === "rain"
             ? () =>
                 setView({
-                  kind: "rainSetup",
+                  kind: "setup",
+                  game: "rain",
                   repeat: { mode: round.mode, difficulty: round.difficulty },
                 })
             : undefined
@@ -462,6 +583,26 @@ export function ArcadeApp({
           crumb={crumb}
           seed={view.seed}
           {...common}
+        />
+      );
+      break;
+    case "crush":
+      playScreen = (
+        <CrushGame
+          key={view.key}
+          grade={grade}
+          seed={view.seed}
+          difficulty={round.difficulty}
+          onExit={toLobby}
+          onDone={(summary) => {
+            const condition = crushRecordCondition(grade, round.difficulty);
+            const save = saveCrushRound(
+              browserArcadeStore(),
+              condition,
+              summary,
+            );
+            setView({ kind: "crushEnd", round, summary, save, key: view.key });
+          }}
         />
       );
       break;

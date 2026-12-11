@@ -13,7 +13,7 @@ export type RoundSetupGroup = {
 
 export type RoundSetupSelection = Record<string, string>;
 
-function restore(
+export function restoreRoundSetupSelection(
   storageKey: string,
   groups: readonly RoundSetupGroup[],
   repeat?: RoundSetupSelection,
@@ -55,7 +55,7 @@ export function RoundSetup({
   onStart: (selection: RoundSetupSelection) => void;
 }) {
   const [selection, setSelection] = useState(() =>
-    restore(storageKey, groups, repeat),
+    restoreRoundSetupSelection(storageKey, groups, repeat),
   );
   const titleRef = useRef<HTMLHeadingElement>(null);
   const id = useId();

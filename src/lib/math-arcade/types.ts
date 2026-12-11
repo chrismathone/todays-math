@@ -1,5 +1,5 @@
 /**
- * 수학 오락실 — 게임 다섯이 함께 쓰는 꼴 (05 §8.27 · 합의 `docs/planning/tracks/reports/math-arcade-hifi-consensus-20261211.md`).
+ * 수학 오락실의 공용 타입 (05 §8.27).
  *
  * 오락실은 «배운 개념을 다시 꺼내 보는 연습»이다. 여기서 나온 맞음 · 틀림은 **그 판의 기록으로만** 남는다 —
  * 장기 복습 일정(FSRS) · 별 · 하루 칸을 건드리지 않는다(`AGENTS.md` «Student SRS redesign»).
@@ -11,12 +11,13 @@ export const ARCADE_GAME_IDS = [
   "board",
   "rain",
   "nextLine",
+  "crush",
 ] as const;
 export type ArcadeGameId = (typeof ARCADE_GAME_IDS)[number];
 
 export type ArcadeGameInfo = {
-  /** 시안의 안 이름(A ~ E) — 문서와 맞대 볼 때만 쓴다. 화면에는 찍지 않는다. */
-  letter: "A" | "B" | "C" | "D" | "E";
+  /** 시안의 안 이름 — 문서와 맞대 볼 때만 쓴다. 화면에는 찍지 않는다. */
+  letter: "A" | "B" | "C" | "D" | "E" | "F";
   name: string;
   /** 목록의 한 줄 — 한 판의 크기. */
   line: string;
@@ -61,6 +62,13 @@ export const ARCADE_GAMES: Readonly<Record<ArcadeGameId, ArcadeGameInfo>> = {
     line: "풀이 3문제",
     mark: "x=",
     unit: "줄",
+  },
+  crush: {
+    letter: "F",
+    name: "계산 블록 깨기",
+    line: "계산 3분",
+    mark: "▥",
+    unit: "블록",
   },
 };
 
@@ -127,7 +135,7 @@ export type ArcadeWrongItem = {
 
 /** 한 판 끝 — 다섯 게임이 같은 꼴로 낸다. */
 export type ArcadeSummary = {
-  game: ArcadeGameId;
+  game: Exclude<ArcadeGameId, "crush">;
   /** 첫 답으로 맞힌 수. */
   score: number;
   /** 문항 수. D 는 시간으로 끝나므로 «내려온 방울 수». */

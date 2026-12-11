@@ -41,6 +41,7 @@ const ready = () => button("건너뛰기");
 const mount = (
   start: ArcadeGameId | "lobby" = "lobby",
   startRainMode: "choice" | "input" = "choice",
+  seed = 20261211,
 ) =>
   render(
     <StrictMode>
@@ -51,7 +52,7 @@ const mount = (
           theme={JOURNEY_THEMES.classic}
           guide={null}
           today="done"
-          seed={20261211}
+          seed={seed}
           start={start}
           startRainMode={startRainMode}
         />
@@ -72,6 +73,8 @@ beforeEach(() => {
     toFake: [
       "setTimeout",
       "clearTimeout",
+      "setInterval",
+      "clearInterval",
       "requestAnimationFrame",
       "cancelAnimationFrame",
       "performance",
@@ -291,5 +294,47 @@ describe("오락실의 준비, 확정 전이와 이 기기의 효과음", () => 
     expect(input).toHaveValue("");
     expect(input).toHaveFocus();
     expect(world.played.at(-1)).toBe(SOUND_URLS.soft);
+  });
+
+  it("블록 켜짐, 터짐, 레벨 오름, 헛입력과 끝에서 해당 소리를 한 번씩 낸다", async () => {
+    localStorage.setItem(LEARNING_SOUND_KEY, "on");
+    mount("crush", "choice", 5);
+    expect(screen.queryByRole("timer")).toBeNull();
+    fireEvent.click(ready());
+    await loadSounds();
+    expect(screen.getByRole("timer")).toHaveTextContent("3:00");
+    const field = screen.getByRole("textbox", { name: "계산 답" });
+    function answer(value: string) {
+      fireEvent.change(field, { target: { value } });
+      fireEvent.submit(field.closest("form")!);
+    }
+    for (const value of ["16", "16", "3", "7", "63"]) answer(value);
+    expect(world.played).toEqual([
+      SOUND_URLS.correct,
+      SOUND_URLS.correct,
+      SOUND_URLS.correct,
+      SOUND_URLS.correct,
+      sample("flip"),
+    ]);
+    for (const value of ["56", "24", "30", "2", "6", "17", "5"]) answer(value);
+    expect(world.played.at(-1)).toBe(sample("flip"));
+    tick(330);
+    expect(world.played.at(-1)).toBe(sample("streak"));
+    answer("9999999");
+    expect(world.played.at(-1)).toBe(SOUND_URLS.soft);
+    tick(167_670);
+    expect(field).toBeDisabled();
+    expect(world.played.at(-1)).toBe(SOUND_URLS.complete);
+    tick(650);
+    expect(
+      screen.getByRole("heading", { name: "한 판 끝" }),
+    ).toBeInTheDocument();
+    // 처음 논 판 — «내 최고»는 앞선 기록이 있을 때만(다섯 게임과 같은 규칙)
+    expect(screen.queryByText(/^내 최고/)).toBeNull();
+    expect(
+      world.played.filter((cue) => cue === SOUND_URLS.complete),
+    ).toHaveLength(1);
+    fireEvent.click(button("설정 바꾸기"));
+    expect(screen.getByRole("radio", { name: "보통" })).toBeChecked();
   });
 });

@@ -2,6 +2,12 @@
 
 import type { CSSProperties, ReactNode, Ref } from "react";
 import type { JourneyTheme } from "@/lib/math-explorers/journeyThemes";
+import {
+  CRUSH_DIFFICULTIES,
+  CRUSH_LEVELS,
+  type CrushDifficulty,
+  type CrushEndReason,
+} from "@/lib/math-arcade/crush";
 import { NumberKey } from "@/components/math-srs/AnswerKeyCaps";
 import {
   useHasLearningSounds,
@@ -14,6 +20,7 @@ import {
   type ArcadeMark,
 } from "@/lib/math-arcade/types";
 import s from "./arcade.module.css";
+import crush from "./crush.module.css";
 
 /**
  * 수학 오락실의 공통 조각 — 05 §8.27(H3 낮은 띠 · H1 흰 문제지 · 연속 시간 줄 · 보기 단추 · 까닭).
@@ -67,11 +74,13 @@ export function ArcadeSubHeader({
   onBack,
   backDisabled,
   crumb,
+  trailing,
 }: {
   back: string;
   onBack?: () => void;
   backDisabled?: boolean;
   crumb: string;
+  trailing?: ReactNode;
 }) {
   return (
     <div className={s.subHeader}>
@@ -88,10 +97,79 @@ export function ArcadeSubHeader({
       ) : (
         <span />
       )}
-      <span className={s.crumb}>{crumb}</span>
+      {trailing ? (
+        <div className={s.subHeaderEnd}>
+          <span className={s.crumb}>{crumb}</span>
+          {trailing}
+        </div>
+      ) : (
+        <span className={s.crumb}>{crumb}</span>
+      )}
     </div>
   );
 }
+
+export function CrushMeters({
+  id,
+  difficulty,
+  seconds,
+  level,
+  clearedBlocks,
+  ended,
+}: {
+  id: string;
+  difficulty: CrushDifficulty;
+  seconds: number;
+  level: number;
+  clearedBlocks: number;
+  ended: boolean;
+}) {
+  const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  return (
+    <header className={crush.header} data-arcade-rect="meters">
+      <div>
+        <h2 id={id} className={crush.title}>
+          {ARCADE_GAMES.crush.name}
+        </h2>
+        <span className={crush.difficulty}>
+          {CRUSH_DIFFICULTIES[difficulty].label}
+        </span>
+      </div>
+      <dl className={crush.meters}>
+        <div className={crush.meter}>
+          <dt>남은 시간</dt>
+          <dd>
+            <span
+              role="timer"
+              aria-label="남은 시간"
+              aria-live="off"
+              data-low={(!ended && seconds <= 15) || undefined}
+            >
+              <span aria-hidden="true">{clock}</span>
+              <span className={s.srOnly}>{seconds}초</span>
+            </span>
+          </dd>
+        </div>
+        <div className={crush.meter}>
+          <dt>레벨</dt>
+          <dd>
+            {level}
+            <span className={crush.meterTotal}> / {CRUSH_LEVELS}</span>
+          </dd>
+        </div>
+        <div className={crush.meter}>
+          <dt>터뜨린 블록</dt>
+          <dd>{clearedBlocks}</dd>
+        </div>
+      </dl>
+    </header>
+  );
+}
+
+export const crushBlockText = (count: number) => `${count}블록`;
+
+export const crushEndText = (reason: CrushEndReason) =>
+  reason === "time" ? "시간이 다 됐어요" : "블록이 위까지 찼어요";
 
 export function ArcadeSoundToggle({ className }: { className?: string }) {
   const available = useHasLearningSounds();

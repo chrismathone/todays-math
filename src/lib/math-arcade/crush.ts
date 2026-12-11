@@ -8,6 +8,33 @@ export const CRUSH_DURATION_MS = 180_000;
 export const CRUSH_DROP_MS = [
   8000, 7000, 6000, 5100, 4400, 3800, 3200,
 ] as const;
+export const CRUSH_DIFFICULTIES = {
+  easy: {
+    label: "쉬움",
+    description: "블록이 적고 천천히 내려와요.",
+    startRows: 3,
+    dropMs: [8700, 7700, 6700, 5800, 5100, 4500, 3900],
+  },
+  normal: {
+    label: "보통",
+    description: "네 줄에서 시작해요.",
+    startRows: CRUSH_START_ROWS,
+    dropMs: CRUSH_DROP_MS,
+  },
+  hard: {
+    label: "어려움",
+    description: "블록이 많고 빠르게 내려와요.",
+    startRows: 5,
+    dropMs: [7300, 6300, 5300, 4400, 3700, 3100, 2500],
+  },
+} as const;
+export type CrushDifficulty = keyof typeof CRUSH_DIFFICULTIES;
+export const CRUSH_LEVELS = CRUSH_DROP_MS.length;
+
+export function crushDifficulty(value: string | undefined): CrushDifficulty {
+  return value === "easy" || value === "hard" ? value : "normal";
+}
+
 export const CRUSH_GROUPS_PER_LEVEL = 2;
 export const CRUSH_GROUP_MIN = 3;
 export const CRUSH_NEIGHBOR_CHANCE = 0.7;
@@ -37,6 +64,7 @@ export type CrushState = CrushCounts & {
   readonly columns: CrushBoard;
   readonly seed: number;
   readonly grade: string;
+  readonly difficulty: CrushDifficulty;
   readonly nextId: number;
   readonly elapsedMs: number;
   readonly nextDropAtMs: number;
@@ -117,14 +145,20 @@ function addBlock(
   return { ...state, columns, nextId: state.nextId + 1 };
 }
 
-export function crushStart(grade: string, seed: number): CrushState {
+export function crushStart(
+  grade: string,
+  seed: number,
+  difficulty: CrushDifficulty = "normal",
+): CrushState {
+  const { startRows, dropMs } = CRUSH_DIFFICULTIES[difficulty];
   let state: CrushState = {
     grade,
     seed,
+    difficulty,
     columns: Array.from({ length: CRUSH_COLUMNS }, () => []),
     nextId: 1,
     elapsedMs: 0,
-    nextDropAtMs: CRUSH_DROP_MS[0],
+    nextDropAtMs: dropMs[0],
     reason: null,
     clearedBlocks: 0,
     clearedGroups: 0,
@@ -132,14 +166,14 @@ export function crushStart(grade: string, seed: number): CrushState {
     level: 1,
     misses: 0,
   };
-  for (let i = 0; i < CRUSH_COLUMNS * CRUSH_START_ROWS; i++) {
+  for (let i = 0; i < CRUSH_COLUMNS * startRows; i++) {
     state = addBlock(state, i % CRUSH_COLUMNS, blockRng(state));
   }
   return state;
 }
 
-function dropInterval(level: number): number {
-  return CRUSH_DROP_MS[level - 1]!;
+function dropInterval(state: CrushState, level = state.level): number {
+  return CRUSH_DIFFICULTIES[state.difficulty].dropMs[level - 1]!;
 }
 
 /** elapsedMs is the round's absolute elapsed time. Expiration wins a tie with a drop. */
@@ -161,7 +195,7 @@ export function crushAdvance(state: CrushState, elapsedMs: number): CrushState {
       rng,
     );
     if (next.reason) return next;
-    next = { ...next, nextDropAtMs: at + dropInterval(next.level) };
+    next = { ...next, nextDropAtMs: at + dropInterval(next) };
   }
   return {
     ...next,
@@ -243,13 +277,16 @@ export function crushSubmit(state: CrushState, raw: string): CrushResult {
     return { kind: "lit", block, state: { ...state, columns } };
   const clearedGroups = state.clearedGroups + groups.length;
   const level = Math.min(
-    CRUSH_DROP_MS.length,
+    CRUSH_LEVELS,
     1 + Math.floor(clearedGroups / CRUSH_GROUPS_PER_LEVEL),
   );
   const nextDropAtMs =
     level === state.level
       ? state.nextDropAtMs
-      : Math.min(state.nextDropAtMs, state.elapsedMs + dropInterval(level));
+      : Math.min(
+          state.nextDropAtMs,
+          state.elapsedMs + dropInterval(state, level),
+        );
   return {
     kind: "burst",
     groups,
