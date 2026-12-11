@@ -1,5 +1,7 @@
 # 변형본 도구 고침 — 다른 에이전트 검토 2차 (D-166)
 
+> **4차(2026-12-11 · 가지 `listen-store-rev`)는 §8** — `22a923224`(작성자 §11). **B0 · F1 · S4** · 3차 지적 여덟은 닫힘 · 리드 결정(«이름 → 흔한 낱말»은 사람 청취로) 받아들임 · 2MB 상수를 합칠 때 넣을 줄은 §8.5.
+>
 > **3차(2026-12-11 · 가지 `listen-store-rev`)는 §7** — `398079db1` · `e677e2773` · `e2685ae1e` · `f2974e9e2`. **B0 · F3 · S5** · 2차 지적은 닫힘 · 그림 길 손 한 판 통과 · 변이 26(생존 4).
 
 - 대상: `chrismathone/listen-var-fix` 의 세 커밋이다. 이 가지(`listen-core-rev2`)에 `33bdd72b0` · `63207f8da` · `9345c7280` 으로 합쳐 읽었다.
@@ -511,3 +513,165 @@
 - Codex 꼴 그림 크기: 이 기계의 1254² · 1536×1024 PNG 36장(교재 그림 폴더)의 파일 크기다.
 - 변이: 스크래치 `run11.py`. 두 시험 파일만 돌렸다(`--maxWorkers=2`).
 - 이 절에는 원 대본 · 문항 글이 없다. 탐침 문장 · 이름은 내가 지은 것이다.
+
+## 8. 4차 — `22a923224` (2026-12-11)
+
+- 대상: `chrismathone/listen-var-fix` `22a923224`(작성자 `variants-tool-fix.md` §11)이다. 이 가지(`listen-store-rev`)에 `630afed6b` 로 합쳐 읽었다(충돌 0). 앞 커밋 `4dc09ea6f`(사람 청취 묶음 `human-listen`)도 같이 들어왔다.
+- 나는 3차 검토자다. 이 도구의 작성자가 아니다.
+- 유료 호출 0 · 키 0. 데이터 폴더는 **읽기만** 했다. 지금 Codex 갈래 셋이 그 폴더에 그림을 두고 있어서, 쓰는 명령은 빈 임시 자리(`LISTENING_VARIANTS_TEST_ROOT`)에서만 돌렸다.
+- 시험: 관련 두 파일만 `--maxWorkers=2` 로 돌렸다. **162/162** 통과.
+- 리드 결정 둘을 전제로 읽었다.
+  - «이름 → 흔한 낱말»(작성자 §11.2 의 9줄)은 막지 않는다. 사람 청취로 보내고, 싣기 전 사람 청취는 리드가 원장님께 드린다.
+  - 2MB 상수 두 곳은 합칠 때 세트 저장소 쪽 한 곳을 가져오게 한다. 넣을 줄은 §8.5 에 적었다.
+- 이 절에도 원 대본 · 문항 글은 없다. 탐침 문장은 내가 지은 것이다.
+
+### 8.0 한 줄
+
+**B0 · F1 · S4.**
+
+- 3차 지적 여덟(3F1 ~ 3F3 · 3S1 ~ 3S5)은 **닫혔다.** 요일 · 7월 · 호칭(Mr → Mrs) · 이름 → 숫자 · 이름 → 요일은 이제 흠이다.
+- «four or five» → «forty-five» 와 «2, 3» → «23» 도 흠이다.
+- 새로 짚는 것은 하나다(**4F1**). 달 이름 **May · March** 와 호칭 **Miss** 는 NGSL 낱말이다. 그래서 처음부터 이름 자리에 들지 않는다.
+  - 3F1 의 고침(`FIXED_WORDS` · `TITLE_FAMILY`)은 이름 자리 **안**에서만 돈다. 이 셋에는 닿지 않는다.
+  - «in May» → «in March» · «in May» → «in June» · «Miss Kim» → «Mrs. Kim» 은 지금도 **흠 0** 이다. 바뀜 한 낱말일 뿐이라 WER 에만 들어간다.
+  - 받아 둔 전사 72판 · 1,416문항을 지금 코드로 다시 견줬다. 이 자리가 다르게 들린 곳은 **0** 이다. 다만 원고에는 달 뜻의 May · March 가 쉰 곳 남짓 있다.
+- 리드 결정은 받아들인다. 이름을 흔한 낱말로 들은 줄은 `humanListen` 에 남는다. README 9 · 10 단계와 §11.7 ⑤ 에 «싣기 전 사람 청취»가 박혀 있다.
+- 2MB 상수는 `setImport.ts` 에서 **바로 가져오면 도구가 죽는다.** `server-only` 를 끌고 오기 때문이다. 대신 `mediaMap.ts` 로 옮기는 길은 시험으로 확인했다(§8.5).
+- 내 변이 13개 가운데 **9 잡힘 · 4 생존**이다(§8.4 — 넷 다 작다).
+
+### 8.1 3차 지적은 닫혔나
+
+| 지적 | 고친 자리 | 내가 본 것 | 판정 |
+|---|---|---|---|
+| 3F1 이름 자리의 요일 · 달 · 호칭 | `transcriptCheck.ts` `FIXED_WORDS` · `TITLE_FAMILY` · `spellingKind` · `nameByKey` | 지은 문장 탐침(실제 NGSL): Friday → Sunday · July → June · Mr → Mrs 는 `criticalMisses`. Ms → Miss 는 표기 차이(`title`). 이름 → 4 · 이름 → Friday 는 흠. 이름 → him 은 표기 차이로, 리드 결정과 같다. 순서도 맞다. 호칭 · 숫자 판정이 `resolvedLine` 앞에 있어서 풀린 문장에서도 풀어 주지 않는다. | **닫힘** — 다만 NGSL 낱말인 달 · 호칭은 4F1 |
+| 3F2 붙이기가 «다시 합성 대기»를 지움 | `synthesize.ts` 의 `sourceSha256` · `review.ts` `sourceChangedSinceSynthesis` · `attach-images.ts` `synthesisFreshness` | 지문은 합성 **전에** 잰다. 그 사이에 원고가 바뀌면 «대기»로 닫혀, 안전한 쪽이다. 붙이기는 `changed > 0` 일 때만 신선도를 보고, 낡았으면 종료 코드 1 이다. 옛 합성은 시각으로 한 번 보고 지문을 적는다. 이 «한 번»은 3차 앞에 옛 `attach-images` 가 시각을 이미 지운 판을 못 가린다. 그러나 작성자가 §11.5 에서 72판을 미리 적었고 그때 «원고가 새것» 0 이었다. 받아들인다. | **닫힘** |
+| 3F3 `--from` 이 목록의 지문을 믿음 | `record-image.ts` `listRowRefusal` · `fromList` · `listPending` 의 `listedAt` · `--out` 덮기 거절 | 거절 다섯(이미 있던 칸 · 목록보다 먼저 있던 그림(2초 여유) · 바뀐 설명 · 지금 원고에 칸 없음 · PNG 아님)이 다 있다. 꼴이 틀린 목록이나 `images/` 밖 자리는 아무것도 적지 않는다. 오늘 Codex 갈래의 흐름(목록을 뽑은 **뒤**에 그림을 그림)에서는 시각 검사가 거짓 거절을 내지 않는다. | **닫힘** |
+| 3S1 그림 한도 | `images.ts` `imageOverLimit` · `shrinkToLimits` · `attachImages.tooLarge` | 붙이기가 «큰 그림 N»으로 멈추고 종료 코드 1 이다. `--shrink` 는 넘는 그림만 줄인다. 세트 저장소 싣기(`setImport.ts:483` 바이트 · 계약 `max(4000)` · `IMAGE_SIZE` 는 PNG 머리 ↔ 세트 크기)와 같은 세 가지를 본다. `images/.orig/` 는 숨김이라 표지 `files` 에 안 든다. 싣기도 세트가 가리키는 그림만 읽는다. | **닫힘**(상수 두 곳은 §8.5) |
+| 3S2 합성어 규칙이 수 놓침을 지움 | `lineErrors` 합성어 고리 · `werSegments` · «d-d → d to d» | 원고 쪽(«four or five» · «2, 3»)은 흠이 됐다. «two twenty» ↔ «220» 은 그대로 같다. **전사 쪽**(원고 «45» → 전사 «4, 5»)은 아직 같음으로 본다(4S1). | **닫힘**(원고 쪽) |
+| 3S3 표지가 8단계를 안 봄 | `metrics.ts` `verdict` · `review.ts` ⑤ · `review-set.ts --accept-metrics` | `metrics_missing` · `metrics_pending` · `metrics_out_of_band` 셋이 다 표지에 선다. 판 이름이 없는 줄(사다리)은 세 판 모두에 붙는다. 받은 줄은 판 · 줄 글자로 장부에 남는다. 작은 것 둘은 4S2. | **닫힘** |
+| 3S4 시험 빈자리 | 시험 | 내 3차 생존 변이 넷(T3 · I1 · I2 · I4)을 작성자가 시험으로 막았다. 작성자 변이 18 이 잡힌다. | **닫힘** |
+| 3S5 도중 덮기 | `budget.ts` `spendingGuard` | 처음 한 번 `during: true` 줄을 적는다. 내 변이 W7(매번 적기)도 잡힌다. | **닫힘** |
+
+### 8.2 4F1 — NGSL 낱말인 달(May · March)과 호칭 Miss 는 이름 자리 밖이라, 다르게 들려도 흠이 아니다
+
+- **자리**: `lib/metrics.ts` `nameTokens` 는 NGSL 에 **없는** 대문자 낱말만 이름 자리로 둔다. `criticalNames` 가 그 결과를 받고, `lineErrors` 의 `isCritical` 은 이름 목록과 숫자만 본다. `clipVerdict` 는 «바뀜 한 낱말은 흠으로 치지 않고 점수에만» 넣는다. `itemFeedback` 도 바뀜은 돌려주지 않는다.
+- **NGSL 을 직접 봤다**(`wordlists/ngsl-1.2-lemmatized-research.csv`). `may` · `march` · `miss` 는 **있다**. 요일 일곱 · 다른 달 열 · `mr` · `mrs` · `ms` · `mister` 는 없다.
+  - 그래서 `FIXED_WORDS` 의 `may` · `march` 와 `TITLE_FAMILY` 의 `miss` 는 원고 쪽에서는 죽은 줄이다. 들은 쪽에서는 산다(이름 → May 는 흠).
+- **재현**(지은 문장 · 실제 NGSL · `lineErrors` + `criticalNames`)
+
+  | 원고 | 들은 것 | 지금 |
+  |---|---|---|
+  | The test is in May. | … in March. | 바뀜 1 · `criticalMisses` 0 |
+  | The test is in March. | … in May. | 바뀜 1 · `criticalMisses` 0 |
+  | The test is in May. | … in June. | 바뀜 1 · `criticalMisses` 0 |
+  | See you on the 5th of May. | … of March. | 바뀜 1 · `criticalMisses` 0 |
+  | Miss Kim is here. | Mrs. Kim is here. | 바뀜 1 · `criticalMisses` 0 |
+  | (견줌) We met in July. | … in June. | `criticalMisses` 1 |
+  | (견줌) Ms. Kim is here. | Mrs. … | `criticalMisses` 1 |
+
+  - 바뀜 하나는 세트 WER(≤ 1%)에서 0.1%p 도 안 된다. 조각 판정 · 문항 `feedback` 도 바뀜을 흠으로 치지 않는다. 그래서 표지는 «끝»이 된다.
+- **지금 데이터**(읽기만)
+  - 72판 원고에서 문장 가운데의 May · March(소문자나 쉼표 뒤)는 쉰 곳 남짓이다(May 41 · March 13 — 문장 첫 «May I …» 는 뺐다. 쉼표 뒤 5곳에는 «…, May I» 가 섞였을 수 있다).
+  - 받아 둔 문항 전사 1,416개(`transcript-check.json` 의 `hypothesis`)를 지금 `lineErrors` 로 다시 견줬다. May · March · Miss · 요일 · June · July · 호칭 자리의 바뀜과 빠짐은 **0** 이다.
+  - 그러니 오늘 싣는 판에는 영향이 없다. 다시 녹음하거나 새 회차를 만들 때 이 길을 탄다(3F1 과 같은 성격).
+- **기대**(작게)
+  - 이름 목록(`criticalNames` — 이름 알려 주기 요청문 · 캐시 열쇠)은 그대로 둔다. 대신 `lineErrors` 의 «반드시 맞아야 할 낱말»에 따로 하나를 더한다.
+  - 원고에서 **문장 첫 자리가 아닌 대문자** `May` · `March` · `Miss` 는 `isCritical` 로 본다. 대문자 원고 글자를 봐야 한다. 조동사 «may» · 동사 «march» · «miss» 를 막지 않으려는 것이다.
+  - 같은 자리를 이름 자리 밖에서도 `FIXED_WORDS` · `TITLE_FAMILY` 규칙으로 판정한다. 호칭이면 같은 무리 안에서만 표기 차이(Miss ≈ Ms)다.
+  - 반례 시험 한 줄씩: May → March · March → May · Miss → Mrs(흠) · Miss → Ms(표기 차이) · «May I help you?» → «Can I help you?»(지금처럼 바뀜 1, 흠 아님).
+- 막는 것이 아니라 «사람 청취로 보낼지»로 받겠다면, 리드 결정 «이름 → 흔한 낱말»과 같은 처분이다. 다만 그때는 이 자리를 `humanListen` 에 올려야 사람이 듣는다. 지금은 **표기 차이에도 안 올라 아무도 안 듣는다.**
+
+### 8.3 S
+
+#### 4S1. 전사 쪽 수 쪼개기는 «바로 옆»만 보고 «같은 토막»은 안 본다
+
+- 자리: `lineErrors` 합성어 고리의 더함 쪽(`ins` — `(before && p === self.hyp - 1) || (after && p === self.hyp + 1)`). 빠짐 쪽은 `refSegment` 로 같은 토막을 보는데, 더함 쪽은 전사의 토막 번호가 없다.
+- 탐침: 원고 «We need 45 chairs.» ↔ 전사 «We need 4, 5 chairs.» → **흠 0 · 바뀜 0**. 45 와 «4 또는 5»는 뜻이 다르다.
+  - 견줌: 전사 «four or five chairs» 는 `criticalMisses` 1(45 → 5)로 잡힌다.
+- 시험 빈자리: 내 변이 W11(더함 쪽의 «바로 옆» 검사를 뺌)이 **산다**. 원고 «45» ↔ 전사 «four or five» 시험이 없다.
+- 기대: 전사 낱말에도 `werSegments` 로 토막 번호를 달아, 빠짐 쪽과 같이 «같은 토막»을 본다. 시험 둘(«45» ↔ «4, 5» 흠 · «45» ↔ «four or five» 흠)을 더한다.
+
+#### 4S2. 8단계 받기 · 판 사이 신선도
+
+- `acceptMetrics` 의 «합성 전에 잰 값» 검사에 시험이 없다. 내 변이 W6(`review-set.ts` 의 `verdict.beforeSynthesis` 를 뺌)이 산다. 표지 쪽(`review.ts`)의 같은 검사는 W10 으로 잡힌다. 받기만 비었다.
+- 받은 줄은 **줄 글자**에만 묶인다. 작성자 §11.1 의 «입력이 바뀌었으면 받지 않는다»는 받을 때(입력 지문이 지금과 같아야 받음)만 맞다. 받은 뒤 원고가 바뀌고 다시 쟀을 때 같은 글자(«… 92.3%»)가 나오면, 그 결정은 그대로 이어진다.
+  - 값이 같으니 대개 괜찮다. 다만 장부에 그때의 입력 지문을 같이 적어 두면 «무엇을 보고 받았나»가 남는다.
+- `metrics_pending` 은 **그 판**의 원고 · 차례표와 원본 잰 값만 견준다. 판 이름이 없는 줄(하 < 중 < 상 사다리)은 세 판 모두에 걸리는데, 다른 판의 원고가 바뀐 것은 보지 않는다.
+  - 중 판을 고치면 하 · 상 판은 «metrics 다시 대기»가 아니다. 옛 사다리 판정으로 «끝»에 머문다.
+  - 바뀐 중 판 자신은 «대기»라 싣지 못한다. 같은 회차의 다른 두 판이 실리는 사이에 사다리를 다시 잴 일이 생긴다.
+  - 기대: 판 이름이 없는 줄이 하나라도 있으면(또는 늘), 세 판의 원고 · 차례표 지문을 다 견준다.
+
+#### 4S3. 시험 빈자리 둘 — 이름 열쇠 · 원본 보관
+
+- W13(`nameByKey` 에 요일 · 달을 남김)이 산다. 들은 낱말을 표기 열쇠로 요일 · 달 «이름»에 붙이는 길이다(예: 들은 «Fryday» 가 원고의 Friday 로 붙음). 작성자 주석(«요일 · 달 · 호칭은 글자 그대로 맞아야 한다»)을 지키는 시험이 없다.
+- W2(`--shrink` 의 원본 보관을 매번 덮음)가 산다. 다만 «한 번만»이 늘 나은 것도 아니다. 다시 그린 큰 그림을 또 줄이면 `.orig/` 에는 **첫 그림**이 남는다. `.orig/` 는 싣지 않으니 해는 없다. «무엇을 남기려는가»(첫 원본인가, 마지막 원본인가)를 주석에 한 줄 적으면 된다.
+
+#### 4S4. 글 한 줄
+
+- `review-set.ts` 머리 주석과 README 8 단계는 «받은 줄은 글자 그대로 견준다 — 다시 재어 값이 바뀌면 다시 정한다»라고 맞게 적었다. 작성자 보고서 §11.1 표의 «입력이 바뀌었으면 받지 않는다»만 위(4S2)처럼 좁혀 적으면 된다.
+
+### 8.4 변이 13개 — 9 잡힘 · 4 생존
+
+작성자 변이 18 과 겹치지 않게 골랐다. 하나씩 넣고 두 시험 파일을 돌린 뒤 `git checkout` 으로 되돌렸다. 끝에 `git status` 는 깨끗하다.
+
+| 변이 | 결과 |
+|---|---|
+| W1 목록 줄에 `listedAt` · `sourceSha256` 을 안 실음 | 잡힘 |
+| W2 줄인 그림의 원본(`.orig/`)을 매번 덮음 | **생존**(4S3) |
+| W3 옛 합성의 지문 적기(backfill)를 안 함 | 잡힘 |
+| W4 큰 그림 · 다시 합성 먼저에도 종료 코드 0 | 잡힘 |
+| W5 지금 원고에 없는 칸도 적음 | 잡힘 |
+| W6 받기가 합성 전에 잰 값도 받음 | **생존**(4S2) |
+| W7 도중 덮기 장부가 부를 때마다 적힘 | 잡힘 |
+| W8 회차 전체 줄을 그 판에 안 붙임 | 잡힘 |
+| W9 옛 합성 + `set.json` 없음을 새것으로 | 잡힘 |
+| W10 표지가 합성 전에 잰 값도 받음 | 잡힘 |
+| W11 전사 쪽 수 쪼개기의 «바로 옆»을 안 봄 | **생존**(4S1) |
+| W12 이름을 요일로 들었을 때 «철자 차이» 예외를 늘 받음 | 잡힘 |
+| W13 이름 열쇠(`nameByKey`)에 요일 · 달을 남김 | **생존**(4S3) |
+
+### 8.5 2MB 상수 — 합칠 때 넣을 줄 (리드 결정)
+
+- 🔴 **`setImport.ts` 에서 바로 import 하면 안 된다.** 이 가지(두 가지가 합쳐진 상태)에서 `lib/images.ts` 를 `import { PRACTICE_IMAGE_MAX_BYTES } from "…/practice/setImport"` 로 바꿔 봤다. 그러자 두 가지가 깨졌다.
+  - `attach-images.ts` 가 tsx 에서 바로 죽는다. 까닭은 `setImport.ts` → `runtime/driveAssets.ts` → `server-only` 다.
+  - 시험 **11개가 실패**했다(«This module cannot be imported from a Client Component module»).
+- **넣을 줄**(가벼운 모듈로 옮긴다 — 세 파일 · 일곱 줄 — 시험으로 확인함):
+  1. `src/lib/english/listening/practice/mediaMap.ts` — `import { MAX_DURATION_MS, parseMp3 } from "../media/mp3";` 아래에 상수를 둔다.
+     ```ts
+     /** 연습 그림 한 장의 상한 — 싣기(setImport) · 변형본 도구(attach-images)가 같이 쓴다. */
+     export const PRACTICE_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
+     ```
+  2. `src/lib/english/listening/practice/setImport.ts:78` — `export const PRACTICE_IMAGE_MAX_BYTES = 2 * 1024 * 1024;` 를 다음 두 줄로 바꾼다. `setImport` 는 이미 `./mediaMap` 을 import 하고 있다.
+     ```ts
+     import { PRACTICE_IMAGE_MAX_BYTES } from "./mediaMap";
+     export { PRACTICE_IMAGE_MAX_BYTES };
+     ```
+  3. `scripts/listening-practice/variants/lib/images.ts:59` — 같은 줄을 다음 두 줄로 바꾸고, 위 주석 «그 파일은 세트 저장소 가지에 있어 여기서 import 하지 못한다»를 지운다.
+     ```ts
+     import { PRACTICE_IMAGE_MAX_BYTES } from "../../../../src/lib/english/listening/practice/mediaMap";
+     export { PRACTICE_IMAGE_MAX_BYTES };
+     ```
+- 확인(임시로 바꾼 뒤 되돌림 · 커밋 안 함):
+  - `attach-images.ts --all` 이 빈 임시 자리에서 끝까지 돈다.
+  - 시험 다섯 파일(`VariantsTools` · `Variants` · `SetImport` · `LoadCli` · `Media`)이 **206/206** 통과한다.
+  - 바꾼 세 파일의 ESLint 는 0 이다.
+- `mediaMap.ts` 의 import 는 `zod` · 계약(**type** 만) · `media/mp3` 뿐이다. `server-only` 로 이어지지 않는다.
+- 4000px 는 계약 `listeningPracticeImageSchema` 의 `max(4000)` 이 숫자로 박혀 있어 상수가 없다. `PRACTICE_IMAGE_MAX_SIDE` 는 그대로 둬도 된다. 합칠 때 계약에 상수를 내보내 같이 묶으면 더 좋다(필수 아님).
+
+### 8.6 리드에게
+
+1. 오늘 흐름(맡긴-목록-1211.json → 그림 → `record-image --from` → `attach-images` → `review-set --write`)은 그대로 쓰면 된다. 막을 것은 없다.
+2. **4F1** 은 오늘 싣는 판에 해당 0 이다(받은 전사로 다시 셈). 다음 손질 때 May · March · Miss 를 «반드시 맞아야 할 낱말»에 넣는다. 아니면 적어도 `humanListen` 으로 올린다.
+3. **싣기 전 사람 청취**(리드 결정)는 README 9 · 10 단계와 §11.7 ⑤ 에 있다. 작성자 셈으로 «이름 → 흔한 낱말»은 9줄이고, `humanListen` 전체는 269줄 · 들어 볼 조각 70개(`human-listen.ts`)다.
+4. 두 가지를 main 에서 합칠 때 2MB 상수는 §8.5 의 일곱 줄로 묶는다. `setImport.ts` 에서 바로 가져오면 도구가 죽는다.
+5. 4S1 ~ 4S4 는 작다. 다음 손질 때 같이 하면 된다.
+
+### 8.7 방법
+
+- 합침: `630afed6b`(listen-var-fix `22a923224` 를 이 가지에). 읽은 것은 `git show 22a923224` 의 코드 전부와 작성자 §11 이다.
+- 탐침: `lineErrors` · `criticalNames` 와 실제 NGSL 을 부르는 임시 시험 파일을 썼고, 돌린 뒤 지웠다.
+  - 지은 문장 20개를 넣었다.
+  - 데이터 스캔은 72판의 `source.json` · `transcript-check.json` 의 `hypothesis` 를 읽기만 했다(쓰기 0). 결과는 수만 남겼다.
+- NGSL 낱말 확인: `wordlists/ngsl-1.2-lemmatized-research.csv` 를 `grep` 으로 읽기만 했다.
+- 변이: 스크래치 `mut4.py`. 두 시험 파일만 돌렸다(`--maxWorkers=2`).
+- 상수 합침 확인: 세 파일을 임시로 바꾸고 시험 다섯 파일 · `attach-images --all`(빈 임시 자리) · ESLint 를 돌린 뒤 `git checkout` 으로 되돌렸다.
