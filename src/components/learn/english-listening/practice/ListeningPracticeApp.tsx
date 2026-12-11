@@ -177,11 +177,33 @@ type ExamStage =
       elapsedMs: number | null;
     };
 
+/**
+ * 시연 화면 전용 — 그 자리에서 바로 연다(«단계 바로 가기» · 원장님 2026-12-11). 원천은 시연이 그 단계까지 학생의 사건
+ * 그대로 빨리 감아 둔 것이다 — 화면은 학생이 누르는 길(고르기 창 · 시작 · 이어 하기 · 틀린 문항 연습)을 그대로 탄다.
+ */
+export type PracticeDevOpen =
+  | { at: "roundPicker"; setId: string }
+  | {
+      at: "item";
+      setId: string;
+      number: number;
+      form: PracticeDictationForm;
+    }
+  | { at: "roundEnd"; setId: string }
+  | { at: "examPicker"; setId: string }
+  | { at: "examIntro"; setId: string }
+  /** 실전 진행 — 학생의 «이어 하기»(`resumeExam`)로 연다 · 제목은 그 세트의 것 */
+  | { at: "exam"; examId: string; setId: string }
+  | { at: "examEnd"; examId: string }
+  | { at: "examWrong"; examId: string }
+  | { at: "homework" };
+
 export function ListeningPracticeApp({
   source,
   player: injected,
   originNote,
   startAt,
+  devOpen,
   onPosition,
   owner,
   clock = realClock,
@@ -194,6 +216,8 @@ export function ListeningPracticeApp({
   originNote?: string;
   /** 시연 화면 전용 — 이 세트의 이 번호부터 바로 연다(원장님이 문항을 차례 없이 보신다) */
   startAt?: { setId: string; number: number };
+  /** 시연 화면 전용 — 처음 불러온 뒤 한 번 그 자리를 연다(`PracticeDevOpen`) */
+  devOpen?: PracticeDevOpen;
   /**
    * 시연 화면 전용 — 문항을 옮길 때마다 지금 자리(회차를 나가면 null). 시연은 주소 꼬리를 이것으로 갱신해
    * 개발 서버가 화면을 다시 그려도(빠른 새로 고침) 1번으로 돌아가지 않는다.
@@ -459,6 +483,136 @@ export function ListeningPracticeApp({
     [source, examKey],
   );
 
+  /** 실전 끝의 «틀린 문항 연습하기» — 틀린 문항만 다시 듣기부터(남색) */
+  function practiceWrong(view: PracticeExamView, title: string) {
+    const wrong = [...(view.wrong ?? [])].sort((a, b) => a.number - b.number);
+    if (!wrong.length) return;
+    player.unlock();
+    setExam(null);
+    setSession({
+      spec: {
+        mode: "wrong",
+        title,
+        form: remembered(FORM_KEY, ["basic", "advanced"] as const) ?? "basic",
+        fromExamId: view.examId,
+        items: wrong.map((w) => ({
+          setId: view.setId,
+          itemId: w.itemId,
+          number: w.number,
+        })),
+      },
+      index: 0,
+      records: [],
+    });
+  }
+
+  // 시연의 «단계 바로 가기» — 회차 · 숙제를 받은 뒤 한 번. 학생이 누르는 길을 그대로 부른다
+  // 한 번 — 부모가 같은 자리를 새 값으로 다시 넘겨도(효과가 다시 돌아도) 다시 열지 않는다(시험이 지킨다 · 검토 S3)
+  const devOpened = useRef(false);
+  useEffect(() => {
+    if (!devOpen || devOpened.current || !sets) return;
+    if (devOpen.at === "homework" && !today) return;
+    devOpened.current = true;
+    // 받은 회차로 한 박자 뒤에 연다(효과 안에서 바로 상태를 바꾸지 않는다 — 처음 불러온 뒤의 바로 열기와 같은 결)
+    void Promise.resolve().then(() => openDev(devOpen, sets, today));
+    // 한 번만 — 부르는 함수들은 매 그림마다 새로 지어지지만 처음 받은 회차로 연다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [devOpen, sets, today]);
+  function openDev(
+    devOpen: PracticeDevOpen,
+    sets: PracticeSetSummary[],
+    today: PracticeToday | null,
+  ) {
+    const setOf = (setId: string) => sets.find((x) => x.setId === setId);
+    const examTitle = (view: PracticeExamView) => {
+      const own = setOf(view.setId);
+      return own ? titleOf(own) : "실전처럼";
+    };
+    switch (devOpen.at) {
+      case "roundPicker": {
+        const set = setOf(devOpen.setId);
+        if (!set) return;
+        setGrade(set.grade);
+        setPicker(
+          groupRounds(sets, set.grade).find(
+            (g) => g.key === `${set.year}-${set.round}`,
+          ) ?? null,
+        );
+        return;
+      }
+      case "item": {
+        const set = setOf(devOpen.setId);
+        if (set) void start(set, devOpen.form, devOpen.number);
+        return;
+      }
+      case "roundEnd": {
+        const set = setOf(devOpen.setId);
+        if (!set) return;
+        void source.setItems(set.setId).then((plan) =>
+          showRoundEnd(
+            {
+              mode: "self",
+              title: titleOf(set),
+              items: (plan?.items ?? []).map((i) => ({
+                setId: set.setId,
+                itemId: i.itemId,
+                number: i.number,
+                type: i.type,
+              })),
+            },
+            [],
+          ),
+        );
+        return;
+      }
+      case "examPicker": {
+        const set = setOf(devOpen.setId);
+        if (set) setGrade(set.grade);
+        setExamPick(true);
+        return;
+      }
+      case "examIntro": {
+        const set = setOf(devOpen.setId);
+        if (set) setExam({ at: "intro", set, title: titleOf(set) });
+        return;
+      }
+      case "exam": {
+        // 학생의 «이어 하기»와 같은 길(재생기 풀기 · 문항 자리 비우기 — 검토 S1)
+        const set = setOf(devOpen.setId);
+        void resumeExam({
+          examId: devOpen.examId,
+          title: set ? titleOf(set) : "실전처럼",
+        });
+        return;
+      }
+      case "examEnd":
+      case "examWrong": {
+        const at = devOpen.at;
+        void source.getExam(devOpen.examId).then(
+          (view) => {
+            const title = examTitle(view);
+            if (at === "examEnd")
+              setExam({
+                at: "end",
+                view,
+                title,
+                elapsedMs:
+                  Date.parse(view.serverNow) - Date.parse(view.startedAt),
+              });
+            else practiceWrong(view, title);
+          },
+          (reason: unknown) => setError(practiceErrorLine(reason)),
+        );
+        return;
+      }
+      case "homework": {
+        const portion = homeworkPortions(today)[0];
+        if (portion) startHomework(portion);
+        return;
+      }
+    }
+  }
+
   /**
    * 회차 끝의 숫자 — 혼자 연습은 서버 기록(«한 번에»는 첫 실행의 첫 답 · 화면이 다시 세지 않는다 · 검토 F8).
    * 숙제는 세트의 일부라 회차 기록으로 셀 수 없어 이번 판의 기록으로(보고서 — 서버의 문항별 칸을 묻는 중).
@@ -518,30 +672,7 @@ export function ListeningPracticeApp({
           setExam(null);
           setReload((n) => n + 1);
         }}
-        onPractice={() => {
-          const wrong = [...(exam.view.wrong ?? [])].sort(
-            (a, b) => a.number - b.number,
-          );
-          if (!wrong.length) return;
-          player.unlock();
-          setExam(null);
-          setSession({
-            spec: {
-              mode: "wrong",
-              title: exam.title,
-              form:
-                remembered(FORM_KEY, ["basic", "advanced"] as const) ?? "basic",
-              fromExamId: exam.view.examId,
-              items: wrong.map((w) => ({
-                setId: exam.view.setId,
-                itemId: w.itemId,
-                number: w.number,
-              })),
-            },
-            index: 0,
-            records: [],
-          });
-        }}
+        onPractice={() => practiceWrong(exam.view, exam.title)}
       />
     );
   if (exam?.at === "intro")

@@ -7,6 +7,7 @@
  *
  * 주소 꼬리: `?grade=high1` — 학생의 학년(기본 중2 · 시안의 장면) · `?set={setId}&no=7` — 그 세트의 그 번호부터 바로 연다
  * (원장님이 문항을 차례 없이 보신다 — 화면 아래 «문항 바로 열기»가 이 꼬리를 짓는다) ·
+ * `?stage=wrong` — 그 단계로 바로 연다(위 «단계 바로 가기» 띠 · `practiceDevStages.ts`) ·
  * `?fake=1` — 뿌리가 있어도 지어낸 세트 하나로(지어낸 글이라 화면을 찍어 보고서에 싣는다 · 소리가 짧아 실전 · 회차 끝까지 금방 간다).
  */
 import { notFound } from "next/navigation";
@@ -54,6 +55,7 @@ export default async function ListeningPracticeDevPage({
       skipped={library.skipped.map((s) => `${s.file} — ${s.reason}`)}
       startSetId={jumpSet?.setId ?? null}
       startNo={jumpSet?.items.some((i) => i.number === jumpNo) ? jumpNo : null}
+      startStage={typeof params.stage === "string" ? params.stage : null}
       fake={params.fake === "1"}
     />
   );

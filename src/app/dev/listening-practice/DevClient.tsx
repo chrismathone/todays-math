@@ -1,13 +1,25 @@
 "use client";
 
 /** `/dev/listening-practice` 의 손 — 메모리 원천을 짓고 학생 화면을 띄운다(학생 앱의 판 · 토큰 안에서). */
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   ListeningPracticeGrade,
   ListeningPracticeSet,
 } from "@/contracts/listeningPractice.contract";
-import { ListeningPracticeApp } from "@/components/learn/english-listening/practice/ListeningPracticeApp";
+import {
+  ListeningPracticeApp,
+  type PracticeDevOpen,
+} from "@/components/learn/english-listening/practice/ListeningPracticeApp";
+import type { PracticeSource } from "@/components/learn/english-listening/practice/source";
 import { createLocalPracticeSource } from "@/lib/english/listening/practiceLocalSource";
+import {
+  devStageAvailable,
+  isPracticeDevStage,
+  prepareDevStage,
+  PRACTICE_DEV_STAGES,
+  type PracticeDevStageGroup,
+  type PracticeDevStageId,
+} from "@/lib/english/listening/practiceDevStages";
 import { StudentAppShell } from "@/components/learn/StudentAppShell";
 import { kstDateOf } from "@/lib/kstDate";
 import learn from "@/components/learn/learn.module.css";
@@ -15,6 +27,18 @@ import learn from "@/components/learn/learn.module.css";
 const MEDIA = "/dev/listening-practice/media";
 const encodeKey = (key: string) =>
   key.split("/").map(encodeURIComponent).join("/");
+const setAudioUrl = (_setId: string, assetId: string) =>
+  `${MEDIA}/audio/${encodeURIComponent(assetId)}`;
+const imageUrl = (_setId: string, _version: number, key: string) =>
+  `${MEDIA}/image/${encodeKey(key)}`;
+
+/** 단계 바로 가기로 지은 화면 — 단계마다 새 원천 · 화면은 `nonce` 로 새로 선다 */
+interface StageView {
+  stage: PracticeDevStageId;
+  source: PracticeSource;
+  open: PracticeDevOpen | null;
+  nonce: number;
+}
 
 export function ListeningPracticeDevClient({
   sets,
@@ -24,6 +48,7 @@ export function ListeningPracticeDevClient({
   skipped,
   startSetId,
   startNo,
+  startStage = null,
   fake = false,
 }: {
   sets: ListeningPracticeSet[];
@@ -33,6 +58,8 @@ export function ListeningPracticeDevClient({
   skipped: string[];
   startSetId: string | null;
   startNo: number | null;
+  /** `?stage=` — 그 단계로 바로 연다(단계 바로 가기) */
+  startStage?: string | null;
   /** `?fake=1` 로 열었다 — 바로 열기 · 목록이 지어낸 세트를 지킨다(검토 S11 — 실제 세트의 글로 바뀌지 않게) */
   fake?: boolean;
 }) {
@@ -50,6 +77,17 @@ export function ListeningPracticeDevClient({
   const onPosition = useCallback(
     (at: { setId: string; number: number } | null) => {
       const url = new URL(window.location.href);
+      const stage = url.searchParams.get("stage");
+      // 단계를 연 채 다른 문항으로 가면 단계를 걷는다 — 새로 고침이 새 번호에서 그 단계를 다시 감지 않게(검토 S4).
+      // 문항 밖(null — 목록 · 실전)으로 가는 것은 단계가 연 자리일 수 있어 기준 세트 · 번호를 남긴다
+      if (stage && !at) return;
+      if (
+        stage &&
+        at &&
+        (url.searchParams.get("set") !== at.setId ||
+          url.searchParams.get("no") !== String(at.number))
+      )
+        url.searchParams.delete("stage");
       if (at) {
         url.searchParams.set("set", at.setId);
         url.searchParams.set("no", String(at.number));
@@ -62,32 +100,129 @@ export function ListeningPracticeDevClient({
     [],
   );
   // 원천은 한 번만 짓는다 — 서버가 세트를 다시 읽어 배열이 새로 와도 푸는 중인 기록(메모리)을 잃지 않는다
+  const [homework] = useState(() => demoHomework(sets, grade));
   const [source] = useState(() =>
     createLocalPracticeSource({
       sets,
       grade,
-      homework: demoHomework(sets, grade),
-      setAudioUrl: (_setId, assetId) =>
-        `${MEDIA}/audio/${encodeURIComponent(assetId)}`,
-      imageUrl: (_setId, _version, key) => `${MEDIA}/image/${encodeKey(key)}`,
+      homework,
+      setAudioUrl,
+      imageUrl,
     }),
   );
+  // 단계 바로 가기 — 주소의 `stage=` 로 처음부터 그 단계를 연다(새로 고침해도 그 단계 · 서버가 주소에서 읽어 준다)
+  const [initialStage] = useState(() =>
+    isPracticeDevStage(startStage) ? startStage : null,
+  );
+  // 띠가 «이 세트에 있나»를 볼 세트 — 처음은 주소의 세트, 단계를 열면 그 단계의 기준 세트
+  const [baseSetId, setBaseSetId] = useState(startSetId);
+  const [view, setView] = useState<StageView | null>(null);
+  const [preparing, setPreparing] = useState<PracticeDevStageId | null>(
+    initialStage,
+  );
+  const [stageError, setStageError] = useState("");
+  const jumpForm = useRef<HTMLFormElement>(null);
+  const nonce = useRef(0);
+  /** 기준 문항 — 아래 «문항 바로 열기»에서 고른 세트 · 번호(없으면 주소 · 그 학년 첫 세트 1번) */
+  const basis = useCallback(() => {
+    const form = jumpForm.current ? new FormData(jumpForm.current) : null;
+    const query = new URLSearchParams(window.location.search);
+    const setId =
+      String(form?.get("set") ?? "") || query.get("set") || startSetId;
+    const no = Number(form?.get("no") ?? query.get("no") ?? startNo);
+    return {
+      setId: sets.some((x) => x.setId === setId) ? setId : null,
+      number: Number.isInteger(no) && no > 0 ? no : null,
+    };
+  }, [sets, startSetId, startNo]);
+  const goStage = useCallback(
+    async (stage: PracticeDevStageId) => {
+      setPreparing(stage);
+      setStageError("");
+      const at = basis();
+      try {
+        const prepared = await prepareDevStage({
+          stage,
+          sets,
+          grade,
+          homework,
+          setId: at.setId,
+          number: at.number,
+          setAudioUrl,
+          imageUrl,
+        });
+        const url = new URL(window.location.href);
+        url.searchParams.set("stage", stage);
+        if (at.setId) url.searchParams.set("set", at.setId);
+        if (at.number) url.searchParams.set("no", String(at.number));
+        window.history.replaceState(window.history.state, "", url);
+        setBaseSetId(at.setId);
+        setView({ stage, ...prepared, nonce: ++nonce.current });
+      } catch (reason) {
+        setStageError(
+          `단계를 열지 못했습니다 — ${reason instanceof Error ? reason.message : String(reason)}`,
+        );
+      } finally {
+        setPreparing(null);
+      }
+    },
+    [basis, sets, grade, homework],
+  );
+  useEffect(() => {
+    if (initialStage) void Promise.resolve().then(() => goStage(initialStage));
+    // 처음 한 번
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const baseSet =
+    sets.find((x) => x.setId === baseSetId) ??
+    sets.find((x) => x.grade === grade) ??
+    sets[0];
   return (
     <div className={learn.page} data-dev-listening-practice="true">
-      <StudentAppShell
-        student={{ name: "시연 학생" }}
-        enabled={["english-listening"]}
-        preview
-        previewPath="/learn/english-listening/practice"
-      >
-        <ListeningPracticeApp
-          source={source}
-          originNote={originNote}
-          startAt={startAt}
-          onPosition={onPosition}
-        />
-      </StudentAppShell>
+      <StageBar
+        current={view?.stage ?? null}
+        preparing={preparing}
+        error={stageError}
+        available={(stage) => devStageAvailable(stage, baseSet, homework)}
+        onPick={(stage) => void goStage(stage)}
+      />
+      {initialStage && !view ? (
+        <p style={{ maxWidth: 760, margin: "16px auto", padding: "0 12px" }}>
+          {stageError ? null : "단계를 준비하는 중입니다."}
+        </p>
+      ) : view ? (
+        <StudentAppShell
+          key={view.nonce}
+          student={{ name: "시연 학생" }}
+          enabled={["english-listening"]}
+          preview
+          previewPath="/learn/english-listening/practice"
+        >
+          <ListeningPracticeApp
+            source={view.source}
+            originNote={originNote}
+            devOpen={view.open ?? undefined}
+            onPosition={onPosition}
+          />
+        </StudentAppShell>
+      ) : (
+        <StudentAppShell
+          student={{ name: "시연 학생" }}
+          enabled={["english-listening"]}
+          preview
+          previewPath="/learn/english-listening/practice"
+        >
+          <ListeningPracticeApp
+            source={source}
+            originNote={originNote}
+            startAt={startAt}
+            onPosition={onPosition}
+          />
+        </StudentAppShell>
+      )}
       <DevJump
+        formRef={jumpForm}
+        onSetChange={setBaseSetId}
         sets={sets}
         labels={labels}
         grade={grade}
@@ -102,6 +237,8 @@ export function ListeningPracticeDevClient({
 
 /** 개발 전용 — 세트 · 번호를 골라 주소 꼬리로 다시 연다(학생 화면 밖 · 아래). */
 function DevJump({
+  formRef,
+  onSetChange,
   sets,
   labels,
   grade,
@@ -110,6 +247,9 @@ function DevJump({
   no,
   fake,
 }: {
+  formRef: React.RefObject<HTMLFormElement | null>;
+  /** 고른 세트가 바뀌었다 — 띠가 «이 세트에 있는 단계»를 다시 본다 */
+  onSetChange: (setId: string) => void;
   sets: ListeningPracticeSet[];
   labels: Record<string, string>;
   grade: ListeningPracticeGrade;
@@ -123,6 +263,7 @@ function DevJump({
   );
   return (
     <form
+      ref={formRef}
       method="get"
       action="/dev/listening-practice"
       style={{
@@ -139,7 +280,13 @@ function DevJump({
       <b>개발 · 문항 바로 열기</b>
       <input type="hidden" name="grade" value={grade} />
       {fake ? <input type="hidden" name="fake" value="1" /> : null}
-      <select name="set" defaultValue={setId ?? ordered[0]?.setId}>
+      <select
+        name="set"
+        defaultValue={
+          setId ?? (ordered.find((x) => x.grade === grade) ?? ordered[0])?.setId
+        }
+        onChange={(event) => onSetChange(event.target.value)}
+      >
         {ordered.map((set) => (
           <option key={set.setId} value={set.setId}>
             {labels[set.setId] ?? set.setId} · {set.items.length}문항
@@ -172,6 +319,129 @@ function DevJump({
         </details>
       ) : null}
     </form>
+  );
+}
+
+const GROUP_NAME: Record<PracticeDevStageGroup, string> = {
+  self: "혼자 연습",
+  exam: "실전처럼",
+  homework: "숙제",
+};
+
+/**
+ * 개발 전용 — 학생 화면의 단계를 한 줄(넘치면 감김)로 늘어놓고 누르면 그 단계로 곧장(화면 맨 위에 붙어 있다).
+ * 기준 문항은 아래 «문항 바로 열기»에서 고른 세트 · 번호.
+ */
+function StageBar({
+  current,
+  preparing,
+  error,
+  available,
+  onPick,
+}: {
+  current: PracticeDevStageId | null;
+  preparing: PracticeDevStageId | null;
+  error: string;
+  available: (stage: PracticeDevStageId) => boolean;
+  onPick: (stage: PracticeDevStageId) => void;
+}) {
+  const [folded, setFolded] = useState(false);
+  const groups = (Object.keys(GROUP_NAME) as PracticeDevStageGroup[]).map(
+    (group) => ({
+      group,
+      stages: PRACTICE_DEV_STAGES.filter((x) => x.group === group),
+    }),
+  );
+  return (
+    <nav
+      aria-label="개발 · 단계 바로 가기"
+      data-dev-stage-bar="true"
+      style={{
+        position: "sticky",
+        top: 0,
+        zIndex: 50,
+        background: "#fffdf7",
+        borderBottom: "1px solid #d9d4c7",
+        padding: "6px 10px",
+        fontSize: 12,
+        lineHeight: 1.3,
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "4px 6px",
+          alignItems: "center",
+          maxWidth: 960,
+          margin: "0 auto",
+        }}
+      >
+        <b>개발 · 단계</b>
+        <button
+          type="button"
+          onClick={() => setFolded((x) => !x)}
+          aria-expanded={!folded}
+          style={{ fontSize: 12, padding: "1px 6px" }}
+        >
+          {folded ? "펴기" : "접기"}
+        </button>
+        {preparing ? <span role="status">준비 중</span> : null}
+        {error ? <span role="alert">{error}</span> : null}
+        {folded
+          ? null
+          : groups.map(({ group, stages }) => (
+              <span
+                key={group}
+                role="group"
+                aria-label={GROUP_NAME[group]}
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: 4,
+                  alignItems: "center",
+                  flexBasis: "100%",
+                }}
+              >
+                <span style={{ color: "#6b6555", minWidth: 52 }}>
+                  {GROUP_NAME[group]}
+                </span>
+                {stages.map((stage, k) => {
+                  const on = stage.id === current;
+                  const open = available(stage.id);
+                  return (
+                    <button
+                      key={stage.id}
+                      type="button"
+                      aria-current={on ? "step" : undefined}
+                      disabled={!open || preparing !== null}
+                      title={open ? undefined : "이 세트에 없는 단계"}
+                      onClick={() => onPick(stage.id)}
+                      style={{
+                        fontSize: 12,
+                        padding: "2px 6px",
+                        border: on ? "2px solid #1f2a44" : "1px solid #bdb6a4",
+                        background: on ? "#1f2a44" : "#fff",
+                        color: on ? "#fff" : open ? "#222" : "#999",
+                        fontWeight: on ? 700 : 400,
+                        borderRadius: 4,
+                      }}
+                    >
+                      {k + 1}. {stage.label}
+                    </button>
+                  );
+                })}
+              </span>
+            ))}
+        {folded ? null : (
+          <span style={{ flexBasis: "100%", color: "#6b6555" }}>
+            상태 알림(빨리 감기로는 못 엶) — 소리가 멈췄습니다: 듣기 · 실전 중
+            소리를 밖에서 멈춤 · 영문 자판으로 바꿔 주세요: 받아쓰기에서 한글
+            입력 · 안 들은 문장: 다시 듣기에서 [다음]으로 건너뛴 뒤
+          </span>
+        )}
+      </div>
+    </nav>
   );
 }
 
