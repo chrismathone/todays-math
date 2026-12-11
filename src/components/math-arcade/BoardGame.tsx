@@ -255,8 +255,13 @@ export function BoardGame({
                   </span>
                 );
                 const name = (
-                  <span className={g.tileName}>
-                    <FadingMath text={cell.card.name} />
+                  <span className={g.tileFace}>
+                    <span
+                      className={g.tileName}
+                      data-long-name={cell.card.name.length >= 14 || undefined}
+                    >
+                      <FadingMath text={cell.card.name} />
+                    </span>
                   </span>
                 );
                 const canOpen = canPlay && cell.state !== "flipped";

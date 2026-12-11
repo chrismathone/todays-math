@@ -271,7 +271,7 @@ export function ArcadeEnd({
         ))}
       </div>
       {boardCleared ? (
-        <p className={s.allRight}>복습판을 클리어했어요.</p>
+        <p className={s.allRight}>복습판을 클리어했어요</p>
       ) : null}
       {summary.wrong.length > 0 ? (
         <>
