@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   arcadeRecordKey,
+  boardRecordCondition,
   readArcadeRecord,
   saveArcadeRound,
   type ArcadeRecordStore,
@@ -47,6 +48,45 @@ describe("수학 오락실 — 내 기록", () => {
     expect(out.previous).toBeNull();
     expect(out.bestBefore).toBeNull();
     expect(out.record?.best).toEqual({ score: 6, total: 10 });
+  });
+
+  it("복습판의 옛 12칸 기록을 읽지 않고 학년과 난이도가 같은 판끼리 첫 답 점수를 견준다", () => {
+    const store = memoryStore();
+    const easy = boardRecordCondition("초5", "easy");
+    const oldKey = "math-arcade:v1:board:초5::탐험 카드";
+    const old = JSON.stringify({
+      best: { score: 12, total: 12 },
+      last: { score: 12, total: 12 },
+    });
+    store.setItem(oldKey, old);
+    const first = saveArcadeRound(
+      store,
+      easy,
+      summary({ game: "board", score: 8, total: 30 }),
+    );
+    expect(first.bestBefore).toBeNull();
+    expect(first.previous).toBeNull();
+    expect(store.getItem(oldKey)).toBe(old);
+    expect(arcadeRecordKey("board", easy)).toBe(
+      "math-arcade:v2:board:초5::easy",
+    );
+    expect(
+      readArcadeRecord(store, "board", boardRecordCondition("초5", "normal")),
+    ).toBeNull();
+    expect(
+      readArcadeRecord(store, "board", boardRecordCondition("중1", "easy")),
+    ).toBeNull();
+    const next = saveArcadeRound(
+      store,
+      easy,
+      summary({
+        game: "board",
+        score: 3,
+        total: 30,
+        extras: [{ label: "지운 카드", value: "30 / 30" }],
+      }),
+    );
+    expect(next.record?.best).toEqual({ score: 8, total: 30 });
   });
 
   it("더 높은 점수만 최고를 바꾸고, 지난 판은 늘 방금 판이 된다", () => {

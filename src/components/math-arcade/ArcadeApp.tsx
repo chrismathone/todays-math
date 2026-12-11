@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import type { GuideId } from "@/contracts/mathSrsGuide.contract";
 import type { JourneyTheme } from "@/lib/math-explorers/journeyThemes";
 import {
+  boardRecordCondition,
   browserArcadeStore,
   crushRecordCondition,
   readArcadeRecord,
@@ -27,7 +28,12 @@ import {
   type RainDifficulty,
   type RainMode,
 } from "@/lib/math-arcade/rainInput";
-import { pickBoardCards } from "@/lib/math-arcade/board";
+import {
+  BOARD_DIFFICULTIES,
+  boardDifficulty,
+  boardSize,
+  type BoardDifficulty,
+} from "@/lib/math-arcade/board";
 import {
   ARCADE_GAME_IDS,
   ARCADE_GAMES,
@@ -64,7 +70,7 @@ import s from "./arcade.module.css";
 type Round =
   | { game: "truth"; items: ArcadeTruthItem[]; retryOnly: boolean }
   | { game: "chosung"; items: ArcadeClozeItem[]; retryOnly: boolean }
-  | { game: "board"; cards: ArcadeBoardCard[] }
+  | { game: "board"; difficulty: BoardDifficulty }
   | { game: "rain"; mode: RainMode; difficulty: RainDifficulty }
   | { game: "nextLine" }
   | CrushRound;
@@ -74,7 +80,11 @@ type CrushRound = { game: "crush"; difficulty: CrushDifficulty };
 type View =
   | { kind: "home" }
   | { kind: "lobby" }
-  | { kind: "setup"; game: "rain" | "crush"; repeat?: RoundSetupSelection }
+  | {
+      kind: "setup";
+      game: "rain" | "crush" | "board";
+      repeat?: RoundSetupSelection;
+    }
   | { kind: "ready" | "play"; round: Round; seed: number; key: number }
   | {
       kind: "end";
@@ -95,6 +105,7 @@ const ELEMENTARY = /^초/;
 const subscribeNever = () => () => {};
 const RAIN_MODE_KEY = "math-arcade:rain-mode:v1";
 const RAIN_SETUP_KEY = "math-arcade:rain-setup:v1";
+const BOARD_SETUP_KEY = "math-arcade:board-setup:v1";
 const CRUSH_SETUP_KEY = "math-arcade:crush-setup:v1";
 const CRUSH_SETUP_GROUPS = [
   {
@@ -172,6 +183,7 @@ export function ArcadeApp({
   start = "lobby",
   startRainMode = "choice",
   startRainDifficulty = "normal",
+  startBoardDifficulty = "normal",
   startCrushDifficulty = "normal",
 }: {
   pool: ArcadePool;
@@ -184,6 +196,7 @@ export function ArcadeApp({
   start?: "home" | "lobby" | ArcadeGameId;
   startRainMode?: RainMode;
   startRainDifficulty?: RainDifficulty;
+  startBoardDifficulty?: BoardDifficulty;
   startCrushDifficulty?: CrushDifficulty;
 }) {
   const grade = pool.grade;
@@ -199,9 +212,7 @@ export function ArcadeApp({
         ? rainRecordCondition(grade, rainMode, difficulty)
         : game === "nextLine"
           ? "중1"
-          : game === "board"
-            ? `${grade}::탐험 카드`
-            : pool.chapterKey,
+          : pool.chapterKey,
     [grade, pool.chapterKey],
   );
   const crumbOf = (round: Round) =>
@@ -214,12 +225,12 @@ export function ArcadeApp({
             ? "중1 시연 · 일차방정식"
             : "중1 · 일차방정식"
           : round.game === "board"
-            ? `${grade} · 배운 개념`
+            ? `${grade} · ${BOARD_DIFFICULTIES[round.difficulty].label}`
             : `${grade} · ${pool.chapterTitle}`;
 
   const roundOf = useCallback(
     (
-      game: ArcadeSummary["game"],
+      game: Exclude<ArcadeSummary["game"], "board">,
       roundSeed: number,
       mode: RainMode = "choice",
       difficulty: RainDifficulty = "normal",
@@ -236,15 +247,37 @@ export function ArcadeApp({
           items: pickChosungRound(pool.cloze, roundSeed),
           retryOnly: false,
         };
-      if (game === "board")
-        return { game, cards: pickBoardCards(boardCards, roundSeed) };
       return game === "rain" ? { game, mode, difficulty } : { game };
     },
-    [pool, boardCards],
+    [pool],
+  );
+
+  const boardSetupGroups = useMemo(
+    () => [
+      {
+        key: "difficulty",
+        label: "난이도",
+        defaultValue: "normal",
+        options: Object.entries(BOARD_DIFFICULTIES).map(
+          ([value, { label }]) => {
+            const size = boardSize(boardCards.length, boardDifficulty(value));
+            return {
+              value,
+              label,
+              description: size
+                ? `${size}×${size} 빙고판`
+                : "카드가 아직 부족해요.",
+            };
+          },
+        ),
+      },
+    ],
+    [boardCards.length],
   );
 
   const [counter, setCounter] = useState(1);
   const [selectedRain, setSelectedRain] = useState<RoundSetupSelection>();
+  const [selectedBoard, setSelectedBoard] = useState<RoundSetupSelection>();
   const [selectedCrush, setSelectedCrush] = useState<RoundSetupSelection>();
   const [view, setView] = useState<View>(() =>
     start === "home" || start === "lobby"
@@ -254,7 +287,9 @@ export function ArcadeApp({
           round:
             start === "crush"
               ? { game: "crush", difficulty: startCrushDifficulty }
-              : roundOf(start, seed, startRainMode, startRainDifficulty),
+              : start === "board"
+                ? { game: "board", difficulty: startBoardDifficulty }
+                : roundOf(start, seed, startRainMode, startRainDifficulty),
           seed,
           key: 0,
         },
@@ -271,7 +306,7 @@ export function ArcadeApp({
     if (!hydrated || view.kind !== "lobby") return out;
     const store = browserArcadeStore();
     for (const game of ARCADE_GAME_IDS) {
-      if (game === "crush") continue;
+      if (game === "crush" || game === "board") continue;
       const record = readArcadeRecord(store, game, conditionOf(game));
       if (record)
         out[game] =
@@ -289,8 +324,29 @@ export function ArcadeApp({
     );
     if (crush)
       out.crush = `${CRUSH_DIFFICULTIES[difficulty].label} · 내 최고 ${crushScoreText(crush.best.score)}`;
+    const boardSelection = restoreRoundSetupSelection(
+      BOARD_SETUP_KEY,
+      boardSetupGroups,
+      selectedBoard,
+    );
+    const boardLevel = boardDifficulty(boardSelection.difficulty);
+    const board = readArcadeRecord(
+      store,
+      "board",
+      boardRecordCondition(grade, boardLevel),
+    );
+    if (board)
+      out.board = `${BOARD_DIFFICULTIES[boardLevel].label} · 내 최고 ${scoreText("board", board.best)}`;
     return out;
-  }, [hydrated, view, conditionOf, grade, selectedCrush]);
+  }, [
+    hydrated,
+    view,
+    conditionOf,
+    grade,
+    selectedCrush,
+    boardSetupGroups,
+    selectedBoard,
+  ]);
 
   const play = useCallback(
     (round: Round) => {
@@ -305,7 +361,7 @@ export function ArcadeApp({
   );
   const startGame = (game: ArcadeGameId) => {
     if (!open) return;
-    if (game === "rain" || game === "crush") {
+    if (game === "rain" || game === "crush" || game === "board") {
       setView({ kind: "setup", game });
       return;
     }
@@ -321,16 +377,18 @@ export function ArcadeApp({
     (round: Round, key: number) => (summary: ArcadeSummary) => {
       const save = saveArcadeRound(
         browserArcadeStore(),
-        conditionOf(
-          summary.game,
-          round.game === "rain" ? round.mode : undefined,
-          round.game === "rain" ? round.difficulty : undefined,
-        ),
+        round.game === "board"
+          ? boardRecordCondition(grade, round.difficulty)
+          : conditionOf(
+              summary.game,
+              round.game === "rain" ? round.mode : undefined,
+              round.game === "rain" ? round.difficulty : undefined,
+            ),
         summary,
       );
       setView({ kind: "end", round, summary, save, key });
     },
-    [conditionOf],
+    [conditionOf, grade],
   );
   const onDone = useMemo(
     () => (view.kind === "play" ? finish(view.round, view.key) : null),
@@ -404,6 +462,44 @@ export function ArcadeApp({
           onStart={(selection) => {
             setSelectedRain(selection);
             play({ game: "rain", ...rainSettings(selection) });
+          }}
+        />
+      </div>
+    );
+
+  if (view.kind === "setup" && view.game === "board")
+    return (
+      <div
+        className={s.stage}
+        data-game="board"
+        data-theme={theme.id}
+        data-student-practice="true"
+      >
+        <RoundSetup
+          title={ARCADE_GAMES.board.name}
+          crumb={grade}
+          groups={boardSetupGroups}
+          storageKey={BOARD_SETUP_KEY}
+          repeat={view.repeat ?? selectedBoard}
+          status={(selection) => {
+            const condition = boardRecordCondition(
+              grade,
+              boardDifficulty(selection.difficulty),
+            );
+            const record = readArcadeRecord(
+              browserArcadeStore(),
+              "board",
+              condition,
+            );
+            return record ? `내 최고 ${scoreText("board", record.best)}` : "";
+          }}
+          onBack={toLobby}
+          onStart={(selection) => {
+            setSelectedBoard(selection);
+            play({
+              game: "board",
+              difficulty: boardDifficulty(selection.difficulty),
+            });
           }}
         />
       </div>
@@ -500,19 +596,28 @@ export function ArcadeApp({
         onLobby={toLobby}
         onRetry={retry}
         onConfigure={
-          open && round.game === "rain"
+          open && round.game === "board"
             ? () =>
                 setView({
                   kind: "setup",
-                  game: "rain",
-                  repeat: { mode: round.mode, difficulty: round.difficulty },
+                  game: "board",
+                  repeat: { difficulty: round.difficulty },
                 })
-            : undefined
+            : open && round.game === "rain"
+              ? () =>
+                  setView({
+                    kind: "setup",
+                    game: "rain",
+                    repeat: { mode: round.mode, difficulty: round.difficulty },
+                  })
+              : undefined
         }
         onAgain={
           open
             ? () =>
-                round.game === "rain" ? play(round) : startGame(round.game)
+                round.game === "rain" || round.game === "board"
+                  ? play(round)
+                  : startGame(round.game)
             : null
         }
       />
@@ -556,7 +661,8 @@ export function ArcadeApp({
         <BoardGame
           key={view.key}
           crumb={crumb}
-          cards={round.cards}
+          cards={boardCards}
+          difficulty={round.difficulty}
           seed={view.seed}
           {...common}
         />

@@ -45,7 +45,7 @@ export const ARCADE_GAMES: Readonly<Record<ArcadeGameId, ArcadeGameInfo>> = {
   board: {
     letter: "C",
     name: "복습판 뒤집기",
-    line: "배운 개념 12칸",
+    line: "3×3 · 4×4 · 5×5 빙고",
     mark: "▦",
     unit: "칸",
   },

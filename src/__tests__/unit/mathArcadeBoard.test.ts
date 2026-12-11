@@ -4,9 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 // 카드 재료는 서버 전용 파일이다 — 시험(node)에서는 그 표지를 비운다
 vi.mock("server-only", () => ({}));
 import {
-  BOARD_COLS,
-  BOARD_ROWS,
-  BOARD_SIZE,
+  BOARD_DIFFICULTIES,
   boardAnswer,
   boardClose,
   boardFinish,
@@ -15,8 +13,8 @@ import {
   boardStart,
   boardSummary,
   boardTargetMs,
-  completedRows,
   pickBoardCards,
+  resolveBoardFeedback,
   type BoardPick,
   type BoardQuestion,
   type BoardState,
@@ -94,6 +92,137 @@ const playCell = (
   elapsedMs?: number,
 ) => boardClose(answerCell(state, cell, how, elapsedMs));
 
+describe("정사각형 빙고", () => {
+  it.each([
+    ["easy", 30, 3],
+    ["normal", 30, 4],
+    ["hard", 30, 5],
+    ["hard", 24, 4],
+    ["normal", 15, 3],
+    ["hard", 8, 0],
+  ] as const)("%s · %i장 → 한 변 %i칸", (difficulty, count, size) => {
+    const state = boardStart(fakeCards(count), 41, difficulty);
+    expect(state.size).toBe(size);
+    expect(state.cells).toHaveLength(size ** 2);
+    expect(state.phase).toBe(size ? "board" : "done");
+    expect(state.cleared).toBe(false);
+  });
+
+  it.each([
+    [0, 1, 2],
+    [0, 3, 6],
+    [0, 4, 8],
+    [2, 4, 6],
+  ])("가로 · 세로 · 대각선 (%i,%i,%i)은 풀이를 닫을 때 지워진다", (a, b, c) => {
+    let state = boardStart(fakeCards(12), 41, "easy");
+    state = playCell(playCell(state, a, "right"), b, "right");
+    const feedback = answerCell(state, c, "right");
+    expect(feedback.phase).toBe("feedback");
+    expect(feedback.removed).toBe(0);
+    expect(feedback.cells[c]?.state).toBe("flipped");
+    expect(boardClose(feedback)).toMatchObject({
+      removed: 3,
+      lines: 1,
+      chains: 0,
+      phase: "board",
+      nextCard: 12,
+    });
+  });
+
+  it("겹친 가로 · 세로 두 줄을 한 번에 지운다", () => {
+    let state = boardStart(fakeCards(14), 41, "easy");
+    for (const slot of [1, 3, 5, 7, 4]) state = playCell(state, slot, "right");
+    expect(state).toMatchObject({
+      removed: 5,
+      lines: 2,
+      chains: 0,
+      nextCard: 14,
+    });
+    expect(state.cells.every((cell) => cell?.state === "closed")).toBe(true);
+  });
+
+  it("카드는 제 열에서 순서를 보존하고, 덱 끝에서는 위쪽을 비워 둔다", () => {
+    let state = boardStart(fakeCards(11), 41, "easy");
+    state = playCell(state, 0, "wrong");
+    for (const slot of [6, 7, 8]) state = playCell(state, slot, "right");
+    expect(state.cells.map((cell) => cell?.card.id ?? null)).toEqual([
+      "card-10",
+      "card-11",
+      null,
+      "card-1",
+      "card-2",
+      "card-3",
+      "card-4",
+      "card-5",
+      "card-6",
+    ]);
+    expect(state.cells[3]).toMatchObject({
+      state: "retry",
+      attempts: 1,
+      firstMark: "wrong",
+    });
+    expect(boardOpen(state, 2)).toBe(state);
+    expect(boardOpen(state, 3).question).toEqual(
+      boardQuestion(fakeCard(1), 1, 41),
+    );
+  });
+
+  it("낙하 후 빈 칸과 뒤집힌 카드로 이룬 대각선은 연쇄로 지운다", () => {
+    let state = boardStart(fakeCards(9), 41, "easy");
+    for (const slot of [0, 1, 5, 6, 7]) state = playCell(state, slot, "right");
+    expect(state.removed).toBe(0);
+    const { next, waves } = resolveBoardFeedback(answerCell(state, 8, "right"));
+    expect(waves.map((wave) => wave.removed)).toEqual([[6, 7, 8], [4, 8], [3]]);
+    expect(next).toMatchObject({
+      removed: 6,
+      lines: 3,
+      chains: 2,
+      phase: "board",
+    });
+    expect(next.cells.map((cell) => cell?.card.id ?? null)).toEqual([
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "card-4",
+      "card-5",
+      "card-3",
+    ]);
+  });
+
+  it("세로줄을 지운 뒤 덱이 한 장만 남으면 그 열의 바닥까지 떨어진다", () => {
+    let state = boardStart(fakeCards(10), 41, "easy");
+    for (const slot of [0, 3, 6]) state = playCell(state, slot, "right");
+    expect([0, 3, 6].map((slot) => state.cells[slot]?.card.id ?? null)).toEqual(
+      [null, null, "card-10"],
+    );
+  });
+
+  it("마지막 카드도 지워야 클리어하고, 지운 카드의 첫 답을 끝까지 보존한다", () => {
+    let state = boardStart(fakeCards(10), 41, "easy");
+    state = playCell(state, 0, "wrong");
+    expect(boardFinish(state).cleared).toBe(false);
+    for (let answers = 0; answers < 10; answers++) {
+      const slot = state.cells.findIndex(
+        (cell) => cell && cell.state !== "flipped",
+      );
+      if (slot < 0) throw new Error("열 카드가 없다");
+      const feedback = answerCell(state, slot, "right");
+      expect(feedback.cleared).toBe(false);
+      state = boardClose(feedback);
+    }
+    expect(state).toMatchObject({ cleared: true, removed: 10, phase: "done" });
+    expect(state.cells).toEqual(Array(9).fill(null));
+    expect(boardSummary(state)).toMatchObject({
+      score: 9,
+      total: 10,
+      marks: ["wrong", ...Array(9).fill("right")],
+    });
+  });
+});
+
 /** 얼린 값은 고치려 하면 던진다(모듈은 엄격 모드) — 순수 함수인지 본다. */
 function deepFreeze<T>(value: T): T {
   if (value && typeof value === "object" && !Object.isFrozen(value)) {
@@ -103,24 +232,10 @@ function deepFreeze<T>(value: T): T {
   return value;
 }
 
-/** 고른 자리들이 «목록을 고리로 본 한 토막»이면 그 시작 자리, 아니면 -1. */
-function windowStart(indices: readonly number[], length: number): number {
-  const picked = new Set(indices);
-  for (const start of indices)
-    if (indices.every((_, offset) => picked.has((start + offset) % length)))
-      return start;
-  return -1;
-}
-
 describe("재료 — 탐험 카드를 판의 카드로", () => {
-  it("학년 일곱 모두 12장 이상이다 — 3칸 × 4줄 판이 선다", () => {
-    expect(BOARD_SIZE).toBe(BOARD_COLS * BOARD_ROWS);
-    for (const grade of GRADES) {
-      const cards = arcadeBoardCards(grade);
-      expect(cards.length, `${grade} ${cards.length}장`).toBeGreaterThanOrEqual(
-        BOARD_SIZE,
-      );
-    }
+  it("학년 일곱 모두 어려움 판을 채우고도 카드가 남는다", () => {
+    for (const grade of GRADES)
+      expect(arcadeBoardCards(grade).length, grade).toBeGreaterThan(25);
   });
 
   it("화면에 나가는 카드를 단원 차례 · 단원 안 차례 그대로, 판에 쓰는 칸만 옮긴다 — 빠진 카드가 없다", () => {
@@ -303,104 +418,27 @@ describe("재료 — 탐험 카드를 판의 카드로", () => {
   });
 });
 
-describe("pickBoardCards — 판에 올릴 12장", () => {
-  const cards = arcadeBoardCards("초3");
-  const position = new Map(cards.map((card, index) => [card.id, index]));
-  const indices = (picked: readonly ArcadeBoardCard[]) =>
-    picked.map((card) => position.get(card.id) ?? -1);
-
-  it("같은 씨앗이면 같은 판이다", () => {
-    for (const seed of [1, 2, 20261211]) {
+describe("pickBoardCards — 씨앗에서 시작하는 고리 덱", () => {
+  it("목록을 고치지 않고 씨앗이 정한 시작 자리부터 끝까지 한 바퀴 돈다", () => {
+    const cards = deepFreeze(fakeCards(30));
+    const starts = new Set<number>();
+    for (let seed = 1; seed <= 200; seed++) {
       const picked = pickBoardCards(cards, seed);
-      expect(picked).toHaveLength(BOARD_SIZE);
+      const start = cards.indexOf(picked[0]);
+      starts.add(start);
+      expect(start).toBeGreaterThanOrEqual(0);
+      expect(picked).toEqual([...cards.slice(start), ...cards.slice(0, start)]);
       expect(pickBoardCards(cards, seed)).toEqual(picked);
     }
-  });
-
-  it("서로 다른 12장을 이어진 차례로 고르고, 목록의 차례대로 놓는다", () => {
-    for (let seed = 1; seed <= 200; seed++) {
-      const at = indices(pickBoardCards(cards, seed));
-      expect(at).toHaveLength(BOARD_SIZE);
-      expect(new Set(at).size).toBe(BOARD_SIZE);
-      expect(at.every((index) => index >= 0)).toBe(true);
-      // 칸 자리는 섞지 않는다 — 한 줄이 비슷한 개념으로 모인다
-      expect(at).toEqual([...at].sort((a, b) => a - b));
-      // 이어진 한 토막이다(끝에 닿으면 처음으로 돌아가 잇는다)
-      expect(windowStart(at, cards.length), `씨앗 ${seed}`).not.toBe(-1);
-    }
-  });
-
-  it("씨앗에 따라 시작 자리가 달라지고, 어느 카드나 고르게 판에 오른다", () => {
-    // 끝에서 처음으로 잇지 않으면 맨 앞 · 맨 뒤 카드는 19판에 한 번, 가운데 카드는 19판에 12번 나온다(30장 기준).
-    // 첫 단원이 거의 안 나오는 복습판이 되지 않게 고리로 잇는다 — 그래서 카드마다 12/30 = 40%.
-    const seeds = Array.from({ length: 600 }, (_, i) => i + 1);
-    const starts = new Set<number>();
-    const appear = new Map<string, number>();
-    for (const seed of seeds) {
-      const picked = pickBoardCards(cards, seed);
-      starts.add(windowStart(indices(picked), cards.length));
-      for (const card of picked)
-        appear.set(card.id, (appear.get(card.id) ?? 0) + 1);
-    }
     expect(starts.size).toBe(cards.length);
-    for (const card of cards) {
-      const share = (appear.get(card.id) ?? 0) / seeds.length;
-      expect(share, card.id).toBeGreaterThan(0.3);
-      expect(share, card.id).toBeLessThan(0.5);
-    }
+    expect(cards).toEqual(fakeCards(30));
   });
 
-  it("같은 단원의 카드가 판에서 흩어지지 않는다", () => {
-    const unitOf = new Map(definitionCards.map((card) => [card.id, card.unit]));
-    for (const grade of GRADES) {
-      const all = arcadeBoardCards(grade);
-      for (let seed = 1; seed <= 80; seed++) {
-        const units = pickBoardCards(all, seed).map((card) =>
-          unitOf.get(card.id),
-        );
-        expect(units).toHaveLength(BOARD_SIZE);
-        const runs = units.filter(
-          (unit, index) => index === 0 || unit !== units[index - 1],
-        ).length;
-        expect(runs, `${grade} 씨앗 ${seed}`).toBe(new Set(units).size);
-      }
-    }
-  });
-
-  it("12장보다 적으면 3의 배수로 내려 있는 만큼 — 줄은 늘 세 칸이다", () => {
-    const table = [
-      [0, 0],
-      [2, 0],
-      [3, 3],
-      [5, 3],
-      [9, 9],
-      [10, 9],
-      [11, 9],
-      [12, 12],
-      [13, 12],
-      [40, 12],
-    ] as const;
-    for (const [given, expected] of table)
-      for (const seed of [1, 2, 3]) {
-        const picked = pickBoardCards(fakeCards(given), seed);
-        expect(picked, `${given}장`).toHaveLength(expected);
-        expect(new Set(picked.map((card) => card.id)).size).toBe(expected);
-      }
-    // 꼭 12장이면 고를 것이 없다 — 목록 그대로
-    expect(pickBoardCards(fakeCards(12), 5)).toEqual(fakeCards(12));
-  });
-
-  it("씨앗이 이상해도(0 · 음수 · 소수 · NaN · 아주 큰 수) 판은 선다", () => {
+  it("빈 덱과 이상한 씨앗도 다룬다", () => {
+    const cards = fakeCards(14);
+    expect(pickBoardCards([], 3)).toEqual([]);
     for (const seed of [0, -1, 1.5, Number.NaN, 2 ** 40, -(2 ** 33)])
-      expect(pickBoardCards(cards, seed), `씨앗 ${seed}`).toHaveLength(
-        BOARD_SIZE,
-      );
-  });
-
-  it("받은 목록을 고치지 않는다", () => {
-    const frozen = deepFreeze(fakeCards(20));
-    expect(pickBoardCards(frozen, 3)).toHaveLength(BOARD_SIZE);
-    expect(frozen).toEqual(fakeCards(20));
+      expect(new Set(pickBoardCards(cards, seed))).toEqual(new Set(cards));
   });
 });
 
@@ -588,48 +626,36 @@ describe("boardQuestion — 칸을 열 때마다의 물음", () => {
 
 describe("판의 흐름", () => {
   const SEED = 20261211;
-  const start = () => boardStart(fakeCards(12), SEED);
+  const start = () => boardStart(fakeCards(16), SEED);
   /** 첫 물음이 그 꼴인 첫 칸. */
   const cellWith = (state: BoardState, kind: BoardQuestion["kind"]) => {
     const index = state.cells.findIndex(
-      (cell) => boardQuestion(cell.card, 0, state.seed).kind === kind,
+      (cell) => cell && boardQuestion(cell.card, 0, state.seed).kind === kind,
     );
     if (index < 0) throw new Error(`첫 물음이 ${kind} 인 칸이 없다`);
     return index;
   };
 
-  it("처음 — 받은 차례대로 12칸이 모두 닫혀 있다", () => {
-    expect(start()).toEqual({
+  it("처음 — 받은 차례대로 기본 4×4 판에 닫힌 카드를 놓는다", () => {
+    expect(start()).toMatchObject({
       seed: SEED,
-      cells: fakeCards(12).map((card) => ({
+      size: 4,
+      cells: fakeCards(16).map((card) => ({
         card,
         state: "closed",
         attempts: 0,
         firstMark: null,
       })),
+      nextCard: 16,
+      marks: [],
       open: null,
       question: null,
       feedback: null,
-      order: [],
-      streak: 0,
-      bestStreak: 0,
-      grew: false,
-      elapsedMs: 0,
-      missed: [],
+      removed: 0,
+      lines: 0,
+      chains: 0,
       phase: "board",
     });
-  });
-
-  it("판은 세 칸짜리 줄로만 선다 — 넘치면 앞의 12장, 모자라면 3의 배수로, 한 줄도 못 채우면 끝난 판", () => {
-    expect(boardStart(fakeCards(13), 1).cells).toHaveLength(12);
-    expect(
-      boardStart(fakeCards(30), 1).cells.map((cell) => cell.card.id),
-    ).toEqual(fakeCards(12).map((card) => card.id));
-    expect(boardStart(fakeCards(10), 1).cells).toHaveLength(9);
-    const empty = boardStart(fakeCards(2), 1);
-    expect(empty.cells).toEqual([]);
-    // 열 칸이 없는 판이 «board» 에 머물면 영영 못 끝난다
-    expect(empty.phase).toBe("done");
   });
 
   it("칸을 열면 그 카드의 첫 물음이 열린다", () => {
@@ -644,7 +670,7 @@ describe("판의 흐름", () => {
         index === 4 ? { ...cell, attempts: 1 } : cell,
       ),
     );
-    expect(asking.order).toEqual([]);
+    expect(asking.marks).toEqual([]);
   });
 
   it("«연 횟수»는 여는 순간 오르고 답할 때는 그대로다 — «칸 번호 + 연 횟수»가 물음 하나의 열쇠다", () => {
@@ -668,7 +694,9 @@ describe("판의 흐름", () => {
     }
     expect(keys).toEqual(["6-1", "6-2", "6-3"]);
     // 열지 않은 칸의 횟수는 그대로다
-    expect(state.cells.filter((cell) => cell.attempts > 0)).toHaveLength(1);
+    expect(
+      state.cells.filter((cell) => cell && cell.attempts > 0),
+    ).toHaveLength(1);
   });
 
   it("맞히면 칸이 뒤집힌다 — 닫으면 판으로 돌아온다", () => {
@@ -686,7 +714,7 @@ describe("판의 흐름", () => {
       attempts: 1,
       firstMark: "right",
     });
-    expect(feedback.order).toEqual([4]);
+    expect(feedback.marks).toEqual(["right"]);
     expect(feedback.missed).toEqual([]);
     expect(feedback.elapsedMs).toBe(1200);
 
@@ -706,7 +734,7 @@ describe("판의 흐름", () => {
       attempts: 1,
       firstMark: "wrong",
     });
-    expect(feedback.order).toEqual([7]);
+    expect(feedback.marks).toEqual(["wrong"]);
     expect(feedback.missed).toHaveLength(1);
   });
 
@@ -745,7 +773,7 @@ describe("판의 흐름", () => {
     const state = playCell(start(), 0, "right");
     expect(state.cells[0]?.state).toBe("flipped");
     expect(boardOpen(state, 0)).toBe(state);
-    for (const index of [-1, 12, 1.5, Number.NaN, Number.POSITIVE_INFINITY])
+    for (const index of [-1, 16, 1.5, Number.NaN, Number.POSITIVE_INFINITY])
       expect(boardOpen(state, index), `칸 ${index}`).toBe(state);
   });
 
@@ -795,39 +823,13 @@ describe("판의 흐름", () => {
     expect(boardFinish(done)).toBe(done);
   });
 
-  it("12칸을 다 뒤집으면 판이 끝난다 — 마지막 답의 feedback 을 닫을 때", () => {
-    let state = start();
-    for (let cell = 0; cell < 11; cell++)
-      state = playCell(state, cell, "right");
-    expect(state.phase).toBe("board");
-    const last = answerCell(state, 11, "right");
-    expect(last.phase).toBe("feedback");
-    const done = boardClose(last);
-    expect(done.phase).toBe("done");
-    expect(done.open).toBeNull();
-    expect(done.question).toBeNull();
-    expect(done.feedback).toBeNull();
-    expect(done.cells.every((cell) => cell.state === "flipped")).toBe(true);
-    expect(completedRows(done)).toEqual([0, 1, 2, 3]);
-  });
-
-  it("다시 볼 칸이 남아 있으면 끝나지 않는다 — 다시 열어 맞혀야 끝난다", () => {
-    let state = start();
-    for (let cell = 0; cell < 11; cell++)
-      state = playCell(state, cell, "right");
-    state = playCell(state, 11, "wrong");
-    expect(state.phase).toBe("board");
-    state = playCell(state, 11, "right");
-    expect(state.phase).toBe("done");
-  });
-
   it("«그만하기» — 어느 때든 지금까지로 끝낸다", () => {
     // 판에서
     const some = playCell(playCell(start(), 0, "right"), 1, "wrong");
     const fromBoard = boardFinish(some);
     expect(fromBoard.phase).toBe("done");
     expect(fromBoard.cells).toEqual(some.cells);
-    expect(fromBoard.order).toEqual([0, 1]);
+    expect(fromBoard.marks).toEqual(["right", "wrong"]);
 
     // 묻는 동안 — 열어 둔 물음은 답이 아니다(칸은 닫힌 채 · 첫 답 없음 · 눈금에도 없다 — 연 횟수만 남는다)
     const asking = boardOpen(some, 5);
@@ -841,7 +843,7 @@ describe("판의 흐름", () => {
       attempts: 1,
       firstMark: null,
     });
-    expect(fromAsking.order).toEqual([0, 1]);
+    expect(fromAsking.marks).toEqual(["right", "wrong"]);
     expect(fromAsking.missed).toEqual(some.missed);
     expect(boardSummary(fromAsking).marks).toEqual(["right", "wrong"]);
 
@@ -855,30 +857,7 @@ describe("판의 흐름", () => {
       attempts: 1,
       firstMark: "pass",
     });
-    expect(fromFeedback.order).toEqual([0, 1, 5]);
-  });
-
-  it("줄 완성 — 가로 세 칸이 다 뒤집힌 줄만", () => {
-    let state = start();
-    expect(completedRows(state)).toEqual([]);
-    state = playCell(playCell(state, 0, "right"), 1, "right");
-    expect(completedRows(state)).toEqual([]);
-    state = playCell(state, 2, "right");
-    expect(completedRows(state)).toEqual([0]);
-    // 셋째 줄: 한 칸이 «다시 볼 칸»이면 완성이 아니다
-    state = playCell(playCell(state, 6, "right"), 7, "right");
-    state = playCell(state, 8, "wrong");
-    expect(completedRows(state)).toEqual([0]);
-    state = playCell(state, 8, "right");
-    expect(completedRows(state)).toEqual([0, 2]);
-    // 세로로 다 뒤집어도 줄이 아니다
-    state = playCell(playCell(state, 4, "right"), 10, "right");
-    expect(completedRows(state)).toEqual([0, 2]);
-    // 답을 낸 순간(feedback)에 이미 센다 — 화면이 닫기 전에 줄 완성을 알릴 수 있다
-    state = playCell(state, 3, "right");
-    const completing = answerCell(state, 5, "right");
-    expect(completing.phase).toBe("feedback");
-    expect(completedRows(completing)).toEqual([0, 1, 2]);
+    expect(fromFeedback.marks).toEqual(["right", "wrong", "pass"]);
   });
 
   it("첫 답은 바뀌지 않는다 — 다시 열어 맞혀도 눈금 · 틀린 것은 첫 답 그대로", () => {
@@ -892,13 +871,13 @@ describe("판의 흐름", () => {
       attempts: 3,
       firstMark: "wrong",
     });
-    expect(state.order).toEqual([3]);
+    expect(state.marks).toEqual(["wrong"]);
     expect(state.missed).toEqual(missed);
     expect(state.missed).toHaveLength(1);
 
     // 첫 답이 맞은 칸은 «틀린 것»에 없다
     state = playCell(state, 4, "right");
-    expect(state.order).toEqual([3, 4]);
+    expect(state.marks).toEqual(["wrong", "right"]);
     expect(state.missed).toHaveLength(1);
   });
 
@@ -1015,7 +994,7 @@ describe("판의 흐름", () => {
       [2, "right", 800],
     ];
     const run = () => {
-      let state = deepFreeze(boardStart(deepFreeze(fakeCards(12)), SEED));
+      let state = deepFreeze(boardStart(deepFreeze(fakeCards(16)), SEED));
       const trail: BoardState[] = [state];
       for (const [cell, how, elapsedMs] of script) {
         const asking = deepFreeze(boardOpen(state, cell));
@@ -1032,7 +1011,7 @@ describe("판의 흐름", () => {
     expect(first).toEqual(run());
     // 얼렸는데도 끝까지 갔다 = 받은 상태를 고친 걸음이 없다
     expect(first.at(-1)?.phase).toBe("done");
-    expect(first[0]).toEqual(boardStart(fakeCards(12), SEED));
+    expect(first[0]).toEqual(boardStart(fakeCards(16), SEED));
   });
 
   it("상태는 그대로 직렬화된다 — JSON 으로 옮겼다 되돌려 이어 할 수 있다", () => {
@@ -1045,327 +1024,146 @@ describe("판의 흐름", () => {
     );
   });
 
-  it("아무렇게나 눌러도 판의 셈이 어긋나지 않는다 — 실제 카드로 300판", () => {
-    // 정해 둔 장면만으로는 «이 차례로 누르면 어긋난다»를 못 본다. 씨앗으로 정한 차례대로 아무 함수나 부르고(차례가 아닌 호출 ·
-    // 없는 칸 · 꼴이 안 맞는 답 포함) 걸음마다 눈금 · 첫 답 · 틀린 것 · 줄 · 요약이 칸과 맞는지 본다.
-    const picks: BoardPick[] = [0, 1, 2, 3, 4, -1, true, false, null];
-    const problems: string[] = [];
-    const ended = { cleared: 0, stopped: 0 };
+  it("실제 카드로 300판 — 무작위 답과 다시 열기에서도 카드와 첫 답 기록을 보존한다", () => {
+    const difficulties = Object.keys(
+      BOARD_DIFFICULTIES,
+    ) as (keyof typeof BOARD_DIFFICULTIES)[];
     for (let seed = 1; seed <= 300; seed++) {
       const rng = arcadeRng(seed);
       const grade = GRADES[seed % GRADES.length];
+      const deck = pickBoardCards(arcadeBoardCards(grade), seed);
+      const firstAnswers = new Map<string, How>();
+      const removedIds = new Set<string>();
+      const stopEarly = seed % 5 === 0;
       let state = boardStart(
-        pickBoardCards(arcadeBoardCards(grade), seed),
+        deck,
         seed,
+        difficulties[seed % difficulties.length],
       );
-      let stopped = false;
-      for (let step = 0; step < 5000 && state.phase !== "done"; step++) {
-        const before = state;
-        const question = before.question;
-        const roll = rng.int(1, 1000);
-        let accepted: boolean;
-        let call: string;
-        /** 이 걸음에 받아들여진 «열기»의 칸 · «답»의 판정 — 아니면 그대로. */
-        let opened = -1;
-        let answered: How | null = null;
-        if (roll <= 350) {
-          const index = rng.int(-1, BOARD_SIZE);
-          state = boardOpen(before, index);
-          accepted =
-            before.phase === "board" &&
-            index >= 0 &&
-            index < before.cells.length &&
-            before.cells[index].state !== "flipped";
-          if (accepted) opened = index;
-          call = `열기 ${index}`;
-        } else if (roll <= 700) {
-          // 묻는 동안에는 열에 일곱은 맞는 답 — 다 뒤집어 끝나는 판도 나오게
-          const pick =
-            question && rng.int(1, 10) <= 7
-              ? pickFor(question, "right")
-              : rng.pick(picks);
-          state = boardAnswer(before, pick, rng.int(-500, 40000));
-          accepted =
-            before.phase === "asking" &&
-            question !== null &&
-            (pick === null ||
-              (question.kind === "blank"
-                ? typeof pick === "number" && pick >= 0 && pick <= 3
-                : typeof pick === "boolean"));
-          if (accepted && question)
-            answered =
-              pick === null
-                ? "pass"
-                : pick ===
-                    (question.kind === "blank"
-                      ? question.answerIndex
-                      : question.answer)
-                  ? "right"
-                  : "wrong";
-          call = `답 ${String(pick)}`;
-        } else if (roll <= 998) {
-          state = boardClose(before);
-          accepted = before.phase === "feedback";
-          call = "닫기";
-        } else {
-          state = boardFinish(before);
-          accepted = true;
-          stopped = true;
-          call = "그만하기";
+      for (
+        let attempt = 0;
+        state.phase !== "done" && attempt < 300;
+        attempt++
+      ) {
+        if (stopEarly && attempt === 12) {
+          state = boardFinish(state);
+          break;
         }
-        const fail = (what: string) =>
-          problems.push(`씨앗 ${seed} · ${step}걸음 ${call}: ${what}`);
-
-        // 차례가 맞는 호출만 상태를 바꾼다
-        if (accepted === (state === before))
-          fail(
-            accepted ? "받아야 할 호출을 안 받았다" : "차례가 아닌데 바뀌었다",
-          );
-
-        // 한 번 정해진 것은 바뀌지 않는다
-        state.cells.forEach((cell, index) => {
-          const was = before.cells[index];
-          if (was.state === "flipped" && cell.state !== "flipped")
-            fail(`칸 ${index} 이 다시 덮였다`);
-          if (was.firstMark !== null && cell.firstMark !== was.firstMark)
-            fail(`칸 ${index} 의 첫 답이 바뀌었다`);
-          if (cell.attempts !== was.attempts + (index === opened ? 1 : 0))
-            fail(`칸 ${index} 의 연 횟수 — 연 칸만 하나 올라야 한다`);
-          if ((cell.state === "closed") !== (cell.firstMark === null))
-            fail(`칸 ${index} — 닫힌 칸과 «답하지 않은 칸»이 어긋난다`);
-        });
-        if (
-          state.order.slice(0, before.order.length).join() !==
-          before.order.join()
-        )
-          fail("눈금의 앞쪽이 바뀌었다");
-        if (
-          !Number.isFinite(state.elapsedMs) ||
-          state.elapsedMs < before.elapsedMs
-        )
-          fail("걸린 시간이 줄었다");
-        if (
-          state.bestStreak < before.bestStreak ||
-          state.bestStreak < state.streak
-        )
-          fail("최장 연속이 줄었다");
-
-        // 때와 열린 칸이 맞는다
-        const showing = state.phase === "asking" || state.phase === "feedback";
-        if ((state.open !== null) !== showing) fail("열린 칸이 때와 안 맞는다");
-        if ((state.question !== null) !== showing)
-          fail("물음이 때와 안 맞는다");
-        if ((state.feedback !== null) !== (state.phase === "feedback"))
-          fail("방금 낸 답이 때와 안 맞는다");
-        if (state.grew && state.phase !== "feedback")
-          fail("풀이를 보는 때가 아닌데 «연속 정답이 늘었다»가 남았다");
-        if (answered === null) {
-          if (state.streak !== before.streak)
-            fail("답하지 않았는데 연속 정답이 바뀌었다");
-        } else {
-          if (state.grew !== state.streak > before.streak)
-            fail("«연속 정답이 늘었다»가 연속 정답과 어긋난다");
-          const cell = state.cells[before.open ?? -1];
-          if (state.feedback?.mark !== answered)
-            fail(`판정이 ${answered} 이 아니다`);
-          if (cell?.state !== (answered === "right" ? "flipped" : "retry"))
-            fail("맞히면 뒤집히고 아니면 «다시 볼 칸»이어야 한다");
-          // 첫 답만 연속을 바꾼다. 다시 연 칸은 채점 결과와 상관없이 그대로다.
-          const streaks =
-            before.cells[before.open ?? -1]?.firstMark !== null ||
-            answered === "pass"
-              ? [before.streak]
-              : answered === "wrong"
-                ? [0]
-                : [before.streak, before.streak + 1];
-          if (!streaks.includes(state.streak))
-            fail(`${answered} 뒤의 연속 정답이 ${state.streak} 이다`);
-        }
-        if (state.open !== null) {
-          const cell = state.cells[state.open];
-          if (
-            JSON.stringify(state.question) !==
-            JSON.stringify(
-              boardQuestion(cell.card, cell.attempts - 1, state.seed),
-            )
-          )
-            fail("열린 물음이 «연 횟수 − 1»번째 물음이 아니다");
-        }
-
-        // 눈금 · 틀린 것 · 줄 · 요약이 칸과 맞는다
-        const marked = state.cells.flatMap((cell, index) =>
-          cell.firstMark === null ? [] : [index],
+        const slots = state.cells.flatMap((cell, index) =>
+          cell && cell.state !== "flipped" ? [index] : [],
         );
-        if ([...state.order].sort((a, b) => a - b).join() !== marked.join())
-          fail("눈금이 첫 답을 낸 칸과 다르다");
-        const firstMarks = state.order.map(
-          (index) => state.cells[index].firstMark,
-        );
-        const summary = boardSummary(state);
-        if (summary.marks.join() !== firstMarks.join())
-          fail("요약의 눈금이 칸의 첫 답과 다르다");
-        if (
-          summary.score !== firstMarks.filter((mark) => mark === "right").length
-        )
-          fail("점수가 첫 답으로 맞힌 칸 수와 다르다");
-        if (
-          summary.wrong.map((item) => item.id).join() !==
-          state.order
-            .filter((index) => state.cells[index].firstMark !== "right")
-            .map((index) => state.cells[index].card.id)
-            .join()
-        )
-          fail("틀린 것이 첫 답이 틀린 칸과 다르다");
-        const flipped = state.cells.filter(
-          (cell) => cell.state === "flipped",
-        ).length;
-        if (summary.extras[0]?.value !== `${flipped} / ${BOARD_SIZE}`)
-          fail("«맞혀 뒤집은 칸»이 칸과 다르다");
-        const rows = [0, 1, 2, 3].filter((row) =>
-          [0, 1, 2].every(
-            (col) => state.cells[row * BOARD_COLS + col].state === "flipped",
+        const slot = rng.pick(slots);
+        const cell = state.cells[slot]!;
+        const how: How =
+          rng.int(0, 4) < 3 ? "right" : rng.int(0, 1) ? "wrong" : "pass";
+        if (!firstAnswers.has(cell.card.id))
+          firstAnswers.set(cell.card.id, how);
+        const feedback = answerCell(state, slot, how);
+        const next = boardClose(feedback);
+        const onBoard = new Map(
+          next.cells.flatMap((item) =>
+            item ? [[item.card.id, item] as const] : [],
           ),
         );
-        if (completedRows(state).join() !== rows.join())
-          fail("줄 완성이 칸과 다르다");
-        if (summary.extras[1]?.value !== `${rows.length}줄`)
-          fail("요약의 줄 완성이 칸과 다르다");
-        const retry = state.cells.filter(
-          (cell) => cell.state === "retry",
-        ).length;
-        if (
-          summary.extras.length !== (retry > 0 ? 3 : 2) ||
-          (retry > 0 && summary.extras[2]?.value !== `${retry}칸`)
-        )
-          fail("«다시 볼 칸» 줄이 칸과 다르다(없으면 줄도 없다)");
-
-        // 끝나는 때 — 다 뒤집었거나 그만했을 때만
-        if (state.phase === "done" && !stopped && flipped !== BOARD_SIZE)
-          fail("다 뒤집지 않았는데 끝났다");
-        if (state.phase === "board" && flipped === BOARD_SIZE)
-          fail("다 뒤집었는데 안 끝났다");
+        for (const previous of feedback.cells) {
+          if (!previous) continue;
+          const id = previous.card.id;
+          if (onBoard.has(id)) expect(onBoard.get(id)).toBe(previous);
+          else {
+            expect(previous.state).toBe("flipped");
+            removedIds.add(id);
+          }
+        }
+        const remainingDeck = deck.slice(next.nextCard).map((item) => item.id);
+        expect(
+          [...onBoard.keys(), ...removedIds, ...remainingDeck].sort(),
+        ).toEqual(deck.map((item) => item.id).sort());
+        expect(next.removed).toBe(removedIds.size);
+        expect(next.marks).toEqual([...firstAnswers.values()]);
+        for (let slot = 0; slot < next.cells.length - next.size; slot++) {
+          if (next.cells[slot])
+            expect(next.cells[slot + next.size]).not.toBeNull();
+        }
+        state = next;
       }
-      if (state.phase !== "done") problems.push(`씨앗 ${seed}: 끝나지 않았다`);
-      else if (stopped) ended.stopped += 1;
-      else ended.cleared += 1;
+      expect(state.phase, `씨앗 ${seed}`).toBe("done");
+      expect(state.cleared).toBe(!stopEarly);
+      const summary = boardSummary(state);
+      expect(summary.score).toBe(
+        state.marks.filter((mark) => mark === "right").length,
+      );
+      expect(summary.wrong.map((item) => item.id)).toEqual(
+        [...firstAnswers]
+          .filter(([, mark]) => mark !== "right")
+          .map(([id]) => id),
+      );
     }
-    expect(problems.slice(0, 10)).toEqual([]);
-    // 두 끝(다 뒤집음 · 그만하기)이 다 넉넉히 나와야 위의 셈이 두 길을 모두 지난 것이다(지금 189판 · 111판)
-    expect(ended.cleared).toBeGreaterThan(100);
-    expect(ended.stopped).toBeGreaterThan(50);
   });
 });
 
 describe("boardSummary — 한 판 끝", () => {
   const SEED = 77;
-  const start = () => boardStart(fakeCards(12), SEED);
+  const start = () => boardStart(fakeCards(16), SEED);
   const cellsWith = (state: BoardState, kind: BoardQuestion["kind"]) =>
     state.cells.flatMap((cell, index) =>
-      boardQuestion(cell.card, 0, state.seed).kind === kind ? [index] : [],
+      cell && boardQuestion(cell.card, 0, state.seed).kind === kind
+        ? [index]
+        : [],
     );
 
-  it("아무것도 안 한 판 — 0 / 12, 눈금 없음", () => {
+  it("아무것도 안 한 판 — 0 / 16, 눈금 없음", () => {
     expect(boardSummary(boardFinish(start()))).toEqual({
       game: "board",
       score: 0,
-      total: 12,
+      total: 16,
       bestStreak: 0,
       elapsedMs: 0,
       marks: [],
       wrong: [],
       extras: [
-        { label: "맞혀 뒤집은 칸", value: "0 / 12" },
+        { label: "지운 카드", value: "0 / 16" },
         { label: "줄 완성", value: "0줄" },
+        { label: "연쇄", value: "0회" },
+        { label: "클리어", value: "미완료" },
       ],
       retryOnly: false,
     });
   });
 
-  it("수가 판과 맞는다 — 점수는 첫 답으로 맞힌 칸, 눈금은 첫 답을 낸 차례", () => {
-    let state = start();
-    state = playCell(state, 0, "right", 1000);
-    state = playCell(state, 1, "right", 1000);
-    state = playCell(state, 2, "right", 1000);
-    state = playCell(state, 4, "wrong", 1000);
-    state = playCell(state, 5, "pass", 1000);
-    state = playCell(state, 3, "right", 1000);
-    state = playCell(state, 4, "right", 1000);
-    state = boardFinish(state);
-
-    const summary = boardSummary(state);
-    expect(summary.game).toBe("board");
-    expect(summary.total).toBe(12);
-    expect(summary.marks).toEqual([
-      "right",
-      "right",
-      "right",
-      "wrong",
-      "pass",
-      "right",
-    ]);
-    expect(summary.score).toBe(4);
-    expect(summary.score).toBe(
-      summary.marks.filter((mark) => mark === "right").length,
-    );
-    expect(summary.score).toBe(
-      state.cells.filter((cell) => cell.firstMark === "right").length,
-    );
-    expect(summary.marks).toEqual(
-      state.order.map((index) => state.cells[index]?.firstMark),
-    );
-    expect(summary.wrong).toEqual(state.missed);
-    expect(summary.wrong.map((item) => item.id)).toEqual(["card-5", "card-6"]);
-    expect(summary.bestStreak).toBe(3);
+  it("첫 답 점수 · 지운 카드 · 연쇄 · 클리어는 각각 센다", () => {
+    let state = boardStart(fakeCards(9), SEED, "easy");
+    state = playCell(state, 0, "wrong");
+    for (const slot of [0, 1, 5, 6, 7, 8])
+      state = playCell(state, slot, "right");
+    const summary = boardSummary(boardFinish(state));
+    expect(summary.marks).toEqual(["wrong", ...Array(5).fill("right")]);
+    expect(summary.score).toBe(5);
+    expect(summary.wrong.map((item) => item.id)).toEqual(["card-1"]);
     expect(summary.elapsedMs).toBe(7000);
-    // 뒤집은 칸에는 다시 열어 맞힌 칸(4)도 든다 — 점수(첫 답)와 다른 수다
     expect(summary.extras).toEqual([
-      { label: "맞혀 뒤집은 칸", value: "5 / 12" },
-      { label: "줄 완성", value: "1줄" },
-      { label: "다시 볼 칸", value: "1칸" },
+      { label: "지운 카드", value: "6 / 9" },
+      { label: "줄 완성", value: "3줄" },
+      { label: "연쇄", value: "2회" },
+      { label: "클리어", value: "미완료" },
     ]);
-    expect(summary.retryOnly).toBe(false);
   });
 
   it("다시 연 세 칸을 연달아 맞혀도 결과의 최고 연속은 0이다", () => {
-    let state = start();
+    let state = boardStart(fakeCards(9), SEED, "easy");
     for (const index of [0, 1, 2]) state = playCell(state, index, "pass");
     for (const index of [0, 1, 2]) state = playCell(state, index, "right");
 
     expect(boardSummary(boardFinish(state))).toMatchObject({
       score: 0,
+      total: 9,
       bestStreak: 0,
       marks: ["pass", "pass", "pass"],
       extras: [
-        { label: "맞혀 뒤집은 칸", value: "3 / 12" },
+        { label: "지운 카드", value: "3 / 9" },
         { label: "줄 완성", value: "1줄" },
+        { label: "연쇄", value: "0회" },
+        { label: "클리어", value: "미완료" },
       ],
-    });
-  });
-
-  it("다 뒤집은 판 — «다시 볼 칸» 줄은 뺀다", () => {
-    let state = start();
-    state = playCell(state, 0, "wrong");
-    for (let cell = 0; cell < 12; cell++)
-      state = playCell(state, cell, "right");
-    expect(state.phase).toBe("done");
-    const summary = boardSummary(state);
-    expect(summary.score).toBe(11);
-    expect(summary.marks).toHaveLength(12);
-    expect(summary.extras).toEqual([
-      { label: "맞혀 뒤집은 칸", value: "12 / 12" },
-      { label: "줄 완성", value: "4줄" },
-    ]);
-  });
-
-  it("칸이 적은 판은 그 칸 수로 센다", () => {
-    const state = boardFinish(
-      playCell(boardStart(fakeCards(9), SEED), 0, "right"),
-    );
-    const summary = boardSummary(state);
-    expect(summary.total).toBe(9);
-    expect(summary.extras[0]).toEqual({
-      label: "맞혀 뒤집은 칸",
-      value: "1 / 9",
     });
   });
 

@@ -10,9 +10,8 @@ import type {
 /**
  * 수학 오락실 C «복습판 뒤집기»의 계산 (꼴 · 근거는 `types.ts` 머리말).
  *
- * 3칸 × 4줄의 판. 칸마다 배운 개념 카드 한 장이 놓이고, 칸을 누르면 그 카드에 대한 «한 번 누르는 물음» 하나가 열린다.
- * 맞히면 칸이 뒤집히고, 틀리거나 «아직 모르겠어요»면 «다시 볼 칸»이 되어 다시 열 때 같은 카드의 다른 물음이 나온다.
- * 가로 세 칸이 다 뒤집히면 줄 완성, 열두 칸이 다 뒤집히면 판이 끝난다.
+ * 난이도에 따라 한 변이 3~5칸인 판이다. 맞히면 카드가 뒤집히고, 틀리거나 «아직 모르겠어요»면
+ * 다시 열 때 같은 카드의 다른 물음이 나온다. 가로 · 세로 · 대각선이 완성되면 그 줄을 지우고 위에서 채운다.
  *
  * 재료는 탐험 카드다 — 물음도 보기도 사람이 쓴 글에서만 나온다(보기를 기계로 지어내지 않는다 · 합의 2차).
  * 그래서 물음은 둘뿐이다: 뜻 문장의 빈칸 하나(다른 빈칸은 원래 낱말로 채워 보인다) · 함정 문장 ○×.
@@ -22,17 +21,28 @@ import type {
  * 상태는 그대로 직렬화된다 — 씨앗과 누른 차례가 같으면 같은 판이다. 난수는 `arcadeRng`, 시간은 인자로만 받는다.
  */
 
-/** 판의 크기 — 폰도 PC 도 3칸 × 4줄이다(«줄 완성»의 뜻이 기기마다 달라지지 않게). */
-export const BOARD_COLS = 3;
-export const BOARD_ROWS = 4;
-export const BOARD_SIZE = 12;
+export const BOARD_DIFFICULTIES = {
+  easy: { label: "쉬움", size: 3 },
+  normal: { label: "보통", size: 4 },
+  hard: { label: "어려움", size: 5 },
+} as const;
 
-/** 판에 놓는 칸 수 — 12칸까지, 줄(세 칸)을 채우는 만큼만. 줄이 모자란 칸으로 끝나면 «줄 완성»을 셀 수 없다. */
-const boardCount = (available: number) =>
-  Math.min(BOARD_SIZE, Math.floor(available / BOARD_COLS) * BOARD_COLS);
+export type BoardDifficulty = keyof typeof BOARD_DIFFICULTIES;
+
+export function boardDifficulty(value: string | undefined): BoardDifficulty {
+  return value === "easy" || value === "hard" ? value : "normal";
+}
+
+export function boardSize(available: number, difficulty: BoardDifficulty) {
+  if (available < BOARD_DIFFICULTIES.easy.size ** 2) return 0;
+  return Math.min(
+    BOARD_DIFFICULTIES[difficulty].size,
+    Math.floor(Math.sqrt(available)),
+  );
+}
 
 /**
- * 씨앗 하나에서 쓰임새마다 다른 난수 줄기를 낸다(FNV-1a). 카드 · 몇 번째 · 쓰임새를 섞지 않으면 한 판의 열두 칸이
+ * 씨앗 하나에서 쓰임새마다 다른 난수 줄기를 낸다(FNV-1a). 카드 · 몇 번째 · 쓰임새를 섞지 않으면 한 판의 카드가
  * 모두 같은 물음 차례 · 같은 보기 자리로 나온다. 씨앗은 `arcadeRng` 와 같이 32비트 정수로 읽는다.
  */
 function mixSeed(seed: number, ...parts: (string | number)[]): number {
@@ -43,25 +53,14 @@ function mixSeed(seed: number, ...parts: (string | number)[]): number {
   return hash >>> 0;
 }
 
-/**
- * 판에 올릴 카드 — 씨앗으로 시작 자리를 정해 이어진 차례로 12장. 낱장으로 뽑지 않는 것은 같은 단원의 카드가
- * 흩어지지 않게 하려는 것이다. 카드가 12장보다 적으면 3의 배수로 내려 있는 만큼.
- *
- * 목록은 고리로 본다(끝에 닿으면 처음으로 돌아가 잇는다 — 그때 판에는 목록의 끝 토막과 앞 토막이 함께 오른다).
- * 끝에서 멈추면 맨 앞 · 맨 뒤 카드는 가운데 카드의 1/12 만큼만 나온다(30장이면 19판에 한 번 대 열두 번) —
- * 첫 단원이 거의 안 나오는 복습판이 된다.
- * 고른 카드는 목록의 차례대로 놓는다(섞지 않는다) — 한 줄이 비슷한 개념으로 모이고, 꼭 12장인 목록은 늘 같은 자리다.
- */
+/** 씨앗이 정한 시작 자리부터 목록을 고리로 한 바퀴 돌아 덱을 만든다. */
 export function pickBoardCards(
   cards: readonly ArcadeBoardCard[],
   seed: number,
 ): ArcadeBoardCard[] {
-  const count = boardCount(cards.length);
-  if (count === 0) return [];
+  if (cards.length === 0) return [];
   const start = arcadeRng(mixSeed(seed, "pick")).int(0, cards.length - 1);
-  return cards.filter(
-    (_, index) => (index - start + cards.length) % cards.length < count,
-  );
+  return [...cards.slice(start), ...cards.slice(0, start)];
 }
 
 export type BoardQuestion =
@@ -166,21 +165,28 @@ export type BoardCell = {
    * «칸 번호 + 이 값»을 물음 하나의 열쇠(시간 재기 · 시간 막대)로 쓸 수 있다. 다음에 열 때 몇 번째 물음인지도 정한다.
    */
   attempts: number;
-  /** 이 칸의 첫 답 — 다시 열어 맞혀도 바뀌지 않는다(점수 · 눈금 줄은 첫 답으로 센다). */
+  /** 다시 열어 맞혀도 점수 · 눈금 · 연속 정답에는 첫 답만 남긴다. */
   firstMark: ArcadeMark | null;
 };
 /** 빈칸은 보기 번호(0 ~ 3) · 함정은 참/거짓 · null 은 «아직 모르겠어요». */
 export type BoardPick = number | boolean | null;
 export type BoardState = {
   seed: number;
-  cells: BoardCell[];
+  size: number;
+  deck: readonly ArcadeBoardCard[];
+  nextCard: number;
+  cells: (BoardCell | null)[];
+  removed: number;
+  lines: number;
+  chains: number;
+  cleared: boolean;
   /** 열려 있는 칸(없으면 null)과 그 물음 — feedback 동안에도 남아 화면이 정답과 까닭을 보인다. */
   open: number | null;
   question: BoardQuestion | null;
   /** 방금 낸 답 — feedback 동안만. */
   feedback: { pick: BoardPick; mark: ArcadeMark } | null;
-  /** 첫 답을 낸 칸의 차례 — 눈금 줄. */
-  order: number[];
+  /** 첫 답을 낸 차례. 카드가 이동하거나 사라져도 남는다. */
+  marks: ArcadeMark[];
   streak: number;
   bestStreak: number;
   /** 방금 낸 답으로 연속 정답이 늘었나 — feedback 동안만 참일 수 있다(닫으면 내린다). */
@@ -192,35 +198,42 @@ export type BoardState = {
   phase: "board" | "asking" | "feedback" | "done";
 };
 
-/**
- * 새 판 — 받은 차례대로 칸을 놓는다(고르는 것은 `pickBoardCards`). 12장을 넘으면 앞의 12장만, 줄을 못 채우는
- * 나머지는 버린다. 한 줄도 못 채우면 열 칸이 없으므로 처음부터 끝난 판이다(«board» 에 머물면 영영 못 끝난다).
- */
+const closedCell = (card: ArcadeBoardCard): BoardCell => ({
+  card,
+  state: "closed",
+  attempts: 0,
+  firstMark: null,
+});
+
+/** 덱 앞에서 판을 채우고 다음 카드의 위치를 남긴다. 3×3을 만들 수 없으면 바로 끝난다. */
 export function boardStart(
   cards: readonly ArcadeBoardCard[],
   seed: number,
+  difficulty: BoardDifficulty = "normal",
 ): BoardState {
-  const cells = cards
-    .slice(0, boardCount(cards.length))
-    .map((card): BoardCell => ({
-      card,
-      state: "closed",
-      attempts: 0,
-      firstMark: null,
-    }));
+  const size = boardSize(cards.length, difficulty);
+  const deck = size ? [...cards] : [];
+  const nextCard = size ** 2;
   return {
-    seed,
-    cells,
+    seed: seed >>> 0,
+    size,
+    deck,
+    nextCard,
+    cells: deck.slice(0, nextCard).map(closedCell),
+    removed: 0,
+    lines: 0,
+    chains: 0,
+    cleared: false,
     open: null,
     question: null,
     feedback: null,
-    order: [],
+    marks: [],
     streak: 0,
     bestStreak: 0,
     grew: false,
     elapsedMs: 0,
     missed: [],
-    phase: cells.length > 0 ? "board" : "done",
+    phase: size > 0 ? "board" : "done",
   };
 }
 
@@ -234,8 +247,8 @@ export function boardOpen(state: BoardState, cellIndex: number): BoardState {
   if (!cell || cell.state === "flipped") return state;
   return {
     ...state,
-    cells: state.cells.map((each, index): BoardCell =>
-      index === cellIndex ? { ...each, attempts: each.attempts + 1 } : each,
+    cells: state.cells.map((each, index) =>
+      index === cellIndex ? { ...cell, attempts: cell.attempts + 1 } : each,
     ),
     open: cellIndex,
     question: boardQuestion(cell.card, cell.attempts, state.seed),
@@ -318,17 +331,17 @@ export function boardAnswer(
     : { streak: state.streak, grew: false };
   return {
     ...state,
-    cells: state.cells.map((each, index): BoardCell =>
+    cells: state.cells.map((each, index) =>
       index === open
         ? {
-            ...each,
+            ...cell,
             state: mark === "right" ? "flipped" : "retry",
-            firstMark: each.firstMark ?? mark,
+            firstMark: cell.firstMark ?? mark,
           }
         : each,
     ),
     feedback: { pick, mark },
-    order: first ? [...state.order, open] : state.order,
+    marks: first ? [...state.marks, mark] : state.marks,
     streak,
     bestStreak: Math.max(state.bestStreak, streak),
     grew,
@@ -341,19 +354,86 @@ export function boardAnswer(
   };
 }
 
-/** 정답 · 까닭을 본 뒤 판으로 돌아간다 — 칸이 다 뒤집혔으면 판이 끝난다. */
-export function boardClose(state: BoardState): BoardState {
-  if (state.phase !== "feedback") return state;
+function completedLines(cells: BoardState["cells"], size: number) {
+  const axis = Array.from({ length: size }, (_, index) => index);
+  const candidates = [
+    ...axis.map((row) => axis.map((col) => row * size + col)),
+    ...axis.map((col) => axis.map((row) => row * size + col)),
+    axis.map((index) => index * size + index),
+    axis.map((index) => index * size + size - 1 - index),
+  ];
+  return candidates.filter(
+    (line) =>
+      line.some((index) => cells[index]) &&
+      line.every((index) => !cells[index] || cells[index].state === "flipped"),
+  );
+}
+
+export type BoardWave = {
+  before: BoardState["cells"];
+  removed: number[];
+  after: BoardState["cells"];
+};
+
+/** 풀이를 닫으면 동시 완성 줄을 한꺼번에 지운다. 낙하 · 채우기 뒤 생긴 줄은 다음 연쇄에서 지운다. */
+export function resolveBoardFeedback(state: BoardState): {
+  next: BoardState;
+  waves: BoardWave[];
+} {
+  const waves: BoardWave[] = [];
+  if (state.phase !== "feedback") return { next: state, waves };
+  const { size, deck } = state;
+  let { cells, nextCard, removed, lines } = state;
+  for (
+    let complete = completedLines(cells, size);
+    complete.length > 0;
+    complete = completedLines(cells, size)
+  ) {
+    const erased = new Set(complete.flat().filter((index) => cells[index]));
+    const settled = Array<BoardCell | null>(cells.length).fill(null);
+    for (let col = 0; col < size; col++) {
+      let landing = (size - 1) * size + col;
+      for (let slot = landing; slot >= 0; slot -= size) {
+        const cell = cells[slot];
+        if (!cell || erased.has(slot)) continue;
+        settled[landing] = cell;
+        landing -= size;
+      }
+    }
+    // 새 카드도 가장 아래 빈칸에 착지한다. 덱이 모자라면 위쪽만 빈다.
+    for (let row = size - 1; row >= 0 && nextCard < deck.length; row--) {
+      for (let col = 0; col < size && nextCard < deck.length; col++) {
+        const slot = row * size + col;
+        if (!settled[slot]) settled[slot] = closedCell(deck[nextCard++]);
+      }
+    }
+    waves.push({ before: cells, removed: [...erased], after: settled });
+    cells = settled;
+    removed += erased.size;
+    lines += complete.length;
+  }
+  const cleared = removed === deck.length;
   return {
-    ...state,
-    open: null,
-    question: null,
-    feedback: null,
-    grew: false,
-    phase: state.cells.every((cell) => cell.state === "flipped")
-      ? "done"
-      : "board",
+    next: {
+      ...state,
+      cells,
+      nextCard,
+      removed,
+      lines,
+      chains: state.chains + Math.max(0, waves.length - 1),
+      cleared,
+      open: null,
+      question: null,
+      feedback: null,
+      grew: false,
+      phase: cleared ? "done" : "board",
+    },
+    waves,
   };
+}
+
+export function boardClose(state: BoardState): BoardState {
+  return resolveBoardFeedback(state).next;
 }
 
 /** «그만하기» — 지금까지로 끝낸다. 열어 두고 답하지 않은 물음은 답이 아니다(칸의 상태 · 첫 답 · 눈금은 그대로, 연 횟수만 남는다). */
@@ -369,43 +449,21 @@ export function boardFinish(state: BoardState): BoardState {
   };
 }
 
-/** 세 칸이 다 뒤집힌 줄의 번호(0부터). 답을 낸 순간(feedback)부터 센다 — 화면이 닫기 전에 줄 완성을 알릴 수 있다. */
-export function completedRows(state: BoardState): number[] {
-  const rows: number[] = [];
-  for (let row = 0; (row + 1) * BOARD_COLS <= state.cells.length; row++) {
-    const cells = state.cells.slice(row * BOARD_COLS, (row + 1) * BOARD_COLS);
-    if (cells.every((cell) => cell.state === "flipped")) rows.push(row);
-  }
-  return rows;
-}
-
-/**
- * 한 판 끝 — 다섯 게임이 같은 꼴로 낸다(`ArcadeSummary`). 점수는 첫 답으로 맞힌 칸이고, «맞혀 뒤집은 칸»에는
- * 다시 열어 맞힌 칸도 든다 — 두 수가 다를 수 있다.
- */
+/** 점수는 첫 답 정답 수다. 지운 카드 수에는 다시 열어 맞힌 카드도 든다. */
 export function boardSummary(state: BoardState): ArcadeSummary {
-  const marks = state.order.flatMap((index) => {
-    const mark = state.cells[index]?.firstMark;
-    return mark ? [mark] : [];
-  });
-  const count = (cellState: BoardCellState) =>
-    state.cells.filter((cell) => cell.state === cellState).length;
-  const retry = count("retry");
   return {
     game: "board",
-    score: state.cells.filter((cell) => cell.firstMark === "right").length,
-    total: state.cells.length,
+    score: state.marks.filter((mark) => mark === "right").length,
+    total: state.deck.length,
     bestStreak: state.bestStreak,
     elapsedMs: state.elapsedMs,
-    marks,
+    marks: [...state.marks],
     wrong: [...state.missed],
     extras: [
-      {
-        label: "맞혀 뒤집은 칸",
-        value: `${count("flipped")} / ${state.cells.length}`,
-      },
-      { label: "줄 완성", value: `${completedRows(state).length}줄` },
-      ...(retry > 0 ? [{ label: "다시 볼 칸", value: `${retry}칸` }] : []),
+      { label: "지운 카드", value: `${state.removed} / ${state.deck.length}` },
+      { label: "줄 완성", value: `${state.lines}줄` },
+      { label: "연쇄", value: `${state.chains}회` },
+      { label: "클리어", value: state.cleared ? "완료" : "미완료" },
     ],
     retryOnly: false,
   };
