@@ -14,6 +14,9 @@ import type {
 } from "@/contracts/listeningPractice.contract";
 import { MAX_DURATION_MS, parseMp3 } from "../media/mp3";
 
+/** 연습 그림 한 장의 상한 — 싣기(setImport) · 변형본 도구(attach-images)가 같이 쓴다. */
+export const PRACTICE_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
+
 const sha256 = z.string().regex(/^[a-f0-9]{64}$/);
 const count = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 

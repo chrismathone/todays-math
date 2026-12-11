@@ -55,6 +55,7 @@ import { examSteps } from "./exam";
 import {
   PRACTICE_CLIP_GAP_WARN_MS,
   PRACTICE_CLIP_RULE,
+  PRACTICE_IMAGE_MAX_BYTES,
   practiceClipRanges,
   practiceVariableBitrate,
   practiceImageRefs,
@@ -75,7 +76,8 @@ import type { PracticeDatabase, PracticeSql } from "./store";
 
 /** 기존 듣기 음원의 원본 상한(64MB) — 32MB 를 넘으면 운영 자리가 기존 신뢰 등록 길처럼 1MB 조각으로 올린다(`setImport.server.ts`) */
 export const PRACTICE_AUDIO_MAX_BYTES = MAX_ORIGINAL_BYTES;
-export const PRACTICE_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
+/** 그림 한 장의 상한(2MB) — 변형본 도구도 같이 쓰도록 가벼운 `mediaMap.ts` 에 둔다(이 파일은 `server-only` 로 이어진다) */
+export { PRACTICE_IMAGE_MAX_BYTES };
 
 export interface PracticeImportRefusal {
   code: string;
