@@ -172,16 +172,24 @@ function readNumber(
  *   · 수 뒤의 «dollar(s)» · 수 앞의 «number» 는 지운다 — 전사기는 «$18» · «#1» · «1.» 로 적는다.
  *   · 점으로 적은 시각(«12.30»)은 «12 30». 한 자리 소수(«2.5»)는 그대로.
  *   · 낱자리 수가 둘 이상 이어지면(«4-7-2-1» · «four seven two one») 한 수 «4721».
+ *   · 외따로 선 «한 자리-한 자리»(«7-0» · «3-5»)는 «7 to 0» — 전사기는 점수 · 범위를 붙임표로 적는다(낱자리 잇기가
+ *     «70» 으로 읽지 않게 — 3차 검토 3S2 를 고치며 · 72판 원고에는 이 꼴이 없다).
  * 원고와 전사에 똑같이 적용한다 — 한쪽만 바꾸지 않는다.
  */
 export function werTokens(text: string): string[] {
+  return werSegments(text).flat();
+}
+
+/** `werTokens` 를 문장 부호(쉼표 · 마침표 · 물음표 …) 토막으로 나눈 채로 — 수 둘이 한 토막에 붙어 있었는지 볼 때 쓴다. */
+export function werSegments(text: string): string[][] {
   const prepared = normalizeEnglish(
     text
       .replace(/(\d+)(st|nd|rd|th)\b/gi, "$1")
+      .replace(/(?<![\d-])(\d)-(\d)(?![\d-])/g, "$1 to $2")
       .replace(/-/g, " ")
       .replace(/\balright\b/gi, "all right"),
   ).replace(/\b(\d{1,2})\.(\d{2})(?!\d)/g, "$1 $2");
-  return prepared.split(/[,;!?]+|\.(?=\s|$)/).flatMap(segmentTokens);
+  return prepared.split(/[,;!?]+|\.(?=\s|$)/).map(segmentTokens);
 }
 
 /** 문장 부호 사이 한 토막의 견줌용 낱말 — 수는 토막 안에서만 읽는다. */

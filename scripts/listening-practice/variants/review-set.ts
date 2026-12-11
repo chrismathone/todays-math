@@ -5,6 +5,11 @@
  *   npx tsx scripts/listening-practice/variants/review-set.ts --grade 고1 --round 2025-1 [--level low]        # 판정만 찍는다
  *   npx tsx scripts/listening-practice/variants/review-set.ts --grade 고1 --round 2025-1 --write              # review.json 을 쓴다
  *   npx tsx scripts/listening-practice/variants/review-set.ts --all [--write]                                 # 판 폴더 전부
+ *   npx tsx scripts/listening-practice/variants/review-set.ts --grade 중2 --round 2026-1 --level mid --accept-metrics "<리드 결정>" [--write]
+ *
+ * 8단계 잰 값(`metrics.json` 의 `verdict`)의 기준 밖 줄은 «metrics_out_of_band» 로 남는다(3차 검토 3S3). 리드가 받기로
+ * 정한 판은 `--accept-metrics "<까닭>"`(한 판만 — `--level` 이 있어야 한다)으로 그 판의 지금 기준 밖 줄을
+ * `_shared/metrics-accepted.jsonl` 에 적는다. 받은 줄은 글자 그대로 견준다 — 다시 재어 값이 바뀌면 다시 정한다.
  *
  * README 9단계 끝에 돌린다. 여러 번 돌려도 같다(`builtAt` 만 바뀐다).
  * `files` 는 싣는 바이트 전부의 지문 — 세트 폴더 기준 POSIX 경로 → 소문자 hex sha256, `set.json` · `audio.mp3` ·
@@ -13,7 +18,14 @@
  * 표지를 다시 쓴다. `setSha256`(set.json 만)은 옛 읽기용으로 남긴다.
  */
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  statSync,
+} from "node:fs";
 import path from "node:path";
 import { listeningPracticeSetSchema } from "../../../src/contracts/listeningPractice.contract";
 import {
@@ -21,6 +33,8 @@ import {
   GRADES,
   LEVELS,
   LEVEL_LABELS,
+  SHARED_DIR,
+  argValue,
   clipCacheDir,
   levelDir,
   levelFromArgs,
@@ -37,6 +51,9 @@ import {
   timelineClipsForFile,
 } from "./synthesize";
 import {
+  metricsLinesFor,
+  readMetricsVerdict,
+  recordedSourceSha256,
   reviewSet,
   solveEntriesFor,
   solveFileLevel,
@@ -44,6 +61,97 @@ import {
   type SolveFile,
 } from "./lib/review";
 import { solveSheetDigests } from "./solve-sheet";
+import { sourceFileSha256 } from "./lib/source";
+import { metricsInputs } from "./metrics";
+
+/** 리드가 받기로 정한 8단계 기준 밖 줄의 장부(한 줄 = 판 하나의 줄 하나). */
+export const METRICS_ACCEPTED = path.join(SHARED_DIR, "metrics-accepted.jsonl");
+
+const roundKey = (ref: RoundRef) => `${ref.grade}/${ref.year}-${ref.round}`;
+
+/** 그 판에 받은 기준 밖 줄(글자 그대로). */
+export function acceptedMetricsLines(
+  ref: RoundRef,
+  level: VariantLevel,
+  file = METRICS_ACCEPTED,
+): Set<string> {
+  if (!existsSync(file)) return new Set();
+  const out = new Set<string>();
+  for (const raw of readFileSync(file, "utf8").split("\n")) {
+    if (!raw.trim()) continue;
+    const entry = JSON.parse(raw) as {
+      round?: unknown;
+      level?: unknown;
+      line?: unknown;
+    };
+    if (
+      entry.round === roundKey(ref) &&
+      entry.level === level &&
+      typeof entry.line === "string"
+    )
+      out.add(entry.line);
+  }
+  return out;
+}
+
+/** 그 판의 8단계 입력 — `metrics.json` 의 판정 · 지금 입력의 지문 · 받은 줄. */
+function metricsFor(ref: RoundRef, level: VariantLevel) {
+  const inputs = metricsInputs(ref);
+  return {
+    verdict: readMetricsVerdict(
+      readJson<unknown>(path.join(variantRoot(ref), "metrics.json")),
+    ),
+    current: {
+      originalStructureSha256: inputs.originalStructureSha256,
+      sourceSha256: inputs.levels[level].sourceSha256,
+      timelineSha256: inputs.levels[level].timelineSha256,
+    },
+    accepted: acceptedMetricsLines(ref, level),
+  };
+}
+
+/**
+ * `--accept-metrics "<까닭>"` — 그 판의 지금 기준 밖 줄을 받은 줄 장부에 적는다. 잰 뒤에 입력이 바뀌었거나 잰 값이
+ * 없으면 던진다(먼저 metrics.ts). 적은 줄 수를 돌려준다.
+ */
+export function acceptMetrics(
+  ref: RoundRef,
+  level: VariantLevel,
+  reason: string,
+  file = METRICS_ACCEPTED,
+): string[] {
+  const metrics = metricsFor(ref, level);
+  const { verdict, current } = metrics;
+  const measured = verdict?.inputs.levels[level];
+  if (
+    !verdict ||
+    verdict.beforeSynthesis ||
+    !measured ||
+    verdict.inputs.originalStructureSha256 !==
+      current.originalStructureSha256 ||
+    measured.sourceSha256 !== current.sourceSha256 ||
+    measured.timelineSha256 !== current.timelineSha256
+  )
+    throw new Error(
+      "8단계 잰 값이 없거나 지금 원고 · 차례표 · 원본과 다릅니다 — 먼저 metrics.ts 를 돌리세요(값 0).",
+    );
+  const lines = metricsLinesFor(level, verdict).filter(
+    (line) => !acceptedMetricsLines(ref, level, file).has(line),
+  );
+  if (lines.length) {
+    mkdirSync(path.dirname(file), { recursive: true });
+    appendFileSync(
+      file,
+      lines
+        .map(
+          (line) =>
+            `${JSON.stringify({ at: new Date().toISOString(), round: roundKey(ref), level, line, reason })}\n`,
+        )
+        .join(""),
+    );
+  }
+  return lines;
+}
 import { writeFileAtomic } from "./lib/openai";
 
 const mtime = (file: string) =>
@@ -144,11 +252,16 @@ async function judgeLevel(ref: RoundRef, level: VariantLevel, dir: string) {
     Boolean(timeline && placed.timeline) &&
     JSON.stringify(timeline!.clips) ===
       JSON.stringify(timelineClipsForFile(placed.timeline!));
+  const synthesis = readJson<{ sourceSha256?: unknown }>(
+    path.join(dir, "synthesis.json"),
+  );
   const result = reviewSet({
     level,
     source,
     set,
     setError,
+    sourceSha256: sourceFileSha256(path.join(dir, "source.json")),
+    synthesizedSourceSha256: recordedSourceSha256(synthesis),
     mtimes: {
       source: mtime(path.join(dir, "source.json"))!,
       set: mtime(path.join(dir, "set.json")),
@@ -158,6 +271,7 @@ async function judgeLevel(ref: RoundRef, level: VariantLevel, dir: string) {
     synthesisCurrent,
     solves: solveFiles(ref, level),
     sheetDigests: solveSheetDigests(source),
+    metrics: metricsFor(ref, level),
     clips: new Map(requests.map((r) => [r.clip.clipId, r.request.input])),
     clipQa: readJson(path.join(dir, "clip-qa.json")),
     transcriptCheck: readJson(path.join(dir, "transcript-check.json")),
@@ -270,6 +384,25 @@ export async function runReviews(
 }
 
 async function main() {
+  if (process.argv.includes("--accept-metrics")) {
+    const reason = argValue("--accept-metrics")?.trim();
+    if (!reason)
+      throw new Error(
+        '--accept-metrics 에는 까닭 글을 주세요(예: --accept-metrics "리드 결정 …").',
+      );
+    if (process.argv.includes("--all") || !process.argv.includes("--level"))
+      throw new Error(
+        "--accept-metrics 는 한 판만 — --grade · --round · --level 을 주세요.",
+      );
+    const ref = roundFromArgs();
+    const level = levelFromArgs();
+    const lines = acceptMetrics(ref, level, reason);
+    console.log(
+      lines.length
+        ? `받은 기준 밖 줄 ${lines.length}(장부에 남김): ${lines.join(" · ")}`
+        : "받을 기준 밖 줄이 없습니다(이미 받았거나 기준 안).",
+    );
+  }
   process.exitCode = (
     await runReviews(targets(), { write: process.argv.includes("--write") })
   ).exitCode;

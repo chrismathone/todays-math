@@ -254,7 +254,9 @@ async function main() {
     retakesBought: 0,
   };
   // 새 다시 녹음을 열기 전마다 지금 든 값을 다시 본다(2차 검토 2S1) — 상한에 닿으면 새 녹음을 열지 않는다.
-  const retakeOpen = yes ? spendingGuard({ ref }) : null;
+  const retakeOpen = yes
+    ? spendingGuard({ ref, command: `qa-clips ${level}` })
+    : null;
   const cappedClips: { clipId: string; why: string }[] = [];
 
   // 빠르기의 기준 — 첫 녹음(캐시)의 초당 글자 중앙값을 영어 말 · 한국어 안내로 따로.
