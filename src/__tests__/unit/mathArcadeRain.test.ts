@@ -6,6 +6,7 @@ import {
   RAIN_SECONDS,
   RAIN_WATER_MAX,
   rainAnswer,
+  rainWaterPct,
   rainDropRemainingMs,
   rainRemainingMs,
   rainStart,
@@ -469,6 +470,26 @@ describe("연산 산성비 — 과녁과 답", () => {
 });
 
 /* ── 끝 ─────────────────────────────────────────────── */
+
+describe("연산 산성비 — 들판의 물 높이", () => {
+  // 원장님 12-11 «물이 다 차면 게임오버 — 0/5 면 5번만에 물이 다 차야» · «가득 차면 마지막 방울은 바로 잠긴다 —
+  // 더 스마트하게» → «마지막에 꽉 차오름»: 네 칸까지는 판의 1/10 남짓씩 올라 방울이 떨어질 자리가 남고, 다섯째에 판을 다 채운다.
+  it("물은 칸마다 같은 폭으로 오르고, 다섯째 칸에서 들판을 다 채운다", () => {
+    const steps = Array.from({ length: RAIN_WATER_MAX }, (_, water) =>
+      rainWaterPct(water),
+    );
+    expect(steps[0]).toBe(6);
+    const rises = steps.slice(1).map((pct, i) => pct - steps[i]!);
+    expect(new Set(rises).size).toBe(1);
+    expect(rises[0]).toBeGreaterThanOrEqual(8);
+    expect(rises[0]).toBeLessThanOrEqual(11);
+    expect(rainWaterPct(RAIN_WATER_MAX)).toBe(100);
+  });
+
+  it("네 칸이 찬 판에도 방울이 떨어질 하늘이 절반 넘게 남는다", () => {
+    expect(rainWaterPct(RAIN_WATER_MAX - 1)).toBeLessThan(50);
+  });
+});
 
 describe("연산 산성비 — 끝", () => {
   it("물 높이가 다 차면 끝난다 — 가만히 둬도, 틀리기만 해도", () => {

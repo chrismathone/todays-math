@@ -236,20 +236,32 @@ describe("오락실의 준비, 확정 전이와 이 기기의 효과음", () => 
     ]);
   });
 
-  it("산성비 마지막 물튀김 뒤 800ms 동안 판을 붙들고 입력을 잠근다", async () => {
+  it("산성비 물이 다 차면 들판 꼭대기까지 차오르는 동안(1.3초) 판을 붙들고 입력을 잠근다", async () => {
+    // 원장님 12-11 «물이 다 차면 게임오버» → 네 칸째에는 물 높이 칸이 경고색, 다섯째에 들판을 다 채우며 끝난다.
     localStorage.setItem(LEARNING_SOUND_KEY, "on");
     mount("rain");
     fireEvent.click(ready());
     await loadSounds();
+    let warned = false;
     for (
       let step = 0;
       step < 160 && !document.querySelector("[data-rain-ending='true']");
       step++
     ) {
       tick(250);
+      if (
+        !document.querySelector("[data-rain-ending='true']") &&
+        document.querySelector("[data-water-last='true']")
+      )
+        warned = true;
     }
+    expect(warned).toBe(true);
     const ending = document.querySelector("[data-rain-ending='true']");
     expect(ending).toBeInTheDocument();
+    expect(ending!.querySelector("[data-flood='true']")).toHaveStyle({
+      height: "100%",
+    });
+    expect(screen.getByText(/물에 잠겼어요/)).toBeInTheDocument();
     expect(button("그만하기")).toBeDisabled();
     expect([...ending!.querySelectorAll("[data-answer-control]")]).toHaveLength(
       4,
@@ -261,7 +273,7 @@ describe("오락실의 준비, 확정 전이와 이 기기의 효과음", () => 
     ).toBe(true);
     expect(world.played.at(-1)).toBe(sample("splash"));
     key("1");
-    tick(500);
+    tick(1000);
     expect(ending).toBeInTheDocument();
     tick(310);
     expect(

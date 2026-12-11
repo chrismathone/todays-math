@@ -109,6 +109,15 @@
   background: linear-gradient(154deg, #62c9ea 0 47%, #247da9 48%);
   box-shadow: inset 0 1px #d2eff4;
 }
+/* 한 번 더 놓치면 물에 잠긴다 — 찬 칸과 숫자를 경고색으로(원장님 12-11 «마지막에 꽉 차오름»). */
+.water[data-water-last="true"] .levels i[data-on="true"] {
+  border-color: #f6b08c;
+  background: linear-gradient(154deg, #f38a5c 0 47%, #c4452b 48%);
+  box-shadow: inset 0 1px #ffdccb;
+}
+.water[data-water-last="true"] .waterCount {
+  color: #ffb48f;
+}
 
 /* ── 들판 ─────────────────────────────────────────────────── */
 .field {
@@ -204,6 +213,11 @@
       repeat-x,
     linear-gradient(transparent 7px, #2395c4 23px, #1773ab);
   transition: height 300ms ease;
+}
+/* 다섯째 칸 — 들판 꼭대기까지 1초 동안 차오르며 떠 있던 방울과 효과를 덮는다(끝을 붙드는 1.3초 안). */
+.waterBody[data-flood="true"] {
+  z-index: 3;
+  transition: height 1000ms cubic-bezier(0.3, 0, 0.25, 1);
 }
 .effect {
   position: absolute;
@@ -360,7 +374,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .waterBody {
+  .waterBody,
+  .waterBody[data-flood="true"] {
     transition: none;
   }
 }

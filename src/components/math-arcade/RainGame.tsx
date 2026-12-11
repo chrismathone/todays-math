@@ -20,6 +20,7 @@ import {
   rainSummary,
   rainTarget,
   rainTick,
+  rainWaterPct,
   type RainDrop,
   type RainState,
 } from "@/lib/math-arcade/rain";
@@ -47,6 +48,8 @@ import r from "./rain.module.css";
 const FLASH_MS = 1400;
 const EFFECT_MS = 690;
 const FINISH_HOLD_MS = 800;
+/** 물이 다 차서 끝나면 들판 꼭대기까지 차오르는 것(`rain.module.css .waterBody[data-flood]` 1초)을 보인 뒤 넘긴다. */
+const FLOOD_HOLD_MS = 1300;
 /** 탭을 떠난 동안에는 판을 쉬게 한다. 돌아와도 지난 시간을 한꺼번에 흘리지 않는다. */
 const MAX_STEP_MS = 250;
 /** 들판 위 방울 길의 폭(가운데 길 — `rain.module.css .lane` 과 같은 값). */
@@ -60,7 +63,12 @@ type RainScene = {
   effect: { drop: RainDrop; choice?: number; waterPct: number } | null;
 };
 
-const waterHeight = (state: RainState) => 6 + state.water * 8;
+/**
+ * 방울이 내려앉는 물 높이 — 물이 다 차도 네 칸째 높이에 머문다. 끝에 차오르는 물이 방울을 그 자리에서 덮는다
+ * (다 찬 높이로 재면 방울이 들판 위로 밀려 올라간다).
+ */
+const waterHeight = (state: RainState) =>
+  rainWaterPct(Math.min(state.water, RAIN_WATER_MAX - 1));
 
 // Every flash can still use the position of the drop removed by the engine.
 function updateScene(
@@ -176,7 +184,11 @@ export function RainGame({
           onDone(rainSummary(after));
         };
         if (reduceMotion) finish();
-        else finishTimer.current = window.setTimeout(finish, FINISH_HOLD_MS);
+        else
+          finishTimer.current = window.setTimeout(
+            finish,
+            after.water >= RAIN_WATER_MAX ? FLOOD_HOLD_MS : FINISH_HOLD_MS,
+          );
       }
     },
     [answerSound, commit, cue, onDone, reduceMotion],
@@ -202,6 +214,7 @@ export function RainGame({
     ? Math.ceil(rainDropRemainingMs(target) / 1000)
     : null;
   const waterPct = waterHeight(state);
+  const flooded = state.water >= RAIN_WATER_MAX;
   const flash =
     state.flash && state.timeMs - state.flash.atMs < FLASH_MS
       ? state.flash
@@ -273,7 +286,13 @@ export function RainGame({
             <span className={s.srOnly}>{Math.ceil(remaining / 1000)}초</span>
           </div>
           <ArcadeSoundToggle />
-          <div className={r.water} id={`${id}-water`}>
+          <div
+            className={r.water}
+            id={`${id}-water`}
+            data-water-last={
+              state.water >= RAIN_WATER_MAX - 1 ? "true" : undefined
+            }
+          >
             <span>물 높이</span>
             <span className={r.levels} aria-hidden="true">
               {Array.from({ length: RAIN_WATER_MAX }, (_, i) => (
@@ -329,7 +348,11 @@ export function RainGame({
               </span>
             ))
           )}
-          <div className={r.waterBody} style={{ height: `${waterPct}%` }}>
+          <div
+            className={r.waterBody}
+            data-flood={flooded ? "true" : undefined}
+            style={{ height: `${rainWaterPct(state.water)}%` }}
+          >
             {movingEffect?.kind === "missed" ? (
               <div
                 key={movingEffect.drop.id}
@@ -361,9 +384,11 @@ export function RainGame({
               ? `${flash.text} = ${flash.answer}${
                   flash.kind === "right"
                     ? " · 맞았어요"
-                    : flash.kind === "missed"
-                      ? " · 물에 닿았어요"
-                      : " · 물이 한 칸 올라요"
+                    : flooded
+                      ? " · 물에 잠겼어요"
+                      : flash.kind === "missed"
+                        ? " · 물에 닿았어요"
+                        : " · 물이 한 칸 올라요"
                 }`
               : unmatched
                 ? "맞는 방울이 없어요"

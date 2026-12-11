@@ -21,6 +21,19 @@ import {
 
 export const RAIN_SECONDS = 60;
 export const RAIN_WATER_MAX = 5;
+
+/**
+ * 들판에 그리는 물 높이(%) — 칸마다 9%씩 오르고, 다섯째 칸(끝)에서 들판을 다 채운다.
+ *
+ * 원장님 12-11 «물이 다 차면 게임오버 — 0/5 면 5번만에 물이 다 차야» · «가득 차면 마지막 방울은 바로 잠긴다 — 더 스마트하게»
+ * → «마지막에 꽉 차오름». 칸마다 1/5 씩 오르면 네 칸째에 방울이 떨어질 하늘이 판의 1/5 도 안 남는다(폰에서는 방울 높이보다 좁다).
+ * 그래서 네 칸까지는 1/10 남짓씩만 오르고(네 칸째 42%), 다섯째에 들판 꼭대기까지 차오르며 끝난다.
+ */
+export function rainWaterPct(water: number): number {
+  if (water >= RAIN_WATER_MAX) return 100;
+  return 6 + Math.max(0, water) * 9;
+}
+
 type Curve = { start: number; step: number; min: number };
 type Flow = {
   firstDropMs: number;
