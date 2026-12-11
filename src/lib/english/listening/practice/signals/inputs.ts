@@ -5,7 +5,7 @@
 import { settleExam } from "../exam";
 import type { ExamSignalInput } from "./examSignals";
 import type { RunSignalInput, SignalItemContext } from "./runSignals";
-import type { SignalExamRow, SignalRunRow } from "./store";
+import type { SignalExamRow, SignalRunRow } from "./heads";
 import type { SignalPacketRow } from "./timeline";
 
 /** 문항 판 하나 — 세트 판을 못 읽었으면(`item` null) 저장하지 않는다(세트가 돌아오면 바로 제 값 · 검토 S2) */

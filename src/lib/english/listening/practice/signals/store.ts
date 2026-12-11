@@ -3,7 +3,8 @@
  *
  * 🔴 연습 저장소(`../store.ts`)와 같은 규칙 — 모든 매개변수에 형을 적고(Prisma 6 은 문자열을 text 로 보낸다 · 교훈 2026-11-25),
  *    시각은 글자로 꺼내고, 표가 없으면 503(`practiceDatabaseError` 는 운영 연결 · 시험 바탕이 감싼다).
- * 판 · 실전 표는 연습 표 초안의 것을 **읽기만** 한다(머리 칸 · 기간 안의 판).
+ * 판 · 실전 표는 연습 표 초안의 것을 **읽기만** 한다(받을 판의 머리). 기간 안의 판 · 실전 줄(계산의 입력 칸)은 `heads.ts` —
+ * 규칙 판 지문에 든다.
  * 판마다의 계산 결과 표(`english_listening_practice_signal_result`)는 캐시다 — 원 기록(꾸러미)이 정본이고, 판 · 규칙 판마다 한
  * 줄이다(2차 검토 2S2). 제 규칙 판의 줄이 없거나 판 상태의 판 번호 · 꾸러미 수 · 바이트 합이 하나라도 다르면 다시 계산한다(검토 F6).
  */
@@ -260,95 +261,4 @@ export async function signalRowsOf(
     out.push(...rows);
   }
   return out;
-}
-
-/** 기간 안에 연 문항 판 — 신호 계산에 쓰는 칸만(🔴 답 · 정답은 판 상태에서 — 검토 F1 · F2) */
-export interface SignalRunRow {
-  id: string;
-  student_id: string;
-  set_id: string;
-  item_id: string;
-  set_version: number;
-  revision: number;
-  /** `state.answers` — 고른 답을 고른 차례대로 */
-  answers: number[] | null;
-  /** `state.item.answer` — 판을 연 때의 정답 */
-  answer_key: number | null;
-  /** 실전에서 틀린 문항을 이은 판 */
-  carried: boolean;
-  dictation_form: "basic" | "advanced" | null;
-  homework_id: string | null;
-  started_at: string;
-  finished_at: string | null;
-}
-export async function signalRunsOf(
-  tx: PracticeSql,
-  studentIds: readonly string[],
-  range: { from: string; to: string } | null,
-  setId?: string,
-): Promise<SignalRunRow[]> {
-  if (!studentIds.length) return [];
-  const values: unknown[] = [[...studentIds]];
-  const where = ["r.student_id = ANY($1::text[]::uuid[])"];
-  if (range) {
-    values.push(range.from, range.to);
-    where.push(
-      `r.started_at >= $${values.length - 1}::timestamptz AND r.started_at < $${values.length}::timestamptz`,
-    );
-  }
-  if (setId) {
-    values.push(setId);
-    where.push(`r.set_id = $${values.length}::uuid`);
-  }
-  return tx.query<SignalRunRow>(
-    `SELECT r.id::text AS id, r.student_id::text AS student_id, r.set_id::text AS set_id, r.item_id::text AS item_id,
-       r.set_version::int AS set_version, r.revision::int AS revision, r.state->'answers' AS answers,
-       (r.state->'item'->>'answer')::int AS answer_key, (r.state->>'fromExam') IS NOT NULL AS carried,
-       r.state->'dictation'->>'form' AS dictation_form,
-       r.homework_id::text AS homework_id, ${TS("r.started_at")} AS started_at, ${TS("r.finished_at")} AS finished_at
-     FROM english_listening_practice_run r
-     WHERE ${where.join(" AND ")}
-     ORDER BY r.started_at, r.id`,
-    values,
-  );
-}
-
-export interface SignalExamRow {
-  id: string;
-  student_id: string;
-  set_id: string;
-  set_version: number;
-  revision: number;
-  state: ExamState;
-  started_at: string;
-  finished_at: string | null;
-}
-export async function signalExamsOf(
-  tx: PracticeSql,
-  studentIds: readonly string[],
-  range: { from: string; to: string } | null,
-  setId?: string,
-): Promise<SignalExamRow[]> {
-  if (!studentIds.length) return [];
-  const values: unknown[] = [[...studentIds]];
-  const where = ["e.student_id = ANY($1::text[]::uuid[])"];
-  if (range) {
-    values.push(range.from, range.to);
-    where.push(
-      `e.started_at >= $${values.length - 1}::timestamptz AND e.started_at < $${values.length}::timestamptz`,
-    );
-  }
-  if (setId) {
-    values.push(setId);
-    where.push(`e.set_id = $${values.length}::uuid`);
-  }
-  return tx.query<SignalExamRow>(
-    `SELECT e.id::text AS id, e.student_id::text AS student_id, e.set_id::text AS set_id,
-       e.set_version::int AS set_version, e.revision::int AS revision, e.state, ${TS("e.started_at")} AS started_at,
-       ${TS("e.finished_at")} AS finished_at
-     FROM english_listening_practice_exam e
-     WHERE ${where.join(" AND ")}
-     ORDER BY e.started_at, e.id`,
-    values,
-  );
 }

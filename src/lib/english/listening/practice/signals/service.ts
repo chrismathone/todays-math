@@ -54,6 +54,12 @@ import {
   SIGNAL_STUDENT_PERIOD_DAYS,
 } from "./constants";
 import { examSignals, type ExamSignals } from "./examSignals";
+import {
+  signalExamsOf,
+  signalRunsOf,
+  type SignalExamRow,
+  type SignalRunRow,
+} from "./heads";
 import { examInputOf, runInputOf } from "./inputs";
 import { rejudgeExam, rejudgeRun, type AnswerFaces } from "./rejudge";
 import {
@@ -76,14 +82,10 @@ import {
   findSignalTarget,
   insertSignal,
   saveSignalResults,
-  signalExamsOf,
   signalResultsOf,
   signalRowsOf,
-  signalRunsOf,
   signalStored,
   signalTotalsOf,
-  type SignalExamRow,
-  type SignalRunRow,
   type StoredSignalRow,
 } from "./store";
 import type { SignalPacketRow } from "./timeline";
