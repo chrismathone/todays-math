@@ -1,75 +1,85 @@
 /*
- * D 연산 산성비 — 흰 머리 줄 + 옅은 테마 들판(05 §8.27 · codex 2차 나).
- * 들판: 테마 그림 위에 흰 막 40%, 방울이 지나는 가운데 길과 물 경계는 단색에 가깝게(흰 78%) — 움직이는 식과 과녁을 바로 찾게.
- * 방울은 흰 면 · 과녁(가장 아래)은 굵은 코발트 테두리. 그림 없는 기본 판 · 움직임 줄이기는 단색 들판.
+ * D의 무대는 바깥의 테마 원화를 쓰고 방울이 지나가는 가운데는 옅게 비운다.
+ * 과녁은 굵은 코발트 테두리, classic과 움직임 줄이기는 단색 들판이다.
  */
+.cabinet {
+  overflow: hidden;
+  border: 4px solid var(--cabinet);
+  border-bottom: 8px solid var(--cabinet-base);
+  border-radius: 17px;
+  background: var(--cabinet);
+  box-shadow:
+    0 0 0 1px var(--cabinet-trim),
+    var(--frame-shadow);
+}
 .head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 4px 12px;
-  margin-bottom: 10px;
-  padding: 10px 14px;
-  border: 1px solid #adc3e0;
-  border-bottom: 4px solid #9eb4d1;
-  border-radius: 14px;
-  background: #fff;
+  gap: 3px 10px;
+  padding: 5px 9px 7px;
+  border: 1px solid var(--cabinet-edge);
+  border-bottom: 3px solid var(--cabinet-trim);
+  border-radius: 11px 11px 3px 3px;
+  background: linear-gradient(#2b659b, var(--cabinet-base));
+  color: var(--hud-ink);
+  text-shadow: var(--hud-outline);
 }
 .title {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
+  gap: 5px 8px;
   min-width: 0;
-  font-size: 14px;
-  font-weight: 800;
+  font-size: 15px;
+  font-weight: 850;
 }
 .time {
   display: grid;
   justify-items: end;
-  color: var(--learn-muted, #596c86);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 750;
 }
 .time b {
-  color: var(--learn-ink, #172b4d);
-  font-size: 32px;
+  font-size: 33px;
   font-weight: 900;
-  line-height: 1.1;
+  line-height: 1.04;
   letter-spacing: -0.5px;
   font-variant-numeric: tabular-nums;
 }
 .time[data-low="true"] b {
-  color: var(--learn-accent-hover, #2563eb);
+  color: #ffe0a0;
 }
 .water {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: var(--learn-muted, #596c86);
+  gap: 7px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 750;
 }
-
 .waterCount {
-  color: var(--arcade-blue);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 900;
   line-height: 1.15;
+  font-variant-numeric: tabular-nums;
 }
 .levels {
   display: flex;
-  gap: 5px;
+  gap: 4px;
 }
 .levels i {
-  width: 22px;
-  height: 8px;
+  width: 20px;
+  height: 12px;
+  border: 1px solid var(--cabinet-edge);
   border-radius: 4px;
-  background: var(--learn-track, #dde3ec);
+  background: var(--hud-well);
+  box-shadow: inset 0 2px 3px #081423b0;
 }
 .levels i[data-on="true"] {
-  background: var(--learn-accent, #3b82f6);
+  border-color: #7fcbe7;
+  background: linear-gradient(154deg, #62c9ea 0 47%, #247da9 48%);
+  box-shadow: inset 0 1px #d2eff4;
 }
 
 /* ── 들판 ─────────────────────────────────────────────────── */
@@ -78,18 +88,19 @@
   position: relative;
   height: clamp(180px, calc(100dvh - 490px), 420px);
   overflow: hidden;
-  border: 1px solid var(--learn-control, #b8c4d6);
-  border-radius: 14px;
-  background-color: var(--learn-wash, #f5f9ff);
-  background-image: var(--arcade-board, none);
-  background-position: center 60%;
+  margin-top: 3px;
+  border: 2px solid var(--cabinet-trim);
+  border-radius: 7px;
+  background-color: #e8f4fb;
+  background-image: var(--stage-art, none);
+  background-position: center;
   background-size: cover;
 }
 .field::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgb(255 255 255 / 40%);
+  background: rgb(255 255 255 / 18%);
 }
 .lane {
   position: absolute;
@@ -101,10 +112,13 @@
   background: linear-gradient(
     90deg,
     rgb(255 255 255 / 0%),
-    rgb(255 255 255 / 78%) 6%,
-    rgb(255 255 255 / 78%) 94%,
+    rgb(255 255 255 / 53%) 16%,
+    rgb(255 255 255 / 53%) 84%,
     rgb(255 255 255 / 0%)
   );
+}
+.field[data-art="none"] {
+  background-image: none;
 }
 .field[data-art="none"] .lane,
 .field[data-art="none"]::before {
@@ -188,22 +202,26 @@
     transform: translate(-50%, -6px) scale(1.15);
   }
 }
+.console {
+  padding: 0 5px 5px;
+  background: var(--cabinet);
+}
 .flash {
-  min-height: 24px;
-  margin: 8px 2px 4px;
+  min-height: 21px;
+  margin: 3px 2px 1px;
   font-size: 14px;
   font-weight: 700;
 }
 .flash[data-kind="right"] {
-  color: #166346;
+  color: #e1ffd8;
 }
 .flash[data-kind="wrong"],
 .flash[data-kind="missed"] {
-  color: #a94247;
+  color: #ffe4c7;
 }
 .ask {
-  margin: 0 2px 6px;
-  color: var(--learn-accent-hover, #2563eb);
+  margin: 0 2px 4px;
+  color: var(--hud-ink);
   font-size: 13px;
   font-weight: 700;
 }
@@ -250,7 +268,7 @@
 
 @media (min-width: 768px) {
   .head {
-    padding: 12px 18px;
+    padding: 9px 15px;
   }
   .title {
     font-size: 15px;

@@ -135,7 +135,7 @@ export function ArcadeStrip({
 }
 
 /**
- * 놀이 머리 — 폰 56px · PC 80px 그림 띠(받침 위에 게임 이름 · 진행 수 둘만) + 그 아래 눈금 줄.
+ * 놀이 머리 — 폰 56px · PC 72px 테마 띠(받침 위에 게임 이름 · 진행 수 둘만) + 그 아래 눈금 줄.
  * 탈것은 띠 아래 가장자리, 눈금 바로 위에 선다(기호를 가리지 않게 — codex 2차 가).
  * `riderAt` 은 탈것이 설 자리(0 ~ 1, 눈금 줄 폭에 대한 비). 기본 판(그림 없음)은 탈것 없이 민 띠.
  */
@@ -158,11 +158,7 @@ export function ArcadeBand({
   const at = Math.min(1, Math.max(0, riderAt));
   return (
     <div>
-      <div
-        className={s.band}
-        data-art={theme.boardImage ? "theme" : "none"}
-        style={boardStyle(theme)}
-      >
+      <div className={s.band} data-art={theme.boardImage ? "theme" : "none"}>
         <span className={`${s.pad} ${s.padTitle}`}>{title}</span>
         <span className={`${s.pad} ${s.padCount}`}>{count}</span>
         {rider && theme.boardImage ? (
@@ -186,7 +182,10 @@ export function ArcadeBand({
 /** 「4 / 10 문장」 */
 export const countOf = (now: number, total: number, unit: string) => (
   <>
-    <b>{now}</b> / {total} {unit}
+    <b>
+      {now} / {total}
+    </b>{" "}
+    {unit}
   </>
 );
 

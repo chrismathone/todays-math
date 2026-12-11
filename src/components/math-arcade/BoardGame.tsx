@@ -26,7 +26,6 @@ import {
   ArcadeSubHeader,
   ArcadeWhy,
   Icon,
-  boardStyle,
   countOf,
   type BandCell,
   type ChoiceState,
@@ -136,7 +135,7 @@ export function BoardGame({
       : undefined;
 
   return (
-    <div ref={scope} className={s.screen} data-student-practice="true">
+    <div ref={scope} className={s.screen}>
       <ArcadeSubHeader back="그만하기" onBack={onExit} crumb={crumb} />
       <div className={`${s.sheet} ${g.bandSheet}`}>
         <ArcadeBand
@@ -150,7 +149,7 @@ export function BoardGame({
       </div>
       <div className={g.boardLayout} data-open={question ? "true" : "false"}>
         <div className={g.boardPanel}>
-          <div className={g.tiles} style={boardStyle(theme)}>
+          <div className={g.tiles}>
             <ol
               ref={tileGrid}
               className={g.tileGrid}
@@ -168,13 +167,13 @@ export function BoardGame({
                       : cell.state;
                 const head = (
                   <span className={g.tileHead}>
-                    <span>{i + 1}</span>
+                    <span className={g.tileNumber}>{i + 1}</span>
                     {look === "row" ? (
                       <span className={g.rowDone}>줄 완성</span>
                     ) : look === "flipped" ? (
                       Icon.check
                     ) : look === "retry" ? (
-                      <span>다시</span>
+                      <span className={g.retryTag}>다시</span>
                     ) : null}
                   </span>
                 );

@@ -93,13 +93,19 @@ export function NextLineGame({
   };
 
   return (
-    <div ref={scope} className={s.screen} data-student-practice="true">
+    <div ref={scope} className={s.screen}>
       <ArcadeSubHeader back="그만하기" onBack={onExit} crumb={crumb} />
       <div className={n.head}>
         <span className={n.title}>다음 줄 고르기</span>
         <span className={n.count}>
-          문제 <b>{view.problemIndex + 1}</b> / {view.problemCount} · 줄{" "}
-          <b>{view.doneSteps}</b> / {view.totalSteps}
+          문제{" "}
+          <b>
+            {view.problemIndex + 1} / {view.problemCount}
+          </b>{" "}
+          · 줄{" "}
+          <b>
+            {view.doneSteps} / {view.totalSteps}
+          </b>
         </span>
       </div>
       <div className={n.layout}>

@@ -245,9 +245,10 @@ export function ArcadeApp({
     onExit: toLobby,
     onDone: onDone!,
   };
+  let playScreen;
   switch (round.game) {
     case "truth":
-      return (
+      playScreen = (
         <TruthGame
           key={view.key}
           crumb={crumb}
@@ -256,8 +257,9 @@ export function ArcadeApp({
           {...common}
         />
       );
+      break;
     case "chosung":
-      return (
+      playScreen = (
         <ChosungGame
           key={view.key}
           grade={grade}
@@ -267,8 +269,9 @@ export function ArcadeApp({
           {...common}
         />
       );
+      break;
     case "board":
-      return (
+      playScreen = (
         <BoardGame
           key={view.key}
           crumb={crumb}
@@ -277,8 +280,9 @@ export function ArcadeApp({
           {...common}
         />
       );
+      break;
     case "rain":
-      return (
+      playScreen = (
         <RainGame
           key={view.key}
           crumb={crumb}
@@ -287,8 +291,9 @@ export function ArcadeApp({
           {...common}
         />
       );
+      break;
     case "nextLine":
-      return (
+      playScreen = (
         <NextLineGame
           key={view.key}
           crumb={crumb}
@@ -296,5 +301,16 @@ export function ArcadeApp({
           {...common}
         />
       );
+      break;
   }
+  return (
+    <div
+      className={s.stage}
+      data-game={round.game}
+      data-theme={theme.id}
+      data-student-practice="true"
+    >
+      {playScreen}
+    </div>
+  );
 }

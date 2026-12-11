@@ -123,7 +123,7 @@ export function ChosungGame({
   );
 
   return (
-    <div className={s.screen} data-student-practice="true">
+    <div className={s.screen}>
       <ArcadeSubHeader back="그만하기" onBack={onExit} crumb={crumb} />
       <section className={s.sheet} aria-label="초성 빈칸">
         <ArcadeBand

@@ -104,7 +104,7 @@ export function TruthGame({
   );
 
   return (
-    <div ref={scope} className={s.screen} data-student-practice="true">
+    <div ref={scope} className={s.screen}>
       <ArcadeSubHeader back="그만하기" onBack={onExit} crumb={crumb} />
       <section className={s.sheet} aria-label="참·거짓 가리기">
         <ArcadeBand

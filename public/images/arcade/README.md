@@ -1,6 +1,6 @@
 # 수학 오락실 그림
 
-H3 테마 공용 그림 19종입니다. 기존 하늘섬 원화의 부드러운 채색과 둥근 3D 질감을 참고해 내장 ImageGen에서 투명 PNG로 생성했습니다. 간판은 하늘섬, 열기구, 담비 그림을 함께 참고했습니다. 글자와 수는 화면의 실제 텍스트로 표시합니다.
+1차 H3 테마 공용 그림 19종입니다. 기존 하늘섬 원화의 부드러운 채색과 둥근 3D 질감을 참고해 내장 ImageGen에서 투명 PNG로 생성했습니다. 간판은 하늘섬, 열기구, 담비 그림을 함께 참고했습니다. 글자와 수는 화면의 실제 텍스트로 표시합니다.
 
 표지는 960×640이며 그 밖의 그림은 용도에 맞게 축소한 투명 WebP입니다. 화면은 빌드에 포함된 정적 그림 경로로 읽습니다. 생성 원본과 체크무늬 시트는 같은 작업 자리의 `.qa-artifacts/math-arcade-gamefeel/`에 있습니다.
 
@@ -25,3 +25,17 @@ H3 테마 공용 그림 19종입니다. 기존 하늘섬 원화의 부드러운 
 | `streak-badge.webp`    | 연속 정답 3회부터 숫자가 올라가는 불꽃 바탕 | One isolated warm game streak badge sprite: small round warm amber medallion framed by a rounded golden flame ornament.                                                                                                                                                                                         |
 | `finish-ribbon.webp`   | 한 판 끝 제목 받침                          | One isolated game finishing banner front-on, a very wide 4:1 blank burgundy-red satin ribbon with gold piping and folded tails, richly painted bevel and gentle curves.                                                                                                                                         |
 | `finish-trophy.webp`   | 한 판 끝 결과 옆 트로피                     | One isolated fairytale game trophy sprite.                                                                                                                                                                                                                                                                      |
+
+## 2차 놀이 무대
+
+테마별 진도판은 세계와 색의 참고로 사용했습니다. 놀이 배경 다섯 장은 가장자리의 풍경과 조용한 중앙으로 구성한 1254×1254 WebP입니다. 두 문은 참·거짓 표지의 둥근 나무 문을 참고해 투명 WebP로 만들었습니다. 원본과 그림 시트는 `.qa-artifacts/math-arcade-gamefeel/raw2/`과 `.qa-artifacts/math-arcade-gamefeel/stage-contact-sheet.png`에 있습니다.
+
+| WebP                    | 쓰임                              | 생성 지시 요약                                                                                                          |
+| ----------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `sky-stage.webp`        | 하늘섬 놀이 무대와 산성비 들판    | Leave a continuous bright sky through the center and paint grassy floating islands, streams and clouds along the sides. |
+| `forest-stage.webp`     | 숲길 놀이 무대와 산성비 들판      | Leave a softly lit green clearing through the center and paint tall pines, ferns and mossy banks along the sides.       |
+| `sea-stage.webp`        | 바다 항해 놀이 무대와 산성비 들판 | Leave open turquoise water through the center and paint palm-covered sea stacks and tiny waterfalls along the sides.    |
+| `shapes-stage.webp`     | 도형 마을 놀이 무대와 산성비 들판 | Leave a pastel clearing through the center and paint small geometric houses on grassy rocks along the sides.            |
+| `space-stage.webp`      | 우주 궤도 놀이 무대와 산성비 들판 | Leave a calm periwinkle center and paint cropped, fully rendered planets and rings along the sides.                     |
+| `stage-door-green.webp` | A의 ○ 버튼 얼굴                   | Render a low, rounded evergreen wood door with a dark blank center, copper studs and transparent edges.                 |
+| `stage-door-plum.webp`  | A의 × 버튼 얼굴                   | Render a matching low, rounded plum wood door with a dark blank center, copper studs and transparent edges.             |
