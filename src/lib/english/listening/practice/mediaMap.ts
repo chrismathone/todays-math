@@ -8,7 +8,10 @@
  *  - `images`: 그림 열쇠 → 지문(sha256). 그림 바이트는 `english_listening_practice_image` 에 지문으로 한 번 둔다.
  */
 import { z } from "zod";
-import type { ListeningPracticeSet } from "@/contracts/listeningPractice.contract";
+import type {
+  ListeningPracticeImageRef,
+  ListeningPracticeSet,
+} from "@/contracts/listeningPractice.contract";
 import { MAX_DURATION_MS, parseMp3 } from "../media/mp3";
 
 const sha256 = z.string().regex(/^[a-f0-9]{64}$/);
@@ -78,7 +81,7 @@ export type PracticeSetMedia = z.infer<typeof practiceSetMediaSchema>;
 export function practiceImageRefs(set: Pick<ListeningPracticeSet, "items">) {
   const refs = new Map<
     string,
-    { key: string; width: number; height: number; itemId: string }
+    ListeningPracticeImageRef & { itemId: string }
   >();
   for (const item of set.items) {
     const images = [
@@ -214,16 +217,22 @@ export function practiceVariableBitrate(original: Buffer): string | null {
   const mpeg1 = ((a >> 3) & 3) === 3;
   const mono = first[3]! >> 6 === 3;
   const side = mpeg1 ? (mono ? 17 : 32) : mono ? 9 : 17;
-  const at = 4 + (a & 1 ? 0 : 2) + side;
-  const marker = first.subarray(at, at + 4).toString("latin1");
+  // 표지는 «머리 4 + 곁 정보» 자리 — CRC 가 있어도 LAME · ffmpeg 는 그 자리에 쓴다(세트 저장소 3차 3S1).
+  // CRC 뒤(6 + 곁 정보)에 둔 꼴도 받는다(공용 `parseMp3` 가 그 자리를 읽는다)
+  const at = [4 + side, ...(a & 1 ? [] : [6 + side])];
+  const marker =
+    at
+      .map((n) => first.subarray(n, n + 4).toString("latin1"))
+      .find((m) => m === "Xing" || m === "Info") ?? null;
   const vbri = first.subarray(36, 40).toString("latin1") === "VBRI";
-  if (marker === "Xing") return "첫 프레임이 Xing 머리(VBR 표지)입니다";
-  if (vbri) return "첫 프레임이 VBRI 머리(VBR 표지)입니다";
-  const sound = marker === "Info" ? parsed.frames.slice(1) : parsed.frames;
-  const rates = new Set(sound.map((frame) => frame[2]! >> 4));
-  return rates.size > 1
-    ? `소리 프레임의 비트율이 ${rates.size}가지입니다`
-    : null;
+  const sound = marker || vbri ? parsed.frames.slice(1) : parsed.frames;
+  const rates = new Set(sound.map((frame) => frame[2]! >> 4)).size;
+  // 머리 표지가 VBR 이면 비트율 수를 같이 적는다 — «CBR 인데 Xing 표지»(옛 인코더)를 사람이 가린다
+  if (marker === "Xing")
+    return `첫 프레임이 Xing 머리(VBR 표지)입니다(소리 프레임 비트율 ${rates}가지)`;
+  if (vbri)
+    return `첫 프레임이 VBRI 머리(VBR 표지)입니다(소리 프레임 비트율 ${rates}가지)`;
+  return rates > 1 ? `소리 프레임의 비트율이 ${rates}가지입니다` : null;
 }
 
 /** PNG 머리(IHDR)의 가로 · 세로. PNG 가 아니면 null */
