@@ -3691,6 +3691,32 @@ describe("4차 반영 — 요일 · 달 · 호칭 · 수 낱말은 NGSL 이어�
       expect(result.substitutions, `${ref} / ${heard}`).toBe(1);
     }
   });
+  it("조동사 May 는 «May + 대명사» 꼴일 때만 — 앞에 전치사 · 뒤에 be 동사면 달(5S1)", () => {
+    for (const [ref, heard, miss] of [
+      ["May is my favorite month.", "June is my favorite month.", "may"],
+      ["March is cold here.", "May is cold here.", "march"],
+      ["May was warm.", "June was warm.", "may"],
+      ["I was born in May I think.", "I was born in June I think.", "may"],
+      ["It ends by May, I guess.", "It ends by June, I guess.", "may"],
+      ["Since March we have met.", "Since May we have met.", "march"],
+      ["Last May we went there.", "Last June we went there.", "may"],
+      ["Wait until May.", "Wait until June.", "may"],
+    ] as const) {
+      expect(
+        lineErrors([ref], heard, []).criticalMisses.map((m) => m.ref),
+        `${ref} / ${heard}`,
+      ).toEqual([miss]);
+    }
+    for (const [ref, heard] of [
+      ["May I help you?", "Can I help you?"],
+      ["May we sit here?", "Can we sit here?"],
+      ["Yes. May you be happy.", "Yes. Can you be happy."],
+      ["March forward, everyone.", "Marched forward, everyone."],
+    ]) {
+      const result = lineErrors([ref], heard, []);
+      expect(result.criticalMisses, `${ref} / ${heard}`).toEqual([]);
+    }
+  });
   it("이름 열쇠는 요일 · 달을 붙이지 않는다 — «Fryday» 는 Friday 가 아니다(4S3)", () => {
     expect(
       lineErrors(["We meet on Friday."], "We meet on Fryday.", ["friday"])

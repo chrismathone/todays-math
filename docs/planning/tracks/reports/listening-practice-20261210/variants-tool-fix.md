@@ -703,3 +703,29 @@ npx vitest run src/__tests__/unit/listeningPracticeVariants.test.ts src/__tests_
 - 그림 66판 · 사람 청취 1판(중2 2025-1 하 q19-l2) · `humanListen` 은 리드가 싣기 전에 사람이 듣는다(§11.7 ⑤).
 - 2MB 상수는 §12.4 의 일곱 줄로 묶는다. 합칠 때 한다.
 
+## 13. 5차 검토 반영 (2026-12-11 · `task_6d238a154159`)
+
+- 검토: `chrismathone/listen-store-rev` `eb604129e` §9 «5차» — B0 F0 S1 · 4F1 · 4S 모두 닫힘 · 오늘 그림 붙이기를 막을 것 없음.
+- 값 0 · 키 0 · 데이터 쓰기 0. `record-image` · `attach-images` 는 건드리지 않았다.
+
+### 13.1 5S1 — 조동사 예외가 자리와 상관없이 먹었다
+
+- 4차의 조동사 예외(«May + 대명사»)는 앞뒤를 보지 않았다. 그래서 «in May I think» 를 놓쳤다. 문장 첫 자리 규칙도 뒤에 수가 올 때만 달로 봐서 «May is …» · «March is …» 를 놓쳤다.
+- 고침(`lib/transcriptCheck.ts` `meaningFlags`):
+  - 달 May · March 는 다음 셋 가운데 하나면 자리와 상관없이 달이다.
+    - 앞에 전치사가 온다(`MONTH_PREPOSITIONS` — in · on · by · since · until · of · last · next · this).
+    - 뒤에 be 동사(is · was)가 온다.
+    - 뒤에 수가 온다.
+  - 그 밖에는 문장 첫 자리가 아니면 달이다. 다만 «May + 대명사»(I · we · you · he · she · they · it)는 조동사다.
+  - Miss 는 4차 그대로다. 문장 첫 자리면 뒤에 이름(대문자)이 올 때만 호칭이다.
+- 시험(RED 먼저 — 고치기 전에 실패를 확인함):
+  - 달로 잡혀야 하는 여덟: «May is …» · «March is …» · «May was …» · «in May I think» · «by May, I guess» · «Since March we …» · «Last May we …» · «until May».
+  - 흠이 아니어야 하는 넷: «May I …» · «May we …» · «May you be …» · «March forward».
+- 변이 5 가 다 잡혔다. 뺀 것은 전치사 · be 동사 · 수 · 조동사 가드, 그리고 문장 첫 자리를 무시한 것이다.
+
+### 13.2 72판 다시 판정(읽기만)
+
+- 4차 코드(`d7d3b5543`)와 5차 코드로 72판의 받아 둔 전사를 둘 다 판정해 견줬다. 문항 전사 1,416 · 조각 전사 10,823 가운데 **바뀐 것은 0** 이다.
+- 원고의 뜻 낱말 자리 수도 4차와 같다(May 33 · March 13 · dozen 1 · February 1 · thousand 1). 지금 원고에는 «May is …» · «in May I …» 꼴이 없다.
+- 시험 두 파일은 169/169 통과다. type-check · ESLint 는 0 이다.
+

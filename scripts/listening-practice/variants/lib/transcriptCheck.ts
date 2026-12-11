@@ -119,9 +119,21 @@ const FIXED_WORDS = new Set([
 ]);
 /**
  * NGSL 에 있어 이름 자리(`nameTokens`)에 들지 않는 요일 · 달 · 호칭 — 조동사 «may» · 동사 «march» · «miss» 와 글자가 같다.
- * 원고 글자가 대문자이고 문장 첫 자리가 아닐 때만 뜻을 가르는 낱말로 본다(문장 첫 «May 3rd» · «Miss Kim» 은 뒤를 보고).
+ * 원고 글자가 대문자일 때만 본다 — 달은 앞뒤 낱말로(`meaningFlags` · 5S1), Miss 는 문장 첫 자리면 뒤에 이름이 올 때만.
  */
 const AMBIGUOUS_FIXED = new Set(["may", "march", "miss"]);
+/** 달 이름 앞에 오면 그 낱말을 달로 보는 말(«in May» · «since March» · «next May»). */
+const MONTH_PREPOSITIONS = new Set([
+  "in",
+  "on",
+  "by",
+  "since",
+  "until",
+  "of",
+  "last",
+  "next",
+  "this",
+]);
 /**
  * 원고 문장 하나의 낱말(`werSegments` 꼴)마다 «뜻을 가르는 낱말»인가 — 요일 · 달 · 호칭 · 수 낱말(4차 검토 4F1).
  * NGSL 여부와 상관없다: 이름 목록(`criticalNames`)은 NGSL 밖 대문자 낱말만 담아 May · March · Miss · dozen 이 빠진다.
@@ -140,15 +152,21 @@ export function meaningFlags(line: string, tokens: string[]): boolean[] {
       const after = line.slice(at + raw.length);
       const initial = before === "" || /[.?!:"“]$/.test(before);
       const capital = /^[A-Z]/.test(raw);
-      // «…, May I …» 는 조동사다(쉼표 뒤라 문장 첫 자리로 안 잡힌다).
+      if (word === "miss") {
+        // «Miss Kim» · «Excuse me, Miss.» — 문장 첫 자리면 뒤에 이름(대문자)이 와야 호칭.
+        flags.push(capital && (!initial || /^\.?\s+[A-Z]/.test(after)));
+        continue;
+      }
+      // 달 May · March(5차 검토 5S1) — 앞에 전치사(«in May I think») · 뒤에 be 동사(«May is …») · 뒤에 수(«May 3rd»)면
+      // 자리와 상관없이 달. 조동사 May 는 «May + 대명사»(May I · May we …)이고 앞에 전치사가 없을 때만.
+      const previous = /([A-Za-z]+)$/.exec(before)?.[1].toLowerCase();
+      const month =
+        (previous !== undefined && MONTH_PREPOSITIONS.has(previous)) ||
+        /^\s+(is|was)\b/i.test(after) ||
+        /^\s+\d/.test(after);
       const modal =
         word === "may" && /^\s+(i|we|you|he|she|they|it)\b/i.test(after);
-      flags.push(
-        capital &&
-          !modal &&
-          (!initial ||
-            (word === "miss" ? /^\.?\s+[A-Z]/ : /^\s+\d/).test(after)),
-      );
+      flags.push(capital && (month || (!modal && !initial)));
     }
     contexts.set(word, flags);
   }
