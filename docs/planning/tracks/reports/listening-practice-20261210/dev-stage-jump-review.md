@@ -65,3 +65,16 @@ npx eslint <바뀐 5파일>    # 0건
 ```
 
 변이 스크립트는 파일을 하나씩 고쳐 시험을 돌린 뒤 원본으로 되돌렸다. 작업 트리는 깨끗하다. StrictMode 비교에 쓴 임시 시험 파일은 지웠다.
+
+## 처분 (2026-12-11 · 같은 가지)
+
+| 항목 | 처분 |
+|---|---|
+| F1 | 고침 — `await within(first).findByText(…)`. `-t "숙제 시작"` 혼자 3번 돌려 3번 초록. |
+| F2 | 고침 — 회차 끝을 네 문항 세트(`pairSet`)로 열고 `한 번에 맞힌 문항 3/4` · `받아쓰기 평균 N점` · `다시 들은 횟수 3번 1문항` 을 본다. `round-end` 의 빨리 감기 줄을 지우는 변이로 빨강(`0/4`). |
+| S1 | 고침 — `exam` 은 `resumeExam({ examId, title })` 로 연다(`player.unlock()` · `onPosition(null)`). 열 자리에 `setId` 를 더해 제목을 그 세트에서. `examEnd` 의 `elapsedMs` 는 그대로(학생의 끝 화면은 `finishExam` 을 지나야 생기고, 개발 화면은 원천이 준 끝난 판을 보인다). |
+| S2 | 고침 — 허용 범위를 `src/app/dev/listening-practice/` 로 좁혔다(그 폴더에는 `page.dev.tsx` · `DevClient.tsx` · `media/` 뿐 — 운영 `page.tsx` 없음). |
+| S3 | 시험 하나 — StrictMode 는 회차를 받기 «전»에 두 번 돌아 가드를 안 물린다(그래서 변이가 초록이었다). 가드가 막는 것은 «부모가 같은 자리를 새 `devOpen` 값으로 다시 넘김»이다 — 다시 넘겨도 `getExam` 한 번을 세는 시험을 두었다. 가드 줄을 지우는 변이로 빨강(2번). 주석도 그 뜻으로 고쳤다. |
+| S4 | 고침 — 개발 화면의 `onPosition` 이 단계를 연 채 다른 세트 · 번호로 가면 `stage=` 를 지운다. 문항 밖(`null` — 실전 · 목록)은 단계가 연 자리일 수 있어 주소를 두지 않고 둔다. 시험: «문항 결과» → [다음 문항] → `no=2` · `stage` 없음. 지우는 줄을 빼는 변이로 빨강. |
+
+돌린 것: `listeningPractice*` component 5파일 119건 · unit 26파일 309건 통과(`--maxWorkers=2`) · 바뀐 파일 ESLint 0 · `lint:affordance` 0 · `type-check` 0.

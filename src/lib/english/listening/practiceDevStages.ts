@@ -272,7 +272,10 @@ export async function prepareDevStage(input: {
       return { source, open: { at: "examIntro", setId: set!.setId } };
     case "exam": {
       const view = await local.startExam(set!.setId);
-      return { source, open: { at: "exam", examId: view.examId } };
+      return {
+        source,
+        open: { at: "exam", examId: view.examId, setId: set!.setId },
+      };
     }
     case "exam-pair": {
       if (!hasPairStep(set!))
@@ -282,7 +285,10 @@ export async function prepareDevStage(input: {
       let view = await local.startExam(set!.setId);
       while (view.step && view.step.items.length < 2 && !view.finished)
         view = await examStep(view);
-      return { source, open: { at: "exam", examId: view.examId } };
+      return {
+        source,
+        open: { at: "exam", examId: view.examId, setId: set!.setId },
+      };
     }
     case "exam-end": {
       const view = await finishedExam();

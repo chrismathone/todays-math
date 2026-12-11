@@ -60,12 +60,15 @@ function pairSet() {
 }
 
 const asSets = (sets: unknown[]) => sets as ListeningPracticeSet[];
+type PreparedSource = Awaited<ReturnType<typeof prepareDevStage>>["source"];
 
 async function openStage(
   stage: PracticeDevStageId,
   sets: unknown[] = [practiceSet()],
   /** 개발 서버처럼 화면을 두 번 세운다(«시작»을 두 번 부른다) */
   strict = false,
+  /** 화면을 세우기 전에 원천을 엿본다 */
+  watch?: (source: PreparedSource) => void,
 ) {
   const t = testClock();
   const audio = fakePlayer(t);
@@ -81,6 +84,7 @@ async function openStage(
       `/media/${setId}/image/${key}?v=${version}`,
     baseNow: () => t.clock.now(),
   });
+  watch?.(prepared.source);
   const app = (
     <ListeningPracticeApp
       source={prepared.source}
@@ -89,8 +93,8 @@ async function openStage(
       devOpen={prepared.open ?? undefined}
     />
   );
-  render(strict ? <StrictMode>{app}</StrictMode> : app);
-  return { t, audio, prepared };
+  const view = render(strict ? <StrictMode>{app}</StrictMode> : app);
+  return { t, audio, prepared, view };
 }
 
 const Q1 = "1. 대화를 듣고, 남자가 주말에 할 일을 고르시오.";
@@ -164,9 +168,15 @@ describe("단계 바로 가기 — 빨리 감은 뒤 화면이 그 단계다", (
     expect(screen.getByRole("list", { name: "문장별 결과" })).toBeTruthy();
   });
 
-  it("회차 끝 — 모든 문항을 끝낸 기록", async () => {
-    await openStage("round-end");
-    expect(await screen.findByRole("main", { name: "회차 끝" })).toBeTruthy();
+  it("회차 끝 — 모든 문항을 끝낸 기록(숫자는 빨리 감은 사건에서만 나온다 · 검토 F2)", async () => {
+    // 네 문항 — 3번만 처음에 틀리고 다시 들었다. 기록이 없으면 0 / 4 · 0번이 된다
+    await openStage("round-end", [pairSet()]);
+    const end = await screen.findByRole("main", { name: "회차 끝" });
+    await within(end).findByText("한 번에 맞힌 문항");
+    const text = (end.textContent ?? "").replace(/\s+/g, "");
+    expect(text).toContain("한번에맞힌문항3/4");
+    expect(text).toMatch(/받아쓰기평균\d+점/);
+    expect(text).toContain("다시들은횟수3번1문항");
   });
 
   it("실전 고르기 · 실전 안내", async () => {
@@ -217,11 +227,43 @@ describe("단계 바로 가기 — 빨리 감은 뒤 화면이 그 단계다", (
   it("숙제 시작 · 숙제 받아쓰기 다시", async () => {
     await openStage("homework");
     const first = await screen.findByRole("region", { name: "1번 문항" });
+    // 칸은 «문항을 여는 중»으로 먼저 선다 — 혼자 돌려도 기다린다(검토 F1)
+    expect(
+      await within(first).findByText("대화를 한 번 들려줍니다."),
+    ).toBeTruthy();
     expect(within(first).getByText("숙제")).toBeTruthy();
-    expect(within(first).getByText("대화를 한 번 들려줍니다.")).toBeTruthy();
     document.body.innerHTML = "";
     await openStage("homework-dictation-retry");
     expect(await screen.findByText("받아쓰기 · 다시")).toBeTruthy();
+  });
+
+  it("devOpen 이 새 값으로 다시 와도 단계는 한 번만 연다(devOpened · 검토 S3)", async () => {
+    let getExam: ReturnType<typeof vi.spyOn> | null = null;
+    const { prepared, audio, t, view } = await openStage(
+      "exam",
+      [practiceSet()],
+      true,
+      (source) => {
+        getExam = vi.spyOn(source, "getExam");
+      },
+    );
+    const run = await screen.findByRole("region", { name: "실전처럼" });
+    expect(within(run).getByText(Q1)).toBeTruthy();
+    expect(getExam!).toHaveBeenCalledTimes(1);
+    // 부모가 같은 자리를 새 값으로 다시 넘긴다 — 효과가 다시 돌아도 학생의 «이어 하기»는 한 번
+    await act(async () => {
+      view.rerender(
+        <StrictMode>
+          <ListeningPracticeApp
+            source={prepared.source}
+            player={audio.player}
+            clock={t.clock}
+            devOpen={{ ...prepared.open! }}
+          />
+        </StrictMode>,
+      );
+    });
+    expect(getExam!).toHaveBeenCalledTimes(1);
   });
 
   it("두 물음은 그 걸음이 있는 세트에서만 열린다", () => {
@@ -275,6 +317,44 @@ describe("단계 띠(개발 화면)", () => {
         .getAttribute("aria-current"),
     ).toBe("step");
   });
+
+  it("단계를 연 채 다른 문항으로 가면 주소의 stage= 를 걷는다(검토 S4)", async () => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() =>
+      Promise.reject(new DOMException("blocked", "NotAllowedError")),
+    );
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    window.history.replaceState(null, "", "/dev/listening-practice");
+    render(
+      <ListeningPracticeDevClient
+        sets={asSets([practiceSet()])}
+        labels={{}}
+        grade="middle2"
+        originNote=""
+        skipped={[]}
+        startSetId={null}
+        startNo={null}
+      />,
+    );
+    const bar = screen.getByRole("navigation", {
+      name: "개발 · 단계 바로 가기",
+    });
+    await act(async () => {
+      fireEvent.click(within(bar).getByRole("button", { name: /문항 결과$/ }));
+    });
+    expect(await screen.findByText("받아쓰기 끝")).toBeTruthy();
+    const query = () => new URLSearchParams(window.location.search);
+    expect(query().get("stage")).toBe("item-end");
+    expect(query().get("no")).toBe("1");
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /^다음 문항/ }));
+    });
+    expect(
+      await screen.findByRole("region", { name: "2번 문항" }),
+    ).toBeTruthy();
+    expect(query().get("no")).toBe("2");
+    // 새로 고침하면 2번 문항이 열린다 — 2번에서 «문항 결과»를 다시 감지 않는다
+    expect(query().get("stage")).toBeNull();
+  });
 });
 
 describe("운영 울타리 — 빨리 감기는 개발 화면만 안다", () => {
@@ -284,13 +364,14 @@ describe("운영 울타리 — 빨리 감기는 개발 화면만 안다", () => 
       return statSync(path).isDirectory() ? files(path) : [path];
     });
 
-  it("단계 파일을 부르는 곳은 개발 화면(src/app/dev)과 시험뿐", () => {
+  it("단계 파일을 부르는 곳은 이 개발 화면(src/app/dev/listening-practice)과 시험뿐", () => {
     const callers = files("src")
       .filter((f) => /\.(ts|tsx)$/.test(f))
       .filter((f) => readFileSync(f, "utf8").includes("practiceDevStages"))
       .filter(
         (f) =>
-          !f.startsWith(join("src", "app", "dev")) &&
+          // 개발 화면 가운데서도 운영 빌드에서 빠지는 이 화면만(`src/app/dev/*/page.tsx` 는 운영에 실린다 · 검토 S2)
+          !f.startsWith(join("src", "app", "dev", "listening-practice")) &&
           !f.startsWith(join("src", "__tests__")) &&
           !f.endsWith("practiceDevStages.ts"),
       );

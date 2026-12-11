@@ -192,7 +192,8 @@ export type PracticeDevOpen =
   | { at: "roundEnd"; setId: string }
   | { at: "examPicker"; setId: string }
   | { at: "examIntro"; setId: string }
-  | { at: "exam"; examId: string }
+  /** 실전 진행 — 학생의 «이어 하기»(`resumeExam`)로 연다 · 제목은 그 세트의 것 */
+  | { at: "exam"; examId: string; setId: string }
   | { at: "examEnd"; examId: string }
   | { at: "examWrong"; examId: string }
   | { at: "homework" };
@@ -506,6 +507,7 @@ export function ListeningPracticeApp({
   }
 
   // 시연의 «단계 바로 가기» — 회차 · 숙제를 받은 뒤 한 번. 학생이 누르는 길을 그대로 부른다
+  // 한 번 — 부모가 같은 자리를 새 값으로 다시 넘겨도(효과가 다시 돌아도) 다시 열지 않는다(시험이 지킨다 · 검토 S3)
   const devOpened = useRef(false);
   useEffect(() => {
     if (!devOpen || devOpened.current || !sets) return;
@@ -574,15 +576,22 @@ export function ListeningPracticeApp({
         if (set) setExam({ at: "intro", set, title: titleOf(set) });
         return;
       }
-      case "exam":
+      case "exam": {
+        // 학생의 «이어 하기»와 같은 길(재생기 풀기 · 문항 자리 비우기 — 검토 S1)
+        const set = setOf(devOpen.setId);
+        void resumeExam({
+          examId: devOpen.examId,
+          title: set ? titleOf(set) : "실전처럼",
+        });
+        return;
+      }
       case "examEnd":
       case "examWrong": {
         const at = devOpen.at;
         void source.getExam(devOpen.examId).then(
           (view) => {
             const title = examTitle(view);
-            if (at === "exam") setExam({ at: "run", view, title });
-            else if (at === "examEnd")
+            if (at === "examEnd")
               setExam({
                 at: "end",
                 view,

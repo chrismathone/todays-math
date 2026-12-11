@@ -77,6 +77,17 @@ export function ListeningPracticeDevClient({
   const onPosition = useCallback(
     (at: { setId: string; number: number } | null) => {
       const url = new URL(window.location.href);
+      const stage = url.searchParams.get("stage");
+      // 단계를 연 채 다른 문항으로 가면 단계를 걷는다 — 새로 고침이 새 번호에서 그 단계를 다시 감지 않게(검토 S4).
+      // 문항 밖(null — 목록 · 실전)으로 가는 것은 단계가 연 자리일 수 있어 기준 세트 · 번호를 남긴다
+      if (stage && !at) return;
+      if (
+        stage &&
+        at &&
+        (url.searchParams.get("set") !== at.setId ||
+          url.searchParams.get("no") !== String(at.number))
+      )
+        url.searchParams.delete("stage");
       if (at) {
         url.searchParams.set("set", at.setId);
         url.searchParams.set("no", String(at.number));
