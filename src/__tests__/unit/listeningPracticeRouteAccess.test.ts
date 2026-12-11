@@ -114,7 +114,16 @@ function fileProblems(files: RouteFile[], table: Table): string[] {
           `${r.method} ${r.path} — ${f.file} 가 ${r.method} 를 내보내지 않는다`,
         );
     const fixed = fixedPath(f.dir);
-    if (fixed === null) continue;
+    if (fixed === null) {
+      // 묶음 경로 파일도 내보낸 방법마다 표에 그 파일의 줄이 하나는 있다 — 표 · 관문 둘 다 HEAD 를 잊으면 운영에서 관문 403 인
+      // 죽은 길이다(5차 검토 S17). 경로는 표가 펴니 방법만 본다
+      for (const method of f.methods)
+        if (!mine.some((r) => r.method === method))
+          problems.push(
+            `${method} — ${f.file} 가 내보내는데 표에 그 방법의 줄이 없다`,
+          );
+      continue;
+    }
     for (const method of f.methods)
       if (!mine.some((r) => r.method === method && r.path === fixed))
         problems.push(`${method} ${fixed} — ${f.file} 가 받는데 표에 없다`);

@@ -420,6 +420,19 @@ describe("듣기평가 연습 API", () => {
       deps({ sameOrigin: () => false }),
     );
     expect(cross.status).toBe(403);
+    // 쓰기는 방법마다 — 교사의 PUT(선생님 한마디)도 같은 사이트만(5차 검토 S18 · V28)
+    const crossPut = await handlePracticeHttp(
+      req("PUT", `${BASE}/x`, {
+        from: "2027-01-01",
+        to: "2027-01-31",
+        note: "x",
+        revision: 0,
+      }),
+      ["students", ID, "report-note"],
+      teacher,
+      deps({ sameOrigin: () => false }),
+    );
+    expect(crossPut.status).toBe(403);
     const d = deps();
     d.service.today = vi.fn(async () => {
       throw new PracticeError(503, "UNAVAILABLE", "준비 중");

@@ -10,6 +10,7 @@
  *  그 문항의 첫 답 하나. 검사표 · 옆 창 · A4 · 회차 리포트 · 학생 숫자가 모두 이 셈을 쓴다.
  *  판 번호(listen-store store.md §8 ②) — 판 · 실전은 연 때의 세트 판을 적고 그 판의 문장 · 문항으로 읽는다(맨 끝 — 판을 올린다).
  */
+import { readdirSync, readFileSync } from "node:fs";
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -846,25 +847,43 @@ describe("S2 · S4 · S7 · S8", () => {
 });
 
 describe("초안 SQL 의 RLS — 기존 듣기 표와 같이(store.md §8 ③)", () => {
-  it("네 표 모두 RLS 가 켜져 있고 PUBLIC 에 권한이 없다", async () => {
+  it("초안이 만드는 표 전부(손 목록이 아니라 CREATE TABLE 에서 — 5차 검토 F15)에 RLS 가 켜져 있고 PUBLIC 에 권한이 없다", async () => {
+    // 연습 표 초안 전부(세트 저장소를 합치면 `listening-practice-set-tables.sql` 도 든다)
+    const sql = readdirSync("prisma/drafts")
+      .filter((name) => /^listening-practice.*\.sql$/.test(name))
+      .map((name) => readFileSync(`prisma/drafts/${name}`, "utf8"))
+      .join("\n");
     const tables = [
-      "english_listening_practice_homework",
-      "english_listening_practice_homework_target",
-      "english_listening_practice_run",
-      "english_listening_practice_exam",
-    ];
+      ...sql.matchAll(/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(\w+)/gi),
+    ].map((m) => m[1]!.toLowerCase());
+    // 모집단이 빈 것으로 초록이 되지 않게 — 지금 다섯(한마디 표 포함)
+    expect(tables).toContain("english_listening_practice_report_note");
+    expect(tables.length).toBeGreaterThanOrEqual(5);
     const rows = (
-      await pg.query<{ relname: string; rls: boolean; public: boolean }>(
+      await pg.query<{
+        relname: string;
+        rls: boolean;
+        select: boolean;
+        write: boolean;
+      }>(
         `SELECT c.relname, c.relrowsecurity AS rls,
-           has_table_privilege('public', c.oid, 'SELECT') AS public
-         FROM pg_class c WHERE c.relname = ANY($1::text[]) ORDER BY c.relname`,
-        [tables],
+           has_table_privilege('public', c.oid, 'SELECT') AS select,
+           has_table_privilege('public', c.oid, 'INSERT')
+             OR has_table_privilege('public', c.oid, 'UPDATE')
+             OR has_table_privilege('public', c.oid, 'DELETE') AS write
+         FROM pg_class c
+         WHERE c.relkind = 'r' AND c.relname LIKE 'english\\_listening\\_practice\\_%'
+         ORDER BY c.relname`,
       )
     ).rows;
+    // 만든 표 = 연습 표 전부 = RLS 를 켠 표 = PUBLIC 권한 없음
     expect(rows).toEqual(
-      [...tables]
-        .sort()
-        .map((relname) => ({ relname, rls: true, public: false })),
+      [...tables].sort().map((relname) => ({
+        relname,
+        rls: true,
+        select: false,
+        write: false,
+      })),
     );
   });
 });

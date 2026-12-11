@@ -312,7 +312,8 @@ export interface PracticeFirstTryMark {
  *    그 가운데 가장 늦게 끝낸 학원 날짜.
  *  - `dictation` — 받아쓰기가 있는 숙제에서 그날 받아쓰기를 한 문항이 있을 때만: `wrong` = 그날 끝낸 문항 가운데 **이 숙제 판에서**
  *    처음 고른 답이 틀린 수(받아쓰기 «틀린 문항만»의 대상) · `form` = 첫 받아쓰기 문항의 형 · `firstScore` · `lastScore` = 받아쓰기한
- *    문항의 처음 · 마지막 점수 평균(반올림) · `firstPassed` = 받아쓰기한 문항이 다 처음에 합격.
+ *    문항의 처음 · 마지막 점수 평균(반올림 — `firstScore` 가 날 점수 · A4 의 그날 `dictationScore`) · `firstPassed` = **날 합격**
+ *    (날 점수 ≥ 합격선 — 문항마다가 아니다 · A4 의 그날 `pass === "first"` 와 같은 값 · 기준은 `report.ts` `DICTATION_DAY_PASS_RULE`).
  */
 export interface PracticeHomeworkDay {
   homeworkId: string;

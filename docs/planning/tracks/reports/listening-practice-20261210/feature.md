@@ -10,6 +10,28 @@
 
 ## 0. 바뀐 꼴 (4차 · 5차 · 2026-12-11 — listen-store · listen-ui-s · 교사 화면 갈래에 전할 것)
 
+### 8차 — 5차 검토 반영 (§10.9)
+
+55. **F14 숙제 주인 범위**: 시험 대역에 «학생은 읽지만 숙제 주인이 아닌 교사»(`CO` — 같은 지점 · 학생 읽기만 · 반을 같이 보는 교사)를 두었다. 그 교사에게 그날 기록 · 숙제 하나 · 계획 · 검사표 · A4(숙제만 줌 · 기간과 숙제를 함께 줌)는 404 이고, A4 에 기간만 주면 `homeworks` 가 빈다. 한마디 쓰기도 404 다. 세 검사가 겹친 교사 경로를 훑으니 그날 기록 말고 **A4 의 숙제 거르기 둘**(기간 안 숙제를 주인 범위로 거르는 것 · 숙제만 준 때의 범위 검사)이 같은 꼴이라 같이 문다. 코드는 맞아서 바꾸지 않았다.
+56. **F15 RLS 전수**: 초안 SQL 의 RLS 시험이 손 목록 대신 `prisma/drafts/listening-practice*.sql` 의 `CREATE TABLE` 전부를 읽는다. 보는 것은 «만든 표 = 연습 표(`english_listening_practice_%`) 전부 = RLS 를 켠 표 = PUBLIC 읽기 · 쓰기 권한 없음»이다. 모집단이 빈 것으로 초록이 되지 않게 한마디 표가 들었는지 · 다섯 이상인지도 본다. 세트 저장소를 합치면 그 초안(`listening-practice-set-tables.sql`)의 표도 저절로 든다.
+57. **S15**: `dictation.firstPassed` 의 뜻을 계약 주석과 §10.8 «화면 갈래와 맞출 꼴»에서 **날 합격**(날 점수 ≥ 합격선 — 문항마다가 아니다)으로 고쳐 적었다.
+58. **S16 날 합격의 기준을 한 곳으로**(원장님께 확인 중 — 셈은 지금 그대로): `report.ts` 의 상수 `DICTATION_DAY_PASS_RULE`(지금 `"dayAverage"` — 리드 결정)와 함수 `dictationDayPass` 하나다. `dayFact` 가 이 함수만 부르니 검사표 · A4 · 그날 기록(`firstPassed`)이 같이 바뀐다.
+    - `"dayAverage"`: 날 점수(처음 점수 평균 · 반올림) ≥ 합격선 · 다시 해서 합격 = 마지막 점수 평균 ≥ 합격선.
+    - `"everyItem"`: 받아쓴 문항이 다 처음 점수 ≥ 합격선 · 다시 해서 합격 = 다 마지막 점수 ≥ 합격선.
+    - 날 점수(A4 점 그래프의 점 · 평균)는 어느 쪽이든 처음 점수 평균이다.
+    - 원장님 답이 «문항마다»이면 그 값 하나를 바꾸고, §0 50 의 정의와 검사표 · A4 시험의 기대값(합격 날 수 · 합격률)을 고친다. 함수의 두 기준은 시험이 이미 잰다.
+59. **S17**: 교사 · 학생 전수 시험이 묶음 경로 라우트 파일(`[...path]` · `[[...path]]`)도 «내보낸 방법마다 표에 그 파일의 줄이 하나는 있다»를 본다. 이제 «파일이 내보낸 방법 = 표의 방법»이 두 방향 다 맞다(§10.7). 빨강 → 초록은 §10.9 에 있다.
+60. **S18 시험 공백 일곱** — 여섯에 단정을 더했다(무는지는 §10.9 의 변이 표).
+    - `lateOn`: 늦은 문항 둘의 낸 날이 다르면 가장 늦은 날이다(기록 차례 둘 다).
+    - 그날 기록의 오늘은 학원 날짜다: UTC 15:30 은 이튿날이라 «열림», 14:59:59.999 는 앞날이라 null.
+    - 다시 해서 합격의 경계: 마지막 점수 평균이 합격선과 같으면 합격이다.
+    - 첫날 취소한 숙제는 목록 · 숙제 하나의 `setIds` 가 빈다.
+    - 다시 받아써서 합격한 문항은 records 문항 칸의 `dictationFirstScore` 가 처음 점수(0)이고 `dictationFirstPassed` 가 false 다.
+    - 교사 PUT(한마디)도 다른 사이트면 403 이다.
+    - **V22(records 의 이어 할 번호가 다른 회차의 판도 셈)는 같은 뜻이라 단정을 더하지 않았다.** `resumeNumber` 는 그 회차 문항의 id 로만 세고, 문항 id 는 회차마다 다르다(변형은 `variantIds.mjs` 의 이름에 학년 · 해 · 회 · 난이도가 든다). 첫 답(`firstTry`)도 문항 id 하나로 묶이는 같은 전제다. 회차 둘을 넣어도 살아남는다.
+61. **고정본 다시 만듦**: `node scripts/qa/listening-exam-steps/build-fixture.mjs ~/todays-math-data` 로 `listeningExamSteps.json` 을 저장소 밖 자료에 맞췄다. 바뀐 것은 변형 28벌의 문항 구간(ms)뿐이다. id 칸(`idsFromName` · `idVersions`)과 머리 칸은 그대로다(5차 검토의 실측과 같다).
+62. **합칠 때 넣을 줄 하나 더**(§10.7): `listen-store` 를 합치면 `studentRouteAccess.test.ts` «첫 비밀번호를 바꾼 학생»의 학생 관문 줄 수 잠금을 77 → 80 으로 고친다(그 가지가 학생 관문에 더한 미디어 줄 셋 — 5차 검토 P1′ 실측).
+
 ### 7차 뒤 — 세트 저장소 3차 3F1(그림 바이트)
 
 54. **그림 자리에 `sha256` · 다시 판정은 그림 바이트까지**(세트 저장소 3차 검토 `store-review.md` «3차» 3F1 · 리드 결정). 계약의 그림 꼴은 `{ key, width, height, alt?, sha256? }` — `sha256` 은 그림 파일의 sha256(소문자 hex 64자, 그 밖은 계약이 거절)이고 세트 저장소가 싣기 때 채운다(`listen-store` 도 같은 글자로 계약 줄을 더한다). «정답만 고친 문항» 다시 판정(`rejudgeFirstAnswer`)의 «같음»에 발문 그림 · 보기 그림의 `sha256` 이 들고(칸 차례와 무관하게 견준다), **두 판 가운데 어느 한쪽이라도 그림에 `sha256` 이 없으면 «바뀜»**이라 옛 판정 그대로다(그림 없는 문항은 전과 같다). 그래서 sha256 을 싣기 전의 판끼리는 그림 문항을 다시 판정하지 않는다 — 같은 열쇠의 그림과 정답이 같이 바뀐 판에서 맞힌 학생이 틀림이 되던 것(교사 «한 번에 맞힘»)이 닫힌다. 시험은 빨강 셋을 먼저 봤고(sha256 없음 · 칸 차례 · 계약), 관련 68파일 886개가 통과했다(91개 건너뜀 · 6파일 건너뜀 — 기존 그대로). 변이 다섯 가운데 넷이 잡혔고, H02(옛 판 쪽만 봄)는 같은 뜻이라 살아남았다 — 한쪽만 sha256 이 있으면 겉이 이미 달라 결과가 같다.
@@ -639,7 +661,9 @@
 - `listen-store`(세트 저장소 · `76ad7a487` → 지금 `b9f542cb7` — 미리 듣기 라우트의 꼴은 같다 · 4차 검토 F13):
   - 학생 경로 표 `PRACTICE_STUDENT_ROUTES` 에 여섯 — `media/sets/{id}/audio/{id}` · `media/exams/{id}/items/{id}/audio` · `media/sets/{id}/images/**` 를 각각 `GET` · `HEAD` 로, 모두 `file: "media/[...path]"`. 학생 관문의 그 가지 줄 셋(`PAGE` = GET · HEAD)은 그대로 둔다.
   - 교사 경로 표 `PRACTICE_TEACHER_ROUTES` 에 여덟 — `preview/sets` · `preview/sets/{id}` · `preview/sets/{id}/audio/{id}` · `preview/sets/{id}/images/**` 를 각각 `GET` · `HEAD` 로, 모두 `file: "preview/[...path]"`.
-  - HEAD: 그 두 라우트 파일이 `HEAD` 를 내보내므로 표 · 관문에 HEAD 줄을 둔다(라우터가 받는 줄에는 HEAD 를 열지 않는다 — 라우터는 HEAD 를 404 로 돌린다). 전수 시험이 «파일이 내보낸 방법 = 표의 방법»을 본다.
+  - HEAD: 그 두 라우트 파일이 `HEAD` 를 내보내므로 표 · 관문에 HEAD 줄을 둔다(라우터가 받는 줄에는 HEAD 를 열지 않는다 — 라우터는 HEAD 를 404 로 돌린다). 전수 시험이 «파일이 내보낸 방법 = 표의 방법»을 두 방향 다 본다(묶음 경로 파일의 «내보낸 방법 ⊆ 표»는 5차 검토 S17 에 더함 — HEAD 줄을 잊으면 빨강).
+  - `studentRouteAccess.test.ts` «첫 비밀번호를 바꾼 학생»의 학생 관문 줄 수 잠금 77 → 80(그 가지의 학생 미디어 관문 줄 셋 — 5차 검토 P1′).
+  - 초안 SQL 의 RLS 시험(`listeningPracticeWireFix`)은 `prisma/drafts/listening-practice*.sql` 을 다 읽으니 세트 표 초안도 저절로 든다 — 세트 표에 RLS 를 빠뜨렸으면 그때 빨개진다.
   - 🔴 교사 관문: 그 가지가 `englishRouteAllowed` 에 더한 미리 듣기 정규식 줄은 **연습 뿌리 아래라 이제 닿지 않는다**(뿌리 아래는 표만 본다 — 그대로 합치면 미리 듣기가 403). 같은 여덟 줄을 `LISTENING_PRACTICE_TEACHER_RULES` 에 넣고 그 정규식 줄은 지운다.
 - `listen-signals`(`471655355` — 이미 `987f0743c` 를 합쳐 신호 받기 둘 · 교사 읽기 셋을 라우터 표의 `run` 줄로 옮겼다 · 라우트 파일 셋은 걷었다): 표 · 관문 줄은 그대로 맞는다. 다만 그 가지의 `handlePracticeHttp` 는 학생 · 교사 갈래가 `matchRoute` 를 따로 부르던 꼴이라, 이 커밋의 `dispatch(routes, method, path, context)` 로 맞춘다 — 신호 손잡이는 `context` 의 칸(`signals: deps.signals`)으로 넘긴다(S13 글 잠금은 `path` 를 `dispatch` 셋째 인자로만 쓰고 `service.` · `ok(` · `pathname` 이 없으면 지난다).
 - `listen-var-fix`(변형 도구 · `8c87ed671`): `scripts/listening-practice/variants/lib/build.ts` 의 `nameUuid` · `setIdFor` · `audioAssetIdFor` · 문항 id 를 `./variantIds.mjs` 의 함수로 바꾼다(`nameUuid` 그대로 · `setIdFor(ref, level)` = `variantSetId({ grade: gradeCode(ref), year, round, kind: level })` …). 규칙은 글자까지 같으니 id 는 하나도 안 바뀐다(실제 세트 하나로 잠근 시험이 지킨다).
@@ -662,7 +686,7 @@
 **화면 갈래와 맞출 꼴로 고른 것**(리드 결정 밖의 세부):
 
 - 머리의 `setId` 는 없애지 않고 **첫 문항의 것**으로 남겼다. 화면의 `DayPopover` 가 `item.setId ?? record.setId` 로 쓰므로 해가 없다.
-- `dictation.wrong` = 그날 끝낸 문항 가운데 **이 숙제 판에서** 처음 고른 답이 틀린 수 — 받아쓰기 «틀린 문항만»의 대상이다. 화면의 데모 원천은 첫 답 표지(`firstTry.correct`)로 셌다. 첫 답이 앞선 판(혼자 연습 · 실전)에서 났으면 문항의 ✗ 와 이 수가 다를 수 있다. `form` = 그날 처음 받아쓰기를 한 문항의 형. `firstScore` · `lastScore` = 받아쓰기한 문항의 처음 · 마지막 점수 평균(반올림). `firstPassed` = 받아쓰기한 문항이 다 처음에 합격.
+- `dictation.wrong` = 그날 끝낸 문항 가운데 **이 숙제 판에서** 처음 고른 답이 틀린 수 — 받아쓰기 «틀린 문항만»의 대상이다. 화면의 데모 원천은 첫 답 표지(`firstTry.correct`)로 셌다. 첫 답이 앞선 판(혼자 연습 · 실전)에서 났으면 문항의 ✗ 와 이 수가 다를 수 있다. `form` = 그날 처음 받아쓰기를 한 문항의 형. `firstScore` · `lastScore` = 받아쓰기한 문항의 처음 · 마지막 점수 평균(반올림). `firstPassed` = **날 합격**(날 점수 `firstScore` ≥ 합격선 — 문항마다가 아니다 · §0 50 · 기준 한 곳은 §0 55 의 `DICTATION_DAY_PASS_RULE`).
 - `answer` = 그 숙제 판이 연 세트 판의 정답(판이 없으면 지금 판). `replays` = 이 판에서 문장을 다시 튼 수(판이 없으면 null). `lateOn` = 늦게 끝낸 문항 가운데 가장 늦게 끝낸 학원 날짜.
 - 한마디는 학생 · 기간마다 한 글이다(교사마다가 아니다). 판 번호로 겹쳐 쓰기를 막는다. 빈 글은 지운 것이고 행은 남는다(판 번호가 이어진다).
 - 이어 할 번호는 «회독»으로 셈한다(§0 47). 1 ~ N 을 다 끝낸 뒤 다시 1번을 끝내면 2번을 준다 — 두 회독째에도 판이 쌓이지 않고 이어진다.
@@ -725,3 +749,43 @@
 | P08 | records 문항 칸의 한 번에 맞힘을 그 판의 첫 답으로 | 잡힘 |
 
 (P01 ~ P08 은 추가분 — 새 시험 · `Report` · `Service` · `WireFix` 네 파일로 돌렸다.)
+
+### 10.9 5차 검토 반영(8차 · 2026-12-11 밤 여섯째)
+
+검토 5차(`chrismathone/listen-feature-rev2` `fa5a2f6c0` · `feature-wire-review.md` «5차» — F14 · F15 · S15 ~ S18)를 반영했다. 바뀐 것은 §0 55 ~ 62. 계약의 꼴은 바뀌지 않았다(주석만 — S15).
+
+**S17 빨강 → 초록**(임시로 얹고 되돌림 — `git status` 깨끗):
+
+| 단계 | 옛 시험(`92b404215`) | 새 시험 |
+|---|---|---|
+| ① `listen-store` `b9f542cb7` 의 교사 `preview/[...path]/route.ts`(GET · HEAD 를 내보냄)를 얹고 교사 표 · 관문에 GET 넷만 | **9 통과(놓침)** | **1 실패**(«HEAD — … 가 내보내는데 표에 그 방법의 줄이 없다») |
+| ② 표 · 관문에 HEAD 넷을 더함 | 9 통과 | 9 통과 |
+
+**화면이 바꿀 것**(리드가 화면 갈래에 전한다):
+
+1. 그날 기록의 `dictation.firstPassed` 는 날 합격이다(계약 주석을 고쳤다 — 화면이 계약 주석을 SSOT 로 읽으면 이제 맞다).
+2. 지운 한마디는 `note: { text: "" }` 로 온다(행이 남는다). 반 전체 A4 의 «한마디 있음 N명»은 `note?.text` 로 센다(5차 검토 메모).
+3. 날 합격의 기준이 원장님 답으로 바뀌어도 응답의 꼴은 같다 — 화면은 서버 값(`pass` · `firstPassed` · `passRate`)만 쓴다.
+
+**시험**: 먼저 빨강을 본 것은 S16 함수 하나다(함수 · 상수가 없어서). 나머지 새 단정은 지금 맞는 동작을 지키는 것이라 처음부터 초록이고, 무는지는 변이로 쟀다. 관련 **24파일 377개 통과**(`--maxWorkers=2`) — 묶음은 `src/__tests__/unit/listeningPractice*.test.ts` 16파일과 `studentRouteAccess` · `englishListeningRouteAccess` · `englishFence` · `errorLogRouteCoverage` · `kstDate` · `accountRouteAccess` · `proxyStudentGate` · `englishMenu` 다(5차 검토가 센 23파일보다 하나 많은 것은 이 묶음 차이다). 다시 만든 고정본으로 `listeningPracticeExamSteps` 도 통과한다. `npm run type-check` 와 바꾼 파일 ESLint 도 깨끗하다.
+
+**변이**(관련 6파일 — `listeningPracticeTeacherGaps` · `Http` · `WireFix` · `RouteAccess` · `Report` · `Service`):
+
+| 변이 | 무엇 | 결과 |
+|---|---|---|
+| K01 | F14 그날 기록 — 숙제 주인 범위를 안 봄(= 5차 V06) | 잡힘 |
+| K02 | F14 A4 — 기간 안 숙제를 주인 범위로 거르지 않음 | 잡힘 |
+| K03 | F14 A4 — 숙제만 준 때 주인 범위를 안 봄 | 살아남음 — **같은 뜻**: 뒤의 범위 거르기(K02 의 자리)가 같은 404 를 낸다(둘을 겹쳐 둔 것 · K02 는 잡힘) |
+| K04 | F15 한마디 표를 RLS 묶음에서 뺌(= 5차 V19) | 잡힘 |
+| K05 | S18 `lateOn` 을 가장 이른 날로(= V09) | 잡힘 |
+| K06 | S18 그날 기록의 오늘을 UTC 로(= V10) | 잡힘 |
+| K07 | S18 다시 해서 합격 `≥` → `>`(= V13) | 잡힘 |
+| K08 | S18 records 이어 할 번호가 다른 회차 판도 셈(= V22) | 살아남음 — **같은 뜻**(§0 60 — 문항 id 가 회차마다 다르다) |
+| K09 | S18 숙제 목록의 `setIds` 가 취소를 안 봄(= V25) | 잡힘 |
+| K10 | S18 records 문항 칸의 처음 점수를 마지막 점수로(= V27) | 잡힘 |
+| K11 | S18 같은 사이트 검사를 POST 에만(= V28) | 잡힘 |
+| K12 | S16 기준 상수를 «문항마다»로 | 잡힘(5개 빨강 — 기준을 바꾸면 기대값이 같이 바뀌어야 한다는 뜻) |
+| K13 | S16 «문항마다»의 처음 합격을 평균으로 | 잡힘 |
+| K14 | S16 `dayFact` 가 기준 함수를 안 거치고 처음 평균만 | 잡힘 |
+
+S17 은 시험만 바뀌어 변이 대신 위의 빨강 → 초록으로 보였다.
