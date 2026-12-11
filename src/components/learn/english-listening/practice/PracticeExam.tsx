@@ -47,10 +47,17 @@ import s from "./practice.module.css";
 
 export const EXAM_WINDOW_MS = 10_000;
 /**
- * 밖에서 멈춘 뒤 [이어 듣기]를 두는 시간 — 서버 음원 창(`media.ts` `EXAM_MEDIA_WINDOW_MS` — 재생 + 길이 + 5초)보다 늦지 않게
- * «멈춘 지 5초»로 잰다(3차 3F1 · 리드 (나)). 마감은 서버 그대로라 이어 들으면 대화 뒤 남는 초가 멈춘 만큼 준다.
+ * 서버 음원 창의 여유(`media.ts` `EXAM_MEDIA_WINDOW_MS`) — 걸음 음원은 «첫 재생 + 대화 길이 + 5초»까지만 받는다.
+ * [이어 듣기]는 이 창이 아직 열려 있고 남은 소리를 창 안에 다 틀 수 있을 때만 둔다 — 멈춤이 몇 번이든 같은 기준이다
+ * (4차 4F1 — 멈출 때마다 5초를 새로 재면 둘째 멈춤부터 창 밖으로 나갔다). 마감은 서버 그대로다(3차 3F1 · 리드 (나)).
  */
-export const EXAM_RESUME_WINDOW_MS = 5_000;
+export const EXAM_MEDIA_WINDOW_MS = 5_000;
+/**
+ * 지금 걸음의 서버 음원 창 끝(서버 시각 ms) — 마감은 음성 끝 알림이 없으면 «첫 재생 + 길이 + 10초»이므로
+ * 창 끝 = 마감 − 10초 + 5초(서버와 같은 셈). 마감이 «보인 때 + 10초 + 길이» 상한에 걸렸으면 실제 창보다 이르게 잡힌다(안전한 쪽).
+ */
+const mediaWindowEnd = (deadline: string) =>
+  Date.parse(deadline) - EXAM_WINDOW_MS + EXAM_MEDIA_WINDOW_MS;
 /** 저절로 넘기기가 «이르다» 말고 다른 까닭(망)으로 거절되면 이만큼 뒤에 다시 보낸다 */
 const EXAM_GRACE_MS = 2_500;
 const AUTO_NEXT_TRIES = 6;
@@ -255,7 +262,8 @@ export function ExamRun({
     index: number;
     line: string;
     retry: boolean;
-    paused?: { at: number; resumeAt: number };
+    /** `at` 멈춘 기기 시각 · `resumeAt` 들은 자리 · `rest` 남은 소리(ms) */
+    paused?: { at: number; resumeAt: number; rest: number };
   } | null>(null);
   // 지금 걸음의 음원에서 들은 자리(ms — 걸음 음원의 0 부터)
   const heard = useRef({ index: -1, ms: 0 });
@@ -290,10 +298,12 @@ export function ExamRun({
     };
   }, [player]);
   useEffect(() => clock.every(250, () => setNow(clock.now())), [clock]);
-  // [이어 듣기]의 창이 닫히는 때에 한 번 다시 그린다 — 250ms 틈 사이에 끼어도 늦게 걷히지 않게(3F1)
-  const resumeUntil = audioTrouble?.paused
-    ? audioTrouble.paused.at + EXAM_RESUME_WINDOW_MS
-    : null;
+  // [이어 듣기]를 둘 수 있는 마지막 때(기기 시각) — 서버 음원 창 끝에서 남은 소리를 빼고 서버 시각 차를 되돌린다(4F1).
+  // 그때 한 번 다시 그린다 — 250ms 틈 사이에 끼어도 늦게 걷히지 않게(3F1)
+  const resumeUntil =
+    audioTrouble?.paused && exam.deadline
+      ? mediaWindowEnd(exam.deadline) - audioTrouble.paused.rest - skew
+      : null;
   useEffect(() => {
     if (resumeUntil === null) return;
     const wait = resumeUntil - clock.now();
@@ -411,11 +421,15 @@ export function ExamRun({
                 line: trouble.line,
                 retry: trouble.retry && !trouble.paused,
                 paused: trouble.paused
-                  ? {
-                      at: clock.now(),
-                      resumeAt:
-                        heard.current.index === index ? heard.current.ms : from,
-                    }
+                  ? (() => {
+                      const resumeAt =
+                        heard.current.index === index ? heard.current.ms : from;
+                      return {
+                        at: clock.now(),
+                        resumeAt,
+                        rest: Math.max(0, clip.endMs - clip.startMs - resumeAt),
+                      };
+                    })()
                   : undefined,
               });
           },
@@ -625,10 +639,11 @@ export function ExamRun({
     audioTrouble?.index === index && !audioDone
       ? audioTrouble.paused
       : undefined;
-  // 멈춘 동안은 10초 상한 없이 서버 마감까지 실제 남은 초 · 띠는 멈춘 때부터 마감까지(3차 3F1)
+  // 멈춘 동안은 10초 상한 없이 서버 마감까지 실제 남은 초 · 띠는 멈출 때마다 0 부터 마감까지를 채운다(3차 3F1 · 4차 4S1 —
+  // 기준은 멈춘 때의 서버 시각으로 잰 남은 몫이라 10초보다 짧을 수도 있다)
   const span =
     paused && exam.deadline
-      ? Math.max(EXAM_WINDOW_MS, Date.parse(exam.deadline) - (paused.at + skew))
+      ? Math.max(1, Date.parse(exam.deadline) - (paused.at + skew))
       : EXAM_WINDOW_MS;
   const seconds =
     remaining === null
@@ -642,8 +657,8 @@ export function ExamRun({
     seconds !== null && remaining !== null
       ? Math.round(((span - Math.min(span, remaining)) / span) * 100)
       : 0;
-  const resumable =
-    !!paused && now < paused.at + EXAM_RESUME_WINDOW_MS && remaining !== 0;
+  // 서버 음원 창 안에 남은 소리를 다 틀 수 있을 때만 — 마감(창 끝 + 5초)이 지났으면 당연히 없다(4F1)
+  const resumable = !!paused && resumeUntil !== null && now < resumeUntil;
 
   return (
     <section

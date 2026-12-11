@@ -563,8 +563,11 @@ describe("실전처럼 — 보내기 실패 · 음원 실패(검토 F4 · F5 · 
   });
 
   /** 대화(6초)를 `at` ms 째 듣다가 밖에서 멈춤 — 마감은 재생 + 6초 + 10초 */
-  async function pauseAt(at: number) {
-    const opened = await startFlakyExam();
+  async function pauseAt(
+    at: number,
+    edit?: Parameters<typeof startFlakyExam>[1],
+  ) {
+    const opened = await startFlakyExam(undefined, edit);
     const { t, audio } = opened;
     await waitFor(() => expect(audio.plays.at(-1)?.settled).toBe(false));
     await act(async () => {
@@ -617,6 +620,89 @@ describe("실전처럼 — 보내기 실패 · 음원 실패(검토 F4 · F5 · 
     expect(nextButton().textContent).not.toContain("초");
     await act(async () => audio.last().finish());
     await waitFor(() => expect(nextButton().textContent).toContain("10초"));
+  });
+
+  /** 지금 재생을 `ms` 더 듣고 다시 밖에서 멈춤 */
+  async function pauseAgain(
+    t: ReturnType<typeof testClock>,
+    audio: ReturnType<typeof fakePlayer>,
+    ms: number,
+  ) {
+    await act(async () => {
+      t.advance(ms);
+      audio.last().progress(ms);
+      audio.last().fail("paused");
+    });
+  }
+
+  it("둘째 멈춤 — [이어 듣기]는 서버 음원 창(첫 재생 + 대화 + 5초) 안에 남은 소리를 다 틀 수 있을 때만(4차 4F1 탐침 차례)", async () => {
+    const { t, audio } = await pauseAt(1000);
+    await act(async () => t.tick(4900));
+    fireEvent.click(resumeButton()!);
+    await waitFor(() => expect(audio.plays).toHaveLength(2));
+    // 1초 더 듣고(2초 자리) 다시 멈춤 — 재생 뒤 6.9초 · 남은 소리 4초 · 창 끝 11초 → 0.1초만 남았다
+    await pauseAgain(t, audio, 1000);
+    expect(resumeButton()).not.toBeNull();
+    await act(async () => t.tick(4900));
+    // 탐침의 자리(재생 뒤 11.8초) — 창 밖이라 단추 없음 · 한 줄 · 서버 마감까지 남은 초
+    expect(resumeButton()).toBeNull();
+    expect(screen.getByRole("alert").textContent).toBe("소리가 멈췄습니다.");
+    expect(nextButton().textContent).toContain("5초");
+    expect(audio.plays).toHaveLength(2);
+  });
+
+  it("창 끝 경계 — 둘째 멈춤에서 남은 소리가 창 끝에 닿기 직전까지만 단추 · 띠는 멈출 때마다 0 부터(4F1 · 4S1 V3)", async () => {
+    const { t, audio } = await pauseAt(1000);
+    await act(async () => t.tick(4500));
+    fireEvent.click(resumeButton()!);
+    await waitFor(() => expect(audio.plays).toHaveLength(2));
+    fireEvent.click(radio(/자전거 고치기/));
+    // 재생 뒤 6.5초 · 들은 자리 2초 → 남은 소리 4초 · 창 끝 11초 → 단추는 7초까지(멈춘 뒤 0.5초 — 앞서 4.5초 멈췄다)
+    await pauseAgain(t, audio, 1000);
+    const fill = () =>
+      parseFloat(
+        (document.body.querySelector('[data-fill="true"]') as HTMLElement).style
+          .width,
+      );
+    // 마감(16초)까지 9.5초 남았다(10초보다 짧다) — 띠는 여기서 0
+    expect(fill()).toBe(0);
+    await act(async () => t.tick(250));
+    expect(resumeButton()).not.toBeNull();
+    // 9.5초 가운데 0.25초 — 3%
+    expect(fill()).toBe(3);
+    await act(async () => t.tick(300));
+    expect(resumeButton()).toBeNull();
+  });
+
+  it("서버 시계가 4초 늦은 판 — 창 끝 · 띠는 서버 시각 차로 잰다(4S1 V4 — N19 꼴)", async () => {
+    const back = (iso: string | null) =>
+      iso && new Date(Date.parse(iso) - 4000).toISOString();
+    type Exam = Awaited<ReturnType<PracticeSource["getExam"]>>;
+    const shift = (v: Exam): Exam => ({
+      ...v,
+      serverNow: back(v.serverNow)!,
+      startedAt: back(v.startedAt)!,
+      deadline: back(v.deadline),
+    });
+    const { t } = await pauseAt(500, (source) => ({
+      ...source,
+      startExam: async (id) => shift(await source.startExam(id)),
+      getExam: async (id) => shift(await source.getExam(id)),
+      examEvent: async (...a) => shift(await source.examEvent(...a)),
+    }));
+    fireEvent.click(radio(/자전거 고치기/));
+    // 남은 소리 5.5초 · 창 끝(기기 시각으로) 11초 → 단추는 멈춘 뒤 5초까지
+    await act(async () => t.tick(4750));
+    expect(resumeButton()).not.toBeNull();
+    // 띠 — 멈춘 때 마감까지 15.5초 가운데 4.75초 · 31%
+    expect(
+      parseFloat(
+        (document.body.querySelector('[data-fill="true"]') as HTMLElement).style
+          .width,
+      ),
+    ).toBe(31);
+    await act(async () => t.tick(350));
+    expect(resumeButton()).toBeNull();
   });
 
   it("멈춘 지 5초가 지나면(5.1초) [이어 듣기]를 거두고 한 줄만 — 남은 초는 서버 마감대로 세고 저절로 넘긴다", async () => {
