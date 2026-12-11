@@ -3,9 +3,14 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { manifestSha256, sha256 } from "../storage/shared-figures.mjs";
+import {
+  MigrationError,
+  manifestSha256,
+  sha256,
+} from "../storage/shared-figures.mjs";
 import {
   excludeVerifiedFigures,
+  failureReason,
   prepareSharedFigures,
 } from "./prepare-shared-figures.mjs";
 
@@ -85,6 +90,44 @@ test("default builds retain source assets, including inherited Vercel flags", as
     /cloud build checkout/,
   );
   assert.deepEqual(await readFile(f.image), f.bytes);
+});
+
+test("a Vercel-flagged build outside /vercel/pathN names the checkout it saw", async (t) => {
+  const f = await fixture(t);
+  const env = {
+    VERCEL: "1",
+    SHARED_FIGURE_ASSETS_EXTERNALIZED: "1",
+    SHARED_FIGURE_CDN_BASE_URL: base,
+  };
+  await assert.rejects(prepareSharedFigures({ repo: f.root, env }), (error) => {
+    assert.ok(error instanceof MigrationError);
+    assert.match(error.message, /cloud build checkout/);
+    assert.ok(error.message.includes(path.basename(f.root)), error.message);
+    return true;
+  });
+  await assert.rejects(
+    prepareSharedFigures({ repo: f.root, env: { ...env, VERCEL: undefined } }),
+    (error) => {
+      assert.match(error.message, /VERCEL/);
+      assert.ok(!error.message.includes(path.basename(f.root)), error.message);
+      return true;
+    },
+  );
+  assert.deepEqual(await readFile(f.image), f.bytes);
+});
+
+test("the build log names our own checks but never raw system errors", () => {
+  assert.equal(
+    failureReason(new MigrationError("Shared figure files must not be links.")),
+    "Shared figure files must not be links.",
+  );
+  const raw = Object.assign(
+    new Error("ENOENT: no such file, open '/secret/place/manifest.json'"),
+    { code: "ENOENT" },
+  );
+  assert.equal(failureReason(raw), "Error ENOENT");
+  assert.equal(failureReason(new SyntaxError("Unexpected token < at 1")), "SyntaxError");
+  assert.equal(failureReason("boom"), "Error");
 });
 
 test("CDN target or verification mismatch prevents any exclusion", async (t) => {

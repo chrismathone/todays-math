@@ -2,6 +2,7 @@ import { lstat, readFile, readdir, realpath, unlink } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  MigrationError,
   ensure,
   manifestSha256,
   readVerifiedFigure,
@@ -22,10 +23,31 @@ export async function prepareSharedFigures({
   // to Vercel's Linux build checkout, not just the easily inherited VERCEL flag.
   const root = await realpath(repo);
   ensure(
-    env.VERCEL === "1" && /^\/vercel\/path\d+(?:\/|$)/.test(root),
-    "External figure exclusion is only supported in the Vercel cloud build checkout. Unset SHARED_FIGURE_ASSETS_EXTERNALIZED for local builds.",
+    env.VERCEL === "1",
+    "External figure exclusion is only supported in the Vercel cloud build checkout (VERCEL is not 1). Unset SHARED_FIGURE_ASSETS_EXTERNALIZED for local builds.",
+  );
+  // The checkout path is named only once VERCEL=1: on Vercel it is the build
+  // directory, so the failing log says where the build actually ran.
+  ensure(
+    /^\/vercel\/path\d+(?:\/|$)/.test(root),
+    `External figure exclusion is only supported in the Vercel cloud build checkout (checkout: ${root}). Unset SHARED_FIGURE_ASSETS_EXTERNALIZED for local builds.`,
   );
   return excludeVerifiedFigures(root, env.SHARED_FIGURE_CDN_BASE_URL);
+}
+
+// Our own MigrationError texts are safe to print. Anything else may carry
+// paths, URLs or response bodies, so only its class and code reach the log.
+export function failureReason(error) {
+  if (error instanceof MigrationError) return error.message;
+  const name =
+    error instanceof Error && typeof error.name === "string"
+      ? error.name
+      : "Error";
+  const code =
+    typeof error?.code === "string" && /^[A-Z0-9_]+$/.test(error.code)
+      ? ` ${error.code}`
+      : "";
+  return `${name}${code}`;
 }
 
 export async function excludeVerifiedFigures(repo, cdnBaseUrl) {
@@ -116,10 +138,11 @@ if (
   try {
     const result = await prepareSharedFigures();
     console.log(`[shared figures] ${JSON.stringify(result)}`);
-  } catch {
+  } catch (error) {
     console.error(
       "Shared figure build preparation failed. Check the CDN configuration, verification receipt, and local asset inventory. No deployment should proceed.",
     );
+    console.error(`[shared figures] reason: ${failureReason(error)}`);
     process.exitCode = 1;
   }
 }
