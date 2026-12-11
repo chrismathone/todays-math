@@ -438,6 +438,8 @@ CBR 은 시각 ↔ 바이트가 곧은 비례라 `currentTime` 이 프레임(24 
 - 연습 서버(`listen-feature`): 없음 — 4S1 로 계약 파일의 주석 충돌은 0 이다(합칠 때 남는 충돌은 4차 §4-2 의 셋 — http 들여오기 ·
   교사 관문 · 관문 시험, 연습 서버 `feature.md` §10.7 대로 푼다). 시험 바탕(`listeningPracticeSetFolder.ts`)의 문항 id 를 세트마다
   다르게 바꿨다(`item:{세트}:{번호}` — 원본 · 변형 low 를 한 DB 에 싣는 시험이 새 409 에 걸리지 않게). 그 바탕을 쓰는 시험은 이 가지의 넷뿐이다.
+- 🔴 합칠 때(5차 검토 5S2): 연습 서버 `97b817cf4` 와 합치면 계약 `listeningPracticeHttp.contract.ts` 의 숙제 만들기 `requestId` 자리가 충돌한다 —
+  연습 서버의 **주석**(같은 열쇠 · 다른 내용이면 409 `IDEMPOTENCY_CONFLICT`)과 이 가지의 **`practiceUuidSchema`**(`requestId` · `classIds` · `studentIds` — 소문자 uuid 한 꼴)를 **같이 둔다**.
 
 ### 17.3 시험 · 변이
 

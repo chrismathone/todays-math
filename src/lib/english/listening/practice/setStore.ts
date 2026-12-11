@@ -274,7 +274,7 @@ export async function readPracticeSetState(
 /**
  * 다른 세트의 판(옛 판까지 — 판은 지우지 않고, 연 판 · 실전이 옛 판의 문항 id 를 쥔다)이 쓰는 문항 id 가운데 `itemIds` 에 든 것 →
  * 그 세트 id. 같은 세트(`setId`)의 판은 뺀다 — 새 판이 제 문항 id 를 그대로 쓰는 것은 겹침이 아니다.
- * 연습 서버는 문항 id 를 세트를 넘어 열쇠로 쓴다(연습 서버 6차 검토 S22) — 싣기 계획(`refusePracticeItemIdCollisions`)과
+ * 연습 서버는 문항 id 를 세트를 넘어 열쇠로 쓴다(연습 서버 6차 검토 S22) — 싣기 계획(`checkPracticeItemIdCollisions`)과
  * 판을 넣는 거래(`putPracticeSetVersion`)가 이것으로 막는다.
  */
 export async function readPracticeItemIdOwners(
