@@ -374,6 +374,21 @@ export const m2ReachAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m2-reach-bottles": ["m2-03-09-c2", "m2-03-09-c3"],
 };
 
+export const g3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g3-reach-rings": ["e3-1-3-1-c4", "e3-1-3-1-c1"],
+  "reasoning-g3-reach-clips": ["e3-1-3-1-c4", "e3-1-3-1-c1"],
+  "reasoning-g3-reach-notepaper": ["e3-1-6-1-c1"],
+  "reasoning-g3-reach-folds": ["e3-1-6-1-c1"],
+  "reasoning-g3-reach-layers": ["e3-1-2-1-c4", "e3-1-2-1-c7"],
+  "reasoning-g3-reach-traces": ["e3-1-2-1-c4"],
+  "reasoning-g3-reach-repairs": ["e3-2-3-1-c5", "e3-2-3-1-c3"],
+  "reasoning-g3-reach-tags": ["e3-2-3-1-c3"],
+  "reasoning-g3-reach-stamps": ["e3-1-6-6-c4"],
+  "reasoning-g3-reach-mosaics": ["e3-1-6-6-c4"],
+  "reasoning-g3-reach-cups": ["e3-2-5-1-c4", "e3-2-5-1-c3"],
+  "reasoning-g3-reach-guarantee": ["e3-2-5-1-c4", "e3-2-5-1-c3"],
+};
+
 /** These are actually required by the solution. A second concept never
  * increases the number of distinct strategies available to a worksheet. */
 const core: Readonly<Record<string, readonly string[]>> = {
@@ -414,6 +429,7 @@ const core: Readonly<Record<string, readonly string[]>> = {
 export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
   {
     ...core,
+    ...g3ReachAnchors,
     ...m2ReachAnchors,
     ...m3CyclicAnchors,
     ...g6ReachAnchors,
