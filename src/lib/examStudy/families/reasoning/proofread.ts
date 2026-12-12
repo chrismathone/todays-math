@@ -1,3 +1,4 @@
+import { checkReasoningScope } from "./gradeScope";
 import { figurelessPointer } from "@/lib/engine/figurelessRow";
 import {
   reviewGeometryText,
@@ -132,7 +133,9 @@ export function prepareReasoningText(
     steps: task.steps.map((s, i) => print(`풀이 ${i + 1}`, s)),
     methods: [methods[0], methods[1], ...methods.slice(2)],
   };
-  return { corrected, changes, insight: print("난도 근거", author.insight) };
+  const insight = print("난도 근거", author.insight);
+  checkReasoningScope(author, corrected, insight);
+  return { corrected, changes, insight };
 }
 
 /**
