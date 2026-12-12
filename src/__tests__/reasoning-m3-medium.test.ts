@@ -18,12 +18,14 @@ import { JASEUP_MEASURED_PX } from "@/lib/printGeometry";
 const [
   claim,
   single,
+  returnRange,
   windowFamily,
   compass,
   decimalParts,
   markedDigits,
   nearestGap,
   fixedArea,
+  optimalSum,
 ] = m3MediumFamilies;
 const terms: Record<string, string> = {
   "m3-01-01-c1": "제곱근",
@@ -37,6 +39,7 @@ const terms: Record<string, string> = {
   "m3-01-02-c10": "실수와 수직선",
   "m3-01-03-c1": "제곱근의 곱셈",
   "m3-01-03-c3": "근호가 있는 식의 변형",
+  "m3-01-03-c4": "분모의 유리화",
   "m3-01-03-c5": "제곱근의 덧셈과 뺄셈",
   "m3-01-03-c6": "분배법칙",
 };
@@ -78,6 +81,26 @@ it("links exactly the lesson concepts present in both the bank and the textbook"
       expect(masked.has(shape), c.content).toBe(false);
       masked.add(shape);
     }
+  }
+});
+
+it("covers the three lessons with multiple approaches to a recurring concept in each", () => {
+  const required: Record<string, number> = {
+    "제곱근의 뜻과 성질": 3,
+    "무리수와 실수": 3,
+    "근호를 포함한 식의 계산": 2,
+  };
+  expect(new Set(m3MediumFamilies.map((f) => f.section))).toEqual(
+    new Set(Object.keys(required)),
+  );
+  for (const [section, minimum] of Object.entries(required)) {
+    const items = m3MediumFamilies.filter((f) => f.section === section);
+    expect(new Set(items.map((f) => f.id)).size).toBeGreaterThanOrEqual(
+      minimum,
+    );
+    expect(new Set(items.map((f) => f.insight)).size).toBe(items.length);
+    const ids = items.flatMap((f) => m3MediumAnchors[f.id]);
+    expect(new Set(ids).size).toBeLessThan(ids.length);
   }
 });
 
@@ -384,6 +407,30 @@ it("checks compass constructions by comparing squared distances to integer marks
           ? m * m + n * n
           : m * m - n * n;
     expect(Number.isInteger(Math.sqrt(s))).toBe(false);
+    // Without each printed dimension a different nonintegral radius
+    // remains possible, keeping the centre and the near/far choice.
+    const drawing = c.content
+      .split("중심으로 하고 ")[1]
+      .split("의 길이를 반지름")[0];
+    for (const side of n ? [m, n] : [m]) {
+      const alternative = range(1, 20).find((length) => {
+        const u = side === m ? length : m;
+        const v = side === n ? length : n;
+        if (length === side || (shape === "직각삼각형" && u <= v)) return false;
+        const radius =
+          shape === "정사각형"
+            ? Math.sqrt(u)
+            : shape === "직사각형"
+              ? Math.hypot(u, v)
+              : Math.sqrt(u * u - v * v);
+        return !Number.isInteger(radius);
+      });
+      expect(alternative).toBeDefined();
+      const other = drawing.replace("$" + side + "$", "$" + alternative + "$");
+      expect(compass.solve(c.content.replace(drawing, () => other))).not.toBe(
+        c.answer,
+      );
+    }
     const direction = (near ? 1 : -1) * Math.sign(b - a);
     const position = (k: number) =>
       Math.sign(k - a) !== direction
@@ -673,4 +720,140 @@ it("rebuilds the two rectangles and tests fixed and nonfixed expressions at inde
   expect(fixedArea.solve(text.replace("{24}", "{54}"))).toBe(
     "$k=\\sqrt{6}$이고 $u-v=12$",
   );
+});
+
+it("enumerates positive pairs before rationalizing and checks both extremes of each equation", () => {
+  const relations = new Set<string>();
+  for (const c of optimalSum.cases) {
+    const [, , equation] = formulas(c.content);
+    const [lhs, rhs] = equation.split("=");
+    const [l, r] = lhs.split("+");
+    const a = numbers(l).at(-1)!,
+      b = numbers(r).at(-1)!,
+      d = numbers(rhs).at(-1)!;
+    const p = Number(l.match(/\{(\d*)x\}/)![1] || 1),
+      q = Number(r.match(/\{(\d*)y\}/)![1] || 1);
+    const numerator = rhs.startsWith("\\frac") ? numbers(rhs)[0] : null;
+    const minimum = c.content.includes("최솟값");
+    expect(c.parameters).toEqual({ p, a, q, b, numerator, c: d, minimum });
+    const left = p / Math.sqrt(a),
+      right = q / Math.sqrt(b);
+    const target = numerator === null ? Math.sqrt(d) : numerator / Math.sqrt(d);
+    // Distinct tradeoffs even after ignoring any change to the right side.
+    const key = (left / right).toFixed(9);
+    expect(relations.has(key)).toBe(false);
+    relations.add(key);
+    const pairs: number[][] = [];
+    for (let x = 1; x * left < target; x++)
+      for (let y = 1; y * right < target; y++) {
+        if (Math.abs(x * left + y * right - target) < 1e-10)
+          pairs.push([x, y, x + y]);
+      }
+    expect(pairs.length).toBeGreaterThanOrEqual(2);
+    pairs.sort((s, t) => (minimum ? s[2] - t[2] : t[2] - s[2]));
+    expect(numbers(c.answer)).toEqual(pairs[0]);
+    const [x, y, sum] = pairs[0];
+    expect(Math.min(x, y)).toBeGreaterThanOrEqual(2);
+    expect(
+      numbers(
+        optimalSum.solve(
+          c.content.replace(
+            minimum ? "최솟값" : "최댓값",
+            minimum ? "최댓값" : "최솟값",
+          ),
+        ),
+      ),
+    ).toEqual(pairs.at(-1));
+    // Relaxing the integer restriction admits a better positive pair
+    // arbitrarily close to the preferred axis, already at a half-unit.
+    const relaxed = [
+      0.5 + (target - left / 2) / right,
+      0.5 + (target - right / 2) / left,
+    ];
+    expect(relaxed.some((v) => (minimum ? v < sum : v > sum))).toBe(true);
+    for (const modified of [
+      left * x,
+      right * y,
+      (left * x) / 2 + right * y,
+      left * x + (right * y) / 2,
+    ]) {
+      expect(modified).not.toBeCloseTo(target, 9);
+    }
+    expect(() =>
+      optimalSum.solve(c.content.replace("자연수", "실수")),
+    ).toThrow();
+    expect(() =>
+      optimalSum.solve(c.content.replace("}+\\frac", "}-\\frac")),
+    ).toThrow();
+  }
+  const text = optimalSum.cases[0].content;
+  expect(optimalSum.solve(text.replace("=\\sqrt{2}", "=\\sqrt{8}"))).toBe(
+    "$(x,y)=(3,14)$이고 $x+y$의 최솟값은 $17$",
+  );
+  expect(() => optimalSum.solve(text.replace("{72}", "{32}"))).toThrow();
+  expect(() => optimalSum.solve(text.replace("{32}", "{33}"))).toThrow();
+});
+
+it("checks every endpoint and both neighbouring sides against two actual applications", () => {
+  for (const c of returnRange.cases) {
+    const [, expr] = formulas(c.content);
+    const [prefix] = expr.split("\\sqrt");
+    const b = Number(prefix.slice(0, -1) || 0);
+    const plus = !prefix.endsWith("-");
+    const a = -Number(expr.match(/u([+-]\d+)/)?.[1] || 0) || 0;
+    const comparison = c.content.includes("보다 크다")
+      ? "크다"
+      : c.content.includes("보다 작다")
+        ? "작다"
+        : "다르다";
+    expect(c.parameters).toEqual({ a, b, plus, comparison });
+    const calculate = (x: number) => b + (plus ? 1 : -1) * Math.abs(x - a);
+    const order = (x: number, y: number) =>
+      comparison === "다르다" ? y !== x : comparison === "크다" ? y > x : y < x;
+    const intervals = formulas(c.answer).map((text) => {
+      const [, lo, l, h, hi] =
+        /^(-?\d+(?:\.5)?)(<|\\le )x(<|\\le )(-?\d+(?:\.5)?)$/.exec(text)!;
+      return { lo: Number(lo), hi: Number(hi), l: l !== "<", h: h !== "<" };
+    });
+    expect(intervals.length).toBe(comparison === "다르다" ? 2 : 1);
+    const allowed = (x: number) =>
+      intervals.some(
+        ({ lo, hi, l, h }) => (l ? lo <= x : lo < x) && (h ? hi >= x : hi > x),
+      );
+    const midpoint = (a + b) / 2;
+    expect(calculate(midpoint)).toBe(midpoint);
+    expect(allowed(midpoint)).toBe(false);
+    expect(calculate(a)).toBe(b);
+    expect(calculate(b)).toBe(a);
+    expect(allowed(a) || allowed(b)).toBe(true);
+    const probes = range(-80, 80).map((i) => i / 4);
+    for (const t of [a, b, midpoint]) probes.push(t - 1 / 1024, t + 1 / 1024);
+    const alteredSign = (x: number) => b - (plus ? 1 : -1) * Math.abs(x - a);
+    for (const x of probes) {
+      const y = calculate(x);
+      expect(allowed(x), c.content).toBe(order(x, y) && calculate(y) === x);
+      if (allowed(x)) {
+        expect(calculate(y)).toBe(x);
+        expect(x + y).toBe(a + b);
+        expect(
+          order(x, alteredSign(x)) && alteredSign(alteredSign(x)) === x,
+        ).toBe(false);
+      }
+    }
+    expect(
+      probes.some(
+        (x) => order(x, calculate(x)) && calculate(calculate(x)) !== x,
+      ),
+    ).toBe(true);
+    expect(() =>
+      returnRange.solve(c.content.replace("다시 $x$", "다시 $y$")),
+    ).toThrow();
+    expect(() => returnRange.solve(c.content.replace("^2", "^3"))).toThrow();
+  }
+  const text = returnRange.cases[0].content;
+  expect(returnRange.solve(text.replace("u-8", "u-11"))).toBe("$2\\le x<6.5$");
+  expect(returnRange.solve(text.replace("보다 크다", "와 다르다"))).toBe(
+    "$2\\le x<5$ 또는 $5<x\\le 8$",
+  );
+  expect(() => returnRange.solve(text.replace("u-8", "u-2"))).toThrow();
 });
