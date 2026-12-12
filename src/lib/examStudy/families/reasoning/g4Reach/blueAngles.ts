@@ -142,6 +142,20 @@ function draw([
     const high = Math.max(red, blue, third);
     return `${label}의 남은 각은 ${degreeDiff(180 - red, blue)}이고 가장 큰 각은 ${deg(high)}`;
   }
+  function secondBlue(a: number, b: number) {
+    if (same) return `두 파란 각이 같으므로 나의 파란 각도 ${deg(a)}이다.`;
+    const compute = sum
+      ? degreeDiff(amount, a)
+      : b > a
+        ? degreeSum(a, amount)
+        : degreeDiff(a, amount);
+    const direction = sum
+      ? "두 각의 합에서 이 각을 빼면"
+      : b > a
+        ? "가의 각에 차를 더하면"
+        : "가의 각에서 차를 빼면";
+    return `${direction} 나의 파란 각은 ${compute}이다.`;
+  }
   return {
     parameters: { redA, redB, kindA, kindB, link, amount },
     branch: sum
@@ -162,9 +176,9 @@ function draw([
       ...lines,
       ...valid.map(
         ([a, b]) =>
-          `${angleGroup([a, b])}에서는 ${sum ? degreeSum(a, b) : degreeDiff(Math.max(a, b), Math.min(a, b))}이다. ${confirm("가", redA, a)}이며, ${confirm("나", redB, b)}이다. 따라서 가는 ${kindA}삼각형, 나는 ${kindB}삼각형이 된다.`,
+          `가의 파란 각이 ${deg(a)}인 경우이다. ${secondBlue(a, b)} 두 각의 짝 ${angleGroup([a, b])}에서 ${sum ? "합을" : "차를"} 확인하면 ${sum ? degreeSum(a, b) : degreeDiff(Math.max(a, b), Math.min(a, b))}이다. ${confirm("가", redA, a)}이며, ${confirm("나", redB, b)}이다. 따라서 가는 ${kindA}삼각형, 나는 ${kindB}삼각형이 된다.`,
       ),
-      `따라서 가능한 두 파란 각의 짝은 ${answer}이다.`,
+      `남은 짝은 두 삼각형 모두 빨간 각과 파란 각의 합이 ${deg(180)}보다 작다. 한 변의 양 끝에서 두 각을 같은 쪽으로 그리면 두 선이 만나 확인한 크기의 삼각형을 만들 수 있다. 따라서 가능한 두 파란 각의 짝은 ${answer}이다.`,
     ],
     methods: [
       mark(

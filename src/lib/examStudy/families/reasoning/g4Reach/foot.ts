@@ -87,7 +87,7 @@ function locate(reports: readonly [Report, Report]): ReasoningCase {
         ? 90 - reading
         : reading;
     const explain = direction
-      ? `큰 각에서 차이만큼 빼면 작은 각 두 개의 합은 ${degreeDiff(90, reading)}이다. 작은 각은 $${90 - reading}^\\circ\\div2=${least}^\\circ$, 큰 각은 ${degreeSum(least, reading)}이다. 따라서 점 ${end}의 각은 ${deg(acute)}이다.`
+      ? `큰 각에서 차이만큼 빼면 두 각이 같아진다. 따라서 두 각의 합에서 차를 빼면 작은 각 두 개의 합은 ${degreeDiff(90, reading)}이다. 작은 각은 $${90 - reading}^\\circ\\div2=${least}^\\circ$, 큰 각은 ${degreeSum(least, reading)}이다. 따라서 점 ${end}의 각은 ${deg(acute)}이다.`
       : vertex === "P"
         ? `점 ${tip}의 각이 ${deg(reading)}이므로 점 ${end}의 각은 ${degreeDiff(90, reading)}이다.`
         : `점 ${end}의 각이 ${deg(acute)}이다. 따라서 점 ${tip}의 각은 ${degreeDiff(90, acute)}이다.`;
@@ -130,7 +130,12 @@ function locate(reports: readonly [Report, Report]): ReasoningCase {
           : `점 ${point(center)}에서 ${deg(v[center])}로 둔각`;
       parts.push(`${work} ${why}이므로 가운데 점은 ${point(center)}이다.`);
       const verify = reports.flatMap(([shape, vertex, original, direction]) => {
-        if (shape === "PAB") return [];
+        if (shape === "PAB") {
+          check(v[vertex] === original);
+          return [
+            `${main}에서 점 ${point(vertex)}의 각도 처음에 주어진 ${deg(original)}와 같다.`,
+          ];
+        }
         const end = shape[2],
           base = v[end];
         const reversed = base > 90;
@@ -173,15 +178,15 @@ function locate(reports: readonly [Report, Report]): ReasoningCase {
       `수선은 처음 직선과 ${deg(90)}로 만난다. 따라서 삼각형 ${point("PHA")}와 삼각형 ${point("PHB")}에서는 점 ${foot}의 각이 직각이고 나머지 두 각의 합은 각각 ${degreeDiff(180, 90)}이다. 두 각은 모두 예각이다.`,
       `점 ${point("A")}가 가운데이면 점 ${point("A")}에서 점 ${foot} 쪽과 점 ${point("B")} 쪽은 서로 반대이다. 이때 ${main}의 점 ${point("A")}에 있는 각은 반 바퀴에서 예각을 뺀 둔각이다. 가운데가 아니면 두 점은 같은 쪽에 있어 그 각은 그대로 예각이다. 점 ${point("B")}도 같은 이유로 가운데일 때만 둔각이 된다.`,
       ...parts,
-      `남은 경우에는 한 변의 양 끝에서 구한 두 각을 같은 쪽으로 그리면 합이 ${deg(180)}보다 작아 두 선이 만나 점 ${tip}가 생긴다. 이 점을 지나는 수선은 하나뿐이다. 양 끝의 각이 직각이 아니므로 점 ${foot}는 두 끝점과 다르고, 앞에서 판단한 자리에 놓인다.`,
+      `남은 경우에는 선분 ${length("AB")}의 양 끝에서 구한 두 각을 같은 쪽으로 그리면 합이 ${deg(180)}보다 작아 두 선이 만나 점 ${tip}가 생긴다. 이 점을 지나는 수선은 하나뿐이다. 양 끝의 각이 직각이 아니므로 점 ${foot}는 두 끝점과 다르고, 앞에서 판단한 자리에 놓인다.`,
       ...results.map((r) => r.check),
       `따라서 가능한 답은 ${answer}이다.`,
     ],
     methods: [
       mark(
-        `삼각형 ${point(shape)}에서 수선으로 생긴 직각을 이용하여 ${deg(reading)}의 기록에 맞는 점 ${point(end)}의 각 ${measures(choices)}를 모두 찾았다.`,
+        `삼각형 ${point(shape)}에서 수선으로 생긴 직각과 ${deg(reading)}의 기록을 이용하여 ${main}에서 점 ${point(end)}의 각이 ${measures(choices)} 중 하나임을 밝혔다.`,
         `삼각형 ${point(shape)}에서 직각을 뺀 두 각을 더하면 ${deg(90)}가 된다고 밝혔다.`,
-        `점 ${point(end)}에서 직선 양쪽에 생기는 두 각을 합쳐 ${deg(180)}가 됨을 이용해 ${deg(choices[1])}에서 ${deg(choices[0])}를 거꾸로 구했다.`,
+        `점 ${point(end)}가 가운데일 때 서로 붙은 두 각을 합치면 ${deg(180)}가 됨을 이용해 둔각 ${deg(choices[1])}에서 예각 ${deg(choices[0])}를 거꾸로 구했다.`,
         `점 ${point(end)}가 가운데에 올 때도 ${main}에서 각의 크기가 그대로 ${deg(choices[0])}라고 했다.`,
       ),
       mark(

@@ -70,7 +70,7 @@ function uncover([
           ? `${operation}이므로 한 자리에 쓸 수 있는 가장 큰 숫자 $9$보다 크다.`
           : lead === 0
             ? `${operation}이므로 만의 자리에 $0$이 와서 다섯 자리 수가 되지 않는다.`
-            : `${n(total)}보다 ${n(gap)} 작은 숫자는 없다. 가장 작은 숫자 $0$도 이 조건에 맞지 않는다.`;
+            : `가장 작은 숫자 $0$을 써도 차는 $${total}-0=${total}$이다. 이 차가 ${n(gap)}보다 작으므로 ${n(total)}보다 ${n(gap)} 작은 숫자는 없다.`;
       return { text: `${intro} ${why}`, tail };
     }
     const value = Number(`${lead}${tail.join("")}`);
@@ -104,10 +104,10 @@ function uncover([
         : `두 $0$ 사이에 다른 숫자가 있어야 한다. 왼쪽 $0$이 천의 자리에 있으면 오른쪽 $0$은 십 또는 일의 자리에, 백의 자리에 있으면 일의 자리에만 올 수 있다. 십의 자리부터는 두 $0$을 띄워 놓을 수 없다. 따라서 두 자리는 ${positions}뿐이다.`,
       `빈 자리에 $0$을 남겨 두고 나머지 두 자리에 왼쪽부터 ${n(left)}, ${n(right)}을 쓰면 각 자리의 숫자가 정해진다. 만의 자리 숫자를 정할 때는 지정된 두 자리의 숫자 자체를 더한다.`,
       ...rows.map((r) => r.text),
-      ...hits.map(
-        (r) =>
-          `${n(r.value!)}에서 두 $0$과 맨 앞 숫자를 가리면 ${n(left)}, ${n(right)}이 남고, 만의 자리 숫자와 두 숫자의 합의 차는 $${Math.max(r.total!, r.lead!)}-${Math.min(r.total!, r.lead!)}=${gap}$이다. 만이 ${n(r.lead!)}묶음이므로 이 숫자가 나타내는 값은 $10000\\times${r.lead}=${r.lead! * 10000}$이다.`,
-      ),
+      ...hits.map((r) => {
+        const zeroPlaces = places.filter((_, i) => r.tail[i] === 0);
+        return `${n(r.value!)}의 ${zeroPlaces[0]}의 자리와 ${zeroPlaces[1]}의 자리에 있는 두 $0$은 서로 ${together ? "이웃한다" : "떨어져 있다"}. 두 $0$과 맨 앞 숫자를 가리면 ${n(left)}, ${n(right)}이 차례로 남는다. 만의 자리 숫자 ${n(r.lead!)}은 ${first}의 자리와 ${second}의 자리 숫자의 합 ${n(r.total!)}보다 $${Math.max(r.total!, r.lead!)}-${Math.min(r.total!, r.lead!)}=${gap}$만큼 ${up ? "크다" : "작다"}. 만이 ${n(r.lead!)}묶음이므로 만의 자리 숫자가 나타내는 값은 $10000\\times${r.lead}=${r.lead! * 10000}$이다.`;
+      }),
       `따라서 가능한 짝은 ${answer}이다.`,
     ],
     methods: [

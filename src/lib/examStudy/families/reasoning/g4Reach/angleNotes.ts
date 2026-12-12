@@ -48,10 +48,17 @@ function recover([given, reading, difference, pair]: Note): ReasoningCase {
     );
     const pos = triple.indexOf(other);
     const allowed = clue < 3 ? pos === 2 - clue : pos !== 5 - clue;
+    const comparisons = [0, 1, 2]
+      .filter((omitted) =>
+        clue < 3 ? omitted === 2 - clue : omitted !== 5 - clue,
+      )
+      .map((omitted) => triple.filter((_, i) => i !== omitted));
+    check(allowed === comparisons.some(([a, b]) => b - a === difference));
+    const gaps = comparisons.map(([a, b]) => degreeDiff(b, a)).join(", ");
     const why = allowed
-      ? `${pair}의 차가 ${deg(difference)}라는 기록에 맞는다.`
-      : `${pair}의 차가 ${deg(difference)}라는 기록에 맞지 않는다.`;
-    const compare = `작은 것부터 ${angleGroup(triple)}이다. ${degreeDiff(high, low)}인 두 각은 ${ranks[triple.indexOf(low)]}과 ${ranks[triple.indexOf(high)]}이므로 ${why}`;
+      ? `차가 ${deg(difference)}인 짝이 있어 기록에 맞는다.`
+      : `차가 ${deg(difference)}인 짝이 없어 제외한다.`;
+    const compare = `작은 것부터 ${angleGroup(triple)}이다. 처음 비교한 두 각은 ${ranks[triple.indexOf(low)]}과 ${ranks[triple.indexOf(high)]}이다. 기록에 적힌 ${pair}을 골라 차를 구하면 ${gaps}이다. ${why}`;
     return { triple, allowed, work: `${work} ${compare}` };
   }
   const up = h + difference,
@@ -88,7 +95,7 @@ function recover([given, reading, difference, pair]: Note): ReasoningCase {
   return {
     parameters: { given, reading, difference, pair },
     branch: `${pair}의 차가 알려짐`,
-    content: `삼각형의 세 각을 작은 것부터 차례로 놓았다. ${given === "한 각" ? `한 각의 크기는 ${deg(reading)}이다.` : `어느 두 각의 크기를 더하면 ${deg(reading)}이다.`} ${pair}의 크기 차는 ${deg(difference)}이다.\n\n가능한 세 각의 크기를 작은 것부터 한 줄에 한 가지씩 모두 쓰고, 다른 경우가 없는 이유를 설명하시오.`,
+    content: `삼각형의 세 각을 작은 것부터 차례로 놓았다. ${given === "한 각" ? `한 각의 크기는 ${deg(reading)}이다.` : `어느 두 각의 크기를 더하면 ${deg(reading)}이다.`} ${pair}의 크기 차는 ${deg(difference)}이다.\n\n가능한 세 각의 크기를 작은 것부터 차례로 묶어 모두 쓰고, 다른 경우가 없는 이유를 설명하시오.`,
     answer,
     steps: [
       given === "한 각"
@@ -138,7 +145,7 @@ export const angleNotes: ReasoningFamily = {
   solve(content, figure) {
     const [one, together, comparison, delta] = read(
       content,
-      /^삼각형의 세 각을 작은 것부터 차례로 놓았다\. (?:한 각의 크기는 \$([1-9]\d{0,2})\^\\circ\$이다|어느 두 각의 크기를 더하면 \$([1-9]\d{0,2})\^\\circ\$이다)\. (작은 두 각|큰 두 각|가장 작은 각과 가장 큰 각|(?:가장 작은 각|가운데 각|가장 큰 각)과 나머지 중 한 각)의 크기 차는 \$([1-9]\d{0,2})\^\\circ\$이다\.\n\n가능한 세 각의 크기를 작은 것부터 한 줄에 한 가지씩 모두 쓰고, 다른 경우가 없는 이유를 설명하시오\.$/,
+      /^삼각형의 세 각을 작은 것부터 차례로 놓았다\. (?:한 각의 크기는 \$([1-9]\d{0,2})\^\\circ\$이다|어느 두 각의 크기를 더하면 \$([1-9]\d{0,2})\^\\circ\$이다)\. (작은 두 각|큰 두 각|가장 작은 각과 가장 큰 각|(?:가장 작은 각|가운데 각|가장 큰 각)과 나머지 중 한 각)의 크기 차는 \$([1-9]\d{0,2})\^\\circ\$이다\.\n\n가능한 세 각의 크기를 작은 것부터 차례로 묶어 모두 쓰고, 다른 경우가 없는 이유를 설명하시오\.$/,
       figure,
     );
     const results: string[] = [];

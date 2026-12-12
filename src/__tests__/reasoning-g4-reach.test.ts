@@ -157,7 +157,7 @@ for (const author of g4ReachFamilies)
     const cases = author.cases;
     it("유한 영역의 독립 조건, 갈래 균형, 순환 경계, 개별 채점 및 훼손", () => {
       expect(cases.length).toBeGreaterThanOrEqual(12);
-      for (const key of ["parameters", "steps", "methods"] as const)
+      for (const key of ["parameters", "steps", "methods", "answer"] as const)
         expect(
           new Set(cases.map((q) => stableStringify(q[key]))).size,
           key,
@@ -623,7 +623,7 @@ it.each(family("foot").cases)(
   "삼각형 전체에서 수선을 내린 결과, 두 기록과 직각을 각각 뺀 반례 %#",
   (q) => {
     const { reports } = q.parameters as {
-      reports: [string, string, number, string?][];
+      reports: ([string, string, number] | [string, string, number, string])[];
     };
     function fits(a: number, b: number, center: string, leftAtH: number) {
       const atA = center === "A" ? 180 - a : a,
@@ -1030,3 +1030,44 @@ it.each(family("birds").cases)(
       expect(() => family("birds").solve(damaged)).toThrow();
   },
 );
+
+it("도형의 조건을 유효한 새 조건으로 바꾼 뒤에도 문항 목록 없이 답을 다시 구한다", () => {
+  const revise = (suffix: string, was: string, now: string) => {
+    const f = family(suffix);
+    const old = f.cases[0];
+    const amended = old.content.replace(was, () => now);
+    expect(f.cases.every((q) => q.content !== amended)).toBe(true);
+    const answer = f.solve(amended);
+    expect(answer).not.toEqual(old.answer);
+    return answer;
+  };
+  expect(numbers(revise("blue-angles", "$73^\\circ$", "$74^\\circ$"))).toEqual([
+    63, 11, 64, 10, 65, 9,
+  ]);
+  expect(
+    numbers(revise("angle-ring", "큰 쪽에서 두 번째인", "가장 작은")),
+  ).toEqual([20, 23, 20, 54]);
+  const points = revise("foot", "$23^\\circ$", "$25^\\circ$");
+  expect(points.match(/\\mathrm\{[ABH]\}/g)).toEqual([
+    "\\mathrm{A}",
+    "\\mathrm{H}",
+  ]);
+  expect(numbers(points)).toEqual([14, 115, 51, 64, 65, 51]);
+  expect(revise("grid-lines", "나에서 파랑", "나에서 초록")).toEqual(
+    "가장 적은 수는 $3$개이고, 가능한 모음은 가·나·다, 가·다·초록, 가·초록·파랑",
+  );
+  expect(
+    revise("diagonal-route", "\\mathrm{D}", "\\mathrm{B}").match(
+      /\\mathrm\{[B-H]\}/g,
+    ),
+  ).toEqual(["C", "E", "C", "F", "D", "F"].map((v) => `\\mathrm{${v}}`));
+  expect(
+    revise("cuts", "조각이 있다.", "조각이 없다.").match(
+      /\\overline\{\\mathrm\{A[A-L]\}\}/g,
+    ),
+  ).toEqual(
+    ["C", "E", "D", "E", "E", "F", "E", "G"].map(
+      (v) => `\\overline{\\mathrm{A${v}}}`,
+    ),
+  );
+});

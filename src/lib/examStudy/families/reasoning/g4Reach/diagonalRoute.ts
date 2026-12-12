@@ -58,7 +58,7 @@ function route([size, goal, moves]: Route): ReasoningCase {
         ? `자기 자신 이외의 모든 꼭짓점으로 갈 수 있다`
         : `${rule === "E" ? "이웃한 두 점으로만" : "이웃과 자기 자신을 뺀 점으로만"} 갈 수 있다`;
     const omit = list.includes(other)
-      ? ` 이 중에는 ${point(other)}도 있으나 처음과 끝에 이미 쓰는 점이므로 뺀다.`
+      ? ` 이 중에는 ${point(other)}도 있으나 이미 출발점이나 도착점으로 쓰는 점이므로 뺀다.`
       : "";
     return `점 ${point(start)}에서 보면 양옆은 ${names(around(start))}이다. ${steps[rule]}을 따라 ${initial}.${omit} 따라서 ${label} 들를 수 있는 점은 ${names(list.filter((x) => x !== other))}이다.`;
   };
@@ -120,10 +120,10 @@ function route([size, goal, moves]: Route): ReasoningCase {
     content: `${polyName(size, true)} ${point(polygon)}에서 말을 점 ${point("A")}에 놓고 세 번 움직여 점 ${point(goal)}에 도착한다. 한 번에 변이나 대각선 하나를 끝까지 따라가며, 한 번이라도 밟은 꼭짓점은 다시 밟지 않는다.\n\n차례로 사용할 수 있는 길은 ${routeText}이다. 첫 번째와 두 번째로 움직인 직후의 꼭짓점을 이 순서로 짝지어 모두 구하고, 빠짐없이 찾은 이유를 설명하시오.`,
     answer,
     steps: [
-      `변은 둘레에서 이웃한 두 꼭짓점을 잇고 대각선은 이웃하지 않는 두 꼭짓점을 잇는다. 맨 끝의 점 ${point(polygon.at(-1)!)}와 맨 앞의 점 ${point("A")}도 이웃이다. 따라서 한 꼭짓점에서 대각선을 따라 갈 수 있는 곳은 자신과 양옆을 빼고 $${size}-3=${size - 3}$곳이다.`,
+      `변은 둘레에서 이웃한 두 꼭짓점을 잇고 대각선은 이웃하지 않는 두 꼭짓점을 잇는다. 맨 끝의 점 ${point(polygon.at(-1)!)}와 맨 앞의 점 ${point("A")}도 이웃이다. 따라서 한 꼭짓점에서 대각선을 따라갈 수 있는 곳은 자신과 양옆을 빼고 $${size}-3=${size - 3}$곳이다.`,
       explain("A", goal, moves[0], first, "첫째로"),
       `마지막 길을 거꾸로 따라가면 둘째 점을 정할 수 있다. ${explain(goal, "A", moves[2], last, "둘째로")}`,
-      `첫째 점마다 둘째 점에 갈 때 ${steps[moves[1]]}을 쓸 수 있는지 확인한다. 이때 같은 점을 연달아 쓸 수 없다.`,
+      `첫째 점에서 둘째 점으로 갈 때 ${steps[moves[1]]}을 쓸 수 있는지 확인한다. 이때 같은 점을 연달아 쓸 수 없다.`,
       ...rows.map((r) => r.text),
       `예를 들어 ${pair(x, y)}이면 차례로 선분 ${proof}이므로 조건에 맞는다. 점 ${names(["A", x, y, goal])}도 모두 다르다.`,
       `남은 짝들은 첫 길과 끝 길의 조건을 이미 만족하며 가운데 길로도 이어진다. 첫째 점과 둘째 점을 차례로 모두 살폈으므로 답은 ${answer}이다.`,
