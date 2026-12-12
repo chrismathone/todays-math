@@ -8,6 +8,7 @@ import { PrismaClient } from "@prisma/client";
 import { readOnly, safeCode } from "../db/problem-actual-format";
 import { problemEligibleWhere } from "@/lib/problemEligibility";
 import { familyIdOf } from "@/lib/generator/familyKey";
+import { textbookVarietyKeys } from "@/lib/textbook/server/quickCreate/variety";
 import { loadQuestionCandidates } from "@/lib/problem/questionProjection";
 import {
   solveQuestionSelection,
@@ -32,7 +33,7 @@ const labels = [
   "근호를 포함한 식의 계산",
 ];
 const distinct = (ids: string[]) => new Set(ids).size;
-type Row = QuestionSelectionCandidate & { hypothetical: boolean };
+type Row = QuestionSelectionCandidate & { hypothetical: boolean; stem: string };
 async function snapshot() {
   return readOnly(db, async (tx) => {
     const available = await tx.unit.findMany({
@@ -58,6 +59,28 @@ async function snapshot() {
       [{ problemCode: "asc" }, { id: "asc" }],
       tx,
     );
+    // Audit the numeric-only repetition rule independently of family ids.
+    // This read remains inside the same read-only transaction.
+    const payloads = await tx.problem.findMany({
+      where: {
+        id: {
+          in: rows
+            .filter((q) => q.available && q.actualFormat)
+            .map((q) => q.id),
+        },
+      },
+      select: {
+        id: true,
+        unitId: true,
+        content: true,
+        figureSvg: true,
+        figureUrls: true,
+        choiceFigureIndex: true,
+      },
+    });
+    const stems = new Map(
+      payloads.map((q) => [q.id, textbookVarietyKeys(q).stemKey]),
+    );
     const current: Row[] = rows.flatMap((row) =>
       row.available && row.actualFormat
         ? [
@@ -69,6 +92,7 @@ async function snapshot() {
               difficulty: row.difficulty,
               familyId: familyIdOf(row),
               hypothetical: false,
+              stem: stems.get(row.id)!,
             },
           ]
         : [],
@@ -107,6 +131,8 @@ function hypothetical(lessons: Lesson[]) {
       format,
       difficulty: draft.difficulty,
       hypothetical: true,
+      stem: textbookVarietyKeys({ ...candidate, content: draft.content })
+        .stemKey,
     });
   }
   return result;
@@ -165,7 +191,11 @@ function replay(lessons: Lesson[], pool: Row[], run: string) {
       out.some((x) => x.difficulty === "연산")
     )
       throw Error("INCONSISTENT_ASSIGNMENT");
-    return out.filter((r) => r.hypothetical).length;
+    if (out.some((r) => !r.stem)) throw Error("MISSING_STEM");
+    return {
+      newCount: out.filter((r) => r.hypothetical).length,
+      repeatedStems: out.length - distinct(out.map((r) => r.stem)),
+    };
   });
   console.log(
     run,
@@ -174,7 +204,11 @@ function replay(lessons: Lesson[], pool: Row[], run: string) {
       assigned: plan.total,
       short: 100 - plan.total,
       seeds: reports.length,
-      fromNew: [Math.min(...reports), Math.max(...reports)],
+      fromNew: [
+        Math.min(...reports.map((r) => r.newCount)),
+        Math.max(...reports.map((r) => r.newCount)),
+      ],
+      maxRepeatedNumericStems: Math.max(...reports.map((r) => r.repeatedStems)),
       lessons: plan.rows.map((r, i) => ({
         label: r.label,
         groups: inventory[i].questions,

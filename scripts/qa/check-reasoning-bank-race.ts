@@ -221,6 +221,178 @@ async function main() {
        count(*) FILTER(WHERE solution='교사 수정본')::int AS edited,
        count(*) FILTER(WHERE review_status='approved')::int AS approved FROM problem`;
       assert.deepEqual(remaining, { n: 3, edited: 1, approved: 1 });
+
+      // Use only the socket-verified, disposable cluster. No copies of live
+      // questions. Each dummy below represents one existing family in the
+      // three-lesson screen. The new methods use the real generator throughout.
+      const { composeUnifiedBankProblems } =
+        await import("@/lib/unifiedBankSelection");
+      const { chooseReasoningSet } =
+        await import("@/components/exam-practice/reasoningSelection");
+      const { familyIdOf } = await import("@/lib/generator/familyKey");
+      const labels = [
+        "제곱근의 뜻과 성질",
+        "무리수와 실수",
+        "근호를 포함한 식의 계산",
+      ];
+      const wanted = [34, 33, 33],
+        baseline = [18, 14, 18];
+      const scopes = await db.unit.findMany({
+        where: {
+          grade: "중3",
+          chapter: "1. 실수와 그 계산",
+          section: { in: labels },
+        },
+        select: { id: true, section: true },
+      });
+      assert.equal(scopes.length, 3);
+      const allocations = labels.map((name, i) => ({
+        unitId: scopes.find((s) => s.section === name)!.id,
+        count: wanted[i],
+      }));
+      const target = {
+        allocations,
+        distinctFamilies: true,
+        difficulty: { 연산: 0 },
+        identity: "question",
+        recent: false,
+      };
+      const fixtures = allocations.flatMap(({ unitId }, i) =>
+        Array.from({ length: baseline[i] }, (_, j) => ({
+          unitId,
+          familyKey: `qa-fixture-${i}-${j}`,
+          source: "manual" as const,
+          difficulty: "응용" as const,
+          problemType: "개념",
+          questionType: "단답형",
+          content: `시험용 표본 ${i}번 범위의 ${j + 1}번째 수를 쓰시오.`,
+          answer: String(j + 1),
+          reviewStatus: "approved" as const,
+          pool: "shared" as const,
+          directUseAllowed: true,
+        })),
+      );
+      await db.problem.createMany({ data: fixtures });
+      const trial = REASONING_STUDY_FAMILIES.filter(
+        (f) =>
+          f.course === "중3" && f.unitSections.some((s) => labels.includes(s)),
+      );
+      assert.ok(trial.length >= 51);
+      const made = new Set<string>();
+      const batches: number[] = [];
+      while (made.size < trial.length) {
+        const count = Math.min(30, trial.length - made.size);
+        const chosen = chooseReasoningSet(
+          trial,
+          count,
+          [],
+          batches.length,
+          made,
+        );
+        assert.equal(chosen.size, count);
+        const recipe = {
+          course: "중3" as const,
+          familyIds: [...chosen],
+          count,
+          format: "서술형" as const,
+          seed: 8431 + batches.length,
+          maxPerFamily: 1,
+        };
+        const output = await generateExamStudy(recipe, {
+          families: trial,
+          profiles: [],
+        });
+        assert.equal(output.questions.length, count);
+        const replay = await generateExamStudy(output.recipe, {
+          families: trial,
+          profiles: [],
+        });
+        const adoption = prepareReasoningAdoption(
+          reasoningAdoptionRequestSchema.parse({
+            recipe: output.recipe,
+            itemIds: output.questions.map((q) => q.id),
+            expectedDigest: output.digest,
+          }),
+          replay,
+        );
+        const added = await storeReasoningAdoption(names[0], adoption);
+        assert.deepEqual(added, { created: count, existing: 0 });
+        for (const q of output.questions) {
+          assert.equal(made.has(q.familyId), false);
+          made.add(q.familyId);
+        }
+        batches.push(count);
+      }
+      const unitWhere = { unitId: { in: scopes.map((s) => s.id) } };
+      const pending = await db.problem.count({
+        where: { ...unitWhere, reviewStatus: "pending" },
+      });
+      assert.equal(pending, trial.length);
+      const before = await composeUnifiedBankProblems(target);
+      assert.deepEqual(
+        before.allocations.map((a) => a.actual),
+        baseline,
+      );
+      // Mock the terminal state of teacher review strictly in this test DB.
+      const reviewed = await db.problem.updateMany({
+        where: { ...unitWhere, reviewStatus: "pending" },
+        data: { reviewStatus: "approved" },
+      });
+      assert.equal(reviewed.count, trial.length);
+      const after = await composeUnifiedBankProblems(target);
+      assert.equal(after.status, "complete");
+      assert.deepEqual(
+        after.allocations.map((a) => a.actual),
+        wanted,
+      );
+      assert.equal(after.problems.length, 100);
+      const selected = await db.problem.findMany({
+        where: { id: { in: after.problems.map((q) => q.id) } },
+        select: {
+          id: true,
+          familyKey: true,
+          unitId: true,
+          reviewStatus: true,
+          difficulty: true,
+        },
+      });
+      assert.equal(new Set(selected.map(familyIdOf)).size, 100);
+      assert.ok(
+        selected.every(
+          (s) => s.difficulty !== "연산" && s.reviewStatus === "approved",
+        ),
+      );
+      const countNew = selected.filter((s) =>
+        s.familyKey?.startsWith("reasoning:"),
+      ).length;
+      assert.ok(countNew >= 50);
+      // Deliberately remove more families than the spare capacity. Even a
+      // shortfall must not silently admit another variant or another unit.
+      const excludeIds = (
+        await db.problem.findMany({
+          where: { unitId: allocations[1].unitId },
+          select: { id: true },
+        })
+      )
+        .slice(32)
+        .map((p) => p.id);
+      const limited = await composeUnifiedBankProblems({
+        ...target,
+        excludeIds,
+      });
+      assert.deepEqual(
+        limited.allocations.map((a) => a.actual),
+        [34, 32, 33],
+      );
+      assert.equal(limited.problems.length, 99);
+      console.log({
+        batches,
+        pending,
+        beforeReview: before.problems.length,
+        afterReview: after.problems.length,
+        fromEngine: countNew,
+        afterExclusion: limited.problems.length,
+      });
       console.log({
         migrations: chain.length + 1,
         waiting,
