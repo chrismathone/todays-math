@@ -549,20 +549,32 @@ describe("⑷ [적용]을 눌러야 걸린다 · Esc 는 버린다", () => {
     expect(countRequests).toBe(1);
   });
 
-  it("«모두 풀기»는 창 안의 책 · 자료 종류를 비운다 — 적용 전까지는 목록이 그대로다", async () => {
+  it("머리의 [모두 취소]는 책 · 자료 종류 초안만 비우고 [적용]을 눌러야 목록이 바뀐다", async () => {
     mount();
     const dialog = await openPicker();
+    const picker = within(dialog);
+    const before = requests.length;
     pick(dialog, /^교과서/);
-    fireEvent.click(
-      within(dialog).getByRole("checkbox", { name: /천재교육 · 김화경/ }),
-    );
+    const book = () =>
+      picker.getByRole("checkbox", { name: /천재교육 · 김화경/ });
+    fireEvent.click(book());
     fireEvent.click(kind(dialog, "대단원 평가"));
-    fireEvent.click(within(dialog).getByRole("button", { name: "모두 풀기" }));
-    expect(footer(dialog)).toHaveTextContent("걸리는 문항 250개 / 교과서 250");
+    expect(footer(dialog)).toHaveTextContent("걸리는 문항 10개 / 교과서 250");
+
+    const header = within(dialog.querySelector("header")!);
     expect(
-      within(dialog).getByRole("checkbox", { name: /천재교육 · 김화경/ }),
-    ).not.toBeChecked();
+      header.getAllByRole("button").map((button) => button.textContent),
+    ).toEqual(["모두 취소", "적용"]);
+    expect(picker.queryByRole("button", { name: "모두 풀기" })).toBeNull();
+    fireEvent.click(picker.getByRole("button", { name: "모두 취소" }));
+    expect(dialog).toBeVisible();
+    expect(requests).toHaveLength(before);
+    expect(footer(dialog)).toHaveTextContent("걸리는 문항 250개 / 교과서 250");
+    expect(book()).not.toBeChecked();
     expect(kind(dialog, "대단원 평가")).not.toBeChecked();
+
+    await apply(dialog);
+    expect(lastQuery()).toEqual({ sourceGroup: "school_textbook", page: "1" });
   });
 
   it("«중1 교과서 전부» 줄은 그 과목의 책을 한 번에 고르고 푼다", async () => {

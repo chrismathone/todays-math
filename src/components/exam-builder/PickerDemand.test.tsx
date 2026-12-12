@@ -403,18 +403,21 @@ describe("자료 종류 · 교과서 전부 · 걸리는 문항 — 고른 책�
     return calls;
   }
   async function open(books: string[] = []) {
+    const onApply = vi.fn();
+    const onCancel = vi.fn();
     render(
       <SourcePicker
         value={{ group: "", books, kinds: [] }}
         filterGrade="중1"
         returnFocus={createRef()}
-        onApply={vi.fn()}
-        onCancel={vi.fn()}
+        onApply={onApply}
+        onCancel={onCancel}
         onCatalog={vi.fn()}
       />,
     );
     fireEvent.click(await screen.findByRole("button", { name: /교과서/ }));
     await screen.findByRole("checkbox", { name: /^가출판/ });
+    return { onApply, onCancel };
   }
   /** 칸마다 오른쪽 끝의 수 — «미확인»이면 그 글. */
   const countOf = (name: RegExp) =>
@@ -426,6 +429,50 @@ describe("자료 종류 · 교과서 전부 · 걸리는 문항 — 고른 책�
     countOf(/^수업 자료/),
   ];
   const footer = () => screen.getByText(/걸리는 문항/).closest("span")!;
+
+  it("머리의 [모두 취소]는 책 · 자료 종류 초안만 비우고 [적용]을 눌러야 반영한다", async () => {
+    serve("none");
+    const { onApply, onCancel } = await open();
+    const dialog = screen.getByRole("dialog", { name: "출처 고르기" });
+    const picker = within(dialog);
+    const book = () => picker.getByRole("checkbox", { name: /^가출판/ });
+    const kind = () => picker.getByRole("checkbox", { name: /^형성 평가/ });
+    fireEvent.click(book());
+    fireEvent.click(kind());
+    await waitFor(() => expect(footer()).toHaveTextContent("걸리는 문항 7개"));
+
+    const header = within(dialog.querySelector("header")!);
+    expect(
+      header.getAllByRole("button").map((button) => button.textContent),
+    ).toEqual(["모두 취소", "적용"]);
+    expect(picker.queryByRole("button", { name: "모두 풀기" })).toBeNull();
+    fireEvent.click(picker.getByRole("button", { name: "모두 취소" }));
+    expect(dialog).toBeVisible();
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(onApply).not.toHaveBeenCalled();
+    expect(book()).not.toBeChecked();
+    expect(kind()).not.toBeChecked();
+    expect(footer()).toHaveTextContent("걸리는 문항 60개 / 교과서 60");
+
+    fireEvent.click(picker.getByRole("button", { name: "적용" }));
+    expect(onApply).toHaveBeenCalledTimes(1);
+    expect(onApply).toHaveBeenCalledWith({
+      group: "school_textbook",
+      books: [],
+      kinds: [],
+    });
+    expect(onCancel).not.toHaveBeenCalled();
+  });
+
+  it("Esc는 출처 초안을 적용하지 않고 닫는다", async () => {
+    serve("none");
+    const { onApply, onCancel } = await open();
+    fireEvent.click(screen.getByRole("checkbox", { name: /^형성 평가/ }));
+    const dialog = screen.getByRole("dialog", { name: "출처 고르기" });
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onApply).not.toHaveBeenCalled();
+  });
 
   it("0권 → 교과서 전부의 종류별 수(펼친 과목이 아니다) · 1권 → 그 책 · 여러 권(다른 과목 책 포함) → 고른 책들의 합", async () => {
     const calls = serve("none");
