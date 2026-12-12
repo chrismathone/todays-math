@@ -12,7 +12,7 @@ type Given = readonly [
 // Thus the blue arc must contain exactly one turn and the red arc none.
 const givens: readonly Given[] = [
   [20, 13, 14, 7, 10],
-  [20, 5, 6, 10, 13],
+  [20, 7, 8, 12, 15],
   [20, 3, 5, 16, 19],
   [20, 18, 20, 7, 11],
   [24, 10, 12, 2, 7],

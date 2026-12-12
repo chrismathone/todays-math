@@ -40,6 +40,15 @@ const terms: Record<string, string> = {
   "e3-1-6-4-c1": "같은 분모의 뜻",
   "e3-1-6-4-c2": "분모가 같은 분수 비교",
   "e3-1-2-5-c1": "정사각형",
+  "e3-2-5-3-c1": "들이의 합과 차",
+  "e3-2-5-3-c2": "들이 계산의 올림",
+  "e3-2-5-3-c3": "들이 계산의 내림",
+  "e3-2-5-6-c1": "무게의 합과 차",
+  "e3-2-5-6-c2": "무게 계산의 올림",
+  "e3-2-5-6-c3": "무게 계산의 내림",
+  "e3-2-6-1-c2": "합계",
+  "e3-2-6-1-c3": "그림 한 개의 값",
+  "e3-2-6-1-c4": "큰 그림과 작은 그림",
 };
 const author = (suffix: string) =>
   families.find((f) => f.id === "reasoning-g3-bridge-" + suffix)!;
@@ -72,6 +81,7 @@ it("uses real textbook core concepts in the opposite difficulty and only the exa
   const all = [...families, ...existing];
   distinct(all.map((f) => f.id));
   distinct(all.flatMap((f) => f.cases.map((q) => q.content)));
+  distinct(families.flatMap((f) => f.cases.map((q) => q.answer)));
   expect(Object.keys(anchors).sort()).toEqual(families.map((f) => f.id).sort());
   expect([...new Set(Object.values(anchors).flat())].sort()).toEqual(
     Object.keys(terms).sort(),
@@ -124,7 +134,7 @@ function math(latex: string) {
   if (!/[<>=]/.test(latex)) return;
   // Check the arithmetic in the model text independently of TeX parsing.
   const parts = latex
-    .replace(/\\,\\mathrm\{(?:mL|g|cm)\}$/, "")
+    .replace(/\\,\\mathrm\{(?:mL|L|g|kg|cm)\}$/, "")
     .split(/([<>=])/);
   const value = (v: string) => {
     expect(v, latex).toMatch(/^\d+(?:(?:\\times|\\div|[+-])\d+)*$/);
@@ -531,3 +541,444 @@ it("does not reuse a panel after exchanging colours or a loop after turning it o
     }),
   );
 });
+
+const space = author("water-space"),
+  buttons = author("water-buttons"),
+  scale = author("scale-offset"),
+  cart = author("rice-cart");
+function quantities(text: string) {
+  return Array.from(text.matchAll(/\$([^$\n]+)\$/g), ([, formula]) => {
+    const [a, b] = numbers(formula);
+    return /\\mathrm\{(?:kg|L)\}/.test(formula) ? a * 1000 + (b ?? 0) : a;
+  });
+}
+function measure(x: number, unit: "mL" | "g") {
+  const large = unit === "g" ? "kg" : "L";
+  const parts: string[] = [];
+  if (x >= 1000) parts.push(`${Math.floor(x / 1000)}\\,\\mathrm{${large}}`);
+  if (x % 1000 || !x) parts.push(`${x % 1000}\\,\\mathrm{${unit}}`);
+  return `$${parts.join("\\ ")}$`;
+}
+function replaceQuantity(
+  text: string,
+  i: number,
+  value: number,
+  unit: "mL" | "g",
+) {
+  let k = 0;
+  return text.replace(/\$[^$\n]+\$/g, (s) =>
+    k++ !== i ? s : s.includes("mathrm") ? measure(value, unit) : `$${value}$`,
+  );
+}
+it("rejects swapped, oversized and non-canonical units in every measuring prompt", () => {
+  for (const f of [space, buttons, scale, cart]) {
+    for (const { content } of f.cases) {
+      const unit = f === scale || f === cart ? "g" : "mL";
+      for (const bad of [
+        content.replace(/\\mathrm\{[^}]+\}/, "\\mathrm{cm}"),
+        content.replace(
+          `\\mathrm{${unit}}`,
+          `\\mathrm{${unit === "mL" ? "g" : "mL"}}`,
+        ),
+        content.replace(/(\d+)(?=\\,\\mathrm\{(?:g|mL)\})/, "1000"),
+        content.replace(/\$(\d+)/, (_, num: string) => `$0${num}`),
+        content.replace(/\\,/, " "),
+      ])
+        expect(() => f.solve(bad)).toThrow();
+    }
+  }
+});
+
+function waterPairs([a, b, total, diff]: number[]) {
+  const pairs: number[] = [];
+  const sum = a + b - total;
+  for (let empty = a; empty >= 0; empty--) {
+    const other = sum - empty;
+    if (other < 0 || other > b) continue;
+    if (empty + diff === other || other + diff === empty)
+      pairs.push(a - empty, b - other);
+  }
+  return pairs;
+}
+it.each(space.cases)(
+  "tests all pairs of empty spaces and needs both vessels, the total and the difference %#",
+  (q) => {
+    const values = quantities(q.content);
+    const [capacityA, capacityB, water, difference] = values;
+    expect(q.parameters).toEqual({ capacityA, capacityB, water, difference });
+    const pairs = waterPairs(values);
+    expect([2, 4]).toContain(pairs.length);
+    expect(quantities(q.answer)).toEqual(pairs);
+    expect(water % 1000).toBeGreaterThan((capacityA + capacityB) % 1000);
+    for (let i = 0; i < 4; i++) {
+      const trial = values.slice();
+      trial[i] += 2;
+      const other = waterPairs(trial);
+      expect(other.length).toBeGreaterThan(0);
+      expect(other).not.toEqual(pairs);
+      const text = replaceQuantity(q.content, i, trial[i], "mL");
+      expect(quantities(space.solve(text))).toEqual(other);
+    }
+    expect(() =>
+      space.solve(replaceQuantity(q.content, 2, capacityA + capacityB, "mL")),
+    ).toThrow();
+  },
+);
+it("includes the empty vessel boundary exactly once", () => {
+  const q = space.cases[0];
+  const [a, b] = quantities(q.content);
+  const text = replaceQuantity(
+    replaceQuantity(q.content, 2, a - 100, "mL"),
+    3,
+    b - 100,
+    "mL",
+  );
+  expect(quantities(space.solve(text))).toEqual([a - b, b - 100, a - 100, 0]);
+});
+
+function buttonTotals([small, large, presses, limit, line]: number[]) {
+  const outcomes = new Map<number, number>();
+  for (let route = 0; route < 2 ** presses; route++) {
+    let count = 0,
+      total = 0;
+    for (let i = 0; i < presses; i++) {
+      if (route & (1 << i)) {
+        count++;
+        total += large;
+      } else total += small;
+      if (total > limit) break;
+    }
+    if (total > line && total <= limit) outcomes.set(count, total);
+  }
+  return [...outcomes].sort(([a], [b]) => a - b).flat();
+}
+it.each(buttons.cases)(
+  "checks every press order, every clue and both open and closed fill boundaries %#",
+  (q) => {
+    const values = quantities(q.content);
+    const [small, large, presses, limit, line] = values;
+    expect(q.parameters).toEqual({ small, large, presses, line, limit });
+    const solutions = buttonTotals(values);
+    expect(quantities(q.answer)).toEqual(solutions);
+    expect(solutions.length).toBeGreaterThanOrEqual(4);
+    expect(solutions[0]).toBeGreaterThan(0);
+    expect(solutions.at(-2)).toBeLessThan(presses);
+    for (let i = 0; i < 5; i++) {
+      const alternates =
+        i === 3
+          ? [limit + large - small]
+          : i === 4
+            ? [line - large + small]
+            : [values[i] + 1, values[i] - 1];
+      expect(
+        alternates.some((value) => {
+          const trial = values.slice();
+          trial[i] = value;
+          const result = buttonTotals(trial);
+          if (!result.length || result.join() === solutions.join())
+            return false;
+          const content = replaceQuantity(q.content, i, value, "mL");
+          expect(quantities(buttons.solve(content))).toEqual(result);
+          return true;
+        }),
+      ).toBe(true);
+    }
+    const toMark = replaceQuantity(q.content, 4, solutions[1], "mL");
+    const toTop = replaceQuantity(q.content, 3, solutions[1], "mL");
+    expect(quantities(buttons.solve(toMark))).toEqual(solutions.slice(2));
+    expect(quantities(buttons.solve(toTop))).toEqual(solutions.slice(0, 2));
+  },
+);
+
+function checkScale(text: string) {
+  const [r, b, total] = quantities(text);
+  // Adding two single readings counts the error twice, the pair only once.
+  const extra = r + b - total;
+  const result = scale.solve(text);
+  expect(quantities(result)).toEqual([r - extra, b - extra, Math.abs(extra)]);
+  expect(result).toContain(extra > 0 ? "무겁게" : "가볍게");
+  return result;
+}
+it.each(scale.cases)(
+  "restores the signed error from all three readings and varies them independently %#",
+  (q) => {
+    const [red, blue, together] = quantities(q.content);
+    expect(q.parameters).toEqual({ red, blue, together });
+    expect(together % 1000).toBeLessThan(Math.max(red % 1000, blue % 1000));
+    expect(checkScale(q.content)).toBe(q.answer);
+    for (const [i, n] of [red, blue, together].entries()) {
+      const variation = replaceQuantity(q.content, i, n + 1, "g");
+      expect(checkScale(variation)).not.toEqual(q.answer);
+    }
+    expect(() =>
+      scale.solve(replaceQuantity(q.content, 2, red + blue, "g")),
+    ).toThrow();
+    expect(() =>
+      scale.solve(replaceQuantity(q.content, 2, red, "g")),
+    ).toThrow();
+  },
+);
+
+function interval([limit, x, y, z]: number[], load: boolean) {
+  const d = load ? 1 : -1;
+  const offsets = [0, d * x, d * (x - y), d * (x - y + z)];
+  const low = -Math.min(...offsets),
+    high = limit - Math.max(...offsets);
+  for (const value of [low, high]) {
+    const levels = offsets.map((n) => n + value);
+    expect(levels.every((v) => v >= 0 && v <= limit)).toBe(true);
+  }
+  expect(offsets.some((n) => n + low - 1 < 0)).toBe(true);
+  expect(offsets.some((n) => n + high + 1 > limit)).toBe(true);
+  return [low, high];
+}
+it.each(cart.cases)(
+  "both loading schedules have tight endpoints, a kg carry and no redundant move %#",
+  (q) => {
+    const values = quantities(q.content);
+    const [limit, first, second, third] = values;
+    const loadFirst = q.content.includes("을 싣고");
+    expect(q.parameters).toEqual({ loadFirst, limit, first, second, third });
+    const result = interval(values, loadFirst);
+    expect(quantities(q.answer)).toEqual(result);
+    const available = limit - (loadFirst ? third : second);
+    expect(
+      (available % 1000) + ((loadFirst ? second : first) % 1000),
+    ).toBeGreaterThanOrEqual(1000);
+    expect(
+      q.steps.some((line) =>
+        line.includes("$1000\\,\\mathrm{g}$을 $1\\,\\mathrm{kg}$으로"),
+      ),
+    ).toBe(true);
+    for (let i = 0; i < 4; i++) {
+      const trial = values.slice();
+      trial[i]++;
+      const next = interval(trial, loadFirst);
+      expect(next).not.toEqual(result);
+      expect(
+        quantities(cart.solve(replaceQuantity(q.content, i, trial[i], "g"))),
+      ).toEqual(next);
+    }
+    expect(() =>
+      cart.solve(
+        q.content.replace(
+          loadFirst ? "실었습니다" : "내렸습니다",
+          loadFirst ? "내렸습니다" : "실었습니다",
+        ),
+      ),
+    ).toThrow();
+    expect(() =>
+      cart.solve(replaceQuantity(q.content, 0, third - 1, "g")),
+    ).toThrow();
+  },
+);
+
+const festival = author("festival-pairs"),
+  harvest = author("harvest-picture");
+function pictureRows(text: string) {
+  return Array.from(
+    text.matchAll(
+      /\$(?:\\blacksquare|\\bullet)(?:\\,(?:\\blacksquare|\\bullet))*\$/g,
+    ),
+    ([s]) => [
+      s.match(/\\blacksquare/g)?.length ?? 0,
+      s.match(/\\bullet/g)?.length ?? 0,
+    ],
+  ).slice(2);
+}
+const alternateLines = span(1, 6).flatMap((x) =>
+  span(1, 7 - x).map((y) => [x, y]),
+);
+function changeRow(text: string, index: number, [u, v]: number[]) {
+  let i = 0;
+  const icons = [
+    ...Array<string>(u).fill("\\blacksquare"),
+    ...Array<string>(v).fill("\\bullet"),
+  ];
+  return text.replace(
+    /\$\\blacksquare(?:\\,(?:\\blacksquare|\\bullet))+\$/g,
+    (row) => (i++ === index ? `$${icons.join("\\,")}$` : row),
+  );
+}
+function changeKey(text: string, index: number, value: number) {
+  let i = 0;
+  return text.replace(/\$\d+\$/g, (s) => (i++ === index ? `$${value}$` : s));
+}
+function reads(text: string) {
+  const [large, small] = numbers(text);
+  const rows = pictureRows(text);
+  return {
+    large,
+    small,
+    rows,
+    values: rows.map(([x, y]) => large * x + small * y),
+  };
+}
+it("uses different real graph rows even without the legend, names and row order", () => {
+  distinct(
+    [
+      ...festival.cases,
+      ...harvest.cases,
+      ...existing.find((f) => f.id === "reasoning-g3-equal-rows")!.cases,
+    ].map((q) =>
+      pictureRows(q.content)
+        .map((row) => row.join())
+        .sort(),
+    ),
+  );
+  for (const f of [festival, harvest])
+    for (const q of f.cases) {
+      expect(q.answer).not.toContain("연극는");
+      expect(q.steps.join(" ")).not.toMatch(
+        /연극는|연극를|연극가|요일와|요일는/,
+      );
+      expect(pictureRows(q.content)).toHaveLength(3);
+      for (const damage of [
+        q.content.replace("\\blacksquare", "\\square"),
+        q.content.replace("\\bullet", "\\blacksquare"),
+        q.content.replace("\\,", "\\quad"),
+        changeRow(q.content, 1, [5, 5]),
+        q.content.replace(/\$\d+\$/, "$1$"),
+      ])
+        expect(() => f.solve(damage)).toThrow();
+    }
+});
+const activities = ["연극", "요리", "공예"];
+function festivalByIntersections(content: string) {
+  const { values } = reads(content);
+  const total = values.reduce((a, b) => a + b) / 2;
+  if (!Number.isInteger(total) || Math.max(...values) > total) return;
+  // Each pair of activity lists covers the entire class. Repeated
+  // names in the two lists are precisely the applicants for that pair.
+  const pairs = [
+    [1, 2],
+    [0, 2],
+    [0, 1],
+  ].map(([x, y]) => ({
+    label: `${activities[x]}·${activities[y]}`,
+    count: values[x] + values[y] - total,
+  }));
+  const high = Math.max(...pairs.map((p) => p.count));
+  const winners = pairs.filter((p) => p.count === high).map((p) => p.label);
+  return `전체 $${total}$명, ${winners.join(", ")} ${winners.length > 1 ? "각 " : ""}$${high}$명`;
+}
+it.each(festival.cases)(
+  "checks pair populations by intersections and makes each festival row and key essential %#",
+  (q) => {
+    const { large, small, rows, values } = reads(q.content);
+    expect(q.parameters).toEqual({ large, small, rows });
+    expect(festivalByIntersections(q.content)).toBe(q.answer);
+    const icons = rows.map(([x, y]) => x + y);
+    expect(
+      values.some(
+        (v, i) => v === Math.min(...values) && icons[i] > Math.min(...icons),
+      ),
+    ).toBe(true);
+    // A single choice instead of two permits three disjoint groups.
+    expect(numbers(q.answer)[0]).not.toBe(values.reduce((x, y) => x + y));
+    const witness = (text: string) => {
+      const result = festivalByIntersections(text);
+      if (!result || result === q.answer) return false;
+      expect(festival.solve(text)).toBe(result);
+      return true;
+    };
+    for (let i = 0; i < 3; i++)
+      expect(
+        alternateLines.some((line) => witness(changeRow(q.content, i, line))),
+      ).toBe(true);
+    for (const [i, choices] of [
+      span(small + 1, 20),
+      span(1, large - 1),
+    ].entries()) {
+      expect(choices.some((n) => witness(changeKey(q.content, i, n)))).toBe(
+        true,
+      );
+    }
+    const larger = q.content
+      .replace(`$${large}$명`, `$${large * 2}$명`)
+      .replace(`$${small}$명`, `$${small * 2}$명`);
+    const expected = festivalByIntersections(larger)!;
+    unseen(festival, larger, expected);
+  },
+);
+
+function correctionDay(
+  values: number[],
+  large: number,
+  small: number,
+  more: boolean,
+) {
+  if (new Set(values).size !== 3) return;
+  const possible: number[] = [];
+  for (let i = 0; i < 3; i++)
+    for (let j = i + 1; j < 3; j++) {
+      if (Math.abs(values[i] - values[j]) === large - small)
+        possible.push(values[i] < values[j] === more ? i : j);
+    }
+  if (possible.length !== 1) return;
+  return possible[0];
+}
+it.each(harvest.cases)(
+  "needs both symbol values, each day, the direction and the equality clue %#",
+  (q) => {
+    const { large, small, rows, values } = reads(q.content);
+    const more = q.content.includes("합계보다 많고");
+    expect(q.parameters).toEqual({ large, small, rows, more });
+    const correct = (text: string) => {
+      const { large: x, small: y, values: v } = reads(text);
+      const up = text.includes("합계보다 많고");
+      const day = correctionDay(v, x, y, up);
+      if (day === undefined) return;
+      const updated = v.slice();
+      updated[day] += up ? x - y : y - x;
+      const answer = harvest.solve(text);
+      expect(answer).toContain(["월요일", "화요일", "수요일"][day]);
+      expect(answer).toContain(
+        up ? "작은 그림 한 개를 큰 그림으로" : "큰 그림 한 개를 작은 그림으로",
+      );
+      expect(numbers(answer)).toEqual(updated);
+      return day;
+    };
+    const day = correct(q.content)!;
+    expect(day).toBeDefined();
+    // The same-day equality can be reached either by raising the smaller
+    // value or lowering the larger one, since all rows have both glyphs.
+    const reversed = q.content.replace(
+      more ? "합계보다 많고" : "합계보다 적고",
+      more ? "합계보다 적고" : "합계보다 많고",
+    );
+    const opposite = correct(reversed)!;
+    expect(opposite).toBeDefined();
+    expect(opposite).not.toBe(day);
+    expect(rows[day][0] + rows[day][1]).not.toBe(
+      rows[opposite][0] + rows[opposite][1],
+    );
+    for (const [i, n] of values.entries()) {
+      const changed = values.slice();
+      changed[i] = n + (more ? large - small : small - large);
+      expect(new Set(changed).size === 2).toBe(i === day);
+      expect(
+        alternateLines.some((line) => {
+          const other = changeRow(q.content, i, line);
+          const candidate = reads(other);
+          const index = correctionDay(candidate.values, large, small, more);
+          if (index === undefined || candidate.values[i] === n) return false;
+          expect(correct(other)).toBe(index);
+          expect(harvest.solve(other)).not.toBe(q.answer);
+          return true;
+        }),
+      ).toBe(true);
+    }
+    for (const [i, choices] of [
+      span(small + 1, 16),
+      span(1, large - 1),
+    ].entries()) {
+      expect(
+        choices.some((n) => {
+          const index = correct(changeKey(q.content, i, n));
+          return index !== undefined && index !== day;
+        }),
+      ).toBe(true);
+    }
+  },
+);
