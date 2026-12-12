@@ -39,6 +39,8 @@ const terms: Record<string, string> = {
   "e4-2-2-4-c3": "삼각형의 각 분류",
   "e4-2-4-1-c2": "수선",
   "e4-2-4-1-c3": "수선의 성질",
+  "e4-2-6-3-c1": "대각선",
+  "e4-2-6-3-c3": "한 꼭짓점의 대각선",
 };
 
 it("두 교재의 실제 개념·차시와 난도 쌍을 대조하고 숫자·조사만 바꾼 발문을 거른다", () => {
@@ -731,3 +733,97 @@ it("점 배치를 가로와 세로만 바꾸거나 이름만 바꾼 예제를 �
   });
   expect(new Set(signatures).size).toBe(signatures.length);
 });
+
+it.each(family("diagonal-route").cases)(
+  "한 걸음씩 가능한 길을 모두 걷고, 길의 종류나 재방문 금지를 풀어 반례 확인 %#",
+  (q) => {
+    const { size, goal, moves } = q.parameters as {
+      size: number;
+      goal: string;
+      moves: string[];
+    };
+    const vertices = "ABCDEFGH".slice(0, size);
+    function walk(skip: number) {
+      const hits: string[] = [];
+      function visit(path: string) {
+        if (path.length === 4) {
+          if (path.endsWith(goal)) hits.push(path.slice(1, 3));
+          return;
+        }
+        const now = vertices.indexOf(path.at(-1)!);
+        const rule = path.length - 1 === skip ? "?" : moves[path.length - 1];
+        for (let distance = 1; distance < size; distance++) {
+          const next = vertices[(now + distance) % size];
+          if (skip !== 3 && path.includes(next)) continue;
+          const kind = distance === 1 || distance === size - 1 ? "E" : "D";
+          if (rule === "?" || rule === kind) visit(path + next);
+        }
+      }
+      visit("A");
+      return hits.sort();
+    }
+    const wanted = walk(-1);
+    expect(wanted.length).toBeGreaterThanOrEqual(2);
+    const listed = Array.from(
+      q.answer.matchAll(/\$\(\\mathrm\{([B-H])\},\\mathrm\{([B-H])\}\)\$/g),
+      (m) => m[1] + m[2],
+    );
+    expect(listed).toEqual(wanted);
+    for (const [i, rule] of moves.entries())
+      if (rule !== "?") expect(walk(i).length).toBeGreaterThan(wanted.length);
+    expect(walk(3).length).toBeGreaterThan(wanted.length);
+    const wrong = q.methods[1].error.match(
+      /\\mathrm\{([A-H])\},\\mathrm\{([A-H])\}/,
+    )!;
+    expect(walk(3)).toContain(wrong[1] + wrong[2]);
+    expect(wanted).not.toContain(wrong[1] + wrong[2]);
+  },
+);
+
+it.each(family("cuts").cases)(
+  "모든 대각선 두 개를 실제로 나누어 끝점 중복을 세고, 차와 표시의 독립성 확인 %#",
+  (q) => {
+    const { sides, gap, first, second, together } = q.parameters as {
+      sides: number;
+      gap: number;
+      first: string;
+      second: string;
+      together: boolean;
+    };
+    const polygon = "ABCDEFGHIJKL".slice(0, sides);
+    const possible: string[] = [];
+    let endpoints = false,
+      ignoreGap = false,
+      ignoreMarks = false;
+    for (const x of polygon.slice(2, -1))
+      for (const y of polygon.slice(2, -1)) {
+        if (x >= y) continue;
+        const pieces = ["A"];
+        for (const vertex of polygon.slice(1)) {
+          pieces[pieces.length - 1] += vertex;
+          if (x === vertex || y === vertex) pieces.push("A" + vertex);
+        }
+        const sizes = pieces.map((part) => part.length).sort((a, b) => a - b);
+        expect(sizes[0]).toBeGreaterThanOrEqual(3);
+        expect(sizes[0] + sizes[1] + sizes[2]).toBe(sides + 4);
+        const fit = sizes[2] - sizes[0] === gap;
+        const shared = pieces.some(
+          (part) => part.includes(first) && part.includes(second),
+        );
+        if (fit && shared !== together) ignoreMarks = true;
+        if (!fit && shared === together) ignoreGap = true;
+        if (!fit || shared !== together) continue;
+        possible.push(x + y);
+        if ([x, y].some((v) => v === first || v === second)) endpoints = true;
+      }
+    const printed = Array.from(
+      q.answer.matchAll(
+        /\$\(\\overline\{\\mathrm\{A([C-K])\}\},\\overline\{\\mathrm\{A([C-K])\}\}\)\$/g,
+      ),
+      (m) => m[1] + m[2],
+    );
+    expect(printed).toEqual(possible);
+    expect(possible.length).toBeGreaterThanOrEqual(2);
+    expect(endpoints && ignoreGap && ignoreMarks).toBe(true);
+  },
+);

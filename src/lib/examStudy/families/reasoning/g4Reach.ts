@@ -8,6 +8,8 @@ import { blueAngles } from "./g4Reach/blueAngles";
 import { angleRing } from "./g4Reach/angleRing";
 import { footFamily } from "./g4Reach/foot";
 import { gridLines } from "./g4Reach/gridLines";
+import { diagonalRoute } from "./g4Reach/diagonalRoute";
+import { cuts } from "./g4Reach/cuts";
 
 const paired: readonly (readonly [
   ReasoningFamily,
@@ -18,6 +20,7 @@ const paired: readonly (readonly [
   [angleNotes, lostCorners, ["e4-1-2-5-c1", "e4-1-2-5-c2"]],
   [blueAngles, angleRing, ["e4-2-2-4-c3"]],
   [footFamily, gridLines, ["e4-2-4-1-c2", "e4-2-4-1-c3"]],
+  [diagonalRoute, cuts, ["e4-2-6-3-c1", "e4-2-6-3-c3"]],
 ];
 
 export const g4ReachFamilies: readonly ReasoningFamily[] = paired.flatMap(
