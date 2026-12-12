@@ -13,6 +13,11 @@ import { tripleProducts } from "@/lib/examStudy/families/reasoning/g5Bridge/trip
 import { twoNumbers } from "@/lib/examStudy/families/reasoning/g5Bridge/twoNumbers";
 import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
 
+import { chestnuts } from "@/lib/examStudy/families/reasoning/g5Bridge/chestnuts";
+import { triangle } from "@/lib/examStudy/families/reasoning/g5Bridge/triangle";
+import { bookmarks } from "@/lib/examStudy/families/reasoning/g5Bridge/bookmarks";
+import { cranes } from "@/lib/examStudy/families/reasoning/g5Bridge/cranes";
+
 const ints = (text: string) => (text.match(/\d+/g) ?? []).map(Number);
 const seq = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 const show = (rows: number[][]) =>
@@ -297,12 +302,18 @@ it("목록 밖에 있는 지면 수치도 다시 풀고, 답이 없으면 거부
     [panels, "4", [29, 6, 5]],
     [twoNumbers, "45", [6, 36, 13, 43]],
     [tripleProducts, "13", [3, 4, 6]],
+    [chestnuts, "72", [9, 12]],
+    [triangle, "22", [5]],
+    [cranes, "16", [11, 6, 10, 14, 14, 34]],
   ] as const;
   for (const [f, number, answer] of unseen) {
     const fresh = f.cases[0].content.replace(/\d+/, number);
     expect(f.cases.some((c) => c.content === fresh)).toBe(false);
     expect(ints(f.solve(fresh))).toEqual(answer);
   }
+  expect(
+    bookmarks.solve(bookmarks.cases[0].content.replace("$6$", "$11$")),
+  ).toBe("나 모둠 $7$명, 두 모둠의 평균 $8.5$개");
   expect(() =>
     twoNumbers.solve(twoNumbers.cases[0].content.replace(/\d+/, "10")),
   ).toThrow();
@@ -310,3 +321,203 @@ it("목록 밖에 있는 지면 수치도 다시 풀고, 답이 없으면 거부
     tripleProducts.solve(tripleProducts.cases[0].content.replace(/\d+/, "14")),
   ).toThrow();
 });
+
+it.each(chestnuts.cases)(
+  "처음과 나중의 약수 조건 및 새 봉지 수 비교를 하나씩 뺄 때의 반례 %#",
+  (q) => {
+    const [n, k] = ints(q.content);
+    const more = q.content.includes("많았다");
+    expect(q.parameters).toEqual({ total: n, taken: k, more });
+    const relaxed = new Set<number>();
+    const hits: number[] = [];
+    for (let first = k + 1; first <= n; first++) {
+      const final = first - k;
+      if (
+        missOne(
+          [n % first === 0, n % final === 0, more ? k > final : k < final],
+          relaxed,
+        )
+      )
+        hits.push(first);
+    }
+    expect(relaxed.size).toBe(3);
+    expect(ints(q.answer)).toEqual(hits);
+    for (const first of hits) {
+      const original = n / first;
+      const added = n / (first - k) - original;
+      expect(added * (first - k)).toBe(original * k);
+      expect(added).not.toBe(original);
+      expect(added > original).toBe(more);
+    }
+    const withTake = (take: number) =>
+      seq(n).filter(
+        (p) =>
+          p > take &&
+          !(n % p) &&
+          !(n % (p - take)) &&
+          (more ? take > p - take : take < p - take),
+      );
+    expect(
+      seq(n).some((take) => withTake(take).some((x) => !hits.includes(x))),
+    ).toBe(true);
+  },
+);
+
+it.each(triangle.cases)(
+  "옮긴 밑변, 높이와 세 넓이의 실제 구성 및 선분 표기 %#",
+  (q) => {
+    const [whole, left, shift, gap] = ints(q.content.replaceAll("^2", ""));
+    expect(q.parameters).toEqual({ whole, left, shift, gap });
+    // For either order of the two new pieces the right and left areas
+    // have changed by the same amount, so twice that amount is integral.
+    function possible(
+      total: number,
+      initial: number,
+      by: number,
+      diff: number,
+    ) {
+      const answers: number[] = [];
+      for (let gain2 = 1; gain2 < 2 * (total - initial); gain2++) {
+        const right = total - initial - gain2 / 2;
+        if (Math.abs(initial + gain2 / 2 - right) === diff)
+          answers.push(gain2 / by);
+      }
+      return answers;
+    }
+    const heights = possible(whole, left, shift, gap);
+    expect(ints(q.answer)).toEqual(heights);
+    const data = [whole, left, shift, gap] as const;
+    for (let k = 0; k < 4; k++) {
+      const other = seq(60).flatMap((n) =>
+        possible(
+          k === 0 ? n : data[0],
+          k === 1 ? n : data[1],
+          k === 2 ? n : data[2],
+          k === 3 ? n : data[3],
+        ),
+      );
+      expect(
+        other.some((h) => Number.isInteger(h) && !heights.includes(h)),
+      ).toBe(true);
+    }
+    for (const h of heights) {
+      const w = (2 * whole) / h,
+        p = (2 * left) / h,
+        r = p + shift;
+      expect([w, p, r].every(Number.isInteger)).toBe(true);
+      expect(p > 0 && p < r && r < w).toBe(true);
+      expect((h * p) / 2).toBe(left);
+      expect(Math.abs((r * h) / 2 - ((w - r) * h) / 2)).toBe(gap);
+    }
+    const text = [q.content, ...q.steps].join(" ");
+    for (const line of ["AP", "AQ", "PQ"]) {
+      expect(text).toContain(`$\\overline{\\mathrm{${line}}}$`);
+      if (line !== "PQ") {
+        expect(() =>
+          triangle.solve(
+            q.content.replace(`\\overline{\\mathrm{${line}}}`, line),
+          ),
+        ).toThrow();
+      }
+    }
+    expect(() =>
+      triangle.solve(q.content.replace("오른쪽으로", "왼쪽으로")),
+    ).toThrow();
+  },
+);
+
+it.each(bookmarks.cases)(
+  "두 모둠의 인원 가중치와 한 사람의 양을 각각 확인한다 %#",
+  (q) => {
+    const [n, a, b, solo, target] = ints(q.content);
+    expect(q.parameters).toEqual({
+      firstCount: n,
+      firstMean: a,
+      secondMean: b,
+      solo,
+      combined: target,
+    });
+    const [m, avg] = ints(q.answer);
+    expect(n).not.toBe(m);
+    expect((a + b) / 2).not.toBe(avg);
+    expect(solo === target).toBe(false);
+    expect((n * a + m * b) / (n + m)).toBe(avg);
+    expect((n * a + m * b + solo) / (n + m + 1)).toBe(target);
+    expect(
+      seq(80).filter(
+        (size) => n * a + size * b + solo === target * (n + size + 1),
+      ),
+    ).toEqual([m]);
+    // One change at a time: another count becomes possible. When a group's
+    // mean is unspecified its total need only be a positive whole number.
+    const alternative = m - 1;
+    const newSize = m + target - a;
+    const newCount = n + b - target;
+    expect((newCount * a + newSize * b + solo) / (newCount + newSize + 1)).toBe(
+      target,
+    );
+    expect(newSize).not.toBe(m);
+    const otherSum = (n + alternative + 1) * target;
+    const diff = b - target;
+    for (const [first, second, bystander] of [
+      [n * a + diff, alternative * b, solo],
+      [n * a, alternative * b + diff, solo],
+      [n * a, alternative * b, solo + diff],
+    ])
+      expect(first + second + bystander).toBe(otherSum);
+    expect((n * a + alternative * b + solo) / (n + alternative + 1)).not.toBe(
+      target,
+    );
+  },
+);
+
+// Rebuild all five leave-one-out sums. Missing averages need not be integers.
+function restore(known: number[], gap: number) {
+  const records: { erased: number; people: number[] }[] = [];
+  for (let fifth = 4; fifth <= 4 * (Math.min(...known) + gap); fifth++) {
+    const totals = [...known.map((n) => 4 * n), fifth];
+    const total = totals.reduce((a, b) => a + b) / 4;
+    if (!Number.isInteger(total)) continue;
+    const people = totals.map((t) => total - t).sort((x, y) => x - y);
+    if (people[4] - people[0] === gap)
+      records.push({ erased: fifth / 4, people });
+  }
+  return records;
+}
+
+it.each(cranes.cases)(
+  "지워진 평균의 양 끝 후보를 구성하고 남은 네 평균을 하나씩 완화한다 %#",
+  (q) => {
+    const printed = ints(q.content);
+    const means = printed.slice(0, 4);
+    const gap = printed[4];
+    expect(q.parameters).toEqual({ means, gap });
+    const candidates = restore(means, gap);
+    expect(candidates).toHaveLength(2);
+    const possible = candidates.filter((row) => row.people[0] > 0);
+    expect(possible).toHaveLength(1);
+    const { erased, people } = possible[0];
+    expect(ints(q.answer)).toEqual([erased, ...people]);
+    expect(erased < means[0]).toBe(q.branch === "lost-smallest");
+    const averages = people.map(
+      (_, i) => people.filter((_, j) => j !== i).reduce((s, n) => s + n) / 4,
+    );
+    expect(averages).toEqual([...means, erased].sort((a, b) => b - a));
+    for (let i = 0; i < means.length; i++) {
+      const counterexample = seq(40).some((v) => {
+        const another = means.map((n, j) => (i === j ? v : n));
+        return (
+          !averages.includes(v) &&
+          restore(another, gap).some((row) => row.people[0] > 0)
+        );
+      });
+      expect(counterexample).toBe(true);
+    }
+    expect(
+      seq(gap + 8).some(
+        (n) => n !== gap && restore(means, n).some((row) => row.people[0] > 0),
+      ),
+    ).toBe(true);
+    expect(q.steps.join(" ")).not.toMatch(/=-\d/);
+  },
+);
