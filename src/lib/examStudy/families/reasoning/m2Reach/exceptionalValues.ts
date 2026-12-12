@@ -92,7 +92,7 @@ function make([d, e, c, mult, f]: (typeof givens)[number]): ReasoningCase {
         `$${relation}$에서 $r$이 반드시 $s$보다 크다고 생각하여 $r-s=${-2 * Math.abs(d)}$인 경우를 조사하지 않았다.`,
       ),
       mark(
-        `$r=${p.r}$일 때 $b=${p.b}$, $r=${q.r}$일 때 $b=${q.b}$를 구하고 각각 $s=${p.s}$와 $s=${q.s}$에서 해가 없는지 확인하여 ${answer}를 남겼다.`,
+        `$r=${p.r}$일 때 $b=${p.b}$, $r=${q.r}$일 때 $b=${q.b}$를 구하고 각각 $s=${p.s}$와 $s=${q.s}$에서 해가 없는지 확인하여 ${answer}만 남겼다.`,
         `$r=${test.r}$에서 해가 무수히 많으려면 $b=${test.b}$이어야 함을 보였다.`,
         `$k=${test.s}$일 때 왼쪽이 $0$이 되도록 두 식을 더하거나 빼서 오른쪽에 남는 수 $${test.ps}-${factor(-test.sign * test.b)}=${test.ps + test.sign * test.b}$가 $0$인지 판정하고 다른 순서도 조사했다.`,
         test.valid

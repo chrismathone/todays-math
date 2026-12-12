@@ -27,17 +27,4 @@ export const m2ReachFamilies: readonly ReasoningFamily[] = [
   bottles,
 ];
 
-export const m2ReachAnchors: Readonly<Record<string, readonly string[]>> = {
-  [imageRange.id]: ["m2-02-01-c9", "m2-02-01-c10"],
-  [universal.id]: ["m2-02-01-c9", "m2-02-01-c10"],
-  [recordedMean.id]: ["m2-02-04-c2", "m2-02-04-c3"],
-  [differentPrices.id]: ["m2-02-04-c3", "m2-02-04-c5"],
-  [exchange.id]: ["m2-02-07-c1", "m2-02-07-c5"],
-  [order.id]: ["m2-02-07-c1", "m2-02-07-c4"],
-  [equalMagnitudes.id]: ["m2-03-03-c5"],
-  [reciprocals.id]: ["m2-03-03-c5", "m2-03-03-c4"],
-  [equationCards.id]: ["m2-03-05-c2", "m2-03-05-c3"],
-  [exceptionalValues.id]: ["m2-03-05-c2", "m2-03-05-c3"],
-  [alloys.id]: ["m2-03-09-c3", "m2-03-09-c5"],
-  [bottles.id]: ["m2-03-09-c2", "m2-03-09-c3"],
-};
+export { m2ReachAnchors } from "./concepts";

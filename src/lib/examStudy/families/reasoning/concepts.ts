@@ -359,6 +359,21 @@ export const m3CyclicAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m3-joined-quadrilaterals": ["m3-06-04-c3"],
 };
 
+export const m2ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m2-reach-image-range": ["m2-02-01-c9", "m2-02-01-c10"],
+  "reasoning-m2-reach-universal": ["m2-02-01-c9", "m2-02-01-c10"],
+  "reasoning-m2-reach-recorded-mean": ["m2-02-04-c2", "m2-02-04-c3"],
+  "reasoning-m2-reach-different-prices": ["m2-02-04-c3", "m2-02-04-c5"],
+  "reasoning-m2-reach-exchange": ["m2-02-07-c1", "m2-02-07-c5"],
+  "reasoning-m2-reach-order": ["m2-02-07-c1", "m2-02-07-c4"],
+  "reasoning-m2-reach-equal-magnitudes": ["m2-03-03-c5"],
+  "reasoning-m2-reach-reciprocals": ["m2-03-03-c5", "m2-03-03-c4"],
+  "reasoning-m2-reach-equation-cards": ["m2-03-05-c2", "m2-03-05-c3"],
+  "reasoning-m2-reach-exceptional-values": ["m2-03-05-c2", "m2-03-05-c3"],
+  "reasoning-m2-reach-alloys": ["m2-03-09-c3", "m2-03-09-c5"],
+  "reasoning-m2-reach-bottles": ["m2-03-09-c2", "m2-03-09-c3"],
+};
+
 /** These are actually required by the solution. A second concept never
  * increases the number of distinct strategies available to a worksheet. */
 const core: Readonly<Record<string, readonly string[]>> = {
@@ -399,6 +414,7 @@ const core: Readonly<Record<string, readonly string[]>> = {
 export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
   {
     ...core,
+    ...m2ReachAnchors,
     ...m3CyclicAnchors,
     ...g6ReachAnchors,
     ...m2GraphsAnchors,

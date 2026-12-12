@@ -1,3 +1,4 @@
+export { m2ReachFamilies } from "./m2Reach";
 export { m2GraphsFamilies } from "./m2Graphs";
 export { m1BridgeFamilies } from "./m1Bridge";
 export { m2BridgeFamilies } from "./m2Bridge";
