@@ -41,14 +41,4 @@ export const m2DepthFamilies: readonly ReasoningFamily[] = [
   naturalSystems,
 ].map((family) => ({ ...family, cases: family.cases.map(typesetWork) }));
 
-export const m2DepthAnchors: Readonly<Record<string, readonly string[]>> = {
-  [springLoads.id]: ["m2-04-06-c2"],
-  [thermometer.id]: ["m2-04-06-c2", "m2-04-06-c6"],
-  [rulerReadings.id]: ["m2-04-06-c2", "m2-04-06-c6"],
-  [misplacedDot.id]: ["m2-01-03-c2", "m2-01-03-c3"],
-  [rotatedSum.id]: ["m2-01-03-c2", "m2-01-03-c4"],
-  [sameSolution.id]: ["m2-03-04-c4", "m2-03-04-c1"],
-  [naturalSystems.id]: ["m2-03-04-c2", "m2-03-04-c1"],
-  [matchingTails.id]: ["m2-01-03-c2", "m2-01-03-c3"],
-  [copiedSystems.id]: ["m2-03-04-c5", "m2-03-04-c1"],
-};
+export { m2DepthAnchors } from "./concepts";

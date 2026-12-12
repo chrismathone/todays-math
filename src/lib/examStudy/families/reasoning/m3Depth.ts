@@ -21,14 +21,4 @@ export const m3DepthFamilies: readonly ReasoningFamily[] = [
   pairing,
 ];
 
-export const m3DepthAnchors: Readonly<Record<string, readonly string[]>> = {
-  [rootCensus.id]: ["m3-01-01-c5", "m3-01-01-c8"],
-  [signAudit.id]: ["m3-01-01-c10"],
-  [largestPair.id]: ["m3-01-01-c9", "m3-01-01-c10"],
-  [leastDenominator.id]: ["m3-01-02-c1", "m3-01-02-c8"],
-  [rationalChain.id]: ["m3-01-02-c1", "m3-01-02-c2"],
-  [fractionalDrops.id]: ["m3-01-02-c2", "m3-01-02-c8"],
-  [missingRun.id]: ["m3-01-03-c4", "m3-01-03-c5"],
-  [radicalSplit.id]: ["m3-01-03-c3", "m3-01-03-c5"],
-  [pairing.id]: ["m3-01-03-c2", "m3-01-03-c4"],
-};
+export { m3DepthAnchors } from "./concepts";

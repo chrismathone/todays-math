@@ -12,10 +12,4 @@ export const m3IntervalsFamilies: readonly ReasoningFamily[] = [
   midpointArrival,
   conjugateDivisors,
 ];
-export const m3IntervalsAnchors: Readonly<Record<string, readonly string[]>> = {
-  [signedCircuit.id]: ["m3-01-01-c1", "m3-01-01-c7"],
-  [balancedDistances.id]: ["m3-01-02-c10", "m3-01-02-c1"],
-  [decimalCensus.id]: ["m3-01-02-c6", "m3-01-02-c2"],
-  [midpointArrival.id]: ["m3-01-02-c10", "m3-01-02-c2"],
-  [conjugateDivisors.id]: ["m3-01-03-c4", "m3-01-03-c6"],
-};
+export { m3IntervalsAnchors } from "./concepts";

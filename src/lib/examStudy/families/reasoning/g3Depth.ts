@@ -138,15 +138,4 @@ export const g3DepthFamilies: readonly ReasoningFamily[] = [
   },
 ];
 
-export const g3DepthAnchors: Readonly<Record<string, readonly string[]>> = {
-  "reasoning-g3-ribbon-ends": ["e3-2-2-3-c1"],
-  "reasoning-g3-unfinished-division": ["e3-2-2-3-c3", "e3-2-2-3-c5"],
-  "reasoning-g3-album-layers": ["e3-2-2-3-c1", "e3-2-2-3-c3"],
-  "reasoning-g3-ticket-loans": ["e3-2-2-3-c1", "e3-2-2-3-c3"],
-  "reasoning-g3-hidden-legend": ["e3-2-6-1-c3", "e3-2-6-1-c4"],
-  "reasoning-g3-equal-rows": ["e3-2-6-1-c2", "e3-2-6-1-c4"],
-  "reasoning-g3-two-pours": ["e3-2-5-3-c1", "e3-2-5-3-c3"],
-  "reasoning-g3-one-draw": ["e3-2-5-3-c1", "e3-2-5-3-c2"],
-  "reasoning-g3-division-signals": ["e3-2-2-3-c2"],
-  "reasoning-g3-torn-log": ["e3-2-2-3-c3", "e3-2-2-3-c4"],
-};
+export { g3DepthAnchors } from "./concepts";

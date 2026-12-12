@@ -31,19 +31,4 @@ export const m2BridgeFamilies: readonly ReasoningFamily[] = [
   hiddenFaces,
 ];
 
-export const m2BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
-  [fractionWindow.id]: ["m2-01-03-c2", "m2-01-03-c3"],
-  [lastDigit.id]: ["m2-01-03-c2", "m2-01-03-c4"],
-  [samePair.id]: ["m2-03-04-c4", "m2-03-04-c1"],
-  [intactRow.id]: ["m2-03-04-c2", "m2-03-04-c5"],
-  [panelSpan.id]: ["m2-04-06-c2", "m2-04-06-c6"],
-  [heatCycle.id]: ["m2-04-06-c2", "m2-04-06-c6"],
-  [studioFees.id]: ["m2-04-07-c3"],
-  [freight.id]: ["m2-04-07-c3"],
-  [shuttle.id]: ["m2-04-07-c1"],
-  [areaDifference.id]: ["m2-04-07-c5"],
-  [clubRecords.id]: ["m2-09-01-c5", "m2-09-01-c7"],
-  [closedPaths.id]: ["m2-09-01-c5", "m2-09-01-c7"],
-  [cutRod.id]: ["m2-09-03-c2"],
-  [hiddenFaces.id]: ["m2-09-03-c2"],
-};
+export { m2BridgeAnchors } from "./concepts";

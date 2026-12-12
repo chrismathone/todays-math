@@ -25,16 +25,4 @@ export const m1MediumFamilies: readonly ReasoningFamily[] = [
   shiftedTables,
 ];
 
-export const m1MediumAnchors: Readonly<Record<string, readonly string[]>> = {
-  [scaleMarks.id]: ["m1-01-05-c2"],
-  [jointPins.id]: ["m1-01-05-c3"],
-  [ribbonLengths.id]: ["m1-01-05-c6", "m1-01-05-c3"],
-  [movingThirds.id]: ["m1-05-01-c12"],
-  [sharedBase.id]: ["m1-05-06-c6", "m1-05-06-c7"],
-  [congruenceOrder.id]: ["m1-05-07-c3", "m1-05-07-c7"],
-  [paintedDiagonals.id]: ["m1-06-01-c4", "m1-06-01-c8"],
-  [crossingCut.id]: ["m1-06-01-c4", "m1-06-01-c8"],
-  [equalCuts.id]: ["m1-07-04-c2", "m1-07-04-c3"],
-  [recordClaims.id]: ["m1-08-03-c6", "m1-08-03-c7"],
-  [shiftedTables.id]: ["m1-08-03-c6", "m1-08-03-c3"],
-};
+export { m1MediumAnchors } from "./concepts";

@@ -25,16 +25,4 @@ export const g6MediumFamilies: readonly ReasoningFamily[] = [
   trainFamily,
 ];
 
-export const g6MediumAnchors: Readonly<Record<string, readonly string[]>> = {
-  [airtimeFamily.id]: ["e6-2-4-5-c3", "e6-2-4-5-c1"],
-  [invitationsFamily.id]: ["e6-2-4-5-c1", "e6-2-4-5-c3"],
-  [discountsFamily.id]: ["e6-1-4-6-c1", "e6-1-4-6-c2"],
-  [votesFamily.id]: ["e6-1-4-6-c2"],
-  [stripFamily.id]: ["e6-1-5-2-c2", "e6-1-5-2-c1"],
-  [semicirclesFamily.id]: ["e6-1-5-4-c2", "e6-1-5-4-c1"],
-  [photosFamily.id]: ["e6-2-2-5-c2", "e6-2-2-5-c3"],
-  [bottlesFamily.id]: ["e6-2-2-5-c1", "e6-2-2-5-c2"],
-  [prismNetFamily.id]: ["e6-1-2-3-c3", "e6-1-2-3-c2"],
-  [framesFamily.id]: ["e6-1-2-2-c5", "e6-1-2-2-c1"],
-  [trainFamily.id]: ["e6-1-4-4-c2", "e6-1-4-4-c1"],
-};
+export { g6MediumAnchors } from "./concepts";

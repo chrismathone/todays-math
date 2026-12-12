@@ -23,15 +23,4 @@ export const m1DepthFamilies: readonly ReasoningFamily[] = [
   machineOrder,
 ];
 
-export const m1DepthAnchors: Readonly<Record<string, readonly string[]>> = {
-  [coprimeGap.id]: ["m1-01-05-c5", "m1-01-05-c6"],
-  [crossedDivisors.id]: ["m1-01-05-c6"],
-  [remainderGaps.id]: ["m1-01-05-c4"],
-  [neighbourSigns.id]: ["m1-02-04-c1", "m1-02-04-c4"],
-  [omittedProducts.id]: ["m1-02-04-c4"],
-  [quotientLoop.id]: ["m1-02-05-c1", "m1-02-05-c4"],
-  [constantBlocks.id]: ["m1-03-03-c2", "m1-03-03-c6"],
-  [sumChain.id]: ["m1-03-03-c6", "m1-03-03-c5"],
-  [missingColumns.id]: ["m1-04-05-c7", "m1-04-05-c3"],
-  [machineOrder.id]: ["m1-04-05-c7", "m1-04-05-c3"],
-};
+export { m1DepthAnchors } from "./concepts";

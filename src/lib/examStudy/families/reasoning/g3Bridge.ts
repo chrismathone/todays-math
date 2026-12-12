@@ -27,17 +27,4 @@ export const g3BridgeFamilies: readonly ReasoningFamily[] = [
   harvest,
 ];
 
-export const g3BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
-  [stars.id]: ["e3-1-6-4-c2", "e3-1-6-4-c1"],
-  [panels.id]: ["e3-1-6-4-c2", "e3-1-6-4-c1"],
-  [rods.id]: ["e3-1-2-5-c1"],
-  [board.id]: ["e3-1-2-5-c1"],
-  [compass.id]: ["e3-2-3-2-c1", "e3-2-3-2-c2"],
-  [practice.id]: ["e3-1-5-6-c3", "e3-1-5-6-c2"],
-  [space.id]: ["e3-2-5-3-c1", "e3-2-5-3-c3"],
-  [buttons.id]: ["e3-2-5-3-c1", "e3-2-5-3-c2"],
-  [scale.id]: ["e3-2-5-6-c1", "e3-2-5-6-c3"],
-  [cart.id]: ["e3-2-5-6-c1", "e3-2-5-6-c2"],
-  [festival.id]: ["e3-2-6-1-c2", "e3-2-6-1-c4"],
-  [harvest.id]: ["e3-2-6-1-c3", "e3-2-6-1-c4"],
-};
+export { g3BridgeAnchors } from "./concepts";

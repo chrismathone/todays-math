@@ -23,15 +23,4 @@ export const g6DepthFamilies: readonly ReasoningFamily[] = [
   mobileLibrary,
 ];
 
-export const g6DepthAnchors: Readonly<Record<string, readonly string[]>> = {
-  [festival.id]: ["e6-2-4-5-c2", "e6-2-4-5-c3"],
-  [seedPackets.id]: ["e6-2-4-5-c1", "e6-2-4-5-c3"],
-  [bookShelf.id]: ["e6-1-4-3-c4", "e6-1-4-3-c5"],
-  [water.id]: ["e6-1-6-2-c4"],
-  [cutBlock.id]: ["e6-1-6-2-c4"],
-  [halfCircles.id]: ["e6-2-5-4-c2"],
-  [ribbon.id]: ["e6-2-1-2-c2", "e6-2-1-2-c3"],
-  [mobileLibrary.id]: ["e6-2-4-5-c2", "e6-2-4-5-c3"],
-  [dailyAwards.id]: ["e6-2-4-5-c2", "e6-2-4-5-c3"],
-  [tileLine.id]: ["e6-1-4-3-c4", "e6-1-4-3-c5"],
-};
+export { g6DepthAnchors } from "./concepts";

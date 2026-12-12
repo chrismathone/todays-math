@@ -23,15 +23,4 @@ export const m3MediumFamilies: readonly ReasoningFamily[] = [
   optimalSum,
 ];
 
-export const m3MediumAnchors: Readonly<Record<string, readonly string[]>> = {
-  [rootClaim.id]: ["m3-01-01-c1", "m3-01-01-c8"],
-  [singleInput.id]: ["m3-01-01-c5", "m3-01-01-c10"],
-  [returnRange.id]: ["m3-01-01-c10"],
-  [integerWindow.id]: ["m3-01-01-c9"],
-  [compass.id]: ["m3-01-02-c10", "m3-01-02-c8"],
-  [decimalParts.id]: ["m3-01-02-c8", "m3-01-02-c2"],
-  [markedDigits.id]: ["m3-01-02-c2", "m3-01-02-c6"],
-  [nearestGap.id]: ["m3-01-03-c3", "m3-01-03-c5"],
-  [fixedArea.id]: ["m3-01-03-c1", "m3-01-03-c6"],
-  [optimalSum.id]: ["m3-01-03-c4", "m3-01-03-c5"],
-};
+export { m3MediumAnchors } from "./concepts";

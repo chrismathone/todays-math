@@ -25,16 +25,4 @@ export const g4MediumFamilies: readonly ReasoningFamily[] = [
   tankLevelsFamily,
 ];
 
-export const g4MediumAnchors: Readonly<Record<string, readonly string[]>> = {
-  [placeJumpsFamily.id]: ["e4-1-1-6-c1", "e4-1-1-6-c2"],
-  [misalignedFamily.id]: ["e4-1-3-2-c1"],
-  [swappedRowsFamily.id]: ["e4-1-3-2-c1"],
-  [barScaleFamily.id]: ["e4-1-5-2-c1", "e4-1-5-2-c2"],
-  [bookTransfersFamily.id]: ["e4-1-5-3-c2", "e4-1-5-3-c1"],
-  [bottlesFamily.id]: ["e4-2-1-3-c1", "e4-2-1-3-c2"],
-  [cordsFamily.id]: ["e4-2-1-4-c2"],
-  [runningRouteFamily.id]: ["e4-2-1-4-c2"],
-  [decimalOrderFamily.id]: ["e4-2-3-2-c1", "e4-2-3-2-c2"],
-  [hiddenReadingFamily.id]: ["e4-2-5-2-c1", "e4-2-5-2-c2"],
-  [tankLevelsFamily.id]: ["e4-2-5-2-c2"],
-};
+export { g4MediumAnchors } from "./concepts";

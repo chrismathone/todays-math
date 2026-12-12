@@ -23,15 +23,4 @@ export const m3RootsFamilies: readonly ReasoningFamily[] = [
   forbiddenRoots,
 ];
 
-export const m3RootsAnchors: Readonly<Record<string, readonly string[]>> = {
-  [extraSolution.id]: ["m3-01-01-c6", "m3-01-01-c7"],
-  [barLength.id]: ["m3-01-01-c2"],
-  [negativeTotal.id]: ["m3-01-01-c4"],
-  [negativeCounts.id]: ["m3-01-01-c7"],
-  [orderedGaps.id]: ["m3-01-01-c6", "m3-01-01-c3"],
-  [nestedSquares.id]: ["m3-01-01-c2", "m3-01-01-c3"],
-  [erasedSum.id]: ["m3-01-01-c4"],
-  [smallestSums.id]: ["m3-01-01-c7", "m3-01-01-c3"],
-  [neighbourFlips.id]: ["m3-01-01-c7", "m3-01-01-c3"],
-  [forbiddenRoots.id]: ["m3-01-01-c6", "m3-01-01-c4"],
-};
+export { m3RootsAnchors } from "./concepts";
