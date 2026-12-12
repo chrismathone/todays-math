@@ -18,7 +18,7 @@ export interface GeometryReview {
   issues: string[];
 }
 const geometric =
-  /(?:삼각형|사각형|다각형|선분|반직선|직선|대각선|원주각|두 현|접선|수선의 발|이등분선|꼭짓점|빗변|지름|현\s*\$|호\s*\$|점\s*\$[A-Z]|∠|\\(?:triangle|angle|measuredangle|overline|overrightarrow|overleftrightarrow)\s*\{?\s*(?:\\mathrm\{)?[A-Z])/;
+  /(?:삼각형|사각형|다각형|선분|반직선|직선|대각선|각\s*[A-Z]|점\s*[A-Z]|원주각|두 현|접선|수선의 발|이등분선|꼭짓점|빗변|지름|현\s*\$|호\s*\$|점\s*\$[A-Z]|∠|\\(?:triangle|angle|measuredangle|overline|overrightarrow|overleftrightarrow)\s*\{?\s*(?:\\mathrm\{)?[A-Z])/;
 const commandFor = {
   segment: "overline",
   line: "overleftrightarrow",
@@ -44,8 +44,15 @@ function nounRole(context: string): GeometryRole | undefined {
       /\\(?:mathrm|overline|overleftrightarrow|overrightarrow|widehat|overset|frown)\b|[{}$]/g,
       "",
     )
-    .replace(/(?:[A-Z'′]{2,5}\s*(?:,|와|과|및|·)\s*)+$/, "")
+    .replace(/(?:[A-Z'′]{1,5}\s*(?:,|와|과|및|·)\s*)+$/, "")
     .trimEnd();
+  if (
+    /(?:^|[^가-힣])(?:점|꼭짓점|교점|중점|접점|중심|원점|수선의 발)(?:을|를|인)?$/.test(
+      before,
+    )
+  )
+    return "point";
+  if (/(?:^|[^가-힣])각$/.test(before)) return "angle";
   if (/반직선$/.test(before)) return "ray";
   if (/직선$/.test(before)) return "line";
   if (/(?:^|[^가-힣])호$/.test(before)) return "arc";
@@ -78,6 +85,20 @@ export function reviewGeometryText(
   const result: GeometryReview = { text: source, edits: [], issues: [] };
   if (!/[A-Z]/.test(source) || (!points && !geometric.test(source)))
     return result;
+  // Only explicitly named vertices can disambiguate an unmarked length
+  // in an imported equality. Do not turn an arbitrary product XY into a bar.
+  const declared = new Set<string>();
+  if (!points) {
+    const plain = source.replace(
+      /\\(?:mathrm|mathit|overline|overleftrightarrow|overrightarrow|widehat|overset|frown)\b|[{}$]/g,
+      "",
+    );
+    for (const m of plain.matchAll(
+      /(?:삼각형|사각형|다각형|사다리꼴|평행사변형|마름모|선분|대각선|직선|중점|접점|교점|꼭짓점|(?:^|[^가-힣])점|\\(?:triangle|angle|square)\b|∠|△|□)\s*([A-Z]['′A-Z]{0,7})(?![a-zA-Z])/g,
+    )) {
+      for (const l of m[1]) declared.add(l);
+    }
+  }
   let at = 0;
   result.text = tokenizeMath(source)
     .map((part) => {
@@ -85,7 +106,6 @@ export function reviewGeometryText(
       const delimiter = math ? (part.type === "display" ? "$$" : "$") : "";
       const base = at + delimiter.length;
       at += part.value.length + 2 * delimiter.length;
-      if (!math && !points) return part.value;
       const value = part.value.replace(
         labelPattern,
         (token: string, offset: number) => {
@@ -113,8 +133,6 @@ export function reviewGeometryText(
             !!points && [...letters].every((c) => points.includes(c));
           const labelCount = letters.length;
           if (points && !known) {
-            if (token.startsWith("\\mathrm") && !inferred && !wrapped)
-              return token;
             result.issues.push(`도형에 등록되지 않은 점 이름 ${name}`);
             return token;
           }
@@ -128,6 +146,8 @@ export function reviewGeometryText(
                   : wrapped === "widehat" || wrapped === "overset"
                     ? "arc"
                     : undefined;
+          if (!points && !math && !inferred) return token;
+          if (!points && marked === "arc") return token;
           if (wrapped && !marked) return token; // vector or leftwards orientation
           if (
             !points &&
@@ -135,10 +155,17 @@ export function reviewGeometryText(
             !inferred &&
             !(
               labelCount === 2 &&
-              /^(?:\s*[=:<>^+\-]|\s*\\(?:cdot|times|perp|parallel)\b)/.test(
+              math &&
+              [...letters].every((l) => declared.has(l)) &&
+              (/^\s*(?:[=:<>^+\-]|\\(?:cdot|times|perp|parallel|leq?|geq?)\b)/.test(
                 part.value.slice(offset + token.length),
-              ) &&
-              /(?:삼각형|사각형|선분|현\s|반지름)/.test(source)
+              ) ||
+                /(?:[=:<>+\-]|\\(?:cdot|times|perp|parallel|leq?|geq?)\b)\s*$/.test(
+                  part.value.slice(0, offset),
+                ) ||
+                /^\$?\s*(?:의 길이|의 중점|를 지름|을 지름)/.test(
+                  source.slice(base + offset + token.length),
+                ))
             )
           )
             return token;
@@ -159,6 +186,8 @@ export function reviewGeometryText(
                 : "polygon");
           if (
             (["line", "ray", "segment"].includes(role) && labelCount !== 2) ||
+            (role === "point" && labelCount !== 1) ||
+            (role === "angle" && labelCount !== 1 && labelCount !== 3) ||
             (role === "polygon" && labelCount < 3) ||
             (role === "arc" && labelCount < 2)
           ) {
@@ -178,6 +207,16 @@ export function reviewGeometryText(
                 : prefix
                   ? "\\square "
                   : "";
+          if (
+            points &&
+            labelCount > 1 &&
+            new Set(
+              name.match(/[A-Z]['′]*/g)?.map((p) => p.replaceAll("′", "'")),
+            ).size !== labelCount
+          )
+            result.issues.push(`한 도형 안에서 점 이름이 겹칩니다 ${name}`);
+          if (!points && (inferred || marked))
+            for (const l of letters) declared.add(l);
           const tex = modifier + geometryLabel(name, role);
           const next = math ? tex : `$${tex}$`;
           if (next !== token)
