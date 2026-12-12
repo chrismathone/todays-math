@@ -12,7 +12,8 @@ import { join } from "node:path";
 async function main() {
   const base = realpathSync(mkdtempSync("/tmp/math-bank-"));
   const data = join(base, "cluster");
-  const env = {
+  const env: NodeJS.ProcessEnv = {
+    NODE_ENV: "test",
     PATH: process.env.PATH,
     LC_ALL: "C",
     PGCONNECT_TIMEOUT: "4",
