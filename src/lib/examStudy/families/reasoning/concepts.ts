@@ -404,6 +404,21 @@ export const m1ReachAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m1-reach-exchanged-equation": ["m1-03-04-c4", "m1-03-04-c7"],
 };
 
+export const g4ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g4-reach-covered-digits": ["e4-1-1-2-c1", "e4-1-1-2-c2"],
+  "reasoning-g4-reach-closest-cards": ["e4-1-1-2-c1", "e4-1-1-2-c2"],
+  "reasoning-g4-reach-angle-notes": ["e4-1-2-5-c1", "e4-1-2-5-c2"],
+  "reasoning-g4-reach-lost-corners": ["e4-1-2-5-c1", "e4-1-2-5-c2"],
+  "reasoning-g4-reach-blue-angles": ["e4-2-2-4-c3"],
+  "reasoning-g4-reach-angle-ring": ["e4-2-2-4-c3"],
+  "reasoning-g4-reach-foot": ["e4-2-4-1-c2", "e4-2-4-1-c3"],
+  "reasoning-g4-reach-grid-lines": ["e4-2-4-1-c2", "e4-2-4-1-c3"],
+  "reasoning-g4-reach-rental": ["e4-2-5-3-c1", "e4-2-5-3-c2"],
+  "reasoning-g4-reach-birds": ["e4-2-5-3-c1", "e4-2-5-3-c2"],
+  "reasoning-g4-reach-diagonal-route": ["e4-2-6-3-c1", "e4-2-6-3-c3"],
+  "reasoning-g4-reach-cuts": ["e4-2-6-3-c1", "e4-2-6-3-c3"],
+};
+
 /** These are actually required by the solution. A second concept never
  * increases the number of distinct strategies available to a worksheet. */
 const core: Readonly<Record<string, readonly string[]>> = {
@@ -444,6 +459,7 @@ const core: Readonly<Record<string, readonly string[]>> = {
 export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
   {
     ...core,
+    ...g4ReachAnchors,
     ...m1ReachAnchors,
     ...g3ReachAnchors,
     ...m2ReachAnchors,

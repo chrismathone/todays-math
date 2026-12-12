@@ -181,7 +181,7 @@ function watch([
       `실제 기록에 맞는 짝을 구했으므로 이제 예상과 대조할 수 있다. ${forecast}`,
       ...good.map(
         ({ x, y, label, verdict }) =>
-          `${label}이면 수요일은 $${x}\\times${unit}=${x * unit}$마리, 목요일은 $${y}\\times${unit}=${y * unit}$마리이고 합은 $${x * unit}+${y * unit}=${sum}$마리이다. 예상한 ${joined(wed, thu)}와 같은 날끼리 비교하면 ${result[verdict]}이다.`,
+          `${label}이면 수요일은 $${x}\\times${unit}=${x * unit}$마리, 목요일은 $${y}\\times${unit}=${y * unit}$마리이고 합은 $${x * unit}+${y * unit}=${sum}$마리이다. 예상한 높이 ${joined(wed, thu)} 중에서 같은 요일의 값과 비교하면 ${result[verdict]}이다.`,
       ),
       `각 짝대로 두 날의 점을 찍어 화요일부터 차례로 이으면 만나는 곳의 수와 두 날의 합이 모두 맞는다. 앞의 두 날만 보고 실제로 어느 짝이 나왔는지는 정할 수 없다.`,
       `따라서 ${answer}`,
@@ -195,14 +195,14 @@ function watch([
       ),
       mark(
         `수요일 점에서 만난 곳은 한 번만 세어 ${n(lower)}마리와 ${n(upper)}마리 눈금선에서 각각 ${n(lowCount)}곳, ${n(highCount)}곳이 되는 짝을 모두 찾았다.`,
-        `${sample.label}을 그려 화요일의 ${n(t)}칸부터 두 눈금선과 만나는 곳의 수를 맞게 셌다.`,
+        `${sample.label}인 경우를 그려 화요일의 ${n(t)}칸부터 두 눈금선과 만나는 곳의 수를 맞게 셌다.`,
         `목요일 점부터 거꾸로 이어 낮은 선과 만나는 곳이 ${n(lowCount)}곳인 짝을 고른 뒤 높은 선에서 ${n(highCount)}곳인지 확인했다.`,
-        `${failsLow.label}은 낮은 선에서 ${n(failsLow.c)}곳, ${failsHigh.label}은 높은 선에서 ${n(failsHigh.d)}곳이어서 각각 한 조건만 맞는데도 둘 다 넣었다.`,
+        `${failsLow.label}인 경우 낮은 선에서 ${n(failsLow.c)}곳, ${failsHigh.label}인 경우 높은 선에서 ${n(failsHigh.d)}곳이어서 각각 한 조건만 맞는데도 둘 다 넣었다.`,
       ),
       mark(
-        `예상한 ${joined(wed, thu)}와 실제로 가능한 짝 ${good.map((r) => r.label).join(", ")}을 요일별로 대조하고 맞은 날을 가렸다.`,
-        `월요일과 화요일의 ${joined(m, t)}에서 예상한 높이 ${joined(wed, thu)}를 구했다.`,
-        `예상한 수요일 ${n(wed * unit)}마리, 목요일 ${n(thu * unit)}마리를 각각 실제로 가능한 수와 대조하여 ${sample.label}을 비롯한 모든 짝의 결과를 설명했다.`,
+        `예상한 높이는 ${joined(wed, thu)}이고 실제로 가능한 짝은 ${good.map((r) => r.label).join(", ")}이므로 요일별로 대조하여 맞은 날을 가렸다.`,
+        `월요일과 화요일의 ${joined(m, t)}에서 수요일과 목요일의 예상 높이가 ${joined(wed, thu)}임을 구했다.`,
+        `예상한 수요일 ${n(wed * unit)}마리, 목요일 ${n(thu * unit)}마리를 각각 실제로 가능한 수와 대조하여 ${sample.label}인 경우를 포함하여 모든 짝의 결과를 설명했다.`,
         `${badGuess.label}도 조건에 맞으므로 ${day} 예상은 틀릴 수 있는데도 앞선 두 날의 기록만 보고 반드시 맞는다고 했다.`,
       ),
     ],

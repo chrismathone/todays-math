@@ -30,10 +30,4 @@ export const g4ReachFamilies: readonly ReasoningFamily[] = paired.flatMap(
   ([medium, high]) =>
     [medium, high].map((f) => ({ ...f, cases: f.cases.map(typeset) })),
 );
-export const g4ReachAnchors: Readonly<Record<string, readonly string[]>> =
-  Object.fromEntries(
-    paired.flatMap(([medium, high, ids]) => [
-      [medium.id, ids],
-      [high.id, ids],
-    ]),
-  );
+export { g4ReachAnchors } from "./concepts";
