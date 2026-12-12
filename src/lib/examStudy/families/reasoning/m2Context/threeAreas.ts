@@ -49,7 +49,7 @@ const move = (
   `변 $${BC}$를 따라 점 $${P}$는 점 $${one}$ 쪽으로 매초 $${u}$씩, 점 $${Q}$는 점 $${two}$ 쪽으로 매초 $${v}$씩 이동한다`;
 const stopRule =
   "출발한 뒤 한 점이라도 변의 끝에 닿거나 두 점이 만나는 첫 순간에 멈춘다";
-const condition = `출발 후 $t$초에 $${triangle("ABP")}$, $${triangle("APQ")}$, $${triangle("AQC")}$의 넓이가 서로 다른 양수이고, 작은 것부터 나열하면 이웃한 두 넓이의 차가 같다`;
+const condition = `출발 순간을 제외하고, 출발 후 $t$초에 $${triangle("ABP")}$, $${triangle("APQ")}$, $${triangle("AQC")}$의 넓이가 서로 다른 양수이고, 작은 것부터 나열하면 이웃한 두 넓이의 차가 같다`;
 const ask =
   "멈출 때까지 이 조건에 맞는 모든 $t$와 그때 가운데 넓이를 구하고 그 이유를 설명하시오";
 function linear(initial: number, rate: number) {
@@ -131,7 +131,7 @@ function make([base, h, p, given, u, v]: (typeof runs)[number]): ReasoningCase {
       `두 점이 멈추기 전까지 점 $${P}$가 점 $${Q}$를 지나칠 수 없다. 세 밑변 $${BP}$, $${PQ}$, $${QC}$의 합은 $${base}$이고 높이는 모두 $${h}$이므로 각 넓이는 밑변의 길이에 $${h}\\div 2=${h / 2}$를 곱한 값이다.`,
       `가운데 넓이를 $s$, 이웃한 두 넓이의 차를 $d$라 하면 세 넓이는 $s-d$, $s$, $s+d$이다. 합은 $3s$이고 전체 넓이는 $${base}\\times ${h}\\div 2=${area}$이므로 $s=${area}\\div 3=${middle}$이다.`,
       `따라서 어느 한 밑변이 $${middle}\\div ${h / 2}=${part}$이어야 한다. 거꾸로 이 길이가 나오면 나머지 두 밑변의 합은 $${base}-${part}=${2 * part}$이다. 두 길이가 서로 다르면 하나는 $${part}$보다 작고 다른 하나는 같은 만큼 크므로 넓이의 차도 같다.`,
-      `점 $${P}$가 움직인 거리는 $${coefficient(Math.abs(u))}t$이고 점 $${Q}$가 움직인 거리는 $${coefficient(Math.abs(v))}t$이다. ${same ? `처음 두 점이 같으므로 $${QC}=${base}-${p}=${q}$에서 시작한다. ` : ""}점 $${P}$는 점 $${B}$${u > 0 ? "에서 멀어지" : "에 가까워지"}고 점 $${Q}$는 점 $${C}$${v > 0 ? "에 가까워진다" : "에서 멀어진다"}. 따라서 $${BP}=${lengths[0]}$, $${QC}=${lengths[2]}$이다.`,
+      `점 $${P}$가 움직인 거리는 $${coefficient(Math.abs(u))}t$이고 점 $${Q}$가 움직인 거리는 $${coefficient(Math.abs(v))}t$이다. ${same ? `처음에 두 점이 같은 곳에 있으므로 $${QC}=${base}-${p}=${q}$에서 시작한다. ` : ""}점 $${P}$는 점 $${B}$${u > 0 ? "에서 멀어지" : "에 가까워지"}고 점 $${Q}$는 점 $${C}$${v > 0 ? "에 가까워진다" : "에서 멀어진다"}. 따라서 $${BP}=${lengths[0]}$, $${QC}=${lengths[2]}$이다.`,
       `가운데 밑변은 $${PQ}=${base}-(${lengths[0]})-(${lengths[2]})$이다. 처음 길이는 $${base}-${p}-${q}=${initial[1]}$이고 매초 변화량은 $${-u}+${factor(v)}=${rates[1]}$이므로 $${PQ}=${lengths[1]}$이다.`,
       `한 점이 끝에 닿거나 두 점이 만날 때는 줄어드는 밑변 중 하나가 처음으로 $0$이 된다. ${endTimes} 그러므로 $${finish}$초 후에 멈춘다. 출발 후이고 세 넓이가 모두 양수여야 하므로 $0<t<${finish}$이다.`,
       ...branches,
@@ -146,7 +146,7 @@ function make([base, h, p, given, u, v]: (typeof runs)[number]): ReasoningCase {
         `넓이의 합 $${area}$가 가운데 넓이의 세 배임을 밝히고 밑변 하나의 길이가 $${part}$여야 함을 구했다.`,
         `세 넓이의 합이 전체 넓이 $${area}$로 일정함을 밝혔다.`,
         `높이가 같아 밑변의 차도 같아야 하므로 가운데 길이를 먼저 $${base}\\div 3=${part}$로 구했다.`,
-        `양 끝 넓이의 차를 전체 넓이의 삼분의 일인 $${middle}$로 정했다.`,
+        `가장 큰 넓이와 가장 작은 넓이의 차를 전체 넓이의 $\\frac{1}{3}$인 $${middle}$로 정했다.`,
       ),
       mark(
         `세 밑변을 $${lengths.join(",")}$로 나타내고 처음 멈추는 시각을 이용해 $0<t<${finish}$를 구했다.`,

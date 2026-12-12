@@ -70,7 +70,7 @@ describe("중2 · 일차함수의 활용 · 지문형 서술", () => {
     expect(Object.keys(m2ContextAnchors).sort()).toEqual(
       m2ContextFamilies.map((f) => f.id).sort(),
     );
-    for (const level of ["심화중"]) {
+    for (const level of ["심화중", "심화상"]) {
       const group = m2ContextFamilies.filter((f) => f.difficulty === level);
       expect(group.length).toBeGreaterThanOrEqual(4);
       expect(new Set(group.flatMap((f) => m2ContextAnchors[f.id]))).toEqual(
@@ -238,6 +238,10 @@ function necessaryNumbers(
         n - 1,
         n + 2,
         n - 2,
+        n + 10,
+        n - 10,
+        n + 100,
+        n - 100,
         2 * n,
         ...Array.from({ length: 24 }, (_, i) => i + 1),
       ]);
@@ -253,14 +257,15 @@ function necessaryNumbers(
           return false;
         }
       });
-      expect(changed, `${i} · ${m[0]} · ${row.content}`).toBe(true);
+      expect.soft(changed, `${i} · ${m[0]} · ${row.content}`).toBe(true);
     }
   }
 }
 
 describe("남은 거리와 물의 양 · 심화중", () => {
   it("첫 기록 시각과 도착 경계를 확인하고, 기록에 관한 세 단서 중 무엇을 빼도 다른 보행이 존재한다", () => {
-    for (const row of family("distance-log").cases) {
+    const f = family("distance-log");
+    for (const row of f.cases) {
       const { mode, clue } = row.parameters;
       const { gap, offset, middle, amount, total } = row.parameters as Record<
         string,
@@ -290,6 +295,13 @@ describe("남은 거리와 물의 양 · 심화중", () => {
       expect(observed(list)).toEqual(given);
       expect(list.at(-1)).toBeGreaterThan(0);
       expect(list.at(-1)).toBeLessThanOrEqual(gap * speed);
+      const timings = [
+        `출발 순간부터 $${gap}$분 간격으로`,
+        `출발 순간은 빼고 그 뒤 $${gap}$분마다`,
+      ];
+      expect(
+        f.solve(row.content.replace(timings[offset], timings[1 - offset])),
+      ).not.toBe(row.answer);
       // With two observations left, try other admissible list lengths. The
       // two unknowns are the last distance and the distance per interval.
       for (const omit of [0, 1, 2]) {
@@ -509,5 +521,304 @@ describe("두 점의 이동과 넓이 · 심화중", () => {
       expect(other).toBeGreaterThan(0);
     }
     necessaryNumbers("fixed-point");
+  });
+});
+
+describe("어림값과 넘친 물 · 심화상", () => {
+  it("각 시간에 속력을 바꾸어 두 어림값을 재현한다. 두 기록의 기준을 따로 바꾸고 열리거나 닫힌 양 끝도 확인한다", () => {
+    const f = family("rounded-distance");
+    const numeral = String.raw`(?:\d+|\\frac\{\d+\}\{\d+\})`;
+    const format = new RegExp(
+      String.raw`^\$(${numeral})(\\le |<)t(?:(\\le |<)(${numeral}))?\$$`,
+    );
+    for (const q of f.cases) {
+      const { a, b, x, y, firstUnit, lastUnit } = q.parameters as Record<
+        string,
+        number
+      >;
+      const { one, two } = q.parameters;
+      const [, start, left, right, finish] = q.answer.match(format)!;
+      const fraction = (tex: string) => {
+        const [n, d = 1] = tex.match(/\d+/g)!.map(Number);
+        return [n, d];
+      };
+      const [lo, ld] = fraction(start),
+        [hi, hd] = finish ? fraction(finish) : [Infinity, 1];
+      const times = Array.from({ length: 4 * (b + 60) }, (_, i) => [i, 4]);
+      for (const [n, d] of [
+        [lo, ld],
+        [hi, hd],
+      ])
+        if (Number.isFinite(n))
+          for (const offset of [-1, 0, 1])
+            times.push([100 * n + offset, 100 * d]);
+      times.push([10000, 1]);
+      const round = (op: unknown) =>
+        op === "반올림" ? Math.round : op === "올림" ? Math.ceil : Math.floor;
+      for (const [n, d] of times) {
+        const inAnswer =
+          (left === "<" ? n * ld > lo * d : n * ld >= lo * d) &&
+          (right === "<" ? n * hd < hi * d : n * hd <= hi * d);
+        const early = n - d * a,
+          late = n - d * b;
+        // Use v * early * late / d as the trial quantity. Changes to either
+        // rounded display now occur at integer boundaries, including ties.
+        const ends = [-2, -1, 0, 1, 2]
+          .flatMap((j) => [
+            (x + (j * firstUnit) / 2) * late,
+            (y + (j * lastUnit) / 2) * early,
+          ])
+          .sort((l, r) => l - r);
+        const possible =
+          late > 0 &&
+          ends.some((v, i) =>
+            [v, (v + (ends[i + 1] ?? v)) / 2].some(
+              (s) =>
+                s > 0 &&
+                round(one)(s / (late * firstUnit)) * firstUnit === x &&
+                round(two)(s / (early * lastUnit)) * lastUnit === y,
+            ),
+          );
+        expect(possible, `${q.content} · ${n}/${d}`).toBe(inAnswer);
+      }
+      for (const match of q.content.matchAll(/반올림|버림|올림/g)) {
+        const changed = ["반올림", "버림", "올림"].some((mode) => {
+          if (mode === match[0]) return false;
+          try {
+            return (
+              f.solve(
+                q.content.slice(0, match.index) +
+                  mode +
+                  q.content.slice(match.index + match[0].length),
+              ) !== q.answer
+            );
+          } catch {
+            return false;
+          }
+        });
+        expect.soft(changed, q.content).toBe(true);
+      }
+    }
+    necessaryNumbers("rounded-distance");
+  });
+
+  it("매분 실제로 두 수조를 채우고 그릇만 비웠을 때의 양을 확인한다. 사이에 빠진 다른 해가 없는지도 조사한다", () => {
+    const f = family("overflow");
+    const excluded = new Set<string>();
+    for (const q of f.cases) {
+      const { total, capA, capB, initialA, initialB, a, b, k, d } =
+        q.parameters as Record<string, number>;
+      // Test each initial amount independently even when both were
+      // expressed together as empty tanks or the same number of litres.
+      for (const which of ["가", "나"]) {
+        const cap = which === "가" ? capA : capB;
+        const witness = Array.from(
+          { length: Math.min(cap, 100) },
+          (_, i) => i,
+        ).some((level) => {
+          const a = which === "가" ? level : initialA,
+            b = which === "나" ? level : initialB;
+          const lines = q.content.split(". ");
+          lines[1] = `처음 물의 양은 가에 $${a}\\,\\mathrm{L}$, 나에 $${b}\\,\\mathrm{L}$이다`;
+          try {
+            return f.solve(lines.join(". ")) !== q.answer;
+          } catch {
+            return false;
+          }
+        });
+        expect.soft(witness, which + q.content).toBe(true);
+      }
+      const ranges = q.answer.split(" 또는 ").map((part) => {
+        expect(part).toMatch(/^\$(?:x=\d+|\d+\\le x\\le \d+)\$$/);
+        const [lo, hi = lo] = part.match(/\d+/g)!.map(Number);
+        return [lo, hi];
+      });
+      for (const clock of [a, b])
+        for (const space of [capA - initialA, capB - initialB])
+          expect(space % clock).toBe(0);
+      let last = 0;
+      for (let step = 0; step <= 2 * total; step++) {
+        const x = step / 2;
+        let first = initialA,
+          second = initialB,
+          collected = 0,
+          before = 0;
+        for (let t = 1; t <= b; t++) {
+          first += x;
+          second += total - x;
+          collected += Math.max(0, first - capA) + Math.max(0, second - capB);
+          first = Math.min(first, capA);
+          second = Math.min(second, capB);
+          if (t === a) {
+            before = collected;
+            collected = 0;
+          }
+        }
+        const error = collected - k * before - d;
+        const listed = ranges.some(([lo, hi]) => lo <= x && x <= hi);
+        if (!error && (x === 0 || x === total)) {
+          excluded.add(x === 0 ? "가" : "나");
+          expect(q.steps.join(" ")).toContain(
+            "한쪽에 물이 들어가지 않으므로 제외한다",
+          );
+        }
+        expect(listed, `${q.content} · ${x}`).toBe(
+          x > 0 && x < total && error === 0,
+        );
+        // Each half-unit interval has constant slope since the two
+        // capacities at either clock correspond to whole-unit rates.
+        expect(last * error).toBeGreaterThanOrEqual(0);
+        last = error;
+      }
+    }
+    expect(excluded).toEqual(new Set(["가", "나"]));
+    necessaryNumbers("overflow");
+  });
+});
+
+describe("삼각형에서 쓸고 간 넓이 · 심화상", () => {
+  it("두 관측을 만족하는 초당 넓이를 직접 구성하고, 관측을 하나만 쓰면 최적의 넓이나 시각이 달라진다", () => {
+    const f = family("sweep");
+    for (const q of f.cases) {
+      const { base, h, d, window } = q.parameters as Record<string, number>;
+      const { first, last, goal } = q.parameters;
+      const [value] = q.answer.match(/\d+/g)!.map(Number);
+      const starts = [...q.answer.matchAll(/t=(\d+)/g)].map(([, n]) =>
+        Number(n),
+      );
+      const ranges = [...q.answer.matchAll(/(\d+)\\le t\\le (\d+)/g)].map(
+        ([, a, b]) => [Number(a), Number(b)],
+      );
+      const scale = d;
+      const fit = (r: unknown, x: number, y: number) => {
+        const [kind, n, m, s] = r as [string, number, number, number?];
+        const area =
+          kind === "양쪽"
+            ? n * (x + y)
+            : kind === "앞변"
+              ? d * x + n * y
+              : kind === "뒷변"
+                ? n * x + d * y
+                : n * x + m * y;
+        return area === (s ?? m) * scale;
+      };
+      const total = (base * h) / 2;
+      let unique = 0,
+        withoutFirst = false,
+        withoutLast = false;
+      for (let x = 1; x < total; x++)
+        for (let y = 1; x + y < total; y++) {
+          const z = total - x - y;
+          const one = fit(first, x, y),
+            two = fit(last, y, z);
+          if (!one && !two) continue;
+          const timeline = [x, y, z].flatMap(
+            (v) => Array(4 * d).fill(v) as number[],
+          );
+          const sums = [0];
+          for (const part of timeline) sums.push(sums.at(-1)! + part);
+          const samples = sums.slice(4 * window).map((n, i) => n - sums[i]);
+          const extreme =
+            goal === "최댓값" ? Math.max(...samples) : Math.min(...samples);
+          const actual = samples.flatMap((n, i) =>
+            n === extreme ? [i / 4] : [],
+          );
+          const printed = samples.flatMap((_, i) =>
+            starts.includes(i / 4) ||
+            ranges.some(([a, b]) => 4 * a <= i && i <= 4 * b)
+              ? [i / 4]
+              : [],
+          );
+          if (one && two) {
+            expect(extreme).toBe(value * 4 * scale);
+            expect(actual).toEqual(printed);
+            unique++;
+          } else if (
+            extreme !== value * 4 * scale ||
+            String(printed) !== String(actual)
+          ) {
+            if (two) withoutFirst = true;
+            if (one) withoutLast = true;
+          }
+        }
+      expect
+        .soft([unique, withoutFirst, withoutLast], q.content)
+        .toEqual([1, true, true]);
+      expect(
+        f.solve(
+          q.content.replace(
+            String(goal),
+            goal === "최댓값" ? "최솟값" : "최댓값",
+          ),
+        ),
+      ).not.toBe(q.answer);
+    }
+    necessaryNumbers("sweep");
+  });
+});
+
+describe("네 선수의 결승선 기록 · 심화상", () => {
+  it("거리의 여섯 가지 순서와 가능한 코스에서 실제 도착 시각을 계산한다. 거리 하나나 마지막 부등호만 바뀌어도 다른 답을 얻는다", () => {
+    const f = family("race");
+    let equality = 0;
+    for (const row of f.cases) {
+      const { who, op, kind, gaps } = row.parameters;
+      const { number, given } = row.parameters as Record<string, number>;
+      const distances = gaps as readonly number[];
+      const cap = distances[2];
+      const matches: string[] = [];
+      let missesDirect = false,
+        missesBound = false;
+      for (const p of distances)
+        for (const q of distances) {
+          if (q === p) continue;
+          const r = distances.find((x) => x !== p && x !== q)!;
+          // A possible length satisfies (u+v-number)*d=u*v. Verify that
+          // integer lengths through cap² cover all possibilities here.
+          const [u, v] = who === "가" ? [p, q] : [q, r];
+          if (u + v > number) expect((u * v) % (u + v - number)).toBe(0);
+          for (let d = cap + 1; d <= cap * cap; d++) {
+            // Normalize the first finish to one time unit, then reconstruct
+            // each speed from the distance run by the preceding finish.
+            const second = d - p,
+              t2 = d / second;
+            const third = (d - q) / t2,
+              t3 = d / third;
+            const fourth = (d - r) / t3;
+            const x = d - third,
+              y = d - fourth * t2,
+              z = d - fourth;
+            const observed: Record<string, number> = {
+              선두합: p + x + z,
+              둘째합: q + y,
+              셋째합: x + q,
+              꼴찌합: z + y + r,
+              첫구간: fourth * (t2 - 1),
+              둘째구간: fourth * (t3 - t2),
+              처음끝: fourth * (t3 - 1),
+              선두차: third - fourth,
+            };
+            const direct = Math.abs((who === "가" ? x : y) - number) < 1e-7;
+            const extra = observed[String(kind)] - given;
+            const allowed = op === "<" ? extra < -1e-7 : extra > 1e-7;
+            if (!direct && allowed) missesDirect = true;
+            if (direct && !allowed) missesBound = true;
+            if (direct && Math.abs(extra) < 1e-7) equality++;
+            if (direct && allowed) {
+              expect(
+                d > second && second > third && third > fourth && fourth > 0,
+              ).toBe(true);
+              matches.push(`$(d,p,q,r)=(${d},${p},${q},${r})$`);
+            }
+          }
+        }
+      expect(matches.join(" 또는 ")).toBe(row.answer);
+      expect([missesDirect, missesBound]).toEqual([true, true]);
+      expect(
+        f.solve(row.content.replace(/작다|크다/, op === "<" ? "크다" : "작다")),
+      ).not.toBe(row.answer);
+    }
+    expect(equality).toBeGreaterThan(0);
+    necessaryNumbers("race");
   });
 });

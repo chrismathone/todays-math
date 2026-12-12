@@ -108,7 +108,7 @@ function make([
   const explain = both
     ? `두 순서에 모두 맞으려면 작은 쪽 한계는 $${left.lo}$와 $${right.lo}$ 중 큰 값인 $${right.lo}$이고, 큰 쪽 한계는 $${left.hi}$와 $${right.hi}$ 중 작은 값인 $${left.hi}$이다. 따라서 겹치는 범위는 ${overlap}이다.`
     : `$${left.lo}<${right.lo}<${left.hi}<${right.hi}$이므로 두 범위가 겹치는 ${overlap}에서는 두 통 중 어느 쪽부터 써도 된다. 이 부분을 빼야 한 순서만 남는다. 두 범위 중 하나에 들어가면서 $${right.lo}$보다 작을 때는 ${litres(left.one)} 통부터, $${left.hi}$보다 클 때는 ${litres(right.one)} 통부터 쓰는 순서만 가능하다.`;
-  const edges = [left.lo, right.lo, left.hi, right.hi];
+  const edges = [...new Set([left.lo, right.lo, left.hi, right.hi])];
   function check(x: number) {
     const tests = [a, b].map((p) => {
       const min = x + p.low,
@@ -137,7 +137,7 @@ function make([
     content: `처음 물의 양이 ${litres("x")}인 수조에${fill ? "" : "서"} 매분 ${litres(rate)}씩 일정하게 물을 ${actionText}. 시작한 지 $${first}$분 후와 $${last}$분 후에 한 번씩 순간적으로 ${bucketText}. ${litres(small)} 통과 ${litres(big)} 통을 한 번씩 쓴다. ${timing}. 물이 모자라거나 넘치지 않아야 하며 매 순간 물의 양 ${litres("y")}는 ${rule} 범위에 있어야 한다. ${requests[request]}.`,
     answer,
     steps: [
-      `두 작업 사이에 물의 양은 일정하게 ${fill ? "늘어나" : "줄어들어"} 중간에 양 끝보다 더 많거나 적을 수 없다. 따라서 처음 양과 두 작업 직전 및 직후의 양만 조사하면 된다. 물의 양은 $\\mathrm{L}$ 단위로 계산한다.`,
+      `처음부터 첫 작업 직전까지와 두 작업 사이에 물의 양은 일정하게 ${fill ? "늘어나" : "줄어들어"} 중간에 양 끝보다 더 많거나 적을 수 없다. 따라서 처음 양과 두 작업 직전 및 직후의 양만 조사하면 된다. 물의 양은 $\\mathrm{L}$ 단위로 계산한다.`,
       `첫 작업 전까지 $t$분 후의 양은 $x${signed(flow)}t$이므로 $t=${first}$일 때 $x${fill ? "+" : "-"}${rate}\\times ${first}=${calc(before)}$이다. 두 작업 사이에는 $${last}-${first}=${last - first}$분 동안 $${rate}\\times ${last - first}=${Math.abs(next)}$만큼 ${fill ? "늘어난다" : "줄어든다"}.`,
       a.work,
       a.bound,
@@ -152,7 +152,7 @@ function make([
       mark(
         `두 작업 사이의 변화 방향을 설명하고 $${first}$분과 $${last}$분의 작업 전후를 순서별로 구했다.`,
         `첫 작업 직전의 물의 양을 $${calc(before)}$로 나타냈다.`,
-        `매분 일정하게 변한 양과 그때까지 쓴 통의 용량을 따로 합산하여 두 번째 직후의 양이 어느 순서에서나 $${calc(before + next + (fill ? -1 : 1) * (small + big))}$임을 보였다.`,
+        `매분 일정하게 변한 양과 그때까지 쓴 통의 용량을 따로 합산하여 두 번째 작업 직후의 양이 어느 순서에서나 $${calc(before + next + (fill ? -1 : 1) * (small + big))}$임을 보였다.`,
         `$${last}$분을 첫 작업 뒤부터 센 시간으로 보고 두 작업 사이에 $${last * rate}$만큼 변한다고 보았다.`,
       ),
       mark(
@@ -162,9 +162,9 @@ function make([
         `$x=${(left.lo + right.lo) / 2}$일 때 마지막 양만 보고 ${litres(right.one)} 통부터 써도 된다고 했다. 이 경우 도중에 계산한 물의 양은 $${(left.lo - right.lo) / 2}$가 된다.`,
       ),
       mark(
-        `두 범위에서 ${overlap}을 ${both ? "골라" : "제외해"} 네 경계에서의 허용 여부까지 설명했다.`,
-        `두 순서가 모두 가능한 부분의 양 끝이 $${right.lo}$와 $${left.hi}$임을 찾았다.`,
-        `네 경계 $${edges.join(",")}$ 사이를 나누어 각 부분에서 가능한 순서 수가 ${both ? "둘" : "하나"}인 때를 경계와 따로 확인했다.`,
+        `두 범위에서 ${overlap}을 ${both ? "골라" : "제외해"} 각 경계에서의 허용 여부까지 설명했다.`,
+        `두 순서가 모두 가능한 부분의 아래쪽 한계 $${right.lo}$와 위쪽 한계 $${left.hi}$를 찾았다.`,
+        `경계 $${edges.join(",")}$ 사이를 나누어 각 부분에서 가능한 순서 수가 ${both ? "둘" : "하나"}인 때를 경계와 따로 확인했다.`,
         both
           ? `${litres(right.one)} 통을 먼저 쓰면 안 되는 $${left.lo}<x<${right.lo}$까지 포함했다.`
           : `$${right.lo}<x<${left.hi}$에서 두 순서가 모두 가능한데도 이 범위를 포함했다.`,
