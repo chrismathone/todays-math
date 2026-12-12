@@ -207,7 +207,7 @@ for (const f of families)
           expect(bareNumbers(text), text).toEqual([]);
           const rest = text.replace(
             /\$([^$\n]+)\$/g,
-            (formula, tex: string) => {
+            (formula: string, tex: string) => {
               math.add(tex);
               if (displayWidth(formula) > 52) widths.add(formula);
               return "";
@@ -626,7 +626,14 @@ it("합이 같은 근호의 모든 자연수 짝, 동합 반례, 절댓값의 �
     // Removing either term in either linear form, or one root on the
     // right, loses a printed answer. Omitting |·| loses a negative z.
     for (let j = 0; j < 6; j++) {
-      const change = [p, q, r, s, a, b];
+      const change: [number, number, number, number, number, number] = [
+        p,
+        q,
+        r,
+        s,
+        a,
+        b,
+      ];
       change[j] = 0;
       expect(pairs.some(([x, y]) => !equation(x, y, change))).toBe(true);
     }
