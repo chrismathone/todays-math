@@ -1,0 +1,40 @@
+import type { CanonicalParams } from "@/contracts/examStudy.contract";
+
+/** Each finite case is defined only by the mathematical givens, never the seed. */
+export type ReasoningGrade =
+  "초3" | "초4" | "초5" | "초6" | "중1" | "중2" | "중3";
+
+export interface MethodMark {
+  /** Observable evidence for two points, with a meaningful one-point intermediate. */
+  full: string;
+  partial: string;
+  alternative: string;
+  error: string;
+}
+
+export interface ReasoningCase {
+  parameters: CanonicalParams;
+  /** Structural variation within a strategy, e.g. an endpoint included or excluded. */
+  branch: string;
+  content: string;
+  answer: string;
+  /** Complete, grade-appropriate explanation in order, including why no case is missed. */
+  steps: readonly string[];
+  /** Two marks per method criterion, one point for the answer added by the adapter. */
+  methods: readonly [MethodMark, MethodMark, ...MethodMark[]];
+  figureSpec?: Record<string, unknown>;
+}
+
+export interface ReasoningFamily {
+  id: string;
+  grade: ReasoningGrade;
+  section: string;
+  title: string;
+  difficulty: "심화중" | "심화상";
+  /** Why the shortest grade-appropriate solution needs this inference. */
+  insight: string;
+  cases: readonly ReasoningCase[];
+  /** Re-solve using only visible givens. Reject malformed prompts by throwing.
+   * Do not consult cases, generator answers, seeds, or the author's solving helper. */
+  solve(content: string, figureSpec?: Record<string, unknown>): string;
+}
