@@ -106,7 +106,7 @@ function make([form, p, change]: (typeof settings)[number]): ReasoningCase {
       mark(
         `$${base}=x^2$에서 자연수만 남기고 두 식에 대입하여 확인했다.`,
         `$n=${hits[0]}$에서 두 값이 모두 정수임을 보였다.`,
-        `$${base}$가 될 수 있는 제곱수부터 찾고 $${change}$을 더한 값도 확인했다.`,
+        `식 $${base}$의 값이 될 수 있는 제곱수부터 찾고 $${change}$을 더한 값도 확인했다.`,
         product
           ? `$x^2$이 $${p}$의 배수인지 확인하지 않았다.`
           : quotient

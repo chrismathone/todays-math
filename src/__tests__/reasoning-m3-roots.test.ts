@@ -202,7 +202,7 @@ for (const f of m3RootsFamilies) {
       }
     });
 
-    it("지면 너비, 평서문과 조사, 단계별 다른 채점 근거 및 로만체 수식을 검증한다", () => {
+    it("지면 너비, 평서문과 조사, 단계별 다른 채점 근거 및 변수 표기를 검증한다", () => {
       const formulas = new Set<string>();
       for (const row of f.cases) {
         expect(proofreadReasoningCase(f, row).changes).toEqual([]);
@@ -243,9 +243,7 @@ for (const f of m3RootsFamilies) {
       }
       for (const tex of formulas) {
         expect.soft(displayWidth(`$${tex}$`), tex).toBeLessThanOrEqual(52);
-        expect(
-          tex.replace(/\\mathrm\{[a-zA-Z]\}|\\[a-zA-Z]+/g, ""),
-        ).not.toMatch(/[a-zA-Z]/);
+        expect(tex).not.toMatch(/\\(?:mathrm|textrm|text)\{[a-z]\}/);
         katex.renderToString(tex, {
           strict: "error",
           throwOnError: true,
@@ -409,8 +407,8 @@ it("음의 제곱근 하나가 두 후보를 가르고 그 조건을 빼면 실�
     expect(squares(x, -y) && !agrees(x, -y)).toBe(true);
     expect(agrees(x + q, y - p) && !squares(x + q, y - p)).toBe(true);
     const opposite = c.content.replace(
-      q0 + "\\mathrm{y}",
-      (q < 0 ? "+" : "-") + Math.abs(q) + "\\mathrm{y}",
+      q0 + "y",
+      (q < 0 ? "+" : "-") + Math.abs(q) + "y",
     );
     expect(numbers(totals.solve(opposite))).toEqual([-y, x - Math.abs(y)]);
     const last = numbers(c.content).length - 1;

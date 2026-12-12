@@ -10,16 +10,9 @@ export {
   signed,
 } from "../m3Medium/shared";
 
-// Typeset only the letters in a math span. KaTeX commands remain intact.
-function roman(text: string) {
-  return text.replace(/\$[^$\n]+\$/g, (span) =>
-    span.replace(/\\[A-Za-z]+|[A-Za-z]/g, (token) =>
-      token.length === 1 ? `\\mathrm{${token}}` : token,
-    ),
-  );
-}
-
-const print = (text: string) => roman(mathJosa(text));
+// Lowercase algebraic variables stay italic. Geometric labels and units
+// have their own role-aware typesetting at the output boundary.
+const print = mathJosa;
 
 export function mark(
   full: string,
@@ -51,10 +44,9 @@ export function roots(
     })),
     solve(content, figure) {
       const line = content.replace(/\s+/g, " ");
-      const plain = line.replace(/\\mathrm\{([A-Za-z])\}/g, "$1");
-      if (figure !== undefined || roman(plain) !== line)
+      if (figure !== undefined || /\\mathrm\{[a-z]\}/.test(line))
         throw new Error("발문의 수식 표기를 확인해야 합니다.");
-      return print(author.solve(plain));
+      return print(author.solve(line));
     },
   };
 }
