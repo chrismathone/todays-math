@@ -33,9 +33,9 @@ function make([whole, left, shift, gap]: Cut): ReasoningCase {
     const after = before + shift;
     const rest = whole - area;
     return [
-      `나중에 왼쪽 넓이가 ${square(area)}이면 삼각형 $\\mathrm{APQ}$의 넓이는 $${area}-${left}=${gain}\\,\\mathrm{cm}^2$이다. 밑변 ${segment("PQ")}의 길이가 ${cm(shift)}이므로 높이는 $${gain}\\times2\\div${shift}=${gain * 2}\\div${shift}=${height}\\,\\mathrm{cm}$이다.`,
+      `나중에 왼쪽 넓이가 ${square(area)}이면 삼각형 $\\mathrm{APQ}$의 넓이는 $${area}-${left}=${gain}\\,\\mathrm{cm}^2$이다. 삼각형의 넓이를 두 배 하면 밑변의 길이와 높이의 곱이다. 밑변 ${segment("PQ")}의 길이가 ${cm(shift)}이므로 높이는 $${gain}\\times2\\div${shift}=${gain * 2}\\div${shift}=${height}\\,\\mathrm{cm}$이다.`,
       `이 높이에 맞추면 원래 밑변의 길이는 $${whole}\\times2\\div${height}=${2 * whole}\\div${height}=${base}\\,\\mathrm{cm}$이다. 왼쪽 끝에서 점 $\\mathrm{P}$까지의 거리는 $${left}\\times2\\div${height}=${2 * left}\\div${height}=${before}\\,\\mathrm{cm}$이고 점 $\\mathrm{Q}$까지는 $${before}+${shift}=${after}\\,\\mathrm{cm}$이다.`,
-      `$0<${before}<${after}<${base}$이므로 두 점을 모두 밑변 위에 놓을 수 있다. 처음 왼쪽 넓이는 $${before}\\times${height}\\div2=${left}\\,\\mathrm{cm}^2$이고 전체 넓이는 $${base}\\times${height}\\div2=${whole}\\,\\mathrm{cm}^2$이다. 나중에 왼쪽은 $${after}\\times${height}\\div2=${area}\\,\\mathrm{cm}^2$, 오른쪽은 $${whole}-${area}=${rest}\\,\\mathrm{cm}^2$이므로 차는 $${Math.max(area, rest)}-${Math.min(area, rest)}=${gap}\\,\\mathrm{cm}^2$로 맞는다.`,
+      `$0<${before}<${after}<${base}$이므로 두 점을 모두 밑변 위에 놓을 수 있다. 처음 왼쪽 넓이는 $${before}\\times${height}\\div2=${before * height}\\div2=${left}\\,\\mathrm{cm}^2$이고 전체 넓이는 $${base}\\times${height}\\div2=${base * height}\\div2=${whole}\\,\\mathrm{cm}^2$이다. 나중에 왼쪽은 $${after}\\times${height}\\div2=${after * height}\\div2=${area}\\,\\mathrm{cm}^2$, 오른쪽은 $${whole}-${area}=${rest}\\,\\mathrm{cm}^2$이므로 차는 $${Math.max(area, rest)}-${Math.min(area, rest)}=${gap}\\,\\mathrm{cm}^2$로 맞는다.`,
     ];
   });
   const answer = targets
@@ -62,7 +62,7 @@ function make([whole, left, shift, gap]: Cut): ReasoningCase {
         `${pq}를 밑변으로 한 삼각형의 높이가 원래 높이와 같고 그 넓이가 왼쪽에서 늘어난 넓이와 같음을 설명한다.`,
         `밑변이 ${cm(shift)}인 삼각형 $\\mathrm{APQ}$가 새로 더해진 부분임을 표시한다.`,
         `점 $\\mathrm{A}$에서 원래 밑변을 늘인 직선에 수선을 긋고 처음과 나중의 왼쪽 넓이에서 같은 높이를 사용한다.`,
-        `비스듬한 선분 ${segment("AP")}의 길이를 곧바로 높이로 쓴다.`,
+        `선분 ${segment("AP")}가 밑변과 수직이라는 조건이 없는데도 그 길이를 높이로 쓴다.`,
       ),
       mark(
         `나중의 두 넓이 ${square(small)}와 ${square(large)}를 구하고 ${square(left)}보다 큰 경우만 왼쪽에 놓는다.`,

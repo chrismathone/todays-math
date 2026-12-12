@@ -13,3 +13,5 @@ export function firstCommon(a: number, b: number) {
     proof: `$${a}$의 배수 ${list(multiples(a, first))}와 $${b}$의 배수 ${list(multiples(b, first))}를 비교하면 처음으로 겹치는 수는 $${first}$이다.`,
   };
 }
+
+export const fraction = (n: number, d: number) => `\\frac{${n}}{${d}}`;
