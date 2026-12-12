@@ -478,6 +478,46 @@ describe("계산 블록 판", () => {
     }
     expect(noGroup / total).toBeLessThanOrEqual(0.01);
   });
+
+  // 원장님 2026-12-12 «같은 답이 화면에 없도록 — 운 좋게 여러 번 답을 입력하지 않게».
+  // 한 번 계산한 답(또는 흔한 수)을 되풀이해 치는 것만으로 블록이 켜지면 안 된다. 켜진 블록도 화면에 있으니 같이 센다.
+  it("판 위의 블록은 켜진 것까지 답이 모두 다르다 — 일곱 학년 · 세 난이도 · 넘칠 때까지", () => {
+    const duplicates: string[] = [];
+    const check = (state: CrushState, where: string) => {
+      const answers = state.columns.flat().map(({ item }) => item.answer);
+      if (new Set(answers).size !== answers.length) duplicates.push(where);
+    };
+    for (const grade of RAIN_GRADES) {
+      for (const difficulty of ["easy", "normal", "hard"] as const) {
+        for (let seed = 1; seed <= 6; seed++) {
+          // 짝수 씨앗은 아무것도 안 치는 학생(판이 넘칠 때까지 찬다) · 홀수는 3초마다 아무 블록이나 켜는 학생.
+          const rng = arcadeRng(seed * 31);
+          let state = crushStart(grade, seed, difficulty);
+          check(state, `${grade}/${difficulty}/${seed}/start`);
+          for (let time = 3_000; !state.reason; time += 3_000) {
+            state = crushAdvance(state, time);
+            check(state, `${grade}/${difficulty}/${seed}/${time}`);
+            if (state.reason || seed % 2 === 0) continue;
+            const unlit = state.columns.flat().filter(({ lit }) => !lit);
+            const answer = unlit.length ? rng.pick(unlit).item.answer : 999;
+            state = crushSubmit(state, String(answer)).state;
+            check(state, `${grade}/${difficulty}/${seed}/${time}+`);
+          }
+        }
+      }
+    }
+    expect(duplicates).toEqual([]);
+  });
+
+  it("헛입력으로 떨어진 블록도 판에 있는 답과 겹치지 않는다", () => {
+    let state = crushStart("중3", 5, "hard");
+    for (let i = 0; i < 20 && !state.reason; i++) {
+      state = crushSubmit(state, "100000").state;
+    }
+    const answers = state.columns.flat().map(({ item }) => item.answer);
+    expect(answers.length).toBeGreaterThan(38);
+    expect(new Set(answers).size).toBe(answers.length);
+  });
 });
 
 describe("계산 블록의 답과 식", () => {
@@ -517,4 +557,32 @@ describe("계산 블록의 답과 식", () => {
       );
     },
   );
+
+  it("이미 판에 있는 답은 피하고, 그 학년의 답이 바닥나면 아래 학년의 식으로 채운다", () => {
+    const sample = (grade: string) => {
+      const rng = arcadeRng(4242);
+      return Array.from({ length: 30_000 }, () => crushItem(grade, rng));
+    };
+    // 중3 의 식은 답이 38가지뿐이라 판(54칸)이 차면 모자란다.
+    const own = sample("중3");
+    const ownAnswers = new Set(own.map(({ answer }) => answer));
+    const ownKinds = new Set(own.map(({ kind }) => kind));
+    const rng = arcadeRng(7);
+    const taken = new Set(ownAnswers);
+    for (let i = 0; i < 20; i++) {
+      const item = crushItem("중3", rng, taken);
+      expect(taken.has(item.answer)).toBe(false);
+      expect(ownKinds.has(item.kind)).toBe(false);
+      expect(fitsCrushBlock(item.text)).toBe(true);
+      taken.add(item.answer);
+    }
+    // 바닥나지 않았으면 그 학년의 식만 쓴다.
+    const fewTaken = new Set([...ownAnswers].slice(0, 10));
+    const ownRng = arcadeRng(8);
+    for (let i = 0; i < 50; i++) {
+      const item = crushItem("중3", ownRng, fewTaken);
+      expect(fewTaken.has(item.answer)).toBe(false);
+      expect(ownKinds.has(item.kind)).toBe(true);
+    }
+  });
 });

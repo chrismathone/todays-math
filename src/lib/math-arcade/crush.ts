@@ -165,10 +165,14 @@ function addBlock(
     nearby.length && rng.next() < CRUSH_NEIGHBOR_CHANCE
       ? rng.pick(nearby).block.color
       : rng.pick(COLORS);
+  // 판에 있는 답(켜진 블록 포함)은 다시 내지 않는다 — 같은 답을 되풀이해 치는 것만으로 켜지지 않게.
+  const taken = new Set(
+    state.columns.flatMap((blocks) => blocks.map(({ item }) => item.answer)),
+  );
   const block = {
     id: state.nextId,
     color,
-    item: crushItem(state.grade, rng),
+    item: crushItem(state.grade, rng, taken),
     lit: false,
   };
   const columns = state.columns.map((blocks, i) =>
