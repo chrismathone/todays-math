@@ -15,15 +15,30 @@ import { displayWidth } from "@/lib/math/displayWidth";
 import { estimateSolutionPx, OVERFLOW_WIDTH_LIMIT } from "@/lib/printOverflow";
 import { JASEUP_MEASURED_PX } from "@/lib/printGeometry";
 
-const [claim, single, windowFamily, compass] = m3MediumFamilies;
+const [
+  claim,
+  single,
+  windowFamily,
+  compass,
+  decimalParts,
+  markedDigits,
+  nearestGap,
+  fixedArea,
+] = m3MediumFamilies;
 const terms: Record<string, string> = {
   "m3-01-01-c1": "제곱근",
   "m3-01-01-c5": "제곱근의 개수",
   "m3-01-01-c8": "제곱근의 성질",
   "m3-01-01-c9": "제곱근의 대소 관계",
   "m3-01-01-c10": "$\\sqrt{a^2}$의 성질",
+  "m3-01-02-c2": "무리수",
+  "m3-01-02-c6": "소수의 분류",
   "m3-01-02-c8": "실수의 대소 관계",
   "m3-01-02-c10": "실수와 수직선",
+  "m3-01-03-c1": "제곱근의 곱셈",
+  "m3-01-03-c3": "근호가 있는 식의 변형",
+  "m3-01-03-c5": "제곱근의 덧셈과 뺄셈",
+  "m3-01-03-c6": "분배법칙",
 };
 
 const range = (low: number, high: number) =>
@@ -166,7 +181,7 @@ for (const f of m3MediumFamilies) {
           );
           expect(josaFaults(text), text).toEqual([]);
           expect(bareNumbers(text), text).toEqual([]);
-          expect(text.split("$").length % 2).toBe(1);
+          expect(text.split("$").length % 2, text).toBe(1);
           expect(text.replace(/\$[^$]+\$/g, "")).not.toMatch(/[A-Za-z]/);
           for (const m of text.matchAll(/\$([^$]+)\$/g)) {
             expect(m[1].replace(/\\mathrm\{[A-Z]+\}/g, "")).not.toMatch(
@@ -407,4 +422,255 @@ it("checks compass constructions by comparing squared distances to integer marks
   expect(() =>
     compass.solve(compass.cases[8].content.replace("$5$", "$1$")),
   ).toThrow();
+});
+
+function simpleSurd(text: string) {
+  const m = /^(-?\d+)?([+-]?)\\sqrt\{(\d+)\}(-\d+)?$/.exec(text)!;
+  const integer = Number(m[1] || m[4] || 0);
+  const sign = m[2] === "-" ? -1 : 1;
+  const d = Number(m[3]);
+  return { integer, sign, d, value: integer + sign * Math.sqrt(d) };
+}
+
+it("reconstructs x from every printed pair and witnesses each lost decimal constraint", () => {
+  for (const c of decimalParts.cases) {
+    const [, , , equation] = formulas(c.content);
+    const [left, right] = equation.split("=");
+    const addA = left.includes("+a"),
+      weight = Number(left.match(/[+-]\d+(?=b)/)![0]);
+    const { integer, sign, d, value } = simpleSurd(right);
+    expect(c.parameters).toEqual({ addA, weight, integer, sign, d });
+    expect(Number.isInteger(Math.sqrt(d))).toBe(false);
+    const solutions = [
+      ...c.answer.matchAll(/\$\((\d+),\\frac\{(.+?)\}\{(\d+)\}\)\$/g),
+    ].map(([, whole, rad, den]) => {
+      const a = Number(whole),
+        b = simpleSurd(rad).value / Number(den);
+      const x = a + b;
+      expect(x).toBeGreaterThan(0);
+      expect(Math.trunc(x)).toBe(a);
+      expect(x + (addA ? a : 0) + weight * b).toBeCloseTo(value, 12);
+      return a;
+    });
+    // Solve for x with its putative integer part held fixed, then check
+    // it is actually that part. Here |RHS|<10 and |weight|<10 force a<20.
+    const input = (a: number) =>
+      (value + (weight - Number(addA)) * a) / (1 + weight);
+    expect(solutions).toEqual(
+      range(0, 20).filter((a) => Math.trunc(input(a)) === a && input(a) > 0),
+    );
+    expect(solutions.length).toBeGreaterThanOrEqual(2);
+    expect(c.answer).toContain("무리수");
+    expect(Math.floor(input(-1))).toBe(-1);
+    expect(input(0.5) - 0.5).toBeGreaterThan(0);
+    expect(input(0.5) - 0.5).toBeLessThan(1);
+    const next = solutions.at(-1)! + 1;
+    expect(input(next)).toBeGreaterThan(0);
+    expect(Math.floor(input(next))).not.toBe(next);
+    expect(() =>
+      decimalParts.solve(c.content.replace("소수 부분", "정수 부분")),
+    ).toThrow();
+    expect(() =>
+      decimalParts.solve(c.content.replace(`{${d}}`, "{9}")),
+    ).toThrow();
+  }
+  const text = decimalParts.cases[0].content;
+  expect(
+    decimalParts.solve(text.replace("3b", "2b").replace("{5}", "{3}")),
+  ).toBe(
+    "$(0,\\frac{\\sqrt{3}}{3})$, $(1,\\frac{\\sqrt{3}-1}{3})$이고 $x$는 모두 무리수",
+  );
+});
+
+it("recovers the irrational part of two decimal strings and cancels it only at the stated multiplier", () => {
+  for (const c of markedDigits.cases) {
+    const [i, j, x, y, expression] = formulas(c.content).slice(-6);
+    const pattern = c.content.includes("첫 자리만")
+      ? "first"
+      : c.content.includes("홀수 번째")
+        ? "odd"
+        : "exceptLast";
+    const marked = [+i, +j],
+      ordinary = [+x, +y];
+    expect(c.parameters).toEqual({ pattern, marked, ordinary, expression });
+    const bits = range(1, 18).flatMap((size) =>
+      range(1, size).map((pos) =>
+        Number(
+          pattern === "first"
+            ? pos === 1
+            : pattern === "odd"
+              ? size % 2 !== 0
+              : pos !== size,
+        ),
+      ),
+    );
+    expect(bits.join("")).toContain(
+      (pattern === "exceptLast" ? "1" : "0").repeat(14),
+    );
+    const scaleFirst = expression.startsWith("k");
+    const sign = expression.includes("+") ? 1 : -1;
+    const [k, ...fraction] = numbers(c.answer);
+    const answer =
+      fraction.length === 1
+        ? fraction[0]
+        : ((c.answer.includes("$-") ? -1 : 1) * fraction[0]) / fraction[1];
+    const at = (v: number, [a, b]: number[]) =>
+      (scaleFirst ? v * a : a) + sign * (scaleFirst ? b : v * b);
+    expect(at(k, marked)).toBe(at(k, ordinary));
+    expect(at(k, ordinary) / 9).toBe(answer);
+    // Direct decimal expansions include the carrying / borrowing cases.
+    const expand = (index: number) =>
+      Number(
+        "0." + bits.map((bit) => (bit ? marked : ordinary)[index]).join(""),
+      );
+    expect(at(k, [expand(0), expand(1)])).toBeCloseTo(answer, 12);
+    for (const v of range(1, 9)) {
+      if (v === k) continue;
+      expect(at(v, marked)).not.toBe(at(v, ordinary));
+    }
+    // A periodic marking instead would work for every multiplier.
+    const periodic = marked.map((v, index) => (10 * v + ordinary[index]) / 99);
+    expect(at(k + 1, periodic) * 99).toBeCloseTo(
+      at(
+        k + 1,
+        periodic.map((n) => Math.round(n * 99)),
+      ),
+      10,
+    );
+    for (const row of [ordinary, marked]) {
+      for (const index of [0, 1]) {
+        const changed = [...row];
+        changed[index]++;
+        expect(at(k, changed)).not.toBe(at(k, row));
+      }
+    }
+    expect(() =>
+      markedDigits.solve(c.content.replace("$3$자리", "$4$자리")),
+    ).toThrow();
+    expect(() =>
+      markedDigits.solve(c.content.replace("나머지 자리", "모든 자리")),
+    ).toThrow();
+  }
+  const text = markedDigits.cases[0].content;
+  expect(markedDigits.solve(text.replace("$7$", "$5$"))).toBe(
+    "$k=2$이고 식의 값은 $\\frac{13}{9}$",
+  );
+  expect(() => markedDigits.solve(text.replace("$7$", "$6$"))).toThrow();
+});
+
+it("compares all three gaps including ties, and needs every signed term for the result", () => {
+  const orderOf = (rows: number[][]) => {
+    const ordered = rows
+      .map((r, i) => ({
+        name: "abc"[i],
+        value: r.reduce(
+          (sum, n) => sum + Math.sign(n) * Math.sqrt(Math.abs(n)),
+          0,
+        ),
+      }))
+      .sort((a, b) => a.value - b.value);
+    const pairs = ordered.flatMap((x, i) =>
+      ordered.slice(i + 1).map((y) => ({
+        pair: `$(${x.name},${y.name})$`,
+        gap: y.value - x.value,
+      })),
+    );
+    const min = Math.min(...pairs.map((x) => x.gap));
+    const winners = pairs.filter((p) => Math.abs(p.gap - min) < 1e-9);
+    return `$${ordered.map((r) => r.name).join("<")}$이고 차가 가장 작은 짝은 ${winners.map((o) => o.pair).join(", ")}`;
+  };
+  for (const c of nearestGap.cases) {
+    const terms = formulas(c.content).map((f) =>
+      [...f.matchAll(/([+-]?)\\sqrt\{(\d+)\}/g)].map(([, op, n]) =>
+        op === "-" ? -Number(n) : Number(n),
+      ),
+    );
+    expect(c.parameters).toEqual({ terms });
+    expect(orderOf(terms)).toBe(c.answer);
+    for (const [i, row] of terms.entries())
+      for (const j of row.keys()) {
+        const reduced = terms.map((r, index) =>
+          index === i ? r.filter((_, k) => k !== j) : r,
+        );
+        expect(orderOf(reduced), c.content).not.toBe(c.answer);
+      }
+    expect(() => nearestGap.solve(c.content.replace("a=", "c="))).toThrow();
+    expect(() => nearestGap.solve(c.content.replace("\\sqrt", "-"))).toThrow();
+    expect(() =>
+      nearestGap.solve(c.content.replace("차가 가장 작은", "차가 가장 큰")),
+    ).toThrow();
+  }
+  const text = nearestGap.cases[0].content;
+  expect(nearestGap.solve(text.replace("{12}", "{18}"))).toBe(
+    "$a<b<c$이고 차가 가장 작은 짝은 $(a,b)$",
+  );
+  expect(() => nearestGap.solve(text.replace("{12}", "{8}"))).toThrow();
+});
+
+it("rebuilds the two rectangles and tests fixed and nonfixed expressions at independent widths", () => {
+  for (const c of fixedArea.cases) {
+    const [firstWidth, , secondWidth, height] = formulas(c.content);
+    const width = (s: string) => {
+      const [a, r = 1] = numbers(s);
+      return [a, s.includes("+") ? r : -r];
+    };
+    const [a, first] = width(firstWidth),
+      [b, second] = width(secondWidth);
+    const [h] = numbers(height);
+    expect(c.parameters).toEqual({ a, b, c: h, first, second });
+    const [kSquared, total] = numbers(c.answer);
+    const k = Math.sqrt(kSquared);
+    const sign = c.answer.includes("u+v") ? 1 : -1;
+    const evaluate = (x: number, side: number, op: number) => {
+      const m =
+        Math.sqrt(a) + Math.sign(first) * Math.sqrt(Math.abs(first)) * x;
+      const n =
+        Math.sqrt(b) + Math.sign(second) * Math.sqrt(Math.abs(second)) * x;
+      expect(Math.min(m, n)).toBeGreaterThan(0);
+      return m * side + op * n * Math.sqrt(h);
+    };
+    for (const x of [-0.25, 0, 1 / 3, Math.sqrt(0.5), 1])
+      expect(evaluate(x, k, sign)).toBeCloseTo(total, 11);
+    expect(evaluate(0, k, -sign)).not.toBeCloseTo(evaluate(1, k, -sign), 9);
+    for (const alternative of [k / 2, k + 1]) {
+      expect(evaluate(0, alternative, sign)).not.toBeCloseTo(
+        evaluate(1, alternative, sign),
+        9,
+      );
+    }
+    // Omitting a starting width changes the fixed value. Omitting
+    // a slope, height or direction admits a different cancellation.
+    for (const alternate of [a + 1, a + 2])
+      expect(
+        k * Math.sqrt(alternate) + sign * Math.sqrt(b * h),
+      ).not.toBeCloseTo(total, 9);
+    expect(k * Math.sqrt(a) + sign * Math.sqrt((b + 1) * h)).not.toBeCloseTo(
+      total,
+      9,
+    );
+    for (const [d, e, r] of [
+      [first * 2, second, h],
+      [first, -second, h],
+      [first, second * 2, h],
+      [first, second, h + 1],
+    ]) {
+      const change =
+        Math.sign(d) * Math.sqrt(Math.abs(d)) * k +
+        sign * Math.sign(e) * Math.sqrt(Math.abs(e) * r);
+      expect(change).not.toBeCloseTo(0, 9);
+    }
+    expect(() =>
+      fixedArea.solve(c.content.replace("세로 길이는 고정하고 ", "")),
+    ).toThrow();
+    expect(() =>
+      fixedArea.solve(c.content.replace("$u-v$", "$v-u$")),
+    ).toThrow();
+  }
+  const text = fixedArea.cases[0].content;
+  expect(fixedArea.solve(text.replace("+x", "-x"))).toBe(
+    "$k=\\sqrt{6}$이고 $u+v=18$",
+  );
+  expect(fixedArea.solve(text.replace("{24}", "{54}"))).toBe(
+    "$k=\\sqrt{6}$이고 $u-v=12$",
+  );
 });
