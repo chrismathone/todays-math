@@ -57,7 +57,7 @@ type Conditions = {
   reasoningLevel: "" | "심화중" | "심화상";
   reasoningConcept: string;
   reasoningLesson: string;
-  omittedReasoning: string[];
+  omittedReasoning: string[] | null;
   profileId: string;
   schoolName: string;
   familyIds: string[];
@@ -85,7 +85,7 @@ export function ExamPracticeWorkspace({
     reasoningLevel: "",
     reasoningConcept: "",
     reasoningLesson: initialScope ? "selected" : "",
-    omittedReasoning: [],
+    omittedReasoning: null,
     profileId: "",
     schoolName: "",
     familyIds: [],
@@ -196,8 +196,21 @@ export function ExamPracticeWorkspace({
       !conditions.reasoningConcept ||
       item.concepts?.some((c) => c.id === conditions.reasoningConcept),
   );
+  // A growing catalog should stay usable before any checkbox has been
+  // touched. Once a teacher edits the list, keep that exact selection.
+  const automatic =
+    conditions.omittedReasoning === null && reasoningRows.length > 30
+      ? chooseReasoningSet(reasoningRows, 10)
+      : null;
+  const omittedReasoning =
+    conditions.omittedReasoning ??
+    (automatic
+      ? reasoningRows
+          .filter((item) => !automatic.has(item.id))
+          .map((item) => item.id)
+      : []);
   const reasoningIds = reasoningRows
-    .filter((item) => !conditions.omittedReasoning.includes(item.id))
+    .filter((item) => !omittedReasoning.includes(item.id))
     .map((item) => item.id);
   const validCount = reasoning
     ? reasoningIds.length > 0 && reasoningIds.length <= 30
@@ -244,7 +257,7 @@ export function ExamPracticeWorkspace({
       profileId: "",
       familyIds: [],
       requirementIds: null,
-      omittedReasoning: [],
+      omittedReasoning: null,
       reasoningConcept: "",
       reasoningLesson: course === initialScope?.course ? "selected" : "",
     });
@@ -758,7 +771,7 @@ export function ExamPracticeWorkspace({
                       change({
                         reasoningLesson: event.target.value,
                         reasoningConcept: "",
-                        omittedReasoning: [],
+                        omittedReasoning: null,
                       })
                     }
                   >
@@ -818,7 +831,7 @@ export function ExamPracticeWorkspace({
                     onChange={(event) =>
                       change({
                         reasoningConcept: event.target.value,
-                        omittedReasoning: [],
+                        omittedReasoning: null,
                       })
                     }
                   >
@@ -857,7 +870,7 @@ export function ExamPracticeWorkspace({
                   value={conditions.reasoningLevel}
                   onChange={(event) =>
                     change({
-                      omittedReasoning: [],
+                      omittedReasoning: null,
                       reasoningLevel: event.target
                         .value as Conditions["reasoningLevel"],
                     })
@@ -880,7 +893,7 @@ export function ExamPracticeWorkspace({
                       role="group"
                       aria-label="심화 서술형 빠른 선택"
                     >
-                      {[5, 10]
+                      {(reasoningRows.length > 30 ? [5, 10, 30] : [5, 10])
                         .filter((n) => n <= reasoningRows.length)
                         .map((n) => (
                           <button
@@ -904,10 +917,13 @@ export function ExamPracticeWorkspace({
                       </button>
                     </div>
                   )}
-                  {reasoningIds.length > 30 && (
-                    <p className={s.notice} role="status">
-                      한 번에 30문항까지 만들 수 있습니다. 개념이나 풀이 유형을
-                      골라 주세요.
+                  {reasoningRows.length > 30 && (
+                    <p className={s.muted} role="status">
+                      {automatic
+                        ? `${reasoningRows.length}유형 중 차시와 난이도를 고려해 10유형을 골랐습니다. 한 번에 30유형까지 선택할 수 있습니다.`
+                        : reasoningIds.length === 30
+                          ? "30유형을 선택했습니다. 다른 유형을 추가하려면 먼저 하나를 해제하세요."
+                          : `전체 ${reasoningRows.length}유형 중 30유형까지 선택할 수 있습니다.`}
                     </p>
                   )}
                   <ul className={s.list} aria-label="심화 서술형 유형">
@@ -917,13 +933,17 @@ export function ExamPracticeWorkspace({
                           <input
                             type="checkbox"
                             checked={reasoningIds.includes(family.id)}
+                            disabled={
+                              reasoningIds.length >= 30 &&
+                              !reasoningIds.includes(family.id)
+                            }
                             onChange={(event) =>
                               change({
                                 omittedReasoning: event.target.checked
-                                  ? conditions.omittedReasoning.filter(
+                                  ? omittedReasoning.filter(
                                       (id) => id !== family.id,
                                     )
-                                  : [...conditions.omittedReasoning, family.id],
+                                  : [...omittedReasoning, family.id],
                               })
                             }
                           />

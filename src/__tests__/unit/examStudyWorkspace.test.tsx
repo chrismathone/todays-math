@@ -129,6 +129,55 @@ describe("exam study generation, review and common output", () => {
     await user.selectOptions(screen.getByLabelText("교재 차시"), "");
     expect(screen.getByText("3유형 선택 · 서술형 3문항")).toBeVisible();
   });
+  it("31유형부터는 10유형으로 시작하고 수동으로 고른 구성을 지킨다", async () => {
+    const rows = Array.from({ length: 35 }, (_, i) => ({
+      ...studyCatalog.families[0],
+      id: "wide-" + i,
+      practiceGroup: "reasoning",
+      title: "풀이 전략 " + i,
+      unitSections: ["차시 " + (i % 12)],
+      difficulties: [i % 2 ? "심화중" : "심화상"],
+      formats: ["서술형"],
+      fulfills: [],
+    }));
+    fetcher.mockImplementationOnce(async () =>
+      json({
+        data: {
+          ...studyCatalog,
+          families: [...studyCatalog.families, ...rows],
+        },
+      }),
+    );
+    const user = await open();
+    await user.click(screen.getByRole("button", { name: "심화 서술형" }));
+    const checked = () =>
+      screen.queryAllByRole("checkbox", { name: /풀이 전략/, checked: true });
+    const unchecked = () =>
+      screen.queryAllByRole("checkbox", { name: /풀이 전략/, checked: false });
+    expect(checked()).toHaveLength(10);
+    const create = screen.getByRole("button", { name: "연습 문제 만들기" });
+    expect(create).toBeEnabled();
+    const extra = unchecked()[0];
+    await user.click(extra);
+    expect(checked()).toHaveLength(11);
+    expect(extra).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "30문항 골고루" }));
+    expect(checked()).toHaveLength(30);
+    const next = unchecked()[0];
+    expect(next).toBeDisabled();
+    await user.click(checked()[1]);
+    expect(next).toBeEnabled();
+    await user.click(next);
+    expect(checked()).toHaveLength(30);
+    await user.click(screen.getByRole("button", { name: "선택 해제" }));
+    expect(create).toBeDisabled();
+    expect(checked()).toHaveLength(0);
+    await user.selectOptions(screen.getByLabelText("난이도"), "심화중");
+    expect(checked()).toHaveLength(17);
+    await user.selectOptions(screen.getByLabelText("난이도"), "");
+    expect(checked()).toHaveLength(10);
+    expect(create).toBeEnabled();
+  });
   it("keeps written reasoning scoped to visible families, one per strategy, without changing ordinary selection", async () => {
     const reasoning = (["심화중", "심화상"] as const).map((level, i) => ({
       ...studyCatalog.families[0],

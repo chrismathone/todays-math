@@ -549,42 +549,49 @@ async function main() {
     await server.listen();
     const origin = `http://127.0.0.1:${(server.httpServer!.address() as { port: number }).port}`;
     browser = await chromium.launch({ headless: true });
-    const page = await browser.newPage({
-      viewport: { width: 1440, height: 1190 },
-    });
-    page.setDefaultTimeout(35_000);
-    page.on("pageerror", (err) => {
-      errors.push(err.message);
-      console.error(err.message);
-    });
-    page.on("console", (m) => {
-      if (m.type() === "error") console.error(m.text().slice(0, 260));
-    });
     const generated: ExamStudyItem[][] = [];
-    await page.route("**/*", async (route) => {
-      const request = route.request();
-      const url = new URL(request.url());
-      if (url.origin !== origin) return route.abort();
-      if (url.pathname !== "/api/exam/practice") return route.continue();
-      if (request.method() === "GET") {
-        const course = url.searchParams.get("course");
-        return route.fulfill({
-          json: {
-            data: {
-              ...catalog,
-              families: catalog.families.filter((f) => f.course === course),
-              profiles: catalog.profiles.filter((p) => p.course === course),
-            },
-          },
-        });
-      }
-      const result = await generateExamStudy(request.postDataJSON(), {
-        prepare,
+    const openPage = async () => {
+      const page = await browser!.newPage({
+        viewport: { width: 1440, height: 1190 },
       });
-      generated.push(result.questions);
-      return route.fulfill({ json: { data: result } });
-    });
-    await page.goto(origin);
+      page.setDefaultTimeout(35_000);
+      page.on("pageerror", (err) => {
+        errors.push(err.message);
+        console.error(err.message);
+      });
+      page.on("console", (m) => {
+        if (m.type() === "error") console.error(m.text().slice(0, 260));
+      });
+      await page.route("**/*", async (route) => {
+        const request = route.request();
+        const url = new URL(request.url());
+        if (url.origin !== origin) return route.abort();
+        if (url.pathname !== "/api/exam/practice") return route.continue();
+        if (request.method() === "GET") {
+          const course = url.searchParams.get("course");
+          return route.fulfill({
+            json: {
+              data: {
+                ...catalog,
+                families: catalog.families.filter((f) => f.course === course),
+                profiles: catalog.profiles.filter((p) => p.course === course),
+              },
+            },
+          });
+        }
+        const result = await generateExamStudy(request.postDataJSON(), {
+          prepare,
+        });
+        generated.push(result.questions);
+        return route.fulfill({ json: { data: result } });
+      });
+      await page.goto(origin);
+      await page.waitForFunction(
+        () => typeof window.reasoningReference === "function",
+      );
+      return page;
+    };
+    let page = await openPage();
     await page
       .getByRole("button", { name: "심화 서술형", exact: true })
       .click();
@@ -624,6 +631,17 @@ async function main() {
         ).length,
       );
       await labels.selectOption("");
+      const expected = Math.min(30, group.length);
+      if (group.length > 30) {
+        assert.equal(
+          await choices.evaluateAll(
+            (nodes) =>
+              nodes.filter((n) => (n as HTMLInputElement).checked).length,
+          ),
+          10,
+        );
+        assert.ok(await create.isEnabled());
+      }
       if (group.length >= 10) {
         await page
           .getByRole("button", { name: "10문항 골고루", exact: true })
@@ -636,17 +654,20 @@ async function main() {
           10,
         );
         await page
-          .getByRole("button", { name: "전체 선택", exact: true })
+          .getByRole("button", {
+            name: group.length > 30 ? "30문항 골고루" : "전체 선택",
+            exact: true,
+          })
           .click();
       }
       await create.click();
       const result = page.getByRole("heading", {
-        name: `만든 연습 ${group.length}문항`,
+        name: `만든 연습 ${expected}문항`,
         exact: true,
       });
       await result.waitFor();
       const first = generated.at(-1)!;
-      assert.equal(first.length, group.length);
+      assert.equal(first.length, expected);
       assert.equal(await page.locator("details[open]").count(), 0);
       for (const toggle of await page
         .getByText("정답·풀이 보기", { exact: true })
@@ -696,21 +717,22 @@ async function main() {
         .locator('[aria-labelledby="study-result-title"][aria-busy="false"]')
         .waitFor();
       const next = generated.at(-1)!;
-      assert.equal(next.length, group.length);
+      assert.equal(next.length, expected);
       assert.ok(
         next.every((q) => !first.some((p) => p.logicalKey === q.logicalKey)),
       );
-      console.log("Workspace", course, group.length);
+      console.log("Workspace", course, expected, "of", group.length);
     }
 
     // Use the same locally served paper font as Next, with no external assets.
-    await page.addStyleTag({
-      content: `
+    const addPaperFonts = () =>
+      page.addStyleTag({
+        content: `
       @font-face{font-family:"Paper Noto";src:url(/fonts/NotoSerifKR-subset.woff2);font-weight:100 900}
       @font-face{font-family:Pretendard;src:url(/fonts/PretendardVariable.woff2);font-weight:45 920}
       :root{--font-noto-serif-kr:"Paper Noto";--font-pretendard:Pretendard}
     `,
-    });
+      });
     const templates = [
       "workbook",
       "jeongtong",
@@ -720,6 +742,11 @@ async function main() {
       "pyeongga",
     ] as const;
     for (const course of targets) {
+      // Dispose of the previous print document and all of its KaTeX DOM.
+      // A single renderer retaining seven complete runs can cause swapping.
+      await page.close();
+      page = await openPage();
+      await addPaperFonts();
       const questions = await largest(course);
       const reference = await page.evaluate(
         (json) => window.reasoningReference(JSON.parse(json)),
