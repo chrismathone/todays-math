@@ -18,8 +18,19 @@ const terms: Record<string, string> = {
   "m1-01-03-c3": "최대공약수의 성질",
   "m1-01-04-c3": "최소공배수의 성질",
   "m1-01-04-c5": "소인수분해로 최소공배수 구하기",
+  "m1-02-02-c4": "절댓값이 같은 두 수",
+  "m1-02-02-c5": "수의 대소 관계",
+  "m1-03-04-c4": "해(근)",
+  "m1-03-04-c7": "$ax+b=cx+d$가 항등식이 될 조건",
 };
-const shared = ["m1-01-01-c1", "m1-01-02-c6", "m1-01-03-c3", "m1-01-04-c5"];
+const shared = [
+  "m1-01-01-c1",
+  "m1-01-02-c6",
+  "m1-01-03-c3",
+  "m1-01-04-c5",
+  "m1-02-02-c4",
+  "m1-03-04-c4",
+];
 
 function family(name: string) {
   const value = m1ReachFamilies.find(
@@ -428,7 +439,354 @@ describe("공배수와 최소공배수", () => {
   });
 });
 
+function withNumbers(content: string, values: number[]) {
+  let cursor = 0;
+  const result = content.replace(/-?\d+/g, () => String(values[cursor++]));
+  expect(cursor).toBe(values.length);
+  return result;
+}
+
+function selections(start: number, end: number, count: number) {
+  const masks: number[] = [];
+  function collect(from: number, left: number, mask: number) {
+    if (!left) {
+      masks.push(mask);
+      return;
+    }
+    for (let n = from; n <= end - left + 1; n++)
+      collect(n + 1, left - 1, mask | (1 << n));
+  }
+  collect(start, count, 0);
+  return masks;
+}
+
+describe("수의 대소관계", () => {
+  it("부호를 모두 복원하고 각 순위의 반례, 중복을 허용한 반례와 실제 배열을 대조한다", () => {
+    const pages = family("rank-neighbours").cases;
+    const patterns = new Set<string>();
+    for (const row of pages) {
+      const values = numbers(row.content);
+      const magnitudes = values.slice(0, -2);
+      const [rank, pivot] = values.slice(-2);
+      expect(row.parameters).toEqual({ magnitudes, pivot, rank });
+      patterns.add(
+        magnitudes
+          .map((n, i, ns) =>
+            n === 0
+              ? "0"
+              : n === Math.abs(pivot)
+                ? "p"
+                : ns.indexOf(n) === ns.lastIndexOf(n)
+                  ? "s"
+                  : "d",
+          )
+          .join(""),
+      );
+      let lists: number[][] = [[]];
+      for (const n of magnitudes)
+        lists = lists.flatMap((xs) =>
+          n
+            ? [
+                [...xs, n],
+                [-n, ...xs],
+              ]
+            : [[...xs, 0]],
+        );
+      const actual = new Set<string>(),
+        unranked = new Set<string>(),
+        repeated = new Set<string>();
+      for (const xs of lists) {
+        const distinct = new Set(xs).size === xs.length;
+        if (distinct) {
+          const i = xs.indexOf(pivot);
+          if (i > 0 && i < xs.length - 1)
+            unranked.add([xs[i - 1], xs[i + 1]].join(","));
+        }
+        if (xs[rank - 1] === pivot)
+          (distinct ? actual : repeated).add(
+            [xs[rank - 2], xs[rank]].join(","),
+          );
+      }
+      const answers = groups(row.answer);
+      expect(answers.map((pair) => pair.join(",")).sort()).toEqual(
+        [...actual].sort(),
+      );
+      expect([...repeated].some((key) => !actual.has(key))).toBe(true);
+      const trap = numbers(row.methods[1].error).at(-1);
+      const side = pivot < 0 ? 0 : 1;
+      expect([...unranked].some((key) => numbers(key)[side] === trap)).toBe(
+        true,
+      );
+      expect(answers.some((pair) => pair[side] === trap)).toBe(false);
+      const examples = row.steps.filter((s) =>
+        s.includes("이고 바로 앞과 뒤는"),
+      );
+      expect(examples.map((s) => groups(s)[0])).toEqual(answers);
+      for (const s of examples) {
+        const xs = numbers(s.split("$에서")[0]);
+        expect(xs.map(Math.abs).sort((x, y) => x - y)).toEqual(magnitudes);
+        expect(xs.every((n, i) => i === 0 || n > xs[i - 1])).toBe(true);
+        expect(xs[rank - 1]).toBe(pivot);
+        expect([xs[rank - 2], xs[rank]]).toEqual(groups(s)[0]);
+      }
+    }
+    expect(patterns.size).toBe(pages.length);
+  });
+
+  it("두 구간의 부분집합을 독립적으로 전수 조합해 보장되는 표시 수, 최적 간격, 모든 첫 표시를 확인한다", () => {
+    const f = family("marked-distances");
+    const patterns = new Set<string>();
+    for (const row of f.cases) {
+      const values = numbers(row.content);
+      const [a, b, negative, c, d, positive] = values;
+      expect(row.parameters).toEqual({ a, b, negative, c, d, positive });
+      const left = selections(-b, -a, negative);
+      const right = selections(c, d, positive);
+      const intersections = new Set<number>();
+      for (const l of left) for (const r of right) intersections.add(l & r);
+      let minimum = Infinity,
+        best = 0;
+      const starts = new Set<number>();
+      const positions = naturals(Math.max(-a, d));
+      for (const mask of intersections) {
+        const marks = positions.filter((n) => (mask & (1 << n)) !== 0);
+        minimum = Math.min(minimum, marks.length);
+        const gap = Math.min(...marks.slice(1).map((n, i) => n - marks[i]));
+        if (gap > best) {
+          best = gap;
+          starts.clear();
+        }
+        if (gap === best) starts.add(marks[0]);
+      }
+      expect(minimum).toBeGreaterThanOrEqual(2);
+      patterns.add([minimum, best, starts.size].join(","));
+      const ordered = [...starts].sort((x, y) => x - y);
+      expect(numbers(row.answer)).toEqual([best, ...ordered]);
+      const examples = row.steps.filter(
+        (s) => s.includes("부터") && s.includes("씩 띄우면 표시된 수는"),
+      );
+      expect(examples.map((s) => numbers(s)[0])).toEqual(ordered);
+      for (const [i, s] of examples.entries()) {
+        const [header, neg, pos] = s.split(/음수 |양수 /).map(numbers);
+        const ns = neg.slice(1),
+          ps = pos.slice(1, -1);
+        expect(new Set(ns).size).toBe(negative);
+        expect(new Set(ps).size).toBe(positive);
+        expect(ns.length).toBe(negative);
+        expect(ps.length).toBe(positive);
+        expect(ns.every((n) => n >= a && n <= b)).toBe(true);
+        expect(ps.every((n) => n >= c && n <= d)).toBe(true);
+        const marks = ps.filter((n) => ns.includes(-n));
+        expect(marks).toEqual(header.slice(2));
+        expect(marks.length).toBe(minimum);
+        expect(marks[0]).toBe(ordered[i]);
+        expect(marks.slice(1).every((n, j) => n - marks[j] === best)).toBe(
+          true,
+        );
+      }
+      // Allow either sign only once. Two marks can no longer be guaranteed.
+      for (const index of [2, 5])
+        expect(() =>
+          f.solve(
+            withNumbers(
+              row.content,
+              values.map((n, i) => (i === index ? 1 : n)),
+            ),
+          ),
+        ).toThrow();
+      // Relax either inner endpoint, or require one fewer of either sign.
+      // This changes the extremum/first marks or invalidates the guarantee.
+      for (const [index, value] of [
+        [1, -1],
+        [3, 1],
+        [2, negative - 1],
+        [5, positive - 1],
+      ]) {
+        const content = withNumbers(
+          row.content,
+          values.map((n, i) => (i === index ? value : n)),
+        );
+        let answer;
+        try {
+          answer = f.solve(content);
+        } catch (e) {
+          expect((e as Error).message).toMatch(/두 표시/);
+        }
+        expect(answer).not.toEqual(row.answer);
+      }
+    }
+    expect(patterns.size).toBe(f.cases.length);
+  });
+});
+
+describe("방정식과 그 해", () => {
+  it("한 변의 값이 같은 식을 묶어 계수의 순서, 해의 부호, 서로 다른 네 수 조건을 각각 분리한다", () => {
+    const pages = family("coefficient-pairs").cases;
+    const signatures = new Set<string>();
+    for (const row of pages) {
+      const printed = numbers(row.content);
+      const values = printed.slice(0, 6);
+      const root = printed[6];
+      expect(row.parameters).toEqual({ values, root });
+      const bins = new Map<number, number[][]>();
+      for (const m of values)
+        for (const n of values) {
+          const atRoot = m * root + n;
+          const bin = bins.get(atRoot) ?? [];
+          bin.push([m, n]);
+          bins.set(atRoot, bin);
+        }
+      const valid: number[][] = [],
+        reused: number[][] = [];
+      for (const bin of bins.values())
+        for (const [a, b] of bin)
+          for (const [c, d] of bin) {
+            if (a <= c) continue;
+            const candidate = [a, b, c, d];
+            (new Set(candidate).size === 4 ? valid : reused).push(candidate);
+          }
+      const tuples = groups(row.answer);
+      expect([...valid].sort()).toEqual([...tuples].sort());
+      expect(new Set(valid.flat())).toEqual(new Set(values));
+      signatures.add(
+        JSON.stringify(tuples.map((vs) => vs.map((n) => values.indexOf(n)))),
+      );
+      expect(reused).toContainEqual(groups(row.methods[1].error)[0]);
+      for (const [a, b, c, d] of valid) {
+        expect(c * root + d).toBe(a * root + b);
+        expect(valid).not.toContainEqual([c, d, a, b]);
+        expect(a * -root + d).toBe(c * -root + b);
+        expect(valid).not.toContainEqual([a, d, c, b]);
+        expect(
+          row.steps.some((s) =>
+            s.startsWith(`$(${a},${b},${c},${d})$에서 좌변은`),
+          ),
+        ).toBe(true);
+      }
+    }
+    expect(signatures.size).toBe(pages.length);
+  });
+
+  it("처음 등식의 모든 짝에서 바꾼 식을 분류하고 항등식과 불가능한 해를 구분한다", () => {
+    const f = family("exchanged-equation");
+    const patterns = new Set<string>();
+    const kinds = new Set<string>();
+    for (const row of f.cases) {
+      const [coefficient, constant, initial, k, d] = numbers(row.content);
+      expect(row.parameters).toEqual({ coefficient, initial, constant });
+      expect([k, d]).toEqual([coefficient, constant]);
+      const firstValue = k * initial + d;
+      const expected: number[][] = [],
+        pairs: number[][] = [];
+      const outcomes: string[] = [];
+      for (let a = 1; a <= firstValue; a++) {
+        const b = firstValue / a - initial;
+        if (!Number.isInteger(b)) continue;
+        pairs.push([a, b]);
+        const term = d - a * b;
+        if (b === k) {
+          outcomes.push(term === 0 ? "항등식" : "해 없음");
+          continue;
+        }
+        const x = term / (b - k);
+        if (x <= 0) outcomes.push(x < 0 ? "음수" : "영");
+        else if (!Number.isInteger(x)) outcomes.push("양의 분수");
+        else {
+          outcomes.push("자연수");
+          expected.push([a, b, x]);
+          expect(a * (initial + b)).toBe(k * initial + d);
+          expect(b * (x + a)).toBe(k * x + d);
+          expect(b * (x + 1 + a)).not.toBe(k * (x + 1) + d);
+        }
+      }
+      expect(groups(row.answer)).toEqual(expected);
+      const trials = row.steps.filter((s) => s.includes("이면 바꾼 등식은"));
+      expect(trials.map((s) => groups(s)[0])).toEqual(pairs);
+      expect(
+        row.steps
+          .filter((s) => s.includes("에서 처음 등식의 좌변은"))
+          .map((s) => groups(s)[0]),
+      ).toEqual(expected);
+      expect(outcomes).toContain("양의 분수");
+      expect(outcomes.some((s) => s === "항등식" || s === "해 없음")).toBe(
+        true,
+      );
+      expect(trials.some((s) => s.includes("항등식"))).toBe(
+        outcomes.includes("항등식"),
+      );
+      patterns.add(outcomes.join(","));
+      for (const kind of outcomes) kinds.add(kind);
+      // This swapped equation has a natural root but fails the first equality.
+      const a = 1,
+        b = k + 1,
+        x = d - b;
+      expect(x).toBeGreaterThan(0);
+      expect(b * (x + a)).toBe(k * x + d);
+      expect(a * (initial + b)).not.toBe(k * initial + d);
+      for (const [u, v] of [
+        [k + 1, d],
+        [k, d + 1],
+      ]) {
+        const text = withNumbers(row.content, [k, d, initial, u, v]);
+        expect(() => f.solve(text)).toThrow();
+      }
+    }
+    expect(patterns.size).toBe(f.cases.length);
+    expect(kinds).toEqual(
+      new Set(["항등식", "해 없음", "음수", "영", "양의 분수", "자연수"]),
+    );
+  });
+});
+
 describe("사례표 밖의 지면과 불가능한 조건", () => {
+  it("수의 대소관계에서 원래 사례와 길이나 범위가 다른 지면을 읽고 불가능한 순위와 표시를 거절한다", () => {
+    const neighbours = family("rank-neighbours");
+    const text = neighbours.cases[0].content
+      .replace("1,3,6,7,9,11,11", "1,2,3,4,4")
+      .replace("$5$번째 수가 $3$", "$2$번째 수가 $-2$");
+    expect(neighbours.solve(text)).toBe("$(-4,-1)$, $(-4,1)$");
+    for (const value of ["1,1,1,2,2", "1,2,4,3,4", "0,0,2,3,4"])
+      expect(() =>
+        neighbours.solve(text.replace("1,2,3,4,4", value)),
+      ).toThrow();
+    const marks = family("marked-distances");
+    const choice = withNumbers(marks.cases[0].content, [-6, -1, 5, 1, 6, 5]);
+    expect(marks.solve(choice)).toBe(
+      "차의 최댓값 $1$, 가장 작은 표시 $1$, $2$, $3$",
+    );
+    for (const values of [
+      [-6, -1, 2, 1, 6, 3],
+      [-6, -1, 3, 1, 6, 4],
+      [-6, -1, 7, 1, 6, 5],
+      [-6, -1, 6, 7, 12, 6],
+    ]) {
+      const bad = withNumbers(choice, values);
+      expect(() => marks.solve(bad)).toThrow();
+    }
+  });
+  it("새 계수와 상수로 식을 만들고 가능한 해가 없는 등식도 구별한다", () => {
+    const co = family("coefficient-pairs");
+    const example = withNumbers(co.cases[0].content, [1, 2, 3, 4, 5, 6, 4]);
+    expect(co.solve(example)).toBe(
+      "$(3,1,2,5)$, $(4,1,3,5)$, $(4,2,3,6)$, $(5,2,4,6)$",
+    );
+    expect(() => co.solve(example.replace("$x=4$", "$x=99$"))).toThrow();
+    expect(() => co.solve(example.replace("5,6", "5,5"))).toThrow();
+    const swap = family("exchanged-equation");
+    const both = withNumbers(swap.cases[0].content, [5, 25, -2, 5, 25]).replace(
+      "-2$을",
+      "-2$를",
+    );
+    expect(swap.solve(both)).toBe("$(3,7,2)$, $(15,3,10)$");
+    for (const values of [
+      [5, 9, -2, 5, 9],
+      [5, 11, -2, 5, 11],
+      [5, 25, -2, 6, 25],
+    ]) {
+      const bad = withNumbers(both, values);
+      expect(() => swap.solve(bad)).toThrow();
+    }
+  });
   it("공약수와 공배수 유형에서도 기존 사례가 아닌 발문을 독립적으로 읽는다", () => {
     const first = family("hidden-greatest");
     const rank = first.cases[0].content

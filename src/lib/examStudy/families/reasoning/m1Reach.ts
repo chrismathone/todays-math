@@ -7,6 +7,10 @@ import { hiddenGreatest } from "./m1Reach/hiddenGreatest";
 import { commonChoices } from "./m1Reach/commonChoices";
 import { sameMultiples } from "./m1Reach/sameMultiples";
 import { matchingTests } from "./m1Reach/matchingTests";
+import { rankNeighbours } from "./m1Reach/rankNeighbours";
+import { markedDistances } from "./m1Reach/markedDistances";
+import { coefficientPairs } from "./m1Reach/coefficientPairs";
+import { exchangedEquation } from "./m1Reach/exchangedEquation";
 
 export const m1ReachFamilies: readonly ReasoningFamily[] = [
   primeSums,
@@ -17,6 +21,10 @@ export const m1ReachFamilies: readonly ReasoningFamily[] = [
   commonChoices,
   sameMultiples,
   matchingTests,
+  rankNeighbours,
+  markedDistances,
+  coefficientPairs,
+  exchangedEquation,
 ];
 
 export const m1ReachAnchors: Readonly<Record<string, readonly string[]>> = {
@@ -28,4 +36,8 @@ export const m1ReachAnchors: Readonly<Record<string, readonly string[]>> = {
   [commonChoices.id]: ["m1-01-03-c3"],
   [sameMultiples.id]: ["m1-01-04-c3", "m1-01-04-c5"],
   [matchingTests.id]: ["m1-01-04-c3", "m1-01-04-c5"],
+  [rankNeighbours.id]: ["m1-02-02-c4", "m1-02-02-c5"],
+  [markedDistances.id]: ["m1-02-02-c4", "m1-02-02-c5"],
+  [coefficientPairs.id]: ["m1-03-04-c4"],
+  [exchangedEquation.id]: ["m1-03-04-c4", "m1-03-04-c7"],
 };
