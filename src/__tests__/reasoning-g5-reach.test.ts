@@ -1,12 +1,4 @@
 import { readFileSync } from "node:fs";
-import { flags } from "@/lib/examStudy/families/reasoning/g5Reach/flags";
-import { matches } from "@/lib/examStudy/families/reasoning/g5Reach/matches";
-import { sums } from "@/lib/examStudy/families/reasoning/g5Reach/sums";
-import { notes } from "@/lib/examStudy/families/reasoning/g5Reach/notes";
-import { window } from "@/lib/examStudy/families/reasoning/g5Reach/window";
-import { diagonals } from "@/lib/examStudy/families/reasoning/g5Reach/diagonals";
-import { lockers } from "@/lib/examStudy/families/reasoning/g5Reach/lockers";
-import { switches } from "@/lib/examStudy/families/reasoning/g5Reach/switches";
 import { describe, expect, it } from "vitest";
 import { bareNumbers, josaFaults } from "@/lib/elementary/rules";
 import { scalar, sub } from "@/lib/examStudy/reinforcementMath";
@@ -16,6 +8,14 @@ import {
   g5ReachFamilies,
 } from "@/lib/examStudy/families/reasoning/g5Reach";
 import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
+import { lockers } from "@/lib/examStudy/families/reasoning/g5Reach/lockers";
+import { switches } from "@/lib/examStudy/families/reasoning/g5Reach/switches";
+import { sums } from "@/lib/examStudy/families/reasoning/g5Reach/sums";
+import { notes } from "@/lib/examStudy/families/reasoning/g5Reach/notes";
+import { matches } from "@/lib/examStudy/families/reasoning/g5Reach/matches";
+import { flags } from "@/lib/examStudy/families/reasoning/g5Reach/flags";
+import { window } from "@/lib/examStudy/families/reasoning/g5Reach/window";
+import { diagonals } from "@/lib/examStudy/families/reasoning/g5Reach/diagonals";
 import { admissions } from "@/lib/examStudy/families/reasoning/g5Reach/admissions";
 import { theatre } from "@/lib/examStudy/families/reasoning/g5Reach/theatre";
 import { pebbles } from "@/lib/examStudy/families/reasoning/g5Reach/pebbles";
@@ -33,10 +33,10 @@ const powerSet = (values: number[]) =>
     [[]],
   );
 const lessons = [
-  "e5-1-4-5",
-  "e5-1-4-3",
-  "e5-1-6-5",
   "e5-1-3-1",
+  "e5-1-4-3",
+  "e5-1-4-5",
+  "e5-1-6-5",
   "e5-2-1-3",
   "e5-2-6-3",
 ];
@@ -128,6 +128,11 @@ for (const f of g5ReachFamilies)
         ].join("\n");
         expect(bareNumbers(text)).toEqual([]);
         expect(josaFaults(text)).toEqual([]);
+        // The shared reader does not infer a final sound for a parenthesized answer.
+        expect(text).not.toMatch(
+          /\$\([^$\n]*,[^$\n]*\)\$(?:으로|로|을|를|이|가|은|는|와|과)(?![가-힣])/,
+        );
+        expect(q.steps.every((line) => line.endsWith("다."))).toBe(true);
         expect(text.replace(/\$[^$\n]+\$/g, "")).not.toMatch(/[a-zA-Z$]/);
         expect(text).not.toMatch(
           /undefined|NaN|Infinity|\$\$|방정식|연립|확률|조합식|미지수|음수|부등식|\\(?:sqrt|bmod)|최댓값|최솟값/,
@@ -209,42 +214,61 @@ for (const f of g5ReachFamilies)
   });
 
 it.each(admissions.cases)(
-  "배지 양 끝과 모둠·배지 수 및 연속 조건을 따로 바꾼다 %#",
+  "배지 양 끝과 어린이 수·어른의 순서·배지 수 및 연속 조건을 따로 바꾼다 %#",
   (q) => {
-    const [, a, b, size, badges] = ints(q.content);
+    const [a, b, children, adult, badges] = ints(q.content);
     const from = q.content.includes("초과") ? "초과" : "이상",
       to = q.content.includes("미만") ? "미만" : "이하";
-    expect(q.parameters).toEqual({ a, from, b, to, size, badges });
+    expect(q.parameters).toEqual({ a, from, b, to, children, adult, badges });
     const low = from === "초과" ? a + 1 : a,
       high = to === "미만" ? b - 1 : b;
-    const solutions = (l: number, h: number, n: number, k: number) =>
+    const solutions = (l: number, h: number, n: number, p: number, k: number) =>
       span(1, h).flatMap((first) => {
-        const last = first + n - 1;
-        const count = Math.max(0, Math.min(h, last) - Math.max(first, l) + 1);
+        const last = first + n;
+        const overlap = Math.max(0, Math.min(h, last) - Math.max(first, l) + 1);
+        const count =
+          overlap -
+          Number(first + p - 1 >= l && first + p - 1 <= h && p <= n + 1);
         return count === k ? [[first, last]] : [];
       });
-    const correct = solutions(low, high, size, badges);
+    const correct = solutions(low, high, children, adult, badges);
     expect(tuples(q.answer)).toEqual(correct);
+    const inside = correct.map(
+      ([s]) => s + adult - 1 >= low && s + adult - 1 <= high,
+    );
+    expect(new Set(inside)).toEqual(new Set([true, false]));
+    const introduces = (rows: number[][]) =>
+      rows.some(([s, t]) => !correct.some(([x, y]) => x === s && y === t));
     for (const other of [
-      solutions(low - 1, high, size, badges),
-      solutions(low, high + 1, size, badges),
-      solutions(low, high, size + 1, badges),
-      solutions(low, high, size, badges - 1),
+      solutions(low - 1, high, children, adult, badges),
+      solutions(low, high + 1, children, adult, badges),
+      solutions(low, high, children + 1, adult, badges),
+      solutions(low, high, children, adult, badges - 1),
+      solutions(low, high, children, children + 2, badges),
     ])
-      expect(
-        other.some(([s, t]) => !correct.some(([x, y]) => x === s && y === t)),
-      ).toBe(true);
-    const withHole =
-      badges === size
-        ? [...span(low, low + size - 2), high]
-        : [...span(1, size - badges), ...span(low, low + badges - 1)];
-    expect(withHole).toHaveLength(size);
-    expect(withHole.filter((n) => n >= low && n <= high)).toHaveLength(badges);
-    expect(withHole.at(-1)! - withHole[0]).toBeGreaterThanOrEqual(size);
-    expect(() => admissions.solve(q.content.replace("연이어 ", ""))).toThrow();
+      expect(introduces(other)).toBe(true);
+    const other = span(2, children).find((p) =>
+      introduces(solutions(low, high, children, p, badges)),
+    )!;
+    const prompt = q.content.replace(`$${adult}$번째`, `$${other}$번째`);
+    expect(tuples(admissions.solve(prompt))).toEqual(
+      solutions(low, high, children, other, badges),
+    );
+    expect(admissions.solve(prompt)).not.toBe(q.answer);
+    const [s, t] = correct[0];
+    const withHole = span(s, t);
+    if (s < low) withHole[0]--;
+    else withHole[children]++;
     expect(
-      admissions.solve(q.content.replace(`$${size}$명`, `$${size + 1}$명`)),
-    ).not.toBe(q.answer);
+      withHole.filter((v, i) => i + 1 !== adult && v >= low && v <= high),
+    ).toHaveLength(badges);
+    expect(withHole.at(-1)! - withHole[0]).toBeGreaterThan(children);
+    for (const bad of [
+      q.content.replace("연이어 ", ""),
+      q.content.replace("어린이에게만", "사람에게만"),
+      q.content.replace(`$${adult}$번째`, `$${children + 2}$번째`),
+    ])
+      expect(() => admissions.solve(bad)).toThrow();
   },
 );
 
@@ -549,7 +573,7 @@ it.each(displayData)(
       }
     }
     expect(() =>
-      switches.solve(q.content.replace("서로 다른 수로", "같은 수로")),
+      switches.solve(q.content.replace("결과도 서로 다르다", "결과는 같다")),
     ).toThrow();
     expect(() =>
       switches.solve(q.content.replace("두 번 연이어", "세 번 연이어")),
@@ -1159,3 +1183,124 @@ it.each(flagData)(
       expect(() => flags.solve(bad)).toThrow();
   },
 );
+
+const distinct = (keys: unknown[]) =>
+  expect(new Set(keys.map((k) => JSON.stringify(k))).size).toBe(keys.length);
+
+it("카드·쪽지·도형의 크기나 순서만 바꿔 그대로 풀리는 구성을 반복하지 않는다", () => {
+  // Ignore common scaling of all notes, even if the known fraction is changed.
+  distinct(
+    notes.cases.map((row) => {
+      const ns = ints(row.content)
+        .slice(2)
+        .sort((a, b) => a - b);
+      return ns.map((n) => simple(n, ns[0]));
+    }),
+  );
+  // Ignore the order of the cards. Compare how many times each pair's first gap
+  // would have to be taken, including direction and the impossible zero gap.
+  distinct(
+    sums.cases.map((row) => {
+      const [a, b, c, d, e, f, gap] = ints(row.content);
+      const cards = [
+        [a, b],
+        [c, d],
+        [e, f],
+      ];
+      return cards
+        .flatMap(([u, v], i) =>
+          cards.slice(i + 1).map(([w, t]) => {
+            const base = span(1, v * t).find(
+              (n) => n % v === 0 && n % t === 0,
+            )!;
+            const excess = u * (base / v) + w * (base / t) - base;
+            return excess
+              ? [Math.sign(excess), ...simple(Math.abs(excess), gap)]
+              : [0];
+          }),
+        )
+        .sort();
+    }),
+  );
+  // Moving the same length from one base to the other leaves the area unchanged.
+  distinct(
+    window.cases.map((row) => {
+      const [a, b, rest, d] = lengths(row.content);
+      return [simple(a + b, d), simple(rest, d * d)];
+    }),
+  );
+  // Rescaling both lengths and swapping the two observations must not
+  // give the same inverse problem, even with a different original sum.
+  distinct(
+    diagonals.cases.map((row) => {
+      const [, a, x, b, y] = lengths(row.content);
+      const measures = [
+        [a, x],
+        [b, y],
+      ].sort(([i], [j]) => i - j);
+      const unit = measures[0][0];
+      return [
+        row.branch,
+        measures.map(([k, g]) => [simple(k, unit), simple(g, unit * unit)]),
+      ];
+    }),
+  );
+  // Label changes and swapping the boxes preserve the count of safe partners
+  // for each card. Each exercise here even has its own list of such counts.
+  distinct(
+    draw.cases.map((row) => {
+      const lines = row.content.split("\n");
+      const left = ints(lines[1]),
+        right = ints(lines[2]);
+      const cap = ints(lines[3])[0] - Number(lines[3].includes("미만"));
+      const counts = (a: number[], b: number[]) =>
+        a.map((x) => b.filter((y) => Math.abs(x - y) <= cap).length).sort();
+      return [counts(left, right), counts(right, left)].sort();
+    }),
+  );
+});
+
+it("번호를 거꾸로 붙이거나 경계를 평행이동해도 다른 추론 자료가 남는다", () => {
+  distinct(
+    pebbles.cases.map((row) => {
+      const [, n, target, need] = ints(row.content);
+      const pairs = span(1, n).filter(
+        (i) => i < target - i && target - i <= n,
+      ).length;
+      return [n, pairs, need];
+    }),
+  );
+  distinct(
+    admissions.cases.map((row) => {
+      const [a, b, n, p, k] = ints(row.content);
+      const width =
+        b -
+        a +
+        1 -
+        Number(row.content.includes("초과")) -
+        Number(row.content.includes("미만"));
+      return [width, n, Math.min(p, n + 2 - p), k];
+    }),
+  );
+  distinct(
+    theatre.cases.map((row) => {
+      const [total, a, b] = ints(row.content);
+      const first = a + Number(row.content.includes("초과"));
+      const last = b - Number(row.content.includes("미만"));
+      const count = ints(row.answer)[0];
+      return [row.branch, last - first, count, total - count * first];
+    }),
+  );
+  distinct(
+    lockers.cases.map((row) => {
+      const [, first, left, , right] = ints(row.content);
+      const widths = span(Math.max(left, right), first).filter((w) => {
+        const offset = (first - 1) % w;
+        return Math.floor((first - 1) / w) % 2
+          ? w - offset === left
+          : offset + 1 === left;
+      });
+      return [row.branch, widths, tuples(row.answer).map(([w]) => w)];
+    }),
+  );
+});

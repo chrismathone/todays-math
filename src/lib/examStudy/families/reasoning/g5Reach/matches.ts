@@ -144,11 +144,11 @@ function play(blue: string[], white: string[], draws: string[]) {
   function wins(choices: string[], available: string[], branch: string) {
     const jump = left[choices.length];
     const ok = available.filter((x) => thousandths(x) < thousandths(jump));
-    const start = `${branch}청팀 기록이 $${jump}$인 선수는`;
+    const start = `${branch}청팀의 $${jump}$`;
     if (!ok.length) {
       const first = available[0];
       lines.push(
-        `${start} 남은 백팀 기록 중 가장 짧은 $${first}$와 비교해도 $${jump}${jump === first ? "=" : "<"}${first}$이므로 이길 수 없다. 이 경우는 제외한다.`,
+        `${start}를 남은 백팀의 가장 짧은 기록 $${first}$와 비교해도 $${jump}${jump === first ? "=" : "<"}${first}$이므로 이길 수 없다. 이 경우는 제외한다.`,
       );
       return;
     }
@@ -158,7 +158,7 @@ function play(blue: string[], white: string[], draws: string[]) {
       )
       .join(", ");
     lines.push(
-      `${start} ${comparisons}이므로 백팀의 ${print(ok)} 기록과만 짝을 이룰 수 있다.`,
+      `${start}를 남은 기록과 비교하면 ${comparisons}이다. 가능한 상대의 기록은 ${print(ok)}뿐이다.`,
     );
     for (const score of ok) {
       const picked = [...choices, score];
@@ -211,14 +211,14 @@ function make([fractions, white, ties]: Meet): ReasoningCase {
     content: `청팀과 백팀에서 한 명씩 짝을 지어 종이 개구리 멀리뛰기를 했다. 각자 한 경기씩 했고 더 멀리 뛴 쪽이 이겼다. 두 기록이 같으면 비겼다. 기록의 단위는 모두 $\\mathrm{m}$이다.\n\n청팀 기록은 ${printed}이다.\n백팀 기록은 ${print(white)}이다.\n\n청팀은 한 번도 지지 않았고 정확히 $${ties}$경기에서 비겼다. 청팀의 기록이 적힌 순서대로 상대의 기록을 나열하여 가능한 경우를 모두 쓰고 그 이유를 설명하시오.`,
     answer,
     steps: [
-      `분수와 소수로 적힌 기록을 바로 비교하려면 같은 자리의 숫자끼리 볼 수 있게 소수로 나타내면 된다. 분모와 분자에 같은 수를 곱하여 분모를 $10$, $100$, $1000$ 중 하나로 만든다.`,
+      `분수와 소수로 적힌 기록을 모두 소수로 나타내면 같은 자리의 숫자끼리 비교할 수 있다. 분모와 분자에 같은 수를 곱하여 분모를 $10$, $100$, $1000$ 중 하나로 만든다.`,
       `청팀의 네 기록은 적힌 순서대로 ${converted.map((r) => r.proof).join(", ")}이다. 소수의 자릿수가 다르면 끝에 $0$을 덧붙여 맞추어도 크기는 같다.`,
       `두 팀에서 크기가 같은 기록은 ${print(equal)}뿐이다. ${explanation} 청팀은 한 번도 지지 않았으므로 비긴 경기를 빼면 반드시 청팀 기록이 더 크다.`,
       "남은 청팀 선수 중 기록이 짧은 선수부터 상대를 정한다. 남은 백팀 기록을 모두 비교하되, 한 번 짝지은 상대는 다음 선수와 다시 짝지을 수 없다.",
       ...groups.flatMap((g) => g.lines),
       ...options.map(
         (row) =>
-          `상대가 ${order(row)}이면 처음 적힌 청팀 순서로 ${blue.map((x, i) => `$${x}${x === row[i] ? "=" : ">"}${row[i]}$`).join(", ")}이다. 양 팀 선수는 한 번씩만 나왔고 청팀은 $${ties}$경기를 비기고 $${4 - ties}$경기를 이겼다.`,
+          `상대의 기록이 ${order(row)}이면 처음 적힌 청팀 순서로 비교한 결과는 ${blue.map((x, i) => `$${x}${x === row[i] ? "=" : ">"}${row[i]}$`).join(", ")}이다. 각자 한 경기씩 했고 청팀은 $${ties}$경기에서 비기고 $${4 - ties}$경기에서 이겼다.`,
       ),
       `비긴 경기와 남은 경기의 상대를 빠짐없이 살폈으므로 답은 ${answer}이다.`,
     ],

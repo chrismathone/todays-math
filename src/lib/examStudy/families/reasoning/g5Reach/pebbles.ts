@@ -17,7 +17,7 @@ const hunts = [
   [14, 11, 4],
   [11, 14, 2],
   [13, 12, 3],
-  [14, 19, 4],
+  [14, 17, 4],
   [12, 11, 2],
   [14, 18, 3],
   [14, 14, 5],
@@ -50,8 +50,8 @@ function make([last, target, need]: number[]): ReasoningCase {
   const [x, y] = pairList.at(-1)!;
   const cliff =
     firstMate > 1
-      ? `${list(tail)} 중 가장 큰 번호에 $${last}$를 더해도 $${firstMate - 1}+${last}=${target - 1}$이므로 이 번호들은 짝이 없다. $${target}-${last}=${firstMate}$부터는 짝이 될 수 있다.`
-      : `가장 작은 번호가 $1$이므로 짝을 이룰 수 있는 가장 큰 번호는 $${target}-1=${lastMate}$이다. ${list(tail)} 중 가장 작은 번호도 $${lastMate + 1}+1=${target + 1}$이 되므로 이 번호들은 짝이 없다.`;
+      ? `${list(tail)} 중 가장 큰 번호에 $${last}$를 더해도 $${firstMate - 1}+${last}=${target - 1}$이므로 이 번호들은 짝이 없다. 그러므로 가장 작은 짝의 번호는 $${target}-${last}=${firstMate}$이다.`
+      : `가장 작은 번호가 $1$이므로 짝을 이룰 수 있는 가장 큰 번호는 $${target}-1=${lastMate}$이다. $${lastMate + 1}+1=${target + 1}$로 벌써 $${target}$을 넘으므로 ${list(tail)}에는 짝이 없다.`;
   return {
     parameters: { last, target, need },
     branch:
@@ -60,10 +60,10 @@ function make([last, target, need]: number[]): ReasoningCase {
     content: `주머니에 $1$번부터 $${last}$번까지 번호가 적힌 돌이 한 개씩 있다. 돌을 보지 않고 꺼내며 꺼낸 돌은 다시 넣지 않는다. 두 돌에 적힌 수의 합이 $${target}$이면 한 짝으로 친다.\n\n주머니 속의 어느 돌과도 짝을 이룰 수 없는 번호를 모두 쓰시오. 또 어떤 순서로 나오든 서로 다른 짝이 적어도 $${need}$쌍 생기는 것이 확실하려면 돌을 최소 몇 개 꺼내야 하는지 구하고 그 이유를 설명하시오.`,
     answer,
     steps: [
-      `한 돌의 짝은 $${target}$에서 그 돌의 번호를 빼면 정해진다. 번호마다 돌이 하나뿐이므로 서로 다른 두 짝에 같은 돌이 들어갈 수 없다. ${cliff}`,
+      `어떤 돌에 짝이 있다면 짝의 번호는 $${target}$에서 그 돌의 번호를 뺀 수이다. 번호마다 돌이 하나뿐이므로 서로 다른 두 짝에 같은 돌이 들어갈 수 없다. ${cliff}`,
       `작은 번호를 $${firstMate}$부터 하나씩 늘리면 짝의 번호는 $${lastMate}$부터 하나씩 줄어든다. ${pairList.map(([a, b]) => `$${target}-${a}=${b}$`).join(", ")}이므로 짝은 ${pairs(pairList)}이다.`,
       middle
-        ? `그다음은 $${target}-${x + 1}=${x + 1}$이다. $${x + 1}$번 돌은 한 개뿐이어서 자기 자신과 짝을 지을 수 없다. 그보다 큰 번호로 시작하면 이미 센 짝의 두 수만 뒤바뀐다.`
+        ? `그다음은 $${target}-${x + 1}=${x + 1}$이다. $${x + 1}$번 돌은 한 개뿐이어서 자기 자신과 짝을 지을 수 없다. 그보다 큰 번호 중 짝이 있는 수로 시작하면 이미 센 짝의 두 수만 뒤바뀐다.`
         : `마지막 두 번호는 $${y}-${x}=1$만큼 차이 난다. 다음에는 $${target}-${y}=${x}$가 되어 이미 센 짝이 거꾸로 나오므로 더 생기는 짝은 없다.`,
       `따라서 짝을 이룰 수 없는 번호는 ${list(alone)}이다. 짝을 하나도 완성하지 않으려면 이 돌 $${alone.length}$개와 $${pairList.length}$쌍에서 한 개씩만 꺼내어 많아야 $${alone.length}+${pairList.length}=${free}$개까지 꺼낼 수 있다.`,
       `어떻게 꺼내더라도 짝이 없는 돌과 각 짝에서 먼저 나온 돌을 합하면 $${free}$개 이하이다. 그 밖의 돌은 하나마다 서로 다른 짝을 한 쌍씩 완성한다. 그러므로 $${free}+${need}=${enough}$개를 꺼내면 적어도 $${need}$쌍이 반드시 생긴다.`,
@@ -72,9 +72,9 @@ function make([last, target, need]: number[]): ReasoningCase {
     ],
     methods: [
       mark(
-        `합이 $${target}$인 짝 ${pairs(pairList)}을 찾고 ${list(alone)}에는 짝이 없음을 보인다.`,
+        `합이 $${target}$인 짝이 ${pairs(pairList)}임을 밝히고 ${list(alone)}에는 짝이 없음을 보인다.`,
         `${tuple(pairList[0])}부터 짝을 찾아 적었지만 마지막 짝 뒤에 다른 짝이 없음을 설명하지 않았다.`,
-        `각 번호에서 $${target}$까지 모자란 수를 적고, 없는 번호 또는 자기 번호를 가리키는 돌을 제외한다.`,
+        `각 번호에 가장 작은 수 $1$부터 큰 수까지 더해 보며 합이 $${target}$이 될 때를 표시하고 같은 돌을 두 번 쓴 경우는 뺀다.`,
         middle
           ? `$${x + 1}$번 돌 한 개를 두 번 써서 한 짝으로 센다.`
           : `${tuple([y, x])}도 ${tuple([x, y])}도 각각 한 짝으로 센다.`,
