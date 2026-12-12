@@ -7,6 +7,10 @@ import { pottery } from "./g6Bridge/pottery";
 import { mosaic } from "./g6Bridge/mosaic";
 import { alignedStrips } from "./g6Bridge/alignedStrips";
 import { rotatingDiscs } from "./g6Bridge/rotatingDiscs";
+import { coupons } from "./g6Bridge/coupons";
+import { prisms } from "./g6Bridge/prisms";
+import { inkedNets } from "./g6Bridge/inkedNets";
+import { sand } from "./g6Bridge/sand";
 
 export const g6BridgeFamilies: readonly ReasoningFamily[] = [
   rosters,
@@ -17,6 +21,10 @@ export const g6BridgeFamilies: readonly ReasoningFamily[] = [
   mosaic,
   alignedStrips,
   rotatingDiscs,
+  coupons,
+  prisms,
+  inkedNets,
+  sand,
 ];
 
 export const g6BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
@@ -28,4 +36,8 @@ export const g6BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
   [mosaic.id]: ["e6-2-5-4-c2"],
   [alignedStrips.id]: ["e6-1-5-2-c1", "e6-1-5-2-c2"],
   [rotatingDiscs.id]: ["e6-1-5-4-c1", "e6-1-5-4-c2"],
+  [coupons.id]: ["e6-1-4-6-c1", "e6-1-4-6-c2"],
+  [prisms.id]: ["e6-1-2-2-c5", "e6-1-2-2-c1"],
+  [inkedNets.id]: ["e6-1-2-3-c2", "e6-1-2-3-c3"],
+  [sand.id]: ["e6-2-2-5-c2", "e6-2-2-5-c3"],
 };

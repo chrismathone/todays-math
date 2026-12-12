@@ -7,9 +7,17 @@ import {
   runawayDecimals,
 } from "@/lib/elementary/rules";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
+import { upperFamilies } from "@/lib/examStudy/families/reasoning/upper";
+import { spaceFamilies } from "@/lib/examStudy/families/reasoning/space";
 import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
-import { g6DepthFamilies } from "@/lib/examStudy/families/reasoning/g6Depth";
-import { g6MediumFamilies } from "@/lib/examStudy/families/reasoning/g6Medium";
+import {
+  g6DepthFamilies,
+  g6DepthAnchors,
+} from "@/lib/examStudy/families/reasoning/g6Depth";
+import {
+  g6MediumFamilies,
+  g6MediumAnchors,
+} from "@/lib/examStudy/families/reasoning/g6Medium";
 import {
   g6BridgeAnchors,
   g6BridgeFamilies,
@@ -28,8 +36,20 @@ const [
   mosaic,
   alignedStrips,
   rotatingDiscs,
+  coupons,
+  prisms,
+  inkedNets,
+  sand,
 ] = g6BridgeFamilies;
 const terms: Record<string, string> = {
+  "e6-2-2-5-c2": "완전한 묶음 수",
+  "e6-2-2-5-c3": "소수 나눗셈의 나머지 단위",
+  "e6-1-2-3-c2": "삼각기둥 전개도의 면",
+  "e6-1-2-3-c3": "전개도 판별",
+  "e6-1-4-6-c1": "할인율",
+  "e6-1-4-6-c2": "전체의 몇 $\\%$에 해당하는 양 구하기",
+  "e6-1-2-2-c5": "각기둥의 구성 요소의 수",
+  "e6-1-2-2-c1": "각기둥의 이름",
   "e6-1-5-2-c1": "항목별 백분율의 뜻",
   "e6-1-5-2-c2": "띠의 경계 정하기",
   "e6-1-5-4-c1": "원그래프 준비",
@@ -42,6 +62,12 @@ const terms: Record<string, string> = {
   "e6-1-6-2-c4": "직육면체의 부피",
 };
 const wording = (s: string) => s.replace(/\d+(?:\.\d+)?/g, "#");
+const earlierSixth = [
+  ...g6DepthFamilies,
+  ...g6MediumFamilies,
+  ...upperFamilies,
+  ...spaceFamilies,
+].filter((f) => f.grade === "초6");
 const range = (lo: number, hi: number) =>
   Array.from({ length: hi - lo + 1 }, (_, i) => i + lo);
 const dataPattern = /(?<!\^)\d+(?:\.\d+)?/g;
@@ -71,6 +97,34 @@ function witness(
   throw Error(`${f.id} 조건 ${index}의 반례가 없습니다. ${q.content}`);
 }
 
+it("supplies both levels on textbook concepts that already have the other level", () => {
+  const middle = g6BridgeFamilies.filter((f) => f.difficulty === "심화중");
+  const high = g6BridgeFamilies.filter((f) => f.difficulty === "심화상");
+  expect(middle).toEqual([rosters, race, resize, planters, pottery, mosaic]);
+  expect(high).toEqual([
+    alignedStrips,
+    rotatingDiscs,
+    coupons,
+    prisms,
+    inkedNets,
+    sand,
+  ]);
+  const all = [...earlierSixth, ...g6BridgeFamilies];
+  expect(new Set(all.map((f) => f.id)).size).toBe(all.length);
+  for (const f of g6BridgeFamilies) {
+    const earlier =
+      f.difficulty === "심화중" ? g6DepthAnchors : g6MediumAnchors;
+    const existing = new Set(Object.values(earlier).flat());
+    for (const id of g6BridgeAnchors[f.id])
+      expect(existing.has(id), id).toBe(true);
+  }
+  const byConcept = (id: string) =>
+    middle.filter((f) => g6BridgeAnchors[f.id].includes(id));
+  for (const id of ["e6-1-4-3-c4", "e6-1-4-3-c5"])
+    expect(byConcept(id)).toEqual([rosters, race]);
+  expect(byConcept("e6-1-6-2-c4")).toEqual([resize, planters]);
+});
+
 it("links only existing concepts, section titles and actual teaching lines in grade six", () => {
   const { concepts } = JSON.parse(
     readFileSync("data/concept-blank/e6.json", "utf8"),
@@ -90,9 +144,7 @@ it("links only existing concepts, section titles and actual teaching lines in gr
     new Set(Object.keys(terms)),
   );
   const seen = new Set(
-    [...g6MediumFamilies, ...g6DepthFamilies].flatMap((f) =>
-      f.cases.map((q) => wording(q.content)),
-    ),
+    earlierSixth.flatMap((f) => f.cases.map((q) => wording(q.content))),
   );
   for (const f of g6BridgeFamilies) {
     expect(f.grade).toBe("초6");
@@ -224,6 +276,17 @@ for (const f of g6BridgeFamilies) {
           expect(
             vals.filter((v) => v === value).length * 2,
           ).toBeLessThanOrEqual(vals.length);
+      }
+      for (const column of [
+        "full",
+        "partial",
+        "alternative",
+        "error",
+      ] as const) {
+        const marks = cases.map((q) =>
+          q.methods.map((m) => m[column]).join("\n"),
+        );
+        expect(new Set(marks).size, column).toBe(cases.length);
       }
       const family = createReasoningFamily(f);
       const cycle = cases.map((_, i) => {
@@ -746,7 +809,7 @@ it.each(alignedStrips.cases)(
     const widths = [...counts, total - spring - summer - autumn];
     // Pick the two ends and then the second piece. The final unused season
     // is forced, so these four by three by two layouts are all distinct.
-    const options = [];
+    const options: { order: string; hits: number[]; legal: boolean }[] = [];
     for (let i = 0; i < 4; i++)
       for (let j = 0; j < 4; j++)
         for (let k = 0; k < 4; k++) {
@@ -876,5 +939,456 @@ it.each(rotatingDiscs.cases)(
     expect(() =>
       rotatingDiscs.solve(q.content.replace("한 바퀴 미만", "두 바퀴까지")),
     ).toThrow();
+  },
+);
+
+it.each(coupons.cases)(
+  "separates sums that fit the receipt from triples with three different partners %#",
+  (q) => {
+    const [lowest, step, red, blue, value] = values(q.content);
+    const dearer = q.content.includes("더 비싼 물건");
+    const blueIsPrice = q.content.includes("만 낸다");
+    const record = q.content.includes("전체 할인율")
+      ? "전체"
+      : q.content.includes("실제로 낸 돈")
+        ? "결제"
+        : "할인";
+    expect(q.parameters).toEqual({
+      lowest,
+      step,
+      dearer,
+      blueIsPrice,
+      red,
+      blue,
+      record,
+      value,
+    });
+    const goods = range(0, 5).map((i) => lowest + i * step);
+    const total = goods.reduce((s, x) => s + x);
+    const accepted: number[][] = [];
+    const unpaired: number[][] = [];
+    const alternatives: number[] = [];
+    // Choose a red item, an unordered blue pair, then test all assignments
+    // of the three other goods as their partners.
+    for (const a of goods)
+      for (const b of goods)
+        for (const c of goods) {
+          if (a === b || a === c || b >= c) continue;
+          const saved = a * red + (b + c) * (blueIsPrice ? 100 - blue : blue);
+          const receipt =
+            record === "전체"
+              ? saved / total
+              : record === "할인"
+                ? saved / 100
+                : total - saved / 100;
+          const rest = goods.filter((x) => x !== a && x !== b && x !== c);
+          const ok = (x: number, y: number) => (dearer ? x > y : x < y);
+          const pairs = rest.some(
+            (x, i) =>
+              ok(a, x) &&
+              rest.some(
+                (y, j) => i !== j && ok(b, y) && ok(c, rest[3 - i - j]),
+              ),
+          );
+          if (pairs && Number.isInteger(receipt)) alternatives.push(receipt);
+          if (receipt !== value) continue;
+          (pairs ? accepted : unpaired).push([a, b, c]);
+        }
+    expect(q.answer.split(" 또는 ").map(values)).toEqual(accepted);
+    const ranked = dearer ? [...goods].reverse() : goods;
+    expect(
+      unpaired.some((row) => [0, 3, 4].every((i) => row.includes(ranked[i]))),
+    ).toBe(true);
+    expect(q.methods.at(-1)?.error).toContain(`$${ranked[4]}$원`);
+    witness(
+      coupons,
+      q,
+      0,
+      range(10, 350).map((i) => 50 * i),
+    );
+    witness(
+      coupons,
+      q,
+      1,
+      range(4, 700).map((i) => 5 * i),
+    );
+    for (const i of [2, 3]) witness(coupons, q, i, range(1, 99));
+    witness(coupons, q, 4, alternatives);
+    const wrongUnit = q.content.replace(
+      /(\$[\d]+)(?:\\%)?\$(?:원)?이다\. 할인권/,
+      "$1\\%$원이다. 할인권",
+    );
+    expect(() => coupons.solve(wrongUnit)).toThrow();
+    expect(() =>
+      coupons.solve(q.content.replace("두 개씩", "세 개씩")),
+    ).toThrow();
+  },
+);
+
+const solids = [
+  "",
+  "",
+  "",
+  "삼",
+  "사",
+  "오",
+  "육",
+  "칠",
+  "팔",
+  "구",
+  "십",
+  "십일",
+  "십이",
+];
+const patterns = range(3, 12).flatMap((n) =>
+  range(1, 2 ** n - 2).map((mask) => {
+    const ring = mask.toString(2).padStart(n, "0");
+    const painted = ring.replaceAll("0", "").length;
+    const maxRun = (ones: boolean) =>
+      Math.max(
+        ...[...ring.repeat(2).matchAll(ones ? /1+/g : /0+/g)].map(
+          (m) => m[0].length,
+        ),
+      );
+    const double = [0, 0];
+    for (let i = 0; i < n; i++)
+      if (ring[i] === ring[(i + 1) % n]) double[Number(ring[i])]++;
+    return { n, painted, double, black: maxRun(true), white: maxRun(false) };
+  }),
+);
+it.each(prisms.cases)(
+  "checks every colouring of triangular through dodecagonal prisms, closing the ring %#",
+  (q) => {
+    const [painted, doubleEdges, blank] = values(q.content);
+    const allFaces = q.content.includes("합해 칠한 면");
+    const clue = q.content.includes("수의 합은")
+      ? "합"
+      : q.content.includes("꼭짓점은")
+        ? "꼭짓점"
+        : "모서리";
+    const paintedRun = q.content.includes("둘러볼 때 칠한");
+    expect(q.parameters).toEqual({
+      allFaces,
+      painted,
+      doubleEdges,
+      clue,
+      blank,
+      paintedRun,
+    });
+    const results: string[] = [];
+    let spread = false;
+    for (const caps of [0, 1, 2]) {
+      for (const n of range(3, 12)) {
+        const runs = patterns
+          .filter((row) => {
+            if (row.n !== n || row.painted + (allFaces ? caps : 0) !== painted)
+              return false;
+            if (row.double[1] + caps * row.painted !== doubleEdges)
+              return false;
+            const corners = row.double[0] * (2 - caps);
+            const edges = row.double[0] + (2 - caps) * (n - row.painted);
+            return (
+              (clue === "합"
+                ? edges + corners
+                : clue === "꼭짓점"
+                  ? corners
+                  : edges) === blank
+            );
+          })
+          .map((row) => (paintedRun ? row.black : row.white));
+        if (!runs.length) continue;
+        const shortest = Math.min(...runs);
+        if (Math.max(...runs) > shortest) spread = true;
+        results.push(
+          `${solids[n]}각기둥, 칠한 밑면 $${caps}$개, 가장 긴 줄 $${shortest}$개`,
+        );
+      }
+    }
+    expect(results).toEqual(q.answer.split(" 또는 "));
+    expect(spread).toBe(true);
+    witness(prisms, q, 0, range(3, 9));
+    witness(prisms, q, 1, range(1, 18));
+    witness(prisms, q, 2, range(1, 29));
+    const opposite = q.content.replace(
+      /둘러볼 때 (칠한|칠하지 않은)/,
+      paintedRun ? "둘러볼 때 칠하지 않은" : "둘러볼 때 칠한",
+    );
+    expect(prisms.solve(opposite)).not.toBe(q.answer);
+    expect(() => prisms.solve(replaceData(q.content, 1, 99))).toThrow();
+    expect(() =>
+      prisms.solve(q.content.replace("양쪽 면을 모두 칠한", "한쪽 면만 칠한")),
+    ).toThrow();
+  },
+);
+
+// Read a flat mark from the ten paper edges, then glue the matching
+// pieces by hand. Multiplicities at the five cut edges are independent
+// of the chosen lengths, so enumerate all 1023 nonempty colourings once.
+const paper = range(1, 1023).map((mask) => {
+  const marked = range(0, 9).map((i) => Number(!!(mask & (1 << i))));
+  const changes = marked.filter((v, i) => v !== marked[(i + 1) % 10]).length;
+  const marks = [
+    marked[0] + marked[3],
+    marked[6] + marked[9],
+    marked[1] + marked[2],
+    marked[4] + marked[5],
+    marked[7] + marked[8],
+  ];
+  return { marks, run: changes === 2, n: marked.reduce((s, x) => s + x) };
+});
+it.each(inkedNets.cases)(
+  "folds all ten-edge markings and checks that dropping adjacency or stroke length adds answers %#",
+  (q) => {
+    const [a, b, c, ink, reading] = values(q.content);
+    const perimeter = q.content.includes("둘레가") ? a : null;
+    const sides = perimeter ? [b, c] : [a, b, c];
+    const widths = perimeter ? [b, c, a - b - c] : sides;
+    const count = q.content.includes("다섯 변")
+      ? 5
+      : q.content.includes("여섯 변")
+        ? 6
+        : 7;
+    const onlyOnce = q.content.includes("한 번만 칠한 모서리");
+    expect(q.parameters).toEqual({
+      sides,
+      perimeter,
+      count,
+      ink,
+      reading,
+      onlyOnce,
+    });
+    const answers = q.answer.split(" 또는 ").map(values);
+    const outcomes = new Set<string>();
+    const freeStroke = new Set<string>(),
+      freeCount = new Set<string>();
+    for (const hinge of widths) {
+      const [x, y] = widths.filter((w) => w !== hinge);
+      // All possible flat lengths contain zero to two copies of each
+      // free horizontal edge and at most six vertical segments. Work in
+      // sixtieths to represent all fractions of one through six exactly.
+      const heights = new Set<number>();
+      for (const p of [0, 1, 2])
+        for (const t of [0, 1, 2])
+          for (let j = 1; j <= 6; j++) {
+            const h = ((ink - x * p - y * t) * 60) / j;
+            if (h > 0) heights.add(h);
+          }
+      for (const h of heights) {
+        const lengths = [x * 60, y * 60, h, h, h];
+        for (const { marks, n, run } of paper) {
+          if (!run && n !== count) continue;
+          let drawn = 0,
+            folded = 0;
+          for (let i = 0; i < 5; i++) {
+            drawn += marks[i] * lengths[i];
+            if (marks[i] === 1 || (marks[i] === 2 && !onlyOnce))
+              folded += lengths[i];
+          }
+          if (drawn !== ink * 60 || folded !== reading * 60) continue;
+          const result = [h / 60, hinge].join();
+          if (run && n === count) outcomes.add(result);
+          else if (run) freeCount.add(result);
+          else freeStroke.add(result);
+        }
+      }
+    }
+    expect(answers.length).toBeGreaterThanOrEqual(2);
+    expect(outcomes).toEqual(new Set(answers.map((r) => r.join())));
+    for (const widened of [freeStroke, freeCount])
+      expect([...widened].some((row) => !outcomes.has(row))).toBe(true);
+    // Verify every proposed construction, with the actual first edge
+    // and the direction chosen in its printed explanation.
+    const samples = q.steps.filter((line) => line.startsWith("높이 "));
+    expect(samples).toHaveLength(answers.length);
+    samples.forEach((line, i) => {
+      const [height, hinge, x, y, start] = values(line);
+      expect([height, hinge]).toEqual(answers[i]);
+      expect(new Set([x, y, hinge])).toEqual(new Set(widths));
+      const edges = [0, 1, 1, 0, 2, 2, 3, 4, 4, 3];
+      const chosen = edges.concat(edges).slice(start - 1, start - 1 + count);
+      const lengths = [x, height, height, y, height];
+      expect(chosen.reduce((s, j) => s + lengths[j], 0)).toBe(ink);
+      const ids = [...new Set(chosen)].filter(
+        (j) => !onlyOnce || chosen.indexOf(j) === chosen.lastIndexOf(j),
+      );
+      expect(ids.reduce((s, j) => s + lengths[j], 0)).toBe(reading);
+    });
+    for (const i of [0, 1, 2, 3, 4]) witness(inkedNets, q, i, range(1, 90));
+    expect(() => inkedNets.solve(replaceData(q.content, 0, 99))).toThrow();
+    expect(() =>
+      inkedNets.solve(q.content.replace("잇달아 있는", "서로 떨어진")),
+    ).toThrow();
+  },
+);
+
+it.each(sand.cases)(
+  "packs every possible final split and changes the shipment even when only remainders change %#",
+  (q) => {
+    const total = q.content.includes("모래는 모두");
+    const greatest = q.content.includes("양이 가장 많은");
+    const rule = q.content.includes("가 작업실에서")
+      ? "가"
+      : q.content.includes("다 작업실에서")
+        ? "다"
+        : "나";
+    const names = ["가", "나", "다"];
+    const toUnits = (v: number) => Math.round(v * 100);
+    const data = values(q.content).map(toUnits);
+    const [first, second, third, perClock, bag] = data;
+    const [a, b, reading] = total
+      ? [second, third, first]
+      : [first, second, third];
+    const amounts = (args: number[]) =>
+      total
+        ? [args[1], args[2], args[0] - args[1] - args[2]]
+        : args.slice(0, 3);
+    const stock = amounts(data);
+    expect(q.parameters).toEqual({
+      a: a / 100,
+      b: b / 100,
+      reading: reading / 100,
+      total,
+      perClock: perClock / 100,
+      bag: bag / 100,
+      rule,
+      greatest,
+    });
+    const pack = (n: number) => {
+      let made = 0;
+      while (n >= perClock) {
+        n -= perClock;
+        made++;
+      }
+      return { made, left: n };
+    };
+    const count = (list: number[]) => list.map((n) => pack(n).made);
+    const sum = (numbers: number[]) => numbers.reduce((s, n) => s + n);
+    const before = count(stock);
+    const rows: {
+      weight: number;
+      from: number;
+      to: number;
+      allowed: boolean;
+      bagged: boolean;
+      clocks: number;
+      remaining: number[];
+    }[] = [];
+    for (let untouched = 0; untouched < 3; untouched++) {
+      const i = (untouched + 1) % 3,
+        j = (untouched + 2) % 3,
+        combined = stock[i] + stock[j];
+      for (let v = 0; v <= combined; v++) {
+        const weight = Math.abs(v - stock[i]);
+        if (!weight) continue;
+        const [from, to] = v < stock[i] ? [i, j] : [j, i];
+        const after = stock.slice();
+        after[i] = v;
+        after[j] = combined - v;
+        const allowed =
+          rule === "가"
+            ? from === 0
+            : rule === "다"
+              ? to === 2
+              : untouched !== 1;
+        rows.push({
+          weight,
+          from,
+          to,
+          allowed,
+          bagged: weight % bag === 0,
+          clocks: sum(count(after)),
+          remaining: after.map((n) => pack(n).left / 100),
+        });
+      }
+    }
+    const allowed = rows.filter((r) => r.allowed && r.bagged);
+    const best = Math.max(...allowed.map((r) => r.clocks));
+    expect(best).toBe(sum(before) + 1);
+    expect(best).toBe(pack(sum(stock)).made - 1);
+    const ordered = (list: typeof rows) =>
+      list
+        .filter((r) => r.clocks === best)
+        .sort(
+          (x, y) =>
+            (greatest ? y.weight - x.weight : x.weight - y.weight) ||
+            x.from - y.from ||
+            x.to - y.to,
+        );
+    const choices = ordered(allowed);
+    const sent = choices[0].weight;
+    const methods = choices.filter((row) => row.weight === sent);
+    expect(sent).toBeGreaterThan(perClock);
+    expect(
+      Math.abs(
+        sent - (greatest ? Math.max(...allowed.map((row) => row.weight)) : bag),
+      ),
+    ).toBeGreaterThanOrEqual(2 * bag);
+    expect(values(q.answer)).toEqual([
+      best,
+      sent / 100,
+      ...methods.flatMap((m) => m.remaining),
+    ]);
+    expect(
+      q.answer
+        .split(" 또는 ")
+        .map((s) => s.match(/[가나다]에서 [가나다]로/)?.[0]),
+    ).toEqual(methods.map((m) => `${names[m.from]}에서 ${names[m.to]}로`));
+    const other = sand.solve(
+      q.content.replace(
+        greatest ? "가장 많은" : "가장 적은",
+        greatest ? "가장 적은" : "가장 많은",
+      ),
+    );
+    expect(toUnits(values(other)[1])).toBe(choices.at(-1)?.weight);
+    expect(toUnits(values(other)[1])).not.toBe(sent);
+    // Without the direction or the whole-bag condition a different
+    // amount can be sent for the same maximum count.
+    for (const wider of [
+      rows.filter((r) => r.bagged),
+      rows.filter((r) => r.allowed),
+    ]) {
+      expect(ordered(wider)[0].weight).not.toBe(sent);
+    }
+    // Using two distinct permitted routes can actually attain the
+    // higher count suggested by pooling all of the material.
+    const hub = names.indexOf(rule),
+      i = (hub + 1) % 3,
+      j = (hub + 2) % 3;
+    const steps = Math.floor(sum(stock) / bag);
+    const loads = range(-steps, steps).filter(
+      (v) => v !== 0 && (rule === "가" ? v > 0 : rule === "다" ? v < 0 : true),
+    );
+    expect(
+      loads.some((x) =>
+        loads.some((y) => {
+          const trial = [
+            stock[hub] - (x + y) * bag,
+            stock[i] + x * bag,
+            stock[j] + y * bag,
+          ];
+          return Math.min(...trial) >= 0 && sum(count(trial)) === best + 1;
+        }),
+      ),
+    ).toBe(true);
+    for (const i of [0, 1, 2, 3, 4]) {
+      const changed = range(1, perClock * 2)
+        .flatMap((d) => [data[i] + d, data[i] - d])
+        .some((v) => {
+          if (v <= 0) return false;
+          const trial = data.slice();
+          trial[i] = v;
+          const state = amounts(trial);
+          if (Math.min(...state) <= 0 || Math.max(...state) >= 1000)
+            return false;
+          if (i < 3 && count(state).some((n, i) => n !== before[i]))
+            return false;
+          const solved = sand.solve(replaceData(q.content, i, v / 100));
+          return toUnits(values(solved)[1]) !== sent;
+        });
+      expect(changed, `${i}번 수치${q.content}`).toBe(true);
+    }
+    expect(() => sand.solve(replaceData(q.content, 3, 0))).toThrow();
+    expect(() => sand.solve(replaceData(q.content, 4, 0.001))).toThrow();
+    expect(() => sand.solve(q.content.replace("딱 한 번", "두 번"))).toThrow();
   },
 );
