@@ -1,4 +1,5 @@
-import { mathJosa, n } from "@/lib/elementary/format";
+import { n } from "@/lib/elementary/format";
+import { reasoningJosa } from "../reasoningJosa";
 import type { MethodMark, ReasoningCase } from "../types";
 
 export const multiplication = "1-3-2 (세 자리 수)×(두 자리 수)의 계산";
@@ -18,7 +19,7 @@ export const length = (name: string) => `$\\overline{\\mathrm{${name}}}$`;
 
 // Preserve authored math spans. This also fixes particles following a calculation.
 const print = (s: string) =>
-  mathJosa(
+  reasoningJosa(
     s.replace(/\$[^$\n]+\$|\d+/g, (part) =>
       part.startsWith("$") ? part : n(part),
     ),

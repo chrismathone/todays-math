@@ -1,4 +1,4 @@
-import { mathJosa } from "@/lib/elementary/format";
+import { reasoningJosa } from "../reasoningJosa";
 import type { MethodMark, ReasoningFamily } from "../types";
 
 export {
@@ -12,7 +12,7 @@ export {
 
 // Lowercase algebraic variables stay italic. Geometric labels and units
 // have their own role-aware typesetting at the output boundary.
-const print = mathJosa;
+const print = reasoningJosa;
 
 export function mark(
   full: string,

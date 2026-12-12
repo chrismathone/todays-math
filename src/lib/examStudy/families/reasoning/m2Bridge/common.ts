@@ -1,4 +1,4 @@
-import { mathJosa } from "@/lib/elementary/format";
+import { reasoningJosa } from "../reasoningJosa";
 import type { ReasoningFamily } from "../types";
 
 export { mark, medium } from "../m2Medium/common";
@@ -45,7 +45,7 @@ export function advanced(
     difficulty: "심화상",
     cases: family.cases.map((row) => ({
       ...row,
-      steps: row.steps.map(mathJosa),
+      steps: row.steps.map(reasoningJosa),
     })),
   };
 }

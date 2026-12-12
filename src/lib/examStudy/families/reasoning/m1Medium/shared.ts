@@ -1,4 +1,4 @@
-import { mathJosa } from "@/lib/elementary/format";
+import { reasoningJosa } from "../reasoningJosa";
 import type { MethodMark, ReasoningCase, ReasoningFamily } from "../types";
 
 /** All the information for these problems is on the page, including any diagram labels. */
@@ -22,7 +22,7 @@ export function medium(
     difficulty: "심화중",
     cases: family.cases.map((row): ReasoningCase => ({
       ...row,
-      steps: row.steps.map(mathJosa),
+      steps: row.steps.map(reasoningJosa),
     })),
   };
 }
@@ -34,10 +34,10 @@ export function mark(
   error: string,
 ): MethodMark {
   return {
-    full: mathJosa(full),
-    partial: mathJosa(partial),
-    alternative: mathJosa(alternative),
-    error: mathJosa(error),
+    full: reasoningJosa(full),
+    partial: reasoningJosa(partial),
+    alternative: reasoningJosa(alternative),
+    error: reasoningJosa(error),
   };
 }
 

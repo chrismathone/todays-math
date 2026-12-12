@@ -1,5 +1,5 @@
 import type { ReasoningFamily, ReasoningCase, MethodMark } from "../types";
-import { mathJosa } from "@/lib/elementary/format";
+import { reasoningJosa } from "../reasoningJosa";
 
 export const list = (xs: readonly number[]) =>
   xs.map((x) => `$${x}$`).join(", ");
@@ -29,10 +29,10 @@ export const mark = (
   alternative: string,
   error: string,
 ): MethodMark => ({
-  full: mathJosa(full),
-  partial: mathJosa(partial),
-  alternative: mathJosa(alternative),
-  error: mathJosa(error),
+  full: reasoningJosa(full),
+  partial: reasoningJosa(partial),
+  alternative: reasoningJosa(alternative),
+  error: reasoningJosa(error),
 });
 export function fifth(
   f: Omit<ReasoningFamily, "grade" | "difficulty"> & {
@@ -45,7 +45,7 @@ export function fifth(
     ...f,
     cases: f.cases.map((task): ReasoningCase => ({
       ...task,
-      steps: task.steps.map(mathJosa),
+      steps: task.steps.map(reasoningJosa),
     })),
   };
 }

@@ -1,4 +1,4 @@
-import { mathJosa } from "@/lib/elementary/format";
+import { reasoningJosa } from "../reasoningJosa";
 import type { MethodMark, ReasoningFamily } from "../types";
 
 export { fraction } from "../middle/shared";
@@ -9,10 +9,10 @@ export const mark = (
   alternative: string,
   error: string,
 ): MethodMark => ({
-  full: mathJosa(full),
-  partial: mathJosa(partial),
-  alternative: mathJosa(alternative),
-  error: mathJosa(error),
+  full: reasoningJosa(full),
+  partial: reasoningJosa(partial),
+  alternative: reasoningJosa(alternative),
+  error: reasoningJosa(error),
 });
 
 export function medium(
@@ -24,7 +24,7 @@ export function medium(
     difficulty: "심화중",
     cases: family.cases.map((task) => ({
       ...task,
-      steps: task.steps.map(mathJosa),
+      steps: task.steps.map(reasoningJosa),
     })),
   };
 }

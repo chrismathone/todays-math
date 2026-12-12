@@ -1,12 +1,12 @@
-import { mathJosa } from "@/lib/elementary/format";
+import { reasoningJosa } from "../reasoningJosa";
 import type { MethodMark, ReasoningCase } from "../types";
 
 function method({ full, partial, alternative, error }: MethodMark): MethodMark {
   return {
-    full: mathJosa(full),
-    partial: mathJosa(partial),
-    alternative: mathJosa(alternative),
-    error: mathJosa(error),
+    full: reasoningJosa(full),
+    partial: reasoningJosa(partial),
+    alternative: reasoningJosa(alternative),
+    error: reasoningJosa(error),
   };
 }
 
@@ -16,7 +16,7 @@ export function printed(item: ReasoningCase): ReasoningCase {
   const [first, second, ...others] = item.methods;
   return {
     ...item,
-    steps: item.steps.map(mathJosa),
+    steps: item.steps.map(reasoningJosa),
     methods: [method(first), method(second), ...others.map(method)],
   };
 }

@@ -1,4 +1,4 @@
-import { mathJosa } from "@/lib/elementary/format";
+import { reasoningJosa } from "../reasoningJosa";
 import type { MethodMark, ReasoningFamily } from "../types";
 
 export function medium(
@@ -10,7 +10,7 @@ export function medium(
     difficulty: "심화중",
     cases: family.cases.map((entry) => ({
       ...entry,
-      steps: entry.steps.map(mathJosa),
+      steps: entry.steps.map(reasoningJosa),
     })),
   };
 }
@@ -22,10 +22,10 @@ export function mark(
   error: string,
 ): MethodMark {
   return {
-    full: mathJosa(full),
-    partial: mathJosa(partial),
-    alternative: mathJosa(alternative),
-    error: mathJosa(error),
+    full: reasoningJosa(full),
+    partial: reasoningJosa(partial),
+    alternative: reasoningJosa(alternative),
+    error: reasoningJosa(error),
   };
 }
 

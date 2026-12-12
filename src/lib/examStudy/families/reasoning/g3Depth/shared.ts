@@ -1,4 +1,5 @@
-import { expr, mathJosa, n } from "@/lib/elementary/format";
+import { expr, n } from "@/lib/elementary/format";
+import { reasoningJosa } from "../reasoningJosa";
 import type { MethodMark, ReasoningCase } from "../types";
 
 export const range = (from: number, to: number) =>
@@ -13,7 +14,7 @@ export const minus = (a: number, b: number) =>
   expr(a + "-" + b + "=" + (a - b));
 
 function format(text: string) {
-  return mathJosa(
+  return reasoningJosa(
     text.replace(/\$[^$\n]+\$|\d+/g, (part) =>
       part.startsWith("$") ? part : n(part),
     ),
@@ -52,7 +53,7 @@ export function read(
     figure != null ||
     !match ||
     match[0] !== content ||
-    mathJosa(content) !== content
+    reasoningJosa(content) !== content
   )
     throw new Error("발문의 조건을 확인하세요.");
   return match.slice(1);
