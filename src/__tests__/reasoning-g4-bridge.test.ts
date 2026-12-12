@@ -177,10 +177,17 @@ for (const family of g4BridgeFamilies) {
     const cases = family.cases;
     it("조건·풀이 갈래·정답을 구분하고 순환 경계까지 섞는다", () => {
       expect(cases.length).toBeGreaterThanOrEqual(12);
+      expect(new Set(cases.map((c) => c.answer)).size).toBe(cases.length);
       for (const key of ["parameters", "methods", "steps"] as const)
         expect(new Set(cases.map((c) => stableStringify(c[key]))).size).toBe(
           cases.length,
         );
+      for (const role of ["full", "partial", "alternative", "error"] as const) {
+        const rubric = cases.map((c) =>
+          c.methods.map((m) => m[role]).join("\n"),
+        );
+        expect(new Set(rubric).size, role).toBe(cases.length);
+      }
       for (const key of ["branch", "answer"] as const)
         for (const c of cases)
           expect(
@@ -318,10 +325,17 @@ it.each(point.cases)(
     expect(pointAnswer(1, monday, moves)).not.toBe(q.answer);
     expect(pointAnswer(unit, monday + unit, moves)).not.toBe(q.answer);
     for (let i = 0; i < 4; i++) {
+      if (moves[i] !== 0) {
+        const flipped = moves.slice();
+        flipped[i] = -flipped[i];
+        const answer = pointAnswer(unit, monday, flipped);
+        expect(answer).not.toBeNull();
+        expect(answer).not.toBe(q.answer);
+      }
       expect(
-        series(-9, 9).some((d) => {
+        series(1, 9).some((d) => {
           const changed = moves.slice();
-          changed[i] = d;
+          changed[i] = moves[i] < 0 ? -d : d;
           const answer = pointAnswer(unit, monday, changed);
           return answer !== null && answer !== q.answer;
         }),
@@ -365,7 +379,7 @@ it.each(two.cases)(
     const ties = new Set<number>();
     // All gains in a valid record are bounded by one of the given totals.
     // Search the same box for a witness violating exactly one clue.
-    const values = series(0, Math.max(p, r, s));
+    const values = series(1, Math.max(p, r, s));
     const [i, j, k, l] = [...(more + less)].map((day) =>
       "화수목금".indexOf(day),
     );
@@ -445,13 +459,16 @@ it.each(grids.cases)(
     expect(count(widths, heights, false)).not.toEqual(digits(q.answer));
     for (const side of [widths, heights])
       for (let i = 0; i < side.length; i++) {
-        const replacement = side.slice();
-        replacement[i] = 30;
-        expect(
-          side === widths
-            ? count(replacement, heights)
-            : count(widths, replacement),
-        ).not.toEqual(digits(q.answer));
+        const changed = series(1, 9).some((n) => {
+          const replacement = side.slice();
+          replacement[i] = n;
+          const result =
+            side === widths
+              ? count(replacement, heights)
+              : count(widths, replacement);
+          return result.length > 0 && result.join() !== digits(q.answer).join();
+        });
+        expect(changed).toBe(true);
       }
     const next = q.content.replace(
       /(\d+)\\,/g,
@@ -483,15 +500,21 @@ it.each(patterns.cases)(
     const expected = digits(q.answer);
     expect(solve(size, top, bottom)).toEqual(expected);
     expect(solve(size, top, bottom, false)).not.toEqual(expected);
-    expect(solve(size, top + top[0], bottom)).not.toEqual(expected);
-    expect(
-      ["○", "△", "□"].some(
-        (k) =>
-          stableStringify(solve(size, top, bottom + k)) !==
-          stableStringify(expected),
-      ),
-    ).toBe(true);
+    for (const [row, pattern] of [top, bottom].entries()) {
+      for (let i = 0; i < pattern.length; i++) {
+        const changesAnswer = ["○", "△", "□"].some((s) => {
+          const changed = pattern.slice(0, i) + s + pattern.slice(i + 1);
+          const [count, last] =
+            row === 0
+              ? solve(size, changed, bottom)
+              : solve(size, top, changed);
+          return count !== expected[0] || last !== expected[1];
+        });
+        expect(changesAnswer).toBe(true);
+      }
+    }
     const n = size + 10;
+    expect(solve(n, top, bottom)).not.toEqual(expected);
     expect(
       digits(patterns.solve(q.content.replace(`$${size}$칸`, `$${n}$칸`))),
     ).toEqual(solve(n, top, bottom));
@@ -591,9 +614,15 @@ it.each(printFamily.cases)(
       const legal = n + p > 0 && output >= 0;
       if (legal && output % d === goal) result.add(n % d);
       if (digits(q.answer).includes(n % d)) continue;
-      if (legal) witnesses.add("amount");
-      for (let k = 1; k < d; k++) {
-        if (legal && (n + p) * k + z > 0 && ((n + p) * k + z) % d === goal)
+      if (legal && output % d > 0) witnesses.add("amount");
+      for (let k = 1; k <= 9; k++) {
+        if (
+          k >= 2 &&
+          k <= 6 &&
+          legal &&
+          (n + p) * k + z > 0 &&
+          ((n + p) * k + z) % d === goal
+        )
           witnesses.add("copies");
         const chosen = n + Math.sign(p) * k;
         if (chosen > 0 && (chosen * t + z) % d === goal)
@@ -608,6 +637,14 @@ it.each(printFamily.cases)(
     expect(witnesses).toContain("copies");
     if (p) expect(witnesses).toContain("before");
     if (z) expect(witnesses).toContain("after");
+    const otherBundle = series(d + 1, 50).some((k) =>
+      series(2 * k, 3 * k - 1).some((n) => {
+        const rest = ((n + p) * t + z) % k;
+        const met = record === "남음" ? rest === amount : k - rest === amount;
+        return met && !result.has(n % k);
+      }),
+    );
+    expect(otherBundle).toBe(true);
     expect(() =>
       printFamily.solve(q.content.replace(`$${amount}$장이`, `$${d}$장이`)),
     ).toThrow();
@@ -640,11 +677,12 @@ it.each(market.cases)(
         "다의 막대만 가장 짧다": low === w && low < mid,
         "다의 막대는 한 막대보다 길고 나머지 막대보다 짧다":
           mid === w && low < mid && mid < high,
-        "다와 길이가 같은 막대가 있다": w === u || w === v,
+        "다와 가의 판매량 차이는 다와 나의 판매량 차이보다 작다":
+          Math.abs(w - u) < Math.abs(w - v),
         "다보다 긴 막대는 없다": high === w,
         "다보다 짧은 막대는 없다": low === w,
-        "다의 막대는 가와 나 중 긴 것보다 길지 않고 짧은 것보다 짧지 않다":
-          mid === w,
+        "가와 다의 판매량 차이는 가와 나의 판매량 차이보다 크지 않다":
+          Math.abs(w - u) <= Math.abs(u - v),
         "다의 막대는 가와 나보다 모두 길거나 모두 짧다":
           (w > v && w > u) || (w < u && w < v),
       };
@@ -652,6 +690,7 @@ it.each(market.cases)(
     };
     const good: number[][] = [];
     const wrong = new Set<string>();
+    let boundary = false;
     for (const x of sun) {
       const others = sun.filter((v) => v !== x);
       for (const rest of [others, [...others].reverse()]) {
@@ -659,13 +698,49 @@ it.each(market.cases)(
         const [a, b, c] = sat.map((n, i) => n + order[i]);
         const sameGap = Math.abs(a - b) === gap;
         const fits = ranks(a, b, c);
+        if (sameGap) {
+          if (rule === "다와 가의 판매량 차이는 다와 나의 판매량 차이보다 작다")
+            boundary ||= Math.abs(c - a) === Math.abs(c - b);
+          else if (
+            rule ===
+            "가와 다의 판매량 차이는 가와 나의 판매량 차이보다 크지 않다"
+          )
+            boundary ||= Math.abs(c - a) === gap;
+          else
+            boundary ||=
+              (c === a || c === b) &&
+              (fits !== ranks(a, b, c - 1) || fits !== ranks(a, b, c + 1));
+        }
         if (sameGap && fits) good.push(order);
         if (sameGap && !fits) wrong.add("rank");
         if (fits && !sameGap) wrong.add("gap");
       }
     }
     expect(wrong).toEqual(new Set(["rank", "gap"]));
+    expect(boundary).toBe(true);
     expect(good.flat()).toEqual(digits(q.answer));
+    // Even with the other five readings fixed and the Sunday bars still
+    // increasing, each missing reading allows a different assignment.
+    for (const index of series(0, 5)) {
+      const counterexample = series(1, 50).some((value) => {
+        const changed = [...sat, ...sun];
+        changed[index] = value;
+        const [a, b, c, l, m, h] = changed;
+        if (l >= m || m >= h) return false;
+        const bars = [l, m, h];
+        return bars.some((x, i) =>
+          bars.some((y, j) => {
+            if (i === j || Math.abs(a + x - (b + y)) !== gap) return false;
+            const z = bars[3 - i - j];
+            return (
+              ranks(a + x, b + y, c + z) &&
+              !good.some(([p, r, s]) => x === p && y === r && z === s)
+            );
+          }),
+        );
+      });
+      expect(counterexample, `${index}번 눈금`).toBe(true);
+    }
     const shifted = q.content.replace(
       /일요일은 짧은 막대부터 [^,]+, [^,]+, [^,]+?개인데/,
       (s) => s.replace(/\d+/g, (x) => String(+x + 1)),
@@ -935,11 +1010,15 @@ it.each(decimals.cases)(
       exactB = false;
     const valid: string[] = [];
     const stock = cards.join("");
+    const otherStocks = new Set<string>();
+    let otherA = middleA === null,
+      otherB = middleB === null;
     for (const a of A)
       for (const b of B) {
         const x = a.value - Math.round(Number(limitA) * 1000),
           y = b.value - Math.round(Number(limitB) * 1000);
-        const sameStock = [...a.used, ...b.used].sort().join("") === stock;
+        const used = [...a.used, ...b.used].sort().join("");
+        const sameStock = used === stock;
         const ordered = a.value < b.value;
         const left = permitted(ruleA, x),
           right = permitted(ruleB, y);
@@ -947,6 +1026,21 @@ it.each(decimals.cases)(
         if (flags.every(Boolean)) valid.push(`$(${a.text}, ${b.text})$`);
         if (flags.filter(Boolean).length === 3)
           dropped.add(flags.indexOf(false));
+        if (ordered && left && right && !sameStock) otherStocks.add(used);
+        if (sameStock) {
+          for (const middle of series(0, 9)) {
+            if (middleA !== null && middle !== middleA && right) {
+              const shift = 10 * (middle - middleA);
+              if (a.value + shift < b.value && permitted(ruleA, x + shift))
+                otherA = true;
+            }
+            if (middleB !== null && middle !== middleB && left) {
+              const shift = 10 * (middle - middleB);
+              if (a.value < b.value + shift && permitted(ruleB, y + shift))
+                otherB = true;
+            }
+          }
+        }
         if (sameStock && ordered) {
           if (!x && right) exactA = true;
           if (!y && left) exactB = true;
@@ -954,6 +1048,19 @@ it.each(decimals.cases)(
       }
     expect(dropped).toEqual(new Set([0, 1, 2, 3]));
     expect(exactA && exactB).toBe(true);
+    expect(otherA && otherB).toBe(true);
+    for (const index of cards.keys()) {
+      expect(
+        series(0, 9).some((replacement) =>
+          otherStocks.has(
+            cards
+              .map((v, i) => (index === i ? replacement : v))
+              .sort()
+              .join(""),
+          ),
+        ),
+      ).toBe(true);
+    }
     expect(valid.length).toBeGreaterThanOrEqual(2);
     expect(valid.join(", ")).toBe(q.answer);
     expect(

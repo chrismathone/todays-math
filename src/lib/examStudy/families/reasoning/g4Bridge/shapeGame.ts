@@ -109,7 +109,7 @@ function game([cards, buttons]: Game): ReasoningCase {
     const rest = choices.filter((n) => !options.some((o) => o.name === n));
     return {
       options,
-      proof: `두 카드 중 ${work.join(" ")} ${show(rest)} 버튼은 두 카드의 불빛이 같아 구별하지 못한다.`,
+      proof: `${work.join(" ")} ${show(rest)} 버튼은 두 카드의 불빛이 같아 구별하지 못한다.`,
     };
   }
   const plans = starts.map((t) => {
@@ -128,6 +128,10 @@ function game([cards, buttons]: Game): ReasoningCase {
     };
   });
   const answers = plans.flatMap((t) => t.rows);
+  const broad = sets.find(
+    (t) => t.white.includes(labels[0]) && !figures[0].endsWith(t.name),
+  );
+  check(broad);
   const answer = show(answers);
   const same =
     starts.length === 2 && show(starts[0].white) === show(starts[1].white);
@@ -139,7 +143,7 @@ function game([cards, buttons]: Game): ReasoningCase {
         : same
           ? "다른 첫 버튼으로 같은 두 무리"
           : "첫 버튼에 따라 다른 두 무리",
-    content: `가, 나, 다, 라 카드에 차례로 ${show(figures)}을 그렸다. 이 중 한 장을 기계에 넣어 가렸다. 버튼은 ${show(choices)}뿐이다.\n\n누른 이름에 맞는 도형이면 흰 불, 아니면 파란 불이 켜진다. 두 번 눌러 반드시 카드를 알아내는 방법을 (첫 버튼, 처음이 흰 불일 때 다음 버튼, 처음이 파란 불일 때 다음 버튼) 순서로 모두 쓰고, 그 이유를 설명하시오.`,
+    content: `가, 나, 다, 라 카드에 차례로 ${show(figures)}을 그렸다. 이 중 한 장을 기계 안에 숨겼다. 버튼은 ${show(choices)}뿐이다.\n\n숨긴 도형을 누른 버튼의 이름으로 부를 수 있으면 흰 불, 아니면 파란 불이 켜진다. 두 번 눌러 반드시 카드를 알아내는 방법을 (첫 버튼, 처음이 흰 불일 때 다음 버튼, 처음이 파란 불일 때 다음 버튼) 순서로 모두 쓰고, 그 이유를 설명하시오.`,
     answer,
     steps: [
       "한 도형에 여러 이름이 맞을 수 있으므로 버튼마다 어떤 카드에서 흰 불이 켜지는지 살핀다. 정사각형은 네 각이 직각이라 직사각형이고 네 변의 길이가 같아 마름모이기도 하다.",
@@ -166,20 +170,20 @@ function game([cards, buttons]: Game): ReasoningCase {
       mark(
         `도형의 성질을 바탕으로 ${show(choices)} 버튼마다 해당하는 카드와 해당하지 않는 카드를 빠짐없이 나눈다.`,
         `${starts[0].name} 버튼을 누르면 ${show(starts[0].white)} 카드에 흰 불이 켜짐을 밝힌다.`,
-        `${show(figures)}에 차례로 맞는 이름을 모두 적어 불빛을 카드별로 표시한다.`,
-        `${figures[0]}에 처음 붙은 이름 하나만 맞는다고 생각한다.`,
+        `${show(figures)}에 차례로 맞는 이름을 적은 뒤 ${show(choices)} 중 흰 불이 켜지는 버튼을 카드별로 표시한다.`,
+        `가 카드의 ${figures[0]}도 ${broad.name}에 속하는데 이 버튼을 누르면 파란 불이 켜진다고 생각한다.`,
       ),
       mark(
         `한 번으로는 세 장을 구별할 수 없으므로 두 장씩 나누는 ${show(starts.map((t) => t.name))} 버튼만 처음에 쓸 수 있음을 설명한다.`,
-        `${bad.name} 버튼을 먼저 누르면 한쪽에 세 장이 남는다는 사실을 찾는다.`,
+        `${bad.name} 버튼을 먼저 누르면 ${show(bad.white.length === 3 ? bad.white : bad.blue)} 세 장을 구별하지 못할 수 있음을 찾는다.`,
         `불빛의 순서가 네 가지뿐이므로 첫 불빛이 같은 카드마다 둘째 불빛은 반드시 달라야 함을 설명한다.`,
-        `${bad.name} 버튼을 먼저 눌러 운이 좋으면 한 장으로 정해진다는 이유만으로 항상 알아낼 수 있다고 본다.`,
+        `${show(sets.filter((row) => row.white.length !== 2).map((row) => row.name))} 버튼도 한 장을 바로 알아내는 경우가 있으므로 처음에 써도 항상 성공한다고 본다.`,
       ),
       mark(
         `두 갈래에서 각각 남은 두 장을 가르는 버튼을 모두 찾고 $${answers.length}$가지 방법이 빠짐없이 가능함을 보인다.`,
-        `${answers[0]}에서 모든 카드를 가려내지만 다른 버튼 조합은 확인하지 않는다.`,
+        `${answers[0]}에서 모든 카드를 가려내지만 ${answers.at(-1)}까지는 확인하지 않는다.`,
         `세 버튼의 역할을 순서대로 정하고 네 카드가 만드는 불빛 두 개의 순서가 모두 다른지 대조한다.`,
-        `처음 ${starts[0].name} 버튼에서 흰 불을 켠 두 카드를 같은 버튼으로 다시 구별할 수 있다고 본다.`,
+        `${answers.at(-1)}의 마지막 자리에 첫 번째 버튼을 다시 써도 ${show(starts.at(-1)!.blue)} 카드를 구별할 수 있다고 본다.`,
       ),
     ],
   };
@@ -197,7 +201,7 @@ export const shapeGameFamily: ReasoningFamily = {
   solve(content, figure) {
     const [shapesText, buttonsText] = read(
       content,
-      /^가, 나, 다, 라 카드에 차례로 ([가-힣 ]+(?:, [가-힣 ]+){3})을 그렸다\. 이 중 한 장을 기계에 넣어 가렸다\. 버튼은 ([가-힣]+(?:, [가-힣]+){2,4})뿐이다\.\n\n누른 이름에 맞는 도형이면 흰 불, 아니면 파란 불이 켜진다\. 두 번 눌러 반드시 카드를 알아내는 방법을 \(첫 버튼, 처음이 흰 불일 때 다음 버튼, 처음이 파란 불일 때 다음 버튼\) 순서로 모두 쓰고, 그 이유를 설명하시오\.$/,
+      /^가, 나, 다, 라 카드에 차례로 ([가-힣 ]+(?:, [가-힣 ]+){3})을 그렸다\. 이 중 한 장을 기계 안에 숨겼다\. 버튼은 ([가-힣]+(?:, [가-힣]+){2,4})뿐이다\.\n\n숨긴 도형을 누른 버튼의 이름으로 부를 수 있으면 흰 불, 아니면 파란 불이 켜진다\. 두 번 눌러 반드시 카드를 알아내는 방법을 \(첫 버튼, 처음이 흰 불일 때 다음 버튼, 처음이 파란 불일 때 다음 버튼\) 순서로 모두 쓰고, 그 이유를 설명하시오\.$/,
       figure,
     );
     const figures = shapesText.split(", "),

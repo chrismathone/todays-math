@@ -105,7 +105,9 @@ function anglePairs([ab, bc, relation, value, clue]: Notes): ReasoningCase {
   const { a, b, c, d, row } = only(options.filter((o) => o.yes));
   const other = options.find((o) => !o.yes)!;
   // A concrete construction on a common diagonal, not just an angle sum.
-  const u = Math.floor((Math.max(0, 180 - b - c) + Math.min(180 - b, a)) / 2);
+  const low = Math.max(0, 180 - b - c),
+    high = Math.min(180 - b, a);
+  const u = 5 * Math.round((low + high) / 2 / 5);
   const v = 180 - b - u;
   check(u > 0 && u < a && v > 0 && v < c);
   const answer = row.map(deg).join(", ");
@@ -126,13 +128,14 @@ function anglePairs([ab, bc, relation, value, clue]: Notes): ReasoningCase {
       `더 큰 쪽이 어느 각인지는 정해지지 않았다. ${A}에 두 크기를 하나씩 놓으면 ${D}는 남은 크기로 정해지고 앞의 두 합에서 ${B}와 ${C}도 차례로 정해진다.`,
       ...options.map((o) => o.explanation),
       `남은 경우는 $${a}^\\circ+${b}^\\circ=${ab}^\\circ$이고 $${b}^\\circ+${c}^\\circ=${bc}^\\circ$이다. ${gap ? `$${big}^\\circ-${small}^\\circ=${value}^\\circ$` : `$${big}^\\circ\\div${small}^\\circ=${value}$`}이므로 두 각을 비교한 기록과도 맞는다.`,
+      `${B}가 들어 있는 삼각형에서 나머지 두 각의 합은 $180^\\circ-${b}^\\circ=${u + v}^\\circ$이다. ${A}와 ${C}에서 각각 한 부분만 써야 하므로 이 합을 ${deg(a)}와 ${deg(c)}보다 각각 작은 두 각으로 나누면 된다.`,
       `실제로 선분 ${length("AC")}의 한쪽에서 점 ${point("A")}와 점 ${point("C")}의 각을 ${deg(u)}와 ${deg(v)}로 그리면 ${B}는 $180^\\circ-${u}^\\circ-${v}^\\circ=${b}^\\circ$이다. 반대쪽 두 각은 $${a}^\\circ-${u}^\\circ=${a - u}^\\circ$, $${c}^\\circ-${v}^\\circ=${c - v}^\\circ$로 그릴 수 있어 ${D}도 $180^\\circ-${a - u}^\\circ-${c - v}^\\circ=${d}^\\circ$가 된다.`,
       `따라서 네 각의 크기는 차례로 ${answer}이다.`,
     ],
     methods: [
       mark(
-        `네 각의 합에서 ${deg(bc)}를 빼 ${A}와 ${D}의 합 ${deg(ad)}를 구한다.`,
-        `네 각이 두 삼각형의 각으로 나뉘어 합이 ${deg(360)}임을 보인다.`,
+        `두 합 중 ${B}와 ${C}의 합 ${deg(bc)}를 골라 네 각의 합에서 빼 ${A}와 ${D}의 합 ${deg(ad)}를 구한다.`,
+        `네 각이 두 삼각형의 각으로 나뉘어 합이 ${deg(360)}임을 보이지만 ${deg(ab)}와 ${deg(bc)} 중 어떤 합을 뺄지 결정하지 못한다.`,
         `두 삼각형에서 ${B}와 ${C}에 해당하는 각을 표시하고 남은 부분을 모아 ${deg(ad)}를 찾는다.`,
         `${B}가 겹치는데도 ${deg(ab)}와 ${deg(bc)}를 더해 네 각의 합으로 쓴다.`,
       ),
@@ -147,7 +150,7 @@ function anglePairs([ab, bc, relation, value, clue]: Notes): ReasoningCase {
           : `작은 각 하나를 빼놓고 합을 $${value}$로만 나눈다.`,
       ),
       mark(
-        `두 경우에 남은 두 각을 구하고 ${A}가 ${deg(other.a)}인 경우가 마지막 단서에 어긋남을 밝힌다.`,
+        `두 경우의 네 각을 모두 구하고 ${other.row.map(deg).join(", ")}인 경우가 ‘${clues[clue]}’라는 단서에 어긋남을 밝힌다.`,
         `${A}가 ${deg(a)}일 때 ${B}와 ${C}를 바르게 구했지만 다른 경우를 제외하지 않는다.`,
         `${C}와 ${D}의 합이 ${deg(360 - ab)}임을 이용해 ${D}부터 두 경우를 거꾸로 확인한다.`,
         `두 합이 맞다는 이유만으로 ${other.row.map(deg).join(", ")}까지 답에 넣는다.`,

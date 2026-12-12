@@ -60,7 +60,10 @@ function fan([red, blue, redApex, clue, measure, space]: Fan): ReasoningCase {
     (x) => {
       const rest = needed - stepA * x;
       const y = Math.floor(rest / stepB);
-      const start = `빨간 조각 $${x}$장을 큰 각으로 바꾸면 $${stepA}^\\circ\\times${x}=${x * stepA}^\\circ$ 늘어나므로 파란 쪽에서 $${needed}^\\circ-${x * stepA}^\\circ=${rest}^\\circ$를 보태야 한다.`;
+      const start =
+        x === 0
+          ? `빨간 조각을 모두 작은 각으로 두면 파란 쪽에서 ${deg(needed)}를 더 채워야 한다.`
+          : `빨간 조각 $${x}$장에서 큰 각을 고르면 $${stepA}^\\circ\\times${x}=${x * stepA}^\\circ$ 늘어난다. 더 필요한 각도는 $${needed}^\\circ-${x * stepA}^\\circ=${rest}^\\circ$이다.`;
       if (rest > blue * stepB)
         return {
           x,
@@ -82,7 +85,7 @@ function fan([red, blue, redApex, clue, measure, space]: Fan): ReasoningCase {
       check(totalRed + totalBlue === target);
       return {
         x,
-        text: `${start} $${rest}^\\circ\\div${stepB}^\\circ=${y}$이므로 파란 조각 $${y}$장을 바꾸면 된다. 꼭지각을 모은 조각은 빨간색 ${apexCount(red, x, redApex > redBase)}, 파란색 ${apexCount(blue, y, blueApex > blueBase)}이다.`,
+        text: `${start} ${y === 0 ? "이미 필요한 각도를 모두 채웠으므로 파란 조각은 모두 작은 각으로 둔다." : `$${rest}^\\circ\\div${stepB}^\\circ=${y}$이므로 파란 조각 $${y}$장을 바꾸면 된다.`} 꼭지각을 모은 조각은 빨간색 ${apexCount(red, x, redApex > redBase)}, 파란색 ${apexCount(blue, y, blueApex > blueBase)}이다.`,
         match: {
           r,
           b,
@@ -102,8 +105,8 @@ function fan([red, blue, redApex, clue, measure, space]: Fan): ReasoningCase {
   const redBig = redApex > redBase,
     blueBig = blueApex > blueBase;
   const blank = gap
-    ? `빨간 조각의 ${space} 하나만큼만 비워 두었다`
-    : "한 바퀴를 빈틈없이 채웠다";
+    ? `빨간 조각의 ${space} 하나만큼의 빈틈만 남았다`
+    : "빈틈이 없었다";
   return {
     parameters: { red, blue, redApex, clue, measure, space },
     branch:
@@ -112,7 +115,7 @@ function fan([red, blue, redApex, clue, measure, space]: Fan): ReasoningCase {
         : !redBig && !blueBig
           ? "두 색 모두 밑각이 큼"
           : "한 색만 꼭지각이 큼",
-    content: `이등변삼각형 종이가 빨간색 $${red}$장, 파란색 $${blue}$장 있다. 길이가 같은 두 변 사이의 각을 꼭지각, 나머지 두 각을 밑각이라 한다. 빨간 조각의 꼭지각은 ${deg(redApex)}이고 파란 조각의 ${given}.\n\n모든 조각에서 꼭짓점을 하나씩 골라 한 점에 모았다. 조각을 겹치지 않게 놓아 그 점 둘레에 ${blank}. 꼭지각을 모은 조각 수를 빨간색, 파란색 순서로 짝지어 모두 구하고, 빠짐없이 찾은 이유를 설명하시오.`,
+    content: `이등변삼각형 모양의 종이 조각이 빨간색 $${red}$장, 파란색 $${blue}$장 있다. 길이가 같은 두 변 사이의 각을 꼭지각, 나머지 두 각을 밑각이라 한다. 빨간 조각의 꼭지각은 ${deg(redApex)}이고 파란 조각의 ${given}.\n\n모든 조각에서 꼭짓점을 하나씩 골라 한 점에 모았다. 조각을 겹치지 않게 놓았더니 그 점 둘레에 ${blank}. 꼭지각을 모은 조각 수를 빨간색, 파란색 순서로 짝지어 모두 구하고, 빠짐없이 찾은 이유를 설명하시오.`,
     answer,
     steps: [
       `한 조각에서 고를 수 있는 각의 크기를 먼저 구한다. 길이가 같은 두 변과 마주 보는 두 밑각의 크기는 서로 같고 세 각의 합은 ${deg(180)}이다. ${fromApex("빨간", redApex)}`,
@@ -120,28 +123,28 @@ function fan([red, blue, redApex, clue, measure, space]: Fan): ReasoningCase {
       gap
         ? `한 점 둘레는 ${deg(360)}이고 빨간 조각의 ${space}만큼 비었으므로 모은 각의 합은 $360^\\circ-${gap}^\\circ=${target}^\\circ$이어야 한다.`
         : `한 점 둘레를 가득 채워야 하므로 모은 각의 합은 ${deg(360)}이어야 한다.`,
-      `작은 각만 모았을 때부터 시작하면 큰 각으로 바꿀 때마다 합이 늘어나므로 빠뜨리는 경우 없이 셀 수 있다. 빨간색은 ${redBig ? "밑각" : "꼭지각"}, 파란색은 ${blueBig ? "밑각" : "꼭지각"}이 더 작다. 그 합은 $${minA}^\\circ\\times${red}+${minB}^\\circ\\times${blue}=${least}^\\circ$이다.`,
+      `두 밑각이 같으므로 한 조각에서 고를 수 있는 크기는 두 가지뿐이다. 작은 각만 모은 뒤 색깔마다 몇 장을 큰 각으로 바꾸는지 따지면 빠짐없이 셀 수 있다. 빨간색은 ${redBig ? "밑각" : "꼭지각"}, 파란색은 ${blueBig ? "밑각" : "꼭지각"}이 더 작다. 그 합은 $${minA}^\\circ\\times${red}+${minB}^\\circ\\times${blue}=${least}^\\circ$이다.`,
       `더 필요한 크기는 $${target}^\\circ-${least}^\\circ=${needed}^\\circ$이다. 한 장을 큰 각으로 바꿀 때 빨간색은 $${minA + stepA}^\\circ-${minA}^\\circ=${stepA}^\\circ$, 파란색은 $${minB + stepB}^\\circ-${minB}^\\circ=${stepB}^\\circ$씩 늘어난다.`,
       max === red
         ? `빨간 조각은 $${red}$장뿐이므로 큰 각으로 바꿀 수 있는 것은 $0$장부터 $${red}$장까지이다.`
         : `빨간 조각을 $${max + 1}$장만 바꾸어도 $${stepA}^\\circ\\times${max + 1}=${stepA * (max + 1)}^\\circ$ 늘어 $${needed}^\\circ$를 넘는다. 따라서 $0$장부터 $${max}$장까지만 살핀다.`,
       ...trials.map((t) => t.text),
       ...matches.map((t) => t.proof),
-      "고른 꼭짓점을 한 점에 놓고 바로 앞 조각의 변을 따라 다음 조각의 변을 맞대면 된다. 각 조각이 제 각의 안쪽에 놓이므로 변의 길이가 달라도 겹치지 않는다.",
+      "고른 꼭짓점을 한 점에 놓고 바로 앞 조각의 변을 따라 다음 조각의 변을 맞대면 된다. 서로 맞댄 두 변의 길이가 달라도 각 조각은 고른 각 안쪽에만 놓이므로 겹치지 않는다.",
       `따라서 꼭지각을 모은 조각 수의 짝은 ${answer}이다.`,
     ],
     methods: [
       mark(
         `두 밑각이 같은 이유를 밝히고 빨간색의 ${deg(redBase)}와 파란색의 ${deg(blueBase)}를 비롯한 각의 크기와 필요한 합 ${deg(target)}를 구한다.`,
         `빨간 조각에서 밑각 하나를 ${deg(redBase)}로 구한다.`,
-        `두 밑각을 한데 모아 한 삼각형의 세 각을 반 바퀴로 나타내고 파란 조각의 ${deg(blueApex)}와 ${deg(blueBase)}도 찾아낸다.`,
+        `빨간 조각과 파란 조각의 세 각을 각각 반 바퀴로 나타내어 빨간색의 두 밑각 ${deg(redBase)}씩과 파란색의 꼭지각 ${deg(blueApex)}, 밑각 ${deg(blueBase)}를 찾아낸다.`,
         `두 밑각의 합인 ${deg(2 * redBase)}를 한 밑각의 크기로 쓴다.`,
       ),
       mark(
         `작은 각만 모은 ${deg(least)}에서 ${deg(stepA)}와 ${deg(stepB)}씩 늘려 필요한 ${deg(needed)}를 만드는 방법을 빠짐없이 구한다.`,
         `큰 각으로 한 장을 바꿀 때 빨간색은 ${deg(stepA)}, 파란색은 ${deg(stepB)} 늘어남을 보인다.`,
         `큰 각만 모은 뒤 한 장씩 작은 각으로 바꾸어 합이 ${deg(target)}가 되는 곳을 찾는다.`,
-        `큰 각으로 바꿀 때 작은 각을 빼지 않고 큰 각 전체를 더한다.`,
+        `빨간 조각을 큰 각으로 바꿀 때 작은 각 ${deg(minA)}를 빼지 않고 ${deg(minA + stepA)}를 그대로 더한다.`,
       ),
       mark(
         `큰 각이 어느 각인지 색별로 구별하고 ${answer}에서 실제로 합을 맞추어 조각을 놓을 수 있음을 보인다.`,
@@ -165,7 +168,7 @@ export const fansFamily: ReasoningFamily = {
   solve(content, figure) {
     const [r, b, a, known, value, delta, way, missing] = read(
       content,
-      /^이등변삼각형 종이가 빨간색 \$([1-9])\$장, 파란색 \$([1-9])\$장 있다\. 길이가 같은 두 변 사이의 각을 꼭지각, 나머지 두 각을 밑각이라 한다\. 빨간 조각의 꼭지각은 \$([1-9]\d{0,2})\^\\circ\$이고 파란 조각의 (?:(꼭지각|밑각)은 \$([1-9]\d{0,2})\^\\circ\$이다|꼭지각은 한 밑각보다 \$([1-9]\d{0,2})\^\\circ\$ (크다|작다))\.\n\n모든 조각에서 꼭짓점을 하나씩 골라 한 점에 모았다\. 조각을 겹치지 않게 놓아 그 점 둘레에 (?:빨간 조각의 (꼭지각|밑각) 하나만큼만 비워 두었다|한 바퀴를 빈틈없이 채웠다)\. 꼭지각을 모은 조각 수를 빨간색, 파란색 순서로 짝지어 모두 구하고, 빠짐없이 찾은 이유를 설명하시오\.$/,
+      /^이등변삼각형 모양의 종이 조각이 빨간색 \$([1-9])\$장, 파란색 \$([1-9])\$장 있다\. 길이가 같은 두 변 사이의 각을 꼭지각, 나머지 두 각을 밑각이라 한다\. 빨간 조각의 꼭지각은 \$([1-9]\d{0,2})\^\\circ\$이고 파란 조각의 (?:(꼭지각|밑각)은 \$([1-9]\d{0,2})\^\\circ\$이다|꼭지각은 한 밑각보다 \$([1-9]\d{0,2})\^\\circ\$ (크다|작다))\.\n\n모든 조각에서 꼭짓점을 하나씩 골라 한 점에 모았다\. 조각을 겹치지 않게 놓았더니 그 점 둘레에 (?:빨간 조각의 (꼭지각|밑각) 하나만큼의 빈틈만 남았다|빈틈이 없었다)\. 꼭지각을 모은 조각 수를 빨간색, 파란색 순서로 짝지어 모두 구하고, 빠짐없이 찾은 이유를 설명하시오\.$/,
       figure,
     );
     // Trial all angles in sixths of a degree: the givens can only

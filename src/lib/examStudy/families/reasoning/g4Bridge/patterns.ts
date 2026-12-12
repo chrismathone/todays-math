@@ -15,7 +15,7 @@ const strips: readonly Strip[] = [
   [37, "○△", "□△○"],
   [62, "○△", "○□△○□"],
   [43, "△○", "△△□○□"],
-  [47, "△△○□", "○□△○△△"],
+  [47, "△△○□", "○□△○△○"],
 ];
 
 const symbols = (s: string) =>
@@ -46,6 +46,10 @@ function strip([size, top, bottom]: Strip): ReasoningCase {
   const atTop = ((last - 1) % t) + 1,
     atBottom = ((fromRight - 1) % b) + 1;
   check(top[atTop - 1] === bottom[atBottom - 1]);
+  const locate = (place: number, span: number, slot: number) =>
+    slot === span
+      ? `$${place}\\div${span}=${place / span}$이므로 $${place / span}$묶음의 맨 끝인 $${span}$번째`
+      : `$${place}=${span}\\times${Math.floor(place / span)}+${slot}$이므로 묶음의 $${slot}$번째`;
   return {
     parameters: { size, top, bottom },
     branch:
@@ -59,13 +63,13 @@ function strip([size, top, bottom]: Strip): ReasoningCase {
     steps: [
       `두 줄을 같은 쪽에서 읽어야 마주 보는 도형을 비교하기 쉽다. 아래는 오른쪽에서 $${b}$칸씩 채우므로 $${size}=${b}\\times${full}+${rest}$에서 왼쪽 끝에 $${rest}$칸이 남는다.`,
       `남은 곳에도 오른쪽부터 묶음의 처음 ${symbols(bottom.slice(0, rest))} 순서로 그린다. 왼쪽에서 읽으면 ${symbols(reversed(bottom.slice(0, rest)))} 다음에 온전한 묶음을 거꾸로 읽은 ${symbols(reversed(bottom))} 순서가 이어진다. 오른쪽에서 같은 묶음이 이어지므로 왼쪽에서 읽을 때도 $${b}$칸 뒤에는 매번 같은 모양이 온다. 따라서 왼쪽부터는 ${symbols(left)} 묶음이 되풀이된다.`,
-      `$${length}$칸에는 위의 $${t}$칸 묶음이 $${length}\\div${t}=${length / t}$번, 아래의 $${b}$칸 묶음이 $${length}\\div${b}=${length / b}$번씩 꼭 들어간다. 그다음에는 두 줄이 모두 처음 순서부터 다시 시작하므로 $${length}$칸씩 끊어도 된다.`,
+      `위의 묶음이 끝나는 칸을 왼쪽부터 차례로 쓰면 ${numbers(range(1, length / t).map((k) => k * t))}번째가 나온다. 이 중 $${length}$칸에는 위의 $${t}$칸 묶음이 $${length}\\div${t}=${length / t}$번, 아래의 $${b}$칸 묶음이 $${length}\\div${b}=${length / b}$번씩 꼭 들어간다. 그다음에는 두 줄이 모두 처음 순서부터 다시 시작하므로 $${length}$칸씩 끊어도 된다.`,
       `처음 $${length}$칸의 위는 ${symbols(up)}, 아래는 ${symbols(down)} 순서이다. 왼쪽부터 하나씩 짝지으면 ${same.map((i) => `$${i}$번째의 ${symbols(up[i - 1])}`).join(", ")}만 서로 같다.`,
       `$${size}=${length}\\times${repeats}+${tail}$이므로 온전한 $${repeats}$묶음에서 같은 칸은 $${same.length}\\times${repeats}=${same.length * repeats}$칸이다.`,
       extra.length
         ? `끝에 남은 $${tail}$칸에서는 처음 묶음의 $1$번째부터 $${tail}$번째까지가 다시 나온다. 이 중 ${numbers(extra)}번째가 같으므로 모두 $${same.length * repeats}+${extra.length}=${count}$칸이다. 마지막으로 같은 곳은 $${length}\\times${repeats}=${before}$칸 뒤의 $${place}$번째이므로 $${before}+${place}=${last}$번째이다.`
         : `끝의 $${tail}$칸은 같아지는 첫 자리인 $${same[0]}$번째까지 이르지 못한다. 따라서 마지막으로 같은 곳은 마지막 온전한 묶음의 $${place}$번째이다. 그 앞에는 $${length}\\times${repeats - 1}=${before}$칸이 있으므로 $${before}+${place}=${last}$번째이다.`,
-      `실제로 이 칸은 오른쪽에서 $${size}-${last}+1=${fromRight}$번째이다. 위는 $${last}=${t}\\times${(last - atTop) / t}+${atTop}$에서 묶음의 $${atTop}$번째이고, 아래는 $${fromRight}=${b}\\times${(fromRight - atBottom) / b}+${atBottom}$에서 묶음의 $${atBottom}$번째이므로 둘 다 ${symbols(top[atTop - 1])}이다.`,
+      `실제로 이 칸은 오른쪽에서 $${size}-${last}+1=${fromRight}$번째이다. 위는 ${locate(last, t, atTop)}이고, 아래는 ${locate(fromRight, b, atBottom)}이므로 둘 다 ${symbols(top[atTop - 1])}이다.`,
       `따라서 ${answer}이다.`,
     ],
     methods: [
@@ -78,7 +82,7 @@ function strip([size, top, bottom]: Strip): ReasoningCase {
       mark(
         `두 줄이 $${length}$칸 뒤에 함께 처음 순서로 돌아옴을 설명하고 묶음마다 같은 $${same.length}$곳을 찾는다.`,
         `처음 $${length}$칸에서 같은 곳을 찾지만 다음 묶음에서도 같은 까닭을 보이지 못한다.`,
-        `위에 그린 각 모양이 나타나는 자리와 아래의 같은 모양이 나타나는 자리를 따로 적어 겹치는 곳만 센다.`,
+        `위의 ${symbols(top)}에서 각 모양이 나타나는 자리와 아래의 ${symbols(bottom)}에서 같은 모양이 나타나는 자리를 따로 적어 겹치는 곳만 센다.`,
         `위쪽 한 묶음인 $${t}$칸만 살피고 아래쪽도 그 뒤에서 첫 순서로 되돌아간다고 본다.`,
       ),
       mark(
