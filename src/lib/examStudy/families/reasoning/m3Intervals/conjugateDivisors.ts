@@ -114,5 +114,5 @@ export const conjugateDivisors = real(
       return `$${count}$개, 최댓값은 $${largest}$`;
     },
   },
-  true,
+  "근호를 포함한 식의 계산",
 );

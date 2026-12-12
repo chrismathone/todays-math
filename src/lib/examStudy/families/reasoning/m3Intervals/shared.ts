@@ -12,12 +12,15 @@ export {
 
 export function real(
   family: Omit<ReasoningFamily, "grade" | "section">,
-  radicals = false,
+  section:
+    | "무리수와 실수"
+    | "근호를 포함한 식의 계산"
+    | "제곱근의 뜻과 성질" = "무리수와 실수",
 ): ReasoningFamily {
   return {
     ...family,
     grade: "중3",
-    section: radicals ? "근호를 포함한 식의 계산" : "무리수와 실수",
+    section,
     cases: family.cases.map((c) => ({ ...c, steps: c.steps.map(mathJosa) })),
   };
 }

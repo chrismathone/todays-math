@@ -1,5 +1,6 @@
 import { expect, describe, it } from "vitest";
 import { m3IntervalsFamilies } from "@/lib/examStudy/families/reasoning/m3Intervals";
+import { signedCircuit } from "@/lib/examStudy/families/reasoning/m3Intervals/signedCircuit";
 import { balancedDistances } from "@/lib/examStudy/families/reasoning/m3Intervals/balancedDistances";
 import { decimalCensus } from "@/lib/examStudy/families/reasoning/m3Intervals/decimalCensus";
 import { midpointArrival } from "@/lib/examStudy/families/reasoning/m3Intervals/midpointArrival";
@@ -20,7 +21,7 @@ describe("중3 실수와 근호 · 수직선과 분류, 역으로 복원하는 �
         for (const text of [
           c.content.slice(0, -2),
           c.content + " 단, 조건이 더 있다.",
-          c.content.replace("자연수", "정수"),
+          c.content.replace(/자연수|실수/, "정수"),
         ])
           expect(() => f.solve(text)).toThrow();
         expect(() => f.solve(c.content, { version: "unknown" })).toThrow();
@@ -33,6 +34,57 @@ describe("중3 실수와 근호 · 수직선과 분류, 역으로 복원하는 �
         );
       }
     });
+
+  it("다섯 합 중 어느 것을 빼도 반례가 생기고, 모두 있으면 두 조로 한정된다", () => {
+    for (const { content, answer } of signedCircuit.cases) {
+      const squares = numberList(content),
+        magnitudes = squares.map(Math.sqrt);
+      const [p, q, r, s, h] = magnitudes;
+      const bound = 2 * Math.max(...magnitudes);
+      const accepted: number[][] = [];
+      const missing = new Set<number>();
+      let negatives = 0;
+      // Since 2a=(a+b)-(b+c)+(a+c), all possible a are half-integers
+      // within this bound. Keep b and d independent of the diagonal c.
+      const evaluate = (a: number, b: number, c: number, d: number) => {
+        const constraints = [a + b, b + c, c + d, d + a, a + c].map(
+          (u, i) => u * u === squares[i],
+        );
+        if (constraints.every(Boolean)) {
+          if (a + b + c + d > 0) accepted.push([a, b, c, d]);
+          else negatives++;
+        }
+        if (a + b + c + d > 0 && constraints.filter(Boolean).length === 4)
+          missing.add(constraints.indexOf(false));
+      };
+      for (let a = -bound; a <= bound; a += 0.5) {
+        for (const b of [p - a, -p - a])
+          for (const d of [s - a, -s - a]) {
+            for (const c of [h - a, -h - a]) evaluate(a, b, c, d);
+            // An extra witness with no diagonal restriction.
+            for (const c of [q - b, -q - b])
+              if (Math.abs(a + c) !== h) evaluate(a, b, c, d);
+          }
+        for (const c of [h - a, -h - a])
+          for (const b of [q - c, -q - c])
+            for (const d of [r - c, -r - c]) {
+              if (Math.abs(a + b) !== p || Math.abs(a + d) !== s)
+                evaluate(a, b, c, d);
+            }
+      }
+      expect(missing.size, content).toBe(5);
+      expect(negatives).toBe(2);
+      expect(accepted).toHaveLength(2);
+      expect(answer.match(/-?\d+/g)?.map(Number)).toEqual(accepted.flat());
+      const swapped = content.replace(
+        squares.join(","),
+        [s * s, r * r, q * q, p * p, h * h].join(","),
+      );
+      expect(signedCircuit.solve(swapped).match(/-?\d+/g)?.map(Number)).toEqual(
+        accepted.flatMap(([a, b, c, d]) => [a, d, c, b]),
+      );
+    }
+  });
 
   it("거리의 절댓값을 직접 더하며 약분, 순서, 바깥 점, 제곱수 배제를 검산한다", () => {
     for (const { content, answer } of balancedDistances.cases) {
