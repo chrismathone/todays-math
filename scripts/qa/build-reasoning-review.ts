@@ -150,7 +150,19 @@ async function build() {
         .startsWith("64°, 80°, 100°"),
     );
     if (start > 0) tasks.push(...tasks.splice(0, start));
-    rows.push({ id, version, grade, section, difficulty, title, ids, tasks });
+    const chapter = terms[ids[0]].chapter;
+    if (ids.some((i) => terms[i].chapter !== chapter)) throw Error(id);
+    rows.push({
+      id,
+      version,
+      grade,
+      chapter,
+      section,
+      difficulty,
+      title,
+      ids,
+      tasks,
+    });
   }
   rows.sort(
     (a, b) =>
@@ -176,9 +188,15 @@ async function build() {
       const eligible = all.filter(
         (f) => level === "전체" || level === f.difficulty,
       );
-      for (const concept of new Set(["", ...eligible.flatMap((f) => f.ids)])) {
+      const scopeKeys = (f: (typeof eligible)[number]) => [
+        "",
+        ...f.ids,
+        `chapter:${f.chapter}`,
+        `lesson:${f.chapter}::${f.section}`,
+      ];
+      for (const scope of new Set(eligible.flatMap(scopeKeys))) {
         const group = eligible
-          .filter((f) => !concept || f.ids.includes(concept))
+          .filter((f) => scopeKeys(f).includes(scope))
           .map((f) => ({
             id: f.id,
             concepts: f.ids.map((id) => ({ id, ...terms[id] })),
@@ -187,7 +205,7 @@ async function build() {
           }));
         for (const cap of [5, 10]) {
           if (group.length <= cap) continue;
-          const key = [grade, level, concept, cap].join("|");
+          const key = [grade, level, scope, cap].join("|");
           const rounds: string[][] = [];
           for (let i = 0; i < group.length; i++) {
             const chosen = chooseReasoningSet(group, cap, rounds.at(-1), i);

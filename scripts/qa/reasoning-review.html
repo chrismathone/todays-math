@@ -28,7 +28,7 @@ button[aria-pressed=true],button.primary{background:var(--teal);border-color:var
 #limits button[disabled]{opacity:.45;cursor:default}
 #reroll[hidden]{display:none}
 .row{margin:9px 0 14px}
-#concept{min-width:0;max-width:100%;flex:auto;font-weight:500;text-overflow:ellipsis}
+#lesson,#concept{min-width:0;max-width:100%;flex:1 1 0;font-weight:500;text-overflow:ellipsis}
 .tools,.heading,.switch{justify-content:space-between}
 #counts{font-weight:750;letter-spacing:-.02em}
 #counts span{font-size:14px;font-weight:500;color:var(--sub);white-space:nowrap}
@@ -65,7 +65,7 @@ aside{margin:20px 0;font-size:14px;color:var(--sub)}
 table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;border-bottom:1px solid var(--line);padding:7px 5px}
 td.num,th.num{text-align:center;white-space:nowrap}
 .link{border:none;min-height:0;background:none;padding:2px 0;color:var(--teal);text-align:left;text-decoration:underline;text-underline-offset:3px;font-weight:500}
-@media(max-width:630px){main{padding:22px 13px 60px}.logo span{font-size:12px}article{padding:19px 16px 13px}.heading small{margin-left:auto}.task{font-size:16px;margin-top:15px}#grades{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}#grades button{min-width:0;padding:7px 0}#levels{width:100%}#levels button{flex:1;padding:8px}#concept{width:100%}#counts{width:100%}.row{gap:9px}.proof p,.criterion{font-size:15px}.katex{font-size:1em}.switch span{font-size:12px}.switch button{padding:7px}.switch{gap:9px}.note{font-size:14px}.serial{font-size:13px;margin-right:6px}.tools{margin:15px 0 8px}td,th{font-size:12px}}
+@media(max-width:630px){main{padding:22px 13px 60px}.logo span{font-size:12px}article{padding:19px 16px 13px}.heading small{margin-left:auto}.task{font-size:16px;margin-top:15px}#grades{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}#grades button{min-width:0;padding:7px 0}#levels{width:100%}#levels button{flex:1;padding:8px}#lesson,#concept{width:100%;flex-basis:100%}#counts{width:100%}.row{gap:9px}.proof p,.criterion{font-size:15px}.katex{font-size:1em}.switch span{font-size:12px}.switch button{padding:7px}.switch{gap:9px}.note{font-size:14px}.serial{font-size:13px;margin-right:6px}.tools{margin:15px 0 8px}td,th{font-size:12px}}
 @media print{@page{size:A4;margin:16mm} :root{color:#111;background:white}main{width:100%;padding:0}nav,.logo,.tools,details,.switch,aside,#back,#info,.empty{display:none!important}h1{font-size:18pt}article{border:none;border-top:1px solid #333;border-radius:0;break-inside:avoid;padding:14pt 0 5pt;margin:0 0 14pt;min-height:87mm}.task{font-size:11.5pt;line-height:1.85}.serial{color:#111;background:none;padding:0}.tag,.heading small{color:#222}figure>svg{max-height:58mm}}
 </style>
 </head>
@@ -75,7 +75,7 @@ td.num,th.num{text-align:center;white-space:nowrap}
 <h1 id="title">수학 심화 서술형</h1>
 <nav aria-label="출제 범위">
 <div id="grades" role="group" aria-label="학년"></div>
-<div class="row"><div id="levels" role="group" aria-label="난도"></div><select aria-label="교재 개념" id="concept"></select></div>
+<div class="row"><div id="levels" role="group" aria-label="난도"></div><select aria-label="단원과 차시" id="lesson"></select><select aria-label="교재 개념" id="concept"></select></div>
 <div class="row"><div id="limits" role="group" aria-label="유형별 한 문제씩"></div><button id="reroll" hidden>다른 유형으로 구성</button></div>
 </nav>
 <div class="tools"><p id="counts" aria-live="polite"></p><div><button class="primary" id="toggle">풀이 모두 열기</button><button id="reset">같은 유형 새 문제</button><button id="print">문제만 인쇄</button></div></div>
@@ -90,16 +90,42 @@ td.num,th.num{text-align:center;white-space:nowrap}
 "use strict";
 const {terms,rows,sets}=/*data*/;
 const byId=id=>document.getElementById(id),grades=["초3","초4","초5","초6","중1","중2","중3"],levels=["전체","심화중","심화상"];
-const query=new URLSearchParams(location.hash.slice(1)||location.search),indices=new Map();
-let grade=grades.includes(query.get("grade"))?query.get("grade"):"중3";
-let level=levels.includes(query.get("level"))?query.get("level"):"전체",concept="";
-let current=[],limit=[5,10].includes(Number(query.get("count")))?Number(query.get("count")):0;
+const indices=new Map();
+let grade,level,concept,lesson,limit,current=[];
 let round=0,scope="";
 const byFamily=new Map(rows.map(f=>[f.id,f]));
 const esc=v=>String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 const tex=v=>katex.renderToString(v,{throwOnError:true,strict:"error",trust:false,output:"htmlAndMathml"});
 const render=t=>t.split("$").map((v,i)=>i%2?tex(v):esc(v)).join("");
-if(terms[query.get("concept")]?.grade===grade&&rows.some(f=>f.ids.includes(query.get("concept"))))concept=query.get("concept");
+const inLesson=f=>!lesson||lesson==="chapter:"+f.chapter||lesson==="lesson:"+f.chapter+"::"+f.section;
+function useLink(){
+ const query=new URLSearchParams(location.hash.slice(1)||location.search);
+ grade=grades.includes(query.get("grade"))?query.get("grade"):"중3";
+ level=levels.includes(query.get("level"))?query.get("level"):"전체";
+ limit=[5,10].includes(Number(query.get("count")))?Number(query.get("count")):0;
+ lesson=query.get("lesson")?"lesson:"+query.get("lesson"):query.get("chapter")?"chapter:"+query.get("chapter"):"";
+ if(!rows.some(f=>f.grade===grade&&inLesson(f)))lesson="";
+ const id=query.get("concept");
+ concept=terms[id]?.grade===grade&&rows.some(f=>inLesson(f)&&f.ids.includes(id))?id:"";
+ round=0;scope="";show();
+}
+function lessonOptions(all){
+ const select=byId("lesson"),library=Object.values(terms).filter(t=>t.grade===grade);
+ const choice=(name,key,list)=>new Option(name.replaceAll("$","")+" · "+list.filter(atLevel).length+"유형",key);
+ select.replaceChildren(choice("단원과 차시 전체","",all));
+ for(const chapter of new Set(library.map(t=>t.chapter))){
+  const group=document.createElement("optgroup"),cluster=all.filter(f=>f.chapter===chapter);
+  if(!cluster.length)continue;
+  group.label=chapter;
+  group.append(choice(chapter+" 전체","chapter:"+chapter,cluster));
+  for(const section of new Set(library.filter(t=>t.chapter===chapter).map(t=>t.section))){
+   const matches=cluster.filter(f=>f.section===section);
+   if(matches.length)group.append(choice(section,"lesson:"+chapter+"::"+section,matches));
+  }
+  select.append(group);
+ }
+ select.value=lesson;
+}
 const variant=f=>indices.get(f.id)??0;
 const atLevel=f=>level==="전체"||f.difficulty===level;
 function switches(id,options,selected,action){
@@ -146,18 +172,21 @@ function coverage(){
   return `<tr><td>${render(t.section)}</td><td>${list.length?'<button class="link" data-id="'+esc(id)+'">'+title+'</button>':title}</td><td class="num">${counts[0]||""}</td><td class="num">${counts[1]||""}</td></tr>`;
  });
  holder.innerHTML='<table><thead><tr><th>차시</th><th>개념</th><th class="num">심화중</th><th class="num">심화상</th></tr></thead><tbody>'+tr.join("")+'</tbody></table>';
- holder.querySelectorAll("button").forEach(b=>b.onclick=()=>{concept=b.dataset.id;level="전체";byId("coverage").open=false;show();window.scrollTo(0,0)});
+ holder.querySelectorAll("button").forEach(b=>b.onclick=()=>{concept=b.dataset.id;level="전체";lesson="";byId("coverage").open=false;show();window.scrollTo(0,0)});
 }
 function show(){
- switches("grades",grades,grade,g=>{grade=g;concept=""});
+ switches("grades",grades,grade,g=>{grade=g;concept="";lesson=""});
  switches("levels",levels,level,l=>level=l);
  const all=rows.filter(f=>f.grade===grade);
- const concepts=[...new Set(all.flatMap(f=>f.ids))];
- byId("concept").replaceChildren(new Option("교재 개념 전체",""),...concepts.map(id=>new Option(terms[id].term.replaceAll("$","")+" · "+all.filter(f=>f.ids.includes(id)&&atLevel(f)).length+"유형",id)));
+ lessonOptions(all);
+ const scoped=all.filter(inLesson),ids=new Set(scoped.flatMap(f=>f.ids));
+ const concepts=Object.keys(terms).filter(id=>ids.has(id));
+ const label=lesson.startsWith("lesson:")?scoped[0].section:lesson?scoped[0].chapter:"심화 서술형";
+ byId("concept").replaceChildren(new Option("교재 개념 전체",""),...concepts.map(id=>new Option(terms[id].term.replaceAll("$","")+" · "+scoped.filter(f=>f.ids.includes(id)&&atLevel(f)).length+"유형",id)));
  byId("concept").value=concept;
- byId("title").innerHTML=grade+" 수학 · "+(concept?render(terms[concept].term):"심화 서술형");
- const eligible=all.filter(f=>atLevel(f)&&(!concept||f.ids.includes(concept)));
- const scopeKey=[grade,level,concept,limit].join("|");
+ byId("title").innerHTML=grade+" 수학 · "+(concept?render(terms[concept].term):render(label));
+ const eligible=scoped.filter(f=>atLevel(f)&&(!concept||f.ids.includes(concept)));
+ const scopeKey=[grade,level,concept||lesson,limit].join("|");
  if(scopeKey!==scope){round=0;scope=scopeKey}
  const choices=sets[scopeKey]??[];
  current=choices.length?choices[round%choices.length].map(id=>byFamily.get(id)):eligible;
@@ -172,9 +201,10 @@ function show(){
  for(const id of ["toggle","reset","print"])byId(id).disabled=!current.length;
  byId("items").replaceChildren(...current.map(card));
  if(!current.length)byId("items").innerHTML='<p class="empty">이 개념과 난도를 함께 만족하는 유형을 아직 등록하지 않았습니다. 난도나 개념을 바꿔 보세요.</p>';
- byId("footer").textContent=`${grade} 교재의 기본 개념 ${Object.values(terms).filter(c=>c.grade===grade).length}개 중 ${concepts.length}개에 연결했습니다. 난도는 출제자의 판단이며 학생 정답률로 확인하지 않았습니다.`;
+ byId("footer").textContent=`${grade} 교재의 기본 개념 ${Object.values(terms).filter(c=>c.grade===grade).length}개 중 ${new Set(all.flatMap(f=>f.ids)).size}개에 연결했습니다. 난도는 출제자의 판단이며 학생 정답률로 확인하지 않았습니다.`;
  update();coverage();
 }
+byId("lesson").onchange=e=>{lesson=e.target.value;concept="";show()};
 byId("concept").onchange=e=>{concept=e.target.value;show()};
 byId("coverage").ontoggle=coverage;
 byId("toggle").onclick=()=>{const els=[...document.querySelectorAll("#items .solution")],on=els.some(e=>!e.open);els.forEach(e=>e.open=on);update()};
@@ -187,7 +217,8 @@ byId("reroll").onclick=()=>{
 byId("reset").onclick=()=>{for(const f of current)indices.set(f.id,(variant(f)+1)%f.tasks.length);show()};
 byId("print").onclick=()=>window.print();
 byId("back").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
-show();
+window.addEventListener("hashchange",useLink);
+useLink();
 </script>
 </body>
 </html>

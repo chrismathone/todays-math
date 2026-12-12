@@ -71,9 +71,16 @@ async function inspect() {
       assert.equal(await page.locator(".task").first().textContent(), start);
       await page.locator("#reset").click();
       assert.notEqual(await page.locator(".task").first().textContent(), start);
+      await page.locator("#lesson").selectOption({ index: 2 });
+      const firstScope = await page.locator("#lesson").inputValue();
+      assert.ok(firstScope.startsWith("lesson:"));
+      const firstUnit = firstScope.split("::")[1];
+      const tags = await page.locator(".tag").allTextContents();
+      assert.ok(tags.length && tags.every((t) => t.includes(firstUnit)));
       await page.locator("#concept").selectOption({ index: 1 });
       assert.ok((await page.locator("article").count()) > 0);
-      await page.locator("#concept").selectOption("");
+      await page.locator("#lesson").selectOption("");
+      assert.equal(await page.locator("#concept").inputValue(), "");
       for (const tier of ["심화중", "심화상"]) {
         await page.getByRole("button", { name: tier, exact: true }).click();
         const headers = await page
@@ -148,6 +155,38 @@ async function inspect() {
       await page.locator("#limits [aria-pressed=true]").innerText(),
       "10문항",
     );
+    const base = process.argv[2].split("#")[0];
+    const chapter = "1. 실수와 그 계산";
+    await page.goto(
+      base + "#" + new URLSearchParams({ grade: "중3", chapter, count: "10" }),
+    );
+    await page.waitForFunction(
+      () =>
+        document.querySelector<HTMLSelectElement>("#lesson")?.value ===
+        "chapter:1. 실수와 그 계산",
+    );
+    const units = [
+      "제곱근의 뜻과 성질",
+      "무리수와 실수",
+      "근호를 포함한 식의 계산",
+    ];
+    const headings = await page.locator(".tag").allTextContents();
+    assert.equal(headings.length, 10);
+    assert.ok(units.every((u) => headings.some((h) => h.endsWith(u))));
+    assert.ok(headings.every((h) => units.some((u) => h.endsWith(u))));
+    const lesson = chapter + "::" + units[1];
+    await page.goto(
+      base +
+        "#" +
+        new URLSearchParams({ grade: "중3", lesson, concept: "e5-1-2-5-c2" }),
+    );
+    await page.waitForFunction(
+      (s) => document.querySelector<HTMLSelectElement>("#lesson")?.value === s,
+      "lesson:" + lesson,
+    );
+    assert.equal(await page.locator("#concept").inputValue(), "");
+    const filtered = await page.locator(".tag").allTextContents();
+    assert.ok(filtered.length && filtered.every((h) => h.endsWith(units[1])));
     console.log({ total, errors });
     assert.deepEqual(errors, []);
   } finally {
