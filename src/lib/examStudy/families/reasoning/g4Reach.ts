@@ -10,6 +10,8 @@ import { footFamily } from "./g4Reach/foot";
 import { gridLines } from "./g4Reach/gridLines";
 import { diagonalRoute } from "./g4Reach/diagonalRoute";
 import { cuts } from "./g4Reach/cuts";
+import { rental } from "./g4Reach/rental";
+import { birds } from "./g4Reach/birds";
 
 const paired: readonly (readonly [
   ReasoningFamily,
@@ -20,6 +22,7 @@ const paired: readonly (readonly [
   [angleNotes, lostCorners, ["e4-1-2-5-c1", "e4-1-2-5-c2"]],
   [blueAngles, angleRing, ["e4-2-2-4-c3"]],
   [footFamily, gridLines, ["e4-2-4-1-c2", "e4-2-4-1-c3"]],
+  [rental, birds, ["e4-2-5-3-c1", "e4-2-5-3-c2"]],
   [diagonalRoute, cuts, ["e4-2-6-3-c1", "e4-2-6-3-c3"]],
 ];
 

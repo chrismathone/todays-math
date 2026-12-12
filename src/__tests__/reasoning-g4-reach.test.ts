@@ -39,6 +39,8 @@ const terms: Record<string, string> = {
   "e4-2-2-4-c3": "삼각형의 각 분류",
   "e4-2-4-1-c2": "수선",
   "e4-2-4-1-c3": "수선의 성질",
+  "e4-2-5-3-c1": "자료의 점 찍기",
+  "e4-2-5-3-c2": "변화 예상의 한계",
   "e4-2-6-3-c1": "대각선",
   "e4-2-6-3-c3": "한 꼭짓점의 대각선",
 };
@@ -64,6 +66,12 @@ it("두 교재의 실제 개념·차시와 난도 쌍을 대조하고 숫자·�
   const forms = new Set(
     previous.flatMap((f) => f.cases.map((q) => shape(q.content))),
   );
+  expect(g4ReachFamilies).toHaveLength(12);
+  expect(new Set(g4ReachFamilies.map((f) => f.section)).size).toBe(6);
+  for (const level of ["심화중", "심화상"])
+    expect(g4ReachFamilies.filter((f) => f.difficulty === level)).toHaveLength(
+      6,
+    );
   expect(Object.keys(g4ReachAnchors).sort()).toEqual(
     g4ReachFamilies.map((f) => f.id).sort(),
   );
@@ -825,5 +833,200 @@ it.each(family("cuts").cases)(
     expect(printed).toEqual(possible);
     expect(possible.length).toBeGreaterThanOrEqual(2);
     expect(endpoints && ignoreGap && ignoreMarks).toBe(true);
+  },
+);
+
+it.each(family("rental").cases)(
+  "자전거 한 대씩 확인하고 눈금선, 높이 중복 금지, 순위가 각각 꼭 필요한지 확인 %#",
+  (q) => {
+    const { unit, previous, from, relative, count } = q.parameters as {
+      unit: number;
+      previous: number[];
+      from: string;
+      relative: string;
+      count: number;
+    };
+    const weekdays = "월화수목금토";
+    const day = weekdays[previous.length];
+    const changes = previous.slice(1).map((x, i) => x - previous[i]);
+    const forecast = previous.at(-1)! + changes[weekdays.indexOf(from)];
+    const positions: number[] = [];
+    const relaxed = [false, false, false];
+    for (let value = 0; value <= Math.max(...previous) + unit; value++) {
+      const sorted = [...previous, value].sort((a, b) =>
+        relative === "높은" ? b - a : a - b,
+      );
+      const rules = [
+        value % unit === 0,
+        !previous.includes(value),
+        sorted.indexOf(value) === count,
+      ];
+      if (rules.every(Boolean)) positions.push(value);
+      rules.forEach((ok, i) => {
+        if (!ok && rules.every((v, j) => j === i || v)) relaxed[i] = true;
+      });
+    }
+    expect(positions.length).toBeGreaterThan(0);
+    expect(relaxed).toEqual([true, true, true]);
+    expect(q.answer.startsWith(day + "요일의 세로줄")).toBe(true);
+    expect(numbers(q.answer).map((height) => height * unit)).toEqual([
+      forecast,
+      ...positions,
+    ]);
+    if (positions.every((x) => x === forecast))
+      expect(q.answer.endsWith("예상은 반드시 맞았다.")).toBe(true);
+    else if (positions.includes(forecast))
+      expect(
+        q.answer.endsWith("예상은 맞았을 수도 있고 틀렸을 수도 있다."),
+      ).toBe(true);
+    else expect(q.answer.endsWith("예상은 틀렸다.")).toBe(true);
+    const firstDay = weekdays.indexOf(from);
+    const newDay = changes.findIndex(
+      (x, i) =>
+        x !== changes[firstDay] && previous.at(-1)! + x >= 0 && i !== firstDay,
+    );
+    expect(newDay).toBeGreaterThanOrEqual(0);
+    const different = q.content.replace(
+      `${from}요일에서 ${weekdays[firstDay + 1]}요일까지와`,
+      `${weekdays[newDay]}요일에서 ${weekdays[newDay + 1]}요일까지와`,
+    );
+    const other = family("rental").solve(different);
+    expect(numbers(other)).toEqual([
+      (previous.at(-1)! + changes[newDay]) / unit,
+      ...positions.map((v) => v / unit),
+    ]);
+    expect(other).not.toEqual(q.answer);
+    for (const damaged of [
+      q.content.replace("높이가 서로 달랐다", "높이가 같아도 된다"),
+      q.content.replace("점보다", "점만큼"),
+      q.content.replace("요일부터", "요일까지"),
+      q.content.replace("요일에서", "요일과"),
+      q.content.replace(`${day}요일 점보다`, "월요일 점보다"),
+    ])
+      expect(() => family("rental").solve(damaged)).toThrow();
+  },
+);
+
+it("같은 순서의 자전거 수를 옮기거나 위아래만 뒤집어 반복하지 않는다", () => {
+  const rows = family("rental").cases;
+  const orders = rows.map(({ parameters }) => {
+    const previous = parameters.previous as number[];
+    const order = [...previous]
+      .sort((a, b) => a - b)
+      .map((v) => previous.indexOf(v));
+    return [order.join(""), order.reverse().join("")].sort()[0];
+  });
+  expect(new Set(orders).size).toBe(rows.length);
+  for (const phrase of [
+    "반드시 맞았다",
+    "맞았을 수도 있고 틀렸을 수도 있다",
+    "예상은 틀렸다",
+  ])
+    expect(rows.filter((q) => q.answer.includes(phrase))).toHaveLength(4);
+});
+
+// For the independent audit, find actual horizontal positions along
+// the two time intervals. A touch at the shared day is the same position
+// on both pieces, so a Set counts it only once.
+function locations(start: number, second: number, end: number, level: number) {
+  const places = new Set<number>();
+  for (const [day, a, b] of [
+    [0, start, second],
+    [1, second, end],
+  ]) {
+    if (a === b) {
+      if (a === level) return Infinity;
+      continue;
+    }
+    const where = (level - a) / (b - a);
+    if (where >= 0 && where <= 1) places.add(day + where);
+  }
+  return places.size;
+}
+
+it.each(family("birds").cases)(
+  "이틀의 새 수를 한 마리씩 바꾸며 만나는 위치와 각 예상의 성패를 따로 대조한다 %#",
+  (q) => {
+    const {
+      unit,
+      monday,
+      tuesday,
+      sum,
+      lower,
+      lowCount,
+      upper,
+      highCount,
+      repeat,
+    } = q.parameters as {
+      unit: number;
+      monday: number;
+      tuesday: number;
+      sum: number;
+      lower: number;
+      lowCount: number;
+      upper: number;
+      highCount: number;
+      repeat: boolean;
+    };
+    const hits: number[][] = [];
+    const relaxed = [false, false, false, false];
+    for (let wed = 0; wed <= sum; wed++)
+      for (let thu = 0; thu <= sum; thu++) {
+        const conditions = [
+          wed + thu === sum,
+          wed % unit === 0 && thu % unit === 0,
+          locations(tuesday, wed, thu, lower) === lowCount,
+          locations(tuesday, wed, thu, upper) === highCount,
+        ];
+        if (conditions.every(Boolean)) hits.push([wed, thu]);
+        conditions.forEach((ok, i) => {
+          if (!ok && conditions.every((v, j) => j === i || v))
+            relaxed[i] = true;
+        });
+      }
+    expect(relaxed).toEqual([true, true, true, true]);
+    expect(hits.length).toBeGreaterThan(1);
+    const checkAnswer = (answer: string, same: boolean) => {
+      const report = Array.from(
+        answer.matchAll(
+          /\$\((\d+),(\d+)\)\$에서는 (두 날 모두 맞았|두 날 모두 틀렸|수요일만 맞았|목요일만 맞았)/g,
+        ),
+      );
+      expect(report.map((m) => [+m[1] * unit, +m[2] * unit])).toEqual(hits);
+      const wedGuess = same ? monday : tuesday * 2 - monday;
+      const thuGuess = same ? tuesday : tuesday * 3 - monday * 2;
+      for (const [i, [wed, thu]] of hits.entries()) {
+        const right = [];
+        if (wed === wedGuess) right.push("수요일");
+        if (thu === thuGuess) right.push("목요일");
+        expect(report[i][3]).toBe(
+          right.length === 2
+            ? "두 날 모두 맞았"
+            : right.length === 1
+              ? right[0] + "만 맞았"
+              : "두 날 모두 틀렸",
+        );
+      }
+    };
+    checkAnswer(q.answer, repeat);
+    const orders = [
+      "월요일에서 화요일까지 변한 방향과 양이 수요일과 목요일에도 하루씩 그대로 이어질",
+      "월요일과 화요일의 수가 수요일과 목요일에 차례로 한 번 더 나타날",
+    ];
+    if (tuesday * 3 >= monday * 2) {
+      const other = family("birds").solve(
+        q.content.replace(orders[Number(repeat)], orders[Number(!repeat)]),
+      );
+      checkAnswer(other, !repeat);
+      expect(other).not.toEqual(q.answer);
+    }
+    for (const damaged of [
+      q.content.replace("같은 곳은 한 번만 센다.", ""),
+      q.content.replace("목요일의 수를 더하면", "목요일의 수를 빼면"),
+      q.content.replace("화요일 점부터", "월요일 점부터"),
+      q.content.replace(`${upper}$마리 눈금선`, () => `${lower}$마리 눈금선`),
+      q.content.replace(`${sum}$마리이다.`, () => `${sum + 1}$마리이다.`),
+    ])
+      expect(() => family("birds").solve(damaged)).toThrow();
   },
 );
