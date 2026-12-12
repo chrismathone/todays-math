@@ -79,7 +79,7 @@ function planterCase([
       work: [
         text,
         `따라서 기준으로 삼은 흙 ${cubic(block)}의 $${move}\\div${step}=${times}$배를 옮겨야 한다. 옮긴 부피는 ${cubic(`${block}\\times${times}=${volume}`)}이고, 가는 ${cm(`${drop}\\times${times}=${down}`)} 낮아지고 나는 ${cm(`${rise}\\times${times}=${up}`)} 높아진다.`,
-        `실제로 가에서 덜어 낸 양은 ${cubic(`${a}\\times${down}=${volume}`)}, 나에 더한 양은 ${cubic(`${b}\\times${up}=${volume}`)}로 같다. 처음 높이가 가 ${cm(start + end)}, 나 ${cm(end)}이면 차는 ${cm(`${start + end}-${end}=${start}`)}이다.`,
+        `실제로 가에서 덜어 낸 양은 ${cubic(`${a}\\times${down}=${volume}`)}, 나에 더한 양은 ${cubic(`${b}\\times${up}=${volume}`)}로 같다. 처음 높이를 예로 들어 가 ${cm(start + end)}, 나 ${cm(end)}로 잡으면 그 차는 ${cm(`${start + end}-${end}=${start}`)}이다.`,
         `옮긴 뒤 높이는 가 ${cm(`${start + end}-${down}=${newA}`)}, 나 ${cm(`${end}+${up}=${newB}`)}이다. ${name}가 ${cm(`${Math.max(newA, newB)}-${Math.min(newA, newB)}=${end}`)} 더 높으므로 실제로 가능하다.`,
       ],
     };
@@ -99,7 +99,7 @@ function planterCase([
       `가에서 흙을 덜어 내면 가의 높이는 낮아지고 나의 높이는 높아진다. 옮긴 부피는 양쪽에서 같아도 밑넓이가 다르므로 낮아진 길이와 높아진 길이는 다르다.`,
       `가와 나의 밑넓이는 각각 ${left.work}, ${right.work}이다. 높이 ${cm(1)}인 한 층의 부피는 각각 ${cubic(`${a}\\times1=${a}`)}, ${cubic(`${b}\\times1=${b}`)}이다.`,
       `두 부피의 공배수인 ${cubic(block)}를 옮기는 경우를 기준으로 삼는다. 가는 ${cm(`${block}\\div${a}=${drop}`)} 낮아지고 나는 ${cm(`${block}\\div${b}=${rise}`)} 높아지므로 두 높이가 변한 길이의 합은 ${cm(`${drop}+${rise}=${step}`)}이다.`,
-      `밑넓이는 그대로이므로 옮기는 양을 몇 배 하면 두 높이가 변한 길이도 각각 그만큼씩 늘어난다. 변한 길이의 합을 알면 ${cm(step)}의 몇 배인지 알아내어 옮긴 부피를 구할 수 있다.`,
+      `밑넓이는 그대로이므로 옮기는 양을 몇 배 하면 두 높이가 변한 길이도 각각 그만큼씩 늘어난다. 변한 길이의 합을 알면 ${cm(step)}의 몇 배인지 알아내어 옮긴 부피를 구할 수 있다. 처음 높이를 둘 다 같은 길이만큼 높여도 높이의 차와 옮기는 양은 그대로이다.`,
       ...rows.flatMap((r) => r.work),
       `옮긴 양이 더 많으면 가는 더 낮아지고 나는 더 높아지므로 변한 길이의 합도 반드시 커진다. 따라서 같은 쪽이 ${cm(end)} 더 높아지는 양은 한 가지뿐이다. ${higher === "미정" ? "높이가 같을 수 없고 더 높은 쪽은 가 또는 나뿐이다." : `기록에서 ${higher}가 더 높다고 했으므로 반대인 경우는 제외한다.`} 따라서 답은 ${answer}이다.`,
     ],

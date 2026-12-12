@@ -55,9 +55,9 @@ function stripCase([
     const group = ids.filter((i) => mask & (1 << i));
     const value = group.reduce((s, i) => s + widths[i], 0);
     const work =
-      group.length === 2
-        ? `${group.map((i) => widths[i] + "\\%").join("+")}`
-        : `100\\%-${widths[ids.find((i) => !group.includes(i))!]}\\%`;
+      group.length === 3
+        ? `100\\%-${widths[ids.find((i) => !group.includes(i))!]}\\%`
+        : group.map((i) => widths[i] + "\\%").join("+");
     return { group, value, sum: `${name(group)} $${work}=${value}\\%$` };
   });
   const matching = cuts.map((c) => {

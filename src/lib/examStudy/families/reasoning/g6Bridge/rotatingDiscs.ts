@@ -61,7 +61,7 @@ function compareRuns(name: string, first: Run[], second: Run[]) {
     .join("+");
   return {
     count,
-    text: `${name}은 가 반에서 ${positions(first)} 칸, 나 반에서 ${positions(second)} 칸이다. ${count ? `겹치는 곳은 ${positions(matches)} 칸으로 ${count === 1 ? "한" : `$${work}=${count}$`} 칸이다.` : "같은 번호가 없으므로 겹치는 곳은 $0$칸이다."}`,
+    text: `${name}은 가 반에서 ${positions(first)} 칸, 나 반에서 ${positions(second)} 칸이다. ${count ? `겹치는 곳은 ${positions(matches)} 칸으로 ${count === 1 ? "한 칸" : `$${work}=${count}$칸`}이다.` : "같은 번호가 없으므로 겹치는 곳은 $0$칸이다."}`,
   };
 }
 
@@ -112,15 +112,26 @@ function rotation([
       compareRuns(name, fixed[index], placement[index]),
     );
     const count = results.reduce((sum, r) => sum + r.count, 0);
+    const [observation, middle] = upper.sizes;
+    const firstEnd = clockwise + observation;
+    const secondEnd = firstEnd + middle;
+    const endOfRun = (before: number, width: number) => {
+      const end = before + width;
+      const start = before > cells ? before - cells : before;
+      return end > cells && before <= cells
+        ? `$${before}+${width}=${end}$이므로 $${end}-${cells}=${end - cells}$번째`
+        : `$${start}+${width}=${start + width}$번째`;
+    };
     const work =
       i === 0
-        ? `가 반 관찰의 끝쪽 $${overlap}$칸이 겹치면 그 앞에 $${sizeA}-${overlap}=${right}$칸이 남는다. 나 반을 시계 방향으로 $${right}$칸 돌린 위치이므로 ${anticlockwise ? `시계 반대 방향으로는 $${cells}-${right}=${shift}$칸을 돌린다` : `돌린 칸 수는 $${shift}$이다`}.`
-        : `가 반 관찰의 처음 $${overlap}$칸이 겹치면 나 반 관찰에서 맨 위 눈금보다 앞쪽에 $${sizeB}-${overlap}=${left}$칸이 놓인다. 시계 반대 방향으로 $${left}$칸 돌린 위치이므로 ${anticlockwise ? `돌린 칸 수는 $${shift}$이다` : `시계 방향으로는 $${cells}-${left}=${shift}$칸을 돌린다`}.`;
+        ? `가 반 관찰의 끝쪽 $${overlap}$칸이 겹치면 그 앞에 $${sizeA}-${overlap}=${right}$칸이 남는다. 이 자리는 나 반을 시계 방향으로 $${right}$칸 돌린 위치이다.${anticlockwise ? ` 시계 반대 방향으로는 $${cells}-${right}=${shift}$칸을 돌린다.` : ""}`
+        : `가 반 관찰의 처음 $${overlap}$칸이 겹치면 나 반 관찰에서 맨 위 눈금보다 앞쪽에 $${sizeB}-${overlap}=${left}$칸이 놓인다. 시계 반대 방향으로 $${left}$칸 돌린 위치는 시계 방향으로 $${cells}-${left}=${clockwise}$칸 돌린 위치와 같다.`;
     return {
       shift,
       count,
       work: [
         work,
+        `나 반 관찰은 $${clockwise}+1=${clockwise + 1}$번째 칸에서 시작한다. $${cells}$번째 다음은 다시 첫 칸이므로 관찰은 ${endOfRun(clockwise, observation)} 칸까지, 그다음 ${reverse ? "제작" : "실험"}은 ${endOfRun(firstEnd, middle)} 칸까지이다. 나머지 ${reverse ? "실험" : "제작"}은 ${endOfRun(secondEnd, upper.sizes[2])} 칸까지이다.`,
         ...results.map((r) => r.text),
         `따라서 ${direction}으로 $${shift}$칸 돌리면 같은 활동끼리 겹치는 곳은 $${results.map((r) => r.count).join("+")}=${count}$칸이다.`,
       ],
@@ -151,7 +162,7 @@ function rotation([
       `돌릴 수 있는 자리는 관찰 조각이 어디에서 겹치는지로 좁힐 수 있다. 먼저 두 원그래프에서 쓸 공통 눈금 한 칸의 비율은 $100\\%\\div${cells}=${tick}\\%$이다.`,
       lower.text,
       upper.text,
-      `가 반의 맨 위 눈금부터 시계 방향으로 칸에 $1$부터 $${cells}$까지 번호를 붙인다. 가 반 관찰은 $1$번째부터 $${sizeA}$번째까지이다. 겹친 $${overlap}$칸은 $${sizeA}$칸과 $${sizeB}$칸보다 모두 적으므로 어느 관찰 조각도 다른 쪽에 전부 들어 있지 않다.`,
+      `가 반의 맨 위 눈금부터 시계 방향으로 칸에 $1$부터 $${cells}$까지 번호를 붙인다. 가 반 관찰은 $1$번째부터 $${sizeA}$번째까지이고 실험은 그다음 칸부터 $${sizeA}+${lower.sizes[1]}=${sizeA + lower.sizes[1]}$번째까지이다. 그 뒤부터 마지막 칸까지는 제작이다. 겹친 $${overlap}$칸은 $${sizeA}$칸과 $${sizeB}$칸보다 모두 적으므로 어느 관찰 조각도 다른 쪽에 전부 들어 있지 않다.`,
       `나 반 관찰 중 가 반 관찰 밖에 있는 부분은 $${sizeB}-${overlap}=${left}$칸이다. 양 끝에 따로 겹치려면 가 반 관찰 밖의 $${cells}-${sizeA}=${cells - sizeA}$칸을 모두 지나야 하지만 $${left}<${cells - sizeA}$이다. 따라서 겹친 부분은 가 반 관찰의 끝쪽 또는 처음에 붙은 한 덩어리이다.`,
       ...choices.flatMap((t) => t.work),
       `두 위치 모두 관찰끼리 정확히 $${overlap}$칸이 겹치며 한 바퀴보다 적게 돌렸다. $${winner.count}${most ? ">" : "<"}${loser.count}$이므로 ${goal} 때의 답은 ${answer}이다.`,

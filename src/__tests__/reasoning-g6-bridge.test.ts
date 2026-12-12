@@ -344,6 +344,11 @@ for (const f of g6BridgeFamilies) {
           );
           expect(bareNumbers(line), line).toEqual([]);
           expect(josaFaults(line), line).toEqual([]);
+          // Particles after plain Korean counters sit outside the TeX.
+          expect(line).not.toMatch(
+            /\$(?:원|명|쌍|줄|칸|몫|번)(?:가|는|와|를)(?=\s|[,.])/,
+          );
+          expect(line).not.toMatch(/\$(?:개|봉지)(?:이|은|과|을)(?=\s|[,.])/);
           expect(runawayDecimals(line), line).toEqual([]);
           const parts = line.split("$");
           expect(parts.length % 2).toBe(1);
@@ -839,6 +844,15 @@ it.each(alignedStrips.cases)(
     expect(q.answer.split("순서는 ")[1].split(", ").sort()).toEqual(
       winners.map((row) => row.order).sort(),
     );
+    const checked = q.steps.filter((s) => s.includes("순서의 경계는"));
+    expect(checked).toHaveLength(winners.length);
+    for (const { order, hits } of winners) {
+      const example = checked.find((line) => line.startsWith(order))!;
+      const printed = values(example)
+        .slice(-2)
+        .map((n) => n * total);
+      expect(printed).toEqual(hits.slice().sort((a, b) => a - b));
+    }
     for (const [i, v] of values(q.content).entries())
       witness(alignedStrips, q, i, [v - 1, v + 1]);
     const reverse = q.content.replace(
@@ -883,6 +897,8 @@ it.each(rotatingDiscs.cases)(
       n = secondShown + (combined === "나" ? 0 : b);
     const all = range(1, cells - 1).map((shift) => {
       const counts = [0, 0, 0];
+      const lower: number[][] = [[], [], []],
+        upper: number[][] = [[], [], []];
       for (let pos = 0; pos < cells; pos++) {
         const orig = (pos + (anticlockwise ? shift : cells - shift)) % cells;
         const top =
@@ -897,9 +913,17 @@ it.each(rotatingDiscs.cases)(
                 : 2;
         const bottom =
           pos * 100 < a * cells ? 0 : pos * 100 < m * cells ? 1 : 2;
+        lower[bottom].push(pos + 1);
+        upper[top].push(pos + 1);
         if (top === bottom) counts[top]++;
       }
-      return { counts, shift, total: counts.reduce((x, y) => x + y) };
+      return {
+        lower,
+        upper,
+        counts,
+        shift,
+        total: counts.reduce((x, y) => x + y),
+      };
     });
     const feasible = all.filter((row) => row.counts[0] === overlap);
     expect(feasible).toHaveLength(2);
@@ -910,6 +934,37 @@ it.each(rotatingDiscs.cases)(
     expect(first.counts[1]).not.toBe(second.counts[1]);
     expect(first.counts[2]).not.toBe(second.counts[2]);
     expect(values(q.answer)).toEqual([first.total, first.shift]);
+    // The model solution must name the correct cells, even for a
+    // losing placement and even if a different shift gives the same count.
+    const spans = (s: string) =>
+      [...s.matchAll(/\$(\d+)\$번째(?:부터 \$(\d+)\$번째)?/g)]
+        .flatMap(([, v, w]) => (w ? range(+v, +w) : [+v]))
+        .sort((a, b) => a - b);
+    const summaries = q.steps.filter((s) => s.startsWith("따라서 시계"));
+    expect(summaries).toHaveLength(2);
+    for (const line of summaries) {
+      const row = feasible.find((r) => r.shift === values(line)[0])!;
+      const end = q.steps.indexOf(line);
+      const clockwise = anticlockwise ? cells - row.shift : row.shift;
+      expect(q.steps[end - 4]).toContain(
+        `$${clockwise}+1=${clockwise + 1}$번째`,
+      );
+      if (anticlockwise) {
+        const work = q.steps[end - 5];
+        expect(
+          work.includes(`$${cells}-${clockwise}=${row.shift}$`) ||
+            work.includes(`$${cells}-${row.shift}=${clockwise}$`),
+        ).toBe(true);
+      }
+      q.steps.slice(end - 3, end).forEach((s, i) => {
+        const [top, bottom, shared] = s.split(/, 나 반에서 | 칸이다\. /);
+        expect(spans(top)).toEqual(row.lower[i]);
+        expect(spans(bottom)).toEqual(row.upper[i]);
+        expect(spans(shared)).toEqual(
+          row.lower[i].filter((x) => row.upper[i].includes(x)),
+        );
+      });
+    }
     for (const i of [0, 1, 2, 3, 4, 5])
       witness(rotatingDiscs, q, i, range(i === 0 ? 10 : 1, 100));
     const flipped = q.content.replace(
@@ -995,6 +1050,21 @@ it.each(coupons.cases)(
           (pairs ? accepted : unpaired).push([a, b, c]);
         }
     expect(q.answer.split(" 또는 ").map(values)).toEqual(accepted);
+    const examples = q.steps.filter((line) => line.includes("세 묶음은"));
+    expect(examples).toHaveLength(accepted.length);
+    examples.forEach((line, i) => {
+      expect(values(line).slice(0, 3)).toEqual(accepted[i]);
+      const printedPairs = [...line.matchAll(/\((\d+), (\d+)\)/g)].map(
+        ([, a, b]) => [+a, +b],
+      );
+      expect(printedPairs.flat().sort((a, b) => a - b)).toEqual(goods);
+      expect(printedPairs.every(([a, b]) => (dearer ? a > b : a < b))).toBe(
+        true,
+      );
+      expect(new Set(printedPairs.map(([a]) => a))).toEqual(
+        new Set(accepted[i]),
+      );
+    });
     const ranked = dearer ? [...goods].reverse() : goods;
     expect(
       unpaired.some((row) => [0, 3, 4].every((i) => row.includes(ranked[i]))),
@@ -1053,7 +1123,14 @@ const patterns = range(3, 12).flatMap((n) =>
     const double = [0, 0];
     for (let i = 0; i < n; i++)
       if (ring[i] === ring[(i + 1) % n]) double[Number(ring[i])]++;
-    return { n, painted, double, black: maxRun(true), white: maxRun(false) };
+    return {
+      ring,
+      n,
+      painted,
+      double,
+      black: maxRun(true),
+      white: maxRun(false),
+    };
   }),
 );
 it.each(prisms.cases)(
@@ -1077,27 +1154,40 @@ it.each(prisms.cases)(
     });
     const results: string[] = [];
     let spread = false;
+    const printedRings = q.steps
+      .filter((line) => line.includes("(칠한 옆면 수, 칠하지 않은 옆면 수)"))
+      .map((line) =>
+        [...line.matchAll(/\((\d+),(\d+)\)/g)]
+          .map(([, x, y]) => "1".repeat(+x) + "0".repeat(+y))
+          .join(""),
+      );
     for (const caps of [0, 1, 2]) {
       for (const n of range(3, 12)) {
-        const runs = patterns
-          .filter((row) => {
-            if (row.n !== n || row.painted + (allFaces ? caps : 0) !== painted)
-              return false;
-            if (row.double[1] + caps * row.painted !== doubleEdges)
-              return false;
-            const corners = row.double[0] * (2 - caps);
-            const edges = row.double[0] + (2 - caps) * (n - row.painted);
-            return (
-              (clue === "합"
-                ? edges + corners
-                : clue === "꼭짓점"
-                  ? corners
-                  : edges) === blank
-            );
-          })
-          .map((row) => (paintedRun ? row.black : row.white));
+        const arrangements = patterns.filter((row) => {
+          if (row.n !== n || row.painted + (allFaces ? caps : 0) !== painted)
+            return false;
+          if (row.double[1] + caps * row.painted !== doubleEdges) return false;
+          const corners = row.double[0] * (2 - caps);
+          const edges = row.double[0] + (2 - caps) * (n - row.painted);
+          return (
+            (clue === "합"
+              ? edges + corners
+              : clue === "꼭짓점"
+                ? corners
+                : edges) === blank
+          );
+        });
+        const runs = arrangements.map((row) =>
+          paintedRun ? row.black : row.white,
+        );
         if (!runs.length) continue;
         const shortest = Math.min(...runs);
+        expect(
+          arrangements.some(
+            (row, i) =>
+              runs[i] === shortest && row.ring === printedRings[results.length],
+          ),
+        ).toBe(true);
         if (Math.max(...runs) > shortest) spread = true;
         results.push(
           `${solids[n]}각기둥, 칠한 밑면 $${caps}$개, 가장 긴 줄 $${shortest}$개`,
@@ -1105,6 +1195,7 @@ it.each(prisms.cases)(
       }
     }
     expect(results).toEqual(q.answer.split(" 또는 "));
+    expect(printedRings).toHaveLength(results.length);
     expect(spread).toBe(true);
     witness(prisms, q, 0, range(3, 9));
     witness(prisms, q, 1, range(1, 18));
@@ -1158,6 +1249,29 @@ it.each(inkedNets.cases)(
       onlyOnce,
     });
     const answers = q.answer.split(" 또는 ").map(values);
+    const grouped = q.steps
+      .filter((s) => s.startsWith("포개지는 짝은"))
+      .flatMap((s) =>
+        s
+          .split("이다.")[0]
+          .split(/(?=\$\d+\$번에서 시작할 때 )/)
+          .slice(1),
+      );
+    expect(grouped.map((s) => values(s)[0]).sort((a, b) => a - b)).toEqual(
+      range(1, 10),
+    );
+    for (const group of grouped) {
+      const start = values(group)[0];
+      const walk = range(0, count - 1).map((i) => ((i + start - 1) % 10) + 1);
+      const pairs = [
+        [1, 4],
+        [7, 10],
+        [2, 3],
+        [5, 6],
+        [8, 9],
+      ].filter(([x, y]) => walk.includes(x) && walk.includes(y));
+      expect(values(group).slice(1)).toEqual(pairs.flat());
+    }
     const outcomes = new Set<string>();
     const freeStroke = new Set<string>(),
       freeCount = new Set<string>();

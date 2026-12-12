@@ -103,11 +103,26 @@ function prismCase([
       );
       continue;
     }
-    const change = `칠하지 않은 줄 하나를 옆면 한 개만큼 늘리면 ${countEdges ? `모서리는 밑면 쪽 $${free}$개와 옆면 사이 한 개로 $${free}+1=${free + 1}$개` : ""}${countEdges && countCorners ? ", " : ""}${countCorners ? `꼭짓점은 새로 맞닿은 두 옆면이 칠하지 않은 밑면과 함께 만나는 $${free}$개` : ""}가 늘어난다. ${clue === "합" ? `따라서 합은 $${free + 1}+${free}=${increment}$개씩 늘어난다.` : ""}`;
+    const change = [
+      "이제 빈 옆면 한 개를 같은 줄에 덧붙일 때마다 기록이 얼마나 커지는지 센다.",
+      countEdges
+        ? `빈 면끼리 만나는 모서리는 밑면 쪽 $${free}$개와 옆면 사이 한 개로 $${free}+1=${free + 1}$개 늘어난다.`
+        : "",
+      countCorners
+        ? free
+          ? `새로 맞닿은 빈 옆면 두 개가 빈 밑면과 함께 만나는 곳마다 칠한 면에 닿지 않는 꼭짓점이 한 개씩 생기므로 모두 $${free}$개 늘어난다.`
+          : "두 밑면을 모두 칠했으므로 칠한 면에 닿지 않는 꼭짓점은 여전히 $0$개이다."
+        : "",
+      clue === "합"
+        ? `따라서 합은 $${free + 1}+${free}=${increment}$개씩 늘어난다.`
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
     const gap = blank - minimum;
     const extra = Math.floor(gap / increment);
     const y = groups + extra;
-    work.push(`${setup} ${change.trim()}`);
+    work.push(`${setup} ${change}`);
     if (gap % increment) {
       work.push(
         `$${blank}-${minimum}=${gap}$개가 더 필요하지만 $${gap}=${increment}\\times${extra}+${gap % increment}$이다. 옆면을 온전히 붙여서는 맞출 수 없다.`,
@@ -115,8 +130,12 @@ function prismCase([
       continue;
     }
     const n = x + y;
+    const fill =
+      gap === 0
+        ? `이미 기록과 같은 $${blank}$개이고 더 늘릴 수 없으므로 빈 옆면은 줄마다 한 개씩 $${y}$개이다.`
+        : `기록보다 모자라는 수는 $${blank}-${minimum}=${gap}$개이므로 $${gap}\\div${increment}=${extra}$개의 옆면을 더 둔다. 빈 옆면은 $${groups}+${extra}=${y}$개이다.`;
     work.push(
-      `기록보다 모자라는 수는 $${blank}-${minimum}=${gap}$개이므로 $${gap}\\div${increment}=${extra}$개의 옆면을 더 둔다. 칠하지 않은 옆면은 $${groups}+${extra}=${y}$개이다. 두 밑면을 빼고 옆면이 $${x}+${y}=${n}$개이므로 밑면의 변도 $${n}$개이다. 따라서 면이 모두 $${n}+2=${n + 2}$개인 ${prismName(n)}이다.`,
+      `${fill} 옆면은 $${x}+${y}=${n}$개이다. 한 밑면의 변마다 옆면이 하나씩 있으므로 밑면은 변이 $${n}$개인 다각형이다. 따라서 면이 모두 $${n}+2=${n + 2}$개인 ${prismName(n)}이다.`,
     );
     const total = paintedRun ? x : y;
     const limit = Math.ceil(total / groups);

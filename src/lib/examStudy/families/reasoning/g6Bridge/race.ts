@@ -83,7 +83,7 @@ function raceCase([
       relativeToRun
         ? `연우가 달린 거리가 $${q}$칸이다. 여기에 남은 거리를 더하면 민재가 달린 코스 전체는 $${q}+${p}=${fast}$칸이다.`
         : `민재가 달린 코스 전체가 $${q}$칸이다. 여기에서 남은 거리를 빼면 연우가 달린 거리는 $${q}-${p}=${slow}$칸이다.`,
-      `두 사람이 같은 시간에 달린 거리의 비는 민재와 연우의 순서로 $${fast}:${slow}$이다. 첫 경주의 ${known}가 $${parts}$칸이므로 한 칸은 ${m(`${metres}\\div${parts}=${each}`)}이다.`,
+      `두 사람이 같은 시간에 달린 거리의 비는 민재와 연우의 순서로 $${fast}:${slow}$이다. 첫 경주에서 ${known}가 $${parts}$칸이므로 한 칸은 ${m(`${metres}\\div${parts}=${each}`)}이다.`,
       `코스 전체는 ${m(`${each}\\times${fast}=${course}`)}, 연우가 달린 거리는 ${m(`${each}\\times${slow}=${ran}`)}이다. 남은 거리는 ${m(`${course}-${ran}=${left}`)}이므로 처음 비율도 $\\frac{${left}}{${relativeToRun ? ran : course}}=\\frac{${p}}{${q}}$로 맞는다.`,
       back
         ? `연우가 코스 전체를 달리는 동안 민재는 ${m(`${course}\\div${slow}\\times${fast}=${course / slow}\\times${fast}=${course + equal}`)}를 달릴 수 있다. 따라서 민재의 출발선을 ${m(`${course + equal}-${course}=${equal}`)} 뒤로 옮기면 동시에 도착한다.`

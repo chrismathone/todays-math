@@ -87,7 +87,7 @@ function sale([
       const start = `할인 대상이 ${items}이면 모두 파랑으로 계산한 할인액은 ${won(blueSum)}이다.`;
       if (!direction) {
         work.push(
-          `${start} 이미 ${won(allBlue)}가 ${won(discount)}${allBlue === discount ? "과 같은데" : redHigher ? "보다 큰데" : "보다 작은데"} 빨강으로 바꾸면 더 ${redHigher ? "커지" : "작아지"}므로 맞지 않는다.`,
+          `${start} 이미 ${won(allBlue)}이 ${won(discount)}${allBlue === discount ? "과 같은데" : redHigher ? "보다 큰데" : "보다 작은데"} 빨강으로 바꾸면 더 ${redHigher ? "커지" : "작아지"}므로 맞지 않는다.`,
         );
         continue;
       }
@@ -119,7 +119,7 @@ function sale([
         coupon,
         one,
         two,
-        check: `빨강을 ${won(coupon)} 물건에 쓰는 경우, 파랑을 ${won(one)}, ${won(two)} 물건에 쓴다. 할인받는 물건의 정가를 먼저 써서 원 단위로 나타내면 ${paired}로 묶을 수 있다. 모든 쌍에서 앞 물건이 더 ${dearer ? "비싸다" : "싸다"}. 할인액은 ${won(`${coupon}\\times${red}\\%+${one}\\times${ordinary}\\%+${two}\\times${ordinary}\\%=${(coupon * red) / 100}+${(one * ordinary) / 100}+${(two * ordinary) / 100}=${discount}`)}이다.`,
+        check: `빨강을 ${won(coupon)} 물건에 쓰는 경우, 파랑을 ${won(one)}, ${won(two)} 물건에 쓴다. 할인받는 물건의 정가를 먼저 써서 원 단위로 나타내면 세 묶음은 ${paired}이다. 모든 쌍에서 앞 물건이 더 ${dearer ? "비싸다" : "싸다"}. 할인액은 ${won(`${coupon}\\times${red}\\%+${one}\\times${ordinary}\\%+${two}\\times${ordinary}\\%=${(coupon * red) / 100}+${(one * ordinary) / 100}+${(two * ordinary) / 100}=${discount}`)}이다.`,
       });
     }
   valid.sort((a, b) => a.coupon - b.coupon || a.one - b.one || a.two - b.two);
@@ -137,11 +137,11 @@ function sale([
       `${won(lowest)}부터 ${won(step)}씩 더하면 정가는 ${prices.map(won).join(", ")}이다. ${record === "할인" ? `할인권 세 장으로 깎은 금액을 더해 ${won(value)}이 되어야 한다.` : `정가의 합은 ${won(`${prices.join("+")}=${sum}`)}이다. ${record === "결제" ? `낸 돈을 빼면 전체 할인액은 ${won(`${sum}-${value}=${discount}`)}이다.` : `정가의 합이 기준량이므로 전체 할인액은 ${won(`${sum}\\times\\frac{${value}}{100}=${discount}`)}이다.`}`}`,
       `가장 ${label} 물건 ${won(sorted[0])}짜리는 어느 것과 짝지어도 할인받고, 가장 ${opposite} 물건 ${won(sorted[5])}짜리는 어느 묶음에서도 할인받지 못한다. 가운데 네 개 중 두 개를 더 고르는 방법은 첫 선택에 따라 $3+2+1=6$가지이다.`,
       `${blueIsPrice ? `파랑은 정가의 $${blue}\\%$만 내므로 할인율은 $100\\%-${blue}\\%=${ordinary}\\%$이다. ` : ""}세 물건에 모두 파랑을 쓴 것으로 먼저 계산한다. 한 장을 빨강으로 바꾸면 그 물건 정가의 $${Math.max(red, ordinary)}\\%-${Math.min(red, ordinary)}\\%=${Math.abs(red - ordinary)}\\%$만큼 할인액이 ${redHigher ? "늘어난다" : "줄어든다"}.`,
-      `할인받을 수 있는 다섯 물건을 ${label} 순서로 보면 파랑 할인액은 ${sorted
+      `할인율 $${ordinary}\\%$는 정가를 $100$으로 볼 때 $${ordinary}$만큼 깎는다는 뜻이다. 정가에 $\\frac{${ordinary}}{100}$을 곱해 ${label} 순서로 다섯 물건의 파랑 할인액을 구하면 ${sorted
         .slice(0, 5)
         .map((v, i) => won(`${v}\\times${ordinary}\\%=${base[i]}`))
         .join(", ")}이다.`,
-      `같은 순서로 빨강으로 바꿀 때 달라지는 금액은 ${sorted
+      `빨강으로 바꿀 때 달라지는 금액은 같은 순서로 ${sorted
         .slice(0, 5)
         .map((v, i) =>
           won(`${v}\\times${Math.abs(red - ordinary)}\\%=${change[i]}`),

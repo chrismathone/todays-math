@@ -98,7 +98,7 @@ function roster([
       `분자가 각각 $${p}$, $${r}$이므로 두 수의 공배수인 $${both}$로 맞춘다. 이렇게 하면 두 부서에 모두 든 학생을 똑같이 $${both}$몫으로 놓고 한 몫의 크기도 같게 볼 수 있다.`,
       art.text,
       drama.text,
-      `${observations[kind]} $${count}$명이다. 이 수는 ${rule}에 해당한다. 따라서 한 몫은 $${count}\\div${recorded}=${scale}$명으로 하나로 정해진다.`,
+      `${observations[kind]} $${count}$명이다. ${rule}이 바로 이 인원에 해당한다. 따라서 한 몫은 $${count}\\div${recorded}=${scale}$명으로 정해진다.`,
       `세 무리의 인원은 차례로 $${a}\\times${scale}=${x}$명, $${both}\\times${scale}=${z}$명, $${b}\\times${scale}=${y}$명이다. 미술부는 $${x}+${z}=${x + z}$명, 연극부는 $${y}+${z}=${y + z}$명이다.`,
       `처음의 두 기준량으로 나누면 $\\frac{${z}}{${sampleArt}}=\\frac{${p}}{${q}}$, $\\frac{${z}}{${sampleDrama}}=\\frac{${r}}{${s}}$이다. 인원 기록도 $${check}=${count}$명으로 맞는다.`,
       `새 기준량은 세 무리를 한 번씩 더한 $${x}+${z}+${y}=${total}$명이다. 비율은 $${z}\\div${total}=\\frac{${z}}{${total}}=${ratio}$이다. 따라서 답은 ${answer}이다.`,

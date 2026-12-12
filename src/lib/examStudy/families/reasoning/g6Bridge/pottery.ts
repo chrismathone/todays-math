@@ -76,6 +76,8 @@ function potteryCase([
   const raw = frac(...offset);
   const recipe = `${bothFirst ? pair : "작은 잔 한 개의 무게"}는 ${kg(frac(...first))}이고, ${bothSecond ? pair : "큰 잔 한 개의 무게"}는 ${kg(frac(...second))}이다.`;
   const next = packBig ? bundles + 1 : bundles - 1;
+  const commonMass = ([n, d]: Amount, parts: number) =>
+    d === common ? `$${frac(n, d)}$` : `$${frac(n, d)}=${frac(parts, common)}$`;
   return printed({
     parameters: {
       sizes,
@@ -92,7 +94,7 @@ function potteryCase([
     answer,
     steps: [
       `잔을 모두 $${total}$개 만들어야 하므로 작은 잔 한 개를 큰 잔으로 바꾸면 두 잔의 무게 차만큼만 점토가 더 든다. 이 차가 일정하므로 큰 잔을 많이 만들수록 점토가 적게 남는다.`,
-      `두 무게를 ${kg(frac(1, common))} 단위로 맞추면 각각 $${frac(...first)}=${frac(one, common)}$, $${frac(...second)}=${frac(two, common)}$이다. ${bothFirst ? `한 쌍에서 큰 잔을 빼면 작은 잔은 ${kg(`${frac(one, common)}-${frac(two, common)}=${line(small)}`)}이다.` : bothSecond ? `한 쌍에서 작은 잔을 빼면 큰 잔은 ${kg(`${frac(two, common)}-${frac(one, common)}=${line(large)}`)}이다.` : "앞의 무게가 작은 잔, 뒤의 무게가 큰 잔의 무게이다."}`,
+      `두 무게를 ${kg(frac(1, common))} 단위로 비교하기 위해 통분하면 각각 ${commonMass(first, one)}, ${commonMass(second, two)}이다. ${bothFirst ? `한 쌍에서 큰 잔을 빼면 작은 잔은 ${kg(`${frac(one, common)}-${frac(two, common)}=${line(small)}`)}이다.` : bothSecond ? `한 쌍에서 작은 잔을 빼면 큰 잔은 ${kg(`${frac(two, common)}-${frac(one, common)}=${line(large)}`)}이다.` : "앞의 무게가 작은 잔, 뒤의 무게가 큰 잔의 무게이다."}`,
       `한 개를 바꿀 때의 차는 ${kg(`${frac(large, common)}-${frac(small, common)}=${extra}`)}이다. ${shortage ? "모두 큰 잔이라고 보고 부족한 양 이상을 덜어 내려면" : "모두 작은 잔이라고 보고 남는 양을 넘지 않게 쓰려면"} ${kg(raw)}를 이 차로 나누어야 한다.`,
       `분모가 달라 조각의 크기가 다르므로 둘 다 ${kg(frac(1, den))} 단위로 센다. 분모를 $${den}$로 맞추면 $${raw}\\div${extra}=${frac(gift, den)}\\div${frac(cost, den)}=${gift}\\div${cost}=${reduced(gift, cost)}$이다.`,
       `$${cost}\\times${quotient}=${cost * quotient}<${gift}$이고 $${cost}\\times${quotient + 1}=${cost * (quotient + 1)}>${gift}$이다. ${shortage ? `작은 잔으로 $${quotient}$개만 바꾸면 아직 모자라므로 적어도 $${quotient + 1}$개를 바꾸어야 한다. 큰 잔은 많아야 $${total}-${quotient + 1}=${limit}$개이다.` : `큰 잔으로 $${quotient}$개까지 바꿀 수 있고 $${quotient + 1}$개는 만들 수 없다. 따라서 큰 잔은 많아야 $${limit}$개이다.`}`,
