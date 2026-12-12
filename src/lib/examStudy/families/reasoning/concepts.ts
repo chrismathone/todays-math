@@ -11,6 +11,7 @@ import { g3MediumAnchors } from "./g3Medium";
 import { m2MediumAnchors } from "./m2Medium";
 import { g6MediumAnchors } from "./g6Medium";
 import { g4MediumAnchors } from "./g4Medium";
+import { m1MediumAnchors } from "./m1Medium";
 /** These are actually required by the solution. A second concept never
  * increases the number of distinct strategies available to a worksheet. */
 const core: Readonly<Record<string, readonly string[]>> = {
@@ -51,6 +52,7 @@ const core: Readonly<Record<string, readonly string[]>> = {
 export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
   {
     ...core,
+    ...m1MediumAnchors,
     ...g4MediumAnchors,
     ...g6MediumAnchors,
     ...m2MediumAnchors,
