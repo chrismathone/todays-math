@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>수학 오락실 학습 루트 · Hi-fi 5안</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#e9eff7;color:#172b4d;font:14px/1.5 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+  .reviewer{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;padding:11px 20px;background:#fff;border-bottom:1px solid #c7d4e4}
+  .reviewer h1{margin:0 14px 0 0;font-size:17px;letter-spacing:-.045em}
+  .reviewer label{display:flex;align-items:center;gap:5px;color:#405572;font-size:12px}
+  .reviewer :is(select,button){max-width:185px;min-height:44px;border:1px solid #b5c6dc;border-radius:8px;background:#fff;color:#172b4d;padding:0 9px;font:inherit;font-weight:700;cursor:pointer}
+  .reviewer button{background:#225bc0;color:#fff;border-color:#225bc0;padding-inline:16px}
+  .reviewer button:hover{background:#174eaf}
+  :focus-visible{outline:3px solid #468aff;outline-offset:2px}
+  .preview{padding:20px 0;overflow:auto}
+  iframe{display:block;width:390px;height:844px;margin:auto;border:0;background:#f4f6fa;box-shadow:0 12px 45px #23406723}
+  iframe[data-device="pc"]{width:1280px;height:800px}
+  @media(max-width:430px){.reviewer{padding:9px 10px;gap:7px 9px}.reviewer h1{width:100%}.reviewer label{gap:4px}.preview{padding:0}}
+</style>
+</head>
+<body>
+<header class="reviewer">
+  <h1>수학 오락실 학습 루트 · Hi-fi</h1>
+  <label>안 <select id="variant"><option value="1">H1 오늘 공부 카드</option><option value="2">H2 오락기 세 대</option><option value="3">H3 하늘섬 세 섬</option><option value="4">H4 주간 도장판</option><option value="5">H5 오늘의 승차권</option></select></label>
+  <label>장면 <select id="scene"><option value="entry">입구</option><option value="handoff">정거장 사이</option><option value="recall">떠올리기 정거장</option><option value="practice">굳히기 정거장</option><option value="end">루트 끝</option><option value="open">오락실 열림</option></select></label>
+  <label>요일 <select id="day"><option value="6">일요일</option><option value="1">화요일</option></select></label>
+  <label>크기 <select id="device"><option value="phone">폰 · 390×844</option><option value="pc">PC · 1280×800</option></select></label>
+  <label>복습 예시 <select id="sample"><option value="elementary">초5 · 약수와 배수</option><option value="rotation">초5 · 다음 번 문장</option><option value="unlinked">초5 · 빙고 연결 없음</option><option value="middle">중1 · 일차방정식</option></select></label>
+  <button type="button" id="restart">처음부터</button>
+</header>
+<div class="preview"><iframe id="student" title="학생 화면"></iframe></div>
+<script>
+  const frame = document.getElementById("student");
+  const picker = Object.fromEntries(["variant","scene","day","device","sample"].map(id => [id, document.getElementById(id)]));
+  function show(reset) {
+    frame.dataset.device = picker.device.value;
+    frame.contentWindow.postMessage({kind:"route-preview",reset,...Object.fromEntries(
+      Object.entries(picker).map(([key,select])=>[key,select.value]))},"*");
+  }
+  frame.addEventListener("load", () => show(true));
+  for (const [key, select] of Object.entries(picker)) {
+    select.addEventListener("change", () => show(key !== "variant" && key !== "device"));
+  }
+  document.getElementById("restart").addEventListener("click", () => {
+    picker.scene.value = "entry";
+    show(true);
+  });
+  frame.srcdoc = /* OFFLINE DOCUMENT */ null;
+</script>
+</body>
+</html>
