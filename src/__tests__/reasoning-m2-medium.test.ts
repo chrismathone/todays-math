@@ -19,6 +19,10 @@ const print = byId("print-coupons");
 const rides = byId("ride-plans");
 const overlap = byId("overlap");
 const stars = byId("star-draw");
+const marked = byId("marked-triangle");
+const commonAngle = byId("shared-angle");
+const parallel = byId("parallel-squares");
+const cord = byId("surface-cord");
 
 const values = (text: string) =>
   Array.from(text.matchAll(/\d+/g), (m) => Number(m[0]));
@@ -27,6 +31,12 @@ function changed(text: string, index: number, n: number) {
   return text.replace(/\d+/g, (v) => (cursor++ === index ? String(n) : v));
 }
 const terms: Record<string, string> = {
+  "m2-08-02-c1": "직사각형의 대각선",
+  "m2-08-02-c9": "겉면을 따라 가는 가장 짧은 길",
+  "m2-06-01-c6": "닮음비 — 평면도형",
+  "m2-06-01-c5": "평면도형에서 닮음의 성질",
+  "m2-06-02-c3": "$\\mathrm{SAS}$ 닮음",
+  "m2-06-02-c9": "겹쳐 있는 삼각형에서 닮음 찾기",
   "m2-04-07-c3": "요금에 관한 문제",
   "m2-09-01-c7": "겹치는 경우가 있을 때",
   "m2-09-01-c5": "두 사건 $A$, $B$가 동시에 일어나는 경우의 수",
@@ -461,5 +471,306 @@ describe("경우의 수와 확률", () => {
     const page = stars.cases[0].content;
     expect(() => stars.solve(changed(page, 2, 18))).toThrow();
     expect(stars.solve(changed(page, 1, 5)).split(" 또는 ")).toHaveLength(4);
+  });
+});
+
+describe("삼각형의 닮음과 닮음비", () => {
+  it("세 자리에 별을 각각 붙여 보고 제한을 빼면 다른 닮음비가 생기는지 확인한다", () => {
+    let sameSize = false,
+      fractionalScale = false;
+    for (const { content, answer, parameters } of marked.cases) {
+      const [a, b, c, p] = values(content);
+      const source = [a, b, c];
+      const record = content.includes("길이의 합")
+        ? "합"
+        : content.includes("길이의 차")
+          ? "차"
+          : "표시";
+      const rule = content.includes("가장 긴")
+        ? "긴 변 제외"
+        : content.includes("자연수")
+          ? "자연수"
+          : content.includes("확대")
+            ? "확대"
+            : "축소";
+      expect(parameters).toEqual({ a, b, c, record, p, rule });
+      expect(a + b).toBeGreaterThan(c);
+      const guesses = source.map((side, i) => {
+        const [s, t] = source.filter((x) => x !== side);
+        const scale =
+          p / (record === "표시" ? side : record === "합" ? s + t : t - s);
+        const ok =
+          rule === "긴 변 제외"
+            ? i !== 2
+            : rule === "자연수"
+              ? source.every((x) => Number.isInteger(x * scale))
+              : rule === "확대"
+                ? scale > 1
+                : scale < 1;
+        return { scale, ok };
+      });
+      expect(new Set(guesses.map((x) => x.scale)).size).toBe(3);
+      expect(guesses.some((x) => !x.ok)).toBe(true);
+      const reported = answer.split(", ").map(values);
+      expect(reported).toHaveLength(guesses.filter((x) => x.ok).length);
+      for (const [old, copy, ...sides] of reported) {
+        const position = guesses.findIndex(
+          (x) => x.scale === copy / old && x.ok,
+        );
+        expect(position).toBeGreaterThanOrEqual(0);
+        expect(sides.map((x) => x * old)).toEqual(source.map((x) => x * copy));
+        expect(sides[0] + sides[1]).toBeGreaterThan(sides[2]);
+        const [x, y] = sides.filter((_, i) => i !== position);
+        expect(
+          record === "표시" ? sides[position] : record === "합" ? x + y : y - x,
+        ).toBe(p);
+        if (old === copy) sameSize = true;
+        if (rule === "자연수" && old > 1) fractionalScale = true;
+      }
+    }
+    expect(sameSize && fractionalScale).toBe(true);
+    const page = marked.cases[0].content;
+    expect(() => marked.solve(changed(page, 2, 18))).toThrow();
+    expect(marked.solve(changed(page, 3, 5))).toBe(
+      "$6:5$일 때 $(5,10,\\frac{35}{3})$, $12:5$일 때 $(\\frac{5}{2},5,\\frac{35}{6})$",
+    );
+  });
+  it("같은 반직선끼리의 대응과 뒤바꾼 대응을 모두 시험하고 끝점과 연장선을 구별한다", () => {
+    const patterns = new Set<string>();
+    for (const { content, parameters, answer } of commonAngle.cases) {
+      const [b, c, m, n] = values(content);
+      const area = content.includes("반직선")
+        ? "반직선"
+        : content.includes("양 끝")
+          ? "내부"
+          : content.includes("연장")
+            ? "연장"
+            : "가까운 쪽";
+      const kind = content.includes(":")
+        ? "비"
+        : content.includes("길다")
+          ? "길다"
+          : content.includes("짧다")
+            ? "짧다"
+            : "남은 길이";
+      expect(parameters).toEqual({
+        b,
+        c,
+        division: n ? [kind, m, n] : [kind, m],
+        area,
+      });
+      // In these layouts AD is integral. Check both side matchings on an
+      // AE grid fine enough to represent every rational SAS solution.
+      const cuts = [];
+      for (let d = 1; d < b; d++) {
+        const end = b - d;
+        if (
+          kind === "비"
+            ? d * n === end * m
+            : kind === "길다"
+              ? d - end === m
+              : kind === "짧다"
+                ? end - d === m
+                : end === m
+        )
+          cuts.push(d);
+      }
+      expect(cuts).toHaveLength(1);
+      const d = cuts[0],
+        den = b * c;
+      const all: number[] = [],
+        admitted: number[] = [];
+      for (let i = 1; i <= d * Math.max(b, c) ** 2; i++) {
+        if (d * c * den !== b * i && d * b * den !== c * i) continue;
+        const e = i / den;
+        all.push(e);
+        if (
+          area === "반직선" ||
+          (area === "내부" ? e < c : area === "연장" ? e > c : e < c - e)
+        )
+          admitted.push(e);
+      }
+      expect(all).toHaveLength(2);
+      expect(answer.split(", ").map(values)).toEqual(
+        admitted.map((e) => [d, e]),
+      );
+      if (area !== "반직선") {
+        expect(admitted).toHaveLength(1);
+        const withoutPosition = content.split(". ");
+        withoutPosition[2] = commonAngle.cases[0].content.split(". ")[2];
+        expect(
+          commonAngle.solve(withoutPosition.join(". ")).split(", ").map(values),
+        ).toEqual(all.map((e) => [d, e]));
+      }
+      patterns.add(all.includes(c) ? "끝점" : area);
+    }
+    expect(patterns.size).toBe(5);
+    const page = commonAngle.cases[0].content;
+    expect(() => commonAngle.solve(changed(page, 2, 5))).toThrow();
+    expect(commonAngle.solve(changed(page, 2, 4))).toBe(
+      "$(1,\\frac{1}{2})$, $(1,2)$",
+    );
+    expect(() =>
+      commonAngle.solve(
+        page.replace("\\overline{\\mathrm{AC}}", "\\mathrm{AC}"),
+      ),
+    ).toThrow();
+  });
+});
+
+describe("피타고라스 정리의 활용", () => {
+  it("직사각형을 실제로 만드는 네 수선의 길이를 찾고 평행이 빠질 때의 반례를 만든다", () => {
+    for (const { content, answer, parameters } of parallel.cases) {
+      const [, pLine, qLine] = content.split(". ");
+      const [x, y, z] = values(pLine),
+        [m, n] = values(qLine);
+      const atP = pLine.includes(":")
+        ? "합과 비"
+        : !pLine.includes("만큼")
+          ? "두 길이"
+          : pLine.includes("합은")
+            ? "합과 차"
+            : "한 변과 차";
+      const atQ = qLine.includes(":")
+        ? "제곱의 비"
+        : qLine.includes("합은")
+          ? "제곱의 합"
+          : "한 제곱";
+      const sign = pLine.endsWith("길다") ? "길다" : "짧다";
+      expect(parameters).toEqual({
+        first: z
+          ? [atP, x, y, z]
+          : atP === "두 길이"
+            ? [atP, x, y]
+            : [atP, x, y, sign],
+        second: n ? [atQ, m, n] : [atQ, m],
+      });
+      const [, r, , s] = values(answer);
+      const qFits = (b: number, c: number) =>
+        n ? b * n === c * m : atQ === "한 제곱" ? b === m : b + c === m;
+      expect(qFits(r, s)).toBe(true);
+      // u and v are the distances from P and Q to AD and BC. A width of
+      // u+v+1 realizes both points strictly inside, one unit apart.
+      const witnesses = [];
+      for (let u = 1; u <= 40; u++)
+        for (let v = 1; v <= 40; v++) {
+          const h = Math.sqrt(r - v * v),
+            k = Math.sqrt(s - v * v);
+          if (!(h > 0 && k > 0 && Number.isInteger(h) && Number.isInteger(k)))
+            continue;
+          const a = Math.sqrt(h * h + u * u),
+            d = Math.sqrt(k * k + u * u);
+          if (!Number.isInteger(a) || !Number.isInteger(d)) continue;
+          const fits =
+            atP === "두 길이"
+              ? a === x && d === y
+              : atP === "합과 비"
+                ? a + d === x && a * z === d * y
+                : (atP === "합과 차" ? a + d === x : a === x) &&
+                  d - a === (sign === "길다" ? y : -y);
+          if (fits) witnesses.push({ h, k });
+        }
+      expect(witnesses.length, content).toBeGreaterThan(0);
+      const { h, k } = witnesses[0],
+        height = h + k;
+      // Keep the record at Q but move it to a different height. Solve for
+      // its new perpendicular distance squared and allow a wider rectangle.
+      const h2 = n
+        ? r < s
+          ? h / 2
+          : height - k / 2
+        : atQ === "한 제곱"
+          ? h / 2
+          : height / 2;
+      const k2 = height - h2;
+      const v2 = n
+        ? (m * k2 * k2 - n * h2 * h2) / (n - m)
+        : atQ === "한 제곱"
+          ? m - h2 * h2
+          : (m - h2 * h2 - k2 * k2) / 2;
+      expect(v2).toBeGreaterThan(0);
+      const alt = [v2 + h2 * h2, v2 + k2 * k2];
+      if (n) expect(alt[0] * n).toBeCloseTo(alt[1] * m, 8);
+      else expect(qFits(alt[0], alt[1])).toBe(true);
+      expect(alt).not.toEqual([r, s]);
+    }
+    expect(() =>
+      parallel.solve(changed(parallel.cases[1].content, 2, 1)),
+    ).toThrow();
+    expect(() =>
+      parallel.solve(changed(parallel.cases[2].content, 3, 10)),
+    ).toThrow();
+  });
+
+  it("세 면의 직선이 두 모서리 안을 지나며 한 길과 두 길에 필요한 자연수 경계가 다른지 확인한다", () => {
+    let exact = false,
+      shiftZero = false;
+    for (const { content, answer, parameters } of cord.cases) {
+      const [box, , front, left, goal] = content.split(". ");
+      const [height] = values(box);
+      const [sqF, sqL, minimum] = values(answer);
+      function offsets(line: string) {
+        const [a, b] = values(line);
+        const form = line.includes("모두")
+          ? "같음"
+          : line.includes("합은")
+            ? "합차"
+            : line.includes("배이다")
+              ? "배수"
+              : "직접";
+        return {
+          given: b ? [form, a, b] : [form, a],
+          near: form === "합차" ? (a - b) / 2 : a,
+          far:
+            form === "합차"
+              ? (a + b) / 2
+              : form === "배수"
+                ? a * b
+                : form === "같음"
+                  ? a
+                  : b,
+        };
+      }
+      const f = offsets(front),
+        l = offsets(left);
+      const one = goal.includes("적어도");
+      expect(parameters).toEqual({
+        height,
+        front: f.given,
+        left: l.given,
+        need: one ? "하나" : "모두",
+      });
+      for (const [edge, across, square] of [
+        [f, l, sqF],
+        [l, f, sqL],
+      ] as const) {
+        const width = 1 + Math.max(across.near, across.far);
+        const span = edge.near + height + edge.far;
+        const slope = (across.far - across.near) / span;
+        const first = across.near + slope * edge.near;
+        const second = across.far - slope * edge.far;
+        expect(first > 0 && second > 0 && first < width && second < width).toBe(
+          true,
+        );
+        const length =
+          Math.hypot(edge.near, first - across.near) +
+          Math.hypot(height, second - first) +
+          Math.hypot(edge.far, second - across.far);
+        expect(length ** 2).toBeCloseTo(square, 9);
+        if (slope === 0) shiftZero = true;
+      }
+      const enough = (k: number) =>
+        one ? k * k >= sqF || k * k >= sqL : k * k >= sqF && k * k >= sqL;
+      expect(enough(minimum)).toBe(true);
+      expect(enough(minimum - 1)).toBe(false);
+      if (minimum ** 2 === (one ? Math.min(sqF, sqL) : Math.max(sqF, sqL)))
+        exact = true;
+      const opposite = cord.cases
+        .find((c) => c.parameters.need === (one ? "모두" : "하나"))!
+        .content.split(". ")[4];
+      expect(cord.solve(content.replace(goal, opposite))).not.toBe(answer);
+    }
+    expect(exact && shiftZero).toBe(true);
+    expect(() => cord.solve(changed(cord.cases[2].content, 4, 10))).toThrow();
   });
 });
