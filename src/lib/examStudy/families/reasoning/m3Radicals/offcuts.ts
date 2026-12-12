@@ -121,7 +121,7 @@ function make([a, m, b, q, sign, p]: (typeof givens)[number]): ReasoningCase {
         alternative: exact
           ? `나머지를 구하는 대신 $${q * q * square}$${waGwa(q * q * square)} $(${q}y+${p})^2n$을 비교했다.`
           : `조각 하나를 $${q}$등분한 길이를 기준으로 둘째 끈에 들어가는 개수를 비교했다.`,
-        error: `$r$을 둘째 끈의 길이에서 $y\\sqrt n$이 아닌 $y$를 뺀 값으로 계산했다.`,
+        error: `$n=${valid[0].n}$에서 조각 수를 길이로 잘못 써서 $r=${length}-${valid[0].y}$로 계산했다.`,
       },
       {
         full: `$n=${reject.n}$을 제외한 근거와 남은 $${valid.length}$가지에서 한 조각을 더 자를 수 없음을 밝혔다.`,

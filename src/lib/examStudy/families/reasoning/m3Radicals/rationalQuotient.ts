@@ -104,9 +104,9 @@ function make([
       },
       {
         full: `$${rad}$${iGa(d)} 무리수임을 써서 $u=${l}y$, $vy=${value}$임을 증명했다.`,
-        partial: `$u-${l}y=(${slope})${rad}$를 얻었다.`,
+        partial: `$u-${l}y=(${slope})${rad}$${eulReul(d)} 얻었다.`,
         alternative: `분모에서 근호 항의 부호를 바꾼 식을 곱한 뒤 무리수 항이 사라지려면 $uv=${product}$임을 보였다.`,
-        error: `$y$가 유리수이면 원래 분자와 분모도 각각 유리수라고 단정했다.`,
+        error: `$x=${hits[0] - a}$에서 원래 분모가 무리수라는 이유로 $y$도 무리수라고 단정했다.`,
       },
       {
         full: `정수의 곱 $${product}$와 차 $${diff}$로 짝을 빠짐없이 찾고 원래 몫을 확인했다.`,

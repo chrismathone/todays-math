@@ -126,15 +126,15 @@ function make([
     ],
     methods: [
       {
-        full: `맞닿은 길이가 두 번 빠지므로 둘레의 증가량을 $${c}x$ 또는 $4x-${loss}$로 나누었다.`,
-        partial: `두 도형의 둘레를 더하면 맞닿은 부분까지 들어감을 설명했다.`,
+        full: `접한 길이를 두 번 빼서 $${c}x=${gain}$ 또는 $4x-${loss}=${gain}$${eulReul(t === 1 ? k : t)} 얻었다.`,
+        partial: `둘레가 $${gain}$만큼 늘 때 두 도형에서 맞닿은 부분은 빼야 함을 설명했다.`,
         alternative: `정사각형의 노출된 부분에서 직사각형이 잃은 부분을 빼서 증가량 $${gain}$${eulReul(t === 1 ? k : t)} 나타냈다.`,
         error: `정사각형의 둘레 $4x$가 그대로 $${gain}$${waGwa(t === 1 ? k : t)} 같다고 보았다.`,
       },
       {
         full: `$${trialSquare}$와 $${first.square}$, $${second.square}$를 비교해 두 방향의 한 변을 모두 결정했다.`,
         partial: `$x\\le y$일 때의 후보 $${candidate}$${eulReul(t === 1 ? k / c : t)} 구했다.`,
-        alternative: `두 식을 각각 풀고 $x\\le y$와 $x>y$ 중 해당 조건에 맞는 값만 골랐다.`,
+        alternative: `$y=${first.txt}$, $y=${second.txt}$에서 두 식을 각각 풀어 짧은 쪽이 가정과 맞는 값만 골랐다.`,
         error: `$y^2=${Math.min(first.square, second.square)}$인 경우에도 $x=${candidate}$${eulReul(t === 1 ? k / c : t)} 썼다.`,
       },
       {

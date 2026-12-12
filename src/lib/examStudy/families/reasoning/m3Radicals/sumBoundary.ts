@@ -83,14 +83,14 @@ function make([p, h, k, sign, t]: (typeof givens)[number]): ReasoningCase {
       {
         full: `${domain}을 구하고 합의 제곱에서 $2\\sqrt{uv}$를 빠뜨리면 해가 달라짐을 보였다.`,
         partial: `두 근호의 조건에서 $${-h}\\le ${px}\\le ${k}$를 얻었다.`,
-        alternative: `한 변이 $\\sqrt u+\\sqrt v$인 정사각형을 나누어 넓이 $\\sqrt{uv}$인 직사각형 두 개를 찾았다.`,
+        alternative: `큰 정사각형을 넓이의 합이 $${sum}$인 정사각형 둘과 넓이 $\\sqrt{uv}$인 직사각형 둘로 나누었다.`,
         error: `$x=${first}$에서도 두 양의 근호를 $${root(sum)}$${euroRo(sum)} 합쳤다.`,
       },
       {
         full: `$4uv${compare} ${gap ** 2}$에서 차의 제곱을 이용하여 ${band}을 얻었다.`,
         partial: `양변의 부호를 확인하여 $2\\sqrt{uv}${compare} ${gap}$까지 구했다.`,
         alternative: `$x=${lo}$부터 $${hi}$까지 두 근호 안의 수를 직접 곱해 네 배와 $${gap ** 2}$을 비교했다.`,
-        error: `$2\\sqrt{uv}$를 제곱할 때 $2$를 제곱하지 않고 $2uv$로 썼다.`,
+        error: `$2\\sqrt{uv}$에서 $2$를 제곱하지 않아 $2uv${compare} ${gap ** 2}$로 잘못 비교했다.`,
       },
       {
         full: `$${first}$${waGwa(first)} $${last}$ 양쪽을 확인하고 원래 해와 바꾼 뒤의 해를 구별했다.`,

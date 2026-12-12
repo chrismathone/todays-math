@@ -18,6 +18,22 @@ import { estimateSolutionPx, OVERFLOW_WIDTH_LIMIT } from "@/lib/printOverflow";
 import { JASEUP_MEASURED_PX } from "@/lib/printGeometry";
 
 const plain = (s: string) => s.replace(/\\mathrm\{([A-Za-z]+)\}/g, "$1");
+
+// The common numeric particle checker skips radicals and ordered pairs.
+// In both the closing brace is silent and the last number is read aloud.
+function checkParticles(line: string) {
+  for (const [, formula, p] of plain(line).matchAll(
+    /\$([^$]+)\$(으로|로|은|는|이|가|을|를|과|와)(?![가-힣])/g,
+  )) {
+    const digits = /(?:\\sqrt\{(\d+)\}|,(-?\d+)\))$/.exec(formula);
+    if (!digits) continue;
+    const last = (digits[1] || digits[2]).at(-1)!;
+    if (p === "로" || p === "으로")
+      expect(p === "으로", line).toBe("036".includes(last));
+    else expect("은이을과".includes(p), line).toBe(!"2459".includes(last));
+  }
+}
+
 function mask(s: string) {
   return plain(s)
     .replace(/\d+/g, "#")
@@ -45,7 +61,7 @@ it("교재와 대본에 모두 있는 이 차시 개념만 쓰고 기존 유형�
     const all = [...old, ...families];
     expect(new Set(all.map((f) => f[key])).size).toBe(all.length);
   }
-  for (const level of ["심화중"] as const) {
+  for (const level of ["심화중", "심화상"] as const) {
     const section = families.filter((f) => f.difficulty === level);
     expect(section.length).toBeGreaterThanOrEqual(4);
     const linked = section.flatMap((f) => anchors[f.id]);
@@ -187,6 +203,7 @@ for (const f of families)
             /undefined|Infinity|NaN|\$\$|[?？]|[①-⑳]|단계|(?:보자|하자|놓자|쓰자|합니다|해요)\.|선형독립|판별식|귀류법|미분|가우스/,
           );
           expect(josaFaults(text), text).toEqual([]);
+          checkParticles(text);
           expect(bareNumbers(text), text).toEqual([]);
           const rest = text.replace(
             /\$([^$\n]+)\$/g,
@@ -554,5 +571,349 @@ it("분수의 두 항을 따로 계산해 유리수 후보의 분자와 분모�
     expect(shifted).toEqual(matches.map(([x, y]) => [x - 2, y]));
   }
   expect(counts).toEqual(new Set([1, 2]));
+  expect(structures.size).toBe(family.cases.length);
+});
+
+it("합이 같은 근호의 모든 자연수 짝, 동합 반례, 절댓값의 부호를 원식에서 확인한다", () => {
+  const family = at("equal-sums");
+  const orientations = new Set<string>();
+  for (const row of family.cases) {
+    const [, original] = mathOf(row.content);
+    const [p, q, r, s, a, b] =
+      /^\\sqrt\{(\d*)x\+(\d*)y\}\+\\sqrt\{\|(\d*)x-(\d*)y\|\}=\\sqrt\{(\d+)\}\+\\sqrt\{(\d+)\}$/
+        .exec(original)!
+        .slice(1)
+        .map((t) => Number(t || 1));
+    expect(row.parameters).toEqual({ p, q, r, s, a, b });
+    expect(Number.isInteger(Math.sqrt(a * b))).toBe(false);
+    const equation = (
+      x: number,
+      y: number,
+      [i, j, k, l, u, v] = [p, q, r, s, a, b],
+    ) =>
+      Math.abs(
+        Math.sqrt(i * x + j * y) +
+          Math.sqrt(Math.abs(k * x - l * y)) -
+          Math.sqrt(u) -
+          Math.sqrt(v),
+      ) < 1e-10;
+    const enumerate = (first: number, last: number) => {
+      const pairs: number[][] = [];
+      const bound = Math.ceil((Math.sqrt(first) + Math.sqrt(last)) ** 2);
+      for (let x = 1; x <= bound; x++)
+        for (let y = 1; y <= bound; y++) {
+          if (equation(x, y, [p, q, r, s, first, last])) pairs.push([x, y]);
+        }
+      return pairs;
+    };
+    const pairs = enumerate(a, b);
+    expect(mathOf(row.answer).map(nums)).toEqual(pairs);
+    expect(pairs.length).toBeGreaterThanOrEqual(2);
+    const example = row.steps.find(
+      (t) => t.includes("반례") || t.includes("합만 같아서는"),
+    )!;
+    const [x, y, u, v] = plain(example)
+      .match(/\(\d+,\d+\)/g)!
+      .flatMap(nums);
+    expect(u).toBe(p * x + q * y);
+    expect(v).toBe(Math.abs(r * x - s * y));
+    expect(u + v).toBe(a + b);
+    expect(u * v).not.toBe(a * b);
+    expect(equation(x, y)).toBe(false);
+    for (const [x, y] of pairs) {
+      orientations.add(
+        `${p * x + q * y === a ? "작은 수" : "큰 수"} ${Math.sign(r * x - s * y)}`,
+      );
+    }
+    // Removing either term in either linear form, or one root on the
+    // right, loses a printed answer. Omitting |·| loses a negative z.
+    for (let j = 0; j < 6; j++) {
+      const change = [p, q, r, s, a, b];
+      change[j] = 0;
+      expect(pairs.some(([x, y]) => !equation(x, y, change))).toBe(true);
+    }
+    expect(pairs.some(([x, y]) => r * x < s * y)).toBe(true);
+    // Removing integrality gives a solution right on z = 0.
+    const scale = (Math.sqrt(a) + Math.sqrt(b)) ** 2 / (p * s + q * r);
+    expect(Number.isInteger(s * scale)).toBe(false);
+    expect(Math.sqrt((p * s + q * r) * scale)).toBeCloseTo(
+      Math.sqrt(a) + Math.sqrt(b),
+      10,
+    );
+    const shifted = row.content.replace(
+      `=\\sqrt{${a}}+\\sqrt{${b}}`,
+      `=\\sqrt{${2 * a}}+\\sqrt{${2 * b}}`,
+    );
+    const more = mathOf(family.solve(shifted)).map(nums);
+    expect(more).toEqual(enumerate(2 * a, 2 * b));
+    expect(more).not.toEqual(pairs);
+  }
+  expect(orientations.size).toBe(4);
+});
+
+it("대각선과 각 타일 내부의 교집합을 직접 검사해 길이·방향·장수·넓이의 필요성을 가린다", () => {
+  const family = at("diagonal-tiles");
+  const relations = new Set<string>();
+  const counts = new Map<string, number>();
+  // At time t the diagonal is at (mt, nt). The two open time intervals
+  // must overlap: merely touching a corner must not count the tile.
+  function countInside(m: number, n: number) {
+    const key = `${m},${n}`;
+    if (counts.has(key)) return counts.get(key)!;
+    let total = 0;
+    for (let i = 0; i < m; i++)
+      for (let j = 0; j < n; j++) {
+        if (i * n < (j + 1) * m && j * m < (i + 1) * n) total++;
+      }
+    counts.set(key, total);
+    return total;
+  }
+  expect(countInside(6, 6)).toBe(6);
+  expect(countInside(2, 3)).toBe(4);
+  for (const row of family.cases) {
+    const printed = mathOf(row.content);
+    const area = Number(printed[0]),
+      count = Number(printed.at(-1));
+    const [scale, d] = lengthParts(printed.at(-2)!);
+    const longer = row.content.includes("만큼 길다.");
+    const k = longer ? scale : -scale;
+    const a = Number(/가로 길이의 \$(\d+)\$배/.exec(row.content)?.[1] || 1);
+    const b = Number(/세로 길이의 \$(\d+)\$배/.exec(row.content)?.[1] || 1);
+    expect(row.parameters).toEqual({ area, a, b, k, d, count });
+    const distance = k * Math.sqrt(d);
+    const matches = (m: number, n: number) =>
+      Math.abs((a * m - b * n) * Math.sqrt(area) - distance) < 1e-10;
+    relations.add(
+      `${a}/${b}/${Math.round(distance / Math.sqrt(area))}/${count}`,
+    );
+    const all = (num: number) => {
+      const result: number[][] = [];
+      for (let m = 1; m <= num; m++)
+        for (let n = 1; n <= num; n++)
+          if (countInside(m, n) === num) result.push([m, n]);
+      return result;
+    };
+    const candidate = all(count);
+    const answer = candidate.filter(([m, n]) => matches(m, n));
+    expect(mathOf(row.answer).map(nums)).toEqual(answer);
+    expect(answer.length).toBeGreaterThanOrEqual(2);
+    const reverse = candidate.filter(
+      ([m, n]) =>
+        Math.abs((a * m - b * n) * Math.sqrt(area) + distance) < 1e-10,
+    );
+    expect(reverse.length, row.content).toBeGreaterThan(0);
+    const swapped = row.content.replace(
+      longer ? "길다." : "짧다.",
+      longer ? "짧다." : "길다.",
+    );
+    expect(mathOf(family.solve(swapped)).map(nums)).toEqual(reverse);
+    const [w, h] = candidate.find(
+      ([m, n]) => (a * m - b * n) * k > 0 && !matches(m, n),
+    )!;
+    // Same diagonal count and sign become possible for a different
+    // side length, or for a different magnitude of the length gap.
+    const otherSide = distance / (a * w - b * h);
+    expect(otherSide).toBeGreaterThan(0);
+    expect(otherSide ** 2).not.toBeCloseTo(area, 8);
+    expect((a * w - b * h) * Math.sqrt(area)).not.toBeCloseTo(distance, 8);
+    const [m, n] = answer[0];
+    let increment = 1;
+    while (countInside(m + increment * b, n + increment * a) === count)
+      increment++;
+    expect(matches(m + increment * b, n + increment * a)).toBe(true);
+    const next = countInside(m + increment * b, n + increment * a);
+    const other = row.content.replace(`$${count}$장`, `$${next}$장`);
+    expect(mathOf(family.solve(other)).map(nums)).toEqual(
+      all(next).filter(([x, y]) => matches(x, y)),
+    );
+    expect(() =>
+      family.solve(row.content.replace("내부를", "꼭짓점을")),
+    ).toThrow();
+  }
+  expect(relations.size).toBe(family.cases.length);
+});
+
+it("실제로 두 수를 나열하여 모든 이웃한 쌍의 합을 제곱하고 연속 한도를 바꾼 답까지 확인한다", () => {
+  const family = at("neighbour-squares");
+  const relations = new Set<string>();
+  for (const row of family.cases) {
+    const [first, second, limit, goal] = mathOf(row.content);
+    const [c, d] = lengthParts(first.slice(2)),
+      [cf, g] = lengthParts(second.replace(/^b=-?/, ""));
+    const f = second.includes("-") ? -cf : cf;
+    const [, r, op, mult, base] = /^(\d+)([+-])(\d*)\\sqrt\{(\d+)\}$/.exec(
+      goal,
+    )!;
+    const h = Number(limit),
+      total = +r,
+      k = Number(mult || 1) * (op === "-" ? -1 : 1),
+      s = +base;
+    expect(row.parameters).toEqual({ c, d, f, g, h, total, k, s });
+    const a = c * Math.sqrt(d),
+      b = f * Math.sqrt(g),
+      wanted = total + k * Math.sqrt(s);
+    const aa = Math.round(a ** 2),
+      bb = Math.round(b ** 2);
+    relations.add(`${aa / bb}/${total / aa}/${(k ** 2 * s) / (aa * bb)}/${h}`);
+    expect(Number.isInteger(Math.sqrt(aa * bb))).toBe(false);
+    // Each positive integer contribution is at least this much.
+    // The remaining parts are irrational multiples of the same root.
+    const max = 1 + Math.floor(total / Math.min(4 * aa, 4 * bb, aa + bb));
+    const within = new Set<string>(),
+      five = new Set<string>();
+    const rationalOnly = new Set<string>(),
+      radicalOnly = new Set<string>();
+    // No memoisation, pair-count equation, run composition or solution
+    // helper. Form each actual word, evaluating its original real sum.
+    function visit(
+      i: number,
+      j: number,
+      last: number,
+      run: number,
+      peak: number,
+      sum: number,
+      ordinary: number,
+    ) {
+      const passes = Math.abs(sum - wanted) < 1e-9;
+      if (passes && peak <= 5) five.add(`${i},${j}`);
+      if (peak <= h) {
+        if (passes) within.add(`${i},${j}`);
+        else if (ordinary === total) rationalOnly.add(`${i},${j}`);
+        else if (Math.abs(sum - ordinary - k * Math.sqrt(s)) < 1e-9)
+          radicalOnly.add(`${i},${j}`);
+      }
+      if (i + j >= max || ordinary > total) return;
+      for (const value of [a, b]) {
+        const repeats = value === last ? run + 1 : 1;
+        if (repeats > 5) continue;
+        const pair = (last + value) ** 2;
+        const part = last === value ? pair : (pair + (last - value) ** 2) / 2;
+        visit(
+          i + Number(value === a),
+          j + Number(value === b),
+          value,
+          repeats,
+          Math.max(peak, repeats),
+          sum + pair,
+          ordinary + Math.round(part),
+        );
+      }
+    }
+    visit(1, 0, a, 1, 1, 0, 0);
+    visit(0, 1, b, 1, 1, 0, 0);
+    const pairs = (keys: Set<string>) =>
+      [...keys].map(nums).sort(([i, j], [p, q]) => i - p || j - q);
+    expect(mathOf(row.answer).map(nums)).toEqual(pairs(within));
+    for (const relaxed of [five, rationalOnly, radicalOnly])
+      expect(
+        [...relaxed].some((key) => !within.has(key)),
+        row.content,
+      ).toBe(true);
+    const relaxed = row.content.replace(`$${h}$번`, "$5$번");
+    expect(mathOf(family.solve(relaxed)).map(nums)).toEqual(pairs(five));
+    const signChange = row.content.replace(
+      goal,
+      goal.replace(op, op === "-" ? "+" : "-"),
+    );
+    expect(() => family.solve(signChange)).toThrow();
+    const switched = signChange.replace(
+      /\\mathrm\{b\}=-?/,
+      `\\mathrm{b}=${f > 0 ? "-" : ""}`,
+    );
+    expect(family.solve(switched)).toBe(row.answer);
+    expect(() =>
+      family.solve(row.content.replace("합을 제곱", "차를 제곱")),
+    ).toThrow();
+  }
+  expect(relations.size).toBe(family.cases.length);
+});
+
+it("반례는 앞의 합만 자연수의 양의 제곱근인 경우로 한정하고 네 가지 참·거짓 조합을 전부 만든다", () => {
+  const family = at("root-counterexamples");
+  const structures = new Set<string>();
+  const isRoot = (x: number, y: number) => {
+    const square = (Math.sqrt(x) + Math.sqrt(y)) ** 2;
+    const gap = Math.abs(square - Math.round(square));
+    if (gap > 1e-9 && gap < 1e-6)
+      throw Error("정수 판정의 오차 범위가 충분하지 않습니다.");
+    return gap < 1e-9;
+  };
+  for (const row of family.cases) {
+    const [, first, second] = mathOf(row.content);
+    const terms = (s: string) =>
+      [...s.matchAll(/\\sqrt\{(\d*)n([+-]\d+)?\}/g)].map(([, m, t]) => [
+        Number(m || 1),
+        Number(t || 0),
+      ]);
+    const [[l, zero], [same, d]] = terms(first),
+      [[a, b], [c, e]] = terms(second);
+    expect(zero).toBe(0);
+    expect(l).toBe(same);
+    expect(row.parameters).toEqual({ l, d, a, b, c, e });
+    structures.add(`${d / l}/${a / c}/${b / a}/${e / c}`);
+    const truth = new Set<string>();
+    const premise: number[] = [],
+      failures: number[] = [];
+    // Beyond d², the square of this first sum lies strictly between
+    // 4ln + 2d − 1 and 4ln + 2d: the missing part is
+    // (√(ln+d)−√(ln))² = d²/(√(ln+d)+√(ln))² < 1.
+    const range = span(1, d * d + 1);
+    for (const n of range) {
+      const left = isRoot(l * n, l * n + d),
+        right = isRoot(a * n + b, c * n + e);
+      truth.add(`${left}/${right}`);
+      if (left) premise.push(n);
+      if (left && !right) failures.push(n);
+    }
+    expect(truth.size).toBe(4);
+    expect(nums(row.answer)).toEqual(failures);
+    const shown = row.steps.filter((t) => plain(t).startsWith("$n="));
+    expect(shown.map((t) => nums(t)[0])).toEqual(premise);
+    for (const entry of shown) {
+      const [n] = nums(entry);
+      const [, , u] = mathOf(entry);
+      expect(plain(entry)).toContain(`a=\\sqrt{${l * n}}+\\sqrt{${l * n + d}}`);
+      if (failures.includes(n)) {
+        expect(u).toContain(`\\frac{${a * n + b}}{${c * n + e}}`);
+        const [lo, z, hi] = [...mathOf(entry)[3].matchAll(/(?:^|<)(\d+)/g)].map(
+          (m) => +m[1],
+        );
+        expect(lo ** 2).toBeLessThan(z);
+        expect(hi).toBe(lo + 1);
+        expect(hi ** 2).toBeGreaterThan(z);
+      } else expect(u).toContain(`b=\\sqrt{${a * n + b}}+\\sqrt{${c * n + e}}`);
+    }
+    // Deleting any explicit coefficient or translation changes the answer.
+    for (const i of [0, 1, 2, 3, 4, 5]) {
+      const givens = [l, d, a, b, c, e];
+      if (givens[i] === (i % 2 ? 0 : 1)) continue;
+      givens[i] = i % 2 ? 0 : 1;
+      const [m, add, p, t, r, s] = givens;
+      if (p + t <= 0 || r + s <= 0) continue;
+      expect(
+        range.filter(
+          (n) => isRoot(m * n, m * n + add) && !isRoot(p * n + t, r * n + s),
+        ),
+      ).not.toEqual(failures);
+    }
+    // A nonintegral n can make the first squared sum the integer w.
+    expect(
+      span(d + 1, d + 150).some((w) => {
+        const n = (w - d) ** 2 / (4 * l * w);
+        return (
+          n > 1 &&
+          !Number.isInteger(n) &&
+          isRoot(l * n, l * n + d) &&
+          !isRoot(a * n + b, c * n + e)
+        );
+      }),
+    ).toBe(true);
+    const newQuestion = row.content.replace(
+      /(\\mathrm\{n\})(?:\+\d+)?\}\$이다\./,
+      `$1+${e + 1}}$이다.`,
+    );
+    expect(nums(family.solve(newQuestion))).toEqual(premise);
+    expect(() => family.solve(row.content.replace("반례", "예"))).toThrow();
+  }
   expect(structures.size).toBe(family.cases.length);
 });
