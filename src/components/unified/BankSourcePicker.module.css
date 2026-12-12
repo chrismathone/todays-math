@@ -43,9 +43,22 @@
 .sourceValue {
   flex: 1;
   min-width: 0;
+  container-type: inline-size;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.compactValue {
+  display: none;
+}
+/* 좁은 칸에서는 출판사·저자 대신 권수를 보여 자료 종류까지 읽을 수 있게 한다. */
+@container (max-width: 255px) {
+  .fullValue {
+    display: none;
+  }
+  .compactValue {
+    display: inline;
+  }
 }
 .sourceAction {
   flex: none;
@@ -207,17 +220,13 @@
   font-size: 12px;
 }
 
-/* 창 아래 — 걸리는 문항 수 · 모두 풀기 */
+/* 창 아래에는 걸리는 문항 수만 남기고 조작은 창 머리에 모은다. */
 .footer {
   position: sticky;
   bottom: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
   padding: 12px 20px;
   border-top: 1px solid var(--bank-line);
-  background: #fff;
+  background: var(--learn-surface);
   font-size: 14px;
 }
 .footer b {

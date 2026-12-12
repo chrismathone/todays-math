@@ -25,6 +25,7 @@ export function PickerDialog({
   doneDisabled = false,
   doneTone = "primary",
   cancelLabel,
+  headerAction,
   onClose,
   onCancel,
   returnFocus,
@@ -53,6 +54,8 @@ export function PickerDialog({
    * [취소] [적용]처럼 «버리기»와 «걸기»를 둘 다 머리에 두는 창(W4)이 쓴다.
    */
   cancelLabel?: string;
+  /** 적용 앞의 보조 동작. 창을 닫거나 초안을 버리는 Esc 동작과 별개다. */
+  headerAction?: { label: string; onClick: () => void };
   /** 머리의 단추(`doneLabel`)를 눌렀을 때. `onCancel` 이 없으면 Esc 도 이것을 부른다. */
   onClose: () => void;
   /**
@@ -145,16 +148,27 @@ export function PickerDialog({
       <header>
         <h2 id={titleId}>{title}</h2>
         {titleAside ? <span className={s.titleAside}>{titleAside}</span> : null}
-        {cancelLabel ? (
+        {headerAction || cancelLabel ? (
           <div className={s.headActions}>
-            <button
-              ref={doneTone === "danger" ? cancelRef : undefined}
-              type="button"
-              data-tone="plain"
-              onClick={onCancel ?? onClose}
-            >
-              {cancelLabel}
-            </button>
+            {headerAction && (
+              <button
+                type="button"
+                data-tone="plain"
+                onClick={headerAction.onClick}
+              >
+                {headerAction.label}
+              </button>
+            )}
+            {cancelLabel && (
+              <button
+                ref={doneTone === "danger" ? cancelRef : undefined}
+                type="button"
+                data-tone="plain"
+                onClick={onCancel ?? onClose}
+              >
+                {cancelLabel}
+              </button>
+            )}
             {done}
           </div>
         ) : (

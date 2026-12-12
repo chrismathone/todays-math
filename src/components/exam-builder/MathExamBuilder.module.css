@@ -1,7 +1,8 @@
 .sourceBar {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   min-width: 0;
-  gap: 12px;
+  gap: 8px;
   padding-block: 12px;
   border-bottom: 1px solid var(--learn-track);
   --bank-ink: var(--learn-ink);
@@ -11,45 +12,35 @@
   --bank-line: var(--learn-track);
   --bank-selected: var(--learn-soft);
 }
-.sourceRow {
-  display: flex;
-  flex-wrap: wrap;
+.sourceBar .extraToggle {
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  font-size: var(--text-body);
+  justify-content: center;
+  gap: 8px;
 }
-.segments {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+.extraToggle::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
 }
-.sourceBar .segments button {
-  border-color: transparent;
-  border-radius: 0;
-}
-.sourceBar .segments button[aria-pressed="true"] {
-  color: var(--learn-accent);
-  border-color: var(--learn-accent);
-  background: var(--learn-soft);
+.extraToggle[aria-expanded="true"]::after {
+  transform: translateY(2px) rotate(225deg);
 }
 .extraSources {
+  grid-column: 1 / -1;
   min-width: 0;
   font-size: var(--text-body);
 }
-.extraSources > summary {
-  min-height: 44px;
-  align-content: center;
-  cursor: pointer;
-}
-.extraSources[open] > :not(summary) {
-  margin-top: 12px;
-}
-.sourceBar .bookControl {
-  min-width: 0;
-  width: 100%;
-  text-align: left;
-  white-space: normal;
-  overflow-wrap: anywhere;
+@container exam-builder (max-width: 480px) {
+  .sourceBar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sourceBar .extraToggle {
+    justify-self: end;
+  }
 }
 
 .familyRule {
@@ -64,7 +55,8 @@
   height: 16px;
   margin: 0;
 }
-.sourceBar p {
+.sourceBar > p {
+  grid-column: 1 / -1;
   margin: 0;
   font-size: 13px;
 }
@@ -93,10 +85,6 @@
   background: var(--learn-surface);
   color: var(--learn-ink);
   cursor: pointer;
-}
-.materialControl button:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 .materialControl button:focus-visible {
   outline: 3px solid var(--learn-accent);

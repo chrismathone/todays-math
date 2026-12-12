@@ -7,6 +7,7 @@
  *   문제은행     — 옛 작업실 `/dev/unified?design=2`(창이 부르는 API 를 브라우저에서 고정물로 답한다)
  * DB · 계정은 쓰지 않는다. 고정물로 답하지 않은 /api 요청은 막고 센다.
  */
+import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "@playwright/test";
@@ -19,6 +20,7 @@ const SIZES = [
   [1280, 800],
   [1440, 900],
   [390, 844],
+  [320, 600],
 ];
 const GROUPS = ["전체", "엔진", "교과서", "기출", "그 밖"];
 
@@ -144,17 +146,69 @@ async function measureGroups(page, tag, results) {
   await row.waitFor();
   for (const group of GROUPS) {
     await row.getByRole("button", { name: new RegExp(`^${group}`) }).click();
-    if (group === "교과서")
+    if (group === "교과서") {
       await dialog
         .getByRole("checkbox", { name: /^가람출판/ })
         .first()
         .waitFor();
+      const reset = dialog.getByRole("button", { name: "모두 취소" });
+      const apply = dialog.getByRole("button", { name: "적용" });
+      const left = await reset.boundingBox();
+      const right = await apply.boundingBox();
+      assert.ok(left && right && left.x + left.width <= right.x);
+      assert.ok(Math.abs(left.y - right.y) <= 1);
+      assert.ok(left.height >= 44 && right.height >= 44);
+    }
     const m = await settled(page, `${tag} ${group}`);
     results.push({ label, tag, group, ...m });
     await page.screenshot({
       path: path.join(out, `${label}-${tag}-${group}.png`),
     });
   }
+}
+
+async function verifyBuilderSource(page, source, size) {
+  const dialog = page.getByRole("dialog", { name: "출처 고르기" });
+  await dialog.getByRole("button", { name: /^교과서/ }).click();
+  const book = dialog.getByRole("checkbox", { name: /^가람출판/ }).first();
+  const kind = dialog.getByRole("checkbox", { name: /^형성 평가/ });
+  await book.check();
+  await kind.check();
+  await dialog.getByRole("button", { name: "적용" }).click();
+  const applied = await source.getAttribute("title");
+  assert.match(applied, /교과서.*가람출판.*형성 평가/);
+  const summary = await source.innerText();
+  if (page.viewportSize().width <= 390) {
+    assert.match(summary, /교과서 · 1권 · 형성 평가/);
+  } else {
+    assert.match(summary, /가람출판.*형성 평가/);
+  }
+  assert.equal(
+    await source.evaluate((el) =>
+      [...el.children].every((span) => span.scrollWidth <= span.clientWidth),
+    ),
+    true,
+  );
+  assert.equal(
+    await source.evaluate((el) => document.activeElement === el),
+    true,
+  );
+  await page.screenshot({
+    path: path.join(out, `${label}-summary-${size}.png`),
+  });
+  await source.click();
+  await dialog.getByRole("button", { name: "모두 취소" }).click();
+  assert.equal(await book.isChecked(), false);
+  assert.equal(await kind.isChecked(), false);
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert.equal(await source.getAttribute("title"), applied);
+  await page.getByRole("button", { name: "추가 선택", exact: true }).click();
+  await page
+    .getByRole("button", { name: "자료 고르기", exact: true })
+    .waitFor();
+  assert.equal(await source.count(), 1);
+  assert.equal(await page.getByRole("button", { name: "교과서만" }).count(), 0);
 }
 
 const browser = await chromium.launch({ headless: true });
@@ -180,15 +234,10 @@ try {
         timeout: 600000,
       });
       await page.waitForSelector("[data-scope-layout]");
-      // 닫힌 <details> 안 단추는 역할 조회에 안 잡힌다 — 이름 속성으로 그 칸을 품은 «추가 선택»을 찾는다.
-      const extra = page
-        .locator("details", {
-          has: page.locator('button[aria-label^="출처 고르기"]'),
-        })
-        .first();
-      await extra.locator("summary").click();
-      await extra.getByRole("button", { name: /^출처 고르기/ }).click();
+      const source = page.getByRole("button", { name: /^출처 변경/ });
+      await source.click();
       await measureGroups(page, `builder-${size}`, results);
+      await verifyBuilderSource(page, source, size);
       await context.close();
     }
     // ── 문제은행(옛 작업실 · 고정물 API) ──
