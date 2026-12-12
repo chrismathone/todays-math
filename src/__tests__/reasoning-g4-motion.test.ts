@@ -33,6 +33,8 @@ const shape = (s: string) =>
 const terms: Record<string, string> = {
   "e4-1-2-1-c2": "각 겹쳐 비교하기",
   "e4-1-2-2-c3": "각도기의 눈금 읽기",
+  "e4-1-2-3-c3": "각 분류의 경계",
+  "e4-1-2-4-c2": "붙어 있는 두 각",
 };
 const previous = [
   ...g4MediumFamilies,
@@ -54,8 +56,8 @@ it("교재 두 곳에서 실제 개념과 차시 및 난도 쌍을 확인하고 
     conceptIds: string[];
     grade: string;
   }[];
-  expect(families.length).toBe(4);
-  expect(new Set(families.map((f) => f.section)).size).toBe(2);
+  expect(families.length).toBe(8);
+  expect(new Set(families.map((f) => f.section)).size).toBe(4);
   expect(Object.keys(anchors).sort()).toEqual(families.map((f) => f.id).sort());
   expect(new Set(Object.values(anchors).flat())).toEqual(
     new Set(Object.keys(terms)),
@@ -102,6 +104,13 @@ for (const f of families)
     const cases = f.cases;
     it("조건·지면·개별 채점의 다양성과 갈래 및 정답의 분산", () => {
       expect(cases.length).toBeGreaterThanOrEqual(12);
+      expect(
+        new Set(
+          cases.map((q) =>
+            stableStringify([shape(q.content), q.figureSpec ?? null]),
+          ),
+        ).size,
+      ).toBe(cases.length);
       expect(
         new Set(
           cases.map((q) => stableStringify([q.content, q.figureSpec ?? null])),
@@ -442,4 +451,261 @@ it("새로 인쇄한 비교·눈금 조건을 사례표 없이 다시 푼다", (
   expect(numbers(changed("dots", "$73^\\circ$", "$74^\\circ$"))).toEqual([
     2, 106,
   ]);
+});
+
+it.each(family("shutters").cases)(
+  "각도기에서 직각, 완전히 접히거나 펴진 때를 빼고 각 조건이 필요한지 확인한다 %#",
+  (q) => {
+    type Fan = [number, boolean, number, string];
+    const { red, blue } = q.parameters as { red: Fan; blue: Fan };
+    const trials = (fans: Fan[], skip = -1) => {
+      const hits: number[] = [];
+      for (let n = 1; n <= 180; n++) {
+        if (
+          fans.every(([start, grow, step, target], i) => {
+            const x = grow ? start + step * n : start - step * n;
+            if (i === skip) return x >= 0 && x <= 180;
+            return target === "예각" ? x >= 1 && x <= 89 : x >= 91 && x <= 179;
+          })
+        )
+          hits.push(n);
+      }
+      return hits;
+    };
+    const both = [red, blue],
+      expected = numbers(q.answer);
+    expect(trials(both)).toEqual(expected);
+    for (let i = 0; i < 2; i++) {
+      expect(trials(both, i).length).toBeGreaterThan(expected.length);
+      for (const pos of [0, 1, 2]) {
+        const edited = structuredClone(both);
+        if (pos === 0) edited[i][0] = 90;
+        if (pos === 1) edited[i][1] = !edited[i][1];
+        if (pos === 2) edited[i][2] = 1;
+        expect(trials(edited), q.content).not.toEqual(expected);
+      }
+    }
+  },
+);
+
+// Independent subset audit. Bit s records whether a group of distinct
+// acute and obtuse angles can add to s. Sweep from the end opposite
+// the objective, then reconstruct every set at the first feasible edge.
+function angularSets(
+  acute: number,
+  obtuse: number,
+  total: number,
+  lower: boolean,
+) {
+  const vals = Array.from({ length: 179 }, (_, i) => i + 1).filter(
+    (a) => a !== 90,
+  );
+  if (!lower) vals.reverse();
+  const unit = BigInt(1),
+    zero = BigInt(0);
+  const bit = unit << BigInt(total);
+  const stride = obtuse + 1;
+  const key = (a: number, b: number) => a * stride + b;
+  const seed = Array<bigint>((acute + 1) * stride).fill(zero);
+  seed[0] = unit;
+  const states = [seed];
+  for (const v of vals) {
+    const prev = states.at(-1)!;
+    const next = prev.slice();
+    for (let a = 0; a <= acute; a++)
+      for (let b = 0; b <= obtuse; b++) {
+        if (v < 90 ? !a : !b) continue;
+        next[key(a, b)] |=
+          prev[v < 90 ? key(a - 1, b) : key(a, b - 1)] << BigInt(v);
+      }
+    states.push(next);
+    if (next[key(acute, obtuse)] & bit) break;
+  }
+  const rows: number[][] = [];
+  function obtain(i: number, a: number, b: number, sum: number, row: number[]) {
+    if (
+      a < 0 ||
+      b < 0 ||
+      sum < 0 ||
+      !(states[i][key(a, b)] & (unit << BigInt(sum)))
+    )
+      return;
+    if (!i) {
+      rows.push(row.sort(numeric));
+      return;
+    }
+    const v = vals[i - 1];
+    obtain(i - 1, a, b, sum, row);
+    obtain(i - 1, a - Number(v < 90), b - Number(v > 90), sum - v, [...row, v]);
+  }
+  obtain(states.length - 1, acute, obtuse, total, []);
+  return { edge: vals[states.length - 2], rows };
+}
+const tuples = (s: string) =>
+  Array.from(s.matchAll(/\$\(([^$]+)\)\$/g), (m) =>
+    numbers(m[1]).join(","),
+  ).sort();
+it.each(family("limits").cases)(
+  "경계에서 도달할 수 있는 모든 합으로 최선의 모음을 검산하고 서로 다름·합·각의 개수를 풀어 본다 %#",
+  (q) => {
+    const { acute, obtuse, total, lowerMaximum } = q.parameters as {
+      acute: number;
+      obtuse: number;
+      total: number;
+      lowerMaximum: boolean;
+    };
+    const { edge, rows } = angularSets(acute, obtuse, total, lowerMaximum);
+    expect(edge).toBe(numbers(q.answer)[0]);
+    expect(rows.map((r) => r.join(",")).sort()).toEqual(tuples(q.answer));
+    expect(rows.length).toBeGreaterThan(1);
+    const duplicate = rows.some((row) =>
+      row.some((x, i) =>
+        row.some((y, j) => {
+          if (i === j) return false;
+          const copy = row.slice();
+          copy[i]++;
+          copy[j]--;
+          return (
+            copy.every((v) => v > 0 && v < 180 && v !== 90) &&
+            new Set(copy).size < copy.length &&
+            copy.filter((v) => v < 90).length === acute &&
+            (lowerMaximum
+              ? Math.max(...copy) <= edge
+              : Math.min(...copy) >= edge)
+          );
+        }),
+      ),
+    );
+    expect(duplicate).toBe(true);
+    const changedTotal = angularSets(
+      acute,
+      obtuse,
+      total + (lowerMaximum ? -5 : 5),
+      lowerMaximum,
+    );
+    expect(changedTotal.edge).not.toBe(edge);
+    const delta = lowerMaximum ? 1 : -1;
+    const changedKind = angularSets(
+      acute - delta,
+      obtuse + delta,
+      total,
+      lowerMaximum,
+    );
+    expect(changedKind.rows.length).toBeGreaterThan(0);
+    expect(changedKind.edge).not.toBe(edge);
+  },
+);
+
+it.each(family("folds").cases)(
+  "한 겹과 두 겹의 크기를 따로 바꿔 보고 기록과 각 기록의 해석을 하나씩 뺀다 %#",
+  (q) => {
+    const { first, second, x, y } = q.parameters as {
+      first: string[];
+      second: string[];
+      x: number;
+      y: number;
+    };
+    const pairs: string[] = [],
+      used = new Set<string>();
+    let ignoreX = false,
+      ignoreY = false;
+    for (let e = 1; e < 180; e++)
+      for (let d = 1; e + 2 * d < 180; d++) {
+        const labels: Record<string, number> = {
+          "한 겹인 부분": e,
+          "두 겹인 부분": d,
+          "접은 뒤 전체": e + d,
+          "접기 전 전체": e + 2 * d,
+        };
+        const a = first.filter((k) => labels[k] === x),
+          b = second.filter((k) => labels[k] === y);
+        if (!a.length && b.length) ignoreX = true;
+        if (!b.length && a.length) ignoreY = true;
+        if (!a.length || !b.length) continue;
+        pairs.push([e, d].join(","));
+        if (a.length === 1) used.add(a[0]);
+        if (b.length === 1) used.add(b[0]);
+      }
+    expect(used).toEqual(new Set([...first, ...second]));
+    expect(pairs.sort()).toEqual(tuples(q.answer));
+    expect(ignoreX && ignoreY).toBe(true);
+  },
+);
+
+it.each(family("ribs").cases)(
+  "이웃한 각의 순서를 전수 조사하고 전체와 두 기록 및 비교 조건별 반례를 확인한다 %#",
+  (q) => {
+    const {
+      total,
+      p,
+      q: large,
+      first,
+      second,
+      equal,
+    } = q.parameters as {
+      total: number;
+      p: number;
+      q: number;
+      first: string;
+      second: string;
+      equal: boolean;
+    };
+    const names = ["왼쪽", "가운데", "오른쪽"],
+      hits: string[] = [];
+    const relaxed = [false, false, false, false];
+    let tie = false;
+    const tryWhole = (whole: number) => {
+      for (let a = 1; a < whole; a++)
+        for (let b = 1; a + b < whole; b++) {
+          const c = whole - a - b,
+            seen = [a, b, c, a + b, b + c],
+            gaps = [a, b, c];
+          const x = gaps[names.indexOf(first)],
+            y = gaps[names.indexOf(second)];
+          const tests = [
+            total === whole,
+            seen.includes(p),
+            seen.includes(large),
+            x < y || (equal && x === y),
+          ];
+          if (tests.every(Boolean)) {
+            hits.push(gaps.join(","));
+            if (x === y) tie = true;
+          }
+          if (tests.filter((ok) => !ok).length === 1)
+            relaxed[tests.indexOf(false)] = true;
+          if (whole !== total && relaxed[0]) return;
+        }
+    };
+    tryWhole(total);
+    for (let i = large + 1; i < 180 && !relaxed[0]; i++)
+      if (i !== total) tryWhole(i);
+    expect(hits.sort()).toEqual(tuples(q.answer));
+    expect(relaxed).toEqual([true, true, true, true]);
+    expect(tie).toBe(equal);
+  },
+);
+it("각 분류와 붙은 각의 유효한 새 기록 및 잘못된 조건을 가린다", () => {
+  expect(numbers(changed("shutters", "$82^\\circ$", "$84^\\circ$"))).toEqual([
+    2,
+  ]);
+  const next = angularSets(1, 3, 453, true);
+  expect(tuples(changed("limits", "$457^\\circ$", "$453^\\circ$"))).toEqual(
+    next.rows.map((r) => r.join(",")).sort(),
+  );
+  expect(tuples(changed("folds", "$112^\\circ$", "$114^\\circ$"))).toEqual([
+    "34,40",
+    "74,20",
+  ]);
+  expect(() => changed("folds", "$112^\\circ$", "$113^\\circ$")).toThrow();
+  expect(
+    tuples(
+      changed(
+        "ribs",
+        "왼쪽 각은 가운데 각보다 작다",
+        "왼쪽 각은 가운데 각보다 크지 않다",
+      ),
+    ).length,
+  ).toBeGreaterThan(2);
+  expect(() => changed("ribs", "$36^\\circ$", "$12^\\circ$")).toThrow();
 });
