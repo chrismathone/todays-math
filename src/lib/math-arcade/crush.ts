@@ -39,10 +39,12 @@ export const CRUSH_BLOCKS_PER_LEVEL = 7;
 export const CRUSH_GROUP_MIN = 3;
 export const CRUSH_NEIGHBOR_CHANCE = 0.7;
 /**
- * 켜진 블록이 묶음을 기다리는 시간(원장님 2026-12-12 «시간 지나면 사라짐»).
- * 이 안에 같은 색 3개가 이어지지 않으면 점수 없이 사라진다 — 다른 색에 둘러싸여 영영 남는 블록이 없게.
+ * 켜진 블록이 묶음을 기다리는 시간(원장님 2026-12-12 «시간 지나면 사라짐» · «20초»).
+ * 이 안에 같은 색이 더 이어지지 않으면 점수 없이 사라진다 — 다른 색에 둘러싸여 영영 남는 블록이 없게.
+ * 같은 색이 이어지면 그 묶음 전체를 다시 센다(`crushSubmit`). 10초로는 5초에 한 문제 푸는 학생이
+ * 셋을 잇기 전에 첫 블록이 사라져 한 판 내내 못 터뜨렸다(보고서 «켜진 블록 사라짐»).
  */
-export const CRUSH_LIT_MS = 10_000;
+export const CRUSH_LIT_MS = 20_000;
 const COLORS = ["red", "yellow", "green", "blue"] as const;
 
 export type CrushColor = (typeof COLORS)[number];
@@ -391,10 +393,24 @@ export function crushSubmit(state: CrushState, raw: string): CrushResult {
   }
 
   const block = { ...target.block, lit: true, litAtMs: state.elapsedMs };
-  const columns = state.columns.map((pile, column) =>
+  const lit = state.columns.map((pile, column) =>
     column === target.column
       ? pile.map((cell) => (cell.id === block.id ? block : cell))
       : pile,
+  );
+  // 같은 색으로 이어진 켜진 묶음이 자랐다 — 묶음 전체의 기다림을 새로 센다.
+  // 묶음을 키워 가는 학생은 기다리게 하고, 더 자랄 수 없는 블록만 시간이 지나 사라진다.
+  const grown = new Set(
+    crushGroups(lit)
+      .find((group) => group.some((cell) => cell.block.id === block.id))
+      ?.map((cell) => cell.block.id),
+  );
+  const columns = lit.map((pile) =>
+    pile.map((cell) =>
+      grown.has(cell.id) && cell.litAtMs !== state.elapsedMs
+        ? { ...cell, litAtMs: state.elapsedMs }
+        : cell,
+    ),
   );
   const settled = settle(state, columns);
   return settled.stages.length

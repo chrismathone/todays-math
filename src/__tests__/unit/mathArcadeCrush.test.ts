@@ -293,7 +293,7 @@ describe("계산 블록 판", () => {
     expect(dropped.nextDropAtMs).toBe(CRUSH_DROP_MS[0] * 2);
   });
 
-  it("켠 블록은 켠 시각을 기억하고 10초 안에 터지지 않으면 점수 없이 사라진다", () => {
+  it("켠 블록은 켠 시각을 기억하고 20초 안에 이어지지 않으면 점수 없이 사라진다", () => {
     const start = {
       ...game([[block(1, "red"), block(2, "blue")], [block(3, "green")]]),
       nextDropAtMs: CRUSH_DURATION_MS,
@@ -304,7 +304,7 @@ describe("계산 블록 판", () => {
       lit: true,
       litAtMs: 3_000,
     });
-    expect(CRUSH_LIT_MS).toBe(10_000);
+    expect(CRUSH_LIT_MS).toBe(20_000);
 
     const waiting = crushTick(lit.state, 3_000 + CRUSH_LIT_MS - 1);
     expect(waiting.faded).toEqual([]);
@@ -319,6 +319,33 @@ describe("계산 블록 판", () => {
       clearedBlocks: 0,
       clearedGroups: 0,
     });
+  });
+
+  it("같은 색 켜진 블록에 이어 켜면 그 묶음 전체의 기다림을 새로 센다 · 다른 색 이웃은 그대로다", () => {
+    const start = {
+      ...game([
+        [block(1, "red", 1, true, 0)],
+        [block(2, "red", 2)],
+        [block(3, "blue", 3, true, 0)],
+      ]),
+      nextDropAtMs: CRUSH_DURATION_MS,
+    };
+    const grown = crushSubmit(crushAdvance(start, 6_000), "2");
+    expect(grown.kind).toBe("lit");
+    expect(grown.state.columns[0]![0]).toMatchObject({ litAtMs: 6_000 });
+    expect(grown.state.columns[1]![0]).toMatchObject({ litAtMs: 6_000 });
+    expect(grown.state.columns[2]![0]).toMatchObject({ litAtMs: 0 });
+
+    const blueGone = crushTick(grown.state, CRUSH_LIT_MS);
+    expect(blueGone.faded.map(({ block }) => block.id)).toEqual([3]);
+    expect(crushTick(blueGone.state, 6_000 + CRUSH_LIT_MS - 1).faded).toEqual(
+      [],
+    );
+    expect(
+      crushTick(blueGone.state, 6_000 + CRUSH_LIT_MS)
+        .faded.map(({ block }) => block.id)
+        .sort(),
+    ).toEqual([1, 2]);
   });
 
   it("사라진 자리로 켜진 블록이 내려와 같은 색 3개가 이어지면 그때 터진다", () => {

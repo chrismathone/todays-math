@@ -515,7 +515,7 @@ export function ArcadeApp({
       >
         <RoundSetup
           title={ARCADE_GAMES.crush.name}
-          description={`답을 맞히면 블록이 켜져요. ${crushRuleText} 켜진 블록은 10초가 지나면 사라지고, 틀리면 블록이 하나 내려와요. 한 번에 많이 터뜨리거나 연달아 터뜨리면 점수가 커요.`}
+          description={`답을 맞히면 블록이 켜져요. ${crushRuleText} 켜진 블록은 20초 동안 더 이어지지 않으면 사라지고, 틀리면 블록이 하나 내려와요. 한 번에 많이 터뜨리거나 연달아 터뜨리면 점수가 커요.`}
           crumb={grade}
           groups={CRUSH_SETUP_GROUPS}
           storageKey={CRUSH_SETUP_KEY}

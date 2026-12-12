@@ -196,7 +196,7 @@ describe("계산 블록 깨기 화면", () => {
     ).not.toHaveAttribute("data-shake");
   });
 
-  it("켜진 블록은 흐려지다가 10초가 지나면 사라진다", () => {
+  it("켜진 블록은 사라지기 6초 전부터 흐려지다가 20초가 지나면 사라진다", () => {
     vi.useFakeTimers({
       toFake: ["setInterval", "clearInterval", "performance"],
     });
@@ -210,10 +210,12 @@ describe("계산 블록 깨기 화면", () => {
     const tile = () => screen.queryByText("1+1")?.closest("li");
     expect(tile()).toHaveTextContent("빨강, 켜짐");
     expect(tile()).not.toHaveAttribute("data-fading");
-    act(() => vi.advanceTimersByTime(7_000));
+    act(() => vi.advanceTimersByTime(CRUSH_LIT_MS - 7_000));
+    expect(tile()).not.toHaveAttribute("data-fading");
+    act(() => vi.advanceTimersByTime(4_000));
     expect(tile()).toHaveAttribute("data-fading", "true");
     expect(Number(tile()!.style.getPropertyValue("--fade"))).toBeGreaterThan(0);
-    act(() => vi.advanceTimersByTime(CRUSH_LIT_MS - 7_000 + 100));
+    act(() => vi.advanceTimersByTime(3_000 + 100));
     expect(tile()).toBeUndefined();
     expect(within(board()).getAllByRole("listitem")).toHaveLength(2);
   });

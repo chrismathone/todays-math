@@ -116,6 +116,7 @@ function play(
     groups: state.clearedGroups,
     maxChain: state.maxChain,
     level: state.level,
+    overflow: state.reason === "overflow",
   };
 }
 
@@ -134,9 +135,11 @@ const percent = (count: number) => `${((100 * count) / ROUNDS).toFixed(2)}%`;
 for (const seconds of answerSeconds) {
   console.log(`### ${seconds}초에 한 문제\n`);
   console.log(
-    "| 난이도 | 학생 | 첫 터짐 문항 중앙값 | 무터짐 | 터진 입력 중앙값 | 터진 묶음 중앙값 | 연쇄 2 이상 | 마지막 레벨 중앙값 | 레벨 7 |",
+    "| 난이도 | 학생 | 첫 터짐 문항 중앙값 | 무터짐 | 터진 입력 중앙값 | 터진 묶음 중앙값 | 연쇄 2 이상 | 마지막 레벨 중앙값 | 레벨 7 | 넘쳐서 끝 |",
   );
-  console.log("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
+  console.log(
+    "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+  );
   for (const difficulty of ["easy", "normal", "hard"] as const) {
     for (const targetNeighbors of [false, true]) {
       const rounds = Array.from({ length: ROUNDS }, (_, index) =>
@@ -155,6 +158,7 @@ for (const seconds of answerSeconds) {
         percent(rounds.filter(({ maxChain }) => maxChain >= 2).length),
         median(rounds.map(({ level }) => level)),
         percent(rounds.filter(({ level }) => level === CRUSH_LEVELS).length),
+        percent(rounds.filter(({ overflow }) => overflow).length),
       ];
       console.log(`| ${cells.join(" | ")} |`);
     }

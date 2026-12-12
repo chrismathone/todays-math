@@ -15,7 +15,6 @@ import {
   CRUSH_COLUMNS,
   CRUSH_DIFFICULTIES,
   CRUSH_DURATION_MS,
-  CRUSH_LIT_MS,
   CRUSH_ROWS,
   crushFadeAtMs,
   crushStart,
@@ -51,8 +50,8 @@ const COLOR_NAME: Record<CrushColor, string> = {
 const TICK_MS = 100;
 const BURST_STAGE_MS = 420;
 const FINISH_HOLD_MS = 650;
-/** 켠 뒤 이만큼은 또렷하고, 그 뒤 사라질 때까지 흐려진다(`crush.module.css` 의 `--fade`). */
-const FADE_FROM_MS = 4_000;
+/** 사라지기 전 이만큼 동안 흐려진다(`crush.module.css` 의 `--fade`). 그 전에는 또렷하다. */
+const FADE_SPAN_MS = 6_000;
 const remainingSeconds = (state: CrushState) =>
   Math.ceil((CRUSH_DURATION_MS - state.elapsedMs) / 1000);
 
@@ -60,8 +59,7 @@ const remainingSeconds = (state: CrushState) =>
 function fadeOf(block: CrushBlock, elapsedMs: number): number | undefined {
   if (!block.lit) return undefined;
   const left = crushFadeAtMs(block) - elapsedMs;
-  const span = CRUSH_LIT_MS - FADE_FROM_MS;
-  return Math.min(1, Math.max(0, (span - left) / span));
+  return Math.min(1, Math.max(0, (FADE_SPAN_MS - left) / FADE_SPAN_MS));
 }
 
 type Feedback = {
