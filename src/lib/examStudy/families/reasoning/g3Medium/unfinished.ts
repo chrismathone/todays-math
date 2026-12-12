@@ -99,7 +99,7 @@ function make([
 }
 
 export const unfinishedFamily = third({
-  id: "reasoning-g3-unfinished-division",
+  id: "reasoning-g3-additional-groups",
   title: "처음 수가 맞아도 끝나지 않은 나눗셈",
   section: division,
   insight:
