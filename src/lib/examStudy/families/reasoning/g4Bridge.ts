@@ -11,6 +11,7 @@ import { fansFamily } from "./g4Bridge/fans";
 import { flourFamily } from "./g4Bridge/flour";
 import { decimalsFamily } from "./g4Bridge/decimals";
 import { shapeGameFamily } from "./g4Bridge/shapeGame";
+import { clayFamily } from "./g4Bridge/clay";
 
 const anchored: readonly (readonly [
   ReasoningFamily,
@@ -27,6 +28,7 @@ const anchored: readonly (readonly [
   [flourFamily, ["e4-2-1-4-c1", "e4-2-1-4-c2"]],
   [decimalsFamily, ["e4-2-3-2-c1", "e4-2-3-2-c2"]],
   [shapeGameFamily, ["e4-2-4-7-c4"]],
+  [clayFamily, ["e4-2-1-4-c1", "e4-2-1-4-c2"]],
 ];
 
 export const g4BridgeFamilies: readonly ReasoningFamily[] = anchored.map(

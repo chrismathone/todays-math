@@ -9,6 +9,7 @@ import {
   runawayDecimals,
 } from "@/lib/elementary/rules";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
+import { conceptsOfStrategy } from "@/lib/examStudy/families/reasoning/concepts";
 import {
   g4BridgeFamilies,
   g4BridgeAnchors,
@@ -97,6 +98,36 @@ it("교재의 두 출처에 실린 같은 차시의 핵심 개념만 연결한�
       seen.add(pattern);
     }
   }
+});
+
+it("아홉 차시에서 새로 쓴 개념 하나하나가 기존 또는 새 전략과 두 난도로 이어진다", () => {
+  const group = [
+    ...g4BridgeFamilies,
+    ...g4DepthFamilies,
+    ...g4MediumFamilies,
+    ...lowerFamilies.filter((f) => f.grade === "초4"),
+  ];
+  for (const id of Object.keys(terms)) {
+    const levels = new Set(
+      group
+        .filter((f) =>
+          (g4BridgeAnchors[f.id] ?? conceptsOfStrategy(f.id)).includes(id),
+        )
+        .map((f) => f.difficulty),
+    );
+    expect(levels, id).toEqual(new Set(["심화상", "심화중"]));
+  }
+  expect(new Set(g4BridgeFamilies.map((f) => f.section)).size).toBe(9);
+  for (const level of ["심화상", "심화중"]) {
+    expect(
+      g4BridgeFamilies.filter((f) => f.difficulty === level).length,
+    ).toBeGreaterThanOrEqual(6);
+  }
+  const changes = g4BridgeFamilies.filter((f) =>
+    g4BridgeAnchors[f.id].includes("e4-2-5-2-c2"),
+  );
+  expect(changes).toHaveLength(2);
+  expect(changes.every((f) => f.difficulty === "심화상")).toBe(true);
 });
 
 const rendered = new Set<string>();
@@ -1032,3 +1063,119 @@ it.each(game.cases)(
       expect(() => game.solve(bad)).toThrow();
   },
 );
+
+const clay = familyOf("clay");
+it.each(clay.cases)(
+  "찰흙을 매번 두 통에서 직접 세고 각 양과 기준의 필요성을 검산한다 %#",
+  (q) => {
+    const { ga, na, action, x, y, goal, bound } = q.parameters as {
+      ga: number;
+      na: number;
+      action: string;
+      x: number;
+      y: number | null;
+      goal: string;
+      bound: number | null;
+    };
+    function possibilities(
+      a: number,
+      b: number,
+      first: number,
+      second: number | null,
+      cut: number | null,
+    ) {
+      // Try every count before a tub runs out. For additions the gap grows
+      // by at least one piece once 나 is ahead, so 100 covers the whole window.
+      const changes: Record<string, [number, number]> = {
+        옮기기: [-first, first],
+        넣기: [first, second!],
+        꺼내기: [-first, -second!],
+        "꺼내고 넣기": [-first, second!],
+      };
+      const [u, v] = changes[action];
+      if (u >= v || a <= b) return [];
+      const values = series(1, 100)
+        .map((n) => {
+          const m = a + n * u,
+            p = b + n * v;
+          return { n, m, p, delta: Math.abs(m - p) };
+        })
+        .filter((t) => Math.min(t.m, t.p) >= 0);
+      const best = Math.min(...values.map((t) => t.delta));
+      return values.filter((t) =>
+        cut === null
+          ? t.delta === best
+          : goal === "작다"
+            ? t.delta < cut
+            : t.delta <= cut,
+      );
+    }
+    const rows = possibilities(ga, na, x, y, bound);
+    expect(ga % 7).toBeLessThan(na % 7);
+    expect(rows.length).toBeGreaterThanOrEqual(2);
+    expect(rows.some((t) => t.m > t.p)).toBe(true);
+    expect(rows.some((t) => t.m < t.p)).toBe(true);
+    const answer = rows
+      .map(
+        ({ n, m, p, delta }) =>
+          `($${n}$번, ${m > p ? "가" : "나"}, $\\frac{${delta}}{7}\\,\\mathrm{kg}$)`,
+      )
+      .join(", ");
+    expect(q.answer).toBe(answer);
+    const different = (other: typeof rows) =>
+      other.some(
+        (t) =>
+          t.delta > 0 &&
+          !rows.some(
+            (v) =>
+              v.n === t.n && v.delta === t.delta && v.m > v.p === t.m > t.p,
+          ),
+      );
+    const measures = series(8, 69).filter((v) => v % 7 !== 0);
+    const changes = series(1, 6);
+    expect(
+      measures.some((v) => different(possibilities(v, na, x, y, bound))),
+    ).toBe(true);
+    expect(
+      measures.some((v) => different(possibilities(ga, v, x, y, bound))),
+    ).toBe(true);
+    expect(
+      changes.some((v) => different(possibilities(ga, na, v, y, bound))),
+    ).toBe(true);
+    if (y !== null)
+      expect(
+        changes.some((v) => different(possibilities(ga, na, x, v, bound))),
+      ).toBe(true);
+    if (bound !== null) {
+      expect(
+        changes.some((v) => different(possibilities(ga, na, x, y, v))),
+      ).toBe(true);
+      const altered = q.content.replace(
+        /보다 (?:작을|크지 않을)/,
+        goal === "작다" ? "보다 크지 않을" : "보다 작을",
+      );
+      expect(clay.solve(altered)).not.toBe(q.answer);
+    } else expect(rows).toHaveLength(2);
+    const same = q.content.replace(/\$\d\\frac/g, (v) =>
+      v.replace(/\d/, (d) => String(+d + 1)),
+    );
+    expect(clay.cases.some((t) => t.content === same)).toBe(false);
+    expect(clay.solve(same)).toBe(answer);
+    expect(() => clay.solve(q.content.replace("매번", "처음만"))).toThrow();
+    expect(() => clay.solve(q.content.replace("{7}", "{6}"))).toThrow();
+  },
+);
+
+it("지면에만 있는 새 각, 남은 사진 수, 삼각형의 크기도 다시 푼다", () => {
+  const changed = angles.cases[0].content.replace("165^", "166^");
+  expect(angles.cases.some((q) => q.content === changed)).toBe(false);
+  expect(digits(angles.solve(changed))).toEqual([110, 56, 134, 60]);
+  const left = printFamily.cases[0].content.replace("$3$장이", "$1$장이");
+  expect(printFamily.cases.some((q) => q.content === left)).toBe(false);
+  expect(printFamily.solve(left)).toBe("$4$장, $10$장");
+  const newFan = fans.cases[0].content
+    .replace("100^", "84^")
+    .replace("120^", "108^");
+  expect(fans.cases.some((q) => q.content === newFan)).toBe(false);
+  expect(fans.solve(newFan)).toBe("$(0, 2)$, $(2, 1)$");
+});
