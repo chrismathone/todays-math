@@ -8,6 +8,7 @@ import { cups } from "@/lib/examStudy/families/reasoning/g5Medium/cups";
 import { cube } from "@/lib/examStudy/families/reasoning/g5Medium/cube";
 import { reversal } from "@/lib/examStudy/families/reasoning/g5Medium/reversal";
 import { cuts } from "@/lib/examStudy/families/reasoning/g5Medium/cuts";
+import { axis } from "@/lib/examStudy/families/reasoning/g5Medium/axis";
 const ints = (s: string) => (s.match(/\d+/g) ?? []).map(Number);
 const seq = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 describe("초5 심화중 · 풀이를 가린 뒤 원조건 재검산", () => {
@@ -25,6 +26,58 @@ describe("초5 심화중 · 풀이를 가린 뒤 원조건 재검산", () => {
         }
       },
     );
+  it("모눈을 실제로 접어 홀짝 조건과 점을 더하거나 지우는 개수를 확인한다", () => {
+    for (const q of axis.cases) {
+      const dots = q.figureSpec!.dots as { c: number; r: number }[];
+      const [, n, target] = ints(q.content);
+      expect(dots).toHaveLength(n);
+      const center = dots.filter((p) => p.c === 2.5);
+      expect([0, 5]).toContain(center.length);
+      const loose = dots.filter(
+        (p) => !dots.some((k) => k.c + p.c === 5 && k.r === p.r),
+      );
+      const paired = n - loose.length - center.length;
+      const fixed = center.length === 0 ? 1 : 4;
+      const add = (target - paired - fixed) / 2;
+      expect(Number.isInteger(add)).toBe(true);
+      expect(add).toBeGreaterThan(0);
+      expect(add).toBeLessThan(loose.length);
+      expect(center.length % 2).not.toBe(target % 2);
+      expect(ints(q.answer)).toEqual([loose.length + 1]);
+      const kept = dots.filter((p) => p.c !== 2.5 && !loose.includes(p));
+      const result = [
+        ...kept,
+        ...seq(fixed).map((i) => ({ c: 2.5, r: i - 0.5 })),
+        ...loose.slice(0, add).flatMap((p) => [p, { c: 5 - p.c, r: p.r }]),
+      ];
+      expect(result).toHaveLength(target);
+      expect(
+        result.every((p) => result.some((k) => k.c + p.c === 5 && k.r === p.r)),
+      ).toBe(true);
+      const removed = new Set(dots.map((p) => p.c + " " + p.r)),
+        final = new Set(result.map((p) => p.c + " " + p.r));
+      expect(
+        [...removed].filter((k) => !final.has(k)).length +
+          [...final].filter((k) => !removed.has(k)).length,
+      ).toBe(loose.length + 1);
+      const defective = { ...q.figureSpec, dots: dots.slice(1) };
+      expect(() => axis.solve(q.content, defective)).toThrow();
+      expect(() =>
+        axis.solve(q.content, { ...q.figureSpec, cols: 6 }),
+      ).toThrow();
+      expect(() =>
+        axis.solve(q.content, {
+          ...q.figureSpec,
+          dots: [...dots.slice(0, -1), dots[0]],
+        }),
+      ).toThrow();
+      const sameCount = q.content.replace(
+        "모두 $" + target + "$개가",
+        "모두 $" + (target + (center.length === 0 ? -1 : 1)) + "$개가",
+      );
+      expect(ints(axis.solve(sameCount, q.figureSpec))).toEqual([loose.length]);
+    }
+  });
   it("접은 뒤 가능한 팔 꼭짓점과 수만 보고 고른 세 면을 구별하며 전개도의 손상도 검출한다", () => {
     for (const q of cube.cases) {
       const [a, b, c, d, e, f] = ints(q.content);
