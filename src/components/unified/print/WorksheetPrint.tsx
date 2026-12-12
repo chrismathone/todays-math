@@ -207,9 +207,13 @@ export function WorksheetPrint({
           totalPages={total}
           totalProblems={problems.length}
           {...roundPageProps(page.indices)}
-          columns={options.columns}
+          columns={page.fullWidthOpening ? 1 : options.columns}
           meta={meta}
-          options={options}
+          options={
+            page.fullWidthOpening
+              ? { ...options, columns: 1, solvingArea: "off" }
+              : options
+          }
           problems={page.indices.map((index) => problems[index])}
           startingNumber={page.indices[0] + 1}
           splitIndex={page.splitIndex}
@@ -298,8 +302,13 @@ export function WorksheetPrint({
     <div className={`${editor.paperCanvas} ${s.previewContainer}`}>
       <div className={editor.paperToolbar}>
         <span>
-          미리보기 · A4 · {options.columns}단 · {selected.length}문항 · {total}
-          쪽
+          미리보기 · A4 ·{" "}
+          {questions.pages[0]?.fullWidthOpening
+            ? questions.pages.length === 1
+              ? "문제 1단"
+              : "첫 쪽 1단, 이후 2단"
+            : options.columns + "단"}{" "}
+          · {selected.length}문항 · {total}쪽
         </span>
       </div>
       {(oversizedDescriptive || descriptiveOverflow) && (
