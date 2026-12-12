@@ -1,9 +1,10 @@
-import { eulReul, eunNeun } from "@/lib/middle/m2Josa";
+import { eulReul, eunNeun, waGwa } from "@/lib/middle/m2Josa";
 import { advanced } from "../m1Bridge/advanced";
 import { divisors } from "../m1Depth/shared";
 import { list, mark, read } from "../m1Medium/shared";
 import { tuples } from "../middle/shared";
 import type { ReasoningCase } from "../types";
+import { factorText } from "./arithmetic";
 
 // The initial statement is an equality, potentially an identity. The second
 // must really be an equation. Equal coefficients can mean either "always"
@@ -85,7 +86,7 @@ function make([
     steps: [
       `처음에는 특정한 값을 넣었을 때 두 변이 같다는 조건만 주어졌다. $x=-${offset}$을 넣으면 우변은 $${coefficient}\\times(-${offset})+${constant}=-${coefficient * offset}+${constant}=${product}$이다. 좌변은 $a\\times(-${offset}+b)$이므로 $a\\times(b-${offset})=${product}$이다.`,
       `$a$가 자연수이고 곱이 양수이므로 $b-${offset}$도 양의 정수이다. $b$가 $${offset}$ 이하이면 곱이 $0$ 이하가 되어 불가능하다. 따라서 $a$는 $${product}$의 양의 약수이고 $b$는 그 짝에 $${offset}$을 더한 수이다.`,
-      `곱이 $${product}$인 자연수의 짝을 쓰면 ${tuples(options.map((a) => [a, product / a]))}이다. 첫 수는 $${product}$의 약수 ${list(options)}를 한 번씩 모두 썼고 두 수의 역할이 다르므로 순서도 구별했다.`,
+      `$${product}=${factorText(product)}$이므로 소인수마다 하나도 쓰지 않는 경우부터 모두 쓰는 경우까지 고르면 약수는 ${list(options)}이다. 각 약수와 $${product}$을 그 약수로 나눈 몫을 짝지으면 ${tuples(options.map((a) => [a, product / a]))}이다. 두 수의 역할이 다르므로 순서도 구별했다.`,
       `두 번째 수에 각각 $${offset}$을 더하면 ${options.map((a, i) => `$${product / a}+${offset}=${pairs[i][1]}$`).join(", ")}이다. 따라서 $(a,b)$의 후보는 ${tuples(pairs)}이다.`,
       `바꾼 등식은 어떤 값에서는 참이고 다른 값에서는 거짓이어야 한다. 두 변의 $x$의 계수가 같으면 상수항을 비교하고, 다르면 같은 항을 양쪽에서 빼서 자연수인 해가 있는지 확인한다.`,
       ...trials,
@@ -96,7 +97,7 @@ function make([
     methods: [
       mark(
         `$x=-${offset}$에서 얻은 곱 $${product}$이 양수임을 이용하여 $b>${offset}$임을 보이고 순서가 있는 짝 $${pairs.length}$개를 모두 구했다.`,
-        `처음 등식의 우변이 $${product}$임을 계산하고 $a\\times(b-${offset})$와 같다고 썼다.`,
+        `처음 등식의 우변이 $${product}$임을 계산하고 $a\\times(b-${offset})$${waGwa(offset)} 같다고 썼다.`,
         `$b-${offset}$을 $${product}$의 약수에서 먼저 고르고 그 몫을 $a$로 정했다.`,
         `$a=1$일 때 $b-${offset}=${product}$인데 $b=${product}$이라고 했다.`,
       ),

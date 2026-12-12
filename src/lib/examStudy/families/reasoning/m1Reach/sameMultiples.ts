@@ -65,6 +65,7 @@ function make(values: (typeof givens)[number]): ReasoningCase {
   const size = solutions[0].length;
   const answer = `최소 $${size}$개, ${tuples(solutions)}`;
   const sample = solutions[0];
+  const removed = values.filter((n) => !sample.includes(n));
   const less = sample.slice(0, -1);
   const lost = missing(less)[0];
   const earlier = total / factors(lost)[0][0];
@@ -100,7 +101,7 @@ function make(values: (typeof givens)[number]): ReasoningCase {
       mark(
         `공배수 전체가 같은 조건을 최소공배수가 $${total}$인 조건으로 바꾸고 양쪽 이유를 설명했다.`,
         `소인수분해하여 처음 수들의 최소공배수 $${total}$을 구했다.`,
-        `남은 수의 최소공배수가 지운 모든 수의 배수이기만 하면 처음의 공배수와 같아짐을 이용했다.`,
+        `${list(sample)}을 남겼을 때처럼 남은 수들의 최소공배수 $${total}$이 지운 수 ${list(removed)} 모두의 배수이면 원래 공배수가 유지됨을 이용했다.`,
         `남은 수들이 모두 $${total}$의 약수라는 사실만으로 최소공배수도 같다고 했다.`,
       ),
       mark(
@@ -110,10 +111,10 @@ function make(values: (typeof givens)[number]): ReasoningCase {
         `${list(less)}만 남겨도 된다고 했으나 $${total}$보다 작은 $${earlier}$도 그때의 공배수이다.`,
       ),
       mark(
-        `$${size}$개짜리 묶음 $${solutions.length}$가지를 빠짐없이 찾아 소인수별 개수를 확인했다.`,
-        `${list(sample)}을 남기면 공배수 전체가 보존됨을 확인했다.`,
+        `$${size}$개씩 고른 ${tuples(solutions)}에서 소인수별 개수를 확인하고 이 $${solutions.length}$가지가 전부임을 보였다.`,
+        `${list(removed)}을 지우고 ${list(sample)}을 남기면 공배수 전체가 보존됨을 확인했다.`,
         `$${size}$개씩 고른 모든 묶음의 최소공배수를 직접 계산하여 $${total}$과 대조했다.`,
-        `${list(sample)}의 순서만 바꾼 묶음도 다른 선택으로 세었다.`,
+        `${list(sample)}의 순서만 바꿔 두 번 세고도 ${list(solutions[1])}을 남기는 방법은 빠뜨렸다.`,
       ),
     ],
   };

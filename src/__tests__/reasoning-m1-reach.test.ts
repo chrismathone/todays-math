@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { bareNumbers, josaFaults } from "@/lib/elementary/rules";
 import { verifyDraft } from "@/lib/examStudy/evidence";
+import { evaluatePrintedExpression } from "@/lib/examStudy/legacyVerification";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
 import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
 import {
@@ -50,7 +51,100 @@ const isPrime = (n: number) =>
     .slice(1)
     .every((d) => n % d !== 0);
 
+function primeCounts(n: number) {
+  const counts = new Map<number, number>();
+  for (let p = 2; p <= n; p++) {
+    while (n % p === 0) {
+      counts.set(p, (counts.get(p) ?? 0) + 1);
+      n /= p;
+    }
+  }
+  return counts;
+}
+
+// Ignore actual primes and input order. For keeping the same common multiples
+// only the locations of the maxima matter. For matching two divisibility
+// tests the relative order of all three exponents matters, including ties.
+function comparisonShape(values: number[], mode: "maximum" | "order") {
+  const rows = values.map(primeCounts);
+  const primes = [...new Set(rows.flatMap((row) => [...row.keys()]))];
+  const columns = primes
+    .map((p) => {
+      const exponents = rows.map((row) => row.get(p) ?? 0);
+      const levels = [...new Set(exponents)].sort((a, b) => a - b);
+      return exponents.map((e) =>
+        mode === "maximum"
+          ? Number(e === Math.max(...exponents))
+          : levels.indexOf(e),
+      );
+    })
+    .filter((column) => column.some(Boolean));
+  const shapes: string[] = [];
+  function order(indices: number[]) {
+    if (indices.length === rows.length) {
+      shapes.push(
+        columns
+          .map((column) => indices.map((i) => column[i]).join(""))
+          .sort()
+          .join("/"),
+      );
+      return;
+    }
+    for (let i = 0; i < rows.length; i++)
+      if (!indices.includes(i)) order([...indices, i]);
+  }
+  order([]);
+  return shapes.sort()[0];
+}
+
 describe("중1 교재의 차시별 핵심 개념과 지면 검증", () => {
+  it("해설에 인쇄되는 중간 숫자식의 등호와 부등호도 실제 계산값과 일치한다", () => {
+    const faults: string[] = [];
+    for (const f of m1ReachFamilies)
+      for (const row of f.cases) {
+        let checked = 0;
+        const statements = [
+          ...row.steps,
+          ...row.methods.flatMap(({ full, partial, alternative }) => [
+            full,
+            partial,
+            alternative,
+          ]),
+        ];
+        for (const [, formula] of statements
+          .join("\n")
+          .matchAll(/\$([^$\n]+)\$/g)) {
+          const source = formula
+            .replace(/\\times/g, "*")
+            .replace(/\\div/g, "/")
+            .replace(/\\ne/g, "!")
+            .replace(/(\d+)\^\{?(\d+)\}?/g, (_, base, power) =>
+              String(Number(base) ** Number(power)),
+            );
+          if (/[a-z,]/i.test(source) || !/[=<>!]/.test(source)) continue;
+          const parts = source.split(/([=<>!])/);
+          let a = evaluatePrintedExpression(parts[0], {});
+          for (let i = 1; i < parts.length; i += 2) {
+            const op = parts[i],
+              b = evaluatePrintedExpression(parts[i + 1], {});
+            const correct =
+              op === "="
+                ? a === b
+                : op === "<"
+                  ? a < b
+                  : op === ">"
+                    ? a > b
+                    : a !== b;
+            if (!correct) faults.push(`${f.id} $${formula}$`);
+            checked++;
+            a = b;
+          }
+        }
+        expect(checked, row.content).toBeGreaterThan(0);
+      }
+    expect(faults).toEqual([]);
+  });
+
   it("교재와 개념 은행에 모두 있는 실제 개념을 두 난도에서 다르게 다룬다", () => {
     const bank = JSON.parse(readFileSync("data/concept-blank/m1.json", "utf8"))
       .concepts as { id: string; term: string; section: string }[];
@@ -113,6 +207,17 @@ describe("중1 교재의 차시별 핵심 개념과 지면 검증", () => {
             f.cases.length / 2,
           );
         }
+        for (const key of [
+          "full",
+          "partial",
+          "alternative",
+          "error",
+        ] as const) {
+          const criteria = f.cases.map((c) =>
+            c.methods.map((m) => m[key]).join("\n"),
+          );
+          expect(new Set(criteria).size, key).toBe(f.cases.length);
+        }
       });
 
       it("원문과 통합 교정본을 각각 풀고 수식, 조사, 문어체, 단계별 채점 및 변조 거절을 확인한다", () => {
@@ -150,6 +255,16 @@ describe("중1 교재의 차시별 핵심 개념과 지면 검증", () => {
           ].join("\n");
           expect(bareNumbers(all)).toEqual([]);
           expect(josaFaults(all)).toEqual([]);
+          // The shared checker leaves parentheses unread. In a list, tuple or
+          // expression ending in a number, the final spoken number still governs.
+          const lastNumbers = all.replace(
+            /\$([^$\n]*)\$/g,
+            (whole, math: string) => {
+              const end = /(\d+)\)*$/.exec(math);
+              return end ? `$${end[1]}$` : whole;
+            },
+          );
+          expect(josaFaults(lastNumbers)).toEqual([]);
           expect(all.replace(/\$[^$\n]+\$/g, "")).not.toMatch(/[a-zA-Z0-9$]/);
           expect(all).not.toMatch(
             /\$\$|\\mathrm|undefined|NaN|Infinity|근의 공식|곱셈공식|이차방정식|연립방정식|제곱근|\\sqrt|  +/,
@@ -280,9 +395,15 @@ describe("소수와 거듭제곱", () => {
 
 describe("소인수분해", () => {
   it("약수만 남기는 조건과 배수 개수 조건을 각각 풀었을 때 답이 더 생긴다", () => {
-    for (const row of family("divisor-rows").cases) {
+    const pages = family("divisor-rows").cases;
+    const shapes = new Set<string>();
+    for (const row of pages) {
       const [whole, unit, count] = numbers(row.content);
       expect(row.parameters).toEqual({ whole, unit, count });
+      // Exchanging prime names or scaling both printed numbers is not a new case.
+      shapes.add(
+        JSON.stringify([count, [...primeCounts(whole / unit).values()].sort()]),
+      );
       const marked = Array<number>(6001).fill(0);
       for (let d = unit; d < marked.length; d += unit)
         for (let m = d; m < marked.length; m += d) marked[m]++;
@@ -293,10 +414,12 @@ describe("소인수분해", () => {
       expect(match.some((n) => whole % n !== 0)).toBe(true);
       expect(marked[whole]).toBeGreaterThan(count);
     }
+    expect(shapes.size).toBe(pages.length);
   });
 
   it("약수와 제곱 약수를 따로 표시해 두 최솟값을 찾고 어느 조건도 생략할 수 없음을 검증한다", () => {
     const pages = family("square-leaders").cases;
+    const shapes = new Set<string>();
     const limit = Math.max(...pages.flatMap((c) => numbers(c.answer)));
     const sizes = Array<number>(limit + 1).fill(0),
       largest = Array<number>(limit + 1).fill(0);
@@ -315,7 +438,14 @@ describe("소인수분해", () => {
       expect(enough.slice(0, 2)).not.toEqual(answers);
       expect(square).toBeLessThan(answers[0]);
       expect(largest[square]).toBe(square);
+      const known = primeCounts(square);
+      const increments = answers.map((n) => {
+        const extras = primeCounts(n / square);
+        return [...known.keys()].map((p) => extras.get(p) ?? 0);
+      });
+      shapes.add(JSON.stringify([[...known.values()], count, increments]));
     }
+    expect(shapes.size).toBe(pages.length);
   });
 });
 
@@ -324,7 +454,9 @@ describe("공약수와 최대공약수", () => {
     const ranked = Array.from({ length: 2201 }, () => [] as number[]);
     for (let d = 2200; d > 0; d--)
       for (let n = d; n <= 2200; n += d) ranked[n].push(d);
-    for (const row of family("hidden-greatest").cases) {
+    const pages = family("hidden-greatest").cases;
+    const shapes = new Set<string>();
+    for (const row of pages) {
       const [second, third] = numbers(row.content);
       expect(row.parameters).toEqual({ second, third });
       const [g, count] = numbers(row.answer);
@@ -339,13 +471,40 @@ describe("공약수와 최대공약수", () => {
       expect(ranked.some((ds) => ds[1] !== second && ds[2] === third)).toBe(
         true,
       );
+      const possible = ranked.filter((ds) => ds[1] === second);
+      shapes.add(
+        JSON.stringify(
+          possible.map((ds) => [
+            ds.length,
+            ds[2] === third,
+            ds.at(-3) === ds.at(-2)! ** 2,
+          ]),
+        ),
+      );
     }
+    expect(shapes.size).toBe(pages.length);
   });
 
   it("서로 약수가 되지 않는 모든 묶음에서 최대 선택을 대조하고 꼭 넣을 수를 생략한 반례도 찾는다", () => {
-    for (const row of family("common-choices").cases) {
+    const pages = family("common-choices").cases;
+    const shapes = new Set<string>();
+    for (const row of pages) {
       const [greatest, required] = numbers(row.content);
       expect(row.parameters).toEqual({ greatest, required });
+      // Turning all divisors into their partners, or swapping the two primes,
+      // preserves every forbidden pair.
+      const [a, b] = primeCounts(greatest).values(),
+        [i, j] = primeCounts(required).values();
+      shapes.add(
+        [
+          [a, b, i, j],
+          [b, a, j, i],
+          [a, b, a - i, b - j],
+          [b, a, b - j, a - i],
+        ]
+          .map((s) => s.join(","))
+          .sort()[0],
+      );
       const choices: number[][] = [[]];
       for (const v of naturals(greatest).filter((d) => greatest % d === 0)) {
         const more = choices
@@ -354,6 +513,13 @@ describe("공약수와 최대공약수", () => {
         choices.push(...more);
       }
       const eligible = choices.filter((s) => s.includes(required));
+      const [small, large] = numbers(row.methods[1].error);
+      expect(eligible.some((s) => s.includes(small))).toBe(true);
+      expect(eligible.some((s) => s.includes(large))).toBe(true);
+      expect(eligible.some((s) => s.includes(small) && s.includes(large))).toBe(
+        false,
+      );
+      expect(large % small).toBe(0);
       const size = Math.max(...eligible.map((s) => s.length));
       expect(numbers(row.answer)[0]).toBe(size);
       const best = eligible.filter((s) => s.length === size);
@@ -367,6 +533,7 @@ describe("공약수와 최대공약수", () => {
         naturals(greatest).filter((d) => greatest % d === 0).length,
       ).toBeGreaterThan(size);
     }
+    expect(shapes.size).toBe(pages.length);
   });
 });
 
@@ -376,6 +543,27 @@ function firstMultiple(values: number[]) {
 }
 
 describe("공배수와 최소공배수", () => {
+  it("소인수와 수의 이름을 지워도 최댓값의 배치와 지수의 대소관계가 다르다", () => {
+    const same = family("same-multiples").cases;
+    const tests = family("matching-tests").cases;
+    const maxShapes = same.map((row) =>
+      comparisonShape(numbers(row.content), "maximum"),
+    );
+    const orderShapes = tests.map((row) =>
+      comparisonShape(numbers(row.content), "order"),
+    );
+    expect(new Set(maxShapes).size).toBe(same.length);
+    expect(new Set(orderShapes).size).toBe(tests.length);
+    const allPairs = tests.flatMap((row) => {
+      const [a, b, c] = numbers(row.content);
+      return [
+        [a, b],
+        [a, c],
+        [b, c],
+      ].map((pair) => pair.join(","));
+    });
+    expect(new Set(allPairs).size).toBe(allPairs.length);
+  });
   it("모든 부분 목록의 첫 공배수를 비교하고 각 수가 실제 최적 선택에 쓰이는지 확인한다", () => {
     for (const row of family("same-multiples").cases) {
       const values = numbers(row.content);

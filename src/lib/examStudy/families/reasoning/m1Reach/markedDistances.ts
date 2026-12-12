@@ -83,7 +83,7 @@ function make([
       `한 절댓값에서 고를 수 있는 정수는 음수와 양수 하나씩뿐이다. 따라서 두 번째로 센 수마다 서로 다른 곳에 표시가 생기므로 적어도 $${pairs}$곳에 표시된다.`,
       `표시된 수를 작은 순서로 쓰면 가장 가까운 두 수는 이웃한다. 사이에 다른 표시가 있으면 그 표시와의 차가 더 작기 때문이다. 이웃한 표시 사이의 간격은 적어도 $${pairs}-1=${intervals}$개이고 전체 길이는 $${right}-${left}=${span}$ 이하이다.`,
       `간격이 모두 $${gap + 1}$ 이상이라면 전체 길이가 적어도 $${gap + 1}\\times${intervals}=${(gap + 1) * intervals}$이어서 $${span}$을 넘는다. 따라서 가장 가까운 차는 많아야 $${gap}$이다.`,
-      `가장 가까운 차가 $${gap}$이면 첫 표시부터 마지막 표시까지 적어도 $${gap}\\times${intervals}=${gap * intervals}$만큼 필요하다. 마지막이 $${right}$ 이하이므로 첫 표시는 $${right}-${gap * intervals}=${last}$ 이하이다. $${left}$부터 가능하므로 후보는 ${list(starts)}이다.`,
+      `가장 가까운 차가 $${gap}$이면 첫 표시부터 마지막 표시까지 적어도 $${gap}\\times${intervals}=${gap * intervals}$만큼 필요하다. 마지막이 $${right}$ 이하이므로 첫 표시는 $${right}-${gap * intervals}=${last}$ 이하이다. 첫 표시도 $${left}$ 이상이므로 후보는 ${list(starts)}이다.`,
       `후보마다 첫 표시부터 $${gap}$씩 띄워 $${pairs}$곳을 정하고 그 절댓값의 음수와 양수를 모두 고른다. ${separate(minusOnly, "음수")} ${separate(plusOnly, "양수")}`,
       `더 골라야 하는 음수는 $${negative}-${pairs}-${minusOnly.length}=${forMinus}$개, 양수는 $${positive}-${pairs}-${plusOnly.length}=${forPlus}$개이다. 겹치는 범위에서 표시하지 않은 곳은 $${right}-${left}+1-${pairs}=${room.length - pairs}=${forMinus}+${forPlus}$곳이다. 작은 쪽 $${forMinus}$곳은 음수로, 나머지는 양수로 쓰면 추가 표시가 생기지 않는다.`,
       ...examples,
