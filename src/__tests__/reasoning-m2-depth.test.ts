@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import katex from "katex";
+import { evaluatePrintedExpression } from "@/lib/examStudy/legacyVerification";
 import { describe, expect, it } from "vitest";
 import { bareNumbers, josaFaults } from "@/lib/elementary/rules";
 import {
@@ -35,6 +36,37 @@ const terms: Record<string, string> = {
   "m2-03-04-c5": "계수를 잘못 보고 푼 경우",
   "m2-03-04-c1": "해가 주어진 연립방정식",
 };
+
+/** Compare consecutive numeric sides of the equalities actually printed
+ * in a worked solution. A symbolic side interrupts a run. No substitutions,
+ * generated fields or teacher answer are supplied to the arithmetic parser. */
+function checkArithmetic(steps: readonly string[]) {
+  let comparisons = 0;
+  for (const step of steps)
+    for (const [, tex] of step.matchAll(/\$([^$\n]+)\$/g)) {
+      let previous: number | undefined;
+      for (const side of tex.split("=")) {
+        const expression = side
+          .replaceAll("\\times", "*")
+          .replaceAll("\\div", "/")
+          .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "(($1)/($2))")
+          .replace(/(\d+)\^(\d+)/g, (_, base: string, exponent: string) =>
+            String(Number(base) ** Number(exponent)),
+          );
+        if (!/^[\d()+*/-]+$/.test(expression)) {
+          previous = undefined;
+          continue;
+        }
+        const value = evaluatePrintedExpression(expression, {});
+        if (previous !== undefined) {
+          expect(value, tex).toBeCloseTo(previous, 10);
+          comparisons++;
+        }
+        previous = value;
+      }
+    }
+  return comparisons;
+}
 
 function values(text: string) {
   return [...text.matchAll(/-?\d+/g)].map((m) => Number(m[0]));
@@ -126,6 +158,10 @@ describe("중2 심화상 서술형의 개념과 지면", () => {
       f.cases.map((c) => c.content),
     );
     expect(new Set(printed).size).toBe(printed.length);
+    const answers = m2DepthFamilies.flatMap((f) =>
+      f.cases.map((c) => c.answer),
+    );
+    expect(new Set(answers).size).toBe(answers.length);
   });
 
   for (const f of m2DepthFamilies) {
@@ -234,6 +270,14 @@ describe("중2 심화상 서술형의 개념과 지면", () => {
       expect(missing).toEqual([]);
     });
   }
+
+  it("풀이에 인쇄된 사칙연산과 분수의 중간 등호까지 다시 계산하고 틀린 부호를 잡아낸다", () => {
+    const rows = m2DepthFamilies.flatMap((f) => f.cases);
+    const counts = rows.map((row) => checkArithmetic(row.steps));
+    expect(Math.min(...counts)).toBeGreaterThan(0);
+    expect(counts.reduce((a, b) => a + b, 0)).toBeGreaterThan(1000);
+    expect(() => checkArithmetic(["$x=12-3\\times(-2)=6$"])).toThrow();
+  });
 
   it("해설과 개별 채점 기준의 모든 수식을 KaTeX 엄격 모드로 읽고 교과 경계와 조사도 확인한다", () => {
     const formulas = new Set<string>();
@@ -434,6 +478,12 @@ describe("순환소수와 연립방정식", () => {
     for (const row of copies.cases) {
       const [p, m, q, n, u, v, r, s] = values(row.content);
       expect(row.parameters).toEqual({ p, m, q, n, u, v, r, s });
+      // A copied system must determine the pair the student reported.
+      for (const [x, y] of [
+        [u, v],
+        [r, s],
+      ])
+        expect((m - p * y) * (n - q * x)).not.toBe(p * q * x * y);
       const outputs: string[] = [];
       // Every coefficient appears as a correctly copied one. For these
       // positive integral instances it is bounded by its row's right side.
@@ -587,6 +637,10 @@ describe("순환하는 숫자의 복원", () => {
       const [xLarger, yLarger] = row.answer.split(", $y$가 클 때 ");
       expect(tuplesIn(xLarger)).toEqual(positive);
       expect(tuplesIn(yLarger)).toEqual(negative);
+      expect(positive.map(([a, b]) => [9 - a, 9 - b]).reverse()).toEqual(
+        negative,
+      );
+      expect(row.steps.some((s) => s.includes("$y'-x'=x-y$"))).toBe(true);
       expect(Math.min(positive.length, negative.length)).toBeGreaterThan(0);
       expect(Math.min(onlyGap, onlyDen)).toBeGreaterThan(
         positive.length + negative.length,
