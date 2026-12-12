@@ -1,3 +1,4 @@
+export { g5ReachFamilies } from "./g5Reach";
 export { g6ReachFamilies } from "./g6Reach";
 export { g5BridgeFamilies } from "./g5Bridge";
 export { g6BridgeFamilies } from "./g6Bridge";

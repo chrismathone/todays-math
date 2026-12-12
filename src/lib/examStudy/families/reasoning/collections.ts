@@ -8,6 +8,7 @@ type Sources = typeof import("./elementary34") &
 
 function compile(source: Sources) {
   const reasoningAuthors: readonly ReasoningFamily[] = [
+    ...source.g5ReachFamilies,
     ...source.g4ReachFamilies,
     ...source.m1ReachFamilies,
     ...source.g3ReachFamilies,

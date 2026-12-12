@@ -27,17 +27,4 @@ export const g5ReachFamilies: readonly ReasoningFamily[] = [
   draw,
 ];
 
-export const g5ReachAnchors: Readonly<Record<string, readonly string[]>> = {
-  "reasoning-g5-reach-lockers": ["e5-1-3-1-c1", "e5-1-3-1-c3"],
-  "reasoning-g5-reach-switches": ["e5-1-3-1-c1", "e5-1-3-1-c3"],
-  "reasoning-g5-reach-sums": ["e5-1-4-3-c1", "e5-1-4-3-c3"],
-  "reasoning-g5-reach-notes": ["e5-1-4-3-c1", "e5-1-4-3-c2"],
-  "reasoning-g5-reach-matches": ["e5-1-4-5-c2", "e5-1-4-5-c3"],
-  "reasoning-g5-reach-flags": ["e5-1-4-5-c2", "e5-1-4-5-c3"],
-  "reasoning-g5-reach-window": ["e5-1-6-5-c1", "e5-1-6-5-c7"],
-  "reasoning-g5-reach-diagonals": ["e5-1-6-5-c1", "e5-1-6-5-c2"],
-  "reasoning-g5-reach-admissions": ["e5-2-1-3-c2", "e5-2-1-3-c3"],
-  "reasoning-g5-reach-theatre": ["e5-2-1-3-c2", "e5-2-1-3-c3"],
-  "reasoning-g5-reach-pebbles": ["e5-2-6-3-c3", "e5-2-6-3-c4"],
-  "reasoning-g5-reach-draw": ["e5-2-6-3-c3", "e5-2-6-3-c4"],
-};
+export { g5ReachAnchors } from "./concepts";
