@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
 import { PrintAnswerKeyPage } from "@/components/print/PrintAnswerKeyPage";
 import { DescriptiveRubricPage } from "@/components/print/DescriptiveRubricPage";
+import { isReasoningItem } from "./reasoningLayout";
+import { useDescriptivePageReadiness } from "./useDescriptivePageReadiness";
 import { JaseupTemplate } from "@/components/print/templates/JaseupTemplate";
 import type {
   JaseupPrintMeta,
@@ -80,7 +82,6 @@ export function TestPrint({ data, initialMode = "questions" }: TestPrintProps) {
       ),
     [problems],
   );
-  const galleryRef = useRef<HTMLDivElement>(null);
   const [measuredAnswers, setMeasuredAnswers] = useState<{
     problems: typeof problems;
     pages: AnswerKeyPage[];
@@ -109,8 +110,21 @@ export function TestPrint({ data, initialMode = "questions" }: TestPrintProps) {
     measuredAnswers?.problems === problems
       ? measuredAnswers.pages
       : initialAnswerPages;
+  const {
+    documentRef: galleryRef,
+    rubricPages,
+    ready: rubricsReady,
+    overflow: rubricOverflow,
+  } = useDescriptivePageReadiness(
+    JSON.stringify([title, descriptiveItems, answerPages.length]),
+    mode === "answers" && descriptiveItems.some(isReasoningItem),
+    settledAnswerPages === answerPages,
+    descriptiveItems,
+    true,
+  );
   const answerLayoutPending =
-    mode === "answers" && settledAnswerPages !== answerPages;
+    mode === "answers" &&
+    (settledAnswerPages !== answerPages || !rubricsReady || rubricOverflow);
 
   useEffect(() => {
     if (mode !== "answers") return;
@@ -148,7 +162,7 @@ export function TestPrint({ data, initialMode = "questions" }: TestPrintProps) {
     return () => {
       cancelled = true;
     };
-  }, [mode, problems, answerPages]);
+  }, [mode, problems, answerPages, galleryRef]);
   // 서술형·단답형 순번은 **시험지 전체**를 가로지르므로 장별로 셀 수 없다.
   // 여기서 한 번 만들어 넘긴다 — 매 렌더 새 Map 이면 JaseupTemplate 의 memo 가 죽는다.
   const essayLabels = useMemo(
@@ -242,6 +256,11 @@ export function TestPrint({ data, initialMode = "questions" }: TestPrintProps) {
             {printError}
           </p>
         ) : null}
+        {rubricOverflow && (
+          <p className={styles.printError} role="alert">
+            서술형 풀이 문단이나 채점표 행이 지면을 넘어 인쇄할 수 없습니다.
+          </p>
+        )}
         {/*
           문구는 **실제로 일어나는 일**을 가리켜야 한다. 문항 칸(`.problemItem`)에는
           `overflow` 가 없어서 넘친 내용은 «잘리는» 게 아니라 **옆 문항 위에 겹쳐
@@ -305,14 +324,14 @@ export function TestPrint({ data, initialMode = "questions" }: TestPrintProps) {
                 pageProblems={page.problems}
                 startingNumber={page.startingNumber}
                 testTitle={title}
-                totalPages={answerPages.length + descriptiveItems.length}
+                totalPages={answerPages.length + rubricPages.length}
               />
             ))}
-            {descriptiveItems.map((item, index) => (
+            {rubricPages.map((items, index) => (
               <DescriptiveRubricPage
-                key={`rubric-${item.number}`}
+                key={`rubric-${index}`}
                 title={title}
-                items={[item]}
+                items={items}
                 page={answerPages.length + index + 1}
               />
             ))}

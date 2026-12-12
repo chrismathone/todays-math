@@ -1,9 +1,9 @@
 import { MathText } from "@/components/math/MathText";
-import type { DescriptivePrintItem } from "@/lib/print/descriptive";
 import { A4Page } from "./A4Page";
 import { DescriptiveScore } from "./DescriptiveScore";
 import { ReasoningRubric } from "./ReasoningRubric";
-import { REASONING_REQUIREMENT_ID } from "@/lib/examStudy/families/reasoning/types";
+import { isReasoningItem, type RubricPageItem } from "./reasoningLayout";
+import layout from "./ReasoningRubric.module.css";
 import styles from "./DescriptivePaper.module.css";
 
 export function DescriptiveRubricPage({
@@ -11,11 +11,12 @@ export function DescriptiveRubricPage({
   title,
   page = 1,
 }: {
-  items: DescriptivePrintItem[];
+  items: RubricPageItem[];
   title: string;
   page?: number;
 }) {
-  const total = items.reduce(
+  const ordinary = items.filter((item) => !isReasoningItem(item));
+  const total = ordinary.reduce(
     (sum, item) => sum + item.data.rubric.totalPoints,
     0,
   );
@@ -23,7 +24,9 @@ export function DescriptiveRubricPage({
     <A4Page
       kind="answers"
       pageNumber={page}
-      className={styles.page}
+      className={
+        ordinary.length ? styles.page : `${styles.page} ${layout.sheet}`
+      }
       ariaLabel={`서술형 채점표 ${page}쪽`}
     >
       <header className={styles.header}>
@@ -33,11 +36,20 @@ export function DescriptiveRubricPage({
         </div>
         <p>이름 __________ · 반 ______</p>
       </header>
-      <div className={styles.rubrics} data-descriptive-rubrics>
-        {items.map(({ number, data }) =>
-          data.requirements.length === 1 &&
-          data.requirements[0].requirementId === REASONING_REQUIREMENT_ID ? (
-            <ReasoningRubric key={number} number={number} data={data} />
+      <div
+        className={
+          ordinary.length ? styles.rubrics : `${styles.rubrics} ${layout.body}`
+        }
+        data-descriptive-rubrics
+      >
+        {items.map(({ number, data, slice }) =>
+          isReasoningItem({ number, data }) ? (
+            <ReasoningRubric
+              key={number}
+              number={number}
+              data={data}
+              slice={slice}
+            />
           ) : (
             <section
               className={styles.rubric}
@@ -135,9 +147,11 @@ export function DescriptiveRubricPage({
             </section>
           ),
         )}
-        <p className={styles.total}>
-          <strong>서술형 합계 ______ / {total}점</strong>
-        </p>
+        {ordinary.length > 0 && (
+          <p className={styles.total}>
+            <strong>서술형 합계 ______ / {total}점</strong>
+          </p>
+        )}
       </div>
       <footer className={styles.footer}>교사용 채점표 · p. {page}</footer>
     </A4Page>

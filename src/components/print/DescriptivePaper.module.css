@@ -134,23 +134,6 @@
 .rubric[data-reasoning-rubric] .marks {
   gap: 1.2mm;
 }
-.rubric[data-reasoning-rubric] .conclusion {
-  font-size: 12px;
-  font-family: var(--paper-font-sans);
-  margin-bottom: 1.7mm;
-}
-.reasoningSteps {
-  margin: 0 0 2.5mm;
-  line-height: 1.55;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-.reasoningSteps > div {
-  margin: 0;
-}
-.reasoningSteps > div + div {
-  margin-top: 0.8mm;
-}
 .rubric .reasoningCarry {
   margin-top: 2mm;
   font-family: var(--paper-font-sans);

@@ -1,11 +1,13 @@
 // Run with npx tsx scripts/qa/prove-reasoning.ts. No application server,
 // teacher credentials, database writes, external assets or physical printer.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { mkdir, writeFile, realpath } from "node:fs/promises";
+import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { createServer } from "vite";
 import react from "@vitejs/plugin-react";
-import { chromium, type Browser } from "@playwright/test";
+import { chromium, type Browser, type Page } from "@playwright/test";
 import { getExamStudyCatalog } from "@/lib/examStudy/registry";
 import { generateExamStudy } from "@/lib/examStudy/generate";
 import { REASONING_STUDY_FAMILIES as families } from "@/lib/examStudy/families/reasoning";
@@ -15,6 +17,7 @@ import type {
   ExamStudyItem,
   ExamStudyCourse,
 } from "@/contracts/examStudy.contract";
+import type { Edition } from "./reasoning-fixture";
 
 async function prepare(q: ExamStudyDraft) {
   if (!q.figureSpec) return { ok: true as const, figureSvg: null };
@@ -40,6 +43,7 @@ async function largest(course: ExamStudyCourse) {
     const size = family.paramDomain.size;
     const first = (await generateExamStudy(recipe, opts)).questions[0];
     let best = 0,
+      longest = -1,
       score = -1;
     for (let k = 0; k < size; k++) {
       const draft = family.generate(first.seed, k);
@@ -48,7 +52,11 @@ async function largest(course: ExamStudyCourse) {
         draft.content.length +
         (draft.rubric?.criteria.reduce((s, c) => s + c.expected.length, 0) ??
           0);
-      if (length > score) {
+      if (
+        draft.solution.length > longest ||
+        (draft.solution.length === longest && length > score)
+      ) {
+        longest = draft.solution.length;
         best = k;
         score = length;
       }
@@ -57,9 +65,399 @@ async function largest(course: ExamStudyCourse) {
       ? (await generateExamStudy({ ...recipe, seed: best }, opts)).questions[0]
       : first;
     assert.equal(item.content, family.generate(first.seed, best).content);
+    assert.equal(item.solution.length, longest);
     rows.push(item);
   }
   return rows;
+}
+
+type Content = ReturnType<Window["reasoningReference"]>;
+
+function summarize(content: Content) {
+  const rows = content.flatMap((q) => q.criteria);
+  const scores = rows.flatMap((row) => row.lines);
+  return {
+    rubrics: content.length,
+    paragraphs: content.flatMap((q) => q.paragraphs).length,
+    criteria: rows.length,
+    scoreLines: scores.length,
+    partial: scores.length - 2 * rows.length,
+    boxes: rows.flatMap((row) => row.boxes).length,
+    notes: rows.flatMap((row) => row.notes).length,
+    totals: content.flatMap((q) => q.totals).length,
+    sha256: createHash("sha256").update(JSON.stringify(content)).digest("hex"),
+  };
+}
+
+/** Compare the vertical position of every visible paragraph and row to the
+ * unscaled A4, including fractional scales in the mobile strip and dialog. */
+async function readPreview(expanded: boolean) {
+  await document.fonts.ready;
+  await new Promise((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve)),
+  );
+  const selector = expanded ? "dialog" : "[data-strip-key]";
+  const preview = Array.from(
+    document.querySelectorAll(selector + " [data-descriptive-rubrics]"),
+  );
+  const source = Array.from(
+    document.querySelectorAll(
+      "[data-mathgen-document] [data-descriptive-rubrics]",
+    ),
+  );
+  const clipped = preview.flatMap((body, i) => {
+    const paper = body.closest("[data-print-page]")!;
+    const number = paper.getAttribute("data-page-number");
+    if (!source[i]) return [number];
+    const bottom = paper.querySelector("footer")!.getBoundingClientRect().top;
+    const bounds = paper.getBoundingClientRect();
+    const original = source[i]
+      .closest("[data-print-page]")!
+      .getBoundingClientRect();
+    const scale = bounds.height / original.height;
+    const blocks =
+      "[data-reasoning-paragraph],[data-criterion],[data-reasoning-total]";
+    const unscaled = source[i].querySelectorAll(blocks);
+    const scaled = Array.from(body.querySelectorAll(blocks));
+    return !scale ||
+      body.lastElementChild!.getBoundingClientRect().bottom > bottom + 1 ||
+      unscaled.length !== scaled.length ||
+      scaled.some((block, j) => {
+        const rect = block.getBoundingClientRect();
+        const ref = unscaled[j].getBoundingClientRect();
+        return (
+          Math.abs(rect.top - bounds.top - (ref.top - original.top) * scale) >
+            1 || Math.abs(rect.height - ref.height * scale) > 1
+        );
+      })
+      ? [number]
+      : [];
+  });
+  return {
+    clipped,
+    same:
+      (expanded ||
+        document.querySelectorAll("[data-strip-key]").length ===
+          document.querySelectorAll(
+            "[data-mathgen-document] [data-unified-paper]",
+          ).length) &&
+      preview.length === source.length &&
+      source.every((body, i) => body.textContent === preview[i].textContent),
+    overflow: document.documentElement.scrollWidth - innerWidth,
+  };
+}
+
+async function checkPaper(
+  page: Page,
+  questions: ExamStudyItem[],
+  reference: Content,
+  options: Parameters<Window["showReasoningPaper"]>[1],
+  edition: Edition,
+  mobilePreview?: string,
+) {
+  await page.emulateMedia({ media: "screen" });
+  await page.evaluate(
+    ({ json, options, edition }) => {
+      const questions: ExamStudyItem[] = JSON.parse(json);
+      document
+        .querySelectorAll("[data-fixture-ready],[data-answer-layout-ready]")
+        .forEach((el) => {
+          el.removeAttribute("data-fixture-ready");
+          el.removeAttribute("data-answer-layout-ready");
+        });
+      window.showReasoningPaper(
+        questions,
+        options,
+        questions[0].course + " 심화 서술형",
+        edition,
+      );
+    },
+    { json: JSON.stringify(questions), options, edition },
+  );
+  await page.waitForFunction(
+    () =>
+      document.querySelector(
+        '[data-fixture-ready="true"],[data-answer-layout-ready="true"],[role="alert"]',
+      ),
+    null,
+    { timeout: 45_000 },
+  );
+  const preview = await page.evaluate(readPreview, false);
+  const expanded = [];
+  if (mobilePreview && !(await page.locator('[role="alert"]').count())) {
+    await page
+      .locator('[data-strip-key^="descriptive-rubric-"] [data-paper-enlarge]')
+      .last()
+      .click();
+    const zoom = page.getByLabel("미리보기 확대");
+    for (const scale of ["page", "width", "1.25"]) {
+      await zoom.selectOption(scale);
+      expanded.push({ scale, ...(await page.evaluate(readPreview, true)) });
+      if (scale === "page") await page.screenshot({ path: mobilePreview });
+    }
+    await page.getByRole("button", { name: "닫기", exact: true }).click();
+  }
+  await page.emulateMedia({ media: "print" });
+  const { contents, questionInk, ...report } = await page.evaluate(
+    ({ worksheet, showAnswers }) => {
+      const doc = document.querySelector<HTMLElement>(
+        worksheet ? "[data-mathgen-document]" : "[data-answer-layout-ready]",
+      )!;
+      const papers = doc.querySelectorAll<HTMLElement>(
+        worksheet ? "[data-unified-paper]" : "[data-print-page]",
+      );
+      const audit = window.readReasoningPrint(doc);
+      const issues = audit.issues;
+      const alerts = Array.from(
+        document.querySelectorAll('[role="alert"]'),
+        (node) => node.textContent,
+      );
+      if (
+        !showAnswers &&
+        document.querySelector(
+          "[data-reasoning-rubric],[data-criterion],[data-reasoning-answer],[data-descriptive-rubrics],[data-answer-page]",
+        )
+      )
+        issues.push("학생용 정답 누출");
+      const writing = Array.from(
+        doc.querySelectorAll<HTMLElement>(
+          "[data-descriptive-answer] [data-writing-area]",
+        ),
+        (node) => Math.round((node.getBoundingClientRect().height * 25.4) / 96),
+      );
+      const outside: string[] = [];
+      for (const [i, p] of Array.from(papers).entries()) {
+        const b = p.getBoundingClientRect();
+        const a4 = worksheet
+          ? p.querySelector<HTMLElement>("[data-print-page]")
+          : p;
+        if (!p.textContent?.trim() || b.height < 1)
+          issues.push("빈 지면 " + (i + 1));
+        if (
+          a4 &&
+          (!worksheet || p.dataset.pageKind?.startsWith("descriptive-"))
+        ) {
+          if (a4.dataset.pageNumber !== String(i + 1))
+            issues.push("쪽 번호 " + (i + 1));
+          const footer = a4.querySelector("footer")?.getBoundingClientRect();
+          const bounds = a4.getBoundingClientRect();
+          const offending = Array.from(
+            a4.querySelectorAll<HTMLElement>("*"),
+          ).filter((node) => {
+            if (node.closest(".katex-mathml, defs,symbol,clipPath"))
+              return false;
+            const r = node.getBoundingClientRect();
+            if (!r.width && !r.height) return false;
+            // Check the visible ink of the KaTeX arrow/radical and its
+            // SVG viewport. Never skip a formula, wrapper or figure.
+            let { left, right } = r;
+            if (node.matches(".katex svg[width='400em'] > path")) {
+              const clip = node.closest(
+                ".hide-tail,.halfarrow-left,.halfarrow-right",
+              );
+              if (
+                clip &&
+                /^(hidden|clip)$/.test(getComputedStyle(clip).overflowX)
+              ) {
+                const bounds = clip.getBoundingClientRect();
+                left = Math.max(left, bounds.left);
+                right = Math.min(right, bounds.right);
+              }
+            }
+            return (
+              left < bounds.left - 1 ||
+              right > bounds.right + 1 ||
+              r.top < bounds.top - 1 ||
+              r.bottom > bounds.bottom + 1 ||
+              (!!footer &&
+                !node.closest("footer") &&
+                r.bottom > footer.top + 1) ||
+              (/hidden|clip|auto|scroll/.test(
+                getComputedStyle(node).overflowY,
+              ) &&
+                node.scrollHeight > node.clientHeight + 1)
+            );
+          });
+          for (const el of offending.slice(0, 3)) {
+            const r = el.getBoundingClientRect();
+            outside.push(
+              [
+                i + 1,
+                el.tagName,
+                String(el.className).slice(0, 35),
+                el.textContent?.slice(0, 22),
+                Math.round(r.bottom - (footer?.top ?? bounds.bottom)),
+                Math.round(r.right - bounds.right),
+                el.scrollHeight - el.clientHeight,
+              ].join(" "),
+            );
+          }
+        }
+        for (const el of p.querySelectorAll<HTMLElement>(
+          "table,.katex-html,[data-writing-area],svg:not(.katex svg),[data-descriptive-rubrics] section",
+        )) {
+          const r = el.getBoundingClientRect();
+          if (
+            r.width > 1 &&
+            (r.left < b.left - 2 ||
+              r.right > b.right + 2 ||
+              r.bottom > b.bottom + 2 ||
+              r.top < b.top - 2)
+          )
+            outside.push(
+              [i + 1, el.tagName, el.textContent?.slice(0, 30)].join(" "),
+            );
+        }
+      }
+
+      return {
+        ...audit,
+        alerts,
+        outside,
+        pages: papers.length,
+        writing,
+        ready: !!document.querySelector(
+          '[data-fixture-ready="true"],[data-answer-layout-ready="true"]',
+        ),
+        katexErrors: doc.querySelectorAll(".katex-error").length,
+        criteriaCount: doc.querySelectorAll("[data-criterion]").length,
+      };
+    },
+    { worksheet: edition === "worksheet", showAnswers: !!options.showAnswers },
+  );
+  const expected = options.showAnswers ? reference : [];
+  for (const q of reference) {
+    const teacherOnly = [
+      ...q.paragraphs,
+      ...q.criteria.flatMap((c) => [...c.lines, ...c.notes]),
+    ];
+    if (
+      teacherOnly.some(
+        (line) => line.length >= 16 && questionInk.includes(line),
+      )
+    )
+      report.issues.push(q.number + "번 문제지에 풀이 또는 채점 기준 노출");
+  }
+  const expectedHeights =
+    edition === "worksheet" ? reference.map((q) => 16 * q.criteria.length) : [];
+  const printed = summarize(contents);
+  if (
+    !preview.same ||
+    preview.clipped.length ||
+    expanded.some((p) => !p.same || p.clipped.length) ||
+    (edition === "worksheet" && preview.overflow > 1)
+  )
+    report.issues.push("미리보기 불일치 또는 가로 넘침");
+  if (
+    !report.ready ||
+    report.alerts.length ||
+    report.outside.length ||
+    report.katexErrors ||
+    !report.pages
+  )
+    report.issues.push("지면 또는 출력 준비 오류");
+  if (JSON.stringify(report.writing) !== JSON.stringify(expectedHeights))
+    report.issues.push("답란 수 또는 물리 높이 불일치");
+  if (
+    report.criteriaCount !== printed.criteria ||
+    JSON.stringify(expected) !== JSON.stringify(contents)
+  ) {
+    report.issues.push("원문과 인쇄 내용 불일치");
+    for (const [i, q] of expected.entries()) {
+      for (const field of Object.keys(q) as (keyof typeof q)[]) {
+        if (JSON.stringify(q[field]) !== JSON.stringify(contents[i]?.[field]))
+          report.issues.push(String(i + 1) + "번 " + field);
+      }
+    }
+  }
+  return {
+    ...report,
+    preview,
+    expanded,
+    printed,
+    sourceMatched: JSON.stringify(expected) === JSON.stringify(contents),
+  };
+}
+
+/** A second pass on emitted PDF pages. KaTeX fractions are painted out of
+ * source order, so compare the Korean prose and marked scores per page here.
+ * The print DOM check above separately compares all math and text in order. */
+async function checkPdf(
+  page: Page,
+  output: string | undefined,
+  key: string,
+  domPages: number,
+) {
+  const sheets = await page.evaluate(() =>
+    Array.from(
+      document.querySelectorAll(
+        "[data-mathgen-document] [data-print-page], [data-answer-layout-ready] [data-print-page]",
+      ),
+    )
+      .filter((p) => p.querySelector("[data-descriptive-rubrics]"))
+      .map((p) => {
+        const copy = p.cloneNode(true) as Element;
+        copy.querySelectorAll(".katex-mathml").forEach((e) => e.remove());
+        return {
+          number: Number(p.getAttribute("data-page-number")),
+          text: copy.textContent!,
+        };
+      }),
+  );
+  const bytes = await page.pdf({
+    path: output && path.join(output, key + ".pdf"),
+    preferCSSPageSize: true,
+    printBackground: true,
+  });
+  const pdf = await getDocument({
+    data: new Uint8Array(bytes),
+    useSystemFonts: true,
+  }).promise;
+  const issues: string[] = [];
+  const prose = (text: string) => text.replace(/[^가-힣]/g, "");
+  const marks = (text: string) => text.replace(/\s/g, "").match(/□\d+/g) ?? [];
+  const points = (text: string) =>
+    text.replace(/\s/g, "").match(/\d+점/g) ?? [];
+  const pdfPages = pdf.numPages;
+  let boxes = 0;
+  try {
+    if (pdfPages !== domPages) issues.push("PDF 쪽 수 불일치");
+    for (let i = 1; i <= pdfPages; i++) {
+      const sheet = await pdf.getPage(i);
+      const { items } = await sheet.getTextContent();
+      const actual = items
+        .map((item) => ("str" in item ? item.str : ""))
+        .join("");
+      const expected = sheets.find((s) => s.number === i);
+      if (!actual.trim()) issues.push("빈 PDF " + i);
+      if (!expected) {
+        if (/교사용서술형채점표|서술형합계|점수별기준/.test(prose(actual)))
+          issues.push("문제지에 채점표 " + i);
+        continue;
+      }
+      boxes += marks(actual).length;
+      if (prose(actual) !== prose(expected.text)) {
+        const a = prose(actual);
+        const b = prose(expected.text);
+        const j = Array.from(b).findIndex((c, index) => c !== a[index]);
+        issues.push(
+          "PDF 한글 불일치 " +
+            i +
+            " " +
+            a.slice(j, j + 20) +
+            " / " +
+            b.slice(j, j + 20),
+        );
+      }
+      if (marks(actual).join() !== marks(expected.text).join())
+        issues.push("PDF 점수 기록칸 불일치 " + i);
+      if (points(actual).join() !== points(expected.text).join())
+        issues.push("PDF 배점 불일치 " + i);
+    }
+  } finally {
+    await pdf.loadingTask.destroy();
+  }
+  return { key, pdfPages, domPages, rubricPages: sheets.length, boxes, issues };
 }
 
 async function main() {
@@ -75,7 +473,10 @@ async function main() {
     mode: "test",
     define: { "process.env": "{}" },
     cacheDir: path.join(output, "vite-cache"),
-    optimizeDeps: { entries: ["scripts/qa/reasoning-fixture.tsx"] },
+    optimizeDeps: {
+      entries: ["scripts/qa/reasoning-fixture.tsx"],
+      include: ["next/link"],
+    },
     plugins: [
       react(),
       {
@@ -98,6 +499,7 @@ async function main() {
     server: {
       host: "127.0.0.1",
       port: 0,
+      watch: null,
       fs: { allow: [root, await realpath(path.join(root, "node_modules"))] },
     },
   });
@@ -148,8 +550,9 @@ async function main() {
       .getByRole("button", { name: "심화 서술형", exact: true })
       .click();
     const grades = [...new Set(families.map((f) => f.course))].sort().reverse();
+    assert.deepEqual(grades, ["초6", "초5", "초4", "초3", "중3", "중2", "중1"]);
     const targets = quick
-      ? grades.filter((g) => g === "중3" || g === "초4")
+      ? grades.filter((g) => g === "중3" || g === "중2" || g === "초4")
       : grades;
     for (const course of targets) {
       const group = families.filter((f) => f.course === course);
@@ -223,6 +626,14 @@ async function main() {
       console.log("Workspace", course, group.length);
     }
 
+    // Use the same locally served paper font as Next, with no external assets.
+    await page.addStyleTag({
+      content: `
+      @font-face{font-family:"Paper Noto";src:url(/fonts/NotoSerifKR-subset.woff2);font-weight:100 900}
+      @font-face{font-family:Pretendard;src:url(/fonts/PretendardVariable.woff2);font-weight:45 920}
+      :root{--font-noto-serif-kr:"Paper Noto";--font-pretendard:Pretendard}
+    `,
+    });
     const templates = [
       "workbook",
       "jeongtong",
@@ -233,194 +644,123 @@ async function main() {
     ] as const;
     for (const course of targets) {
       const questions = await largest(course);
-      for (const template of quick ? templates.slice(0, 1) : templates)
-        for (const columns of [1, 2] as const)
-          for (const showAnswers of [false, true]) {
-            const options = { template, columns, showAnswers };
-            const key = [
-              course,
-              template,
-              columns,
-              showAnswers ? "교사" : "학생",
-            ].join("-");
-            await page.evaluate((input) => {
-              const { questions, options, course } = JSON.parse(input) as {
-                questions: ExamStudyItem[];
-                options: Parameters<typeof window.showReasoningPaper>[1];
-                course: string;
-              };
-              document
-                .querySelector("[data-fixture-ready]")
-                ?.removeAttribute("data-fixture-ready");
-              window.showReasoningPaper(
+      const reference = await page.evaluate(
+        (json) => window.reasoningReference(JSON.parse(json)),
+        JSON.stringify(questions),
+      );
+      evidence.push({
+        course,
+        source: summarize(reference),
+        families: questions.map((q, i) => ({
+          id: q.familyId,
+          number: i + 1,
+          title: q.title,
+          characters: q.solution.length,
+          ...summarize([reference[i]]),
+        })),
+      });
+      let partition: string | undefined;
+      const record = async (
+        key: string,
+        report: Awaited<ReturnType<typeof checkPaper>>,
+        width: number,
+        savePdf: boolean,
+      ) => {
+        if (report.printed.rubrics) {
+          const current = JSON.stringify(
+            report.distribution.map((sheet) => sheet.parts),
+          );
+          partition ??= current;
+          if (current !== partition)
+            report.issues.push("별책과 인쇄 문서의 쪽 나눔 불일치");
+        }
+        evidence.push({ key, ...report });
+        if (report.issues.length) {
+          errors.push(JSON.stringify({ key, ...report }));
+          console.error(errors.at(-1));
+          if (errors.length < 4)
+            await page.screenshot({
+              path: path.join(output, key + "-failure.png"),
+            });
+        }
+        // Exercise every A4 export once. Keep representative PDFs on disk.
+        if (width === 1440) {
+          const pdf = await checkPdf(
+            page,
+            savePdf ? output : undefined,
+            key,
+            report.pages,
+          );
+          if (pdf.boxes !== report.printed.boxes)
+            pdf.issues.push("PDF 기록칸 개수 불일치");
+          evidence.push(pdf);
+          if (pdf.issues.length) errors.push(JSON.stringify(pdf));
+        }
+      };
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({
+          width,
+          height: width === 390 ? 844 : 1190,
+        });
+        for (const template of quick ? templates.slice(0, 1) : templates)
+          for (const columns of [1, 2] as const)
+            for (const showAnswers of [false, true]) {
+              const key = [
+                course,
+                template,
+                columns,
+                showAnswers ? "교사" : "학생",
+                width,
+              ].join("-");
+              const report = await checkPaper(
+                page,
                 questions,
-                options,
-                course + " 심화 서술형",
+                reference,
+                { template, columns, showAnswers },
+                "worksheet",
+                template === "workbook" &&
+                  columns === 1 &&
+                  width === 390 &&
+                  showAnswers
+                  ? path.join(output, key + "-preview.png")
+                  : undefined,
               );
-            }, JSON.stringify({ questions, options, course }));
-            await page.waitForFunction(
-              () =>
-                document.querySelector(
-                  '[data-fixture-ready="true"],[data-fixture-ready] [role="alert"]',
-                ),
-              null,
-              { timeout: 45_000 },
-            );
-            await page.evaluate(async () => {
-              await document.fonts.ready;
-              await new Promise((r) => setTimeout(r, 90));
-            });
-            const report = await page.evaluate(() => {
-              const doc = document.querySelector<HTMLElement>(
-                "[data-mathgen-document]",
-              )!;
-              const papers =
-                doc?.querySelectorAll<HTMLElement>("[data-unified-paper]") ??
-                [];
-              const alerts = Array.from(
-                document.querySelectorAll('[role="alert"]'),
-              ).map((e) => e.textContent);
-              const outside: string[] = [];
-              for (const [i, p] of Array.from(papers).entries()) {
-                const b = p.getBoundingClientRect();
-                const a4 = p.querySelector<HTMLElement>("[data-print-page]");
-                if (
-                  a4 &&
-                  p.hasAttribute("data-page-kind") &&
-                  p.dataset.pageKind?.startsWith("descriptive-")
-                ) {
-                  const footer = a4
-                    .querySelector("footer")
-                    ?.getBoundingClientRect();
-                  const bounds = a4.getBoundingClientRect();
-                  const offending = Array.from(
-                    a4.querySelectorAll<HTMLElement>("*"),
-                  ).filter((node) => {
-                    if (node.closest(".katex-mathml, defs,symbol,clipPath"))
-                      return false;
-                    if (
-                      node.matches(".katex .hide-tail svg path") &&
-                      getComputedStyle(node.closest(".hide-tail")!)
-                        .overflowX === "hidden"
-                    )
-                      return false;
-                    const r = node.getBoundingClientRect();
-                    if (!r.width && !r.height) return false;
-                    return (
-                      r.left < bounds.left - 1 ||
-                      r.right > bounds.right + 1 ||
-                      r.bottom > bounds.bottom + 1 ||
-                      (!!footer &&
-                        !node.closest("footer") &&
-                        r.bottom > footer.top + 1) ||
-                      (/hidden|clip|auto|scroll/.test(
-                        getComputedStyle(node).overflowY,
-                      ) &&
-                        node.scrollHeight > node.clientHeight + 1)
-                    );
-                  });
-                  for (const el of offending.slice(0, 3)) {
-                    const r = el.getBoundingClientRect();
-                    outside.push(
-                      [
-                        i + 1,
-                        el.tagName,
-                        String(el.className).slice(0, 35),
-                        el.textContent?.slice(0, 22),
-                        Math.round(r.bottom - (footer?.top ?? bounds.bottom)),
-                        Math.round(r.right - bounds.right),
-                        el.scrollHeight - el.clientHeight,
-                      ].join(" "),
-                    );
-                  }
-                }
-                for (const el of p.querySelectorAll<HTMLElement>(
-                  "table,.katex-html,[data-writing-area],svg:not(.katex svg),[data-descriptive-rubrics] section",
-                )) {
-                  const r = el.getBoundingClientRect();
-                  if (
-                    r.width > 1 &&
-                    (r.left < b.left - 2 ||
-                      r.right > b.right + 2 ||
-                      r.bottom > b.bottom + 2 ||
-                      r.top < b.top - 2)
-                  )
-                    outside.push(
-                      [i + 1, el.tagName, el.textContent?.slice(0, 30)].join(
-                        " ",
-                      ),
-                    );
-                }
-              }
-              return {
-                alerts,
-                outside,
-                pages: papers.length,
-                ready: !!document.querySelector('[data-fixture-ready="true"]'),
-                writing:
-                  doc?.querySelectorAll("[data-writing-area]").length ?? 0,
-                rubrics:
-                  doc?.querySelectorAll("[data-descriptive-rubrics] section")
-                    .length ?? 0,
-                criteria: doc?.querySelectorAll("[data-criterion]").length ?? 0,
-                katexErrors: doc?.querySelectorAll(".katex-error").length ?? 0,
-              };
-            });
-            evidence.push({ key, ...report });
-            const criteria = questions.reduce(
-              (n, q) => n + (q.rubric?.criteria.length ?? 0),
-              0,
-            );
-            if (
-              !report.ready ||
-              report.alerts.length ||
-              report.outside.length ||
-              report.katexErrors ||
-              report.writing < questions.length ||
-              report.rubrics !== (showAnswers ? questions.length : 0) ||
-              report.criteria !== (showAnswers ? criteria : 0)
-            ) {
-              errors.push(JSON.stringify({ key, ...report }));
-              console.error(errors.at(-1));
-              if (errors.length < 4)
-                await page.screenshot({
-                  path: path.join(output, key + "-failure.png"),
-                });
-            }
-            if (template === "workbook" && columns === 1 && showAnswers) {
-              const sheets = page.locator(
-                "[data-mathgen-document] [data-unified-paper]",
+              await record(
+                key,
+                report,
+                width,
+                (template === "workbook" && columns === 1) ||
+                  (template === "pyeongga" && columns === 2),
               );
-              const inspectionStyle = await page.addStyleTag({
-                content:
-                  "[data-mathgen-document]{position:fixed!important;display:block!important;left:0!important;top:0!important;visibility:visible!important;transform:none!important;opacity:1!important;z-index:2147483647!important;}",
-              });
-              for (const i of [
-                ...new Set([
-                  0,
-                  report.pages - questions.length + 1,
-                  report.pages - 1,
-                ]),
-              ]) {
-                if (i < 0) continue;
-                await sheets.evaluateAll(
-                  (els, j) =>
-                    els.forEach((el, i) => {
-                      (el as HTMLElement).style.display = i === j ? "" : "none";
-                    }),
-                  i,
+              if (template === "workbook" && columns === 1 && width === 1440) {
+                const sheets = page.locator(
+                  "[data-mathgen-document] [data-unified-paper]",
                 );
-                await page.screenshot({
-                  path: path.join(output, key + "-" + (i + 1) + ".png"),
-                  clip: { x: 0, y: 0, width: 796, height: 1124 },
-                });
+                for (let i = 0; i < report.pages; i++) {
+                  if (
+                    i === 0 ||
+                    (await sheets.nth(i).getAttribute("data-page-kind")) ===
+                      "descriptive-rubric"
+                  )
+                    await sheets.nth(i).screenshot({
+                      path: path.join(output, key + "-" + (i + 1) + ".png"),
+                    });
+                }
               }
-              await inspectionStyle.evaluate((node) =>
-                node.parentNode?.removeChild(node),
-              );
             }
-          }
-      console.log("Paper", course, questions.length);
+        for (const edition of ["test", "past"] as const) {
+          const key = [course, edition, "교사", width].join("-");
+          const report = await checkPaper(
+            page,
+            questions,
+            reference,
+            { template: "workbook", columns: 1, showAnswers: true },
+            edition,
+          );
+          await record(key, report, width, true);
+        }
+      }
+      console.log("Paper", course, questions.length, summarize(reference));
     }
     assert.deepEqual(errors, []);
   } finally {
