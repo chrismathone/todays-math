@@ -393,6 +393,24 @@ async function main() {
         fromEngine: countNew,
         afterExclusion: limited.problems.length,
       });
+      const build = process.argv
+        .find((a) => a.startsWith("--built-app="))
+        ?.slice("--built-app=".length);
+      if (build) {
+        const { hash } = await import("bcryptjs");
+        const { testBuiltPractice } = await import("./check-reasoning-build");
+        const password = "Practice!9" + randomUUID();
+        await db.user.update({
+          where: { id: names[0] },
+          data: { passwordHash: await hash(password, 10) },
+        });
+        await testBuiltPractice(
+          build,
+          url,
+          names[0] + "@example.test",
+          password,
+        );
+      }
       console.log({
         migrations: chain.length + 1,
         waiting,

@@ -937,8 +937,8 @@ describe("남은 거리와 움직이는 점의 실제 시각", () => {
         [a, b, p, q],
         [b, a, r, s],
       ]) {
-        const matches = [],
-          others = [];
+        const matches: [number, number, number][] = [],
+          others: [number, number, number][] = [];
         // These cases were chosen to have whole-minute turns, meetings and
         // arrivals. Test by a clock search without the distance equations.
         for (let turn = 1; turn < 60; turn++) {
