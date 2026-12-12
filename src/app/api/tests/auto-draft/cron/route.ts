@@ -1,5 +1,5 @@
 /**
- * GET /api/tests/auto-draft/cron — Vercel cron 전용 (vercel.json: 매일 23:00 UTC = 한국 08:00).
+ * GET /api/tests/auto-draft/cron — Vercel cron 전용. 2026-12-13부터 오전 8시 자동 출제 예약 중지.
  *
  * 세션이 아니라 **CRON_SECRET** 으로 잠근다 — Vercel cron 은 설정된 시크릿을
  * `Authorization: Bearer <CRON_SECRET>` 로 보낸다. 시크릿이 env 에 없으면 503(잠긴 채로
