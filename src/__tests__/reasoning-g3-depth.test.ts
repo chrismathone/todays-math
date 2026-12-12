@@ -624,7 +624,12 @@ function readVolumes(s: string) {
 
 // Transfer one mL at a time so neither the author's free-space comparison
 // nor the solver's conservation calculation is used as a test oracle.
-function pourTrials(caps: number[], start: number, partial = false) {
+function pourTrials(
+  caps: number[],
+  start: number,
+  partial = false,
+  initial = [caps[0], start, 0],
+) {
   function moves(source: number[]) {
     const results = [];
     for (const [from, to] of [
@@ -648,7 +653,7 @@ function pourTrials(caps: number[], start: number, partial = false) {
     }
     return results;
   }
-  return moves([caps[0], start, 0]).flatMap((first) =>
+  return moves(initial).flatMap((first) =>
     moves(first.now).map((last) => ({
       path: [first.from, first.to, last.from, last.to].join(""),
       record: `$(${first.sent}, ${last.sent})$`,
@@ -704,6 +709,34 @@ it.each(pours.cases)(
       pourTrials(capacities, start, true).some(
         (t) => t.end[index] === target && !item.answer.includes(t.record),
       ),
+    ).toBe(true);
+    // Withdrawing the initial full or empty state also permits a
+    // different record, even with every labelled volume held fixed.
+    for (const idx of [0, 2]) {
+      expect(
+        span(1, capacities[idx] / 50 - 1).some((k) => {
+          const initial = [a, start, 0];
+          initial[idx] = 50 * k;
+          return pourTrials(capacities, start, false, initial).some(
+            (t) => t.end[index] === target && !item.answer.includes(t.record),
+          );
+        }),
+        `starting jug ${idx}`,
+      ).toBe(true);
+    }
+    expect(
+      trials.some((t) => {
+        const sent = a - t.first[0];
+        return (
+          sent < 1000 &&
+          sent > a - 1000 &&
+          item.steps.some(
+            (s) =>
+              s.includes(`$${a}-${sent}=${a - sent}$`) &&
+              s.includes("만으로는 모자란다"),
+          )
+        );
+      }),
     ).toBe(true);
     // Omit any one measured amount. The other three and the final
     // condition must still allow at least one *different pair of amounts*.
@@ -1074,3 +1107,236 @@ it("rejects invisible, repeated, out-of-order or unreachable torn clues", () => 
   ])
     expect(() => torn.solve(changed)).toThrow();
 });
+
+// Compare the work a child has to do, beyond distinct text or answers.
+function allDifferent(shapes: unknown[]) {
+  expect(new Set(shapes.map((s) => JSON.stringify(s))).size).toBe(
+    shapes.length,
+  );
+}
+it("neither rotating a motif nor swapping the other symbols creates another strip", () => {
+  allDifferent(
+    ribbon.cases.map(({ content }) => {
+      const s = content.match(/‘(.*?)’/)![1]!.replaceAll("·", "");
+      return Array.from(s, (_, j) => s.slice(j) + s.slice(0, j))
+        .flatMap((t) => [t, Array.from(t).reverse().join("")])
+        .flatMap((t) => [
+          t,
+          t.replace(/[달해]/g, (c) => (c === "달" ? "해" : "달")),
+        ])
+        .sort()[0];
+    }),
+  );
+});
+it("no graph becomes another after changing numbers and permuting rows", () => {
+  for (const f of [legend, equalRows])
+    allDifferent(
+      f.cases.map((t) =>
+        glyphs(t.content)
+          .map((row) => row.join())
+          .sort(),
+      ),
+    );
+});
+it("the error positions and the album remainder pairs are distinct", () => {
+  allDifferent(
+    unfinished.cases.map(({ content, answer }) => {
+      const digits = numbers(content).slice(1, -1);
+      return answer.replace(/\d+/g, (n) => String(digits.indexOf(+n)));
+    }),
+  );
+  allDifferent(
+    album.cases.map(({ content, answer, branch }) => {
+      const [width, height] = numbers(content);
+      return [
+        branch,
+        ...numbers(answer).map((n) => [
+          Math.floor(n / width) % height,
+          n % width,
+        ]),
+      ];
+    }),
+  );
+});
+it("ticket options change both the winners and how much the advance masks the need to repay", () => {
+  allDifferent(exchange.cases.map((t) => t.answer.replace(/\d+/g, "")));
+  allDifferent(
+    exchange.cases.map(({ content, answer, steps }) => {
+      const [fee, back, own, ...tickets] = numbers(content),
+        [best] = numbers(answer);
+      expect(own % (fee - back)).toBeGreaterThan(0);
+      const loans = tickets.flatMap((a, i) =>
+        content.includes("봉투 하나")
+          ? [a]
+          : tickets.slice(i + 1).map((b) => a + b),
+      );
+      return loans
+        .map((loan) => {
+          let have = own + loan;
+          for (let i = 1; i < best; i++) {
+            have -= fee;
+            have += back;
+          }
+          expect(
+            steps.some((step) =>
+              step.includes(`$${have - loan}+${loan}=${have}$`),
+            ),
+          ).toBe(true);
+          if (have >= fee) {
+            const end = have - fee + back;
+            expect(
+              steps.some((step) =>
+                step.includes(`$${end}-${loan}=${end - loan}$`),
+              ),
+            ).toBe(true);
+          }
+          // Stop only when unable to pay up front, including unpaid debt.
+          have = own + loan;
+          let turns = 0;
+          while (have >= fee) {
+            have = have - fee + back;
+            turns++;
+          }
+          return turns - best;
+        })
+        .sort((a, b) => a - b);
+    }),
+  );
+});
+it("bottle choices give different feasible sets and different boundary cases with labels removed", () => {
+  const profiles = draw.cases.map(({ content }) => {
+    const measured = readVolumes(content),
+      amount = measured.pop()!;
+    const { capacity, choices } = bottleOptions(measured, amount);
+    const decisions = choices.map((c) =>
+      !c.valid ? "short" : c.amount > capacity ? "over" : "fits",
+    );
+    measured.sort((a, b) => a - b);
+    const tied = measured.map((n) => measured.indexOf(n));
+    const sorted = bottleOptions(measured, amount).choices;
+    const boundaries = sorted
+      .filter((c) => c.n === 2 || c.n === 3)
+      .map((c) =>
+        c.amount < amount
+          ? "short"
+          : c.amount === amount
+            ? "draw"
+            : c.amount > capacity
+              ? "over"
+              : c.amount === capacity
+                ? "full"
+                : "between",
+      );
+    return { decisions, shape: [tied, boundaries] };
+  });
+  allDifferent(profiles.map((t) => t.decisions));
+  allDifferent(profiles.map((t) => t.shape));
+});
+
+it.each(exchange.cases)(
+  "each payment, refund, starting supply and envelope can change the result (%#)",
+  (item) => {
+    const values = numbers(item.content),
+      single = item.content.includes("봉투 하나");
+    const names = single
+      ? ["가", "나", "다", "라"]
+      : ["가나", "가다", "가라", "나다", "나라", "다라"];
+    for (let i = 0; i < values.length; i++) {
+      const range = i === 2 ? span(11, 99) : span(1, 9);
+      const witness = range.some((n) => {
+        const trial = values.slice();
+        trial[i] = n;
+        const [fee, back, owned, ...envelopes] = trial;
+        if (fee <= back || values[i] === n) return false;
+        const limits = names.map((s) => {
+          const loan = Array.from(
+            s,
+            (c) => envelopes["가나다라".indexOf(c)],
+          ).reduce((a, b) => a + b);
+          let own = owned,
+            played = 0;
+          while (own + loan >= fee && own >= fee - back) {
+            own -= fee - back;
+            played++;
+          }
+          return played;
+        });
+        const best = Math.max(...limits);
+        const labels = names
+          .filter((_, k) => limits[k] === best)
+          .map((s) => Array.from(s).join("·"));
+        const answer = `최대 $${best}$번, ${labels.join(", ")}`;
+        if (answer === item.answer) return false;
+        let k = 0;
+        const changed = item.content.replace(
+          /\$\d+\$/g,
+          () => `$${trial[k++]}$`,
+        );
+        expect(exchange.solve(changed)).toBe(answer);
+        return true;
+      });
+      expect(witness, `ticket condition ${i}`).toBe(true);
+    }
+  },
+);
+
+const alternateRows = span(1, 7).flatMap((big) =>
+  span(1, 8 - big).map((small) => [big, small]),
+);
+it.each(legend.cases)(
+  "hiding either pictograph line makes the key ambiguous (%#)",
+  (item) => {
+    const lines = glyphs(item.content).slice(0, 2),
+      [total] = numbers(item.content);
+    const firstWins = item.content.includes("동화책을 더");
+    for (const i of [0, 1]) {
+      const [a, b] = lines[1 - i];
+      const fixedWins = i === 1 ? firstWins : !firstWins;
+      expect(
+        span(2, total).some((x) =>
+          span(1, x - 1).some((y) => {
+            if (numbers(item.answer).join() === [x, y].join()) return false;
+            const fixed = a * x + b * y,
+              other = total - fixed;
+            if (fixedWins ? fixed <= other : fixed >= other) return false;
+            return alternateRows.some(([p, q]) => p * x + q * y === other);
+          }),
+        ),
+      ).toBe(true);
+    }
+  },
+);
+
+it.each(equalRows.cases)(
+  "hiding any one allocation admits a different final picture total (%#)",
+  (item) => {
+    const [large, small] = numbers(item.content);
+    const rows = glyphs(item.content).slice(2);
+    for (const [index, [missing]] of rows.entries()) {
+      const fixed = rows.filter((_, i) => i !== index);
+      const a = fixed[0][0] + fixed[1][0],
+        b = fixed[0][1] + fixed[1][1];
+      // Changing the total number of large symbols changes every answer
+      // tuple. Exhibit a feasible allocation of both types to all rows.
+      const possible = alternateRows.some(([p, q]) => {
+        if (p === missing) return false;
+        const big = a + p,
+          tiny = b + q;
+        const target = (big * large + tiny * small) / 3;
+        if (!Number.isInteger(target)) return false;
+        return span(0, big).some((x) =>
+          span(0, big - x).some((y) => {
+            const counts = [x, y, big - x - y].map(
+              (n) => (target - n * large) / small,
+            );
+            return (
+              counts.every((n) => n >= 0 && Number.isInteger(n)) &&
+              counts.reduce((u, v) => u + v) === tiny
+            );
+          }),
+        );
+      });
+      expect(possible, `allocation row ${index}`).toBe(true);
+    }
+  },
+);

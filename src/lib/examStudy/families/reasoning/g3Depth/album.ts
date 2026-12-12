@@ -17,7 +17,7 @@ const albums = [
   [4, 5, 3, "합", 5],
   [3, 4, 3, "차", 2],
   [8, 4, 2, "곱", 12],
-  [6, 4, 2, "배", 2],
+  [9, 4, 2, "배", 4],
 ] as const;
 
 function make([
@@ -68,7 +68,7 @@ function make([
     const large = (x: number) => (gap ? x + value : x * value);
     const next = smaller.at(-1)! + 1;
     return {
-      idea: `${gap ? "작은 수가 0일 때부터 차를 더한다" : "큰 수와 작은 수가 다르므로 작은 수가 1일 때부터 몇 배인지에 맞게 곱한다"}. ${smaller.map((x) => (gap ? plus(x, value) : times(x, value))).join(", ")}이다. 다음은 ${gap ? plus(next, value) : times(next, value)}로 어느 쪽에도 놓을 수 없다. 줄 쪽과 낱장 쪽이 각각 클 때를 모두 살핀다.`,
+      idea: `${gap ? "작은 수가 0일 때부터 차를 더한다" : "작은 수가 0이면 몇 배를 해도 0이 되어 큰 수가 따로 없다. 그래서 작은 수가 1일 때부터 몇 배인지에 맞게 곱한다"}. ${smaller.map((x) => (gap ? plus(x, value) : times(x, value))).join(", ")}이다. 다음은 ${gap ? plus(next, value) : times(next, value)}로 어느 쪽에도 놓을 수 없다. 줄 쪽과 낱장 쪽이 각각 클 때를 모두 살핀다.`,
       candidates: smaller.flatMap((x) => [
         [x, large(x)],
         [large(x), x],

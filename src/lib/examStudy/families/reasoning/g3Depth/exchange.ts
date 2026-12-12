@@ -10,21 +10,21 @@ type Game = readonly [
 ];
 const games: readonly Game[] = [
   [17, 9, 5, 1, [1, 9, 4, 7]],
-  [12, 7, 5, 2, [2, 3, 1, 8]],
-  [21, 6, 3, 1, [5, 1, 8, 3]],
+  [13, 7, 5, 2, [2, 3, 1, 8]],
+  [22, 6, 3, 1, [5, 1, 8, 2]],
   [17, 8, 6, 2, [4, 2, 3, 1]],
-  [38, 8, 4, 1, [2, 6, 4, 1]],
-  [44, 9, 5, 2, [3, 8, 1, 2]],
-  [36, 7, 4, 1, [1, 4, 9, 6]],
-  [27, 9, 7, 2, [5, 3, 2, 1]],
-  [43, 8, 5, 1, [3, 8, 4, 6]],
-  [45, 8, 5, 2, [2, 3, 1, 8]],
-  [32, 6, 4, 1, [7, 2, 8, 4]],
-  [52, 9, 6, 2, [9, 2, 3, 1]],
-  [74, 9, 5, 1, [3, 8, 7, 2]],
-  [38, 9, 7, 2, [4, 5, 1, 2]],
-  [84, 7, 3, 1, [1, 3, 8, 7]],
-  [44, 8, 6, 2, [9, 4, 2, 1]],
+  [38, 8, 4, 1, [2, 6, 7, 1]],
+  [23, 9, 7, 2, [3, 5, 1, 2]],
+  [38, 7, 4, 1, [2, 4, 1, 8]],
+  [27, 9, 7, 2, [4, 5, 2, 1]],
+  [43, 8, 5, 1, [2, 3, 4, 7]],
+  [46, 8, 5, 2, [3, 2, 1, 7]],
+  [33, 6, 4, 1, [1, 3, 2, 9]],
+  [52, 9, 6, 2, [6, 1, 3, 2]],
+  [55, 9, 6, 1, [5, 1, 4, 8]],
+  [39, 9, 7, 2, [4, 6, 1, 2]],
+  [43, 7, 5, 1, [4, 8, 2, 3]],
+  [45, 8, 6, 2, [9, 4, 2, 1]],
 ] as const;
 
 function make([
@@ -56,6 +56,22 @@ function make([
   const exact = options.find((o) => o.loan === need)!;
   const choices = valid.map((t) => t.name).join(", ");
   const answer = `최대 ${turns}번, ${choices}`;
+  // Equal loans have the same payment history even when their labels
+  // differ. Keep every label, but show the arithmetic only once per sum.
+  const checkLoans = [...new Set(options.map((o) => o.loan))]
+    .sort((a, b) => a - b)
+    .map((loan) => {
+      const names = options
+        .filter((o) => o.loan === loan)
+        .map((o) => o.name)
+        .join(", ");
+      const available = inHand + loan;
+      const start = `${names}에서 ${loan}장을 빌리면`;
+      if (available < fee)
+        return `${start} 앞의 ${turns - 1}번을 해냈다고 해도 ${plus(inHand, loan)}장밖에 남지 않는다. 마지막 놀이를 시작하려면 교환권 ${minus(fee, available)}장이 더 필요하다.`;
+      const paid = available - fee;
+      return `${start} 마지막 놀이 직전에 ${plus(inHand, loan)}장이 있다. 먼저 내면 ${minus(available, fee)}장이고, 돌려받으면 ${plus(paid, back)}장이다. 빌린 만큼 갚아도 ${minus(paid + back, loan)}장이 남는다.`;
+    });
   const pouch = pick === 1 ? "하나" : "두 개";
   return {
     parameters: { owned, fee, back, pick, envelopes },
@@ -64,11 +80,11 @@ function make([
     answer,
     steps: [
       `빌린 교환권은 마지막에 갚아야 한다. 따라서 놀이에 쓰고 돌려받지 못하는 교환권은 내 것 ${owned}장에서만 줄어든다고 생각할 수 있다. 한 번에 줄어드는 수는 ${minus(fee, back)}장이다.`,
-      `${times(loss, turns)}, ${minus(owned, spent)}이다. 남는 ${spare}장은 한 번에 줄어드는 ${loss}장보다 적다. ${turns + 1}번이면 ${times(loss, turns + 1)}장이 줄어 빌린 만큼 갚지 못하므로 아무리 많아도 ${turns}번이다.`,
+      `내 교환권 ${owned}장을 ${loss}장씩 묶어 본다. ${times(loss, turns)}, ${minus(owned, spent)}이다. 나머지 ${spare}장은 한 번에 줄어드는 ${loss}장보다 적다. ${turns + 1}번이면 ${times(loss, turns + 1)}장이 줄어 빌린 만큼 갚지 못하므로 아무리 많아도 ${turns}번이다.`,
       `다만 돌려받기 전에 먼저 ${fee}장을 내야 한다. 한 번 할 때마다 ${loss}장씩 줄어드니 ${turns}번 중 손에 든 장수가 가장 적은 마지막 놀이 직전을 살피면 된다.`,
       `앞의 ${minus(turns, 1)}번 동안 ${times(loss, turns - 1)}장이 줄어든다. 빌린 것을 빼고 세면 ${minus(owned, before)}장이므로 미리 적어도 ${minus(fee, inHand)}장을 빌려야 한다.`,
       `${pick === 1 ? "봉투를 하나씩 살피면" : "각 봉투를 그 뒤에 적힌 봉투와 하나씩 짝지으면 같은 짝을 두 번 세지 않는다. 짝마다 장수를 더해 보면"} ${options.map((o) => `${o.name} 봉투는 ${o.proof}장`).join(", ")}이다. 이 중 ${need}장 이상인 선택은 ${choices}이다.`,
-      `실제로 ${exact.name} 봉투를 고르면 마지막 직전에 ${plus(inHand, need)}장이 있어 낼 수 있다. 모두 내고 ${back}장을 돌려받아 ${need}장을 갚으면 ${minus(back, need)}장이 남는다. 더 빌린 경우에는 더 빌린 만큼 그대로 더 남으므로 그만큼 더 갚으면 된다.`,
+      ...checkLoans,
       `${need}장보다 적게 빌리면 마지막 놀이를 시작하지 못한다. 따라서 답은 ${answer}이다.`,
     ],
     methods: [

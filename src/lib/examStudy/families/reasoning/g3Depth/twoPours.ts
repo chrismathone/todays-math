@@ -110,6 +110,12 @@ function make([a, b, c, start, goal, full]: Clues): ReasoningCase {
       .filter((t) => t.amount && t.next[target] !== end)
       .map((second) => ({ first, second })),
   )[0];
+  // On each page at least one of the first pours from 가 needs more
+  // millilitres than are written alongside the litre on that jug.
+  const borrow = starts.find(
+    ({ first }) =>
+      first.next[0] < a && first.amount < 1000 && first.amount > a - 1000,
+  )!.first;
   const goalText = full ? "가득 찬" : "빈";
   const forced = full
     ? `${goal} 통으로 부어 가득 채워야 한다`
@@ -125,7 +131,7 @@ function make([a, b, c, start, goal, full]: Clues): ReasoningCase {
       `처음에는 가 통에 더 담을 수 없고 다 통에서 부을 물도 없다. 따라서 가 통에서 나 통이나 다 통으로, 또는 나 통에서 다 통으로 옮기는 세 가지뿐이다.`,
       `마지막에 ${goal} 통이 ${goalText} 상태여야 한다. 처음 옮긴 뒤 이미 그 상태라면 두 번째에는 ${goal} 통을 그대로 두어야 한다. 아직 그 상태가 아니라면 두 번째에는 ${forced}.`,
       ...starts.flatMap(({ first, seconds, keep }) => [
-        `처음에 ${first.text}`,
+        `처음에 ${first.text}${first === borrow ? ` 가 통에서 ${ml(first.amount)}를 뺄 때 ${cap(a)}의 ${ml(a - 1000)}만으로는 모자란다. 그래서 ${cap(1000)}를 ${ml(1000)}로 바꾸어 ${plus(1000, a - 1000)}에서 뺀 것이다.` : ""}`,
         `이제 ${keep ? `${goal} 통을 제외한 두 통 사이에서만 옮긴다` : forced}. ${seconds.map((t) => t.text + (t.amount ? (t.next[target] === end ? ` 이때 ${goal} 통은 ${end}이므로 맞다.` : ` 이때 ${goal} 통은 ${t.next[target]}으로 ${end}과 달라 뺀다.`) : "")).join(" ")}`,
       ]),
       `맞는 경우만 되짚으면 ${valid.map(({ first, second, record }) => `${first.name}, 이어서 ${second.name} 옮긴 양이 ${record}`).join(", ")}이다. 따라서 답은 ${answer}이다.`,

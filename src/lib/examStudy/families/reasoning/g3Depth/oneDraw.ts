@@ -13,17 +13,17 @@ const jobs: readonly Job[] = [
   [[650, 950, 750, 200], 1450],
   [[750, 850, 350, 950], 1150],
   [[950, 200, 450, 850], 1200],
-  [[400, 950, 550, 850], 1250],
-  [[600, 250, 900, 200], 1300],
-  [[950, 850, 450, 550], 1350],
+  [[350, 950, 550, 850], 1250],
+  [[600, 300, 900, 200], 1150],
+  [[950, 850, 450, 550], 1300],
   [[300, 350, 950, 600], 1050],
-  [[650, 950, 850, 600], 1400],
-  [[600, 800, 300, 200], 1050],
-  [[950, 550, 700, 850], 1500],
+  [[600, 950, 850, 600], 1400],
+  [[600, 700, 300, 200], 1050],
+  [[850, 550, 900, 850], 1450],
   [[750, 800, 200, 950], 1600],
-  [[850, 250, 900, 200], 1050],
+  [[800, 250, 900, 200], 1050],
   [[200, 950, 250, 750], 1050],
-  [[200, 300, 900, 800], 1050],
+  [[200, 300, 850, 850], 1050],
 ];
 
 function make([bottles, draw]: Job): ReasoningCase {
@@ -56,6 +56,15 @@ function make([bottles, draw]: Job): ReasoningCase {
   const tooSmall = pairs.find((g) => g.amount < draw)!;
   const tooMuch = pairs.find((g) => g.amount > best)!;
   const list = winners.map((g) => g.name).join(", ");
+  const over = groups
+    .filter((g) => g.amount > best)
+    .map((g) => g.name)
+    .join(", ");
+  const tied = bottles.find((v, i) => bottles.indexOf(v) !== i);
+  const distinct =
+    tied === undefined
+      ? ""
+      : `${labels.filter((_, i) => bottles[i] === tied).join(", ")} 병은 물의 양이 ${tied}로 같아도 서로 다른 병이므로 따로 센다. `;
   const answer = `${cap(best)}, ${list}`;
   return {
     parameters: { bottles, draw },
@@ -66,7 +75,7 @@ function make([bottles, draw]: Job): ReasoningCase {
       `물을 덜기 전에는 부을 때마다 물이 늘고, 덜고 난 뒤에도 남은 물을 부을 때마다 물이 늘어난다. 그래서 덜기 직전과 맨 마지막의 양 중 더 많은 쪽까지 담을 수 있어야 한다.`,
       toMillilitres([draw]),
       `가 병과 나 병의 물을 합하면 ${plus(a, b)}, 다와 라의 양은 ${plus(c, d)}이다. 네 병은 전부 ${plus(a + b, c + d)}이고, 어느 때 덜어도 마지막에 남는 양은 ${minus(total, draw)}이다.`,
-      `가장 많은 한 병도 ${Math.max(...bottles)}밖에 되지 않아 ${draw}을 덜 수 없다. 두 병은 앞에 적힌 병과 뒤에 적힌 병을 차례로 짝지으면 ${pairs.map((p) => `${p.name}는 ${p.work}`).join(", ")}이다.`,
+      `가장 많은 한 병도 ${Math.max(...bottles)}밖에 되지 않아 ${draw}을 덜 수 없다. ${distinct}두 병은 앞에 적힌 병과 뒤에 적힌 병을 차례로 짝지으면 ${pairs.map((p) => `${p.name}는 ${p.work}`).join(", ")}이다.`,
       `세 병은 전체에서 빠지는 한 병의 양만 빼면 된다. ${triples.map((g) => `${g.name}는 ${g.work}`).join(", ")}이다. 네 병을 먼저 부으면 ${total}을 전부 담아야 한다.`,
       `${draw}보다 적은 ${groups
         .filter((g) => g.amount < draw)
@@ -74,7 +83,7 @@ function make([bottles, draw]: Job): ReasoningCase {
         .join(
           ", ",
         )}에서는 물이 모자란다. 남은 경우에서 덜기 직전의 양은 적어도 ${lowest}이다. ${lowest > final ? `마지막의 ${final}보다도 많으므로 ${lowest}보다 작은 통은 쓸 수 없다.` : `하지만 마지막에 ${final}을 담아야 하므로 ${final}보다 작은 통은 쓸 수 없다. 덜기 직전에도 이 양까지는 들어간다.`}`,
-      `따라서 덜기 직전에 ${draw} 이상이고 ${best} 이하인 ${list}만 남는다. ${tooMuch.name}만 해도 ${tooMuch.amount}이어서 ${best}을 넘는다.`,
+      `먼저 부을 모임을 ${over} 중 하나로 정하거나 네 병을 전부 부으면 덜기 전에 이미 ${best}을 넘는다. 따라서 덜기 직전에 ${draw} 이상이고 ${best} 이하인 ${list}만 남는다.`,
       ...winners.map(
         (g) =>
           `${g.name}를 먼저 부으면 덜고 남는 양은 ${minus(g.amount, draw)}이다. 아직 붓지 않은 물은 ${minus(total, g.amount)}이므로 마지막에는 ${plus(g.amount - draw, total - g.amount)}이 된다. 두 때 모두 ${best}을 넘지 않는다.`,

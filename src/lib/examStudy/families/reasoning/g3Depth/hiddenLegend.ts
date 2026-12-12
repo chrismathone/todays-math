@@ -66,7 +66,7 @@ function make([stories, science, total, more]: Legend): ReasoningCase {
     answer,
     steps: [
       `두 줄에서 같은 모양의 그림 한 개가 나타내는 권수가 같으므로 그림을 크기별로 모아 합계와 비교할 수 있다. 큰 그림은 ${plus(stories[0], science[0])}개, 작은 그림은 ${plus(stories[1], science[1])}개이다.`,
-      `작은 그림 하나가 ${tooMany}권이라면 큰 그림 하나는 적어도 ${plus(tooMany, 1)}권이다. 그러면 큰 그림만 ${times(tooMany + 1, big)}권 이상이고 작은 그림은 ${times(tooMany, small)}권이다. 합치면 적어도 ${plus(lowerBig, lowerSmall)}권으로 ${total}권을 넘는다. 작은 그림 하나의 값은 1권부터 ${maxSmall}권까지만 살핀다.`,
+      `작은 그림 하나가 0권이면 큰 그림이 더 적은 ${more} 줄의 권수가 더 많을 수 없다. 작은 그림 하나가 ${tooMany}권이라면 큰 그림 하나는 적어도 ${plus(tooMany, 1)}권이다. 그러면 큰 그림만 ${times(tooMany + 1, big)}권 이상이고 작은 그림은 ${times(tooMany, small)}권이다. 합치면 적어도 ${plus(lowerBig, lowerSmall)}권으로 ${total}권을 넘는다. 작은 그림 하나의 값은 1권부터 ${maxSmall}권까지만 살핀다.`,
       `두 줄의 합계에서 작은 그림들이 나타내는 권수를 빼고 남은 권수를 큰 그림 ${big}개에 똑같이 나누어야 한다. 큰 그림 한 개의 값은 작은 그림 한 개의 값보다 커야 한다.`,
       ...attempts.map((t) => {
         const start = `작은 그림 하나가 ${t.y}권이면 작은 그림 전체는 ${times(t.y, small)}권이고 ${minus(total, t.y * small)}권이 남는다.`;

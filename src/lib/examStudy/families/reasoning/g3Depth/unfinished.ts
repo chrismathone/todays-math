@@ -12,12 +12,12 @@ const clues: readonly Clue[] = [
   [18, [2, 3, 4, 6, 7], false],
   [28, [3, 4, 6, 8], true],
   [22, [2, 3, 4, 6, 8], false],
-  [35, [4, 5, 6, 7], true],
-  [21, [2, 3, 5, 6, 8], false],
-  [36, [3, 4, 8, 9], true],
-  [15, [2, 3, 6, 9], false],
+  [33, [3, 5, 6, 8, 9], true],
+  [21, [2, 3, 5, 6, 9], false],
+  [36, [4, 5, 6, 8], true],
+  [22, [3, 4, 5, 6, 7], false],
   [31, [3, 5, 6, 7, 8], true],
-  [25, [2, 3, 4, 7, 9], false],
+  [22, [2, 4, 6, 8, 9], false],
   [27, [3, 6, 8, 9], true],
   [14, [2, 3, 4, 5, 8], false],
   [43, [4, 6, 7, 9], true],
@@ -56,12 +56,13 @@ function make([total, digits, reuse]: (typeof clues)[number]): ReasoningCase {
   const first = errors[0]!,
     good = correct[0]!;
   const answer = errors.map(tuple).join(", ");
-  const trap = products.find(
-    ({ a, b, value }) => !reuse && [a, b].includes(total - value),
-  );
-  const exclusion = trap
-    ? `${times(trap.a, trap.b)}에 ${total - trap.value}를 더해도 ${total}이 되지만 ${total - trap.value}를 두 번 쓰게 되어 뺀다. `
-    : "";
+  const exclusion = products
+    .filter(({ a, b, value }) => !reuse && [a, b].includes(total - value))
+    .map(
+      ({ a, b, value }) =>
+        `${times(a, b)}에 ${total - value}를 더해도 ${total}이 되지만 ${total - value}를 두 번 쓰게 되어 뺀다. `,
+    )
+    .join("");
   const check = ({ d, q, r }: typeof first) => {
     const more = Math.floor(r / d),
       left = r - d * more;
@@ -77,7 +78,7 @@ function make([total, digits, reuse]: (typeof clues)[number]): ReasoningCase {
       `먼저 나머지 자리에 쓸 수를 정해 ${total}에서 뺀다. ${digits.map((r) => minus(total, r)).join(", ")}이므로 나누는 수와 몫의 곱은 이 중 하나여야 한다.`,
       `두 수를 바꾸어 곱해도 값이 같으므로 작은 수부터 놓고 ${reuse ? "같은 수를 두 번 쓰는 경우도 넣어" : "같은 수를 두 번 쓰는 경우는 빼고"} 곱을 구한다. ${products.map(({ a, b }) => times(a, b)).join(", ")}이다.`,
       `앞에서 구한 곱과 맞추고 서로 다른 두 수는 순서도 바꾸어 본다. ${exclusion}유나의 확인을 통과하는 기록은 ${allowed.map(tuple).join(", ")}이다.`,
-      `이 중 나머지가 나누는 수보다 작아 이미 끝난 기록은 ${correct.map(tuple).join(", ")}이다. 예를 들어 ${tuple(good)}에서는 ${plus(good.d * good.q, good.r)}이고 ${good.r}에서 ${good.d}씩 더 나눌 수 없다.`,
+      `이 중 나머지가 나누는 수보다 작아 이미 끝난 기록은 ${correct.map(tuple).join(", ")}이다. ${correct.map((t) => `${tuple(t)}에서는 ${plus(t.d * t.q, t.r)}이고 ${t.r}에서 ${t.d}씩 더 나눌 수 없다.`).join(" ")}`,
       ...errors.map(check),
       `따라서 처음 수만 맞고 아직 나눗셈이 끝나지 않은 기록은 ${answer}이다.`,
     ],
