@@ -115,3 +115,91 @@ export const solveExchange: ReasoningFamily["solve"] = (content, figure) => {
     .sort();
   return `최대 $${best}$번, ${names.join(", ")}`;
 };
+
+export const solveSignals: ReasoningFamily["solve"] = (content, figure) => {
+  const [list, inputs, rule] = read(
+    content,
+    figure,
+    /^나눗셈 상자는 넣은 수를 항상 (\$[2-9]\$(?:, \$[2-9]\$){3}) 중 같은 한 수로 나눕니다\. 나누어떨어지면 ‘딱’, 나머지가 있으면 ‘남음’만 표시합니다\. 넣을 수 있는 수는 (\$[1-9]\d\$(?:, \$[1-9]\d\$){3,4})입니다\. (첫 표시를 보고 다음 수를 골라도 됩니다\. 두 번 만에 나누는 수를 꼭 알아내는 방법을 처음 수, 첫 표시가 ‘딱’일 때 넣을 수, ‘남음’일 때 넣을 수 순서로 모두 쓰고 이유를 설명하세요|두 수를 미리 골라 작은 수부터 넣습니다\. 두 표시로 나누는 수를 꼭 알아낼 수 있는 두 수의 짝을 모두 쓰고 이유를 설명하세요)\.$/,
+  );
+  const ds = list.match(/\d+/g)!.map(Number);
+  const values = inputs
+    .match(/\d+/g)!
+    .map(Number)
+    .sort((a, b) => a - b);
+  if (ds.length !== new Set(ds).size || values.length !== new Set(values).size)
+    throw new Error("수가 겹칩니다.");
+  const adaptive = rule.startsWith("첫");
+  const answers = [];
+  // Directly execute all precommitted pairs or decision trees, including
+  // those which fail to distinguish even one pair of possible divisors.
+  for (const a of values)
+    for (const b of values)
+      for (const c of adaptive ? values : [b]) {
+        if (!adaptive && a >= b) continue;
+        const outcomes = ds.map((d) => {
+          const exact = a % d === 0;
+          return [exact, (exact ? b : c) % d === 0].join(",");
+        });
+        if (new Set(outcomes).size === ds.length)
+          answers.push(`$(${(adaptive ? [a, b, c] : [a, b]).join(", ")})$`);
+      }
+  if (!answers.length) throw new Error("두 번으로는 구별할 수 없습니다.");
+  return answers.join(", ");
+};
+
+export const solveTorn: ReasoningFamily["solve"] = (content, figure) => {
+  const entry = String.raw`\$(?:\\square|[1-9]\d?)\\cdots (?:\\square|\d)\$`;
+  const [list] = read(
+    content,
+    figure,
+    new RegExp(
+      String.raw`^위에서부터 \$1\$씩 커지는 수를 모두 같은 수로 나누어 한 줄에 한 번씩 몫과 나머지를 적었습니다\. 나누어떨어져도 나머지 자리에 \$0\$을 썼습니다\. 첫 줄과 끝 줄은 그대로 두고 중간 한 줄을 잘라 냈습니다\. 남은 줄은 위에서부터 (${entry}(?:, ${entry}){3,5})입니다\. \$\\square\$는 가려진 자리이며 안의 수는 서로 다를 수 있습니다\. 나누는 수와 잘라 낸 줄의 기록을 짝지어 가능한 경우를 모두 구하고 그 까닭을 설명하세요\.$`,
+    ),
+  );
+  const visible = list.split(", ").map((token) =>
+    token
+      .slice(1, -1)
+      .split("\\cdots ")
+      .map((s) => (s === "\\square" ? null : Number(s))),
+  );
+  const qs = visible.flatMap(([q]) => (q === null ? [] : [q])),
+    rs = visible.flatMap(([, r]) => (r === null ? [] : [r]));
+  if (
+    qs.length !== 1 ||
+    rs.length !== 2 ||
+    rs[0] <= rs[1] ||
+    visible.some(([q, r]) => q !== null && r !== null)
+  )
+    throw new Error("줄에 표시된 몫과 나머지를 확인하세요.");
+  const answers = [];
+  // A remainder drops inside the strip. Even if the whole strip lay
+  // between the two visible remainders, a larger divisor could not wrap.
+  for (let d = 1; d <= rs[0] + visible.length; d++) {
+    const missing = new Set<number>();
+    // Enumerate original number strips, strike out an internal line
+    // and compare every surviving field with its printed value.
+    for (let start = 0; start < (qs[0] + 1) * d; start++) {
+      for (let cut = 1; cut < visible.length; cut++) {
+        if (
+          visible.every(([q, r], i) => {
+            const n = start + i + Number(i >= cut);
+            return (
+              (q === null || Math.floor(n / d) === q) &&
+              (r === null || n % d === r)
+            );
+          })
+        )
+          missing.add(start + cut);
+      }
+    }
+    if (missing.size) {
+      const values = [...missing]
+        .sort((a, b) => a - b)
+        .map((n) => `$${Math.floor(n / d)}\\cdots ${n % d}$`);
+      answers.push(`나누는 수가 $${d}$일 때 ${values.join(", ")}`);
+    }
+  }
+  if (!answers.length) throw new Error("가능한 기록이 없습니다.");
+  return answers.join(" / ");
+};

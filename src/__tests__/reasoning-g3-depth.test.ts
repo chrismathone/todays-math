@@ -14,6 +14,8 @@ import {
 import type { ReasoningFamily } from "@/lib/examStudy/families/reasoning/types";
 
 const terms: Record<string, string> = {
+  "e3-2-2-3-c2": "나누어떨어진다",
+  "e3-2-2-3-c4": "…(몫과 나머지 표기)",
   "e3-2-5-3-c1": "들이의 합과 차",
   "e3-2-5-3-c2": "들이 계산의 올림",
   "e3-2-5-3-c3": "들이 계산의 내림",
@@ -61,6 +63,17 @@ it("uses real grade-3 terms and lesson headings from both course sources", () =>
       ).toBe(true);
     }
   }
+});
+
+it("covers the five remainder concepts with ten strategies and no repeated answers or prompts", () => {
+  const all = g3DepthFamilies.flatMap((f) => f.cases);
+  expect(g3DepthFamilies.length).toBeGreaterThanOrEqual(10);
+  expect(all.length).toBeGreaterThanOrEqual(160);
+  expect(new Set(all.map((t) => t.answer)).size).toBe(all.length);
+  expect(new Set(all.map((t) => t.content)).size).toBe(all.length);
+  expect([...new Set(Object.values(g3DepthAnchors).flat())].sort()).toEqual(
+    Object.keys(terms).sort(),
+  );
 });
 
 const numbers = (s: string) =>
@@ -803,4 +816,261 @@ it("re-solves edited measurements and refuses overflowing starts, impossible fil
     draw.solve(low.content.replace(/\\mathrm\{L\}\\ \d+/, "\\mathrm{L}\\ 950")),
   ).toThrow();
   expect(() => draw.solve(low.content.replace("한 번", "두 번"))).toThrow();
+});
+
+const signals = byId("division-signals");
+function machine(content: string) {
+  const list = numbers(content);
+  return {
+    divisors: list.slice(0, 4),
+    probes: list.slice(4),
+    adaptive: content.includes("첫 표시를 보고"),
+  };
+}
+
+// Add equal groups until the first group past the largest input. Two
+// candidate divisors need a witness on either the first or the second try.
+function signalPlans(ds: number[], inputs: number[], adaptive: boolean) {
+  const exact = ds.map((d) => {
+    const positions = new Set<number>();
+    for (let n = d; n <= 99; n += d) positions.add(n);
+    return positions;
+  });
+  const pairs = exact.flatMap((r, i) => exact.slice(0, i).map((l) => [l, r]));
+  const result: number[][] = [];
+  for (const a of inputs)
+    for (const b of inputs)
+      for (const c of adaptive ? inputs : [b]) {
+        if (!adaptive && a >= b) continue;
+        if (
+          pairs.every(([l, r]) => {
+            if (l.has(a) !== r.has(a)) return true;
+            const next = l.has(a) ? b : c;
+            return l.has(next) !== r.has(next);
+          })
+        )
+          result.push(adaptive ? [a, b, c] : [a, b]);
+      }
+  return result;
+}
+function permuteFour(values: number[]): number[][] {
+  if (!values.length) return [[]];
+  return values.flatMap((n) =>
+    permuteFour(values.filter((t) => t !== n)).map((t) => [n, ...t]),
+  );
+}
+it("the 16 machines are distinct even after renaming divisors and inputs", () => {
+  const shapes = signals.cases.map((item) => {
+    const { divisors, probes } = machine(item.content);
+    return permuteFour(divisors)
+      .map((row) =>
+        probes
+          .map((p) => row.map((d) => Number(p % d === 0)).join(""))
+          .sort()
+          .join("-"),
+      )
+      .sort()[0];
+  });
+  expect(new Set(shapes).size).toBe(shapes.length);
+});
+const tupleList = (plans: number[][]) =>
+  plans.map((t) => `$(${t.join(", ")})$`).join(", ");
+
+it.each(signals.cases)(
+  "every hidden divisor, input menu and decision timing matter (%#)",
+  (item) => {
+    const { divisors, probes, adaptive } = machine(item.content);
+    expect(item.parameters).toEqual({ divisors, probes, adaptive });
+    expect(item.branch).toBe(adaptive ? "after-first" : "both-before");
+    const plans = signalPlans(divisors, probes, adaptive);
+    expect(plans.length).toBeGreaterThan(1);
+    expect(item.answer).toBe(tupleList(plans));
+    // There is no successful fixed pair on any after-first page. Even
+    // allowing repeated probes gives no other successful strategies.
+    if (adaptive) {
+      expect(signalPlans(divisors, probes, false)).toEqual([]);
+      expect(new Set(plans.flat())).toEqual(new Set(probes));
+      expect(plans.every(([a, b, c]) => a !== b && a !== c && b !== c)).toBe(
+        true,
+      );
+      const fixedRule = signals.cases[0].content.split("입니다. ")[1];
+      expect(() =>
+        signals.solve(item.content.replace(/첫 표시를 보고.*/, fixedRule)),
+      ).toThrow();
+    } else {
+      const responsive = signalPlans(divisors, probes, true);
+      expect(responsive.some(([, b, c]) => b !== c)).toBe(true);
+      const choice = signals.cases[1].content.split("입니다. ")[1];
+      offBank(
+        signals,
+        item.content.replace(/두 수를 미리.*/, choice),
+        tupleList(responsive),
+      );
+    }
+    for (const d of divisors) {
+      expect(
+        signalPlans(
+          divisors.filter((x) => x !== d),
+          probes,
+          adaptive,
+        ).length,
+      ).toBeGreaterThan(plans.length);
+    }
+    expect(
+      span(11, 99).some(
+        (p) =>
+          !probes.includes(p) &&
+          signalPlans(divisors, [...probes, p], adaptive).length > plans.length,
+      ),
+    ).toBe(true);
+  },
+);
+it("re-evaluates unseen signal patterns and rejects repeated entries", () => {
+  const text = signals.cases[0].content;
+  offBank(
+    signals,
+    text.replace("$24$", "$20$"),
+    "$(20, 35)$, $(20, 56)$, $(35, 56)$",
+  );
+  expect(() => signals.solve(text.replace("$3$", "$4$"))).toThrow();
+  expect(() => signals.solve(text.replace("$18$", "$14$"))).toThrow();
+  expect(() => signals.solve(text.replace("두 표시로", "한 표시로"))).toThrow();
+});
+
+const torn = byId("torn-log");
+const entries = (text: string) =>
+  Array.from(
+    text.matchAll(/\$(\\square|\d+)\\cdots (\\square|\d+)\$/g),
+    (match) =>
+      match
+        .slice(1)
+        .map((field) => (field === "\\square" ? null : Number(field))),
+  );
+
+it("positions of the three surviving numbers vary independently of their values", () => {
+  const masks = torn.cases.map((item) =>
+    JSON.stringify(
+      entries(item.content).map((pair) => pair.map((x) => x !== null)),
+    ),
+  );
+  expect(new Set(masks).size).toBe(masks.length);
+});
+
+// Lay out groups of d objects on a strip, writing the number of full
+// groups and the distance from the left end of each group. With at most
+// six intervals and a remainder <=9 that drops, d cannot exceed 15. The
+// single visible quotient is <=11, so this covers every possible start.
+const strips = span(1, 15).map((d) => ({
+  d,
+  labels: span(0, 186).map((n) => {
+    let groups = 0;
+    while (n >= d) {
+      groups++;
+      n -= d;
+    }
+    return [groups, n];
+  }),
+}));
+
+it.each(torn.cases)(
+  "all cut positions work, and neither an endpoint nor a clue can be dropped (%#)",
+  (item) => {
+    const visible = entries(item.content),
+      len = visible.length;
+    expect(item.parameters).toEqual({ visible });
+    const marks = visible.flatMap(([q, r], i) =>
+      q !== null ? [[i, 0, q]] : r !== null ? [[i, 1, r]] : [],
+    );
+    expect(marks).toHaveLength(3);
+    expect(marks.filter(([, side]) => side === 0)).toHaveLength(1);
+    const [high, low] = marks.filter(([, side]) => side === 1);
+    expect(high[2]).toBeGreaterThan(low[2]);
+    expect(marks.find(([, side]) => side === 0)![2]).toBeLessThanOrEqual(11);
+    expect(item.branch).toBe(
+      high[0] > 0 && low[0] < len - 1 ? "both-sides" : "one-side",
+    );
+    const exact: {
+      d: number;
+      cut: number;
+      record: string;
+      whole: number[][];
+    }[] = [];
+    const extras = Array.from({ length: 5 }, () => new Set<string>());
+    for (const { d, labels } of strips)
+      for (let start = 0; start < 180; start++)
+        for (let cut = 0; cut <= len; cut++) {
+          let mismatch = -1;
+          for (let j = 0; j < marks.length; j++) {
+            const [i, field, value] = marks[j];
+            if (labels[start + i + Number(i >= cut)][field] !== value) {
+              if (mismatch >= 0) {
+                mismatch = -2;
+                break;
+              }
+              mismatch = j;
+            }
+          }
+          const edge = cut === 0 || cut === len;
+          if (mismatch === -2 || (edge && mismatch !== -1)) continue;
+          const [q, r] = labels[start + cut],
+            record = `$${q}\\cdots ${r}$`;
+          if (edge || mismatch >= 0) {
+            if (d <= 9 && start > 10 && start + len < 100)
+              extras[edge ? (cut === 0 ? 3 : 4) : mismatch].add(d + record);
+            continue;
+          }
+          expect(start).toBeGreaterThan(10);
+          expect(start + len).toBeLessThan(100);
+          expect(d).toBeLessThanOrEqual(9);
+          expect((start + cut) % 10).not.toBe(0);
+          exact.push({
+            d,
+            cut,
+            record,
+            whole: labels.slice(start, start + len + 1),
+          });
+        }
+    expect(exact.map((t) => t.cut).sort()).toEqual(span(1, len - 1));
+    const ds = [...new Set(exact.map((t) => t.d))];
+    expect(ds).toHaveLength(2);
+    expect(exact.some((t) => t.whole[t.cut][1] === 0)).toBe(true);
+    for (const extra of extras)
+      expect(
+        [...extra].some((key) => exact.every((t) => key !== t.d + t.record)),
+      ).toBe(true);
+    const answers = ds.map((d) => {
+      const rows = exact
+        .filter((t) => t.d === d)
+        .sort(
+          (a, b) =>
+            a.whole[a.cut][0] - b.whole[b.cut][0] ||
+            a.whole[a.cut][1] - b.whole[b.cut][1],
+        );
+      return `나누는 수가 $${d}$일 때 ${rows.map((t) => t.record).join(", ")}`;
+    });
+    expect(item.answer).toBe(answers.join(" / "));
+    const fullRows = item.steps
+      .map(entries)
+      .filter((row) => row.length >= len + 1);
+    expect(fullRows).toEqual(
+      exact
+        .sort((a, b) => a.cut - b.cut)
+        .map((t) => [...t.whole, t.whole[t.cut]]),
+    );
+    const raise = (s: string) =>
+      s.replace(/\$(\d+)\\cdots /g, (_, q: string) => `$${+q + 1}\\cdots `);
+    offBank(torn, raise(item.content), raise(item.answer));
+  },
+);
+it("rejects invisible, repeated, out-of-order or unreachable torn clues", () => {
+  const text = torn.cases[0].content;
+  for (const changed of [
+    text.replace("\\cdots", "\\times"),
+    text.replace("$3\\cdots", "$\\square\\cdots"),
+    text.replace("$\\square\\cdots", "$3\\cdots"),
+    text.replace("\\cdots 7$", "\\cdots 1$"),
+    text.replace("\\cdots 1$", "\\cdots 4$"),
+    text.replace("중간 한 줄", "중간 두 줄"),
+  ])
+    expect(() => torn.solve(changed)).toThrow();
 });

@@ -5,6 +5,8 @@ import { solveEqualRows, solveLegend } from "./g3Depth/printedGraphs";
 import { pourCases } from "./g3Depth/twoPours";
 import { oneDrawCases } from "./g3Depth/oneDraw";
 import { solvePours, solveOneDraw } from "./g3Depth/printedVolume";
+import { signalCases } from "./g3Depth/signals";
+import { tornCases } from "./g3Depth/tornLog";
 import { albumCases } from "./g3Depth/album";
 import { exchangeCases } from "./g3Depth/exchange";
 import { ribbonCases } from "./g3Depth/ribbon";
@@ -13,6 +15,8 @@ import {
   solveAlbum,
   solveExchange,
   solveRibbon,
+  solveSignals,
+  solveTorn,
   solveUnfinished,
 } from "./g3Depth/printedDivision";
 import { typeset } from "./g3Depth/shared";
@@ -110,6 +114,28 @@ export const g3DepthFamilies: readonly ReasoningFamily[] = [
     cases: oneDrawCases.map(typeset),
     solve: solveOneDraw,
   },
+  {
+    id: "reasoning-g3-division-signals",
+    grade: "초3",
+    section: division,
+    difficulty: "심화상",
+    title: "두 번의 표시로 나누는 수 알아내기",
+    insight:
+      "나누어떨어지는지 두 번만 확인하므로 첫 표시에서 네 수를 둘씩 나누어야 한다. 다음 수를 고르는 시점에 따라 두 갈래를 한 번에 구별할지 따로 구별할지가 달라진다.",
+    cases: signalCases.map(typeset),
+    solve: solveSignals,
+  },
+  {
+    id: "reasoning-g3-torn-log",
+    grade: "초3",
+    section: division,
+    difficulty: "심화상",
+    title: "한 줄이 잘린 몫과 나머지 기록",
+    insight:
+      "잘린 줄의 위치에 따라 나머지가 처음으로 돌아오기까지의 간격이 달라진다. 나누는 수에 맞게 몫이 바뀌는 곳을 앞뒤로 복원해야 한다.",
+    cases: tornCases.map(typeset),
+    solve: solveTorn,
+  },
 ];
 
 export const g3DepthAnchors: Readonly<Record<string, readonly string[]>> = {
@@ -121,4 +147,6 @@ export const g3DepthAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g3-equal-rows": ["e3-2-6-1-c2", "e3-2-6-1-c4"],
   "reasoning-g3-two-pours": ["e3-2-5-3-c1", "e3-2-5-3-c3"],
   "reasoning-g3-one-draw": ["e3-2-5-3-c1", "e3-2-5-3-c2"],
+  "reasoning-g3-division-signals": ["e3-2-2-3-c2"],
+  "reasoning-g3-torn-log": ["e3-2-2-3-c3", "e3-2-2-3-c4"],
 };
