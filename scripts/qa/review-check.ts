@@ -80,6 +80,45 @@ async function inspect() {
           .locator("article .heading small")
           .allTextContents();
         assert.ok(headers.length > 0 && headers.every((t) => t.includes(tier)));
+        const families = () =>
+          page
+            .locator("article")
+            .evaluateAll((els) =>
+              els.map((el) => el.getAttribute("data-family")),
+            );
+        const units = () =>
+          page
+            .locator("article .tag")
+            .evaluateAll(
+              (els) => new Set(els.map((el) => el.textContent?.slice(2))).size,
+            );
+        const available = await families(),
+          distinct = await units();
+        for (const count of [5, 10]) {
+          await page
+            .getByRole("button", { name: count + "문항", exact: true })
+            .click();
+          const first = await families();
+          assert.equal(first.length, Math.min(count, available.length));
+          assert.equal(new Set(first).size, first.length);
+          assert.equal(await units(), Math.min(count, distinct));
+          assert.ok(first.every((id) => available.includes(id)));
+          if (available.length < count)
+            assert.match(
+              await page.locator("#info").innerText(),
+              /비워 두었습니다/,
+            );
+          if (await page.locator("#reroll").isVisible()) {
+            await page.locator("#reroll").click();
+            const second = await families();
+            assert.ok(second.some((id) => !first.includes(id)));
+            assert.equal(new Set(second).size, first.length);
+            assert.equal(await units(), Math.min(count, distinct));
+          }
+        }
+        await page
+          .getByRole("button", { name: "모든 유형", exact: true })
+          .click();
       }
       await page.getByRole("button", { name: "전체", exact: true }).click();
       await page.locator("#coverage summary").click();
@@ -98,6 +137,17 @@ async function inspect() {
       0,
     );
     await page.pdf({ path: root + "/practice.pdf", preferCSSPageSize: true });
+    await page.emulateMedia({ media: "screen" });
+    await page.goto(
+      process.argv[2].split("#")[0] + "#grade=초5&level=심화상&count=10",
+    );
+    await page.reload();
+    await page.locator("#items article").first().waitFor({ timeout: 8000 });
+    assert.equal(await page.locator("#items article").count(), 10);
+    assert.equal(
+      await page.locator("#limits [aria-pressed=true]").innerText(),
+      "10문항",
+    );
     console.log({ total, errors });
     assert.deepEqual(errors, []);
   } finally {

@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync, renameSync } from "node:fs";
 import { resolve } from "node:path";
 import katex from "katex";
+import { chooseReasoningSet } from "@/components/exam-practice/reasoningSelection";
 import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
 import {
   reasoningAuthors,
@@ -18,7 +19,7 @@ const read = (path: string) => readFileSync(path, "utf8");
 function coreTerms() {
   const terms: Record<
     string,
-    { grade: string; section: string; term: string }
+    { grade: string; chapter: string; section: string; term: string }
   > = {};
   for (const code of ["e3", "e4", "e5", "e6", "m1", "m2", "m3"]) {
     const turns: Turn[] = JSON.parse(
@@ -35,6 +36,7 @@ function coreTerms() {
           throw Error(`교재 차시 점검 ${id}`);
         terms[id] = {
           grade: turn.grade,
+          chapter: entry.section.split("::")[1],
           section: entry.section.split("::")[2],
           term: entry.term,
         };
@@ -64,6 +66,7 @@ async function build() {
     throw Error("검토본을 저장할 HTML 경로를 지정하세요.");
   const terms = coreTerms(),
     rows = [];
+  checkMath(terms);
   const seen = new Set<string>();
   const csv = [
     [
@@ -161,7 +164,44 @@ async function build() {
       ") format('woff2')",
   );
   if (css.includes("url(fonts/")) throw Error("외부 글꼴 의존");
-  const data = JSON.stringify({ terms, rows }).replaceAll("<", "\\u003c");
+  // The offline page follows the workroom's selection order, even when
+  // reviewed on a computer with no application server or internet access.
+  const sets: Record<string, string[][]> = {};
+  for (const grade of new Set(rows.map((f) => f.grade))) {
+    const all = rows.filter((f) => f.grade === grade);
+    for (const level of ["전체", "심화중", "심화상"]) {
+      const eligible = all.filter(
+        (f) => level === "전체" || level === f.difficulty,
+      );
+      for (const concept of new Set(["", ...eligible.flatMap((f) => f.ids)])) {
+        const group = eligible
+          .filter((f) => !concept || f.ids.includes(concept))
+          .map((f) => ({
+            id: f.id,
+            concepts: f.ids.map((id) => ({ id, ...terms[id] })),
+            unitSections: [f.section],
+            difficulties: [f.difficulty],
+          }));
+        for (const cap of [5, 10]) {
+          if (group.length <= cap) continue;
+          const key = [grade, level, concept, cap].join("|");
+          const rounds: string[][] = [];
+          for (let i = 0; i < group.length; i++) {
+            const chosen = chooseReasoningSet(group, cap, rounds.at(-1), i);
+            if (
+              chosen.size !== cap ||
+              (rounds.length > 0 &&
+                rounds.at(-1)!.every((id) => chosen.has(id)))
+            )
+              continue;
+            rounds.push([...chosen]);
+          }
+          sets[key] = rounds;
+        }
+      }
+    }
+  }
+  const data = JSON.stringify({ terms, rows, sets }).replaceAll("<", "\\u003c");
   const html = read("scripts/qa/reasoning-review.html")
     .replace("/*fonts*/", () => css)
     .replace("/*katex*/", () => read(root + "dist/katex.min.js"))
@@ -178,7 +218,15 @@ async function build() {
     "\ufeff" +
       csv
         .map((line) =>
-          line.map((s) => '"' + s.replaceAll('"', '""') + '"').join(","),
+          line
+            .map(
+              (s) =>
+                '"' +
+                (/^\s*[=+@-]/.test(s) ? "'" : "") +
+                s.replaceAll('"', '""') +
+                '"',
+            )
+            .join(","),
         )
         .join("\r\n"),
   );

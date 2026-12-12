@@ -4,7 +4,10 @@ import type { ExamStudyFamilySummary } from "@/contracts/examStudy.contract";
  * concept and difficulty. Never borrow from a wider filter to hit a target.
  * Use all lessons once before a second method in any of them. */
 export function chooseReasoningSet(
-  rows: readonly ExamStudyFamilySummary[],
+  rows: readonly Pick<
+    ExamStudyFamilySummary,
+    "id" | "unitSections" | "concepts" | "difficulties"
+  >[],
   count: number,
   previous: readonly string[] = [],
   offset = 0,
