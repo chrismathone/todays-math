@@ -37,6 +37,14 @@ function frac(a: number, b: number) {
 }
 
 const terms: Record<string, string> = {
+  "m1-03-08-c2": "어떤 수에 대한 문제",
+  "m1-03-08-c5": "십의 자리 $a$, 일의 자리 $b$인 두 자리 수와 자리를 바꾼 수",
+  "m1-05-06-c6": "삼각형의 세 변의 길이 사이의 관계",
+  "m1-05-06-c7": "삼각형의 작도",
+  "m1-03-03-c5": "괄호 풀기",
+  "m1-03-03-c6": "일차식의 덧셈과 뺄셈",
+  "m1-06-02-c1": "삼각형의 세 내각의 크기의 합",
+  "m1-06-02-c3": "삼각형의 외각의 크기",
   "m1-04-05-c3": "반비례의 성질",
   "m1-04-05-c7": "정비례와 반비례의 구별",
   "m1-02-04-c1": "두 수의 곱셈",
@@ -523,5 +531,337 @@ describe("두 몫 사이의 정수", () => {
     expect(() => f.solve(change(page, [2, 3, 4, 6, 21]))).toThrow();
     expect(f.solve(change(page, [6, 3, 12, 3, 6]))).toBe("$-2$, $-1$");
     expect(f.solve(change(page, [2, 5, 3, 5, 5]))).toBe("$-\\frac{1}{5}$");
+  });
+});
+
+describe("두 가지 괄호 오류", () => {
+  const f = family("brackets");
+  const linear = (a: number, b: number) =>
+    (a === 0 ? "" : a === 1 ? "x" : a === -1 ? "-x" : `${a}x`) +
+    (a === 0 || b !== 0 ? `${a !== 0 && b > 0 ? "+" : ""}${b}` : "");
+  // Search independently for x-coefficients and constants which
+  // simultaneously reproduce both recorded expressions in one order.
+  function options(base: number, lost: number, reversed: number) {
+    const results = [];
+    for (let p = -40; p <= 40; p++)
+      for (let q = -40; q <= 40; q++)
+        if (base - p - q === lost && base - (q - p) === reversed)
+          results.push([p, q, base - (p - q)]);
+    expect(results).toHaveLength(1);
+    return results[0];
+  }
+  it("각 계수와 상수항을 독립적으로 전수 대조하고 결과 종류를 바꾸면 반대 배정만 남는다", () => {
+    const profiles = new Set<string>();
+    for (const { content, parameters, answer } of f.cases) {
+      const [a, b, c, d, e, h, g, j, m, n] = integers(content);
+      expect([a, b, a, b]).toEqual([c, d, e, h]);
+      const kind = content.includes("결과는 상수") ? "상수" : "일차식";
+      expect(parameters).toEqual({
+        base: [a, b],
+        records: [
+          [g, j],
+          [m, n],
+        ],
+        kind,
+      });
+      const records = [
+        [g, j],
+        [m, n],
+      ];
+      profiles.add(JSON.stringify([a, b, records.slice().sort()]));
+      const outputs = new Map<string, string>();
+      for (const i of [0, 1]) {
+        const [x, y] = records[i],
+          [z, w] = records[1 - i];
+        const [p, q, r] = options(a, x, z),
+          [u, v, t] = options(b, y, w);
+        expect(p * q).not.toBe(0);
+        outputs.set(
+          r === 0 ? "상수" : "일차식",
+          `$p=${linear(p, u)}$, $q=${linear(q, v)}$, 바른 결과 $${linear(r, t)}$`,
+        );
+      }
+      expect(outputs.size).toBe(2);
+      expect(outputs.get(kind)).toBe(answer);
+      const alt = kind === "상수" ? "일차식" : "상수";
+      expect(f.solve(content.replace(`결과는 ${kind}`, `결과는 ${alt}`))).toBe(
+        outputs.get(alt),
+      );
+      expect(
+        f.solve(
+          content.replace(/(\$-?\d+x[+-]\d+\$), (\$-?\d+x[+-]\d+\$)/, "$2, $1"),
+        ),
+      ).toBe(answer);
+      // Each missing expression can be changed while preserving the
+      // stated degree. Keep the page's explicit +/- separators intact.
+      for (const target of [b, j, n].keys()) {
+        const altered = [b, j, n].map(
+          (x, i) => x + (target === i ? 2 * Math.sign(x) : 0),
+        );
+        const [newB, newJ, newN] = altered;
+        const page = content
+          .replaceAll(linear(a, b), linear(a, newB))
+          .replace(`$${linear(g, j)}$`, `$${linear(g, newJ)}$`)
+          .replace(`$${linear(m, n)}$`, `$${linear(m, newN)}$`);
+        expect(f.solve(page)).not.toBe(answer);
+      }
+    }
+    expect(profiles.size).toBe(f.cases.length);
+  });
+  it("반정수 계수도 풀고 두 배정이 모두 남거나 어느 쪽도 맞지 않는 지면은 거부한다", () => {
+    const page = f.cases[0].content;
+    expect(f.solve(page.replace("$2x+5$", "$x+5$"))).toBe(
+      "$p=\\frac{5}{2}x-6$, $q=-\\frac{1}{2}x+5$, 바른 결과 $15$",
+    );
+    expect(() => f.solve(page.replace("$6x-7$", "$7x-7$"))).toThrow();
+    expect(() =>
+      f.solve(
+        page
+          .replace("$6x-7$", "$7x-7$")
+          .replace("결과는 상수", "결과는 일차식"),
+      ),
+    ).toThrow();
+    expect(() => f.solve(page.replace("(3x+4)", "(4x+4)"))).toThrow();
+  });
+});
+
+describe("각 꼭짓점에서 고른 내각과 외각", () => {
+  const f = family("turns");
+  function candidates(k: number, sum: number, a: number, b: number) {
+    const result: string[] = [];
+    const choices = k === 1 ? ["A", "B", "C"] : ["BC", "AC", "AB"];
+    for (const choice of choices) {
+      for (let u = 1; u < 179; u++)
+        for (let v = 1; u + v < 180; v++) {
+          if (u * b !== v * a) continue;
+          const inside = [u, v, 180 - u - v];
+          const take = inside.map((t, i) =>
+            choice.includes("ABC"[i]) ? 180 - t : t,
+          );
+          if (take.reduce((p, q) => p + q, 0) !== sum) continue;
+          const points = [...choice].map((c) => `\\mathrm{${c}}`).join(",");
+          result.push(
+            `$${points}$에서 외각, $(${inside.join("^\\circ,")}^\\circ)$`,
+          );
+        }
+    }
+    return result.join(" / ");
+  }
+  it("양의 정수인 세 내각을 전수 대조하고 외각 개수·비·합의 조건이 각각 필요함을 보인다", () => {
+    const profiles = new Set<string>();
+    for (const { content, parameters, answer } of f.cases) {
+      const [count, sum, a, b] = integers(content);
+      expect(parameters).toEqual({ count, sum, ratio: [a, b] });
+      expect(candidates(count, sum, a, b)).toBe(answer);
+      profiles.add([count, sum, Math.min(a, b), Math.max(a, b)].join());
+      for (const changed of [
+        [3 - count, sum, a, b],
+        [count, 252, a, b],
+        [count, sum, 1, 1],
+        [count, sum, b, a],
+      ])
+        expect(f.solve(change(content, changed))).not.toBe(answer);
+    }
+    expect(profiles.size).toBe(f.cases.length);
+  });
+  it("내각이 정확히 영인 경우와 음수인 경우를 제외하되 각이 분수인 삼각형은 남긴다", () => {
+    const page = f.cases[0].content;
+    for (const [count, sum] of [
+      [1, 240],
+      [1, 238],
+      [2, 300],
+      [2, 302],
+    ]) {
+      const result = f.solve(change(page, [count, sum, 1, 2]));
+      expect(result.split(" / ")).toHaveLength(2);
+      expect(result).not.toMatch(/\(0\^|,0\^|-\d/);
+    }
+    expect(f.solve(change(page, [1, 242, 1, 2])).split(" / ")).toHaveLength(3);
+    expect(f.solve(change(page, [1, 242, 1, 2]))).toContain("\\frac{59}{2}");
+    for (const numbers of [
+      [1, 360, 1, 2],
+      [2, 180, 1, 2],
+      [2, 540, 1, 2],
+    ])
+      expect(() => f.solve(change(page, numbers))).toThrow();
+  });
+});
+
+describe("두 자리 수를 뒤집은 뒤의 합", () => {
+  const f = family("digit-swap");
+  // Start from an ordered pair of digits. The required sum of all
+  // unmodified numbers fixes the start of the interval.
+  function byDigits(n: number, sum: number) {
+    const allowed: number[][] = [],
+      collision: number[][] = [],
+      oneDigit: number[][] = [];
+    for (let tens = 1; tens <= 9; tens++)
+      for (let units = 0; units <= 9; units++) {
+        const before = 10 * tens + units,
+          after = 10 * units + tens;
+        const x = (((sum - after + before) * 2) / n - (n - 1)) / 2;
+        if (
+          !Number.isInteger(x) ||
+          x < 10 ||
+          x + n > 100 ||
+          before < x ||
+          before >= x + n
+        )
+          continue;
+        if (after < 10) oneDigit.push([x, before]);
+        else if (after !== before && after >= x && after < x + n)
+          collision.push([x, before]);
+        else allowed.push([x, before]);
+      }
+    allowed.sort(([a, b], [c, d]) => a - c || b - d);
+    return { allowed, collision, oneDigit };
+  }
+  it("두 자리의 모든 숫자를 대조하고 중복·한 자리·개수·합의 조건을 독립적으로 검사한다", () => {
+    const shapes = new Set<string>();
+    for (const { content, parameters, answer, branch, steps } of f.cases) {
+      const [n, sum] = integers(content);
+      expect(parameters).toEqual({ n, sum });
+      const { allowed, collision, oneDigit } = byDigits(n, sum);
+      expect(pairs(allowed)).toBe(answer);
+      expect(collision.length).toBeGreaterThan(0);
+      expect(oneDigit.length).toBeGreaterThan(0);
+      for (const [, v] of [...collision, ...oneDigit])
+        expect(steps.join("\n")).toContain(`$${v}$`);
+      const offsets = [allowed, collision, oneDigit].map((list) =>
+        list.map(([s, p]) => p - s),
+      );
+      shapes.add(JSON.stringify([n, ...offsets]));
+      expect(branch).toBe(
+        allowed.length === 1
+          ? "겹침과 한 자리 수를 제외하면 한 쌍"
+          : new Set(allowed.map((r) => r[0])).size === 1
+            ? "같은 범위에서 바꿀 수가 여러 개"
+            : "처음 범위가 여러 개",
+      );
+      for (const options of [
+        Array.from({ length: 30 }, (_, i) => [i + 2, sum]),
+        Array.from({ length: 160 }, (_, i) => [n, sum - i - 1]),
+      ]) {
+        const alternative = options.find(([k, s]) => {
+          const other = byDigits(k, s).allowed;
+          return other.length && pairs(other) !== answer;
+        });
+        expect(alternative).toBeDefined();
+        const [k, s] = alternative!;
+        expect(f.solve(change(content, [k, s]))).toBe(
+          pairs(byDigits(k, s).allowed),
+        );
+      }
+    }
+    expect(shapes.size).toBe(f.cases.length);
+  });
+  it("처음 수가 십 또는 마지막 수가 구십구인 범위와 불가능한 합을 별도로 다룬다", () => {
+    const page = f.cases[0].content;
+    for (const k of [3, 5, 8, 10])
+      for (const start of [10, 100 - k]) {
+        const selected = start === 10 ? 12 : 98;
+        const target =
+          (k * (2 * start + k - 1)) / 2 + (selected === 12 ? 9 : -9);
+        const expected = byDigits(k, target).allowed;
+        expect(expected).toContainEqual([start, selected]);
+        expect(f.solve(change(page, [k, target]))).toBe(pairs(expected));
+      }
+    expect(() => f.solve(change(page, [12, 102]))).toThrow();
+    expect(() => f.solve(change(page, [100, 990]))).toThrow();
+  });
+});
+
+describe("절단한 두 조각을 쓰는 삼각형 작도", () => {
+  const f = family("construction");
+  // Match radius differences and sums directly at the two circles.
+  // Use both pieces as labels while searching, then forget their order.
+  function layouts([a, b, c, d, length]: number[], admitTouch = false) {
+    const out: { gap: number; x: number; y: number; together: boolean }[] = [];
+    const triangle = (u: number, v: number, w: number) =>
+      admitTouch
+        ? Math.abs(u - v) <= w && w <= u + v
+        : Math.abs(u - v) < w && w < u + v;
+    for (let x = 1; x < length; x++) {
+      const y = length - x;
+      for (let mask = 1; mask < 16; mask++) {
+        const left = [x],
+          right: number[] = [];
+        [a, b, c, d].forEach((t, i) =>
+          (mask & (1 << i) ? left : right).push(t),
+        );
+        const together = left.length === 2;
+        (together ? left : right).push(y);
+        if (left.length !== 3 || right.length !== 3) continue;
+        if (
+          !triangle(left[0], left[1], left[2]) ||
+          !triangle(right[0], right[1], right[2])
+        )
+          continue;
+        const gap = Math.abs(
+          left[0] + left[1] + left[2] - right[0] - right[1] - right[2],
+        );
+        out.push({ gap, x: Math.min(x, y), y: Math.max(x, y), together });
+      }
+    }
+    const min = Math.min(...out.map((r) => r.gap));
+    const best = out.filter((r) => r.gap === min);
+    const cuts = [...new Set(best.map((r) => r.x))].sort((x, y) => x - y);
+    const text = `최소 차 $${min}\\,\\mathrm{cm}$, 두 조각의 길이 ${pairs(cuts.map((x) => [x, length - x]))}`;
+    return { min, best, cuts, text, out };
+  }
+  it("모든 절단과 배치에서 두 원의 교점을 확인하며 접점이나 반 단위 절단을 허용하면 더 작은 차가 나온다", () => {
+    const shapes = new Set<string>();
+    for (const { content, parameters, answer, branch } of f.cases) {
+      const v = integers(content);
+      expect(parameters).toEqual({ sticks: v.slice(0, 4), length: v[4] });
+      const { min, best, cuts, text, out } = layouts(v);
+      expect(text).toBe(answer);
+      expect(layouts(v, true).min).toBeLessThan(min);
+      expect(layouts(v.map((n) => 2 * n)).min).toBeLessThan(2 * min);
+      expect(out.some((r) => r.gap > min)).toBe(true);
+      const together = best.some((t) => t.together),
+        separate = best.some((t) => !t.together);
+      expect(branch).toBe(
+        together
+          ? separate
+            ? "두 조각을 모아도 나누어도 가능"
+            : "두 조각을 같은 삼각형에 써야 함"
+          : "두 조각을 서로 다른 삼각형에 써야 함",
+      );
+      shapes.add(
+        [min, ...cuts, v[4], Number(together), Number(separate)].join(),
+      );
+      const permuted = [...v.slice(0, 4).reverse(), v[4]];
+      expect(f.solve(change(content, permuted))).toBe(text);
+      for (const i of v.keys()) {
+        let found = false;
+        for (let value = 2; value <= 24; value++) {
+          if (v.includes(value)) continue;
+          const altered = v.slice();
+          altered[i] = value;
+          const alt = layouts(altered);
+          if (!alt.cuts.length || alt.text === answer) continue;
+          expect(f.solve(change(content, altered))).toBe(alt.text);
+          found = true;
+          break;
+        }
+        expect(found).toBe(true);
+      }
+    }
+    expect(shapes.size).toBe(f.cases.length);
+  });
+  it("둘레가 같아지는 절단, 합이 홀수인 경우, 두 원이 접하기만 하는 경우를 구별한다", () => {
+    const page = f.cases[0].content;
+    for (const v of [
+      [4, 5, 6, 7, 14],
+      [2, 5, 7, 8, 19],
+      [4, 6, 7, 8, 15],
+    ]) {
+      const { min, text } = layouts(v);
+      expect(min).toBeLessThanOrEqual(1);
+      expect(f.solve(change(page, v))).toBe(text);
+    }
+    expect(() => f.solve(change(page, [1, 2, 3, 5, 2]))).toThrow();
+    expect(() => f.solve(change(page, [4, 5, 6, 7, 1]))).toThrow();
   });
 });
