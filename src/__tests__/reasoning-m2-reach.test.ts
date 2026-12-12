@@ -18,6 +18,12 @@ const terms: Record<string, string> = {
   "m2-02-04-c2": "연속하는 수 놓기",
   "m2-02-04-c3": "평균",
   "m2-02-04-c5": "판매 가격과 이익",
+  "m2-02-07-c1": "소금물의 농도",
+  "m2-02-07-c4": "소금을 더 넣을 때",
+  "m2-02-07-c5": "두 소금물을 섞을 때",
+  "m2-03-09-c3": "비율에 관한 문제",
+  "m2-03-09-c2": "두 소금물을 섞는 문제",
+  "m2-03-09-c5": "합금에 관한 문제",
 };
 const shape = (text: string) =>
   text.replace(/\s/g, "").replace(/\d+(?:\.\d+)?/g, "#");
@@ -88,7 +94,7 @@ describe("중2 부등식과 연립방정식의 서술형", () => {
     expect(new Set(Object.values(m2ReachAnchors).flat())).toEqual(
       new Set(Object.keys(terms)),
     );
-    for (const lesson of ["m2-02-01", "m2-02-04"]) {
+    for (const lesson of ["m2-02-01", "m2-02-04", "m2-02-07", "m2-03-09"]) {
       const matching = m2ReachFamilies.filter((f) =>
         m2ReachAnchors[f.id].every((id) => id.startsWith(lesson + "-c")),
       );
@@ -485,6 +491,329 @@ describe("평균과 판매 가격", () => {
     const row = f.cases[4];
     expect(f.solve(row.content.replace("가장 비싸게", "가장 싸게"))).toBe(
       "$2$개 또는 $3$개",
+    );
+  });
+});
+
+describe("소금물의 농도와 두 가지 순서", () => {
+  it("매번 두 그릇에서 실제로 덜고 다시 합쳐 전체 소금을 확인하고 비교의 등호를 바꿔 본다", () => {
+    const f = get("exchange");
+    for (const { content, parameters, answer } of f.cases) {
+      const [rate, mass, a, b, unit, target] = numbers(content);
+      const source = content.includes("같은 양의 물")
+        ? "희석"
+        : content.includes("나에는 물")
+          ? "용해"
+          : "그대로";
+      const [right, amount] = source === "용해" ? [b, a] : [a, b];
+      const metric = content.includes("나눈") ? "비" : "차";
+      const rule = content.match(/이상|미만|이하|초과/)![0] as
+        "이상" | "미만" | "이하" | "초과";
+      expect(parameters).toEqual({
+        source,
+        rate,
+        mass,
+        right,
+        amount,
+        metric,
+        target,
+        rule,
+      });
+      const m = source === "희석" ? mass * 2 : mass,
+        n = source === "용해" ? amount + right : amount;
+      const first = (mass * rate) / 100,
+        second = source === "용해" ? right : (right * amount) / 100;
+      const expected: number[] = [],
+        signs = new Set<number>();
+      let boundary = false;
+      for (let size = unit; size <= Math.min(m, n); size += unit) {
+        const takenA = (first * size) / m,
+          takenB = (second * size) / n;
+        const left = first - takenA + takenB,
+          last = second - takenB + takenA;
+        expect(left + last).toBeCloseTo(first + second, 10);
+        const u = (left * 100) / m,
+          v = (last * 100) / n;
+        expect(Math.min(u, v)).toBeGreaterThan(0);
+        const value =
+          metric === "차" ? Math.abs(u - v) : Math.max(u, v) / Math.min(u, v);
+        if (value === target) boundary = true;
+        const fits = {
+          이상: value >= target,
+          초과: value > target,
+          미만: value < target,
+          이하: value <= target,
+        };
+        if (fits[rule]) expected.push(size);
+        signs.add(Math.sign(u - v));
+      }
+      expect(expected).toEqual(numbers(answer));
+      expect(signs.has(1) && signs.has(-1) && boundary).toBe(true);
+      const reverse = {
+        이상: "초과",
+        초과: "이상",
+        이하: "미만",
+        미만: "이하",
+      };
+      expect(f.solve(content.replace(rule, reverse[rule]))).not.toBe(answer);
+      expect(() => f.solve(content.replace("서로 바꾸어", "한쪽만"))).toThrow();
+    }
+    const page = f.cases[0].content;
+    expect(numbers(f.solve(page.replace("6\\%", "8\\%")))).toEqual([
+      50, 100, 400,
+    ]);
+  });
+
+  it("남기고 난 뒤 소금과 전체 질량을 따로 추적하고 양쪽의 탈락 후보가 반대 순서에서는 통과함을 보인다", () => {
+    const f = get("order");
+    for (const { content, parameters, answer } of f.cases) {
+      const [start, amount, remain, , range] = content.split(". ");
+      const [p, m] = numbers(start),
+        [value] = numbers(amount),
+        [, r] = numbers(remain),
+        [l, h] = numbers(range);
+      const [left, right] = [...range.matchAll(/\\le |</g)].map(
+        (m) => m[0] !== "<",
+      );
+      const water = amount.includes("무거운")
+        ? ["추가", value]
+        : amount.includes("배인")
+          ? ["배수", value]
+          : ["같음"];
+      expect(parameters).toEqual({ p, m, water, r, l, h, left, right });
+      const test = (x: number) => {
+        const w =
+          water[0] === "같음" ? x : water[0] === "추가" ? x + value : x * value;
+        const orders = [true, false].map((saltFirst) => {
+          let total = m + (saltFirst ? x : w);
+          let salt = (m * p) / 100 + (saltFirst ? x : 0);
+          total /= r;
+          salt /= r;
+          total += saltFirst ? w : x;
+          salt += saltFirst ? 0 : x;
+          return Math.round(salt * 100 * r) / Math.round(total * r);
+        });
+        const meets = orders.map(
+          (y) => (y > l || (left && y === l)) && (y < h || (right && y === h)),
+        );
+        return { orders, meets };
+      };
+      const expected = [];
+      for (let x = 1; x <= 2 * m; x++) {
+        const { orders, meets } = test(x);
+        if (orders[0] >= orders[1])
+          throw Error(`두 순서의 농도가 뒤집힘 x = ${x}`);
+        if (meets.every(Boolean)) expected.push(x);
+      }
+      expect(numbers(answer)).toEqual(expected);
+      const first = expected[0],
+        last = expected.at(-1)!;
+      expect(test(first - 1).meets).toEqual([false, true]);
+      expect(test(last + 1).meets).toEqual([true, false]);
+      expect(test(first - Number(!left)).orders[0]).toBe(l);
+      expect(test(last + Number(!right)).orders[1]).toBe(h);
+      expect(
+        f.solve(
+          content.replace(left ? "\\le y" : "<y", left ? "<y" : "\\le y"),
+        ),
+      ).not.toBe(answer);
+      expect(
+        f.solve(
+          content.replace(right ? "y\\le " : "y<", right ? "y<" : "y\\le "),
+        ),
+      ).not.toBe(answer);
+      expect(() => f.solve(content.replace(`{1}{${r}}`, "{1}{0}"))).toThrow();
+      expect(() =>
+        f.solve(content.replace("어느 쪽을 먼저 넣어도 ", "")),
+      ).toThrow();
+    }
+  });
+});
+
+describe("두 제품과 다시 섞은 원액", () => {
+  it("두 금속의 실제 무게를 다시 배분하고 각 제품 기록을 하나씩 뺐을 때의 반례를 만든다", () => {
+    const f = get("alloys");
+    for (const { content, answer, parameters } of f.cases) {
+      const [intro, division, , one, two] = content.split(". ");
+      const [m, n] = numbers(intro),
+        [e, h, g, j] = numbers(division);
+      const a = (m * e) / h,
+        b = (n * g) / j,
+        c = m - a,
+        d = n - b;
+      function report(line: string) {
+        return [
+          line.includes("비는")
+            ? "비"
+            : line.includes("그램") || line.includes("mathrm")
+              ? "무게"
+              : line.includes("아연")
+                ? "아연"
+                : "구리",
+          ...numbers(line),
+        ];
+      }
+      expect(parameters).toEqual({
+        m,
+        n,
+        e,
+        f: h,
+        g,
+        h: j,
+        one: report(one),
+        two: report(two),
+      });
+      const [p, q] = numbers(answer);
+      const agrees = (
+        line: string,
+        x: number,
+        y: number,
+        u: number,
+        v: number,
+      ) => {
+        const copper = x * u + y * v,
+          zinc = x * (100 - u) + y * (100 - v);
+        const [first, second] = numbers(line);
+        if (line.includes("비는")) return copper * second === zinc * first;
+        if (line.includes("든 구리")) return copper === first * 100;
+        return (line.includes("구리") ? copper : zinc) === first * (x + y);
+      };
+      expect(a * d - b * c).not.toBe(0);
+      const matches = [];
+      for (let u = 1; u < 100; u++)
+        for (let v = 1; v < 100; v++)
+          if (agrees(one, a, b, u, v) && agrees(two, c, d, u, v))
+            matches.push([u, v]);
+      expect(matches).toEqual([[p, q]]);
+      // Alter the initial percentages by a small opposite pair. The
+      // retained record stays exact; the omitted one changes.
+      for (const [i, j, k, l] of [
+        [a, b, c, d],
+        [c, d, a, b],
+      ]) {
+        const u = 100 * p + j,
+          v = 100 * q - i;
+        expect(u < 10000 && v > 0).toBe(true);
+        expect(i * u + j * v).toBe(100 * (i * p + j * q));
+        expect(k * u + l * v).not.toBe(100 * (k * p + l * q));
+      }
+      expect(() =>
+        f.solve(content.replace(`{${e}}{${h}}`, `{${g}}{${j}}`)),
+      ).toThrow();
+      expect(() =>
+        f.solve(content.replace(`{${g}}{${j}}`, `{${g}}{0}`)),
+      ).toThrow();
+    }
+    const problem = f.cases[0].content;
+    expect(f.solve(problem.replace("50\\%", "55\\%"))).toBe(
+      "가 $90\\%$, 나 $\\frac{75}{2}\\%$",
+    );
+  });
+
+  it("처음 병 수, 남긴 비율, 더 넣은 병과 마지막 두 기록을 독립적으로 검사하고 각 단서의 반례를 찾는다", () => {
+    const f = get("bottles");
+    let fractionalRefill = false;
+    for (const { content, parameters, answer } of f.cases) {
+      const [intro, kept, , law, report] = content.split(". ");
+      const [p, m, q, n] = numbers(intro),
+        [a, b] = numbers(kept);
+      const rule = law.includes("절반")
+        ? "절반"
+        : law.includes("두 병")
+          ? "합"
+          : law.includes("다른")
+            ? "다른"
+            : "같은";
+      const mode = report.includes("소금물에 든")
+        ? "전체 미상"
+        : report.includes("농도")
+          ? "농도"
+          : "소금";
+      const [s, t] = numbers(report);
+      expect(parameters).toEqual({
+        p,
+        m,
+        q,
+        n,
+        a,
+        b,
+        rule,
+        report: [mode, s, t],
+      });
+      const finalMass = mode === "전체 미상" ? (100 * s) / t : s;
+      const finalSalt =
+        mode === "전체 미상" ? s : mode === "소금" ? t : (s * t) / 100;
+      const finalRate = (100 * finalSalt) / finalMass;
+      const matches: string[] = [];
+      const relax = new Set<string>();
+      // Witness search only. The actual tests of uniqueness also have
+      // an exhaustive finite bound from the retained mass in solve.
+      for (const kind of ["가", "나"]) {
+        const size = kind === "가" ? m : n;
+        const rate = kind === "가" ? p : q;
+        for (let x = 1; x < 60; x++)
+          for (let y = 1; y < 60; y++) {
+            const chosen = kind === "가" ? x : y;
+            const count =
+              rule === "절반"
+                ? chosen / 2
+                : rule === "합"
+                  ? x + y - 2
+                  : rule === "다른"
+                    ? x + y - chosen
+                    : chosen;
+            const mixed = m * x + n * y;
+            const salt100 = m * x * p + n * y * q;
+            const remaining = finalMass * b - mixed * a;
+            const saltGap = finalSalt * 100 * b - salt100 * a;
+            if (
+              remaining > 0 &&
+              remaining % (b * size) === 0 &&
+              remaining * rate === saltGap &&
+              remaining !== b * size * count
+            )
+              relax.add("추가 규칙");
+            if (count <= 0) continue;
+            const added = count * size;
+            const wet = mixed * a + added * b,
+              dry = salt100 * a + added * b * rate;
+            const W = wet === finalMass * b,
+              D = dry === 100 * finalSalt * b,
+              R = dry === finalRate * wet;
+            if (!Number.isInteger(count)) {
+              if (W && D) fractionalRefill = true;
+              continue;
+            }
+            const left = finalMass - added;
+            if (
+              left > 0 &&
+              left < mixed &&
+              left * b !== mixed * a &&
+              left * salt100 === mixed * (100 * finalSalt - added * rate)
+            )
+              relax.add("남긴 비율");
+            const [first, second] =
+              mode === "소금" ? [W, D] : mode === "농도" ? [W, R] : [D, R];
+            if (first && !second) relax.add("뒤 기록");
+            if (!first && second) relax.add("앞 기록");
+            if (first && second)
+              matches.push(
+                `처음 가 $${x}$병과 나 $${y}$병, 추가 ${kind} $${count}$병`,
+              );
+          }
+      }
+      expect(matches.join(" 또는 ")).toBe(answer);
+      expect(relax, content).toEqual(
+        new Set(["추가 규칙", "남긴 비율", "뒤 기록", "앞 기록"]),
+      );
+      expect(() =>
+        f.solve(content.replace(`{${a}}{${b}}`, `{${b}}{${b}}`)),
+      ).toThrow();
+    }
+    expect(fractionalRefill).toBe(true);
+    const problem = f.cases[0].content;
+    expect(f.solve(problem.replace("600\\,", "400\\,"))).not.toBe(
+      f.cases[0].answer,
     );
   });
 });
