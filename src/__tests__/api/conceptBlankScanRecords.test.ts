@@ -133,6 +133,36 @@ async function publishSubmission(id: string) {
   });
 }
 
+it("반 선택에서 비활성·종강을 제외하고 예정일이 남은 운영 반을 보여 준다", async () => {
+  const world = await scanWorld(local);
+  const closed = await addClass(world, "합성 종강", world.userA);
+  const disabled = await addClass(world, "합성 비활성", world.userA);
+  const scheduled = await addClass(world, "합성 예정", world.userA);
+  await local.db.query(
+    `UPDATE "class" SET active=id<>$2::uuid,
+       closed_at=CASE WHEN id=$1::uuid THEN now()-interval '1 day' WHEN id=$3::uuid THEN now()+interval '1 day' END
+     WHERE id IN ($1::uuid,$2::uuid,$3::uuid)`,
+    [closed, disabled, scheduled],
+  );
+  const { items } = await scanRecordChoices(
+    world.teacher,
+    pick("class"),
+    local.db,
+  );
+  expect(items.map((c) => c.id).sort()).toEqual(
+    [world.classA, scheduled].sort(),
+  );
+  const id = await insertSubmission(world);
+  await local.db.query('UPDATE "class" SET active=false WHERE id=$1::uuid', [
+    world.classA,
+  ]);
+  const after = await scanRecordChoices(world.teacher, pick("class"), local.db);
+  expect(after.items.map((c) => c.id)).toEqual([scheduled]);
+  await expect(
+    listScanRecords(world.teacher, sheetQuery(world.issued.id), local.db),
+  ).resolves.toMatchObject({ items: [{ submissionId: id }] });
+});
+
 it("uses the current sheet and class fences for lists and all picker kinds", async () => {
   const own = await scanWorld(local),
     other = await scanWorld(local);

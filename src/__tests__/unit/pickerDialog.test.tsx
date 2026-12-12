@@ -2,7 +2,7 @@
  * 공용 고르기 창(`PickerDialog`, D-159) — 시험지 만들기의 «구성 조건»(W4)과 «문항 교체»(W3)를 위해 넓힌 것.
  *
  *   머리 단추 둘(취소 · 적용) · 적용을 끄기 · 바닥 줄 · 내용만큼의 높이 · 밝은 닫기 단추.
- *   넓히지 않은 쓰임(단원 고르기 · 출처 고르기)은 지금과 같아야 한다 — 단추 하나 · 초점 · Esc.
+ *   넓히지 않은 쓰임(단원 고르기)은 지금과 같아야 한다 — 단추 하나 · 초점 · Esc.
  */
 import "@testing-library/jest-dom/vitest";
 import { useRef } from "react";
@@ -108,6 +108,31 @@ describe("PickerDialog", () => {
   it("keeps the first focus on done when the two-button window is not irreversible", () => {
     render(<Opened doneLabel="적용" cancelLabel="취소" />);
     expect(screen.getByRole("button", { name: "적용" })).toHaveFocus();
+  });
+
+  it("keeps the header action independent of apply and Esc", () => {
+    const onClear = vi.fn();
+    const onClose = vi.fn();
+    const onCancel = vi.fn();
+    render(
+      <Opened
+        doneLabel="적용"
+        headerAction={{ label: "모두 취소", onClick: onClear }}
+        onClose={onClose}
+        onCancel={onCancel}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "적용" })).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: "모두 취소" }));
+    expect(onClear).toHaveBeenCalledOnce();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onCancel).not.toHaveBeenCalled();
+    fireEvent(
+      screen.getByRole("dialog"),
+      new Event("cancel", { cancelable: true }),
+    );
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(onClear).toHaveBeenCalledOnce();
   });
 
   it("draws the result of work done inside the window right under its head — warn or done", () => {

@@ -435,6 +435,8 @@ export const dailyReviewResponseSchema = dataResponseSchema(
      *  건너뛰고, 화면은 검수·인쇄 링크를 보여 준다(새로고침해도 중복 출제 없음). */
     todayTests: z.array(
       z.strictObject({
+        /** 반 번호를 요청한 화면은 같은 학생의 여러 수강을 구분한다. */
+        classId: uuidSchema.optional(),
         studentId: uuidSchema,
         /** 검수 줄이 **자동 묶음 밖** 학생(문항 부족 · 시험기간 · 오늘 대상 아님)도 이름으로 그린다(D-133 후속). */
         studentName: z.string(),

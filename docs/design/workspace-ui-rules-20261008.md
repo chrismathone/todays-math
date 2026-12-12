@@ -81,6 +81,8 @@
 
 ### 연산대장과 수학 출처 탐색 — 2026-10-14
 
+2026-12-13 수학 시험지 만들기에서는 출처와 적용한 조건을 한 줄로 보여 준다. [변경](../../src/components/exam-builder/MathExamBuilder.tsx)을 누르면 [출처 고르기](../../src/components/exam-builder/SourcePicker.tsx)에서 출처·교과서·자료 종류를 한 번에 정한다. ‘추가 선택’에는 같은 문항류 제한과 책을 고른 뒤 개별 자료를 좁히는 기능을 둔다. [문제은행](../../src/components/unified/BankSourcePicker.tsx)과 시험지 만들기 모두 교과서 선택 창 상단에 ‘모두 취소’와 ‘적용’을 나란히 둔다. ‘모두 취소’는 창 안에서 선택한 책과 자료 종류만 비운다. ‘적용’으로 반영하고 Esc로 변경을 버린다. 하단에는 조건에 맞는 문항 수만 표시한다.
+
 2026-10-24 수학 시험지 문항 검토에는 [reviewSort](../../src/components/exam-builder/reviewSort.ts)의 난이도 오름·내림, 객관식/주관식 우선, 교육과정 단원순 정렬을 추가했다. [MathExamBuilder](../../src/components/exam-builder/MathExamBuilder.tsx)에서만 활성화하고 공통 검토의 왼쪽 순서표 위에 표시한다. 전체 담은 문항에 적용하며 같은 기준 안의 수동 순서·정답·문항 객체를 보존한다. 단원 순은 서버에서 읽은 `Unit.orderIndex`를 사용한다. 기존 되돌리기와 단계 왕복·저장·출력에 연결하며, 분류 미확인은 뒤에 유지한다. [구현·화면 검증](../planning/tracks/reports/builder-review-sort-codex-20261024/README.md)은 합성 데이터 검증과 운영 확인을 구분한다.
 
 수학의 `시험지 만들기`와 `연산대장`은 왼쪽 메뉴에서 독립적으로 연다. [ArithmeticWorkbench](../../src/components/arithmetic/ArithmeticWorkbench.tsx)는 승인된 A 구조·기존 작업실 시각안을 유지하되, 모든 시험지 제작과 같은 `1 범위 설정 → 2 문항 검토 → 3 양식 구성·출력`으로 진행한다. 학년 선택기의 `기초 연산`에서 기존 스킬군·프리셋과 세부 조건을 연다. 학년별 목록은 초2~중3에서 구현된 수·분수·소수, 문자식·방정식·인수분해, 함수, 확률과 통계, 도형의 직접 연산을 제공한다. 유형 수는 현재 카탈로그와 필터에서 계산하며, 각 학년의 모든 학습 활동을 지원한다고 표시하지 않는다. 초1의 인식·비교·작도 활동을 임의의 공식 연산으로 만들지 않는다.

@@ -7,3 +7,15 @@ export function operationalClassWhere(now = new Date()) {
     OR: [{ closedAt: null }, { closedAt: { gt: now } }],
   } satisfies Prisma.ClassWhereInput;
 }
+
+/** 반을 고르는 목록에서만 사용한다. 권한과 종강일의 OR 조건을 모두 보존한다. */
+export function operationalClassListWhere(
+  scope: Prisma.ClassWhereInput,
+  now = new Date(),
+): Prisma.ClassWhereInput {
+  return { AND: [scope, operationalClassWhere(now)] };
+}
+
+/** 사진 채점은 Prisma 대신 SQL을 쓴다. c.closed_at은 UTC 기준 timestamp다. */
+export const OPERATIONAL_CLASS_SQL =
+  "c.active AND (c.closed_at IS NULL OR c.closed_at > (CURRENT_TIMESTAMP AT TIME ZONE 'UTC'))";

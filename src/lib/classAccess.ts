@@ -171,7 +171,17 @@ export async function accessibleStudentsWhere(
   viewer: ScopeViewer,
   capability: ClassCapability = "student:read",
 ): Promise<Prisma.StudentWhereInput> {
-  const scope = await accessibleClassesWhere(viewer, capability);
+  return studentsInClassScopeWhere(
+    await accessibleClassesWhere(viewer, capability),
+    capability,
+  );
+}
+
+/** 반 권한과 수강 조건은 반드시 같은 수강 행에서 확인한다. */
+export function studentsInClassScopeWhere(
+  scope: Prisma.ClassWhereInput,
+  capability: ClassCapability,
+): Prisma.StudentWhereInput {
   return {
     OR: [
       { eywaBindingId: null, class: scope },

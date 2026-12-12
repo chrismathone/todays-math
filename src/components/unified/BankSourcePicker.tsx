@@ -41,10 +41,14 @@ const inOrder = (picked: string[], order: string[]) =>
 /** 필터 줄 안의 «출처» 칸 — 지금 고른 것 한 줄 + 고르기(⑴). */
 export function BankSourceField({
   text,
+  compactText,
+  actionLabel = "고르기",
   opener,
   onOpen,
 }: {
   text: string;
+  compactText?: string;
+  actionLabel?: "고르기" | "변경";
   opener: RefObject<HTMLButtonElement | null>;
   onOpen: () => void;
 }) {
@@ -55,13 +59,22 @@ export function BankSourceField({
         type="button"
         className={s.sourceButton}
         aria-haspopup="dialog"
-        aria-label={`출처 고르기: ${text}`}
+        aria-label={`출처 ${actionLabel}: ${text}`}
         title={text}
         onClick={onOpen}
       >
         <span className={s.sourceLabel}>출처</span>
-        <span className={s.sourceValue}>{text}</span>
-        <span className={s.sourceAction}>고르기</span>
+        <span className={s.sourceValue}>
+          {compactText && compactText !== text ? (
+            <>
+              <span className={s.fullValue}>{text}</span>
+              <span className={s.compactValue}>{compactText}</span>
+            </>
+          ) : (
+            text
+          )}
+        </span>
+        <span className={s.sourceAction}>{actionLabel}</span>
       </button>
     </div>
   );
@@ -282,6 +295,17 @@ export function BankSourcePicker({
     <PickerDialog
       title="출처 고르기"
       doneLabel="적용"
+      headerAction={
+        textbook
+          ? {
+              label: "모두 취소",
+              onClick: () => {
+                setBooksState([]);
+                setKindsState([]);
+              },
+            }
+          : undefined
+      }
       returnFocus={returnFocus}
       onClose={apply}
       onCancel={onCancel}
@@ -342,16 +366,6 @@ export function BankSourcePicker({
                     / 교과서 {n(counts.textbook.total)}
                   </span>
                 </span>
-                <button
-                  type="button"
-                  className={styles.resetButton}
-                  onClick={() => {
-                    setBooksState([]);
-                    setKindsState([]);
-                  }}
-                >
-                  모두 풀기
-                </button>
               </div>
             ) : null}
           </>

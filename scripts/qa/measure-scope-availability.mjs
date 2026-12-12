@@ -10,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
 
 function memoryGate(stage) {
+  if (process.platform !== "win32") return;
   const free = Number(
     execFileSync(
       "powershell.exe",
@@ -37,10 +38,9 @@ const pointer = path.join(os.tmpdir(), "scope-availability-fixture.json");
 const temp = captureOnly
   ? JSON.parse(await readFile(pointer, "utf8")).temp
   : await mkdtemp(path.join(os.tmpdir(), "scope-availability-"));
-const out = path.join(
-  root,
-  "docs/planning/tracks/reports/scope-availability-20261020",
-);
+const out =
+  process.env.OUT ??
+  path.join(root, "docs/planning/tracks/reports/scope-availability-20261020");
 await mkdir(out, { recursive: true });
 const entry = "virtual:scope-availability";
 const fixture = `
@@ -56,6 +56,8 @@ globalThis.fetch=async(url,init={})=>{
  if(text.includes('exam-conditions'))return Response.json({data:[],meta:{limit:50}});
  if(p.get('view')==='picker-groups')return Response.json({view:'picker-groups',...meta,sources:{total:300,engine:200,school_textbook:100,past_exam:0,other:0}});
  if(p.get('view')==='picker-books')return Response.json({view:'picker-books',...meta,grades:['초3'],kinds:[],books:[]});
+ if(p.get('view')==='picker-book-counts')return Response.json({view:'picker-book-counts',...meta,books:[]});
+ if(p.get('view')==='picker-kind-counts')return Response.json({view:'picker-kind-counts',...meta,kinds:{}});
  if(p.get('view')==='curriculum'){
   const grade=p.get('grade'),book=p.get('sourceGroup')==='school_textbook';
   return Response.json({view:'curriculum',grades:grade?[]:grades,chapters:grade?['평면도형']:[],units:[],...(p.has('availability')?{gradeCounts:Object.fromEntries(grades.map(g=>[g,book&&!['초3','초4','초5','초6'].includes(g)?0:20])),chapterCounts:{평면도형:20}}:{})});
@@ -131,7 +133,9 @@ const { chromium } = await import("@playwright/test");
 memoryGate("Chromium");
 const browser = await chromium.launch({
   executablePath:
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    process.platform === "win32"
+      ? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
+      : undefined,
   headless: true,
   args: [
     "--disable-background-networking",
@@ -148,7 +152,18 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(pathToFileURL(htmlPath).href);
   await page.getByRole("button", { name: "초1", exact: true }).waitFor();
-  await page.getByRole("button", { name: "교과서만", exact: true }).click();
+  const source = page.getByRole("button", { name: /^출처 변경/ });
+  const dialog = page.getByRole("dialog", { name: "출처 고르기" });
+  async function chooseSource(name) {
+    await source.click();
+    await dialog.getByRole("button", { name }).click();
+    await dialog.getByRole("button", { name: "적용" }).click();
+    assert.equal(
+      await source.evaluate((el) => el === document.activeElement),
+      true,
+    );
+  }
+  await chooseSource(/^교과서/);
   const empty = page.getByRole("button", {
     name: "초1 · 출제 가능 문항 없음",
     exact: true,
@@ -165,7 +180,7 @@ try {
     path: path.join(out, "1366-textbooks-grades.png"),
     fullPage: true,
   });
-  await page.getByRole("button", { name: "전체", exact: true }).click();
+  await chooseSource(/^전체/);
   const restored = page.getByRole("button", { name: "초1", exact: true });
   await restored.waitFor();
   assert.equal(await restored.isEnabled(), true);
