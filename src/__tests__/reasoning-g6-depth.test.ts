@@ -11,12 +11,17 @@ import {
   g6DepthFamilies,
 } from "@/lib/examStudy/families/reasoning/g6Depth";
 
-const [festival, packets, shelf, tiles] = g6DepthFamilies;
+const [festival, packets, shelf, tiles, water, cutBlock, halfCircles, ribbon] =
+  g6DepthFamilies;
 const digits = (s: string) => (s.match(/\d+/g) ?? []).map(Number);
 const pairs = (s: string) =>
   Array.from(s.matchAll(/\((\d+), (\d+)\)/g), (m) => [+m[1], +m[2]]);
 const through = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 const terms: Record<string, string> = {
+  "e6-2-1-2-c2": "분모가 다른 (분수)$\\div$(분수)",
+  "e6-2-1-2-c3": "통분하는 까닭",
+  "e6-1-6-2-c4": "직육면체의 부피",
+  "e6-2-5-4-c2": "원의 넓이",
   "e6-2-4-5-c1": "비례배분",
   "e6-2-4-5-c2": "비례배분하는 식",
   "e6-2-4-5-c3": "전체를 몇 몫으로 보기",
@@ -146,11 +151,15 @@ for (const f of g6DepthFamilies) {
           content.replace(/\d+/, "9999999999"),
           content.replace("$", ""),
           content.replace(". ", "이 아닙니다. "),
-          ...content.split(". ").map((_, j) =>
-            content
-              .split(". ")
-              .filter((_, k) => k !== j)
-              .join(". "),
+          ...content.split(". ").flatMap((sentence, j) =>
+            // For circles, omitting the optional integer restriction gives another
+            // valid question. Its extra answers are checked separately below.
+            sentence.startsWith("두 작은 반원의 반지름은")
+              ? []
+              : content
+                  .split(". ")
+                  .filter((_, k) => k !== j)
+                  .join(". "),
           ),
         ])
           expect(() => f.solve(bad), bad).toThrow();
@@ -546,5 +555,517 @@ describe("extreme tile ratio at checkpoints", () => {
     ).toThrow();
     expect(() => tiles.solve(q.replace("연달아", "모두"))).toThrow();
     expect(() => tiles.solve(q.replace("끝에는 파란", "끝에는 흰"))).toThrow();
+  });
+});
+function measurements(text: string) {
+  return Array.from(
+    text.matchAll(/\$(\d+(?:\.\d+)?)\\,\\mathrm\{cm\}(?:\^[23])?\$/g),
+    (m) => Number(m[1]),
+  );
+}
+const volumeText = (n: number) => `$${n}\\,\\mathrm{cm}^3$`;
+
+describe("the volume of water with the same block in two positions", () => {
+  it("checks every interval of water volumes, immersion boundaries and changes to each dimension and direction", () => {
+    const names = ["가장 짧은", "중간 길이의", "가장 긴"];
+    let touching = 0,
+      two = 0;
+    for (const { content, parameters, answer, steps } of water.cases) {
+      const values = measurements(content);
+      const depth = values.pop()!;
+      const sides = values.splice(-3);
+      const base = values.length === 1 ? values[0] : values;
+      const heights = Array.from(
+        content.matchAll(/(가장 짧은|중간 길이의|가장 긴) 모서리/g),
+        (m) => m[1],
+      );
+      const orientation = heights.map((h) => names.indexOf(h));
+      const gap = content.includes("차는");
+      expect(parameters).toEqual({
+        sides,
+        base,
+        heights,
+        reading: gap ? "gap" : "sum",
+        depth,
+      });
+      const expected = measurements(answer);
+      // The water depths are linear between consecutive integer volumes:
+      // all changes of slope are at integer volumes. Look for exact zeros
+      // and sign changes, so noninteger solutions cannot slip past this scan.
+      function survey(dims: number[], floor: number[], axis: number[]) {
+        if (!(dims[0] < dims[1] && dims[1] < dims[2])) return [];
+        const area = floor.reduce((a, b) => a * b);
+        const block = dims.reduce((a, b) => a * b);
+        const thresholds = axis.map((i) => area * dims[i] - block);
+        if (thresholds.some((t) => t <= 0)) return [];
+        if (
+          floor.length === 2 &&
+          axis.some((i) => {
+            const face = dims.filter((_, j) => i !== j);
+            return face[0] > Math.min(...floor) || face[1] > Math.max(...floor);
+          })
+        )
+          return [];
+        const free = axis.map((i) => area - block / dims[i]);
+        const heights = [0, 0],
+          den = [0, 0];
+        const hits: number[] = [];
+        let previous = 0;
+        for (
+          let amount = 0;
+          amount <= (Math.max(...dims) + depth) * area;
+          amount++
+        ) {
+          for (let j = 0; j < 2; j++) {
+            const immersed = amount >= thresholds[j];
+            heights[j] = immersed ? amount + block : amount;
+            den[j] = immersed ? area : free[j];
+          }
+          const x = heights[0] * den[1],
+            y = heights[1] * den[0];
+          const value =
+            (gap ? Math.abs(x - y) : x + y) - depth * den[0] * den[1];
+          if (previous * value < 0) hits.push(amount - 0.5); // witness in this open interval
+          if (value === 0) hits.push(amount);
+          previous = value;
+        }
+        return hits;
+      }
+      expect(survey(sides, values, orientation)).toEqual(expected);
+      if (expected.length === 2) two++;
+      if (gap && expected.length === 1) {
+        const block = sides.reduce((a, b) => a * b);
+        expect(expected[0]).toBe(
+          values.reduce((a, b) => a * b) * sides[orientation[0]] - block,
+        );
+        expect(steps.join(" ")).toContain("한 번만 센다");
+        touching++;
+      }
+      for (const amount of expected) {
+        expect(
+          steps.some(
+            (line) =>
+              line.includes(`=${amount}\\,\\mathrm{cm}^3$`) &&
+              line.includes(`=${depth}\\,\\mathrm{cm}$`),
+          ),
+        ).toBe(true);
+      }
+      const other = [0, 1, 2].find((i) => !orientation.includes(i))!;
+      for (const which of [0, 1]) {
+        expect(
+          survey(
+            sides,
+            values,
+            orientation.map((v, j) => (j === which ? other : v)),
+          ).some((n) => !expected.includes(n)),
+          content,
+        ).toBe(true);
+      }
+      const inputs = [...sides, ...values];
+      for (let i = 0; i < inputs.length; i++) {
+        const limit = i === 3 && values.length === 1 ? 250 : 25;
+        expect(
+          through(limit).some((v) => {
+            if (v === inputs[i]) return false;
+            const changed = inputs.with(i, v);
+            return survey(
+              changed.slice(0, 3),
+              changed.slice(3),
+              orientation,
+            ).some((n) => !expected.includes(n));
+          }),
+          `${i} in ${content}`,
+        ).toBe(true);
+      }
+    }
+    expect(touching).toBeGreaterThan(0);
+    expect(two).toBeGreaterThan(0);
+  });
+  it("keeps both heights, collapses an exact touch and admits a completely submerged sum", () => {
+    const q = water.cases[0].content;
+    const change = (n: number) => q.replace("차는 $1", "차는 $" + n);
+    expect(water.solve(change(2))).toBe(volumeText(576));
+    expect(() => water.solve(change(3))).toThrow();
+    expect(() => water.solve(change(4))).toThrow();
+    expect(water.solve(q.replace("차는 $1", "합은 $30"))).toBe(
+      volumeText(2304),
+    );
+    expect(() => water.solve(q.replace("가장 짧은", "가장 긴"))).toThrow();
+    expect(() => water.solve(q.replace("192", "80"))).toThrow();
+    expect(() =>
+      water.solve(water.cases[3].content.replace("$8\\,", "$5\\,")),
+    ).toThrow();
+  });
+});
+
+describe("cut surfaces, edges and actual thickness partitions", () => {
+  function canSlice(length: number, count: number, rule: string) {
+    // Generate nondecreasing partitions of the total thickness. No closed
+    // form for the minimum or for the parity test is used here.
+    function visit(left: number, parts: number[]): boolean {
+      if (parts.length === count) {
+        return (
+          left === 0 &&
+          (rule !== "half" ||
+            parts.at(-1) === parts.slice(0, -1).reduce((a, b) => a + b))
+        );
+      }
+      const slots = count - parts.length;
+      const first = parts.length
+        ? parts.at(-1)! + Number(rule === "different")
+        : 1;
+      if (first * slots > left) return false;
+      for (let x = slots === 1 ? left : first; x * slots <= left; x++) {
+        if (rule === "odd" && x % 2 === 0) continue;
+        if (visit(left - x, [...parts, x])) return true;
+      }
+      return false;
+    }
+    return visit(length, []);
+  }
+  it("reconstructs complete solids and checks the evidence for every kept and omitted cut constraint", () => {
+    for (const { content, answer, parameters, steps } of cutBlock.cases) {
+      const [edges, increase] = measurements(content);
+      const pieces = digits(content)[0];
+      const after = content.includes("모든 조각의 모서리");
+      const thickness = content.includes("홀수")
+        ? "odd"
+        : content.includes("가장 두꺼운")
+          ? "half"
+          : "different";
+      const minimum = content.includes("가장 작은 값");
+      expect(parameters).toEqual({
+        pieces,
+        after,
+        edges,
+        increase,
+        thickness,
+        minimum,
+      });
+      const winners = measurements(answer);
+      const extra = new Set<string>(),
+        all: number[] = [];
+      function changes(v: number) {
+        return minimum ? v < winners[0] : !winners.includes(v);
+      }
+      const faces = 2 * (pieces - 1),
+        area = increase / faces;
+      for (let x = 1; x * x <= area; x++)
+        for (let y = x; x * y <= area; y++) {
+          if (x * y !== area) continue;
+          const length = edges / 4 - (x + y) * (after ? pieces : 1);
+          if (length < pieces) continue;
+          const volume = x * y * length;
+          if (!canSlice(length, pieces, thickness)) {
+            if (changes(volume)) extra.add("thickness");
+            continue;
+          }
+          all.push(volume);
+          expect(steps.join(" ")).toContain(`=${volume}\\,\\mathrm{cm}^3$`);
+          const examples = steps.filter(
+            (line) =>
+              line.includes("두께를 ") &&
+              line.includes(`=${volume}\\,\\mathrm{cm}^3$`),
+          );
+          expect(examples).toHaveLength(1);
+          const widths = measurements(examples[0].split("두께를 ")[1]);
+          expect(widths).toHaveLength(pieces);
+          expect(widths.reduce((a, b) => a + b)).toBe(length);
+          if (thickness === "half")
+            expect(Math.max(...widths) * 2).toBe(length);
+          if (thickness === "odd")
+            expect(widths.every((n) => n % 2 === 1)).toBe(true);
+          if (thickness === "different")
+            expect(new Set(widths).size).toBe(pieces);
+          const edgeSum = widths.reduce((sum, z) => sum + 4 * (x + y + z), 0);
+          expect(after ? edgeSum : 4 * (x + y + length)).toBe(edges);
+          const surface = (z: number) => 2 * (x * y + x * z + y * z);
+          expect(
+            widths.map(surface).reduce((a, b) => a + b) - surface(length),
+          ).toBe(increase);
+          if (
+            through(length + 2 * pieces).some(
+              (t) => changes(area * t) && canSlice(t, pieces, thickness),
+            )
+          )
+            extra.add("edges");
+        }
+      expect(all.length).toBeGreaterThanOrEqual(2);
+      expect(minimum ? [Math.min(...all)] : all).toEqual(winners);
+      // A different face with the same edge sum, and a different number
+      // of cuts producing the same increase and edge sum.
+      for (let n = 3; n <= 12; n++)
+        for (let x = 1; x <= edges / 4; x++) {
+          for (let y = x; y <= edges / 4; y++) {
+            const length = edges / 4 - (after ? n : 1) * (x + y);
+            if (length < n) break;
+            if (!changes(length * x * y)) continue;
+            const increased = 2 * (n - 1) * x * y;
+            const missing = n === pieces ? "increase" : "pieces";
+            if (extra.has(missing) || (n !== pieces && increased !== increase))
+              continue;
+            if (canSlice(length, n, thickness)) extra.add(missing);
+          }
+        }
+      expect(extra, content).toEqual(
+        new Set(["thickness", "edges", "increase", "pieces"]),
+      );
+    }
+  });
+  it("resolves a changed thickness rule, and rejects nonrectangular or insufficient measurements", () => {
+    const q = cutBlock.cases[0].content;
+    expect(cutBlock.solve(q.replace("가장 작은 값", "가능한 모든 값"))).toBe(
+      [864, 1152].map(volumeText).join(", "),
+    );
+    expect(
+      cutBlock.solve(
+        q.replace(
+          "가장 두꺼운 조각의 두께는 나머지 조각의 두께를 모두 더한 값과 같습니다",
+          "각 조각의 두께는 모두 홀수입니다",
+        ),
+      ),
+    ).toBe(volumeText(432));
+    expect(() => cutBlock.solve(q.replace("264", "265"))).toThrow();
+    expect(() => cutBlock.solve(q.replace("192", "194"))).toThrow();
+    expect(() =>
+      cutBlock.solve(q.replace("한 면과 나란하게만", "서로 다른 방향으로")),
+    ).toThrow();
+  });
+});
+describe("an outline made of three semicircles", () => {
+  it("enumerates both directions independently, including complementary areas and a missing integer condition", () => {
+    const cm = (x: number) => `$${x}\\,\\mathrm{cm}$`;
+    for (const { content, parameters, steps, answer } of halfCircles.cases) {
+      const [length, area] = measurements(content);
+      const line = content.includes("세 곡선을 이어")
+        ? "all"
+        : content.includes("지름을 포함한")
+          ? "rim"
+          : "pair";
+      const outside = content.includes("무늬를 뺀"),
+        leftShorter = content.includes("<");
+      const wholeRadii = content.includes("자연수입니다");
+      expect(parameters).toEqual({
+        line,
+        outside,
+        leftShorter,
+        length,
+        area,
+        wholeRadii,
+      });
+      expect(content).toMatch(
+        /\\overline\{\\mathrm\{AC\}\}[<>]\\overline\{\\mathrm\{CB\}\}/,
+      );
+      expect(content.replace(/\\mathrm\{[ABC]+\}/g, "")).not.toMatch(/[ABC]/);
+      const sum =
+        Math.round(length * 100) /
+        (line === "all" ? 628 : line === "rim" ? 514 : 314);
+      const observation = Math.round(area * 100);
+      const results: string[] = [];
+      let reversed = 0,
+        otherArea = 0;
+      for (const x of through(sum - 1)) {
+        const y = sum - x;
+        if (x === y) continue;
+        for (const first of ["위", "아래"])
+          for (const second of ["위", "아래"]) {
+            // Split the full disk into the little semicircles and what
+            // remains on each side of the horizontal diameter.
+            const upper =
+              157 *
+              (sum * sum -
+                (first === "위" ? x * x : 0) -
+                (second === "위" ? y * y : 0));
+            const lower =
+              157 *
+              ((first === "아래" ? x * x : 0) +
+                (second === "아래" ? y * y : 0));
+            const paint = upper + lower;
+            const matches =
+              (outside ? 314 * sum * sum - paint : paint) === observation;
+            if (x < y !== leftShorter) {
+              if (matches) reversed++;
+            } else if (matches) {
+              const row = `왼쪽 ${cm(2 * x)} ${first}, 오른쪽 ${cm(2 * y)} ${second}`;
+              expect(steps.join(" ")).toContain(row);
+              results.push(row);
+            } else otherArea++;
+          }
+      }
+      expect(results.sort()).toEqual(answer.split(" 또는 ").sort());
+      expect(reversed).toBe(results.length);
+      expect(otherArea).toBeGreaterThan(0);
+      expect(
+        halfCircles.solve(
+          content.replace(leftShorter ? "<" : ">", leftShorter ? ">" : "<"),
+        ),
+      ).not.toBe(answer);
+      // Remove the given circumference. Two small semicircles of radii
+      // 1 and observation/314 on the same side give this exact area
+      // (of the design or of its complement) with a different diameter.
+      const longer = observation / 314;
+      expect(Number.isInteger(longer) && longer > 1 && longer + 1 !== sum).toBe(
+        true,
+      );
+      expect(157 * ((longer + 1) ** 2 - longer ** 2 - 1)).toBe(observation);
+      // Both area functions decrease strictly for the shorter radius
+      // between 0 and half the sum. Above the halfway mark both have
+      // a real solution, so omitting integrality really adds a layout.
+      const delta = Math.abs(sum * sum - observation / 157);
+      expect(delta).toBeGreaterThan((sum * sum) / 2);
+      expect(delta).toBeLessThan(sum * sum);
+      const testValue = (x: number, same: boolean) =>
+        (sum - x) ** 2 + (same ? 1 : -1) * x ** 2;
+      for (const same of [true, false]) {
+        const vals = Array.from({ length: 2 * sum + 1 }, (_, i) =>
+          testValue(i / 4, same),
+        );
+        expect(vals.every((v, i) => i === 0 || v < vals[i - 1])).toBe(true);
+      }
+      if (wholeRadii) {
+        expect(results.length).toBe(1);
+        const real = content.replace(
+          "두 작은 반원의 반지름은 $\\mathrm{cm}$ 단위로 자연수입니다. ",
+          "",
+        );
+        if (Number.isInteger(Math.sqrt(2 * delta - sum * sum))) {
+          expect(halfCircles.solve(real).split(" 또는 ")).toHaveLength(2);
+        } else expect(() => halfCircles.solve(real)).toThrow();
+      } else {
+        expect(results.length).toBe(2);
+        expect(steps.join(" ")).toContain("두 띠");
+      }
+    }
+  });
+  it("reads an unlisted area and refuses the wrong unit, missing segment bar, and unattainable area", () => {
+    const q = halfCircles.cases[1].content;
+    expect(halfCircles.solve(q.replace("153.86", "150.72"))).toBe(
+      "왼쪽 $12\\,\\mathrm{cm}$ 아래, 오른쪽 $4\\,\\mathrm{cm}$ 위",
+    );
+    expect(() => halfCircles.solve(q.replace("153.86", "1.57"))).toThrow();
+    expect(() => halfCircles.solve(q.replace("\\overline", ""))).toThrow();
+    expect(() => halfCircles.solve(q.replace("cm}^2", "cm}^3"))).toThrow();
+    expect(() => halfCircles.solve(q.replace("3.14", "3.1"))).toThrow();
+  });
+});
+
+describe("fractional strips and seams", () => {
+  it("cuts grids into flags, including seams at a cut or on the scrap, and tests all six orders", () => {
+    let edge = 0,
+      waste = 0;
+    for (const { content, answer, parameters, steps } of ribbon.cases) {
+      const data = Array.from(
+        content.matchAll(/\\frac\{(\d+)\}\{(\d+)\}/g),
+        (m) => [+m[1], +m[2]],
+      );
+      const lengths = data.slice(0, 3),
+        cut = data[3],
+        margin = data[4];
+      const rule = content.includes("맨 처음")
+        ? "first"
+        : content.includes("마지막으로")
+          ? "last"
+          : "single";
+      const left = content.includes("깃발의 왼쪽"),
+        strict = content.includes("초과");
+      expect(parameters).toEqual({ lengths, cut, margin, rule, left, strict });
+      const denominator = through(120).find((d) =>
+        data.every(([, v]) => d % v === 0),
+      )!;
+      expect(denominator).toBeDefined();
+      const sizes = data.map(([n, d]) => (denominator / d) * n);
+      const orders = [
+        "가나다",
+        "가다나",
+        "나가다",
+        "나다가",
+        "다가나",
+        "다나가",
+      ];
+      const expected = answer.split(", ");
+      const [count] = digits(expected[0]);
+      function cutFlags(blocks: number[], mode = "all") {
+        const [a, b, c, width, gap] = blocks;
+        const n = Math.floor((a + b + c) / width);
+        const feasible: string[] = [];
+        for (const word of orders) {
+          const strip = word
+            .split("")
+            .map((ch) => ch.repeat(blocks["가나다".indexOf(ch)]))
+            .join("");
+          let fits = true;
+          for (let j = 0; j < n; j++) {
+            const flag = strip.slice(j * width, (j + 1) * width);
+            const seams = through(width - 1).filter(
+              (i) => flag[i] !== flag[i - 1],
+            );
+            if (mode !== "ignore-rule") {
+              if (rule === "single" && seams.length > 1) fits = false;
+              if (rule === "first" && j === 0 && seams.length) fits = false;
+              if (rule === "last" && j === n - 1 && seams.length) fits = false;
+            }
+            for (const seam of seams) {
+              const distance = (mode === "other-end" ? !left : left)
+                ? seam
+                : width - seam;
+              if (
+                mode !== "ignore-distance" &&
+                (distance < gap ||
+                  (distance === gap &&
+                    (mode === "boundary" ? !strict : strict)))
+              )
+                fits = false;
+            }
+          }
+          const name = word.split("").join("→");
+          if (fits) feasible.push(name);
+          if (mode === "all") {
+            const line = steps.find((s) => s.startsWith(name + " 순서면"))!;
+            const marks = through(strip.length - 1).filter(
+              (i) => strip[i] !== strip[i - 1],
+            );
+            const [first, , , second] = digits(line);
+            expect([first, second]).toEqual(marks);
+            expect(line.includes("모두 맞는다")).toBe(fits);
+            if (fits && marks.some((x) => x % width === 0)) edge++;
+            if (fits && marks.some((x) => x > n * width)) waste++;
+          }
+        }
+        return [`$${n}$장`, ...feasible];
+      }
+      expect(cutFlags(sizes)).toEqual(expected);
+      expect(expected.length).toBeGreaterThanOrEqual(3);
+      expect(count).toBeGreaterThan(1);
+      for (const omission of ["ignore-rule", "ignore-distance"]) {
+        expect(cutFlags(sizes, omission).length).toBeGreaterThan(
+          expected.length,
+        );
+      }
+      for (const change of ["other-end", "boundary"])
+        expect(cutFlags(sizes, change)).not.toEqual(expected);
+      for (const i of [0, 1, 2, 3]) {
+        expect(
+          through(denominator - 1).some((v) => {
+            if (i === 3 && v <= sizes[4]) return false;
+            const changed = cutFlags(sizes.with(i, v), "changed");
+            return changed.length > 1 && changed.join() !== expected.join();
+          }),
+        ).toBe(true);
+      }
+    }
+    expect(edge).toBeGreaterThan(0);
+    expect(waste).toBeGreaterThan(0);
+  });
+  it("distinguishes an exact margin from a strict one and honours equivalent fractional units", () => {
+    const q = ribbon.cases[0].content;
+    expect(
+      ribbon.solve(q.replace("끝에서 $\\frac{1}{8}", "끝에서 $\\frac{1}{12}")),
+    ).toBe("$3$장, 가→나→다, 나→가→다, 나→다→가");
+    expect(ribbon.solve(q.replace("1}{12", "2}{24"))).toBe(
+      ribbon.cases[0].answer,
+    );
+    expect(() => ribbon.solve(q.replace("이상", "초과"))).toThrow();
+    expect(() => ribbon.solve(q.replace("자투리", "앞부분"))).toThrow();
+    expect(() => ribbon.solve(q.replace("1}{12", "1}{0"))).toThrow();
   });
 });
