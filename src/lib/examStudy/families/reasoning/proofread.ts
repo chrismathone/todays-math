@@ -1,3 +1,4 @@
+import { figurelessPointer } from "@/lib/engine/figurelessRow";
 import {
   reviewGeometryText,
   type GeometryEdit,
@@ -163,6 +164,8 @@ export function assertPrintableReasoning(task: ReasoningCase, insight: string) {
       valid.add(formula);
     }
   }
+  const pointer = figurelessPointer(Boolean(task.figureSpec), task.content);
+  if (pointer) throw Error(`발문이 없는 그림을 가리킵니다. ${pointer}`);
   check("발문", task.content);
   check("정답", task.answer);
   check("난도 근거", insight);

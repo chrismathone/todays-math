@@ -50,6 +50,18 @@ describe("서술형 출구 · 생성과 후보정 실제 지면을 모두 확인
   ])("대화와 순서 표지 차단 · %s", (s) =>
     expect(() => checkSolutionProse([s])).toThrow(),
   );
+  it("삽화가 없는 문항에서 지면의 그림을 가리키는 발문을 생성과 후보정 모두에서 차단한다", () => {
+    const source = reasoningAuthors.find(
+      (f) => f.id === "reasoning-g5-bridge-panels",
+    )!;
+    const cases = source.cases.map((c) => ({
+      ...c,
+      content: "왼쪽 그림과 같이 " + c.content,
+    }));
+    const family = createReasoningFamily({ ...source, cases });
+    expect(() => family.generate(0, 0)).toThrow("없는 그림");
+    expect(() => proofreadReasoningCase(source, cases[0])).toThrow("없는 그림");
+  });
   it("잘못된 수식을 화면 생성과 후보정 양쪽에서 거절하고 다른 필드의 정상 식으로 가리지 않는다", () => {
     const source = reasoningAuthors.find(
       (f) => f.id === "reasoning-m3-midpoint-arrival",
