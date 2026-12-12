@@ -6,6 +6,7 @@ import {
   CRUSH_DROP_MS,
   CRUSH_DURATION_MS,
   CRUSH_LIT_MS,
+  CRUSH_REFILL_BELOW,
   CRUSH_ROWS,
   crushAdvance,
   crushGroups,
@@ -37,12 +38,18 @@ function block(
   };
 }
 
+/** 작은 판으로 규칙 하나만 본다 — 새 줄 보충은 끈다(보충은 아래 «새 줄 보충» 시험이 따로 본다). */
 function game(columns: CrushState["columns"]): CrushState {
   return {
     ...crushStart("초3", 1),
+    refillBelow: 0,
     columns: Array.from({ length: CRUSH_COLUMNS }, (_, i) => columns[i] ?? []),
   };
 }
+
+const count = (state: CrushState) => state.columns.flat().length;
+const ids = (state: CrushState) =>
+  new Set(state.columns.flat().map(({ id }) => id));
 
 describe("계산 블록 판", () => {
   it("6×9 판의 아래 네 줄에서 시작하고 씨앗과 입력 시각이 같으면 재현된다", () => {
@@ -517,6 +524,112 @@ describe("계산 블록 판", () => {
     const answers = state.columns.flat().map(({ item }) => item.answer);
     expect(answers.length).toBeGreaterThan(38);
     expect(new Set(answers).size).toBe(answers.length);
+  });
+});
+
+// 원장님 2026-12-13 «너무 빨리 하면 다음 블록이 (올 때까지) 없어질 때까지 할 수도» → «모자라면 새 줄».
+describe("새 줄 보충", () => {
+  const refilling = (columns: CrushState["columns"]) => ({
+    ...game(columns),
+    refillBelow: CRUSH_REFILL_BELOW,
+  });
+
+  it("시작 판은 보충 문턱보다 많고 판마다 문턱을 지닌다", () => {
+    for (const difficulty of ["easy", "normal", "hard"] as const) {
+      const start = crushStart("초5", 3, difficulty);
+      expect(start.refillBelow).toBe(CRUSH_REFILL_BELOW);
+      expect(count(start)).toBeGreaterThanOrEqual(CRUSH_REFILL_BELOW);
+    }
+  });
+
+  it("터져서 문턱보다 적어지면 문턱을 넘을 때까지 한 줄씩(열마다 하나) 바로 내려온다", () => {
+    const start = refilling([
+      [block(1, "red", 1, true), block(2, "red", 2, true)],
+      [block(3, "red"), block(4, "red")],
+    ]);
+    const result = crushSubmit(start, "3");
+    if (result.kind !== "burst") throw new Error("터져야 합니다");
+    // 남은 1개 + 6 = 7 은 아직 문턱 아래라 한 줄 더 — 13개.
+    expect(count(result.state)).toBe(13);
+    expect(result.refilled).toHaveLength(12);
+    expect(result.state.columns.map((pile) => pile.length)).toEqual([
+      2, 3, 2, 2, 2, 2,
+    ]);
+    const fresh = result.state.columns
+      .flat()
+      .filter(({ id }) => id >= start.nextId);
+    expect(fresh).toHaveLength(12);
+    expect(fresh.every(({ lit }) => !lit)).toBe(true);
+    expect(result.refilled.map(({ block }) => block.id).sort()).toEqual(
+      fresh.map(({ id }) => id).sort(),
+    );
+    for (const { column, row, block: added } of result.refilled)
+      expect(result.state.columns[column]![row]).toBe(added);
+    const answers = result.state.columns.flat().map(({ item }) => item.answer);
+    expect(new Set(answers).size).toBe(answers.length);
+    // 정해진 낙하 시각 · 집계는 터짐 그대로다.
+    expect(result.state).toMatchObject({
+      nextDropAtMs: start.nextDropAtMs,
+      clearedBlocks: 3,
+      misses: 0,
+      reason: null,
+    });
+  });
+
+  it("터진 뒤에도 문턱 이상이면 보태지 않는다", () => {
+    const filler = Array.from({ length: 12 }, (_, i) =>
+      block(100 + i, i % 2 ? "blue" : "green"),
+    );
+    const start = refilling([
+      [block(1, "red", 1, true), block(2, "red", 2, true)],
+      [block(3, "red"), ...filler.slice(0, 6)],
+      filler.slice(6),
+    ]);
+    const result = crushSubmit(start, "3");
+    if (result.kind !== "burst") throw new Error("터져야 합니다");
+    expect(count(result.state)).toBe(12);
+    expect(result.refilled).toEqual([]);
+  });
+
+  it("켜기만 하거나 헛입력이면 보태지 않는다", () => {
+    const start = refilling([[block(1, "red")], [block(2, "blue")]]);
+    const lit = crushSubmit(start, "1");
+    expect(lit.kind).toBe("lit");
+    expect(count(lit.state)).toBe(2);
+    const miss = crushSubmit(start, "999");
+    expect(count(miss.state)).toBe(3);
+  });
+
+  it("켜진 블록이 사라져 적어져도 그 시각에 보태고, 한꺼번에 흘려도 같다", () => {
+    const start = {
+      ...refilling([[block(1, "red", 1, true, 0), block(2, "blue")]]),
+      nextDropAtMs: CRUSH_DURATION_MS,
+    };
+    // 시작부터 문턱 아래인 판은 사라짐이 있을 때 비로소 보탠다(시작 판은 늘 문턱 위다).
+    expect(crushTick(start, CRUSH_LIT_MS - 1).refilled).toEqual([]);
+    const tick = crushTick(start, CRUSH_LIT_MS);
+    expect(tick.faded.map(({ block }) => block.id)).toEqual([1]);
+    expect(count(tick.state)).toBe(13);
+    expect(tick.refilled).toHaveLength(12);
+    expect(crushAdvance(crushAdvance(start, 7_000), 25_000)).toEqual(
+      crushAdvance(start, 25_000),
+    );
+  });
+
+  it("가득 찬 열은 건너뛰고 보충으로는 넘치지 않는다", () => {
+    const full = Array.from({ length: CRUSH_ROWS }, (_, i) =>
+      block(200 + i, "green"),
+    );
+    const start = {
+      ...refilling([full, [block(1, "red", 1, true, 0)]]),
+      nextDropAtMs: CRUSH_DURATION_MS,
+    };
+    const tick = crushTick(start, CRUSH_LIT_MS);
+    expect(tick.state.reason).toBeNull();
+    expect(tick.state.columns.map((pile) => pile.length)).toEqual([
+      9, 1, 1, 1, 1, 1,
+    ]);
+    expect(ids(tick.state).has(1)).toBe(false);
   });
 });
 

@@ -16,6 +16,7 @@ import {
   CRUSH_DROP_MS,
   CRUSH_DURATION_MS,
   CRUSH_LIT_MS,
+  CRUSH_REFILL_BELOW,
   CRUSH_ROWS,
   crushStart,
   type CrushBlock,
@@ -56,6 +57,8 @@ function fixture(
 ) {
   vi.mocked(crushStart).mockReturnValue({
     ...START,
+    // 작은 판으로 화면 하나만 본다 — 새 줄 보충은 따로 켜서 본다.
+    refillBelow: 0,
     columns: Array.from({ length: CRUSH_COLUMNS }, (_, i) => columns[i] ?? []),
     ...options,
   });
@@ -117,6 +120,27 @@ describe("계산 블록 깨기 화면", () => {
     expect(board()).toBe(mountedBoard);
     expect(input()).toBe(mountedInput);
     expect(mountedInput).toHaveFocus();
+  });
+
+  it("터져서 판이 모자라면 새 줄이 바로 내려왔다고 알린다", async () => {
+    window.localStorage.setItem(LEARNING_MOTION_KEY, "reduce");
+    fixture(
+      BLOCKS.map((block, i) => [{ ...block, lit: i < 2 }]),
+      { refillBelow: CRUSH_REFILL_BELOW },
+    );
+    const user = userEvent.setup();
+    render(<CrushGame grade="초3" seed={1} onDone={vi.fn()} />);
+    await user.type(input(), "12{Enter}");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "블록 3개가 터졌어요 · 새 줄이 내려왔어요",
+    );
+    // 0개 → 한 줄(6) → 아직 문턱(12) 아래라 한 줄 더.
+    expect(within(board()).getAllByRole("listitem")).toHaveLength(12);
+    expect(
+      within(board())
+        .getAllByRole("listitem")
+        .every((item) => /안 켜짐/.test(item.textContent ?? "")),
+    ).toBe(true);
   });
 
   it.each([false, true])(
