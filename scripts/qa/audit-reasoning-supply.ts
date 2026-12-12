@@ -15,13 +15,20 @@ import {
 import { classifyFormat } from "@/lib/problem/provenance";
 import { coreConceptsForSection } from "@/lib/textbook/coreConceptBank";
 import { BLANK_SECTIONS } from "@/lib/concept-blank/sections";
+import { ACTIVITY_LABELS } from "@/lib/textbook/activities";
 import { QUICK_CREATE_DIFFICULTIES } from "@/lib/textbook/server/quickCreate/context";
 import {
   selectLessonProblems,
   textbookVarietyKeys,
   type LessonProblem,
 } from "@/lib/textbook/server/quickCreate/variety";
-import { reasoningAuthors } from "@/lib/examStudy/families/reasoning";
+import {
+  reasoningAuthors,
+  REASONING_STUDY_FAMILIES,
+} from "@/lib/examStudy/families/reasoning";
+import { verifyDraft } from "@/lib/examStudy/evidence";
+import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
+import { serializeNativeSolution } from "@/contracts/nativeDescriptive.contract";
 import { conceptsOfStrategy } from "@/lib/examStudy/families/reasoning/concepts";
 
 const grades = ["초3", "초4", "초5", "초6", "중1", "중2", "중3"];
@@ -49,6 +56,8 @@ const csv = (file: string, rows: (string | number)[][]) => {
       '"' + (/^\s*[=+\-@]/.test(s) ? "'" : "") + s.replaceAll('"', '""') + '"'
     );
   };
+  if (!rows.length || rows.some((row) => row.length !== rows[0].length))
+    throw Error("INVALID_CSV");
   writeFileSync(
     join(target, file),
     "\ufeff" +
@@ -145,13 +154,48 @@ async function collect() {
     }
     return sections.map(({ key }) => ({
       key,
+      unitId: bySection.get(key)!.id,
       rows: data.get(bySection.get(key)!.id) ?? [],
     }));
   });
 }
 
+/** Build a separate, in-memory "if one per strategy were approved" case.
+ * Use no persistence client here. The real bank is read once in collect().
+ * The lesson picker and the two distinctness checks are the production ones. */
+async function simulateRows() {
+  const additions = new Map<string, Omit<LessonProblem, "unitId">>();
+  process.env.STUDIO_ENGINE_URL = "";
+  process.env.VERCEL = "";
+  for (const family of REASONING_STUDY_FAMILIES) {
+    const draft = family.generate(20261213, 0);
+    if (!verifyDraft(family, draft).valid || draft.rubric?.revision !== 2)
+      throw Error("UNVERIFIED");
+    const rendered = draft.figureSpec
+      ? await renderFigureSpec(draft.figureSpec, { strict: true })
+      : null;
+    if (rendered && (!rendered.ok || rendered.droppedDimensions?.length))
+      throw Error("MISSING_DRAWING");
+    additions.set(family.id, {
+      id: "simulation-" + family.id,
+      familyKey: "reasoning:" + family.id,
+      problemType: "서술형",
+      questionType: "서술형",
+      content: draft.content,
+      answer: draft.answer,
+      difficulty: draft.difficulty,
+      solution: serializeNativeSolution(draft.solution, draft.rubric),
+      figureSvg: rendered?.svg ?? null,
+      figureUrls: [],
+      choiceFigureIndex: [],
+    });
+  }
+  return additions;
+}
+
 async function audit() {
   const source = await collect();
+  const additions = await simulateRows();
   const bank: (string | number)[][] = [
     [
       "학년",
@@ -164,7 +208,8 @@ async function audit() {
       "중복 제거 전 문항류 수",
       "서술형 행",
       "심화중·상 서술형 행",
-      "문항류·숫자 중복 제외 한도",
+      "문항류·숫자 중복 제외 한도(미분류 포함)",
+      "형식 확인 후 문항류·숫자 중복 제외 한도",
       ...tiers.map((t) => t + " 단독 한도"),
       "교재 심화 8문항 배정",
       "7활동 모두 배정",
@@ -174,6 +219,13 @@ async function audit() {
       "신규 심화상 유형",
       "신규 유형 변형 포함",
       "연결 개념 수",
+      "두 난도 모두 연결한 개념 수",
+      "난도마다 2유형 이상인 개념 수",
+      "가정 · 신규 유형별 한 문제 승인 시 중복 제외 순증",
+      "가정 · 승인 시 교재 심화 8문항 배정",
+      "가정 · 승인 시 7활동 모두 배정",
+      "가정 · 승인 시 실제 뽑힌 신규 서술형",
+      "가정 · 승인 시 탐색 한도 도달",
     ],
   ];
   const concepts: (string | number)[][] = [
@@ -191,8 +243,20 @@ async function audit() {
       "심화상 유형명",
     ],
   ];
+  const byActivity: (string | number)[][] = [
+    [
+      "학년",
+      "대단원",
+      "소단원",
+      "활동",
+      "승인 문제로 배정",
+      "신규 유형 1문제씩 승인 가정 시 배정",
+      "그중 신규 심화중",
+      "그중 신규 심화상",
+    ],
+  ];
   const catalog = new Set<string>();
-  const lessons = source.map(({ key, rows }) => {
+  const lessons = source.map(({ key, unitId, rows }) => {
     const terms = coreConceptsForSection(key);
     if (!terms.length) throw Error("UNMAPPED_SECTION");
     const [grade, chapter, section] = key.split("::");
@@ -202,9 +266,18 @@ async function audit() {
         f.section === section &&
         conceptsOfStrategy(f.id).every((id) => terms.some((t) => t.id === id)),
     );
-    links.forEach((f) => catalog.add(f.id));
+    for (const link of links) {
+      if (
+        catalog.has(link.id) ||
+        !conceptsOfStrategy(link.id).length ||
+        !additions.has(link.id)
+      )
+        throw Error("AMBIGUOUS_LESSON");
+      catalog.add(link.id);
+    }
     const sum = (a: typeof links) => a.reduce((n, f) => n + f.cases.length, 0);
     let both = 0,
+      multiple = 0,
       covered = 0;
     for (const term of terms) {
       const hits = links.filter((f) =>
@@ -213,6 +286,7 @@ async function audit() {
       const mid = hits.filter((f) => f.difficulty === "심화중"),
         high = hits.filter((f) => f.difficulty === "심화상");
       if (mid.length && high.length) both++;
+      if (mid.length >= 2 && high.length >= 2) multiple++;
       if (hits.length) covered++;
       concepts.push([
         grade,
@@ -241,6 +315,7 @@ async function audit() {
       rows.map((r) => textbookVarietyKeys(r).familyId),
     );
     const unclassified = rows.length - known.length;
+    const knownCapacity = unclassified ? seats(known) : capacity;
     const { selected, remaining, searchLimited } = selectLessonProblems({
       rows,
       activities,
@@ -252,6 +327,36 @@ async function audit() {
       .flat()
       .filter((p) => classifyFormat(p.row) === "descriptive").length;
     const mid = links.filter((f) => f.difficulty === "심화중").length;
+    const sample = links.map((f) => ({ unitId, ...additions.get(f.id)! }));
+    const expanded: LessonProblem[] = [...rows, ...sample];
+    const gain = sample.length ? seats(expanded) - capacity : 0;
+    const trial = sample.length
+      ? selectLessonProblems({
+          rows: expanded,
+          activities,
+          problemCountPerUnit: 8,
+          difficulties: QUICK_CREATE_DIFFICULTIES.challenge,
+        })
+      : { selected, remaining, searchLimited };
+    const trialAll = trial.selected.every((items) => !!items.length);
+    const used = trial.selected
+      .flat()
+      .filter((item) => item.row.id.startsWith("simulation-")).length;
+    activities.forEach((tag, i) => {
+      const extras = trial.selected[i].filter((item) =>
+        item.row.id.startsWith("simulation-"),
+      );
+      byActivity.push([
+        grade,
+        chapter,
+        section,
+        ACTIVITY_LABELS[tag],
+        selected[i].length,
+        trial.selected[i].length,
+        extras.filter((e) => e.row.difficulty === "심화중").length,
+        extras.filter((e) => e.row.difficulty === "심화상").length,
+      ]);
+    });
     bank.push([
       grade,
       chapter,
@@ -264,6 +369,7 @@ async function audit() {
       desc.length,
       advanced.length,
       capacity,
+      knownCapacity,
       ...tiers.map((t) => seats(rows.filter((p) => p.difficulty === t))),
       8 - remaining,
       allActivities ? "예" : "아니요",
@@ -273,6 +379,13 @@ async function audit() {
       links.length - mid,
       sum(links),
       covered,
+      both,
+      multiple,
+      gain,
+      8 - trial.remaining,
+      trialAll ? "예" : "아니요",
+      used,
+      trial.searchLimited ? "예" : "아니요",
     ]);
     return {
       grade,
@@ -283,6 +396,9 @@ async function audit() {
       desc: desc.length,
       advanced: advanced.length,
       capacity,
+      knownCapacity,
+      seatsUsed: 8 - remaining,
+      trialSeatsUsed: 8 - trial.remaining,
       full: Number(!remaining),
       allActivities: Number(allActivities),
       hitBudget: Number(searchLimited),
@@ -291,6 +407,12 @@ async function audit() {
       core: terms.length,
       covered,
       both,
+      multiple,
+      gain,
+      trialFull: Number(!trial.remaining),
+      trialAll: Number(trialAll),
+      used,
+      trialLimit: Number(trial.searchLimited),
     };
   });
   if (catalog.size !== reasoningAuthors.length)
@@ -298,6 +420,7 @@ async function audit() {
   mkdirSync(target, { mode: 0o700 });
   csv("교재-360차시-승인문제와-신규유형.csv", bank);
   csv("교재-핵심개념별-심화유형.csv", concepts);
+  csv("교재-활동별-배정-모의실험.csv", byActivity);
   for (const grade of ["합계", ...grades]) {
     const group = lessons.filter((r) => grade === "합계" || r.grade === grade);
     const fields = [
@@ -308,7 +431,10 @@ async function audit() {
       "desc",
       "advanced",
       "capacity",
+      "knownCapacity",
       "full",
+      "seatsUsed",
+      "trialSeatsUsed",
       "allActivities",
       "hitBudget",
       "family",
@@ -316,6 +442,12 @@ async function audit() {
       "core",
       "covered",
       "both",
+      "multiple",
+      "gain",
+      "trialFull",
+      "trialAll",
+      "used",
+      "trialLimit",
     ] as const;
     console.log(
       grade,
