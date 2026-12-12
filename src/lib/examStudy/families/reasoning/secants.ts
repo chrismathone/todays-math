@@ -1,4 +1,5 @@
 import type { ReasoningCase, ReasoningFamily } from "./types";
+import { mathJosa } from "@/lib/elementary/format";
 
 type Point = [number, number];
 type Picture = {
@@ -87,9 +88,22 @@ function authorCase(
     ? `두 현 $\\mathrm{AB}$와 $\\mathrm{CD}$의 길이의 차가 $${delta}$`
     : `$\\mathrm{AB}:\\mathrm{CD}=${r}:${s}$`;
   const ratio = v === 1 ? String(u) : `\\dfrac{${u}}{${v}}`;
+  const diff = Math.abs(c - a),
+    larger = c > a ? "AB" : "CD";
+  const mult = (x: number) => (x === 1 ? "" : x.toString());
+  const coefficient = Math.abs(s * c - r * a),
+    constant = Math.abs(s * a - r * c);
   const relation = difference
-    ? `두 길이의 차는 $${Math.abs(c - a)}(t+1)$이다. 따라서 $${Math.abs(c - a)}(t+1)=${delta}$에서 $t=${ratio}$이다.`
-    : `주어진 비를 쓰면 $${s}(${c}t-${a})=${r}(${a}t-${c})$이므로 $t=${ratio}$이다.`;
+    ? [
+        `두 현의 길이의 차를 구하려고 먼저 순서를 정해 뺀다. $\\mathrm{AB}-\\mathrm{CD}$는 $(${c}t-${a})-(${a}t-${c})$이다. 괄호를 풀면 $(${c}-${a})t+(${c}-${a})$이고, 공통인 수로 묶으면 $(${c}-${a})(t+1)$이다.`,
+        `길이의 비 $t$는 양수이므로 $t+1>0$이다. $${c}${c > a ? ">" : "<"}${a}$이므로 두 현 중 더 긴 현은 ${larger}이다. 긴 쪽에서 짧은 쪽을 빼면 $${mult(diff)}(t+1)=${delta}$이다.`,
+        `따라서 $${mult(diff)}t+${diff}=${delta}$에서 $${mult(diff)}t=${delta}-${diff}=${delta - diff}$이다. 이 식을 풀면 $t=${ratio}$이다.`,
+      ]
+    : [
+        `주어진 비가 $\\mathrm{AB}:\\mathrm{CD}=${r}:${s}$이므로 비례식의 바깥쪽 두 항의 곱과 안쪽 두 항의 곱이 같다. 따라서 $${mult(s)}\\mathrm{AB}=${mult(r)}\\mathrm{CD}$이다.`,
+        `두 현의 길이를 대입하면 $${mult(s)}(${c}t-${a})=${mult(r)}(${a}t-${c})$이다. 양쪽의 괄호를 풀면 $${s * c}t-${s * a}=${r * a}t-${r * c}$이다.`,
+        `$t$가 있는 항과 수만 있는 항을 각각 모으면 $(${Math.max(s * c, r * a)}-${Math.min(s * c, r * a)})t=${Math.max(s * a, r * c)}-${Math.min(s * a, r * c)}$이다. 즉 $${mult(coefficient)}t=${constant}$이므로 $t=${ratio}$이다.`,
+      ];
   const answer = `$${v * v}:${u * u}$`;
   return {
     parameters: difference ? { a, c, delta } : { a, c, r, s },
@@ -98,12 +112,18 @@ function authorCase(
     content: `그림에서 원 밖의 점 P에서 그은 두 반직선은 원과 각각 A, B 및 C, D에서 이 순서로 만난다. 두 현 AD와 BC의 교점을 E라 하자. ${given}일 때, 삼각형 ACE와 삼각형 BDE의 넓이의 비를 가장 간단한 자연수의 비로 나타내고 그 이유를 설명하시오.`,
     answer,
     steps: [
-      "두 선분 AC와 BD를 긋는다. 원에 내접하는 사각형 ABDC의 마주 보는 두 각의 합은 $180^\\circ$이다. 즉 $\\angle BAC+\\angle BDC=180^\\circ$이고, $\\angle PAC$도 $\\angle BAC$의 보각이므로 $\\angle PAC=\\angle PDB$이다. 점 P에서 이루는 각도 같으므로 $\\triangle PAC\\sim\\triangle PDB$이다.",
-      `$t=\\mathrm{BD}/\\mathrm{AC}$라 놓자. 닮음비에서 $\\mathrm{PB}=${c}t$, $\\mathrm{PD}=${a}t$이다. 따라서 $\\mathrm{AB}=${c}t-${a}$, $\\mathrm{CD}=${a}t-${c}$이다.`,
-      relation,
-      "한편 $\\angle EAC$와 $\\angle EBD$는 같은 호 DC에 대한 원주각이고, $\\angle AEC$와 $\\angle BED$는 맞꼭지각이다. 따라서 $\\triangle EAC\\sim\\triangle EBD$이다.",
-      `두 삼각형의 대응변의 길이의 비는 $\\mathrm{AC}:\\mathrm{BD}=${v}:${u}$이므로 넓이의 비는 그 제곱인 ${answer}이다.`,
-    ],
+      "구하려는 두 삼각형에서 한 변씩 골라 선분 AC와 BD를 긋는다. 이 두 선분은 점 P에서 시작하는 두 반직선 위의 점들을 잇는 선분이기도 하므로, 바깥쪽과 안쪽에서 같은 길이의 비를 이용할 수 있다.",
+      "네 점 A, B, D, C가 이 순서로 한 원 위에 있다. 원에 내접하는 사각형 ABDC에서 마주 보는 두 각의 합은 $180^\\circ$이므로 $\\angle BAC+\\angle BDC=180^\\circ$이다.",
+      "세 점 P, A, B는 이 순서로 한 직선 위에 있다. 따라서 $\\angle PAC+\\angle BAC=180^\\circ$이고, 두 식에서 같은 각을 빼면 $\\angle PAC=\\angle BDC$이다. 또 D에서 P로 향하는 반직선에 C가 있으므로 $\\angle BDC=\\angle PDB$이다.",
+      "점 P에서 이루는 각도 $\\angle APC=\\angle DPB$로 같다. 두 쌍의 대응각이 각각 같으므로 $\\triangle PAC\\sim\\triangle PDB$이다. 이때 A에 대응하는 점은 D이고, C에 대응하는 점은 B이다.",
+      `큰 삼각형의 변의 길이를 작은 삼각형의 대응변의 길이로 나눈 값을 $t$라 하면 $t=\\dfrac{\\mathrm{BD}}{\\mathrm{AC}}=\\dfrac{\\mathrm{PD}}{\\mathrm{PA}}=\\dfrac{\\mathrm{PB}}{\\mathrm{PC}}$이다. 그림에서 $\\mathrm{PA}=${a}$, $\\mathrm{PC}=${c}$이므로 $\\mathrm{PD}=${a}t$, $\\mathrm{PB}=${c}t$이다.`,
+      `원 안에 있는 현의 길이는 먼 교점까지의 길이에서 가까운 교점까지의 길이를 뺀 값이다. 따라서 $\\mathrm{AB}=\\mathrm{PB}-\\mathrm{PA}=${c}t-${a}$이고 $\\mathrm{CD}=\\mathrm{PD}-\\mathrm{PC}=${a}t-${c}$이다.`,
+      ...relation,
+      `이 값을 대입하면 $\\mathrm{PB}=${c}\\times ${ratio}=${b}$이고 $\\mathrm{PD}=${a}\\times ${ratio}=${d}$이다. 따라서 $\\mathrm{AB}=${b}-${a}=${ab}$, $\\mathrm{CD}=${d}-${c}=${cd}$이다. 두 길이가 모두 양수이고 ${difference ? `$${Math.max(ab, cd)}-${Math.min(ab, cd)}=${delta}$` : `$${ab}:${cd}=${r}:${s}$`}이므로 주어진 조건에 맞는다.`,
+      "이제 원 안의 두 삼각형을 비교한다. 점 E가 두 현 AD와 BC의 교점이므로 $\\angle EAC=\\angle DAC$이고 $\\angle EBD=\\angle CBD$이다. 두 원주각은 같은 호 DC에 대한 각이므로 $\\angle EAC=\\angle EBD$이다.",
+      "또 $\\angle AEC$와 $\\angle BED$는 맞꼭지각이므로 크기가 같다. 따라서 $\\triangle EAC\\sim\\triangle EBD$이고, 앞에서 길이의 비를 구한 두 선분 AC와 BD가 서로 대응한다.",
+      `$\\mathrm{BD}/\\mathrm{AC}=${ratio}$이므로 작은 쪽부터 쓴 닮음비는 $\\mathrm{AC}:\\mathrm{BD}=${v}:${u}$이다. 닮은 두 삼각형은 밑변의 비와 그에 대한 높이의 비가 모두 $${v}:${u}$이므로 넓이의 비는 $${v}^2:${u}^2=${v * v}:${u * u}$이다. 두 수의 공약수가 $1$뿐이므로 구하는 비는 ${answer}이다.`,
+    ].map(mathJosa),
     methods: [
       {
         full: "AC와 BD를 이용하여 두 삼각형 PAC와 PDB가 닮음인 근거와 대응을 보인다.",
@@ -142,12 +162,10 @@ function solveSecants(
   if (
     !spec ||
     spec.version !== 2 ||
-    !content.startsWith(
-      "그림에서 원 밖의 점 P에서 그은 두 반직선은 원과 각각 A, B 및 C, D에서 이 순서로 만난다. 두 현 AD와 BC의 교점을 E라 하자. ",
-    ) ||
-    !content.endsWith(
-      "일 때, 삼각형 ACE와 삼각형 BDE의 넓이의 비를 가장 간단한 자연수의 비로 나타내고 그 이유를 설명하시오.",
-    )
+    !spec.labels ||
+    !spec.points ||
+    !spec.circles?.disk ||
+    !spec.segments
   )
     throw new Error("할선 조건 누락");
   if (
@@ -155,6 +173,9 @@ function solveSecants(
       (name) => spec.labels[name]?.text !== name,
     ) ||
     spec.circles.disk.center !== "O" ||
+    Object.keys(spec.points).length !== 9 ||
+    Object.keys(spec.circles).length !== 1 ||
+    Object.keys(spec.labels).length !== 8 ||
     Object.keys(spec.segments).length !== 4 ||
     ["PB", "PD", "AD", "BC"].some(
       (name) => spec.segments[name]?.join("") !== name,
@@ -172,7 +193,17 @@ function solveSecants(
     /두 현 \$\\mathrm\{AB\}\$와 \$\\mathrm\{CD\}\$의 길이의 차가 \$(\d+)\$/.exec(
       content,
     );
-  if (!(a > 0 && c > 0) || a === c || !!ratio === !!delta)
+  const condition = ratio?.[0] ?? delta?.[0];
+  if (
+    !(a > 0 && c > 0) ||
+    a === c ||
+    !!ratio === !!delta ||
+    !condition ||
+    content !==
+      "그림에서 원 밖의 점 P에서 그은 두 반직선은 원과 각각 A, B 및 C, D에서 이 순서로 만난다. 두 현 AD와 BC의 교점을 E라 하자. " +
+        condition +
+        "일 때, 삼각형 ACE와 삼각형 BDE의 넓이의 비를 가장 간단한 자연수의 비로 나타내고 그 이유를 설명하시오."
+  )
     throw new Error("그림 길이 또는 현 조건 누락");
   // Use PA · PB = PC · PD and solve directly for the two chord lengths.
   let ab: number, cd: number;

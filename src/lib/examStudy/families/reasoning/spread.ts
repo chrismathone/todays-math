@@ -1,13 +1,18 @@
 import type { ReasoningCase, ReasoningFamily } from "./types";
+import { mathJosa } from "@/lib/elementary/format";
 
 // Independent search in the printed domain. Translation to minimum 0 gives
 // exactly three interior integers. No deviation factorization is used here.
-function solveSpread(content: string): string {
+function solveSpread(
+  content: string,
+  figure?: Record<string, unknown>,
+): string {
+  if (figure !== undefined) throw Error("산포도 문제에 별도 그림이 없습니다.");
   const match =
     /^서로 다른 다섯 자연수의 평균은 중앙값과 같고 분산은 \$(\d{1,3})\$이다\. 가장 큰 수와 가장 작은 수의 차는 \$(\d{1,2})\$이다\. 이 중 두 수를 골랐을 때 두 수의 차의 절댓값이 다섯 수의 표준편차보다 작은 쌍을 센다\. 순서를 구별하지 않을 때, 쌍의 개수로 가능한 값을 모두 구하고 다른 값은 나올 수 없는 이유를 설명하시오\.$/.exec(
       content,
     );
-  if (!match) throw new Error("산포도 발문 누락");
+  if (!match || match[0] !== content) throw new Error("산포도 발문 누락");
   const variance = Number(match[1]),
     range = Number(match[2]);
   const counts = new Set<number>();
@@ -40,17 +45,35 @@ function spreadCase(variance: number, range: number): ReasoningCase {
     Math.floor(Math.sqrt(balance / 2)),
   );
   const trials: number[] = [];
-  const squares: number[] = [];
-  const configurations: string[] = [];
+  const tested: string[] = [];
+  const configurations: string[][] = [];
   const counts = new Set<number>();
   const threshold = Math.ceil(Math.sqrt(variance)) - 1;
   for (let t = range % 2; t <= limit; t += 2) {
     trials.push(t);
     const remainder = balance - 2 * t * t;
-    squares.push(remainder);
-    const s = Math.sqrt(remainder);
-    if (!Number.isInteger(s) || s <= t || s >= range - 2 * t || (s + t) % 2)
+    const s = Math.sqrt(remainder),
+      floor = Math.floor(s);
+    const line = `$t=${t}$이면 $s^2=${balance}-2\\times ${t}^2=${remainder}$이다.`;
+    if (!Number.isInteger(s)) {
+      tested.push(
+        `${line} $${floor}^2<${remainder}<${floor + 1}^2$이므로 정수 $s$가 없다.`,
+      );
       continue;
+    }
+    if (s < t + 2 || s >= range - 2 * t) {
+      tested.push(
+        `${line} $s=${s}$은 $${t + 2}\\le s<${range - 2 * t}$를 만족하지 않는다.`,
+      );
+      continue;
+    }
+    if ((s + t) % 2) {
+      tested.push(`${line} $s=${s}$과 $t=${t}$의 홀짝이 달라 제외한다.`);
+      continue;
+    }
+    tested.push(
+      `${line} $s=${s}$이고 $${t + 2}\\le ${s}<${range - 2 * t}$이므로 가능하다.`,
+    );
     const data = [
       -(range + t) / 2,
       -(s - t) / 2,
@@ -58,16 +81,26 @@ function spreadCase(variance: number, range: number): ReasoningCase {
       (s + t) / 2,
       (range - t) / 2,
     ];
+    const [left, inner, , c, d] = data;
+    const shift = 1 - left;
+    const differences = data
+      .slice(0, 4)
+      .map((x, i) => data.slice(i + 1).map((y) => y - x));
+    const byLeft = differences.map(
+      (ds, i) => `$${data[i]}$에서 $${ds.join(",")}$`,
+    );
     const pairs = data.flatMap((x, i) =>
       data
         .slice(i + 1)
         .filter((y) => y - x <= threshold)
-        .map((y) => `(${x},${y})`),
+        .map((y) => `$(${x},${y})$`),
     );
     counts.add(pairs.length);
-    configurations.push(
-      `$(t,s)=(${t},${s})$이면 편차는 $(${data.join(",")})$이다. 조건에 맞는 쌍을 나열하면 ${pairs.map((pair) => `$${pair}$`).join(", ")}이다. 모두 ${pairs.length}쌍이다.`,
-    );
+    configurations.push([
+      `$(t,s)=(${t},${s})$을 대입하면 $a=(${range}+${t})\\div 2=${-left}$, $d=(${range}-${t})\\div 2=${d}$, $b=(${s}-${t})\\div 2=${-inner}$, $c=(${s}+${t})\\div 2=${c}$이다. 따라서 편차는 $${data.join(",")}$이다.`,
+      `각 편차에서 오른쪽에 있는 수까지의 거리를 순서대로 구하면 ${byLeft.join(", ")}이다. 이와 같이 작은 쪽을 먼저 고르면 $4+3+2+1=10$쌍을 빠짐없이 한 번씩 조사할 수 있다. 거리가 $${threshold}$ 이하인 쌍은 ${pairs.join(", ")}이므로 $${pairs.length}$쌍이다.`,
+      `이 편차들에 $${shift}$을 더하면 다섯 자연수가 차례로 $${data.map((x) => x + shift).join(",")}$이다. 같은 수를 더했으므로 이들은 여전히 서로 다르다. 편차의 합이 $0$이므로 평균은 중앙값인 $${shift}$이고, 양 끝의 차는 $${1 + range}-1=${range}$이다. 편차의 제곱합도 $${data.map((x) => x * x).join("+")}=${5 * variance}$이므로 분산은 $${5 * variance}\\div 5=${variance}$이다.`,
+    ]);
   }
   if (!counts.size) throw new Error("빈 산포도 생성 조건");
   const answer = [...counts]
@@ -80,20 +113,28 @@ function spreadCase(variance: number, range: number): ReasoningCase {
       : counts.size === 1
         ? "두 모양에서 같은 개수"
         : "서로 다른 개수";
+  const thirdBound = Math.floor((range - 3) / 3),
+    squareBound = Math.floor(Math.sqrt(balance / 2));
   return {
     parameters: { variance, range },
     branch,
     content: `서로 다른 다섯 자연수의 평균은 중앙값과 같고 분산은 $${variance}$이다. 가장 큰 수와 가장 작은 수의 차는 $${range}$이다. 이 중 두 수를 골랐을 때 두 수의 차의 절댓값이 다섯 수의 표준편차보다 작은 쌍을 센다. 순서를 구별하지 않을 때, 쌍의 개수로 가능한 값을 모두 구하고 다른 값은 나올 수 없는 이유를 설명하시오.`,
     answer,
     steps: [
-      "작은 수부터 나열하면 평균은 세 번째 수이므로 정수이다. 각 수에서 평균을 뺀 편차를 차례로 $-a,-b,0,c,d$라 하자. 편차의 부호를 모두 바꾸어도 두 수 사이의 거리는 같으므로 $a\\ge d$인 경우만 살펴도 된다.",
-      `$a+d=${range}$이고 편차의 합이 $0$이므로 $a-d=c-b=t$로 놓을 수 있다. $b+c=s$라 하면 $a,d$는 각각 $(${range}+t)/2,(${range}-t)/2$이고 $b,c$는 각각 $(s-t)/2,(s+t)/2$이다.`,
-      `편차의 제곱합은 $5\\times ${variance}=${5 * variance}$이다. 여기에 $2(a^2+d^2)=(a+d)^2+(a-d)^2$을 쓰고 $b,c$에도 같은 식을 적용하면 $${range}^2+2t^2+s^2=${10 * variance}$, 즉 $s^2=${balance}-2t^2$이다.`,
-      `$b\\ge 1$이고 $d>c$이므로 $t+2\\le s<${range}-2t$이다. 두 정수의 합과 차는 홀짝이 같으므로 $s,t$는 모두 ${range % 2 ? "홀수" : "짝수"}이고 $t\\ge0$, $2t^2\\le ${balance}$이다. 따라서 $t$의 후보는 ${trials.map((x) => `$${x}$`).join(", ")}이고, 이때 $s^2$은 차례로 ${squares.map((x) => `$${x}$`).join(", ")}이다. 이 중 $s^2$이 완전제곱수이고 $s$가 위 범위에 드는 경우만 남긴다.`,
-      `두 수의 차의 절댓값은 정수이므로 $\\sqrt{${variance}}$보다 작으려면 $${threshold}$ 이하여야 한다. 편차끼리 비교해도 차는 같다.`,
-      ...configurations,
-      `각 편차에 충분히 큰 정수를 똑같이 더하면 실제로 다섯 자연수를 만들 수 있다. 따라서 가능한 개수는 ${answer}이다.`,
-    ],
+      "다섯 수를 작은 것부터 차례로 놓으면 세 번째 수가 중앙값이다. 평균이 이 수와 같으므로 평균도 정수이다. 각 수에서 평균을 빼면 앞의 두 수는 음수, 가운데 수는 $0$, 뒤의 두 수는 양수가 된다.",
+      "편차를 차례로 $-a,-b,0,c,d$로 나타내면 $a>b\\ge 1$, $d>c\\ge 1$이다. 편차끼리의 차는 원래 두 수의 차와 같으므로 편차만으로도 쌍의 개수를 셀 수 있다.",
+      "편차의 부호를 모두 바꾸고 순서를 뒤집으면 $-d,-c,0,b,a$가 된다. 편차의 합은 여전히 $0$이고 제곱합, 양 끝의 차와 두 수 사이의 거리는 바뀌지 않는다. 따라서 양 끝 중 왼쪽이 평균에서 더 멀거나 같은 $a\\ge d$인 경우만 조사해도 된다.",
+      `양 끝의 차에서 $a+d=${range}$이다. 편차의 합은 $-a-b+c+d=0$이므로 $a-d=c-b$이다. 이 두 차의 공통값을 $t$, 안쪽 두 편차 사이의 거리를 $s=b+c$로 놓으면 $t\\ge 0$이다.`,
+      `$a+d=${range}$와 $a-d=t$를 더하거나 빼면 $2a=${range}+t$, $2d=${range}-t$이다. 같은 방법으로 $b+c=s$, $c-b=t$에서 $2b=s-t$, $2c=s+t$를 얻는다.`,
+      `분산은 편차의 제곱의 평균이므로 $a^2+b^2+c^2+d^2=5\\times ${variance}=${5 * variance}$이다. 각 편차를 따로 구하기 전에 이미 아는 합과 차를 이용해 이 식을 정리할 수 있다.`,
+      `$(a+d)^2$과 $(a-d)^2$을 더하면 $2ad$와 $-2ad$가 없어져 $2(a^2+d^2)=${range}^2+t^2$이다. 마찬가지로 $2(b^2+c^2)=s^2+t^2$이다. 두 식을 더하면 $${range * range}+s^2+2t^2=${10 * variance}$이므로 $s^2=${balance}-2t^2$이다.`,
+      `$2b=s-t\\ge 2$에서 $s\\ge t+2$이다. 또 $2d>2c$에서 $${range}-t>s+t$이므로 $s<${range}-2t$이다. 따라서 $t+2<${range}-2t$이고 정수 $t$는 $3t\\le ${range - 3}$을 만족한다.`,
+      `$s^2\\ge 0$이므로 $2t^2\\le ${balance}$이기도 하다. 첫 번째 조건에서 $3\\times ${thirdBound}\\le ${range - 3}<3\\times ${thirdBound + 1}$이므로 $t\\le ${thirdBound}$이다. 두 번째 조건에서 $2\\times ${squareBound}^2\\le ${balance}<2\\times ${squareBound + 1}^2$이므로 $t\\le ${squareBound}$이다. 두 범위를 겹치면 $0\\le t\\le ${limit}$이다. $${range}-t=2d$와 $s-t=2b$가 모두 짝수이므로 $s,t$는 모두 ${range % 2 ? "홀수" : "짝수"}이다. 따라서 조사할 $t$는 ${trials.map((n) => `$${n}$`).join(", ")}이다. $s=b+c$는 양수이므로 양의 제곱근만 확인한다. 또 $a\\ge d>c\\ge b$이므로 $d>c$가 성립하면 $a>b$도 성립한다.`,
+      ...tested,
+      `표준편차는 $\\sqrt{${variance}}$이다. $${threshold}^2<${variance}${(threshold + 1) ** 2 === variance ? "=" : "<"}${threshold + 1}^2$이고 두 수의 차의 절댓값은 정수이므로, 표준편차보다 작으려면 그 거리가 $${threshold}$ 이하여야 한다.${(threshold + 1) ** 2 === variance ? ` 거리가 $${threshold + 1}$인 쌍은 표준편차와 같으므로 세지 않는다.` : ""}`,
+      ...configurations.flat(),
+      `가능한 편차를 모두 조사했고 각 경우에 알맞은 자연수도 확인했다. 원래 수를 모두 같은 만큼 옮기거나 편차의 부호를 모두 바꾸어도 새로운 개수는 나오지 않는다. 따라서 구하는 값은 ${answer.replace(/\d+/g, (n) => `$${n}$`)}이다.`,
+    ].map(mathJosa),
     methods: [
       {
         full: `편차의 합과 범위에서 $a-d=c-b$, $a+d=${range}$를 모두 얻는다.`,
