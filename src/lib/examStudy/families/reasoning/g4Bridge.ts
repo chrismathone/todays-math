@@ -35,5 +35,4 @@ export const g4BridgeFamilies: readonly ReasoningFamily[] = anchored.map(
   ([family]) => ({ ...family, cases: family.cases.map(typeset) }),
 );
 
-export const g4BridgeAnchors: Readonly<Record<string, readonly string[]>> =
-  Object.fromEntries(anchored.map(([family, ids]) => [family.id, ids]));
+export { g4BridgeAnchors } from "./concepts";

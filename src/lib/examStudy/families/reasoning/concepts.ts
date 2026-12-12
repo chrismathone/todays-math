@@ -279,6 +279,36 @@ export const g3BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g3-bridge-harvest-picture": ["e3-2-6-1-c3", "e3-2-6-1-c4"],
 };
 
+export const m1BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m1-bridge-panels": ["m1-04-05-c3", "m1-04-05-c7"],
+  "reasoning-m1-bridge-offset": ["m1-04-05-c3", "m1-04-05-c7"],
+  "reasoning-m1-bridge-sign-rows": ["m1-02-04-c1", "m1-02-04-c4"],
+  "reasoning-m1-bridge-quotient-gap": ["m1-02-05-c1", "m1-02-05-c4"],
+  "reasoning-m1-bridge-brackets": ["m1-03-03-c5", "m1-03-03-c6"],
+  "reasoning-m1-bridge-turns": ["m1-06-02-c1", "m1-06-02-c3"],
+  "reasoning-m1-bridge-digit-swap": ["m1-03-08-c2", "m1-03-08-c5"],
+  "reasoning-m1-bridge-construction": ["m1-05-06-c6", "m1-05-06-c7"],
+  "reasoning-m1-bridge-correspondence": ["m1-05-07-c3", "m1-05-07-c6"],
+  "reasoning-m1-bridge-lost-diagonals": ["m1-06-01-c4", "m1-06-01-c8"],
+  "reasoning-m1-bridge-joined-prisms": ["m1-07-04-c2", "m1-07-04-c3"],
+  "reasoning-m1-bridge-score-pairs": ["m1-08-03-c6", "m1-08-03-c7"],
+};
+
+export const g4BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g4-bridge-move-point": ["e4-2-5-2-c2"],
+  "reasoning-g4-bridge-two-days": ["e4-2-5-2-c2"],
+  "reasoning-g4-bridge-grid-squares": ["e4-2-4-7-c2", "e4-2-4-7-c3"],
+  "reasoning-g4-bridge-patterns": ["e4-1-6-2-c1"],
+  "reasoning-g4-bridge-angle-pairs": ["e4-1-2-6-c1", "e4-1-2-6-c2"],
+  "reasoning-g4-bridge-prints": ["e4-1-3-6-c1", "e4-1-3-6-c2"],
+  "reasoning-g4-bridge-market": ["e4-1-5-3-c1", "e4-1-5-3-c2"],
+  "reasoning-g4-bridge-fans": ["e4-2-2-2-c2", "e4-2-2-2-c3"],
+  "reasoning-g4-bridge-flour": ["e4-2-1-4-c1", "e4-2-1-4-c2"],
+  "reasoning-g4-bridge-decimals": ["e4-2-3-2-c1", "e4-2-3-2-c2"],
+  "reasoning-g4-bridge-shape-game": ["e4-2-4-7-c4"],
+  "reasoning-g4-bridge-clay": ["e4-2-1-4-c1", "e4-2-1-4-c2"],
+};
+
 /** These are actually required by the solution. A second concept never
  * increases the number of distinct strategies available to a worksheet. */
 const core: Readonly<Record<string, readonly string[]>> = {
@@ -319,6 +349,8 @@ const core: Readonly<Record<string, readonly string[]>> = {
 export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
   {
     ...core,
+    ...g4BridgeAnchors,
+    ...m1BridgeAnchors,
     ...g3BridgeAnchors,
     ...m2BridgeAnchors,
     ...g6BridgeAnchors,
