@@ -22,13 +22,19 @@ import type {
   ReasoningFamily,
 } from "@/lib/examStudy/families/reasoning/types";
 
-const [visitors, buttons, edges, rods] = g6ReachFamilies;
+const [visitors, buttons, edges, rods, harvest, clubs, magnets, courses] =
+  g6ReachFamilies;
 const terms: Record<string, string> = {
   "e6-1-4-1-c1": "두 수 비교하기(뺄셈·나눗셈)",
   "e6-1-4-1-c2": "차와 배의 구별",
   "e6-1-4-1-c3": "같은 배로 늘리기",
   "e6-1-4-2-c1": "비",
   "e6-1-4-2-c3": "비교하는 순서와 비",
+  "e6-1-5-1-c1": "띠그래프",
+  "e6-1-5-1-c2": "띠그래프의 전체",
+  "e6-1-5-1-c3": "띠 조각의 길이",
+  "e6-1-5-3-c1": "원그래프",
+  "e6-1-5-3-c3": "원의 조각과 비율",
 };
 
 it("두 자료에서 가르치는 실제 차시에 서로 다른 두 난도를 연결한다", () => {
@@ -477,5 +483,139 @@ it.each(rods.cases)(
       witness(rods, q, alternatives);
     }
     expect(() => rods.solve(replaceNumber(q.content, 2, r))).toThrow();
+  },
+);
+
+it.each(harvest.cases)(
+  "두 띠에서 실제 과일 수로 만들 수 있는 조각 길이와 증감 방향을 비교한다 %#",
+  (q) => {
+    const [first, second, pearChange, figChange] = numbers(q.content);
+    const longer = q.content.includes("길어졌다");
+    expect(q.parameters).toEqual({
+      first,
+      second,
+      pearChange,
+      figChange,
+      longer,
+    });
+    const hits: number[][] = [];
+    // Build all three fruit counts from a harvest of 100 and redraw on each scale.
+    for (let a = 1; a < 100; a++)
+      for (let b = 1; b < 100 - a; b++) {
+        const c = 100 - a - b;
+        const shift = (n: number) => second * n * 100 - first * n * (a + b);
+        if (shift(a) !== (longer ? 1 : -1) * pearChange * 100 * (a + b))
+          continue;
+        if (shift(b) !== (longer ? 1 : -1) * figChange * 100 * (a + b))
+          continue;
+        hits.push([a, b, c, (100 * a) / (a + b), (100 * b) / (a + b)]);
+      }
+    expect(hits).toEqual([numbers(q.answer)]);
+    for (const i of [0, 1, 2, 3]) numericWitness(harvest, q, i, range(1, 90));
+    witness(harvest, q, [
+      q.content.replace(
+        longer ? "길어졌다" : "짧아졌다",
+        longer ? "짧아졌다" : "길어졌다",
+      ),
+    ]);
+    expect(() => harvest.solve(replaceNumber(q.content, 0, 1))).toThrow();
+  },
+);
+
+it.each(clubs.cases)(
+  "각 반의 인원을 넘지 않는 모든 이동을 세어 양 끝과 실제 이동 인원을 검증한다 %#",
+  (q) => {
+    const [students, l, a, b, k, c, d] = numbers(q.content);
+    expect(q.parameters).toEqual({
+      students,
+      first: [l, a, b],
+      second: [k, c, d],
+    });
+    const p = (students * a) / l,
+      r = (students * b) / l,
+      s = students - p - r;
+    const choices: number[][] = [];
+    for (let i = 0; i <= p; i++)
+      for (let j = 0; j <= r; j++)
+        for (let h = 0; h <= s; h++) {
+          if (
+            (p - i + h) * k === c * students &&
+            (r - j + i) * k === d * students &&
+            (s - h + j) * k === (k - c - d) * students
+          )
+            choices.push([i + j + h, i, j, h]);
+        }
+    expect(choices.length).toBeGreaterThanOrEqual(4);
+    expect(numbers(q.answer)).toEqual([...choices[0], ...choices.at(-1)!]);
+    for (const [i, choice] of choices.entries())
+      expect(choice[0]).toBe(choices[0][0] + 3 * i);
+    numericWitness(clubs, q, 0, [students * 2]);
+    for (const i of [1, 2, 3, 4, 5, 6])
+      numericWitness(clubs, q, i, range(1, 99));
+    expect(() =>
+      clubs.solve(q.content.replace("별반에서 바다반", "별반에서 숲반")),
+    ).toThrow();
+    expect(() => clubs.solve(replaceNumber(q.content, 1, a + b - 1))).toThrow();
+  },
+);
+
+it.each(magnets.cases)(
+  "붙인 자석의 무게를 모두 시도하여 원판의 실제 비율을 복원한다 %#",
+  (q) => {
+    const [spacePercent, space, dinosaurs, minerals] = numbers(q.content);
+    expect(q.parameters).toEqual({ spacePercent, space, dinosaurs, minerals });
+    const sizes: number[][] = [];
+    for (let m = 1; m < Math.min(space, dinosaurs, minerals); m++) {
+      const [a, b, c] = [space, dinosaurs, minerals].map((v) => v - m);
+      if (100 * a === spacePercent * (a + b + c))
+        sizes.push([m, (100 * b) / (a + b + c), (100 * c) / (a + b + c)]);
+    }
+    expect(sizes).toEqual([numbers(q.answer)]);
+    expect(space * 100).not.toBe(spacePercent * (space + dinosaurs + minerals));
+    for (const [i, n] of numbers(q.content).entries())
+      numericWitness(magnets, q, i, [n - 1, n + 1, n - 2, n + 2]);
+    expect(() =>
+      magnets.solve(q.content.replace("자석 한 개씩", "자석 두 개씩")),
+    ).toThrow();
+  },
+);
+
+it.each(courses.cases)(
+  "가능한 모든 넓이 순위와 해설의 각 예가 실제로 성립하는지 확인한다 %#",
+  (q) => {
+    const [students, p, d] = numbers(q.content);
+    const partner = q.content.includes("나와 다의") ? "다" : "라";
+    expect(q.parameters).toEqual({ students, smallest: [p, d], partner });
+    const valid: number[][] = [];
+    const e = (students * p) / d;
+    for (let a = 1; a < students; a++)
+      for (let b = 1; b < a; b++)
+        for (let c = 1; c < b; c++) {
+          const r = students - a - b - c - e;
+          if (r >= c || r <= e || a !== b + (partner === "다" ? c : r))
+            continue;
+          valid.push([a, b, c, r, e]);
+        }
+    const possible = [...new Set(valid.map((row) => row[1]))].sort(
+      (a, b) => a - b,
+    );
+    expect(numbers(q.answer)).toEqual(possible);
+    const samples = Array.from(
+      q.steps.at(-1)!.matchAll(/\$\((?:\d+, ){4}\d+\)\$/g),
+      (m) => numbers(m[0]),
+    );
+    expect(samples.map((row) => row[1])).toEqual(possible);
+    for (const sample of samples) expect(valid).toContainEqual(sample);
+    numericWitness(courses, q, 0, range(1, 99));
+    numericWitness(courses, q, 2, range(1, 99));
+    witness(courses, q, [
+      q.content.replace(
+        "나와 " + partner + "의",
+        "나와 " + (partner === "다" ? "라" : "다") + "의",
+      ),
+    ]);
+    expect(() =>
+      courses.solve(replaceNumber(q.content, 0, students - 1)),
+    ).toThrow();
   },
 );
