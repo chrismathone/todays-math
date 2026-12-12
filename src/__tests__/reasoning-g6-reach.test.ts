@@ -356,7 +356,7 @@ for (const f of g6ReachFamilies)
             josaFaults(
               s.replace(
                 /\$(으로|로)(?:는|도|만)\s/g,
-                (_, p: string) => "$" + p + " ",
+                (_: string, p: string) => "$" + p + " ",
               ),
             ),
           ).toEqual([]);

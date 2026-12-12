@@ -1,5 +1,7 @@
 // Run with npx tsx scripts/qa/prove-reasoning.ts. No application server,
 // teacher credentials, database writes, external assets or physical printer.
+// --grades=초5,중2 scopes the workspace and papers. --paper-ids=id1,id2
+// additionally restricts the paper pass and rejects any unmatched family.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { attachStudyConcepts } from "@/lib/examStudy/textbookConcepts";
@@ -19,6 +21,7 @@ import type {
   ExamStudyItem,
   ExamStudyCourse,
 } from "@/contracts/examStudy.contract";
+import { EXAM_STUDY_LIMITS } from "@/contracts/examStudy.contract";
 import type { Edition } from "./reasoning-fixture";
 
 async function prepare(q: ExamStudyDraft) {
@@ -29,9 +32,39 @@ async function prepare(q: ExamStudyDraft) {
   return { ok: true as const, figureSvg: result.svg };
 }
 
-async function largest(course: ExamStudyCourse) {
+function paperBatches(targets: readonly ExamStudyCourse[]) {
+  const ids = process.argv
+    .find((arg) => arg.startsWith("--paper-ids="))
+    ?.slice("--paper-ids=".length)
+    .split(",");
+  const requested = ids ? new Set(ids) : undefined;
+  const selected = families.filter(
+    (f) => targets.includes(f.course) && (!requested || requested.has(f.id)),
+  );
+  if (requested) {
+    assert.equal(ids!.length, requested.size, "Duplicate requested family");
+    assert.deepEqual(
+      new Set(selected.map((f) => f.id)),
+      requested,
+      "Unknown or excluded family",
+    );
+  }
+  const limit = EXAM_STUDY_LIMITS.maxQuestions;
+  const batches = targets.flatMap((course) => {
+    const group = selected.filter((f) => f.course === course);
+    return Array.from({ length: Math.ceil(group.length / limit) }, (_, i) => ({
+      course,
+      label: group.length > limit ? `${course}-${i + 1}` : course,
+      part: group.slice(i * limit, (i + 1) * limit),
+    }));
+  });
+  assert.ok(batches.length > 0);
+  assert.equal(batches.flatMap((b) => b.part).length, selected.length);
+  return batches;
+}
+async function largest(course: ExamStudyCourse, part: typeof families) {
   const rows: ExamStudyItem[] = [];
-  for (const family of families.filter((f) => f.course === course)) {
+  for (const family of part) {
     if (family.paramDomain.kind !== "finite")
       throw Error("Expected finite domain");
     const recipe = {
@@ -757,22 +790,23 @@ async function main() {
       "modern",
       "pyeongga",
     ] as const;
-    for (const course of targets) {
-      // Dispose of the previous print document and all of its KaTeX DOM.
-      // A single renderer retaining seven complete runs can cause swapping.
+    for (const { course, label, part } of paperBatches(targets)) {
+      // Release the DOM after each actual maximum-size classroom paper.
       await page.close();
       page = await openPage();
       await addPaperFonts();
-      const questions = await largest(course);
+      const questions = await largest(course, part);
       const reference = await page.evaluate(
         (json) => window.reasoningReference(JSON.parse(json)),
         JSON.stringify(questions),
       );
       evidence.push({
         course,
+        batch: label,
         source: summarize(reference),
         families: questions.map((q, i) => ({
           id: q.familyId,
+          version: part[i].version,
           number: i + 1,
           title: q.title,
           characters: q.solution.length,
@@ -826,7 +860,7 @@ async function main() {
           for (const columns of [1, 2] as const)
             for (const showAnswers of [false, true]) {
               const key = [
-                course,
+                label,
                 template,
                 columns,
                 showAnswers ? "교사" : "학생",
@@ -869,7 +903,7 @@ async function main() {
               }
             }
         for (const edition of ["test", "past"] as const) {
-          const key = [course, edition, "교사", width].join("-");
+          const key = [label, edition, "교사", width].join("-");
           const report = await checkPaper(
             page,
             questions,
@@ -880,7 +914,7 @@ async function main() {
           await record(key, report, width, true);
         }
       }
-      console.log("Paper", course, questions.length, summarize(reference));
+      console.log("Paper", label, questions.length, summarize(reference));
     }
     assert.deepEqual(errors, []);
   } finally {
