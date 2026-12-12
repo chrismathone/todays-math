@@ -41,7 +41,7 @@ export function read(
     figure !== undefined ||
     !text.endsWith(".") ||
     sentences.length !== grammar.length ||
-    /\$0|\d{6}/.test(text)
+    /(?:^|\D)0|\d{6}/.test(text)
   )
     throw new Error("발문 형식과 조건을 확인하세요.");
   return grammar.map((rule, index) => {

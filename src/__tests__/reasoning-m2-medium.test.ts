@@ -23,6 +23,8 @@ const marked = byId("marked-triangle");
 const commonAngle = byId("shared-angle");
 const parallel = byId("parallel-squares");
 const cord = byId("surface-cord");
+const missing = byId("missing-card");
+const bands = byId("area-bands");
 
 const values = (text: string) =>
   Array.from(text.matchAll(/\d+/g), (m) => Number(m[0]));
@@ -31,6 +33,8 @@ function changed(text: string, index: number, n: number) {
   return text.replace(/\d+/g, (v) => (cursor++ === index ? String(n) : v));
 }
 const terms: Record<string, string> = {
+  "m2-07-06-c1": "닮은 두 평면도형의 둘레의 길이의 비",
+  "m2-07-06-c4": "닮은 두 평면도형의 넓이의 비",
   "m2-08-02-c1": "직사각형의 대각선",
   "m2-08-02-c9": "겉면을 따라 가는 가장 짧은 길",
   "m2-06-01-c6": "닮음비 — 평면도형",
@@ -63,6 +67,7 @@ describe("중2 심화중 교재와 지면", () => {
     expect(new Set(Object.values(m2MediumAnchors).flat())).toEqual(
       new Set(Object.keys(terms)),
     );
+    expect(m2MediumFamilies.length).toBeGreaterThanOrEqual(10);
     const structures = new Set<string>();
     for (const f of m2MediumFamilies) {
       expect(f.id).toMatch(/^reasoning-m2-[a-z0-9-]+$/);
@@ -203,6 +208,12 @@ describe("중2 심화중 교재와 지면", () => {
         ])
           expect(() => f.solve(text)).toThrow();
         expect(() => f.solve(content, { version: 1 })).toThrow();
+        for (const match of content.matchAll(/\d+/g)) {
+          const position = match.index!;
+          const padded =
+            content.slice(0, position) + "0" + content.slice(position);
+          expect(() => f.solve(padded)).toThrow();
+        }
         for (let j = 0; j < content.length; j++) {
           const corrupted = content.slice(0, j) + "※" + content.slice(j + 1);
           try {
@@ -772,5 +783,138 @@ describe("피타고라스 정리의 활용", () => {
     }
     expect(exact && shiftZero).toBe(true);
     expect(() => cord.solve(changed(cord.cases[2].content, 4, 10))).toThrow();
+  });
+});
+
+describe("빠진 카드와 색별 넓이의 역검산", () => {
+  it("같은 두 장을 뽑은 짝과 순서만 다른 짝의 무게를 구별하여 빠질 수 있는 모든 번호를 찾는다", () => {
+    const counts = new Set<number>();
+    for (const { content, parameters, answer } of missing.cases) {
+      const [n, t, num, den] = values(content);
+      const operation = content.includes("합이")
+        ? "합"
+        : content.includes("곱이")
+          ? "곱"
+          : "차";
+      const kind = content.includes("이상일")
+        ? "이상"
+        : content.includes("이하일")
+          ? "이하"
+          : content.includes("아닐")
+            ? "아님"
+            : "배수";
+      const replace = content.includes("다시 넣고");
+      expect(parameters).toEqual({ n, operation, kind, t, replace, num, den });
+      // List unordered pairs including doubles, then assign their weights.
+      // With replacement a distinct pair has twice the weight of a double.
+      function candidates(withReplacement: boolean) {
+        const solutions = [];
+        for (let omit = 1; omit <= n; omit++) {
+          const weight = [0, 0];
+          for (let x = 1; x <= n; x++)
+            for (let y = x; y <= n; y++) {
+              if (x === omit || y === omit || (!withReplacement && x === y))
+                continue;
+              const value =
+                operation === "차" ? y - x : operation === "합" ? x + y : x * y;
+              const fits =
+                kind === "이상"
+                  ? value >= t
+                  : kind === "이하"
+                    ? value <= t
+                    : kind === "아님"
+                      ? !Number.isInteger(value / t)
+                      : Number.isInteger(value / t);
+              weight[Number(fits)] += withReplacement && x !== y ? 2 : 1;
+            }
+          if (weight[1] * (den - num) === weight[0] * num) solutions.push(omit);
+        }
+        return solutions;
+      }
+      const removed = candidates(replace);
+      expect(removed).toEqual(values(answer));
+      expect(removed.length).toBeLessThan(n);
+      counts.add(removed.length);
+      expect(candidates(!replace)).not.toEqual(removed);
+    }
+    expect(counts).toEqual(new Set([1, 2, 3, 4]));
+    const page = missing.cases[0].content;
+    expect(() => missing.solve(changed(page, 3, 17))).toThrow();
+    expect(() => missing.solve(changed(page, 2, 5))).toThrow();
+    // With the same sum condition, probabilities 6/15 and 11/15 remove
+    // different cards. An equivalent unreduced fraction still reads correctly.
+    expect(missing.solve(changed(changed(page, 2, 6), 3, 15))).toBe("$7$");
+    expect(missing.solve(changed(changed(page, 2, 11), 3, 15))).toBe("$1$");
+  });
+
+  it("세 색을 다시 합친 넓이에서 둘레의 조건을 복원하고 합과 차를 바꾸면 다른 해가 나온다", () => {
+    const orders = new Set<number>();
+    for (const { content, answer, parameters } of bands.cases) {
+      const [, , perimeter, comparison] = content.split(". ");
+      const [a, b, c, d] = values(perimeter);
+      const [amount] = values(comparison);
+      const kind = c ? "연결" : perimeter.includes("같은 양") ? "간격" : "반복";
+      const operation = comparison.includes("합은") ? "합" : "차";
+      const color = comparison.startsWith("노란색") ? "노란" : "초록";
+      expect(parameters).toEqual({
+        perimeters: c ? [kind, a, b, c, d] : [kind, a, b],
+        color,
+        operation,
+        amount,
+      });
+      const [yellow, green, blue] = values(answer);
+      expect(Math.min(yellow, green, blue)).toBeGreaterThan(0);
+      const part = color === "노란" ? yellow : green;
+      if (operation === "차") orders.add(Math.sign(part - blue));
+      expect(operation === "합" ? part + blue : Math.abs(part - blue)).toBe(
+        amount,
+      );
+      // A right isosceles triangle of area A has legs sqrt(2A).
+      // Reconstruct the three actual perimeters using that concrete shape.
+      const [small, mid, outer] = [
+        yellow,
+        yellow + green,
+        yellow + green + blue,
+      ].map((area) => 2 * Math.sqrt(2 * area) + 2 * Math.sqrt(area));
+      if (kind === "간격") {
+        expect(small / outer).toBeCloseTo(a / b, 12);
+        expect(mid - small).toBeCloseTo(outer - mid, 12);
+        expect(green).not.toBe(blue);
+      } else {
+        expect(small / mid).toBeCloseTo(a / b, 12);
+        expect(mid / outer).toBeCloseTo(c ? c / d : a / b, 12);
+        if (kind === "반복")
+          expect(mid - small).not.toBeCloseTo(outer - mid, 12);
+      }
+      expect((yellow + green) / (yellow + green + blue)).not.toBeCloseTo(
+        mid / outer,
+        12,
+      );
+      const changedRelation =
+        operation === "합"
+          ? content.replace("합은", "차는")
+          : content.replace("차는", "합은");
+      expect(bands.solve(changedRelation)).not.toBe(answer);
+      const swappedColor = comparison.replace(
+        color,
+        color === "노란" ? "초록" : "노란",
+      );
+      expect(bands.solve(content.replace(comparison, swappedColor))).not.toBe(
+        answer,
+      );
+    }
+    expect(orders).toEqual(new Set([-1, 1]));
+    const page = bands.cases[0].content;
+    expect(() => bands.solve(changed(page, 0, 3))).toThrow();
+    expect(() => bands.solve(changed(page, 3, 1))).toThrow();
+    // 3:4:5 gives green 7 and blue 9 shares. 1:5:7 gives 24
+    // each, so no positive difference can be prescribed in that case.
+    const gap = bands.cases[2].content;
+    expect(bands.solve(gap.replace("1:3", "3:4"))).toBe(
+      "노란색 $\\frac{423}{2}$, 초록색 $\\frac{329}{2}$, 파란색 $\\frac{423}{2}$",
+    );
+    expect(() =>
+      bands.solve(gap.replace("1:3", "1:5").replace("4:5", "5:7")),
+    ).toThrow();
   });
 });
