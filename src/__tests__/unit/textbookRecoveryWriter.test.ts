@@ -4,6 +4,7 @@
  * pairs from recorded source families, shared quotas and shortages — on PGlite, then through
  * the render model and the student HTML. All bank rows and manuscript text are synthetic.
  */
+import { distinctArithmetic } from "../helpers/textbookArithmeticFixtures";
 import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -545,10 +546,10 @@ beforeAll(async () => {
     solution: "$321 + 264 = 585$ 이다.",
     questionType: "객관식",
   });
-  for (let index = 0; index < 20; index++)
-    await seed(`filler${index}`, rich, sum(101 + 7 * index, 102 + 3 * index));
+  for (let index = 0; index < 28; index++)
+    await seed(`filler${index}`, rich, distinctArithmetic(index));
   for (let index = 0; index < 6; index++)
-    await seed(`sparse${index}`, unitId(SPARSE), sum(201 + 10 * index, 105));
+    await seed(`sparse${index}`, unitId(SPARSE), distinctArithmetic(index, 20));
 }, 240_000);
 afterAll(async () => {
   await pg.close();
@@ -941,12 +942,17 @@ describe("worked examples are recorded pairs", () => {
       expect(example.solution?.trim()).toBeTruthy();
       expect(confirm.solution?.trim()).toBeTruthy();
     }
-    // Every trap row was printed as an ordinary question, never inside a group.
+    // Every trap is also an addition with the same numeric stem as pair A.
+    // Once A is printed even a keyless, differently labelled, or repeated
+    // addition cannot slip in as a third exercise under another heading.
     const ordinary = book.problems.filter((p) => !p.groupId);
+    expect(ordinary).toHaveLength(26);
     for (const trap of [
       "lone",
       "noSolution1",
       "noSolution2",
+      "repeated1",
+      "repeated2",
       "twoDifficulties1",
       "twoDifficulties2",
       "twoTypes1",
@@ -959,11 +965,12 @@ describe("worked examples are recorded pairs", () => {
       expect(
         ordinary.some((p) => bankName(p.problemId) === trap),
         trap,
-      ).toBe(true);
-    // The repeated question is printed once.
+      ).toBe(false);
     expect(
-      book.problems.filter((p) => p.content === sum(120, 340).content),
-    ).toHaveLength(1);
+      book.problems.filter((p) =>
+        /^\$\d+ \+ \d+\$ 를 계산하시오\.$/.test(p.content),
+      ),
+    ).toHaveLength(2);
     // Five were budgeted, two whole pairs fit: the shortage is said, not padded.
     expect(result.warnings).toContainEqual(
       expect.stringContaining(
