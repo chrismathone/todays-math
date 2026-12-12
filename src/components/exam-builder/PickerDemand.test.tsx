@@ -8,7 +8,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import SourcePicker from "./SourcePicker";
+import SourcePicker, { sourcePickerLabel } from "./SourcePicker";
 import DemandMaterialPicker from "./DemandMaterialPicker";
 
 beforeAll(() => {
@@ -36,6 +36,23 @@ const books = [1, 2, 3].map((value) => ({
 }));
 
 describe("source picker demand reads", () => {
+  it("한 줄 요약에 책·자료 종류와 개별 자료 수를 중복 없이 표시한다", () => {
+    const pick = {
+      group: "school_textbook" as const,
+      books: [books[0].id],
+      kinds: [],
+    };
+    expect(sourcePickerLabel(books, pick)).toBe(
+      "교과서 · 중1 출판1(저자1) · 자료 전부",
+    );
+    expect(sourcePickerLabel(books, pick, 2)).toBe(
+      "교과서 · 중1 출판1(저자1) · 자료 2개",
+    );
+    expect(sourcePickerLabel(books, { ...pick, kinds: ["형성 평가"] }, 2)).toBe(
+      "교과서 · 중1 출판1(저자1) · 형성 평가 · 자료 2개",
+    );
+  });
+
   it("loads groups first, then only the open textbook grade plus selected books and preserves the draft", async () => {
     const calls: Record<string, string>[] = [];
     const fetcher = vi.fn<typeof fetch>(async (_, init) => {
@@ -229,7 +246,8 @@ describe("source picker demand reads", () => {
           });
         const visible = books.filter(
           (book) =>
-            book.grade === body.grade || body.books?.split(",").includes(book.id),
+            book.grade === body.grade ||
+            body.books?.split(",").includes(book.id),
         );
         if (body.view === "picker-books") {
           if (failBooks) {
@@ -280,10 +298,14 @@ describe("source picker demand reads", () => {
       "출처별 문항 수를 불러오지 못했습니다.",
     );
     fireEvent.click(screen.getByRole("button", { name: "다시 시도" }));
-    expect(await screen.findByRole("checkbox", { name: /^출판1/ })).toBeChecked();
+    expect(
+      await screen.findByRole("checkbox", { name: /^출판1/ }),
+    ).toBeChecked();
     const grades = screen.getByRole("group", { name: "과목" });
     fireEvent.click(within(grades).getByRole("button", { name: /^중2/ }));
-    expect(await screen.findByRole("checkbox", { name: /^출판2/ })).toBeChecked();
+    expect(
+      await screen.findByRole("checkbox", { name: /^출판2/ }),
+    ).toBeChecked();
     await waitFor(() =>
       expect(
         screen.getByRole("checkbox", { name: /^형성 평가/ }),
