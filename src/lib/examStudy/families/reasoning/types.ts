@@ -1,5 +1,8 @@
 import type { CanonicalParams } from "@/contracts/examStudy.contract";
 
+/** One whole response with a distinct mark for its final conclusion. */
+export const REASONING_REQUIREMENT_ID = "reasoning-explain";
+
 /** Each finite case is defined only by the mathematical givens, never the seed. */
 export type ReasoningGrade =
   "초3" | "초4" | "초5" | "초6" | "중1" | "중2" | "중3";
@@ -29,6 +32,8 @@ export interface ReasoningFamily {
   id: string;
   grade: ReasoningGrade;
   section: string;
+  /** Only points in the diagram and possible auxiliary construction. */
+  geometryPoints?: string;
   title: string;
   difficulty: "심화중" | "심화상";
   /** Why the shortest grade-appropriate solution needs this inference. */

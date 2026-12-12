@@ -129,6 +129,8 @@ export interface ExamStudyDraft {
 
 export interface ExamStudyFamily {
   id: string;
+  /** Dedicated general practice collection, independent of school evidence. */
+  practiceGroup?: "reasoning";
   version: string;
   title: string;
   course: ExamStudyCourse;
@@ -267,6 +269,7 @@ export interface ExamStudyGeneration {
 
 export interface ExamStudyFamilySummary {
   id: string;
+  practiceGroup?: ExamStudyFamily["practiceGroup"];
   version: string;
   title: string;
   course: ExamStudyCourse;

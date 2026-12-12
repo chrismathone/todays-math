@@ -50,14 +50,14 @@ function records(
     )!;
     const other = log.indexOf(wrong + gap) - log.indexOf(wrong) - 1;
     const distanceError = other
-      ? `사이에 다른 수가 $${other}$개나 있습니다`
-      : "두 수가 바로 이웃합니다";
+      ? `사이에 다른 수가 $${other}$개나 있다`
+      : "두 수가 바로 이웃한다";
     const rule = exact ? "정확히 두 대가" : "두 대 이상이";
     const spacing = between ? "다른 수 하나만 사이에 둔" : "서로 이웃한";
     const compare = between
       ? "첫째 수와 셋째 수, 둘째 수와 넷째 수처럼 한 수씩 사이에 두고"
       : "첫째 수와 둘째 수, 둘째 수와 셋째 수처럼 이웃한 수끼리";
-    const treatment = exact ? "기록에서 뺍니다" : "한 번만 적습니다";
+    const treatment = exact ? "기록에서 뺀다" : "한 번만 적는다";
     return {
       parameters: { laps, end, exact, between, gap },
       branch: `${exact ? "exact" : "minimum"}-${between ? "skip" : "adjacent"}`,
@@ -67,9 +67,21 @@ function records(
         `기록에서 ${spacing} 두 수의 차가 $${gap}$인 짝을 모두 찾고, 빠짐없이 찾은 까닭을 설명하세요.`,
       answer,
       steps: [
-        `두 로봇이 출발선을 함께 지나려면 출발 후 지난 시간이 두 로봇의 한 바퀴 소요 시간의 공배수여야 합니다. 두 대씩 짝지어 보니 ${tuples(lapPairs)}의 최소공배수는 차례로 ${numbers(periods)}입니다.`,
-        `세 수의 최소공배수는 $${triple}$입니다. $${end}$초까지 세 쌍의 공배수를 모을 때 세 대가 겹치는 $${triple}$초는 ${treatment}. 시간순으로 적으면 ${numbers(log)}입니다.`,
-        `${compare} 차를 구하면 차례로 ${numbers(jumps)}입니다. 예를 들어 ${tuples([[wrong, wrong + gap]])}도 차가 $${gap}$만큼 나지만 ${distanceError}. 이 짝은 제외합니다. 따라서 조건에 맞는 짝은 ${answer}입니다.`,
+        "각 로봇은 한 바퀴를 돌 때마다 출발선을 지난다. 두 로봇이 동시에 출발선을 지나는 시각은 두 로봇이 각각 한 바퀴를 도는 데 걸리는 시간의 공배수이고, 그중 처음으로 만나는 시각은 최소공배수이다.",
+        ...lapPairs.map(([m, n], i) => {
+          const period = periods[i];
+          const multiples = range(1, Math.floor(end / period)).map(
+            (k) => k * period,
+          );
+          const large = Math.max(m, n),
+            small = Math.min(m, n);
+          const list = range(1, period / large).map((k) => k * large);
+          return `$${m}$초와 $${n}$초가 걸리는 두 대의 경우 $${large}$의 배수 ${numbers(list)} 중 $${small}$의 배수가 처음 나오는 때는 $${period}$초이다. $${end}$초까지 두 대가 동시에 지나는 시각은 ${numbers(multiples)}초이다.`;
+        }),
+        `세 대가 동시에 지나는 시각은 세 목록에 모두 있는 $${triple}$초이다. 세 수의 최소공배수가 $${triple}$이고 다음은 $${2 * triple}$초로 $${end}$초를 넘는다. 따라서 세 대가 겹친 시각은 ${treatment}.`,
+        `각 목록을 합쳐 시간순으로 정리하면 ${numbers(log)}이다. 한 번이라도 두 대가 겹친 시각은 세 목록 중 적어도 한 곳에 있으므로 빠진 기록이 없다.`,
+        `${compare} 차를 구한다. 처음은 $${log[between + 1]}-${log[0]}=${jumps[0]}$이고, 마지막은 $${log.at(-1)}-${log[log.length - 2 - between]}=${jumps.at(-1)}$이다. 처음부터 끝까지 구한 차는 차례로 ${numbers(jumps)}이다.`,
+        `${tuples([[wrong, wrong + gap]])}도 차가 $${gap}$이지만 ${distanceError}. 이 짝은 제외한다. 따라서 위치와 차가 모두 조건에 맞는 짝은 ${answer}이다.`,
       ],
       methods: [
         {

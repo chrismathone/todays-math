@@ -538,6 +538,34 @@ function QuickHarness({
   );
 }
 describe("H2 빠른 구성 조건", () => {
+  it("100문항에 20·14·21갈래를 배정하면 부족한 45문항과 원인을 입력 옆에 알린다", async () => {
+    const scopes = [20, 14, 21].map((count, i) => ({ ...catalog[i], count }));
+    const adapter = source({
+      initialScopes: scopes,
+      loadScopes: vi.fn(async () => scopes),
+    });
+    render(
+      <Harness
+        adapter={adapter}
+        initial={scopes.map((s, i) => question(i + 1, s.id))}
+      />,
+    );
+    await waitFor(() => expect(adapter.loadScopes).toHaveBeenCalled());
+    fireEvent.click(allocations().getByRole("button", { name: "100" }));
+    const status = allocations().getByText(
+      "100문항 요청 · 55문항 배정 · 45문항 부족",
+    ).parentElement;
+    expect(status).toHaveTextContent(
+      "최근 출제를 제외한 선택 범위의 문항류는 총 55갈래",
+    );
+    expect(status).toHaveTextContent("자동 생성하지 않습니다");
+    expect(
+      allocations().getByRole("spinbutton", { name: "총 문항 수" }),
+    ).toHaveValue(100);
+    expect(adapter.compose).not.toHaveBeenCalled();
+    fireEvent.click(allocations().getByRole("button", { name: "25" }));
+    expect(allocations().queryByText(/문항 부족/)).toBeNull();
+  });
   it("여섯 난이도 단계와 직접 입력을 제공하고 지정 없음과 0을 구별한다", () => {
     render(<QuickHarness />);
     expect(screen.getByRole("spinbutton", { name: "총 문항 수" })).toHaveValue(

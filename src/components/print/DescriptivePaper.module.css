@@ -118,6 +118,44 @@
   padding-top: 1.5mm;
   padding-bottom: 1.5mm;
 }
+.rubric[data-reasoning-rubric] thead th:first-child {
+  width: 10%;
+}
+.rubric[data-reasoning-rubric] thead th:nth-child(2) {
+  width: 42%;
+}
+.rubric[data-reasoning-rubric] thead th:nth-child(3) {
+  width: 36%;
+}
+.rubric[data-reasoning-rubric] :is(th, td) {
+  padding: 1.45mm 1.7mm;
+  line-height: 1.45;
+}
+.rubric[data-reasoning-rubric] .marks {
+  gap: 1.2mm;
+}
+.rubric[data-reasoning-rubric] .conclusion {
+  font-size: 12px;
+  font-family: var(--paper-font-sans);
+  margin-bottom: 1.7mm;
+}
+.reasoningSteps {
+  margin: 0 0 2.5mm;
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.reasoningSteps > div {
+  margin: 0;
+}
+.reasoningSteps > div + div {
+  margin-top: 0.8mm;
+}
+.rubric .reasoningCarry {
+  margin-top: 2mm;
+  font-family: var(--paper-font-sans);
+  font-size: 10.5px;
+}
 .subtotal {
   text-align: right;
   padding-top: 2mm;

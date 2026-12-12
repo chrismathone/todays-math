@@ -66,12 +66,12 @@ function partialCase([
   const answer = String(x * y);
   const statement = sum ? "합은" : "차는";
   const skipTen = factors.includes(10)
-    ? "세 자리 수의 10배는 적어도 1000이므로 10은 뺍니다. "
+    ? "세 자리 수의 10배는 적어도 1000이므로 10은 뺀다. "
     : "";
   const short =
     tooSmall.factor === 10
       ? ""
-      : `${multiplication(tooSmall.x, tooSmall.factor)}에서 ${tooSmall.x}은 두 자리 수여서 뺍니다. `;
+      : `${multiplication(tooSmall.x, tooSmall.factor)}에서 ${tooSmall.x}은 두 자리 수여서 뺀다. `;
   return {
     parameters: { cards, relation, value, tens },
     branch: sum ? "add-rows" : "compare-rows",
@@ -81,10 +81,12 @@ function partialCase([
       `처음 구한 곱의 십의 자리 숫자는 ${tens}입니다. 처음 구한 곱은 얼마인지 이유와 함께 쓰세요.`,
     answer,
     steps: [
-      `카드 ${example.a}, ${example.b}를 고르면 세 자리 수의 ${example.a}배와 ${example.b}배의 ${statement} 세 자리 수의 ${example.factor}배입니다. 이처럼 두 숫자의 ${sum ? "합이" : "차가"} 얼마인지에 따라 몇 배인지 정해집니다.`,
-      `카드 두 장에 적힌 수의 ${statement} ${factors.join(", ")} 중 하나입니다. ${skipTen}${value}을 앞에서 찾은 한 자리 수로 각각 나누어 나머지가 없고 몫이 세 자리인 경우를 찾습니다. ${short}남는 경우는 ${candidates.join(", ")}입니다.`,
-      `십의 자리 숫자로 곱한 줄은 한 칸 왼쪽으로 옮깁니다. 예를 들어 $${x}\\times${y}$에서는 ${multiplication(x, u)}의 십의 자리 숫자와 ${multiplication(x, t)}의 일의 자리 숫자를 더합니다. 합이 ${(Math.floor((x * u) / 10) % 10) + ((x * t) % 10)}이므로 곱의 십의 자리 숫자는 ${tens}입니다.`,
-      `각각 두 순서를 모두 살펴보면 ${choices.map((c) => `$${c.x}\\times${c.y}$`).join(", ")}에서 곱의 십의 자리 숫자는 차례로 ${choices.map((c) => c.digit).join(", ")}입니다. 따라서 처음 구한 곱은 ${multiplication(x, y)}입니다.`,
+      `카드 ${example.a}, ${example.b}를 고르면 세 자리 수의 ${example.a}배와 ${example.b}배의 ${statement} 세 자리 수의 ${example.factor}배이다. 따라서 두 숫자의 ${sum ? "합이" : "차가"} 얼마인지 알면 세 자리 수의 몇 배가 ${value}인지 알 수 있다.`,
+      `카드 두 장을 고르는 방법은 ${combinations.map((c) => `(${c.a}, ${c.b})`).join(", ")}이고 이에 따른 ${statement} 차례로 ${combinations.map((c) => c.factor).join(", ")}이다. 같은 수를 한 번씩만 쓰면 ${factors.join(", ")}이다.`,
+      `${skipTen}${value}을 각각의 수로 나눈 몫은 세 자리 수이고 나머지는 없어야 한다. 나누어떨어지는 경우를 곱셈으로 확인하면 ${exact.map((c) => multiplication(c.x, c.factor)).join(", ")}이다. ${short}이 조건을 만족하는 경우는 ${candidates.join(", ")}이다.`,
+      `같은 두 카드를 고르더라도 십의 자리와 일의 자리를 바꾸면 처음 구한 곱이 달라진다. 그래서 남은 카드 짝마다 두 순서를 모두 살펴본다.`,
+      `곱셈에서 십의 자리 숫자로 곱한 줄은 한 칸 왼쪽으로 옮긴다. 예를 들어 $${x}\\times${y}$에서는 ${multiplication(x, u)}의 십의 자리 숫자 ${Math.floor((x * u) / 10) % 10}과 ${multiplication(x, t)}의 일의 자리 숫자 ${(x * t) % 10}을 더한다. 합이 ${(Math.floor((x * u) / 10) % 10) + ((x * t) % 10)}이므로 그 합의 일의 자리 숫자 ${tens}이 곱의 십의 자리 숫자이다.`,
+      `다른 경우도 같은 방법으로 계산하면 ${choices.map((c) => multiplication(c.x, c.y)).join(", ")}이다. 이 중 십의 자리 숫자가 ${tens}인 것은 ${multiplication(x, y)}뿐이다.`,
     ],
     methods: [
       {

@@ -7,6 +7,7 @@ import type {
 } from "@/contracts/examStudy.contract";
 import type { StudioProblem } from "@/components/unified/types";
 import { serializeNativeSolution } from "@/contracts/nativeDescriptive.contract";
+import { REASONING_REQUIREMENT_ID } from "@/lib/examStudy/families/reasoning/types";
 
 async function read<T>(response: Response): Promise<T> {
   const value = await response.json().catch(() => null);
@@ -74,11 +75,32 @@ export function studyProblem(item: ExamStudyItem): StudioProblem {
     item.rubric && !item.solution.includes("채점 기준")
       ? serializeNativeSolution(item.solution, item.rubric)
       : item.solution;
+  // A single written prompt receives the same dedicated answer space and
+  // teacher-only rubric page as other structured descriptive sheets. Leave
+  // legacy and multi-part layouts alone unless their exact spans are known.
+  const rubric = item.rubric;
+  const nativeDescriptive =
+    item.questionType === "서술형" &&
+    rubric?.revision === 2 &&
+    rubric.criteria.every((c) => c.requirementId === REASONING_REQUIREMENT_ID)
+      ? {
+          rubric,
+          requirements: [
+            {
+              requirementId: REASONING_REQUIREMENT_ID,
+              text: item.content,
+              criterionIds: rubric.criteria.map((c) => c.criterionId),
+            },
+          ],
+          modelAnswer: item.solution,
+        }
+      : undefined;
   return {
     id: item.id,
     content: item.content,
     answer: item.answer,
     solution,
+    ...(nativeDescriptive && { nativeDescriptive }),
     questionType:
       item.questionType === "객관식"
         ? "multiple-choice"

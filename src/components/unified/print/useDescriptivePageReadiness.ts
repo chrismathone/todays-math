@@ -36,6 +36,17 @@ export function useDescriptivePageReadiness(
             // occupy printed space. The visible formula is checked separately.
             if (node.closest(".katex-mathml, defs, symbol, clipPath"))
               return false;
+            // KaTeX draws a 400em radical under a clipped viewport. Its path
+            // is intentionally wider than the physical line. Only ignore
+            // that hidden tail, never the SVG viewport, formula or a figure.
+            if (node.matches(".katex .hide-tail > svg[width='400em'] > path")) {
+              const tail = node.closest(".hide-tail");
+              if (
+                tail &&
+                /^(hidden|clip)$/.test(getComputedStyle(tail).overflowX)
+              )
+                return false;
+            }
             const rect = node.getBoundingClientRect();
             if (!rect.width && !rect.height) return false;
             const clipsContent = /hidden|clip|auto|scroll/.test(

@@ -243,6 +243,7 @@ function parallelCase(acb: number, abc: number): ReasoningCase {
 export const circleFamilies: readonly ReasoningFamily[] = [
   {
     id: "reasoning-m3-circle-perpendicular-feet",
+    geometryPoints: "ABPCDEXTMN",
     grade: "중3",
     section: "원주각의 활용",
     title: "두 수선의 발과 교차하는 현의 각",
@@ -254,6 +255,7 @@ export const circleFamilies: readonly ReasoningFamily[] = [
   },
   {
     id: "reasoning-m3-circle-parallel-chord",
+    geometryPoints: "ABCPQO",
     grade: "중3",
     section: "원주각의 활용",
     title: "접선과 평행한 현으로 만든 두 삼각형",

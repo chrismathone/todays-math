@@ -100,7 +100,7 @@ function make([
 }
 
 export const flashIntervals: ReasoningFamily = {
-  id: "reasoning-g3-flash-intervals",
+  id: "reasoning-m1-flash-intervals",
   grade: "중1",
   section: "최대공약수와 최소공배수의 활용",
   title: "세 쌍의 점멸 기록에서 조명 주기 복원하기",

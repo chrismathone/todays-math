@@ -24,6 +24,10 @@ const clues: readonly RowClues[] = [
   [4, 4, 45],
   [3, 5, 22],
   [4, 4, 22],
+  [2, 3, 6],
+  [3, 3, 8],
+  [2, 4, 7],
+  [2, 5, 9],
 ];
 
 function splits(count: number, groups: number): number[][] {

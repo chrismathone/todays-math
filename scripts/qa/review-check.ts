@@ -1,0 +1,107 @@
+import { chromium } from "playwright";
+import { mkdirSync } from "node:fs";
+import assert from "node:assert/strict";
+
+async function inspect() {
+  const browser = await chromium.launch({ channel: "chrome", headless: true });
+  const root = ".qa-artifacts/reasoning/review";
+  mkdirSync(root, { recursive: true });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1240, height: 930 },
+    });
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (entry) => {
+      if (entry.type() === "error") errors.push(entry.text());
+    });
+    await page.goto(process.argv[2]);
+    await page.waitForSelector("#items article", { timeout: 8000 });
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator("#items article .solution summary").first().click();
+    await page.screenshot({ path: root + "/desktop.png" });
+    await page.setViewportSize({ width: 360, height: 850 });
+    let total = 0;
+    for (const grade of ["초3", "초4", "초5", "초6", "중1", "중2", "중3"]) {
+      await page.getByRole("button", { name: grade, exact: true }).click();
+      await page.locator("#toggle").click();
+      const tests = await page.evaluate(() => {
+        const articles = [...document.querySelectorAll<HTMLElement>("article")];
+        const families = articles.map((a) => a.dataset.family);
+        if (families.length === 0 || new Set(families).size !== families.length)
+          throw Error("유형 중복");
+        for (const d of document.querySelectorAll("details.teacher"))
+          (d as HTMLDetailsElement).open = true;
+        const failures: string[] = [];
+        for (const article of articles) {
+          if (
+            article.querySelector(".proof li,.proof ol") ||
+            /[?？]/.test(article.querySelector(".proof")!.textContent!)
+          )
+            failures.push("문체");
+          if (!article.querySelector(".solution[open]"))
+            failures.push("해설 열기");
+          for (const el of article.querySelectorAll<HTMLElement>(
+            ".task,.proof p,.answer,.criterion,.note,figure",
+          )) {
+            if (el.scrollWidth > el.clientWidth + 3)
+              failures.push(
+                article.dataset.family +
+                  " " +
+                  el.className +
+                  " " +
+                  el.clientWidth +
+                  "/" +
+                  el.scrollWidth,
+              );
+          }
+        }
+        if (document.documentElement.scrollWidth > window.innerWidth + 3)
+          failures.push("가로 넘침");
+        if (document.querySelector(".katex-error")) failures.push("수식");
+        return { failures, families };
+      });
+      errors.push(...tests.failures);
+      total += tests.families.length;
+      await page.screenshot({ path: root + "/" + grade + ".png" });
+      const start = await page.locator(".task").first().textContent();
+      await page.locator(".next").first().click();
+      assert.notEqual(await page.locator(".task").first().textContent(), start);
+      await page.locator(".prev").first().click();
+      assert.equal(await page.locator(".task").first().textContent(), start);
+      await page.locator("#reset").click();
+      assert.notEqual(await page.locator(".task").first().textContent(), start);
+      await page.locator("#concept").selectOption({ index: 1 });
+      assert.ok((await page.locator("article").count()) > 0);
+      await page.locator("#concept").selectOption("");
+      for (const tier of ["심화중", "심화상"]) {
+        await page.getByRole("button", { name: tier, exact: true }).click();
+        const headers = await page
+          .locator("article .heading small")
+          .allTextContents();
+        assert.ok(headers.length > 0 && headers.every((t) => t.includes(tier)));
+      }
+      await page.getByRole("button", { name: "전체", exact: true }).click();
+      await page.locator("#coverage summary").click();
+      await page.locator("#matrix tbody tr").first().waitFor({ timeout: 3000 });
+      assert.ok((await page.locator("#matrix tbody tr").count()) > 80);
+      await page.locator("#matrix .link").first().click();
+      assert.ok((await page.locator("article").count()) > 0);
+      await page.locator("#concept").selectOption("");
+    }
+    await page.locator("#toggle").click();
+    await page.emulateMedia({ media: "print" });
+    assert.equal(
+      await page
+        .locator(".proof:visible,.criterion:visible,.answer:visible")
+        .count(),
+      0,
+    );
+    await page.pdf({ path: root + "/practice.pdf", preferCSSPageSize: true });
+    console.log({ total, errors });
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+}
+void inspect();

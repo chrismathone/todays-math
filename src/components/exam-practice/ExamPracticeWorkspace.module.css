@@ -288,6 +288,17 @@
   font-weight: 650;
   margin-top: 12px !important;
 }
+.marks {
+  padding-left: 20px;
+  margin: 8px 0 12px;
+  line-height: 1.65;
+}
+.marks li + li {
+  margin-top: 12px;
+}
+.marks li > div {
+  color: var(--learn-muted);
+}
 .outputAction {
   display: flex;
   flex-wrap: wrap;

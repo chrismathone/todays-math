@@ -124,6 +124,55 @@ describe("integrated registered exam-study generation", () => {
     },
   );
 
+  it("generates the chosen reasoning strategies through the teacher route and rechecks the exact set for print", async () => {
+    const course = "중3";
+    const registered = getExamStudyCatalog(course).families.filter(
+      (f) => f.practiceGroup === "reasoning",
+    );
+    expect(registered.length).toBeGreaterThanOrEqual(5);
+    const recipe: ExamStudyGenerateRequest = {
+      course,
+      format: "서술형",
+      seed: 20261213,
+      count: registered.length,
+      maxPerFamily: 1,
+      familyIds: registered.map((f) => f.id),
+    };
+    const response = await createExamStudy(request(recipe));
+    expect(response.status).toBe(200);
+    const result = (await response.json()).data as ExamStudyGeneration;
+    expect(result.status).toBe("complete");
+    expect(result.questions).toHaveLength(registered.length);
+    expect(result.requirements).toHaveLength(0);
+    expect(
+      result.questions.every(
+        (q) => q.rubric?.revision === 2 && q.questionType === "서술형",
+      ),
+    ).toBe(true);
+    const figure = result.questions.find(
+      (q) => q.familyId === "reasoning-m3-secant-areas",
+    );
+    expect(figure?.figureSvg).toMatch(/<svg[\s>]/);
+    expect(figure?.figureSvg).toContain(
+      'data-label="$\\overline{\\mathrm{PC}}=',
+    );
+    const resolved = await resolveExamStudy(
+      request({ recipe: result.recipe, expectedDigest: result.digest }, true),
+    );
+    expect(resolved.status).toBe(200);
+    expect((await resolved.json()).data.digest).toEqual(result.digest);
+    const altered = await resolveExamStudy(
+      request(
+        {
+          recipe: { ...result.recipe, seed: recipe.seed + 1 },
+          expectedDigest: result.digest,
+        },
+        true,
+      ),
+    );
+    expect(altered.status).toBe(409);
+  }, 60_000);
+
   it("runs authenticated API → actual math → strict Python SVG → reproducible output confirmation", async () => {
     const recipe: ExamStudyGenerateRequest = {
       course: "중1",

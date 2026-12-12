@@ -72,6 +72,80 @@ async function open() {
 }
 
 describe("exam study generation, review and common output", () => {
+  it("keeps written reasoning scoped to visible families, one per strategy, without changing ordinary selection", async () => {
+    const reasoning = (["심화중", "심화상"] as const).map((level, i) => ({
+      ...studyCatalog.families[0],
+      id: `written-${i}`,
+      practiceGroup: "reasoning",
+      title: `추론 유형 ${i + 1}`,
+      difficulties: [level],
+      formats: ["서술형"],
+      fulfills: [],
+    }));
+    fetcher.mockImplementationOnce(async () =>
+      json({
+        data: {
+          ...studyCatalog,
+          families: [...studyCatalog.families, ...reasoning],
+        },
+      }),
+    );
+    const user = await open();
+    await user.click(screen.getByRole("button", { name: "유형 직접 선택" }));
+    await user.click(
+      screen.getByRole("checkbox", { name: /조건에서 식 세우기/ }),
+    );
+    await user.type(
+      screen.getByRole("textbox", { name: /학교 이름/ }),
+      "기존 선택",
+    );
+    await user.click(screen.getByRole("button", { name: "심화 서술형" }));
+    expect(
+      screen.queryByRole("checkbox", { name: /조건에서 식 세우기/ }),
+    ).toBeNull();
+    expect(screen.queryByLabelText("응답 형식")).toBeNull();
+    expect(screen.getByText("2유형 선택 · 서술형 2문항")).toBeVisible();
+    const create = screen.getByRole("button", { name: "연습 문제 만들기" });
+    await user.click(create);
+    const lastRecipe = () =>
+      JSON.parse(
+        String(
+          fetcher.mock.calls.filter((c) => c[1]?.method === "POST").at(-1)?.[1]
+            .body,
+        ),
+      );
+    expect(lastRecipe()).toEqual({
+      course: "중1",
+      format: "서술형",
+      count: 2,
+      maxPerFamily: 1,
+      seed: expect.any(Number),
+      familyIds: ["written-0", "written-1"],
+    });
+    const firstTurn = lastRecipe().seed;
+    await user.selectOptions(screen.getByLabelText("난이도"), "심화상");
+    await user.click(screen.getByRole("checkbox", { name: /추론 유형 2/ }));
+    expect(create).toBeDisabled();
+    await user.click(screen.getByRole("checkbox", { name: /추론 유형 2/ }));
+    await user.click(create);
+    expect(lastRecipe()).toEqual({
+      course: "중1",
+      format: "서술형",
+      count: 1,
+      maxPerFamily: 1,
+      seed: (firstTurn + 1) % 2_147_483_648,
+      familyIds: ["written-1"],
+      difficulty: "심화상",
+    });
+    await user.click(screen.getByRole("button", { name: "유형 직접 선택" }));
+    expect(
+      screen.getByRole("checkbox", { name: /조건에서 식 세우기/ }),
+    ).toBeChecked();
+    expect(screen.getByRole("textbox", { name: /학교 이름/ })).toHaveValue(
+      "기존 선택",
+    );
+  });
+
   it.each(["bank", "arithmetic", "studio", "library", "conceptBlank"] as const)(
     "enables generation for the authorized output menu %s",
     async (menu) => {

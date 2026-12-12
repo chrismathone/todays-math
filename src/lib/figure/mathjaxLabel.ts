@@ -265,8 +265,14 @@ export function isSafeFragment(fragment: string): boolean {
   if (/\son[a-z]+\s*=/i.test(fragment)) return false;
   if (/(href|xlink:href|src)\s*=/i.test(fragment)) return false;
   if (/(javascript:|data:text\/html|url\s*\()/i.test(fragment)) return false;
-  // 남는 것은 그리기 요소뿐이어야 한다.
-  for (const tag of fragment.matchAll(/<\s*\/?\s*([a-zA-Z:]+)/g)) {
+  // MathJax clips the rule above a segment in a numeric SVG viewport.
+  // Permit only its exact wrapper. The contained paths still pass through
+  // the same tag and attribute checks as every other glyph.
+  const glyphs = fragment.replace(
+    /<svg width="\d+(?:\.\d+)?" height="\d+(?:\.\d+)?" x="-?\d+(?:\.\d+)?" y="-?\d+(?:\.\d+)?" viewBox="-?\d+(?:\.\d+)?(?: -?\d+(?:\.\d+)?){3}">(<path\b[^<>]*><\/path>)<\/svg>/g,
+    "$1",
+  );
+  for (const tag of glyphs.matchAll(/<\s*\/?\s*([a-zA-Z:]+)/g)) {
     if (!SAFE_TAGS.has(tag[1]!.toLowerCase())) return false;
   }
   return true;

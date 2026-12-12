@@ -101,7 +101,7 @@ function make([
 }
 
 export const bagSets: ReasoningFamily = {
-  id: "reasoning-g3-bag-sets",
+  id: "reasoning-m1-bag-sets",
   grade: "중1",
   section: "최대공약수와 최소공배수의 활용",
   title: "남은 구슬의 색과 한 봉지의 구슬 수",

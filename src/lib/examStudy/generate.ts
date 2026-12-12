@@ -257,6 +257,9 @@ export async function generateExamStudy(
   let eligible = all.filter(
     (f) =>
       f.course === request.course &&
+      // A school or an unfiltered practice request never silently opts into
+      // these new written strategies. Their general picker sends explicit IDs.
+      (f.practiceGroup !== "reasoning" || !!request.familyIds) &&
       (!request.familyIds || request.familyIds.includes(f.id)) &&
       (!ids.length || f.fulfills.some((r) => ids.includes(r.requirement))),
   );
@@ -344,10 +347,14 @@ export async function generateExamStudy(
       more = true;
       attempts.set(family.id, variant + 1);
       totalAttempts++;
-      const seed = seedFrom({
-        seedMaterial,
-        family: `${family.id}@${family.version}`,
-      });
+      const identity = `${family.id}@${family.version}`;
+      // Adjacent seeds traverse a finite reasoning family once before any
+      // repeat. Hash the starting position only, never the turn itself.
+      const seed =
+        family.practiceGroup === "reasoning" &&
+        family.paramDomain.kind === "finite"
+          ? (seedFrom(identity) + request.seed) % family.paramDomain.size
+          : seedFrom({ seedMaterial, family: identity });
       try {
         const base = family.generate(seed, variant);
         const verification = verifyDraft(family, base);
@@ -537,6 +544,14 @@ export async function generateExamStudy(
     selected = [];
   }
 
+  if (selected.every((c) => c.family.practiceGroup === "reasoning")) {
+    // Keep the seeded order among peers, then finish with the hardest tier.
+    selected.sort(
+      (a, b) =>
+        Number(a.draft.difficulty === "심화상") -
+        Number(b.draft.difficulty === "심화상"),
+    );
+  }
   const questions: ExamStudyItem[] = selected.map((c) => ({
     ...c.draft,
     parameters: c.params,

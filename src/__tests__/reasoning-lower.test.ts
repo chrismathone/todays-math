@@ -1,7 +1,10 @@
 import katex from "katex";
 import { describe, expect, it } from "vitest";
 import { bareNumbers, josaFaults } from "@/lib/elementary/rules";
-import { lowerFamilies } from "@/lib/examStudy/families/reasoning/lower";
+import { lowerFamilies as allLowerFamilies } from "@/lib/examStudy/families/reasoning/lower";
+
+// These parsers and independent checks cover the division and product tasks.
+const lowerFamilies = allLowerFamilies.slice(0, 4);
 
 const [bags, crossed, partial, endings] = lowerFamilies;
 const numbers = (text: string) =>

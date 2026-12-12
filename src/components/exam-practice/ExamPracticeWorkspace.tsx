@@ -36,9 +36,24 @@ const WorksheetEditor = dynamic(
 );
 const noop = () => {};
 const PAGE_SIZE = 20;
+
+// One local counter per grade, with no school, student or question data.
+// It advances only after successful generation. Keep it on reload in this tab.
+function startReasoningTurn(key: string) {
+  try {
+    const raw = window.sessionStorage.getItem(key);
+    if (raw && /^\d+$/.test(raw) && Number(raw) < 2_147_483_648)
+      return Number(raw);
+  } catch {
+    // A private browsing policy may disable storage.
+  }
+  return crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000_000;
+}
 type Conditions = {
   course: ExamStudyCourse;
-  mode: "profile" | "general";
+  mode: "profile" | "general" | "reasoning";
+  reasoningLevel: "" | "심화중" | "심화상";
+  omittedReasoning: string[];
   profileId: string;
   schoolName: string;
   familyIds: string[];
@@ -61,6 +76,8 @@ export function ExamPracticeWorkspace({
   const [conditions, setConditions] = useState<Conditions>({
     course: "중1",
     mode: "profile",
+    reasoningLevel: "",
+    omittedReasoning: [],
     profileId: "",
     schoolName: "",
     familyIds: [],
@@ -95,6 +112,7 @@ export function ExamPracticeWorkspace({
   const generation = useRef<AbortController | null>(null);
   const sequence = useRef(0);
   const seed = useRef(20261018);
+  const reasoningTurns = useRef(new Map<string, number>());
 
   useEffect(() => {
     const controller = new AbortController();
@@ -133,6 +151,24 @@ export function ExamPracticeWorkspace({
     [];
   const families =
     catalog?.families.filter((item) => item.course === conditions.course) ?? [];
+  const reasoning = conditions.mode === "reasoning";
+  const reasoningRows = families.filter(
+    (item) =>
+      item.practiceGroup === "reasoning" &&
+      (!conditions.reasoningLevel ||
+        item.difficulties.includes(conditions.reasoningLevel)),
+  );
+  const reasoningIds = reasoningRows
+    .filter((item) => !conditions.omittedReasoning.includes(item.id))
+    .map((item) => item.id);
+  const validCount = reasoning
+    ? reasoningIds.length > 0 && reasoningIds.length <= 30
+    : Number.isInteger(conditions.count) &&
+      conditions.count >= 1 &&
+      conditions.count <= 30 &&
+      Number.isInteger(conditions.maxPerFamily) &&
+      conditions.maxPerFamily >= 1 &&
+      conditions.maxPerFamily <= 30;
   const sections = [...new Set(families.flatMap((item) => item.unitSections))];
   const visible = families.filter(
     (item) =>
@@ -165,7 +201,13 @@ export function ExamPracticeWorkspace({
   }
 
   function changeCourse(course: ExamStudyCourse) {
-    change({ course, profileId: "", familyIds: [], requirementIds: null });
+    change({
+      course,
+      profileId: "",
+      familyIds: [],
+      requirementIds: null,
+      omittedReasoning: [],
+    });
     setCatalogState({ course, status: "loading" });
     setSection("");
     setQuery("");
@@ -196,7 +238,7 @@ export function ExamPracticeWorkspace({
   }
 
   async function create() {
-    if (!catalog || !canOutput) return;
+    if (!catalog || !canOutput || !validCount) return;
     if (conditions.mode === "general" && !conditions.familyIds.length) {
       setMessage("연습할 유형을 하나 이상 선택해 주세요.");
       return;
@@ -207,26 +249,44 @@ export function ExamPracticeWorkspace({
       );
       return;
     }
-    const recipe: ExamStudyGenerateRequest = {
-      course: conditions.course,
-      count: conditions.count,
-      format: conditions.format,
-      seed: seed.current,
-      maxPerFamily: conditions.maxPerFamily,
-      ...(conditions.difficulty ? { difficulty: conditions.difficulty } : {}),
-      ...(conditions.mode === "profile" && profile
-        ? {
-            profileId: profile.id,
-            schoolName: profile.schoolName,
-            requirementIds,
-          }
-        : {
-            familyIds: conditions.familyIds,
-            ...(conditions.schoolName.trim()
-              ? { schoolName: conditions.schoolName.trim() }
-              : {}),
-          }),
-    };
+    const turnKey = `mathgen:practice:reasoning:v1:${conditions.course}`;
+    const start = reasoning
+      ? (reasoningTurns.current.get(turnKey) ?? startReasoningTurn(turnKey))
+      : seed.current;
+    const recipe: ExamStudyGenerateRequest = reasoning
+      ? {
+          course: conditions.course,
+          familyIds: reasoningIds,
+          count: reasoningIds.length,
+          format: "서술형",
+          maxPerFamily: 1,
+          seed: start,
+          ...(conditions.reasoningLevel
+            ? { difficulty: conditions.reasoningLevel }
+            : {}),
+        }
+      : {
+          course: conditions.course,
+          count: conditions.count,
+          format: conditions.format,
+          seed: seed.current,
+          maxPerFamily: conditions.maxPerFamily,
+          ...(conditions.difficulty
+            ? { difficulty: conditions.difficulty }
+            : {}),
+          ...(conditions.mode === "profile" && profile
+            ? {
+                profileId: profile.id,
+                schoolName: profile.schoolName,
+                requirementIds,
+              }
+            : {
+                familyIds: conditions.familyIds,
+                ...(conditions.schoolName.trim()
+                  ? { schoolName: conditions.schoolName.trim() }
+                  : {}),
+              }),
+        };
     generation.current?.abort();
     const controller = new AbortController();
     generation.current = controller;
@@ -242,17 +302,29 @@ export function ExamPracticeWorkspace({
       let next: ExamStudyGeneration | null = null;
       for (let attempt = 0; attempt < 3; attempt += 1) {
         const candidate = await generateStudy(
-          { ...recipe, seed: seed.current },
+          { ...recipe, seed: (start + attempt) % 2_147_483_648 },
           controller.signal,
         );
         if (current !== sequence.current || controller.signal.aborted) return;
-        seed.current = (seed.current + 1) % 2_147_483_648;
+        if (!reasoning) seed.current = (seed.current + 1) % 2_147_483_648;
         const candidateKeys = candidate.questions
           .map((item) => item.logicalKey)
           .sort()
           .join("\n");
         if (previousKeys && candidateKeys === previousKeys) continue;
         next = candidate;
+        if (reasoning && candidate.questions.length) {
+          // A rejected figure may have consumed more than one variant.
+          const used =
+            1 + Math.max(0, ...candidate.questions.map((q) => q.variant));
+          const turn = (start + attempt + used) % 2_147_483_648;
+          reasoningTurns.current.set(turnKey, turn);
+          try {
+            window.sessionStorage.setItem(turnKey, String(turn));
+          } catch {
+            // The in-memory counter remains available while this page is open.
+          }
+        }
         break;
       }
       if (!next) {
@@ -263,7 +335,9 @@ export function ExamPracticeWorkspace({
       }
       setResult(next);
       setTitle(
-        `${conditions.mode === "profile" && profile ? `${profile.schoolName} · ` : ""}${conditions.course} 범위 연습`,
+        reasoning
+          ? `${conditions.course} 심화 서술형`
+          : `${conditions.mode === "profile" && profile ? `${profile.schoolName} · ` : ""}${conditions.course} 범위 연습`,
       );
       setPrintOptions((previous) => ({ ...previous, showAnswers: false }));
       setPrintMeta((previous) => ({
@@ -382,6 +456,13 @@ export function ExamPracticeWorkspace({
               onClick={() => change({ mode: "general" })}
             >
               유형 직접 선택
+            </button>
+            <button
+              type="button"
+              aria-pressed={reasoning}
+              onClick={() => change({ mode: "reasoning" })}
+            >
+              심화 서술형
             </button>
           </div>
           <label className={s.field}>
@@ -607,75 +688,148 @@ export function ExamPracticeWorkspace({
               </div>
             </>
           )}
-          <div className={s.fields}>
-            <label className={s.field}>
-              <span>응답 형식</span>
-              <select
-                value={conditions.format}
-                onChange={(event) =>
-                  change({ format: event.target.value as Conditions["format"] })
-                }
-              >
-                {["혼합", "객관식", "단답형", "서술형"].map((format) => (
-                  <option key={format} value={format}>
-                    {format}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={s.field}>
-              <span>난이도</span>
-              <select
-                value={conditions.difficulty}
-                onChange={(event) =>
-                  change({
-                    difficulty: event.target.value as Conditions["difficulty"],
-                  })
-                }
-              >
-                <option value="">지원하는 난이도 모두</option>
-                {DIFFICULTY_LADDER.map((tier) => (
-                  <option key={tier} value={tier}>
-                    {tier}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={s.field}>
-              <span>문항 수</span>
-              <input
-                type="number"
-                min={1}
-                max={30}
-                value={
-                  Number.isFinite(conditions.count) ? conditions.count : ""
-                }
-                onChange={(event) =>
-                  change({ count: event.target.valueAsNumber })
-                }
-              />
-            </label>
-            <label className={s.field}>
-              <span>유형마다 최대 문항 수</span>
-              <input
-                type="number"
-                min={1}
-                max={30}
-                value={
-                  Number.isFinite(conditions.maxPerFamily)
-                    ? conditions.maxPerFamily
-                    : ""
-                }
-                onChange={(event) =>
-                  change({ maxPerFamily: event.target.valueAsNumber })
-                }
-              />
-            </label>
-          </div>
-          <p className={s.muted}>
-            형식만 다른 같은 문제는 한 번만 포함합니다. 서술형은 풀이 과정과
-            채점 기준이 있는 유형에서 제공합니다.
-          </p>
+          {reasoning && catalog && (
+            <>
+              <label className={s.field}>
+                <span>난이도</span>
+                <select
+                  value={conditions.reasoningLevel}
+                  onChange={(event) =>
+                    change({
+                      reasoningLevel: event.target
+                        .value as Conditions["reasoningLevel"],
+                    })
+                  }
+                >
+                  <option value="">심화중 · 심화상</option>
+                  <option value="심화중">심화중</option>
+                  <option value="심화상">심화상</option>
+                </select>
+              </label>
+              {reasoningRows.length ? (
+                <>
+                  <p className={s.muted}>
+                    선택한 유형에서 한 문제씩 만듭니다. ‘유형 직접 선택’에서 한
+                    유형을 여러 번 연습할 수 있습니다.
+                  </p>
+                  <ul className={s.list} aria-label="심화 서술형 유형">
+                    {reasoningRows.map((family) => (
+                      <li key={family.id}>
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={reasoningIds.includes(family.id)}
+                            onChange={(event) =>
+                              change({
+                                omittedReasoning: event.target.checked
+                                  ? conditions.omittedReasoning.filter(
+                                      (id) => id !== family.id,
+                                    )
+                                  : [...conditions.omittedReasoning, family.id],
+                              })
+                            }
+                          />
+                          <span>
+                            {family.title}
+                            <small>
+                              {family.difficulties.join(" · ")} ·{" "}
+                              {family.unitSections.join(" · ")}
+                            </small>
+                          </span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className={s.muted} role="status">
+                    {validCount
+                      ? `${reasoningIds.length}유형 선택 · 서술형 ${reasoningIds.length}문항`
+                      : "출제할 유형을 1~30개 선택해 주세요."}
+                  </p>
+                </>
+              ) : (
+                <p className={s.notice} role="status">
+                  이 조건에 등록된 심화 서술형이 없습니다. 초3~중3에서 학년과
+                  난이도를 선택해 주세요.
+                </p>
+              )}
+            </>
+          )}
+          {!reasoning && (
+            <>
+              <div className={s.fields}>
+                <label className={s.field}>
+                  <span>응답 형식</span>
+                  <select
+                    value={conditions.format}
+                    onChange={(event) =>
+                      change({
+                        format: event.target.value as Conditions["format"],
+                      })
+                    }
+                  >
+                    {["혼합", "객관식", "단답형", "서술형"].map((format) => (
+                      <option key={format} value={format}>
+                        {format}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className={s.field}>
+                  <span>난이도</span>
+                  <select
+                    value={conditions.difficulty}
+                    onChange={(event) =>
+                      change({
+                        difficulty: event.target
+                          .value as Conditions["difficulty"],
+                      })
+                    }
+                  >
+                    <option value="">지원하는 난이도 모두</option>
+                    {DIFFICULTY_LADDER.map((tier) => (
+                      <option key={tier} value={tier}>
+                        {tier}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className={s.field}>
+                  <span>문항 수</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={30}
+                    value={
+                      Number.isFinite(conditions.count) ? conditions.count : ""
+                    }
+                    onChange={(event) =>
+                      change({ count: event.target.valueAsNumber })
+                    }
+                  />
+                </label>
+                <label className={s.field}>
+                  <span>유형마다 최대 문항 수</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={30}
+                    value={
+                      Number.isFinite(conditions.maxPerFamily)
+                        ? conditions.maxPerFamily
+                        : ""
+                    }
+                    onChange={(event) =>
+                      change({ maxPerFamily: event.target.valueAsNumber })
+                    }
+                  />
+                </label>
+              </div>
+              <p className={s.muted}>
+                형식만 다른 같은 문제는 한 번만 포함합니다. 서술형은 풀이 과정과
+                채점 기준이 있는 유형에서 제공합니다.
+              </p>
+            </>
+          )}
           {message && (
             <p className={s.error} role="alert">
               {message}
@@ -684,17 +838,7 @@ export function ExamPracticeWorkspace({
           <button
             className={s.primary}
             type="button"
-            disabled={
-              !catalog ||
-              busy ||
-              !canOutput ||
-              !Number.isInteger(conditions.count) ||
-              conditions.count < 1 ||
-              conditions.count > 30 ||
-              !Number.isInteger(conditions.maxPerFamily) ||
-              conditions.maxPerFamily < 1 ||
-              conditions.maxPerFamily > 30
-            }
+            disabled={!catalog || busy || !canOutput || !validCount}
             onClick={() => void create()}
           >
             {busy ? "문항 만드는 중…" : "연습 문제 만들기"}

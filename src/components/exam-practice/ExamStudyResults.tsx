@@ -116,10 +116,66 @@ export function ExamStudyResults({
                 <summary>정답·풀이 보기</summary>
                 <p className={s.answerLabel}>정답</p>
                 <MathText text={item.answer} as="div" />
-                <p className={s.answerLabel}>
-                  풀이{item.rubric ? "와 채점 기준" : ""}
-                </p>
-                <SolutionText text={problem.solution} />
+                {problem.nativeDescriptive ? (
+                  <>
+                    <p className={s.answerLabel}>풀이</p>
+                    <SolutionText
+                      text={problem.nativeDescriptive.modelAnswer}
+                    />
+                    <p className={s.answerLabel}>난이도 판단 근거</p>
+                    <MathText text={item.difficultyBasis.join(" ")} as="div" />
+                    <p className={s.answerLabel}>
+                      채점 기준 · 총{" "}
+                      {problem.nativeDescriptive.rubric.totalPoints}점
+                    </p>
+                    <ol className={s.marks}>
+                      {problem.nativeDescriptive.rubric.criteria.map(
+                        (criterion) => (
+                          <li key={criterion.criterionId}>
+                            <strong>{criterion.points}점</strong>{" "}
+                            <MathText
+                              text={
+                                criterion.role === "answer"
+                                  ? criterion.scoring.full
+                                  : criterion.expected
+                              }
+                            />
+                            {criterion.scoring.partial.map((part) => (
+                              <div key={part.points}>
+                                {part.points}점 ·{" "}
+                                <MathText text={part.condition} />
+                              </div>
+                            ))}
+                            <div>
+                              0점 · <MathText text={criterion.scoring.zero} />
+                            </div>
+                            <div>
+                              다른 풀이 ·{" "}
+                              <MathText
+                                text={criterion.alternatives.join(" / ")}
+                              />
+                            </div>
+                            <div>
+                              흔한 오류 ·{" "}
+                              <MathText text={criterion.errors.join(" / ")} />
+                            </div>
+                          </li>
+                        ),
+                      )}
+                    </ol>
+                    <p className={s.muted}>
+                      앞에서 계산을 틀려도 그 값을 사용한 다음 추론이 옳으면
+                      해당 방법 점수를 인정합니다.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className={s.answerLabel}>
+                      풀이{item.rubric ? "와 채점 기준" : ""}
+                    </p>
+                    <SolutionText text={problem.solution} />
+                  </>
+                )}
               </details>
             </li>
           );

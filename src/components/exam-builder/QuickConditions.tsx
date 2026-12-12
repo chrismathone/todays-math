@@ -14,6 +14,7 @@ import s from "./ExamBuilder.module.css";
 export default function QuickConditions({
   value,
   total,
+  capacity,
   ladder,
   recentDays,
   disabled,
@@ -21,6 +22,7 @@ export default function QuickConditions({
 }: {
   value: AppliedConditions;
   total: number;
+  capacity?: { limit: number; distinct: boolean };
   ladder: readonly string[];
   recentDays: number;
   disabled: boolean;
@@ -65,6 +67,32 @@ export default function QuickConditions({
         onChange({ ...value, total }),
       )}
       <small>비우면 범위별 수의 합으로 구성합니다.</small>
+      {capacity && value.total !== null && value.total > total && (
+        <div className={s.quickShortage} role="status">
+          <strong>
+            {value.total}문항 요청 · {total}문항 배정 · {value.total - total}
+            문항 부족
+          </strong>
+          {capacity.limit < value.total ? (
+            <p>
+              {value.recent ? "최근 출제를 제외한 " : ""}선택 범위의
+              {capacity.distinct
+                ? ` 문항류는 총 ${capacity.limit}갈래입니다. 한 갈래에서 한 문항씩 고릅니다.`
+                : ` 출제 가능 수는 총 ${capacity.limit}문항입니다.`}{" "}
+              범위를 추가하거나 총 문항 수를 줄여 주세요.
+            </p>
+          ) : (
+            <p>
+              차시별 배정 수와 고정한 수를 확인해 주세요. 남는 수는 다른 차시로
+              자동 배분되지 않습니다.
+            </p>
+          )}
+          <p>
+            문제은행에 있는 문항만 사용하며 부족한 문항은 자동 생성하지
+            않습니다.
+          </p>
+        </div>
+      )}
       <div className={s.quickPresets} aria-label="총 문항 수 빠른 선택">
         {[25, 50, 75, 100].map((total) => (
           <button

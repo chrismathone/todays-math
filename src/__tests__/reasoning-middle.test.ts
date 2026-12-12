@@ -9,8 +9,8 @@ function byId(id: string) {
   return family;
 }
 
-const bags = byId("reasoning-g3-bag-sets");
-const lights = byId("reasoning-g3-flash-intervals");
+const bags = byId("reasoning-m1-bag-sets");
+const lights = byId("reasoning-m1-flash-intervals");
 const robots = byId("reasoning-m2-robot-gaps");
 const tank = byId("reasoning-m2-tank-levels");
 

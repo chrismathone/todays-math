@@ -12,6 +12,7 @@ import { legacyStudyFamilies } from "./adapters";
 import { familyCoverage } from "./evidence";
 import { ADVANCED_STUDY_FAMILIES } from "./families/advanced";
 import { MIDDLE_STUDY_FAMILIES } from "./families/middle";
+import { REASONING_STUDY_FAMILIES } from "./families/reasoning";
 import { sha256, stableStringify } from "./identity";
 import { EXAM_STUDY_PROFILES } from "./profiles";
 import { STUDY_REQUIREMENTS } from "./requirements";
@@ -98,6 +99,7 @@ let registry: readonly ExamStudyFamily[] | undefined;
 export function examStudyFamilies(): readonly ExamStudyFamily[] {
   if (!registry) {
     registry = [
+      ...REASONING_STUDY_FAMILIES,
       ...MIDDLE_STUDY_FAMILIES,
       ...ADVANCED_STUDY_FAMILIES,
       ...legacyStudyFamilies(),
@@ -119,6 +121,7 @@ export function studyManifestVersion(
         id: f.id,
         version: f.version,
         course: f.course,
+        ...(f.practiceGroup && { practiceGroup: f.practiceGroup }),
         source: f.source,
         fulfills: f.fulfills,
         formats: f.formats,
@@ -155,6 +158,7 @@ export function getExamStudyCatalog(
       .filter((f) => course === undefined || f.course === course)
       .map((f) => ({
         id: f.id,
+        ...(f.practiceGroup && { practiceGroup: f.practiceGroup }),
         version: f.version,
         title: f.title,
         course: f.course,
