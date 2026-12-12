@@ -57,6 +57,35 @@ beforeEach(() => {
   session.mockReset();
 });
 
+describe("오늘의 개념 제작 목록 상한", () => {
+  it("정확한 수신 POST만 1MiB 초과를 본문 읽기 전에 거절한다", async () => {
+    const path = "/api/concept/production",
+      limit = 1024 * 1024;
+    const call = proxy as unknown as (req: NextRequest) => Promise<Response>;
+    const invoke = (path: string, size?: number, method = "POST") => {
+      const request = req(method, path);
+      if (size !== undefined)
+        request.headers.set("Content-Length", String(size));
+      return call(request);
+    };
+    const response = await invoke(path + "?v=1", limit + 1);
+    expect(response.status).toBe(413);
+    expect((await response.json()).error).toMatchObject({
+      code: "PAYLOAD_TOO_LARGE",
+      message: expect.stringMatching(/요청 크기.*1MiB/),
+    });
+    for (const length of [undefined, limit - 1, limit])
+      expect((await invoke(path, length)).status).toBe(200);
+    expect((await invoke(path, limit + 1, "GET")).status).toBe(200);
+    for (const other of [
+      path + "-other",
+      "/api/concept/batch",
+      "/api/textbook/uploads/test",
+    ]) {
+      expect((await invoke(other, limit + 1)).status).toBe(200);
+    }
+  });
+});
 describe("관문은 하나다", () => {
   /**
    * 🔴 이 검사가 없어서 **서버가 안 뜨는 커밋**을 만들 뻔했다(2026-08-20).

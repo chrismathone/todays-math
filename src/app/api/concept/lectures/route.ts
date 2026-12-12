@@ -13,6 +13,7 @@ import {
   conceptUnitLecturesResponseSchema,
 } from "@/contracts/conceptAdmin.contract";
 import { authorizeAccount } from "@/lib/accountAccess";
+import { authorizeTextbook } from "@/lib/textbook/server/authorize";
 import { jsonError, jsonOk, validationError } from "@/lib/apiResponse";
 import {
   loadUnitLectures,
@@ -27,7 +28,11 @@ async function handleGet(request: Request) {
     Object.fromEntries(new URL(request.url).searchParams),
   );
   if (!query.success) return validationError(query.error);
-  const result = await loadUnitLectures(query.data.unitId);
+  const result = await loadUnitLectures(
+    query.data.unitId,
+    async () => (await authorizeTextbook(request)).actor,
+    access.account.isAdmin,
+  );
   if (!result.ok)
     return jsonError(
       result.code,

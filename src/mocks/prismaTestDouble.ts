@@ -17,7 +17,10 @@ import { ACTUAL_FORMAT_VERSION } from "@/lib/problem/actualFormat";
 import { classifyFormat, type ProblemFormat } from "@/lib/problem/provenance";
 import { questionBucketsFromRows } from "@/lib/problem/questionCountBuckets";
 import { problemIneligibleCode } from "@/lib/problemEligibility";
-import { BANK_SOURCE_GROUPS, BANK_SOURCE_GROUP_SOURCES } from "@/contracts/bankSource.contract";
+import {
+  BANK_SOURCE_GROUPS,
+  BANK_SOURCE_GROUP_SOURCES,
+} from "@/contracts/bankSource.contract";
 
 import type {
   ClassEntity,
@@ -718,6 +721,15 @@ let examRows: ExamRow[] = [];
 let examQuestionRows: ExamQuestionRow[] = [];
 let predictionRunRows: PredictionRunRow[] = [];
 let actualExamScoreRows: ActualExamScoreRow[] = [];
+type ProductionListRow = {
+  id: number;
+  revision: string;
+  generatedAt: Date;
+  receivedAt: Date;
+  document: unknown;
+  anchors: Record<string, string>;
+};
+let productionListRows: ProductionListRow[] = [];
 let conceptLectureRows: ConceptLectureRow[] = [];
 let conceptLectureViewRows: ConceptLectureViewRow[] = [];
 
@@ -816,6 +828,7 @@ export function resetPrismaTestDouble() {
   actualExamScoreRows = [];
   // 오늘의 개념 — 강의가 **없는 것이 정상**이다(공유 DB 도 빈 표). 시드로 채우면 «강의 없음»
   // 빈 상태를 겨누는 시험이 분모를 잃는다.
+  productionListRows = [];
   conceptLectureRows = [];
   conceptLectureViewRows = [];
 }
@@ -1138,12 +1151,22 @@ function paginate<T>(rows: T[], skip = 0, take?: number): T[] {
 }
 
 /** Curriculum/source metadata GROUP BY; never compute problem inventory here. */
-function groupMetadataRows<T extends object>(rows: T[], args: {
-  by: string[]; where?: Record<string, unknown>; _min?: { orderIndex?: boolean }; orderBy?: unknown;
-}) {
-  if (Object.keys(args).some((key) => !["by", "where", "_min", "orderBy"].includes(key)) ||
-      args.by.some((key) => !["grade", "chapter"].includes(key)) ||
-      (args._min && Object.keys(args._min).some((key) => key !== "orderIndex")))
+function groupMetadataRows<T extends object>(
+  rows: T[],
+  args: {
+    by: string[];
+    where?: Record<string, unknown>;
+    _min?: { orderIndex?: boolean };
+    orderBy?: unknown;
+  },
+) {
+  if (
+    Object.keys(args).some(
+      (key) => !["by", "where", "_min", "orderBy"].includes(key),
+    ) ||
+    args.by.some((key) => !["grade", "chapter"].includes(key)) ||
+    (args._min && Object.keys(args._min).some((key) => key !== "orderIndex"))
+  )
     throw new Error("prismaTestDouble: unsupported metadata groupBy");
   const groups = new Map<string, Record<string, unknown>>();
   for (const row of rows.filter((row) => matchesWhere(row, args.where))) {
@@ -1151,21 +1174,40 @@ function groupMetadataRows<T extends object>(rows: T[], args: {
     const values = Object.fromEntries(args.by.map((key) => [key, record[key]]));
     const key = JSON.stringify(values);
     const current = groups.get(key);
-    const previous = (current?._min as { orderIndex: number } | undefined)?.orderIndex ?? Infinity;
-    groups.set(key, { ...values, ...(args._min?.orderIndex ? {
-      _min: { orderIndex: Math.min(previous, Number(record.orderIndex)) },
-    } : {}) });
+    const previous =
+      (current?._min as { orderIndex: number } | undefined)?.orderIndex ??
+      Infinity;
+    groups.set(key, {
+      ...values,
+      ...(args._min?.orderIndex
+        ? {
+            _min: { orderIndex: Math.min(previous, Number(record.orderIndex)) },
+          }
+        : {}),
+    });
   }
-  const specs = (Array.isArray(args.orderBy) ? args.orderBy : [args.orderBy]).flatMap((spec) =>
-    spec ? Object.entries(spec as Record<string, unknown>).flatMap(([key, order]) =>
-      key === "_min" ? Object.entries(order as Record<string, string>).map(([field, dir]) => [`_min.${field}`, dir]) : [[key, String(order)]],
-    ) : [],
+  const specs = (
+    Array.isArray(args.orderBy) ? args.orderBy : [args.orderBy]
+  ).flatMap((spec) =>
+    spec
+      ? Object.entries(spec as Record<string, unknown>).flatMap(
+          ([key, order]) =>
+            key === "_min"
+              ? Object.entries(order as Record<string, string>).map(
+                  ([field, dir]) => [`_min.${field}`, dir],
+                )
+              : [[key, String(order)]],
+        )
+      : [],
   );
   return [...groups.values()].sort((a, b) => {
     for (const [field, dir] of specs) {
-      const value = (row: Record<string, unknown>) => field.startsWith("_min.")
-        ? (row._min as Record<string, number>)[field.slice(5)] : row[field];
-      const av = value(a) as string | number, bv = value(b) as string | number;
+      const value = (row: Record<string, unknown>) =>
+        field.startsWith("_min.")
+          ? (row._min as Record<string, number>)[field.slice(5)]
+          : row[field];
+      const av = value(a) as string | number,
+        bv = value(b) as string | number;
       if (av !== bv) return (av < bv ? -1 : 1) * (dir === "desc" ? -1 : 1);
     }
     return 0;
@@ -2890,12 +2932,46 @@ const prismaModels = {
       return actualExamScoreRows.filter((row) => matchesWhere(row, where));
     },
   },
+  /** 제작 목록 한 벌과 초안이 속한 영상 판. */
+  conceptProductionList: {
+    async findUnique({ where }: { where: { id: number } }) {
+      return structuredClone(
+        productionListRows.find((row) => row.id === where.id) ?? null,
+      );
+    },
+    async create({ data }: { data: Omit<ProductionListRow, "anchors"> }) {
+      if (productionListRows.length)
+        throw prismaKnownError("P2002", "이미 받은 제작 목록");
+      const row = { ...data, anchors: {} };
+      productionListRows.push(row);
+      return row;
+    },
+    async updateMany({
+      where,
+      data,
+    }: {
+      where: Record<string, unknown>;
+      data: Partial<ProductionListRow>;
+    }) {
+      const hits = productionListRows.filter((row) => matchesWhere(row, where));
+      hits.forEach((row) => Object.assign(row, data));
+      return { count: hits.length };
+    },
+  },
   /**
    * 오늘의 개념 강의 — `/api/concept/**` 가 부르는 것만. unique(`source_job_id`)와 DB CHECK
    * (마이그레이션 20260915150000 «손으로 더한 것»)를 흉내 낸다 — 가짜가 받아 주면 라우트의
    * 충돌 분기(P2002 → 409)가 시험에서만 통째로 건너뛰어진다.
    */
   conceptLecture: {
+    async createMany({
+      data,
+    }: {
+      data: Omit<ConceptLectureRow, "createdAt" | "updatedAt">[];
+    }) {
+      for (const row of data) await this.create({ data: row });
+      return { count: data.length };
+    },
     async findMany({
       where,
       orderBy,
@@ -3179,12 +3255,14 @@ function snapshotRows() {
     actualExamScoreRows,
     eywaSyncRunRows,
     eywaSyncLedgerRows,
+    productionListRows,
     conceptLectureRows,
     conceptLectureViewRows,
   });
 }
 
 function restoreRows(snapshot: ReturnType<typeof snapshotRows>) {
+  productionListRows = snapshot.productionListRows;
   conceptLectureRows = snapshot.conceptLectureRows;
   conceptLectureViewRows = snapshot.conceptLectureViewRows;
   classRows = snapshot.classRows;
@@ -3216,40 +3294,87 @@ function restoreRows(snapshot: ReturnType<typeof snapshotRows>) {
 /** In-memory tests cannot prove PostgreSQL contention. Only the explicit lock statements are
  * accepted here; unknown SQL fails. Runtime code always executes real database locks.
  */
-async function testLockQuery(query: { sql: string; values?: readonly unknown[] }): Promise<unknown[]> {
+async function testLockQuery(query: {
+  sql: string;
+  values?: readonly unknown[];
+}): Promise<unknown[]> {
   if ((query as { bankHeldSourceGroups?: boolean }).bankHeldSourceGroups) {
     const shared = problemRows.filter((row) => row.pool === "shared");
-    const identity = (row: (typeof shared)[number]) => row.questionGroupKey ?? `row:${row.id}`;
-    return [{
-      total: new Set(shared.map(identity)).size,
-      ...Object.fromEntries(BANK_SOURCE_GROUPS.map((group) => [group,
-        new Set(shared.filter((row) => BANK_SOURCE_GROUP_SOURCES[group].includes(row.source)).map(identity)).size,
-      ])),
-    }];
+    const identity = (row: (typeof shared)[number]) =>
+      row.questionGroupKey ?? `row:${row.id}`;
+    return [
+      {
+        total: new Set(shared.map(identity)).size,
+        ...Object.fromEntries(
+          BANK_SOURCE_GROUPS.map((group) => [
+            group,
+            new Set(
+              shared
+                .filter((row) =>
+                  BANK_SOURCE_GROUP_SOURCES[group].includes(row.source),
+                )
+                .map(identity),
+            ).size,
+          ]),
+        ),
+      },
+    ];
   }
   if ((query as { bankHeldTextbookKinds?: boolean }).bankHeldTextbookKinds) {
-    const books = new Set(sourceBookRows.filter((book) => book.kind === "school_textbook").map((book) => book.id));
-    const materials = new Map(sourceMaterialRows.filter((m) => books.has(m.bookId)).map((m) => [m.id, m.kind]));
+    const books = new Set(
+      sourceBookRows
+        .filter((book) => book.kind === "school_textbook")
+        .map((book) => book.id),
+    );
+    const materials = new Map(
+      sourceMaterialRows
+        .filter((m) => books.has(m.bookId))
+        .map((m) => [m.id, m.kind]),
+    );
     const byKind = new Map<string, Set<string>>();
     for (const row of problemRows) {
-      const kind = row.pool === "shared" && row.source === "school_textbook" ? materials.get(row.sourceMaterialId ?? "") : undefined;
-      if (kind) byKind.set(kind, (byKind.get(kind) ?? new Set()).add(row.questionGroupKey ?? `row:${row.id}`));
+      const kind =
+        row.pool === "shared" && row.source === "school_textbook"
+          ? materials.get(row.sourceMaterialId ?? "")
+          : undefined;
+      if (kind)
+        byKind.set(
+          kind,
+          (byKind.get(kind) ?? new Set()).add(
+            row.questionGroupKey ?? `row:${row.id}`,
+          ),
+        );
     }
     return [...byKind].map(([kind, ids]) => ({ kind, count: ids.size }));
   }
   const revision = (query as { bankReadRevision?: boolean }).bankReadRevision;
-  if ((query as { bankReadFingerprint?: boolean }).bankReadFingerprint || revision) {
+  if (
+    (query as { bankReadFingerprint?: boolean }).bankReadFingerprint ||
+    revision
+  ) {
     const shared = problemRows.filter((row) => row.pool === "shared");
-    return [{
-      // This double observes mutations for reader tests; the actual statement
-      // revision/counter is tested with the real migration in PGlite.
-      token: `${revision ? "revision-v1:" : ""}${JSON.stringify([shared, unitRows, sourceMaterialRows, sourceBookRows])}`,
-      ...(revision ? { formatVersion: ACTUAL_FORMAT_VERSION, schemaVersion: 1 } : {}),
-      invalid: String(shared.filter((row) => {
-        const fact = row as typeof row & { actualFormat?: string | null; actualFormatVersion?: string | null };
-        return fact.actualFormat == null || fact.actualFormatVersion !== ACTUAL_FORMAT_VERSION;
-      }).length),
-    }];
+    return [
+      {
+        // This double observes mutations for reader tests; the actual statement
+        // revision/counter is tested with the real migration in PGlite.
+        token: `${revision ? "revision-v1:" : ""}${JSON.stringify([shared, unitRows, sourceMaterialRows, sourceBookRows])}`,
+        ...(revision
+          ? { formatVersion: ACTUAL_FORMAT_VERSION, schemaVersion: 1 }
+          : {}),
+        invalid: String(
+          shared.filter((row) => {
+            const fact = row as typeof row & {
+              actualFormat?: string | null;
+              actualFormatVersion?: string | null;
+            };
+            return (
+              fact.actualFormat == null ||
+              fact.actualFormatVersion !== ACTUAL_FORMAT_VERSION
+            );
+          }).length,
+        ),
+      },
+    ];
   }
   const count = (query as CountSql).questionCountRead;
   if (count) {

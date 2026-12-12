@@ -596,6 +596,19 @@ enum ConceptLectureStatus {
   @@map("concept_lecture_status")
 }
 
+/// 제작 도구의 서명 검증을 마친 전체 목록 한 벌. id=1 제약과 RLS는 SQL에 있다.
+/// anchors는 이 경로에서 등록한 강의의 id → 당시 영상 SHA-256이다. 주소 보충의 근거로 보존한다.
+model ConceptProductionList {
+  id          Int      @id @default(1)
+  revision    String   @db.Char(64)
+  generatedAt DateTime @map("generated_at") @db.Timestamptz(3)
+  receivedAt  DateTime @default(now()) @map("received_at") @db.Timestamptz(3)
+  document    Json     @db.JsonB
+  anchors     Json     @default("{}") @db.JsonB
+
+  @@map("concept_production_list")
+}
+
 /// 차시(`Unit`)에 붙는 개념 강의 영상 한 편. **서비스 공용 목록**(D-31 공용 풀과 같은 결) —
 /// 소유(`userId`) 칸이 없고 쓰기는 `isAdmin` 만. 종류는 영상 하나(D-123 ⑵).
 ///
