@@ -129,6 +129,17 @@ export function reviewGeometryText(
           const prefix = /^[∠△□]/.exec(token)?.[0];
           const inferred =
             prefix === "∠" ? "angle" : prefix ? "polygon" : nounRole(before);
+          // These are names of criteria. Only exempt an explicitly roman
+          // abbreviation when it modifies the theorem, never a point or angle.
+          if (
+            math &&
+            !inferred &&
+            /^\\mathrm\{(?:SSS|SAS|ASA|RHS|RHA|AA)\}$/.test(token) &&
+            /^\$\s*(?:닮음|합동)/.test(
+              source.slice(base + offset + token.length),
+            )
+          )
+            return token;
           const known =
             !!points && [...letters].every((c) => points.includes(c));
           const labelCount = letters.length;

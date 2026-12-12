@@ -11,6 +11,33 @@ const raw = String.raw;
 const segment = (s: string) => raw`\overline{\mathrm{${s}}}`;
 
 describe("유형 생성과 편집 후 도형 표기", () => {
+  it("닮음과 합동 조건의 약어는 점으로 읽지 않고, 같은 글자를 쓴 각·선분은 계속 검사한다", () => {
+    for (const [abbr, term] of [
+      ["SAS", "닮음"],
+      ["ASA", "합동"],
+      ["SSS", "닮음"],
+      ["AA", "닮음"],
+      ["RHS", "합동"],
+      ["RHA", "합동"],
+    ]) {
+      const body = "$\\mathrm{" + abbr + "}$ " + term + "이 된다.";
+      expect(reviewGeometryText(body, "ABCDE")).toEqual({
+        text: body,
+        edits: [],
+        issues: [],
+      });
+    }
+    for (const body of [
+      "∠SAS",
+      "선분 $\\mathrm{AA}$",
+      "각 $\\mathrm{SAS}$ 닮음",
+      "$\\mathrm{SAS}$의 길이",
+      "$\\mathrm{FAQ}$ 닮음",
+    ])
+      expect(reviewGeometryText(body, "ABCDE").issues.length).toBeGreaterThan(
+        0,
+      );
+  });
   it.each([
     "삼각형 ABC와 점 P에 대하여 $PA=28, PB=26, PC=30$이다.",
     "삼각형 $ABC$의 내부에 점 $P$가 있다. $PA=28$, $PB=26$, $PC=30$이다.",
