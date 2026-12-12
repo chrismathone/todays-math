@@ -124,6 +124,8 @@ async function generate(request: Request, recipe: ExamStudyGenerateRequest) {
   }
 }
 
+export { generate };
+
 export async function examStudyCatalog(request: Request) {
   const denied = await authorize(request);
   if (denied) return denied;
