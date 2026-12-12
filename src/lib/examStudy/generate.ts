@@ -497,6 +497,8 @@ export async function generateExamStudy(
   let usable = candidates;
   const prepared = new Map<string, string | null>();
   let renderCalls = 0;
+  let incompleteGrid = false,
+    incompleteFigure = false;
   const renderBudget = request.count * (EXAM_STUDY_LIMITS.maxRenderRetries + 1);
   let selected: Candidate[] = [];
   while (usable.length) {
@@ -509,6 +511,7 @@ export async function generateExamStudy(
         continue;
       }
       if (!options.prepare) {
+        incompleteFigure = true;
         note(candidate.family, "필수 그림 렌더러가 제공되지 않았습니다.");
         rejected.add(candidate);
         continue;
@@ -527,6 +530,7 @@ export async function generateExamStudy(
               checkStudyGrid(candidate.draft.figureSpec, result.figureSvg) ===
                 false
             ) {
+              incompleteGrid = true;
               reason =
                 "그림의 모눈과 점 또는 직선의 위치가 조건과 맞지 않습니다.";
             } else {
@@ -542,6 +546,7 @@ export async function generateExamStudy(
         }
       }
       if (!ready) {
+        incompleteFigure = true;
         note(
           candidate.family,
           `그림 준비 실패: ${reason} (렌더 시도 상한 적용)`,
@@ -625,10 +630,17 @@ export async function generateExamStudy(
     warnings.push(
       "일부 문항은 일반 연습 또는 선수 요소이며, 검토된 요구의 완결 대응으로 계산하지 않습니다.",
     );
-  if (questions.length < request.count)
+  if (questions.length < request.count) {
     warnings.push(
-      `조건을 유지한 서로 다른 문항 ${questions.length}/${request.count}개를 제공했습니다. 유한 변형·재시도·가족 상한을 넘어 채우지 않았습니다.`,
+      `요청한 ${request.count}문항 중 ${questions.length}문항을 만들었습니다. 같은 유형의 출제 한도와 중복 제한을 유지했습니다.`,
     );
+    if (incompleteGrid)
+      warnings.push(
+        "모눈 위의 점이나 직선의 위치를 확인할 수 없는 문항은 제외했습니다.",
+      );
+    else if (incompleteFigure)
+      warnings.push("풀이에 필요한 그림을 완성하지 못한 문항은 제외했습니다.");
+  }
   const complete =
     questions.length === request.count &&
     requirements.every((r) => r.status === "full");

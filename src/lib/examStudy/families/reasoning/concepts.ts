@@ -324,6 +324,13 @@ export const g5BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g5-bridge-cranes": ["e5-2-6-2-c2", "e5-2-6-2-c1"],
 };
 
+export const m2GraphsAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m2-valve-order": ["m2-04-07-c2", "m2-04-07-c4"],
+  "reasoning-m2-express-stops": ["m2-04-07-c1", "m2-04-07-c4"],
+  "reasoning-m2-moving-area-ratios": ["m2-04-07-c4", "m2-04-07-c5"],
+  "reasoning-m2-exchange-flows": ["m2-04-07-c2", "m2-04-07-c4"],
+};
+
 /** These are actually required by the solution. A second concept never
  * increases the number of distinct strategies available to a worksheet. */
 const core: Readonly<Record<string, readonly string[]>> = {
@@ -364,6 +371,7 @@ const core: Readonly<Record<string, readonly string[]>> = {
 export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
   {
     ...core,
+    ...m2GraphsAnchors,
     ...g5BridgeAnchors,
     ...g4BridgeAnchors,
     ...m1BridgeAnchors,

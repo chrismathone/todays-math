@@ -155,7 +155,9 @@ describe("등록된 추론형을 손실 없이 보관", () => {
   }, 120_000);
 
   it("fails on missing, ambiguous or contradictory core concepts", () => {
-    const family = families.find((f) => conceptsOfStrategy(f.id).length > 1)!;
+    const family = families.find(
+      (f) => f.representation === "text" && conceptsOfStrategy(f.id).length > 1,
+    )!;
     const { input, current } = selection(family);
     const core = bank.getConceptBlankCoreGradeBank(family.course);
     const ids = conceptsOfStrategy(family.id);
@@ -182,7 +184,9 @@ describe("등록된 추론형을 손실 없이 보관", () => {
   });
 
   it("requires the verified answer, steps, rubric, family version and exact displayed condition", () => {
-    const { input, current, item } = selection(families[0]);
+    const { input, current, item } = selection(
+      families.find((f) => f.representation === "text")!,
+    );
     for (const patch of [
       { content: item.content + " 조건이 바뀜" },
       { answer: "1" },
