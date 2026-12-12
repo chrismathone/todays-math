@@ -44,7 +44,7 @@ function make([left, right, scale]: (typeof settings)[number]): ReasoningCase {
     answer,
     steps: [
       `‘$a$의 제곱근’은 $-\\sqrt{a}$와 $\\sqrt{a}$를 모두 뜻하지만 ‘제곱근 $b$’는 $\\sqrt{b}$ 하나만 뜻한다. $r=\\sqrt{a}$, $s=\\sqrt{b}$로 놓으면 $r,s$는 양수이다.`,
-      `음수는 $-r$ 하나이므로 맨 왼쪽은 $-r$이다. 두 간격의 비가 $${left}:${right}$이므로 같은 자리에 놓이는 수는 없고, 부호가 반대인 수 $r$은 가운데나 맨 오른쪽에 있다.`,
+      `음수는 $-r$ 하나이므로 맨 왼쪽은 $-r$이다. 두 간격의 비가 $${left}:${right}$이므로 같은 자리에 놓이는 수는 없고, $-r$과 절댓값이 같은 $r$은 가운데나 맨 오른쪽에 있다.`,
       `두 간격의 합은 $${width}$이다. 비의 한 단위는 $${width}\\div(${left}+${right})=${2 * scale}$이므로 왼쪽 간격은 $${2 * scale}\\times ${left}=${p}$, 오른쪽 간격은 $${2 * scale}\\times ${right}=${q}$이다.`,
       `$r$이 가운데이면 $r-(-r)=2r=${p}$이므로 $r=${p}\\div 2=${small}$이다. 맨 오른쪽 수는 $s=${small}+${q}=${outer}$이므로 $s>r$이다.`,
       `$r$이 맨 오른쪽이면 $2r=${width}$에서 $r=${width}\\div 2=${large}$이다. 이때 가운데 수는 $s=-${large}+${p}=${inner}$이다.`,
@@ -66,7 +66,7 @@ function make([left, right, scale]: (typeof settings)[number]): ReasoningCase {
         `$r$의 자리에 따라 $2r=${p}$와 $2r=${width}$를 모두 조사했다.`,
         `$r=${small}$일 때 $s=${outer}$을 얻었다.`,
         `왼쪽 수와 합이 $0$인 수를 찾아 양 끝의 중간과 왼쪽 간격의 중간을 비교했다.`,
-        `부호가 반대인 두 수가 항상 양 끝에 온다고 보았다.`,
+        `양 끝의 합이 항상 $0$이라고 보고 $2r=${width}$만 세워 $r=${small}$을 놓쳤다.`,
       ),
       mark(
         `$s=${inner}$일 때의 부호를 확인하고 가능한 짝을 제곱과 간격으로 검산했다.`,

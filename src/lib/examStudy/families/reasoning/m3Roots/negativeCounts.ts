@@ -69,7 +69,7 @@ function make([
     answer,
     steps: [
       `$${a}^2=${a * a}$, $${b}^2=${b * b}$이므로 윗줄에서는 $${a}$ 또는 $-${a}$, 아랫줄에서는 $${b}$ 또는 $-${b}$를 고른다. 같은 줄의 칸끼리는 고른 수의 자리를 바꾸어도 합이 같다.`,
-      `모두 같은 부호를 고르면 한 칸을 바꿀 때마다 합이 한쪽으로만 변한다. 목표인 $${target}$에 더 가깝도록 모두 ${from}인 경우부터 살핀다. 처음 합은 $${operand(down ? a : -a)}\\times ${top}${down ? "+" : "-"}${b}\\times ${bottom}=${down ? total : -total}$이다.`,
+      `처음에 모두 같은 부호를 고르면 서로 다른 칸을 하나씩 바꿀 때 합이 한쪽으로만 변한다. 목표인 $${target}$에 더 가깝도록 모두 ${from}인 경우부터 살핀다. 처음 합은 $${operand(down ? a : -a)}\\times ${top}${down ? "+" : "-"}${b}\\times ${bottom}=${down ? total : -total}$이다.`,
       `한 칸에서 ${from} 대신 ${to}를 고르면 윗줄에서는 $${a}-(-${a})=${2 * a}$만큼, 아랫줄에서는 $${b}-(-${b})=${2 * b}$만큼 합이 ${sign}.`,
       `윗줄에서 바꾼 칸이 $x$개, 아랫줄에서 바꾼 칸이 $y$개이면 $0\\le x\\le ${top}$, $0\\le y\\le ${bottom}$이다. 바뀐 양은 $${down ? total : target}-${operand(down ? target : -total)}=${loss}$이다.`,
       `따라서 $${2 * a}x+${2 * b}y=${loss}$이고 양변을 $2$로 나누면 $${a}x+${b}y=${half}$이다. $x$가 음수가 아니고 $${b}\\times ${limit + 1}=${b * (limit + 1)}>${half}$이므로 $y$는 $0$부터 $${limit}$까지의 정수이다.`,

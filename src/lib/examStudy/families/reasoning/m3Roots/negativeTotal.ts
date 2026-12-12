@@ -56,9 +56,9 @@ function make([p, q, m, t, sign]: (typeof settings)[number]): ReasoningCase {
     methods: [
       mark(
         `$u=${sign === 1 ? "y" : "-y"}$로 놓고 $${c}x^2+${q}u^2=${squares}$로 바꾸었다.`,
-        `$x<0$과 $x^2=a$를 썼다.`,
+        `$x^2=a$와 $y^2=b$를 이용해 $${c}x^2+${q}y^2=${squares}$을 썼다.`,
         `$${q}y=${sign === 1 ? linear : -linear}${sign === 1 ? "-" : "+"}${c}x$를 제곱해 $b$를 나타냈다.`,
-        `$x$가 음수라는 이유로 $a=-x^2$이라 두었다.`,
+        `$x<0$이라는 이유로 $-${c}x^2+${q}y^2=${squares}$로 잘못 바꾸었다.`,
       ),
       mark(
         `두 식으로 $(x-u)^2=${delta ** 2}$을 만들고 두 부호를 모두 남겼다.`,
