@@ -38,6 +38,10 @@ const known: Record<string, string> = {
   "e3-1-3-1-c1": "나눗셈",
   "e3-1-3-1-c4": "몫",
   "e3-1-6-1-c1": "전체를 똑같이 나누기",
+  "e3-1-2-1-c4": "반직선",
+  "e3-1-2-1-c7": "직선의 일부 남기기",
+  "e3-2-3-1-c3": "지름",
+  "e3-2-3-1-c5": "지름을 반으로 나누기",
 };
 function unseen(f: ReasoningFamily, content: string, answer: string) {
   expect(f.cases.some((q) => q.content === content)).toBe(false);
@@ -59,12 +63,13 @@ it("links real shared concepts at both levels within each new lesson", () => {
   const all = [...families, ...existing];
   distinct(all.map((f) => f.id));
   distinct(all.flatMap((f) => f.cases.map((c) => c.content)));
+  distinct(families.flatMap((f) => f.cases.map((c) => c.answer)));
   expect(Object.keys(anchors).sort()).toEqual(families.map((f) => f.id).sort());
   expect([...new Set(Object.values(anchors).flat())].sort()).toEqual(
     Object.keys(known).sort(),
   );
   expect(new Set(families.map((f) => f.section.split(" ")[0]))).toEqual(
-    new Set(["1-3-1", "1-6-1"]),
+    new Set(["1-3-1", "1-6-1", "1-2-1", "2-3-1"]),
   );
   for (const family of families) {
     expect(family.grade).toBe("초3");
@@ -493,4 +498,336 @@ it("solves an unseen mixed-layer strip", () => {
     .replace("$12$개", "$16$개")
     .replace("왼쪽 $2$칸", "왼쪽 $6$칸");
   unseen(folds, page, "$4$조각, 접은 선에서 오른쪽으로 $2$칸, $6$칸 떨어진 곳");
+});
+
+const roman = (p: string) => `\\mathrm{${p}}`;
+const point = (p: string) => `$${roman(p)}$`;
+const pointGroup = (p: string) => `$(${[...p].map(roman).join(", ")})$`;
+const labels = (text: string) =>
+  Array.from(text.matchAll(/\\mathrm\{([A-Z]+)\}/g), (m) => m[1]);
+const ray = (pair: string) => `$\\overrightarrow{${roman(pair)}}$`;
+const segment = (pair: string) => `$\\overline{${roman(pair)}}$`;
+const layers = author("layers");
+it.each(layers.cases)(
+  "intersects the actual intervals, including endpoints and unmarked tails %#",
+  (q) => {
+    const [, ...order] = labels(q.content);
+    const names = order.join("");
+    const [red, blue] = numbers(q.content);
+    expect(q.parameters).toEqual({ names, red, blue });
+    const size = names.length;
+    const responses = (r: number, b: number) => {
+      const answers = new Set<string>();
+      const limits = (count: number, left: boolean) =>
+        left ? [-1, count - 1] : [size - count, size];
+      for (const [redLeft, blueLeft] of [
+        [true, true],
+        [false, false],
+        [true, false],
+        [false, true],
+      ]) {
+        const [x, y] = limits(r, redLeft),
+          [u, v] = limits(b, blueLeft);
+        const start = Math.max(x, u),
+          end = Math.min(y, v);
+        const common = Math.max(
+          0,
+          Math.min(end, size - 1) - Math.max(start, 0) + 1,
+        );
+        const single = r + b - 2 * common;
+        const overlap =
+          start > end
+            ? "겹치는 부분이 없을 때"
+            : start === end
+              ? `점 ${point(names[start])}일 때`
+              : start < 0
+                ? `반직선 ${ray(names[end] + names[0])}일 때`
+                : end === size
+                  ? `반직선 ${ray(names[start] + names.at(-1))}일 때`
+                  : `선분 ${segment(names[start] + names[end])}일 때`;
+        answers.add(`${overlap} $${single}$개`);
+      }
+      return [...answers].join(", ");
+    };
+    expect(q.answer).toBe(responses(red, blue));
+    for (const colour of [0, 1]) {
+      const [r, b] = colour === 0 ? [1 + red, blue] : [red, 1 + blue];
+      expect(responses(r, b)).not.toBe(q.answer);
+    }
+    const flipped = q.content
+      .replace(
+        order.map(point).join(", "),
+        [...order].reverse().map(point).join(", "),
+      )
+      .replace(roman(names[0] + names.at(-1)), roman(names.at(-1)! + names[0]));
+    const inverted = q.answer.replace(/\\mathrm\{([A-Z]+)\}/g, (_, p: string) =>
+      roman(
+        [...p]
+          .map((letter) => names[size - 1 - names.indexOf(letter)])
+          .join(""),
+      ),
+    );
+    unseen(layers, flipped, inverted);
+    expect(() =>
+      layers.solve(
+        q.content.replace("\\overleftrightarrow", "\\overrightarrow"),
+      ),
+    ).toThrow();
+    expect(() =>
+      layers.solve(q.content.replace(point("B"), point("A"))),
+    ).toThrow();
+  },
+);
+
+const traces = author("traces");
+it.each(traces.cases)(
+  "draws all directions and supplies a new solution after deleting each single observation %#",
+  (q) => {
+    const [, ...namesAndClues] = labels(q.content);
+    const [excluded, edgePoint, p, r] = namesAndClues.splice(-4);
+    const names = namesAndClues.join("");
+    const [edge, first, second] = numbers(q.content);
+    expect(q.parameters).toEqual({ names, pair: p + r, edge, first, second });
+    expect(excluded).toBe(edgePoint);
+    const wanted: string[] = [];
+    const omit = new Set<number>();
+    function draw(remaining: string, lines: string[], right: string) {
+      if (!remaining.length) {
+        const actual = [edgePoint, p, r].map(
+          (point) => lines.filter((s) => s.includes(point)).length,
+        );
+        const wrong = [edge, first, second].map((x, i) => x !== actual[i]);
+        if (!wrong.some(Boolean)) wanted.push(right);
+        if (wrong.filter(Boolean).length === 1) omit.add(wrong.indexOf(true));
+        return;
+      }
+      const i = names.indexOf(remaining[0]);
+      draw(remaining.slice(1), [...lines, names.slice(0, i + 1)], right);
+      draw(
+        remaining.slice(1),
+        [...lines, names.slice(i)],
+        right + remaining[0],
+      );
+    }
+    draw(names.slice(1), [], "");
+    expect(omit.size).toBe(3);
+    expect(wanted.length).toBeGreaterThanOrEqual(2);
+    expect(q.answer).toEqual(wanted.sort().map(pointGroup).join(", "));
+    const proof = q.steps.slice(0, -1).join(" ");
+    for (const group of wanted) expect(proof).toContain(pointGroup(group));
+    const relabel = (s: string) => s.replaceAll(roman("B"), roman("J"));
+    const newNames = wanted.map((s) => s.replace("B", "J"));
+    unseen(
+      traces,
+      relabel(q.content),
+      newNames.sort().map(pointGroup).join(", "),
+    );
+    expect(() =>
+      traces.solve(
+        q.content.replace(
+          `${point(edgePoint)}에는 $${edge}$개`,
+          `${point(edgePoint)}에는 $9$개`,
+        ),
+      ),
+    ).toThrow();
+    expect(() =>
+      traces.solve(q.content.replace(point("C"), point("D"))),
+    ).toThrow();
+  },
+);
+
+const repairs = author("repairs");
+function restoreOptions(
+  diameters: number,
+  erased: number,
+  intact: number,
+  gain: boolean,
+) {
+  const answers = new Set<string>();
+  // Enumerate how many diameters have each deletion count. For every possible
+  // orientation of the single deletions, restore actual individual ends.
+  for (let half = 0; half <= diameters; half++)
+    for (let empty = 0; empty <= diameters; empty++) {
+      if (half + empty + intact !== diameters || half + empty * 2 !== erased)
+        continue;
+      for (let orientation = 0; orientation < 2 ** half; orientation++) {
+        const missing = new Set<number>();
+        for (let d = 0; d < empty; d++) {
+          missing.add(2 * d);
+          missing.add(2 * d + 1);
+        }
+        for (let d = 0; d < half; d++)
+          missing.add(2 * (empty + d) + ((orientation >> d) & 1));
+        let ways = 0;
+        for (const x of missing)
+          for (const y of missing) {
+            if (x >= y) continue;
+            const touched = new Set([x >> 1, y >> 1]);
+            const after = [...missing]
+              .filter((v) => v !== x && v !== y)
+              .map((v) => v >> 1);
+            const completed = [...touched].filter(
+              (d) => !after.includes(d),
+            ).length;
+            if (completed === Number(gain)) ways++;
+          }
+        answers.add(
+          `한쪽만 남은 것은 $${half}$개, 다시 그리는 방법은 $${ways}$가지`,
+        );
+      }
+    }
+  return [...answers];
+}
+it.each(repairs.cases)(
+  "restores every unordered pair, and needs the old totals as well as the new target %#",
+  (q) => {
+    const [diameters, erased, intact] = numbers(q.content);
+    const gain = q.content.includes("한 개만 더 생기게");
+    expect(q.parameters).toEqual({ diameters, erased, intact, gain });
+    expect(restoreOptions(diameters, erased, intact, gain)).toEqual([q.answer]);
+    const adjusted = q.content.replace(
+      gain ? "한 개만 더 생기게" : "더 생기지 않게",
+      gain ? "더 생기지 않게" : "한 개만 더 생기게",
+    );
+    const [opposite] = restoreOptions(diameters, erased, intact, !gain);
+    expect(repairs.solve(adjusted)).toBe(opposite);
+    expect(opposite).not.toBe(q.answer);
+    // These three alternatives keep the two other numeric observations exact.
+    for (const triple of [
+      [diameters + 1, erased, intact],
+      [diameters, erased - 1, intact],
+      [diameters, erased, intact - 1],
+    ]) {
+      const alternate = restoreOptions(triple[0], triple[1], triple[2], gain);
+      expect(alternate.length).toBe(1);
+      expect(alternate[0]).not.toBe(q.answer);
+    }
+    expect(() =>
+      repairs.solve(q.content.replace(`반지름 $${erased}$개`, "반지름 $99$개")),
+    ).toThrow();
+  },
+);
+it("reads a new set of erasures outside the authored cases", () => {
+  const content = repairs.cases[0].content
+    .replace("지름 $5$개", "지름 $8$개")
+    .replace("반지름 $5$개", "반지름 $9$개");
+  unseen(repairs, content, restoreOptions(8, 9, 2, true)[0]);
+});
+
+const tags = author("tags");
+it.each(tags.cases)(
+  "checks the two chord clues on unevenly spaced diameters and has a witness for each missing clue %#",
+  (q) => {
+    const words = labels(q.content);
+    const [one, two, p, again, last] = words.splice(-5);
+    const names = words.join("");
+    expect([p, again, last]).toEqual(["P", "P", "P"]);
+    const [first, second] = [
+      ...q.content.matchAll(/원의 중심을 (지납니다|지나지 않습니다)/g),
+    ].map((m) => m[1] === "지납니다");
+    expect(q.parameters).toEqual({ names, one, two, first, second });
+    const count = (names.length + 1) / 2;
+    // Pick different inclinations for all diameters, identify opposite marks
+    // by their actual direction, and place each possible missing label.
+    const angles = span(1, count).map((i) => i * i * 3 + 4);
+    const marks = [...angles, ...angles.map((a) => a + 180)].sort(
+      (a, b) => a - b,
+    );
+    const missing = new Set<number>();
+    const answers: string[] = [];
+    const rotated: string[] = [];
+    for (const previous of names) {
+      const before = names.indexOf(previous) + 1;
+      const circle = names.slice(0, before) + "P" + names.slice(before);
+      const through = (s: string) =>
+        Math.abs(marks[circle.indexOf(s[0])] - marks[circle.indexOf(s[1])]) ===
+        180;
+      const x = through(one) === first,
+        y = through(two) === second;
+      if (!x && y) missing.add(1);
+      if (x && !y) missing.add(2);
+      if (x && y) {
+        const opposite = [...names].find((c) => through("P" + c))!;
+        answers.push(pointGroup(previous + opposite));
+        rotated.push(previous + opposite);
+      }
+    }
+    expect(missing.size).toBe(2);
+    expect(answers.length).toBeGreaterThanOrEqual(2);
+    expect(q.answer).toBe(answers.join(", "));
+    for (const pair of answers)
+      expect(q.steps.slice(0, -1).join(" ")).toContain(pair);
+    const next = names.slice(1) + names[0];
+    const turned = q.content.replace(
+      [...names].map(point).join(", "),
+      [...next].map(point).join(", "),
+    );
+    unseen(
+      tags,
+      turned,
+      rotated
+        .sort((a, b) => next.indexOf(a[0]) - next.indexOf(b[0]))
+        .map(pointGroup)
+        .join(", "),
+    );
+    expect(() =>
+      tags.solve(q.content.replace(segment(one), point(one))),
+    ).toThrow();
+    expect(() =>
+      tags.solve(q.content.replace(segment(two), segment(one))),
+    ).toThrow();
+  },
+);
+it("rejects equivalent rotations of the same two diameter tests", () => {
+  distinct(
+    tags.cases.map((q) => {
+      const words = labels(q.content);
+      const [p, q2] = words.splice(-5);
+      const flag = [
+        ...q.content.matchAll(/원의 중심을 (지납니다|지나지 않습니다)/g),
+      ].map((m) => m[1]);
+      const representations = [words, [...words].reverse()].flatMap((row) =>
+        row.map((_, i) => {
+          const seq = row.slice(i).concat(row.slice(0, i));
+          return [p, q2]
+            .map(
+              (pair, j) =>
+                flag[j] +
+                [...pair]
+                  .map((c) => seq.indexOf(c))
+                  .sort((a, b) => a - b)
+                  .join("/"),
+            )
+            .sort()
+            .join(" ");
+        }),
+      );
+      return [words.length, representations.sort()[0]];
+    }),
+  );
+});
+
+it("uses upright points and the correct line, ray and segment marks even in feedback", () => {
+  for (const f of families.filter((f) => f.geometryPoints))
+    for (const q of f.cases) {
+      const text = [
+        q.content,
+        q.answer,
+        ...q.steps,
+        ...q.methods.flatMap((m) => Object.values(m)),
+      ].join("\n");
+      expect(text.replace(/\$[^$\n]+\$/g, " ")).not.toMatch(/[A-Z]/);
+      for (const [span, tex] of text.matchAll(/\$([^$\n]+)\$/g)) {
+        const rest = tex
+          .replace(
+            /\\(?:overline|overrightarrow|overleftrightarrow)\{\\mathrm\{[A-Z]{2}\}\}/g,
+            "",
+          )
+          .replace(/\\mathrm\{[A-Z]\}/g, "");
+        expect(rest, span).not.toMatch(/[A-Z]/);
+      }
+      expect(() =>
+        f.solve(q.content.replace("\\mathrm", "\\mathit")),
+      ).toThrow();
+    }
 });
