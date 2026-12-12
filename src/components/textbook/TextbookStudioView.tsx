@@ -763,8 +763,8 @@ export function TextbookStudioView({
     [api],
   );
   const loadClasses = useCallback(
-    () =>
-      api.listClasses().catch((reason: unknown) => {
+    (purpose?: "test-source") =>
+      api.listClasses(purpose).catch((reason: unknown) => {
         setNotice(warning(messageOf(reason)));
         return [];
       }),
@@ -3697,7 +3697,7 @@ export function TextbookStudioView({
                         }}
                         onLoadUnits={loadUnits}
                         onLoadProblems={loadProblems}
-                        onLoadClasses={loadClasses}
+                        onLoadClasses={() => loadClasses("test-source")}
                         onLoadStudents={loadStudents}
                         onLoadTests={loadTests}
                         onCreateConcept={(conceptKey, title) => {

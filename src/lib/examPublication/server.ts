@@ -16,6 +16,7 @@ import {
   ClassAccessDenied,
   studentsInClassWhere,
 } from "@/lib/classAccess";
+import { operationalClassListWhere } from "@/lib/class/operationalClass";
 import { db } from "@/lib/db";
 import { kstDateOf } from "@/lib/kstDate";
 import { personalViewer } from "@/lib/ownerScope";
@@ -389,7 +390,9 @@ export async function listExamPublications(
   });
   // 낼 수 있는 반 — 내기와 같은 범위(내 반 · `test:write`). 학생 수는 채점표와 같은 명단이다.
   const own = await db.class.findMany({
-    where: await accessibleClassesWhere(personalViewer(session), "test:write"),
+    where: operationalClassListWhere(
+      await accessibleClassesWhere(personalViewer(session), "test:write"),
+    ),
     select: { id: true, name: true },
     orderBy: { name: "asc" },
   });

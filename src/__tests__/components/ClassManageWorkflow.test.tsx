@@ -7,6 +7,7 @@
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ClassManage } from "@/components/class/ClassManage";
@@ -16,6 +17,7 @@ import type {
   StudentEntity,
 } from "@/contracts/class.contract";
 import * as api from "@/lib/class/classApi";
+import { server } from "@/mocks/server";
 import {
   CLASS_A_ID,
   CLASS_B_ID,
@@ -139,6 +141,113 @@ describe("class management context and reads", () => {
       "href",
       `/?classId=${CLASS_B_ID}&studentId=${selectedStudent.id}&teachingTab=classes#srs`,
     );
+  });
+
+  it("저장한 주소의 종강 반과 학생은 단건 권한으로 열고 반 선택지에는 추가하지 않는다", async () => {
+    const selected = studentsB[0]!;
+    mocked.fetchClasses.mockResolvedValue([MOCK_CLASS_A]);
+    const detail = vi.fn(() =>
+      HttpResponse.json({ data: { ...MOCK_CLASS_B, operational: false } }),
+    );
+    server.use(http.get(`/api/classes/${CLASS_B_ID}`, detail));
+    window.history.replaceState(
+      null,
+      "",
+      `/classes/manage?classId=${CLASS_B_ID}&studentId=${selected.id}`,
+    );
+    const user = renderManage();
+    expect(
+      (await screen.findByText(selected.name)).closest("li"),
+    ).toHaveAttribute("data-selected", "true");
+    expect(screen.getByText(studentsB[1]!.name)).toBeInTheDocument();
+    expect(screen.getByText(/종강한 반/)).toHaveTextContent(MOCK_CLASS_B.name);
+    expect(
+      screen.queryByRole("button", { name: MOCK_CLASS_B.name }),
+    ).toBeNull();
+    expect(detail).toHaveBeenCalledTimes(1);
+    expect(mocked.fetchStudents).toHaveBeenCalledExactlyOnceWith(CLASS_B_ID);
+    expect(mocked.fetchProgress).toHaveBeenCalledExactlyOnceWith(CLASS_B_ID);
+    await user.click(screen.getByRole("button", { name: MOCK_CLASS_A.name }));
+    await screen.findByText(studentsA[0]!.name);
+    expect(screen.queryByText(/종강한 반/)).toBeNull();
+    expect(screen.queryByText(selected.name)).toBeNull();
+    expect(detail).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([true, undefined])(
+    "기본 목록 밖의 반은 단건이 운영 중이거나 상태를 생략하면 종강 표시 없이 연다 (%s)",
+    async (operational) => {
+      mocked.fetchClasses.mockResolvedValue([MOCK_CLASS_A]);
+      server.use(
+        http.get(`/api/classes/${CLASS_B_ID}`, () =>
+          HttpResponse.json({ data: { ...MOCK_CLASS_B, operational } }),
+        ),
+      );
+      window.history.replaceState(
+        null,
+        "",
+        `/classes/manage?classId=${CLASS_B_ID}`,
+      );
+      renderManage();
+      expect(await screen.findByText(studentsB[0]!.name)).toBeInTheDocument();
+      expect(screen.queryByText(/종강한 반/)).toBeNull();
+      expect(
+        screen.queryByRole("button", { name: MOCK_CLASS_B.name }),
+      ).toBeNull();
+      expect(mocked.fetchStudents).toHaveBeenCalledExactlyOnceWith(CLASS_B_ID);
+      expect(mocked.fetchProgress).toHaveBeenCalledExactlyOnceWith(CLASS_B_ID);
+    },
+  );
+
+  it.each([403, 404])(
+    "반 단건이 %i이면 다른 반을 대신 열지 않는다",
+    async (status) => {
+      mocked.fetchClasses.mockResolvedValue([MOCK_CLASS_A]);
+      const detail = vi.fn(() => new HttpResponse(null, { status }));
+      server.use(http.get(`/api/classes/${CLASS_B_ID}`, detail));
+      window.history.replaceState(
+        null,
+        "",
+        `/classes/manage?classId=${CLASS_B_ID}`,
+      );
+      renderManage();
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "요청한 반을 찾을 수 없거나 접근 권한이 없습니다",
+      );
+      expect(detail).toHaveBeenCalledTimes(1);
+      expect(screen.queryByText(/종강한 반/)).toBeNull();
+      expect(mocked.fetchStudents).not.toHaveBeenCalled();
+      expect(mocked.fetchProgress).not.toHaveBeenCalled();
+    },
+  );
+
+  it("주소가 바뀌면 늦게 도착한 종강 반 응답이 새 선택을 덮지 않는다", async () => {
+    mocked.fetchClasses.mockResolvedValue([MOCK_CLASS_A]);
+    const pending = deferred<void>();
+    const detail = vi.fn(async () => {
+      await pending.promise;
+      return HttpResponse.json({
+        data: { ...MOCK_CLASS_B, operational: false },
+      });
+    });
+    server.use(http.get(`/api/classes/${CLASS_B_ID}`, detail));
+    const user = await readyManage();
+    act(() => {
+      window.history.pushState(
+        null,
+        "",
+        `/classes/manage?classId=${CLASS_B_ID}`,
+      );
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await waitFor(() => expect(detail).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText(studentsA[0]!.name)).toBeNull();
+    await user.click(screen.getByRole("button", { name: MOCK_CLASS_A.name }));
+    await screen.findByText(studentsA[0]!.name);
+    await act(async () => pending.resolve());
+    expect(screen.queryByText(/종강한 반/)).toBeNull();
+    expect(mocked.fetchStudents).not.toHaveBeenCalledWith(CLASS_B_ID);
+    expect(mocked.fetchProgress).not.toHaveBeenCalledWith(CLASS_B_ID);
   });
 
   it("shows an unavailable requested class instead of silently selecting another class", async () => {

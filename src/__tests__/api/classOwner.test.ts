@@ -26,6 +26,7 @@ const sessionState = vi.hoisted(() => ({
     name: string;
     isAdmin: boolean;
     isSuperAdmin?: boolean;
+    branchId?: string;
   } | null,
 }));
 vi.mock("@/lib/session", () => ({
@@ -39,8 +40,11 @@ import {
   GET as listClasses,
   POST as createClass,
 } from "@/app/api/classes/route";
+import { GET as getClass } from "@/app/api/classes/[id]/route";
 import { GET as getBoard } from "@/app/api/concept/route";
 import { GET as getTest } from "@/app/api/tests/[id]/route";
+import { GET as listTests } from "@/app/api/tests/route";
+import { createTextbookApi } from "@/lib/textbook/client";
 import { ALL_WORKSPACE_MENUS } from "@/contracts/accountAccess.contract";
 import {
   classListResponseSchema,
@@ -144,8 +148,86 @@ afterEach(() => {
 // GET /api/classes
 // ─────────────────────────────────────────────
 
+it.each([
+  { active: true, closedAt: null, operational: true },
+  {
+    active: true,
+    closedAt: new Date("2026-12-13T03:00:00.001Z"),
+    operational: true,
+  },
+  {
+    active: true,
+    closedAt: new Date("2026-12-13T03:00:00Z"),
+    operational: false,
+  },
+  { active: false, closedAt: null, operational: false },
+])(
+  "기본 목록에 없는 지점 미지정 소유 반도 단건에서 운영 상태를 판정한다 (%j)",
+  async ({ active, closedAt, operational }) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2026-12-13T03:00:00Z"));
+      sessionState.user = {
+        ...VIEWER,
+        isAdmin: true,
+        branchId: "10000000-0000-4000-8000-000000000099",
+      };
+      await db.class.update({
+        where: { id: CLASS_OTHER_ID },
+        data: { branchId: null, active, closedAt },
+      });
+      const list = await listClasses(req("/api/classes"));
+      expect(
+        classListResponseSchema.parse(await list.json()).data.map((c) => c.id),
+      ).not.toContain(CLASS_OTHER_ID);
+      const detail = await getClass(
+        req(`/api/classes/${CLASS_OTHER_ID}`),
+        withId(CLASS_OTHER_ID),
+      );
+      expect(detail.status).toBe(200);
+      expect(classResponseSchema.parse(await detail.json()).data).toMatchObject(
+        {
+          id: CLASS_OTHER_ID,
+          operational,
+        },
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  },
+);
+
 describe.each(CASES)("GET /api/classes — $who", ({ isAdmin }) => {
   beforeEach(() => loginAs(isAdmin));
+
+  it("교재 새 배정 후보에 없는 종강 반에서 권한이 있는 지난 시험지를 가져온다", async () => {
+    const testId = await seedViewerDraft();
+    await db.test.update({
+      where: { id: testId },
+      data: { status: "confirmed" },
+    });
+    await db.class.update({
+      where: { id: CLASS_OTHER_ID },
+      data: { active: false },
+    });
+    const api = createTextbookApi(async (url) => {
+      const path = String(url);
+      if (path.startsWith("/api/classes?")) return listClasses(req(path));
+      if (path.startsWith("/api/tests?")) return listTests(req(path));
+      throw new Error("예상하지 않은 교재 요청");
+    });
+    expect((await api.listClasses()).map((c) => c.id)).not.toContain(
+      CLASS_OTHER_ID,
+    );
+    const sources = (await api.listClasses("test-source")).map((c) => c.id);
+    expect(sources).toContain(CLASS_OTHER_ID);
+    if (!isAdmin) expect(sources).toEqual([CLASS_OTHER_ID]);
+    const tests = await api.listOwnedTests(CLASS_OTHER_ID);
+    expect(tests.map((t) => t.id)).toContain(testId);
+    expect(
+      (await listClasses(req("/api/classes?purpose=unknown"))).status,
+    ).toBe(400);
+  });
 
   it("옛 난이도 배분으로 저장된 반도 현재 계약으로 돌려준다", async () => {
     await db.class.update({
@@ -239,6 +321,37 @@ describe.each(CASES)("GET /api/classes — $who", ({ isAdmin }) => {
 
 describe("GET /api/classes — 관리자 페이지 넘김", () => {
   beforeEach(() => loginAs(true));
+
+  it("내 반과 다른 담당의 종강 반을 모두 거른 뒤 총수와 쪽을 정한다", async () => {
+    await db.class.update({
+      where: { id: CLASS_OTHER_ID },
+      data: { active: false },
+    });
+    await db.class.update({
+      where: { id: CLASS_B_ID },
+      data: { closedAt: new Date(0) },
+    });
+    const seen: string[] = [];
+    for (const page of [1, 2, 3]) {
+      const res = await listClasses(
+        req(`/api/classes?page=${page}&pageSize=1`),
+      );
+      const body = classListResponseSchema.parse(await res.json());
+      expect(body.meta.total).toBe(2);
+      seen.push(...body.data.map((row) => row.id));
+    }
+    expect(seen).toEqual([CLASS_A_ID, CLASS_STARVED_ID]);
+    const source = await listClasses(
+      req("/api/classes?purpose=test-source&pageSize=100"),
+    );
+    const history = classListResponseSchema.parse(await source.json());
+    expect(history.data.map((row) => row.id)).toEqual([
+      CLASS_OTHER_ID,
+      CLASS_A_ID,
+      CLASS_B_ID,
+      CLASS_STARVED_ID,
+    ]);
+  });
 
   it.each([1, 2, 3])(
     "pageSize=%i 로 끝까지 넘겨도 내 반 먼저 · 빠짐 · 겹침 없음",
@@ -365,6 +478,42 @@ describe("GET /api/tests/{id} — 관리자가 남의 반 시험지", () => {
 
 describe.each(CASES)("GET /api/concept — $who", ({ isAdmin }) => {
   beforeEach(() => loginAs(isAdmin));
+
+  it("오늘의 개념 반 표와 요약은 종강·비활성을 빼고 예정일이 남은 빈 반은 유지한다", async () => {
+    const now = new Date("2026-12-12T15:00:00Z");
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(now);
+      await db.class.update({
+        where: { id: CLASS_OTHER_ID },
+        data: { active: false },
+      });
+      await db.class.update({
+        where: { id: CLASS_B_ID },
+        data: { closedAt: now },
+      });
+      await db.class.update({
+        where: { id: CLASS_STARVED_ID },
+        data: {
+          closedAt: new Date(now.getTime() + 1),
+          name: "운영 반 (~26.10.30)",
+        },
+      });
+      const res = await getBoard(req("/api/concept"));
+      const board = conceptBoardResponseSchema.parse(await res.json()).data;
+      const expected = isAdmin ? [CLASS_A_ID, CLASS_STARVED_ID] : [];
+      expect(new Set(board.rows.map((row) => row.classId))).toEqual(
+        new Set(expected),
+      );
+      expect(board.summary.classes).toBe(expected.length);
+      if (isAdmin)
+        expect(
+          board.rows.find((row) => row.classId === CLASS_STARVED_ID)?.enrolled,
+        ).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 
   it(
     isAdmin

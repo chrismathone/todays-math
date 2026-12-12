@@ -4,6 +4,7 @@ import {
   classAccessAllowed,
   studentsInClassWhere,
 } from "@/lib/classAccess";
+import { operationalClassListWhere } from "@/lib/class/operationalClass";
 import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import type { AccountAccess } from "@/contracts/accountAccess.contract";
@@ -56,9 +57,9 @@ export async function listClasses(
   account: AccountAccess,
 ): Promise<ListeningClassOption[]> {
   const classes = await tx.class.findMany({
-    where: await accessibleClassesWhere(account, "student:read", {
-      client: tx,
-    }),
+    where: operationalClassListWhere(
+      await accessibleClassesWhere(account, "student:read", { client: tx }),
+    ),
     select: { id: true, name: true },
     orderBy: { name: "asc" },
   });

@@ -84,6 +84,11 @@ export function ClassManage({
         <BackLink href={shellReturn(context)}>이전 화면으로 돌아가기</BackLink>
       ) : null}
       {manage.error ? <p role="alert">{manage.error}</p> : null}
+      {manage.isClosedClass ? (
+        <p role="status" className="mb-2 break-words text-sm text-text-2">
+          종강한 반 · {selectedClass?.name}
+        </p>
+      ) : null}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(260px,320px)]">
         <section aria-label="반 관리" className={s.panel}>
           <ClassTable

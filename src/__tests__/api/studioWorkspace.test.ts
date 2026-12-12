@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { operating } from "../helpers/classScope";
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/eywa/managedAccounts", () => ({
   getManagedClassGrants: async () => null,
@@ -218,40 +219,31 @@ describe("production workspace resources", () => {
     expect((await bank(request("problems?grade=7&page=2"))).status).toBe(200);
     expect(vi.mocked(loadUnifiedBank).mock.calls[0][0]?.get("page")).toBe("2");
     expect((await overview(request("overview"))).status).toBe(200);
-    expect(db.class.count).toHaveBeenCalledWith({
-      where: {
-        userId: "owner-17",
-        eywaBindingId: null,
-        OR: [{ branchId: null }],
-      },
+    const where = operating({
+      userId: "owner-17",
+      eywaBindingId: null,
+      OR: [{ branchId: null }],
     });
+    expect(db.class.count).toHaveBeenCalledWith({ where });
     expect(db.student.count).toHaveBeenCalledWith({
       where: expect.objectContaining({
         OR: expect.arrayContaining([
           expect.objectContaining({
             eywaBindingId: null,
-            class: {
-              userId: "owner-17",
-              eywaBindingId: null,
-              OR: [{ branchId: null }],
-            },
+            class: where,
           }),
         ]),
       }),
     });
     expect(db.class.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: {
-          userId: "owner-17",
-          eywaBindingId: null,
-          OR: [{ branchId: null }],
-        },
+        where,
         take: 3,
       }),
     );
     expect((await teaching(request("teaching"))).status).toBe(200);
   });
-  it("D-130: an admin overview counts every class and student; the flagless owner above stays scoped", async () => {
+  it("전체 관리자에게도 운영 반만 세고 같은 조건으로 최근 세 반을 고른다", async () => {
     vi.mocked(getSessionUser).mockResolvedValue({
       id: "owner-17",
       name: "Teacher",
@@ -260,16 +252,17 @@ describe("production workspace resources", () => {
       isSuperAdmin: true,
     });
     expect((await overview(request("overview"))).status).toBe(200);
-    expect(db.class.count).toHaveBeenCalledWith({ where: {} });
+    const where = operating({});
+    expect(db.class.count).toHaveBeenCalledWith({ where });
     expect(db.student.count).toHaveBeenCalledWith({
       where: expect.objectContaining({
         OR: expect.arrayContaining([
-          expect.objectContaining({ eywaBindingId: null, class: {} }),
+          expect.objectContaining({ eywaBindingId: null, class: where }),
         ]),
       }),
     });
     expect(db.class.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: {}, take: 3 }),
+      expect.objectContaining({ where, take: 3 }),
     );
   });
   it("serves the installed PDF worker and actual WASM bytes in production", async () => {

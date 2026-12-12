@@ -8,7 +8,7 @@ import type { DailyReviewResponse } from "@/contracts/test.contract";
  */
 export async function loadDailyReview(): Promise<DailyReviewResponse["data"]> {
   const [res, contract] = await Promise.all([
-    fetch("/api/tests/daily-review"),
+    fetch("/api/tests/daily-review?includeClassId=1"),
     import("@/contracts/test.contract"),
   ]);
   if (!res.ok) throw new Error("오늘의 확인테스트를 불러오지 못했습니다");

@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
+import { OPERATIONAL_CLASS_SQL } from "@/lib/class/operationalClass";
 import {
   SCAN_PUBLISHED_STATES,
   scanSnapshotSchema,
@@ -538,6 +539,7 @@ export async function scanRecordChoices(
     const items = await sql.query<Choice>(
       `SELECT c.id,c.name AS label,''::text AS detail FROM "class" c
       WHERE ${withinScope(VIEWER, "c.user_id", "c.branch_id")}
+        AND ${OPERATIONAL_CLASS_SQL}
         AND ($5::uuid IS NULL OR c.id=$5::uuid) AND strpos(lower(c.name),lower($6::text)) > 0
       ORDER BY c.name,c.id LIMIT 200`,
       [...viewerValues(viewer), classId, search],

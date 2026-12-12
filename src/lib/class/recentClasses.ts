@@ -1,4 +1,8 @@
-import { accessibleClassesWhere } from "@/lib/classAccess";
+import {
+  accessibleClassesWhere,
+  studentsInClassScopeWhere,
+} from "@/lib/classAccess";
+import { operationalClassListWhere } from "@/lib/class/operationalClass";
 /**
  * 작업실 개요 «최근 등록한 반» 세 줄 — `api/studio/overview` 와 dev 쌍둥이(`api/dev/unified/overview`)가
  * 같이 부른다. 두 라우트가 조회를 따로 적으면 한쪽만 담당이 실린다.
@@ -65,10 +69,29 @@ const toRecent = (item: RecentRow): RecentClass => ({
   currentUnit: item.progresses[0]?.unit ?? null,
 });
 
-export async function loadRecentClasses(
+/** 두 작업실의 반 수·학생 수와 최근 세 반을 같은 시각의 운영 반으로 한정한다. */
+export async function loadClassOverview(viewer: ScopeViewer) {
+  const now = new Date();
+  const [classes, students] = await Promise.all([
+    accessibleClassesWhere(viewer, "class:read", { now }),
+    accessibleClassesWhere(viewer, "student:read", { now }),
+  ]);
+  const where = operationalClassListWhere(classes, now);
+  const studentWhere = studentsInClassScopeWhere(
+    operationalClassListWhere(students, now),
+    "student:read",
+  );
+  return Promise.all([
+    db.class.count({ where }),
+    db.student.count({ where: studentWhere }),
+    loadRecentClasses(viewer, where),
+  ]);
+}
+
+async function loadRecentClasses(
   viewer: ScopeViewer,
+  where: Prisma.ClassWhereInput,
 ): Promise<RecentClass[]> {
-  const where = await accessibleClassesWhere(viewer);
   if (!showsClassOwner(viewer)) {
     const rows = await db.class.findMany({
       where,
