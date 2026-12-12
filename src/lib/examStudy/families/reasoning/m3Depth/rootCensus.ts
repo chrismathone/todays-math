@@ -35,7 +35,8 @@ function make([a, p, b, q]: (typeof givens)[number]): ReasoningCase {
     removed = 0;
   const collisions = [p + q, p - q].map((slope, i) => {
     const t = gap / slope;
-    const start = `$${a}+${p}t=${b}${i ? "+" : "-"}${q}t$에서 $${times(slope, "t")}=${b}-${a}=${gap}$이므로 $t=${fraction(gap, slope)}$이다.`;
+    const solve = slope === 1 ? "" : `이므로 $t=${fraction(gap, slope)}$`;
+    const start = `$${a}+${p}t=${b}${i ? "+" : "-"}${q}t$에서 $${times(slope, "t")}=${b}-${a}=${gap}$${solve}이다.`;
     if (!Number.isInteger(t))
       return `${start} 이때 $n=t^2=${fraction(gap * gap, slope * slope)}$이므로 자연수 조건에 맞지 않는다.`;
     const n = t * t;
@@ -62,9 +63,9 @@ function make([a, p, b, q]: (typeof givens)[number]): ReasoningCase {
     steps: [
       `한 수를 제곱한 결과는 하나뿐이므로 서로 다른 수의 제곱근이 겹칠 수는 없다. 먼저 부호로 개수를 센 뒤, 네 수 중 서로 같은 값이 생기는 경우를 따로 살핀다.`,
       `$t=\\sqrt n$으로 놓으면 $t>0$이고 $x=t,-t$이다. 두 식에 차례로 대입하면 $${a}+${p}t$, $${a}-${p}t$, $${b}+${q}t$, $${b}-${q}t$를 얻는다.`,
-      `두 덧셈식은 항상 양수라서 일단 제곱근이 각각 두 개씩이다. 두 뺄셈식은 $t=${left}$, $t=${right}$에서 차례로 $0$이 된다. 양수의 제곱근은 두 개, $0$의 제곱근은 한 개이고 음수에는 실수인 제곱근이 없다.`,
+      `두 덧셈식의 값은 항상 양수이므로 각각 제곱근이 두 개씩이다. 두 뺄셈식은 $t=${left}$, $t=${right}$에서 차례로 $0$이 된다. 양수의 제곱근은 두 개, $0$의 제곱근은 한 개이고 음수에는 실수인 제곱근이 없다.`,
       `겹침을 무시하면 $t<${left}$일 때 $4+2+2=8$개, $t=${left}$일 때 $4+1+2=7$개이다. $${left}<t<${right}$일 때 $4+2=6$개, $t=${right}$일 때 $4+1=5$개, $t>${right}$일 때 $4$개이다.`,
-      `먼저 $${left}<\\sqrt n<${right}$에서 세 수가 모두 양수이므로 각각 제곱한다. $${a * a}<${p * p}n$, $${q * q}n<${b * b}$이므로 자연수의 범위는 $${lo}\\le n\\le ${hi}$이다.`,
+      `먼저 $${left}<\\sqrt n<${right}$에서 세 수가 모두 양수이므로 각각 제곱한다. $${a * a}<${p * p}n$, $${q * q}n<${b * b}$이므로 $${fraction(a * a, p * p)}<n<${fraction(b * b, q * q)}$이다. 등호가 없으므로 왼쪽 수보다 큰 첫 자연수는 $${lo}$이고 오른쪽 수보다 작은 마지막 자연수는 $${hi}$이다. 따라서 $${lo}\\le n\\le ${hi}$에서 시작한다.`,
       `$${a}-${p}t$는 $${a}+${p}t$보다 작다. 또 $${a}<${b}$이고 $${p}>${q}$이므로 $${b}-${q}t$보다도 작다. $${b}-${q}t<${b}+${q}t$이므로 겹칠 수 있는 경우는 $${a}+${p}t$가 뒤의 두 수 중 하나와 같을 때뿐이다.`,
       ...collisions,
       `나머지 수에서는 네 값이 모두 다르다. 예를 들어 $n=${example}$이면 $${a * a}<${p * p * example}$, $${q * q * example}<${b * b}$이므로 양수 세 개에서 서로 다른 제곱근이 두 개씩 나온다. 겹치는 경우까지 반영한 답은 ${answer}이다.`,
