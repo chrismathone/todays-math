@@ -18,7 +18,7 @@ import { conceptsOfStrategy } from "@/lib/examStudy/families/reasoning/concepts"
 import { contentDigest, logicalKey } from "@/lib/examStudy/identity";
 import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
 import { actualFormatDigest } from "@/lib/problem/actualFormat";
-import { classifyFormat } from "@/lib/problem/provenance";
+import { classifyFormat, classifyOrigin } from "@/lib/problem/provenance";
 import { CURRICULUM_UNITS } from "../../../prisma/seed-data/units";
 import { studyGeneration } from "./examStudyFixtures";
 
@@ -106,6 +106,19 @@ describe("등록된 추론형을 손실 없이 보관", () => {
         );
         expect(units, family.id).toHaveLength(1);
         expect(row.familyKey).toBe(`reasoning:${family.id}`);
+        expect(
+          classifyOrigin({
+            ...row,
+            source: "manual",
+            originProblemId: null,
+            figureUrls: [],
+          }),
+        ).toBe(
+          family.course.startsWith("초") ? "elem_engine" : "middle_engine",
+        );
+        expect(classifyFormat({ ...row, questionType: null })).toBe(
+          "descriptive",
+        );
         expect(row.externalId).toMatch(/^reasoning:[a-f0-9]{64}$/);
         expect(row.externalId.length).toBeLessThanOrEqual(120);
         expect(seen.has(row.externalId), family.id).toBe(false);
