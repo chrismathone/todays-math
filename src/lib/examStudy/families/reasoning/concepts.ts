@@ -4,6 +4,14 @@
  * The course integration tests compare both directions with the real tasks
  * and the published core concept lists, including exact lesson membership.
  */
+export const g5DivisibilityAnchors: Readonly<
+  Record<string, readonly string[]>
+> = {
+  "reasoning-g5-lanterns": ["e5-1-2-4-c1"],
+  "reasoning-g5-last-quotients": ["e5-1-2-4-c2", "e5-1-2-4-c3"],
+  "reasoning-g5-paired-cards": ["e5-1-2-4-c3"],
+  "reasoning-g5-division-histories": ["e5-1-2-4-c2"],
+};
 export const g5DepthAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g5-erased-middle": ["e5-1-2-5-c3", "e5-1-2-5-c2"],
   "reasoning-g5-pair-refutation": ["e5-1-2-5-c2", "e5-1-2-5-c1"],
@@ -474,6 +482,7 @@ const core: Readonly<Record<string, readonly string[]>> = {
 export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
   {
     ...core,
+    ...g5DivisibilityAnchors,
     ...g5ReachAnchors,
     ...g4ReachAnchors,
     ...m1ReachAnchors,

@@ -1,3 +1,4 @@
+export { g5DivisibilityFamilies } from "./g5Divisibility";
 export { g5ReachFamilies } from "./g5Reach";
 export { g6ReachFamilies } from "./g6Reach";
 export { g5BridgeFamilies } from "./g5Bridge";
