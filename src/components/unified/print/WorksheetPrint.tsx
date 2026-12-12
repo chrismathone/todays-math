@@ -6,7 +6,8 @@ import type { StudioProblem } from "../types";
 import { AnswerPage } from "./AnswerPage";
 import { EnglishAnswerPage } from "./EnglishAnswerPage";
 import { useMeasuredAnswerPages } from "./useMeasuredAnswerPages";
-import { useDescriptivePageReadiness } from "./useDescriptivePageReadiness";
+import { useDescriptivePageReadiness } from "@/components/print/useDescriptivePageReadiness";
+import type { DescriptivePrintItem } from "@/lib/print/descriptive";
 import WorkProgress from "../WorkProgress";
 import { PreviewReorder } from "./PreviewReorder";
 import { TEMPLATE_COMPONENTS } from "./templateComponents";
@@ -23,6 +24,7 @@ import {
 } from "@/lib/arithmeticOutputLayout";
 
 const EMPTY: ProblemReview[] = [];
+const NO_RUBRICS: DescriptivePrintItem[] = [];
 
 export function WorksheetPrint({
   selected,
@@ -124,6 +126,7 @@ export function WorksheetPrint({
   const answers = hasEnglish ? englishAnswers : mathAnswers;
   const {
     documentRef,
+    rubricPages,
     ready: descriptiveReady,
     overflow: descriptiveOverflow,
   } = useDescriptivePageReadiness(
@@ -137,6 +140,7 @@ export function WorksheetPrint({
     descriptiveItems.length > 0 &&
       (options.template === "pyeongga" || showAnswers),
     questions.ready && (!showAnswers || answers.ready),
+    showAnswers ? descriptiveItems : NO_RUBRICS,
   );
   const scaled =
     questions.pages.some((page) => page.scales.some((scale) => scale < 1)) ||
@@ -177,12 +181,11 @@ export function WorksheetPrint({
   }, [ready, onReady]);
   const descriptiveAnswerItems =
     options.template === "pyeongga" ? descriptiveItems : [];
-  const rubricItems = showAnswers ? descriptiveItems : [];
   const total =
     questions.pages.length +
     descriptiveAnswerItems.length +
     answers.pages.length +
-    rubricItems.length;
+    rubricPages.length;
   function roundPageProps(indices: number[], source = problems) {
     const first = source[indices[0]]?.variant.arithmetic;
     if (!first) return {};
@@ -258,12 +261,12 @@ export function WorksheetPrint({
         />
       ),
     })),
-    ...rubricItems.map((item, i) => ({
+    ...rubricPages.map((items, i) => ({
       key: `descriptive-rubric-${i}`,
       kind: "descriptive-rubric",
       content: (
         <DescriptiveRubricPage
-          items={[item]}
+          items={items}
           title={meta.title}
           page={
             questions.pages.length +
