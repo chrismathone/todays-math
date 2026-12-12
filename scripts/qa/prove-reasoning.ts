@@ -400,9 +400,14 @@ async function checkPdf(
       .map((p) => {
         const copy = p.cloneNode(true) as Element;
         copy.querySelectorAll(".katex-mathml").forEach((e) => e.remove());
+        const text = copy.textContent!;
+        // KaTeX numerals in e.g. “평균 $36$점” are not rubric weights.
+        // Chromium paints those in another text layer, after the Korean unit.
+        copy.querySelectorAll(".katex").forEach((e) => e.replaceWith(" "));
         return {
           number: Number(p.getAttribute("data-page-number")),
-          text: copy.textContent!,
+          text,
+          plain: copy.textContent!,
         };
       }),
   );
@@ -420,6 +425,9 @@ async function checkPdf(
   const marks = (text: string) => text.replace(/\s/g, "").match(/□\d+/g) ?? [];
   const points = (text: string) =>
     text.replace(/\s/g, "").match(/\d+점/g) ?? [];
+  // Include every numeral, even the expressions outside the plain text layer.
+  // Full sequence and formula equivalence are checked in the source DOM.
+  const digits = (text: string) => (text.match(/[0-9]/g) ?? []).sort().join("");
   const pdfPages = pdf.numPages;
   let boxes = 0;
   try {
@@ -453,8 +461,24 @@ async function checkPdf(
       }
       if (marks(actual).join() !== marks(expected.text).join())
         issues.push("PDF 점수 기록칸 불일치 " + i);
-      if (points(actual).join() !== points(expected.text).join())
-        issues.push("PDF 배점 불일치 " + i);
+      if (points(actual).join() !== points(expected.plain).join())
+        issues.push(
+          "PDF 배점 불일치 " +
+            i +
+            " PDF=" +
+            points(actual).join(",") +
+            " DOM=" +
+            points(expected.plain).join(","),
+        );
+      if (digits(actual) !== digits(expected.text))
+        issues.push(
+          "PDF 숫자 불일치 " +
+            i +
+            " PDF=" +
+            digits(actual).length +
+            " DOM=" +
+            digits(expected.text).length,
+        );
     }
   } finally {
     await pdf.loadingTask.destroy();
@@ -566,9 +590,16 @@ async function main() {
       .click();
     const grades = [...new Set(families.map((f) => f.course))].sort().reverse();
     assert.deepEqual(grades, ["초6", "초5", "초4", "초3", "중3", "중2", "중1"]);
-    const targets = quick
-      ? grades.filter((g) => g === "중3" || g === "중2" || g === "초4")
-      : grades;
+    const focus = process.argv
+      .find((s) => s.startsWith("--grades="))
+      ?.slice(9)
+      .split(",");
+    const targets = focus
+      ? grades.filter((g) => focus.includes(g))
+      : quick
+        ? grades.filter((g) => g === "중3" || g === "중2" || g === "초4")
+        : grades;
+    assert.ok(targets.length > 0);
     for (const course of targets) {
       const group = families.filter((f) => f.course === course);
       await page.getByLabel("학년·과목").selectOption(course);
