@@ -1,0 +1,527 @@
+import { readFileSync } from "node:fs";
+import katex from "katex";
+import { describe, expect, it } from "vitest";
+import { bareNumbers, josaFaults } from "@/lib/elementary/rules";
+import { verifyDraft } from "@/lib/examStudy/evidence";
+import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
+import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
+import {
+  m1BridgeAnchors,
+  m1BridgeFamilies,
+} from "@/lib/examStudy/families/reasoning/m1Bridge";
+import { m1DepthFamilies } from "@/lib/examStudy/families/reasoning/m1Depth";
+import { m1MediumFamilies } from "@/lib/examStudy/families/reasoning/m1Medium";
+import { exploreFamilies } from "@/lib/examStudy/families/reasoning/explore";
+
+function family(suffix: string) {
+  const f = m1BridgeFamilies.find(
+    (f) => f.id === `reasoning-m1-bridge-${suffix}`,
+  );
+  if (!f) throw Error(`유형 누락 ${suffix}`);
+  return f;
+}
+
+const integers = (s: string) => (s.match(/-?\d+/g) ?? []).map(Number);
+function change(text: string, values: readonly number[]) {
+  let i = 0;
+  const next = text.replace(/-?\d+/g, () => String(values[i++]));
+  if (i !== values.length) throw Error("수치 개수가 다릅니다.");
+  return next;
+}
+const pairs = (rows: number[][]) =>
+  rows.map((row) => `$(${row.join(",")})$`).join(", ");
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
+function frac(a: number, b: number) {
+  const d = gcd(a, b);
+  return a % b === 0 ? String(a / b) : `\\frac{${a / d}}{${b / d}}`;
+}
+
+const terms: Record<string, string> = {
+  "m1-04-05-c3": "반비례의 성질",
+  "m1-04-05-c7": "정비례와 반비례의 구별",
+  "m1-02-04-c1": "두 수의 곱셈",
+  "m1-02-04-c4": "세 수 이상의 곱의 부호",
+  "m1-02-05-c1": "역수",
+  "m1-02-05-c4": "유리수의 나눗셈",
+};
+
+it("교재와 은행 양쪽에서 개념명과 차시가 일치하고 기존 중1 지면과 겹치지 않는다", () => {
+  const bank = JSON.parse(readFileSync("data/concept-blank/m1.json", "utf8"))
+    .concepts as { id: string; section: string; term: string }[];
+  const scripts = JSON.parse(
+    readFileSync("src/lib/textbook/scripts/m1.json", "utf8"),
+  ) as {
+    sectionKey: string;
+    grade: string;
+    title: string;
+    conceptIds: string[];
+  }[];
+  const names = m1BridgeFamilies.map((f) => f.id);
+  expect(Object.keys(m1BridgeAnchors).sort()).toEqual([...names].sort());
+  expect(new Set(Object.values(m1BridgeAnchors).flat())).toEqual(
+    new Set(Object.keys(terms)),
+  );
+  expect(m1BridgeFamilies.length).toBeGreaterThanOrEqual(4);
+  expect(new Set(m1BridgeFamilies.map((f) => f.insight)).size).toBe(
+    names.length,
+  );
+  const known = [
+    ...m1DepthFamilies,
+    ...m1MediumFamilies,
+    ...exploreFamilies.filter((f) => f.grade === "중1"),
+  ];
+  const stripped = (s: string) => s.replace(/-?\d+/g, "#").replace(/\s+/g, "");
+  const existing = new Set(
+    known.flatMap((f) => f.cases.map((c) => stripped(c.content))),
+  );
+  for (const f of m1BridgeFamilies) {
+    expect(f.id).toMatch(/^reasoning-m1-bridge-[a-z0-9-]+$/);
+    expect(f.grade).toBe("중1");
+    const ids = m1BridgeAnchors[f.id];
+    expect([1, 2]).toContain(ids.length);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) {
+      expect(id).not.toContain("01-05");
+      const entry = bank.find((c) => c.id === id)!;
+      expect(entry.term).toBe(terms[id]);
+      expect(entry.section.split("::").at(-1)).toBe(f.section);
+      const lesson = scripts.find((c) => c.sectionKey === entry.section)!;
+      expect(lesson).toMatchObject({ grade: "중1", title: f.section });
+      expect(lesson.conceptIds).toContain(id);
+    }
+    for (const c of f.cases)
+      expect(existing.has(stripped(c.content))).toBe(false);
+    for (const c of f.cases) existing.add(stripped(c.content));
+  }
+});
+
+for (const f of m1BridgeFamilies) {
+  describe(f.title, () => {
+    it("독립 복원과 순환 출제에서 발문·분기·채점·조건을 대조하고 한 필드만 바꿔도 거부한다", () => {
+      const cases = f.cases;
+      expect(cases.length).toBeGreaterThanOrEqual(12);
+      for (const key of [
+        "content",
+        "parameters",
+        "answer",
+        "methods",
+        "steps",
+      ] as const)
+        expect(
+          new Set(cases.map((c) => JSON.stringify(c[key]))).size,
+          key,
+        ).toBe(cases.length);
+      const built = createReasoningFamily(f);
+      const cycle = cases.map((_, i) => {
+        const draft = built.generate(0, i);
+        const row = cases.find((c) => c.content === draft.content)!;
+        expect(draft.parameters).toEqual(row.parameters);
+        expect(draft.figureSpec).toBeNull();
+        expect(f.solve(draft.content), draft.content).toBe(row.answer);
+        expect(verifyDraft(built, draft), draft.content).toMatchObject({
+          valid: true,
+          errors: [],
+          checks: ["independent-solution", "native-rubric"],
+        });
+        expect(draft.rubric!.totalPoints).toBe(2 * row.methods.length + 1);
+        for (const patch of [
+          { content: draft.content.slice(1) },
+          { answer: draft.answer + "." },
+          { solution: row.steps.slice(1).join("\n") },
+          { parameters: { ...row.parameters, seed: 3 } },
+          { rubric: undefined },
+          { figureSpec: {} },
+          { difficultyBasis: [] },
+        ])
+          expect(built.verify({ ...draft, ...patch }).valid).toBe(false);
+        return row;
+      });
+      for (const key of ["answer", "branch"] as const) {
+        const values = cycle.map((c) => c[key]);
+        const frequency = new Map<string, number>();
+        for (const [i, v] of values.entries()) {
+          expect(v).not.toBe(values[(i + 1) % values.length]);
+          frequency.set(v, (frequency.get(v) ?? 0) + 1);
+        }
+        expect(Math.max(...frequency.values())).toBeLessThanOrEqual(
+          cases.length / 2,
+        );
+      }
+    });
+
+    it("지면의 글자 하나를 훼손하거나 조건 또는 그림을 덧붙이면 거부한다", () => {
+      for (const { content } of f.cases) {
+        for (let i = 0; i < content.length; i++) {
+          const s = content.slice(0, i) + "※" + content.slice(i + 1);
+          try {
+            f.solve(s);
+          } catch {
+            continue;
+          }
+          throw Error(`훼손된 발문을 허용함 ${s}`);
+        }
+        for (const s of [
+          content + "\n",
+          content.slice(0, -1),
+          content + " 단, 답은 하나이다.",
+          content.replace(/\d+/, "0001"),
+          content.replace(/\d+/, "999999"),
+        ])
+          expect(() => f.solve(s)).toThrow();
+        expect(() => f.solve(content, { kind: "triangle" })).toThrow();
+      }
+    });
+
+    it("해설·채점 문구까지 조사와 도형 기호를 검사하고 모든 수식을 엄격하게 조판한다", () => {
+      const formulas = new Set<string>();
+      for (const row of f.cases) {
+        expect(proofreadReasoningCase(f, row).changes).toEqual([]);
+        expect(row.content).toMatch(/설명하시오\.$/);
+        expect(row.branch).toMatch(/[가-힣]/);
+        expect(row.steps.length).toBeGreaterThanOrEqual(5);
+        expect(row.steps.at(-1)).toContain(row.answer);
+        expect(row.steps.every((s) => s.endsWith("다."))).toBe(true);
+        expect(row.steps.join("\n")).not.toMatch(
+          /[?？]|하자\.|보자\.|하시오|입니다|봅시다|습니다|네요|단계|^(?:[①-⑳]|\(?\d+[.)]|질문|답변|풀이)/m,
+        );
+        expect(row.methods.length).toBeGreaterThanOrEqual(3);
+        for (const method of row.methods) {
+          expect(new Set(Object.values(method)).size).toBe(4);
+          for (const sentence of Object.values(method))
+            expect(sentence.length).toBeGreaterThan(10);
+        }
+        const all = [
+          f.insight,
+          f.title,
+          row.content,
+          row.answer,
+          ...row.steps,
+          ...row.methods.flatMap((m) => Object.values(m)),
+        ].join("\n");
+        expect(all).not.toMatch(
+          /\$\$|undefined|NaN|Infinity|연립방정식|이차방정식|이차함수|제곱근|피타고라스|중복순열|행렬|벡터|삼각비|  +/,
+        );
+        expect(bareNumbers(all)).toEqual([]);
+        expect(josaFaults(all), all).toEqual([]);
+        const plain = all.replace(/\$([^$\n]+)\$/g, (_, tex: string) => {
+          formulas.add(tex);
+          expect(
+            tex.replace(
+              /\\(?:triangle|angle)\s*\\mathrm\{[A-Z]{3}\}|\\overline\{\\mathrm\{[A-Z]{2}\}\}|\\mathrm\{(?:[A-Z]|SSS|ASA|SAS|cm|m)\}/g,
+              "",
+            ),
+            tex,
+          ).not.toMatch(/[A-Z]|cm|\\mathrm/);
+          return "";
+        });
+        expect(plain).not.toMatch(/[$\\=a-zA-Z]/);
+      }
+      for (const tex of formulas)
+        katex.renderToString(tex, { throwOnError: true, strict: "error" });
+    });
+  });
+}
+
+describe("이어 붙인 도안", () => {
+  const f = family("panels");
+  function possible(a: number, b: number, n: number, p: number) {
+    const direct: number[][] = [],
+      inverse: number[][] = [],
+      free: number[][] = [];
+    for (let x = 1; 2 * x < p; x++)
+      for (let y = 1; 2 * y < p; y++) {
+        if (2 * (n * x + y) !== p || (x === a && y === b)) continue;
+        free.push([x, y]);
+        if (x / a === y / b) direct.push([x, y]);
+        if (x / a === b / y) inverse.push([x, y]);
+      }
+    return {
+      direct,
+      inverse,
+      free,
+      answer: `정비례 ${pairs(direct) || "없음"}, 반비례 ${pairs(inverse) || "없음"}`,
+    };
+  }
+
+  it("두 길이를 전수 대조하고 자연수·둘레·비례 관계를 하나씩 풀어 반례를 만든다", () => {
+    const profiles = new Set<string>();
+    for (const { content, parameters, answer } of f.cases) {
+      const [a, b, n, p] = integers(content);
+      expect(parameters).toEqual({ a, b, n, perimeter: p });
+      const { direct, inverse, free, answer: result } = possible(a, b, n, p);
+      expect(result).toBe(answer);
+      expect(free.length).toBeGreaterThan(direct.length + inverse.length);
+      // Removing the perimeter always permits a further enlargement.
+      expect(2 * (n * a + b) * (p + 1)).toBeGreaterThan(p);
+      // With real dimensions an inadmissible direct ratio or a strip
+      // width that is not a multiple of n supplies an explicit witness.
+      expect(
+        !direct.length ||
+          Array.from({ length: p / 2 - 1 }, (_, i) => i + 1).some(
+            (w) => w * (p / 2 - w) === n * a * b && w % n !== 0,
+          ),
+      ).toBe(true);
+      // Normalise a common scale away when checking for duplicates.
+      const divisor = gcd(gcd(a, b), p);
+      profiles.add([a / divisor, b / divisor, n, p / divisor].join());
+      // Change each printed number alone and solve the new page.
+      for (const i of [0, 1, 2, 3]) {
+        let witness = false;
+        for (let t = i === 2 ? 2 : 1; t <= (i === 3 ? 150 : 30); t++) {
+          const v = [a, b, n, p];
+          v[i] = t;
+          const alternative = possible(v[0], v[1], v[2], v[3]);
+          if (
+            !(alternative.direct.length + alternative.inverse.length) ||
+            alternative.answer === answer
+          )
+            continue;
+          expect(f.solve(change(content, v))).toBe(alternative.answer);
+          witness = true;
+          break;
+        }
+        expect(witness, content + " " + i).toBe(true);
+      }
+    }
+    expect(profiles.size).toBe(f.cases.length);
+  });
+  it("홀수 둘레와 자연수 해가 없는 작은 경우도 전수 대조한다", () => {
+    const page = f.cases[0].content;
+    for (const a of [1, 2, 4])
+      for (const b of [2, 3, 6])
+        for (const n of [2, 3, 5])
+          for (let p = 3; p <= 36; p++) {
+            const { direct, inverse, answer } = possible(a, b, n, p);
+            const text = change(page, [a, b, n, p]);
+            if (direct.length + inverse.length)
+              expect(f.solve(text)).toBe(answer);
+            else expect(() => f.solve(text)).toThrow();
+          }
+  });
+});
+
+describe("어긋난 세 눈금", () => {
+  const f = family("offset");
+  it("정수만큼 눈금을 옮겨 두 규칙을 별도로 검사하며 어느 기록을 빼도 두 관계가 가능하다", () => {
+    const profiles = new Set<string>();
+    for (const { content, parameters, answer } of f.cases) {
+      const [a, b, c, p, q, r] = integers(content);
+      const xs = [a, b, c],
+        ys = [p, q, r];
+      expect(parameters).toEqual({ inputs: xs, readings: ys });
+      profiles.add([a, b, c].map((x) => x / gcd(gcd(a, b), c)).join());
+      const matches: string[] = [];
+      for (let t = -100; t <= 100; t++) {
+        const corrected = ys.map((y) => y - t);
+        for (const inverse of [false, true]) {
+          const values = corrected.map((y, i) =>
+            inverse ? xs[i] * y : y / xs[i],
+          );
+          if (values[0] !== 0 && new Set(values).size === 1)
+            matches.push(
+              `${inverse ? "반비례" : "정비례"}, 더한 수 $${t}$, 실제 값 $${corrected.join(",")}$`,
+            );
+        }
+      }
+      expect(matches).toEqual([answer]);
+      // Without one pair both rules produce nonzero constants and
+      // different offsets. Each missing y has a different prediction.
+      for (let i = 0; i < 3; i++) {
+        const j = (i + 1) % 3,
+          k = (i + 2) % 3;
+        const ratio = (ys[j] - ys[k]) / (xs[j] - xs[k]);
+        const product = ((ys[j] - ys[k]) * xs[j] * xs[k]) / (xs[k] - xs[j]);
+        const shiftD = ys[j] - xs[j] * ratio,
+          shiftI = ys[j] - product / xs[j];
+        expect(ratio * product).not.toBe(0);
+        expect(shiftD).not.toBeCloseTo(shiftI);
+        const predictions = [xs[i] * ratio + shiftD, product / xs[i] + shiftI];
+        expect(
+          predictions.filter((y) => Math.abs(y - ys[i]) < 1e-9),
+        ).toHaveLength(1);
+        expect(xs[k] * ratio + shiftD).toBeCloseTo(ys[k]);
+        expect(product / xs[k] + shiftI).toBeCloseTo(ys[k]);
+        // Forgetting x instead of y also permits another explanation,
+        // provided the alternative x is in the algebraic domain.
+        const altX = answer.startsWith("정비례")
+          ? product / (ys[i] - shiftI)
+          : (ys[i] - shiftD) / ratio;
+        expect(Number.isFinite(altX)).toBe(true);
+        expect(altX).not.toBeCloseTo(xs[i]);
+      }
+      expect(f.solve(change(content, [c, a, b, r, p, q]))).toBe(
+        answer.replace(
+          /실제 값 \$(-?\d+),(-?\d+),(-?\d+)\$/,
+          (_, u, v, w) => `실제 값 $${w},${u},${v}$`,
+        ),
+      );
+      const translated = change(content, [a, b, c, p + 4, q + 4, r + 4]);
+      expect(f.solve(translated)).toBe(
+        answer.replace(
+          /더한 수 \$(-?\d+)\$/,
+          (_, v) => `더한 수 $${Number(v) + 4}$`,
+        ),
+      );
+    }
+    expect(profiles.size).toBe(f.cases.length);
+  });
+  it("분수인 보정값, 음수인 반비례 상수, 어느 쪽도 아닌 기록을 판별한다", () => {
+    const page = f.cases[0].content;
+    expect(f.solve(change(page, [1, 3, 7, -1, 0, 2]))).toBe(
+      "정비례, 더한 수 $\\frac{-3}{2}$, 실제 값 $\\frac{1}{2},\\frac{3}{2},\\frac{7}{2}$",
+    );
+    expect(f.solve(change(page, [2, 3, 4, -1, 1, 2]))).toBe(
+      "반비례, 더한 수 $5$, 실제 값 $-6,-4,-3$",
+    );
+    for (const v of [
+      [2, 3, 4, 4, 3, 1],
+      [2, 2, 4, 4, 4, 8],
+      [1, 2, 3, 4, 4, 4],
+    ])
+      expect(() => f.solve(change(page, v))).toThrow();
+  });
+});
+
+describe("두 줄의 음수 개수", () => {
+  const f = family("sign-rows");
+  // Column order has no effect. Choose every top sign and set the
+  // bottom sign to satisfy the corresponding observed product.
+  function all(same: number, opposite: number, gap: number, positive: boolean) {
+    const rows = new Set<string>();
+    for (let mask = 0; mask < 2 ** (same + opposite); mask++) {
+      let a = 0,
+        b = 0,
+        product = 1;
+      for (let j = 0; j < same + opposite; j++) {
+        const top = mask & (1 << j) ? -1 : 1;
+        const bottom = j < same ? top : -top;
+        product *= top;
+        a += Number(top < 0);
+        b += Number(bottom < 0);
+      }
+      if (product > 0 === positive && Math.abs(a - b) === gap)
+        rows.add(`${a},${b}`);
+    }
+    return [...rows]
+      .map((s) => s.split(",").map(Number))
+      .sort(([a, b], [c, d]) => a - c || b - d);
+  }
+  it("윗줄의 부호를 빠짐없이 정하며 각 열의 수와 차, 곱의 부호를 하나씩 바꾼다", () => {
+    const profiles = new Set<string>();
+    for (const { content, parameters, answer } of f.cases) {
+      const [one, minus, same, opposite, gap] = integers(content);
+      const positive = content.includes("모두 곱한 값이 양수");
+      const sign = positive ? "양수" : "음수";
+      expect([one, minus]).toEqual([1, -1]);
+      expect(parameters).toEqual({ same, opposite, gap, sign });
+      const result = all(same, opposite, gap, positive);
+      expect(pairs(result)).toBe(answer);
+      profiles.add([same, opposite, gap].join());
+      expect(result.some(([a, b]) => a > b)).toBe(true);
+      expect(result.some(([a, b]) => a < b)).toBe(true);
+      expect(
+        f.solve(
+          content.replace(`값이 ${sign}`, `값이 ${positive ? "음수" : "양수"}`),
+        ),
+      ).toBe(pairs(all(same, opposite, gap, !positive)));
+      for (const [p, q, h] of [
+        [same + 2, opposite, gap],
+        [same, opposite + 4, gap],
+        [same, opposite, gap + 2],
+      ]) {
+        const another = pairs(all(p, q, h, positive));
+        expect(another).not.toBe(answer);
+        expect(f.solve(change(content, [1, -1, p, q, h]))).toBe(another);
+      }
+      expect(() =>
+        f.solve(change(content, [1, -1, same, opposite, gap + 1])),
+      ).toThrow();
+    }
+    expect(profiles.size).toBe(f.cases.length);
+  });
+});
+
+describe("두 몫 사이의 정수", () => {
+  const f = family("quotient-gap");
+  // Enumerate both integer endpoints without using the reduced ratio.
+  function possibilities(
+    a: number,
+    b: number,
+    c: number,
+    d: number,
+    limit: number,
+    positive: boolean,
+    inclusive: boolean,
+  ) {
+    const values: [number, number, number][] = [];
+    for (let u = 1; u <= limit; u++)
+      for (let v = 1; v <= limit; v++) {
+        if (u === v || u + v - 1 > limit || (!inclusive && u + v - 1 === limit))
+          continue;
+        const first = u < v === positive ? u : -u,
+          second = first > 0 ? -v : v;
+        if (-a * d * second === c * b * first)
+          values.push([first, second, u + v - 1]);
+      }
+    return values;
+  }
+  it("수직선 양쪽을 전수 대조하고, 등호·부호·정수 조건만 각각 풀면 결과가 달라진다", () => {
+    const profiles = new Set<string>();
+    for (const { content, parameters, answer } of f.cases) {
+      const [a, b, c, d, limit] = integers(content);
+      const positive = content.includes("쪽은 양수"),
+        inclusive = content.includes("개 이하");
+      const near = positive ? "양수" : "음수",
+        bound = inclusive ? "이하" : "미만";
+      expect(parameters).toEqual({
+        left: [-a, b],
+        right: [c, d],
+        near,
+        limit,
+        bound,
+      });
+      const ratio = gcd(a * d, c * b);
+      profiles.add(
+        [(a * d) / ratio, (c * b) / ratio].sort((x, y) => x - y).join(),
+      );
+      const solve = (p: boolean, i: boolean) =>
+        possibilities(a, b, c, d, limit, p, i);
+      const text = (rows: number[][]) =>
+        rows
+          .map(([u]) => `$${u > 0 ? "-" : ""}${frac(a, b * Math.abs(u))}$`)
+          .join(", ");
+      const rows = solve(positive, inclusive);
+      expect(text(rows)).toBe(answer);
+      expect(rows.length).toBeGreaterThanOrEqual(2);
+      expect(solve(positive, true).at(-1)![2]).toBe(limit);
+      expect(solve(positive, false)).toHaveLength(
+        solve(positive, true).length - 1,
+      );
+      expect(
+        f.solve(
+          content.replace(`개 ${bound}`, `개 ${inclusive ? "미만" : "이하"}`),
+        ),
+      ).toBe(text(solve(positive, !inclusive)));
+      expect(
+        f.solve(
+          content.replace(`쪽은 ${near}`, `쪽은 ${positive ? "음수" : "양수"}`),
+        ),
+      ).toBe(text(solve(!positive, inclusive)));
+      // Making either magnitude one instead gives a valid sign and
+      // fewer interior integers but the other quotient is not integral.
+      expect((a * d) % (c * b)).not.toBe(0);
+      expect((c * b) % (a * d)).not.toBe(0);
+      expect(Math.max((a * d) / (c * b), (c * b) / (a * d)) + 1).toBeLessThan(
+        limit,
+      );
+      expect(() => f.solve(change(content, [a, b, c, d, 1]))).toThrow();
+    }
+    expect(profiles.size).toBe(f.cases.length);
+  });
+  it("같은 거리의 두 몫과 처음 보는 분수, 정수인 나누는 수를 구별한다", () => {
+    const page = f.cases[0].content;
+    expect(() => f.solve(change(page, [2, 3, 4, 6, 21]))).toThrow();
+    expect(f.solve(change(page, [6, 3, 12, 3, 6]))).toBe("$-2$, $-1$");
+    expect(f.solve(change(page, [2, 5, 3, 5, 5]))).toBe("$-\\frac{1}{5}$");
+  });
+});
