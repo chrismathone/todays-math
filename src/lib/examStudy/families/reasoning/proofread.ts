@@ -2,7 +2,9 @@ import {
   reviewGeometryText,
   type GeometryEdit,
 } from "@/lib/math/geometryNotation";
+import katex from "katex";
 import { mathJosa } from "@/lib/elementary/format";
+import { josaFaults } from "@/lib/elementary/rules";
 import { typesetCircleMath } from "./circle/typeset";
 import type { MethodMark, ReasoningCase, ReasoningFamily } from "./types";
 
@@ -87,7 +89,7 @@ export function reviewReasoningText(author: ReasoningFamily, value: string) {
 
 /** Run on the author input and again after correction. Only presentation
  * can be repaired. Ambiguous labels require author review. */
-export function proofreadReasoningCase(
+export function prepareReasoningText(
   author: ReasoningFamily,
   task: ReasoningCase,
 ) {
@@ -130,4 +132,51 @@ export function proofreadReasoningCase(
     methods: [methods[0], methods[1], ...methods.slice(2)],
   };
   return { corrected, changes, insight: print("난도 근거", author.insight) };
+}
+
+/**
+ * Run the same renderer on the actual student and teacher text at both exits:
+ * a generated task and the editorial report. Keep expensive rendering out of
+ * a catalog-only request. Never remove a failed equation or substitute a guess.
+ */
+export function assertPrintableReasoning(task: ReasoningCase, insight: string) {
+  const valid = new Set<string>();
+  function check(field: string, line: string) {
+    const particles = josaFaults(line);
+    if (particles.length)
+      throw new Error(`${field}의 수식 뒤 조사 오류 · ${particles[0]}`);
+    for (const [, formula] of line.matchAll(/\$([^$\n]+)\$/g)) {
+      if (valid.has(formula)) continue;
+      if (!formula.trim()) throw new Error(`${field}에 빈 수식이 있습니다.`);
+      try {
+        katex.renderToString(formula, {
+          strict: "error",
+          throwOnError: true,
+          trust: false,
+          output: "html",
+        });
+      } catch {
+        throw new Error(
+          `${field}에 인쇄할 수 없는 수식이 있습니다. $${formula}$`,
+        );
+      }
+      valid.add(formula);
+    }
+  }
+  check("발문", task.content);
+  check("정답", task.answer);
+  check("난도 근거", insight);
+  task.steps.forEach((s, i) => check(`풀이 ${i + 1}`, s));
+  task.methods.forEach((m, i) => {
+    for (const s of Object.values(m)) check(`채점 기준 ${i + 1}`, s);
+  });
+}
+
+export function proofreadReasoningCase(
+  author: ReasoningFamily,
+  task: ReasoningCase,
+) {
+  const report = prepareReasoningText(author, task);
+  assertPrintableReasoning(report.corrected, report.insight);
+  return report;
 }

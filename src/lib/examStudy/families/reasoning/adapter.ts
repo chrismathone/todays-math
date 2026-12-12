@@ -9,7 +9,11 @@ import {
   type NativeRubricR2,
 } from "@/contracts/nativeDescriptive.contract";
 import { normalizeTaskText, sha256, stableStringify } from "../../identity";
-import { proofreadReasoningCase, reviewReasoningText } from "./proofread";
+import {
+  prepareReasoningText,
+  assertPrintableReasoning,
+  reviewReasoningText,
+} from "./proofread";
 import {
   REASONING_REQUIREMENT_ID,
   type ReasoningCase,
@@ -120,7 +124,7 @@ export function createReasoningFamily(
   const original = interleave(structuredClone(author.cases));
   const sourceText = new Map<ReasoningCase, string>();
   const cases = original.map((entry) => {
-    const { corrected } = proofreadReasoningCase(author, entry);
+    const { corrected } = prepareReasoningText(author, entry);
     sourceText.set(corrected, entry.content);
     return corrected;
   });
@@ -156,7 +160,14 @@ export function createReasoningFamily(
   )
     throw new Error(`${id} 발문, 그림 또는 풀이 정보 누락`);
 
+  // The private clone is never exposed. Cache only successful checks on that
+  // immutable source, never a draft, changed payload or shared family id.
+  const printable = new WeakSet<ReasoningCase>();
   function draft(task: ReasoningCase): ExamStudyDraft {
+    if (!printable.has(task)) {
+      assertPrintableReasoning(task, insight);
+      printable.add(task);
+    }
     return {
       questionType: "서술형",
       difficulty,

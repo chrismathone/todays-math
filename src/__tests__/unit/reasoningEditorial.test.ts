@@ -1,5 +1,6 @@
 import { expect, describe, it } from "vitest";
 import { bareNumbers, josaFaults } from "@/lib/elementary/rules";
+import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
 import { reasoningAuthors } from "@/lib/examStudy/families/reasoning";
 import {
   proofreadReasoningCase,
@@ -49,6 +50,40 @@ describe("서술형 출구 · 생성과 후보정 실제 지면을 모두 확인
   ])("대화와 순서 표지 차단 · %s", (s) =>
     expect(() => checkSolutionProse([s])).toThrow(),
   );
+  it("잘못된 수식을 화면 생성과 후보정 양쪽에서 거절하고 다른 필드의 정상 식으로 가리지 않는다", () => {
+    const source = reasoningAuthors.find(
+      (f) => f.id === "reasoning-m3-midpoint-arrival",
+    )!;
+    const first = source.cases[0];
+    const corrupt = "해당하는 값은 $\\notAValidCommand{2}$이다.";
+    for (const extra of [
+      { content: first.content + " " + corrupt },
+      { answer: corrupt },
+      { steps: [...first.steps, "$오른쪽$에서 출발한다."] },
+      { steps: [...first.steps, "$   $에서 출발한다."] },
+      { steps: [...first.steps, "$xy=\\frac{25}{n-9}$을 대입한다."] },
+      ...(["full", "partial", "error", "alternative"] as const).map((key) => ({
+        methods: [
+          { ...first.methods[0], [key]: corrupt },
+          first.methods[1],
+        ] as const,
+      })),
+    ]) {
+      const bad = { ...first, ...extra };
+      const author = { ...source, cases: [bad] };
+      expect(() => proofreadReasoningCase(source, bad)).toThrow(/수식|조사/);
+      const generator = createReasoningFamily(author);
+      expect(() => generator.generate(0, 0)).toThrow(/수식|조사/);
+      expect(() => generator.generate(1, 0)).toThrow(/수식|조사/);
+    }
+    const badInsight = { ...source, insight: corrupt };
+    expect(() => proofreadReasoningCase(badInsight, first)).toThrow(
+      /난도 근거/,
+    );
+    expect(() => createReasoningFamily(badInsight).generate(0, 0)).toThrow(
+      /난도 근거/,
+    );
+  });
   for (const f of reasoningAuthors)
     it(`${f.id} 조판 후 재검사`, () => {
       for (const c of f.cases) {
