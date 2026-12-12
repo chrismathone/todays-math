@@ -104,7 +104,7 @@ function misaligned([
     content: `어떤 세 자리 수에 $${multiplier}$을 곱하는 세로셈에서 ${correctPlace}의 자리 숫자로 곱한 줄은 바르게 썼다. ${other}의 자리 숫자로 곱한 줄을 빠뜨렸거나, 그 줄의 맨 오른쪽 숫자를 ${correctPlace}의 자리에 맞추어 더했다. 이 실수 하나로 $${written}$을 얻었다.\n\n${test} $${bound}$보다 ${direction}. 어떤 실수를 했는지 밝히고, 바른 곱을 구하여 다른 실수로는 조건을 만족할 수 없는 이유를 설명하시오.`,
     answer,
     steps: [
-      `어느 실수를 했어도 남아 있는 줄의 맨 오른쪽 숫자는 모두 ${correctPlace}의 자리에 놓인다. ${ones ? `그러므로 $${written}$이 처음 세 자리 수의 몇 배인지 따져야 한다.` : `$${written}$은 $10$이 $${total}$개인 수이다. 십을 한 묶음으로 세어 묶음 수 $${total}$이 처음 세 자리 수의 몇 배인지 따져야 한다.`}`,
+      `어느 실수를 했어도 남아 있는 줄의 맨 오른쪽 숫자는 모두 ${correctPlace}의 자리에 놓인다. ${ones ? `그러므로 $${written}$이 처음 세 자리 수의 몇 배인지 따져야 한다.` : `십을 한 묶음으로 세면 $${written}\\div10=${total}$묶음이다. 이 묶음 수가 처음 세 자리 수의 몇 배인지 따져야 한다.`}`,
       `${other}의 자리 줄을 빠뜨렸다면 $${kept}$배만 남는다. 따라서 처음 수는 $${total}\\div${kept}=${options[0].n}$이다.`,
       `두 줄을 모두 ${correctPlace}의 자리에 맞추었다면 같은 자리끼리 더하므로 $${t}+${u}=${both}$배가 된다. 이때 처음 수는 $${total}\\div${both}=${options[1].n}$이다. 두 몫은 모두 세 자리 수이다.`,
       ...options.map((o) => o.line),

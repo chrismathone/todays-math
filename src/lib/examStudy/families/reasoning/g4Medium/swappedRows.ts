@@ -75,9 +75,12 @@ function swappedRows([
     place === "일"
       ? `$${row}$을 그대로 더한다`
       : `$${row}\\times10=${row * 10}$을 더한다`;
+  function difference(p: number, q: number) {
+    return `$${Math.max(p, q)}-${Math.min(p, q)}=${Math.abs(p - q)}$`;
+  }
   const why =
     firstPlace !== secondPlace
-      ? `한쪽에서 십의 자리에 놓였던 수는 일의 자리로 가고, 다른 쪽에서 일의 자리에 놓였던 수는 십의 자리로 간다. 두 수가 다르므로 한쪽에서 줄어든 양과 다른 쪽에서 늘어난 양이 다르다.`
+      ? `한쪽에서 십의 자리에 놓였던 수는 일의 자리로 가고, 다른 쪽에서 일의 자리에 놓였던 수는 십의 자리로 간다. (가)의 답은 ${difference(first.original, x)}만큼 ${x > first.original ? "늘고" : "줄고"}, (나)의 답은 ${difference(second.original, y)}만큼 ${y > second.original ? "늘어난다" : "줄어든다"}. 따라서 줄어든 양과 늘어난 양이 다르다.`
       : first.fixed === second.fixed
         ? `옮긴 두 줄은 자릿값이 그대로이고 옮기지 않은 두 줄의 값도 $${first.fixed}$으로 같다. 따라서 처음 두 답이 서로 자리를 바꾼다.`
         : `옮긴 두 줄은 자릿값이 그대로이므로 한쪽에서 늘어나는 만큼 다른 쪽에서 줄어든다. 두 답의 합은 그대로이지만, 남은 두 줄의 값이 $${first.fixed}$과 $${second.fixed}$으로 달라 두 답이 단순히 서로 바뀌는 것은 아니다.`;

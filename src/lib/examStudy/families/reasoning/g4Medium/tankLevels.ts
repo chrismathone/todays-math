@@ -119,8 +119,21 @@ function tank([
     const mid = start + first * scale;
     const end = mid + second * scale;
     check(mid > 0 && end > 0);
-    return `${label} 수조는 화요일에 $${start}${first > 0 ? "+" : "-"}${distance(first) * scale}=${mid}$ cm, 수요일에 $${mid}${second > 0 ? "+" : "-"}${distance(second) * scale}=${end}$ cm이다.`;
+    return {
+      mid,
+      end,
+      text: `${label} 수조는 화요일에 $${start}${first > 0 ? "+" : "-"}${distance(first) * scale}=${mid}$ cm, 수요일에 $${mid}${second > 0 ? "+" : "-"}${distance(second) * scale}=${end}$ cm이다.`,
+    };
   }
+  const sampleA = example("가", startA, aTue, aWed, scaleA);
+  const sampleB = example("나", startB, bTue, bWed, scaleB);
+  function difference(a: number, b: number) {
+    return `$${Math.max(a, b)}-${Math.min(a, b)}=${distance(a - b)}$ cm`;
+  }
+  check(
+    sampleA.mid - sampleB.mid === tue.now &&
+      sampleA.end - sampleB.end === wed.now,
+  );
   return {
     parameters: { scaleA, scaleB, higher, gap, aTue, aWed, bTue, bWed },
     branch,
@@ -130,8 +143,8 @@ function tank([
       `두 그래프는 한 칸의 크기가 다르므로 칸 수만으로 비교할 수 없다. 하루 동안 각각 몇 cm 변했는지를 구하면 월요일의 차 $${gap}$ cm에서 어느 쪽이 얼마나 더 높아지는지 알 수 있다.`,
       ...tue.steps,
       ...wed.steps,
-      `실제로 두 수조 중 낮은 쪽의 물높이가 월요일에 $50$ cm였다고 하면 높은 쪽은 $50+${gap}=${50 + gap}$ cm이다. ${example("가", startA, aTue, aWed, scaleA)} ${example("나", startB, bTue, bWed, scaleB)}`,
-      "이 두 물높이를 비교해도 앞에서 구한 차와 같다. 월요일의 두 물높이를 똑같이 높이거나 낮추어도 매일 변한 양은 그대로여서 두 물높이의 차는 달라지지 않는다.",
+      `실제로 두 수조 중 낮은 쪽의 물높이가 월요일에 $50$ cm였다고 하면 높은 쪽은 $50+${gap}=${50 + gap}$ cm이다. ${sampleA.text} ${sampleB.text}`,
+      `이때 두 물높이의 차는 화요일에 ${difference(sampleA.mid, sampleB.mid)}, 수요일에 ${difference(sampleA.end, sampleB.end)}로 앞에서 구한 차와 같다. 월요일의 두 물높이를 똑같이 높이거나 낮추어도 매일 변한 양은 그대로여서 두 물높이의 차는 달라지지 않는다.`,
       `따라서 ${answer}`,
     ],
     methods: [

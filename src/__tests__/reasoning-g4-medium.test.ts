@@ -496,11 +496,16 @@ it.each(tank.cases)(
 
 function lengths(text: string) {
   const values = [
-    ...text.matchAll(/\$(\d*)\\frac\{(\d+)\}\{(\d+)\}\$ (?:km|m)/g),
+    ...text.matchAll(/\$(\d*)(?:\\frac\{(\d+)\}\{(\d+)\})?\$ (?:km|m)/g),
   ];
-  const den = Number(values[0][3]);
-  expect(values.every((m) => +m[3] === den)).toBe(true);
-  return { den, counts: values.map((m) => Number(m[1]) * den + Number(m[2])) };
+  const den = Number(values.find((m) => m[3])![3]);
+  expect(
+    values.every((m) => (m[3] ? +m[3] === den && +m[2] < den : !!m[1])),
+  ).toBe(true);
+  return {
+    den,
+    counts: values.map((m) => Number(m[1]) * den + Number(m[2] ?? 0)),
+  };
 }
 
 function fractionFacts(text: string, d: number) {
@@ -624,6 +629,19 @@ it.each(route.cases)(
         }
       }
     expect(both).toEqual([lengths(q.answer).counts]);
+    // Moving the unknown flag one tick changes the detour by two ticks.
+    const tick = (total - 2) % den === 0 ? 1 : -1;
+    const revised = total + 2 * tick;
+    const edited = q.content.replace(
+      /모두 \$[^$]+\$ km/,
+      () =>
+        `모두 $${Math.floor(revised / den)}\\frac{${revised % den}}{${den}}$ km`,
+    );
+    const [gap, unknown] = both[0];
+    expect(lengths(route.solve(edited)).counts).toEqual([
+      gap + tick,
+      unknown + (whiteGiven ? tick : -tick),
+    ]);
     expect(withDistance.length).toBeGreaterThan(both.length);
     expect(withTotal.length).toBeGreaterThan(both.length);
     fractionFacts(q.steps.join("\n"), den);
@@ -716,6 +734,7 @@ it.each(jumping.cases)(
     const anyCount: number[] = [],
       anyEnd: number[] = [],
       anySlot: number[] = [],
+      oppositeSlot: number[] = [],
       valid: number[] = [];
     const landing = new Set<boolean>();
     for (const length of through(10)) {
@@ -744,7 +763,10 @@ it.each(jumping.cases)(
         if (obeys) anyEnd.push(change);
         if (last !== end) return;
         anySlot.push(change);
-        if (!obeys) return;
+        if (!obeys) {
+          oppositeSlot.push(change);
+          return;
+        }
         valid.push(change);
         landing.add(values[change - 1] === (up ? boundary : boundary - 1000));
         expect(numbers(q.answer).slice(0, 2)).toEqual([
@@ -758,6 +780,14 @@ it.each(jumping.cases)(
     expect(limits(valid)).toEqual(numbers(q.answer).slice(2));
     for (const extra of [anyCount, anyEnd, anySlot])
       expect(limits(extra)).not.toEqual(limits(valid));
+    const opposite = q.content.replace(
+      `$${fixed}$만큼`,
+      `$${fixed === small ? large : small}$만큼`,
+    );
+    expect(numbers(jumping.solve(opposite)).slice(2)).toEqual(
+      limits(oppositeSlot),
+    );
+    expect(limits(oppositeSlot)).not.toEqual(limits(valid));
     expect(landing.size).toBe(2);
     const lines = q.steps.filter((s) => s.includes("천 단위로"));
     expect(lines).toHaveLength(2);
