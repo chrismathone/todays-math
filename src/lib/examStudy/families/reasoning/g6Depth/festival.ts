@@ -1,3 +1,4 @@
+import { gcd } from "@/lib/elementary/math";
 import type { ReasoningCase, ReasoningFamily } from "../types";
 import {
   lcm,
@@ -71,7 +72,7 @@ function festivalCase([
     const klass = (all / (a + b)) * a;
     const morning = (all / den) * num;
     const later = klass - morning;
-    const scale = (morning * later) / lcm(morning, later);
+    const scale = gcd(morning, later);
     c = morning / scale;
     d = later / scale;
     opening.push(
@@ -164,9 +165,15 @@ function festivalCase([
             ? `$${count}=${result}\\times${times}+${rem}$이므로 온전한 벌로는 이 기록을 만들 수 없다.`
             : `$${count}\\div${result}=${times}$이므로 전체는 $${total}\\times${times}=${times * total}$장이다.`),
       ),
-      ...valid.map(({ more, group, check, times }) => {
+      ...valid.flatMap(({ more, group, check, times, u, v }) => {
         const [m, n, s, t] = group;
-        return `${other} 반에 ${more}권이 더 많은 경우 한 벌의 각 장수를 $${times}$배 하면 ${known} 반의 오전권과 오후권은 $${m}$장, $${n}$장이고 ${other} 반은 $${s}$장, $${t}$장이다. 두 반은 $${m}+${n}=${m + n}$장과 $${s}+${t}=${s + t}$장으로 비가 $${a}:${b}$이고, $${check}=${count}$로 기록도 맞다.`;
+        const ratioCheck = fraction
+          ? `${known} 반의 오전권은 전체의 $\\frac{${m}}{${m + n + s + t}}=\\frac{${num}}{${den}}$이다.`
+          : `${known} 반의 오전권과 오후권의 비는 $${m}:${n}=${c}:${d}$이다.`;
+        return [
+          `${other} 반에 ${more}권이 더 많은 경우에는 한 벌의 각 장수를 $${times}$배 한다. ${known} 반의 오전권과 오후권은 각각 $${x}\\times${times}=${m}$장, $${y}\\times${times}=${n}$장이고 ${other} 반은 각각 $${u}\\times${times}=${s}$장, $${v}\\times${times}=${t}$장이다.`,
+          `두 반의 합계는 ${known} 반이 $${m}+${n}=${m + n}$장, ${other} 반이 $${s}+${t}=${s + t}$장이다. 처음 배분한 비는 $${m + n}:${s + t}=${a}:${b}$이다. ${ratioCheck} ${other} 반도 적은 쪽과 많은 쪽의 비가 $${Math.min(s, t)}:${Math.max(s, t)}=${e}:${f}$이고 $${check}=${count}$로 기록에 맞는다.`,
+        ];
       }),
       `어느 쪽이 더 많은지에 따라 두 경우를 모두 살폈으므로 답은 ${answer}이다.`,
     ],

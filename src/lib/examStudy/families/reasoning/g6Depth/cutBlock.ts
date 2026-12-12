@@ -19,7 +19,7 @@ const cuts: Cut[] = [
   [5, true, 404, 384, "odd", false],
   [3, true, 184, 96, "different", true],
   [4, true, 292, 180, "different", false],
-  [4, false, 124, 216, "half", true],
+  [4, false, 132, 216, "half", true],
   [3, false, 120, 288, "half", false],
   [5, false, 140, 576, "odd", true],
   [3, false, 168, 240, "odd", false],
@@ -110,6 +110,10 @@ function cutCase([
   const answer = minimum ? volumes[0] : volumes.join(", ");
   const last = rows[rows.length - 1];
   const next = Math.floor(Math.sqrt(area)) + 1;
+  const divisions = range(1, next - 1).map(
+    (x) =>
+      `$${area}=${x}\\times${Math.floor(area / x)}${area % x ? `+${area % x}` : ""}$`,
+  );
   const goal = minimum ? "가장 작은 값" : "가능한 모든 값";
   return printed({
     parameters: { pieces, after, edges, increase, thickness, minimum },
@@ -122,7 +126,8 @@ function cutCase([
     answer,
     steps: [
       `겉넓이가 늘어난 까닭은 서로 맞닿아 있던 면이 드러났기 때문이다. $${pieces}$조각을 한 줄로 다시 붙일 때 맞닿는 곳은 $${pieces}-1=${pieces - 1}$곳이다. 한 곳마다 같은 직사각형 두 면이 생겼으므로 늘어난 면은 $${pieces - 1}\\times2=${faces}$개이다.`,
-      `자른 면은 모두 크기가 같으므로 한 면의 넓이는 ${square(`${increase}\\div${faces}=${area}`)}이다. 가로와 세로를 바꾼 것은 한 번만 세면 두 변의 길이는 $\\mathrm{cm}$ 단위로 ${list}이다. 작은 쪽이 ${cm(next)} 이상이면 ${square(`${next}\\times${next}=${next * next}`)} 이상이 되므로 더 찾을 필요가 없다.`,
+      `자른 면은 모두 크기가 같으므로 한 면의 넓이는 ${square(`${increase}\\div${faces}=${area}`)}이다. 가로와 세로를 바꾼 것은 한 번만 세도록 가로가 세로보다 길지 않게 놓는다. 가로가 ${cm(next)} 이상이면 넓이가 ${square(`${next}\\times${next}=${next * next}`)} 이상이 된다. 따라서 가로는 ${cm(1)}부터 ${cm(next - 1)}까지만 살피면 된다.`,
+      `한 면의 넓이를 나타내는 수를 가로의 길이를 나타내는 수로 차례로 나누면 ${divisions.join(", ")}이다. 나누어떨어질 때만 세로도 자연수가 되므로 두 변의 길이는 $\\mathrm{cm}$ 단위로 ${list}이다.`,
       `직육면체에는 각 방향의 모서리가 네 개씩 있다. 주어진 길이를 $4$로 나누면 ${cm(`${edges}\\div4=${sum}`)}이다. ${after ? `조각별로 더한 값이므로 자른 면의 가로와 세로는 각각 $${pieces}$번씩 들어가고, 각 조각의 두께는 한 번씩 들어간다.` : `처음 모양에서 잰 값이므로 자른 면의 가로와 세로가 한 번씩 들어가고 나머지가 모든 조각의 두께를 더한 길이이다.`}`,
       rule,
       ...rows.map((r) => r.work),

@@ -84,6 +84,76 @@ it("ties each grade-six lesson and term to the concept bank and the actual textb
   }
 });
 
+// Re-read numeric equalities independently of the authors' helpers. Keep
+// fractions as integer pairs so a rounded decimal cannot pass as an equality.
+type Exact = [number, number];
+function readExpression(input: string): Exact {
+  const source = input
+    .replace(/(\d)(?=\\frac)/g, "$1+")
+    .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, "(($1)/($2))")
+    .replace(/\\times/g, "*")
+    .replace(/\\div|:/g, "/");
+  const tokens = source.match(/\d+(?:\.\d+)?|[-+/()*]/g) ?? [];
+  if (tokens.join("") !== source) throw new Error(input);
+  let cursor = 0;
+  function atom(): Exact {
+    const t = tokens[cursor++];
+    if (t === "(") {
+      const n = sum();
+      if (tokens[cursor++] !== ")") throw new Error(input);
+      return n;
+    }
+    if (!t || !/^\d/.test(t)) throw new Error(input);
+    return [Number(t.replace(".", "")), 10 ** (t.split(".")[1]?.length ?? 0)];
+  }
+  function product(): Exact {
+    let [a, b] = atom();
+    while (tokens[cursor] === "*" || tokens[cursor] === "/") {
+      const times = tokens[cursor++] === "*";
+      const [x, y] = atom();
+      a *= times ? x : y;
+      b *= times ? y : x;
+      if (!b) throw new Error(input);
+    }
+    return [a, b];
+  }
+  function sum(): Exact {
+    let [a, b] = product();
+    while (tokens[cursor] === "+" || tokens[cursor] === "-") {
+      const sign = tokens[cursor++] === "+" ? 1 : -1;
+      const [x, y] = product();
+      a = a * y + sign * x * b;
+      b *= y;
+    }
+    return [a, b];
+  }
+  const value = sum();
+  if (cursor !== tokens.length) throw new Error(input);
+  return value;
+}
+function checkArithmetic(math: string) {
+  const parts = math
+    .replace(/\\,\\mathrm\{(?:cm|m)\}(?:\^[23])?$/, "")
+    .split(/([=<>])/);
+  let [a, b] = readExpression(parts[0]);
+  for (let i = 1; i < parts.length; i += 2) {
+    const [x, y] = readExpression(parts[i + 1]);
+    const left = a * y,
+      right = b * x;
+    if (!Number.isSafeInteger(left) || !Number.isSafeInteger(right))
+      throw new Error(math);
+    const relation = left === right ? "=" : left > right ? ">" : "<";
+    if (relation !== parts[i]) throw new Error(math);
+    [a, b] = [x, y];
+  }
+}
+it("detects a false intermediate value, a reversed comparison and an incorrect mixed number", () => {
+  expect(() => checkArithmetic("8\\div2=3=4")).toThrow();
+  expect(() => checkArithmetic("\\frac{1}{3}>\\frac{1}{2}")).toThrow();
+  expect(() => checkArithmetic("7\\div2=3\\frac{1}{4}")).toThrow();
+  expect(() => checkArithmetic("3.14\\times5=15.71\\,\\mathrm{cm}")).toThrow();
+});
+
 const checkedMath = new Set<string>();
 for (const f of g6DepthFamilies) {
   describe(f.id, () => {
@@ -155,6 +225,8 @@ for (const f of g6DepthFamilies) {
               strict: "error",
               throwOnError: true,
             });
+            if (/[=<>]/.test(parts[i]) && !parts[i].includes("\\overline"))
+              checkArithmetic(parts[i]);
             checkedMath.add(parts[i]);
           }
         }
@@ -233,8 +305,12 @@ describe("two divisions of festival tickets", () => {
           expect(
             steps.some(
               (line) =>
-                line.includes(`$${x}$장, $${y}$장`) &&
-                line.includes(`$${u}$장, $${v}$장`),
+                line.includes(`$${x}+${y}=${x + y}$장`) &&
+                line.includes(`$${u}+${v}=${u + v}$장`) &&
+                line.includes(`$${x + y}:${u + v}=${a}:${b}$`) &&
+                line.includes(
+                  `$${Math.min(u, v)}:${Math.max(u, v)}=${e}:${f}$`,
+                ),
             ),
           ).toBe(true);
         }
@@ -388,6 +464,11 @@ describe("seed packets", () => {
 });
 describe("two library records", () => {
   it("tries both actions on both kinds of books and checks all four readings against actual stocks", () => {
+    expect(
+      shelf.cases.filter((item) =>
+        item.answer.startsWith("민수의 판단은 옳다."),
+      ).length,
+    ).toBe(shelf.cases.length / 2);
     for (const { content, answer, parameters, steps } of shelf.cases) {
       const [moved, m, n, s, t] = digits(content);
       const [before, after] = Array.from(
@@ -934,6 +1015,12 @@ describe("an outline made of three semicircles", () => {
         (line === "all" ? 628 : line === "rim" ? 514 : 314);
       const observation = Math.round(area * 100);
       const results: string[] = [];
+      expect(
+        steps.some(
+          (s) =>
+            s.includes(`=${length}\\,\\mathrm{cm}$`) && s.includes("처음 기록"),
+        ),
+      ).toBe(true);
       let reversed = 0,
         otherArea = 0;
       for (const x of through(sum - 1)) {

@@ -55,12 +55,18 @@ function circleCase([
   const offset = Math.abs(actual - whole);
   const lengthWork =
     line === "rim"
-      ? `큰 반원의 곡선 길이는 반지름에 $3.14$를 곱한 값이다. 지름까지 더한 둘레는 반지름의 $3.14+2=5.14$배이므로 큰 원의 반지름은 ${cm(`${length}\\div5.14=${r}`)}이다.`
+      ? `큰 반원의 곡선 길이는 지름에 $3.14$를 곱한 원주의 절반이므로 반지름에 $3.14$를 곱한 값이다. 지름까지 더한 둘레는 반지름의 $3.14+2=5.14$배이므로 큰 원의 반지름은 ${cm(`${length}\\div5.14=${r}`)}이다.`
       : `두 작은 반원의 지름을 더하면 큰 원의 지름이 된다. 각 곡선의 길이는 지름에 $3.14$를 곱하고 $2$로 나눈 값이므로 작은 두 곡선의 길이를 더하면 큰 반원의 곡선 길이와 같다. ${
           line === "all"
             ? `따라서 큰 원의 원주가 ${cm(length)}이고, 지름은 ${cm(`${length}\\div3.14=${2 * r}`)}, 반지름은 ${cm(`${2 * r}\\div2=${r}`)}이다.`
             : `큰 원의 원주는 ${cm(`${length}\\times2=${2 * length}`)}이므로 지름은 ${cm(`${2 * length}\\div3.14=${2 * r}`)}, 반지름은 ${cm(`${2 * r}\\div2=${r}`)}이다.`
         }`;
+  const checkLength =
+    line === "rim"
+      ? `${r}\\times3.14+${2 * r}=${length}`
+      : line === "pair"
+        ? `${r}\\times3.14=${length}`
+        : `${2 * r}\\times3.14=${length}`;
   const rows = range(1, Math.floor((r - 1) / 2)).map((x) => {
     const y = r - x;
     const sum = x * x + y * y,
@@ -114,6 +120,7 @@ function circleCase([
       `${wholeRadii ? "두 작은 반원의 반지름은 $\\mathrm{cm}$ 단위로 자연수입니다. " : ""}원주율은 $3.14$로 계산합니다. 왼쪽과 오른쪽 작은 반원의 지름과 방향을 짝지어 가능한 배치를 모두 쓰고, 다른 배치가 없는 까닭을 설명하세요.`,
     answer,
     steps: [
+      `무늬가 큰 반원보다 얼마나 넓거나 좁은지 알아야 작은 반원들의 방향을 가릴 수 있다. 큰 반원의 넓이를 구하기 위해 먼저 길이 기록에서 큰 원의 반지름을 찾는다.`,
       lengthWork,
       `작은 두 지름의 합은 ${cm(2 * r)}이므로 두 반지름의 합은 ${cm(`${2 * r}\\div2=${r}`)}이다. 반원의 넓이는 반지름을 두 번 곱한 값에 $3.14\\div2=1.57$을 곱해 구한다. 큰 반원의 넓이는 ${square(`${r}\\times${r}\\times1.57=${large}`)}이다.`,
       `${outside ? `작은 두 반원은 모두 큰 원 안에 있다. 큰 원의 넓이는 ${square(`${large}\\times2=${2 * large}`)}이므로 무늬는 ${square(`${2 * large}-${area}=${(actual * 157) / 100}`)}이다.` : `주어진 ${square(area)}가 바로 무늬의 넓이이다.`} 큰 반원과 무늬의 넓이 차는 ${square(`${Math.max(large, (actual * 157) / 100)}-${Math.min(large, (actual * 157) / 100)}=${(offset * 157) / 100}`)}이다.`,
@@ -129,13 +136,14 @@ function circleCase([
           `${cm(x)}, ${cm(y)}인 짝은 ${sum === offset ? "합이" : "차가"} $${offset}$이므로 ${sum === offset ? "같은 쪽" : "서로 반대쪽"}에 그린다. ${order}이므로 왼쪽은 ${direction(leftUp)}쪽, 오른쪽은 ${direction(rightUp)}쪽이며 지름은 각각 ${cm(`${left}\\times2=${2 * left}`)}, ${cm(`${right}\\times2=${2 * right}`)}이다. ` +
           `반지름의 합은 ${cm(`${left}+${right}=${r}`)}이고 무늬의 넓이는 ${square(`(${check})\\times1.57=${(actual * 157) / 100}`)}${outside ? `이므로 나머지 넓이도 ${square(`${2 * large}-${(actual * 157) / 100}=${area}`)}` : ""}로 조건과 맞는다.`,
       ),
+      `이렇게 찾은 배치에서 두 작은 반지름의 합은 ${cm(r)}이므로 ${measure}${line === "pair" ? "은" : "는"} ${cm(checkLength)}로 처음 기록과도 같다.`,
       `따라서 지름과 방향을 왼쪽부터 쓰면 ${answer}이다.`,
     ],
     methods: [
       {
         full: `${measure} ${cm(length)}에서 큰 원의 반지름 ${cm(r)}를 구하고 두 작은 반지름의 합도 이와 같은 이유를 설명한다.`,
         partial: `지름이 더해진다는 점을 찾지만 ${cm(length)}를 큰 원의 반지름과 연결하지 못한다.`,
-        alternative: `큰 원 지름의 길이를 기준으로 ${measure}가 그 길이의 $${line === "all" ? 3.14 : line === "pair" ? 1.57 : 2.57}$배임을 구해 ${cm(2 * r)}를 복원한다.`,
+        alternative: `큰 원 지름의 길이를 기준으로 ${measure}${line === "pair" ? "이" : "가"} 그 길이의 $${line === "all" ? 3.14 : line === "pair" ? 1.57 : 2.57}$배임을 구해 ${cm(2 * r)}를 복원한다.`,
         error:
           line === "rim"
             ? `지름을 포함한 ${cm(length)}를 반원 곡선만의 길이로 쓴다.`
