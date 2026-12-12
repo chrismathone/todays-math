@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { bareNumbers, josaFaults } from "@/lib/elementary/rules";
 import { verifyDraft } from "@/lib/examStudy/evidence";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
+import { conceptsOfStrategy } from "@/lib/examStudy/families/reasoning/concepts";
 import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
 import {
   m1BridgeAnchors,
@@ -37,6 +38,14 @@ function frac(a: number, b: number) {
 }
 
 const terms: Record<string, string> = {
+  "m1-07-04-c2": "기둥의 부피",
+  "m1-07-04-c3": "기둥의 겉넓이",
+  "m1-08-03-c6": "이상과 미만",
+  "m1-08-03-c7": "도수분포표의 특징",
+  "m1-05-07-c3": "합동을 기호로 쓰는 순서",
+  "m1-05-07-c6": "$\\mathrm{SSS}$ 합동",
+  "m1-06-01-c4": "대각선",
+  "m1-06-01-c8": "꼭짓점 하나에서 긋는 대각선의 개수",
   "m1-03-08-c2": "어떤 수에 대한 문제",
   "m1-03-08-c5": "십의 자리 $a$, 일의 자리 $b$인 두 자리 수와 자리를 바꾼 수",
   "m1-05-06-c6": "삼각형의 세 변의 길이 사이의 관계",
@@ -69,7 +78,11 @@ it("교재와 은행 양쪽에서 개념명과 차시가 일치하고 기존 중
   expect(new Set(Object.values(m1BridgeAnchors).flat())).toEqual(
     new Set(Object.keys(terms)),
   );
-  expect(m1BridgeFamilies.length).toBeGreaterThanOrEqual(4);
+  for (const level of ["심화중", "심화상"]) {
+    expect(
+      m1BridgeFamilies.filter((f) => f.difficulty === level).length,
+    ).toBeGreaterThanOrEqual(6);
+  }
   expect(new Set(m1BridgeFamilies.map((f) => f.insight)).size).toBe(
     names.length,
   );
@@ -88,6 +101,16 @@ it("교재와 은행 양쪽에서 개념명과 차시가 일치하고 기존 중
     const ids = m1BridgeAnchors[f.id];
     expect([1, 2]).toContain(ids.length);
     expect(new Set(ids).size).toBe(ids.length);
+    expect(
+      known.some(
+        (other) =>
+          other.difficulty !== f.difficulty &&
+          other.section === f.section &&
+          conceptsOfStrategy(other.id).some((id) => ids.includes(id)),
+      ),
+      f.id,
+    ).toBe(true);
+    expect(known.map((other) => other.id)).not.toContain(f.id);
     for (const id of ids) {
       expect(id).not.toContain("01-05");
       const entry = bank.find((c) => c.id === id)!;
@@ -500,6 +523,26 @@ describe("두 몫 사이의 정수", () => {
           .join(", ");
       const rows = solve(positive, inclusive);
       expect(text(rows)).toBe(answer);
+      // Each individual numerator, denominator and the bound can be
+      // changed without making the rest of the page inconsistent.
+      for (const index of [0, 1, 2, 3, 4]) {
+        let changed = false;
+        for (let k = 1; k <= 60; k++) {
+          const values = [a, b, c, d, limit];
+          if (values[index] === k) continue;
+          values[index] = k;
+          const [x, y, z, t, max] = values;
+          if (y < 2 || t < 2 || gcd(x, y) !== 1 || gcd(z, t) !== 1) continue;
+          const altered = possibilities(x, y, z, t, max, positive, inclusive)
+            .map(([u]) => `$${u > 0 ? "-" : ""}${frac(x, y * Math.abs(u))}$`)
+            .join(", ");
+          if (!altered || altered === answer) continue;
+          expect(f.solve(change(content, values))).toBe(altered);
+          changed = true;
+          break;
+        }
+        expect(changed, `${index} / ${content}`).toBe(true);
+      }
       expect(rows.length).toBeGreaterThanOrEqual(2);
       expect(solve(positive, true).at(-1)![2]).toBe(limit);
       expect(solve(positive, false)).toHaveLength(
@@ -863,5 +906,407 @@ describe("절단한 두 조각을 쓰는 삼각형 작도", () => {
     }
     expect(() => f.solve(change(page, [1, 2, 3, 5, 2]))).toThrow();
     expect(() => f.solve(change(page, [4, 5, 6, 7, 1]))).toThrow();
+  });
+});
+
+describe("합동인 두 삼각형에서 서로 더한 세 길이", () => {
+  const f = family("correspondence");
+  function assignments(p: number, q: number, r: number) {
+    // Recover lengths in half units by assigning both members of each
+    // printed pair. Compare unordered triples, then match opposite vertices.
+    const rows: string[] = [];
+    const tri = (x: number, y: number, z: number) =>
+      x + y > z && y + z > x && z + x > y;
+    const half = (u: number) => frac(u, 2);
+    for (let x = 1; x < 2 * p; x++)
+      for (let y = 1; y < 2 * q; y++)
+        for (let z = 1; z < 2 * r; z++) {
+          const u = 2 * p - x,
+            v = 2 * q - y,
+            w = 2 * r - z;
+          if (!tri(x, y, z) || !tri(u, v, w)) continue;
+          if ([x, y, z].sort().join() !== [u, v, w].sort().join()) continue;
+          const order = [y, z, x]
+            .map((t) => "DEF"[[v, w, u].indexOf(t)])
+            .join("");
+          rows.push(
+            `$(${half(x)},${half(y)},${half(z)})$, $\\triangle \\mathrm{ABC}\\equiv\\triangle \\mathrm{${order}}$`,
+          );
+        }
+    return rows
+      .sort((l, r) => l.slice(-5).localeCompare(r.slice(-5)))
+      .join(" / ");
+  }
+  it("반 단위로 세 변을 모두 배정하고 대변으로 대응점까지 독립적으로 확인한다", () => {
+    const profiles = new Set<string>();
+    for (const { content, parameters, answer, branch } of f.cases) {
+      const [p, q, r] = integers(content);
+      expect(parameters).toEqual({ sums: [p, q, r] });
+      expect(assignments(p, q, r)).toBe(answer);
+      const scale = gcd(p, gcd(q, r));
+      const sorted = [p, q, r].sort((a, b) => a - b).map((x) => x / scale);
+      profiles.add(sorted.join());
+      const [a, b, c] = sorted;
+      expect(branch).toBe(
+        3 * a === b + c
+          ? "두 짧은 변의 합이 긴 변과 같음"
+          : 3 * a > b + c
+            ? "세 가지 대응이 모두 가능"
+            : "두 짧은 변의 합이 모자람",
+      );
+      // One more half unit on both members of any single pair still
+      // permits congruence. Altering just one member instead produces
+      // distinct perimeters with all three printed sums unchanged.
+      for (const i of [0, 1, 2]) {
+        const v = [p, q, r];
+        v[i]++;
+        const next = f.solve(change(content, v));
+        expect(next).not.toBe(answer);
+        expect(next).toContain("\\frac");
+        const first = [p, q, r],
+          second = [p, q, r];
+        first[i]++;
+        second[i]--;
+        for (const lengths of [first, second])
+          expect(Math.max(...lengths) * 2).toBeLessThan(
+            lengths.reduce((s, c) => s + c, 0),
+          );
+      }
+    }
+    expect(profiles.size).toBe(f.cases.length);
+  });
+  it("반 단위 길이를 그대로 두며 일직선상에만 놓이는 변은 거부한다", () => {
+    const page = f.cases[0].content;
+    for (const v of [
+      [9, 11, 13],
+      [7, 5, 3],
+      [10, 13, 17],
+      [8, 9, 11],
+    ] as const)
+      expect(f.solve(change(page, v))).toBe(assignments(v[0], v[1], v[2]));
+    for (const v of [
+      [5, 8, 13],
+      [2, 4, 7],
+      [8, 8, 10],
+    ])
+      expect(() => f.solve(change(page, v))).toThrow();
+    expect(() =>
+      f.solve(page.replace("overline{\\mathrm{EF}}", "overline{\\mathrm{DE}}")),
+    ).toThrow();
+  });
+});
+
+describe("지워진 끝점과 변이 된 대각선", () => {
+  const f = family("lost-diagonals");
+  it("볼록다각형의 지울 꼭짓점을 모두 선택해서 원래 선분의 두 끝점과 남은 순서를 직접 센다", () => {
+    const observed = new Map<string, Set<string>>();
+    for (let n = 4; n <= 17; n++) {
+      // Rotations preserve every count. Keep vertex zero.
+      for (let mask = 1; mask < (1 << n) - 1; mask += 2) {
+        const keep: number[] = [];
+        for (let i = 0; i < n; i++) if (mask & (1 << i)) keep.push(i);
+        if (keep.length < 3) continue;
+        let lost = 0,
+          edges = 0;
+        for (let i = 0; i < n; i++)
+          for (let j = i + 2; j < n; j++) {
+            if (i === 0 && j === n - 1) continue;
+            if (!(mask & (1 << i)) || !(mask & (1 << j))) lost++;
+            else if (
+              keep.indexOf(j) === keep.indexOf(i) + 1 ||
+              (i === 0 && j === keep.at(-1))
+            )
+              edges++;
+          }
+        const key = [lost, edges].join();
+        const group = observed.get(key) ?? new Set<string>();
+        group.add([n, keep.length].join());
+        observed.set(key, group);
+      }
+    }
+    const totals = new Set<number>();
+    for (const { content, parameters, answer } of f.cases) {
+      const [lost, edges] = integers(content);
+      const diff = lost + edges;
+      expect(parameters).toEqual({ lost, edges });
+      totals.add(diff);
+      // At n >= 18 at least t points have been removed, so even
+      // keeping the largest possible new polygon loses too many lines.
+      expect((18 * 15) / 2 - ((18 - edges) * (15 - edges)) / 2).toBeGreaterThan(
+        diff,
+      );
+      const solutions = [...observed.get([lost, edges].join())!]
+        .reverse()
+        .map((s) => s.split(",").map(Number));
+      expect(pairs(solutions)).toBe(answer);
+      expect(f.solve(change(content, [lost, 1]))).not.toBe(answer);
+      expect(
+        f.solve(
+          change(content, [lost + solutions[0][0] - solutions[0][1], edges]),
+        ),
+      ).not.toBe(answer);
+      // Dropping the placement requirement alone admits k=1.
+      expect(
+        ((diff + 2) * (diff - 1)) / 2 - ((diff + 1) * (diff - 2)) / 2,
+      ).toBe(diff);
+      expect(edges).toBeGreaterThan(1);
+    }
+    expect(totals.size).toBe(f.cases.length);
+  });
+  it("세 점만 남는 배치와 대각선 수만 맞는 불가능한 배치를 가른다", () => {
+    const page = f.cases[0].content;
+    expect(f.solve(change(page, [1, 1]))).toBe("$(4,3)$");
+    expect(f.solve(change(page, [3, 2]))).toBe("$(5,3)$");
+    expect(() => f.solve(change(page, [2, 2]))).toThrow();
+    expect(() => f.solve(change(page, [3, 4]))).toThrow();
+  });
+});
+
+describe("한 줄에 붙인 세 기둥", () => {
+  const f = family("joined-prisms");
+  // Count every exposed unit square, including the underside and steps.
+  function faces(s: number, row: number[]) {
+    const height = (x: number) => row[Math.floor(x / s)] ?? 0;
+    let count = 0;
+    for (let x = 0; x < 3 * s; x++)
+      for (let y = 0; y < s; y++)
+        for (let z = 0; z < height(x); z++) {
+          if (z === 0) count++;
+          if (z + 1 === height(x)) count++;
+          if (y === 0) count++;
+          if (y + 1 === s) count++;
+          if (z >= height(x - 1)) count++;
+          if (z >= height(x + 1)) count++;
+        }
+    return count;
+  }
+  function rowSets(s: number, v: number, a: number) {
+    const sum = v / (s * s);
+    const rows = new Map<string, Set<number>>();
+    let tie = false;
+    for (let l = 1; l < sum; l++)
+      for (let m = 1; l + m < sum; m++) {
+        const r = sum - l - m;
+        if (faces(s, [l, m, r]) !== a) continue;
+        if (l === r || l === m || r === m) {
+          tie = true;
+          continue;
+        }
+        const key = [l, m, r].sort((x, y) => x - y).join();
+        const mids = rows.get(key) ?? new Set<number>();
+        mids.add(m);
+        rows.set(key, mids);
+      }
+    const entries = Array.from(rows, ([key, mids]) => ({
+      heights: integers(key),
+      mids: [...mids].sort((x, y) => x - y),
+    })).sort(
+      (u, v) => u.heights[0] - v.heights[0] || u.heights[1] - v.heights[1],
+    );
+    const expected = entries
+      .map(
+        ({ heights, mids }) =>
+          `$(${heights.join()})$일 때 가운데 $${mids.join()}$`,
+      )
+      .join(" / ");
+    return { tie, entries, expected };
+  }
+  it("높이의 모든 순서에 대하여 단위 정육면체의 여섯 면을 직접 세고, 같은 높이와 반 단위를 허용한 반례를 찾는다", () => {
+    const profiles = new Set<string>();
+    for (const { content, parameters, answer, branch } of f.cases) {
+      const [side, volume, , surface] = integers(content);
+      expect(parameters).toEqual({ side, volume, surface });
+      const { tie, entries, expected } = rowSets(side, volume, surface);
+      expect(expected).toBe(answer);
+      expect(tie).toBe(true);
+      profiles.add(
+        [volume / (side * side), (surface - 6 * side * side) / side].join(),
+      );
+      const centered = entries.some(({ heights, mids }) =>
+        mids.includes(heights[0]),
+      );
+      expect(centered).toBe(branch === "가장 낮은 기둥도 가운데 가능");
+      const {
+        heights: [x, y, z],
+      } = entries.find((t) => t.mids.length === 2)!;
+      const halfUnits = [2 * x - 1, 2 * y + 1, 2 * z];
+      expect(halfUnits[0]).toBeGreaterThan(0);
+      expect(halfUnits[1]).toBeLessThan(halfUnits[2]);
+      expect(4 * side * side * halfUnits.reduce((p, q) => p + q, 0)).toBe(
+        8 * volume,
+      );
+      expect(faces(2 * side, halfUnits)).toBe(4 * surface);
+    }
+    expect(profiles.size).toBe(f.cases.length);
+  });
+  it("밑변·부피·겉넓이를 각각 바꿔도 다른 해가 있고, 정수 조건이나 넓이가 불가능하면 거부한다", () => {
+    for (const { content, answer } of f.cases) {
+      const [s, v, , a] = integers(content),
+        h = v / (s * s);
+      const variants = [
+        Array.from({ length: 12 }, (_, i) => [i + 1, v, a]),
+        Array.from({ length: 60 }, (_, i) => [s, s * s * (6 + i), a]),
+        [
+          [1, 2, h - 3],
+          [2, 1, h - 3],
+        ].map((t) => [s, v, faces(s, t)]),
+      ];
+      for (const options of variants) {
+        let witness = false;
+        for (const [p, q, r] of options) {
+          if (
+            (p === s && q === v && r === a) ||
+            q > 999 ||
+            q % (p * p) !== 0 ||
+            2 * q > p * r
+          )
+            continue;
+          const { expected } = rowSets(p, q, r);
+          if (!expected || expected === answer) continue;
+          expect(f.solve(change(content, [p, q, 3, r, 2]))).toBe(expected);
+          witness = true;
+          break;
+        }
+        expect(witness, content).toBe(true);
+      }
+      expect(() => f.solve(change(content, [s, v + 1, 3, a, 2]))).toThrow();
+      expect(() => f.solve(change(content, [s, v, 3, a + 1, 2]))).toThrow();
+    }
+  });
+});
+
+describe("두 경기의 계급별 도수", () => {
+  const f = family("score-pairs");
+  const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+  const display = (counts: number[]) =>
+    counts.map((c) => `$${c}$명`).join(", ");
+  function decode([, width, a, b, c, d, e, f, g, target]: number[]) {
+    const first = [a, b, c, d],
+      n = sum(first);
+    return { width, first, second: [e, f, g, n - e - f - g], target, n };
+  }
+  // Enumerate all integer scores in every pair of classes. For every
+  // assignment of players to the second game's classes, bit k records
+  // whether exactly k of the remaining players can meet the target.
+  function possible(values: number[]) {
+    const { width, first, second, target, n } = decode(values);
+    if (second[3] < 0 || n > 30) throw Error("도수의 범위를 벗어났습니다.");
+    const classes = first.map((_, i) =>
+      Array.from({ length: width }, (_, j) => width * i + j),
+    );
+    const points = classes.map((xs) =>
+      classes.map((ys) => {
+        const outcomes = new Set<number>();
+        for (const x of xs)
+          for (const y of ys) outcomes.add(Number(x + y >= target));
+        return [...outcomes];
+      }),
+    );
+    const players = first.flatMap((v, i) => Array<number>(v).fill(i));
+    const memo = new Map<string, number>();
+    function assign(i: number): number {
+      if (i === n) return 1;
+      const key = second.join();
+      const known = memo.get(key);
+      if (known !== undefined) return known;
+      let mask = 0;
+      for (let j = 0; j < 4; j++) {
+        if (!second[j]) continue;
+        second[j]--;
+        const rest = assign(i + 1);
+        second[j]++;
+        for (const gain of points[players[i]][j]) mask |= rest << gain;
+      }
+      memo.set(key, mask);
+      return mask;
+    }
+    const mask = assign(0);
+    return Array.from({ length: n + 1 }, (_, i) => i).filter(
+      (i) => mask & (1 << i),
+    );
+  }
+  it("개인별로 가능한 짝과 정수 점수를 전수 조사하고, 계급 끝과 기준에 걸친 값이 답을 바꾸는지 확인한다", () => {
+    for (const { content, parameters, answer } of f.cases) {
+      const values = integers(content);
+      const { width, first, second, target, n } = decode(values);
+      expect(parameters).toEqual({
+        width,
+        first,
+        second: second.slice(0, 3),
+        target,
+      });
+      const counts = possible(values);
+      expect(counts[0]).toBeGreaterThan(0);
+      expect(counts.at(-1)).toBeLessThan(n);
+      expect(display(counts)).toBe(answer);
+      // In half-point units, the formerly excluded last half point
+      // within each class can raise one more sum to the threshold.
+      const halves = values.slice();
+      halves[1] *= 2;
+      halves[9] *= 2;
+      expect(possible(halves).at(-1)).toBeGreaterThan(counts.at(-1)!);
+      for (const [i, value] of [
+        [9, target - 1],
+        [1, width + 1],
+      ]) {
+        const revised = values.slice();
+        revised[i] = value;
+        const other = display(possible(revised));
+        expect(other).not.toBe(answer);
+        expect(f.solve(change(content, revised))).toBe(other);
+      }
+    }
+  });
+  it("해설이 배정한 모든 점수 쌍을 모아 원래 도수와 한 명씩 올린 뒤의 모든 인원을 복원한다", () => {
+    for (const { content, steps, answer } of f.cases) {
+      const { width, first, second, target, n } = decode(integers(content));
+      const pairs = [
+        ...steps.join("\n").matchAll(/\$\((\d+),(\d+)\)\$인 사람 \$(\d+)\$명/g),
+      ].flatMap(([, x, y, k]) =>
+        Array.from({ length: Number(k) }, () => [Number(x), Number(y)]),
+      );
+      expect(pairs).toHaveLength(n);
+      const frequencies = (i: number) => {
+        const freq = [0, 0, 0, 0];
+        for (const p of pairs) freq[Math.floor(p[i] / width)]++;
+        return freq;
+      };
+      const hits = () => pairs.filter(([x, y]) => x + y >= target).length;
+      const counts = [hits()];
+      expect(frequencies(0)).toEqual(first);
+      expect(frequencies(1)).toEqual(second);
+      for (const pair of pairs) {
+        if (sum(pair) + width - 1 !== target) continue;
+        pair[0] += width - 1;
+        expect(frequencies(0)).toEqual(first);
+        expect(hits()).toBe(counts.at(-1)! + 1);
+        counts.push(hits());
+      }
+      expect(display(counts)).toBe(answer);
+    }
+  });
+  it("일곱 도수를 하나씩 바꾸면 다른 답이 가능하며 마지막 도수는 음수가 될 수 없다", () => {
+    for (const { content, answer } of f.cases) {
+      const values = integers(content);
+      for (let i = 2; i <= 8; i++) {
+        const revised = values.slice();
+        let changed = false;
+        for (let k = 1; k <= 12; k++) {
+          revised[i] = k;
+          if (k === values[i] || decode(revised).second[3] < 1) continue;
+          const other = display(possible(revised));
+          if (other === answer) continue;
+          expect(f.solve(change(content, revised))).toBe(other);
+          changed = true;
+          break;
+        }
+        expect(changed, `${i} / ${content}`).toBe(true);
+      }
+      const none = values.slice();
+      none[8] += decode(values).second[3];
+      expect(f.solve(change(content, none))).toBe(display(possible(none)));
+      none[8]++;
+      expect(() => f.solve(change(content, none))).toThrow();
+    }
   });
 });
