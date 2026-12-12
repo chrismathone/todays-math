@@ -329,6 +329,13 @@ export function accountRouteAllowed(
       srsTeacherManagementRoute(method, path) &&
       (account.isSuperAdmin === true || any("srs"))
     );
+  if (under(path, "/api/problems/reasoning"))
+    return (
+      path === "/api/problems/reasoning/adopt" &&
+      method === "POST" &&
+      account.role === "director" &&
+      any("bank")
+    );
   if (
     under(path, "/api/problems/transform") ||
     path === "/api/problems/generate"

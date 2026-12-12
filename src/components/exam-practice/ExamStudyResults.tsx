@@ -1,7 +1,8 @@
 import type { ExamStudyGeneration } from "@/contracts/examStudy.contract";
 import UnifiedProblem from "@/components/unified/UnifiedProblem";
 import { MathText, SolutionText } from "@/components/math/MathText";
-import { studyProblem } from "./examStudyClient";
+import { useRef, useState } from "react";
+import { adoptReasoningForReview, studyProblem } from "./examStudyClient";
 import s from "./ExamPracticeWorkspace.module.css";
 
 const coverageText = {
@@ -16,13 +17,89 @@ export function ExamStudyResults({
   busy,
   onRegenerate,
   onOutput,
+  allowBankReview = false,
+  adopting = false,
+  setAdopting,
 }: {
+  allowBankReview?: boolean;
+  adopting?: boolean;
+  setAdopting?: (value: boolean) => void;
   result: ExamStudyGeneration;
   busy: boolean;
   onRegenerate: () => void;
   onOutput: () => void;
 }) {
+  const [chosen, setChosen] = useState<string[]>([]);
+  const [handled, setHandled] = useState<string[]>([]);
+  const [notice, setNotice] = useState<{
+    error: boolean;
+    message: string;
+  } | null>(null);
+  const inFlight = useRef(false);
   const scope = result.schoolEvidence;
+  const canAdopt =
+    allowBankReview &&
+    setAdopting &&
+    !scope &&
+    result.recipe.format === "서술형" &&
+    result.recipe.maxPerFamily === 1 &&
+    !!result.questions.length &&
+    result.questions.every(
+      (q) =>
+        q.familyId.startsWith("reasoning-") &&
+        q.questionType === "서술형" &&
+        q.rubric?.revision === 2,
+    );
+  const available = result.questions
+    .map((q) => q.id)
+    .filter((id) => !handled.includes(id));
+  const changeChoice = (ids: string[]) => {
+    setChosen(ids);
+    setNotice(null);
+  };
+  const save = async () => {
+    if (
+      !canAdopt ||
+      busy ||
+      adopting ||
+      inFlight.current ||
+      !chosen.length ||
+      !setAdopting
+    )
+      return;
+    inFlight.current = true;
+    setNotice(null);
+    setAdopting(true);
+    try {
+      const counts = await adoptReasoningForReview(result, chosen);
+      setHandled((previous) => [...previous, ...chosen]);
+      setChosen([]);
+      setNotice({
+        error: false,
+        message: [
+          counts.created
+            ? `${counts.created}문항을 검수 대기에 담았습니다.`
+            : "",
+          counts.existing
+            ? `이미 담긴 ${counts.existing}문항은 기존 상태를 유지했습니다.`
+            : "",
+        ]
+          .filter(Boolean)
+          .join(" "),
+      });
+    } catch (e) {
+      setNotice({
+        error: true,
+        message:
+          e instanceof Error
+            ? e.message
+            : "문제은행에 담지 못했습니다. 다시 시도해 주세요.",
+      });
+    } finally {
+      inFlight.current = false;
+      setAdopting(false);
+    }
+  };
   const formats = result.questions.reduce<Record<string, number>>(
     (acc, item) => {
       acc[item.questionType] = (acc[item.questionType] ?? 0) + 1;
@@ -34,7 +111,7 @@ export function ExamStudyResults({
     <section
       className={s.results}
       aria-labelledby="study-result-title"
-      aria-busy={busy}
+      aria-busy={busy || adopting}
     >
       <header className={s.resultHeader}>
         <div>
@@ -58,7 +135,7 @@ export function ExamStudyResults({
           type="button"
           className={s.secondary}
           onClick={onRegenerate}
-          disabled={busy}
+          disabled={busy || adopting}
         >
           다른 조건으로 다시 만들기
         </button>
@@ -97,6 +174,51 @@ export function ExamStudyResults({
           </ul>
         </details>
       )}
+      {canAdopt && (
+        <div className={s.bankReview}>
+          <strong>문제은행 검수 대기</strong>
+          <p>
+            담을 문항을 선택하세요. 검수에서 승인한 문항만 시험지와 교재에
+            사용할 수 있습니다.
+          </p>
+          {available.length > 0 && (
+            <div className={s.actions}>
+              <button
+                type="button"
+                className={s.secondary}
+                disabled={busy || adopting}
+                onClick={() =>
+                  changeChoice(
+                    chosen.length === available.length ? [] : available,
+                  )
+                }
+              >
+                {chosen.length === available.length
+                  ? "검수 선택 해제"
+                  : "검수 전체 선택"}
+              </button>
+              <button
+                type="button"
+                className={s.primary}
+                disabled={busy || adopting || !chosen.length}
+                onClick={() => void save()}
+              >
+                {adopting
+                  ? "담는 중…"
+                  : `${chosen.length}문항 검수 대기에 담기`}
+              </button>
+            </div>
+          )}
+          {notice && (
+            <p
+              className={notice.error ? s.error : s.muted}
+              role={notice.error ? "alert" : "status"}
+            >
+              {notice.message}
+            </p>
+          )}
+        </div>
+      )}
       <ol className={s.questions} key={result.digest}>
         {result.questions.map((item, index) => {
           const problem = studyProblem(item);
@@ -110,6 +232,30 @@ export function ExamStudyResults({
                     {item.questionType} · {item.difficulty}
                   </p>
                 </div>
+                {canAdopt && (
+                  <label className={s.bankChoice}>
+                    {handled.includes(item.id) ? (
+                      <span>담기 완료</span>
+                    ) : (
+                      <>
+                        <input
+                          type="checkbox"
+                          aria-label={`${index + 1}번 검수 선택`}
+                          disabled={busy || adopting}
+                          checked={chosen.includes(item.id)}
+                          onChange={(e) =>
+                            changeChoice(
+                              e.target.checked
+                                ? [...chosen, item.id]
+                                : chosen.filter((id) => id !== item.id),
+                            )
+                          }
+                        />
+                        검수 선택
+                      </>
+                    )}
+                  </label>
+                )}
               </header>
               <UnifiedProblem problem={problem} />
               <details className={s.answer}>
@@ -186,7 +332,7 @@ export function ExamStudyResults({
           <button
             type="button"
             className={s.primary}
-            disabled={busy}
+            disabled={busy || adopting}
             onClick={onOutput}
           >
             양식 구성·출력으로

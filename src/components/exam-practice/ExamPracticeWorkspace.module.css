@@ -259,10 +259,43 @@
   background: var(--learn-surface, #fff);
   overflow-wrap: anywhere;
 }
+.bankReview {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: var(--learn-accent-soft, #edf2ff);
+  overflow-wrap: anywhere;
+}
+.bankReview p {
+  margin: 0;
+  line-height: 1.55;
+}
+label.bankChoice {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.bankChoice input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--learn-accent, #3159df);
+}
 .question > header {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 16px;
+}
+.question > header > div {
+  flex: 1 1 170px;
+  min-width: 0;
 }
 .question > header p {
   color: var(--learn-muted, #596c86);

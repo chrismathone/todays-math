@@ -100,6 +100,7 @@ export function ExamPracticeWorkspace({
   const [page, setPage] = useState(0);
   const deferredQuery = useDeferredValue(query.trim().toLocaleLowerCase());
   const [busy, setBusy] = useState(false);
+  const [adopting, setAdopting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [result, setResult] = useState<ExamStudyGeneration | null>(null);
   const [output, setOutput] = useState(false);
@@ -474,7 +475,11 @@ export function ExamPracticeWorkspace({
         description="검토한 학교 범위나 선택한 유형으로 새 문제를 만들고 연습합니다."
       />
       <div className={s.layout}>
-        <section className={s.panel} aria-labelledby="study-conditions-title">
+        <section
+          className={s.panel}
+          aria-labelledby="study-conditions-title"
+          inert={adopting}
+        >
           <h2 id="study-conditions-title">연습 범위</h2>
           <div className={s.mode} aria-label="범위 선택 방법">
             <button
@@ -967,6 +972,10 @@ export function ExamPracticeWorkspace({
         </section>
         {result ? (
           <ExamStudyResults
+            key={result.digest}
+            allowBankReview={reasoning && allowedMenus.includes("bank")}
+            adopting={adopting}
+            setAdopting={setAdopting}
             result={result}
             busy={busy}
             onRegenerate={() => void create()}

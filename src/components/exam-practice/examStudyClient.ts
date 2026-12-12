@@ -69,6 +69,36 @@ export async function recheckStudy(result: ExamStudyGeneration) {
     throw new Error("문항 구성이 바뀌었습니다. 다시 만든 뒤 출력해 주세요.");
 }
 
+/** Adoption is separate from preview, regeneration and output. The server
+ * renders the selected problems again, never receives question text or answers. */
+export async function adoptReasoningForReview(
+  result: ExamStudyGeneration,
+  itemIds: readonly string[],
+) {
+  const counts = await read<{ created: number; existing: number }>(
+    await fetch("/api/problems/reasoning/adopt", {
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        recipe: result.recipe,
+        expectedDigest: result.digest,
+        itemIds,
+      }),
+    }),
+  );
+  if (
+    !Number.isSafeInteger(counts.created) ||
+    !Number.isSafeInteger(counts.existing) ||
+    counts.created < 0 ||
+    counts.existing < 0 ||
+    counts.created + counts.existing !== itemIds.length
+  )
+    throw Error("문제은행에 담은 수를 확인할 수 없습니다. 다시 시도해 주세요.");
+  return counts;
+}
+
 /** A generated item is a printable local item, never a database UUID or bank row. */
 export function studyProblem(item: ExamStudyItem): StudioProblem {
   const solution =
