@@ -19,6 +19,7 @@ import {
   type PrintMeta,
   type PrintOptions,
 } from "@/components/unified/print/types";
+import { chooseReasoningSet } from "./reasoningSelection";
 import { ExamStudyResults } from "./ExamStudyResults";
 import {
   generateStudy,
@@ -114,6 +115,7 @@ export function ExamPracticeWorkspace({
   const generation = useRef<AbortController | null>(null);
   const sequence = useRef(0);
   const seed = useRef(20261018);
+  const selectionTurn = useRef(0);
   const reasoningTurns = useRef(new Map<string, number>());
 
   useEffect(() => {
@@ -230,6 +232,20 @@ export function ExamPracticeWorkspace({
     setSection("");
     setQuery("");
     setPage(0);
+  }
+
+  function pickReasoning(count: number) {
+    const chosen = chooseReasoningSet(
+      reasoningRows,
+      count,
+      reasoningIds,
+      selectionTurn.current++,
+    );
+    change({
+      omittedReasoning: reasoningRows
+        .filter((f) => !chosen.has(f.id))
+        .map((f) => f.id),
+    });
   }
 
   function toggleFamily(id: string) {
@@ -756,6 +772,7 @@ export function ExamPracticeWorkspace({
                   value={conditions.reasoningLevel}
                   onChange={(event) =>
                     change({
+                      omittedReasoning: [],
                       reasoningLevel: event.target
                         .value as Conditions["reasoningLevel"],
                     })
@@ -772,6 +789,42 @@ export function ExamPracticeWorkspace({
                     선택한 유형에서 한 문제씩 만듭니다. ‘유형 직접 선택’에서 한
                     유형을 여러 번 연습할 수 있습니다.
                   </p>
+                  {reasoningRows.length > 1 && (
+                    <div
+                      className={s.pager}
+                      role="group"
+                      aria-label="심화 서술형 빠른 선택"
+                    >
+                      {[5, 10]
+                        .filter((n) => n <= reasoningRows.length)
+                        .map((n) => (
+                          <button
+                            type="button"
+                            key={n}
+                            onClick={() => pickReasoning(n)}
+                          >
+                            {n}문항 골고루
+                          </button>
+                        ))}
+                      {reasoningRows.length <= 30 && (
+                        <button
+                          type="button"
+                          onClick={() => change({ omittedReasoning: [] })}
+                        >
+                          전체 선택
+                        </button>
+                      )}
+                      <button type="button" onClick={() => pickReasoning(0)}>
+                        선택 해제
+                      </button>
+                    </div>
+                  )}
+                  {reasoningIds.length > 30 && (
+                    <p className={s.notice} role="status">
+                      한 번에 30문항까지 만들 수 있습니다. 개념이나 풀이 유형을
+                      골라 주세요.
+                    </p>
+                  )}
                   <ul className={s.list} aria-label="심화 서술형 유형">
                     {reasoningRows.map((family) => (
                       <li key={family.id}>

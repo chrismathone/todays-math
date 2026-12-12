@@ -1,6 +1,8 @@
 // Run with npx tsx scripts/qa/prove-reasoning.ts. No application server,
 // teacher credentials, database writes, external assets or physical printer.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { attachStudyConcepts } from "@/lib/examStudy/textbookConcepts";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { mkdir, writeFile, realpath } from "node:fs/promises";
@@ -465,7 +467,20 @@ async function main() {
   const quick = process.argv.includes("--quick");
   const output = path.join(root, ".qa-artifacts/reasoning");
   await mkdir(output, { recursive: true });
-  const catalog = getExamStudyCatalog();
+  const catalog = attachStudyConcepts(
+    getExamStudyCatalog(),
+    (grade) =>
+      JSON.parse(
+        readFileSync(
+          path.join(
+            root,
+            "data/concept-blank",
+            grade.replace("초", "e").replace("중", "m") + ".json",
+          ),
+          "utf8",
+        ),
+      ).concepts,
+  );
   const server = await createServer({
     configFile: false,
     envDir: false,
@@ -562,6 +577,37 @@ async function main() {
         name: "연습 문제 만들기",
         exact: true,
       });
+      const labels = page.getByLabel("교재 개념", { exact: true });
+      const sample = catalog.families.find(
+        (f) => f.course === course && f.concepts?.length,
+      )!.concepts![0];
+      await labels.selectOption(sample.id);
+      const choices = page
+        .getByRole("list", { name: "심화 서술형 유형" })
+        .getByRole("checkbox");
+      assert.equal(
+        await choices.count(),
+        catalog.families.filter(
+          (f) =>
+            f.course === course && f.concepts?.some((c) => c.id === sample.id),
+        ).length,
+      );
+      await labels.selectOption("");
+      if (group.length >= 10) {
+        await page
+          .getByRole("button", { name: "10문항 골고루", exact: true })
+          .click();
+        assert.equal(
+          await page
+            .getByRole("list", { name: "심화 서술형 유형" })
+            .getByRole("checkbox", { checked: true })
+            .count(),
+          10,
+        );
+        await page
+          .getByRole("button", { name: "전체 선택", exact: true })
+          .click();
+      }
       await create.click();
       const result = page.getByRole("heading", {
         name: `만든 연습 ${group.length}문항`,
