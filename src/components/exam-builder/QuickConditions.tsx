@@ -15,6 +15,7 @@ export default function QuickConditions({
   value,
   total,
   capacity,
+  reasoningHref,
   ladder,
   recentDays,
   disabled,
@@ -23,6 +24,7 @@ export default function QuickConditions({
   value: AppliedConditions;
   total: number;
   capacity?: { limit: number; distinct: boolean };
+  reasoningHref?: string;
   ladder: readonly string[];
   recentDays: number;
   disabled: boolean;
@@ -91,6 +93,14 @@ export default function QuickConditions({
             문제은행에 있는 문항만 사용하며 부족한 문항은 자동 생성하지
             않습니다.
           </p>
+          {reasoningHref && !disabled && (
+            <p>
+              <a href={reasoningHref} target="_blank" rel="noopener noreferrer">
+                같은 차시의 심화 서술형 보기 (새 창)
+              </a>
+              <br />새 문제는 검수 후 승인해야 시험지에 쓸 수 있습니다.
+            </p>
+          )}
         </div>
       )}
       <div className={s.quickPresets} aria-label="총 문항 수 빠른 선택">

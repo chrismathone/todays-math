@@ -1029,6 +1029,13 @@ label.sequenceLesson {
 .quickShortage p {
   margin: 4px 0 0;
 }
+.quickShortage a {
+  display: inline-block;
+  padding-block: 4px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
 .quickPresets,
 .quickSteps {
   display: grid;

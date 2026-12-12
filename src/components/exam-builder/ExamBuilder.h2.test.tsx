@@ -1,4 +1,5 @@
 import "@testing-library/jest-dom/vitest";
+import { reasoningScopeHref } from "@/lib/examStudy/reasoningScope";
 import { useState, type ComponentProps } from "react";
 import {
   act,
@@ -541,6 +542,7 @@ describe("H2 빠른 구성 조건", () => {
   it("100문항에 20·14·21갈래를 배정하면 부족한 45문항과 원인을 입력 옆에 알린다", async () => {
     const scopes = [20, 14, 21].map((count, i) => ({ ...catalog[i], count }));
     const adapter = source({
+      reasoningHref: reasoningScopeHref,
       initialScopes: scopes,
       loadScopes: vi.fn(async () => scopes),
     });
@@ -555,6 +557,11 @@ describe("H2 빠른 구성 조건", () => {
     const status = allocations().getByText(
       "100문항 요청 · 55문항 배정 · 45문항 부족",
     ).parentElement;
+    const link = allocations().getByRole("link", {
+      name: /같은 차시의 심화 서술형/,
+    });
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("href", reasoningScopeHref(scopes));
     expect(status).toHaveTextContent(
       "최근 출제를 제외한 선택 범위의 문항류는 총 55갈래",
     );

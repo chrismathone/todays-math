@@ -72,6 +72,63 @@ async function open() {
 }
 
 describe("exam study generation, review and common output", () => {
+  it("시험지에서 고른 차시만 열고 다른 차시와 비어 있는 범위는 침범하지 않는다", async () => {
+    const families = ["가", "나", "다", "가"].map((section, i) => ({
+      ...studyCatalog.families[0],
+      id: "scope-" + i,
+      title: "전략 " + i,
+      practiceGroup: "reasoning",
+      concepts: [
+        {
+          id: "concept-" + i,
+          term: "개념 " + i,
+          section,
+          chapter: i === 3 ? "다른 단원" : "첫 단원",
+        },
+      ],
+      unitSections: [section],
+      difficulties: [i === 1 ? "심화중" : "심화상"],
+      formats: ["서술형"],
+      fulfills: [],
+    }));
+    fetcher.mockImplementationOnce(async () =>
+      json({ data: { ...studyCatalog, families } }),
+    );
+    render(
+      <ExamPracticeWorkspace
+        allowedMenus={["bank"]}
+        initialScope={{
+          course: "중1",
+          lessons: ["첫 단원::가", "첫 단원::나", "첫 단원::라"],
+        }}
+      />,
+    );
+    const user = userEvent.setup();
+    await screen.findByText("2유형 선택 · 서술형 2문항");
+    expect(screen.getByText("라 · 해당 유형 없음")).toBeVisible();
+    expect(screen.queryByRole("checkbox", { name: /전략 [23]/ })).toBeNull();
+    expect(fetcher.mock.calls.some((c) => c[1]?.method === "POST")).toBe(false);
+    const create = screen.getByRole("button", { name: "연습 문제 만들기" });
+    await user.click(create);
+    const body = JSON.parse(
+      String(fetcher.mock.calls.find((c) => c[1]?.method === "POST")![1].body),
+    );
+    expect(body.familyIds).toEqual(["scope-0", "scope-1"]);
+    expect(body.count).toBe(2);
+    await user.selectOptions(screen.getByLabelText("교재 차시"), "첫 단원::나");
+    await user.selectOptions(screen.getByLabelText("난이도"), "심화상");
+    expect(create).toBeDisabled();
+    expect(
+      screen.getByText(/선택한 차시와 난도에 등록된 유형이 없습니다/),
+    ).toBeVisible();
+    await user.selectOptions(
+      screen.getByLabelText("교재 차시"),
+      "chapter:첫 단원",
+    );
+    expect(screen.getByText("2유형 선택 · 서술형 2문항")).toBeVisible();
+    await user.selectOptions(screen.getByLabelText("교재 차시"), "");
+    expect(screen.getByText("3유형 선택 · 서술형 3문항")).toBeVisible();
+  });
   it("keeps written reasoning scoped to visible families, one per strategy, without changing ordinary selection", async () => {
     const reasoning = (["심화중", "심화상"] as const).map((level, i) => ({
       ...studyCatalog.families[0],

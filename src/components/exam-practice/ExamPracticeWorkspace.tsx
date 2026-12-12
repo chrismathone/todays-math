@@ -20,6 +20,7 @@ import {
   type PrintOptions,
 } from "@/components/unified/print/types";
 import { chooseReasoningSet } from "./reasoningSelection";
+import { lessonKey, type ReasoningScope } from "@/lib/examStudy/reasoningScope";
 import { ExamStudyResults } from "./ExamStudyResults";
 import {
   generateStudy,
@@ -55,6 +56,7 @@ type Conditions = {
   mode: "profile" | "general" | "reasoning";
   reasoningLevel: "" | "심화중" | "심화상";
   reasoningConcept: string;
+  reasoningLesson: string;
   omittedReasoning: string[];
   profileId: string;
   schoolName: string;
@@ -72,14 +74,17 @@ type CatalogState =
 
 export function ExamPracticeWorkspace({
   allowedMenus,
+  initialScope,
 }: {
   allowedMenus: WorkspaceMenu[];
+  initialScope?: ReasoningScope;
 }) {
   const [conditions, setConditions] = useState<Conditions>({
-    course: "중1",
-    mode: "profile",
+    course: initialScope?.course ?? "중1",
+    mode: initialScope ? "reasoning" : "profile",
     reasoningLevel: "",
     reasoningConcept: "",
+    reasoningLesson: initialScope ? "selected" : "",
     omittedReasoning: [],
     profileId: "",
     schoolName: "",
@@ -91,7 +96,7 @@ export function ExamPracticeWorkspace({
     maxPerFamily: 3,
   });
   const [catalogState, setCatalogState] = useState<CatalogState>({
-    course: "중1",
+    course: initialScope?.course ?? "중1",
     status: "loading",
   });
   const [attempt, setAttempt] = useState(0);
@@ -160,15 +165,28 @@ export function ExamPracticeWorkspace({
   const gradeRows = families.filter(
     (item) => item.practiceGroup === "reasoning",
   );
-  const concepts = [
+  const allConcepts = [
     ...new Map(
       gradeRows.flatMap((item) =>
         (item.concepts ?? []).map((c) => [c.id, c] as const),
       ),
     ).values(),
   ].sort((a, b) => a.id.localeCompare(b.id, "ko", { numeric: true }));
+  const transferred =
+    initialScope?.course === conditions.course ? initialScope.lessons : [];
+  const choice = conditions.reasoningLesson;
+  const inScope = (c: { chapter: string; section: string }) =>
+    !choice ||
+    (choice === "selected"
+      ? transferred.includes(lessonKey(c))
+      : choice === "chapter:" + c.chapter || choice === lessonKey(c));
+  const concepts = allConcepts.filter(inScope);
+  const lessons = new Map(allConcepts.map((c) => [lessonKey(c), c]));
+  const scopedRows = choice
+    ? gradeRows.filter((f) => f.concepts?.some(inScope))
+    : gradeRows;
   const gradeSize = catalog?.coreConceptCounts?.[conditions.course];
-  const levelRows = gradeRows.filter(
+  const levelRows = scopedRows.filter(
     (item) =>
       !conditions.reasoningLevel ||
       item.difficulties.includes(conditions.reasoningLevel),
@@ -228,6 +246,7 @@ export function ExamPracticeWorkspace({
       requirementIds: null,
       omittedReasoning: [],
       reasoningConcept: "",
+      reasoningLesson: course === initialScope?.course ? "selected" : "",
     });
     setCatalogState({ course, status: "loading" });
     setSection("");
@@ -729,6 +748,67 @@ export function ExamPracticeWorkspace({
           )}
           {reasoning && catalog && (
             <>
+              {(lessons.size > 0 || transferred.length > 0) && (
+                <label className={s.field}>
+                  <span>교재 차시</span>
+                  <select
+                    aria-label="교재 차시"
+                    value={choice}
+                    onChange={(event) =>
+                      change({
+                        reasoningLesson: event.target.value,
+                        reasoningConcept: "",
+                        omittedReasoning: [],
+                      })
+                    }
+                  >
+                    {transferred.length > 0 && (
+                      <option value="selected">
+                        시험지에서 고른 {transferred.length}개 차시
+                      </option>
+                    )}
+                    <option value="">학년 전체</option>
+                    {[...new Set(allConcepts.map((c) => c.chapter))].map(
+                      (chapter) => (
+                        <optgroup key={chapter} label={chapter}>
+                          <option value={"chapter:" + chapter}>
+                            {chapter} 전체
+                          </option>
+                          {[...lessons]
+                            .filter(([, c]) => c.chapter === chapter)
+                            .map(([key, c]) => (
+                              <option value={key} key={key}>
+                                {c.section}
+                              </option>
+                            ))}
+                        </optgroup>
+                      ),
+                    )}
+                  </select>
+                </label>
+              )}
+              {choice === "selected" && (
+                <div className={s.notice}>
+                  <p>
+                    시험지에서 차시만 가져왔습니다. 자료와 난이도 조건은
+                    적용되지 않습니다. 만든 문항을 문제은행에 보관하면 승인 후에
+                    쓸 수 있습니다.
+                  </p>
+                  <ul>
+                    {transferred.map((key) => {
+                      const n = levelRows.filter((f) =>
+                        f.concepts?.some((c) => lessonKey(c) === key),
+                      ).length;
+                      return (
+                        <li key={key}>
+                          {key.split("::")[1]} ·{" "}
+                          {n ? n + "유형" : "해당 유형 없음"}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
               {concepts.length > 0 && (
                 <label className={s.field}>
                   <span>교재 개념</span>
@@ -763,7 +843,7 @@ export function ExamPracticeWorkspace({
                       ),
                     )}
                   </select>
-                  {gradeSize && (
+                  {gradeSize && !choice && (
                     <small>
                       교재 기본 개념 {gradeSize}개 중 {concepts.length}개에 심화
                       서술형이 있습니다.
@@ -870,7 +950,9 @@ export function ExamPracticeWorkspace({
                 <p className={s.notice} role="status">
                   {conditions.reasoningConcept
                     ? "선택한 개념에 이 난도의 풀이 유형이 아직 없습니다. 다른 개념이나 난도를 선택해 주세요."
-                    : "이 조건에 등록된 심화 서술형이 없습니다. 초3~중3에서 학년과 난이도를 선택해 주세요."}
+                    : choice
+                      ? "선택한 차시와 난도에 등록된 유형이 없습니다. 차시나 난도를 바꿔 주세요."
+                      : "이 조건에 등록된 심화 서술형이 없습니다. 초3~중3에서 학년과 난이도를 선택해 주세요."}
                 </p>
               )}
             </>

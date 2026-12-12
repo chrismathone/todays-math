@@ -1898,6 +1898,13 @@ export default function ExamBuilder<T>({
                   <QuickConditions
                     value={applied}
                     total={requested}
+                    reasoningHref={
+                      selectedScopes.length === allocations.length &&
+                      applied.total !== null &&
+                      applied.total > requested
+                        ? source.reasoningHref?.(selectedScopes)
+                        : undefined
+                    }
                     capacity={
                       selectedScopes.length > 0 &&
                       selectedScopes.length === allocations.length &&
