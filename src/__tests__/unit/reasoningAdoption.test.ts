@@ -190,25 +190,43 @@ describe("등록된 추론형을 손실 없이 보관", () => {
     }
   });
 
-  it("rejects a missing, unsafe or incomplete drawing even with an unchanged spec digest", async () => {
-    const family = families.find(
-      (f) => f.representation === "figure-required",
-    )!;
-    const { input, current, item } = selection(family);
-    const rendered = await renderFigureSpec(item.figureSpec!, { strict: true });
-    if (!rendered.ok) throw new Error(rendered.error);
-    for (const svg of [
-      null,
-      "<svg/>",
-      "<svg><line/></svg>",
-      "<svg><script>alert(1)</script></svg>",
-      rendered.svg.replace(/<line\b[^>]*>/, ""),
-      rendered.svg.replace(/<circle\b[^>]*>/, ""),
-      rendered.svg.replace(/data-label="P"/, 'data-label="?"'),
-      `<svg><path/>${" ".repeat(512 * 1024)}</svg>`,
-    ]) {
-      item.figureSvg = svg;
-      expect(() => prepareReasoningAdoption(input, current)).toThrow("그림");
-    }
-  });
+  for (const family of families.filter(
+    (f) => f.representation === "figure-required",
+  ))
+    it(
+      "rejects a missing, unsafe or incomplete diagram even with an unchanged spec digest · " +
+        family.id,
+      async () => {
+        const { input, current, item } = selection(family);
+        const rendered = await renderFigureSpec(item.figureSpec!, {
+          strict: true,
+        });
+        if (!rendered.ok) throw new Error(rendered.error);
+        const original = rendered.svg;
+        const broken: (string | null)[] = [
+          null,
+          "<svg/>",
+          "<svg><line/></svg>",
+          "<svg><script>alert(1)</script></svg>",
+          original.replace(/<line\b[^>]*>/, ""),
+          original.replace(/data-label="[^"]+"/, 'data-label="?"'),
+          `<svg><path/>${" ".repeat(512 * 1024)}</svg>`,
+        ];
+        for (const marker of original.match(
+          /<circle\b[^>]*>|<path\b[^>]*\bd="M [^"]+ L [^"]+ L [^"]+"[^>]*fill="none"[^>]*>/g,
+        ) ?? [])
+          broken.push(original.replace(marker, ""));
+        if (family.id.endsWith("perpendicular-feet"))
+          expect(broken.length).toBeGreaterThanOrEqual(11);
+        item.figureSvg = original;
+        expect(prepareReasoningAdoption(input, current)).toHaveLength(1);
+        for (const svg of broken) {
+          expect(svg).not.toBe(original);
+          item.figureSvg = svg;
+          expect(() => prepareReasoningAdoption(input, current)).toThrow(
+            "그림",
+          );
+        }
+      },
+    );
 });

@@ -84,16 +84,35 @@ function checkFigure(item: ExamStudyItem, family: ExamStudyFamily) {
   // Typeset labels alone can contain many SVG paths. They cannot stand in
   // for the segments or circles in a reasoning diagram.
   const geometry = stripLabels(svg);
+  // v2 uses a filled SVG circle for the dot at a constructed intersection.
+  // A dot cannot replace a circumference (or vice versa). Count the right
+  // angle markers independently from the MathJax glyphs and line segments.
+  const countFlag = (value: unknown, field: string) =>
+    Object.values(value ?? {}).filter(
+      (node: unknown) =>
+        node &&
+        typeof node === "object" &&
+        (node as Record<string, unknown>)[field] === true,
+    ).length;
+  const circles = geometry.match(/<circle\b[^>]*>/g) ?? [];
+  const rims = circles.filter(
+    (tag) => /\bfill="none"/.test(tag) && /\bstroke="[^"]+"/.test(tag),
+  ).length;
+  const corners =
+    geometry.match(/<path\b[^>]*\bd="M [^"]+ L [^"]+ L [^"]+"[^>]*>/g) ?? [];
   if (
     !/<(?:line|path|circle|polyline|polygon|rect|ellipse)\b/.test(geometry) ||
     (geometry.match(/<line\b/g)?.length ?? 0) <
       Object.keys(spec.segments ?? {}).length ||
-    (geometry.match(/<circle\b/g)?.length ?? 0) <
-      Object.keys(spec.circles ?? {}).length
+    rims !== Object.keys(spec.circles ?? {}).length ||
+    circles.length - rims !== countFlag(spec.points, "dot") ||
+    corners.length < countFlag(spec.angles, "right")
   )
     throw new Error("그림의 도형이 빠졌습니다.");
   const labels = labelTexts(svg);
   const expected: unknown[] = Object.values(spec.labels ?? {});
+  if (labels.length !== expected.length)
+    throw new Error("그림 표기의 수가 일치하지 않습니다.");
   for (const label of expected) {
     if (
       !label ||
