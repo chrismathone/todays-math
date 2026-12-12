@@ -1,4 +1,10 @@
 import type { ReasoningFamily } from "./types";
+import { equalRowCases } from "./g3Depth/equalRows";
+import { legendCases } from "./g3Depth/hiddenLegend";
+import { solveEqualRows, solveLegend } from "./g3Depth/printedGraphs";
+import { pourCases } from "./g3Depth/twoPours";
+import { oneDrawCases } from "./g3Depth/oneDraw";
+import { solvePours, solveOneDraw } from "./g3Depth/printedVolume";
 import { albumCases } from "./g3Depth/album";
 import { exchangeCases } from "./g3Depth/exchange";
 import { ribbonCases } from "./g3Depth/ribbon";
@@ -11,6 +17,8 @@ import {
 } from "./g3Depth/printedDivision";
 import { typeset } from "./g3Depth/shared";
 
+const graph = "2-6-1 그림그래프 알아보기";
+const volume = "2-5-3 들이의 합과 차";
 const division = "2-2-3 나머지가 있는 (몇십몇)÷(몇)";
 
 export const g3DepthFamilies: readonly ReasoningFamily[] = [
@@ -58,6 +66,50 @@ export const g3DepthFamilies: readonly ReasoningFamily[] = [
     cases: exchangeCases.map(typeset),
     solve: solveExchange,
   },
+  {
+    id: "reasoning-g3-hidden-legend",
+    grade: "초3",
+    section: graph,
+    difficulty: "심화상",
+    title: "그림 한 개가 나타내는 책의 수",
+    insight:
+      "합계로 작은 그림과 큰 그림의 값을 정할 수 있는 방법이 여럿이다. 각 방법으로 두 줄을 다시 읽어 실제로 더 많이 빌린 쪽과 맞는지 살펴야 한다.",
+    cases: legendCases.map(typeset),
+    solve: solveLegend,
+  },
+  {
+    id: "reasoning-g3-equal-rows",
+    grade: "초3",
+    section: graph,
+    difficulty: "심화상",
+    title: "공책을 똑같이 나누는 그림 옮기기",
+    insight:
+      "옮겨도 그림의 종류별 개수가 같아 마지막 배치가 제한된다. 공책 수가 부족한 줄에서도 일부 그림을 내줘야 하므로 그림 크기마다 따로 비교해야 한다.",
+    cases: equalRowCases.map(typeset),
+    solve: solveEqualRows,
+  },
+  {
+    id: "reasoning-g3-two-pours",
+    grade: "초3",
+    section: volume,
+    difficulty: "심화상",
+    title: "두 번 옮긴 물의 양 복원하기",
+    insight:
+      "물의 양과 빈자리 중 어느 쪽이 먼저 없어지는지 비교하고, 마지막에 비거나 가득 찬 통을 두 번째에 건드리지 않는 경우까지 구별해야 한다.",
+    cases: pourCases.map(typeset),
+    solve: solvePours,
+  },
+  {
+    id: "reasoning-g3-one-draw",
+    grade: "초3",
+    section: volume,
+    difficulty: "심화상",
+    title: "한 번만 덜어 낼 때 가장 작은 물통",
+    insight:
+      "덜기 직전에 충분한 물이 있어야 하고, 다시 남은 물을 모두 부었을 때도 넘치지 않아야 한다. 두 때의 양을 비교하고 그 들이에 맞는 모든 모임을 찾아야 한다.",
+    cases: oneDrawCases.map(typeset),
+    solve: solveOneDraw,
+  },
 ];
 
 export const g3DepthAnchors: Readonly<Record<string, readonly string[]>> = {
@@ -65,4 +117,8 @@ export const g3DepthAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g3-unfinished-division": ["e3-2-2-3-c3", "e3-2-2-3-c5"],
   "reasoning-g3-album-layers": ["e3-2-2-3-c1", "e3-2-2-3-c3"],
   "reasoning-g3-ticket-loans": ["e3-2-2-3-c1", "e3-2-2-3-c3"],
+  "reasoning-g3-hidden-legend": ["e3-2-6-1-c3", "e3-2-6-1-c4"],
+  "reasoning-g3-equal-rows": ["e3-2-6-1-c2", "e3-2-6-1-c4"],
+  "reasoning-g3-two-pours": ["e3-2-5-3-c1", "e3-2-5-3-c3"],
+  "reasoning-g3-one-draw": ["e3-2-5-3-c1", "e3-2-5-3-c2"],
 };

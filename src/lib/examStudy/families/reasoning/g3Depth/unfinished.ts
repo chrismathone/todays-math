@@ -65,7 +65,7 @@ function make([total, digits, reuse]: (typeof clues)[number]): ReasoningCase {
   const check = ({ d, q, r }: typeof first) => {
     const more = Math.floor(r / d),
       left = r - d * more;
-    return `${tuple({ d, q, r })}은 ${plus(d * q, r)}이지만 ${r}에서 ${d}씩 ${more}번 더 나눌 수 있다. ${times(d, more)}, ${minus(r, d * more)}이므로 바른 몫은 ${plus(q, more)}, 나머지는 ${left}이다.`;
+    return `${tuple({ d, q, r })}에서는 ${plus(d * q, r)}이지만 ${r}에서 ${d}씩 ${more}번 더 나눌 수 있다. ${times(d, more)}, ${minus(r, d * more)}이므로 바른 몫은 ${plus(q, more)}, 나머지는 ${left}이다.`;
   };
   return {
     parameters: { total, digits, reuse },
@@ -77,7 +77,7 @@ function make([total, digits, reuse]: (typeof clues)[number]): ReasoningCase {
       `먼저 나머지 자리에 쓸 수를 정해 ${total}에서 뺀다. ${digits.map((r) => minus(total, r)).join(", ")}이므로 나누는 수와 몫의 곱은 이 중 하나여야 한다.`,
       `두 수를 바꾸어 곱해도 값이 같으므로 작은 수부터 놓고 ${reuse ? "같은 수를 두 번 쓰는 경우도 넣어" : "같은 수를 두 번 쓰는 경우는 빼고"} 곱을 구한다. ${products.map(({ a, b }) => times(a, b)).join(", ")}이다.`,
       `앞에서 구한 곱과 맞추고 서로 다른 두 수는 순서도 바꾸어 본다. ${exclusion}유나의 확인을 통과하는 기록은 ${allowed.map(tuple).join(", ")}이다.`,
-      `이 중 ${correct.map(tuple).join(", ")}은 나머지가 나누는 수보다 작아 이미 끝난 기록이다. 예를 들어 ${tuple(good)}에서는 ${plus(good.d * good.q, good.r)}이고 ${good.r}에서 ${good.d}씩 더 나눌 수 없다.`,
+      `이 중 나머지가 나누는 수보다 작아 이미 끝난 기록은 ${correct.map(tuple).join(", ")}이다. 예를 들어 ${tuple(good)}에서는 ${plus(good.d * good.q, good.r)}이고 ${good.r}에서 ${good.d}씩 더 나눌 수 없다.`,
       ...errors.map(check),
       `따라서 처음 수만 맞고 아직 나눗셈이 끝나지 않은 기록은 ${answer}이다.`,
     ],
@@ -93,11 +93,11 @@ function make([total, digits, reuse]: (typeof clues)[number]): ReasoningCase {
         partial: `${tuple(first)}처럼 숫자를 알맞게 쓴 기록을 찾았으나 다른 곱이나 순서를 놓친다.`,
         alternative: `세 자리를 허용된 숫자로 직접 채워 ${total}이 되는 경우를 표에 빠짐없이 적는다.`,
         error: reuse
-          ? `숫자의 반복을 막아 ${tuple(errors.find((t) => new Set([t.d, t.q, t.r]).size < 3)!)}을 제외한다.`
+          ? `숫자의 반복을 막아 ${tuple(errors.find((t) => new Set([t.d, t.q, t.r]).size < 3)!)}까지 제외한다.`
           : `한 기록에 같은 숫자를 두 번 써서도 ${total}을 만들 수 있다고 보고 그런 기록까지 넣는다.`,
       },
       {
-        full: `${tuple(good)}과 달리 ${answer}에서는 모두 남은 수로 한 번 이상 더 나눌 수 있음을 보인다.`,
+        full: `${tuple(good)}에서 나눗셈이 끝났지만 ${answer}에서는 모두 남은 수로 한 번 이상 더 나눌 수 있음을 보인다.`,
         partial: `${tuple(first)}에서 ${first.r}이 나누는 수 ${first.d}보다 작지 않다고 바르게 지적한다.`,
         alternative: `${total}을 각 기록의 첫째 수로 끝까지 나눈 뒤 바른 몫과 나머지가 적힌 값과 다른 기록만 골라낸다.`,
         error: `${tuple(first)}에서 ${plus(first.d * first.q, first.r)}이라는 이유만으로 이 기록이 맞는다고 한다.`,

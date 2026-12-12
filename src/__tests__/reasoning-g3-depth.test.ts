@@ -14,6 +14,12 @@ import {
 import type { ReasoningFamily } from "@/lib/examStudy/families/reasoning/types";
 
 const terms: Record<string, string> = {
+  "e3-2-5-3-c1": "들이의 합과 차",
+  "e3-2-5-3-c2": "들이 계산의 올림",
+  "e3-2-5-3-c3": "들이 계산의 내림",
+  "e3-2-6-1-c2": "합계",
+  "e3-2-6-1-c3": "그림 한 개의 값",
+  "e3-2-6-1-c4": "큰 그림과 작은 그림",
   "e3-2-2-3-c1": "나머지",
   "e3-2-2-3-c3": "나머지와 나누는 수의 관계",
   "e3-2-2-3-c5": "나머지가 너무 클 때",
@@ -404,4 +410,397 @@ it("re-solves new stamp rules and rejects invalid numbers, impossible clues and 
       exchange.cases[0]!.content.replace("봉투 하나", "봉투 두 개"),
     ),
   ).toThrow();
+});
+
+const legend = byId("hidden-legend"),
+  equalRows = byId("equal-rows");
+function glyphs(text: string) {
+  return Array.from(
+    text.matchAll(/\$((?:\\blacksquare|\\bullet|\\,)+)\$/g),
+    (m) => [
+      m[1].match(/\\blacksquare/g)?.length ?? 0,
+      m[1].match(/\\bullet/g)?.length ?? 0,
+    ],
+  );
+}
+it.each(legend.cases)(
+  "the total, both pictograph values and the winning row must agree (%#)",
+  (item) => {
+    const [stories, science] = glyphs(item.content);
+    const [total] = numbers(item.content);
+    const more = item.content.includes("동화책을 더") ? "동화책" : "과학책";
+    expect(item.parameters).toEqual({ stories, science, total, more });
+    const candidates = span(1, total).flatMap((x) =>
+      span(1, total).map((y) => {
+        const a = stories[0] * x + stories[1] * y,
+          b = science[0] * x + science[1] * y;
+        return {
+          x,
+          y,
+          a,
+          b,
+          sum: a + b === total,
+          bigger: x > y,
+          winning: more === "동화책" ? a > b : a < b,
+        };
+      }),
+    );
+    const matches = candidates.filter((t) => t.sum && t.bigger && t.winning);
+    expect(matches).toHaveLength(1);
+    const { x, y } = matches[0]!;
+    expect(item.answer).toBe(`큰 그림 $${x}$권, 작은 그림 $${y}$권`);
+    expect(candidates.some((t) => !t.sum && t.bigger && t.winning)).toBe(true);
+    expect(candidates.some((t) => t.sum && !t.bigger && t.winning)).toBe(true);
+    const losing = candidates.filter((t) => t.sum && t.bigger && !t.winning);
+    expect(losing.some((t) => t.a !== t.b)).toBe(true);
+    expect(item.branch).toBe(
+      losing.some((t) => t.a === t.b) ? "reject-tie" : "reject-reversal",
+    );
+    for (const t of losing) {
+      expect(
+        item.steps.some((s) => s.includes(`큰 그림 하나는 $${t.x}$권`)),
+      ).toBe(true);
+    }
+    // Different legends in the two lines also defeat uniqueness.
+    expect(
+      candidates.some(
+        (t) =>
+          t.bigger &&
+          t.a !== matches[0]!.a &&
+          candidates.some(
+            (u) =>
+              u.bigger &&
+              t.a + u.b === total &&
+              (more === "동화책" ? t.a > u.b : t.a < u.b),
+          ),
+      ),
+    ).toBe(true);
+  },
+);
+
+// Breadth-first replay, moving one picture at a time. Distances do not
+// depend on the legend, so the same search can also test changed legends.
+function distances(start: number[]) {
+  const queue = [{ counts: start, moves: 0 }],
+    seen = new Set([start.join()]);
+  for (const { counts, moves } of queue) {
+    for (const [from, count] of counts.entries()) {
+      if (!count) continue;
+      for (const shift of [2, 4]) {
+        const to = (from + shift) % 6;
+        const next = counts.slice();
+        next[from]--;
+        next[to]++;
+        const key = next.join();
+        if (!seen.has(key)) {
+          seen.add(key);
+          queue.push({ counts: next, moves: moves + 1 });
+        }
+      }
+    }
+  }
+  return queue;
+}
+function optimal(
+  states: ReturnType<typeof distances>,
+  big: number,
+  small: number,
+) {
+  const goals: number[][] = [];
+  let best = Infinity;
+  for (const { counts, moves } of states) {
+    if (moves > best) break;
+    const [a, b, c] = [0, 2, 4].map(
+      (i) => counts[i] * big + counts[i + 1] * small,
+    );
+    if (a !== b || b !== c) continue;
+    best = moves;
+    goals.push(counts);
+  }
+  const plans = goals.map((s) => `$(${[s[0], s[2], s[4]].join(", ")})$`).sort();
+  return { best, goals, answer: `최소 $${best}$번, ${plans.join(", ")}` };
+}
+
+it.each(equalRows.cases)(
+  "all shortest pictograph moves and all tied plans are attainable (%#)",
+  (item) => {
+    const [large, small] = numbers(item.content);
+    const rows = glyphs(item.content).slice(2);
+    expect(item.parameters).toEqual({ large, small, rows });
+    const states = distances(rows.flat());
+    const { best, goals, answer } = optimal(states, large, small);
+    expect(item.answer).toBe(answer);
+    expect(best).toBeGreaterThanOrEqual(3);
+    expect(goals).toHaveLength(item.branch === "one-plan" ? 1 : 2);
+    const originals = rows.map(([b, s]) => b * large + s * small);
+    const target = originals.reduce((a, b) => a + b) / 3;
+    expect(
+      goals.some((t) =>
+        rows.some(
+          ([b, s], i) =>
+            originals[i] < target && (b > t[2 * i] || s > t[2 * i + 1]),
+        ),
+      ),
+    ).toBe(true);
+    const examples = item.steps.filter((s) => s.startsWith("실제로 "));
+    expect(examples).toHaveLength(goals.length);
+    const realized = examples.map((text) => {
+      const counts = rows.flat();
+      let moved = 0;
+      for (const [, size, from, to, amount] of text.matchAll(
+        /(큰|작은) 그림을 (.) 줄에서 (.) 줄로 \$(\d+)\$개/g,
+      )) {
+        const index = (label: string) =>
+          "가나다".indexOf(label) * 2 + Number(size === "작은");
+        counts[index(from)] -= +amount;
+        expect(counts[index(from)]).toBeGreaterThanOrEqual(0);
+        counts[index(to)] += +amount;
+        moved += +amount;
+      }
+      expect(moved).toBe(best);
+      return counts.join();
+    });
+    expect(realized.sort()).toEqual(goals.map((g) => g.join()).sort());
+    for (const changeLarge of [true, false]) {
+      const alternatives = changeLarge
+        ? span(small + 1, 12)
+        : span(1, Math.min(9, large - 1));
+      const witness = alternatives
+        .map((n) => {
+          const x = changeLarge ? n : large,
+            y = changeLarge ? small : n;
+          return { n, ...optimal(states, x, y) };
+        })
+        .find((t) => t.goals.length && t.best !== best);
+      expect(witness).toBeDefined();
+      const alternative = item.content.replace(
+        `$${changeLarge ? large : small}$권`,
+        `$${witness!.n}$권`,
+      );
+      offBank(equalRows, alternative, witness!.answer);
+    }
+  },
+);
+
+it("distinguishes a new graph value from malformed, ambiguous and impossible pictographs", () => {
+  const content = legend.cases[0]!.content;
+  offBank(
+    legend,
+    content.replace("$48$", "$60$"),
+    "큰 그림 $8$권, 작은 그림 $6$권",
+  );
+  expect(() =>
+    legend.solve(content.replace("동화책을 더", "과학책을 더")),
+  ).toThrow();
+  expect(() => legend.solve(content.replace("$48$", "$47$"))).toThrow();
+  for (const graph of [legend, equalRows]) {
+    const original = graph.cases[0]!.content;
+    expect(() =>
+      graph.solve(original.replace("\\bullet", "\\triangle")),
+    ).toThrow();
+    expect(() => graph.solve(original.replace("\\,", ""))).toThrow();
+  }
+});
+
+function readVolumes(s: string) {
+  return Array.from(
+    s.matchAll(/\$(?:(\d+)\\,\\mathrm\{L\}\\ )?(\d+)\\,\\mathrm\{mL\}\$/g),
+    (m) => Number(m[1] ?? 0) * 1000 + Number(m[2]),
+  );
+}
+
+// Transfer one mL at a time so neither the author's free-space comparison
+// nor the solver's conservation calculation is used as a test oracle.
+function pourTrials(caps: number[], start: number, partial = false) {
+  function moves(source: number[]) {
+    const results = [];
+    for (const [from, to] of [
+      [0, 1],
+      [0, 2],
+      [1, 0],
+      [1, 2],
+      [2, 0],
+      [2, 1],
+    ]) {
+      const now = source.slice();
+      let sent = 0;
+      while (now[from] && now[to] < caps[to]) {
+        now[from]--;
+        now[to]++;
+        sent++;
+        if (partial && (sent === 1 || sent % 25 === 0))
+          results.push({ from, to, sent, now: now.slice() });
+      }
+      if (sent) results.push({ from, to, sent, now });
+    }
+    return results;
+  }
+  return moves([caps[0], start, 0]).flatMap((first) =>
+    moves(first.now).map((last) => ({
+      path: [first.from, first.to, last.from, last.to].join(""),
+      record: `$(${first.sent}, ${last.sent})$`,
+      first: first.now,
+      end: last.now,
+    })),
+  );
+}
+
+const pours = byId("two-pours"),
+  draw = byId("one-draw");
+
+it("all pour tasks require different sets of successful routes, even with the numbers hidden", () => {
+  const routes = pours.cases.map(({ content }) => {
+    const [a, b, c, start] = readVolumes(content);
+    const goal = "가나다".indexOf(content.match(/뒤 (.) 통이/)![1]!);
+    const desired = content.includes("가득 찼습니다") ? [a, b, c][goal] : 0;
+    return pourTrials([a, b, c], start)
+      .filter((x) => x.end[goal] === desired)
+      .map((t) => t.path)
+      .join();
+  });
+  expect(new Set(routes).size).toBe(routes.length);
+});
+
+it.each(pours.cases)(
+  "checks both transfers, the stop rule, the final state and each measured volume (%#)",
+  (item) => {
+    const [a, b, c, start] = readVolumes(item.content),
+      capacities = [a, b, c];
+    const goal = item.content.match(/뒤 (.) 통이/)![1]!;
+    const index = "가나다".indexOf(goal),
+      full = item.content.includes("가득 찼습니다");
+    expect(item.parameters).toEqual({ capacities, start, goal, full });
+    const target = full ? capacities[index] : 0;
+    const trials = pourTrials(capacities, start);
+    const valid = trials.filter((x) => x.end[index] === target);
+    expect(valid.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(valid.map((x) => x.record)).size).toBe(valid.length);
+    expect(item.answer.split("$, $").length).toBe(valid.length);
+    for (const t of valid) {
+      expect(item.answer).toContain(t.record);
+      expect(item.steps.join(" ")).toContain(`$(${t.first.join(", ")})$`);
+      expect(item.steps.join(" ")).toContain(`$(${t.end.join(", ")})$`);
+      expect(t.end.reduce((a, b) => a + b)).toBe(a + start);
+    }
+    expect(
+      trials.some(
+        (t) => !item.answer.includes(t.record) && t.end[index] !== target,
+      ),
+    ).toBe(true);
+    expect(
+      pourTrials(capacities, start, true).some(
+        (t) => t.end[index] === target && !item.answer.includes(t.record),
+      ),
+    ).toBe(true);
+    // Omit any one measured amount. The other three and the final
+    // condition must still allow at least one *different pair of amounts*.
+    for (const i of [0, 1, 2, 3]) {
+      expect(
+        span(1, 34).some((k) => {
+          const input = [a, b, c, start];
+          input[i] = k * 50;
+          const caps = input.slice(0, 3);
+          if (input[3] >= caps[1]) return false;
+          return pourTrials(caps, input[3]).some(
+            (t) =>
+              t.end[index] === (full ? caps[index] : 0) &&
+              !item.answer.includes(t.record),
+          );
+        }),
+        `missing measurement ${i}`,
+      ).toBe(true);
+    }
+  },
+);
+
+function bottleOptions(bottles: number[], draw: number) {
+  const final = bottles.reduce((sum, x) => sum + x) - draw;
+  const choices = span(1, 15).map((bits) => {
+    const ids = [0, 1, 2, 3].filter((i) => bits & (1 << i));
+    const amount = ids.reduce((sum, i) => sum + bottles[i], 0);
+    const name = ids.map((i) => "가나다라"[i]).join("·");
+    return { name, amount, n: ids.length, valid: amount >= draw };
+  });
+  const usable = choices.filter((t) => t.valid);
+  const minBefore = Math.min(...usable.map((t) => t.amount));
+  const capacity = Math.max(minBefore, final);
+  const names = usable.filter((t) => t.amount <= capacity).map((t) => t.name);
+  return { choices, capacity, names, final, minBefore };
+}
+it.each(draw.cases)(
+  "all possible bottle groups and both high water marks (%#)",
+  (item) => {
+    const [a, b, c, d, amount] = readVolumes(item.content),
+      bottles = [a, b, c, d];
+    expect(item.parameters).toEqual({ bottles, draw: amount });
+    const { choices, capacity, names, final, minBefore } = bottleOptions(
+      bottles,
+      amount,
+    );
+    expect(minBefore).not.toBe(final);
+    expect(item.branch).toBe(
+      minBefore > final ? "before-draw" : "after-refill",
+    );
+    expect(readVolumes(item.answer)).toEqual([capacity]);
+    expect(item.answer.split(", ").slice(1).sort()).toEqual(names.sort());
+    expect(choices.some((x) => x.n === 2 && !x.valid)).toBe(true);
+    expect(choices.some((x) => x.n === 2 && x.amount > capacity)).toBe(true);
+    expect(choices.some((x) => x.n === 2 && x.valid)).toBe(true);
+    for (const x of choices.filter((t) => names.includes(t.name))) {
+      const left = x.amount - amount,
+        rest = bottles.reduce((a, b) => a + b) - x.amount;
+      expect(
+        item.steps.some(
+          (s) => s.includes(x.name) && s.includes(`$${left}+${rest}=${final}$`),
+        ),
+      ).toBe(true);
+    }
+    for (const i of [0, 1, 2, 3, 4]) {
+      expect(
+        span(1, 36).some((n) => {
+          const values = [...bottles, amount];
+          values[i] = 50 * n;
+          if (i < 4 && values[i] >= 1000) return false;
+          const trial = bottleOptions(values.slice(0, 4), values[4]);
+          return trial.names.length > 0 && trial.capacity !== capacity;
+        }),
+        `missing bottle or withdrawal ${i}`,
+      ).toBe(true);
+    }
+  },
+);
+
+it("re-solves edited measurements and refuses overflowing starts, impossible fills and swapped units", () => {
+  const task = pours.cases[0]!.content;
+  offBank(
+    pours,
+    task.replace("$450\\,", "$250\\,"),
+    "$(600, 500)$, $(950, 150)$",
+  );
+  expect(() => pours.solve(task.replace("$450\\,", "$900\\,"))).toThrow();
+  expect(() =>
+    pours.solve(
+      task
+        .replace("$950\\,", "$1\\,\\mathrm{L}\\ 950\\,")
+        .replace("가 통이 비었습니다", "다 통이 가득 찼습니다"),
+    ),
+  ).toThrow();
+  expect(() =>
+    pours.solve(task.replace("\\mathrm{mL}", "\\mathrm{L}")),
+  ).toThrow();
+  offBank(
+    draw,
+    draw.cases[0]!.content.replace("$950\\,", "$850\\,"),
+    "$1\\,\\mathrm{L}\\ 150\\,\\mathrm{mL}$, 가·다",
+  );
+  const low = draw.cases.find(
+    (c) =>
+      readVolumes(c.content)
+        .slice(0, 4)
+        .reduce((a, b) => a + b) < 1950,
+  )!;
+  expect(() =>
+    draw.solve(low.content.replace(/\\mathrm\{L\}\\ \d+/, "\\mathrm{L}\\ 950")),
+  ).toThrow();
+  expect(() => draw.solve(low.content.replace("한 번", "두 번"))).toThrow();
 });
