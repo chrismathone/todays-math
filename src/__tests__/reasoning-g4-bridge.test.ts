@@ -34,6 +34,14 @@ const terms: Record<string, string> = {
   "e4-2-4-7-c2": "직사각형의 성질",
   "e4-2-4-7-c3": "정사각형의 성질",
   "e4-1-6-2-c1": "반복 묶음",
+  "e4-1-2-6-c1": "사각형의 네 각의 크기의 합",
+  "e4-1-2-6-c2": "사각형 각의 합이 되는 까닭",
+  "e4-1-3-6-c1": "나머지",
+  "e4-1-3-6-c2": "나머지의 범위",
+  "e4-1-5-3-c1": "막대그래프로 비교하기",
+  "e4-1-5-3-c2": "그래프에서 차이 읽기",
+  "e4-2-2-2-c2": "이등변삼각형의 성질",
+  "e4-2-2-2-c3": "같은 두 각 구하기",
 };
 
 it("교재의 두 출처에 실린 같은 차시의 핵심 개념만 연결한다", () => {
@@ -450,6 +458,280 @@ it.each(patterns.cases)(
     ).toEqual(solve(n, top, bottom));
     expect(() =>
       patterns.solve(q.content.replace("오른쪽 끝부터", "왼쪽 끝부터")),
+    ).toThrow();
+  },
+);
+
+const angles = familyOf("angle-pairs");
+it.each(angles.cases)(
+  "사각형을 만드는 두 삼각형과 네 단서 각각의 반례 %#",
+  (q) => {
+    const { ab, bc, relation, value, clue } = q.parameters as {
+      ab: number;
+      bc: number;
+      relation: string;
+      value: number;
+      clue: string;
+    };
+    const answers: number[][] = [];
+    const missing = new Set<number>();
+    // A and D are tried directly. Integral angles suffice for these cases:
+    // their sum is fixed and the difference or the ratio divides it exactly.
+    if (relation === "차") expect((360 - bc - value) % 2).toBe(0);
+    else expect((360 - bc) % (value + 1)).toBe(0);
+    for (let a = 1; a < 180; a++)
+      for (let d = 1; d < 180; d++) {
+        const pair = 360 - a - d;
+        const relationOK =
+          relation === "차"
+            ? Math.abs(a - d) === value
+            : a === value * d || d === value * a;
+        if (pair !== bc && !relationOK) continue;
+        for (let b = 1; b < 180; b++) {
+          const c = pair - b;
+          if (c < 1 || c >= 180) continue;
+          const row = [a, b, c, d];
+          const target = clue.includes("ABC") ? b : c;
+          const property = clue.includes("직각")
+            ? row.includes(90)
+            : clue.includes("세 각")
+              ? row.filter((n) => (clue.includes("예각") ? n < 90 : n > 90))
+                  .length === 3
+              : clue.includes("보다")
+                ? clue.includes("크다")
+                  ? b > c
+                  : b < c
+                : clue.includes("예각")
+                  ? target < 90
+                  : target > 90;
+          const checks = [a + b === ab, b + c === bc, relationOK, property];
+          if (checks.every(Boolean)) answers.push(row);
+          if (checks.filter(Boolean).length === 3)
+            missing.add(checks.indexOf(false));
+        }
+      }
+    expect(answers).toEqual([digits(q.answer)]);
+    expect(missing).toEqual(new Set([0, 1, 2, 3]));
+    const [A, B, C, D] = answers[0];
+    const [u, v] = digits(q.steps.at(-2)!);
+    expect(Math.min(u, v, A - u, C - v)).toBeGreaterThan(0);
+    expect(u + v + B).toBe(180);
+    expect(A - u + C - v + D).toBe(180);
+    expect(q.steps.at(-2)).toContain("\\overline{\\mathrm{AC}}");
+    expect(() => angles.solve(q.content.replace("DAB", "DBA"))).toThrow();
+    expect(() =>
+      angles.solve(q.content.replace("\\mathrm", "\\mathit")),
+    ).toThrow();
+  },
+);
+
+const printFamily = familyOf("prints");
+it.each(printFamily.cases)(
+  "여덟 묶음까지의 모든 원본 수를 인화하고 한 단서씩 바꾼 주문도 검산한다 %#",
+  (q) => {
+    const {
+      bundle: d,
+      copies: t,
+      before: p,
+      after: z,
+      record,
+      amount,
+    } = q.parameters as {
+      bundle: number;
+      copies: number;
+      before: number;
+      after: number;
+      record: string;
+      amount: number;
+    };
+    const goal = record === "남음" ? amount : d - amount;
+    const result = new Set<number>(),
+      witnesses = new Set<string>();
+    for (let n = 1; n <= 8 * d; n++) {
+      const output = (n + p) * t + z;
+      const legal = n + p > 0 && output >= 0;
+      if (legal && output % d === goal) result.add(n % d);
+      if (digits(q.answer).includes(n % d)) continue;
+      if (legal) witnesses.add("amount");
+      for (let k = 1; k < d; k++) {
+        if (legal && (n + p) * k + z > 0 && ((n + p) * k + z) % d === goal)
+          witnesses.add("copies");
+        const chosen = n + Math.sign(p) * k;
+        if (chosen > 0 && (chosen * t + z) % d === goal)
+          witnesses.add("before");
+        if (n + p > 0 && ((n + p) * t + Math.sign(z) * k) % d === goal)
+          witnesses.add("after");
+      }
+    }
+    expect([...result].sort((a, b) => a - b)).toEqual(digits(q.answer));
+    expect(result.size).toBeGreaterThan(1);
+    expect(witnesses).toContain("amount");
+    expect(witnesses).toContain("copies");
+    if (p) expect(witnesses).toContain("before");
+    if (z) expect(witnesses).toContain("after");
+    expect(() =>
+      printFamily.solve(q.content.replace(`$${amount}$장이`, `$${d}$장이`)),
+    ).toThrow();
+    expect(() =>
+      printFamily.solve(
+        q.content.replace("처음 고른 사진을 $", "처음 고른 사진을 $9"),
+      ),
+    ).toThrow();
+  },
+);
+
+const market = familyOf("market");
+it.each(market.cases)(
+  "일요일 이름 여섯 배치의 합계 순위, 동점과 두 비교의 반례 %#",
+  (q) => {
+    const { sat, sun, gap, rule } = q.parameters as {
+      sat: number[];
+      sun: number[];
+      gap: number;
+      rule: string;
+    };
+    const ranks = (u: number, v: number, w: number) => {
+      const [low, mid, high] = [u, v, w].sort((a, b) => a - b);
+      const rank: Record<string, boolean> = {
+        "다의 막대는 가보다 길다": w > u,
+        "다의 막대는 나보다 짧다": w < v,
+        "다의 막대는 가보다 짧지 않다": w >= u,
+        "다의 막대는 나보다 길지 않다": w <= v,
+        "다의 막대만 가장 길다": high === w && mid < high,
+        "다의 막대만 가장 짧다": low === w && low < mid,
+        "다의 막대는 한 막대보다 길고 나머지 막대보다 짧다":
+          mid === w && low < mid && mid < high,
+        "다와 길이가 같은 막대가 있다": w === u || w === v,
+        "다보다 긴 막대는 없다": high === w,
+        "다보다 짧은 막대는 없다": low === w,
+        "다의 막대는 가와 나 중 긴 것보다 길지 않고 짧은 것보다 짧지 않다":
+          mid === w,
+        "다의 막대는 가와 나보다 모두 길거나 모두 짧다":
+          (w > v && w > u) || (w < u && w < v),
+      };
+      return rank[rule];
+    };
+    const good: number[][] = [];
+    const wrong = new Set<string>();
+    for (const x of sun) {
+      const others = sun.filter((v) => v !== x);
+      for (const rest of [others, [...others].reverse()]) {
+        const order = [x, ...rest];
+        const [a, b, c] = sat.map((n, i) => n + order[i]);
+        const sameGap = Math.abs(a - b) === gap;
+        const fits = ranks(a, b, c);
+        if (sameGap && fits) good.push(order);
+        if (sameGap && !fits) wrong.add("rank");
+        if (fits && !sameGap) wrong.add("gap");
+      }
+    }
+    expect(wrong).toEqual(new Set(["rank", "gap"]));
+    expect(good.flat()).toEqual(digits(q.answer));
+    const shifted = q.content.replace(
+      /일요일은 짧은 막대부터 [^,]+, [^,]+, [^,]+?개인데/,
+      (s) => s.replace(/\d+/g, (x) => String(+x + 1)),
+    );
+    expect(market.cases.some((c) => c.content === shifted)).toBe(false);
+    expect(digits(market.solve(shifted))).toEqual(
+      good.flat().map((n) => n + 1),
+    );
+    expect(() =>
+      market.solve(q.content.replace("짧은 막대부터", "긴 막대부터")),
+    ).toThrow();
+    expect(() =>
+      market.solve(q.content.replace(`$${gap}$개 차이`, "$99$개 차이")),
+    ).toThrow();
+  },
+);
+
+const fans = familyOf("fans");
+it.each(fans.cases)(
+  "각 조각에서 세 꼭짓점을 직접 골라 원을 채우고 다섯 조건의 필요성을 확인한다 %#",
+  (q) => {
+    const {
+      red,
+      blue,
+      redApex: a,
+      clue,
+      measure,
+      space,
+    } = q.parameters as {
+      red: number;
+      blue: number;
+      redApex: number;
+      clue: string;
+      measure: number;
+      space: string;
+    };
+    const possible = series(1, 89).filter((t) => {
+      const apex = 180 - t - t;
+      if (clue === "꼭지각") return apex === measure;
+      if (clue === "밑각") return t === measure;
+      return clue === "크다" ? apex - t === measure : t - apex === measure;
+    });
+    expect(possible).toHaveLength(1);
+    const b = 180 - 2 * possible[0];
+    const missing = (vertex: number) =>
+      space === "없음" ? 0 : space === "꼭지각" ? vertex : (180 - vertex) / 2;
+    const pieces = Array.from({ length: red + blue }, (_, i) => {
+      const x = i < red ? a : b;
+      return [x, (180 - x) / 2, (180 - x) / 2];
+    });
+    const pairs = new Set<string>();
+    let canLeaveSpace = false;
+    function put(i: number, total: number, r: number, s: number) {
+      if (i === pieces.length) {
+        if (total === 360 - missing(a)) pairs.add(`$(${r}, ${s})$`);
+        else if (total <= 360) canLeaveSpace = true;
+        return;
+      }
+      for (const [which, angle] of pieces[i].entries()) {
+        expectPositiveAngle(angle);
+        put(
+          i + 1,
+          total + angle,
+          r + Number(i < red && !which),
+          s + Number(i >= red && !which),
+        );
+      }
+    }
+    function expectPositiveAngle(n: number) {
+      if (n <= 0 || n >= 180) throw Error("실제로 만들 수 없는 각");
+    }
+    put(0, 0, 0, 0);
+    expect([...pairs].sort().join(", ")).toBe(q.answer);
+    expect(pairs.size).toBeGreaterThanOrEqual(2);
+    expect(canLeaveSpace).toBe(true);
+    // Vary each count and each angular measurement separately. Even when
+    // changing a difference keep the given larger/smaller direction.
+    function other(m: number, n: number, A: number, B: number) {
+      for (let r = 0; r <= m; r++)
+        for (let s = 0; s <= n; s++) {
+          const redSum = A * r + ((m - r) * (180 - A)) / 2,
+            blueSum = B * s + ((n - s) * (180 - B)) / 2;
+          if (
+            redSum + blueSum + missing(A) === 360 &&
+            !pairs.has(`$(${r}, ${s})$`)
+          )
+            return true;
+        }
+      return false;
+    }
+    const choices = series(1, 9);
+    expect(choices.some((n) => other(n, blue, a, b))).toBe(true);
+    expect(choices.some((n) => other(red, n, a, b))).toBe(true);
+    const angles = series(1, 89)
+      .map((n) => 2 * n)
+      .filter((n) => n !== 60);
+    expect(angles.some((n) => other(red, blue, n, b))).toBe(true);
+    expect(
+      angles.some((n) => n > 60 === b > 60 && other(red, blue, a, n)),
+    ).toBe(true);
+    expect(() =>
+      fans.solve(q.content.replace(`$${a}^\\circ$`, "$180^\\circ$")),
+    ).toThrow();
+    expect(() =>
+      fans.solve(q.content.replace("겹치지 않게", "겹치게")),
     ).toThrow();
   },
 );
