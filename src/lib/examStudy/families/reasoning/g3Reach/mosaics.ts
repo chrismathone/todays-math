@@ -42,7 +42,7 @@ function make([digits, gap]: Given): ReasoningCase {
   const min =
     low === 1
       ? "왼쪽 숫자가 서로 달라 차가 적어도 한 묶음은 된다."
-      : `왼쪽 차가 ${low - 1}묶음까지라면 묶음에서 ${times(10, low - 1)}개, 낱개까지 더해도 많아야 ${plus((low - 1) * 10, width)}개 차이이므로 ${gap}개에 못 미친다.`;
+      : `왼쪽 차가 ${low - 1}묶음까지라면 묶음에서 많아야 ${times(10, low - 1)}개, 낱개까지 더해도 많아야 ${plus((low - 1) * 10, width)}개 차이이므로 ${gap}개에 못 미친다.`;
   const max = `왼쪽 차가 ${high + 1}묶음부터는 묶음에서만 적어도 ${times(10, high + 1)}개 차이가 난다. 낱개로 가장 많이 줄여도 ${minus((high + 1) * 10, width)}개 차이이므로 ${gap}개를 넘는다.`;
   const candidates = (distance: number) => {
     const groups: number[][] = [];

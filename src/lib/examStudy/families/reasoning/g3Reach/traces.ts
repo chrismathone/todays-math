@@ -119,7 +119,7 @@ function make([origins, pair, edge, first, second]: Given): ReasoningCase {
       choices.push(...allowed);
       details.push(
         `${check}로 맞는다. 뒤쪽에서 오른쪽으로 뻗는 것은 ${minus(countAfter, remaining)}개이다.`,
-        `앞쪽 ${points(before)} 중 ${right}개, 뒤쪽 ${points(after)} 중 ${other}개를 골라 오른쪽으로 긋는다. ${localRight ? `가운데 두 점 중에서는 ${points(localRight)}에서 오른쪽으로 긋는다.` : "가운데 두 점에서는 모두 왼쪽으로 긋는다."} 따라서 오른쪽으로 긋는 시작점의 모임은 ${allowed.map(pointGroup).join(", ")}이다.`,
+        `앞쪽 ${points(before)} 중 ${right}개, 뒤쪽 ${points(after)} 중 ${other}개를 골라 오른쪽으로 긋는다. ${localRight ? `${a}와 ${b} 중에서는 ${points(localRight)}에서 오른쪽으로 긋는다.` : `${a}와 ${b}에서는 모두 왼쪽으로 긋는다.`} 따라서 오른쪽으로 긋는 시작점의 모임은 ${allowed.map(pointGroup).join(", ")}이다.`,
         `어느 모임이든 나머지 시작점에서 왼쪽으로 그으면 ${point("A")}에는 ${addition([left, localLeft, remaining])}개, ${a}에는 ${plus(pass, atA)}개, ${b}에는 ${plus(pass, atB)}개의 반직선이 놓여 세 기록이 모두 맞는다.`,
       );
     }
@@ -129,8 +129,8 @@ function make([origins, pair, edge, first, second]: Given): ReasoningCase {
     first === second
       ? "같으므로 두 반직선은 서로 마주 보거나 서로 멀어지는 쪽"
       : first < second
-        ? "한 개 늘므로 두 반직선은 모두 오른쪽"
-        : "한 개 줄므로 두 반직선은 모두 왼쪽";
+        ? "한 개 늘어나므로 두 반직선은 모두 오른쪽"
+        : "한 개 줄어드므로 두 반직선은 모두 왼쪽";
   return {
     parameters: { names, pair, edge, first, second },
     branch:
@@ -144,10 +144,10 @@ function make([origins, pair, edge, first, second]: Given): ReasoningCase {
     steps: [
       `시작점 ${origins.length}개는 모두 ${point("A")}보다 오른쪽에 있다. 따라서 왼쪽으로 뻗는 반직선만 ${point("A")}에 닿으므로 왼쪽으로 ${edge}개, 오른쪽으로 ${minus(origins.length, edge)}개를 그었다.`,
       `${a}와 ${b} 사이에는 다른 시작점이 없다. ${a}보다 앞쪽인 ${points(before)}에서 오른쪽으로 그으면 두 점을 모두 지나고, 왼쪽으로 그으면 두 점 중 어느 점도 지나지 않는다. ${b}보다 뒤쪽인 ${points(after)}에서는 왼쪽으로 그을 때만 두 점을 모두 지난다.`,
-      `따라서 두 점에서 센 개수의 차이를 정하는 것은 ${a}와 ${b}에서 시작한 두 반직선 때문이다. 둘 다 오른쪽으로 그으면 ${a}에는 자기 것 한 개, ${b}에는 두 개가 놓인다. 둘 다 왼쪽이면 ${a}에는 두 개, ${b}에는 한 개가 놓인다.`,
-      `서로 마주 보게 그으면 두 점에 각각 두 개씩, 서로 멀어지게 그으면 한 개씩 놓인다. 기록을 보면 ${a}에는 ${first}개, ${b}에는 ${second}개이다. 두 점에서 센 수가 ${result}으로 뻗는다.`,
+      `따라서 두 점에서 센 개수의 차이는 ${a}와 ${b}에서 시작한 두 반직선의 방향으로 정해진다. 둘 다 오른쪽으로 그으면 ${a}에는 자기 것 한 개, ${b}에는 두 개가 놓인다. 둘 다 왼쪽이면 ${a}에는 두 개, ${b}에는 한 개가 놓인다.`,
+      `서로 마주 보게 그으면 두 점에 각각 두 개씩, 서로 멀어지게 그으면 한 개씩 놓인다. 기록을 보면 ${a}에는 ${first}개, ${b}에는 ${second}개이다. ${a}에서 ${b}로 갈 때 개수가 ${result}으로 뻗는다.`,
       ...details,
-      `앞쪽의 ${countBefore}개를 어느 방향으로 그을지에 따라 뒤쪽 개수까지 정해지고 같은 쪽에서 고른 점은 어느 것이든 두 기록에 똑같이 반영된다. 따라서 답은 ${answer}이다.`,
+      `${a}와 ${b}에서의 방향과 앞쪽 ${countBefore}곳의 방향을 정하면 뒤쪽에서 오른쪽으로 그어야 하는 반직선의 개수도 정해진다. 뒤쪽의 어느 점을 고르든 오른쪽으로 긋는 수가 같으면 세 기록도 같다. 따라서 답은 ${answer}이다.`,
     ],
     methods: [
       mark(

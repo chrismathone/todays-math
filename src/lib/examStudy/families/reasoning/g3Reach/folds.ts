@@ -1,5 +1,6 @@
 import type { ReasoningCase } from "../types";
 import {
+  addition,
   divide,
   list,
   mark,
@@ -16,20 +17,20 @@ import {
 type Given = readonly [length: number, fold: number, cuts: number];
 const strips: readonly Given[] = [
   [12, 2, 2],
-  [15, 2, 2],
-  [24, 3, 2],
+  [30, 4, 2],
+  [36, 5, 2],
   [24, 9, 2],
-  [12, 5, 3],
-  [20, 2, 3],
-  [20, 6, 3],
+  [30, 15, 2],
   [24, 3, 3],
   [28, 3, 3],
-  [30, 9, 3],
-  [24, 6, 4],
+  [36, 4, 3],
+  [36, 15, 3],
   [30, 3, 4],
-  [35, 3, 4],
+  [48, 21, 4],
   [36, 9, 4],
-  [42, 15, 4],
+  [36, 18, 4],
+  [40, 3, 4],
+  [45, 3, 4],
   [45, 4, 4],
 ];
 
@@ -42,9 +43,15 @@ function make([length, fold, cuts]: Given): ReasoningCase {
   const viable: number[] = [];
   const trials = range(min, max).map((pieces) => {
     const width = Math.floor(length / pieces);
+    const required = (cells: number) =>
+      cells > 9
+        ? addition(range(1, pieces).map(() => cells))
+        : times(cells, pieces);
     if (length % pieces)
-      return `${pieces}조각이면 한 조각이 ${width}칸일 때 ${times(width, pieces)}칸으로 모자라고, ${width + 1}칸일 때 ${times(width + 1, pieces)}칸으로 너무 길다.`;
+      return `${pieces}조각이면 한 조각이 ${width}칸일 때 ${required(width)}칸으로 모자라고, ${width + 1}칸일 때 ${required(width + 1)}칸으로 너무 길다.`;
     viable.push(pieces);
+    if (width > 9)
+      return `${pieces}조각이면 ${width}칸씩 나눌 때 ${required(width)}칸으로 맞는다. 한 칸씩 줄이면 모자라고 한 칸씩 늘리면 넘친다.`;
     return `${pieces}조각이면 한 조각이 ${divide(length, pieces)}칸이다.`;
   });
   const plans = viable.map((pieces) => {
@@ -87,7 +94,7 @@ function make([length, fold, cuts]: Given): ReasoningCase {
       }
       if (!failed && distances.length !== cuts) {
         evidence.push(
-          `이렇게 서로 다른 ${distances.length}곳을 잘라야 하므로 ${cuts}곳만 자르는 조건과 맞지 않는다.`,
+          `이렇게 자를 자리는 ${distances.length}곳으로 정해져 ${cuts}곳을 자르는 조건과 맞지 않는다.`,
         );
         failed = true;
       }

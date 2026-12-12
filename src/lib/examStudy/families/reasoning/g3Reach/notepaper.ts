@@ -13,7 +13,7 @@ import {
 
 type Given = readonly [top: number, bottom: number, mixed: number];
 const sheets: readonly Given[] = [
-  [5, 3, 2],
+  [11, 7, 5],
   [6, 4, 3],
   [7, 5, 2],
   [9, 5, 3],

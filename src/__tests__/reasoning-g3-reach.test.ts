@@ -332,28 +332,35 @@ it.each(clips.cases)(
       loose = input[7];
     expect(q.parameters).toEqual({ held, packs, loose });
     const quota = input.reduce((x, y) => x + y) / 3;
-    const allocations = (inventory: number[], open = -1) => {
+    const allocations = (
+      inventory: number[],
+      open = -1,
+      bundles = packs,
+      singles = loose,
+    ) => {
+      const equal =
+        inventory.concat(bundles, singles).reduce((x, y) => x + y, 0) / 3;
       const found = new Set<string>();
       function place(i: number, remaining: number[]) {
-        if (i === packs.length) {
-          for (let x = 0; x <= loose; x++)
-            for (let y = 0; y <= loose - x; y++) {
-              const individual = [x, y, loose - x - y];
+        if (i === bundles.length) {
+          for (let x = 0; x <= singles; x++)
+            for (let y = 0; y <= singles - x; y++) {
+              const individual = [x, y, singles - x - y];
               if (individual.every((v, j) => v <= remaining[j]))
                 found.add(tuple(individual));
             }
         } else if (i === open) place(i + 1, remaining);
         else
           remaining.forEach((free, j) => {
-            if (free < packs[i]) return;
+            if (free < bundles[i]) return;
             const next = remaining.slice();
-            next[j] -= packs[i];
+            next[j] -= bundles[i];
             place(i + 1, next);
           });
       }
       place(
         0,
-        inventory.map((n) => quota - n),
+        inventory.map((n) => equal - n),
       );
       return [...found].sort();
     };
@@ -383,6 +390,31 @@ it.each(clips.cases)(
         pos++ === index ? String(+v + 1) : v,
       );
       expect(() => clips.solve(damaged)).toThrow();
+      const isPack = index >= 3 && index <= 6;
+      const testRows = span(
+        isPack ? 2 : index < 3 ? 0 : 1,
+        isPack ? 10 : 9,
+      ).map((x) => input.map((v, j) => (j === index ? x : v)));
+      const witness = testRows.find((row) => {
+        if (row[index] === input[index] || new Set(row.slice(3, 7)).size !== 4)
+          return false;
+        if (row.reduce((a, b) => a + b, 0) % 3) return false;
+        return (
+          allocations(row.slice(0, 3), -1, row.slice(3, 7), row[7]).length > 0
+        );
+      })!;
+      expect(witness).toBeDefined();
+      const count = witness.reduce((a, b) => a + b, 0) / 3;
+      expect(count).not.toBe(quota);
+      const examples = allocations(
+        witness.slice(0, 3),
+        -1,
+        witness.slice(3, 7),
+        witness[7],
+      );
+      expect(clips.solve(changeCounts(q.content, witness))).toBe(
+        `한 모둠에 $${count}$개, 낱개는 ${examples.join(", ")}`,
+      );
     }
   },
 );
@@ -431,6 +463,27 @@ it.each(notepaper.cases)(
     }
     expect(counter.has(0) && counter.has(1)).toBe(true);
     expect(counter.has(2) || counter.has(3)).toBe(true);
+    for (const i of [0, 1, 2]) {
+      const newPlans = span(1, 24)
+        .map((x) => [top, bottom, mixed].map((v, j) => (i === j ? x : v)))
+        .map(([t, b, d]) => {
+          const rows: string[] = [];
+          for (let u = 1; u <= t; u++)
+            for (let v = 1; v <= b; v++) {
+              if (
+                u + v === t - u + b - v &&
+                Math.abs(Math.min(u, b) - Math.min(v, t)) === d
+              )
+                rows.push(tuple([u, v]));
+            }
+          return { t, b, d, answer: rows.join(", ") };
+        });
+      const other = newPlans.find((p) => p.answer && p.answer !== q.answer)!;
+      expect(other).toBeDefined();
+      expect(
+        notepaper.solve(changeCounts(q.content, [other.t, other.b, other.d])),
+      ).toBe(other.answer);
+    }
     const reverse = q.content.replace(
       `윗줄은 $${top}$칸, 아랫줄은 $${bottom}$칸`,
       `윗줄은 $${bottom}$칸, 아랫줄은 $${top}$칸`,
@@ -489,12 +542,28 @@ it.each(folds.cases)(
       return possibilities;
     };
     expect(valid(length, fold, cuts)).toEqual([q.answer]);
-    // Another possible width would divide the original sheet perfectly;
-    // being forced to cut through every layer is a binding restriction.
+    // At least two arithmetically possible partitions. At least one
+    // requires checking the crease or a mark inside the doubled region.
     const countOptions = span(cuts + 1, 2 * cuts + 1).filter(
       (p) => !(length % p),
     );
     expect(countOptions.length).toBeGreaterThanOrEqual(2);
+    expect(countOptions.some((p) => length / p < 2 * fold)).toBe(true);
+    // Each single missing number has a concrete alternative partition,
+    // even if that witness lies outside the authoring range for this grade.
+    const different = (results: string[]) =>
+      results.length === 1 && results[0] !== q.answer;
+    expect(
+      span(fold * 2, 84).some((n) => different(valid(n, fold, cuts))),
+    ).toBe(true);
+    expect(
+      span(1, Math.floor(length / 2)).some((k) =>
+        different(valid(length, k, cuts)),
+      ),
+    ).toBe(true);
+    expect(span(1, 13).some((c) => different(valid(length, fold, c)))).toBe(
+      true,
+    );
     expect(valid(length, fold, cuts - 1)).not.toContain(q.answer);
     expect(valid(length + 1, fold, cuts)).not.toContain(q.answer);
     expect(valid(length, fold - 1, cuts)).not.toContain(q.answer);
@@ -1174,4 +1243,44 @@ it("agrees with exact pairing even with unequal totals, empty answer sets or a t
           }
         }
   }
+});
+
+it("varies the actual admissible choices rather than only scaling lengths, shares or cup counts", () => {
+  const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+  const primitive = (xs: number[]) => xs.map((x) => x / xs.reduce(gcd));
+  distinct(
+    rings.cases.map(({ content, answer }) => [
+      ...numbers(content).slice(0, 2),
+      ...numbers(answer).filter((_, i) => i % 2 === 0),
+    ]),
+  );
+  distinct(clips.cases.map(({ answer }) => answer.split("낱개는 ")[1]));
+  distinct(notepaper.cases.map(({ content }) => primitive(numbers(content))));
+  distinct(
+    folds.cases.map(({ content }) => {
+      const [n, k, c] = numbers(content);
+      return [...primitive([n, k]), c];
+    }),
+  );
+  distinct(
+    layers.cases.map(({ content }) => [
+      labels(content).length - 1,
+      ...numbers(content).sort((a, b) => a - b),
+    ]),
+  );
+  // If a common number of yellow pours is added on both sides of a
+  // 'smaller' problem, the admissible triples merely shift. The analogous
+  // redundant shift for 'larger' is in red.
+  distinct(
+    guarantee.cases.map(({ content }) => {
+      const [red, blue, yellow, pours] = numbers(content);
+      const smaller = content.includes("보다 작은");
+      return [
+        smaller,
+        smaller ? red : yellow,
+        blue,
+        pours - red - blue - yellow,
+      ];
+    }),
+  );
 });
