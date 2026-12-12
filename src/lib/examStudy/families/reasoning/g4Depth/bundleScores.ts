@@ -9,6 +9,7 @@ type Game = readonly [
   scoreB: number,
   headStart: number,
   goal: Goal,
+  onlyDifference?: boolean,
 ];
 const games: readonly Game[] = [
   [4, 3, 174, 261, 0, "gap"],
@@ -26,9 +27,9 @@ const games: readonly Game[] = [
   [6, 2, 109, 332, 0, "B"],
   [5, 4, 267, 184, 1191, "B"],
   [5, 7, 139, 236, -1112, "B"],
-  [6, 6, 253, 195, 326, "gap"],
-  [5, 4, 225, 130, 1270, "low"],
-  [4, 7, 135, 274, 1430, "high"],
+  [6, 6, 253, 195, 326, "gap", true],
+  [5, 4, 225, 130, 1270, "low", true],
+  [4, 7, 135, 274, 1430, "high", true],
 ];
 
 const goalText: Record<Goal, string> = {
@@ -46,6 +47,7 @@ function make([
   scoreB,
   headStart,
   goal,
+  onlyDifference = false,
 ]: Game): ReasoningCase {
   const bonusA = Math.max(0, headStart),
     bonusB = Math.max(0, -headStart);
@@ -105,7 +107,15 @@ function make([
       ? `두 경우 가운데 ${goal === "A" ? "가" : "나"} 모둠이 앞서는 것은 ${answer}뿐이고 그때 점수 차는 ${winners[0].diff}점이다.`
       : `두 경우의 ${meaning}는 차례로 ${x}점, ${y}점이다. ${x === y ? "두 경우가 똑같이 조건에 가장 잘 맞는다." : `이 중 더 ${goal === "low" ? "큰" : "작은"} 값은 ${optimum}점이다.`}`;
   return {
-    parameters: { packs, singles, scoreA, scoreB, headStart, goal },
+    parameters: {
+      packs,
+      singles,
+      scoreA,
+      scoreB,
+      headStart,
+      goal,
+      onlyDifference,
+    },
     branch:
       goal === "A" || goal === "B"
         ? "required-leader"
@@ -114,9 +124,14 @@ function make([
           : goal === "gap"
             ? "closest"
             : "compare-extremes",
-    content: `10장씩 묶은 표 ${packs}묶음과 낱장 ${singles}장을 가, 나 두 모둠에 남김없이 나눕니다. 묶음은 풀 수 없습니다. 표 한 장마다 가 모둠은 ${scoreA}점, 나 모둠은 ${scoreB}점을 얻습니다. ${headStart ? `처음에 ${headStart > 0 ? "가" : "나"} 모둠만 ${Math.abs(headStart)}점이 있습니다.` : "처음에는 두 모둠 모두 점수가 없습니다."} ${goalText[goal]} 하려면 몇 장씩 주어야 합니까? (가 모둠의 장수, 나 모둠의 장수)로 가능한 답을 모두 쓰고 까닭을 설명하세요.`,
+    content: `10장씩 묶은 표 ${packs}묶음과 낱장 ${singles}장을 가, 나 두 모둠에 남김없이 나눕니다. 묶음은 풀 수 없습니다. 표 한 장마다 가 모둠은 ${scoreA}점, 나 모둠은 ${scoreB}점을 얻습니다. ${onlyDifference ? `처음에는 가 모둠의 점수가 나 모둠보다 ${headStart}점 높다는 것만 압니다.` : headStart ? `처음에 ${headStart > 0 ? "가" : "나"} 모둠만 ${Math.abs(headStart)}점이 있습니다.` : "처음에는 두 모둠 모두 점수가 없습니다."} ${goalText[goal]} 하려면 몇 장씩 주어야 합니까? (가 모둠의 장수, 나 모둠의 장수)로 가능한 답을 모두 쓰고 까닭을 설명하세요.`,
     answer,
     steps: [
+      ...(onlyDifference
+        ? [
+            `두 모둠이 처음부터 공통으로 가진 점수를 똑같이 빼도 두 점수의 차는 그대로이다. 낮은 쪽과 높은 쪽의 점수도 매번 똑같이 줄어 배분끼리 비교한 결과는 같다. 따라서 나 모둠은 0점, 가 모둠은 ${headStart}점으로 놓아도 된다.`,
+          ]
+        : []),
       `가 모둠이 표를 더 받으면 가 모둠의 점수는 올라가고 나 모둠의 점수는 내려간다. 따라서 어느 쪽이 앞서는지가 바뀌기 바로 전과 후를 찾는다.`,
       `먼저 가 모둠이 낱장을 모두 받고 나 모둠이 묶음을 모두 받으면 가 모둠은 ${times(scoreA, singles)}${bonusA ? `에 처음 점수를 더해 $${scoreA * singles}+${bonusA}=${startA}$` : ""}점이다. 나 모둠은 ${times(scoreB, packs * 10)}${bonusB ? `에 처음 점수를 더해 $${scoreB * packs * 10}+${bonusB}=${startB}$` : ""}점으로 $${startB}-${startA}=${initialGap}$점 앞선다.`,
       `나 모둠의 한 묶음을 가 모둠으로 옮길 때 가 모둠은 ${times(scoreA, 10)}점 늘고 나 모둠은 ${times(scoreB, 10)}점 줄어든다. 그러므로 나 모둠이 앞선 점수는 한 묶음마다 $${scoreA * 10}+${scoreB * 10}=${step}$점씩 줄어든다.`,
@@ -124,7 +139,7 @@ function make([
       `그때 가 모둠은 $${10 * t}+${singles}=${left}$장, 나 모둠은 $${packs}-${t}=${packs - t}$묶음으로 ${total - left}장이다. 가 모둠이 이보다 많이 받으려면 적어도 ${t + 1}묶음인 ${right}장을 받아야 한다. 이때 나 모둠에는 ${packs - t - 1}묶음과 낱장 ${singles}장, 곧 $${total - right - singles}+${singles}=${total - right}$장이 남는다.`,
       before.check,
       after.check,
-      `가 모둠이 ${left}장보다 적게 받으면 더 낮은 가 모둠의 점수는 더 내려가고 더 높은 나 모둠의 점수는 더 올라간다. ${right}장보다 많이 받으면 반대로 더 높은 가 모둠의 점수는 더 올라가고 더 낮은 나 모둠의 점수는 더 내려간다. 어느 쪽도 점수 차는 더 벌어진다.`,
+      `가 모둠이 ${left}장보다 적게 받으면 더 낮은 가 모둠의 점수는 더 내려가고 더 높은 나 모둠의 점수는 더 올라간다. ${right}장보다 많이 받으면 반대로 더 높은 가 모둠의 점수는 더 올라가고 더 낮은 나 모둠의 점수는 더 내려간다. 두 경우 모두 점수 차가 더 벌어진다.`,
       compare,
       `두 경우 모두 표 ${packs}묶음과 낱장 ${singles}장을 다 쓰고 중간 장수는 만들 수 없다. 따라서 답은 ${answer}이다.`,
     ],
@@ -168,11 +183,12 @@ export const bundleScores: ReasoningFamily = {
     "묶음과 낱장이 두 부분 곱에 따로 기여한다. 묶음 사이에 만들 수 없는 장수가 있으므로 앞서는 쪽이 바뀌는 양쪽 끝을 찾아 주어진 기준으로 비교한다.",
   cases: games.map(make),
   solve(content, figure) {
-    const [packs, singles, rateA, rateB, leader, given, condition] = read(
-      content,
-      figure,
-      /^\$10\$장씩 묶은 표 \$([1-9])\$묶음과 낱장 \$([1-9])\$장을 가, 나 두 모둠에 남김없이 나눕니다\. 묶음은 풀 수 없습니다\. 표 한 장마다 가 모둠은 \$([1-9]\d\d)\$점, 나 모둠은 \$([1-9]\d\d)\$점을 얻습니다\. (?:처음에 (가|나) 모둠만 \$([1-9]\d{0,3})\$점이 있습니다|처음에는 두 모둠 모두 점수가 없습니다)\. (두 모둠의 점수 차를 가장 작게|두 모둠 중 낮은 점수를 가장 높게|두 모둠 중 높은 점수를 가장 낮게|가 모둠이 앞서면서 점수 차를 가장 작게|나 모둠이 앞서면서 점수 차를 가장 작게) 하려면 몇 장씩 주어야 합니까\? \(가 모둠의 장수, 나 모둠의 장수\)로 가능한 답을 모두 쓰고 까닭을 설명하세요\.$/,
-    );
+    const [packs, singles, rateA, rateB, leader, given, difference, condition] =
+      read(
+        content,
+        figure,
+        /^\$10\$장씩 묶은 표 \$([1-9])\$묶음과 낱장 \$([1-9])\$장을 가, 나 두 모둠에 남김없이 나눕니다\. 묶음은 풀 수 없습니다\. 표 한 장마다 가 모둠은 \$([1-9]\d\d)\$점, 나 모둠은 \$([1-9]\d\d)\$점을 얻습니다\. (?:처음에 (가|나) 모둠만 \$([1-9]\d{0,3})\$점이 있습니다|처음에는 가 모둠의 점수가 나 모둠보다 \$([1-9]\d{0,3})\$점 높다는 것만 압니다|처음에는 두 모둠 모두 점수가 없습니다)\. (두 모둠의 점수 차를 가장 작게|두 모둠 중 낮은 점수를 가장 높게|두 모둠 중 높은 점수를 가장 낮게|가 모둠이 앞서면서 점수 차를 가장 작게|나 모둠이 앞서면서 점수 차를 가장 작게) 하려면 몇 장씩 주어야 합니까\? \(가 모둠의 장수, 나 모둠의 장수\)로 가능한 답을 모두 쓰고 까닭을 설명하세요\.$/,
+      );
     // Score every legal physical allocation. Do not assume an optimum at a
     // bundle boundary, or a unique winner, even for newly supplied givens.
     let record = Infinity;
@@ -182,7 +198,8 @@ export const bundleScores: ReasoningFamily = {
         const a = 10 * groups + loose,
           b = 10 * (Number(packs) - groups) + Number(singles) - loose;
         const pointsA =
-          Number(rateA) * a + (leader === "가" ? Number(given) : 0);
+          Number(rateA) * a +
+          (leader === "가" ? Number(given) : Number(difference ?? 0));
         const pointsB =
           Number(rateB) * b + (leader === "나" ? Number(given) : 0);
         if (

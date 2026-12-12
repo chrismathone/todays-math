@@ -137,7 +137,7 @@ function make([
     ],
     methods: [
       {
-        full: `${first.m}을 포함한 모든 두 자리 수에서 바로 아래와 위의 몇십을 살피고 쓸 수 없는 방법을 제외한다.`,
+        full: `${first.m}을 포함한 모든 두 자리 수에서 바로 아래와 위의 몇십을 살피고 쓸 수 없는 방법을 가려낸다.`,
         partial: `${first.m}을 ${10 * first.left}${first.sub ? "에서" : "에"} ${first.right}을 ${first.sub ? "빼서" : "더해서"} 만들 수 있음을 보인다.`,
         alternative: `${base}의 10배부터 90배까지 10배씩 늘려 각 곱과의 차가 적을 수 있는 한 줄과 같은지 살핀다.`,
         error: `${first.m}을 만들 때 ${first.left}배 대신 ${10 * first.left}배인 줄을 따로 적어야 한다고 본다.`,
@@ -145,7 +145,7 @@ function make([
       {
         full: `허용된 ${alternatives.length}가지에서 중복되는 줄은 한 번씩만 세어 최소 ${min}줄과 해당하는 모든 모임을 찾는다.`,
         partial: `${numbers(winners[0].digits)}배로 만들지만 줄을 더 줄일 수 없는 이유를 설명하지 못한다.`,
-        alternative: `아홉 가지 줄 중 ${min}개 이하를 고르는 경우마다 만들 수 있는 곱을 조사하고 ${numbers(factors)}을 각각 곱한 값이 모두 나오는지 살핀다.`,
+        alternative: `쓸 수 있는 줄을 한 줄부터 ${min}줄까지 골라 경우마다 만들 수 있는 곱을 조사하고 ${numbers(factors)}을 각각 곱한 값이 모두 나오는지 살핀다.`,
         error: `${numbers(waste.digits)}배로도 만들 수 있으므로 ${waste.digits.length}줄이 최소라고 판단한다.`,
       },
       {
