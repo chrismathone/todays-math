@@ -22,7 +22,13 @@ const terms: Record<string, string> = {
   "e4-1-5-2-c2": "칸 수로 수량 되짚기",
   "e4-1-5-3-c1": "막대그래프로 비교하기",
   "e4-1-5-3-c2": "그래프에서 차이 읽기",
+  "e4-2-1-3-c1": "대분수의 두 부분",
+  "e4-2-1-3-c2": "대분수 덧셈의 올림",
   "e4-2-1-4-c2": "대분수 뺄셈의 내림",
+  "e4-1-1-6-c1": "뛰어 세는 간격",
+  "e4-1-1-6-c2": "뛰어 세기와 자리 바뀜",
+  "e4-2-3-2-c1": "소수 비교의 시작",
+  "e4-2-3-2-c2": "소수 끝의 $0$",
   "e4-2-5-2-c1": "물결선",
   "e4-2-5-2-c2": "변화량 비교하기",
 };
@@ -94,6 +100,14 @@ function checkPrint(text: string) {
       throwOnError: true,
       trust: false,
     });
+    if (/^\d+(?:\.\d+)?(?:[=<>]\d+(?:\.\d+)?)+$/.test(math)) {
+      const sides = math.split(/([=<>])/);
+      for (let j = 1; j < sides.length; j += 2) {
+        expect(Math.sign(+sides[j - 1] - +sides[j + 1]), math).toBe(
+          sides[j] === "=" ? 0 : sides[j] === "<" ? -1 : 1,
+        );
+      }
+    }
     const simple = /^(\d+)([+-]|\\times|\\div)(\d+)=(\d+)$/.exec(math);
     if (simple) {
       const [, a, op, b, c] = simple;
@@ -110,15 +124,24 @@ function checkPrint(text: string) {
   }
 }
 
+const structure = (content: string) =>
+  content
+    .replace(/\d+(?:\.\d+)?/g, "#")
+    .replace(/\$(?:을|를|이|가|은|는|과|와|으로|로)(?![가-힣])/g, "$");
+
+it("초4 전체를 섞어도 수치와 조사만 다른 같은 발문이 없다", () => {
+  expect(g4MediumFamilies.length).toBeGreaterThanOrEqual(11);
+  const all = g4MediumFamilies.flatMap((f) =>
+    f.cases.map((q) => structure(q.content)),
+  );
+  expect(new Set(all).size).toBe(all.length);
+});
+
 for (const family of g4MediumFamilies) {
   describe(family.id, () => {
     const { cases } = family;
     it("숫자와 조사 차이를 지워도 서로 다른 조건이 열두 가지 이상이고 갈래와 정답이 골고루 나온다", () => {
-      const forms = cases.map((q) =>
-        q.content
-          .replace(/\d+(?:\.\d+)?/g, "#")
-          .replace(/\$(?:을|를|이|가|은|는|과|와|으로|로)(?![가-힣])/g, "$"),
-      );
+      const forms = cases.map((q) => structure(q.content));
       expect(new Set(forms).size).toBeGreaterThanOrEqual(12);
       expect(
         new Set(cases.map((q) => stableStringify(q.parameters))).size,
@@ -612,5 +635,217 @@ it.each(route.cases)(
     expect(() =>
       route.solve(q.content.replace(`}{${den}}`, "}{13}")),
     ).toThrow();
+  },
+);
+
+const display = byId("decimal-order");
+function scoreRows(text: string) {
+  const rows = [...text.matchAll(/[가나다라](?:, [가나다라]){3}/g)].map((m) =>
+    m[0].split(", "),
+  );
+  const points = [...text.matchAll(/\$(\d\.\d{1,3})\$점/g)].map((m) =>
+    Math.round(Number(m[1]) * 1000),
+  );
+  const sign = text.includes("낮은 모둠") ? 1 : -1;
+  const rank = (c: string) => points["가나다라".indexOf(c)] * sign;
+  return { initial: rows[1], tie: rows[2], rank };
+}
+it("점수와 이름을 모두 세 등급으로 바꿔도 서로 다른 순서가 남는다", () => {
+  const patterns = display.cases.map((q) => {
+    const { initial, rank } = scoreRows(q.content);
+    const ranks = [...new Set(initial.map(rank))].sort((a, b) => a - b);
+    expect(ranks).toHaveLength(3);
+    return initial.map((c) => ranks.indexOf(rank(c))).join("");
+  });
+  expect(new Set(patterns).size).toBe(patterns.length);
+});
+it.each(display.cases)(
+  "동점 규칙과 이웃 조건을 각각 지우면 필요한 교환 횟수가 줄고 해설의 교환은 모두 가능하다 %#",
+  (q) => {
+    const { initial, tie, rank } = scoreRows(q.content);
+    const correct = initial
+      .slice()
+      .sort((a, b) => rank(a) - rank(b) || tie.indexOf(a) - tie.indexOf(b));
+    const minimum = numbers(q.answer)[0];
+    expect(q.answer.startsWith(correct.join(", "))).toBe(true);
+    const strict = initial.flatMap((v, i) =>
+      initial.slice(i + 1).filter((w) => rank(v) > rank(w)),
+    );
+    expect(strict.length + 1).toBe(minimum);
+    const movable = initial.slice();
+    let unrestricted = 0;
+    for (const [i, c] of correct.entries()) {
+      const index = movable.indexOf(c);
+      if (i === index) continue;
+      [movable[i], movable[index]] = [movable[index], movable[i]];
+      unrestricted++;
+    }
+    expect(movable).toEqual(correct);
+    expect(unrestricted).toBeLessThan(minimum);
+    const steps = q.steps.filter((s) => s.includes("의 자리를 바꾸면"));
+    const current = initial.slice();
+    for (const step of steps) {
+      const [, a, b, next] =
+        /^([가나다라])와 ([가나다라])의 자리를 바꾸면 ([가나다라, ]+) 순서가 된다\.$/.exec(
+          step,
+        )!;
+      const i = current.indexOf(a);
+      expect(current[i + 1]).toBe(b);
+      current.splice(i, 2, b, a);
+      expect(current.join(", ")).toBe(next);
+    }
+    expect(steps).toHaveLength(minimum);
+    expect(current).toEqual(correct);
+    const changed = q.content.replace(
+      `동점이면 ${tie.join(", ")}`,
+      `동점이면 ${tie.slice().reverse().join(", ")}`,
+    );
+    expect(numbers(display.solve(changed))).toEqual([minimum - 1]);
+  },
+);
+
+const jumping = byId("place-jumps");
+it.each(jumping.cases)(
+  "뛰는 횟수와 끝 수 및 특정 차례를 하나씩 빼면 경계에 처음 이르는 때가 달라진다 %#",
+  (q) => {
+    const [start, small, large, n, end, fixed] = numbers(q.content);
+    const up = q.content.includes("더하며");
+    const unit = q.content.includes("십만의 자리") ? 100000 : 10000;
+    const boundary = unit * (Math.floor(start / unit) + Number(up));
+    const hit = (v: number) => (up ? v >= boundary : v < boundary);
+    const anyCount: number[] = [],
+      anyEnd: number[] = [],
+      anySlot: number[] = [],
+      valid: number[] = [];
+    const landing = new Set<boolean>();
+    for (const length of through(10)) {
+      const slot = q.content.includes("첫 번째에는")
+        ? 1
+        : q.content.includes("두 번째에는")
+          ? 2
+          : length;
+      function trace(values: number[], smallCount: number, obeys: boolean) {
+        const last = values.at(-1) ?? start;
+        const step = values.length + 1;
+        if (step <= length) {
+          for (const move of [small, large]) {
+            trace(
+              [...values, up ? last + move : last - move],
+              smallCount + Number(move === small),
+              obeys && (slot !== step || move === fixed),
+            );
+          }
+          return;
+        }
+        const change = values.findIndex(hit) + 1;
+        if (!change) return;
+        if (last === end && obeys) anyCount.push(change);
+        if (length !== n) return;
+        if (obeys) anyEnd.push(change);
+        if (last !== end) return;
+        anySlot.push(change);
+        if (!obeys) return;
+        valid.push(change);
+        landing.add(values[change - 1] === (up ? boundary : boundary - 1000));
+        expect(numbers(q.answer).slice(0, 2)).toEqual([
+          smallCount,
+          n - smallCount,
+        ]);
+      }
+      trace([], 0, true);
+    }
+    const limits = (ns: number[]) => [Math.min(...ns), Math.max(...ns)];
+    expect(limits(valid)).toEqual(numbers(q.answer).slice(2));
+    for (const extra of [anyCount, anyEnd, anySlot])
+      expect(limits(extra)).not.toEqual(limits(valid));
+    expect(landing.size).toBe(2);
+    const lines = q.steps.filter((s) => s.includes("천 단위로"));
+    expect(lines).toHaveLength(2);
+    for (const [i, line] of lines.entries()) {
+      const path = [...line.matchAll(/\$(\d+)([+-])(\d+)=(\d+)\$/g)];
+      const slot = q.content.includes("첫 번째에는")
+        ? 1
+        : q.content.includes("두 번째에는")
+          ? 2
+          : n;
+      expect(path).toHaveLength(n);
+      expect(+path[slot - 1][3] * 1000).toBe(fixed);
+      expect(+path.at(-1)![4] * 1000).toBe(end);
+      expect(path.findIndex((m) => hit(+m[4] * 1000)) + 1).toBe(
+        limits(valid)[i],
+      );
+    }
+  },
+);
+
+const bottles = byId("juice-bottles");
+it.each(bottles.cases)(
+  "두 모둠의 전체 양을 되짚어 올림과 차의 경계, 순서를 각각 확인한다 %#",
+  (q) => {
+    const [liter, a, b, unit, d, whole, r, totalD, gap, gapD] = numbers(
+      q.content,
+    );
+    expect([liter, unit, totalD, gapD]).toEqual([1, 1, d, d]);
+    expect(whole).toBe(a + b + 1);
+    const even = q.content.includes("짝수");
+    const bigger = q.content.includes("주스가 더 많다");
+    const [, condition] = /L보다 (작다|크다|작거나 같다|크거나 같다)\./.exec(
+      q.content,
+    )!;
+    const changed: Record<string, string> = {
+      크다: "크거나 같다",
+      작다: "작거나 같다",
+      "작거나 같다": "작다",
+      "크거나 같다": "크다",
+    };
+    // Fix the total first. Choosing the entire amount for 가 determines 나.
+    function possible(fullA: number, fullB: number, omit?: "차" | "순서") {
+      const pairs: number[][] = [];
+      for (const left of through(whole * d + r)) {
+        const right = whole * d + r - left;
+        const x = left - fullA * d,
+          y = right - fullB * d;
+        if (x <= 0 || x >= d || y <= 0 || y >= d) continue;
+        if (omit !== "순서" && ((even && x % 2 === 1) || (bigger && x <= y)))
+          continue;
+        const difference = Math.max(x, y) - Math.min(x, y);
+        if (
+          omit !== "차" &&
+          (difference === gap
+            ? !condition.includes("같다")
+            : difference < gap
+              ? condition.startsWith("크")
+              : condition.startsWith("작"))
+        )
+          continue;
+        pairs.push([left, right]);
+      }
+      return pairs;
+    }
+    const pairs = possible(a, b);
+    const printed = [
+      ...q.answer.matchAll(
+        /\$\((\d+)\\frac\{(\d+)\}\{(\d+)\}, (\d+)\\frac\{(\d+)\}\{(\d+)\}\)\$/g,
+      ),
+    ].map((m) => {
+      const [, wa, i, da, wb, j, db] = m.map(Number);
+      expect([wa, da, wb, db]).toEqual([a, d, b, d]);
+      return [wa * d + i, wb * d + j];
+    });
+    expect(printed).toEqual(pairs);
+    expect(pairs.length).toBeGreaterThanOrEqual(2);
+    expect(possible(a, b, "차").length).toBeGreaterThan(pairs.length);
+    if (even || bigger)
+      expect(possible(a, b, "순서").length).toBeGreaterThan(pairs.length);
+    // Either specified full-bottle count could otherwise be one higher.
+    expect(possible(a + 1, b).length).toBeGreaterThan(0);
+    expect(possible(a, b + 1).length).toBeGreaterThan(0);
+    expect(
+      bottles.solve(q.content.replace(condition, changed[condition])),
+    ).not.toBe(q.answer);
+    expect(() =>
+      bottles.solve(q.content.replace(`{${d}}`, `{${d + 1}}`)),
+    ).toThrow();
+    fractionFacts(q.steps.join("\n"), d);
   },
 );
