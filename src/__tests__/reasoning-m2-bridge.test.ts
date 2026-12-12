@@ -23,6 +23,7 @@ import { stableStringify } from "@/lib/examStudy/identity";
 import { evaluatePrintedExpression } from "@/lib/examStudy/legacyVerification";
 
 const terms: Record<string, string> = {
+  "m2-09-03-c2": "사건 $A$가 일어날 확률",
   "m2-09-01-c5": "두 사건 $A$, $B$가 동시에 일어나는 경우의 수",
   "m2-09-01-c7": "겹치는 경우가 있을 때",
   "m2-04-07-c5": "움직이는 점과 도형의 넓이",
@@ -138,6 +139,34 @@ describe("중2 교재의 반대 난도 보강", () => {
         shapes.add(signature);
       }
     }
+  });
+
+  it("각 분야에서 필요한 반대 난도의 유형 수를 확보한다", () => {
+    const count = (difficulty: "심화중" | "심화상", ...ids: string[]) =>
+      m2BridgeFamilies.filter(
+        (f) =>
+          f.difficulty === difficulty &&
+          ids.every((id) => m2BridgeAnchors[f.id].includes(id)),
+      ).length;
+    expect(count("심화중")).toBeGreaterThanOrEqual(6);
+    expect(count("심화상")).toBeGreaterThanOrEqual(8);
+    expect(
+      count("심화중", "m2-04-06-c2", "m2-04-06-c6"),
+    ).toBeGreaterThanOrEqual(2);
+    expect(count("심화중", "m2-01-03-c2")).toBeGreaterThanOrEqual(2);
+    expect(
+      count("심화중", "m2-03-04-c1", "m2-03-04-c4"),
+    ).toBeGreaterThanOrEqual(1);
+    expect(
+      count("심화중", "m2-03-04-c2", "m2-03-04-c5"),
+    ).toBeGreaterThanOrEqual(1);
+    expect(count("심화상", "m2-04-07-c3")).toBeGreaterThanOrEqual(2);
+    expect(count("심화상", "m2-04-07-c1")).toBeGreaterThanOrEqual(1);
+    expect(count("심화상", "m2-04-07-c5")).toBeGreaterThanOrEqual(1);
+    expect(
+      count("심화상", "m2-09-01-c5", "m2-09-01-c7"),
+    ).toBeGreaterThanOrEqual(2);
+    expect(count("심화상", "m2-09-03-c2")).toBeGreaterThanOrEqual(2);
   });
 
   for (const f of m2BridgeFamilies) {
@@ -1151,5 +1180,208 @@ describe("겹치는 기록의 두 가지 처리", () => {
     expect(f.solve(page.replace("$(2,2)$", "$(3,2)$"))).toBe("$43$가지");
     expect(() => f.solve(page.replace("$(2,2)$", "$(6,2)$"))).toThrow();
     expect(() => f.solve(page.replace("$(1,2)$", "$(1,1)$"))).toThrow();
+  });
+});
+
+describe("막대의 절단 위치와 세 길이의 차이", () => {
+  it("모든 양 끝 조각의 길이를 정해 다시 센다. 삼각형, 길이, 위치 조건을 각각 빼면 실제 반례가 생긴다", () => {
+    const f = get("cut-rod");
+    for (const { content, parameters, answer, steps } of f.cases) {
+      const [n, unit, d] = values(content);
+      expect(unit).toBe(1);
+      const place = content.includes("짧지 않을")
+        ? "가운데 최장"
+        : content.includes("길지 않을")
+          ? "가운데 최단"
+          : "양끝 다름";
+      const rule = content.includes("차가")
+        ? "차"
+        : content.includes("가장 짧은")
+          ? "최단"
+          : content.includes("가장 긴")
+            ? "최장"
+            : "포함";
+      expect(parameters).toEqual({ n, place, rule, d });
+      let all = 0,
+        count = 0,
+        boundary = 0,
+        straight = 0;
+      const without = [0, 0, 0];
+      const weights = new Map<string, number>();
+      const printed = steps.join(" ");
+      for (let x = 1; x < n; x++)
+        for (let z = 1; x + z < n; z++) {
+          const y = n - x - z;
+          const t = [x, y, z].sort((a, b) => a - b);
+          const [a, , c] = t;
+          const triangle = 2 * c < n;
+          const measure =
+            rule === "최장"
+              ? c
+              : rule === "최단"
+                ? a
+                : rule === "차"
+                  ? c - a
+                  : d;
+          const length = rule === "포함" ? t.includes(d) : measure >= d;
+          const order =
+            place === "양끝 다름"
+              ? x !== z
+              : y === (place === "가운데 최장" ? c : a);
+          all++;
+          if (length && order) {
+            without[0]++;
+            if (2 * c === n) straight++;
+          }
+          if (triangle && order) without[1]++;
+          if (triangle && length) without[2]++;
+          if (!triangle) continue;
+          const key = `$(${t})$`;
+          expect(printed).toContain(key);
+          if (!length || !order) continue;
+          if (measure === d) boundary++;
+          count++;
+          weights.set(key, (weights.get(key) ?? 0) + 1);
+        }
+      const [p, q] = values(answer);
+      expect(reduced(p, q)).toBe(true);
+      expect(p * all).toBe(count * q);
+      expect(straight).toBeGreaterThan(0);
+      expect(boundary).toBeGreaterThan(0);
+      for (const more of without) expect(more).toBeGreaterThan(count);
+      expect(new Set(weights.values())).toEqual(
+        new Set(place === "양끝 다름" ? [2, 6] : [1, 2]),
+      );
+      for (const [key, ways] of weights) {
+        const evidence = printed.slice(printed.lastIndexOf(key + "에서 "));
+        expect(evidence.split("가지")[0]).toContain(`${ways}$`);
+      }
+    }
+  });
+  it("목록 밖의 길이 조건을 다시 풀고 잘못된 단위와 불균등 추첨 및 상충하는 문장을 거부한다", () => {
+    const f = get("cut-rod"),
+      page = f.cases[0].content;
+    expect(f.solve(page.replace("$6\\,", "$5\\,"))).toBe("$\\frac{7}{78}$");
+    expect(() => f.solve(page.replace("cm", "mm"))).toThrow();
+    expect(() =>
+      f.solve(page.replace("확률은 같다", "확률은 모두 다르다")),
+    ).toThrow();
+    expect(() =>
+      f.solve(page.replace("이상이며", "인 조각이 적어도 하나 있으며")),
+    ).toThrow();
+    expect(() => f.solve(page.replace("$14\\,", "$02\\,"))).toThrow();
+  });
+});
+
+describe("두 확률로 주사위의 세 수 찾기", () => {
+  it("서로 다른 세 수의 모든 순서를 검사한다. 어느 한 확률만 쓰거나 순서를 빼면 답이 더 생긴다", () => {
+    const f = get("hidden-faces");
+    for (const { parameters, content, steps, answer } of f.cases) {
+      const [, n] = values(content);
+      const faces = content.match(/\$([abc](?:,[abc]){5})\$/)![1];
+      const relation = content.match(/\$(x[^$]+y)\$/)![1];
+      const [p, q] = [...content.matchAll(/\\frac\{(\d+)\}\{(\d+)\}/g)].map(
+        (m) => m.slice(1).map(Number),
+      );
+      const rule = content.includes("곱이")
+        ? "곱"
+        : content.includes("차가")
+          ? "차"
+          : content.includes("합이")
+            ? "소수"
+            : "배수";
+      const given = content.match(/(?:곱이|차가) \$(\d+)\$/);
+      const d = Number(given?.[1]);
+      expect(parameters).toEqual({
+        n,
+        faces,
+        relation,
+        p,
+        rule,
+        q,
+        ...(given ? { d } : {}),
+      });
+      const wheel = Array.from({ length: n }, (_, i) => i + 1);
+      const times = ["a", "b", "c"].map(
+        (symbol) => faces.split(symbol).length - 1,
+      );
+      const limits = wheel.map((num) => {
+        const one =
+          relation === "x>y"
+            ? num - 1
+            : relation === "x<y"
+              ? n - num
+              : relation.includes("ge")
+                ? num
+                : n - num + 1;
+        let two = 0;
+        for (const y of wheel) {
+          if (rule === "배수" && Math.max(num, y) % Math.min(num, y) === 0)
+            two++;
+          if (rule === "소수" && [2, 3, 5, 7, 11, 13, 17].includes(num + y))
+            two++;
+          if (rule === "차" && Math.max(num, y) - Math.min(num, y) === d) two++;
+          if (rule === "곱" && Number.isInteger((num * y) / d)) two++;
+        }
+        return [one, two];
+      });
+      const first: string[] = [],
+        both: string[] = [];
+      let second = 0,
+        shuffled = 0;
+      const proof = steps.join(" ");
+      for (const a of wheel)
+        for (const b of wheel)
+          for (const c of wheel) {
+            if (new Set([a, b, c]).size !== 3) continue;
+            const t = [a, b, c];
+            const [u, v] = [0, 1].map((i) =>
+              t.reduce((s, x, j) => s + times[j] * limits[x - 1][i], 0),
+            );
+            const meetsFirst = u * p[1] === n * 6 * p[0];
+            const meetsSecond = v * q[1] === n * 6 * q[0];
+            if (!(a < b && b < c)) {
+              if (meetsFirst && meetsSecond) shuffled++;
+              continue;
+            }
+            if (meetsSecond) second++;
+            if (!meetsFirst) continue;
+            first.push(`$(${t})$`);
+            expect(proof).toContain(
+              `$(${t})$일 때 $${times.map((k, i) => `${k}\\times${limits[t[i] - 1][1]}`).join("+")}=${v}$가지`,
+            );
+            if (meetsSecond) both.push(`$(a,b,c)=(${t})$`);
+          }
+      expect(first.length).toBeGreaterThanOrEqual(3);
+      expect(proof).toContain(
+        `첫 확률에 맞는 $(a,b,c)$는 ${first.join(", ")}이다.`,
+      );
+      expect(second).toBeGreaterThanOrEqual(3);
+      expect(shuffled).toBeGreaterThan(0);
+      expect(both).toEqual([answer]);
+    }
+  });
+  it("확률이 달라진 지면에서도 해를 찾고 두 답, 불가능한 확률과 잘못된 설명을 거부한다", () => {
+    const f = get("hidden-faces"),
+      page = f.cases[0].content;
+    expect(f.solve(page.replace("\\frac{1}{2}", "\\frac{5}{8}"))).toBe(
+      "$(a,b,c)=(1,2,8)$",
+    );
+    expect(() =>
+      f.solve(
+        page.replace("{29}", "{31}").replace("\\frac{1}{2}", "\\frac{19}{48}"),
+      ),
+    ).toThrow(/여러 가지/);
+    expect(() => f.solve(page.replace("{29}", "{1}"))).toThrow(/없습니다/);
+    expect(() =>
+      f.solve(
+        page.replace(
+          "두 수가 같은 경우도 배수인 경우에 포함한다",
+          "두 수의 차는 큰 수에서 작은 수를 뺀 값이다",
+        ),
+      ),
+    ).toThrow();
+    expect(() => f.solve(page.replace("a,b,b,c,c,c", "a,a,a,c,c,c"))).toThrow();
+    expect(() => f.solve(page.replace("a<b<c", "a<b"))).toThrow();
   });
 });
