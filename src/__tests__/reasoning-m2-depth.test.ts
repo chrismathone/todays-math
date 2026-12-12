@@ -18,11 +18,20 @@ const heat = family("thermometer");
 const tails = family("matching-tails");
 const copies = family("copied-systems");
 
+const rulers = family("ruler-readings");
+const dot = family("misplaced-dot");
+const rotated = family("rotated-sum");
+const same = family("same-solution");
+const natural = family("natural-systems");
+
 const terms: Record<string, string> = {
   "m2-04-06-c2": "일정하게 변하는 양",
   "m2-04-06-c6": "두 쌍의 값에서 식 구하기",
   "m2-01-03-c2": "순환소수를 분수로 나타내기 — 식 이용",
   "m2-01-03-c3": "순환소수를 분수로 나타내기 — 분모",
+  "m2-01-03-c4": "순환소수를 분수로 나타내기 — 분자",
+  "m2-03-04-c4": "해가 서로 같은 두 연립방정식",
+  "m2-03-04-c2": "해의 조건이 주어진 경우",
   "m2-03-04-c5": "계수를 잘못 보고 푼 경우",
   "m2-03-04-c1": "해가 주어진 연립방정식",
 };
@@ -32,6 +41,8 @@ function values(text: string) {
 }
 
 function slots(f: ReasoningFamily) {
+  if (f === rotated) return /(?<=\{)\d+(?=\})/g;
+  if (f === dot) return /(?<=\}\\dot\{)\d+(?=\})|(?<=분모는 \$)\d+/g;
   return f === tails ? /(?<=\^\{)\d+(?=\})/g : /\d+/g;
 }
 
@@ -68,7 +79,7 @@ describe("중2 심화상 서술형의 개념과 지면", () => {
       title: string;
       conceptIds: string[];
     }[];
-    expect(m2DepthFamilies.length).toBeGreaterThanOrEqual(4);
+    expect(m2DepthFamilies.length).toBeGreaterThanOrEqual(9);
     expect(Object.keys(m2DepthAnchors).sort()).toEqual(
       m2DepthFamilies.map((f) => f.id).sort(),
     );
@@ -94,6 +105,29 @@ describe("중2 심화상 서술형의 개념과 지면", () => {
     }
   });
 
+  it("같은 차시의 핵심 개념을 여러 방식으로 묻고 숫자만 바꾼 틀을 별도 유형으로 세지 않는다", () => {
+    const shapes = new Set<string>();
+    const grouped = new Map<string, string[]>();
+    for (const f of m2DepthFamilies) {
+      const ids = grouped.get(f.section) ?? [];
+      ids.push(...m2DepthAnchors[f.id]);
+      grouped.set(f.section, ids);
+      const prompt = f.cases[0].content.replace(/\d+/g, "#");
+      expect(shapes.has(prompt)).toBe(false);
+      shapes.add(prompt);
+    }
+    expect(grouped.size).toBe(3);
+    for (const ids of grouped.values()) {
+      expect(ids.some((id) => ids.filter((k) => k === id).length >= 3)).toBe(
+        true,
+      );
+    }
+    const printed = m2DepthFamilies.flatMap((f) =>
+      f.cases.map((c) => c.content),
+    );
+    expect(new Set(printed).size).toBe(printed.length);
+  });
+
   for (const f of m2DepthFamilies) {
     it(`${f.title}의 전 문항에서 수학적 조건·답·채점 근거를 대조한다`, () => {
       const cases = f.cases;
@@ -102,11 +136,20 @@ describe("중2 심화상 서술형의 개념과 지면", () => {
         expect(new Set(cases.map((row) => JSON.stringify(row[key]))).size).toBe(
           cases.length,
         );
+      for (const part of ["full", "partial", "alternative", "error"] as const) {
+        const labels = cases.map((row) =>
+          row.methods.map((m) => m[part]).join("\n"),
+        );
+        expect(new Set(labels).size, part).toBe(cases.length);
+      }
       const shapes = new Set<string>();
       for (const row of cases) {
         const given = printed(f, row.content);
-        const scale = given.reduce(gcd);
-        shapes.add(given.map((x) => x / scale).join(","));
+        // For the misplaced dot the first datum is a repeating decimal,
+        // not an integer. Treat its place value as part of its magnitude.
+        const shape = f === dot ? [given[0], 990, given[1]] : given;
+        const scale = shape.reduce(gcd);
+        shapes.add(shape.map((x) => x / scale).join(","));
         expect(Object.values(row.parameters)).toEqual(given);
         expect(row.branch).toBeTruthy();
         expect(
@@ -166,7 +209,11 @@ describe("중2 심화상 서술형의 개념과 지면", () => {
         const given = printed(f, content);
         for (let index = 0; index < given.length; index++) {
           let found = false;
-          for (let delta = 1; delta <= 100 && !found; delta++)
+          for (
+            let delta = 1;
+            delta <= (f === rotated ? 998 : 100) && !found;
+            delta++
+          )
             for (const next of [given[index] + delta, given[index] - delta]) {
               if (next < 1) continue;
               const variant = given.slice();
@@ -204,6 +251,13 @@ describe("중2 심화상 서술형의 개념과 지면", () => {
         );
         expect(bareNumbers(text)).toEqual([]);
         for (const flaw of josaFaults(text)) faults.add(flaw);
+        // A closing parenthesis on a numeric tuple does not change how
+        // the last value is pronounced.
+        const spoken = text.replace(
+          /\$\([-0-9,]+,(-?\d+)\)\$/g,
+          (_, last: string) => `$${last}$`,
+        );
+        for (const flaw of josaFaults(spoken)) faults.add(flaw);
         expect(
           text.replace(/\$([^$\n]+)\$/g, (_, tex: string) => {
             formulas.add(tex);
@@ -424,5 +478,301 @@ describe("순환소수와 연립방정식", () => {
     expect(copies.solve(change(copies, text, [2, 8, 3, 14, 1, 1, 4, 2]))).toBe(
       "$(a,b)=(6,1)$일 때 해 없음, $(a,b)=(1,11)$일 때 $(x,y)=(12,-2)$",
     );
+  });
+});
+
+function tuplesIn(answer: string) {
+  return [...answer.matchAll(/\$\((\d+(?:,\d+)+)\)\$/g)].map((m) =>
+    m[1].split(",").map(Number),
+  );
+}
+
+describe("두 자로 잰 띠의 길이", () => {
+  it("가능한 모든 기울기에서 실제 길이와 두 오차를 대조하고 기록이 줄어든 경우도 포함한다", () => {
+    let decreasing = false;
+    for (const row of rulers.cases) {
+      const [a, u, b, v, c, w, d, z] = values(row.content);
+      expect(row.parameters).toEqual({ a, u, b, v, c, w, d, z });
+      const times = [a, b, c, d],
+        measures = [u, v, w, z];
+      if (u > v || v > w || w > z) decreasing = true;
+      // Some two times share a ruler, so the entire reduced slope grid
+      // lies within these numerator/denominator bounds.
+      const possible: number[][] = [];
+      const range = Math.max(...measures) - Math.min(...measures);
+      for (let den = 1; den <= d - a; den++)
+        for (let num = 1; num <= range; num++) {
+          if (gcd(num, den) !== 1) continue;
+          const starts = measures.map(
+            (height, i) => den * height - num * times[i],
+          );
+          const min = Math.min(...starts),
+            max = Math.max(...starts);
+          const doubleStart = min + max,
+            doubleError = max - min;
+          if (doubleStart <= 0 || doubleError === 0) continue;
+          if (
+            starts.some(
+              (value) => Math.abs(2 * value - doubleStart) !== doubleError,
+            )
+          )
+            continue;
+          possible.push([
+            doubleStart / (2 * den),
+            num / den,
+            doubleError / (2 * den),
+          ]);
+        }
+      possible.sort((p, q) => p[1] - q[1]);
+      expect(tuplesIn(row.answer)).toEqual(possible);
+      const [s, m, e] = possible[0];
+      const long = measures.filter(
+        (height, i) => height === s + m * times[i] + e,
+      ).length;
+      expect(row.branch).toBe(
+        possible.length === 2
+          ? "two-rates"
+          : long === 2
+            ? "two-each"
+            : "three-on-one",
+      );
+      // Without equal bias magnitudes, shift the true starting length and
+      // compensate unequally on both rulers without changing a single record.
+      expect(
+        measures.every((reading, i) => {
+          const bias = reading - (s + e / 2 + m * times[i]);
+          return bias === e / 2 || bias === (-3 * e) / 2;
+        }),
+      ).toBe(true);
+    }
+    expect(decreasing).toBe(true);
+  });
+
+  it("분수인 길이와 기울기를 정확히 구하고 시각 중복·오차 소멸·감소만 가능한 기록은 거부한다", () => {
+    const text = rulers.cases[0].content;
+    expect(
+      rulers.solve(change(rulers, text, [1, 22, 3, 24, 7, 30, 9, 34])),
+    ).toBe("$(20,\\frac{3}{2},\\frac{1}{2})$");
+    for (const input of [
+      [1, 22, 3, 24, 3, 30, 9, 34],
+      [1, 10, 2, 12, 3, 14, 4, 16],
+      [1, 20, 2, 19, 3, 18, 4, 17],
+    ])
+      expect(() => rulers.solve(change(rulers, text, input))).toThrow();
+  });
+});
+
+describe("순환하는 숫자의 복원", () => {
+  it("모든 두 자리 배열에서 차와 기약분모를 직접 구하고 각 조건을 하나씩 빼 본다", () => {
+    for (const row of dot.cases) {
+      const [digit, den] = printed(dot, row.content);
+      expect(row.parameters).toEqual({ digit, den });
+      const positive: number[][] = [],
+        negative: number[][] = [];
+      let onlyGap = 0,
+        onlyDen = 0;
+      for (let a = 0; a <= 9; a++)
+        for (let b = 0; b <= 9; b++) {
+          const x = 10 * a + b,
+            y = 10 * a + b - a;
+          // Use cross products of the two exact fractions, before any
+          // cancellation. This includes tails of all zeroes and all nines.
+          const dif = x * 90 - y * 99;
+          const hasGap = Math.abs(dif) * 990 === 99 * 90 * digit;
+          const hasDen = 90 / gcd(y, 90) === den;
+          if (hasGap) onlyGap++;
+          if (hasDen) onlyDen++;
+          if (hasGap && hasDen) (dif > 0 ? positive : negative).push([a, b]);
+        }
+      const [xLarger, yLarger] = row.answer.split(", $y$가 클 때 ");
+      expect(tuplesIn(xLarger)).toEqual(positive);
+      expect(tuplesIn(yLarger)).toEqual(negative);
+      expect(Math.min(positive.length, negative.length)).toBeGreaterThan(0);
+      expect(Math.min(onlyGap, onlyDen)).toBeGreaterThan(
+        positive.length + negative.length,
+      );
+      expect(row.branch).toBe(
+        (
+          {
+            90: "already-reduced",
+            45: "only-two",
+            30: "only-three",
+            15: "two-and-three",
+          } as Record<number, string>
+        )[den],
+      );
+    }
+  });
+
+  it("분모로 약분하는 수를 잘못 짐작한 반례와 주어진 차가 불가능한 분모를 구별한다", () => {
+    const text = dot.cases[0].content;
+    expect(dot.solve(change(dot, text, [5, 6]))).toBe(
+      "$x$가 클 때 $(8,3)$, $y$가 클 때 $(1,6)$",
+    );
+    expect(dot.solve(change(dot, text, [1, 10]))).toBe(
+      "$x$가 클 때 $(1,0)$, $y$가 클 때 $(8,9)$",
+    );
+    for (const input of [
+      [10, 90],
+      [1, 45],
+      [2, 30],
+      [4, 7],
+    ])
+      expect(() => dot.solve(change(dot, text, input))).toThrow();
+  });
+
+  it("세 숫자의 천 가지 전체 배열을 나열해 순환 부분의 합과 탈락 사유를 확인한다", () => {
+    const shifts = new Set<number>();
+    for (const row of rotated.cases) {
+      const [num, den] = printed(rotated, row.content);
+      expect(row.parameters).toEqual({ num, den });
+      expect(gcd(num, den)).toBe(1);
+      const found: number[][] = [];
+      for (let a = 0; a <= 9; a++)
+        for (let b = 0; b <= 9; b++)
+          for (let c = 0; c <= 9; c++) {
+            const first = Number(`${b}${c}${a}`) - b;
+            const second = Number(`${c}${a}${b}`) - c;
+            if ((first + second) * den === num * 990) found.push([a, b, c]);
+          }
+      expect(tuplesIn(row.answer)).toEqual(found);
+      const n = (990 * num) / den;
+      const t = n % 11;
+      expect(t).toBeGreaterThanOrEqual(2);
+      expect(t).toBeLessThanOrEqual(9);
+      shifts.add(t);
+      const other = [t, t - 11].find(
+        (k) => !found.some(([, b, c]) => b - c === k),
+      );
+      if (other === undefined) expect(row.branch).toBe("both-differences");
+      else {
+        const a = ((n - 100 * other) / 11) % 19;
+        expect(row.branch).toBe(
+          a > 9 ? "large-remainder" : "other-digit-outside",
+        );
+      }
+    }
+    expect(shifts.size).toBeGreaterThanOrEqual(5);
+  });
+
+  it("받아올림 뒤 유한소수가 되는 합과 없는 합도 사례표 없이 구별한다", () => {
+    const text = rotated.cases[0].content;
+    expect(rotated.solve(change(rotated, text, [2, 1]))).toBe("$(9,9,9)$");
+    expect(rotated.solve(change(rotated, text, [10, 11]))).toBe(
+      "$(0,9,0)$, $(5,3,5)$",
+    );
+    expect(rotated.solve(change(rotated, text, [79, 110]))).toBe(
+      "$(1,7,0)$, $(6,1,5)$",
+    );
+    for (const input of [
+      [1, 1],
+      [1, 7],
+      [21, 10],
+    ])
+      expect(() => rotated.solve(change(rotated, text, input))).toThrow();
+  });
+});
+
+describe("해의 조건으로 연립방정식을 거꾸로 풀기", () => {
+  it("공통인 해를 원래 두 식의 모든 항에 대입하고 예외에서만 첫 식 전체가 남는지 확인한다", () => {
+    for (const row of same.cases) {
+      const [p, q, m, r, h, d, c] = values(row.content);
+      expect(row.parameters).toEqual({ p, q, m, r, h, d, c });
+      const [x, y, a, k] = values(row.answer);
+      expect(p * x + q * y).toBe(m);
+      expect(x + h * y).toBe(d);
+      expect(r * x + a * y).toBe(c);
+      // Constant-free equations are independent and y is nonzero,
+      // so the shared pair fixes a unique constant.
+      expect(p * h).not.toBe(q);
+      expect(y).not.toBe(0);
+      expect(row.branch).toBe(
+        k === -r
+          ? "zero-row"
+          : k < -r
+            ? "negative-multiple"
+            : "positive-multiple",
+      );
+      const satisfies = (key: number, u: number, v: number) =>
+        p * u + q * v === m &&
+        (key + r) * u + (h * key + a) * v === d * key + c;
+      for (let offset = -12; offset <= 12; offset++) {
+        const key = k + offset;
+        expect(satisfies(key, x, y)).toBe(true);
+        // All first-equation solutions lie along (x+qt,y-pt). The
+        // coefficient of t is linear in the key with nonzero slope.
+        expect((key + r) * q - (h * key + a) * p).toBe(
+          offset === 0 ? 0 : (q - p * h) * offset,
+        );
+        for (const t of [-2, -1, 1, 2])
+          expect(satisfies(key, x + q * t, y - p * t)).toBe(offset === 0);
+      }
+      // One observation of a unique pair by itself would leave other a's.
+      expect(
+        [a - 1, a + 1].some((z) => p * (h * (k + 1) + z) !== q * (k + 1 + r)),
+      ).toBe(true);
+    }
+  });
+
+  it("예외가 영이거나 분수인 경우를 풀고 상수가 정해지지 않는 조건은 거부한다", () => {
+    const text = same.cases[0].content;
+    expect(same.solve(change(same, text, [2, 3, 8, 4, 2, 5, 16]))).toBe(
+      "공통인 해는 $(1,2)$이고 $a=6$이며, 해가 무수히 많은 경우는 오직 $k=0$일 때",
+    );
+    expect(same.solve(change(same, text, [2, 3, 8, 4, 3, 8, 11]))).toBe(
+      "공통인 해는 $(0,\\frac{8}{3})$이고 $a=\\frac{33}{8}$이며, 해가 무수히 많은 경우는 오직 $k=\\frac{5}{4}$일 때",
+    );
+    for (const data of [
+      [2, 4, 8, 4, 2, 4, 16],
+      [2, 3, 8, 4, 2, 4, 16],
+    ])
+      expect(() => same.solve(change(same, text, data))).toThrow();
+  });
+
+  it("가능한 자연수 계수를 전수 조사하고 두 방향의 해 및 계수만 고정되는 경우를 검증한다", () => {
+    let bothNegative = false;
+    for (const row of natural.cases) {
+      const [p, m, q, n, d] = printed(natural, row.content);
+      expect(row.parameters).toEqual({ p, m, q, n, d });
+      // From y <= x+d and x <= y+d, positive x,y imply the following
+      // independent finite bounds on a,b. No factor enumeration is used.
+      const results: number[][] = [];
+      for (let a = 1; a <= m + p * (d + 1); a++)
+        for (let b = 1; b <= n + q * (d + 1); b++) {
+          const div = a * b - p * q;
+          if (div <= 0) continue;
+          const x = (m * b + p * n) / div,
+            y = (n * a + q * m) / div;
+          if (x % 1 || y % 1 || Math.abs(x - y) !== d) continue;
+          expect(a * x - p * y).toBe(m);
+          expect(b * y - q * x).toBe(n);
+          results.push([x, y, a, b]);
+        }
+      results.sort(([a, b], [c, d]) => a - c || b - d);
+      expect(tuplesIn(row.answer)).toEqual(results);
+      expect(results.length).toBeGreaterThanOrEqual(2);
+      const orders = new Set(results.map(([x, y]) => Math.sign(x - y)));
+      expect(row.branch).toBe(
+        m === p * d || n === q * d
+          ? "forced-coefficient"
+          : orders.size === 1
+            ? "one-order"
+            : "both-orders",
+      );
+      if (m < p * d && n < q * d) bothNegative = true;
+      // Without the unsigned-gap condition x=y=1 always works.
+      expect(results.some(([x, y]) => x === 1 && y === 1)).toBe(false);
+    }
+    expect(bothNegative).toBe(true);
+  });
+
+  it("두 방향 모두 곱이 영인 새 식과 자연수 해가 없는 식을 구별한다", () => {
+    const page = natural.cases[0].content;
+    expect(natural.solve(change(natural, page, [1, 1, 1, 1, 1]))).toBe(
+      "$(1,2,3,1)$, $(2,1,1,3)$, $(2,3,2,1)$, $(3,2,1,2)$",
+    );
+    expect(() =>
+      natural.solve(change(natural, page, [2, 2, 2, 2, 2])),
+    ).toThrow();
   });
 });
