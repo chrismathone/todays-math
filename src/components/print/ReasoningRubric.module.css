@@ -1,0 +1,45 @@
+/* Keep the same header inset under the worksheet's heading reset. */
+.sheet header h2 {
+  margin: 1mm 0 0;
+}
+/* All vertical space belongs to a measured block, except the gap between
+   questions. The first and continuation headings take the same line. */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 5mm;
+}
+.part {
+  flex: none;
+  min-width: 0;
+}
+.part h3.heading {
+  display: flex;
+  align-items: center;
+  line-height: 1.6;
+  margin: 0;
+  padding-bottom: 1mm;
+}
+.conclusion {
+  font-size: 12px;
+  font-family: var(--paper-font-sans);
+  padding-bottom: 1.7mm;
+}
+.solution {
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.solution > div {
+  padding-bottom: 0.8mm;
+  break-inside: avoid;
+}
+.table {
+  padding-top: 1.7mm;
+}
+.table tr {
+  break-inside: avoid;
+}
+.ending {
+  display: flow-root;
+}

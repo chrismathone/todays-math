@@ -211,7 +211,7 @@ _TAG_ATTRS = {
     "polyline": _COMMON_ATTRS | {"points"},
     "rect": _COMMON_ATTRS | {"x", "y", "width", "height", "rx", "ry"},
     "text": _COMMON_ATTRS | _TEXT_ATTRS | {"data-figure-emphasis", "data-figure-tone"},
-    "tspan": _COMMON_ATTRS | _TEXT_ATTRS,
+    "tspan": _COMMON_ATTRS | _TEXT_ATTRS | {"text-decoration"},
     "title": frozenset(),
     "desc": frozenset(),
     "defs": frozenset(),
@@ -251,6 +251,8 @@ _COLOR_NAMES = frozenset({
     "silver", "lime", "aqua", "fuchsia", "transparent",
 })
 _ENUM_VALUES = {
+    # The segment mark emitted by label_markup for a length, e.g. PA.
+    "text-decoration": {"overline"},
     "fill-rule": frozenset({"nonzero", "evenodd", "inherit"}),
     "stroke-linecap": frozenset({"butt", "round", "square", "inherit"}),
     "stroke-linejoin": frozenset({"miter", "miter-clip", "round", "bevel", "arcs", "inherit"}),

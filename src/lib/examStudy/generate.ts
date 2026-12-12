@@ -14,7 +14,8 @@ import {
 } from "@/contracts/examStudy.contract";
 import { circledValueRaw } from "@/lib/math/circledNumber";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
-import { deriveStudyMultipleChoice } from "./adapters";
+import { loadStudyFamilies } from "./runtime";
+import { checkStudyGrid } from "./studyGrid";
 import { familyCoverage, verifyDraft } from "./evidence";
 import {
   contentDigest,
@@ -34,10 +35,9 @@ import {
 import {
   assertCanonicalParams,
   EXAM_STUDY_ENGINE_VERSION,
-  examStudyFamilies,
   studyManifestVersion,
   validateStudyFamilies,
-} from "./registry";
+} from "./registryCore";
 import { REQUIREMENT_BY_ID } from "./requirements";
 
 export class ExamStudyRequestError extends Error {
@@ -174,7 +174,7 @@ export async function generateExamStudy(
   options: ExamStudyGenerateOptions = {},
 ): Promise<ExamStudyGeneration> {
   const request = parseExamStudyRequest(input);
-  const all = options.families ?? examStudyFamilies();
+  const all = options.families ?? (await loadStudyFamilies());
   if (options.families) validateStudyFamilies(all);
   const profiles = options.profiles ?? EXAM_STUDY_PROFILES;
   validateProfiles(profiles);
@@ -257,6 +257,9 @@ export async function generateExamStudy(
   let eligible = all.filter(
     (f) =>
       f.course === request.course &&
+      // A school or an unfiltered practice request never silently opts into
+      // these new written strategies. Their general picker sends explicit IDs.
+      (f.practiceGroup !== "reasoning" || !!request.familyIds) &&
       (!request.familyIds || request.familyIds.includes(f.id)) &&
       (!ids.length || f.fulfills.some((r) => ids.includes(r.requirement))),
   );
@@ -344,10 +347,14 @@ export async function generateExamStudy(
       more = true;
       attempts.set(family.id, variant + 1);
       totalAttempts++;
-      const seed = seedFrom({
-        seedMaterial,
-        family: `${family.id}@${family.version}`,
-      });
+      const identity = `${family.id}@${family.version}`;
+      // Adjacent seeds traverse a finite reasoning family once before any
+      // repeat. Hash the starting position only, never the turn itself.
+      const seed =
+        family.practiceGroup === "reasoning" &&
+        family.paramDomain.kind === "finite"
+          ? (seedFrom(identity) + request.seed) % family.paramDomain.size
+          : seedFrom({ seedMaterial, family: identity });
       try {
         const base = family.generate(seed, variant);
         const verification = verifyDraft(family, base);
@@ -378,6 +385,7 @@ export async function generateExamStudy(
         }
         let draft = base;
         if (request.format === "객관식" && base.questionType === "단답형") {
+          const { deriveStudyMultipleChoice } = await import("./adapters");
           draft = deriveStudyMultipleChoice(
             base,
             family.id,
@@ -489,6 +497,8 @@ export async function generateExamStudy(
   let usable = candidates;
   const prepared = new Map<string, string | null>();
   let renderCalls = 0;
+  let incompleteGrid = false,
+    incompleteFigure = false;
   const renderBudget = request.count * (EXAM_STUDY_LIMITS.maxRenderRetries + 1);
   let selected: Candidate[] = [];
   while (usable.length) {
@@ -501,6 +511,7 @@ export async function generateExamStudy(
         continue;
       }
       if (!options.prepare) {
+        incompleteFigure = true;
         note(candidate.family, "필수 그림 렌더러가 제공되지 않았습니다.");
         rejected.add(candidate);
         continue;
@@ -514,8 +525,18 @@ export async function generateExamStudy(
         try {
           const result = await options.prepare(candidate.draft);
           if (result.ok && isSvg(result.figureSvg)) {
-            prepared.set(candidate.key, result.figureSvg);
-            ready = true;
+            if (
+              candidate.family.practiceGroup === "reasoning" &&
+              checkStudyGrid(candidate.draft.figureSpec, result.figureSvg) ===
+                false
+            ) {
+              incompleteGrid = true;
+              reason =
+                "그림의 모눈과 점 또는 직선의 위치가 조건과 맞지 않습니다.";
+            } else {
+              prepared.set(candidate.key, result.figureSvg);
+              ready = true;
+            }
           } else
             reason = result.ok
               ? "그림이 필요한 문항의 SVG가 비어 있거나 유효하지 않습니다."
@@ -525,6 +546,7 @@ export async function generateExamStudy(
         }
       }
       if (!ready) {
+        incompleteFigure = true;
         note(
           candidate.family,
           `그림 준비 실패: ${reason} (렌더 시도 상한 적용)`,
@@ -537,6 +559,14 @@ export async function generateExamStudy(
     selected = [];
   }
 
+  if (selected.every((c) => c.family.practiceGroup === "reasoning")) {
+    // Keep the seeded order among peers, then finish with the hardest tier.
+    selected.sort(
+      (a, b) =>
+        Number(a.draft.difficulty === "심화상") -
+        Number(b.draft.difficulty === "심화상"),
+    );
+  }
   const questions: ExamStudyItem[] = selected.map((c) => ({
     ...c.draft,
     parameters: c.params,
@@ -600,10 +630,17 @@ export async function generateExamStudy(
     warnings.push(
       "일부 문항은 일반 연습 또는 선수 요소이며, 검토된 요구의 완결 대응으로 계산하지 않습니다.",
     );
-  if (questions.length < request.count)
+  if (questions.length < request.count) {
     warnings.push(
-      `조건을 유지한 서로 다른 문항 ${questions.length}/${request.count}개를 제공했습니다. 유한 변형·재시도·가족 상한을 넘어 채우지 않았습니다.`,
+      `요청한 ${request.count}문항 중 ${questions.length}문항을 만들었습니다. 같은 유형의 출제 한도와 중복 제한을 유지했습니다.`,
     );
+    if (incompleteGrid)
+      warnings.push(
+        "모눈 위의 점이나 직선의 위치를 확인할 수 없는 문항은 제외했습니다.",
+      );
+    else if (incompleteFigure)
+      warnings.push("풀이에 필요한 그림을 완성하지 못한 문항은 제외했습니다.");
+  }
   const complete =
     questions.length === request.count &&
     requirements.every((r) => r.status === "full");

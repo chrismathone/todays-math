@@ -44,6 +44,8 @@ const e3 = CURRICULUM_UNITS.filter(
 const png = tinyPng(30, 40, "portrait");
 const portraitId = sha256(png);
 const deps: QuickCreateDependencies = {
+  // Use this fixture’s dialogue and portrait even after the production lesson ships.
+  loadConceptFormat: async () => () => undefined,
   loadFigure: async () => png,
   dialogueForSection: async (_key, cast) => ({
     turns: [
@@ -124,7 +126,9 @@ beforeAll(async () => {
     );
   }
   for (const [u, unit] of e3.entries())
-    for (let n = 0; n < 6; n++)
+    for (let n = 0; n < 6; n++) {
+      const a = 200 + u * 10 + n;
+      const b = 100 + n;
       await pg.query(
         `INSERT INTO "problem" ("id","unit_id","source","difficulty","problem_type","content","answer","solution",
            "family_key","review_status","direct_use_allowed","pool","updated_at")
@@ -132,14 +136,21 @@ beforeAll(async () => {
         [
           randomUUID(),
           ids.get(seedKey(unit))!,
-          `$${200 + u * 10 + n} + ${100 + n}$ 를 계산하시오.`,
-          String(300 + u * 10 + 2 * n),
-          `일의 자리부터 더하면 $${300 + u * 10 + 2 * n}$ 이다.`,
-          // Two recorded pairs per unit so worked examples have something to pair.
+          n === 4
+            ? `$${a} + x = ${a + b}$ 에서 $x$를 구하시오.`
+            : n === 5
+              ? `$x - ${b} = ${a}$ 에서 $x$를 구하시오.`
+              : `$${a} + ${b}$ 를 계산하시오.`,
+          String(n === 4 ? b : a + b),
+          n === 4
+            ? `$x = ${a + b} - ${a} = ${b}$ 이다.`
+            : `$${a} + ${b} = ${a + b}$ 이다.`,
+          // Two recorded pairs share a stem. Practice has two independent tasks.
           n < 4 ? `elem:e3-order-${u}-${n % 2}` : null,
           sqlNow(),
         ],
       );
+    }
 }, 120_000);
 afterAll(async () => {
   await pg.close();

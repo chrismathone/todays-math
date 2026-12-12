@@ -14,6 +14,7 @@ import {
   type BankSourceAvailability,
 } from "@/contracts/bankSource.contract";
 import type { UnitEntity } from "@/contracts/unit.contract";
+import { reasoningScopeHref } from "@/lib/examStudy/reasoningScope";
 import type { BankData, StudioProblem } from "@/components/unified/types";
 import {
   unifiedBankBootstrapSchema,
@@ -337,6 +338,7 @@ export function createMathExamBuilderSource(
 
   return {
     requireScopeCounts: true,
+    reasoningHref: reasoningScopeHref,
     ...(options.deferScopes
       ? {
           scopeNavigation: {

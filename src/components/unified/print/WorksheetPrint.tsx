@@ -6,7 +6,8 @@ import type { StudioProblem } from "../types";
 import { AnswerPage } from "./AnswerPage";
 import { EnglishAnswerPage } from "./EnglishAnswerPage";
 import { useMeasuredAnswerPages } from "./useMeasuredAnswerPages";
-import { useDescriptivePageReadiness } from "./useDescriptivePageReadiness";
+import { useDescriptivePageReadiness } from "@/components/print/useDescriptivePageReadiness";
+import type { DescriptivePrintItem } from "@/lib/print/descriptive";
 import WorkProgress from "../WorkProgress";
 import { PreviewReorder } from "./PreviewReorder";
 import { TEMPLATE_COMPONENTS } from "./templateComponents";
@@ -23,6 +24,7 @@ import {
 } from "@/lib/arithmeticOutputLayout";
 
 const EMPTY: ProblemReview[] = [];
+const NO_RUBRICS: DescriptivePrintItem[] = [];
 
 export function WorksheetPrint({
   selected,
@@ -124,6 +126,7 @@ export function WorksheetPrint({
   const answers = hasEnglish ? englishAnswers : mathAnswers;
   const {
     documentRef,
+    rubricPages,
     ready: descriptiveReady,
     overflow: descriptiveOverflow,
   } = useDescriptivePageReadiness(
@@ -137,6 +140,7 @@ export function WorksheetPrint({
     descriptiveItems.length > 0 &&
       (options.template === "pyeongga" || showAnswers),
     questions.ready && (!showAnswers || answers.ready),
+    showAnswers ? descriptiveItems : NO_RUBRICS,
   );
   const scaled =
     questions.pages.some((page) => page.scales.some((scale) => scale < 1)) ||
@@ -177,12 +181,11 @@ export function WorksheetPrint({
   }, [ready, onReady]);
   const descriptiveAnswerItems =
     options.template === "pyeongga" ? descriptiveItems : [];
-  const rubricItems = showAnswers ? descriptiveItems : [];
   const total =
     questions.pages.length +
     descriptiveAnswerItems.length +
     answers.pages.length +
-    rubricItems.length;
+    rubricPages.length;
   function roundPageProps(indices: number[], source = problems) {
     const first = source[indices[0]]?.variant.arithmetic;
     if (!first) return {};
@@ -204,9 +207,13 @@ export function WorksheetPrint({
           totalPages={total}
           totalProblems={problems.length}
           {...roundPageProps(page.indices)}
-          columns={options.columns}
+          columns={page.fullWidthOpening ? 1 : options.columns}
           meta={meta}
-          options={options}
+          options={
+            page.fullWidthOpening
+              ? { ...options, columns: 1, solvingArea: "off" }
+              : options
+          }
           problems={page.indices.map((index) => problems[index])}
           startingNumber={page.indices[0] + 1}
           splitIndex={page.splitIndex}
@@ -258,12 +265,12 @@ export function WorksheetPrint({
         />
       ),
     })),
-    ...rubricItems.map((item, i) => ({
+    ...rubricPages.map((items, i) => ({
       key: `descriptive-rubric-${i}`,
       kind: "descriptive-rubric",
       content: (
         <DescriptiveRubricPage
-          items={[item]}
+          items={items}
           title={meta.title}
           page={
             questions.pages.length +
@@ -295,8 +302,13 @@ export function WorksheetPrint({
     <div className={`${editor.paperCanvas} ${s.previewContainer}`}>
       <div className={editor.paperToolbar}>
         <span>
-          미리보기 · A4 · {options.columns}단 · {selected.length}문항 · {total}
-          쪽
+          미리보기 · A4 ·{" "}
+          {questions.pages[0]?.fullWidthOpening
+            ? questions.pages.length === 1
+              ? "문제 1단"
+              : "첫 쪽 1단, 이후 2단"
+            : options.columns + "단"}{" "}
+          · {selected.length}문항 · {total}쪽
         </span>
       </div>
       {(oversizedDescriptive || descriptiveOverflow) && (

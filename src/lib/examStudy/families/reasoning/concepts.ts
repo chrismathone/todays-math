@@ -1,0 +1,540 @@
+/**
+ * Keep this index data-only: approved bank and textbook selection must not
+ * import any question factories or turn a content lookup into generation.
+ * The course integration tests compare both directions with the real tasks
+ * and the published core concept lists, including exact lesson membership.
+ */
+export const g5DivisibilityAnchors: Readonly<
+  Record<string, readonly string[]>
+> = {
+  "reasoning-g5-lanterns": ["e5-1-2-4-c1"],
+  "reasoning-g5-last-quotients": ["e5-1-2-4-c2", "e5-1-2-4-c3"],
+  "reasoning-g5-paired-cards": ["e5-1-2-4-c3"],
+  "reasoning-g5-division-histories": ["e5-1-2-4-c2"],
+  "reasoning-g5-booklets": ["e5-1-2-6-c1"],
+  "reasoning-g5-larger-pair": ["e5-1-2-6-c3", "e5-1-2-6-c1"],
+  "reasoning-g5-mat-rows": ["e5-1-2-6-c2"],
+  "reasoning-g5-unfinished-multiple": ["e5-1-2-6-c2"],
+};
+export const g5DepthAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g5-erased-middle": ["e5-1-2-5-c3", "e5-1-2-5-c2"],
+  "reasoning-g5-pair-refutation": ["e5-1-2-5-c2", "e5-1-2-5-c1"],
+  "reasoning-g5-joined-remainders": ["e5-1-2-1-c1", "e5-1-2-1-c2"],
+  "reasoning-g5-double-flips": ["e5-1-2-2-c2", "e5-1-2-2-c3"],
+  "reasoning-g5-four-triangles": ["e5-1-6-4-c2", "e5-1-6-4-c4"],
+  "reasoning-g5-border-tiles": ["e5-1-2-3-c1", "e5-1-2-3-c3"],
+  "reasoning-g5-first-denominator": ["e5-1-4-4-c2", "e5-1-4-4-c1"],
+  "reasoning-g5-switching-teams": ["e5-2-6-2-c1", "e5-2-6-2-c3"],
+  "reasoning-g5-rounded-sum": ["e5-2-1-6-c1", "e5-2-1-6-c3"],
+};
+
+export const m2DepthAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m2-spring-loads": ["m2-04-06-c2"],
+  "reasoning-m2-thermometer": ["m2-04-06-c2", "m2-04-06-c6"],
+  "reasoning-m2-ruler-readings": ["m2-04-06-c2", "m2-04-06-c6"],
+  "reasoning-m2-misplaced-dot": ["m2-01-03-c2", "m2-01-03-c3"],
+  "reasoning-m2-rotated-sum": ["m2-01-03-c2", "m2-01-03-c4"],
+  "reasoning-m2-same-solution": ["m2-03-04-c4", "m2-03-04-c1"],
+  "reasoning-m2-natural-systems": ["m2-03-04-c2", "m2-03-04-c1"],
+  "reasoning-m2-matching-tails": ["m2-01-03-c2", "m2-01-03-c3"],
+  "reasoning-m2-copied-systems": ["m2-03-04-c5", "m2-03-04-c1"],
+};
+
+export const m3DepthAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m3-root-census": ["m3-01-01-c5", "m3-01-01-c8"],
+  "reasoning-m3-sign-audit": ["m3-01-01-c10"],
+  "reasoning-m3-largest-pair": ["m3-01-01-c9", "m3-01-01-c10"],
+  "reasoning-m3-least-denominator": ["m3-01-02-c1", "m3-01-02-c8"],
+  "reasoning-m3-rational-chain": ["m3-01-02-c1", "m3-01-02-c2"],
+  "reasoning-m3-fractional-drops": ["m3-01-02-c2", "m3-01-02-c8"],
+  "reasoning-m3-missing-run": ["m3-01-03-c4", "m3-01-03-c5"],
+  "reasoning-m3-radical-split": ["m3-01-03-c3", "m3-01-03-c5"],
+  "reasoning-m3-radical-pairing": ["m3-01-03-c2", "m3-01-03-c4"],
+};
+
+export const g3DepthAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g3-ribbon-ends": ["e3-2-2-3-c1"],
+  "reasoning-g3-unfinished-division": ["e3-2-2-3-c3", "e3-2-2-3-c5"],
+  "reasoning-g3-album-layers": ["e3-2-2-3-c1", "e3-2-2-3-c3"],
+  "reasoning-g3-ticket-loans": ["e3-2-2-3-c1", "e3-2-2-3-c3"],
+  "reasoning-g3-hidden-legend": ["e3-2-6-1-c3", "e3-2-6-1-c4"],
+  "reasoning-g3-equal-rows": ["e3-2-6-1-c2", "e3-2-6-1-c4"],
+  "reasoning-g3-two-pours": ["e3-2-5-3-c1", "e3-2-5-3-c3"],
+  "reasoning-g3-one-draw": ["e3-2-5-3-c1", "e3-2-5-3-c2"],
+  "reasoning-g3-division-signals": ["e3-2-2-3-c2"],
+  "reasoning-g3-torn-log": ["e3-2-2-3-c3", "e3-2-2-3-c4"],
+};
+
+export const m1DepthAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m1-coprime-gap": ["m1-01-05-c5", "m1-01-05-c6"],
+  "reasoning-m1-crossed-divisors": ["m1-01-05-c6"],
+  "reasoning-m1-remainder-gaps": ["m1-01-05-c4"],
+  "reasoning-m1-neighbour-signs": ["m1-02-04-c1", "m1-02-04-c4"],
+  "reasoning-m1-omitted-products": ["m1-02-04-c4"],
+  "reasoning-m1-quotient-loop": ["m1-02-05-c1", "m1-02-05-c4"],
+  "reasoning-m1-constant-blocks": ["m1-03-03-c2", "m1-03-03-c6"],
+  "reasoning-m1-sum-chain": ["m1-03-03-c6", "m1-03-03-c5"],
+  "reasoning-m1-missing-columns": ["m1-04-05-c7", "m1-04-05-c3"],
+  "reasoning-m1-machine-order": ["m1-04-05-c7", "m1-04-05-c3"],
+};
+
+export const g4DepthAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g4-offset-products": ["e4-1-3-2-c1", "e4-1-3-2-c2"],
+  "reasoning-g4-carry-claims": ["e4-1-3-2-c1", "e4-1-3-2-c2"],
+  "reasoning-g4-shared-rows": ["e4-1-3-2-c1", "e4-1-3-2-c2"],
+  "reasoning-g4-bundle-scores": ["e4-1-3-2-c1", "e4-1-3-2-c2"],
+  "reasoning-g4-split-angles": ["e4-1-2-6-c1", "e4-1-2-6-c2"],
+  "reasoning-g4-protractor-records": ["e4-1-2-6-c1"],
+  "reasoning-g4-shape-labels": ["e4-2-4-7-c4"],
+  "reasoning-g4-restore-rectangle": ["e4-2-4-7-c2", "e4-2-4-7-c3"],
+  "reasoning-g4-repacking-bounds": ["e4-1-3-6-c1", "e4-1-3-6-c2"],
+  "reasoning-g4-missing-bar": ["e4-1-5-2-c1", "e4-1-5-2-c2"],
+};
+
+export const g5MediumAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g5-stamp-counts": ["e5-1-2-5-c1", "e5-1-2-5-c3"],
+  "reasoning-g5-ribbon-cuts": ["e5-1-2-3-c1", "e5-1-2-3-c3"],
+  "reasoning-g5-reversed-score": ["e5-2-6-2-c1", "e5-2-6-2-c2"],
+  "reasoning-g5-net-vertex": ["e5-2-5-5-c2", "e5-2-5-5-c3"],
+  "reasoning-g5-fraction-reversal": ["e5-1-4-4-c2", "e5-1-4-4-c1"],
+  "reasoning-g5-cut-perimeters": ["e5-1-6-1-c1", "e5-1-6-1-c3"],
+  "reasoning-g5-axis-edit-count": ["e5-2-3-3-c2", "e5-2-3-3-c6"],
+  "reasoning-g5-stacked-cups": ["e5-1-3-2-c1", "e5-1-3-2-c3"],
+};
+
+export const g6DepthAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g6-festival-tickets": ["e6-2-4-5-c2", "e6-2-4-5-c3"],
+  "reasoning-g6-seed-packets": ["e6-2-4-5-c1", "e6-2-4-5-c3"],
+  "reasoning-g6-shelf-records": ["e6-1-4-3-c4", "e6-1-4-3-c5"],
+  "reasoning-g6-submerged-block": ["e6-1-6-2-c4"],
+  "reasoning-g6-cut-block": ["e6-1-6-2-c4"],
+  "reasoning-g6-three-semicircles": ["e6-2-5-4-c2"],
+  "reasoning-g6-ribbon-seams": ["e6-2-1-2-c2", "e6-2-1-2-c3"],
+  "reasoning-g6-library-route": ["e6-2-4-5-c2", "e6-2-4-5-c3"],
+  "reasoning-g6-daily-awards": ["e6-2-4-5-c2", "e6-2-4-5-c3"],
+  "reasoning-g6-tile-line": ["e6-1-4-3-c4", "e6-1-4-3-c5"],
+};
+
+export const m3MediumAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m3-root-claim": ["m3-01-01-c1", "m3-01-01-c8"],
+  "reasoning-m3-single-input": ["m3-01-01-c5", "m3-01-01-c10"],
+  "reasoning-m3-return-range": ["m3-01-01-c10"],
+  "reasoning-m3-integer-window": ["m3-01-01-c9"],
+  "reasoning-m3-compass": ["m3-01-02-c10", "m3-01-02-c8"],
+  "reasoning-m3-decimal-parts": ["m3-01-02-c8", "m3-01-02-c2"],
+  "reasoning-m3-marked-digits": ["m3-01-02-c2", "m3-01-02-c6"],
+  "reasoning-m3-nearest-gap": ["m3-01-03-c3", "m3-01-03-c5"],
+  "reasoning-m3-fixed-area": ["m3-01-03-c1", "m3-01-03-c6"],
+  "reasoning-m3-optimal-sum": ["m3-01-03-c4", "m3-01-03-c5"],
+};
+
+export const g3MediumAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g3-row-thresholds": ["e3-2-2-3-c1", "e3-2-2-3-c3"],
+  "reasoning-g3-additional-groups": ["e3-2-2-3-c5", "e3-2-2-3-c3"],
+  "reasoning-g3-book-transfer": ["e3-2-2-3-c1", "e3-2-2-3-c2"],
+  "reasoning-g3-square-stickers": ["e3-1-2-5-c1", "e3-1-2-5-c2"],
+  "reasoning-g3-overlapping-fractions": ["e3-1-6-2-c1", "e3-1-6-2-c5"],
+  "reasoning-g3-fraction-reversal": ["e3-1-6-4-c2", "e3-1-6-4-c1"],
+  "reasoning-g3-fraction-lengths": ["e3-1-6-4-c2", "e3-1-6-4-c3"],
+  "reasoning-g3-two-wholes": ["e3-2-4-3-c1", "e3-2-4-3-c3"],
+  "reasoning-g3-inner-diameters": ["e3-2-3-2-c2", "e3-2-3-2-c1"],
+  "reasoning-g3-circle-records": ["e3-2-3-2-c2", "e3-2-3-2-c3"],
+  "reasoning-g3-square-cuts": ["e3-1-2-5-c1"],
+  "reasoning-g3-unit-fraction-redraw": ["e3-1-6-5-c2", "e3-1-6-5-c3"],
+};
+
+export const m2MediumAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m2-print-coupons": ["m2-04-07-c3"],
+  "reasoning-m2-ride-plans": ["m2-04-07-c3"],
+  "reasoning-m2-equal-area-times": ["m2-04-07-c5"],
+  "reasoning-m2-marked-triangle": ["m2-06-01-c6", "m2-06-01-c5"],
+  "reasoning-m2-shared-angle": ["m2-06-02-c3", "m2-06-02-c9"],
+  "reasoning-m2-area-bands": ["m2-07-06-c1", "m2-07-06-c4"],
+  "reasoning-m2-parallel-squares": ["m2-08-02-c1"],
+  "reasoning-m2-surface-cord": ["m2-08-02-c1", "m2-08-02-c9"],
+  "reasoning-m2-overlap": ["m2-09-01-c7", "m2-09-01-c5"],
+  "reasoning-m2-star-draw": ["m2-09-03-c2"],
+  "reasoning-m2-missing-card": ["m2-09-03-c2"],
+};
+
+export const g6MediumAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g6-airtime": ["e6-2-4-5-c3", "e6-2-4-5-c1"],
+  "reasoning-g6-invitations": ["e6-2-4-5-c1", "e6-2-4-5-c3"],
+  "reasoning-g6-discounts": ["e6-1-4-6-c1", "e6-1-4-6-c2"],
+  "reasoning-g6-votes": ["e6-1-4-6-c2"],
+  "reasoning-g6-strip-repair": ["e6-1-5-2-c2", "e6-1-5-2-c1"],
+  "reasoning-g6-semicircle-groups": ["e6-1-5-4-c2", "e6-1-5-4-c1"],
+  "reasoning-g6-photo-gaps": ["e6-2-2-5-c2", "e6-2-2-5-c3"],
+  "reasoning-g6-bottle-capacity": ["e6-2-2-5-c1", "e6-2-2-5-c2"],
+  "reasoning-g6-prism-net": ["e6-1-2-3-c3", "e6-1-2-3-c2"],
+  "reasoning-g6-prism-frames": ["e6-1-2-2-c5", "e6-1-2-2-c1"],
+  "reasoning-g6-train-crossing": ["e6-1-4-4-c2", "e6-1-4-4-c1"],
+};
+
+export const g4MediumAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g4-place-jumps": ["e4-1-1-6-c1", "e4-1-1-6-c2"],
+  "reasoning-g4-misaligned-rows": ["e4-1-3-2-c1"],
+  "reasoning-g4-swapped-rows": ["e4-1-3-2-c1"],
+  "reasoning-g4-bar-scale": ["e4-1-5-2-c1", "e4-1-5-2-c2"],
+  "reasoning-g4-book-transfers": ["e4-1-5-3-c2", "e4-1-5-3-c1"],
+  "reasoning-g4-juice-bottles": ["e4-2-1-3-c1", "e4-2-1-3-c2"],
+  "reasoning-g4-cord-cuts": ["e4-2-1-4-c2"],
+  "reasoning-g4-running-route": ["e4-2-1-4-c2"],
+  "reasoning-g4-decimal-order": ["e4-2-3-2-c1", "e4-2-3-2-c2"],
+  "reasoning-g4-hidden-reading": ["e4-2-5-2-c1", "e4-2-5-2-c2"],
+  "reasoning-g4-tank-levels": ["e4-2-5-2-c2"],
+};
+
+export const m1MediumAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m1-scale-marks": ["m1-01-05-c2"],
+  "reasoning-m1-joint-pins": ["m1-01-05-c3"],
+  "reasoning-m1-ribbon-lengths": ["m1-01-05-c6", "m1-01-05-c3"],
+  "reasoning-m1-moving-thirds": ["m1-05-01-c12"],
+  "reasoning-m1-shared-base": ["m1-05-06-c6", "m1-05-06-c7"],
+  "reasoning-m1-congruence-order": ["m1-05-07-c3", "m1-05-07-c7"],
+  "reasoning-m1-painted-diagonals": ["m1-06-01-c4", "m1-06-01-c8"],
+  "reasoning-m1-crossing-cut": ["m1-06-01-c4", "m1-06-01-c8"],
+  "reasoning-m1-equal-cuts": ["m1-07-04-c2", "m1-07-04-c3"],
+  "reasoning-m1-record-claims": ["m1-08-03-c6", "m1-08-03-c7"],
+  "reasoning-m1-shifted-tables": ["m1-08-03-c6", "m1-08-03-c3"],
+};
+
+export const m3RootsAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m3-extra-solution": ["m3-01-01-c6", "m3-01-01-c7"],
+  "reasoning-m3-bar-length": ["m3-01-01-c2"],
+  "reasoning-m3-negative-total": ["m3-01-01-c4"],
+  "reasoning-m3-negative-counts": ["m3-01-01-c7"],
+  "reasoning-m3-ordered-gaps": ["m3-01-01-c6", "m3-01-01-c3"],
+  "reasoning-m3-nested-squares": ["m3-01-01-c2", "m3-01-01-c3"],
+  "reasoning-m3-erased-sum": ["m3-01-01-c4"],
+  "reasoning-m3-smallest-sums": ["m3-01-01-c7", "m3-01-01-c3"],
+  "reasoning-m3-neighbour-flips": ["m3-01-01-c7", "m3-01-01-c3"],
+  "reasoning-m3-forbidden-roots": ["m3-01-01-c6", "m3-01-01-c4"],
+};
+
+export const m3RadicalsAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m3-sum-boundary": ["m3-01-03-c7", "m3-01-03-c1"],
+  "reasoning-m3-offcuts": ["m3-01-03-c2"],
+  "reasoning-m3-joined-square": ["m3-01-03-c6", "m3-01-03-c1"],
+  "reasoning-m3-rational-quotient": ["m3-01-03-c2", "m3-01-03-c5"],
+  "reasoning-m3-equal-sums": ["m3-01-03-c7", "m3-01-03-c1"],
+  "reasoning-m3-diagonal-tiles": ["m3-01-03-c2"],
+  "reasoning-m3-neighbour-squares": ["m3-01-03-c1", "m3-01-03-c6"],
+  "reasoning-m3-root-counterexamples": ["m3-01-03-c7", "m3-01-03-c2"],
+};
+
+export const m3RealsAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m3-rounded-signs": ["m3-01-02-c9", "m3-01-02-c8"],
+  "reasoning-m3-integer-slots": ["m3-01-02-c7", "m3-01-02-c5"],
+  "reasoning-m3-sign-balance": ["m3-01-02-c4", "m3-01-02-c5"],
+  "reasoning-m3-rational-product": ["m3-01-02-c3", "m3-01-02-c7"],
+  "reasoning-m3-square-difference": ["m3-01-02-c4", "m3-01-02-c7"],
+  "reasoning-m3-table-guarantee": ["m3-01-02-c9", "m3-01-02-c8"],
+  "reasoning-m3-product-pairs": ["m3-01-02-c3", "m3-01-02-c5"],
+  "reasoning-m3-negative-factors": ["m3-01-02-c5", "m3-01-02-c2"],
+  "reasoning-m3-distance-groups": ["m3-01-02-c7", "m3-01-02-c3"],
+  "reasoning-m3-domain-extremum": ["m3-01-02-c4", "m3-01-02-c3"],
+};
+
+export const m3IntervalsAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m3-signed-circuit": ["m3-01-01-c1", "m3-01-01-c7"],
+  "reasoning-m3-balanced-distances": ["m3-01-02-c10", "m3-01-02-c1"],
+  "reasoning-m3-decimal-census": ["m3-01-02-c6", "m3-01-02-c2"],
+  "reasoning-m3-midpoint-arrival": ["m3-01-02-c10", "m3-01-02-c2"],
+  "reasoning-m3-conjugate-divisors": ["m3-01-03-c4", "m3-01-03-c6"],
+};
+
+export const g6BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g6-bridge-rosters": ["e6-1-4-3-c4", "e6-1-4-3-c5"],
+  "reasoning-g6-bridge-start-lines": ["e6-1-4-3-c4", "e6-1-4-3-c5"],
+  "reasoning-g6-bridge-resize": ["e6-1-6-2-c4"],
+  "reasoning-g6-bridge-planters": ["e6-1-6-2-c4"],
+  "reasoning-g6-bridge-pottery": ["e6-2-1-2-c2", "e6-2-1-2-c3"],
+  "reasoning-g6-bridge-mosaic": ["e6-2-5-4-c2"],
+  "reasoning-g6-bridge-aligned-strips": ["e6-1-5-2-c1", "e6-1-5-2-c2"],
+  "reasoning-g6-bridge-rotating-discs": ["e6-1-5-4-c1", "e6-1-5-4-c2"],
+  "reasoning-g6-bridge-coupons": ["e6-1-4-6-c1", "e6-1-4-6-c2"],
+  "reasoning-g6-bridge-prism-colours": ["e6-1-2-2-c5", "e6-1-2-2-c1"],
+  "reasoning-g6-bridge-inked-nets": ["e6-1-2-3-c2", "e6-1-2-3-c3"],
+  "reasoning-g6-bridge-sand": ["e6-2-2-5-c2", "e6-2-2-5-c3"],
+};
+
+export const m2BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m2-bridge-fraction-window": ["m2-01-03-c2", "m2-01-03-c3"],
+  "reasoning-m2-bridge-last-digit": ["m2-01-03-c2", "m2-01-03-c4"],
+  "reasoning-m2-bridge-same-pair": ["m2-03-04-c4", "m2-03-04-c1"],
+  "reasoning-m2-bridge-intact-row": ["m2-03-04-c2", "m2-03-04-c5"],
+  "reasoning-m2-bridge-panel-span": ["m2-04-06-c2", "m2-04-06-c6"],
+  "reasoning-m2-bridge-heat-cycle": ["m2-04-06-c2", "m2-04-06-c6"],
+  "reasoning-m2-bridge-studio-fees": ["m2-04-07-c3"],
+  "reasoning-m2-bridge-freight": ["m2-04-07-c3"],
+  "reasoning-m2-bridge-shuttle": ["m2-04-07-c1"],
+  "reasoning-m2-bridge-area-difference": ["m2-04-07-c5"],
+  "reasoning-m2-bridge-club-records": ["m2-09-01-c5", "m2-09-01-c7"],
+  "reasoning-m2-bridge-closed-paths": ["m2-09-01-c5", "m2-09-01-c7"],
+  "reasoning-m2-bridge-cut-rod": ["m2-09-03-c2"],
+  "reasoning-m2-bridge-hidden-faces": ["m2-09-03-c2"],
+};
+
+export const g3BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g3-bridge-fraction-stars": ["e3-1-6-4-c2", "e3-1-6-4-c1"],
+  "reasoning-g3-bridge-fraction-panels": ["e3-1-6-4-c2", "e3-1-6-4-c1"],
+  "reasoning-g3-bridge-square-loop": ["e3-1-2-5-c1"],
+  "reasoning-g3-bridge-square-board": ["e3-1-2-5-c1"],
+  "reasoning-g3-bridge-compass": ["e3-2-3-2-c1", "e3-2-3-2-c2"],
+  "reasoning-g3-bridge-practice": ["e3-1-5-6-c3", "e3-1-5-6-c2"],
+  "reasoning-g3-bridge-water-space": ["e3-2-5-3-c1", "e3-2-5-3-c3"],
+  "reasoning-g3-bridge-water-buttons": ["e3-2-5-3-c1", "e3-2-5-3-c2"],
+  "reasoning-g3-bridge-scale-offset": ["e3-2-5-6-c1", "e3-2-5-6-c3"],
+  "reasoning-g3-bridge-rice-cart": ["e3-2-5-6-c1", "e3-2-5-6-c2"],
+  "reasoning-g3-bridge-festival-pairs": ["e3-2-6-1-c2", "e3-2-6-1-c4"],
+  "reasoning-g3-bridge-harvest-picture": ["e3-2-6-1-c3", "e3-2-6-1-c4"],
+};
+
+export const m1BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m1-bridge-panels": ["m1-04-05-c3", "m1-04-05-c7"],
+  "reasoning-m1-bridge-offset": ["m1-04-05-c3", "m1-04-05-c7"],
+  "reasoning-m1-bridge-sign-rows": ["m1-02-04-c1", "m1-02-04-c4"],
+  "reasoning-m1-bridge-quotient-gap": ["m1-02-05-c1", "m1-02-05-c4"],
+  "reasoning-m1-bridge-brackets": ["m1-03-03-c5", "m1-03-03-c6"],
+  "reasoning-m1-bridge-turns": ["m1-06-02-c1", "m1-06-02-c3"],
+  "reasoning-m1-bridge-digit-swap": ["m1-03-08-c2", "m1-03-08-c5"],
+  "reasoning-m1-bridge-construction": ["m1-05-06-c6", "m1-05-06-c7"],
+  "reasoning-m1-bridge-correspondence": ["m1-05-07-c3", "m1-05-07-c6"],
+  "reasoning-m1-bridge-lost-diagonals": ["m1-06-01-c4", "m1-06-01-c8"],
+  "reasoning-m1-bridge-joined-prisms": ["m1-07-04-c2", "m1-07-04-c3"],
+  "reasoning-m1-bridge-score-pairs": ["m1-08-03-c6", "m1-08-03-c7"],
+};
+
+export const g4BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g4-bridge-move-point": ["e4-2-5-2-c2"],
+  "reasoning-g4-bridge-two-days": ["e4-2-5-2-c2"],
+  "reasoning-g4-bridge-grid-squares": ["e4-2-4-7-c2", "e4-2-4-7-c3"],
+  "reasoning-g4-bridge-patterns": ["e4-1-6-2-c1"],
+  "reasoning-g4-bridge-angle-pairs": ["e4-1-2-6-c1", "e4-1-2-6-c2"],
+  "reasoning-g4-bridge-prints": ["e4-1-3-6-c1", "e4-1-3-6-c2"],
+  "reasoning-g4-bridge-market": ["e4-1-5-3-c1", "e4-1-5-3-c2"],
+  "reasoning-g4-bridge-fans": ["e4-2-2-2-c2", "e4-2-2-2-c3"],
+  "reasoning-g4-bridge-flour": ["e4-2-1-4-c1", "e4-2-1-4-c2"],
+  "reasoning-g4-bridge-decimals": ["e4-2-3-2-c1", "e4-2-3-2-c2"],
+  "reasoning-g4-bridge-shape-game": ["e4-2-4-7-c4"],
+  "reasoning-g4-bridge-clay": ["e4-2-1-4-c1", "e4-2-1-4-c2"],
+};
+
+export const g5BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g5-bridge-chestnuts": ["e5-1-2-1-c1", "e5-1-2-1-c2"],
+  "reasoning-g5-bridge-bouquets": ["e5-1-2-5-c2", "e5-1-2-5-c3"],
+  "reasoning-g5-bridge-panels": ["e5-1-2-5-c2"],
+  "reasoning-g5-bridge-two-numbers": ["e5-1-2-5-c1", "e5-1-2-5-c3"],
+  "reasoning-g5-bridge-triple-products": ["e5-1-2-5-c1", "e5-1-2-5-c3"],
+  "reasoning-g5-bridge-two-reductions": ["e5-1-4-2-c1", "e5-1-4-2-c3"],
+  "reasoning-g5-bridge-reduced-pairs": ["e5-1-4-2-c1", "e5-1-4-2-c2"],
+  "reasoning-g5-bridge-fraction-gap": ["e5-1-5-3-c1", "e5-1-5-3-c2"],
+  "reasoning-g5-bridge-water": ["e5-1-5-3-c1"],
+  "reasoning-g5-bridge-triangle": ["e5-1-6-4-c2", "e5-1-6-4-c4"],
+  "reasoning-g5-bridge-bookmarks": ["e5-2-6-2-c3", "e5-2-6-2-c1"],
+  "reasoning-g5-bridge-cranes": ["e5-2-6-2-c2", "e5-2-6-2-c1"],
+};
+
+export const m2GraphsAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m2-valve-order": ["m2-04-07-c2", "m2-04-07-c4"],
+  "reasoning-m2-express-stops": ["m2-04-07-c1", "m2-04-07-c4"],
+  "reasoning-m2-marker-distances": ["m2-04-07-c4", "m2-04-07-c1"],
+  "reasoning-m2-exchange-flows": ["m2-04-07-c2", "m2-04-07-c4"],
+};
+
+export const g6ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g6-reach-visitors": ["e6-1-4-1-c1", "e6-1-4-1-c2"],
+  "reasoning-g6-reach-buttons": ["e6-1-4-1-c1", "e6-1-4-1-c3"],
+  "reasoning-g6-reach-edges": ["e6-1-4-2-c1", "e6-1-4-2-c3"],
+  "reasoning-g6-reach-rods": ["e6-1-4-2-c1", "e6-1-4-2-c3"],
+  "reasoning-g6-reach-harvest": ["e6-1-5-1-c1", "e6-1-5-1-c3"],
+  "reasoning-g6-reach-clubs": ["e6-1-5-1-c1", "e6-1-5-1-c2"],
+  "reasoning-g6-reach-magnets": ["e6-1-5-3-c1", "e6-1-5-3-c3"],
+  "reasoning-g6-reach-courses": ["e6-1-5-3-c1", "e6-1-5-3-c3"],
+  "reasoning-g6-reach-ruler": ["e6-2-5-1-c5", "e6-2-5-1-c6"],
+  "reasoning-g6-reach-lights": ["e6-2-5-1-c1", "e6-2-5-1-c5"],
+  "reasoning-g6-reach-grid": ["e6-2-5-3-c1", "e6-2-5-3-c3"],
+  "reasoning-g6-reach-cutout": ["e6-2-5-3-c1", "e6-2-5-3-c2"],
+};
+
+export const m3CyclicAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m3-equal-diagonals": ["m3-06-04-c1"],
+  "reasoning-m3-bisector-sides": ["m3-06-04-c2"],
+  "reasoning-m3-return-angle": ["m3-06-04-c3"],
+  "reasoning-m3-diameter-extension": ["m3-06-04-c3"],
+  "reasoning-m3-incenter-gap": ["m3-06-04-c2"],
+  "reasoning-m3-opposite-midpoint": ["m3-06-04-c4"],
+  "reasoning-m3-equal-radii": ["m3-06-04-c1"],
+  "reasoning-m3-equilateral-arcs": ["m3-06-04-c1", "m3-06-04-c2"],
+  "reasoning-m3-same-side-observers": ["m3-06-04-c4"],
+  "reasoning-m3-joined-quadrilaterals": ["m3-06-04-c3"],
+};
+
+export const m2ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m2-reach-image-range": ["m2-02-01-c9", "m2-02-01-c10"],
+  "reasoning-m2-reach-universal": ["m2-02-01-c9", "m2-02-01-c10"],
+  "reasoning-m2-reach-recorded-mean": ["m2-02-04-c2", "m2-02-04-c3"],
+  "reasoning-m2-reach-different-prices": ["m2-02-04-c3", "m2-02-04-c5"],
+  "reasoning-m2-reach-exchange": ["m2-02-07-c1", "m2-02-07-c5"],
+  "reasoning-m2-reach-order": ["m2-02-07-c1", "m2-02-07-c4"],
+  "reasoning-m2-reach-equal-magnitudes": ["m2-03-03-c5"],
+  "reasoning-m2-reach-reciprocals": ["m2-03-03-c5", "m2-03-03-c4"],
+  "reasoning-m2-reach-equation-cards": ["m2-03-05-c2", "m2-03-05-c3"],
+  "reasoning-m2-reach-exceptional-values": ["m2-03-05-c2", "m2-03-05-c3"],
+  "reasoning-m2-reach-alloys": ["m2-03-09-c3", "m2-03-09-c5"],
+  "reasoning-m2-reach-bottles": ["m2-03-09-c2", "m2-03-09-c3"],
+};
+
+export const g3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g3-reach-rings": ["e3-1-3-1-c4", "e3-1-3-1-c1"],
+  "reasoning-g3-reach-clips": ["e3-1-3-1-c4", "e3-1-3-1-c1"],
+  "reasoning-g3-reach-notepaper": ["e3-1-6-1-c1"],
+  "reasoning-g3-reach-folds": ["e3-1-6-1-c1"],
+  "reasoning-g3-reach-layers": ["e3-1-2-1-c4", "e3-1-2-1-c7"],
+  "reasoning-g3-reach-traces": ["e3-1-2-1-c4"],
+  "reasoning-g3-reach-repairs": ["e3-2-3-1-c5", "e3-2-3-1-c3"],
+  "reasoning-g3-reach-tags": ["e3-2-3-1-c3"],
+  "reasoning-g3-reach-stamps": ["e3-1-6-6-c4"],
+  "reasoning-g3-reach-mosaics": ["e3-1-6-6-c4"],
+  "reasoning-g3-reach-cups": ["e3-2-5-1-c4", "e3-2-5-1-c3"],
+  "reasoning-g3-reach-guarantee": ["e3-2-5-1-c4", "e3-2-5-1-c3"],
+};
+
+export const m1ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m1-reach-prime-sums": ["m1-01-01-c1", "m1-01-01-c3"],
+  "reasoning-m1-reach-prime-ring": ["m1-01-01-c1", "m1-01-01-c3"],
+  "reasoning-m1-reach-divisor-rows": ["m1-01-02-c5", "m1-01-02-c6"],
+  "reasoning-m1-reach-square-leaders": ["m1-01-02-c6", "m1-01-02-c7"],
+  "reasoning-m1-reach-hidden-greatest": ["m1-01-03-c3"],
+  "reasoning-m1-reach-common-choices": ["m1-01-03-c3"],
+  "reasoning-m1-reach-same-multiples": ["m1-01-04-c3", "m1-01-04-c5"],
+  "reasoning-m1-reach-matching-tests": ["m1-01-04-c3", "m1-01-04-c5"],
+  "reasoning-m1-reach-rank-neighbours": ["m1-02-02-c4", "m1-02-02-c5"],
+  "reasoning-m1-reach-marked-distances": ["m1-02-02-c4", "m1-02-02-c5"],
+  "reasoning-m1-reach-coefficient-pairs": ["m1-03-04-c4"],
+  "reasoning-m1-reach-exchanged-equation": ["m1-03-04-c4", "m1-03-04-c7"],
+};
+
+export const g4ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g4-reach-covered-digits": ["e4-1-1-2-c1", "e4-1-1-2-c2"],
+  "reasoning-g4-reach-closest-cards": ["e4-1-1-2-c1", "e4-1-1-2-c2"],
+  "reasoning-g4-reach-angle-notes": ["e4-1-2-5-c1", "e4-1-2-5-c2"],
+  "reasoning-g4-reach-lost-corners": ["e4-1-2-5-c1", "e4-1-2-5-c2"],
+  "reasoning-g4-reach-blue-angles": ["e4-2-2-4-c3"],
+  "reasoning-g4-reach-angle-ring": ["e4-2-2-4-c3"],
+  "reasoning-g4-reach-foot": ["e4-2-4-1-c2", "e4-2-4-1-c3"],
+  "reasoning-g4-reach-grid-lines": ["e4-2-4-1-c2", "e4-2-4-1-c3"],
+  "reasoning-g4-reach-rental": ["e4-2-5-3-c1", "e4-2-5-3-c2"],
+  "reasoning-g4-reach-birds": ["e4-2-5-3-c1", "e4-2-5-3-c2"],
+  "reasoning-g4-reach-diagonal-route": ["e4-2-6-3-c1", "e4-2-6-3-c3"],
+  "reasoning-g4-reach-cuts": ["e4-2-6-3-c1", "e4-2-6-3-c3"],
+};
+
+export const g5ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g5-reach-lockers": ["e5-1-3-1-c1", "e5-1-3-1-c3"],
+  "reasoning-g5-reach-switches": ["e5-1-3-1-c1", "e5-1-3-1-c3"],
+  "reasoning-g5-reach-sums": ["e5-1-4-3-c1", "e5-1-4-3-c3"],
+  "reasoning-g5-reach-notes": ["e5-1-4-3-c1", "e5-1-4-3-c2"],
+  "reasoning-g5-reach-matches": ["e5-1-4-5-c2", "e5-1-4-5-c3"],
+  "reasoning-g5-reach-flags": ["e5-1-4-5-c2", "e5-1-4-5-c3"],
+  "reasoning-g5-reach-window": ["e5-1-6-5-c1", "e5-1-6-5-c7"],
+  "reasoning-g5-reach-diagonals": ["e5-1-6-5-c1", "e5-1-6-5-c2"],
+  "reasoning-g5-reach-admissions": ["e5-2-1-3-c2", "e5-2-1-3-c3"],
+  "reasoning-g5-reach-theatre": ["e5-2-1-3-c2", "e5-2-1-3-c3"],
+  "reasoning-g5-reach-pebbles": ["e5-2-6-3-c3", "e5-2-6-3-c4"],
+  "reasoning-g5-reach-draw": ["e5-2-6-3-c3", "e5-2-6-3-c4"],
+};
+
+export const m2ContextAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m2-context-distance-log": ["m2-04-07-c1"],
+  "reasoning-m2-context-water-orders": ["m2-04-07-c2"],
+  "reasoning-m2-context-three-areas": ["m2-04-07-c5"],
+  "reasoning-m2-context-fixed-point": ["m2-04-07-c5"],
+  "reasoning-m2-context-rounded-distance": ["m2-04-07-c1"],
+  "reasoning-m2-context-overflow": ["m2-04-07-c2"],
+  "reasoning-m2-context-sweep": ["m2-04-07-c5"],
+  "reasoning-m2-context-race": ["m2-04-07-c1"],
+};
+
+/** These are actually required by the solution. A second concept never
+ * increases the number of distinct strategies available to a worksheet. */
+const core: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m1-digit-insertion": ["m1-03-08-c2", "m1-03-08-c5"],
+  "reasoning-m1-missing-angles": ["m1-06-02-c1", "m1-06-02-c3"],
+  "reasoning-m2-festival-booths": ["m2-02-05-c1", "m2-02-05-c3"],
+  "reasoning-m2-stopped-game": ["m2-09-04-c1"],
+  "reasoning-g5-book-means": ["e5-2-6-2-c1", "e5-2-6-2-c2"],
+  "reasoning-g5-half-turn": ["e5-2-3-4-c2", "e5-2-3-4-c3"],
+  "reasoning-g6-survey-graphs": ["e6-1-5-5-c1", "e6-1-5-5-c3"],
+  "reasoning-g6-painted-towers": ["e6-2-3-4-c2", "e6-2-3-4-c3"],
+  "reasoning-m3-cyclic-angle-gaps": ["m3-06-04-c1", "m3-06-04-c4"],
+  "reasoning-m3-tower-sightlines": ["m3-05-03-c1", "m3-05-03-c6"],
+  "reasoning-m3-bead-pairs": ["m3-03-03-c1", "m3-03-03-c2"],
+  "reasoning-g3-spare-beads": ["e3-2-2-3-c1", "e3-2-2-3-c3"],
+  "reasoning-g3-crossed-remainders": ["e3-2-2-3-c3", "e3-2-2-3-c1"],
+  "reasoning-g3-overlapping-recordings": ["e3-1-5-6-c3", "e3-1-5-6-c1"],
+  "reasoning-g3-balance-exchange": ["e3-2-5-6-c1"],
+  "reasoning-g4-partial-products": ["e4-1-3-2-c1"],
+  "reasoning-g4-product-endings": ["e4-1-3-2-c1"],
+  "reasoning-g4-split-triangles": ["e4-2-2-2-c2", "e4-2-2-2-c3"],
+  "reasoning-g4-shape-neighbours": ["e4-1-6-2-c1"],
+  "reasoning-g5-track-records": ["e5-1-2-5-c1", "e5-1-2-5-c3"],
+  "reasoning-g5-flash-intervals": ["e5-1-2-5-c2", "e5-1-2-5-c3"],
+  "reasoning-g6-paper-transfer": ["e6-2-4-5-c1", "e6-2-4-5-c3"],
+  "reasoning-g6-bead-shares": ["e6-2-4-5-c1", "e6-2-4-5-c2"],
+  "reasoning-m1-bag-sets": ["m1-01-05-c4", "m1-01-05-c2"],
+  "reasoning-m1-flash-intervals": ["m1-01-05-c3", "m1-01-05-c2"],
+  "reasoning-m2-robot-gaps": ["m2-04-07-c1"],
+  "reasoning-m2-tank-levels": ["m2-04-07-c2"],
+  "reasoning-m3-circle-perpendicular-feet": ["m3-06-04-c4"],
+  "reasoning-m3-circle-parallel-chord": ["m3-06-04-c2"],
+  "reasoning-m3-secant-areas": ["m3-06-04-c2", "m3-06-04-c3"],
+  "reasoning-m3-parabola": ["m3-04-02-c3", "m3-04-02-c4"],
+  "reasoning-m3-spread": ["m3-07-01-c6", "m3-07-01-c7"],
+};
+
+export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
+  {
+    ...core,
+    ...m2ContextAnchors,
+    ...g5DivisibilityAnchors,
+    ...g5ReachAnchors,
+    ...g4ReachAnchors,
+    ...m1ReachAnchors,
+    ...g3ReachAnchors,
+    ...m2ReachAnchors,
+    ...m3CyclicAnchors,
+    ...g6ReachAnchors,
+    ...m2GraphsAnchors,
+    ...g5BridgeAnchors,
+    ...g4BridgeAnchors,
+    ...m1BridgeAnchors,
+    ...g3BridgeAnchors,
+    ...m2BridgeAnchors,
+    ...g6BridgeAnchors,
+    ...m3IntervalsAnchors,
+    ...m3RealsAnchors,
+    ...m3RadicalsAnchors,
+    ...m3RootsAnchors,
+    ...m1MediumAnchors,
+    ...g4MediumAnchors,
+    ...g6MediumAnchors,
+    ...m2MediumAnchors,
+    ...g3MediumAnchors,
+    ...m3MediumAnchors,
+    ...g6DepthAnchors,
+    ...g5MediumAnchors,
+    ...g4DepthAnchors,
+    ...m1DepthAnchors,
+    ...g3DepthAnchors,
+    ...m3DepthAnchors,
+    ...m2DepthAnchors,
+    ...g5DepthAnchors,
+  };
+
+export function conceptsOfStrategy(familyId: string): readonly string[] {
+  return Object.hasOwn(reasoningConceptIds, familyId)
+    ? reasoningConceptIds[familyId]
+    : [];
+}

@@ -63,7 +63,8 @@ import {
 import { CURRICULUM_UNITS } from "../../../prisma/seed-data/units";
 import { assembleExchange } from "@/lib/textbook/server/exchange";
 import { validateTextbookIntegrity } from "@/lib/textbook/integrity.server";
-import { conceptScriptFor } from "@/lib/textbook/conceptScripts";
+import { loadTextbookConceptFormat } from "@/lib/textbook/server/quickCreate/conceptFormatSource";
+import { distinctArithmetic } from "../helpers/textbookArithmeticFixtures";
 import { chooseRestStory } from "@/lib/textbook/restStories";
 import { openTextbookDb, type Db } from "../helpers/textbookPglite";
 import { publishDeps } from "@/lib/textbook/publish/deps.server";
@@ -145,16 +146,18 @@ describe("quick create prepared script and frozen visual integration", () => {
       result.book.draftEditionId!,
       { exportedAt: new Date().toISOString() },
     );
-    const script = conceptScriptFor(
-      `${seed.grade}::${seed.chapter}::${seed.section}`,
-    )!;
+    const source = await loadTextbookConceptFormat("e3", "dialogue", cast);
+    // Current original dialogue for the first section of 초3, with this cast.
+    const script = source("1-1-1");
+    if (script?.format !== "dialogue")
+      throw Error("Missing current dialogue manuscript");
     const turns = exchange.units.flatMap((u) =>
       u.sections.flatMap((s) =>
         s.blocks.flatMap((b) => (b.kind === "dialogue" ? b.turns : [])),
       ),
     );
     expect(turns.map((t) => t.markdown)).toEqual(
-      script.dialogue.map((t) => t.markdown),
+      script.turns.map((t) => t.markdown),
     );
     expect(
       turns.every(
@@ -271,13 +274,11 @@ describe("quick create prepared script and frozen visual integration", () => {
         const bankItem = await insertBankProblem(pg, id, {
           difficulty: "기본",
           questionType: "단답형",
-          content: `$${count + 2} + ${index + 1}$을 계산하시오.`,
-          answer: String(count + index + 3),
-          solution: `$${count + 2} + ${index + 1} = ${count + index + 3}$`,
+          ...distinctArithmetic(count, index),
         });
         await pg.query(`UPDATE "problem" SET "family_key"=$2 WHERE "id"=$1`, [
           bankItem.id,
-          `mid:arithmetic-addition:${index}`,
+          `mid:mixed-sums:${index}:${count}`,
         ]);
       }
     }

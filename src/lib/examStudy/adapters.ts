@@ -21,6 +21,11 @@ import { asMultipleChoice } from "@/lib/engine/deriveFormats";
 import { hasChoices } from "@/lib/problem/choiceCountRule";
 import { answerIsChoiceNumber } from "@/lib/problem/provenance";
 import { draftErrors } from "./evidence";
+import {
+  confirmLegacyRegistration,
+  deferredLegacyRegistration,
+  type LegacyRegistration,
+} from "./deferredLegacyCatalog";
 import { legacyCanonicalParams } from "./identity";
 import { curatedLegacyCheck } from "./legacyVerification";
 import { legacyReinforcement } from "./legacyReinforcement";
@@ -107,22 +112,38 @@ type AdapterDefinition = Pick<
 function adapter(definition: AdapterDefinition): ExamStudyFamily | undefined {
   const reinforcement = legacyReinforcement(definition.id, definition.make);
   const make = reinforcement?.make ?? definition.make;
-  let sample: ExamStudyDraft | undefined;
-  try {
-    sample = make(20261018, 0);
-  } catch {
-    /* Keep broken generators out of the selectable catalog. */
-  }
-  const formats = supportedFormats(
-    sample,
-    definition.allowMultipleChoice !== false,
-  );
-  if (!sample || !formats.length || draftErrors(sample).length)
-    return undefined;
+  const probe = (): LegacyRegistration | undefined => {
+    let sample: ExamStudyDraft;
+    try {
+      sample = make(20261018, 0);
+    } catch {
+      return;
+    }
+    const formats = supportedFormats(
+      sample,
+      definition.allowMultipleChoice !== false,
+    );
+    if (!formats.length || draftErrors(sample).length) return;
+    // An absent figure in this particular seed does not forbid figures in other variants.
+    const firstFigure = sample.figureSpec;
+    return {
+      formats,
+      representation: firstFigure ? "figure-required" : "figure-optional",
+      figureKinds:
+        firstFigure && typeof firstFigure.kind === "string"
+          ? [firstFigure.kind]
+          : [],
+    };
+  };
+  const declared = deferredLegacyRegistration(definition.id);
+  const registration = declared ?? probe();
+  if (!registration) return;
+  const confirm = declared
+    ? confirmLegacyRegistration(definition.id, declared, probe)
+    : undefined;
   const curated = definition.legacyKey
     ? curatedLegacyCheck(definition.legacyKey)
     : undefined;
-  const firstFigure = sample.figureSpec;
   return {
     id: definition.id,
     version: reinforcement?.version ?? LEGACY_VERSION,
@@ -145,14 +166,8 @@ function adapter(definition: AdapterDefinition): ExamStudyFamily | undefined {
             requirement,
             level: "component",
           })),
-    formats,
+    ...registration,
     difficulties: definition.difficulty ? [definition.difficulty] : [],
-    // A sample with no figure does not assert that every variant lacks a figure.
-    representation: firstFigure ? "figure-required" : "figure-optional",
-    figureKinds:
-      firstFigure && typeof firstFigure.kind === "string"
-        ? [firstFigure.kind]
-        : [],
     paramDomain: reinforcement?.paramDomain ?? {
       kind: "sampled",
       description: "기존 등록 문형의 유한 시도 표본; 전체 변형 수 미측정",
@@ -160,6 +175,7 @@ function adapter(definition: AdapterDefinition): ExamStudyFamily | undefined {
     },
     evidence: reinforcement?.evidence ?? curated?.evidence,
     generate(seed, variant) {
+      confirm?.();
       const item = make(seed, variant);
       return reinforcement
         ? item

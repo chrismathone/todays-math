@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { chooseReasoningSet } from "@/components/exam-practice/reasoningSelection";
 import type {
   ExamStudyGenerateRequest,
   ExamStudyGeneration,
@@ -35,7 +36,11 @@ import {
   generateExamStudy,
   getExamStudyCatalog,
 } from "@/lib/examStudy";
-import { createExamStudy, resolveExamStudy } from "@/lib/examStudyRoutes";
+import {
+  createExamStudy,
+  resolveExamStudy,
+  examStudyCatalog,
+} from "@/lib/examStudyRoutes";
 
 beforeEach(() => {
   // Keep the real same-origin guard independent of the runner's deployment URL.
@@ -68,6 +73,39 @@ describe("integrated registered exam-study generation", () => {
     expect(
       catalog.families.filter((f) => f.source === "authored").length,
     ).toBeGreaterThanOrEqual(22);
+  });
+
+  it("returns only textbook concept labels and variant counts on the actual grade-5 practice route", async () => {
+    const response = await examStudyCatalog(
+      new Request(
+        "http://localhost/api/exam/practice?course=" +
+          encodeURIComponent("초5"),
+      ),
+    );
+    expect(response.status).toBe(200);
+    const { data } = (await response.json()) as {
+      data: ReturnType<typeof getExamStudyCatalog>;
+    };
+    expect(data.coreConceptCounts).toEqual({ 초5: 197 });
+    expect(data.families.every((f) => f.course === "초5")).toBe(true);
+    const strategies = data.families.filter(
+      (f) => f.practiceGroup === "reasoning",
+    );
+    expect(
+      strategies.every(
+        (f) => f.caseCount && f.caseCount >= 12 && f.concepts?.length,
+      ),
+    ).toBe(true);
+    const flash = strategies.find(
+      (f) => f.id === "reasoning-g5-flash-intervals",
+    );
+    expect(flash?.concepts?.map((c) => c.id)).toEqual([
+      "e5-1-2-5-c2",
+      "e5-1-2-5-c3",
+    ]);
+    expect(JSON.stringify(strategies)).not.toMatch(
+      /"(answer|solution|parameters|cases)"\s*:/,
+    );
   });
 
   it.each(EXAM_STUDY_PROFILES)(
@@ -122,6 +160,101 @@ describe("integrated registered exam-study generation", () => {
       ))
         expect(q.rubric?.criteria.length).toBeGreaterThan(1);
     },
+  );
+
+  it.each(["초3", "초4", "초5", "초6", "중1", "중2", "중3"] as const)(
+    "%s · generates every reasoning strategy in valid batches and rechecks the exact sets for print",
+    async (course) => {
+      const catalog = getExamStudyCatalog(course);
+      const registered = catalog.families.filter(
+        (f) => f.practiceGroup === "reasoning",
+      );
+      expect(registered.length).toBeGreaterThanOrEqual(20);
+      const made = new Set<string>();
+      const output: ExamStudyGeneration["questions"][number][] = [];
+      const max = catalog.limits.maxQuestions;
+      if (registered.length > max) {
+        const excess = await createExamStudy(
+          request({
+            course,
+            format: "서술형",
+            seed: 0,
+            count: max + 1,
+            maxPerFamily: 1,
+            familyIds: registered.slice(0, max + 1).map((f) => f.id),
+          }),
+        );
+        expect(excess.status).toBe(400);
+      }
+      for (let start = 0; start < registered.length; start += max) {
+        const chosen = chooseReasoningSet(
+          registered,
+          Math.min(registered.length - start, max),
+          [],
+          start,
+          made,
+        );
+        expect(chosen.size).toBe(Math.min(registered.length - start, max));
+        const recipe: ExamStudyGenerateRequest = {
+          course,
+          format: "서술형",
+          seed: 20261213,
+          count: chosen.size,
+          maxPerFamily: 1,
+          familyIds: [...chosen],
+        };
+        const response = await createExamStudy(request(recipe));
+        expect(response.status).toBe(200);
+        const result = (await response.json()).data as ExamStudyGeneration;
+        expect(result.status).toBe("complete");
+        expect(result.questions).toHaveLength(chosen.size);
+        expect(new Set(result.questions.map((q) => q.familyId))).toEqual(
+          chosen,
+        );
+        for (const q of result.questions) {
+          expect(made.has(q.familyId)).toBe(false);
+          made.add(q.familyId);
+          output.push(q);
+        }
+        expect(result.requirements).toHaveLength(0);
+        expect(
+          result.questions.every(
+            (q) => q.rubric?.revision === 2 && q.questionType === "서술형",
+          ),
+        ).toBe(true);
+
+        const resolved = await resolveExamStudy(
+          request(
+            { recipe: result.recipe, expectedDigest: result.digest },
+            true,
+          ),
+        );
+        expect(resolved.status).toBe(200);
+        expect((await resolved.json()).data.digest).toEqual(result.digest);
+        const altered = await resolveExamStudy(
+          request(
+            {
+              recipe: { ...result.recipe, seed: recipe.seed + 1 },
+              expectedDigest: result.digest,
+            },
+            true,
+          ),
+        );
+        expect(altered.status).toBe(409);
+      }
+      expect(made).toEqual(new Set(registered.map((f) => f.id)));
+      expect(output).toHaveLength(registered.length);
+      if (course === "중3") {
+        const figure = output.find(
+          (q) => q.familyId === "reasoning-m3-secant-areas",
+        );
+        expect(figure?.figureSvg).toMatch(/<svg[\s>]/);
+        expect(figure?.figureSvg).toContain(
+          'data-label="$\\overline{\\mathrm{PC}}=',
+        );
+      }
+    },
+    60_000,
   );
 
   it("runs authenticated API → actual math → strict Python SVG → reproducible output confirmation", async () => {
