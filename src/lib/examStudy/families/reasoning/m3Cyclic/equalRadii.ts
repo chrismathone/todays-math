@@ -66,7 +66,7 @@ function list(entries: { corner: number; same: boolean }[]) {
     .join(", ");
 }
 
-function make([a, c]: (typeof givens)[number], i: number): ReasoningCase {
+function make([a, c]: readonly [number, number], i: number): ReasoningCase {
   const { a: left, b: right, goal, print } = prompt.at(i);
   const b = 180 - a - c,
     opposite = 180 - b,

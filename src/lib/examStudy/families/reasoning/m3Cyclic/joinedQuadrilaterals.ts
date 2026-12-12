@@ -87,19 +87,21 @@ function make(
     b: secondForm,
     print,
   } = prompt.at(i >= 12 && fromA ? i + 4 : i);
-  const given = {
+  const leftValues: Record<typeof firstForm, Record<string, number>> = {
     split: { ap: a, pb: b },
     fromA: { ap: a, ab: s },
     fromB: { ab: s, pb: b },
     longerA: { ab: s, apMinusPb: a - b },
     longerB: { ab: s, pbMinusAp: b - a },
-  }[firstForm];
-  const other = {
+  };
+  const rightValues: Record<typeof secondForm, Record<string, number>> = {
     both: { short: small, long: big },
     shorter: { cd: n, short: small },
     longer: { cd: n, long: big },
     gap: { cd: n, gap: big - small },
-  }[secondForm];
+  };
+  const given = leftValues[firstForm],
+    other = rightValues[secondForm];
   const ordered = {
     split: `$${ab}=${a}+${b}=${s}$`,
     fromA: `$${pb}=${s}-${a}=${b}$`,
