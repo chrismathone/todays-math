@@ -19,8 +19,24 @@ import type {
   ReasoningFamily,
 } from "@/lib/examStudy/families/reasoning/types";
 
-const [rosters, race, resize, planters] = g6BridgeFamilies;
+const [
+  rosters,
+  race,
+  resize,
+  planters,
+  pottery,
+  mosaic,
+  alignedStrips,
+  rotatingDiscs,
+] = g6BridgeFamilies;
 const terms: Record<string, string> = {
+  "e6-1-5-2-c1": "항목별 백분율의 뜻",
+  "e6-1-5-2-c2": "띠의 경계 정하기",
+  "e6-1-5-4-c1": "원그래프 준비",
+  "e6-1-5-4-c2": "원그래프 눈금 한 칸의 백분율",
+  "e6-2-1-2-c2": "분모가 다른 (분수)$\\div$(분수)",
+  "e6-2-1-2-c3": "통분하는 까닭",
+  "e6-2-5-4-c2": "원의 넓이",
   "e6-1-4-3-c4": "비율을 구하는 식",
   "e6-1-4-3-c5": "기준량이 바뀔 때",
   "e6-1-6-2-c4": "직육면체의 부피",
@@ -551,6 +567,314 @@ it.each(planters.cases)(
     else expect(planters.solve(equal)).not.toContain("가가 더 높을 때");
     expect(() =>
       planters.solve(q.content.replace("가에서 나로", "나에서 가로")),
+    ).toThrow();
+  },
+);
+
+it.each(pottery.cases)(
+  "weighs every pair of cup counts with and without the packaging rule %#",
+  (q) => {
+    const [p, b, r, d, total, n, g, pack] = values(q.content);
+    const bothFirst = q.content.includes("않는다. 작은 잔과 큰 잔");
+    const bothSecond = q.content.includes("이고, 작은 잔과 큰 잔");
+    const sizes = bothFirst
+      ? "한 쌍과 큰 잔"
+      : bothSecond
+        ? "작은 잔과 한 쌍"
+        : "각각";
+    const shortage = q.content.includes("모자란다");
+    const packBig = q.content.includes("\n\n큰 잔은");
+    expect(q.parameters).toEqual({
+      sizes,
+      first: [p, b],
+      second: [r, d],
+      total,
+      shortage,
+      offset: [n, g],
+      packBig,
+      pack,
+    });
+    const small = p / b - (bothFirst ? r / d : 0);
+    const large = r / d - (bothSecond ? p / b : 0);
+    const stock = shortage ? total * large - n / g : total * small + n / g;
+    const options = range(0, total)
+      .map((big) => ({
+        big,
+        little: total - big,
+        spare: stock - big * large - (total - big) * small,
+      }))
+      .filter((row) => row.spare >= -1e-9);
+    const packed = options.filter(
+      (row) => (packBig ? row.big : row.little) % pack === 0,
+    );
+    const { big, little, spare } = packed.at(-1)!;
+    const [largeCount, smallCount, top, bottom] = values(q.answer);
+    expect([largeCount, smallCount]).toEqual([big, little]);
+    expect(top / bottom).toBeCloseTo(spare, 10);
+    expect(big).toBeGreaterThan(0);
+    expect(little).toBeGreaterThan(0);
+    expect(options.at(-1)!.big).toBeGreaterThan(big);
+    expect(spare).toBeGreaterThan(large - small);
+    expect(spare).toBeLessThan(pack * (large - small));
+    expect((n / g / (large - small)) % 1).toBeGreaterThan(1e-6);
+    const reducedDen = range(1, b * d).find(
+      (k) =>
+        Math.abs((large - small) * k - Math.round((large - small) * k)) < 1e-9,
+    );
+    expect(reducedDen).not.toBe(g);
+    for (const [i, v] of values(q.content).entries())
+      witness(pottery, q, i, [v + 1, v - 1, ...range(1, 35)]);
+    expect(() =>
+      pottery.solve(q.content.replace("전부", "거의 전부")),
+    ).toThrow();
+    expect(() =>
+      pottery.solve(
+        q.content.replace(
+          shortage ? "모자란다" : "남는다",
+          shortage ? "남는다" : "모자란다",
+        ),
+      ),
+    ).toThrow();
+  },
+);
+
+it.each(mosaic.cases)(
+  "constructs every square subdivision and compares both orders of the circumference totals %#",
+  (q) => {
+    const [count, k, area, length, pi] = values(q.content);
+    const grid = q.content.includes("각각 $");
+    const n = grid ? count * count : count;
+    const white = q.content.includes("색칠하지 않은");
+    const measurement = q.content.includes("모든 원의 둘레")
+      ? "모두"
+      : q.content.includes("합의 차")
+        ? "차"
+        : "작은";
+    expect(q.parameters).toEqual({
+      grid,
+      count,
+      divisions: k,
+      white,
+      area,
+      measurement,
+      length,
+    });
+    const [smallRadius, ...answers] = values(q.answer);
+    const larger = k * smallRadius;
+    const options = range(1, n - 1).map((m) => {
+      const radii = [
+        ...Array<number>(n - m).fill(larger),
+        ...Array<number>(m * k * k).fill(smallRadius),
+      ];
+      const painted = radii.reduce((sum, r) => sum + r * r * pi, 0);
+      const largeSum = radii
+        .filter((r) => r === larger)
+        .reduce((sum, r) => sum + 2 * r * pi, 0);
+      const smallSum = radii
+        .filter((r) => r === smallRadius)
+        .reduce((sum, r) => sum + 2 * r * pi, 0);
+      return {
+        m,
+        painted,
+        total: radii.length,
+        reading:
+          measurement === "모두"
+            ? largeSum + smallSum
+            : measurement === "차"
+              ? Math.abs(largeSum - smallSum)
+              : smallSum,
+        order: Math.sign(largeSum - smallSum),
+      };
+    });
+    for (const row of options)
+      expect(
+        white ? 4 * larger * larger * n - row.painted : row.painted,
+      ).toBeCloseTo(area, 8);
+    const hits = options.filter((row) => Math.abs(row.reading - length) < 1e-9);
+    expect(answers).toEqual(hits.flatMap((row) => [row.m, row.total]));
+    expect(hits).toHaveLength(measurement === "차" ? 2 : 1);
+    if (measurement === "차")
+      expect(hits.map((row) => row.order)).toEqual([1, -1]);
+    witness(mosaic, q, 0, range(2, 80));
+    witness(mosaic, q, 1, range(2, 9));
+    // Keep the perimeter fixed, but change the radius and subdivision count.
+    witness(
+      mosaic,
+      q,
+      2,
+      range(1, 15).map((r) => Math.round(n * r * r * (white ? 86 : 314)) / 100),
+    );
+    witness(
+      mosaic,
+      q,
+      3,
+      options.map((r) => Math.round(r.reading * 100) / 100),
+    );
+    expect(() =>
+      mosaic.solve(q.content.replace("3.14$로", "3.15$로")),
+    ).toThrow();
+    expect(() =>
+      mosaic.solve(q.content.replace("네 변에", "두 변에")),
+    ).toThrow();
+  },
+);
+
+it.each(alignedStrips.cases)(
+  "places all four pieces in every order and needs every boundary and the position rule %#",
+  (q) => {
+    const [p, s, t, total, spring, summer, autumn] = values(q.content);
+    const counts = [spring, summer, autumn];
+    const fromRight = q.content.includes("오른쪽 끝에서");
+    const first = q.content.includes("놓되 봄") ? "봄" : "여름";
+    const other = first === "봄" ? "가을" : "겨울";
+    const rule = q.content.includes("보다 왼쪽")
+      ? "앞"
+      : q.content.includes("붙여")
+        ? "이웃"
+        : "따로";
+    expect(q.parameters).toEqual({
+      fromRight,
+      ticks: [p, s, t],
+      total,
+      counts,
+      first,
+      other,
+      rule,
+    });
+    const targets = [p, s, t].map((n) => (fromRight ? 100 - n : n) * total);
+    const names = ["봄", "여름", "가을", "겨울"];
+    const widths = [...counts, total - spring - summer - autumn];
+    // Pick the two ends and then the second piece. The final unused season
+    // is forced, so these four by three by two layouts are all distinct.
+    const options = [];
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 4; j++)
+        for (let k = 0; k < 4; k++) {
+          if (new Set([i, j, k]).size !== 3) continue;
+          const order = [i, k, 6 - i - j - k, j].map((v) => names[v]);
+          const at = [widths[i], widths[i] + widths[k], total - widths[j]].map(
+            (n) => n * 100,
+          );
+          const hits = targets.filter((x) => at.includes(x));
+          const x = order.indexOf(first),
+            y = order.indexOf(other);
+          const legal =
+            rule === "앞"
+              ? x < y
+              : (Math.abs(x - y) === 1) === (rule === "이웃");
+          options.push({ order: order.join("·"), hits, legal });
+        }
+    expect(options).toHaveLength(24);
+    expect(options.some((row) => row.hits.length === 3)).toBe(false);
+    const best = options.filter((row) => row.hits.length === 2);
+    expect(best.some((row) => !row.legal)).toBe(true);
+    const winners = best.filter((row) => row.legal);
+    expect(new Set(winners.flatMap((row) => row.hits))).toEqual(
+      new Set(targets),
+    );
+    expect(q.answer).toMatch(/^최대 \$2\$곳, 순서는 /);
+    expect(q.answer.split("순서는 ")[1].split(", ").sort()).toEqual(
+      winners.map((row) => row.order).sort(),
+    );
+    for (const [i, v] of values(q.content).entries())
+      witness(alignedStrips, q, i, [v - 1, v + 1]);
+    const reverse = q.content.replace(
+      fromRight ? "오른쪽 끝에서" : "왼쪽 끝에서",
+      fromRight ? "왼쪽 끝에서" : "오른쪽 끝에서",
+    );
+    expect(alignedStrips.solve(reverse)).not.toBe(q.answer);
+    expect(() =>
+      alignedStrips.solve(replaceData(q.content, 3, spring + summer + autumn)),
+    ).toThrow();
+    expect(() =>
+      alignedStrips.solve(q.content.replace("한 조각씩", "두 조각씩")),
+    ).toThrow();
+  },
+);
+
+it.each(rotatingDiscs.cases)(
+  "checks all rotations cell by cell, including the wrap-around and the opposite direction %#",
+  (q) => {
+    const [cells, a, firstShown, b, secondShown, overlap] = values(q.content);
+    const reverse = q.content.includes("나 반은 관찰, 제작");
+    const anticlockwise = q.content.includes("시계 반대 방향");
+    const combined = q.content.split("나 반은")[0].includes("합하면")
+      ? "가"
+      : q.content.includes("합하면")
+        ? "나"
+        : "각각";
+    const most = q.content.includes("가장 많을");
+    expect(q.parameters).toEqual({
+      cells,
+      a,
+      firstShown,
+      b,
+      secondShown,
+      combined,
+      reverse,
+      anticlockwise,
+      overlap,
+      most,
+    });
+    const m = firstShown + (combined === "가" ? 0 : a),
+      n = secondShown + (combined === "나" ? 0 : b);
+    const all = range(1, cells - 1).map((shift) => {
+      const counts = [0, 0, 0];
+      for (let pos = 0; pos < cells; pos++) {
+        const orig = (pos + (anticlockwise ? shift : cells - shift)) % cells;
+        const top =
+          orig * 100 < b * cells
+            ? 0
+            : orig * 100 < n * cells
+              ? reverse
+                ? 2
+                : 1
+              : reverse
+                ? 1
+                : 2;
+        const bottom =
+          pos * 100 < a * cells ? 0 : pos * 100 < m * cells ? 1 : 2;
+        if (top === bottom) counts[top]++;
+      }
+      return { counts, shift, total: counts.reduce((x, y) => x + y) };
+    });
+    const feasible = all.filter((row) => row.counts[0] === overlap);
+    expect(feasible).toHaveLength(2);
+    const [first, second] = feasible.sort((x, y) =>
+      most ? y.total - x.total : x.total - y.total,
+    );
+    expect(first.total).not.toBe(second.total);
+    expect(first.counts[1]).not.toBe(second.counts[1]);
+    expect(first.counts[2]).not.toBe(second.counts[2]);
+    expect(values(q.answer)).toEqual([first.total, first.shift]);
+    for (const i of [0, 1, 2, 3, 4, 5])
+      witness(rotatingDiscs, q, i, range(i === 0 ? 10 : 1, 100));
+    const flipped = q.content.replace(
+      anticlockwise ? "만 시계 반대 방향" : "만 시계 방향",
+      anticlockwise ? "만 시계 방향" : "만 시계 반대 방향",
+    );
+    expect(values(rotatingDiscs.solve(flipped))).toEqual([
+      first.total,
+      cells - first.shift,
+    ]);
+    expect(first.shift).not.toBe(cells - first.shift);
+    const other = q.content.replace(
+      most ? "가장 많을" : "가장 적을",
+      most ? "가장 적을" : "가장 많을",
+    );
+    expect(values(rotatingDiscs.solve(other))).toEqual([
+      second.total,
+      second.shift,
+    ]);
+    const reordered = q.content.replace(/나 반은 관찰, .+?\./, (s) =>
+      s.replace(/제작|실험/g, (v) => (v === "제작" ? "실험" : "제작")),
+    );
+    expect(rotatingDiscs.solve(reordered)).not.toBe(q.answer);
+    expect(() =>
+      rotatingDiscs.solve(replaceData(q.content, 5, cells)),
+    ).toThrow();
+    expect(() =>
+      rotatingDiscs.solve(q.content.replace("한 바퀴 미만", "두 바퀴까지")),
     ).toThrow();
   },
 );
