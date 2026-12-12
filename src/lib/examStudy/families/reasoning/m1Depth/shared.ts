@@ -32,3 +32,5 @@ export function operand(n: number): string {
 export function total(ns: readonly number[]): number {
   return ns.reduce((a, b) => a + b, 0);
 }
+
+export const proportionSection = "반비례 관계 y=a/x의 그래프";
