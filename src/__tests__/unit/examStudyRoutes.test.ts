@@ -40,9 +40,11 @@ vi.mock("@/lib/db", () => ({
 vi.mock("@/lib/learn/studentLearningMenusStore", () => ({
   getStudentLearningMenus: vi.fn(async () => ({})),
 }));
-vi.mock("@/lib/examStudy", () => ({
+vi.mock("@/lib/examStudy/generate", () => ({
   generateExamStudy: fixture.generate,
-  getExamStudyCatalog: fixture.catalog,
+}));
+vi.mock("@/lib/examStudy/runtime", () => ({
+  loadStudyCatalog: fixture.catalog,
 }));
 vi.mock("@/lib/figure/renderFigureSpec", () => ({
   renderFigureSpec: fixture.render,

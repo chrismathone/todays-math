@@ -156,28 +156,33 @@ export const hiddenReadingFamily = medium({
       figure,
     );
     check(early !== late);
-    const ticks = { 월: 0, 수: 0 };
+    // Avoid assigning into object members through array destructuring.
+    // Turbopack optimized the previous [ticks.월, ticks.수] to [0, 0].
+    let monday: number;
+    let wednesday: number;
     if (named) {
       check(named === base && named !== other);
       const h = +floor + +count * +cell;
       const second =
         +floor + (+count + (position === "위" ? +diff : -Number(diff))) * +cell;
-      [ticks.월, ticks.수] = named === "월" ? [h, second] : [second, h];
+      monday = named === "월" ? h : second;
+      wednesday = named === "월" ? second : h;
     } else {
       check(taller !== shorter);
       const h = +floor + +lower * +cell;
-      [ticks.월, ticks.수] = taller === "월" ? [h + +cm, h] : [h, h + +cm];
+      monday = taller === "월" ? h + +cm : h;
+      wednesday = taller === "월" ? h : h + +cm;
     }
-    check(Math.min(ticks.월, ticks.수) >= +floor);
+    check(Math.min(monday, wednesday) >= +floor);
     // For a turn outside the two endpoints the shorter leg cannot exceed
     // their gap: the larger change is at least twice the smaller one.
     // Each shape admits at most one height. Require an exact integer
     // witness for BOTH, so no fractional position can have been missed.
-    const distance = Math.abs(ticks.월 - ticks.수);
+    const distance = Math.abs(monday - wednesday);
     const result: string[] = [];
-    for (let t = +floor; t <= Math.max(ticks.월, ticks.수) + distance; t++) {
-      const a = Math.abs(t - ticks.월),
-        b = Math.abs(t - ticks.수);
+    for (let t = +floor; t <= Math.max(monday, wednesday) + distance; t++) {
+      const a = Math.abs(t - monday),
+        b = Math.abs(t - wednesday);
       if (early.startsWith("월") ? a === +k * b : b === +k * a)
         result.push(`$${t}$ cm`);
     }

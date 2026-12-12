@@ -14,7 +14,7 @@ import {
 } from "@/contracts/examStudy.contract";
 import { circledValueRaw } from "@/lib/math/circledNumber";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
-import { deriveStudyMultipleChoice } from "./adapters";
+import { loadStudyFamilies } from "./runtime";
 import { familyCoverage, verifyDraft } from "./evidence";
 import {
   contentDigest,
@@ -34,10 +34,9 @@ import {
 import {
   assertCanonicalParams,
   EXAM_STUDY_ENGINE_VERSION,
-  examStudyFamilies,
   studyManifestVersion,
   validateStudyFamilies,
-} from "./registry";
+} from "./registryCore";
 import { REQUIREMENT_BY_ID } from "./requirements";
 
 export class ExamStudyRequestError extends Error {
@@ -174,7 +173,7 @@ export async function generateExamStudy(
   options: ExamStudyGenerateOptions = {},
 ): Promise<ExamStudyGeneration> {
   const request = parseExamStudyRequest(input);
-  const all = options.families ?? examStudyFamilies();
+  const all = options.families ?? (await loadStudyFamilies());
   if (options.families) validateStudyFamilies(all);
   const profiles = options.profiles ?? EXAM_STUDY_PROFILES;
   validateProfiles(profiles);
@@ -385,6 +384,7 @@ export async function generateExamStudy(
         }
         let draft = base;
         if (request.format === "객관식" && base.questionType === "단답형") {
+          const { deriveStudyMultipleChoice } = await import("./adapters");
           draft = deriveStudyMultipleChoice(
             base,
             family.id,
