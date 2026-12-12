@@ -1,4 +1,5 @@
 import { createReasoningFamily } from "./adapter";
+import { g6DepthFamilies } from "./g6Depth";
 import { g5MediumFamilies } from "./g5Medium";
 import { g4DepthFamilies } from "./g4Depth";
 import { m1DepthFamilies } from "./m1Depth";
@@ -19,6 +20,7 @@ import { spreadFamily } from "./spread";
 import type { ReasoningFamily } from "./types";
 
 export const reasoningAuthors: readonly ReasoningFamily[] = [
+  ...g6DepthFamilies,
   ...g5MediumFamilies,
   ...g4DepthFamilies,
   ...m1DepthFamilies,
