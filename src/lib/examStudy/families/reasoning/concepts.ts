@@ -346,6 +346,19 @@ export const g6ReachAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g6-reach-cutout": ["e6-2-5-3-c1", "e6-2-5-3-c2"],
 };
 
+export const m3CyclicAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m3-equal-diagonals": ["m3-06-04-c1"],
+  "reasoning-m3-bisector-sides": ["m3-06-04-c2"],
+  "reasoning-m3-return-angle": ["m3-06-04-c3"],
+  "reasoning-m3-diameter-extension": ["m3-06-04-c3"],
+  "reasoning-m3-incenter-gap": ["m3-06-04-c2"],
+  "reasoning-m3-opposite-midpoint": ["m3-06-04-c4"],
+  "reasoning-m3-equal-radii": ["m3-06-04-c1"],
+  "reasoning-m3-equilateral-arcs": ["m3-06-04-c1", "m3-06-04-c2"],
+  "reasoning-m3-same-side-observers": ["m3-06-04-c4"],
+  "reasoning-m3-joined-quadrilaterals": ["m3-06-04-c3"],
+};
+
 /** These are actually required by the solution. A second concept never
  * increases the number of distinct strategies available to a worksheet. */
 const core: Readonly<Record<string, readonly string[]>> = {
@@ -386,6 +399,7 @@ const core: Readonly<Record<string, readonly string[]>> = {
 export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
   {
     ...core,
+    ...m3CyclicAnchors,
     ...g6ReachAnchors,
     ...m2GraphsAnchors,
     ...g5BridgeAnchors,

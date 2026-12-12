@@ -1,3 +1,4 @@
+export { m3CyclicFamilies } from "./m3Cyclic";
 export { m3IntervalsFamilies } from "./m3Intervals";
 export { m3RealsFamilies } from "./m3Reals";
 export { m3RadicalsFamilies } from "./m3Radicals";
