@@ -22,6 +22,9 @@ const terms: Record<string, string> = {
   "e4-1-5-2-c2": "칸 수로 수량 되짚기",
   "e4-1-5-3-c1": "막대그래프로 비교하기",
   "e4-1-5-3-c2": "그래프에서 차이 읽기",
+  "e4-2-1-4-c2": "대분수 뺄셈의 내림",
+  "e4-2-5-2-c1": "물결선",
+  "e4-2-5-2-c2": "변화량 비교하기",
 };
 
 const numbers = (s: string) => s.match(/\d+/g)!.map(Number);
@@ -368,3 +371,246 @@ it("사례 목록에 없던 수로 다시 풀고, 여러 답을 허용하는 잘
     alignment.solve(alignment.cases[0].content.replace("$4000$", "$3000$")),
   ).toThrow();
 });
+
+const hidden = byId("hidden-reading");
+it.each(hidden.cases)(
+  "하루 변화의 크기와 방향을 모두 조합해 양 끝 사이와 바깥에서 한 값씩 얻는다 %#",
+  (q) => {
+    const [tick, unit, cells, gap, k] = numbers(q.content);
+    const known = tick + cells * unit;
+    const lower = q.content.includes("중 낮은 점");
+    const namedFirst = q.content.includes("월요일 점은 첫 눈금보다");
+    const other =
+      known + (q.content.includes("칸 아래에") ? -1 : 1) * gap * unit;
+    const [mon, wed] = lower
+      ? q.content.includes("월요일의 물높이는 수요일보다")
+        ? [known + gap, known]
+        : [known, known + gap]
+      : namedFirst
+        ? [known, other]
+        : [other, known];
+    const first = q.content.includes("월요일부터 화요일까지 변한 양은");
+    const possible = new Set<number>();
+    // Try the four pairs of directions and all shorter changes in tenths
+    // of a cm, so a search restricted to whole centimetres cannot mask a miss.
+    for (const up of [1, -1])
+      for (const next of [1, -1]) {
+        for (let size = 1; size <= 10 * Math.abs(wed - mon); size++) {
+          const middle = 10 * mon + up * size * (first ? k : 1);
+          if (middle + next * size * (first ? 1 : k) === 10 * wed)
+            possible.add(middle / 10);
+        }
+      }
+    const hits = numbers(q.answer);
+    expect([...possible].sort((a, b) => a - b)).toEqual(hits);
+    expect(
+      hits.filter((n) => n > Math.min(mon, wed) && n < Math.max(mon, wed)),
+    ).toHaveLength(1);
+    expect(hits.every((n) => n > tick && (n - tick) % unit === 0)).toBe(true);
+    expect(possible.has(mon)).toBe(false); // Allowed without the comparison.
+    expect(hits.map((h) => h - tick)).not.toEqual(hits);
+    const shifted = q.content.replace(`$${tick}$ cm`, `$${tick + 1}$ cm`);
+    expect(numbers(hidden.solve(shifted))).toEqual(hits.map((n) => n + 1));
+    expect(() =>
+      hidden.solve(q.content.replace(`$${k}$배`, "$1$배")),
+    ).toThrow();
+  },
+);
+
+const tank = byId("tank-levels");
+it.each(tank.cases)(
+  "출발 높이만 같은 양씩 바꿔도 두 날의 판정은 같고 두 눈금과 네 변화는 각각 필요하다 %#",
+  (q) => {
+    const [gap, k, p, r, h, s, t] = numbers(q.content);
+    const start = q.content.includes("월요일에는 가 수조") ? gap : -gap;
+    const signs = [...q.content.matchAll(/칸 (올라|내려)/g)].map((m) =>
+      m[1] === "올라" ? 1 : -1,
+    );
+    const cells = [p, r, s, t].map((n, i) => n * signs[i]);
+    function compare(
+      initial: number,
+      first: number,
+      second: number,
+      trace: number[],
+    ) {
+      const [x, y, z, w] = trace;
+      const tue = initial + first * x - second * z;
+      return [tue, tue + first * y - second * w];
+    }
+    const values = compare(start, k, h, cells);
+    const printed = q.answer
+      .split(/화요일에는 |고, 수요일에는 /)
+      .slice(1)
+      .map((part) =>
+        part.includes("같")
+          ? 0
+          : (part.startsWith("가") ? 1 : -1) * numbers(part)[0],
+      );
+    expect(printed).toEqual(values);
+    expect(compare(0, k, h, cells)).not.toEqual(values);
+    expect(compare(start, h, h, cells)).not.toEqual(values);
+    expect(compare(start, k, k, cells)).not.toEqual(values);
+    expect(compare(start, 1, 1, cells).map(Math.sign)).not.toEqual(
+      values.map(Math.sign),
+    );
+    for (let i = 0; i < 4; i++) {
+      const noMovement = cells.map((v, j) => (i === j ? 0 : v));
+      expect(compare(start, k, h, noMovement)).not.toEqual(values);
+    }
+    for (const level of [60, 128, 500]) {
+      const a = level + start + cells[0] * k,
+        b = level + cells[2] * h;
+      expect([a - b, a + cells[1] * k - (b + cells[3] * h)]).toEqual(values);
+    }
+    expect(
+      tank.solve(q.content.replace(`$${gap}$ cm`, `$${gap + 1}$ cm`)),
+    ).not.toBe(q.answer);
+    expect(() =>
+      tank.solve(q.content.replace(`$${h}$ cm이고`, `$${k}$ cm이고`)),
+    ).toThrow();
+  },
+);
+
+function lengths(text: string) {
+  const values = [
+    ...text.matchAll(/\$(\d*)\\frac\{(\d+)\}\{(\d+)\}\$ (?:km|m)/g),
+  ];
+  const den = Number(values[0][3]);
+  expect(values.every((m) => +m[3] === den)).toBe(true);
+  return { den, counts: values.map((m) => Number(m[1]) * den + Number(m[2])) };
+}
+
+function fractionFacts(text: string, d: number) {
+  const value = (term: string) => {
+    if (/^\d+$/.test(term)) return +term * d;
+    const f = /^(\d*)\\frac\{(\d+)\}\{(\d+)\}$/.exec(term)!;
+    expect(+f[3]).toBe(d);
+    return +f[1] * d + +f[2];
+  };
+  const side = (s: string) =>
+    s
+      .split(/(?=[+-])/)
+      .reduce(
+        (sum, t) =>
+          sum + (t.startsWith("-") ? -1 : 1) * value(t.replace(/^[+-]/, "")),
+        0,
+      );
+  for (const [, math] of text.matchAll(/\$([^$]*\\frac[^$]*)\$/g)) {
+    const parts = math.split(/([=<>])/);
+    for (let i = 1; i < parts.length; i += 2) {
+      const left = side(parts[i - 1]),
+        right = side(parts[i + 1]);
+      expect(Math.sign(left - right), math).toBe(
+        parts[i] === "=" ? 0 : parts[i] === "<" ? -1 : 1,
+      );
+    }
+  }
+}
+
+const cuts = byId("cord-cuts");
+it.each(cuts.cases)(
+  "모든 자르기와 이어 붙이기를 따로 검사하고 목적을 바꾸면 반대 방법이 된다 %#",
+  (q) => {
+    const {
+      den,
+      counts: [blue, given, long, pair],
+    } = lengths(q.content);
+    const red = q.content.includes("두 끈의 길이를 합하면")
+      ? given - blue
+      : given;
+    const short = q.content.includes("두 조각의 길이를 합하면")
+      ? pair - long
+      : q.content.includes("두 조각의 길이 차는")
+        ? long - pair
+        : pair;
+    expect(red % den).toBeLessThan(long % den);
+    expect(blue).toBeLessThan(long);
+    const score = (row: number[]) =>
+      q.content.includes("한 가닥을")
+        ? Math.max(...row)
+        : -Math.abs(row[0] - row[1]);
+    const cut = ([a, b]: number[], length: number) =>
+      [
+        [a - length, b],
+        [a, b - length],
+      ].filter((pair) => Math.min(...pair) >= 0);
+    const layouts = cut([blue, red], short)
+      .flatMap((pair) => cut(pair, long))
+      .sort((a, b) => score(b) - score(a));
+    expect(layouts).toHaveLength(2);
+    expect(score(layouts[0])).toBeGreaterThan(score(layouts[1]));
+    expect(lengths(q.answer).counts).toEqual(layouts[0]);
+    expect(q.answer.startsWith("두 조각 모두 빨간")).toBe(
+      layouts[0][0] === blue,
+    );
+    const reversed = q.content.includes("한 가닥을")
+      ? q.content.replace(
+          "한 가닥을 될 수 있는 대로 길게 남기려면",
+          "남은 두 끈의 길이 차를 가장 작게 하려면",
+        )
+      : q.content.replace(
+          "남은 두 끈의 길이 차를 가장 작게 하려면",
+          "한 가닥을 될 수 있는 대로 길게 남기려면",
+        );
+    expect(lengths(cuts.solve(reversed)).counts).toEqual(layouts[1]);
+    const remains = blue + red - long - short;
+    const spliced = through(blue)
+      .map((a) => [a, remains - a])
+      .filter(([, b]) => b > 0 && b <= red);
+    expect(spliced.some((row) => score(row) > score(layouts[0]))).toBe(true);
+    fractionFacts(q.steps.join("\n"), den);
+    expect(() => cuts.solve(q.content.replace(`}{${den}}`, "}{13}"))).toThrow();
+  },
+);
+
+const route = byId("running-route");
+it.each(route.cases)(
+  "깃발 두 개의 모든 위치로 왕복과 멈춘 지점을 검산하고 거리 단서별 반례를 찾는다 %#",
+  (q) => {
+    const {
+      den,
+      counts: [end, known, total],
+    } = lengths(q.content);
+    const whiteGiven = q.content.includes("에서 흰 깃발까지는");
+    const fromStart = q.content.includes("이고, 출발선에서");
+    const withDistance: number[][] = [],
+      withTotal: number[][] = [],
+      both: number[][] = [];
+    for (let white = 1; white < end; white++)
+      for (let blue = white + 1; blue < end; blue++) {
+        const flag = whiteGiven ? white : blue;
+        const valid = known === (fromStart ? flag : end - flag);
+        const back = q.content.includes("도착선에서 멈췄다")
+          ? 0
+          : q.content.includes("이어서 출발선까지")
+            ? end
+            : end - flag;
+        // Count crossings of each stretch, including the return after the finish.
+        const a = white,
+          b = blue - white,
+          c = end - blue;
+        const length = a + 3 * b + c + back;
+        const answer = [b, whiteGiven ? blue : white];
+        if (valid) withDistance.push(answer);
+        if (length === total) withTotal.push(answer);
+        if (valid && length === total) {
+          both.push(answer);
+          expect(total % den).toBeLessThan((end + back) % den);
+          expect(a + 2 * b + c + back).not.toBe(total);
+          expect((total - end - back) % 2).toBe(0);
+        }
+      }
+    expect(both).toEqual([lengths(q.answer).counts]);
+    expect(withDistance.length).toBeGreaterThan(both.length);
+    expect(withTotal.length).toBeGreaterThan(both.length);
+    fractionFacts(q.steps.join("\n"), den);
+    expect(() =>
+      route.solve(
+        q.content.replace("흰 깃발로 돌아온 뒤", "흰 깃발을 지난 뒤"),
+      ),
+    ).toThrow();
+    expect(() =>
+      route.solve(q.content.replace(`}{${den}}`, "}{13}")),
+    ).toThrow();
+  },
+);
