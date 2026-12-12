@@ -33,6 +33,7 @@ const terms: Record<string, string> = {
   "e4-2-5-2-c2": "변화량 비교하기",
   "e4-2-4-7-c2": "직사각형의 성질",
   "e4-2-4-7-c3": "정사각형의 성질",
+  "e4-2-4-7-c4": "여러 가지 사각형의 관계",
   "e4-1-6-2-c1": "반복 묶음",
   "e4-1-2-6-c1": "사각형의 네 각의 크기의 합",
   "e4-1-2-6-c2": "사각형 각의 합이 되는 까닭",
@@ -42,6 +43,10 @@ const terms: Record<string, string> = {
   "e4-1-5-3-c2": "그래프에서 차이 읽기",
   "e4-2-2-2-c2": "이등변삼각형의 성질",
   "e4-2-2-2-c3": "같은 두 각 구하기",
+  "e4-2-1-4-c1": "자연수 $1$을 일곱 등분한 조각으로 바꾸기",
+  "e4-2-1-4-c2": "대분수 뺄셈의 내림",
+  "e4-2-3-2-c1": "소수 비교의 시작",
+  "e4-2-3-2-c2": "소수 끝의 $0$",
 };
 
 it("교재의 두 출처에 실린 같은 차시의 핵심 개념만 연결한다", () => {
@@ -107,6 +112,9 @@ function checkMath(s: string) {
   if (/[=<>]/.test(formula)) {
     const sides = formula.split(/([=<>])/);
     const evaluate = (value: string) => {
+      const fraction = /^(\d*)\\frac\{(\d+)\}\{(\d+)\}$/.exec(value);
+      if (fraction)
+        return Number(fraction[1]) + Number(fraction[2]) / Number(fraction[3]);
       expect(value, s).toMatch(
         /^\d+(?:\.\d+)?(?:(?:[+-]|\\times|\\div)\d+(?:\.\d+)?)*$/,
       );
@@ -228,7 +236,7 @@ for (const family of g4BridgeFamilies) {
         q.replace(/\d+/, "000"),
         q.replace(/\d+/, "98765432109876"),
         q.replace(/\$[^$]+\$/, "□"),
-      ])
+      ].filter((text) => text !== q))
         expect(() => family.solve(damaged), damaged).toThrow();
       expect(() => family.solve(q, { version: 2 })).toThrow();
     });
@@ -733,5 +741,294 @@ it.each(fans.cases)(
     expect(() =>
       fans.solve(q.content.replace("겹치지 않게", "겹치게")),
     ).toThrow();
+  },
+);
+
+const flour = familyOf("flour");
+it.each(flour.cases)(
+  "밀가루의 여섯 순서, 네 번의 내림과 여섯 단서별 반례 %#",
+  (q) => {
+    const {
+      initial,
+      firstClass,
+      secondClass,
+      left,
+      afterOne,
+      oneRule,
+      afterTwo,
+      twoRule,
+    } = q.parameters as {
+      initial: number;
+      firstClass: number;
+      secondClass: number;
+      left: number;
+      afterOne: number;
+      oneRule: string;
+      afterTwo: number;
+      twoRule: string;
+    };
+    const amounts = [initial, firstClass, secondClass, left];
+    const kg = (n: number) =>
+      `$${Math.floor(n / 7)}\\frac{${n % 7}}{7}\\,\\mathrm{kg}$`;
+    const labels = ["가반", "나반", "다반"];
+    const fits = (difference: number, rule: string) => {
+      if (difference === 0) return rule.includes("않다");
+      return difference > 0 === (rule === "많다" || rule === "적지 않다");
+    };
+    // Choose who goes first and second. The amount of the third class is
+    // fixed by the four known weights, whichever turn that class took.
+    function orders([start, a, b, end]: number[]) {
+      const c = start - end - a - b;
+      const portions = [a, b, c];
+      return labels.flatMap((name, i) =>
+        labels.flatMap((next, j) => {
+          if (i === j) return [];
+          const x = start - portions[i],
+            y = x - portions[j];
+          const k = 3 - i - j;
+          if (y - portions[k] !== end || c <= 0) return [];
+          return [
+            {
+              name: `(${name}, ${next}, ${labels[k]})`,
+              c,
+              x,
+              y,
+              first: fits(x - afterOne, oneRule),
+              second: fits(y - afterTwo, twoRule),
+            },
+          ];
+        }),
+      );
+    }
+    const all = orders(amounts);
+    expect(all).toHaveLength(6);
+    const yes = all.filter((v) => v.first && v.second);
+    expect(yes.length).toBeGreaterThanOrEqual(2);
+    expect(q.answer).toBe(
+      `다반이 가져간 양은 ${kg(yes[0].c)}이고 가능한 순서는 ${yes.map((v) => v.name).join(", ")}`,
+    );
+    for (const [a, b] of [
+      [initial, left],
+      [initial - left, firstClass + secondClass],
+      [initial, afterOne],
+      [afterTwo, left],
+    ]) {
+      expect(a % 7).toBeLessThan(b % 7);
+      expect(
+        q.steps.some((s) => s.includes(`$${a % 7}+7-${b % 7}=${(a - b) % 7}$`)),
+      ).toBe(true);
+    }
+    expect(all.some((v) => v.x === afterOne && v.second)).toBe(true);
+    expect(all.some((v) => v.y === afterTwo && v.first)).toBe(true);
+    expect(all.some((v) => !v.first && v.second)).toBe(true);
+    expect(all.some((v) => !v.second && v.first)).toBe(true);
+    // Changing just one known weight must allow another valid amount for 다반.
+    for (const i of amounts.keys()) {
+      const changed = series(8, 99).some(
+        (n) =>
+          n % 7 !== 0 &&
+          orders(amounts.map((v, k) => (i === k ? n : v))).some(
+            (v) =>
+              v.c > 7 &&
+              v.c % 7 !== 0 &&
+              v.c !== yes[0].c &&
+              v.first &&
+              v.second,
+          ),
+      );
+      expect(changed).toBe(true);
+    }
+    // Shift the contents of the bowl by 1 kg throughout. The portions stay fixed.
+    let index = 0;
+    const shifted = q.content.replace(/\$[1-9]\d?\\frac/g, (part) => {
+      const weight = index++;
+      return weight === 2 || weight === 3
+        ? part
+        : part.replace(/\d+/, (s) => String(Number(s) + 1));
+    });
+    expect(index).toBe(6);
+    expect(flour.cases.some((c) => c.content === shifted)).toBe(false);
+    expect(flour.solve(shifted)).toBe(q.answer);
+    expect(() => flour.solve(q.content.replace("{7}", "{8}"))).toThrow();
+    expect(() =>
+      flour.solve(q.content.replace("두 번째 반", "첫 번째 반")),
+    ).toThrow();
+  },
+);
+
+const decimals = familyOf("decimals");
+it.each(decimals.cases)(
+  "네 칸을 채운 만 가지 배열과 카드·순서·두 경계의 반례 %#",
+  (q) => {
+    const {
+      digits: cards,
+      middleA,
+      middleB,
+      ruleA,
+      ruleB,
+      limitA,
+      limitB,
+    } = q.parameters as {
+      digits: number[];
+      middleA: number | null;
+      middleB: number | null;
+      ruleA: string;
+      ruleB: string;
+      limitA: string;
+      limitB: string;
+    };
+    // The grid has 100 choices on each side, including those that misuse
+    // the cards. Use integer thousandths to compare all four restrictions.
+    const values = (mid: number | null) =>
+      series(0, 99).map((n) => {
+        const ones = n % 10,
+          tenths = Math.floor(n / 10);
+        const value =
+          100 * tenths + (mid === null ? 10 * ones : 10 * mid + ones);
+        return {
+          value,
+          used: [tenths, ones],
+          text: (value / 1000).toFixed(mid === null ? 2 : 3),
+        };
+      });
+    const permitted = (rule: string, gap: number) =>
+      gap === 0
+        ? rule.includes("않다")
+        : gap < 0
+          ? rule === "작다" || rule === "크지 않다"
+          : rule === "크다" || rule === "작지 않다";
+    const A = values(middleA),
+      B = values(middleB);
+    const dropped = new Set<number>();
+    let exactA = false,
+      exactB = false;
+    const valid: string[] = [];
+    const stock = cards.join("");
+    for (const a of A)
+      for (const b of B) {
+        const x = a.value - Math.round(Number(limitA) * 1000),
+          y = b.value - Math.round(Number(limitB) * 1000);
+        const sameStock = [...a.used, ...b.used].sort().join("") === stock;
+        const ordered = a.value < b.value;
+        const left = permitted(ruleA, x),
+          right = permitted(ruleB, y);
+        const flags = [sameStock, ordered, left, right];
+        if (flags.every(Boolean)) valid.push(`$(${a.text}, ${b.text})$`);
+        if (flags.filter(Boolean).length === 3)
+          dropped.add(flags.indexOf(false));
+        if (sameStock && ordered) {
+          if (!x && right) exactA = true;
+          if (!y && left) exactB = true;
+        }
+      }
+    expect(dropped).toEqual(new Set([0, 1, 2, 3]));
+    expect(exactA && exactB).toBe(true);
+    expect(valid.length).toBeGreaterThanOrEqual(2);
+    expect(valid.join(", ")).toBe(q.answer);
+    expect(
+      valid.every((pair) =>
+        q.steps.slice(0, -1).some((step) => step.includes(pair)),
+      ),
+    ).toBe(true);
+    const reverse = q.content.replace(/\$\d\$(?:, \$\d\$){3}/, (s) =>
+      s.split(", ").reverse().join(", "),
+    );
+    expect(reverse).not.toBe(q.content);
+    expect(decimals.solve(reverse)).toBe(q.answer);
+    expect(() => decimals.solve(q.content.replace("\\square", "0"))).toThrow();
+    expect(() =>
+      decimals.solve(q.content.replace("한 번씩", "여러 번")),
+    ).toThrow();
+    expect(() =>
+      decimals.solve(q.content.replace("(나)보다 작다", "(나)보다 크다")),
+    ).toThrow();
+  },
+);
+it("소수 카드의 크기 순서만 남겨도 가능한 배열이 열두 문항에서 모두 다르다", () => {
+  const signatures = decimals.cases.map((q) => {
+    const stock = [...new Set(q.parameters.digits as number[])];
+    const pairs = [...q.answer.matchAll(/\$\(0\.(\d+), 0\.(\d+)\)\$/g)];
+    return pairs
+      .map(([, a, b]) =>
+        [a[0], a.at(-1)!, b[0], b.at(-1)!]
+          .map((s) => stock.indexOf(Number(s)))
+          .join(""),
+      )
+      .join("/");
+  });
+  expect(new Set(signatures).size).toBe(decimals.cases.length);
+});
+
+const game = familyOf("shape-game");
+it.each(game.cases)(
+  "두 카드씩 직접 대조하여 확인한 버튼 순서와 빠진 카드·버튼별 반례 %#",
+  (q) => {
+    const { figures, choices } = q.parameters as {
+      figures: string[];
+      choices: string[];
+    };
+    const memberships: Record<string, string[]> = {
+      정사각형: ["정사각형", "직사각형", "마름모", "평행사변형", "사다리꼴"],
+      "정사각형이 아닌 직사각형": ["직사각형", "평행사변형", "사다리꼴"],
+      "정사각형이 아닌 마름모": ["마름모", "평행사변형", "사다리꼴"],
+      "직사각형도 마름모도 아닌 평행사변형": ["평행사변형", "사다리꼴"],
+      "평행한 변이 한 쌍뿐인 사다리꼴": ["사다리꼴"],
+      "평행한 변이 없는 사각형": [],
+    };
+    const resolve = (cards: string[], buttons: string[]) => {
+      const plans: string[] = [];
+      for (const first of buttons)
+        for (const white of buttons)
+          for (const blue of buttons) {
+            const separates = cards.every((card, i) =>
+              cards.slice(i + 1).every((other) => {
+                const p = memberships[card],
+                  s = memberships[other];
+                if (p.includes(first) !== s.includes(first)) return true;
+                const next = p.includes(first) ? white : blue;
+                return p.includes(next) !== s.includes(next);
+              }),
+            );
+            if (separates) plans.push(`(${first}, ${white}, ${blue})`);
+          }
+      return plans;
+    };
+    const valid = resolve(figures, choices);
+    expect(valid.length).toBeGreaterThanOrEqual(2);
+    expect(valid.join(", ")).toBe(q.answer);
+    for (const card of figures) {
+      const fewer = resolve(
+        figures.filter((s) => s !== card),
+        choices,
+      );
+      expect(fewer.some((v) => !valid.includes(v))).toBe(true);
+    }
+    for (const name of choices) {
+      const fewer = resolve(
+        figures,
+        choices.filter((s) => s !== name),
+      );
+      expect(fewer.length).toBeLessThan(valid.length);
+    }
+    const reversed = [...choices].reverse();
+    const alternate = q.content.replace(
+      choices.join(", "),
+      reversed.join(", "),
+    );
+    expect(game.solve(alternate)).toBe(resolve(figures, reversed).join(", "));
+    for (const bad of [
+      q.content.replace(
+        choices.join(", "),
+        [choices[1], ...choices.slice(1)].join(", "),
+      ),
+      q.content.replace(
+        figures.join(", "),
+        [figures[1], ...figures.slice(1)].join(", "),
+      ),
+      q.content.replace("흰 불", "파란 불"),
+      q.content.replace("두 번 눌러", "세 번 눌러"),
+      q.content.replace("사다리꼴뿐", "삼각형뿐"),
+    ].filter((s) => s !== q.content))
+      expect(() => game.solve(bad)).toThrow();
   },
 );
