@@ -8,7 +8,7 @@ import {
   writeCards,
   type Linear,
 } from "./linear";
-import { read } from "./shared";
+import { operand, read } from "./shared";
 
 // The two ends, then an unordered set of four distinct sums. The three
 // branches distinguish cancellation in an inner neighbour, cancellation
@@ -204,7 +204,9 @@ function make([first, last, ...sums]: (typeof rows)[number]): ReasoningCase {
         `${intro} ${middle} 넷째 칸은 $(${expression(sums[s])})-(${expression(last)})=${expression(right)}$이다. 세 식 모두 일차식이고 남은 합도 $(${expression(center)})+(${expression(right)})=${expression(sums[r])}$${euroRo(sums[r][1])} 맞는다.`,
       );
     }
-  const groups = [...new Map(centers.map((c) => [expression(c), c])).values()];
+  const groups = [
+    ...new Map(centers.map((c) => [expression(c), c] as const)).values(),
+  ];
   const distinct = groups.length;
   const answer = formatCenters(
     groups.map((center) => ({
@@ -225,7 +227,8 @@ function make([first, last, ...sums]: (typeof rows)[number]): ReasoningCase {
     answer,
     steps: [
       `쪽지의 원래 순서를 찾으려면 미지의 세 칸이 서로 지워지도록 더하고 뺀다. 왼쪽부터 이웃한 합을 $p,q,r,s$라 하면 $p+r$에는 왼쪽 네 칸이 한 번씩, $q+s$에는 오른쪽 네 칸이 한 번씩 들어간다.`,
-      `겹친 세 칸이 빠지므로 $(p+r)-(q+s)=(${expression(first)})-(${expression(last)})=${expression(difference)}$이다. 네 쪽지의 합은 $(${expression(sums[0])})+(${expression(sums[1])})+(${expression(sums[2])})+(${expression(sums[3])})=${expression(sum)}$이다.`,
+      `겹친 세 칸이 빠지므로 $(p+r)-(q+s)=(${expression(first)})-(${expression(last)})$이다. 빼는 괄호 안의 두 항은 모두 부호를 바꾸어 더한다. 동류항을 모으면 $(${expression(first)})+(${expression([-last[0], -last[1]])})=(${first[0]}+${operand(-last[0])})x+(${first[1]}+${operand(-last[1])})=${expression(difference)}$이다.`,
+      `네 쪽지의 합은 $(${expression(sums[0])})+(${expression(sums[1])})+(${expression(sums[2])})+(${expression(sums[3])})=${expression(sum)}$이다.`,
       `네 쪽지의 합에 방금 구한 차를 더하면 $q+s$가 없어지고 $p+r$이 두 번 남는다. 따라서 $2(p+r)=(${expression(sum)})+(${expression(difference)})=${expression(twice)}$이고, 각 항을 $2$로 나누면 $p+r=${expression(need)}$이다.`,
       `문제에 나온 순서로 쪽지에 $1$번부터 $4$번까지 번호를 붙인다. 두 장씩 더한 결과는 ${pairs.map(({ i, j, value }) => `$(${i + 1},${j + 1})$에서 $${expression(value)}$`).join(", ")}이다.`,
       `따라서 $p,r$에는 $${i + 1},${j + 1}$번이, $q,s$에는 $${rest[0] + 1},${rest[1] + 1}$번이 들어간다. 각 쌍 안에서 순서를 바꾸면 $2\\times2=4$가지이다. 합에서 아는 한 칸을 빼면 이웃한 칸이 정해지므로 각 순서에서 확인할 배열은 하나뿐이다.`,
@@ -272,7 +275,8 @@ export const sumChain: ReasoningFamily = {
     );
     const first = readExpression(a),
       last = readExpression(e),
-      sums = readCards(list);
+      // A sum on a slip can be constant even when both cells are linear.
+      sums = readCards(list, { allowConstants: true });
     if (sums.length !== 4) throw new Error("쪽지가 네 장이어야 합니다.");
     // Build the row from the left in every possible order. If two notes
     // are identical, exchanging only those notes cannot create a new row.

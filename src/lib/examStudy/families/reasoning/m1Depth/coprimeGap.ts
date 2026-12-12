@@ -3,25 +3,26 @@ import { gcd, tuples } from "../middle/shared";
 import type { ReasoningCase, ReasoningFamily } from "../types";
 import { divisorSection, divisors, read } from "./shared";
 
-// Different reduced products. In half of them the nearest factor pair is
-// coprime. In the other half a closer, but inadmissible, pair exists.
+// Each ordered list of factor pairs has a different pattern of coprimality.
+// In half of them the nearest factor pair is coprime. In the other half
+// the closest pair is inadmissible.
 const givens = [
   [5, 120],
   [3, 120],
   [3, 288],
-  [6, 336],
+  [3, 528],
   [7, 336],
   [5, 360],
   [8, 432],
   [5, 420],
   [3, 180],
-  [7, 616],
+  [2, 624],
   [9, 720],
   [4, 360],
   [5, 540],
   [2, 252],
-  [3, 420],
-  [6, 792],
+  [2, 300],
+  [2, 900],
 ] as const;
 
 function make([common, multiple]: (typeof givens)[number]): ReasoningCase {

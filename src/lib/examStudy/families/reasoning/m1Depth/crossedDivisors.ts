@@ -1,66 +1,67 @@
 import { eulReul, eunNeun, euroRo, iGa, waGwa } from "@/lib/middle/m2Josa";
 import { gcd } from "../middle/shared";
 import type { ReasoningCase, ReasoningFamily } from "../types";
-import { divisorSection, divisors, read } from "./shared";
+import { divisorSection, divisors, primeFactors, read } from "./shared";
 
-// For each row a/g and l/b are different primes. The repeated prime of
-// l/g may be forbidden, required in full or freely selectable.
+// Each l/g has a different pattern even after renaming the primes.
+// Multiplicities can be forbidden, required in full or freely selectable.
 const givens = [
   [6, 3, 60, 180],
   [20, 4, 120, 360],
   [6, 2, 150, 300],
-  [10, 5, 60, 420],
-  [6, 3, 126, 378],
-  [44, 4, 176, 528],
-  [6, 2, 36, 180],
-  [28, 4, 280, 560],
-  [18, 6, 72, 360],
-  [20, 4, 200, 600],
-  [15, 5, 390, 780],
-  [21, 3, 189, 378],
-  [6, 2, 198, 396],
-  [9, 3, 198, 396],
-  [10, 2, 40, 280],
+  [8, 4, 96, 480],
+  [9, 3, 252, 504],
+  [10, 2, 80, 240],
+  [6, 3, 180, 540],
+  [9, 3, 360, 720],
+  [6, 2, 96, 672],
+  [9, 3, 108, 756],
+  [25, 5, 300, 900],
+  [6, 3, 210, 630],
+  [4, 2, 168, 840],
+  [6, 2, 420, 840],
+  [10, 2, 280, 840],
 ] as const;
 
 function make([a, g, b, l]: (typeof givens)[number]): ReasoningCase {
   const p = a / g,
     r = l / b,
     ratio = l / g;
-  const forbidden = ratio % (p * p) === 0 ? p * p : p;
-  const needed = ratio % (r * r) === 0 ? r * r : r;
+  const factors = primeFactors(ratio);
+  const powerOf = (prime: number) =>
+    prime ** factors.filter((f) => f === prime).length;
+  const forbidden = powerOf(p);
+  const needed = powerOf(r);
   const free = ratio / forbidden / needed;
   const choices = divisors(free);
   const ks = choices.map((d) => needed * d);
   const numbers = ks.map((k) => g * k);
-  const factors = (block: number, prime: number) =>
-    block === prime ? String(prime) : `${prime}\\times${prime}`;
-  const freePart = choices
-    .slice(1)
-    .map((v, i) => v / choices[i])
-    .join("\\times");
-  const product = [factors(forbidden, p), factors(needed, r), freePart].join(
-    "\\times",
-  );
+  const product = factors.join("\\times");
+  const copies = (prime: number, power: number) =>
+    power === prime
+      ? String(prime)
+      : `${factors.filter((f) => f === prime).join("\\times")}=${power}`;
   const answer = `$${numbers.join(",")}$`;
   return {
     parameters: { a, g, b, l },
     branch:
-      forbidden !== p
-        ? "exclude-whole-power"
-        : needed !== r
-          ? "require-whole-power"
-          : "free-exponent",
+      forbidden !== p && needed !== r
+        ? "two-repeated-primes"
+        : forbidden !== p
+          ? "exclude-whole-power"
+          : needed !== r
+            ? "require-whole-power"
+            : "free-exponent",
     content: `자연수 $n$과 $${a}$의 최대공약수는 $${g}$이고, $n$과 $${b}$의 최소공배수는 $${l}$이다. 가능한 $n$의 값을 모두 구하고, 다른 값이 있을 수 없는 이유를 설명하시오.`,
     answer,
     steps: [
-      `최대공약수는 $n$의 약수이고 최소공배수는 $n$의 배수이다. 따라서 $n$은 $${g}$의 배수이면서 $${l}$의 약수이다. 공통으로 들어가는 $${g}$${eulReul(g)} 떼어 $n=${g}k$로 놓는다.`,
+      `최대공약수는 $n$의 약수이고 최소공배수는 $n$의 배수이다. 따라서 $n$은 $${g}$의 배수이면서 $${l}$의 약수이다. $n$을 $${g}$${euroRo(g)} 나눈 몫을 $k$라 하면 $n=${g}k$이다.`,
       `$${l}\\div${g}=${ratio}$이므로 $k$는 $${ratio}$의 약수이다. 소인수분해하면 $${ratio}=${product}$이다.`,
       `$${a}\\div${g}=${p}$이고 $${p}$${eunNeun(p)} 소수이다. 두 수를 최대공약수로 나눈 몫은 서로소여야 하므로 $k$에는 소인수 $${p}$${iGa(p)} 하나도 들어갈 수 없다. 들어가면 $${g}\\times${p}=${a}$까지 공약수가 된다.`,
       `$${l}\\div${b}=${r}$이고 $${r}$도 소수이다. $n$과 $${b}$의 최소공배수는 $${b}$의 배수이면서 공배수 $${l}$의 약수이므로 $${b}$ 또는 $${l}$뿐이다. 따라서 $n$이 $${b}$의 약수가 되는 경우만 제외하면 된다.`,
-      `$${b}\\div${g}=${b / g}$이므로 $k$는 $${b / g}$의 약수이면 안 된다. $${b / g}=${ratio}\\div${r}$이므로 $${ratio}$의 소인수 중 $${r}$${eulReul(r)} 한 번이라도 덜 쓰면 $k$가 $${b / g}$의 약수가 된다. 따라서 $${needed}$${eulReul(needed)} 반드시 인수로 가져야 한다.`,
-      `$${ratio}\\div${forbidden}\\div${needed}=${free}$이므로 남은 인수는 $${free}$의 약수 $${choices.join(",")}$ 중 하나이다. 따라서 ${choices.map((d, i) => `$k=${needed}\\times${d}=${ks[i]}$`).join(", ")}이고 ${ks.map((k, i) => `$n=${g}\\times${k}=${numbers[i]}$`).join(", ")}이다.`,
-      `각각의 $k$는 모두 $${p}$${waGwa(p)} 서로소이므로 원래 최대공약수는 $${g}$이다. $n$은 $${b}$의 약수가 아니지만 $n$을 소수 $${r}$${euroRo(r)} 나누면 $${b}$의 약수가 된다. 따라서 $n$과 $${b}$의 최대공약수는 각각 ${numbers.map((n) => `$${n}\\div${r}=${gcd(n, b)}$`).join(", ")}이다.`,
+      `$${b}\\div${g}=${b / g}$이므로 $k$는 $${b / g}$의 약수이면 안 된다. $${b / g}=${ratio}\\div${r}$이므로 $${ratio}$의 소인수 중 $${r}$${eulReul(r)} 한 번이라도 덜 쓰면 $k$가 $${b / g}$의 약수가 된다. 따라서 $k$에는 소인수 $${r}$${iGa(r)} $${ratio}$에 들어 있는 만큼 모두 들어가야 한다. 이때 반드시 들어가는 소인수의 곱은 $${copies(r, needed)}$이므로 $k$는 $${needed}$의 배수이다.`,
+      `넣을 수 없는 소인수의 곱은 $${copies(p, forbidden)}$이다. $${ratio}$${eulReul(ratio)} 먼저 $${forbidden}$${euroRo(forbidden)}, 다시 $${needed}$${euroRo(needed)} 나누면 $${ratio}\\div${forbidden}\\div${needed}=${free}$이다. 나머지 부분은 $${free}$의 약수 $${choices.join(",")}$ 중 하나이다. 따라서 ${choices.map((d, i) => `$k=${needed}\\times${d}=${ks[i]}$`).join(", ")}이고 ${ks.map((k, i) => `$n=${g}\\times${k}=${numbers[i]}$`).join(", ")}이다.`,
+      `이렇게 구한 $k$는 모두 $${p}$${waGwa(p)} 서로소이므로 원래 최대공약수는 $${g}$이다. $n$은 $${b}$의 약수가 아니지만 $n$을 소수 $${r}$${euroRo(r)} 나누면 $${b}$의 약수가 된다. 두 수의 최대공약수는 이 약수의 배수이면서 $n$의 약수이다. $n$을 이 약수로 나눈 몫이 소수 $${r}$이므로 $n$ 자체를 빼면 이 약수만 남는다. 따라서 최대공약수는 각각 ${numbers.map((n) => `$${n}\\div${r}=${gcd(n, b)}$`).join(", ")}이다.`,
       `두 수의 곱을 최대공약수로 나누면 ${numbers.map((n) => `$${n}\\times${b}\\div${gcd(n, b)}=${l}$`).join(", ")}이므로 최소공배수도 모두 맞는다. 따라서 가능한 값은 ${answer}이다.`,
     ],
     methods: [

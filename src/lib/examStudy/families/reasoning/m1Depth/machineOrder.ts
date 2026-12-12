@@ -61,7 +61,9 @@ function make([
       if (firstDirect ? matchDirect : matchInverse) {
         answers.push(`${label}, 반대 순서 $${firstDirect ? shared : result}$`);
       } else {
-        rejects.push(`${label}이면 $${firstDirect ? result : shared}$`);
+        rejects.push(
+          `${direct} 기계가 정비례하고 ${first} 기계부터 쓰면 $${firstDirect ? result : shared}$`,
+        );
       }
     }
     if (matchDirect || matchInverse)

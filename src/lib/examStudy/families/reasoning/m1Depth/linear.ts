@@ -16,11 +16,17 @@ export function readExpression(text: string): Linear {
   return [(match[1] ? -1 : 1) * Number(match[2] ?? 1), Number(match[3] ?? 0)];
 }
 
-export function readCards(list: string): Linear[] {
-  return list.split(", ").map((item) => {
+export function readCards(
+  list: string,
+  { allowConstants = false } = {},
+): Linear[] {
+  return list.split(", ").map((item): Linear => {
     if (!item.startsWith("$") || !item.endsWith("$"))
       throw new Error("식의 구분이 잘못되었습니다.");
-    return readExpression(item.slice(1, -1));
+    const value = item.slice(1, -1);
+    if (allowConstants && /^(?:0|-?[1-9]\d{0,2})$/.test(value))
+      return [0, Number(value)];
+    return readExpression(value);
   });
 }
 

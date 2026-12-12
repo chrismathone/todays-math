@@ -55,17 +55,20 @@ describe("중1 심화상 학년·개념·지면 규약", () => {
       conceptIds: string[];
     }[];
     const terms: Record<string, string> = {
+      "m1-01-05-c4": "나머지가 있는 나눗셈의 활용",
       "m1-01-05-c5": "최대공약수와 최소공배수의 관계",
       "m1-01-05-c6": "최대공약수 $G$로 두 수와 최소공배수 나타내기",
       "m1-02-04-c1": "두 수의 곱셈",
       "m1-02-04-c4": "세 수 이상의 곱의 부호",
+      "m1-02-05-c1": "역수",
+      "m1-02-05-c4": "유리수의 나눗셈",
       "m1-03-03-c2": "동류항의 계산",
       "m1-03-03-c5": "괄호 풀기",
       "m1-03-03-c6": "일차식의 덧셈과 뺄셈",
       "m1-04-05-c7": "정비례와 반비례의 구별",
       "m1-04-05-c3": "반비례의 성질",
     };
-    expect(m1DepthFamilies.length).toBeGreaterThanOrEqual(8);
+    expect(m1DepthFamilies.length).toBeGreaterThanOrEqual(10);
     expect(Object.keys(m1DepthAnchors).sort()).toEqual(
       m1DepthFamilies.map((f) => f.id).sort(),
     );
@@ -93,19 +96,25 @@ describe("중1 심화상 학년·개념·지면 규약", () => {
     it(`${f.title}의 모든 사례를 지면만으로 풀고 갈래·채점 기준·답 분포를 대조한다`, () => {
       const rows = f.cases;
       expect(rows.length).toBeGreaterThanOrEqual(12);
-      for (const key of ["parameters", "content", "methods", "steps"] as const)
+      for (const key of [
+        "parameters",
+        "content",
+        "answer",
+        "methods",
+        "steps",
+      ] as const)
         expect(new Set(rows.map((row) => JSON.stringify(row[key]))).size).toBe(
           rows.length,
         );
-      for (const key of ["answer", "branch"] as const)
-        expect(maxFrequency(rows.map((row) => row[key]))).toBeLessThanOrEqual(
-          rows.length / 2,
-        );
+      expect(maxFrequency(rows.map((row) => row.branch))).toBeLessThanOrEqual(
+        rows.length / 2,
+      );
       for (const row of rows) {
         expect(row.figureSpec).toBeUndefined();
         expect(f.solve(row.content), row.content).toBe(row.answer);
         expect(row.steps.length).toBeGreaterThanOrEqual(5);
         expect(row.steps.at(-1)).toContain(row.answer);
+        expect(row.steps.every((step) => step.endsWith("."))).toBe(true);
         expect(row.steps.join("\n")).not.toMatch(
           /[?？]|단계|(?:^|\n)(?:\(?\d+[.)]|[①-⑳]|질문|답변|풀이|교사|학생)/,
         );
@@ -178,11 +187,10 @@ const omitted = family("omitted-products");
 
 describe("곱이 맞아도 충분하지 않은 이유", () => {
   it("두 무리의 최솟값을 따로 확인한다. 배수 조건, 곱 조건, 최소 조건을 각각 빼면 답이 바뀐다", () => {
-    const shapes = new Set<number>();
+    const shapes = new Set<string>();
     for (const row of gap.cases) {
       const [g, l] = plainNumbers(row.content);
       expect(row.parameters).toEqual({ common: g, multiple: l });
-      shapes.add(l / g);
       const matches: number[][] = [],
         rejects: number[][] = [],
         outside: number[][] = [];
@@ -193,6 +201,14 @@ describe("곱이 맞아도 충분하지 않은 이유", () => {
         else if (a % g || b % g) outside.push([a, b]);
         else rejects.push([a, b]);
       }
+      // Classify every candidate in increasing order of the smaller factor.
+      // The entire sequence of genuine pairs and counterexamples must differ.
+      shapes.add(
+        [...matches, ...rejects]
+          .sort(([a], [b]) => a - b)
+          .map(([a, b]) => (gcd(a, b) === g ? "Y" : "N"))
+          .join(""),
+      );
       const difference = ([a, b]: number[]) => b - a;
       const closest = (pairs: number[][]) =>
         pairs.sort((a, b) => difference(a) - difference(b))[0];
@@ -240,7 +256,25 @@ describe("두 짝에서 얻은 서로 다른 제약", () => {
     for (const row of crossed.cases) {
       const [a, g, b, l] = plainNumbers(row.content);
       expect(row.parameters).toEqual({ a, g, b, l });
-      shapes.add([a / g, l / b, l / g].join(","));
+      // Even renaming the primes must not repeat the same restrictions:
+      // forbidden copies, required copies, and all independent choices.
+      let remaining = l / g;
+      const take = (p: number) => {
+        let count = 0;
+        while (remaining % p === 0) {
+          remaining /= p;
+          count++;
+        }
+        return count;
+      };
+      expect(a / g).toBeGreaterThan(1);
+      expect(l / b).toBeGreaterThan(1);
+      const forbidden = take(a / g),
+        required = take(l / b);
+      const free: number[] = [];
+      for (let d = 2; d <= remaining; d++)
+        if (remaining % d === 0) free.push(take(d));
+      shapes.add([forbidden, required, ...free.sort()].join(","));
       const possible = range(l).filter(
         (n) => gcd(a, n) === g && lcm(b, n) === l,
       );
@@ -310,12 +344,19 @@ describe("이웃한 두 수의 부호 변화", () => {
       const list = row.content.split("$")[1];
       const values = list.split(",").map(Number);
       expect(row.parameters).toEqual({ values });
-      patterns.add(values.map((x) => (x < 0 ? "-" : "+")).join(""));
+      const signs = values.map((x) => (x < 0 ? "-" : "+"));
       const { best, minimum } = flips(values);
       expect(row.answer).toBe(`가장 큰 합 $${best}$, 최소 $${minimum}$회`);
       const negatives = values.filter((x) => x < 0).length;
       const smallest = Math.min(...values.map(Math.abs));
       const leaveNegative = values.includes(-smallest);
+      // Reversing the row is immaterial. For an odd number of negatives
+      // the position which must stay negative is part of the task.
+      const target = values.map(
+        (v, i) =>
+          signs[i] + (negatives % 2 && Math.abs(v) === smallest ? "-" : "+"),
+      );
+      patterns.add([target.join(","), target.reverse().join(",")].sort()[0]);
       const unbound =
         negatives % 2 === 0
           ? negatives / 2
@@ -369,8 +410,13 @@ function hiddenCounts(n: number, positive: boolean, recorded: number) {
 
 describe("가린 카드 두 장과 남은 수의 곱", () => {
   it("같은 부호 두 장씩 고르는 방법을 세고, 카드 수·관찰한 부호·기록 수를 각각 바꾼 대안도 푼다", () => {
+    const shapes = new Set<string>();
     for (const row of omitted.cases) {
       const [n, zero, count] = plainNumbers(row.content);
+      // Swapping both signs or stating the complementary count cannot
+      // turn an existing observation into a new problem.
+      const otherCount = (n * (n - 1)) / 2 - count;
+      shapes.add(`${n}/${Math.min(count, otherCount)}`);
       const positive = row.content.includes("기록 중 양수");
       expect(zero).toBe(0);
       expect(row.parameters).toEqual({
@@ -411,6 +457,7 @@ describe("가린 카드 두 장과 남은 수의 곱", () => {
         );
       }
     }
+    expect(shapes.size).toBe(omitted.cases.length);
   });
   it("원래 음수 개수가 네 가지인 지면과 불가능한 기록을 새로 판별한다", () => {
     const page = omitted.cases.find(
@@ -478,7 +525,10 @@ describe("연속한 카드와 상수로 남는 식", () => {
       expect(extra).toBeGreaterThan(0);
       expect(actual).toEqual(valid.sort(([a, b], [c, d]) => a - c || b - d));
       expect(actual.length).toBeGreaterThan(1);
-      spans.add(actual.map(([a, b]) => `${a}-${b}`).join(","));
+      const backwards = (p: number) => cards.length + 1 - p;
+      const forward = actual.map(([a, b]) => `${a}-${b}`);
+      const reverse = actual.map(([a, b]) => `${backwards(b)}-${backwards(a)}`);
+      spans.add([forward.sort().join(","), reverse.sort().join(",")].sort()[0]);
       for (const [i, [a, b]] of cards.entries()) {
         expect(blocks.solve(changeTerm(row.content, i, [a, b + 11]))).not.toBe(
           row.answer,
@@ -556,9 +606,21 @@ function fitChains(known: Term[]) {
 
 describe("이웃한 합 네 장의 순서", () => {
   it("모든 순서를 양 끝에서 검산한다. 일차식이어야 하는 칸과 지면에 남은 여섯 식이 모두 필요하다", () => {
+    const shapes = new Set<string>();
     for (const row of chain.cases) {
       const known = terms(row.content);
       const [first, last, ...sums] = known;
+      // Erase the order of the slips, reversal of the row and common
+      // nonzero factors of all six expressions, including sign changes.
+      const common = known.flat().map(Math.abs).reduce(gcd);
+      const signatures = [common, -common].map((scale) => {
+        const key = ([a, b]: Term) => `${a / scale},${b / scale}`;
+        return JSON.stringify([
+          [first, last].map(key).sort(),
+          sums.map(key).sort(),
+        ]);
+      });
+      shapes.add(signatures.sort()[0]);
       expect(row.parameters).toEqual({ first, last, sums });
       const { centers, cancelled, answer } = fitChains(known);
       expect(answer).toBe(row.answer);
@@ -595,6 +657,7 @@ describe("이웃한 합 네 장의 순서", () => {
         expect(changed, `${row.content} / ${i}`).toBe(true);
       }
     }
+    expect(shapes.size).toBe(chain.cases.length);
   });
   it("같은 쪽지가 섞이면 배열을 중복해서 세지 않고, 한 칸이 반드시 상수면 거부한다", () => {
     const page = chain.cases[0].content;
@@ -606,6 +669,11 @@ describe("이웃한 합 네 장의 순서", () => {
       ...[0, 1, 2, 3].map((): Term => [3, 4]),
     ];
     expect(chain.solve(withKnown(equal))).toBe("$x+2$일 때 $1$가지");
+    // Alternating an expression and its negative leaves all four sums zero.
+    const constantSlips = withKnown(equal).replaceAll("$3x+4$", "$0$");
+    expect(chain.solve(constantSlips)).toBe("$x+2$일 때 $1$가지");
+    expect(() => chain.solve(constantSlips.replace("$x+2$", "$0$"))).toThrow();
+    expect(() => chain.solve(constantSlips.replace("$0$", "$+0$"))).toThrow();
     expect(() =>
       chain.solve(withKnown([[3, 2], [3, 2], ...equal.slice(2)])),
     ).toThrow();
@@ -667,7 +735,9 @@ describe("비례 표에서 서로 다른 열의 두 빈칸", () => {
       const [a, b, c, d] = values;
       expect(row.parameters).toEqual({ a, b, c, d });
       const unit = values.reduce(gcd);
-      shapes.add(values.map((v) => v / unit).join(","));
+      const xRow = [a / unit, b / unit].join(",");
+      const yRow = [c / unit, d / unit].join(",");
+      shapes.add([xRow, yRow].sort().join("/"));
       expect(row.answer).toBe(completeRows(values));
       // Removing the distinct-input rule permits (a,c), (a,c), (b,d),
       // losing x from the first and y from the second copy. Losing both
@@ -868,7 +938,7 @@ it("해설 중간에 적힌 수의 계산과 일차식의 등식을 유리수로
             .replace(/\\frac\{(\d+)\}\{(\d+)\}/g, "($1/$2)")
             .replaceAll("\\times", "*")
             .replaceAll("\\div", "/")
-            .replace(/(\d)x/g, "$1*x")
+            .replace(/([\d)])x/g, "$1*x")
             .split("=");
           if (parts[0] === "x") continue; // an assignment, not an identity
           const expressions = parts.filter((s) => /^[-x\d+*/().]+$/.test(s));
@@ -885,4 +955,217 @@ it("해설 중간에 적힌 수의 계산과 일차식의 등식을 유리수로
           checked++;
         }
   expect(checked).toBeGreaterThan(800);
+});
+
+const remainders = family("remainder-gaps");
+const loop = family("quotient-loop");
+
+function readTuples(answer: string) {
+  return Array.from(answer.matchAll(/\$\((-?\d+(?:,-?\d+)+)\)\$/g), (m) =>
+    m[1].split(",").map(Number),
+  );
+}
+
+describe("나머지의 차가 일정한 세 수", () => {
+  it("실제 나눗셈과 조정한 두 차의 공약수를 대조하고 각 조건을 하나씩 푼다", () => {
+    const shapes = new Set<string>();
+    let zero = false,
+      last = false;
+    for (const row of remainders.cases) {
+      const values = plainNumbers(row.content);
+      const [a, b, c, up, down] = values;
+      expect(row.parameters).toEqual({ a, b, c, up, down });
+      const x = Math.abs(a - b - up),
+        y = Math.abs(c - b + down);
+      const outcome: string[] = [];
+      const both: number[][] = [];
+      let onlyFirst = false,
+        onlyLast = false,
+        under = false,
+        over = false;
+      for (const n of range(Math.max(a, b, c))) {
+        const [r, s, t] = [a, b, c].map((m) => m - n * Math.floor(m / n));
+        if (r - s === up && s - t === down) {
+          both.push([n, r, s, t]);
+          if (t === 0) zero = true;
+          if (r === n - 1) last = true;
+        } else if (r - s === up) onlyFirst = true;
+        else if (s - t === down) onlyLast = true;
+        if (n <= up + down || x % n || y % n) continue;
+        outcome.push(s < down ? "low" : s + up >= n ? "high" : "ok");
+        if (s < down) under = true;
+        if (s + up >= n) over = true;
+      }
+      shapes.add(outcome.join(","));
+      expect(readTuples(row.answer)).toEqual(both);
+      expect(both.length).toBeGreaterThan(1);
+      expect(onlyFirst && onlyLast && (under || over)).toBe(true);
+      expect(row.branch).toBe(
+        under && over ? "both-ends" : under ? "negative" : "overflow",
+      );
+      for (const i of values.keys()) {
+        const changed = range(100)
+          .flatMap((m) => [m, -m])
+          .some((delta) => {
+            const next = values.slice();
+            next[i] += delta;
+            if (next[i] < 1) return false;
+            try {
+              return (
+                remainders.solve(replaceNumbers(row.content, next)) !==
+                row.answer
+              );
+            } catch {
+              return false;
+            }
+          });
+        expect(changed, `${row.content} / ${i}`).toBe(true);
+      }
+    }
+    expect(shapes.size).toBe(remainders.cases.length);
+    expect(zero && last).toBe(true);
+  });
+  it("한 차가 영인 경우, 해가 무한히 많은 경우와 해가 없는 경우를 구별한다", () => {
+    const page = remainders.cases[0].content;
+    expect(remainders.solve(replaceNumbers(page, [8, 6, 15, 2, 1]))).toBe(
+      "$(5,3,1,0)$, $(10,8,6,5)$",
+    );
+    expect(() =>
+      remainders.solve(replaceNumbers(page, [8, 6, 5, 2, 1])),
+    ).toThrow(/무한/);
+    expect(() =>
+      remainders.solve(replaceNumbers(page, [12, 10, 19, 2, 1])),
+    ).toThrow(/맞지/);
+  });
+});
+
+function quotientPage(text: string, initial: number, values: string[]) {
+  const printed = [String(initial), ...values];
+  return text.replace(/\$[^$]+\$/g, () => `$${printed.shift()}$`);
+}
+
+describe("지워진 몫과 정수의 배열", () => {
+  it("가능한 몫의 순서를 전부 곱하고 나누어 검산하고 서로 다름·정수 제한을 따로 해제한다", () => {
+    const magnitudes = new Set<string>();
+    const slots = new Set<number>();
+    for (const row of loop.cases) {
+      const printed = Array.from(
+        row.content.matchAll(/\$([^$]+)\$/g),
+        (m) => m[1],
+      );
+      const first = Number(printed.shift());
+      const ratios = printed.map((tex) =>
+        calculate(tex.replace(/\\frac\{(\d+)\}\{(\d+)\}/g, "($1/$2)"), 1),
+      );
+      expect(row.parameters).toEqual({ first, ratios });
+      const [num, den] = ratios.reduce<Term>(
+        ([a, b], [c, d]) => [a * c, b * d],
+        [1, 1],
+      );
+      const complete: Term[] = [...ratios, [den, num]];
+      const key = new Set(
+        complete.map(([a, b]) => Math.max(Math.abs(a / b), Math.abs(b / a))),
+      );
+      magnitudes.add([...key].sort().join(","));
+      expect(
+        row.answer.startsWith(
+          `지워진 몫 $${num < 0 ? "-" : ""}${rational(den, Math.abs(num))}$`,
+        ),
+      ).toBe(true);
+      const arrays: number[][] = [];
+      let repeat = false,
+        fractional = false,
+        badMiddle = false;
+      for (const order of permutations([0, 1, 2, 3])) {
+        let p = first,
+          q = 1;
+        const line = [first];
+        for (const i of order) {
+          const [n, d] = complete[i];
+          p *= d;
+          q *= n;
+          line.push(p / q);
+        }
+        expect(line.pop()).toBe(first);
+        const distinct = new Set(line).size === 4;
+        const integer = line.every(Number.isInteger);
+        if (!integer && distinct) {
+          fractional = true;
+          if (Number.isInteger(line[1]) && Number.isInteger(line[3]))
+            badMiddle = true;
+        }
+        if (integer && !distinct) repeat = true;
+        if (!integer || !distinct) continue;
+        slots.add(order.indexOf(3));
+        arrays.push(line);
+      }
+      expect(repeat && fractional).toBe(true);
+      expect(row.branch).toBe(
+        badMiddle
+          ? "middle-fraction"
+          : arrays.length === 2
+            ? "both-neighbours-forced"
+            : "two-orientations",
+      );
+      expect(readTuples(row.answer)).toEqual(
+        arrays.sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[3] - b[3]),
+      );
+      expect(loop.solve(quotientPage(row.content, -first, printed))).not.toBe(
+        row.answer,
+      );
+      // A different valid observation in any single position must actually
+      // change the missing quotient, not merely the text of the question.
+      for (const i of printed.keys()) {
+        const witness = range(9)
+          .flatMap((n) => [
+            String(n),
+            String(-n),
+            `\\frac{1}{${n}}`,
+            `-\\frac{1}{${n}}`,
+          ])
+          .some((value) => {
+            if (value === printed[i]) return false;
+            const changed = printed.slice();
+            changed[i] = value;
+            try {
+              return (
+                loop
+                  .solve(quotientPage(row.content, first, changed))
+                  .split(",")[0] !== row.answer.split(",")[0]
+              );
+            } catch {
+              return false;
+            }
+          });
+        expect(witness, `${row.content} / ${i}`).toBe(true);
+      }
+    }
+    expect(slots.size).toBe(4);
+    expect(magnitudes.size).toBe(loop.cases.length);
+  });
+
+  it("같은 몫이 반복되거나 역수 두 쌍이 아닌 지면도 풀고 훼손된 분수는 거부한다", () => {
+    const page = loop.cases[0].content;
+    const half = "\\frac{1}{2}";
+    expect(loop.solve(quotientPage(page, 1, [half, half, half]))).toBe(
+      "지워진 몫 $8$, 배열 $(1,2,4,8)$",
+    );
+    const signed = loop.solve(
+      quotientPage(page, 6, ["2", "3", "\\frac{1}{4}"]),
+    );
+    expect(signed).toContain("지워진 몫 $\\frac{2}{3}$");
+    expect(readTuples(signed)).toContainEqual([6, 3, 1, 4]);
+    for (const bad of [
+      "0",
+      "1",
+      "\\frac{2}{4}",
+      "\\frac{1}{0}",
+      "\\frac{1}{3",
+      "-0",
+    ]) {
+      expect(() =>
+        loop.solve(quotientPage(page, 3, [half, bad, half])),
+      ).toThrow();
+    }
+  });
 });

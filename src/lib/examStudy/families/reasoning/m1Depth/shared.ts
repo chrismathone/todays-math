@@ -34,3 +34,16 @@ export function total(ns: readonly number[]): number {
 }
 
 export const proportionSection = "반비례 관계 y=a/x의 그래프";
+
+/** Repeated factors are printed individually so pupils can see which
+ * copies must be kept in a gcd or supplied for a common multiple. */
+export function primeFactors(n: number): number[] {
+  const factors: number[] = [];
+  for (let prime = 2; prime <= n; prime++) {
+    while (n % prime === 0) {
+      factors.push(prime);
+      n /= prime;
+    }
+  }
+  return factors;
+}

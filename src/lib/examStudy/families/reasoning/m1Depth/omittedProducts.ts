@@ -3,23 +3,23 @@ import type { ReasoningCase, ReasoningFamily } from "../types";
 import { read, signSection } from "./shared";
 
 // The observation is one count, never the original sign distribution.
-// In particular the two observations of 36 products on thirteen cards have different answers.
+// No two rows are equivalent after swapping positive and negative products.
 const givens = [
   [5, "음수", 6],
+  [7, "양수", 6],
   [7, "양수", 9],
-  [7, "양수", 12],
+  [7, "음수", 10],
   [8, "양수", 16],
-  [9, "음수", 28],
-  [9, "양수", 14],
   [9, "음수", 8],
-  [11, "양수", 30],
+  [9, "양수", 14],
   [11, "음수", 10],
   [11, "양수", 18],
+  [11, "음수", 31],
+  [11, "양수", 30],
   [13, "양수", 36],
-  [13, "음수", 36],
   [13, "양수", 22],
-  [13, "양수", 56],
   [15, "음수", 14],
+  [17, "음수", 66],
 ] as const;
 
 function make([cards, sign, count]: (typeof givens)[number]): ReasoningCase {
