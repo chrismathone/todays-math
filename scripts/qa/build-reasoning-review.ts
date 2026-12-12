@@ -60,6 +60,17 @@ function checkMath(field: unknown) {
     });
 }
 
+const correctionLabel = {
+  number: "숫자·단위 수식",
+  particle: "조사",
+  angle: "각",
+  point: "점 이름",
+  segment: "선분",
+  line: "직선",
+  ray: "반직선",
+  arc: "호",
+  polygon: "다각형",
+} as const;
 async function build() {
   const destination = process.argv[2];
   if (!destination || !destination.endsWith(".html"))
@@ -78,6 +89,7 @@ async function build() {
       "생성 번호",
       "문항 지문값",
       "후보정 위치",
+      "교정 항목",
       "교정 전",
       "교정 후",
     ],
@@ -139,9 +151,15 @@ async function build() {
         index + 1,
         key,
       ];
-      if (!changes.length) csv.push([...tags.map(String), "없음", "", ""]);
+      if (!changes.length) csv.push([...tags.map(String), "없음", "", "", ""]);
       for (const c of changes)
-        csv.push([...tags.map(String), c.field, c.before, c.after]);
+        csv.push([
+          ...tags.map(String),
+          c.field,
+          correctionLabel[c.role],
+          c.before,
+          c.after,
+        ]);
     }
     const start = tasks.findIndex((q) =>
       q.answer

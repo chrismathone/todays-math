@@ -123,7 +123,7 @@ export const parabolaFamily: ReasoningFamily = {
   title: "두 높이에서 만나는 포물선",
   difficulty: "심화중",
   insight:
-    "축의 대칭성과 두 높이의 정수 조건을 연결하고, 가로 좌표가 0이거나 음수인 후보를 걸러야 한다.",
+    "축의 대칭성과 두 높이의 정수 조건을 연결하고, 가로 좌표가 $0$이거나 음수인 후보를 걸러야 한다.",
   cases: parameters.map(([a, h, d]) => parabolaCase(a, h, d)),
   solve: solveParabola,
 };

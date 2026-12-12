@@ -2,10 +2,14 @@ import {
   reviewGeometryText,
   type GeometryEdit,
 } from "@/lib/math/geometryNotation";
+import { mathJosa } from "@/lib/elementary/format";
 import { typesetCircleMath } from "./circle/typeset";
 import type { MethodMark, ReasoningCase, ReasoningFamily } from "./types";
 
-export interface ReasoningEdit extends GeometryEdit {
+type EditorialChange = Omit<GeometryEdit, "role"> & {
+  role: GeometryEdit["role"] | "number" | "particle";
+};
+export interface ReasoningEdit extends EditorialChange {
   field: string;
 }
 
@@ -14,7 +18,10 @@ export interface ReasoningEdit extends GeometryEdit {
 export function checkSolutionProse(lines: readonly string[]) {
   for (const line of lines) {
     if (
-      /[?？]|(?:^|\n)\s*(?:\d{1,2}[.)](?!\d)|\(\d+\)|[①-⑳]|(?:제\s*)?\d+\s*단계|STEP\b)/iu.test(
+      /(?:하자|보자|합시다|해 봅시다|놓자|써 보세요|해 보세요|볼까요|을까요|일까요|할까요)(?:[.!。]|$)/u.test(
+        line,
+      ) ||
+      /[?？]|(?:^|\n)\s*(?:[#>*-]+\s*)?(?:\d{1,2}[.)](?!\d)|\(\d+\)|[①-⑳]|(?:제\s*)?\d+\s*단계|단계\s*\d|STEP\b|첫째\s*단계|둘째\s*단계)/iu.test(
         line,
       )
     )
@@ -25,8 +32,31 @@ export function checkSolutionProse(lines: readonly string[]) {
   }
 }
 
+// These established parsers consume literal digits and degree signs.
+// Their mathematical input and derivations stay unchanged. New templates
+// must supply their own math spans instead of inferring expression boundaries.
+const numericSources = new Set([
+  "reasoning-m3-cyclic-angle-gaps",
+  "reasoning-m3-tower-sightlines",
+  "reasoning-m3-bead-pairs",
+  "reasoning-m3-parabola",
+  "reasoning-m3-spread",
+]);
+function printedNumbers(source: string) {
+  return source.replace(
+    /\$[^$\n]*\$|-?\d+(?:\.\d+)?(?:°| m(?![a-zA-Z]))?/g,
+    (token) => {
+      if (token.startsWith("$")) return token;
+      const body = token
+        .replace(/°$/, "^{\\circ}")
+        .replace(/ m$/, "\\,\\mathrm{m}");
+      return `$${body}$`;
+    },
+  );
+}
 export function reviewReasoningText(author: ReasoningFamily, value: string) {
-  const r = reviewGeometryText(value, author.geometryPoints);
+  const r: { text: string; issues: string[]; edits: EditorialChange[] } =
+    reviewGeometryText(value, author.geometryPoints);
   if (
     author.id === "reasoning-m3-circle-perpendicular-feet" ||
     author.id === "reasoning-m3-circle-parallel-chord"
@@ -36,6 +66,22 @@ export function reviewReasoningText(author: ReasoningFamily, value: string) {
       r.edits.push({ role: "angle", before: r.text, after: next });
     r.text = next;
   }
+  if (numericSources.has(author.id)) {
+    const next = printedNumbers(r.text);
+    if (next !== r.text)
+      r.edits.push({ role: "number", before: r.text, after: next });
+    r.text = next;
+  }
+  const adjusted = mathJosa(r.text);
+  if (adjusted !== r.text)
+    r.edits.push({ role: "particle", before: r.text, after: adjusted });
+  r.text = adjusted;
+  const prose = r.text.replace(/\$[^$\n]*\$/g, " ");
+  if (/\d|°/.test(prose)) r.issues.push("수식 바깥의 숫자나 각도");
+  if (prose.includes("$") || r.text.includes("$$"))
+    r.issues.push("수식 경계 오류");
+  if (/이상여야|미만여야/.test(prose))
+    r.issues.push("범위 표현 뒤의 잘못된 어미");
   return r;
 }
 

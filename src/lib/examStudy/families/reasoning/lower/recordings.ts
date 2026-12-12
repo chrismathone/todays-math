@@ -90,7 +90,7 @@ function recordingCase([
         : t.order === "longest"
           ? "가장 길어"
           : "가장 짧아";
-    return `${t.slot} 곡이 ${oneSong}초라고 해 봅시다. ${work} 둘째 곡이 ${comparison} ${t === chosen ? "조건에 맞습니다" : "조건에 맞지 않습니다"}.`;
+    return `${t.slot} 곡이 ${oneSong}초인 경우입니다. ${work} 둘째 곡이 ${comparison} ${t === chosen ? "조건에 맞습니다" : "조건에 맞지 않습니다"}.`;
   });
   return {
     parameters: { firstTwo, lastTwo, oneSong, rank },

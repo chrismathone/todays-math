@@ -43,7 +43,7 @@ function distribute([total, a, b, c, d, e, f]: Beads): ReasoningCase {
   const howMany =
     copies === 1
       ? "파랑 한 묶음으로 두 모둠의 차이를 한 개씩 메울 수 있습니다."
-      : `파랑 한 묶음은 차이를 $${copies}$개씩 메웁니다. 묶음을 쪼개지 않도록 똑같은 배분을 $${copies}$벌 놓고 생각해 봅시다. 구슬은 모두 $${total}\\times${copies}=${all}$개입니다.`;
+      : `파랑 한 묶음은 차이를 $${copies}$개씩 메웁니다. 묶음을 쪼개지 않고 계산하기 위해 처음과 똑같이 구슬을 나누어 놓은 것을 $${copies}$벌 모아 생각합니다. 구슬은 모두 $${total}\\times${copies}=${all}$개입니다.`;
   const factor = copies === 1 ? "" : `${copies}\\times`;
   const blueWork = fits.map(({ r, y, z }) => {
     const sum = `${r}\\times${redExtra}+${y}\\times${yellowExtra}`;

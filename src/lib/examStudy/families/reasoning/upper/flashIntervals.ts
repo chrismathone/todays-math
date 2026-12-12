@@ -51,7 +51,7 @@ function flashes(
       steps: [
         `처음은 빼고 마지막에 함께 깜빡인 것까지 세면 따로 깜빡인 횟수에 각각 한 번씩 더해야 합니다. 따라서 두 등 모두 적어도 두 번씩 깜빡입니다. ${relation}`,
         bound,
-        `파란 등이 $2$번부터 $${last}$번까지 깜빡이는 경우를 차례로 살펴봅시다. 빨간 등의 횟수는 $${rows[0].redCount}$번부터 $${rows.at(-1)!.redCount}$번까지 ${sum ? "한 번씩 줄어듭니다" : "한 번씩 늘어납니다"}. 빨간 등은 $${red}$초마다 깜빡이므로 걸리는 시간은 차례로 ${numbers(rows.map((row) => row.time))}초입니다.`,
+        `파란 등이 $2$번부터 $${last}$번까지 깜빡이는 경우를 차례로 살펴봅니다. 빨간 등의 횟수는 $${rows[0].redCount}$번부터 $${rows.at(-1)!.redCount}$번까지 ${sum ? "한 번씩 줄어듭니다" : "한 번씩 늘어납니다"}. 빨간 등은 $${red}$초마다 깜빡이므로 걸리는 시간은 차례로 ${numbers(rows.map((row) => row.time))}초입니다.`,
         `각 시간을 그때 파란 등이 깜빡인 횟수로 나누면 파란 등의 간격을 알 수 있습니다. 예를 들어 $${example.time}\\div${example.blueCount}=${example.interval}$초입니다. 나누어떨어지는 경우를 (파란 등 횟수, 간격)으로 쓰면 ${candidatePairs}입니다.`,
         `처음으로 다시 함께 깜빡일 때까지 걸리는 시간은 두 간격의 최소공배수여야 합니다. 파란 등의 간격이 ${seconds(early.map((row) => row.interval))}라면 ${early.length > 1 ? "차례로 " : ""}${seconds(early.map((row) => lcm(red, row.interval)))} 만에 이미 함께 깜빡입니다. 예상한 ${seconds(early.map((row) => row.time))}보다 이르므로 제외합니다.`,
         `나머지 후보 ${seconds(valid.map((row) => row.interval))}의 경우 최소공배수가 차례로 ${numbers(valid.map((row) => row.time))}입니다. 모두 앞에서 구한 시간과 일치합니다. 따라서 가능한 간격은 ${answer}입니다.`,

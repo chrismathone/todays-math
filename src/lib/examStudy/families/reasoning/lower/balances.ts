@@ -97,11 +97,11 @@ function balanceCase([
       reading,
       `돌을 바꾸어 왼쪽이 더 가벼워졌다면 오른쪽은 더 무거워져 처음의 차이가 더 커졌을 것입니다. 따라서 가벼운 돌이 처음에 왼쪽에 있었고, 더 무거운 돌이 왼쪽으로 왔습니다. 이때 왼쪽은 두 돌의 무게 차만큼 늘고 오른쪽은 그만큼 줄어듭니다. 그러므로 ${grams(change)}은 두 돌의 무게 차를 두 번 더한 값입니다. 이를 똑같이 둘로 나누면 ${grams(difference)}입니다.`,
       `이제부터 무게는 g 단위로 씁니다. 가벼운 돌부터 하나씩 골라 ${difference}을 더하면 차례로 ${stones.map((n) => n + difference).join(", ")}입니다. 이 중 실제로 있는 돌과 짝지으면 ${candidates.map((p) => p.label).join(", ")}뿐입니다.`,
-      `차가 맞아도 두 돌을 서로 다른 접시에 놓을 수 있어야 합니다. 처음 왼쪽에 놓인 세 돌의 합을 구해 봅시다. 여섯 돌의 합은 $${stones.join("+")}$을 계산한 ${total}이고, 추 ${firstWeight}까지 더하면 ${combined}입니다. 수평일 때 한쪽은 그 절반인 ${right}입니다. 왼쪽에서 추 ${firstWeight}을 빼면 ${left}입니다.`,
+      `차가 맞아도 두 돌을 서로 다른 접시에 놓을 수 있어야 합니다. 처음 왼쪽에 놓인 세 돌의 합을 구합니다. 여섯 돌의 합은 $${stones.join("+")}$을 계산한 ${total}이고, 추 ${firstWeight}까지 더하면 ${combined}입니다. 수평일 때 한쪽은 그 절반인 ${right}입니다. 왼쪽에서 추 ${firstWeight}을 빼면 ${left}입니다.`,
       ...examples,
       `${miss.label}의 경우 왼쪽에 ${miss.a}을 놓으면 함께 놓을 두 돌의 합으로 필요한 값은 ${left}에서 ${miss.a}을 뺀 ${miss.need}입니다. ${miss.b}는 오른쪽에 있어야 하므로 남은 ${remaining.join(", ")} 중에서만 둘을 고를 수 있습니다.`,
-      `두 돌 중 가벼운 돌을 먼저 정하고 더 무거운 돌을 하나씩 골라 봅시다. ${wrongSums.join(" ")} 여섯 가지 중 합이 ${miss.need}인 경우가 없으므로 이 짝은 안 됩니다.`,
-      `남은 짝을 확인해 봅시다. 처음 왼쪽 합 ${left}에 추 ${firstWeight}을 더하면 오른쪽 합 ${right}과 같습니다. 추를 내리고 두 돌을 바꾸면 왼쪽은 ${difference}만큼 늘어 ${newLeft}, 오른쪽은 ${difference}만큼 줄어 ${newRight}입니다. ${verify} 따라서 가능한 짝은 ${answer}입니다.`,
+      `두 돌 중 가벼운 돌을 먼저 정하고 더 무거운 돌을 하나씩 고릅니다. ${wrongSums.join(" ")} 여섯 가지 중 합이 ${miss.need}인 경우가 없으므로 이 짝은 안 됩니다.`,
+      `남은 짝을 확인합니다. 처음 왼쪽 합 ${left}에 추 ${firstWeight}을 더하면 오른쪽 합 ${right}과 같습니다. 추를 내리고 두 돌을 바꾸면 왼쪽은 ${difference}만큼 늘어 ${newLeft}, 오른쪽은 ${difference}만큼 줄어 ${newRight}입니다. ${verify} 따라서 가능한 짝은 ${answer}입니다.`,
     ],
     methods: [
       {

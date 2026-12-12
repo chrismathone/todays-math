@@ -29,7 +29,7 @@ function make([red, blue, a, b, total]: number[]): ReasoningCase {
   const comparisons = xs.map((x) => {
     const limit = (high ? lower : upper) - x;
     const fits = ys.filter((y) => (high ? y >= limit : y <= limit));
-    return `빨간 단추가 $${x}$개이면 파란 단추는 $${high ? lower : upper}-${x}=${limit}$(개) ${high ? "이상" : "이하"}여야 한다. ${fits.length ? `따라서 ${list(fits)}개가 가능하다.` : "파란 단추의 후보 중 이 조건을 만족하는 수는 없다."}`;
+    return `빨간 단추가 $${x}$개이면 파란 단추는 $${high ? lower : upper}-${x}=${limit}$(개) ${high ? "이상이어야" : "이하여야"} 한다. ${fits.length ? `따라서 ${list(fits)}개가 가능하다.` : "파란 단추의 후보 중 이 조건을 만족하는 수는 없다."}`;
   });
   return {
     parameters: { red, blue, a, b, total },

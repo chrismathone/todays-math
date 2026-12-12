@@ -36,7 +36,7 @@ function build([n, m, a, b, gap]: number[]): ReasoningCase {
     const diff = newA * n - before;
     if (!Number.isInteger(low) || diff <= 0) throw Error("평균 역산 오류");
     proof.push(
-      `바꾼 뒤 ${reverse ? "가" : "나"} 모둠의 평균이 더 크다고 하자. 그 모둠의 평균을 $${gap}$점 낮추면 두 평균이 같아진다. 평균은 합을 인원수로 나눈 값이므로 그 모둠의 합에서 $${highCount}$명에게 $${gap}$점씩 돌아갈 만큼 빼면 된다. 전체에서 $${highCount}\\times ${gap}=${more}$(점)을 빼면 남은 합은 $${total}-${more}=${total - more}$(점)이다.`,
+      `바꾼 뒤 ${reverse ? "가" : "나"} 모둠의 평균이 더 크면 그 모둠의 평균을 $${gap}$점 낮추면 두 평균이 같아진다. 평균은 합을 인원수로 나눈 값이므로 그 모둠의 합에서 $${highCount}$명에게 $${gap}$점씩 돌아갈 만큼 빼면 된다. 전체에서 $${highCount}\\times ${gap}=${more}$(점)을 빼면 남은 합은 $${total}-${more}=${total - more}$(점)이다.`,
       `두 평균이 같아진 상태에서 한 사람당 평균은 $${total - more}\\div ${n + m}=${low}$(점)이다. 뺀 점수를 되돌리면 가 모둠의 평균은 $${newA}$점, 나 모둠의 평균은 $${newB}$점이다. 가 모둠의 합은 $${n}\\times ${newA}=${n * newA}$(점)으로 $${n * newA}-${before}=${diff}$(점) 늘어나야 한다.`,
     );
     if (diff > 99) {
