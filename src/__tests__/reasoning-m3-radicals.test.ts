@@ -170,7 +170,7 @@ for (const f of families)
       }
     });
 
-    it("수식, 로만체, 조사, 문어체와 해설의 지면 폭을 점검한다", () => {
+    it("수식, 대수 문자의 이탤릭체, 조사, 문어체와 해설의 지면 폭을 점검한다", () => {
       const math = new Set<string>();
       const widths = new Set<string>();
       const tall: string[] = [];
@@ -217,9 +217,7 @@ for (const f of families)
         }
       }
       for (const formula of math) {
-        expect(
-          formula.replace(/\\mathrm\{[A-Za-z]+\}|\\[a-zA-Z]+/g, ""),
-        ).not.toMatch(/[A-Za-z]/);
+        expect(formula).not.toMatch(/\\mathrm|[A-Z]/);
         katex.renderToString(formula, {
           strict: "error",
           throwOnError: true,
@@ -559,10 +557,10 @@ it("분수의 두 항을 따로 계산해 유리수 후보의 분자와 분모�
     expect(raw(nonInteger)).toBeCloseTo(0, 8);
     // A translation changes every x but no y. This new prompt was never generated.
     const alt = row.content.replace(
-      /(?:\(\\mathrm\{x\}([+-]\d+)\)|\\mathrm\{x\})(?=\\sqrt)/g,
+      /(?:\(x([+-]\d+)\)|x)(?=\\sqrt)/g,
       (_, s) => {
         const d = Number(s || 0) + 2;
-        return d ? `(\\mathrm{x}${d > 0 ? "+" : ""}${d})` : "\\mathrm{x}";
+        return d ? `(x${d > 0 ? "+" : ""}${d})` : "x";
       },
     );
     const shifted = mathOf(family.solve(alt)).map((s) =>
@@ -816,10 +814,7 @@ it("실제로 두 수를 나열하여 모든 이웃한 쌍의 합을 제곱하�
       goal.replace(op, op === "-" ? "+" : "-"),
     );
     expect(() => family.solve(signChange)).toThrow();
-    const switched = signChange.replace(
-      /\\mathrm\{b\}=-?/,
-      `\\mathrm{b}=${f > 0 ? "-" : ""}`,
-    );
+    const switched = signChange.replace(/b=-?/, `b=${f > 0 ? "-" : ""}`);
     expect(family.solve(switched)).toBe(row.answer);
     expect(() =>
       family.solve(row.content.replace("합을 제곱", "차를 제곱")),
@@ -909,7 +904,7 @@ it("반례는 앞의 합만 자연수의 양의 제곱근인 경우로 한정하
       }),
     ).toBe(true);
     const newQuestion = row.content.replace(
-      /(\\mathrm\{n\})(?:\+\d+)?\}\$이다\./,
+      /(n)(?:\+\d+)?\}\$이다\./,
       `$1+${e + 1}}$이다.`,
     );
     expect(nums(family.solve(newQuestion))).toEqual(premise);
