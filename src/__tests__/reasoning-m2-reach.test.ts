@@ -21,7 +21,11 @@ const terms: Record<string, string> = {
   "m2-02-07-c1": "소금물의 농도",
   "m2-02-07-c4": "소금을 더 넣을 때",
   "m2-02-07-c5": "두 소금물을 섞을 때",
+  "m2-03-03-c5": "$A=B=C$ 꼴의 방정식",
+  "m2-03-03-c4": "양변에 수를 곱할 때",
   "m2-03-09-c3": "비율에 관한 문제",
+  "m2-03-05-c2": "해가 무수히 많은 연립방정식",
+  "m2-03-05-c3": "해가 없는 연립방정식",
   "m2-03-09-c2": "두 소금물을 섞는 문제",
   "m2-03-09-c5": "합금에 관한 문제",
 };
@@ -47,6 +51,7 @@ function arithmetic(text: string) {
     for (let i = 0; i < parts.length; i += 2) {
       const side = parts[i]
         .trim()
+        .replaceAll("\\,\\mathrm{g}", "")
         .replaceAll("\\times", "*")
         .replaceAll("\\div", "/")
         .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "(($1)/($2))");
@@ -94,7 +99,19 @@ describe("중2 부등식과 연립방정식의 서술형", () => {
     expect(new Set(Object.values(m2ReachAnchors).flat())).toEqual(
       new Set(Object.keys(terms)),
     );
-    for (const lesson of ["m2-02-01", "m2-02-04", "m2-02-07", "m2-03-09"]) {
+    expect(m2ReachFamilies.length).toBeGreaterThanOrEqual(12);
+    for (const level of ["심화중", "심화상"])
+      expect(
+        m2ReachFamilies.filter((f) => f.difficulty === level).length,
+      ).toBeGreaterThanOrEqual(6);
+    for (const lesson of [
+      "m2-02-01",
+      "m2-02-04",
+      "m2-02-07",
+      "m2-03-03",
+      "m2-03-05",
+      "m2-03-09",
+    ]) {
       const matching = m2ReachFamilies.filter((f) =>
         m2ReachAnchors[f.id].every((id) => id.startsWith(lesson + "-c")),
       );
@@ -815,5 +832,284 @@ describe("두 제품과 다시 섞은 원액", () => {
     expect(f.solve(problem.replace("600\\,", "400\\,"))).not.toBe(
       f.cases[0].answer,
     );
+  });
+});
+
+describe("분수와 연립방정식의 해를 거꾸로 확인", () => {
+  it("부호 하나를 고정하지 않고 작은 정수 격자에서 세 식의 절댓값을 직접 비교한다", () => {
+    const f = get("equal-magnitudes"),
+      sizes = new Set<number>();
+    for (const { content, parameters, answer } of f.cases) {
+      const [p, t, q, c, , ...tail] = numbers(content);
+      const r = tail.at(-1)!;
+      const s = content.includes("{x+y}") ? 1 : -1;
+      const positive = content.includes("양수");
+      expect(parameters).toEqual({ s, t, p, q, r, c, positive });
+      const matches: string[] = [],
+        withoutSign: string[] = [];
+      const labels = content.split("의 절댓값")[0];
+      const parse = labels.match(/-2x([+-])(\d*)y/)!;
+      const d = (parse[1] === "+" ? 1 : -1) * Number(parse[2] || 1);
+      expect(d).toBe(-s - t);
+      for (let x = -80; x <= 80; x++)
+        for (let y = -80; y <= 80; y++) {
+          const values = [
+            (x + s * y) * q * r,
+            (x + t * y) * p * r,
+            (c - 2 * x + d * y) * p * q,
+          ];
+          if (!values.every((v) => Math.abs(v) === Math.abs(values[0])))
+            continue;
+          const place = values.map((v) => v > 0 === positive);
+          const pair = `$(${x},${y})$`;
+          if (place.filter(Boolean).length === 1)
+            matches[place.indexOf(true)] = pair;
+          else withoutSign.push(pair);
+        }
+      const pairs = matches.filter(Boolean);
+      sizes.add(pairs.length);
+      expect(pairs.join(", ")).toBe(answer);
+      // All-positive fractions also have equal magnitudes, and they
+      // always violate the one-sign condition, even for rational pairs.
+      const z = c / (p + q + r),
+        y = ((q - p) * z) / (t - s),
+        x = p * z - s * y;
+      expect((c - 2 * x + d * y) / r).toBeCloseTo(z, 10);
+      expect(z).toBeGreaterThan(0);
+      for (const candidate of withoutSign)
+        expect(pairs).not.toContain(candidate);
+      expect(() => f.solve(content.replace(`y}{${p}}`, "y}{0}"))).toThrow();
+    }
+    expect(sizes).toEqual(new Set([1, 2, 3]));
+    expect(f.solve(f.cases[0].content.replace("24-2x", "48-2x"))).toBe(
+      "$(20,16)$, $(56,16)$",
+    );
+  });
+
+  it("각 후보에서 두 수를 재구성해 원래 분모와 등식을 검사하고 영의 허용 여부를 한쪽씩 바꾼다", () => {
+    const f = get("reciprocals");
+    let equalX = false,
+      equalY = false,
+      zeroReciprocal = false;
+    for (const { content, answer, parameters } of f.cases) {
+      const [p, q, m, r, num] = numbers(content);
+      const s =
+        num === 0 ? 0 : content.split("=k")[1].includes("+\\frac") ? -num : num;
+      const allowX = content.includes("$x\\ge"),
+        allowY = content.includes("$y\\ge");
+      expect(parameters).toEqual({ p, q, r, s, m, allowX, allowY });
+      const values: number[] = [];
+      const algebraic: number[] = [];
+      // For x+y>0, the first relation gives 1/(x-y)<m/p. As
+      // qr-ps>0, this bounds k by m+rm/p, including for negatives of x-y.
+      const cap = m + (m * r) / p;
+      expect(Number.isInteger(cap)).toBe(true);
+      for (let k = 1; k <= cap; k++) {
+        const v = (m * r - (k - m) * p) / (q * r - s * p);
+        const u = (m - q * v) / p;
+        if (v === 0) {
+          expect(k).toBe(cap);
+          continue;
+        }
+        if (u === 0) {
+          zeroReciprocal = true;
+          expect(numbers(answer)).not.toContain(k);
+          continue;
+        }
+        const x = (1 / v + 1 / u) / 2,
+          y = (1 / v - 1 / u) / 2;
+        expect(x - y).not.toBe(0);
+        expect(x + y).not.toBe(0);
+        expect(p / (x - y) + q / (x + y)).toBeCloseTo(m, 9);
+        expect(k - r / (x - y) - s / (x + y)).toBeCloseTo(m, 9);
+        algebraic.push(k);
+        const zeroX = Math.abs(x) < 1e-9,
+          zeroY = Math.abs(y) < 1e-9;
+        equalX ||= zeroX;
+        equalY ||= zeroY;
+        if ((zeroX ? allowX : x > 0) && (zeroY ? allowY : y > 0))
+          values.push(k);
+      }
+      expect(numbers(answer)).toEqual(values);
+      expect(algebraic.length).toBeGreaterThanOrEqual(values.length);
+      for (const [variable, equal] of [
+        ["x", allowX],
+        ["y", allowY],
+      ] as const) {
+        const sign = equal ? "\\ge " : ">",
+          change = equal ? ">" : "\\ge ";
+        const newValues = numbers(
+          f.solve(
+            content.replace(`$${variable}${sign}0$`, `$${variable}${change}0$`),
+          ),
+        );
+        expect(newValues.length - values.length).toBe(equal ? -1 : 1);
+      }
+      expect(() => f.solve(content.replace("x-y", "x+y"))).toThrow();
+    }
+    expect([equalX, equalY, zeroReciprocal]).toEqual([true, true, true]);
+  });
+});
+
+describe("해의 개수에 관한 두 기록", () => {
+  it("가능한 카드마다 모든 쌍을 다시 세며 어느 한 장 또는 한 기록을 빼도 새로운 답이 생긴다", () => {
+    const f = get("equation-cards");
+    const sizes = new Set<number>();
+    type Pair = readonly [number, number];
+    const counts = (list: readonly Pair[]) => {
+      let many = 0,
+        none = 0;
+      for (const [i, [p, q]] of list.entries())
+        for (const [r, s] of list.slice(i + 1)) {
+          if (p !== r) continue;
+          if (q === s) many++;
+          else none++;
+        }
+      return [many, none];
+    };
+    for (const { content, parameters, answer } of f.cases) {
+      const coeff = (s: string) =>
+        Number(!s || s === "+" ? 1 : s === "-" ? -1 : s);
+      const cards = [
+        ...content.matchAll(/\$(-?\d*)x([+-]\d*)y=(-?\d+)\$/g),
+      ].map((m) => [coeff(m[1]), coeff(m[2]), Number(m[3])]);
+      const d = coeff(/ax([+-]\d*)y=b/.exec(content)![1]);
+      const [infinite, none] = numbers(content).slice(-2);
+      expect(parameters).toEqual({ cards, d, infinite, none });
+      const group: Pair[] = cards.map(([p, q, c]) => [q / p, c / p]);
+      expect(counts(group)[0]).toBeLessThan(infinite);
+      // After dividing through by the coefficient of x, a new left
+      // side contributes no special pairs. For an existing left side
+      // it suffices to distinguish each known constant and new ones.
+      const choices: Pair[] = [];
+      for (const u of new Set(group.map(([u]) => u))) {
+        for (const v of new Set(
+          group
+            .filter(([p]) => p === u)
+            .map(([, q]) => q)
+            .concat([90, 99]),
+        )) {
+          choices.push([u, v]);
+        }
+      }
+      choices.push([100, 100], [100, 200]);
+      const fits = (rows: Pair[]) => {
+        const [i, n] = counts(rows);
+        return i === infinite && n === none;
+      };
+      const good = choices.filter((v) => fits([...group, v]));
+      const extra = choices.filter((v) => !good.includes(v));
+      const answers = good
+        .map(([u, v]) => [d / u, (d * v) / u])
+        .sort((a, b) => a[1] - b[1]);
+      sizes.add(answers.length);
+      expect(answers.map(([a, b]) => `$(${a},${b})$`).join(", ")).toBe(answer);
+      expect(extra.some((v) => counts([...group, v])[0] === infinite)).toBe(
+        true,
+      );
+      expect(extra.some((v) => counts([...group, v])[1] === none)).toBe(true);
+      for (let i = 0; i < group.length; i++) {
+        const rest = group.filter((_, j) => i !== j);
+        expect(
+          extra.some((v) => choices.some((z) => fits([...rest, v, z]))),
+          content,
+        ).toBe(true);
+      }
+      expect(() =>
+        f.solve(
+          content
+            .replace(/\$\d+\$가지이고/, "$1$가지이고")
+            .replace(/\$\d+\$가지이다/, "$99$가지이다"),
+        ),
+      ).toThrow();
+      expect(() => f.solve(content.replace(/ax[+-]\d*y/, "ax+0y"))).toThrow();
+    }
+    expect(sizes).toEqual(new Set([1, 2, 3]));
+    expect(f.solve(f.cases[0].content.replace("ax+4y", "ax+6y"))).toBe(
+      "$(3,-9)$",
+    );
+  });
+
+  it("두 값의 역할을 바꾸어 전수 확인하고 해가 양쪽에서 무수히 많은 반례와 상수항이 영인 해를 구분한다", () => {
+    const family = get("exceptional-values");
+    let bothInfinite = 0,
+      sameValue = 0,
+      zeroB = 0;
+    for (const { content, parameters, answer } of family.cases) {
+      const [, dc, ec, cc] = /\(k-a\)x([+-]\d+)y=(-?\d*)k([+-]\d+)/.exec(
+        content,
+      )!;
+      const d = Number(dc),
+        e = ec === "-" ? -1 : Number(ec || 1),
+        c = Number(cc);
+      const [mult, f] = numbers(content).slice(-2);
+      expect(parameters).toEqual({ d, e, c, mult, f });
+      // From the first equation y is determined for every x. Test
+      // two different choices of x against the second equation. An
+      // affine difference has zero, one or infinitely many roots.
+      function result(a: number, b: number, k: number) {
+        const rest = (x: number) =>
+          d * d * x + (k - a) * (e * k + c - (k - a) * x) - d * b;
+        if (rest(0) !== rest(1)) return "한 쌍";
+        return rest(0) === 0 ? "무수히 많음" : "없음";
+      }
+      // These givens make both possible distances r-s give integral s.
+      for (const gap of [2 * d, -2 * d])
+        expect(Number.isInteger((gap - f) / (mult - 1))).toBe(true);
+      const limit = Math.ceil((2 * Math.abs(d) + Math.abs(f)) / (mult - 1));
+      const cap = limit + Math.abs(d);
+      const answers: string[] = [];
+      const removed = new Set<string>();
+      for (let a = -cap; a <= cap; a++)
+        for (let s = -limit; s <= limit; s++) {
+          const r = mult * s + f;
+          const b = ((r - a) * (e * r + c)) / d;
+          if (result(a, b, r) !== "무수히 많음") continue;
+          if (result(a, b, s) === "무수히 많음") {
+            if (r === s) sameValue++;
+            else bothInfinite++;
+          }
+          if (result(a, b, s) !== "없음") continue;
+          if (b === 0) zeroB++;
+          answers.push(`$(${a},${b},${r},${s})$`);
+          for (let k = -cap - Math.abs(d); k <= cap + Math.abs(d); k++) {
+            if (k !== r && k !== s) expect(result(a, b, k)).toBe("한 쌍");
+          }
+          for (const newB of [b - 1, b + 1])
+            if (
+              result(a, newB, r) !== "무수히 많음" &&
+              result(a, newB, s) === "없음"
+            )
+              removed.add("무수히 많음");
+          const newS = s + 100,
+            newR = mult * newS + f;
+          const newA = newR - d,
+            newB = e * newR + c;
+          if (
+            result(newA, newB, newR) === "무수히 많음" &&
+            result(newA, newB, newS) !== "없음"
+          )
+            removed.add("없음");
+          const otherS = newA - d;
+          if (
+            newR !== mult * otherS + f &&
+            result(newA, newB, newR) === "무수히 많음" &&
+            result(newA, newB, otherS) === "없음"
+          )
+            removed.add("두 값의 관계");
+        }
+      expect(answers.join(", ")).toBe(answer);
+      expect(removed).toEqual(new Set(["무수히 많음", "없음", "두 값의 관계"]));
+    }
+    expect(bothInfinite).toBe(8);
+    expect(sameValue).toBeGreaterThan(0);
+    expect(zeroB).toBe(2);
+    const p = family.cases[0].content;
+    expect(family.solve(p.replace("r=2s", "r=4s"))).toBe(
+      "$(-\\frac{11}{3},\\frac{64}{3},-\\frac{17}{3},-\\frac{5}{3})$, $(3,0,5,1)$",
+    );
+    expect(() => family.solve(p.replace("+2y=", "+3y="))).toThrow();
+    expect(() => family.solve(p.replace("+2y=", "+0y="))).toThrow();
+    expect(() => family.solve(p.replace("r=2s", "r=s"))).toThrow();
   });
 });
