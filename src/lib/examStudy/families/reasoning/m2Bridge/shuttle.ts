@@ -30,7 +30,7 @@ const trips = [
 const intro =
   "가 팀과 나 팀이 같은 곳에서 동시에 출발하여 한 길을 따라 같은 목적지에 동시에 도착했다";
 const route =
-  "차는 한 팀을 태워 가다 도중에 내려 주고 되돌아와, 걸어오던 다른 팀을 만나자마자 태우고 목적지까지 갔다";
+  "차는 처음부터 한 팀을 태우고 가다가 도중에 내려 준 뒤 되돌아와 걸어오던 다른 팀을 만나자마자 태우고 목적지까지 갔다";
 const walking =
   "두 팀은 차에 타지 않은 동안 계속 목적지를 향해 걸었고 승하차 시간은 없었다";
 const ask =
@@ -99,7 +99,7 @@ function make([
       hit = second;
     const begin = drop / c,
       meet = begin + wait + z / v;
-    return `${label} 팀이 먼저 타면 출발지에서 $${d}-${first}=${drop}$인 곳에 내린다. 차가 되돌아와 다음 팀을 만나는 곳은 $${drop}-${z}=${hit}$인 곳이다. 차가 도착하는 시각은 출발 후 $${drop}\\div${c}${signed(wait)}+${z}\\div${v}=${begin}${signed(wait)}+${z / v}=${meet}$분이고, 걸어온 팀도 $${hit}\\div${two}=${meet}$분 만에 그곳에 이른다. 먼저 내린 팀은 $${begin}+${first}\\div${one}=${t}$분, 나중에 탄 팀은 $${meet}+(${d}-${hit})\\div${c}=${t}$분 만에 목적지에 이른다.`;
+    return `${label} 팀이 먼저 타면 출발지에서 $${d}-${first}=${drop}$인 곳에 내린다. 차가 되돌아와 다음 팀을 만나는 곳은 $${drop}-${z}=${hit}$인 곳이다. 차가 그곳에 도착하는 시각은 출발 후 $${drop}\\div${c}${signed(wait)}+${z}\\div${v}=${begin}${signed(wait)}+${z / v}=${meet}$분이고, 걸어온 팀도 $${hit}\\div${two}=${meet}$분 만에 그곳에 이른다. 먼저 내린 팀은 $${begin}+${first}\\div${one}=${t}$분, 나중에 탄 팀은 $${meet}+(${d}-${hit})\\div${c}=${t}$분 만에 목적지에 이른다.`;
   };
   const answer = `가 팀 먼저 ${meters(d - x)}, ${meters(y)}, 나 팀 먼저 ${meters(d - y)}, ${meters(x)}, 모두 $${t}$분`;
   return {
@@ -117,8 +117,8 @@ function make([
     answer,
     steps: [
       `어느 팀이 먼저 탔든 각 팀은 길을 한 번씩만 지난다. 길이의 단위는 $\\mathrm{m}$, 시간의 단위는 분으로 두고 목적지까지의 거리를 $d$, 가 팀과 나 팀이 걸은 거리를 각각 $x$, $y$, 빈 차로 돌아온 거리를 $z$로 나타낸다.`,
-      `먼저 탄 팀은 내린 뒤 남은 길을 걷고 다른 팀은 차를 만날 때까지 걷는다. 그 두 구간 사이의 길이 바로 차가 되돌아온 구간이다. 따라서 $d=x+y+z$이고 각 팀이 차로 간 거리는 $d-x$, $d-y$이다.`,
-      `두 팀과 차의 전체 시간이 같으므로 각각 걸린 시간에 차가 사람을 태웠을 때의 속력 $${c}$를 곱해 비교한다. 가 팀은 $${c}\\times\\frac{x}{${a}}+(d-x)=${c / a}x+d-x=d+${coefficient(p)}x$이고 나 팀은 $${c}\\times\\frac{y}{${b}}+(d-y)=${c / b}y+d-y=d+${coefficient(q)}y$이다.`,
+      `먼저 탄 팀은 내린 뒤 남은 길을 걷고 다른 팀은 차를 만날 때까지 걷는다. 차가 되돌아와야 다음 팀을 만나므로 차를 타지 않고 걸은 두 구간은 겹치지 않는다. 그 사이가 빈 차로 돌아온 구간이다. 따라서 $d=x+y+z$이고 전체 거리에서 각 팀이 걸은 거리를 빼면 차로 간 거리는 각각 $d-x$, $d-y$이다.`,
+      `각 팀의 이동 시간은 걷는 시간과 차를 타는 시간의 합이다. 두 팀과 차가 동시에 도착하므로 각각의 시간에 차가 사람을 태웠을 때의 속력 $${c}$를 곱해 비교한다. 가 팀은 $${c}\\times\\frac{x}{${a}}+(d-x)=${c / a}x+d-x=d+${coefficient(p)}x$이고 나 팀은 $${c}\\times\\frac{y}{${b}}+(d-y)=${c / b}y+d-y=d+${coefficient(q)}y$이다.`,
       `차가 목적지를 향해 달린 거리는 두 팀을 태운 거리의 합 $2d-x-y=d+z$이다. 돌아온 시간을 같은 방식으로 바꾸면 $${c}\\times\\frac{z}{${v}}=${coefficient(c / v)}z$이다. ${wait ? `멈춘 시간도 $${c}\\times${wait}=${delay}$만큼 더한다. ` : ""}따라서 차의 전체 시간에 $${c}$를 곱한 값은 $d+z+${coefficient(c / v)}z${extraTerm}=d+${r}z${extraTerm}$이다.`,
       `세 식에서 $d$를 빼면 $${coefficient(p)}x=${coefficient(q)}y=${r}z${extraTerm}$이다. ${clue} 그러므로 $${recorded}=${length}$이다.`,
       `$x$, $y$를 없애기 위해 기록의 양변에 $${p}\\times${q}=${p * q}$를 곱한다. $${coefficient(q)}(${r}z${extraTerm})+${coefficient(p)}(${r}z${extraTerm})${k ? `+${coefficient(p * q * k)}z` : ""}=${p * q}\\times${length}$이다. 정리하면 $${factor}z${signed(extra)}=${p * q * length}$이므로 $z=(${p * q * length}${signed(-extra)})\\div${factor}=${z}$이다.`,
@@ -130,14 +130,14 @@ function make([
     methods: [
       mark(
         `각 팀이 걷는 구간이 양끝에 있음을 밝히고 $d=x+y+z$ 및 $${recorded}=${length}$를 얻었다.`,
-        `가 팀과 나 팀이 걷는 거리를 구별하여 남은 거리가 각각 $d-x$, $d-y$임을 나타냈다.`,
-        `출발지에서 두 승하차 지점까지의 거리를 각각 $u$, $v$로 잡아 첫 팀이 걷는 거리를 $d-u$, 다음 팀이 걷는 거리를 $v$로 썼다.`,
+        `분속 $${a}$로 걷는 가 팀과 분속 $${b}$로 걷는 나 팀에서 각각 전체 거리에서 걸은 거리를 빼서 차로 간 거리가 $d-x$, $d-y$임을 나타냈다.`,
+        `출발지에서 먼저 내린 곳까지를 $u$, 다음 팀이 탄 곳까지를 $v$로 나타내어 두 팀이 걷는 거리를 $d-u$, $v$로 구분하고 $${["d-u+v", "d", "u+d-v", "u+d-v+(u-v)"][k]}=${length}$라는 식을 세웠다.`,
         `빈 차로 돌아오는 구간 ${meters(z)}를 두 팀 중 한 팀이 걸어야 하는 길이라고 보았다.`,
       ),
       mark(
         `두 팀과 차의 시간을 같은 단위로 비교하여 $${coefficient(p)}x=${coefficient(q)}y=${r}z${extraTerm}$를 얻었다.`,
         `가 팀의 전체 시간을 $\\frac{x}{${a}}+\\frac{d-x}{${c}}$로 표현했다.`,
-        `세 시간에서 공통으로 $\\frac{d}{${c}}$를 빼고 걷는 데 더 걸린 시간과 되돌아오는 데 더 든 시간을 비교했다.`,
+        `두 팀과 차의 이동 시간에서 각각 $\\frac{d}{${c}}$를 빼고 걷는 데 더 걸린 시간과 되돌아오는 데 더 든 시간을 비교했다.`,
         wait
           ? `멈춘 $${wait}$분에도 두 팀은 계속 걷는데 차의 전체 시간에서 그 시간을 빼 버렸다.`
           : `차가 앞으로 달린 거리도 $d$뿐이라고 보고 다시 지나가는 거리 $z$를 빠뜨렸다.`,

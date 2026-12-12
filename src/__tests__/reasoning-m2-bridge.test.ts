@@ -8,16 +8,8 @@ import {
   m2BridgeAnchors,
   m2BridgeFamilies,
 } from "@/lib/examStudy/families/reasoning/m2Bridge";
-import {
-  m2DepthAnchors,
-  m2DepthFamilies,
-} from "@/lib/examStudy/families/reasoning/m2Depth";
-import {
-  m2MediumAnchors,
-  m2MediumFamilies,
-} from "@/lib/examStudy/families/reasoning/m2Medium";
-import { middleFamilies } from "@/lib/examStudy/families/reasoning/middle";
-import { exploreFamilies } from "@/lib/examStudy/families/reasoning/explore";
+import { reasoningAuthors } from "@/lib/examStudy/families/reasoning";
+import { conceptsOfStrategy } from "@/lib/examStudy/families/reasoning/concepts";
 import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
 import { stableStringify } from "@/lib/examStudy/identity";
 import { evaluatePrintedExpression } from "@/lib/examStudy/legacyVerification";
@@ -52,14 +44,17 @@ const values = (text: string) =>
 const shape = (prompt: string) =>
   prompt.replace(/\s/g, "").replace(/\d+/g, "#");
 
-// Evaluate consecutive numeric sides of a displayed equality. Never use
+// Evaluate consecutive numeric sides of equalities and inequalities. Never use
 // substitutions obtained from the author or feed algebra to an eval call.
 function arithmetic(steps: readonly string[]) {
   let checks = 0;
   for (const [, tex] of steps.join("\n").matchAll(/\$([^$]+)\$/g)) {
     let previous: number | undefined;
-    for (const part of tex.split("=")) {
-      const expression = part
+    const parts = tex.split(/(=|<|>|\\le\b|\\ge\b|\\ne\b)/);
+    for (let i = 0; i < parts.length; i += 2) {
+      const expression = parts[i]
+        .trim()
+        .replace(/\|(-?\d+)\|/g, (_, n: string) => String(Math.abs(Number(n))))
         .replaceAll("\\times", "*")
         .replaceAll("\\div", "/")
         .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "(($1)/($2))")
@@ -72,7 +67,13 @@ function arithmetic(steps: readonly string[]) {
       }
       const next = evaluatePrintedExpression(expression, {});
       if (previous !== undefined) {
-        expect(next, tex).toBeCloseTo(previous, 9);
+        const op = parts[i - 1];
+        if (op === "=") expect(next, tex).toBeCloseTo(previous, 9);
+        if (op === ">") expect(previous, tex).toBeGreaterThan(next);
+        if (op === "<") expect(previous, tex).toBeLessThan(next);
+        if (op === "\\le") expect(previous, tex).toBeLessThanOrEqual(next);
+        if (op === "\\ge") expect(previous, tex).toBeGreaterThanOrEqual(next);
+        if (op === "\\ne") expect(previous, tex).not.toBe(next);
         checks++;
       }
       previous = next;
@@ -89,20 +90,15 @@ describe("중2 교재의 반대 난도 보강", () => {
     const scripts = JSON.parse(
       readFileSync("src/lib/textbook/scripts/m2.json", "utf8"),
     ) as { sectionKey: string; title: string; conceptIds: string[] }[];
-    const old = [
-      ...m2DepthFamilies,
-      ...m2MediumFamilies,
-      ...middleFamilies,
-      ...exploreFamilies,
-    ].filter((f) => f.grade === "중2");
+    // Keep the baseline independent of whether the coordinator has already
+    // registered these new authors. Compare against every other grade-eight
+    // author, including strategies outside the previous two expansion waves.
+    const old = reasoningAuthors.filter(
+      (f) => f.grade === "중2" && !(f.id in m2BridgeAnchors),
+    );
     const shapes = new Set(
       old.flatMap((f) => f.cases.map((c) => shape(c.content))),
     );
-    const prior = {
-      ...m2DepthAnchors,
-      ...m2MediumAnchors,
-      "reasoning-m2-robot-gaps": ["m2-04-07-c1"],
-    } as Record<string, readonly string[]>;
     expect(Object.keys(m2BridgeAnchors).sort()).toEqual(
       m2BridgeFamilies.map((f) => f.id).sort(),
     );
@@ -128,7 +124,8 @@ describe("중2 교재의 반대 난도 보강", () => {
         expect(
           old.some(
             (f) =>
-              f.difficulty !== family.difficulty && prior[f.id]?.includes(id),
+              f.difficulty !== family.difficulty &&
+              conceptsOfStrategy(f.id).includes(id),
           ),
           id,
         ).toBe(true);
@@ -175,9 +172,12 @@ describe("중2 교재의 반대 난도 보강", () => {
       const keys = new Map(rows.map((c) => [stableStringify(c.parameters), c]));
       expect(rows.length).toBeGreaterThanOrEqual(12);
       expect(keys.size).toBe(rows.length);
-      expect(new Set(rows.map((c) => stableStringify(c.methods))).size).toBe(
-        rows.length,
-      );
+      for (const key of ["full", "partial", "alternative", "error"] as const) {
+        const evidence = rows.map((row) =>
+          stableStringify(row.methods.map((mark) => mark[key])),
+        );
+        expect(new Set(evidence).size, key).toBe(rows.length);
+      }
       for (const row of rows) {
         expect(row.branch).toMatch(/^[가-힣 ]+$/);
         for (const key of ["branch", "answer"] as const)
@@ -428,6 +428,40 @@ describe("길이와 온도의 실제 변화", () => {
         }
       }
       expect(hits).toEqual([values(answer)]);
+      // Keep just one heating reading and perturb the slope. The resulting
+      // experiment must still match every other clue, including a final
+      // temperature stated relative to a reading whose value was removed.
+      const rise = (v - u) / (b - a) + 0.01;
+      const drop =
+        cooling === "직접"
+          ? k
+          : cooling === "배수"
+            ? k * rise
+            : cooling === "분할"
+              ? rise / k
+              : rise - k;
+      for (const [time, known] of [
+        [a, u],
+        [b, v],
+      ]) {
+        const begin = known - rise * time;
+        const last =
+          reference === "온도"
+            ? r
+            : reference === "처음"
+              ? begin - r
+              : begin + rise * r + s;
+        const t = (last - begin + drop * total) / (rise + drop),
+          top = begin + rise * t;
+        expect(t).toBeGreaterThan(b);
+        expect(t).toBeLessThan(total);
+        expect(begin + rise * time).toBeCloseTo(known, 9);
+        expect(top - drop * (total - t)).toBeCloseTo(last, 9);
+        expect(top).toBeGreaterThan(h);
+        expect(
+          Math.abs(t - hits[0][0]) + Math.abs(top - hits[0][1]),
+        ).toBeGreaterThan(0.00001);
+      }
       expect(() =>
         f.solve(content.replace(`$${h}$도 이상`, "$99$도 이상")),
       ).toThrow();
@@ -515,9 +549,9 @@ describe("순환소수의 경계와 끝자리", () => {
     expect(() => f.solve(f.cases[0].content.replace("{33}", "{11}"))).toThrow();
   });
 
-  it("곱을 분수 그대로 검사하여 모든 더 작은 배수를 배제하고 마지막 자리 조건을 제거하면 반례가 생긴다", () => {
+  it("더 작은 배수 전부에서 끝 숫자와 자릿수 중 하나만 만족하는 두 종류의 반례를 확인한다", () => {
     const f = get("last-digit");
-    for (const { content, parameters, answer } of f.cases) {
+    for (const { content, parameters, answer, steps } of f.cases) {
       const [, prefix, end] = content.match(/0\.(\d+)((?:\\dot\{\d\})+)/)!;
       const block = end.replace(/\D/g, "");
       const t = content.includes("첫째") ? 1 : content.includes("둘째") ? 2 : 3;
@@ -539,33 +573,47 @@ describe("순환소수의 경계와 끝자리", () => {
         den = unit * 10 ** prefix.length;
       const num = Number(prefix) * unit + Number(block);
       const fitting = [],
-        terminating = [];
+        terminating = [],
+        otherPlaces = [];
+      const digitFits = (digit: number) =>
+        kind === "이상"
+          ? digit >= criterion[0]
+          : kind === "이하"
+            ? digit <= criterion[0]
+            : kind === "배수"
+              ? Number.isInteger(digit / criterion[0])
+              : criterion.includes(digit);
       for (let m = 1; m <= k; m++) {
+        for (let j = 1; j <= prefix.length; j++) {
+          const value = (10 ** j * num * m) / den;
+          if (!Number.isInteger(value)) continue;
+          if (j !== t && value % 10 && digitFits(value % 10))
+            otherPlaces.push(m);
+          break;
+        }
         const scaled = 10 ** t * num * m;
         if (scaled % den !== 0) continue;
         const digit = (scaled / den) % 10;
         if (!digit) continue;
         terminating.push(m);
-        if (
-          kind === "이상"
-            ? digit >= criterion[0]
-            : kind === "이하"
-              ? digit <= criterion[0]
-              : kind === "배수"
-                ? Number.isInteger(digit / criterion[0])
-                : criterion.includes(digit)
-        )
-          fitting.push(m);
+        if (digitFits(digit)) fitting.push(m);
       }
       expect(fitting).toEqual([k]);
       expect(terminating[0]).toBeLessThan(k);
+      expect(otherPlaces[0]).toBeLessThan(k);
+      expect(steps.join(" ")).toContain(`예를 들어 $k=${otherPlaces[0]}$이면`);
       expect(x.split(".")[1]).toHaveLength(t);
       expect(Number(x.replace(".", "")) * den).toBe(k * num * 10 ** t);
     }
     const page = f.cases[0].content;
-    expect(f.solve(page.replace("$3$이다", "$2$이다"))).toBe("$k=6$, $kx=2.2$");
-    expect(() => f.solve(page.replace("첫째", "둘째"))).toThrow();
-    expect(() => f.solve(page.replace("\\dot{6}", "\\dot{3}"))).toThrow();
+    expect(f.solve(page.replace("$3$이다", "$2$이다"))).toBe(
+      "$k=120$, $kx=6.2$",
+    );
+    expect(f.solve(page.replace("첫째", "둘째"))).toBe("$k=18$, $kx=0.93$");
+    expect(() => f.solve(page.replace("\\dot{6}", "\\dot{1}"))).toThrow();
+    expect(() =>
+      f.solve(page.replace("051", "0").replace("첫째", "둘째")),
+    ).toThrow();
   });
 });
 
@@ -757,7 +805,8 @@ describe("두 가지 요금 문제의 경계와 반례", () => {
   it("모든 상자 배분과 차 대수를 대조하고 용량, 할인, 배분 제한이 각각 최적 배분을 바꿈을 확인한다", () => {
     const f = get("freight");
     let tied = 0;
-    for (const { content, answer, parameters } of f.cases) {
+    const singleCarrier = new Set<string>();
+    for (const { content, answer, parameters, steps } of f.cases) {
       const [total, , , table, prices, rule] = content.split(". ");
       const [n] = values(total),
         [c, a, r, d, b, s] = values(table),
@@ -819,6 +868,16 @@ describe("두 가지 요금 문제의 경계와 반례", () => {
       const actual = optimum();
       expect(actual).toEqual(values(answer));
       if (actual.length > 3) tied++;
+      for (let i = 1; i < actual.length; i += 2) {
+        const [x, y] = actual.slice(i, i + 2);
+        if (x && y) continue;
+        singleCarrier.add(x ? "가" : "나");
+        expect(actual.length).toBeGreaterThan(3);
+        expect(steps.join(" ")).toContain(
+          `${x ? "나" : "가"} 업체에는 상자를 맡기지 않으므로`,
+        );
+      }
+      expect(steps.join(" ")).not.toContain("$-1$대");
       for (const change of [
         "A",
         "B",
@@ -828,6 +887,7 @@ describe("두 가지 요금 문제의 경계와 반례", () => {
         expect(optimum(change).slice(1)).not.toEqual(actual.slice(1));
     }
     expect(tied).toBeGreaterThan(1);
+    expect(singleCarrier).toEqual(new Set(["가", "나"]));
     const page = f.cases[0].content;
     expect(f.solve(page.replace("$41$개", "$43$개"))).toBe(
       "최소 $223000$원, $(18,25)$",
@@ -923,7 +983,7 @@ describe("남은 거리와 움직이는 점의 실제 시각", () => {
   it("각 작은 시간 간격에서 두 삼각형을 다시 만들고, 길이가 없는 낱시각과 등호도 별도로 검사한다", () => {
     const f = get("area-difference");
     const singles = new Set<string>();
-    for (const { content, parameters, answer } of f.cases) {
+    for (const { content, parameters, answer, steps } of f.cases) {
       const [, , lengths, motion, , time] = content.split(". ");
       const [l, d, r, h, j] = values(lengths),
         [before, after = before] = values(motion),
@@ -946,6 +1006,23 @@ describe("남은 거리와 움직이는 점의 실제 시각", () => {
         rule,
         k,
       });
+      // Change exactly one given length at a time, or a speed in just one
+      // leg. A correct answer must depend on each of the printed values.
+      for (const clause of [lengths, motion]) {
+        for (let i = 0; i < values(clause).length; i++) {
+          let seen = 0;
+          // The original destination satisfies the target, sometimes with
+          // equality. Shorten the last piece to delete that endpoint. Extending
+          // it could leave the original endpoint as an interior boundary.
+          const tail = clause === lengths && i === (start === "A" ? 2 : 0);
+          const change = clause.replace(/\d+/g, (t) =>
+            seen++ === i ? String(Number(t) + (tail ? -1 : 1)) : t,
+          );
+          expect(f.solve(content.replace(clause, change)), change).not.toBe(
+            answer,
+          );
+        }
+      }
       const parts = answer.split(", ");
       const [duration] = values(parts.pop()!);
       const ranges = parts.map((text) => {
@@ -958,6 +1035,38 @@ describe("남은 거리와 움직이는 점의 실제 시각", () => {
       const distance = start === "A" ? change : end - change;
       const last = distance / before + (end - distance) / after;
       expect(Number.isInteger(last)).toBe(true);
+      expect(ranges.at(-1)![1]).toBe(last);
+      // The signed-area line in each leg must also be true as printed, not
+      // just its final time interval. Check both bases before combining them.
+      const equations = [
+        ...steps
+          .join("\n")
+          .matchAll(/\$f=(\d+)\(([^()]+)\)-(\d+)\(([^()]+)\)=([^$]+)\$/g),
+      ];
+      const path = [0, l, l + d, end];
+      if (start === "B") path.reverse();
+      expect(equations).toHaveLength(3);
+      for (const [index, [, one, m, two, n, formula]] of equations.entries()) {
+        const left = path[index],
+          right = path[index + 1];
+        const v = Math.abs(path[0] - left) < distance ? before : after;
+        expect([Number(one), Number(two)]).toEqual([h / 2, j / 2]);
+        for (const part of [0, 0.5, 1]) {
+          const x = left + (right - left) * part,
+            u = Math.abs(x - left) / v;
+          const at = (expr: string) =>
+            evaluatePrintedExpression(
+              expr.replace(
+                /(\d*)u/g,
+                (_, coeff: string) => `${coeff || "1"}*${u}`,
+              ),
+              {},
+            );
+          expect(at(m)).toBe(Math.abs(x - l));
+          expect(at(n)).toBe(Math.abs(x - l - d));
+          expect(at(formula)).toBe((h * at(m) - j * at(n)) / 2);
+        }
+      }
       // Every possible boundary is on this grid: a signed doubled area
       // changes by (h+j)*speed or |h-j|*speed in one second. Use twice
       // that precision to check an interior point between any two roots.
@@ -1039,7 +1148,9 @@ describe("겹치는 기록의 두 가지 처리", () => {
       // Fix the first roster by relabelling the class. Independently choose
       // every second roster, then inspect each unordered pair of classmates.
       const records = new Map<number, Set<number>>(),
-        wrong = new Set<number>();
+        wrong = new Set<number>(),
+        unrestricted = new Set<number>(),
+        sameStudent = new Set<number>();
       for (let mask = 0; mask < 2 ** n; mask++) {
         const act = (i: number) => (mask & (1 << i)) !== 0;
         let members = 0,
@@ -1052,13 +1163,16 @@ describe("겹치는 기록의 두 가지 처리", () => {
         }
         if (members !== b) continue;
         let ways = 0,
-          other = 0;
+          other = 0,
+          withoutCommon = 0;
         for (let i = 0; i < n; i++)
           for (let j = i + 1; j < n; j++) {
             const assignments =
               Number(i < a && act(j)) + Number(j < a && act(i));
             const common = Number(i < a && act(i)) + Number(j < a && act(j));
-            if (!assignments || !common) continue;
+            if (!assignments) continue;
+            withoutCommon += kind === "역할" ? assignments : 1;
+            if (!common) continue;
             ways +=
               kind === "역할"
                 ? assignments
@@ -1072,6 +1186,8 @@ describe("겹치는 기록의 두 가지 처리", () => {
         amounts.add(ways);
         records.set(key, amounts);
         if (accepts(other)) wrong.add(key);
+        if (accepts(withoutCommon)) unrestricted.add(key);
+        if (accepts(ways + shared)) sameStudent.add(key);
       }
       const admitted = [];
       for (const [key, counts] of records) {
@@ -1079,6 +1195,15 @@ describe("겹치는 기록의 두 가지 처리", () => {
         if (accepts([...counts][0])) admitted.push(key);
       }
       expect(new Set(admitted)).not.toEqual(wrong);
+      expect(new Set(admitted)).not.toEqual(unrestricted);
+      // When exactly one representative belongs to both clubs, assigning
+      // both offices to a single student is ruled out by the role count itself.
+      if (kind !== "한 명") expect(new Set(admitted)).not.toEqual(sameStudent);
+      if (relation === "사이") {
+        const possible = [...records.values()].flatMap((v) => [...v]);
+        expect(Math.min(...possible)).toBeLessThan(bounds[0]);
+        expect(Math.max(...possible)).toBeGreaterThan(bounds[1]);
+      }
       const pairs = admitted
         .sort((x, y) => x - y)
         .map((code) => [Math.floor(code / 100), code % 100]);
@@ -1169,11 +1294,16 @@ describe("겹치는 기록의 두 가지 처리", () => {
         wanted.reduce((sum, i) => sum + counts[i] + counts[i + 4], 0),
       ).not.toBe(total);
       if (block !== "점") {
-        const node = content.replace(
-          closure,
-          `$(${cx},${cy})$는 통과할 수 없다`,
-        );
-        expect(Number(values(f.solve(node))[0])).toBeLessThanOrEqual(total);
+        for (const [px, py] of [
+          [cx, cy],
+          [cx + Number(block === "가로"), cy + Number(block === "세로")],
+        ]) {
+          const node = content.replace(
+            closure,
+            `지점 $(${px},${py})$에서 길이 막혀 이 점을 통과할 수 없다`,
+          );
+          expect(values(f.solve(node))[0]).toBeLessThan(total);
+        }
       }
     }
     const page = f.cases[0].content;

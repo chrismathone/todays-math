@@ -125,7 +125,7 @@ function make([
     차: `차가 $${d}$이려면 $y=x-${d}$ 또는 $y=x+${d}$이다. 이 중 $1$부터 $${n}$까지에 속하는 값만 남긴다.`,
     곱: `$${d}=${d === 9 ? "3\\times3" : d === 4 ? "2\\times2" : "2\\times2\\times2"}$이므로 곱에 필요한 소인수 $${d === 9 ? 3 : 2}$가 모두 있어야 한다. $x$에 이미 들어 있는 만큼은 $x$와 $${d}$의 최대공약수로 구할 수 있다. 따라서 $${d}$을 이 최대공약수로 나눈 수가 $y$의 약수이면 필요한 소인수가 모두 채워지고, 그렇지 않으면 부족하다.`,
     배수: "$y$가 $x$의 약수인 경우와 배수인 경우를 모은다. $y=x$이면 두 경우에 모두 들어가므로 한 번만 센다.",
-    소수: `두 수의 합은 $2$ 이상 $${2 * n}$ 이하이다. 이 범위에서 자신을 제외한 $2,3$의 배수를 지우면 가능한 소수는 $${primes}$이다. 각 소수에서 $x$를 뺀 값 중 $1$부터 $${n}$까지인 수만 $y$가 될 수 있다.`,
+    소수: `두 수의 합은 $2$ 이상 $${2 * n}$ 이하이다. 이 범위에서 $2$와 $3$을 남기고 그보다 큰 수 중 $2$ 또는 $3$의 배수를 지우면 가능한 소수는 $${primes}$이다. 각 소수에서 $x$를 뺀 값 중 $1$부터 $${n}$까지인 수만 $y$가 될 수 있다.`,
   }[rule];
   const counts: number[] = [],
     lists: string[] = [];
@@ -186,11 +186,11 @@ function make([
       배수: "약수와 배수의 중복",
       소수: "소수에서 거꾸로 찾은 수",
     }[rule],
-    content: `회전판의 각 칸에는 $1$부터 $${n}$까지의 자연수가 하나씩 적혀 있다. 이 중에서 $a<b<c$인 세 수를 골라 주사위의 여섯 면에 $${faces}$를 하나씩 적었다. ${play}. ${label}. ${condition}. ${note ? note + ". " : ""}${ask}.`,
+    content: `회전판에는 $1$부터 $${n}$까지의 자연수가 한 칸에 하나씩, 각 수가 한 번씩만 적혀 있다. 이 중에서 $a<b<c$인 세 수를 골라 주사위의 여섯 면에 $${faces}$를 하나씩 적었다. ${play}. ${label}. ${condition}. ${note ? note + ". " : ""}${ask}.`,
     answer,
     steps: [
       `주사위에서 같은 수가 적힌 면이 여러 개이므로 숫자가 같아도 면이 다르면 따로 세어야 한다. 주사위의 한 면마다 회전판의 $${n}$칸을 짝지을 수 있어 같은 가능성을 가진 경우는 $6\\times${n}=${total}$가지이다. 따라서 두 확률에 해당하는 경우의 수는 각각 $${total}\\times${firstOdds}=${first}$, $${total}\\times${secondOdds}=${second}$이다.`,
-      `먼저 $${relation}$이 되는 경우를 세면 세 수 사이의 관계식을 얻을 수 있다. 주사위의 한 면에서 $x$가 정해지면 $x$${greater || less ? "보다" : "와 비교했을 때"} ${side} 회전판의 수는 $${firstCount}$개이다. 주사위의 여섯 면에 적힌 수의 합을 $s$라 하면 $a,b,c$가 각각 $${i}$번, $${j}$번, $${k}$번씩 적혀 있으므로 $s=${weighted}$이다.`,
+      `먼저 $${relation}$인 경우를 세면 세 수 사이의 관계식을 얻을 수 있다. 주사위의 한 면에서 $x$가 정해지면 $x$${greater || less ? "보다" : "와 비교했을 때"} ${side} 회전판의 수는 $${firstCount}$개이다. 주사위의 여섯 면에 적힌 수의 합을 $s$라 하면 $a,b,c$가 각각 $${i}$번, $${j}$번, $${k}$번씩 적혀 있으므로 $s=${weighted}$이다.`,
       `여섯 면에서 나오는 경우의 수를 더하면 ${greater ? "각 면에서 하나씩 빼므로 " : atLeast ? "각 면에 적힌 수를 그대로 더하므로 " : `각 면마다 $${less ? n : n + 1}$에서 그 면의 수를 빼므로 $6\\times${less ? n : n + 1}-s=${threshold}-s$이다. 따라서 `}$${combined}=${first}$이다. 그러므로 $${weighted}=${recover}$이다.`,
       `$a$의 범위를 좁히기 위해 주어진 순서에서 $b,c$의 가장 작은 값을 이용한다. $b\\ge a+1$, $c\\ge a+2$에서 $${sum}\\ge ${bounds}=6a+${offset}$이다. $6a\\le ${sum}-${offset}=${sum - offset}$이므로 $1\\le a\\le ${maxA}$이다. 또 $c\\ge b+1$이므로 $${coefficient(j)}b+${coefficient(k)}c\\ge ${coefficient(j)}b+${coefficient(k)}(b+1)=${j + k}b+${k}$이다. 이 부등식으로 $b$의 범위를 정하고 식에서 $c$를 구한다.`,
       ...groups,
@@ -233,7 +233,7 @@ export const hiddenFaces = advanced({
     // Count the physical outcomes for each possible labelling. Do not infer an
     // equation in the hidden numbers or consult the author's candidate list.
     const grammar = [
-      /회전판의 각 칸에는 \$1\$부터 \$([3-9]|1[0-2])\$까지의 자연수가 하나씩 적혀 있다/,
+      /회전판에는 \$1\$부터 \$([3-9]|1[0-2])\$까지의 자연수가 한 칸에 하나씩, 각 수가 한 번씩만 적혀 있다/,
       /이 중에서 \$a<b<c\$인 세 수를 골라 주사위의 여섯 면에 \$([abc](?:,[abc]){5})\$를 하나씩 적었다/,
       play,
       label,

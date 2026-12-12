@@ -10,7 +10,7 @@ export function decimal(prefix: string, block: string) {
 }
 
 export function digits(text: string) {
-  const match = /^0\.(\d{0,3})\\dot\{(\d)\}(?:(\d?)\\dot\{(\d)\})?$/.exec(text);
+  const match = /^0\.(\d{0,4})\\dot\{(\d)\}(?:(\d?)\\dot\{(\d)\})?$/.exec(text);
   if (!match) throw Error("순환마디의 점을 확인하세요.");
   const prefix = match[1],
     block = match[2] + (match[3] ?? "") + (match[4] ?? "");

@@ -3,6 +3,7 @@ import type { ReasoningCase } from "../types";
 import {
   advanced,
   applicationSection,
+  coefficient,
   factor,
   mark,
   ratio,
@@ -111,6 +112,12 @@ function make([
     ];
     if (!nodes.every((z) => Number.isInteger(z.t)) || !rate)
       throw Error("경계를 지나는 시각과 기울기를 확인하세요.");
+    const motion = `${coefficient(speed)}u`;
+    const base = (first: number, last: number) =>
+      first === 0 ? motion : `${first}${first < last ? "+" : "-"}${motion}`;
+    const m = base(from.m, to.m),
+      n = base(from.n, to.n);
+    const linear = `${from.f || ""}${rate > 0 && from.f ? "+" : ""}${coefficient(rate)}u`;
     const crossing = roots.length
       ? roots
           .map((z) => {
@@ -120,7 +127,7 @@ function make([
           .join(" ")
       : `$-${k}$와 $${k}$ 중 어느 값도 두 끝값 사이에 없다.`;
     steps.push(
-      `$${point(from.name)}$에서 $${point(to.name)}$까지 $${length}\\div${speed}=${dt}$초가 걸려 도착 시각은 $t=${time}+${dt}=${end}$이다. 이 구간에서는 $f$가 $${from.f}$에서 $${to.f}$까지 매초 $(${to.f}-${factor(from.f)})\\div${dt}=${rate}$씩 변한다. ${crossing}`,
+      `$${point(from.name)}$에서 $${point(to.name)}$까지 $${length}\\div${speed}=${dt}$초가 걸려 도착 시각은 $t=${time}+${dt}=${end}$이다. 이 구간에서 지난 시간은 $u=${time ? `t-${time}` : "t"}$초이고 이동한 거리는 $${motion}$이다. 따라서 $${MP}=${m}$, $${NP}=${n}$이므로 $f=${a}(${m})-${b}(${n})=${linear}$이다. 매초 변하는 양은 $(${to.f}-${factor(from.f)})\\div${dt}=${rate}$이므로 위 식에서 구한 값과 같다. ${crossing}`,
     );
     const pieces: string[] = [];
     for (let index = 0; index + 1 < nodes.length; index++) {
@@ -175,10 +182,17 @@ function make([
             `$${point(name)}$에서는 $${MP}=${m}$, $${NP}=${n}$이므로 $f=${a}\\times${m}-${b}\\times${n}=${f}$이다.`,
         )
         .join(" "),
-      `점 $${M}$ 또는 점 $${N}$을 지날 때만 두 밑변 중 하나의 길이가 줄다가 늘어난다. 이 두 점으로 나눈 각 구간에서는 속력이 일정하므로 두 밑변의 길이와 $f$가 각각 일정한 빠르기로 변한다. $f$가 $-${k}$나 $${k}$인 시각을 경계로 나누면 각 부분의 안에서는 판정이 바뀌지 않는다. 구간의 시작부터 경계까지 지난 시간은 $f$의 변화량을 매초 변하는 양으로 나눈 값이다. 나눈 각 부분의 중간 시각에서 $f$는 양 끝값의 평균이다.`,
+      `수선의 발을 지날 때마다 한 밑변의 길이가 줄다가 늘어난다. 그러므로 점 $${M}$과 점 $${N}$을 기준으로 구간을 나눈다. 각 구간에서는 속력이 일정하므로 두 밑변의 길이와 $f$가 모두 일정한 빠르기로 변한다. 구간이 시작된 뒤 $u$초가 지났을 때 각 밑변의 길이는 처음 길이에 그동안 이동한 거리를 더하거나 뺀 값이다. 수선의 발에서 멀어지면 더하고 가까워지면 뺀다.`,
+      `조건을 만족하는지 여부는 $f$가 $-${k}$ 또는 $${k}$인 순간에만 바뀔 수 있다. 구간의 시작부터 그 순간까지 걸린 시간은 $f$의 변화량을 매초 변하는 양으로 나누어 구한다. 이 순간들을 경계로 나누면 각 부분의 안에서는 한 시각만 확인해도 된다. 중간 시각에는 전체 변화량의 절반만큼 변하므로 $f$는 양 끝값의 평균이다.`,
       ...steps,
-      `경계에서 두 넓이의 차는 정확히 $${k}$이므로 $t=${eventList.join(",")}$인 순간은 모두 포함한다. 처음에는 $|${lengths[0].f}|=${Math.abs(lengths[0].f)}$이므로 ${matches(lengths[0].f) ? "포함하고" : "제외하고"}, 끝에는 $|${lengths[3].f}|=${Math.abs(lengths[3].f)}$이므로 ${matches(lengths[3].f) ? "포함한다" : "제외한다"}. 두 수선의 발에서는 차가 각각 $${Math.abs(lengths[1].f)}$, $${Math.abs(lengths[2].f)}$이다. 이를 지나가는 순서대로 판정하여 이어 붙이면 ${ranges}이다.`,
-      `${isolated.length ? `따로 남은 $t=${isolated[0][0]}$인 한 순간은 시간의 길이에 $0$초를 더한다. ` : ""}조건을 만족한 시간의 합은 $${intervals.map(([u, z]) => `(${z}-${u})`).join("+")}=${duration}$초이다. 따라서 답은 ${answer}이다.`,
+      `경계에서 두 넓이의 차는 정확히 $${k}$이므로 $t=${eventList.join(",")}$인 순간은 모두 포함한다. 처음에는 $|${lengths[0].f}|=${Math.abs(lengths[0].f)}$이므로 ${matches(lengths[0].f) ? "포함하고" : "제외하고"}, 끝에는 $|${lengths[3].f}|=${Math.abs(lengths[3].f)}$이므로 ${matches(lengths[3].f) ? "포함한다" : "제외한다"}. ${lengths
+        .slice(1, 3)
+        .map(
+          ({ name, f }) =>
+            `점 $${point(name)}$에서는 차가 $|${f}|=${Math.abs(f)}$이므로 ${matches(f) ? "포함한다" : "제외한다"}.`,
+        )
+        .join(" ")} 조건에 맞는 구간과 시각을 이어 붙이면 ${ranges}이다.`,
+      `${isolated.length ? `따로 남은 $t=${isolated[0][0]}$도 답에 포함하지만 한 순간이므로 지속 시간은 $0$초이다. ` : ""}조건을 만족한 시간의 합은 $${intervals.map(([u, z]) => `(${z}-${u})`).join("+")}=${duration}$초이다. 따라서 답은 ${answer}이다.`,
     ],
     methods: [
       mark(
@@ -190,8 +204,8 @@ function make([
       mark(
         `세 구간에서 이동 시간과 넓이 차의 변화를 각각 따져 $t=${eventList.join(",")}$에서 경계에 이른다는 것을 보였다.`,
         `첫 이동 구간의 시간과 두 끝에서의 $f$의 값 $${lengths[0].f}$, $${lengths[1].f}$를 구했다.`,
-        `출발점에서의 거리로 각 구간에서 두 밑변을 나타내어 경계를 지나는 위치부터 구하고 구간마다 걸린 시간을 더했다.`,
-        `$${MP}$가 줄다가 늘어나는 점 $${M}$을 지나도 같은 식으로 그 길이를 계산했다.`,
+        `출발점 $${point(start)}$에서 간 거리를 먼저 구했다. 두 수선의 발까지의 거리 $${Math.abs(position[start] - l)}$, $${Math.abs(position[start] - l - d)}$와의 차가 두 밑변의 길이이므로 넓이 차가 $${k}$인 위치를 찾고 구간별 시간을 더했다.`,
+        `점 $${M}$을 지나도 $${MP}$가 계속 줄어든다고 보아 점 $${point(start === "A" ? "N" : "A")}$에서 밑변 길이를 $-${start === "A" ? d : l}$로 계산했다.`,
       ),
       mark(
         `각 경계 안팎에서 조건을 확인하고 ${ranges}를 빠짐없이 찾아 길이의 합 $${duration}$초를 얻었다.`,
