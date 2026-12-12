@@ -5,6 +5,9 @@ import { tickets } from "@/lib/examStudy/families/reasoning/g5Medium/tickets";
 import { ribbons } from "@/lib/examStudy/families/reasoning/g5Medium/ribbons";
 import { cups } from "@/lib/examStudy/families/reasoning/g5Medium/cups";
 
+import { cube } from "@/lib/examStudy/families/reasoning/g5Medium/cube";
+import { reversal } from "@/lib/examStudy/families/reasoning/g5Medium/reversal";
+import { cuts } from "@/lib/examStudy/families/reasoning/g5Medium/cuts";
 const ints = (s: string) => (s.match(/\d+/g) ?? []).map(Number);
 const seq = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 describe("초5 심화중 · 풀이를 가린 뒤 원조건 재검산", () => {
@@ -14,7 +17,7 @@ describe("초5 심화중 · 풀이를 가린 뒤 원조건 재검산", () => {
         " · 인쇄된 발문에서 답을 찾고 조건 손상과 등록되지 않은 그림을 거부한다",
       () => {
         for (const task of f.cases) {
-          expect(f.solve(task.content)).toBe(task.answer);
+          expect(f.solve(task.content, task.figureSpec)).toBe(task.answer);
           expect(() => f.solve(task.content + " 조건 생략")).toThrow();
           expect(() => f.solve(task.content, {})).toThrow();
           expect(() => f.solve(task.content.replace(/\d+/, "?"))).toThrow();
@@ -22,6 +25,100 @@ describe("초5 심화중 · 풀이를 가린 뒤 원조건 재검산", () => {
         }
       },
     );
+  it("접은 뒤 가능한 팔 꼭짓점과 수만 보고 고른 세 면을 구별하며 전개도의 손상도 검출한다", () => {
+    for (const q of cube.cases) {
+      const [a, b, c, d, e, f] = ints(q.content);
+      const pairs = [
+        [a, c],
+        [b, d],
+        [e, f],
+      ];
+      const which = q.content.includes("가장 큰") ? Math.max : Math.min;
+      const best = pairs.map((p) => which(...p)).reduce((s, v) => s + v, 0);
+      expect(ints(q.answer)).toEqual([best]);
+      const unrestricted = [a, b, c, d, e, f]
+        .sort((u, v) => (which === Math.max ? v - u : u - v))
+        .slice(0, 3);
+      expect(unrestricted.reduce((s, v) => s + v, 0)).not.toBe(best);
+      const figure = structuredClone(q.figureSpec!);
+      expect(Object.keys(figure.segments as object)).toHaveLength(19);
+      expect(Object.keys(figure.labels as object)).toHaveLength(6);
+      expect(() => cube.solve(q.content)).toThrow();
+      (figure.labels as Record<string, { text: string }>).N3.text = "$99$";
+      expect(() => cube.solve(q.content, figure)).toThrow();
+      const damaged = structuredClone(q.figureSpec!);
+      const edges = damaged.segments as Record<string, unknown>;
+      delete edges[Object.keys(edges)[0]];
+      expect(() => cube.solve(q.content, damaged)).toThrow();
+      expect(() =>
+        cube.solve(q.content.replace("가로로", "세로로"), q.figureSpec),
+      ).toThrow();
+    }
+  });
+  it("원래와 변경 후 양쪽의 진분수와 대소 조건을 대조하고, 어느 한 시점만 비교하면 생기는 오답을 잡는다", () => {
+    for (const q of reversal.cases) {
+      const [n, d, e, v] = ints(q.content);
+      const plus = q.content.includes("더했더니");
+      const delta = plus ? v : -v;
+      const proper = seq(e - 1).filter((x) => x + delta > 0 && x + delta < e);
+      const first = proper.filter((x) =>
+        plus ? n / d < x / e : n / d > x / e,
+      );
+      const after = proper.filter((x) =>
+        plus
+          ? (n + delta) / d > (x + delta) / e
+          : (n + delta) / d < (x + delta) / e,
+      );
+      const common = first.filter((x) => after.includes(x));
+      expect(ints(q.answer)).toEqual(common);
+      expect(first.length).toBeGreaterThan(common.length);
+      expect(after.length).toBeGreaterThan(common.length);
+      expect(
+        proper.some(
+          (x) => n / d === x / e || (n + delta) / d === (x + delta) / e,
+        ),
+      ).toBe(true);
+      expect(() =>
+        reversal.solve(
+          q.content
+            .replace("더 컸다", "더 작았다")
+            .replace(
+              "처음에는 첫째 분수가 더 컸다",
+              "처음에는 첫째 분수가 더 작았다",
+            ),
+        ),
+      ).toThrow();
+    }
+  });
+  it("두 번 자른 종이를 다시 붙여 처음 둘레와 조각별 길이 관계를 검산한다", () => {
+    for (const q of cuts.cases) {
+      const [p, sum, m, cond] = ints(q.content);
+      const shift = q.content.includes("배이다") ? 4 * (cond + 1) : 4;
+      const [h, left, right] = ints(q.answer);
+      const widths = [left, m, right].map((v) => v / 2 - h);
+      expect(widths.every((v) => v > 0)).toBe(true);
+      expect(left + m + right).toBe(sum);
+      expect(2 * (h + widths.reduce((a, b) => a + b, 0))).toBe(p);
+      expect(widths[0]).toBe(
+        q.content.includes("배이다") ? cond * widths[2] : cond + widths[2],
+      );
+      expect(
+        cuts.solve(
+          q.content.replace("$" + p + "\\,", "$" + (p + shift) + "\\,"),
+        ),
+      ).not.toBe(q.answer);
+      expect(
+        cuts.solve(
+          q.content.replace("$" + sum + "\\,", "$" + (sum + 4) + "\\,"),
+        ),
+      ).not.toBe(q.answer);
+      expect(
+        cuts.solve(
+          q.content.replace("$" + m + "\\,", "$" + (m + shift) + "\\,"),
+        ),
+      ).not.toBe(q.answer);
+    }
+  });
   it("도장이 겹치는 모든 번호를 뺀 수와 보충한 수를 대조한다", () => {
     for (const q of tickets.cases) {
       const [, n, a, b] = ints(q.content);
