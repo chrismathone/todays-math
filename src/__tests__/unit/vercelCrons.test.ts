@@ -30,8 +30,10 @@ describe("vercel.json cron", () => {
     expect(cronPaths.filter((p) => p.startsWith("/api/eywa-sync"))).toEqual([]);
   });
 
-  it("아침 자동 초안(D-129)은 그대로 돈다 — eywa 를 끄다 같이 지우지 않았다", () => {
-    expect(cronPaths).toContain("/api/tests/auto-draft/cron");
+  it("오전 8시 시험지 자동 출제는 재개 요청 전까지 예약하지 않는다 (2026-12-13)", () => {
+    expect(
+      cronPaths.some((p) => p.startsWith("/api/tests/auto-draft/cron")),
+    ).toBe(false);
   });
 
   it("기출분석 학교 경향 인사이트 배치는 5분마다 — 바뀐 지점만 돈다(검토서 §6 ①)", () => {
