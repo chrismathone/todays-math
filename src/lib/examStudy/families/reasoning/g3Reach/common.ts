@@ -3,7 +3,7 @@ import { typeset } from "../g3Depth/shared";
 import { n } from "@/lib/elementary/format";
 
 export { range, only, plus, minus, times } from "../g3Depth/shared";
-export { mark, list, cm } from "../g3Medium/common";
+export { mark, list } from "../g3Medium/common";
 
 export const division = "1-3-1 똑같이 나누기";
 export const partition = "1-6-1 똑같이 나누기";
@@ -35,3 +35,14 @@ export const sum = (values: readonly number[]) =>
   values.reduce((total, x) => total + x, 0);
 export const addition = (values: readonly number[]) =>
   n(`${values.join("+")}=${sum(values)}`);
+
+export const decimals = "1-6-6 소수 알아보기";
+export const capacity = "2-5-1 들이 비교하기";
+
+// Keep tenths as counts of small pieces. Whole numbers on the printed
+// cards use no decimal point, and no decimal arithmetic reaches a solution.
+export const notation = (pieces: number) =>
+  pieces % 10
+    ? `${Math.floor(pieces / 10)}.${pieces % 10}`
+    : String(pieces / 10);
+export const decimal = (pieces: number) => n(notation(pieces));

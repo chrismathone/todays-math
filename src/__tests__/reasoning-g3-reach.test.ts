@@ -42,6 +42,9 @@ const known: Record<string, string> = {
   "e3-1-2-1-c7": "직선의 일부 남기기",
   "e3-2-3-1-c3": "지름",
   "e3-2-3-1-c5": "지름을 반으로 나누기",
+  "e3-1-6-6-c4": "$1$보다 큰 소수와 $0.1$",
+  "e3-2-5-1-c3": "같은 컵으로 들이 비교",
+  "e3-2-5-1-c4": "들이 비교의 기준",
 };
 function unseen(f: ReasoningFamily, content: string, answer: string) {
   expect(f.cases.some((q) => q.content === content)).toBe(false);
@@ -61,6 +64,12 @@ it("links real shared concepts at both levels within each new lesson", () => {
     dialogue: { markdown: string }[];
   }[];
   const all = [...families, ...existing];
+  for (const level of ["심화중", "심화상"]) {
+    const selected = families.filter((family) => family.difficulty === level);
+    expect(selected).toHaveLength(6);
+    distinct(selected.map((family) => family.section));
+    expect(selected.flatMap((family) => family.cases)).toHaveLength(96);
+  }
   distinct(all.map((f) => f.id));
   distinct(all.flatMap((f) => f.cases.map((c) => c.content)));
   distinct(families.flatMap((f) => f.cases.map((c) => c.answer)));
@@ -69,7 +78,7 @@ it("links real shared concepts at both levels within each new lesson", () => {
     Object.keys(known).sort(),
   );
   expect(new Set(families.map((f) => f.section.split(" ")[0]))).toEqual(
-    new Set(["1-3-1", "1-6-1", "1-2-1", "2-3-1"]),
+    new Set(["1-3-1", "1-6-1", "1-2-1", "2-3-1", "1-6-6", "2-5-1"]),
   );
   for (const family of families) {
     expect(family.grade).toBe("초3");
@@ -109,6 +118,7 @@ function checkMath(formula: string) {
   if (checked.has(formula)) return;
   checked.add(formula);
   if (!/[=<>]/.test(formula)) return;
+  if (/\\(?:times|div)/.test(formula)) expect(formula).not.toMatch(/[+-]/);
   const parts = formula.replace(/\\,\\mathrm\{cm\}$/, "").split(/([=<>])/);
   const value = (s: string) => {
     expect(s, formula).toMatch(/^\d+(?:(?:[+-]|\\div|\\times)\d+)*$/);
@@ -138,7 +148,7 @@ for (const family of families)
   describe(family.id, () => {
     it("varies the conditions, strategy branches, answers and worked evidence", () => {
       const cases = family.cases;
-      expect(cases.length).toBeGreaterThanOrEqual(12);
+      expect(cases).toHaveLength(16);
       for (const key of ["content", "parameters", "steps", "methods"] as const)
         distinct(cases.map((c) => c[key]));
       for (const key of ["answer", "branch"] as const) {
@@ -830,4 +840,338 @@ it("uses upright points and the correct line, ray and segment marks even in feed
         f.solve(q.content.replace("\\mathrm", "\\mathit")),
       ).toThrow();
     }
+});
+
+const stamps = author("stamps");
+const onCard = (k: number) => (k / 10).toString();
+it.each(stamps.cases)(
+  "finds the first forbidden impression, including a partial double and a free run %#",
+  (q) => {
+    const [ones, units, zero, one, limitedDigit, ink] = numbers(q.content);
+    expect([zero, one]).toEqual([0, 1]);
+    const startTenths = ones * 10 + units;
+    expect(q.parameters).toEqual({ startTenths, limitedDigit, ink });
+    const solve = (s: number, d: number, k: number) => {
+      const uses: number[] = [];
+      for (let i = s; uses.length <= k; i++)
+        for (const letter of onCard(i)) if (letter === String(d)) uses.push(i);
+      return `마지막 수 $${onCard(uses[k] - 1)}$, 모두 $${uses[k] - s}$장`;
+    };
+    expect(solve(startTenths, limitedDigit, ink)).toBe(q.answer);
+    expect(solve(startTenths + 1, limitedDigit, ink)).not.toBe(q.answer);
+    expect(solve(startTenths, limitedDigit + 1, ink)).not.toBe(q.answer);
+    const more = solve(startTenths, limitedDigit, ink + 2);
+    expect(more).not.toBe(q.answer);
+    const changed = q.content.replace(`$${ink}$번까지`, `$${ink + 2}$번까지`);
+    expect(stamps.solve(changed)).toBe(more);
+    expect(() =>
+      stamps.solve(q.content.replace("$0.1$이", "$0.2$가")),
+    ).toThrow();
+    expect(q.steps.join(" ")).not.toMatch(/(\$\d+\.\d+\$)부터 \1까지/);
+  },
+);
+it("works beyond the familiar single-digit and double-stamp stops", () => {
+  const text = stamps.cases[0].content
+    .replace("$1.2$", "$9.9$")
+    .replace("$2$ 도장", "$1$ 도장")
+    .replace("$4$번까지", "$2$번까지");
+  unseen(stamps, text, "마지막 수 $10$, 모두 $2$장");
+});
+const mosaics = author("mosaics");
+it.each(mosaics.cases)(
+  "counts tenths for every choice and exhibits a collision if the tiles are reused %#",
+  (q) => {
+    const nums = numbers(q.content);
+    const digits = nums.slice(0, 5);
+    const gap = nums.at(-1)!;
+    expect(q.parameters).toEqual({ digits, gap });
+    const possible = (cards: number[], distance: number, reuse = false) => {
+      const rows: string[] = [];
+      for (let x = 11; x + distance < 100; x++) {
+        const y = x + distance;
+        const used = [Math.floor(x / 10), x % 10, Math.floor(y / 10), y % 10];
+        if (!used.every((v) => cards.includes(v))) continue;
+        if (!reuse && new Set(used).size !== 4) continue;
+        rows.push(`$(${onCard(x)}, ${onCard(y)})$`);
+      }
+      return rows;
+    };
+    const answers = possible(digits, gap);
+    expect(answers.length).toBeGreaterThanOrEqual(2);
+    expect(answers.join(", ")).toBe(q.answer);
+    for (const row of answers)
+      expect(q.steps.slice(0, -1).join(" ")).toContain(row);
+    for (const d of digits) {
+      expect(
+        possible(
+          digits.filter((x) => x !== d),
+          gap,
+        ).length,
+      ).toBeLessThan(answers.length);
+    }
+    expect(possible(digits, gap, true).length).toBeGreaterThan(answers.length);
+    const next = span(1, 88).find(
+      (k) => k !== gap && possible(digits, k).length,
+    )!;
+    const changed = q.content.replace(`$${gap}$개였`, `$${next}$개였`);
+    unseen(mosaics, changed, possible(digits, next).join(", "));
+    expect(() =>
+      mosaics.solve(q.content.replace(`$${gap}$개였`, "$90$개였")),
+    ).toThrow();
+    expect(() =>
+      mosaics.solve(q.content.replace(`$${digits[0]}$`, `$${digits[1]}$`)),
+    ).toThrow();
+  },
+);
+it("does not reproduce a digit set by translating or reflecting every tile", () => {
+  distinct(
+    mosaics.cases.map((q) => {
+      const values = numbers(q.content).slice(0, 5);
+      const distances = values.slice(1).map((x, i) => x - values[i]);
+      return [distances.join(""), distances.reverse().join("")].sort()[0];
+    }),
+  );
+});
+
+const cups = author("cups");
+// Independently give the cups sizes that make the two records equal.
+// Replacing one count must be able to change a valid printed conclusion.
+function pourAnswer([r, s, p, t, v, w]: number[]) {
+  const red = t - s,
+    blue = r - p;
+  if (red <= 0 || blue <= 0 || red === blue) return "";
+  const vase = v * red,
+    bottle = w * blue;
+  const diff = Math.abs(vase - bottle);
+  if (!diff || (diff % red && diff % blue)) return "";
+  const choices = [];
+  if (!(diff % red)) choices.push(`빨간 컵 $${diff / red}$번`);
+  if (!(diff % blue)) choices.push(`파란 컵 $${diff / blue}$번`);
+  return `${vase > bottle ? "꽃병" : "물병"}, ${choices.join(" 또는 ")}`;
+}
+function changeCounts(content: string, givens: number[]) {
+  let i = 0;
+  return content.replace(/\$\d+\$/g, () => `$${givens[i++]}$`);
+}
+it.each(cups.cases)(
+  "finds the entire difference and needs all six observations %#",
+  (q) => {
+    const counts = numbers(q.content);
+    const [firstRed, firstBlue, secondRed, secondBlue, vase, bottle] = counts;
+    expect(q.parameters).toEqual({
+      firstRed,
+      firstBlue,
+      secondRed,
+      secondBlue,
+      vase,
+      bottle,
+    });
+    expect(pourAnswer(counts)).toBe(q.answer);
+    for (const i of counts.keys()) {
+      const options = span(1, 9).map((n) =>
+        counts.map((x, j) => (i === j ? n : x)),
+      );
+      const different = options.find(
+        (row) => pourAnswer(row) && pourAnswer(row) !== q.answer,
+      )!;
+      expect(different).toBeDefined();
+      expect(cups.solve(changeCounts(q.content, different))).toBe(
+        pourAnswer(different),
+      );
+    }
+    unseen(
+      cups,
+      changeCounts(q.content, [
+        secondRed,
+        secondBlue,
+        firstRed,
+        firstBlue,
+        vase,
+        bottle,
+      ]),
+      q.answer,
+    );
+    const red = firstRed - secondRed,
+      blue = secondBlue - firstBlue;
+    for (const invalid of [
+      [firstRed, firstBlue, secondRed, secondBlue, red, blue],
+      [firstRed, firstBlue, secondRed, secondBlue, 1, 1],
+      [firstRed, firstBlue, secondRed, firstBlue, vase, bottle],
+      [firstRed, firstBlue, firstRed, firstBlue, vase, bottle],
+      [firstRed, secondBlue, secondRed, firstBlue, vase, bottle],
+    ])
+      expect(() => cups.solve(changeCounts(q.content, invalid))).toThrow();
+  },
+);
+it("has distinct exchanges after cancelling common pours, even with colors swapped", () => {
+  distinct(
+    cups.cases.map(({ content }) => {
+      const [a, b, c, d, e, f] = numbers(content);
+      return a - c < d - b ? [a - c, d - b, e, f] : [d - b, a - c, f, e];
+    }),
+  );
+});
+
+const guarantee = author("guarantee");
+function combinations(m: number, least = 1) {
+  const choices: number[][] = [];
+  for (let x = least; x <= m - least * 2; x++)
+    for (let y = least; y <= m - x - least; y++)
+      choices.push([x, y, m - x - y]);
+  return choices;
+}
+// Match every pour with one at least as large. This is an exact oracle for
+// arbitrary sizes: if a spot fails, enlarge that cup and all larger ones.
+function paired(row: number[], other: number[], smaller: boolean) {
+  const sorted = ([x, y, z]: number[]) =>
+    [...Array(x).fill(3), ...Array(y).fill(2), ...Array(z).fill(1)] as number[];
+  const a = sorted(smaller ? row : other),
+    b = sorted(smaller ? other : row);
+  return (
+    a.length >= b.length &&
+    b.every((v, i) => a[i] >= v) &&
+    (a.length > b.length || b.some((v, i) => a[i] > v))
+  );
+}
+function compareBy(
+  [x, y, z]: number[],
+  [u, v, w]: number[],
+  [r, b, t]: number[],
+  smaller: boolean,
+) {
+  const one = x * r + y * b + z * t;
+  const two = u * r + v * b + w * t;
+  return smaller ? one > two : one < two;
+}
+const sizes = span(3, 14).flatMap((red) =>
+  span(2, red - 1).flatMap((blue) =>
+    span(1, blue - 1).map((yellow) => [red, blue, yellow]),
+  ),
+);
+it.each(guarantee.cases)(
+  "checks all pour counts, the two excluded boundaries, and 364 ordered sets of cup sizes %#",
+  (q) => {
+    const givens = numbers(q.content);
+    const [red, blue, yellow, pours] = givens;
+    const smaller = q.content.includes("보다 작은");
+    expect(q.parameters).toEqual({ red, blue, yellow, pours, smaller });
+    expect(sizes).toHaveLength(364);
+    const all = combinations(pours);
+    const valid = all.filter((next) =>
+      sizes.every((example) => compareBy(givens, next, example, smaller)),
+    );
+    expect(valid).toEqual(all.filter((next) => paired(givens, next, smaller)));
+    expect(valid.map(tuple).join(", ")).toBe(q.answer);
+    for (const row of valid)
+      expect(q.steps.slice(0, -1).join(" ")).toContain(tuple(row));
+    for (const order of [
+      [1, 0, 2],
+      [0, 2, 1],
+    ]) {
+      expect(
+        valid.some((next) =>
+          sizes.some(
+            (example) =>
+              !compareBy(
+                givens,
+                next,
+                order.map((i) => example[i]),
+                smaller,
+              ),
+          ),
+        ),
+      ).toBe(true);
+    }
+    expect(
+      all.some(
+        (next) =>
+          !valid.includes(next) &&
+          sizes.some((example) => compareBy(givens, next, example, smaller)),
+      ),
+    ).toBe(true);
+    expect(
+      combinations(pours, 0).some(
+        (next) => next.includes(0) && paired(givens, next, smaller),
+      ),
+    ).toBe(true);
+    const bad = all.map(([x, y]) => [
+      smaller ? x > red : x < red,
+      smaller ? x + y > red + blue : x + y < red + blue,
+    ]);
+    for (const i of [0, 1]) {
+      // Each boundary is independent. The concrete counterexample in both
+      // the main proof and the alternative rules out every violating triple.
+      expect(bad.some((flags) => flags[i] && !flags[1 - i])).toBe(true);
+      const details = numbers(q.methods[i].full);
+      const alt = numbers(q.methods[i].alternative).slice(0, 3);
+      const [r, b, y, first, boundary, second, required] = details;
+      expect(numbers(q.steps[1 + 2 * i]).slice(3, 6)).toEqual([r, b, y]);
+      expect(required).toBe(i === 0 ? red : red + blue);
+      expect(boundary).toBe(required + (smaller ? 1 : -1));
+      expect(first).toBe(red * r + blue * b + yellow * y);
+      expect(second).toBe(first + (smaller ? 1 : -1));
+      for (const sample of [[r, b, y], alt]) {
+        expect(
+          sample[0] > sample[1] && sample[1] > sample[2] && sample[2] > 0,
+        ).toBe(true);
+        expect(
+          all.every(
+            (next, index) =>
+              !bad[index][i] || compareBy(givens, next, sample, !smaller),
+          ),
+        ).toBe(true);
+      }
+    }
+    // Dropping a single numeric record allows a different valid answer.
+    for (const i of givens.keys()) {
+      const alternate = span(i === 3 ? 3 : 1, i === 3 ? 12 : 9)
+        .map((n) => givens.map((v, j) => (j === i ? n : v)))
+        .map((data) => {
+          const answer = combinations(data[3])
+            .filter((next) => paired(data, next, smaller))
+            .map(tuple)
+            .join(", ");
+          return { data, answer };
+        })
+        .find(({ answer }) => answer && answer !== q.answer)!;
+      expect(alternate).toBeDefined();
+      expect(guarantee.solve(changeCounts(q.content, alternate.data))).toBe(
+        alternate.answer,
+      );
+    }
+    const swapped = q.content.replace(
+      smaller ? "보다 작은" : "보다 큰",
+      smaller ? "보다 큰" : "보다 작은",
+    );
+    const opposite = all.filter((next) => paired(givens, next, !smaller));
+    if (opposite.length)
+      expect(guarantee.solve(swapped)).toBe(opposite.map(tuple).join(", "));
+    else expect(() => guarantee.solve(swapped)).toThrow();
+    expect(() =>
+      guarantee.solve(q.content.replace("세 가지 컵을 모두 써서 ", "")),
+    ).toThrow();
+    expect(() => guarantee.solve(q.content.replace("언제나 ", ""))).toThrow();
+  },
+);
+it("agrees with exact pairing even with unequal totals, empty answer sets or a tie at the boundary", () => {
+  for (const index of [0, 8]) {
+    const content = guarantee.cases[index].content;
+    const smaller = content.includes("보다 작은");
+    for (const red of span(1, 4))
+      for (const blue of span(1, 4))
+        for (const yellow of span(1, 4)) {
+          for (const pours of span(3, 12)) {
+            const row = [red, blue, yellow, pours];
+            const page = changeCounts(content, row);
+            const possible = combinations(pours).filter((next) =>
+              paired(row, next, smaller),
+            );
+            if (!possible.length) expect(() => guarantee.solve(page)).toThrow();
+            else
+              expect(guarantee.solve(page)).toBe(
+                possible.map(tuple).join(", "),
+              );
+          }
+        }
+  }
 });

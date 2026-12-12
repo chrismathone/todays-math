@@ -7,6 +7,10 @@ import { layers } from "./g3Reach/layers";
 import { traces } from "./g3Reach/traces";
 import { repairs } from "./g3Reach/repairs";
 import { tags } from "./g3Reach/tags";
+import { stamps } from "./g3Reach/stamps";
+import { mosaics } from "./g3Reach/mosaics";
+import { cups } from "./g3Reach/cups";
+import { guarantee } from "./g3Reach/guarantee";
 
 export const g3ReachFamilies: readonly ReasoningFamily[] = [
   rings,
@@ -17,6 +21,10 @@ export const g3ReachFamilies: readonly ReasoningFamily[] = [
   traces,
   repairs,
   tags,
+  stamps,
+  mosaics,
+  cups,
+  guarantee,
 ];
 
 export const g3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
@@ -28,4 +36,8 @@ export const g3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
   [traces.id]: ["e3-1-2-1-c4"],
   [repairs.id]: ["e3-2-3-1-c5", "e3-2-3-1-c3"],
   [tags.id]: ["e3-2-3-1-c3"],
+  [stamps.id]: ["e3-1-6-6-c4"],
+  [mosaics.id]: ["e3-1-6-6-c4"],
+  [cups.id]: ["e3-2-5-1-c4", "e3-2-5-1-c3"],
+  [guarantee.id]: ["e3-2-5-1-c4", "e3-2-5-1-c3"],
 };
