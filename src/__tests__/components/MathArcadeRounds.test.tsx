@@ -347,7 +347,8 @@ describe("오락실의 준비, 확정 전이와 이 기기의 효과음", () => 
       fireEvent.change(field, { target: { value } });
       fireEvent.submit(field.closest("form")!);
     }
-    for (const value of ["17", "7", "42", "22", "30", "42", "3"]) answer(value);
+    // 판에는 같은 답이 둘 없다 — 파란 6×8(48)이 연쇄의 둘째 단계를 잇는다.
+    for (const value of ["17", "7", "42", "22", "30", "48", "3"]) answer(value);
     expect(world.played).toEqual(Array(7).fill(SOUND_URLS.correct));
     answer("10");
     const streaks = () =>
