@@ -11,6 +11,10 @@ export const g5DivisibilityAnchors: Readonly<
   "reasoning-g5-last-quotients": ["e5-1-2-4-c2", "e5-1-2-4-c3"],
   "reasoning-g5-paired-cards": ["e5-1-2-4-c3"],
   "reasoning-g5-division-histories": ["e5-1-2-4-c2"],
+  "reasoning-g5-booklets": ["e5-1-2-6-c1"],
+  "reasoning-g5-larger-pair": ["e5-1-2-6-c3", "e5-1-2-6-c1"],
+  "reasoning-g5-mat-rows": ["e5-1-2-6-c2"],
+  "reasoning-g5-unfinished-multiple": ["e5-1-2-6-c2"],
 };
 export const g5DepthAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g5-erased-middle": ["e5-1-2-5-c3", "e5-1-2-5-c2"],

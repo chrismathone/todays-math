@@ -4,6 +4,10 @@ import { lanterns } from "@/lib/examStudy/families/reasoning/g5Divisibility/lant
 import { lastQuotients } from "@/lib/examStudy/families/reasoning/g5Divisibility/lastQuotients";
 import { pairedCards } from "@/lib/examStudy/families/reasoning/g5Divisibility/pairedCards";
 import { histories } from "@/lib/examStudy/families/reasoning/g5Divisibility/histories";
+import { booklets } from "@/lib/examStudy/families/reasoning/g5Divisibility/booklets";
+import { largerPair } from "@/lib/examStudy/families/reasoning/g5Divisibility/largerPair";
+import { matRows } from "@/lib/examStudy/families/reasoning/g5Divisibility/matRows";
+import { unfinishedMultiple } from "@/lib/examStudy/families/reasoning/g5Divisibility/unfinishedMultiple";
 import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
 import { conceptsOfStrategy } from "@/lib/examStudy/families/reasoning/concepts";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
@@ -179,5 +183,108 @@ describe("초5 최대공약수와 최소공배수를 구하는 방법", () => {
           histories.solve(c.content.replace("컸다", "작았다")),
         ).toThrow();
     }
+  });
+});
+
+describe("초5 최소공배수 · 원래 조건을 하나씩 적용한 대조", () => {
+  it("원고 수를 바꾸며 두 안을 직접 묶고, 합과 차를 뒤바꾸면 같은 정답을 통과시키지 않는다", () => {
+    for (const c of booklets.cases) {
+      const [extra, a, skip, b, n] = numbers(c.content);
+      const sum = c.content.includes("합은");
+      const valid: number[][] = [];
+      for (let pages = skip + 1; pages <= 2000; pages++) {
+        const first = (pages + extra) / a,
+          second = (pages - skip) / b;
+        if (!Number.isInteger(first) || !Number.isInteger(second)) continue;
+        if ((sum ? first + second : first - second) === n)
+          valid.push([pages, first, second]);
+      }
+      expect(valid).toEqual([numbers(c.answer)]);
+      expect(() =>
+        booklets.solve(c.content.replace("남는 원고는 없다", "한 장씩 남는다")),
+      ).toThrow();
+      const changed = c.content.replace(
+        sum ? "합은" : "차는",
+        sum ? "차는" : "합은",
+      );
+      expect(() => booklets.solve(changed)).toThrow();
+    }
+    const original = booklets.cases[0].content;
+    expect(numbers(booklets.solve(original.replace("$19$", "$24$")))).toEqual([
+      58, 15, 9,
+    ]);
+  });
+  it("모든 후보를 세 쌍의 최소공배수와 대조하고, 가운데 수의 제외와 작은 수의 포함을 점검한다", () => {
+    let lows = 0;
+    for (const c of largerPair.cases) {
+      const [a, b, lo, hi] = numbers(c.content);
+      const ok: number[] = [];
+      for (let t = lo; t <= hi; t++) {
+        if (t === a || t === b) continue;
+        const rows = [
+          [a, b],
+          [a, t],
+          [b, t],
+        ];
+        if (
+          rows.filter(([u, v]) => (u * v) / gcd(u, v) === Math.max(u, v))
+            .length === 2
+        )
+          ok.push(t);
+      }
+      expect(ok.some((x) => x > a && x < b)).toBe(false);
+      if (ok.some((x) => x < a)) lows++;
+      expect(numbers(c.answer)).toEqual([...ok, total(ok)]);
+      expect(() =>
+        largerPair.solve(c.content.replace("정확히 두 쌍", "한 쌍")),
+      ).toThrow();
+    }
+    expect(lows).toEqual(6);
+    const unseen = largerPair.cases[0].content.replace("$58$", "$54$");
+    expect(numbers(largerPair.solve(unseen))).toEqual([1, 3, 18, 36, 54, 112]);
+  });
+  it("가로·세로 줄 수를 직접 조합하여 완성 가능한 가장 작은 정사각형과 최소 줄 수의 효과를 점검한다", () => {
+    let changed = 0;
+    for (const c of matRows.cases) {
+      const [a, b, k] = numbers(c.content);
+      const [s] = numbers(c.answer);
+      const valid: number[][] = [];
+      for (let i = 1; i * a < s; i++) {
+        for (let j = 1; i * a + j * b <= s; j++) {
+          const side = i * a + j * b;
+          if (side % a || side % b || i < k || j < k) continue;
+          valid.push([side, i, j, i * (side / b) + j * (side / a)]);
+        }
+      }
+      expect(valid).toEqual([numbers(c.answer)]);
+      const relaxed = c.content.replace("$" + k + "$줄 이상", "$1$줄 이상");
+      if (numbers(matRows.solve(relaxed))[0] < s) changed++;
+      expect(() =>
+        matRows.solve(c.content.replace("각각", "합쳐서")),
+      ).toThrow();
+    }
+    expect(changed).toBe(6);
+  });
+  it("직접 모든 두 수의 곱에서 나눈 수를 복원하고 정상 계산을 답에서 걸러 낸다", () => {
+    let traps = 0;
+    for (const c of unfinishedMultiple.cases) {
+      const [s, , m] = numbers(c.content);
+      const ok: number[] = [];
+      for (let a = 1; 2 * a < s; a++) {
+        const b = s - a;
+        const g = (a * b) / m;
+        if (g <= 1 || !Number.isInteger(g) || a % g || b % g) continue;
+        const l = (a * b) / gcd(a, b);
+        if (l === m) traps++;
+        else ok.push(a, b, g, l);
+      }
+      expect(numbers(c.answer)).toEqual(ok);
+      expect(() =>
+        unfinishedMultiple.solve(c.content.replace("아니었다", "맞았다")),
+      ).toThrow();
+    }
+    expect(traps).toEqual(6);
+    const altered = unfinishedMultiple.cases[0].content.replace("$72$", "$71$");
+    expect(() => unfinishedMultiple.solve(altered)).toThrow();
   });
 });
