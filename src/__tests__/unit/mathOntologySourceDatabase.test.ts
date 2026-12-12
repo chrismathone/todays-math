@@ -1,5 +1,9 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/auth", () => ({ auth: async () => ({ user: w.user }) }));
+vi.mock("@/lib/math-srs/teacherGate", () => ({
+  teacherGate: async () => ({ account: w.user, response: null }),
+}));
 vi.mock("@/lib/eywa/managedAccounts", () => ({
   getManagedClassGrants: vi.fn(),
   refreshManagedBinding: vi.fn(),
@@ -47,15 +51,23 @@ function matches(
 }
 vi.mock("@/lib/db", () => ({
   db: {
-    $transaction: vi.fn(),
+    $transaction: vi.fn(async (work: (tx: object) => unknown) => work(db)),
+    $queryRaw: vi.fn(async () => []),
+    branch: { findUnique: vi.fn(async () => w.user.branch) },
     user: { findUnique: vi.fn(async () => w.user) },
     eywaManagedAccount: { findUnique: vi.fn(async () => w.managed) },
     class: {
+      findMany: vi.fn(async ({ where }: { where: Record<string, unknown> }) =>
+        [w.cls].filter((row) => matches(row, where)),
+      ),
       findUnique: vi.fn(async ({ where }: { where: { id: string } }) =>
         where.id === w.cls.id ? w.cls : null,
       ),
     },
     student: {
+      findMany: vi.fn(async ({ where }: { where: Record<string, unknown> }) =>
+        [w.student].filter((row) => matches(row, where)),
+      ),
       findUnique: vi.fn(async ({ where }: { where: { id: string } }) =>
         where.id === w.student.id ? { ...w.student, class: w.cls } : null,
       ),
@@ -147,6 +159,7 @@ beforeEach(() => {
   };
   w.cls = {
     id: id(2),
+    name: "수학반",
     userId: id(1),
     branchId: id(4),
     eywaBindingId: null,
@@ -266,6 +279,41 @@ function managed() {
   ];
 }
 describe("concrete Prisma source read composition (synthetic delegate fixtures, no live database)", () => {
+  it("학생·반 찾기에서만 종강 반을 빼고 단건 권한과 지점 범위를 유지한다", async () => {
+    vi.stubEnv("MATH_ONTOLOGY_OPERATIONS", "on");
+    try {
+      const { GET } = await import("@/app/api/math-ontology/students/route");
+      const choices = async (branchId?: string) => {
+        const query = branchId ? `?branchId=${branchId}` : "";
+        const response = await GET(
+          new Request(
+            `https://local.invalid/api/math-ontology/students${query}`,
+          ),
+        );
+        expect(response.status).toBe(200);
+        return (await response.json()).data;
+      };
+      const pair = [{ id: id(3), classId: id(2), branchId: id(4) }];
+      expect(await choices()).toMatchObject(pair);
+      expect(await choices(id(9))).toEqual([]);
+      w.cls.closedAt = new Date(now.getTime() + 1);
+      expect(await choices(id(4))).toMatchObject(pair);
+      w.cls.closedAt = now;
+      expect(await choices()).toEqual([]);
+      expect(await parity()).toBe(true);
+      w.cls.closedAt = null;
+      w.cls.active = false;
+      expect(await choices(id(4))).toEqual([]);
+      expect(await parity()).toBe(true);
+      w.cls.active = true;
+      w.cls.userId = id(20);
+      expect(await choices()).toEqual([]);
+      expect(await parity()).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("matches actual existing fresh ownership/menu helpers across local and managed authority changes", async () => {
     expect(await parity()).toBe(true);
     w.cls.userId = id(20);

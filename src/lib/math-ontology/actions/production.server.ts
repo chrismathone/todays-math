@@ -9,6 +9,7 @@ import {
   accessibleClassesWhere,
   loadOperationalRosterSummary,
 } from "@/lib/classAccess";
+import { operationalClassListWhere } from "@/lib/class/operationalClass";
 import { createOntologyActionService } from "./service";
 import { createOntologyEvidenceStore } from "./evidence";
 import { createOntologyOperationsHandler } from "./handlers";
@@ -380,7 +381,9 @@ export async function handleOntologyOperations(request: Request) {
           readOntologyActorInTransaction(tx, actor, () => new Date()),
         );
         const viewer = account.row;
-        const where = await accessibleClassesWhere(viewer, "student:read");
+        const where = operationalClassListWhere(
+          await accessibleClassesWhere(viewer, "student:read"),
+        );
         const classes = await db.class.findMany({
           where: branchId ? { AND: [where, { branchId }] } : where,
           select: { id: true, name: true, grade: true },

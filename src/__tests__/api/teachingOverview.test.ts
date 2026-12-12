@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "@/app/api/dev/unified/overview/route";
+import { matches, operating } from "../helpers/classScope";
 
 const mocks = vi.hoisted(() => ({
   session: vi.fn(),
@@ -19,6 +20,11 @@ vi.mock("@/lib/db", () => ({
 }));
 
 const owner = { id: "owner-a", name: "김수학", email: "private@example.com" };
+const owned = operating({
+  userId: owner.id,
+  eywaBindingId: null,
+  OR: [{ branchId: null }],
+});
 const currentUnit = { chapter: "문자와 식", section: "일차방정식" };
 
 beforeEach(() => {
@@ -93,32 +99,20 @@ describe("teaching overview access and query boundary", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(mocks.classCount).toHaveBeenCalledWith({
-      where: {
-        userId: owner.id,
-        eywaBindingId: null,
-        OR: [{ branchId: null }],
-      },
+      where: owned,
     });
     expect(mocks.studentCount).toHaveBeenCalledWith({
       where: expect.objectContaining({
         OR: expect.arrayContaining([
           expect.objectContaining({
             eywaBindingId: null,
-            class: {
-              userId: owner.id,
-              eywaBindingId: null,
-              OR: [{ branchId: null }],
-            },
+            class: owned,
           }),
         ]),
       }),
     });
     expect(mocks.classes).toHaveBeenCalledWith({
-      where: {
-        userId: owner.id,
-        eywaBindingId: null,
-        OR: [{ branchId: null }],
-      },
+      where: owned,
       orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       take: 3,
       select: {
@@ -175,7 +169,7 @@ describe("teaching overview access and query boundary", () => {
    * D-130 — 관리자는 작업실 개요 숫자에서 소유 울타리를 넘는다. 위 시험(관리자 아님 = 소유자로
    * 좁힌다)과 **같은 뷰어에 표시 하나만** 다르다. 짝이 없으면 «항상 넓힌다»가 초록이다.
    */
-  it("D-130: an admin session counts every class and student — the same owner without the flag stays scoped", async () => {
+  it("D-130 관리자는 전체 운영 반과 학생을 세고 같은 계정도 관리자 표시가 없으면 제 반만 센다", async () => {
     mocks.session.mockResolvedValue({
       ...owner,
       isAdmin: true,
@@ -183,38 +177,31 @@ describe("teaching overview access and query boundary", () => {
     });
     const response = await GET();
     expect(response.status).toBe(200);
-    expect(mocks.classCount).toHaveBeenCalledWith({ where: {} });
+    const where = operating({});
+    expect(mocks.classCount).toHaveBeenCalledWith({ where });
     expect(mocks.studentCount).toHaveBeenCalledWith({
       where: expect.objectContaining({
         OR: expect.arrayContaining([
-          expect.objectContaining({ eywaBindingId: null, class: {} }),
+          expect.objectContaining({ eywaBindingId: null, class: where }),
         ]),
       }),
     });
     expect(mocks.classes).toHaveBeenCalledWith(
-      expect.objectContaining({ where: {}, take: 3 }),
+      expect.objectContaining({ where, take: 3 }),
     );
 
     vi.clearAllMocks();
     mocks.session.mockResolvedValue({ ...owner, isAdmin: false });
     expect((await GET()).status).toBe(200);
     expect(mocks.classCount).toHaveBeenCalledWith({
-      where: {
-        userId: owner.id,
-        eywaBindingId: null,
-        OR: [{ branchId: null }],
-      },
+      where: owned,
     });
     expect(mocks.studentCount).toHaveBeenCalledWith({
       where: expect.objectContaining({
         OR: expect.arrayContaining([
           expect.objectContaining({
             eywaBindingId: null,
-            class: {
-              userId: owner.id,
-              eywaBindingId: null,
-              OR: [{ branchId: null }],
-            },
+            class: owned,
           }),
         ]),
       }),
@@ -226,6 +213,8 @@ describe("teaching overview access and query boundary", () => {
       {
         userId: "owner-a",
         id: "class-a",
+        active: true,
+        closedAt: null,
         name: "A의 반",
         grade: "중1",
         _count: { students: 8 },
@@ -234,21 +223,24 @@ describe("teaching overview access and query boundary", () => {
       {
         userId: "owner-b",
         id: "class-b",
+        active: true,
+        closedAt: null,
         name: "B의 반",
         grade: "중2",
         _count: { students: 2 },
         progresses: [],
       },
     ];
+    rows.push({ ...rows[0], id: "종강", active: false });
     mocks.classes.mockImplementation(({ where }) =>
-      rows.filter((row) => row.userId === where.userId),
+      rows.filter((row) => matches(row, where)),
     );
     mocks.classCount.mockImplementation(
-      ({ where }) => rows.filter((row) => row.userId === where.userId).length,
+      ({ where }) => rows.filter((row) => matches(row, where)).length,
     );
     mocks.studentCount.mockImplementation(({ where }) =>
       rows
-        .filter((row) => row.userId === where.OR[0].class.userId)
+        .filter((row) => matches(row, where.OR[0].class))
         .reduce((total, row) => total + row._count.students, 0),
     );
     const first = await (await GET()).json();

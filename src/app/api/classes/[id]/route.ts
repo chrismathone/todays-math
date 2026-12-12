@@ -14,6 +14,7 @@ import {
   idParamSchema,
 } from "@/contracts/common.contract";
 import { jsonOk, unauthorizedError, validationError } from "@/lib/apiResponse";
+import { operationalClassWhere } from "@/lib/class/operationalClass";
 import { db } from "@/lib/db";
 import { isRetainedRelationError } from "@/lib/databaseErrors";
 import { canManageRoster } from "@/lib/ownerScope";
@@ -36,7 +37,14 @@ async function handleGet(request: NextRequest, { params }: RouteContext) {
   const owned = await requireOwnedClass(id, session, "class:read");
   if (!owned.ok) return owned.response;
 
-  return jsonOk(classResponseSchema, { data: serializeClass(owned.data) });
+  // 지점 목록에 없는 소유 반도 있다. 단건 권한은 유지하고 목록과 같은 운영 조건만 확인한다.
+  const operational = await db.class.findFirst({
+    where: { id, ...operationalClassWhere() },
+    select: { id: true },
+  });
+  return jsonOk(classResponseSchema, {
+    data: { ...serializeClass(owned.data), operational: operational !== null },
+  });
 }
 
 // PATCH /api/classes/{id} — 반 수정

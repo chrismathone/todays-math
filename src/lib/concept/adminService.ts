@@ -2,11 +2,11 @@ import {
   accessibleClassesWhere,
   loadOperationalRosterSummary,
 } from "@/lib/classAccess";
+import { operationalClassListWhere } from "@/lib/class/operationalClass";
 /**
  * 오늘의 개념 — 원장님 메뉴의 **DB 쪽** (브리프 §1.4). 라우트는 권한만 보고 여기를 부른다.
  *
- * - 읽기는 **원장님 소유 반만**(`Class.userId`). 학생·진도·시청 기록은 그 반 id 로만 좁혀 묻는다 —
- *   남의 반 학생의 시청 기록은 읽지도 않는다.
+ * - 조회 권한이 있는 운영 반을 먼저 고르고 학생·진도·시청 기록은 그 반으로 좁힌다.
  * - 강의 목록은 **서비스 공용**(D-124 ⑼) — 소유 칸이 없고 누구나 같은 목록을 본다. 쓰기의 권한
  *   (`isAdmin`)은 라우트가 `authorizeAccount(request, true)` 로 막는다.
  * - 계산은 `adminBoard.ts`(순수), 게시 판정은 `publishGate.ts`, 전이는 `lectureTransition.ts`,
@@ -129,13 +129,16 @@ const toUnit = (
 // ─────────────────────────────────────────────
 
 /**
- * 판에 오를 반 — 소유 범위(D-130) 안의 반. 관리자면 같은 조회에 담당을 조인한다(D-132 — 한 번에,
- * 반마다 계정을 따로 읽지 않는다). 관리자가 아니면 조회도 응답도 넓히기 전과 같다.
+ * 판에 오를 반 — 소유 범위(D-130) 안의 운영 반. 관리자면 같은 조회에 담당을 조인한다(D-132).
  */
 async function loadBoardClasses(
   viewer: ScopeViewer,
+  now: Date,
 ): Promise<BoardClassInput[]> {
-  const where = await accessibleClassesWhere(viewer);
+  const where = operationalClassListWhere(
+    await accessibleClassesWhere(viewer, "class:read", { now }),
+    now,
+  );
   if (!showsClassOwner(viewer))
     return db.class.findMany({
       where,
@@ -169,7 +172,7 @@ export async function loadConceptBoard(
   now: Date,
 ): Promise<ConceptBoard> {
   const [classes, units] = await Promise.all([
-    loadBoardClasses(viewer),
+    loadBoardClasses(viewer, now),
     db.unit.findMany({ select: UNIT_SELECT, orderBy: { orderIndex: "asc" } }),
   ]);
   const classIds = classes.map((c) => c.id);

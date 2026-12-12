@@ -30,7 +30,7 @@ import { DailyReviewSkeleton } from "@/components/ui/PageSkeletons";
  * D-133(2026-09-16, 구현 검수): 밀림 칩은 **하나** 「밀림 N명 · 최대 D일」 · 오늘 대상이 없는 반은 **수만**
  * 「오늘 수업 계획이 없는 반 N개」 · 검수 줄에서 아침 자동으로 선 시험지의 이름 바로 뒤에 **«자동 출제»** 표지.
  *
- * · 이미 오늘 시험이 있는 학생은 건너뛴다(`todayTests`) — 재클릭·새로고침이
+ * · 같은 반에 오늘 시험이 있는 학생은 건너뛴다(`todayTests`) — 재클릭·새로고침이
  *   중복 초안을 만들지 않는다.
  * · 출제는 기존 POST /api/tests/generate 를 학생별로 부른다 — 새 경로를 만들지
  *   않는다(검증·소유권·D-22 전부 그 라우트의 규칙 그대로).
@@ -38,6 +38,9 @@ import { DailyReviewSkeleton } from "@/components/ui/PageSkeletons";
 
 type DailyData = DailyReviewResponse["data"];
 type Group = DailyData["auto"][number];
+type TodayTest = DailyData["todayTests"][number];
+const enrollmentKey = (classId: string | undefined, studentId: string) =>
+  classId ? `${classId}/${studentId}` : studentId;
 
 type LoadState =
   | { status: "loading" }
@@ -48,8 +51,7 @@ interface GenerateProgress {
   done: number;
   total: number;
   running: boolean;
-  /** studentId → 만들어진 testId. 성공한 학생은 검수 링크가 된다. */
-  created: Record<string, string>;
+  created: TodayTest[];
   failures: Array<{ name: string; message: string }>;
 }
 
@@ -134,7 +136,7 @@ export function DailyReviewSection({ units }: { units: UnitEntity[] }) {
     done: 0,
     total: 0,
     running: false,
-    created: {},
+    created: [],
     failures: [],
   });
   const unitById = useMemo(() => new Map(units.map((u) => [u.id, u])), [units]);
@@ -191,11 +193,17 @@ export function DailyReviewSection({ units }: { units: UnitEntity[] }) {
   //    동기화 줄(맨 아래)은 지금 규칙 그대로 eywa 소유자에게만 — 남의 학원 동기화 상태를 새 계정이
   //    보던 자리(2026-09-07). eywa 갈래 표시는 보류 중(D-129 ⑸).
   if (!d.eywaOwner && !d.hasPlan) return null;
-  const testByStudent = new Map(d.todayTests.map((t) => [t.studentId, t]));
-  // 「모두 출제」 대상 — 자동 묶음에서 오늘 시험이 이미 있는 학생을 뺀 것.
+  const tests = [...progress.created, ...d.todayTests];
+  const testByEnrollment = new Map(
+    tests.map((t) => [enrollmentKey(t.classId, t.studentId), t]),
+  );
+  // 옛 응답에만 반 번호가 없다. 그때는 학생 단위로 중복 출제를 막는다.
+  const todayFor = (s: Group["students"][number]) =>
+    testByEnrollment.get(enrollmentKey(s.classId, s.id)) ??
+    testByEnrollment.get(s.id);
   const targets = d.auto.flatMap((g) =>
     g.students
-      .filter((s) => !testByStudent.has(s.id) && !progress.created[s.id])
+      .filter((s) => !todayFor(s))
       .map((s) => ({ group: g, student: s })),
   );
   // The group maximum is a capacity bound, not every student's paper size.
@@ -213,36 +221,23 @@ export function DailyReviewSection({ units }: { units: UnitEntity[] }) {
     (sum, g) => sum + g.students.length,
     0,
   );
-  // 검수 줄 — 자동 묶음 학생 중 시험지가 있는 학생(묶음 차례) 뒤에, **묶음 밖** 학생의 오늘 시험지
-  // (문항 부족 · 시험기간 · 오늘 대상 아님 — 아침 초안이 선 뒤 바뀐 날)를 이어 붙인다(D-133 후속).
-  const autoIds = new Set(d.auto.flatMap((g) => g.students.map((s) => s.id)));
-  const reviewEntries = [
-    ...d.auto
-      .flatMap((g) => g.students)
-      .map((s) => ({
-        id: s.id,
-        name: s.name,
-        today: testByStudent.get(s.id),
-        testId: progress.created[s.id] ?? testByStudent.get(s.id)?.testId,
-      })),
-    ...d.todayTests
-      .filter((t) => !autoIds.has(t.studentId))
-      .map((t) => ({
-        id: t.studentId,
-        name: t.studentName,
-        today: t,
-        testId: t.testId,
-      })),
-  ].filter((e): e is typeof e & { testId: string } => Boolean(e.testId));
+  // 검수 줄은 자동 묶음 순서 뒤에 묶음 밖 시험을 붙인다. 같은 시험은 한 번만 보인다.
+  const reviewById = new Map<string, TodayTest>();
+  for (const group of d.auto) {
+    for (const student of group.students) {
+      const test = todayFor(student);
+      if (test) reviewById.set(test.testId, test);
+    }
+  }
+  for (const test of tests) reviewById.set(test.testId, test);
+  const reviewEntries = [...reviewById.values()];
   const doneStudents = reviewEntries.length;
   const stale = state.stale;
 
   // 「오늘 초안 N장」 — 오늘 확인테스트 중 아직 초안인 것 + 이 화면에서 방금 만든 것.
   // ⚠️ 자동(아침 8시)으로 선 것과 손으로 낸 것을 **가르지 않는다** — 리드 결정 D(D-133 뒤에도 유지).
   //    가르는 것은 검수 줄의 «자동 출제» 표지뿐이다.
-  const draftCount =
-    d.todayTests.filter((t) => t.status === "draft").length +
-    Object.keys(progress.created).filter((id) => !testByStudent.has(id)).length;
+  const draftCount = reviewEntries.filter((t) => t.status === "draft").length;
 
   // 칩 — 「밀림 N명 · 최대 D일」 · 「문항 부족 N명」 · 「시험기간 N명」 · 「범위 없음 N명」.
   // 🔴 밀림은 **칩 하나**(D-133 ⑺) — N = 밀린 학생 수, D = 가장 많이 밀린 일 수. 날마다 가르지 않는다.
@@ -296,7 +291,7 @@ export function DailyReviewSection({ units }: { units: UnitEntity[] }) {
       created: progress.created,
       failures: [],
     });
-    const created: Record<string, string> = { ...progress.created };
+    const created = [...progress.created];
     const failures: Array<{ name: string; message: string }> = [];
     let done = 0;
     for (let at = 0; at < targets.length; at += 3) {
@@ -314,8 +309,16 @@ export function DailyReviewSection({ units }: { units: UnitEntity[] }) {
             student,
             requestedFormats,
           );
-          if (result.ok) created[student.id] = result.testId;
-          else failures.push({ name: student.name, message: result.message });
+          if (result.ok) {
+            created.push({
+              classId: student.classId,
+              studentId: student.id,
+              studentName: student.name,
+              testId: result.testId,
+              status: "draft",
+              autoDraft: false,
+            });
+          } else failures.push({ name: student.name, message: result.message });
         }),
       );
       done += chunk.length;
@@ -323,7 +326,7 @@ export function DailyReviewSection({ units }: { units: UnitEntity[] }) {
         done,
         total: targets.length,
         running: true,
-        created: { ...created },
+        created: [...created],
         failures: [...failures],
       });
     }
@@ -459,21 +462,21 @@ export function DailyReviewSection({ units }: { units: UnitEntity[] }) {
           {/* 링크는 `inline-flex items-center` — 작업실(`.lessonContent a`)이 링크를 44px 높이로 세워
               flex 줄 안에서 글자만 위로 뜨고 «출제됨 N명 — 검수:» 와 높이가 어긋났다(2026-09-16 캡처).
               «자동 출제» 표지(D-133 ⑵)는 **이름 바로 뒤** — 이름과 한 묶음(`inline-flex`)이라 줄이 바뀌어도 떨어지지 않는다. */}
-          {doneStudents > 0 || Object.keys(progress.created).length > 0 ? (
+          {doneStudents > 0 ? (
             <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-2">
               출제됨 {n(doneStudents)}명 — 검수:
-              {reviewEntries.map(({ id, name, today, testId }) => {
+              {reviewEntries.map(({ studentName, autoDraft, testId }) => {
                 return (
-                  <span key={id} className="inline-flex items-center gap-1">
+                  <span key={testId} className="inline-flex items-center gap-1">
                     <Link
                       href={`/tests/${testId}`}
                       className="inline-flex items-center underline underline-offset-2"
                     >
-                      {name}
+                      {studentName}
                       <RouteLinkStatus />
                     </Link>
                     {/* 아침 회차가 세운 시험지만 — 이 화면에서 방금 낸 초안은 `todayTests` 에 없다 */}
-                    {today?.autoDraft ? (
+                    {autoDraft ? (
                       <span data-auto-draft-tag className={AUTO_DRAFT_TAG}>
                         자동 출제
                       </span>
@@ -504,7 +507,7 @@ export function DailyReviewSection({ units }: { units: UnitEntity[] }) {
                     </span>
                     <DraftOrReviewLink
                       student={g.students[0]!}
-                      today={testByStudent.get(g.students[0]!.id)}
+                      today={todayFor(g.students[0]!)}
                     />
                   </li>
                 ))}
@@ -520,7 +523,7 @@ export function DailyReviewSection({ units }: { units: UnitEntity[] }) {
               <ul className="mt-1">
                 {d.examOrUnread.map((s) => (
                   <li
-                    key={s.id}
+                    key={enrollmentKey(s.classId, s.id)}
                     className="flex flex-wrap items-center gap-x-2 py-0.5 text-sm"
                   >
                     <b>{s.name}</b>
@@ -537,10 +540,7 @@ export function DailyReviewSection({ units }: { units: UnitEntity[] }) {
                         {line}
                       </span>
                     ))}
-                    <DraftOrReviewLink
-                      student={s}
-                      today={testByStudent.get(s.id)}
-                    />
+                    <DraftOrReviewLink student={s} today={todayFor(s)} />
                   </li>
                 ))}
               </ul>

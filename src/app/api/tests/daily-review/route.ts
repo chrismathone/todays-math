@@ -2,6 +2,7 @@ import {
   accessibleClassesWhere,
   loadOperationalRoster,
 } from "@/lib/classAccess";
+import { operationalClassListWhere } from "@/lib/class/operationalClass";
 /**
  * GET /api/tests/daily-review — 오늘의 학생별 확인테스트 (2단계 화면, D-63·D-64 · D-129 ⑷).
  *
@@ -31,7 +32,10 @@ import {
 import { GENERAL_TESTS } from "@/lib/tests/generalTests";
 import type { NextRequest } from "next/server";
 
-import { dailyReviewResponseSchema } from "@/contracts/test.contract";
+import {
+  dailyReviewResponseSchema,
+  type DailyReviewResponse,
+} from "@/contracts/test.contract";
 import { jsonOk, unauthorizedError } from "@/lib/apiResponse";
 import {
   CLASS_OWNER_NAME,
@@ -66,17 +70,22 @@ async function handleGet(request: NextRequest) {
 
   // ?day=YYYY-MM-DD — 지난 날을 되짚어 볼 때(검증·시연). 기본은 오늘(KST).
   // 「오늘」은 학원 시간이다 — 서버 시계의 UTC 자정이 아니다(`kstDate.ts` 한 곳).
-  const dayParam = new URL(request.url).searchParams.get("day");
+  const now = new Date();
+  const today = kstDateOf(now);
+  const params = new URL(request.url).searchParams;
+  const dayParam = params.get("day");
+  // 이미 열린 옛 화면은 계약에 없는 칸을 거절한다.
+  const includeClassId = params.get("includeClassId") === "1";
   const day =
-    dayParam && /^\d{4}-\d{2}-\d{2}$/.test(dayParam)
-      ? dayParam
-      : kstDateOf(new Date());
+    dayParam && /^\d{4}-\d{2}-\d{2}$/.test(dayParam) ? dayParam : today;
 
   const eywaOwner = isEywaOwner(session.email);
 
   // ── 계획 갈래 — 이 계정의 소유 범위 안의 반만 ─────────────────────────────
+  // 이미 만든 시험과 출석은 종강 뒤에도 원래 권한 범위에서 읽는다.
+  const scope = await accessibleClassesWhere(session, "class:read", { now });
   const ownClasses = await db.class.findMany({
-    where: await accessibleClassesWhere(session),
+    where: scope,
     select: { id: true, name: true, grade: true },
   });
   const ownClassIds = ownClasses.map((c) => c.id);
@@ -96,10 +105,17 @@ async function handleGet(request: NextRequest) {
     : [];
   const planClassIds = [...new Set(planRows.map((p) => p.classId))];
 
-  const [eywaStudents, planStudents] = await Promise.all([
+  const [eywaStudents, planStudents, currentClasses] = await Promise.all([
     eywaOwner ? loadOperationalRoster(ownClassIds) : Promise.resolve([]),
     loadOperationalRoster(planClassIds),
+    day === today
+      ? db.class.findMany({
+          where: operationalClassListWhere(scope, now),
+          select: { id: true },
+        })
+      : null,
   ]);
+  const candidateIds = new Set((currentClasses ?? ownClasses).map((c) => c.id));
   // 두 갈래에 같이 든 학생은 **한 번만** 센다.
   const studentById = new Map(
     [...eywaStudents, ...planStudents].map((s) => [`${s.classId}/${s.id}`, s]),
@@ -166,8 +182,7 @@ async function handleGet(request: NextRequest) {
       }),
     ]);
 
-  // 오늘 이미 만든 학생별 시험 — 「모두 출제」 재클릭이 중복 초안을 만들지 않게
-  // 화면이 이 학생을 건너뛴다. draft 포함(초안도 «이미 출제됨»이다).
+  // 반·학생별 최신 한 건을 남긴다. 초안도 같은 수강에서 중복 출제하지 않는다.
   const todayTestRows = await db.test.findMany({
     where: {
       classId: { in: ownClassIds },
@@ -186,33 +201,30 @@ async function handleGet(request: NextRequest) {
       autoDraftRunId: true,
     },
   });
-  const todayTestByStudent = new Map<
+  const todayTestByEnrollment = new Map<
     string,
-    {
-      studentId: string;
-      studentName: string;
-      testId: string;
-      status: "draft" | "confirmed" | "printed";
-      autoDraft: boolean;
-    }
+    DailyReviewResponse["data"]["todayTests"][number]
   >();
-  for (const t of todayTestRows)
-    if (t.studentId && !todayTestByStudent.has(`${t.classId}/${t.studentId}`))
-      todayTestByStudent.set(`${t.classId}/${t.studentId}`, {
-        studentId: t.studentId,
-        // 조회가 `studentIds`(두 갈래 학생) 안에서만 돌아 이름은 늘 있다
-        studentName: studentById.get(`${t.classId}/${t.studentId}`)?.name ?? "",
-        testId: t.id,
-        status: t.status as "draft" | "confirmed" | "printed",
-        // «자동 출제» 표지(D-133 ⑵) — 아침 회차가 세운 시험지만. 근거는 이 칸 하나다.
-        autoDraft: t.autoDraftRunId !== null,
-      });
+  for (const t of todayTestRows) {
+    if (!t.studentId) continue;
+    const key = `${t.classId}/${t.studentId}`;
+    if (todayTestByEnrollment.has(key)) continue;
+    todayTestByEnrollment.set(key, {
+      ...(includeClassId ? { classId: t.classId } : {}),
+      studentId: t.studentId,
+      studentName: studentById.get(key)?.name ?? "",
+      testId: t.id,
+      status: t.status as "draft" | "confirmed" | "printed",
+      // «자동 출제» 표지(D-133 ⑵) — 아침 회차가 세운 시험지만. 근거는 이 칸 하나다.
+      autoDraft: t.autoDraftRunId !== null,
+    });
+  }
   const lastReviewByStudent = new Map<string, string | null>();
   for (const r of reviews)
     if (r.studentId && !lastReviewByStudent.has(`${r.classId}/${r.studentId}`))
       lastReviewByStudent.set(`${r.classId}/${r.studentId}`, r.rangeEndUnitId);
 
-  const plan = planDailyReview({
+  const input = {
     day,
     students: students.map((s) => ({
       id: s.id,
@@ -259,7 +271,19 @@ async function handleGet(request: NextRequest) {
       startDate: isoDay(p.startDate),
       active: p.active,
     })),
+  };
+
+  // 반별로 나눠 계산해야 같은 범위에 섞인 종강 반의 문항 수가 출제 기준에 남지 않는다.
+  const plan = planDailyReview({
+    ...input,
+    students: input.students.filter((s) => candidateIds.has(s.classId)),
   });
+  const closed = input.students.filter((s) => !candidateIds.has(s.classId));
+  const attended =
+    plan.attended +
+    (closed.length
+      ? planDailyReview({ ...input, students: closed }).attended
+      : 0);
 
   // 묶음마다 **낼 수 있는 문항 수**(갈래) — 출제와 같은 where(D-22·D-31 포함). 행으로 세면
   // 「부족 아님」이라 해 놓고 출제가 422 로 죽는다(2026-09-18 시뮬레이션 ⑴).
@@ -290,21 +314,26 @@ async function handleGet(request: NextRequest) {
             ambiguous: syncRun.ambiguous,
           }
         : null,
-      attended: plan.attended,
+      attended,
       auto: counted.filter((g) => g.capacity >= g.neededCount),
       lacking: counted.filter((g) => g.capacity < g.neededCount),
       examOrUnread: plan.examOrUnread,
       noRange: plan.noRange,
       // ── 화면 칸 셋(D-131) ──
-      // 섹션 문지기 — 소유 범위 안에 계획이 하나라도 있나(꺼 둔 계획도 계획이다).
-      hasPlan: planRows.length > 0,
+      // 마지막 계획 반이 종강해도 그날 이미 만든 시험의 검수 줄을 유지한다.
+      hasPlan:
+        planClassIds.some((id) => candidateIds.has(id)) ||
+        (planRows.length > 0 && todayTestByEnrollment.size > 0),
       delayed: plan.delayed,
       // 오늘 대상이 한 명도 없는 **소유 범위의** 반 — 「오늘 수업 계획이 없습니다.」
       noLessonClasses: ownClasses
-        .filter((c) => !plan.attendedClassIds.includes(c.id))
+        .filter(
+          (c) =>
+            candidateIds.has(c.id) && !plan.attendedClassIds.includes(c.id),
+        )
         .map((c) => ({ id: c.id, name: c.name, grade: c.grade }))
         .sort((a, b) => a.name.localeCompare(b.name, "ko")),
-      todayTests: [...todayTestByStudent.values()],
+      todayTests: [...todayTestByEnrollment.values()],
     },
   });
 }

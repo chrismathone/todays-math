@@ -315,7 +315,7 @@ export interface TextbookStudioApi {
     rangeEndUnitId: string;
   }): Promise<ReissueResult>;
   listUnits(): Promise<NamedChoice[]>;
-  listClasses(): Promise<NamedChoice[]>;
+  listClasses(purpose?: "test-source"): Promise<NamedChoice[]>;
   listStudents(classId: string): Promise<NamedChoice[]>;
   listOwnedTests(classId: string, studentId?: string): Promise<NamedChoice[]>;
   listUnitProblems(unitId: string): Promise<NamedChoice[]>;
@@ -1488,11 +1488,12 @@ export function createTextbookApi(
         label: `${unit.grade} ${unit.chapter} ${unit.section}`,
       }));
     },
-    async listClasses() {
+    async listClasses(purpose) {
+      const source = purpose === "test-source" ? "&purpose=test-source" : "";
       const rows = await readAllPages(
         fetchImpl,
         classListResponseSchema,
-        (page) => `/api/classes?page=${page}&pageSize=100`,
+        (page) => `/api/classes?page=${page}&pageSize=100${source}`,
       );
       return rows.map((row) => ({
         id: row.id,

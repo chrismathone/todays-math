@@ -116,6 +116,8 @@ const classSchema = z.strictObject({
   updatedAt: isoDateTimeSchema,
   /** 담당 — 관리자에게만(`classOwnerSchema`). 목록은 이 칸이 있으면 **내 반이 맨 위**다 */
   owner: classOwnerSchema.optional(),
+  /** 반 단건 조회에서만 보낸다. 목록에 없다는 사실만으로 종강을 판단하지 않는다. */
+  operational: z.boolean().optional(),
 });
 export type ClassEntity = z.infer<typeof classSchema>;
 

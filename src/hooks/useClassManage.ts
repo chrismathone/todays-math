@@ -24,12 +24,22 @@ type Mutation = {
 };
 const idleMutation: Mutation = { pending: false, error: null, success: null };
 
+/** 운영 반 목록에 없는 저장 주소는 기존 단건 권한으로 확인한다. */
+async function readLinkedClass(id: string, signal: AbortSignal) {
+  const res = await fetch(`/api/classes/${encodeURIComponent(id)}`, { signal });
+  if (!res.ok) return null;
+  const { classResponseSchema } = await import("@/contracts/class.contract");
+  const { data } = classResponseSchema.parse(await res.json());
+  return data.id === id ? data : null;
+}
+
 export function useClassManage(
   requestedClassId = "",
   initialClasses?: TeachingClasses,
 ) {
   const initial = useRef(initialClasses);
   const [classes, setClasses] = useState<ClassEntity[]>([]);
+  const [linkedClass, setLinkedClass] = useState<ClassEntity>();
   const [students, setStudents] = useState<StudentEntity[]>([]);
   const [selectedClassId, setSelectedClassId] = useState("");
   const [currentUnitId, setCurrentUnitId] = useState<string | null>(null);
@@ -67,11 +77,12 @@ export function useClassManage(
   }, []);
 
   const selectClass = useCallback(
-    (classId: string) => {
+    (classId: string, detail?: ClassEntity) => {
+      setError(null);
       if (activeClassId.current === classId) return;
       activeClassId.current = classId;
       setSelectedClassId(classId);
-      setError(null);
+      setLinkedClass(detail);
       resetDetails();
     },
     [resetDetails],
@@ -101,11 +112,6 @@ export function useClassManage(
             : ""
           : (rows[0]?.id ?? "");
         setSelectedClassId(activeClassId.current);
-        setError(
-          wanted && !activeClassId.current
-            ? "요청한 반을 찾을 수 없거나 접근 권한이 없습니다. 반 목록에서 선택하세요."
-            : null,
-        );
         setStatus("ready");
       })
       .catch(() => {
@@ -126,20 +132,24 @@ export function useClassManage(
       requestedClassId === activeClassId.current
     )
       return;
-    if (!classes.some((row) => row.id === requestedClassId)) {
-      activeClassId.current = "";
-      // Synchronize the explicit URL selection with the loaded authorized roster.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setSelectedClassId("");
-      resetDetails();
-      setError(
-        "요청한 반을 찾을 수 없거나 접근 권한이 없습니다. 반 목록에서 선택하세요.",
-      );
-    } else {
-      setError(null);
-      selectClass(requestedClassId);
-    }
-  }, [requestedClassId, status, classes, selectClass, resetDetails]);
+    const listed = classes.some((row) => row.id === requestedClassId);
+    // 주소 변경에 맞춰 선택을 갱신하고 단건 확인 중에는 이전 학생·진도를 비운다.
+    selectClass(listed ? requestedClassId : "");
+    if (listed) return;
+
+    const controller = new AbortController();
+    void readLinkedClass(requestedClassId, controller.signal)
+      .catch(() => null)
+      .then((detail) => {
+        if (controller.signal.aborted || activeClassId.current) return;
+        if (detail) selectClass(detail.id, detail);
+        else
+          setError(
+            "요청한 반을 찾을 수 없거나 접근 권한이 없습니다. 반 목록에서 선택하세요.",
+          );
+      });
+    return () => controller.abort();
+  }, [requestedClassId, status, classes, selectClass]);
 
   useEffect(() => {
     if (!selectedClassId) return;
@@ -320,7 +330,9 @@ export function useClassManage(
     classes,
     students,
     selectedClassId,
-    selectedClass: classes.find((row) => row.id === selectedClassId),
+    selectedClass:
+      linkedClass ?? classes.find((row) => row.id === selectedClassId),
+    isClosedClass: linkedClass?.operational === false,
     currentUnitId,
     status,
     error,
