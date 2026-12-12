@@ -74,9 +74,12 @@ function make([width, rows, first, second]: Facts): ReasoningCase {
   const [a, b] = [first[0], second[0]];
   const check = ([change, effect]: Trial) => {
     const count = rows + effect;
-    const changed = totals.map((t) => t + change);
+    const changed = totals.map(
+      (t) =>
+        `$${t}${change > 0 ? "+" : "-"}${Math.abs(change)}=${t + change}$장`,
+    );
     const verb = change > 0 ? "더하면" : "빼면";
-    return `처음 수에${change < 0 ? "서" : ""} 각각 $${Math.abs(change)}$장씩 ${verb} ${list(changed, "장")}이다. 모두 $${width}\\times${count}=${width * count}$장만큼은 있지만 $${width}\\times${count + 1}=${width * (count + 1)}$장에는 못 미치므로 $${count}$줄을 채운다.`;
+    return `처음 수에${change < 0 ? "서" : ""} 각각 $${Math.abs(change)}$장씩 ${verb} 차례로 ${changed.join(", ")}이다. 모두 $${width}\\times${count}=${width * count}$장만큼은 있지만 $${width}\\times${count + 1}=${width * (count + 1)}$장에는 못 미치므로 $${count}$줄을 채운다.`;
   };
   return {
     parameters: { width, rows, first, second },
@@ -88,10 +91,10 @@ function make([width, rows, first, second]: Facts): ReasoningCase {
           : first[1] === 0
             ? "더 받아도 덜어 내도 같은 줄 수"
             : "한 줄이 늘거나 줄어드는 두 경우",
-    content: `스티커를 한 줄에 $${width}$장씩 최대한 많은 줄을 채우고 남은 것은 따로 둡니다. 처음에는 $${rows}$줄을 채웠습니다. ${observation(first)} ${observation(second)} 처음에 있던 스티커 수를 모두 구하고, 두 경우에 줄 수가 설명과 맞는지 확인하여 다른 답이 없는 이유를 써 보세요.`,
+    content: `스티커를 한 줄에 $${width}$장씩 붙입니다. 더는 한 줄을 채울 수 없을 때 남는 스티커는 따로 둡니다. 처음에는 $${rows}$줄을 채웠습니다. ${observation(first)} ${observation(second)} 처음에 있던 스티커 수를 모두 구하고, 두 경우에 줄 수가 설명과 맞는지 확인하여 다른 답이 없는 이유를 써 보세요.`,
     answer,
     steps: [
-      `한 줄을 더 채울 수 있는지는 따로 둔 스티커 수에 달려 있다. 처음에 채운 $${rows}$줄에는 $${width}\\times${rows}=${base}$장이 있고, 따로 둔 수는 $0$장부터 $${width}-1=${width - 1}$장까지이다.`,
+      `한 줄을 더 채울 수 있는지는 따로 둔 스티커 수에 달려 있다. 처음에 채운 $${rows}$줄에는 $${width}\\times${rows}=${base}$장이 있다. $${width}$장이 남으면 한 줄을 더 채울 수 있으므로 따로 둔 수는 $0$장부터 $${width}-1=${width - 1}$장까지이다.`,
       limits[0].text,
       limits[1].text,
       `두 조건에 모두 맞는 나머지는 ${list(spare, "장")}뿐이다. 채운 줄의 수에 맞추어 처음 수를 구하면 차례로 ${spare.map((r) => `$${base}+${r}=${base + r}$장`).join(", ")}이다.`,
@@ -132,7 +135,7 @@ export const rowsFamily = third({
   solve(content, figure) {
     const [w, q, ...trials] = read(
       content,
-      /^스티커를 한 줄에 \$([2-9])\$장씩 최대한 많은 줄을 채우고 남은 것은 따로 둡니다\. 처음에는 \$([1-9]\d?)\$줄을 채웠습니다\. 처음보다 \$([1-9])\$장 (많으면|적으면) 채운 줄 수는 (그대로입니다|한 줄 늘어납니다|한 줄 줄어듭니다)\. 처음보다 \$([1-9])\$장 (많으면|적으면) 채운 줄 수는 (그대로입니다|한 줄 늘어납니다|한 줄 줄어듭니다)\. 처음에 있던 스티커 수를 모두 구하고, 두 경우에 줄 수가 설명과 맞는지 확인하여 다른 답이 없는 이유를 써 보세요\.$/,
+      /^스티커를 한 줄에 \$([2-9])\$장씩 붙입니다\. 더는 한 줄을 채울 수 없을 때 남는 스티커는 따로 둡니다\. 처음에는 \$([1-9]\d?)\$줄을 채웠습니다\. 처음보다 \$([1-9])\$장 (많으면|적으면) 채운 줄 수는 (그대로입니다|한 줄 늘어납니다|한 줄 줄어듭니다)\. 처음보다 \$([1-9])\$장 (많으면|적으면) 채운 줄 수는 (그대로입니다|한 줄 늘어납니다|한 줄 줄어듭니다)\. 처음에 있던 스티커 수를 모두 구하고, 두 경우에 줄 수가 설명과 맞는지 확인하여 다른 답이 없는 이유를 써 보세요\.$/,
       figure,
     );
     // Count complete rows directly for each possible stock and both trials.

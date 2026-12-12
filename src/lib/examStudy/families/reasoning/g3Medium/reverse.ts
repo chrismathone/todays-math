@@ -15,7 +15,7 @@ const facts: readonly (readonly [whole: number, ga: number, na: number])[] = [
   [9, 1, 7],
   [11, 5, 9],
   [7, 2, 5],
-  [9, 3, 8],
+  [10, 3, 8],
   [10, 1, 8],
   [12, 4, 9],
 ];

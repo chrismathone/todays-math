@@ -4,18 +4,19 @@ import { division, mark, range, read, third } from "./common";
 type Facts = readonly [ga: number, gaSize: number, na: number, naSize: number];
 // A smaller move is possible for either classroom on its own. Cases include
 // equal first distances in opposite directions and reopening a whole bundle.
+// Both directions can work, so the minimum matters even if both keep books.
 const facts: readonly Facts[] = [
   [29, 5, 44, 6],
-  [47, 7, 35, 8],
+  [47, 7, 59, 8],
   [46, 6, 59, 7],
-  [39, 8, 29, 9],
-  [26, 5, 60, 7],
-  [30, 7, 32, 9],
+  [31, 8, 74, 9],
+  [36, 5, 46, 7],
+  [65, 7, 32, 9],
   [29, 4, 28, 5],
-  [50, 6, 34, 5],
+  [58, 8, 34, 7],
   [26, 4, 34, 5],
-  [37, 5, 33, 8],
-  [32, 6, 27, 7],
+  [37, 5, 41, 8],
+  [32, 6, 41, 7],
   [41, 8, 36, 5],
   [35, 4, 33, 7],
   [33, 5, 43, 6],

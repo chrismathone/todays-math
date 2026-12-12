@@ -15,8 +15,20 @@ import {
 } from "@/lib/examStudy/families/reasoning/g3Medium";
 import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
 
-const [rows, unfinished, books, stickers, overlap, reverse, lengths, flowers] =
-  g3MediumFamilies;
+const [
+  rows,
+  unfinished,
+  books,
+  stickers,
+  overlap,
+  reverse,
+  lengths,
+  flowers,
+  diameters,
+  records,
+  cuts,
+  pieces,
+] = g3MediumFamilies;
 const numbers = (text: string) =>
   [...text.matchAll(/\d+/g)].map((m) => Number(m[0]));
 const integers = (low: number, high: number) =>
@@ -36,6 +48,11 @@ const terms: Record<string, string> = {
   "e3-1-6-4-c3": "분수 크기와 전체 크기",
   "e3-2-4-3-c1": "분수만큼과 묶음",
   "e3-2-4-3-c3": "쓰고 남은 양의 분수",
+  "e3-2-3-2-c1": "원의 성질",
+  "e3-2-3-2-c2": "지름과 반지름의 관계",
+  "e3-2-3-2-c3": "반지름과 원의 크기",
+  "e3-1-6-5-c2": "단위분수 크기 비교",
+  "e3-1-6-5-c3": "단위분수와 분모",
 };
 it("uses real grade-three concept terms in the exact lesson of each strategy", () => {
   const { concepts } = JSON.parse(
@@ -116,6 +133,7 @@ for (const f of g3MediumFamilies) {
       for (const field of [
         "content",
         "parameters",
+        "answer",
         "methods",
         "steps",
       ] as const)
@@ -176,6 +194,7 @@ for (const f of g3MediumFamilies) {
           /구슬|저울|그림그래프|최소공배수|공약수|배수|통분|약분|방정식|미지수|좌표|최솟값|최댓값|미만|이상|이하|undefined|NaN|Infinity/,
         );
         expect(bareNumbers(text)).toEqual([]);
+        expect(text).not.toMatch(/\$[ \t]+\$/);
         expect(negativeSigns(text)).toEqual([]);
         expect(josaFaults(text)).toEqual([]);
         expect(conceptsUsed(text)).toEqual([]);
@@ -208,6 +227,14 @@ for (const f of g3MediumFamilies) {
           expect(family.verify({ ...draft, ...edit }).valid).toBe(false);
       }
       expect(seen).toEqual(new Set(f.cases.map((q) => q.content)));
+      const printed = [...seen].map((content) =>
+        f.cases.find((q) => q.content === content)!,
+      );
+      for (const [index, current] of printed.entries()) {
+        const next = printed[(index + 1) % printed.length];
+        expect(current.branch).not.toBe(next.branch);
+        expect(current.answer).not.toBe(next.answer);
+      }
     });
   });
 }
@@ -310,6 +337,10 @@ it.each(books.cases)(
     const allowed = positions.filter(
       (x) => x % a === 0 && (total - x) % b === 0,
     );
+    // Removing "가장 적게" must allow a genuinely different answer,
+    // even without a transfer that empties either classroom.
+    expect(allowed.some((x) => x > 0 && x < ga)).toBe(true);
+    expect(allowed.some((x) => x > ga && x < total)).toBe(true);
     const cost = (x: number) => Math.abs(ga - x);
     const minimum = Math.min(...allowed.map(cost));
     const best = allowed.filter((x) => cost(x) === minimum);
@@ -441,6 +472,12 @@ it.each(reverse.cases)(
     expect(reachedTie).toBe(q.branch.includes("같아진"));
     expect(moves).toBeGreaterThan(1);
     expect(moves).toBeLessThan(Math.abs(ga - na) + 1);
+    // Without the minimum there is another reachable reversed pair, even
+    // if the child never backtracks.
+    const oneMore = moves + 1;
+    const from = Math.max(ga, na) - oneMore;
+    const to = Math.min(ga, na) + oneMore;
+    expect(0 <= from && from < to && to <= whole).toBe(true);
     // Keeping just one starting fraction admits at least two starting
     // orders or move counts, even with the same whole.
     for (const fixed of [ga, na]) {
@@ -482,6 +519,19 @@ it.each(lengths.cases)(
     expect(q.answer).toBe(actual.map((x) => fraction(x, whole)).join(", "));
     expect(choices.some((x) => byFraction(x) && !byDistance(x))).toBe(true);
     expect(choices.some((x) => !byFraction(x) && byDistance(x))).toBe(true);
+    // Omitting either cell length admits at least one more answer while
+    // preserving the other measurement and both comparison directions.
+    for (const field of ["ga", "na"]) {
+      expect(
+        integers(1, 9).some((cell) =>
+          choices.some((x) => {
+            const a = ga * (field === "ga" ? cell : gaCell);
+            const b = x * (field === "na" ? cell : naCell);
+            return byFraction(x) && !byDistance(x) && (smaller ? b > a : b < a);
+          }),
+        ),
+      ).toBe(true);
+    }
     expect(choices.some((x) => x * naCell === ga * gaCell)).toBe(
       q.branch.includes("같은 길이"),
     );
@@ -537,6 +587,313 @@ it.each(flowers.cases)(
   },
 );
 
+it.each(diameters.cases)(
+  "tests both point orders and all three measurements on a ruler %#",
+  (q) => {
+    const [centres, between, diameter] = numbers(q.content);
+    const order = [
+      ...q.content.split("왼쪽부터 ")[1].matchAll(/\\mathrm\{([A-Z])\}/g),
+    ]
+      .map((m) => m[1])
+      .join("");
+    const segments = [
+      ...q.content.matchAll(/\$\\overline\{\\mathrm\{([A-Z]{2})\}\}\$/g),
+    ].map((m) => m[1]);
+    const known = segments[4];
+    const aim = known === "AB" ? "CD" : "AB";
+    expect(segments).toEqual(["AB", "CD", "OP", "BC", known, aim, "AD"]);
+    expect(["AOBCPD", "AOCBPD"]).toContain(order);
+    expect(q.parameters).toEqual({
+      centres,
+      between,
+      diameter,
+      known,
+      order: order.slice(2, 4),
+    });
+    const fields = [
+      q.content,
+      q.answer,
+      ...q.steps,
+      ...q.methods.flatMap(Object.values),
+    ].join("\n");
+    expect(
+      fields.replace(
+        /\$\\overline\{\\mathrm\{[A-Z]{2}\}\}\$|\$\\mathrm\{[A-Z]\}\$/g,
+        "",
+      ),
+    ).not.toMatch(/[A-Z]/);
+    const claimed = numbers(q.answer).join(",");
+    const hits = new Set<string>(),
+      missed = new Set<number>();
+    for (let distance = 3; distance <= 25; distance++)
+      for (let left = 1; left < distance; left++)
+        for (let right = 1; right < distance; right++) {
+          const firstEnd = left,
+            secondEnd = distance - right;
+          if (firstEnd === secondEnd) continue;
+          const tests = [
+            distance === centres,
+            Math.abs(firstEnd - secondEnd) === between,
+            (known === "AB" ? left : right) * 2 === diameter,
+            (firstEnd < secondEnd ? "AOBCPD" : "AOCBPD") === order,
+          ];
+          const values = [
+            2 * (known === "AB" ? right : left),
+            left + distance + right,
+          ].join(",");
+          if (tests.every(Boolean)) hits.add(values);
+          if (tests.filter(Boolean).length === 3 && values !== claimed)
+            missed.add(tests.indexOf(false));
+        }
+    expect(hits).toEqual(new Set([claimed]));
+    expect(missed.size).toBe(4);
+    const flipped = q.content.replace(
+      /\$\\mathrm\{([BC])\}\$/g,
+      (_, letter: string) => `$\\mathrm{${letter === "B" ? "C" : "B"}}$`,
+    );
+    expect(diameters.solve(flipped)).not.toBe(q.answer);
+    expect(() =>
+      diameters.solve(q.content.replace("$\\mathrm{B}$", "$\\mathrm{C}$")),
+    ).toThrow();
+    expect(() =>
+      diameters.solve(
+        q.content.replace("\\overline{\\mathrm{AB}}", "\\mathrm{AB}"),
+      ),
+    ).toThrow();
+    expect(() =>
+      diameters.solve(q.content.replace("\\mathrm{P}", "P")),
+    ).toThrow();
+  },
+);
+
+it.each(records.cases)(
+  "assigns all eight kinds of circle records, losing any one observation changes a radius %#",
+  (q) => {
+    const [a, b, c, k] = numbers(q.content);
+    const measures = [a, b, c];
+    expect(q.parameters).toEqual({ records: measures, diameters: k });
+    const claimed = new Set(
+      q.answer.split(" 또는 ").map((part) => numbers(part).join(",")),
+    );
+    const hits = new Set<string>(),
+      missing = new Set<number>();
+    for (let mask = 0; mask < 8; mask++) {
+      const flags = measures.map((_, i) => Boolean(mask & (1 << i)));
+      const correctCount = flags.filter(Boolean).length === k;
+      const radii = measures.map((v, i) => (flags[i] ? v / 2 : v));
+      const exactlyTwo = new Set(radii).size === 2;
+      if (correctCount && exactlyTwo) hits.add(radii.join(","));
+      if (correctCount && !exactlyTwo) missing.add(3);
+      if (!correctCount && exactlyTwo) missing.add(4);
+      if (!correctCount) continue;
+      for (let i = 0; i < 3; i++)
+        for (let r = 1; r <= 32; r++) {
+          const other = radii.with(i, r);
+          if (new Set(other).size === 2 && !claimed.has(other.join(",")))
+            missing.add(i);
+        }
+    }
+    expect(hits).toEqual(claimed);
+    expect(missing.size).toBe(5);
+    expect(
+      q.steps.filter(
+        (line) =>
+          line.startsWith("(가)에만") ||
+          line.startsWith("(나)에만") ||
+          line.startsWith("(다)에만"),
+      ).length,
+    ).toBeGreaterThanOrEqual(3);
+    const changed = q.content.replace(`$${k}$개`, `$${3 - k}$개`);
+    expect(records.solve(changed)).not.toBe(q.answer);
+  },
+);
+
+it.each(cuts.cases)(
+  "checks every possible corner square and needs both original sides and its position %#",
+  (q) => {
+    const [width, height] = numbers(q.content);
+    const corner =
+      /(왼쪽 위|왼쪽 아래|오른쪽 위|오른쪽 아래) 조각이 그중 하나/.exec(
+        q.content,
+      )![1];
+    const locations = ["왼쪽 위", "오른쪽 위", "왼쪽 아래", "오른쪽 아래"];
+    expect(q.parameters).toEqual({ width, height, corner });
+    const claimed = new Set(q.answer.split(" 또는 "));
+    const arrangements = (w: number, h: number, fixed: string) => {
+      const hits = new Set<string>();
+      for (let edge = 0.5; edge < Math.min(w, h); edge += 0.5) {
+        const squares = locations.flatMap((location) => {
+          const x =
+            location.split(" ")[0] === fixed.split(" ")[0] ? edge : w - edge;
+          const y =
+            location.split(" ")[1] === fixed.split(" ")[1] ? edge : h - edge;
+          return location !== fixed && x === y
+            ? [`${location} $${x}\\,\\mathrm{cm}$`]
+            : [];
+        });
+        if (squares.length === 1) hits.add(squares[0]);
+      }
+      return hits;
+    };
+    expect(arrangements(width, height, corner)).toEqual(claimed);
+    const extra = (answers: Set<string>) =>
+      [...answers].some((x) => !claimed.has(x));
+    expect(
+      integers(3, 25).some(
+        (w) => w !== height && extra(arrangements(w, height, corner)),
+      ),
+    ).toBe(true);
+    expect(
+      integers(3, 25).some(
+        (h) => h !== width && extra(arrangements(width, h, corner)),
+      ),
+    ).toBe(true);
+    expect(
+      locations.some((label) => extra(arrangements(width, height, label))),
+    ).toBe(true);
+    expect(numbers(q.answer).every((n) => n < Math.min(width, height))).toBe(
+      true,
+    );
+    if (Math.max(width, height) === 2 * Math.min(width, height))
+      expect(q.steps.join(" ")).toContain("다른 두 조각이 생기지 않으므로");
+    expect(() =>
+      cuts.solve(q.content.replace(`$${width}\\,`, `$${height}\\,`)),
+    ).toThrow();
+  },
+);
+
+it.each(pieces.cases)(
+  "requires both unit comparisons and both changes to the equal partitions %#",
+  (q) => {
+    const [ga, a, b] = numbers(q.content);
+    const changeGa = q.content.includes("늘리고") ? a : -a;
+    const changeNa = q.content.includes("늘려") ? b : -b;
+    const [before, after] = q.content.match(/작았습니다|컸습니다/g)!;
+    const smaller = before === "작았습니다";
+    expect(after).not.toBe(before);
+    expect(q.parameters).toEqual({ ga, changeGa, changeNa, smaller });
+    const values = (base: number, u: number, v: number, omit = 0) => {
+      const hits: string[] = [];
+      if (base + u < 2) return hits;
+      for (let n = 2; n <= 30; n++) {
+        if (n + v < 2) continue;
+        const first = smaller ? n > base : n < base;
+        const second = smaller ? n + v < base + u : n + v > base + u;
+        if ((omit === 1 || first) && (omit === 2 || second))
+          hits.push(`처음 ${fraction(1, n)}, 나중 ${fraction(1, n + v)}`);
+      }
+      return hits;
+    };
+    const answers = values(ga, changeGa, changeNa);
+    expect(answers.length).toBeGreaterThanOrEqual(2);
+    expect(answers.join(" 또는 ")).toBe(q.answer);
+    const extra = (hits: string[]) => hits.some((x) => !answers.includes(x));
+    for (const omit of [1, 2])
+      expect(extra(values(ga, changeGa, changeNa, omit))).toBe(true);
+    expect(
+      integers(2, 15).some((n) => extra(values(n, changeGa, changeNa))),
+    ).toBe(true);
+    expect(
+      integers(1, 9).some((n) =>
+        extra(values(ga, n * Math.sign(changeGa), changeNa)),
+      ),
+    ).toBe(true);
+    expect(
+      integers(1, 9).some((n) =>
+        extra(values(ga, changeGa, n * Math.sign(changeNa))),
+      ),
+    ).toBe(true);
+    expect(() => pieces.solve(q.content.replace(before, after))).toThrow();
+  },
+);
+
+// Equality here deliberately ignores changes that only relabel, translate
+// or rescale a task. These are diagnostics for the author's finite pools,
+// not a replacement for the page's one-strategy selection rule.
+it("avoids equivalent questions after exchanging colours or labels, turning the page or rescaling lengths", () => {
+  function scale(values: number[]) {
+    const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+    const divisor = values.reduce(gcd);
+    return values.map((n) => n / divisor);
+  }
+  const ascending = (x: number, y: number) => x - y;
+  const repeats: string[] = [];
+  function distinct(
+    family: typeof rows,
+    signature: (q: (typeof rows.cases)[number]) => unknown,
+  ) {
+    const first = new Map<string, number>();
+    family.cases.forEach((q, i) => {
+      const key = JSON.stringify(signature(q));
+      if (first.has(key))
+        repeats.push(`${family.id} ${first.get(key)} and ${i}: ${key}`);
+      else first.set(key, i);
+    });
+  }
+  distinct(rows, ({ parameters: p }) => [
+    p.width,
+    ...[p.first, p.second].map((x) => JSON.stringify(x)).sort(),
+  ]);
+  distinct(unfinished, ({ parameters: p }) => [
+    p.left,
+    p.increase,
+    p.less,
+    p.limit,
+  ]);
+  distinct(books, ({ content }) => {
+    const [x, y, a, b] = numbers(content);
+    return [
+      [a, x % a],
+      [b, y % b],
+    ].sort();
+  });
+  distinct(stickers, ({ content, parameters }) => [
+    Object.keys(parameters),
+    scale(numbers(content)),
+  ]);
+  distinct(overlap, ({ content }) => {
+    const [k, a, w, b, h] = numbers(content);
+    const normal = [
+      [w, a],
+      [h, b],
+    ].sort();
+    const flipped = [
+      [w, w - a],
+      [h, h - b],
+    ].sort();
+    return [k, ...[normal, flipped].sort()[0]];
+  });
+  distinct(reverse, ({ content }) => {
+    const [a, d, b] = numbers(content);
+    return [
+      d,
+      ...[[a, b].sort(ascending), [d - a, d - b].sort(ascending)].sort()[0],
+    ];
+  });
+  distinct(lengths, ({ content }) => {
+    const [a, b, p, q] = numbers(content);
+    return [scale([a, b]), p, q];
+  });
+  distinct(flowers, ({ content }) => {
+    const [a, b, c, d] = numbers(content);
+    return [
+      scale([content.includes("썼습니다") ? b - a : a, b]),
+      scale([c, d]),
+    ];
+  });
+  distinct(diameters, ({ content, parameters }) => [
+    parameters.order,
+    scale(numbers(content)),
+  ]);
+  distinct(records, ({ content }) => {
+    const [a, b, c, k] = numbers(content);
+    return [k, scale([a, b, c].sort(ascending))];
+  });
+  distinct(cuts, ({ content }) => scale(numbers(content).sort(ascending)));
+  distinct(pieces, ({ parameters: p }) => [p.changeGa, p.changeNa, p.smaller]);
+  expect(repeats).toEqual([]);
+});
+
 it("solves fresh valid texts that are not in any case list", () => {
   expect(rows.solve(rows.cases[0].content.replace("$5$줄", "$7$줄"))).toBe(
     "$43$장, $44$장, $45$장",
@@ -562,4 +919,22 @@ it("solves fresh valid texts that are not in any case list", () => {
   expect(
     flowers.solve(flowers.cases[0].content.replace("$10$송이", "$20$송이")),
   ).toBe("처음 $90$송이, 안내판에 붙인 꽃 $8$송이");
+  expect(
+    diameters.solve(diameters.cases[0].content.replace("$13\\,", "$15\\,")),
+  ).toBe(
+    "$\\overline{\\mathrm{CD}}$의 길이는 $18\\,\\mathrm{cm}$, $\\overline{\\mathrm{AD}}$의 길이는 $28\\,\\mathrm{cm}$",
+  );
+  expect(
+    records.solve(records.cases[0].content.replace("$16\\,", "$14\\,")),
+  ).toBe(
+    "(가) $4\\,\\mathrm{cm}$, (나) $4\\,\\mathrm{cm}$, (다) $14\\,\\mathrm{cm}$",
+  );
+  expect(cuts.solve(cuts.cases[0].content.replace("$12\\,", "$10\\,"))).toBe(
+    "오른쪽 위 $5\\,\\mathrm{cm}$ 또는 왼쪽 아래 $4\\,\\mathrm{cm}$",
+  );
+  expect(
+    pieces.solve(pieces.cases[0].content.replace("$5$조각", "$6$조각")),
+  ).toBe(
+    "처음 $\\frac{1}{7}$, 나중 $\\frac{1}{6}$ 또는 처음 $\\frac{1}{8}$, 나중 $\\frac{1}{7}$",
+  );
 });
