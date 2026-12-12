@@ -159,6 +159,10 @@ export function getExamStudyCatalog(
       .map((f) => ({
         id: f.id,
         ...(f.practiceGroup && { practiceGroup: f.practiceGroup }),
+        ...(f.practiceGroup === "reasoning" &&
+          f.paramDomain.kind === "finite" && {
+            caseCount: f.paramDomain.size,
+          }),
         version: f.version,
         title: f.title,
         course: f.course,

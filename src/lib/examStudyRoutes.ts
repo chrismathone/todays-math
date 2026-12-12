@@ -14,6 +14,8 @@ import { routeAccessFor } from "@/lib/routeAccess";
 import { readStrictJson } from "@/lib/textbook/strictJson";
 import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
 import { generateExamStudy, getExamStudyCatalog } from "@/lib/examStudy";
+import { attachStudyConcepts } from "@/lib/examStudy/textbookConcepts";
+import { getConceptBlankCoreGradeBank } from "@/lib/concept-blank/bank/runtime";
 
 const headers = {
   "Cache-Control": "private, no-store",
@@ -136,8 +138,16 @@ export async function examStudyCatalog(request: Request) {
     course === null ? null : examStudyCourseSchema.safeParse(course);
   if (parsed && !parsed.success)
     return error("지원하지 않는 학년·과목입니다.", 400);
+  const catalog = getExamStudyCatalog(
+    parsed?.success ? parsed.data : undefined,
+  );
   return Response.json(
-    { data: getExamStudyCatalog(parsed?.success ? parsed.data : undefined) },
+    {
+      data: attachStudyConcepts(
+        catalog,
+        (grade) => getConceptBlankCoreGradeBank(grade).concepts,
+      ),
+    },
     { headers },
   );
 }

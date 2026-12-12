@@ -35,7 +35,11 @@ import {
   generateExamStudy,
   getExamStudyCatalog,
 } from "@/lib/examStudy";
-import { createExamStudy, resolveExamStudy } from "@/lib/examStudyRoutes";
+import {
+  createExamStudy,
+  resolveExamStudy,
+  examStudyCatalog,
+} from "@/lib/examStudyRoutes";
 
 beforeEach(() => {
   // Keep the real same-origin guard independent of the runner's deployment URL.
@@ -68,6 +72,39 @@ describe("integrated registered exam-study generation", () => {
     expect(
       catalog.families.filter((f) => f.source === "authored").length,
     ).toBeGreaterThanOrEqual(22);
+  });
+
+  it("returns only textbook concept labels and variant counts on the actual grade-5 practice route", async () => {
+    const response = await examStudyCatalog(
+      new Request(
+        "http://localhost/api/exam/practice?course=" +
+          encodeURIComponent("초5"),
+      ),
+    );
+    expect(response.status).toBe(200);
+    const { data } = (await response.json()) as {
+      data: ReturnType<typeof getExamStudyCatalog>;
+    };
+    expect(data.coreConceptCounts).toEqual({ 초5: 197 });
+    expect(data.families.every((f) => f.course === "초5")).toBe(true);
+    const strategies = data.families.filter(
+      (f) => f.practiceGroup === "reasoning",
+    );
+    expect(
+      strategies.every(
+        (f) => f.caseCount && f.caseCount >= 12 && f.concepts?.length,
+      ),
+    ).toBe(true);
+    const flash = strategies.find(
+      (f) => f.id === "reasoning-g5-flash-intervals",
+    );
+    expect(flash?.concepts?.map((c) => c.id)).toEqual([
+      "e5-1-2-5-c2",
+      "e5-1-2-5-c3",
+    ]);
+    expect(JSON.stringify(strategies)).not.toMatch(
+      /"(answer|solution|parameters|cases)"\s*:/,
+    );
   });
 
   it.each(EXAM_STUDY_PROFILES)(

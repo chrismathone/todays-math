@@ -77,6 +77,15 @@ describe("exam study generation, review and common output", () => {
       ...studyCatalog.families[0],
       id: `written-${i}`,
       practiceGroup: "reasoning",
+      concepts: [
+        {
+          id: "term-" + i,
+          term: i === 0 ? "공약수" : "공배수",
+          section: "약수와 배수",
+          chapter: "자연수",
+        },
+      ],
+      caseCount: 12,
       title: `추론 유형 ${i + 1}`,
       difficulties: [level],
       formats: ["서술형"],
@@ -123,6 +132,15 @@ describe("exam study generation, review and common output", () => {
       familyIds: ["written-0", "written-1"],
     });
     const firstTurn = lastRecipe().seed;
+    await user.selectOptions(screen.getByLabelText("교재 개념"), "term-0");
+    expect(screen.getByText("1유형 선택 · 서술형 1문항")).toBeVisible();
+    expect(screen.queryByRole("checkbox", { name: /추론 유형 2/ })).toBeNull();
+    await user.selectOptions(screen.getByLabelText("난이도"), "심화상");
+    expect(
+      screen.getByText(/선택한 개념에 이 난도의 풀이 유형이 아직 없습니다/),
+    ).toBeVisible();
+    expect(create).toBeDisabled();
+    await user.selectOptions(screen.getByLabelText("교재 개념"), "term-1");
     await user.selectOptions(screen.getByLabelText("난이도"), "심화상");
     await user.click(screen.getByRole("checkbox", { name: /추론 유형 2/ }));
     expect(create).toBeDisabled();

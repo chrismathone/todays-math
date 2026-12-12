@@ -270,6 +270,14 @@ export interface ExamStudyGeneration {
 export interface ExamStudyFamilySummary {
   id: string;
   practiceGroup?: ExamStudyFamily["practiceGroup"];
+  /** Display only. Generation uses registered strategy IDs and their exact versions. */
+  concepts?: readonly {
+    id: string;
+    term: string;
+    section: string;
+    chapter: string;
+  }[];
+  caseCount?: number;
   version: string;
   title: string;
   course: ExamStudyCourse;
@@ -285,6 +293,7 @@ export interface ExamStudyFamilySummary {
 }
 export interface ExamStudyCatalog {
   engineVersion: string;
+  coreConceptCounts?: Partial<Record<ExamStudyCourse, number>>;
   manifestVersion: string;
   courses: readonly ExamStudyCourse[];
   families: ExamStudyFamilySummary[];

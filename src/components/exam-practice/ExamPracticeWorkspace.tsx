@@ -53,6 +53,7 @@ type Conditions = {
   course: ExamStudyCourse;
   mode: "profile" | "general" | "reasoning";
   reasoningLevel: "" | "심화중" | "심화상";
+  reasoningConcept: string;
   omittedReasoning: string[];
   profileId: string;
   schoolName: string;
@@ -77,6 +78,7 @@ export function ExamPracticeWorkspace({
     course: "중1",
     mode: "profile",
     reasoningLevel: "",
+    reasoningConcept: "",
     omittedReasoning: [],
     profileId: "",
     schoolName: "",
@@ -152,11 +154,26 @@ export function ExamPracticeWorkspace({
   const families =
     catalog?.families.filter((item) => item.course === conditions.course) ?? [];
   const reasoning = conditions.mode === "reasoning";
-  const reasoningRows = families.filter(
+  const gradeRows = families.filter(
+    (item) => item.practiceGroup === "reasoning",
+  );
+  const concepts = [
+    ...new Map(
+      gradeRows.flatMap((item) =>
+        (item.concepts ?? []).map((c) => [c.id, c] as const),
+      ),
+    ).values(),
+  ].sort((a, b) => a.id.localeCompare(b.id, "ko", { numeric: true }));
+  const gradeSize = catalog?.coreConceptCounts?.[conditions.course];
+  const levelRows = gradeRows.filter(
     (item) =>
-      item.practiceGroup === "reasoning" &&
-      (!conditions.reasoningLevel ||
-        item.difficulties.includes(conditions.reasoningLevel)),
+      !conditions.reasoningLevel ||
+      item.difficulties.includes(conditions.reasoningLevel),
+  );
+  const reasoningRows = levelRows.filter(
+    (item) =>
+      !conditions.reasoningConcept ||
+      item.concepts?.some((c) => c.id === conditions.reasoningConcept),
   );
   const reasoningIds = reasoningRows
     .filter((item) => !conditions.omittedReasoning.includes(item.id))
@@ -207,6 +224,7 @@ export function ExamPracticeWorkspace({
       familyIds: [],
       requirementIds: null,
       omittedReasoning: [],
+      reasoningConcept: "",
     });
     setCatalogState({ course, status: "loading" });
     setSection("");
@@ -690,6 +708,48 @@ export function ExamPracticeWorkspace({
           )}
           {reasoning && catalog && (
             <>
+              {concepts.length > 0 && (
+                <label className={s.field}>
+                  <span>교재 개념</span>
+                  <select
+                    aria-label="교재 개념"
+                    value={conditions.reasoningConcept}
+                    onChange={(event) =>
+                      change({
+                        reasoningConcept: event.target.value,
+                        omittedReasoning: [],
+                      })
+                    }
+                  >
+                    <option value="">등록된 개념 전체</option>
+                    {[...new Set(concepts.map((c) => c.section))].map(
+                      (section) => (
+                        <optgroup label={section} key={section}>
+                          {concepts
+                            .filter((c) => c.section === section)
+                            .map((c) => (
+                              <option value={c.id} key={c.id}>
+                                {c.term.replaceAll("$", "")} ·{" "}
+                                {
+                                  levelRows.filter((item) =>
+                                    item.concepts?.some((x) => x.id === c.id),
+                                  ).length
+                                }
+                                유형
+                              </option>
+                            ))}
+                        </optgroup>
+                      ),
+                    )}
+                  </select>
+                  {gradeSize && (
+                    <small>
+                      교재 기본 개념 {gradeSize}개 중 {concepts.length}개에 심화
+                      서술형이 있습니다.
+                    </small>
+                  )}
+                </label>
+              )}
               <label className={s.field}>
                 <span>난이도</span>
                 <select
@@ -734,6 +794,8 @@ export function ExamPracticeWorkspace({
                             <small>
                               {family.difficulties.join(" · ")} ·{" "}
                               {family.unitSections.join(" · ")}
+                              {family.caseCount !== undefined &&
+                                ` · 변형 포함 ${family.caseCount}문항`}
                             </small>
                           </span>
                         </label>
@@ -748,8 +810,9 @@ export function ExamPracticeWorkspace({
                 </>
               ) : (
                 <p className={s.notice} role="status">
-                  이 조건에 등록된 심화 서술형이 없습니다. 초3~중3에서 학년과
-                  난이도를 선택해 주세요.
+                  {conditions.reasoningConcept
+                    ? "선택한 개념에 이 난도의 풀이 유형이 아직 없습니다. 다른 개념이나 난도를 선택해 주세요."
+                    : "이 조건에 등록된 심화 서술형이 없습니다. 초3~중3에서 학년과 난이도를 선택해 주세요."}
                 </p>
               )}
             </>
