@@ -211,7 +211,7 @@ function make([large, small, rows, more]: Given): ReasoningCase {
   return {
     parameters: { large, small, rows, more },
     branch: `한 줄의 수를 ${more ? "늘려" : "줄여"} 같은 두 날 찾기`,
-    content: `날마다 딴 딸기의 수를 나타낸 그림그래프에서 큰 그림 ${bigMark} 한 개는 ${large}개, 작은 그림 ${smallMark} 한 개는 ${small}개입니다. 월요일은 ${line(rows[0])}, 화요일은 ${line(rows[1])}, 수요일은 ${line(rows[2])}입니다. 하루치 그림 중 딱 한 개를 다른 크기로 잘못 그렸습니다. 실제 합계는 그래프에서 읽은 합계보다 ${higher}고, 실제로는 딱 이틀만 같은 수를 땄습니다. 어느 날의 그림을 어떻게 고쳐야 하는지와 세 날의 실제 수를 월요일부터 차례로 구하고, 그 이유를 써 보세요.`,
+    content: `날마다 딴 딸기의 수를 나타낸 그림그래프에서 큰 그림 ${bigMark} 한 개는 ${large}개, 작은 그림 ${smallMark} 한 개는 ${small}개입니다. 월요일은 ${line(rows[0])}, 화요일은 ${line(rows[1])}, 수요일은 ${line(rows[2])}입니다. 세 줄을 통틀어 그림 한 개만 다른 크기로 잘못 그렸습니다. 실제 합계는 그래프에서 읽은 합계보다 ${higher}고, 실제로는 딱 이틀만 같은 수를 땄습니다. 어느 날의 그림을 어떻게 고쳐야 하는지와 날마다 실제로 딴 딸기의 수를 월요일부터 차례로 구하고, 그 이유를 써 보세요.`,
     answer,
     steps: [
       `큰 그림과 작은 그림이 나타내는 수가 다르므로 먼저 각 줄을 따로 읽는다. 한 개만 잘못 그렸으므로 고친 뒤에도 다른 두 줄의 수는 그대로이다.`,
@@ -219,7 +219,7 @@ function make([large, small, rows, more]: Given): ReasoningCase {
         (r, i) => `${days[i]} 줄에서 ${rowSum(r, large, small)}개이다.`,
       ),
       `그래프의 합계는 $${daily.join("+")}=${printed}$개이다. 실제 합계가 더 ${higher}으므로 ${more ? "작은 그림을 큰 그림으로" : "큰 그림을 작은 그림으로"} 고쳐야 한다. 반대로 고치면 합계가 더 ${more ? "적어진다" : "많아진다"}.`,
-      `그림 한 개를 고치면 그날의 수는 ${minus(large, small)}개 ${more ? "늘어난다" : "줄어든다"}. 세 날에 모두 고칠 수 있는 ${more ? "작은" : "큰"} 그림이 있으므로 하루씩 고쳐 이틀의 수가 같아지는지 확인한다.`,
+      `그림 한 개를 고치면 그날의 수는 ${minus(large, small)}개 ${more ? "늘어난다" : "줄어든다"}. 세 줄에 모두 고칠 수 있는 ${more ? "작은" : "큰"} 그림이 있으므로 하루씩 고쳐 이틀의 수가 같아지는지 확인한다.`,
       ...trials.map((t) => t.step),
       `${target}의 큰 그림은 ${more ? plus(b, 1) : minus(b, 1)}개, 작은 그림은 ${more ? minus(s, 1) : plus(s, 1)}개가 된다. ${rowSum([newBig, newSmall], large, small)}개로 ${days[winner.other]}과 같다.`,
       `고친 합계도 $${actual.join("+")}=${printed + change}$개로, 그래프의 합계보다 ${more ? minus(printed + change, printed) : minus(printed, printed + change)}개 ${higher}다. 따라서 ${answer}이다.`,
@@ -259,7 +259,7 @@ export const harvest = bridge({
       content,
       figure,
       new RegExp(
-        String.raw`^날마다 딴 딸기의 수를 나타낸 그림그래프에서 큰 그림 \$\\blacksquare\$ 한 개는 \$([1-9]\d?)\$개, 작은 그림 \$\\bullet\$ 한 개는 \$([1-9]\d?)\$개입니다\. 월요일은 ${row}, 화요일은 ${row}, 수요일은 ${row}입니다\. 하루치 그림 중 딱 한 개를 다른 크기로 잘못 그렸습니다\. 실제 합계는 그래프에서 읽은 합계보다 (많|적)고, 실제로는 딱 이틀만 같은 수를 땄습니다\. 어느 날의 그림을 어떻게 고쳐야 하는지와 세 날의 실제 수를 월요일부터 차례로 구하고, 그 이유를 써 보세요\.$`,
+        String.raw`^날마다 딴 딸기의 수를 나타낸 그림그래프에서 큰 그림 \$\\blacksquare\$ 한 개는 \$([1-9]\d?)\$개, 작은 그림 \$\\bullet\$ 한 개는 \$([1-9]\d?)\$개입니다\. 월요일은 ${row}, 화요일은 ${row}, 수요일은 ${row}입니다\. 세 줄을 통틀어 그림 한 개만 다른 크기로 잘못 그렸습니다\. 실제 합계는 그래프에서 읽은 합계보다 (많|적)고, 실제로는 딱 이틀만 같은 수를 땄습니다\. 어느 날의 그림을 어떻게 고쳐야 하는지와 날마다 실제로 딴 딸기의 수를 월요일부터 차례로 구하고, 그 이유를 써 보세요\.$`,
       ),
     );
     const chart = [a, b, c].map((s) => pictureValues(s, +big, +small));

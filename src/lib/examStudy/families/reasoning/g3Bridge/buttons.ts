@@ -61,7 +61,7 @@ function make([small, large, presses, line, limit]: Given): ReasoningCase {
   return {
     parameters: { small, large, presses, line, limit },
     branch: `표시선과 ${equalLine ? "일치" : "엇갈림"} 통은 ${equalCap ? "가득 참" : "빈자리 남음"}`,
-    content: `급수기에서 작은 단추를 누르면 ${amount(small)}, 큰 단추를 누르면 ${amount(large)}의 물이 나옵니다. 빈 통에 두 단추를 합해 ${presses}번 눌러 물을 받습니다. 통의 들이는 ${amount(limit)}이고 ${amount(line)}인 곳에 표시선이 있습니다. 물이 표시선을 꼭 넘어야 하고 통에서 넘치면 안 됩니다. 가능한 큰 단추의 횟수와 그때의 물의 양을 짝지어 모두 구하고, 그 이유를 써 보세요.`,
+    content: `급수기에서 작은 단추를 누르면 ${amount(small)}, 큰 단추를 누르면 ${amount(large)}의 물이 나옵니다. 두 단추 중 하나씩 골라 모두 ${presses}번 눌러 빈 통에 물을 받습니다. 통의 들이는 ${amount(limit)}이고 ${amount(line)}인 곳에 표시선이 있습니다. 물이 표시선을 꼭 넘어야 하고 통에서 넘치면 안 됩니다. 큰 단추를 누를 수 있는 횟수와 그때의 물의 양을 짝지어 모두 구하고, 그 이유를 써 보세요.`,
     answer,
     steps: [
       `누르는 횟수가 ${presses}번으로 정해져 있으므로 작은 단추 한 번을 큰 단추 한 번으로 바꾸어 가면 된다. 어느 단추를 먼저 눌러도 물은 계속 늘기만 하므로 마지막 양이 통의 들이를 넘지 않으면 중간에도 넘치지 않는다.`,
@@ -112,7 +112,7 @@ export const buttons = bridge({
       content,
       figure,
       new RegExp(
-        String.raw`^급수기에서 작은 단추를 누르면 ${qty}, 큰 단추를 누르면 ${qty}의 물이 나옵니다\. 빈 통에 두 단추를 합해 \$([1-9]\d?)\$번 눌러 물을 받습니다\. 통의 들이는 ${qty}이고 ${qty}인 곳에 표시선이 있습니다\. 물이 표시선을 꼭 넘어야 하고 통에서 넘치면 안 됩니다\. 가능한 큰 단추의 횟수와 그때의 물의 양을 짝지어 모두 구하고, 그 이유를 써 보세요\.$`,
+        String.raw`^급수기에서 작은 단추를 누르면 ${qty}, 큰 단추를 누르면 ${qty}의 물이 나옵니다\. 두 단추 중 하나씩 골라 모두 \$([1-9]\d?)\$번 눌러 빈 통에 물을 받습니다\. 통의 들이는 ${qty}이고 ${qty}인 곳에 표시선이 있습니다\. 물이 표시선을 꼭 넘어야 하고 통에서 넘치면 안 됩니다\. 큰 단추를 누를 수 있는 횟수와 그때의 물의 양을 짝지어 모두 구하고, 그 이유를 써 보세요\.$`,
       ),
     );
     const [a, b, tank, line] = [little, big, cap, mark].map(litres.parse);

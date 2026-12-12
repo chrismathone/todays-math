@@ -67,7 +67,7 @@ function make([capacityA, capacityB, water, difference]: Given): ReasoningCase {
       `두 통의 들이를 더한다. ${litres.add(capacityA, capacityB)}`,
       `여기에서 지금 물의 양 ${amount(water)}를 뺀다. ${litres.subtract(full, water)}`,
       litres.convert([capacityA, capacityB, water, space, difference]),
-      `더 넣을 양이 많은 쪽에서 차이만큼 빼면 두 통에 더 넣을 양이 같아진다. 합에서 빼면 ${minus(space, difference)}이고, ${plus(little, little)}이므로 작은 쪽은 ${little}, 큰 쪽은 ${plus(little, difference)}이다.`,
+      `더 넣을 양이 많은 쪽에서 차이만큼 빼면 두 통에 더 넣을 양이 같아진다. 합에서 차를 빼면 ${minus(space, difference)}로 작은 쪽을 두 번 더한 양이다. ${plus(little, little)}이다. ${little}보다 작은 수를 두 번 더하면 모자라고 큰 수를 두 번 더하면 넘친다. 따라서 작은 쪽은 ${little}, 큰 쪽은 ${plus(little, difference)}이다.`,
       `두 양은 합이 ${plus(little, much)}, 차가 ${minus(much, little)}로 맞는다. 큰 쪽을 가 통과 나 통에 한 번씩 놓으면 두 경우를 빠짐없이 살필 수 있다.`,
       ...trials.map((t) => t.step),
       `따라서 지금 물의 양으로 가능한 짝은 ${answer}이다.`,

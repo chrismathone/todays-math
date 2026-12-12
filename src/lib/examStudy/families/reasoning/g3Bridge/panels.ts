@@ -76,7 +76,7 @@ function make([parts, blue, first, second, more]: Given): ReasoningCase {
       );
     }
     return [
-      `${target} 판이 ${x}칸이면 다른 두 판은 합해서 ${minus(total, x)}칸이다. ${paired} 판은 ${middle ? "다른 색도 남겨야" : "마지막 판보다 적어야"} 하므로 많아야 ${minus(middle ? parts : x, 1)}칸이다. 따라서 ${small} 판은 적어도 ${minus(sum, biggest)}칸이다.`,
+      `${target} 판이 ${x}칸이면 다른 두 판은 합해서 ${minus(total, x)}칸이다. ${paired} 판은 ${middle ? "다른 색도 남겨야" : `${large} 판보다 적어야`} 하므로 많아야 ${minus(middle ? parts : x, 1)}칸이다. 따라서 ${small} 판은 적어도 ${minus(sum, biggest)}칸이다.`,
       tests.join(" "),
     ];
   });
@@ -92,9 +92,11 @@ function make([parts, blue, first, second, more]: Given): ReasoningCase {
     return `${convert}파란 칸 수가 ${triple(row)}이면 $${row.join("<")}$이고 $${row.join("+")}=${blue}$이다. ${second} 판의 흰 칸은 ${minus(parts, coloured)}칸이므로 $${row[first === "가" ? 0 : 1]}${more ? ">" : "<"}${parts - coloured}$도 맞는다.`;
   });
   return {
-    parameters: { parts, blue, first, second, more },
+    // The outside-board comparisons also print the extra two-colour
+    // condition. It changes the answer even with all numbers unchanged.
+    parameters: { parts, blue, first, second, more, requireBoth: middle },
     branch: `${colour} 칸으로 ${middle ? "가운데" : "가장 큰"} 분자 좁히기`,
-    content: `크기가 같은 가, 나, 다 판을 각각 똑같이 ${parts}칸으로 나누고 칸마다 파란색이나 흰색을 칠했습니다. ${middle ? "각 판에 두 색이 모두 있습니다. " : ""}파란 칸은 세 판에 모두 ${blue}칸입니다. 파란 부분의 분수는 가, 나, 다 판 순서로 점점 커집니다. ${first} 판의 파란 부분은 ${second} 판의 흰 부분보다 ${more ? "큽니다" : "작습니다"}. 전체 칸 수를 분모로 하여 파란 부분을 나타낼 때, 세 분자를 가, 나, 다 판 순서로 묶어 모두 구하고, 다른 답이 없는 이유를 써 보세요.`,
+    content: `크기가 같은 가, 나, 다 판을 각각 똑같이 ${parts}칸으로 나누고 칸마다 파란색이나 흰색을 칠했습니다. ${middle ? "각 판에 두 색이 모두 있습니다. " : ""}세 판의 파란 칸은 모두 ${blue}칸입니다. 파란 부분의 분수는 가, 나, 다 판 순서로 점점 커집니다. ${first} 판의 파란 부분은 ${second} 판의 흰 부분보다 ${more ? "큽니다" : "작습니다"}. 한 판의 전체 칸 수를 분모로 하여 파란 부분을 나타낼 때, 세 분자를 가, 나, 다 판 순서로 묶어 모두 구하고, 다른 답이 없는 이유를 써 보세요.`,
     answer,
 
     steps: [
@@ -150,7 +152,7 @@ export const panels = bridge({
     const [n, both, count, a, b, comparison] = read(
       content,
       figure,
-      /^크기가 같은 가, 나, 다 판을 각각 똑같이 \$([1-9]\d?)\$칸으로 나누고 칸마다 파란색이나 흰색을 칠했습니다\. (각 판에 두 색이 모두 있습니다\. )?파란 칸은 세 판에 모두 \$([1-9]\d?)\$칸입니다\. 파란 부분의 분수는 가, 나, 다 판 순서로 점점 커집니다\. ([가나]) 판의 파란 부분은 ([나다]) 판의 흰 부분보다 (큽니다|작습니다)\. 전체 칸 수를 분모로 하여 파란 부분을 나타낼 때, 세 분자를 가, 나, 다 판 순서로 묶어 모두 구하고, 다른 답이 없는 이유를 써 보세요\.$/,
+      /^크기가 같은 가, 나, 다 판을 각각 똑같이 \$([1-9]\d?)\$칸으로 나누고 칸마다 파란색이나 흰색을 칠했습니다\. (각 판에 두 색이 모두 있습니다\. )?세 판의 파란 칸은 모두 \$([1-9]\d?)\$칸입니다\. 파란 부분의 분수는 가, 나, 다 판 순서로 점점 커집니다\. ([가나]) 판의 파란 부분은 ([나다]) 판의 흰 부분보다 (큽니다|작습니다)\. 한 판의 전체 칸 수를 분모로 하여 파란 부분을 나타낼 때, 세 분자를 가, 나, 다 판 순서로 묶어 모두 구하고, 다른 답이 없는 이유를 써 보세요\.$/,
     );
     if (a === b) throw new Error("두 판의 조건을 확인하세요.");
     // Search blue populations directly. No white-total conversion or

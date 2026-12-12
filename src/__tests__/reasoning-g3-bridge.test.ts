@@ -14,14 +14,9 @@ import {
   g3BridgeFamilies as families,
   g3BridgeAnchors as anchors,
 } from "@/lib/examStudy/families/reasoning/g3Bridge";
-import {
-  g3DepthFamilies,
-  g3DepthAnchors,
-} from "@/lib/examStudy/families/reasoning/g3Depth";
-import {
-  g3MediumFamilies,
-  g3MediumAnchors,
-} from "@/lib/examStudy/families/reasoning/g3Medium";
+import { g3DepthFamilies } from "@/lib/examStudy/families/reasoning/g3Depth";
+import { g3MediumFamilies } from "@/lib/examStudy/families/reasoning/g3Medium";
+import { conceptsOfStrategy } from "@/lib/examStudy/families/reasoning/concepts";
 import { lowerFamilies } from "@/lib/examStudy/families/reasoning/lower";
 import type { ReasoningFamily } from "@/lib/examStudy/families/reasoning/types";
 
@@ -30,12 +25,6 @@ const existing = [
   ...g3MediumFamilies,
   ...lowerFamilies.filter((f) => f.grade === "초3"),
 ];
-const currentAnchors: Record<string, readonly string[]> = {
-  ...g3DepthAnchors,
-  ...g3MediumAnchors,
-  "reasoning-g3-overlapping-recordings": ["e3-1-5-6-c3", "e3-1-5-6-c1"],
-  "reasoning-g3-balance-exchange": ["e3-2-5-6-c1"],
-};
 const terms: Record<string, string> = {
   "e3-1-6-4-c1": "같은 분모의 뜻",
   "e3-1-6-4-c2": "분모가 같은 분수 비교",
@@ -105,7 +94,7 @@ it("uses real textbook core concepts in the opposite difficulty and only the exa
         (g) =>
           g.section === f.section &&
           g.difficulty !== f.difficulty &&
-          ids.some((id) => currentAnchors[g.id]?.includes(id)),
+          ids.some((id) => conceptsOfStrategy(g.id).includes(id)),
       ),
     ).toBe(true);
     for (const id of ids) {
@@ -245,8 +234,15 @@ for (const f of families)
               content.slice(match.index + match[0].length),
           );
         }
-        for (const sentence of content.split(/(?<=\.) /))
-          bad.push(content.replace(sentence, "").trim());
+        const sentences = content.slice(0, -1).split(". ");
+        for (const [i, sentence] of sentences.entries()) {
+          const omitted = sentences.filter((_, j) => i !== j).join(". ") + ".";
+          // The two-colour requirement is optional in the printed grammar,
+          // but omitting it on a page where it applies admits new answers.
+          if (sentence === "각 판에 두 색이 모두 있습니다")
+            expect(f.solve(omitted)).not.toBe(f.solve(content));
+          else bad.push(omitted);
+        }
         for (const damaged of bad)
           expect(() => f.solve(damaged), damaged).toThrow();
       }
@@ -259,6 +255,29 @@ for (const f of families)
         const draft = adapter.generate(0, i);
         expect(adapter.verify(draft).errors).toEqual([]);
         expect(adapter.verify(draft).valid).toBe(true);
+        const task = f.cases.find((q) => q.content === draft.content)!;
+        const rubric = structuredClone(draft.rubric);
+        if (rubric?.revision !== 2)
+          throw new Error("Missing written solution rubric");
+        expect(rubric.totalPoints).toBe(2 * task.methods.length + 1);
+        expect(rubric.criteria.at(-1)).toMatchObject({
+          role: "answer",
+          points: 1,
+          expected: task.answer,
+        });
+        for (const [j, m] of task.methods.entries()) {
+          expect(rubric.criteria[j]).toMatchObject({
+            role: "method",
+            points: 2,
+            alternatives: [m.alternative],
+            errors: [m.error],
+            scoring: {
+              full: m.full,
+              partial: [{ points: 1, condition: m.partial }],
+            },
+          });
+        }
+        rubric.criteria[0].scoring.partial[0].condition = task.methods[0].error;
         seen.add(draft.content);
         for (const change of [
           { answer: draft.answer + " 또는 없음" },
@@ -270,6 +289,7 @@ for (const f of families)
           { solution: draft.solution.slice(1) },
           { difficultyBasis: ["바뀐 근거"] },
           { rubric: undefined },
+          { rubric },
           {
             difficulty:
               f.difficulty === "심화상"
@@ -278,7 +298,7 @@ for (const f of families)
           },
         ])
           expect(adapter.verify({ ...draft, ...change }).valid).toBe(false);
-        return f.cases.find((q) => q.content === draft.content)!;
+        return task;
       });
       expect(seen).toEqual(new Set(f.cases.map((q) => q.content)));
       for (const [i, t] of sequence.entries()) {
@@ -316,6 +336,7 @@ it.each(stars.cases)(
     expect(parts).toBe(n);
     expect(q.answer).toBe(starOptions(n, fixed, between));
     expect(starOptions(n, 0, between)).not.toBe(q.answer);
+    expect(starOptions(n, 0, between)).not.toContain(frac(fixed, n));
     expect(starOptions(n, fixed, 0)).not.toBe(q.answer);
     expect(starOptions(n, fixed, between - 1)).not.toBe(q.answer);
     const extended = n + between + 1;
@@ -353,7 +374,14 @@ it.each(panels.cases)(
     )!;
     const more = q.content.includes("큽니다.");
     const both = q.content.includes("각 판에 두 색이 모두");
-    expect(q.parameters).toEqual({ parts, blue, first, second, more });
+    expect(q.parameters).toEqual({
+      parts,
+      blue,
+      first,
+      second,
+      more,
+      requireBoth: both,
+    });
     const answers: string[] = [];
     const missing = new Set<number>();
     for (let a = 0; a <= parts; a++)
@@ -375,6 +403,30 @@ it.each(panels.cases)(
     expect(missing.size).toBe(both ? 5 : 4);
     expect(answers.length).toBeGreaterThanOrEqual(3);
     expect(q.answer).toEqual(answers.join(", "));
+    // A different denominator with the very same number of blue cells
+    // changes the comparison with the other panel's white part.
+    const sizes = [parts - 1, parts + 1];
+    expect(
+      sizes.some((n) => {
+        const next: string[] = [];
+        const min = Number(both);
+        for (let a = min; a < n; a++)
+          for (let b = a + 1; b < n; b++) {
+            const c = blue - a - b;
+            if (c <= b || c > n - min) continue;
+            const coloured = first === "가" ? a : b;
+            const white = n - (second === "나" ? b : c);
+            if (more ? coloured > white : coloured < white)
+              next.push(tuple([a, b, c]));
+          }
+        const result = next.join(", ");
+        if (!result || result === q.answer) return false;
+        expect(
+          panels.solve(q.content.replace(`$${parts}$칸`, `$${n}$칸`)),
+        ).toBe(result);
+        return true;
+      }),
+    ).toBe(true);
     for (const triple of answers)
       expect(q.steps.slice(0, -1).join(" ")).toContain(triple);
     if (both) {
@@ -467,6 +519,21 @@ it.each(rods.cases)(
 );
 
 const board = author("square-board");
+it("does not reuse a grid by rotating it or looking from the opposite corner", () => {
+  distinct(
+    board.cases.map(({ content }) => {
+      const [w, h, l, t, r, b] = numbers(content);
+      return [
+        [w, h, l, t, r, b],
+        [h, w, t, l, b, r],
+        [w, h, r, b, l, t],
+        [h, w, b, r, t, l],
+      ]
+        .map((x) => x.join())
+        .sort()[0];
+    }),
+  );
+});
 function boardResult([w, h, l, t, r, b]: number[]) {
   const holes = [
     [l, t],
