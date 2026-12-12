@@ -1,4 +1,8 @@
 import { readFileSync } from "node:fs";
+import { window } from "@/lib/examStudy/families/reasoning/g5Reach/window";
+import { diagonals } from "@/lib/examStudy/families/reasoning/g5Reach/diagonals";
+import { lockers } from "@/lib/examStudy/families/reasoning/g5Reach/lockers";
+import { switches } from "@/lib/examStudy/families/reasoning/g5Reach/switches";
 import { describe, expect, it } from "vitest";
 import { bareNumbers, josaFaults } from "@/lib/elementary/rules";
 import { scalar, sub } from "@/lib/examStudy/reinforcementMath";
@@ -24,7 +28,7 @@ const powerSet = (values: number[]) =>
     (sets, value) => [...sets, ...sets.map((set) => [...set, value])],
     [[]],
   );
-const lessons = ["e5-2-1-3", "e5-2-6-3"];
+const lessons = ["e5-1-6-5", "e5-1-3-1", "e5-2-1-3", "e5-2-6-3"];
 
 it("두 교재의 같은 차시에 실린 개념을 두 난도에서 실제로 공유한다", () => {
   const bank = JSON.parse(readFileSync("data/concept-blank/e5.json", "utf8"))
@@ -135,7 +139,15 @@ for (const f of g5ReachFamilies)
         }
         expect(() => f.solve(q.content, { version: 1 })).toThrow();
       }
-      expect(comparisons).toBeGreaterThanOrEqual(f.cases.length * 3);
+      if (f === switches)
+        expect(
+          f.cases.every(
+            (q) =>
+              q.steps.filter((line) => line.startsWith("결과를 ")).length ===
+              tuples(q.answer).length,
+          ),
+        ).toBe(true);
+      else expect(comparisons).toBeGreaterThanOrEqual(f.cases.length * 3);
     });
 
     it("조건과 지면이 모두 다르고 한 주기 내내 연속 정답이나 연속 갈래가 없다", () => {
@@ -412,6 +424,327 @@ it.each(draw.cases)(
     ).not.toBe(q.answer);
     expect(() =>
       draw.solve(q.content.replace("한 장씩 뽑아", "두 장씩 뽑아")),
+    ).toThrow();
+  },
+);
+
+it.each(lockers.cases)(
+  "줄 처음과 끝에서 방향을 돌리며 각 관찰을 따로 확인한다 %#",
+  (q) => {
+    const [, first, left, second, right, target] = ints(q.content);
+    expect(q.parameters).toEqual({ first, left, second, right, target });
+    const solutions: number[][] = [];
+    const dropped = new Set<number>();
+    let firstChoices = 0;
+    for (const width of span(1, second + right)) {
+      const one = span(1, width);
+      const two = one.concat([...one].reverse());
+      const cell = (n: number) => two[(n - 1) % two.length];
+      const a = cell(first) === left,
+        b = width - cell(second) + 1 === right;
+      if (a && width >= right) firstChoices++;
+      if (a && !b) dropped.add(1);
+      if (!a && b) dropped.add(0);
+      if (a && b) {
+        const earlyRow = Math.ceil(first / width);
+        expect(earlyRow % 2 === 1).toBe(q.branch === "before-an-odd-row");
+        expect(cell(second) === right).toBe(false);
+        solutions.push([width, Math.ceil(target / width), cell(target)]);
+      }
+    }
+    expect(firstChoices).toBeGreaterThan(solutions.length);
+    expect(dropped.size).toBe(2);
+    expect(tuples(q.answer)).toEqual(solutions);
+    expect(() =>
+      lockers.solve(q.content.replace("오른쪽부터", "왼쪽부터")),
+    ).toThrow();
+    expect(() =>
+      lockers.solve(q.content.replace("오른쪽에서", "왼쪽에서")),
+    ).toThrow();
+    expect(
+      lockers.solve(q.content.replace(`$${target}$번`, `$${target + 1}$번`)),
+    ).not.toBe(q.answer);
+  },
+);
+
+const displayData = switches.cases.map((q) => {
+  const [, last] = ints(q.content);
+  const twice = tuples(q.content);
+  const once = q.content.includes("한 번 누른 기록") ? twice.shift()! : null;
+  return { q, last, once, twice };
+});
+
+it("숫자 이름과 관찰 순서를 바꾸어도 같은 단추 문제가 되지 않는다", () => {
+  const patterns = new Set<string>();
+  for (const { last, once, twice } of displayData) {
+    const signatures: string[] = [];
+    function rename(labels: number[]) {
+      if (labels.length === last) {
+        const pair = ([a, b]: number[]) => `${labels[a - 1]}:${labels[b - 1]}`;
+        signatures.push(
+          `${last}|${once ? pair(once) : ""}|${twice.map(pair).sort().join()}`,
+        );
+        return;
+      }
+      for (const v of span(1, last))
+        if (!labels.includes(v)) rename([...labels, v]);
+    }
+    rename([]);
+    patterns.add(signatures.sort()[0]);
+  }
+  expect(patterns.size).toBe(displayData.length);
+});
+
+it.each(displayData)(
+  "기록, 자기 수 금지, 같은 결과 금지의 독립 반례와 각 화살표의 실제 경로 %#",
+  ({ q, last, once, twice }) => {
+    expect(q.parameters).toEqual({ last, once, twice });
+    const rulesCount = twice.length + 2 + Number(Boolean(once));
+    const missing = new Set<number>();
+    const accepted: number[][] = [];
+    // Include rows with repeated results and fixed points. Each relaxation
+    // must admit a concrete counterexample that violates just that one rule.
+    for (let digits = 0; digits < last ** last; digits++) {
+      const row = span(1, last).map(
+        (i) => (Math.floor(digits / last ** (last - i)) % last) + 1,
+      );
+      const out = (x: number) => row[x - 1];
+      const constraints = [
+        new Set(row).size === last,
+        row.every((y, i) => y !== i + 1),
+        ...(once ? [out(once[0]) === once[1]] : []),
+        ...twice.map(([a, b]) => out(out(a)) === b),
+      ];
+      const first = constraints.indexOf(false);
+      if (first < 0) accepted.push(row);
+      else if (constraints.lastIndexOf(false) === first) missing.add(first);
+    }
+    expect(missing.size).toBe(rulesCount);
+    expect(tuples(q.answer)).toEqual(accepted);
+    const checks = q.steps.filter((line) => line.startsWith("결과를 "));
+    for (const [i, row] of accepted.entries()) {
+      expect(tuples(checks[i])).toEqual([row]);
+      const chains = Array.from(
+        checks[i].matchAll(/\$(\d(?:\\to\d)+)\$/g),
+        (m) => ints(m[1]),
+      );
+      expect(chains).toEqual([
+        ...(once ? [once] : []),
+        ...twice.map(([x, y]) => [x, row[x - 1], y]),
+      ]);
+      for (const chain of chains) {
+        for (let j = 1; j < chain.length; j++)
+          expect(row[chain[j - 1] - 1]).toBe(chain[j]);
+      }
+    }
+    expect(() =>
+      switches.solve(q.content.replace("서로 다른 수로", "같은 수로")),
+    ).toThrow();
+    expect(() =>
+      switches.solve(q.content.replace("두 번 연이어", "세 번 연이어")),
+    ).toThrow();
+    const shift = (x: number) => (x % last) + 1;
+    const relabelled = q.content.replace(/\$\(\d, \d\)\$/g, (p) =>
+      p.replace(/\d/g, (v) => String(shift(+v))),
+    );
+    const expected = accepted
+      .map((row) => [row.at(-1)!, ...row.slice(0, -1)].map(shift))
+      .sort();
+    expect(tuples(switches.solve(relabelled))).toEqual(expected);
+  },
+);
+
+// Coordinates below are doubled so the four half-diagonals stay integral.
+function polygon(vertices: number[][]) {
+  return (
+    Math.abs(
+      vertices.reduce((s, [x, y], i) => {
+        const [u, v] = vertices[(i + 1) % vertices.length];
+        return s + x * v - u * y;
+      }, 0),
+    ) / 8
+  );
+}
+function diamondArea(x: number, y: number) {
+  expect(Math.min(x, y)).toBeGreaterThan(0);
+  return polygon([
+    [-x, 0],
+    [0, y],
+    [x, 0],
+    [0, -y],
+  ]);
+}
+const lengths = (text: string) => ints(text.replaceAll("^2", ""));
+
+for (const [f, lines] of [
+  [window, ["PQ", "RS"]],
+  [diagonals, ["AC", "BD"]],
+] as const) {
+  it(`${f.id}의 길이와 단위를 원문에서도 정확하게 표기한다`, () => {
+    for (const q of f.cases) {
+      const text = [
+        q.content,
+        q.answer,
+        ...q.steps,
+        ...q.methods.flatMap((m) => Object.values(m)),
+      ].join(" ");
+      expect(
+        text
+          .replace(/\\overline\{\\mathrm\{[A-Z]{2}\}\}/g, "")
+          .replaceAll("\\mathrm{cm}", ""),
+      ).not.toMatch(/[A-Z]|cm/);
+      for (const name of lines) {
+        const line = `\\overline{\\mathrm{${name}}}`;
+        expect(q.content).toContain(line);
+        for (const invalid of [
+          name,
+          `\\mathrm{${name}}`,
+          `\\overline{${name}}`,
+        ])
+          expect(() => f.solve(q.content.replace(line, invalid))).toThrow();
+      }
+      expect(() => f.solve(q.content.replace("\\mathrm{cm}", "cm"))).toThrow();
+      expect(() => f.solve(q.content.replace("^2", ""))).toThrow();
+    }
+  });
+}
+
+it.each(window.cases)(
+  "두 방향의 창을 좌표로 구성하고 네 수와 수직 조건의 독립 반례를 찾는다 %#",
+  (q) => {
+    const [upper, lower, rest, known] = lengths(q.content);
+    expect(q.parameters).toEqual({ upper, lower, known, rest });
+    const base = upper + lower;
+    const fits = tuples(q.answer);
+    const possible: number[][] = [];
+    for (const h of span(1, 4 * rest)) {
+      for (const w of span(1, Math.floor(base / 2))) {
+        if (h !== known && w !== known) continue;
+        const total = polygon([
+          [-upper, h],
+          [upper, h],
+          [lower, -h],
+          [-lower, -h],
+        ]);
+        if (total - diamondArea(w, h) === rest) possible.push([h, w]);
+      }
+    }
+    expect(new Set(fits.map((a) => a.join()))).toEqual(
+      new Set(possible.map((a) => a.join())),
+    );
+    for (const [, width] of fits) expect(width).toBeLessThan(upper);
+    expect(Math.sign(base * known - 2 * rest)).toBe(
+      q.branch === "both-directions" ? 1 : q.branch === "zero-area" ? 0 : -1,
+    );
+    // Keeping the horizontal diagonal fixed gives a different attainable height
+    // after changing just one base or the area of the paper left over.
+    for (const [top, bottom, left, d] of [
+      [upper + 1, lower, rest, known],
+      [upper, lower + 1, rest, known],
+      [upper, lower, rest + 1, known],
+      [upper, lower, rest, known - 1],
+    ]) {
+      const h = (2 * left) / (top + bottom - d);
+      expect(fits).not.toContainEqual([h, d]);
+      expect(Math.min(top, bottom)).toBeGreaterThan(d);
+      expect(
+        polygon([
+          [-top, h],
+          [top, h],
+          [bottom, -h],
+          [-bottom, -h],
+        ]) - diamondArea(d, h),
+      ).toBeCloseTo(left, 10);
+    }
+    // Without perpendicularity the segment between the bases may be tilted.
+    // A 7-24-25 direction and its perpendicular still fit inside the paper.
+    const unit = (2 * rest) / (24 * base - 25 * known);
+    const x = 7 * unit,
+      h = 24 * unit;
+    const u = (24 * known) / 25,
+      v = (7 * known) / 25;
+    expect(x * u - h * v).toBeCloseTo(0, 10);
+    expect(Math.hypot(u, v)).toBeCloseTo(known, 10);
+    expect(Math.max(x, u)).toBeLessThan(upper);
+    expect(v).toBeLessThan(h);
+    expect(
+      polygon([
+        [-upper, h],
+        [upper, h],
+        [lower, -h],
+        [-lower, -h],
+      ]) -
+        polygon([
+          [x, h],
+          [u, -v],
+          [-x, -h],
+          [-u, v],
+        ]),
+    ).toBeCloseTo(rest, 10);
+    expect(
+      fits.some(
+        ([p, r]) => Math.abs(p - Math.hypot(x, h)) < 1e-8 && r === known,
+      ),
+    ).toBe(false);
+    expect(() =>
+      window.solve(q.content.replace("수직이다", "평행하다")),
+    ).toThrow();
+    expect(
+      window.solve(q.content.replace(`$${rest}\\,`, `$${rest + 1}\\,`)),
+    ).not.toBe(q.answer);
+  },
+);
+
+it.each(diagonals.cases)(
+  "각 기록만으로 남는 두 배치, 줄인 길이·넓이 차·합을 각각 바꾼 배치까지 확인한다 %#",
+  (q) => {
+    const [sum, first, firstGap, second, secondGap] = lengths(q.content);
+    const direction = q.content.includes("둘째 그림은 가로") ? "가로" : "세로";
+    const sign = direction === "가로" ? 1 : -1;
+    expect(q.parameters).toEqual({
+      sum,
+      first,
+      firstGap,
+      direction,
+      second,
+      secondGap,
+    });
+    const change = (x: number, y: number, k: number) =>
+      Math.abs(diamondArea(x, y) - diamondArea(x - k, y + k));
+    const all = span(1, sum - 1).map((x) => [x, sum - x]);
+    const a = all.filter(
+      ([x, y]) => x > first && change(x, y, first) === firstGap,
+    );
+    const b = all.filter(
+      ([x, y]) =>
+        x > sign * second &&
+        y + sign * second > 0 &&
+        change(x, y, sign * second) === secondGap,
+    );
+    expect(a).toHaveLength(2);
+    expect(b).toHaveLength(2);
+    const matches = a.filter((row) => b.includes(row));
+    expect(matches).toEqual([lengths(q.answer)]);
+    const [x, y] = matches[0];
+    expect(change(x + 1, y + 1, first)).toBe(firstGap);
+    expect(change(x + 1, y + 1, sign * second)).toBe(secondGap);
+    expect(
+      diagonals.solve(q.content.replace(`$${sum}\\,`, `$${sum + 2}\\,`)),
+    ).toBe(`가로 $${x + 1}\\,\\mathrm{cm}$, 세로 $${y + 1}\\,\\mathrm{cm}$`);
+    const [p, r] = b.find((row) => row[0] !== x)!;
+    const [u, v] = a.find((row) => row[0] !== x)!;
+    expect(change(p, r, first)).not.toBe(firstGap);
+    expect(change(u, v, sign * second)).not.toBe(secondGap);
+    expect(
+      span(1, p - 1).some((k) => k !== first && change(p, r, k) === firstGap),
+    ).toBe(true);
+    expect(
+      span(1, (sign > 0 ? u : v) - 1).some(
+        (k) => k !== second && change(u, v, sign * k) === secondGap,
+      ),
+    ).toBe(true);
+    expect(() =>
+      diagonals.solve(q.content.replace("그만큼 늘려", "그만큼 줄여")),
     ).toThrow();
   },
 );
