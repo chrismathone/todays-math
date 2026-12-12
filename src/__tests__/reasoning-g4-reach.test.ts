@@ -36,6 +36,9 @@ const terms: Record<string, string> = {
   "e4-1-1-2-c2": "빈 자리의 $0$",
   "e4-1-2-5-c1": "삼각형의 세 각의 크기의 합",
   "e4-1-2-5-c2": "삼각형의 나머지 각",
+  "e4-2-2-4-c3": "삼각형의 각 분류",
+  "e4-2-4-1-c2": "수선",
+  "e4-2-4-1-c3": "수선의 성질",
 };
 
 it("두 교재의 실제 개념·차시와 난도 쌍을 대조하고 숫자·조사만 바꾼 발문을 거른다", () => {
@@ -495,4 +498,236 @@ it("목록 밖의 온전한 발문도 새 조건대로 푼다", () => {
   expect(changed("lost-corners", "$55^\\circ$보다", "$50^\\circ$보다")).toEqual(
     [102, 49],
   );
+});
+
+it.each(family("blue-angles").cases)(
+  "가와 나의 빨간 각·분류·연결 및 도 단위를 하나씩 풀면 다른 파란 각이 생긴다 %#",
+  (q) => {
+    const { redA, redB, kindA, kindB, link, amount } = q.parameters as {
+      redA: number;
+      redB: number;
+      kindA: string;
+      kindB: string;
+      link: string;
+      amount: number;
+    };
+    const results: number[] = [];
+    const changed = [false, false, false, false, false, false];
+    function good(red: number, x: number, kind: string) {
+      const last = 180 - red - x;
+      if (last <= 0) return false;
+      const highest = Math.max(red, x, last);
+      return kind === "예각" ? highest < 90 : highest > 90;
+    }
+    for (let x = 0.5; x < 179; x += 0.5)
+      for (let y = 0.5; y < 179; y += 0.5) {
+        const a = good(redA, x, kindA),
+          b = good(redB, y, kindB);
+        const fit =
+          link === "합"
+            ? x + y === amount
+            : link === "같음"
+              ? x === y
+              : link === "차"
+                ? Math.abs(x - y) === amount
+                : link === "가의 각이 큼"
+                  ? x - y === amount
+                  : y - x === amount;
+        const whole = Number.isInteger(x) && Number.isInteger(y);
+        if (a && b && whole && fit) results.push(x, y);
+        if (a && b && fit && !whole) changed[5] = true;
+        if (a && b && !fit && whole) changed[4] = true;
+        if (!whole || !fit || a === b) continue;
+        if (!a && b) {
+          if (!changed[0] && series(1, 89).some((red) => good(red, x, kindA)))
+            changed[0] = true;
+          if (x + redA < 180) changed[2] = true;
+        }
+        if (a && !b) {
+          if (!changed[1] && series(1, 89).some((red) => good(red, y, kindB)))
+            changed[1] = true;
+          if (y + redB < 180) changed[3] = true;
+        }
+      }
+    expect(results).toEqual(numbers(q.answer));
+    expect(changed).toEqual([true, true, true, true, true, true]);
+  },
+);
+
+function orders<T>(values: readonly T[]): T[][] {
+  return values.length
+    ? values.flatMap((v, i) =>
+        orders(values.filter((_, j) => i !== j)).map((row) => [v, ...row]),
+      )
+    : [[]];
+}
+it.each(family("angle-ring").cases)(
+  "원 둘레의 모든 순열에서 두 개수 조건을 각각 풀면 이웃의 짝이 더 생긴다 %#",
+  (q) => {
+    const { tiles, rights, acutes, focus } = q.parameters as {
+      tiles: number[];
+      rights: number;
+      acutes: number;
+      focus: string;
+    };
+    const center =
+      tiles[
+        [
+          "가장 작은",
+          "작은 쪽에서 두 번째인",
+          "가운데인",
+          "큰 쪽에서 두 번째인",
+          "가장 큰",
+        ].indexOf(focus)
+      ];
+    const good = new Set<string>(),
+      rightOnly = new Set<string>(),
+      acuteOnly = new Set<string>();
+    const all = orders(tiles);
+    expect(all.length).toBe(120);
+    for (const row of all) {
+      const triangles = row.map((x, i) => {
+        const y = row[(i + 4) % 5];
+        return [x, y, 180 - x - y];
+      });
+      const r = triangles.filter((tri) => tri.includes(90)).length;
+      const a = triangles.filter((tri) =>
+        tri.every((deg) => deg > 0 && deg < 90),
+      ).length;
+      const pos = row.indexOf(center);
+      const pair = [row[(pos + 1) % 5], row[(pos + 4) % 5]]
+        .sort((a, b) => a - b)
+        .join(",");
+      if (r === rights) rightOnly.add(pair);
+      if (a === acutes) acuteOnly.add(pair);
+      if (r === rights && a === acutes) good.add(pair);
+    }
+    expect(good.size).toBeGreaterThanOrEqual(2);
+    expect([...good].sort().join(",")).toBe(numbers(q.answer).join(","));
+    expect(rightOnly.size).toBeGreaterThan(good.size);
+    expect(acuteOnly.size).toBeGreaterThan(good.size);
+  },
+);
+
+it.each(family("foot").cases)(
+  "삼각형 전체에서 수선을 내린 결과, 두 기록과 직각을 각각 뺀 반례 %#",
+  (q) => {
+    const { reports } = q.parameters as {
+      reports: [string, string, number, string?][];
+    };
+    function fits(a: number, b: number, center: string, leftAtH: number) {
+      const atA = center === "A" ? 180 - a : a,
+        atB = center === "B" ? 180 - b : b;
+      const rightAtH = center === "H" ? 180 - leftAtH : leftAtH;
+      const pa = 180 - leftAtH - atA,
+        pb = 180 - rightAtH - atB;
+      if (pa <= 0 || pb <= 0) return [];
+      return reports.map(([triangle, point, value, sign]) => {
+        if (sign)
+          return (
+            (triangle === "PHA" ? atA - pa : atB - pb) ===
+            (sign === "크다" ? value : -value)
+          );
+        if (triangle === "PAB")
+          return (
+            value === (point === "P" ? 180 - a - b : point === "A" ? a : b)
+          );
+        if (triangle === "PHA") return value === (point === "P" ? pa : atA);
+        return value === (point === "P" ? pb : atB);
+      });
+    }
+    const hits: string[] = [];
+    let firstOnly = false,
+      secondOnly = false;
+    for (let a = 1; a < 180; a++)
+      for (let b = 1; a + b < 180; b++) {
+        if (a === 90 || b === 90) continue;
+        const center = a > 90 ? "A" : b > 90 ? "B" : "H";
+        const [x, y] = fits(a, b, center, 90);
+        if (x && y) hits.push([center, 180 - a - b, a, b].join(","));
+        if (x && !y) firstOnly = true;
+        if (!x && y) secondOnly = true;
+      }
+    const answer = q.answer
+      .split(" 또는 ")
+      .map((s) =>
+        [s.match(/\\mathrm\{([ABH])\}/)![1], ...numbers(s)].join(","),
+      );
+    expect(hits.sort()).toEqual(answer.sort());
+    expect(firstOnly && secondOnly).toBe(true);
+    // Tilt PH while keeping the three points collinear. Each endpoint's
+    // triangle must still have three positive angles adding to 180°.
+    let tilted = false;
+    outer: for (const h of [88, 92, 89, 91, 70, 110])
+      for (const middle of ["A", "B", "H"])
+        for (let a = 1; a < 180; a++)
+          for (let b = 1; a + b < 180; b++) {
+            const [x, y] = fits(a, b, middle, h);
+            if (
+              x &&
+              y &&
+              !hits.includes([middle, 180 - a - b, a, b].join(","))
+            ) {
+              tilted = true;
+              break outer;
+            }
+          }
+    expect(tilted).toBe(true);
+  },
+);
+
+// Each subset of horizontal lines forces exactly the vertical lines
+// carrying dots not yet covered. Surplus vertical lines cannot be optimal.
+function gridBest(rows: number[][]) {
+  const colors = ["빨강", "노랑", "초록", "파랑", "보라"];
+  const plans = new Map<string, number>();
+  for (let chosen = 0; chosen < 2 ** rows.length; chosen++) {
+    const horizontal = rows.flatMap((_, i) =>
+      (chosen >> i) & 1 ? ["가나다라마"[i]] : [],
+    );
+    const vertical = new Set(
+      rows.flatMap((r, i) => ((chosen >> i) & 1 ? [] : r)),
+    );
+    const lines = [...horizontal, ...colors.filter((_, i) => vertical.has(i))];
+    plans.set(lines.join("·"), lines.length);
+  }
+  const least = Math.min(...plans.values());
+  const groups = [...plans.keys()].filter((k) => plans.get(k) === least).sort();
+  return `가장 적은 수는 $${least}$개이고, 가능한 모음은 ${groups.join(", ")}`;
+}
+it.each(family("grid-lines").cases)(
+  "최소 수선 모음을 대조하고 모든 점을 하나씩 지워 새 답 확인 %#",
+  (q) => {
+    const { rows } = q.parameters as { rows: number[][] };
+    expect(gridBest(rows)).toBe(q.answer);
+    for (const [i, line] of rows.entries())
+      for (const color of line) {
+        const without = rows.map((r, k) =>
+          i === k ? r.filter((c) => c !== color) : r,
+        );
+        expect(gridBest(without)).not.toBe(q.answer);
+      }
+  },
+);
+it("점 배치를 가로와 세로만 바꾸거나 이름만 바꾼 예제를 중복하지 않는다", () => {
+  const signatures = family("grid-lines").cases.map((q) => {
+    const { rows } = q.parameters as { rows: number[][] };
+    const columnCounts = [...new Set(rows.flat())].map(
+      (c) => rows.filter((r) => r.includes(c)).length,
+    );
+    return (
+      [
+        rows
+          .map((r) => r.length)
+          .sort()
+          .join(""),
+        columnCounts.sort().join(""),
+      ]
+        .sort()
+        .join("/") +
+      ":" +
+      q.answer.split(", ").length
+    );
+  });
+  expect(new Set(signatures).size).toBe(signatures.length);
 });

@@ -4,6 +4,10 @@ import { coveredDigits } from "./g4Reach/coveredDigits";
 import { closestCards } from "./g4Reach/closestCards";
 import { angleNotes } from "./g4Reach/angleNotes";
 import { lostCorners } from "./g4Reach/lostCorners";
+import { blueAngles } from "./g4Reach/blueAngles";
+import { angleRing } from "./g4Reach/angleRing";
+import { footFamily } from "./g4Reach/foot";
+import { gridLines } from "./g4Reach/gridLines";
 
 const paired: readonly (readonly [
   ReasoningFamily,
@@ -12,6 +16,8 @@ const paired: readonly (readonly [
 ])[] = [
   [coveredDigits, closestCards, ["e4-1-1-2-c1", "e4-1-1-2-c2"]],
   [angleNotes, lostCorners, ["e4-1-2-5-c1", "e4-1-2-5-c2"]],
+  [blueAngles, angleRing, ["e4-2-2-4-c3"]],
+  [footFamily, gridLines, ["e4-2-4-1-c2", "e4-2-4-1-c3"]],
 ];
 
 export const g4ReachFamilies: readonly ReasoningFamily[] = paired.flatMap(
