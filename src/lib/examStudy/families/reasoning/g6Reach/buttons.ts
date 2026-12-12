@@ -56,7 +56,7 @@ function buttonsCase([first, last, add, times]: Play): ReasoningCase {
       errors.push(
         `${buttons}에서 더한 부분만으로 $${gain}$이 되는데 처음 수로 $0$이나 그보다 작은 수를 허용한다.`,
       );
-      return `${prefix} $${gain}${gain === end ? "=" : ">"}${end}$이고 처음 수를 ${scale === 2 ? "두 배" : `$${scale}$배`} 한 부분도 있어야 하므로 불가능하다.`;
+      return `${prefix} 처음 작은 수가 가장 작은 자연수 $1$이어도 마지막 작은 수는 $1\\times${scale}+${gain}=${scale + gain}>${end}$이므로 불가능하다.`;
     }
     const rest = end - gain;
     const start = Math.floor(rest / scale),
@@ -77,7 +77,7 @@ function buttonsCase([first, last, add, times]: Play): ReasoningCase {
       trace.push(`$(${pair.join(", ")})$`);
     }
     checks.push(
-      `${buttons} 순서로 직접 누르면 두 수는 ${trace.join(", ")} 순으로 바뀐다. 처음 차는 $${start + first}-${start}=${first}$이고 마지막 두 수도 맞는다.`,
+      `${buttons} 순서로 직접 누르면 두 수는 ${trace.join(", ")} 순으로 바뀐다. 처음 차는 $${start + first}-${start}=${first}$이고 마지막에는 앞에서 구한 두 수가 된다.`,
     );
     return `${prefix} ${left} 처음 작은 수는 $${rest}\\div${scale}=${start}$이고 큰 수는 $${start}+${first}=${start + first}$이다.`;
   });
@@ -96,7 +96,7 @@ function buttonsCase([first, last, add, times]: Play): ReasoningCase {
         .join(
           ", ",
         )}이다. 한 번 더 두 배가 되면 $${last}\\times2=${2 * last}$로 너무 크고 잎으로 줄일 수도 없다. 별은 $${stars}$번, 잎은 $4-${stars}=${leaves}$번이다.`,
-      `마지막 작은 수를 한 몫으로 보면 큰 수는 $${times}$몫, 차는 $${times}-1=${times - 1}$몫이다. 따라서 작은 수는 $${last}\\div${times - 1}=${end}$, 큰 수는 $${end}\\times${times}=${big}$이다. 실제로 $${big}-${end}=${last}$이다.`,
+      `마지막 작은 수를 한 몫으로 보면 큰 수는 $${times}$몫, 차는 $${times}-1=${times - 1}$몫이다. 따라서 작은 수는 $${last}\\div${times - 1}=${end}$, 큰 수는 $${end}\\times${times}=${big}$이다. 실제로 $${big}-${end}=${last}$이고 $${big}\\div${end}=${times}$이다.`,
       `${stars === 2 ? "별을 처음에 누르면 나머지 세 자리 중 한 곳에, 처음에 잎을 누르면 나머지 세 자리 중 두 곳에 별이 온다. 두 곳을 고르는 것은 잎이 올 한 곳을 고르는 것과 같다." : `한 번만 누르는 ${stars === 1 ? "별" : "잎"}의 자리는 네 곳 중 하나이고 나머지 자리는 모두 ${stars === 1 ? "잎" : "별"}이다.`} 가능한 순서는 ${buttonsList}뿐이다.`,
       `잎으로 더한 부분을 따로 떼어 생각하면 처음 작은 수에서 온 부분은 별을 누를 때마다 두 배가 되어 마지막에는 처음의 $${Array(stars).fill("2").join("\\times")}${stars > 1 ? "=" + scale : ""}$배가 된다. 잎으로 더한 $${add}$는 그 뒤에 누른 별의 수만큼만 두 배가 된다. 따라서 $${end}$에서 잎으로 더한 부분을 모두 빼면 처음 작은 수의 $${scale}$배가 남아야 한다.`,
       ...trials,

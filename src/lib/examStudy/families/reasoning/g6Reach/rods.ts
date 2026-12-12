@@ -99,7 +99,7 @@ function restore([a, e, ab, bc, cd, de]: RecordLine): ReasoningCase {
     content: `막대 가, 나, 다, 라, 마의 길이 중 가는 ${cm(a)}, 마는 ${cm(e)}이다. 두 막대씩 짝지어 이름의 순서와 관계없이 짧은 막대와 긴 막대의 길이의 비를 이 순서로 적었다. 가와 나는 ${ratio(ab)}, 나와 다는 ${ratio(bc)}, 다와 라는 ${ratio(cd)}, 라와 마는 ${ratio(de)}이다.\n\n나, 다, 라의 길이를 센티미터로 나타내어 이 순서로 가능한 세 수의 짝을 모두 쓰시오. 각 경우가 가능하고 다른 경우가 없는 까닭을 설명하시오.`,
     answer,
     steps: [
-      `비의 앞 수는 항상 짧은 쪽이다. 알고 있는 길이가 긴 쪽이면 뒤의 수로 나누고 앞의 수를 곱한다. 짧은 쪽이면 앞의 수로 나누고 뒤의 수를 곱한다. 두 수가 다른 비이므로 같은 길이인 경우는 없다.`,
+      `비의 앞 수는 항상 짧은 쪽이다. 알고 있는 길이가 긴 쪽이면 뒤의 수로 나누고 앞의 수를 곱한다. 짧은 쪽이면 앞의 수로 나누고 뒤의 수를 곱한다. 각 비에서 앞과 뒤의 수가 다르므로 서로 짝지은 두 막대의 길이가 같은 경우는 없다.`,
       `다의 길이는 가에서 나를 거쳐 구해도, 마에서 라를 거쳐 구해도 같아야 한다. 따라서 양쪽 끝에서 각각 두 번씩 짝을 찾아 나온 다의 길이를 비교한다. 아래에서 길이를 나타내는 수의 단위는 $\\mathrm{cm}$이다.`,
       ...left.steps,
       ...right.steps,
@@ -111,7 +111,7 @@ function restore([a, e, ab, bc, cd, de]: RecordLine): ReasoningCase {
         const ds = right.options
           .filter((o) => o.mid.values.includes(c))
           .map((o) => o.v);
-        return `다가 ${cm(c)}이면 나는 ${lengths(bs)}, 라는 ${lengths(ds)}이다. 다를 사이에 두고 이 두 선택을 자유롭게 짝지을 수 있으므로 $${bs.length}\\times${ds.length}=${bs.length * ds.length}$가지이다.`;
+        return `막대 다의 길이가 ${cm(c)}이면 나의 길이는 ${lengths(bs)}, 라의 길이는 ${lengths(ds)}이다. 다의 길이가 정해지면 나의 길이에 관계없이 라의 길이를 고를 수 있으므로 $${bs.length}\\times${ds.length}=${bs.length * ds.length}$가지이다.`;
       }),
       ...confirm,
       `짝을 정할 때마다 짧은 쪽과 긴 쪽을 모두 살폈고 같은 다의 길이로 이어지는 경우를 전부 확인했다. 따라서 답은 ${answer}이다.`,
@@ -120,8 +120,8 @@ function restore([a, e, ab, bc, cd, de]: RecordLine): ReasoningCase {
       {
         full: `가의 길이 ${cm(a)}가 ${ratio(ab)}의 어느 쪽인지에 따라 나의 길이를 ${lengths(left.options.map((o) => o.v))}로 나누고 각각에서 다의 길이를 모두 구한다.`,
         partial: `나의 길이로 가능한 두 값 ${lengths(left.options.map((o) => o.v))}를 찾는다.`,
-        alternative: `가를 한 몫으로 놓고 나가 그중 $${reduced(...ab)}$배이거나 반대로 가가 나의 $${reduced(...ab)}$배임을 이용한다.`,
-        error: `가가 앞에 적혔으므로 반드시 짧다고 보아 나가 ${cm(left.options[0].v)}인 경우를 처음부터 지운다.`,
+        alternative: `짧은 막대의 길이는 긴 막대의 길이의 $${reduced(...ab)}$배이므로 가와 나 중 어느 막대가 더 긴지에 따라 나의 길이를 구한다.`,
+        error: `막대 가의 이름이 앞에 적혔으므로 반드시 더 짧다고 보아 나의 길이가 ${cm(left.options[0].v)}인 경우를 처음부터 지운다.`,
       },
       {
         full: `마의 길이 ${cm(e)}에서 라의 길이 ${lengths(right.options.map((o) => o.v))}를 구하고 ${ratio(cd)}의 두 방향을 모두 적용한다.`,

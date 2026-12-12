@@ -49,7 +49,7 @@ function harvestCase([first, second, x, y, longer]: Print): ReasoningCase {
   return printed({
     parameters: { first, second, pearChange: x, figChange: y, longer },
     branch: longer ? "남은 조각이 길어짐" : "남은 조각이 짧아짐",
-    content: `수확한 배, 무화과, 감의 개수를 길이 ${cm(first)}인 띠그래프로 나타냈다. 이번에는 감을 빼고 같은 배와 무화과의 개수만 길이 ${cm(second)}인 띠그래프로 나타냈다. 첫 띠에 비해 둘째 띠에서 배 조각은 ${cm(x)}, 무화과 조각은 ${cm(y)} ${direction}.\n\n두 띠그래프에서 과일별 백분율을 각각 구하고 그렇게 정해지는 까닭을 설명하시오.`,
+    content: `수확한 배, 무화과, 감의 개수를 길이 ${cm(first)}인 띠그래프로 나타냈다. 그중 감을 뺀 나머지를 길이 ${cm(second)}인 띠그래프로 나타냈다. 첫 띠에 비해 둘째 띠에서 배를 나타내는 부분은 ${cm(x)}, 무화과를 나타내는 부분은 ${cm(y)} ${direction}.\n\n두 띠그래프에서 과일별 백분율을 각각 구하고 그렇게 정해지는 까닭을 설명하시오.`,
     answer,
     steps: [
       `첫 띠와 둘째 띠는 전체 길이도 다르고 전체로 삼은 과일의 수도 다르다. 그러나 배와 무화과의 개수는 각각 그대로이므로 이 두 과일의 조각을 합친 길이부터 비교한다.`,
@@ -57,7 +57,7 @@ function harvestCase([first, second, x, y, longer]: Print): ReasoningCase {
       `한 띠 안에서는 과일 한 개를 나타내는 길이가 종류에 관계없이 같다. 따라서 띠를 바꾸면 배 한 개와 무화과 한 개를 나타내는 길이는 똑같은 만큼 ${longer ? "늘어난다" : "줄어든다"}. 각 조각에서 달라진 길이의 비 $${x}:${y}$는 배와 무화과의 개수의 비이다.`,
       `배와 무화과의 길이를 각각 $${x}$몫과 $${y}$몫으로 보면 합은 $${change}$몫이다. 첫 띠의 한 몫은 ${cm(`${original}\\div${change}=${unit}`)}이므로 배 조각은 ${cm(`${unit}\\times${x}=${a}`)}, 무화과 조각은 ${cm(`${unit}\\times${y}=${b}`)}이다.`,
       `첫 띠의 전체 길이가 ${cm(first)}이므로 배는 $\\frac{${a}}{${first}}=\\frac{${p}}{100}=${p}\\%$, 무화과는 $\\frac{${b}}{${first}}=\\frac{${q}}{100}=${q}\\%$, 감은 $\\frac{${dropped}}{${first}}=\\frac{${r}}{100}=${r}\\%$이다.`,
-      `둘째 띠의 한 몫은 ${cm(`${second}\\div${change}=${full}`)}이다. 배 조각은 ${cm(`${full}\\times${x}=${c}`)}, 무화과 조각은 ${cm(`${full}\\times${y}=${d}`)}이므로 배는 $\\frac{${c}}{${second}}=${s}\\%$, 무화과는 $\\frac{${d}}{${second}}=${t}\\%$이다.`,
+      `둘째 띠의 한 몫은 ${cm(`${second}\\div${change}=${full}`)}이다. 배 조각은 ${cm(`${full}\\times${x}=${c}`)}, 무화과 조각은 ${cm(`${full}\\times${y}=${d}`)}이므로 배는 $\\frac{${c}}{${second}}=\\frac{${s}}{100}=${s}\\%$, 무화과는 $\\frac{${d}}{${second}}=\\frac{${t}}{100}=${t}\\%$이다.`,
       `두 띠에서 각각 $${p}\\%+${q}\\%+${r}\\%=100\\%$, $${s}\\%+${t}\\%=100\\%$이다. ${longer ? "둘째 띠에서 첫 띠" : "첫 띠에서 둘째 띠"}의 조각 길이를 빼면 배는 ${cm(`${Math.max(c, a)}-${Math.min(c, a)}=${x}`)}, 무화과는 ${cm(`${Math.max(d, b)}-${Math.min(d, b)}=${y}`)}로 두 기록에 맞는다.`,
       `두 조각의 길이의 비와 길이의 합이 각각 정해졌으므로 다른 비율은 나올 수 없다. 따라서 답은 ${answer}이다.`,
     ],
@@ -96,7 +96,7 @@ export const harvest: ReasoningFamily = {
   solve(content, figure) {
     const [first, second, pear, fig, direction] = readPrompt(
       content,
-      /^수확한 배, 무화과, 감의 개수를 길이 \$([1-9]\d?)\\,\\mathrm\{cm\}\$인 띠그래프로 나타냈다\. 이번에는 감을 빼고 같은 배와 무화과의 개수만 길이 \$([1-9]\d?)\\,\\mathrm\{cm\}\$인 띠그래프로 나타냈다\. 첫 띠에 비해 둘째 띠에서 배 조각은 \$([1-9]\d?)\\,\\mathrm\{cm\}\$, 무화과 조각은 \$([1-9]\d?)\\,\\mathrm\{cm\}\$ (길어졌다|짧아졌다)\.\n\n두 띠그래프에서 과일별 백분율을 각각 구하고 그렇게 정해지는 까닭을 설명하시오\.$/,
+      /^수확한 배, 무화과, 감의 개수를 길이 \$([1-9]\d?)\\,\\mathrm\{cm\}\$인 띠그래프로 나타냈다\. 그중 감을 뺀 나머지를 길이 \$([1-9]\d?)\\,\\mathrm\{cm\}\$인 띠그래프로 나타냈다\. 첫 띠에 비해 둘째 띠에서 배를 나타내는 부분은 \$([1-9]\d?)\\,\\mathrm\{cm\}\$, 무화과를 나타내는 부분은 \$([1-9]\d?)\\,\\mathrm\{cm\}\$ (길어졌다|짧아졌다)\.\n\n두 띠그래프에서 과일별 백분율을 각각 구하고 그렇게 정해지는 까닭을 설명하시오\.$/,
       figure,
     );
     const sign = direction === "길어졌다" ? 1 : -1;

@@ -22,8 +22,20 @@ import type {
   ReasoningFamily,
 } from "@/lib/examStudy/families/reasoning/types";
 
-const [visitors, buttons, edges, rods, harvest, clubs, magnets, courses] =
-  g6ReachFamilies;
+const [
+  visitors,
+  buttons,
+  edges,
+  rods,
+  harvest,
+  clubs,
+  magnets,
+  courses,
+  ruler,
+  lights,
+  grid,
+  cutout,
+] = g6ReachFamilies;
 const terms: Record<string, string> = {
   "e6-1-4-1-c1": "두 수 비교하기(뺄셈·나눗셈)",
   "e6-1-4-1-c2": "차와 배의 구별",
@@ -35,6 +47,12 @@ const terms: Record<string, string> = {
   "e6-1-5-1-c3": "띠 조각의 길이",
   "e6-1-5-3-c1": "원그래프",
   "e6-1-5-3-c3": "원의 조각과 비율",
+  "e6-2-5-1-c1": "원주",
+  "e6-2-5-1-c5": "원주율",
+  "e6-2-5-1-c6": "원주율을 구하는 식",
+  "e6-2-5-3-c1": "모눈으로 넓이 어림하기",
+  "e6-2-5-3-c2": "안쪽과 바깥쪽 넓이",
+  "e6-2-5-3-c3": "걸친 모눈 처리",
 };
 
 it("두 자료에서 가르치는 실제 차시에 서로 다른 두 난도를 연결한다", () => {
@@ -185,6 +203,29 @@ const numbers = (text: string) =>
   Array.from(text.matchAll(data), (m) => Number(m[0]));
 const range = (lo: number, hi: number) =>
   Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+it("같은 발문에서 수치 전부를 같은 배로 바꾼 경우가 없다", () => {
+  for (const family of g6ReachFamilies) {
+    const variants = family.cases.map(({ content }) => ({
+      stem: content.replace(data, "#"),
+      // The stated approximation of pi is the same in every circumference task.
+      values: numbers(content.replace("$3.14$", "")).map((n) =>
+        Math.round(n * 100),
+      ),
+    }));
+    for (const [i, a] of variants.entries()) {
+      for (const b of variants.slice(0, i)) {
+        if (a.stem !== b.stem) continue;
+        expect(
+          a.values.some(
+            (x, j) => x * b.values[0] !== a.values[0] * b.values[j],
+          ),
+          family.id,
+        ).toBe(true);
+      }
+    }
+  }
+});
+
 function replaceNumber(content: string, index: number, n: number) {
   let pos = 0;
   return content.replace(data, (s) => (pos++ === index ? String(n) : s));
@@ -310,6 +351,18 @@ for (const f of g6ReachFamilies)
           expect(bareNumbers(s)).toEqual([]);
           expect(runawayDecimals(s)).toEqual([]);
           expect(josaFaults(s)).toEqual([]);
+          // The normal single-particle check skips forms such as "로는".
+          expect(
+            josaFaults(
+              s.replace(
+                /\$(으로|로)(?:는|도|만)\s/g,
+                (_, p: string) => "$" + p + " ",
+              ),
+            ),
+          ).toEqual([]);
+          expect(s).not.toMatch(
+            /\\mathrm\{cm\}(?:\^2)?\$(?:은|을|이|과|으로)(?![가-힣])|\\mathrm\{g\}\$(?:는|를|가|와|로)(?![가-힣])/,
+          );
           expect(s).not.toMatch(
             /\$(?:명|쌍|줄|칸|몫|번)(?:가|는|와|를)(?=\s|[,.])|\$개(?:이|은|과|을)(?=\s|[,.])/,
           );
@@ -350,7 +403,7 @@ for (const f of g6ReachFamilies)
   });
 
 it.each(visitors.cases)(
-  "인원 차와 실제 배수가 뒤바뀐 모든 자연수와 동점을 확인한다 %#",
+  "인원 차와 실제 몫의 순서가 뒤바뀐 모든 자연수와 동점을 확인한다 %#",
   (q) => {
     const [pineFirst, moonFirst, pineNext] = numbers(q.content);
     expect(q.parameters).toEqual({ pineFirst, moonFirst, pineNext });
@@ -370,7 +423,7 @@ it.each(visitors.cases)(
     expect(results).not.toContain((moonFirst * pineNext) / pineFirst);
     const pine = pineNext - pineFirst > results[0] - moonFirst;
     expect(q.answer).toContain(
-      `늘어난 인원이 더 많은 곳은 ${pine ? "솔" : "달"} 전시실, 배수가 더 큰 곳은 ${pine ? "달" : "솔"} 전시실`,
+      `늘어난 인원이 더 많은 곳은 ${pine ? "솔" : "달"} 전시실, 첫날의 몇 배인지 나타낸 수가 더 큰 곳은 ${pine ? "달" : "솔"} 전시실`,
     );
     for (const i of [0, 1, 2]) numericWitness(visitors, q, i, range(8, 60));
     expect(() =>
@@ -385,17 +438,24 @@ it.each(buttons.cases)(
     const [firstGap, add, lastGap, times] = numbers(q.content);
     expect(q.parameters).toEqual({ firstGap, lastGap, add, times });
     const paths: string[] = [];
-    function back(x: number, y: number, keys: string[]) {
-      if (keys.length === 4) {
+    function back(x: number, y: number, keys: string[], limit: number) {
+      if (keys.length === limit) {
         if (y - x === firstGap) paths.push(`${keys.join("·")} $(${x}, ${y})$`);
         return;
       }
-      if (x % 2 === 0 && y % 2 === 0) back(x / 2, y / 2, ["별", ...keys]);
-      if (x > add) back(x - add, y - add, ["잎", ...keys]);
+      if (x % 2 === 0 && y % 2 === 0)
+        back(x / 2, y / 2, ["별", ...keys], limit);
+      if (x > add) back(x - add, y - add, ["잎", ...keys], limit);
     }
-    for (let x = 1; x <= lastGap; x++)
-      if (times * x === x + lastGap) back(x, x + lastGap, []);
-    expect(q.answer.split(/, (?=[별잎])/).sort()).toEqual(paths.sort());
+    function undo(limit: number) {
+      paths.length = 0;
+      for (let x = 1; x <= lastGap; x++)
+        if (times * x === x + lastGap) back(x, x + lastGap, [], limit);
+      return [...paths].sort();
+    }
+    expect(q.answer.split(/, (?=[별잎])/).sort()).toEqual(undo(4));
+    // Removing the four-press rule admits a new solution in every case.
+    expect(undo(3).length + undo(5).length).toBeGreaterThan(0);
     numericWitness(buttons, q, 0, [
       lastGap,
       lastGap / 2,
@@ -616,6 +676,224 @@ it.each(courses.cases)(
     ]);
     expect(() =>
       courses.solve(replaceNumber(q.content, 0, students - 1)),
+    ).toThrow();
+  },
+);
+
+it.each(ruler.cases)(
+  "줄자에서 두 끝까지의 거리를 백분의 일 센티미터 단위로 잰다 %#",
+  (q) => {
+    const [pi, left, right] = numbers(q.content);
+    const opposite = q.content.includes("서로 반대 방향");
+    expect(pi).toBe(3.14);
+    expect(q.parameters).toEqual({ left, right, opposite });
+    const [a, b] = [left, right].map((x) => Math.round(x * 100));
+    const marks: number[] = [];
+    for (let m = 0; m <= b * 2; m++) {
+      if ((a < m && m < b) !== opposite) continue;
+      const x = Math.abs(a - m),
+        y = Math.abs(b - m);
+      if (100 * Math.max(x, y) === 314 * Math.min(x, y)) marks.push(m);
+    }
+    expect(marks).toHaveLength(2);
+    const [diameter, rim, ...positions] = numbers(q.answer);
+    expect(positions).toEqual(marks.map((n) => n / 100));
+    for (const at of marks) {
+      const distances = [Math.abs(a - at), Math.abs(b - at)].sort(
+        (x, y) => x - y,
+      );
+      expect(distances).toEqual([diameter * 100, Math.round(rim * 100)]);
+    }
+    numericWitness(ruler, q, 1, [left + 1, left - 1]);
+    numericWitness(
+      ruler,
+      q,
+      2,
+      [right + 1, right - 1].map((v) => Math.round(v * 100) / 100),
+    );
+    witness(ruler, q, [
+      q.content.replace(
+        opposite ? "서로 반대 방향" : "둘 다 같은 방향",
+        opposite ? "둘 다 같은 방향" : "서로 반대 방향",
+      ),
+    ]);
+    expect(() => ruler.solve(replaceNumber(q.content, 0, 3))).toThrow();
+    expect(() => ruler.solve(replaceNumber(q.content, 2, left))).toThrow();
+  },
+);
+
+it.each(lights.cases)(
+  "모든 배치의 지름을 안팎으로 짝지어 더하고 끝 색 제약을 푼 반례와 비교한다 %#",
+  (q) => {
+    const [x, y, z, r, s, t, count, pi] = numbers(q.content);
+    const outer = q.content.match(/가장 바깥 원은 (빨강|노랑|초록)/)![1];
+    const steps = [r, s, t],
+      diameters = [x, y, z],
+      colours = ["빨강", "노랑", "초록"];
+    expect(q.parameters).toEqual({ count, diameters, steps, outer });
+    expect(pi).toBe(3.14);
+    const layouts: { row: number[]; cost: number; allowed: boolean }[] = [];
+    for (let a = 1; a < count; a++)
+      for (let b = 1; b < count - a; b++) {
+        const row = [a, b, count - a - b];
+        const cost = row.reduce(
+          (sum, n, i) => sum + n * (diameters[i] + (n - 1) * steps[i]),
+          0,
+        );
+        layouts.push({
+          row,
+          cost,
+          allowed: row.every((n) => colours[(n - 1) % 3] === outer),
+        });
+      }
+    const allowed = layouts.filter((l) => l.allowed);
+    const best = Math.min(...allowed.map((l) => l.cost));
+    expect(best).toBeGreaterThan(Math.min(...layouts.map((l) => l.cost)));
+    const options = allowed.filter((l) => l.cost === best);
+    expect(numbers(q.answer)).toEqual([
+      (314 * best) / 100,
+      ...options.flatMap((l) => l.row),
+    ]);
+    for (const [i, n] of [...diameters, ...steps].entries())
+      numericWitness(lights, q, i, [n + 1, n - 1, n + 2]);
+    numericWitness(lights, q, 6, [count + 3, count - 3]);
+    for (const other of colours.filter((c) => c !== outer)) {
+      witness(lights, q, [
+        q.content.replace("가장 바깥 원은 " + outer, "가장 바깥 원은 " + other),
+      ]);
+    }
+    expect(() =>
+      lights.solve(replaceNumber(q.content, 6, count + 1)),
+    ).toThrow();
+    expect(() => lights.solve(q.content.replace("3.14", "3.4"))).toThrow();
+  },
+);
+
+// A square is wholly inside if even its furthest corner is inside. It is
+// crossed if the nearest point is inside but the furthest corner is outside.
+// Reject any tangency; all witness circles use strict comparisons on integers.
+function cells(cx: number, cy: number, r: number, size: number) {
+  let inside = 0,
+    edge = 0;
+  const sq = r * r;
+  for (let x = Math.floor((cx - r) / size) * size - cx; x <= r; x += size) {
+    const nearX = Math.max(0, x, -x - size) ** 2;
+    const farX = Math.max(-x, x + size) ** 2;
+    for (let y = Math.floor((cy - r) / size) * size - cy; y <= r; y += size) {
+      const near = nearX + Math.max(0, y, -y - size) ** 2;
+      const far = farX + Math.max(-y, y + size) ** 2;
+      if (near === sq || far === sq) return null;
+      if (far < sq) inside++;
+      else if (near < sq) edge++;
+    }
+  }
+  return { inside, edge };
+}
+function observations() {
+  const parts = new Map<string, { clues: number[]; answer: number[] }>();
+  const single = new Map<string, number>();
+  for (let cx = 0; cx <= 10; cx++)
+    for (let cy = cx; cy <= 10; cy++)
+      for (let radius = 15; radius <= 154; radius++) {
+        const small = cells(cx, cy, radius, 10);
+        if (!small) continue;
+        single.set([small.inside, small.edge].join(), radius);
+        if (radius < 35) continue;
+        const large = cells(cx, cy, radius, 20);
+        if (!large) continue;
+        for (const side of [2, 4, 6, 8]) {
+          const before = (large.inside + large.edge / 2) * side ** 2;
+          const after = (small.inside + small.edge / 2) * (side / 2) ** 2;
+          const difference = Math.abs(after - before);
+          if (!Number.isInteger(difference) || !difference || difference > 99)
+            continue;
+          const inside = small.inside - 4 * large.inside;
+          const outside = 4 * large.edge - small.edge - inside;
+          const clues = [
+            side,
+            large.edge,
+            small.edge,
+            difference,
+            Number(after > before),
+          ];
+          parts.set(clues.join(), { clues, answer: [inside, outside] });
+        }
+      }
+  return { parts, single };
+}
+const measured = observations();
+it.each(grid.cases)(
+  "실제 원을 두 눈금에서 재고, 각 조건 하나만 다른 원도 구성한다 %#",
+  (q) => {
+    const [side, coarse, fine, difference] = numbers(q.content);
+    const increased = q.content.includes("늘었다");
+    expect(q.parameters).toEqual({ side, coarse, fine, difference, increased });
+    const clues = [side, coarse, fine, difference, Number(increased)];
+    const given = measured.parts.get(clues.join());
+    expect(given?.answer).toEqual(numbers(q.answer));
+    for (let index = 0; index < clues.length; index++) {
+      const alternative = [...measured.parts.values()].find(
+        (other) =>
+          other.clues[index] !== clues[index] &&
+          other.clues.every((v, i) => i === index || v === clues[i]) &&
+          other.answer.join() !== given?.answer.join(),
+      );
+      expect(alternative, "다른 원으로 바꿀 조건 " + index).toBeDefined();
+      const changed =
+        index < 4
+          ? replaceNumber(q.content, index, alternative!.clues[index])
+          : q.content.replace(
+              increased ? "늘었다" : "줄었다",
+              increased ? "줄었다" : "늘었다",
+            );
+      expect(numbers(grid.solve(changed))).toEqual(alternative!.answer);
+    }
+    expect(() => grid.solve(replaceNumber(q.content, 2, coarse - 2))).toThrow();
+    expect(() =>
+      grid.solve(replaceNumber(q.content, 2, coarse * 4 + 1)),
+    ).toThrow();
+    expect(() =>
+      grid.solve(q.content.replace("반 칸으로", "한 칸으로")),
+    ).toThrow();
+  },
+);
+
+it.each(cutout.cases)(
+  "실제 두 원을 확인하고 가능한 모든 칸 수와 안내판 수를 대조한다 %#",
+  (q) => {
+    const clues = numbers(q.content);
+    const [s, a, b, t, c, d, unit] = clues;
+    expect(q.parameters).toEqual({ big: [s, a, b], hole: [t, c, d], unit });
+    const physical = (values: number[]) => {
+      const [l, m, n, k, u, v] = values;
+      const big = measured.single.get([m, n].join());
+      const small = measured.single.get([u, v].join());
+      return big && small && big * l > small * k && m * l * l > (u + v) * k * k;
+    };
+    expect(physical(clues)).toBe(true);
+    const costs = range(1, 1 + Math.ceil(((a + b) * s * s) / unit)).map((k) => {
+      const shown = k * unit;
+      let worst = 0;
+      for (let outer = a; outer <= a + b; outer++)
+        for (let hole = c; hole <= c + d; hole++) {
+          const area = outer * s * s - hole * t * t;
+          worst = Math.max(worst, Math.abs(area - shown));
+        }
+      return { shown, worst };
+    });
+    const best = Math.min(...costs.map((x) => x.worst));
+    expect(numbers(q.answer)).toEqual([
+      ...costs.filter((x) => x.worst === best).map((x) => x.shown),
+      best,
+    ]);
+    for (const i of range(0, 6)) {
+      const real = range(1, [6, 180, 90, 6, 110, 90, 99][i]).filter((v) =>
+        physical(clues.map((n, j) => (i === j ? v : n))),
+      );
+      numericWitness(cutout, q, i, real);
+    }
+    expect(() =>
+      cutout.solve(q.content.replace("양 끝을 포함한", "양 끝을 제외한")),
     ).toThrow();
   },
 );
