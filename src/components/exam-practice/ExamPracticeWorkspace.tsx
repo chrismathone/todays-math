@@ -106,6 +106,11 @@ export function ExamPracticeWorkspace({
   const deferredQuery = useDeferredValue(query.trim().toLocaleLowerCase());
   const [busy, setBusy] = useState(false);
   const [adopting, setAdopting] = useState(false);
+  // Visits, selections and failed requests are not generated problems.
+  // Keep only completed method ids for this page, independently of bank review.
+  const [generatedMethods, setGeneratedMethods] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
   const [message, setMessage] = useState<string | null>(null);
   const [result, setResult] = useState<ExamStudyGeneration | null>(null);
   const [output, setOutput] = useState(false);
@@ -196,6 +201,10 @@ export function ExamPracticeWorkspace({
       !conditions.reasoningConcept ||
       item.concepts?.some((c) => c.id === conditions.reasoningConcept),
   );
+  const remainingMethods = reasoningRows.filter(
+    (family) => !generatedMethods.has(family.id),
+  );
+  const usedInScope = reasoningRows.length - remainingMethods.length;
   // A growing catalog should stay usable before any checkbox has been
   // touched. Once a teacher edits the list, keep that exact selection.
   const automatic =
@@ -273,6 +282,7 @@ export function ExamPracticeWorkspace({
       count,
       reasoningIds,
       selectionTurn.current++,
+      generatedMethods,
     );
     change({
       omittedReasoning: reasoningRows
@@ -399,6 +409,10 @@ export function ExamPracticeWorkspace({
           "현재 조건에서 다른 문항 조합을 찾지 못했습니다. 유형이나 문항 수를 바꾸면 다른 범위를 연습할 수 있습니다.",
         );
         return;
+      }
+      if (reasoning && next.questions.length) {
+        const delivered = next.questions.map((q) => q.familyId);
+        setGeneratedMethods((seen) => new Set([...seen, ...delivered]));
       }
       setResult(next);
       setTitle(
@@ -904,6 +918,18 @@ export function ExamPracticeWorkspace({
                             {n}문항 골고루
                           </button>
                         ))}
+                      {usedInScope > 0 && remainingMethods.length > 0 && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            pickReasoning(Math.min(30, remainingMethods.length))
+                          }
+                        >
+                          새 유형 {Math.min(30, remainingMethods.length)}개만
+                          선택
+                        </button>
+                      )}
                       {reasoningRows.length <= 30 && (
                         <button
                           type="button"
@@ -916,6 +942,15 @@ export function ExamPracticeWorkspace({
                         선택 해제
                       </button>
                     </div>
+                  )}
+                  {usedInScope > 0 && (
+                    <p className={s.muted} role="status">
+                      이 화면에서 만든 유형 {usedInScope}/{reasoningRows.length}
+                      개.{" "}
+                      {remainingMethods.length
+                        ? `현재 범위에서 아직 만들지 않은 유형은 ${remainingMethods.length}개입니다.`
+                        : "이 범위의 유형을 모두 사용했습니다. 다시 만들면 같은 유형의 변형이 나옵니다."}
+                    </p>
                   )}
                   {reasoningRows.length > 30 && (
                     <p className={s.muted} role="status">

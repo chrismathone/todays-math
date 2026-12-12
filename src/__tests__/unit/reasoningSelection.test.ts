@@ -13,6 +13,39 @@ describe("한 유형에서 한 문제씩 골고루", () => {
     unitSections: [f.section],
   }));
   const forGrade = (c: string) => rows.filter((r) => r.course === c);
+  it("중3 실수 세 차시를 한 요청에 30개씩 겹침 없이 끝까지 훑는다", () => {
+    const lessons = [
+      "제곱근의 뜻과 성질",
+      "무리수와 실수",
+      "근호를 포함한 식의 계산",
+    ];
+    const rows = forGrade("중3").filter((f) =>
+      lessons.includes(f.unitSections[0]),
+    );
+    expect(rows.length).toBeGreaterThanOrEqual(51);
+    const used = new Set<string>();
+    for (let round = 0; used.size < rows.length; round++) {
+      const wanted = Math.min(30, rows.length - used.size);
+      const next = chooseReasoningSet(rows, wanted, [], round, used);
+      expect(next.size).toBe(wanted);
+      for (const id of next) {
+        expect(used.has(id)).toBe(false);
+        used.add(id);
+      }
+    }
+    expect(used).toEqual(new Set(rows.map((r) => r.id)));
+  });
+  it("남은 유형이 한 차시에 몰려도 다른 차시에서 이미 만든 유형을 재사용하지 않는다", () => {
+    const pool = Array.from({ length: 30 }, (_, i) => ({
+      ...rows[0],
+      id: String(i),
+      unitSections: [i < 10 ? "남은 차시" : `사용한 차시${i}`],
+    }));
+    const seen = new Set(pool.slice(10).map((r) => r.id));
+    expect(chooseReasoningSet(pool, 10, [], 17, seen)).toEqual(
+      new Set(pool.slice(0, 10).map((r) => r.id)),
+    );
+  });
   it("초5 심화상 10문항은 서로 다른 10유형에서 가져온다", () => {
     const high = forGrade("초5").filter((f) =>
       f.difficulties.includes("심화상"),

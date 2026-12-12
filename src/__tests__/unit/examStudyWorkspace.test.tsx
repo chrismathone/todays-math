@@ -129,6 +129,74 @@ describe("exam study generation, review and common output", () => {
     await user.selectOptions(screen.getByLabelText("교재 차시"), "");
     expect(screen.getByText("3유형 선택 · 서술형 3문항")).toBeVisible();
   });
+  it("만들어진 유형만 표시하고 미완료 유형을 다음 묶음에 남긴다", async () => {
+    const families = Array.from({ length: 51 }, (_, i) => ({
+      ...studyCatalog.families[0],
+      id: "batch-" + i,
+      practiceGroup: "reasoning",
+      title: "검증 유형 " + i,
+      unitSections: ["차시 " + (i % 3)],
+      difficulties: [i % 2 ? "심화중" : "심화상"],
+      formats: ["서술형"],
+      fulfills: [],
+    }));
+    const requested: string[][] = [];
+    fetcher.mockImplementation(async (_url: string, init?: RequestInit) => {
+      if (init?.method !== "POST")
+        return json({ data: { ...studyCatalog, families } });
+      const recipe = JSON.parse(String(init.body));
+      const r = studyGeneration(recipe);
+      const ids: string[] = recipe.familyIds;
+      requested.push(ids);
+      const delivered = requested.length === 1 ? ids.slice(1) : ids;
+      return json({
+        data: {
+          ...r,
+          deliveredCount: delivered.length,
+          questions: delivered.map((id) => ({
+            ...r.questions[0],
+            id,
+            familyId: id,
+            logicalKey: id,
+          })),
+        },
+      });
+    });
+    const user = await open();
+    await user.click(screen.getByRole("button", { name: "심화 서술형" }));
+    await user.click(screen.getByRole("button", { name: "30문항 골고루" }));
+    expect(screen.queryByText(/이 화면에서 만든 유형/)).toBeNull();
+    const make = () =>
+      user.click(screen.getByRole("button", { name: "연습 문제 만들기" }));
+    await make();
+    expect(
+      await screen.findByText(/이 화면에서 만든 유형 29\/51개/),
+    ).toBeVisible();
+    expect(requested[0]).toHaveLength(30);
+    await user.selectOptions(screen.getByLabelText("난이도"), "심화상");
+    const highCount = requested[0]
+      .slice(1)
+      .filter((id) => Number(id.split("-")[1]) % 2 === 0).length;
+    expect(
+      screen.getByText(new RegExp(`이 화면에서 만든 유형 ${highCount}/26개`)),
+    ).toBeVisible();
+    await user.selectOptions(screen.getByLabelText("난이도"), "");
+    await user.click(
+      screen.getByRole("button", { name: "새 유형 22개만 선택" }),
+    );
+    expect(requested).toHaveLength(1);
+    expect(screen.getByText("22유형 선택 · 서술형 22문항")).toBeVisible();
+    await make();
+    expect(
+      await screen.findByText(/이 범위의 유형을 모두 사용했습니다/),
+    ).toBeVisible();
+    expect(requested[1]).toHaveLength(22);
+    expect(requested[1]).toContain(requested[0][0]);
+    expect(new Set([...requested[0].slice(1), ...requested[1]]).size).toBe(51);
+    expect(
+      screen.queryByRole("button", { name: /새 유형 .*개만 선택/ }),
+    ).toBeNull();
+  }, 15000);
   it("31유형부터는 10유형으로 시작하고 수동으로 고른 구성을 지킨다", async () => {
     const rows = Array.from({ length: 35 }, (_, i) => ({
       ...studyCatalog.families[0],
