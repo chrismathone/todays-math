@@ -40,6 +40,10 @@ const terms: Record<string, string> = {
   "e3-1-6-4-c1": "같은 분모의 뜻",
   "e3-1-6-4-c2": "분모가 같은 분수 비교",
   "e3-1-2-5-c1": "정사각형",
+  "e3-2-3-2-c1": "원의 성질",
+  "e3-2-3-2-c2": "지름과 반지름의 관계",
+  "e3-1-5-6-c3": "시각 사이의 시간",
+  "e3-1-5-6-c2": "분에서 초로 내림",
   "e3-2-5-3-c1": "들이의 합과 차",
   "e3-2-5-3-c2": "들이 계산의 올림",
   "e3-2-5-3-c3": "들이 계산의 내림",
@@ -79,6 +83,10 @@ it("uses real textbook core concepts in the opposite difficulty and only the exa
     dialogue: { markdown: string }[];
   }[];
   const all = [...families, ...existing];
+  for (const difficulty of ["심화상", "심화중"])
+    expect(
+      families.filter((f) => f.difficulty === difficulty).length,
+    ).toBeGreaterThanOrEqual(5);
   distinct(all.map((f) => f.id));
   distinct(all.flatMap((f) => f.cases.map((q) => q.content)));
   distinct(families.flatMap((f) => f.cases.map((q) => q.answer)));
@@ -254,7 +262,9 @@ for (const f of families)
         seen.add(draft.content);
         for (const change of [
           { answer: draft.answer + " 또는 없음" },
-          { content: draft.content.replace(/\d+/, "0") },
+          {
+            content: draft.content.replace(/\d+/, (v) => String(Number(v) + 1)),
+          },
           { parameters: {} },
           { figureSpec: { version: 1 } },
           { solution: draft.solution.slice(1) },
@@ -980,5 +990,211 @@ it.each(harvest.cases)(
         }),
       ).toBe(true);
     }
+  },
+);
+
+const compass = author("compass");
+function circlePairs(ticks: number[], gap?: number, allowShared = false) {
+  // Check every assignment of three marks to each drawing. Each radius
+  // has to agree on both sides of the middle mark of its own triple.
+  const groups: { mask: number; centre: number; radius: number }[] = [];
+  for (let mask = 0; mask < 1 << ticks.length; mask++) {
+    const points = ticks.filter((_, i) => mask & (1 << i));
+    if (points.length !== 3) continue;
+    const [l, c, r] = points;
+    if (c - l === r - c) groups.push({ mask, centre: c, radius: r - c });
+  }
+  const pairs = new Map<string, number>();
+  for (const a of groups)
+    for (const b of groups) {
+      if (a.radius >= b.radius || (!allowShared && a.mask & b.mask)) continue;
+      const delta = 2 * (b.radius - a.radius);
+      if (gap === undefined || gap === delta)
+        pairs.set(tuple([a.centre, b.centre]), delta);
+    }
+  return pairs;
+}
+const pairAnswer = (pairs: Map<string, number>) =>
+  [...pairs.keys()]
+    .sort((a, b) => {
+      const [u, v] = numbers(a),
+        [x, y] = numbers(b);
+      return u - x || v - y;
+    })
+    .join(", ");
+it("changes the shape of the ruler marks, even up to scaling, reflection and translation", () => {
+  distinct(
+    compass.cases.map((q) => {
+      const t = numbers(q.content).slice(0, 7);
+      const distances = t.slice(1).map((x, i) => (x - t[i]) / (t[6] - t[0]));
+      return [distances.join(), distances.reverse().join()].sort()[0];
+    }),
+  );
+});
+it.each(compass.cases)(
+  "needs every ruler mark, the diameter difference and the six distinct roles %#",
+  (q) => {
+    const ticks = numbers(q.content);
+    const gap = ticks.pop()!;
+    expect(q.parameters).toEqual({ ticks, gap });
+    const valid = circlePairs(ticks, gap);
+    expect(pairAnswer(valid)).toBe(q.answer);
+    expect(valid.size).toBeGreaterThanOrEqual(2);
+    for (const t of ticks)
+      expect(
+        circlePairs(
+          ticks.filter((x) => x !== t),
+          gap,
+        ).size,
+      ).toBeLessThan(valid.size);
+    const relaxed = circlePairs(ticks, gap, true);
+    expect(
+      [...relaxed.keys()].some(
+        (k) => !valid.has(k) && numbers(k)[0] !== numbers(k)[1],
+      ),
+    ).toBe(true);
+    const other = [...circlePairs(ticks)].find(([k]) => !valid.has(k))![1];
+    expect(other).not.toBe(gap);
+    const variant = (marks: number[], delta: number) => {
+      let index = 0;
+      return q.content.replace(/\d+/g, () =>
+        String([...marks, delta][index++]),
+      );
+    };
+    unseen(
+      compass,
+      variant(ticks, other),
+      pairAnswer(circlePairs(ticks, other)),
+    );
+    const moved = ticks.map((x) => x + 11);
+    unseen(compass, variant(moved, gap), pairAnswer(circlePairs(moved, gap)));
+    for (const bad of [
+      variant(ticks, 0),
+      variant(ticks, gap + 1),
+      variant([ticks[1], ...ticks.slice(1)], gap),
+      variant(ticks.slice().reverse(), gap),
+      q.content.replace("\\mathrm{cm}", "cm"),
+      q.content.replace("여섯 점", "일곱 점"),
+      q.content.replace("지름보다", "반지름보다"),
+    ])
+      expect(() => compass.solve(bad)).toThrow();
+  },
+);
+
+const practice = author("practice");
+function timeFacts(text: string) {
+  const visible = numbers(text);
+  const clocks = [0, 3, 6, 9].map((i) => 60 * visible[i + 1] + visible[i + 2]);
+  return [...clocks, ...visible.slice(12)];
+}
+function changeTimes(text: string, [a, b, c, d, ...durations]: number[]) {
+  const values = [a, b, c, d]
+    .flatMap((t) => [9, Math.floor(t / 60), t % 60])
+    .concat(durations);
+  let i = 0;
+  return text.replace(/\d+/g, () => String(values[i++]));
+}
+function allSchedules([a, b, c, d, ribbon, ball, rest]: number[]) {
+  // At every second the student may wait or finish any permitted
+  // performance followed by its rest. The last rest may extend past closing.
+  const states = Array.from({ length: d - a + 1 }, () => new Set<number>());
+  const stride = d - a + 1;
+  states[0].add(0);
+  for (let t = a; t < d; t++) {
+    for (const code of states[t - a]) {
+      states[t - a + 1].add(code);
+      if (t + ribbon <= b)
+        states[Math.min(t + ribbon + rest, d) - a].add(code + stride);
+      if (t >= c && t + ball <= d)
+        states[Math.min(t + ball + rest, d) - a].add(code + 1);
+    }
+  }
+  const pairs = Array.from(states.at(-1)!, (s) => [
+    Math.floor(s / stride),
+    s % stride,
+  ]);
+  const best = Math.max(...pairs.map(([u, v]) => u + v));
+  const choices = pairs
+    .filter(([u, v]) => u + v === best)
+    .sort(([x], [y]) => x - y);
+  return {
+    choices,
+    best,
+    left: Math.max(...pairs.map(([u]) => u)),
+    right: Math.max(...pairs.map(([, v]) => v)),
+    answer:
+      `총 $${best}$번, ` +
+      choices.map(([x, y]) => `(리본 $${x}$번, 공 $${y}$번)`).join(" 또는 "),
+  };
+}
+it("uses different exercise times, lengths and gaps after stripping the hour and start time", () => {
+  distinct(
+    practice.cases.map((q) => {
+      const [a, b, c, d, ...durations] = timeFacts(q.content);
+      return [b - a, c - b, d - c, ...durations];
+    }),
+  );
+});
+it.each(practice.cases)(
+  "exhausts wait and exercise choices by the second and checks every time constraint %#",
+  (q) => {
+    const visible = numbers(q.content);
+    const facts = timeFacts(q.content);
+    const [a, b, c, d, ribbon, ball, rest] = facts;
+    expect(q.parameters).toEqual({
+      ribbonTime: [visible[1], visible[2], visible[4], visible[5]],
+      ballTime: [visible[7], visible[8], visible[10], visible[11]],
+      ribbon,
+      ball,
+      rest,
+    });
+    expect(b % 60 < a % 60 || d % 60 < c % 60).toBe(true);
+    expect(q.steps.join(" ")).toContain("$1$분을 $60$초로");
+    const { answer, best, left, right, choices } = allSchedules(facts);
+    expect(answer).toBe(q.answer);
+    expect(allSchedules([a, b, c, d, ribbon, ball, 0]).best).toBeGreaterThan(
+      best,
+    );
+    expect(c - b).toBeLessThan(rest);
+    expect(choices.length).toBe(best === left + right ? 1 : 2);
+    // Changing any one of the four clock readings, two exercise lengths
+    // or mandatory rest has a valid witness with a different optimal set.
+    for (const [i, v] of [
+      a + ribbon,
+      b - ribbon,
+      c + ball,
+      d - ball,
+      2 * ribbon,
+      2 * ball,
+      1,
+    ].entries()) {
+      const trial = facts.slice();
+      trial[i] = v;
+      const other = allSchedules(trial).answer;
+      expect(other).not.toBe(answer);
+      unseen(practice, changeTimes(q.content, trial), other);
+    }
+    for (const shift of [-1, 0, 1]) {
+      // The shortest interval for the two isolated maxima. At equality
+      // the last ball performance must end exactly at closing.
+      const finish =
+        a + left * ribbon + right * ball + (left + right - 1) * rest + shift;
+      const trial = [a, b, c, finish, ribbon, ball, rest];
+      const outcome = allSchedules(trial);
+      expect(outcome.best).toBe(left + right - Number(shift < 0));
+      expect(practice.solve(changeTimes(q.content, trial))).toBe(
+        outcome.answer,
+      );
+    }
+    for (const bad of [
+      q.content.replace(/\$\d+\$초/, "$60$초"),
+      q.content.replace(/\$\d+\$분/, "$60$분"),
+      q.content.replace("적어도", "많아야"),
+      q.content.replace("중간에 멈출 수 없습니다", "중간에 멈출 수 있습니다"),
+      changeTimes(q.content, [a, a, c, d, ribbon, ball, rest]),
+      changeTimes(q.content, [a, b, b - 1, d, ribbon, ball, rest]),
+      changeTimes(q.content, [a, b, c, d, ribbon, ball, 0]),
+    ])
+      expect(() => practice.solve(bad)).toThrow();
   },
 );
