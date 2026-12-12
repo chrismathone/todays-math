@@ -194,10 +194,15 @@ function show(){
  switches("limits",labels,limit?limit+"문항":"모든 유형",l=>limit=parseInt(l,10)||0);
  for(const b of byId("limits").children) b.disabled=!eligible.length;
  byId("reroll").hidden=choices.length<2;
+ byId("reroll").textContent=round+1===choices.length?"첫 묶음 다시 보기":"다음 "+(choices[round+1]?.length||0)+"유형";
  const total=eligible.reduce((s,f)=>s+f.tasks.length,0);
  const units=new Set(current.map(f=>f.section)).size;
  byId("counts").innerHTML=`${current.length}문항 · ${units}차시　<span>출제 가능 ${eligible.length}유형 · 변형 포함 ${total}문항</span>`;
  byId("info").textContent=limit>eligible.length?`${limit}문항 중 ${eligible.length}문항을 구성했습니다. 선택한 범위의 풀이 유형이 ${eligible.length}개여서 남은 ${limit-eligible.length}문항은 비워 두었습니다.`:"풀이 유형마다 한 문제씩 보입니다. 같은 유형의 연습 문제는 각 문항 아래에서 선택하세요.";
+ if(choices.length>1){
+  const used=choices.slice(0,round+1).reduce((n,r)=>n+r.length,0);
+  byId("info").textContent=(round+1)+" / "+choices.length+"묶음　"+(used<eligible.length?"아직 보지 않은 유형 "+(eligible.length-used)+"개가 남았습니다.":"이 범위의 모든 유형을 한 번씩 보았습니다.")+(current.length<limit?" 마지막 묶음에는 앞에서 다루지 않은 "+current.length+"유형만 담았습니다.":"");
+ }
  for(const id of ["toggle","reset","print"])byId(id).disabled=!current.length;
  byId("items").replaceChildren(...current.map(card));
  if(!current.length)byId("items").innerHTML='<p class="empty">이 개념과 난도를 함께 만족하는 유형을 아직 등록하지 않았습니다. 난도나 개념을 바꿔 보세요.</p>';
@@ -209,9 +214,7 @@ byId("concept").onchange=e=>{concept=e.target.value;show()};
 byId("coverage").ontoggle=coverage;
 byId("toggle").onclick=()=>{const els=[...document.querySelectorAll("#items .solution")],on=els.some(e=>!e.open);els.forEach(e=>e.open=on);update()};
 byId("reroll").onclick=()=>{
- const choices=sets[scope],next=choices.findIndex((ids,i)=>i>round&&current.some(f=>!ids.includes(f.id)));
- round=next===-1?choices.findIndex(ids=>current.some(f=>!ids.includes(f.id))):next;
- for (const f of current) indices.set(f.id,(variant(f)+1)%f.tasks.length);
+ round=(round+1)%sets[scope].length;
  show();
 };
 byId("reset").onclick=()=>{for(const f of current)indices.set(f.id,(variant(f)+1)%f.tasks.length);show()};

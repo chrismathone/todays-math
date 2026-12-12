@@ -230,14 +230,24 @@ async function build() {
           if (group.length <= cap) continue;
           const key = [grade, level, scope, cap].join("|");
           const rounds: string[][] = [];
-          for (let i = 0; i < group.length; i++) {
-            const chosen = chooseReasoningSet(group, cap, rounds.at(-1), i);
+          const seen = new Set<string>();
+          while (seen.size < group.length) {
+            const wanted = Math.min(cap, group.length - seen.size);
+            const chosen = chooseReasoningSet(
+              group,
+              wanted,
+              [],
+              rounds.length,
+              seen,
+            );
             if (
-              chosen.size !== cap ||
-              (rounds.length > 0 &&
-                rounds.at(-1)!.every((id) => chosen.has(id)))
+              chosen.size !== wanted ||
+              [...chosen].some((id) => seen.has(id))
             )
-              continue;
+              throw Error(
+                "검토 묶음의 유형이 중복되거나 누락되었습니다. " + key,
+              );
+            for (const id of chosen) seen.add(id);
             rounds.push([...chosen]);
           }
           sets[key] = rounds;

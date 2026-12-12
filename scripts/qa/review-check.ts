@@ -115,12 +115,24 @@ async function inspect() {
               await page.locator("#info").innerText(),
               /비워 두었습니다/,
             );
-          if (await page.locator("#reroll").isVisible()) {
+          const seen = new Set(first);
+          while (seen.size < available.length) {
+            const remaining = available.length - seen.size;
             await page.locator("#reroll").click();
-            const second = await families();
-            assert.ok(second.some((id) => !first.includes(id)));
-            assert.equal(new Set(second).size, first.length);
-            assert.equal(await units(), Math.min(count, distinct));
+            const next = await families();
+            assert.equal(next.length, Math.min(count, remaining));
+            for (const id of next) {
+              assert.ok(id && available.includes(id) && !seen.has(id));
+              seen.add(id);
+            }
+          }
+          if (available.length > count) {
+            assert.equal(
+              await page.locator("#reroll").innerText(),
+              "첫 묶음 다시 보기",
+            );
+            await page.locator("#reroll").click();
+            assert.deepEqual(await families(), first);
           }
         }
         await page
