@@ -3,14 +3,12 @@ import { randomUUID } from "node:crypto";
 import type { TextbookItem } from "@/contracts/textbookExchange.contract";
 import type { QuickCreateComponents } from "@/contracts/textbookQuickCreate.contract";
 import type { TextbookSemantic } from "@/contracts/textbookSemantic.contract";
-import { classifyFormat } from "@/lib/problem/provenance";
 import { problemIneligibleReason } from "@/lib/problemEligibility";
 import { DEFAULT_PROBLEM_POOL } from "@/lib/problemPool";
 import { MISSING_ANSWER } from "@/lib/missingAnswer";
 import {
   captureProblemSnapshot,
   type CapturedSnapshot,
-  type ProblemSourceRow,
 } from "../../snapshotFromProblem";
 import { DEFAULT_ITEM_LAYOUT, loadProblemRows } from "../items";
 import { activityText } from "../quickCreateRecovery";
@@ -21,6 +19,7 @@ import {
   type QuickCreateLesson,
   type QuickCreateStage,
 } from "./context";
+import { selectLessonProblems } from "./variety";
 
 /** Every printed question, including an example's confirmation, consumes the shared quota. */
 export function enabledProblemStages(
@@ -94,28 +93,8 @@ export function quickCreateItemLayout(
   };
 }
 
-/** Engine family identity is recorded provenance; neither a code nor a null/solo key is proof. */
-export function verifiedExamplePairKey(row: ProblemSourceRow): string | null {
-  if (
-    !row.familyKey ||
-    !/^(?:elem:|mid:).+/.test(row.familyKey) ||
-    !row.solution?.trim()
-  )
-    return null;
-  return JSON.stringify([
-    row.unitId,
-    row.familyKey,
-    row.problemType,
-    row.difficulty,
-    classifyFormat(row),
-  ]);
-}
+export { verifiedExamplePairKey } from "./variety";
 
-type Selection = {
-  snapshot: CapturedSnapshot;
-  pair?: number;
-  example?: boolean;
-};
 export async function appendProblemStages(
   ctx: QuickCreateAssembly,
   lesson: QuickCreateLesson,
@@ -151,138 +130,74 @@ export async function appendProblemStages(
   );
   const ordered = ids.flatMap(({ id }) => {
     const row = byId.get(id);
-    return row && !problemIneligibleReason(row) ? [row] : [];
+    return row && row.unitId === unit.id && !problemIneligibleReason(row)
+      ? [row]
+      : [];
   });
-  const quota = stages.map(
-    (_, index) =>
-      Math.floor(input.problemCountPerUnit / stages.length) +
-      Number(index < input.problemCountPerUnit % stages.length),
-  );
-  const workedIndex = stages.findIndex(
-    (stage) => stage.activity === "workedExamples",
-  );
-  if (workedIndex >= 0 && quota[workedIndex] === 1) {
-    const donor = quota.findIndex(
-      (count, index) => index !== workedIndex && count > 1,
-    );
-    if (donor >= 0) {
-      quota[donor]--;
-      quota[workedIndex]++;
-    }
-  }
-  const selected: Selection[][] = stages.map(() => []);
-  const usedIds = new Set<string>(),
-    usedContent = new Set<string>();
-  const captures = new Map<string, CapturedSnapshot | null>();
-  const capture = async (row: ProblemSourceRow) => {
-    if (captures.has(row.id)) return captures.get(row.id)!;
-    const result = await captureProblemSnapshot(row, deps.loadFigure);
-    if (!result.ok) warnings.push(`${row.problemCode}: ${result.reason}`);
-    const value = result.ok ? result.snapshot : null;
-    captures.set(row.id, value);
-    return value;
-  };
-  const available = (row: ProblemSourceRow) =>
-    !usedIds.has(row.id) && !usedContent.has(row.content.trim());
-  const commit = (
-    row: ProblemSourceRow,
-    snapshot: CapturedSnapshot,
-    index: number,
-    pair?: number,
-    example?: boolean,
-  ) => {
-    usedIds.add(row.id);
-    usedContent.add(row.content.trim());
-    selected[index].push({
-      snapshot,
-      ...(pair === undefined ? {} : { pair, example }),
+  const activities = stages.map(({ activity }) => activity);
+  const captures = new Map<string, CapturedSnapshot>();
+  const failed = new Set<string>();
+  // Only freeze rows that a plan actually needs. A failed capture releases
+  // every seat (even the other half of a pair) before the next assignment.
+  const select = () =>
+    selectLessonProblems({
+      rows: ordered.filter(({ id }) => !failed.has(id)),
+      activities,
+      problemCountPerUnit: input.problemCountPerUnit,
+      difficulties: QUICK_CREATE_DIFFICULTIES[input.difficulty],
     });
-  };
-  const matches = (row: ProblemSourceRow, stage: QuickCreateStage) =>
-    stage.activity === "written"
-      ? classifyFormat(row) === "descriptive"
-      : stage.activity === "reasoning"
-        ? classifyFormat(row) === "descriptive" || row.problemType === "활용"
-        : true;
-  const take = async (index: number, count: number) => {
-    for (const row of ordered) {
-      if (count <= 0) break;
-      if (!available(row) || !matches(row, stages[index])) continue;
-      const snapshot = await capture(row);
-      if (!snapshot) continue;
-      commit(row, snapshot, index);
-      count--;
-    }
-  };
-  // Reserve scarce formats and complete pairs before general practice can consume them.
-  for (const activity of ["written", "reasoning"] as const) {
-    const index = stages.findIndex((stage) => stage.activity === activity);
-    if (index >= 0) await take(index, quota[index]);
-  }
-  if (workedIndex >= 0) {
-    const families = new Map<string, ProblemSourceRow[]>();
-    for (const row of ordered) {
-      const key = verifiedExamplePairKey(row);
-      if (key) families.set(key, [...(families.get(key) ?? []), row]);
-    }
-    let pair = 0;
-    for (const family of families.values()) {
-      if (selected[workedIndex].length + 2 > quota[workedIndex]) break;
-      const viable: Array<{
-        row: ProblemSourceRow;
-        snapshot: CapturedSnapshot;
-      }> = [];
-      for (const row of family) {
-        if (
-          !available(row) ||
-          viable.some(
-            (entry) => entry.row.content.trim() === row.content.trim(),
-          )
-        )
-          continue;
-        const snapshot = await capture(row);
-        if (snapshot) viable.push({ row, snapshot });
-        if (viable.length === 2) break;
+  let plan = select();
+  for (;;) {
+    const before = failed.size;
+    for (const { row } of plan.selected.flat()) {
+      if (captures.has(row.id)) continue;
+      const result = await captureProblemSnapshot(row, deps.loadFigure);
+      if (result.ok) captures.set(row.id, result.snapshot);
+      else {
+        failed.add(row.id);
+        warnings.push(`${row.problemCode}: ${result.reason}`);
       }
-      if (viable.length !== 2) continue;
-      commit(viable[0].row, viable[0].snapshot, workedIndex, pair, true);
-      commit(viable[1].row, viable[1].snapshot, workedIndex, pair++, false);
     }
+    if (failed.size === before) break;
+    plan = select();
   }
+  const { quota, remaining, blocked, searchLimited } = plan;
+  const selected = plan.selected.map((entries) =>
+    entries.map(({ row, ...entry }) => ({
+      ...entry,
+      snapshot: captures.get(row.id)!,
+    })),
+  );
   for (const [index, stage] of stages.entries()) {
-    if (!["workedExamples", "written", "reasoning"].includes(stage.activity))
-      await take(index, quota[index]);
+    if (selected[index].length >= quota[index]) continue;
+    const reason =
+      stage.activity === "workedExamples"
+        ? " 같은 유형·난이도의 서로 다른 예제와 확인문제가 모두 준비된 짝만 사용합니다."
+        : stage.activity === "written"
+          ? " 실제 서술형 문항만 사용합니다."
+          : stage.activity === "reasoning"
+            ? " 활용 또는 서술형 문항만 사용합니다."
+            : "";
+    const variety = blocked[index]
+      ? " 같은 유형이나 숫자만 바꾼 문항은 대표예제와 확인문제를 짝지을 때만 함께 넣습니다."
+      : "";
+    const redistribution =
+      remaining === 0
+        ? " 부족한 수는 선택한 다른 문제 구성에 배분했습니다."
+        : "";
+    warnings.push(
+      `${unit.section}: ${stage.title} ${quota[index]}문항 중 ${selected[index].length}문항을 넣었습니다.${reason}${variety}${redistribution}`,
+    );
   }
-  for (const [index, stage] of stages.entries()) {
-    if (selected[index].length < quota[index])
-      warnings.push(
-        `${unit.section}: ${stage.title} ${quota[index]}문항 중 ${selected[index].length}문항을 넣었습니다.${
-          stage.activity === "workedExamples"
-            ? " 같은 유형·난이도의 서로 다른 예제와 확인문제가 모두 준비된 짝만 사용합니다."
-            : " 부족한 수는 선택한 다른 문제 구성에 배분합니다."
-        }`,
-      );
-  }
-  let remaining =
-    input.problemCountPerUnit -
-    selected.reduce((sum, entries) => sum + entries.length, 0);
-  // Only selected components may receive a shortage, without exceeding the maximum.
-  while (remaining > 0) {
-    const before = remaining;
-    for (const [index, stage] of stages.entries()) {
-      if (!remaining) break;
-      if (stage.activity === "workedExamples") continue;
-      const count = selected[index].length;
-      await take(index, 1);
-      remaining -= selected[index].length - count;
-    }
-    if (before === remaining) break;
-  }
-  const actual = input.problemCountPerUnit - remaining;
   if (remaining)
     warnings.push(
-      `${unit.section}: 요청한 최대 ${input.problemCountPerUnit}문항 중 출제 가능한 서로 다른 ${actual}문항을 넣었습니다.`,
+      `${unit.section}: 요청한 최대 ${input.problemCountPerUnit}문항 중 출제 가능한 서로 다른 ${input.problemCountPerUnit - remaining}문항을 넣었습니다.`,
     );
+  if (searchLimited)
+    warnings.push(
+      `${unit.section}: 문항 조합 탐색 한도에 도달해 일부 활동은 다른 조합으로 더 채울 수 있습니다.`,
+    );
+
   const conceptKeys = concepts
     .filter((c) => c.unitId === unit.id)
     .map((c) => c.conceptKey);
