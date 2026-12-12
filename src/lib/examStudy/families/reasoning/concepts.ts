@@ -327,7 +327,7 @@ export const g5BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
 export const m2GraphsAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m2-valve-order": ["m2-04-07-c2", "m2-04-07-c4"],
   "reasoning-m2-express-stops": ["m2-04-07-c1", "m2-04-07-c4"],
-  "reasoning-m2-moving-area-ratios": ["m2-04-07-c4", "m2-04-07-c5"],
+  "reasoning-m2-marker-distances": ["m2-04-07-c4", "m2-04-07-c1"],
   "reasoning-m2-exchange-flows": ["m2-04-07-c2", "m2-04-07-c4"],
 };
 

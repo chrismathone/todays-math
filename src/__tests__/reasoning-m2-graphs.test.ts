@@ -5,7 +5,7 @@ import {
 } from "@/lib/examStudy/families/reasoning/m2Graphs";
 import { exchange } from "@/lib/examStudy/families/reasoning/m2Graphs/exchange";
 import { express } from "@/lib/examStudy/families/reasoning/m2Graphs/express";
-import { movingRatio } from "@/lib/examStudy/families/reasoning/m2Graphs/movingRatio";
+import { markerDistances } from "@/lib/examStudy/families/reasoning/m2Graphs/markerDistances";
 import { valves } from "@/lib/examStudy/families/reasoning/m2Graphs/valves";
 import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
@@ -152,25 +152,25 @@ describe("중2 · 일차함수의 활용 · 그래프에서 식 읽기", () => {
     },
   );
 
-  it.each(movingRatio.cases)(
-    "넓이 · 삼각형의 두 배 넓이를 직접 세어 자연수 시각과 배수를 검산한다 %#",
+  it.each(markerDistances.cases)(
+    "거리 · 두 로봇을 매초 한 번씩 움직여 자연수 시각과 배수를 검산한다 %#",
     (q) => {
       const {
         rise,
         up,
         down,
-        secondsPerUnit: w,
+        secondsPerCell: w,
       } = q.parameters as Record<string, number>;
       const crossing = w * down,
         atAxis = rise * crossing + up * w;
       const answers: string[] = [];
-      // The integer time before the crossing leaves at least 1/w of height.
+      // The integer time before the crossing leaves at least 1/w of distance.
       // Afterwards each whole second closes the scaled deficit by at least 1.
       for (let k = 1; k <= atAxis; k++) {
         const seconds: number[] = [];
         for (let t = 1; t <= crossing + atAxis; t++) {
-          const A = t * (up * w + rise * t);
-          const B = t * Math.abs(down * w - t);
+          const A = up * w + rise * t;
+          const B = Math.abs(down * w - t);
           if (A === B * k) seconds.push(t);
         }
         if (seconds.length === 2)
