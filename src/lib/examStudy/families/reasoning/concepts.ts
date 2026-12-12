@@ -389,6 +389,21 @@ export const g3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g3-reach-guarantee": ["e3-2-5-1-c4", "e3-2-5-1-c3"],
 };
 
+export const m1ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m1-reach-prime-sums": ["m1-01-01-c1", "m1-01-01-c3"],
+  "reasoning-m1-reach-prime-ring": ["m1-01-01-c1", "m1-01-01-c3"],
+  "reasoning-m1-reach-divisor-rows": ["m1-01-02-c5", "m1-01-02-c6"],
+  "reasoning-m1-reach-square-leaders": ["m1-01-02-c6", "m1-01-02-c7"],
+  "reasoning-m1-reach-hidden-greatest": ["m1-01-03-c3"],
+  "reasoning-m1-reach-common-choices": ["m1-01-03-c3"],
+  "reasoning-m1-reach-same-multiples": ["m1-01-04-c3", "m1-01-04-c5"],
+  "reasoning-m1-reach-matching-tests": ["m1-01-04-c3", "m1-01-04-c5"],
+  "reasoning-m1-reach-rank-neighbours": ["m1-02-02-c4", "m1-02-02-c5"],
+  "reasoning-m1-reach-marked-distances": ["m1-02-02-c4", "m1-02-02-c5"],
+  "reasoning-m1-reach-coefficient-pairs": ["m1-03-04-c4"],
+  "reasoning-m1-reach-exchanged-equation": ["m1-03-04-c4", "m1-03-04-c7"],
+};
+
 /** These are actually required by the solution. A second concept never
  * increases the number of distinct strategies available to a worksheet. */
 const core: Readonly<Record<string, readonly string[]>> = {
@@ -429,6 +444,7 @@ const core: Readonly<Record<string, readonly string[]>> = {
 export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
   {
     ...core,
+    ...m1ReachAnchors,
     ...g3ReachAnchors,
     ...m2ReachAnchors,
     ...m3CyclicAnchors,
