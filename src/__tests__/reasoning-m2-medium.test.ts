@@ -25,6 +25,7 @@ const parallel = byId("parallel-squares");
 const cord = byId("surface-cord");
 const missing = byId("missing-card");
 const bands = byId("area-bands");
+const moving = byId("equal-area-times");
 
 const values = (text: string) =>
   Array.from(text.matchAll(/\d+/g), (m) => Number(m[0]));
@@ -33,6 +34,7 @@ function changed(text: string, index: number, n: number) {
   return text.replace(/\d+/g, (v) => (cursor++ === index ? String(n) : v));
 }
 const terms: Record<string, string> = {
+  "m2-04-07-c5": "움직이는 점과 도형의 넓이",
   "m2-07-06-c1": "닮은 두 평면도형의 둘레의 길이의 비",
   "m2-07-06-c4": "닮은 두 평면도형의 넓이의 비",
   "m2-08-02-c1": "직사각형의 대각선",
@@ -67,7 +69,7 @@ describe("중2 심화중 교재와 지면", () => {
     expect(new Set(Object.values(m2MediumAnchors).flat())).toEqual(
       new Set(Object.keys(terms)),
     );
-    expect(m2MediumFamilies.length).toBeGreaterThanOrEqual(10);
+    expect(m2MediumFamilies.length).toBeGreaterThanOrEqual(11);
     const structures = new Set<string>();
     for (const f of m2MediumFamilies) {
       expect(f.id).toMatch(/^reasoning-m2-[a-z0-9-]+$/);
@@ -915,6 +917,74 @@ describe("빠진 카드와 색별 넓이의 역검산", () => {
     );
     expect(() =>
       bands.solve(gap.replace("1:3", "1:5").replace("4:5", "5:7")),
+    ).toThrow();
+  });
+});
+
+describe("일차함수의 활용 · 움직이는 점과 도형의 넓이", () => {
+  it("각 변의 속력으로 한 초씩 움직여 같은 넓이가 되는 모든 시각과 꼭짓점 사이의 구간을 확인한다", () => {
+    for (const { content, parameters, answer } of moving.cases) {
+      const [w, h, a, b, k] = values(content);
+      const [, , speed, shape, clue] = content.split(". ");
+      const base = shape.includes("ABP") ? "AB" : "DC";
+      const turn = speed.startsWith("두 변") ? "C" : "D";
+      const record = clue.includes("차는")
+        ? "차"
+        : clue.includes("합은")
+          ? "합"
+          : "배";
+      expect(parameters).toEqual({ w, h, a, b, turn, base, record, k });
+      const [t1, t2, s] = values(answer);
+      const distances: number[] = [];
+      for (let traveled = 0; traveled < h; traveled += a)
+        distances.push(traveled);
+      for (let traveled = 0; traveled < w; traveled += turn === "C" ? a : b)
+        distances.push(h);
+      for (let traveled = 0; traveled <= h; traveled += b)
+        distances.push(h - traveled);
+      const end = distances.length - 1;
+      const byArea = new Map<number, number[]>();
+      for (let time = 1; time < end; time++) {
+        const level = distances[time];
+        const area = (w * (base === "AB" ? level : h - level)) / 2;
+        byArea.set(area, [...(byArea.get(area) ?? []), time]);
+      }
+      const plateau = base === "AB" ? (w * h) / 2 : 0;
+      expect(byArea.get(plateau)!.length).toBeGreaterThan(2);
+      expect(byArea.get(s)).toEqual([t1, t2]);
+      expect(t1 + t2).not.toBe(end);
+      const twice = [...byArea.entries()].filter(
+        ([, times]) => times.length === 2,
+      );
+      const matches = twice.filter(([, [first, last]]) =>
+        record === "배"
+          ? last === k * first
+          : record === "합"
+            ? first + last === k
+            : last - first === k,
+      );
+      expect(matches).toEqual([[s, [t1, t2]]]);
+      const otherBase = shape.replace(
+        base === "AB" ? "ABP" : "DCP",
+        base === "AB" ? "DCP" : "ABP",
+      );
+      const swapped = moving.solve(content.replace(shape, otherBase));
+      expect(values(swapped)).toEqual([t1, t2, (w * h) / 2 - s]);
+      expect(swapped).not.toBe(answer);
+    }
+    const page = moving.cases[0].content;
+    // D and C are reached at seconds 6 and 11. Choosing those two
+    // overlooks the whole interval of constant area between them.
+    expect(() => moving.solve(changed(page, 4, 5))).toThrow();
+    expect(() => moving.solve(changed(page, 4, 14))).toThrow();
+    expect(moving.solve(changed(page, 4, 12))).toBe(
+      "출발 후 $\\frac{4}{3}$초와 $\\frac{40}{3}$초, 넓이 $\\frac{40}{3}$",
+    );
+    // At equal speeds every pair of matching heights has the same
+    // time sum. That sum alone cannot determine either instant.
+    const sumPage = moving.cases[4].content;
+    expect(() =>
+      moving.solve(changed(changed(sumPage, 3, 6), 4, 14)),
     ).toThrow();
   });
 });

@@ -107,6 +107,12 @@ function firstPair([kind, m, n, r]: (typeof measurements)[number][0]) {
 
 function make([first, second]: (typeof measurements)[number]): ReasoningCase {
   const { a, d, clue, proof } = firstPair(first);
+  const confirmP =
+    first[0] === "두 길이"
+      ? ""
+      : first[0] === "합과 비"
+        ? `점 $${P}$에서의 두 길이는 $${a}+${d}=${first[1]}$이고 $${a}:${d}=${first[2]}:${first[3]}$이므로 처음 조건에 맞는다. `
+        : `점 $${P}$에서의 두 길이는 ${first[0] === "합과 차" ? `$${a}+${d}=${first[1]}$이고` : `$${pa}=${a}$이고`} $${Math.max(a, d)}-${Math.min(a, d)}=${first[2]}$이므로 처음 조건에 맞는다. `;
   const gap = d * d - a * a;
   const [kind, m, n] = second;
   const large = gap > 0 ? qc : qb,
@@ -154,7 +160,7 @@ function make([first, second]: (typeof measurements)[number]): ReasoningCase {
       `각 쌍에서 앞의 식을 뒤의 식에서 빼면 $u^2$과 $v^2$이 각각 없어진다. 따라서 $${pd}^2-${pa}^2=k^2-h^2=${qc}^2-${qb}^2$이므로 $${PQ}$를 알 필요가 없다.`,
       `${proof} $${pd}^2-${pa}^2=${d}^2-${a}^2=${d * d}-${a * a}=${gap}$이므로 $${large}^2$이 $${small}^2$보다 $${diff}$만큼 크다.`,
       work,
-      `${check} 따라서 ${answer}이다.`,
+      `${confirmP}${check} 따라서 ${answer}이다.`,
     ],
     methods: [
       mark(

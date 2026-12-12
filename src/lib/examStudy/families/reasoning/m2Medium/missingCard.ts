@@ -94,7 +94,13 @@ function make([
   const relation = complement
     ? opposite
     : predicate.replace(/일$/, "인").replace(/아닐$/, "아닌");
-  const pairs = tracked.map(([x, y]) => `$(${x},${y})$`).join(", ");
+  const showPairs = (rows: number[][]) =>
+    rows.map(([x, y]) => `$(${x},${y})$`).join(", ");
+  const pairs = showPairs(tracked);
+  const sample = possible[0];
+  const exampleRemoval = drop
+    ? `예를 들어 $${sample}$을 빼면 ${showPairs(tracked.filter((pair) => pair.includes(sample)))}이 사라져 $${drop}$개가 줄어든다.`
+    : `예를 들어 $${sample}$은 위 목록에 없으므로 이 카드를 빼도 목록의 짝이 모두 남는다.`;
   const check = complement
     ? `이 짝은 $${tracked.length}-${drop}=${target}$개 남으므로 문제의 조건에 맞는 짝은 $${total}-${target}=${event}$개이다.`
     : `조건을 만족하는 짝은 $${tracked.length}-${drop}=${event}$개 남는다.`;
@@ -113,7 +119,7 @@ function make([
       `주어진 확률에 해당하는 짝은 $${total}\\times ${probability}=${event}$개이다. ${complement ? `나열할 짝을 줄이기 위해 반대 조건을 세면 $${total}-${event}=${target}$개가 남아야 한다.` : "이 짝들이 어떤 두 수로 이루어졌는지 살펴본다."}`,
       `카드를 빼기 전의 모든 수를 이용한다. ${replace ? `첫째 수마다 둘째 수를 $1$부터 $${n}$까지 모두 대입한다.` : `작은 수부터 고정하고 그보다 큰 수를 $${n}$까지 차례로 짝지으면 순서만 다른 짝을 거듭 세지 않는다.`} ${subject} ${relation} 짝은 ${pairs}이다.`,
       `이 짝이 처음에 $${tracked.length}$개였고 $${target}$개가 남아야 하므로 $${tracked.length}-${target}=${drop}$개가 사라져야 한다. ${replace ? `이때 $${example[0]}$을 빼면 $(${example.join(",")})$처럼 두 자리에 같은 수가 있는 짝도 한 번만 지운다.` : `한 장을 빼면 그 수가 앞이나 뒤에 있는 짝을 모두 지운다.`}`,
-      `위 목록에서 $1$부터 $${n}$까지 각 수가 들어간 짝을 세면 차례로 ${degree.map((v) => `$${v}$`).join(", ")}개이다. 따라서 정확히 $${drop}$개를 지우는 경우는 ${answer}뿐이다.`,
+      `${exampleRemoval} $1$부터 $${n}$까지 각 수가 들어간 짝을 세면 차례로 ${degree.map((v) => `$${v}$`).join(", ")}개이다. 따라서 ${drop ? `정확히 $${drop}$개를 지우는 수는` : "위 목록에 한 번도 나오지 않는 수는"} ${answer}뿐이다.`,
       `실제로 해당 카드를 빼면 ${check} $${event}\\div ${total}=${probability}$이므로 주어진 확률이 된다. 가능한 수는 ${answer}이다.`,
     ],
     methods: [

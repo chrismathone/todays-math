@@ -109,7 +109,7 @@ function make([b, c, division, area]: (typeof layouts)[number]): ReasoningCase {
     content: `$${abc}$에서 $${AB}=${b}$, $${AC}=${c}$이다. 점 $${D}$는 선분 $${AB}$의 내부에 있고 ${clue}. ${locations[area]}. ${ask}.`,
     answer,
     steps: [
-      `점 $${D}$와 점 $${E}$가 각각 점 $${A}$에서 점 $${B}$와 점 $${C}$ 쪽에 있으므로 $${angle("DAE")}=${angle("BAC")}$이다. 닮은 두 삼각형에서는 크기가 같은 이 각끼리 맞추고 나머지 두 각을 짝지을 수 있다.`,
+      `점 $${D}$와 점 $${E}$가 각각 점 $${A}$에서 점 $${B}$와 점 $${C}$ 쪽에 있으므로 $${angle("DAE")}=${angle("BAC")}$이다. 닮은 삼각형에서는 세 각의 크기가 각각 같다. 양쪽에서 공통인 각을 하나씩 빼도 남은 두 각의 크기가 각각 같으므로 이 공통인 각끼리 대응시켜도 된다.`,
       `공통인 각을 끼고 있는 두 변의 비가 같으면 $\\mathrm{SAS}$ 닮음이 된다. $${AD}$에 대응하는 변은 $${AB}$ 또는 $${AC}$이므로 두 경우를 모두 살핀다.`,
       `${split} 점 $${E}$에 대해서는 ${bound}.`,
       ...candidates.flatMap((v) => [v.proof, v.verification]),
