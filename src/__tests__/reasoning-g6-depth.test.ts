@@ -90,6 +90,12 @@ for (const f of g6DepthFamilies) {
     it("keeps genuinely different givens, balanced branches and case-specific marking", () => {
       const cases = f.cases;
       expect(cases.length).toBeGreaterThanOrEqual(12);
+      const wording = cases.map((c) =>
+        c.content.replace(/\d+(?:\.\d+)?/g, "#"),
+      );
+      expect(new Set(wording).size, "questions differing only in numbers").toBe(
+        cases.length,
+      );
       for (const key of [
         "parameters",
         "content",
@@ -493,7 +499,14 @@ describe("two library records", () => {
 describe("extreme tile ratio at checkpoints", () => {
   it("checks every earlier stop by counting gaps and then replays the printed construction", () => {
     for (const { content, answer, parameters, steps } of tiles.cases) {
-      const [total, blue, tail, cap, interval, p, q] = digits(content);
+      const [total, blue, tail, cap, ...conditions] = digits(content);
+      const reference = content.includes("줄의 전체 길이")
+        ? "length"
+        : content.includes("흰 타일 수에 대한")
+          ? "white"
+          : "all";
+      const width = reference === "length" ? conditions.shift()! : 1;
+      const [interval, p, q] = conditions;
       const color = content.includes("끝에는 파란") ? "파란" : "흰";
       const comparison = content.match(/이상|초과|이하|미만/)![0];
       expect(parameters).toEqual({
@@ -503,6 +516,8 @@ describe("extreme tile ratio at checkpoints", () => {
         cap,
         tail,
         interval,
+        reference,
+        ...(reference === "length" ? { width } : {}),
         ratio: [p, q],
         comparison,
       });
@@ -511,8 +526,18 @@ describe("extreme tile ratio at checkpoints", () => {
         strict = comparison === "초과" || comparison === "미만";
       expect(size).toBe(total + when);
       expect(when % interval).toBe(0);
-      function qualifies(count: number, length: number, open: boolean) {
-        const margin = (count * q - length * p) * (high ? 1 : -1);
+      function qualifies(
+        count: number,
+        length: number,
+        open: boolean,
+        scale = width,
+      ) {
+        const white = length - count;
+        const current =
+          reference === "white"
+            ? count / white
+            : (count * scale) / (white + count * scale);
+        const margin = (current - p / q) * (high ? 1 : -1);
         return open ? margin > 0 : margin >= 0;
       }
       // Divide limited tiles among the spaces on either side of the
@@ -522,12 +547,13 @@ describe("extreme tile ratio at checkpoints", () => {
         max = cap,
         period = interval,
         open = strict,
+        scale = width,
       ) {
         for (let t = period; t <= when; t += period) {
           for (let limited = 0; limited <= t; limited++) {
             if (limited > max - run + (t - limited) * max) continue;
             const count = blue + (high ? limited : t - limited);
-            if (qualifies(count, total + t, open)) return t;
+            if (qualifies(count, total + t, open, scale)) return t;
           }
         }
         return Infinity;
@@ -536,6 +562,9 @@ describe("extreme tile ratio at checkpoints", () => {
       expect(earliest(0)).toBeLessThan(when);
       expect(earliest(tail, total + when)).toBeLessThan(earliest(0));
       expect(earliest(tail, cap, interval, !strict)).not.toBe(when);
+      if (reference === "length") {
+        expect(earliest(tail, cap, interval, strict, 1)).not.toBe(when);
+      }
       if (interval !== 1) expect(earliest(tail, cap, 1)).toBeLessThan(when);
       const code = steps.join(" ").match(/‘([파흰]{2,})’/)![1];
       expect(code.length).toBe(when);
@@ -555,6 +584,35 @@ describe("extreme tile ratio at checkpoints", () => {
         ).toBe(true);
       }
     }
+  });
+  it("uses the stated reference quantity and the different lengths in unlisted questions", () => {
+    const relative = tiles.cases[1].content;
+    const measured = tiles.cases[3].content;
+    expect(tiles.solve(relative.replace("{5}{2}", "{2}{1}"))).toBe(
+      "추가 $2$장, 전체 $25$장",
+    );
+    expect(tiles.solve(measured.replace("$5$배", "$4$배"))).toBe(
+      "추가 $11$장, 전체 $30$장",
+    );
+    expect(() =>
+      tiles.solve(
+        measured.replace(
+          "줄의 전체 길이에 대한 파란 부분 길이",
+          "전체 타일 수에 대한 파란 타일 수",
+        ),
+      ),
+    ).toThrow();
+    expect(() =>
+      tiles.solve(
+        relative.replace(
+          "흰 타일 수에 대한 파란 타일 수",
+          "줄의 전체 길이에 대한 파란 부분 길이",
+        ),
+      ),
+    ).toThrow();
+    expect(() =>
+      tiles.solve(relative.replace("흰 타일 수에 대한", "전체 타일 수에 대한")),
+    ).toThrow();
   });
   it("solves a new feasible target and rejects forbidden history, impossible goals and contradictory colours", () => {
     const q = tiles.cases[0].content;
