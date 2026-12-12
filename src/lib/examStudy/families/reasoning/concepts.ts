@@ -331,6 +331,21 @@ export const m2GraphsAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m2-exchange-flows": ["m2-04-07-c2", "m2-04-07-c4"],
 };
 
+export const g6ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g6-reach-visitors": ["e6-1-4-1-c1", "e6-1-4-1-c2"],
+  "reasoning-g6-reach-buttons": ["e6-1-4-1-c1", "e6-1-4-1-c3"],
+  "reasoning-g6-reach-edges": ["e6-1-4-2-c1", "e6-1-4-2-c3"],
+  "reasoning-g6-reach-rods": ["e6-1-4-2-c1", "e6-1-4-2-c3"],
+  "reasoning-g6-reach-harvest": ["e6-1-5-1-c1", "e6-1-5-1-c3"],
+  "reasoning-g6-reach-clubs": ["e6-1-5-1-c1", "e6-1-5-1-c2"],
+  "reasoning-g6-reach-magnets": ["e6-1-5-3-c1", "e6-1-5-3-c3"],
+  "reasoning-g6-reach-courses": ["e6-1-5-3-c1", "e6-1-5-3-c3"],
+  "reasoning-g6-reach-ruler": ["e6-2-5-1-c5", "e6-2-5-1-c6"],
+  "reasoning-g6-reach-lights": ["e6-2-5-1-c1", "e6-2-5-1-c5"],
+  "reasoning-g6-reach-grid": ["e6-2-5-3-c1", "e6-2-5-3-c3"],
+  "reasoning-g6-reach-cutout": ["e6-2-5-3-c1", "e6-2-5-3-c2"],
+};
+
 /** These are actually required by the solution. A second concept never
  * increases the number of distinct strategies available to a worksheet. */
 const core: Readonly<Record<string, readonly string[]>> = {
@@ -371,6 +386,7 @@ const core: Readonly<Record<string, readonly string[]>> = {
 export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
   {
     ...core,
+    ...g6ReachAnchors,
     ...m2GraphsAnchors,
     ...g5BridgeAnchors,
     ...g4BridgeAnchors,
