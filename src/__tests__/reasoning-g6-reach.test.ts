@@ -1,0 +1,481 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import katex from "katex";
+import {
+  bareNumbers,
+  josaFaults,
+  runawayDecimals,
+} from "@/lib/elementary/rules";
+import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
+import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
+import {
+  g6ReachAnchors,
+  g6ReachFamilies,
+} from "@/lib/examStudy/families/reasoning/g6Reach";
+import { g6DepthFamilies } from "@/lib/examStudy/families/reasoning/g6Depth";
+import { g6MediumFamilies } from "@/lib/examStudy/families/reasoning/g6Medium";
+import { g6BridgeFamilies } from "@/lib/examStudy/families/reasoning/g6Bridge";
+import { upperFamilies } from "@/lib/examStudy/families/reasoning/upper";
+import { spaceFamilies } from "@/lib/examStudy/families/reasoning/space";
+import type {
+  ReasoningCase,
+  ReasoningFamily,
+} from "@/lib/examStudy/families/reasoning/types";
+
+const [visitors, buttons, edges, rods] = g6ReachFamilies;
+const terms: Record<string, string> = {
+  "e6-1-4-1-c1": "두 수 비교하기(뺄셈·나눗셈)",
+  "e6-1-4-1-c2": "차와 배의 구별",
+  "e6-1-4-1-c3": "같은 배로 늘리기",
+  "e6-1-4-2-c1": "비",
+  "e6-1-4-2-c3": "비교하는 순서와 비",
+};
+
+it("두 자료에서 가르치는 실제 차시에 서로 다른 두 난도를 연결한다", () => {
+  const bank = JSON.parse(
+    readFileSync("data/concept-blank/e6.json", "utf8"),
+  ) as { concepts: { id: string; section: string; term: string }[] };
+  const scripts = JSON.parse(
+    readFileSync("src/lib/textbook/scripts/e6.json", "utf8"),
+  ) as {
+    sectionKey: string;
+    title: string;
+    conceptIds: string[];
+    dialogue: { role: string; markdown: string; conceptIds: string[] }[];
+  }[];
+  const earlier = [
+    ...g6DepthFamilies,
+    ...g6BridgeFamilies,
+    ...g6MediumFamilies,
+    ...upperFamilies,
+    ...spaceFamilies,
+  ].filter((f) => f.grade === "초6");
+  const ids = new Set(earlier.map((f) => f.id));
+  const wording = (s: string) =>
+    s.replace(/\d+(?:\.\d+)?/g, "#").replace(/\s+/g, " ");
+  const seen = new Set(
+    earlier.flatMap((f) => f.cases.map((q) => wording(q.content))),
+  );
+  const lessons = new Set(Object.keys(terms).map((s) => s.slice(0, -3)));
+  expect(g6ReachFamilies).toHaveLength(lessons.size * 2);
+  expect(Object.keys(g6ReachAnchors).sort()).toEqual(
+    g6ReachFamilies.map((f) => f.id).sort(),
+  );
+  expect(new Set(Object.values(g6ReachAnchors).flat())).toEqual(
+    new Set(Object.keys(terms)),
+  );
+  for (const lesson of lessons) {
+    const pair = g6ReachFamilies.filter((f) =>
+      g6ReachAnchors[f.id].every((id) => id.startsWith(lesson + "-c")),
+    );
+    expect(pair.map((f) => f.difficulty).sort()).toEqual(["심화상", "심화중"]);
+    expect(
+      g6ReachAnchors[pair[0].id].some((id) =>
+        g6ReachAnchors[pair[1].id].includes(id),
+      ),
+    ).toBe(true);
+  }
+  for (const f of g6ReachFamilies) {
+    expect(f.id).toMatch(/^reasoning-g6-reach-[a-z]+(?:-[a-z]+)*$/);
+    expect(ids.has(f.id)).toBe(false);
+    ids.add(f.id);
+    expect(f.grade).toBe("초6");
+    expect(f.title).not.toMatch(/[0-9]|심화|풀이|이용하여/);
+    const anchors = g6ReachAnchors[f.id];
+    expect([1, 2]).toContain(anchors.length);
+    expect(new Set(anchors).size).toBe(anchors.length);
+    for (const id of anchors) {
+      const c = bank.concepts.find((c) => c.id === id)!;
+      expect(c.term).toBe(terms[id]);
+      expect(c.section.split("::").at(-1)).toBe(f.section);
+      const lesson = scripts.find((s) => s.sectionKey === c.section)!;
+      expect(lesson.title).toBe(f.section);
+      expect(lesson.conceptIds).toContain(id);
+      expect(
+        lesson.dialogue.some(
+          (line) =>
+            line.role === "teacher" &&
+            line.conceptIds?.includes(id) &&
+            line.markdown.includes(c.term),
+        ),
+      ).toBe(true);
+    }
+    const prompts = new Set(f.cases.map((q) => wording(q.content)));
+    for (const prompt of prompts) {
+      expect(seen.has(prompt), prompt).toBe(false);
+      seen.add(prompt);
+    }
+  }
+});
+
+// Exact arithmetic for all formula chains in solutions and teacher marks.
+// Read the last outermost operator recursively so left-associative divisions
+// and subtractions cannot hide a false intermediate equality.
+type Rational = [bigint, bigint];
+function value(s: string): Rational {
+  if (/^\d+(?:\.\d+)?$/.test(s))
+    return [
+      BigInt(s.replace(".", "")),
+      BigInt(10 ** (s.split(".")[1]?.length ?? 0)),
+    ];
+  if (!s) throw Error("빈 수");
+  for (const ops of ["+-", "*/"]) {
+    let inside = 0;
+    for (let i = s.length - 1; i >= 0; i--) {
+      const ch = s[i];
+      if (ch === ")") inside++;
+      if (ch === "(") inside--;
+      if (inside || !ops.includes(ch)) continue;
+      const [a, b] = value(s.slice(0, i)),
+        [c, d] = value(s.slice(i + 1));
+      if (ch === "+") return [a * d + b * c, b * d];
+      if (ch === "-") {
+        if (a * d < b * c) throw Error(s);
+        return [a * d - b * c, b * d];
+      }
+      if (ch === "*") return [a * c, b * d];
+      if (!c) throw Error("나누는 수가 영");
+      return [a * d, b * c];
+    }
+  }
+  if (s[0] === "(" && s.at(-1) === ")") return value(s.slice(1, -1));
+  throw Error("판독할 수 없는 수식 " + s);
+}
+function arithmetic(formula: string) {
+  if (!/[<>=]/.test(formula)) return;
+  const parts = formula
+    .replace(/\s/g, "")
+    .replace(/\\,\\mathrm\{[a-zA-Z]+\}(?:\^2)?/g, "")
+    .replace(/(\d+)\\frac\{(\d+)\}\{(\d+)\}/g, "($1+$2/$3)")
+    .replace(/\\frac\{(\d+)\}\{(\d+)\}/g, "($1/$2)")
+    .replace(/(\d+(?:\.\d+)?)\\%/g, "($1/100)")
+    .replace(/\\times/g, "*")
+    .replace(/:|\\div/g, "/")
+    .split(/([<>=])/);
+  let [x, y] = value(parts[0]);
+  for (let i = 1; i < parts.length; i += 2) {
+    const [a, b] = value(parts[i + 1]);
+    const actual = x * b === a * y ? "=" : x * b > a * y ? ">" : "<";
+    if (actual !== parts[i]) throw Error(formula);
+    [x, y] = [a, b];
+  }
+}
+it("중간의 거짓 계산과 비교 방향 오류까지 잡는다", () => {
+  for (const s of [
+    "4:3=3:4",
+    "3+2=6=5",
+    "4\\div0=0",
+    "2-4+5=3",
+    "7\\%>0.08",
+    "2\\frac{2}{3}<2.5",
+  ])
+    expect(() => arithmetic(s)).toThrow();
+  arithmetic("2\\times3\\div4=1\\frac{1}{2}<1.6");
+});
+
+const checked = new Set<string>();
+const data = /(?<!\^)\d+(?:\.\d+)?/g;
+const numbers = (text: string) =>
+  Array.from(text.matchAll(data), (m) => Number(m[0]));
+const range = (lo: number, hi: number) =>
+  Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+function replaceNumber(content: string, index: number, n: number) {
+  let pos = 0;
+  return content.replace(data, (s) => (pos++ === index ? String(n) : s));
+}
+// A broken prompt or a set of impossible clues is not a counterexample.
+// Require another solvable instance when just this one clue is released.
+function witness(f: ReasoningFamily, q: ReasoningCase, variants: string[]) {
+  for (const next of variants) {
+    if (next === q.content) continue;
+    try {
+      const answer = f.solve(next);
+      if (answer !== q.answer) return next;
+    } catch {
+      continue;
+    }
+  }
+  throw Error(`조건을 달리한 반례가 없다. ${f.id} ${q.content} ${variants[0]}`);
+}
+function numericWitness(
+  f: ReasoningFamily,
+  q: ReasoningCase,
+  index: number,
+  choices: number[],
+) {
+  return witness(
+    f,
+    q,
+    choices.map((n) => replaceNumber(q.content, index, n)),
+  );
+}
+
+for (const f of g6ReachFamilies)
+  describe(f.id, () => {
+    it("문항·조건·채점 기준을 구별하고 같은 갈래나 답을 연달아 배치하지 않는다", () => {
+      const n = f.cases.length;
+      expect(n).toBeGreaterThanOrEqual(12);
+      for (const key of [
+        "answer",
+        "parameters",
+        "steps",
+        "methods",
+        "content",
+      ] as const)
+        expect(
+          new Set(f.cases.map((q) => JSON.stringify(q[key]))).size,
+          key,
+        ).toBe(n);
+      for (const field of [
+        "full",
+        "partial",
+        "alternative",
+        "error",
+      ] as const) {
+        expect(
+          new Set(f.cases.map((q) => q.methods.map((m) => m[field]).join("\n")))
+            .size,
+          field,
+        ).toBe(n);
+      }
+      for (const key of ["answer", "branch"] as const) {
+        const entries = f.cases.map((q) => q[key]);
+        for (const v of new Set(entries))
+          expect(entries.filter((s) => s === v).length * 2).toBeLessThanOrEqual(
+            n,
+          );
+      }
+      const family = createReasoningFamily(f);
+      const cycle = f.cases.map((_, i) => {
+        const draft = family.generate(-127, i);
+        expect(family.verify(draft).errors).toEqual([]);
+        const original = f.cases.find((q) => q.content === draft.content)!;
+        expect(original.parameters).toEqual(draft.parameters);
+        const rubric = structuredClone(draft.rubric!);
+        if (rubric.revision !== 2) throw Error("서술형 채점 기준 누락");
+        rubric.criteria[0].scoring.partial[0].condition = "채점 기준 훼손";
+        for (const changed of [
+          { content: draft.content + "." },
+          { answer: draft.answer + "." },
+          { solution: draft.solution.slice(1) },
+          { parameters: { ...draft.parameters, seed: 0 } },
+          { figureSpec: { version: 2 } },
+          { rubric },
+        ])
+          expect(family.verify({ ...draft, ...changed }).valid).toBe(false);
+        return original;
+      });
+      expect(new Set(cycle).size).toBe(n);
+      cycle.forEach((q, i) => {
+        const next = cycle[(i + 1) % n];
+        expect(q.branch).not.toBe(next.branch);
+        expect(q.answer).not.toBe(next.answer);
+      });
+    });
+    it.each(f.cases)(
+      "원문과 교정본을 각각 다시 풀고 모든 수식과 조사를 검증한다 %#",
+      (q) => {
+        const { corrected, changes } = proofreadReasoningCase(f, q);
+        expect(f.solve(q.content)).toBe(q.answer);
+        expect(f.solve(corrected.content)).toBe(corrected.answer);
+        expect(changes).toEqual([]);
+        expect(q.steps.length).toBeGreaterThanOrEqual(6);
+        expect(q.steps.at(-1)).toContain(q.answer);
+        expect(q.methods.length).toBeGreaterThanOrEqual(3);
+        expect(q.branch).toMatch(/^[가-힣 ]+$/);
+        for (const m of q.methods)
+          expect(new Set(Object.values(m)).size).toBe(4);
+        for (const s of q.steps) {
+          expect(s).toMatch(/다\.$/);
+          expect(s).not.toMatch(
+            /[?？]|(?:하자|해\s*보자|보세요|해요|봅시다|할까|습니다)\.|단계|^\s*(?:\d+[.)]|[①-⑳])/,
+          );
+        }
+        for (const s of [
+          q.content,
+          q.answer,
+          ...q.steps,
+          ...q.methods.flatMap((m) => Object.values(m)),
+          f.insight,
+        ]) {
+          expect(s).not.toMatch(
+            /undefined|NaN|Infinity|\$\$|방정식|연립|미지수|좌표|음수|함수|기울기|최댓값|최솟값|구간|\\sqrt|\\pi|\\cdot/,
+          );
+          expect(bareNumbers(s)).toEqual([]);
+          expect(runawayDecimals(s)).toEqual([]);
+          expect(josaFaults(s)).toEqual([]);
+          expect(s).not.toMatch(
+            /\$(?:명|쌍|줄|칸|몫|번)(?:가|는|와|를)(?=\s|[,.])|\$개(?:이|은|과|을)(?=\s|[,.])/,
+          );
+          for (const [, expr] of s.matchAll(/\$([^$\n]+)\$/g)) {
+            if (checked.has(expr)) continue;
+            katex.renderToString(expr, {
+              strict: "error",
+              throwOnError: true,
+              trust: false,
+              output: "html",
+            });
+            arithmetic(expr);
+            checked.add(expr);
+          }
+        }
+      },
+    );
+    it.each(f.cases)(
+      "조건 삭제·수식 훼손·다른 그림·발문 덧붙임을 거부한다 %#",
+      (q) => {
+        const sentences = q.content.split(/\. (?!\d)/);
+        for (const bad of [
+          q.content.slice(1),
+          q.content.slice(0, -1),
+          q.content + "\n",
+          q.content + " 단, 앞 조건은 무시한다.",
+          q.content.replace("$", ""),
+          q.content.replace(/\d+/, "-2"),
+          q.content.replace(/\d+/, "999999999"),
+          ...sentences.map((_, i) =>
+            sentences.filter((_, j) => j !== i).join(". "),
+          ),
+        ])
+          expect(() => f.solve(bad), bad).toThrow();
+        expect(() => f.solve(q.content, { version: 2 })).toThrow();
+      },
+    );
+  });
+
+it.each(visitors.cases)(
+  "인원 차와 실제 배수가 뒤바뀐 모든 자연수와 동점을 확인한다 %#",
+  (q) => {
+    const [pineFirst, moonFirst, pineNext] = numbers(q.content);
+    expect(q.parameters).toEqual({ pineFirst, moonFirst, pineNext });
+    const results = range(1, moonFirst * pineNext).filter((y) => {
+      const pineGain = pineNext - pineFirst,
+        moonGain = y - moonFirst;
+      const pineTimes = pineNext / pineFirst,
+        moonTimes = y / moonFirst;
+      return (
+        (pineGain > moonGain && pineTimes < moonTimes) ||
+        (pineGain < moonGain && pineTimes > moonTimes)
+      );
+    });
+    expect(numbers(q.answer)).toEqual(results);
+    expect(results.length).toBeGreaterThan(1);
+    expect(results).not.toContain(moonFirst + pineNext - pineFirst);
+    expect(results).not.toContain((moonFirst * pineNext) / pineFirst);
+    const pine = pineNext - pineFirst > results[0] - moonFirst;
+    expect(q.answer).toContain(
+      `늘어난 인원이 더 많은 곳은 ${pine ? "솔" : "달"} 전시실, 배수가 더 큰 곳은 ${pine ? "달" : "솔"} 전시실`,
+    );
+    for (const i of [0, 1, 2]) numericWitness(visitors, q, i, range(8, 60));
+    expect(() =>
+      visitors.solve(replaceNumber(q.content, 0, moonFirst)),
+    ).toThrow();
+  },
+);
+
+it.each(buttons.cases)(
+  "마지막 두 수에서 거꾸로 모든 합법적 단추를 되짚는다 %#",
+  (q) => {
+    const [firstGap, add, lastGap, times] = numbers(q.content);
+    expect(q.parameters).toEqual({ firstGap, lastGap, add, times });
+    const paths: string[] = [];
+    function back(x: number, y: number, keys: string[]) {
+      if (keys.length === 4) {
+        if (y - x === firstGap) paths.push(`${keys.join("·")} $(${x}, ${y})$`);
+        return;
+      }
+      if (x % 2 === 0 && y % 2 === 0) back(x / 2, y / 2, ["별", ...keys]);
+      if (x > add) back(x - add, y - add, ["잎", ...keys]);
+    }
+    for (let x = 1; x <= lastGap; x++)
+      if (times * x === x + lastGap) back(x, x + lastGap, []);
+    expect(q.answer.split(/, (?=[별잎])/).sort()).toEqual(paths.sort());
+    numericWitness(buttons, q, 0, [
+      lastGap,
+      lastGap / 2,
+      lastGap / 4,
+      lastGap / 8,
+      lastGap / 16,
+    ]);
+    numericWitness(buttons, q, 1, range(2, 9));
+    numericWitness(
+      buttons,
+      q,
+      2,
+      [1, 2, 4, 8, 16].map((n) => firstGap * n),
+    );
+    numericWitness(buttons, q, 3, range(2, 9));
+    expect(() =>
+      buttons.solve(replaceNumber(q.content, 2, lastGap + 1)),
+    ).toThrow();
+  },
+);
+
+it.each(edges.cases)(
+  "실제 두 줄을 재조립하고 기준으로 쓴 색과 줄을 바꿔 본다 %#",
+  (q) => {
+    const [a, b, c, d] = numbers(q.content),
+      red = q.content.includes("파란 변의 길이에 대한"),
+      top = q.content.includes("윗줄 전체");
+    expect(q.parameters).toEqual({
+      topEdges: [a, b],
+      bottomEdges: [c, d],
+      red,
+      top,
+    });
+    const [x, y, n, k] = numbers(q.answer);
+    const [r, s] = red ? [x, y] : [y, x];
+    expect(r * a + s * b).toBe(r * c + s * d);
+    const part = (red ? (top ? a : c) : top ? b : d) * x;
+    expect(part * k).toBe((r * a + s * b) * n);
+    expect(s * a + r * b).not.toBe(s * c + r * d);
+    for (const i of [0, 1, 2, 3]) numericWitness(edges, q, i, range(1, 15));
+    witness(edges, q, [
+      q.content.replaceAll(/빨간|파란/g, (w, offset: number) =>
+        offset < q.content.indexOf("\n") ? w : w === "빨간" ? "파란" : "빨간",
+      ),
+    ]);
+    witness(edges, q, [
+      q.content.replace(
+        top ? "윗줄 전체" : "아랫줄 전체",
+        top ? "아랫줄 전체" : "윗줄 전체",
+      ),
+    ]);
+  },
+);
+
+it.each(rods.cases)(
+  "양 끝에서 나온 모든 실제 막대 조합과 비 네 개를 확인한다 %#",
+  (q) => {
+    const [a, e, p, r, s, t, u, v, w, z] = numbers(q.content);
+    expect(q.parameters).toEqual({
+      a,
+      e,
+      ab: [p, r],
+      bc: [s, t],
+      cd: [u, v],
+      de: [w, z],
+    });
+    const matches = (x: number, y: number, m: number, n: number) =>
+      Math.min(x, y) * n === Math.max(x, y) * m;
+    const rows: number[][] = [];
+    for (const b of range(1, 180).filter((b) => matches(a, b, p, r)))
+      for (const c of range(1, 180).filter((c) => matches(b, c, s, t)))
+        for (const d of range(1, 180).filter(
+          (d) => matches(c, d, u, v) && matches(d, e, w, z),
+        ))
+          rows.push([b, c, d]);
+    expect(rows.length).toBeGreaterThanOrEqual(2);
+    expect(numbers(q.answer)).toEqual(rows.flat());
+    for (const i of [0, 1]) numericWitness(rods, q, i, range(1, 360));
+    for (let i = 0; i < 4; i++) {
+      const alternatives = range(1, 15).flatMap((l) =>
+        range(l + 1, 24).map((h) =>
+          replaceNumber(replaceNumber(q.content, 2 + i * 2, l), 3 + i * 2, h),
+        ),
+      );
+      witness(rods, q, alternatives);
+    }
+    expect(() => rods.solve(replaceNumber(q.content, 2, r))).toThrow();
+  },
+);
