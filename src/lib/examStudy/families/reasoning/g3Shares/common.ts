@@ -16,6 +16,8 @@ export {
 
 export const parts = "1-6-3 분수 알아보기(2)";
 export const decimalOrder = "1-6-7 소수의 크기 비교";
+export const bundles = "2-4-1 분수로 나타내기";
+export const unitShare = "2-4-2 분수만큼은 얼마인지 알아보기 (1)";
 
 // Preserve the named unit even for a whole or an improper fraction.
 export const fraction = (count: number, parts: number) =>

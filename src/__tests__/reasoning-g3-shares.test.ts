@@ -44,6 +44,11 @@ const terms: Record<string, string> = {
   "e3-1-6-3-c2": "분자가 $1$인 분수가 모인 크기",
   "e3-1-6-7-c1": "소수 비교의 첫 단계",
   "e3-1-6-7-c2": "소수 한 자리 비교",
+  "e3-2-4-1-c1": "묶음 전체의 분수",
+  "e3-2-4-1-c2": "분모가 세는 묶음",
+  "e3-2-4-1-c3": "묶는 방법과 분수",
+  "e3-2-4-2-c1": "전체의 단위분수만큼",
+  "e3-2-4-2-c2": "단위분수만큼과 나눗셈",
 };
 
 it("uses actual textbook concepts shared by the two levels of each new lesson", () => {
@@ -75,6 +80,8 @@ it("uses actual textbook concepts shared by the two levels of each new lesson", 
     expect(selected.map((f) => f.section.split(" ")[0]).sort()).toEqual([
       "1-6-3",
       "1-6-7",
+      "2-4-1",
+      "2-4-2",
     ]);
   }
   for (const f of families) {
@@ -556,6 +563,302 @@ it("has different puzzles after removing card values, initial order and reflecti
           [r, l, 6 - pos],
         ].sort()[0],
       ];
+    }),
+  );
+});
+
+const marbles = family("marbles");
+// Enumerate sorted bag contents. A witness needs an actual packing of
+// all red marbles, with exactly the printed number of two-colour bags.
+function bagAnswer([total, red, size, mixed]: number[]) {
+  if (total % size || size < 2 || total <= red || mixed * size >= total)
+    return "";
+  const all = total / size;
+  const possible: number[] = [];
+  function fill(count: number, rest: number, atLeast: number): boolean {
+    if (count === 0) return !rest;
+    for (let k = atLeast; k < size && k <= rest; k++)
+      if (fill(count - 1, rest - k, k)) return true;
+    return false;
+  }
+  for (let number = 0; number <= all - mixed; number++)
+    if (fill(mixed, red - number * size, 1)) possible.push(number);
+  if (possible.includes(0)) return "";
+  return possible.map((v) => frac(v, all)).join(", ");
+}
+it.each(marbles.cases)(
+  "reconstructs actual bag fillings for every fraction %#",
+  (q) => {
+    const data = digits(q.content);
+    const [total, red, size, mixed] = data;
+    expect(q.parameters).toEqual({ total, red, size, mixed });
+    witnesses(
+      marbles,
+      data,
+      q.answer,
+      [span(6, 90), span(1, total - 1), span(2, 9), span(1, 6)],
+      bagAnswer,
+      (v) => change(q.content, v),
+    );
+    const rows = q.steps.filter((s) =>
+      s.includes("두 색을 섞을 봉지에 빨간 구슬을 차례로"),
+    );
+    const answers = q.answer.split(", ");
+    expect(rows.length).toBeGreaterThanOrEqual(2);
+    expect(rows).toHaveLength(answers.length);
+    for (const [i, line] of rows.entries()) {
+      const [p, bags] = digits(answers[i]);
+      const counts = digits(line.split("차례로 ")[1].split(" 넣으면")[0]);
+      expect(line).toContain(answers[i]);
+      expect(counts).toHaveLength(mixed);
+      expect(counts.every((c) => c > 0 && c < size)).toBe(true);
+      expect(counts.reduce((r, n) => r + n, p * size)).toBe(red);
+      expect(
+        counts.reduce((v, n) => v + size - n, (bags - mixed - p) * size),
+      ).toBe(total - red);
+    }
+    expect(() =>
+      marbles.solve(change(q.content, [total + 1, red, size, mixed])),
+    ).toThrow();
+    expect(() =>
+      marbles.solve(change(q.content, [total, 1, size, mixed])),
+    ).toThrow();
+    expect(() =>
+      marbles.solve(q.content.replace("두 색이 함께", "한 색만")),
+    ).toThrow();
+  },
+);
+
+const cartons = family("cartons");
+function cartonAnswer([s, d]: number[]) {
+  const possible: string[] = [];
+  // Compare the fractions as actual selected book counts in both
+  // packings. No use of the author's per-box increment.
+  for (let boxes = 1; boxes < s; boxes++) {
+    const packs = s - boxes;
+    if (packs <= boxes || packs % boxes) continue;
+    for (let a = 1; a <= boxes; a++)
+      for (let b = 1; b <= packs; b++) {
+        if (b - a !== d || a * packs !== b * boxes) continue;
+        possible.push(tex(`(\\frac{${b}}{${packs}},\\frac{${a}}{${boxes}})`));
+      }
+  }
+  return possible.join(", ");
+}
+it.each(cartons.cases)(
+  "checks each pair including the all-marked possibility %#",
+  (q) => {
+    const [total, gap] = digits(q.content);
+    expect(q.parameters).toEqual({ total, gap });
+    witnesses(
+      cartons,
+      [total, gap],
+      q.answer,
+      [span(5, 35), span(1, total)],
+      cartonAnswer,
+      (v) => change(q.content, v),
+    );
+    const pairs = q.answer.split(", ");
+    expect(pairs.length).toBeGreaterThanOrEqual(2);
+    for (const item of pairs) {
+      const [chosen, packs, marked, boxes] = digits(item);
+      expect(chosen * boxes).toBe(packs * marked);
+      expect(boxes + packs).toBe(total);
+      expect(chosen - marked).toBe(gap);
+      expect(q.steps.slice(0, -1).join(" ")).toContain(item);
+    }
+    // A non-uniform packing can meet the two numerical clues and still
+    // have no valid equal-sized boxes. All boxes below are nonempty.
+    const uneven = span(2, total - 1).some((boxes) =>
+      span(1, boxes - 1).some((marked) => {
+        const packed = total - boxes;
+        const chosen = marked + gap;
+        return (
+          packed - chosen >= boxes - marked &&
+          chosen * boxes !== packed * marked
+        );
+      }),
+    );
+    expect(uneven).toBe(true);
+    expect(() => cartons.solve(change(q.content, [total, total]))).toThrow();
+    expect(() => cartons.solve(q.content.replace("같은 수씩 ", ""))).toThrow();
+  },
+);
+it("cannot obtain the same carton puzzle by scaling both readings", () => {
+  distinct(
+    cartons.cases.map((q) => {
+      const [s, d] = digits(q.content);
+      return [
+        s / d,
+        q.answer.split(", ").map((value) => {
+          const [, a, , b] = digits(value);
+          return a / b;
+        }),
+      ];
+    }),
+  );
+});
+
+const misread = family("misread");
+function pencilAnswer([a, b, x, y, total]: number[], more: boolean) {
+  function test(d: number, distance: number) {
+    const accepted: number[] = [];
+    for (let correct = 1; correct <= d + distance; correct++)
+      if (Math.abs(d - correct) === distance) accepted.push(d * correct);
+    return accepted;
+  }
+  const success: string[] = [];
+  for (const r of test(a, x))
+    for (const s of test(b, y))
+      if (more ? r + s > total : r + s < total) success.push(tuple([r, s]));
+  return success.join(", ");
+}
+it.each(misread.cases)(
+  "checks both signs of both mistaken shares and strict equality %#",
+  (q) => {
+    const [, a, , b, gapA, gapB, bound] = digits(q.content);
+    const more = q.content.includes("많았습니다");
+    const row = [a, b, gapA, gapB, bound];
+    expect(q.parameters).toEqual({ a, b, gapA, gapB, bound, more });
+    const page = ([p, r, x, y, t]: number[]) =>
+      change(q.content, [`\\frac{1}{${p}}`, `\\frac{1}{${r}}`, x, y, t]);
+    witnesses(
+      misread,
+      row,
+      q.answer,
+      [span(2, 9), span(2, 9), span(1, 9), span(1, 9), span(1, 99)],
+      (v) => pencilAnswer(v, more),
+      page,
+    );
+    const swapped = q.content.replace(
+      more ? "많았습니다" : "적었습니다",
+      more ? "적었습니다" : "많았습니다",
+    );
+    const other = pencilAnswer(row, !more);
+    if (other) expect(misread.solve(swapped)).toBe(other);
+    else expect(() => misread.solve(swapped)).toThrow();
+    expect(other).not.toBe(q.answer);
+    const all = span(a, 99).flatMap((u) =>
+      span(b, 99)
+        .filter(
+          (v) =>
+            u % a === 0 &&
+            v % b === 0 &&
+            Math.abs(u / a - a) === gapA &&
+            Math.abs(v / b - b) === gapB,
+        )
+        .map((v) => [u, v]),
+    );
+    expect(all).toHaveLength(4);
+    expect(all.filter(([u, v]) => u + v === bound)).toHaveLength(1);
+    expect(
+      all
+        .filter(([u, v]) => (more ? u + v > bound : u + v < bound))
+        .map(tuple)
+        .join(", "),
+    ).toBe(q.answer);
+    expect(() => misread.solve(q.content.replace("분모", "분자"))).toThrow();
+    expect(() =>
+      misread.solve(q.content.replace(frac(1, a), frac(2, a))),
+    ).toThrow();
+  },
+);
+
+const matches = family("matches");
+// Allocate matches two and four first. After fixing their intersection,
+// the first group can take fourth-only students and the fifth group can
+// take second-only students. For the rest they compete for unused students.
+// Group three can share those students independently.
+function teamAnswer([size, ...ds]: number[], adjacent = true, wrap = true) {
+  if (ds.some((d) => size % d)) return "";
+  const [a, b, c, d, e] = ds.map((v) => size / v);
+  for (let kids = 1; kids <= size; kids++) {
+    const viable: number[] = [];
+    for (let common = 0; common <= Math.min(b, d); common++) {
+      const left = kids - (b + d - common);
+      if (left < 0 || kids < c) continue;
+      const first = Math.max(0, a - (d - common)),
+        last = Math.max(0, e - (b - common));
+      if (adjacent) {
+        if (left < c || left < (wrap ? first + last : Math.max(first, last)))
+          continue;
+      } else if (kids < (wrap ? a + e : Math.max(a, e))) continue;
+      viable.push(common);
+    }
+    if (viable.length)
+      return `출전한 학생 $${kids}$명, 둘째와 넷째 경기에 모두 출전한 학생 ${viable.map((v) => tex(v) + "명").join(", ")}`;
+  }
+  return "";
+}
+it.each(matches.cases)(
+  "independently seats each team and needs every match and rest rule %#",
+  (q) => {
+    const [size, ...terms] = digits(q.content);
+    const denominators = terms.filter((_, i) => i % 2 === 1);
+    expect(q.parameters).toEqual({ size, denominators });
+    const row = [size, ...denominators];
+    const page = ([n, ...ds]: number[]) =>
+      change(q.content, [n, ...ds.map((d) => `\\frac{1}{${d}}`)]);
+    witnesses(
+      matches,
+      row,
+      q.answer,
+      [span(8, 75), ...denominators.map(() => span(2, 9))],
+      (v) => teamAnswer(v),
+      page,
+    );
+    expect(teamAnswer(row, false, true)).not.toBe(q.answer);
+    expect(teamAnswer(row, true, false)).not.toBe(q.answer);
+    const [kids, ...overlap] = digits(q.answer);
+    const [a, b, c, d, e] = denominators.map((x) => size / x);
+    const proof = q.steps.filter((s) =>
+      s.startsWith("셋째 경기에 더 나갈 수 있는"),
+    );
+    expect(proof).toHaveLength(overlap.length);
+    for (const [i, p] of overlap.entries()) {
+      const fresh = kids - a - e - p;
+      const [
+        ,
+        usedFirst,
+        freeFirst,
+        ,
+        usedLast,
+        freeLast,
+        ,
+        ,
+        ,
+        required,
+        extra,
+        needed,
+        one,
+        ,
+        used,
+        two,
+      ] = digits(proof[i]);
+      expect(usedFirst).toBe(d - p);
+      expect(usedLast).toBe(b - p);
+      expect([required, extra, needed]).toEqual([c, fresh, c - fresh]);
+      expect(one).toBe(used);
+      expect(one + two + fresh).toBe(c);
+      expect(one).toBeLessThanOrEqual(freeFirst);
+      expect(two).toBeLessThanOrEqual(freeLast);
+      expect(freeFirst + usedFirst).toBe(a);
+      expect(freeLast + usedLast).toBe(e);
+    }
+    expect(() =>
+      matches.solve(q.content.replace("마지막 경기", "넷째 경기")),
+    ).toThrow();
+    expect(() => matches.solve(page([size + 1, ...denominators]))).toThrow();
+    expect(() => matches.solve(page([size, 2, 2, 2, 2, 2]))).toThrow();
+  },
+);
+it("changes the game schedule even up to reversing the order or scaling the class", () => {
+  distinct(
+    matches.cases.map((q) => {
+      const ds = digits(q.content)
+        .slice(1)
+        .filter((_, i) => i % 2 === 1);
+      return [ds.join(), ds.reverse().join()].sort()[0];
     }),
   );
 });
