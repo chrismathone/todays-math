@@ -1,4 +1,8 @@
 import { readFileSync } from "node:fs";
+import { flags } from "@/lib/examStudy/families/reasoning/g5Reach/flags";
+import { matches } from "@/lib/examStudy/families/reasoning/g5Reach/matches";
+import { sums } from "@/lib/examStudy/families/reasoning/g5Reach/sums";
+import { notes } from "@/lib/examStudy/families/reasoning/g5Reach/notes";
 import { window } from "@/lib/examStudy/families/reasoning/g5Reach/window";
 import { diagonals } from "@/lib/examStudy/families/reasoning/g5Reach/diagonals";
 import { lockers } from "@/lib/examStudy/families/reasoning/g5Reach/lockers";
@@ -28,7 +32,14 @@ const powerSet = (values: number[]) =>
     (sets, value) => [...sets, ...sets.map((set) => [...set, value])],
     [[]],
   );
-const lessons = ["e5-1-6-5", "e5-1-3-1", "e5-2-1-3", "e5-2-6-3"];
+const lessons = [
+  "e5-1-4-5",
+  "e5-1-4-3",
+  "e5-1-6-5",
+  "e5-1-3-1",
+  "e5-2-1-3",
+  "e5-2-6-3",
+];
 
 it("두 교재의 같은 차시에 실린 개념을 두 난도에서 실제로 공유한다", () => {
   const bank = JSON.parse(readFileSync("data/concept-blank/e5.json", "utf8"))
@@ -746,5 +757,405 @@ it.each(diagonals.cases)(
     expect(() =>
       diagonals.solve(q.content.replace("그만큼 늘려", "그만큼 줄여")),
     ).toThrow();
+  },
+);
+
+const mathChunks = (s: string) =>
+  Array.from(s.matchAll(/\$\(([^)]+)\)\$/g), ([, inner]) => ints(inner));
+const latexFraction = (n: number, d: number) => `\\frac{${n}}{${d}}`;
+function simple(n: number, d: number) {
+  const g = span(1, Math.min(n, d))
+    .filter((k) => n % k === 0 && d % k === 0)
+    .at(-1)!;
+  return [n / g, d / g];
+}
+
+// In common-denominator units the signed excess is (a*d+c*b-b*d)/(b*d).
+// This derivation uses neither the minimum common denominator nor a search bound.
+function gapPairs(cards: number[][], gap: number) {
+  const answers: number[][] = [];
+  for (const [i, [a, b]] of cards.entries())
+    for (const [c, d] of cards.slice(i + 1)) {
+      const excess = Math.abs(a * d + c * b - b * d);
+      if (!excess || (gap * b * d) % excess) continue;
+      const den = (gap * b * d) / excess;
+      if (den % b || den % d) continue;
+      answers.push([(a * den) / b, den, (c * den) / d, den]);
+    }
+  return answers;
+}
+
+it.each(sums.cases)(
+  "두 분자의 합과 공통분모의 차로 세 짝을 독립 판정한다. $answer",
+  (q) => {
+    const [a, b, c, d, e, f, gap] = ints(q.content);
+    expect(q.parameters).toEqual({
+      numerators: [a, c, e],
+      denominators: [b, d, f],
+      gap,
+    });
+    const cards = [
+      [a, b],
+      [c, d],
+      [e, f],
+    ];
+    const expected = gapPairs(cards, gap);
+    expect(expected).toHaveLength(2);
+    expect(mathChunks(q.answer)).toEqual(expected);
+    const hasComplement = cards.some(([a, b], i) =>
+      cards.slice(i + 1).some(([c, d]) => a * d + c * b === b * d),
+    );
+    expect(q.branch).toBe(
+      hasComplement ? "equal-to-whole" : "between-multiples",
+    );
+    for (const [i, [n, m]] of cards.entries()) {
+      expect(simple(n, m)).toEqual([n, m]);
+      const remaining = cards.filter((_, j) => j !== i);
+      expect(gapPairs(remaining, gap)).not.toEqual(expected);
+      // With this card unknown, a different proper fraction can introduce a new solution.
+      const witness = span(2, 9)
+        .flatMap((y) => span(1, y - 1).map((x) => [x, y]))
+        .find(([x, y]) => {
+          if (simple(x, y)[0] !== x || cards.some(([u, v]) => x * v === u * y))
+            return false;
+          return gapPairs(
+            cards.map((row, j) => (i === j ? [x, y] : row)),
+            gap,
+          ).some(([u, v, z, w]) => u * y === v * x || z * y === w * x);
+        })!;
+      const changed = q.content.replace(
+        latexFraction(n, m),
+        latexFraction(witness[0], witness[1]),
+      );
+      expect(mathChunks(sums.solve(changed))).toEqual(
+        gapPairs(
+          cards.map((row, j) => (i === j ? witness : row)),
+          gap,
+        ),
+      );
+      expect(sums.solve(changed)).not.toBe(q.answer);
+    }
+    const altered = q.content.replace(`$${gap}$이다.`, `$${2 * gap}$이다.`);
+    expect(mathChunks(sums.solve(altered))).toEqual(gapPairs(cards, 2 * gap));
+    expect(sums.solve(altered)).not.toBe(q.answer);
+    for (const bad of [
+      q.content.replace(latexFraction(a, b), latexFraction(c, d)),
+      q.content.replace(latexFraction(a, b), latexFraction(2, 4)),
+      q.content.replace(latexFraction(a, b), latexFraction(4, 3)),
+      q.content.replace(`$${gap}$이다.`, "$0$이다."),
+      q.content.replace("큰 수에서 작은 수", "작은 수에서 큰 수"),
+      q.content.replace("약분하지 말고", "약분하여"),
+    ])
+      expect(() => sums.solve(bad)).toThrow();
+  },
+);
+
+function noteAnswers(p: number, q: number, values: number[], proper = true) {
+  const ns = [...values].sort((a, b) => a - b);
+  const matches: number[][] = [];
+  // Pick which two notes name the known fraction. Test the other pair by direct reduction.
+  for (const pair of powerSet(ns)) {
+    if (pair.length !== 2 || pair.some((n) => n % p)) continue;
+    const [lo, hi] = pair.map((n) => (n / p) * q);
+    const [a, b] = ns.filter((n) => !pair.includes(n));
+    if (proper && (a >= lo || b >= hi)) continue;
+    const [x, y] = simple(a, lo);
+    const [z, t] = simple(b, hi);
+    if (x === z && y === t) matches.push([x, y, lo, hi]);
+  }
+  return matches.sort((a, b) => a[2] - b[2] || a[3] - b[3]);
+}
+const noteTriples = (s: string) =>
+  mathChunks(s).sort((a, b) => a[2] - b[2] || a[3] - b[3]);
+
+it.each(notes.cases)(
+  "분자 쪽지와 칠판의 분수 및 진분수 조건은 하나씩 모두 필요하다. $answer",
+  (entry) => {
+    const [p, q, ...ns] = ints(entry.content);
+    expect(entry.parameters).toEqual({
+      numerator: p,
+      denominator: q,
+      notes: ns,
+    });
+    const expected = noteAnswers(p, q, ns);
+    expect(noteTriples(entry.answer)).toEqual(expected);
+    expect(expected.length).toBe(
+      { nonmultiples: 1, "known-larger": 2, "either-order": 3 }[
+        entry.branch as "nonmultiples" | "known-larger" | "either-order"
+      ],
+    );
+    expect(noteAnswers(p, q, ns, false)).toHaveLength(
+      expected.length + (entry.branch === "known-larger" ? 2 : 1),
+    );
+    const displayed = ns.map((n) => `$${n}$`).join(", ");
+    const wording = (nums: number[]) =>
+      entry.content.replace(displayed, nums.map((n) => `$${n}$`).join(", "));
+    expect(notes.solve(wording([...ns].reverse()))).toEqual(entry.answer);
+    for (const i of ns.keys()) {
+      const other = span(1, 99)
+        .filter((n) => !ns.includes(n))
+        .map((n) => ns.map((x, j) => (i === j ? n : x)))
+        .find((alt) => noteAnswers(p, q, alt).length > 0)!;
+      expect(noteTriples(notes.solve(wording(other)))).toEqual(
+        noteAnswers(p, q, other),
+      );
+      expect(notes.solve(wording(other))).not.toBe(entry.answer);
+      expect(() =>
+        notes.solve(wording(ns.filter((_, j) => i !== j))),
+      ).toThrow();
+    }
+    const bigger = span(q + 1, q + p).find((d) => simple(p, d)[0] === p)!;
+    const altered = entry.content.replace(
+      latexFraction(p, q),
+      latexFraction(p, bigger),
+    );
+    expect(noteTriples(notes.solve(altered))).toEqual(
+      noteAnswers(p, bigger, ns),
+    );
+    expect(notes.solve(altered)).not.toBe(entry.answer);
+    for (const bad of [
+      entry.content.replace(latexFraction(p, q), latexFraction(4, 4)),
+      entry.content.replace("진분수이다", "가분수이다"),
+      entry.content.replace("분자를", "분모를"),
+      wording([ns[0], ns[0], ns[2], ns[3]]),
+      wording([2, 3, 5, 7]),
+    ])
+      expect(() => notes.solve(bad)).toThrow();
+  },
+);
+
+const thousand = (s: string) => Number(s.replace(".", "").padEnd(4, "0"));
+const decimalsIn = (s: string) =>
+  Array.from(s.matchAll(/\d\.\d+/g), (m) => thousand(m[0]));
+const asDecimal = (n: number) => (n / 1000).toString();
+const meetData = matches.cases.map((q) => {
+  const fractions = Array.from(
+    q.content.matchAll(/\\frac\{(\d+)\}\{(\d+)\}/g),
+    (m) => [Number(m[1]), Number(m[2])],
+  );
+  const blue = fractions.map(([n, d]) => (n * 1000) / d);
+  const white = decimalsIn(q.content);
+  const ties = ints(q.content).at(-1)!;
+  return { q, blue, white, ties, fractions };
+});
+const schedules = span(0, 255).map((code) =>
+  span(0, 3).map((k) => Math.floor(code / 4 ** k) % 4),
+);
+const legal = schedules.filter((row) => new Set(row).size === 4);
+
+function league(blue: number[], white: number[], draws: number) {
+  return legal
+    .filter(
+      (row) =>
+        row.every((j, i) => blue[i] >= white[j]) &&
+        row.filter((j, i) => blue[i] === white[j]).length === draws,
+    )
+    .map((row) => row.join(""))
+    .sort();
+}
+const orderedRivals = (answer: string, white: number[]) =>
+  Array.from(answer.matchAll(/\$\(([^)]+)\)\$/g), (m) =>
+    decimalsIn(m[1])
+      .map((x) => white.indexOf(x))
+      .join(""),
+  ).sort();
+
+it("대진은 기록을 순서만 바꾸거나 일괄 확대해 재사용하지 않는다", () => {
+  expect(legal).toHaveLength(24);
+  const patterns = meetData.map(({ blue, white }) =>
+    blue
+      .map((score) =>
+        white.reduce((n, x) => n + (score > x ? 2 : score === x ? 1 : 0), 0),
+      )
+      .sort()
+      .join(""),
+  );
+  expect(new Set(patterns).size).toBe(meetData.length);
+});
+
+it.each(meetData)(
+  "경기마다 여덟 기록 및 승패와 출전 조건을 각각 바꿔 확인한다. $q.answer",
+  ({ q, blue, white, ties, fractions }) => {
+    expect(q.parameters).toEqual({
+      fractions,
+      white: white.map(asDecimal),
+      ties,
+    });
+    const expected = league(blue, white, ties);
+    expect(orderedRivals(q.answer, white)).toEqual(expected);
+    const tieCount = (row: number[]) =>
+      row.filter((j, i) => blue[i] === white[j]).length;
+    const unbeaten = (row: number[]) =>
+      row.every((j, i) => blue[i] >= white[j]);
+    expect(legal.some((row) => tieCount(row) !== ties && unbeaten(row))).toBe(
+      true,
+    );
+    expect(legal.some((row) => tieCount(row) === ties && !unbeaten(row))).toBe(
+      true,
+    );
+    expect(
+      schedules.some(
+        (row) =>
+          new Set(row).size < 4 && tieCount(row) === ties && unbeaten(row),
+      ),
+    ).toBe(true);
+
+    const candidates = span(1, 99)
+      .map((n) => n * 10)
+      .concat(span(1, 39).map((n) => n * 25));
+    for (const i of span(0, 7)) {
+      const team = i < 4 ? blue : white;
+      const score = candidates.find((n) => {
+        if (team.includes(n) || (i < 4 && simple(n, 1000)[1] >= 100))
+          return false;
+        const altered = blue.concat(white);
+        altered[i] = n;
+        const rivals = league(altered.slice(0, 4), altered.slice(4), ties);
+        return rivals.length && rivals.join() !== expected.join();
+      })!;
+      expect(score).toBeDefined();
+      const [x, y] = simple(score, 1000);
+      const [n, d] = fractions[i % 4];
+      const from = i < 4 ? latexFraction(n, d) : asDecimal(white[i - 4]);
+      const to = i < 4 ? latexFraction(x, y) : asDecimal(score);
+      const changed = q.content.replace(`$${from}$`, `$${to}$`);
+      const all = blue.concat(white);
+      all[i] = score;
+      const alternate = league(all.slice(0, 4), all.slice(4), ties);
+      expect(orderedRivals(matches.solve(changed), all.slice(4))).toEqual(
+        alternate,
+      );
+      expect(alternate).not.toEqual(expected);
+      expect(() => matches.solve(q.content.replace(`$${from}$`, ""))).toThrow();
+    }
+    for (const bad of [
+      q.content.replace("한 번도 지지 않았고", "한 번도 이기지 못했고"),
+      q.content.replace("한 경기씩", "두 경기씩"),
+      q.content.replace("더 멀리", "더 가까이"),
+      q.content.replace(`$${ties}$경기`, "$0$경기"),
+      q.content.replace(`$${asDecimal(white[0])}$`, `$${asDecimal(white[1])}$`),
+      q.content.replace(/\\frac\{\d+\}\{\d+\}/, "\\frac{1}{3}"),
+    ])
+      expect(() => matches.solve(bad)).toThrow();
+  },
+);
+
+const flagData = flags.cases.map((q) => {
+  const items = q.content.split("\n\n")[1].split(", ");
+  const points = items.map((s) =>
+    s.includes("\\frac") ? ints(s) : s.slice(1, -1),
+  );
+  const values = points.map((x) =>
+    typeof x === "string" ? thousand(x) : (x[0] * 1000) / x[1],
+  );
+  return { q, items, points, values };
+});
+
+// For each grid point, the third nearest of the four tells how far the flag must reach.
+// No midpoint, endpoint deletion or guide to the optimal tick is needed.
+function nearestThree(values: number[], spacing = 10) {
+  const grid = span(0, 1000 / spacing).map((i) => i * spacing);
+  const rows = grid.map((pos) => ({
+    pos,
+    radius: values.map((x) => Math.abs(x - pos)).sort((a, b) => a - b)[2],
+  }));
+  const radius = Math.min(...rows.map((row) => row.radius));
+  const options = rows
+    .filter((row) => row.radius === radius)
+    .flatMap(({ pos }) => {
+      const outside = values.filter((x) => Math.abs(x - pos) > radius);
+      return (outside.length ? outside : values).map((x) => [x, pos]);
+    })
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  return { radius, options };
+}
+
+function flagResult(answer: string) {
+  const [radius, ...rest] = decimalsIn(answer);
+  return {
+    radius,
+    options: rest.flatMap((n, i) => (i % 2 ? [] : [[n, rest[i + 1]]])),
+  };
+}
+
+it("평행이동한 수직선에 같은 문제를 내지 않고 더 짧은 구간이 불리한 경우도 낸다", () => {
+  const patterns = flagData.map(({ values }) => {
+    const [a, b, c, d] = [...values].sort((x, y) => x - y);
+    const gaps = [b - a, c - b, d - c];
+    return [gaps.join(), gaps.reverse().join()].sort()[0];
+  });
+  expect(new Set(patterns).size).toBe(flagData.length);
+  expect(
+    flagData.some(({ values }) => {
+      const [a, b, c, d] = [...values].sort((x, y) => x - y);
+      const { options } = nearestThree(values);
+      return options.every(([gone]) =>
+        gone === a ? d - b > c - a : gone === d && c - a > d - b,
+      );
+    }),
+  ).toBe(true);
+});
+
+it.each(flagData)(
+  "세 번째로 가까운 표시로 모든 눈금과 삭제 후보 및 경계를 검사한다. $q.answer",
+  ({ q, items, points, values }) => {
+    expect(q.parameters).toEqual({ points });
+    const expected = nearestThree(values);
+    expect(flagResult(q.answer)).toEqual(expected);
+    expect(nearestThree(values, 1).radius).toBeLessThan(expected.radius);
+    const [a, b, c, d] = [...values].sort((x, y) => x - y);
+    const inner = expected.options.some(
+      ([removed]) => removed === b || removed === c,
+    );
+    expect(q.branch).toBe(
+      inner
+        ? "all-removals"
+        : d - a > 2 * expected.radius
+          ? "outer-span"
+          : "no-tick",
+    );
+    for (const [removed, flag] of expected.options) {
+      const distances = values
+        .filter((v) => v !== removed)
+        .map((v) => Math.abs(v - flag));
+      expect(Math.max(...distances)).toBe(expected.radius);
+      expect(flag % 10).toBe(0);
+    }
+    for (const [i, item] of items.entries()) {
+      const replacement = span(1, 49)
+        .map((n) => n * 20)
+        .concat(span(1, 39).map((n) => n * 25))
+        .find((x) => {
+          if (values.includes(x)) return false;
+          return (
+            nearestThree(values.map((v, j) => (i === j ? x : v))).radius !==
+            expected.radius
+          );
+        })!;
+      expect(replacement).toBeDefined();
+      const [n, m] = simple(replacement, 1000);
+      const written = item.includes("\\frac")
+        ? latexFraction(n, m)
+        : asDecimal(replacement);
+      const changed = q.content.replace(item, `$${written}$`);
+      const alternate = nearestThree(
+        values.map((v, j) => (i === j ? replacement : v)),
+      );
+      expect(flagResult(flags.solve(changed))).toEqual(alternate);
+      expect(alternate.radius).not.toBe(expected.radius);
+      expect(() => flags.solve(q.content.replace(item, ""))).toThrow();
+    }
+    const literal = items.find((item) => item.includes("."))!;
+    const fr = items.find((item) => item.includes("\\frac"))!;
+    const [n, m] = ints(fr);
+    for (const bad of [
+      q.content.replace("가장 먼", "가장 가까운"),
+      q.content.replace("$0.01$", "$0.001$"),
+      q.content.replace("하나를 지우고", "둘을 지우고"),
+      q.content.replace(literal, `$${asDecimal((n * 1000) / m)}$`),
+      q.content.replace(fr, "$\\frac{1}{3}$"),
+      q.content.replace(literal, "$0.000$"),
+    ])
+      expect(() => flags.solve(bad)).toThrow();
   },
 );
