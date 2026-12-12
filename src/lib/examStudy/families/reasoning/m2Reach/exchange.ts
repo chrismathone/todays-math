@@ -79,14 +79,14 @@ function make([
   if (!Number.isInteger(up) || !Number.isInteger(down) || !keep.length)
     throw Error("농도를 바꾸는 양과 가능한 교환량을 확인하세요.");
   const answer = keep.map((x) => grams(50 * x)).join(", ");
-  const leftSource = `가에는 ${percent(rate)} 소금물 ${grams(mass)}${source === "희석" ? "과 같은 양의 물을 섞었다" : "이 있다"}`;
+  const leftSource = `가에는 ${percent(rate)} 소금물 ${grams(mass)}${source === "희석" ? "이 있고 여기에 같은 양의 물을 섞었다" : "이 있다"}`;
   const rightSource =
     source === "용해"
       ? `나에는 물 ${grams(amount)}에 소금 ${grams(right)}을 녹였다`
       : `나에는 ${percent(right)} 소금물 ${grams(amount)}이 있다`;
   const comparison = quotient
-    ? "큰 값을 작은 값으로 나눈 값"
-    : "큰 값에서 작은 값을 뺀 값";
+    ? "앞의 수를 뒤의 수로 나눈 값"
+    : "앞의 수에서 뒤의 수를 뺀 값";
   const u = `${p}+${coefficient(up)}x`,
     v = `${q}-${coefficient(down)}x`;
   const relation = (z: string) =>
@@ -102,7 +102,7 @@ function make([
       low = Math.min(v1, v2);
     const value = quotient ? ratio(high, low) : String(high - low);
     const compare = quotient ? high - k * low : high - low - target;
-    return `$x=${x}$이면 $u=${p}+${up}\\times${x}=${v1}$, $v=${q}-${down}\\times${x}=${v2}$이다. $${high}${quotient ? "\\div" : "-"}${low}=${value}${compare === 0 ? "=" : compare > 0 ? ">" : "<"}${target}$이므로 조건에 맞는다.`;
+    return `$x=${x}$이면 $u=${p}+${up}\\times${x}=${v1}$, $v=${q}-${down}\\times${x}=${v2}$이다. $${high}${quotient ? "\\div" : "-"}${low}=${value}${compare === 0 ? "" : `${compare > 0 ? ">" : "<"}${target}`}$이므로 조건에 맞는다.`;
   };
   return {
     parameters: { source, rate, mass, right, amount, metric, target, rule },
@@ -113,16 +113,16 @@ function make([
       : outer
         ? "농도 차가 큰 두 구간"
         : "농도 차가 작은 한 구간",
-    content: `${leftSource}. ${rightSource}. ${swap}. ${after}. $u$, $v$ 중 ${comparison}은 $${target}$ ${rule}이다. ${ask}.`,
+    content: `${leftSource}. ${rightSource}. ${swap}. ${after}. $u$, $v$를 큰 순서로 쓸 때 ${comparison}은 $${target}$ ${rule}이다. ${ask}.`,
     answer,
     steps: [
       `서로 같은 양을 내보내고 받으므로 각 그릇의 소금물 양은 그대로이다. 소금의 양만 얼마나 바뀌는지 구하면 된다. 맞바꾼 양에 따라 더 진한 쪽이 달라질 수 있다.`,
       `가에 든 소금은 $${mass}\\times\\frac{${rate}}{100}=${a}\\,\\mathrm{g}$이다. ${source === "희석" ? `물을 더해도 소금은 그대로이고 전체는 $${mass}+${mass}=${m}\\,\\mathrm{g}$이므로 $\\frac{${a}}{${m}}\\times100=${p}$에서 농도는 ${percent(p)}이다.` : `처음 농도는 ${percent(p)}이다.`} ${source === "용해" ? `나의 소금물은 전체가 $${amount}+${right}=${n}\\,\\mathrm{g}$이고 소금이 ${grams(b)}이므로 $\\frac{${b}}{${n}}\\times100=${q}$에서 농도는 ${percent(q)}이다.` : `나에 든 소금은 $${n}\\times\\frac{${q}}{100}=${b}\\,\\mathrm{g}$이다.`}`,
       `두 그릇 모두에서 덜 수 있어야 하므로 $50x\\le ${Math.min(m, n)}$이다. 전부 덜어 내도 같은 양을 돌려받으므로 $1\\le x\\le ${Math.min(m, n)}\\div50=${limit}$이다. 가에서 나로 가는 소금은 $50x\\times\\frac{${p}}{100}=${coefficient(p / 2)}x\\,\\mathrm{g}$이고 반대쪽으로 가는 소금은 $50x\\times\\frac{${q}}{100}=${coefficient(q / 2)}x\\,\\mathrm{g}$이다.`,
-      `가에서는 소금이 $(${q / 2}-${p / 2})x=${coefficient(net)}x\\,\\mathrm{g}$ 늘고 나에서는 그만큼 준다. 따라서 $u=\\frac{${a}+${net}x}{${m}}\\times100=${u}$, $v=\\frac{${b}-${net}x}{${n}}\\times100=${v}$이다. $x=${limit}$에서도 $v=${q}-${down}\\times${limit}=${q - down * limit}>0$이고 $u>${p}>0$이다.`,
-      `${quotient ? "두 수 모두 양수이므로 작은 값으로 나누어도 되고, 작은 값을 양변에 곱해도 부등호의 방향이 바뀌지 않는다. " : ""}${outer ? "어느 쪽이 큰지에 따라 두 비교 중 하나만 성립하면 된다." : "두 방향 중 더 큰 값도 주어진 한도를 지켜야 하므로 두 비교가 모두 성립해야 한다."} 즉 $v${op}${relation("u")}$ ${join} $u${op}${relation("v")}$이다.`,
-      `첫 비교는 $${v}${op}${expanded(p, up)}$이다. $x$가 있는 항을 왼쪽에 모으면 $-(${down}+${k * up})x${op}${k * p + h}-${q}$, 즉 $-${lc}x${op}${-left}$이다. 음수 $-${lc}$로 나누면 부등호가 뒤집혀 $x${outer ? le : ge}${ratio(left, lc)}$이다. $x$가 정수이므로 $x${outer ? "\\le " : "\\ge "}${before}$이다.`,
-      `둘째 비교는 $${u}${op}${expanded(q, -down)}$이다. 정리하면 $(${up}+${k * down})x${op}${k * q + h}-${p}$, 즉 $${rc}x${op}${r}$이다. 양수 $${rc}$으로 나누면 $x${op}${ratio(r, rc)}$이므로 정수인 $x$는 $x${outer ? "\\ge " : "\\le "}${later}$이다.`,
+      `가에서는 소금이 $(${q / 2}-${p / 2})x=${coefficient(net)}x\\,\\mathrm{g}$ 늘고 나에서는 그만큼 줄어든다. 따라서 $u=\\frac{${a}+${net}x}{${m}}\\times100=${u}$, $v=\\frac{${b}-${net}x}{${n}}\\times100=${v}$이다. $x$가 커질수록 $v$는 작아지지만 $x=${limit}$에서도 $v=${q}-${down}\\times${limit}=${q - down * limit}>0$이고 $u>${p}>0$이다.`,
+      `${quotient ? "두 수 모두 양수이므로 작은 값으로 나누어도 되고, 작은 값을 양변에 곱해도 부등호의 방향이 바뀌지 않는다. " : ""}${outer ? "앞의 수가 어느 쪽이든 조건을 만족하면 되므로 두 비교 중 하나라도 성립하면 된다." : "큰 수를 앞에 놓은 결과가 한도를 지키면 순서를 바꾼 결과도 그보다 크지 않다. 어느 쪽이 앞에 올지 모르므로 두 비교가 모두 성립해야 한다."} 즉 $v${op}${relation("u")}$ ${join} $u${op}${relation("v")}$이다.`,
+      `첫 번째 부등식은 $${v}${op}${expanded(p, up)}$이다. $x$가 있는 항을 왼쪽에 모으면 $-(${down}+${k * up})x${op}${k * p + h}-${q}$, 즉 $-${lc}x${op}${-left}$이다. 음수 $-${lc}$로 나누면 부등호가 뒤집혀 $x${outer ? le : ge}${ratio(left, lc)}$이다. $x$가 정수이므로 $x${outer ? "\\le " : "\\ge "}${before}$이다.`,
+      `두 번째 부등식은 $${u}${op}${expanded(q, -down)}$이다. 정리하면 $(${up}+${k * down})x${op}${k * q + h}-${p}$, 즉 $${rc}x${op}${r}$이다. 양수 $${rc}$으로 나누면 $x${op}${ratio(r, rc)}$이므로 정수인 $x$는 $x${outer ? "\\ge " : "\\le "}${later}$이다.`,
       `두 조건 중 ${outer ? "하나라도" : "둘 다"} 만족하는 수를 $1$부터 $${limit}$까지에서 고른다. 비교한 값이 $${target}$과 같으면 ${equal ? "포함한다" : "제외한다"}. 따라서 후보는 $${keep.join(",")}$뿐이다.`,
       ...keep.map(check),
       `후보마다 $50x\\,\\mathrm{g}$을 덜어 낼 수 있고 두 방향의 비교를 모두 조사했다. 따라서 답은 ${answer}이다.`,
@@ -163,11 +163,11 @@ export const exchange = medium({
       read(
         content,
         figure,
-        /가에는 \$([1-9]\d?)\\%\$ 소금물 \$([1-9]\d{1,2})\\,\\mathrm\{g\}\$(이 있다|과 같은 양의 물을 섞었다)/,
+        /가에는 \$([1-9]\d?)\\%\$ 소금물 \$([1-9]\d{1,2})\\,\\mathrm\{g\}\$(이 있다|이 있고 여기에 같은 양의 물을 섞었다)/,
         /나에는 (?:물 \$([1-9]\d{1,2})\\,\\mathrm\{g\}\$에 소금 \$([1-9]\d{1,2})\\,\\mathrm\{g\}\$을 녹였다|\$([1-9]\d?)\\%\$ 소금물 \$([1-9]\d{1,2})\\,\\mathrm\{g\}\$이 있다)/,
         swap,
         after,
-        /\$u\$, \$v\$ 중 (큰 값을 작은 값으로 나눈 값|큰 값에서 작은 값을 뺀 값)은 \$([1-9])\$ (이상|초과|이하|미만)이다/,
+        /\$u\$, \$v\$를 큰 순서로 쓸 때 (앞의 수를 뒤의 수로 나눈 값|앞의 수에서 뒤의 수를 뺀 값)은 \$([1-9])\$ (이상|초과|이하|미만)이다/,
         ask,
       );
     const m = Number(amt) * (action === "이 있다" ? 1 : 2),

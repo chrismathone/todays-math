@@ -1,6 +1,7 @@
 import type { ReasoningCase } from "../types";
 import {
   advanced,
+  coefficient,
   factor,
   inequalities,
   less,
@@ -72,8 +73,8 @@ function make([
     const direction = low
       ? "음수를 곱하면 부등호가 뒤집히므로"
       : "양수를 곱하면 부등호가 그대로이므로";
-    const first = `${edge - a}x${less(!openX)}${edge - a}\\times${factor(u)}=${(edge - a) * u}`;
-    const second = `${edge - b}y${less(!openY)}${edge - b}\\times${factor(v)}=${(edge - b) * v}`;
+    const first = `${coefficient(edge - a)}x${less(!openX)}${edge - a}\\times${factor(u)}=${(edge - a) * u}`;
+    const second = `${coefficient(edge - b)}y${less(!openY)}${edge - b}\\times${factor(v)}=${(edge - b) * v}`;
     const expansion = `${u + v}k${signed(constant)}`;
     return {
       edge,
@@ -111,10 +112,10 @@ function make([
     content: `두 수 $x$, $y$의 범위는 $${xRange}$, $${yRange}$이다. 이 범위에서 $x$, $y$를 어떻게 택하더라도 $${expr}${relation}${c}$이다. ${ask}.`,
     answer,
     steps: [
-      `좌변을 전개하면 $k(x+y)${signed(-a)}x${signed(-b)}y$이다. $x+y$의 부호에 따라 $k$가 커질 때 좌변이 커지기도 하고 작아지기도 한다. 그러므로 가능한 $k$의 양 끝을 각각 정한 뒤 그 사이도 확인해야 한다.`,
+      `좌변을 전개하면 $k(x+y)${a < 0 ? "+" : ""}${coefficient(-a)}x${b < 0 ? "+" : ""}${coefficient(-b)}y$이다. $x+y$의 부호에 따라 $k$가 커질 때 좌변이 커지기도 하고 작아지기도 한다. 그러므로 가능한 $k$의 양 끝을 각각 정한 뒤 그 사이도 확인해야 한다.`,
       ...lo.steps,
       ...hi.steps,
-      `이제 $${lo.edge}\\le k\\le ${hi.edge}$인 정수와 주어진 범위 안의 임의의 $x$, $y$를 택한다. $x+y\\ge 0$이면 $k(x+y)\\le ${hi.edge}(x+y)$이므로 좌변은 $k=${hi.edge}$일 때보다 크지 않다. $x+y<0$이면 $k\\ge ${lo.edge}$에 음수 $x+y$를 곱하여 $k(x+y)\\le ${lo.edge}(x+y)$를 얻는다. 이때는 $k=${lo.edge}$일 때보다 크지 않다.`,
+      `이제 $${lo.edge}\\le k\\le ${hi.edge}$인 정수와 주어진 범위 안의 임의의 $x$, $y$를 택한다. $x+y\\ge 0$이면 $k(x+y)\\le ${coefficient(hi.edge)}(x+y)$이므로 좌변은 $k=${hi.edge}$일 때보다 크지 않다. $x+y<0$이면 $k\\ge ${lo.edge}$에 음수 $x+y$를 곱하여 $k(x+y)\\le ${coefficient(lo.edge)}(x+y)$를 얻는다. 이때는 $k=${lo.edge}$일 때보다 크지 않다.`,
       `두 끝에서는 이미 모든 $x$, $y$에 대해 원래 부등식이 성립함을 확인했다. 사이의 정수도 빠짐없이 가능하고 바깥의 정수는 모두 제외되므로 답은 ${answer}이다.`,
     ],
     methods: [
@@ -127,7 +128,7 @@ function make([
       mark(
         `큰 두 끝에서 $${hi.expansion}$을 얻고 $k=${hi.edge}$에서 좌변을 $${hi.total}$과 비교하여 등호도 확인했다.`,
         `$k>${b}$에서 $x$, $y$의 큰 끝으로 $k=${hi.k}$를 계산했다.`,
-        `$${q}-x$, $${s}-y$가 각각 어떤 때에 $0$이 되는지 조사해 $k=${hi.edge}$에서 좌변을 제한했다.`,
+        `$${q}-x$, $${s}-y$가 각각 $0$이 될 수 있는지 조사해 $k=${hi.edge}$에서 좌변을 제한했다.`,
         `$k=${hi.k}$에서 두 끝의 값이 $${c}$라는 사실만 보고 이 두 끝을 동시에 고를 수 있는지와 부등호를 확인하지 않았다.`,
       ),
       mark(

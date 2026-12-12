@@ -35,8 +35,8 @@ function make([d, e, c, mult, f]: (typeof givens)[number]): ReasoningCase {
   const steps = [
     `두 식의 $x$, $y$의 계수가 서로 자리를 바꾸므로 두 식을 더하면 $x+y$가, 빼면 $x-y$가 한 묶음으로 나타난다. 더한 식은 $(k-a${signed(d)})(x+y)=${right}+b$이고 첫째 식에서 둘째 식을 뺀 식은 $(k-a${signed(-d)})(x-y)=${right}-b$이다.`,
     `$k-a$가 $${d}$도 $${-d}$도 아니면 $x+y$와 $x-y$의 계수는 모두 $0$이 아니다. 각각 그 계수로 나누면 $x+y$와 $x-y$가 정해진다. 둘을 더하면 $2x$, 빼면 $2y$이므로 $x$, $y$가 하나씩 정해진다. 더한 식과 뺀 식을 다시 더하거나 빼서 양변을 $2$로 나누면 원래 두 식이 되므로 이렇게 구한 한 쌍은 반드시 해가 된다.`,
-    `$k-a=${d}$이면 두 왼쪽은 모두 $${d}x${signed(d)}y$이다. $b=${right}$이면 같은 식이고 그렇지 않으면 같은 왼쪽의 값이 달라 해가 없다. $k-a=${-d}$이면 첫째 식의 왼쪽은 $${-d}x${signed(d)}y$, 둘째 식의 왼쪽은 $${d}x${signed(-d)}y$이다. 둘째 식에 $-1$을 곱하면 왼쪽이 같아지므로 $-b=${right}$이어야 같은 식이고 그렇지 않으면 해가 없다.`,
-    `같은 식이 되면 $x$의 계수가 $0$이 아니므로 $y$를 아무 수로 정해도 $x$가 정해져 해가 무수히 많다. 따라서 $r$과 $s$는 서로 달라야 하며 $a${signed(d)}$와 $a${signed(-d)}$를 한 번씩 써야 한다. $${relation}$에서 양변에 $-s$를 더하면 $r-s=${coefficient(h)}s${signed(f)}$이다.`,
+    `$k-a=${d}$이면 두 식의 좌변은 모두 $${d}x${signed(d)}y$이다. $b=${right}$이면 같은 식이고 그렇지 않으면 같은 좌변의 값이 서로 다른 두 수가 되어야 하므로 해가 없다. $k-a=${-d}$이면 첫째 식의 좌변은 $${-d}x${signed(d)}y$, 둘째 식의 좌변은 $${d}x${signed(-d)}y$이다. 둘째 식에 $-1$을 곱하면 좌변이 같아지므로 $-b=${right}$이어야 같은 식이고 그렇지 않으면 해가 없다.`,
+    `같은 식이 되면 $x$의 계수가 $0$이 아니므로 $y$를 아무 수로 정해도 $x$가 정해져 해가 무수히 많다. 같은 $k$에서 해가 무수히 많으면서 동시에 없을 수는 없으므로 $r$과 $s$는 서로 달라야 하며 $a${signed(d)}$와 $a${signed(-d)}$를 한 번씩 써야 한다. $${relation}$에서 양변에 $-s$를 더하면 $r-s=${coefficient(h)}s${signed(f)}$이다.`,
   ];
   const candidates = [1, -1].map((sign) => {
     const z = sign * d,
@@ -51,8 +51,8 @@ function make([d, e, c, mult, f]: (typeof givens)[number]): ReasoningCase {
     if (!Number.isInteger(s)) throw Error("두 값의 관계를 확인하세요.");
     steps.push(
       `$r=a${signed(z)}$, $s=a${signed(-z)}$이면 $r-s=${z}-${factor(-z)}=${gap}$이다. 그러므로 $${coefficient(h)}s${signed(f)}=${gap}$에서 $${coefficient(h)}s=${gap}-${factor(f)}=${gap - f}$이고 $s=${gap - f}\\div${h}=${s}$이다. 따라서 $r=${mult}\\times${factor(s)}${signed(f)}=${r}$이고 $a=${r}-${factor(z)}=${a}$이다.`,
-      `$k=${r}$이면 $k-a=${r}-${factor(a)}=${z}$이고 첫째 식의 오른쪽은 $${e}\\times${factor(r)}${signed(c)}=${pr}$이다. ${sign === 1 ? "두 식의 왼쪽이 같으므로" : `둘째 식의 양변에 $-1$을 곱하면 왼쪽이 같아지므로 $-b=${pr}$에서`} $b=${b}$이어야 한다. 실제로 두 식은 모두 $${z}x${signed(d)}y=${pr}$로 정리되어 어떤 $y$에도 $x=\\frac{${pr}${signed(-d)}y}{${z}}$가 해를 이룬다.`,
-      `$k=${s}$이면 $k-a=${s}-${factor(a)}=${-z}$이고 첫째 식의 오른쪽은 $${e}\\times${factor(s)}${signed(c)}=${ps}$이다. ${sign === 1 ? `둘째 식에 $-1$을 곱하면 오른쪽은 $-b=(-1)\\times${factor(b)}=${-b}$이다.` : `둘째 식의 오른쪽은 $b=${b}$이다.`} 이때 두 왼쪽은 모두 $${-z}x${signed(d)}y$이다. ${valid ? `$${ps}\\ne${-sign * b}$이므로 해가 없어 이 경우는 조건에 맞는다.` : `오른쪽까지 $${ps}$로 같아 해가 또 무수히 많으므로 이 경우는 제외한다.`}`,
+      `$k=${r}$이면 $k-a=${r}-${factor(a)}=${z}$이고 첫째 식의 오른쪽은 $${e}\\times${factor(r)}${signed(c)}=${pr}$이다. ${sign === 1 ? "두 식의 좌변이 같으므로" : `둘째 식의 양변에 $-1$을 곱하면 좌변이 같아지므로 $-b=${pr}$에서`} $b=${b}$이어야 한다. 실제로 두 식은 모두 $${z}x${signed(d)}y=${pr}$로 정리된다. 임의의 $y$에 대하여 $x=\\frac{${pr}${signed(-d)}y}{${z}}$로 정하면 두 식을 모두 만족하는 해를 얻으므로 해가 무수히 많다.`,
+      `$k=${s}$이면 $k-a=${s}-${factor(a)}=${-z}$이고 첫째 식의 오른쪽은 $${e}\\times${factor(s)}${signed(c)}=${ps}$이다. ${sign === 1 ? `둘째 식에 $-1$을 곱하면 오른쪽은 $-b=(-1)\\times${factor(b)}=${-b}$이다.` : `둘째 식의 오른쪽은 $b=${b}$이다.`} 이때 두 식의 좌변은 모두 $${-z}x${signed(d)}y$이다. ${valid ? `두 우변을 비교하면 $${ps}\\ne ${-sign * b}$이다. 같은 좌변에 서로 다른 값이 올 수 없으므로 해가 없다. 따라서 이 경우는 조건에 맞는다.` : `두 우변도 $${ps}$로 같다. 이 값에서도 해가 무수히 많으므로 이 경우는 제외한다.`}`,
     );
     return { a, b, r, s, sign, valid, ps };
   });
@@ -73,7 +73,7 @@ function make([d, e, c, mult, f]: (typeof givens)[number]): ReasoningCase {
       kept.length === 2
         ? "두 순서 모두 가능"
         : kept[0].sign === 1
-          ? "같은 왼쪽으로 일치"
+          ? "그대로 두 식이 일치"
           : "부호를 바꾸어 일치",
     content: `두 상수 $a$, $b$에 대하여 연립방정식 $(k-a)x${signed(d)}y=${right}$, $${d}x+(k-a)y=b$가 있다. ${casesOfK}. $${relation}$${ask}.`,
     answer,
@@ -81,9 +81,9 @@ function make([d, e, c, mult, f]: (typeof givens)[number]): ReasoningCase {
     methods: [
       mark(
         `더한 식과 뺀 식에서 $k-a$가 $${d}$와 $${-d}$ 중 어느 것도 아니면 해가 한 쌍임을 보이고 두 예외에서 오른쪽 $${right}$와 $b$의 관계를 구별했다.`,
-        `$k-a=${d}$일 때 두 왼쪽이 $${d}x${signed(d)}y$로 같아짐을 알아냈다.`,
+        `$k-a=${d}$일 때 두 식의 좌변이 $${d}x${signed(d)}y$로 같아짐을 알아냈다.`,
         `첫째 식에 $${d}$를, 둘째 식에 $k-a$를 곱해 빼면 $y$의 계수는 $${d * d}-(k-a)^2$이다. 이 값이 $0$이 아니면 $y$와 둘째 식의 $x$가 차례로 정해짐을 보였다.`,
-        `$k-a=${-d}$에서 두 식의 왼쪽 부호가 반대인데도 $b=${right}$이어야 한다고 보았다.`,
+        `$k-a=${-d}$에서 두 식의 좌변의 부호가 반대인데도 $b=${right}$이어야 한다고 보았다.`,
       ),
       mark(
         `$${relation}$과 $r-s=${2 * d}$ 또는 $r-s=${-2 * d}$를 함께 풀어 $(r,s)=(${p.r},${p.s}),(${q.r},${q.s})$를 구하고 각각의 $a$를 정했다.`,

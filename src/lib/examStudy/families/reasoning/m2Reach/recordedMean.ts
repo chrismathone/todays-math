@@ -49,7 +49,7 @@ function make([
       centres.push(x);
   const steps = [
     `적으려던 수는 모두 $${n}$개로 홀수 개이고 이웃한 두 수의 차가 $${dist}$이다. 가운데 수를 $x$라 하면 양쪽에 $(${n}-1)\\div2=${half}$개씩 있다. 가운데에서 같은 칸 수만큼 떨어진 두 수의 합은 항상 $2x$이므로 원래 합은 $${half}\\times 2x+x=${n}x$이다.`,
-    `${missing}를 $x+t$로 놓는다. 가운데에서 가장 먼 수까지의 차는 $${half}\\times${dist}=${h}$이므로 $t$는 $${candidates.join(",")}$ 중 하나이다. 적힌 수의 개수는 $${n}${op}1=${count}$이고, 그 합은 $${count}y=${n}x${op}(x+t)=${count}x${op}t$이다.`,
+    `${missing}를 $x+t$로 놓는다. 가운데에서 가장 먼 수까지의 차는 $${half}\\times${dist}=${h}$이므로 $t$는 $${candidates.join(",")}$ 중 하나이다. 적힌 수의 개수는 $${n}${op}1=${count}$이다. 평균 $y$에 이 개수를 곱한 값이 적힌 수의 합이므로 $${count}y=${n}x${op}(x+t)=${count}x${op}t$이다.`,
     `평균의 범위에 양수 $${count}$을 곱하면 $${lo}\\times${count}=${lower}$, $${hi}\\times${count}=${upper}$이므로 $${lower}${a}${count}y${b}${upper}$이다. 한편 $-${h}\\le t\\le ${h}$이므로 $${count}x-${h}\\le ${count}y\\le ${count}x+${h}$이다.`,
     `두 범위를 함께 만족하려면 $${lower}${a}${count}x+${h}$이고 $${count}x-${h}${b}${upper}$이어야 한다. 따라서 $${lower}-${h}${a}${count}x${b}${upper}+${h}$이고, 양수 $${count}$으로 나누면 $${ratio(lower - h, count)}${a}x${b}${ratio(upper + h, count)}$이다.`,
     `$x$는 $${h}$보다 큰 ${kind === "자연수" ? "자연수" : kind}여야 처음 수가 양수가 된다. 이 범위에서 가능한 가운데 수는 $${centres.join(",")}$뿐이다. 각 경우에 $t$가 실제로 허용되는 값인지 다시 확인한다.`,
@@ -73,7 +73,7 @@ function make([
         sum = n * x + sign * number;
       pairs.push(`$(${x},${number})$`);
       steps.push(
-        `$t=${t}$이면 ${missing}는 $${x}${t === 0 ? "+0" : signed(t)}=${number}$이다. 실제로 적힌 수의 합은 $${n}\\times${x}${op}${number}=${sum}$이고 $${lower}${a}${sum}${b}${upper}$이다. 따라서 평균 $${ratio(sum, count)}$은 주어진 범위에 든다.`,
+        `$t=${t}$이면 ${missing}는 $${x}${t === 0 ? "+0" : signed(t)}=${number}$이다. 실제로 적힌 수의 합은 $${n}\\times${x}${op}${number}=${sum}$이고 $${lower}${a}${sum}${b}${upper}$이다. 따라서 평균은 $y=${sum}\\div${count}=${ratio(sum, count)}$이고 주어진 범위에 든다.`,
       );
     }
   }

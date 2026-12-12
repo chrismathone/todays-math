@@ -46,7 +46,7 @@ function get(name: string) {
 function arithmetic(text: string) {
   let checks = 0;
   for (const [, tex] of text.matchAll(/\$([^$\n]+)\$/g)) {
-    const parts = tex.split(/(=|<|>|\\le\b|\\ge\b|\\ne\b)/);
+    const parts = tex.split(/(=|<|>|\\(?:le|ge|ne)(?![a-zA-Z]))/);
     let prev: number | undefined;
     for (let i = 0; i < parts.length; i += 2) {
       const side = parts[i]
@@ -320,6 +320,13 @@ describe("부등호의 방향과 경계", () => {
             fixed.push(x);
           }
           expect(Number.isInteger(-b / (a - 1))).toBe(true);
+          const root = -b / (a - 1);
+          const inTarget =
+            (root > m || (root === m && to[0] === "closed")) &&
+            (root < n || (root === n && to[1] === "closed"));
+          expect(inTarget).toBe(fixed.length === 1);
+          expect(b).not.toBe(0);
+          expect(a * -root + b).not.toBe(-root);
           possible.push(
             `$(a,b)=(${a},${b})$일 때 ${fixed.length ? `$x=${fixed[0]}$` : "해당하는 $x$ 없음"}`,
           );
@@ -736,7 +743,7 @@ describe("두 제품과 다시 섞은 원액", () => {
         [a, b] = numbers(kept);
       const rule = law.includes("절반")
         ? "절반"
-        : law.includes("두 병")
+        : law.includes("$2$병")
           ? "합"
           : law.includes("다른")
             ? "다른"
@@ -763,13 +770,17 @@ describe("두 제품과 다시 섞은 원액", () => {
       const finalRate = (100 * finalSalt) / finalMass;
       const matches: string[] = [];
       const relax = new Set<string>();
-      // Witness search only. The actual tests of uniqueness also have
-      // an exhaustive finite bound from the retained mass in solve.
+      // Even a single kind contributes less than the final mass before
+      // refilling. Widen that exhaustive bound for missing-clue witnesses.
+      const upper = Math.max(
+        60,
+        Math.ceil((finalMass * b) / (a * Math.min(m, n))),
+      );
       for (const kind of ["가", "나"]) {
         const size = kind === "가" ? m : n;
         const rate = kind === "가" ? p : q;
-        for (let x = 1; x < 60; x++)
-          for (let y = 1; y < 60; y++) {
+        for (let x = 1; x < upper; x++)
+          for (let y = 1; y < upper; y++) {
             const chosen = kind === "가" ? x : y;
             const count =
               rule === "절반"
@@ -839,9 +850,16 @@ describe("분수와 연립방정식의 해를 거꾸로 확인", () => {
   it("부호 하나를 고정하지 않고 작은 정수 격자에서 세 식의 절댓값을 직접 비교한다", () => {
     const f = get("equal-magnitudes"),
       sizes = new Set<number>();
+    const profiles = new Set<string>();
     for (const { content, parameters, answer } of f.cases) {
       const [p, t, q, c, , ...tail] = numbers(content);
       const r = tail.at(-1)!;
+      // The numerator sum is fixed, so even permuting or scaling
+      // the three denominators repeats the same sign comparison.
+      const sorted = [p, q, r].sort((a, b) => a - b);
+      const profile = sorted.map((n) => n / sorted[0]).join(",");
+      expect(profiles.has(profile), content).toBe(false);
+      profiles.add(profile);
       const s = content.includes("{x+y}") ? 1 : -1;
       const positive = content.includes("양수");
       expect(parameters).toEqual({ s, t, p, q, r, c, positive });
@@ -851,6 +869,21 @@ describe("분수와 연립방정식의 해를 거꾸로 확인", () => {
       const parse = labels.match(/-2x([+-])(\d*)y/)!;
       const d = (parse[1] === "+" ? 1 : -1) * Number(parse[2] || 1);
       expect(d).toBe(-s - t);
+      // Certify the search grid for *all real* solutions of the
+      // printed questions, including cases with a cancelling sum.
+      let expectedSize = 0;
+      for (const index of [0, 1, 2]) {
+        const [u, v, w] = [p, q, r].map((m, i) =>
+          (i === index) === positive ? m : -m,
+        );
+        if (u + v + w <= 0) continue;
+        const z = c / (u + v + w);
+        const y = ((v - u) * z) / (t - s),
+          x = u * z - s * y;
+        expect(Number.isInteger(x) && Number.isInteger(y)).toBe(true);
+        expect(Math.max(Math.abs(x), Math.abs(y))).toBeLessThanOrEqual(80);
+        expectedSize++;
+      }
       for (let x = -80; x <= 80; x++)
         for (let y = -80; y <= 80; y++) {
           const values = [
@@ -867,6 +900,7 @@ describe("분수와 연립방정식의 해를 거꾸로 확인", () => {
           else withoutSign.push(pair);
         }
       const pairs = matches.filter(Boolean);
+      expect(pairs).toHaveLength(expectedSize);
       sizes.add(pairs.length);
       expect(pairs.join(", ")).toBe(answer);
       // All-positive fractions also have equal magnitudes, and they
@@ -955,6 +989,7 @@ describe("해의 개수에 관한 두 기록", () => {
   it("가능한 카드마다 모든 쌍을 다시 세며 어느 한 장 또는 한 기록을 빼도 새로운 답이 생긴다", () => {
     const f = get("equation-cards");
     const sizes = new Set<number>();
+    const profiles = new Set<string>();
     type Pair = readonly [number, number];
     const counts = (list: readonly Pair[]) => {
       let many = 0,
@@ -982,16 +1017,24 @@ describe("해의 개수에 관한 두 기록", () => {
       // side contributes no special pairs. For an existing left side
       // it suffices to distinguish each known constant and new ones.
       const choices: Pair[] = [];
+      const groups: string[] = [];
       for (const u of new Set(group.map(([u]) => u))) {
-        for (const v of new Set(
-          group
-            .filter(([p]) => p === u)
-            .map(([, q]) => q)
-            .concat([90, 99]),
-        )) {
+        const constants = group.filter(([p]) => p === u).map(([, q]) => q);
+        groups.push(
+          [...new Set(constants)]
+            .map((v) => constants.filter((q) => q === v).length)
+            .sort()
+            .join(","),
+        );
+        for (const v of new Set(constants.concat([90, 99]))) {
           choices.push([u, v]);
         }
       }
+      // Ignore all printed coefficients and card order. Equal group
+      // multiplicities and both tallies would repeat the same puzzle.
+      const profile = [...groups.sort(), infinite, none].join("|");
+      expect(profiles.has(profile), content).toBe(false);
+      profiles.add(profile);
       choices.push([100, 100], [100, 200]);
       const fits = (rows: Pair[]) => {
         const [i, n] = counts(rows);

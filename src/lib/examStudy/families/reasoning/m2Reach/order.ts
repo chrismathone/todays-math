@@ -91,7 +91,7 @@ function make([
         : below
           ? "최소 농도에 미치지 못해"
           : "최대 농도를 넘어";
-    return `$x=${x}$일 때 ${which}을 먼저 넣으면 $y=\\frac{${num}}{${den}}$이다. $${num}${num === value * den ? "=" : below ? "<" : ">"}${value}\\times${den}=${value * den}$이므로 ${reason} 제외된다.`;
+    return `$x=${x}$일 때 ${which}을 먼저 넣으면 $y=\\frac{100(${a}+${below ? x : `${r}\\times${x}`})}{${below ? s : t}+${below ? u : v}\\times${x}}=\\frac{${num}}{${den}}$이다. $${num}${num === value * den ? "=" : below ? "<" : ">"}${value}\\times${den}=${value * den}$이므로 ${reason} 제외된다.`;
   };
   const check = (x: number) => {
     const liquid = d * x + c;
@@ -99,7 +99,7 @@ function make([
       den2 = m + liquid + r * x;
     const num1 = 100 * (a + x),
       num2 = 100 * (a + r * x);
-    return `$x=${x}$이면 준비한 물은 ${grams(liquid)}이다. 소금을 먼저 넣으면 $y=\\frac{(${a}+${x})\\div${r}}{(${m}+${x})\\div${r}+${liquid}}\\times100=${ratio(num1, den1)}$이다. 물을 먼저 넣으면 $y=\\frac{${a}\\div${r}+${x}}{(${m}+${liquid})\\div${r}+${x}}\\times100=${ratio(num2, den2)}$이다. 실제로 $${l}${A}${ratio(num1, den1)}<${ratio(num2, den2)}${B}${h}$이다.`;
+    return `$x=${x}$이면 준비한 물은 ${grams(d === 1 && !c ? liquid : `${d === 1 ? x : `${d}\\times${x}`}${signed(c)}=${liquid}`)}이다. 소금을 먼저 넣으면 $y=\\frac{(${a}+${x})\\div${r}}{(${m}+${x})\\div${r}+${liquid}}\\times100=${ratio(num1, den1)}$이다. 물을 먼저 넣으면 $y=\\frac{${a}\\div${r}+${x}}{(${m}+${liquid})\\div${r}+${x}}\\times100=${ratio(num2, den2)}$이다. 실제로 $${l}${A}${ratio(num1, den1)}<${ratio(num2, den2)}${B}${h}$이다.`;
   };
   return {
     parameters: { p, m, water, r, l, h, left, right },
@@ -116,9 +116,9 @@ function make([
       `소금을 먼저 넣으면 소금과 소금물은 모두 ${grams("x")}씩 늘어난다. 남은 소금은 ${grams(`\\frac{${a}+x}{${r}}`)}이고 남은 소금물은 ${grams(`\\frac{${m}+x}{${r}}`)}이다. 물을 더하면 소금은 그대로이고 전체만 물의 양만큼 늘어난다.`,
       `농도를 구할 때 분자와 분모에 $${r}$을 곱하면 분자는 $${a}+x$, 분모는 $${m}+x+${r}(${w})=${S}$가 된다. 따라서 소금을 먼저 넣었을 때는 $y=\\frac{100(${a}+x)}{${S}}$이다.`,
       `물을 먼저 넣으면 소금은 그대로이고 전체는 ${grams(`(${m}+${w})`)}이다. 일부만 남기고 소금을 넣은 뒤 소금은 ${grams(`(\\frac{${a}}{${r}}+x)`)}, 전체는 ${grams(`(\\frac{${m}+${w}}{${r}}+x)`)}이다. 같은 방법으로 분자와 분모에 $${r}$을 곱하면 분모는 $${m}+${w}+${r}x=${T}$이므로 $y=\\frac{100(${a}+${r}x)}{${T}}$이다.`,
-      `$x\\ge1$이므로 두 분모는 모두 양수이고 $0<${a}+x<${a}+${r}x$이다. ${denominator} 따라서 소금을 먼저 넣을 때의 농도가 항상 더 낮다. 이 낮은 농도에서 아래쪽 조건만, 더 높은 농도에서 위쪽 조건만 확인하면 두 순서에서 모두 맞는다.`,
-      `낮은 농도에 대한 조건은 $${l}${A}\\frac{100(${a}+x)}{${S}}$이다. 양수인 분모를 양변에 곱하면 $${l}(${S})${A}100(${a}+x)$이다. 괄호를 풀면 $${l * s}+${l * u}x${A}${100 * a}+100x$이므로 $${l * s}-${100 * a}${A}(100-${l * u})x$이다. 따라서 $${lowRhs}${A}${lower}x$이고 $${lowRhs}\\div${lower}=${lo}${A}x$이다.`,
-      `높은 농도에 대한 조건은 $\\frac{100(${a}+${r}x)}{${T}}${B}${h}$이다. 양수인 분모를 곱하면 $100(${a}+${r}x)${B}${h}(${T})$이다. 괄호를 풀면 $${100 * a}+${100 * r}x${B}${h * t}+${h * v}x$이므로 $(${100 * r}-${h * v})x${B}${h * t}-${100 * a}$이다. 따라서 $${upper}x${B}${highRhs}$이고 $x${B}${highRhs}\\div${upper}=${hi}$이다.`,
+      `$x\\ge1$이므로 두 분모는 모두 양수이고 $0<${a}+x<${a}+${r}x$이다. ${denominator} 소금을 먼저 넣으면 분자가 더 작고 분모는 같거나 더 크므로 그때의 농도가 항상 더 낮다. 이 낮은 농도에서 아래쪽 조건만, 더 높은 농도에서 위쪽 조건만 확인하면 두 순서에서 모두 맞는다.`,
+      `낮은 농도에 대한 조건은 $${l}${A}\\frac{100(${a}+x)}{${S}}$이다. 양수인 분모를 양변에 곱하면 $${l}(${S})${A}100(${a}+x)$이다. 괄호를 풀면 $${l * s}+${l * u}x${A}${100 * a}+100x$이므로 $${l * s}-${100 * a}${A}(100-${l * u})x$이다. 따라서 $${lowRhs}${A}${lower}x$이다. 양변을 양수 $${lower}$로 나누면 $${lowRhs}\\div${lower}=${lo}${A}x$이다.`,
+      `높은 농도에 대한 조건은 $\\frac{100(${a}+${r}x)}{${T}}${B}${h}$이다. 양수인 분모를 곱하면 $100(${a}+${r}x)${B}${h}(${T})$이다. 괄호를 풀면 $${100 * a}+${100 * r}x${B}${h * t}+${h * v}x$이므로 $(${100 * r}-${h * v})x${B}${h * t}-${100 * a}$이다. 따라서 $${upper}x${B}${highRhs}$이다. 양변을 양수 $${upper}$로 나누면 $x${B}${highRhs}\\div${upper}=${hi}$이다.`,
       `두 조건을 합치면 $${lo}${A}x${B}${hi}$이다. 작은 끝 $${lo}$은 ${left ? "포함하고" : "제외하고"} 큰 끝 $${hi}$은 ${right ? "포함하므로" : "제외하므로"} 자연수는 $${min}$부터 $${max}$까지이다. ${outside(true)} ${outside(false)}`,
       check(min),
       check(max),

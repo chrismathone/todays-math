@@ -207,8 +207,8 @@ function make([
   const [g, h] = entries.map(([s]) => s);
   const [first, second] = entries.map(([, v]) => v.length);
   steps.push(
-    `순서대로 쓰면 ${normalized.map((s) => `$${s}$`).join(", ")}이다. 왼쪽이 같은 두 식을 빼면 왼쪽은 $0$이다. 오른쪽도 같으면 $0=0$이 되어 $y$를 아무 수로 골라도 $x$가 정해지므로 해가 무수히 많다. 오른쪽이 다르면 $0$이 아닌 수가 $0$과 같아야 하므로 해가 없다.`,
-    `서로 다른 두 왼쪽을 가진 식을 빼면 $y$의 계수가 $${g}-${factor(h)}=${g - h}\\ne0$이므로 $y$와 $x$가 하나씩 정해진다. 그러므로 왼쪽이 같은 카드끼리만 세면 된다. 한 쌍을 어느 순서로 골라도 같으므로 서로 다른 두 장을 차례로 고르는 수를 $2$로 나눈다.`,
+    `순서대로 쓰면 ${normalized.map((s) => `$${s}$`).join(", ")}이다. 좌변이 같은 두 식을 빼면 좌변은 $0$이다. 우변도 같으면 $0=0$이 되어 $y$를 아무 수로 골라도 $x$가 정해지므로 해가 무수히 많다. 우변이 다르면 $0$이 아닌 수가 $0$과 같아야 하므로 해가 없다.`,
+    `좌변이 다른 두 식을 빼면 $y$의 계수가 $${g}-${factor(h)}=${g - h}\\ne0$이므로 $y$와 $x$가 하나씩 정해진다. 그러므로 좌변이 같은 카드끼리만 세면 된다. 한 쌍을 어느 순서로 골라도 같으므로 서로 다른 두 장을 차례로 고르는 수를 $2$로 나눈다.`,
   );
   let equalCount = 0,
     conflicts = 0;
@@ -223,7 +223,7 @@ function make([
     conflicts += choose(n) - equals;
     const copies = frequencies.filter((z) => z.count > 1);
     steps.push(
-      `$x${s > 0 ? "+" : ""}${coefficient(s)}y$가 왼쪽인 카드 $${n}$장의 오른쪽은 $${values.join(",")}$이다. 두 장을 고르는 수는 $${n}\\times${n - 1}\\div2=${choose(n)}$이다. ${copies.length ? copies.map(({ v, count }) => `오른쪽이 $${v}$인 $${count}$장에서 같은 식을 고르는 수는 $${count}\\times${count - 1}\\div2=${choose(count)}$이다.`).join(" ") : "오른쪽이 모두 달라 같은 식은 없다."} 따라서 해가 무수히 많은 쌍은 $${equals}$쌍, 해가 없는 쌍은 $${choose(n)}-${equals}=${choose(n) - equals}$쌍이다.`,
+      `$x${s > 0 ? "+" : ""}${coefficient(s)}y$가 좌변인 카드 $${n}$장의 우변은 $${values.join(",")}$이다. 두 장을 고르는 수는 $${n}\\times${n - 1}\\div2=${choose(n)}$이다. ${copies.length ? copies.map(({ v, count }) => `우변이 $${v}$인 $${count}$장에서 같은 식을 고르는 수는 $${count}\\times${count - 1}\\div2=${choose(count)}$이다.`).join(" ") : "우변이 모두 달라 같은 식은 없다."} 따라서 해가 무수히 많은 쌍은 $${equals}$쌍, 해가 없는 쌍은 $${choose(n)}-${equals}=${choose(n) - equals}$쌍이다.`,
     );
   }
   const agree = infinite - equalCount,
@@ -241,13 +241,13 @@ function make([
   steps.push(
     `처음 카드끼리는 해가 무수히 많은 쌍이 $${equalCount}$쌍이고 해가 없는 쌍이 $${conflicts}$쌍이다. 마지막 카드로 새로 생긴 것은 각각 $${infinite}-${equalCount}=${agree}$쌍, $${none}-${conflicts}=${disagree}$쌍이다.`,
     `$a=0$이면 $${coefficient(d)}y=b$에서 $y$가 하나로 정해지고 어느 카드와 짝지어도 $x$까지 하나로 정해진다. 새로 생긴 두 기록을 설명할 수 없으므로 $a\\ne0$이다. $${last}$의 양변을 $a$로 나누면 $x${d > 0 ? "+" : "-"}\\frac{${Math.abs(d)}}{a}y=\\frac{b}{a}$이다.`,
-    `마지막 카드와 왼쪽이 같은 카드는 정확히 $${agree}+${disagree}=${size}$장이다. 두 무리의 크기가 $${first}$장과 $${second}$장이므로 $${lhs}$인 무리만 가능하다. 따라서 $\\frac{${d}}{a}=${s}$에서 $${coefficient(s)}a=${d}$이므로 $a=${d}\\div${factor(s)}=${a}$이다.`,
-    `이 무리에서 오른쪽 $${values.join(",")}$ 중 정확히 $${agree}$번 나오는 수는 $${answerValues.join(",")}$뿐이다. 이 중 어느 하나가 $\\frac{b}{${a}}$와 같아야 하며 다른 수를 택하면 해가 무수히 많은 쌍의 수가 달라진다.`,
+    `이렇게 $x$의 계수를 맞춘 뒤 마지막 카드와 좌변이 같은 카드는 정확히 $${agree}+${disagree}=${size}$장이다. 두 무리의 크기가 $${first}$장과 $${second}$장이므로 $${lhs}$인 무리만 가능하다. 따라서 $\\frac{${d}}{a}=${s}$에서 $${coefficient(s)}a=${d}$이므로 $a=${d}\\div${factor(s)}=${a}$이다.`,
+    `이 무리의 우변 $${values.join(",")}$ 중 정확히 $${agree}$번 나오는 수는 $${answerValues.join(",")}$뿐이다. 이 중 어느 하나가 $\\frac{b}{${a}}$와 같아야 하며 다른 수를 택하면 해가 무수히 많은 쌍의 수가 달라진다.`,
     ...answerValues.map(
       (v) =>
-        `$\\frac{b}{${a}}=${v}$이면 $b=${a}\\times${factor(v)}=${a * v}$이다. 실제로 마지막 식 $${equation(a, d, a * v)}$의 양변을 $${a}$로 나누면 $${equation(1, s, v)}$이다. 이 식과 같은 카드가 $${agree}$장, 왼쪽만 같고 오른쪽이 다른 카드가 $${size}-${agree}=${disagree}$장이므로 두 기록은 각각 $${equalCount}+${agree}=${infinite}$쌍, $${conflicts}+${disagree}=${none}$쌍이 된다.`,
+        `$\\frac{b}{${a}}=${v}$이면 $b=${a}\\times${factor(v)}=${a * v}$이다. 실제로 마지막 식 $${equation(a, d, a * v)}$의 양변을 $${a}$로 나누면 $${equation(1, s, v)}$이다. 이 식과 같은 카드가 $${agree}$장, 좌변만 같고 우변이 다른 카드가 $${size}-${agree}=${disagree}$장이므로 두 기록은 각각 $${equalCount}+${agree}=${infinite}$쌍, $${conflicts}+${disagree}=${none}$쌍이 된다.`,
     ),
-    `두 기록에 맞는 무리와 그 안의 모든 오른쪽 값을 확인했으므로 답은 ${answer}이다.`,
+    `두 기록에 맞는 무리와 그 안의 모든 우변을 확인했으므로 답은 ${answer}이다.`,
   );
   return {
     parameters: { cards, d, infinite, none },
@@ -263,7 +263,7 @@ function make([
 
     methods: [
       mark(
-        `왼쪽이 같은 카드 $${first}$장과 $${second}$장으로 나누고 처음에 해가 무수히 많은 $${equalCount}$쌍과 해가 없는 $${conflicts}$쌍을 구했다.`,
+        `좌변이 같은 카드 $${first}$장과 $${second}$장으로 나누고 처음에 해가 무수히 많은 $${equalCount}$쌍과 해가 없는 $${conflicts}$쌍을 구했다.`,
         `각 식의 $x$ 계수를 맞추어 $y$ 계수가 $${g}$인 카드와 $${h}$인 카드를 분류했다.`,
         `$${rows[0]}$과 $${rows[1]}$부터 모든 카드 쌍에서 상대 식의 $x$ 계수를 양변에 곱하고 빼어 남는 $y$ 계수와 상수항이 각각 $0$인지 조사했다.`,
         `처음부터 해가 없는 쌍이 $${conflicts}$쌍인데 이를 빼지 않고 마지막 카드만으로 $${none}$쌍이 생긴다고 보았다.`,
@@ -271,13 +271,13 @@ function make([
       mark(
         `새로 생긴 두 종류의 쌍을 합한 $${size}$로 $y$ 계수를 정하고 $a=0$을 배제해 $a=${a}$를 얻었다.`,
         `새로 생긴 쌍 중 해가 무수히 많은 경우가 $${infinite}-${equalCount}=${agree}$가지임을 구했다.`,
-        `마지막 카드와 짝지을 때 해가 한 쌍뿐인 카드가 $${cards.length - size}$장임을 이용하여 반대쪽 무리를 가렸다.`,
-        `왼쪽이 같은 카드를 셀 때 해가 없는 $${disagree}$쌍만 세고 해가 무수히 많은 $${agree}$쌍을 빠뜨렸다.`,
+        `마지막 카드와 짝지을 때 해가 한 쌍뿐인 카드가 $${cards.length - size}$장임을 이용하여 마지막 식과 좌변이 다른 무리를 찾았다.`,
+        `좌변이 같은 카드를 셀 때 해가 없는 $${disagree}$쌍만 세고 해가 무수히 많은 $${agree}$쌍을 빠뜨렸다.`,
       ),
       mark(
         `$${lhs}$인 무리에서 정확히 $${agree}$번 나오는 각 수를 찾아 $b$로 바꾼 뒤 두 기록을 확인했다.`,
-        `오른쪽이 $${answerValues[0]}$인 카드에서 가능한 $b=${a * answerValues[0]}$를 하나 얻었다.`,
-        `무리의 각 식을 $${a}$배 하여 $${last}$와 같은 식이 몇 번 생기는지 세고, 새로운 오른쪽을 써서는 같은 식이 생기지 않음을 보였다.`,
+        `우변이 $${answerValues[0]}$인 카드에서 가능한 $b=${a * answerValues[0]}$를 하나 얻었다.`,
+        `무리의 각 식을 $${a}$배 하여 $${last}$와 같은 식이 몇 번 생기는지 세고, 새로운 우변을 써서는 같은 식이 생기지 않음을 보였다.`,
         `$\\frac{b}{${a}}=${answerValues[0]}$에서 양변에 $${a}$를 곱하지 않고 $b=${answerValues[0]}$로 보았다.`,
       ),
     ],
@@ -289,7 +289,7 @@ export const equationCards = medium({
   section: special,
   title: "한 장을 더한 방정식 카드",
   insight:
-    "카드 수와 방정식의 종류 수가 다를 수 있다. 두 기록에서 원래 있던 쌍을 빼고 나면 새 식과 왼쪽이 같은 카드 수와 오른쪽까지 같은 카드 수를 구분할 수 있다.",
+    "카드 수와 방정식의 종류 수가 다를 수 있다. 두 기록에서 원래 있던 쌍을 빼고 나면 새 식과 좌변이 같은 카드 수와 우변까지 같은 카드 수를 구분할 수 있다.",
   cases: packs.map(make),
   solve(content, figure) {
     const [[given], [last], [many, none]] = read(
@@ -325,7 +325,7 @@ export const equationCards = medium({
       return { both, neither };
     }
     if (tally(rows).both >= Number(many))
-      throw Error("마지막 식의 오른쪽이 정해지지 않습니다.");
+      throw Error("마지막 식의 우변이 정해지지 않습니다.");
     // A new infinite pair must exist. Try each known card as that pair's
     // partner and count every pair again by cross multiplication.
     const found = new Map<string, number>();

@@ -88,7 +88,7 @@ function make([l, r, from, m, n, to]: (typeof ranges)[number]): ReasoningCase {
         : forward
           ? "양수만 가능"
           : "음수만 가능",
-    content: `수 $x$의 범위는 $${domain}$이다. 이때 $y=ax+b$가 가질 수 있는 값의 범위는 정확히 $${target}$이다. ${ask}. ${fixed}.`,
+    content: `수 $x$의 범위는 $${domain}$이다. 두 상수 $a$, $b$에 대하여 $y=ax+b$가 가질 수 있는 값의 범위는 정확히 $${target}$이다. ${ask}. ${fixed}.`,
     answer,
     steps: [
       ...steps,
@@ -112,8 +112,8 @@ function make([l, r, from, m, n, to]: (typeof ranges)[number]): ReasoningCase {
       mark(
         `각 경우의 등식을 풀고 $x=${first.x}$ 등 모든 후보가 $${domain}$에 드는지 판정했다.`,
         `$a=${first.a}$일 때 등식의 해 $x=${first.x}$를 구했다.`,
-        `$x$와 $${first.a}x${signed(first.b)}$의 차가 $0$이 되는 위치를 찾고 각 후보의 해를 처음 범위와 비교했다.`,
-        `$x$의 범위를 확인할 때 $${domain}$ 대신 $${target}$을 적용했다.`,
+        `$x=y$일 때 $y=${first.a}y${signed(first.b)}$가 됨을 이용하여 각 해를 구하고 $${target}$에서 가능한지 확인했다.`,
+        `$${first.a}x${signed(first.b)}=x$에서 상수항을 옮길 때 부호를 바꾸지 않아 $${coefficient(first.a - 1)}x=${first.b}$로 잘못 정리했다.`,
       ),
     ],
   };
@@ -131,7 +131,7 @@ export const imageRange = medium({
       content,
       figure,
       /수 \$x\$의 범위는 \$(-?[1-9]\d?)(<|\\le )x(<|\\le )(-?[1-9]\d?)\$이다/,
-      /이때 \$y=ax\+b\$가 가질 수 있는 값의 범위는 정확히 \$(-?[1-9]\d?)(<|\\le )y(<|\\le )(-?[1-9]\d?)\$이다/,
+      /두 상수 \$a\$, \$b\$에 대하여 \$y=ax\+b\$가 가질 수 있는 값의 범위는 정확히 \$(-?[1-9]\d?)(<|\\le )y(<|\\le )(-?[1-9]\d?)\$이다/,
       ask,
       fixed,
     );
