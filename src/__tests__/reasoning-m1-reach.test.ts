@@ -15,8 +15,11 @@ const terms: Record<string, string> = {
   "m1-01-02-c5": "소인수분해로 약수 구하기",
   "m1-01-02-c6": "약수의 개수",
   "m1-01-02-c7": "제곱인 수",
+  "m1-01-03-c3": "최대공약수의 성질",
+  "m1-01-04-c3": "최소공배수의 성질",
+  "m1-01-04-c5": "소인수분해로 최소공배수 구하기",
 };
-const shared = ["m1-01-01-c1", "m1-01-02-c6"];
+const shared = ["m1-01-01-c1", "m1-01-02-c6", "m1-01-03-c3", "m1-01-04-c5"];
 
 function family(name: string) {
   const value = m1ReachFamilies.find(
@@ -305,7 +308,149 @@ describe("소인수분해", () => {
   });
 });
 
+describe("공약수와 최대공약수", () => {
+  it("약수의 순위를 전수 대조하고 두 순위 중 하나만 알 때 다른 첫 수가 있음을 확인한다", () => {
+    const ranked = Array.from({ length: 2201 }, () => [] as number[]);
+    for (let d = 2200; d > 0; d--)
+      for (let n = d; n <= 2200; n += d) ranked[n].push(d);
+    for (const row of family("hidden-greatest").cases) {
+      const [second, third] = numbers(row.content);
+      expect(row.parameters).toEqual({ second, third });
+      const [g, count] = numbers(row.answer);
+      expect(ranked[g].length).toBe(count);
+      expect(ranked[g].slice(0, 3)).toEqual([g, second, third]);
+      expect(
+        ranked.filter((ds) => ds[1] === second && ds[2] === third),
+      ).toEqual([ranked[g]]);
+      expect(ranked.some((ds) => ds[1] === second && ds[2] !== third)).toBe(
+        true,
+      );
+      expect(ranked.some((ds) => ds[1] !== second && ds[2] === third)).toBe(
+        true,
+      );
+    }
+  });
+
+  it("서로 약수가 되지 않는 모든 묶음에서 최대 선택을 대조하고 꼭 넣을 수를 생략한 반례도 찾는다", () => {
+    for (const row of family("common-choices").cases) {
+      const [greatest, required] = numbers(row.content);
+      expect(row.parameters).toEqual({ greatest, required });
+      const choices: number[][] = [[]];
+      for (const v of naturals(greatest).filter((d) => greatest % d === 0)) {
+        const more = choices
+          .filter((s) => s.every((t) => v % t !== 0))
+          .map((s) => [...s, v]);
+        choices.push(...more);
+      }
+      const eligible = choices.filter((s) => s.includes(required));
+      const size = Math.max(...eligible.map((s) => s.length));
+      expect(numbers(row.answer)[0]).toBe(size);
+      const best = eligible.filter((s) => s.length === size);
+      expect(groups(row.answer).sort()).toEqual(best.sort());
+      expect(
+        choices.some((s) => !s.includes(required) && s.length >= size),
+      ).toBe(true);
+      // Changing the gcd to 11 times the given one allows an extra choice.
+      expect(best[0].every((v) => v % 11 && 11 % v)).toBe(true);
+      expect(
+        naturals(greatest).filter((d) => greatest % d === 0).length,
+      ).toBeGreaterThan(size);
+    }
+  });
+});
+
+function firstMultiple(values: number[]) {
+  const big = Math.max(...values);
+  for (let n = big; ; n += big) if (values.every((v) => n % v === 0)) return n;
+}
+
+describe("공배수와 최소공배수", () => {
+  it("모든 부분 목록의 첫 공배수를 비교하고 각 수가 실제 최적 선택에 쓰이는지 확인한다", () => {
+    for (const row of family("same-multiples").cases) {
+      const values = numbers(row.content);
+      expect(row.parameters).toEqual({ values });
+      expect(
+        values.every((v) => values.every((w) => v === w || v % w !== 0)),
+      ).toBe(true);
+      const total = firstMultiple(values);
+      let choices: number[][] = [[]];
+      for (const v of values)
+        choices = choices.concat(choices.map((xs) => [...xs, v]));
+      const keeping = choices.filter(
+        (s) => s.length && firstMultiple(s) === total,
+      );
+      const min = Math.min(...keeping.map((s) => s.length));
+      const best = keeping.filter((s) => s.length === min);
+      expect(numbers(row.answer)[0]).toBe(min);
+      expect(groups(row.answer).sort()).toEqual(best.sort());
+      expect(new Set(best.flat())).toEqual(new Set(values));
+      expect(
+        keeping.some((s) => s.length > min && s.length < values.length),
+      ).toBe(true);
+      for (const s of choices.filter((s) => s.length === min - 1)) {
+        const witness = firstMultiple(s);
+        expect(witness).toBeLessThan(total);
+        expect(values.some((v) => witness % v !== 0)).toBe(true);
+      }
+    }
+  });
+
+  it("모든 배수에서의 일치와 한 배수에서의 우연한 일치를 가르고 실제로 처음 달라지는 수도 확인한다", () => {
+    for (const row of family("matching-tests").cases) {
+      const values = numbers(row.content);
+      expect(row.parameters).toEqual({ values });
+      const period = firstMultiple(values);
+      const expected: number[][] = [];
+      for (let n = 1; n <= period; n++) {
+        const starts = values.map((v) => firstMultiple([n, v]));
+        if (new Set(starts).size !== 2) continue;
+        const pair = values.filter(
+          (_, i) => starts.indexOf(starts[i]) !== starts.lastIndexOf(starts[i]),
+        );
+        if (expected.some(([x, y]) => x === pair[0] && y === pair[1])) continue;
+        const first = Math.min(...starts);
+        for (let m = n; m <= first; m += n) {
+          expect(new Set(values.map((v) => m % v === 0)).size).toBe(
+            m === first ? 2 : 1,
+          );
+        }
+        expected.push([...pair, n, first]);
+      }
+      expect(groups(row.answer).sort()).toEqual(expected.sort());
+      // Dropping "exactly one" admits every pair at n = the common period.
+      expect(expected.length).toBeLessThan(3);
+      expect(values.every((v) => period % v === 0)).toBe(true);
+      expect(expected.some(([, , n, w]) => n < w)).toBe(true);
+      // At n = 1 all initial tests agree although all three progressions differ.
+      expect(values.every((v) => v > 1)).toBe(true);
+      expect(new Set(values).size).toBe(3);
+    }
+  });
+});
+
 describe("사례표 밖의 지면과 불가능한 조건", () => {
+  it("공약수와 공배수 유형에서도 기존 사례가 아닌 발문을 독립적으로 읽는다", () => {
+    const first = family("hidden-greatest");
+    const rank = first.cases[0].content
+      .replace("$11$", "$21$")
+      .replace("$5$", "$14$");
+    expect(first.solve(rank)).toBe("최대공약수 $42$, 공약수 $8$개");
+    expect(() => first.solve(rank.replace("$14$", "$13$"))).toThrow();
+    const choice = family("common-choices");
+    const select = choice.cases[0].content
+      .replace("$200$", "$36$")
+      .replace("$10$", "$6$");
+    expect(choice.solve(select)).toBe("최대 $3$개, $(4,6,9)$");
+    expect(() => choice.solve(select.replace("$6$을", "$7$을"))).toThrow();
+    const same = family("same-multiples");
+    const list = same.cases[0].content.replace("10,15,28,33,35", "6,10,14,15");
+    expect(same.solve(list)).toBe("최소 $2$개, $(14,15)$");
+    expect(() => same.solve(list.replace("6,10", "6,6"))).toThrow();
+    const tests = family("matching-tests");
+    const text = tests.cases[0].content.replace("6,8,12", "6,12,18");
+    expect(tests.solve(text)).toBe("$(6,12,4,12)$, $(6,18,9,18)$");
+    expect(() => tests.solve(text.replace("6,12,18", "6,6,18"))).toThrow();
+  });
   it("같은 문형의 새 수에도 정답을 다시 구하고 성립하지 않는 조건은 거절한다", () => {
     const prime = family("prime-sums");
     const extra = prime.cases[0].content.replace("$14$", "$28$");
