@@ -45,6 +45,13 @@ export const CRUSH_NEIGHBOR_CHANCE = 0.7;
  * 셋을 잇기 전에 첫 블록이 사라져 한 판 내내 못 터뜨렸다(보고서 «켜진 블록 사라짐»).
  */
 export const CRUSH_LIT_MS = 20_000;
+/**
+ * 판이 이만큼보다 적어지면 문턱을 넘을 때까지 한 줄(열마다 하나)씩 바로 보탠다
+ * (원장님 2026-12-13 «너무 빨리 하면 블록이 없어질 때까지» → «모자라면 새 줄»).
+ * 정해진 낙하(7 ~ 9초에 하나)보다 빨리 깨는 학생이 다음 블록을 기다리지 않게 한다.
+ * 블록이 적으면 같은 색 셋이 이어지기 어려워 켠 블록이 묶음을 못 이루고 사라진다.
+ */
+export const CRUSH_REFILL_BELOW = 12;
 const COLORS = ["red", "yellow", "green", "blue"] as const;
 
 export type CrushColor = (typeof COLORS)[number];
@@ -79,13 +86,21 @@ export type CrushState = CrushCounts & {
   readonly nextId: number;
   readonly elapsedMs: number;
   readonly nextDropAtMs: number;
+  /** 판이 이보다 적어지면 새 줄을 보탠다(`CRUSH_REFILL_BELOW` — 0 이면 보태지 않는다). */
+  readonly refillBelow: number;
   readonly reason: CrushEndReason | null;
 };
 export type CrushResult =
   | { kind: "ignored"; state: CrushState }
   | { kind: "miss"; state: CrushState }
   | { kind: "lit"; state: CrushState; block: CrushBlock }
-  | { kind: "burst"; state: CrushState; stages: CrushBurstStage[] };
+  | {
+      kind: "burst";
+      state: CrushState;
+      stages: CrushBurstStage[];
+      /** 터진 뒤 판이 모자라 바로 보탠 블록(놓인 자리 그대로). */
+      refilled: CrushPosition[];
+    };
 
 export type CrushBurstStage = {
   /** Board at the start of this stage, before its groups are removed. */
@@ -99,6 +114,7 @@ export type CrushTick = {
   state: CrushState;
   faded: CrushPosition[];
   stages: CrushBurstStage[];
+  refilled: CrushPosition[];
 };
 
 export const crushFadeAtMs = (block: CrushBlock) =>
@@ -181,6 +197,28 @@ function addBlock(
   return { ...state, columns, nextId: state.nextId + 1 };
 }
 
+/** 판이 `refillBelow` 보다 적으면 넘을 때까지 한 줄씩 보탠다. 가득 찬 열은 건너뛰어 보충으로는 넘치지 않는다. */
+function refill(state: CrushState): {
+  state: CrushState;
+  refilled: CrushPosition[];
+} {
+  let next = state;
+  const refilled: CrushPosition[] = [];
+  const size = () => next.columns.reduce((n, pile) => n + pile.length, 0);
+  while (size() < next.refillBelow) {
+    const open = next.columns.flatMap((pile, column) =>
+      pile.length < CRUSH_ROWS ? [column] : [],
+    );
+    if (!open.length) break;
+    for (const column of open) {
+      next = addBlock(next, column, blockRng(next));
+      const pile = next.columns[column]!;
+      refilled.push({ column, row: pile.length - 1, block: pile.at(-1)! });
+    }
+  }
+  return { state: next, refilled };
+}
+
 export function crushStart(
   grade: string,
   seed: number,
@@ -195,6 +233,7 @@ export function crushStart(
     nextId: 1,
     elapsedMs: 0,
     nextDropAtMs: dropMs[0],
+    refillBelow: CRUSH_REFILL_BELOW,
     reason: null,
     score: 0,
     maxChain: 0,
@@ -293,10 +332,11 @@ export function crushTick(state: CrushState, elapsedMs: number): CrushTick {
     elapsedMs <= state.elapsedMs ||
     !Number.isFinite(elapsedMs)
   )
-    return { state, faded: [], stages: [] };
+    return { state, faded: [], stages: [], refilled: [] };
   const until = Math.min(elapsedMs, CRUSH_DURATION_MS);
   const faded: CrushPosition[] = [];
   const stages: CrushBurstStage[] = [];
+  const refilled: CrushPosition[] = [];
   let next = state;
   for (;;) {
     const fadeAt = nextFadeAtMs(next.columns);
@@ -316,7 +356,9 @@ export function crushTick(state: CrushState, elapsedMs: number): CrushTick {
         next.columns.map((pile) => pile.filter(({ id }) => !gone.has(id))),
       );
       stages.push(...settled.stages);
-      next = settled.state;
+      const filled = refill(settled.state);
+      refilled.push(...filled.refilled);
+      next = filled.state;
       continue;
     }
     const rng = blockRng(next);
@@ -325,7 +367,7 @@ export function crushTick(state: CrushState, elapsedMs: number): CrushTick {
       rng.int(0, CRUSH_COLUMNS - 1),
       rng,
     );
-    if (next.reason) return { state: next, faded, stages };
+    if (next.reason) return { state: next, faded, stages, refilled };
     next = { ...next, nextDropAtMs: at + dropInterval(next) };
   }
   return {
@@ -336,6 +378,7 @@ export function crushTick(state: CrushState, elapsedMs: number): CrushTick {
     },
     faded,
     stages,
+    refilled,
   };
 }
 
@@ -417,9 +460,15 @@ export function crushSubmit(state: CrushState, raw: string): CrushResult {
     ),
   );
   const settled = settle(state, columns);
-  return settled.stages.length
-    ? { kind: "burst", stages: settled.stages, state: settled.state }
-    : { kind: "lit", block, state: settled.state };
+  if (!settled.stages.length)
+    return { kind: "lit", block, state: settled.state };
+  const filled = refill(settled.state);
+  return {
+    kind: "burst",
+    stages: settled.stages,
+    state: filled.state,
+    refilled: filled.refilled,
+  };
 }
 
 export function crushSummary(state: CrushState): CrushSummary | null {

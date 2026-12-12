@@ -99,7 +99,9 @@ function feedbackFor(
       return {
         id,
         kind: "burst",
-        text: `블록 ${result.state.clearedBlocks - previous.clearedBlocks}개가 터졌어요`,
+        text:
+          `블록 ${result.state.clearedBlocks - previous.clearedBlocks}개가 터졌어요` +
+          (result.refilled.length ? " · 새 줄이 내려왔어요" : ""),
         stages: result.stages,
       };
   }
@@ -142,7 +144,12 @@ function updateScene(
       state,
       feedback: withLevel(
         feedbackFor(
-          { kind: "burst", state, stages: tick.stages },
+          {
+            kind: "burst",
+            state,
+            stages: tick.stages,
+            refilled: tick.refilled,
+          },
           nextId,
           scene.state,
         ),
