@@ -1,0 +1,561 @@
+// @vitest-environment node
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import {
+  bareNumbers,
+  conceptsUsed,
+  josaFaults,
+  negativeSigns,
+} from "@/lib/elementary/rules";
+import { reasoningJosa } from "@/lib/examStudy/families/reasoning/reasoningJosa";
+import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
+import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
+import { g3DepthFamilies } from "@/lib/examStudy/families/reasoning/g3Depth";
+import { g3ReachFamilies } from "@/lib/examStudy/families/reasoning/g3Reach";
+import { g3BridgeFamilies } from "@/lib/examStudy/families/reasoning/g3Bridge";
+import { g3MediumFamilies } from "@/lib/examStudy/families/reasoning/g3Medium";
+import { lowerFamilies } from "@/lib/examStudy/families/reasoning/lower";
+import {
+  g3SharesFamilies as families,
+  g3SharesAnchors as anchors,
+} from "@/lib/examStudy/families/reasoning/g3Shares";
+import type { ReasoningFamily } from "@/lib/examStudy/families/reasoning/types";
+
+const previous = [
+  ...g3DepthFamilies,
+  ...g3MediumFamilies,
+  ...g3BridgeFamilies,
+  ...g3ReachFamilies,
+  ...lowerFamilies.filter((f) => f.grade === "초3"),
+];
+const family = (suffix: string) =>
+  families.find((f) => f.id === "reasoning-g3-shares-" + suffix)!;
+const distinct = (items: readonly unknown[]) =>
+  expect(new Set(items.map((v) => JSON.stringify(v))).size).toBe(items.length);
+const span = (a: number, b: number) =>
+  Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const digits = (str: string) =>
+  Array.from(str.matchAll(/\d+/g), (m) => Number(m[0]));
+const tex = (v: number | string) => `$${v}$`;
+const frac = (a: number, b: number) => tex(`\\frac{${a}}{${b}}`);
+const tuple = (xs: readonly (number | string)[]) => tex(`(${xs.join(", ")})`);
+const terms: Record<string, string> = {
+  "e3-1-6-3-c1": "분수와 똑같이 나눈 조각",
+  "e3-1-6-3-c2": "분자가 $1$인 분수가 모인 크기",
+  "e3-1-6-7-c1": "소수 비교의 첫 단계",
+  "e3-1-6-7-c2": "소수 한 자리 비교",
+};
+
+it("uses actual textbook concepts shared by the two levels of each new lesson", () => {
+  const { concepts } = JSON.parse(
+    readFileSync("data/concept-blank/e3.json", "utf8"),
+  ) as { concepts: { id: string; section: string; term: string }[] };
+  const lessons = JSON.parse(
+    readFileSync("src/lib/textbook/scripts/e3.json", "utf8"),
+  ) as {
+    sectionKey: string;
+    title: string;
+    conceptIds: string[];
+    dialogue: { markdown: string }[];
+  }[];
+  const all = [...previous, ...families];
+  distinct(all.map((f) => f.id));
+  distinct(all.flatMap((f) => f.cases.map((c) => c.content)));
+  const wording = (s: string) =>
+    s.replace(/\$[^$]+\$/g, "#").replace(/[^가-힣#]/g, "");
+  const earlier = new Set(
+    previous.flatMap((f) => f.cases.map((q) => wording(q.content))),
+  );
+  expect(Object.keys(anchors).sort()).toEqual(families.map((f) => f.id).sort());
+  expect([...new Set(Object.values(anchors).flat())].sort()).toEqual(
+    Object.keys(terms).sort(),
+  );
+  for (const level of ["심화중", "심화상"]) {
+    const selected = families.filter((f) => f.difficulty === level);
+    expect(selected.map((f) => f.section.split(" ")[0]).sort()).toEqual([
+      "1-6-3",
+      "1-6-7",
+    ]);
+  }
+  for (const f of families) {
+    expect(f.id).toMatch(/^reasoning-g3-shares-[a-z]+(?:-[a-z]+)*$/);
+    expect(f.grade).toBe("초3");
+    expect(previous.some((old) => old.section === f.section)).toBe(false);
+    for (const q of f.cases)
+      expect(earlier.has(wording(q.content))).toBe(false);
+    const ids = anchors[f.id];
+    expect([1, 2]).toContain(ids.length);
+    distinct(ids);
+    const other = families.find(
+      (g) => g.section === f.section && g.difficulty !== f.difficulty,
+    )!;
+    expect(ids.some((id) => anchors[other.id].includes(id))).toBe(true);
+    for (const id of ids) {
+      const c = concepts.find((v) => v.id === id)!;
+      expect(c.term).toBe(terms[id]);
+      expect(c.section.split("::").at(-1)).toBe(f.section);
+      const lesson = lessons.find((v) => v.sectionKey === c.section)!;
+      expect(lesson.title).toBe(f.section);
+      expect(lesson.conceptIds).toContain(id);
+      expect(
+        lesson.dialogue.some((d) => d.markdown.includes("**" + c.term + "**")),
+      ).toBe(true);
+    }
+  }
+});
+
+for (const f of families)
+  describe(f.id, () => {
+    it("has separate mathematical prompts, proofs, scoring and balanced branches", () => {
+      expect(f.cases.length).toBeGreaterThanOrEqual(12);
+      for (const k of ["parameters", "content", "steps", "methods"] as const)
+        distinct(f.cases.map((q) => q[k]));
+      for (const k of ["branch", "answer"] as const) {
+        const items = f.cases.map((q) => q[k]);
+        for (const v of new Set(items))
+          expect(items.filter((x) => x === v).length, v).toBeLessThanOrEqual(
+            items.length / 2,
+          );
+      }
+    });
+    it.each(f.cases)(
+      "re-solves the original and the exact proofread page %#",
+      (q) => {
+        expect(f.solve(q.content)).toBe(q.answer);
+        const { corrected, changes, numericLinks, insight } =
+          proofreadReasoningCase(f, q);
+        expect(f.solve(corrected.content)).toBe(corrected.answer);
+        expect(changes).toEqual([]);
+        expect(numericLinks).toBeGreaterThan(0);
+        expect(q.steps.length).toBeGreaterThanOrEqual(6);
+        expect(q.steps.at(-1)).toContain(q.answer);
+        expect(
+          q.content.replace(/\$[^$]+\$/g, "수").length,
+        ).toBeLessThanOrEqual(215);
+        for (const s of q.steps) {
+          expect(s).toMatch(/다\.$/);
+          expect(s).not.toMatch(
+            /[?？①-⑳]|단계|하자|해 ?보|봅시다|합니다|습니다|하세요|^\s*\$?\d+\$?[).]/,
+          );
+        }
+        expect(q.methods.length).toBeGreaterThanOrEqual(3);
+        for (const m of q.methods) {
+          distinct(Object.values(m));
+          for (const field of Object.values(m))
+            expect(field.length).toBeGreaterThan(12);
+        }
+        const text = [
+          f.title,
+          insight,
+          q.content,
+          q.answer,
+          ...q.steps,
+          ...q.methods.flatMap((m) => Object.values(m)),
+        ].join("\n");
+        expect(text).not.toMatch(
+          /좌표|절댓값|음수|비율|평균|확률|공배수|약수|배수|통분|약분|방정식|미지수|최솟값|최댓값|이상|이하|미만|undefined|NaN|Infinity/,
+        );
+        expect(text.replace(/\$[^$\n]+\$/g, "")).not.toMatch(/[$\\0-9A-Za-z]/);
+        expect(bareNumbers(text)).toEqual([]);
+        expect(conceptsUsed(text)).toEqual([]);
+        expect(negativeSigns(text)).toEqual([]);
+        expect(josaFaults(text)).toEqual([]);
+        // Comparisons and changes of representation are allowed. Arithmetic
+        // must use whole counts only, never fractions or decimal operands.
+        for (const [formula] of text.matchAll(/\$[^$]+\$/g)) {
+          if (/\\frac|\d\.\d/.test(formula))
+            expect(formula).not.toMatch(/[+\-]|\\(?:times|div|cdot)/);
+        }
+      },
+    );
+    it("rejects truncated, injected, unbounded or missing printed conditions", () => {
+      for (const q of f.cases) {
+        expect(() => f.solve(q.content, { version: 1 })).toThrow();
+        const sentences = q.content.slice(0, -1).split(/(?<=[가-힣])\. /);
+        const damaged = [
+          q.content.slice(1),
+          q.content.slice(0, -1),
+          q.content + "\n",
+          q.content + " 하나만 쓰세요.",
+          ...sentences.map(
+            (_, i) => sentences.filter((_, j) => j !== i).join(". ") + ".",
+          ),
+        ];
+        for (const m of q.content.matchAll(/\$[^$\n]+\$/g)) {
+          for (const v of ["", "□", "$-1$", "$00000$", "$999999999$"])
+            damaged.push(
+              q.content.slice(0, m.index) +
+                v +
+                q.content.slice(m.index + m[0].length),
+            );
+        }
+        for (const page of damaged) expect(() => f.solve(page), page).toThrow();
+      }
+    });
+    it("round-trips every draft and refuses mutations to givens, answer, rubric or solution", () => {
+      const adapter = createReasoningFamily(f);
+      const cycle = f.cases.map((_, i) => {
+        const draft = adapter.generate(0, i);
+        expect(adapter.verify(draft)).toMatchObject({
+          valid: true,
+          errors: [],
+        });
+        const q = f.cases.find((c) => c.content === draft.content)!;
+        expect(draft.parameters).toEqual(q.parameters);
+        const rubric = structuredClone(draft.rubric);
+        if (rubric?.revision !== 2) throw Error("Missing method rubric");
+        expect(rubric.totalPoints).toBe(2 * q.methods.length + 1);
+        q.methods.forEach((m, j) =>
+          expect(rubric.criteria[j]).toMatchObject({
+            points: 2,
+            expected: m.full,
+            alternatives: [m.alternative],
+            errors: [m.error],
+            scoring: { partial: [{ points: 1, condition: m.partial }] },
+          }),
+        );
+        rubric.criteria[0].scoring.partial[0].condition = q.methods[0].error;
+        const other = f.cases[(f.cases.indexOf(q) + 1) % f.cases.length];
+        for (const patch of [
+          { rubric },
+          { parameters: other.parameters },
+          { answer: "다른 답" },
+          { content: other.content },
+          { solution: other.steps.join("\n") },
+          { figureSpec: { version: 1 } },
+          { difficultyBasis: [] },
+        ]) {
+          expect(adapter.verify({ ...draft, ...patch }).valid).toBe(false);
+        }
+        return q;
+      });
+      distinct(cycle.map((q) => q.content));
+      cycle.forEach((q, i) => {
+        const next = cycle[(i + 1) % cycle.length];
+        expect(next.branch).not.toBe(q.branch);
+        expect(next.answer).not.toBe(q.answer);
+      });
+    });
+  });
+
+// For every independent printed datum, replace only that datum (including
+// every repetition of a common denominator). A second valid result is a
+// witness that dropping the clue would no longer determine the answer.
+function witnesses(
+  f: ReasoningFamily,
+  values: number[],
+  actual: string,
+  domains: number[][],
+  answer: (row: number[]) => string,
+  page: (row: number[]) => string,
+) {
+  expect(answer(values)).toBe(actual);
+  for (let i = 0; i < values.length; i++) {
+    const choices = domains[i].map((n) =>
+      values.map((v, j) => (j === i ? n : v)),
+    );
+    const different = choices.find((row) => {
+      const result = answer(row);
+      return (
+        result &&
+        result !== actual &&
+        !f.cases.some((c) => c.content === page(row))
+      );
+    });
+    expect(
+      different,
+      `${values} missing alternative for field ${i}`,
+    ).toBeDefined();
+    expect(f.solve(page(different!))).toBe(answer(different!));
+  }
+}
+function change(text: string, values: readonly (number | string)[]) {
+  let i = 0;
+  return reasoningJosa(text.replace(/\$[^$]+\$/g, () => tex(values[i++])));
+}
+
+const scraps = family("scraps");
+it.each(scraps.cases)(
+  "accounts for two distinct originals, including same-colour cuts %#",
+  (q) => {
+    const [first, second, red, yellow] = digits(q.content);
+    expect(q.parameters).toEqual({ first, second, red, yellow });
+    const answer = ([a, b, r, y]: number[]) => {
+      if (a === b) return "";
+      // Glue the smaller scraps back in either colour, then try both
+      // colours for the other cut without reusing that first original.
+      const rows = new Set<number>();
+      const total = r + y - (a - 1) - (b - 1);
+      for (const x of [0, 1])
+        for (const z of [0, 1]) {
+          const uncut = [r, y];
+          uncut[x] -= a;
+          uncut[z] -= b;
+          if (uncut.some((n) => n < 0)) continue;
+          rows.add(uncut[0] + Number(!x) + Number(!z));
+        }
+      return [...rows]
+        .sort((x, y) => x - y)
+        .map((v) => frac(v, total))
+        .join(", ");
+    };
+    witnesses(
+      scraps,
+      [first, second, red, yellow],
+      q.answer,
+      [span(2, 9), span(2, 9), span(1, 16), span(1, 16)],
+      answer,
+      (v) => change(q.content, v),
+    );
+    const values = q.answer.split(", ");
+    expect(values.length).toBeGreaterThanOrEqual(2);
+    for (const v of values) {
+      const [x, n] = digits(v);
+      expect(x * (red + yellow)).not.toBe(red * n);
+      expect(q.steps.slice(0, -1).join(" ")).toContain(v);
+    }
+    expect(() =>
+      scraps.solve(change(q.content, [first, second, 1, 1])),
+    ).toThrow();
+    expect(() =>
+      scraps.solve(q.content.replace("다른 한 조각", "같은 조각")),
+    ).toThrow();
+  },
+);
+it("distinguishes all original cuts after forgetting colour names", () => {
+  distinct(
+    scraps.cases.map((q) => {
+      const [a, b, r, y] = digits(q.content);
+      return [a, b, Math.min(r, y), Math.max(r, y)];
+    }),
+  );
+});
+
+const pouch = family("pouch");
+function drawAnswer([d, red, yellow, big, small]: number[]) {
+  const blue = d - red - yellow;
+  if (blue <= 0 || big <= small) return "";
+  // Build all possible draws one piece at a time. Success means the
+  // greatest and next greatest counts both reach their respective goals.
+  const stock = [red, yellow, blue];
+  let frontier = [[0, 0, 0]],
+    last: number[][] = [];
+  for (let k = 0; k <= d; k++) {
+    const bad = frontier.filter((row) => {
+      const [a, b] = [...row].sort((x, y) => y - x);
+      return a < big || b < small;
+    });
+    if (!bad.length)
+      return `$${k}$조각, 한 조각 덜 꺼내서 만들 수 없는 경우는 ${last
+        .sort((a, b) => a[0] - b[0] || a[1] - b[1])
+        .map(tuple)
+        .join(", ")}`;
+    last = bad;
+    const next = new Map<string, number[]>();
+    for (const row of bad)
+      for (const i of [0, 1, 2]) {
+        if (row[i] === stock[i]) continue;
+        const more = row.slice();
+        more[i]++;
+        next.set(more.join(), more);
+      }
+    frontier = Array.from(next.values());
+  }
+  return "";
+}
+it.each(pouch.cases)(
+  "certifies the least guaranteed draw and every smaller obstruction %#",
+  (q) => {
+    const [red, whole, yellow, d, large, e, small, g] = digits(q.content);
+    expect([d, e, g]).toEqual([whole, whole, whole]);
+    expect(q.parameters).toEqual({ whole, red, yellow, large, small });
+    const page = ([n, a, b, x, y]: number[]) =>
+      change(
+        q.content,
+        [a, b, x, y].map((v) => `\\frac{${v}}{${n}}`),
+      );
+    const smallDomain = span(1, 10);
+    witnesses(
+      pouch,
+      [whole, red, yellow, large, small],
+      q.answer,
+      [span(5, 25), span(1, 18), span(1, 18), smallDomain, smallDomain],
+      drawAnswer,
+      page,
+    );
+    for (const row of q.answer.match(/\$\([^)]+\)\$/g)!)
+      expect(q.steps.slice(0, -1).join(" ")).toContain(row);
+    expect(() =>
+      pouch.solve(q.content.replace(frac(red, whole), frac(red, whole + 1))),
+    ).toThrow();
+    expect(() =>
+      pouch.solve(page([whole, red, yellow, whole, small])),
+    ).toThrow();
+    expect(() =>
+      pouch.solve(q.content.replace("다른 색", "같은 색")),
+    ).toThrow();
+  },
+);
+it("changes draw structures even after relabelling the three colours", () => {
+  distinct(
+    pouch.cases.map((q) => {
+      const [r, d, y, , a, , b] = digits(q.content);
+      return [[r, y, d - r - y].sort((i, j) => i - j), a, b];
+    }),
+  );
+});
+
+const middle = family("middle");
+const decimal = (v: number) => `${Math.floor(v / 10)}.${v % 10}`;
+const decimals = (s: string) =>
+  [...s.matchAll(/\$(\d)\.(\d)\$/g)].map(
+    (m) => 10 * Number(m[1]) + Number(m[2]),
+  );
+it.each(middle.cases)(
+  "checks both strict rankings including all tied digits %#",
+  (q) => {
+    const [start, end] = decimals(q.content);
+    expect(q.parameters).toEqual({ start, end });
+    const reverse = (v: number) => (v % 10) * 10 + Math.floor(v / 10);
+    const between = (x: number, y: number, z: number) =>
+      (x < y && y < z) || (x > y && y > z);
+    const choices = span(0, 99);
+    const answer = ([a, b]: number[]) =>
+      choices
+        .filter(
+          (v) =>
+            between(a, v, b) && between(reverse(a), reverse(v), reverse(b)),
+        )
+        .map((v) => tex(decimal(v)))
+        .join(", ");
+    const values = choices.filter((x) => x % 10);
+    witnesses(middle, [start, end], q.answer, [values, values], answer, (v) =>
+      change(q.content, v.map(decimal)),
+    );
+    const proper = choices.filter((v) => between(start, v, end));
+    const other = choices.filter((v) =>
+      between(reverse(start), reverse(v), reverse(end)),
+    );
+    expect(proper.some((v) => !other.includes(v))).toBe(true);
+    expect(other.some((v) => !proper.includes(v))).toBe(true);
+    expect(() => middle.solve(change(q.content, ["1.2", "1.3"]))).toThrow();
+    expect(() =>
+      middle.solve(q.content.replace("오른쪽 숫자부터", "왼쪽 숫자부터")),
+    ).toThrow();
+  },
+);
+it("uses different ranges even up to shifts and transposition", () => {
+  distinct(
+    middle.cases.map((q) => {
+      const [a, b, c, d] = digits(q.content);
+      return [b < d, [c - a, Math.abs(d - b)].sort()];
+    }),
+  );
+});
+
+const records = family("records");
+function permute(values: number[]): number[][] {
+  if (!values.length) return [[]];
+  return values.flatMap((v, i) =>
+    permute(values.filter((_, j) => j !== i)).map((other) => [v, ...other]),
+  );
+}
+const rankOrders = permute([0, 1, 2, 3, 4]).map((order) => {
+  const tally = (row: number[]) =>
+    row.filter((x, i) => row.slice(0, i).every((y) => x > y));
+  return { order, left: tally(order), right: tally([...order].reverse()) };
+});
+it.each(records.cases)(
+  "verifies all five-card orders and both recorded sequences %#",
+  (q) => {
+    const values = decimals(q.content);
+    const shown = values.pop()!;
+    const [left, right, position] = digits(q.content).slice(10, 13);
+    const cards = values;
+    expect(q.parameters).toEqual({ cards, position, shown, left, right });
+    const sorted = [...values].sort((a, b) => a - b);
+    const printed = (rank: number[]) =>
+      tuple(rank.map((r) => decimal(sorted[r])));
+    const matches = ([l, r, k, x]: number[]) =>
+      rankOrders.filter(
+        (v) =>
+          v.left.length === l &&
+          v.right.length === r &&
+          sorted[v.order[k - 1]] === x,
+      );
+    const answer = (row: number[]) =>
+      matches(row)
+        .map((v) => printed(v.order))
+        .sort()
+        .join(", ");
+    const page = ([l, r, k, x]: number[]) =>
+      change(q.content, [...values.map(decimal), l, r, k, decimal(x)]);
+    const data = [left, right, position, shown];
+    witnesses(
+      records,
+      data,
+      q.answer,
+      [span(1, 5), span(1, 5), span(1, 5), values],
+      answer,
+      page,
+    );
+    for (const v of matches(data)) {
+      const proof = q.steps.find((s) => s.startsWith(printed(v.order)))!;
+      expect(proof).toContain(printed(v.left));
+      expect(proof).toContain(printed(v.right));
+    }
+    const changed = values.map((x) =>
+      x === shown ? x : x + 10 > 99 ? x - 10 : x + 10,
+    );
+    for (let i = 0; i < 5; i++) {
+      if (values[i] === shown) continue;
+      const copy = values.slice();
+      if (values.includes(changed[i]))
+        changed[i] = span(1, 99).find((n) => n % 10 && !values.includes(n))!;
+      copy[i] = changed[i];
+      const revised = change(q.content, [
+        ...copy.map(decimal),
+        left,
+        right,
+        position,
+        decimal(shown),
+      ]);
+      const candidates = permute(copy)
+        .filter((order) => {
+          const highs = (list: number[]) =>
+            list.filter((v, j) => v === Math.max(...list.slice(0, j + 1)))
+              .length;
+          return (
+            order[position - 1] === shown &&
+            highs(order) === left &&
+            highs([...order].reverse()) === right
+          );
+        })
+        .map((v) => tuple(v.map(decimal)))
+        .sort();
+      if (!candidates.length) expect(() => records.solve(revised)).toThrow();
+      else expect(records.solve(revised)).toBe(candidates.join(", "));
+    }
+    expect(() => records.solve(page([4, 4, position, shown]))).toThrow();
+    expect(() =>
+      records.solve(q.content.replace("모든 수", "바로 앞 수")),
+    ).toThrow();
+  },
+);
+it("has different puzzles after removing card values, initial order and reflections", () => {
+  distinct(
+    records.cases.map((q) => {
+      const cards = decimals(q.content);
+      const shown = cards.pop()!;
+      const rank = cards.sort((a, b) => a - b).indexOf(shown);
+      const [l, r, pos] = digits(q.content).slice(10, 13);
+      return [
+        rank,
+        [
+          [l, r, pos],
+          [r, l, 6 - pos],
+        ].sort()[0],
+      ];
+    }),
+  );
+});
