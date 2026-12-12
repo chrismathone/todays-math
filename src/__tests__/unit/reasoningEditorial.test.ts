@@ -22,6 +22,43 @@ describe("서술형 출구 · 생성과 후보정 실제 지면을 모두 확인
     expect(corrected.edits.map((e) => e.role)).toEqual(["number", "particle"]);
     expect(reviewReasoningText(f, corrected.text).edits).toEqual([]);
   });
+  it.each([
+    [
+      "$3$와의 차와 $4$과의 차를 비교한다.",
+      "$3$과의 차와 $4$와의 차를 비교한다.",
+    ],
+    [
+      "$(1,4)$을 거쳐 $(-3, 0, -6)$로 간다.",
+      "$(1,4)$를 거쳐 $(-3, 0, -6)$으로 간다.",
+    ],
+    ["$n$가 $1$일 때 $x$을 구한다.", "$n$이 $1$일 때 $x$를 구한다."],
+    [
+      "$\\angle\\mathrm{BCD}$을 $30^\\circ$로 본다.",
+      "$\\angle\\mathrm{BCD}$를 $30^\\circ$로 본다.",
+    ],
+    [
+      "$\\overline{\\mathrm{AM}}$를 $\\mathrm{L}$으로부터 잰다.",
+      "$\\overline{\\mathrm{AM}}$을 $\\mathrm{L}$로부터 잰다.",
+    ],
+    [
+      "$1$에서 $2$를 빼고 $3$로만 나눈다.",
+      "$1$에서 $2$를 빼고 $3$으로만 나눈다.",
+    ],
+    [
+      "$4$와의 차는 $3$이고 $2$이므로 두 값이다.",
+      "$4$와의 차는 $3$이고 $2$이므로 두 값이다.",
+    ],
+    ["$3$이거나 $2$일 때 $4$가량 크다.", "$3$이거나 $2$일 때 $4$가량 크다."],
+  ])(
+    "순서쌍과 도형 이름, 붙여 쓴 조사를 한 번만 고친다 · %s",
+    (source, expected) => {
+      const f = reasoningAuthors.find(
+        (v) => v.id === "reasoning-g5-axis-edit-count",
+      )!;
+      expect(reviewReasoningText(f, source).text).toBe(expected);
+      expect(reviewReasoningText(f, expected).edits).toEqual([]);
+    },
+  );
   it("새 유형에서 누락한 수식 기호와 문법 오류는 추측하여 출제하지 않는다", () => {
     const f = reasoningAuthors.find(
       (r) => r.id === "reasoning-g5-axis-edit-count",
