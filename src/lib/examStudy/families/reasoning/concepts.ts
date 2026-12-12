@@ -442,6 +442,17 @@ export const g5ReachAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g5-reach-draw": ["e5-2-6-3-c3", "e5-2-6-3-c4"],
 };
 
+export const m2ContextAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m2-context-distance-log": ["m2-04-07-c1"],
+  "reasoning-m2-context-water-orders": ["m2-04-07-c2"],
+  "reasoning-m2-context-three-areas": ["m2-04-07-c5"],
+  "reasoning-m2-context-fixed-point": ["m2-04-07-c5"],
+  "reasoning-m2-context-rounded-distance": ["m2-04-07-c1"],
+  "reasoning-m2-context-overflow": ["m2-04-07-c2"],
+  "reasoning-m2-context-sweep": ["m2-04-07-c5"],
+  "reasoning-m2-context-race": ["m2-04-07-c1"],
+};
+
 /** These are actually required by the solution. A second concept never
  * increases the number of distinct strategies available to a worksheet. */
 const core: Readonly<Record<string, readonly string[]>> = {
@@ -482,6 +493,7 @@ const core: Readonly<Record<string, readonly string[]>> = {
 export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
   {
     ...core,
+    ...m2ContextAnchors,
     ...g5DivisibilityAnchors,
     ...g5ReachAnchors,
     ...g4ReachAnchors,
