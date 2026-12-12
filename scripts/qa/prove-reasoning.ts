@@ -408,6 +408,10 @@ async function checkPdf(
           number: Number(p.getAttribute("data-page-number")),
           text,
           plain: copy.textContent!,
+          records: Array.from(
+            p.querySelectorAll("[data-criterion] td:last-child"),
+            (cell) => cell.textContent,
+          ).join(" "),
         };
       }),
   );
@@ -445,7 +449,19 @@ async function checkPdf(
           issues.push("문제지에 채점표 " + i);
         continue;
       }
-      boxes += marks(actual).length;
+      // KaTeX draws the unknown in e.g. △ = 5 × □ + 15 as its
+      // own glyph, sometimes followed by unrelated numbers in the PDF
+      // paint order. A physical record cell prints the box and its score
+      // together. Keep runs separate and count every square independently.
+      const actualRecords = items.flatMap((item) =>
+        "str" in item ? marks(item.str) : [],
+      );
+      boxes += actualRecords.length;
+      if (
+        (actual.match(/□/g) ?? []).length !==
+        (expected.text.match(/□/g) ?? []).length
+      )
+        issues.push("PDF 빈칸 또는 기록칸 도형 불일치 " + i);
       if (prose(actual) !== prose(expected.text)) {
         const a = prose(actual);
         const b = prose(expected.text);
@@ -459,7 +475,7 @@ async function checkPdf(
             b.slice(j, j + 20),
         );
       }
-      if (marks(actual).join() !== marks(expected.text).join())
+      if (actualRecords.join() !== marks(expected.records).join())
         issues.push("PDF 점수 기록칸 불일치 " + i);
       if (points(actual).join() !== points(expected.plain).join())
         issues.push(

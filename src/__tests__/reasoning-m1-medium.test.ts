@@ -761,7 +761,7 @@ describe("둘레에 칠한 색과 대각선의 수", () => {
       ).not.toBe(answer);
       const another = sequence.map((_, j) => (j < black ? "검정" : "흰색"));
       if (transitions === 2)
-        [another[1], another[black]] = [another[black], another[1]];
+        [another[1], another[black]] = [another[black], another[1]] as const;
       expect(f.solve(content.replace(line, another.join(", ")))).not.toBe(
         answer,
       );
