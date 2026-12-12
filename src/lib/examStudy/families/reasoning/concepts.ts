@@ -1,6 +1,11 @@
+import { g5DepthAnchors } from "./g5Depth";
 /** These are actually required by the solution. A second concept never
  * increases the number of distinct strategies available to a worksheet. */
 const core: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m1-digit-insertion": ["m1-03-08-c2", "m1-03-08-c5"],
+  "reasoning-m1-missing-angles": ["m1-06-02-c1", "m1-06-02-c3"],
+  "reasoning-m2-festival-booths": ["m2-02-05-c1", "m2-02-05-c3"],
+  "reasoning-m2-stopped-game": ["m2-09-04-c1"],
   "reasoning-g5-book-means": ["e5-2-6-2-c1", "e5-2-6-2-c2"],
   "reasoning-g5-half-turn": ["e5-2-3-4-c2", "e5-2-3-4-c3"],
   "reasoning-g6-survey-graphs": ["e6-1-5-5-c1", "e6-1-5-5-c3"],
@@ -34,6 +39,7 @@ const core: Readonly<Record<string, readonly string[]>> = {
 export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
   {
     ...core,
+    ...g5DepthAnchors,
   };
 
 export function conceptsOfStrategy(familyId: string): readonly string[] {
