@@ -42,7 +42,7 @@ function plan(sum: boolean, [a, b, c, d, minutes]: Plans): ReasoningCase {
       `첫째 안의 한 몫은 $${scaleA}$칸이므로 음악은 $${a}\\times${scaleA}=${left}$칸이다. 둘째 안의 한 몫은 $${scaleB}$칸이므로 음악은 $${c}\\times${scaleB}=${right}$칸이다.`,
       `${sum ? "두 띠에서 음악에 해당하는 칸을 모두 더하면" : "두 띠에서 음악 부분을 나란히 맞추면 더 긴 쪽에"} $${compare(left, right)}=${count}$칸${sum ? "이다" : "이 남는다"}. 이 길이가 $${minutes}$분이므로 한 칸은 $${minutes}\\div${count}=${part}$분이다.`,
       `전체 방송 시간은 한 띠의 길이이므로 $${slots}\\times${part}=${total}$분이다. 음악 시간은 첫째 안에서 $${left}\\times${part}=${x}$분, 둘째 안에서 $${right}\\times${part}=${y}$분이다.`,
-      `이야기 시간은 각각 $${total}-${x}=${total - x}$분, $${total}-${y}=${total - y}$분이다. 두 시간의 비를 줄이면 첫째 안은 $${x}:${total - x}=${a}:${b}$, 둘째 안은 $${y}:${total - y}=${c}:${d}$이다.`,
+      `이야기 시간은 각각 $${total}-${x}=${total - x}$분, $${total}-${y}=${total - y}$분이다. 음악 시간과 이야기 시간의 비를 줄이면 첫째 안은 $${x}:${total - x}=${a}:${b}$, 둘째 안은 $${y}:${total - y}=${c}:${d}$이다.`,
       `음악 시간의 ${sum ? "합도" : "차도"} $${compare(x, y)}=${minutes}$분으로 조건에 맞는다. 따라서 답은 ${answer}이다.`,
     ],
     methods: [
@@ -54,14 +54,14 @@ function plan(sum: boolean, [a, b, c, d, minutes]: Plans): ReasoningCase {
       ),
       mark(
         `음악 시간의 ${relation}에 해당하는 $${count}$칸으로 $${minutes}$분을 나누어 한 칸의 시간을 구한다.`,
-        `음악 부분의 ${relation}을 $${count}$칸으로 나타낸다.`,
+        `음악 부분의 ${sum ? "합을" : "차를"} $${count}$칸으로 나타낸다.`,
         `두 음악 시간을 $${left}:${right}$의 비로 나타내고 ${sum ? "주어진 합을 이 비로 나눈다" : "비의 두 항의 차에 해당하는 시간부터 구한다"}.`,
         `음악 시간의 ${relation}인 $${minutes}$분을 띠 전체 $${slots}$칸의 시간으로 본다.`,
       ),
       mark(
         `한 띠의 시간과 각 음악 시간을 구한 뒤 남은 이야기 시간 $${total - x}$분, $${total - y}$분으로 두 비를 확인하고 ${relation}도 검산한다.`,
         `전체에서 음악 시간을 빼서 한 안의 비를 확인한다.`,
-        `구한 음악 시간을 각각 $${a}$등분, $${c}$등분하여 이야기 시간을 복원하고 두 안의 전체 시간과 음악 시간의 ${relation}을 비교한다.`,
+        `구한 음악 시간을 각각 $${a}$등분, $${c}$등분하여 이야기 시간을 복원하고 두 안의 전체 시간과 음악 시간의 ${sum ? "합을" : "차를"} 비교한다.`,
         `두 안을 연달아 방송한다고 보아 전체 시간을 $${total * 2}$분으로 쓴다.`,
       ),
     ],

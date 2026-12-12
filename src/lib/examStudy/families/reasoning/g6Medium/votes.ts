@@ -12,7 +12,7 @@ function poll(strict: boolean, [total, yes, percent]: Poll): ReasoningCase {
   const added = final - total;
   const votes = yes + added;
   const target = (n: number) =>
-    `$${n}\\times${percent / 100}=${(n * percent) / 100}$명`;
+    `$${n}\\times${percent / 100}=${(n * percent) / 100}$`;
   const condition = strict ? "초과" : "이상";
   const answer = `추가로 $${added}$명, 최종 투표자 $${final}$명 중 찬성 $${votes}$명`;
   return {
@@ -24,12 +24,12 @@ function poll(strict: boolean, [total, yes, percent]: Poll): ReasoningCase {
     answer,
     steps: [
       `찬성하는 한 명이 더 투표하면 찬성한 사람도 전체 투표자도 한 명씩 늘어난다. 반대한 사람은 처음의 $${total}-${yes}=${no}$명으로 변하지 않으므로 반대 비율을 이용하면 된다.`,
-      `찬성 비율과 반대 비율을 더하면 $100\\%$이다. 찬성 비율이 정확히 $${percent}\\%$일 때 반대 비율은 $100\\%-${percent}\\%=${other}\\%$이다.`,
+      `찬성 비율과 반대 비율을 더하면 $100\\%$이다. 찬성 비율이 정확히 $${percent}\\%$일 때 반대 비율은 $100\\%-${percent}\\%=${other}\\%$이다. 따라서 참가하려면 반대 비율이 $${other}\\%$ ${strict ? "미만" : "이하"}여야 한다.`,
       `이때 전체의 $${other}\\%$가 $${no}$명이다. 전체의 $1\\%$에 해당하는 수는 $${no}\\div${other}=${atTarget / 100}$이므로 전체 투표자 수는 $${atTarget / 100}\\times100=${atTarget}$명이다.`,
       `투표자가 늘어날수록 같은 $${no}$명이 차지하는 비율은 작아지고 찬성 비율은 커진다. 따라서 $${atTarget}$명보다 적으면 찬성 비율이 $${percent}\\%$보다 작다. ${strict ? `기준을 넘어야 하므로 정확히 같아지는 때도 제외하면 처음 가능한 인원은 $${atTarget}+1=${final}$명이다.` : `기준과 같아도 되므로 처음 가능한 인원은 $${atTarget}$명이다.`}`,
       `더 투표할 사람은 $${final}-${total}=${added}$명이고, 그때 찬성한 사람은 $${yes}+${added}=${votes}$명이다.`,
-      `전체 $${final}$명의 $${percent}\\%$는 ${target(final)}이다. 실제 찬성한 사람은 $${votes}$명으로 ${strict ? "이 수보다 많으므로" : "이 수와 같으므로"} 참가할 수 있다.`,
-      `한 명 덜 투표하면 전체는 $${final}-1=${final - 1}$명, 찬성은 $${votes}-1=${votes - 1}$명이다. 이때 전체의 $${percent}\\%$는 ${target(final - 1)}이므로 찬성한 사람이 ${strict ? "이 수와 같아 기준을 넘지 못한다" : "이 수보다 적어 기준에 이르지 못한다"}.`,
+      `찬성 비율의 기준을 소수로 나타내면 $${percent}\\div100=${percent / 100}$이다. 전체가 $${final}$명일 때 찬성한 사람 수와 비교할 기준값은 ${target(final)}이다. 실제 찬성한 사람 수는 $${votes}$로 ${strict ? "이 값보다 크므로" : "이 값과 같으므로"} 참가할 수 있다.`,
+      `한 명 덜 투표하면 전체는 $${final}-1=${final - 1}$명, 찬성은 $${votes}-1=${votes - 1}$명이다. 이때 기준값은 ${target(final - 1)}이다. 찬성한 사람 수가 ${strict ? "이 값과 같아 기준을 넘지 못한다" : "이 값보다 작아 기준에 이르지 못한다"}.`,
       `따라서 답은 ${answer}이다.`,
     ],
     methods: [
