@@ -9,8 +9,7 @@ import {
   type NativeRubricR2,
 } from "@/contracts/nativeDescriptive.contract";
 import { normalizeTaskText, sha256, stableStringify } from "../../identity";
-import { proofreadReasoningCase } from "./proofread";
-import { reviewGeometryText } from "@/lib/math/geometryNotation";
+import { proofreadReasoningCase, reviewReasoningText } from "./proofread";
 import {
   REASONING_REQUIREMENT_ID,
   type ReasoningCase,
@@ -117,8 +116,7 @@ function interleave(cases: readonly ReasoningCase[]) {
 export function createReasoningFamily(
   author: ReasoningFamily,
 ): ExamStudyFamily {
-  const { id, grade, section, title, difficulty, solve, geometryPoints } =
-    author;
+  const { id, grade, section, title, difficulty, solve } = author;
   const original = interleave(structuredClone(author.cases));
   const sourceText = new Map<ReasoningCase, string>();
   const cases = original.map((entry) => {
@@ -126,7 +124,7 @@ export function createReasoningFamily(
     sourceText.set(corrected, entry.content);
     return corrected;
   });
-  const insight = reviewGeometryText(author.insight, geometryPoints).text;
+  const insight = reviewReasoningText(author, author.insight).text;
   const byParameters = new Map(
     cases.map((task) => [stableStringify(task.parameters), task]),
   );
@@ -187,11 +185,11 @@ export function createReasoningFamily(
       // Parsers read the exact givens before the font and segment markup.
       // Recheck both forms so a typo can never be hidden by normalization.
       const source = sourceText.get(task)!;
-      if (reviewGeometryText(source, geometryPoints).text !== item.content)
+      if (reviewReasoningText(author, source).text !== item.content)
         throw new Error("출제 원문과 교정본 불일치");
-      const solved = reviewGeometryText(
+      const solved = reviewReasoningText(
+        author,
         solve(source, item.figureSpec ?? undefined),
-        geometryPoints,
       ).text;
       if (solved !== item.answer || solved !== task.answer)
         throw new Error("발문에서 다시 구한 정답과 일치하지 않습니다.");

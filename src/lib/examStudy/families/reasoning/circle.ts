@@ -1,5 +1,6 @@
 import type { ReasoningCase, ReasoningFamily } from "./types";
 import { solveFeet, solveParallel } from "./circle/solve";
+import { feetDrawing, verifyFeetDrawing } from "./circle/drawing";
 
 // ∠ABC, ∠ACB, acute angle between DE and BC. Defining X by lines leaves
 // a second genuine intersection if the circular order is omitted.
@@ -56,6 +57,7 @@ function feetCase(abc: number, acb: number, acute: number): ReasoningCase {
   const range = `$${abc}<x<${upper}$`;
   return {
     parameters: { abc, acb, acute },
+    figureSpec: feetDrawing(abc, acb, acute),
     branch: x === small ? "e-past-c" : "d-past-b",
     content:
       "한 원 위에 서로 다른 네 점 A, B, P, C가 시계 방향으로 이 순서로 놓여 있다. " +
@@ -63,22 +65,26 @@ function feetCase(abc: number, acb: number, acute: number): ReasoningCase {
       `두 직선 DE, BC가 이루는 예각이 ${acute}°일 때, ∠AXB의 크기를 구하고 그 값이 하나로 정해지는 이유를 설명하시오.`,
     answer,
     steps: [
-      "∠ABP=x°라 하자. 원 위의 순서에 따라 ∠ABP>∠ABC이고 ∠ACP>∠ACB이다. " +
-        `내접사각형 ABPC에서 ∠ABP와 ∠ACP의 합은 180°이므로 ${range}이다.`,
-      `∠BAC=${bac}°이므로 D, E는 각각 반직선 AB, AC 위에 있다. ∠ADP=∠AEP=90°이므로 네 점 A, D, P, E는 지름이 AP인 원 위에 있다. ` +
-        `원래 원에서 ∠PAC=∠PBC=(x−${abc})°이다. 새 원에서 같은 호 AE를 보는 두 각은 ∠ADE=∠APE=90°−∠PAC=(${90 + abc}−x)°이다.`,
-      `D에서 반직선 BC와 방향이 같은 반직선 DT를 그으면 ∠ADT=${abc}°이다. E와 T는 직선 AB의 같은 쪽에 있고 ∠ADE와 ∠ADT는 모두 예각이다. ` +
-        `두 각의 차가 ${acute}°이므로 $|(${90 + abc}-x)-${abc}|=${acute}$, 즉 x=${small} 또는 x=${large}이다.`,
-      `x=${rejected}이면 ${reason}. ` +
-        `x=${x}일 때는 C에서 B 쪽으로 A를 지나지 않는 호를 따라 중심각 ${2 * pac}°만큼 이동한 곳에 P를 잡을 수 있다. ` +
-        `이때 ∠PBC=${pac}°이므로 ∠ABP=${x}°이고 두 직선이 이루는 예각도 ${acute}°이다.`,
-      `두 현 AP, BC가 원 안에서 만나므로 ∠AXB는 삼각형 AXC의 외각이다. 따라서 ∠AXB=∠XAC+∠ACX=${pac}°+${acb}°=${answer}이다.`,
+      `사각형 ABPC의 두 대각선은 두 현 AP, BC이다. 네 점이 원 위에 A, B, P, C의 순서로 놓였으므로 두 현은 원 안에서 만난다. 따라서 X는 두 선분 AP, BC의 양 끝점 사이에 있다.`,
+      `∠ABP=x°라 하자. 반직선 BC는 ∠ABP의 내부를 지나므로 ∠ABP=∠ABC+∠CBP이다. 따라서 $x>${abc}$이고 ∠PBC=$(x-${abc})^\\circ$이다.`,
+      `같은 이유로 ∠ACP>∠ACB이다. 원에 내접하는 사각형 ABPC의 두 대각의 합은 180°이므로 ∠ACP=$(180-x)^\\circ$이다. 따라서 $180-x>${acb}$에서 $x<${upper}$를 얻는다. 두 조건을 합치면 ${range}이다.`,
+      `삼각형 ABC에서 ∠BAC=180°−${abc}°−${acb}°=${bac}°이다. 선분 AX가 이 예각 안에 있으므로 ∠BAP와 ∠PAC는 모두 예각이다. 따라서 수선의 발 D, E는 각각 A에서 B, C로 향하는 반직선 위에 있다. 다만 D가 B를 지나거나 E가 C를 지나는 위치도 가능하다.`,
+      `수선을 내렸으므로 ∠ADP=∠AEP=90°이다. 두 직각삼각형 ADP, AEP는 빗변 AP가 같다. 직각삼각형의 빗변의 중점은 세 꼭짓점에서 같은 거리에 있으므로 D와 E는 모두 선분 AP를 지름으로 하는 원 위에 있다.`,
+      `원래의 원에서 ∠PAC와 ∠PBC는 같은 호 PC에 대한 원주각이다. 따라서 ∠PAC=∠PBC=$(x-${abc})^\\circ$이다. E가 반직선 AC 위에 있으므로 ∠PAE도 이와 같다.`,
+      `새로 찾은 원에서는 D와 P가 직선 AE의 같은 쪽에 있으므로 같은 호 AE에 대한 원주각 ∠ADE와 ∠APE가 같다. 직각삼각형 APE의 두 예각을 더하면 90°이므로 ∠ADE=90°−∠PAE이다. 이 값은 $90^\\circ-(x-${abc})^\\circ=(${90 + abc}-x)^\\circ$이다.`,
+      `점 D에서 반직선 BC와 방향이 같은 반직선 DT를 그린다. 반직선 DA는 반직선 BA와 방향이 같으므로 ∠ADT=∠ABC=${abc}°이다. E와 T는 모두 직선 AB에서 C가 있는 쪽에 있다.`,
+      `반직선 DE와 DT는 같은 반직선 DA를 기준으로 같은 쪽에서 각각 예각을 이룬다. 따라서 두 직선 DE, BC 사이의 예각은 ∠ADE와 ∠ADT 중 큰 각에서 작은 각을 뺀 값이다.`,
+      `∠ADE가 더 크면 $(${90 + abc}-x)-${abc}=${acute}$이다. 정리하면 $90-x=${acute}$이므로 $x=90-${acute}=${small}$이다. 반대로 ∠ADT가 더 크면 $${abc}-(${90 + abc}-x)=${acute}$이다. 이때 $x-90=${acute}$이므로 $x=90+${acute}=${large}$이다.`,
+      `이 중 $x=${rejected}$이면 ${reason}. 처음에 구한 범위 ${range}에 맞는 값은 $x=${x}$뿐이다. 이때 ∠PAC=∠PBC=${x}°−${abc}°=${pac}°이다.`,
+      `이 값에 맞는 점 P가 실제로 존재하는지도 확인한다. A를 지나지 않는 호 BC에 대한 중심각은 ∠BAC의 두 배인 ${2 * bac}°이다. 이 호를 따라 C에서 B 쪽으로 중심각 ${2 * pac}°만큼 이동하면 $0<${2 * pac}<${2 * bac}$이므로 B와 C 사이의 점 P를 얻는다.`,
+      `이렇게 잡은 P에 대하여 ∠PBC=$${2 * pac}^\\circ\\div 2=${pac}^\\circ$이고 ∠ABP=${abc}°+${pac}°=${x}°이다. 따라서 ∠ADE=${90 + abc}°−${x}°=${90 + abc - x}°이고, ∠ADT와의 차는 ${Math.max(90 + abc - x, abc)}°−${Math.min(90 + abc - x, abc)}°=${acute}°로 주어진 조건과 같다.`,
+      `마지막으로 X가 B와 C 사이에 있으므로 ∠AXB는 삼각형 AXC에서 변 CX를 X 쪽으로 연장해 얻은 외각이다. ∠XAC=∠PAC이고 ∠ACX=∠ACB이므로 ∠AXB=∠XAC+∠ACX이다. 따라서 구하는 각은 ${pac}°+${acb}°=${answer}이다.`,
     ],
     methods: [
       {
         full: `지름이 AP인 원과 ∠PAC=∠PBC를 이용해 ∠ADE=(${90 + abc}−x)°를 얻는다. 여기서 ∠ABP=x°이다.`,
         partial: "두 수선의 발 D, E가 지름이 AP인 원 위에 있음을 보인다.",
-        alternative: `P를 직선 AB, AC에 대칭시킨 점을 M, N이라 하고 DE∥MN과 ∠AMN=${90 - bac}°를 이용해 ∠ADE를 구한다.`,
+        alternative: `P를 두 직선 AB, AC에 대하여 각각 대칭시킨 점을 M, N이라 하고, 두 직선 DE, MN이 평행하다는 사실과 ∠AMN=${90 - bac}°를 이용해 ∠ADE를 구한다.`,
         error: "같은 호 AE를 보는 ∠ADE와 ∠APE의 합이 180°라고 본다.",
       },
       {
@@ -190,19 +196,23 @@ function parallelCase(acb: number, abc: number): ReasoningCase {
       "두 삼각형 BPQ, CPQ 중 적어도 하나가 이등변삼각형일 때, ∠PBC의 크기로 가능한 값을 모두 구하고 그 값들만 가능한 이유를 설명하시오.",
     answer,
     steps: [
-      "원의 중심을 O라 하자. OA는 A에서의 접선에 수직이므로 PQ에도 수직이다. 직선 OA가 현 PQ의 수직이등분선이므로 AP=AQ이다. " +
-        "∠APQ=∠AQP=x°라 두면 $0<x<90$이다.",
-      `호는 첫 점에서 끝 점까지 시계 방향으로 읽자. 호 AP, QA의 중심각은 각각 2x°이고 호 AB, CA의 중심각은 차례로 ${2 * acb}°, ${2 * abc}°이다. ` +
-        `두 현이 원 안에서 만나려면 B, C 중 한 점만 호 QAP 위에 있어야 한다. 따라서 ${range}이고 시계 방향 순서는 ${clockwise}이다.`,
-      `점 ${same}는 A와 현 PQ의 같은 쪽에 있으므로 ∠P${same}Q=∠PAQ=(180−2x)°이다. ` +
-        `호 ${sameArcs}를 보면 ∠${shortAngle}=(x−${lo})°, ∠${longAngle}=(x+${lo})°로 두 각이 다르다. ` +
-        `삼각형 ${same}PQ가 이등변삼각형이려면 $180-2x=x\\pm${lo}$, 즉 x=${samePair.join(" 또는 x=")}이어야 한다.`,
-      `점 ${opposite}는 A와 현 PQ의 반대쪽에 있으므로 ∠P${opposite}Q=180°−∠PAQ=2x°이다. ` +
-        `호 ${otherArcs}를 보면 ∠${firstAngle}=(${hi}−x)°, ∠${secondAngle}=(${180 - hi}−x)°로 두 각이 다르다. ` +
-        `삼각형 ${opposite}PQ가 이등변삼각형이려면 $2x=${hi}-x$ 또는 $2x=${180 - hi}-x$이므로 x=${otherPair.join(" 또는 x=")}이다.`,
-      `${exclusions} 따라서 x의 값은 ${kept.join(", ")}만 남는다. ` +
-        "각 값에 대해 A에서 시계 방향과 반시계 방향으로 각각 중심각 2x°만큼 떨어진 곳에 P, Q를 잡으면 PQ는 접선과 평행하고 BC와 원 안에서 만난다. 위의 등식에 따라 두 삼각형 중 하나가 이등변삼각형이 된다.",
-      `B와 Q는 현 PC의 같은 쪽에 있으므로 ∠PBC=∠PQC=(${angle})°이다. 남은 값을 대입하면 가능한 크기는 ${answer}이다.`,
+      `원의 중심을 O라 하자. 반지름 OA는 점 A에서의 접선에 수직이다. 현 PQ가 이 접선과 평행하므로 직선 OA는 현 PQ에도 수직이다. 원의 중심을 지나는 이 직선이 현 PQ를 수직이등분하므로 그 위에 있는 A에서 P와 Q까지의 거리는 같다.`,
+      `따라서 AP=AQ이므로 ∠APQ=∠AQP=x°라 둘 수 있다. 삼각형 APQ의 내각의 합에서 ∠PAQ=(180−2x)°이다. 세 각이 모두 양수이므로 $0<x<90$이다.`,
+      `호는 첫 점에서 끝 점까지 시계 방향으로 읽는다. 중심각은 그 호를 따라 잰 각이므로 반원보다 긴 호에서는 180°보다 크다. 원주각 ∠AQP가 보는 호 AP와 ∠APQ가 보는 호 QA의 중심각은 각각 2x°이다. 마찬가지로 ∠ACB가 보는 호 AB의 중심각은 $${acb}^\\circ\\times 2=${2 * acb}^\\circ$이고, ∠ABC가 보는 호 CA의 중심각은 $${abc}^\\circ\\times 2=${2 * abc}^\\circ$이다.`,
+      `두 현 PQ와 BC가 원 안에서 만나려면 직선 PQ를 사이에 두고 B와 C가 서로 반대쪽에 있어야 한다. 따라서 A가 있는 호 QAP에는 B와 C 중 꼭 한 점이 있어야 한다. 끝점이 겹치면 안 되므로 B가 P에 놓이거나 C가 Q에 놓이는 경우도 제외한다.`,
+      `A에서 시계 방향으로 P까지 가는 동안 B를 만나려면 호 AB가 호 AP보다 짧아야 하므로 $${2 * acb}<2x$, 즉 $${acb}<x$이어야 한다. A에서 반시계 방향으로 Q까지 가는 동안 C를 만나려면 같은 방법으로 $${2 * abc}<2x$, 즉 $${abc}<x$이어야 한다. 각 호의 중심각은 모두 180°보다 작아 반대 방향의 호로 넘어가지 않는다.`,
+      `두 부등식 중 하나만 성립하고 등호가 허용되지 않으므로 ${range}이다. 따라서 시계 방향으로 만나는 순서는 ${clockwise}이다. 이제 ${same}와 A는 현 PQ의 같은 쪽에 있고 ${opposite}와 A는 서로 반대쪽에 있다.`,
+      `먼저 삼각형 ${same}PQ의 세 각을 구한다. 점 ${same}와 A에서 같은 호 PQ를 보므로 ∠P${same}Q=∠PAQ=(180−2x)°이다. 나머지 두 각을 구하려면 각이 보는 호의 중심각을 각각 구하면 된다.`,
+      `호 ${sameArcs.split(", ")[0]}의 중심각은 $2x^\\circ-${2 * lo}^\\circ$이고, A를 거치는 호 ${sameArcs.split(", ")[1]}의 중심각은 $2x^\\circ+${2 * lo}^\\circ$이다. 각 중심각의 절반이 원주각이므로 호 ${sameArcs}를 보면 ∠${shortAngle}=(x−${lo})°, ∠${longAngle}=(x+${lo})°이다.`,
+      `두 각은 $${2 * lo}^\\circ$만큼 차이가 나므로 서로 같지 않다. 따라서 이등변삼각형이 되려면 ∠P${same}Q가 나머지 두 각 중 하나와 같아야 한다. $180-2x=x+${lo}$이면 $3x=180-${lo}=${180 - lo}$에서 $x=${samePair[0]}$이다. $180-2x=x-${lo}$이면 $3x=180+${lo}=${180 + lo}$에서 $x=${samePair[1]}$이다.`,
+      `다음은 삼각형 ${opposite}PQ이다. 점 ${opposite}와 A는 현 PQ의 반대쪽에 있으므로 두 원주각 ∠P${opposite}Q와 ∠PAQ의 합은 180°이다. 따라서 ∠P${opposite}Q=$180^\\circ-(180-2x)^\\circ=2x^\\circ$이다.`,
+      `호 ${otherArcs.split(", ")[0]}의 중심각은 $${2 * hi}^\\circ-2x^\\circ$이다. A가 없는 호 PQ 전체의 중심각은 한 바퀴에서 두 호 AP, QA의 중심각을 뺀 $360^\\circ-4x^\\circ$이다. 여기서 방금 구한 각을 빼면 호 ${otherArcs.split(", ")[1]}의 중심각은 $(360-4x)-(${2 * hi}-2x)=${360 - 2 * hi}-2x$에 해당하는 각이다.`,
+      `두 중심각을 각각 이등분한다. 호 ${otherArcs}를 보면 ∠${firstAngle}=(${hi}−x)°, ∠${secondAngle}=(${180 - hi}−x)°이다. $${hi}\\ne ${180 - hi}$이므로 이 두 각도 서로 다르다.`,
+      `따라서 ∠P${opposite}Q가 그중 한 각과 같아야 한다. $2x=${hi}-x$이면 $3x=${hi}$에서 $x=${otherPair[0]}$이고, $2x=${180 - hi}-x$이면 $3x=${180 - hi}$에서 $x=${otherPair[1]}$이다.`,
+      `두 삼각형 중 적어도 하나가 이등변삼각형이면 되므로 두 곳에서 나온 후보를 모두 모은다. 그 값은 ${[...candidates].sort((a, b) => a - b).join(", ")}이다. 이 중 범위 ${range}에 들지 않는 값을 살핀다. ${exclusions} 따라서 남는 값은 ${kept.join(", ")}이다.`,
+      `거꾸로 남은 값마다 A에서 시계 방향과 반시계 방향으로 각각 중심각 2x°만큼 떨어진 점을 P, Q로 잡는다. 두 점은 직선 OA에 대하여 대칭이므로 현 PQ는 접선과 평행하다. 또한 앞에서 얻은 범위 ${range}에 들기 때문에 두 현은 원 안에서 만난다. 각 값이 위의 등식 중 하나를 만족하므로 이등변삼각형 조건도 성립한다.`,
+      `앞에서 정한 순서에 따르면 B와 Q는 현 PC의 같은 쪽에 있다. 따라서 같은 호 PC에 대한 원주각 ∠PBC와 ∠PQC가 같다. ∠PQC는 앞에서 구한 ∠CQP와 같은 각이므로 ∠PBC=(${angle})°이다.`,
+      `${kept.map((v) => (bBeforeP ? `$x=${v}$일 때 $${180 - abc}^\\circ-${v}^\\circ=${180 - abc - v}^\\circ$` : `$x=${v}$일 때 $${abc}^\\circ+${v}^\\circ=${abc + v}^\\circ$`)).join(", ")}이다. 그러므로 가능한 각의 크기를 작은 것부터 쓰면 ${answer}이다.`,
     ],
     methods: [
       {
@@ -251,7 +261,11 @@ export const circleFamilies: readonly ReasoningFamily[] = [
     insight:
       "수선의 발이 만드는 원과 원래 원을 연결하고, 두 직선의 예각에서 생긴 두 후보 중 원 위의 순서에 어긋나는 쪽을 가려야 한다.",
     cases: feetGivens.map(([abc, acb, acute]) => feetCase(abc, acb, acute)),
-    solve: solveFeet,
+    solve(content, figure) {
+      if (figure !== undefined && !verifyFeetDrawing(content, figure))
+        throw new Error("수선의 발 그림이 주어진 조건에 맞지 않습니다.");
+      return solveFeet(content);
+    },
   },
   {
     id: "reasoning-m3-circle-parallel-chord",

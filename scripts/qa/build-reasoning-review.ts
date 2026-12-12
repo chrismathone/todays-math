@@ -144,7 +144,10 @@ async function build() {
         csv.push([...tags.map(String), c.field, c.before, c.after]);
     }
     const start = tasks.findIndex((q) =>
-      q.answer.replaceAll("$", "").startsWith("64°, 80°, 100°"),
+      q.answer
+        .replaceAll("$", "")
+        .replaceAll("^{\\circ}", "°")
+        .startsWith("64°, 80°, 100°"),
     );
     if (start > 0) tasks.push(...tasks.splice(0, start));
     rows.push({ id, version, grade, section, difficulty, title, ids, tasks });

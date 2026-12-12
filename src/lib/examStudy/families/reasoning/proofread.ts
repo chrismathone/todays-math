@@ -2,6 +2,7 @@ import {
   reviewGeometryText,
   type GeometryEdit,
 } from "@/lib/math/geometryNotation";
+import { typesetCircleMath } from "./circle/typeset";
 import type { MethodMark, ReasoningCase, ReasoningFamily } from "./types";
 
 export interface ReasoningEdit extends GeometryEdit {
@@ -24,16 +25,30 @@ export function checkSolutionProse(lines: readonly string[]) {
   }
 }
 
-/** Run on the author input and again after correction. Only point and
- * segment typography may be repaired. Ambiguous labels require author review. */
+export function reviewReasoningText(author: ReasoningFamily, value: string) {
+  const r = reviewGeometryText(value, author.geometryPoints);
+  if (
+    author.id === "reasoning-m3-circle-perpendicular-feet" ||
+    author.id === "reasoning-m3-circle-parallel-chord"
+  ) {
+    const next = typesetCircleMath(r.text);
+    if (next !== r.text)
+      r.edits.push({ role: "angle", before: r.text, after: next });
+    r.text = next;
+  }
+  return r;
+}
+
+/** Run on the author input and again after correction. Only presentation
+ * can be repaired. Ambiguous labels require author review. */
 export function proofreadReasoningCase(
   author: ReasoningFamily,
   task: ReasoningCase,
 ) {
   const changes: ReasoningEdit[] = [];
   const print = (field: string, value: string) => {
-    const first = reviewGeometryText(value, author.geometryPoints);
-    const second = reviewGeometryText(first.text, author.geometryPoints);
+    const first = reviewReasoningText(author, value);
+    const second = reviewReasoningText(author, first.text);
     if (
       first.issues.length ||
       second.issues.length ||
