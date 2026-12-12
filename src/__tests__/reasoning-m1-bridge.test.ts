@@ -261,7 +261,7 @@ describe("이어 붙인 도안", () => {
       free: number[][] = [];
     for (let x = 1; 2 * x < p; x++)
       for (let y = 1; 2 * y < p; y++) {
-        if (2 * (n * x + y) !== p || (x === a && y === b)) continue;
+        if (2 * (n * x + y) !== p) continue;
         free.push([x, y]);
         if (x / a === y / b) direct.push([x, y]);
         if (x / a === b / y) inverse.push([x, y]);
@@ -315,6 +315,10 @@ describe("이어 붙인 도안", () => {
       }
     }
     expect(profiles.size).toBe(f.cases.length);
+  });
+  it("둘레가 기준 도안과 같은 크기를 허용하면 한 순서쌍이 양쪽 관계에 모두 들어간다", () => {
+    const page = change(f.cases[0].content, [2, 4, 3, 20]);
+    expect(f.solve(page)).toBe("정비례 $(2,4)$, 반비례 $(2,4)$");
   });
   it("홀수 둘레와 자연수 해가 없는 작은 경우도 전수 대조한다", () => {
     const page = f.cases[0].content;
@@ -1309,4 +1313,94 @@ describe("두 경기의 계급별 도수", () => {
       expect(() => f.solve(change(content, none))).toThrow();
     }
   });
+});
+
+// Evaluate printed arithmetic as fractions, without executing text. Read
+// each operator outside parentheses from the right for left associativity.
+type Ratio = [number, number];
+function arithmetic(source: string): Ratio {
+  if (/^-?\d+$/.test(source)) return [Number(source), 1];
+  for (const operators of ["+-", "*/:"]) {
+    let depth = 0;
+    for (let i = source.length - 1; i > 0; i--) {
+      const op = source[i];
+      if (op === ")") depth++;
+      if (op === "(") depth--;
+      if (depth || !operators.includes(op) || "+-*/:(".includes(source[i - 1]))
+        continue;
+      const [a, b] = arithmetic(source.slice(0, i)),
+        [c, d] = arithmetic(source.slice(i + 1));
+      const [p, q] =
+        op === "+"
+          ? [a * d + b * c, b * d]
+          : op === "-"
+            ? [a * d - b * c, b * d]
+            : op === "*"
+              ? [a * c, b * d]
+              : [a * d, b * c];
+      if (!Number.isSafeInteger(p) || !Number.isSafeInteger(q) || q === 0)
+        throw Error(source);
+      const scale = gcd(p, q) * Math.sign(q);
+      return [p / scale, q / scale];
+    }
+  }
+  if (source.startsWith("-")) {
+    const [p, q] = arithmetic(source.slice(1));
+    return [-p, q];
+  }
+  if (source.startsWith("(") && source.endsWith(")"))
+    return arithmetic(source.slice(1, -1));
+  throw Error("검산할 수 없는 식 " + source);
+}
+
+it("인쇄된 중간 등식과 부등식, 비와 일차식의 전개를 채점 기준까지 검산한다", () => {
+  let checked = 0;
+  for (const f of m1BridgeFamilies)
+    for (const row of f.cases) {
+      const texts = [
+        ...row.steps,
+        ...row.methods.flatMap((m) => [m.full, m.partial, m.alternative]),
+      ];
+      // For the bracket strategy p and q are linear expressions in x.
+      // Equalities at two points certify all coefficients of a linear identity.
+      const forms = /^\$p=([^$]+)\$, \$q=([^$]+)\$/.exec(row.answer);
+      for (const line of texts)
+        for (const [, formula] of line.matchAll(/\$([^$\n]*[=<>][^$\n]*)\$/g)) {
+          for (const x of forms ? [-3, 4] : [0]) {
+            let expr = formula
+              .replaceAll(" ", "")
+              .replace(/\\frac\{(\d+)\}\{(\d+)\}/g, "($1/$2)")
+              .replaceAll("\\times", "*")
+              .replaceAll("\\div", "/")
+              .replaceAll("^\\circ", "")
+              .replace(/\\,\\mathrm\{cm\}(?:\^[23])?$/, "");
+            if (forms)
+              expr = expr
+                .replaceAll("p", `(${forms[1]})`)
+                .replaceAll("q", `(${forms[2]})`)
+                .replaceAll("x", `(${x})`);
+            const pieces = expr.replace(/([\d)])\(/g, "$1*(").split(/([=<>])/);
+            for (let i = 1; i < pieces.length; i += 2) {
+              if (
+                ![pieces[i - 1], pieces[i + 1]].every((s) =>
+                  /^[-+*/:()\d]+$/.test(s),
+                )
+              )
+                continue;
+              const [a, b] = arithmetic(pieces[i - 1]),
+                [c, d] = arithmetic(pieces[i + 1]);
+              const difference = a * d - b * c;
+              const ok =
+                pieces[i] === "="
+                  ? difference === 0
+                  : pieces[i] === "<"
+                    ? difference < 0
+                    : difference > 0;
+              if (!ok) throw Error(`${formula} / ${expr} / ${line}`);
+              checked++;
+            }
+          }
+        }
+    }
+  expect(checked).toBeGreaterThan(2000);
 });

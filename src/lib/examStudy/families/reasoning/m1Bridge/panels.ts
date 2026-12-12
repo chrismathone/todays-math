@@ -66,7 +66,7 @@ function make([a, b, n, perimeter]: (typeof givens)[number]): ReasoningCase {
       : inverse.length === 2
         ? "가로와 세로를 바꾸어도 가능"
         : "반비례 한 쌍만 가능",
-    content: `직사각형 도안의 가로와 세로의 길이를 각각 $x\\,\\mathrm{cm}$, $y\\,\\mathrm{cm}$라 한다. 크기를 바꿀 때 $y$는 $x$에 정비례하거나 반비례한다. 처음에는 $(x,y)=(${a},${b})$이었다.\n\n같은 크기로 바꾼 도안 $${n}$장을 돌리지 않고 세로 변끼리 맞대어 가로로 한 줄에 이어 붙였다. 이렇게 만든 직사각형의 바깥 둘레는 $${perimeter}\\,\\mathrm{cm}$이다. 바꾼 뒤의 $x$, $y$가 모두 자연수일 때 가능한 $(x,y)$를 두 관계로 나누어 모두 구하고 그 이유를 설명하시오.`,
+    content: `직사각형 도안의 가로와 세로의 길이를 각각 $x\\,\\mathrm{cm}$, $y\\,\\mathrm{cm}$라 한다. 이 도안의 크기를 정할 때 $y$는 $x$에 정비례하거나 반비례한다. 기준 도안에서는 $(x,y)=(${a},${b})$이었다.\n\n이 관계를 따르는 도안을 같은 크기로 $${n}$장 인쇄했다. 이들을 돌리지 않고 세로 변끼리 맞대어 가로로 한 줄에 이어 붙였다. 이렇게 만든 직사각형의 바깥 둘레는 $${perimeter}\\,\\mathrm{cm}$이다. 인쇄한 도안 한 장의 $x$, $y$가 모두 자연수일 때 가능한 $(x,y)$를 두 관계로 나누어 모두 구하고 그 이유를 설명하시오.`,
     answer,
     steps: [
       `바깥 둘레에는 이웃한 두 장이 맞닿는 선분이 들어가지 않는다. 전체의 가로와 세로를 한 번씩 더한 값은 둘레의 절반이므로 $${n}x+y=${perimeter}\\div 2=${half}$이다.`,
@@ -79,7 +79,7 @@ function make([a, b, n, perimeter]: (typeof givens)[number]): ReasoningCase {
       `두 길이가 모두 $${limit}$ 이상이면 곱은 적어도 $${limit}\\times ${limit}=${limit * limit}$이므로 $${area}$보다 크다. 따라서 $1$부터 $${limit - 1}$까지의 수 중 $${area}$의 약수를 하나씩 짝이 되는 몫과 더하면 빠짐없이 조사할 수 있다.`,
       `각 합은 ${sums.join(", ")}이다. 합이 $${half}$인 두 길이는 $${small}$과 $${large}$뿐이다. ${small === large ? "두 길이가 같아 방향을 바꾸어도 달라지지 않는다." : "어느 쪽이 가로인지에 따라 한 장의 가로가 달라진다."}`,
       ...checks,
-      `따라서 가능한 순서쌍은 ‘${answer}’이다.`,
+      `두 관계에서 가능한 순서쌍을 모두 모으면 답은 ‘${answer}’이다.`,
     ],
     methods: [
       mark(
@@ -115,7 +115,7 @@ export const panels = medium({
     const [a, b, n, p] = read(
       content,
       figure,
-      /^직사각형 도안의 가로와 세로의 길이를 각각 \$x\\,\\mathrm\{cm\}\$, \$y\\,\\mathrm\{cm\}\$라 한다\. 크기를 바꿀 때 \$y\$는 \$x\$에 정비례하거나 반비례한다\. 처음에는 \$\(x,y\)=\(([1-9]\d*),([1-9]\d*)\)\$이었다\.\n\n같은 크기로 바꾼 도안 \$([1-9]\d*)\$장을 돌리지 않고 세로 변끼리 맞대어 가로로 한 줄에 이어 붙였다\. 이렇게 만든 직사각형의 바깥 둘레는 \$([1-9]\d*)\\,\\mathrm\{cm\}\$이다\. 바꾼 뒤의 \$x\$, \$y\$가 모두 자연수일 때 가능한 \$\(x,y\)\$를 두 관계로 나누어 모두 구하고 그 이유를 설명하시오\.$/,
+      /^직사각형 도안의 가로와 세로의 길이를 각각 \$x\\,\\mathrm\{cm\}\$, \$y\\,\\mathrm\{cm\}\$라 한다\. 이 도안의 크기를 정할 때 \$y\$는 \$x\$에 정비례하거나 반비례한다\. 기준 도안에서는 \$\(x,y\)=\(([1-9]\d*),([1-9]\d*)\)\$이었다\.\n\n이 관계를 따르는 도안을 같은 크기로 \$([1-9]\d*)\$장 인쇄했다\. 이들을 돌리지 않고 세로 변끼리 맞대어 가로로 한 줄에 이어 붙였다\. 이렇게 만든 직사각형의 바깥 둘레는 \$([1-9]\d*)\\,\\mathrm\{cm\}\$이다\. 인쇄한 도안 한 장의 \$x\$, \$y\$가 모두 자연수일 때 가능한 \$\(x,y\)\$를 두 관계로 나누어 모두 구하고 그 이유를 설명하시오\.$/,
     ).map(Number);
     if (n < 2) throw Error("서로 이을 도안이 필요합니다.");
     const sameRatio: number[][] = [],
@@ -123,7 +123,7 @@ export const panels = medium({
     // Scan possible widths of ONE panel. No factor pairs or ratio division.
     for (let x = 1; 2 * n * x < p; x++) {
       const y = (p - 2 * n * x) / 2;
-      if (!Number.isInteger(y) || (x === a && y === b)) continue;
+      if (!Number.isInteger(y)) continue;
       if (a * y === b * x) sameRatio.push([x, y]);
       if (x * y === a * b) sameProduct.push([x, y]);
     }

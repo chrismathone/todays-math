@@ -36,7 +36,7 @@ function make([
     );
     const answers = used.map((t) => [upper + t, lower + t]);
     rows.push(...answers);
-    return `서로 부호가 다른 열에서 윗줄에 음수가 $${upper}$개, 아랫줄에 $${lower}$개 있으면 전체 음수의 개수는 차례로 $${upper}+t$, $${lower}+t$이다. $${upper}+t$가 ${parity}이므로 가능한 $t$는 ${list(used)}이다. 이에 해당하는 순서쌍은 ${tuples(answers)}이다.`;
+    return `서로 부호가 다른 열에서 윗줄에 음수가 $${upper}$개, 아랫줄에 $${lower}$개 있으면 두 줄에서 음수의 개수는 위에서부터 차례로 $${upper}+t$, $${lower}+t$이다. $${upper}+t$가 ${parity}이므로 가능한 $t$는 ${list(used)}이다. 이에 해당하는 순서쌍은 ${tuples(answers)}이다.`;
   });
   rows.sort(([a, b], [c, d]) => a - c || b - d);
   const answer = tuples(rows);
@@ -53,7 +53,7 @@ function make([
     steps: [
       `곱이 양수인 $${same}$개 열에서는 두 수가 모두 $1$이거나 모두 $-1$이다. 이 열들은 두 줄에 같은 수만큼의 음수를 보태므로 개수의 차에 영향을 주지 않는다.`,
       `곱이 음수인 $${opposite}$개 열에는 음수가 하나씩만 있다. 이 열들에서 음수 개수의 합은 $${opposite}$이고 차는 $${gap}$이다. 큰 쪽에서 차를 빼면 두 쪽이 같아지므로 작은 쪽은 $(${opposite}-${gap})\\div 2=${low}$개, 큰 쪽은 $${low}+${gap}=${high}$개이다.`,
-      `곱이 양수인 열 중 두 수가 모두 $-1$인 열을 $t$개라 하면 $t$는 ${list(possibilities)} 중 하나이다. 윗줄의 곱이 ${sign}이려면 윗줄의 음수 개수가 ${parity}여야 한다.`,
+      `곱이 양수인 열 중 두 수가 모두 $-1$인 열을 $t$개라 하면 $t$는 ${list(possibilities)} 중 하나이다. 윗줄에서 $-1$을 두 개씩 짝지어 곱하면 한 쌍의 곱은 $1$이다. 남는 $-1$이 없으면 양수이고 하나 남으면 음수이므로, 윗줄의 곱이 ${sign}이려면 음수 개수가 ${parity}여야 한다.`,
       ...splits,
       `예를 들어 $(${x},${y})$에서는 두 수가 모두 음수인 열이 $${shared}$개이고, 두 수가 모두 양수인 열이 $${same}-${shared}=${same - shared}$개이다. 윗줄에만 음수가 있는 열은 $${x}-${shared}=${x - shared}$개, 아랫줄에만 있는 열은 $${y}-${shared}=${y - shared}$개로 합이 $${opposite}$개이다.`,
       `어느 쌍이든 서로 부호가 다른 열의 음수를 두 줄에 $${low}$개와 $${high}$개로 나누고, 나머지 열 중 $t$개는 두 칸 모두 $-1$, 남은 $${same}-t$개는 두 칸 모두 $1$로 채우면 된다. 차는 $${high}-${low}=${gap}$로 유지되고 윗줄의 음수가 ${parity} 개라서 곱도 ${sign}이다.`,

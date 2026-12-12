@@ -71,7 +71,8 @@ function make([count, sum, a, b]: (typeof givens)[number]): ReasoningCase {
     content: `$\\triangle \\mathrm{ABC}$의 각 꼭짓점에서 내각과 외각 중 하나씩 골랐다. 고른 세 각 중 외각은 $${count}$개이고 세 각의 크기의 합은 $${sum}^\\circ$이다. 두 내각의 크기의 비는 $\\angle \\mathrm{A}:\\angle \\mathrm{B}=${a}:${b}$이다.\n\n외각을 고른 꼭짓점과 그때의 세 내각의 크기를 $(\\angle \\mathrm{A},\\angle \\mathrm{B},\\angle \\mathrm{C})$ 순서로 짝지어 모두 구하고 그 이유를 설명하시오.`,
     answer,
     steps: [
-      `어느 꼭짓점에서 외각을 골랐는지 모르므로 한 곳에서만 고른 종류의 각에 주목한다. 각의 크기는 도 단위로 나타낸다. ${firstReason}`,
+      `어느 꼭짓점에서 외각을 골랐는지 모르므로 한 곳에서만 고른 종류의 각에 주목한다. 각의 크기는 도 단위로 나타낸다. 한 꼭짓점의 외각은 $180$에서 그 꼭짓점의 내각을 뺀 값이다. 세 내각의 합이 $180$이므로 이 값은 다른 두 내각의 합과 같다.`,
+      `${firstReason}`,
       single
         ? `세 내각의 합이 $180$이므로 $x=180-${other}=${fixed}$이다.`
         : `$2x+180=${sum}$이므로 $2x=${sum}-180=${sum - 180}$, $x=${sum - 180}\\div 2=${fixed}$이다. 따라서 $y+z=180-${fixed}=${other}$이다.`,

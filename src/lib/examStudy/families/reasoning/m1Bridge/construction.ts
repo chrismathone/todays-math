@@ -46,8 +46,8 @@ function make([a, b, c, d, length]: (typeof givens)[number]): ReasoningCase {
     valid.forEach((x) => cuts.add(x));
     work.push(
       `${intro} 합이 $${target}$인 두 길이는 $${rest[0]}$와 $${rest[1]}$이므로 다른 삼각형에는 길이 $${matching}$인 막대와 자른 두 조각이 들어간다.`,
-      `두 조각을 $x$, $${length}-x$라 하고 $x$가 더 길지 않게 잡으면 $x$는 $1$부터 $${most}$까지이다. 두 조각의 합은 $${length}>${matching}$이다. 길이가 $${length}-x$인 조각도 나머지 두 변의 합보다 짧아야 하므로 $${length}-x<x+${matching}$, 즉 $2x>${length}-${matching}=${length - matching}$이어야 한다.`,
-      `$2\\times ${least - 1}=${2 * (least - 1)}$까지는 이 조건에 맞지 않고 $2\\times ${least}=${2 * least}$부터 맞는다. 따라서 가능한 $x$는 ${list(valid)}이다. 이때 다른 삼각형의 둘레는 언제나 $${matching}+${length}=${small}$이다.`,
+      `두 조각을 $x$, $${length}-x$라 하고 $x$가 더 길지 않게 잡는다. $x$와 같거나 더 긴 조각이 하나 더 있으므로 $2x$는 $${length}$을 넘지 않는다. $2\\times ${most}=${2 * most}$이고 $2\\times ${most + 1}=${2 * (most + 1)}>${length}$이므로 $x$는 $1$부터 $${most}$까지이다. 두 조각의 합은 $${length}>${matching}$이다. 길이가 $${length}-x$인 조각도 나머지 두 변의 합보다 짧아야 하므로 $${length}-x<x+${matching}$, 즉 $2x>${length}-${matching}=${length - matching}$이어야 한다.`,
+      `$2\\times ${least - 1}=${2 * (least - 1)}$까지는 이 조건에 맞지 않고 $2\\times ${least}=${2 * least}$부터 맞는다. 따라서 가능한 $x$는 ${list(valid)}이고 두 조각의 길이는 ${tuples(valid.map((x) => [x, length - x]))}이다. 이때 다른 삼각형의 둘레는 언제나 $${matching}+${length}=${small}$이다.`,
     );
   } else work.push(`${intro} 합이 $${target}$인 짝은 없다.`);
   let separate = 0;
@@ -90,7 +90,7 @@ function make([a, b, c, d, length]: (typeof givens)[number]): ReasoningCase {
       `자르는 위치가 달라도 두 둘레의 합은 $${a}+${b}+${c}+${d}+${length}=${total}$로 일정하다. 따라서 한 삼각형의 둘레가 반드시 절반을 넘는다면 그 둘레를 가장 작게 만들어야 차도 가장 작아진다.`,
       `길이가 $${d}$인 막대가 들어간 삼각형에 주목한다. 다른 두 변의 합은 $${d}$보다 크고 자연수이므로 적어도 $${d}+1=${target}$이다. 따라서 이 삼각형의 둘레는 적어도 $${d}+${target}=${big}$이고 다른 둘레는 아무리 커도 $${total}-${big}=${small}$이다.`,
       `$${big}>${small}$이므로 차는 적어도 $${big}-${small}=${gap}$이다. 큰 둘레가 $1$ 늘 때 작은 둘레는 $1$ 줄어 차는 $2$ 늘어난다. 따라서 이 차를 얻으려면 길이 $${d}$와 짝지을 두 변의 합이 정확히 $${target}$이어야 한다.`,
-      `두 자연수의 합이 $${target}$이면 각각 $${target}-1=${d}$ 이하이다. 따라서 이 두 변과 길이 $${d}$인 변은 가장 긴 변보다 나머지 두 변의 합이 커서 삼각형을 이룬다. 자른 두 조각끼리는 합이 $${length}$이므로 이 자리에 함께 쓸 수 없다.`,
+      `두 자연수의 합이 $${target}$이면 각각 $${target}-1=${d}$ 이하이다. 따라서 길이 $${d}$인 변이 가장 긴 변이고, 다른 두 변의 합 $${target}$이 이보다 크므로 삼각형을 이룬다. 자른 두 조각끼리는 합이 $${length}$이어서 $${target}$과 다르므로 이 자리에 함께 쓸 수 없다.`,
       ...work,
       `남긴 경우마다 두 삼각형에서 각각 가장 긴 변을 먼저 옮긴다. 그 양 끝을 중심으로 나머지 두 길이를 반지름으로 하는 원을 그리면, 중심 사이의 거리는 반지름의 차보다 크고 합보다 작아 두 점에서 만난다. 반지름의 차는 큰 반지름보다도 작고 큰 반지름은 처음 옮긴 변보다 길지 않기 때문이다. 교점 하나를 양 끝과 이으면 삼각형이 작도된다.`,
       `이처럼 두 둘레가 $${big}$와 $${small}$인 작도가 가능하다. 조각의 순서만 다른 경우와 같은 절단이 반복된 경우를 한 번씩 세면 답은 ‘${answer}’이다.`,
