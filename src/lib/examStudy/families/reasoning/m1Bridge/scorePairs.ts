@@ -136,7 +136,7 @@ function make([
       `이제 두 경기의 도수를 유지하면서 기준을 만족하는 인원을 한 명씩 늘릴 수 있도록 점수를 짝짓는다. 각 계급의 가장 작은 점수부터 쓰고 첫째 경기, 둘째 경기 순서로 나타낸다. 두 점수의 합이 $${3 * width}$점이 되도록 첫째 경기의 계급은 낮은 쪽부터, 둘째 경기의 계급은 높은 쪽부터 짝지으면 ${show(adjustable)}이다. 양쪽 도수 중 작은 수만큼씩 배정했으므로 모두 $${sumOf(adjustable.map((t) => t.count))}$명이다.`,
       `나머지 인원은 ${show(passes)}, ${show(misses)}으로 배정한다. 앞의 $${min}$명은 합이 ${addPairs(passes)}이므로 기준에 맞고, 뒤의 $${low.no}$명은 합이 ${addPairs(misses)}이므로 기준보다 낮다.`,
       `실제로 각 점수 쌍의 인원을 계급별로 모으면 첫째 경기는 ${countBy("i")}이고 둘째 경기는 ${countBy("j")}이다. 두 경기의 도수가 모두 맞고 현재 기준을 만족하는 사람은 $${min}$명뿐이다.`,
-      `합이 $${3 * width}$점인 $${max - min}$명은 첫째 점수를 각각 $${width}-1=${width - 1}$점 올려도 같은 계급에 남는다. 예를 들어 $(${sample.i * width},${sample.j * width})$를 $(${sample.i * width + width - 1},${sample.j * width})$로 바꾸면 합이 $${3 * width}+${width - 1}=${target}$점이 된다. 누구의 점수를 올리든 한 명씩 새로 기준에 든다.`,
+      `합이 $${3 * width}$점인 $${max - min}$명은 첫째 점수를 각각 $${width}-1=${width - 1}$점 올려도 같은 계급에 남는다. 예를 들어 두 점수가 $(${sample.i * width},${sample.j * width})$인 사람의 첫째 점수를 이렇게 올리면 두 점수는 $(${sample.i * width + width - 1},${sample.j * width})$이므로 합이 $${3 * width}+${width - 1}=${target}$점이 된다. 누구의 점수를 올리든 한 명씩 새로 기준에 든다.`,
       `올리는 인원을 $0$명부터 $${max - min}$명까지 정하면 기준을 만족하는 인원은 $${min}$명부터 $${min}+${max - min}=${max}$명까지 빠짐없이 나온다. 따라서 가능한 인원은 ${answer}이다.`,
     ],
     methods: [

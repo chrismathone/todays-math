@@ -1,4 +1,5 @@
 import { checkReasoningScope } from "./gradeScope";
+import { checkNumericProof } from "./numericProof";
 import { figurelessPointer } from "@/lib/engine/figurelessRow";
 import {
   reviewGeometryText,
@@ -145,13 +146,24 @@ export function prepareReasoningText(
  */
 export function assertPrintableReasoning(task: ReasoningCase, insight: string) {
   const valid = new Set<string>();
-  function check(field: string, line: string) {
+  let numericLinks = 0;
+  function check(
+    field: string,
+    line: string,
+    verify: "solution" | "criterion" | "display" = "display",
+  ) {
     const particles = josaFaults(line);
     if (reasoningJosa(line) !== line)
       throw Error(`${field}의 수식 뒤 조사 재확인 필요`);
     if (particles.length)
       throw new Error(`${field}의 수식 뒤 조사 오류 · ${particles[0]}`);
     for (const [, formula] of line.matchAll(/\$([^$\n]+)\$/g)) {
+      // A student claim or a listed mistake may intentionally be false.
+      // Re-check a repeated expression even if it was typeset in the prompt.
+      if (verify !== "display") {
+        const links = checkNumericProof(formula);
+        if (verify === "solution") numericLinks += links;
+      }
       if (valid.has(formula)) continue;
       if (!formula.trim()) throw new Error(`${field}에 빈 수식이 있습니다.`);
       try {
@@ -174,10 +186,13 @@ export function assertPrintableReasoning(task: ReasoningCase, insight: string) {
   check("발문", task.content);
   check("정답", task.answer);
   check("난도 근거", insight);
-  task.steps.forEach((s, i) => check(`풀이 ${i + 1}`, s));
+  task.steps.forEach((s, i) => check(`풀이 ${i + 1}`, s, "solution"));
   task.methods.forEach((m, i) => {
-    for (const s of Object.values(m)) check(`채점 기준 ${i + 1}`, s);
+    for (const s of [m.full, m.partial, m.alternative])
+      check(`채점 기준 ${i + 1}`, s, "criterion");
+    check(`오류 예시 ${i + 1}`, m.error);
   });
+  return numericLinks;
 }
 
 export function proofreadReasoningCase(
@@ -185,6 +200,9 @@ export function proofreadReasoningCase(
   task: ReasoningCase,
 ) {
   const report = prepareReasoningText(author, task);
-  assertPrintableReasoning(report.corrected, report.insight);
-  return report;
+  const numericLinks = assertPrintableReasoning(
+    report.corrected,
+    report.insight,
+  );
+  return { ...report, numericLinks };
 }

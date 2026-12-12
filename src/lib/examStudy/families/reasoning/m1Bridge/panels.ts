@@ -83,7 +83,7 @@ function make([a, b, n, perimeter]: (typeof givens)[number]): ReasoningCase {
     ],
     methods: [
       mark(
-        `바깥 둘레에서 $${n}x+y=${half}$을 얻고, 정비례일 때 $x:y=${a}:${b}$로부터 $x=${dx}$, $y=${dy}$를 구해 자연수인지 판정했다.`,
+        `바깥 둘레에서 $${n}x+y=${half}$을 얻고, 정비례일 때의 조건 $x:y=${a}:${b}$에서 $x=${dx}$, $y=${dy}$를 구해 자연수인지 판정했다.`,
         `세로는 한 번만 더하므로 전체의 가로와 세로의 합이 $${n}x+y=${half}$임을 밝혔다.`,
         `$y=\\frac{${b}}{${a}}x$를 둘레의 식에 넣어 $${parts}x=${a * half}$을 풀었다.`,
         `한 장의 둘레를 $${n}$배 하여 맞닿은 세로까지 바깥 둘레에 포함했다.`,

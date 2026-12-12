@@ -31,11 +31,12 @@ function make([a, b, c, p, q, r]: (typeof givens)[number]): ReasoningCase {
   const diff = b - a;
   const first = (a * d) / diff;
   const reversed = -(b * d) / diff;
-  const scale = first / a;
+  const quotient = (n: number, divisor: number) =>
+    (n < 0 ? "-" : "") + fraction(Math.abs(n), divisor);
   const lastD = r - (p - first);
   const product = a * reversed;
   const lastI = r - (p - reversed);
-  const direct = scale * c === lastD;
+  const direct = first * c === lastD * a;
   const u = direct ? first : reversed;
   const bias = p - u;
   const v = q - bias,
@@ -54,7 +55,7 @@ function make([a, b, c, p, q, r]: (typeof givens)[number]): ReasoningCase {
     steps: [
       `표시된 수끼리 빼면 공통으로 더한 수가 없어져 실제 값의 차가 남는다. 둘째 값에서 첫째 값을 빼면 $${q}-${operand(p)}=${d}$이다. 첫째 실제 값을 $u$라 하면 둘째 실제 값은 $u${plus(d)}$이다.`,
       `정비례하면 각 실제 값을 해당하는 $x$로 나눈 몫이 같으므로 $\\frac{u}{${a}}=\\frac{u${plus(d)}}{${b}}$이다. 양변에 $${a}\\times ${b}$를 곱하면 $${b}u=${a}(u${plus(d)})=${a}u${plus(a * d)}$이다. 양변에서 $${a}u$를 빼면 $${diff === 1 ? "" : diff}u=${a * d}$이므로 $u=${a * d}\\div ${diff}=${first}$이다.`,
-      `${compare(first, lastD)} 둘째 실제 값은 $${first}+${operand(d)}=${first + d}$이다. 앞의 두 몫은 $${first}\\div ${a}=${first + d}\\div ${b}=${scale}$이고 셋째 몫은 $${lastD}\\div ${c}=${fraction(lastD, c)}$이다. ${direct ? "세 몫이 모두 같아 정비례가 가능하다." : "셋째 몫이 다르므로 정비례가 아니다."}`,
+      `${compare(first, lastD)} 둘째 실제 값은 $${first}+${operand(d)}=${first + d}$이다. 앞의 두 몫은 $${first}\\div ${a}=${first + d}\\div ${b}=${quotient(first, a)}$이고 셋째 몫은 $${lastD}\\div ${c}=${quotient(lastD, c)}$이다. ${direct ? "세 몫이 모두 같아 정비례가 가능하다." : "셋째 몫이 다르므로 정비례가 아니다."}`,
       `반비례하면 두 곱이 같으므로 $${a}u=${b}(u${plus(d)})=${b}u${plus(b * d)}$이다. 양변에서 $${b}u$를 빼면 $${diff === 1 ? "-" : -diff}u=${b * d}$이므로 $u=${b * d}\\div(-${diff})=${reversed}$이다.`,
       `${compare(reversed, lastI)} 둘째 실제 값은 $${reversed}+${operand(d)}=${reversed + d}$이다. 앞의 두 곱은 $${a}\\times ${operand(reversed)}=${b}\\times ${operand(reversed + d)}=${product}$이고 셋째 곱은 $${c}\\times ${operand(lastI)}=${c * lastI}$이다. ${direct ? "셋째 곱이 다르므로 반비례가 아니다." : "세 곱이 모두 같아 반비례가 가능하다."}`,
       `두 관계에서 첫째 값은 각각 하나로 정해지며 셋째 기록까지 맞는 것은 ${kind}뿐이다. 실제 값에 다시 같은 수를 더하면 $${u}+${operand(bias)}=${p}$, $${v}+${operand(bias)}=${q}$, $${w}+${operand(bias)}=${r}$로 세 기록이 모두 복원된다.`,

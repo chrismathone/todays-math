@@ -80,6 +80,8 @@ async function build() {
     rows = [];
   checkMath(terms);
   const seen = new Set<string>();
+  let numericComparisons = 0,
+    withNumericComparisons = 0;
   const csv = [
     [
       "학년",
@@ -121,7 +123,12 @@ async function build() {
         (c) =>
           stableStringify(c.parameters) === stableStringify(item.parameters),
       )!;
-      const { changes } = proofreadReasoningCase(author, original);
+      const { changes, numericLinks } = proofreadReasoningCase(
+        author,
+        original,
+      );
+      numericComparisons += numericLinks;
+      if (numericLinks) withNumericComparisons++;
       const { content, solution, answer, difficultyBasis, rubric } = item;
       const problem = {
         index,
@@ -296,6 +303,8 @@ async function build() {
     core: Object.keys(terms).length,
     strategies: rows.length,
     variants: seen.size,
+    withNumericComparisons,
+    numericComparisons,
     bytes: Buffer.byteLength(html),
   });
 }
