@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { chooseReasoningSet } from "@/components/exam-practice/reasoningSelection";
 import type {
   ExamStudyGenerateRequest,
   ExamStudyGeneration,
@@ -161,54 +162,100 @@ describe("integrated registered exam-study generation", () => {
     },
   );
 
-  it("generates the chosen reasoning strategies through the teacher route and rechecks the exact set for print", async () => {
-    const course = "중3";
-    const registered = getExamStudyCatalog(course).families.filter(
-      (f) => f.practiceGroup === "reasoning",
-    );
-    expect(registered.length).toBeGreaterThanOrEqual(5);
-    const recipe: ExamStudyGenerateRequest = {
-      course,
-      format: "서술형",
-      seed: 20261213,
-      count: registered.length,
-      maxPerFamily: 1,
-      familyIds: registered.map((f) => f.id),
-    };
-    const response = await createExamStudy(request(recipe));
-    expect(response.status).toBe(200);
-    const result = (await response.json()).data as ExamStudyGeneration;
-    expect(result.status).toBe("complete");
-    expect(result.questions).toHaveLength(registered.length);
-    expect(result.requirements).toHaveLength(0);
-    expect(
-      result.questions.every(
-        (q) => q.rubric?.revision === 2 && q.questionType === "서술형",
-      ),
-    ).toBe(true);
-    const figure = result.questions.find(
-      (q) => q.familyId === "reasoning-m3-secant-areas",
-    );
-    expect(figure?.figureSvg).toMatch(/<svg[\s>]/);
-    expect(figure?.figureSvg).toContain(
-      'data-label="$\\overline{\\mathrm{PC}}=',
-    );
-    const resolved = await resolveExamStudy(
-      request({ recipe: result.recipe, expectedDigest: result.digest }, true),
-    );
-    expect(resolved.status).toBe(200);
-    expect((await resolved.json()).data.digest).toEqual(result.digest);
-    const altered = await resolveExamStudy(
-      request(
-        {
-          recipe: { ...result.recipe, seed: recipe.seed + 1 },
-          expectedDigest: result.digest,
-        },
-        true,
-      ),
-    );
-    expect(altered.status).toBe(409);
-  }, 60_000);
+  it.each(["초3", "초4", "초5", "초6", "중1", "중2", "중3"] as const)(
+    "%s · generates every reasoning strategy in valid batches and rechecks the exact sets for print",
+    async (course) => {
+      const catalog = getExamStudyCatalog(course);
+      const registered = catalog.families.filter(
+        (f) => f.practiceGroup === "reasoning",
+      );
+      expect(registered.length).toBeGreaterThanOrEqual(20);
+      const made = new Set<string>();
+      const output: ExamStudyGeneration["questions"][number][] = [];
+      const max = catalog.limits.maxQuestions;
+      if (registered.length > max) {
+        const excess = await createExamStudy(
+          request({
+            course,
+            format: "서술형",
+            seed: 0,
+            count: max + 1,
+            maxPerFamily: 1,
+            familyIds: registered.slice(0, max + 1).map((f) => f.id),
+          }),
+        );
+        expect(excess.status).toBe(400);
+      }
+      for (let start = 0; start < registered.length; start += max) {
+        const chosen = chooseReasoningSet(
+          registered,
+          Math.min(registered.length - start, max),
+          [],
+          start,
+          made,
+        );
+        expect(chosen.size).toBe(Math.min(registered.length - start, max));
+        const recipe: ExamStudyGenerateRequest = {
+          course,
+          format: "서술형",
+          seed: 20261213,
+          count: chosen.size,
+          maxPerFamily: 1,
+          familyIds: [...chosen],
+        };
+        const response = await createExamStudy(request(recipe));
+        expect(response.status).toBe(200);
+        const result = (await response.json()).data as ExamStudyGeneration;
+        expect(result.status).toBe("complete");
+        expect(result.questions).toHaveLength(chosen.size);
+        expect(new Set(result.questions.map((q) => q.familyId))).toEqual(
+          chosen,
+        );
+        for (const q of result.questions) {
+          expect(made.has(q.familyId)).toBe(false);
+          made.add(q.familyId);
+          output.push(q);
+        }
+        expect(result.requirements).toHaveLength(0);
+        expect(
+          result.questions.every(
+            (q) => q.rubric?.revision === 2 && q.questionType === "서술형",
+          ),
+        ).toBe(true);
+
+        const resolved = await resolveExamStudy(
+          request(
+            { recipe: result.recipe, expectedDigest: result.digest },
+            true,
+          ),
+        );
+        expect(resolved.status).toBe(200);
+        expect((await resolved.json()).data.digest).toEqual(result.digest);
+        const altered = await resolveExamStudy(
+          request(
+            {
+              recipe: { ...result.recipe, seed: recipe.seed + 1 },
+              expectedDigest: result.digest,
+            },
+            true,
+          ),
+        );
+        expect(altered.status).toBe(409);
+      }
+      expect(made).toEqual(new Set(registered.map((f) => f.id)));
+      expect(output).toHaveLength(registered.length);
+      if (course === "중3") {
+        const figure = output.find(
+          (q) => q.familyId === "reasoning-m3-secant-areas",
+        );
+        expect(figure?.figureSvg).toMatch(/<svg[\s>]/);
+        expect(figure?.figureSvg).toContain(
+          'data-label="$\\overline{\\mathrm{PC}}=',
+        );
+      }
+    },
+    60_000,
+  );
 
   it("runs authenticated API → actual math → strict Python SVG → reproducible output confirmation", async () => {
     const recipe: ExamStudyGenerateRequest = {
