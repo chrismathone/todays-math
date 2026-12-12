@@ -309,6 +309,21 @@ export const g4BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g4-bridge-clay": ["e4-2-1-4-c1", "e4-2-1-4-c2"],
 };
 
+export const g5BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g5-bridge-chestnuts": ["e5-1-2-1-c1", "e5-1-2-1-c2"],
+  "reasoning-g5-bridge-bouquets": ["e5-1-2-5-c2", "e5-1-2-5-c3"],
+  "reasoning-g5-bridge-panels": ["e5-1-2-5-c2"],
+  "reasoning-g5-bridge-two-numbers": ["e5-1-2-5-c1", "e5-1-2-5-c3"],
+  "reasoning-g5-bridge-triple-products": ["e5-1-2-5-c1", "e5-1-2-5-c3"],
+  "reasoning-g5-bridge-two-reductions": ["e5-1-4-2-c1", "e5-1-4-2-c3"],
+  "reasoning-g5-bridge-reduced-pairs": ["e5-1-4-2-c1", "e5-1-4-2-c2"],
+  "reasoning-g5-bridge-fraction-gap": ["e5-1-5-3-c1", "e5-1-5-3-c2"],
+  "reasoning-g5-bridge-water": ["e5-1-5-3-c1"],
+  "reasoning-g5-bridge-triangle": ["e5-1-6-4-c2", "e5-1-6-4-c4"],
+  "reasoning-g5-bridge-bookmarks": ["e5-2-6-2-c3", "e5-2-6-2-c1"],
+  "reasoning-g5-bridge-cranes": ["e5-2-6-2-c2", "e5-2-6-2-c1"],
+};
+
 /** These are actually required by the solution. A second concept never
  * increases the number of distinct strategies available to a worksheet. */
 const core: Readonly<Record<string, readonly string[]>> = {
@@ -349,6 +364,7 @@ const core: Readonly<Record<string, readonly string[]>> = {
 export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
   {
     ...core,
+    ...g5BridgeAnchors,
     ...g4BridgeAnchors,
     ...m1BridgeAnchors,
     ...g3BridgeAnchors,

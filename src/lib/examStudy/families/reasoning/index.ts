@@ -1,4 +1,5 @@
 import { createReasoningFamily } from "./adapter";
+import { g5BridgeFamilies } from "./g5Bridge";
 import { g4BridgeFamilies } from "./g4Bridge";
 import { m1BridgeFamilies } from "./m1Bridge";
 import { g3BridgeFamilies } from "./g3Bridge";
@@ -35,6 +36,7 @@ import { spreadFamily } from "./spread";
 import type { ReasoningFamily } from "./types";
 
 export const reasoningAuthors: readonly ReasoningFamily[] = [
+  ...g5BridgeFamilies,
   ...g4BridgeFamilies,
   ...m1BridgeFamilies,
   ...g3BridgeFamilies,
