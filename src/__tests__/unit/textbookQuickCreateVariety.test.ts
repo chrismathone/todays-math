@@ -485,6 +485,56 @@ describe("selectLessonProblems", () => {
   });
 });
 
+describe("서술형의 교재 핵심 개념 분산", () => {
+  const high = (id: string, content: string, method: string) =>
+    row(id, content, {
+      problemType: "서술형",
+      questionType: "서술형",
+      difficulty: "심화상",
+      familyKey: "reasoning:reasoning-m3-" + method,
+    });
+  const first = high("first", "부호를 바꾸어도 성립하는 구간", "sign-audit"); // c10
+  const some = high("some", "가장 큰 두 수의 합", "largest-pair"); // c9+c10
+  const other = high("other", "사라진 합 추론", "erased-sum"); // c4
+  const last = high("last", "음의 제곱근에 관한 또 다른 추론", "erased-sum");
+  const sign = high("sign", "제곱근을 벗겨도 되는 구간", "sign-audit");
+  it("같은 난도에 새로운 개념이 있으면 중복 개념을 미루고 부족할 때는 기존 개념도 쓴다", () => {
+    const rows = [first, some, other, last, sign];
+    const before = structuredClone(rows);
+    expect(ids(select(rows, ["written"], 2, ["심화상"]))).toEqual([
+      ["first", "other"],
+    ]);
+    const all = select(rows, ["written"], 4, ["심화상"]);
+    expect(ids(all)).toEqual([["first", "other", "some"]]);
+    expect(all.remaining).toBe(1);
+    expect(rows).toEqual(before);
+  });
+  it("여러 활동 사이에서 개념 편중을 줄이고 개념을 모르는 문항의 우선순위는 그대로 둔다", () => {
+    const plan = select([first, some, other], ["written", "practice"], 2, [
+      "심화상",
+    ]);
+    expect(new Set(ids(plan).flat())).toEqual(new Set(["first", "other"]));
+    const unlinked = high("unlinked", "별도 검토된 기존 문항", "unlisted");
+    expect(
+      ids(select([first, unlinked, some, other], ["written"], 3, ["심화상"])),
+    ).toEqual([["first", "unlinked", "other"]]);
+  });
+  it("개념을 넓히려고 난도·활동·발문 중복 제약을 어기지 않는다", () => {
+    const clash = { ...other, content: first.content };
+    const lower = { ...other, id: "lower", difficulty: "심화중" };
+    const plan = select([first, some, clash, lower], ["written"], 3, [
+      "심화상",
+    ]);
+    expect(ids(plan)).toEqual([["first", "some"]]);
+    expect(plan.remaining).toBe(1);
+    const preferred = select([first, some, lower], ["written"], 2, [
+      "심화중",
+      "심화상",
+    ]);
+    expect(ids(preferred)).toEqual([["first", "lower"]]);
+  });
+});
+
 describe("stage-aware difficulty", () => {
   const challenge = ["응용", "심화하", "심화중", "심화상"];
   const rows = ["연산", "기본", ...challenge].flatMap((difficulty) =>

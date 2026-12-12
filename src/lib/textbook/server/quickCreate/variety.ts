@@ -1,3 +1,4 @@
+import { conceptsOfStrategy } from "@/lib/examStudy/families/reasoning/concepts";
 import type { TextbookActivity } from "@/contracts/textbookSemantic.contract";
 import { familyIdOf, type FamilyIdentifiable } from "@/lib/generator/familyKey";
 import { checkChoiceFigureIndex } from "@/lib/problem/choiceFigureIndex";
@@ -144,7 +145,23 @@ function stageQuotas(activities: readonly TextbookActivity[], count: number) {
   return quota;
 }
 
-type Candidate<T> = ReturnType<typeof textbookVarietyKeys> & { row: T };
+type Candidate<T> = ReturnType<typeof textbookVarietyKeys> & {
+  row: T;
+  concepts: readonly string[];
+};
+
+// Only methods explicitly linked by the textbook authors carry concept
+// evidence. An unlinked problem in the same lesson has no implied tags.
+function approvedConcepts(row: LessonProblem): readonly string[] {
+  const prefix = "reasoning:";
+  if (
+    row.problemType !== "서술형" ||
+    row.questionType !== "서술형" ||
+    !row.familyKey?.startsWith(prefix)
+  )
+    return [];
+  return conceptsOfStrategy(row.familyKey.slice(prefix.length));
+}
 type PickGroup<T> = { index: number; members: Candidate<T>[] };
 type Selection<T> = { row: T; pair?: number; example?: boolean };
 
@@ -166,7 +183,11 @@ function poolsFor<T extends LessonProblem>(
   for (const row of rows) {
     if (!difficulties.includes(row.difficulty) || ids.has(row.id)) continue;
     ids.add(row.id);
-    const member = { row, ...textbookVarietyKeys(row) };
+    const member = {
+      row,
+      ...textbookVarietyKeys(row),
+      concepts: approvedConcepts(row),
+    };
     for (const key of [member.familyId, member.stemKey]) {
       const tiers = tiersByKey.get(key) ?? new Set<string>();
       tiers.add(row.difficulty);
@@ -275,11 +296,14 @@ function preferredTiers<T extends LessonProblem>(
 function occupied<T>(picks: PickGroup<T>[]) {
   const families = new Set<string>(),
     stems = new Set<string>();
+  const usage = new Map<string, number>();
   for (const { members } of picks) {
+    for (const key of members[0].concepts)
+      usage.set(key, 1 + (usage.get(key) ?? 0));
     families.add(members[0].familyId);
     for (const member of members) stems.add(member.stemKey);
   }
-  return { families, stems };
+  return { families, stems, usage };
 }
 
 // Two variants of one stem take fewer resources than a mixed pair that
@@ -314,14 +338,46 @@ function* examplePairs<T extends LessonProblem>(
   }
 }
 
+// Reorder only the positions already occupied by indexed written strategies
+// in one tier and one activity pool. Unknown sources keep their rank. This is
+// a preference, never a capacity constraint or an extra seat for a second tag.
 function* rankedGroups<T extends LessonProblem>(
   batches: Candidate<T>[][][],
   tiers: string[],
+  taken: ReturnType<typeof occupied>,
+  pair: boolean,
 ) {
-  for (const groups of batches)
-    for (const tier of tiers)
-      for (const group of groups)
-        if (group[0].row.difficulty === tier) yield group;
+  const { usage } = taken;
+  for (const groups of batches) {
+    for (const tier of tiers) {
+      if (!usage.size || pair) {
+        for (const group of groups)
+          if (group[0].row.difficulty === tier) yield group;
+        continue;
+      }
+      const atTier = groups.filter(
+        ([m]) =>
+          m.row.difficulty === tier &&
+          !taken.families.has(m.familyId) &&
+          !taken.stems.has(m.stemKey),
+      );
+      const known = atTier
+        .filter(([m]) => m.concepts.length)
+        .map((group) => {
+          const counts = group[0].concepts.map((k) => usage.get(k) ?? 0);
+          return {
+            group,
+            least: Math.min(...counts),
+            most: Math.max(...counts),
+          };
+        })
+        .sort((a, b) => a.least - b.least || a.most - b.most);
+      let i = 0;
+      for (const group of atTier) {
+        yield group[0].concepts.length ? known[i++].group : group;
+      }
+    }
+  }
 }
 
 function* available<T extends LessonProblem>(
@@ -334,7 +390,7 @@ function* available<T extends LessonProblem>(
   // effect on remaining seats. Keep the best-ranked one. A failed capture
   // removes that row before the next assignment, allowing a sibling instead.
   const seen = new Map<string, Set<string>>();
-  for (const group of rankedGroups(batches, tiers)) {
+  for (const group of rankedGroups(batches, tiers, taken, pair)) {
     const first = group[0];
     if (taken.families.has(first.familyId)) continue;
     if (pair) yield* examplePairs(group, taken.stems);
