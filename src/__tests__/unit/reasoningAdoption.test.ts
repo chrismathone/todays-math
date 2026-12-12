@@ -222,9 +222,25 @@ describe("등록된 추론형을 손실 없이 보관", () => {
           "<svg><line/></svg>",
           "<svg><script>alert(1)</script></svg>",
           original.replace(/<line\b[^>]*>/, ""),
-          original.replace(/data-label="[^"]+"/, 'data-label="?"'),
+
           `<svg><path/>${" ".repeat(512 * 1024)}</svg>`,
         ];
+        if (item.figureSpec!.kind === "pointGrid") {
+          broken.push(
+            original.replace(/cx="[\d.]+"/, 'cx="1"'),
+            original.replace(/cy="[\d.]+"/, 'cy="0"'),
+            original.replace(/x1="[\d.]+"/, 'x1="20"'),
+            original.replace(/<circle /, '<circle opacity="0" '),
+            original.replace(/<circle /, '<circle transform="translate(5,0)" '),
+            original.replace(/viewBox="[^"]+"/, 'viewBox="0 0 40 40"'),
+            original.replace(/<circle\b[^>]*>/, "$&$&"),
+            original.replace(/<circle\b[^>]*>/, (tag) =>
+              tag.replace(/fill="[^"]+"/, 'fill="#ffffff"'),
+            ),
+          );
+        } else {
+          broken.push(original.replace(/data-label="[^"]+"/, 'data-label="?"'));
+        }
         for (const marker of original.match(
           /<circle\b[^>]*>|<path\b[^>]*\bd="M [^"]+ L [^"]+ L [^"]+"[^>]*fill="none"[^>]*>/g,
         ) ?? [])

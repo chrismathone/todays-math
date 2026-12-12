@@ -1,4 +1,5 @@
 import "server-only";
+import { isDotGrid, matchesDotGrid } from "./examStudy/pointGrid";
 
 import {
   EXAM_STUDY_LIMITS,
@@ -98,7 +99,12 @@ async function generate(request: Request, recipe: ExamStudyGenerateRequest) {
         strict: true,
         signal: controller.signal,
       });
-      if (!result.ok || result.droppedDimensions?.length)
+      if (
+        !result.ok ||
+        result.droppedDimensions?.length ||
+        (isDotGrid(item.figureSpec) &&
+          !matchesDotGrid(item.figureSpec, result.svg))
+      )
         return {
           ok: false as const,
           reason: "필요한 그림을 완성하지 못해 해당 문항을 제외했습니다.",
