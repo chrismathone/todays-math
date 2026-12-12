@@ -23,6 +23,10 @@ import { stableStringify } from "@/lib/examStudy/identity";
 import { evaluatePrintedExpression } from "@/lib/examStudy/legacyVerification";
 
 const terms: Record<string, string> = {
+  "m2-09-01-c5": "두 사건 $A$, $B$가 동시에 일어나는 경우의 수",
+  "m2-09-01-c7": "겹치는 경우가 있을 때",
+  "m2-04-07-c5": "움직이는 점과 도형의 넓이",
+  "m2-04-07-c1": "남은 거리",
   "m2-04-07-c3": "요금에 관한 문제",
   "m2-03-04-c1": "해가 주어진 연립방정식",
   "m2-03-04-c2": "해의 조건이 주어진 경우",
@@ -800,5 +804,352 @@ describe("두 가지 요금 문제의 경계와 반례", () => {
       "최소 $223000$원, $(18,25)$",
     );
     expect(() => f.solve(page.replace("$(9,20,2)$", "$(0,20,2)$"))).toThrow();
+  });
+});
+
+describe("남은 거리와 움직이는 점의 실제 시각", () => {
+  it("팀의 순서를 바꾸어 두 승하차 시각과 도착 시각을 독립적으로 재현한다", () => {
+    const f = get("shuttle");
+    for (const { content, parameters, answer } of f.cases) {
+      const [, , , speeds, vehicle, measure] = content.split(". ");
+      const [a, b] = values(speeds),
+        [one, two] = values(vehicle),
+        [length] = values(measure);
+      const mode = vehicle.includes("멈춘 뒤")
+        ? "정차"
+        : vehicle.includes("빈 차")
+          ? "속력"
+          : "같음";
+      const c = mode === "정차" ? two : one,
+        v = mode === "속력" ? two : c,
+        wait = mode === "정차" ? one : 0;
+      const record = measure.includes("걸은")
+        ? "걷기"
+        : measure.includes("사람")
+          ? "태움"
+          : measure.includes("포함")
+            ? "전체"
+            : "편도";
+      expect(parameters).toEqual({
+        a,
+        b,
+        c,
+        mode,
+        record,
+        length,
+        ...(mode === "같음" ? {} : { detail: wait || v }),
+      });
+      const [p, q, r, s, t] = values(answer);
+      expect(p).toBeGreaterThan(q);
+      expect(r).toBeGreaterThan(s);
+      expect(p - q).toBe(r - s);
+      expect(p).not.toBe(r);
+      for (const [first, second, drop, take] of [
+        [a, b, p, q],
+        [b, a, r, s],
+      ]) {
+        const matches = [],
+          others = [];
+        // These cases were chosen to have whole-minute turns, meetings and
+        // arrivals. Test by a clock search without the distance equations.
+        for (let turn = 1; turn < 60; turn++) {
+          const x = turn * c;
+          for (let meet = turn + wait + 1; meet < 70; meet++) {
+            const y = meet * second;
+            if (x - (meet - turn - wait) * v !== y) continue;
+            for (let finish = meet + 1; finish < 80; finish++) {
+              const end = y + (finish - meet) * c;
+              if (x + (finish - turn) * first !== end) continue;
+              const loaded = turn * c + (finish - meet) * c;
+              const measured =
+                record === "편도"
+                  ? end
+                  : record === "걷기"
+                    ? y + (finish - turn) * first
+                    : record === "태움"
+                      ? loaded
+                      : loaded + v * (meet - turn - wait);
+              (measured === length ? matches : others).push([x, y, finish]);
+            }
+          }
+        }
+        expect(matches).toEqual([[drop, take, t]]);
+        expect(others.length).toBeGreaterThan(0);
+        const stopTime = drop / c,
+          meetTime = take / second;
+        expect((meetTime - stopTime - wait) * v).toBe(drop - take);
+        expect(drop + (t - stopTime) * first).toBe(take + (t - meetTime) * c);
+        if (wait > 0) expect(drop - (meetTime - stopTime) * v).not.toBe(take);
+        if (v !== c) expect(drop - (meetTime - stopTime) * c).not.toBe(take);
+      }
+    }
+    const outside = f.cases[0].content.replace("1200", "300");
+    expect(f.solve(outside)).toBe(
+      "가 팀 먼저 $360\\,\\mathrm{m}$, $180\\,\\mathrm{m}$, 나 팀 먼저 $300\\,\\mathrm{m}$, $120\\,\\mathrm{m}$, 모두 $\\frac{7}{2}$분",
+    );
+    expect(() => f.solve(f.cases[8].content.replace("720", "90"))).toThrow();
+    expect(() => f.solve(outside.replace("240", "60"))).toThrow();
+  });
+
+  it("각 작은 시간 간격에서 두 삼각형을 다시 만들고, 길이가 없는 낱시각과 등호도 별도로 검사한다", () => {
+    const f = get("area-difference");
+    const singles = new Set<string>();
+    for (const { content, parameters, answer } of f.cases) {
+      const [, , lengths, motion, , time] = content.split(". ");
+      const [l, d, r, h, j] = values(lengths),
+        [before, after = before] = values(motion),
+        [k] = values(time);
+      const start = motion.includes("{A}$에서") ? "A" : "B";
+      const turn = motion.includes("{M}$까지는")
+        ? "M"
+        : motion.includes("{N}$까지는")
+          ? "N"
+          : "일정";
+      const rule = time.includes("이상") ? "이상" : "이하";
+      expect(parameters).toEqual({
+        l,
+        d,
+        r,
+        h,
+        j,
+        start,
+        speed: turn === "일정" ? [before] : [before, turn, after],
+        rule,
+        k,
+      });
+      const parts = answer.split(", ");
+      const [duration] = values(parts.pop()!);
+      const ranges = parts.map((text) => {
+        const [a, b = a] = values(text);
+        return [a, b];
+      });
+      const end = l + d + r,
+        change =
+          turn === "M" ? l : turn === "N" ? l + d : start === "A" ? end : 0;
+      const distance = start === "A" ? change : end - change;
+      const last = distance / before + (end - distance) / after;
+      expect(Number.isInteger(last)).toBe(true);
+      // Every possible boundary is on this grid: a signed doubled area
+      // changes by (h+j)*speed or |h-j|*speed in one second. Use twice
+      // that precision to check an interior point between any two roots.
+      const scale = 2 * Math.abs(h - j) * (h + j) * before * after;
+      let counted = 0,
+        mismatch = false,
+        hits = 0;
+      for (let tick = 0; tick <= last * scale; tick++) {
+        const travelled =
+          Math.min(distance * scale, tick * before) +
+          Math.max(0, tick - (distance * scale) / before) * after;
+        const x = start === "A" ? travelled : end * scale - travelled;
+        const first = h * Math.abs(x - l * scale),
+          second = j * Math.abs(x - (l + d) * scale);
+        const diff = Math.abs(first - second);
+        const meets =
+          rule === "이하" ? diff <= 2 * scale * k : diff >= 2 * scale * k;
+        const printed = ranges.some(
+          ([a, b]) => a * scale <= tick && tick <= b * scale,
+        );
+        if (meets !== printed) mismatch = true;
+        if (meets && tick % 2) counted++;
+        if (diff === 2 * scale * k) hits++;
+      }
+      expect(mismatch, content).toBe(false);
+      expect(hits).toBeGreaterThanOrEqual(2);
+      expect((2 * counted) / scale).toBe(duration);
+      expect(ranges.reduce((sum, [x, y]) => sum + y - x, 0)).toBe(duration);
+      for (const [x, y] of ranges)
+        if (x === y) singles.add(x === 0 ? "처음" : x === last ? "끝" : "중간");
+      expect(
+        f.solve(content.replace(rule, rule === "이하" ? "이상" : "이하")),
+      ).not.toBe(answer);
+      expect(() =>
+        f.solve(content.replace("\\overline{\\mathrm{AM}}", "\\mathrm{AM}")),
+      ).toThrow();
+    }
+    expect(singles).toEqual(new Set(["처음", "중간", "끝"]));
+    const first = f.cases[0].content;
+    expect(f.solve(first.replace("$12$ 이하", "$16$ 이하"))).toBe(
+      "$\\frac{35}{2}\\le t\\le \\frac{43}{2}$, $29\\le t\\le 36$, 총 $11$초",
+    );
+    expect(() =>
+      f.solve(first.replace("발은 각각", "발은 순서 없이")),
+    ).toThrow();
+  });
+});
+
+describe("겹치는 기록의 두 가지 처리", () => {
+  it("학급 구성원이 실제로 만들 수 있는 모든 두 번째 명단과 두 학생의 배정을 대조한다", () => {
+    const f = get("club-records");
+    let separated = false;
+    for (const { content, answer, parameters } of f.cases) {
+      const [classroom, , , rule, amount] = content.split(". ");
+      const [n, a, b] = values(classroom);
+      const kind = rule.includes("한 명만")
+        ? "한 명"
+        : rule.includes("다른 기록")
+          ? "역할"
+          : "이름";
+      const bounds = values(amount),
+        relation =
+          bounds.length === 2
+            ? "사이"
+            : amount.includes("정확히")
+              ? "정확"
+              : amount.includes("이상")
+                ? "이상"
+                : "이하";
+      expect(parameters).toEqual({ n, a, b, kind, relation, bounds });
+      const accepts = (m: number) =>
+        relation === "정확"
+          ? m === bounds[0]
+          : relation === "이상"
+            ? m >= bounds[0]
+            : relation === "이하"
+              ? m <= bounds[0] && m >= 0
+              : m >= bounds[0] && m <= bounds[1];
+      // Fix the first roster by relabelling the class. Independently choose
+      // every second roster, then inspect each unordered pair of classmates.
+      const records = new Map<number, Set<number>>(),
+        wrong = new Set<number>();
+      for (let mask = 0; mask < 2 ** n; mask++) {
+        const act = (i: number) => (mask & (1 << i)) !== 0;
+        let members = 0,
+          shared = 0,
+          neither = 0;
+        for (let i = 0; i < n; i++) {
+          if (act(i)) members++;
+          if (i < a && act(i)) shared++;
+          if (i >= a && !act(i)) neither++;
+        }
+        if (members !== b) continue;
+        let ways = 0,
+          other = 0;
+        for (let i = 0; i < n; i++)
+          for (let j = i + 1; j < n; j++) {
+            const assignments =
+              Number(i < a && act(j)) + Number(j < a && act(i));
+            const common = Number(i < a && act(i)) + Number(j < a && act(j));
+            if (!assignments || !common) continue;
+            ways +=
+              kind === "역할"
+                ? assignments
+                : kind === "한 명"
+                  ? Number(common === 1)
+                  : 1;
+            other += kind === "이름" ? assignments : 1;
+          }
+        const key = 100 * shared + neither;
+        const amounts = records.get(key) ?? new Set<number>();
+        amounts.add(ways);
+        records.set(key, amounts);
+        if (accepts(other)) wrong.add(key);
+      }
+      const admitted = [];
+      for (const [key, counts] of records) {
+        expect(counts.size).toBe(1);
+        if (accepts([...counts][0])) admitted.push(key);
+      }
+      expect(new Set(admitted)).not.toEqual(wrong);
+      const pairs = admitted
+        .sort((x, y) => x - y)
+        .map((code) => [Math.floor(code / 100), code % 100]);
+      expect(pairs).toEqual(answer.split(", ").map(values));
+      if (pairs.some(([x], i) => i > 0 && x - pairs[i - 1][0] > 1))
+        separated = true;
+      if (relation !== "정확")
+        for (const bound of bounds)
+          expect([...records.values()].some((set) => set.has(bound))).toBe(
+            true,
+          );
+    }
+    expect(separated).toBe(true);
+    const page = f.cases[0].content;
+    expect(f.solve(page.replace("$20$가지", "$27$가지"))).toBe("$(3,1)$");
+    expect(() => f.solve(page.replace("$20$가지", "$21$가지"))).toThrow();
+    expect(() => f.solve(page.replace("서로 다른 학생", "학생"))).toThrow();
+  });
+
+  it("격자마다 두 지점과 통제된 길을 지난 여부를 누적하고 여덟 경우가 모두 실제로 나타나는지 검사한다", () => {
+    const f = get("closed-paths");
+    for (const { content, answer, parameters } of f.cases) {
+      const [grid, , , stops, closure, goalText] = content.split(". ");
+      const [, , w, h] = values(grid),
+        [ax, ay, bx, by] = values(stops),
+        [cx, cy] = values(closure);
+      const block = closure.includes("오른쪽")
+        ? "가로"
+        : closure.includes("위로")
+          ? "세로"
+          : "점";
+      const goal = goalText.includes("적어도")
+        ? "하나 이상"
+        : goalText.includes("정확히")
+          ? "한 곳만"
+          : goalText.includes("모두 지나거나")
+            ? "같이"
+            : "둘 다 안";
+      expect(parameters).toEqual({
+        w,
+        h,
+        a: [ax, ay],
+        b: [bx, by],
+        c: [cx, cy],
+        block,
+        goal,
+      });
+      // Mask bits are A, B and closure respectively. Crossing a closed
+      // edge is different from merely touching its start or end.
+      const cells = Array.from({ length: h + 1 }, () =>
+        Array.from({ length: w + 1 }, () => Array<number>(8).fill(0)),
+      );
+      cells[0][0][0] = 1;
+      for (let y = 0; y <= h; y++)
+        for (let x = 0; x <= w; x++) {
+          for (const [dx, dy] of [
+            [1, 0],
+            [0, 1],
+          ]) {
+            const i = x + dx,
+              j = y + dy;
+            if (i > w || j > h) continue;
+            const closed =
+              block === "점"
+                ? i === cx && j === cy
+                : x === cx &&
+                  y === cy &&
+                  (block === "가로" ? dx === 1 : dy === 1);
+            const added =
+              Number(i === ax && j === ay) +
+              2 * Number(i === bx && j === by) +
+              4 * Number(closed);
+            for (let mask = 0; mask < 8; mask++)
+              cells[j][i][mask | added] += cells[y][x][mask];
+          }
+        }
+      const counts = cells[h][w];
+      expect(Math.min(...counts)).toBeGreaterThan(0);
+      const wanted = {
+        "하나 이상": [1, 2, 3],
+        "한 곳만": [1, 2],
+        같이: [0, 3],
+        "둘 다 안": [0],
+      }[goal];
+      const total = wanted.reduce((sum, i) => sum + counts[i], 0);
+      expect(answer).toBe(`$${total}$가지`);
+      expect(
+        wanted.reduce((sum, i) => sum + counts[i] + counts[i + 4], 0),
+      ).not.toBe(total);
+      if (block !== "점") {
+        const node = content.replace(
+          closure,
+          `$(${cx},${cy})$는 통과할 수 없다`,
+        );
+        expect(Number(values(f.solve(node))[0])).toBeLessThanOrEqual(total);
+      }
+    }
+    const page = f.cases[0].content;
+    expect(f.solve(page.replace("$(2,2)$", "$(3,2)$"))).toBe("$43$가지");
+    expect(() => f.solve(page.replace("$(2,2)$", "$(6,2)$"))).toThrow();
+    expect(() => f.solve(page.replace("$(1,2)$", "$(1,1)$"))).toThrow();
   });
 });
