@@ -23,6 +23,11 @@ import { stableStringify } from "@/lib/examStudy/identity";
 import { evaluatePrintedExpression } from "@/lib/examStudy/legacyVerification";
 
 const terms: Record<string, string> = {
+  "m2-04-07-c3": "요금에 관한 문제",
+  "m2-03-04-c1": "해가 주어진 연립방정식",
+  "m2-03-04-c2": "해의 조건이 주어진 경우",
+  "m2-03-04-c4": "해가 서로 같은 두 연립방정식",
+  "m2-03-04-c5": "계수를 잘못 보고 푼 경우",
   "m2-04-06-c2": "일정하게 변하는 양",
   "m2-04-06-c6": "두 쌍의 값에서 식 구하기",
   "m2-01-03-c2": "순환소수를 분수로 나타내기 — 식 이용",
@@ -528,5 +533,272 @@ describe("순환소수의 경계와 끝자리", () => {
     expect(f.solve(page.replace("$3$이다", "$2$이다"))).toBe("$k=6$, $kx=2.2$");
     expect(() => f.solve(page.replace("첫째", "둘째"))).toThrow();
     expect(() => f.solve(page.replace("\\dot{6}", "\\dot{3}"))).toThrow();
+  });
+});
+
+describe("연립방정식에서 해의 존재와 유일성", () => {
+  it("오른쪽 두 수를 어느 쪽에 두어도 공통 해는 있다. 탈락한 쪽의 한 연립방정식에는 다른 해를 직접 만든다", () => {
+    const f = get("same-pair");
+    for (const { content, answer, parameters } of f.cases) {
+      const [part, record] = content.split(". ");
+      const [[, a1, b1, c1], [, a2, b2, c2]] = [
+        ...part.matchAll(/\$(\d*)x([+-]\d*)y=(\d+)\$/g),
+      ];
+      const p = Number(a1),
+        e = Number(b1 + "1"),
+        m = Number(c1),
+        g = Number(a2 || 1),
+        q = Number(b2.length === 1 ? b2 + "1" : b2),
+        n = Number(c2);
+      const sigma = part.includes("ax+by") ? 1 : -1;
+      const [high, low] = values(record);
+      expect(parameters).toEqual({ p, e, m, g, q, n, sigma, high, low });
+      const [x, y, a, b] = values(answer);
+      expect(p * x + e * y).toBe(m);
+      expect(g * x + q * y).toBe(n);
+      expect(p * q).not.toBe(e * g);
+      // In these printed cases the common pair is integral. Scan possible
+      // coefficients rather than taking sums/differences of the second rows.
+      const all = [];
+      for (let i = 1; i <= high; i++)
+        for (let j = 1; j <= high; j++) {
+          const r = i * x + sigma * j * y,
+            s = j * x + sigma * i * y;
+          if (Math.max(r, s) !== high || Math.min(r, s) !== low) continue;
+          // Moving by (e,-p) or (q,-g) always preserves its corresponding
+          // first row. The second row need only be tried at this other point.
+          expect(p * (x + e) + e * (y - p)).toBe(m);
+          expect(g * (x + q) + q * (y - g)).toBe(n);
+          const extraA = i * (x + e) + sigma * j * (y - p) === r;
+          const extraB = j * (x + q) + sigma * i * (y - g) === s;
+          all.push({ i, j, extraA, extraB });
+        }
+      expect(all).toHaveLength(2);
+      expect(all).toContainEqual({ i: a, j: b, extraA: false, extraB: false });
+      const other = all.find((pair) => pair.i !== a)!;
+      expect([other.i, other.j]).toEqual([b, a]);
+      expect(other.extraA).not.toBe(other.extraB);
+    }
+    const page = f.cases[0].content;
+    expect(f.solve(page.replace("$39$, $33$", "$78$, $66$"))).toBe(
+      "$(x,y)=(5,3)$, $(a,b)=(6,12)$",
+    );
+    expect(() => f.solve(page.replace("$33$", "$39$"))).toThrow();
+    expect(() => f.solve(page.replace("bx+ay", "bx-ay"))).toThrow();
+    // Both orderings now give two systems with one solution each.
+    expect(() => f.solve(page.replace("$39$, $33$", "$21$, $19$"))).toThrow();
+  });
+
+  it("원래 식과 잘못 읽은 식을 각각 복원하고 원래 해의 조건이나 오독 기록이 없으면 다른 계수가 가능하다", () => {
+    const f = get("intact-row");
+    const changes = new Set<string>();
+    for (const { content, parameters, answer } of f.cases) {
+      const [first, error, reported] = content.split(". ");
+      const [p, abs, m, n, d] = values(first),
+        q = first.includes(`${p}x-`) ? -abs : abs;
+      const type = first.includes("$x+y")
+          ? "합"
+          : first.includes("$x-y")
+            ? "차"
+            : "배",
+        wrong = error.includes("$x$") ? "x" : "y";
+      const [u, v] = values(reported);
+      expect(parameters).toEqual({ p, q, m, n, type, d, wrong, u, v });
+      const [x, y, a, b, k] = answer.match(/-?\d+/g)!.map(Number);
+      const r = wrong === "x" ? k : p,
+        s = wrong === "x" ? q : k;
+      expect(type === "합" ? x + y : type === "차" ? x - y : x / y).toBe(d);
+      expect(p * x + q * y).toBe(m);
+      expect(a * x + b * y).toBe(n);
+      expect(a * u + b * v).toBe(n);
+      expect(r * u + s * v).toBe(m);
+      expect(p * u + q * v).not.toBe(m);
+      expect(r * x + s * y).not.toBe(m);
+      expect(p * b).not.toBe(q * a);
+      expect(r * b).not.toBe(s * a);
+      expect(x * v).not.toBe(u * y);
+      changes.add(`${wrong}${Math.sign(k)}`);
+      // Keep ONLY one of the two known points on the second equation.
+      // A normal perpendicular to (X,Y) changes both coefficients without
+      // changing its value there. Pick one keeping both systems solvable.
+      for (const [X, Y, otherX, otherY] of [
+        [x, y, u, v],
+        [u, v, x, y],
+      ]) {
+        const alternatives = [1, 2, 3]
+          .map((t) => [a + t * Y, b - t * X])
+          .filter(([i, j]) => i * q !== j * p && i * s !== j * r);
+        expect(alternatives.length).toBeGreaterThan(0);
+        const [i, j] = alternatives[0];
+        expect(i * X + j * Y).toBe(n);
+        expect(i * otherX + j * otherY).not.toBe(n);
+      }
+    }
+    expect(changes.has("y-1")).toBe(true);
+    const page = f.cases[0].content;
+    expect(f.solve(page.replace("by=20", "by=40"))).toBe(
+      "$(x,y)=(4,2)$, $a=8$, $b=4$, 잘못 읽은 계수 $4$",
+    );
+    expect(() => f.solve(page.replace("(2,6)", "(4,2)"))).toThrow();
+    expect(() => f.solve(page.replace("(2,6)", "(6,3)"))).toThrow();
+  });
+});
+
+describe("두 가지 요금 문제의 경계와 반례", () => {
+  it("기본요금마다 허용되는 횟수의 양 끝을 역산한다. 등호 또는 이용 횟수 제한을 바꾸면 정답이 달라진다", () => {
+    const f = get("studio-fees");
+    const sizes = new Set<number>();
+    for (const { content, parameters, answer } of f.cases) {
+      const [, , table, range, rule] = content.split(". ");
+      const [a, r, s, c, t] = values(table),
+        [count] = values(rule);
+      const strictA = rule.includes("작고"),
+        strictC = rule.includes("작은");
+      const usage = range.includes("짝수")
+        ? "짝수"
+        : range.includes("홀수")
+          ? "홀수"
+          : "전체";
+      expect(parameters).toEqual({
+        a,
+        r,
+        s,
+        c,
+        t,
+        usage,
+        strictA,
+        strictC,
+        count,
+      });
+      function solveBounds(first: boolean, last: boolean, domain: string) {
+        const answers = [];
+        for (let k = 1; k <= c; k++) {
+          const left = (k - a) / (r - s),
+            right = (c - k) / (s - t);
+          const low = Math.max(
+            1,
+            first ? Math.floor(left) + 1 : Math.ceil(left),
+          );
+          const high = last ? Math.ceil(right) - 1 : Math.floor(right);
+          const xs = [];
+          for (let x = low; x <= high; x++)
+            if (domain === "전체" || x % 2 === Number(domain === "홀수"))
+              xs.push(x);
+          if (xs.length === count) answers.push([k, ...xs]);
+        }
+        return answers;
+      }
+      const actual = solveBounds(strictA, strictC, usage);
+      const [ks, visits] = answer.split(", ");
+      const xs = values(visits);
+      expect(actual).toEqual(values(ks).map((k) => [k, ...xs]));
+      expect(solveBounds(!strictA, strictC, usage)).not.toEqual(actual);
+      expect(solveBounds(strictA, !strictC, usage)).not.toEqual(actual);
+      expect(
+        solveBounds(strictA, strictC, usage === "전체" ? "짝수" : "전체"),
+      ).not.toEqual(actual);
+      sizes.add(actual.length);
+      for (const k of values(ks)) {
+        for (const x of xs) {
+          const na = k + s * x;
+          expect(strictA ? na < a + r * x : na <= a + r * x).toBe(true);
+          expect(strictC ? na < c + t * x : na <= c + t * x).toBe(true);
+        }
+        // Without the declining bound every sufficiently large use qualifies.
+        expect(k + s * (c + k)).toBeLessThan(a + r * (c + k));
+        // Without the rising bound there is at least one earlier use.
+        const step = usage === "전체" ? 1 : 2;
+        expect(xs[0] - step).toBeGreaterThan(0);
+        expect(k + s * (xs[0] - step)).toBeLessThan(c + t * (xs[0] - step));
+      }
+    }
+    expect(sizes).toEqual(new Set([1, 2, 3]));
+    const page = f.cases[0].content;
+    expect(f.solve(page.replace("작거나 같고", "작고"))).toBe(
+      "$k=18,19,20$, 각각 이용 횟수 $3,4$회",
+    );
+    expect(() => f.solve(page.replace("$2$가지", "$90$가지"))).toThrow();
+    expect(() => f.solve(page.replace("$(k,7)$", "$(k,3)$"))).toThrow();
+  });
+
+  it("모든 상자 배분과 차 대수를 대조하고 용량, 할인, 배분 제한이 각각 최적 배분을 바꿈을 확인한다", () => {
+    const f = get("freight");
+    let tied = 0;
+    for (const { content, answer, parameters } of f.cases) {
+      const [total, , , table, prices, rule] = content.split(". ");
+      const [n] = values(total),
+        [c, a, r, d, b, s] = values(table),
+        [gap] = values(rule);
+      const deal = prices.startsWith("모든")
+        ? "일반"
+        : prices.startsWith("가")
+          ? "가"
+          : "나";
+      const kind = gap
+        ? "차"
+        : rule.includes("짝수")
+          ? "짝수"
+          : rule.includes("적어야")
+            ? "적게"
+            : "많게";
+      const input = { n, c, d, a, r, b, s, deal, kind };
+      expect(parameters).toEqual(gap ? { ...input, gap } : input);
+      function optimum(omit = "") {
+        const charges = [];
+        for (let x = 0; x <= n; x++) {
+          const y = n - x;
+          const permit =
+            kind === "차"
+              ? Math.abs(x - y) <= gap
+              : kind === "짝수"
+                ? !(x % 2)
+                : kind === "적게"
+                  ? x < y
+                  : x > y;
+          if (!permit && omit !== "rule") continue;
+          // Empty trucks cannot improve the price. Consider all nonempty
+          // truck counts, including choices using more than the minimum.
+          let price = Infinity;
+          for (let i = 0; i <= x; i++)
+            for (let j = 0; j <= y; j++) {
+              if (
+                i * (omit === "A" ? n : c) < x ||
+                j * (omit === "B" ? n : d) < y
+              )
+                continue;
+              const full = i * a + j * b + x * r + y * s;
+              const saving =
+                omit === "discount"
+                  ? 0
+                  : deal === "가"
+                    ? (Math.max(0, i - 1) * a) / 2
+                    : deal === "나"
+                      ? (Math.max(0, j - 1) * b) / 2
+                      : 0;
+              price = Math.min(price, full - saving);
+            }
+          charges.push({ x, y, price });
+        }
+        const best = Math.min(...charges.map((z) => z.price));
+        const wins = charges.filter((z) => z.price === best);
+        return [1000 * best, ...wins.flatMap((z) => [z.x, z.y])];
+      }
+      const actual = optimum();
+      expect(actual).toEqual(values(answer));
+      if (actual.length > 3) tied++;
+      for (const change of [
+        "A",
+        "B",
+        "rule",
+        ...(deal !== "일반" ? ["discount"] : []),
+      ])
+        expect(optimum(change).slice(1)).not.toEqual(actual.slice(1));
+    }
+    expect(tied).toBeGreaterThan(1);
+    const page = f.cases[0].content;
+    expect(f.solve(page.replace("$41$개", "$43$개"))).toBe(
+      "최소 $223000$원, $(18,25)$",
+    );
+    expect(() => f.solve(page.replace("$(9,20,2)$", "$(0,20,2)$"))).toThrow();
   });
 });
