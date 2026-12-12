@@ -1,7 +1,11 @@
-import { mathJosa, n } from "@/lib/elementary/format";
+import { fracLatex, mathJosa, n, unitNum } from "@/lib/elementary/format";
 import type { MethodMark, ReasoningFamily } from "../types";
 
 export const division = "2-2-3 나머지가 있는 (몇십몇)÷(몇)";
+export const comparison = "1-6-4 분모가 같은 분수의 크기 비교";
+export const circle = "2-3-2 원의 성질";
+export const frac = (part: number, whole: number) => n(fracLatex(part, whole));
+export const cm = (value: number | string) => unitNum(value, "cm");
 
 export function range(first: number, last: number) {
   return Array.from({ length: last - first + 1 }, (_, i) => first + i);

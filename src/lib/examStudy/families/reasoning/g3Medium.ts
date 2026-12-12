@@ -1,5 +1,9 @@
 import type { ReasoningFamily } from "./types";
 import { booksFamily } from "./g3Medium/books";
+import { flowersFamily } from "./g3Medium/flowers";
+import { lengthsFamily } from "./g3Medium/lengths";
+import { overlapFamily } from "./g3Medium/overlap";
+import { reverseFamily } from "./g3Medium/reverse";
 import { rowsFamily } from "./g3Medium/rows";
 import { stickersFamily } from "./g3Medium/stickers";
 import { unfinishedFamily } from "./g3Medium/unfinished";
@@ -9,6 +13,10 @@ export const g3MediumFamilies: readonly ReasoningFamily[] = [
   unfinishedFamily,
   booksFamily,
   stickersFamily,
+  overlapFamily,
+  reverseFamily,
+  lengthsFamily,
+  flowersFamily,
 ];
 
 export const g3MediumAnchors: Readonly<Record<string, readonly string[]>> = {
@@ -16,4 +24,8 @@ export const g3MediumAnchors: Readonly<Record<string, readonly string[]>> = {
   [unfinishedFamily.id]: ["e3-2-2-3-c5", "e3-2-2-3-c3"],
   [booksFamily.id]: ["e3-2-2-3-c1", "e3-2-2-3-c2"],
   [stickersFamily.id]: ["e3-1-2-5-c1", "e3-1-2-5-c2"],
+  [overlapFamily.id]: ["e3-1-6-2-c1", "e3-1-6-2-c5"],
+  [reverseFamily.id]: ["e3-1-6-4-c2", "e3-1-6-4-c1"],
+  [lengthsFamily.id]: ["e3-1-6-4-c2", "e3-1-6-4-c3"],
+  [flowersFamily.id]: ["e3-2-4-3-c1", "e3-2-4-3-c3"],
 };

@@ -15,7 +15,8 @@ import {
 } from "@/lib/examStudy/families/reasoning/g3Medium";
 import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
 
-const [rows, unfinished, books, stickers] = g3MediumFamilies;
+const [rows, unfinished, books, stickers, overlap, reverse, lengths, flowers] =
+  g3MediumFamilies;
 const numbers = (text: string) =>
   [...text.matchAll(/\d+/g)].map((m) => Number(m[0]));
 const integers = (low: number, high: number) =>
@@ -28,6 +29,13 @@ const terms: Record<string, string> = {
   "e3-2-2-3-c5": "나머지가 너무 클 때",
   "e3-1-2-5-c1": "정사각형",
   "e3-1-2-5-c2": "직사각형과 정사각형의 관계",
+  "e3-1-6-2-c1": "분수",
+  "e3-1-6-2-c5": "분수가 기준으로 삼는 전체",
+  "e3-1-6-4-c1": "같은 분모의 뜻",
+  "e3-1-6-4-c2": "분모가 같은 분수 비교",
+  "e3-1-6-4-c3": "분수 크기와 전체 크기",
+  "e3-2-4-3-c1": "분수만큼과 묶음",
+  "e3-2-4-3-c3": "쓰고 남은 양의 분수",
 };
 it("uses real grade-three concept terms in the exact lesson of each strategy", () => {
   const { concepts } = JSON.parse(
@@ -39,6 +47,7 @@ it("uses real grade-three concept terms in the exact lesson of each strategy", (
   expect(Object.keys(g3MediumAnchors).sort()).toEqual(
     g3MediumFamilies.map((f) => f.id).sort(),
   );
+  expect(g3MediumFamilies.length).toBeGreaterThanOrEqual(8);
   expect(
     g3MediumFamilies.filter(
       (f) =>
@@ -84,7 +93,9 @@ function arithmetic(text: string) {
 function checkMath(math: string) {
   katex.renderToString(math, { throwOnError: true, strict: "error" });
   if (!/[=<>]/.test(math)) return;
-  const [first, ...parts] = math.split(/([=<>])/);
+  const [first, ...parts] = math
+    .replace(/\\,\\mathrm\{cm\}$/, "")
+    .split(/([=<>])/);
   let previous = arithmetic(first);
   for (let i = 0; i < parts.length; i += 2) {
     const next = arithmetic(parts[i + 1]);
@@ -359,6 +370,173 @@ it.each(stickers.cases)(
   },
 );
 
+const fraction = (n: number, d: number) => `$\\frac{${n}}{${d}}$`;
+
+it.each(overlap.cases)(
+  "counts all physical two-colour strips and requires the colour and each window %#",
+  (q) => {
+    const [shared, gaBlue, ga, naBlue, na] = numbers(q.content);
+    expect(q.parameters).toEqual({ gaBlue, ga, naBlue, na, shared });
+    const width = ga + na - shared;
+    const targets = new Set<number>();
+    const witnesses = [new Set<number>(), new Set<number>(), new Set<number>()];
+    const ones = (bits: number) => {
+      let n = 0;
+      while (bits) {
+        n++;
+        bits &= bits - 1;
+      }
+      return n;
+    };
+    // A set bit is a real blue square. Read the two ends independently.
+    for (let strip = 0; strip < 2 ** width; strip++) {
+      const left = ones(strip & (2 ** ga - 1)),
+        right = ones(strip >>> (width - na));
+      const middle = ones((strip >>> (ga - shared)) & (2 ** shared - 1));
+      const checks = [
+        left === gaBlue,
+        right === naBlue,
+        middle === 0 || middle === shared,
+      ];
+      if (checks.every(Boolean)) targets.add(ones(strip));
+      if (checks.filter(Boolean).length === 2)
+        witnesses[checks.indexOf(false)].add(ones(strip));
+    }
+    expect(
+      [...targets]
+        .sort((a, b) => a - b)
+        .map((n) => fraction(n, width))
+        .join(" 또는 "),
+    ).toBe(q.answer);
+    for (const extras of witnesses)
+      expect([...extras].some((x) => !targets.has(x))).toBe(true);
+    // One fewer shared cell is feasible too, but changes the whole.
+    const changed = q.content.replace(`$${shared}$칸만`, `$${shared - 1}$칸만`);
+    expect(overlap.solve(changed)).not.toBe(q.answer);
+  },
+);
+
+it.each(reverse.cases)(
+  "tries every possible move sequence including reversals and equality %#",
+  (q) => {
+    const [ga, whole, na, another] = numbers(q.content);
+    expect(whole).toBe(another);
+    expect(q.parameters).toEqual({ ga, na, whole });
+    const [moves] = numbers(q.answer);
+    const finishes: number[][] = [];
+    let reachedTie = false;
+    function play(a: number, b: number, t: number) {
+      expect(a + b).toBe(ga + na);
+      if (a === b) reachedTie = true;
+      if ((a - b) * (ga - na) < 0) {
+        finishes.push([t, a, whole, b, whole]);
+        return;
+      }
+      if (t === moves) return;
+      if (a > 0 && b < whole) play(a - 1, b + 1, t + 1);
+      if (b > 0 && a < whole) play(a + 1, b - 1, t + 1);
+    }
+    play(ga, na, 0);
+    expect(finishes).toEqual([numbers(q.answer)]);
+    expect(reachedTie).toBe(q.branch.includes("같아진"));
+    expect(moves).toBeGreaterThan(1);
+    expect(moves).toBeLessThan(Math.abs(ga - na) + 1);
+    // Keeping just one starting fraction admits at least two starting
+    // orders or move counts, even with the same whole.
+    for (const fixed of [ga, na]) {
+      const times = new Set(
+        integers(1, whole - 1)
+          .filter((x) => x !== fixed)
+          .map((v) => {
+            let high = Math.max(fixed, v),
+              low = Math.min(fixed, v),
+              turns = 0;
+            while (high >= low) {
+              high--;
+              low++;
+              turns++;
+            }
+            return turns;
+          }),
+      );
+      expect(times.size).toBeGreaterThan(1);
+    }
+    expect(() =>
+      reverse.solve(q.content.replace(`{${whole}}$`, `{${whole + 1}}$`)),
+    ).toThrow();
+  },
+);
+
+it.each(lengths.cases)(
+  "separates strict fraction order from actual centimetre lengths %#",
+  (q) => {
+    const [gaCell, naCell, ga, whole] = numbers(q.content);
+    const smaller = q.content.includes("작지만");
+    expect(q.parameters).toEqual({ gaCell, naCell, ga, whole, smaller });
+    const choices = integers(1, whole - 1);
+    const byFraction = (x: number) => (smaller ? x < ga : x > ga);
+    const byDistance = (x: number) =>
+      smaller ? x * naCell > ga * gaCell : x * naCell < ga * gaCell;
+    const actual = choices.filter((x) => byFraction(x) && byDistance(x));
+    expect(actual.length).toBeGreaterThanOrEqual(2);
+    expect(q.answer).toBe(actual.map((x) => fraction(x, whole)).join(", "));
+    expect(choices.some((x) => byFraction(x) && !byDistance(x))).toBe(true);
+    expect(choices.some((x) => !byFraction(x) && byDistance(x))).toBe(true);
+    expect(choices.some((x) => x * naCell === ga * gaCell)).toBe(
+      q.branch.includes("같은 길이"),
+    );
+    // If the cells really had the same length, the two required rankings
+    // would be incompatible. Test both changed measurements on the page.
+    const other = q.content.replace(`$${gaCell}\\,`, `$${naCell}\\,`);
+    const opposite = q.content.replace(`$${naCell}\\,`, `$${gaCell}\\,`);
+    expect(() => lengths.solve(other)).toThrow();
+    expect(() => lengths.solve(opposite)).toThrow();
+  },
+);
+
+it.each(flowers.cases)(
+  "rebuilds the three real piles and reverses the first fraction's meaning %#",
+  (q) => {
+    const [first, whole, second, groups, gap] = numbers(q.content);
+    const spent = q.content.includes("썼습니다");
+    expect(q.parameters).toEqual({ first, whole, second, groups, gap, spent });
+    const claimed = numbers(q.answer).join(",");
+    const matches = new Set<string>(),
+      different = new Set<string>();
+    const omitted = new Set<number>();
+    for (let total = whole; total <= 99; total += whole) {
+      for (let board = 1; board < total; board++) {
+        for (let leftover = 1; board + leftover < total; leftover++) {
+          const after = board + leftover;
+          if (after % groups) continue;
+          const door = total - after;
+          const answers = [total, board].join(",");
+          const firstGroup = (first * total) / whole;
+          const checks = [
+            (spent ? door : after) === firstGroup,
+            board * groups === second * after,
+            Math.abs(board - leftover) === gap,
+          ];
+          if (checks.every(Boolean)) matches.add(answers);
+          if (checks.filter(Boolean).length === 2 && answers !== claimed)
+            omitted.add(checks.indexOf(false));
+          if (checks[1] && checks[2] && (spent ? after : door) === firstGroup)
+            different.add(answers);
+        }
+      }
+    }
+    expect(matches).toEqual(new Set([claimed]));
+    expect(omitted.size).toBe(3);
+    expect(different.size).toBe(1);
+    expect(different.has(claimed)).toBe(false);
+    const opposite = q.content.replace(
+      spent ? "썼습니다" : "남겼습니다",
+      spent ? "남겼습니다" : "썼습니다",
+    );
+    expect(numbers(flowers.solve(opposite)).join(",")).toBe([...different][0]);
+  },
+);
+
 it("solves fresh valid texts that are not in any case list", () => {
   expect(rows.solve(rows.cases[0].content.replace("$5$줄", "$7$줄"))).toBe(
     "$43$장, $44$장, $45$장",
@@ -372,4 +550,16 @@ it("solves fresh valid texts that are not in any case list", () => {
   expect(
     stickers.solve(stickers.cases[0].content.replace("$19$장", "$20$장")),
   ).toBe("정사각형 카드 $7$장, 딱지가 한 장만 붙은 카드 $6$장");
+  expect(
+    overlap.solve(overlap.cases[0].content.replace("{1}{5}", "{2}{5}")),
+  ).toBe("$\\frac{4}{10}$ 또는 $\\frac{6}{10}$");
+  expect(
+    reverse.solve(reverse.cases[0].content.replace("{5}{7}", "{4}{7}")),
+  ).toBe("$2$번, 가 띠 $\\frac{2}{7}$, 나 띠 $\\frac{3}{7}$");
+  expect(
+    lengths.solve(lengths.cases[0].content.replace("{5}{7}", "{6}{7}")),
+  ).toBe("$\\frac{3}{7}$, $\\frac{4}{7}$, $\\frac{5}{7}$");
+  expect(
+    flowers.solve(flowers.cases[0].content.replace("$10$송이", "$20$송이")),
+  ).toBe("처음 $90$송이, 안내판에 붙인 꽃 $8$송이");
 });
