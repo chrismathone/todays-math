@@ -1,0 +1,126 @@
+import "server-only";
+
+import { Prisma } from "@prisma/client";
+import { invalidateBankReadCache } from "@/lib/bankReadCache";
+import { db } from "@/lib/db";
+import { ACTUAL_FORMAT_VERSION } from "@/lib/problem/actualFormat";
+import { DEFAULT_PROBLEM_POOL } from "@/lib/problemPool";
+import { APP_VISIBLE_PROBLEM_POOL } from "@/lib/problemVisibility";
+import type { PreparedReasoningItem } from "./adoptReasoning";
+
+export class ReasoningAdoptionConflict extends Error {}
+
+type Lesson = PreparedReasoningItem["unit"];
+type Match = { externalId: string; same: boolean; status: string };
+
+export async function storeReasoningAdoption(
+  teacherId: string,
+  selected: readonly PreparedReasoningItem[],
+) {
+  const result = await db.$transaction(
+    async (tx) => {
+      // Serialize overlapping selections in unit order. READ COMMITTED gives
+      // the next statement a fresh view after a concurrent adopter commits.
+      const units = await tx.$queryRaw<(Lesson & { id: string })[]>(Prisma.sql`
+        SELECT id, grade, chapter, section FROM public.unit
+        WHERE (grade, chapter, section) IN (
+          SELECT grade, chapter, section
+          FROM jsonb_to_recordset(${JSON.stringify(selected.map((q) => q.unit))}::jsonb)
+            AS wanted(grade text, chapter text, section text)
+        )
+        ORDER BY id FOR NO KEY UPDATE`);
+      const rows = selected.map(({ unit, ...item }) => {
+        const matches = units.filter(
+          (u) =>
+            u.grade === unit.grade &&
+            u.chapter === unit.chapter &&
+            u.section === unit.section,
+        );
+        if (matches.length !== 1)
+          throw new ReasoningAdoptionConflict(
+            "교재와 정확히 일치하는 단원을 하나로 확인할 수 없습니다.",
+          );
+        return { ...item, unitId: matches[0].id };
+      });
+      const candidates = Prisma.sql`jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) AS c(
+        "externalId" text, "familyKey" text, "unitId" uuid, difficulty text,
+        "problemType" text, "questionType" text, content text, answer text,
+        solution text, "figureSvg" text, "actualFormat" text, "actualFormatDigest" text)`;
+      // Also guard against a reused prompt under a different key. A hidden,
+      // rejected, locked or edited row can never be silently replaced.
+      const collision = Prisma.sql`(p.external_id = c."externalId"
+        OR (p.unit_id = c."unitId" AND p.content = c.content))`;
+
+      // Filter BEFORE INSERT: the D-105 code trigger takes a family sequence
+      // number even for ON CONFLICT DO NOTHING. Never update an existing row.
+      // exam-wiring: 기출아님 — 교사가 선택한 자체 제작 서술형만 검수 대기로 넣는다.
+      const inserted = await tx.$queryRaw<{ externalId: string }[]>(Prisma.sql`
+        INSERT INTO public.problem (
+          id, user_id, unit_id, external_id, family_key, source, difficulty,
+          problem_type, question_type, content, answer, solution, solution_source,
+          figure_svg, figure_source, actual_format, actual_format_version,
+          actual_format_digest, pool, review_status, direct_use_allowed, updated_at
+        )
+        SELECT gen_random_uuid(), ${teacherId}::uuid, c."unitId", c."externalId", c."familyKey",
+          'manual', c.difficulty::difficulty, c."problemType", c."questionType",
+          c.content, c.answer, c.solution, 'original', c."figureSvg",
+          CASE WHEN c."figureSvg" IS NOT NULL THEN 'engine' END,
+          c."actualFormat", ${ACTUAL_FORMAT_VERSION}, c."actualFormatDigest",
+          ${DEFAULT_PROBLEM_POOL}::problem_pool, 'pending', true, now() AT TIME ZONE 'UTC'
+        FROM ${candidates}
+        WHERE NOT EXISTS (SELECT 1 FROM public.problem p WHERE ${collision})
+        ORDER BY c."unitId", c."familyKey"
+        ON CONFLICT (external_id) DO NOTHING
+        RETURNING external_id AS "externalId"`);
+
+      // Check every selection against the persisted facts under a row lock.
+      // No private content or provenance leaves PostgreSQL. The existing
+      // review action changes only review_status, so a manual lock still wins.
+      const matches = await tx.$queryRaw<Match[]>(Prisma.sql`
+        SELECT c."externalId", p.review_status::text AS status,
+          (p.external_id = c."externalId" AND p.unit_id = c."unitId"
+           AND p.family_key = c."familyKey" AND p.difficulty::text = c.difficulty
+           AND p.direct_use_allowed AND p.source = 'manual' AND p.solution_source = 'original'
+           AND p.origin_problem_id IS NULL AND p.source_material_id IS NULL
+           AND p.source_file IS NULL AND p.exam_id IS NULL AND p.school IS NULL
+           AND p.subject IS NULL AND p.score IS NULL
+           AND p.question_number IS NULL AND p.question_group_key IS NULL
+           AND p.problem_type = c."problemType" AND p.question_type = c."questionType"
+           AND p.content = c.content AND p.answer = c.answer AND p.solution = c.solution
+           AND p.figure_svg IS NOT DISTINCT FROM c."figureSvg"
+           AND p.figure_source IS NOT DISTINCT FROM CASE WHEN c."figureSvg" IS NOT NULL THEN 'engine' END
+           AND cardinality(p.figure_urls) = 0 AND cardinality(p.figure_dims) = 0
+           AND cardinality(p.figure_source_mm) = 0 AND cardinality(p.choice_figure_index) = 0
+           AND (p.actual_format IS NULL OR (p.actual_format = c."actualFormat"
+             AND p.actual_format_digest = c."actualFormatDigest"))) AS same
+        FROM ${candidates} JOIN public.problem p ON ${collision}
+        WHERE p.pool = ${APP_VISIBLE_PROBLEM_POOL}::problem_pool
+        ORDER BY p.id FOR SHARE OF p`);
+
+      const created = new Set(inserted.map((row) => row.externalId));
+      const byId = new Map(matches.map((m) => [m.externalId, m]));
+      if (
+        inserted.length !== created.size ||
+        inserted.some(({ externalId }) => !byId.has(externalId)) ||
+        matches.length !== selected.length ||
+        byId.size !== selected.length ||
+        rows.some(({ externalId }) => {
+          const row = byId.get(externalId);
+          return (
+            !row?.same ||
+            (row.status !== "pending" &&
+              (created.has(externalId) || row.status !== "approved"))
+          );
+        })
+      )
+        throw new ReasoningAdoptionConflict(
+          "이미 보관한 문항의 내용이나 검수 상태가 달라졌습니다. 문제은행에서 확인해 주세요.",
+        );
+      return { created: created.size, existing: rows.length - created.size };
+    },
+    { isolationLevel: "ReadCommitted", timeout: 15_000 },
+  );
+  // Raw SQL does not pass through the Prisma model extension.
+  if (result.created) invalidateBankReadCache();
+  return result;
+}
