@@ -11,8 +11,18 @@ import {
   g6DepthFamilies,
 } from "@/lib/examStudy/families/reasoning/g6Depth";
 
-const [festival, packets, shelf, tiles, water, cutBlock, halfCircles, ribbon] =
-  g6DepthFamilies;
+const [
+  festival,
+  packets,
+  shelf,
+  tiles,
+  water,
+  cutBlock,
+  halfCircles,
+  ribbon,
+  awards,
+  library,
+] = g6DepthFamilies;
 const digits = (s: string) => (s.match(/\d+/g) ?? []).map(Number);
 const pairs = (s: string) =>
   Array.from(s.matchAll(/\((\d+), (\d+)\)/g), (m) => [+m[1], +m[2]]);
@@ -42,6 +52,10 @@ it("ties each grade-six lesson and term to the concept bank and the actual textb
     dialogue: { markdown: string; conceptIds?: string[] }[];
   }[];
   const ids = g6DepthFamilies.map((f) => f.id);
+  expect(ids.length).toBeGreaterThanOrEqual(10);
+  expect(
+    g6DepthFamilies.filter((f) => f.section === "2-4-5 비례배분").length,
+  ).toBeGreaterThanOrEqual(4);
   expect(Object.keys(g6DepthAnchors).sort()).toEqual(ids.sort());
   expect(new Set(ids).size).toBe(ids.length);
   for (const f of g6DepthFamilies) {
@@ -1067,5 +1081,278 @@ describe("fractional strips and seams", () => {
     expect(() => ribbon.solve(q.replace("이상", "초과"))).toThrow();
     expect(() => ribbon.solve(q.replace("자투리", "앞부분"))).toThrow();
     expect(() => ribbon.solve(q.replace("1}{12", "1}{0"))).toThrow();
+  });
+});
+function replaceGiven(content: string, index: number, value: number) {
+  let current = 0;
+  return content.replace(/\d+/g, (n) =>
+    current++ === index ? String(value) : n,
+  );
+}
+
+describe("awarding each day or all at once", () => {
+  it("pairs individual allotments, including both possible winners, and needs every given", () => {
+    let reversed = 0,
+      twoWays = 0;
+    const formats = new Set<string>();
+    for (const { content, parameters, answer, steps } of awards.cases) {
+      const source = content.includes("첫날 각각")
+        ? "raw"
+        : content.includes("두 반을 합쳐")
+          ? "days"
+          : "first";
+      const comparison = content.includes("방법에 따라")
+        ? "team"
+        : content.includes("더 작습니다")
+          ? "smaller"
+          : content.includes("더 큽니다")
+            ? "larger"
+            : "equal";
+      formats.add(`${source}-${comparison}`);
+      const digitsInPrint = digits(content);
+      const size = source === "raw" ? 4 : 6;
+      const record = digitsInPrint.slice(0, size);
+      const [total, change] = digitsInPrint.slice(size);
+      expect(parameters).toEqual({
+        source,
+        record,
+        total,
+        comparison,
+        ...(change ? { change } : {}),
+      });
+      function allocations(data: number[]) {
+        const [p, q, r, s, u, v] = data;
+        const [budget, change = 0] = data.slice(size);
+        // Match two physical batches of bookmarks, without using either the
+        // weighted share formula or the step size in the printed solution.
+        const x = source === "raw" ? 1 : u * (source === "days" ? r + s : r);
+        const y = source === "raw" ? 1 : v * (source === "days" ? p + q : p);
+        const pooledA = p * x + r * y,
+          pooledB = q * x + s * y;
+        const once = (budget * pooledA) / (pooledA + pooledB);
+        const matches: string[] = [];
+        if (!Number.isInteger(once)) return { once, matches };
+        const next = new Map<number, number>();
+        for (let a = 1; a < budget; a++) {
+          const b = (a * s) / r;
+          if (Number.isInteger(b)) next.set(a + b, a);
+        }
+        for (let a = 1; a < budget; a++) {
+          const b = (a * q) / p;
+          if (!Number.isInteger(b)) continue;
+          const first = a + b,
+            last = budget - first;
+          const secondA = next.get(last);
+          if (!secondA) continue;
+          const got = a + secondA;
+          const actual = Math.abs(got - (budget - got));
+          const before = Math.abs(once - (budget - once));
+          if (
+            comparison === "team"
+              ? Math.abs(got - once) !== change
+              : comparison === "larger"
+                ? actual !== before + change
+                : comparison === "smaller"
+                  ? actual + change !== before
+                  : actual !== before
+          )
+            continue;
+          if (!actual) return { once, matches: [] };
+          matches.push(
+            `($${first}$장, $${last}$장, ${got > budget - got ? "가" : "나"} 반)`,
+          );
+        }
+        return { once, matches };
+      }
+      const { once, matches } = allocations(digitsInPrint);
+      expect(matches.join(", ")).toBe(answer);
+      expect(
+        steps.some((s) => s.includes(`=${once}$장`) && s.includes("한꺼번에")),
+      ).toBe(true);
+      expect(steps.filter((s) => s.endsWith("기록에 맞는다."))).toHaveLength(
+        matches.length,
+      );
+      if (matches.length === 2) twoWays++;
+      if (
+        comparison === "equal" &&
+        answer.includes(once > total - once ? "나 반" : "가 반")
+      )
+        reversed++;
+      // An omitted number must admit a new split even if every other
+      // number (including the day weights and direction) is kept fixed.
+      for (const index of digitsInPrint.keys()) {
+        const witness = through(index === size ? 250 : 99).find((value) => {
+          if (value === digitsInPrint[index]) return false;
+          return allocations(digitsInPrint.with(index, value)).matches.some(
+            (m) => !matches.includes(m),
+          );
+        });
+        expect(witness, `${content} at ${index}`).toBeDefined();
+        const changed = replaceGiven(content, index, witness!);
+        expect(awards.solve(changed)).toBe(
+          allocations(digits(changed)).matches.join(", "),
+        );
+      }
+      if (comparison === "equal") {
+        const [p, q, r, s] = record;
+        const extra = through(total - 1).some((n) => {
+          const a = (n * p) / (p + q),
+            b = ((total - n) * r) / (r + s);
+          return (
+            Number.isInteger(a) &&
+            Number.isInteger(b) &&
+            a + b !== total / 2 &&
+            ![once, total - once].includes(a + b)
+          );
+        });
+        expect(extra).toBe(true);
+      }
+    }
+    expect(formats.size).toBe(12);
+    expect(twoWays).toBeGreaterThanOrEqual(4);
+    expect(reversed).toBeGreaterThan(0);
+  });
+  it("can reconstruct unlisted budgets and rejects inexact or ambiguous records", () => {
+    const q = awards.cases[0].content;
+    expect(awards.solve(q.replace("$120$", "$240$"))).toBe(
+      "($48$장, $192$장, 나 반)",
+    );
+    expect(() => awards.solve(q.replace("$120$", "$121$"))).toThrow();
+    expect(() => awards.solve(q.replace("두 반이", "나 반만"))).toThrow();
+    expect(() =>
+      awards.solve(q.replace("때와 같습니다", "때보다 $90$장 더 작습니다")),
+    ).toThrow();
+    expect(() =>
+      awards.solve(
+        awards.cases[2].content.replace("가 반만 보면", "나 반만 보면"),
+      ),
+    ).toThrow();
+  });
+});
+describe("a mobile library's indivisible books", () => {
+  it("tests all routes with and without indivisibility and varies every single printed value", () => {
+    const variations = new Set<string>(),
+      ties = new Set<string>();
+    for (const { content, answer, parameters, steps } of library.cases) {
+      const printed = digits(content);
+      const onArrival = content.includes("도착할 때 차에 있던");
+      const delivered = content.includes("세 마을에 나누어 준 책은 모두");
+      const goal = content.includes("늘리려고")
+        ? "min"
+        : content.includes("차를 최대한")
+          ? "range"
+          : "max";
+      const label =
+        goal === "range"
+          ? "가장 많은 몫과 가장 적은 몫의 차"
+          : goal === "min"
+            ? "가장 적은 몫"
+            : "가장 많은 몫";
+      variations.add(`${goal}-${onArrival}-${delivered}`);
+      expect(parameters).toEqual({
+        rates: [printed.slice(0, 2), printed.slice(2, 4), printed.slice(4, 6)],
+        onArrival,
+        delivered,
+        books: printed[6],
+        goal,
+      });
+      function simulate(numbers: number[]) {
+        const shares = [0, 2, 4].map((i) => ({
+          give: numbers[i],
+          total: numbers[i + 1] + (onArrival ? 0 : numbers[i]),
+        }));
+        if (shares.some((r) => r.give >= r.total)) return;
+        // Run a trial load for each order. Scale that actual record to the
+        // observed count, allowing fractional books for the counterexample.
+        const load = shares.reduce((n, r) => n * r.total, 1);
+        const routes = [
+          "가나다",
+          "가다나",
+          "나가다",
+          "나다가",
+          "다가나",
+          "다나가",
+        ].map((word) => {
+          const gifts: number[] = [];
+          let stock = load;
+          for (const village of word) {
+            const { give, total } = shares["가나다".indexOf(village)];
+            const gift = (stock * give) / total;
+            gifts.push(gift);
+            stock -= gift;
+          }
+          const reference = delivered ? load - stock : stock;
+          const actual = gifts.map((g) => (g * numbers[6]) / reference);
+          const low = Math.min(...actual),
+            high = Math.max(...actual);
+          const result =
+            goal === "min" ? -low : goal === "max" ? high : high - low;
+          return {
+            order: word.split("").join("→"),
+            start: (load * numbers[6]) / reference,
+            actual,
+            result,
+          };
+        });
+        const legal = routes.filter(
+          (r) => r.actual.every(Number.isInteger) && Number.isInteger(r.start),
+        );
+        if (!legal.length) return;
+        const best = Math.min(...legal.map((r) => r.result));
+        const winners = legal
+          .filter((r) => r.result === best)
+          .map((r) => r.order);
+        const text = `처음 $${legal[0].start}$권, ${label} $${Math.abs(best)}$권, ${winners.join(", ")}`;
+        return { text, winners, routes, legal, best };
+      }
+      const { text, winners, routes, legal, best } = simulate(printed)!;
+      expect(text).toBe(answer);
+      expect(legal.length).toBeGreaterThan(winners.length);
+      expect(new Set(routes.map((row) => row.start)).size).toBe(1);
+      expect(Math.min(...routes.map((row) => row.result))).toBeLessThan(best);
+      for (const row of routes) {
+        const step = steps.find((line) =>
+          line.startsWith(`${row.order} 순서에서는`),
+        )!;
+        expect(step.includes("나눌 수 없다")).toEqual(!legal.includes(row));
+        if (legal.includes(row)) {
+          for (const value of row.actual)
+            expect(step).toContain(`=${value}$권을 주고`);
+          expect(step).toContain(`${Math.abs(row.result)}$권이다.`);
+        }
+      }
+      if (winners.length > 1) ties.add(goal);
+      for (const i of printed.keys()) {
+        const witness = through(i === 6 ? 360 : 80).find((x) => {
+          if (x === printed[i]) return false;
+          const changed = simulate(printed.with(i, x));
+          return changed && changed.legal[0].start !== legal[0].start;
+        });
+        expect(witness, `${content} at ${i}`).toBeDefined();
+        const other = replaceGiven(content, i, witness!);
+        expect(library.solve(other)).toBe(simulate(digits(other))!.text);
+      }
+    }
+    expect(variations.size).toBe(12);
+    expect(ties.size).toBe(3);
+  });
+  it("recomputes optima when new orders become possible and rejects inconsistent objectives", () => {
+    const q = library.cases[0].content;
+    expect(library.solve(q.replace("$60$", "$45$"))).toBe(
+      "처음 $60$권, 가장 많은 몫과 가장 적은 몫의 차 $24$권, 나→가→다",
+    );
+    expect(library.solve(q.replace("$60$", "$90$"))).toBe(
+      "처음 $120$권, 가장 많은 몫과 가장 적은 몫의 차 $25$권, 다→나→가",
+    );
+    expect(library.solve(q.replace("$3:5$", "$6:10$"))).toBe(
+      library.cases[0].answer,
+    );
+    expect(() => library.solve(q.replace("$3:5$", "$5:5$"))).toThrow();
+    expect(() => library.solve(q.replace("$60$", "$61$"))).toThrow();
+    expect(() =>
+      library.solve(
+        q.replace("가장 많은 몫과 가장 적은 몫의 차를", "가장 적은 몫을"),
+      ),
+    ).toThrow();
   });
 });
