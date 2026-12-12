@@ -35,7 +35,7 @@ article,.empty{border:1px solid var(--line);border-radius:14px;background:#fff;m
 .heading{font-size:14px;line-height:1.6}
 .serial{border-radius:6px;font-size:15px;font-weight:750;background:#176459;color:white;padding:5px 8px;margin-right:9px}
 .heading small{font-weight:600;font-size:13px}
-.task{font-size:18px;line-height:2.02;margin:19px 0 20px;font-weight:450}
+.task{white-space:pre-line;font-size:18px;line-height:2.02;margin:19px 0 20px;font-weight:450}
 .katex{font-size:1.055em}
 figure{margin:0 auto 20px;width:min(100%,440px);break-inside:avoid}
 figure>svg{height:auto;max-width:100%;display:block;margin:0 auto;max-height:285px}
@@ -85,13 +85,14 @@ td.num,th.num{text-align:center;white-space:nowrap}
 "use strict";
 const {terms,rows}=/*data*/;
 const byId=id=>document.getElementById(id),grades=["초3","초4","초5","초6","중1","중2","중3"],levels=["전체","심화중","심화상"];
-const query=new URLSearchParams(location.search),indices=new Map();
+const query=new URLSearchParams(location.hash.slice(1)||location.search),indices=new Map();
 let grade=grades.includes(query.get("grade"))?query.get("grade"):"중3";
 let level=levels.includes(query.get("level"))?query.get("level"):"전체",concept="";
 let current=[];
 const esc=v=>String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 const tex=v=>katex.renderToString(v,{throwOnError:true,strict:"error",trust:false,output:"htmlAndMathml"});
 const render=t=>t.split("$").map((v,i)=>i%2?tex(v):esc(v)).join("");
+if(terms[query.get("concept")]?.grade===grade&&rows.some(f=>f.ids.includes(query.get("concept"))))concept=query.get("concept");
 const variant=f=>indices.get(f.id)??0;
 const atLevel=f=>level==="전체"||f.difficulty===level;
 function switches(id,options,selected,action){

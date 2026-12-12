@@ -137,3 +137,143 @@ it.each(flip.cases)(
     ).toBeGreaterThan(1);
   },
 );
+
+const [inside, tiles, frac, teams, rounded] = g5DepthFamilies.slice(4);
+it.each(inside.cases)(
+  "needs both triangles and the lattice; reflected positions are feasible %#",
+  (q) => {
+    const [w, h, , a, b] = q.content.match(/\d+/g)!.map(Number);
+    const witnesses: string[] = [];
+    const singleton = [0, 0];
+    for (let i = 1; i < w; i++)
+      for (let j = 1; j < h; j++) {
+        const areas = [
+          (i * h) / 2,
+          ((w - i) * h) / 2,
+          (j * w) / 2,
+          ((h - j) * w) / 2,
+        ];
+        if (areas.includes(a)) singleton[0]++;
+        if (areas.includes(b)) singleton[1]++;
+        if (areas.includes(a) && areas.includes(b)) witnesses.push(pair(i, j));
+      }
+    expect(witnesses.join(", ")).toBe(q.answer);
+    expect(witnesses.length).toBe(4);
+    expect(Math.min(...singleton)).toBeGreaterThan(4);
+    expect(a + b).not.toBe((w * h) / 2);
+    // The opposite assignment would work off the grid.
+    const distanceSets = [
+      [(2 * a) / h, (2 * b) / w],
+      [(2 * b) / h, (2 * a) / w],
+    ];
+    expect(
+      distanceSets.filter((ds) => ds.every(Number.isInteger)),
+    ).toHaveLength(1);
+  },
+);
+it.each(tiles.cases)(
+  "requires colour and maximality, including the four corner tiles %#",
+  (q) => {
+    const [w, h] = q.content.match(/\d+/g)!.map(Number);
+    const outcomes = steps(1, h)
+      .filter((s) => !(w % s) && !(h % s))
+      .map((s) => {
+        const blue = (2 * (w + h)) / s - 4;
+        const white = (w * h) / (s * s) - blue;
+        return { s, white, blue };
+      });
+    const good = outcomes.filter((x) => x.white > x.blue);
+    expect(good.length).toBeGreaterThan(1);
+    const best = good.at(-1)!;
+    expect(best.s).toBeLessThan(gcd(w, h));
+    expect(q.answer.match(/\d+/g)!.map(Number)).toEqual([
+      best.s,
+      best.white,
+      best.blue,
+    ]);
+  },
+);
+it.each(frac.cases)(
+  "neither endpoint nor the reduced form condition can be omitted %#",
+  (q) => {
+    const [a, b, c, d] = q.content.match(/\d+/g)!.map(Number);
+    function first(low = true, high = true, reduced = true) {
+      for (let n = 2; n <= 15; n++) {
+        const hits = steps(1, n - 1).filter(
+          (i) =>
+            (!low || a * n < i * b) &&
+            (!high || i * d < c * n) &&
+            (!reduced || gcd(i, n) === 1),
+        );
+        if (hits.length >= 2) return [n, ...hits];
+      }
+      throw Error("빈 범위");
+    }
+    const [n, ...hits] = first();
+    expect(first(false)[0]).toBeLessThan(n);
+    expect(first(true, false)[0]).toBeLessThan(n);
+    expect(first(true, true, false)[0]).toBeLessThan(n);
+    expect(q.answer.match(/\d+/g)!.map(Number)).toEqual([
+      n,
+      ...hits.flatMap((i) => [i, n]),
+    ]);
+  },
+);
+it.each(teams.cases)(
+  "checks real witnesses, opposite orders and bounds after a swap %#",
+  (q) => {
+    const [, , n, a, m, b, gap] = q.content.match(/\d+/g)!.map(Number);
+    const witnesses = q.steps.filter((s) => s.startsWith("실제로 처음"));
+    const hits: number[] = [];
+    for (const line of witnesses) {
+      const [left, right] = line.split("점, 나 모둠은 ");
+      const x = left.match(/\d+/g)!.map(Number);
+      const y = right.split("점으로 정하면")[0].match(/\d+/g)!.map(Number);
+      const sum = (v: number[]) => v.reduce((a, b) => a + b, 0);
+      expect(x.length).toBe(n);
+      expect(y.length).toBe(m);
+      expect([...x, ...y].every((v) => v >= 1 && v <= 100)).toBe(true);
+      expect(sum(x)).toBe(n * a);
+      expect(sum(y)).toBe(m * b);
+      hits.push(y[0] - x[0]);
+      [x[0], y[0]] = [y[0], x[0]];
+      expect(Math.abs(sum(x) / n - sum(y) / m)).toBe(gap);
+    }
+    expect(hits).toEqual(q.answer.match(/\d+/g)!.map(Number));
+    expect(hits.length === 1).toBe(
+      q.steps.some((s) => s.includes("불가능하다")),
+    );
+    expect(a + gap).toBeLessThan(b);
+    expect(gap).toBeGreaterThan(0);
+  },
+);
+it.each(rounded.cases)(
+  "all three roundings and both group sizes change the set of answers %#",
+  (q) => {
+    const [r, b, a, c, t] = q.content.match(/\d+/g)!.map(Number);
+    const round = (x: number) => 10 * Math.floor((x + 5) / 10);
+    const hits: string[] = [],
+      ablate = new Set<number>();
+    for (let x = 1; x <= t + 5; x++)
+      for (let y = 1; y <= t + 5; y++) {
+        const tests = [
+          x % r === 0,
+          y % b === 0,
+          round(x) === a,
+          round(y) === c,
+          round(x + y) === t,
+        ];
+        if (tests.every(Boolean)) {
+          hits.push(pair(x, y));
+          expect((x % 10) + (y % 10)).toBeGreaterThanOrEqual(
+            t > a + c ? 5 : 10,
+          );
+          expect((x % 10) + (y % 10)).toBeLessThanOrEqual(t > a + c ? 8 : 14);
+        }
+        if (tests.filter(Boolean).length === 4)
+          ablate.add(tests.indexOf(false));
+      }
+    expect(ablate.size).toBe(5);
+    expect(hits.join(", ")).toBe(q.answer);
+  },
+);
