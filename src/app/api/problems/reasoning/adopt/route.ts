@@ -7,10 +7,9 @@ import { authorizeAccount } from "@/lib/accountAccess";
 import { accountRouteAllowed } from "@/lib/accountRouteAccess";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
 import {
-  isReasoningRecipe,
-  prepareReasoningAdoption,
+  loadReasoningChecks,
   type PreparedReasoningItem,
-} from "@/lib/examStudy/adoptReasoning";
+} from "@/lib/examStudy/adoptReasoningCore";
 import {
   ReasoningAdoptionConflict,
   storeReasoningAdoption,
@@ -64,12 +63,16 @@ async function handlePost(request: Request) {
     maxStringLength: 512,
   }).catch(() => null);
   const parsed = reasoningAdoptionRequestSchema.safeParse(body);
-  if (!parsed.success || !isReasoningRecipe(parsed.data.recipe))
-    return error(
+  const invalid = () =>
+    error(
       400,
       "VALIDATION_ERROR",
       "학년과 선택한 서술형 문항을 확인해 주세요.",
     );
+  if (!parsed.success) return invalid();
+  const { isReasoningRecipe, prepareReasoningAdoption } =
+    await loadReasoningChecks();
+  if (!isReasoningRecipe(parsed.data.recipe)) return invalid();
 
   let selected: PreparedReasoningItem[];
   try {

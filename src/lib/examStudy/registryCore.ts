@@ -11,7 +11,6 @@ import {
 import { familyCoverage } from "./evidence";
 import { ADVANCED_STUDY_FAMILIES } from "./families/advanced";
 import { MIDDLE_STUDY_FAMILIES } from "./families/middle";
-import { REASONING_STUDY_FAMILIES } from "./families/reasoning";
 import { sha256, stableStringify } from "./identity";
 import { EXAM_STUDY_PROFILES } from "./profiles";
 import { STUDY_REQUIREMENTS } from "./requirements";
@@ -99,10 +98,11 @@ let registry: readonly ExamStudyFamily[] | undefined;
  * and production. Initialize the default set once, only after validation. */
 export function defaultStudyFamilies(
   legacyStudyFamilies: typeof import("./adapters").legacyStudyFamilies,
+  reasoning: readonly ExamStudyFamily[],
 ): readonly ExamStudyFamily[] {
   if (!registry) {
     const combined = [
-      ...REASONING_STUDY_FAMILIES,
+      ...reasoning,
       ...MIDDLE_STUDY_FAMILIES,
       ...ADVANCED_STUDY_FAMILIES,
       ...legacyStudyFamilies(),

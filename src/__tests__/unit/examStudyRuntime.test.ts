@@ -1,8 +1,4 @@
 import { expect, it } from "vitest";
-import {
-  examStudyFamilies,
-  getExamStudyCatalog,
-} from "@/lib/examStudy/registry";
 import { loadStudyFamilies, loadStudyCatalog } from "@/lib/examStudy/runtime";
 import { generateExamStudy } from "@/lib/examStudy/generate";
 
@@ -11,6 +7,10 @@ it("비동기 서버와 저작 도구가 같은 순서, 목록, 재생용 버전
     loadStudyFamilies(),
     loadStudyFamilies(),
   ]);
+  // Import the synchronous CLI only after the two cold production requests.
+  // Static imports here would pre-populate the shared cache and bypass splitting.
+  const { examStudyFamilies, getExamStudyCatalog } =
+    await import("@/lib/examStudy/registry");
   expect(first).toBe(second);
   expect(first).toBe(examStudyFamilies());
   const catalog = await loadStudyCatalog("초4");

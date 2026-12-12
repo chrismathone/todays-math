@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { ACTUAL_FORMAT_VERSION } from "@/lib/problem/actualFormat";
 import { DEFAULT_PROBLEM_POOL } from "@/lib/problemPool";
 import { APP_VISIBLE_PROBLEM_POOL } from "@/lib/problemVisibility";
-import type { PreparedReasoningItem } from "./adoptReasoning";
+import type { PreparedReasoningItem } from "./adoptReasoningCore";
 
 export class ReasoningAdoptionConflict extends Error {}
 
