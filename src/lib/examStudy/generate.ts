@@ -15,6 +15,7 @@ import {
 import { circledValueRaw } from "@/lib/math/circledNumber";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 import { loadStudyFamilies } from "./runtime";
+import { checkStudyGrid } from "./studyGrid";
 import { familyCoverage, verifyDraft } from "./evidence";
 import {
   contentDigest,
@@ -521,8 +522,17 @@ export async function generateExamStudy(
         try {
           const result = await options.prepare(candidate.draft);
           if (result.ok && isSvg(result.figureSvg)) {
-            prepared.set(candidate.key, result.figureSvg);
-            ready = true;
+            if (
+              candidate.family.practiceGroup === "reasoning" &&
+              checkStudyGrid(candidate.draft.figureSpec, result.figureSvg) ===
+                false
+            ) {
+              reason =
+                "그림의 모눈과 점 또는 직선의 위치가 조건과 맞지 않습니다.";
+            } else {
+              prepared.set(candidate.key, result.figureSvg);
+              ready = true;
+            }
           } else
             reason = result.ok
               ? "그림이 필요한 문항의 SVG가 비어 있거나 유효하지 않습니다."

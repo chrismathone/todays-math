@@ -11,6 +11,7 @@ import {
 import { conceptsOfStrategy } from "@/lib/examStudy/families/reasoning/concepts";
 import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
 import { verifyDraft } from "@/lib/examStudy/evidence";
+import { checkStudyGrid } from "@/lib/examStudy/studyGrid";
 import { stableStringify, contentDigest } from "@/lib/examStudy/identity";
 
 type Term = { id: string; term: string; section: string };
@@ -137,7 +138,11 @@ async function build() {
         const result = await renderFigureSpec(item.figureSpec, {
           strict: true,
         });
-        if (!result.ok || result.droppedDimensions?.length)
+        if (
+          !result.ok ||
+          result.droppedDimensions?.length ||
+          checkStudyGrid(item.figureSpec, result.svg) === false
+        )
           throw Error(`${id} ${index} 그림 오류`);
         svg = result.svg;
       }

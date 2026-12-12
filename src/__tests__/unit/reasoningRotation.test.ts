@@ -1,16 +1,30 @@
 import { describe, it, expect } from "vitest";
-import { EXAM_STUDY_LIMITS } from "@/contracts/examStudy.contract";
+import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
+import {
+  EXAM_STUDY_LIMITS,
+  type ExamStudyDraft,
+} from "@/contracts/examStudy.contract";
 import { generateExamStudy } from "@/lib/examStudy/generate";
 import { REASONING_STUDY_FAMILIES as families } from "@/lib/examStudy/families/reasoning";
 import { verifyDraft } from "@/lib/examStudy/evidence";
 
 const grades = [...new Set(families.map((f) => f.course))];
-// Real strict rendering is exercised in reasoningFigures. Here we measure
-// the entire finite cycle, including family/level selection and replay.
-const prepare = async () => ({
-  ok: true as const,
-  figureSvg: '<svg viewBox="0 0 10 10"></svg>',
-});
+// Replays reuse identical printed diagrams. Never bypass verification of
+// the grid ink, even when measuring only the rotation of strategies.
+const rendered = new Map<string, string>();
+async function prepare({ figureSpec }: ExamStudyDraft) {
+  if (!figureSpec) throw Error("그림 조건이 없습니다.");
+  const key = JSON.stringify(figureSpec);
+  let svg = rendered.get(key);
+  if (!svg) {
+    const result = await renderFigureSpec(figureSpec, { strict: true });
+    if (!result.ok || result.droppedDimensions?.length)
+      throw Error("렌더링 실패");
+    svg = result.svg;
+    rendered.set(key, svg);
+  }
+  return { ok: true as const, figureSvg: svg };
+}
 
 describe("심화 서술형 · 유형별 순환과 명시적 선택", () => {
   for (const course of grades) {

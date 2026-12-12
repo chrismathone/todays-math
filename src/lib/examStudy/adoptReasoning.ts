@@ -1,5 +1,5 @@
 import "server-only";
-import { isDotGrid, matchesDotGrid } from "./pointGrid";
+import { checkStudyGrid } from "./studyGrid";
 
 import type {
   ExamStudyFamily,
@@ -82,11 +82,10 @@ function checkFigure(item: ExamStudyItem, family: ExamStudyFamily) {
     !/<\/svg>\s*$/.test(svg)
   )
     throw new Error("그림을 온전히 보관할 수 없습니다.");
-  if (isDotGrid(spec)) {
-    if (!matchesDotGrid(spec, svg))
-      throw Error("그림의 모눈 또는 점의 위치를 확인하세요.");
-    return;
-  }
+  const grid = checkStudyGrid(spec, svg);
+  if (grid === false)
+    throw Error("그림의 모눈과 점 또는 직선의 위치를 확인하세요.");
+  if (grid === true) return;
   // Typeset labels alone can contain many SVG paths. They cannot stand in
   // for the segments or circles in a reasoning diagram.
   const geometry = stripLabels(svg);
