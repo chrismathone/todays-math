@@ -6,7 +6,7 @@ import {
   line,
   mark,
   point,
-  question,
+  questions,
   roman,
   segment,
 } from "./shared";
@@ -25,8 +25,18 @@ const [ab, cd, ac, ap, bp, pc, pd, am, pm, ph, mh] = [
   "PH",
   "MH",
 ].map(segment);
-const prompt = question(
-  `원에 내접하는 사각형 $${roman("ABCD")}$의 두 대각선이 ${P}에서 수직으로 만난다. $${cd}$의 중점을 ${M}이라 한다. $${ab}=#$이고 $${ap}$와 $${bp}$ 중 긴 것과 짧은 것의 길이의 비는 $#:#$이다. $${am}$의 제곱이 $${pm}$의 제곱보다 $#$만큼 클 때, $${cd}$의 길이로 가능한 값을 모두 구하고 그 이유를 설명하시오.`,
+const measures = {
+  ab: `$${ab}=#$`,
+  sumSquared: `$${ap}+${bp}$의 제곱은 $#$`,
+  area: `삼각형 $${roman("APB")}$의 넓이는 $#$`,
+  squareGap: `$${ap}$와 $${bp}$의 길이를 각각 제곱한 두 수의 차는 $#$`,
+};
+const prompt = questions(
+  ["ab", "sumSquared", "area", "squareGap"],
+  ["long", "sum"],
+  ["CD", "PM"],
+  (measure, first, goal) =>
+    `원에 내접하는 사각형 $${roman("ABCD")}$의 두 대각선이 ${P}에서 수직으로 만난다. $${cd}$의 중점을 ${M}이라 한다. ${measures[measure]}이고 ${first === "long" ? `$${ap}$와 $${bp}$ 중 긴 것과 짧은 것` : `$${ap}+${bp}$와 두 선분 중 짧은 것`}의 비는 $#:#$이다. $${am}$의 제곱이 $${pm}$의 제곱보다 $#$만큼 클 때, $${segment(goal)}$의 길이로 가능한 값을 모두 구하고 그 이유를 설명하시오.`,
 );
 
 // Neither the assignment of the ratio nor the missing chord is stored.
@@ -41,7 +51,7 @@ const givens = [
   [13, 3, 2, 136],
   [17, 4, 1, 157],
   [17, 4, 1, 301],
-  [25, 4, 3, 345],
+  [25, 4, 3, 357],
   [25, 4, 3, 465],
   [26, 3, 2, 364],
   [26, 3, 2, 540],
@@ -49,7 +59,8 @@ const givens = [
   [25, 2, 1, 560],
 ] as const;
 
-function make([s, p, q, k]: (typeof givens)[number]): ReasoningCase {
+function make([s, p, q, k]: (typeof givens)[number], i: number): ReasoningCase {
+  const { a: measure, b: ratioKey, goal, print } = prompt.at(i);
   const sum = p * p + q * q,
     u = (s * s) / sum,
     product = p * q * u;
@@ -57,6 +68,23 @@ function make([s, p, q, k]: (typeof givens)[number]): ReasoningCase {
     big = p * p * u;
   if (!Number.isInteger(u) || p <= q || k <= small)
     throw new Error("대각선의 길이 조건 오류");
+  const observed = {
+    ab: s,
+    sumSquared: (p + q) ** 2 * u,
+    area: product / 2,
+    squareGap: big - small,
+  }[measure];
+  const ratioTerm = ratioKey === "long" ? p : p + q;
+  const convert =
+    ratioKey === "sum"
+      ? `합에서 짧은 쪽을 빼면 두 길이의 비는 $(${ratioTerm}-${q}):${q}=${p}:${q}$이다. `
+      : "";
+  const start = {
+    ab: `피타고라스 정리로 $(${p}^2+${q}^2)u^2=${s}^2$이므로 $${sum}u^2=${s * s}$이다.`,
+    sumSquared: `합의 제곱에서 $(${p}+${q})^2u^2=${observed}$, 곧 $${(p + q) ** 2}u^2=${observed}$이다.`,
+    area: `넓이의 두 배가 두 변의 곱이므로 $${p * q}u^2=2\\times ${observed}=${product}$이다.`,
+    squareGap: `두 제곱의 차는 $(${p * p}-${q * q})u^2=${observed}$이므로 $${p * p - q * q}u^2=${observed}$이다.`,
+  }[measure];
   const cases = [big, small].map((square) => {
     const excess = k - square;
     return {
@@ -67,28 +95,47 @@ function make([s, p, q, k]: (typeof givens)[number]): ReasoningCase {
     };
   });
   const valid = cases.filter((t) => t.excess > 0);
-  const answer = valid.map((t) => `$${t.length}$`).join(", ");
+  const answer = valid
+    .map(
+      (t) =>
+        `$${goal === "CD" ? t.length : fraction(s * t.excess, 2 * product)}$`,
+    )
+    .join(", ");
   return {
-    parameters: { ab: s, long: p, short: q, excess: k },
+    parameters: {
+      [measure]: observed,
+      [ratioKey]: ratioTerm,
+      short: q,
+      excess: k,
+    },
     branch: valid.length === 2 ? "비의 두 순서가 모두 가능" : "긴 쪽 제외",
-    content: prompt.print(s, p, q, k),
+    content: print(observed, ratioTerm, q, k),
     answer,
     steps: [
-      `제곱의 차에서 공통인 길이를 없애기 위해 ${M}에서 직선 $${line("AC")}$에 내린 수선의 발을 ${H}라 한다. $${mh}$는 $${pd}$와 평행하고 ${M}은 $${cd}$의 중점이다. 따라서 삼각형 $${roman("CHM")}$과 $${roman("CPD")}$는 닮음비가 $1:2$이므로 ${H}는 $${pc}$의 중점이다.`,
+      `두 제곱에서 같은 높이를 없애려고 ${M}에서 직선 $${line("AC")}$에 내린 수선의 발을 ${H}라 한다. $${mh}\\parallel ${pd}$이고 ${M}은 $${cd}$의 중점이다. 두 삼각형 $${roman("CHM")}$과 $${roman("CPD")}$의 닮음비가 $1:2$여서 ${H}는 $${pc}$의 중점이다.`,
       `${A}, ${P}, ${H}, ${C}가 이 순서이므로 $${segment("AH")}=${ap}+${ph}$이다. 두 직각삼각형에서 $${am}^2=(${ap}+${ph})^2+${mh}^2$이고 $${pm}^2=${ph}^2+${mh}^2$이다.`,
-      `두 식을 빼면 $${ap}^2+2${ap}\\times ${ph}=${k}$이다. $2${ph}=${pc}$이므로 $${ap}\\times ${pc}=${k}-${ap}^2$이다. 교점이 두 대각선 내부에 있으므로 이 값은 양수여야 한다.`,
-      `긴 쪽과 짧은 쪽을 $${p}u$, $${q === 1 ? "" : q}u$라 둔다. 삼각형 $${roman("APB")}$에서 $(${p}^2+${q}^2)u^2=${s}^2$이다. $${sum}u^2=${s * s}$이므로 $u^2=${u}$이다. 두 길이의 제곱은 $${p * p}\\times ${u}=${big}$, $${q * q}\\times ${u}=${small}$이고 곱은 $${p}\\times ${q}\\times ${u}=${product}$이다.`,
-      `미지의 변 $${cd}$와 $${ab}$를 연결하려고 두 직각삼각형을 비교한다. 같은 호를 보는 원주각이므로 $${angle("PAB")}=${angle("PDC")}$이다. 두 각이 각각 같아 $\\triangle${roman("PAB")}\\sim\\triangle${roman("PDC")}$이다.`,
-      `$t=\\frac{${cd}}{${ab}}$로 놓으면 대응변에서 $${pc}=t${bp}$, $${pd}=t${ap}$이다. 따라서 $${ap}\\times ${pc}=${product}t$이고 $${cd}=${s}t$이다.`,
+      `두 식을 빼면 $${ap}^2+2${ap}\\times ${ph}=${k}$이다. $2${ph}=${pc}$이므로 $${ap}\\times ${pc}=${k}-${ap}^2$이다. ${P}가 내부에 있어 곱은 양수이다.`,
+      `${convert}두 길이를 $${p}u$, $${q === 1 ? "" : q}u$라 둔다. ${start} 따라서 $u^2=${u}$이다. 두 길이의 제곱은 $${p * p}\\times ${u}=${big}$, $${q * q}\\times ${u}=${small}$이고 곱은 $${p}\\times ${q}\\times ${u}=${product}$이다.`,
+      ...(measure === "ab"
+        ? []
+        : [
+            `직각삼각형에서 $${ab}^2=${big}+${small}=${s * s}$이므로 $${ab}=${s}$이다.`,
+          ]),
+      `같은 호의 원주각 $${angle("PAB")}=${angle("PDC")}$와 직각에서 $\\triangle${roman("PAB")}\\sim\\triangle${roman("PDC")}$이다.`,
+      `$t=\\frac{${cd}}{${ab}}$로 놓으면 대응변에서 $${pc}=t${bp}$, $${pd}=t${ap}$이다. 따라서 $${ap}\\times ${pc}=${product}t$이고 $${cd}=${s}t$이다.${goal === "PM" ? ` 빗변의 중점은 외심이므로 $${pm}=${cd}\\div 2$이다.` : ""}`,
       ...cases.map(({ square, excess, ratio, length }) => {
         const start = `$${ap}^2=${square}$이면 $${product}t=${k}-${square}=${excess}$이다.`;
         if (excess <= 0)
           return `${start} ${excess === 0 ? `${P}와 ${C}가 겹치므로 제외한다.` : "두 양수의 곱이 음수가 될 수 없어 제외한다."}`;
-        return `${start} 따라서 $t=${ratio}>0$이고 $${cd}=${s}\\times ${ratio}=${length}$이다.`;
+        const lengthStep =
+          goal === "CD"
+            ? `$${cd}=${s}\\times ${ratio}=${length}$`
+            : `$${pm}=${s}\\times ${ratio}\\div 2=${fraction(s * excess, 2 * product)}$`;
+        return `${start} $t=${ratio}>0$이므로 ${lengthStep}이다.`;
       }),
-      `거꾸로 직각을 낀 두 변의 비가 $${p}:${q}$인 직각삼각형을 빗변이 $${s}$가 되도록 확대하거나 축소한다. 허용된 순서로 두 변을 $${ap}$와 $${bp}$에 배정한다. ${A}에서 ${P}를 지나 $${pc}=t${bp}$가 되도록 ${C}를, ${B}에서 ${P}를 지나 $${pd}=t${ap}$가 되도록 ${D}를 잡는다.`,
-      `두 변의 비가 같고 끼인각이 직각이므로 앞의 닮음이 성립한다. 따라서 $${angle("BAC")}=${angle("BDC")}$이다. 두 대각선이 내부에서 만나 ${A}와 ${D}는 직선 $${line("BC")}$의 같은 쪽에 있다. 원주각의 성질의 역으로 네 점이 한 원 위에 있다.`,
-      `$${cd}$의 중점을 잡으면 처음에 계산한 제곱의 차는 ${valid.map(({ square, ratio, excess }) => `$${square}+${product}\\times ${ratio}=${square}+${excess}=${k}$`).join(", ")}로 모두 맞는다. 따라서 구하는 길이는 ${answer}이다.`,
+      `거꾸로 구한 두 길이를 허용된 순서로 놓아 직각삼각형 $${roman("APB")}$를 만든다. ${A}에서 ${P}를 지나 $${pc}=t${bp}$가 되도록 ${C}를, ${B}에서 ${P}를 지나 $${pd}=t${ap}$가 되도록 ${D}를 잡는다.`,
+      `두 변의 비와 끼인각으로 앞의 닮음이 성립해 $${angle("BAC")}=${angle("BDC")}$이다. 두 대각선이 내부에서 만나 ${A}와 ${D}는 직선 $${line("BC")}$의 같은 쪽에 있다. 원주각의 성질의 역으로 네 점이 한 원 위에 있다.`,
+      `중점 ${M}에서 제곱의 차는 ${valid.map(({ square, ratio, excess }) => `$${square}+${product}\\times ${ratio}=${square}+${excess}=${k}$`).join(", ")}로 맞는다. 답은 ${answer}이다.`,
     ],
     methods: [
       mark(
@@ -99,8 +146,8 @@ function make([s, p, q, k]: (typeof givens)[number]): ReasoningCase {
       ),
       mark(
         `길이의 제곱 $${big}$, $${small}$과 곱 $${product}$를 구한다.`,
-        `$${sum}u^2=${s * s}$를 얻는다.`,
-        `두 제곱의 비 $${p * p}:${q * q}$로 $${s * s}$을 나누어 곱을 찾는다.`,
+        `$u^2=${u}$를 얻는다.`,
+        `두 길이의 제곱의 비를 $${p * p}:${q * q}$로 놓고 주어진 조건을 대입한다.`,
         `제곱의 비도 $${p}:${q}$라고 한다.`,
       ),
       mark(
@@ -134,23 +181,41 @@ export const oppositeMidpoint = cyclic({
     "중점에서 얻은 제곱의 차를 한 대각선 위의 곱으로 바꾸고 어느 비가 가능한지 판정한 뒤 네 꼭짓점의 외접원을 확인해야 한다.",
   cases: givens.map(make),
   solve(content, figure) {
-    const [base, p, q, area] = prompt.read(content, figure);
+    const {
+      a,
+      b,
+      goal,
+      values: [measure, r, q, area],
+    } = prompt.read(content, figure);
+    const p = b === "long" ? r : r - q;
     if (p <= q) throw new Error("긴 쪽과 짧은 쪽의 비가 올바르지 않습니다.");
     // Independent construction: MP meets AB at a right angle at K.
     // PM=MD, so BPK=MPD=PDM=BAP and BPK+PBK=90°. Now 2PM=CD,
     // hence AM²−PM² = AK² + (PK+PM)² − PM² = AK² + PK² + PK·CD.
     // The altitude divides AB in the squared ratio of the legs.
-    // Scale all lengths by p²+q², keeping the projection AK integral.
-    const scale = p * p + q * q,
-      height = base * p * q;
+    // Recover the squared unit of the ratio as num / den. In these
+    // units AK² = leg^4 / scale and PK² = (pq)² / scale. Isolate
+    // the chord using the two projections rather than extending PC.
+    const scale = p * p + q * q;
+    const [num, den] = {
+      ab: [measure ** 2, scale],
+      sumSquared: [measure, (p + q) ** 2],
+      area: [measure * 2, p * q],
+      squareGap: [measure, p * p - q * q],
+    }[a];
+    const base = Math.sqrt((num * scale) / den);
     const values: string[] = [];
     for (const leg of [p, q]) {
-      const projection = base * leg * leg;
-      // A positive result implies both squares are below 999·(2·999²)²,
-      // hence every term of the accepted subtraction is an exact integer.
-      const difference = area * scale ** 2 - projection ** 2 - height ** 2;
-      if (difference > 0)
-        values.push(`$${fraction(difference, height * scale)}$`);
+      const projectionSquared = num * leg ** 4;
+      const heightSquared = num * (p * q) ** 2;
+      const diff = area * scale * den - projectionSquared - heightSquared;
+      if (diff <= 0) continue;
+      const top = diff / scale,
+        bottom = num * p * q * (goal === "CD" ? 1 : 2);
+      const distance = Number.isInteger(base)
+        ? fraction(top * base, bottom)
+        : `${fraction(top, bottom)}\\sqrt{${fraction(num * scale, den)}}`;
+      values.push(`$${distance}$`);
     }
     if (!values.length) throw new Error("교점이 대각선 안에 없습니다.");
     return values.join(", ");

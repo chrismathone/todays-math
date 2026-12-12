@@ -33,6 +33,14 @@ const sortedAngles = (values: number[]) =>
     .sort((a, b) => a - b)
     .map(degree)
     .join(", ");
+function readings(c: ReasoningCase) {
+  const fields = Object.entries(c.parameters);
+  expect(fields.map(([, v]) => v)).toEqual(
+    numbers(c.content.replace("\\sqrt{3}", "")),
+  );
+  return fields as [string, number][];
+}
+const angleName = (s: string) => "\\angle\\mathrm{" + s + "}";
 function gcd(a: number, b: number): number {
   return b ? gcd(b, a % b) : a;
 }
@@ -42,14 +50,31 @@ function shape(values: number[]) {
 }
 function replace(s: string, ns: number[]) {
   let i = 0;
-  const result = s.replace(/\d+/g, () => String(ns[i++]));
+  const result = s.replace(/(?<!\\sqrt\{)\d+/g, () => String(ns[i++]));
   if (i !== ns.length) throw new Error("수치 개수 불일치");
   return result;
 }
-function witness(f: ReasoningFamily, c: ReasoningCase, i: number, limit = 180) {
+// Same givens, another target. The resulting body must be absent from
+// the entire stored corpus: a case lookup would fail this check.
+function alternate(f: ReasoningFamily, c: ReasoningCase) {
+  const peer = f.cases[f.cases.indexOf(c) ^ 1];
+  expect(Object.keys(peer.parameters)).toEqual(Object.keys(c.parameters));
+  const content = replace(
+    peer.content,
+    readings(c).map(([, x]) => x),
+  );
+  expect(f.cases.some((x) => x.content === content)).toBe(false);
+  return { content, answer: f.solve(content) };
+}
+function rationalValue(s: string) {
+  const [n, d = 1] = numbers(s);
+  return n / d;
+}
+
+function witness(f: ReasoningFamily, c: ReasoningCase, i: number, limit = 360) {
   // A discarded prompt does not count. A witness must give a valid different
   // answer with every other number and the entire incidence pattern fixed.
-  const ns = numbers(c.content);
+  const ns = numbers(c.content.replace("\\sqrt{3}", ""));
   for (let v = 1; v <= limit; v++) {
     if (v === ns[i]) continue;
     const changed = ns.slice();
@@ -72,7 +97,10 @@ it("교재와 대본의 같은 차시에 실제로 쓰인 개념만 연결하고
   ];
   const lesson = scripts.find((t) => t.conceptIds.includes("m3-06-04-c1"))!;
   const idx = (s: string) =>
-    s.replace(/\d+(?:\.\d+)?/g, "#").replace(/\s+/g, "");
+    s
+      .replace(/\d+(?:\.\d+)?/g, "#")
+      .replace(/\$(은|는|을|를|이|가|과|와)(?![가-힣])/g, "$")
+      .replace(/\s+/g, "");
   const previous = [
     ...m3DepthFamilies,
     ...m3MediumFamilies,
@@ -118,6 +146,7 @@ it("교재와 대본의 같은 차시에 실제로 쓰인 개념만 연결하고
       ).toBe(true);
     }
     const templates = new Set(f.cases.map((c) => idx(c.content)));
+    expect(templates.size, f.id).toBe(f.cases.length);
     for (const s of templates) {
       expect(known.has(s), s).toBe(false);
       known.add(s);
@@ -301,8 +330,25 @@ describe("도형의 위치와 조건별 반례", () => {
     const f = family("equal-diagonals");
     const shapes = new Set<string>();
     for (const c of f.cases) {
-      const [ab, cd, ad] = numbers(c.content);
-      expect(c.parameters).toEqual({ ab, cd, ad });
+      const [[u, first], [v, second], [edge, ad]] = readings(c);
+      const ab =
+        u === "ab"
+          ? first
+          : u === "sum"
+            ? (first + second) / 2
+            : first + second;
+      const cd =
+        u === "cd"
+          ? first
+          : v === "cd"
+            ? second
+            : v === "sum"
+              ? second - first
+              : first - ab;
+      expect(c.content).toContain("\\overline{\\mathrm{" + edge + "}}=" + ad);
+      const near = c.content.includes(
+        "\\overleftrightarrow{\\mathrm{AB}}$까지의",
+      );
       shapes.add(shape([ab, cd, ad]));
       const a = ab / 2,
         b = cd / 2,
@@ -310,8 +356,15 @@ describe("도형의 위치와 조건별 반례", () => {
         h = Math.sqrt(height2);
       const [num, den = 1] = numbers(c.answer);
       const sign = c.answer.startsWith("같은") ? 1 : -1;
-      const distance = num / den;
+      const distance = near ? num / den : Math.abs(h - num / den);
+      expect(near ? distance : h - sign * distance).toBeCloseTo(num / den, 9);
       expect(sign * distance).toBeLessThan(h);
+      const again = alternate(f, c);
+      expect(again.answer.split(",")[0]).toBe(c.answer.split(",")[0]);
+      expect(rationalValue(again.answer)).toBeCloseTo(
+        near ? h - sign * distance : distance,
+        9,
+      );
       expect(a * a + distance ** 2).toBeCloseTo(
         b * b + (h - sign * distance) ** 2,
         9,
@@ -321,12 +374,14 @@ describe("도형의 위치와 조건별 반례", () => {
         sign > 0 ? "두 변 사이의 중심" : "긴 변 너머의 중심",
       );
       // Drop AC=BD. On a circle of radius AB+AD+CD place successive
-      // minor chords CD, DA and AB. Each arc is less than 60° (compare
+      // minor chords CD, DA, AB (or AB, BC, CD). Each arc is below 60° (compare
       // with an equilateral triangle), so there is room for BC as well.
       // The distance to AB in this arrangement is genuinely different.
       const radius = ab + ad + cd;
       expect(Math.max(ab, ad, cd)).toBeLessThan(radius);
-      expect((radius ** 2 - a ** 2) * den ** 2).not.toBe(num ** 2);
+      expect((radius ** 2 - (near ? a : b) ** 2) * den ** 2).not.toBe(num ** 2);
+      // Change one printed measurement, including one of a paired sum and gap.
+      for (const i of [0, 1, 2]) witness(f, c, i);
       // Vary each side in turn. An integral height is not necessary in
       // the actual construction, so compare squared distances exactly.
       for (let i = 0; i < 3; i++) {
@@ -342,7 +397,8 @@ describe("도형의 위치와 조건별 반례", () => {
             l > 0 &&
             k > 0 &&
             signed !== 0 &&
-            signed ** 2 * den ** 2 !== 4 * k * num * num
+            (near ? signed : 2 * k - signed) ** 2 * den ** 2 !==
+              4 * k * num * num
           );
         });
         expect(differs, c.content).toBe(true);
@@ -366,8 +422,16 @@ describe("도형의 위치와 조건별 반례", () => {
   it("두 반각을 따로 움직여도 중심의 쪽과 작은 중심각은 같다", () => {
     const f = family("bisector-sides");
     for (const c of f.cases) {
-      const [aeb, dfc] = numbers(c.content);
-      expect(c.parameters).toEqual({ aeb, dfc });
+      const [[left, x], [right, y]] = readings(c);
+      const aeb = left === "AEB" ? x : 180 - x,
+        dfc = right === "DFC" ? y : 180 - y;
+      const readGoal = (text: string) =>
+        (["BOD", "OBD", "BAD", "BCD"] as const).find((s) =>
+          text.includes(angleName(s) + "$의 크기"),
+        )!;
+      const asked = readGoal(c.content);
+      const paired = alternate(f, c);
+      const check = new Set<string>();
       const results = new Set<string>();
       for (let b = 1; b < 180; b++) {
         const d = 180 - b;
@@ -377,11 +441,18 @@ describe("도형의 위치와 조건별 반례", () => {
         const throughC = 2 * (abc[0] + adc[0]),
           throughA = 2 * (abc[2] + adc[2]);
         expect(throughA + throughC).toBe(360);
-        results.add(
-          `$\\mathrm{${throughC < throughA ? "A" : "C"}}$와 같은 쪽, ${degree(Math.min(throughA, throughC))}`,
-        );
+        const result = {
+          BOD: Math.min(throughA, throughC),
+          OBD: Math.abs(throughA - throughC) / 4,
+          BAD: throughC / 2,
+          BCD: throughA / 2,
+        };
+        const place = `$\\mathrm{${throughC < throughA ? "A" : "C"}}$와 같은 쪽`;
+        results.add(`${place}, ${degree(result[asked])}`);
+        check.add(`${place}, ${degree(result[readGoal(paired.content)])}`);
       }
       expect([...results]).toEqual([c.answer]);
+      expect([...check]).toEqual([paired.answer]);
       for (const i of [0, 1]) witness(f, c, i);
       // On opposite semicircles ABC and ADC, keep just one bisector.
       // Rotate one vertex's ray within its right angle, keeping the
@@ -414,8 +485,17 @@ describe("도형의 위치와 조건별 반례", () => {
   it("연장선 양쪽의 회전과 이등변삼각형의 존재를 각각 확인한다", () => {
     const f = family("return-angle");
     for (const c of f.cases) {
-      const [bcd, pcd] = numbers(c.content);
-      expect(c.parameters).toEqual({ bcd, pcd });
+      const [[left, v], [right, w]] = readings(c);
+      const bcd =
+        left === "BCD"
+          ? v
+          : left === "BAD"
+            ? 180 - v
+            : left === "arcBAD"
+              ? v / 2
+              : 180 - v / 2;
+      const pcd = right === "PCD" ? w : 180 - w;
+      const askD = c.content.includes(angleName("ADC") + "$의 크기");
       const possible: number[] = [];
       for (let x = 1; x < 180; x++) {
         const sector = x + bcd;
@@ -429,11 +509,36 @@ describe("도형의 위치와 조건별 반례", () => {
         ).toBe(true);
         possible.push(t);
       }
-      expect(sortedAngles(possible)).toBe(c.answer);
+      expect(
+        sortedAngles(askD ? [...possible] : possible.map((t) => 180 - t)),
+      ).toBe(c.answer);
+      expect(alternate(f, c).answer).toBe(
+        sortedAngles(askD ? possible.map((t) => 180 - t) : [...possible]),
+      );
       expect(c.branch).toBe(
         possible.length === 2 ? "두 방향 모두 성립" : "긴 쪽 제외",
       );
       for (const i of [0, 1]) witness(f, c, i);
+      // Drop only the common circle. With the observed corner or the
+      // equivalent three-point arc unchanged, choose non-supplementary
+      // opposite corners. Splitting at diagonal AC into two triangles is
+      // possible precisely when BAC has a nonempty open interval.
+      const holdsC = left === "BCD" || left === "arcBCD";
+      const base = possible[0] - (holdsC ? 0 : 0.25);
+      const abc = 180 - base,
+        bad = 180 - bcd + (holdsC ? 0.25 : 0);
+      const changedC = holdsC ? bcd : bcd - 0.5,
+        changedD = 360 - abc - bad - changedC;
+      expect(Math.max(0, 180 - abc - changedC)).toBeLessThan(
+        Math.min(bad, 180 - abc),
+      );
+      expect(holdsC ? changedC : 180 - bad).toBe(bcd);
+      expect(base).toBeGreaterThan(0);
+      expect(base).toBeLessThan(90);
+      // Reflect B in the foot from C, giving CP=CB on the extension.
+      expect(180 - 2 * base + changedC).toBe(pcd);
+      expect(possible).not.toContain(changedD);
+      expect(c.content).toContain(angleName(askD ? "ADC" : "CDY") + "$의 크기");
       // Remove the equal-side condition. The two base angles may split
       // the same remaining angle unequally while P stays beyond B.
       const extra = possible[0] / 2;
@@ -450,8 +555,18 @@ describe("도형의 위치와 조건별 반례", () => {
     const f = family("diameter-extension");
     const shapes = new Set<string>();
     for (const c of f.cases) {
-      const [de, ce, gap] = numbers(c.content);
-      expect(c.parameters).toEqual({ de, ce, gap });
+      const [[u, a], [v, b], [, gap]] = readings(c);
+      const other =
+        v === "sum"
+          ? b - a
+          : v === "cdSquare"
+            ? Math.sqrt(b - a * a)
+            : v === "difference"
+              ? a + (u === "de" ? b : -b)
+              : b;
+      const de = u === "sum" ? (a - b) / 2 : u === "de" ? a : other;
+      const ce = u === "sum" ? a - de : u === "ce" ? a : other;
+      const square = c.content.includes("길이의 제곱으로 가능한");
       shapes.add(shape([de, ce, gap]));
       const valid: number[] = [];
       // Run the construction backwards using the height of B above D.
@@ -466,7 +581,12 @@ describe("도형의 위치와 조건별 반례", () => {
         valid.push(Math.round(Math.sqrt(ac2)));
         expect(valid.at(-1)! ** 2).toBeCloseTo(ac2, 8);
       }
-      expect(c.answer).toBe(valid.map((n) => `$${n}$`).join(", "));
+      expect(c.answer).toBe(
+        valid.map((n) => `$${square ? n * n - ce * ce : n}$`).join(", "),
+      );
+      expect(alternate(f, c).answer).toBe(
+        valid.map((n) => `$${square ? n : n * n - ce * ce}$`).join(", "),
+      );
       // Drop only the diameter. Take AC longer than the largest answer
       // and BC. It gives AE>DE. On the circumcircle of ADC take a chord
       // of length BC from C towards A on the arc avoiding D. BC<AC
@@ -476,7 +596,7 @@ describe("도형의 위치와 조건별 반례", () => {
       expect(ac ** 2 - ce ** 2).toBeGreaterThan(de ** 2);
       expect(bc).toBeLessThan(ac);
       expect(valid).not.toContain(ac);
-      for (const i of [0, 1, 2]) witness(f, c, i);
+      for (const i of [0, 1, 2]) witness(f, c, i, 999);
     }
     expect(shapes.size).toBe(f.cases.length);
     const s = f.cases[0].content;
@@ -490,8 +610,10 @@ describe("내심과 외접원 복원의 독립 검산", () => {
     const f = family("incenter-gap");
     const boundaries = new Set<string>();
     for (const c of f.cases) {
-      const [aid, gap] = numbers(c.content);
-      expect(c.parameters).toEqual({ aid, gap });
+      const [[outer, x], [key, y]] = readings(c);
+      const aid = outer.endsWith("D") ? x : 180 - x,
+        gap = key === "gap" ? y : 180 - 2 * y;
+      const askD = c.content.includes(angleName("ADC") + "$의 크기");
       // The half-arc measures in order are C,A,B/2,B/2. The angle
       // conditions imply A + B and |A−C| are integral, so A,B,C are.
       const hits: number[] = [];
@@ -504,7 +626,12 @@ describe("내심과 외접원 복원의 독립 검산", () => {
           expect(arcs.reduce((s, x) => s + x)).toBe(360);
           hits.push((arcs[0] + arcs[1]) / 2);
         }
-      expect(c.answer).toBe(sortedAngles(hits));
+      expect(c.answer).toBe(
+        sortedAngles(askD ? [...hits] : hits.map((d) => 180 - d)),
+      );
+      expect(alternate(f, c).answer).toBe(
+        sortedAngles(askD ? hits.map((d) => 180 - d) : [...hits]),
+      );
       // If I may be any interior point, increase BAC and ACB by 1°
       // each. The gap is unchanged, BD still bisects ABC and the ray
       // with BAI = AID−ABI intersects it inside the new triangle.
@@ -545,8 +672,21 @@ describe("내심과 외접원 복원의 독립 검산", () => {
     const f = family("opposite-midpoint");
     const normalized = new Set<string>();
     for (const c of f.cases) {
-      const [ab, long, short, excess] = numbers(c.content);
-      expect(c.parameters).toEqual({ ab, long, short, excess });
+      const [[name, value], [ratio, r], [, short], [, excess]] = readings(c);
+      const long = ratio === "long" ? r : r - short;
+      const scale = long * long + short * short;
+      const ab =
+        name === "ab"
+          ? value
+          : Math.sqrt(
+              scale *
+                (name === "area"
+                  ? (2 * value) / (long * short)
+                  : name === "sumSquared"
+                    ? value / (long + short) ** 2
+                    : value / (long * long - short * short)),
+            );
+      const chord = c.content.includes("\\overline{\\mathrm{CD}}$의 길이로");
       normalized.add(`${shape([long, short])}/${shape([ab * ab, excess])}`);
       const unit = ab / Math.hypot(long, short);
       const reconstructed: Array<[number, number]> = [];
@@ -566,7 +706,7 @@ describe("내심과 외접원 복원의 독립 검산", () => {
         const am2 = (ap + pc / 2) ** 2 + (pd / 2) ** 2;
         expect(am2 - pm2).toBeCloseTo(excess, 9);
         expect(pc / bp).toBeCloseTo(pd / ap, 9);
-        reconstructed.push([Math.hypot(pc, pd), ap]);
+        reconstructed.push([chord ? Math.hypot(pc, pd) : Math.sqrt(pm2), ap]);
         // Without concyclicity PD is free: moving D changes CD while
         // adding precisely the same amount to both squared lengths.
         const other = (pd + 2) / 2;
@@ -581,12 +721,16 @@ describe("내심과 외접원 복원의 독립 검산", () => {
         return n / d;
       });
       expect(printed).toHaveLength(reconstructed.length);
-      for (const [i, [cd]] of reconstructed.entries())
+      const compared = alternate(f, c).answer.split(", ").map(rationalValue);
+      expect(compared).toHaveLength(reconstructed.length);
+      for (const [i, [cd]] of reconstructed.entries()) {
         expect(printed[i]).toBeCloseTo(cd, 9);
+        expect(compared[i]).toBeCloseTo(chord ? cd / 2 : 2 * cd, 9);
+      }
       for (const i of [0, 1, 3]) witness(f, c, i, 999);
       // With p:q=2:1 there is no other positive integer q below p.
       // Scale both terms before varying the shorter one alone.
-      const scaled = replace(c.content, [ab, 2 * long, 2 * short, excess]);
+      const scaled = replace(c.content, [value, 2 * r, 2 * short, excess]);
       expect(f.solve(scaled)).toBe(c.answer);
       witness(f, { ...c, content: scaled }, 2);
     }
@@ -601,8 +745,11 @@ describe("내심과 외접원 복원의 독립 검산", () => {
     const f = family("equal-radii");
     const rejected = new Set<string>();
     for (const c of f.cases) {
-      const [bac, bca] = numbers(c.content);
-      expect(c.parameters).toEqual({ bac, bca });
+      const [[first, u], [second, v]] = readings(c);
+      const alpha = first.startsWith("arc") ? (360 - u) / 2 : u;
+      const bca = second === "BCA" ? v : (360 - v) / 2;
+      const bac = first.endsWith("BAC") ? alpha : 180 - bca - alpha;
+      const whole = c.content.includes(angleName("BCD") + "$의 크기");
       const b = 180 - bac - bca;
       function possibilities(equalChord: boolean) {
         const result = new Map<number, boolean>();
@@ -628,9 +775,17 @@ describe("내심과 외접원 복원의 독립 검산", () => {
       const printed = [...answers]
         .sort(([a], [b]) => a - b)
         .map(
-          ([v, cyclic]) => `${degree(v)}(${cyclic ? "내접" : "내접하지 않음"})`,
+          ([v, cyclic]) =>
+            `${degree(whole ? v : v - bca)}(${cyclic ? "내접" : "내접하지 않음"})`,
         );
       expect(c.answer).toBe(printed.join(", "));
+      expect(alternate(f, c).answer).toBe(
+        printed
+          .map((s) =>
+            s.replace(/\d+/, (v) => String(Number(v) + (whole ? -bca : bca))),
+          )
+          .join(", "),
+      );
       expect(possibilities(false).size).toBeGreaterThan(answers.size);
       // Drop equality of radii: setting ACD = BAC+1 and CD = AB on
       // the opposite side of AC gives a triangle by SAS. A and C remain
@@ -651,10 +806,18 @@ describe("원 위에서 위치가 나뉘는 세 전략의 수치 검산", () => 
     const f = family("equilateral-arcs");
     const shapes = new Set<string>();
     for (const c of f.cases) {
-      const [side, sum] = numbers(c.content);
-      expect(c.parameters).toEqual({ side, sum });
+      const [[first, m], [second, n]] = readings(c);
+      const side =
+        first === "side"
+          ? m
+          : first === "perimeter"
+            ? m / 3
+            : 2 * Math.sqrt(first === "areaFactor" ? m : m / 3);
+      const sum = second === "sum" ? n : n - side;
+      const square = c.content.includes("길이의 제곱으로");
       shapes.add(shape([side, sum]));
-      const answers: string[] = [];
+      const answers: string[] = [],
+        oppositeTask: string[] = [];
       for (const same of [true, false]) {
         // From the perpendicular to PB, AB² = PA² + PB² ∓ PA·PB.
         const product = (sum * sum - side * side) / (same ? 3 : 1);
@@ -676,9 +839,15 @@ describe("원 위에서 위치가 나뉘는 세 전략의 수치 검산", () => 
           for (let n = 2; n * n <= gap2; n++)
             expect(gap2 % (n * n)).not.toBe(0);
         }
-        answers.push(`$${value}$(${same ? "같은 쪽" : "반대쪽"})`);
+        oppositeTask.push(
+          `$${square ? value : Math.round(pc ** 2)}$(${same ? "같은 쪽" : "반대쪽"})`,
+        );
+        answers.push(
+          `$${square ? Math.round(pc ** 2) : value}$(${same ? "같은 쪽" : "반대쪽"})`,
+        );
       }
       expect(c.answer).toBe(answers.join(", "));
+      expect(alternate(f, c).answer).toBe(oppositeTask.join(", "));
       // Without the circumcircle put an isosceles triangle on the other
       // side of AB. It is convex, has the same sum, and a new PC there.
       const other = (Math.sqrt(3) * side + Math.sqrt(sum ** 2 - side ** 2)) / 2;
@@ -707,17 +876,30 @@ describe("원 위에서 위치가 나뉘는 세 전략의 수치 검산", () => 
     const totals = new Set<number>(),
       boundaries = new Set<string>();
     for (const c of f.cases) {
-      const [bac, abc] = numbers(c.content);
-      expect(c.parameters).toEqual({ bac, abc });
+      const [[first, p], [second, q]] = readings(c);
+      const left = first.startsWith("X") || first.startsWith("Y") ? 180 - p : p;
+      const right = second.startsWith("Y") ? 180 - q : q;
+      const bac =
+        first === "ABC" || first === "YBC" ? 180 - left - right : left;
+      const abc = second === "ACB" ? 180 - bac - right : right;
+      const atB = c.content.includes(angleName("ABD") + "$의 크기");
       const end = bac + abc,
         t = 180 - end;
       const valid = new Set<number>(),
         noCe = new Set<number>(),
         noDe = new Set<number>();
+      let movableD = false;
       for (let e = 1; e < end; e++) {
         if (e === bac) continue;
         const ce = inscribed(bac, 0, e);
         const match = Math.min(ce, 180 - ce) === t;
+        // Without the observed angle at D the entire perpendicular
+        // bisector of CE is available near its inner arc midpoint.
+        // If the requested vertex is off this line the angle varies.
+        const vertex = atB ? 0 : end;
+        const chord = (v: number) =>
+          Math.min(Math.abs(v - vertex), 180 - Math.abs(v - vertex));
+        if (match && chord(bac) !== chord(e)) movableD = true;
         for (let d = 0; d <= end; d += 0.5) {
           if (d === bac || d === e) continue;
           const isosceles = inscribed(bac, e, d) === inscribed(d, bac, e);
@@ -725,14 +907,18 @@ describe("원 위에서 위치가 나뉘는 세 전략의 수치 검산", () => 
             if (match && isosceles) boundaries.add(d === 0 ? "B" : "A");
             continue;
           }
-          const result = inscribed(end, 0, d);
+          const result = atB ? inscribed(end, 0, d) : inscribed(0, end, d);
           if (isosceles) noCe.add(result);
           if (match) noDe.add(result);
           if (match && isosceles) valid.add(result);
         }
       }
       expect(c.answer).toBe(sortedAngles([...valid]));
+      expect(alternate(f, c).answer).toBe(
+        sortedAngles([...valid].map((x) => end - x)),
+      );
       totals.add(valid.size);
+      expect(movableD).toBe(true);
       for (const relaxed of [noCe, noDe])
         expect([...relaxed].some((x) => !valid.has(x))).toBe(true);
       for (const i of [0, 1]) witness(f, c, i);
@@ -754,8 +940,20 @@ describe("원 위에서 위치가 나뉘는 세 전략의 수치 검산", () => 
     const shapes = new Set<string>();
     const limits = new Set<string>();
     for (const c of f.cases) {
-      const [ap, pb, short, long] = numbers(c.content);
-      expect(c.parameters).toEqual({ ap, pb, short, long });
+      const [[u, x], [v, y], [w, z], [t, r]] = readings(c);
+      const base = u === "ab" ? x : v === "ab" ? y : x + y;
+      const ap =
+        u === "ap"
+          ? x
+          : v === "pb"
+            ? base - y
+            : v === "apMinusPb"
+              ? (base + y) / 2
+              : (base - y) / 2;
+      const pb = base - ap;
+      const top = w === "cd" ? z : z + r;
+      const long = t === "long" ? r : t === "short" ? top - r : (top + r) / 2;
+      const short = top - long;
       shapes.add(shape([Math.min(ap, pb), Math.max(ap, pb), short, long]));
       const s = ap + pb,
         n = short + long,
@@ -794,6 +992,14 @@ describe("원 위에서 위치가 나뉘는 세 전략의 수치 검산", () => 
         .sort((u, v) => u.a * v.b - u.b * v.a)
         .map(({ a, b }) => `$${a}:${b}$`);
       expect(c.answer).toBe(expected.join(", "));
+      // Re-express the same two splits using the whole top edge
+      // instead of the longer part, or vice versa.
+      const equivalent =
+        c === f.cases[0]
+          ? replace(f.cases[1].content, [ap, pb, n, short])
+          : replace(f.cases[0].content, [ap, pb, short, long]);
+      expect(f.cases.some((row) => row.content === equivalent)).toBe(false);
+      expect(f.solve(equivalent)).toBe(c.answer);
       for (const i of [0, 1, 2, 3]) witness(f, c, i);
       // Keep just one circle at a time. On perpendicular rays let
       // RQ:RP=26:25 and impose that ratio only on the corresponding

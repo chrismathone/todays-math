@@ -7,7 +7,7 @@ import {
   line,
   mark,
   point,
-  question,
+  questions,
   roman,
   segment,
 } from "./shared";
@@ -30,8 +30,25 @@ const [ab, cd, ad, bc, ap, pb, dq, qc, ra, rb, rc, rd, rp, rq] = [
   "RP",
   "RQ",
 ].map(segment);
-const prompt = question(
-  `볼록사각형 $${roman("ABCD")}$의 두 변 $${ab}$와 $${cd}$ 내부에 각각 ${P}, ${Q}가 있다. 사각형 $${roman("APQD")}$와 $${roman("PBCQ")}$에는 각각 외접원이 있다. $${ap}=#$, $${pb}=#$이고 $${dq}$와 $${qc}$ 중 짧은 쪽은 $#$, 긴 쪽은 $#$이다. $${ad}:${bc}$로 가능한 것을 모두 가장 간단한 자연수의 비로 나타내고 그 이유를 설명하시오.`,
+const givenAB = {
+  split: `$${ap}=#$, $${pb}=#$`,
+  fromA: `$${ap}=#$, $${ab}=#$`,
+  fromB: `$${ab}=#$, $${pb}=#$`,
+  longerA: `$${ab}=#$, $${ap}-${pb}=#$`,
+  longerB: `$${ab}=#$, $${pb}-${ap}=#$`,
+};
+const givenCD = {
+  both: `$${dq}$와 $${qc}$ 중 짧은 쪽은 $#$, 긴 쪽은 $#$`,
+  shorter: `$${cd}=#$이며 $${dq}$와 $${qc}$ 중 짧은 쪽은 $#$`,
+  longer: `$${cd}=#$이며 $${dq}$와 $${qc}$ 중 긴 쪽은 $#$`,
+  gap: `$${cd}=#$이며 $${dq}$와 $${qc}$의 길이의 차는 $#$`,
+};
+const prompt = questions(
+  ["split", "fromA", "fromB", "longerA", "longerB"],
+  ["both", "shorter", "longer", "gap"],
+  ["ratio"],
+  (first, second) =>
+    `볼록사각형 $${roman("ABCD")}$의 두 변 $${ab}$와 $${cd}$ 내부에 각각 ${P}, ${Q}가 있다. 사각형 $${roman("APQD")}$와 $${roman("PBCQ")}$에는 각각 외접원이 있다. ${givenAB[first]}이고 ${givenCD[second]}이다. $${ad}:${bc}$로 가능한 것을 모두 가장 간단한 자연수의 비로 나타내고 그 이유를 설명하시오.`,
 );
 const cuts = [
   [1, 7, 2, 5],
@@ -57,11 +74,45 @@ function reduced(a: number, b: number) {
   return `$${a / g}:${b / g}$`;
 }
 
-function make([a, b, small, big]: (typeof cuts)[number]): ReasoningCase {
+function make(
+  [a, b, small, big]: (typeof cuts)[number],
+  i: number,
+): ReasoningCase {
   const s = a + b,
     n = small + big,
     delta = s * s - n * n;
   const fromA = a < b;
+  const {
+    a: firstForm,
+    b: secondForm,
+    print,
+  } = prompt.at(i >= 12 && fromA ? i + 4 : i);
+  const given = {
+    split: { ap: a, pb: b },
+    fromA: { ap: a, ab: s },
+    fromB: { ab: s, pb: b },
+    longerA: { ab: s, apMinusPb: a - b },
+    longerB: { ab: s, pbMinusAp: b - a },
+  }[firstForm];
+  const other = {
+    both: { short: small, long: big },
+    shorter: { cd: n, short: small },
+    longer: { cd: n, long: big },
+    gap: { cd: n, gap: big - small },
+  }[secondForm];
+  const ordered = {
+    split: `$${ab}=${a}+${b}=${s}$`,
+    fromA: `$${pb}=${s}-${a}=${b}$`,
+    fromB: `$${ap}=${s}-${b}=${a}$`,
+    longerA: `$${ap}=(${s}+${a - b})\\div 2=${a}$, $${pb}=${s}-${a}=${b}$`,
+    longerB: `$${pb}=(${s}+${b - a})\\div 2=${b}$, $${ap}=${s}-${b}=${a}$`,
+  }[firstForm];
+  const unordered = {
+    both: `$${cd}=${small}+${big}=${n}$이다.`,
+    shorter: `긴 쪽은 $${n}-${small}=${big}$이다.`,
+    longer: `짧은 쪽은 $${n}-${big}=${small}$이다.`,
+    gap: `짧은 쪽은 $(${n}-${big - small})\\div 2=${small}$, 긴 쪽은 $${n}-${small}=${big}$이다.`,
+  }[secondForm];
   const [near, far, n1, n2, f1, f2, first, second] = fromA
     ? [ap, pb, ra, rd, rb, rc, "A", "D"]
     : [pb, ap, rb, rc, ra, rd, "B", "C"];
@@ -92,16 +143,16 @@ function make([a, b, small, big]: (typeof cuts)[number]): ReasoningCase {
   const left = fromA ? "APB" : "BPA",
     right = fromA ? "DQC" : "CQD";
   return {
-    parameters: { ap: a, pb: b, short: small, long: big },
+    parameters: { ...given, ...other },
     branch: `${fromA ? "앞쪽으로 연장" : "뒤쪽으로 연장"} ${kept.length === 1 ? "한 배치" : "두 배치"}`,
-    content: prompt.print(a, b, small, big),
+    content: print(...Object.values(given), ...Object.values(other)),
     answer,
     steps: [
       `먼저 두 변의 방향을 비교한다. 내접사각형의 외각에서 $${angle("APQ")}=${angle("BCQ")}$이다. 다른 원에서 $${angle("APQ")}+${angle("ADQ")}=${deg(180)}$이다. 따라서 ${C}와 ${D}의 내각의 합이 $${deg(180)}$여서 $${line("AD")}\\parallel ${line("BC")}$이다.`,
-      `$${ab}=${a}+${b}=${s}$, $${cd}=${small}+${big}=${n}$으로 서로 달라 평행사변형은 아니다. 두 변은 연장해야 만나므로 교점 ${R}은 두 평행선 바깥에 있다.`,
+      `${ordered}이고 ${unordered} $${s}\\ne ${n}$이므로 평행사변형은 아니다. $${ab}$와 $${cd}$는 연장해야 만나므로 교점 ${R}은 두 평행선 바깥에 있다.`,
       `평행선에 의해 $\\triangle${roman("RAD")}\\sim\\triangle${roman("RBC")}$이다. $${ra}=k${rd}$, $${rb}=k${rc}$로 놓고 큰 쪽에서 작은 쪽을 빼면 $${s}=k\\times ${n}$이다. 따라서 $${ra}:${rd}=${rb}:${rc}=${s}:${n}$이다.`,
       `같은 호에서 $${angle("PBQ")}=${angle("QCP")}$이다. ${R}의 위치에 따라 그대로 쓰거나 둘 다 보각을 취하면 $${angle("RBQ")}=${angle("RCP")}$이다. ${R}의 각도 같아 $\\triangle${roman("RBQ")}\\sim\\triangle${roman("RCP")}$이고 $${rq}:${rp}=${s}:${n}$이다.`,
-      `${R}에서 가까운 꼭짓점까지는 ${P} 쪽이 더 길다. $${rp}<${rq}$에서 각각 그 길이를 빼면 ${P} 쪽이 더 짧아 $${n}$ 미만이다. $${far}=${long}\\ge ${n}$이므로 $${near}$가 가깝다. 순서는 $${roman("R")},${left.split("").map(roman).join(",")}$와 $${roman("R")},${right.split("").map(roman).join(",")}$이다.`,
+      `${R}에서 가까운 꼭짓점까지는 ${P} 쪽이 더 길다. $${rp}<${rq}$에서 각각 그 길이를 빼면 $${ap}<${dq}<${n}$ 또는 $${pb}<${qc}<${n}$이다. $${far}=${long}\\ge ${n}$이므로 $${near}<${nearQ}$이다. 순서는 $${roman("R")},${left.split("").map(roman).join(",")}$와 $${roman("R")},${right.split("").map(roman).join(",")}$이다.`,
       `$${n1}=${s}x$, $${n2}=${n}x$로 놓으면 $x>0$이고 $${f1}=${s}(x+1)$, $${f2}=${n}(x+1)$이다. $${nearQ}=y$라 두면 $${rp}=${s}x+${short}$, $${rq}=${n}x+y$이다.`,
       `앞의 비에서 $${s}(${s}x+${short})=${n}(${n}x+y)$이다. 전개하면 $${s * s}x+${s * short}=${n * n}x+${n}y$이므로 $${delta}x=${n}y-${s * short}$이다. 닮음에 의해 $${ad}:${bc}=${fromA ? "x:(x+1)" : "(x+1):x"}$이다.`,
       ...possible.map(({ q, gain, x, ratio }) => {
@@ -112,7 +163,7 @@ function make([a, b, small, big]: (typeof cuts)[number]): ReasoningCase {
           den = delta / gcd(gain, delta);
         return `${start} $x=${x}>0$이다. 두 항에 $${den}$을 곱하면 ${fromA ? `$${num}:(${num}+${den})$` : `$(${num}+${den}):${num}$`}이므로 ${ratio}이다.`;
       }),
-      `거꾸로 ${R}에서 직각인 두 반직선에 위와 같이 점을 놓는다. $x>0$, $0<y<${n}$이라 겹치지 않고, 꼭짓점까지의 비가 $${s}:${n}$이므로 닮음에 의해 볼록한 사다리꼴이 된다.`,
+      `거꾸로 ${R}에서 직각을 이루는 두 반직선에 위와 같이 점을 놓는다. $x>0$, $0<y<${n}$이므로 겹치지 않는다. 꼭짓점까지의 거리의 비가 $${s}:${n}$이므로 닮음에 의해 볼록한 사다리꼴이 된다.`,
       `${kept.map(({ q, x, gain }) => `$${delta}\\times ${x}=${gain}=${n}\\times ${q}-${s * short}$`).join(", ")}이므로 $${rq}:${rp}=${s}:${n}$도 맞는다. 이 비와 ${R}의 끼인각으로 $\\triangle${roman("RAQ")}\\sim\\triangle${roman("RDP")}$, $\\triangle${roman("RBQ")}\\sim\\triangle${roman("RCP")}$이다.`,
       `가까운 쪽만 대응각의 보각을 취하면 $${angle("PAQ")}=${angle("QDP")}$, $${angle("PBQ")}=${angle("QCP")}$이다. 각 쌍이 직선 $${line("PQ")}$의 같은 쪽이므로 원주각의 성질의 역으로 두 원이 생긴다. 답은 ${answer}이다.`,
     ],
@@ -160,7 +211,30 @@ export const joinedQuadrilaterals = cyclic({
     "서로 다른 원에서 옮긴 각으로 두 변의 방향을 밝히고, 교점의 위치와 두 길이의 순서를 가린 뒤 두 원을 동시에 복원해야 한다.",
   cases: cuts.map(make),
   solve(content, figure) {
-    const [ap, pb, small, big] = prompt.read(content, figure);
+    const {
+      a,
+      b,
+      values: [p, q, r, t],
+    } = prompt.read(content, figure);
+    const original = a === "split" ? p + q : a === "fromA" ? q : p;
+    const ap =
+      a === "split" || a === "fromA"
+        ? p
+        : a === "fromB"
+          ? p - q
+          : (p + (a === "longerA" ? q : -q)) / 2;
+    const pb = original - ap;
+    const small =
+      b === "both"
+        ? r
+        : b === "shorter"
+          ? t
+          : b === "longer"
+            ? r - t
+            : (r - t) / 2;
+    const big = b === "both" ? t : r - small;
+    if (Math.min(ap, pb, small, big) <= 0)
+      throw new Error("점이 변 내부에 없습니다.");
     const first = ap + pb,
       second = small + big;
     if (first <= second || small >= big) throw new Error("두 변의 범위 오류");

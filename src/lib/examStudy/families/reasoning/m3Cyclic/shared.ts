@@ -23,7 +23,7 @@ export function degrees(values: readonly number[]): string {
 // Only positive integer givens occupy a # slot. All words, point labels,
 // decorations and incidences belong to the grammar, including the question.
 // There is no case lookup: each verifier receives just the captured numbers.
-export function question(pattern: string) {
+function question(pattern: string) {
   const parts = pattern.split("#");
   const grammar = new RegExp(
     "^" +
@@ -33,6 +33,7 @@ export function question(pattern: string) {
       "$",
   );
   return {
+    grammar,
     print(...ns: number[]) {
       if (
         ns.length !== parts.length - 1 ||
@@ -41,12 +42,42 @@ export function question(pattern: string) {
         throw new Error("출제 조건의 개수나 범위가 맞지 않습니다.");
       return parts.reduce((s, part, i) => s + ns[i - 1] + part);
     },
+  };
+}
+
+// Grammar alternatives are products of visible measurements and goals.
+// They are independent of the authored numbers. A verifier must recognise
+// the actual data and target even for values never used in a printed case.
+export function questions<A extends string, B extends string, C extends string>(
+  first: readonly A[],
+  second: readonly B[],
+  goals: readonly C[],
+  pattern: (a: A, b: B, goal: C) => string,
+) {
+  // Rotate the requested quantity between adjacent groups so that the
+  // same target is used with both positions in alternating data sets.
+  const forms = first.flatMap((a, i) =>
+    second.flatMap((b, j) =>
+      goals.map((_, k) => {
+        const goal = goals[(k + i + j) % goals.length];
+        return { a, b, goal, ...question(pattern(a, b, goal)) };
+      }),
+    ),
+  );
+  return {
+    at(i: number) {
+      return forms[i];
+    },
     read(content: string, figure?: Record<string, unknown>) {
+      if (figure !== undefined)
+        throw new Error("그림을 사용하지 않는 문항입니다.");
       const printed = content.replace(/\s+/g, " ");
-      const match = grammar.exec(printed);
-      if (figure !== undefined || !match || match[0] !== printed)
-        throw new Error("조건 또는 발문이 바뀌었습니다.");
-      return match.slice(1).map(Number);
+      for (const { a, b, goal, grammar } of forms) {
+        const match = grammar.exec(printed);
+        if (match && match[0] === printed)
+          return { a, b, goal, values: match.slice(1).map(Number) };
+      }
+      throw new Error("주어진 수치의 뜻이나 구할 대상이 바뀌었습니다.");
     },
   };
 }
