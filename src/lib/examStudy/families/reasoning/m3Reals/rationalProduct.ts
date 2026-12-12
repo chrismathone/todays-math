@@ -28,10 +28,17 @@ const givens = [
   [1, 0, 1, 6, -2, 2],
 ] as const;
 
-function conclusion(x: string, u: string, v: string) {
-  const label = (s: string) =>
-    s.includes("\\frac") ? "정수가 아닌 유리수" : "정수";
-  return mathJosa(`$x=${x}$, $u=${u}$는 ${label(u)}, $v=${v}$는 ${label(v)}`);
+function conclusion(
+  x: string,
+  u: string,
+  v: string,
+  uInteger: boolean,
+  vInteger: boolean,
+) {
+  const label = (integer: boolean) => (integer ? "정수" : "정수가 아닌 유리수");
+  return mathJosa(
+    `$x=${x}$, $u=${u}$는 ${label(uInteger)}, $v=${v}$는 ${label(vInteger)}`,
+  );
 }
 
 function make([a, b, c, d, k, n]: (typeof givens)[number]): ReasoningCase {
@@ -60,7 +67,9 @@ function make([a, b, c, d, k, n]: (typeof givens)[number]): ReasoningCase {
   const u = fraction(-middle, m);
   const v = fraction(4 * square * base - middle * middle, 4 * square);
   const x = `${u}${k < 0 ? "+" : ""}${coefficient(-k)}${root(n)}`;
-  const answer = conclusion(x, u, v);
+  const uInteger = Number.isInteger(-middle / m);
+  const vInteger = Number.isInteger(base - (middle * middle) / (4 * square));
+  const answer = conclusion(x, u, v, uInteger, vInteger);
   const floor = Math.floor(Math.sqrt(n));
   const factorTerm = `${-k > 0 ? "+" : ""}${coefficient(-k)}(${mixed})r`;
   const adj = linear([[-k, "r"]]);
@@ -74,9 +83,9 @@ function make([a, b, c, d, k, n]: (typeof givens)[number]): ReasoningCase {
   ]);
   return {
     parameters: { a, b, c, d, k, n },
-    branch: !u.includes("frac")
+    branch: uInteger
       ? "두 값 모두 정수"
-      : !v.includes("frac")
+      : vInteger
         ? "곱만 정수"
         : "두 값 모두 정수가 아님",
     content: `실수 $x$에 대하여 $u=${linear([
@@ -87,12 +96,12 @@ function make([a, b, c, d, k, n]: (typeof givens)[number]): ReasoningCase {
     steps: [
       `$r=${root(n)}$일 때 $${floor}^2<${n}<${floor + 1}^2$이므로 $r$은 무리수이고 $r^2=${n}$이다. 실수 $x$가 유리수라면 $u-x$가 유리수여야 하는데, 이 차는 $r$의 $0$이 아닌 정수배라서 무리수이다. 따라서 $x$는 무리수이고 유리수인 $u$를 이용해 나타내면 $x=u${k < 0 ? "+" : ""}${adj}$이다.`,
       `$v$의 두 인수를 곱하면 $x^2$의 계수는 $${a}\\times ${c}=${square}$이다. $x$의 계수는 $${a * d}${signed(b * c)}=${middle}$이고 상수항은 $${constant}$이므로 $v=${polynomial}$이다.`,
-      `$x$를 제곱하면 $x^2=u^2${signed(-2 * k)}ur+${coefficient(k * k)}r^2$이다. ${constantPart}이므로 $v$에서 $r$이 없는 항의 합은 $${rational}$이다.`,
-      `$r$이 있는 항은 $x^2$에서 나온 $${coefficient(-2 * k * square)}ur$과 $x$에서 나온 $${coefficient(-k * middle)}r$이다. 이를 묶으면 $v=${rational}${factorTerm}$이다.`,
+      `$x$를 제곱하면 $x^2=u^2${signed(-2 * k)}ur+${coefficient(k * k)}r^2$이다. ${constantPart}이므로 상수항은 $${square}\\times ${k * k * n}${signed(constant)}=${base}$이다. 따라서 $v$에서 $r$이 없는 항의 합은 $${rational}$이다.`,
+      `$r$이 있는 항은 $${coefficient(square)}x^2$에서 나온 $${coefficient(-2 * k * square)}ur$과 $${coefficient(middle)}x$에서 나온 $${coefficient(-k * middle)}r$이다. 이를 묶으면 $v=${rational}${factorTerm}$이다.`,
       `$u$가 유리수이면 $${rational}$, $${mixed}$의 값도 유리수이다. $${mixed}\\ne 0$이면 $v$에서 유리수 부분을 빼고 $r$의 계수로 나누어 $r$을 유리수로 나타낼 수 있게 된다. 이는 불가능하다.`,
       `따라서 $${mixed}=0$이다. $${m}u=${-middle}$의 양변을 $${m}$으로 나누면 $u=${u}$이다. 이를 $x$의 식에 넣으면 $x=${x}$이고 다른 후보는 없다.`,
       `반대로 이 값을 첫 식에 넣으면 근호가 있는 두 항이 지워져 $u=${u}$이다. 둘째 식에서도 $r$의 계수가 $0$이 된다. $${m}u=${-middle}$의 양변에 $u$를 곱하면 $${m}u^2=${coefficient(-middle)}u$이다. 따라서 $${coefficient(middle)}u=-${m}u^2$이므로 $v=${after}$이다.`,
-      `$u^2=\\frac{${middle * middle}}{${m * m}}$이므로 $${coefficient(square)}u^2=${fraction(middle * middle, 4 * square)}$이다. ${base ? `따라서 $v=${base}-${fraction(middle * middle, 4 * square)}=${v}$이다.` : `그 부호를 바꾸면 $v=${v}$이다.`} 두 값은 모두 유리수이고 기약분수의 분모가 $1$일 때만 정수이다.`,
+      `$u^2=(${u})^2=${fraction(middle * middle, m * m)}$이다. ${square === 1 ? "" : `따라서 $${square}u^2=${square}\\times ${fraction(middle * middle, m * m)}=${fraction(middle * middle, 4 * square)}$이다. `}${base ? `이 값으로 $v=${base}-${fraction(middle * middle, 4 * square)}=${v}$이다.` : `그 부호를 바꾸면 $v=${v}$이다.`} 두 값은 모두 유리수이고 기약분수의 분모가 $1$일 때만 정수이다.`,
       `따라서 ${answer}이다.`,
     ],
     methods: [
@@ -112,7 +121,7 @@ function make([a, b, c, d, k, n]: (typeof givens)[number]): ReasoningCase {
         `$x=${x}$일 때 두 식의 값을 구하고 각각의 종류를 확인한다.`,
         `첫 식에 대입해 $u=${u}$임을 확인한다.`,
         `구한 $x$를 두 인수에 직접 넣어 곱하고 $v=${v}$를 검산한다.`,
-        u.includes("frac")
+        !uInteger
           ? `$u=${u}$를 정수로 분류한다.`
           : `근호가 있는 $x$를 대입했으므로 $v$도 무리수라고 한다.`,
       ),
@@ -152,12 +161,15 @@ export const rationalProduct = reals({
       const l = a * j + b * step,
         r = c * j + d * step;
       if (l * w + r * h !== 0) continue;
+      const numerator = l * r + h * w * +rad;
       const u = fraction(j, step),
-        v = fraction(l * r + h * w * +rad, step * step);
+        v = fraction(numerator, step * step);
       return conclusion(
         `${u}${k > 0 ? "+" : ""}${coefficient(k)}${root(+rad)}`,
         u,
         v,
+        j % step === 0,
+        numerator % (step * step) === 0,
       );
     }
     throw Error("두 값을 함께 유리수로 만들 수 없습니다.");

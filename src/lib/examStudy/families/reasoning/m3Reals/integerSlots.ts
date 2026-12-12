@@ -80,6 +80,10 @@ function make([
     .filter(([r, s]) => !overlap.includes(fraction(r, s)))
     .sort(([r, s], [t, w]) => sign * (r * w - t * s));
   const answer = formulas(remaining.map(([r, s]) => fraction(sign * r, s)));
+  const checked = remaining.map(
+    ([num, den]) =>
+      `(${fraction(sign * a * num, b * den)},${fraction(-sign * c * num, d * den)})`,
+  );
   const [r, s] = remaining[0];
   const excluded = Number(overlap[0]);
   if (overlap.length !== 1 || !Number.isInteger(excluded))
@@ -102,8 +106,8 @@ function make([
       u.step,
       v.step,
       `두 목록에 공통으로 들어 있는 값은 $t=${excluded}$이다. 이때 처음 두 수는 차례로 ${duplicates}이므로 둘 다 정수가 되어 제외한다. 한 목록에만 있는 수는 모두 유리수이고, 처음 두 수 중 하나만 정수로 만든다.`,
-      `예를 들어 $x=${fraction(sign * r, s)}$일 때 처음 두 수는 $${fraction(sign * a * r, b)}$, $${fraction(-sign * c * r, d)}$이다. 남은 값은 모두 부등식 $${ht}<${root(n)}$의 해이므로 셋째 수는 ${goal}인 무리수이고 음수의 개수도 $${negativeCount}$개로 맞는다.`,
-      `$x=${positive ? "" : "-"}t$를 적용하여 작은 순서로 쓴 답은 ${answer}이다.`,
+      `남은 $t$를 $x=${positive ? "" : "-"}t$로 바꾸어 $x$가 작은 순서로 대입하면 처음 두 수의 순서쌍은 차례로 ${formulas(checked)}이다. 각 쌍에서 정수는 하나뿐이다. 모두 $${ht}<${root(n)}$을 만족하므로 셋째 수는 ${goal}인 무리수이고 음수의 개수도 $${negativeCount}$개로 맞는다.`,
+      `따라서 가능한 $x$의 값은 ${answer}이다.`,
     ],
     methods: [
       mark(
