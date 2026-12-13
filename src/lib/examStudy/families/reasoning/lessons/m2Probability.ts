@@ -276,7 +276,7 @@ export const m2ProbabilityLessons = [
         `${none ? "하나도 당첨되지 않을" : "적어도 한 장 당첨될"} 확률 $${fraction(k, 20)}$`,
         "당첨된 표의 수는 영 장, 한 장, 두 장 중 하나이다.",
         mark(
-          "적어도 한 장에 한 장과 두 장 모두가 포함된다. 따라서 그 반대는 하나도 당첨되지 않는 경우뿐이다.",
+          "‘적어도 한 장 당첨’에는 한 장과 두 장 당첨이 모두 포함된다. 따라서 그 반대는 하나도 당첨되지 않는 경우뿐이다.",
           "두 장 당첨만 분류했다.",
           "각 표의 당첨 여부를 표로 나눠도 된다.",
           "한 장만 당첨되는 경우로 한정했다.",
@@ -402,51 +402,54 @@ export const m2ProbabilityLessons = [
     title: "공을 돌려놓으면 두 번째 확률은 어떻게 바뀔까",
     difficulty: "응용",
     insight:
-      "같은 색을 연속으로 뽑을 때 두 번째 뽑기 직전의 분자와 분모를 두 방식에서 모두 복원한다.",
-    branches: ["두 번 모두 빨강", "두 번 모두 파랑"],
+      "처음 빨간 공을 꺼냈을 때 같은 색의 수만 줄어드는 점을 이용해 두 번째 뽑기의 분자와 분모를 복원하고 두 방법을 비교한다.",
+    branches: ["연이어 같은 색을 뽑기", "첫째와 다른 색을 뽑기"],
     prompt: [
       "빨간 공 $@$개와 파란 공 $@$개가 있다. 매번 잘 섞어 각 공을 같은 가능성으로 하나씩 두 번 뽑는다. 첫 공을 다시 넣을 때와 넣지 않을 때 두 번 모두 빨강일 확률을 각각 구하고 어느 쪽이 큰지 설명하시오.",
-      "빨간 공 $@$개와 파란 공 $@$개가 있다. 매번 잘 섞어 각 공을 같은 가능성으로 하나씩 두 번 뽑는다. 첫 공을 다시 넣을 때와 넣지 않을 때 두 번 모두 파랑일 확률을 각각 구하고 어느 쪽이 큰지 설명하시오.",
+      "빨간 공 $@$개와 파란 공 $@$개가 있다. 매번 잘 섞어 각 공을 같은 가능성으로 하나씩 두 번 뽑는다. 첫 공을 다시 넣을 때와 넣지 않을 때 첫째는 빨강, 둘째는 파랑일 확률을 각각 구하고 어느 쪽이 큰지 설명하시오.",
     ],
     givens: (i) => [i + 2, i + 5],
-    explain([r, b], blue) {
-      const s = blue ? b : r,
-        n = r + b,
-        withBack = fraction(s * s, n * n),
-        without = fraction(s * (s - 1), n * (n - 1));
+    explain([r, b], other) {
+      const n = r + b,
+        second = other ? b : r,
+        remain = other ? b : r - 1,
+        withBack = fraction(r * second, n * n),
+        without = fraction(r * remain, n * (n - 1)),
+        larger = other ? "넣지 않을 때" : "다시 넣을 때";
       return response(
-        `다시 넣으면 $${withBack}$, 넣지 않으면 $${without}$, 다시 넣을 때가 큼`,
-        `처음에는 공이 $${r}+${b}=${n}$개이므로 원하는 색을 뽑을 확률은 $\\frac{${s}}{${n}}$이다.`,
+        `다시 넣으면 $${withBack}$, 넣지 않으면 $${without}$, ${larger}가 큼`,
+        `처음에는 공이 $${r}+${b}=${n}$개이므로 빨강을 뽑을 확률은 $\\frac{${r}}{${n}}$이다.`,
         mark(
-          `다시 넣으면 구성이 그대로여서 $\\frac{${s}}{${n}}\\times\\frac{${s}}{${n}}=${withBack}$이다.`,
+          `다시 넣으면 구성이 그대로여서 원하는 순서로 뽑을 확률은 $\\frac{${r}}{${n}}\\times\\frac{${second}}{${n}}=${withBack}$이다.`,
           "첫 확률만 구했다.",
           "같은 공도 두 번 뽑히는 순서쌍을 세어도 된다.",
           "다시 넣어도 분모를 줄였다.",
         ),
-        `넣지 않으면 원하는 색을 하나 뽑은 뒤 그 색은 $${s - 1}$개, 전체는 $${n - 1}$개이다.`,
+        `빨간 공을 다시 넣지 않으면 전체는 $${n}-1=${n - 1}$개이다. ${other ? `파란 공은 그대로 $${b}$개이다.` : `빨간 공은 $${r}-1=${remain}$개이다.`}`,
         mark(
-          `따라서 넣지 않으면 $\\frac{${s}}{${n}}\\times\\frac{${s - 1}}{${n - 1}}=${without}$이다.`,
+          `따라서 넣지 않으면 $\\frac{${r}}{${n}}\\times\\frac{${remain}}{${n - 1}}=${without}$이다.`,
           "남은 공의 수만 맞게 구했다.",
           "같은 공을 두 번 쓰는 순서쌍을 제외해도 된다.",
-          "전체 공 수만 줄였다.",
+          other ? "파란 공의 수도 줄였다." : "전체 공 수만 줄였다.",
         ),
-        `둘째 확률을 비교하면 $${s}\\times${n - 1}=${s * (n - 1)}$이고 $${s - 1}\\times${n}=${(s - 1) * n}$이어서 처음 곱이 더 크다. 첫 확률은 같으므로 다시 넣는 쪽이 크다.`,
+        `둘째 확률을 통분할 때 분자는 각각 $${second}\\times${n - 1}=${second * (n - 1)}$, $${remain}\\times${n}=${remain * n}$이므로 ${other ? "뒤" : "앞"}의 분자가 더 크다.`,
+        `처음에 빨강을 뽑을 확률은 두 방법에서 같으므로 ${larger}가 더 크다.`,
       );
     },
-    check([r, b], blue) {
-      const balls = range(1, r + b),
-        goal = (x: number) => x > r === blue;
+    check([r, b], other) {
+      const balls = range(1, r + b);
       const pairs = balls.flatMap((x) => balls.map((y) => [x, y]));
       const distinct = pairs.filter(([x, y]) => x !== y);
       const hits = (list: number[][]) =>
-        list.filter(([x, y]) => goal(x) && goal(y)).length;
+        list.filter(([x, y]) => x <= r && (other ? y > r : y <= r)).length;
       const a = hits(pairs),
-        c = hits(distinct);
-      requireCondition(a * distinct.length > c * pairs.length);
+        c = hits(distinct),
+        comparison = a * distinct.length - c * pairs.length;
+      requireCondition(comparison !== 0);
       const first = fraction(a, pairs.length),
         second = fraction(c, distinct.length);
       return proof(
-        `다시 넣으면 $${first}$, 넣지 않으면 $${second}$, 다시 넣을 때가 큼`,
+        `다시 넣으면 $${first}$, 넣지 않으면 $${second}$, ${comparison > 0 ? "다시 넣을 때" : "넣지 않을 때"}가 큼`,
         `=${first}$`,
         `=${second}$`,
       );
@@ -504,27 +507,27 @@ export const m2ProbabilityLessons = [
       "한 사람만 성공하는 두 경우는 서로 겹치지 않지만 각 경우 안에서는 다른 사람의 실패가 함께 필요하다.",
     branches: ["두 사람의 성공 가능성이 같음", "두 사람의 성공 가능성이 다름"],
     prompt:
-      "두 사람이 한 번씩 시도하고 결과가 서로 영향을 주지 않는다. 가와 나의 성공 확률이 각각 $\\frac{1}{@}$, $\\frac{1}{@}$이다. 한 사람만 성공할 확률을 두 경우로 나누어 구하고, 가만 성공할 확률을 두 배 해도 되는지 근거를 쓰시오.",
+      "두 사람이 한 번씩 시도하고 결과가 서로 영향을 주지 않는다. 민지와 준수의 성공 확률이 각각 $\\frac{1}{@}$, $\\frac{1}{@}$이다. 한 사람만 성공할 확률을 두 경우로 나누어 구하고, 민지만 성공할 확률을 두 배 해도 되는지 근거를 쓰시오.",
     givens: (i, b) => [i + 2, i + (b ? 4 : 2)],
     explain([a, b]) {
       const d = a * b,
         t = b - 1 + a - 1;
       return response(
         `한 사람만 성공할 확률 $${fraction(t, d)}$, 두 배 ${a === b ? "가능" : "불가"}`,
-        `가가 실패할 확률은 $1-\\frac{1}{${a}}=\\frac{${a - 1}}{${a}}$, 나가 실패할 확률은 $1-\\frac{1}{${b}}=\\frac{${b - 1}}{${b}}$이다.`,
+        `민지가 실패할 확률은 $1-\\frac{1}{${a}}=\\frac{${a - 1}}{${a}}$, 준수가 실패할 확률은 $1-\\frac{1}{${b}}=\\frac{${b - 1}}{${b}}$이다.`,
         mark(
-          `결과가 서로 영향을 주지 않으므로 가만 성공할 확률은 $\\frac{1}{${a}}\\times\\frac{${b - 1}}{${b}}=\\frac{${b - 1}}{${d}}$이다.`,
-          "나의 실패만 계산했다.",
+          `결과가 서로 영향을 주지 않으므로 민지만 성공할 확률은 $\\frac{1}{${a}}\\times\\frac{${b - 1}}{${b}}=\\frac{${b - 1}}{${d}}$이다.`,
+          "준수의 실패만 계산했다.",
           "성공과 실패의 네 조합을 표로 그려도 된다.",
-          "가의 성공만 고려했다.",
+          "민지의 성공만 고려했다.",
         ),
         mark(
-          `나만 성공할 확률은 $\\frac{${a - 1}}{${a}}\\times\\frac{1}{${b}}=\\frac{${a - 1}}{${d}}$이다.`,
+          `준수만 성공할 확률은 $\\frac{${a - 1}}{${a}}\\times\\frac{1}{${b}}=\\frac{${a - 1}}{${d}}$이다.`,
           "두 경우를 구별했다.",
           "적어도 한 명일 확률에서 둘 다 성공을 빼도 된다.",
           "둘 다 성공한 경우를 더했다.",
         ),
-        `분모가 같고 두 분자가 ${a === b ? "같으므로 가만 성공할 확률을 두 배 해도 된다" : "다르므로 가만 성공할 확률을 두 배 하면 안 된다"}.`,
+        `분모가 같고 두 분자가 ${a === b ? "같으므로 민지만 성공할 확률을 두 배 해도 된다" : "다르므로 민지만 성공할 확률을 두 배 하면 안 된다"}.`,
         mark(
           `두 경우는 함께 일어날 수 없어서 더하면 $\\frac{${b - 1}}{${d}}+\\frac{${a - 1}}{${d}}=\\frac{${t}}{${d}}$이다.`,
           "두 경우의 합임을 밝혔다.",

@@ -14,10 +14,10 @@ export const m2QuadrilateralsLessons = [
     difficulty: "기본",
     insight:
       "사각형 기호의 꼭짓점은 둘레 순서임을 이용해 한 칸 건너의 꼭짓점과 끝점이 겹치지 않는 변을 찾는다.",
-    branches: ["둘레의 첫 변을 기준", "둘레의 둘째 변을 기준"],
+    branches: ["표시한 순서로 읽기", "뒤집힌 순서에서 같은 변 찾기"],
     prompt: [
       "평행사변형 $\\square\\mathrm{ABCD}$에서 변 $\\overline{\\mathrm{AB}}$의 길이는 $@$센티미터, 각 $\\mathrm{A}$의 크기는 $@$도이다. 기호의 순서를 이용해 이 변의 대변과 이 각의 대각을 찾아 길이와 크기를 설명하시오.",
-      "평행사변형 $\\square\\mathrm{ABCD}$에서 변 $\\overline{\\mathrm{BC}}$의 길이는 $@$센티미터, 각 $\\mathrm{B}$의 크기는 $@$도이다. 기호의 순서를 이용해 이 변의 대변과 이 각의 대각을 찾아 길이와 크기를 설명하시오.",
+      "평행사변형 $\\square\\mathrm{ADCB}$에서 변 $\\overline{\\mathrm{BC}}$의 길이는 $@$센티미터, 각 $\\mathrm{B}$의 크기는 $@$도이다. 기호에 적힌 방향과 변의 이름이 반대여도 대변과 대각을 찾을 수 있는지 길이와 크기로 설명하시오.",
     ],
     givens: (i) => [i + 3, 50 + 3 * i],
     explain([s, t], second) {
@@ -32,7 +32,9 @@ export const m2QuadrilateralsLessons = [
           "네 변의 끝점을 두 개씩 묶어도 된다.",
           "이웃하는 변을 골랐다.",
         ),
-        "각의 경우에는 꼭짓점에서 양쪽 이웃을 제외해야 한다.",
+        second
+          ? "둘레를 거꾸로 읽어도 같은 두 끝점을 잇는 변은 그대로이다. 각의 경우에는 양쪽 이웃을 제외한다."
+          : "각의 경우에는 꼭짓점에서 양쪽 이웃을 제외해야 한다.",
         mark(
           `한 꼭짓점을 건너 만나는 각 $\\mathrm{${corner}}$가 대각이므로 크기는 $${t}$도이다.`,
           "대각만 짚었다.",
@@ -43,13 +45,14 @@ export const m2QuadrilateralsLessons = [
       );
     },
     check([s, t], second) {
-      const names = "ABCDAB",
-        i = Number(second),
-        side = names.slice(i + 2, i + 4),
-        corner = names[i + 2];
+      const names = second ? "ADCB" : "ABCD",
+        selected = second ? "BC" : "AB",
+        side = [...names].filter((c) => !selected.includes(c)).join(""),
+        corner = names[(names.indexOf(selected[0]) + 2) % 4];
+      const label = second ? [...side].reverse().join("") : side;
       return proof(
-        `변 $\\overline{\\mathrm{${side}}}$는 $${s}$센티미터, 각 $\\mathrm{${corner}}$는 $${t}$도`,
-        [s, `\\mathrm{${side}}`],
+        `변 $\\overline{\\mathrm{${label}}}$는 $${s}$센티미터, 각 $\\mathrm{${corner}}$는 $${t}$도`,
+        [s, `\\mathrm{${label}}`],
         [t, `\\mathrm{${corner}}`],
       );
     },
@@ -490,7 +493,7 @@ export const m2QuadrilateralsLessons = [
       "적어도 한 쌍이라는 포함 조건과 밑각이 같다는 추가 조건으로 평행사변형과 등변사다리꼴을 분류한다.",
     branches: ["밑각이 서로 같은 사다리꼴", "두 쌍이 평행인 사각형"],
     prompt:
-      "볼록한 사각형의 위아래 변이 평행하고 아래 변 양 끝의 각이 $@$도, $@$도이다. 위의 두 각을 구하고 사다리꼴, 등변사다리꼴, 평행사변형 중 맞는 이름을 모두 설명하시오. 사다리꼴은 대변이 적어도 한 쌍 평행한 도형으로 본다.",
+      "볼록한 사각형의 위아래 변이 평행하고 아래 변 양 끝의 각이 왼쪽부터 $@$도, $@$도이다. 위의 두 각을 구하고 사다리꼴, 등변사다리꼴, 평행사변형 중 맞는 이름을 모두 설명하시오. 사다리꼴은 대변이 적어도 한 쌍 평행한 도형으로 본다.",
     givens: (i, b) => [55 + i, b ? 125 - i : 55 + i],
     explain([a, b]) {
       const l = 180 - a,
@@ -589,9 +592,9 @@ export const m2QuadrilateralsLessons = [
         `마름모, ${w > h ? "가로" : "세로"} 대각선이 $${Math.abs(w - h)}$센티미터 더 길다.`,
         "각 귀퉁이는 원래 직사각형의 한 각이므로 모두 직각이다.",
         mark(
-          `중점을 이었으므로 각 삼각형에서 직각 옆 두 변은 $${w / 2},${h / 2}$센티미터로 같고 끼인각도 같아 $\\mathrm{SAS}$ 합동이다.`,
+          `중점을 이었으므로 네 삼각형이 모두 직각 옆에 길이가 각각 $${w / 2},${h / 2}$센티미터인 두 변을 가진다. 두 변과 끼인각이 각각 같아 $\\mathrm{SAS}$ 합동이다.`,
           "반쪽 길이만 구했다.",
-          "한 귀퉁이를 회전해 다른 곳과 포개도 된다.",
+          "중앙을 지나는 선을 따라 접어 이웃 귀퉁이와 포개도 된다.",
           "길이가 다른 가로와 세로의 반을 같다고 했다.",
         ),
         "네 빗변은 합동인 삼각형의 대응변이므로 모두 같다. 이들이 새 사각형의 변이어서 마름모이다.",
