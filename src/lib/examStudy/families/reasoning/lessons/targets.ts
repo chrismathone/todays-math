@@ -5522,6 +5522,141 @@ export const lessonTargets = {
     section: "2-6-2 그림그래프로 나타내기",
     concepts: ["e3-2-6-2-c1", "e3-2-6-2-c2", "e3-2-6-2-c3"],
   },
+  "g4-lesson-lower-ten-thousand-scale": {
+    grade: "초4",
+    section: "1-1-1 1000이 10개인 수 알아보기",
+    concepts: ["e4-1-1-1-c1", "e4-1-1-1-c2"],
+  },
+  "g4-lesson-lower-zero-ticket": {
+    grade: "초4",
+    section: "1-1-2 다섯 자리 수 알아보기",
+    concepts: ["e4-1-1-2-c1", "e4-1-1-2-c2"],
+  },
+  "g4-lesson-lower-unit-orders": {
+    grade: "초4",
+    section: "1-1-3 10000이 몇십 개, 몇백 개, 몇천 개인 수 알아보기",
+    concepts: ["e4-1-1-3-c1", "e4-1-1-3-c2", "e4-1-1-3-c3", "e4-1-1-3-c4"],
+  },
+  "g4-lesson-lower-ten-million-gap": {
+    grade: "초4",
+    section: "1-1-4 억 알아보기",
+    concepts: ["e4-1-1-4-c1", "e4-1-1-4-c2"],
+  },
+  "g4-lesson-lower-trillion-record": {
+    grade: "초4",
+    section: "1-1-5 조 알아보기",
+    concepts: ["e4-1-1-5-c1", "e4-1-1-5-c2"],
+  },
+  "g4-lesson-lower-jump-a-gap": {
+    grade: "초4",
+    section: "1-1-6 수 뛰어서 세기",
+    concepts: ["e4-1-1-6-c1", "e4-1-1-6-c2"],
+  },
+  "g4-lesson-lower-safe-leading": {
+    grade: "초4",
+    section: "1-1-7 수의 크기 비교",
+    concepts: ["e4-1-1-7-c1", "e4-1-1-7-c2"],
+  },
+  "g4-lesson-lower-compare-opening": {
+    grade: "초4",
+    section: "1-2-1 각의 크기 비교하기",
+    concepts: ["e4-1-2-1-c1", "e4-1-2-1-c2"],
+  },
+  "g4-lesson-lower-two-scales": {
+    grade: "초4",
+    section: "1-2-2 각의 크기 재기",
+    concepts: ["e4-1-2-2-c1", "e4-1-2-2-c2", "e4-1-2-2-c3"],
+  },
+  "g4-lesson-lower-angle-cards": {
+    grade: "초4",
+    section: "1-2-3 각의 크기에 따라 분류하기",
+    concepts: ["e4-1-2-3-c1", "e4-1-2-3-c2", "e4-1-2-3-c3"],
+  },
+  "g4-lesson-lower-third-angle": {
+    grade: "초4",
+    section: "1-2-5 삼각형의 세 각의 크기의 합",
+    concepts: ["e4-1-2-5-c1", "e4-1-2-5-c2"],
+  },
+  "g4-lesson-lower-split-corner": {
+    grade: "초4",
+    section: "1-2-6 사각형의 네 각의 크기의 합 알아보기",
+    concepts: ["e4-1-2-6-c1", "e4-1-2-6-c2"],
+  },
+  "g4-lesson-lower-batch-tens": {
+    grade: "초4",
+    section: "1-3-1 (세 자리 수)×(몇십)의 계산",
+    concepts: ["e4-1-3-1-c1", "e4-1-3-1-c2"],
+  },
+  "g4-lesson-lower-same-partial": {
+    grade: "초4",
+    section: "1-3-2 (세 자리 수)×(두 자리 수)의 계산",
+    concepts: ["e4-1-3-2-c1", "e4-1-3-2-c2"],
+  },
+  "g4-lesson-lower-parcel-tens": {
+    grade: "초4",
+    section: "1-3-4 몇십으로 나누기",
+    concepts: ["e4-1-3-4-c1", "e4-1-3-4-c2"],
+  },
+  "g4-lesson-lower-exact-seats": {
+    grade: "초4",
+    section: "1-3-5 몇십몇으로 나누기 (1)",
+    concepts: ["e4-1-3-5-c1", "e4-1-3-5-c2"],
+  },
+  "g4-lesson-lower-return-badges": {
+    grade: "초4",
+    section: "1-3-6 몇십몇으로 나누기 (2)",
+    concepts: ["e4-1-3-6-c1", "e4-1-3-6-c2"],
+  },
+  "g4-lesson-lower-starting-line": {
+    grade: "초4",
+    section: "1-4-1 점의 이동",
+    concepts: ["e4-1-4-1-c1", "e4-1-4-1-c2"],
+  },
+  "g4-lesson-lower-slide-markers": {
+    grade: "초4",
+    section: "1-4-2 평면도형 밀기",
+    concepts: ["e4-1-4-2-c1", "e4-1-4-2-c3"],
+  },
+  "g4-lesson-lower-half-turns": {
+    grade: "초4",
+    section: "1-4-4 평면도형 돌리기",
+    concepts: ["e4-1-4-4-c1", "e4-1-4-4-c2"],
+  },
+  "g4-lesson-lower-bar-baseline": {
+    grade: "초4",
+    section: "1-5-1 막대그래프 알아보기",
+    concepts: ["e4-1-5-1-c1", "e4-1-5-1-c2", "e4-1-5-1-c3"],
+  },
+  "g4-lesson-lower-double-scale": {
+    grade: "초4",
+    section: "1-5-2 막대그래프 그리기",
+    concepts: ["e4-1-5-2-c1", "e4-1-5-2-c2"],
+  },
+  "g4-lesson-lower-lead-change": {
+    grade: "초4",
+    section: "1-5-3 막대그래프의 활용",
+    concepts: ["e4-1-5-3-c1", "e4-1-5-3-c2"],
+  },
+  "g4-lesson-lower-alternating-gap": {
+    grade: "초4",
+    section: "1-6-1 수의 배열에서 규칙 찾기",
+    concepts: ["e4-1-6-1-c1", "e4-1-6-1-c2"],
+  },
+  "g4-lesson-lower-factor-step": {
+    grade: "초4",
+    section: "1-6-3 계산식에서 규칙 찾기",
+    concepts: ["e4-1-6-3-c1", "e4-1-6-3-c2"],
+  },
+  "g4-lesson-lower-same-total": {
+    grade: "초4",
+    section: "1-6-4 규칙적인 계산식 찾기",
+    concepts: ["e4-1-6-4-c1", "e4-1-6-4-c2"],
+  },
+  "g4-lesson-lower-shared-equal": {
+    grade: "초4",
+    section: "1-6-5 등호(=)를 사용하여 나타내기",
+    concepts: ["e4-1-6-5-c1", "e4-1-6-5-c2"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
