@@ -1,0 +1,32 @@
+{
+  "figures": [
+    {
+      "problems": [
+        1
+      ],
+      "tag": "rectangle",
+      "altText": "직사각형 ABCD와 대각선의 교점 O.",
+      "actions": [
+        {
+          "segment": 8,
+          "marker": "q0"
+        }
+      ],
+      "widthMm": 56
+    },
+    {
+      "problems": [
+        4
+      ],
+      "tag": "square",
+      "altText": "정사각형 ABCD와 대각선의 교점 O.",
+      "actions": [
+        {
+          "segment": 11,
+          "marker": "s0-s1"
+        }
+      ],
+      "widthMm": 53
+    }
+  ]
+}

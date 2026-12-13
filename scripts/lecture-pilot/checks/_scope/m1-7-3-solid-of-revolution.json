@@ -1,0 +1,32 @@
+{
+  "figures": [
+    {
+      "problems": [
+        1
+      ],
+      "tag": "rotating-triangle",
+      "altText": "직각삼각형 ABC와 점선 회전축 AB.",
+      "actions": [
+        {
+          "segment": 15,
+          "marker": "m1"
+        }
+      ],
+      "widthMm": 46
+    },
+    {
+      "problems": [
+        4
+      ],
+      "tag": "double-cone",
+      "altText": "두 원뿔의 밑면이 맞붙고 회전축이 점선인 회전체.",
+      "actions": [
+        {
+          "segment": 18,
+          "marker": "p1-s1"
+        }
+      ],
+      "widthMm": 51
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import { referenceActivityBlocks } from "../quickCreateRecovery";
 import { keyOf, type QuickCreateAssembly } from "./context";
 import { DEFAULT_PROBLEM_POOL } from "@/lib/problemPool";
 import { MISSING_ANSWER } from "@/lib/missingAnswer";
+import { NON_LECTURE_ROW_SQL } from "@/lib/problem/lectureCheck";
 import { contentsEntries } from "./contents";
 import { orderSectionsOf, requestedComponentOrder } from "./componentOrder";
 
@@ -85,7 +86,8 @@ export async function appendIndexes(ctx: QuickCreateAssembly): Promise<void> {
     if (!entries.length)
       for (const unit of units) {
         const types = await ctx.tx.query<{ problemType: string }>(
-          `SELECT DISTINCT "problem_type"::text AS "problemType" FROM "problem" WHERE "unit_id"=$1::uuid AND "review_status"::text='approved' AND "direct_use_allowed"=true AND "pool"::text=$2::text AND "answer" <> $3::text ORDER BY "problemType"`,
+          `SELECT DISTINCT "problem_type"::text AS "problemType" FROM "problem" p WHERE "unit_id"=$1::uuid AND "review_status"::text='approved' AND "direct_use_allowed"=true AND "pool"::text=$2::text AND "answer" <> $3::text
+             AND ${NON_LECTURE_ROW_SQL} ORDER BY "problemType"`,
           [unit.id, DEFAULT_PROBLEM_POOL, MISSING_ANSWER],
         );
         for (const type of types)

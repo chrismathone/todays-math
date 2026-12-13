@@ -99,7 +99,7 @@ async function handlePatch(request: NextRequest, { params }: RouteContext) {
   const idResult = idParamSchema.safeParse({ id });
   if (!idResult.success) return validationError(idResult.error);
 
-  const accessible = await requireAccessibleProblem(id, session.id);
+  const accessible = await requireAccessibleProblem(id, session.id, "edit");
   if (!accessible.ok) return accessible.response;
 
   const body = await request.json().catch(() => undefined);
@@ -142,7 +142,7 @@ async function handleDelete(request: NextRequest, { params }: RouteContext) {
   const idResult = idParamSchema.safeParse({ id });
   if (!idResult.success) return validationError(idResult.error);
 
-  const accessible = await requireAccessibleProblem(id, session.id);
+  const accessible = await requireAccessibleProblem(id, session.id, "edit");
   if (!accessible.ok) return accessible.response;
 
   const usageCount = await db.testProblem.count({ where: { problemId: id } });

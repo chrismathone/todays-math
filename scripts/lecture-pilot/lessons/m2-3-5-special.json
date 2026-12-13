@@ -1,0 +1,1159 @@
+{
+ "id": "m2-3-5-special",
+ "title": "해가 특수한 연립방정식",
+ "grade": "중2",
+ "chapter": "3. 방정식",
+ "section": "해가 특수한 연립방정식",
+ "order": 5,
+ "unitLabel": "중2 · Ⅲ. 방정식",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "해가 무수히 많을 때",
+   "unit": "중2 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"i-1\">한 방정식의 양변에 0이 아닌 수를 곱했을 때<br>다른 방정식과 완전히 같아지면</span> → <b>해가 무수히 많다.</b>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"i-2\">가감법으로 풀면 $0\\times x+0\\times y=0$ 꼴 → 항상 참</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "해가 없을 때",
+   "unit": "중2 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"n-1\">한 방정식의 양변에 0이 아닌 수를 곱했을 때<br>$x$, $y$의 계수는 각각 같고 상수항만 다르면</span><br>→ <b>해가 없다.</b>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"n-2\">가감법으로 풀면 $0\\times x+0\\times y=3$ 꼴 → 항상 거짓</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "해가 한 쌍일 때",
+   "unit": "중2 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"o-1\">$x$의 계수를 같게 맞추었을 때<br>$y$의 계수가 다르면</span> → <b>해가 한 쌍이다.</b>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"o-2\">상수항은 $x$, $y$의 계수가 모두 같을 때만 견준다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "곱해서 견주기",
+   "unit": "중2 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"r-0\">미지수 항은 왼쪽, 상수항은 오른쪽에 둔다.<br>0이 아닌 수를 곱해 두 식의 계수를 맞춘다.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"r-1\">상수항도 같으면</span> → <b>해가 무수히 많다.</b>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"r-2\">상수항만 다르면</span> → <b>해가 없다.</b>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"r-3\">$x$, $y$의 계수를 함께 같게 맞출 수 없으면<br>→ 해가 한 쌍이다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"question-4-0-1\">1.&nbsp; 연립방정식 $2x-y=3$ &nbsp;⋯ ①, $4x-2y=6$ &nbsp;⋯ ②를</span><br><span id=\"question-4-0-2\">푸시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"question-4-1-1\">2.&nbsp; 연립방정식 $x-3y=2$ &nbsp;⋯ ①, $2x-6y=a$ &nbsp;⋯ ②의</span><br><span id=\"question-4-1-2\">해가 없을 때, 상수 $a$의 조건</span>"
+    }
+   ]
+  },
+  {
+   "screen": 5,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"question-5-0-1\">3.&nbsp; 연립방정식 $ax+2y=6$ &nbsp;⋯ ①, $3x+y=b$ &nbsp;⋯ ②의</span><br><span id=\"question-5-0-2\">해가 무수히 많을 때, 상수 $a$, $b$의 값</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"question-5-1\">4.&nbsp; 다음 연립방정식 중 해가 없는 것을 고르시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"question-5-2\">ㄱ. $x+y=2$, &nbsp;$3x+3y=6$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"question-5-3\">ㄴ. $x-2y=1$, &nbsp;$-2x+4y=3$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"question-5-4\">ㄷ. $x+y=5$, &nbsp;$x-y=1$</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "지금까지는 연립방정식의 해가 한 쌍이었는데, 이번에는 [[a0]]해가 무수히 많을 때와 해가 없을 때를 알아볼게요. [[a1]]엑스 더하기 2와이는 4, [[a2]]2엑스 더하기 4와이는 8을 풀어 봅시다. [[a3]]엑스를 없애려고 1번 식을 두 배 하면 2엑스 더하기 4와이는 8. [[a4]]1번 식의 양변에 0이 아닌 수를 곱했더니 2번 식과 완전히 같아졌죠.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "write",
+      "id": "a1",
+      "text": "x+2y=4",
+      "x": 1000,
+      "y": 260,
+      "size": 54,
+      "gn": 6
+     },
+     {
+      "type": "write",
+      "id": "a1n",
+      "text": "⋯ ①",
+      "x": 1300,
+      "y": 260,
+      "size": 44,
+      "gn": 3
+     }
+    ],
+    "a2": [
+     {
+      "type": "write",
+      "id": "a2",
+      "text": "2x+4y=8",
+      "x": 1000,
+      "y": 365,
+      "size": 54,
+      "gn": 7
+     },
+     {
+      "type": "write",
+      "id": "a2n",
+      "text": "⋯ ②",
+      "x": 1300,
+      "y": 365,
+      "size": 44,
+      "gn": 3
+     }
+    ],
+    "a3": [
+     {
+      "type": "write",
+      "id": "a3",
+      "text": "2x+4y=8",
+      "x": 1000,
+      "y": 480,
+      "size": 54,
+      "gn": 7
+     },
+     {
+      "type": "write",
+      "id": "a3l",
+      "text": "①×2",
+      "x": 1300,
+      "y": 480,
+      "size": 44,
+      "gn": 3,
+      "color": "yellow"
+     }
+    ],
+    "a4": [
+     {
+      "type": "underline",
+      "target": "#i-1",
+      "style": "line"
+     },
+     {
+      "type": "loop",
+      "refs": [
+       {
+        "ref": "a2",
+        "from": 0,
+        "to": 99
+       },
+       {
+        "ref": "a3",
+        "from": 0,
+        "to": 99
+       }
+      ],
+      "pad": 10,
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "a3b",
+      "text": "→ ②와 같다",
+      "x": 0,
+      "y": 480,
+      "size": 46,
+      "after": "a3l",
+      "gn": 7,
+      "color": "pink",
+      "gap": 40
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]두 식을 빼면 엑스도 와이도 모두 없어지고, 0 곱하기 엑스 더하기 0 곱하기 와이는 0. 양변의 값이 모두 0으로 같아요. [[b2]]이 식은 엑스, 와이에 어떤 수를 넣어도 항상 참이죠. [[b3]]두 식이 사실 같은 방정식이니까, 1번 식의 해는 모두 2번 식의 해도 돼요. 예를 들어 0, 2도, 2, 1도, 4, 0도 해예요. 엑스가 0이고 와이가 2일 때도 두 식이 모두 참이죠. [[b4]]그래서 이 연립방정식은 해가 무수히 많습니다.",
+   "actions": {
+    "b1": [
+     {
+      "type": "write",
+      "id": "a4l",
+      "text": "①×2−② :",
+      "x": 1000,
+      "y": 600,
+      "size": 46,
+      "gn": 7,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "a4",
+      "text": "0×x+0×y=0",
+      "x": 0,
+      "y": 600,
+      "size": 52,
+      "after": "a4l",
+      "gn": 9,
+      "gap": 30
+     }
+    ],
+    "b2": [
+     {
+      "type": "underline",
+      "target": "#i-2",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "a4b",
+      "text": "→ 항상 참",
+      "x": 0,
+      "y": 600,
+      "size": 46,
+      "after": "a4",
+      "gn": 6,
+      "color": "yellow",
+      "gap": 30
+     }
+    ],
+    "b3": [
+     {
+      "type": "write",
+      "id": "a5",
+      "text": "해 : (0, 2), (2, 1), (4, 0), ⋯",
+      "x": 1000,
+      "y": 720,
+      "size": 50,
+      "gn": 29
+     }
+    ],
+    "b4": [
+     {
+      "type": "write",
+      "id": "a6",
+      "text": "해가 무수히 많다",
+      "x": 1000,
+      "y": 850,
+      "size": 56,
+      "gn": 9
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "a6",
+       "from": 0,
+       "to": 8
+      },
+      "pad": 10
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c0]]이번에는 2번 식의 우변만 5로 바꿔 볼게요. [[c1]]엑스 더하기 2와이는 4, 2엑스 더하기 4와이는 5. [[c2]]1번 식을 두 배 하면 2엑스 더하기 4와이는 8. [[c3]]2번 식과 비교하면 엑스와 와이의 계수는 같고 상수항만 8과 5로 달라요.",
+   "actions": {
+    "c0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "c1": [
+     {
+      "type": "write",
+      "id": "b1",
+      "text": "x+2y=4",
+      "x": 1000,
+      "y": 260,
+      "size": 54,
+      "gn": 6
+     },
+     {
+      "type": "write",
+      "id": "b1n",
+      "text": "⋯ ①",
+      "x": 1300,
+      "y": 260,
+      "size": 44,
+      "gn": 3
+     },
+     {
+      "type": "write",
+      "id": "b2",
+      "text": "2x+4y=5",
+      "x": 1000,
+      "y": 365,
+      "size": 54,
+      "gn": 7
+     },
+     {
+      "type": "write",
+      "id": "b2n",
+      "text": "⋯ ②",
+      "x": 1300,
+      "y": 365,
+      "size": 44,
+      "gn": 3
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "b3",
+      "text": "2x+4y=8",
+      "x": 1000,
+      "y": 480,
+      "size": 54,
+      "gn": 7
+     },
+     {
+      "type": "write",
+      "id": "b3l",
+      "text": "①×2",
+      "x": 1300,
+      "y": 480,
+      "size": 44,
+      "gn": 3,
+      "color": "yellow"
+     }
+    ],
+    "c3": [
+     {
+      "type": "underline",
+      "target": "#n-1",
+      "style": "line"
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "b2",
+       "from": 6,
+       "to": 6
+      },
+      "pad": 6,
+      "color": "pink"
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "b3",
+       "from": 6,
+       "to": 6
+      },
+      "pad": 6,
+      "color": "pink"
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[d1]]두 식을 빼면 0 곱하기 엑스 더하기 0 곱하기 와이는 3, 즉 0은 3이 돼요. [[d2]]엑스, 와이에 어떤 수를 넣어도 좌변의 값은 0. 그래서 이 식은 절대 참이 될 수 없어요. [[d3]]같은 2엑스 더하기 4와이가 8도 되고 5도 될 수는 없으니까요. 그래서 [[d4]]이 연립방정식은 해가 없습니다. [[d5]]가감법으로 풀다가 0은 0처럼 항상 참인 식이 나오면 해가 무수히 많고, 0은 3처럼 거짓인 식이 나오면 [[d4-s1]]해가 없다고 기억하세요.",
+   "actions": {
+    "d1": [
+     {
+      "type": "write",
+      "id": "b4l",
+      "text": "①×2−② :",
+      "x": 1000,
+      "y": 600,
+      "size": 46,
+      "gn": 7,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "b4",
+      "text": "0×x+0×y=3",
+      "x": 0,
+      "y": 600,
+      "size": 52,
+      "after": "b4l",
+      "gn": 9,
+      "gap": 30
+     }
+    ],
+    "d2": [
+     {
+      "type": "underline",
+      "target": "#n-2",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "b4b",
+      "text": "→ 항상 거짓",
+      "x": 0,
+      "y": 600,
+      "size": 46,
+      "after": "b4",
+      "gn": 7,
+      "color": "pink",
+      "gap": 30
+     }
+    ],
+    "d3": [
+     {
+      "type": "write",
+      "id": "b5",
+      "text": "2x+4y가 8도 되고 5도 될 수는 없다",
+      "x": 1000,
+      "y": 720,
+      "size": 46,
+      "gn": 23
+     }
+    ],
+    "d4": [
+     {
+      "type": "write",
+      "id": "b6",
+      "text": "해가 없다",
+      "x": 1000,
+      "y": 850,
+      "size": 56,
+      "gn": 5
+     }
+    ],
+    "d5": [
+     {
+      "type": "write",
+      "id": "b7",
+      "text": "0=0 → 무수히 많다 · 0=3 → 없다",
+      "x": 1000,
+      "y": 960,
+      "size": 44,
+      "gn": 23,
+      "color": "yellow"
+     }
+    ],
+    "d4-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "b6",
+       "from": 0,
+       "to": 4
+      },
+      "pad": 10
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[g0]]그런데 계수를 맞춰 보았다고 늘 특수한 것은 아니에요. [[g1]]엑스 더하기 3와이는 7, [[g2]]2엑스 더하기 5와이는 12. 이 두 식을 볼게요. 엑스의 계수를 맞추려고 [[g3]]1번 식을 두 배 하면 [[g4]]2엑스 더하기 6와이는 14예요.",
+   "actions": {
+    "g0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "g1": [
+     {
+      "type": "write",
+      "id": "e1",
+      "text": "x+3y=7",
+      "x": 1000,
+      "y": 260,
+      "size": 54,
+      "gn": 6
+     },
+     {
+      "type": "write",
+      "id": "e1n",
+      "text": "⋯ ①",
+      "x": 1300,
+      "y": 260,
+      "size": 44,
+      "gn": 3
+     }
+    ],
+    "g2": [
+     {
+      "type": "write",
+      "id": "e2",
+      "text": "2x+5y=12",
+      "x": 1000,
+      "y": 365,
+      "size": 54,
+      "gn": 8
+     },
+     {
+      "type": "write",
+      "id": "e2n",
+      "text": "⋯ ②",
+      "x": 1300,
+      "y": 365,
+      "size": 44,
+      "gn": 3
+     }
+    ],
+    "g3": [
+     {
+      "type": "write",
+      "id": "e3l",
+      "text": "①×2",
+      "x": 1300,
+      "y": 480,
+      "size": 44,
+      "gn": 3,
+      "color": "yellow"
+     }
+    ],
+    "g4": [
+     {
+      "type": "write",
+      "id": "e3",
+      "text": "2x+6y=14",
+      "x": 1000,
+      "y": 480,
+      "size": 54,
+      "gn": 8
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[h1]]여기서 우변이 14와 12로 다르니까 해가 없다고 하면 [[h2]]틀려요. 자주 하는 실수예요. 와이의 계수를 보면 [[h3]]6과 [[h3-s2]]5로 달라요. 좌변이 서로 다른 식이니까 우변이 달라도 이상할 것이 없죠. [[h4]]상수항은 엑스, 와이의 계수가 모두 같을 때만 견주는 거예요.",
+   "actions": {
+    "h1": [
+     {
+      "type": "write",
+      "id": "e4",
+      "text": "우변이 다르다 → 해가 없다?",
+      "x": 1000,
+      "y": 600,
+      "size": 46,
+      "gn": 16,
+      "color": "pink"
+     }
+    ],
+    "h2": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "e4",
+       "from": 0,
+       "to": 99
+      }
+     }
+    ],
+    "h3": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "e3",
+       "from": 3,
+       "to": 3
+      },
+      "pad": 6,
+      "color": "blue"
+     }
+    ],
+    "h3-s2": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "e2",
+       "from": 3,
+       "to": 3
+      },
+      "pad": 6,
+      "color": "blue"
+     }
+    ],
+    "h4": [
+     {
+      "type": "underline",
+      "target": "#o-2",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "실제로 풀어 볼게요. [[i1]]1번 식을 두 배 한 뒤 2번 식을 빼면 [[i1b]]와이는 2, [[i2]]1번 식에 대입하면 엑스 더하기 6은 7, 엑스는 1이에요. [[i3]]해가 엑스는 1, 와이는 2로 한 쌍입니다. [[i4]]엑스의 계수를 같게 맞추었는데 와이의 계수가 다르면, 지금까지처럼 해가 한 쌍이에요.",
+   "actions": {
+    "i1": [
+     {
+      "type": "write",
+      "id": "e5l",
+      "text": "①×2−② :",
+      "x": 1000,
+      "y": 720,
+      "size": 46,
+      "gn": 7,
+      "color": "yellow"
+     }
+    ],
+    "i1b": [
+     {
+      "type": "write",
+      "id": "e5",
+      "text": "y=2",
+      "x": 0,
+      "y": 720,
+      "size": 52,
+      "after": "e5l",
+      "gn": 3,
+      "gap": 30
+     }
+    ],
+    "i2": [
+     {
+      "type": "write",
+      "id": "e6",
+      "text": "①에 대입 : x+6=7, x=1",
+      "x": 1000,
+      "y": 830,
+      "size": 50,
+      "gn": 18
+     }
+    ],
+    "i3": [
+     {
+      "type": "write",
+      "id": "e7",
+      "text": "x=1, y=2 (한 쌍)",
+      "x": 1000,
+      "y": 940,
+      "size": 54,
+      "gn": 14
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "e7",
+       "from": 0,
+       "to": 7
+      },
+      "pad": 8
+     }
+    ],
+    "i4": [
+     {
+      "type": "underline",
+      "target": "#o-1",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[e0]]정리해 볼게요. [[e1]]먼저 두 식의 미지수 항은 왼쪽, 상수항은 오른쪽으로 정리해요. 한 식에 0이 아닌 수를 곱해 엑스와 와이의 계수가 각각 같아지는지 봐요. [[e2]]두 계수를 맞출 수 있고 상수항까지 같으면 두 식이 같은 방정식이니까 해가 무수히 많고, [[e3]]상수항만 다르면 같은 좌변이 서로 다른 두 값이 될 수는 없으니까 해가 없어요.",
+   "actions": {
+    "e0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "e1": [
+     {
+      "type": "underline",
+      "target": "#r-0",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "c1",
+      "text": "계수를 맞춘 뒤",
+      "x": 1000,
+      "y": 290,
+      "size": 52,
+      "gn": 8,
+      "color": "yellow"
+     }
+    ],
+    "e2": [
+     {
+      "type": "underline",
+      "target": "#r-1",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "c2",
+      "text": "상수항도 같다",
+      "x": 1000,
+      "y": 430,
+      "size": 54,
+      "gn": 7
+     },
+     {
+      "type": "write",
+      "id": "c2b",
+      "text": "→ 무수히 많다",
+      "x": 0,
+      "y": 430,
+      "size": 50,
+      "after": "c2",
+      "gn": 8,
+      "color": "pink",
+      "gap": 40
+     }
+    ],
+    "e3": [
+     {
+      "type": "underline",
+      "target": "#r-2",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "c3",
+      "text": "상수항만 다르다",
+      "x": 1000,
+      "y": 560,
+      "size": 54,
+      "gn": 8
+     },
+     {
+      "type": "write",
+      "id": "c3b",
+      "text": "→ 없다",
+      "x": 0,
+      "y": 560,
+      "size": 50,
+      "after": "c3",
+      "gn": 4,
+      "color": "pink",
+      "gap": 40
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[f1]]엑스와 와이의 계수를 함께 맞출 수 없으면 앞에서 본 것처럼 해가 한 쌍이에요. [[f2]]이렇게 한 식에 수를 곱해 다른 식과 견주어 보면, 끝까지 풀지 않아도 해가 특수한지 알 수 있어요. 이 내용은 나중에 함수 단원에서 그래프로 다시 확인하게 돼요.",
+   "actions": {
+    "f1": [
+     {
+      "type": "underline",
+      "target": "#r-3",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "c4",
+      "text": "계수를 못 맞춘다",
+      "x": 1000,
+      "y": 690,
+      "size": 54,
+      "gn": 9
+     },
+     {
+      "type": "write",
+      "id": "c4b",
+      "text": "→ 한 쌍",
+      "x": 0,
+      "y": 690,
+      "size": 50,
+      "after": "c4",
+      "gn": 5,
+      "gap": 40
+     }
+    ],
+    "f2": [
+     {
+      "type": "loop",
+      "refs": [
+       {
+        "ref": "c2",
+        "from": 0,
+        "to": 99
+       },
+       {
+        "ref": "c2b",
+        "from": 0,
+        "to": 99
+       },
+       {
+        "ref": "c3",
+        "from": 0,
+        "to": 99
+       },
+       {
+        "ref": "c3b",
+        "from": 0,
+        "to": 99
+       }
+      ],
+      "pad": 22,
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[m0]]확인 문제입니다. 첫 번째, [[read10_1]]일 번 식은 2엑스 빼기 와이는 3, 이 번 식은 4엑스 빼기 2와이는 6이에요.[[read10_1e]] [[read10_2]]연립방정식의 해를 구해 봅시다.[[read10_2e]] [[given10]]일 번 식을 두 배 하면 4엑스 빼기 2와이는 6으로 2번 식과 같아요. 2엑스 빼기 와이는 3을 참이 되게 하는 엑스, 와이는 모두 해니까 [[m1]][[answer10_3]]해가 무수히 많아요. 1번 식을 와이에 대해 정리하면 와이는 2엑스 빼기 3이에요. 엑스에 어떤 수를 넣든, 와이가 2엑스 빼기 3인 순서쌍은 모두 해입니다.",
+   "actions": {
+    "m0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-4",
+      "style": "line"
+     }
+    ],
+    "m1": [
+     {
+      "type": "write",
+      "id": "r2",
+      "text": "∴ 해가 무수히 많다",
+      "x": 1000,
+      "y": 390,
+      "size": 52,
+      "gn": 11
+     }
+    ],
+    "read10_1": [
+     {
+      "type": "underline",
+      "target": "#question-4-0-1",
+      "style": "line",
+      "until": "read10_1e"
+     }
+    ],
+    "read10_2": [
+     {
+      "type": "underline",
+      "target": "#question-4-0-2",
+      "style": "line",
+      "until": "read10_2e"
+     }
+    ],
+    "answer10_3": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r2",
+       "from": 2,
+       "to": 10
+      },
+      "pad": 7
+     }
+    ],
+    "given10": [
+     {
+      "type": "write",
+      "id": "r1",
+      "text": "①×2 : 4x−2y=6 → ②와 같다",
+      "x": 1000,
+      "y": 280,
+      "size": 48,
+      "gn": 21
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "두 번째, [[read11_1]]일 번 식은 엑스 빼기 3와이는 2, 이 번 식은 2엑스 빼기 6와이는 에이예요.[[read11_1e]] [[read11_2]]이 연립방정식의 해가 없으려면 상수 에이는 어떤 조건을 만족해야 할까요?[[read11_2e]] [[n1]]1번 식을 두 배 하면 2엑스 빼기 6와이는 4. 해가 없으려면 좌변은 같고 우변이 달라야 하니까 [[n2]]에이는 4가 아니어야 해요. 에이가 4이면 해가 무수히 많아지니까 조심하세요.",
+   "actions": {
+    "n1": [
+     {
+      "type": "write",
+      "id": "r3",
+      "text": "①×2 : 2x−6y=4",
+      "x": 1000,
+      "y": 560,
+      "size": 50,
+      "gn": 13
+     }
+    ],
+    "n2": [
+     {
+      "type": "write",
+      "id": "r4",
+      "text": "∴ a≠4",
+      "x": 1000,
+      "y": 670,
+      "size": 54,
+      "gn": 5
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r4",
+       "from": 2,
+       "to": 4
+      },
+      "pad": 8
+     }
+    ],
+    "read11_1": [
+     {
+      "type": "underline",
+      "target": "#question-4-1-1",
+      "style": "line",
+      "until": "read11_1e"
+     }
+    ],
+    "read11_2": [
+     {
+      "type": "underline",
+      "target": "#question-4-1-2",
+      "style": "line",
+      "until": "read11_2e"
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[read12_1]]일 번 식은 에이엑스 더하기 2와이는 6, 이 번 식은 3엑스 더하기 와이는 비예요.[[read12_1e]] [[read12_2]]이 연립방정식의 해가 무수히 많을 때, 상수 에이와 비를 구해 봅시다.[[read12_2e]] [[o1]]와이의 계수를 맞추려고 2번 식을 두 배 하면 6엑스 더하기 2와이는 2비. 해가 무수히 많으려면 1번 식과 완전히 같아야 하니까 [[o2]]에이는 6, 2비는 6, [[o3]]비는 3입니다.",
+   "actions": {
+    "o1": [
+     {
+      "type": "underline",
+      "target": "#page-heading-5",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "r5",
+      "text": "②×2 : 6x+2y=2b",
+      "x": 1000,
+      "y": 270,
+      "size": 50,
+      "gn": 14
+     }
+    ],
+    "o2": [
+     {
+      "type": "write",
+      "id": "r6",
+      "text": "a=6, 2b=6",
+      "x": 1000,
+      "y": 370,
+      "size": 52,
+      "gn": 9
+     }
+    ],
+    "o3": [
+     {
+      "type": "write",
+      "id": "r7",
+      "text": "∴ a=6, b=3",
+      "x": 0,
+      "y": 370,
+      "size": 54,
+      "after": "r6",
+      "gn": 10,
+      "gap": 60
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r7",
+       "from": 2,
+       "to": 9
+      },
+      "pad": 8
+     }
+    ],
+    "read12_1": [
+     {
+      "type": "underline",
+      "target": "#question-5-0-1",
+      "style": "line",
+      "until": "read12_1e"
+     }
+    ],
+    "read12_2": [
+     {
+      "type": "underline",
+      "target": "#question-5-0-2",
+      "style": "line",
+      "until": "read12_2e"
+     }
+    ]
+   },
+   "screen": 5
+  },
+  {
+   "say": "네 번째, [[read13_1]]다음 연립방정식 중에서 해가 없는 것을 골라 봅시다.[[read13_1e]] [[read13_2]]먼저 보기 기역. 엑스 더하기 와이는 2, 3엑스 더하기 3와이는 6.[[read13_2e]] [[read13_3]]다음은 보기 니은. 엑스 빼기 2와이는 1, 마이너스 2엑스 더하기 4와이는 3.[[read13_3e]] [[read13_4]]마지막은 보기 디귿. 엑스 더하기 와이는 5, 엑스 빼기 와이는 1.[[read13_4e]] [[p1]]하나씩 견주어 볼게요. [[p2]]기역은 위의 식에 3을 곱하면 3엑스 더하기 3와이는 6으로 아래 식과 같으니까 [[p2b]]해가 무수히 많아요. [[p3]]니은에서 위의 식에 곱할 수는 마이너스 2. 그러면 마이너스 2엑스 더하기 4와이는 마이너스 2. 아래 식과 좌변은 같은데 우변이 마이너스 2와 3으로 다르니까 [[p4]]해가 없어요. [[p5]]디귿은 엑스의 계수는 같지만 와이의 계수가 1과 마이너스 1로 달라서 해가 한 쌍이에요. [[p6]]답은 니은입니다. 오늘은 해가 무수히 많은 연립방정식과 해가 없는 연립방정식을 알아봤어요. 계수를 모두 같게 맞춘 뒤에 상수항을 견주는 것을 기억하세요. 다음 시간에는 연립방정식을 활용해서 수, 평균, 나이에 관한 문제를 풀어 보겠습니다.",
+   "actions": {
+    "p2": [
+     {
+      "type": "write",
+      "id": "s1",
+      "text": "ㄱ. ×3 → 같다",
+      "x": 1000,
+      "y": 520,
+      "size": 46,
+      "gn": 10
+     }
+    ],
+    "p2b": [
+     {
+      "type": "write",
+      "id": "s1b",
+      "text": ": 무수히 많다",
+      "x": 0,
+      "y": 520,
+      "size": 46,
+      "after": "s1",
+      "gn": 8,
+      "gap": 20
+     }
+    ],
+    "p3": [
+     {
+      "type": "write",
+      "id": "s2",
+      "text": "ㄴ. ×(−2) : −2x+4y=−2",
+      "x": 1000,
+      "y": 625,
+      "size": 46,
+      "gn": 20
+     }
+    ],
+    "p4": [
+     {
+      "type": "write",
+      "id": "s2b",
+      "text": "→ 없다",
+      "x": 0,
+      "y": 625,
+      "size": 46,
+      "after": "s2",
+      "gn": 4,
+      "color": "pink",
+      "gap": 30
+     }
+    ],
+    "p5": [
+     {
+      "type": "write",
+      "id": "s3",
+      "text": "ㄷ. y의 계수가 다르다 → 한 쌍",
+      "x": 1000,
+      "y": 730,
+      "size": 46,
+      "gn": 19
+     }
+    ],
+    "p6": [
+     {
+      "type": "write",
+      "id": "s4",
+      "text": "∴ ㄴ",
+      "x": 1000,
+      "y": 850,
+      "size": 56,
+      "gn": 3
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "s4",
+       "from": 2,
+       "to": 2
+      },
+      "pad": 8
+     }
+    ],
+    "read13_1": [
+     {
+      "type": "underline",
+      "target": "#question-5-1",
+      "style": "line",
+      "until": "read13_1e"
+     }
+    ],
+    "read13_2": [
+     {
+      "type": "underline",
+      "target": "#question-5-2",
+      "style": "line",
+      "until": "read13_2e"
+     }
+    ],
+    "read13_3": [
+     {
+      "type": "underline",
+      "target": "#question-5-3",
+      "style": "line",
+      "until": "read13_3e"
+     }
+    ],
+    "read13_4": [
+     {
+      "type": "underline",
+      "target": "#question-5-4",
+      "style": "line",
+      "until": "read13_4e"
+     }
+    ]
+   }
+  }
+ ]
+}

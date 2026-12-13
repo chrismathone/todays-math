@@ -1,0 +1,32 @@
+{
+  "figures": [
+    {
+      "problems": [
+        1
+      ],
+      "tag": "prism",
+      "altText": "삼각기둥. 가려진 모서리는 점선으로 표시했다.",
+      "actions": [
+        {
+          "segment": 16,
+          "marker": "q0"
+        }
+      ],
+      "widthMm": 45
+    },
+    {
+      "problems": [
+        2
+      ],
+      "tag": "midpoints",
+      "altText": "선분 위에 조건에 따라 차례로 표시한 점 A, M, N, B.",
+      "actions": [
+        {
+          "segment": 17,
+          "marker": "r0-s1"
+        }
+      ],
+      "widthMm": 80
+    }
+  ]
+}

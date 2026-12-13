@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-2-4-multiply",
+    "unitCode": "J10204",
+    "grade": "중1",
+    "chapter": "2. 정수와 유리수",
+    "section": "유리수의 곱셈"
+  },
+  "sourceRevision": "ad6b4b965c3c6e05d494342b5561756796c39f8cd12b6b1cd307c12d27d81f7f",
+  "editionRevision": "e56642de345fcbf0e7236e3d9baae2468af3f243ac20dd6a623e19d41aaaafd2",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-2-4-multiply",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 19,
+            "marker": "read_q1",
+            "action": 0,
+            "target": "#q1",
+            "until": "read_q1_end"
+          }
+        ]
+      },
+      "prompt": "$\\left(-\\frac{5}{6}\\right)\\times\\left(+\\frac{3}{10}\\right)$을 계산하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ −\\frac{1}{4}",
+          "source": {
+            "screen": 5,
+            "segment": 19,
+            "marker": "t4",
+            "action": 0,
+            "ref": "t4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ −\\frac{1}{4}",
+          "source": {
+            "screen": 5,
+            "segment": 19,
+            "marker": "t4",
+            "action": 1,
+            "ref": "t4",
+            "from": 2,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. (−\\frac{5}{6})×(+\\frac{3}{10})",
+          "source": {
+            "screen": 5,
+            "segment": 19,
+            "marker": "t0",
+            "action": 0,
+            "ref": "t0"
+          }
+        },
+        {
+          "latex": "= −(\\frac{5}{6}×\\frac{3}{10})",
+          "source": {
+            "screen": 5,
+            "segment": 19,
+            "marker": "t1",
+            "action": 0,
+            "ref": "t1"
+          }
+        },
+        {
+          "latex": "1",
+          "source": {
+            "screen": 5,
+            "segment": 19,
+            "marker": "t2",
+            "action": 1,
+            "ref": "t5"
+          }
+        },
+        {
+          "latex": "2",
+          "source": {
+            "screen": 5,
+            "segment": 19,
+            "marker": "t2",
+            "action": 3,
+            "ref": "t10"
+          }
+        },
+        {
+          "latex": "1",
+          "source": {
+            "screen": 5,
+            "segment": 19,
+            "marker": "t3",
+            "action": 1,
+            "ref": "t3"
+          }
+        },
+        {
+          "latex": "2",
+          "source": {
+            "screen": 5,
+            "segment": 19,
+            "marker": "t3",
+            "action": 2,
+            "ref": "t6"
+          }
+        },
+        {
+          "latex": ", ∴ −\\frac{1}{4}",
+          "source": {
+            "screen": 5,
+            "segment": 19,
+            "marker": "t4",
+            "action": 0,
+            "ref": "t4"
+          }
+        }
+      ],
+      "id": "lecture:m1-2-4-multiply:1",
+      "externalId": "lecture:m1-2-4-multiply:1:e56642de345fcbf0e7236e3d",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$-\\frac14$"
+      },
+      "solution": {
+        "markdown": "부호가 다르므로 음수다. 곱의 절댓값은 $\\frac{5\\times3}{6\\times10}=\\frac14$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 부호가 다르므로 음수다. 곱의 절댓값은 $\\frac{5\\times3}{6\\times10}=\\frac14$이다.",
+        "곱을 $\\frac3{10}$으로 나누면 $-\\frac14\\times\\frac{10}3=-\\frac56$이 되어 처음 수가 돌아온다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 20,
+            "marker": "u1",
+            "action": 0,
+            "target": "#q2",
+            "until": "u1e"
+          }
+        ]
+      },
+      "prompt": "$(-2)\\times(+5)\\times(-3)\\times(-1)$을 계산하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ −30",
+          "source": {
+            "screen": 5,
+            "segment": 20,
+            "marker": "u3",
+            "action": 0,
+            "ref": "u3"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ −30",
+          "source": {
+            "screen": 5,
+            "segment": 20,
+            "marker": "u3",
+            "action": 1,
+            "ref": "u3",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. (−2)×(+5)×(−3)×(−1)",
+          "source": {
+            "screen": 5,
+            "segment": 20,
+            "marker": "u1-s1",
+            "action": 0,
+            "ref": "u1"
+          }
+        },
+        {
+          "latex": "= −(2×5×3×1)",
+          "source": {
+            "screen": 5,
+            "segment": 20,
+            "marker": "u2",
+            "action": 0,
+            "ref": "u2"
+          }
+        },
+        {
+          "latex": ", ∴ −30",
+          "source": {
+            "screen": 5,
+            "segment": 20,
+            "marker": "u3",
+            "action": 0,
+            "ref": "u3"
+          }
+        }
+      ],
+      "id": "lecture:m1-2-4-multiply:2",
+      "externalId": "lecture:m1-2-4-multiply:2:e56642de345fcbf0e7236e3d",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$-30$"
+      },
+      "solution": {
+        "markdown": "음수가 3개라 곱은 음수이고, 절댓값은 2×5×3×1=30이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 음수가 3개라 곱은 음수이고, 절댓값은 2×5×3×1=30이다.",
+        "앞에서 두 수씩 묶으면 $(-2)\\times5=-10$, $(-3)\\times(-1)=3$이므로 곱은 -30이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 21,
+            "marker": "v1-s1",
+            "action": 0,
+            "target": "#q3",
+            "until": "v1-s1e"
+          }
+        ]
+      },
+      "prompt": "$-2^2\\times(-1)^5$을 계산하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ +4",
+          "source": {
+            "screen": 5,
+            "segment": 21,
+            "marker": "v3answer",
+            "action": 0,
+            "ref": "v3_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ +4",
+          "source": {
+            "screen": 5,
+            "segment": 21,
+            "marker": "v3answer",
+            "action": 1,
+            "ref": "v3_answer",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. −2^2 = −4",
+          "source": {
+            "screen": 5,
+            "segment": 21,
+            "marker": "v1",
+            "action": 0,
+            "ref": "v1"
+          }
+        },
+        {
+          "latex": "(−1)^5 = −1",
+          "source": {
+            "screen": 5,
+            "segment": 21,
+            "marker": "v2",
+            "action": 0,
+            "ref": "v2"
+          }
+        },
+        {
+          "latex": "(−4)×(−1)",
+          "source": {
+            "screen": 5,
+            "segment": 21,
+            "marker": "v3",
+            "action": 0,
+            "ref": "v3"
+          }
+        },
+        {
+          "latex": ", ∴ +4",
+          "source": {
+            "screen": 5,
+            "segment": 21,
+            "marker": "v3answer",
+            "action": 0,
+            "ref": "v3_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-2-4-multiply:3",
+      "externalId": "lecture:m1-2-4-multiply:3:e56642de345fcbf0e7236e3d",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$+4$"
+      },
+      "solution": {
+        "markdown": "거듭제곱을 먼저 계산하면 $-2^2=-4$이고 $(-1)^5=-1$이다. 두 음수의 곱은 +4다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 거듭제곱을 먼저 계산하면 $-2^2=-4$이고 $(-1)^5=-1$이다. 두 음수의 곱은 +4다.",
+        "$(-1)^5$에서 $(-1)$ 두 쌍을 1로 만들면 -1만 남는다. -4에 -1을 곱하면 부호가 바뀐다."
+      ]
+    }
+  ]
+}

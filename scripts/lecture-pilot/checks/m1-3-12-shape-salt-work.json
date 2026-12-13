@@ -1,0 +1,307 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-3-12-shape-salt-work",
+    "unitCode": "J10312",
+    "grade": "중1",
+    "chapter": "3. 방정식",
+    "section": "일차방정식의 활용(도형, 농도, 일)"
+  },
+  "sourceRevision": "a7cfdc8b93e0d5323368c3bd4fa0635b2a7fc08617562c17e1d09e72c987606c",
+  "editionRevision": "67fbd70a001267d28d6fbabc756644fe2fd7832ba653f030c28ab76274d20b2b",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-3-12-shape-salt-work",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 0,
+            "anchors": [
+              "q1",
+              "question1_1",
+              "question1_2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 9,
+            "marker": "read_question1_1",
+            "action": 0,
+            "target": "#question1_1",
+            "until": "read_question1_1_end"
+          },
+          {
+            "screen": 3,
+            "segment": 9,
+            "marker": "read_question1_2",
+            "action": 0,
+            "target": "#question1_2",
+            "until": "read_question1_2_end"
+          }
+        ]
+      },
+      "prompt": "10%의 소금물 200g에서 물을 증발시켜 16%의 소금물을 만들려고 한다. 몇 g의 물을 증발시켜야 하는지 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 75g",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "j4",
+            "action": 1,
+            "ref": "H5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 75g",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "j4",
+            "action": 2,
+            "ref": "H5",
+            "from": 0,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. ① 증발시킬 물 : x g",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "j1",
+            "action": 0,
+            "ref": "H1"
+          }
+        },
+        {
+          "latex": "② \\frac{10}{100}×200=\\frac{16}{100}×(200−x)",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "j2",
+            "action": 0,
+            "ref": "H2"
+          }
+        },
+        {
+          "latex": "③ 2000=3200−16x, x=75",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "j3",
+            "action": 0,
+            "ref": "H3"
+          }
+        },
+        {
+          "latex": "④ 125×0.16=20 (○)",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "j4",
+            "action": 0,
+            "ref": "H4"
+          }
+        },
+        {
+          "latex": "∴ 75g",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "j4",
+            "action": 1,
+            "ref": "H5"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-12-shape-salt-work:1",
+      "externalId": "lecture:m1-3-12-shape-salt-work:1:67fbd70a001267d28d6fbabc",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "75그램"
+      },
+      "solution": {
+        "markdown": "소금의 양은 증발 전후 같으므로 $0.10\\times200=0.16(200-x)$이다. 풀면 남은 소금물은 125그램이므로 물 75그램을 증발시켰다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 소금의 양은 증발 전후 같으므로 $0.10\\times200=0.16(200-x)$이다. 풀면 남은 소금물은 125그램이므로 물 75그램을 증발시켰다.",
+        "125그램의 16%는 20그램으로 처음 소금 20그램과 같다. 질량의 차는 $200-125=75$그램이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 1,
+            "anchors": [
+              "q2",
+              "question2_1",
+              "question2_2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 10,
+            "marker": "read_question2_1",
+            "action": 0,
+            "target": "#question2_1",
+            "until": "read_question2_1_end"
+          },
+          {
+            "screen": 3,
+            "segment": 10,
+            "marker": "read_question2_2",
+            "action": 0,
+            "target": "#question2_2",
+            "until": "read_question2_2_end"
+          }
+        ]
+      },
+      "prompt": "어떤 일을 하는 데 A는 10일, B는 15일이 걸린다. 이 일을 A와 B가 함께 하면 며칠이 걸리는지 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 6일",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k4c",
+            "action": 0,
+            "ref": "K5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 6일",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k4c",
+            "action": 1,
+            "ref": "K5",
+            "from": 0,
+            "to": 3
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. ① 함께 걸리는 날수 : x일",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k1",
+            "action": 0,
+            "ref": "K1"
+          }
+        },
+        {
+          "latex": "② (\\frac{1}{10}+\\frac{1}{15})x=1",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k2",
+            "action": 0,
+            "ref": "K2"
+          }
+        },
+        {
+          "latex": "③ 3x+2x=30, x=6",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k3",
+            "action": 0,
+            "ref": "K3"
+          }
+        },
+        {
+          "latex": "④ 0.6",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k4",
+            "action": 0,
+            "ref": "K4"
+          }
+        },
+        {
+          "latex": "+0.4=1 (○)",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k4b",
+            "action": 0,
+            "ref": "K4b"
+          }
+        },
+        {
+          "latex": "∴ 6일",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k4c",
+            "action": 0,
+            "ref": "K5"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-12-shape-salt-work:2",
+      "externalId": "lecture:m1-3-12-shape-salt-work:2:67fbd70a001267d28d6fbabc",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "6일"
+      },
+      "solution": {
+        "markdown": "하루에 함께 하는 일의 양은 $\\frac1{10}+\\frac1{15}=\\frac16$이다. 전체를 끝내려면 6일이 걸린다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 하루에 함께 하는 일의 양은 $\\frac1{10}+\\frac1{15}=\\frac16$이다. 전체를 끝내려면 6일이 걸린다.",
+        "전체를 30칸으로 생각하면 하루에 A는 3칸, B는 2칸을 한다. 30칸을 하루 5칸씩 완료하려면 6일이다."
+      ]
+    }
+  ]
+}

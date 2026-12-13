@@ -1,0 +1,487 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-3-7-solution-use",
+    "unitCode": "J10307",
+    "grade": "중1",
+    "chapter": "3. 방정식",
+    "section": "일차방정식의 활용(해의 응용)"
+  },
+  "sourceRevision": "ba74e1f98a19116770fd3f78a9087383ce6dc7126232e61f1518669812555641",
+  "editionRevision": "1aac11eb9b4daac8eecc7c616727ef804183d66f26815bf175ce4ae39a0fbe7b",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-3-7-solution-use",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m0-s1",
+            "action": 0,
+            "target": "#q1",
+            "until": "m0-s1e"
+          }
+        ]
+      },
+      "prompt": "$x=-2$가 $2x+a=3x+9$의 해일 때, 상수 $a$의 값을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ a=7",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m2",
+            "action": 1,
+            "ref": "r1c"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "a=7",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m2-s1",
+            "action": 0,
+            "ref": "r1c",
+            "from": 5,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2×(-2)+a=3×(-2)+9",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m1a",
+            "action": 0,
+            "ref": "r1a"
+          }
+        },
+        {
+          "latex": "→ -4+a=-6+9",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "-4+a=3",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m2",
+            "action": 0,
+            "ref": "r1b"
+          }
+        },
+        {
+          "latex": "1. ∴ a=7",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m2",
+            "action": 1,
+            "ref": "r1c"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-7-solution-use:1",
+      "externalId": "lecture:m1-3-7-solution-use:1:1aac11eb9b4daac8eecc7c61",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$a=7$"
+      },
+      "solution": {
+        "markdown": "$x=-2$를 넣으면 $-4+a=-6+9=3$이므로 $a=7$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $x=-2$를 넣으면 $-4+a=-6+9=3$이므로 $a=7$이다.",
+        "해와 상수를 함께 대입하면 좌변 $2(-2)+7=3$, 우변 $3(-2)+9=3$이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o0",
+            "action": 0,
+            "target": "#q2",
+            "until": "o0e"
+          }
+        ]
+      },
+      "prompt": "$x$에 대한 두 방정식 $2x-3=5$와 $ax+2=-10$의 해가 같을 때, 상수 $a$의 값을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ a=-3",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o3",
+            "action": 1,
+            "ref": "r3d"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "a=-3",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o3-s1",
+            "action": 0,
+            "ref": "r3d",
+            "from": 5,
+            "to": 8
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2x=8, x=4",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o1",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "4a+2=-10",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o2",
+            "action": 0,
+            "ref": "r3b"
+          }
+        },
+        {
+          "latex": "4a=-12",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o3",
+            "action": 0,
+            "ref": "r3c"
+          }
+        },
+        {
+          "latex": "2. ∴ a=-3",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o3",
+            "action": 1,
+            "ref": "r3d"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-7-solution-use:2",
+      "externalId": "lecture:m1-3-7-solution-use:2:1aac11eb9b4daac8eecc7c61",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$a=-3$"
+      },
+      "solution": {
+        "markdown": "첫 식의 해는 4다. 둘째 식에 넣으면 $4a+2=-10$이므로 $4a=-12$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 첫 식의 해는 4다. 둘째 식에 넣으면 $4a+2=-10$이므로 $4a=-12$이다.",
+        "$a=-3$일 때 둘째 식을 $-3x=-12$로 풀면 첫 식과 같은 $x=4$이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 0,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 14,
+            "marker": "s0",
+            "action": 0,
+            "target": "#q3",
+            "until": "s0e"
+          }
+        ]
+      },
+      "prompt": "비례식 $5:x=10:16$을 만족하는 $x$의 값을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=8",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "s2",
+            "action": 0,
+            "ref": "r4c"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=8",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "s2",
+            "action": 1,
+            "ref": "r4c",
+            "from": 5,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "5×16",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "s3",
+            "action": 0,
+            "ref": "r4"
+          }
+        },
+        {
+          "latex": "=80",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "s4",
+            "action": 0,
+            "ref": "r4x"
+          }
+        },
+        {
+          "latex": "10x=80",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "s1",
+            "action": 0,
+            "ref": "r4b"
+          }
+        },
+        {
+          "latex": "3. ∴ x=8",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "s2",
+            "action": 0,
+            "ref": "r4c"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-7-solution-use:3",
+      "externalId": "lecture:m1-3-7-solution-use:3:1aac11eb9b4daac8eecc7c61",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=8$"
+      },
+      "solution": {
+        "markdown": "비례식의 외항의 곱과 내항의 곱이 같아서 $5\\times16=10x$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 비례식의 외항의 곱과 내항의 곱이 같아서 $5\\times16=10x$이다.",
+        "$10:16$을 2로 약분하면 $5:8$과 같다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 1,
+            "anchors": [
+              "q4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 15,
+            "marker": "t0",
+            "action": 0,
+            "target": "#q4",
+            "until": "t0e"
+          }
+        ]
+      },
+      "prompt": "비례식 $(x-1):2=(x+3):4$를 만족하는 $x$의 값을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=5",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "t3",
+            "action": 1,
+            "ref": "r2d"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=5",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "t3-s1",
+            "action": 0,
+            "ref": "r2d",
+            "from": 5,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "4(x-1)=2(x+3)",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "t1",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "4x-4=2x+6",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "t2",
+            "action": 0,
+            "ref": "r2b"
+          }
+        },
+        {
+          "latex": "2x=10",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "t3",
+            "action": 0,
+            "ref": "r2c"
+          }
+        },
+        {
+          "latex": "4. ∴ x=5",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "t3",
+            "action": 1,
+            "ref": "r2d"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-7-solution-use:4",
+      "externalId": "lecture:m1-3-7-solution-use:4:1aac11eb9b4daac8eecc7c61",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=5$"
+      },
+      "solution": {
+        "markdown": "$4(x-1)=2(x+3)$을 풀면 $4x-4=2x+6$, $2x=10$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $4(x-1)=2(x+3)$을 풀면 $4x-4=2x+6$, $2x=10$이다.",
+        "5를 넣으면 양쪽이 $4:2$와 $8:4$로 같은 비이다."
+      ]
+    }
+  ]
+}

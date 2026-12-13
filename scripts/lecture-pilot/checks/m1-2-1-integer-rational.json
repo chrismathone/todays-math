@@ -1,0 +1,1017 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-2-1-integer-rational",
+    "unitCode": "J10201",
+    "grade": "중1",
+    "chapter": "2. 정수와 유리수",
+    "section": "정수와 유리수"
+  },
+  "sourceRevision": "e7902d83ca5f06fff66b6aaa73b8b1764f39d218148ace48e8917b3bb24bb56b",
+  "editionRevision": "ea62706017ef11a4ac63d4420215a0357d70ed9fb2402cd54c2005ad5906aa28",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-2-1-integer-rational",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 17,
+        "marker": "r1-s1",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1055,
+            720
+          ],
+          [
+            1860,
+            720
+          ]
+        ],
+        "arrow": true,
+        "id": "nb"
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 17,
+        "marker": "r1-s1",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1100,
+            706
+          ],
+          [
+            1100,
+            734
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 17,
+        "marker": "r1-s1",
+        "action": 3
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1240,
+            706
+          ],
+          [
+            1240,
+            734
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 17,
+        "marker": "r1-s1",
+        "action": 5
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1380,
+            706
+          ],
+          [
+            1380,
+            734
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 17,
+        "marker": "r1-s1",
+        "action": 7
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1520,
+            706
+          ],
+          [
+            1520,
+            734
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 17,
+        "marker": "r1-s1",
+        "action": 9
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1660,
+            706
+          ],
+          [
+            1660,
+            734
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 17,
+        "marker": "r1-s1",
+        "action": 11
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1800,
+            706
+          ],
+          [
+            1800,
+            734
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 17,
+        "marker": "r1-s1",
+        "action": 13
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1170,
+            712
+          ],
+          [
+            1170,
+            728
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 17,
+        "marker": "r1-s1",
+        "action": 14
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1566.6666666666667,
+            712
+          ],
+          [
+            1566.6666666666667,
+            728
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 17,
+        "marker": "r1-s1",
+        "action": 15
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1613.3333333333333,
+            712
+          ],
+          [
+            1613.3333333333333,
+            728
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 17,
+        "marker": "r2",
+        "action": 0
+      },
+      "data": {
+        "type": "pt",
+        "x": 1170,
+        "y": 720,
+        "r": 14.5,
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 17,
+        "marker": "r3",
+        "action": 0
+      },
+      "data": {
+        "type": "pt",
+        "x": 1613.3,
+        "y": 720,
+        "r": 14.5,
+        "color": "pink"
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          },
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q-a",
+              "q-b",
+              "q-c",
+              "q-d",
+              "q-e",
+              "q-f"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "read_q1",
+            "action": 0,
+            "target": "#q1",
+            "until": "read_q1_end"
+          },
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "read_q_a",
+            "action": 0,
+            "target": "#q-a",
+            "until": "read_q_a_end"
+          },
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "read_q_b",
+            "action": 0,
+            "target": "#q-b",
+            "until": "read_q_b_end"
+          },
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "read_q_c",
+            "action": 0,
+            "target": "#q-c",
+            "until": "read_q_c_end"
+          },
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "read_q_d",
+            "action": 0,
+            "target": "#q-d",
+            "until": "read_q_d_end"
+          },
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "read_q_e",
+            "action": 0,
+            "target": "#q-e",
+            "until": "read_q_e_end"
+          },
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "read_q_f",
+            "action": 0,
+            "target": "#q-f",
+            "until": "read_q_f_end"
+          }
+        ]
+      },
+      "prompt": "다음 수 중에서 정수를 모두 고르시오.",
+      "choices": [
+        {
+          "label": null,
+          "markdown": "$-3$"
+        },
+        {
+          "label": null,
+          "markdown": "$+\\frac{6}{2}$"
+        },
+        {
+          "label": null,
+          "markdown": "$0$"
+        },
+        {
+          "label": null,
+          "markdown": "$-\\frac{2}{5}$"
+        },
+        {
+          "label": null,
+          "markdown": "$+1.7$"
+        },
+        {
+          "label": null,
+          "markdown": "$7$"
+        }
+      ],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ −3, +\\frac{6}{2}, 0, 7",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "q1",
+            "action": 0,
+            "ref": "a1"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "+\\frac{6}{2}",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p4",
+            "action": 0,
+            "ref": "w1"
+          }
+        },
+        {
+          "latex": "= +3",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p4b",
+            "action": 0,
+            "ref": "w1z"
+          }
+        },
+        {
+          "latex": "∴ −3, +\\frac{6}{2}, 0, 7",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "q1",
+            "action": 0,
+            "ref": "a1"
+          }
+        }
+      ],
+      "id": "lecture:m1-2-1-integer-rational:1",
+      "externalId": "lecture:m1-2-1-integer-rational:1:ea62706017ef11a4ac63d442",
+      "questionType": "객관식",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$-3$, $+\\frac{6}{2}$, $0$, $7$"
+      },
+      "solution": {
+        "markdown": "$+\\frac{6}{2}=+3$이다. -3, 3, 0, 7은 정수이며 나머지 두 수는 연속한 두 정수 사이에 있다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $+\\frac{6}{2}=+3$이다. -3, 3, 0, 7은 정수이며 나머지 두 수는 연속한 두 정수 사이에 있다.",
+        "모든 수를 10을 분모로 쓰면 분자는 차례로 −30, 30, 0, −4, 17, 70이다. 10의 배수인 분자를 가진 네 수를 고른다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 16,
+            "marker": "read_q2",
+            "action": 0,
+            "target": "#q2",
+            "until": "read_q2_end"
+          },
+          {
+            "screen": 5,
+            "segment": 16,
+            "marker": "q3",
+            "action": 0,
+            "target": "#q-d",
+            "until": null
+          },
+          {
+            "screen": 5,
+            "segment": 16,
+            "marker": "q3",
+            "action": 1,
+            "target": "#q-e",
+            "until": null
+          }
+        ]
+      },
+      "prompt": "1번의 수 중에서 정수가 아닌 유리수를 모두 고르시오.",
+      "choices": [],
+      "choiceSourceOrdinal": 1,
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ −\\frac{2}{5}, +1.7",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "q3",
+            "action": 2,
+            "ref": "a2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "−\\frac{2}{5}, +1.7",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "q3",
+            "action": 3,
+            "ref": "a2",
+            "from": 2,
+            "to": 11
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "∴ −\\frac{2}{5}, +1.7",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "q3",
+            "action": 2,
+            "ref": "a2"
+          }
+        }
+      ],
+      "id": "lecture:m1-2-1-integer-rational:2",
+      "externalId": "lecture:m1-2-1-integer-rational:2:ea62706017ef11a4ac63d442",
+      "questionType": "객관식",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$-\\frac{2}{5}$, $+1.7$"
+      },
+      "solution": {
+        "markdown": "$-\\frac{2}{5}$는 -1과 0 사이, 1.7은 1과 2 사이에 있다. $1.7=\\frac{17}{10}$이므로 두 수 모두 정수가 아닌 유리수다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $-\\frac{2}{5}$는 -1과 0 사이, 1.7은 1과 2 사이에 있다. $1.7=\\frac{17}{10}$이므로 두 수 모두 정수가 아닌 유리수다.",
+        "나머지 네 수는 모두 분모를 1로 나타낼 수 있다. 분모가 각각 5와 10인 두 기약분수만 정수가 아니다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 3,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r1",
+            "action": 0,
+            "target": "#q3",
+            "until": "r1e"
+          }
+        ]
+      },
+      "prompt": "수직선 위의 두 점 A, B가 나타내는 수를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ A : −\\frac{5}{2}",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r2b",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "−\\frac{5}{2}",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r2b",
+            "action": 1,
+            "ref": "a3",
+            "from": 6,
+            "to": 9
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ B : +\\frac{2}{3}",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r3b",
+            "action": 0,
+            "ref": "a4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "+\\frac{2}{3}",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r3b",
+            "action": 1,
+            "ref": "a4",
+            "from": 6,
+            "to": 9
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "−3",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r1-s1",
+            "action": 2,
+            "ref": "nbt0"
+          }
+        },
+        {
+          "latex": "−2",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r1-s1",
+            "action": 4,
+            "ref": "nbt1"
+          }
+        },
+        {
+          "latex": "−1",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r1-s1",
+            "action": 6,
+            "ref": "nbt2"
+          }
+        },
+        {
+          "latex": "0",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r1-s1",
+            "action": 8,
+            "ref": "nbt3"
+          }
+        },
+        {
+          "latex": "+1",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r1-s1",
+            "action": 10,
+            "ref": "nbt4"
+          }
+        },
+        {
+          "latex": "+2",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r1-s1",
+            "action": 12,
+            "ref": "nbt5"
+          }
+        },
+        {
+          "latex": "A",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r2",
+            "action": 1,
+            "ref": "qA"
+          }
+        },
+        {
+          "latex": "∴ A : −\\frac{5}{2}",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r2b",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "B",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r3",
+            "action": 1,
+            "ref": "qB"
+          }
+        },
+        {
+          "latex": "∴ B : +\\frac{2}{3}",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r3b",
+            "action": 0,
+            "ref": "a4"
+          }
+        }
+      ],
+      "id": "lecture:m1-2-1-integer-rational:3",
+      "externalId": "lecture:m1-2-1-integer-rational:3:ea62706017ef11a4ac63d442",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [
+        {
+          "id": "lecture:m1-2-1-integer-rational:figure:number-line",
+          "role": "prompt",
+          "choiceIndex": 0,
+          "sourceWidthMm": 95,
+          "altText": "−3부터 +2까지의 눈금, 그 사이에 표시된 두 점 A와 B.",
+          "source": {
+            "kind": "board-actions",
+            "actions": [
+              {
+                "segment": 17,
+                "marker": "r1-s1"
+              },
+              {
+                "segment": 17,
+                "marker": "r2"
+              },
+              {
+                "segment": 17,
+                "marker": "r3"
+              }
+            ]
+          },
+          "spec": {
+            "version": "board-check-1",
+            "actions": [
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1055,
+                    720
+                  ],
+                  [
+                    1860,
+                    720
+                  ]
+                ],
+                "arrow": true,
+                "id": "nb"
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1100,
+                    706
+                  ],
+                  [
+                    1100,
+                    734
+                  ]
+                ]
+              },
+              {
+                "type": "write",
+                "id": "nbt0",
+                "text": "−3",
+                "x": 1100,
+                "y": 782,
+                "size": 42,
+                "align": "center"
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1240,
+                    706
+                  ],
+                  [
+                    1240,
+                    734
+                  ]
+                ]
+              },
+              {
+                "type": "write",
+                "id": "nbt1",
+                "text": "−2",
+                "x": 1240,
+                "y": 782,
+                "size": 42,
+                "align": "center"
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1380,
+                    706
+                  ],
+                  [
+                    1380,
+                    734
+                  ]
+                ]
+              },
+              {
+                "type": "write",
+                "id": "nbt2",
+                "text": "−1",
+                "x": 1380,
+                "y": 782,
+                "size": 42,
+                "align": "center"
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1520,
+                    706
+                  ],
+                  [
+                    1520,
+                    734
+                  ]
+                ]
+              },
+              {
+                "type": "write",
+                "id": "nbt3",
+                "text": "0",
+                "x": 1520,
+                "y": 782,
+                "size": 42,
+                "align": "center"
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1660,
+                    706
+                  ],
+                  [
+                    1660,
+                    734
+                  ]
+                ]
+              },
+              {
+                "type": "write",
+                "id": "nbt4",
+                "text": "+1",
+                "x": 1660,
+                "y": 782,
+                "size": 42,
+                "align": "center"
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1800,
+                    706
+                  ],
+                  [
+                    1800,
+                    734
+                  ]
+                ]
+              },
+              {
+                "type": "write",
+                "id": "nbt5",
+                "text": "+2",
+                "x": 1800,
+                "y": 782,
+                "size": 42,
+                "align": "center"
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1170,
+                    712
+                  ],
+                  [
+                    1170,
+                    728
+                  ]
+                ]
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1566.6666666666667,
+                    712
+                  ],
+                  [
+                    1566.6666666666667,
+                    728
+                  ]
+                ]
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1613.3333333333333,
+                    712
+                  ],
+                  [
+                    1613.3333333333333,
+                    728
+                  ]
+                ]
+              },
+              {
+                "type": "pt",
+                "x": 1170,
+                "y": 720,
+                "r": 14.5,
+                "color": "pink"
+              },
+              {
+                "type": "write",
+                "id": "qA",
+                "text": "A",
+                "x": 1170,
+                "y": 675,
+                "size": 44,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "pt",
+                "x": 1613.3,
+                "y": 720,
+                "r": 14.5,
+                "color": "pink"
+              },
+              {
+                "type": "write",
+                "id": "qB",
+                "text": "B",
+                "x": 1613.3,
+                "y": 675,
+                "size": 44,
+                "gn": 1,
+                "align": "center"
+              }
+            ]
+          },
+          "svg": "<svg viewBox=\"0 0 640 141.531\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"scale(0.777642770)\"><g transform=\"translate(-1046 -622)\"><path d=\"M 1055.0 720.0 L 1860.0 720.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1844.0 728.0 L 1860.0 720.0 L 1844.0 712.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1100.0 706.0 L 1100.0 734.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1100.0\" y=\"782.0\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"−3\">−3</text><path d=\"M 1240.0 706.0 L 1240.0 734.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1240.0\" y=\"782.0\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"−2\">−2</text><path d=\"M 1380.0 706.0 L 1380.0 734.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1380.0\" y=\"782.0\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"−1\">−1</text><path d=\"M 1520.0 706.0 L 1520.0 734.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1520.0\" y=\"782.0\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"0\">0</text><path d=\"M 1660.0 706.0 L 1660.0 734.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1660.0\" y=\"782.0\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"+1\">+1</text><path d=\"M 1800.0 706.0 L 1800.0 734.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1800.0\" y=\"782.0\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"+2\">+2</text><path d=\"M 1170.0 712.0 L 1170.0 728.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1566.7 712.0 L 1566.7 728.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1613.3 712.0 L 1613.3 728.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><circle cx=\"1170.0\" cy=\"720.0\" r=\"14.5\" fill=\"#000\" /><text x=\"1170.0\" y=\"675.0\" font-size=\"44\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"A\">A</text><circle cx=\"1613.3\" cy=\"720.0\" r=\"14.5\" fill=\"#000\" /><text x=\"1613.3\" y=\"675.0\" font-size=\"44\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"B\">B</text></g></g></svg>",
+          "sha256": "a04074285f222ead7010f00eed13984c64417cc387601ce2f46b1ed6ca48f61f",
+          "widthPx": 640,
+          "heightPx": 142
+        }
+      ],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$A:-\\frac52$, $B:+\\frac23$"
+      },
+      "solution": {
+        "markdown": "A는 -3과 -2의 한가운데이므로 $-3+\\frac12=-\\frac52$이다. B는 0과 +1 사이를 셋으로 나눈 두 번째 눈금이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. A는 -3과 -2의 한가운데이므로 $-3+\\frac12=-\\frac52$이다. B는 0과 +1 사이를 셋으로 나눈 두 번째 눈금이다.",
+        "A에서 양쪽 정수까지는 각각 0.5이고, B에서 0과 1까지 거리는 각각 $\\frac23$, $\\frac13$이다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "816eda3a1e878cb3f2235f1a3ae9aeccaef8cc2d195d778f26048a0e2aba009a"
+  }
+}

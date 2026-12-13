@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
+import { generalBankWhere } from "@/lib/problemEligibility";
 import { MOCK_PROBLEMS, MOCK_UNITS } from "@/mocks/data";
 import { GET } from "@/app/api/studio/problems/[id]/route";
 
@@ -62,7 +63,7 @@ describe("single bank row refresh", () => {
         directUseAllowed ? null : "출제가 잠긴 문항입니다.",
       );
       expect(find.mock.calls[0][0]?.where).toEqual({
-        AND: [{ id: row.id }, { pool: "shared" }],
+        AND: [{ id: row.id }, generalBankWhere("selected")],
       });
     },
   );

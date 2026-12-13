@@ -1,0 +1,375 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m3-3-2-quad-formula",
+    "unitCode": "J30302",
+    "grade": "중3",
+    "chapter": "3. 이차방정식",
+    "section": "이차방정식의 근의 공식과 응용"
+  },
+  "sourceRevision": "47a28852c67ad2bd1fc8ff13460caba253c302815349165251b1455dd16cdfb7",
+  "editionRevision": "fa88caad93a8b7f3fcaf87a60dc68e0acd546daeaea01c516e7a78b5a8cfd98a",
+  "video": {
+    "registrationJobId": "lecture-pilot:m3-3-2-quad-formula",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 12,
+            "marker": "s0",
+            "action": 0,
+            "target": "#q1",
+            "until": "s0e"
+          }
+        ]
+      },
+      "prompt": "$3x^2-5x+1=0$을 푸시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=\\frac{5±\\sqrt{13}}{6}",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "s2",
+            "action": 0,
+            "ref": "a1b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "x=\\frac{5±\\sqrt{25−12}}{6}",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "s1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "latex": "∴ x=\\frac{5±\\sqrt{13}}{6}",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "s2",
+            "action": 0,
+            "ref": "a1b"
+          }
+        }
+      ],
+      "id": "lecture:m3-3-2-quad-formula:1",
+      "externalId": "lecture:m3-3-2-quad-formula:1:fa88caad93a8b7f3fcaf87a6",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=\\frac{5\\pm\\sqrt{13}}6$"
+      },
+      "solution": {
+        "markdown": "근의 공식에서 $a=3,b=-5,c=1$을 넣는다. 근호 안은 $25-12=13$이고 분모는 6이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 근의 공식에서 $a=3,b=-5,c=1$을 넣는다. 근호 안은 $25-12=13$이고 분모는 6이다.",
+        "원래 식에 12를 곱해 정리하면 $(6x-5)^2=13$이다. 두 값 모두 해당한다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "t0",
+            "action": 0,
+            "target": "#q2",
+            "until": "t0e"
+          }
+        ]
+      },
+      "prompt": "$x^2-6x+2=0$을 푸시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=3±\\sqrt{7}",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "t3",
+            "action": 0,
+            "ref": "a2b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "x=\\frac{6±\\sqrt{36−8}}{2}",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "t1",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "latex": "=\\frac{6±2\\sqrt{7}}{2}",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "t2",
+            "action": 0,
+            "ref": "a2c"
+          }
+        },
+        {
+          "latex": "∴ x=3±\\sqrt{7}",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "t3",
+            "action": 0,
+            "ref": "a2b"
+          }
+        }
+      ],
+      "id": "lecture:m3-3-2-quad-formula:2",
+      "externalId": "lecture:m3-3-2-quad-formula:2:fa88caad93a8b7f3fcaf87a6",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=3\\pm\\sqrt7$"
+      },
+      "solution": {
+        "markdown": "근의 공식에 넣으면 $\\frac{6\\pm\\sqrt{36-8}}2=\\frac{6\\pm2\\sqrt7}{2}$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 근의 공식에 넣으면 $\\frac{6\\pm\\sqrt{36-8}}2=\\frac{6\\pm2\\sqrt7}{2}$이다.",
+        "원래 식을 완전제곱으로 정리하면 $(x-3)^2=7$이므로 같은 두 값이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 14,
+            "marker": "u0",
+            "action": 0,
+            "target": "#q3",
+            "until": "u0e"
+          }
+        ]
+      },
+      "prompt": "$\\frac{1}{3}x^2-\\frac{1}{2}x-\\frac{1}{6}=0$을 푸시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=\\frac{3±\\sqrt{17}}{4}",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "u3",
+            "action": 0,
+            "ref": "a3b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2x^2−3x−1=0",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "u1",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "x=\\frac{3±\\sqrt{9+8}}{4}",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "u2",
+            "action": 0,
+            "ref": "a3c"
+          }
+        },
+        {
+          "latex": "∴ x=\\frac{3±\\sqrt{17}}{4}",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "u3",
+            "action": 0,
+            "ref": "a3b"
+          }
+        }
+      ],
+      "id": "lecture:m3-3-2-quad-formula:3",
+      "externalId": "lecture:m3-3-2-quad-formula:3:fa88caad93a8b7f3fcaf87a6",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=\\frac{3\\pm\\sqrt{17}}4$"
+      },
+      "solution": {
+        "markdown": "양변에 6을 곱하면 $2x^2-3x-1=0$이다. 근의 공식의 근호 안은 $9+8=17$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 양변에 6을 곱하면 $2x^2-3x-1=0$이다. 근의 공식의 근호 안은 $9+8=17$이다.",
+        "그 정수 계수 식에 8을 곱해 양변을 정리하면 $(4x-3)^2=17$이다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 3,
+            "anchors": [
+              "q4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "v0",
+            "action": 0,
+            "target": "#q4",
+            "until": "v0e"
+          }
+        ]
+      },
+      "prompt": "두 근이 $-1$, $4$이고 $x^2$의 계수가 2인 이차방정식을 $ax^2+bx+c=0$ 꼴로 나타내시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 2x^2−6x−8=0",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "v2",
+            "action": 0,
+            "ref": "a4b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2(x+1)(x−4)=0",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "v1",
+            "action": 0,
+            "ref": "a4"
+          }
+        },
+        {
+          "latex": "∴ 2x^2−6x−8=0",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "v2",
+            "action": 0,
+            "ref": "a4b"
+          }
+        }
+      ],
+      "id": "lecture:m3-3-2-quad-formula:4",
+      "externalId": "lecture:m3-3-2-quad-formula:4:fa88caad93a8b7f3fcaf87a6",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$2x^2-6x-8=0$"
+      },
+      "solution": {
+        "markdown": "두 근에 맞춘 인수는 $x+1$, $x-4$다. 최고차항의 계수를 맞춰 $2(x+1)(x-4)=0$을 전개한다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 두 근에 맞춘 인수는 $x+1$, $x-4$다. 최고차항의 계수를 맞춰 $2(x+1)(x-4)=0$을 전개한다.",
+        "$-1$과 4를 전개한 식에 각각 넣으면 $2+6-8=0$, $32-24-8=0$이다. $x^2$의 계수는 2다."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,938 @@
+{
+ "id": "m1-3-1-letters",
+ "title": "문자의 사용과 식의 값",
+ "grade": "중1",
+ "chapter": "3. 방정식",
+ "section": "문자의 사용과 식의 값",
+ "order": 1,
+ "unitLabel": "중1 · Ⅲ. 방정식",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "문자를 사용한 식",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "문자를 사용하면 <span id=\"d-let\">수량 사이의 관계를 간단한 식</span>으로 나타낼 수 있다."
+    },
+    {
+     "kind": "line",
+     "html": "예) 한 개에 500원인 빵 $x$개의 값 → <span id=\"d-ex1\">$(500\\times x)$원</span>"
+    },
+    {
+     "kind": "line",
+     "html": "예) 한 변의 길이가 $a$ cm인 정사각형의 둘레<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ <span id=\"d-ex2\">$(4\\times a)$ cm</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "곱셈 기호의 생략",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "step",
+     "html": "① <span id=\"m1\">수는 문자 앞에 쓴다.</span> &nbsp;$x\\times3=3x$"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"m2\">문자끼리는 알파벳 순서로 쓴다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"m3\">같은 문자의 곱은 거듭제곱으로 쓴다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "④ <span id=\"m4\">1 또는 $-1$과 문자의 곱에서 1을 생략한다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"m-warn\">$0.1\\times a$는 $0.a$가 아니라 $0.1a$로 쓴다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "나눗셈 기호의 생략",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "나눗셈 기호를 생략하고 <span id=\"d-div\">분수 꼴</span>로 나타낸다.<br>$a\\div b=\\frac{a}{b}$ &nbsp;(단, $b\\ne0$)"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-rec\">나누는 수의 역수를 곱해도 된다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-order\">곱셈과 나눗셈이 섞이면 앞에서부터 차례로</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "식의 값",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>대입</b> &nbsp;<span id=\"v-sub\">문자에 수를 바꾸어 넣는 것</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<b>식의 값</b> &nbsp;<span id=\"v-val\">대입하여 계산한 결과</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"v-mul\">생략된 곱셈 기호를 다시 쓴다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"v-neg\">음수는 괄호를 씌워 대입한다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. 기호를 생략하여 나타내시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "&nbsp;&nbsp;&nbsp;<span id=\"q1a\">(1) $y\\times x\\times(-4)$</span> &nbsp;&nbsp;&nbsp;<span id=\"q1b\">(2) $a\\div5\\times b$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. 한 자루에 $x$원인 연필 3자루와 500원짜리</span><br>&nbsp;&nbsp;&nbsp;&nbsp;<span id=\"q2b\">지우개 1개의 값을 식으로 나타내시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q3\">3. $x=-3$일 때, $x^2-2x$의 값을 구하시오.</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "오늘부터 방정식 단원을 시작하면서 먼저 [[a0]]문자를 사용한 식과 식의 값을 알아볼게요. 한 개에 500원인 빵이 있어요. [[a1]]한 개를 사면 500 곱하기 1원, [[a2]]두 개면 500 곱하기 2원, [[a3]]세 개면 500 곱하기 3원이죠.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "write",
+      "id": "b1",
+      "text": "1개 : 500×1",
+      "x": 1000,
+      "y": 290,
+      "size": 56,
+      "gn": 10
+     }
+    ],
+    "a2": [
+     {
+      "type": "write",
+      "id": "b2",
+      "text": "2개 : 500×2",
+      "x": 1000,
+      "y": 410,
+      "size": 56,
+      "gn": 10
+     }
+    ],
+    "a3": [
+     {
+      "type": "write",
+      "id": "b3",
+      "text": "3개 : 500×3",
+      "x": 1000,
+      "y": 530,
+      "size": 56,
+      "gn": 10
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "사는 개수가 바뀔 때마다 식을 따로 써야 해요. [[b1]]그런데 개수를 문자 엑스로 나타내면, 빵 엑스 개의 값은 [[b2-s1]]500 곱하기 엑스 원이에요. [[b2]]이 식 하나로 몇 개를 사든 모두 나타낼 수 있죠. 이렇게 문자를 사용하면 [[b3]]수량 사이의 관계를 간단한 식으로 나타낼 수 있습니다.",
+   "actions": {
+    "b1": [
+     {
+      "type": "write",
+      "id": "b4",
+      "text": "x개 : 500 × x",
+      "x": 1000,
+      "y": 680,
+      "size": 56,
+      "gn": 12,
+      "color": "yellow"
+     }
+    ],
+    "b2-s1": [
+     {
+      "type": "underline",
+      "target": "#d-ex1",
+      "style": "line"
+     }
+    ],
+    "b2": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "b4",
+       "from": 0,
+       "to": 0
+      },
+      "pad": 4
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "b4",
+       "from": 11,
+       "to": 11
+      },
+      "pad": 4
+     }
+    ],
+    "b3": [
+     {
+      "type": "underline",
+      "target": "#d-let",
+      "style": "wave"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]하나 더 볼게요. 한 변의 길이가 에이 센티미터인 정사각형이 있어요. [[c2]]네 변의 길이가 모두 같으니까, [[c3]]둘레는 4 곱하기 에이 센티미터입니다. 에이가 얼마든 이 식으로 둘레를 나타낼 수 있어요.",
+   "actions": {
+    "c1": [
+     {
+      "type": "rect",
+      "x": 1560,
+      "y": 290,
+      "w": 190,
+      "h": 190
+     },
+     {
+      "type": "write",
+      "id": "sq1",
+      "text": "a cm",
+      "x": 1655,
+      "y": 540,
+      "size": 46,
+      "gn": 4,
+      "align": "center"
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "sq2",
+      "text": "a",
+      "x": 1520,
+      "y": 400,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "sq3",
+      "text": "a",
+      "x": 1790,
+      "y": 400,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "sq4",
+      "text": "a",
+      "x": 1655,
+      "y": 268,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "c3": [
+     {
+      "type": "write",
+      "id": "sq5",
+      "text": "둘레 : 4 × a (cm)",
+      "x": 1440,
+      "y": 680,
+      "size": 52,
+      "gn": 15
+     },
+     {
+      "type": "underline",
+      "target": "#d-ex2",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d0]]문자를 사용한 식에서는 곱셈 기호를 생략해서 더 간단히 씁니다. 규칙이 네 가지 있어요. [[d1]]첫째, 수와 문자의 곱에서는 수를 문자 앞에 써요. [[d2]]엑스 곱하기 3은 3엑스. 엑스3이라고 쓰지 않아요.",
+   "actions": {
+    "d0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "d1": [
+     {
+      "type": "underline",
+      "target": "#m1",
+      "style": "line"
+     }
+    ],
+    "d2": [
+     {
+      "type": "write",
+      "id": "m1",
+      "text": "x × 3=3x",
+      "x": 1000,
+      "y": 270,
+      "size": 56,
+      "gn": 8
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[e1]]둘째, 문자끼리의 곱은 보통 알파벳 순서로 써요. [[e2]]비 곱하기 에이 곱하기 5는, 수 5를 맨 앞에 쓰고 에이, 비 순서로 5에이비. [[e3]]셋째, 같은 문자의 곱은 거듭제곱으로 나타내요. [[e4]]엑스 곱하기 엑스 곱하기 와이는 엑스의 제곱 와이입니다.",
+   "actions": {
+    "e1": [
+     {
+      "type": "underline",
+      "target": "#m2",
+      "style": "line"
+     }
+    ],
+    "e2": [
+     {
+      "type": "write",
+      "id": "m2",
+      "text": "b × a × 5=5ab",
+      "x": 1000,
+      "y": 380,
+      "size": 56,
+      "gn": 13
+     }
+    ],
+    "e3": [
+     {
+      "type": "underline",
+      "target": "#m3",
+      "style": "line"
+     }
+    ],
+    "e4": [
+     {
+      "type": "write",
+      "id": "m3",
+      "text": "x × x × y=x^2y",
+      "x": 1000,
+      "y": 490,
+      "size": 56,
+      "gn": 13
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[f1]]넷째, 1이나 마이너스 1과 문자의 곱에서는 1을 생략해요. [[f2]]1 곱하기 에이는 그냥 에이, [[f3]]마이너스 1 곱하기 에이는 마이너스 에이라고 씁니다. [[f4]]괄호가 있는 식과 수의 곱도 수를 괄호 앞에 써서, 괄호 에이 더하기 비 괄호 닫고, 곱하기 2는 2 괄호 에이 더하기 비예요.",
+   "actions": {
+    "f1": [
+     {
+      "type": "underline",
+      "target": "#m4",
+      "style": "line"
+     }
+    ],
+    "f2": [
+     {
+      "type": "write",
+      "id": "m4",
+      "text": "1 × a=a",
+      "x": 1000,
+      "y": 600,
+      "size": 56,
+      "gn": 7
+     }
+    ],
+    "f3": [
+     {
+      "type": "write",
+      "id": "m5",
+      "text": "(-1) × a=-a",
+      "x": 1340,
+      "y": 600,
+      "size": 56,
+      "gn": 11
+     }
+    ],
+    "f4": [
+     {
+      "type": "write",
+      "id": "m6",
+      "text": "(a+b) × 2=2(a+b)",
+      "x": 1000,
+      "y": 710,
+      "size": 56,
+      "gn": 16
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[g1]]여기서 많이 하는 실수가 있어요. 0.1 곱하기 에이를 0.에이라고 쓰면 안 됩니다. [[g2]]0.1의 1은 생략하지 않아요. 1을 생략하는 건 곱하는 수가 1이나 마이너스 1일 때뿐이에요. [[g3]]그래서 0.1에이라고 씁니다.",
+   "actions": {
+    "g1": [
+     {
+      "type": "underline",
+      "target": "#m-warn",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "m7",
+      "text": "0.1 × a=0.a",
+      "x": 1000,
+      "y": 850,
+      "size": 56,
+      "gn": 11
+     }
+    ],
+    "g2": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "m7",
+       "from": 8,
+       "to": 10
+      }
+     }
+    ],
+    "g3": [
+     {
+      "type": "write",
+      "id": "m8",
+      "text": "→ 0.1a",
+      "x": 0,
+      "y": 850,
+      "size": 56,
+      "after": "m7",
+      "gn": 6,
+      "color": "yellow",
+      "gap": 60
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[h0]]이번에는 나눗셈 기호를 생략하는 방법이에요. 나눗셈 기호는 생략하고 [[h0-s1]]분수 꼴로 나타냅니다. [[h1]]엑스 나누기 3은 3분의 엑스. [[h2]]나누기 3은 3분의 1을 곱하는 것과 같으니까, 엑스 곱하기 3분의 1로 계산해도 3분의 엑스가 돼요.",
+   "actions": {
+    "h0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "h0-s1": [
+     {
+      "type": "underline",
+      "target": "#d-div",
+      "style": "line"
+     }
+    ],
+    "h1": [
+     {
+      "type": "write",
+      "id": "n1",
+      "text": "x÷3=\\f{x}{3}",
+      "x": 1000,
+      "y": 270,
+      "size": 56,
+      "gn": 7
+     }
+    ],
+    "h2": [
+     {
+      "type": "underline",
+      "target": "#d-rec",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "n2",
+      "text": "x × \\f{1}{3}=\\f{x}{3}",
+      "x": 1000,
+      "y": 410,
+      "size": 56,
+      "gn": 11
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[i1]]음수로 나눌 때는 마이너스 부호를 분수 앞에 써요. 에이 나누기 마이너스 2는 마이너스 2분의 에이입니다. [[i2]]에이 더하기 비 전체를 4로 나누면 분모는 4, 분자는 에이 더하기 비예요. 분수의 가로줄이 분자 전체를 묶어 주니까 괄호는 생략합니다.",
+   "actions": {
+    "i1": [
+     {
+      "type": "write",
+      "id": "n3",
+      "text": "a÷(-2)=-\\f{a}{2}",
+      "x": 1000,
+      "y": 550,
+      "size": 56,
+      "gn": 11
+     }
+    ],
+    "i2": [
+     {
+      "type": "write",
+      "id": "n4",
+      "text": "(a+b)÷4=\\f{a+b}{4}",
+      "x": 1000,
+      "y": 690,
+      "size": 56,
+      "gn": 13
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[j1]]곱셈과 나눗셈이 섞여 있으면 앞에서부터 차례로 기호를 생략해요. [[j2]]에이 나누기 비 곱하기 씨는, 먼저 에이 나누기 비가 비분의 에이, [[j3]]여기에 씨를 곱해서 [[j3-s1]]비분의 에이씨입니다. [[j4]]이것을 비씨분의 에이라고 쓰면, 비와 씨로 모두 나눈 것이 되어 틀려요.",
+   "actions": {
+    "j1": [
+     {
+      "type": "underline",
+      "target": "#d-order",
+      "style": "line"
+     }
+    ],
+    "j2": [
+     {
+      "type": "write",
+      "id": "n5",
+      "text": "a÷b × c=\\f{a}{b} × c",
+      "x": 1000,
+      "y": 830,
+      "size": 56,
+      "gn": 15
+     }
+    ],
+    "j3": [
+     {
+      "type": "write",
+      "id": "n6",
+      "text": "=\\f{ac}{b}",
+      "x": 0,
+      "y": 830,
+      "size": 56,
+      "after": "n5",
+      "gn": 5
+     }
+    ],
+    "j3-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "n6",
+       "from": 1,
+       "to": 4
+      },
+      "pad": 8
+     }
+    ],
+    "j4": [
+     {
+      "type": "write",
+      "id": "n7",
+      "text": "a÷b × c≠\\f{a}{bc}",
+      "x": 1000,
+      "y": 960,
+      "size": 56,
+      "gn": 12,
+      "color": "pink"
+     }
+    ]
+   }
+  },
+  {
+   "say": "이제 [[k0]]식의 값을 알아볼게요. [[k1]]문자를 사용한 식에서 문자 대신 수를 바꾸어 넣는 것을 대입이라고 하고, [[k2]]대입해서 계산한 결과를 식의 값이라고 해요.",
+   "actions": {
+    "k0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "k1": [
+     {
+      "type": "underline",
+      "target": "#v-sub",
+      "style": "line"
+     }
+    ],
+    "k2": [
+     {
+      "type": "underline",
+      "target": "#v-val",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[l1]]엑스가 2일 때 3엑스 더하기 1의 값을 구해 볼게요. [[l2]]3엑스는 3 곱하기 엑스니까, 생략된 곱셈 기호를 다시 쓰고 엑스 자리에 2를 넣으면 3 곱하기 2 더하기 1, [[l3]]7이에요.",
+   "actions": {
+    "l1": [
+     {
+      "type": "write",
+      "id": "v1",
+      "text": "x=2일 때, 3x+1",
+      "x": 1000,
+      "y": 270,
+      "size": 56,
+      "gn": 12
+     }
+    ],
+    "l2": [
+     {
+      "type": "underline",
+      "target": "#v-mul",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "v2",
+      "text": "=3×2+1",
+      "x": 1080,
+      "y": 380,
+      "size": 56,
+      "gn": 6
+     }
+    ],
+    "l3": [
+     {
+      "type": "write",
+      "id": "v3",
+      "text": "= 7",
+      "x": 0,
+      "y": 380,
+      "size": 56,
+      "after": "v2",
+      "gn": 3,
+      "gap": 26
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[m1]]엑스가 마이너스 2이면 어떨까요? [[m2]]음수를 대입할 때는 꼭 괄호를 씌워요. 3에 마이너스 2를 곱한 뒤 1을 더하면 [[m3]]마이너스 5입니다. 괄호 없이 3 마이너스 2라고 쓰면 뺄셈과 헷갈리게 돼요.",
+   "actions": {
+    "m1": [
+     {
+      "type": "write",
+      "id": "v4",
+      "text": "x=-2일 때, 3x+1",
+      "x": 1000,
+      "y": 520,
+      "size": 56,
+      "gn": 13
+     }
+    ],
+    "m2": [
+     {
+      "type": "underline",
+      "target": "#v-neg",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "v5",
+      "text": "=3×(-2)+1",
+      "x": 1080,
+      "y": 630,
+      "size": 56,
+      "gn": 9
+     }
+    ],
+    "m3": [
+     {
+      "type": "write",
+      "id": "v6",
+      "text": "= -5",
+      "x": 0,
+      "y": 630,
+      "size": 56,
+      "after": "v5",
+      "gn": 4,
+      "gap": 26
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[n1]]거듭제곱이 있을 때는 더 조심하세요. 에이가 마이너스 3일 때, [[n2]]에이의 제곱은 마이너스 3을 자기 자신과 곱한 값이니 9예요. [[n3]]마이너스 에이의 제곱은 에이의 제곱을 먼저 계산하고 그 값에 마이너스를 붙여요. 그래서 마이너스 9입니다. 대입한 마이너스 3에는 괄호를 씌우고, 식 맨 앞의 마이너스는 그대로 둬요.",
+   "actions": {
+    "n1": [
+     {
+      "type": "write",
+      "id": "v7",
+      "text": "a=-3일 때",
+      "x": 1000,
+      "y": 760,
+      "size": 56,
+      "gn": 7
+     }
+    ],
+    "n2": [
+     {
+      "type": "write",
+      "id": "v8",
+      "text": "a^2=(-3)^2=9",
+      "x": 1000,
+      "y": 880,
+      "size": 56,
+      "gn": 10
+     }
+    ],
+    "n3": [
+     {
+      "type": "write",
+      "id": "v9",
+      "text": "-a^2=-(-3)^2=-9",
+      "x": 1420,
+      "y": 880,
+      "size": 56,
+      "gn": 13
+     }
+    ]
+   }
+  },
+  {
+   "say": "확인 문제입니다. 첫 번째, [[read_q1]]곱셈과 나눗셈 기호를 생략해서 나타내 볼게요.[[read_q1_end]] [[read_q1a]]와이 곱하기 엑스 곱하기 음의 사,[[read_q1a_end]] 그리고 [[read_q1b]]에이 나누기 오 곱하기 비예요.[[read_q1b_end]] [[o1]]첫 식은 수 마이너스 4를 맨 앞에, 문자는 알파벳 순서로 써서 마이너스 4엑스와이예요. [[o2]]둘째 식은 앞에서부터, 5분의 에이에 비를 곱해서 [[o2-s1]]5분의 에이비입니다.",
+   "actions": {
+    "o1": [
+     {
+      "type": "write",
+      "id": "a1",
+      "text": "(1) ∴ -4xy",
+      "x": 1000,
+      "y": 270,
+      "size": 56,
+      "gn": 10
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "a1",
+       "from": 6,
+       "to": 9
+      },
+      "pad": 6
+     }
+    ],
+    "o2": [
+     {
+      "type": "write",
+      "id": "a2",
+      "text": "(2) \\f{a}{5} × b    ∴   \\f{ab}{5}",
+      "x": 1000,
+      "y": 410,
+      "size": 56,
+      "gn": 23
+     }
+    ],
+    "o2-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "a2",
+       "from": 19,
+       "to": 22
+      },
+      "pad": 8
+     }
+    ],
+    "read_q1": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "read_q1_end"
+     }
+    ],
+    "read_q1a": [
+     {
+      "type": "underline",
+      "target": "#q1a",
+      "style": "line",
+      "until": "read_q1a_end"
+     }
+    ],
+    "read_q1b": [
+     {
+      "type": "underline",
+      "target": "#q1b",
+      "style": "line",
+      "until": "read_q1b_end"
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "두 번째, [[read_q2]]한 자루에 엑스 원인 연필 세 자루와[[read_q2_end]] [[read_q2b]]오백 원짜리 지우개 한 개의 값을 식으로 나타내 볼게요.[[read_q2b_end]] [[p0-s1]]연필 세 자루의 값은 3엑스 원이고 [[p1]]여기에 지우개 500원을 더하면 [[p2]]3엑스 더하기 500, 괄호 쳐서 원이에요.",
+   "actions": {
+    "p0-s1": [
+     {
+      "type": "write",
+      "id": "a3",
+      "text": "연필 : 3x원",
+      "x": 1000,
+      "y": 570,
+      "size": 56,
+      "gn": 8
+     }
+    ],
+    "p1": [
+     {
+      "type": "write",
+      "id": "a4",
+      "text": "지우개 : 500원",
+      "x": 1400,
+      "y": 570,
+      "size": 56,
+      "gn": 10
+     }
+    ],
+    "p2": [
+     {
+      "type": "write",
+      "id": "a5",
+      "text": "∴ (3x+500)원",
+      "x": 1000,
+      "y": 680,
+      "size": 56,
+      "gn": 11
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "a5",
+       "from": 2,
+       "to": 10
+      },
+      "pad": 6
+     }
+    ],
+    "read_q2": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "read_q2_end"
+     }
+    ],
+    "read_q2b": [
+     {
+      "type": "underline",
+      "target": "#q2b",
+      "style": "line",
+      "until": "read_q2b_end"
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[read_q3]]엑스가 마이너스 삼일 때 엑스의 제곱 빼기 이 엑스의 값을 구해 볼게요.[[read_q3_end]] [[q1]]괄호 마이너스 3의 제곱 빼기 2 곱하기 괄호 마이너스 3, [[q2]]9 더하기 6, 15입니다. [[q3]]오늘은 문자를 사용한 식과 곱셈, 나눗셈 기호의 생략, 그리고 식의 값을 배웠어요. 다음 시간에는 다항식과 일차식을 배워 보겠습니다.",
+   "actions": {
+    "q1": [
+     {
+      "type": "write",
+      "id": "a6",
+      "text": "(-3)^2-2×(-3)",
+      "x": 1000,
+      "y": 820,
+      "size": 56,
+      "gn": 12
+     }
+    ],
+    "q2": [
+     {
+      "type": "write",
+      "id": "a7",
+      "text": "=9+6",
+      "x": 1040,
+      "y": 930,
+      "size": 56,
+      "gn": 4
+     }
+    ],
+    "q3": [
+     {
+      "type": "write",
+      "id": "a8",
+      "text": "  ∴ 15",
+      "x": 0,
+      "y": 930,
+      "size": 56,
+      "after": "a7",
+      "gn": 6
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "a8",
+       "from": 4,
+       "to": 5
+      },
+      "pad": 8
+     }
+    ],
+    "read_q3": [
+     {
+      "type": "underline",
+      "target": "#q3",
+      "style": "line",
+      "until": "read_q3_end"
+     }
+    ]
+   }
+  }
+ ]
+}

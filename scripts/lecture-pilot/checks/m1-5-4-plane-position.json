@@ -1,0 +1,1607 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-5-4-plane-position",
+    "unitCode": "J10504",
+    "grade": "중1",
+    "chapter": "5. 기본 도형",
+    "section": "공간에서 평면의 위치 관계"
+  },
+  "sourceRevision": "6773a04ac7104fe787a9e37a4f0a37ead96c973f76b9b2db6436c1a16f916443",
+  "editionRevision": "a4245b30c785df40434ff8098c47137cea3e6a2154637bce8f25d861d80fdee2",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-5-4-plane-position",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [
+    {
+      "id": "instruction-1",
+      "kind": "instruction",
+      "markdown": "직육면체 $ABCD\\text{-}EFGH$에서",
+      "problemNumbers": [
+        1,
+        2,
+        3
+      ],
+      "source": {
+        "screen": 5,
+        "block": 0,
+        "anchors": [
+          "common_problem"
+        ]
+      }
+    },
+    {
+      "id": "figure-cuboid",
+      "kind": "figure",
+      "problemNumbers": [
+        1,
+        2,
+        3
+      ],
+      "figure": {
+        "id": "lecture:m1-5-4-plane-position:figure:cuboid",
+        "role": "prompt",
+        "choiceIndex": 0,
+        "sourceWidthMm": 65,
+        "altText": "꼭짓점 A부터 H까지 표기된 공통 직육면체.",
+        "source": {
+          "kind": "board-actions",
+          "actions": [
+            {
+              "segment": 11,
+              "marker": "m0"
+            }
+          ]
+        },
+        "spec": {
+          "version": "board-check-1",
+          "actions": [
+            {
+              "type": "line",
+              "pts": [
+                [
+                  1100,
+                  330
+                ],
+                [
+                  1400,
+                  330
+                ],
+                [
+                  1400,
+                  510
+                ],
+                [
+                  1100,
+                  510
+                ]
+              ],
+              "closed": true,
+              "sides": true
+            },
+            {
+              "type": "line",
+              "pts": [
+                [
+                  1100,
+                  330
+                ],
+                [
+                  1199,
+                  258
+                ],
+                [
+                  1499,
+                  258
+                ],
+                [
+                  1400,
+                  330
+                ]
+              ],
+              "sides": true
+            },
+            {
+              "type": "line",
+              "pts": [
+                [
+                  1499,
+                  258
+                ],
+                [
+                  1499,
+                  438
+                ],
+                [
+                  1400,
+                  510
+                ]
+              ],
+              "sides": true
+            },
+            {
+              "type": "line",
+              "pts": [
+                [
+                  1199,
+                  438
+                ],
+                [
+                  1100,
+                  510
+                ]
+              ],
+              "dash": true
+            },
+            {
+              "type": "line",
+              "pts": [
+                [
+                  1199,
+                  438
+                ],
+                [
+                  1199,
+                  258
+                ]
+              ],
+              "dash": true
+            },
+            {
+              "type": "line",
+              "pts": [
+                [
+                  1199,
+                  438
+                ],
+                [
+                  1499,
+                  438
+                ]
+              ],
+              "dash": true
+            },
+            {
+              "type": "write",
+              "id": "qA",
+              "text": "A",
+              "x": 1183,
+              "y": 249.12,
+              "size": 42,
+              "gn": 1,
+              "align": "center"
+            },
+            {
+              "type": "write",
+              "id": "qB",
+              "text": "B",
+              "x": 1070,
+              "y": 351.12,
+              "size": 42,
+              "gn": 1,
+              "align": "center"
+            },
+            {
+              "type": "write",
+              "id": "qC",
+              "text": "C",
+              "x": 1420,
+              "y": 371.12,
+              "size": 42,
+              "gn": 1,
+              "align": "center"
+            },
+            {
+              "type": "write",
+              "id": "qD",
+              "text": "D",
+              "x": 1521,
+              "y": 251.12,
+              "size": 42,
+              "gn": 1,
+              "align": "center"
+            },
+            {
+              "type": "write",
+              "id": "qE",
+              "text": "E",
+              "x": 1223,
+              "y": 433.12,
+              "size": 42,
+              "gn": 1,
+              "align": "center"
+            },
+            {
+              "type": "write",
+              "id": "qF",
+              "text": "F",
+              "x": 1074,
+              "y": 555.12,
+              "size": 42,
+              "gn": 1,
+              "align": "center"
+            },
+            {
+              "type": "write",
+              "id": "qG",
+              "text": "G",
+              "x": 1416,
+              "y": 555.12,
+              "size": 42,
+              "gn": 1,
+              "align": "center"
+            },
+            {
+              "type": "write",
+              "id": "qH",
+              "text": "H",
+              "x": 1529,
+              "y": 461.12,
+              "size": 42,
+              "gn": 1,
+              "align": "center"
+            }
+          ]
+        },
+        "svg": "<svg viewBox=\"0 0 505 379\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"scale(1.000000000)\"><g transform=\"translate(-1047 -198)\"><path d=\"M 1100.0 330.0 L 1400.0 330.0 L 1400.0 510.0 L 1100.0 510.0 Z\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1100.0 330.0 L 1199.0 258.0 L 1499.0 258.0 L 1400.0 330.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1499.0 258.0 L 1499.0 438.0 L 1400.0 510.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1199.0 438.0 L 1100.0 510.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-dasharray=\"10 7\" stroke-linejoin=\"round\" /><path d=\"M 1199.0 438.0 L 1199.0 258.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-dasharray=\"10 7\" stroke-linejoin=\"round\" /><path d=\"M 1199.0 438.0 L 1499.0 438.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-dasharray=\"10 7\" stroke-linejoin=\"round\" /><text x=\"1183.0\" y=\"249.1\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"A\">A</text><text x=\"1070.0\" y=\"351.1\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"B\">B</text><text x=\"1420.0\" y=\"371.1\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"C\">C</text><text x=\"1521.0\" y=\"251.1\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"D\">D</text><text x=\"1223.0\" y=\"433.1\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"E\">E</text><text x=\"1074.0\" y=\"555.1\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"F\">F</text><text x=\"1416.0\" y=\"555.1\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"G\">G</text><text x=\"1529.0\" y=\"461.1\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"H\">H</text></g></g></svg>",
+        "sha256": "8d32fbe8de28e39e55cb9adbbf47fdbac4dde7c4749cb4eb7bd91e970bd2619b",
+        "widthPx": 505,
+        "heightPx": 379
+      }
+    }
+  ],
+  "drawingEvidence": [
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 11,
+        "marker": "m0",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1100,
+            330
+          ],
+          [
+            1400,
+            330
+          ],
+          [
+            1400,
+            510
+          ],
+          [
+            1100,
+            510
+          ]
+        ],
+        "closed": true,
+        "sides": true
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 11,
+        "marker": "m0",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1100,
+            330
+          ],
+          [
+            1199,
+            258
+          ],
+          [
+            1499,
+            258
+          ],
+          [
+            1400,
+            330
+          ]
+        ],
+        "sides": true
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 11,
+        "marker": "m0",
+        "action": 2
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1499,
+            258
+          ],
+          [
+            1499,
+            438
+          ],
+          [
+            1400,
+            510
+          ]
+        ],
+        "sides": true
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 11,
+        "marker": "m0",
+        "action": 3
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1199,
+            438
+          ],
+          [
+            1100,
+            510
+          ]
+        ],
+        "dash": true
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 11,
+        "marker": "m0",
+        "action": 4
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1199,
+            438
+          ],
+          [
+            1199,
+            258
+          ]
+        ],
+        "dash": true
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 11,
+        "marker": "m0",
+        "action": 5
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1199,
+            438
+          ],
+          [
+            1499,
+            438
+          ]
+        ],
+        "dash": true
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 11,
+        "marker": "m1",
+        "action": 0
+      },
+      "data": {
+        "type": "hatch",
+        "pts": [
+          [
+            1199,
+            258
+          ],
+          [
+            1100,
+            330
+          ],
+          [
+            1400,
+            330
+          ],
+          [
+            1499,
+            258
+          ]
+        ],
+        "color": "yellow"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 11,
+        "marker": "m2",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1199,
+            438
+          ],
+          [
+            1100,
+            510
+          ]
+        ],
+        "dash": true,
+        "color": "pink",
+        "lw": 1.3
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 11,
+        "marker": "m2",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1100,
+            510
+          ],
+          [
+            1400,
+            510
+          ]
+        ],
+        "dash": false,
+        "color": "pink",
+        "lw": 1.3
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 11,
+        "marker": "m2",
+        "action": 2
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1400,
+            510
+          ],
+          [
+            1499,
+            438
+          ]
+        ],
+        "dash": false,
+        "color": "pink",
+        "lw": 1.3
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 11,
+        "marker": "m2",
+        "action": 3
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1499,
+            438
+          ],
+          [
+            1199,
+            438
+          ]
+        ],
+        "dash": true,
+        "color": "pink",
+        "lw": 1.3
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "n1",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1199,
+            258
+          ],
+          [
+            1199,
+            438
+          ]
+        ],
+        "dash": true,
+        "color": "blue",
+        "lw": 1.4
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 14,
+        "marker": "v0",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1130,
+            330
+          ],
+          [
+            1430,
+            330
+          ],
+          [
+            1430,
+            480
+          ],
+          [
+            1130,
+            480
+          ]
+        ],
+        "closed": true,
+        "sides": true
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 14,
+        "marker": "v0",
+        "action": 2
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1130,
+            330
+          ],
+          [
+            1240,
+            250
+          ],
+          [
+            1540,
+            250
+          ],
+          [
+            1430,
+            330
+          ]
+        ],
+        "sides": true
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 14,
+        "marker": "v0",
+        "action": 3
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1540,
+            250
+          ],
+          [
+            1540,
+            400
+          ],
+          [
+            1430,
+            480
+          ]
+        ],
+        "sides": true
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 14,
+        "marker": "v0",
+        "action": 4
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1240,
+            400
+          ],
+          [
+            1130,
+            480
+          ]
+        ],
+        "dash": true
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 14,
+        "marker": "v0",
+        "action": 5
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1240,
+            400
+          ],
+          [
+            1240,
+            250
+          ]
+        ],
+        "dash": true
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 14,
+        "marker": "v0",
+        "action": 6
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1240,
+            400
+          ],
+          [
+            1540,
+            400
+          ]
+        ],
+        "dash": true
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 14,
+        "marker": "v1",
+        "action": 0
+      },
+      "data": {
+        "type": "hatch",
+        "pts": [
+          [
+            1240,
+            400
+          ],
+          [
+            1130,
+            480
+          ],
+          [
+            1430,
+            480
+          ],
+          [
+            1540,
+            400
+          ]
+        ],
+        "color": "blue"
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 14,
+        "marker": "v1",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1240,
+            250
+          ],
+          [
+            1240,
+            400
+          ]
+        ],
+        "dash": true,
+        "color": "yellow",
+        "lw": 1.4
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 14,
+        "marker": "v2",
+        "action": 0
+      },
+      "data": {
+        "type": "pt",
+        "x": 1240,
+        "y": 400,
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 14,
+        "marker": "v3",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1130,
+            330
+          ],
+          [
+            1130,
+            480
+          ]
+        ],
+        "dash": false,
+        "color": "yellow",
+        "lw": 1.4
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [
+        "instruction-1",
+        "figure-cuboid"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 11,
+            "marker": "read_q1",
+            "action": 0,
+            "target": "#q1",
+            "until": "read_q1_end"
+          }
+        ]
+      },
+      "prompt": "면 $ABCD$와 평행한 모서리를 모두 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{EF}, \\overline{FG}, \\overline{GH}, \\overline{HE}",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "m2",
+            "action": 4,
+            "ref": "a1"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "A",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "m0",
+            "action": 6,
+            "ref": "qA"
+          }
+        },
+        {
+          "latex": "B",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "m0",
+            "action": 7,
+            "ref": "qB"
+          }
+        },
+        {
+          "latex": "C",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "m0",
+            "action": 8,
+            "ref": "qC"
+          }
+        },
+        {
+          "latex": "D",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "m0",
+            "action": 9,
+            "ref": "qD"
+          }
+        },
+        {
+          "latex": "E",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "m0",
+            "action": 10,
+            "ref": "qE"
+          }
+        },
+        {
+          "latex": "F",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "m0",
+            "action": 11,
+            "ref": "qF"
+          }
+        },
+        {
+          "latex": "G",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "m0",
+            "action": 12,
+            "ref": "qG"
+          }
+        },
+        {
+          "latex": "H",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "m0",
+            "action": 13,
+            "ref": "qH"
+          }
+        },
+        {
+          "latex": "1. ∴ \\overline{EF}, \\overline{FG}, \\overline{GH}, \\overline{HE}",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "m2",
+            "action": 4,
+            "ref": "a1"
+          }
+        }
+      ],
+      "id": "lecture:m1-5-4-plane-position:1",
+      "externalId": "lecture:m1-5-4-plane-position:1:a4245b30c785df40434ff809",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$\\overline{EF},\\overline{FG},\\overline{GH},\\overline{HE}$"
+      },
+      "solution": {
+        "markdown": "면 ABCD와 만나지도 않고 그 위에 있지도 않은 모서리는 반대편 평행면 EFGH의 네 모서리다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 면 ABCD와 만나지도 않고 그 위에 있지도 않은 모서리는 반대편 평행면 EFGH의 네 모서리다.",
+        "12모서리를 윗면의 4개, 윗면의 꼭짓점에 닿는 옆모서리 4개, 아랫면의 4개로 나누면 아랫면만 조건을 만족한다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [
+        "instruction-1",
+        "figure-cuboid"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 12,
+            "marker": "read_q2",
+            "action": 0,
+            "target": "#q2",
+            "until": "read_q2_end"
+          }
+        ]
+      },
+      "prompt": "모서리 $AE$와 수직인 면을 모두 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 면 ABCD, 면 EFGH",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "n2",
+            "action": 0,
+            "ref": "a2"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. ∴ 면 ABCD, 면 EFGH",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "n2",
+            "action": 0,
+            "ref": "a2"
+          }
+        }
+      ],
+      "id": "lecture:m1-5-4-plane-position:2",
+      "externalId": "lecture:m1-5-4-plane-position:2:a4245b30c785df40434ff809",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "면 ABCD, 면 EFGH"
+      },
+      "solution": {
+        "markdown": "AE는 직육면체의 높이 방향인 모서리다. 위아래 두 면에 수직이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. AE는 직육면체의 높이 방향인 모서리다. 위아래 두 면에 수직이다.",
+        "AE는 A, E에서 각각 그 면 안의 두 교차하는 모서리 모두에 수직이다. 옆면 둘에는 AE가 놓이고 나머지 옆면과는 평행하다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [
+        "instruction-1",
+        "figure-cuboid"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 3,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "read_q3",
+            "action": 0,
+            "target": "#q3",
+            "until": "read_q3_end"
+          }
+        ]
+      },
+      "prompt": "면 $ABFE$와 수직인 면을 모두 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 면 ABCD, 면 BCGF, 면 EFGH, 면 ADHE",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a3"
+          },
+          "continuationSources": [
+            {
+              "screen": 5,
+              "segment": 13,
+              "marker": "o3",
+              "action": 0,
+              "ref": "a3b"
+            }
+          ]
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. ∴ 면 ABCD, 면 BCGF,",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "면 EFGH, 면 ADHE",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o3",
+            "action": 0,
+            "ref": "a3b"
+          }
+        }
+      ],
+      "id": "lecture:m1-5-4-plane-position:3",
+      "externalId": "lecture:m1-5-4-plane-position:3:a4245b30c785df40434ff809",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "면 ABCD, 면 BCGF, 면 EFGH, 면 ADHE"
+      },
+      "solution": {
+        "markdown": "면 ABFE와 모서리를 공유하는 네 면은 각각 면 ABFE와 수직이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 면 ABFE와 모서리를 공유하는 네 면은 각각 면 ABFE와 수직이다.",
+        "여섯 면 중 ABFE 자체와 그 반대편 평행면 DCGH를 제외하면 이 네 면만 남는다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 0,
+            "anchors": [
+              "q4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 14,
+            "marker": "v0",
+            "action": 0,
+            "target": "#q4",
+            "until": null
+          }
+        ]
+      },
+      "prompt": "오른쪽 직육면체에서 점 $A$와 면 $EFGH$ 사이의 거리를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{AE}=\\overline{BF}=3cm",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "v3",
+            "action": 1,
+            "ref": "vd3"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "A",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "v0",
+            "action": 7,
+            "ref": "vA"
+          }
+        },
+        {
+          "latex": "B",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "v0",
+            "action": 8,
+            "ref": "vB"
+          }
+        },
+        {
+          "latex": "C",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "v0",
+            "action": 9,
+            "ref": "vC"
+          }
+        },
+        {
+          "latex": "D",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "v0",
+            "action": 10,
+            "ref": "vD"
+          }
+        },
+        {
+          "latex": "E",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "v0",
+            "action": 11,
+            "ref": "vE"
+          }
+        },
+        {
+          "latex": "F",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "v0",
+            "action": 12,
+            "ref": "vF"
+          }
+        },
+        {
+          "latex": "G",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "v0",
+            "action": 13,
+            "ref": "vG"
+          }
+        },
+        {
+          "latex": "H",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "v0",
+            "action": 14,
+            "ref": "vH"
+          }
+        },
+        {
+          "latex": "6cm",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "v0",
+            "action": 15,
+            "ref": "v6"
+          }
+        },
+        {
+          "latex": "3cm",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "v0",
+            "action": 16,
+            "ref": "v3"
+          }
+        },
+        {
+          "latex": "4cm",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "v0",
+            "action": 17,
+            "ref": "v4"
+          }
+        },
+        {
+          "latex": "\\overline{AE} ⊥ 면 EFGH",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "v1",
+            "action": 2,
+            "ref": "vd1"
+          }
+        },
+        {
+          "latex": "거리 : \\overline{AE}의 길이",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "v4",
+            "action": 0,
+            "ref": "vd2"
+          }
+        },
+        {
+          "latex": "∴ \\overline{AE}=\\overline{BF}=3cm",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "v3",
+            "action": 1,
+            "ref": "vd3"
+          }
+        }
+      ],
+      "id": "lecture:m1-5-4-plane-position:4",
+      "externalId": "lecture:m1-5-4-plane-position:4:a4245b30c785df40434ff809",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [
+        {
+          "id": "lecture:m1-5-4-plane-position:figure:dimensions",
+          "role": "prompt",
+          "choiceIndex": 0,
+          "sourceWidthMm": 69,
+          "altText": "꼭짓점 A부터 H까지와 6센티미터, 3센티미터, 4센티미터가 표시된 직육면체.",
+          "source": {
+            "kind": "board-actions",
+            "actions": [
+              {
+                "segment": 14,
+                "marker": "v0",
+                "from": 1,
+                "to": 17
+              }
+            ]
+          },
+          "spec": {
+            "version": "board-check-1",
+            "actions": [
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1130,
+                    330
+                  ],
+                  [
+                    1430,
+                    330
+                  ],
+                  [
+                    1430,
+                    480
+                  ],
+                  [
+                    1130,
+                    480
+                  ]
+                ],
+                "closed": true,
+                "sides": true
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1130,
+                    330
+                  ],
+                  [
+                    1240,
+                    250
+                  ],
+                  [
+                    1540,
+                    250
+                  ],
+                  [
+                    1430,
+                    330
+                  ]
+                ],
+                "sides": true
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1540,
+                    250
+                  ],
+                  [
+                    1540,
+                    400
+                  ],
+                  [
+                    1430,
+                    480
+                  ]
+                ],
+                "sides": true
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1240,
+                    400
+                  ],
+                  [
+                    1130,
+                    480
+                  ]
+                ],
+                "dash": true
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1240,
+                    400
+                  ],
+                  [
+                    1240,
+                    250
+                  ]
+                ],
+                "dash": true
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1240,
+                    400
+                  ],
+                  [
+                    1540,
+                    400
+                  ]
+                ],
+                "dash": true
+              },
+              {
+                "type": "write",
+                "id": "vA",
+                "text": "A",
+                "x": 1224,
+                "y": 241.12,
+                "size": 42,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "vB",
+                "text": "B",
+                "x": 1100,
+                "y": 351.12,
+                "size": 42,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "vC",
+                "text": "C",
+                "x": 1450,
+                "y": 371.12,
+                "size": 42,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "vD",
+                "text": "D",
+                "x": 1562,
+                "y": 243.12,
+                "size": 42,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "vE",
+                "text": "E",
+                "x": 1264,
+                "y": 395.12,
+                "size": 42,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "vF",
+                "text": "F",
+                "x": 1104,
+                "y": 525.12,
+                "size": 42,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "vG",
+                "text": "G",
+                "x": 1446,
+                "y": 525.12,
+                "size": 42,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "vH",
+                "text": "H",
+                "x": 1570,
+                "y": 423.12,
+                "size": 42,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "v6",
+                "text": "6cm",
+                "x": 1280,
+                "y": 534.4,
+                "size": 40,
+                "gn": 3,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "v3",
+                "text": "3cm",
+                "x": 1072,
+                "y": 419.4,
+                "size": 40,
+                "gn": 3,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "v4",
+                "text": "4cm",
+                "x": 1149,
+                "y": 274.4,
+                "size": 40,
+                "gn": 3,
+                "align": "center"
+              }
+            ]
+          },
+          "svg": "<svg viewBox=\"0 0 569 366\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"scale(1.000000000)\"><g transform=\"translate(-1024 -190)\"><path d=\"M 1130.0 330.0 L 1430.0 330.0 L 1430.0 480.0 L 1130.0 480.0 Z\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1130.0 330.0 L 1240.0 250.0 L 1540.0 250.0 L 1430.0 330.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1540.0 250.0 L 1540.0 400.0 L 1430.0 480.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1240.0 400.0 L 1130.0 480.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-dasharray=\"10 7\" stroke-linejoin=\"round\" /><path d=\"M 1240.0 400.0 L 1240.0 250.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-dasharray=\"10 7\" stroke-linejoin=\"round\" /><path d=\"M 1240.0 400.0 L 1540.0 400.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-dasharray=\"10 7\" stroke-linejoin=\"round\" /><text x=\"1224.0\" y=\"241.1\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"A\">A</text><text x=\"1100.0\" y=\"351.1\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"B\">B</text><text x=\"1450.0\" y=\"371.1\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"C\">C</text><text x=\"1562.0\" y=\"243.1\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"D\">D</text><text x=\"1264.0\" y=\"395.1\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"E\">E</text><text x=\"1104.0\" y=\"525.1\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"F\">F</text><text x=\"1446.0\" y=\"525.1\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"G\">G</text><text x=\"1570.0\" y=\"423.1\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"H\">H</text><text x=\"1280.0\" y=\"534.4\" font-size=\"40\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"6cm\">6cm</text><text x=\"1072.0\" y=\"419.4\" font-size=\"40\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"3cm\">3cm</text><text x=\"1149.0\" y=\"274.4\" font-size=\"40\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"4cm\">4cm</text></g></g></svg>",
+          "sha256": "dc7823a7204588ad433fbe0c858dc19afe2c5a43bbfc513106c31b6f7e5773bf",
+          "widthPx": 569,
+          "heightPx": 366
+        }
+      ],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "3센티미터"
+      },
+      "solution": {
+        "markdown": "A에서 면 EFGH에 그은 수선의 발은 E다. 직육면체의 나란한 높이 모서리인 AE와 BF의 길이가 같다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. A에서 면 EFGH에 그은 수선의 발은 E다. 직육면체의 나란한 높이 모서리인 AE와 BF의 길이가 같다.",
+        "밑면 위의 다른 점을 잇는 선분은 기울어진다. 점과 면 사이의 최단 거리는 높이 방향이고 그림의 높이 BF가 3센티미터다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "9bfb80e74d00ca39785f9ae4d4cab6c036bb4f8816772435e86bc1499f6719cf"
+  }
+}

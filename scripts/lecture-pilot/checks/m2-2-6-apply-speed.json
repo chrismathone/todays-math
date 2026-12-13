@@ -1,0 +1,378 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-2-6-apply-speed",
+    "unitCode": "J20206",
+    "grade": "중2",
+    "chapter": "2. 부등식",
+    "section": "일차부등식의 활용(속력, 도형, 기타)"
+  },
+  "sourceRevision": "ba089c009e2ca469f3f6640b13475e047357d4093c7960b30ed195db90792c75",
+  "editionRevision": "fb710750cc37730ce795f997ba83e7e52a0e59e325a21a8c389d5bb84470aa49",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-2-6-apply-speed",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "question-4-0-1",
+              "question-4-0-2",
+              "question-4-0-3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "read13_1",
+            "action": 0,
+            "target": "#question-4-0-1",
+            "until": "read13_1e"
+          },
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "read13_2",
+            "action": 0,
+            "target": "#question-4-0-2",
+            "until": "read13_2e"
+          },
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "read13_3",
+            "action": 0,
+            "target": "#question-4-0-3",
+            "until": "read13_3e"
+          }
+        ]
+      },
+      "prompt": "2100m 떨어진 공원까지 처음에는 분속 60m로 걷다가 도중에 분속 120m로 뛰어서 25분 이내에 도착하려고 한다. 걸어간 거리는 최대 몇 m인가?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 900m",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2b",
+            "action": 0,
+            "ref": "r2b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "900m",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2b",
+            "action": 1,
+            "ref": "r2b",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. \\frac{x}{60}+\\frac{2100−x}{120} ≤ 25",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m1b",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "2x+2100−x ≤ 3000",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "∴ 900m",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2b",
+            "action": 0,
+            "ref": "r2b"
+          }
+        }
+      ],
+      "id": "lecture:m2-2-6-apply-speed:1",
+      "externalId": "lecture:m2-2-6-apply-speed:1:fb710750cc37730ce795f997",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "900미터"
+      },
+      "solution": {
+        "markdown": "걷는 거리를 $x$미터라 하면 $\\frac{x}{60}+\\frac{2100-x}{120}\\le25$이다. 120을 곱해 $x+2100\\le3000$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 걷는 거리를 $x$미터라 하면 $\\frac{x}{60}+\\frac{2100-x}{120}\\le25$이다. 120을 곱해 $x+2100\\le3000$이다.",
+        "900미터 걷는 데 15분, 남은 1200미터를 뛰는 데 10분이다. 뛸 거리를 더 많이 걷는 쪽으로 바꾸면 25분을 넘는다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "question-4-1-1",
+              "question-4-1-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read14_1",
+            "action": 0,
+            "target": "#question-4-1-1",
+            "until": "read14_1e"
+          },
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read14_2",
+            "action": 0,
+            "target": "#question-4-1-2",
+            "until": "read14_2e"
+          }
+        ]
+      },
+      "prompt": "가로의 길이가 세로의 길이보다 4cm 긴 직사각형의 둘레가 40cm 이상일 때, 세로의 길이는 몇 cm 이상인가?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 8cm 이상",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n2",
+            "action": 1,
+            "ref": "r4b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "8cm 이상",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n2",
+            "action": 2,
+            "ref": "r4b",
+            "from": 2,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. 2(x+x+4) ≥ 40",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n1b",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "4x+8 ≥ 40, x ≥ 8",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n2",
+            "action": 0,
+            "ref": "r4"
+          }
+        },
+        {
+          "latex": "∴ 8cm 이상",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n2",
+            "action": 1,
+            "ref": "r4b"
+          }
+        }
+      ],
+      "id": "lecture:m2-2-6-apply-speed:2",
+      "externalId": "lecture:m2-2-6-apply-speed:2:fb710750cc37730ce795f997",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "8센티미터 이상"
+      },
+      "solution": {
+        "markdown": "세로가 $x$라면 둘레가 $2(x+x+4)=4x+8$이다. $4x+8\\ge40$을 푼다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 세로가 $x$라면 둘레가 $2(x+x+4)=4x+8$이다. $4x+8\\ge40$을 푼다.",
+        "세로 8, 가로 12에서 둘레가 정확히 40이다. 세로를 줄이면 가로도 함께 줄어 둘레가 작아진다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "question-4-2-1",
+              "question-4-2-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "read15_1",
+            "action": 0,
+            "target": "#question-4-2-1",
+            "until": "read15_1e"
+          },
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "read15_2",
+            "action": 0,
+            "target": "#question-4-2-2",
+            "until": "read15_2e"
+          }
+        ]
+      },
+      "prompt": "물 200L가 들어 있는 물통에서 매분 8L씩 물을 뺄 때, 물이 40L 이상 남아 있는 것은 몇 분 동안인가?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 20분 동안",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o2",
+            "action": 1,
+            "ref": "r6b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "20분 동안",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o2-s1",
+            "action": 0,
+            "ref": "r6b",
+            "from": 2,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. 200−8x ≥ 40",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o1",
+            "action": 0,
+            "ref": "r5"
+          }
+        },
+        {
+          "latex": "−8x ≥ −160, x ≤ 20",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o2",
+            "action": 0,
+            "ref": "r6"
+          }
+        },
+        {
+          "latex": "∴ 20분 동안",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o2",
+            "action": 1,
+            "ref": "r6b"
+          }
+        }
+      ],
+      "id": "lecture:m2-2-6-apply-speed:3",
+      "externalId": "lecture:m2-2-6-apply-speed:3:fb710750cc37730ce795f997",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "20분 동안"
+      },
+      "solution": {
+        "markdown": "$x$분 후 물은 $200-8x$리터다. $200-8x\\ge40$에서 $x\\le20$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $x$분 후 물은 $200-8x$리터다. $200-8x\\ge40$에서 $x\\le20$이다.",
+        "40리터를 남기려면 160리터만 뺄 수 있다. $160/8=20$분이다."
+      ]
+    }
+  ]
+}

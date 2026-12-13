@@ -1,7 +1,8 @@
 /**
  * **출제 자격** — 「이 문항이 학생에게 나가도 되는가」를 판정하는 **유일한 규칙**.
  *
- * 자동 출제(`findEligibleProblems`)는 처음부터 이 네 조건을 걸었다. 그런데 2026-09-04 에
+ * 강의 확인 문제와 그 변형은 풀이나 잠금 상태와 관계없이 교재 고정용이다.
+ * 자동 출제(`findEligibleProblems`)는 처음부터 공용·승인·잠금 해제·답 존재를 확인했다. 그런데 2026-09-04 에
  * 생긴 **손으로 짜는 길**(담기 바구니 → 시험지)은 그 관문 옆으로 났고, 자격을 하나도
  * 묻지 않았다 — `POST /api/basket` 은 「볼 수 있나」(공유 풀)만, `POST /api/basket/test`
  * 는 아무것도.
@@ -23,16 +24,26 @@
  *    같은 술어를 써야 하는데, db 를 물면 Prisma 엔진이 브라우저 번들에 딸려 온다.
  */
 import { MISSING_ANSWER } from "@/lib/missingAnswer";
+import {
+  type BankScope,
+  isLectureCheck,
+  nonLectureProblemWhere,
+} from "@/lib/problem/lectureCheck";
 import { DEFAULT_PROBLEM_POOL, problemVisibleWhere } from "@/lib/problemPool";
+
+/** 목록·개수는 본인 표지로 거른다. 이미 고른 문항의 재검증에는 "selected"로 부모까지 본다. */
+export function generalBankWhere(scope: BankScope = "list") {
+  return { AND: [problemVisibleWhere(), nonLectureProblemWhere(scope)] };
+}
 
 /**
  * 출제 자격 `where` — 단원·난이도 같은 **고르는 조건은 빼고** 자격만.
  * `eligibleProblemsWhere`(자동 출제)가 이것을 감싸고, 담기·시험지 라우트가 그대로 쓴다.
  */
-export function problemEligibleWhere() {
+export function problemEligibleWhere(scope: BankScope = "list") {
   return {
     AND: [
-      problemVisibleWhere(),
+      generalBankWhere(scope),
       {
         reviewStatus: "approved" as const,
         directUseAllowed: true,
@@ -45,6 +56,12 @@ export function problemEligibleWhere() {
 
 /** 자격 판정에 필요한 컬럼만 — 라우트가 `select` 로 이만큼만 읽는다. */
 export type ProblemEligibilityInput = {
+  externalId?: string | null;
+  familyKey?: string | null;
+  originProblem?: {
+    externalId: string | null;
+    familyKey: string | null;
+  } | null;
   pool: string;
   reviewStatus: string;
   directUseAllowed: boolean;
@@ -83,7 +100,12 @@ const INELIGIBLE_REASON: Record<ProblemIneligibleCode, string> = {
 export function problemIneligibleCode(
   problem: ProblemEligibilityInput,
 ): ProblemIneligibleCode | null {
-  if (problem.pool !== DEFAULT_PROBLEM_POOL) return "notShared";
+  if (
+    problem.pool !== DEFAULT_PROBLEM_POOL ||
+    isLectureCheck(problem) ||
+    (problem.originProblem && isLectureCheck(problem.originProblem))
+  )
+    return "notShared";
   if (problem.reviewStatus !== "approved") return "notApproved";
   if (!problem.directUseAllowed) return "locked";
   if (problem.answer === MISSING_ANSWER) return "noAnswer";

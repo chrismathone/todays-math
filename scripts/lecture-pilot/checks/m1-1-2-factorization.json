@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-1-2-factorization",
+    "unitCode": "J10102",
+    "grade": "중1",
+    "chapter": "1. 소인수분해",
+    "section": "소인수분해"
+  },
+  "sourceRevision": "ba3b23da1954c2a4249d751e8fa59bc554edafaa12cc56fcd3470cf23ee2efc6",
+  "editionRevision": "aef7fbd062d278b01cb3c6329d5492ee5c9a03ca959ce622147ca011388012c2",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-1-2-factorization",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": null,
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 17,
+            "marker": "qfinal",
+            "action": 0,
+            "target": "#q1",
+            "until": "qfinalend"
+          }
+        ]
+      },
+      "prompt": "90 을 소인수분해하고, 약수의 개수를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 90=2×3^2×5",
+          "source": {
+            "screen": 4,
+            "segment": 17,
+            "marker": "r5",
+            "action": 0,
+            "ref": "r90"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "2×3^2×5",
+          "source": {
+            "screen": 4,
+            "segment": 17,
+            "marker": "r5",
+            "action": 1,
+            "ref": "r90",
+            "from": 5,
+            "to": 10
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 약수 12개",
+          "source": {
+            "screen": 4,
+            "segment": 18,
+            "marker": "s3",
+            "action": 0,
+            "ref": "c90b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "12",
+          "source": {
+            "screen": 4,
+            "segment": 18,
+            "marker": "s3-s1",
+            "action": 0,
+            "ref": "c90b",
+            "from": 5,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "90",
+          "source": {
+            "screen": 4,
+            "segment": 17,
+            "marker": "r1",
+            "action": 0,
+            "ref": "cn0"
+          }
+        },
+        {
+          "latex": "2",
+          "source": {
+            "screen": 4,
+            "segment": 17,
+            "marker": "r2",
+            "action": 1,
+            "ref": "cd0"
+          }
+        },
+        {
+          "latex": "45",
+          "source": {
+            "screen": 4,
+            "segment": 17,
+            "marker": "r2",
+            "action": 2,
+            "ref": "cn1"
+          }
+        },
+        {
+          "latex": "3",
+          "source": {
+            "screen": 4,
+            "segment": 17,
+            "marker": "r3",
+            "action": 1,
+            "ref": "cd1"
+          }
+        },
+        {
+          "latex": "15",
+          "source": {
+            "screen": 4,
+            "segment": 17,
+            "marker": "r3",
+            "action": 2,
+            "ref": "cn2"
+          }
+        },
+        {
+          "latex": "3",
+          "source": {
+            "screen": 4,
+            "segment": 17,
+            "marker": "r4",
+            "action": 1,
+            "ref": "cd2"
+          }
+        },
+        {
+          "latex": "5",
+          "source": {
+            "screen": 4,
+            "segment": 17,
+            "marker": "r4",
+            "action": 2,
+            "ref": "cn3"
+          }
+        },
+        {
+          "latex": "∴ 90=2×3^2×5",
+          "source": {
+            "screen": 4,
+            "segment": 17,
+            "marker": "r5",
+            "action": 0,
+            "ref": "r90"
+          }
+        },
+        {
+          "latex": "(1+1)×(2+1)×(1+1)",
+          "source": {
+            "screen": 4,
+            "segment": 18,
+            "marker": "s2",
+            "action": 0,
+            "ref": "c90"
+          }
+        },
+        {
+          "latex": "∴ 약수 12개",
+          "source": {
+            "screen": 4,
+            "segment": 18,
+            "marker": "s3",
+            "action": 0,
+            "ref": "c90b"
+          }
+        }
+      ],
+      "id": "lecture:m1-1-2-factorization:1",
+      "externalId": "lecture:m1-1-2-factorization:1:aef7fbd062d278b01cb3c632",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$90=2\\times3^2\\times5$, 약수 12개"
+      },
+      "solution": {
+        "markdown": "90을 2, 3, 3으로 차례로 나누면 마지막 몫이 5다. 각 소인수의 지수를 0부터 고를 수 있으므로 약수는 $(1+1)(2+1)(1+1)=12$개다.",
+        "layout": "full-width"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 90을 2, 3, 3으로 차례로 나누면 마지막 몫이 5다. 각 소인수의 지수를 0부터 고를 수 있으므로 약수는 $(1+1)(2+1)(1+1)=12$개다.",
+        "곱 $2\\times9\\times5$는 90이다. 약수 쌍 (1,90), (2,45), (3,30), (5,18), (6,15), (9,10)의 원소를 세면 12개다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "2b1b595f063d2268d69fed51820c506be2922238d4553e06e6271527b9f9f939",
+    "omittedBlocks": [
+      {
+        "screen": 4,
+        "block": 1,
+        "reason": "발문 낭독 뒤 다음 세그먼트에서 제시하는 약수 개수 풀이 지시"
+      }
+    ]
+  }
+}

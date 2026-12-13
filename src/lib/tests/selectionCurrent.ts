@@ -17,7 +17,7 @@ export async function selectionStillCurrent(
   const rows = await tx.problem.findMany({
     where: {
       AND: [
-        problemEligibleWhere(),
+        problemEligibleWhere("selected"),
         { id: { in: expected.map((row) => row.id) } },
       ],
     },

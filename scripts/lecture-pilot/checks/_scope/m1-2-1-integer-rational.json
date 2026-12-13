@@ -1,0 +1,37 @@
+{
+  "choices": {
+    "1": {
+      "mode": "list",
+      "screen": 5,
+      "block": 1
+    },
+    "2": {
+      "mode": "reuse",
+      "ordinal": 1
+    }
+  },
+  "figures": [
+    {
+      "problems": [
+        3
+      ],
+      "tag": "number-line",
+      "altText": "−3부터 +2까지의 눈금, 그 사이에 표시된 두 점 A와 B.",
+      "actions": [
+        {
+          "segment": 17,
+          "marker": "r1-s1"
+        },
+        {
+          "segment": 17,
+          "marker": "r2"
+        },
+        {
+          "segment": 17,
+          "marker": "r3"
+        }
+      ],
+      "widthMm": 95
+    }
+  ]
+}

@@ -1,0 +1,1287 @@
+{
+ "id": "m1-2-5-divide",
+ "title": "유리수의 나눗셈",
+ "grade": "중1",
+ "chapter": "2. 정수와 유리수",
+ "section": "유리수의 나눗셈",
+ "order": 5,
+ "unitLabel": "중1 · Ⅱ. 정수와 유리수",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "17",
+   "heading": "두 수의 나눗셈",
+   "unit": "중1 · Ⅱ. 정수와 유리수",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>부호가 같은 두 수의 나눗셈</b><br><span id=\"d-same\">절댓값의 나눗셈의 몫에 양의 부호 $+$를 붙인다.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<b>부호가 다른 두 수의 나눗셈</b><br><span id=\"d-diff\">절댓값의 나눗셈의 몫에 음의 부호 $-$를 붙인다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-zero\">0을 0이 아닌 수로 나눈 몫은 0이다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-no\">어떤 수를 0으로 나누는 것은 생각하지 않는다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "18",
+   "heading": "역수",
+   "unit": "중1 · Ⅱ. 정수와 유리수",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>역수</b> &nbsp;<span id=\"v-def\">두 수의 곱이 1일 때,<br>한 수를 다른 수의 역수라고 한다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"v-sign\">역수를 구할 때 부호는 바뀌지 않는다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"v-dec\">소수는 분수로 고쳐서 역수를 구한다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"v-zero\">0의 역수는 없다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "19",
+   "heading": "역수를 이용한 나눗셈",
+   "unit": "중1 · Ⅱ. 정수와 유리수",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>역수를 이용한 나눗셈</b><br><span id=\"w-def\">나누는 수의 역수를 곱하여 계산한다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "$a\\div b=a\\times\\frac{1}{b}$ &nbsp;(단, $b\\neq0$)"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"w-warn\">앞의 수는 그대로, 나누는 수만 역수로 바꾼다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "20",
+   "heading": "곱셈과 나눗셈",
+   "unit": "중1 · Ⅱ. 정수와 유리수",
+   "blocks": [
+    {
+     "kind": "step",
+     "html": "① <span id=\"y1\">나눗셈은 역수의 곱셈으로 바꾼다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"y2\">음수의 개수로 부호를 정한다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"y3\">절댓값의 곱을 구한다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "21",
+   "heading": "혼합 계산의 순서",
+   "unit": "중1 · Ⅱ. 정수와 유리수",
+   "blocks": [
+    {
+     "kind": "step",
+     "html": "① <span id=\"z1\">괄호 안</span>은 안쪽부터 계산한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 소괄호 $(\\;\\,)$ → 중괄호 $\\{\\;\\,\\}$ → 대괄호 $[\\;\\,]$"
+    },
+    {
+     "kind": "step",
+     "html": "② 한 괄호 안이나 괄호 밖에서 <span id=\"z2\">거듭제곱</span>을 먼저 계산한다."
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"z3\">곱셈, 나눗셈</span>은 왼쪽부터 계산한다."
+    },
+    {
+     "kind": "step",
+     "html": "④ <span id=\"z4\">덧셈, 뺄셈</span>은 왼쪽부터 계산한다."
+    }
+   ]
+  },
+  {
+   "screen": 5,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중1 · Ⅱ. 정수와 유리수",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. $\\left(+\\frac{2}{5}\\right)\\div\\left(-\\frac{4}{15}\\right)$을 계산하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. $-\\frac{1}{3}$과 $1.2$의 역수를 각각 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q3\">3. $(-3)^2\\div\\left(-\\frac{3}{2}\\right)-4$를 계산하시오.</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "유리수의 곱셈에 이어 이번에는 [[a0]]두 유리수의 나눗셈을 배워 볼게요. [[a1]]양의 6 나누기 음의 2를 생각해 봅시다. 몫을 네모라고 하면, [[a2]]나눗셈과 곱셈의 관계에서 네모 곱하기 음의 2가 양의 6이어야 해요. [[a3]]음의 2에 곱해서 양의 6이 되는 수는 음의 3이죠.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "write",
+      "id": "a1",
+      "text": "(+6)÷(−2) = □",
+      "x": 1000,
+      "y": 270,
+      "size": 54,
+      "gn": 13
+     }
+    ],
+    "a2": [
+     {
+      "type": "write",
+      "id": "a2",
+      "text": "□×(−2) = +6",
+      "x": 1000,
+      "y": 390,
+      "size": 54,
+      "gn": 11
+     }
+    ],
+    "a3": [
+     {
+      "type": "write",
+      "id": "a3",
+      "text": "□ = −3",
+      "x": 0,
+      "y": 390,
+      "size": 54,
+      "after": "a2",
+      "gn": 6,
+      "gap": 26
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]그래서 나눗셈의 부호도 곱셈과 같아요. 부호가 같은 두 수의 나눗셈은 양의 부호, [[b2]]부호가 다른 두 수의 나눗셈은 음의 부호를 절댓값의 나눗셈 몫에 붙입니다.",
+   "actions": {
+    "b1": [
+     {
+      "type": "underline",
+      "target": "#d-same",
+      "style": "line"
+     }
+    ],
+    "b2": [
+     {
+      "type": "underline",
+      "target": "#d-diff",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]음의 12 나누기 음의 3은 부호가 같으니까 양의 4, [[c2]]음의 15 나누기 양의 5는 부호가 다르니까 음의 3이에요.",
+   "actions": {
+    "c1": [
+     {
+      "type": "write",
+      "id": "c1",
+      "text": "(−12)÷(−3) = +(12÷3) = +4",
+      "x": 1000,
+      "y": 530,
+      "size": 54,
+      "gn": 25
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "c2",
+      "text": "(−15)÷(+5) = −(15÷5) = −3",
+      "x": 1000,
+      "y": 650,
+      "size": 54,
+      "gn": 25
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d1]]0을 0이 아닌 수로 나누면 몫은 항상 0이에요. [[d2]]5를 0으로 나누려면 0에 곱해서 5가 되는 수를 찾아야 하는데, 그런 수는 없어요. 0을 0으로 나누려 하면 어떤 수를 0에 곱해도 0이라 몫을 하나로 정할 수 없어요. 그래서 0으로는 나눌 수 없습니다.",
+   "actions": {
+    "d1": [
+     {
+      "type": "underline",
+      "target": "#d-zero",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "d1",
+      "text": "0÷(−7) = 0",
+      "x": 1000,
+      "y": 790,
+      "size": 54,
+      "gn": 10
+     }
+    ],
+    "d2": [
+     {
+      "type": "underline",
+      "target": "#d-no",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "d2",
+      "text": "(+5)÷0",
+      "x": 1000,
+      "y": 910,
+      "size": 54,
+      "gn": 6
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "d2",
+       "from": 0,
+       "to": 5
+      }
+     }
+    ]
+   }
+  },
+  {
+   "say": "나눗셈을 곱셈으로 바꾸려면 [[e0]]역수를 알아야 해요. [[e1]]3분의 2 곱하기 2분의 3은 1이죠. [[e2]]이렇게 두 수의 곱이 1일 때, 한 수를 다른 수의 역수라고 합니다. 3분의 2의 역수는 2분의 3, 2분의 3의 역수는 3분의 2예요.",
+   "actions": {
+    "e0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "e1": [
+     {
+      "type": "write",
+      "id": "e1",
+      "text": "\\f{2}{3}×\\f{3}{2} = 1",
+      "x": 1000,
+      "y": 290,
+      "size": 56,
+      "gn": 11
+     }
+    ],
+    "e2": [
+     {
+      "type": "underline",
+      "target": "#v-def",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[f1]]음의 5의 역수는 얼마일까요? [[f1b]]음의 5 곱하기 음의 5분의 1이 1이니까, [[f2]]음의 5의 역수는 음의 5분의 1이에요. [[f3]]역수를 구할 때 부호는 바뀌지 않아요. 음수의 역수를 양수로 쓰는 실수가 많으니 조심하세요.",
+   "actions": {
+    "f1b": [
+     {
+      "type": "write",
+      "id": "f1",
+      "text": "(−5)×(−\\f{1}{5}) = 1",
+      "x": 1000,
+      "y": 450,
+      "size": 56,
+      "gn": 15
+     }
+    ],
+    "f2": [
+     {
+      "type": "write",
+      "id": "f2",
+      "text": "역수 : −\\f{1}{5}",
+      "x": 1480,
+      "y": 450,
+      "size": 50,
+      "gn": 9,
+      "color": "yellow"
+     }
+    ],
+    "f3": [
+     {
+      "type": "underline",
+      "target": "#v-sign",
+      "style": "line"
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "f2",
+       "from": 5,
+       "to": 5
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[g1]]소수는 분수로 고쳐서 구해요. [[g2]]0.4는 5분의 2니까, 역수는 2분의 5입니다. [[g3]]그리고 0에는 무엇을 곱해도 1이 될 수 없으니까 0의 역수는 없어요.",
+   "actions": {
+    "g1": [
+     {
+      "type": "underline",
+      "target": "#v-dec",
+      "style": "line"
+     }
+    ],
+    "g2": [
+     {
+      "type": "write",
+      "id": "g2",
+      "text": "0.4 = \\f{2}{5} → 역수 : \\f{5}{2}",
+      "x": 1000,
+      "y": 620,
+      "size": 56,
+      "gn": 20
+     }
+    ],
+    "g3": [
+     {
+      "type": "underline",
+      "target": "#v-zero",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "g3",
+      "text": "0×□ = 1 ?",
+      "x": 1000,
+      "y": 790,
+      "size": 56,
+      "gn": 9
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "g3",
+       "from": 0,
+       "to": 6
+      }
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[h0]]이제 역수로 나눗셈을 해 봅시다. [[h1]]6 나누기 2는 3이고, [[h2]]6 곱하기 2분의 1도 3이죠. [[h3]]2로 나누는 것은 2의 역수인 2분의 1을 곱하는 것과 같아요. 그래서 나눗셈은 나누는 수의 역수를 곱해서 계산할 수 있습니다.",
+   "actions": {
+    "h0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "h1": [
+     {
+      "type": "write",
+      "id": "h1",
+      "text": "6 ÷ 2 = 3",
+      "x": 1000,
+      "y": 270,
+      "size": 54,
+      "gn": 9
+     }
+    ],
+    "h2": [
+     {
+      "type": "write",
+      "id": "h2",
+      "text": "6 × \\f{1}{2} = 3",
+      "x": 1400,
+      "y": 270,
+      "size": 54,
+      "gn": 11
+     }
+    ],
+    "h3": [
+     {
+      "type": "underline",
+      "target": "#w-def",
+      "style": "line"
+     },
+     {
+      "type": "loop",
+      "refs": [
+       {
+        "ref": "h1",
+        "from": 2,
+        "to": 4
+       }
+      ],
+      "pad": 6,
+      "color": "pink"
+     },
+     {
+      "type": "loop",
+      "refs": [
+       {
+        "ref": "h2",
+        "from": 2,
+        "to": 6
+       }
+      ],
+      "pad": 6,
+      "color": "pink"
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[i1]]음의 4분의 3 나누기 양의 8분의 3을 계산해 볼게요. [[i2]]나누는 수 8분의 3의 역수, 3분의 8을 곱하는 식으로 바꿉니다. 앞의 수는 그대로 두고, 나누는 수만 역수로 바꾸는 거예요.",
+   "actions": {
+    "i1": [
+     {
+      "type": "write",
+      "id": "i1",
+      "text": "(−\\f{3}{4})÷(+\\f{3}{8})",
+      "x": 1000,
+      "y": 430,
+      "size": 54,
+      "gn": 13
+     }
+    ],
+    "i2": [
+     {
+      "type": "write",
+      "id": "i2",
+      "text": "= (−\\f{3}{4})×(+\\f{8}{3})",
+      "x": 1000,
+      "y": 590,
+      "size": 54,
+      "gn": 15
+     },
+     {
+      "type": "underline",
+      "target": "#w-warn",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[j1]]부호가 다르니까 음의 부호, [[j2]]약분하면 3과 3은 1과 1, [[j3]]4와 8은 1과 2. [[j4]]그래서 답은 음의 2입니다.",
+   "actions": {
+    "j1": [
+     {
+      "type": "write",
+      "id": "j1",
+      "text": "= −(\\f{3}{4}×\\f{8}{3})",
+      "x": 1000,
+      "y": 760,
+      "size": 54,
+      "gn": 12
+     }
+    ],
+    "j2": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "j1",
+       "from": 4,
+       "to": 4
+      }
+     },
+     {
+      "type": "write",
+      "id": "j3a",
+      "text": "1",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "j1",
+       "from": 4,
+       "to": 4
+      },
+      "place": "above",
+      "color": "yellow"
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "j1",
+       "from": 10,
+       "to": 10
+      }
+     },
+     {
+      "type": "write",
+      "id": "j3b",
+      "text": "1",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "j1",
+       "from": 10,
+       "to": 10
+      },
+      "place": "below",
+      "color": "yellow"
+     }
+    ],
+    "j3": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "j1",
+       "from": 6,
+       "to": 6
+      }
+     },
+     {
+      "type": "write",
+      "id": "j4",
+      "text": "1",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "j1",
+       "from": 6,
+       "to": 6
+      },
+      "place": "below",
+      "color": "yellow"
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "j1",
+       "from": 8,
+       "to": 8
+      }
+     },
+     {
+      "type": "write",
+      "id": "j8",
+      "text": "2",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "j1",
+       "from": 8,
+       "to": 8
+      },
+      "place": "above",
+      "color": "yellow"
+     }
+    ],
+    "j4": [
+     {
+      "type": "write",
+      "id": "j5",
+      "text": "= −2",
+      "x": 0,
+      "y": 760,
+      "size": 54,
+      "after": "j1",
+      "gn": 4,
+      "gap": 26
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[k0]]곱셈과 나눗셈이 섞인 식은 이렇게 계산해요. [[k1]]음의 8 나누기 양의 3분의 5 곱하기 양의 4분의 5. [[k2]]먼저 나눗셈을 역수의 곱셈으로 바꿔요. 3분의 5의 역수는 5분의 3이죠.",
+   "actions": {
+    "k0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "k1": [
+     {
+      "type": "write",
+      "id": "k1",
+      "text": "(−8)÷(+\\f{5}{3})×(+\\f{5}{4})",
+      "x": 1000,
+      "y": 290,
+      "size": 54,
+      "gn": 18
+     }
+    ],
+    "k2": [
+     {
+      "type": "underline",
+      "target": "#y1",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "k2",
+      "text": "= (−8)×(+\\f{3}{5})×(+\\f{5}{4})",
+      "x": 1000,
+      "y": 460,
+      "size": 54,
+      "gn": 20
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[l1]]음수가 하나니까 부호는 음의 부호예요. [[l2]]절댓값을 곱하면서 약분하면, [[l2-s1]]8과 [[l2-s2]]4는 2와 1, [[l3]]5와 5는 1과 1. [[l4]]2 곱하기 3, 답은 음의 6입니다.",
+   "actions": {
+    "l1": [
+     {
+      "type": "underline",
+      "target": "#y2",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "l1",
+      "text": "= −(8×\\f{3}{5}×\\f{5}{4})",
+      "x": 1000,
+      "y": 650,
+      "size": 54,
+      "gn": 14
+     }
+    ],
+    "l2": [
+     {
+      "type": "underline",
+      "target": "#y3",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "l8",
+      "text": "2",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "l1",
+       "from": 4,
+       "to": 4
+      },
+      "place": "above",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "l4",
+      "text": "1",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "l1",
+       "from": 12,
+       "to": 12
+      },
+      "place": "below",
+      "color": "yellow"
+     }
+    ],
+    "l2-s1": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "l1",
+       "from": 4,
+       "to": 4
+      }
+     }
+    ],
+    "l2-s2": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "l1",
+       "from": 12,
+       "to": 12
+      }
+     }
+    ],
+    "l3": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "l1",
+       "from": 8,
+       "to": 8
+      }
+     },
+     {
+      "type": "write",
+      "id": "l5a",
+      "text": "1",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "l1",
+       "from": 8,
+       "to": 8
+      },
+      "place": "below",
+      "color": "yellow"
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "l1",
+       "from": 10,
+       "to": 10
+      }
+     },
+     {
+      "type": "write",
+      "id": "l5b",
+      "text": "1",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "l1",
+       "from": 10,
+       "to": 10
+      },
+      "place": "above",
+      "color": "yellow"
+     }
+    ],
+    "l4": [
+     {
+      "type": "write",
+      "id": "l6",
+      "text": "= −6",
+      "x": 0,
+      "y": 650,
+      "size": 54,
+      "after": "l1",
+      "gn": 4,
+      "gap": 26
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[l5]]곱셈과 나눗셈만 있는 식은 앞에서부터 차례로 계산해요. [[l6]]12 나누기 음의 2 곱하기 3은 음의 6 곱하기 3, 음의 18이에요. 뒤의 곱셈을 먼저 해서 12 나누기 음의 6으로 계산하면 틀립니다. 나눗셈을 역수의 곱셈으로 바꾸어 두면 이런 실수를 막을 수 있어요.",
+   "actions": {
+    "l6": [
+     {
+      "type": "write",
+      "id": "l7",
+      "text": "12÷(−2)×3 = (−6)×3 = −18",
+      "x": 1000,
+      "y": 840,
+      "size": 52,
+      "gn": 24
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[m0]]마지막으로 여러 계산이 섞인 식이에요. 괄호가 계산의 범위를 정해요. [[m1]]괄호가 여러 겹이면 안쪽 괄호부터 풀어요. 예를 들어 1 빼기 3 전체를 제곱할 때는 [[m1-s1]]괄호 안의 1 빼기 3을 먼저 구합니다. 한 괄호 안이나 괄호 밖에서 여러 계산이 섞이면 [[m2]]거듭제곱부터 해요. [[m3]]곱셈과 나눗셈은 왼쪽부터 차례로 계산하고, [[m4]]덧셈과 뺄셈은 마지막에 왼쪽부터 차례로 계산합니다.",
+   "actions": {
+    "m0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-4",
+      "style": "line"
+     }
+    ],
+    "m1": [
+     {
+      "type": "write",
+      "id": "z0",
+      "text": "( ) → \\{ \\} → [ ]",
+      "x": 1000,
+      "y": 260,
+      "size": 48,
+      "gn": 15,
+      "color": "yellow"
+     }
+    ],
+    "m1-s1": [
+     {
+      "type": "underline",
+      "target": "#z1",
+      "style": "line"
+     }
+    ],
+    "m2": [
+     {
+      "type": "underline",
+      "target": "#z2",
+      "style": "line"
+     }
+    ],
+    "m3": [
+     {
+      "type": "underline",
+      "target": "#z3",
+      "style": "line"
+     }
+    ],
+    "m4": [
+     {
+      "type": "underline",
+      "target": "#z4",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "[[n1]]이 식을 계산해 볼게요. 중괄호 안은 음의 2 전체의 제곱에 1 빼기 7을 더한 식이에요. 중괄호 전체를 음의 2로 나눈 뒤, 그 몫을 맨 앞의 3에서 빼요. [[n2]]중괄호 안에서 음의 2 전체의 제곱은 4. [[n3]]소괄호의 1 빼기 7은 음의 6이에요. [[n4]]이제 중괄호 안의 4 더하기 음의 6은 음의 2입니다.",
+   "actions": {
+    "n1": [
+     {
+      "type": "write",
+      "id": "n1",
+      "text": "3−\\{(−2)^2+(1−7)\\}÷(−2)",
+      "x": 1000,
+      "y": 405,
+      "size": 56,
+      "gn": 20
+     }
+    ],
+    "n2": [
+     {
+      "type": "write",
+      "id": "n1a",
+      "text": "거듭제곱",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "n1",
+       "from": 3,
+       "to": 7
+      },
+      "place": "above",
+      "color": "yellow"
+     }
+    ],
+    "n3": [
+     {
+      "type": "write",
+      "id": "n1b",
+      "text": "소괄호",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "n1",
+       "from": 9,
+       "to": 13
+      },
+      "place": "above",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "n2",
+      "text": "= 3−\\{4+(−6)\\}÷(−2)",
+      "x": 1000,
+      "y": 525,
+      "size": 56,
+      "gn": 17
+     }
+    ],
+    "n4": [
+     {
+      "type": "write",
+      "id": "n2a",
+      "text": "중괄호",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "n2",
+       "from": 4,
+       "to": 11
+      },
+      "place": "above",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "n3",
+      "text": "= 3−(−2)÷(−2)",
+      "x": 1000,
+      "y": 645,
+      "size": 56,
+      "gn": 13
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[o1]]다음은 나눗셈, 음의 2 나누기 음의 2는 양의 1. [[o2]]마지막으로 뺄셈, 3 빼기 양의 1은 2입니다. [[o3]]뺄셈이 앞에 있어도 나눗셈을 먼저 한다는 것, 꼭 기억하세요.",
+   "actions": {
+    "o1": [
+     {
+      "type": "write",
+      "id": "n3a",
+      "text": "나눗셈",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "n3",
+       "from": 8,
+       "to": 8
+      },
+      "place": "above",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "n4",
+      "text": "= 3−(+1)",
+      "x": 1000,
+      "y": 765,
+      "size": 56,
+      "gn": 8
+     }
+    ],
+    "o2": [
+     {
+      "type": "write",
+      "id": "n4a",
+      "text": "뺄셈",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "n4",
+       "from": 3,
+       "to": 3
+      },
+      "place": "above",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "n5",
+      "text": "= 2",
+      "x": 1000,
+      "y": 885,
+      "size": 56,
+      "gn": 3
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "n5",
+       "from": 2,
+       "to": 2
+      },
+      "pad": 8
+     }
+    ],
+    "o3": [
+     {
+      "type": "loop",
+      "refs": [
+       {
+        "ref": "n1",
+        "from": 15,
+        "to": 15
+       }
+      ],
+      "pad": 6,
+      "color": "pink"
+     }
+    ]
+   }
+  },
+  {
+   "say": "확인 문제입니다. 첫 번째, [[p0]]양의 5분의 2를 음의 15분의 4로 나누어 볼게요.[[p0e]] [[p1]]나누는 수의 역수인 음의 4분의 15를 곱해요. [[p2]]부호가 다르니까 음의 부호, [[p3]]약분하면 [[p3-s1]]2와 [[p3-s2]]4는 1과 2, [[p4]]5와 15는 1과 3. [[p5]]답은 음의 2분의 3입니다.",
+   "actions": {
+    "p0": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "p0e"
+     }
+    ],
+    "p1": [
+     {
+      "type": "write",
+      "id": "p1",
+      "text": "1. (+\\f{2}{5})÷(−\\f{4}{15}) = (+\\f{2}{5})×(−\\f{15}{4})",
+      "x": 1000,
+      "y": 270,
+      "size": 54,
+      "gn": 34
+     }
+    ],
+    "p2": [
+     {
+      "type": "write",
+      "id": "p2",
+      "text": "= −(\\f{2}{5}×\\f{15}{4})",
+      "x": 1000,
+      "y": 420,
+      "size": 54,
+      "gn": 13
+     }
+    ],
+    "p3": [
+     {
+      "type": "write",
+      "id": "p2a",
+      "text": "1",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "p2",
+       "from": 4,
+       "to": 4
+      },
+      "place": "above",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "p4a",
+      "text": "2",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "p2",
+       "from": 11,
+       "to": 11
+      },
+      "place": "below",
+      "color": "yellow"
+     }
+    ],
+    "p3-s1": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "p2",
+       "from": 4,
+       "to": 4
+      }
+     }
+    ],
+    "p3-s2": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "p2",
+       "from": 11,
+       "to": 11
+      }
+     }
+    ],
+    "p4": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "p2",
+       "from": 6,
+       "to": 6
+      }
+     },
+     {
+      "type": "write",
+      "id": "p5a",
+      "text": "1",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "p2",
+       "from": 6,
+       "to": 6
+      },
+      "place": "below",
+      "color": "yellow"
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "p2",
+       "from": 8,
+       "to": 9
+      }
+     },
+     {
+      "type": "write",
+      "id": "p15",
+      "text": "3",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "p2",
+       "from": 8,
+       "to": 9
+      },
+      "place": "above",
+      "color": "yellow"
+     }
+    ],
+    "p5": [
+     {
+      "type": "write",
+      "id": "p6",
+      "text": "  ∴ −\\f{3}{2}",
+      "x": 0,
+      "y": 420,
+      "size": 54,
+      "after": "p2",
+      "gn": 8
+     }
+    ]
+   },
+   "screen": 5
+  },
+  {
+   "say": "두 번째, [[q1]]음의 3분의 1과 1.2의 역수를 각각 구해 볼게요.[[q1e]] [[q1-s1]]첫 수는 부호를 그대로 두고 뒤집으면 음의 3이에요. [[q2]]1.2는 5분의 6이니까 역수는 6분의 5예요. [[q3]]답은 차례로 음의 3, 그리고 6분의 5입니다.",
+   "actions": {
+    "q1": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "q1e"
+     }
+    ],
+    "q1-s1": [
+     {
+      "type": "write",
+      "id": "q1",
+      "text": "2. −\\f{1}{3} → −3",
+      "x": 1000,
+      "y": 570,
+      "size": 54,
+      "gn": 12
+     }
+    ],
+    "q2": [
+     {
+      "type": "write",
+      "id": "q2",
+      "text": "1.2 = \\f{6}{5} → \\f{5}{6}",
+      "x": 1400,
+      "y": 570,
+      "size": 54,
+      "gn": 15
+     }
+    ],
+    "q3": [
+     {
+      "type": "write",
+      "id": "q3",
+      "text": "∴ −3, \\f{5}{6}",
+      "x": 1000,
+      "y": 690,
+      "size": 54,
+      "gn": 9
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[r1]]괄호로 묶은 음의 3을 제곱한 뒤 음의 2분의 3으로 나누고 4를 빼 볼게요.[[r1e]] [[r1-s1]]순서대로 거듭제곱부터 계산하면 음의 3의 제곱은 9예요. [[r2]]다음으로 나눗셈은 역수의 곱셈으로 바꾸어 9 곱하기 음의 3분의 2, 음의 6. [[r3]]마지막으로 음의 6 빼기 4는 음의 10입니다.",
+   "actions": {
+    "r1": [
+     {
+      "type": "underline",
+      "target": "#q3",
+      "style": "line",
+      "until": "r1e"
+     }
+    ],
+    "r1-s1": [
+     {
+      "type": "write",
+      "id": "r1",
+      "text": "3. (−3)^2÷(−\\f{3}{2})−4 = 9÷(−\\f{3}{2})−4",
+      "x": 1000,
+      "y": 820,
+      "size": 54,
+      "gn": 30
+     }
+    ],
+    "r2": [
+     {
+      "type": "write",
+      "id": "r2",
+      "text": "= 9×(−\\f{2}{3})−4 = (−6)−4",
+      "x": 1000,
+      "y": 950,
+      "size": 54,
+      "gn": 21
+     }
+    ],
+    "r3": [
+     {
+      "type": "write",
+      "id": "r3",
+      "text": "  ∴ −10",
+      "x": 0,
+      "y": 950,
+      "size": 54,
+      "after": "r2",
+      "gn": 7
+     }
+    ]
+   }
+  },
+  {
+   "say": "오늘은 유리수의 나눗셈과 역수, 그리고 혼합 계산의 순서를 배웠어요. 이것으로 정수와 유리수 단원을 마칩니다. 수고하셨어요.",
+   "actions": {}
+  }
+ ]
+}

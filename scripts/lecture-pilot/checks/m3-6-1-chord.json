@@ -1,0 +1,362 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m3-6-1-chord",
+    "unitCode": "J30601",
+    "grade": "중3",
+    "chapter": "6. 원의 성질",
+    "section": "원과 현"
+  },
+  "sourceRevision": "995c34fd3436e14ed57dcc798e597477440605c7bf4b2cb0f87bba01b283eac6",
+  "editionRevision": "e36262167610039aebd412ae0c22150ed0c717a85d8d0adb9902cd086132052f",
+  "video": {
+    "registrationJobId": "lecture-pilot:m3-6-1-chord",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 11,
+            "marker": "n0",
+            "action": 0,
+            "target": "#q1",
+            "until": "n0e"
+          }
+        ]
+      },
+      "prompt": "반지름의 길이가 13인 원의 중심에서 거리가 5인 현의 길이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 24",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "n2-s1",
+            "action": 0,
+            "ref": "w1b-answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "24",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "n2-s1",
+            "action": 1,
+            "ref": "w1b-answer",
+            "from": 2,
+            "to": 3
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. \\sqrt{13^2-5^2}=12",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "n1",
+            "action": 0,
+            "ref": "w1"
+          }
+        },
+        {
+          "latex": "2×12=24",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "n2",
+            "action": 0,
+            "ref": "w1b"
+          }
+        },
+        {
+          "latex": "∴ 24",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "n2-s1",
+            "action": 0,
+            "ref": "w1b-answer"
+          }
+        }
+      ],
+      "id": "lecture:m3-6-1-chord:1",
+      "externalId": "lecture:m3-6-1-chord:1:e36262167610039aebd412ae",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "24"
+      },
+      "solution": {
+        "markdown": "중심에서 현에 내린 수선은 현을 이등분한다. 현의 절반은 $\\sqrt{13^2-5^2}=12$이므로 길이는 24다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 중심에서 현에 내린 수선은 현을 이등분한다. 현의 절반은 $\\sqrt{13^2-5^2}=12$이므로 길이는 24다.",
+        "절반 12와 거리 5의 제곱합이 $144+25=169=13^2$이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "o0",
+            "action": 0,
+            "target": "#q2",
+            "until": "o0e"
+          }
+        ]
+      },
+      "prompt": "원 $O$에 내접하는 $\\triangle ABC$에서 $M$, $N$은 각각 중심에서 현 $AB$, $AC$에 내린 수선의 발이다. $\\overline{OM}=\\overline{ON}$, $\\angle A=50^\\circ$일 때 $\\angle B$의 크기를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 65°",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "o3-s1",
+            "action": 0,
+            "ref": "w2c-answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "65°",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "o3-s1",
+            "action": 1,
+            "ref": "w2c-answer",
+            "from": 2,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. \\overline{OM}=\\overline{ON} → \\overline{AB}=\\overline{AC}",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "o1",
+            "action": 0,
+            "ref": "w2"
+          }
+        },
+        {
+          "latex": "△ABC는 이등변삼각형",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "o2",
+            "action": 0,
+            "ref": "w2b"
+          }
+        },
+        {
+          "latex": "∠B=(180°-50°)÷2=65°",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "o3",
+            "action": 0,
+            "ref": "w2c"
+          }
+        },
+        {
+          "latex": "∴ 65°",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "o3-s1",
+            "action": 0,
+            "ref": "w2c-answer"
+          }
+        }
+      ],
+      "id": "lecture:m3-6-1-chord:2",
+      "externalId": "lecture:m3-6-1-chord:2:e36262167610039aebd412ae",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$65^\\circ$"
+      },
+      "solution": {
+        "markdown": "중심에서 거리가 같은 두 현 AB와 AC의 길이가 같다. 이등변삼각형의 두 밑각은 $(180^\\circ-50^\\circ)/2=65^\\circ$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 중심에서 거리가 같은 두 현 AB와 AC의 길이가 같다. 이등변삼각형의 두 밑각은 $(180^\\circ-50^\\circ)/2=65^\\circ$이다.",
+        "O에서 수선을 내린 두 직각삼각형 OAM과 OAN은 빗변 OA와 한 변 OM·ON이 같아 RHS 합동이다. 두 현의 절반 AM과 AN이 같으므로 전체도 같다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "p0",
+            "action": 0,
+            "target": "#q3",
+            "until": "p0e"
+          }
+        ]
+      },
+      "prompt": "원 $O$의 중심에서 길이가 40인 현 $AB$까지의 거리가 15일 때, 원 $O$의 반지름의 길이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{OA}=25",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "p4",
+            "action": 0,
+            "ref": "w3d"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "\\overline{OA}=25",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "p4",
+            "action": 1,
+            "ref": "w3d",
+            "from": 5,
+            "to": 10
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. \\overline{AM}=20, \\overline{OM}=15",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "p1",
+            "action": 0,
+            "ref": "w3"
+          }
+        },
+        {
+          "latex": "\\overline{OA}=\\sqrt{20^2+15^2}",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "p2",
+            "action": 0,
+            "ref": "w3b"
+          }
+        },
+        {
+          "latex": "=\\sqrt{625}",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "p3",
+            "action": 0,
+            "ref": "w3c"
+          }
+        },
+        {
+          "latex": "∴ \\overline{OA}=25",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "p4",
+            "action": 0,
+            "ref": "w3d"
+          }
+        }
+      ],
+      "id": "lecture:m3-6-1-chord:3",
+      "externalId": "lecture:m3-6-1-chord:3:e36262167610039aebd412ae",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "25"
+      },
+      "solution": {
+        "markdown": "수선의 발 M은 현의 중점이므로 AM=20이다. 반지름은 $\\sqrt{20^2+15^2}=\\sqrt{625}=25$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 수선의 발 M은 현의 중점이므로 AM=20이다. 반지름은 $\\sqrt{20^2+15^2}=\\sqrt{625}=25$이다.",
+        "15, 20, 25는 3, 4, 5의 다섯 배다. $15^2+20^2=25^2$이다."
+      ]
+    }
+  ]
+}

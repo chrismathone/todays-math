@@ -1,0 +1,868 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-6-4-circle-sector",
+    "unitCode": "J10604",
+    "grade": "중1",
+    "chapter": "6. 평면도형",
+    "section": "원과 부채꼴"
+  },
+  "sourceRevision": "df81e4c4f1c8a6d11770998226f7076f9a16050f9ecdbfef4da7d96dc84f92f5",
+  "editionRevision": "6ecae417d3c681db29318ebbf053dce19ac5c007934b8e1481bb7a58b88af7a3",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-6-4-circle-sector",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 18,
+        "marker": "q1",
+        "action": 0
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1200,
+        "cy": 600,
+        "r": 190,
+        "a0": 0,
+        "a1": 360
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 18,
+        "marker": "q1",
+        "action": 1
+      },
+      "data": {
+        "type": "pt",
+        "x": 1200,
+        "y": 600
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 18,
+        "marker": "q1",
+        "action": 3
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1021.5,
+            535
+          ],
+          [
+            1200,
+            600
+          ],
+          [
+            1105,
+            435.5
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 18,
+        "marker": "q1",
+        "action": 4
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1378.5,
+            535
+          ],
+          [
+            1200,
+            600
+          ],
+          [
+            1378.5,
+            665
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 18,
+        "marker": "q1",
+        "action": 9
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1200,
+        "cy": 600,
+        "r": 46,
+        "a0": 120,
+        "a1": 160,
+        "color": "yellow"
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 18,
+        "marker": "q1",
+        "action": 10
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1200,
+        "cy": 600,
+        "r": 46,
+        "a0": -20,
+        "a1": 20,
+        "color": "yellow"
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 18,
+        "marker": "q2",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1021.5,
+            535
+          ],
+          [
+            1105,
+            435.5
+          ]
+        ],
+        "color": "yellow",
+        "lw": 1.2
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 18,
+        "marker": "q3",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1378.5,
+            535
+          ],
+          [
+            1378.5,
+            665
+          ]
+        ],
+        "color": "pink",
+        "lw": 1.2
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "n0-s1",
+            "action": 0,
+            "target": "#q1",
+            "until": "n0-s1e"
+          }
+        ]
+      },
+      "prompt": "한 원에서 중심각의 크기가 $30^\\circ$인 부채꼴의 호의 길이가 $4\\,\\text{cm}$일 때, 중심각의 크기가 $90^\\circ$인 부채꼴의 호의 길이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 12cm",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "n3",
+            "action": 0,
+            "ref": "a2u"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 12cm",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "n3",
+            "action": 1,
+            "ref": "a2u",
+            "from": 0,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. 30° → 90° : 3배",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "n0",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "latex": "4×3",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "n2",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "latex": "∴ 12cm",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "n3",
+            "action": 0,
+            "ref": "a2u"
+          }
+        }
+      ],
+      "id": "lecture:m1-6-4-circle-sector:1",
+      "externalId": "lecture:m1-6-4-circle-sector:1:6ecae417d3c681db29318ebb",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "12센티미터"
+      },
+      "solution": {
+        "markdown": "한 원 안에서 호의 길이는 중심각에 비례한다. 90도가 30도의 3배이므로 $4\\times3=12$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 한 원 안에서 호의 길이는 중심각에 비례한다. 90도가 30도의 3배이므로 $4\\times3=12$다.",
+        "원 전체 호의 길이를 $4\\times12=48$센티미터로 구한다. 90도 몫은 4분의 1인 12센티미터다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 16,
+            "marker": "o0",
+            "action": 0,
+            "target": "#q2",
+            "until": "o0e"
+          }
+        ]
+      },
+      "prompt": "한 원에서 중심각의 크기가 $40^\\circ$인 부채꼴의 넓이가 $6\\,\\text{cm}^2$일 때, 넓이가 $18\\,\\text{cm}^2$인 부채꼴의 중심각의 크기를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 120°",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "o2-s1",
+            "action": 0,
+            "ref": "a4_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 120°",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "o2-s1",
+            "action": 1,
+            "ref": "a4_answer",
+            "from": 0,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. 6cm^2 → 18cm^2 : 3배",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "o0-s1",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "40°×3=120°",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a4"
+          }
+        },
+        {
+          "latex": "∴ 120°",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "o2-s1",
+            "action": 0,
+            "ref": "a4_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-6-4-circle-sector:2",
+      "externalId": "lecture:m1-6-4-circle-sector:2:6ecae417d3c681db29318ebb",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$120^\\circ$"
+      },
+      "solution": {
+        "markdown": "한 원에서 부채꼴의 넓이는 중심각에 비례한다. 넓이가 3배이므로 중심각은 $40^\\circ\\times3=120^\\circ$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 한 원에서 부채꼴의 넓이는 중심각에 비례한다. 넓이가 3배이므로 중심각은 $40^\\circ\\times3=120^\\circ$이다.",
+        "원 전체 넓이를 $6\\times9=54$제곱센티미터로 구한다. 18은 그 3분의 1이므로 중심각은 $360^\\circ/3$이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 17,
+            "marker": "p0",
+            "action": 0,
+            "target": "#q3",
+            "until": "p0e"
+          }
+        ]
+      },
+      "prompt": "한 원에서 중심각의 크기가 2배가 되면 현의 길이도 2배가 되는지 말하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 2배가 되지 않는다.",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "p2",
+            "action": 0,
+            "ref": "a6"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 2배가 되지 않는다.",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "p2",
+            "action": 1,
+            "ref": "a6",
+            "from": 0,
+            "to": 12
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. 2배보다 짧다.",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "p1",
+            "action": 0,
+            "ref": "a5"
+          }
+        },
+        {
+          "latex": "∴ 2배가 되지 않는다.",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "p2",
+            "action": 0,
+            "ref": "a6"
+          }
+        }
+      ],
+      "id": "lecture:m1-6-4-circle-sector:3",
+      "externalId": "lecture:m1-6-4-circle-sector:3:6ecae417d3c681db29318ebb",
+      "questionType": "서술형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "2배가 되지 않는다."
+      },
+      "solution": {
+        "markdown": "같은 중심각인 두 호를 연달아 이어 붙이면 새 현은 바깥 두 끝점을 곧게 잇는다. 두 원래 현을 이어 붙인 길이보다 짧다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 같은 중심각인 두 호를 연달아 이어 붙이면 새 현은 바깥 두 끝점을 곧게 잇는다. 두 원래 현을 이어 붙인 길이보다 짧다.",
+        "90도에 대한 두 현을 잇으면 직각을 낀 두 변이고, 180도에 대한 현은 지름이다. 그 지름은 두 변 길이의 합보다 작다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 0,
+            "anchors": [
+              "q4",
+              "q4b",
+              "q4c"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 18,
+            "marker": "read_q4",
+            "action": 0,
+            "target": "#q4",
+            "until": "read_q4_end"
+          },
+          {
+            "screen": 6,
+            "segment": 18,
+            "marker": "read_q4b",
+            "action": 0,
+            "target": "#q4b",
+            "until": "read_q4b_end"
+          },
+          {
+            "screen": 6,
+            "segment": 18,
+            "marker": "read_q4c",
+            "action": 0,
+            "target": "#q4c",
+            "until": "read_q4c_end"
+          }
+        ]
+      },
+      "prompt": "한 원 $O$에서 $\\angle AOB=\\angle COD$이고 $\\overline{AB}=7\\,\\text{cm}$일 때, $\\overline{CD}$의 길이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{CD}=7cm",
+          "source": {
+            "screen": 6,
+            "segment": 18,
+            "marker": "q4",
+            "action": 0,
+            "ref": "b2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ \\overline{CD}=7cm",
+          "source": {
+            "screen": 6,
+            "segment": 18,
+            "marker": "q4",
+            "action": 1,
+            "ref": "b2",
+            "from": 0,
+            "to": 8
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "O",
+          "source": {
+            "screen": 6,
+            "segment": 18,
+            "marker": "q1",
+            "action": 2,
+            "ref": "o7"
+          }
+        },
+        {
+          "latex": "A",
+          "source": {
+            "screen": 6,
+            "segment": 18,
+            "marker": "q1",
+            "action": 5,
+            "ref": "nA7"
+          }
+        },
+        {
+          "latex": "B",
+          "source": {
+            "screen": 6,
+            "segment": 18,
+            "marker": "q1",
+            "action": 6,
+            "ref": "nB7"
+          }
+        },
+        {
+          "latex": "C",
+          "source": {
+            "screen": 6,
+            "segment": 18,
+            "marker": "q1",
+            "action": 7,
+            "ref": "nC7"
+          }
+        },
+        {
+          "latex": "D",
+          "source": {
+            "screen": 6,
+            "segment": 18,
+            "marker": "q1",
+            "action": 8,
+            "ref": "nD7"
+          }
+        },
+        {
+          "latex": "7cm",
+          "source": {
+            "screen": 6,
+            "segment": 18,
+            "marker": "q2",
+            "action": 1,
+            "ref": "q7"
+          }
+        },
+        {
+          "latex": "4. \\overline{CD}=\\overline{AB}",
+          "source": {
+            "screen": 6,
+            "segment": 18,
+            "marker": "q3",
+            "action": 1,
+            "ref": "b1"
+          }
+        },
+        {
+          "latex": "∴ \\overline{CD}=7cm",
+          "source": {
+            "screen": 6,
+            "segment": 18,
+            "marker": "q4",
+            "action": 0,
+            "ref": "b2"
+          }
+        }
+      ],
+      "id": "lecture:m1-6-4-circle-sector:4",
+      "externalId": "lecture:m1-6-4-circle-sector:4:6ecae417d3c681db29318ebb",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [
+        {
+          "id": "lecture:m1-6-4-circle-sector:figure:chords",
+          "role": "prompt",
+          "choiceIndex": 0,
+          "sourceWidthMm": 66,
+          "altText": "중심 O와 두 중심각, 길이가 7센티미터인 현 AB와 현 CD.",
+          "source": {
+            "kind": "board-actions",
+            "actions": [
+              {
+                "segment": 18,
+                "marker": "q1"
+              },
+              {
+                "segment": 18,
+                "marker": "q2"
+              },
+              {
+                "segment": 18,
+                "marker": "q3",
+                "from": 0,
+                "to": 0
+              }
+            ]
+          },
+          "spec": {
+            "version": "board-check-1",
+            "actions": [
+              {
+                "type": "arc",
+                "cx": 1200,
+                "cy": 600,
+                "r": 190,
+                "a0": 0,
+                "a1": 360
+              },
+              {
+                "type": "pt",
+                "x": 1200,
+                "y": 600
+              },
+              {
+                "type": "write",
+                "id": "o7",
+                "text": "O",
+                "x": 1200,
+                "y": 657.84,
+                "size": 44,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1021.5,
+                    535
+                  ],
+                  [
+                    1200,
+                    600
+                  ],
+                  [
+                    1105,
+                    435.5
+                  ]
+                ]
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1378.5,
+                    535
+                  ],
+                  [
+                    1200,
+                    600
+                  ],
+                  [
+                    1378.5,
+                    665
+                  ]
+                ]
+              },
+              {
+                "type": "write",
+                "id": "nA7",
+                "text": "A",
+                "x": 991.4,
+                "y": 539.94,
+                "size": 44,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "nB7",
+                "text": "B",
+                "x": 1089,
+                "y": 423.53999999999996,
+                "size": 44,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "nC7",
+                "text": "C",
+                "x": 1408.6,
+                "y": 539.94,
+                "size": 44,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "nD7",
+                "text": "D",
+                "x": 1408.6,
+                "y": 691.74,
+                "size": 44,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "arc",
+                "cx": 1200,
+                "cy": 600,
+                "r": 46,
+                "a0": 120,
+                "a1": 160,
+                "color": "yellow"
+              },
+              {
+                "type": "arc",
+                "cx": 1200,
+                "cy": 600,
+                "r": 46,
+                "a0": -20,
+                "a1": 20,
+                "color": "yellow"
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1021.5,
+                    535
+                  ],
+                  [
+                    1105,
+                    435.5
+                  ]
+                ],
+                "color": "yellow",
+                "lw": 1.2
+              },
+              {
+                "type": "write",
+                "id": "q7",
+                "text": "7cm",
+                "x": 1000.8,
+                "y": 446.58,
+                "size": 38,
+                "gn": 3,
+                "align": "center",
+                "color": "yellow"
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1378.5,
+                    535
+                  ],
+                  [
+                    1378.5,
+                    665
+                  ]
+                ],
+                "color": "pink",
+                "lw": 1.2
+              }
+            ]
+          },
+          "svg": "<svg viewBox=\"0 0 478 429\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"scale(1.000000000)\"><g transform=\"translate(-954 -370)\"><circle cx=\"1200\" cy=\"600\" r=\"190\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" /><circle cx=\"1200.0\" cy=\"600.0\" r=\"5.5\" fill=\"#000\" /><text x=\"1200.0\" y=\"657.8\" font-size=\"44\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"O\">O</text><path d=\"M 1021.5 535.0 L 1200.0 600.0 L 1105.0 435.5\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1378.5 535.0 L 1200.0 600.0 L 1378.5 665.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"991.4\" y=\"539.9\" font-size=\"44\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"A\">A</text><text x=\"1089.0\" y=\"423.5\" font-size=\"44\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"B\">B</text><text x=\"1408.6\" y=\"539.9\" font-size=\"44\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"C\">C</text><text x=\"1408.6\" y=\"691.7\" font-size=\"44\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"D\">D</text><path d=\"M 1177.0 560.2 L 1174.7 561.6 L 1172.5 563.1 L 1170.4 564.8 L 1168.4 566.5 L 1166.5 568.4 L 1164.8 570.4 L 1163.1 572.5 L 1161.6 574.7 L 1160.2 577.0 L 1158.9 579.4 L 1157.8 581.8 L 1156.8 584.3\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1243.2 615.7 L 1244.1 613.2 L 1244.8 610.6 L 1245.3 608.0 L 1245.7 605.3 L 1245.9 602.7 L 1246.0 600.0 L 1245.9 597.3 L 1245.7 594.7 L 1245.3 592.0 L 1244.8 589.4 L 1244.1 586.8 L 1243.2 584.3\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1021.5 535.0 L 1105.0 435.5\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.76\" stroke-linejoin=\"round\" /><text x=\"1000.8\" y=\"446.6\" font-size=\"38\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"7cm\">7cm</text><path d=\"M 1378.5 535.0 L 1378.5 665.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.76\" stroke-linejoin=\"round\" /></g></g></svg>",
+          "sha256": "1fc70e7224e75b8bcbf98d92e8e4ac0f1fb023042b1b7047461dbf7b9b9ed566",
+          "widthPx": 478,
+          "heightPx": 429
+        }
+      ],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "7센티미터"
+      },
+      "solution": {
+        "markdown": "한 원에서 크기가 같은 중심각에 대한 현의 길이는 같다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 한 원에서 크기가 같은 중심각에 대한 현의 길이는 같다.",
+        "두 삼각형 AOB와 COD에서 두 반지름과 끼인각이 각각 같다. SAS 합동이므로 대응하는 AB와 CD도 같다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "34712af1f8c9c083e46c602942459d780b9000bb351b5764b9518800d354054a"
+  }
+}

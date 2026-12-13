@@ -15,9 +15,9 @@ import {
 } from "@/lib/generator/textbookSlots";
 import {
   problemIneligibleCode,
+  generalBankWhere,
   problemIneligibleReason,
 } from "@/lib/problemEligibility";
-import { problemVisibleWhere } from "@/lib/problemPool";
 import { RETRY_CANDIDATE_SELECT } from "@/lib/tests/retryCandidates";
 import { readStrictJson } from "@/lib/textbook/strictJson";
 import { UnifiedBankQueryError } from "@/lib/unifiedPreview";
@@ -27,7 +27,7 @@ import { QuestionSelectionConflict } from "@/lib/problem/questionSelection";
 /**
  * 문제은행 P0 읽기 둘 — 출력 직전 재검증 · 교과서 지정 두 슬롯 (`bankReadiness.contract.ts`).
  *
- * 둘 다 **공용 풀에서 보이는 행**(`problemVisibleWhere`)만 읽는다 — 풀 밖 행은 «없음»으로 답하고 그 존재를
+ * 둘 다 **공용 풀에서 보이는 행**(`generalBankWhere`)만 읽는다 — 풀 밖 행은 «없음»으로 답하고 그 존재를
  * 드러내지 않는다. 자격의 판정은 `problemEligibility.ts` 한 곳, 슬롯은 오답 복습과 같은 `textbookSlotReadiness`.
  */
 
@@ -44,7 +44,7 @@ export async function checkBankProblems(
   if (parsed.data.selections)
     await validateQuestionSelections(parsed.data.selections);
   const rows = await db.problem.findMany({
-    where: { AND: [problemVisibleWhere(), { id: { in: ids } }] },
+    where: { AND: [generalBankWhere("selected"), { id: { in: ids } }] },
     select: {
       id: true,
       pool: true,
@@ -106,7 +106,7 @@ export async function loadTextbookSlotReadiness(
     );
   const sourceIds = unique(parsed.data.sourceIds);
   const origins = await db.problem.findMany({
-    where: { AND: [problemVisibleWhere(), { id: { in: sourceIds } }] },
+    where: { AND: [generalBankWhere("selected"), { id: { in: sourceIds } }] },
     select: { id: true, unitId: true, source: true },
   });
   const textbookIds = origins
@@ -115,7 +115,10 @@ export async function loadTextbookSlotReadiness(
   const slotRows = textbookIds.length
     ? await db.problem.findMany({
         where: {
-          AND: [problemVisibleWhere(), textbookSlotCandidateWhere(textbookIds)],
+          AND: [
+            generalBankWhere("selected"),
+            textbookSlotCandidateWhere(textbookIds),
+          ],
         },
         select: RETRY_CANDIDATE_SELECT,
         orderBy: { id: "asc" },

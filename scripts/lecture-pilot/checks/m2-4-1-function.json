@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-4-1-function",
+    "unitCode": "J20401",
+    "grade": "중2",
+    "chapter": "4. 함수",
+    "section": "함수와 함숫값"
+  },
+  "sourceRevision": "78ae828280264314dfed07a6d3d8fe4a8b51fe90e620fc00309c39bc4595c092",
+  "editionRevision": "82571495f1aeebd139eba95ab13146e7fac62aaa7a6bc5bc242bb7da2741b3d8",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-4-1-function",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m0",
+            "action": 0,
+            "target": "#q1",
+            "until": "m0e"
+          }
+        ]
+      },
+      "prompt": "자연수 $x$보다 작은 자연수 $y$는 $x$의 함수인가?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 함수가 아니다",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m3",
+            "action": 0,
+            "ref": "q1c"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "함수가 아니다",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "answer13_1",
+            "action": 0,
+            "ref": "q1c",
+            "from": 2,
+            "to": 8
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "x=1 → y가 없다",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m1",
+            "action": 0,
+            "ref": "q1a"
+          }
+        },
+        {
+          "latex": "x=3 → y=1, 2",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2",
+            "action": 0,
+            "ref": "q1b"
+          }
+        },
+        {
+          "latex": "∴ 함수가 아니다",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m3",
+            "action": 0,
+            "ref": "q1c"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-1-function:1",
+      "externalId": "lecture:m2-4-1-function:1:82571495f1aeebd139eba95a",
+      "questionType": "서술형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "함수가 아니다."
+      },
+      "solution": {
+        "markdown": "$x=1$이면 더 작은 자연수 $y$가 없고, $x=3$이면 $y$가 1 또는 2다. 입력마다 값이 하나씩 정해지지 않는다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $x=1$이면 더 작은 자연수 $y$가 없고, $x=3$이면 $y$가 1 또는 2다. 입력마다 값이 하나씩 정해지지 않는다.",
+        "예를 들어 입력 4에 출력 1, 2, 3이 모두 대응한다. 함수의 조건인 한 값만 대응한다는 점을 만족하지 않는다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n1",
+            "action": 0,
+            "target": "#q2",
+            "until": "n1e"
+          }
+        ]
+      },
+      "prompt": "$f(x)=-3x+2$일 때, $f(1)+f(-2)$의 값",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 7",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n4",
+            "action": 0,
+            "ref": "q2c"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "7",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n4",
+            "action": 1,
+            "ref": "q2c",
+            "from": 8,
+            "to": 8
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "f(1)=−3+2=−1",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n2",
+            "action": 0,
+            "ref": "q2a"
+          }
+        },
+        {
+          "latex": "f(−2)=6+2=8",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n3",
+            "action": 0,
+            "ref": "q2b"
+          }
+        },
+        {
+          "latex": "−1+8, ∴ 7",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n4",
+            "action": 0,
+            "ref": "q2c"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-1-function:2",
+      "externalId": "lecture:m2-4-1-function:2:82571495f1aeebd139eba95a",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "7"
+      },
+      "solution": {
+        "markdown": "$f(1)=-3+2=-1$, $f(-2)=6+2=8$이므로 합은 7이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $f(1)=-3+2=-1$, $f(-2)=6+2=8$이므로 합은 7이다.",
+        "두 식을 묶어 $-3(1-2)+2+2=7$로 계산할 수 있다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o1",
+            "action": 0,
+            "target": "#q3",
+            "until": "o1e"
+          }
+        ]
+      },
+      "prompt": "$f(x)=ax-4$, $f(-1)=2$일 때 상수 $a$의 값",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ a=−6",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o3",
+            "action": 0,
+            "ref": "q3b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "a=−6",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o3",
+            "action": 1,
+            "ref": "q3b",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "f(−1)=−a−4=2",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o2",
+            "action": 0,
+            "ref": "q3a"
+          }
+        },
+        {
+          "latex": "∴ a=−6",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o3",
+            "action": 0,
+            "ref": "q3b"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-1-function:3",
+      "externalId": "lecture:m2-4-1-function:3:82571495f1aeebd139eba95a",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$a=-6$"
+      },
+      "solution": {
+        "markdown": "$-a-4=2$에서 $-a=6$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $-a-4=2$에서 $-a=6$이다.",
+        "$f(-1)=(-6)(-1)-4=2$이다."
+      ]
+    }
+  ]
+}

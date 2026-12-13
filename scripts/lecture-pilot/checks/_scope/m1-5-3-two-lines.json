@@ -1,0 +1,32 @@
+{
+  "figures": [
+    {
+      "problems": [
+        1
+      ],
+      "tag": "cuboid",
+      "altText": "꼭짓점 A부터 H까지 표기된 직육면체와 모서리 AB.",
+      "actions": [
+        {
+          "segment": 11,
+          "marker": "m0"
+        }
+      ],
+      "widthMm": 67
+    },
+    {
+      "problems": [
+        3
+      ],
+      "tag": "triangular-prism",
+      "altText": "꼭짓점 A부터 F까지 표기된 삼각기둥과 모서리 AD.",
+      "actions": [
+        {
+          "segment": 14,
+          "marker": "r0"
+        }
+      ],
+      "widthMm": 52
+    }
+  ]
+}

@@ -37,7 +37,7 @@ async function handlePost(request: NextRequest, { params }: RouteContext) {
   if (!idResult.success) return validationError(idResult.error);
 
   // 남의 **공용** 문항도 검수한다 — 검수 계정은 자기 문항이 없다(D-31).
-  const accessible = await requireAccessibleProblem(id, session.id);
+  const accessible = await requireAccessibleProblem(id, session.id, "edit");
   if (!accessible.ok) return accessible.response;
 
   const body = await request.json().catch(() => undefined);

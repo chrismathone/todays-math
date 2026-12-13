@@ -1,0 +1,939 @@
+{
+ "id": "m1-8-3-frequency-table",
+ "title": "도수분포표",
+ "grade": "중1",
+ "chapter": "8. 통계",
+ "section": "도수분포표",
+ "order": 3,
+ "unitLabel": "중1 · Ⅷ. 통계",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "계급과 도수",
+   "unit": "중1 · Ⅷ. 통계",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "학생 20명의 국어 점수 (단위 : 점)"
+    },
+    {
+     "kind": "box",
+     "html": "72, 85, <span id=\"v64\">64</span>, 90, 78, 55, 81, 70, 93, <span id=\"v67\">67</span>,<br>88, 76, <span id=\"v60\">60</span>, 84, 79, 58, 80, 73, 95, 77"
+    },
+    {
+     "kind": "box",
+     "html": "<b>계급</b> &nbsp;<span id=\"d-cls\">변량을 일정한 간격으로 나눈 구간</span><br><b>계급의 크기</b> &nbsp;<span id=\"d-size\">구간의 너비</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<b>도수</b> &nbsp;<span id=\"d-freq\">각 계급에 속하는 자료의 개수</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "도수분포표",
+   "unit": "중1 · Ⅷ. 통계",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>도수분포표</b> &nbsp;<span id=\"t-def\">자료를 몇 개의 계급으로 나누고,<br>각 계급의 도수를 조사하여 나타낸 표</span>"
+    },
+    {
+     "kind": "step",
+     "html": "① <span id=\"t-1\">가장 작은 변량과 가장 큰 변량을 찾는다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"t-2\">계급의 크기를 정하여 계급을 나눈다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"t-3\">각 계급에 속하는 변량의 수를 세어<br>도수를 쓴다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"t-edge\">60, 70처럼 경계의 값은 '이상'인 계급에 넣는다.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "72, 85, 64, 90, 78, 55, 81, 70, 93, 67,<br>88, 76, 60, 84, 79, 58, 80, 73, 95, 77"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "도수분포표 읽기",
+   "unit": "중1 · Ⅷ. 통계",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<table style=\"border-collapse:collapse;margin:0 auto\"><tr style=\"\"><td style=\"padding:0 16px;text-align:center;border-right:1.5px solid;\">점수(점)</td><td style=\"padding:0 16px;text-align:center;\">학생 수(명)</td></tr><tr style=\"border-top:1.5px solid;\"><td style=\"padding:0 16px;text-align:center;border-right:1.5px solid;\">50<sup>이상</sup> ~ 60<sup>미만</sup></td><td style=\"padding:0 16px;text-align:center;\">2</td></tr><tr style=\"border-top:1.5px solid;\"><td style=\"padding:0 16px;text-align:center;border-right:1.5px solid;\">60 ~ 70</td><td style=\"padding:0 16px;text-align:center;\">3</td></tr><tr style=\"border-top:1.5px solid;\"><td style=\"padding:0 16px;text-align:center;border-right:1.5px solid;\"><span id=\"r-max\">70 ~ 80</span></td><td style=\"padding:0 16px;text-align:center;\">7</td></tr><tr style=\"border-top:1.5px solid;\"><td style=\"padding:0 16px;text-align:center;border-right:1.5px solid;\">80 ~ 90</td><td style=\"padding:0 16px;text-align:center;\"><span id=\"r-80\">5</span></td></tr><tr style=\"border-top:1.5px solid;\"><td style=\"padding:0 16px;text-align:center;border-right:1.5px solid;\">90 ~ 100</td><td style=\"padding:0 16px;text-align:center;\"><span id=\"r-90\">3</span></td></tr><tr style=\"border-top:1.5px solid;\"><td style=\"padding:0 16px;text-align:center;border-right:1.5px solid;\">합계</td><td style=\"padding:0 16px;text-align:center;\">20</td></tr></table>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"r-good\">자료의 분포 상태를 쉽게 알 수 있다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"r-bad\">각 변량의 정확한 값은 알 수 없다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중1 · Ⅷ. 통계",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<table style=\"border-collapse:collapse;margin:0 auto\"><tr style=\"\"><td style=\"padding:0 16px;text-align:center;border-right:1.5px solid;\">통학 시간(분)</td><td style=\"padding:0 16px;text-align:center;\">학생 수(명)</td></tr><tr style=\"border-top:1.5px solid;\"><td style=\"padding:0 16px;text-align:center;border-right:1.5px solid;\">0<sup>이상</sup> ~ 10<sup>미만</sup></td><td style=\"padding:0 16px;text-align:center;\">4</td></tr><tr style=\"border-top:1.5px solid;\"><td style=\"padding:0 16px;text-align:center;border-right:1.5px solid;\">10 ~ 20</td><td style=\"padding:0 16px;text-align:center;\">8</td></tr><tr style=\"border-top:1.5px solid;\"><td style=\"padding:0 16px;text-align:center;border-right:1.5px solid;\">20 ~ 30</td><td style=\"padding:0 16px;text-align:center;\">$A$</td></tr><tr style=\"border-top:1.5px solid;\"><td style=\"padding:0 16px;text-align:center;border-right:1.5px solid;\">30 ~ 40</td><td style=\"padding:0 16px;text-align:center;\">5</td></tr><tr style=\"border-top:1.5px solid;\"><td style=\"padding:0 16px;text-align:center;border-right:1.5px solid;\">40 ~ 50</td><td style=\"padding:0 16px;text-align:center;\">2</td></tr><tr style=\"border-top:1.5px solid;\"><td style=\"padding:0 16px;text-align:center;border-right:1.5px solid;\">합계</td><td style=\"padding:0 16px;text-align:center;\">25</td></tr></table>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. $A$의 값을 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. 통학 시간이 20분 미만인 학생은 전체의<br>몇 %인가?</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q3\">3. 통학 시간이 30분인 학생이 속하는 계급의<br>도수를 구하시오.</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "줄기와 잎 그림에 이어 이번에는 [[a0]]계급과 도수의 뜻부터 알아보고 도수분포표를 만들어 볼게요. [[a1]]학생 스무 명의 국어 점수예요. 변량이 많으면 하나하나 보기보다 구간으로 묶어서 보는 것이 편해요.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]수직선에 50점부터 100점까지 10점 간격으로 눈금을 그렸어요. [[b2]]이 가운데 60점 이상 70점 미만인 구간을 생각해 봅시다. 60점은 들어가고, 70점은 들어가지 않아요. [[b3]]이렇게 변량을 일정한 간격으로 나눈 구간을 계급이라고 합니다.",
+   "actions": {
+    "b1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1055,
+        340
+       ],
+       [
+        1353.0,
+        340
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1387.0,
+        340
+       ],
+       [
+        1815.0,
+        340
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1110.0,
+        326
+       ],
+       [
+        1110.0,
+        354
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nlt0",
+      "text": "50",
+      "x": 1110.0,
+      "y": 402,
+      "size": 40,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1240.0,
+        326
+       ],
+       [
+        1240.0,
+        354
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nlt1",
+      "text": "60",
+      "x": 1240.0,
+      "y": 402,
+      "size": 40,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "nlt2",
+      "text": "70",
+      "x": 1370.0,
+      "y": 402,
+      "size": 40,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1500.0,
+        326
+       ],
+       [
+        1500.0,
+        354
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nlt3",
+      "text": "80",
+      "x": 1500.0,
+      "y": 402,
+      "size": 40,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1630.0,
+        326
+       ],
+       [
+        1630.0,
+        354
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nlt4",
+      "text": "90",
+      "x": 1630.0,
+      "y": 402,
+      "size": 40,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1760.0,
+        326
+       ],
+       [
+        1760.0,
+        354
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nlt5",
+      "text": "100",
+      "x": 1760.0,
+      "y": 402,
+      "size": 40,
+      "gn": 3,
+      "align": "center"
+     }
+    ],
+    "b2": [
+     {
+      "type": "pt",
+      "x": 1240.0,
+      "y": 340,
+      "r": 14.5,
+      "color": "pink"
+     },
+     {
+      "type": "arc",
+      "cx": 1370.0,
+      "cy": 340,
+      "r": 14.5,
+      "a0": 0,
+      "a1": 360,
+      "color": "pink"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1240.0,
+        340
+       ],
+       [
+        1353.0,
+        340
+       ]
+      ],
+      "lw": 1.4,
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "b2",
+      "text": "60 이상 70 미만",
+      "x": 1305.0,
+      "y": 280,
+      "size": 40,
+      "gn": 11,
+      "align": "center",
+      "color": "pink"
+     }
+    ],
+    "b3": [
+     {
+      "type": "underline",
+      "target": "#d-cls",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "b3",
+      "text": "계급",
+      "x": 1305.0,
+      "y": 210,
+      "size": 50,
+      "gn": 2,
+      "align": "center",
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]구간의 너비, 곧 계급의 양 끝 값의 차를 계급의 크기라고 해요. [[c2]]70 빼기 60, 이 계급의 크기는 10점이에요. 보통 모든 계급의 크기를 같게 정합니다. [[c3]]50점부터 100점까지 다섯 구간으로 나누었으니 계급의 개수는 5개입니다.",
+   "actions": {
+    "c1": [
+     {
+      "type": "underline",
+      "target": "#d-size",
+      "style": "line"
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "c2",
+      "text": "계급의 크기 : 70−60=10(점)",
+      "x": 1000,
+      "y": 530,
+      "size": 52,
+      "gn": 20
+     }
+    ],
+    "c3": [
+     {
+      "type": "write",
+      "id": "c3",
+      "text": "계급의 개수 : 5개",
+      "x": 1000,
+      "y": 640,
+      "size": 52,
+      "gn": 11
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d1]]그리고 각 계급에 속하는 자료의 개수를 도수라고 해요. 점수 가운데 [[d2-s3]]60점 이상 70점 미만인 것은 [[d2]]64, [[d2-s2]]67, 그리고 60, 세 개죠. [[d3]]그래서 이 계급의 도수는 3명입니다.",
+   "actions": {
+    "d1": [
+     {
+      "type": "underline",
+      "target": "#d-freq",
+      "style": "line"
+     }
+    ],
+    "d2-s3": [
+     {
+      "type": "circle",
+      "target": "#v60",
+      "pad": 6
+     }
+    ],
+    "d2": [
+     {
+      "type": "circle",
+      "target": "#v64",
+      "pad": 6
+     }
+    ],
+    "d2-s2": [
+     {
+      "type": "circle",
+      "target": "#v67",
+      "pad": 6
+     }
+    ],
+    "d3": [
+     {
+      "type": "write",
+      "id": "d3",
+      "text": "도수 : 3명",
+      "x": 1000,
+      "y": 760,
+      "size": 52,
+      "gn": 7,
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "이제 [[e0]]도수분포표를 만들어 볼게요. [[e0-s2]]자료를 몇 개의 계급으로 나누고, 각 계급의 도수를 조사하여 나타낸 표를 도수분포표라고 해요. [[e1]]먼저 가장 작은 변량과 가장 큰 변량을 찾아요. 가장 작은 값은 55점, 가장 큰 값은 95점이에요.",
+   "actions": {
+    "e0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "e0-s2": [
+     {
+      "type": "underline",
+      "target": "#t-def",
+      "style": "line"
+     }
+    ],
+    "e1": [
+     {
+      "type": "underline",
+      "target": "#t-1",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[f1]]그다음 계급의 크기를 정해서 계급을 나눕니다. 여기서는 계급의 크기를 10점으로 해서, 50점부터 100점까지 다섯 개로 나눌게요. [[f2]]표를 그리고, 맨 위 칸 왼쪽에는 점수, 오른쪽에는 학생 수를 씁니다. 단위도 괄호 안에 같이 써 두어요. [[f3]]첫 번째 계급은 50점 이상 60점 미만이에요. 이렇게 이상, 미만을 작게 붙여 쓰고, [[f4]]다음부터는 60에서 70, 70에서 80처럼 간단히 씁니다. 모두 이상, 미만이라는 뜻이에요.",
+   "actions": {
+    "f1": [
+     {
+      "type": "underline",
+      "target": "#t-2",
+      "style": "line"
+     }
+    ],
+    "f2": [
+     {
+      "type": "table",
+      "id": "T",
+      "x": 1060,
+      "y": 220,
+      "head": 340,
+      "col": 250,
+      "row": 76,
+      "cols": 1,
+      "rows": 7
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 0,
+      "text": "점수(점)",
+      "size": 42
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 1,
+      "text": "학생 수(명)",
+      "size": 42
+     }
+    ],
+    "f3": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 0,
+      "text": "50^{이상} ~ 60^{미만}",
+      "size": 42,
+      "id": "tc1"
+     }
+    ],
+    "f4": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 2,
+      "c": 0,
+      "text": "60 ~ 70",
+      "size": 42
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 3,
+      "c": 0,
+      "text": "70 ~ 80",
+      "size": 42
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 4,
+      "c": 0,
+      "text": "80 ~ 90",
+      "size": 42
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 5,
+      "c": 0,
+      "text": "90 ~ 100",
+      "size": 42
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[g1]]각 계급에 속하는 변량의 수를 세어 도수를 써요. 50점 이상 60점 미만에는 55점과 58점, 두 명이 있어요. [[g2]]60점 이상 70점 미만에는 60점을 포함해 세 명이 있어요. [[g3]]70점 이상 80점 미만에는 70점부터 포함해서 일곱 명이에요. [[g4]]80점 이상 90점 미만에는 다섯 명, [[g5]]마지막 90점 이상 100점 미만에는 세 명이에요.",
+   "actions": {
+    "g1": [
+     {
+      "type": "underline",
+      "target": "#t-3",
+      "style": "line"
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 1,
+      "text": "2",
+      "size": 44
+     }
+    ],
+    "g2": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 2,
+      "c": 1,
+      "text": "3",
+      "size": 44
+     }
+    ],
+    "g3": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 3,
+      "c": 1,
+      "text": "7",
+      "size": 44
+     }
+    ],
+    "g4": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 4,
+      "c": 1,
+      "text": "5",
+      "size": 44
+     }
+    ],
+    "g5": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 5,
+      "c": 1,
+      "text": "3",
+      "size": 44
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[h1]]마지막 줄에는 합계를 써요. 2 더하기 3 더하기 7 더하기 5 더하기 3은 스무 명이에요. 전체 학생 수와 다르면 빠뜨리거나 두 번 센 점수가 없는지 계급별로 다시 살펴봐요. [[h2]]60점, 70점처럼 경계에 있는 값은 ‘이상’이 붙은 쪽, 곧 그 값에서 시작하는 계급에 넣어요. 70점은 70점 이상 80점 미만인 계급에 들어가요.",
+   "actions": {
+    "h1": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 6,
+      "c": 0,
+      "text": "합계",
+      "size": 42
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 6,
+      "c": 1,
+      "text": "20",
+      "size": 44,
+      "id": "tsum"
+     }
+    ],
+    "h2": [
+     {
+      "type": "underline",
+      "target": "#t-edge",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[i0]]완성한 도수분포표를 읽어 볼게요. [[i1]]계급의 크기는 10점이고, 계급이 다섯 개니까 계급의 개수는 5개예요. [[i2]]도수가 가장 큰 계급은 도수가 7인, 70점 이상 80점 미만이에요. 이 구간에 학생이 가장 많이 몰려 있다는 뜻이죠.",
+   "actions": {
+    "i0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "i1": [
+     {
+      "type": "write",
+      "id": "i1",
+      "text": "계급의 크기 10점, 계급의 개수 5개",
+      "x": 1000,
+      "y": 270,
+      "size": 46,
+      "gn": 21
+     }
+    ],
+    "i2": [
+     {
+      "type": "circle",
+      "target": "#r-max",
+      "pad": 8
+     },
+     {
+      "type": "write",
+      "id": "i2",
+      "text": "도수가 가장 큰 계급 : 70점 이상 80점 미만",
+      "x": 1000,
+      "y": 380,
+      "size": 44,
+      "gn": 27
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "점수가 80점 이상인 학생은 몇 명일까요? [[j2]]80점 이상 90점 미만이 [[j1]]다섯 명, 90점 이상 100점 미만이 [[j1-s2]]세 명이니까 5 더하기 3, [[j2b]]모두 여덟 명이에요. [[j3]]그럼 이 여덟 명은 전체의 몇 퍼센트일까요? [[j3b]]스무 명 가운데 여덟 명이니까 20분의 8 곱하기 100, [[j3c]]40퍼센트입니다.",
+   "actions": {
+    "j2": [
+     {
+      "type": "write",
+      "id": "j2",
+      "text": "80점 이상 : 5+3",
+      "x": 1000,
+      "y": 510,
+      "size": 52,
+      "gn": 12
+     }
+    ],
+    "j1": [
+     {
+      "type": "circle",
+      "target": "#r-80",
+      "pad": 8
+     }
+    ],
+    "j1-s2": [
+     {
+      "type": "circle",
+      "target": "#r-90",
+      "pad": 8
+     }
+    ],
+    "j2b": [
+     {
+      "type": "write",
+      "id": "j2z",
+      "text": "∴ 8명",
+      "x": 1060,
+      "y": 585,
+      "size": 52,
+      "gn": 4
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "j2z",
+       "from": 0,
+       "to": 3
+      },
+      "pad": 6
+     }
+    ],
+    "j3b": [
+     {
+      "type": "write",
+      "id": "j3",
+      "text": "\\f{8}{20}×100",
+      "x": 1000,
+      "y": 650,
+      "size": 52,
+      "gn": 8
+     }
+    ],
+    "j3c": [
+     {
+      "type": "write",
+      "id": "j3z",
+      "text": "∴ 40%",
+      "x": 1260,
+      "y": 750,
+      "size": 52,
+      "gn": 5
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "j3z",
+       "from": 0,
+       "to": 4
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[k1]]도수분포표로 정리하면 자료가 어느 구간에 많이 몰려 있는지, 곧 자료의 분포 상태를 쉽게 알 수 있어요. [[k2]]하지만 70점 이상 80점 미만인 학생이 일곱 명이라는 [[k2b]]것만 알 뿐, 각 학생의 정확한 점수는 [[k2c]]알 수 없어요. 원래의 변량이 그대로 남는 줄기와 잎 그림과 다른 점이죠.",
+   "actions": {
+    "k1": [
+     {
+      "type": "underline",
+      "target": "#r-good",
+      "style": "line"
+     }
+    ],
+    "k2": [
+     {
+      "type": "underline",
+      "target": "#r-bad",
+      "style": "line"
+     }
+    ],
+    "k2b": [
+     {
+      "type": "write",
+      "id": "k2",
+      "text": "정확한 점수",
+      "x": 1000,
+      "y": 870,
+      "size": 50,
+      "gn": 6,
+      "color": "pink"
+     }
+    ],
+    "k2c": [
+     {
+      "type": "write",
+      "id": "k2z",
+      "text": "→ 알 수 없다",
+      "x": 0,
+      "y": 870,
+      "size": 50,
+      "after": "k2",
+      "gn": 8,
+      "color": "pink",
+      "gap": 11
+     }
+    ]
+   }
+  },
+  {
+   "say": "확인 문제입니다. 첫 번째, [[m0]]에이의 값을 구해 볼게요.[[m0e]] 도수의 총합이 25니까 [[m1]]에이는 25에서 4, 8, 5, 2를 뺀 값, [[m2]]6이에요.",
+   "actions": {
+    "m0": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "m0e"
+     }
+    ],
+    "m1": [
+     {
+      "type": "write",
+      "id": "m1",
+      "text": "1. A=25−(4+8+5+2)",
+      "x": 1000,
+      "y": 260,
+      "size": 52,
+      "gn": 17
+     }
+    ],
+    "m2": [
+     {
+      "type": "write",
+      "id": "m2",
+      "text": "∴ A=6",
+      "x": 1080,
+      "y": 370,
+      "size": 52,
+      "gn": 5
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "m2",
+       "from": 0,
+       "to": 4
+      },
+      "pad": 6
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "두 번째, [[n0]]통학 시간이 20분 미만인 학생은 전체의 몇 퍼센트일까요?[[n0e]] 20분 미만은 0분 이상 10분 미만과 10분 이상 20분 미만, 두 계급이에요. [[n1]]4 더하기 8, 열두 명이니까 [[n2]]25분의 12 곱하기 100, [[percent_answer]]48퍼센트입니다.",
+   "actions": {
+    "n0": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "n0e"
+     }
+    ],
+    "n1": [
+     {
+      "type": "write",
+      "id": "n1",
+      "text": "2. 4+8=12(명)",
+      "x": 1000,
+      "y": 490,
+      "size": 52,
+      "gn": 12
+     }
+    ],
+    "n2": [
+     {
+      "type": "write",
+      "id": "n2",
+      "text": "\\f{12}{25}×100",
+      "x": 1080,
+      "y": 610,
+      "size": 52,
+      "gn": 9
+     }
+    ],
+    "percent_answer": [
+     {
+      "type": "write",
+      "id": "n2_answer",
+      "text": "∴ 48%",
+      "x": 1510,
+      "y": 610,
+      "size": 52,
+      "gn": 5
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "n2_answer",
+       "from": 0,
+       "to": 4
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[o0]]통학 시간이 30분인 학생이 속하는 계급의 도수를 구해 볼게요.[[o0e]] 30분은 20분 이상 30분 미만에 들어가지 않아요. [[o1]]30분 이상 40분 미만인 계급에 속하죠. 30분에서 시작하는 계급이니까요. 그래서 [[o2]]이 계급의 도수는 5명입니다. 오늘은 계급, 도수와 도수분포표를 배웠어요. 다음 시간에는 도수분포표를 그래프로 나타낸 히스토그램을 배워 보겠습니다.",
+   "actions": {
+    "o0": [
+     {
+      "type": "underline",
+      "target": "#q3",
+      "style": "line",
+      "until": "o0e"
+     }
+    ],
+    "o1": [
+     {
+      "type": "write",
+      "id": "o1",
+      "text": "3. 30분 → 30 이상 40 미만",
+      "x": 1000,
+      "y": 750,
+      "size": 52,
+      "gn": 20
+     }
+    ],
+    "o2": [
+     {
+      "type": "write",
+      "id": "o2",
+      "text": "∴ 5명",
+      "x": 1080,
+      "y": 860,
+      "size": 52,
+      "gn": 4
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "o2",
+       "from": 0,
+       "to": 3
+      },
+      "pad": 6
+     }
+    ]
+   }
+  }
+ ]
+}

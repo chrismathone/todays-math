@@ -1,0 +1,440 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-6-5-sector-arc-area",
+    "unitCode": "J10605",
+    "grade": "중1",
+    "chapter": "6. 평면도형",
+    "section": "부채꼴의 호의 길이와 넓이"
+  },
+  "sourceRevision": "a8e8e098265d6053413a5b789010fb0b628af78e947d66fdf278a4e9c02a2768",
+  "editionRevision": "84bf2027277db984f361953cd90f053360a70651d4998439a0c165815b13299c",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-6-5-sector-arc-area",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 9,
+            "marker": "m0",
+            "action": 0,
+            "target": "#q1",
+            "until": "m0e"
+          }
+        ]
+      },
+      "prompt": "반지름이 $5\\,\\text{cm}$인 원의 둘레의 길이와 넓이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 10πcm",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "m1-s1",
+            "action": 0,
+            "ref": "a1_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 10πcm",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "m1-s1",
+            "action": 1,
+            "ref": "a1_answer",
+            "from": 2,
+            "to": 8
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 25πcm^2",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "m2-s1",
+            "action": 0,
+            "ref": "a2_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 25πcm^2",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "m2-s1",
+            "action": 1,
+            "ref": "a2_answer",
+            "from": 2,
+            "to": 9
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. l = 2π×5",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "m1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "latex": ", ∴ 10πcm",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "m1-s1",
+            "action": 0,
+            "ref": "a1_answer"
+          }
+        },
+        {
+          "latex": "S = π×5^2",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "m2",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "latex": ", ∴ 25πcm^2",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "m2-s1",
+            "action": 0,
+            "ref": "a2_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-6-5-sector-arc-area:1",
+      "externalId": "lecture:m1-6-5-sector-arc-area:1:84bf2027277db984f361953c",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "둘레 $10\\pi\\,\\text{cm}$, 넓이 $25\\pi\\,\\text{cm}^2$"
+      },
+      "solution": {
+        "markdown": "반지름 5를 둘레 공식 $2\\pi r$와 넓이 공식 $\\pi r^2$에 대입한다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 반지름 5를 둘레 공식 $2\\pi r$와 넓이 공식 $\\pi r^2$에 대입한다.",
+        "지름 10을 써서 둘레는 $\\pi$의 10배다. 원을 잘라 반둘레와 반지름으로 넓이를 재면 $5\\pi\\times5=25\\pi$이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 10,
+            "marker": "read_q2",
+            "action": 0,
+            "target": "#q2",
+            "until": "read_q2_end"
+          }
+        ]
+      },
+      "prompt": "반지름이 $12\\,\\text{cm}$, 중심각의 크기가 $30^\\circ$인 부채꼴의 호의 길이와 넓이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 2πcm",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "n2",
+            "action": 0,
+            "ref": "a3c"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 2πcm",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "n2",
+            "action": 1,
+            "ref": "a3c",
+            "from": 2,
+            "to": 7
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 12πcm^2",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "n4",
+            "action": 0,
+            "ref": "a4c"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 12πcm^2",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "n4",
+            "action": 1,
+            "ref": "a4c",
+            "from": 2,
+            "to": 9
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. l = 2π×12×",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "n1",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "\\frac{30}{360}",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "n1",
+            "action": 1,
+            "ref": "a3b"
+          }
+        },
+        {
+          "latex": ", ∴ 2πcm",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "n2",
+            "action": 0,
+            "ref": "a3c"
+          }
+        },
+        {
+          "latex": "S = π×12^2×",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "n3",
+            "action": 0,
+            "ref": "a4"
+          }
+        },
+        {
+          "latex": "\\frac{30}{360}",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "n3",
+            "action": 1,
+            "ref": "a4b"
+          }
+        },
+        {
+          "latex": ", ∴ 12πcm^2",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "n4",
+            "action": 0,
+            "ref": "a4c"
+          }
+        }
+      ],
+      "id": "lecture:m1-6-5-sector-arc-area:2",
+      "externalId": "lecture:m1-6-5-sector-arc-area:2:84bf2027277db984f361953c",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "호 $2\\pi\\,\\text{cm}$, 넓이 $12\\pi\\,\\text{cm}^2$"
+      },
+      "solution": {
+        "markdown": "중심각 30도는 360도의 12분의 1이다. 둘레 $24\\pi$와 원 넓이 $144\\pi$를 각각 12로 나눈다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 중심각 30도는 360도의 12분의 1이다. 둘레 $24\\pi$와 원 넓이 $144\\pi$를 각각 12로 나눈다.",
+        "호 길이에 반지름을 곱한 뒤 반으로 나누면 $\\frac12\\times12\\times2\\pi=12\\pi$이다. 호 $2\\pi$를 12개 이으면 전체 둘레다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 11,
+            "marker": "o0",
+            "action": 0,
+            "target": "#q3",
+            "until": "o0e"
+          }
+        ]
+      },
+      "prompt": "반지름이 $6\\,\\text{cm}$, 호의 길이가 $5\\pi\\,\\text{cm}$인 부채꼴의 넓이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 15πcm^2",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "o1-s1",
+            "action": 0,
+            "ref": "a5c_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 15πcm^2",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "o1-s1",
+            "action": 1,
+            "ref": "a5c_answer",
+            "from": 2,
+            "to": 9
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. S =",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "o1",
+            "action": 0,
+            "ref": "a5"
+          }
+        },
+        {
+          "latex": "\\frac{1}{2}",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "o1",
+            "action": 1,
+            "ref": "a5b"
+          }
+        },
+        {
+          "latex": "×6×5π",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "o1",
+            "action": 2,
+            "ref": "a5c"
+          }
+        },
+        {
+          "latex": ", ∴ 15πcm^2",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "o1-s1",
+            "action": 0,
+            "ref": "a5c_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-6-5-sector-arc-area:3",
+      "externalId": "lecture:m1-6-5-sector-arc-area:3:84bf2027277db984f361953c",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$15\\pi\\,\\text{cm}^2$"
+      },
+      "solution": {
+        "markdown": "부채꼴의 넓이는 반지름과 호 길이의 곱의 반이다. $\\frac12\\times6\\times5\\pi=15\\pi$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 부채꼴의 넓이는 반지름과 호 길이의 곱의 반이다. $\\frac12\\times6\\times5\\pi=15\\pi$이다.",
+        "호는 둘레 $12\\pi$의 12분의 5다. 원 넓이 $36\\pi$에 $\\frac5{12}$를 곱해도 $15\\pi$다."
+      ]
+    }
+  ]
+}

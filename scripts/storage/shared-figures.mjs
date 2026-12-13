@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { constants } from "node:fs";
-import { lstat, open, realpath } from "node:fs/promises";
+import { lstat, open, readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 
 const ROOTS = ["public/figures", "public/figures-svg"];
@@ -302,6 +302,38 @@ export function publicObjectUrl(target, objectPath) {
   );
   return `${normalized.supabaseUrl}/storage/v1/object/public/${normalized.bucket}/${objectPath.split("/").map(encodeURIComponent).join("/")}`;
 }
+// 배포와 적재가 같은 목록·영수증을 검사한다. 여기서는 파일을 지우거나 올리지 않는다.
+export async function readVerifiedFigureManifest(root) {
+  const config = path.join(root, "src/config");
+  const manifest = validateManifest(
+    JSON.parse(
+      await readFile(path.join(config, "shared-figures.manifest.json"), "utf8"),
+    ),
+  );
+  const receipt = JSON.parse(
+    await readFile(path.join(config, "shared-figures.receipt.json"), "utf8"),
+  );
+  const target = validateTarget(
+    receipt.target?.supabaseUrl,
+    receipt.target?.bucket,
+  );
+  const expectedBase = `${target.supabaseUrl}/storage/v1/object/public/${target.bucket}`;
+  const entries = Object.entries(manifest.entries);
+  const totalBytes = entries.reduce((sum, [, entry]) => sum + entry.size, 0);
+  ensure(
+    receipt.schemaVersion === 1 &&
+      receipt.status === "verified" &&
+      receipt.manifestSha256 === manifestSha256(manifest) &&
+      receipt.sourceCommit === manifest.sourceCommit &&
+      receipt.count === entries.length &&
+      receipt.totalBytes === totalBytes &&
+      receipt.publicBaseUrl === expectedBase &&
+      Number.isFinite(Date.parse(receipt.verifiedAt)),
+    "A complete matching CDN verification receipt is required before excluding shared figures.",
+  );
+  return { manifest, expectedBase, totalBytes };
+}
+
 export async function readVerifiedFigure(repo, originalPath, entry) {
   let bytes = await readFigure(repo, originalPath);
   if (bytes.length !== entry.size || sha256(bytes) !== entry.sha256)

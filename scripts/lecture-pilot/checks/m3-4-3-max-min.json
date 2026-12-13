@@ -1,0 +1,355 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m3-4-3-max-min",
+    "unitCode": "J30403",
+    "grade": "중3",
+    "chapter": "4. 이차함수",
+    "section": "이차함수의 최댓값과 최솟값"
+  },
+  "sourceRevision": "f800da0f2d8463638219a34f517a72026277c62ddde7698f10e7d552d50b794d",
+  "editionRevision": "a1c5c1e75f72ab71a8e25eb0be64c71ae1277342cdcc0d2ac423622ac552573c",
+  "video": {
+    "registrationJobId": "lecture-pilot:m3-4-3-max-min",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 12,
+            "marker": "o0",
+            "action": 0,
+            "target": "#q1",
+            "until": "o0e"
+          }
+        ]
+      },
+      "prompt": "$y=2x^2+8x+3$의 최솟값",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 최솟값 −5",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a1b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "y=2(x+2)^2−5",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "o1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "latex": "∴ 최솟값 −5",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a1b"
+          }
+        }
+      ],
+      "id": "lecture:m3-4-3-max-min:1",
+      "externalId": "lecture:m3-4-3-max-min:1:a1c5c1e75f72ab71a8e25eb0",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$-5$"
+      },
+      "solution": {
+        "markdown": "$y=2(x+2)^2-5$이다. 제곱 부분이 0일 때 가장 작아 값은 -5다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $y=2(x+2)^2-5$이다. 제곱 부분이 0일 때 가장 작아 값은 -5다.",
+        "원식에 $x=-2$를 넣으면 $8-16+3=-5$이다. 원식과 -5의 차가 $2(x+2)^2$여서 음수가 될 수 없다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "p0",
+            "action": 0,
+            "target": "#q2",
+            "until": "p0e"
+          }
+        ]
+      },
+      "prompt": "$y=-x^2+6x-2$의 최댓값",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 최댓값 7",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "p2",
+            "action": 0,
+            "ref": "a2b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "y=−(x−3)^2+7",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "p1",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "latex": "∴ 최댓값 7",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "p2",
+            "action": 0,
+            "ref": "a2b"
+          }
+        }
+      ],
+      "id": "lecture:m3-4-3-max-min:2",
+      "externalId": "lecture:m3-4-3-max-min:2:a1c5c1e75f72ab71a8e25eb0",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "7"
+      },
+      "solution": {
+        "markdown": "$y=-(x-3)^2+7$에서 제곱 부분은 빼는 항이다. $x=3$에서 최댓값 7을 얻는다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $y=-(x-3)^2+7$에서 제곱 부분은 빼는 항이다. $x=3$에서 최댓값 7을 얻는다.",
+        "$x=3$을 원식에 넣으면 $-9+18-2=7$이고, 양쪽으로 $d$만큼 벗어나면 $d^2$만큼 낮다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q0",
+            "action": 0,
+            "target": "#q3",
+            "until": "q0e"
+          }
+        ]
+      },
+      "prompt": "합이 $12$인 두 수의 곱의 최댓값",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 최댓값 36",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q2",
+            "action": 0,
+            "ref": "a3b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "y=−(x−6)^2+36",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q1",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "∴ 최댓값 36",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q2",
+            "action": 0,
+            "ref": "a3b"
+          }
+        }
+      ],
+      "id": "lecture:m3-4-3-max-min:3",
+      "externalId": "lecture:m3-4-3-max-min:3:a1c5c1e75f72ab71a8e25eb0",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "36"
+      },
+      "solution": {
+        "markdown": "한 수를 $x$라 하면 다른 수는 $12-x$이다. 곱은 $x(12-x)=-(x-6)^2+36$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 한 수를 $x$라 하면 다른 수는 $12-x$이다. 곱은 $x(12-x)=-(x-6)^2+36$이다.",
+        "두 수를 평균 6에서 같은 거리만큼 벌린 $6-d$, $6+d$로 써도 곱은 $36-d^2$다. $d=0$일 때 가장 크다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 3,
+            "anchors": [
+              "q4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "r0",
+            "action": 0,
+            "target": "#q4",
+            "until": "r0e"
+          }
+        ]
+      },
+      "prompt": "$t$초 후의 높이가 $(40t-5t^2)$ m인 물체가 가장 높이 올라갔을 때의 높이",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 80 m",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "r2",
+            "action": 0,
+            "ref": "a4b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "높이=−5(t−4)^2+80",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "r1",
+            "action": 0,
+            "ref": "a4"
+          }
+        },
+        {
+          "latex": "4초 후   ∴ 80 m",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "r2",
+            "action": 0,
+            "ref": "a4b"
+          }
+        }
+      ],
+      "id": "lecture:m3-4-3-max-min:4",
+      "externalId": "lecture:m3-4-3-max-min:4:a1c5c1e75f72ab71a8e25eb0",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "80미터"
+      },
+      "solution": {
+        "markdown": "높이를 $-5(t-4)^2+80$으로 고치면 4초 후가 가장 높고 그 높이는 80미터다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 높이를 $-5(t-4)^2+80$으로 고치면 4초 후가 가장 높고 그 높이는 80미터다.",
+        "높이가 0인 두 시점은 0초와 8초다. 포물선의 대칭축인 4초에서 $40(4)-5(4^2)=80$이다."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,599 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-1-3-gcd",
+    "unitCode": "J10103",
+    "grade": "중1",
+    "chapter": "1. 소인수분해",
+    "section": "공약수와 최대공약수"
+  },
+  "sourceRevision": "e8662b6072c1f9cbb90e2b1397f654841127a2717f1647f7191d1879084380d0",
+  "editionRevision": "204096bee941949e3ba03cec1bf682cdc52a51790f7cd4c381b6eac80da71bc5",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-1-3-gcd",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "m0-s1",
+            "action": 0,
+            "target": "#q1",
+            "until": "m0-s1e"
+          }
+        ]
+      },
+      "prompt": "$2^2\\times3\\times5$, $2\\times5^2$의 최대공약수를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "ring",
+          "latex": "2",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "m3",
+            "action": 0,
+            "ref": "P2",
+            "from": 0,
+            "to": 0
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "5",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "m4",
+            "action": 0,
+            "ref": "P1",
+            "from": 9,
+            "to": 9
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 10",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "m5-s1",
+            "action": 0,
+            "ref": "r1_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 10",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "m5-s1",
+            "action": 1,
+            "ref": "r1_answer",
+            "from": 0,
+            "to": 3
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2^2 × 3 × 5",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "m1",
+            "action": 0,
+            "ref": "P1"
+          }
+        },
+        {
+          "latex": "2 × 5^2",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "m1",
+            "action": 1,
+            "ref": "P2"
+          }
+        },
+        {
+          "latex": "1. 2×5=10",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "m5",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "∴ 10",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "m5-s1",
+            "action": 0,
+            "ref": "r1_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-1-3-gcd:1",
+      "externalId": "lecture:m1-1-3-gcd:1:204096bee941949e3ba03cec",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "10"
+      },
+      "solution": {
+        "markdown": "공통 소인수 2와 5의 지수 중 작은 것을 고르면 $2\\times5=10$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 공통 소인수 2와 5의 지수 중 작은 것을 고르면 $2\\times5=10$이다.",
+        "두 수는 60과 50이다. 차 10이 두 수를 모두 나누므로 10은 공약수이고 그보다 큰 공약수는 없다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "n1",
+            "action": 0,
+            "target": "#q2",
+            "until": "n1e"
+          }
+        ]
+      },
+      "prompt": "45와 75의 최대공약수를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 15",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "n7-s1",
+            "action": 0,
+            "ref": "r2_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 15",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "n7-s1",
+            "action": 1,
+            "ref": "r2_answer",
+            "from": 0,
+            "to": 3
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "45",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "n1-s1",
+            "action": 0,
+            "ref": "bn0a"
+          }
+        },
+        {
+          "latex": "75",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "n1-s1",
+            "action": 1,
+            "ref": "bn0b"
+          }
+        },
+        {
+          "latex": "3",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "n2",
+            "action": 1,
+            "ref": "bd0"
+          }
+        },
+        {
+          "latex": "15",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "n3",
+            "action": 0,
+            "ref": "bn1a"
+          }
+        },
+        {
+          "latex": "25",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "n3",
+            "action": 1,
+            "ref": "bn1b"
+          }
+        },
+        {
+          "latex": "5",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "n4",
+            "action": 1,
+            "ref": "bd1"
+          }
+        },
+        {
+          "latex": "3",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "n5",
+            "action": 0,
+            "ref": "bn2a"
+          }
+        },
+        {
+          "latex": "5",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "n5",
+            "action": 1,
+            "ref": "bn2b"
+          }
+        },
+        {
+          "latex": "2. 3×5=15",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "n7",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "∴ 15",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "n7-s1",
+            "action": 0,
+            "ref": "r2_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-1-3-gcd:2",
+      "externalId": "lecture:m1-1-3-gcd:2:204096bee941949e3ba03cec",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "15"
+      },
+      "solution": {
+        "markdown": "45와 75를 공통으로 3, 5로 나누면 몫이 3, 5로 서로소다. 최대공약수는 3×5=15다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 45와 75를 공통으로 3, 5로 나누면 몫이 3, 5로 서로소다. 최대공약수는 3×5=15다.",
+        "공통 소인수 3과 5가 각각 한 번씩만 공통이므로 곱 15가 가장 크다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "read_q3",
+            "action": 0,
+            "target": "#q3",
+            "until": "read_q3_end"
+          }
+        ]
+      },
+      "prompt": "45와 75의 공약수를 모두 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 1, 3, 5, 15",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "o2",
+            "action": 0,
+            "ref": "r3b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 1, 3, 5, 15",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "o2",
+            "action": 1,
+            "ref": "r3b",
+            "from": 0,
+            "to": 12
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. 공약수 = 15의 약수",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "o3prep",
+            "action": 1,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "∴ 1, 3, 5, 15",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "o2",
+            "action": 0,
+            "ref": "r3b"
+          }
+        }
+      ],
+      "id": "lecture:m1-1-3-gcd:3",
+      "externalId": "lecture:m1-1-3-gcd:3:204096bee941949e3ba03cec",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "1, 3, 5, 15"
+      },
+      "solution": {
+        "markdown": "45와 75의 최대공약수가 15이므로 15의 약수를 모두 찾는다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 45와 75의 최대공약수가 15이므로 15의 약수를 모두 찾는다.",
+        "45의 약수 1, 3, 5, 9, 15, 45 중 75를 나누는 것은 1, 3, 5, 15다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q4"
+            ]
+          },
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "c1",
+              "c2",
+              "c3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 16,
+            "marker": "read_q4",
+            "action": 0,
+            "target": "#q4",
+            "until": "read_q4_end"
+          },
+          {
+            "screen": 5,
+            "segment": 16,
+            "marker": "read_c1",
+            "action": 0,
+            "target": "#c1",
+            "until": "read_c1_end"
+          },
+          {
+            "screen": 5,
+            "segment": 16,
+            "marker": "read_c2",
+            "action": 0,
+            "target": "#c2",
+            "until": "read_c2_end"
+          },
+          {
+            "screen": 5,
+            "segment": 16,
+            "marker": "read_c3",
+            "action": 0,
+            "target": "#c3",
+            "until": "read_c3_end"
+          }
+        ]
+      },
+      "prompt": "다음 중 두 수가 서로소인 것은?",
+      "choices": [
+        {
+          "label": "①",
+          "markdown": "12, 27"
+        },
+        {
+          "label": "②",
+          "markdown": "14, 25"
+        },
+        {
+          "label": "③",
+          "markdown": "16, 30"
+        }
+      ],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ ②",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "p5",
+            "action": 0,
+            "ref": "r7"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ ②",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "p5",
+            "action": 2,
+            "ref": "r7",
+            "from": 3,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "① 3도 공약수",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "p2",
+            "action": 0,
+            "ref": "r4"
+          }
+        },
+        {
+          "latex": "② 14=2×7, 25=5^2 → 최대공약수 1",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "p3",
+            "action": 0,
+            "ref": "r5"
+          }
+        },
+        {
+          "latex": "③ 2도 공약수",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "p4",
+            "action": 0,
+            "ref": "r6"
+          }
+        },
+        {
+          "latex": "4. ∴ ②",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "p5",
+            "action": 0,
+            "ref": "r7"
+          }
+        }
+      ],
+      "id": "lecture:m1-1-3-gcd:4",
+      "externalId": "lecture:m1-1-3-gcd:4:204096bee941949e3ba03cec",
+      "questionType": "객관식",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "②"
+      },
+      "solution": {
+        "markdown": "12와 27의 공약수에 3이 있고 16과 30의 공약수에 2가 있다. 14와 25는 공통 소인수가 없다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 12와 27의 공약수에 3이 있고 16과 30의 공약수에 2가 있다. 14와 25는 공통 소인수가 없다.",
+        "14의 약수 1, 2, 7, 14 가운데 25를 나누는 수는 1뿐이다."
+      ]
+    }
+  ]
+}

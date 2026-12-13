@@ -28,7 +28,8 @@ import {
   importPackage,
 } from "@/lib/textbook/server/imports";
 import { getItemDetail, linkItem } from "@/lib/textbook/server/itemLink";
-import { captureItems } from "@/lib/textbook/server/items";
+import { captureItems, recaptureItem } from "@/lib/textbook/server/items";
+import { loadQuickCreateAvailability } from "@/lib/textbook/server/quickCreate/availability";
 import { reissueTest } from "@/lib/textbook/server/reissue";
 import { saveSection } from "@/lib/textbook/server/sections";
 import type { TextbookDb } from "@/lib/textbook/server/sql";
@@ -225,6 +226,143 @@ const snapshotOf = async (snapshotId: string) =>
       [snapshotId],
     )
   ).rows[0]!;
+
+async function restrictToLecture(problemId: string, variant: boolean) {
+  const original = variant
+    ? (await insertBankProblem(pg, world.unitId)).id
+    : problemId;
+  await pg.query(
+    `UPDATE problem SET external_id = $2, pool = 'private', direct_use_allowed = false WHERE id = $1`,
+    [original, "lecture:" + randomUUID() + ":1:" + "c".repeat(24)],
+  );
+  if (variant)
+    await pg.query(
+      `UPDATE problem SET source = 'transformed', origin_problem_id = $2 WHERE id = $1`,
+      [problemId, original],
+    );
+}
+
+describe("강의 확인 문제는 일반 원고와 시험지에 담지 않는다", () => {
+  it.each([false, true])(
+    "교재 후보는 자체 표지로, 직접 담기는 부모까지 검사한다 (변형 %s)",
+    async (variant) => {
+      const available = async () =>
+        (await loadQuickCreateAvailability(db, [world.unitId])).get(
+          world.unitId,
+        )!.basic.total;
+      const before = await available();
+      const problem = await insertBankProblem(pg, world.unitId, {
+        content: randomUUID(),
+      });
+      expect(await available()).toBe(before + 1);
+      await restrictToLecture(problem.id, variant);
+      if (variant) {
+        // 부모만 가리키는 손상 행은 운영 점검 대상이다. 정상 변형은 문항류를 물려받는다.
+        expect(await available()).toBe(before + 1);
+        await pg.query(
+          "UPDATE problem SET family_key = 'lecture:inherited' WHERE id = $1",
+          [problem.id],
+        );
+      }
+      expect(await available()).toBe(before);
+      if (variant)
+        await pg.query("UPDATE problem SET family_key = NULL WHERE id = $1", [
+          problem.id,
+        ]);
+      const draft = await emptyDraft(owner);
+      const result = await captureItems(
+        db,
+        owner,
+        draft.editionId,
+        requestKey(owner, "capture"),
+        {
+          expectedRevision: draft.revision,
+          sectionId: draft.sectionId,
+          source: { kind: "problems", problemIds: [problem.id] },
+        },
+        loadFigure,
+      );
+      expect(result.items).toHaveLength(0);
+      expect(result.excluded.map((item) => item.problemId)).toEqual([
+        problem.id,
+      ]);
+    },
+  );
+
+  it.each([false, true])(
+    "원고를 다시 담을 때도 거절한다 (변형 %s)",
+    async (variant) => {
+      const problem = await insertBankProblem(pg, world.unitId);
+      const draft = await emptyDraft(owner);
+      const first = await captureItems(
+        db,
+        owner,
+        draft.editionId,
+        requestKey(owner, "capture"),
+        {
+          expectedRevision: draft.revision,
+          sectionId: draft.sectionId,
+          source: { kind: "problems", problemIds: [problem.id] },
+        },
+        loadFigure,
+      );
+      await restrictToLecture(problem.id, variant);
+      const result = await refusal(
+        recaptureItem(
+          db,
+          owner,
+          draft.editionId,
+          first.items[0]!.itemId,
+          requestKey(owner, "recapture"),
+          { expectedRevision: first.aggregateRevision },
+          loadFigure,
+        ),
+      );
+      expect(result.status).toBe(409);
+    },
+  );
+
+  it.each([false, true])(
+    "발행본에서 다시 출제하거나 확정본이 있는 시험지에서 다시 담을 수 없다 (변형 %s)",
+    async (variant) => {
+      const book = await publishedBook(owner);
+      const input = {
+        itemIds: [book.item.itemId],
+        classId: await classOf(owner),
+        testType: "review" as const,
+        rangeEndUnitId: world.unitId,
+      };
+      const issue = () =>
+        reissueTest(
+          db,
+          owner,
+          book.editionId,
+          requestKey(owner, "reissue"),
+          input,
+        );
+      const previous = await issue();
+      await restrictToLecture(book.problem.id, variant);
+      expect((await refusal(issue())).status).toBe(422);
+      const draft = await emptyDraft(owner);
+      const result = await captureItems(
+        db,
+        owner,
+        draft.editionId,
+        requestKey(owner, "capture"),
+        {
+          expectedRevision: draft.revision,
+          sectionId: draft.sectionId,
+          source: { kind: "test", testId: previous.testId },
+        },
+        loadFigure,
+      );
+      expect(result.items).toHaveLength(0);
+      expect(result.excluded.map((item) => item.problemId)).toEqual([
+        book.problem.id,
+      ]);
+    },
+  );
+});
 
 describe("재출제한 시험지에서 다시 담기", () => {
   it("시험지 문항에 확정본이 달려 있으면 그 내용을 싣는다 — 은행 문항이 그사이 바뀌어도", async () => {
@@ -444,6 +582,31 @@ describe("연결 후보의 확정", () => {
       original,
     };
   }
+
+  it.each([false, true])(
+    "원고를 다시 연결할 때 본문까지 같아도 강의 전용은 거절한다 (변형 %s)",
+    async (variant) => {
+      const made = await importedDraft();
+      const problemId = made.book.problem.id;
+      await pg.query("UPDATE problem SET content = $2 WHERE id = $1", [
+        problemId,
+        made.original,
+      ]);
+      await restrictToLecture(problemId, variant);
+      const result = await refusal(
+        linkItem(
+          db,
+          colleague,
+          made.editionId,
+          made.itemId,
+          requestKey(colleague, "link"),
+          { expectedRevision: made.revision, problemId },
+          loadFigure,
+        ),
+      );
+      expect(result.status).toBe(404);
+    },
+  );
 
   it("후보는 주인에게만 보인다. 내용이 다른 은행 문항과는 잇지 않는다", async () => {
     const made = await importedDraft();

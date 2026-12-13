@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-3-8-work-speed",
+    "unitCode": "J20308",
+    "grade": "중2",
+    "chapter": "3. 방정식",
+    "section": "연립방정식의 활용(일, 속력)"
+  },
+  "sourceRevision": "f0d6755a8a9f453f59cb1b923239c1b2ce44ace5fb6084116f8ee583e4dd7d51",
+  "editionRevision": "672ba8c22314060b577c8e50488c40af98ec12b11ad5fadf4e0c9445d9aa0ebc",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-3-8-work-speed",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 12,
+        "marker": "m5",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1090,
+            328.7
+          ],
+          [
+            1080,
+            338.7
+          ],
+          [
+            1080,
+            398.45
+          ],
+          [
+            1072,
+            412.45
+          ],
+          [
+            1080,
+            426.45
+          ],
+          [
+            1080,
+            486.2
+          ],
+          [
+            1090,
+            496.2
+          ]
+        ]
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": null,
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 0,
+            "anchors": [
+              "q1a",
+              "q1b",
+              "q1c"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 12,
+            "marker": "m1",
+            "action": 0,
+            "target": "#q1a",
+            "until": "m1e"
+          },
+          {
+            "screen": 3,
+            "segment": 12,
+            "marker": "m2",
+            "action": 0,
+            "target": "#q1b",
+            "until": "m2e"
+          },
+          {
+            "screen": 3,
+            "segment": 12,
+            "marker": "m3",
+            "action": 0,
+            "target": "#q1c",
+            "until": "m3e"
+          }
+        ]
+      },
+      "prompt": "어떤 일을 A와 B가 함께 하면 4일이 걸리고, A가 3일 동안 한 후 나머지를 B가 6일 동안 하면 끝난다. 이 일을 A가 혼자 하면 며칠이 걸리는지 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 6일",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "n4",
+            "action": 0,
+            "ref": "D5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "6일",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "n4-s1",
+            "action": 0,
+            "ref": "D5",
+            "from": 2,
+            "to": 3
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "① 하루 일의 양 A : x, B : y",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "m4",
+            "action": 0,
+            "ref": "D1"
+          }
+        },
+        {
+          "latex": "②",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "m5",
+            "action": 0,
+            "ref": "D2m"
+          }
+        },
+        {
+          "latex": "4x+4y=1",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "m5",
+            "action": 2,
+            "ref": "D21"
+          }
+        },
+        {
+          "latex": "3x+6y=1",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "m6",
+            "action": 0,
+            "ref": "D22"
+          }
+        },
+        {
+          "latex": "③ 12x+12y=3, 12x+24y=4",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "n1",
+            "action": 0,
+            "ref": "D3"
+          }
+        },
+        {
+          "latex": "12y=1 → y=\\frac{1}{12}, x=\\frac{1}{6}",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "n2",
+            "action": 0,
+            "ref": "D3b"
+          }
+        },
+        {
+          "latex": "④ \\frac{4}{6}+\\frac{4}{12}=1, \\frac{3}{6}+\\frac{6}{12}=1 (○)",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "n3",
+            "action": 0,
+            "ref": "D4"
+          }
+        },
+        {
+          "latex": "∴ 6일",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "n4",
+            "action": 0,
+            "ref": "D5"
+          }
+        }
+      ],
+      "id": "lecture:m2-3-8-work-speed:1",
+      "externalId": "lecture:m2-3-8-work-speed:1:672ba8c22314060b577c8e50",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "6일"
+      },
+      "solution": {
+        "markdown": "A와 B의 하루 일의 양을 $x,y$라 하면 $4x+4y=1$, $3x+6y=1$이다. 소거하면 $y=\\frac1{12}$, $x=\\frac16$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. A와 B의 하루 일의 양을 $x,y$라 하면 $4x+4y=1$, $3x+6y=1$이다. 소거하면 $y=\\frac1{12}$, $x=\\frac16$이다.",
+        "첫 조건에서 $x+y=\\frac14$, 둘째를 3으로 나누면 $x+2y=\\frac13$이다. $2(x+y)-(x+2y)=\\frac12-\\frac13=\\frac16$이므로 A는 6일이다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "4764af40c24e84ded36b99dc8eeac5a625dddf2ba2173d2c78fd253c1477931f"
+  }
+}

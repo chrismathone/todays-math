@@ -1,0 +1,729 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-4-2-quadrant",
+    "unitCode": "J10402",
+    "grade": "중1",
+    "chapter": "4. 그래프와 비례",
+    "section": "순서쌍과 좌표평면(응용)"
+  },
+  "sourceRevision": "18f492a0474269ef5a97214f9d6c646de2af84bf333bb9edf28001eea0d069cf",
+  "editionRevision": "18a0cc19afb6568b58e188336c5493c1e58e432bca3a49de462b7b71e46ddbf6",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-4-2-quadrant",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 4,
+        "segment": 15,
+        "marker": "t1",
+        "action": 0
+      },
+      "data": {
+        "type": "axes",
+        "id": "Y",
+        "ox": 1700,
+        "oy": 800,
+        "sx": 30,
+        "sy": 30,
+        "xmin": -5,
+        "xmax": 5,
+        "ymin": -4.5,
+        "ymax": 4.5,
+        "xl": "x",
+        "yl": "y",
+        "o": false
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 4,
+        "segment": 15,
+        "marker": "t1",
+        "action": 1
+      },
+      "data": {
+        "type": "dot",
+        "axes": "Y",
+        "x": -1,
+        "y": 2
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 4,
+        "segment": 15,
+        "marker": "t1",
+        "action": 2
+      },
+      "data": {
+        "type": "label",
+        "axes": "Y",
+        "text": "A",
+        "x": -1,
+        "y": 2,
+        "dx": 0,
+        "dy": -20,
+        "size": 34
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 4,
+        "segment": 15,
+        "marker": "t2",
+        "action": 0
+      },
+      "data": {
+        "type": "dot",
+        "axes": "Y",
+        "x": -3,
+        "y": -2
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 4,
+        "segment": 15,
+        "marker": "t2",
+        "action": 1
+      },
+      "data": {
+        "type": "label",
+        "axes": "Y",
+        "text": "B",
+        "x": -3,
+        "y": -2,
+        "dx": 0,
+        "dy": 40,
+        "size": 34
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 4,
+        "segment": 15,
+        "marker": "t3",
+        "action": 0
+      },
+      "data": {
+        "type": "dot",
+        "axes": "Y",
+        "x": 2,
+        "y": -2
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 4,
+        "segment": 15,
+        "marker": "t3",
+        "action": 1
+      },
+      "data": {
+        "type": "label",
+        "axes": "Y",
+        "text": "C",
+        "x": 2,
+        "y": -2,
+        "dx": 0,
+        "dy": 40,
+        "size": 34
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 4,
+        "segment": 15,
+        "marker": "t4",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1670,
+            740
+          ],
+          [
+            1610,
+            860
+          ],
+          [
+            1760,
+            860
+          ]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 4,
+        "segment": 15,
+        "marker": "t4",
+        "action": 1
+      },
+      "data": {
+        "type": "hatch",
+        "pts": [
+          [
+            1670,
+            740
+          ],
+          [
+            1610,
+            860
+          ],
+          [
+            1760,
+            860
+          ]
+        ],
+        "color": "yellow"
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 4,
+        "segment": 15,
+        "marker": "t6",
+        "action": 0
+      },
+      "data": {
+        "type": "dash",
+        "axes": "Y",
+        "from": [
+          -1,
+          1.8
+        ],
+        "to": [
+          -1,
+          -1.8
+        ]
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 4,
+        "segment": 15,
+        "marker": "t6",
+        "action": 1
+      },
+      "data": {
+        "type": "rightangle",
+        "x": 1670,
+        "y": 860,
+        "a1": 90,
+        "a2": 0,
+        "s": 12
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "r0",
+            "action": 0,
+            "target": "#q1",
+            "until": "r0e"
+          }
+        ]
+      },
+      "prompt": "점 $(a, b)$가 제2사분면 위의 점일 때, 점 $(b, -a)$는 제몇 사분면 위의 점인가?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 제1사분면",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "r3",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 제1사분면",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "r3",
+            "action": 1,
+            "ref": "r3",
+            "from": 0,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "a<0, b>0",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "r1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "(b, −a) → (+, +)",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "r2",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "∴ 제1사분면",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "r3",
+            "action": 0,
+            "ref": "r3"
+          }
+        }
+      ],
+      "id": "lecture:m1-4-2-quadrant:1",
+      "externalId": "lecture:m1-4-2-quadrant:1:18a0cc19afb6568b58e18833",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "제1사분면"
+      },
+      "solution": {
+        "markdown": "제2사분면에서는 $a<0$, $b>0$이다. 점 $(b,-a)$의 두 좌표가 모두 양수이므로 제1사분면이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 제2사분면에서는 $a<0$, $b>0$이다. 점 $(b,-a)$의 두 좌표가 모두 양수이므로 제1사분면이다.",
+        "두 좌표는 각각 오른쪽과 위쪽 방향의 이동량이므로 오른쪽 위 영역에 놓인다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "s1",
+            "action": 0,
+            "target": "#q2",
+            "until": "s1e"
+          }
+        ]
+      },
+      "prompt": "점 $(2, -5)$와 $x$축, 원점에 대하여 대칭인 점의 좌표를 각각 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ (2, 5)",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "s2",
+            "action": 0,
+            "ref": "s1b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ (2, 5)",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "s2",
+            "action": 1,
+            "ref": "s1b",
+            "from": 0,
+            "to": 7
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ (−2, 5)",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "s4",
+            "action": 0,
+            "ref": "s3"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ (−2, 5)",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "s4",
+            "action": 1,
+            "ref": "s3",
+            "from": 0,
+            "to": 8
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "x축 대칭",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "sx1",
+            "action": 0,
+            "ref": "s1"
+          }
+        },
+        {
+          "latex": "∴ (2, 5)",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "s2",
+            "action": 0,
+            "ref": "s1b"
+          }
+        },
+        {
+          "latex": "원점 대칭",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "s3",
+            "action": 0,
+            "ref": "s2"
+          }
+        },
+        {
+          "latex": "∴ (−2, 5)",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "s4",
+            "action": 0,
+            "ref": "s3"
+          }
+        }
+      ],
+      "id": "lecture:m1-4-2-quadrant:2",
+      "externalId": "lecture:m1-4-2-quadrant:2:18a0cc19afb6568b58e18833",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x$축 대칭 $(2,5)$, 원점 대칭 $(-2,5)$"
+      },
+      "solution": {
+        "markdown": "가로축 대칭은 세로 좌표의 부호만, 원점 대칭은 두 좌표의 부호를 바꾼다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 가로축 대칭은 세로 좌표의 부호만, 원점 대칭은 두 좌표의 부호를 바꾼다.",
+        "첫 결과와 원래 점의 중점은 $(2,0)$으로 세로선과 가로축의 교점이다. 둘째 결과와 원래 점의 중점은 원점이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 15,
+            "marker": "read_q3",
+            "action": 0,
+            "target": "#q3",
+            "until": "read_q3_end"
+          }
+        ]
+      },
+      "prompt": "세 점 A$(-1, 2)$, B$(-3, -2)$, C$(2, -2)$를 꼭짓점으로 하는 삼각형 ABC의 넓이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 10",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "t7-s1",
+            "action": 0,
+            "ref": "u4_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 10",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "t7-s1",
+            "action": 1,
+            "ref": "u4_answer",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "밑변=2−(−3)=5",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "t5",
+            "action": 0,
+            "ref": "u1"
+          }
+        },
+        {
+          "latex": "높이=2−(−2)=4",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "t6",
+            "action": 2,
+            "ref": "u3"
+          }
+        },
+        {
+          "latex": "\\frac{1}{2}×5×4=10",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "t7",
+            "action": 0,
+            "ref": "u4"
+          }
+        },
+        {
+          "latex": ", ∴ 10",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "t7-s1",
+            "action": 0,
+            "ref": "u4_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-4-2-quadrant:3",
+      "externalId": "lecture:m1-4-2-quadrant:3:18a0cc19afb6568b58e18833",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [
+        {
+          "id": "lecture:m1-4-2-quadrant:figure:triangle-axes",
+          "role": "prompt",
+          "choiceIndex": 0,
+          "sourceWidthMm": 56,
+          "altText": "좌표평면에 표시한 세 꼭짓점 A, B, C와 삼각형.",
+          "source": {
+            "kind": "board-actions",
+            "actions": [
+              {
+                "segment": 15,
+                "marker": "t1"
+              },
+              {
+                "segment": 15,
+                "marker": "t2"
+              },
+              {
+                "segment": 15,
+                "marker": "t3"
+              },
+              {
+                "segment": 15,
+                "marker": "t4",
+                "from": 0,
+                "to": 0
+              }
+            ]
+          },
+          "spec": {
+            "version": "board-check-1",
+            "actions": [
+              {
+                "type": "axes",
+                "id": "Y",
+                "ox": 1700,
+                "oy": 800,
+                "sx": 30,
+                "sy": 30,
+                "xmin": -5,
+                "xmax": 5,
+                "ymin": -4.5,
+                "ymax": 4.5,
+                "xl": "x",
+                "yl": "y",
+                "o": false
+              },
+              {
+                "type": "dot",
+                "axes": "Y",
+                "x": -1,
+                "y": 2
+              },
+              {
+                "type": "label",
+                "axes": "Y",
+                "text": "A",
+                "x": -1,
+                "y": 2,
+                "dx": 0,
+                "dy": -20,
+                "size": 34
+              },
+              {
+                "type": "dot",
+                "axes": "Y",
+                "x": -3,
+                "y": -2
+              },
+              {
+                "type": "label",
+                "axes": "Y",
+                "text": "B",
+                "x": -3,
+                "y": -2,
+                "dx": 0,
+                "dy": 40,
+                "size": 34
+              },
+              {
+                "type": "dot",
+                "axes": "Y",
+                "x": 2,
+                "y": -2
+              },
+              {
+                "type": "label",
+                "axes": "Y",
+                "text": "C",
+                "x": 2,
+                "y": -2,
+                "dx": 0,
+                "dy": 40,
+                "size": 34
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1670,
+                    740
+                  ],
+                  [
+                    1610,
+                    860
+                  ],
+                  [
+                    1760,
+                    860
+                  ]
+                ],
+                "closed": true
+              }
+            ]
+          },
+          "svg": "<svg viewBox=\"0 0 345 306\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"scale(1.000000000)\"><g transform=\"translate(-1541 -638)\"><path d=\"M 1550.0 800.0 L 1850.0 800.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1834.0 808.0 L 1850.0 800.0 L 1834.0 792.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1700.0 935.0 L 1700.0 665.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1708.0 681.0 L 1700.0 665.0 L 1692.0 681.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1858.0\" y=\"833.0\" font-size=\"28\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"start\" data-mj=\"x\">x</text><text x=\"1708.0\" y=\"675.0\" font-size=\"28\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"start\" data-mj=\"y\">y</text><circle cx=\"1670.0\" cy=\"740.0\" r=\"5.5\" fill=\"#000\" /><text x=\"1670.0\" y=\"720.0\" font-size=\"34\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"A\">A</text><circle cx=\"1610.0\" cy=\"860.0\" r=\"5.5\" fill=\"#000\" /><text x=\"1610.0\" y=\"900.0\" font-size=\"34\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"B\">B</text><circle cx=\"1760.0\" cy=\"860.0\" r=\"5.5\" fill=\"#000\" /><text x=\"1760.0\" y=\"900.0\" font-size=\"34\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"C\">C</text><path d=\"M 1670.0 740.0 L 1610.0 860.0 L 1760.0 860.0 Z\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /></g></g></svg>",
+          "sha256": "15d47ed0818cc218eaf3a9a8f81db8a1641ca2dc8b1aa6b309e39e5981efe35d",
+          "widthPx": 345,
+          "heightPx": 306
+        }
+      ],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "10"
+      },
+      "solution": {
+        "markdown": "밑변 BC는 $2-(-3)=5$, 밑변의 $y$좌표 -2에서 A까지의 높이는 $2-(-2)=4$이다. 넓이는 $\\frac12\\times5\\times4=10$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 밑변 BC는 $2-(-3)=5$, 밑변의 $y$좌표 -2에서 A까지의 높이는 $2-(-2)=4$이다. 넓이는 $\\frac12\\times5\\times4=10$이다.",
+        "A에서 수선을 내리면 밑변이 2와 3으로 나뉜다. 두 삼각형의 넓이 4와 6을 더하면 10이다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "7daec431690d00cef81eca1e9029ed58476be55b86b77f6ee41f659a3cc0f0c6"
+  }
+}

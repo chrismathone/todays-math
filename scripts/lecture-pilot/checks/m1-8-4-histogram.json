@@ -1,0 +1,1567 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-8-4-histogram",
+    "unitCode": "J10804",
+    "grade": "중1",
+    "chapter": "8. 통계",
+    "section": "히스토그램"
+  },
+  "sourceRevision": "11d85e04078562165728de9047ffcbc092e722acd96af375fca53f65edcf9329",
+  "editionRevision": "3da12241fda6a1e6e50b0fdbd83d747dea14cc30003cf305f29274982e80cfdb",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-8-4-histogram",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [
+    {
+      "id": "figure-histogram",
+      "kind": "figure",
+      "problemNumbers": [
+        1,
+        2,
+        3
+      ],
+      "figure": {
+        "id": "lecture:m1-8-4-histogram:figure:histogram",
+        "role": "prompt",
+        "choiceIndex": 0,
+        "sourceWidthMm": 98,
+        "altText": "키 140에서 165센티미터까지의 계급과 학생 수를 나타낸 히스토그램.",
+        "source": {
+          "kind": "board-actions",
+          "actions": [
+            {
+              "segment": 11,
+              "marker": "m0"
+            },
+            {
+              "segment": 11,
+              "marker": "mA"
+            },
+            {
+              "segment": 11,
+              "marker": "mB"
+            }
+          ]
+        },
+        "spec": {
+          "version": "board-check-1",
+          "actions": [
+            {
+              "type": "line",
+              "pts": [
+                [
+                  1110,
+                  526
+                ],
+                [
+                  1590,
+                  526
+                ]
+              ],
+              "lw": 0.35,
+              "color": "#86a493"
+            },
+            {
+              "type": "line",
+              "pts": [
+                [
+                  1110,
+                  492
+                ],
+                [
+                  1590,
+                  492
+                ]
+              ],
+              "lw": 0.35,
+              "color": "#86a493"
+            },
+            {
+              "type": "line",
+              "pts": [
+                [
+                  1110,
+                  458
+                ],
+                [
+                  1590,
+                  458
+                ]
+              ],
+              "lw": 0.35,
+              "color": "#86a493"
+            },
+            {
+              "type": "line",
+              "pts": [
+                [
+                  1110,
+                  424
+                ],
+                [
+                  1590,
+                  424
+                ]
+              ],
+              "lw": 0.35,
+              "color": "#86a493"
+            },
+            {
+              "type": "line",
+              "pts": [
+                [
+                  1110,
+                  390
+                ],
+                [
+                  1590,
+                  390
+                ]
+              ],
+              "lw": 0.35,
+              "color": "#86a493"
+            },
+            {
+              "type": "line",
+              "pts": [
+                [
+                  1110,
+                  356
+                ],
+                [
+                  1590,
+                  356
+                ]
+              ],
+              "lw": 0.35,
+              "color": "#86a493"
+            },
+            {
+              "type": "line",
+              "pts": [
+                [
+                  1110,
+                  322
+                ],
+                [
+                  1590,
+                  322
+                ]
+              ],
+              "lw": 0.35,
+              "color": "#86a493"
+            },
+            {
+              "type": "line",
+              "pts": [
+                [
+                  1110,
+                  288
+                ],
+                [
+                  1590,
+                  288
+                ]
+              ],
+              "lw": 0.35,
+              "color": "#86a493"
+            },
+            {
+              "type": "line",
+              "pts": [
+                [
+                  1110,
+                  276
+                ],
+                [
+                  1110,
+                  560
+                ],
+                [
+                  1590,
+                  560
+                ]
+              ],
+              "sides": true,
+              "lw": 1
+            },
+            {
+              "type": "write",
+              "id": "qb0",
+              "text": "140",
+              "x": 1110,
+              "y": 604,
+              "size": 32,
+              "gn": 3,
+              "align": "center"
+            },
+            {
+              "type": "write",
+              "id": "qb1",
+              "text": "145",
+              "x": 1206,
+              "y": 604,
+              "size": 32,
+              "gn": 3,
+              "align": "center"
+            },
+            {
+              "type": "write",
+              "id": "qb2",
+              "text": "150",
+              "x": 1302,
+              "y": 604,
+              "size": 32,
+              "gn": 3,
+              "align": "center"
+            },
+            {
+              "type": "write",
+              "id": "qb3",
+              "text": "155",
+              "x": 1398,
+              "y": 604,
+              "size": 32,
+              "gn": 3,
+              "align": "center"
+            },
+            {
+              "type": "write",
+              "id": "qb4",
+              "text": "160",
+              "x": 1494,
+              "y": 604,
+              "size": 32,
+              "gn": 3,
+              "align": "center"
+            },
+            {
+              "type": "write",
+              "id": "qb5",
+              "text": "165",
+              "x": 1590,
+              "y": 604,
+              "size": 32,
+              "gn": 3,
+              "align": "center"
+            },
+            {
+              "type": "write",
+              "id": "qxn",
+              "text": "(cm)",
+              "x": 1664,
+              "y": 604,
+              "size": 30,
+              "gn": 4,
+              "align": "center"
+            },
+            {
+              "type": "write",
+              "id": "qv0",
+              "text": "0",
+              "x": 1078,
+              "y": 572,
+              "size": 32,
+              "gn": 1,
+              "align": "center"
+            },
+            {
+              "type": "write",
+              "id": "qv2",
+              "text": "2",
+              "x": 1078,
+              "y": 504,
+              "size": 32,
+              "gn": 1,
+              "align": "center"
+            },
+            {
+              "type": "write",
+              "id": "qv4",
+              "text": "4",
+              "x": 1078,
+              "y": 436,
+              "size": 32,
+              "gn": 1,
+              "align": "center"
+            },
+            {
+              "type": "write",
+              "id": "qv6",
+              "text": "6",
+              "x": 1078,
+              "y": 368,
+              "size": 32,
+              "gn": 1,
+              "align": "center"
+            },
+            {
+              "type": "write",
+              "id": "qv8",
+              "text": "8",
+              "x": 1078,
+              "y": 300,
+              "size": 32,
+              "gn": 1,
+              "align": "center"
+            },
+            {
+              "type": "write",
+              "id": "qu",
+              "text": "(명)",
+              "x": 1074,
+              "y": 258,
+              "size": 30,
+              "gn": 3,
+              "align": "center"
+            },
+            {
+              "type": "line",
+              "pts": [
+                [
+                  1110,
+                  560
+                ],
+                [
+                  1110,
+                  492
+                ],
+                [
+                  1206,
+                  492
+                ],
+                [
+                  1206,
+                  560
+                ]
+              ],
+              "sides": true,
+              "lw": 1
+            },
+            {
+              "type": "hatch",
+              "pts": [
+                [
+                  1110,
+                  560
+                ],
+                [
+                  1110,
+                  492
+                ],
+                [
+                  1206,
+                  492
+                ],
+                [
+                  1206,
+                  560
+                ]
+              ],
+              "color": "yellow",
+              "gap": 14
+            },
+            {
+              "type": "line",
+              "pts": [
+                [
+                  1206,
+                  560
+                ],
+                [
+                  1206,
+                  356
+                ],
+                [
+                  1302,
+                  356
+                ],
+                [
+                  1302,
+                  560
+                ]
+              ],
+              "sides": true,
+              "lw": 1
+            },
+            {
+              "type": "hatch",
+              "pts": [
+                [
+                  1206,
+                  560
+                ],
+                [
+                  1206,
+                  356
+                ],
+                [
+                  1302,
+                  356
+                ],
+                [
+                  1302,
+                  560
+                ]
+              ],
+              "color": "yellow",
+              "gap": 14
+            },
+            {
+              "type": "line",
+              "pts": [
+                [
+                  1302,
+                  560
+                ],
+                [
+                  1302,
+                  288
+                ],
+                [
+                  1398,
+                  288
+                ],
+                [
+                  1398,
+                  560
+                ]
+              ],
+              "sides": true,
+              "lw": 1
+            },
+            {
+              "type": "hatch",
+              "pts": [
+                [
+                  1302,
+                  560
+                ],
+                [
+                  1302,
+                  288
+                ],
+                [
+                  1398,
+                  288
+                ],
+                [
+                  1398,
+                  560
+                ]
+              ],
+              "color": "yellow",
+              "gap": 14
+            },
+            {
+              "type": "line",
+              "pts": [
+                [
+                  1398,
+                  560
+                ],
+                [
+                  1398,
+                  458
+                ],
+                [
+                  1494,
+                  458
+                ],
+                [
+                  1494,
+                  560
+                ]
+              ],
+              "sides": true,
+              "lw": 1
+            },
+            {
+              "type": "hatch",
+              "pts": [
+                [
+                  1398,
+                  560
+                ],
+                [
+                  1398,
+                  458
+                ],
+                [
+                  1494,
+                  458
+                ],
+                [
+                  1494,
+                  560
+                ]
+              ],
+              "color": "yellow",
+              "gap": 14
+            },
+            {
+              "type": "line",
+              "pts": [
+                [
+                  1494,
+                  560
+                ],
+                [
+                  1494,
+                  526
+                ],
+                [
+                  1590,
+                  526
+                ],
+                [
+                  1590,
+                  560
+                ]
+              ],
+              "sides": true,
+              "lw": 1
+            },
+            {
+              "type": "hatch",
+              "pts": [
+                [
+                  1494,
+                  560
+                ],
+                [
+                  1494,
+                  526
+                ],
+                [
+                  1590,
+                  526
+                ],
+                [
+                  1590,
+                  560
+                ]
+              ],
+              "color": "yellow",
+              "gap": 14
+            }
+          ]
+        },
+        "svg": "<svg viewBox=\"0 0 640 379.12\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"scale(0.938416422)\"><g transform=\"translate(-1030 -219)\"><path d=\"M 1110.0 526.0 L 1590.0 526.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"0.8049999999999999\" stroke-linejoin=\"round\" /><path d=\"M 1110.0 492.0 L 1590.0 492.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"0.8049999999999999\" stroke-linejoin=\"round\" /><path d=\"M 1110.0 458.0 L 1590.0 458.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"0.8049999999999999\" stroke-linejoin=\"round\" /><path d=\"M 1110.0 424.0 L 1590.0 424.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"0.8049999999999999\" stroke-linejoin=\"round\" /><path d=\"M 1110.0 390.0 L 1590.0 390.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"0.8049999999999999\" stroke-linejoin=\"round\" /><path d=\"M 1110.0 356.0 L 1590.0 356.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"0.8049999999999999\" stroke-linejoin=\"round\" /><path d=\"M 1110.0 322.0 L 1590.0 322.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"0.8049999999999999\" stroke-linejoin=\"round\" /><path d=\"M 1110.0 288.0 L 1590.0 288.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"0.8049999999999999\" stroke-linejoin=\"round\" /><path d=\"M 1110.0 276.0 L 1110.0 560.0 L 1590.0 560.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1110.0\" y=\"604.0\" font-size=\"32\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"140\">140</text><text x=\"1206.0\" y=\"604.0\" font-size=\"32\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"145\">145</text><text x=\"1302.0\" y=\"604.0\" font-size=\"32\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"150\">150</text><text x=\"1398.0\" y=\"604.0\" font-size=\"32\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"155\">155</text><text x=\"1494.0\" y=\"604.0\" font-size=\"32\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"160\">160</text><text x=\"1590.0\" y=\"604.0\" font-size=\"32\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"165\">165</text><text x=\"1664.0\" y=\"604.0\" font-size=\"30\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"(cm)\">(cm)</text><text x=\"1078.0\" y=\"572.0\" font-size=\"32\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"0\">0</text><text x=\"1078.0\" y=\"504.0\" font-size=\"32\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"2\">2</text><text x=\"1078.0\" y=\"436.0\" font-size=\"32\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"4\">4</text><text x=\"1078.0\" y=\"368.0\" font-size=\"32\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"6\">6</text><text x=\"1078.0\" y=\"300.0\" font-size=\"32\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"8\">8</text><text x=\"1074.0\" y=\"258.0\" font-size=\"30\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"(명)\">(명)</text><path d=\"M 1110.0 560.0 L 1110.0 492.0 L 1206.0 492.0 L 1206.0 560.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1112.0 497.0 L 1115.0 494.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1112.0 511.0 L 1129.0 494.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1112.0 525.0 L 1143.0 494.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1112.0 539.0 L 1157.0 494.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1112.0 553.0 L 1171.0 494.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1121.0 558.0 L 1185.0 494.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1135.0 558.0 L 1199.0 494.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1149.0 558.0 L 1204.0 503.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1163.0 558.0 L 1204.0 517.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1177.0 558.0 L 1204.0 531.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1191.0 558.0 L 1204.0 545.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1206.0 560.0 L 1206.0 356.0 L 1302.0 356.0 L 1302.0 560.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1208.0 361.0 L 1211.0 358.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1208.0 375.0 L 1225.0 358.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1208.0 389.0 L 1239.0 358.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1208.0 403.0 L 1253.0 358.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1208.0 417.0 L 1267.0 358.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1208.0 431.0 L 1281.0 358.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1208.0 445.0 L 1295.0 358.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1208.0 459.0 L 1300.0 367.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1208.0 473.0 L 1300.0 381.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1208.0 487.0 L 1300.0 395.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1208.0 501.0 L 1300.0 409.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1208.0 515.0 L 1300.0 423.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1208.0 529.0 L 1300.0 437.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1208.0 543.0 L 1300.0 451.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1208.0 557.0 L 1300.0 465.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1221.0 558.0 L 1300.0 479.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1235.0 558.0 L 1300.0 493.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1249.0 558.0 L 1300.0 507.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1263.0 558.0 L 1300.0 521.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1277.0 558.0 L 1300.0 535.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1291.0 558.0 L 1300.0 549.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1302.0 560.0 L 1302.0 288.0 L 1398.0 288.0 L 1398.0 560.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1304.0 293.0 L 1307.0 290.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1304.0 307.0 L 1321.0 290.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1304.0 321.0 L 1335.0 290.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1304.0 335.0 L 1349.0 290.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1304.0 349.0 L 1363.0 290.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1304.0 363.0 L 1377.0 290.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1304.0 377.0 L 1391.0 290.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1304.0 391.0 L 1396.0 299.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1304.0 405.0 L 1396.0 313.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1304.0 419.0 L 1396.0 327.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1304.0 433.0 L 1396.0 341.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1304.0 447.0 L 1396.0 355.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1304.0 461.0 L 1396.0 369.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1304.0 475.0 L 1396.0 383.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1304.0 489.0 L 1396.0 397.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1304.0 503.0 L 1396.0 411.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1304.0 517.0 L 1396.0 425.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1304.0 531.0 L 1396.0 439.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1304.0 545.0 L 1396.0 453.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1305.0 558.0 L 1396.0 467.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1319.0 558.0 L 1396.0 481.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1333.0 558.0 L 1396.0 495.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1347.0 558.0 L 1396.0 509.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1361.0 558.0 L 1396.0 523.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1375.0 558.0 L 1396.0 537.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1389.0 558.0 L 1396.0 551.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1398.0 560.0 L 1398.0 458.0 L 1494.0 458.0 L 1494.0 560.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1400.0 463.0 L 1403.0 460.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1400.0 477.0 L 1417.0 460.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1400.0 491.0 L 1431.0 460.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1400.0 505.0 L 1445.0 460.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1400.0 519.0 L 1459.0 460.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1400.0 533.0 L 1473.0 460.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1400.0 547.0 L 1487.0 460.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1403.0 558.0 L 1492.0 469.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1417.0 558.0 L 1492.0 483.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1431.0 558.0 L 1492.0 497.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1445.0 558.0 L 1492.0 511.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1459.0 558.0 L 1492.0 525.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1473.0 558.0 L 1492.0 539.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1487.0 558.0 L 1492.0 553.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1494.0 560.0 L 1494.0 526.0 L 1590.0 526.0 L 1590.0 560.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1496.0 531.0 L 1499.0 528.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1496.0 545.0 L 1513.0 528.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1497.0 558.0 L 1527.0 528.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1511.0 558.0 L 1541.0 528.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1525.0 558.0 L 1555.0 528.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1539.0 558.0 L 1569.0 528.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1553.0 558.0 L 1583.0 528.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1567.0 558.0 L 1588.0 537.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /><path d=\"M 1581.0 558.0 L 1588.0 551.0\" fill=\"none\" stroke=\"#888\" stroke-width=\"1.3\" stroke-linejoin=\"round\" /></g></g></svg>",
+        "sha256": "9d8bd17f06d5191a3aa3557fb435faf59ac280591c5348d9a6b1b99b8b3937b9",
+        "widthPx": 640,
+        "heightPx": 380
+      },
+      "caption": {
+        "markdown": "어느 반 학생들의 키를 나타낸 히스토그램",
+        "problemNumbers": [
+          1,
+          2,
+          3
+        ],
+        "source": {
+          "screen": 3,
+          "block": 0,
+          "anchors": []
+        }
+      }
+    }
+  ],
+  "drawingEvidence": [
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 11,
+        "marker": "m0",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1110,
+            526
+          ],
+          [
+            1590,
+            526
+          ]
+        ],
+        "lw": 0.35,
+        "color": "#86a493"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 11,
+        "marker": "m0",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1110,
+            492
+          ],
+          [
+            1590,
+            492
+          ]
+        ],
+        "lw": 0.35,
+        "color": "#86a493"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 11,
+        "marker": "m0",
+        "action": 2
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1110,
+            458
+          ],
+          [
+            1590,
+            458
+          ]
+        ],
+        "lw": 0.35,
+        "color": "#86a493"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 11,
+        "marker": "m0",
+        "action": 3
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1110,
+            424
+          ],
+          [
+            1590,
+            424
+          ]
+        ],
+        "lw": 0.35,
+        "color": "#86a493"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 11,
+        "marker": "m0",
+        "action": 4
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1110,
+            390
+          ],
+          [
+            1590,
+            390
+          ]
+        ],
+        "lw": 0.35,
+        "color": "#86a493"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 11,
+        "marker": "m0",
+        "action": 5
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1110,
+            356
+          ],
+          [
+            1590,
+            356
+          ]
+        ],
+        "lw": 0.35,
+        "color": "#86a493"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 11,
+        "marker": "m0",
+        "action": 6
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1110,
+            322
+          ],
+          [
+            1590,
+            322
+          ]
+        ],
+        "lw": 0.35,
+        "color": "#86a493"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 11,
+        "marker": "m0",
+        "action": 7
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1110,
+            288
+          ],
+          [
+            1590,
+            288
+          ]
+        ],
+        "lw": 0.35,
+        "color": "#86a493"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 11,
+        "marker": "m0",
+        "action": 8
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1110,
+            276
+          ],
+          [
+            1110,
+            560
+          ],
+          [
+            1590,
+            560
+          ]
+        ],
+        "sides": true,
+        "lw": 1
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 11,
+        "marker": "mB",
+        "action": 6
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1110,
+            560
+          ],
+          [
+            1110,
+            492
+          ],
+          [
+            1206,
+            492
+          ],
+          [
+            1206,
+            560
+          ]
+        ],
+        "sides": true,
+        "lw": 1
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 11,
+        "marker": "mB",
+        "action": 7
+      },
+      "data": {
+        "type": "hatch",
+        "pts": [
+          [
+            1110,
+            560
+          ],
+          [
+            1110,
+            492
+          ],
+          [
+            1206,
+            492
+          ],
+          [
+            1206,
+            560
+          ]
+        ],
+        "color": "yellow",
+        "gap": 14
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 11,
+        "marker": "mB",
+        "action": 8
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1206,
+            560
+          ],
+          [
+            1206,
+            356
+          ],
+          [
+            1302,
+            356
+          ],
+          [
+            1302,
+            560
+          ]
+        ],
+        "sides": true,
+        "lw": 1
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 11,
+        "marker": "mB",
+        "action": 9
+      },
+      "data": {
+        "type": "hatch",
+        "pts": [
+          [
+            1206,
+            560
+          ],
+          [
+            1206,
+            356
+          ],
+          [
+            1302,
+            356
+          ],
+          [
+            1302,
+            560
+          ]
+        ],
+        "color": "yellow",
+        "gap": 14
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 11,
+        "marker": "mB",
+        "action": 10
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1302,
+            560
+          ],
+          [
+            1302,
+            288
+          ],
+          [
+            1398,
+            288
+          ],
+          [
+            1398,
+            560
+          ]
+        ],
+        "sides": true,
+        "lw": 1
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 11,
+        "marker": "mB",
+        "action": 11
+      },
+      "data": {
+        "type": "hatch",
+        "pts": [
+          [
+            1302,
+            560
+          ],
+          [
+            1302,
+            288
+          ],
+          [
+            1398,
+            288
+          ],
+          [
+            1398,
+            560
+          ]
+        ],
+        "color": "yellow",
+        "gap": 14
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 11,
+        "marker": "mB",
+        "action": 12
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1398,
+            560
+          ],
+          [
+            1398,
+            458
+          ],
+          [
+            1494,
+            458
+          ],
+          [
+            1494,
+            560
+          ]
+        ],
+        "sides": true,
+        "lw": 1
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 11,
+        "marker": "mB",
+        "action": 13
+      },
+      "data": {
+        "type": "hatch",
+        "pts": [
+          [
+            1398,
+            560
+          ],
+          [
+            1398,
+            458
+          ],
+          [
+            1494,
+            458
+          ],
+          [
+            1494,
+            560
+          ]
+        ],
+        "color": "yellow",
+        "gap": 14
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 11,
+        "marker": "mB",
+        "action": 14
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1494,
+            560
+          ],
+          [
+            1494,
+            526
+          ],
+          [
+            1590,
+            526
+          ],
+          [
+            1590,
+            560
+          ]
+        ],
+        "sides": true,
+        "lw": 1
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 11,
+        "marker": "mB",
+        "action": 15
+      },
+      "data": {
+        "type": "hatch",
+        "pts": [
+          [
+            1494,
+            560
+          ],
+          [
+            1494,
+            526
+          ],
+          [
+            1590,
+            526
+          ],
+          [
+            1590,
+            560
+          ]
+        ],
+        "color": "yellow",
+        "gap": 14
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [
+        "figure-histogram"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 1,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 11,
+            "marker": "m1",
+            "action": 0,
+            "target": "#q1",
+            "until": "m1e"
+          }
+        ]
+      },
+      "prompt": "이 반의 학생은 모두 몇 명인가?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 20명",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "m2",
+            "action": 1,
+            "ref": "m2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 20명",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "m2",
+            "action": 2,
+            "ref": "m2",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "140",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "mA",
+            "action": 0,
+            "ref": "qb0"
+          }
+        },
+        {
+          "latex": "145",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "mA",
+            "action": 1,
+            "ref": "qb1"
+          }
+        },
+        {
+          "latex": "150",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "mA",
+            "action": 2,
+            "ref": "qb2"
+          }
+        },
+        {
+          "latex": "155",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "mA",
+            "action": 3,
+            "ref": "qb3"
+          }
+        },
+        {
+          "latex": "160",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "mA",
+            "action": 4,
+            "ref": "qb4"
+          }
+        },
+        {
+          "latex": "165",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "mA",
+            "action": 5,
+            "ref": "qb5"
+          }
+        },
+        {
+          "latex": "(cm)",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "mA",
+            "action": 6,
+            "ref": "qxn"
+          }
+        },
+        {
+          "latex": "0",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "mB",
+            "action": 0,
+            "ref": "qv0"
+          }
+        },
+        {
+          "latex": "2",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "mB",
+            "action": 1,
+            "ref": "qv2"
+          }
+        },
+        {
+          "latex": "4",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "mB",
+            "action": 2,
+            "ref": "qv4"
+          }
+        },
+        {
+          "latex": "6",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "mB",
+            "action": 3,
+            "ref": "qv6"
+          }
+        },
+        {
+          "latex": "8",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "mB",
+            "action": 4,
+            "ref": "qv8"
+          }
+        },
+        {
+          "latex": "(명)",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "mB",
+            "action": 5,
+            "ref": "qu"
+          }
+        },
+        {
+          "latex": "1. 2+6+8+3+1",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "m1-s1",
+            "action": 0,
+            "ref": "m1"
+          }
+        },
+        {
+          "latex": "=20",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "m2",
+            "action": 0,
+            "ref": "m1z"
+          }
+        },
+        {
+          "latex": ", ∴ 20명",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "m2",
+            "action": 1,
+            "ref": "m2"
+          }
+        }
+      ],
+      "id": "lecture:m1-8-4-histogram:1",
+      "externalId": "lecture:m1-8-4-histogram:1:3da12241fda6a1e6e50b0fdb",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "20명"
+      },
+      "solution": {
+        "markdown": "막대의 높이로 도수 2, 6, 8, 3, 1을 읽어 더한다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 막대의 높이로 도수 2, 6, 8, 3, 1을 읽어 더한다.",
+        "150센티미터 미만은 8명이고 150센티미터 이상은 $8+3+1=12$명이다. 합은 20명이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [
+        "figure-histogram"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 2,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n0",
+            "action": 0,
+            "target": "#q2",
+            "until": "n0e"
+          }
+        ]
+      },
+      "prompt": "키가 150 cm 미만인 학생은 전체의 몇 %인가?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 40%",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "percent_answer",
+            "action": 0,
+            "ref": "n2_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 40%",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "percent_answer",
+            "action": 1,
+            "ref": "n2_answer",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. 2+6=8(명),",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n1",
+            "action": 0,
+            "ref": "n1"
+          }
+        },
+        {
+          "latex": "\\frac{8}{20}×100",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n2",
+            "action": 0,
+            "ref": "n2"
+          }
+        },
+        {
+          "latex": ", ∴ 40%",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "percent_answer",
+            "action": 0,
+            "ref": "n2_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-8-4-histogram:2",
+      "externalId": "lecture:m1-8-4-histogram:2:3da12241fda6a1e6e50b0fdb",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$40\\%$"
+      },
+      "solution": {
+        "markdown": "150센티미터 미만에 해당하는 첫 두 막대의 도수는 $2+6=8$이다. $8/20\\times100=40$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 150센티미터 미만에 해당하는 첫 두 막대의 도수는 $2+6=8$이다. $8/20\\times100=40$이다.",
+        "나머지 세 막대는 12명으로 전체의 60%이다. 100%에서 60%를 빼면 40%다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [
+        "figure-histogram"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 3,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 13,
+            "marker": "o0",
+            "action": 0,
+            "target": "#q3",
+            "until": "o0e"
+          }
+        ]
+      },
+      "prompt": "모든 직사각형의 넓이의 합을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 100",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "area_answer",
+            "action": 0,
+            "ref": "o1_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 100",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "area_answer",
+            "action": 1,
+            "ref": "o1_answer",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. 5×20=100",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "o1",
+            "action": 0,
+            "ref": "o1"
+          }
+        },
+        {
+          "latex": ", ∴ 100",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "area_answer",
+            "action": 0,
+            "ref": "o1_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-8-4-histogram:3",
+      "externalId": "lecture:m1-8-4-histogram:3:3da12241fda6a1e6e50b0fdb",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "100"
+      },
+      "solution": {
+        "markdown": "모든 막대의 너비는 5이다. 높이의 합이 20이므로 넓이 합은 $5\\times20=100$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 모든 막대의 너비는 5이다. 높이의 합이 20이므로 넓이 합은 $5\\times20=100$이다.",
+        "막대별 넓이 $10,30,40,15,5$를 더해도 100이다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "dd30e75d8923359b6e4cfa06cebcf1a21823f400cd836bdfdc47f2df834fc161"
+  }
+}

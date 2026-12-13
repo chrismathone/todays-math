@@ -1,0 +1,542 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m3-5-3-trig-use",
+    "unitCode": "J30503",
+    "grade": "중3",
+    "chapter": "5. 삼각비",
+    "section": "삼각비의 활용"
+  },
+  "sourceRevision": "906593c6ee66f55bea4394315d5421d42dd323c36815dd8b8da47aad8414c37a",
+  "editionRevision": "48797851a16fb1c5454288b41cf09d7a0862600f477064e7a5f1b6131722e8e2",
+  "video": {
+    "registrationJobId": "lecture-pilot:m3-5-3-trig-use",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 6,
+        "segment": 14,
+        "marker": "pgeom",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1100,
+            520
+          ],
+          [
+            1480,
+            520
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 6,
+        "segment": 14,
+        "marker": "pgeom",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1120,
+            520
+          ],
+          [
+            1120,
+            470
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 6,
+        "segment": 14,
+        "marker": "pgeom",
+        "action": 2
+      },
+      "data": {
+        "type": "pt",
+        "x": 1120,
+        "y": 470
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 6,
+        "segment": 14,
+        "marker": "pgeom",
+        "action": 3
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1120,
+            470
+          ],
+          [
+            1440,
+            470
+          ]
+        ],
+        "dash": true
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 6,
+        "segment": 14,
+        "marker": "pgeom",
+        "action": 4
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1440,
+            520
+          ],
+          [
+            1440,
+            246
+          ]
+        ],
+        "lw": 1.3
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 6,
+        "segment": 14,
+        "marker": "pgeom",
+        "action": 5
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1120,
+            470
+          ],
+          [
+            1440,
+            246
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 6,
+        "segment": 14,
+        "marker": "pgeom",
+        "action": 6
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1120,
+        "cy": 470,
+        "r": 50,
+        "a0": 0,
+        "a1": 34.99202019855866,
+        "color": "yellow"
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          },
+          {
+            "screen": 6,
+            "block": 1,
+            "anchors": [
+              "q1-condition"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 14,
+            "marker": "p0",
+            "action": 0,
+            "target": "#q1",
+            "until": "p0e"
+          },
+          {
+            "screen": 6,
+            "segment": 14,
+            "marker": "p-condition",
+            "action": 0,
+            "target": "#q1-condition",
+            "until": "p-condition-e"
+          }
+        ]
+      },
+      "prompt": "나무에서 20 m 떨어진 곳에서 나무 꼭대기를 올려본각이 $35^\\circ$일 때, 나무의 높이를 구하시오. (단, 눈높이는 1.5 m, $\\tan 35^\\circ=0.7$로 계산한다.)",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "p4",
+            "action": 1,
+            "ref": "p4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "15.5 m",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "p4",
+            "action": 3,
+            "ref": "p4ans",
+            "from": 0,
+            "to": 99
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "35°",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "pgeom",
+            "action": 7,
+            "ref": "t35"
+          }
+        },
+        {
+          "latex": "20 m",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "pgeom",
+            "action": 8,
+            "ref": "t20"
+          }
+        },
+        {
+          "latex": "1.5 m",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "pgeom",
+            "action": 9,
+            "ref": "t15"
+          }
+        },
+        {
+          "latex": "20×tan 35°",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "p2",
+            "action": 0,
+            "ref": "p2"
+          }
+        },
+        {
+          "latex": "=14",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "p2b",
+            "action": 0,
+            "ref": "p2c"
+          }
+        },
+        {
+          "latex": "14+1.5",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "p3",
+            "action": 0,
+            "ref": "p3"
+          }
+        },
+        {
+          "latex": "=15.5",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "p4",
+            "action": 0,
+            "ref": "p3c"
+          }
+        },
+        {
+          "latex": "∴",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "p4",
+            "action": 1,
+            "ref": "p4"
+          }
+        },
+        {
+          "latex": "15.5 m",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "p4",
+            "action": 2,
+            "ref": "p4ans"
+          }
+        }
+      ],
+      "id": "lecture:m3-5-3-trig-use:1",
+      "externalId": "lecture:m3-5-3-trig-use:1:48797851a16fb1c5454288b4",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "15.5미터"
+      },
+      "solution": {
+        "markdown": "눈높이에서 꼭대기까지는 $20\\times\\tan35^\\circ=20\\times0.7=14$미터다. 눈높이 1.5미터를 더한다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 눈높이에서 꼭대기까지는 $20\\times\\tan35^\\circ=20\\times0.7=14$미터다. 눈높이 1.5미터를 더한다.",
+        "답에서 눈높이를 뺀 14를 수평거리 20으로 나누면 제시된 탄젠트 값 0.7과 같다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 2,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 15,
+            "marker": "q0",
+            "action": 0,
+            "target": "#q2",
+            "until": "q0e"
+          }
+        ]
+      },
+      "prompt": "$\\overline{AB}=6$, $\\overline{BC}=10$, $\\angle B=150^\\circ$인 $\\triangle ABC$의 넓이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 15",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "q1",
+            "action": 1,
+            "ref": "w2b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "15",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "q1-s1",
+            "action": 0,
+            "ref": "w2b",
+            "from": 5,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. S=\\frac{1}{2}×6×10×sin 30°=15",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "q1",
+            "action": 0,
+            "ref": "w2"
+          }
+        },
+        {
+          "latex": "∴ 15",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "q1",
+            "action": 1,
+            "ref": "w2b"
+          }
+        }
+      ],
+      "id": "lecture:m3-5-3-trig-use:2",
+      "externalId": "lecture:m3-5-3-trig-use:2:48797851a16fb1c5454288b4",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "15"
+      },
+      "solution": {
+        "markdown": "AB를 B 너머로 연장하고 C에서 그 직선에 수선을 내린다. 예각은 $180^\\circ-150^\\circ=30^\\circ$이므로 높이는 $10\\sin30^\\circ=5$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. AB를 B 너머로 연장하고 C에서 그 직선에 수선을 내린다. 예각은 $180^\\circ-150^\\circ=30^\\circ$이므로 높이는 $10\\sin30^\\circ=5$다.",
+        "BC를 밑변으로 놓으면 A에서 잰 높이는 $6\\sin30^\\circ=3$이다. $\\frac12\\times10\\times3=15$이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 3,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 16,
+            "marker": "r0",
+            "action": 0,
+            "target": "#q3",
+            "until": "r0e"
+          }
+        ]
+      },
+      "prompt": "$\\overline{AB}=5$, $\\overline{BC}=8$, $\\angle B=120^\\circ$인 평행사변형 $ABCD$의 넓이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 20\\sqrt{3}",
+          "source": {
+            "screen": 6,
+            "segment": 16,
+            "marker": "r1",
+            "action": 1,
+            "ref": "w3b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "20\\sqrt{3}",
+          "source": {
+            "screen": 6,
+            "segment": 16,
+            "marker": "r1-s1",
+            "action": 0,
+            "ref": "w3b",
+            "from": 5,
+            "to": 9
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. S=2×\\frac{1}{2}×5×8×sin 60°=20\\sqrt{3}",
+          "source": {
+            "screen": 6,
+            "segment": 16,
+            "marker": "r1",
+            "action": 0,
+            "ref": "w3"
+          }
+        },
+        {
+          "latex": "∴ 20\\sqrt{3}",
+          "source": {
+            "screen": 6,
+            "segment": 16,
+            "marker": "r1",
+            "action": 1,
+            "ref": "w3b"
+          }
+        }
+      ],
+      "id": "lecture:m3-5-3-trig-use:3",
+      "externalId": "lecture:m3-5-3-trig-use:3:48797851a16fb1c5454288b4",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$20\\sqrt3$"
+      },
+      "solution": {
+        "markdown": "대각선으로 나누면 합동인 두 삼각형이 생긴다. 한 삼각형의 높이는 $8\\sin60^\\circ=4\\sqrt3$이므로 두 넓이를 합치면 $5\\times4\\sqrt3=20\\sqrt3$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 대각선으로 나누면 합동인 두 삼각형이 생긴다. 한 삼각형의 높이는 $8\\sin60^\\circ=4\\sqrt3$이므로 두 넓이를 합치면 $5\\times4\\sqrt3=20\\sqrt3$이다.",
+        "다른 변 8을 밑변으로 두고 높이를 $5\\sin60^\\circ=\\frac{5\\sqrt3}{2}$로 계산해도 곱은 $20\\sqrt3$이다."
+      ]
+    }
+  ]
+}

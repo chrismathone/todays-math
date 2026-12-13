@@ -1,0 +1,387 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-8-2-pythagoras-use",
+    "unitCode": "J20802",
+    "grade": "중2",
+    "chapter": "8. 피타고라스 정리",
+    "section": "피타고라스 정리의 활용"
+  },
+  "sourceRevision": "4d28e6bbebf620c6c62b581cf5bb92af93dbf0ebca4ab58b2e990f148a720f9e",
+  "editionRevision": "9c1b7637af14550cd59cc85a1f2a79c183e96f8869678a9139ce9aacb2154f38",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-8-2-pythagoras-use",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q0",
+            "action": 0,
+            "target": "#q1",
+            "until": "q0e"
+          }
+        ]
+      },
+      "prompt": "$5\\,\\text{m}$인 사다리의 아래 끝이 벽에서 $3\\,\\text{m}$ 떨어져 있다. 사다리의 위 끝은 바닥에서 몇 m 높이에 있는가?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x = 4 (m)",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "4",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q1-s1",
+            "action": 0,
+            "ref": "a1",
+            "from": 28,
+            "to": 28
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. x^2 = 5^2 − 3^2 = 16  ∴ x = 4 (m)",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q1",
+            "action": 0,
+            "ref": "a1"
+          }
+        }
+      ],
+      "id": "lecture:m2-8-2-pythagoras-use:1",
+      "externalId": "lecture:m2-8-2-pythagoras-use:1:9c1b7637af14550cd59cc85a",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "4미터"
+      },
+      "solution": {
+        "markdown": "벽과 바닥이 직각을 이루고, 사다리 5미터가 빗변이다. 높이의 제곱은 $5^2-3^2=16$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 벽과 바닥이 직각을 이루고, 사다리 5미터가 빗변이다. 높이의 제곱은 $5^2-3^2=16$이다.",
+        "$3^2+4^2=9+16=25$이므로 높이 4미터일 때 사다리 길이가 5미터다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q2",
+            "action": 0,
+            "target": "#q2",
+            "until": "q2e"
+          }
+        ]
+      },
+      "prompt": "대각선의 길이가 $17$, 가로의 길이가 $8$인 직사각형의 세로의 길이는?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x = 15",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q3",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "15",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q3-s1",
+            "action": 0,
+            "ref": "a2",
+            "from": 30,
+            "to": 31
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. x^2 = 17^2 − 8^2 = 225  ∴ x = 15",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q3",
+            "action": 0,
+            "ref": "a2"
+          }
+        }
+      ],
+      "id": "lecture:m2-8-2-pythagoras-use:2",
+      "externalId": "lecture:m2-8-2-pythagoras-use:2:9c1b7637af14550cd59cc85a",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "15"
+      },
+      "solution": {
+        "markdown": "가로 8과 세로 $x$가 직각으로 만나고 빗변이 17이다. $x^2=17^2-8^2=225$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 가로 8과 세로 $x$가 직각으로 만나고 빗변이 17이다. $x^2=17^2-8^2=225$이다.",
+        "$8^2+15^2=64+225=289=17^2$이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q4",
+            "action": 0,
+            "target": "#q3",
+            "until": "q4e"
+          }
+        ]
+      },
+      "prompt": "두 변의 길이가 $20$, 밑변의 길이가 $24$인 이등변삼각형의 높이는?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x = 16",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q5",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "16",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q5-s1",
+            "action": 0,
+            "ref": "a3",
+            "from": 28,
+            "to": 29
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. 24 ÷ 2 = 12",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q4b",
+            "action": 0,
+            "ref": "a3h"
+          }
+        },
+        {
+          "latex": "x^2 = 20^2 − 12^2 = 256  ∴ x = 16",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q5",
+            "action": 0,
+            "ref": "a3"
+          }
+        }
+      ],
+      "id": "lecture:m2-8-2-pythagoras-use:3",
+      "externalId": "lecture:m2-8-2-pythagoras-use:3:9c1b7637af14550cd59cc85a",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "16"
+      },
+      "solution": {
+        "markdown": "꼭짓각에서 내린 수선은 밑변을 12씩 나눈다. 직각삼각형에서 높이의 제곱은 $20^2-12^2=256$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 꼭짓각에서 내린 수선은 밑변을 12씩 나눈다. 직각삼각형에서 높이의 제곱은 $20^2-12^2=256$이다.",
+        "12와 16은 3과 4의 네 배다. 빗변 20은 5의 네 배여서 같은 직각삼각형이다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 3,
+            "anchors": [
+              "q4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "q6",
+            "action": 0,
+            "target": "#q4",
+            "until": "q6e"
+          }
+        ]
+      },
+      "prompt": "두 대각선의 길이가 $40$, $42$인 마름모의 한 변의 길이는?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x = 29",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "q7",
+            "action": 0,
+            "ref": "a4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "29",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "q7-s1",
+            "action": 0,
+            "ref": "a4",
+            "from": 28,
+            "to": 29
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "4. 40 ÷ 2 = 20,  42 ÷ 2 = 21",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "q6b",
+            "action": 0,
+            "ref": "a4h"
+          }
+        },
+        {
+          "latex": "x^2 = 20^2 + 21^2 = 841  ∴ x = 29",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "q7",
+            "action": 0,
+            "ref": "a4"
+          }
+        }
+      ],
+      "id": "lecture:m2-8-2-pythagoras-use:4",
+      "externalId": "lecture:m2-8-2-pythagoras-use:4:9c1b7637af14550cd59cc85a",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "29"
+      },
+      "solution": {
+        "markdown": "마름모의 대각선은 수직이등분한다. 한 변의 길이를 $x$라 하면 $x^2=20^2+21^2=841$이다. $29^2=841$이고 길이는 양수이므로 $x=29$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 마름모의 대각선은 수직이등분한다. 한 변의 길이를 $x$라 하면 $x^2=20^2+21^2=841$이다. $29^2=841$이고 길이는 양수이므로 $x=29$이다.",
+        "$29^2-21^2=(29-21)(29+21)=400=20^2$이다."
+      ]
+    }
+  ]
+}

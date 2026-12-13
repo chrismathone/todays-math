@@ -1,0 +1,413 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-3-2-solve",
+    "unitCode": "J20302",
+    "grade": "중2",
+    "chapter": "3. 방정식",
+    "section": "연립방정식의 풀이"
+  },
+  "sourceRevision": "1700b6f97f92010a041c3a7d2ba638f09d7eedbab5bf11dfa15f36c3fc78d5ea",
+  "editionRevision": "79c30a54d5339a6dfcefe4f2ef96a3616aad2db5f86189fed538cfb084131a62",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-3-2-solve",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [
+    {
+      "id": "instruction-1",
+      "kind": "instruction",
+      "markdown": "다음 연립방정식을 푸시오.",
+      "problemNumbers": [
+        1,
+        2
+      ],
+      "source": {
+        "screen": 4,
+        "block": 0,
+        "anchors": [
+          "q0"
+        ]
+      }
+    },
+    {
+      "id": "instruction-2",
+      "kind": "instruction",
+      "markdown": "다음 연립방정식을 푸시오.",
+      "problemNumbers": [
+        3
+      ],
+      "source": {
+        "screen": 5,
+        "block": 0,
+        "anchors": [
+          "q0b"
+        ]
+      }
+    }
+  ],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [
+        "instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "question-4-1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read14_1",
+            "action": 0,
+            "target": "#question-4-1",
+            "until": "read14_1e"
+          }
+        ]
+      },
+      "prompt": "$x+3y=7$ ⋯ ①, $2x+y=4$ ⋯ ②",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=1, y=2",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "m4",
+            "action": 0,
+            "ref": "r4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=1, y=2",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "m4",
+            "action": 1,
+            "ref": "r4",
+            "from": 2,
+            "to": 9
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "①×2−② :",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "m1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "5y=10, y=2",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "m2",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "①에 대입 : x+6=7, x=1",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "m3",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "∴ x=1, y=2",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "m4",
+            "action": 0,
+            "ref": "r4"
+          }
+        }
+      ],
+      "id": "lecture:m2-3-2-solve:1",
+      "externalId": "lecture:m2-3-2-solve:1:79c30a54d5339a6dfcefe4f2",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=1$, $y=2$"
+      },
+      "solution": {
+        "markdown": "①의 두 배에서 ②를 빼면 $5y=10$이다. $y=2$를 ①에 넣어 $x=1$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. ①의 두 배에서 ②를 빼면 $5y=10$이다. $y=2$를 ①에 넣어 $x=1$이다.",
+        "대입하면 $1+6=7$이고 $2+2=4$이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [
+        "instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "question-4-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "read15_1",
+            "action": 0,
+            "target": "#question-4-2",
+            "until": "read15_1e"
+          }
+        ]
+      },
+      "prompt": "$2x+y=9$ ⋯ ①, $2x-3y=21$ ⋯ ②",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=6, y=−3",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "p4",
+            "action": 0,
+            "ref": "r12"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=6, y=−3",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "p4",
+            "action": 1,
+            "ref": "r12",
+            "from": 2,
+            "to": 10
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "①−② :",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "p1",
+            "action": 0,
+            "ref": "r9"
+          }
+        },
+        {
+          "latex": "4y=−12, y=−3",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "p2",
+            "action": 0,
+            "ref": "r10"
+          }
+        },
+        {
+          "latex": "①에 대입 : 2x−3=9, x=6",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "p3",
+            "action": 0,
+            "ref": "r11"
+          }
+        },
+        {
+          "latex": "∴ x=6, y=−3",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "p4",
+            "action": 0,
+            "ref": "r12"
+          }
+        }
+      ],
+      "id": "lecture:m2-3-2-solve:2",
+      "externalId": "lecture:m2-3-2-solve:2:79c30a54d5339a6dfcefe4f2",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=6$, $y=-3$"
+      },
+      "solution": {
+        "markdown": "①에서 ②를 빼면 $4y=-12$이다. $y=-3$을 ①에 넣으면 $2x=12$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. ①에서 ②를 빼면 $4y=-12$이다. $y=-3$을 ①에 넣으면 $2x=12$이다.",
+        "대입하면 첫째 좌변은 $12-3=9$, 둘째는 $12+9=21$이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [
+        "instruction-2"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "question-5-1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "read16_2",
+            "action": 0,
+            "target": "#question-5-1",
+            "until": "read16_2e"
+          }
+        ]
+      },
+      "prompt": "$x=y+3$ ⋯ ①, $2x+3y=11$ ⋯ ②",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=4, y=1",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "n5",
+            "action": 0,
+            "ref": "r8"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=4, y=1",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "n5",
+            "action": 1,
+            "ref": "r8",
+            "from": 2,
+            "to": 9
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2(y+3)+3y=11",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "n2",
+            "action": 0,
+            "ref": "r5"
+          }
+        },
+        {
+          "latex": "→ 5y=5, y=1",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "n3",
+            "action": 0,
+            "ref": "r6"
+          }
+        },
+        {
+          "latex": "x=1+3=4",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "n4",
+            "action": 0,
+            "ref": "r7"
+          }
+        },
+        {
+          "latex": "∴ x=4, y=1",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "n5",
+            "action": 0,
+            "ref": "r8"
+          }
+        }
+      ],
+      "id": "lecture:m2-3-2-solve:3",
+      "externalId": "lecture:m2-3-2-solve:3:79c30a54d5339a6dfcefe4f2",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=4$, $y=1$"
+      },
+      "solution": {
+        "markdown": "①의 $x=y+3$을 ②에 대입하면 $2(y+3)+3y=11$, $y=1$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. ①의 $x=y+3$을 ②에 대입하면 $2(y+3)+3y=11$, $y=1$이다.",
+        "$4=1+3$이며 $2(4)+3(1)=11$이다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "ef527c840cc07ee902ad3f5e58c5e122c88a622476e2a4d459a53876548b02de"
+  }
+}

@@ -1,0 +1,346 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-9-3-probability",
+    "unitCode": "J20903",
+    "grade": "중2",
+    "chapter": "9. 확률",
+    "section": "확률의 뜻과 성질"
+  },
+  "sourceRevision": "1493a2e5b41eb504d4ee7d6e16bb06350ff899273421234d74d17d8ffca7da56",
+  "editionRevision": "af611665b2cec68643a0fa8eac9b095a5d956528454ad562174b96611ae4cc0d",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-9-3-probability",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [
+    {
+      "id": "textbook-data-1",
+      "kind": "data",
+      "markdown": "서로 다른 주사위 두 개를 동시에 던진다.",
+      "problemNumbers": [
+        2,
+        3
+      ],
+      "source": {
+        "kind": "textbook-supplement"
+      }
+    }
+  ],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o0",
+            "action": 0,
+            "target": "#q1",
+            "until": "o0e"
+          }
+        ]
+      },
+      "prompt": "빨간 공 4개, 흰 공 6개가 들어 있는 주머니에서 한 개를 꺼낼 때, 빨간 공일 확률",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\frac{2}{5}",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "\\frac{2}{5}",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o1-s1",
+            "action": 0,
+            "ref": "a1",
+            "from": 8,
+            "to": 10
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "\\frac{4}{10}, ∴ \\frac{2}{5}",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o1",
+            "action": 0,
+            "ref": "a1"
+          }
+        }
+      ],
+      "id": "lecture:m2-9-3-probability:1",
+      "externalId": "lecture:m2-9-3-probability:1:af611665b2cec68643a0fa8e",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$\\frac25$"
+      },
+      "solution": {
+        "markdown": "똑같이 뽑힐 수 있는 공 10개 중 빨간 공이 4개이므로 $\\frac4{10}=\\frac25$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 똑같이 뽑힐 수 있는 공 10개 중 빨간 공이 4개이므로 $\\frac4{10}=\\frac25$다.",
+        "흰 공 확률은 $\\frac6{10}=\\frac35$다. 그 여사건의 확률은 $\\frac25$다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [
+        "textbook-data-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p0",
+            "action": 0,
+            "target": "#q2",
+            "until": "p0e"
+          }
+        ]
+      },
+      "prompt": "두 눈의 수가 같을 확률",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\frac{1}{6}",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p2",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "\\frac{1}{6}",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p2-s1",
+            "action": 0,
+            "ref": "a3",
+            "from": 8,
+            "to": 10
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "(1, 1), (2, 2), ⋯, (6, 6) → 6가지",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p1",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "latex": "\\frac{6}{36}, ∴ \\frac{1}{6}",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p2",
+            "action": 0,
+            "ref": "a3"
+          }
+        }
+      ],
+      "id": "lecture:m2-9-3-probability:2",
+      "externalId": "lecture:m2-9-3-probability:2:af611665b2cec68643a0fa8e",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$\\frac16$"
+      },
+      "solution": {
+        "markdown": "가능한 순서쌍 36개 가운데 두 눈이 같은 경우는 $(1,1)$부터 $(6,6)$까지 6개다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 가능한 순서쌍 36개 가운데 두 눈이 같은 경우는 $(1,1)$부터 $(6,6)$까지 6개다.",
+        "첫 눈이 무엇이든 둘째 눈의 여섯 결과 중 같은 눈은 한 가지다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [
+        "textbook-data-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "question-4-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 16,
+            "marker": "read17_1",
+            "action": 0,
+            "target": "#question-4-2",
+            "until": "read17_1e"
+          }
+        ]
+      },
+      "prompt": "두 눈의 수가 서로 다를 확률",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\frac{5}{6}",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q1",
+            "action": 0,
+            "ref": "a4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "\\frac{5}{6}",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q1-s1",
+            "action": 0,
+            "ref": "a4",
+            "from": 9,
+            "to": 11
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1−\\frac{1}{6}, ∴ \\frac{5}{6}",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q1",
+            "action": 0,
+            "ref": "a4"
+          }
+        }
+      ],
+      "id": "lecture:m2-9-3-probability:3",
+      "externalId": "lecture:m2-9-3-probability:3:af611665b2cec68643a0fa8e",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$\\frac56$"
+      },
+      "solution": {
+        "markdown": "두 눈이 같은 경우가 36가지 중 6가지이므로 서로 다를 확률은 $1-\\frac6{36}=\\frac56$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 두 눈이 같은 경우가 36가지 중 6가지이므로 서로 다를 확률은 $1-\\frac6{36}=\\frac56$이다.",
+        "첫 눈별로 둘째 눈이 달라지는 경우가 5개씩이다. $30/36=\\frac56$이다."
+      ]
+    }
+  ],
+  "textbookSupplements": [
+    {
+      "kind": "material",
+      "id": "textbook-data-1",
+      "materialKind": "data",
+      "problems": [
+        2,
+        3
+      ],
+      "markdown": "서로 다른 주사위 두 개를 동시에 던진다.",
+      "edits": [
+        {
+          "ordinal": 2,
+          "from": "서로 다른 주사위 두 개를 동시에 던질 때, ",
+          "to": ""
+        },
+        {
+          "ordinal": 3,
+          "from": "2번에서 ",
+          "to": ""
+        }
+      ],
+      "evidence": {
+        "kind": "narration",
+        "cues": [
+          {
+            "segment": 15,
+            "marker": "p0"
+          },
+          {
+            "segment": 16,
+            "marker": "read17_1"
+          }
+        ]
+      }
+    }
+  ]
+}

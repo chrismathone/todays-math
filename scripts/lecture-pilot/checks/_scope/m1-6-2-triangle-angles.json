@@ -1,0 +1,18 @@
+{
+  "figures": [
+    {
+      "problems": [
+        3
+      ],
+      "tag": "exterior",
+      "altText": "삼각형 ABC의 내각 70도, 외각 120도와 물음표가 표시된 그림.",
+      "actions": [
+        {
+          "segment": 13,
+          "marker": "o0-s1"
+        }
+      ],
+      "widthMm": 65
+    }
+  ]
+}

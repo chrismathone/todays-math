@@ -15,6 +15,7 @@ const columns: Record<string, [string, string?]> = {
   sourceMaterialId: ["source_material_id", "uuid"],
   questionGroupKey: ["question_group_key"],
   familyKey: ["family_key"],
+  externalId: ["external_id"],
   difficulty: ["difficulty", "difficulty"],
   source: ["source", "problem_source"],
   pool: ["pool", "problem_pool"],

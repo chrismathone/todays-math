@@ -1,0 +1,1897 @@
+{
+ "id": "m2-6-2-similar-triangles",
+ "title": "삼각형의 닮음 조건",
+ "grade": "중2",
+ "chapter": "6. 도형의 닮음",
+ "section": "삼각형의 닮음 조건",
+ "order": 2,
+ "unitLabel": "중2 · Ⅵ. 도형의 닮음",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "SSS 닮음",
+   "unit": "중2 · Ⅵ. 도형의 닮음",
+   "blocks": [
+    {
+     "kind": "sub",
+     "html": "두 삼각형은 다음의 각 경우에 닮은 도형이다."
+    },
+    {
+     "kind": "box",
+     "html": "① <span id=\"c1\">세 쌍의 대응변의 길이의 비가 같다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"c1f\">$\\overline{AB}:\\overline{DE}=\\overline{BC}:\\overline{EF}=\\overline{CA}:\\overline{FD}$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"c1n\">이것을 SSS 닮음이라 한다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "SAS 닮음",
+   "unit": "중2 · Ⅵ. 도형의 닮음",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "② <span id=\"c2\">두 쌍의 대응변의 길이의 비가 같고, 그 끼인각의<br>크기가 같다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"c2f\">$\\overline{AB}:\\overline{DE}=\\overline{BC}:\\overline{EF}$, $\\angle B=\\angle E$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"c2n\">끼인각이 아닌 다른 각의 크기가 같을 때는<br>닮은 도형이라고 단정할 수 없다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "AA 닮음",
+   "unit": "중2 · Ⅵ. 도형의 닮음",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "③ <span id=\"c3\">두 쌍의 대응각의 크기가 각각 같다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"c3f\">$\\angle B=\\angle E$, $\\angle C=\\angle F$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"c3n\">두 쌍의 대응각의 크기가 같으면 나머지 한 쌍의<br>대응각의 크기도 같다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "겹친 삼각형",
+   "unit": "중2 · Ⅵ. 도형의 닮음",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"o1\">두 삼각형이 겹쳐 있으면 한 삼각형을 떼어 내어<br>같은 방향으로 놓고 대응점을 찾는다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "① <span id=\"o2\">$\\overline{AD}:\\overline{AC}=\\overline{AE}:\\overline{AB}=1:2$</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"o3\">$\\angle A$는 공통</span>"
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"o4\">$\\triangle ADE\\backsim\\triangle ACB$ (SAS 닮음)</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "5",
+   "heading": "직각삼각형의 닮음",
+   "unit": "중2 · Ⅵ. 도형의 닮음",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"r1\">$\\angle A=90^\\circ$인 직각삼각형 $ABC$에서 $\\overline{AD}\\perp\\overline{BC}$이면<br>$\\triangle ABC\\backsim\\triangle DBA\\backsim\\triangle DAC$ (AA 닮음)</span>"
+    }
+   ]
+  },
+  {
+   "screen": 5,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅵ. 도형의 닮음",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\"><span id=\"q1-abc\">1. $\\triangle ABC$와 $\\triangle DEF$에서 $\\overline{AB}=6$, $\\overline{BC}=9$, $\\overline{CA}=12$,</span><br><span id=\"q1-def\">$\\overline{DE}=4$, $\\overline{EF}=6$, $\\overline{FD}=8$일 때,</span> <span id=\"q1-ask\">두 삼각형이<br>닮은 도형인지 알아보고 닮음 조건을 쓰시오.</span></span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\"><span id=\"q2-abc\">2. $\\triangle ABC$와 $\\triangle DEF$에서 $\\angle A=70^\\circ$, $\\angle B=50^\\circ$,</span><br><span id=\"q2-def\">$\\angle D=70^\\circ$, $\\angle F=60^\\circ$일 때,</span> <span id=\"q2-ask\">두 삼각형이<br>닮은 도형인지 알아보고 닮음 조건을 쓰시오.</span></span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q3\"><span id=\"q3-angle\">3. $\\angle A=90^\\circ$인 직각삼각형 $ABC$에서</span><br><span id=\"q3-foot\">점 $D$는 꼭짓점 $A$에서 변 $BC$에 내린 수선의 발이다.</span><br><span id=\"q3-ask\">$\\overline{AB}=6\\,\\text{cm}$, $\\overline{BC}=9\\,\\text{cm}$일 때, $\\overline{BD}$의 길이를 구하시오.</span></span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "닮은 도형의 뜻과 성질을 배웠으니, 오늘은 [[a0]]에스에스에스 닮음부터 삼각형의 닮음 조건을 알아볼게요. [[a1]]왼쪽은 삼각형 에이비씨예요. [[a2]]오른쪽은 삼각형 디, 이, 에프예요. [[a3]]대응변의 길이의 비를 차례로 구해 볼게요. [[a4]]변 에이비와 디이의 길이의 비는 5 대 10, 간단히 하면 1 대 2가 돼요. [[a5]]변 비씨와 이에프의 길이의 비는 7 대 14, 역시 1 대 2로 나타낼 수 있어요. [[a6]]변 씨에이와 에프디의 길이의 비도 6 대 12를 줄이면 1 대 2가 돼요. 세 쌍의 비가 모두 같죠.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        470
+       ],
+       [
+        1242,
+        470
+       ],
+       [
+        1130.6,
+        360.8
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "write",
+      "id": "s00",
+      "text": "B",
+      "x": 1025.1198013135743,
+      "y": 500.9188507385498,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "s01",
+      "text": "C",
+      "x": 1277.6133230785033,
+      "y": 499.09485644230597,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "s02",
+      "text": "A",
+      "x": 1123.6218209755634,
+      "y": 339.2862181633115,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "s0a",
+      "text": "5",
+      "x": 1071.0378734072792,
+      "y": 411.9540463603839,
+      "size": 34,
+      "gn": 1,
+      "align": "center",
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "s0b",
+      "text": "7",
+      "x": 1151.0,
+      "y": 510.52,
+      "size": 34,
+      "gn": 1,
+      "align": "center",
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "s0c",
+      "text": "6",
+      "x": 1207.4041014153236,
+      "y": 406.11072438033824,
+      "size": 34,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     }
+    ],
+    "a2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1350,
+        470
+       ],
+       [
+        1714,
+        470
+       ],
+       [
+        1491.1,
+        251.6
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "write",
+      "id": "l00",
+      "text": "E",
+      "x": 1315.1208887241496,
+      "y": 500.92136587338297,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "l01",
+      "text": "F",
+      "x": 1749.6140613358154,
+      "y": 499.092872713822,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "l02",
+      "text": "D",
+      "x": 1484.1052964110347,
+      "y": 230.08930895281165,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "l0a",
+      "text": "10",
+      "x": 1388.1111025672458,
+      "y": 353.5224522538388,
+      "size": 38,
+      "gn": 2,
+      "align": "center",
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "l0b",
+      "text": "14",
+      "x": 1532.0,
+      "y": 513.64,
+      "size": 38,
+      "gn": 2,
+      "align": "center",
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "l0c",
+      "text": "12",
+      "x": 1629.632653974228,
+      "y": 346.83932430926995,
+      "size": 38,
+      "gn": 2,
+      "align": "center",
+      "color": "yellow"
+     }
+    ],
+    "a3": [
+     {
+      "type": "underline",
+      "target": "#c1",
+      "style": "line"
+     }
+    ],
+    "a4": [
+     {
+      "type": "write",
+      "id": "k1",
+      "text": "\\o{AB}:\\o{DE}=5:10=1:2",
+      "x": 1040,
+      "y": 600,
+      "size": 46,
+      "gn": 16,
+      "color": "pink"
+     }
+    ],
+    "a5": [
+     {
+      "type": "write",
+      "id": "k2",
+      "text": "\\o{BC}:\\o{EF}=7:14=1:2",
+      "x": 1040,
+      "y": 680,
+      "size": 46,
+      "gn": 16,
+      "color": "blue"
+     }
+    ],
+    "a6": [
+     {
+      "type": "write",
+      "id": "k3",
+      "text": "\\o{CA}:\\o{FD}=6:12=1:2",
+      "x": 1040,
+      "y": 760,
+      "size": 46,
+      "gn": 16,
+      "color": "yellow"
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]이렇게 세 쌍의 대응변의 길이의 비가 같으면 두 삼각형은 닮은 도형이에요. [[b2]]이것을 에스에스에스 닮음이라고 합니다. 변을 뜻하는 영어 낱말의 첫 글자 에스가 세 번 들어간 거예요. 삼각형의 합동 조건과 달리, 길이가 같은 것이 아니라 [[b3]]길이의 비가 같다는 점을 기억하세요.",
+   "actions": {
+    "b1": [
+     {
+      "type": "underline",
+      "target": "#c1f",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "k4",
+      "text": "△ABC ∽ △DEF",
+      "x": 1040,
+      "y": 870,
+      "size": 52,
+      "gn": 11
+     }
+    ],
+    "b2": [
+     {
+      "type": "underline",
+      "target": "#c1n",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "k5",
+      "text": "(SSS 닮음)",
+      "x": 0,
+      "y": 870,
+      "size": 46,
+      "after": "k4",
+      "gn": 8,
+      "color": "pink",
+      "gap": 20
+     }
+    ],
+    "b3": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "k1",
+       "from": 13,
+       "to": 15
+      },
+      "pad": 4,
+      "color": "pink"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c0]]두 번째 조건이에요[[c0e]]. [[c1]]삼각형 에이비씨에서 변 에이비는 4, 변 비씨는 6, 각 비는 50도예요. [[c2]]삼각형 디, 이, 에프에서 변 디이는 6, 변 이에프는 9, 각 이는 50도예요. [[c3]]변 에이비와 디이의 비 4 대 6을 줄이면 2 대 3이 되고, [[c4]]변 비씨와 이에프의 비 6 대 9를 줄여도 2 대 3이 돼요.",
+   "actions": {
+    "c0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line",
+      "until": "c0e"
+     }
+    ],
+    "c1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        480
+       ],
+       [
+        1252,
+        480
+       ],
+       [
+        1142.3,
+        381.9
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        480
+       ],
+       [
+        1142.3,
+        381.9
+       ]
+      ],
+      "color": "pink",
+      "lw": 1.4
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        480
+       ],
+       [
+        1252,
+        480
+       ]
+      ],
+      "color": "blue",
+      "lw": 1.4
+     },
+     {
+      "type": "arc",
+      "cx": 1060,
+      "cy": 480,
+      "r": 28,
+      "a0": 0.0,
+      "a1": 50.00537242719412,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "s1g",
+      "text": "50°",
+      "x": 1116.2,
+      "y": 464.6,
+      "size": 30,
+      "gn": 3,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "s10",
+      "text": "B",
+      "x": 1024.2194180922831,
+      "y": 508.63648226448055,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "s11",
+      "text": "C",
+      "x": 1288.1376217944894,
+      "y": 507.5904166325469,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "s12",
+      "text": "A",
+      "x": 1137.0441751240126,
+      "y": 360.1052247931125,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "s1a",
+      "text": "4",
+      "x": 1078.4044496662636,
+      "y": 424.1078512490672,
+      "size": 34,
+      "gn": 1,
+      "align": "center",
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "s1b",
+      "text": "6",
+      "x": 1156.0,
+      "y": 520.52,
+      "size": 34,
+      "gn": 1,
+      "align": "center",
+      "color": "blue"
+     }
+    ],
+    "c2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1370,
+        480
+       ],
+       [
+        1658,
+        480
+       ],
+       [
+        1493.4,
+        332.9
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1370,
+        480
+       ],
+       [
+        1493.4,
+        332.9
+       ]
+      ],
+      "color": "pink",
+      "lw": 1.4
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1370,
+        480
+       ],
+       [
+        1658,
+        480
+       ]
+      ],
+      "color": "blue",
+      "lw": 1.4
+     },
+     {
+      "type": "arc",
+      "cx": 1370,
+      "cy": 480,
+      "r": 32,
+      "a0": 0.0,
+      "a1": 50.00721343664122,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "l1g",
+      "text": "50°",
+      "x": 1435.3,
+      "y": 461.12,
+      "size": 32,
+      "gn": 3,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "l10",
+      "text": "E",
+      "x": 1334.2185324206437,
+      "y": 508.6340055442958,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "l11",
+      "text": "F",
+      "x": 1694.1391772529105,
+      "y": 507.58563184689154,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "l12",
+      "text": "D",
+      "x": 1488.1298764318703,
+      "y": 311.1072244236936,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "l1a",
+      "text": "6",
+      "x": 1408.246896451934,
+      "y": 399.73554059937896,
+      "size": 36,
+      "gn": 1,
+      "align": "center",
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "l1b",
+      "text": "9",
+      "x": 1514.0,
+      "y": 522.08,
+      "size": 36,
+      "gn": 1,
+      "align": "center",
+      "color": "blue"
+     }
+    ],
+    "c3": [
+     {
+      "type": "write",
+      "id": "k6",
+      "text": "\\o{AB}:\\o{DE}=4:6=2:3",
+      "x": 1040,
+      "y": 600,
+      "size": 46,
+      "gn": 15,
+      "color": "pink"
+     }
+    ],
+    "c4": [
+     {
+      "type": "write",
+      "id": "k7",
+      "text": "\\o{BC}:\\o{EF}=6:9=2:3",
+      "x": 1040,
+      "y": 680,
+      "size": 46,
+      "gn": 15,
+      "color": "blue"
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[d1]]또 두 변 사이에 끼인각인 [[d1c]]각 비와 각 이의 [[d1u]]크기가 50도로 같아요[[d1ue]]. [[d2]]두 쌍의 대응변의 길이의 비가 같고 그 끼인각의 크기가 같으니까 두 삼각형은 닮은 도형이에요. 이것을 에스에이에스 닮음이라고 합니다. [[d3]]이때 크기가 같은 각은 반드시 두 변 사이에 끼인각이어야 해요.",
+   "actions": {
+    "d1": [
+     {
+      "type": "write",
+      "id": "k8",
+      "text": "∠B=∠E=50°",
+      "x": 1040,
+      "y": 760,
+      "size": 46,
+      "gn": 9,
+      "color": "yellow"
+     }
+    ],
+    "d1c": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "k8",
+       "from": 0,
+       "to": 1
+      },
+      "pad": 4,
+      "color": "yellow"
+     }
+    ],
+    "d1u": [
+     {
+      "type": "underline",
+      "target": "#c2f",
+      "style": "line",
+      "until": "d1ue"
+     }
+    ],
+    "d2": [
+     {
+      "type": "underline",
+      "target": "#c2",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "k9",
+      "text": "△ABC ∽ △DEF",
+      "x": 1040,
+      "y": 870,
+      "size": 52,
+      "gn": 11
+     },
+     {
+      "type": "write",
+      "id": "k10",
+      "text": "(SAS 닮음)",
+      "x": 0,
+      "y": 870,
+      "size": 46,
+      "after": "k9",
+      "gn": 8,
+      "color": "pink",
+      "gap": 20
+     }
+    ],
+    "d3": [
+     {
+      "type": "underline",
+      "target": "#c2n",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[e0]]세 번째 조건이에요[[e0e]]. [[e1]]삼각형 에이비씨에서 각 비는 60도, 각 씨는 45도이고, [[e2]]삼각형 디, 이, 에프에서도 [[e2a]]각 이는 60도, 각 에프는 45도예요. [[e3]]두 쌍의 대응각의 크기가 각각 같아요[[e3e]]. [[e4]]삼각형의 세 각의 크기의 합은 180도니까 나머지 각 에이와 각 디도 75도로 같아요. [[e5]]삼각형 에이비씨를 확대하거나 축소해서 변 비씨의 길이를 이에프와 같게 만들어요. 그 양 끝 각의 크기는 그대로이니까, 바뀐 삼각형과 삼각형 디, 이, 에프는 에이에스에이 합동이에요. 그래서 두 삼각형은 닮았어요.",
+   "actions": {
+    "e0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line",
+      "until": "e0e"
+     }
+    ],
+    "e1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        480
+       ],
+       [
+        1250,
+        480
+       ],
+       [
+        1129.5,
+        359.5
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "arc",
+      "cx": 1060,
+      "cy": 480,
+      "r": 28,
+      "a0": 0.0,
+      "a1": 60.02522157944901,
+      "color": "yellow"
+     },
+     {
+      "type": "arc",
+      "cx": 1250,
+      "cy": 480,
+      "r": 28,
+      "a0": 135.0,
+      "a1": 180.0,
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "s2g",
+      "text": "60°",
+      "x": 1113.7,
+      "y": 459.8,
+      "size": 30,
+      "gn": 3,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "s2h",
+      "text": "45°",
+      "x": 1189.0,
+      "y": 465.5,
+      "size": 30,
+      "gn": 3,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "s20",
+      "text": "B",
+      "x": 1025.5345651528266,
+      "y": 511.84418072864884,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "s21",
+      "text": "C",
+      "x": 1285.4258040322263,
+      "y": 509.5881783764357,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "s22",
+      "text": "A",
+      "x": 1121.6327340850103,
+      "y": 338.1633120487739,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "e2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1360,
+        480
+       ],
+       [
+        1660,
+        480
+       ],
+       [
+        1469.8,
+        289.8
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "arc",
+      "cx": 1360,
+      "cy": 480,
+      "r": 34,
+      "a0": 0.0,
+      "a1": 60.00271602076862,
+      "color": "yellow"
+     },
+     {
+      "type": "arc",
+      "cx": 1660,
+      "cy": 480,
+      "r": 34,
+      "a0": 135.00000000000003,
+      "a1": 180.00000000000003,
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "l2g",
+      "text": "60°",
+      "x": 1425.8,
+      "y": 453.52,
+      "size": 32,
+      "gn": 3,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "l2h",
+      "text": "45°",
+      "x": 1584.2,
+      "y": 460.12,
+      "size": 32,
+      "gn": 3,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "l20",
+      "text": "E",
+      "x": 1325.5315942646564,
+      "y": 511.8377812856573,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "l21",
+      "text": "F",
+      "x": 1695.4267460019341,
+      "y": 509.5857508967113,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "l22",
+      "text": "D",
+      "x": 1461.9420501630125,
+      "y": 268.46134181604464,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "e2a": [
+     {
+      "type": "write",
+      "id": "k11",
+      "text": "∠B=∠E=60°, ∠C=∠F=45°",
+      "x": 1040,
+      "y": 600,
+      "size": 46,
+      "gn": 20
+     }
+    ],
+    "e3": [
+     {
+      "type": "underline",
+      "target": "#c3",
+      "style": "line",
+      "until": "e3e"
+     },
+     {
+      "type": "underline",
+      "target": "#c3f",
+      "style": "line",
+      "until": "e3e"
+     }
+    ],
+    "e4": [
+     {
+      "type": "arc",
+      "cx": 1129.5,
+      "cy": 359.5,
+      "r": 26,
+      "a0": 240.025221579449,
+      "a1": 315.0,
+      "color": "pink"
+     },
+     {
+      "type": "arc",
+      "cx": 1469.8,
+      "cy": 289.8,
+      "r": 32,
+      "a0": 240.00271602076862,
+      "a1": 315.0,
+      "color": "pink"
+     },
+     {
+      "type": "underline",
+      "target": "#c3n",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "k12",
+      "text": "∠A=∠D=180°−(60°+45°)=75°",
+      "x": 1040,
+      "y": 690,
+      "size": 46,
+      "gn": 24,
+      "color": "pink"
+     }
+    ],
+    "e5": [
+     {
+      "type": "write",
+      "id": "k13",
+      "text": "△ABC ∽ △DEF",
+      "x": 1040,
+      "y": 800,
+      "size": 52,
+      "gn": 11
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[f1]]그래서 두 쌍의 대응각의 크기만 각각 같으면 두 삼각형은 닮은 도형이에요. 이것을 [[f2]]에이에이 닮음이라고 합니다. 세 조건 가운데 가장 자주 쓰이는 조건이에요.",
+   "actions": {
+    "f1": [
+     {
+      "type": "write",
+      "id": "k14",
+      "text": "(AA 닮음)",
+      "x": 0,
+      "y": 800,
+      "size": 46,
+      "after": "k13",
+      "gn": 7,
+      "color": "pink",
+      "gap": 20
+     }
+    ],
+    "f2": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "k14",
+       "from": 1,
+       "to": 5
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[g0]]이제 삼각형이 겹쳐 있는 경우를 볼게요. [[g1]]삼각형 에이비씨에서 변 에이비 위에 점 디, 변 에이씨 위에 점 이가 있어요. 에이비 쪽에서 에이디와 디비의 길이는 차례로 [[g2]]4, [[g2-s2]]8로 주어졌어요. 에이씨 쪽에서 점 에이와 점 이 사이의 거리는 [[g2-s3]]6, 점 이와 점 씨 사이의 거리는 2[[g2-s4]]로 주어졌고, 밑변 비씨의 길이는 [[g2-s5]]10으로 나와 있어요. [[g3]]삼각형 에이, 디, 이를 [[g3u]]떼어 내어 좌우를 뒤집어 놓아 볼게요[[g3ue]]. [[g3b]]공통인 각 에이를 끼고 있는 [[g3b-s1]]짧은 변 [[g3b-s5]]에이디와 [[g3b-s3]]에이씨를 한 쌍, [[g3b-s2]]긴 변 [[g3b-s6]]에이이와 [[g3b-s4]]에이비를 한 쌍으로 놓습니다.",
+   "actions": {
+    "g0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "g1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1330.0,
+        301.9
+       ],
+       [
+        1060,
+        540
+       ],
+       [
+        1360,
+        540
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1240.0,
+        381.3
+       ],
+       [
+        1352.5,
+        480.5
+       ]
+      ]
+     },
+     {
+      "type": "pt",
+      "x": 1240.0,
+      "y": 381.3
+     },
+     {
+      "type": "pt",
+      "x": 1352.5,
+      "y": 480.5
+     },
+     {
+      "type": "write",
+      "id": "oA",
+      "text": "A",
+      "x": 1330.0,
+      "y": 283.73999999999995,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "oB",
+      "text": "B",
+      "x": 1032,
+      "y": 585.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "oC",
+      "text": "C",
+      "x": 1386,
+      "y": 585.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "oD",
+      "text": "D",
+      "x": 1208.0,
+      "y": 389.14,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "oE",
+      "text": "E",
+      "x": 1382.5,
+      "y": 490.34,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "g2": [
+     {
+      "type": "write",
+      "id": "g4",
+      "text": "4",
+      "x": 1267.0,
+      "y": 333.28000000000003,
+      "size": 38,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "g2-s2": [
+     {
+      "type": "write",
+      "id": "g8",
+      "text": "8",
+      "x": 1128.0,
+      "y": 452.33,
+      "size": 38,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "g2-s3": [
+     {
+      "type": "write",
+      "id": "g6",
+      "text": "6",
+      "x": 1365.25,
+      "y": 398.88,
+      "size": 38,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "g2-s4": [
+     {
+      "type": "write",
+      "id": "g2",
+      "text": "2",
+      "x": 1380.25,
+      "y": 523.93,
+      "size": 38,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "g2-s5": [
+     {
+      "type": "write",
+      "id": "g10",
+      "text": "10",
+      "x": 1210.0,
+      "y": 591.68,
+      "size": 38,
+      "gn": 2,
+      "align": "center"
+     }
+    ],
+    "g3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1665.0,
+        420.9
+       ],
+       [
+        1530,
+        540
+       ],
+       [
+        1680,
+        540
+       ]
+      ],
+      "closed": true,
+      "sides": true,
+      "color": "white"
+     }
+    ],
+    "g3u": [
+     {
+      "type": "underline",
+      "target": "#o1",
+      "style": "line",
+      "until": "g3ue"
+     }
+    ],
+    "g3b": [
+     {
+      "type": "arc",
+      "cx": 1665.0,
+      "cy": 420.9,
+      "r": 26,
+      "a0": 221.41945424834628,
+      "a1": 277.17829821157693,
+      "color": "yellow"
+     },
+     {
+      "type": "arc",
+      "cx": 1330.0,
+      "cy": 301.9,
+      "r": 32,
+      "a0": 221.4075190478549,
+      "a1": 277.1812815680878,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "pA",
+      "text": "A",
+      "x": 1665.0,
+      "y": 403.29999999999995,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "pE",
+      "text": "E",
+      "x": 1506,
+      "y": 584.4,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "pD",
+      "text": "D",
+      "x": 1704,
+      "y": 584.4,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "g3b-s1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1665.0,
+        420.9
+       ],
+       [
+        1680,
+        540
+       ]
+      ],
+      "color": "pink",
+      "lw": 1.4
+     }
+    ],
+    "g3b-s5": [
+     {
+      "type": "write",
+      "id": "h4",
+      "text": "4",
+      "x": 1690.5,
+      "y": 482.69,
+      "size": 34,
+      "gn": 1,
+      "align": "center",
+      "color": "pink"
+     }
+    ],
+    "g3b-s3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1330.0,
+        301.9
+       ],
+       [
+        1360,
+        540
+       ]
+      ],
+      "color": "pink",
+      "lw": 1.2
+     }
+    ],
+    "g3b-s2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1665.0,
+        420.9
+       ],
+       [
+        1530,
+        540
+       ]
+      ],
+      "color": "blue",
+      "lw": 1.4
+     }
+    ],
+    "g3b-s6": [
+     {
+      "type": "write",
+      "id": "h6",
+      "text": "6",
+      "x": 1575.5,
+      "y": 484.69,
+      "size": 34,
+      "gn": 1,
+      "align": "center",
+      "color": "blue"
+     }
+    ],
+    "g3b-s4": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1330.0,
+        301.9
+       ],
+       [
+        1060,
+        540
+       ]
+      ],
+      "color": "blue",
+      "lw": 1.2
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "변 [[h1]]에이씨는 6 더하기 2, 8이니까 에이디 대 에이씨는 4 대 8, 간단히 하면 1 대 2가 돼요. 변 에이비는 4 더하기 8, 12가 되니까 점 에이에서 점 이까지의 [[h2]]거리와 변 에이비의 길이의 비는 6 대 12, 이것도 1 대 2로 나타낼 수 있어요. [[h3]]각 에이는 두 삼각형에 공통이고요. 그래서 [[h4]]삼각형 에이, 디, 이와 삼각형 에이씨비는 에스에이에스 닮음이에요. 대응점의 순서에 맞춰 에이씨비라고 쓴 것에 주의하세요. 닮음비가 1 대 2니까 [[h5]]점 디와 점 이를 잇는 선분의 길이는 변 씨비의 절반, 곧 [[h5-s2]]5가 돼요.",
+   "actions": {
+    "h1": [
+     {
+      "type": "write",
+      "id": "m1",
+      "text": "\\o{AD}:\\o{AC}=4:8=1:2",
+      "x": 1040,
+      "y": 665,
+      "size": 46,
+      "gn": 15,
+      "color": "pink"
+     },
+     {
+      "type": "underline",
+      "target": "#o2",
+      "style": "line"
+     }
+    ],
+    "h2": [
+     {
+      "type": "write",
+      "id": "m2",
+      "text": "\\o{AE}:\\o{AB}=6:12=1:2",
+      "x": 1040,
+      "y": 745,
+      "size": 46,
+      "gn": 16,
+      "color": "blue"
+     }
+    ],
+    "h3": [
+     {
+      "type": "underline",
+      "target": "#o3",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "m3",
+      "text": "∠A 공통",
+      "x": 1480,
+      "y": 705,
+      "size": 46,
+      "gn": 5,
+      "color": "yellow"
+     }
+    ],
+    "h4": [
+     {
+      "type": "underline",
+      "target": "#o4",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "m4",
+      "text": "△ADE ∽ △ACB (SAS 닮음)",
+      "x": 1040,
+      "y": 845,
+      "size": 50,
+      "gn": 20
+     }
+    ],
+    "h5": [
+     {
+      "type": "write",
+      "id": "m5",
+      "text": "\\o{DE}:\\o{CB}=1:2 → \\o{DE}=5",
+      "x": 1040,
+      "y": 930,
+      "size": 50,
+      "gn": 19
+     }
+    ],
+    "h5-s2": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "m5",
+       "from": 18,
+       "to": 18
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[i0]]이번에는 직각삼각형에서 닮음을 찾아볼게요. [[i1]]각 에이가 90도인 직각삼각형 에이비씨에서 [[i2]]꼭짓점 에이에서 변 비씨에 수선 에이디를 그어요. 삼[[i3]]각형 에이비씨와 [[i3u]]삼각형 디비에이를 보면[[i3ue]][[i4]], 각 비는 공통이고 각 비에이씨와 각 비디에이가 모두 90[[i5]]도예요. 두 쌍의 대응각의 크기가 같으니까 에이에이 닮음이에요.",
+   "actions": {
+    "i0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-4",
+      "style": "line"
+     }
+    ],
+    "i1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1280,
+        296.4
+       ],
+       [
+        1080,
+        520
+       ],
+       [
+        1530,
+        520
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "rightangle",
+      "x": 1280,
+      "y": 296.4,
+      "a1": 228.18881957319454,
+      "a2": 318.19055063232463,
+      "s": 24
+     },
+     {
+      "type": "write",
+      "id": "rA",
+      "text": "A",
+      "x": 1280,
+      "y": 278.23999999999995,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "rB",
+      "text": "B",
+      "x": 1052,
+      "y": 563.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "rC",
+      "text": "C",
+      "x": 1558,
+      "y": 563.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "i2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1280,
+        296.4
+       ],
+       [
+        1280,
+        520
+       ]
+      ]
+     },
+     {
+      "type": "rightangle",
+      "x": 1280,
+      "y": 520,
+      "a1": 0,
+      "a2": 90,
+      "s": 18
+     },
+     {
+      "type": "write",
+      "id": "rD",
+      "text": "D",
+      "x": 1280,
+      "y": 577.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "i3": [
+     {
+      "type": "hatch",
+      "pts": [
+       [
+        1280,
+        296.4
+       ],
+       [
+        1080,
+        520
+       ],
+       [
+        1280,
+        520
+       ]
+      ],
+      "color": "yellow"
+     }
+    ],
+    "i3u": [
+     {
+      "type": "underline",
+      "target": "#r1",
+      "style": "line",
+      "until": "i3ue"
+     }
+    ],
+    "i4": [
+     {
+      "type": "arc",
+      "cx": 1080,
+      "cy": 520,
+      "r": 34,
+      "a0": 0.0,
+      "a1": 48.18881957319455,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "n1",
+      "text": "∠B 공통, ∠BAC=∠BDA=90°",
+      "x": 1040,
+      "y": 635,
+      "size": 44,
+      "gn": 20
+     }
+    ],
+    "i5": [
+     {
+      "type": "write",
+      "id": "n2",
+      "text": "△ABC ∽ △DBA (AA 닮음)",
+      "x": 1040,
+      "y": 700,
+      "size": 46,
+      "gn": 19,
+      "color": "yellow"
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "[[j1]]같은 방법으로 각 씨가 [[j1-s1]]공통이니까 삼각형 에이비씨와 디에이씨도 에이에이 닮음이에요. 이렇게 닮음을 찾으면 대응변의 길이의 비로 비례식을 세워 변의 길이를 구할 수 [[j2]]있어요. 예를 들어 변 에이비 대 디비는 변 비씨 대 비에이예요.",
+   "actions": {
+    "j1": [
+     {
+      "type": "hatch",
+      "pts": [
+       [
+        1280,
+        296.4
+       ],
+       [
+        1280,
+        520
+       ],
+       [
+        1530,
+        520
+       ]
+      ],
+      "color": "blue"
+     }
+    ],
+    "j1-s1": [
+     {
+      "type": "write",
+      "id": "n5",
+      "text": "△ABC ∽ △DAC (AA 닮음)",
+      "x": 1040,
+      "y": 780,
+      "size": 46,
+      "gn": 19,
+      "color": "blue"
+     }
+    ],
+    "j2": [
+     {
+      "type": "write",
+      "id": "n3",
+      "text": "\\o{AB}:\\o{DB}=\\o{BC}:\\o{BA}",
+      "x": 1040,
+      "y": 880,
+      "size": 46,
+      "gn": 15
+     }
+    ]
+   }
+  },
+  {
+   "say": "확인 문제입니다. 첫 번째, [[q0]]삼각형 에이비씨에서 에이비, 비씨, 씨에이의 길이는 차례로 6, 9, 12로 주어졌어요[[q0ae]]. 삼각형 디, 이, 에프에서 [[q0b]]점 디와 점 이 사이의 거리는 4, 변 이에프의 길이는 6, 변 에프디의 길이는 8로 주어졌어요[[q0be]]. [[q0c]]두 삼각형이 닮았는지 알아보고 닮음 조건을 써 볼게요[[q0e]]. 대응변의 길이의 비를 구하면 [[q1]]6 대 4, 9 대 6, 12 대 8로, 모두 [[q2]]3 대 2가 돼요. 세 쌍의 대응변의 길이의 비가 같으니까 [[q2-s1]]에스에스에스 닮음입니다.",
+   "actions": {
+    "q0": [
+     {
+      "type": "underline",
+      "target": "#q1-abc",
+      "style": "line",
+      "until": "q0ae"
+     }
+    ],
+    "q0b": [
+     {
+      "type": "underline",
+      "target": "#q1-def",
+      "style": "line",
+      "until": "q0be"
+     }
+    ],
+    "q0c": [
+     {
+      "type": "underline",
+      "target": "#q1-ask",
+      "style": "line",
+      "until": "q0e"
+     }
+    ],
+    "q1": [
+     {
+      "type": "write",
+      "id": "t1",
+      "text": "1. 6:4=9:6=12:8=3:2",
+      "x": 1000,
+      "y": 290,
+      "size": 48,
+      "gn": 19
+     }
+    ],
+    "q2": [
+     {
+      "type": "write",
+      "id": "t2",
+      "text": "∴ △ABC ∽ △DEF (SSS 닮음)",
+      "x": 1076,
+      "y": 380,
+      "size": 48,
+      "gn": 22
+     }
+    ],
+    "q2-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "t2",
+       "from": 15,
+       "to": 20
+      },
+      "pad": 6
+     }
+    ]
+   },
+   "screen": 5
+  },
+  {
+   "say": "두 번째, [[q3]]삼각형 에이비씨에서 각 에이는 70도, 각 비는 50도예요[[q3ae]]. 삼각형 디, 이, 에프에서 [[q3b]]각 디는 70도, 각 에프는 60도예요[[q3be]]. [[q3c]]두 삼각형이 닮았는지 알아보고 닮음 조건을 써 볼게요[[q3e]]. 삼각형 디, 이, [[q4]]에프에서 각 이는 180도에서 70도와 60도를 뺀 50도[[q5]]예요. 각 에이와 각 디, 각 비와 각 이가 각각 같으니까 [[q5-s1]]에이에이 닮음이에요.",
+   "actions": {
+    "q3": [
+     {
+      "type": "underline",
+      "target": "#q2-abc",
+      "style": "line",
+      "until": "q3ae"
+     }
+    ],
+    "q3b": [
+     {
+      "type": "underline",
+      "target": "#q2-def",
+      "style": "line",
+      "until": "q3be"
+     }
+    ],
+    "q3c": [
+     {
+      "type": "underline",
+      "target": "#q2-ask",
+      "style": "line",
+      "until": "q3e"
+     }
+    ],
+    "q4": [
+     {
+      "type": "write",
+      "id": "t3",
+      "text": "2. ∠E=180°−(70°+60°)=50°",
+      "x": 1000,
+      "y": 510,
+      "size": 48,
+      "gn": 24
+     }
+    ],
+    "q5": [
+     {
+      "type": "write",
+      "id": "t4",
+      "text": "∴ △ABC ∽ △DEF (AA 닮음)",
+      "x": 1076,
+      "y": 600,
+      "size": 48,
+      "gn": 21
+     }
+    ],
+    "q5-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "t4",
+       "from": 15,
+       "to": 19
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[q6]]직각삼각형 에이비씨에서 각 에이는 직각이에요[[q6ae]]. [[q6b]]점 디는 꼭짓점 에이에서 변 비씨에 내린 수선의 발이에요[[q6be]]. [[q6c]]에이비가 6센티미터, 비씨가 9센티미터일 때 비디의 길이를 구해 볼게요[[q6e]]. 삼각형 [[q6-s1]]에이비씨와 디비에이가 에이에이 닮음이니까 에이비 대 디비는 비씨 대 비에이, 6 대 비디는 9 대 6과 같아요[[q7]]. 9 [[q8]]곱하기 비디는 36이니까 비디는 [[q8-s2]]4센티미터입니다. 오늘은 삼각형의 닮음 조건 세 가지와 직각삼각형의 닮음을 배웠어요.",
+   "actions": {
+    "q6": [
+     {
+      "type": "underline",
+      "target": "#q3-angle",
+      "style": "line",
+      "until": "q6ae"
+     }
+    ],
+    "q6b": [
+     {
+      "type": "underline",
+      "target": "#q3-foot",
+      "style": "line",
+      "until": "q6be"
+     }
+    ],
+    "q6c": [
+     {
+      "type": "underline",
+      "target": "#q3-ask",
+      "style": "line",
+      "until": "q6e"
+     }
+    ],
+    "q6-s1": [
+     {
+      "type": "write",
+      "id": "t5",
+      "text": "3. △ABC ∽ △DBA 이므로 6 : \\o{BD} = 9 : 6",
+      "x": 1000,
+      "y": 730,
+      "size": 48,
+      "gn": 34
+     }
+    ],
+    "q7": [
+     {
+      "type": "write",
+      "id": "t6",
+      "text": "9×\\o{BD}=36",
+      "x": 1076,
+      "y": 820,
+      "size": 48,
+      "gn": 8
+     }
+    ],
+    "q8": [
+     {
+      "type": "write",
+      "id": "t7",
+      "text": "∴ \\o{BD}=4(cm)",
+      "x": 1076,
+      "y": 910,
+      "size": 48,
+      "gn": 11
+     }
+    ],
+    "q8-s2": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "t7",
+       "from": 6,
+       "to": 10
+      },
+      "pad": 6
+     }
+    ]
+   }
+  }
+ ]
+}

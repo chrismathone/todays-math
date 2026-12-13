@@ -1,0 +1,408 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-4-8-linear-eq",
+    "unitCode": "J20408",
+    "grade": "중2",
+    "chapter": "4. 함수",
+    "section": "일차함수와 일차방정식"
+  },
+  "sourceRevision": "36c4382ab436270ffcc83df97dcf4cc2768b926dc579c336aa5da11deb626fca",
+  "editionRevision": "f410164d88ea42a76dfa614a0d71ca4c8127660c5209910dd597b4dc8ae6387e",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-4-8-linear-eq",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 0,
+            "anchors": [
+              "question-3-0-1",
+              "question-3-0-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 10,
+            "marker": "read11_1",
+            "action": 0,
+            "target": "#question-3-0-1",
+            "until": "read11_1e"
+          },
+          {
+            "screen": 3,
+            "segment": 10,
+            "marker": "read11_2",
+            "action": 0,
+            "target": "#question-3-0-2",
+            "until": "read11_2e"
+          }
+        ]
+      },
+      "prompt": "일차방정식 $3x+2y-6=0$의 그래프의 기울기, $x$절편, $y$절편",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 기울기 −\\frac{3}{2}",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k3",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "−\\frac{3}{2}",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "answer11_slope",
+            "action": 0,
+            "ref": "r2",
+            "from": 6,
+            "to": 9
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ y절편 3",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "answer11_4",
+            "action": 0,
+            "ref": "r2y"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "3",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "answer11_4",
+            "action": 1,
+            "ref": "r2y",
+            "from": 6,
+            "to": 6
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ x절편 2",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "answer11_3",
+            "action": 0,
+            "ref": "r2x"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "2",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "answer11_3",
+            "action": 1,
+            "ref": "r2x",
+            "from": 6,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2y=−3x+6",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k1",
+            "action": 0,
+            "ref": "r0"
+          }
+        },
+        {
+          "latex": "→ y=−\\frac{3}{2}x+3",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k2",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "∴ 기울기 −\\frac{3}{2}",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k3",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "∴ y절편 3",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "answer11_4",
+            "action": 0,
+            "ref": "r2y"
+          }
+        },
+        {
+          "latex": "∴ x절편 2",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "answer11_3",
+            "action": 0,
+            "ref": "r2x"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-8-linear-eq:1",
+      "externalId": "lecture:m2-4-8-linear-eq:1:f410164d88ea42a76dfa614a",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "기울기 $-\\frac32$, $x$절편 2, $y$절편 3"
+      },
+      "solution": {
+        "markdown": "$y$에 대해 풀면 $y=-\\frac32x+3$이다. 기울기는 $-\\frac32$이고 $y=0$일 때 $x=2$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $y$에 대해 풀면 $y=-\\frac32x+3$이다. 기울기는 $-\\frac32$이고 $y=0$일 때 $x=2$다.",
+        "원래 식에서 한 변수씩 0으로 두면 $(2,0)$, $(0,3)$을 얻는다. 두 점으로 구한 기울기도 $-\\frac32$이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 1,
+            "anchors": [
+              "question-3-1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 11,
+            "marker": "read12_1",
+            "action": 0,
+            "target": "#question-3-1",
+            "until": "read12_1e"
+          }
+        ]
+      },
+      "prompt": "점 $(2, -1)$을 지나고 $y$축에 평행한 직선의 방정식",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=2",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "l2",
+            "action": 0,
+            "ref": "r4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=2",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "l2-s1",
+            "action": 0,
+            "ref": "r4",
+            "from": 2,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "y축과 평행 → x=p",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "l1",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "∴ x=2",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "l2",
+            "action": 0,
+            "ref": "r4"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-8-linear-eq:2",
+      "externalId": "lecture:m2-4-8-linear-eq:2:f410164d88ea42a76dfa614a",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=2$"
+      },
+      "solution": {
+        "markdown": "$y$축과 평행한 직선 위의 모든 점은 $x$좌표가 같다. 주어진 점에서 그 값은 2이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $y$축과 평행한 직선 위의 모든 점은 $x$좌표가 같다. 주어진 점에서 그 값은 2이다.",
+        "$(2,-1)$과 같은 가로 위치 2를 쓰는 점 $(2,0)$을 이어 보면 세로 직선이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 2,
+            "anchors": [
+              "question-3-2-1",
+              "question-3-2-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 12,
+            "marker": "read13_1",
+            "action": 0,
+            "target": "#question-3-2-1",
+            "until": "read13_1e"
+          },
+          {
+            "screen": 3,
+            "segment": 12,
+            "marker": "read13_2",
+            "action": 0,
+            "target": "#question-3-2-2",
+            "until": "read13_2e"
+          }
+        ]
+      },
+      "prompt": "일차방정식 $ax-y+5=0$의 그래프가 점 $(2, 1)$을 지날 때, 상수 $a$의 값",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ a=−2",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "m3",
+            "action": 0,
+            "ref": "r6"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "a=−2",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "answer13_3",
+            "action": 0,
+            "ref": "r6",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2a−1+5=0, 2a=−4",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "m2",
+            "action": 0,
+            "ref": "r5"
+          }
+        },
+        {
+          "latex": "∴ a=−2",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "m3",
+            "action": 0,
+            "ref": "r6"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-8-linear-eq:3",
+      "externalId": "lecture:m2-4-8-linear-eq:3:f410164d88ea42a76dfa614a",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$a=-2$"
+      },
+      "solution": {
+        "markdown": "점 $(2,1)$을 대입하면 $2a-1+5=0$에서 $2a=-4$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 점 $(2,1)$을 대입하면 $2a-1+5=0$에서 $2a=-4$이다.",
+        "$a=-2$이면 $y=-2x+5$라 $x=2$에서 $y=1$이다."
+      ]
+    }
+  ]
+}

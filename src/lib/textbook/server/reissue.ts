@@ -12,6 +12,7 @@
 import { randomUUID } from "node:crypto";
 
 import { problemIneligibleReason } from "@/lib/problemEligibility";
+import { NON_LECTURE_PROBLEM_SQL } from "@/lib/problem/lectureCheck";
 
 import { type TextbookActor, requireReadableEdition } from "../access";
 import { TextbookError, conflict, invalid } from "./errors";
@@ -39,6 +40,7 @@ interface ItemRow {
   problemId: string | null;
   problemCode: string | null;
   pool: string | null;
+  lectureCheck: boolean;
   reviewStatus: string | null;
   directUseAllowed: boolean | null;
   answer: string | null;
@@ -59,6 +61,7 @@ async function loadItems(
             s."source_ref" ->> 'problemId' AS "sourceProblemId", p."id" AS "problemId",
             s."source_ref" ->> 'problemCode' AS "problemCode", p."pool"::text AS "pool",
             p."review_status"::text AS "reviewStatus", p."direct_use_allowed" AS "directUseAllowed", p."answer",
+            NOT ${NON_LECTURE_PROBLEM_SQL} AS "lectureCheck",
             p."unit_id" AS "unitId", u."order_index" AS "unitOrder", i."display_number" AS "displayNumber"
        FROM "textbook_item" i
        JOIN "textbook_problem_snapshot" s ON s."id" = i."snapshot_id"
@@ -113,6 +116,10 @@ export async function reissueTest(
           }
           if (!item.problemId || !item.unitId) {
             blocked.push(`${label}(원본 문항이 지워졌습니다.)`);
+            continue;
+          }
+          if (item.lectureCheck) {
+            blocked.push(`${label}(강의 확인 문제는 교재에서만 풉니다.)`);
             continue;
           }
           const reason = problemIneligibleReason({

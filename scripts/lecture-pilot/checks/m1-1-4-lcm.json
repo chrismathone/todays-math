@@ -1,0 +1,547 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-1-4-lcm",
+    "unitCode": "J10104",
+    "grade": "중1",
+    "chapter": "1. 소인수분해",
+    "section": "공배수와 최소공배수"
+  },
+  "sourceRevision": "ee2c4e869bc266faf03834880e5f9b14dfe407fd3cc6541d6adfcaa5cc73408b",
+  "editionRevision": "8956f7a37f99503e7fa54c3f0ae823650ca1f0f4a470c9a7294f75b054d88bf5",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-1-4-lcm",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 12,
+            "marker": "read_q1",
+            "action": 0,
+            "target": "#q1",
+            "until": "read_q1_end"
+          },
+          {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n1-s1",
+            "action": 0,
+            "target": "#q1",
+            "until": null
+          }
+        ]
+      },
+      "prompt": "15와 20의 최소공배수를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 60",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n4answer",
+            "action": 0,
+            "ref": "r1_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 60",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n4answer",
+            "action": 1,
+            "ref": "r1_answer",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "15",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n1",
+            "action": 0,
+            "ref": "bn0a"
+          }
+        },
+        {
+          "latex": "20",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n1",
+            "action": 1,
+            "ref": "bn0b"
+          }
+        },
+        {
+          "latex": "5",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n2",
+            "action": 1,
+            "ref": "bd0"
+          }
+        },
+        {
+          "latex": "3",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n3",
+            "action": 0,
+            "ref": "bn1a"
+          }
+        },
+        {
+          "latex": "4",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n3",
+            "action": 1,
+            "ref": "bn1b"
+          }
+        },
+        {
+          "latex": "1. 5×3×4",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n4",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": ", ∴ 60",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n4answer",
+            "action": 0,
+            "ref": "r1_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-1-4-lcm:1",
+      "externalId": "lecture:m1-1-4-lcm:1:8956f7a37f99503e7fa54c3f",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "60"
+      },
+      "solution": {
+        "markdown": "15와 20을 공통인 5로 나누면 3과 4가 남는다. $5\\times3\\times4=60$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 15와 20을 공통인 5로 나누면 3과 4가 남는다. $5\\times3\\times4=60$이다.",
+        "20의 배수 20, 40, 60 중 15의 배수인 가장 작은 수는 60이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 13,
+            "marker": "read_q2",
+            "action": 0,
+            "target": "#q2",
+            "until": "read_q2_end"
+          }
+        ]
+      },
+      "prompt": "15와 20의 공배수 중 가장 작은 세 자리 수는?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 120",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "o3",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 120",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "o3",
+            "action": 1,
+            "ref": "r3",
+            "from": 3,
+            "to": 7
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "120",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "o3-s1",
+            "action": 0,
+            "ref": "r2",
+            "from": 4,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "60, 120, 180, 240",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "o2",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "2. ∴ 120",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "o3",
+            "action": 0,
+            "ref": "r3"
+          }
+        }
+      ],
+      "id": "lecture:m1-1-4-lcm:2",
+      "externalId": "lecture:m1-1-4-lcm:2:8956f7a37f99503e7fa54c3f",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "120"
+      },
+      "solution": {
+        "markdown": "공배수는 60의 배수다. 60은 두 자리이고 다음 120이 세 자리다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 공배수는 60의 배수다. 60은 두 자리이고 다음 120이 세 자리다.",
+        "120은 15의 8배, 20의 6배다. 그보다 작은 세 자리 수인 100–119에는 20의 배수 100만 있고 100은 15의 배수가 아니다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "p1",
+            "action": 0,
+            "target": "#q3",
+            "until": "p1e"
+          }
+        ]
+      },
+      "prompt": "$2^2\\times3$, $2\\times7$의 최소공배수를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "ring",
+          "latex": "2^2",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "p2",
+            "action": 0,
+            "ref": "P3",
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "3",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "p3",
+            "action": 0,
+            "ref": "P3",
+            "from": 5,
+            "to": 5
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "7",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "p3",
+            "action": 1,
+            "ref": "P4",
+            "from": 4,
+            "to": 4
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 84",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "p4-s1",
+            "action": 0,
+            "ref": "r4_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 84",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "p4-s1",
+            "action": 1,
+            "ref": "r4_answer",
+            "from": 0,
+            "to": 3
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2^2 × 3",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "p1-s1",
+            "action": 1,
+            "ref": "P3"
+          }
+        },
+        {
+          "latex": "2 × 7",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "p1-s1",
+            "action": 2,
+            "ref": "P4"
+          }
+        },
+        {
+          "latex": "3. 2^2×3×7=84",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "p4",
+            "action": 0,
+            "ref": "r4"
+          }
+        },
+        {
+          "latex": "∴ 84",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "p4-s1",
+            "action": 0,
+            "ref": "r4_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-1-4-lcm:3",
+      "externalId": "lecture:m1-1-4-lcm:3:8956f7a37f99503e7fa54c3f",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "84"
+      },
+      "solution": {
+        "markdown": "소인수 2, 3, 7에서 더 큰 지수를 고르면 $2^2\\times3\\times7=84$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 소인수 2, 3, 7에서 더 큰 지수를 고르면 $2^2\\times3\\times7=84$다.",
+        "12와 14의 공약수는 2와 1이다. 84는 12의 7배, 14의 6배이며, 14의 배수에서 12로 처음 나누어지는 수다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 15,
+            "marker": "read_q4",
+            "action": 0,
+            "target": "#q4",
+            "until": "read_q4_end"
+          }
+        ]
+      },
+      "prompt": "7과 9의 최소공배수를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 63",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "s2answer",
+            "action": 0,
+            "ref": "r6_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 63",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "s2answer",
+            "action": 1,
+            "ref": "r6_answer",
+            "from": 0,
+            "to": 3
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "7, 9 : 서로소",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "s1",
+            "action": 0,
+            "ref": "r5"
+          }
+        },
+        {
+          "latex": "4. 7×9=63",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "s2",
+            "action": 0,
+            "ref": "r6"
+          }
+        },
+        {
+          "latex": "∴ 63",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "s2answer",
+            "action": 0,
+            "ref": "r6_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-1-4-lcm:4",
+      "externalId": "lecture:m1-1-4-lcm:4:8956f7a37f99503e7fa54c3f",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "63"
+      },
+      "solution": {
+        "markdown": "7과 9는 서로소이므로 최소공배수는 7×9=63이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 7과 9는 서로소이므로 최소공배수는 7×9=63이다.",
+        "9, 18, 27, 36, 45, 54, 63을 7의 배수인지 조사하면 처음 일치하는 값은 63이다."
+      ]
+    }
+  ]
+}

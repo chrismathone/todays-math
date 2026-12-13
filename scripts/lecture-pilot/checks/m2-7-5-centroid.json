@@ -1,0 +1,453 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-7-5-centroid",
+    "unitCode": "J20705",
+    "grade": "중2",
+    "chapter": "7. 닮음의 활용",
+    "section": "삼각형의 무게중심"
+  },
+  "sourceRevision": "d7f1cefcf9b7c1668d1bd9aeb85f8475beab8f2dcf7ab78f4190168d4845f6ff",
+  "editionRevision": "4f060573facf4d312d48e3a4adad2f9ff99e54ec2f7052cdbb085ce322f1868b",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-7-5-centroid",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 12,
+            "marker": "q0-s1",
+            "action": 0,
+            "target": "#q1",
+            "until": "q0-s1e"
+          }
+        ]
+      },
+      "prompt": "$\\triangle ABC$에서 $\\overline{AD}$는 중선이다. $\\triangle ABC$의 넓이가 $32$일 때, $\\triangle ABD$의 넓이는?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ △ABD=16",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "q0c",
+            "action": 0,
+            "ref": "a0b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "16",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "q0c",
+            "action": 1,
+            "ref": "a0b",
+            "from": 7,
+            "to": 8
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. △ABD=\\frac{1}{2}×32",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "q0b",
+            "action": 0,
+            "ref": "a0"
+          }
+        },
+        {
+          "latex": "∴ △ABD=16",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "q0c",
+            "action": 0,
+            "ref": "a0b"
+          }
+        }
+      ],
+      "id": "lecture:m2-7-5-centroid:1",
+      "externalId": "lecture:m2-7-5-centroid:1:4f060573facf4d312d48e3a4",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "16"
+      },
+      "solution": {
+        "markdown": "중선이므로 BD와 DC가 같다. 같은 높이의 ABD와 ADC의 넓이가 반씩이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 중선이므로 BD와 DC가 같다. 같은 높이의 ABD와 ADC의 넓이가 반씩이다.",
+        "BC를 밑변으로 둔 전체 넓이는 $BC\\times h/2$. BD만 밑변으로 쓰면 길이가 절반이므로 넓이도 16이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "q1",
+            "action": 0,
+            "target": "#q2",
+            "until": "q1e"
+          }
+        ]
+      },
+      "prompt": "점 $G$는 $\\triangle ABC$의 무게중심이고 $\\overline{AD}$는 중선이다. $\\overline{AD}=12$일 때, $\\overline{AG}$와 $\\overline{GD}$의 길이는?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{AG}=8,  \\overline{GD}=4",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "q1c",
+            "action": 0,
+            "ref": "a1c"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "8",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "q1c",
+            "action": 1,
+            "ref": "a1c",
+            "from": 6,
+            "to": 6
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "4",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "q1c",
+            "action": 2,
+            "ref": "a1c",
+            "from": 14,
+            "to": 14
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. \\overline{AG}=12×\\frac{2}{3}",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "q1a",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "latex": ",  \\overline{GD}=12×\\frac{1}{3}",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "q1b",
+            "action": 0,
+            "ref": "a1b"
+          }
+        },
+        {
+          "latex": "∴ \\overline{AG}=8,  \\overline{GD}=4",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "q1c",
+            "action": 0,
+            "ref": "a1c"
+          }
+        }
+      ],
+      "id": "lecture:m2-7-5-centroid:2",
+      "externalId": "lecture:m2-7-5-centroid:2:4f060573facf4d312d48e3a4",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$\\overline{AG}=8$, $\\overline{GD}=4$"
+      },
+      "solution": {
+        "markdown": "무게중심은 중선을 꼭짓점 쪽부터 2:1로 나눈다. 길이 12를 세 몫으로 나누면 한 몫은 4다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 무게중심은 중선을 꼭짓점 쪽부터 2:1로 나눈다. 길이 12를 세 몫으로 나누면 한 몫은 4다.",
+        "8과 4는 합이 12이고, 꼭짓점 쪽 8이 중점 쪽 4의 두 배다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 0,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 14,
+            "marker": "q2",
+            "action": 0,
+            "target": "#q3",
+            "until": "q2e"
+          }
+        ]
+      },
+      "prompt": "점 $G$는 $\\triangle ABC$의 무게중심이고 $\\overline{AD}$는 중선이다. $\\overline{GD}=3$일 때, $\\overline{AD}$의 길이는?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{AD}=9",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "q3b",
+            "action": 0,
+            "ref": "a2b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "9",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "q3b",
+            "action": 1,
+            "ref": "a2b",
+            "from": 6,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. \\overline{AD}=3×3",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "q3",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "latex": "∴ \\overline{AD}=9",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "q3b",
+            "action": 0,
+            "ref": "a2b"
+          }
+        }
+      ],
+      "id": "lecture:m2-7-5-centroid:3",
+      "externalId": "lecture:m2-7-5-centroid:3:4f060573facf4d312d48e3a4",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "9"
+      },
+      "solution": {
+        "markdown": "GD는 AD의 3분의 1이다. $3\\times3=9$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. GD는 AD의 3분의 1이다. $3\\times3=9$이다.",
+        "$AG:GD=2:1$이므로 AG가 6이고 AD는 $6+3=9$이다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 1,
+            "anchors": [
+              "q4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 15,
+            "marker": "q4",
+            "action": 0,
+            "target": "#q4",
+            "until": "q4e"
+          }
+        ]
+      },
+      "prompt": "$\\triangle ABC$의 넓이가 $66$이고 점 $G$가 무게중심일 때, $\\triangle GBC$와 $\\triangle GBD$의 넓이는? (단, $D$는 $\\overline{BC}$의 중점)",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ △GBC=22,  △GBD=11",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "q6",
+            "action": 0,
+            "ref": "a3c"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "22",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "q6-s1",
+            "action": 0,
+            "ref": "a3c",
+            "from": 7,
+            "to": 8
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "11",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "q6-s2",
+            "action": 0,
+            "ref": "a3c",
+            "from": 17,
+            "to": 18
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "4. △GBC=66×\\frac{1}{3}",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "q5",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": ",  △GBD=66×\\frac{1}{6}",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "q5b",
+            "action": 0,
+            "ref": "a3b"
+          }
+        },
+        {
+          "latex": "∴ △GBC=22,  △GBD=11",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "q6",
+            "action": 0,
+            "ref": "a3c"
+          }
+        }
+      ],
+      "id": "lecture:m2-7-5-centroid:4",
+      "externalId": "lecture:m2-7-5-centroid:4:4f060573facf4d312d48e3a4",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "삼각형 GBC의 넓이 22, 삼각형 GBD의 넓이 11"
+      },
+      "solution": {
+        "markdown": "무게중심과 세 꼭짓점을 이으면 넓이가 같은 세 삼각형이므로 GBC는 $66/3=22$다. BD는 BC의 절반이라 GBD는 11이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 무게중심과 세 꼭짓점을 이으면 넓이가 같은 세 삼각형이므로 GBC는 $66/3=22$다. BD는 BC의 절반이라 GBD는 11이다.",
+        "G에서 BC까지의 높이는 A에서 BC까지의 높이의 3분의 1이다. 같은 밑변에서 $66/3=22$이며 밑변이 반이면 11이다."
+      ]
+    }
+  ]
+}

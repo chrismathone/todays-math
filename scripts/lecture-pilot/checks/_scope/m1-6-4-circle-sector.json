@@ -1,0 +1,28 @@
+{
+  "figures": [
+    {
+      "problems": [
+        4
+      ],
+      "tag": "chords",
+      "altText": "중심 O와 두 중심각, 길이가 7센티미터인 현 AB와 현 CD.",
+      "actions": [
+        {
+          "segment": 18,
+          "marker": "q1"
+        },
+        {
+          "segment": 18,
+          "marker": "q2"
+        },
+        {
+          "segment": 18,
+          "marker": "q3",
+          "from": 0,
+          "to": 0
+        }
+      ],
+      "widthMm": 66
+    }
+  ]
+}

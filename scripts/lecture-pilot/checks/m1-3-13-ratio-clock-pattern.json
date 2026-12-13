@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-3-13-ratio-clock-pattern",
+    "unitCode": "J10313",
+    "grade": "중1",
+    "chapter": "3. 방정식",
+    "section": "일차방정식의 활용(비율, 시계, 규칙)"
+  },
+  "sourceRevision": "77b7691d18b4dc573e5928cf080e79f46c316cc1cb6f31e081cd16ef6062bf45",
+  "editionRevision": "ddf017128994a25a41eaa9245ab8ca8d161cf4370ddd3f1fe56a9e630308bd3d",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-3-13-ratio-clock-pattern",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1",
+              "question1_1",
+              "question1_2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 11,
+            "marker": "read_question1_1",
+            "action": 0,
+            "target": "#question1_1",
+            "until": "read_question1_1_end"
+          },
+          {
+            "screen": 4,
+            "segment": 11,
+            "marker": "read_question1_2",
+            "action": 0,
+            "target": "#question1_2",
+            "until": "read_question1_2_end"
+          }
+        ]
+      },
+      "prompt": "달력에서 세로로 이웃한 세 날짜의 합이 48일 때, 세 날짜를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 9, 16, 23",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "l4",
+            "action": 1,
+            "ref": "D5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "9, 16, 23",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "l4",
+            "action": 2,
+            "ref": "D5",
+            "from": 2,
+            "to": 10
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. ① 가운데 날짜 : x일",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "l1",
+            "action": 0,
+            "ref": "D1"
+          }
+        },
+        {
+          "latex": "② (x−7)+x+(x+7)=48",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "l2",
+            "action": 0,
+            "ref": "D2"
+          }
+        },
+        {
+          "latex": "③ 3x=48, x=16",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "l3",
+            "action": 0,
+            "ref": "D3"
+          }
+        },
+        {
+          "latex": "④ 9+16+23=48 (○)",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "l4",
+            "action": 0,
+            "ref": "D4"
+          }
+        },
+        {
+          "latex": "∴ 9, 16, 23",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "l4",
+            "action": 1,
+            "ref": "D5"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-13-ratio-clock-pattern:1",
+      "externalId": "lecture:m1-3-13-ratio-clock-pattern:1:ddf017128994a25a41eaa924",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "9일, 16일, 23일"
+      },
+      "solution": {
+        "markdown": "가운데를 $x$일이라 하면 양옆 날짜는 $x-7$, $x+7$이다. 더하면 $3x=48$이므로 $x=16$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 가운데를 $x$일이라 하면 양옆 날짜는 $x-7$, $x+7$이다. 더하면 $3x=48$이므로 $x=16$이다.",
+        "9→16→23은 차가 각각 7이고 합이 48이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2",
+              "question2_1",
+              "question2_2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "read_question2_1",
+            "action": 0,
+            "target": "#question2_1",
+            "until": "read_question2_1_end"
+          },
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "read_question2_2",
+            "action": 0,
+            "target": "#question2_2",
+            "until": "read_question2_2_end"
+          }
+        ]
+      },
+      "prompt": "어느 반 학생의 $\\frac{3}{5}$은 남학생이고, 여학생은 12명이다. 이 반 전체 학생 수를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 30명",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m4",
+            "action": 1,
+            "ref": "E5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "30명",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m4",
+            "action": 2,
+            "ref": "E5",
+            "from": 2,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. ① 전체 학생 수 : x명",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m1",
+            "action": 0,
+            "ref": "E1"
+          }
+        },
+        {
+          "latex": "② x−\\frac{3}{5}x=12",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2",
+            "action": 0,
+            "ref": "E2"
+          }
+        },
+        {
+          "latex": "③ \\frac{2}{5}x=12, x=30",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m3",
+            "action": 0,
+            "ref": "E3"
+          }
+        },
+        {
+          "latex": "④ 30−18=12 (○)",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m4",
+            "action": 0,
+            "ref": "E4"
+          }
+        },
+        {
+          "latex": "∴ 30명",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m4",
+            "action": 1,
+            "ref": "E5"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-13-ratio-clock-pattern:2",
+      "externalId": "lecture:m1-3-13-ratio-clock-pattern:2:ddf017128994a25a41eaa924",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "30명"
+      },
+      "solution": {
+        "markdown": "전체를 $x$명이라 하면 여학생은 $x-\\frac35x=\\frac25x$명이다. $\\frac25x=12$를 풀면 $x=30$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 전체를 $x$명이라 하면 여학생은 $x-\\frac35x=\\frac25x$명이다. $\\frac25x=12$를 풀면 $x=30$이다.",
+        "2몫이 12명이므로 한 몫은 6명이다. 전체 5몫은 30명이다."
+      ]
+    }
+  ]
+}

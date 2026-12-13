@@ -76,6 +76,7 @@ export function textbookSlotCandidateWhere(
 export interface TextbookSlotRow {
   id: string;
   unitId: string;
+  familyKey?: string | null;
   source?: ProblemSource;
   originProblemId?: string | null;
   externalId?: string | null;
@@ -100,7 +101,12 @@ export interface TextbookSlotOrigin {
 export function retryCandidateIneligibleCode(
   row: Pick<
     TextbookSlotRow,
-    "pool" | "reviewStatus" | "directUseAllowed" | "answer"
+    | "pool"
+    | "reviewStatus"
+    | "directUseAllowed"
+    | "answer"
+    | "familyKey"
+    | "externalId"
   >,
 ): ProblemIneligibleCode | null {
   return problemIneligibleCode(retryEligibilityInput(row));
@@ -109,10 +115,17 @@ export function retryCandidateIneligibleCode(
 function retryEligibilityInput(
   row: Pick<
     TextbookSlotRow,
-    "pool" | "reviewStatus" | "directUseAllowed" | "answer"
+    | "pool"
+    | "reviewStatus"
+    | "directUseAllowed"
+    | "answer"
+    | "familyKey"
+    | "externalId"
   >,
 ) {
   return {
+    familyKey: row.familyKey,
+    externalId: row.externalId,
     pool: row.pool ?? DEFAULT_PROBLEM_POOL,
     reviewStatus: row.reviewStatus ?? "approved",
     directUseAllowed: row.directUseAllowed,

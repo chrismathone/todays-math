@@ -1,0 +1,344 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-5-6-parallelogram-condition",
+    "unitCode": "J20506",
+    "grade": "중2",
+    "chapter": "5. 도형의 성질",
+    "section": "평행사변형이 되는 조건"
+  },
+  "sourceRevision": "7f757c79182b6fba353cc9707fd0015cd7833b478fdc5b60eeda3bab6ded56d4",
+  "editionRevision": "679a7c481fc803eae9e90f0d64e66bd40d2297ed6b3731eadd27381c2c39d4e0",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-5-6-parallelogram-condition",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          },
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "question-4-1"
+            ]
+          },
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "question-4-2"
+            ]
+          },
+          {
+            "screen": 4,
+            "block": 3,
+            "anchors": [
+              "question-4-3"
+            ]
+          },
+          {
+            "screen": 4,
+            "block": 4,
+            "anchors": [
+              "question-4-4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 8,
+            "marker": "k0",
+            "action": 0,
+            "target": "#q1",
+            "until": "k0e"
+          },
+          {
+            "screen": 4,
+            "segment": 8,
+            "marker": "read9_1",
+            "action": 0,
+            "target": "#question-4-1",
+            "until": "read9_1e"
+          },
+          {
+            "screen": 4,
+            "segment": 8,
+            "marker": "read9_2",
+            "action": 0,
+            "target": "#question-4-2",
+            "until": "read9_2e"
+          },
+          {
+            "screen": 4,
+            "segment": 8,
+            "marker": "read9_3",
+            "action": 0,
+            "target": "#question-4-3",
+            "until": "read9_3e"
+          },
+          {
+            "screen": 4,
+            "segment": 8,
+            "marker": "read9_4",
+            "action": 0,
+            "target": "#question-4-4",
+            "until": "read9_4e"
+          }
+        ]
+      },
+      "prompt": "다음 중 $\\square ABCD$가 평행사변형인 것을 모두 고르시오. (단, 점 $O$는 두 대각선의 교점이다.)",
+      "choices": [
+        {
+          "label": "①",
+          "markdown": "$\\overline{AB}=\\overline{DC}=5\\,\\text{cm}$, $\\overline{AD}=\\overline{BC}=7\\,\\text{cm}$"
+        },
+        {
+          "label": "②",
+          "markdown": "$\\angle A=100^\\circ$, $\\angle B=80^\\circ$, $\\angle C=100^\\circ$"
+        },
+        {
+          "label": "③",
+          "markdown": "$\\overline{AD}\\parallel\\overline{BC}$, $\\overline{AB}=\\overline{DC}=4\\,\\text{cm}$"
+        },
+        {
+          "label": "④",
+          "markdown": "$\\overline{OA}=\\overline{OC}=3\\,\\text{cm}$, $\\overline{OB}=\\overline{OD}=5\\,\\text{cm}$"
+        }
+      ],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ ①, ②, ④",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "k5",
+            "action": 0,
+            "ref": "x5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "①, ②, ④",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "k5-s1",
+            "action": 0,
+            "ref": "x5",
+            "from": 2,
+            "to": 8
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "① 두 쌍의 대변의 길이 → ○",
+          "source": {
+            "screen": 4,
+            "segment": 8,
+            "marker": "k1",
+            "action": 0,
+            "ref": "x1"
+          }
+        },
+        {
+          "latex": "② ∠D=360°−280°=80° → ○",
+          "source": {
+            "screen": 4,
+            "segment": 8,
+            "marker": "k2",
+            "action": 0,
+            "ref": "x2"
+          }
+        },
+        {
+          "latex": "③ 평행한 쌍 ≠ 길이가 같은 쌍 →",
+          "source": {
+            "screen": 4,
+            "segment": 8,
+            "marker": "k3",
+            "action": 0,
+            "ref": "x3"
+          }
+        },
+        {
+          "latex": "×",
+          "source": {
+            "screen": 4,
+            "segment": 8,
+            "marker": "k3",
+            "action": 1,
+            "ref": "x3x"
+          }
+        },
+        {
+          "latex": "④ 대각선이 서로를 이등분 → ○",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "k4",
+            "action": 0,
+            "ref": "x4"
+          }
+        },
+        {
+          "latex": "∴ ①, ②, ④",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "k5",
+            "action": 0,
+            "ref": "x5"
+          }
+        }
+      ],
+      "id": "lecture:m2-5-6-parallelogram-condition:1",
+      "externalId": "lecture:m2-5-6-parallelogram-condition:1:679a7c481fc803eae9e90f0d",
+      "questionType": "객관식",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "①, ②, ④"
+      },
+      "solution": {
+        "markdown": "① 두 쌍의 대변 길이가 같다. ② 나머지 각 D가 80도이므로 두 쌍의 대각이 같다. ④는 대각선이 서로를 이등분한다. ③의 평행한 대변은 길이가 같은 대변과 다른 쌍이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. ① 두 쌍의 대변 길이가 같다. ② 나머지 각 D가 80도이므로 두 쌍의 대각이 같다. ④는 대각선이 서로를 이등분한다. ③의 평행한 대변은 길이가 같은 대변과 다른 쌍이다.",
+        "①은 대각선을 그어 두 삼각형을 SSS로 겹치면 대변이 평행하다. ②는 이웃한 각이 보각이다. ④는 교점 양쪽 삼각형이 SAS로 겹쳐 대변이 평행하다. ③은 밑변 길이가 다른 등변사다리꼴도 가능하다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 5,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 10,
+            "marker": "m0",
+            "action": 0,
+            "target": "#q2",
+            "until": "m0e"
+          }
+        ]
+      },
+      "prompt": "$\\square ABCD$에서 $\\overline{AB}=x+7$, $\\overline{DC}=3x-1$, $\\overline{AD}=2y+1$, $\\overline{BC}=y+4$일 때, $\\square ABCD$가 평행사변형이 되도록 하는 $x$, $y$의 값을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=4, y=3",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "m3",
+            "action": 0,
+            "ref": "x8"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=4, y=3",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "m3",
+            "action": 1,
+            "ref": "x8",
+            "from": 2,
+            "to": 9
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "x+7=3x−1 → x=4",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "m1",
+            "action": 0,
+            "ref": "x6"
+          }
+        },
+        {
+          "latex": "2y+1=y+4 → y=3",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "m2",
+            "action": 0,
+            "ref": "x7"
+          }
+        },
+        {
+          "latex": "∴ x=4, y=3",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "m3",
+            "action": 0,
+            "ref": "x8"
+          }
+        }
+      ],
+      "id": "lecture:m2-5-6-parallelogram-condition:2",
+      "externalId": "lecture:m2-5-6-parallelogram-condition:2:679a7c481fc803eae9e90f0d",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=4$, $y=3$"
+      },
+      "solution": {
+        "markdown": "대변의 길이를 각각 맞추어 $x+7=3x-1$, $2y+1=y+4$를 푼다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 대변의 길이를 각각 맞추어 $x+7=3x-1$, $2y+1=y+4$를 푼다.",
+        "4와 3을 대입하면 AB, DC가 11센티미터, AD, BC가 7센티미터로 두 쌍이 일치한다."
+      ]
+    }
+  ]
+}

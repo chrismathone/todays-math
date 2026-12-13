@@ -1,0 +1,419 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-4-5-inverse",
+    "unitCode": "J10405",
+    "grade": "중1",
+    "chapter": "4. 그래프와 비례",
+    "section": "반비례 관계 y=a/x의 그래프"
+  },
+  "sourceRevision": "acc8d00e468499c13f4f8183a3952c37215551534d9d7690b073b59834b1fd84",
+  "editionRevision": "f8d519c52f663a73ecf2ab8dfb90b5eda84e2e385beca396720b5c51d39964b2",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-4-5-inverse",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 11,
+            "marker": "m0",
+            "action": 0,
+            "target": "#q1",
+            "until": "m0e"
+          }
+        ]
+      },
+      "prompt": "$y$가 $x$에 반비례하고 $x=3$일 때 $y=-4$이다. 관계식과 $x=6$일 때 $y$의 값을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ y=−\\frac{12}{x}",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "answer_r1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "y=−\\frac{12}{x}",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "answer_r1",
+            "action": 1,
+            "ref": "r1",
+            "from": 2,
+            "to": 8
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ −2",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "answer_r2",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "−2",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "answer_r2",
+            "action": 1,
+            "ref": "r2",
+            "from": 2,
+            "to": 3
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "a=3×(−4)=−12",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "m1",
+            "action": 0,
+            "ref": "r1calc"
+          }
+        },
+        {
+          "latex": "∴ y=−\\frac{12}{x}",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "answer_r1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "y=−\\frac{12}{6}",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "m2",
+            "action": 0,
+            "ref": "r2calc"
+          }
+        },
+        {
+          "latex": "∴ −2",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "answer_r2",
+            "action": 0,
+            "ref": "r2"
+          }
+        }
+      ],
+      "id": "lecture:m1-4-5-inverse:1",
+      "externalId": "lecture:m1-4-5-inverse:1:f8d519c52f663a73ecf2ab8d",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$y=-\\frac{12}x$, $y=-2$"
+      },
+      "solution": {
+        "markdown": "반비례에서 $xy$는 일정하고 $3(-4)=-12$이다. $x=6$일 때 $y=-12/6=-2$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 반비례에서 $xy$는 일정하고 $3(-4)=-12$이다. $x=6$일 때 $y=-12/6=-2$다.",
+        "$x$가 3에서 6으로 2배가 되므로 $y$는 -4의 절반인 -2다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2",
+              "q2a",
+              "q2b",
+              "q2c",
+              "q2d"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 12,
+            "marker": "n1",
+            "action": 0,
+            "target": "#q2",
+            "until": "n1e"
+          },
+          {
+            "screen": 5,
+            "segment": 12,
+            "marker": "read_q2a",
+            "action": 0,
+            "target": "#q2a",
+            "until": "read_q2a_end"
+          },
+          {
+            "screen": 5,
+            "segment": 12,
+            "marker": "read_q2b",
+            "action": 0,
+            "target": "#q2b",
+            "until": "read_q2b_end"
+          },
+          {
+            "screen": 5,
+            "segment": 12,
+            "marker": "read_q2c",
+            "action": 0,
+            "target": "#q2c",
+            "until": "read_q2c_end"
+          },
+          {
+            "screen": 5,
+            "segment": 12,
+            "marker": "read_q2d",
+            "action": 0,
+            "target": "#q2d",
+            "until": "read_q2d_end"
+          }
+        ]
+      },
+      "prompt": "$y$가 $x$에 반비례하는 것을 모두 고르시오.",
+      "choices": [
+        {
+          "label": "ㄱ.",
+          "markdown": "$y=3x$"
+        },
+        {
+          "label": "ㄴ.",
+          "markdown": "$y=\\frac{8}{x}$"
+        },
+        {
+          "label": "ㄷ.",
+          "markdown": "$xy=-5$"
+        },
+        {
+          "label": "ㄹ.",
+          "markdown": "$y=x+2$"
+        }
+      ],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ ㄴ, ㄷ",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "n3",
+            "action": 0,
+            "ref": "r4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "ㄴ, ㄷ",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "n3",
+            "action": 1,
+            "ref": "r4",
+            "from": 2,
+            "to": 99
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "ㄷ. xy=−5 → y=−\\frac{5}{x}",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "n2",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "∴ ㄴ, ㄷ",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "n3",
+            "action": 0,
+            "ref": "r4"
+          }
+        }
+      ],
+      "id": "lecture:m1-4-5-inverse:2",
+      "externalId": "lecture:m1-4-5-inverse:2:f8d519c52f663a73ecf2ab8d",
+      "questionType": "객관식",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "ㄴ, ㄷ"
+      },
+      "solution": {
+        "markdown": "ㄴ은 $y=\\frac8x$이고 ㄷ은 $y=-\\frac5x$로 바꿀 수 있다. 나머지는 이 꼴이 아니다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. ㄴ은 $y=\\frac8x$이고 ㄷ은 $y=-\\frac5x$로 바꿀 수 있다. 나머지는 이 꼴이 아니다.",
+        "$x=1,2$로 바꾸어 $xy$를 확인하면 ㄴ은 두 경우 모두 8, ㄷ은 -5다. ㄱ과 ㄹ의 $xy$ 값은 바뀐다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o1",
+            "action": 0,
+            "target": "#q3",
+            "until": "o1e"
+          }
+        ]
+      },
+      "prompt": "$y=\\frac{a}{x}$의 그래프가 두 점 $(-2, -5)$, $(5, b)$를 지날 때 $a$, $b$의 값을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ a=10, b=2",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o3",
+            "action": 0,
+            "ref": "r7"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "a=10, b=2",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o3",
+            "action": 1,
+            "ref": "r7",
+            "from": 2,
+            "to": 10
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "a=(−2)×(−5)=10",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o1-s1",
+            "action": 0,
+            "ref": "r5"
+          }
+        },
+        {
+          "latex": "b=\\frac{10}{5}=2",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o2b",
+            "action": 0,
+            "ref": "r6"
+          }
+        },
+        {
+          "latex": "∴ a=10, b=2",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o3",
+            "action": 0,
+            "ref": "r7"
+          }
+        }
+      ],
+      "id": "lecture:m1-4-5-inverse:3",
+      "externalId": "lecture:m1-4-5-inverse:3:f8d519c52f663a73ecf2ab8d",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$a=10$, $b=2$"
+      },
+      "solution": {
+        "markdown": "반비례의 곱이 일정하므로 $a=(-2)(-5)=10$이다. 둘째 점에서 $5b=10$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 반비례의 곱이 일정하므로 $a=(-2)(-5)=10$이다. 둘째 점에서 $5b=10$이다.",
+        "$y=\\frac{10}x$에 -2와 5를 넣으면 각각 -5와 2로 두 점의 세로 좌표를 얻는다."
+      ]
+    }
+  ]
+}

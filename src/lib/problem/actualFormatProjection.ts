@@ -18,6 +18,7 @@ import {
   actualFormatDigestSql,
   questionFormatReadSql,
 } from "./questionCountSql";
+import { NON_LECTURE_ROW_SQL } from "./lectureCheck";
 import type { QuestionDb } from "./questionQueries";
 
 export type FormatDb = QuestionDb &
@@ -46,6 +47,7 @@ export async function persistMissingFormats(
       await client.$executeRaw(Prisma.sql`WITH unlocked AS (
         SELECT p.id FROM public.problem p
         WHERE p.id = ANY(${missing.slice(i, i + 500).map((fact) => fact.id)}::uuid[])
+          AND ${Prisma.raw(NON_LECTURE_ROW_SQL)}
         ORDER BY p.id FOR UPDATE SKIP LOCKED
       ) UPDATE public.problem p SET
         actual_format=f.format, actual_format_version=${ACTUAL_FORMAT_VERSION}, actual_format_digest=f.digest

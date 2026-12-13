@@ -9,6 +9,7 @@
  *
  * MSW 목 핸들러 쪽 대응물: src/mocks/handlers/class.ts의 findClass().
  */
+import { Prisma } from "@prisma/client";
 import type {
   Class as ClassRow,
   EnglishExam as EnglishExamRow,
@@ -18,7 +19,11 @@ import type {
 } from "@prisma/client";
 
 import { db } from "@/lib/db";
-import { forbiddenError, notFoundError } from "@/lib/apiResponse";
+import { forbiddenError, jsonError, notFoundError } from "@/lib/apiResponse";
+import {
+  isLectureCheck,
+  NON_LECTURE_ROW_SQL,
+} from "@/lib/problem/lectureCheck";
 import { type ScopeViewer, withinOwnerScope } from "@/lib/ownerScope";
 import { isProblemAccessible } from "@/lib/problemPool";
 import {
@@ -157,6 +162,17 @@ export async function requireOwnedStudentInClass(
   return owned;
 }
 
+// 공용 풀 경계가 가린 비공개 원본은 수정 거절 사유만 확인한다. 문항이나 답을 읽어 오지 않는다.
+async function hiddenLectureCheck(problemId: string) {
+  const rows = await db.$queryRaw<{ locked: boolean }[]>(
+    Prisma.sql`/* lecture-check-edit */
+      SELECT true AS locked FROM public.problem p
+       WHERE p.id = ${problemId}::uuid AND p.pool = 'private'
+         AND NOT ${Prisma.raw(NON_LECTURE_ROW_SQL)}`,
+  );
+  return rows.length > 0;
+}
+
 /**
  * 문제가 존재하고 공용 풀에 있는지 확인한다 (D-31 → D-101).
  * 은행 단건 조회·수정·삭제·검수·변형 원본에 쓴다.
@@ -169,9 +185,23 @@ export async function requireOwnedStudentInClass(
 export async function requireAccessibleProblem(
   problemId: string,
   userId: string,
+  action: "read" | "edit" = "read",
 ): Promise<OwnershipResult<ProblemRow>> {
   void userId; // 소유자를 안 보지만 호출부 서명을 흔들지 않으려고 받아만 둔다.
   const problem = await db.problem.findUnique({ where: { id: problemId } });
+  // 원천과 대조하는 강의 행은 공용으로 풀렸더라도 일반 수정·삭제·검수에서 바꾸지 않는다.
+  if (
+    action === "edit" &&
+    (problem ? isLectureCheck(problem) : await hiddenLectureCheck(problemId))
+  )
+    return {
+      ok: false,
+      response: jsonError(
+        "FORBIDDEN",
+        "강의 확인 문제는 여기서 고칠 수 없습니다.",
+        403,
+      ),
+    };
   if (!problem) return { ok: false, response: notFoundError("문제") };
   if (!isProblemAccessible(problem)) {
     return { ok: false, response: forbiddenError() };

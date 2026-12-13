@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-2-5-divide",
+    "unitCode": "J10205",
+    "grade": "중1",
+    "chapter": "2. 정수와 유리수",
+    "section": "유리수의 나눗셈"
+  },
+  "sourceRevision": "47704a62ff9bd2f4e1e950b5c0f3836c534f0b29022c12f2002251d1ae713a27",
+  "editionRevision": "ffdd7dfc27db1129ee2f2f8f6cd61ec7ee2f565a6ac814144966020f0ef5676e",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-2-5-divide",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 16,
+            "marker": "p0",
+            "action": 0,
+            "target": "#q1",
+            "until": "p0e"
+          }
+        ]
+      },
+      "prompt": "$\\left(+\\frac{2}{5}\\right)\\div\\left(-\\frac{4}{15}\\right)$을 계산하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ −\\frac{3}{2}",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "p5",
+            "action": 0,
+            "ref": "p6"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. (+\\frac{2}{5})÷(−\\frac{4}{15}) = (+\\frac{2}{5})×(−\\frac{15}{4})",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "p1",
+            "action": 0,
+            "ref": "p1"
+          }
+        },
+        {
+          "latex": "= −(\\frac{2}{5}×\\frac{15}{4})",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "p2",
+            "action": 0,
+            "ref": "p2"
+          }
+        },
+        {
+          "latex": "1",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "p3",
+            "action": 0,
+            "ref": "p2a"
+          }
+        },
+        {
+          "latex": "2",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "p3",
+            "action": 1,
+            "ref": "p4a"
+          }
+        },
+        {
+          "latex": "1",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "p4",
+            "action": 1,
+            "ref": "p5a"
+          }
+        },
+        {
+          "latex": "3",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "p4",
+            "action": 3,
+            "ref": "p15"
+          }
+        },
+        {
+          "latex": "∴ −\\frac{3}{2}",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "p5",
+            "action": 0,
+            "ref": "p6"
+          }
+        }
+      ],
+      "id": "lecture:m1-2-5-divide:1",
+      "externalId": "lecture:m1-2-5-divide:1:ffdd7dfc27db1129ee2f2f8f",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$-\\frac32$"
+      },
+      "solution": {
+        "markdown": "나누는 수의 역수 $-\\frac{15}4$를 곱하면 $-\\frac{2\\times15}{5\\times4}=-\\frac32$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 나누는 수의 역수 $-\\frac{15}4$를 곱하면 $-\\frac{2\\times15}{5\\times4}=-\\frac32$이다.",
+        "몫에 제수 $-\\frac4{15}$를 곱하면 $\\frac{12}{30}=\\frac25$이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 17,
+            "marker": "q1",
+            "action": 0,
+            "target": "#q2",
+            "until": "q1e"
+          }
+        ]
+      },
+      "prompt": "$-\\frac{1}{3}$과 $1.2$의 역수를 각각 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ −3, \\frac{5}{6}",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "q3",
+            "action": 0,
+            "ref": "q3"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. −\\frac{1}{3} → −3",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "q1-s1",
+            "action": 0,
+            "ref": "q1"
+          }
+        },
+        {
+          "latex": "1.2 = \\frac{6}{5} → \\frac{5}{6}",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "q2",
+            "action": 0,
+            "ref": "q2"
+          }
+        },
+        {
+          "latex": "∴ −3, \\frac{5}{6}",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "q3",
+            "action": 0,
+            "ref": "q3"
+          }
+        }
+      ],
+      "id": "lecture:m1-2-5-divide:2",
+      "externalId": "lecture:m1-2-5-divide:2:ffdd7dfc27db1129ee2f2f8f",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$-3$, $\\frac56$"
+      },
+      "solution": {
+        "markdown": "$-\\frac13$의 분자와 분모를 바꾸어 -3, $1.2=\\frac65$의 역수는 $\\frac56$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $-\\frac13$의 분자와 분모를 바꾸어 -3, $1.2=\\frac65$의 역수는 $\\frac56$이다.",
+        "각 쌍의 곱 $(-\\frac13)(-3)$과 $1.2\\times\\frac56$이 모두 1이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 18,
+            "marker": "r1",
+            "action": 0,
+            "target": "#q3",
+            "until": "r1e"
+          }
+        ]
+      },
+      "prompt": "$(-3)^2\\div\\left(-\\frac{3}{2}\\right)-4$를 계산하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ −10",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "r3",
+            "action": 0,
+            "ref": "r3"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. (−3)^2÷(−\\frac{3}{2})−4 = 9÷(−\\frac{3}{2})−4",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "r1-s1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "= 9×(−\\frac{2}{3})−4 = (−6)−4",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "r2",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "∴ −10",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "r3",
+            "action": 0,
+            "ref": "r3"
+          }
+        }
+      ],
+      "id": "lecture:m1-2-5-divide:3",
+      "externalId": "lecture:m1-2-5-divide:3:ffdd7dfc27db1129ee2f2f8f",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$-10$"
+      },
+      "solution": {
+        "markdown": "$(-3)^2=9$이다. $9\\times(-\\frac23)-4=-6-4=-10$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $(-3)^2=9$이다. $9\\times(-\\frac23)-4=-6-4=-10$이다.",
+        "결과에 4를 더한 -6에 제수 $-\\frac32$를 곱하면 9로 원래 제곱과 같다."
+      ]
+    }
+  ]
+}

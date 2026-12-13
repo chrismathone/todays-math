@@ -1,0 +1,782 @@
+[
+  {
+    "lectureId": "m1-1-1-prime-power",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "da0cd69fd593966e366247b75c3ae796835bada2fb368ec64493b9bfbc73df62"
+  },
+  {
+    "lectureId": "m1-1-2-factorization",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "aef7fbd062d278b01cb3c6329d5492ee5c9a03ca959ce622147ca011388012c2"
+  },
+  {
+    "lectureId": "m1-1-3-gcd",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "204096bee941949e3ba03cec1bf682cdc52a51790f7cd4c381b6eac80da71bc5"
+  },
+  {
+    "lectureId": "m1-1-4-lcm",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "8956f7a37f99503e7fa54c3f0ae823650ca1f0f4a470c9a7294f75b054d88bf5"
+  },
+  {
+    "lectureId": "m1-1-5-gcd-lcm-use",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "d62630ae1f9ec79356604876f2ada6aa668e9e771954644c69af263f75fcf8bd"
+  },
+  {
+    "lectureId": "m1-2-1-integer-rational",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "ea62706017ef11a4ac63d4420215a0357d70ed9fb2402cd54c2005ad5906aa28"
+  },
+  {
+    "lectureId": "m1-2-2-compare",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "e59386752fd6aae81ad2f771391bedbbb4208c34196ba22a7fb829613e15a958"
+  },
+  {
+    "lectureId": "m1-2-3-add-sub",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "e908888e263514256eb6bceff0d529d07a24133aa329ed6da17f4a09e3ab3de9"
+  },
+  {
+    "lectureId": "m1-2-4-multiply",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "e56642de345fcbf0e7236e3d9baae2468af3f243ac20dd6a623e19d41aaaafd2"
+  },
+  {
+    "lectureId": "m1-2-5-divide",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "ffdd7dfc27db1129ee2f2f8f6cd61ec7ee2f565a6ac814144966020f0ef5676e"
+  },
+  {
+    "lectureId": "m1-3-1-letters",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "d4c4361879b7bbffca29b53a82f8f9305c43050e2815040f487096665fcabc43"
+  },
+  {
+    "lectureId": "m1-3-10-rate-price",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "d2b319abe4bca7e3bb3507128bcd04b00990fc61c524c14558c818bd2650c8dd"
+  },
+  {
+    "lectureId": "m1-3-11-speed",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "79aeeb85b685e69062a9fe9cda93875ee868671473e28f77ccf173d4ef5d9277"
+  },
+  {
+    "lectureId": "m1-3-12-shape-salt-work",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "67fbd70a001267d28d6fbabc756644fe2fd7832ba653f030c28ab76274d20b2b"
+  },
+  {
+    "lectureId": "m1-3-13-ratio-clock-pattern",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "ddf017128994a25a41eaa9245ab8ca8d161cf4370ddd3f1fe56a9e630308bd3d"
+  },
+  {
+    "lectureId": "m1-3-2-polynomial",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "de434dc1646e796511dd0aa99f812949e77a9121e877669251d7f455b05a96e9"
+  },
+  {
+    "lectureId": "m1-3-3-linear-calc",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "d79080312804066137666cdf54982c22630ac51828505c6d62d126b451ba3a2d"
+  },
+  {
+    "lectureId": "m1-3-4-equation",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "1e6162d92706b07eef645af1ede12b9ba62dd9d875c04cccbee8b6e7a4ca8838"
+  },
+  {
+    "lectureId": "m1-3-5-equality-props",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "dd9e198f0218068d73ee0ac5f2dbdbf61e0e834753b079d5004074b99c39b21a"
+  },
+  {
+    "lectureId": "m1-3-6-linear-solve",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "863a12d8f4cda705b4a6a2cdfac7987162e35f2815acd9b74eb2f904cef30dea"
+  },
+  {
+    "lectureId": "m1-3-7-solution-use",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "1aac11eb9b4daac8eecc7c616727ef804183d66f26815bf175ce4ae39a0fbe7b"
+  },
+  {
+    "lectureId": "m1-3-8-number",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "1a413a04d488d7eac404f17bcee718c6ff9da74e770d4fe9437434a0975897ed"
+  },
+  {
+    "lectureId": "m1-3-9-age-share-deposit",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "811d33ab26c5035ae967a5f4d6ce13d2436affa6e8300a3f744e7c62a30f3a3f"
+  },
+  {
+    "lectureId": "m1-4-1-coordinate",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "6883215a1817dc9b7cd5177c31bf681b642ae8cdb6d9c33e46655ab335be0435"
+  },
+  {
+    "lectureId": "m1-4-2-quadrant",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "18a0cc19afb6568b58e188336c5493c1e58e432bca3a49de462b7b71e46ddbf6"
+  },
+  {
+    "lectureId": "m1-4-3-graph",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "ab450f7d27bfc266c5aab121fd575fb1bbd1db06f4f1c7b8fdb82631d96e8099"
+  },
+  {
+    "lectureId": "m1-4-4-direct",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "00e3e52ab8588b61ebd1c19a4ffea7073f5194887bb33cb956a4b7b4b3738216"
+  },
+  {
+    "lectureId": "m1-4-5-inverse",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "f8d519c52f663a73ecf2ab8dfb90b5eda84e2e385beca396720b5c51d39964b2"
+  },
+  {
+    "lectureId": "m1-5-1-point-line-plane",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "c407cdc7dc3c40f2189b583f0df1a1c3df451e5c6b3cade650a69bb9e16befad"
+  },
+  {
+    "lectureId": "m1-5-2-angle",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "8511e081256dcdd39e4eac48fbf42c49af98a7a258b340ee7fa362ac400919b2"
+  },
+  {
+    "lectureId": "m1-5-3-two-lines",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "d4e94ca47d9ee58ac854d3fb1256f1b99fd2e41d1ca634c1e63f4fa94c316692"
+  },
+  {
+    "lectureId": "m1-5-4-plane-position",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "a4245b30c785df40434ff8098c47137cea3e6a2154637bce8f25d861d80fdee2"
+  },
+  {
+    "lectureId": "m1-5-5-parallel-lines",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "bde3d086af2b8fdf701e122cea230fc4acccb51dfec3690ef01b271488ca25ff"
+  },
+  {
+    "lectureId": "m1-5-6-construction",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "e5c50da8216b1391c3fa871b58b06b051ba1e96c8b8973fd163acd569e12a770"
+  },
+  {
+    "lectureId": "m1-5-7-congruence",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "fc3f024a1b76401558cc73caa1c4874bda662d267a1b9c9de75885529a7d206d"
+  },
+  {
+    "lectureId": "m1-6-1-polygon",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "b33f8ea75ff67287c7a711dfbe09f51a9f7c7e086dcaa969b092bff14b4c1ad4"
+  },
+  {
+    "lectureId": "m1-6-2-triangle-angles",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "e54ef9724d6ed643edf9a40be83dc91c1468d84d7260df11dfd61e8756f082c6"
+  },
+  {
+    "lectureId": "m1-6-3-polygon-angles",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "084e736d4f1545101b3db5b49e0beb396050b31e19c13189146f35689f6fcc89"
+  },
+  {
+    "lectureId": "m1-6-4-circle-sector",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "6ecae417d3c681db29318ebbf053dce19ac5c007934b8e1481bb7a58b88af7a3"
+  },
+  {
+    "lectureId": "m1-6-5-sector-arc-area",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "84bf2027277db984f361953cd90f053360a70651d4998439a0c165815b13299c"
+  },
+  {
+    "lectureId": "m1-7-1-polyhedron",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "277e01039cece60a41774229b655c7aa3bbc73d8a0a796c8e61c4b573049f9f5"
+  },
+  {
+    "lectureId": "m1-7-2-regular-polyhedron",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "45e2b1beaaea5e126fa81fe91fb1aedaaf3ab7b930e2eeed673b9ef24b81b180"
+  },
+  {
+    "lectureId": "m1-7-3-solid-of-revolution",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "3b3f8e070bdca5b47ae33214fa73cc4c9d72dd88263465bc7f3e61eb0cd1299e"
+  },
+  {
+    "lectureId": "m1-7-4-prism-cylinder",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "55e9034a148ee4eb5202fad3ebc0489bb96640c84b774aa9b2917c0f543219e7"
+  },
+  {
+    "lectureId": "m1-7-5-pyramid-cone",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "0282a1b610979ae83aeff18f2f45448d88b1db46216c993d29535d04a3ff6cfa"
+  },
+  {
+    "lectureId": "m1-7-6-sphere",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "65620e97f22f38ca92e1ceba95013a2c570a9c65d63fcc298f42f4bf5a06bc81"
+  },
+  {
+    "lectureId": "m1-8-1-representative",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "84a6b4e8194950e6a015144cadea5c48245343375b663bfaded822ee7094cdb5"
+  },
+  {
+    "lectureId": "m1-8-2-stem-leaf",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "0edc93904f52cb1d74968647093e998d3f1ff315c7cdb34c1ace412637c1ebdd"
+  },
+  {
+    "lectureId": "m1-8-3-frequency-table",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "f6d0328c32646d43201eecac8ce40214751b67ec91651072f483313d037b3470"
+  },
+  {
+    "lectureId": "m1-8-4-histogram",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "3da12241fda6a1e6e50b0fdbd83d747dea14cc30003cf305f29274982e80cfdb"
+  },
+  {
+    "lectureId": "m1-8-5-frequency-polygon",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "1fc80630ce041456590a4f09955c847b5c60d64200a378b77c4789fca5488bbf"
+  },
+  {
+    "lectureId": "m1-8-6-relative-frequency",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 시범(review-checks-pilot) · 중1(review-checks-중1, 반영 41d47de46) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "90ed88cbcc9b8800f5d1608a4efd747013fcb1f84733bae191801aae9d768bfa"
+  },
+  {
+    "lectureId": "m2-1-1-rational-decimal",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "396239dcc88bef9d8669145295119d299e9f6cb008724b0133dbe3d6298152d5"
+  },
+  {
+    "lectureId": "m2-1-2-repeating",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "5107d4901c0e735aa7d87069ce2c237aeb441a45b5bb9dcc23ac10ce4886108b"
+  },
+  {
+    "lectureId": "m2-1-3-to-fraction",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "9cf77d5030558fc374289fa8df1271c44b5a7e8ed2e96d62c4608cfad90a49a4"
+  },
+  {
+    "lectureId": "m2-1-4-calc",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "ac504a1227d024d1bf7b96f27b85eb4572e43dc356ad139ff8c5e08cdfc160f5"
+  },
+  {
+    "lectureId": "m2-1-5-exponent-laws",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "f8c37cebfff6493f297ff98d91aa00de91e58ebaa0332133f761f8736514afdc"
+  },
+  {
+    "lectureId": "m2-1-6-monomial",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "9ab52ccefcaa72d196b1ff2135dd62d9faca5699592e7b9bf3ded37c8d5b1f06"
+  },
+  {
+    "lectureId": "m2-1-7-poly-add-sub",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "4ef46f3b86f4e5e35699910e61796034701dc0ceca70039d86f46f55e21b9c4f"
+  },
+  {
+    "lectureId": "m2-1-8-poly-mul-div",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "5d23ba9996b011cd27283d0c2ddcee0525fc6ea7053eee818c4e9376a86e09e7"
+  },
+  {
+    "lectureId": "m2-2-1-inequality",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "43133ef861f46c018936380314e6774e82668d17b16da6a17f46b8a161c06b01"
+  },
+  {
+    "lectureId": "m2-2-2-solve",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "9f8a35c3f765f7b79831c0d59e7df8a7aca90633f556418fa24d3ebdb2837533"
+  },
+  {
+    "lectureId": "m2-2-3-condition",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "aef8d6583670abf3f19feef2dbedfd235f1c44b9c5b1a3b9a7fbe404504a21f2"
+  },
+  {
+    "lectureId": "m2-2-4-apply-number",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "701ff6f134cc5495a3af4a697650933f25af3265da3c85c9e0cad695c0f9e48e"
+  },
+  {
+    "lectureId": "m2-2-5-apply-count",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "0f425c5508a9b307236663837fd81016a9a71169a69298a613c3fa74dd60623a"
+  },
+  {
+    "lectureId": "m2-2-6-apply-speed",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "fb710750cc37730ce795f997ba83e7e52a0e59e325a21a8c389d5bb84470aa49"
+  },
+  {
+    "lectureId": "m2-2-7-apply-salt",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "19585cce6d10923f8ef097dc556774f1f98186b4966ef2864b151d79b7fd8cb9"
+  },
+  {
+    "lectureId": "m2-3-1-system",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "f197d381bc13e6404f7b8645c69ce97a169e06cf54a9e4e945ceff26debeb035"
+  },
+  {
+    "lectureId": "m2-3-2-solve",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "79c30a54d5339a6dfcefe4f2ef96a3616aad2db5f86189fed538cfb084131a62"
+  },
+  {
+    "lectureId": "m2-3-3-various",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "dbd4d1826ab20f95f4fd1b127406dd4530efdb5111f57449e4f91c098b4b9a44"
+  },
+  {
+    "lectureId": "m2-3-4-solve-use",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "5fb7cc74b8fd1aa09058fe34f3a953044ff970e56dbaf751abd63817470718f7"
+  },
+  {
+    "lectureId": "m2-3-5-special",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "a10febfab2717dca69e0496c207706ce2158b05fdafe5d68410dca49f0b2ebdd"
+  },
+  {
+    "lectureId": "m2-3-6-number-avg-age",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "76eaec86744554d8ea9d156e054837104772667a3f95ad81c1e8da94045aa77f"
+  },
+  {
+    "lectureId": "m2-3-7-price-rate-shape",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "bd056e3069a9aedf55a12ed4abebaf9dc65e170827cc06f4071e7ee93c1341d9"
+  },
+  {
+    "lectureId": "m2-3-8-work-speed",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "672ba8c22314060b577c8e50488c40af98ec12b11ad5fadf4e0c9445d9aa0ebc"
+  },
+  {
+    "lectureId": "m2-3-9-salt-ratio-alloy",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "f131c312038ad75ff89612b816587b5697d6466eabe72c456524aa1c8cb69392"
+  },
+  {
+    "lectureId": "m2-4-1-function",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "82571495f1aeebd139eba95ab13146e7fac62aaa7a6bc5bc242bb7da2741b3d8"
+  },
+  {
+    "lectureId": "m2-4-2-intercept",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "9eb534c0db77c2ce08a9a87b256bfb709dfd906db1ba7be3c57db5403012c3c6"
+  },
+  {
+    "lectureId": "m2-4-3-slope",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "e3da85b9f39c2dd5130a4c5d041b5baeb6a3895d402b9df90d9b835986349b99"
+  },
+  {
+    "lectureId": "m2-4-4-property",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "ca830aeda155fd7046d28a2c0fc02e87b82172e4abd1fb92f9be649bb3ae5e6e"
+  },
+  {
+    "lectureId": "m2-4-5-equation",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "29659664d9b50db321645e474a4a796f6df2a4ca5bc366ab0c5903e6109dc7ea"
+  },
+  {
+    "lectureId": "m2-4-6-apply-temp",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "8c572ee575ccc12088bc75c5a5a60325ce68ed59f6e25d4cdf1b638cc7ead83e"
+  },
+  {
+    "lectureId": "m2-4-7-apply-speed",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "01e27181ba30d06e3de65330c1750d92ff2c265c278f12e4f0c656bb937a816d"
+  },
+  {
+    "lectureId": "m2-4-8-linear-eq",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "f410164d88ea42a76dfa614a0d71ca4c8127660c5209910dd597b4dc8ae6387e"
+  },
+  {
+    "lectureId": "m2-4-9-system-graph",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "42189e1e9e69dc00b2a5c7559797be56f602e8c3c2221a5fe4a403adf57dcb78"
+  },
+  {
+    "lectureId": "m2-5-1-isosceles",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "6ab251c131de97dacae693a610725da21d608df5031677ecaf22d016e2956ce0"
+  },
+  {
+    "lectureId": "m2-5-2-right-congruence",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "2e29d575b09e304021608b7898dff2b8e0a1c7445ba2d3d9ffc8d23bd6762414"
+  },
+  {
+    "lectureId": "m2-5-3-circumcenter",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "174afe7439d432b2fb3e6b5add04d299b47240fc8aef07ca12fa7becbe7c7e7f"
+  },
+  {
+    "lectureId": "m2-5-4-incenter",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "50899e5b96958d1a7b0a1708bd0aaa5d5b920d1df802c981fbaba845e7ab73cb"
+  },
+  {
+    "lectureId": "m2-5-5-parallelogram",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "13f63c974561ee45c0744dfb6516a3a755ad05d122ed3f8c2f7dd19053672ec2"
+  },
+  {
+    "lectureId": "m2-5-6-parallelogram-condition",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "679a7c481fc803eae9e90f0d64e66bd40d2297ed6b3731eadd27381c2c39d4e0"
+  },
+  {
+    "lectureId": "m2-5-7-rect-rhombus-square",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "25b3641aa753463eb7061fd22055cb1fdc9f31b80094ded4e426fcd016dad7ab"
+  },
+  {
+    "lectureId": "m2-5-8-trapezoid-quadrilaterals",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "55afcbf3d5d17ee0d8ebc50dcfcd434b9970cfb4b977847aeb17c7278a055568"
+  },
+  {
+    "lectureId": "m2-5-9-parallel-area",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "743db116f1dbb342b468c00d163b9ae5bb7c762c6f0bff84bf2b2bf4ff1c6a25"
+  },
+  {
+    "lectureId": "m2-6-1-similar-figures",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "c086179617cd0e762f7317dc940516bf4693529d66369251c8d0ab3e4ba1c7a7"
+  },
+  {
+    "lectureId": "m2-6-2-similar-triangles",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "8b1578b6f3986441735569ad83096fec9ca42ce6c8f1b7f5df5c7dea86a98e58"
+  },
+  {
+    "lectureId": "m2-7-1-triangle-parallel",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "0140e5eebff06318e1b8b0e10b6063c914d12d0e565c67898845f30416b041b6"
+  },
+  {
+    "lectureId": "m2-7-2-angle-bisector",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "f4bc0868daac6d31afea9fbc0edc97a36a40c9a954d476a341be0595271ea738"
+  },
+  {
+    "lectureId": "m2-7-3-parallel-lines",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "ceb09c3d6dfe176e903d89c1d5035863043352455f196e0bdaabe634bcd010cd"
+  },
+  {
+    "lectureId": "m2-7-4-midpoint-segment",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "b0db7eb510ffd2e777221fb49e3fff92871782b369cd718db66c937717ce544e"
+  },
+  {
+    "lectureId": "m2-7-5-centroid",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "4f060573facf4d312d48e3a4adad2f9ff99e54ec2f7052cdbb085ce322f1868b"
+  },
+  {
+    "lectureId": "m2-7-6-area-volume-ratio",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "0d595e6a1601f7cbcb17106415d37d8a0f109e26b4f981773851a5a571076c84"
+  },
+  {
+    "lectureId": "m2-8-1-pythagoras",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "c2237c48c75ce35d92c6390de56dc07ab89f32891f7aab631866cf3e85493218"
+  },
+  {
+    "lectureId": "m2-8-2-pythagoras-use",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "9c1b7637af14550cd59cc85a1f2a79c183e96f8869678a9139ce9aacb2154f38"
+  },
+  {
+    "lectureId": "m2-9-1-counting",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "e9552bc00dea63f73b0774dc2f1c753463340366d8ba6ac0595af38e3b567700"
+  },
+  {
+    "lectureId": "m2-9-2-various",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "dd3cb9d15eff18271495a02a951534e06b41af958bd986b3a8ec05b82643a25d"
+  },
+  {
+    "lectureId": "m2-9-3-probability",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13) · 대조 지적 리드 반영(f4872c8bb)",
+    "reviewedEditionRevision": "af611665b2cec68643a0fa8eac9b095a5d956528454ad562174b96611ae4cc0d"
+  },
+  {
+    "lectureId": "m2-9-4-prob-calc",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "3c725ad751dda7e250ac74ee9bf2e23a77b29ef100ce05e6c0c3579f3fa27bdb"
+  },
+  {
+    "lectureId": "m3-1-1-square-root",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "624e4fffd47f52c5a7f0d98dd4063e1e379073ab8829009a9ee4fa4ad6da8639"
+  },
+  {
+    "lectureId": "m3-1-2-irrational",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "bd67cc01433e7f6d5925594186eaf37ed0a4003060c707f347b8b5f65b3bcb17"
+  },
+  {
+    "lectureId": "m3-1-3-radical-calc",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "5e5a0c81dcaa0494b6e07fae3508a828b9a6fbcff323b3e920057b31c24761fd"
+  },
+  {
+    "lectureId": "m3-2-1-poly-mult",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "1b55474d2b520988578ddec284c3059a0f648c93bc59ab3af0c4492c9df53626"
+  },
+  {
+    "lectureId": "m3-2-2-factoring",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "b90fb62365e56f8482cd356d43918385cbb824a301ad30fba9ad7e1cb5fc533a"
+  },
+  {
+    "lectureId": "m3-2-3-factoring-use",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "e0eca9812012356ec95300a20cc30f17fe9f5d1c44dd7afd943dce37422496b1"
+  },
+  {
+    "lectureId": "m3-3-1-quad-solve",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "ef18624c61c8439bed16dea78f2ab57def12dd634d79303c4cad6372853763c8"
+  },
+  {
+    "lectureId": "m3-3-2-quad-formula",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "fa88caad93a8b7f3fcaf87a60dc68e0acd546daeaea01c516e7a78b5a8cfd98a"
+  },
+  {
+    "lectureId": "m3-3-3-quad-apply",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "c8b6365eceafad8eb0b41e75a4493359464652a79bc4ce155d6fc5e088c069a1"
+  },
+  {
+    "lectureId": "m3-4-1-quad-func",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "de1544e32c10472b6999a7ced9f1e9199091290bb5dc6b8555ced549c89a9af1"
+  },
+  {
+    "lectureId": "m3-4-2-general-form",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "9941a8d6c7fb9de3d6823d071c1966b12182145b68c63e42269cb0341e0331a4"
+  },
+  {
+    "lectureId": "m3-4-3-max-min",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "a1c5c1e75f72ab71a8e25eb0be64c71ae1277342cdcc0d2ac423622ac552573c"
+  },
+  {
+    "lectureId": "m3-5-1-trig-ratio",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "e5ea7bbbdabef232818fd54c9670c843c78c2d49fec28488d98e09987c77ee21"
+  },
+  {
+    "lectureId": "m3-5-2-trig-values",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "5927797efed00ca08f51d45286a17228aa24578a3cc896a4f4d2a02cad493aaa"
+  },
+  {
+    "lectureId": "m3-5-3-trig-use",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "48797851a16fb1c5454288b41cf09d7a0862600f477064e7a5f1b6131722e8e2"
+  },
+  {
+    "lectureId": "m3-6-1-chord",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "e36262167610039aebd412ae0c22150ed0c717a85d8d0adb9902cd086132052f"
+  },
+  {
+    "lectureId": "m3-6-2-tangent",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "24df776878fc4701834b71c7a80b9ac4eede48eed0537f1585143deffcd80492"
+  },
+  {
+    "lectureId": "m3-6-3-inscribed-angle",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "43f2e217469324de39baa5ba68d4a241239ff837560774a6abbdee5f0000483d"
+  },
+  {
+    "lectureId": "m3-6-4-inscribed-angle-use",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "9cb13caffbbd8fe56adfb8fdb57e10f39274d95b2fa71919f378897bebc34424"
+  },
+  {
+    "lectureId": "m3-7-1-dispersion",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "2d0bc5712d29373e8d95044dcda3e7706e83f99d9c6167e5ca3f98241f6055a9"
+  },
+  {
+    "lectureId": "m3-7-2-scatter",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13)",
+    "reviewedEditionRevision": "a7e5fe8e5e61c17fc2b0ef2e8713a9bc71a2927a19f5662c81e0529fae41d318"
+  },
+  {
+    "lectureId": "m3-7-3-box-plot",
+    "status": "approved",
+    "reviewedBy": "Codex 독립 검수 — 중2·중3(review-checks-중2·중3, 반영 8e6c62682) · 반영 대조(verify-checks-fixes, 2026-12-13) · 대조 지적 리드 반영(f4872c8bb)",
+    "reviewedEditionRevision": "bec70033a04c9bc8853284c550518b770a062fec811707776a77e19804859894"
+  }
+]

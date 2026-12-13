@@ -1,0 +1,1635 @@
+{
+ "id": "m2-3-2-solve",
+ "title": "연립방정식의 풀이",
+ "grade": "중2",
+ "chapter": "3. 방정식",
+ "section": "연립방정식의 풀이",
+ "order": 2,
+ "unitLabel": "중2 · Ⅲ. 방정식",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "가감법",
+   "unit": "중2 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>가감법</b><br><span id=\"d-add\">두 일차방정식을 변끼리 더하거나 빼어서<br>한 미지수를 소거하여 푸는 방법</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-elim\"><b>소거</b> &nbsp;한 미지수를 없애는 것</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-why\">$A=B$, $C=D$이면 $A-C=B-D$ &nbsp;(등식의 성질)</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-back\">구한 값을 한 식에 대입하여 나머지 값을 구한다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "1",
+   "heading": "가감법의 순서",
+   "unit": "중2 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "step",
+     "html": "① <span id=\"k1\">없앨 미지수의 계수의 절댓값이 같아지도록<br>각 식에 알맞은 수를 곱한다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"k2\">계수의 부호가 같으면 빼고, 다르면 더한다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"k3\">구한 값을 한 식에 대입하여 다른 미지수의 값을 구한다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "1",
+   "heading": "뺄 때의 부호",
+   "unit": "중2 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"m-sign\">식끼리 뺄 때는 빼는 식의 각 항의 부호를<br>바꾸어 더한다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"m-ex\">$2y-(-y)=3y$, &nbsp;$1-7=-6$</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "2",
+   "heading": "대입법",
+   "unit": "중2 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>대입법</b><br><span id=\"s-def\">한 방정식을 한 미지수에 대하여 풀어서<br>다른 방정식에 대입하여 푸는 방법</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"s-par\">식을 대입할 때는 괄호를 씌운다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"s-when\">$x=\\cdots$ 또는 $y=\\cdots$ 꼴이 있으면 대입법이 편하다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q0\">다음 연립방정식을 푸시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"question-4-1\">1.&nbsp; $x+3y=7$ &nbsp;⋯ ①, &nbsp;$2x+y=4$ &nbsp;⋯ ②</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"question-4-2\">2.&nbsp; $2x+y=9$ &nbsp;⋯ ①, &nbsp;$2x-3y=21$ &nbsp;⋯ ②</span>"
+    }
+   ]
+  },
+  {
+   "screen": 5,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q0b\">다음 연립방정식을 푸시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"question-5-1\">3.&nbsp; $x=y+3$ &nbsp;⋯ ①, &nbsp;$2x+3y=11$ &nbsp;⋯ ②</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "표로는 자연수가 아닌 해를 찾기 어려우니, 오늘은 [[a0]]가감법과 대입법으로 연립방정식을 풀어 볼게요. [[a1]]지난 시간 농구 예제를 표 없이 풀어 볼게요. 첫째 식은 2엑스 더하기 와이는 8이에요. [[a2]]둘째 식은 엑스 더하기 와이는 5예요. 계산으로도 표에서 찾은 것과 같은 해가 나오는지 확인해 봅시다.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "write",
+      "id": "a1_0",
+      "text": "2x",
+      "x": 1180,
+      "y": 270,
+      "size": 56,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "a1_1",
+      "text": "+",
+      "x": 1242,
+      "y": 270,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "a1_2",
+      "text": "y",
+      "x": 1302,
+      "y": 270,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "a1_3",
+      "text": "=",
+      "x": 1366,
+      "y": 270,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "a1_4",
+      "text": "8",
+      "x": 1430,
+      "y": 270,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "a1n",
+      "text": "⋯ ①",
+      "x": 1480,
+      "y": 270,
+      "size": 44,
+      "gn": 3
+     }
+    ],
+    "a2": [
+     {
+      "type": "write",
+      "id": "a2_0",
+      "text": "x",
+      "x": 1180,
+      "y": 380,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "a2_1",
+      "text": "+",
+      "x": 1242,
+      "y": 380,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "a2_2",
+      "text": "y",
+      "x": 1302,
+      "y": 380,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "a2_3",
+      "text": "=",
+      "x": 1366,
+      "y": 380,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "a2_4",
+      "text": "5",
+      "x": 1430,
+      "y": 380,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "a2n",
+      "text": "⋯ ②",
+      "x": 1480,
+      "y": 380,
+      "size": 44,
+      "gn": 3
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]두 식 모두 와이의 계수가 1로 같죠. [[b2]]그래서 1번 식에서 2번 식을 변끼리 빼면 [[b3]]와이끼리 빠져서 없어지고 엑스는 3만 남아요. [[b4]]이렇게 한 미지수를 없애는 것을 그 미지수를 소거한다고 해요.",
+   "actions": {
+    "b1": [
+     {
+      "type": "loop",
+      "refs": [
+       {
+        "ref": "a1_2",
+        "from": 0,
+        "to": 99
+       },
+       {
+        "ref": "a2_2",
+        "from": 0,
+        "to": 99
+       }
+      ],
+      "pad": 10,
+      "color": "pink"
+     }
+    ],
+    "b2": [
+     {
+      "type": "write",
+      "id": "a2op",
+      "text": "−)",
+      "x": 1105,
+      "y": 380,
+      "size": 50,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1070,
+        410
+       ],
+       [
+        1470,
+        410
+       ]
+      ]
+     }
+    ],
+    "b3": [
+     {
+      "type": "write",
+      "id": "a3_0",
+      "text": "x",
+      "x": 1180,
+      "y": 490,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "a3_3",
+      "text": "=",
+      "x": 1366,
+      "y": 490,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "a3_4",
+      "text": "3",
+      "x": 1430,
+      "y": 490,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "a3l",
+      "text": "①−②",
+      "x": 1000,
+      "y": 490,
+      "size": 42,
+      "gn": 3,
+      "color": "yellow"
+     }
+    ],
+    "b4": [
+     {
+      "type": "underline",
+      "target": "#d-elim",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[w1]]식끼리 빼도 되는 까닭은 등식의 성질이에요. [[w2]]엑스 더하기 와이와 [[w2-s1]]5는 같은 값이니까, 1번 식의 양변에서 같은 값을 뺀 셈이죠.",
+   "actions": {
+    "w1": [
+     {
+      "type": "underline",
+      "target": "#d-why",
+      "style": "line"
+     }
+    ],
+    "w2": [
+     {
+      "type": "loop",
+      "refs": [
+       {
+        "ref": "a2_0",
+        "from": 0,
+        "to": 99
+       },
+       {
+        "ref": "a2_2",
+        "from": 0,
+        "to": 99
+       }
+      ],
+      "pad": 8,
+      "color": "yellow"
+     }
+    ],
+    "w2-s1": [
+     {
+      "type": "loop",
+      "refs": [
+       {
+        "ref": "a2_4",
+        "from": 0,
+        "to": 99
+       }
+      ],
+      "pad": 8,
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]엑스는 3을 2번 식에 대입하면 3 더하기 와이는 5, [[c2]]와이는 2예요. [[c3]]그래서 해는 엑스는 3, 와이는 2. 지난 시간에 표로 찾은 해와 같죠. [[c4]]이렇게 두 일차방정식을 변끼리 더하거나 빼서 한 미지수를 소거하여 푸는 방법을 가감법이라고 합니다.",
+   "actions": {
+    "c1": [
+     {
+      "type": "underline",
+      "target": "#d-back",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "a4",
+      "text": "x=3을 ②에 대입 : 3+y=5,",
+      "x": 1000,
+      "y": 620,
+      "size": 48,
+      "gn": 19
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "a5",
+      "text": "y=2",
+      "x": 0,
+      "y": 620,
+      "size": 48,
+      "after": "a4",
+      "gn": 3,
+      "gap": 24
+     }
+    ],
+    "c3": [
+     {
+      "type": "write",
+      "id": "a6",
+      "text": "x=3, y=2",
+      "x": 1000,
+      "y": 750,
+      "size": 56,
+      "gn": 8
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "a6",
+       "from": 0,
+       "to": 7
+      },
+      "pad": 8
+     }
+    ],
+    "c4": [
+     {
+      "type": "underline",
+      "target": "#d-add",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d0]]이번에는 계수가 같지 않은 경우예요. [[d1]]3엑스 더하기 2와이는 4, [[d2]]2엑스 빼기 3와이는 7. 이대로는 더해도 빼도 미지수가 없어지지 않아요. [[d3]]와이를 없애 볼게요. 와이의 계수는 각각 2와 마이너스 3이에요. 그 절댓값인 2와 3의 최소공배수는 6이니까, [[d4]]1번 식에는 3을 곱하고 [[d5]]2번 식에는 2를 곱해서 와이의 계수의 절댓값을 6으로 맞춰요.",
+   "actions": {
+    "d0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "d1": [
+     {
+      "type": "write",
+      "id": "b1_0",
+      "text": "3x",
+      "x": 1200,
+      "y": 260,
+      "size": 56,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "b1_1",
+      "text": "+",
+      "x": 1262,
+      "y": 260,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "b1_2",
+      "text": "2y",
+      "x": 1322,
+      "y": 260,
+      "size": 56,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "b1_3",
+      "text": "=",
+      "x": 1386,
+      "y": 260,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "b1_4",
+      "text": "4",
+      "x": 1450,
+      "y": 260,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "b1n",
+      "text": "⋯ ①",
+      "x": 1500,
+      "y": 260,
+      "size": 44,
+      "gn": 3
+     }
+    ],
+    "d2": [
+     {
+      "type": "write",
+      "id": "b2_0",
+      "text": "2x",
+      "x": 1200,
+      "y": 360,
+      "size": 56,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "b2_1",
+      "text": "−",
+      "x": 1262,
+      "y": 360,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "b2_2",
+      "text": "3y",
+      "x": 1322,
+      "y": 360,
+      "size": 56,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "b2_3",
+      "text": "=",
+      "x": 1386,
+      "y": 360,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "b2_4",
+      "text": "7",
+      "x": 1450,
+      "y": 360,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "b2n",
+      "text": "⋯ ②",
+      "x": 1500,
+      "y": 360,
+      "size": 44,
+      "gn": 3
+     }
+    ],
+    "d3": [
+     {
+      "type": "underline",
+      "target": "#k1",
+      "style": "line"
+     }
+    ],
+    "d4": [
+     {
+      "type": "write",
+      "id": "b3l",
+      "text": "①×3",
+      "x": 1000,
+      "y": 480,
+      "size": 42,
+      "gn": 3,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "b3_0",
+      "text": "9x",
+      "x": 1200,
+      "y": 480,
+      "size": 56,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "b3_1",
+      "text": "+",
+      "x": 1262,
+      "y": 480,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "b3_2",
+      "text": "6y",
+      "x": 1322,
+      "y": 480,
+      "size": 56,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "b3_3",
+      "text": "=",
+      "x": 1386,
+      "y": 480,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "b3_4",
+      "text": "12",
+      "x": 1450,
+      "y": 480,
+      "size": 56,
+      "gn": 2,
+      "align": "center"
+     }
+    ],
+    "d5": [
+     {
+      "type": "write",
+      "id": "b4l",
+      "text": "②×2",
+      "x": 1000,
+      "y": 580,
+      "size": 42,
+      "gn": 3,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "b4_0",
+      "text": "4x",
+      "x": 1200,
+      "y": 580,
+      "size": 56,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "b4_1",
+      "text": "−",
+      "x": 1262,
+      "y": 580,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "b4_2",
+      "text": "6y",
+      "x": 1322,
+      "y": 580,
+      "size": 56,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "b4_3",
+      "text": "=",
+      "x": 1386,
+      "y": 580,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "b4_4",
+      "text": "14",
+      "x": 1450,
+      "y": 580,
+      "size": 56,
+      "gn": 2,
+      "align": "center"
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[e1]]이제 와이의 계수가 6과 마이너스 6으로 부호가 다르죠. [[e2]]부호가 다르면 더하고, 같으면 빼요. [[e3]]두 식을 더하면 13엑스는 26, [[e4]]엑스는 2예요.",
+   "actions": {
+    "e1": [
+     {
+      "type": "loop",
+      "refs": [
+       {
+        "ref": "b3_1",
+        "from": 0,
+        "to": 99
+       },
+       {
+        "ref": "b3_2",
+        "from": 0,
+        "to": 99
+       },
+       {
+        "ref": "b4_1",
+        "from": 0,
+        "to": 99
+       },
+       {
+        "ref": "b4_2",
+        "from": 0,
+        "to": 99
+       }
+      ],
+      "pad": 10,
+      "color": "pink"
+     }
+    ],
+    "e2": [
+     {
+      "type": "underline",
+      "target": "#k2",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "b4op",
+      "text": "+)",
+      "x": 1125,
+      "y": 580,
+      "size": 50,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1090,
+        610
+       ],
+       [
+        1490,
+        610
+       ]
+      ]
+     }
+    ],
+    "e3": [
+     {
+      "type": "write",
+      "id": "b5_0",
+      "text": "13x",
+      "x": 1200,
+      "y": 690,
+      "size": 56,
+      "gn": 3,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "b5_3",
+      "text": "=",
+      "x": 1386,
+      "y": 690,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "b5_4",
+      "text": "26",
+      "x": 1450,
+      "y": 690,
+      "size": 56,
+      "gn": 2,
+      "align": "center"
+     }
+    ],
+    "e4": [
+     {
+      "type": "write",
+      "id": "b6",
+      "text": "→ x=2",
+      "x": 0,
+      "y": 690,
+      "size": 52,
+      "after": "b5_4",
+      "gn": 5,
+      "gap": 50
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[f1]]엑스는 2를 1번 식에 대입하면 6 더하기 2와이는 4, 2와이는 마이너스 2, 와이는 마이너스 1이에요. [[f2]]그래서 해는 엑스는 2, 와이는 마이너스 1입니다. [[f3]]엑스를 먼저 없애고 싶으면 엑스의 계수를 6으로 맞추면 돼요. 어느 미지수를 먼저 없애도 해는 같습니다.",
+   "actions": {
+    "f1": [
+     {
+      "type": "underline",
+      "target": "#k3",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "b7",
+      "text": "①에 대입 : 6+2y=4, 2y=−2, y=−1",
+      "x": 1000,
+      "y": 800,
+      "size": 46,
+      "gn": 27
+     }
+    ],
+    "f2": [
+     {
+      "type": "write",
+      "id": "b8",
+      "text": "x=2, y=−1",
+      "x": 1000,
+      "y": 920,
+      "size": 56,
+      "gn": 9
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "b8",
+       "from": 0,
+       "to": 8
+      },
+      "pad": 8
+     }
+    ],
+    "f3": [
+     {
+      "type": "write",
+      "id": "b9",
+      "text": "x를 없애려면 ①×2, ②×3",
+      "x": 1420,
+      "y": 920,
+      "size": 40,
+      "gn": 16,
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[s0]]가감법에서 자주 하는 실수가 있어요. [[s1]]엑스 더하기 2와이는 1, [[s2]]엑스 빼기 와이는 7. [[s3]]엑스의 계수가 같으니까 1번 식에서 2번 식을 빼요.",
+   "actions": {
+    "s0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "s1": [
+     {
+      "type": "write",
+      "id": "e1_0",
+      "text": "x",
+      "x": 1200,
+      "y": 270,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "e1_1",
+      "text": "+",
+      "x": 1262,
+      "y": 270,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "e1_2",
+      "text": "2y",
+      "x": 1322,
+      "y": 270,
+      "size": 56,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "e1_3",
+      "text": "=",
+      "x": 1386,
+      "y": 270,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "e1_4",
+      "text": "1",
+      "x": 1450,
+      "y": 270,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "e1n",
+      "text": "⋯ ①",
+      "x": 1500,
+      "y": 270,
+      "size": 44,
+      "gn": 3
+     }
+    ],
+    "s2": [
+     {
+      "type": "write",
+      "id": "e2_0",
+      "text": "x",
+      "x": 1200,
+      "y": 370,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "e2_1",
+      "text": "−",
+      "x": 1262,
+      "y": 370,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "e2_2",
+      "text": "y",
+      "x": 1322,
+      "y": 370,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "e2_3",
+      "text": "=",
+      "x": 1386,
+      "y": 370,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "e2_4",
+      "text": "7",
+      "x": 1450,
+      "y": 370,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "e2n",
+      "text": "⋯ ②",
+      "x": 1500,
+      "y": 370,
+      "size": 44,
+      "gn": 3
+     }
+    ],
+    "s3": [
+     {
+      "type": "write",
+      "id": "e2op",
+      "text": "−)",
+      "x": 1125,
+      "y": 370,
+      "size": 50,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1090,
+        400
+       ],
+       [
+        1490,
+        400
+       ]
+      ]
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "이때 [[s4]]2와이 빼기 와이로 보고 와이는 마이너스 6이라고 하면 [[s4b]]틀려요. [[s5]]식끼리 뺄 때는 빼는 식의 각 항의 부호를 바꾸어 더해요. 2번 식의 와이 앞에는 빼기가 붙어 있으니까 [[s5a]]2와이 빼기 마이너스 와이, [[s5b]]곧 3와이예요. [[s6]]3와이는 마이너스 6, 와이는 마이너스 2.",
+   "actions": {
+    "s4": [
+     {
+      "type": "write",
+      "id": "e3w",
+      "text": "2y−y=y → y=−6",
+      "x": 1000,
+      "y": 490,
+      "size": 46,
+      "gn": 13,
+      "color": "pink"
+     }
+    ],
+    "s4b": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "e3w",
+       "from": 0,
+       "to": 99
+      }
+     }
+    ],
+    "s5": [
+     {
+      "type": "underline",
+      "target": "#m-sign",
+      "style": "line"
+     },
+     {
+      "type": "loop",
+      "refs": [
+       {
+        "ref": "e2_1",
+        "from": 0,
+        "to": 99
+       },
+       {
+        "ref": "e2_2",
+        "from": 0,
+        "to": 99
+       }
+      ],
+      "pad": 10,
+      "color": "pink"
+     }
+    ],
+    "s5a": [
+     {
+      "type": "write",
+      "id": "e4",
+      "text": "2y−(−y)",
+      "x": 1000,
+      "y": 600,
+      "size": 50,
+      "gn": 7,
+      "color": "yellow"
+     }
+    ],
+    "s5b": [
+     {
+      "type": "write",
+      "id": "e4b",
+      "text": "=3y",
+      "x": 0,
+      "y": 600,
+      "size": 50,
+      "after": "e4",
+      "gn": 3,
+      "color": "yellow",
+      "gap": 8
+     },
+     {
+      "type": "underline",
+      "target": "#m-ex",
+      "style": "line"
+     }
+    ],
+    "s6": [
+     {
+      "type": "write",
+      "id": "e5_0",
+      "text": "3y",
+      "x": 1200,
+      "y": 710,
+      "size": 56,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "e5_3",
+      "text": "=",
+      "x": 1386,
+      "y": 710,
+      "size": 56,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "e5_4",
+      "text": "−6",
+      "x": 1450,
+      "y": 710,
+      "size": 56,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "e6",
+      "text": "→ y=−2",
+      "x": 0,
+      "y": 710,
+      "size": 52,
+      "after": "e5_4",
+      "gn": 6,
+      "gap": 50
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[s7]]1번 식에 대입하면 엑스 빼기 4는 1, 엑스는 5. [[s8]]해는 엑스는 5, 와이는 마이너스 2입니다.",
+   "actions": {
+    "s7": [
+     {
+      "type": "write",
+      "id": "e7",
+      "text": "①에 대입 : x−4=1, x=5",
+      "x": 1000,
+      "y": 820,
+      "size": 48,
+      "gn": 18
+     }
+    ],
+    "s8": [
+     {
+      "type": "write",
+      "id": "e8",
+      "text": "x=5, y=−2",
+      "x": 1000,
+      "y": 930,
+      "size": 56,
+      "gn": 9
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "e8",
+       "from": 0,
+       "to": 8
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[g0]]이번에는 다른 방법이에요. [[g1]]와이는 2엑스 빼기 1, [[g2]]5엑스 빼기 2와이는 4. [[g3]]1번 식은 와이가 2엑스 빼기 1과 같다는 뜻이니까, 2번 식의 와이 자리에 2엑스 빼기 1을 넣을 수 있어요. [[g4]]이때 괄호를 씌워서 넣어야 해요. 5엑스 빼기 2, 괄호 2엑스 빼기 1은 4.",
+   "actions": {
+    "g0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "g1": [
+     {
+      "type": "write",
+      "id": "c1",
+      "text": "y=2x−1",
+      "x": 1000,
+      "y": 260,
+      "size": 56,
+      "gn": 6
+     },
+     {
+      "type": "write",
+      "id": "c1n",
+      "text": "⋯ ①",
+      "x": 1290,
+      "y": 260,
+      "size": 44,
+      "gn": 3
+     }
+    ],
+    "g2": [
+     {
+      "type": "write",
+      "id": "c2",
+      "text": "5x−2y=4",
+      "x": 1000,
+      "y": 390,
+      "size": 56,
+      "gn": 7
+     },
+     {
+      "type": "write",
+      "id": "c2n",
+      "text": "⋯ ②",
+      "x": 1290,
+      "y": 390,
+      "size": 44,
+      "gn": 3
+     }
+    ],
+    "g3": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "c2",
+       "from": 4,
+       "to": 4
+      }
+     },
+     {
+      "type": "write",
+      "id": "c2s",
+      "text": "2x−1",
+      "x": 0,
+      "y": 0,
+      "size": 36,
+      "over": {
+       "ref": "c2",
+       "from": 4,
+       "to": 4
+      },
+      "place": "above",
+      "color": "yellow"
+     }
+    ],
+    "g4": [
+     {
+      "type": "underline",
+      "target": "#s-par",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "c3",
+      "text": "5x−2(2x−1)=4",
+      "x": 1000,
+      "y": 510,
+      "size": 56,
+      "gn": 12
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "c3",
+       "from": 4,
+       "to": 9
+      },
+      "pad": 4
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[h1]]괄호를 풀면 5엑스 빼기 4엑스 더하기 2는 4, [[h2]]엑스는 2예요. [[h3]]괄호 없이 넣으면 빼기 1의 부호가 바뀌지 않아서 틀린 식이 돼요. [[h4]]엑스는 2를 1번 식에 대입하면 와이는 4 빼기 1, 3. [[h5]]해는 엑스는 2, 와이는 3입니다.",
+   "actions": {
+    "h1": [
+     {
+      "type": "write",
+      "id": "c4",
+      "text": "5x−4x+2=4",
+      "x": 1000,
+      "y": 620,
+      "size": 56,
+      "gn": 9
+     }
+    ],
+    "h2": [
+     {
+      "type": "write",
+      "id": "c5",
+      "text": "→ x=2",
+      "x": 0,
+      "y": 620,
+      "size": 56,
+      "after": "c4",
+      "gn": 5,
+      "gap": 50
+     }
+    ],
+    "h3": [
+     {
+      "type": "write",
+      "id": "c6",
+      "text": "5x−4x−1=4 (틀림)",
+      "x": 1420,
+      "y": 510,
+      "size": 40,
+      "gn": 14,
+      "color": "pink"
+     }
+    ],
+    "h4": [
+     {
+      "type": "write",
+      "id": "c7",
+      "text": "①에 대입 : y=4−1=3",
+      "x": 1000,
+      "y": 740,
+      "size": 50,
+      "gn": 15
+     }
+    ],
+    "h5": [
+     {
+      "type": "write",
+      "id": "c8",
+      "text": "x=2, y=3",
+      "x": 1000,
+      "y": 860,
+      "size": 56,
+      "gn": 8
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "c8",
+       "from": 0,
+       "to": 7
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[i1]]이렇게 한 방정식을 한 미지수에 대하여 풀어서 다른 방정식에 대입하여 푸는 방법을 대입법이라고 해요. [[i2]]등호 한쪽에 엑스나 와이 하나만 써 놓은 식이 있으면 대입법이 편해요. 계수를 맞추기 쉬우면 가감법이 편하고요. 어느 방법으로 풀어도 해는 같아요.",
+   "actions": {
+    "i1": [
+     {
+      "type": "underline",
+      "target": "#s-def",
+      "style": "line"
+     }
+    ],
+    "i2": [
+     {
+      "type": "underline",
+      "target": "#s-when",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[m0]]확인 문제입니다. [[m0-s1]]다음 연립방정식의 해를 차례로 구해 볼게요.[[m0-s1e]] 첫 번째, [[read14_1]]일 번 식은 엑스 더하기 3와이는 7, 이 번 식은 2엑스 더하기 와이는 4예요.[[read14_1e]] 가감법이 편해요. [[m1]]엑스를 없애려면 먼저 1번 식에 2를 곱해요. 그 식의 좌변은 2엑스 더하기 6와이, 우변은 14예요. 여기서 2번 식을 빼요. 왼쪽에서 2엑스 더하기 와이를 빼고, 오른쪽에서 4를 빼면 [[m2]]5와이는 10, 와이는 2. [[m3]]1번 식에 대입하면 엑스 더하기 6은 7, 엑스는 1. [[m4]]해는 엑스는 1, 와이는 2입니다.",
+   "actions": {
+    "m0-s1": [
+     {
+      "type": "underline",
+      "target": "#q0",
+      "style": "line",
+      "until": "m0-s1e"
+     }
+    ],
+    "m1": [
+     {
+      "type": "write",
+      "id": "r1",
+      "text": "①×2−② :",
+      "x": 1000,
+      "y": 260,
+      "size": 48,
+      "gn": 7,
+      "color": "yellow"
+     }
+    ],
+    "m2": [
+     {
+      "type": "write",
+      "id": "r2",
+      "text": "5y=10, y=2",
+      "x": 0,
+      "y": 260,
+      "size": 52,
+      "after": "r1",
+      "gn": 10,
+      "gap": 30
+     }
+    ],
+    "m3": [
+     {
+      "type": "write",
+      "id": "r3",
+      "text": "①에 대입 : x+6=7, x=1",
+      "x": 1000,
+      "y": 370,
+      "size": 50,
+      "gn": 18
+     }
+    ],
+    "m4": [
+     {
+      "type": "write",
+      "id": "r4",
+      "text": "∴ x=1, y=2",
+      "x": 1000,
+      "y": 480,
+      "size": 54,
+      "gn": 10
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r4",
+       "from": 2,
+       "to": 9
+      },
+      "pad": 8
+     }
+    ],
+    "read14_1": [
+     {
+      "type": "underline",
+      "target": "#question-4-1",
+      "style": "line",
+      "until": "read14_1e"
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "두 번째, [[read15_1]]일 번 식은 2엑스 더하기 와이는 9, 이 번 식은 2엑스 빼기 3와이는 21이에요.[[read15_1e]] [[p1]]엑스의 계수가 같으니까 1번 식에서 2번 식을 빼요. 와이 빼기 마이너스 3와이는 4와이니까, [[p2]]4와이는 마이너스 12, 와이는 마이너스 3. [[p3]]1번 식에 대입하면 2엑스 빼기 3은 9, 엑스는 6. [[p4]]해는 엑스는 6, 와이는 마이너스 3입니다.",
+   "actions": {
+    "p1": [
+     {
+      "type": "write",
+      "id": "r9",
+      "text": "①−② :",
+      "x": 1000,
+      "y": 640,
+      "size": 48,
+      "gn": 5,
+      "color": "yellow"
+     }
+    ],
+    "p2": [
+     {
+      "type": "write",
+      "id": "r10",
+      "text": "4y=−12, y=−3",
+      "x": 0,
+      "y": 640,
+      "size": 52,
+      "after": "r9",
+      "gn": 12,
+      "gap": 30
+     }
+    ],
+    "p3": [
+     {
+      "type": "write",
+      "id": "r11",
+      "text": "①에 대입 : 2x−3=9, x=6",
+      "x": 1000,
+      "y": 750,
+      "size": 50,
+      "gn": 19
+     }
+    ],
+    "p4": [
+     {
+      "type": "write",
+      "id": "r12",
+      "text": "∴ x=6, y=−3",
+      "x": 1000,
+      "y": 860,
+      "size": 54,
+      "gn": 11
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r12",
+       "from": 2,
+       "to": 10
+      },
+      "pad": 8
+     }
+    ],
+    "read15_1": [
+     {
+      "type": "underline",
+      "target": "#question-4-2",
+      "style": "line",
+      "until": "read15_1e"
+     }
+    ]
+   }
+  },
+  {
+   "say": "마지막 확인 문제예요. [[read16_1]]연립방정식의 해를 구해 볼게요.[[read16_1e]] [[read16_2]]일 번 식은 엑스는 와이 더하기 3, 이 번 식은 2엑스 더하기 3와이는 11이에요.[[read16_2e]] [[n1-s1]]1번 식에서 엑스가 와이 더하기 3과 같다고 주어졌어요. 그래서 대입법이 편해요. 2번 식의 엑스 자리에 와이 더하기 3 전체를 넣어요. [[n2]]와이 더하기 3 전체에 2를 곱하고 3와이를 더한 값이 11이에요. [[n3]]괄호를 풀면 5와이 더하기 6은 11, 와이는 1. [[n4]]1번 식에 대입하면 엑스는 4. [[n5]]해는 엑스는 4, 와이는 1입니다. 오늘은 연립방정식을 푸는 두 가지 방법, 가감법과 대입법을 배웠어요. 다음 시간에는 괄호나 분수가 있는 여러 가지 연립방정식을 풀어 보겠습니다.",
+   "actions": {
+    "n2": [
+     {
+      "type": "write",
+      "id": "r5",
+      "text": "2(y+3)+3y=11",
+      "x": 1000,
+      "y": 280,
+      "size": 54,
+      "gn": 12
+     }
+    ],
+    "n3": [
+     {
+      "type": "write",
+      "id": "r6",
+      "text": "→ 5y=5, y=1",
+      "x": 0,
+      "y": 280,
+      "size": 50,
+      "after": "r5",
+      "gn": 11,
+      "gap": 40
+     }
+    ],
+    "n4": [
+     {
+      "type": "write",
+      "id": "r7",
+      "text": "x=1+3=4",
+      "x": 1000,
+      "y": 400,
+      "size": 54,
+      "gn": 7
+     }
+    ],
+    "n5": [
+     {
+      "type": "write",
+      "id": "r8",
+      "text": "∴ x=4, y=1",
+      "x": 1000,
+      "y": 520,
+      "size": 54,
+      "gn": 10
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r8",
+       "from": 2,
+       "to": 9
+      },
+      "pad": 8
+     }
+    ],
+    "read16_1": [
+     {
+      "type": "underline",
+      "target": "#q0b",
+      "style": "line",
+      "until": "read16_1e"
+     }
+    ],
+    "read16_2": [
+     {
+      "type": "underline",
+      "target": "#question-5-1",
+      "style": "line",
+      "until": "read16_2e"
+     }
+    ]
+   },
+   "screen": 5
+  }
+ ]
+}

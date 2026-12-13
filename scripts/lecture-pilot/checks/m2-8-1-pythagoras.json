@@ -1,0 +1,387 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-8-1-pythagoras",
+    "unitCode": "J20801",
+    "grade": "중2",
+    "chapter": "8. 피타고라스 정리",
+    "section": "피타고라스 정리"
+  },
+  "sourceRevision": "9e761c20d106f3504403da3b7af256317fbfc41de2fd034d2c0ee2f18b4aabd9",
+  "editionRevision": "c2237c48c75ce35d92c6390de56dc07ab89f32891f7aab631866cf3e85493218",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-8-1-pythagoras",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 8,
+            "marker": "q0",
+            "action": 0,
+            "target": "#q1",
+            "until": "q0e"
+          }
+        ]
+      },
+      "prompt": "가로가 $12$, 세로가 $9$인 직사각형의 대각선의 길이는?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x = 15",
+          "source": {
+            "screen": 4,
+            "segment": 8,
+            "marker": "q1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "15",
+          "source": {
+            "screen": 4,
+            "segment": 8,
+            "marker": "q1-s1",
+            "action": 0,
+            "ref": "a1",
+            "from": 30,
+            "to": 31
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. x^2 = 12^2 + 9^2 = 225  ∴ x = 15",
+          "source": {
+            "screen": 4,
+            "segment": 8,
+            "marker": "q1",
+            "action": 0,
+            "ref": "a1"
+          }
+        }
+      ],
+      "id": "lecture:m2-8-1-pythagoras:1",
+      "externalId": "lecture:m2-8-1-pythagoras:1:c2237c48c75ce35d92c6390d",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "15"
+      },
+      "solution": {
+        "markdown": "대각선은 빗변이므로 $x^2=12^2+9^2=225$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 대각선은 빗변이므로 $x^2=12^2+9^2=225$다.",
+        "9:12:15는 3:4:5의 3배이며 $3^2+4^2=5^2$이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q2",
+            "action": 0,
+            "target": "#q2",
+            "until": "q2e"
+          }
+        ]
+      },
+      "prompt": "빗변의 길이가 $25$, 한 변의 길이가 $7$인 직각삼각형의 나머지 한 변의 길이는?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x = 24",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q3",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "24",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q3-s1",
+            "action": 0,
+            "ref": "a2",
+            "from": 30,
+            "to": 31
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. x^2 = 25^2 − 7^2 = 576  ∴ x = 24",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q3",
+            "action": 0,
+            "ref": "a2"
+          }
+        }
+      ],
+      "id": "lecture:m2-8-1-pythagoras:2",
+      "externalId": "lecture:m2-8-1-pythagoras:2:c2237c48c75ce35d92c6390d",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "24"
+      },
+      "solution": {
+        "markdown": "다른 직각변을 $x$라 하면 $x^2=25^2-7^2=576$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 다른 직각변을 $x$라 하면 $x^2=25^2-7^2=576$이다.",
+        "$24^2+7^2=576+49=625=25^2$로 길이를 대입해 확인한다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q4",
+            "action": 0,
+            "target": "#q3",
+            "until": "q4e"
+          }
+        ]
+      },
+      "prompt": "세 변의 길이가 $8$, $15$, $17$인 삼각형은 직각삼각형인가?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 직각삼각형",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q5",
+            "action": 0,
+            "ref": "a3b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "직각삼각형",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q5",
+            "action": 1,
+            "ref": "a3b",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. 8^2 + 15^2 = 289 = 17^2",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q4-s1",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "∴ 직각삼각형",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q5",
+            "action": 0,
+            "ref": "a3b"
+          }
+        }
+      ],
+      "id": "lecture:m2-8-1-pythagoras:3",
+      "externalId": "lecture:m2-8-1-pythagoras:3:c2237c48c75ce35d92c6390d",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "직각삼각형이다."
+      },
+      "solution": {
+        "markdown": "두 짧은 변의 제곱의 합이 $64+225=289=17^2$이다. 피타고라스 정리의 역으로 직각이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 두 짧은 변의 제곱의 합이 $64+225=289=17^2$이다. 피타고라스 정리의 역으로 직각이다.",
+        "8과 15가 직각으로 만나는 삼각형을 작도하면 빗변이 17이다. 세 변이 모두 같으므로 주어진 삼각형과 합동이다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 3,
+            "anchors": [
+              "q4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q6",
+            "action": 0,
+            "target": "#q4",
+            "until": "q6e"
+          }
+        ]
+      },
+      "prompt": "세 변의 길이가 $5$, $7$, $9$인 삼각형은 직각삼각형인가?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 직각삼각형이 아니다",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q7",
+            "action": 0,
+            "ref": "a4b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "직각삼각형이 아니다",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q7",
+            "action": 1,
+            "ref": "a4b",
+            "from": 2,
+            "to": 11
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "4. 5^2 + 7^2 = 74 ≠ 81 = 9^2",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q6-s1",
+            "action": 0,
+            "ref": "a4"
+          }
+        },
+        {
+          "latex": "∴ 직각삼각형이 아니다",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q7",
+            "action": 0,
+            "ref": "a4b"
+          }
+        }
+      ],
+      "id": "lecture:m2-8-1-pythagoras:4",
+      "externalId": "lecture:m2-8-1-pythagoras:4:c2237c48c75ce35d92c6390d",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "직각삼각형이 아니다."
+      },
+      "solution": {
+        "markdown": "$5^2+7^2=74$이며 가장 긴 변의 제곱 $9^2=81$과 다르다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $5^2+7^2=74$이며 가장 긴 변의 제곱 $9^2=81$과 다르다.",
+        "빗변이 9라면 변 5에 대응하는 다른 직각변의 제곱은 56이어야 한다. 7의 제곱 49는 이에 못 미친다."
+      ]
+    }
+  ]
+}

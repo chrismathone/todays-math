@@ -1,0 +1,394 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-4-7-apply-speed",
+    "unitCode": "J20407",
+    "grade": "중2",
+    "chapter": "4. 함수",
+    "section": "일차함수의 활용(속력, 도형, 기타)"
+  },
+  "sourceRevision": "5d703f00d0388c6127bb28d0ae180394e798bd1a9bc9bdd93ea6baed60a33b96",
+  "editionRevision": "01e27181ba30d06e3de65330c1750d92ff2c265c278f12e4f0c656bb937a816d",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-4-7-apply-speed",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [
+    {
+      "id": "instruction-1",
+      "kind": "instruction",
+      "markdown": "자동차가 A 지점을 출발하여 $240$km 떨어진 B 지점까지 시속 $60$km로 간다.",
+      "problemNumbers": [
+        1,
+        2
+      ],
+      "source": {
+        "screen": 3,
+        "block": 0,
+        "anchors": [
+          "question-3-0-1",
+          "question-3-0-2"
+        ]
+      }
+    }
+  ],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [
+        "instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 1,
+            "anchors": [
+              "question-3-1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 10,
+            "marker": "read11_3",
+            "action": 0,
+            "target": "#question-3-1",
+            "until": "read11_3e"
+          }
+        ]
+      },
+      "prompt": "$x$시간 후 B까지 남은 거리를 $y$km라 할 때, 관계식",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ y=−60x+240",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "o2",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "y=−60x+240",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "o2",
+            "action": 1,
+            "ref": "r1",
+            "from": 2,
+            "to": 99
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "간 거리 : 60x",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "o1",
+            "action": 0,
+            "ref": "r0"
+          }
+        },
+        {
+          "latex": "∴ y=−60x+240",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "o2",
+            "action": 0,
+            "ref": "r1"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-7-apply-speed:1",
+      "externalId": "lecture:m2-4-7-apply-speed:1:01e27181ba30d06e3de65330",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$y=-60x+240$"
+      },
+      "solution": {
+        "markdown": "처음 거리 240킬로미터에서 이동한 거리 $60x$킬로미터를 뺀다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 처음 거리 240킬로미터에서 이동한 거리 $60x$킬로미터를 뺀다.",
+        "1시간 후 180, 4시간 후 0이어서 시간당 60씩 줄고 출발 거리가 맞다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [
+        "instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 2,
+            "anchors": [
+              "question-3-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 11,
+            "marker": "read12_1",
+            "action": 0,
+            "target": "#question-3-2",
+            "until": "read12_1e"
+          }
+        ]
+      },
+      "prompt": "남은 거리가 $60$km가 되는 것은 몇 시간 후인가?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 3시간 후",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "p4",
+            "action": 0,
+            "ref": "r4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "3시간 후",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "answer12_2",
+            "action": 0,
+            "ref": "r4",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "60=−60x+240",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "p2",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "60x=180, x=3",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "p3",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "∴ 3시간 후",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "p4",
+            "action": 0,
+            "ref": "r4"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-7-apply-speed:2",
+      "externalId": "lecture:m2-4-7-apply-speed:2:01e27181ba30d06e3de65330",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "3시간 후"
+      },
+      "solution": {
+        "markdown": "$60=-60x+240$이라 $60x=180$, $x=3$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $60=-60x+240$이라 $60x=180$, $x=3$이다.",
+        "180킬로미터를 이동해야 하고 한 시간에 60킬로미터씩 가므로 세 시간이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 3,
+            "anchors": [
+              "question-3-3-1",
+              "question-3-3-2",
+              "question-3-3-3",
+              "question-3-3-4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 12,
+            "marker": "read13_1",
+            "action": 0,
+            "target": "#question-3-3-1",
+            "until": "read13_1e"
+          },
+          {
+            "screen": 3,
+            "segment": 12,
+            "marker": "read13_2",
+            "action": 0,
+            "target": "#question-3-3-2",
+            "until": "read13_2e"
+          },
+          {
+            "screen": 3,
+            "segment": 12,
+            "marker": "read13_3",
+            "action": 0,
+            "target": "#question-3-3-3",
+            "until": "read13_3e"
+          },
+          {
+            "screen": 3,
+            "segment": 12,
+            "marker": "read13_4",
+            "action": 0,
+            "target": "#question-3-3-4",
+            "until": "read13_4e"
+          }
+        ]
+      },
+      "prompt": "가로 BC가 $12$cm, 세로 AB가 $8$cm인 직사각형 ABCD에서 점 P가 B에서 C까지 변 BC를 따라 매초 $3$cm씩 움직인다. 직사각형에서 삼각형 ABP를 뺀 나머지 넓이가 $72\\text{cm}^2$가 되는 것은 몇 초 후인가?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 2초 후",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "q5",
+            "action": 0,
+            "ref": "r8"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "2초 후",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "answer13_5",
+            "action": 0,
+            "ref": "r8",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "△ABP=\\frac{1}{2}×3x×8=12x",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "q2",
+            "action": 0,
+            "ref": "r5"
+          }
+        },
+        {
+          "latex": "→ y=−12x+96",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "q3",
+            "action": 0,
+            "ref": "r6"
+          }
+        },
+        {
+          "latex": "72=−12x+96, x=2",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "q4",
+            "action": 0,
+            "ref": "r7"
+          }
+        },
+        {
+          "latex": "∴ 2초 후",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "q5",
+            "action": 0,
+            "ref": "r8"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-7-apply-speed:3",
+      "externalId": "lecture:m2-4-7-apply-speed:3:01e27181ba30d06e3de65330",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "2초 후"
+      },
+      "solution": {
+        "markdown": "$x$초 후 BP는 $3x$센티미터다. 남은 넓이는 $96-\\frac12(3x)8=96-12x$이며, 이를 72로 두면 $x=2$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $x$초 후 BP는 $3x$센티미터다. 남은 넓이는 $96-\\frac12(3x)8=96-12x$이며, 이를 72로 두면 $x=2$이다.",
+        "사라져야 할 넓이는 $96-72=24$다. 높이 8인 삼각형의 밑변은 $2(24)/8=6$이고, 이 거리를 2초 만에 간다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "80f8822a8d7a0191963a6af86f1a622794fd17bb83a4a44f6d3c86e1c40e4b07"
+  }
+}

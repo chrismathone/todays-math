@@ -1,0 +1,1405 @@
+{
+ "id": "m1-2-4-multiply",
+ "title": "유리수의 곱셈",
+ "grade": "중1",
+ "chapter": "2. 정수와 유리수",
+ "section": "유리수의 곱셈",
+ "order": 4,
+ "unitLabel": "중1 · Ⅱ. 정수와 유리수",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "13",
+   "heading": "곱셈의 부호",
+   "unit": "중1 · Ⅱ. 정수와 유리수",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>부호가 같은 두 수의 곱셈</b><br><span id=\"d-same\">두 수의 절댓값의 곱에 양의 부호 $+$를 붙인다.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<b>부호가 다른 두 수의 곱셈</b><br><span id=\"d-diff\">두 수의 절댓값의 곱에 음의 부호 $-$를 붙인다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-zero\">어떤 수와 0의 곱은 항상 0이다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "13",
+   "heading": "두 수의 곱셈",
+   "unit": "중1 · Ⅱ. 정수와 유리수",
+   "blocks": [
+    {
+     "kind": "step",
+     "html": "① <span id=\"m1\">부호를 먼저 정한다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"m2\">절댓값끼리 곱한다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "$(-4)\\times(-5)=+(4\\times5)=+20$"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"m-cut\">분수끼리 곱할 때는 먼저 약분하면 편리하다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "14",
+   "heading": "곱셈의 계산 법칙",
+   "unit": "중1 · Ⅱ. 정수와 유리수",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>교환법칙</b> &nbsp;<span id=\"t-comm\">$a\\times b=b\\times a$</span><br><b>결합법칙</b> &nbsp;<span id=\"t-assoc\">$(a\\times b)\\times c=a\\times(b\\times c)$</span>"
+    },
+    {
+     "kind": "sub",
+     "html": "셋 이상의 수의 곱셈"
+    },
+    {
+     "kind": "line",
+     "html": "0이 하나라도 있으면 곱은 0이다."
+    },
+    {
+     "kind": "step",
+     "html": "① 모두 0이 아닐 때 부호 : 음수가 <span id=\"t-even\">짝수 개이면 $+$</span>, <span id=\"t-odd\">홀수 개이면 $-$</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"t-abs\">절댓값 : 각 수의 절댓값의 곱</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "15",
+   "heading": "거듭제곱",
+   "unit": "중1 · Ⅱ. 정수와 유리수",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"p1\">$(-2)^2=(-2)\\times(-2)=+4$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"p2\">$(-2)^3=(-2)\\times(-2)\\times(-2)=-8$</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"p-warn\">$-2^2=-(2\\times2)=-4$</span> &nbsp;→ $(-2)^2$과 다르다."
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"p-one\">$(-1)^{\\text{짝수}}=1$, &nbsp;$(-1)^{\\text{홀수}}=-1$</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "16",
+   "heading": "분배법칙",
+   "unit": "중1 · Ⅱ. 정수와 유리수",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>분배법칙</b><br><span id=\"r-d1\">$a\\times(b+c)=a\\times b+a\\times c$</span><br><span id=\"r-d2\">$(a+b)\\times c=a\\times c+b\\times c$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"r-use\">괄호 안을 먼저 계산하기 번거로울 때 편리하다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 5,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중1 · Ⅱ. 정수와 유리수",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. $\\left(-\\frac{5}{6}\\right)\\times\\left(+\\frac{3}{10}\\right)$을 계산하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. $(-2)\\times(+5)\\times(-3)\\times(-1)$을 계산하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q3\">3. $-2^2\\times(-1)^5$을 계산하시오.</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "덧셈과 뺄셈에 이어 이번에는 유리수의 곱셈을 해 볼 텐데, [[a0]]곱셈의 부호부터 알아볼게요. [[a1]]양의 3 곱하기 양의 2는 양의 6이에요.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "write",
+      "id": "A0",
+      "text": "(+3)×(+2) = +6",
+      "x": 1000,
+      "y": 260,
+      "size": 50,
+      "gn": 14
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]곱하는 수를 1씩 줄여 볼까요? 양의 3 곱하기 양의 1은 양의 3, [[b2]]양의 3 곱하기 0은 0. 곱하는 수가 1 작아질 때마다 곱은 3씩 작아지죠. [[b3]]이 규칙대로라면 양의 3 곱하기 음의 1은 음의 3, [[b4]]양의 3 곱하기 음의 2는 음의 6입니다.",
+   "actions": {
+    "b1": [
+     {
+      "type": "write",
+      "id": "A1",
+      "text": "(+3)×(+1) = +3",
+      "x": 1000,
+      "y": 370,
+      "size": 50,
+      "gn": 14
+     }
+    ],
+    "b2": [
+     {
+      "type": "write",
+      "id": "A2",
+      "text": "(+3)×0 = 0",
+      "x": 1000,
+      "y": 480,
+      "size": 50,
+      "gn": 10
+     }
+    ],
+    "b3": [
+     {
+      "type": "write",
+      "id": "A3",
+      "text": "(+3)×(−1) = −3",
+      "x": 1000,
+      "y": 590,
+      "size": 50,
+      "gn": 14
+     }
+    ],
+    "b4": [
+     {
+      "type": "write",
+      "id": "A4",
+      "text": "(+3)×(−2) = −6",
+      "x": 1000,
+      "y": 700,
+      "size": 50,
+      "gn": 14
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]이번에는 음의 3에 곱해 볼게요. 음의 3 곱하기 양의 2는 음의 3을 두 번 더한 것이니까 음의 6, [[c2]]음의 3 곱하기 양의 1은 음의 3, [[c3]]음의 3 곱하기 0은 0이에요. 이번에는 곱하는 수가 1 작아질 때마다 곱이 3씩 커집니다.",
+   "actions": {
+    "c1": [
+     {
+      "type": "write",
+      "id": "B0",
+      "text": "(−3)×(+2) = −6",
+      "x": 1440,
+      "y": 260,
+      "size": 50,
+      "gn": 14
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "B1",
+      "text": "(−3)×(+1) = −3",
+      "x": 1440,
+      "y": 370,
+      "size": 50,
+      "gn": 14
+     }
+    ],
+    "c3": [
+     {
+      "type": "write",
+      "id": "B2",
+      "text": "(−3)×0 = 0",
+      "x": 1440,
+      "y": 480,
+      "size": 50,
+      "gn": 10
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d1]]그러니까 음의 3 곱하기 음의 1은 양의 3, [[d2]]음의 3 곱하기 음의 2는 양의 6이에요. 음수에 음수를 곱하면 양수가 되는 거죠.",
+   "actions": {
+    "d1": [
+     {
+      "type": "write",
+      "id": "B3",
+      "text": "(−3)×(−1) = +3",
+      "x": 1440,
+      "y": 590,
+      "size": 50,
+      "gn": 14
+     }
+    ],
+    "d2": [
+     {
+      "type": "write",
+      "id": "B4",
+      "text": "(−3)×(−2) = +6",
+      "x": 1440,
+      "y": 700,
+      "size": 50,
+      "gn": 14
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "B4",
+       "from": 12,
+       "to": 12
+      },
+      "pad": 5
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[e1]]정리하면, 부호가 같은 두 수의 곱은 절댓값의 곱에 양의 부호를 붙이고, [[e2]]부호가 다른 두 수의 곱은 절댓값의 곱에 음의 부호를 붙여요. [[e3]]어떤 수에 0을 곱하면 항상 0입니다.",
+   "actions": {
+    "e1": [
+     {
+      "type": "underline",
+      "target": "#d-same",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "S1",
+      "text": "같은 부호 → +",
+      "x": 1000,
+      "y": 850,
+      "size": 52,
+      "gn": 9
+     }
+    ],
+    "e2": [
+     {
+      "type": "underline",
+      "target": "#d-diff",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "S2",
+      "text": "다른 부호 → −",
+      "x": 1440,
+      "y": 850,
+      "size": 52,
+      "gn": 9
+     }
+    ],
+    "e3": [
+     {
+      "type": "underline",
+      "target": "#d-zero",
+      "style": "line"
+     },
+     {
+      "type": "loop",
+      "refs": [
+       "A2",
+       "B2"
+      ],
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[f0]]이 규칙으로 계산해 볼게요. [[f0-s1]]부호를 먼저 정하고 [[f0-s2]]절댓값끼리 곱하면 됩니다. [[f1]]음의 4 곱하기 음의 5는 부호가 같으니까 양의 부호, [[f2]]절댓값의 곱 4 곱하기 5는 20, [[f3]]답은 양의 20이에요.",
+   "actions": {
+    "f0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "f0-s1": [
+     {
+      "type": "underline",
+      "target": "#m1",
+      "style": "line"
+     }
+    ],
+    "f0-s2": [
+     {
+      "type": "underline",
+      "target": "#m2",
+      "style": "line"
+     }
+    ],
+    "f1": [
+     {
+      "type": "write",
+      "id": "f1",
+      "text": "(−4)×(−5)",
+      "x": 1000,
+      "y": 270,
+      "size": 54,
+      "gn": 9
+     }
+    ],
+    "f2": [
+     {
+      "type": "write",
+      "id": "f1b",
+      "text": " = +(4×5)",
+      "x": 0,
+      "y": 270,
+      "size": 54,
+      "after": "f1",
+      "gn": 9
+     }
+    ],
+    "f3": [
+     {
+      "type": "write",
+      "id": "f1c",
+      "text": ", ∴ +20",
+      "x": 0,
+      "y": 270,
+      "size": 54,
+      "after": "f1b",
+      "gn": 7,
+      "gap": 4
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "f1c",
+       "from": 2,
+       "to": 6
+      },
+      "pad": 6
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[g1]]양의 6 곱하기 음의 3분의 1은 부호가 다르니까 음의 부호, [[g2]]6 곱하기 3분의 1은 2니까 [[g3]]음의 2입니다.",
+   "actions": {
+    "g1": [
+     {
+      "type": "write",
+      "id": "g1",
+      "text": "(+6)×(−\\f{1}{3})",
+      "x": 1000,
+      "y": 420,
+      "size": 54,
+      "gn": 11
+     }
+    ],
+    "g2": [
+     {
+      "type": "write",
+      "id": "g1b",
+      "text": " = −(6×\\f{1}{3})",
+      "x": 0,
+      "y": 420,
+      "size": 54,
+      "after": "g1",
+      "gn": 11
+     }
+    ],
+    "g3": [
+     {
+      "type": "write",
+      "id": "g1c",
+      "text": ", ∴ −2",
+      "x": 0,
+      "y": 420,
+      "size": 54,
+      "after": "g1b",
+      "gn": 6,
+      "gap": 4
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "g1c",
+       "from": 2,
+       "to": 5
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[h1]]음의 4분의 3 곱하기 음의 9분의 8은 부호가 같으니까 양의 부호예요. [[h2]]절댓값을 곱할 때는 약분부터 합니다. [[h3]]3과 9를 3으로 나누면 1과 3, [[h4]]4와 8을 4로 나누면 1과 2. [[h5]]그래서 양의 3분의 2입니다.",
+   "actions": {
+    "h1": [
+     {
+      "type": "write",
+      "id": "h1",
+      "text": "(−\\f{3}{4})×(−\\f{8}{9})",
+      "x": 1000,
+      "y": 590,
+      "size": 54,
+      "gn": 13
+     },
+     {
+      "type": "write",
+      "id": "h2",
+      "text": "= +(\\f{3}{4}×\\f{8}{9})",
+      "x": 1000,
+      "y": 760,
+      "size": 54,
+      "gn": 12
+     }
+    ],
+    "h2": [
+     {
+      "type": "underline",
+      "target": "#m-cut",
+      "style": "line"
+     }
+    ],
+    "h3": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "h2",
+       "from": 4,
+       "to": 4
+      }
+     },
+     {
+      "type": "write",
+      "id": "c3",
+      "text": "1",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "h2",
+       "from": 4,
+       "to": 4
+      },
+      "place": "above",
+      "color": "yellow"
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "h2",
+       "from": 10,
+       "to": 10
+      }
+     },
+     {
+      "type": "write",
+      "id": "c9",
+      "text": "3",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "h2",
+       "from": 10,
+       "to": 10
+      },
+      "place": "below",
+      "color": "yellow"
+     }
+    ],
+    "h4": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "h2",
+       "from": 6,
+       "to": 6
+      }
+     },
+     {
+      "type": "write",
+      "id": "c4",
+      "text": "1",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "h2",
+       "from": 6,
+       "to": 6
+      },
+      "place": "below",
+      "color": "yellow"
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "h2",
+       "from": 8,
+       "to": 8
+      }
+     },
+     {
+      "type": "write",
+      "id": "c8",
+      "text": "2",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "h2",
+       "from": 8,
+       "to": 8
+      },
+      "place": "above",
+      "color": "yellow"
+     }
+    ],
+    "h5": [
+     {
+      "type": "write",
+      "id": "h3",
+      "text": ", ∴ +\\f{2}{3}",
+      "x": 0,
+      "y": 760,
+      "size": 54,
+      "after": "h2",
+      "gn": 8,
+      "gap": 24
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "h3",
+       "from": 2,
+       "to": 7
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[i1]]음수끼리 곱하면 양수예요. 부호부터 정하는 습관을 들이세요.",
+   "actions": {
+    "i1": [
+     {
+      "type": "write",
+      "id": "i1",
+      "text": "(−) × (−) = (+)",
+      "x": 1000,
+      "y": 910,
+      "size": 50,
+      "gn": 15
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "i1",
+       "from": 12,
+       "to": 14
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[j0]]곱셈에도 덧셈처럼 교환법칙과 결합법칙이 있어요. [[j1]]두 수를 바꾸어 곱해도 되고, [[j2]]세 수를 곱할 때 어느 두 수를 먼저 곱해도 결과가 같습니다.",
+   "actions": {
+    "j0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "j1": [
+     {
+      "type": "underline",
+      "target": "#t-comm",
+      "style": "line"
+     }
+    ],
+    "j2": [
+     {
+      "type": "underline",
+      "target": "#t-assoc",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[k1]]음의 4 곱하기 양의 7 곱하기 음의 25를 계산해 볼게요. [[k2]]교환법칙으로 양의 7과 음의 25의 자리를 바꾸고, [[k3]]결합법칙으로 음의 4와 음의 25를 먼저 곱하면 양의 100. [[k4]]양의 100 곱하기 양의 7은 양의 700입니다.",
+   "actions": {
+    "k1": [
+     {
+      "type": "write",
+      "id": "k1",
+      "text": "(−4)×(+7)×(−25)",
+      "x": 1000,
+      "y": 270,
+      "size": 54,
+      "gn": 15
+     }
+    ],
+    "k2": [
+     {
+      "type": "write",
+      "id": "k2",
+      "text": "= (−4)×(−25)×(+7)",
+      "x": 1000,
+      "y": 390,
+      "size": 54,
+      "gn": 17
+     },
+     {
+      "type": "write",
+      "id": "k2n",
+      "text": "교환법칙",
+      "x": 1590,
+      "y": 390,
+      "size": 42,
+      "gn": 4,
+      "color": "yellow"
+     }
+    ],
+    "k3": [
+     {
+      "type": "loop",
+      "refs": [
+       {
+        "ref": "k2",
+        "from": 2,
+        "to": 11
+       }
+      ],
+      "pad": 8,
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "k3",
+      "text": "= (+100)×(+7)",
+      "x": 1000,
+      "y": 510,
+      "size": 54,
+      "gn": 13
+     }
+    ],
+    "k4": [
+     {
+      "type": "write",
+      "id": "k4",
+      "text": "∴ +700",
+      "x": 1060,
+      "y": 610,
+      "size": 54,
+      "gn": 6
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "k4",
+       "from": 0,
+       "to": 5
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[l1]]세 개 이상의 수를 곱할 때, 곱하는 수 중에 0이 하나라도 있으면 곱은 0이에요. 모두 0이 아닐 때는 음수 두 개씩의 곱이 양수가 되니까, [[l2]]음수가 짝수 개이면 양의 부호, [[l3]]홀수 개이면 음의 부호입니다. [[l4]]방금 식은 음수가 두 개라서 양수였죠.",
+   "actions": {
+    "l2": [
+     {
+      "type": "underline",
+      "target": "#t-even",
+      "style": "line"
+     }
+    ],
+    "l3": [
+     {
+      "type": "underline",
+      "target": "#t-odd",
+      "style": "line"
+     }
+    ],
+    "l4": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "k1",
+       "from": 1,
+       "to": 2
+      },
+      "pad": 5
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "k1",
+       "from": 11,
+       "to": 13
+      },
+      "pad": 5
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[m1]]음의 1 곱하기 음의 2 곱하기 음의 3은 음수가 세 개니까 음의 부호, [[m2]]절댓값의 곱은 6이니까 [[m3]]음의 6이에요.",
+   "actions": {
+    "m1": [
+     {
+      "type": "write",
+      "id": "m1",
+      "text": "(−1)×(−2)×(−3)",
+      "x": 1000,
+      "y": 680,
+      "size": 54,
+      "gn": 14
+     }
+    ],
+    "m2": [
+     {
+      "type": "underline",
+      "target": "#t-abs",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "m2",
+      "text": "= −(1×2×3)",
+      "x": 1000,
+      "y": 800,
+      "size": 54,
+      "gn": 10
+     }
+    ],
+    "m3": [
+     {
+      "type": "write",
+      "id": "m3",
+      "text": "∴ −6",
+      "x": 1060,
+      "y": 910,
+      "size": 54,
+      "gn": 4
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "m3",
+       "from": 0,
+       "to": 3
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "이번에는 음수의 [[n0]]거듭제곱이에요. [[n1]]음의 2의 제곱은 음의 2를 두 번 곱한 것이니까, 음수가 두 개라서 양의 4. [[n2]]음의 2의 세제곱은 음의 2를 세 번 곱하니까, 음수가 세 개라서 음의 8이에요.",
+   "actions": {
+    "n0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "n1": [
+     {
+      "type": "underline",
+      "target": "#p1",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "n1",
+      "text": "(−2)^2 = (−2)×(−2) = +4",
+      "x": 1000,
+      "y": 270,
+      "size": 52,
+      "gn": 22
+     }
+    ],
+    "n2": [
+     {
+      "type": "underline",
+      "target": "#p2",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "n2",
+      "text": "(−2)^3 = (−2)×(−2)×(−2) = −8",
+      "x": 1000,
+      "y": 390,
+      "size": 52,
+      "gn": 27
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[o1]]여기서 많이 하는 실수가 있어요. [[o2]]괄호 없이 마이너스 2의 제곱이라고 쓰면, 제곱은 2에만 붙어요. 그래서 2의 제곱인 4에 음의 부호를 붙인 음의 4입니다. [[o3]]괄호가 있는 음의 2의 제곱, 양의 4와 다르니까 괄호를 꼭 확인하세요.",
+   "actions": {
+    "o1": [
+     {
+      "type": "underline",
+      "target": "#p-warn",
+      "style": "line"
+     }
+    ],
+    "o2": [
+     {
+      "type": "write",
+      "id": "o2",
+      "text": "−2^2 = −(2×2) = −4",
+      "x": 1000,
+      "y": 540,
+      "size": 52,
+      "gn": 17
+     }
+    ],
+    "o3": [
+     {
+      "type": "write",
+      "id": "o3",
+      "text": "(−2)^2 ≠ −2^2",
+      "x": 1000,
+      "y": 660,
+      "size": 52,
+      "gn": 11
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "o3",
+       "from": 0,
+       "to": 4
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[p1]]음의 1의 거듭제곱은 지수가 짝수이면 1, [[p2]]지수가 홀수이면 음의 1입니다. [[p3]]그래서 음의 1의 100제곱은 1이에요.",
+   "actions": {
+    "p1": [
+     {
+      "type": "underline",
+      "target": "#p-one",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "p1",
+      "text": "(−1)^2 = 1",
+      "x": 1000,
+      "y": 800,
+      "size": 52,
+      "gn": 9
+     }
+    ],
+    "p2": [
+     {
+      "type": "write",
+      "id": "p2",
+      "text": "(−1)^3 = −1",
+      "x": 1400,
+      "y": 800,
+      "size": 52,
+      "gn": 10
+     }
+    ],
+    "p3": [
+     {
+      "type": "write",
+      "id": "p3",
+      "text": "(−1)^{100} = 1",
+      "x": 1000,
+      "y": 920,
+      "size": 52,
+      "gn": 11
+     }
+    ]
+   }
+  },
+  {
+   "say": "마지막으로 [[q0]]분배법칙이에요. [[q1]]어떤 수에 두 수의 합을 곱한 것은, 그 수를 각각에 곱해서 더한 것과 같아요. [[q2]]두 수의 합에 어떤 수를 곱할 때도 마찬가지입니다.",
+   "actions": {
+    "q0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-4",
+      "style": "line"
+     }
+    ],
+    "q1": [
+     {
+      "type": "underline",
+      "target": "#r-d1",
+      "style": "line"
+     }
+    ],
+    "q2": [
+     {
+      "type": "underline",
+      "target": "#r-d2",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "[[r1]]음의 6 곱하기, 괄호 2분의 1 더하기 3분의 1을 계산해 볼게요. [[r2]]분배법칙으로 음의 6을 2분의 1과 3분의 1에 각각 곱하면, [[r3]]음의 3 더하기 음의 2, [[r4]]음의 5입니다. 괄호 안부터 계산하기 번거로울 때 이렇게 하면 편해요.",
+   "actions": {
+    "r1": [
+     {
+      "type": "write",
+      "id": "r1",
+      "text": "(−6)×(\\f{1}{2}+\\f{1}{3})",
+      "x": 1000,
+      "y": 270,
+      "size": 54,
+      "gn": 14
+     }
+    ],
+    "r2": [
+     {
+      "type": "write",
+      "id": "r2",
+      "text": "= (−6)×\\f{1}{2}+(−6)×\\f{1}{3}",
+      "x": 1000,
+      "y": 420,
+      "size": 54,
+      "gn": 19
+     }
+    ],
+    "r3": [
+     {
+      "type": "write",
+      "id": "r3",
+      "text": "= (−3)+(−2)",
+      "x": 1000,
+      "y": 550,
+      "size": 54,
+      "gn": 11
+     }
+    ],
+    "r4": [
+     {
+      "type": "write",
+      "id": "r4",
+      "text": ", ∴ −5",
+      "x": 0,
+      "y": 550,
+      "size": 54,
+      "after": "r3",
+      "gn": 6,
+      "gap": 26
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r4",
+       "from": 2,
+       "to": 5
+      },
+      "pad": 6
+     },
+     {
+      "type": "underline",
+      "target": "#r-use",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[s1]]거꾸로 쓸 수도 있어요. 양의 13 곱하기 음의 7, 더하기 양의 13 곱하기 음의 3은 [[s2]]양의 13으로 묶고 남은 음의 7과 음의 3을 중괄호로 묶어요. [[s3]]중괄호 안은 음의 10, [[s4]]답은 음의 130입니다.",
+   "actions": {
+    "s1": [
+     {
+      "type": "write",
+      "id": "s1",
+      "text": "(+13)×(−7)+(+13)×(−3)",
+      "x": 1000,
+      "y": 670,
+      "size": 54,
+      "gn": 21
+     }
+    ],
+    "s2": [
+     {
+      "type": "write",
+      "id": "s2",
+      "text": "= (+13)×\\{(−7)+(−3)\\}",
+      "x": 1000,
+      "y": 780,
+      "size": 54,
+      "gn": 19
+     }
+    ],
+    "s3": [
+     {
+      "type": "write",
+      "id": "s3",
+      "text": "= (+13)×(−10)",
+      "x": 1000,
+      "y": 890,
+      "size": 54,
+      "gn": 13
+     }
+    ],
+    "s4": [
+     {
+      "type": "write",
+      "id": "s4",
+      "text": ", ∴ −130",
+      "x": 0,
+      "y": 890,
+      "size": 54,
+      "after": "s3",
+      "gn": 8,
+      "gap": 26
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "s4",
+       "from": 2,
+       "to": 7
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "확인 문제입니다. 첫 번째, [[read_q1]]음의 육분의 오 곱하기 양의 십분의 삼을 계산해 볼게요.[[read_q1_end]] [[t0]]부호가 다르니까 음의 부호예요. [[t1]]절댓값 6분의 5와 10분의 3을 곱하면서 약분하면, [[t2]]5와 10은 1과 2, [[t3]]3과 [[t3-s1]]6은 1과 2가 되어서 [[t4]]음의 4분의 1입니다.",
+   "actions": {
+    "read_q1": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "read_q1_end"
+     }
+    ],
+    "t0": [
+     {
+      "type": "write",
+      "id": "t0",
+      "text": "1. (−\\f{5}{6})×(+\\f{3}{10})",
+      "x": 1000,
+      "y": 270,
+      "size": 54,
+      "gn": 17
+     }
+    ],
+    "t1": [
+     {
+      "type": "write",
+      "id": "t1",
+      "text": "= −(\\f{5}{6}×\\f{3}{10})",
+      "x": 1000,
+      "y": 430,
+      "size": 54,
+      "gn": 13
+     }
+    ],
+    "t2": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "t1",
+       "from": 4,
+       "to": 4
+      }
+     },
+     {
+      "type": "write",
+      "id": "t5",
+      "text": "1",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "t1",
+       "from": 4,
+       "to": 4
+      },
+      "place": "above",
+      "color": "yellow"
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "t1",
+       "from": 10,
+       "to": 11
+      }
+     },
+     {
+      "type": "write",
+      "id": "t10",
+      "text": "2",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "t1",
+       "from": 10,
+       "to": 11
+      },
+      "place": "below",
+      "color": "yellow"
+     }
+    ],
+    "t3": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "t1",
+       "from": 8,
+       "to": 8
+      }
+     },
+     {
+      "type": "write",
+      "id": "t3",
+      "text": "1",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "t1",
+       "from": 8,
+       "to": 8
+      },
+      "place": "above",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "t6",
+      "text": "2",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "t1",
+       "from": 6,
+       "to": 6
+      },
+      "place": "below",
+      "color": "yellow"
+     }
+    ],
+    "t3-s1": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "t1",
+       "from": 6,
+       "to": 6
+      }
+     }
+    ],
+    "t4": [
+     {
+      "type": "write",
+      "id": "t4",
+      "text": ", ∴ −\\f{1}{4}",
+      "x": 0,
+      "y": 430,
+      "size": 54,
+      "after": "t1",
+      "gn": 8
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "t4",
+       "from": 2,
+       "to": 7
+      },
+      "pad": 6
+     }
+    ]
+   },
+   "screen": 5
+  },
+  {
+   "say": "두 번째, [[u1]]음의 2, 양의 5, 음의 3, 음의 1을 차례로 곱해 볼게요.[[u1e]] [[u1-s1]]음수가 3개니까 음의 부호를 붙여요. [[u2]]절댓값의 곱은 30이니까 [[u3]]음의 30입니다.",
+   "actions": {
+    "u1": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "u1e"
+     }
+    ],
+    "u1-s1": [
+     {
+      "type": "write",
+      "id": "u1",
+      "text": "2. (−2)×(+5)×(−3)×(−1)",
+      "x": 1000,
+      "y": 580,
+      "size": 54,
+      "gn": 22
+     }
+    ],
+    "u2": [
+     {
+      "type": "write",
+      "id": "u2",
+      "text": "= −(2×5×3×1)",
+      "x": 1000,
+      "y": 680,
+      "size": 54,
+      "gn": 12
+     }
+    ],
+    "u3": [
+     {
+      "type": "write",
+      "id": "u3",
+      "text": ", ∴ −30",
+      "x": 0,
+      "y": 680,
+      "size": 54,
+      "after": "u2",
+      "gn": 7
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "u3",
+       "from": 2,
+       "to": 6
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[v1]]세 번째, [[v1-s1]]2의 제곱 앞에 마이너스 부호가 있어요. 여기에 괄호로 묶은 음의 1의 다섯제곱을 곱해 볼게요.[[v1-s1e]] 마이너스 2의 제곱은 괄호가 없으니까 음의 4, [[v2]]음의 1의 다섯제곱은 지수가 홀수니까 음의 1. [[v3]]음의 4 곱하기 음의 1은 [[v3answer]]양의 4입니다.",
+   "actions": {
+    "v1": [
+     {
+      "type": "write",
+      "id": "v1",
+      "text": "3. −2^2 = −4",
+      "x": 1000,
+      "y": 790,
+      "size": 54,
+      "gn": 11
+     }
+    ],
+    "v1-s1": [
+     {
+      "type": "underline",
+      "target": "#q3",
+      "style": "line",
+      "until": "v1-s1e"
+     }
+    ],
+    "v2": [
+     {
+      "type": "write",
+      "id": "v2",
+      "text": "(−1)^5 = −1",
+      "x": 1460,
+      "y": 790,
+      "size": 54,
+      "gn": 10
+     }
+    ],
+    "v3": [
+     {
+      "type": "write",
+      "id": "v3",
+      "text": "(−4)×(−1)",
+      "x": 1000,
+      "y": 900,
+      "size": 54,
+      "gn": 9
+     }
+    ],
+    "v3answer": [
+     {
+      "type": "write",
+      "id": "v3_answer",
+      "text": ", ∴ +4",
+      "x": 0,
+      "y": 900,
+      "size": 54,
+      "after": "v3",
+      "gn": 6,
+      "gap": 4
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "v3_answer",
+       "from": 2,
+       "to": 5
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "오늘은 유리수의 곱셈을 배웠어요. 다음 시간에는 유리수의 나눗셈을 배워 보겠습니다.",
+   "actions": {}
+  }
+ ]
+}

@@ -1,0 +1,484 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-5-3-circumcenter",
+    "unitCode": "J20503",
+    "grade": "중2",
+    "chapter": "5. 도형의 성질",
+    "section": "삼각형의 외심"
+  },
+  "sourceRevision": "5a47d6a4ad1a761eebaeac69d1cf249068c7ba1fa679678f0b9ddacd275c03fd",
+  "editionRevision": "174afe7439d432b2fb3e6b5add04d299b47240fc8aef07ca12fa7becbe7c7e7f",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-5-3-circumcenter",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 4,
+        "segment": 13,
+        "marker": "q6",
+        "action": 0
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1660,
+        "cy": 790,
+        "r": 140,
+        "a0": 0,
+        "a1": 360,
+        "dash": true
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 4,
+        "segment": 13,
+        "marker": "q6",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1520,
+            790
+          ],
+          [
+            1800,
+            790
+          ],
+          [
+            1594.3,
+            666.4
+          ]
+        ],
+        "closed": true,
+        "sides": true
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 4,
+        "segment": 13,
+        "marker": "q6",
+        "action": 2
+      },
+      "data": {
+        "type": "rightangle",
+        "x": 1594.3,
+        "y": 666.4,
+        "a1": 328.9993920461791,
+        "a2": 238.98854809820955,
+        "s": 18
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 4,
+        "segment": 13,
+        "marker": "q6",
+        "action": 3
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1520,
+            790
+          ],
+          [
+            1800,
+            790
+          ]
+        ],
+        "color": "pink",
+        "lw": 1.4
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 4,
+        "segment": 13,
+        "marker": "q6",
+        "action": 4
+      },
+      "data": {
+        "type": "pt",
+        "x": 1660,
+        "y": 790
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q0",
+            "action": 0,
+            "target": "#q1",
+            "until": "q0e"
+          }
+        ]
+      },
+      "prompt": "점 $O$가 예각삼각형 $ABC$의 외심이고 $\\angle OAB=10^\\circ$, $\\angle OBC=30^\\circ$일 때, $\\angle OCA$의 크기를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ ∠OCA=",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q7",
+            "action": 0,
+            "ref": "r1b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "50°",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q7-s1",
+            "action": 0,
+            "ref": "r1c",
+            "from": 0,
+            "to": 99
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. ∠OCA=90°−(10°+30°)",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "∴ ∠OCA=",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q7",
+            "action": 0,
+            "ref": "r1b"
+          }
+        },
+        {
+          "latex": "50°",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q7",
+            "action": 1,
+            "ref": "r1c"
+          }
+        }
+      ],
+      "id": "lecture:m2-5-3-circumcenter:1",
+      "externalId": "lecture:m2-5-3-circumcenter:1:174afe7439d432b2fb3e6b5a",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$50^\\circ$"
+      },
+      "solution": {
+        "markdown": "OA, OB, OC가 같은 길이여서 세 이등변삼각형이 생긴다. ABC의 내각 합은 $2(10^\\circ+30^\\circ+\\angle OCA)=180^\\circ$이다.",
+        "layout": "full-width"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. OA, OB, OC가 같은 길이여서 세 이등변삼각형이 생긴다. ABC의 내각 합은 $2(10^\\circ+30^\\circ+\\angle OCA)=180^\\circ$이다.",
+        "$\\angle AOB=160^\\circ$, $\\angle BOC=120^\\circ$이다. 남은 $\\angle COA=80^\\circ$에서 두 밑각이 각각 $50^\\circ$이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "q2",
+            "action": 0,
+            "target": "#q2",
+            "until": "q2e"
+          }
+        ]
+      },
+      "prompt": "점 $O$가 $\\triangle ABC$의 외심이고 $\\angle OBC=25^\\circ$일 때, $\\angle BOC$의 크기를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ ∠BOC=130°",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "q8",
+            "action": 0,
+            "ref": "r2b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "130°",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "q8",
+            "action": 1,
+            "ref": "r2b",
+            "from": 7,
+            "to": 10
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. ∠BOC=180°−2×25°",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "q3",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "∴ ∠BOC=130°",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "q8",
+            "action": 0,
+            "ref": "r2b"
+          }
+        }
+      ],
+      "id": "lecture:m2-5-3-circumcenter:2",
+      "externalId": "lecture:m2-5-3-circumcenter:2:174afe7439d432b2fb3e6b5a",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$130^\\circ$"
+      },
+      "solution": {
+        "markdown": "OB와 OC가 같은 반지름이다. 두 밑각이 각각 $25^\\circ$이므로 꼭짓각은 $180^\\circ-50^\\circ$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. OB와 OC가 같은 반지름이다. 두 밑각이 각각 $25^\\circ$이므로 꼭짓각은 $180^\\circ-50^\\circ$이다.",
+        "밑변 BC의 중점을 이으면 꼭짓각이 둘로 갈린다. 직각삼각형의 각에서 O쪽이 $65^\\circ$이므로 두 배인 $130^\\circ$다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "q4",
+            "action": 0,
+            "target": "#q3",
+            "until": "q4e"
+          }
+        ]
+      },
+      "prompt": "$\\angle C=90^\\circ$인 직각삼각형 $ABC$에서 $\\overline{AB}=14\\,\\text{cm}$일 때, 외접원의 반지름의 길이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 7(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "q9",
+            "action": 0,
+            "ref": "r3c"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "7(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "q9",
+            "action": 1,
+            "ref": "r3c",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "O",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "q6",
+            "action": 5,
+            "ref": "nqO"
+          }
+        },
+        {
+          "latex": "A",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "q6",
+            "action": 6,
+            "ref": "nqA"
+          }
+        },
+        {
+          "latex": "B",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "q6",
+            "action": 7,
+            "ref": "nqB"
+          }
+        },
+        {
+          "latex": "C",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "q6",
+            "action": 8,
+            "ref": "nqC"
+          }
+        },
+        {
+          "latex": "14cm",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "q6",
+            "action": 9,
+            "ref": "nq14"
+          }
+        },
+        {
+          "latex": "3. (반지름)=14×",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "q5",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "\\frac{1}{2}",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "q5",
+            "action": 1,
+            "ref": "r3b"
+          }
+        },
+        {
+          "latex": "∴ 7(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "q9",
+            "action": 0,
+            "ref": "r3c"
+          }
+        }
+      ],
+      "id": "lecture:m2-5-3-circumcenter:3",
+      "externalId": "lecture:m2-5-3-circumcenter:3:174afe7439d432b2fb3e6b5a",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "7센티미터"
+      },
+      "solution": {
+        "markdown": "직각삼각형에서 외심은 빗변의 중점이다. AB가 지름이므로 반지름은 $14/2=7$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 직각삼각형에서 외심은 빗변의 중점이다. AB가 지름이므로 반지름은 $14/2=7$이다.",
+        "같은 직각삼각형을 빗변의 중점에 대해 맞붙여 직사각형을 만들면 두 대각선이 각각 14이고 중점에서 만나므로 각 꼭짓점까지의 거리가 7이다."
+      ]
+    }
+  ]
+}

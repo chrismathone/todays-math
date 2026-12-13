@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m3-3-3-quad-apply",
+    "unitCode": "J30303",
+    "grade": "중3",
+    "chapter": "3. 이차방정식",
+    "section": "이차방정식의 활용"
+  },
+  "sourceRevision": "71fb84c522b91466cf9641dd33e5f380b4ef5ac0676588583ea0ff60a8c30995",
+  "editionRevision": "c8b6365eceafad8eb0b41e75a4493359464652a79bc4ce155d6fc5e088c069a1",
+  "video": {
+    "registrationJobId": "lecture-pilot:m3-3-3-quad-apply",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n0",
+            "action": 0,
+            "target": "#q1",
+            "until": "n0e"
+          }
+        ]
+      },
+      "prompt": "어떤 자연수의 제곱에서 그 수의 2배를 뺀 값이 48일 때, 그 자연수를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 8",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n2",
+            "action": 0,
+            "ref": "a1b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "x^2−2x=48 → (x−8)(x+6)=0",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "latex": "∴ 8",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n2",
+            "action": 0,
+            "ref": "a1b"
+          }
+        }
+      ],
+      "id": "lecture:m3-3-3-quad-apply:1",
+      "externalId": "lecture:m3-3-3-quad-apply:1:c8b6365eceafad8eb0b41e75",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "8"
+      },
+      "solution": {
+        "markdown": "$x^2-2x=48$을 정리하여 $(x-8)(x+6)=0$이다. 자연수인 해는 8이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $x^2-2x=48$을 정리하여 $(x-8)(x+6)=0$이다. 자연수인 해는 8이다.",
+        "$8^2-2(8)=64-16=48$이다. 완전제곱 $(x-1)^2=49$에서도 양의 자연수 해는 하나다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o0",
+            "action": 0,
+            "target": "#q2",
+            "until": "o0e"
+          }
+        ]
+      },
+      "prompt": "지면에서 쏘아 올린 물체의 $t$초 후의 높이가 $(30t-5t^2)$ m일 때, 높이가 40 m가 되는 것은 몇 초 후인지 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 2초 후, 4초 후",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a2b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "30t−5t^2=40 → (t−2)(t−4)=0",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o1",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "latex": "∴ 2초 후, 4초 후",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a2b"
+          }
+        }
+      ],
+      "id": "lecture:m3-3-3-quad-apply:2",
+      "externalId": "lecture:m3-3-3-quad-apply:2:c8b6365eceafad8eb0b41e75",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "2초 후, 4초 후"
+      },
+      "solution": {
+        "markdown": "$30t-5t^2=40$을 정리하면 $t^2-6t+8=0$이다. $(t-2)(t-4)=0$을 푼다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $30t-5t^2=40$을 정리하면 $t^2-6t+8=0$이다. $(t-2)(t-4)=0$을 푼다.",
+        "2초와 4초에 각각 $60-20=40$, $120-80=40$미터다. 식은 이차이므로 다른 해가 없다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p0",
+            "action": 0,
+            "target": "#q3",
+            "until": "p0e"
+          }
+        ]
+      },
+      "prompt": "1부터 $n$까지의 자연수의 합은 $\\frac{n(n+1)}{2}$이다. 합이 55가 되는 $n$의 값을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 10",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p2",
+            "action": 0,
+            "ref": "a3b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "\\frac{n(n+1)}{2}=55 → (n+11)(n−10)=0",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p1",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "∴ 10",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p2",
+            "action": 0,
+            "ref": "a3b"
+          }
+        }
+      ],
+      "id": "lecture:m3-3-3-quad-apply:3",
+      "externalId": "lecture:m3-3-3-quad-apply:3:c8b6365eceafad8eb0b41e75",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$n=10$"
+      },
+      "solution": {
+        "markdown": "주어진 공식에서 $n(n+1)=110$이고, 이항·인수분해하면 $(n+11)(n-10)=0$이다. 자연수 해를 고른다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 주어진 공식에서 $n(n+1)=110$이고, 이항·인수분해하면 $(n+11)(n-10)=0$이다. 자연수 해를 고른다.",
+        "1부터 10까지 양 끝을 짝지으면 11인 묶음이 다섯 개다. 합이 55이고 자연수를 하나 더 더하면 합은 커진다."
+      ]
+    }
+  ]
+}

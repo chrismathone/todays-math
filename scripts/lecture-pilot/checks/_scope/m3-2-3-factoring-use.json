@@ -1,0 +1,22 @@
+{
+  "headers": [
+    {
+      "screen": 3,
+      "block": 0,
+      "problems": [
+        1,
+        2
+      ],
+      "kind": "instruction"
+    },
+    {
+      "screen": 3,
+      "block": 3,
+      "problems": [
+        3,
+        4
+      ],
+      "kind": "instruction"
+    }
+  ]
+}

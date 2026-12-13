@@ -1,0 +1,351 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-3-5-equality-props",
+    "unitCode": "J10305",
+    "grade": "중1",
+    "chapter": "3. 방정식",
+    "section": "등식의 성질"
+  },
+  "sourceRevision": "6f0daff467757a319dd892ceebabf4f585ec3a1b408b2fb16eaefbe6fb32b9da",
+  "editionRevision": "dd9e198f0218068d73ee0ac5f2dbdbf61e0e834753b079d5004074b99c39b21a",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-3-5-equality-props",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          },
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "c1",
+              "c2",
+              "c2-number",
+              "c3"
+            ]
+          },
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "c4",
+              "c5"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "read_q1",
+            "action": 0,
+            "target": "#q1",
+            "until": "read_q1_end"
+          },
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "read_c1",
+            "action": 0,
+            "target": "#c1",
+            "until": "read_c1_end"
+          },
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "read_c2",
+            "action": 0,
+            "target": "#c2",
+            "until": "read_c2_end"
+          },
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "read_c3",
+            "action": 0,
+            "target": "#c3",
+            "until": "read_c3_end"
+          },
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "read_c4",
+            "action": 0,
+            "target": "#c4",
+            "until": "read_c4_end"
+          },
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "read_c5",
+            "action": 0,
+            "target": "#c5",
+            "until": "read_c5_end"
+          }
+        ]
+      },
+      "prompt": "$a=b$일 때, 다음 중 옳지 않은 것은?",
+      "choices": [
+        {
+          "label": "①",
+          "markdown": "$a+2=b+2$"
+        },
+        {
+          "label": "②",
+          "markdown": "$a-3=b+3$"
+        },
+        {
+          "label": "③",
+          "markdown": "$4a=4b$"
+        },
+        {
+          "label": "④",
+          "markdown": "$\\frac{a}{5}=\\frac{b}{5}$"
+        },
+        {
+          "label": "⑤",
+          "markdown": "$2-a=2-b$"
+        }
+      ],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ ②",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n5",
+            "action": 1,
+            "ref": "a1"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "∴ ②",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n5",
+            "action": 1,
+            "ref": "a1"
+          }
+        },
+        {
+          "latex": "a-3=b-3 이어야 한다.",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n5",
+            "action": 2,
+            "ref": "a1b"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-5-equality-props:1",
+      "externalId": "lecture:m1-3-5-equality-props:1:dd9e198f0218068d73ee0ac5",
+      "questionType": "객관식",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "②"
+      },
+      "solution": {
+        "markdown": "$a=b$이면 양변에서 같은 3을 빼 $a-3=b-3$을 얻는다. ②는 좌우에 서로 다른 변화를 주므로 옳지 않다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $a=b$이면 양변에서 같은 3을 빼 $a-3=b-3$을 얻는다. ②는 좌우에 서로 다른 변화를 주므로 옳지 않다.",
+        "$a=b=0$이면 ②의 양변이 -3과 3이다. 나머지 보기는 같은 수를 더하거나, 같은 수로 곱하거나 나누거나, 양쪽에 같은 계산을 한 것이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 3,
+            "anchors": [
+              "q2"
+            ]
+          },
+          {
+            "screen": 5,
+            "block": 4,
+            "anchors": [
+              "q2a",
+              "q2b"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o0",
+            "action": 0,
+            "target": "#q2",
+            "until": "o0e"
+          },
+          {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q2read_a",
+            "action": 0,
+            "target": "#q2a",
+            "until": "q2read_a_end"
+          },
+          {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q2read_b",
+            "action": 0,
+            "target": "#q2b",
+            "until": "q2read_b_end"
+          }
+        ]
+      },
+      "prompt": "등식의 성질을 이용하여 방정식을 푸시오. (1) $\\frac{x}{3}+1=4$(2) $4x+3=-5$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=9",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=9",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o2-s1",
+            "action": 0,
+            "ref": "a3",
+            "from": 2,
+            "to": 4
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ x=-2",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p2",
+            "action": 0,
+            "ref": "a5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=-2",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p2-s1",
+            "action": 0,
+            "ref": "a5",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "(1) \\frac{x}{3}=3",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o1",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "latex": "∴ x=9",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "(2) 4x=-8",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p1",
+            "action": 0,
+            "ref": "a4"
+          }
+        },
+        {
+          "latex": "∴ x=-2",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p2",
+            "action": 0,
+            "ref": "a5"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-5-equality-props:2",
+      "externalId": "lecture:m1-3-5-equality-props:2:dd9e198f0218068d73ee0ac5",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "(1) $x=9$ (2) $x=-2$"
+      },
+      "solution": {
+        "markdown": "(1) 양변에서 1을 빼고 3을 곱한다. (2) 양변에서 3을 빼고 4로 나눈다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. (1) 양변에서 1을 빼고 3을 곱한다. (2) 양변에서 3을 빼고 4로 나눈다.",
+        "대입하면 각각 $9/3+1=4$, $4(-2)+3=-5$이다."
+      ]
+    }
+  ]
+}

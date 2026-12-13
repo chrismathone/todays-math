@@ -1,0 +1,874 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-2-2-solve",
+    "unitCode": "J20202",
+    "grade": "중2",
+    "chapter": "2. 부등식",
+    "section": "일차부등식의 풀이"
+  },
+  "sourceRevision": "1db94219239737c1dbc3f4724ee22154419aae39d3204d335f89643d0e91731e",
+  "editionRevision": "9f8a35c3f765f7b79831c0d59e7df8a7aca90633f556418fa24d3ebdb2837533",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-2-2-solve",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [
+    {
+      "id": "instruction-1",
+      "kind": "instruction",
+      "markdown": "다음 일차부등식을 푸시오.",
+      "problemNumbers": [
+        1,
+        2,
+        3
+      ],
+      "source": {
+        "screen": 5,
+        "block": 0,
+        "anchors": [
+          "q0"
+        ]
+      }
+    }
+  ],
+  "drawingEvidence": [
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "m3",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1035,
+            370
+          ],
+          [
+            1358,
+            370
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "m3",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1392,
+            370
+          ],
+          [
+            1715,
+            370
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "m3",
+        "action": 2
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1090,
+            356
+          ],
+          [
+            1090,
+            384
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "m3",
+        "action": 4
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1185,
+            356
+          ],
+          [
+            1185,
+            384
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "m3",
+        "action": 6
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1280,
+            356
+          ],
+          [
+            1280,
+            384
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "m3",
+        "action": 9
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1470,
+            356
+          ],
+          [
+            1470,
+            384
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "m3",
+        "action": 11
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1565,
+            356
+          ],
+          [
+            1565,
+            384
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "m3",
+        "action": 13
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1660,
+            356
+          ],
+          [
+            1660,
+            384
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "m3",
+        "action": 15
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1375,
+        "cy": 370,
+        "r": 14.5,
+        "a0": 0,
+        "a1": 360,
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "m3",
+        "action": 16
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1392,
+            370
+          ],
+          [
+            1715,
+            370
+          ]
+        ],
+        "lw": 1.4,
+        "color": "pink",
+        "arrow": true
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [
+        "instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m1",
+            "action": 0,
+            "target": "#q1",
+            "until": "m1e"
+          }
+        ]
+      },
+      "prompt": "$5x-2\\gt3x+6$ (해를 수직선에)",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x > 4",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m2",
+            "action": 0,
+            "ref": "r1b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x > 4",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m2",
+            "action": 1,
+            "ref": "r1b",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. 5x−3x > 6+2",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m1-s1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "∴ x > 4",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m2",
+            "action": 0,
+            "ref": "r1b"
+          }
+        },
+        {
+          "latex": "1",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m3",
+            "action": 3,
+            "ref": "ndt0"
+          }
+        },
+        {
+          "latex": "2",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m3",
+            "action": 5,
+            "ref": "ndt1"
+          }
+        },
+        {
+          "latex": "3",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m3",
+            "action": 7,
+            "ref": "ndt2"
+          }
+        },
+        {
+          "latex": "4",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m3",
+            "action": 8,
+            "ref": "ndt3"
+          }
+        },
+        {
+          "latex": "5",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m3",
+            "action": 10,
+            "ref": "ndt4"
+          }
+        },
+        {
+          "latex": "6",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m3",
+            "action": 12,
+            "ref": "ndt5"
+          }
+        },
+        {
+          "latex": "7",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m3",
+            "action": 14,
+            "ref": "ndt6"
+          }
+        }
+      ],
+      "id": "lecture:m2-2-2-solve:1",
+      "externalId": "lecture:m2-2-2-solve:1:9f8a35c3f765f7b79831c0d5",
+      "questionType": "서술형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "figure",
+        "shortMarkdown": "$x>4$ (수직선)"
+      },
+      "solution": {
+        "markdown": "이항하면 $2x>8$이므로 $x>4$다. 수직선의 4에 속이 빈 점을 찍고 오른쪽을 화살표로 표시한다.",
+        "layout": "full-width"
+      },
+      "answerFigures": [
+        {
+          "id": "lecture:m2-2-2-solve:1:answer-figure:1",
+          "role": "answer",
+          "choiceIndex": 0,
+          "sourceWidthMm": 86,
+          "widthPx": 640,
+          "heightPx": 99,
+          "altText": "수직선에서 4에 빈 동그라미가 있고, 4의 오른쪽으로 화살표가 이어진다.",
+          "source": {
+            "kind": "board-actions",
+            "actions": [
+              {
+                "segment": 12,
+                "marker": "m3"
+              }
+            ]
+          },
+          "spec": {
+            "version": "board-check-1",
+            "actions": [
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1035,
+                    370
+                  ],
+                  [
+                    1358,
+                    370
+                  ]
+                ]
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1392,
+                    370
+                  ],
+                  [
+                    1715,
+                    370
+                  ]
+                ]
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1090,
+                    356
+                  ],
+                  [
+                    1090,
+                    384
+                  ]
+                ]
+              },
+              {
+                "type": "write",
+                "id": "ndt0",
+                "text": "1",
+                "x": 1090,
+                "y": 432,
+                "size": 40,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1185,
+                    356
+                  ],
+                  [
+                    1185,
+                    384
+                  ]
+                ]
+              },
+              {
+                "type": "write",
+                "id": "ndt1",
+                "text": "2",
+                "x": 1185,
+                "y": 432,
+                "size": 40,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1280,
+                    356
+                  ],
+                  [
+                    1280,
+                    384
+                  ]
+                ]
+              },
+              {
+                "type": "write",
+                "id": "ndt2",
+                "text": "3",
+                "x": 1280,
+                "y": 432,
+                "size": 40,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "ndt3",
+                "text": "4",
+                "x": 1375,
+                "y": 432,
+                "size": 40,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1470,
+                    356
+                  ],
+                  [
+                    1470,
+                    384
+                  ]
+                ]
+              },
+              {
+                "type": "write",
+                "id": "ndt4",
+                "text": "5",
+                "x": 1470,
+                "y": 432,
+                "size": 40,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1565,
+                    356
+                  ],
+                  [
+                    1565,
+                    384
+                  ]
+                ]
+              },
+              {
+                "type": "write",
+                "id": "ndt5",
+                "text": "6",
+                "x": 1565,
+                "y": 432,
+                "size": 40,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1660,
+                    356
+                  ],
+                  [
+                    1660,
+                    384
+                  ]
+                ]
+              },
+              {
+                "type": "write",
+                "id": "ndt6",
+                "text": "7",
+                "x": 1660,
+                "y": 432,
+                "size": 40,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "arc",
+                "cx": 1375,
+                "cy": 370,
+                "r": 14.5,
+                "a0": 0,
+                "a1": 360,
+                "color": "pink"
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1392,
+                    370
+                  ],
+                  [
+                    1715,
+                    370
+                  ]
+                ],
+                "lw": 1.4,
+                "color": "pink",
+                "arrow": true
+              }
+            ]
+          },
+          "svg": "<svg viewBox=\"0 0 640 98.1089\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"scale(0.916905444)\"><g transform=\"translate(-1026 -346)\"><path d=\"M 1035.0 370.0 L 1358.0 370.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1392.0 370.0 L 1715.0 370.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1090.0 356.0 L 1090.0 384.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1090.0\" y=\"432.0\" font-size=\"40\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"1\">1</text><path d=\"M 1185.0 356.0 L 1185.0 384.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1185.0\" y=\"432.0\" font-size=\"40\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"2\">2</text><path d=\"M 1280.0 356.0 L 1280.0 384.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1280.0\" y=\"432.0\" font-size=\"40\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"3\">3</text><text x=\"1375.0\" y=\"432.0\" font-size=\"40\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"4\">4</text><path d=\"M 1470.0 356.0 L 1470.0 384.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1470.0\" y=\"432.0\" font-size=\"40\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"5\">5</text><path d=\"M 1565.0 356.0 L 1565.0 384.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1565.0\" y=\"432.0\" font-size=\"40\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"6\">6</text><path d=\"M 1660.0 356.0 L 1660.0 384.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1660.0\" y=\"432.0\" font-size=\"40\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"7\">7</text><circle cx=\"1375\" cy=\"370\" r=\"14.5\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" /><path d=\"M 1392.0 370.0 L 1715.0 370.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"4.5\" stroke-linejoin=\"round\" /><path d=\"M 1699.0 378.0 L 1715.0 370.0 L 1699.0 362.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"4.5\" stroke-linejoin=\"round\" /></g></g></svg>",
+          "sha256": "46f4ee7669b6e2c77b6215dedb75ae0faa75d20933a66ce45cd22b4edf1d9e44"
+        }
+      ],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 이항하면 $2x>8$이므로 $x>4$다. 수직선의 4에 속이 빈 점을 찍고 오른쪽을 화살표로 표시한다.",
+        "4에서는 양변이 18로 같아 빠지고, 5에서는 $23>21$이 성립한다. 좌변에서 우변을 뺀 $2(x-4)$는 $x$가 4보다 클 때에만 양수다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [
+        "instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n1",
+            "action": 0,
+            "target": "#q2",
+            "until": "n1e"
+          }
+        ]
+      },
+      "prompt": "$3(x-1)\\ge5x+7$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x ≤ −5",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n3",
+            "action": 0,
+            "ref": "r3b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "≤",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n3",
+            "action": 1,
+            "ref": "r3b",
+            "from": 4,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. 3x−3 ≥ 5x+7",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n1-s1",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "−2x ≥ 10",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n2",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "∴ x ≤ −5",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n3",
+            "action": 0,
+            "ref": "r3b"
+          }
+        }
+      ],
+      "id": "lecture:m2-2-2-solve:2",
+      "externalId": "lecture:m2-2-2-solve:2:9f8a35c3f765f7b79831c0d5",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x\\le-5$"
+      },
+      "solution": {
+        "markdown": "전개하고 정리하면 $-2x\\ge10$이다. 음수로 나누면 방향이 바뀐다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 전개하고 정리하면 $-2x\\ge10$이다. 음수로 나누면 방향이 바뀐다.",
+        "양변의 차는 $-2(x+5)$이다. -5에서는 0, 그보다 작은 곳에서는 양수, 큰 곳에서는 음수이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [
+        "instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 3,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o1",
+            "action": 0,
+            "target": "#q3",
+            "until": "o1e"
+          }
+        ]
+      },
+      "prompt": "$0.2x+0.6\\gt0.5x-0.3$을 만족하는 자연수 $x$를 모두 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 1, 2",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o3",
+            "action": 0,
+            "ref": "r5b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "1, 2",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o3",
+            "action": 1,
+            "ref": "r5b",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. 2x+6 > 5x−3",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o1-s1",
+            "action": 0,
+            "ref": "r4"
+          }
+        },
+        {
+          "latex": "−3x > −9, x < 3",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o2",
+            "action": 0,
+            "ref": "r5"
+          }
+        },
+        {
+          "latex": "∴ 1, 2",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o3",
+            "action": 0,
+            "ref": "r5b"
+          }
+        }
+      ],
+      "id": "lecture:m2-2-2-solve:3",
+      "externalId": "lecture:m2-2-2-solve:3:9f8a35c3f765f7b79831c0d5",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "1, 2"
+      },
+      "solution": {
+        "markdown": "양변에 10을 곱하면 $2x+6>5x-3$이다. 정리한 $x<3$을 만족하는 자연수는 1과 2다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 양변에 10을 곱하면 $2x+6>5x-3$이다. 정리한 $x<3$을 만족하는 자연수는 1과 2다.",
+        "차가 $0.9-0.3x$라서 1과 2에서 양수, 3에서 0이고 이후 음수다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "995c8991dc5a8f36294a856f6404f0a8848ef37c8beb7853ab1ff2a47d04c55f"
+  }
+}

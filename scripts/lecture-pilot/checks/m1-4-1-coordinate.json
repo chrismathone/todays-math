@@ -1,0 +1,1870 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-4-1-coordinate",
+    "unitCode": "J10401",
+    "grade": "중1",
+    "chapter": "4. 그래프와 비례",
+    "section": "순서쌍과 좌표평면(기본)"
+  },
+  "sourceRevision": "fa6d33a4b45a3100c9e18cedda7707568efab5abd82c990f8da122f3148b9c72",
+  "editionRevision": "6883215a1817dc9b7cd5177c31bf681b642ae8cdb6d9c33e46655ab335be0435",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-4-1-coordinate",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 0
+      },
+      "data": {
+        "type": "axes",
+        "id": "T",
+        "ox": 1600,
+        "oy": 440,
+        "sx": 50,
+        "sy": 50,
+        "xmin": -4.7,
+        "xmax": 4.7,
+        "ymin": -4.7,
+        "ymax": 4.7,
+        "xl": "x",
+        "yl": "y",
+        "o": [
+          6,
+          -8
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1400,
+            433
+          ],
+          [
+            1400,
+            447
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 2
+      },
+      "data": {
+        "type": "label",
+        "axes": "T",
+        "text": "−4",
+        "x": -4,
+        "y": 0,
+        "dx": 0,
+        "dy": 40,
+        "size": 28,
+        "id": "Txm4"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 3
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1450,
+            433
+          ],
+          [
+            1450,
+            447
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 4
+      },
+      "data": {
+        "type": "label",
+        "axes": "T",
+        "text": "−3",
+        "x": -3,
+        "y": 0,
+        "dx": 0,
+        "dy": 40,
+        "size": 28,
+        "id": "Txm3"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 5
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1500,
+            433
+          ],
+          [
+            1500,
+            447
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 6
+      },
+      "data": {
+        "type": "label",
+        "axes": "T",
+        "text": "−2",
+        "x": -2,
+        "y": 0,
+        "dx": 0,
+        "dy": 40,
+        "size": 28,
+        "id": "Txm2"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 7
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1550,
+            433
+          ],
+          [
+            1550,
+            447
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 8
+      },
+      "data": {
+        "type": "label",
+        "axes": "T",
+        "text": "−1",
+        "x": -1,
+        "y": 0,
+        "dx": 0,
+        "dy": 40,
+        "size": 28,
+        "id": "Txm1"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 9
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1650,
+            433
+          ],
+          [
+            1650,
+            447
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 10
+      },
+      "data": {
+        "type": "label",
+        "axes": "T",
+        "text": "1",
+        "x": 1,
+        "y": 0,
+        "dx": 0,
+        "dy": 40,
+        "size": 28,
+        "id": "Tx1"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 11
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1700,
+            433
+          ],
+          [
+            1700,
+            447
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 12
+      },
+      "data": {
+        "type": "label",
+        "axes": "T",
+        "text": "2",
+        "x": 2,
+        "y": 0,
+        "dx": 0,
+        "dy": 40,
+        "size": 28,
+        "id": "Tx2"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 13
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1750,
+            433
+          ],
+          [
+            1750,
+            447
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 14
+      },
+      "data": {
+        "type": "label",
+        "axes": "T",
+        "text": "3",
+        "x": 3,
+        "y": 0,
+        "dx": 0,
+        "dy": 40,
+        "size": 28,
+        "id": "Tx3"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 15
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1800,
+            433
+          ],
+          [
+            1800,
+            447
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 16
+      },
+      "data": {
+        "type": "label",
+        "axes": "T",
+        "text": "4",
+        "x": 4,
+        "y": 0,
+        "dx": 0,
+        "dy": 40,
+        "size": 28,
+        "id": "Tx4"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 17
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1593,
+            640
+          ],
+          [
+            1607,
+            640
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 18
+      },
+      "data": {
+        "type": "label",
+        "axes": "T",
+        "text": "−4",
+        "x": 0,
+        "y": -4,
+        "dx": -30,
+        "dy": 11,
+        "size": 28,
+        "id": "Tym4"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 19
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1593,
+            590
+          ],
+          [
+            1607,
+            590
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 20
+      },
+      "data": {
+        "type": "label",
+        "axes": "T",
+        "text": "−3",
+        "x": 0,
+        "y": -3,
+        "dx": -30,
+        "dy": 11,
+        "size": 28,
+        "id": "Tym3"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 21
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1593,
+            540
+          ],
+          [
+            1607,
+            540
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 22
+      },
+      "data": {
+        "type": "label",
+        "axes": "T",
+        "text": "−2",
+        "x": 0,
+        "y": -2,
+        "dx": -30,
+        "dy": 11,
+        "size": 28,
+        "id": "Tym2"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 23
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1593,
+            490
+          ],
+          [
+            1607,
+            490
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 24
+      },
+      "data": {
+        "type": "label",
+        "axes": "T",
+        "text": "−1",
+        "x": 0,
+        "y": -1,
+        "dx": -30,
+        "dy": 11,
+        "size": 28,
+        "id": "Tym1"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 25
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1593,
+            390
+          ],
+          [
+            1607,
+            390
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 26
+      },
+      "data": {
+        "type": "label",
+        "axes": "T",
+        "text": "1",
+        "x": 0,
+        "y": 1,
+        "dx": -24,
+        "dy": 11,
+        "size": 28,
+        "id": "Ty1"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 27
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1593,
+            340
+          ],
+          [
+            1607,
+            340
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 28
+      },
+      "data": {
+        "type": "label",
+        "axes": "T",
+        "text": "2",
+        "x": 0,
+        "y": 2,
+        "dx": 24,
+        "dy": 11,
+        "size": 28,
+        "id": "Ty2"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 29
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1593,
+            290
+          ],
+          [
+            1607,
+            290
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 30
+      },
+      "data": {
+        "type": "label",
+        "axes": "T",
+        "text": "3",
+        "x": 0,
+        "y": 3,
+        "dx": -24,
+        "dy": 11,
+        "size": 28,
+        "id": "Ty3"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 31
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1593,
+            240
+          ],
+          [
+            1607,
+            240
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r0",
+        "action": 32
+      },
+      "data": {
+        "type": "label",
+        "axes": "T",
+        "text": "4",
+        "x": 0,
+        "y": 4,
+        "dx": -24,
+        "dy": 11,
+        "size": 28,
+        "id": "Ty4"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r1",
+        "action": 0
+      },
+      "data": {
+        "type": "dash",
+        "axes": "T",
+        "from": [
+          -3,
+          0
+        ],
+        "to": [
+          -3,
+          2
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r1",
+        "action": 1
+      },
+      "data": {
+        "type": "dash",
+        "axes": "T",
+        "from": [
+          0,
+          2
+        ],
+        "to": [
+          -3,
+          2
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r1",
+        "action": 2
+      },
+      "data": {
+        "type": "dot",
+        "axes": "T",
+        "x": -3,
+        "y": 2
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r1",
+        "action": 3
+      },
+      "data": {
+        "type": "label",
+        "axes": "T",
+        "text": "A",
+        "x": -3,
+        "y": 2,
+        "dx": -8,
+        "dy": -18,
+        "size": 38
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r2",
+        "action": 0
+      },
+      "data": {
+        "type": "dot",
+        "axes": "T",
+        "x": 0,
+        "y": -2
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "r2",
+        "action": 1
+      },
+      "data": {
+        "type": "label",
+        "axes": "T",
+        "text": "B",
+        "x": 0,
+        "y": -2,
+        "dx": 26,
+        "dy": 12,
+        "size": 38
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 16,
+            "marker": "r0-s1",
+            "action": 0,
+            "target": "#q1",
+            "until": "r0-s1e"
+          }
+        ]
+      },
+      "prompt": "두 점 $A(-3, 2)$, $B(0, -2)$를 좌표평면 위에 나타내시오.",
+      "choices": [],
+      "answerCandidates": [],
+      "writingEvidence": [],
+      "id": "lecture:m1-4-1-coordinate:1",
+      "externalId": "lecture:m1-4-1-coordinate:1:6883215a1817dc9b7cd5177c",
+      "questionType": "서술형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [
+        {
+          "id": "lecture:m1-4-1-coordinate:1:figure:1",
+          "role": "prompt",
+          "choiceIndex": 0,
+          "sourceWidthMm": 56,
+          "widthPx": 360,
+          "heightPx": 360,
+          "altText": "가로축과 세로축에 −4부터 4까지의 눈금이 있는 빈 좌표평면.",
+          "source": {
+            "kind": "board-coordinate",
+            "screen": 5,
+            "segment": 16,
+            "ordinal": 1,
+            "axesMarker": "r0",
+            "axesId": "T",
+            "answerMarkers": [
+              "r1",
+              "r2"
+            ]
+          },
+          "spec": {
+            "version": "graph-1",
+            "width": 360,
+            "height": 360,
+            "axes": true,
+            "xRange": [
+              -4.7,
+              4.7
+            ],
+            "yRange": [
+              -4.7,
+              4.7
+            ],
+            "segments": [
+              {
+                "from": [
+                  -4,
+                  -0.14
+                ],
+                "to": [
+                  -4,
+                  0.14
+                ]
+              },
+              {
+                "from": [
+                  -3,
+                  -0.14
+                ],
+                "to": [
+                  -3,
+                  0.14
+                ]
+              },
+              {
+                "from": [
+                  -2,
+                  -0.14
+                ],
+                "to": [
+                  -2,
+                  0.14
+                ]
+              },
+              {
+                "from": [
+                  -1,
+                  -0.14
+                ],
+                "to": [
+                  -1,
+                  0.14
+                ]
+              },
+              {
+                "from": [
+                  1,
+                  -0.14
+                ],
+                "to": [
+                  1,
+                  0.14
+                ]
+              },
+              {
+                "from": [
+                  2,
+                  -0.14
+                ],
+                "to": [
+                  2,
+                  0.14
+                ]
+              },
+              {
+                "from": [
+                  3,
+                  -0.14
+                ],
+                "to": [
+                  3,
+                  0.14
+                ]
+              },
+              {
+                "from": [
+                  4,
+                  -0.14
+                ],
+                "to": [
+                  4,
+                  0.14
+                ]
+              },
+              {
+                "from": [
+                  -0.14,
+                  -4
+                ],
+                "to": [
+                  0.14,
+                  -4
+                ]
+              },
+              {
+                "from": [
+                  -0.14,
+                  -3
+                ],
+                "to": [
+                  0.14,
+                  -3
+                ]
+              },
+              {
+                "from": [
+                  -0.14,
+                  -2
+                ],
+                "to": [
+                  0.14,
+                  -2
+                ]
+              },
+              {
+                "from": [
+                  -0.14,
+                  -1
+                ],
+                "to": [
+                  0.14,
+                  -1
+                ]
+              },
+              {
+                "from": [
+                  -0.14,
+                  1
+                ],
+                "to": [
+                  0.14,
+                  1
+                ]
+              },
+              {
+                "from": [
+                  -0.14,
+                  2
+                ],
+                "to": [
+                  0.14,
+                  2
+                ]
+              },
+              {
+                "from": [
+                  -0.14,
+                  3
+                ],
+                "to": [
+                  0.14,
+                  3
+                ]
+              },
+              {
+                "from": [
+                  -0.14,
+                  4
+                ],
+                "to": [
+                  0.14,
+                  4
+                ]
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  -4,
+                  0
+                ],
+                "text": "−4",
+                "size": 13,
+                "dx": 0,
+                "dy": 19
+              },
+              {
+                "at": [
+                  -3,
+                  0
+                ],
+                "text": "−3",
+                "size": 13,
+                "dx": 0,
+                "dy": 19
+              },
+              {
+                "at": [
+                  -2,
+                  0
+                ],
+                "text": "−2",
+                "size": 13,
+                "dx": 0,
+                "dy": 19
+              },
+              {
+                "at": [
+                  -1,
+                  0
+                ],
+                "text": "−1",
+                "size": 13,
+                "dx": 0,
+                "dy": 19
+              },
+              {
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "1",
+                "size": 13,
+                "dx": 0,
+                "dy": 19
+              },
+              {
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "2",
+                "size": 13,
+                "dx": 0,
+                "dy": 19
+              },
+              {
+                "at": [
+                  3,
+                  0
+                ],
+                "text": "3",
+                "size": 13,
+                "dx": 0,
+                "dy": 19
+              },
+              {
+                "at": [
+                  4,
+                  0
+                ],
+                "text": "4",
+                "size": 13,
+                "dx": 0,
+                "dy": 19
+              },
+              {
+                "at": [
+                  0,
+                  -4
+                ],
+                "text": "−4",
+                "size": 13,
+                "dx": -19,
+                "dy": 4
+              },
+              {
+                "at": [
+                  0,
+                  -3
+                ],
+                "text": "−3",
+                "size": 13,
+                "dx": -19,
+                "dy": 4
+              },
+              {
+                "at": [
+                  0,
+                  -2
+                ],
+                "text": "−2",
+                "size": 13,
+                "dx": -19,
+                "dy": 4
+              },
+              {
+                "at": [
+                  0,
+                  -1
+                ],
+                "text": "−1",
+                "size": 13,
+                "dx": -19,
+                "dy": 4
+              },
+              {
+                "at": [
+                  0,
+                  1
+                ],
+                "text": "1",
+                "size": 13,
+                "dx": -19,
+                "dy": 4
+              },
+              {
+                "at": [
+                  0,
+                  2
+                ],
+                "text": "2",
+                "size": 13,
+                "dx": -19,
+                "dy": 4
+              },
+              {
+                "at": [
+                  0,
+                  3
+                ],
+                "text": "3",
+                "size": 13,
+                "dx": -19,
+                "dy": 4
+              },
+              {
+                "at": [
+                  0,
+                  4
+                ],
+                "text": "4",
+                "size": 13,
+                "dx": -19,
+                "dy": 4
+              },
+              {
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "O",
+                "size": 15,
+                "dx": -9,
+                "dy": 16
+              }
+            ]
+          },
+          "svg": "<svg viewBox=\"0 0 360 360\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"48.0\" y1=\"180.0\" x2=\"312.0\" y2=\"180.0\" stroke=\"#000\" stroke-width=\"1.4\" /><polygon points=\"312.000,180.000 304.000,177.000 304.000,183.000\" fill=\"#111\" /><line x1=\"180.0\" y1=\"312.0\" x2=\"180.0\" y2=\"48.0\" stroke=\"#000\" stroke-width=\"1.4\" /><polygon points=\"180.000,48.000 177.000,56.000 183.000,56.000\" fill=\"#111\" /><line x1=\"67.7\" y1=\"183.9\" x2=\"67.7\" y2=\"176.1\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"95.7\" y1=\"183.9\" x2=\"95.7\" y2=\"176.1\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"123.8\" y1=\"183.9\" x2=\"123.8\" y2=\"176.1\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"151.9\" y1=\"183.9\" x2=\"151.9\" y2=\"176.1\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"208.1\" y1=\"183.9\" x2=\"208.1\" y2=\"176.1\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"236.2\" y1=\"183.9\" x2=\"236.2\" y2=\"176.1\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"264.3\" y1=\"183.9\" x2=\"264.3\" y2=\"176.1\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"292.3\" y1=\"183.9\" x2=\"292.3\" y2=\"176.1\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"176.1\" y1=\"292.3\" x2=\"183.9\" y2=\"292.3\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"176.1\" y1=\"264.3\" x2=\"183.9\" y2=\"264.3\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"176.1\" y1=\"236.2\" x2=\"183.9\" y2=\"236.2\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"176.1\" y1=\"208.1\" x2=\"183.9\" y2=\"208.1\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"176.1\" y1=\"151.9\" x2=\"183.9\" y2=\"151.9\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"176.1\" y1=\"123.8\" x2=\"183.9\" y2=\"123.8\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"176.1\" y1=\"95.7\" x2=\"183.9\" y2=\"95.7\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"176.1\" y1=\"67.7\" x2=\"183.9\" y2=\"67.7\" stroke=\"#000\" stroke-width=\"1.7\" /><text x=\"67.7\" y=\"199.0\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"−4\">−4</text><text x=\"95.7\" y=\"199.0\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"−3\">−3</text><text x=\"123.8\" y=\"199.0\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"−2\">−2</text><text x=\"151.9\" y=\"199.0\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"−1\">−1</text><text x=\"208.1\" y=\"199.0\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"1\">1</text><text x=\"236.2\" y=\"199.0\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"2\">2</text><text x=\"264.3\" y=\"199.0\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"3\">3</text><text x=\"292.3\" y=\"199.0\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"4\">4</text><text x=\"161.0\" y=\"296.3\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"−4\">−4</text><text x=\"161.0\" y=\"268.3\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"−3\">−3</text><text x=\"161.0\" y=\"240.2\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"−2\">−2</text><text x=\"161.0\" y=\"212.1\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"−1\">−1</text><text x=\"161.0\" y=\"155.9\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"1\">1</text><text x=\"161.0\" y=\"127.8\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"2\">2</text><text x=\"161.0\" y=\"99.7\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"3\">3</text><text x=\"161.0\" y=\"71.7\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"4\">4</text><text x=\"171.0\" y=\"196.0\" font-size=\"15.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"O\">O</text><text x=\"316.0\" y=\"203.0\" font-size=\"20.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"x\">x</text><text x=\"167.0\" y=\"40.0\" font-size=\"20.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"y\">y</text></svg>",
+          "sha256": "2775323a9da65c41454ed9f5425e832738b51ff53b3f8a5201e5f3e282c12d58"
+        }
+      ],
+      "answer": {
+        "kind": "figure",
+        "shortMarkdown": "$A(-3, 2)$, $B(0, -2)$ (그림)"
+      },
+      "solution": {
+        "markdown": "원점에서 왼쪽으로 3만큼, 위로 2만큼 이동한 곳에 점 $A$를 찍는다. 점 $B$의 $x$좌표는 0이므로 세로축 위에서 원점보다 2만큼 아래에 찍는다.",
+        "layout": "full-width"
+      },
+      "answerFigures": [
+        {
+          "id": "lecture:m1-4-1-coordinate:1:answer-figure:1",
+          "role": "answer",
+          "choiceIndex": 0,
+          "sourceWidthMm": 56,
+          "widthPx": 360,
+          "heightPx": 360,
+          "altText": "빈 좌표평면과 같은 자리에서 점 A는 (−3, 2), 점 B는 (0, −2)에 표시되어 있다.",
+          "source": {
+            "kind": "board-coordinate",
+            "screen": 5,
+            "segment": 16,
+            "ordinal": 1,
+            "axesMarker": "r0",
+            "axesId": "T",
+            "answerMarkers": [
+              "r1",
+              "r2"
+            ]
+          },
+          "spec": {
+            "version": "graph-1",
+            "width": 360,
+            "height": 360,
+            "axes": true,
+            "xRange": [
+              -4.7,
+              4.7
+            ],
+            "yRange": [
+              -4.7,
+              4.7
+            ],
+            "segments": [
+              {
+                "from": [
+                  -4,
+                  -0.14
+                ],
+                "to": [
+                  -4,
+                  0.14
+                ]
+              },
+              {
+                "from": [
+                  -3,
+                  -0.14
+                ],
+                "to": [
+                  -3,
+                  0.14
+                ]
+              },
+              {
+                "from": [
+                  -2,
+                  -0.14
+                ],
+                "to": [
+                  -2,
+                  0.14
+                ]
+              },
+              {
+                "from": [
+                  -1,
+                  -0.14
+                ],
+                "to": [
+                  -1,
+                  0.14
+                ]
+              },
+              {
+                "from": [
+                  1,
+                  -0.14
+                ],
+                "to": [
+                  1,
+                  0.14
+                ]
+              },
+              {
+                "from": [
+                  2,
+                  -0.14
+                ],
+                "to": [
+                  2,
+                  0.14
+                ]
+              },
+              {
+                "from": [
+                  3,
+                  -0.14
+                ],
+                "to": [
+                  3,
+                  0.14
+                ]
+              },
+              {
+                "from": [
+                  4,
+                  -0.14
+                ],
+                "to": [
+                  4,
+                  0.14
+                ]
+              },
+              {
+                "from": [
+                  -0.14,
+                  -4
+                ],
+                "to": [
+                  0.14,
+                  -4
+                ]
+              },
+              {
+                "from": [
+                  -0.14,
+                  -3
+                ],
+                "to": [
+                  0.14,
+                  -3
+                ]
+              },
+              {
+                "from": [
+                  -0.14,
+                  -2
+                ],
+                "to": [
+                  0.14,
+                  -2
+                ]
+              },
+              {
+                "from": [
+                  -0.14,
+                  -1
+                ],
+                "to": [
+                  0.14,
+                  -1
+                ]
+              },
+              {
+                "from": [
+                  -0.14,
+                  1
+                ],
+                "to": [
+                  0.14,
+                  1
+                ]
+              },
+              {
+                "from": [
+                  -0.14,
+                  2
+                ],
+                "to": [
+                  0.14,
+                  2
+                ]
+              },
+              {
+                "from": [
+                  -0.14,
+                  3
+                ],
+                "to": [
+                  0.14,
+                  3
+                ]
+              },
+              {
+                "from": [
+                  -0.14,
+                  4
+                ],
+                "to": [
+                  0.14,
+                  4
+                ]
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  -4,
+                  0
+                ],
+                "text": "−4",
+                "size": 13,
+                "dx": 0,
+                "dy": 19
+              },
+              {
+                "at": [
+                  -3,
+                  0
+                ],
+                "text": "−3",
+                "size": 13,
+                "dx": 0,
+                "dy": 19
+              },
+              {
+                "at": [
+                  -2,
+                  0
+                ],
+                "text": "−2",
+                "size": 13,
+                "dx": 0,
+                "dy": 19
+              },
+              {
+                "at": [
+                  -1,
+                  0
+                ],
+                "text": "−1",
+                "size": 13,
+                "dx": 0,
+                "dy": 19
+              },
+              {
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "1",
+                "size": 13,
+                "dx": 0,
+                "dy": 19
+              },
+              {
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "2",
+                "size": 13,
+                "dx": 0,
+                "dy": 19
+              },
+              {
+                "at": [
+                  3,
+                  0
+                ],
+                "text": "3",
+                "size": 13,
+                "dx": 0,
+                "dy": 19
+              },
+              {
+                "at": [
+                  4,
+                  0
+                ],
+                "text": "4",
+                "size": 13,
+                "dx": 0,
+                "dy": 19
+              },
+              {
+                "at": [
+                  0,
+                  -4
+                ],
+                "text": "−4",
+                "size": 13,
+                "dx": -19,
+                "dy": 4
+              },
+              {
+                "at": [
+                  0,
+                  -3
+                ],
+                "text": "−3",
+                "size": 13,
+                "dx": -19,
+                "dy": 4
+              },
+              {
+                "at": [
+                  0,
+                  -2
+                ],
+                "text": "−2",
+                "size": 13,
+                "dx": -19,
+                "dy": 4
+              },
+              {
+                "at": [
+                  0,
+                  -1
+                ],
+                "text": "−1",
+                "size": 13,
+                "dx": -19,
+                "dy": 4
+              },
+              {
+                "at": [
+                  0,
+                  1
+                ],
+                "text": "1",
+                "size": 13,
+                "dx": -19,
+                "dy": 4
+              },
+              {
+                "at": [
+                  0,
+                  2
+                ],
+                "text": "2",
+                "size": 13,
+                "dx": -19,
+                "dy": 4
+              },
+              {
+                "at": [
+                  0,
+                  3
+                ],
+                "text": "3",
+                "size": 13,
+                "dx": -19,
+                "dy": 4
+              },
+              {
+                "at": [
+                  0,
+                  4
+                ],
+                "text": "4",
+                "size": 13,
+                "dx": -19,
+                "dy": 4
+              },
+              {
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "O",
+                "size": 15,
+                "dx": -9,
+                "dy": 16
+              },
+              {
+                "at": [
+                  -3,
+                  2
+                ],
+                "text": "A",
+                "size": 18,
+                "dx": -14,
+                "dy": -13
+              },
+              {
+                "at": [
+                  0,
+                  -2
+                ],
+                "text": "B",
+                "size": 18,
+                "dx": 14,
+                "dy": 13
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  -3,
+                  2
+                ],
+                "radius": 4
+              },
+              {
+                "at": [
+                  0,
+                  -2
+                ],
+                "radius": 4
+              }
+            ]
+          },
+          "svg": "<svg viewBox=\"0 0 360 360\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"48.0\" y1=\"180.0\" x2=\"312.0\" y2=\"180.0\" stroke=\"#000\" stroke-width=\"1.4\" /><polygon points=\"312.000,180.000 304.000,177.000 304.000,183.000\" fill=\"#111\" /><line x1=\"180.0\" y1=\"312.0\" x2=\"180.0\" y2=\"48.0\" stroke=\"#000\" stroke-width=\"1.4\" /><polygon points=\"180.000,48.000 177.000,56.000 183.000,56.000\" fill=\"#111\" /><line x1=\"67.7\" y1=\"183.9\" x2=\"67.7\" y2=\"176.1\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"95.7\" y1=\"183.9\" x2=\"95.7\" y2=\"176.1\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"123.8\" y1=\"183.9\" x2=\"123.8\" y2=\"176.1\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"151.9\" y1=\"183.9\" x2=\"151.9\" y2=\"176.1\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"208.1\" y1=\"183.9\" x2=\"208.1\" y2=\"176.1\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"236.2\" y1=\"183.9\" x2=\"236.2\" y2=\"176.1\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"264.3\" y1=\"183.9\" x2=\"264.3\" y2=\"176.1\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"292.3\" y1=\"183.9\" x2=\"292.3\" y2=\"176.1\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"176.1\" y1=\"292.3\" x2=\"183.9\" y2=\"292.3\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"176.1\" y1=\"264.3\" x2=\"183.9\" y2=\"264.3\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"176.1\" y1=\"236.2\" x2=\"183.9\" y2=\"236.2\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"176.1\" y1=\"208.1\" x2=\"183.9\" y2=\"208.1\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"176.1\" y1=\"151.9\" x2=\"183.9\" y2=\"151.9\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"176.1\" y1=\"123.8\" x2=\"183.9\" y2=\"123.8\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"176.1\" y1=\"95.7\" x2=\"183.9\" y2=\"95.7\" stroke=\"#000\" stroke-width=\"1.7\" /><line x1=\"176.1\" y1=\"67.7\" x2=\"183.9\" y2=\"67.7\" stroke=\"#000\" stroke-width=\"1.7\" /><circle cx=\"95.745\" cy=\"123.830\" r=\"4\" fill=\"#111\" /><circle cx=\"180.000\" cy=\"236.170\" r=\"4\" fill=\"#111\" /><text x=\"67.7\" y=\"199.0\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"−4\">−4</text><text x=\"95.7\" y=\"199.0\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"−3\">−3</text><text x=\"123.8\" y=\"199.0\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"−2\">−2</text><text x=\"151.9\" y=\"199.0\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"−1\">−1</text><text x=\"208.1\" y=\"199.0\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"1\">1</text><text x=\"236.2\" y=\"199.0\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"2\">2</text><text x=\"264.3\" y=\"199.0\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"3\">3</text><text x=\"292.3\" y=\"199.0\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"4\">4</text><text x=\"161.0\" y=\"296.3\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"−4\">−4</text><text x=\"161.0\" y=\"268.3\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"−3\">−3</text><text x=\"161.0\" y=\"240.2\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"−2\">−2</text><text x=\"161.0\" y=\"212.1\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"−1\">−1</text><text x=\"161.0\" y=\"155.9\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"1\">1</text><text x=\"161.0\" y=\"127.8\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"2\">2</text><text x=\"161.0\" y=\"99.7\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"3\">3</text><text x=\"161.0\" y=\"71.7\" font-size=\"13.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"4\">4</text><text x=\"171.0\" y=\"196.0\" font-size=\"15.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"O\">O</text><text x=\"81.7\" y=\"110.8\" font-size=\"18.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"A\">A</text><text x=\"194.0\" y=\"249.2\" font-size=\"18.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"B\">B</text><text x=\"316.0\" y=\"203.0\" font-size=\"20.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"x\">x</text><text x=\"167.0\" y=\"40.0\" font-size=\"20.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"y\">y</text></svg>",
+          "sha256": "2d8f5d5473dabea9cf3886340203e427db54acfb5b95ade0e5de45bb4bc30402",
+          "teacherOverlay": {
+            "svg": "<svg viewBox=\"0 0 360 360\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"95.745\" cy=\"123.830\" r=\"4\" fill=\"#8A3B12\"></circle><circle cx=\"180.000\" cy=\"236.170\" r=\"4\" fill=\"#8A3B12\"></circle><text x=\"81.7\" y=\"110.8\" font-size=\"18.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"A\" fill=\"#8A3B12\">A</text><text x=\"194.0\" y=\"249.2\" font-size=\"18.0\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"B\" fill=\"#8A3B12\">B</text></svg>",
+            "sha256": "23608ab995d382f68407305d9df9c1cecaa042469762bf50cdf5a605979dfd21"
+          }
+        }
+      ],
+      "verification": [
+        "원점에서 왼쪽 3·위 2를 이동해 A, 아래 2를 이동해 B를 찍는다.",
+        "그림에서 A의 가로축 투영은 −3, 세로축 투영은 2다. B는 세로축 위의 −2 눈금에 있어 각각 순서쌍과 일치한다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 17,
+            "marker": "s1-s1",
+            "action": 0,
+            "target": "#q2",
+            "until": "s1-s1e"
+          }
+        ]
+      },
+      "prompt": "$x$축 위에 있고 $x$좌표가 $-5$인 점의 좌표를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ (−5, 0)",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "s2",
+            "action": 0,
+            "ref": "t2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "(−5, 0)",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "s2",
+            "action": 1,
+            "ref": "t2",
+            "from": 2,
+            "to": 99
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "x축 위 → y좌표 0",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "s1",
+            "action": 0,
+            "ref": "t1"
+          }
+        },
+        {
+          "latex": "∴ (−5, 0)",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "s2",
+            "action": 0,
+            "ref": "t2"
+          }
+        }
+      ],
+      "id": "lecture:m1-4-1-coordinate:2",
+      "externalId": "lecture:m1-4-1-coordinate:2:6883215a1817dc9b7cd5177c",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$(-5, 0)$"
+      },
+      "solution": {
+        "markdown": "$x$축 위의 점은 $y$좌표가 0이다. $x$좌표가 $-5$이므로 좌표는 $(-5, 0)$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "가로축 위의 점은 세로 이동량이 0이므로 가로 −5 뒤에 0을 적는다.",
+        "순서쌍 (−5, 0)을 원점 기준 왼쪽 5만큼 이동한 위치에 찍으면 가로축 위에 있다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 18,
+            "marker": "t1",
+            "action": 0,
+            "target": "#q3",
+            "until": "t1e"
+          }
+        ]
+      },
+      "prompt": "두 순서쌍 $(a+1, 3)$, $(4, b-2)$가 서로 같을 때, $a$, $b$의 값을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ a=3, b=5",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "t4",
+            "action": 0,
+            "ref": "t5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "a=3, b=5",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "t4",
+            "action": 1,
+            "ref": "t5",
+            "from": 2,
+            "to": 99
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "a+1=4 → a=3",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "t2",
+            "action": 0,
+            "ref": "t3"
+          }
+        },
+        {
+          "latex": "3=b−2 → b=5",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "t3",
+            "action": 0,
+            "ref": "t4"
+          }
+        },
+        {
+          "latex": "∴ a=3, b=5",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "t4",
+            "action": 0,
+            "ref": "t5"
+          }
+        }
+      ],
+      "id": "lecture:m1-4-1-coordinate:3",
+      "externalId": "lecture:m1-4-1-coordinate:3:6883215a1817dc9b7cd5177c",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$a=3$, $b=5$"
+      },
+      "solution": {
+        "markdown": "순서쌍이 서로 같으므로 첫째 수끼리, 둘째 수끼리 같다. $a+1=4$에서 $a=3$, $3=b-2$에서 $b=5$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "첫째 성분에서 4−1=3, 둘째 성분에서 3+2=5.",
+        "대입하면 두 순서쌍이 각각 (3+1, 3)=(4, 3), (4, 5−2)=(4, 3)이다."
+      ]
+    }
+  ]
+}

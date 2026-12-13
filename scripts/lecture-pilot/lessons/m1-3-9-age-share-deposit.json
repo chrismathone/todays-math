@@ -1,0 +1,802 @@
+{
+ "id": "m1-3-9-age-share-deposit",
+ "title": "일차방정식의 활용(나이, 과부족, 예금)",
+ "grade": "중1",
+ "chapter": "3. 방정식",
+ "section": "일차방정식의 활용(나이, 과부족, 예금)",
+ "order": 9,
+ "unitLabel": "중1 · Ⅲ. 방정식",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "나이 문제",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"steps\">① $x$로 놓기 → ② 식 세우기 → ③ 풀기 → ④ 확인</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"a-key\">$x$년 후에는 두 사람 모두 $x$살씩 많아진다.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"ages_now\">현재 어머니의 나이는 42살, 딸의 나이는 12살이다.</span> <span id=\"ap\">어머니의 나이가 딸의 나이의 3배가 되는 것은 몇 년 후인지 구하시오.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "과부족 문제",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"k-same\">나누어 주는 방법이 달라도 전체 개수는 같다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "남으면 $+$, &nbsp;<span id=\"k-sign\">모자라면 $-$</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"b4\">학생들에게 사탕을 나누어 주는데, 한 학생에게 4개씩 주면 6개가 남고,</span> <span id=\"b5\">5개씩 주면 3개가 모자란다.</span> <span id=\"candy_ask\">학생 수와 사탕의 수를 구하시오.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "예금 문제",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"d-key\">($x$개월 후 예금액)<br>$=$ (현재 예금액) $+$ (매달 예금액) $\\times\\, x$</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"deposit_now\">현재 형의 예금액은 12000원, 동생의 예금액은 3000원이다.</span> <span id=\"deposit_month\">다음 달부터 매달 형은 2000원씩, 동생은 1500원씩 예금할 때,</span> <span id=\"dp\">형의 예금액이 동생의 예금액의 2배가 되는 것은 몇 개월 후인지 구하시오.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1.</span> <span id=\"question1_1\">현재 아버지의 나이는 40살, 아들의 나이는 10살이다.</span> <span id=\"question1_2\">아버지의 나이가 아들의 나이의 2배가 되는 것은 몇 년 후인지 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2.</span> <span id=\"question2_1\">공책을 학생들에게 3권씩 나누어 주면 8권이 남고,</span> <span id=\"question2_2\">5권씩 나누어 주면 4권이 모자란다.</span> <span id=\"question2_3\">학생 수를 구하시오.</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "오늘은 수 문제에서 익힌 네 걸음으로 [[a0]]나이 문제부터 풀고, 과부족 문제와 예금 문제에도 써 볼게요. [[a1]]엑스로 놓고, 식을 세우고, 풀고, 확인하기.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "underline",
+      "target": "#steps",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]먼저 나이 문제예요. [[read_ages_now]]지금 어머니는 마흔두 살, 딸은 열두 살이에요.[[read_ages_now_end]] [[read_ap]]어머니의 나이가 딸의 나이의 3배가 되는 것은 몇 년 후일까요?[[read_ap_end]] [[b2]]구하는 것이 몇 년 후니까, 엑스 년 후라고 놓아요.",
+   "actions": {
+    "b2": [
+     {
+      "type": "write",
+      "id": "A1",
+      "text": "① 몇 년 후 : x",
+      "x": 1000,
+      "y": 250,
+      "size": 54,
+      "gn": 11
+     }
+    ],
+    "read_ages_now": [
+     {
+      "type": "underline",
+      "target": "#ages_now",
+      "style": "line",
+      "until": "read_ages_now_end"
+     }
+    ],
+    "read_ap": [
+     {
+      "type": "underline",
+      "target": "#ap",
+      "style": "line",
+      "until": "read_ap_end"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]표로 정리해 봅시다. 왼쪽에는 어머니와 딸, 위에는 지금과 엑스 년 후를 써요. [[c2]]지금은 마흔두 살과 열두 살이고, [[c3]]엑스 년이 지나면 두 사람 모두 엑스 살씩 많아져요. 어머니만 나이를 먹는 게 아니라 딸도 똑같이 먹는다는 것, 이것이 나이 문제의 핵심이에요.",
+   "actions": {
+    "c1": [
+     {
+      "type": "table",
+      "id": "T",
+      "x": 1070,
+      "y": 300,
+      "head": 170,
+      "col": 210,
+      "row": 76,
+      "cols": 2,
+      "rows": 3,
+      "grid": true
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 0,
+      "text": "어머니",
+      "size": 42
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 2,
+      "c": 0,
+      "text": "딸",
+      "size": 42
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 1,
+      "text": "현재",
+      "size": 42
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 2,
+      "text": "x년 후",
+      "size": 42
+     }
+    ],
+    "c2": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 1,
+      "text": "42",
+      "size": 46
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 2,
+      "c": 1,
+      "text": "12",
+      "size": 46
+     }
+    ],
+    "c3": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 2,
+      "text": "42+x",
+      "size": 46
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 2,
+      "c": 2,
+      "text": "12+x",
+      "size": 46
+     },
+     {
+      "type": "underline",
+      "target": "#a-key",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d1]]엑스 년 후 어머니의 나이가 딸의 나이의 3배니까, 42 더하기 엑스는 3 곱하기 괄호 12 더하기 엑스. [[d2]]괄호를 풀면 42 더하기 엑스는 36 더하기 3엑스, 정리하면 마이너스 2엑스는 마이너스 6, 엑스는 3. [[d3]]3년 후 어머니는 마흔다섯 살, 딸은 열다섯 살이고, 45는 15의 3배가 맞아요. [[d4]]답은 3년 후입니다.",
+   "actions": {
+    "d1": [
+     {
+      "type": "write",
+      "id": "A2",
+      "text": "② 42+x=3(12+x)",
+      "x": 1000,
+      "y": 645,
+      "size": 54,
+      "gn": 14
+     },
+     {
+      "type": "write",
+      "id": "A2u",
+      "text": "어머니",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "A2",
+       "from": 2,
+       "to": 5
+      },
+      "place": "above",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "A2v",
+      "text": "딸의 3배",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "A2",
+       "from": 7,
+       "to": 13
+      },
+      "place": "above",
+      "color": "yellow"
+     }
+    ],
+    "d2": [
+     {
+      "type": "write",
+      "id": "A3",
+      "text": "③ −2x=−6, x=3",
+      "x": 1000,
+      "y": 750,
+      "size": 54,
+      "gn": 13
+     }
+    ],
+    "d3": [
+     {
+      "type": "write",
+      "id": "A4",
+      "text": "④ 45=3×15 (○)",
+      "x": 1000,
+      "y": 860,
+      "size": 54,
+      "gn": 13
+     }
+    ],
+    "d4": [
+     {
+      "type": "write",
+      "id": "A5",
+      "text": "∴ 3년 후",
+      "x": 0,
+      "y": 860,
+      "size": 54,
+      "after": "A4",
+      "gn": 6,
+      "gap": 70
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "A5",
+       "from": 2,
+       "to": 5
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "이번에는 [[e0]]과부족 문제예요. 물건을 나누어 줄 때 남거나 모자라는 문제를 과부족 문제라고 해요. [[read_b4]]학생들에게 사탕을 나누어 주는데, 한 학생에게 네 개씩 주면 여섯 개가 남고,[[read_b4_end]] [[read_b5]]다섯 개씩 주면 세 개가 모자란대요.[[read_b5_end]] [[read_candy_ask]]학생 수와 사탕의 수를 구해 봅시다.[[read_candy_ask_end]]",
+   "actions": {
+    "e0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "read_b4": [
+     {
+      "type": "underline",
+      "target": "#b4",
+      "style": "line",
+      "until": "read_b4_end"
+     }
+    ],
+    "read_b5": [
+     {
+      "type": "underline",
+      "target": "#b5",
+      "style": "line",
+      "until": "read_b5_end"
+     }
+    ],
+    "read_candy_ask": [
+     {
+      "type": "underline",
+      "target": "#candy_ask",
+      "style": "line",
+      "until": "read_candy_ask_end"
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[f1]]학생 수를 엑스 명이라고 놓을게요. [[f2]]네 개씩 주면 4엑스 개를 주고 여섯 개가 남으니까, 사탕은 4엑스 더하기 6개. [[f3]]다섯 개씩 주려면 5엑스 개가 있어야 하는데 세 개가 모자라니까, 사탕은 5엑스 빼기 3개예요. [[f3-s1]]모자라면 빼야 합니다.",
+   "actions": {
+    "f1": [
+     {
+      "type": "write",
+      "id": "B1",
+      "text": "① 학생 수 : x명",
+      "x": 1000,
+      "y": 250,
+      "size": 54,
+      "gn": 11
+     }
+    ],
+    "f2": [
+     {
+      "type": "write",
+      "id": "B1b",
+      "text": "4개씩 : 4x+6",
+      "x": 1070,
+      "y": 350,
+      "size": 52,
+      "gn": 10
+     }
+    ],
+    "f3": [
+     {
+      "type": "write",
+      "id": "B1c",
+      "text": "5개씩 : 5x−3",
+      "x": 1070,
+      "y": 450,
+      "size": 52,
+      "gn": 10
+     }
+    ],
+    "f3-s1": [
+     {
+      "type": "underline",
+      "target": "#k-sign",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[g1]]어느 방법으로 세어도 사탕의 수는 같으니까, 4엑스 더하기 6은 5엑스 빼기 3. [[g2]]풀면 마이너스 엑스는 마이너스 9, 엑스는 9. [[g3]]확인해 보면 4 곱하기 9 더하기 6도 42, 5 곱하기 9 빼기 3도 42로 같아요. [[g4]]학생은 아홉 명, 사탕은 마흔두 개입니다. 구하는 것이 두 가지니까 답도 둘 다 써야 해요.",
+   "actions": {
+    "g1": [
+     {
+      "type": "underline",
+      "target": "#k-same",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "B2",
+      "text": "② 4x+6=5x−3",
+      "x": 1000,
+      "y": 560,
+      "size": 54,
+      "gn": 11
+     }
+    ],
+    "g2": [
+     {
+      "type": "write",
+      "id": "B3",
+      "text": "③ −x=−9, x=9",
+      "x": 1000,
+      "y": 670,
+      "size": 54,
+      "gn": 12
+     }
+    ],
+    "g3": [
+     {
+      "type": "write",
+      "id": "B4",
+      "text": "④ 4×9+6=42, 5×9−3=42 (○)",
+      "x": 1000,
+      "y": 780,
+      "size": 50,
+      "gn": 24
+     }
+    ],
+    "g4": [
+     {
+      "type": "write",
+      "id": "B5",
+      "text": "∴ 학생 9명, 사탕 42개",
+      "x": 1000,
+      "y": 890,
+      "size": 54,
+      "gn": 15
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "B5",
+       "from": 2,
+       "to": 14
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "마지막으로 [[h0]]예금 문제예요. [[h1]][[read_deposit_now]]지금 형은 12000원, 동생은 3000원을 예금했어요.[[read_deposit_now_end]] [[read_deposit_month]]다음 달부터 매달 형은 2000원씩, 동생은 1500원씩 예금한대요.[[read_deposit_month_end]] [[read_dp]]형의 예금액이 동생의 2배가 되는 것은 몇 개월 후일까요?[[read_dp_end]] [[h2]]몇 개월 후를 엑스로 놓습니다.",
+   "actions": {
+    "h0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "read_deposit_now": [
+     {
+      "type": "underline",
+      "target": "#deposit_now",
+      "style": "line",
+      "until": "read_deposit_now_end"
+     }
+    ],
+    "read_deposit_month": [
+     {
+      "type": "underline",
+      "target": "#deposit_month",
+      "style": "line",
+      "until": "read_deposit_month_end"
+     }
+    ],
+    "read_dp": [
+     {
+      "type": "underline",
+      "target": "#dp",
+      "style": "line",
+      "until": "read_dp_end"
+     }
+    ],
+    "h2": [
+     {
+      "type": "write",
+      "id": "C1",
+      "text": "① 몇 개월 후 : x",
+      "x": 1000,
+      "y": 250,
+      "size": 54,
+      "gn": 12
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[i1]]엑스 개월 후의 예금액은 지금 있는 돈에, 매달 넣는 돈의 엑스 배를 더한 거예요. [[i2]]형은 12000 더하기 2000엑스, [[i3]]동생은 3000 더하기 1500엑스. [[i4]]형의 예금액이 동생의 2배니까, 동생 쪽에 2를 곱해서 식을 세워요.",
+   "actions": {
+    "i1": [
+     {
+      "type": "underline",
+      "target": "#d-key",
+      "style": "line"
+     }
+    ],
+    "i2": [
+     {
+      "type": "write",
+      "id": "C1b",
+      "text": "형 : 12000+2000x",
+      "x": 1070,
+      "y": 345,
+      "size": 52,
+      "gn": 15
+     }
+    ],
+    "i3": [
+     {
+      "type": "write",
+      "id": "C1c",
+      "text": "동생 : 3000+1500x",
+      "x": 1070,
+      "y": 440,
+      "size": 52,
+      "gn": 15
+     }
+    ],
+    "i4": [
+     {
+      "type": "write",
+      "id": "C2",
+      "text": "② 12000+2000x=2(3000+1500x)",
+      "x": 1000,
+      "y": 550,
+      "size": 50,
+      "gn": 27
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[j1]]괄호를 풀면 12000 더하기 2000엑스는 6000 더하기 3000엑스. [[j2]]이항하면 마이너스 1000엑스는 마이너스 6000, 엑스는 6. 수가 클 때는 양변을 1000으로 나누어서 12 더하기 2엑스는 6 더하기 3엑스로 풀어도 돼요. [[j3]]확인하면 6개월 후 형은 24000원, 동생은 12000원이니까 2배가 맞아요. [[j4]]답은 6개월 후입니다.",
+   "actions": {
+    "j1": [
+     {
+      "type": "write",
+      "id": "C3",
+      "text": "③ 12000+2000x=6000+3000x",
+      "x": 1000,
+      "y": 655,
+      "size": 50,
+      "gn": 24
+     }
+    ],
+    "j2": [
+     {
+      "type": "write",
+      "id": "C3b",
+      "text": "−1000x=−6000, x=6",
+      "x": 1070,
+      "y": 750,
+      "size": 50,
+      "gn": 17
+     }
+    ],
+    "j3": [
+     {
+      "type": "write",
+      "id": "C4",
+      "text": "④ 24000=2×12000 (○)",
+      "x": 1000,
+      "y": 855,
+      "size": 50,
+      "gn": 19
+     }
+    ],
+    "j4": [
+     {
+      "type": "write",
+      "id": "C5",
+      "text": "∴ 6개월 후",
+      "x": 0,
+      "y": 855,
+      "size": 50,
+      "after": "C4",
+      "gn": 7,
+      "gap": 50
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "C5",
+       "from": 2,
+       "to": 6
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[k0]]확인 문제입니다. 첫 번째, [[read_question1_1]]현재 아버지의 나이는 마흔 살, 아들의 나이는 열 살이에요.[[read_question1_1_end]] [[read_question1_2]]아버지의 나이가 아들의 나이의 두 배가 되는 것은 몇 년 후일까요?[[read_question1_2_end]] [[k1]]몇 년 후를 엑스로 놓으면, 두 사람 모두 엑스 살씩 많아지니까 [[k2]]40 더하기 엑스는 2 곱하기 괄호 10 더하기 엑스. [[k3]]괄호를 풀고 정리하면 엑스는 20. [[k4]]20년 후 아버지는 예순 살, 아들은 서른 살이니까 2배가 맞아요. 답은 20년 후입니다.",
+   "actions": {
+    "k1": [
+     {
+      "type": "write",
+      "id": "D1",
+      "text": "1. ① 몇 년 후 : x",
+      "x": 1000,
+      "y": 250,
+      "size": 50,
+      "gn": 14
+     }
+    ],
+    "k2": [
+     {
+      "type": "write",
+      "id": "D2",
+      "text": "② 40+x=2(10+x)",
+      "x": 1070,
+      "y": 340,
+      "size": 50,
+      "gn": 14
+     }
+    ],
+    "k3": [
+     {
+      "type": "write",
+      "id": "D3",
+      "text": "③ −x=−20, x=20",
+      "x": 1070,
+      "y": 430,
+      "size": 50,
+      "gn": 14
+     }
+    ],
+    "k4": [
+     {
+      "type": "write",
+      "id": "D4",
+      "text": "④ 60=2×30 (○)",
+      "x": 1070,
+      "y": 520,
+      "size": 50,
+      "gn": 13
+     },
+     {
+      "type": "write",
+      "id": "D5",
+      "text": "∴ 20년 후",
+      "x": 0,
+      "y": 520,
+      "size": 50,
+      "after": "D4",
+      "gn": 7,
+      "gap": 60
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "D5",
+       "from": 2,
+       "to": 6
+      },
+      "pad": 8
+     }
+    ],
+    "read_question1_1": [
+     {
+      "type": "underline",
+      "target": "#question1_1",
+      "style": "line",
+      "until": "read_question1_1_end"
+     }
+    ],
+    "read_question1_2": [
+     {
+      "type": "underline",
+      "target": "#question1_2",
+      "style": "line",
+      "until": "read_question1_2_end"
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[l0]]두 번째, [[read_question2_1]]공책을 학생들에게 세 권씩 나누어 주면 여덟 권이 남고,[[read_question2_1_end]] [[read_question2_2]]다섯 권씩 나누어 주면 네 권이 모자라요.[[read_question2_2_end]] [[read_question2_3]]학생 수를 구해 볼게요.[[read_question2_3_end]] [[assign_students]]학생 수를 엑스 명으로 놓아요. 두 방법으로 공책의 수를 나타내면, [[l1]]공책은 3엑스 더하기 8권이고, 또 5엑스 빼기 4권이에요. 둘이 같으니까 3엑스 더하기 8은 5엑스 빼기 4. [[l2]]풀면 마이너스 2엑스는 마이너스 12, 엑스는 6. [[l3]]확인하면 공책은 어느 쪽으로 세어도 스물여섯 권이니까, 학생은 [[l3-s1]]여섯 명입니다.",
+   "actions": {
+    "read_question2_1": [
+     {
+      "type": "underline",
+      "target": "#question2_1",
+      "style": "line",
+      "until": "read_question2_1_end"
+     }
+    ],
+    "read_question2_2": [
+     {
+      "type": "underline",
+      "target": "#question2_2",
+      "style": "line",
+      "until": "read_question2_2_end"
+     }
+    ],
+    "read_question2_3": [
+     {
+      "type": "underline",
+      "target": "#question2_3",
+      "style": "line",
+      "until": "read_question2_3_end"
+     }
+    ],
+    "assign_students": [
+     {
+      "type": "write",
+      "id": "E1",
+      "text": "2. ① 학생 수 : x명",
+      "x": 1000,
+      "y": 640,
+      "size": 50,
+      "gn": 14
+     }
+    ],
+    "l1": [
+     {
+      "type": "write",
+      "id": "E2",
+      "text": "② 3x+8=5x−4",
+      "x": 1070,
+      "y": 730,
+      "size": 50,
+      "gn": 11
+     }
+    ],
+    "l2": [
+     {
+      "type": "write",
+      "id": "E3",
+      "text": "③ −2x=−12, x=6",
+      "x": 1070,
+      "y": 820,
+      "size": 50,
+      "gn": 14
+     }
+    ],
+    "l3": [
+     {
+      "type": "write",
+      "id": "E4",
+      "text": "④ 26=26 (○)",
+      "x": 1070,
+      "y": 910,
+      "size": 50,
+      "gn": 11
+     },
+     {
+      "type": "write",
+      "id": "E5",
+      "text": "∴ 6명",
+      "x": 0,
+      "y": 910,
+      "size": 50,
+      "after": "E4",
+      "gn": 4,
+      "gap": 60
+     }
+    ],
+    "l3-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "E5",
+       "from": 2,
+       "to": 3
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "오늘은 나이, 과부족, 예금 문제를 풀어 봤어요. 나이는 모두 똑같이 늘어나고, 과부족은 전체 개수가 같고, 예금은 지금 있는 돈에 매달 넣는 돈을 더한다는 것을 기억하세요. 다음 시간에는 증가와 감소, 원가와 정가에 대한 문제를 풀어 보겠습니다.",
+   "actions": {}
+  }
+ ]
+}

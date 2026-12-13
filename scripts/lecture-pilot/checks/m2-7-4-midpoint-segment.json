@@ -1,0 +1,471 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-7-4-midpoint-segment",
+    "unitCode": "J20704",
+    "grade": "중2",
+    "chapter": "7. 닮음의 활용",
+    "section": "삼각형의 두 변의 중점을 연결한 선분"
+  },
+  "sourceRevision": "134d63b9aa3cc6403f77dc4ccb782a792dc8be72d3aaad67604249d09655aad1",
+  "editionRevision": "b0db7eb510ffd2e777221fb49e3fff92871782b369cd718db66c937717ce544e",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-7-4-midpoint-segment",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q0-s1",
+            "action": 0,
+            "target": "#q1",
+            "until": "q0-s1e"
+          }
+        ]
+      },
+      "prompt": "$\\triangle ABC$에서 $\\overline{AB}$, $\\overline{AC}$의 중점을 $M$, $N$이라 하자. $\\overline{BC}=14$일 때, $\\overline{MN}$의 길이는?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{MN}=7",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q1",
+            "action": 1,
+            "ref": "a1b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "7",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q1-s1",
+            "action": 0,
+            "ref": "a1b",
+            "from": 6,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. \\overline{MN}=\\frac{1}{2}×14",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "latex": "∴ \\overline{MN}=7",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q1",
+            "action": 1,
+            "ref": "a1b"
+          }
+        }
+      ],
+      "id": "lecture:m2-7-4-midpoint-segment:1",
+      "externalId": "lecture:m2-7-4-midpoint-segment:1:b0db7eb510ffd2e777221fb4",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "7"
+      },
+      "solution": {
+        "markdown": "두 변의 중점을 이은 선분은 나머지 변과 평행하고 길이는 그 절반이다. $14/2=7$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 두 변의 중점을 이은 선분은 나머지 변과 평행하고 길이는 그 절반이다. $14/2=7$이다.",
+        "AM과 AB의 비가 1:2인 닮은 삼각형 AMN, ABC에서 MN:BC도 1:2다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q2",
+            "action": 0,
+            "target": "#q2",
+            "until": "q2e"
+          }
+        ]
+      },
+      "prompt": "$\\overline{AB}$, $\\overline{AC}$ 위의 점 $M$, $N$에 대하여 $\\overline{AM}=\\overline{MB}$, $\\overline{MN}\\parallel\\overline{BC}$, $\\overline{AC}=18$, $\\overline{MN}=10$일 때, $\\overline{NC}$, $\\overline{BC}$는?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{NC}=9",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q3b",
+            "action": 0,
+            "ref": "a2b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "9",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q3b",
+            "action": 1,
+            "ref": "a2b",
+            "from": 6,
+            "to": 6
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{BC}=20",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q4b",
+            "action": 0,
+            "ref": "a2d"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "20",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q4b",
+            "action": 1,
+            "ref": "a2d",
+            "from": 6,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. \\overline{NC}=18÷2",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q3",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "latex": "∴ \\overline{NC}=9",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q3b",
+            "action": 0,
+            "ref": "a2b"
+          }
+        },
+        {
+          "latex": "\\overline{BC}=2×10",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q4",
+            "action": 0,
+            "ref": "a2c"
+          }
+        },
+        {
+          "latex": "∴ \\overline{BC}=20",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q4b",
+            "action": 0,
+            "ref": "a2d"
+          }
+        }
+      ],
+      "id": "lecture:m2-7-4-midpoint-segment:2",
+      "externalId": "lecture:m2-7-4-midpoint-segment:2:b0db7eb510ffd2e777221fb4",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$\\overline{NC}=9$, $\\overline{BC}=20$"
+      },
+      "solution": {
+        "markdown": "MN이 평행하고 M이 중점이라 N도 중점이다. NC는 $18/2=9$, BC는 중점 연결선의 두 배인 20이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. MN이 평행하고 M이 중점이라 N도 중점이다. NC는 $18/2=9$, BC는 중점 연결선의 두 배인 20이다.",
+        "삼각형 AMN과 ABC의 닮음비가 1:2이다. 그러므로 AN은 9이고 MN을 두 배한 BC는 20이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 0,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 16,
+            "marker": "q5",
+            "action": 0,
+            "target": "#q3",
+            "until": "q5e"
+          }
+        ]
+      },
+      "prompt": "$\\overline{AD}\\parallel\\overline{BC}$인 사다리꼴 $ABCD$에서 $\\overline{AB}$, $\\overline{DC}$의 중점이 $M$, $N$이다. $\\overline{AD}=8$, $\\overline{BC}=14$일 때, $\\overline{MN}$의 길이는?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{MN}=11",
+          "source": {
+            "screen": 6,
+            "segment": 16,
+            "marker": "q6b",
+            "action": 0,
+            "ref": "a3b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "11",
+          "source": {
+            "screen": 6,
+            "segment": 16,
+            "marker": "q6b",
+            "action": 1,
+            "ref": "a3b",
+            "from": 6,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. \\overline{MN}=\\frac{1}{2}×(8+14)",
+          "source": {
+            "screen": 6,
+            "segment": 16,
+            "marker": "q6",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "∴ \\overline{MN}=11",
+          "source": {
+            "screen": 6,
+            "segment": 16,
+            "marker": "q6b",
+            "action": 0,
+            "ref": "a3b"
+          }
+        }
+      ],
+      "id": "lecture:m2-7-4-midpoint-segment:3",
+      "externalId": "lecture:m2-7-4-midpoint-segment:3:b0db7eb510ffd2e777221fb4",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "11"
+      },
+      "solution": {
+        "markdown": "대각선 AC의 중점 P를 잡으면 삼각형 ABC와 ACD의 중점 연결선 MP, PN은 밑변과 평행하다. 길이는 각각 BC의 반과 AD의 반이라 합이 $7+4=11$이다.",
+        "layout": "full-width"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 대각선 AC의 중점 P를 잡으면 삼각형 ABC와 ACD의 중점 연결선 MP, PN은 밑변과 평행하다. 길이는 각각 BC의 반과 AD의 반이라 합이 $7+4=11$이다.",
+        "사다리꼴의 중간 높이에 있는 평행 단면의 길이는 두 밑변의 평균이다. $(8+14)/2=11$이다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 1,
+            "anchors": [
+              "q4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 17,
+            "marker": "s0",
+            "action": 0,
+            "target": "#q4",
+            "until": "s0e"
+          }
+        ]
+      },
+      "prompt": "$\\triangle ABC$에서 $\\overline{BC}$, $\\overline{CA}$의 중점을 각각 $M$, $N$이라 하자. $\\overline{AB}=26$, $\\overline{BC}=24$, $\\overline{CA}=20$일 때, $\\overline{MN}$의 길이는?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 13",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "s3",
+            "action": 0,
+            "ref": "a4c"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "13",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "s3",
+            "action": 1,
+            "ref": "a4c",
+            "from": 4,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "4. 나머지 한 변",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "s0b",
+            "action": 0,
+            "ref": "a4"
+          }
+        },
+        {
+          "latex": "\\overline{AB}",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "s1",
+            "action": 0,
+            "ref": "a4a"
+          }
+        },
+        {
+          "latex": "\\overline{MN}=\\frac{1}{2}×26",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "s2",
+            "action": 0,
+            "ref": "a4b"
+          }
+        },
+        {
+          "latex": "∴ 13",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "s3",
+            "action": 0,
+            "ref": "a4c"
+          }
+        }
+      ],
+      "id": "lecture:m2-7-4-midpoint-segment:4",
+      "externalId": "lecture:m2-7-4-midpoint-segment:4:b0db7eb510ffd2e777221fb4",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "13"
+      },
+      "solution": {
+        "markdown": "M과 N이 BC, CA의 중점이므로 MN은 남은 변 AB의 절반이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. M과 N이 BC, CA의 중점이므로 MN은 남은 변 AB의 절반이다.",
+        "삼각형 CMN과 CBA에서 두 변의 비가 1:2이고 끼인각 C가 같다. 닮음비로 $MN/AB=\\frac12$다."
+      ]
+    }
+  ]
+}

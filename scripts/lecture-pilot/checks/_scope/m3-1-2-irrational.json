@@ -1,0 +1,9 @@
+{
+  "choices": {
+    "1": {
+      "mode": "list",
+      "screen": 6,
+      "block": 1
+    }
+  }
+}

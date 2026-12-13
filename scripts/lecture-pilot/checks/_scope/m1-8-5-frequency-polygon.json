@@ -1,0 +1,40 @@
+{
+  "headers": [
+    {
+      "screen": 3,
+      "block": 0,
+      "problems": [
+        1,
+        2,
+        3
+      ],
+      "kind": "figure-caption"
+    }
+  ],
+  "figures": [
+    {
+      "problems": [
+        1,
+        2,
+        3
+      ],
+      "tag": "frequency-polygon",
+      "altText": "하루 수면 시간과 학생 수를 나타낸 도수분포다각형.",
+      "actions": [
+        {
+          "segment": 10,
+          "marker": "m0"
+        },
+        {
+          "segment": 10,
+          "marker": "mA"
+        },
+        {
+          "segment": 10,
+          "marker": "mB"
+        }
+      ],
+      "widthMm": 103
+    }
+  ]
+}

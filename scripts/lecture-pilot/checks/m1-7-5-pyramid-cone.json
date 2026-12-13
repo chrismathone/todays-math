@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-7-5-pyramid-cone",
+    "unitCode": "J10705",
+    "grade": "중1",
+    "chapter": "7. 입체도형",
+    "section": "뿔의 겉넓이와 부피"
+  },
+  "sourceRevision": "bfb8c83baed864c2042d98517795250367daba8ca4ed5d4c007d8b993bc36ca2",
+  "editionRevision": "0282a1b610979ae83aeff18f2f45448d88b1db46216c993d29535d04a3ff6cfa",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-7-5-pyramid-cone",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m0-s1",
+            "action": 0,
+            "target": "#q1",
+            "until": "m0-s1e"
+          }
+        ]
+      },
+      "prompt": "밑면의 반지름의 길이가 $4\\,\\text{cm}$, 모선의 길이가 $6\\,\\text{cm}$인 원뿔의 겉넓이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 40πcm^2",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2-s1",
+            "action": 0,
+            "ref": "p3_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 40πcm^2",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2-s1",
+            "action": 1,
+            "ref": "p3_answer",
+            "from": 0,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "(밑넓이)=π×4^2=16π",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m0",
+            "action": 1,
+            "ref": "p1"
+          }
+        },
+        {
+          "latex": "(옆넓이)=π×4×6=24π",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m1",
+            "action": 0,
+            "ref": "p2"
+          }
+        },
+        {
+          "latex": "16π+24π=40π(cm^2)",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2",
+            "action": 0,
+            "ref": "p3"
+          }
+        },
+        {
+          "latex": "∴ 40πcm^2",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2-s1",
+            "action": 0,
+            "ref": "p3_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-7-5-pyramid-cone:1",
+      "externalId": "lecture:m1-7-5-pyramid-cone:1:0282a1b610979ae83aeff18f",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$40\\pi\\,\\text{cm}^2$"
+      },
+      "solution": {
+        "markdown": "밑넓이는 $16\\pi$이다. 옆넓이는 $\\pi\\times4\\times6=24\\pi$이다. 둘을 더하면 $40\\pi$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 밑넓이는 $16\\pi$이다. 옆넓이는 $\\pi\\times4\\times6=24\\pi$이다. 둘을 더하면 $40\\pi$다.",
+        "옆면 부채꼴의 반지름은 6, 호는 밑면 둘레 $8\\pi$이다. 부채꼴 넓이 $\\frac12\\times6\\times8\\pi=24\\pi$에 밑넓이를 더한다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n1",
+            "action": 0,
+            "target": "#q2",
+            "until": "n1e"
+          }
+        ]
+      },
+      "prompt": "밑면이 한 변의 길이가 $9\\,\\text{cm}$인 정사각형이고, 높이가 $10\\,\\text{cm}$인 사각뿔의 부피를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 270cm^3",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n2",
+            "action": 0,
+            "ref": "p4z"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 270cm^3",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n2",
+            "action": 1,
+            "ref": "p4z",
+            "from": 0,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "\\frac{1}{3}×81×10",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n1b",
+            "action": 0,
+            "ref": "p4"
+          }
+        },
+        {
+          "latex": "∴ 270cm^3",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n2",
+            "action": 0,
+            "ref": "p4z"
+          }
+        }
+      ],
+      "id": "lecture:m1-7-5-pyramid-cone:2",
+      "externalId": "lecture:m1-7-5-pyramid-cone:2:0282a1b610979ae83aeff18f",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$270\\,\\text{cm}^3$"
+      },
+      "solution": {
+        "markdown": "사각뿔의 부피는 밑넓이와 높이의 곱의 3분의 1이다. $9^2\\times10/3=270$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 사각뿔의 부피는 밑넓이와 높이의 곱의 3분의 1이다. $9^2\\times10/3=270$이다.",
+        "같은 밑면과 높이의 사각기둥 부피에서 비교하면 $810/3=270$이고, $270\\times3=810$이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n3",
+            "action": 0,
+            "target": "#q3",
+            "until": "n3e"
+          }
+        ]
+      },
+      "prompt": "밑면의 반지름의 길이가 $6\\,\\text{cm}$, 높이가 $5\\,\\text{cm}$인 원뿔의 부피를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 60πcm^3",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n4",
+            "action": 0,
+            "ref": "p5z"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 60πcm^3",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n4",
+            "action": 1,
+            "ref": "p5z",
+            "from": 0,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "\\frac{1}{3}×π×6^2×5",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n3b",
+            "action": 0,
+            "ref": "p5"
+          }
+        },
+        {
+          "latex": "∴ 60πcm^3",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n4",
+            "action": 0,
+            "ref": "p5z"
+          }
+        }
+      ],
+      "id": "lecture:m1-7-5-pyramid-cone:3",
+      "externalId": "lecture:m1-7-5-pyramid-cone:3:0282a1b610979ae83aeff18f",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$60\\pi\\,\\text{cm}^3$"
+      },
+      "solution": {
+        "markdown": "원뿔의 부피는 $\\frac13\\times\\pi\\times6^2\\times5=60\\pi$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 원뿔의 부피는 $\\frac13\\times\\pi\\times6^2\\times5=60\\pi$이다.",
+        "같은 밑면과 높이의 원기둥 부피는 $180\\pi$이다. 원뿔을 세 개 분량으로 바꾸면 $3\\times60\\pi=180\\pi$이다."
+      ]
+    }
+  ]
+}

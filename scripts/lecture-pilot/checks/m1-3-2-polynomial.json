@@ -1,0 +1,546 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-3-2-polynomial",
+    "unitCode": "J10302",
+    "grade": "중1",
+    "chapter": "3. 방정식",
+    "section": "일차식의 뜻Ⅰ"
+  },
+  "sourceRevision": "26e5e17bd0d2bb99e51668b5e79950b56dc9cb5a35a8c0cf153c0ca4745d6258",
+  "editionRevision": "de434dc1646e796511dd0aa99f812949e77a9121e877669251d7f455b05a96e9",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-3-2-polynomial",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          },
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q1ask"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m0",
+            "action": 0,
+            "target": "#q1",
+            "until": "m0e"
+          },
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m0ask",
+            "action": 0,
+            "target": "#q1ask",
+            "until": "m0askend"
+          }
+        ]
+      },
+      "prompt": "다항식 $2x^2-x+3$에서 다음을 구하시오. (1) 항 (2) 다항식의 차수 (3) $x$의 계수 (4) 상수항",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 2x^2, -x, 3",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "2x^2, -x, 3",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m1",
+            "action": 1,
+            "ref": "a1",
+            "from": 6,
+            "to": 15
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 2",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "2",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2",
+            "action": 1,
+            "ref": "a2",
+            "from": 6,
+            "to": 6
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ -1",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m3",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "-1",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m3",
+            "action": 1,
+            "ref": "a3",
+            "from": 6,
+            "to": 7
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 3",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m4",
+            "action": 0,
+            "ref": "a4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "3",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m4",
+            "action": 1,
+            "ref": "a4",
+            "from": 6,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "(1) ∴ 2x^2, -x, 3",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "latex": "(2) ∴ 2",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "latex": "(3) ∴ -1",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m3",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "(4) ∴ 3",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m4",
+            "action": 0,
+            "ref": "a4"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-2-polynomial:1",
+      "externalId": "lecture:m1-3-2-polynomial:1:de434dc1646e796511dd0aa9",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "(1) $2x^2,-x,3$ (2) 2 (3) $-1$ (4) 3"
+      },
+      "solution": {
+        "markdown": "$2x^2+(-x)+3$으로 보면 항은 세 개다. 가장 높은 차수는 2이고, 일차항의 수 부분은 -1, 문자 없는 항은 3이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $2x^2+(-x)+3$으로 보면 항은 세 개다. 가장 높은 차수는 2이고, 일차항의 수 부분은 -1, 문자 없는 항은 3이다.",
+        "각 항의 차수는 2, 1, 0이다. 일차항을 $(-1)x$로 펼치고 $x=0$을 넣으면 상수항만 3으로 남는다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q2"
+            ]
+          },
+          {
+            "screen": 4,
+            "block": 3,
+            "anchors": [
+              "c1",
+              "c2",
+              "c3"
+            ]
+          },
+          {
+            "screen": 4,
+            "block": 4,
+            "anchors": [
+              "c4",
+              "c5"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read_q2",
+            "action": 0,
+            "target": "#q2",
+            "until": "read_q2_end"
+          },
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read_c1",
+            "action": 0,
+            "target": "#c1",
+            "until": "read_c1_end"
+          },
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read_c2",
+            "action": 0,
+            "target": "#c2",
+            "until": "read_c2_end"
+          },
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read_c3",
+            "action": 0,
+            "target": "#c3",
+            "until": "read_c3_end"
+          },
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read_c4",
+            "action": 0,
+            "target": "#c4",
+            "until": "read_c4_end"
+          },
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read_c5",
+            "action": 0,
+            "target": "#c5",
+            "until": "read_c5_end"
+          }
+        ]
+      },
+      "prompt": "다음 중 일차식을 모두 고르시오.",
+      "choices": [
+        {
+          "label": "①",
+          "markdown": "$3x-1$"
+        },
+        {
+          "label": "②",
+          "markdown": "$x^2+x$"
+        },
+        {
+          "label": "③",
+          "markdown": "$\\frac{2}{x}+1$"
+        },
+        {
+          "label": "④",
+          "markdown": "$\\frac{y}{4}$"
+        },
+        {
+          "label": "⑤",
+          "markdown": "$-6$"
+        }
+      ],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ ①, ④",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n6",
+            "action": 0,
+            "ref": "a5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "①, ④",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n6-s1",
+            "action": 0,
+            "ref": "a5",
+            "from": 2,
+            "to": 99
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "∴ ①, ④",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n6",
+            "action": 0,
+            "ref": "a5"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-2-polynomial:2",
+      "externalId": "lecture:m1-3-2-polynomial:2:de434dc1646e796511dd0aa9",
+      "questionType": "객관식",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "①, ④"
+      },
+      "solution": {
+        "markdown": "①은 일차항과 상수항의 합이고 ④는 $\\frac14y$이다. ②는 이차항, ③은 분모에 문자가 있고, ⑤는 상수만 있다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. ①은 일차항과 상수항의 합이고 ④는 $\\frac14y$이다. ②는 이차항, ③은 분모에 문자가 있고, ⑤는 상수만 있다.",
+        "①과 ④에서 각각 변수의 최고 지수가 1이고 변수의 계수 3과 $\\frac14$가 0이 아니다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 5,
+            "anchors": [
+              "q3"
+            ]
+          },
+          {
+            "screen": 4,
+            "block": 6,
+            "anchors": [
+              "e1",
+              "e2",
+              "e3",
+              "e4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "r0",
+            "action": 0,
+            "target": "#q3",
+            "until": "r0e"
+          },
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "read_e1",
+            "action": 0,
+            "target": "#e1",
+            "until": "read_e1_end"
+          },
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "read_e2",
+            "action": 0,
+            "target": "#e2",
+            "until": "read_e2_end"
+          },
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "read_e3",
+            "action": 0,
+            "target": "#e3",
+            "until": "read_e3_end"
+          },
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "read_e4",
+            "action": 0,
+            "target": "#e4",
+            "until": "read_e4_end"
+          }
+        ]
+      },
+      "prompt": "다음 중 단항식을 모두 고르시오.",
+      "choices": [
+        {
+          "label": "①",
+          "markdown": "$-4x$"
+        },
+        {
+          "label": "②",
+          "markdown": "$x+1$"
+        },
+        {
+          "label": "③",
+          "markdown": "$9$"
+        },
+        {
+          "label": "④",
+          "markdown": "$2a-b$"
+        }
+      ],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ ①, ③",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "r5",
+            "action": 0,
+            "ref": "a7"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "①, ③",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "r5-s1",
+            "action": 0,
+            "ref": "a7",
+            "from": 2,
+            "to": 99
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "단항식 : 항이 하나",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "r0-s1",
+            "action": 0,
+            "ref": "a6"
+          }
+        },
+        {
+          "latex": "∴ ①, ③",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "r5",
+            "action": 0,
+            "ref": "a7"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-2-polynomial:3",
+      "externalId": "lecture:m1-3-2-polynomial:3:de434dc1646e796511dd0aa9",
+      "questionType": "객관식",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "①, ③"
+      },
+      "solution": {
+        "markdown": "$-4x$와 9는 각각 한 항이다. $x+1$과 $2a-b$는 항이 두 개다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $-4x$와 9는 각각 한 항이다. $x+1$과 $2a-b$는 항이 두 개다.",
+        "뺄셈을 덧셈으로 바꿔 항을 세어도 ①과 ③은 하나, ②와 ④는 둘이다."
+      ]
+    }
+  ]
+}

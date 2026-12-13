@@ -1,0 +1,20 @@
+{
+  "figures": [
+    {
+      "problems": [
+        4
+      ],
+      "tag": "number-line",
+      "altText": "0부터 4까지 눈금, 2에서 속이 찬 점으로 오른쪽을 가리키는 화살표.",
+      "actions": [
+        {
+          "segment": 15,
+          "marker": "p1-s1",
+          "from": 1,
+          "to": 13
+        }
+      ],
+      "widthMm": 81
+    }
+  ]
+}

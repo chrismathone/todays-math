@@ -1,0 +1,386 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m3-1-1-square-root",
+    "unitCode": "J30101",
+    "grade": "중3",
+    "chapter": "1. 실수와 그 계산",
+    "section": "제곱근의 뜻과 성질"
+  },
+  "sourceRevision": "a91dcb9c91134d6abe40270abfbd9a11c796d6cf0d1331cea59967d9212d6bcc",
+  "editionRevision": "624e4fffd47f52c5a7f0d98dd4063e1e379073ab8829009a9ee4fa4ad6da8639",
+  "video": {
+    "registrationJobId": "lecture-pilot:m3-1-1-square-root",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 14,
+            "marker": "p0",
+            "action": 0,
+            "target": "#q1",
+            "until": "p0e"
+          }
+        ]
+      },
+      "prompt": "16의 제곱근과 제곱근 16을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ ±4",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "p1",
+            "action": 0,
+            "ref": "a1a"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "±4",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "p1",
+            "action": 1,
+            "ref": "a1a",
+            "from": 12,
+            "to": 13
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 4",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "p2",
+            "action": 1,
+            "ref": "a1b-answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "4",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "p2",
+            "action": 2,
+            "ref": "a1b-answer",
+            "from": 2,
+            "to": 2
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "16의 제곱근   ∴ ±4",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "p1",
+            "action": 0,
+            "ref": "a1a"
+          }
+        },
+        {
+          "latex": "제곱근 16 : \\sqrt{16}=4",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "p2",
+            "action": 0,
+            "ref": "a1b"
+          }
+        },
+        {
+          "latex": "∴ 4",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "p2",
+            "action": 1,
+            "ref": "a1b-answer"
+          }
+        }
+      ],
+      "id": "lecture:m3-1-1-square-root:1",
+      "externalId": "lecture:m3-1-1-square-root:1:624e4fffd47f52c5a7f0d98d",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "16의 제곱근: $\\pm4$, 제곱근 16: 4"
+      },
+      "solution": {
+        "markdown": "제곱이 16인 수는 4와 -4다. 근호 $\\sqrt{16}$은 그중 양의 제곱근이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 제곱이 16인 수는 4와 -4다. 근호 $\\sqrt{16}$은 그중 양의 제곱근이다.",
+        "$4^2=(-4)^2=16$이다. $\\sqrt{16}$은 음수가 될 수 없어 4로 정해진다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q0",
+            "action": 0,
+            "target": "#q2",
+            "until": "q0e"
+          }
+        ]
+      },
+      "prompt": "$\\sqrt{(-5)^2}-(\\sqrt{3})^2$을 계산하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 2",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q3",
+            "action": 1,
+            "ref": "a2c-answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "2",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q3",
+            "action": 2,
+            "ref": "a2c-answer",
+            "from": 2,
+            "to": 2
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "\\sqrt{(-5)^2}=\\sqrt{25}=5",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q1",
+            "action": 0,
+            "ref": "a2a"
+          }
+        },
+        {
+          "latex": "(\\sqrt{3})^2=3",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q2",
+            "action": 0,
+            "ref": "a2b"
+          }
+        },
+        {
+          "latex": "5-3=2",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q3",
+            "action": 0,
+            "ref": "a2c"
+          }
+        },
+        {
+          "latex": "∴ 2",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q3",
+            "action": 1,
+            "ref": "a2c-answer"
+          }
+        }
+      ],
+      "id": "lecture:m3-1-1-square-root:2",
+      "externalId": "lecture:m3-1-1-square-root:2:624e4fffd47f52c5a7f0d98d",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "2"
+      },
+      "solution": {
+        "markdown": "$\\sqrt{(-5)^2}=\\sqrt{25}=5$이고 $(\\sqrt3)^2=3$이다. 그 차는 2다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $\\sqrt{(-5)^2}=\\sqrt{25}=5$이고 $(\\sqrt3)^2=3$이다. 그 차는 2다.",
+        "첫째 항의 제곱값은 25이고 근호의 결과는 양수이므로 5다. 차에 둘째 항 3을 더하면 5로 돌아간다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 16,
+            "marker": "r0",
+            "action": 0,
+            "target": "#q3",
+            "until": "r0e"
+          }
+        ]
+      },
+      "prompt": "$2\\lt\\sqrt{x}\\lt 3$을 만족하는 자연수 $x$의 개수를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 4개",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "r4",
+            "action": 0,
+            "ref": "a3c"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "4개",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "r4",
+            "action": 1,
+            "ref": "a3c",
+            "from": 2,
+            "to": 3
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "\\sqrt{4}<\\sqrt{x}<\\sqrt{9}",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "r1",
+            "action": 0,
+            "ref": "a3a"
+          }
+        },
+        {
+          "latex": "4<x<9",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "r2",
+            "action": 0,
+            "ref": "a3b"
+          }
+        },
+        {
+          "latex": "→ x=5, 6, 7, 8",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "r3",
+            "action": 0,
+            "ref": "a3d"
+          }
+        },
+        {
+          "latex": "∴ 4개",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "r4",
+            "action": 0,
+            "ref": "a3c"
+          }
+        }
+      ],
+      "id": "lecture:m3-1-1-square-root:3",
+      "externalId": "lecture:m3-1-1-square-root:3:624e4fffd47f52c5a7f0d98d",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "4개"
+      },
+      "solution": {
+        "markdown": "$\\sqrt{4}=2$, $\\sqrt{9}=3$이므로 $2<\\sqrt{x}<3$에서 $4<x<9$이다. 자연수 5, 6, 7, 8을 센다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $\\sqrt{4}=2$, $\\sqrt{9}=3$이므로 $2<\\sqrt{x}<3$에서 $4<x<9$이다. 자연수 5, 6, 7, 8을 센다.",
+        "5부터 8까지는 모두 4보다 크고 9보다 작아 제곱근도 엄격히 사이에 놓인다. 경계인 4, 9와 그 밖의 값은 빠진다."
+      ]
+    }
+  ]
+}

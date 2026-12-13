@@ -1,0 +1,410 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-7-6-sphere",
+    "unitCode": "J10706",
+    "grade": "중1",
+    "chapter": "7. 입체도형",
+    "section": "구의 겉넓이와 부피"
+  },
+  "sourceRevision": "35b693589469aec603ee71da35ab23234546e06e871fa4426e5974abcb1c1127",
+  "editionRevision": "65620e97f22f38ca92e1ceba95013a2c570a9c65d63fcc298f42f4bf5a06bc81",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-7-6-sphere",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m0-s1",
+            "action": 0,
+            "target": "#q1",
+            "until": "m0-s1e"
+          }
+        ]
+      },
+      "prompt": "반지름의 길이가 $6\\,\\text{cm}$인 구의 겉넓이와 부피를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 144πcm^2",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m1",
+            "action": 0,
+            "ref": "p1z"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 144πcm^2",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m1",
+            "action": 1,
+            "ref": "p1z",
+            "from": 2,
+            "to": 10
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 288πcm^3",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m3",
+            "action": 0,
+            "ref": "p2z"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 288πcm^3",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m3",
+            "action": 1,
+            "ref": "p2z",
+            "from": 2,
+            "to": 10
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "(겉넓이)=4π×6^2",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m0",
+            "action": 1,
+            "ref": "p1"
+          }
+        },
+        {
+          "latex": ", ∴ 144πcm^2",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m1",
+            "action": 0,
+            "ref": "p1z"
+          }
+        },
+        {
+          "latex": "(부피)=\\frac{4}{3}π×6^3",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m2",
+            "action": 0,
+            "ref": "p2"
+          }
+        },
+        {
+          "latex": ", ∴ 288πcm^3",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m3",
+            "action": 0,
+            "ref": "p2z"
+          }
+        }
+      ],
+      "id": "lecture:m1-7-6-sphere:1",
+      "externalId": "lecture:m1-7-6-sphere:1:65620e97f22f38ca92e1ceba",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "겉넓이 $144\\pi\\,\\text{cm}^2$, 부피 $288\\pi\\,\\text{cm}^3$"
+      },
+      "solution": {
+        "markdown": "겉넓이는 $4\\pi\\times6^2$이고 부피는 $\\frac43\\pi\\times6^3$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 겉넓이는 $4\\pi\\times6^2$이고 부피는 $\\frac43\\pi\\times6^3$이다.",
+        "겉넓이는 반지름 6인 큰 원 4개의 넓이다. 꼭 맞는 원기둥 부피 $432\\pi$의 3분의 2는 $288\\pi$이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n1",
+            "action": 0,
+            "target": "#q2",
+            "until": "n1e"
+          }
+        ]
+      },
+      "prompt": "반지름의 길이가 $3\\,\\text{cm}$인 반구의 겉넓이와 부피를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 27πcm^2",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n2",
+            "action": 0,
+            "ref": "p3z"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 27πcm^2",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n2",
+            "action": 1,
+            "ref": "p3z",
+            "from": 2,
+            "to": 9
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 18πcm^3",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n4",
+            "action": 0,
+            "ref": "p4_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 18πcm^3",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n4",
+            "action": 1,
+            "ref": "p4_answer",
+            "from": 2,
+            "to": 9
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "(겉넓이)=\\frac{1}{2}×4π×3^2",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n1-s1",
+            "action": 0,
+            "ref": "p3"
+          }
+        },
+        {
+          "latex": "+π×3^2",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n1b",
+            "action": 0,
+            "ref": "p3m"
+          }
+        },
+        {
+          "latex": ", ∴ 27πcm^2",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n2",
+            "action": 0,
+            "ref": "p3z"
+          }
+        },
+        {
+          "latex": "(부피)=\\frac{1}{2}×\\frac{4}{3}π×3^3",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n3",
+            "action": 0,
+            "ref": "p4"
+          }
+        },
+        {
+          "latex": ", ∴ 18πcm^3",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n4",
+            "action": 0,
+            "ref": "p4_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-7-6-sphere:2",
+      "externalId": "lecture:m1-7-6-sphere:2:65620e97f22f38ca92e1ceba",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "겉넓이 $27\\pi\\,\\text{cm}^2$, 부피 $18\\pi\\,\\text{cm}^3$"
+      },
+      "solution": {
+        "markdown": "구의 표면 절반 $18\\pi$에 밑면 원 $9\\pi$를 더한다. 부피는 구의 부피 $36\\pi$의 절반이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 구의 표면 절반 $18\\pi$에 밑면 원 $9\\pi$를 더한다. 부피는 구의 부피 $36\\pi$의 절반이다.",
+        "반구 하나의 곡면과 원형 밑면은 각각 큰 원 넓이의 두 배와 한 배다. 반구 두 개의 부피를 합하면 구 전체인 $36\\pi$로 돌아온다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "o1",
+            "action": 0,
+            "target": "#q3",
+            "until": "o1e"
+          }
+        ]
+      },
+      "prompt": "부피가 $54\\pi\\,\\text{cm}^3$인 원기둥 안에 구가 꼭 맞게 들어 있다. 이 구의 부피를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 36πcm^3",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "o2",
+            "action": 0,
+            "ref": "p5z"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 36πcm^3",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "o2",
+            "action": 1,
+            "ref": "p5z",
+            "from": 0,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "54π×\\frac{2}{3}",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "o1-s1",
+            "action": 0,
+            "ref": "p5"
+          }
+        },
+        {
+          "latex": "∴ 36πcm^3",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "o2",
+            "action": 0,
+            "ref": "p5z"
+          }
+        }
+      ],
+      "id": "lecture:m1-7-6-sphere:3",
+      "externalId": "lecture:m1-7-6-sphere:3:65620e97f22f38ca92e1ceba",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$36\\pi\\,\\text{cm}^3$"
+      },
+      "solution": {
+        "markdown": "구가 꼭 맞는 원기둥과 구의 부피 비는 3:2이다. $54\\pi\\times\\frac23=36\\pi$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 구가 꼭 맞는 원기둥과 구의 부피 비는 3:2이다. $54\\pi\\times\\frac23=36\\pi$이다.",
+        "원기둥의 높이는 $2r$라서 $2\\pi r^3=54\\pi$, $r^3=27$이다. 구의 공식에 넣으면 $\\frac43\\times27\\pi=36\\pi$다."
+      ]
+    }
+  ]
+}

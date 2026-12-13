@@ -1,0 +1,400 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-4-4-direct",
+    "unitCode": "J10404",
+    "grade": "중1",
+    "chapter": "4. 그래프와 비례",
+    "section": "정비례 관계 y=ax의 그래프"
+  },
+  "sourceRevision": "93f3a8ea37ce21d5dc1e53dd4ea12a2a970b025def7c1f405c4e98e471b9ffd0",
+  "editionRevision": "00e3e52ab8588b61ebd1c19a4ffea7073f5194887bb33cb956a4b7b4b3738216",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-4-4-direct",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m0",
+            "action": 0,
+            "target": "#q1",
+            "until": "m0e"
+          }
+        ]
+      },
+      "prompt": "$y$가 $x$에 정비례하고 $x=2$일 때 $y=10$이다. 관계식과 $x=-4$일 때 $y$의 값을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ y=5x",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "answer_r1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ y=5x",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "answer_r1",
+            "action": 1,
+            "ref": "r1",
+            "from": 2,
+            "to": 7
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ y=−20",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "answer_r2",
+            "action": 0,
+            "ref": "r2_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ y=−20",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "answer_r2",
+            "action": 1,
+            "ref": "r2_answer",
+            "from": 2,
+            "to": 8
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "10=2a, a=5",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m1",
+            "action": 0,
+            "ref": "r1calc"
+          }
+        },
+        {
+          "latex": ", ∴ y=5x",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "answer_r1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "y=5×(−4)",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m2",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": ", ∴ y=−20",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "answer_r2",
+            "action": 0,
+            "ref": "r2_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-4-4-direct:1",
+      "externalId": "lecture:m1-4-4-direct:1:00e3e52ab8588b61ebd1c19a",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$y=5x$, $y=-20$"
+      },
+      "solution": {
+        "markdown": "$y=ax$에 $(2,10)$을 넣어 $a=5$다. $x=-4$일 때 $y=5(-4)=-20$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $y=ax$에 $(2,10)$을 넣어 $a=5$다. $x=-4$일 때 $y=5(-4)=-20$이다.",
+        "$x$가 2에서 -4로 바뀌면 -2배다. $y$도 10의 -2배인 -20으로 바뀐다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n1",
+            "action": 0,
+            "target": "#q2",
+            "until": "n1e"
+          }
+        ]
+      },
+      "prompt": "$y=-\\frac{2}{3}x$의 그래프가 지나는 사분면과, 이 그래프가 점 $(-3, b)$를 지날 때 $b$의 값을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 제2, 4사분면",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n2",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 제2, 4사분면",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n2",
+            "action": 1,
+            "ref": "r3",
+            "from": 0,
+            "to": 9
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ b=2",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "answer_r4",
+            "action": 0,
+            "ref": "r4_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ b=2",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "answer_r4",
+            "action": 1,
+            "ref": "r4_answer",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "∴ 제2, 4사분면",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n2",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "b=−\\frac{2}{3}×(−3)",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n3",
+            "action": 0,
+            "ref": "r4"
+          }
+        },
+        {
+          "latex": ", ∴ b=2",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "answer_r4",
+            "action": 0,
+            "ref": "r4_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-4-4-direct:2",
+      "externalId": "lecture:m1-4-4-direct:2:00e3e52ab8588b61ebd1c19a",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "제2·4사분면, $b=2$"
+      },
+      "solution": {
+        "markdown": "비례상수가 음수여서 $x,y$의 부호는 서로 반대다. $x=-3$을 넣으면 $b=(-\\frac23)(-3)=2$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 비례상수가 음수여서 $x,y$의 부호는 서로 반대다. $x=-3$을 넣으면 $b=(-\\frac23)(-3)=2$다.",
+        "$x$를 -3, 3으로 두면 $(−3,2)$, $(3,-2)$가 나와 각각 제2, 제4사분면에 있다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o1",
+            "action": 0,
+            "target": "#q3",
+            "until": "o1e"
+          }
+        ]
+      },
+      "prompt": "원점과 점 $(4, 6)$을 지나는 직선을 그래프로 하는 정비례 관계식을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ y=\\frac{3}{2}x",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o2-s1",
+            "action": 0,
+            "ref": "r6"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ y=\\frac{3}{2}x",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o2-s1",
+            "action": 1,
+            "ref": "r6",
+            "from": 2,
+            "to": 9
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "6=4a",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o1-s1",
+            "action": 0,
+            "ref": "r5"
+          }
+        },
+        {
+          "latex": "a=\\frac{6}{4}=\\frac{3}{2}",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o2",
+            "action": 0,
+            "ref": "r6calc"
+          }
+        },
+        {
+          "latex": ", ∴ y=\\frac{3}{2}x",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o2-s1",
+            "action": 0,
+            "ref": "r6"
+          }
+        }
+      ],
+      "id": "lecture:m1-4-4-direct:3",
+      "externalId": "lecture:m1-4-4-direct:3:00e3e52ab8588b61ebd1c19a",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$y=\\frac32x$"
+      },
+      "solution": {
+        "markdown": "$y=ax$에 $(4,6)$을 넣으면 $a=\\frac64=\\frac32$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $y=ax$에 $(4,6)$을 넣으면 $a=\\frac64=\\frac32$이다.",
+        "관계식에 $x=0$과 $x=4$를 넣으면 각각 $y=0$과 $y=6$으로 주어진 두 점을 지난다."
+      ]
+    }
+  ]
+}

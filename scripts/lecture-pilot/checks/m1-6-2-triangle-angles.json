@@ -1,0 +1,742 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-6-2-triangle-angles",
+    "unitCode": "J10602",
+    "grade": "중1",
+    "chapter": "6. 평면도형",
+    "section": "삼각형의 내각과 외각"
+  },
+  "sourceRevision": "465b161ea791edea1672bd23b00d782caa2f219ef159a1a068d4c91d500fff38",
+  "editionRevision": "e54ef9724d6ed643edf9a40be83dc91c1468d84d7260df11dfd61e8756f082c6",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-6-2-triangle-angles",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 13,
+        "marker": "o0-s1",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1150,
+            500
+          ],
+          [
+            1430,
+            500
+          ],
+          [
+            1315.9,
+            302.3
+          ]
+        ],
+        "closed": true,
+        "sides": true
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 13,
+        "marker": "o0-s1",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1430,
+            500
+          ],
+          [
+            1590,
+            500
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 13,
+        "marker": "o0-s1",
+        "action": 2
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1315.9,
+        "cy": 302.3,
+        "r": 34,
+        "a0": 229.99829886136138,
+        "a1": 299.99083786804266,
+        "color": "yellow"
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 13,
+        "marker": "o0-s1",
+        "action": 4
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1430,
+        "cy": 500,
+        "r": 36,
+        "a0": 0,
+        "a1": 120,
+        "color": "blue"
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 13,
+        "marker": "o0-s1",
+        "action": 6
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1150,
+        "cy": 500,
+        "r": 34,
+        "a0": 0,
+        "a1": 49.99829886136138,
+        "color": "pink"
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q1read",
+            "action": 0,
+            "target": "#q1",
+            "until": "q1end"
+          }
+        ]
+      },
+      "prompt": "삼각형의 세 내각의 크기의 비가 $2:3:4$일 때, 가장 큰 내각의 크기를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 80°",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m1-s1",
+            "action": 0,
+            "ref": "r1c"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 80°",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m1-s1",
+            "action": 1,
+            "ref": "r1c",
+            "from": 0,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. 180°×",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "\\frac{4}{9}",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m1",
+            "action": 1,
+            "ref": "r1b"
+          }
+        },
+        {
+          "latex": "∴ 80°",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m1-s1",
+            "action": 0,
+            "ref": "r1c"
+          }
+        }
+      ],
+      "id": "lecture:m1-6-2-triangle-angles:1",
+      "externalId": "lecture:m1-6-2-triangle-angles:1:e54ef9724d6ed643edf9a40b",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$80^\\circ$"
+      },
+      "solution": {
+        "markdown": "비의 합은 9이고 가장 큰 각은 전체 $180^\\circ$의 $\\frac49$이므로 $80^\\circ$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 비의 합은 9이고 가장 큰 각은 전체 $180^\\circ$의 $\\frac49$이므로 $80^\\circ$이다.",
+        "세 각을 $40^\\circ,60^\\circ,80^\\circ$로 두면 합은 180도, 비는 2:3:4다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n0",
+            "action": 0,
+            "target": "#q2",
+            "until": "n0e"
+          }
+        ]
+      },
+      "prompt": "$\\triangle ABC$에서 $\\angle A=45^\\circ$, $\\angle B=60^\\circ$일 때, $\\angle C$의 외각의 크기를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 105°",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n1-s1",
+            "action": 0,
+            "ref": "r2_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 105°",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n1-s1",
+            "action": 1,
+            "ref": "r2_answer",
+            "from": 0,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. 45°+60°=105°",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n1",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "∴ 105°",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n1-s1",
+            "action": 0,
+            "ref": "r2_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-6-2-triangle-angles:2",
+      "externalId": "lecture:m1-6-2-triangle-angles:2:e54ef9724d6ed643edf9a40b",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$105^\\circ$"
+      },
+      "solution": {
+        "markdown": "C의 외각은 이웃하지 않는 두 내각 A와 B를 더한 값이다. $45^\\circ+60^\\circ=105^\\circ$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. C의 외각은 이웃하지 않는 두 내각 A와 B를 더한 값이다. $45^\\circ+60^\\circ=105^\\circ$이다.",
+        "내각 C는 $180^\\circ-105^\\circ=75^\\circ$이고, 그 보각은 $105^\\circ$이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o0",
+            "action": 0,
+            "target": "#q3",
+            "until": "o0e"
+          }
+        ]
+      },
+      "prompt": "$\\triangle ABC$에서 $\\angle C$의 외각의 크기가 $120^\\circ$, $\\angle A=70^\\circ$일 때, $\\angle B$의 크기를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 50°",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o2-s1",
+            "action": 0,
+            "ref": "r4_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 50°",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o2-s1",
+            "action": 1,
+            "ref": "r4_answer",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "70°",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o0-s1",
+            "action": 3,
+            "ref": "q3a"
+          }
+        },
+        {
+          "latex": "120°",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o0-s1",
+            "action": 5,
+            "ref": "q3x"
+          }
+        },
+        {
+          "latex": "?",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o0-s1",
+            "action": 7,
+            "ref": "q3b"
+          }
+        },
+        {
+          "latex": "A",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o0-s1",
+            "action": 8,
+            "ref": "q3A"
+          }
+        },
+        {
+          "latex": "B",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o0-s1",
+            "action": 9,
+            "ref": "q3B"
+          }
+        },
+        {
+          "latex": "C",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o0-s1",
+            "action": 10,
+            "ref": "q3C"
+          }
+        },
+        {
+          "latex": "3. 70°+∠B=120°",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o1",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "∠B=120°-70°=50°",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o2",
+            "action": 0,
+            "ref": "r4"
+          }
+        },
+        {
+          "latex": ", ∴ 50°",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o2-s1",
+            "action": 0,
+            "ref": "r4_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-6-2-triangle-angles:3",
+      "externalId": "lecture:m1-6-2-triangle-angles:3:e54ef9724d6ed643edf9a40b",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [
+        {
+          "id": "lecture:m1-6-2-triangle-angles:figure:exterior",
+          "role": "prompt",
+          "choiceIndex": 0,
+          "sourceWidthMm": 65,
+          "altText": "삼각형 ABC의 내각 70도, 외각 120도와 물음표가 표시된 그림.",
+          "source": {
+            "kind": "board-actions",
+            "actions": [
+              {
+                "segment": 13,
+                "marker": "o0-s1"
+              }
+            ]
+          },
+          "spec": {
+            "version": "board-check-1",
+            "actions": [
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1150,
+                    500
+                  ],
+                  [
+                    1430,
+                    500
+                  ],
+                  [
+                    1315.9,
+                    302.3
+                  ]
+                ],
+                "closed": true,
+                "sides": true
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1430,
+                    500
+                  ],
+                  [
+                    1590,
+                    500
+                  ]
+                ]
+              },
+              {
+                "type": "arc",
+                "cx": 1315.9,
+                "cy": 302.3,
+                "r": 34,
+                "a0": 229.99829886136138,
+                "a1": 299.99083786804266,
+                "color": "yellow"
+              },
+              {
+                "type": "write",
+                "id": "q3a",
+                "text": "70°",
+                "x": 1308.6,
+                "y": 399.68,
+                "size": 38,
+                "gn": 3,
+                "align": "center"
+              },
+              {
+                "type": "arc",
+                "cx": 1430,
+                "cy": 500,
+                "r": 36,
+                "a0": 0,
+                "a1": 120,
+                "color": "blue"
+              },
+              {
+                "type": "write",
+                "id": "q3x",
+                "text": "120°",
+                "x": 1475,
+                "y": 435.78000000000003,
+                "size": 38,
+                "gn": 4,
+                "align": "center",
+                "color": "blue"
+              },
+              {
+                "type": "arc",
+                "cx": 1150,
+                "cy": 500,
+                "r": 34,
+                "a0": 0,
+                "a1": 49.99829886136138,
+                "color": "pink"
+              },
+              {
+                "type": "write",
+                "id": "q3b",
+                "text": "?",
+                "x": 1218.9,
+                "y": 483.02,
+                "size": 42,
+                "gn": 1,
+                "align": "center",
+                "color": "pink"
+              },
+              {
+                "type": "write",
+                "id": "q3A",
+                "text": "A",
+                "x": 1315.9,
+                "y": 279.42,
+                "size": 42,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "q3B",
+                "text": "B",
+                "x": 1120,
+                "y": 535.12,
+                "size": 42,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "q3C",
+                "text": "C",
+                "x": 1426,
+                "y": 557.12,
+                "size": 42,
+                "gn": 1,
+                "align": "center"
+              }
+            ]
+          },
+          "svg": "<svg viewBox=\"0 0 502 351\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"scale(1.000000000)\"><g transform=\"translate(-1097 -228)\"><path d=\"M 1150.0 500.0 L 1430.0 500.0 L 1315.9 302.3 Z\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1430.0 500.0 L 1590.0 500.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1294.0 328.3 L 1295.9 329.8 L 1297.8 331.1 L 1299.8 332.2 L 1301.8 333.3 L 1304.0 334.1 L 1306.1 334.9 L 1308.4 335.5 L 1310.6 335.9 L 1312.9 336.2 L 1315.2 336.3 L 1317.5 336.3 L 1319.8 336.1 L 1322.1 335.7 L 1324.4 335.2 L 1326.6 334.6 L 1328.8 333.8 L 1330.9 332.8 L 1332.9 331.7\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1308.6\" y=\"399.7\" font-size=\"38\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"70°\">70°</text><path d=\"M 1466.0 500.0 L 1465.9 497.5 L 1465.6 495.0 L 1465.2 492.5 L 1464.6 490.1 L 1463.8 487.7 L 1462.9 485.4 L 1461.8 483.1 L 1460.5 480.9 L 1459.1 478.8 L 1457.6 476.9 L 1455.9 475.0 L 1454.1 473.2 L 1452.2 471.6 L 1450.1 470.2 L 1448.0 468.8 L 1445.8 467.6 L 1443.5 466.6 L 1441.1 465.8 L 1438.7 465.1 L 1436.3 464.5 L 1433.8 464.2 L 1431.3 464.0 L 1428.7 464.0 L 1426.2 464.2 L 1423.7 464.5 L 1421.3 465.1 L 1418.9 465.8 L 1416.5 466.6 L 1414.2 467.6 L 1412.0 468.8\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1475.0\" y=\"435.8\" font-size=\"38\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"120°\">120°</text><path d=\"M 1184.0 500.0 L 1183.9 497.7 L 1183.7 495.4 L 1183.3 493.2 L 1182.8 491.0 L 1182.1 488.8 L 1181.3 486.7 L 1180.3 484.6 L 1179.2 482.6 L 1178.0 480.7 L 1176.6 478.9 L 1175.1 477.1 L 1173.6 475.5 L 1171.9 474.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1218.9\" y=\"483.0\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"?\">?</text><text x=\"1315.9\" y=\"279.4\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"A\">A</text><text x=\"1120.0\" y=\"535.1\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"B\">B</text><text x=\"1426.0\" y=\"557.1\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"C\">C</text></g></g></svg>",
+          "sha256": "66051e3be61c0f0ce20cb8f63145f637a4e856bed2d3419cb815316965b1c970",
+          "widthPx": 502,
+          "heightPx": 351
+        }
+      ],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$50^\\circ$"
+      },
+      "solution": {
+        "markdown": "외각 $120^\\circ$는 이웃하지 않는 각 A와 B의 합이다. $120^\\circ-70^\\circ=50^\\circ$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 외각 $120^\\circ$는 이웃하지 않는 각 A와 B의 합이다. $120^\\circ-70^\\circ=50^\\circ$이다.",
+        "내각 C를 먼저 구하면 $60^\\circ$다. 내각의 합에서 $70^\\circ+60^\\circ$를 빼면 $50^\\circ$이다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q0",
+            "action": 0,
+            "target": "#q4",
+            "until": "q0e"
+          }
+        ]
+      },
+      "prompt": "$\\triangle ABC$에서 $\\angle C=90^\\circ$, $\\angle A=38^\\circ$일 때, $\\angle B$의 크기를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ ∠B=52°",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q2-s1",
+            "action": 0,
+            "ref": "r6"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ ∠B=52°",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q2-s1",
+            "action": 1,
+            "ref": "r6",
+            "from": 0,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "4. ∠B=180°-(90°+38°)",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q1",
+            "action": 0,
+            "ref": "r5"
+          }
+        },
+        {
+          "latex": "∴ ∠B=52°",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q2-s1",
+            "action": 0,
+            "ref": "r6"
+          }
+        }
+      ],
+      "id": "lecture:m1-6-2-triangle-angles:4",
+      "externalId": "lecture:m1-6-2-triangle-angles:4:e54ef9724d6ed643edf9a40b",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$52^\\circ$"
+      },
+      "solution": {
+        "markdown": "$180^\\circ-(90^\\circ+38^\\circ)=52^\\circ$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $180^\\circ-(90^\\circ+38^\\circ)=52^\\circ$이다.",
+        "직각삼각형의 두 예각은 서로 여각이다. $38^\\circ+52^\\circ=90^\\circ$로 확인된다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "3487104a9af118a97b87b08ea59506252708df774678895fe61861de26a60525"
+  }
+}

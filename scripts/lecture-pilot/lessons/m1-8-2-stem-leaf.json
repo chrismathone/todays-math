@@ -1,0 +1,1111 @@
+{
+ "id": "m1-8-2-stem-leaf",
+ "title": "줄기와 잎 그림",
+ "grade": "중1",
+ "chapter": "8. 통계",
+ "section": "줄기와 잎 그림",
+ "order": 2,
+ "unitLabel": "중1 · Ⅷ. 통계",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "줄기와 잎 그림",
+   "unit": "중1 · Ⅷ. 통계",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "학생 15명의 윗몸 일으키기 기록 (단위 : 회)"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"data\">12, 25, 31, 18, 23, 42, 20, 34,<br>15, 29, 37, 26, 23, 45, 30</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<b>줄기와 잎 그림</b><br><span id=\"d-sl\">줄기와 잎을 이용하여 자료를 나타낸 그림</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-25\">25 → 줄기 2 (십의 자리), 잎 5 (일의 자리)</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "그리는 방법",
+   "unit": "중1 · Ⅷ. 통계",
+   "blocks": [
+    {
+     "kind": "step",
+     "html": "① <span id=\"w-1\">변량을 줄기와 잎으로 나눈다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"w-2\">세로선의 왼쪽에 줄기를 작은 수부터<br>세로로 쓴다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"w-3\">세로선의 오른쪽에 각 줄기에 해당하는<br>잎을 작은 수부터 가로로 쓴다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "④ <span id=\"w-4\">그림 위에 줄기와 잎이 나타내는 것을<br>쓴다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"w-dup\">중복된 잎도 모두 쓴다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "그림 읽기",
+   "unit": "중1 · Ⅷ. 통계",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "(1|2는 12회)"
+    },
+    {
+     "kind": "box",
+     "html": "<table style=\"border-collapse:collapse;margin:0 auto\"><tr style=\"border-bottom:1.5px solid\"><td style=\"padding:0 18px;text-align:center;border-right:1.5px solid\">줄기</td><td style=\"padding:0 18px;\">잎</td></tr><tr><td style=\"padding:0 18px;text-align:center;border-right:1.5px solid\">1</td><td style=\"padding:0 18px;\">2&nbsp;&nbsp;5&nbsp;&nbsp;8</td></tr><tr><td style=\"padding:0 18px;text-align:center;border-right:1.5px solid\">2</td><td style=\"padding:0 18px;\">0&nbsp;&nbsp;<span id=\"sl-23a\">3</span>&nbsp;&nbsp;<span id=\"sl-23b\">3</span>&nbsp;&nbsp;5&nbsp;&nbsp;<span id=\"sl-26\">6</span>&nbsp;&nbsp;9</td></tr><tr><td style=\"padding:0 18px;text-align:center;border-right:1.5px solid\">3</td><td style=\"padding:0 18px;\">0&nbsp;&nbsp;1&nbsp;&nbsp;4&nbsp;&nbsp;7</td></tr><tr><td style=\"padding:0 18px;text-align:center;border-right:1.5px solid\">4</td><td style=\"padding:0 18px;\">2&nbsp;&nbsp;5</td></tr></table>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"r-cnt\">(잎의 총 개수) = (변량의 개수)</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"r-adv\">원래의 변량을 알 수 있고, 자료의 분포<br>상태를 한눈에 알 수 있다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "세 자리 수의 줄기와 잎",
+   "unit": "중1 · Ⅷ. 통계",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "학생 10명의 제자리멀리뛰기 기록 (단위 : cm)"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"j-data\">152, 147, 168, 155, 161,<br>158, 143, 170, 156, 149</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"j-rule\">잎 : 일의 자리 숫자 하나<br>줄기 : 나머지 자리의 숫자</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"j-cnt\">잎의 개수는 학생 수와 같다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중1 · Ⅷ. 통계",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "어느 반 학생들의 수학 점수 &nbsp;(6|3은 63점)"
+    },
+    {
+     "kind": "box",
+     "html": "<table style=\"border-collapse:collapse;margin:0 auto\"><tr style=\"border-bottom:1.5px solid\"><td style=\"padding:0 18px;text-align:center;border-right:1.5px solid\">줄기</td><td style=\"padding:0 18px;\">잎</td></tr><tr><td style=\"padding:0 18px;text-align:center;border-right:1.5px solid\">6</td><td style=\"padding:0 18px;\">3&nbsp;&nbsp;5&nbsp;&nbsp;8</td></tr><tr><td style=\"padding:0 18px;text-align:center;border-right:1.5px solid\">7</td><td style=\"padding:0 18px;\">0&nbsp;&nbsp;2&nbsp;&nbsp;5&nbsp;&nbsp;5&nbsp;&nbsp;8&nbsp;&nbsp;9</td></tr><tr><td style=\"padding:0 18px;text-align:center;border-right:1.5px solid\">8</td><td style=\"padding:0 18px;\">1&nbsp;&nbsp;3&nbsp;&nbsp;3&nbsp;&nbsp;3&nbsp;&nbsp;6&nbsp;&nbsp;9</td></tr><tr><td style=\"padding:0 18px;text-align:center;border-right:1.5px solid\">9</td><td style=\"padding:0 18px;\">0&nbsp;&nbsp;2&nbsp;&nbsp;4&nbsp;&nbsp;5&nbsp;&nbsp;7</td></tr></table>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. 이 반의 학생은 모두 몇 명인가?</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. 점수가 80점 이상인 학생은 전체의 몇 %인가?</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q3\">3. 점수의 중앙값을 구하시오.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 5,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중1 · Ⅷ. 통계",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q4\">4. 다음 변량을 줄기와 잎으로 나누시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q4a\">(1) 247</span> &nbsp;&nbsp;&nbsp; <span id=\"q4b\">(2) 130</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "이번 시간에는 자료를 정리하는 방법 가운데 하나인 [[a0]]줄기와 잎 그림을 배워 볼게요. [[a1]]학생 열다섯 명의 윗몸 일으키기 기록이에요. 이렇게 늘어놓기만 하면 기록이 어떻게 퍼져 있는지 한눈에 알기 어렵죠.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "underline",
+      "target": "#data",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]그래서 변량을 줄기와 잎으로 나눠요. 25회라면 [[b2]]십의 자리 숫자 2를 줄기, [[b3]]일의 자리 숫자 5를 잎으로 생각합니다. [[b4]]이렇게 줄기와 잎을 이용하여 자료를 나타낸 그림을 줄기와 잎 그림이라고 해요.",
+   "actions": {
+    "b1": [
+     {
+      "type": "write",
+      "id": "b1",
+      "text": "25",
+      "x": 1100,
+      "y": 380,
+      "size": 96,
+      "gn": 2
+     },
+     {
+      "type": "underline",
+      "target": "#d-25",
+      "style": "line"
+     }
+    ],
+    "b2": [
+     {
+      "type": "write",
+      "id": "b2",
+      "text": "줄기",
+      "x": 0,
+      "y": 0,
+      "size": 42,
+      "over": {
+       "ref": "b1",
+       "from": 0,
+       "to": 0
+      },
+      "place": "above",
+      "color": "yellow"
+     }
+    ],
+    "b3": [
+     {
+      "type": "write",
+      "id": "b3",
+      "text": "잎",
+      "x": 0,
+      "y": 0,
+      "size": 42,
+      "over": {
+       "ref": "b1",
+       "from": 1,
+       "to": 1
+      },
+      "place": "below",
+      "color": "pink"
+     }
+    ],
+    "b4": [
+     {
+      "type": "underline",
+      "target": "#d-sl",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]12는 줄기 1, 잎 2, [[c2]]31은 줄기 3, 잎 1, [[c3]]45는 줄기 4, 잎 5예요. [[c4]]이 자료의 십의 자리 숫자는 1, 2, 3, 4니까, 줄기는 1, 2, 3, 4, 네 개가 되겠죠.",
+   "actions": {
+    "c1": [
+     {
+      "type": "write",
+      "id": "c1",
+      "text": "12 → 줄기 1, 잎 2",
+      "x": 1000,
+      "y": 560,
+      "size": 52,
+      "gn": 14
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "c2",
+      "text": "31 → 줄기 3, 잎 1",
+      "x": 1000,
+      "y": 660,
+      "size": 52,
+      "gn": 14
+     }
+    ],
+    "c3": [
+     {
+      "type": "write",
+      "id": "c3",
+      "text": "45 → 줄기 4, 잎 5",
+      "x": 1000,
+      "y": 760,
+      "size": 52,
+      "gn": 14
+     }
+    ],
+    "c4": [
+     {
+      "type": "write",
+      "id": "c4",
+      "text": "줄기 : 1, 2, 3, 4",
+      "x": 1000,
+      "y": 880,
+      "size": 52,
+      "gn": 15,
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d0]]이제 줄기와 잎으로 나눈 변량을 그림으로 정리해 볼게요. [[d1]]먼저 세로선을 긋고, 왼쪽 위에는 줄기, 오른쪽 위에는 잎이라고 씁니다. [[d2]]세로선의 왼쪽에 줄기 1, 2, 3, 4를 작은 수부터 세로로 써요. 줄기는 한 번씩만 씁니다.",
+   "actions": {
+    "d0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     },
+     {
+      "type": "underline",
+      "target": "#w-1",
+      "style": "line"
+     }
+    ],
+    "d1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1230,
+        290
+       ],
+       [
+        1230,
+        760
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1080,
+        386
+       ],
+       [
+        1760,
+        386
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "d1a",
+      "text": "줄기",
+      "x": 1150,
+      "y": 360,
+      "size": 48,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "d1b",
+      "text": "잎",
+      "x": 1290,
+      "y": 360,
+      "size": 48,
+      "gn": 1
+     }
+    ],
+    "d2": [
+     {
+      "type": "underline",
+      "target": "#w-2",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "st1",
+      "text": "1",
+      "x": 1150,
+      "y": 460,
+      "size": 58,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "st2",
+      "text": "2",
+      "x": 1150,
+      "y": 550,
+      "size": 58,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "st3",
+      "text": "3",
+      "x": 1150,
+      "y": 640,
+      "size": 58,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "st4",
+      "text": "4",
+      "x": 1150,
+      "y": 730,
+      "size": 58,
+      "gn": 1,
+      "align": "center"
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[e1]]세로선 오른쪽에 작은 잎부터 적어요. 줄기 1에는 잎 2, 5, 8을 적어요. [[e2]]줄기 2에는 0, 3, 3, 5, 6, 9를 적어요. [[e3]]줄기 3에는 0, 1, 4, 7을 적고, [[e4]]마지막 줄기 4에는 잎 2와 5를 적어요. 이 순서대로 놓으면 기록을 작은 수부터 읽을 수 있어요.",
+   "actions": {
+    "e1": [
+     {
+      "type": "underline",
+      "target": "#w-3",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "lf1",
+      "text": "2 5 8",
+      "x": 1290,
+      "y": 460,
+      "size": 58,
+      "gn": 5
+     }
+    ],
+    "e2": [
+     {
+      "type": "write",
+      "id": "lf2",
+      "text": "0 3 3 5 6 9",
+      "x": 1290,
+      "y": 550,
+      "size": 58,
+      "gn": 11
+     }
+    ],
+    "e3": [
+     {
+      "type": "write",
+      "id": "lf3",
+      "text": "0 1 4 7",
+      "x": 1290,
+      "y": 640,
+      "size": 58,
+      "gn": 7
+     }
+    ],
+    "e4": [
+     {
+      "type": "write",
+      "id": "lf4",
+      "text": "2 5",
+      "x": 1290,
+      "y": 730,
+      "size": 58,
+      "gn": 3
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[f1]]줄기 2에서 23이 두 번 나오죠. [[f2]]같은 잎이라도 학생 두 명의 기록이므로 잎 3을 두 번 써야 해요. [[f3]]마지막으로 그림 위에, 줄기 1과 잎 2가 12회를 나타낸다고 적어 둬요. 이렇게 적으면 읽는 법과 기록의 단위가 함께 드러나죠.",
+   "actions": {
+    "f1": [
+     {
+      "type": "loop",
+      "refs": [
+       {
+        "ref": "lf2",
+        "from": 2,
+        "to": 2
+       },
+       {
+        "ref": "lf2",
+        "from": 4,
+        "to": 4
+       }
+      ],
+      "pad": 8,
+      "color": "pink"
+     }
+    ],
+    "f2": [
+     {
+      "type": "underline",
+      "target": "#w-dup",
+      "style": "line"
+     }
+    ],
+    "f3": [
+     {
+      "type": "underline",
+      "target": "#w-4",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "f3",
+      "text": "(1|2는 12회)",
+      "x": 1480,
+      "y": 260,
+      "size": 46,
+      "gn": 10,
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[g0]]완성한 줄기와 잎 그림을 읽어 볼게요. 잎 하나가 학생 한 명이니까, 잎의 개수를 모두 세면 [[g1]]3 더하기 6 더하기 4 더하기 2, 열다섯 명이에요. [[g2]]잎의 총 개수는 변량의 개수와 같습니다.",
+   "actions": {
+    "g0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "g1": [
+     {
+      "type": "write",
+      "id": "g1",
+      "text": "3+6+4+2=15(명)",
+      "x": 1000,
+      "y": 280,
+      "size": 54,
+      "gn": 13
+     }
+    ],
+    "g2": [
+     {
+      "type": "underline",
+      "target": "#r-cnt",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[h1]]잎이 가장 많은 줄기는 2니까, 기록이 20회대인 학생이 가장 많아요. [[h2]]30회 이상인 학생은 줄기 3과 4의 잎을 세면 4 더하기 2, 여섯 명이에요.",
+   "actions": {
+    "h1": [
+     {
+      "type": "write",
+      "id": "h1",
+      "text": "잎이 가장 많은 줄기 : 2",
+      "x": 1000,
+      "y": 400,
+      "size": 52,
+      "gn": 15
+     }
+    ],
+    "h2": [
+     {
+      "type": "write",
+      "id": "h2",
+      "text": "30회 이상 : 4+2=6(명)",
+      "x": 1000,
+      "y": 520,
+      "size": 52,
+      "gn": 17
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[i1]]지난 시간에 배운 중앙값도 구할 수 있어요. 열다섯 명이니까 여덟 번째 값이 중앙값이죠. 줄기 1의 잎 세 개를 세고, 줄기 2의 잎을 계속 세어 봐요. [[i3]]여덟 번째는 줄기 2의 잎 [[i2]]6이니까 중앙값은 26회예요. [[i4]]줄기 2에서 잎 [[i4-s1]]3이 두 번 나와요. 같은 기록 중 가장 자주 나온 23회가 최빈값이에요.",
+   "actions": {
+    "i1": [
+     {
+      "type": "write",
+      "id": "i1",
+      "text": "중앙값 : 8번째 값",
+      "x": 1000,
+      "y": 640,
+      "size": 52,
+      "gn": 11
+     }
+    ],
+    "i3": [
+     {
+      "type": "write",
+      "id": "i3",
+      "text": " → 26회",
+      "x": 0,
+      "y": 640,
+      "size": 52,
+      "after": "i1",
+      "gn": 6
+     }
+    ],
+    "i2": [
+     {
+      "type": "circle",
+      "target": "#sl-26",
+      "pad": 8
+     }
+    ],
+    "i4": [
+     {
+      "type": "write",
+      "id": "i4",
+      "text": "최빈값 : 23회",
+      "x": 1000,
+      "y": 760,
+      "size": 52,
+      "gn": 9
+     }
+    ],
+    "i4-s1": [
+     {
+      "type": "circle",
+      "target": "#sl-23a",
+      "pad": 6
+     },
+     {
+      "type": "circle",
+      "target": "#sl-23b",
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[j1]]이처럼 줄기와 잎 그림은 원래의 변량을 그대로 알 수 있고, 자료가 어떻게 퍼져 있는지, 곧 자료의 분포 상태도 한눈에 알 수 있어요.",
+   "actions": {
+    "j1": [
+     {
+      "type": "underline",
+      "target": "#r-adv",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[p0]]이번에는 변량이 세 자리 수인 경우예요. [[p1]]학생 열 명의 제자리멀리뛰기 기록이에요. [[p2]]168센티미터는 어떻게 나눌까요?",
+   "actions": {
+    "p0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "p1": [
+     {
+      "type": "underline",
+      "target": "#j-data",
+      "style": "line"
+     }
+    ],
+    "p2": [
+     {
+      "type": "write",
+      "id": "p2",
+      "text": "168",
+      "x": 1000,
+      "y": 300,
+      "size": 62,
+      "gn": 3
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[p3]]줄기 1, 잎 68로 나누면 안 돼요. [[p4]]잎은 일의 자리 숫자 하나이고, 나머지 자리가 줄기예요. [[p5]]그래서 168은 줄기 16, 잎 8입니다.",
+   "actions": {
+    "p3": [
+     {
+      "type": "write",
+      "id": "p3",
+      "text": " → 줄기 1, 잎 68",
+      "x": 0,
+      "y": 300,
+      "size": 50,
+      "after": "p2",
+      "gn": 13,
+      "color": "pink",
+      "gap": 10
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "p3",
+       "from": 0,
+       "to": 99
+      },
+      "color": "pink"
+     }
+    ],
+    "p4": [
+     {
+      "type": "underline",
+      "target": "#j-rule",
+      "style": "line"
+     }
+    ],
+    "p5": [
+     {
+      "type": "write",
+      "id": "p5",
+      "text": "168 → 줄기 16, 잎 8",
+      "x": 1000,
+      "y": 410,
+      "size": 50,
+      "gn": 16,
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[p6]]이번에는 줄기가 14, 15, 16, 17이에요. [[p7]]줄기 14에는 잎 3, 7, 9를 적어요. [[p8]]줄기 15에는 잎 2, 5, 6, 8을 적어요. [[p9]]줄기 16에는 잎 1과 8, [[p10]]줄기 17에는 잎 0을 적어요. [[p11]]그림 위에는 줄기 14와 잎 3이 143센티미터를 나타낸다고 적어요. [[p12]]잎은 모두 열 개라서 학생 수와 같아요.",
+   "actions": {
+    "p6": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1245,
+        460
+       ],
+       [
+        1245,
+        891
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1080,
+        544
+       ],
+       [
+        1700,
+        544
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "p6a",
+      "text": "줄기",
+      "x": 1160,
+      "y": 520,
+      "size": 44,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "p6b",
+      "text": "잎",
+      "x": 1300,
+      "y": 520,
+      "size": 44,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "js14",
+      "text": "14",
+      "x": 1160,
+      "y": 610,
+      "size": 52,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "js15",
+      "text": "15",
+      "x": 1160,
+      "y": 695,
+      "size": 52,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "js16",
+      "text": "16",
+      "x": 1160,
+      "y": 780,
+      "size": 52,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "js17",
+      "text": "17",
+      "x": 1160,
+      "y": 865,
+      "size": 52,
+      "gn": 2,
+      "align": "center"
+     }
+    ],
+    "p7": [
+     {
+      "type": "write",
+      "id": "jl14",
+      "text": "3 7 9",
+      "x": 1300,
+      "y": 610,
+      "size": 52,
+      "gn": 5
+     }
+    ],
+    "p8": [
+     {
+      "type": "write",
+      "id": "jl15",
+      "text": "2 5 6 8",
+      "x": 1300,
+      "y": 695,
+      "size": 52,
+      "gn": 7
+     }
+    ],
+    "p9": [
+     {
+      "type": "write",
+      "id": "jl16",
+      "text": "1 8",
+      "x": 1300,
+      "y": 780,
+      "size": 52,
+      "gn": 3
+     }
+    ],
+    "p10": [
+     {
+      "type": "write",
+      "id": "jl17",
+      "text": "0",
+      "x": 1300,
+      "y": 865,
+      "size": 52,
+      "gn": 1
+     }
+    ],
+    "p11": [
+     {
+      "type": "write",
+      "id": "p11",
+      "text": "(14|3은 143 cm)",
+      "x": 1480,
+      "y": 480,
+      "size": 42,
+      "gn": 14,
+      "color": "yellow"
+     }
+    ],
+    "p12": [
+     {
+      "type": "underline",
+      "target": "#j-cnt",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "확인 문제입니다. 첫 번째, [[m0]]이 반의 학생은 모두 몇 명일까요?[[m0e]] [[m1]]잎의 개수를 모두 세면 3 더하기 6 더하기 6 더하기 5, [[m2]]스무 명이에요.",
+   "actions": {
+    "m0": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "m0e"
+     }
+    ],
+    "m1": [
+     {
+      "type": "write",
+      "id": "m1",
+      "text": "1. 3+6+6+5=20",
+      "x": 1000,
+      "y": 280,
+      "size": 52,
+      "gn": 13
+     }
+    ],
+    "m2": [
+     {
+      "type": "write",
+      "id": "m2",
+      "text": ", ∴ 20명",
+      "x": 0,
+      "y": 280,
+      "size": 52,
+      "after": "m1",
+      "gn": 7
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "m2",
+       "from": 2,
+       "to": 6
+      },
+      "pad": 6
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "두 번째, [[n0]]점수가 80점 이상인 학생은 전체의 몇 퍼센트일까요?[[n0e]] 80점 이상은 줄기 8과 9의 잎이니까 [[n1]]6 더하기 5, 열한 명이에요. [[n2]]전체 스무 명 가운데 열한 명이니까 20분의 11 곱하기 100, [[answer_n2]]55퍼센트입니다.",
+   "actions": {
+    "n0": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "n0e"
+     }
+    ],
+    "n1": [
+     {
+      "type": "write",
+      "id": "n1",
+      "text": "2. 6+5=11(명)",
+      "x": 1000,
+      "y": 420,
+      "size": 52,
+      "gn": 12
+     }
+    ],
+    "n2": [
+     {
+      "type": "write",
+      "id": "n2",
+      "text": "\\f{11}{20}×100=55(%)",
+      "x": 1080,
+      "y": 550,
+      "size": 52,
+      "gn": 15
+     }
+    ],
+    "answer_n2": [
+     {
+      "type": "write",
+      "id": "n2_answer",
+      "text": "∴ 55%",
+      "x": 1080,
+      "y": 660,
+      "size": 52,
+      "gn": 5
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "n2_answer",
+       "from": 0,
+       "to": 4
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[o0]]점수의 중앙값을 구해 볼게요.[[o0e]] 스무 명이니까 중앙값은 열 번째와 열한 번째 값의 평균이에요. 작은 값부터 세면 줄기 6에 세 개, 줄기 7에 여섯 개, [[o1]]여기까지 아홉 개니까 열 번째는 81, 열한 번째는 83. [[o2]]81 더하기 83을 2로 나눈 [[answer_o2]]82점이 중앙값입니다.",
+   "actions": {
+    "o0": [
+     {
+      "type": "underline",
+      "target": "#q3",
+      "style": "line",
+      "until": "o0e"
+     }
+    ],
+    "o1": [
+     {
+      "type": "write",
+      "id": "o1",
+      "text": "3. 10번째 81, 11번째 83",
+      "x": 1000,
+      "y": 744,
+      "size": 52,
+      "gn": 19
+     }
+    ],
+    "o2": [
+     {
+      "type": "write",
+      "id": "o2",
+      "text": "\\f{81+83}{2}",
+      "x": 1080,
+      "y": 860,
+      "size": 52,
+      "gn": 7
+     }
+    ],
+    "answer_o2": [
+     {
+      "type": "write",
+      "id": "o2_answer",
+      "text": "∴ 82점",
+      "x": 1080,
+      "y": 980,
+      "size": 52,
+      "gn": 5
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "o2_answer",
+       "from": 0,
+       "to": 4
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "네 번째, [[read_q4]]다음 변량을 줄기와 잎으로 나눠 볼게요.[[read_q4_end]] [[read_q4a]]이백사십칠과[[read_q4a_end]] [[read_q4b]]백삼십이에요.[[read_q4b_end]] [[q0-s1]]잎은 일의 자리 숫자 하나니까 [[q1]]247은 [[q1-s1]]줄기 24, 잎 7이고, [[q2]]130은 [[q2-s1]]줄기 13, 잎 0입니다. 오늘은 줄기와 잎 그림을 그리고 읽는 방법을 배웠어요. 다음 시간에는 자료를 구간으로 나누어 정리하는 도수분포표를 배워 보겠습니다.",
+   "actions": {
+    "q0-s1": [
+     {
+      "type": "underline",
+      "target": "#page-heading-5",
+      "style": "line"
+     }
+    ],
+    "q1": [
+     {
+      "type": "circle",
+      "target": "#q4a",
+      "pad": 6
+     }
+    ],
+    "q1-s1": [
+     {
+      "type": "write",
+      "id": "q1",
+      "text": "(1) ∴ 줄기 24, 잎 7",
+      "x": 1000,
+      "y": 300,
+      "size": 54,
+      "gn": 16
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "q1",
+       "from": 4,
+       "to": 15
+      },
+      "pad": 6
+     }
+    ],
+    "q2": [
+     {
+      "type": "circle",
+      "target": "#q4b",
+      "pad": 6
+     }
+    ],
+    "q2-s1": [
+     {
+      "type": "write",
+      "id": "q2",
+      "text": "(2) ∴ 줄기 13, 잎 0",
+      "x": 1000,
+      "y": 420,
+      "size": 54,
+      "gn": 16
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "q2",
+       "from": 4,
+       "to": 15
+      },
+      "pad": 6
+     }
+    ],
+    "read_q4": [
+     {
+      "type": "underline",
+      "target": "#q4",
+      "style": "line",
+      "until": "read_q4_end"
+     }
+    ],
+    "read_q4a": [
+     {
+      "type": "underline",
+      "target": "#q4a",
+      "style": "line",
+      "until": "read_q4a_end"
+     }
+    ],
+    "read_q4b": [
+     {
+      "type": "underline",
+      "target": "#q4b",
+      "style": "line",
+      "until": "read_q4b_end"
+     }
+    ]
+   },
+   "screen": 5
+  }
+ ]
+}

@@ -1,0 +1,1132 @@
+{
+ "id": "m1-3-12-shape-salt-work",
+ "title": "일차방정식의 활용(도형, 농도, 일)",
+ "grade": "중1",
+ "chapter": "3. 방정식",
+ "section": "일차방정식의 활용(도형, 농도, 일)",
+ "order": 12,
+ "unitLabel": "중1 · Ⅲ. 방정식",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "도형 문제",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"f-key\">(직사각형의 둘레) $=2\\times$ {(가로) $+$ (세로)}</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"fp1\">가로의 길이가 세로의 길이보다 3cm 긴 직사각형이 있다.</span> <span id=\"fp2\">둘레의 길이가 34cm일 때,</span><br><span id=\"fp3\" style=\"display:inline-block;margin-top:12px;padding-bottom:14px\">이 직사각형의 <span id=\"fp3-area\" style=\"margin:0 10px\">넓이를</span> 구하시오.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "소금물의 농도",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"s-key\">(소금의 양) $=\\frac{(\\text{농도})}{100}\\times$ (소금물의 양)</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"s-water\">물을 더 넣거나 증발시켜도 소금의 양은 그대로이다.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"sp\">8%의 소금물 300g에 물을 더 넣어 6%의 소금물을 만들려고 한다. 몇 g의 물을 더 넣어야 하는지 구하시오.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "일에 대한 문제",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"w-key\">전체 일의 양을 1로 놓는다.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"w-day\">혼자 $a$일 걸리는 일 → 하루에 $\\frac{1}{a}$만큼 한다.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"wp\">어떤 일을 완성하는 데 형은 6일, 동생은 12일이 걸린다. 이 일을 둘이 함께 하면 며칠이 걸리는지 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"w-warn\">걸리는 날수를 더하지 않고, 하루에 하는 일의 양을 더한다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1.</span> <span id=\"question1_1\">10%의 소금물 200g에서 물을 증발시켜 16%의 소금물을 만들려고 한다.</span> <span id=\"question1_2\">몇 g의 물을 증발시켜야 하는지 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2.</span> <span id=\"question2_1\">어떤 일을 하는 데 A는 10일, B는 15일이 걸린다.</span> <span id=\"question2_2\">이 일을 A와 B가 함께 하면 며칠이 걸리는지 구하시오.</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "일차방정식으로 [[a1]][[a0]]도형 문제부터 풀고, 농도와 일에 대한 문제도 풀어 볼게요. [[read_fp1]]가로의 길이가 세로의 길이보다 3센티미터 긴 직사각형이 있어요.[[read_fp1_end]] [[read_fp2]]둘레의 길이가 34센티미터일 때,[[read_fp2_end]] [[read_fp3]]이 직사각형의 넓이를 구하래요.[[read_fp3_end]]",
+   "actions": {
+    "a1": [
+     {
+      "type": "rect",
+      "x": 1180,
+      "y": 230,
+      "w": 300,
+      "h": 210
+     }
+    ],
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "read_fp1": [
+     {
+      "type": "underline",
+      "target": "#fp1",
+      "style": "line",
+      "until": "read_fp1_end"
+     }
+    ],
+    "read_fp2": [
+     {
+      "type": "underline",
+      "target": "#fp2",
+      "style": "line",
+      "until": "read_fp2_end"
+     }
+    ],
+    "read_fp3": [
+     {
+      "type": "underline",
+      "target": "#fp3",
+      "style": "line",
+      "until": "read_fp3_end"
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]세로의 길이를 엑스 센티미터로 놓으면, [[b2]]가로는 엑스 더하기 3센티미터예요. 이렇게 그림에 길이를 써 두면 식을 세우기 쉬워요. [[b3]]직사각형의 둘레는 가로와 세로를 더해서 2배 한 것이니까, [[b4]]2 곱하기 괄호 엑스 더하기 엑스 더하기 3은 34.",
+   "actions": {
+    "b1": [
+     {
+      "type": "write",
+      "id": "D1",
+      "text": "① 세로 : x cm",
+      "x": 1000,
+      "y": 540,
+      "size": 52,
+      "gn": 11
+     },
+     {
+      "type": "write",
+      "id": "fx",
+      "text": "x cm",
+      "x": 1070,
+      "y": 350.0,
+      "size": 42,
+      "gn": 4,
+      "color": "blue"
+     }
+    ],
+    "b2": [
+     {
+      "type": "write",
+      "id": "fx3",
+      "text": "(x+3)cm",
+      "x": 1330.0,
+      "y": 212,
+      "size": 42,
+      "gn": 7,
+      "align": "center",
+      "color": "blue"
+     }
+    ],
+    "b3": [
+     {
+      "type": "underline",
+      "target": "#f-key",
+      "style": "line"
+     }
+    ],
+    "b4": [
+     {
+      "type": "write",
+      "id": "D2",
+      "text": "② 2(x+x+3)=34",
+      "x": 1000,
+      "y": 645,
+      "size": 54,
+      "gn": 13
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]풀면 4엑스 더하기 6은 34, 4엑스는 28, 엑스는 7. [[c2]]세로가 7센티미터, 가로가 10센티미터이고, 둘레는 2 곱하기 17, 34가 맞아요. 그런데 구하는 것은 [[c3]]넓이였죠. 엑스의 값에서 멈추지 말고, [[c4]]10 곱하기 7, [[c4answer]]70제곱센티미터까지 구해야 합니다.",
+   "actions": {
+    "c1": [
+     {
+      "type": "write",
+      "id": "D3",
+      "text": "③ 4x+6=34, x=7",
+      "x": 1000,
+      "y": 750,
+      "size": 54,
+      "gn": 14
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "D4",
+      "text": "④ 2×(10+7)=34 (○)",
+      "x": 1000,
+      "y": 855,
+      "size": 54,
+      "gn": 17
+     }
+    ],
+    "c3": [
+     {
+      "type": "circle",
+      "target": "#fp3-area",
+      "pad": 8,
+      "emphasisCue": "넓이였죠"
+     }
+    ],
+    "c4": [
+     {
+      "type": "write",
+      "id": "D5",
+      "text": "10×7",
+      "x": 1000,
+      "y": 960,
+      "size": 52,
+      "gn": 4
+     }
+    ],
+    "c4answer": [
+     {
+      "type": "write",
+      "id": "D5_answer",
+      "text": ", ∴ 70cm^2",
+      "x": 0,
+      "y": 960,
+      "size": 52,
+      "after": "D5",
+      "gn": 9,
+      "gap": 4
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "D5_answer",
+       "from": 2,
+       "to": 8
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "이번에는 농도 문제예요. [[d1]][[d0]]소금물의 농도는 소금물 전체에서 소금이 몇 퍼센트인지를 나타내요. 그래서 소금의 양은 100분의 농도 곱하기 소금물의 양이에요.",
+   "actions": {
+    "d1": [
+     {
+      "type": "underline",
+      "target": "#s-key",
+      "style": "line"
+     }
+    ],
+    "d0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[e1]]농도가 8퍼센트인 소금물 300그램에 물을 더 넣어 6퍼센트로 만들어요. 물을 몇 그램 더 넣어야 할까요?[[e1e]] [[d2]]처음 소금의 양은 100분의 8 곱하기 300, 24그램이에요. [[e1-s1]]더 넣는 물의 양을 엑스 그램으로 놓을게요. [[e2]]물을 넣으면 소금물은 300 더하기 엑스 그램이 되고, 농도는 6%가 돼요. [[e3]]그런데 물만 넣었으니까 소금의 양은 그대로 24그램이에요. 이것이 식을 세우는 열쇠입니다.",
+   "actions": {
+    "e1": [
+     {
+      "type": "underline",
+      "target": "#sp",
+      "style": "line",
+      "until": "e1e"
+     }
+    ],
+    "d2": [
+     {
+      "type": "write",
+      "id": "E1",
+      "text": "① 더 넣는 물의 양 : x g",
+      "x": 1000,
+      "y": 525,
+      "size": 52,
+      "gn": 17
+     },
+     {
+      "type": "write",
+      "id": "pl",
+      "text": "+",
+      "x": 1237,
+      "y": 310,
+      "size": 54,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "rect",
+      "x": 1000,
+      "y": 220,
+      "w": 200,
+      "h": 150
+     },
+     {
+      "type": "write",
+      "id": "j1t",
+      "text": "8%",
+      "x": 1100.0,
+      "y": 282,
+      "size": 46,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "j1b",
+      "text": "300g",
+      "x": 1100.0,
+      "y": 345,
+      "size": 46,
+      "gn": 4,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "j1s",
+      "text": "소금 24g",
+      "x": 1100.0,
+      "y": 440,
+      "size": 40,
+      "gn": 6,
+      "align": "center",
+      "color": "yellow"
+     }
+    ],
+    "e1-s1": [
+     {
+      "type": "rect",
+      "x": 1275,
+      "y": 220,
+      "w": 150,
+      "h": 150
+     },
+     {
+      "type": "write",
+      "id": "j2t",
+      "text": "물",
+      "x": 1350.0,
+      "y": 282,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "j2b",
+      "text": "x g",
+      "x": 1350.0,
+      "y": 345,
+      "size": 46,
+      "gn": 3,
+      "align": "center"
+     }
+    ],
+    "e2": [
+     {
+      "type": "write",
+      "id": "eq",
+      "text": "=",
+      "x": 1458,
+      "y": 310,
+      "size": 54,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "rect",
+      "x": 1490,
+      "y": 220,
+      "w": 340,
+      "h": 150
+     },
+     {
+      "type": "write",
+      "id": "j3t",
+      "text": "6%",
+      "x": 1660.0,
+      "y": 282,
+      "size": 46,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "j3b",
+      "text": "(300+x)g",
+      "x": 1660.0,
+      "y": 345,
+      "size": 46,
+      "gn": 8,
+      "align": "center"
+     }
+    ],
+    "e3": [
+     {
+      "type": "underline",
+      "target": "#s-water",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "j3s",
+      "text": "소금 24g",
+      "x": 1660.0,
+      "y": 440,
+      "size": 40,
+      "gn": 6,
+      "align": "center",
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[f1]]물을 넣기 전과 넣은 뒤의 소금의 양이 같으니까, 100분의 8 곱하기 300은 100분의 6 곱하기 괄호 300 더하기 엑스. [[f2]]양변을 백 배 하면 2400은 1800 더하기 6엑스, 6엑스는 600, 엑스는 100. [[f3]]확인하면 소금물 400그램에 소금 24그램이니까 400분의 24 곱하기 100, 6%가 맞아요. [[f4]]더 넣을 물은 100그램입니다.",
+   "actions": {
+    "f1": [
+     {
+      "type": "write",
+      "id": "E2",
+      "text": "② \\f{8}{100}×300=\\f{6}{100}×(300+x)",
+      "x": 1000,
+      "y": 670,
+      "size": 52,
+      "gn": 25
+     },
+     {
+      "type": "write",
+      "id": "E2u",
+      "text": "처음 소금",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "E2",
+       "from": 2,
+       "to": 10
+      },
+      "place": "above",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "E2v",
+      "text": "나중 소금",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "E2",
+       "from": 12,
+       "to": 24
+      },
+      "place": "above",
+      "color": "yellow"
+     }
+    ],
+    "f2": [
+     {
+      "type": "write",
+      "id": "E3",
+      "text": "③ 2400=1800+6x, x=100",
+      "x": 1000,
+      "y": 785,
+      "size": 52,
+      "gn": 21
+     }
+    ],
+    "f3": [
+     {
+      "type": "write",
+      "id": "E4",
+      "text": "④ \\f{24}{400}×100=6(%) (○)",
+      "x": 1000,
+      "y": 895,
+      "size": 52,
+      "gn": 21
+     }
+    ],
+    "f4": [
+     {
+      "type": "write",
+      "id": "E5",
+      "text": "∴ 100g",
+      "x": 0,
+      "y": 895,
+      "size": 52,
+      "after": "E4",
+      "gn": 6,
+      "gap": 60
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "E5",
+       "from": 0,
+       "to": 5
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "마지막으로 [[g0]]일에 대한 문제예요. 일의 양은 정해진 수가 없으니까, [[g1]]전체 일의 양을 1로 놓아요. [[g2]]혼자 6일 걸리는 사람은 하루에 전체의 육분의 일만큼 하고, 12일 걸리는 사람은 하루에 십이분의 일만큼 해요.",
+   "actions": {
+    "g0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "g1": [
+     {
+      "type": "underline",
+      "target": "#w-key",
+      "style": "line"
+     }
+    ],
+    "g2": [
+     {
+      "type": "underline",
+      "target": "#w-day",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[read_wp]]형은 6일, 동생은 12일이 걸리는 일을 함께 하면 며칠이 걸릴까요?[[read_wp_end]] [[h2]]전체 일을 막대 하나로 그리고 12칸으로 나누면, [[h3]]형은 6일 만에 열두 칸을 다 하니까 하루에 두 칸, 곧 육분의 일만큼 하고, [[h4]]동생은 12일 만에 다 하니까 하루에 한 칸, 곧 십이분의 일만큼 해요. [[h5]]구하는 것은 함께 걸리는 날수니까, 이것을 엑스 일로 놓을게요.",
+   "actions": {
+    "h2": [
+     {
+      "type": "rect",
+      "x": 1040,
+      "y": 250,
+      "w": 600,
+      "h": 70,
+      "id": null
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1090.0,
+        250
+       ],
+       [
+        1090.0,
+        320
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1140.0,
+        250
+       ],
+       [
+        1140.0,
+        320
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1190.0,
+        250
+       ],
+       [
+        1190.0,
+        320
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1240.0,
+        250
+       ],
+       [
+        1240.0,
+        320
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1290.0,
+        250
+       ],
+       [
+        1290.0,
+        320
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1340.0,
+        250
+       ],
+       [
+        1340.0,
+        320
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1390.0,
+        250
+       ],
+       [
+        1390.0,
+        320
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1440.0,
+        250
+       ],
+       [
+        1440.0,
+        320
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1490.0,
+        250
+       ],
+       [
+        1490.0,
+        320
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1540.0,
+        250
+       ],
+       [
+        1540.0,
+        320
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1590.0,
+        250
+       ],
+       [
+        1590.0,
+        320
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "J1",
+      "text": "전체 1",
+      "x": 1670,
+      "y": 302,
+      "size": 44,
+      "gn": 4
+     }
+    ],
+    "h3": [
+     {
+      "type": "hatch",
+      "pts": [
+       [
+        1040.0,
+        250
+       ],
+       [
+        1090.0,
+        250
+       ],
+       [
+        1090.0,
+        320
+       ],
+       [
+        1040.0,
+        320
+       ]
+      ],
+      "color": "yellow"
+     },
+     {
+      "type": "hatch",
+      "pts": [
+       [
+        1090.0,
+        250
+       ],
+       [
+        1140.0,
+        250
+       ],
+       [
+        1140.0,
+        320
+       ],
+       [
+        1090.0,
+        320
+       ]
+      ],
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "J2",
+      "text": "형 : 하루에 \\f{1}{6}",
+      "x": 1040,
+      "y": 400,
+      "size": 44,
+      "gn": 11,
+      "color": "yellow"
+     }
+    ],
+    "h4": [
+     {
+      "type": "hatch",
+      "pts": [
+       [
+        1140.0,
+        250
+       ],
+       [
+        1190.0,
+        250
+       ],
+       [
+        1190.0,
+        320
+       ],
+       [
+        1140.0,
+        320
+       ]
+      ],
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "J3",
+      "text": "동생 : 하루에 \\f{1}{12}",
+      "x": 1400,
+      "y": 400,
+      "size": 44,
+      "gn": 13,
+      "color": "blue"
+     }
+    ],
+    "h5": [
+     {
+      "type": "write",
+      "id": "G1",
+      "text": "① 함께 걸리는 날수 : x일",
+      "x": 1000,
+      "y": 525,
+      "size": 52,
+      "gn": 16
+     }
+    ],
+    "read_wp": [
+     {
+      "type": "underline",
+      "target": "#wp",
+      "style": "line",
+      "until": "read_wp_end"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[i1]]함께 하루 동안 하는 일은 6분의 1과 12분의 1의 합이에요. 그 합 전체에 걸린 날수 엑스를 곱하면 전체 일의 양인 1이 됩니다. [[i2]]양변을 열두 배 하면 2엑스 더하기 엑스는 12, 3엑스는 12, 엑스는 4. [[i3]]확인하면 4일 동안 형은 6분의 4, 동생은 12분의 4, 더하면 3분의 2 더하기 3분의 1, 1이 맞아요. [[i4]]함께 하면 [[i4-s1]]4일이 걸립니다. 하루에 하는 일의 양을 먼저 더한다는 것을 기억하세요.",
+   "actions": {
+    "i1": [
+     {
+      "type": "write",
+      "id": "G2",
+      "text": "② (\\f{1}{6}+\\f{1}{12})x=1",
+      "x": 1000,
+      "y": 670,
+      "size": 54,
+      "gn": 15
+     },
+     {
+      "type": "write",
+      "id": "G2u",
+      "text": "둘이 하루에",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "G2",
+       "from": 2,
+       "to": 11
+      },
+      "place": "above",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "G2v",
+      "text": "전체",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "G2",
+       "from": 14,
+       "to": 14
+      },
+      "place": "above",
+      "color": "yellow"
+     }
+    ],
+    "i2": [
+     {
+      "type": "write",
+      "id": "G3",
+      "text": "③ 2x+x=12, x=4",
+      "x": 1000,
+      "y": 785,
+      "size": 54,
+      "gn": 14
+     }
+    ],
+    "i3": [
+     {
+      "type": "write",
+      "id": "G4",
+      "text": "④ \\f{4}{6}+\\f{4}{12}=\\f{2}{3}+\\f{1}{3}=1 (○)",
+      "x": 1000,
+      "y": 895,
+      "size": 52,
+      "gn": 24
+     }
+    ],
+    "i4": [
+     {
+      "type": "write",
+      "id": "G5",
+      "text": "∴ 4일",
+      "x": 0,
+      "y": 895,
+      "size": 52,
+      "after": "G4",
+      "gn": 4,
+      "gap": 50
+     },
+     {
+      "type": "underline",
+      "target": "#w-warn",
+      "style": "line"
+     }
+    ],
+    "i4-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "G5",
+       "from": 0,
+       "to": 3
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[j0]]확인 문제입니다. 첫 번째, [[read_question1_1]]십 퍼센트의 소금물 이백 그램에서 물을 증발시켜 십육 퍼센트의 소금물을 만들려고 해요.[[read_question1_1_end]] [[read_question1_2]]몇 그램의 물을 증발시켜야 할까요?[[read_question1_2_end]] [[j1]]증발시킬 물의 양을 엑스 그램이라 하면, 소금물은 200 빼기 엑스 그램으로 줄어들어요. [[j2]]물이 줄어도 소금은 그대로니까 100분의 10 곱하기 200은 100분의 16 곱하기 괄호 200 빼기 엑스. [[j3]]양변을 백 배 해서 풀면 16엑스는 1200, 엑스는 75. [[j4]]남은 소금물 125그램의 16%는 20그램으로 소금의 양이 맞으니까, 75그램을 증발시키면 됩니다.",
+   "actions": {
+    "j0": [
+     {
+      "type": "circle",
+      "target": "#q1",
+      "pad": 6
+     }
+    ],
+    "j1": [
+     {
+      "type": "write",
+      "id": "H1",
+      "text": "1. ① 증발시킬 물 : x g",
+      "x": 1000,
+      "y": 245,
+      "size": 50,
+      "gn": 17
+     }
+    ],
+    "j2": [
+     {
+      "type": "write",
+      "id": "H2",
+      "text": "② \\f{10}{100}×200=\\f{16}{100}×(200−x)",
+      "x": 1070,
+      "y": 350,
+      "size": 48,
+      "gn": 27
+     }
+    ],
+    "j3": [
+     {
+      "type": "write",
+      "id": "H3",
+      "text": "③ 2000=3200−16x, x=75",
+      "x": 1070,
+      "y": 455,
+      "size": 50,
+      "gn": 21
+     }
+    ],
+    "j4": [
+     {
+      "type": "write",
+      "id": "H4",
+      "text": "④ 125×0.16=20 (○)",
+      "x": 1070,
+      "y": 550,
+      "size": 50,
+      "gn": 17
+     },
+     {
+      "type": "write",
+      "id": "H5",
+      "text": "∴ 75g",
+      "x": 0,
+      "y": 550,
+      "size": 50,
+      "after": "H4",
+      "gn": 5,
+      "gap": 50
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "H5",
+       "from": 0,
+       "to": 4
+      },
+      "pad": 8
+     }
+    ],
+    "read_question1_1": [
+     {
+      "type": "underline",
+      "target": "#question1_1",
+      "style": "line",
+      "until": "read_question1_1_end"
+     }
+    ],
+    "read_question1_2": [
+     {
+      "type": "underline",
+      "target": "#question1_2",
+      "style": "line",
+      "until": "read_question1_2_end"
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[k0]]두 번째, [[read_question2_1]]에이 혼자서는 열흘, 비 혼자서는 십오 일 걸리는 일을[[read_question2_1_end]] [[read_question2_2]]둘이 함께 하면 며칠이 걸릴까요?[[read_question2_2_end]] [[k1]]함께 걸리는 날수를 엑스 일이라고 해요. 에이는 하루에 10분의 1, 비는 하루에 십오분의 일만큼 해요. [[k2]]두 사람이 하루에 하는 양을 더한 뒤, 그 합에 엑스를 곱하면 전체인 1이 돼요. [[k3]]양변을 삼십 배 하면 3엑스 더하기 2엑스는 30, 엑스는 6. [[k4]]6일 동안 에이는 10분의 6, 곧 0.6, 비는 15분의 6, [[k4b]]곧 0.4만큼 했어요. 더하면 1이 맞으니까 [[k4c]]함께 하면 6일이 걸려요.",
+   "actions": {
+    "k0": [
+     {
+      "type": "circle",
+      "target": "#q2",
+      "pad": 6
+     }
+    ],
+    "k1": [
+     {
+      "type": "write",
+      "id": "K1",
+      "text": "2. ① 함께 걸리는 날수 : x일",
+      "x": 1000,
+      "y": 660,
+      "size": 50,
+      "gn": 19
+     }
+    ],
+    "k2": [
+     {
+      "type": "write",
+      "id": "K2",
+      "text": "② (\\f{1}{10}+\\f{1}{15})x=1",
+      "x": 1070,
+      "y": 765,
+      "size": 50,
+      "gn": 16
+     }
+    ],
+    "k3": [
+     {
+      "type": "write",
+      "id": "K3",
+      "text": "③ 3x+2x=30, x=6",
+      "x": 1070,
+      "y": 870,
+      "size": 50,
+      "gn": 15
+     }
+    ],
+    "k4": [
+     {
+      "type": "write",
+      "id": "K4",
+      "text": "④ 0.6",
+      "x": 1070,
+      "y": 960,
+      "size": 50,
+      "gn": 5
+     }
+    ],
+    "k4b": [
+     {
+      "type": "write",
+      "id": "K4b",
+      "text": "+0.4=1 (○)",
+      "x": 0,
+      "y": 960,
+      "size": 50,
+      "after": "K4",
+      "gn": 10,
+      "gap": 0
+     }
+    ],
+    "k4c": [
+     {
+      "type": "write",
+      "id": "K5",
+      "text": "∴ 6일",
+      "x": 0,
+      "y": 960,
+      "size": 50,
+      "after": "K4b",
+      "gn": 4,
+      "gap": 50
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "K5",
+       "from": 0,
+       "to": 3
+      },
+      "pad": 8
+     }
+    ],
+    "read_question2_1": [
+     {
+      "type": "underline",
+      "target": "#question2_1",
+      "style": "line",
+      "until": "read_question2_1_end"
+     }
+    ],
+    "read_question2_2": [
+     {
+      "type": "underline",
+      "target": "#question2_2",
+      "style": "line",
+      "until": "read_question2_2_end"
+     }
+    ]
+   }
+  },
+  {
+   "say": "오늘은 도형, 농도, 일 문제를 풀어 봤어요. 도형은 그림에 길이를 써 넣고, 농도는 소금의 양으로, 일은 전체를 1로 놓고 식을 세웁니다. 다음 시간에는 비율, 시계, 규칙에 대한 문제를 풀어 보겠습니다.",
+   "actions": {}
+  }
+ ]
+}

@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-8-1-representative",
+    "unitCode": "J10801",
+    "grade": "중1",
+    "chapter": "8. 통계",
+    "section": "대푯값"
+  },
+  "sourceRevision": "164dfbc273a462b1fdf9b453a531b46519cdcd26142fd10febfccd5a3cf5016b",
+  "editionRevision": "84a6b4e8194950e6a015144cadea5c48245343375b663bfaded822ee7094cdb5",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-8-1-representative",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          },
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "data_q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "read_q1",
+            "action": 0,
+            "target": "#q1",
+            "until": "read_q1_end"
+          },
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "read_data_q1",
+            "action": 0,
+            "target": "#data_q1",
+            "until": "read_data_q1_end"
+          }
+        ]
+      },
+      "prompt": "다음 자료의 평균, 중앙값, 최빈값을 구하시오. 2, 9, 5, 9, 8, 6, 9, 8",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 평균 7, 중앙값 8",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m4",
+            "action": 0,
+            "ref": "m4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "평균 7, 중앙값 8",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m4",
+            "action": 1,
+            "ref": "m4",
+            "from": 2,
+            "to": 12
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "최빈값 9",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m5",
+            "action": 1,
+            "ref": "m5",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. 2+9+5+9+8+6+9+8=56",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m1",
+            "action": 0,
+            "ref": "m1"
+          }
+        },
+        {
+          "latex": "56÷8=7",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2",
+            "action": 0,
+            "ref": "m2"
+          }
+        },
+        {
+          "latex": "2, 5, 6, 8, 8, 9, 9, 9",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m3",
+            "action": 0,
+            "ref": "m3"
+          }
+        },
+        {
+          "latex": "∴ 평균 7, 중앙값 8",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m4",
+            "action": 0,
+            "ref": "m4"
+          }
+        },
+        {
+          "latex": ", 최빈값 9",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m5",
+            "action": 0,
+            "ref": "m5"
+          }
+        }
+      ],
+      "id": "lecture:m1-8-1-representative:1",
+      "externalId": "lecture:m1-8-1-representative:1:84a6b4e8194950e6a015144c",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "평균 7, 중앙값 8, 최빈값 9"
+      },
+      "solution": {
+        "markdown": "합 56을 8로 나누면 평균은 7이다. 정렬한 2, 5, 6, 8, 8, 9, 9, 9에서 가운데 두 값은 8이고, 9가 세 번으로 가장 자주 나온다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 합 56을 8로 나누면 평균은 7이다. 정렬한 2, 5, 6, 8, 8, 9, 9, 9에서 가운데 두 값은 8이고, 9가 세 번으로 가장 자주 나온다.",
+        "각 값에서 7을 뺀 편차의 합은 0이다. 작은 쪽 세 값과 큰 쪽 세 값을 걷으면 8, 8이 남고, 도수표에서 9의 도수 3이 최대다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q2"
+            ]
+          },
+          {
+            "screen": 4,
+            "block": 3,
+            "anchors": [
+              "data_q2",
+              "v45"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n0",
+            "action": 0,
+            "target": "#q2",
+            "until": "n0e"
+          },
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read_data_q2",
+            "action": 0,
+            "target": "#data_q2",
+            "until": "read_data_q2_end"
+          }
+        ]
+      },
+      "prompt": "다음 자료의 대푯값으로 평균과 중앙값 중 어느 것이 더 적절한지 말하고, 그 값을 구하시오. 4, 5, 5, 6, 45",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 중앙값 5",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n3",
+            "action": 0,
+            "ref": "n3"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "중앙값 5",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n3-s1",
+            "action": 0,
+            "ref": "n3",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. 평균 : 65÷5=13",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n1",
+            "action": 0,
+            "ref": "n1"
+          }
+        },
+        {
+          "latex": "∴ 중앙값 5",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n3",
+            "action": 0,
+            "ref": "n3"
+          }
+        }
+      ],
+      "id": "lecture:m1-8-1-representative:2",
+      "externalId": "lecture:m1-8-1-representative:2:84a6b4e8194950e6a015144c",
+      "questionType": "서술형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "중앙값 5"
+      },
+      "solution": {
+        "markdown": "값을 정렬하면 가운데인 세 번째 값이 5다. 평균 13은 다른 값보다 아주 큰 45 때문에 대부분의 값에서 멀어졌다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 값을 정렬하면 가운데인 세 번째 값이 5다. 평균 13은 다른 값보다 아주 큰 45 때문에 대부분의 값에서 멀어졌다.",
+        "45를 빼면 4, 5, 5, 6의 평균·중앙값이 모두 5다. 45를 다시 넣으면 중앙값은 그대로이고 평균만 변한다."
+      ]
+    }
+  ]
+}

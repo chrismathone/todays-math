@@ -15,6 +15,7 @@ import {
 import { readBasket, type BasketData } from "@/lib/basket/readBasket";
 import { basketTransaction, lockQuestionRows } from "@/lib/basket/transaction";
 import { problemIneligibleReason } from "@/lib/problemEligibility";
+import { nonLectureProblemWhere } from "@/lib/problem/lectureCheck";
 import { getSessionUser } from "@/lib/session";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
 import { questionIdOf } from "@/lib/problem/questionIdentity";
@@ -67,6 +68,7 @@ async function handlePost(request: NextRequest) {
       const problem = await tx.problem.findFirst({
         where: {
           id: input.problemId,
+          AND: [nonLectureProblemWhere()],
           OR: [{ pool: "shared" }, { userId: session.id }],
         },
         select: QUESTION_REVISION_SELECT,

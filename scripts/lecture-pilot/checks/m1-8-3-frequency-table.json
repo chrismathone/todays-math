@@ -1,0 +1,400 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-8-3-frequency-table",
+    "unitCode": "J10803",
+    "grade": "중1",
+    "chapter": "8. 통계",
+    "section": "도수분포표"
+  },
+  "sourceRevision": "c46c9c4639140948cc6a602d094e9976cafbcdc9d58569dcba6ecb68940ba7c2",
+  "editionRevision": "f6d0328c32646d43201eecac8ce40214751b67ec91651072f483313d037b3470",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-8-3-frequency-table",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [
+    {
+      "id": "table-1",
+      "kind": "table",
+      "rows": [
+        [
+          {
+            "markdown": "통학 시간(분)"
+          },
+          {
+            "markdown": "학생 수(명)"
+          }
+        ],
+        [
+          {
+            "markdown": "0<sup>이상</sup> ~ 10<sup>미만</sup>"
+          },
+          {
+            "markdown": "4"
+          }
+        ],
+        [
+          {
+            "markdown": "10 ~ 20"
+          },
+          {
+            "markdown": "8"
+          }
+        ],
+        [
+          {
+            "markdown": "20 ~ 30"
+          },
+          {
+            "markdown": "$A$"
+          }
+        ],
+        [
+          {
+            "markdown": "30 ~ 40"
+          },
+          {
+            "markdown": "5"
+          }
+        ],
+        [
+          {
+            "markdown": "40 ~ 50"
+          },
+          {
+            "markdown": "2"
+          }
+        ],
+        [
+          {
+            "markdown": "합계"
+          },
+          {
+            "markdown": "25"
+          }
+        ]
+      ],
+      "problemNumbers": [
+        1,
+        2,
+        3
+      ],
+      "source": {
+        "screen": 3,
+        "block": 0
+      }
+    }
+  ],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [
+        "table-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 1,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 11,
+            "marker": "m0",
+            "action": 0,
+            "target": "#q1",
+            "until": "m0e"
+          }
+        ]
+      },
+      "prompt": "$A$의 값을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ A=6",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "m2",
+            "action": 0,
+            "ref": "m2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ A=6",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "m2",
+            "action": 1,
+            "ref": "m2",
+            "from": 0,
+            "to": 4
+          }
+        }
+      ],
+      "id": "lecture:m1-8-3-frequency-table:1",
+      "externalId": "lecture:m1-8-3-frequency-table:1:f6d0328c32646d43201eecac",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$A=6$"
+      },
+      "solution": {
+        "markdown": "전체 25명에서 표에 주어진 네 계급의 도수를 뺀다. $A=25-(4+8+5+2)=25-19=6$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "전체에서 알려진 나머지 도수의 합 19를 빼면 6.",
+        "표에 6을 채워 처음부터 누적하면 4, 12, 18, 23, 25이므로 전체 25명과 일치한다."
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. A=25−(4+8+5+2)",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "m1",
+            "action": 0,
+            "ref": "m1"
+          }
+        },
+        {
+          "latex": "∴ A=6",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "m2",
+            "action": 0,
+            "ref": "m2"
+          }
+        }
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [
+        "table-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 2,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n0",
+            "action": 0,
+            "target": "#q2",
+            "until": "n0e"
+          }
+        ]
+      },
+      "prompt": "통학 시간이 20분 미만인 학생은 전체의 몇 %인가?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 48%",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "percent_answer",
+            "action": 0,
+            "ref": "n2_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 48%",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "percent_answer",
+            "action": 1,
+            "ref": "n2_answer",
+            "from": 0,
+            "to": 4
+          }
+        }
+      ],
+      "id": "lecture:m1-8-3-frequency-table:2",
+      "externalId": "lecture:m1-8-3-frequency-table:2:f6d0328c32646d43201eecac",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$48\\%$"
+      },
+      "solution": {
+        "markdown": "20분 미만은 0분 이상 10분 미만과 10분 이상 20분 미만이다. 학생은 $4+8=12$명이고, 전체에서 차지하는 비율은 $\\frac{12}{25}\\times100=48\\%$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "두 해당 계급의 도수 합 12를 25로 나누고 100을 곱하면 48%.",
+        "20분 이상은 6+5+2=13명으로 52%. 100%에서 52%를 빼면 48%."
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. 4+8=12(명)",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n1",
+            "action": 0,
+            "ref": "n1"
+          }
+        },
+        {
+          "latex": "\\frac{12}{25}×100",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n2",
+            "action": 0,
+            "ref": "n2"
+          }
+        },
+        {
+          "latex": "∴ 48%",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "percent_answer",
+            "action": 0,
+            "ref": "n2_answer"
+          }
+        }
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [
+        "table-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 3,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 13,
+            "marker": "o0",
+            "action": 0,
+            "target": "#q3",
+            "until": "o0e"
+          }
+        ]
+      },
+      "prompt": "통학 시간이 30분인 학생이 속하는 계급의 도수를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 5명",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "o2",
+            "action": 0,
+            "ref": "o2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 5명",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "o2",
+            "action": 1,
+            "ref": "o2",
+            "from": 0,
+            "to": 3
+          }
+        }
+      ],
+      "id": "lecture:m1-8-3-frequency-table:3",
+      "externalId": "lecture:m1-8-3-frequency-table:3:f6d0328c32646d43201eecac",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$5$명"
+      },
+      "solution": {
+        "markdown": "각 계급은 왼쪽 끝값을 포함하고 오른쪽 끝값은 포함하지 않는다. 30분은 30분 이상 40분 미만인 계급에 속한다. 표에서 이 계급의 도수는 5명이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "20분 이상 30분 미만에서 경계값 30을 제외하고 30분 이상 40분 미만에는 포함한다. 해당 칸은 5.",
+        "40분 미만 누적 23명에서 30분 미만 누적 18명을 빼면 5명."
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. 30분 → 30 이상 40 미만",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "o1",
+            "action": 0,
+            "ref": "o1"
+          }
+        },
+        {
+          "latex": "∴ 5명",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "o2",
+            "action": 0,
+            "ref": "o2"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1013 @@
+{
+ "id": "m2-1-7-poly-add-sub",
+ "title": "다항식의 덧셈과 뺄셈",
+ "grade": "중2",
+ "chapter": "1. 수와 식",
+ "section": "다항식의 덧셈과 뺄셈",
+ "order": 7,
+ "unitLabel": "중2 · Ⅰ. 수와 식",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "다항식의 덧셈",
+   "unit": "중2 · Ⅰ. 수와 식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"a-rule\">괄호를 풀고 동류항끼리 모아서 계산한다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<b>동류항</b> &nbsp;<span id=\"a-like\">문자와 차수가 각각 같은 항</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "다항식의 뺄셈",
+   "unit": "중2 · Ⅰ. 수와 식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"s-rule\">빼는 식의 각 항의 부호를 바꾸어 더한다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"s-warn\">$-(x-4y)=-x+4y$ &nbsp;— 뒤의 항까지 부호를 바꾼다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "계수가 분수인 식",
+   "unit": "중2 · Ⅰ. 수와 식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"f-rule\">분모의 최소공배수로 통분한 뒤<br>분자끼리 계산한다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"f-warn\">분자는 괄호로 묶어서 곱한다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "이차식",
+   "unit": "중2 · Ⅰ. 수와 식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>이차식</b> &nbsp;다항식의 각 항의 차수 중에서<br><span id=\"q-def\">가장 큰 차수가 2인 다항식</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q-sort\">동류항을 정리한 뒤에 차수를 본다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q-diff\">$x^2$과 $x$는 차수가 달라서 동류항이 아니다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "5",
+   "heading": "여러 가지 괄호",
+   "unit": "중2 · Ⅰ. 수와 식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"b-rule\">소괄호 ( ) → 중괄호 { } → 대괄호 [ ]의<br>순서로 괄호를 푼다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 5,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅰ. 수와 식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. $(4a-b+3)+(-a+2b-5)$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. $(x^2-2x+3)-(3x^2+x-1)$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q3\">3. $5a-\\{3b-(2a-b)\\}$</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "이번 시간에는 [[a0]]다항식의 덧셈과 뺄셈입니다. 중학교 1학년 때 일차식의 덧셈과 뺄셈을 배웠죠. 그때처럼 [[a1]]괄호를 풀고 동류항끼리 모으면 돼요. 이번에는 문자가 두 개인 식도 다룹니다.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "underline",
+      "target": "#a-rule",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]2에이 더하기 3비, 더하기 에이 빼기 5비를 계산해 봅시다. [[b2]]괄호 앞이 더하기니까 괄호를 그대로 풀어요. [[b3]]동류항은 문자와 차수가 같은 항이죠. [[b3-s1]]2에이와 에이, [[b4]]3비와 마이너스 5비가 동류항이에요.",
+   "actions": {
+    "b1": [
+     {
+      "type": "write",
+      "id": "A1",
+      "text": "(2a+3b)+(a−5b)",
+      "x": 1000,
+      "y": 290,
+      "size": 58,
+      "gn": 14
+     }
+    ],
+    "b2": [
+     {
+      "type": "write",
+      "id": "A2",
+      "text": "=2a+3b+a−5b",
+      "x": 1060,
+      "y": 420,
+      "size": 58,
+      "gn": 11
+     }
+    ],
+    "b3": [
+     {
+      "type": "underline",
+      "target": "#a-like",
+      "style": "line"
+     },
+     {
+      "type": "underline",
+      "target": {
+       "ref": "A2",
+       "from": 6,
+       "to": 7
+      },
+      "style": "line",
+      "color": "yellow"
+     }
+    ],
+    "b3-s1": [
+     {
+      "type": "underline",
+      "target": {
+       "ref": "A2",
+       "from": 1,
+       "to": 2
+      },
+      "style": "line",
+      "color": "yellow"
+     }
+    ],
+    "b4": [
+     {
+      "type": "underline",
+      "target": {
+       "ref": "A2",
+       "from": 4,
+       "to": 5
+      },
+      "style": "wave",
+      "color": "blue"
+     },
+     {
+      "type": "underline",
+      "target": {
+       "ref": "A2",
+       "from": 8,
+       "to": 10
+      },
+      "style": "wave",
+      "color": "blue"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]2에이 더하기 에이는 3에이, 3비 빼기 5비는 마이너스 2비. [[c2]]그래서 3에이 빼기 2비입니다. 에이와 비는 문자가 달라서 더 이상 계산할 수 없어요.",
+   "actions": {
+    "c1": [
+     {
+      "type": "write",
+      "id": "A3",
+      "text": "=(2+1)a+(3−5)b",
+      "x": 1060,
+      "y": 560,
+      "size": 58,
+      "gn": 14
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "A4",
+      "text": "3a−2b",
+      "x": 1060,
+      "y": 690,
+      "size": 58,
+      "gn": 5
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "A4",
+       "from": 0,
+       "to": 4
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d0]]뺄셈은 조금 더 조심해야 해요. [[d1]]괄호 3엑스 빼기 2와이에서, 괄호 엑스 빼기 4와이를 빼는 식을 계산해 봅시다. [[d2]]괄호 앞이 빼기니까, 빼는 식의 각 항에 마이너스를 곱해서 괄호를 풀어요.",
+   "actions": {
+    "d0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "d1": [
+     {
+      "type": "write",
+      "id": "B1",
+      "text": "(3x−2y)−(x−4y)",
+      "x": 1000,
+      "y": 330,
+      "size": 58,
+      "gn": 14
+     }
+    ],
+    "d2": [
+     {
+      "type": "underline",
+      "target": "#s-rule",
+      "style": "line"
+     },
+     {
+      "type": "link",
+      "a": {
+       "ref": "B1",
+       "from": 7,
+       "to": 7
+      },
+      "b": {
+       "ref": "B1",
+       "from": 9,
+       "to": 9
+      },
+      "place": "above",
+      "color": "pink",
+      "curve": true,
+      "arrow": true
+     },
+     {
+      "type": "link",
+      "a": {
+       "ref": "B1",
+       "from": 7,
+       "to": 7
+      },
+      "b": {
+       "ref": "B1",
+       "from": 11,
+       "to": 12
+      },
+      "place": "above",
+      "color": "pink",
+      "curve": true,
+      "arrow": true,
+      "lift": 34
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[e1]]엑스는 마이너스 엑스, 마이너스 4와이는 플러스 4와이가 됩니다. [[e3]]동류항끼리 계산하면 3엑스 [[e1-s1]]빼기 엑스는 2엑스, 마이너스 2와이 [[e2]]더하기 4와이는 2와이, [[e4]]2엑스 더하기 2와이예요.",
+   "actions": {
+    "e1": [
+     {
+      "type": "write",
+      "id": "B2",
+      "text": "=3x−2y−x+4y",
+      "x": 1060,
+      "y": 460,
+      "size": 58,
+      "gn": 11
+     }
+    ],
+    "e3": [
+     {
+      "type": "write",
+      "id": "B3",
+      "text": "=(3−1)x+(−2+4)y",
+      "x": 1060,
+      "y": 590,
+      "size": 58,
+      "gn": 15
+     }
+    ],
+    "e1-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "B2",
+       "from": 6,
+       "to": 7
+      },
+      "pad": 3
+     }
+    ],
+    "e2": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "B2",
+       "from": 8,
+       "to": 10
+      },
+      "pad": 3
+     }
+    ],
+    "e4": [
+     {
+      "type": "write",
+      "id": "B4",
+      "text": "2x+2y",
+      "x": 1060,
+      "y": 720,
+      "size": 58,
+      "gn": 5
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "B4",
+       "from": 0,
+       "to": 4
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[f1]]가장 많이 하는 실수는 앞의 항만 부호를 바꾸고 뒤의 항은 그대로 두는 거예요. [[f2]]마이너스 4와이를 그대로 두면 틀립니다. 빼는 식의 모든 항의 부호를 바꿔야 해요.",
+   "actions": {
+    "f1": [
+     {
+      "type": "underline",
+      "target": "#s-warn",
+      "style": "line"
+     }
+    ],
+    "f2": [
+     {
+      "type": "write",
+      "id": "B5",
+      "text": "3x−2y−x−4y",
+      "x": 1060,
+      "y": 860,
+      "size": 54,
+      "gn": 10
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "B5",
+       "from": 7,
+       "to": 9
+      }
+     },
+     {
+      "type": "write",
+      "id": "B6",
+      "text": "×",
+      "x": 0,
+      "y": 860,
+      "size": 54,
+      "after": "B5",
+      "gn": 1,
+      "color": "pink",
+      "gap": 40
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[g0]]계수가 분수인 식은 통분부터 해요. [[g1]]첫째 분수는 엑스 더하기 와이 전체를 2로 나눈 식이에요. 여기서 엑스 빼기 와이 전체를 3으로 나눈 둘째 분수를 빼 봅시다. [[g2]]분모 2와 3의 최소공배수 6으로 통분하면, 분자는 엑스 더하기 와이 전체의 3배에서 엑스 빼기 와이 전체의 2배를 뺀 식이 돼요.",
+   "actions": {
+    "g0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     },
+     {
+      "type": "underline",
+      "target": "#f-rule",
+      "style": "line"
+     }
+    ],
+    "g1": [
+     {
+      "type": "write",
+      "id": "C1",
+      "text": "\\f{x+y}{2}−\\f{x−y}{3}",
+      "x": 1000,
+      "y": 300,
+      "size": 58,
+      "gn": 11
+     }
+    ],
+    "g2": [
+     {
+      "type": "write",
+      "id": "C2",
+      "text": "=\\f{3(x+y)−2(x−y)}{6}",
+      "x": 0,
+      "y": 300,
+      "size": 58,
+      "after": "C1",
+      "gn": 16
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[h1]]이때 분자는 꼭 괄호로 묶어서 곱해야 해요. [[h2]]괄호를 풀면 3엑스 더하기 3와이 빼기 2엑스 더하기 2와이, [[h3]]분자를 정리하면 엑스 더하기 5와이예요. 그래서 엑스 더하기 5와이 전체를 6으로 나눈 식이 됩니다.",
+   "actions": {
+    "h1": [
+     {
+      "type": "underline",
+      "target": "#f-warn",
+      "style": "line"
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "C2",
+       "from": 7,
+       "to": 13
+      },
+      "pad": 4
+     }
+    ],
+    "h2": [
+     {
+      "type": "write",
+      "id": "C3",
+      "text": "=\\f{3x+3y−2x+2y}{6}",
+      "x": 1060,
+      "y": 470,
+      "size": 58,
+      "gn": 14
+     }
+    ],
+    "h3": [
+     {
+      "type": "write",
+      "id": "C4",
+      "text": "  = \\f{x+5y}{6}",
+      "x": 0,
+      "y": 470,
+      "size": 58,
+      "after": "C3",
+      "gn": 10
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "C4",
+       "from": 4,
+       "to": 9
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[hm1]]자주 하는 실수는 마이너스 2를 엑스에만 곱하고 와이에는 안 곱하는 거예요. [[hm2]]그러면 와이 앞의 부호가 마이너스로 남아서 틀립니다. [[hm3]]마이너스 2 곱하기 마이너스 와이는 플러스 2와이예요.",
+   "actions": {
+    "hm1": [
+     {
+      "type": "write",
+      "id": "C5",
+      "text": "−2(x−y)=−2x−y",
+      "x": 1000,
+      "y": 660,
+      "size": 56,
+      "gn": 13
+     }
+    ],
+    "hm2": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "C5",
+       "from": 11,
+       "to": 12
+      }
+     },
+     {
+      "type": "write",
+      "id": "C6",
+      "text": "×",
+      "x": 0,
+      "y": 660,
+      "size": 54,
+      "after": "C5",
+      "gn": 1,
+      "color": "pink",
+      "gap": 40
+     }
+    ],
+    "hm3": [
+     {
+      "type": "write",
+      "id": "C7",
+      "text": "−2(x−y)=−2x+2y",
+      "x": 1000,
+      "y": 790,
+      "size": 56,
+      "gn": 14
+     }
+    ]
+   }
+  },
+  {
+   "say": "이번에는 새로운 용어를 배워요. [[i1]]다항식에서 차수가 가장 큰 항의 차수가 2인 다항식을 [[i0]]이차식이라고 합니다. [[i2]]3엑스의 제곱 빼기 엑스 더하기 5는 이차식, [[i3]]2엑스 더하기 1은 일차식이에요.",
+   "actions": {
+    "i1": [
+     {
+      "type": "underline",
+      "target": "#q-def",
+      "style": "line"
+     }
+    ],
+    "i0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "i2": [
+     {
+      "type": "write",
+      "id": "D1",
+      "text": "3x^{2}−x+5",
+      "x": 1000,
+      "y": 290,
+      "size": 56,
+      "gn": 7
+     },
+     {
+      "type": "write",
+      "id": "D1b",
+      "text": "→ 이차식",
+      "x": 0,
+      "y": 290,
+      "size": 50,
+      "after": "D1",
+      "gn": 5,
+      "color": "yellow",
+      "gap": 40
+     }
+    ],
+    "i3": [
+     {
+      "type": "write",
+      "id": "D2",
+      "text": "2x+1",
+      "x": 1000,
+      "y": 400,
+      "size": 56,
+      "gn": 4
+     },
+     {
+      "type": "write",
+      "id": "D2b",
+      "text": "→ 일차식",
+      "x": 0,
+      "y": 400,
+      "size": 50,
+      "after": "D2",
+      "gn": 5,
+      "color": "yellow",
+      "gap": 40
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[j1]]조심할 것이 있어요. [[j2]]엑스의 제곱 더하기 2엑스 빼기 엑스의 제곱은 엑스의 제곱이 보이지만, 정리하면 2엑스라서 일차식이에요. 차수는 동류항을 정리한 뒤에 봅니다.",
+   "actions": {
+    "j1": [
+     {
+      "type": "underline",
+      "target": "#q-sort",
+      "style": "line"
+     }
+    ],
+    "j2": [
+     {
+      "type": "write",
+      "id": "D3",
+      "text": "x^{2}+2x−x^{2}=2x",
+      "x": 1000,
+      "y": 510,
+      "size": 56,
+      "gn": 11
+     },
+     {
+      "type": "write",
+      "id": "D3b",
+      "text": "→ 일차식",
+      "x": 0,
+      "y": 510,
+      "size": 50,
+      "after": "D3",
+      "gn": 5,
+      "color": "pink",
+      "gap": 40
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[k1]]이차식의 뺄셈도 방법은 같아요. 2엑스의 제곱 빼기 3엑스 더하기 1에서 다음 식 전체를 빼요. 빼는 식은 엑스의 제곱 더하기 엑스 빼기 4입니다. [[k2]]부호를 바꿔 괄호를 풀고, [[k3]]엑스의 제곱은 엑스의 제곱끼리, 엑스는 엑스끼리, 상수항은 상수항끼리 모아서 [[k4]]엑스의 제곱 빼기 4엑스 더하기 5예요. 엑스의 제곱과 엑스는 차수가 달라서 동류항이 아닙니다.",
+   "actions": {
+    "k1": [
+     {
+      "type": "write",
+      "id": "D4",
+      "text": "(2x^{2}−3x+1)−(x^{2}+x−4)",
+      "x": 1000,
+      "y": 650,
+      "size": 54,
+      "gn": 19
+     }
+    ],
+    "k2": [
+     {
+      "type": "write",
+      "id": "D5",
+      "text": "=2x^{2}−3x+1−x^{2}−x+4",
+      "x": 1060,
+      "y": 770,
+      "size": 54,
+      "gn": 16
+     }
+    ],
+    "k3": [
+     {
+      "type": "underline",
+      "target": "#q-diff",
+      "style": "line"
+     },
+     {
+      "type": "underline",
+      "target": {
+       "ref": "D5",
+       "from": 1,
+       "to": 3
+      },
+      "style": "line",
+      "color": "yellow"
+     },
+     {
+      "type": "underline",
+      "target": {
+       "ref": "D5",
+       "from": 9,
+       "to": 11
+      },
+      "style": "line",
+      "color": "yellow"
+     },
+     {
+      "type": "underline",
+      "target": {
+       "ref": "D5",
+       "from": 4,
+       "to": 6
+      },
+      "style": "wave",
+      "color": "blue"
+     },
+     {
+      "type": "underline",
+      "target": {
+       "ref": "D5",
+       "from": 12,
+       "to": 13
+      },
+      "style": "wave",
+      "color": "blue"
+     }
+    ],
+    "k4": [
+     {
+      "type": "write",
+      "id": "D6",
+      "text": "x^{2}−4x+5",
+      "x": 1060,
+      "y": 900,
+      "size": 54,
+      "gn": 7
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "D6",
+       "from": 0,
+       "to": 6
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[l0]]괄호가 여러 겹일 때는 [[l1]]안쪽의 소괄호부터 풀고, 중괄호, 대괄호 순서로 풀어요. [[l2]]3엑스 빼기, 중괄호 2와이 빼기 소괄호 엑스 빼기 와이를 계산해 봅시다.",
+   "actions": {
+    "l0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-4",
+      "style": "line"
+     }
+    ],
+    "l1": [
+     {
+      "type": "underline",
+      "target": "#b-rule",
+      "style": "line"
+     }
+    ],
+    "l2": [
+     {
+      "type": "write",
+      "id": "E1",
+      "text": "3x−\\{2y−(x−y)\\}",
+      "x": 1000,
+      "y": 290,
+      "size": 58,
+      "gn": 13
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "[[m1]]먼저 소괄호를 풀면 마이너스 엑스 더하기 와이, [[m2]]중괄호 안은 2와이 빼기 엑스 더하기 와이죠. [[m3]]중괄호 안을 정리하면 마이너스 엑스 더하기 3와이, [[m4]]이제 중괄호를 풀면 부호가 바뀌어서 3엑스 더하기 엑스 빼기 3와이, [[m5]]4엑스 빼기 3와이입니다.",
+   "actions": {
+    "m1": [
+     {
+      "type": "loop",
+      "refs": [
+       {
+        "ref": "E1",
+        "from": 7,
+        "to": 11
+       }
+      ],
+      "pad": 6,
+      "color": "yellow"
+     }
+    ],
+    "m2": [
+     {
+      "type": "write",
+      "id": "E2",
+      "text": "=3x−\\{2y−x+y\\}",
+      "x": 1060,
+      "y": 420,
+      "size": 58,
+      "gn": 12
+     }
+    ],
+    "m3": [
+     {
+      "type": "write",
+      "id": "E3",
+      "text": "=3x−\\{−x+3y\\}",
+      "x": 1060,
+      "y": 550,
+      "size": 58,
+      "gn": 11
+     }
+    ],
+    "m4": [
+     {
+      "type": "write",
+      "id": "E4",
+      "text": "=3x+x−3y",
+      "x": 1060,
+      "y": 680,
+      "size": 58,
+      "gn": 8
+     }
+    ],
+    "m5": [
+     {
+      "type": "write",
+      "id": "E5",
+      "text": "4x−3y",
+      "x": 1060,
+      "y": 810,
+      "size": 58,
+      "gn": 5
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "E5",
+       "from": 0,
+       "to": 4
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "확인 문제입니다. 첫 번째, [[n0]]첫 괄호는 4에이 빼기 비 더하기 3이에요. 둘째 괄호는 마이너스 에이 더하기 2비 빼기 5예요. 두 식을 더해 볼게요.[[n0e]] 괄호를 풀고 동류항끼리 모으면 [[n1]]에이는 4 빼기 1, 3에이, 비는 마이너스 1 더하기 2, 비, 상수항은 3 빼기 5, 마이너스 2. [[n2]]3에이 더하기 비 빼기 2예요.",
+   "actions": {
+    "n0": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "n0e"
+     }
+    ],
+    "n1": [
+     {
+      "type": "write",
+      "id": "P1",
+      "text": "1. (4−1)a+(−1+2)b+(3−5)",
+      "x": 1000,
+      "y": 290,
+      "size": 54,
+      "gn": 23
+     }
+    ],
+    "n2": [
+     {
+      "type": "write",
+      "id": "P2",
+      "text": "∴ 3a+b−2",
+      "x": 1100,
+      "y": 400,
+      "size": 56,
+      "gn": 8
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "P2",
+       "from": 2,
+       "to": 7
+      },
+      "pad": 8
+     }
+    ]
+   },
+   "screen": 5
+  },
+  {
+   "say": "두 번째, [[o0]]첫 식은 엑스의 제곱 빼기 2엑스 더하기 3이에요. 여기서 3엑스 제곱 더하기 엑스 빼기 1 전체를 빼 볼게요.[[o0e]] 빼는 식의 부호를 모두 바꾸면 [[o1]]엑스의 제곱 빼기 2엑스 더하기 3 빼기 3엑스의 제곱 빼기 엑스 더하기 1. [[o2]]마이너스 2엑스의 제곱 빼기 3엑스 더하기 4입니다.",
+   "actions": {
+    "o0": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "o0e"
+     }
+    ],
+    "o1": [
+     {
+      "type": "write",
+      "id": "P3",
+      "text": "2. x^{2}−2x+3−3x^{2}−x+1",
+      "x": 1000,
+      "y": 540,
+      "size": 54,
+      "gn": 18
+     }
+    ],
+    "o2": [
+     {
+      "type": "write",
+      "id": "P4",
+      "text": "∴ −2x^{2}−3x+4",
+      "x": 1100,
+      "y": 650,
+      "size": 56,
+      "gn": 11
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "P4",
+       "from": 2,
+       "to": 10
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[p0]]중괄호 안에는 3비에서 2에이 빼기 비 전체를 뺀 식이 있어요. 5에이에서 이 중괄호 안의 식을 빼 볼게요.[[p0e]] [[p0-s1]]소괄호부터 풀면 중괄호 안은 3비 빼기 2에이 더하기 비, [[p1]]정리하면 4비 빼기 2에이. [[p2]]중괄호를 풀면 5에이 빼기 4비 더하기 2에이, [[p2-s1]]7에이 빼기 4비예요. 오늘은 다항식의 덧셈과 뺄셈, 그리고 이차식을 배웠어요. 다음 시간에는 다항식의 곱셈과 나눗셈을 배워 보겠습니다.",
+   "actions": {
+    "p0": [
+     {
+      "type": "underline",
+      "target": "#q3",
+      "style": "line",
+      "until": "p0e"
+     }
+    ],
+    "p0-s1": [
+     {
+      "type": "write",
+      "id": "P5",
+      "text": "3. 5a−\\{3b−2a+b\\}",
+      "x": 1000,
+      "y": 790,
+      "size": 54,
+      "gn": 15
+     }
+    ],
+    "p1": [
+     {
+      "type": "write",
+      "id": "P6",
+      "text": "=5a−\\{4b−2a\\}",
+      "x": 0,
+      "y": 790,
+      "size": 54,
+      "after": "P5",
+      "gn": 11
+     }
+    ],
+    "p2": [
+     {
+      "type": "write",
+      "id": "P7",
+      "text": "=5a−4b+2a  ∴ 7a−4b",
+      "x": 1100,
+      "y": 910,
+      "size": 56,
+      "gn": 18
+     }
+    ],
+    "p2-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "P7",
+       "from": 13,
+       "to": 17
+      },
+      "pad": 8
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,1006 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-7-3-solid-of-revolution",
+    "unitCode": "J10703",
+    "grade": "중1",
+    "chapter": "7. 입체도형",
+    "section": "회전체"
+  },
+  "sourceRevision": "793a4870e2c36603e82085c38b90ba1634c05cfa6ba2d23600fbb212a73d6d90",
+  "editionRevision": "3b3f8e070bdca5b47ae33214fa73cc4c9d72dd88263465bc7f3e61eb0cd1299e",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-7-3-solid-of-revolution",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 15,
+        "marker": "m1",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1080,
+            240
+          ],
+          [
+            1080,
+            460
+          ]
+        ],
+        "dash": true,
+        "color": "blue"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 15,
+        "marker": "m1",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1080,
+            270
+          ],
+          [
+            1080,
+            430
+          ],
+          [
+            1200,
+            430
+          ]
+        ],
+        "closed": true,
+        "sides": true
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 15,
+        "marker": "m1",
+        "action": 2
+      },
+      "data": {
+        "type": "rightangle",
+        "x": 1080,
+        "y": 430,
+        "a1": 90,
+        "a2": 0,
+        "s": 16
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 18,
+        "marker": "p1-s1",
+        "action": 0
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1150,
+        "cy": 640,
+        "r": 100,
+        "a0": 180,
+        "a1": 360,
+        "ry": 26
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 18,
+        "marker": "p1-s1",
+        "action": 1
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1150,
+        "cy": 640,
+        "r": 100,
+        "a0": 0,
+        "a1": 180,
+        "ry": 26,
+        "dash": true
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 18,
+        "marker": "p1-s1",
+        "action": 2
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1050,
+            640
+          ],
+          [
+            1150,
+            490
+          ],
+          [
+            1250,
+            640
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 18,
+        "marker": "p1-s1",
+        "action": 3
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1050,
+            640
+          ],
+          [
+            1150,
+            790
+          ],
+          [
+            1250,
+            640
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 18,
+        "marker": "p1-s1",
+        "action": 4
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1150,
+            445
+          ],
+          [
+            1150,
+            835
+          ]
+        ],
+        "dash": true,
+        "color": "blue"
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 18,
+        "marker": "p2",
+        "action": 0
+      },
+      "data": {
+        "type": "hatch",
+        "pts": [
+          [
+            1150,
+            490
+          ],
+          [
+            1250,
+            640
+          ],
+          [
+            1150,
+            790
+          ],
+          [
+            1050,
+            640
+          ]
+        ],
+        "color": "blue",
+        "gap": 22
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 18,
+        "marker": "p3",
+        "action": 0
+      },
+      "data": {
+        "type": "hatch",
+        "pts": [
+          [
+            1150,
+            490
+          ],
+          [
+            1250,
+            640
+          ],
+          [
+            1150,
+            790
+          ]
+        ],
+        "color": "yellow",
+        "gap": 11
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 18,
+        "marker": "p3",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1290,
+            640
+          ],
+          [
+            1400,
+            640
+          ]
+        ],
+        "arrow": true
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 18,
+        "marker": "p3",
+        "action": 2
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1480,
+            445
+          ],
+          [
+            1480,
+            835
+          ]
+        ],
+        "dash": true,
+        "color": "blue"
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 6,
+        "segment": 18,
+        "marker": "p3",
+        "action": 3
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1480,
+            490
+          ],
+          [
+            1580,
+            640
+          ],
+          [
+            1480,
+            790
+          ]
+        ],
+        "closed": true,
+        "sides": true,
+        "lw": 1.1
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "m0-s1",
+            "action": 0,
+            "target": "#q1",
+            "until": "m0-s1e"
+          }
+        ]
+      },
+      "prompt": "$\\angle B=90^\\circ$, $\\overline{AB}=4\\,\\text{cm}$, $\\overline{BC}=3\\,\\text{cm}$, $\\overline{AC}=5\\,\\text{cm}$인 삼각형 ABC를 $\\overline{AB}$를 축으로 1회전 시킬 때 생기는 회전체의 이름과 밑면의 반지름의 길이, 모선의 길이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 원뿔",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "qsolid",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 원뿔",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "qsolid",
+            "action": 1,
+            "ref": "a1",
+            "from": 0,
+            "to": 3
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 3cm",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "qradius",
+            "action": 0,
+            "ref": "a1radius"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 3cm",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "qradius",
+            "action": 1,
+            "ref": "a1radius",
+            "from": 0,
+            "to": 4
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 5cm",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "qslant",
+            "action": 0,
+            "ref": "a1slant"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 5cm",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "qslant",
+            "action": 2,
+            "ref": "a1slant",
+            "from": 0,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "A",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "m1",
+            "action": 3,
+            "ref": "qa"
+          }
+        },
+        {
+          "latex": "B",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "m1",
+            "action": 4,
+            "ref": "qb"
+          }
+        },
+        {
+          "latex": "C",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "m1",
+            "action": 5,
+            "ref": "qc"
+          }
+        },
+        {
+          "latex": "∴ 원뿔",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "qsolid",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "latex": "반지름",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "m2",
+            "action": 0,
+            "ref": "a1rlabel"
+          }
+        },
+        {
+          "latex": "∴ 3cm",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "qradius",
+            "action": 0,
+            "ref": "a1radius"
+          }
+        },
+        {
+          "latex": "∴ 5cm",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "qslant",
+            "action": 0,
+            "ref": "a1slant"
+          }
+        },
+        {
+          "latex": "모선",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "qslant",
+            "action": 1,
+            "ref": "a1slabel"
+          }
+        }
+      ],
+      "id": "lecture:m1-7-3-solid-of-revolution:1",
+      "externalId": "lecture:m1-7-3-solid-of-revolution:1:3b3f8e070bdca5b47ae33214",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [
+        {
+          "id": "lecture:m1-7-3-solid-of-revolution:figure:rotating-triangle",
+          "role": "prompt",
+          "choiceIndex": 0,
+          "sourceWidthMm": 46,
+          "altText": "직각삼각형 ABC와 점선 회전축 AB.",
+          "source": {
+            "kind": "board-actions",
+            "actions": [
+              {
+                "segment": 15,
+                "marker": "m1"
+              }
+            ]
+          },
+          "spec": {
+            "version": "board-check-1",
+            "actions": [
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1080,
+                    240
+                  ],
+                  [
+                    1080,
+                    460
+                  ]
+                ],
+                "dash": true,
+                "color": "blue"
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1080,
+                    270
+                  ],
+                  [
+                    1080,
+                    430
+                  ],
+                  [
+                    1200,
+                    430
+                  ]
+                ],
+                "closed": true,
+                "sides": true
+              },
+              {
+                "type": "rightangle",
+                "x": 1080,
+                "y": 430,
+                "a1": 90,
+                "a2": 0,
+                "s": 16
+              },
+              {
+                "type": "write",
+                "id": "qa",
+                "text": "A",
+                "x": 1040,
+                "y": 286,
+                "size": 40,
+                "gn": 1
+              },
+              {
+                "type": "write",
+                "id": "qb",
+                "text": "B",
+                "x": 1040,
+                "y": 446,
+                "size": 40,
+                "gn": 1
+              },
+              {
+                "type": "write",
+                "id": "qc",
+                "text": "C",
+                "x": 1212,
+                "y": 446,
+                "size": 40,
+                "gn": 1
+              }
+            ]
+          },
+          "svg": "<svg viewBox=\"0 0 216 238\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"scale(1.000000000)\"><g transform=\"translate(-1031 -231)\"><path d=\"M 1080.0 240.0 L 1080.0 460.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-dasharray=\"10 7\" stroke-linejoin=\"round\" /><path d=\"M 1080.0 270.0 L 1080.0 430.0 L 1200.0 430.0 Z\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1080.0 414.0 L 1096.0 414.0 L 1096.0 430.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1040.0\" y=\"286.0\" font-size=\"40\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"start\" data-mj=\"A\">A</text><text x=\"1040.0\" y=\"446.0\" font-size=\"40\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"start\" data-mj=\"B\">B</text><text x=\"1212.0\" y=\"446.0\" font-size=\"40\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"start\" data-mj=\"C\">C</text></g></g></svg>",
+          "sha256": "241fa65239fa352da72a31d0b21743207b9d30271abe26f23304b23a5478fcab",
+          "widthPx": 216,
+          "heightPx": 238
+        }
+      ],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "원뿔, 반지름 3센티미터, 모선 5센티미터"
+      },
+      "solution": {
+        "markdown": "AB를 축으로 돌리면 C는 반지름 BC인 원을 그린다. 축 위의 A에서 C로 잇는 AC가 원뿔의 모선이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. AB를 축으로 돌리면 C는 반지름 BC인 원을 그린다. 축 위의 A에서 C로 잇는 AC가 원뿔의 모선이다.",
+        "회전축을 지나는 단면의 밑변은 6센티미터이고 양 옆 빗변은 각각 5센티미터이다. 밑면 지름을 반으로 나누면 3이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 16,
+            "marker": "read_q2",
+            "action": 0,
+            "target": "#q2",
+            "until": "read_q2_end"
+          }
+        ]
+      },
+      "prompt": "원뿔대를 회전축을 포함하는 평면으로 자른 단면의 모양을 말하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 사다리꼴",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "n2",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 사다리꼴",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "n2",
+            "action": 1,
+            "ref": "a2",
+            "from": 0,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "∴ 사다리꼴",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "n2",
+            "action": 0,
+            "ref": "a2"
+          }
+        }
+      ],
+      "id": "lecture:m1-7-3-solid-of-revolution:2",
+      "externalId": "lecture:m1-7-3-solid-of-revolution:2:3b3f8e070bdca5b47ae33214",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "사다리꼴"
+      },
+      "solution": {
+        "markdown": "회전축을 포함하는 평면에서 두 원형 밑면은 서로 평행한 두 지름으로 잘린다. 모선의 양쪽 길이가 같은 사다리꼴이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 회전축을 포함하는 평면에서 두 원형 밑면은 서로 평행한 두 지름으로 잘린다. 모선의 양쪽 길이가 같은 사다리꼴이다.",
+        "완전한 원뿔의 축 단면은 이등변삼각형이다. 꼭대기를 밑변에 평행하게 자르면 남는 부분은 등변사다리꼴이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 0,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 17,
+            "marker": "o1",
+            "action": 0,
+            "target": "#q3",
+            "until": "o1e"
+          }
+        ]
+      },
+      "prompt": "밑면의 반지름이 $3\\,\\text{cm}$인 원뿔의 전개도에서 옆면인 부채꼴의 호의 길이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 6πcm",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "o2-s1",
+            "action": 0,
+            "ref": "a3_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 6πcm",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "o2-s1",
+            "action": 1,
+            "ref": "a3_answer",
+            "from": 0,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2π×3=6π(cm)",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "∴ 6πcm",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "o2-s1",
+            "action": 0,
+            "ref": "a3_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-7-3-solid-of-revolution:3",
+      "externalId": "lecture:m1-7-3-solid-of-revolution:3:3b3f8e070bdca5b47ae33214",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$6\\pi\\,\\text{cm}$"
+      },
+      "solution": {
+        "markdown": "전개도에서 옆면 부채꼴의 호가 밑면 원의 둘레와 맞닿는다. 둘레는 $2\\pi\\times3=6\\pi$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 전개도에서 옆면 부채꼴의 호가 밑면 원의 둘레와 맞닿는다. 둘레는 $2\\pi\\times3=6\\pi$이다.",
+        "밑면 지름은 6센티미터다. 지름에 원주율을 곱해도 $6\\pi$이고 호의 이음선 길이와 같다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 1,
+            "anchors": [
+              "q4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 18,
+            "marker": "p1",
+            "action": 0,
+            "target": "#q4",
+            "until": "p1e"
+          }
+        ]
+      },
+      "prompt": "오른쪽 회전체는 회전축의 한쪽에 있는 어떤 평면도형을 1회전 시킨 것인지 말하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 삼각형",
+          "source": {
+            "screen": 6,
+            "segment": 18,
+            "marker": "p4",
+            "action": 0,
+            "ref": "a4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 삼각형",
+          "source": {
+            "screen": 6,
+            "segment": 18,
+            "marker": "p4",
+            "action": 1,
+            "ref": "a4",
+            "from": 0,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "∴ 삼각형",
+          "source": {
+            "screen": 6,
+            "segment": 18,
+            "marker": "p4",
+            "action": 0,
+            "ref": "a4"
+          }
+        }
+      ],
+      "id": "lecture:m1-7-3-solid-of-revolution:4",
+      "externalId": "lecture:m1-7-3-solid-of-revolution:4:3b3f8e070bdca5b47ae33214",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [
+        {
+          "id": "lecture:m1-7-3-solid-of-revolution:figure:double-cone",
+          "role": "prompt",
+          "choiceIndex": 0,
+          "sourceWidthMm": 51,
+          "altText": "두 원뿔의 밑면이 맞붙고 회전축이 점선인 회전체.",
+          "source": {
+            "kind": "board-actions",
+            "actions": [
+              {
+                "segment": 18,
+                "marker": "p1-s1"
+              }
+            ]
+          },
+          "spec": {
+            "version": "board-check-1",
+            "actions": [
+              {
+                "type": "arc",
+                "cx": 1150,
+                "cy": 640,
+                "r": 100,
+                "a0": 180,
+                "a1": 360,
+                "ry": 26
+              },
+              {
+                "type": "arc",
+                "cx": 1150,
+                "cy": 640,
+                "r": 100,
+                "a0": 0,
+                "a1": 180,
+                "ry": 26,
+                "dash": true
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1050,
+                    640
+                  ],
+                  [
+                    1150,
+                    490
+                  ],
+                  [
+                    1250,
+                    640
+                  ]
+                ]
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1050,
+                    640
+                  ],
+                  [
+                    1150,
+                    790
+                  ],
+                  [
+                    1250,
+                    640
+                  ]
+                ]
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1150,
+                    445
+                  ],
+                  [
+                    1150,
+                    835
+                  ]
+                ],
+                "dash": true,
+                "color": "blue"
+              }
+            ]
+          },
+          "svg": "<svg viewBox=\"0 0 218 408\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"scale(1.000000000)\"><g transform=\"translate(-1041 -436)\"><path d=\"M 1050.0 640.0 L 1050.2 641.8 L 1051.0 643.6 L 1052.2 645.4 L 1053.9 647.2 L 1056.0 648.9 L 1058.6 650.6 L 1061.7 652.2 L 1065.2 653.8 L 1069.1 655.3 L 1073.4 656.7 L 1078.1 658.1 L 1083.1 659.3 L 1088.4 660.5 L 1094.1 661.6 L 1100.0 662.5 L 1106.2 663.4 L 1112.5 664.1 L 1119.1 664.7 L 1125.8 665.2 L 1132.6 665.6 L 1139.5 665.9 L 1146.5 666.0 L 1153.5 666.0 L 1160.5 665.9 L 1167.4 665.6 L 1174.2 665.2 L 1180.9 664.7 L 1187.5 664.1 L 1193.8 663.4 L 1200.0 662.5 L 1205.9 661.6 L 1211.6 660.5 L 1216.9 659.3 L 1221.9 658.1 L 1226.6 656.7 L 1230.9 655.3 L 1234.8 653.8 L 1238.3 652.2 L 1241.4 650.6 L 1244.0 648.9 L 1246.1 647.2 L 1247.8 645.4 L 1249.0 643.6 L 1249.8 641.8 L 1250.0 640.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1250.0 640.0 L 1249.8 638.2 L 1249.0 636.4 L 1247.8 634.6 L 1246.1 632.8 L 1244.0 631.1 L 1241.4 629.4 L 1238.3 627.8 L 1234.8 626.2 L 1230.9 624.7 L 1226.6 623.3 L 1221.9 621.9 L 1216.9 620.7 L 1211.6 619.5 L 1205.9 618.4 L 1200.0 617.5 L 1193.8 616.6 L 1187.5 615.9 L 1180.9 615.3 L 1174.2 614.8 L 1167.4 614.4 L 1160.5 614.1 L 1153.5 614.0 L 1146.5 614.0 L 1139.5 614.1 L 1132.6 614.4 L 1125.8 614.8 L 1119.1 615.3 L 1112.5 615.9 L 1106.2 616.6 L 1100.0 617.5 L 1094.1 618.4 L 1088.4 619.5 L 1083.1 620.7 L 1078.1 621.9 L 1073.4 623.3 L 1069.1 624.7 L 1065.2 626.2 L 1061.7 627.8 L 1058.6 629.4 L 1056.0 631.1 L 1053.9 632.8 L 1052.2 634.6 L 1051.0 636.4 L 1050.2 638.2 L 1050.0 640.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-dasharray=\"10 7\" stroke-linejoin=\"round\" /><path d=\"M 1050.0 640.0 L 1150.0 490.0 L 1250.0 640.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1050.0 640.0 L 1150.0 790.0 L 1250.0 640.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1150.0 445.0 L 1150.0 835.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-dasharray=\"10 7\" stroke-linejoin=\"round\" /></g></g></svg>",
+          "sha256": "92708c62800624c4bb0562ae51eb362d5fb6756e923e0fc88cecaf734603dcd2",
+          "widthPx": 218,
+          "heightPx": 408
+        }
+      ],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "삼각형"
+      },
+      "solution": {
+        "markdown": "축 단면은 양쪽으로 대칭인 사각형이다. 회전축 한쪽만 보면 축 위의 변과 두 사선이 이루는 삼각형이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 축 단면은 양쪽으로 대칭인 사각형이다. 회전축 한쪽만 보면 축 위의 변과 두 사선이 이루는 삼각형이다.",
+        "그 삼각형을 가장 넓은 곳에서 축에 수직인 선으로 나누면 직각삼각형 두 개다. 각각 돌리면 밑면끼리 붙은 원뿔 두 개가 된다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "ca85ced460a9f7aa2508461881e0f4219d5027b4c1c1ed9b0291155388988529"
+  }
+}

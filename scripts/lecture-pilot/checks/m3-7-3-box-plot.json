@@ -1,0 +1,658 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m3-7-3-box-plot",
+    "unitCode": "J30703",
+    "grade": "중3",
+    "chapter": "7. 통계",
+    "section": "상자그림"
+  },
+  "sourceRevision": "4cc3fe70eed66c79f794a0439bd7f0baf854bbeb8443242ae2045c44321c8814",
+  "editionRevision": "bec70033a04c9bc8853284c550518b770a062fec811707776a77e19804859894",
+  "video": {
+    "registrationJobId": "lecture-pilot:m3-7-3-box-plot",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [
+    {
+      "id": "data-1",
+      "kind": "data",
+      "markdown": "10, 3, 15, 7, 19, 11, 5, 13, 8",
+      "problemNumbers": [
+        1,
+        2
+      ],
+      "source": {
+        "screen": 5,
+        "block": 1,
+        "anchors": [
+          "q1-data"
+        ]
+      }
+    }
+  ],
+  "drawingEvidence": [
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 18,
+        "marker": "s1",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1065,
+            920
+          ],
+          [
+            1775,
+            920
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 18,
+        "marker": "s1",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1120,
+            906
+          ],
+          [
+            1120,
+            934
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 18,
+        "marker": "s1",
+        "action": 3
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1240,
+            906
+          ],
+          [
+            1240,
+            934
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 18,
+        "marker": "s1",
+        "action": 5
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1360,
+            906
+          ],
+          [
+            1360,
+            934
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 18,
+        "marker": "s1",
+        "action": 7
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1480,
+            906
+          ],
+          [
+            1480,
+            934
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 18,
+        "marker": "s1",
+        "action": 9
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1600,
+            906
+          ],
+          [
+            1600,
+            934
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 18,
+        "marker": "s1",
+        "action": 11
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1720,
+            906
+          ],
+          [
+            1720,
+            934
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 18,
+        "marker": "s1",
+        "action": 13
+      },
+      "data": {
+        "type": "rect",
+        "x": 1300,
+        "y": 765,
+        "w": 240,
+        "h": 70,
+        "lw": 1.1
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 18,
+        "marker": "s1",
+        "action": 14
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1420,
+            765
+          ],
+          [
+            1420,
+            835
+          ]
+        ],
+        "lw": 1.1
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 18,
+        "marker": "s1",
+        "action": 15
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1300,
+            800
+          ],
+          [
+            1210,
+            800
+          ]
+        ],
+        "lw": 1.1
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 18,
+        "marker": "s1",
+        "action": 16
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1210,
+            786
+          ],
+          [
+            1210,
+            814
+          ]
+        ],
+        "lw": 1.1
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 18,
+        "marker": "s1",
+        "action": 17
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1540,
+            800
+          ],
+          [
+            1690,
+            800
+          ]
+        ],
+        "lw": 1.1
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 18,
+        "marker": "s1",
+        "action": 18
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1690,
+            786
+          ],
+          [
+            1690,
+            814
+          ]
+        ],
+        "lw": 1.1
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [
+        "data-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          },
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q1-data"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r-data",
+            "action": 0,
+            "target": "#q1-data",
+            "until": "r-data-e"
+          },
+          {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r0",
+            "action": 0,
+            "target": "#q1",
+            "until": "r0e"
+          }
+        ]
+      },
+      "prompt": "다음 자료의 최솟값, 제1사분위수, 중앙값, 제3사분위수, 최댓값을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "ring",
+          "latex": "10",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r2",
+            "action": 0,
+            "ref": "r1",
+            "from": 15,
+            "to": 16
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 3, 6, 10, 14, 19",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r5",
+            "action": 0,
+            "ref": "r5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "3, 6, 10, 14, 19",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r5",
+            "action": 1,
+            "ref": "r5",
+            "from": 2,
+            "to": 17
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. 3, 5, 7, 8, 10, 11, 13, 15, 19",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "제1사분위수 : \\frac{5+7}{2}=6",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r3",
+            "action": 1,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "제3사분위수 : \\frac{13+15}{2}=14",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r4",
+            "action": 1,
+            "ref": "r4"
+          }
+        },
+        {
+          "latex": "∴ 3, 6, 10, 14, 19",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r5",
+            "action": 0,
+            "ref": "r5"
+          }
+        }
+      ],
+      "id": "lecture:m3-7-3-box-plot:1",
+      "externalId": "lecture:m3-7-3-box-plot:1:bec70033a04c9bc8853284c5",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "최솟값 3, 제1사분위수 6, 중앙값 10, 제3사분위수 14, 최댓값 19"
+      },
+      "solution": {
+        "markdown": "자료를 $3,5,7,8,10,11,13,15,19$로 정렬한다. 양 끝은 3과 19이고 가운데는 10이다. 중앙값을 빼고 아래쪽·위쪽 네 값의 중앙값을 구하면 $(5+7)/2=6$, $(13+15)/2=14$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 자료를 $3,5,7,8,10,11,13,15,19$로 정렬한다. 양 끝은 3과 19이고 가운데는 10이다. 중앙값을 빼고 아래쪽·위쪽 네 값의 중앙값을 구하면 $(5+7)/2=6$, $(13+15)/2=14$이다.",
+        "큰 값부터 세어도 다섯째가 10이다. 그 앞 네 값의 중간 두 수는 15와 13, 그 뒤 네 값의 중간 두 수는 7과 5다. 양 끝에 19와 3이 온다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [
+        "data-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 18,
+            "marker": "s0",
+            "action": 0,
+            "target": "#q2",
+            "until": "s0e"
+          }
+        ]
+      },
+      "prompt": "공통 자료와 상자의 길이가 5인 자료 B 중에서 가운데 약 50%의 자료가 더 넓게 퍼져 있는 쪽을 말하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 첫 문제의 자료",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "s3",
+            "action": 0,
+            "ref": "s3"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "첫 문제의 자료",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "s3",
+            "action": 1,
+            "ref": "s3",
+            "from": 5,
+            "to": 12
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "0",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "s1",
+            "action": 2,
+            "ref": "ndt0"
+          }
+        },
+        {
+          "latex": "4",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "s1",
+            "action": 4,
+            "ref": "ndt1"
+          }
+        },
+        {
+          "latex": "8",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "s1",
+            "action": 6,
+            "ref": "ndt2"
+          }
+        },
+        {
+          "latex": "12",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "s1",
+            "action": 8,
+            "ref": "ndt3"
+          }
+        },
+        {
+          "latex": "16",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "s1",
+            "action": 10,
+            "ref": "ndt4"
+          }
+        },
+        {
+          "latex": "20",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "s1",
+            "action": 12,
+            "ref": "ndt5"
+          }
+        },
+        {
+          "latex": "2. 상자의 길이 : 14−6=8 > 5",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "s2",
+            "action": 0,
+            "ref": "s2"
+          }
+        },
+        {
+          "latex": "∴ 첫 문제의 자료",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "s3",
+            "action": 0,
+            "ref": "s3"
+          }
+        }
+      ],
+      "id": "lecture:m3-7-3-box-plot:2",
+      "externalId": "lecture:m3-7-3-box-plot:2:bec70033a04c9bc8853284c5",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "공통 자료"
+      },
+      "solution": {
+        "markdown": "공통 자료의 상자 길이는 $14-6=8$이다. B의 상자 길이 5보다 길어서 가운데 약 50%가 더 퍼져 있다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 공통 자료의 상자 길이는 $14-6=8$이다. B의 상자 길이 5보다 길어서 가운데 약 50%가 더 퍼져 있다.",
+        "두 상자를 같은 눈금으로 표시하면 첫 자료는 6부터 14까지 8칸, B는 5칸이어서 첫 자료가 3칸 더 길다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "d92d93437127653cfa5b13d546bd1cb08f4deccb15908f3d2fe06f8162d8ddcc"
+  },
+  "textbookSupplements": [
+    {
+      "kind": "material-reference",
+      "ordinal": 2,
+      "materialId": "data-1",
+      "from": "첫 번째 문제의 자료",
+      "to": "공통 자료",
+      "evidence": {
+        "kind": "narration",
+        "cues": [
+          {
+            "segment": 17,
+            "marker": "r-data"
+          },
+          {
+            "segment": 18,
+            "marker": "s0"
+          }
+        ]
+      }
+    }
+  ]
+}

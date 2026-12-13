@@ -1,0 +1,399 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m3-2-3-factoring-use",
+    "unitCode": "J30203",
+    "grade": "중3",
+    "chapter": "2. 다항식의 곱셈과 인수분해",
+    "section": "인수분해의 응용"
+  },
+  "sourceRevision": "cc937b991967c72251ff1c3ba142ae0c12145757fdf1243facef1f0f900c5ce5",
+  "editionRevision": "e0eca9812012356ec95300a20cc30f17fe9f5d1c44dd7afd943dce37422496b1",
+  "video": {
+    "registrationJobId": "lecture-pilot:m3-2-3-factoring-use",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [
+    {
+      "id": "instruction-1",
+      "kind": "instruction",
+      "markdown": "다음 식을 인수분해하시오.",
+      "problemNumbers": [
+        1,
+        2
+      ],
+      "source": {
+        "screen": 3,
+        "block": 0,
+        "anchors": [
+          "q-factor"
+        ]
+      }
+    },
+    {
+      "id": "instruction-2",
+      "kind": "instruction",
+      "markdown": "인수분해를 이용하여 구하시오.",
+      "problemNumbers": [
+        3,
+        4
+      ],
+      "source": {
+        "screen": 3,
+        "block": 3,
+        "anchors": [
+          "q-use"
+        ]
+      }
+    }
+  ],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [
+        "instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 1,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 8,
+            "marker": "l0",
+            "action": 0,
+            "target": "#q1",
+            "until": "l0e"
+          }
+        ]
+      },
+      "prompt": "$3x^2-12$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 3(x+2)(x-2)",
+          "source": {
+            "screen": 3,
+            "segment": 8,
+            "marker": "l2",
+            "action": 0,
+            "ref": "a1b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3(x^2-4)",
+          "source": {
+            "screen": 3,
+            "segment": 8,
+            "marker": "l1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "latex": "∴ 3(x+2)(x-2)",
+          "source": {
+            "screen": 3,
+            "segment": 8,
+            "marker": "l2",
+            "action": 0,
+            "ref": "a1b"
+          }
+        }
+      ],
+      "id": "lecture:m3-2-3-factoring-use:1",
+      "externalId": "lecture:m3-2-3-factoring-use:1:e0eca9812012356ec95300a2",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$3(x+2)(x-2)$"
+      },
+      "solution": {
+        "markdown": "공통인수 3을 꺼내고 괄호 안의 $x^2-4$를 제곱의 차로 분해한다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 공통인수 3을 꺼내고 괄호 안의 $x^2-4$를 제곱의 차로 분해한다.",
+        "$(x+2)(x-2)=x^2-4$를 3배 하면 원래의 $3x^2-12$이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [
+        "instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 2,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 9,
+            "marker": "m0",
+            "action": 0,
+            "target": "#q2",
+            "until": "m0e"
+          }
+        ]
+      },
+      "prompt": "$2x^2-2x-12$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 2(x-3)(x+2)",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "m2",
+            "action": 0,
+            "ref": "a2b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2(x^2-x-6)",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "m1",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "latex": "∴ 2(x-3)(x+2)",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "m2",
+            "action": 0,
+            "ref": "a2b"
+          }
+        }
+      ],
+      "id": "lecture:m3-2-3-factoring-use:2",
+      "externalId": "lecture:m3-2-3-factoring-use:2:e0eca9812012356ec95300a2",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$2(x-3)(x+2)$"
+      },
+      "solution": {
+        "markdown": "2를 묶으면 $x^2-x-6$이다. 곱이 -6이고 합이 -1인 -3과 2를 고른다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 2를 묶으면 $x^2-x-6$이다. 곱이 -6이고 합이 -1인 -3과 2를 고른다.",
+        "두 괄호의 곱이 $x^2-x-6$이고 2를 다시 곱하면 원식이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [
+        "instruction-2"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 4,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 10,
+            "marker": "n0",
+            "action": 0,
+            "target": "#q3",
+            "until": "n0e"
+          }
+        ]
+      },
+      "prompt": "$101^2-99^2$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 400",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "n2",
+            "action": 0,
+            "ref": "a3b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "(101+99)(101-99)=200×2",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "n1",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "∴ 400",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "n2",
+            "action": 0,
+            "ref": "a3b"
+          }
+        }
+      ],
+      "id": "lecture:m3-2-3-factoring-use:3",
+      "externalId": "lecture:m3-2-3-factoring-use:3:e0eca9812012356ec95300a2",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "400"
+      },
+      "solution": {
+        "markdown": "제곱의 차를 인수분해하면 $(101+99)(101-99)=200\\times2=400$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 제곱의 차를 인수분해하면 $(101+99)(101-99)=200\\times2=400$이다.",
+        "제곱을 직접 계산하면 $10201-9801=400$이다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [
+        "instruction-2"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 5,
+            "anchors": [
+              "q4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 11,
+            "marker": "o0",
+            "action": 0,
+            "target": "#q4",
+            "until": "o0e"
+          }
+        ]
+      },
+      "prompt": "$x=\\sqrt{3}-1$일 때, $x^2+2x+1$의 값",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 3",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a4b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "(x+1)^2=(\\sqrt{3})^2",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "o1",
+            "action": 0,
+            "ref": "a4"
+          }
+        },
+        {
+          "latex": "∴ 3",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a4b"
+          }
+        }
+      ],
+      "id": "lecture:m3-2-3-factoring-use:4",
+      "externalId": "lecture:m3-2-3-factoring-use:4:e0eca9812012356ec95300a2",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "3"
+      },
+      "solution": {
+        "markdown": "완전제곱식으로 묶으면 $(x+1)^2=(\\sqrt3)^2=3$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 완전제곱식으로 묶으면 $(x+1)^2=(\\sqrt3)^2=3$이다.",
+        "$x^2=4-2\\sqrt3$, $2x=2\\sqrt3-2$를 각각 계산해 원식에 넣으면 근호가 지워져 3이 된다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "63e27390a5288af705426284e0130f27c593188a282e7ab168dbbb2cc878ac36"
+  }
+}

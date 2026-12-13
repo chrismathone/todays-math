@@ -1,0 +1,344 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-7-3-parallel-lines",
+    "unitCode": "J20703",
+    "grade": "중2",
+    "chapter": "7. 닮음의 활용",
+    "section": "평행선 사이의 선분의 길이의 비"
+  },
+  "sourceRevision": "1482de46f8ca82383f09a8a688cc1fce187d8f78e71663edbe25a707701a30ef",
+  "editionRevision": "ceb09c3d6dfe176e903d89c1d5035863043352455f196e0bdaabe634bcd010cd",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-7-3-parallel-lines",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q0",
+            "action": 0,
+            "target": "#q1",
+            "until": "q0e"
+          }
+        ]
+      },
+      "prompt": "세 평행선이 두 직선과 만나서 생긴 선분의 길이가 한 직선에서 $8$, $x$, 다른 직선에서 $12$, $9$이다. 나열한 선분이 두 직선에서 같은 순서로 대응할 때 $x$의 값은?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=6",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q2",
+            "action": 0,
+            "ref": "a1b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=6",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q2",
+            "action": 1,
+            "ref": "a1b",
+            "from": 2,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. 8 : x = 12 : 9,  12x=72",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "latex": "∴ x=6",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q2",
+            "action": 0,
+            "ref": "a1b"
+          }
+        }
+      ],
+      "id": "lecture:m2-7-3-parallel-lines:1",
+      "externalId": "lecture:m2-7-3-parallel-lines:1:ceb09c3d6dfe176e903d89c1",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "6"
+      },
+      "solution": {
+        "markdown": "같은 평행선 사이의 대응 길이 비에서 $8:x=12:9$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 같은 평행선 사이의 대응 길이 비에서 $8:x=12:9$이다.",
+        "두 직선에서 첫 간격의 길이는 $8/12=\\frac23$배다. 둘째 간격 9에 같은 비율을 적용하면 6이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q3",
+            "action": 0,
+            "target": "#q2",
+            "until": "q3e"
+          }
+        ]
+      },
+      "prompt": "$E$, $F$는 사다리꼴 $ABCD$의 변 $AB$, $DC$ 위의 점이다. $\\overline{AD}\\parallel\\overline{EF}\\parallel\\overline{BC}$, $\\overline{AE}:\\overline{EB}=2:1$, $\\overline{DF}=24$일 때 $\\overline{FC}$의 길이는?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{FC}=12",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q6",
+            "action": 0,
+            "ref": "a2c"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "12",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q6-s1",
+            "action": 0,
+            "ref": "a2c",
+            "from": 6,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. \\overline{AE} : \\overline{EB}=2:1",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q4",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "latex": "\\overline{DF} : \\overline{FC}=2:1",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q5",
+            "action": 0,
+            "ref": "a2b"
+          }
+        },
+        {
+          "latex": "∴ \\overline{FC}=12",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q6",
+            "action": 0,
+            "ref": "a2c"
+          }
+        }
+      ],
+      "id": "lecture:m2-7-3-parallel-lines:2",
+      "externalId": "lecture:m2-7-3-parallel-lines:2:ceb09c3d6dfe176e903d89c1",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "12"
+      },
+      "solution": {
+        "markdown": "$AD,EF,BC$는 평행하므로 $DF:FC=AE:EB=2:1$이다. DF가 24인 두 몫이라 한 몫은 12다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $AD,EF,BC$는 평행하므로 $DF:FC=AE:EB=2:1$이다. DF가 24인 두 몫이라 한 몫은 12다.",
+        "D에서 C까지 전체는 3몫으로 36이다. $DF/DC=24/36=\\frac23$이어서 E도 해당 비로 나눈 위치다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q7",
+            "action": 0,
+            "target": "#q3",
+            "until": "q7e"
+          }
+        ]
+      },
+      "prompt": "세 평행선이 한 직선을 $5$, $5$로 나누었다. 다른 직선을 $7$, $x$로 나누었을 때 $x$의 값은?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=7",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q8",
+            "action": 1,
+            "ref": "a3b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=7",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q8",
+            "action": 2,
+            "ref": "a3b",
+            "from": 2,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. 5 : 5 = 7 : x",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q8",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "∴ x=7",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q8",
+            "action": 1,
+            "ref": "a3b"
+          }
+        }
+      ],
+      "id": "lecture:m2-7-3-parallel-lines:3",
+      "externalId": "lecture:m2-7-3-parallel-lines:3:ceb09c3d6dfe176e903d89c1",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "7"
+      },
+      "solution": {
+        "markdown": "첫 직선에서 두 간격이 같으므로 다른 직선에서도 $7:x=5:5=1:1$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 첫 직선에서 두 간격이 같으므로 다른 직선에서도 $7:x=5:5=1:1$이다.",
+        "가운데 평행선은 첫 직선의 두 끝점 사이의 중점을 지나고, 둘째 직선도 같은 비로 이등분한다."
+      ]
+    }
+  ],
+  "textbookSupplements": [
+    {
+      "kind": "prompt",
+      "ordinal": 1,
+      "from": "일 때 $x$의 값은?",
+      "to": "이다. 나열한 선분이 두 직선에서 같은 순서로 대응할 때 $x$의 값은?",
+      "evidence": {
+        "kind": "narration",
+        "cues": [
+          {
+            "segment": 9,
+            "marker": "q0"
+          },
+          {
+            "segment": 9,
+            "marker": "q1"
+          }
+        ],
+        "reason": "낭독과 판서에서 8 대 x를 12 대 9와 같은 순서로 대응시킨다."
+      }
+    }
+  ]
+}

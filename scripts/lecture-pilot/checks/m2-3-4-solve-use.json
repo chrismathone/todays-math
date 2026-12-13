@@ -1,0 +1,546 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-3-4-solve-use",
+    "unitCode": "J20304",
+    "grade": "중2",
+    "chapter": "3. 방정식",
+    "section": "연립방정식의 풀이의 응용"
+  },
+  "sourceRevision": "1ad58ef6d574448d7eb00b2c0521eb02e71a642f7481fc989237b85b33bb48f9",
+  "editionRevision": "5fb7cc74b8fd1aa09058fe34f3a953044ff970e56dbaf751abd63817470718f7",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-3-4-solve-use",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "question-4-0-1",
+              "question-4-0-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 10,
+            "marker": "read11_1",
+            "action": 0,
+            "target": "#question-4-0-1",
+            "until": "read11_1e"
+          },
+          {
+            "screen": 4,
+            "segment": 10,
+            "marker": "read11_2",
+            "action": 0,
+            "target": "#question-4-0-2",
+            "until": "read11_2e"
+          }
+        ]
+      },
+      "prompt": "연립방정식 $ax+y=5$, $x-by=11$의 해가 $x=2$, $y=3$일 때, 상수 $a$, $b$의 값",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ a=1, b=−3",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "m3",
+            "action": 0,
+            "ref": "r2b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "a=1, b=−3",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "answer11_3",
+            "action": 0,
+            "ref": "r2b",
+            "from": 2,
+            "to": 10
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2a+3=5, a=1",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "m1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "2−3b=11, 3b=−9",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "m2",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "∴ a=1, b=−3",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "m3",
+            "action": 0,
+            "ref": "r2b"
+          }
+        }
+      ],
+      "id": "lecture:m2-3-4-solve-use:1",
+      "externalId": "lecture:m2-3-4-solve-use:1:5fb7cc74b8fd1aa09058fe34",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$a=1$, $b=-3$"
+      },
+      "solution": {
+        "markdown": "공통 해 $(2,3)$을 넣어 $2a+3=5$, $2-3b=11$을 푼다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 공통 해 $(2,3)$을 넣어 $2a+3=5$, $2-3b=11$을 푼다.",
+        "계수를 넣으면 $2+3=5$, $2-(-3)3=11$로 주어진 해가 맞다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "question-4-1-1",
+              "question-4-1-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 11,
+            "marker": "read12_1",
+            "action": 0,
+            "target": "#question-4-1-1",
+            "until": "read12_1e"
+          },
+          {
+            "screen": 4,
+            "segment": 11,
+            "marker": "read12_2",
+            "action": 0,
+            "target": "#question-4-1-2",
+            "until": "read12_2e"
+          }
+        ]
+      },
+      "prompt": "연립방정식 $2x+y=8$ ⋯ ①, $x+ay=1$ ⋯ ②의 해에서 $x$의 값이 3일 때, 상수 $a$의 값",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ a=−1",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "l3",
+            "action": 0,
+            "ref": "r4b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "a=−1",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "answer12_3",
+            "action": 0,
+            "ref": "r4b",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "①에 대입 :",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "l1",
+            "action": 0,
+            "ref": "r3l"
+          }
+        },
+        {
+          "latex": "6+y=8, y=2",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "l1b",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "②에 대입 : 3+2a=1",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "l2",
+            "action": 0,
+            "ref": "r4"
+          }
+        },
+        {
+          "latex": "∴ a=−1",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "l3",
+            "action": 0,
+            "ref": "r4b"
+          }
+        }
+      ],
+      "id": "lecture:m2-3-4-solve-use:2",
+      "externalId": "lecture:m2-3-4-solve-use:2:5fb7cc74b8fd1aa09058fe34",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$a=-1$"
+      },
+      "solution": {
+        "markdown": "첫째 식에 $x=3$을 넣어 $y=2$다. 둘째 식은 $3+2a=1$이므로 $a=-1$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 첫째 식에 $x=3$을 넣어 $y=2$다. 둘째 식은 $3+2a=1$이므로 $a=-1$이다.",
+        "둘째 식을 $x-y=1$로 놓고 첫째와 더하면 $3x=9$라 주어진 $x=3$이 맞다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "question-5-0-1",
+              "question-5-0-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 12,
+            "marker": "read13_1",
+            "action": 0,
+            "target": "#question-5-0-1",
+            "until": "read13_1e"
+          },
+          {
+            "screen": 5,
+            "segment": 12,
+            "marker": "read13_2",
+            "action": 0,
+            "target": "#question-5-0-2",
+            "until": "read13_2e"
+          }
+        ]
+      },
+      "prompt": "연립방정식 $x+2y=8$ ⋯ ①, $6x-y=a$ ⋯ ②의 해에서 $y$의 값이 $x$의 값보다 1만큼 클 때, 상수 $a$의 값",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ a=9",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "n4",
+            "action": 0,
+            "ref": "r8"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "a=9",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "n4",
+            "action": 1,
+            "ref": "r8",
+            "from": 2,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "y=x+1",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "n1",
+            "action": 1,
+            "ref": "r5"
+          }
+        },
+        {
+          "latex": "→ x+2(x+1)=8,",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "n2",
+            "action": 0,
+            "ref": "r6"
+          }
+        },
+        {
+          "latex": "x=2, y=3",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "n2b",
+            "action": 0,
+            "ref": "r6b"
+          }
+        },
+        {
+          "latex": "②에 대입 : a=12−3",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "n3",
+            "action": 0,
+            "ref": "r7"
+          }
+        },
+        {
+          "latex": "∴ a=9",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "n4",
+            "action": 0,
+            "ref": "r8"
+          }
+        }
+      ],
+      "id": "lecture:m2-3-4-solve-use:3",
+      "externalId": "lecture:m2-3-4-solve-use:3:5fb7cc74b8fd1aa09058fe34",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$a=9$"
+      },
+      "solution": {
+        "markdown": "$y=x+1$을 첫째 식에 넣어 $x+2(x+1)=8$을 풀면 $(2,3)$이다. $a=6(2)-3=9$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $y=x+1$을 첫째 식에 넣어 $x+2(x+1)=8$을 풀면 $(2,3)$이다. $a=6(2)-3=9$다.",
+        "$(2,3)$을 대입하면 $2+6=8$, $12-3=9$이고 세로 좌표가 한 단위 크다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "question-5-1-1",
+              "question-5-1-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "read14_1",
+            "action": 0,
+            "target": "#question-5-1-1",
+            "until": "read14_1e"
+          },
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "read14_2",
+            "action": 0,
+            "target": "#question-5-1-2",
+            "until": "read14_2e"
+          }
+        ]
+      },
+      "prompt": "두 연립방정식의 해가 같을 때, 상수 $a$, $b$의 값 $x+y=4$, $ax-y=20$ 과 $2x+y=7$, $x+by=11$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ a=7, b=8",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o5",
+            "action": 1,
+            "ref": "r13"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "a=7, b=8",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o5",
+            "action": 2,
+            "ref": "r13",
+            "from": 2,
+            "to": 9
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "x+y=4, 2x+y=7",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o1",
+            "action": 0,
+            "ref": "r9"
+          }
+        },
+        {
+          "latex": "→ x=3, y=1",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o2",
+            "action": 0,
+            "ref": "r10"
+          }
+        },
+        {
+          "latex": "3a−1=20, a=7",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o3",
+            "action": 0,
+            "ref": "r11"
+          }
+        },
+        {
+          "latex": "3+b=11,",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o4",
+            "action": 0,
+            "ref": "r12"
+          }
+        },
+        {
+          "latex": "b=8",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o5",
+            "action": 0,
+            "ref": "r12b"
+          }
+        },
+        {
+          "latex": "∴ a=7, b=8",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "o5",
+            "action": 1,
+            "ref": "r13"
+          }
+        }
+      ],
+      "id": "lecture:m2-3-4-solve-use:4",
+      "externalId": "lecture:m2-3-4-solve-use:4:5fb7cc74b8fd1aa09058fe34",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$a=7$, $b=8$"
+      },
+      "solution": {
+        "markdown": "같은 해가 $x+y=4$와 $2x+y=7$을 모두 만족한다. 두 식의 차에서 $x=3$, $y=1$이다. $3a-1=20$, $3+b=11$을 푼다.",
+        "layout": "full-width"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 같은 해가 $x+y=4$와 $2x+y=7$을 모두 만족한다. 두 식의 차에서 $x=3$, $y=1$이다. $3a-1=20$, $3+b=11$을 푼다.",
+        "$(3,1)$을 두 쌍의 원래 식에 넣으면 차례로 4, 20, 7, 11이고, 각 연립방정식은 두 식이 서로 배수가 아니어서 해가 하나다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "37b42080c7f56a0dbfbb490b23e7f0021549d6d45b8cf7fccf8fdd0a0484a330"
+  }
+}

@@ -1,0 +1,474 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-4-3-slope",
+    "unitCode": "J20403",
+    "grade": "중2",
+    "chapter": "4. 함수",
+    "section": "일차함수의 그래프와 기울기"
+  },
+  "sourceRevision": "09679ecf642fa5b02170c891c0f6ae0b751cf6f27f5823bc24f15a7b0396fa32",
+  "editionRevision": "e3da85b9f39c2dd5130a4c5d041b5baeb6a3895d402b9df90d9b835986349b99",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-4-3-slope",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "question-4-0-1",
+              "question-4-0-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "read13_1",
+            "action": 0,
+            "target": "#question-4-0-1",
+            "until": "read13_1e"
+          },
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "read13_2",
+            "action": 0,
+            "target": "#question-4-0-2",
+            "until": "read13_2e"
+          }
+        ]
+      },
+      "prompt": "$y=-3x+2$에서 $x$의 값이 2만큼 증가할 때, $y$의 값의 증가량",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ −6",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2",
+            "action": 0,
+            "ref": "r1b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "−6",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2",
+            "action": 1,
+            "ref": "r1b",
+            "from": 2,
+            "to": 3
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "(y의 값의 증가량)=−3×2",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "∴ −6",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2",
+            "action": 0,
+            "ref": "r1b"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-3-slope:1",
+      "externalId": "lecture:m2-4-3-slope:1:e3da85b9f39c2dd5130a4c5d",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$-6$"
+      },
+      "solution": {
+        "markdown": "기울기가 -3이고 $x$가 2만큼 커지므로 $y$의 증가량은 $-3\\times2$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 기울기가 -3이고 $x$가 2만큼 커지므로 $y$의 증가량은 $-3\\times2$이다.",
+        "$x=0$에서 $y=2$, $x=2$에서 $y=-4$로 차는 -6이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "question-4-1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read14_1",
+            "action": 0,
+            "target": "#question-4-1",
+            "until": "read14_1e"
+          }
+        ]
+      },
+      "prompt": "두 점 $(-2, 1)$, $(2, 7)$을 지나는 직선의 기울기",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\frac{3}{2}",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n4",
+            "action": 0,
+            "ref": "r3b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "\\frac{3}{2}",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n4-s1",
+            "action": 0,
+            "ref": "r3b",
+            "from": 2,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "\\frac{7−1}{2−(−2)}",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n2",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "=\\frac{6}{4}",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n3",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "∴ \\frac{3}{2}",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n4",
+            "action": 0,
+            "ref": "r3b"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-3-slope:2",
+      "externalId": "lecture:m2-4-3-slope:2:e3da85b9f39c2dd5130a4c5d",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$\\frac32$"
+      },
+      "solution": {
+        "markdown": "세로 변화량은 $7-1=6$, 가로 변화량은 $2-(-2)=4$이므로 기울기는 $6/4$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 세로 변화량은 $7-1=6$, 가로 변화량은 $2-(-2)=4$이므로 기울기는 $6/4$이다.",
+        "중점 $(0,4)$에서 양쪽 점으로 가는 변화를 각각 보면 세로 3, 가로 2씩이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "question-5-0-1",
+              "question-5-0-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 14,
+            "marker": "read15_1",
+            "action": 0,
+            "target": "#question-5-0-1",
+            "until": "read15_1e"
+          },
+          {
+            "screen": 5,
+            "segment": 14,
+            "marker": "read15_2",
+            "action": 0,
+            "target": "#question-5-0-2",
+            "until": "read15_2e"
+          }
+        ]
+      },
+      "prompt": "세 점 $(1, 2)$, $(3, 6)$, $(k, 10)$이 한 직선 위에 있을 때 $k$의 값",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ k=5",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o4",
+            "action": 0,
+            "ref": "r6"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "k=5",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o4-s1",
+            "action": 0,
+            "ref": "r6",
+            "from": 9,
+            "to": 11
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "\\frac{6−2}{3−1}=2",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o2",
+            "action": 0,
+            "ref": "r4"
+          }
+        },
+        {
+          "latex": "\\frac{10−6}{k−3}=2",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o3",
+            "action": 0,
+            "ref": "r5"
+          }
+        },
+        {
+          "latex": "k−3=2, ∴ k=5",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "o4",
+            "action": 0,
+            "ref": "r6"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-3-slope:3",
+      "externalId": "lecture:m2-4-3-slope:3:e3da85b9f39c2dd5130a4c5d",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$k=5$"
+      },
+      "solution": {
+        "markdown": "처음 두 점 사이의 기울기는 2다. 다음 두 점에서 $\\frac{10-6}{k-3}=2$이므로 $k=5$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 처음 두 점 사이의 기울기는 2다. 다음 두 점에서 $\\frac{10-6}{k-3}=2$이므로 $k=5$이다.",
+        "처음 두 점을 잇는 직선은 $y=2x$다. $y=10$이면 $x=5$다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "question-5-1-1",
+              "question-5-1-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "read16_1",
+            "action": 0,
+            "target": "#question-5-1-1",
+            "until": "read16_1e"
+          },
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "read16_2",
+            "action": 0,
+            "target": "#question-5-1-2",
+            "until": "read16_2e"
+          }
+        ]
+      },
+      "prompt": "$x$의 값이 4만큼 증가할 때 $y$의 값은 2만큼 감소하는 일차함수의 그래프의 기울기",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ −\\frac{1}{2}",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p4",
+            "action": 0,
+            "ref": "r9"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "−\\frac{1}{2}",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p4",
+            "action": 1,
+            "ref": "r9",
+            "from": 8,
+            "to": 11
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "(기울기)=\\frac{y의 증가량}{x의 증가량}",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p1",
+            "action": 0,
+            "ref": "r7"
+          }
+        },
+        {
+          "latex": "x : 4",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p2",
+            "action": 0,
+            "ref": "r8"
+          }
+        },
+        {
+          "latex": "y : −2",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p3",
+            "action": 0,
+            "ref": "r8b"
+          }
+        },
+        {
+          "latex": "\\frac{−2}{4}, ∴ −\\frac{1}{2}",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p4",
+            "action": 0,
+            "ref": "r9"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-3-slope:4",
+      "externalId": "lecture:m2-4-3-slope:4:e3da85b9f39c2dd5130a4c5d",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$-\\frac12$"
+      },
+      "solution": {
+        "markdown": "$y$ 증가량은 -2, $x$ 증가량은 4이다. 기울기는 $-2/4$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $y$ 증가량은 -2, $x$ 증가량은 4이다. 기울기는 $-2/4$이다.",
+        "$x$가 2 증가할 때 $y$가 1 감소하므로 한 단위당 $-\\frac12$씩 변한다."
+      ]
+    }
+  ]
+}

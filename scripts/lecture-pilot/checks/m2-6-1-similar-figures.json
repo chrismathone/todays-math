@@ -1,0 +1,540 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-6-1-similar-figures",
+    "unitCode": "J20601",
+    "grade": "중2",
+    "chapter": "6. 도형의 닮음",
+    "section": "닮은 도형"
+  },
+  "sourceRevision": "3386c3cedf3ea6bd9b33747374c20816dd3f64dc177f69db42c16f5fa7339762",
+  "editionRevision": "c086179617cd0e762f7317dc940516bf4693529d66369251c8d0ab3e4ba1c7a7",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-6-1-similar-figures",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q0-s1",
+            "action": 0,
+            "target": "#q1",
+            "until": "q0-s1e"
+          }
+        ]
+      },
+      "prompt": "$\\triangle ABC\\backsim\\triangle DEF$이고 $\\overline{AB}=6\\,\\text{cm}$, $\\overline{BC}=12\\,\\text{cm}$, $\\overline{DE}=10\\,\\text{cm}$, $\\angle B=50^\\circ$일 때, 닮음비와 $\\overline{EF}$의 길이, $\\angle E$의 크기를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 닮음비 3:5",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "3:5",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q1",
+            "action": 1,
+            "ref": "r1",
+            "from": 18,
+            "to": 20
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{EF}=20(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q2",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "20(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q2",
+            "action": 1,
+            "ref": "r2",
+            "from": 17,
+            "to": 22
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ ∠E=50°",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q3",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "50°",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q3-s1",
+            "action": 0,
+            "ref": "r3",
+            "from": 5,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. 6:10=3:5 ∴ 닮음비 3:5",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "12:\\overline{EF}=3:5 ∴ \\overline{EF}=20(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q2",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "∴ ∠E=50°",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q3",
+            "action": 0,
+            "ref": "r3"
+          }
+        }
+      ],
+      "id": "lecture:m2-6-1-similar-figures:1",
+      "externalId": "lecture:m2-6-1-similar-figures:1:c086179617cd0e762f7317dc",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$3:5$, $\\overline{EF}=20\\,\\text{cm}$, $\\angle E=50^\\circ$"
+      },
+      "solution": {
+        "markdown": "대응변 AB와 DE의 비는 $6:10=3:5$다. 대응하는 BC와 EF에서 $12:\\overline{EF}=3:5$이며 대응각 B와 E는 같다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 대응변 AB와 DE의 비는 $6:10=3:5$다. 대응하는 BC와 EF에서 $12:\\overline{EF}=3:5$이며 대응각 B와 E는 같다.",
+        "BC가 AB의 두 배이므로 EF도 DE의 두 배인 20이다. $12:20=3:5$이고 대응각 E에 B의 50도를 놓는다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q4",
+            "action": 0,
+            "target": "#q2",
+            "until": "q4e"
+          }
+        ]
+      },
+      "prompt": "닮은 두 원기둥 A, B의 밑면의 반지름의 길이가 각각 $4\\,\\text{cm}$, $6\\,\\text{cm}$이고 A의 높이가 $10\\,\\text{cm}$일 때, B의 높이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ h=15(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q5",
+            "action": 0,
+            "ref": "r5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "15(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q5",
+            "action": 1,
+            "ref": "r5",
+            "from": 13,
+            "to": 18
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. 닮음비 4:6=2:3",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q4-s1",
+            "action": 0,
+            "ref": "r4"
+          }
+        },
+        {
+          "latex": "10:h=2:3 ∴ h=15(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q5",
+            "action": 0,
+            "ref": "r5"
+          }
+        }
+      ],
+      "id": "lecture:m2-6-1-similar-figures:2",
+      "externalId": "lecture:m2-6-1-similar-figures:2:c086179617cd0e762f7317dc",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "15센티미터"
+      },
+      "solution": {
+        "markdown": "원기둥 A와 B의 닮음비는 $4:6=2:3$이다. 높이도 같게 늘어나 $10\\times\\frac32=15$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 원기둥 A와 B의 닮음비는 $4:6=2:3$이다. 높이도 같게 늘어나 $10\\times\\frac32=15$다.",
+        "A의 반지름 대비 높이는 $10/4=\\frac52$이다. B에서도 $6\\times\\frac52=15$로 같은 비다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "question-5-0"
+            ]
+          },
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "question-5-1"
+            ]
+          },
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "question-5-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 11,
+            "marker": "read12_1",
+            "action": 0,
+            "target": "#question-5-0",
+            "until": "read12_1e"
+          },
+          {
+            "screen": 5,
+            "segment": 11,
+            "marker": "read12_2",
+            "action": 0,
+            "target": "#question-5-1",
+            "until": "read12_2e"
+          },
+          {
+            "screen": 5,
+            "segment": 11,
+            "marker": "read12_3",
+            "action": 0,
+            "target": "#question-5-2",
+            "until": "read12_3e"
+          }
+        ]
+      },
+      "prompt": "다음 중 항상 닮은 도형인 것을 모두 고르시오.",
+      "choices": [
+        {
+          "label": "①",
+          "markdown": "두 직사각형"
+        },
+        {
+          "label": "②",
+          "markdown": "두 정삼각형"
+        },
+        {
+          "label": "③",
+          "markdown": "두 원"
+        },
+        {
+          "label": "④",
+          "markdown": "두 이등변삼각형"
+        },
+        {
+          "label": "⑤",
+          "markdown": "두 정육면체"
+        }
+      ],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ ②, ③, ⑤",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "q7",
+            "action": 0,
+            "ref": "r6"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "②, ③, ⑤",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "q7-s1",
+            "action": 0,
+            "ref": "r6",
+            "from": 5,
+            "to": 11
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. ∴ ②, ③, ⑤",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "q7",
+            "action": 0,
+            "ref": "r6"
+          }
+        }
+      ],
+      "id": "lecture:m2-6-1-similar-figures:3",
+      "externalId": "lecture:m2-6-1-similar-figures:3:c086179617cd0e762f7317dc",
+      "questionType": "객관식",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "②, ③, ⑤"
+      },
+      "solution": {
+        "markdown": "정삼각형·원·정육면체는 한 길이를 정하면 모양이 같다. 직사각형의 가로세로비와 이등변삼각형의 꼭짓각은 바뀔 수 있다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 정삼각형·원·정육면체는 한 길이를 정하면 모양이 같다. 직사각형의 가로세로비와 이등변삼각형의 꼭짓각은 바뀔 수 있다.",
+        "②는 세 변 비, ③은 반지름 비, ⑤는 모서리 비의 한 확대율로 포개진다. ①의 1:2와 1:3 직사각형 및 ④의 서로 다른 꼭짓각은 반례다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 3,
+            "anchors": [
+              "q4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 12,
+            "marker": "s0",
+            "action": 0,
+            "target": "#q4",
+            "until": "s0e"
+          }
+        ]
+      },
+      "prompt": "$\\triangle ABC\\backsim\\triangle FDE$일 때, $\\overline{AC}$의 대응변과 $\\angle E$의 대응각을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{AC}의 대응변 \\overline{FE}",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "s1",
+            "action": 0,
+            "ref": "r8"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "\\overline{FE}",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "s1",
+            "action": 1,
+            "ref": "r8",
+            "from": 11,
+            "to": 13
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ ∠E의 대응각 ∠C",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "s2",
+            "action": 0,
+            "ref": "r9"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∠C",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "s2-s1",
+            "action": 0,
+            "ref": "r9",
+            "from": 10,
+            "to": 11
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "4. A와 F, B와 D, C와 E",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "s0-s1",
+            "action": 0,
+            "ref": "r7"
+          }
+        },
+        {
+          "latex": "∴ \\overline{AC}의 대응변 \\overline{FE}",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "s1",
+            "action": 0,
+            "ref": "r8"
+          }
+        },
+        {
+          "latex": "∴ ∠E의 대응각 ∠C",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "s2",
+            "action": 0,
+            "ref": "r9"
+          }
+        }
+      ],
+      "id": "lecture:m2-6-1-similar-figures:4",
+      "externalId": "lecture:m2-6-1-similar-figures:4:c086179617cd0e762f7317dc",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$\\overline{FE}$, $\\angle C$"
+      },
+      "solution": {
+        "markdown": "닮음의 기호 순서에서 A와 F, B와 D, C와 E가 대응한다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 닮음의 기호 순서에서 A와 F, B와 D, C와 E가 대응한다.",
+        "닮음식을 $\\triangle CAB\\sim\\triangle EFD$로 순서를 바꾸어 읽으면 첫 각 C와 E, 첫 두 점 사이 CA와 EF가 대응한다."
+      ]
+    }
+  ]
+}

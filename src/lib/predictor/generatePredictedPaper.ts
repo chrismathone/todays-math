@@ -45,8 +45,7 @@ import {
 } from "@/contracts/predictor.contract";
 import type { PaperCandidate } from "@/contracts/scoreNormalizer.contract";
 import { db } from "@/lib/db";
-import { MISSING_ANSWER } from "@/lib/missingAnswer";
-import { problemVisibleWhere } from "@/lib/problemPool";
+import { problemEligibleWhere } from "@/lib/problemEligibility";
 
 import { observeBlueprint } from "./blueprint";
 import { composePredictedPaper } from "./composePredictedPaper";
@@ -318,15 +317,7 @@ export async function generatePredictedPaper(
       ? []
       : await db.problem.findMany({
           where: {
-            AND: [
-              problemVisibleWhere(),
-              {
-                unitId: { in: input.unitIds },
-                reviewStatus: "approved",
-                directUseAllowed: true,
-                answer: { not: MISSING_ANSWER },
-              },
-            ],
+            AND: [problemEligibleWhere(), { unitId: { in: input.unitIds } }],
           },
         });
 

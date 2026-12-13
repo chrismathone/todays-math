@@ -1,0 +1,553 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-8-2-stem-leaf",
+    "unitCode": "J10802",
+    "grade": "중1",
+    "chapter": "8. 통계",
+    "section": "줄기와 잎 그림"
+  },
+  "sourceRevision": "58be17f20d523435552312f8e461484d00703cf8fb573b11052a4d9bb05447e0",
+  "editionRevision": "0edc93904f52cb1d74968647093e998d3f1ff315c7cdb34c1ace412637c1ebdd",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-8-2-stem-leaf",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [
+    {
+      "id": "table-1",
+      "kind": "table",
+      "rows": [
+        [
+          {
+            "markdown": "줄기"
+          },
+          {
+            "markdown": "잎"
+          }
+        ],
+        [
+          {
+            "markdown": "6"
+          },
+          {
+            "markdown": "3 5 8"
+          }
+        ],
+        [
+          {
+            "markdown": "7"
+          },
+          {
+            "markdown": "0 2 5 5 8 9"
+          }
+        ],
+        [
+          {
+            "markdown": "8"
+          },
+          {
+            "markdown": "1 3 3 3 6 9"
+          }
+        ],
+        [
+          {
+            "markdown": "9"
+          },
+          {
+            "markdown": "0 2 4 5 7"
+          }
+        ]
+      ],
+      "problemNumbers": [
+        1,
+        2,
+        3
+      ],
+      "source": {
+        "screen": 4,
+        "block": 1
+      },
+      "caption": {
+        "markdown": "어느 반 학생들의 수학 점수 (6|3은 63점)",
+        "problemNumbers": [
+          1,
+          2,
+          3
+        ],
+        "source": {
+          "screen": 4,
+          "block": 0,
+          "anchors": []
+        }
+      }
+    }
+  ],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [
+        "table-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "m0",
+            "action": 0,
+            "target": "#q1",
+            "until": "m0e"
+          }
+        ]
+      },
+      "prompt": "이 반의 학생은 모두 몇 명인가?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 20명",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "m2",
+            "action": 0,
+            "ref": "m2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 20명",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "m2",
+            "action": 1,
+            "ref": "m2",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. 3+6+6+5=20",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "m1",
+            "action": 0,
+            "ref": "m1"
+          }
+        },
+        {
+          "latex": ", ∴ 20명",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "m2",
+            "action": 0,
+            "ref": "m2"
+          }
+        }
+      ],
+      "id": "lecture:m1-8-2-stem-leaf:1",
+      "externalId": "lecture:m1-8-2-stem-leaf:1:0edc93904f52cb1d74968647",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "20명"
+      },
+      "solution": {
+        "markdown": "줄기 6, 7, 8, 9의 잎 수를 더하면 $3+6+6+5=20$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 줄기 6, 7, 8, 9의 잎 수를 더하면 $3+6+6+5=20$이다.",
+        "80점 미만의 9명, 80점대의 6명, 90점대의 5명을 합하면 20명이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [
+        "table-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 3,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "n0",
+            "action": 0,
+            "target": "#q2",
+            "until": "n0e"
+          }
+        ]
+      },
+      "prompt": "점수가 80점 이상인 학생은 전체의 몇 %인가?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 55%",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "answer_n2",
+            "action": 0,
+            "ref": "n2_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 55%",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "answer_n2",
+            "action": 1,
+            "ref": "n2_answer",
+            "from": 0,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. 6+5=11(명)",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "n1",
+            "action": 0,
+            "ref": "n1"
+          }
+        },
+        {
+          "latex": "\\frac{11}{20}×100=55(%)",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "n2",
+            "action": 0,
+            "ref": "n2"
+          }
+        },
+        {
+          "latex": "∴ 55%",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "answer_n2",
+            "action": 0,
+            "ref": "n2_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-8-2-stem-leaf:2",
+      "externalId": "lecture:m1-8-2-stem-leaf:2:0edc93904f52cb1d74968647",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$55\\%$"
+      },
+      "solution": {
+        "markdown": "80점 이상은 줄기 8과 9의 잎 11개다. $\\frac{11}{20}\\times100=55$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 80점 이상은 줄기 8과 9의 잎 11개다. $\\frac{11}{20}\\times100=55$이다.",
+        "80점 미만 9명은 20명 중 45%다. 나머지는 55%이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [
+        "table-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 4,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 15,
+            "marker": "o0",
+            "action": 0,
+            "target": "#q3",
+            "until": "o0e"
+          }
+        ]
+      },
+      "prompt": "점수의 중앙값을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 82점",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "answer_o2",
+            "action": 0,
+            "ref": "o2_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 82점",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "answer_o2",
+            "action": 1,
+            "ref": "o2_answer",
+            "from": 0,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. 10번째 81, 11번째 83",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "o1",
+            "action": 0,
+            "ref": "o1"
+          }
+        },
+        {
+          "latex": "\\frac{81+83}{2}",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "o2",
+            "action": 0,
+            "ref": "o2"
+          }
+        },
+        {
+          "latex": "∴ 82점",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "answer_o2",
+            "action": 0,
+            "ref": "o2_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-8-2-stem-leaf:3",
+      "externalId": "lecture:m1-8-2-stem-leaf:3:0edc93904f52cb1d74968647",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "82점"
+      },
+      "solution": {
+        "markdown": "20개이므로 작은 값부터 열 번째와 열한 번째를 평균 낸다. 줄기 6, 7에 9개가 있어서 두 값은 81과 83이고 중앙값은 82다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 20개이므로 작은 값부터 열 번째와 열한 번째를 평균 낸다. 줄기 6, 7에 9개가 있어서 두 값은 81과 83이고 중앙값은 82다.",
+        "큰 값부터 세면 해당하는 두 위치가 83과 81이다. 두 값을 같은 거리로 가르는 수는 82다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q4"
+            ]
+          },
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q4a",
+              "q4b"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 16,
+            "marker": "read_q4",
+            "action": 0,
+            "target": "#q4",
+            "until": "read_q4_end"
+          },
+          {
+            "screen": 5,
+            "segment": 16,
+            "marker": "read_q4a",
+            "action": 0,
+            "target": "#q4a",
+            "until": "read_q4a_end"
+          },
+          {
+            "screen": 5,
+            "segment": 16,
+            "marker": "read_q4b",
+            "action": 0,
+            "target": "#q4b",
+            "until": "read_q4b_end"
+          }
+        ]
+      },
+      "prompt": "다음 변량을 줄기와 잎으로 나누시오. (1) 247 (2) 130",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 줄기 24, 잎 7",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "q1-s1",
+            "action": 0,
+            "ref": "q1"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 줄기 24, 잎 7",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "q1-s1",
+            "action": 1,
+            "ref": "q1",
+            "from": 4,
+            "to": 15
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 줄기 13, 잎 0",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "q2-s1",
+            "action": 0,
+            "ref": "q2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 줄기 13, 잎 0",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "q2-s1",
+            "action": 1,
+            "ref": "q2",
+            "from": 4,
+            "to": 15
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "(1) ∴ 줄기 24, 잎 7",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "q1-s1",
+            "action": 0,
+            "ref": "q1"
+          }
+        },
+        {
+          "latex": "(2) ∴ 줄기 13, 잎 0",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "q2-s1",
+            "action": 0,
+            "ref": "q2"
+          }
+        }
+      ],
+      "id": "lecture:m1-8-2-stem-leaf:4",
+      "externalId": "lecture:m1-8-2-stem-leaf:4:0edc93904f52cb1d74968647",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "(1) 줄기 24, 잎 7 (2) 줄기 13, 잎 0"
+      },
+      "solution": {
+        "markdown": "일의 자리 숫자를 잎, 그 앞자리의 수를 줄기로 쓴다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 일의 자리 숫자를 잎, 그 앞자리의 수를 줄기로 쓴다.",
+        "$24\\times10+7=247$, $13\\times10+0=130$으로 합치면 처음 수가 복원된다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "b9084898d2ba3adff5d536573635a642695366a2608fbac4e4e93667219fd728"
+  }
+}

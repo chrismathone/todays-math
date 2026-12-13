@@ -1,0 +1,2118 @@
+{
+ "id": "m3-5-2-trig-values",
+ "title": "삼각비의 값",
+ "grade": "중3",
+ "chapter": "5. 삼각비",
+ "section": "삼각비의 값",
+ "order": 2,
+ "unitLabel": "중3 · Ⅴ. 삼각비",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "30°, 60°의 삼각비",
+   "unit": "중3 · Ⅴ. 삼각비",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"eq-half\">한 변의 길이가 2인 정삼각형을 반으로 나눈다.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"v30\">$\\sin 30^\\circ=\\frac{1}{2},\\ \\cos 30^\\circ=\\frac{\\sqrt{3}}{2},\\ \\tan 30^\\circ=\\frac{\\sqrt{3}}{3}$</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"v60\">$\\sin 60^\\circ=\\frac{\\sqrt{3}}{2},\\ \\cos 60^\\circ=\\frac{1}{2},\\ \\tan 60^\\circ=\\sqrt{3}$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"swap\">$30^\\circ$와 $60^\\circ$는 높이와 밑변이 서로 바뀐다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "45°의 삼각비",
+   "unit": "중3 · Ⅴ. 삼각비",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"iso\">직각이등변삼각형의 세 변의 길이의 비는 $1:1:\\sqrt{2}$이다.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"v45\">$\\sin 45^\\circ=\\frac{\\sqrt{2}}{2},\\ \\cos 45^\\circ=\\frac{\\sqrt{2}}{2},\\ \\tan 45^\\circ=1$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"same45\">$\\sin 45^\\circ$와 $\\cos 45^\\circ$의 값은 같다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "표로 정리하기",
+   "unit": "중3 · Ⅴ. 삼각비",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"pat-sin\">$\\sin$ : $\\frac{1}{2},\\ \\frac{\\sqrt{2}}{2},\\ \\frac{\\sqrt{3}}{2}$ → 커진다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"pat-cos\">$\\cos$ : $\\frac{\\sqrt{3}}{2},\\ \\frac{\\sqrt{2}}{2},\\ \\frac{1}{2}$ → 작아진다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"pat-tan\">$\\tan$ : $\\frac{\\sqrt{3}}{3},\\ 1,\\ \\sqrt{3}$ → 커진다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"inv\">삼각비의 값을 알면 거꾸로 각의 크기를 구할 수 있다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "예각의 삼각비",
+   "unit": "중3 · Ⅴ. 삼각비",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "반지름의 길이가 1인 사분원에서 $\\angle AOB=x$일 때"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"u-sin\">$\\sin x=\\frac{\\overline{AB}}{\\overline{OA}}=\\overline{AB}$</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"u-cos\">$\\cos x=\\frac{\\overline{OB}}{\\overline{OA}}=\\overline{OB}$</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"u-tan\">$\\tan x=\\frac{\\overline{CD}}{\\overline{OD}}=\\overline{CD}$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"u-seg\">분모가 1인 선분을 잡으면 삼각비가 선분의 길이로 나타난다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "5",
+   "heading": "0°, 90°의 삼각비",
+   "unit": "중3 · Ⅴ. 삼각비",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"z0\">$\\sin 0^\\circ=0,\\ \\cos 0^\\circ=1,\\ \\tan 0^\\circ=0$</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"z90\">$\\sin 90^\\circ=1,\\ \\cos 90^\\circ=0$</span><br><span id=\"t90\">$\\tan 90^\\circ$의 값은 정할 수 없다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"inc1\">$x$가 $0^\\circ$에서 $90^\\circ$까지 커지면</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"inc2\">$\\sin x$는 0에서 1까지 커지고, $\\cos x$는 1에서 0까지 작아진다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"inc3\">$x$가 $90^\\circ$에 가까워질수록 $\\tan x$는 한없이 커진다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 5,
+   "badge": "6",
+   "heading": "삼각비의 표",
+   "unit": "중3 · Ⅴ. 삼각비",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"tbl\">$0^\\circ$에서 $90^\\circ$까지 $1^\\circ$ 간격으로 삼각비의 값을 반올림하여 소수점 아래 넷째 자리까지 나타낸 표</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"tbl-read\">각도의 가로줄과 삼각비의 세로줄이 만나는 칸을 읽는다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"tbl-eq\">표의 값은 어림한 값이지만 등호를 써서 나타낸다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 6,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중3 · Ⅴ. 삼각비",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. $\\sin 60^\\circ\\times\\tan 30^\\circ+\\cos 45^\\circ\\times\\sin 45^\\circ$의 값을 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. 다음을 보고 $\\tan x=1.2799$인 $x$의 크기를 구하시오.</span><br><span id=\"q2-values\">$\\tan 50^\\circ=1.1918$, $\\tan 51^\\circ=1.2349$, $\\tan 52^\\circ=1.2799$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q3\">3. $\\cos 0^\\circ$, $\\cos 20^\\circ$, $\\cos 70^\\circ$의 대소를 비교하시오.</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "이번에는 [[a0]]30도와 60도의 삼각비부터 구하고, 다른 각의 삼각비도 살펴볼게요. [[a1]]먼저 한 변의 길이가 2인 정삼각형 에이비씨를 그려요. [[a2]]꼭짓점 에이에서 변 비씨에 수선을 긋고 만나는 점을 에이치라고 하면, 정삼각형이 똑같은 직각삼각형 두 개로 나뉘어요.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        560
+       ],
+       [
+        1390,
+        560
+       ],
+       [
+        1225,
+        274.21161675113524
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "write",
+      "id": "nA0",
+      "text": "A",
+      "x": 1225,
+      "y": 256.0516167511352,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "nB0",
+      "text": "B",
+      "x": 1030,
+      "y": 601.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "nC0",
+      "text": "C",
+      "x": 1420,
+      "y": 601.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "underline",
+      "target": "#eq-half",
+      "style": "line"
+     }
+    ],
+    "a2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1225,
+        274.21161675113524
+       ],
+       [
+        1225,
+        560
+       ]
+      ],
+      "dash": true
+     },
+     {
+      "type": "pt",
+      "x": 1225,
+      "y": 560
+     },
+     {
+      "type": "write",
+      "id": "nH0",
+      "text": "H",
+      "x": 1225,
+      "y": 615.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "rightangle",
+      "x": 1225,
+      "y": 560,
+      "a1": 90,
+      "a2": 180,
+      "s": 20
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]직각삼각형 에이비에이치에서 각 비는 정삼각형의 한 각이니까 60도, [[b2]]각 비에이에이치는 60도의 절반인 30도예요. [[b3]]비에이치는 비씨의 절반이라 1이고, 빗변 에이비는 2, [[b4]]에이에이치는 피타고라스 정리로 루트 3입니다.",
+   "actions": {
+    "b1": [
+     {
+      "type": "arc",
+      "cx": 1060,
+      "cy": 560,
+      "r": 40,
+      "a0": 0.0,
+      "a1": 60.0,
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "g60",
+      "text": "60°",
+      "x": 1127.5,
+      "y": 533.96,
+      "size": 36,
+      "gn": 3,
+      "align": "center",
+      "color": "pink"
+     }
+    ],
+    "b2": [
+     {
+      "type": "arc",
+      "cx": 1225,
+      "cy": 274.21161675113524,
+      "r": 52,
+      "a0": 240.0,
+      "a1": 270.0,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "g30",
+      "text": "30°",
+      "x": 1178.6,
+      "y": 428.41999999999996,
+      "size": 32,
+      "gn": 3,
+      "align": "center",
+      "color": "yellow"
+     }
+    ],
+    "b3": [
+     {
+      "type": "write",
+      "id": "l1",
+      "text": "1",
+      "x": 1142.5,
+      "y": 612.4,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "l2",
+      "text": "2",
+      "x": 1108.5,
+      "y": 421.5058083755676,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "b4": [
+     {
+      "type": "write",
+      "id": "l3",
+      "text": "\\r{3}",
+      "x": 1269,
+      "y": 461.5058083755676,
+      "size": 40,
+      "gn": 3,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "ah",
+      "text": "\\o{AH}=\\r{2^2-1^2}=\\r{3}",
+      "x": 1440,
+      "y": 400,
+      "size": 52,
+      "gn": 15
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]30도인 각 비에이에이치를 기준으로 보면 높이는 1, 밑변은 루트 3, 빗변은 2예요. [[c2]]그래서 사인 30도는 2분의 1, [[c3]]코사인 30도는 2분의 루트 3, [[c4]]탄젠트 30도는 루트 3분의 1인데, 분모를 유리화하면 3분의 루트 3입니다.",
+   "actions": {
+    "c1": [
+     {
+      "type": "underline",
+      "target": "#v30",
+      "style": "line"
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "s30",
+      "text": "sin 30°=\\f{1}{2}",
+      "x": 1040,
+      "y": 690,
+      "size": 54,
+      "gn": 11
+     }
+    ],
+    "c3": [
+     {
+      "type": "write",
+      "id": "c30",
+      "text": "cos 30°=\\f{\\r{3}}{2}",
+      "x": 1040,
+      "y": 815,
+      "size": 54,
+      "gn": 13
+     }
+    ],
+    "c4": [
+     {
+      "type": "write",
+      "id": "t30",
+      "text": "tan 30°=\\f{1}{\\r{3}}=\\f{\\r{3}}{3}",
+      "x": 1040,
+      "y": 945,
+      "size": 54,
+      "gn": 19
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d1]]60도인 각 비에서는 높이가 루트 3, 밑변이 1로 바뀌어요. [[d2]]사인 60도는 2분의 루트 3, [[d3]]코사인 60도는 2분의 1, [[d4]]탄젠트 60도는 루트 3이에요.",
+   "actions": {
+    "d1": [
+     {
+      "type": "underline",
+      "target": "#swap",
+      "style": "line"
+     },
+     {
+      "type": "underline",
+      "target": "#v60",
+      "style": "line"
+     }
+    ],
+    "d2": [
+     {
+      "type": "write",
+      "id": "s60",
+      "text": "sin 60°=\\f{\\r{3}}{2}",
+      "x": 1480,
+      "y": 690,
+      "size": 54,
+      "gn": 13
+     }
+    ],
+    "d3": [
+     {
+      "type": "write",
+      "id": "c60",
+      "text": "cos 60°=\\f{1}{2}",
+      "x": 1480,
+      "y": 815,
+      "size": 54,
+      "gn": 11
+     }
+    ],
+    "d4": [
+     {
+      "type": "write",
+      "id": "t60",
+      "text": "tan 60°=\\r{3}",
+      "x": 1480,
+      "y": 945,
+      "size": 54,
+      "gn": 11
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[e0]]다음은 45도예요. [[e1]]한 변의 길이가 1인 정사각형을 대각선으로 자르면 [[e2]]직각이등변삼각형 에이비씨가 생겨요. 두 예각이 모두 45도죠. [[e3]]빗변 에이비는 피타고라스 정리로 루트 2입니다. 그래서 세 변의 길이의 비는 1 대 1 대 루트 2예요.",
+   "actions": {
+    "e0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "e1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        560
+       ],
+       [
+        1060,
+        310
+       ],
+       [
+        1310,
+        310
+       ]
+      ],
+      "dash": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        560
+       ],
+       [
+        1310,
+        560
+       ],
+       [
+        1310,
+        310
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     }
+    ],
+    "e2": [
+     {
+      "type": "rightangle",
+      "x": 1310,
+      "y": 560,
+      "a1": 180.0,
+      "a2": 90.0,
+      "s": 20
+     },
+     {
+      "type": "write",
+      "id": "nA1",
+      "text": "A",
+      "x": 1029.5894755060028,
+      "y": 591.0452622469986,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "nC1",
+      "text": "C",
+      "x": 1334.0416305603426,
+      "y": 599.8816305603426,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "nB1",
+      "text": "B",
+      "x": 1325.2052622469985,
+      "y": 295.4294755060028,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "arc",
+      "cx": 1060,
+      "cy": 560,
+      "r": 50,
+      "a0": 0.0,
+      "a1": 45.0,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "g45",
+      "text": "45°",
+      "x": 1149.0,
+      "y": 536.96,
+      "size": 36,
+      "gn": 3,
+      "align": "center",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "m1a",
+      "text": "1",
+      "x": 1185.0,
+      "y": 605.1999999999999,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "m1b",
+      "text": "1",
+      "x": 1334.0,
+      "y": 449.4,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "e3": [
+     {
+      "type": "write",
+      "id": "ab1",
+      "text": "\\o{AB}=\\r{1^2+1^2}=\\r{2}",
+      "x": 1040,
+      "y": 700,
+      "size": 52,
+      "gn": 15
+     },
+     {
+      "type": "write",
+      "id": "m1c",
+      "text": "\\r{2}",
+      "x": 1141.7005050633884,
+      "y": 406.1005050633883,
+      "size": 40,
+      "gn": 3,
+      "align": "center",
+      "color": "yellow"
+     },
+     {
+      "type": "underline",
+      "target": "#iso",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[f1]]각 에이를 기준으로 높이 1, 밑변 1, 빗변 루트 2니까 [[f2]]사인 45도는 루트 2분의 1, 유리화하면 2분의 루트 2, [[f3]]코사인 45도도 2분의 루트 2, [[f4]]탄젠트 45도는 1분의 1, 곧 1입니다.",
+   "actions": {
+    "f1": [
+     {
+      "type": "underline",
+      "target": "#v45",
+      "style": "line"
+     }
+    ],
+    "f2": [
+     {
+      "type": "write",
+      "id": "s45",
+      "text": "sin 45°=\\f{1}{\\r{2}}=\\f{\\r{2}}{2}",
+      "x": 1400,
+      "y": 330,
+      "size": 54,
+      "gn": 19
+     }
+    ],
+    "f3": [
+     {
+      "type": "write",
+      "id": "c45",
+      "text": "cos 45°=\\f{\\r{2}}{2}",
+      "x": 1400,
+      "y": 480,
+      "size": 54,
+      "gn": 13
+     }
+    ],
+    "f4": [
+     {
+      "type": "write",
+      "id": "t45",
+      "text": "tan 45°=1",
+      "x": 1400,
+      "y": 620,
+      "size": 54,
+      "gn": 9
+     },
+     {
+      "type": "underline",
+      "target": "#same45",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[g0]]구한 값을 표로 정리해요. [[g1]]가로에는 30도, 45도, 60도, 세로에는 사인, 코사인, 탄젠트를 써요. 한 줄씩 채워요. [[g2]]사인은 2분의 1, 2분의 루트 2, 2분의 루트 3으로, 분자가 루트 1, 루트 2, 루트 3으로 커져요.",
+   "actions": {
+    "g0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "g1": [
+     {
+      "type": "table",
+      "id": "T",
+      "x": 1040,
+      "y": 225,
+      "head": 170,
+      "col": 200,
+      "row": 100,
+      "cols": 3,
+      "rows": 4
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 0,
+      "text": "A",
+      "size": 46
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 1,
+      "text": "30°",
+      "size": 46
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 2,
+      "text": "45°",
+      "size": 46
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 3,
+      "text": "60°",
+      "size": 46
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 0,
+      "text": "sin A",
+      "size": 46
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 2,
+      "c": 0,
+      "text": "cos A",
+      "size": 46
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 3,
+      "c": 0,
+      "text": "tan A",
+      "size": 46
+     }
+    ],
+    "g2": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 1,
+      "text": "\\f{1}{2}",
+      "size": 50
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 2,
+      "text": "\\f{\\r{2}}{2}",
+      "size": 50
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 3,
+      "text": "\\f{\\r{3}}{2}",
+      "size": 50
+     },
+     {
+      "type": "underline",
+      "target": "#pat-sin",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[h1]]코사인은 거꾸로 2분의 루트 3, 2분의 루트 2, 2분의 1로 작아져요. [[h2]]탄젠트는 3분의 루트 3, 1, 루트 3으로 커집니다.",
+   "actions": {
+    "h1": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 2,
+      "c": 1,
+      "text": "\\f{\\r{3}}{2}",
+      "size": 50
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 2,
+      "c": 2,
+      "text": "\\f{\\r{2}}{2}",
+      "size": 50
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 2,
+      "c": 3,
+      "text": "\\f{1}{2}",
+      "size": 50
+     },
+     {
+      "type": "underline",
+      "target": "#pat-cos",
+      "style": "line"
+     }
+    ],
+    "h2": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 3,
+      "c": 1,
+      "text": "\\f{\\r{3}}{3}",
+      "size": 50
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 3,
+      "c": 2,
+      "text": "1",
+      "size": 50
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 3,
+      "c": 3,
+      "text": "\\r{3}",
+      "size": 50
+     },
+     {
+      "type": "underline",
+      "target": "#pat-tan",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[i1]]표를 이용해 계산해 볼까요? 탄젠트 60도 곱하기 코사인 30도는 루트 3 곱하기 2분의 루트 3이니까 [[i1ans]]2분의 3이에요. [[i2]]거꾸로 사인 엑스가 2분의 루트 3이면, 표에서 그 칸을 찾아 [[i2b]]엑스는 60도예요.",
+   "actions": {
+    "i1": [
+     {
+      "type": "write",
+      "id": "ex1",
+      "text": "tan 60°×cos 30°=\\r{3}×\\f{\\r{3}}{2}=\\f{3}{2}",
+      "x": 1040,
+      "y": 715,
+      "size": 48,
+      "gn": 29
+     }
+    ],
+    "i1ans": [
+     {
+      "type": "write",
+      "id": "ex1-answer",
+      "text": "∴ \\f{3}{2}",
+      "x": 1040,
+      "y": 800,
+      "size": 46,
+      "gn": 5
+     }
+    ],
+    "i2": [
+     {
+      "type": "write",
+      "id": "ex2",
+      "text": "sin x=\\f{\\r{3}}{2}",
+      "x": 1040,
+      "y": 890,
+      "size": 52,
+      "gn": 11
+     },
+     {
+      "type": "underline",
+      "target": "#inv",
+      "style": "line"
+     }
+    ],
+    "i2b": [
+     {
+      "type": "write",
+      "id": "ex2a",
+      "text": "∴ x=60°",
+      "x": 0,
+      "y": 890,
+      "size": 52,
+      "after": "ex2",
+      "gn": 7,
+      "gap": 36
+     }
+    ]
+   }
+  },
+  {
+   "say": "이제 일반적인 [[j0]]예각의 삼각비를 생각해 봅시다. [[j1]]반지름의 길이가 1인 사분원을 그리고, [[j2]]원 위의 점 에이에서 수선을 내려 만나는 점을 비, 각 에이오비의 크기를 엑스라고 할게요.",
+   "actions": {
+    "j0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "j1": [
+     {
+      "type": "arc",
+      "cx": 1050,
+      "cy": 660,
+      "r": 340,
+      "a0": 0,
+      "a1": 90
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1050,
+        300
+       ],
+       [
+        1050,
+        660
+       ],
+       [
+        1420,
+        660
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nO3",
+      "text": "O",
+      "x": 1022,
+      "y": 705.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "nD3",
+      "text": "D",
+      "x": 1394,
+      "y": 715.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "j2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1050,
+        660
+       ],
+       [
+        1310.5,
+        441.5
+       ]
+      ]
+     },
+     {
+      "type": "pt",
+      "x": 1310.5,
+      "y": 441.5
+     },
+     {
+      "type": "write",
+      "id": "nA3",
+      "text": "A",
+      "x": 1274.5,
+      "y": 423.34,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1310.5,
+        441.5
+       ],
+       [
+        1310.5,
+        660
+       ]
+      ]
+     },
+     {
+      "type": "rightangle",
+      "x": 1310.5,
+      "y": 660,
+      "a1": 90,
+      "a2": 180,
+      "s": 18
+     },
+     {
+      "type": "write",
+      "id": "nB3",
+      "text": "B",
+      "x": 1310.5,
+      "y": 715.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "arc",
+      "cx": 1050,
+      "cy": 660,
+      "r": 54,
+      "a0": 0,
+      "a1": 40,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "gx",
+      "text": "x",
+      "x": 1128.9,
+      "y": 645.6999999999999,
+      "size": 40,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "one",
+      "text": "1",
+      "x": 1158.2,
+      "y": 539.1,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[k1]]직각삼각형 에이오비에서 사인 엑스는 에이비 나누기 오에이인데, 오에이가 반지름 1이니까 [[k2]]사인 엑스는 선분 에이비의 길이 그대로예요. [[k3]]코사인 엑스는 오비 나누기 오에이, 곧 선분 오비의 길이입니다.",
+   "actions": {
+    "k1": [
+     {
+      "type": "write",
+      "id": "us",
+      "text": "sin x=\\f{\\o{AB}}{\\o{OA}}",
+      "x": 1480,
+      "y": 330,
+      "size": 52,
+      "gn": 13
+     },
+     {
+      "type": "underline",
+      "target": "#u-sin",
+      "style": "line"
+     }
+    ],
+    "k2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1310.5,
+        441.5
+       ],
+       [
+        1310.5,
+        660
+       ]
+      ],
+      "color": "pink",
+      "lw": 1.5
+     },
+     {
+      "type": "write",
+      "id": "us2",
+      "text": "=\\o{AB}",
+      "x": 0,
+      "y": 330,
+      "size": 52,
+      "after": "us",
+      "gn": 4,
+      "color": "pink"
+     }
+    ],
+    "k3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1050,
+        660
+       ],
+       [
+        1310.5,
+        660
+       ]
+      ],
+      "color": "blue",
+      "lw": 1.5
+     },
+     {
+      "type": "write",
+      "id": "uc",
+      "text": "cos x=\\f{\\o{OB}}{\\o{OA}}",
+      "x": 1480,
+      "y": 480,
+      "size": 52,
+      "gn": 13
+     },
+     {
+      "type": "write",
+      "id": "uc2",
+      "text": "=\\o{OB}",
+      "x": 0,
+      "y": 480,
+      "size": 52,
+      "after": "uc",
+      "gn": 4,
+      "color": "blue"
+     },
+     {
+      "type": "underline",
+      "target": "#u-cos",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "탄젠트 엑스에는 밑변이 1인 삼각형을 써요. [[l2]]점 디에서 오디에 수직인 접선을 그어, 오에이의 연장선과 만나는 점을 씨라고 해요. [[l3]]탄젠트 엑스는 씨디 나누기 오디이고, 오디가 1이니 씨디의 길이예요. [[l4]]이렇게 분모가 1이면 삼각비가 선분의 길이로 나타나요.",
+   "actions": {
+    "l2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1310.5,
+        441.5
+       ],
+       [
+        1390,
+        374.70612539972484
+       ]
+      ],
+      "dash": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1390,
+        670
+       ],
+       [
+        1390,
+        334.70612539972484
+       ]
+      ]
+     },
+     {
+      "type": "pt",
+      "x": 1390,
+      "y": 374.70612539972484
+     },
+     {
+      "type": "write",
+      "id": "nC3",
+      "text": "C",
+      "x": 1420,
+      "y": 384.5461253997248,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "rightangle",
+      "x": 1390,
+      "y": 660,
+      "a1": 90,
+      "a2": 180,
+      "s": 18
+     }
+    ],
+    "l3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1390,
+        374.70612539972484
+       ],
+       [
+        1390,
+        660
+       ]
+      ],
+      "color": "yellow",
+      "lw": 1.5
+     },
+     {
+      "type": "write",
+      "id": "ut",
+      "text": "tan x=\\f{\\o{CD}}{\\o{OD}}",
+      "x": 1480,
+      "y": 630,
+      "size": 52,
+      "gn": 13
+     },
+     {
+      "type": "write",
+      "id": "ut2",
+      "text": "=\\o{CD}",
+      "x": 0,
+      "y": 630,
+      "size": 52,
+      "after": "ut",
+      "gn": 4,
+      "color": "yellow"
+     },
+     {
+      "type": "underline",
+      "target": "#u-tan",
+      "style": "line"
+     }
+    ],
+    "l4": [
+     {
+      "type": "underline",
+      "target": "#u-seg",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "useg",
+      "text": "삼각비 = 선분의 길이",
+      "x": 1060,
+      "y": 800,
+      "size": 52,
+      "gn": 12
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[m0]]0도와 90도의 삼각비를 볼게요. [[m1]]엑스가 0도에 가까워지면 에이는 디에 가까워져요. [[m2]]에이비는 0에, 오비는 1에, 씨디는 0에 가까워져요. [[m3]]그래서 사인 0도는 0, 코사인 0도는 1, 탄젠트 0도는 0으로 정해요.",
+   "actions": {
+    "m0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-4",
+      "style": "line"
+     }
+    ],
+    "m1": [
+     {
+      "type": "arc",
+      "cx": 1060,
+      "cy": 600,
+      "r": 290,
+      "a0": 0,
+      "a1": 90
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        290
+       ],
+       [
+        1060,
+        600
+       ],
+       [
+        1380,
+        600
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nO4",
+      "text": "O",
+      "x": 1032,
+      "y": 645.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        600
+       ],
+       [
+        1350,
+        464.77077913505036
+       ]
+      ]
+     },
+     {
+      "type": "pt",
+      "x": 1322.8,
+      "y": 477.4
+     },
+     {
+      "type": "write",
+      "id": "nA4",
+      "text": "A",
+      "x": 1276.8,
+      "y": 477.79999999999995,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1322.8,
+        477.4
+       ],
+       [
+        1322.8,
+        600
+       ]
+      ],
+      "color": "pink",
+      "lw": 1.4
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        600
+       ],
+       [
+        1322.8,
+        600
+       ]
+      ],
+      "color": "blue",
+      "lw": 1.4
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1350,
+        610
+       ],
+       [
+        1350,
+        434.77077913505036
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1350,
+        464.77077913505036
+       ],
+       [
+        1350,
+        600
+       ]
+      ],
+      "color": "yellow",
+      "lw": 1.4
+     },
+     {
+      "type": "write",
+      "id": "nD4",
+      "text": "D",
+      "x": 1356,
+      "y": 655.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1393.2,
+        458.6
+       ],
+       [
+        1396.6,
+        466.9
+       ],
+       [
+        1399.9,
+        475.3
+       ],
+       [
+        1402.9,
+        483.9
+       ],
+       [
+        1405.7,
+        492.4
+       ],
+       [
+        1408.2,
+        501.1
+       ],
+       [
+        1410.6,
+        509.8
+       ],
+       [
+        1412.7,
+        518.6
+       ],
+       [
+        1414.6,
+        527.4
+       ],
+       [
+        1416.3,
+        536.3
+       ],
+       [
+        1417.8,
+        545.2
+       ],
+       [
+        1419.1,
+        554.1
+       ],
+       [
+        1420.1,
+        563.1
+       ],
+       [
+        1420.9,
+        572.0
+       ],
+       [
+        1421.5,
+        581.1
+       ]
+      ],
+      "arrow": true,
+      "color": "yellow"
+     }
+    ],
+    "m2": [
+     {
+      "type": "write",
+      "id": "z0a",
+      "text": "x → 0° :",
+      "x": 1480,
+      "y": 330,
+      "size": 52,
+      "gn": 8,
+      "color": "yellow"
+     }
+    ],
+    "m3": [
+     {
+      "type": "write",
+      "id": "z0b",
+      "text": "sin 0°=0, cos 0°=1",
+      "x": 1480,
+      "y": 440,
+      "size": 50,
+      "gn": 18
+     },
+     {
+      "type": "write",
+      "id": "z0c",
+      "text": "tan 0°=0",
+      "x": 1480,
+      "y": 540,
+      "size": 50,
+      "gn": 8
+     },
+     {
+      "type": "underline",
+      "target": "#z0",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "[[n1]]엑스가 90도에 가까워지면 에이는 꼭대기에 가까워져요. [[n2]]에이비는 1에, 오비는 0에 가까워 사인 90도는 1, 코사인 90도는 0이에요. [[n3]]점 씨가 멀어지면서 씨디는 한없이 길어져 탄젠트 90도는 정할 수 없어요.",
+   "actions": {
+    "n1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1304.5,
+        387.4
+       ],
+       [
+        1292.2,
+        374.1
+       ],
+       [
+        1279.2,
+        361.4
+       ],
+       [
+        1265.5,
+        349.5
+       ],
+       [
+        1251.1,
+        338.4
+       ],
+       [
+        1236.1,
+        328.1
+       ],
+       [
+        1220.6,
+        318.6
+       ],
+       [
+        1204.6,
+        310.0
+       ],
+       [
+        1188.1,
+        302.4
+       ],
+       [
+        1171.2,
+        295.7
+       ],
+       [
+        1154.0,
+        289.9
+       ],
+       [
+        1136.4,
+        285.1
+       ],
+       [
+        1118.6,
+        281.4
+       ],
+       [
+        1100.7,
+        278.6
+       ],
+       [
+        1082.6,
+        276.8
+       ]
+      ],
+      "arrow": true,
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "z9a",
+      "text": "x → 90° :",
+      "x": 1040,
+      "y": 760,
+      "size": 52,
+      "gn": 9,
+      "color": "pink"
+     }
+    ],
+    "n2": [
+     {
+      "type": "write",
+      "id": "z9b",
+      "text": "sin 90°=1, cos 90°=0",
+      "x": 0,
+      "y": 760,
+      "size": 50,
+      "after": "z9a",
+      "gn": 20,
+      "gap": 24
+     },
+     {
+      "type": "underline",
+      "target": "#z90",
+      "style": "line"
+     }
+    ],
+    "n3": [
+     {
+      "type": "write",
+      "id": "z9c",
+      "text": "tan 90°의 값은 정할 수 없다.",
+      "x": 1100,
+      "y": 880,
+      "size": 50,
+      "gn": 20
+     },
+     {
+      "type": "underline",
+      "target": "#t90",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[o1]]엑스가 0도에서 90도까지 커지면, [[o2]]사인 엑스는 0에서 1까지 커지고 코사인 엑스는 1에서 0까지 작아져요. [[o3]]탄젠트 엑스는 0에서 시작해 엑스가 90도에 가까워질수록 한없이 커져요. 90도에서는 정할 수 없어요.",
+   "actions": {
+    "o1": [
+     {
+      "type": "underline",
+      "target": "#inc1",
+      "style": "line"
+     }
+    ],
+    "o2": [
+     {
+      "type": "underline",
+      "target": "#inc2",
+      "style": "line"
+     }
+    ],
+    "o3": [
+     {
+      "type": "underline",
+      "target": "#inc3",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "다른 각의 값은 [[p0]]삼각비의 표로 찾아요. [[p1]]0도부터 90도까지 1도 간격의 값을 소수점 아래 넷째 자리까지 반올림한 표예요. [[p2]]맨 왼쪽은 각도, 맨 위에는 사인, 코사인, 탄젠트가 있어요. 같은 각에서 세 값을 볼게요. [[p3]]50도의 가로줄에서 사인 50도는 0.7660, 코사인 50도는 0.6428, 탄젠트 50도는 1.1918이에요.",
+   "actions": {
+    "p0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-5",
+      "style": "line"
+     }
+    ],
+    "p1": [
+     {
+      "type": "underline",
+      "target": "#tbl",
+      "style": "line"
+     }
+    ],
+    "p2": [
+     {
+      "type": "table",
+      "id": "V",
+      "x": 1040,
+      "y": 225,
+      "head": 170,
+      "col": 200,
+      "row": 90,
+      "cols": 3,
+      "rows": 4
+     },
+     {
+      "type": "cell",
+      "table": "V",
+      "r": 0,
+      "c": 0,
+      "text": "각도",
+      "size": 42
+     },
+     {
+      "type": "cell",
+      "table": "V",
+      "r": 0,
+      "c": 1,
+      "text": "sin",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "V",
+      "r": 0,
+      "c": 2,
+      "text": "cos",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "V",
+      "r": 0,
+      "c": 3,
+      "text": "tan",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "V",
+      "r": 1,
+      "c": 0,
+      "text": "50°",
+      "size": 42
+     },
+     {
+      "type": "cell",
+      "table": "V",
+      "r": 2,
+      "c": 0,
+      "text": "51°",
+      "size": 42
+     },
+     {
+      "type": "cell",
+      "table": "V",
+      "r": 3,
+      "c": 0,
+      "text": "52°",
+      "size": 42
+     }
+    ],
+    "p3": [
+     {
+      "type": "cell",
+      "table": "V",
+      "r": 1,
+      "c": 1,
+      "text": "0.7660",
+      "size": 42,
+      "id": "v500"
+     },
+     {
+      "type": "cell",
+      "table": "V",
+      "r": 1,
+      "c": 2,
+      "text": "0.6428",
+      "size": 42,
+      "id": "v501"
+     },
+     {
+      "type": "cell",
+      "table": "V",
+      "r": 1,
+      "c": 3,
+      "text": "1.1918",
+      "size": 42,
+      "id": "v502"
+     },
+     {
+      "type": "cell",
+      "table": "V",
+      "r": 2,
+      "c": 1,
+      "text": "0.7771",
+      "size": 42,
+      "id": "v510"
+     },
+     {
+      "type": "cell",
+      "table": "V",
+      "r": 2,
+      "c": 2,
+      "text": "0.6293",
+      "size": 42,
+      "id": "v511"
+     },
+     {
+      "type": "cell",
+      "table": "V",
+      "r": 2,
+      "c": 3,
+      "text": "1.2349",
+      "size": 42,
+      "id": "v512"
+     },
+     {
+      "type": "cell",
+      "table": "V",
+      "r": 3,
+      "c": 1,
+      "text": "0.7880",
+      "size": 42,
+      "id": "v520"
+     },
+     {
+      "type": "cell",
+      "table": "V",
+      "r": 3,
+      "c": 2,
+      "text": "0.6157",
+      "size": 42,
+      "id": "v521"
+     },
+     {
+      "type": "cell",
+      "table": "V",
+      "r": 3,
+      "c": 3,
+      "text": "1.2799",
+      "size": 42,
+      "id": "v522"
+     }
+    ]
+   },
+   "screen": 5
+  },
+  {
+   "say": "[[q1]]52도의 가로줄과 사인의 세로줄이 [[q2lhs]]만나는 칸을 읽으면 사인 52도는[[q2ring]] 0.7880[[q2]]. 코사인 엑스가 [[q3]]0.6293이면 코사인의 세로줄에서 찾고 옆의 각도를 읽어요. [[q4]]엑스는 51도예요. 표의 값은 반올림했지만 [[q5]]등호로 나타내요.",
+   "actions": {
+    "q1": [
+     {
+      "type": "underline",
+      "target": "#tbl-read",
+      "style": "line"
+     }
+    ],
+    "q2lhs": [
+     {
+      "type": "write",
+      "id": "tb1",
+      "text": "sin 52°=",
+      "x": 1040,
+      "y": 720,
+      "size": 54,
+      "gn": 8
+     }
+    ],
+    "q2ring": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "v520",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 8
+     }
+    ],
+    "q2": [
+     {
+      "type": "write",
+      "id": "tb1-value",
+      "text": "0.7880",
+      "x": 0,
+      "y": 720,
+      "size": 54,
+      "after": "tb1",
+      "gn": 6,
+      "gap": 8
+     }
+    ],
+    "q3": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "v511",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 8,
+      "color": "pink"
+     }
+    ],
+    "q4": [
+     {
+      "type": "write",
+      "id": "tb2",
+      "text": "cos x=0.6293 → x=51°",
+      "x": 1040,
+      "y": 850,
+      "size": 54,
+      "gn": 20
+     }
+    ],
+    "q5": [
+     {
+      "type": "underline",
+      "target": "#tbl-eq",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "확인 문제입니다. 첫 번째, [[r0]]사인 60도와 탄젠트 30도의 곱을 구해요. 여기에 코사인 45도와 사인 45도의 곱을 더한 값을 구해 볼게요.[[r0e]] [[r1]]사인 60도는 2분의 루트 3, [[r1b]]탄젠트 30도는 3분의 루트 3, 코사인 45도와 사인 45도는 [[r1c]]모두 2분의 루트 2예요. 곱하면 6분의 3 더하기 4분의 2, [[r2]]곧 2분의 1 더하기 2분의 1이니까 [[r2b]]1입니다.",
+   "actions": {
+    "r0": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "r0e"
+     }
+    ],
+    "r1": [
+     {
+      "type": "write",
+      "id": "w1",
+      "text": "1. \\f{\\r{3}}{2}",
+      "x": 1000,
+      "y": 270,
+      "size": 52,
+      "gn": 8
+     }
+    ],
+    "r1b": [
+     {
+      "type": "write",
+      "id": "w1p",
+      "text": "×\\f{\\r{3}}{3}",
+      "x": 0,
+      "y": 270,
+      "size": 52,
+      "after": "w1",
+      "gn": 6,
+      "gap": 6
+     }
+    ],
+    "r1c": [
+     {
+      "type": "write",
+      "id": "w1q",
+      "text": "+\\f{\\r{2}}{2}×\\f{\\r{2}}{2}",
+      "x": 0,
+      "y": 270,
+      "size": 52,
+      "after": "w1p",
+      "gn": 12,
+      "gap": 6
+     }
+    ],
+    "r2": [
+     {
+      "type": "write",
+      "id": "w1b",
+      "text": "=\\f{1}{2}+\\f{1}{2}",
+      "x": 1080,
+      "y": 400,
+      "size": 52,
+      "gn": 8
+     }
+    ],
+    "r2b": [
+     {
+      "type": "write",
+      "id": "w1d",
+      "text": "=1",
+      "x": 0,
+      "y": 400,
+      "size": 52,
+      "after": "w1b",
+      "gn": 2,
+      "gap": 0
+     },
+     {
+      "type": "write",
+      "id": "w1c",
+      "text": "    ∴ ",
+      "x": 0,
+      "y": 400,
+      "size": 52,
+      "after": "w1d",
+      "gn": 6
+     },
+     {
+      "type": "write",
+      "id": "w1ans",
+      "text": "1",
+      "x": 0,
+      "y": 400,
+      "size": 52,
+      "after": "w1c",
+      "gn": 1,
+      "gap": 6
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "w1ans",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 4
+     }
+    ]
+   },
+   "screen": 6
+  },
+  {
+   "say": "두 번째, [[s-values]]탄젠트 50도는 1.1918, 탄젠트 51도는 1.2349예요. 탄젠트 52도는 1.2799예요.[[s-values-e]] [[s0]]탄젠트 엑스가 1.2799일 때 각 엑스의 크기를 구해 볼게요.[[s0e]] [[s1]]탄젠트 표에서 같은 값을 찾으면 엑스는 52도예요.",
+   "actions": {
+    "s0": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "s0e"
+     }
+    ],
+    "s-values": [
+     {
+      "type": "underline",
+      "target": "#q2-values",
+      "style": "line",
+      "until": "s-values-e"
+     }
+    ],
+    "s1": [
+     {
+      "type": "write",
+      "id": "w2",
+      "text": "2. tan 52°=1.2799   ∴ x=52°",
+      "x": 1000,
+      "y": 560,
+      "size": 52,
+      "gn": 27
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "w2",
+       "from": 24,
+       "to": 26
+      },
+      "pad": 5
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[t0]]코사인 0도, 코사인 20도, 코사인 70도를 작은 것부터 차례로 놓아 볼게요.[[t0e]] 0도에서 90도까지 각이 커질수록 코사인은 1에서 0까지 작아져요. [[t1]]각은 0도, 20도, 70도 순서로 커지고, [[t2]]코사인 0도, 코사인 20도, 코사인 70도 순서로 작아져요. [[t3]]작은 것부터 코사인 70도, 코사인 20도, 코사인 0도입니다.",
+   "actions": {
+    "t0": [
+     {
+      "type": "underline",
+      "target": "#q3",
+      "style": "line",
+      "until": "t0e"
+     }
+    ],
+    "t1": [
+     {
+      "type": "write",
+      "id": "w3",
+      "text": "3. 0°<20°<70°",
+      "x": 1000,
+      "y": 700,
+      "size": 52,
+      "gn": 13
+     }
+    ],
+    "t2": [
+     {
+      "type": "write",
+      "id": "w3b",
+      "text": "cos 0°>cos 20°>cos 70°",
+      "x": 1080,
+      "y": 820,
+      "size": 52,
+      "gn": 22
+     }
+    ],
+    "t3": [
+     {
+      "type": "write",
+      "id": "w3c",
+      "text": "∴ cos 70°<cos 20°<cos 0°",
+      "x": 1080,
+      "y": 940,
+      "size": 52,
+      "gn": 24
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "w3c",
+       "from": 2,
+       "to": 23
+      },
+      "pad": 8
+     }
+    ]
+   }
+  }
+ ]
+}
