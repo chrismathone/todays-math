@@ -136,6 +136,38 @@
     );
   };
 
+  /** 맨 위 창 기준 좌표 — 편집기가 프레임(mainFrame) 안이면 프레임 자리를 더한다 */
+  const topPoint = (el) => {
+    el.scrollIntoView({ block: "center" });
+    const r = el.getBoundingClientRect();
+    let x = r.left + Math.min(r.width - 2, 8);
+    let y = r.top + r.height / 2;
+    let w = window;
+    while (w !== w.top) {
+      let fe = null;
+      try {
+        fe = w.frameElement;
+      } catch {
+        break;
+      }
+      if (!fe) break;
+      const fr = fe.getBoundingClientRect();
+      x += fr.left + fe.clientLeft;
+      y += fr.top + fe.clientTop;
+      w = w.parent;
+    }
+    return { x, y };
+  };
+  /**
+   * 브라우저가 «사람의 동작»으로 받는 클릭 · 붙여넣기 · 글 넣기(1.0.5) — 스크립트가 만든 이벤트는
+   * 네이버 편집기가 받지 않는다(2026-12-14 «본문을 자동으로 붙이지 못했습니다»). 확장 뒤쪽이 이 탭에
+   * 잠깐 붙어(디버거) 보내고 바로 뗀다. 붙여넣기는 오늘 수학이 넣어 둔 클립보드를 그대로 쓴다.
+   */
+  const trusted = (action, el, text) =>
+    chrome.runtime
+      .sendMessage({ kind: "naver-blog-trusted", action, ...topPoint(el), text })
+      .catch(() => ({ ok: false }));
+
   /** 붙였는지는 편집기가 바뀌었는가로 본다 — 편집기가 처리할 틈을 준다 */
   const waitChange = async (read, before, ms = 3000) => {
     for (let t = 0; t < ms; t += 250) {
@@ -161,10 +193,14 @@
       focusAt(el);
       const before = titleText();
       syntheticPaste({ "text/plain": payload.title });
-      titleOk = await waitChange(titleText, before, 1500);
+      titleOk = await waitChange(titleText, before, 750);
       if (!titleOk) {
         document.execCommand("insertText", false, payload.title);
-        titleOk = await waitChange(titleText, before, 1500);
+        titleOk = await waitChange(titleText, before, 750);
+      }
+      if (!titleOk) {
+        await trusted("insert", el, payload.title);
+        titleOk = await waitChange(titleText, before, 2000);
       }
     }
   }
@@ -178,7 +214,7 @@
     focusAt(bodyEl);
     const before = bodyBefore;
     syntheticPaste({ "text/html": payload.html, "text/plain": payload.plain || "" });
-    bodyOk = await waitChange(bodyState, before);
+    bodyOk = await waitChange(bodyState, before, 1000);
     if (!bodyOk) {
       focusAt(bodyEl);
       try {
@@ -186,7 +222,13 @@
       } catch {
         /* 권한 없음 */
       }
-      bodyOk = await waitChange(bodyState, before);
+      bodyOk = await waitChange(bodyState, before, 1000);
+    }
+    if (!bodyOk) {
+      say("본문을 붙여넣는 중…");
+      await trusted("paste", $$(BODY_SEL).pop() || bodyEl);
+      // 그림을 네이버로 옮겨 싣느라 늦게 바뀐다
+      bodyOk = await waitChange(bodyState, before, 8000);
     }
   }
 
@@ -200,6 +242,10 @@
         focusAt(again);
         syntheticPaste({ "text/html": payload.html, "text/plain": payload.plain || "" });
         bodyOk = await waitChange(bodyState, bodyBefore);
+        if (!bodyOk) {
+          await trusted("paste", again);
+          bodyOk = await waitChange(bodyState, bodyBefore, 8000);
+        }
       } else bodyOk = false;
     }
   }

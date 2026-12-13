@@ -55,4 +55,40 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 });
 
+// 사람의 동작으로 받는 클릭 · 붙여넣기 · 글 넣기 — 이 탭에 잠깐 붙었다 뗀다(paste.js 가 부른다).
+// 네이버 블로그 탭에서 이 확장의 표가 남아 있을 때만(오늘 수학이 넘긴 글을 붙이는 중일 때만) 한다.
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (!message || message.kind !== "naver-blog-trusted") return;
+  if (sender.id !== chrome.runtime.id || sender.tab?.id == null) return;
+  if (!sender.tab.url?.startsWith("https://blog.naver.com/")) return;
+  const tabId = sender.tab.id;
+  (async () => {
+    const stored = await chrome.storage.session.get(key(tabId));
+    if (!stored[key(tabId)]) return { ok: false };
+    const target = { tabId };
+    const send = (method, params) => chrome.debugger.sendCommand(target, method, params);
+    const x = Number(message.x) || 0;
+    const y = Number(message.y) || 0;
+    await chrome.debugger.attach(target, "1.3");
+    try {
+      await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 });
+      await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 });
+      await new Promise((r) => setTimeout(r, 150));
+      if (message.action === "insert") {
+        await send("Input.insertText", { text: String(message.text || "") });
+      } else if (message.action === "paste") {
+        const mac = /Mac/.test(navigator.userAgent);
+        const vKey = { key: "v", code: "KeyV", windowsVirtualKeyCode: 86, modifiers: mac ? 4 : 2 };
+        await send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...vKey, commands: ["paste"] });
+        await send("Input.dispatchKeyEvent", { type: "keyUp", ...vKey });
+      }
+      return { ok: true };
+    } finally {
+      await chrome.debugger.detach(target).catch(() => {});
+    }
+  })()
+    .then(sendResponse, () => sendResponse({ ok: false }));
+  return true;
+});
+
 chrome.tabs.onRemoved.addListener((tabId) => chrome.storage.session.remove(key(tabId)));

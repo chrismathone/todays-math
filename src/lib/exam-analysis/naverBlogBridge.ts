@@ -21,7 +21,7 @@ export const NAVER_BLOG_EXTENSION_ZIP_URL =
  * 화면이 바라는 확장 판 — 이보다 낮으면 «옛 판»으로 알린다. `extensions/naver-blog/manifest.json` 의
  * version 과 같아야 한다(`naverBlogExtensionZip.test.ts` 가 견준다). 확장을 바꾸면 둘 다 올린다.
  */
-export const NAVER_BLOG_EXTENSION_VERSION = "1.0.4";
+export const NAVER_BLOG_EXTENSION_VERSION = "1.0.5";
 /** 마지막 물음 뒤 이만큼 더 기다려도 답이 없으면 «없음»(1.0.1 이하 · 시크릿 창도 여기) */
 export const NAVER_BLOG_MISSING_AFTER_MS = 3_500;
 export const NAVER_BLOG_MESSAGE_TYPE = "todays-math:naver-blog-paste";
