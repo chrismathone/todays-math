@@ -126,6 +126,7 @@ function compile(source: Sources) {
     ...source.m2AccessLessons,
     ...source.m1MiddleLessons,
     ...source.m2MiddleLessons,
+    ...source.m1HighLessons,
   ];
   return {
     reasoningAuthors,

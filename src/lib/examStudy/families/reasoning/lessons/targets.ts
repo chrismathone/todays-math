@@ -4410,6 +4410,123 @@ export const lessonTargets = {
     section: "여러 가지 경우의 수",
     concepts: ["m2-09-02-c1", "m2-09-02-c2"],
   },
+  "m1-lesson-high-two-fraction-columns": {
+    grade: "중1",
+    section: "정수와 유리수",
+    concepts: ["m1-02-01-c3", "m1-02-01-c4", "m1-02-01-c6", "m1-02-01-c8"],
+  },
+  "m1-lesson-high-small-running-sums": {
+    grade: "중1",
+    section: "유리수의 덧셈과 뺄셈",
+    concepts: ["m1-02-03-c1", "m1-02-03-c3", "m1-02-03-c4", "m1-02-03-c5"],
+  },
+  "m1-lesson-high-work-log": {
+    grade: "중1",
+    section: "일차방정식의 활용(도형, 농도, 일)",
+    concepts: ["m1-03-12-c6"],
+  },
+  "m1-lesson-high-integer-clock": {
+    grade: "중1",
+    section: "일차방정식의 활용(비율, 시계, 규칙)",
+    concepts: ["m1-03-13-c1", "m1-03-13-c3", "m1-03-13-c6"],
+  },
+  "m1-lesson-high-two-origins": {
+    grade: "중1",
+    section: "순서쌍과 좌표평면(기본)",
+    concepts: ["m1-04-01-c4", "m1-04-01-c6", "m1-04-01-c7", "m1-04-01-c8"],
+  },
+  "m1-lesson-high-symmetric-register": {
+    grade: "중1",
+    section: "순서쌍과 좌표평면(응용)",
+    concepts: [
+      "m1-04-02-c2",
+      "m1-04-02-c3",
+      "m1-04-02-c4",
+      "m1-04-02-c5",
+      "m1-04-02-c6",
+    ],
+  },
+  "m1-lesson-high-graph-lead": {
+    grade: "중1",
+    section: "그래프의 이해",
+    concepts: ["m1-04-03-c3", "m1-04-03-c4", "m1-04-03-c6"],
+  },
+  "m1-lesson-high-missing-ratio": {
+    grade: "중1",
+    section: "정비례 관계 y=ax의 그래프",
+    concepts: ["m1-04-04-c2", "m1-04-04-c3", "m1-04-04-c6", "m1-04-04-c7"],
+  },
+  "m1-lesson-high-ray-names": {
+    grade: "중1",
+    section: "점, 선, 면",
+    concepts: ["m1-05-01-c4", "m1-05-01-c7", "m1-05-01-c8", "m1-05-01-c11"],
+  },
+  "m1-lesson-high-all-obtuse": {
+    grade: "중1",
+    section: "각",
+    concepts: [
+      "m1-05-02-c2",
+      "m1-05-02-c4",
+      "m1-05-02-c6",
+      "m1-05-02-c7",
+      "m1-05-02-c8",
+    ],
+  },
+  "m1-lesson-high-distinct-planes": {
+    grade: "중1",
+    section: "두 직선의 위치 관계",
+    concepts: ["m1-05-03-c3", "m1-05-03-c6"],
+  },
+  "m1-lesson-high-three-plane-groups": {
+    grade: "중1",
+    section: "공간에서 평면의 위치 관계",
+    concepts: ["m1-05-04-c3", "m1-05-04-c4", "m1-05-04-c7"],
+  },
+  "m1-lesson-high-odd-transversal": {
+    grade: "중1",
+    section: "평행선",
+    concepts: ["m1-05-05-c1", "m1-05-05-c3", "m1-05-05-c4"],
+  },
+  "m1-lesson-high-missing-corners": {
+    grade: "중1",
+    section: "다각형의 내각과 외각",
+    concepts: ["m1-06-03-c3", "m1-06-03-c4", "m1-06-03-c5"],
+  },
+  "m1-lesson-high-equal-chords": {
+    grade: "중1",
+    section: "원과 부채꼴",
+    concepts: ["m1-06-04-c7", "m1-06-04-c8"],
+  },
+  "m1-lesson-high-overlap-sweep": {
+    grade: "중1",
+    section: "부채꼴의 호의 길이와 넓이",
+    concepts: ["m1-06-05-c3", "m1-06-05-c4", "m1-06-05-c5"],
+  },
+  "m1-lesson-high-trim-prism": {
+    grade: "중1",
+    section: "다면체",
+    concepts: ["m1-07-01-c2", "m1-07-01-c7"],
+  },
+  "m1-lesson-high-truncated-collection": {
+    grade: "중1",
+    section: "정다면체",
+    concepts: ["m1-07-02-c2", "m1-07-02-c3", "m1-07-02-c4"],
+  },
+  "m1-lesson-high-axial-cavity": {
+    grade: "중1",
+    section: "회전체",
+    concepts: ["m1-07-03-c7", "m1-07-03-c8"],
+  },
+  "m1-lesson-high-two-cones": {
+    grade: "중1",
+    section: "뿔의 겉넓이와 부피",
+    concepts: ["m1-07-05-c1", "m1-07-05-c3", "m1-07-05-c5"],
+  },
+  "m1-lesson-high-shell-sections": {
+    grade: "중1",
+    section: "구의 겉넓이와 부피",
+    concepts: ["m1-07-06-c1", "m1-07-06-c2", "m1-07-06-c4"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
