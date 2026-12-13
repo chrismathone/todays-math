@@ -1,5 +1,7 @@
 # 지시서 — 개념 백지 «문제 고르기» (Hi-fi H2) · 2026-11-12
 
+> 이전 검증 화면과 첨부 파일은 [복원 안내](../../qa/archive.md)에 따라 내려받아 볼 수 있습니다.
+
 리드: Claude. 작업자: Codex. 작업트리: `/Volumes/새 볼륨/today-worktrees/concept-blank-pick`, 가지 `phase/9-concept-blank-pick`.
 푸시하지 않는다. 가지에 커밋하고 끝에 «보고»를 채운다.
 

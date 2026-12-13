@@ -1,5 +1,7 @@
 # Exam builder and saved worksheet board QA
 
+> [Restore archived screenshots and results](../../qa/archive.md) before opening the evidence links.
+
 Verified 2026-09-22 against the coordinator's local development server, `http://localhost:3107/dev/unified#bank`, based on `1308b83d`. Browser contexts were isolated and seeded with three disposable local drafts. No application runtime files, lab files, shared types, production services, or port 3100 were changed.
 
 ## Result

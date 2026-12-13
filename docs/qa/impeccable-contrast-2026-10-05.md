@@ -1,5 +1,7 @@
 # Impeccable A1/A3/A4/A5/A6 repair evidence
 
+> 이전 검증 화면과 첨부 파일은 [복원 안내](archive.md)에 따라 내려받아 볼 수 있습니다.
+
 The assigned contrast and learner-name repairs pass targeted verification. Source base: `b0901f34a8eb2facd895401f258cf84a9c61b0da`; branch: `BIGSHOL/impeccable-contrast`. The original audit was read from `C:/Creative/testautocreator/docs/qa/impeccable-audit-2026-10-05.md`.
 
 Supplementary English text and the concept “none” state now use the existing muted text color, `#596c86`. Lab instructions use the same palette token. The SRS filter uses local `#52637b` to remain readable on its darker hover surface. Both learner selects have the permanent accessible name “학습자”; the existing desktop labels and mobile layout remain intact. Icons, borders, shape colors, native disabled behavior, font sizes, and layout rules were retained. The selected cube lesson's subtitle uses white, and its number badge uses the existing dark cobalt token.

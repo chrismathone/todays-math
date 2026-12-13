@@ -1,5 +1,7 @@
 # Administration UI verification — 2026-09-14
 
+> [Restore archived screenshots and results](archive.md) before opening the evidence links.
+
 Implemented `/admin`, `/approval-pending`, and the coordinator-added `/admin/users/[id]` UI. The admin list supports explicit search, approval-state filtering, pagination, account review, menu saves, pending approval/rejection, and immutable administrator accounts. Every mutation sends the selected account's `expectedUpdatedAt`; a 409 blocks further saves until the administrator explicitly reloads the current record and reviews the reset menu selection.
 
 The waiting page distinguishes pending and rejected accounts, reads fresh access on refresh, returns approved accounts to the workroom, and submits the existing `signOutAction`. Server pages use `getAccountAccess()` and redirect anonymous or unauthorized visitors before rendering. Activity reporting is owned by the coordinator's root layout, so these pages do not mount duplicate reporters.

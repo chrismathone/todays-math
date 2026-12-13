@@ -1,5 +1,7 @@
 # 지시서 — 문제 추출 «쪽 순서» 단계 (H3-B) · 2026-11-12
 
+> 이전 검증 화면과 첨부 파일은 [복원 안내](../../qa/archive.md)에 따라 내려받아 볼 수 있습니다.
+
 리드: Claude(오늘 세션). 작업자: Codex. 작업트리: `/Volumes/새 볼륨/today-worktrees/studio-page-order`, 가지 `phase/9-studio-page-order`.
 푸시하지 않는다. 가지에 커밋만 하고 끝나면 이 문서 끝 «보고»를 채운다.
 

@@ -1,5 +1,7 @@
 # 초5 SRS 예습 카드 8장 — 5-2-2 · 5-2-3
 
+> 이전 검증 화면과 첨부 파일은 [복원 안내](../../../qa/archive.md)에 따라 내려받아 볼 수 있습니다.
+
 작업일: 2026-10-21 · 가지: `feat/srs-preview-cards-g5-2` · 지시서: [brief-srs-e5-preview-cards-g5-2-codex.md](../brief-srs-e5-preview-cards-g5-2-codex.md)
 
 ## 구현

@@ -1,5 +1,7 @@
 # Independent adversarial review
 
+> [Restore archived screenshots and results](../../../../qa/archive.md) before opening the evidence links.
+
 2026-11-12 · Codex dispatched reviewer · base/HEAD `f45cb88dd073ab731b463f2b174dab1ab357f676` · working-tree implementation reviewed without editing it.
 
 **Result: one actionable introduced finding remains (P2). Zero actionable introduced findings is false.** The review is complete; fixing and verifying the finding belongs to the implementation owner.
