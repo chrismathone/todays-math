@@ -305,6 +305,25 @@ export const m3RangeAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m3-range-box-records": ["m3-07-03-c7", "m3-07-03-c1"],
 };
 
+export const m3LayersAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m3-layers-presses": ["m3-03-03-c1", "m3-03-03-c2"],
+  "reasoning-m3-layers-three-zeros": ["m3-04-02-c3", "m3-04-02-c4"],
+  "reasoning-m3-layers-triangle-cut": ["m3-05-03-c1", "m3-05-03-c6"],
+  "reasoning-m3-layers-paired-samples": ["m3-07-01-c6", "m3-07-01-c7"],
+  "reasoning-m3-layers-air-time": ["m3-03-03-c4", "m3-03-03-c2"],
+  "reasoning-m3-layers-vertex-readings": ["m3-04-02-c7", "m3-04-02-c2"],
+  "reasoning-m3-layers-parallelogram": ["m3-05-03-c2", "m3-05-03-c5"],
+  "reasoning-m3-layers-upper-count": ["m3-07-01-c4", "m3-07-01-c6"],
+  "reasoning-m3-layers-neighbour-pairs": ["m3-03-03-c3", "m3-03-03-c2"],
+  "reasoning-m3-layers-coefficient-signs": ["m3-04-02-c6"],
+  "reasoning-m3-layers-split-angle": ["m3-05-03-c4", "m3-05-03-c7"],
+  "reasoning-m3-layers-changed-values": ["m3-07-01-c10", "m3-07-01-c7"],
+  "reasoning-m3-layers-moving-sheets": ["m3-03-03-c5", "m3-03-03-c1"],
+  "reasoning-m3-layers-ranked-inputs": ["m3-04-02-c5", "m3-04-02-c3"],
+  "reasoning-m3-layers-cross-areas": ["m3-05-03-c8", "m3-05-03-c4"],
+  "reasoning-m3-layers-second-spread": ["m3-07-01-c6", "m3-07-01-c7"],
+};
+
 export const m3MediumAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m3-root-claim": ["m3-01-01-c1", "m3-01-01-c8"],
   "reasoning-m3-single-input": ["m3-01-01-c5", "m3-01-01-c10"],
@@ -725,6 +744,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...g6SpatialAnchors,
     ...m3ReachAnchors,
     ...m3RangeAnchors,
+    ...m3LayersAnchors,
     ...g5MediumAnchors,
     ...g4DepthAnchors,
     ...m1DepthAnchors,
