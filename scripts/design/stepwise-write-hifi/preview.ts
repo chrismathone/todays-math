@@ -14,13 +14,8 @@ import {
   type Session,
 } from "../stepwise-write-wire/session";
 
-const variants = [
-  "칠판 좌우",
-  "화이트보드 좌우",
-  "공책과 빨간 펜",
-  "앱 카드",
-  "칠판 + 답지 쪽지",
-];
+// 원장님 12-13 «칠판과 화이트보드 두 안으로» — 5안 가운데 H1 · H2 만 남겼다(나머지는 커밋 fc011a7f0 에 있다).
+const variants = ["칠판", "화이트보드"];
 const keys = [
   "7",
   "8",
@@ -194,11 +189,7 @@ function ruleNote(before: Eq, line: Session["lines"][number]) {
 }
 
 const onPhone = () => device.value === "phone";
-const withNote = () => variant.value === "5";
 function board(markup: string, type: string, tray = false) {
-  if (variant.value === "3" || variant.value === "4") {
-    return `<section class="surface ${type}">${markup}</section>`;
-  }
   const theme = variant.value === "2" ? "boardWhite" : "boardChalk";
   return `<div class="board-unit ${theme}"><section class="board surface ${type}">${markup}</section>${tray ? '<div class="tray" aria-hidden="true"></div>' : ""}</div>`;
 }
@@ -244,14 +235,7 @@ function keypad() {
 
 function hintLadder() {
   const { hint, attempts } = session.step;
-  const last = session.lines.at(-1);
-  // Keep the opened answer in the paper slip until the next submission or hint.
-  const showViewed = withNote() && last?.shown && !hint && !session.feedback;
-  const before = showViewed
-    ? (session.lines.at(-2)?.equation ?? session.problem)
-    : session.before;
-  const info = nextHints(before);
-  const depth = showViewed ? 3 : hint;
+  const info = nextHints(session.before);
   const contents = [
     prose(info.goal),
     prose(info.method),
@@ -260,7 +244,7 @@ function hintLadder() {
   const rows = contents
     .map((content, index) => {
       const level = index + 1;
-      const open = level <= depth;
+      const open = level <= hint;
       const status =
         !attempts.length && level > 1
           ? "한 번 써 보면 열려요"
@@ -270,11 +254,10 @@ function hintLadder() {
       return `<div class="hint-row" data-open="${open}"><span class="hint-label">${hintNames[level]}</span><div class="hint-content">${open ? content : status}</div></div>`;
     })
     .join("");
-  return `<section class="hints${withNote() ? " answer-note" : ""}" aria-label="${withNote() ? "답지" : "힌트 사다리"}">
-    ${withNote() ? '<h3 class="surface-label">답지</h3>' : ""}
+  return `<section class="hints" aria-label="힌트 사다리">
     <div class="hint-rows">${rows}</div>
     <button class="hint-button" type="button" data-action="hint"${hint && !attempts.length ? " disabled" : ""}>
-      ${showViewed ? "다음 줄 힌트" : `힌트 ${hint + 1} 열기`}
+      힌트 ${hint + 1} 열기
     </button>
   </section>`;
 }
@@ -299,8 +282,7 @@ function editor() {
       }
       ${keypad()}
     </form>`;
-  const separateNote = withNote() && !session.twin;
-  return `<div class="write-column">${board(write + (separateNote ? "" : hints), "write")}${separateNote ? hints : ""}</div>`;
+  return `<div class="write-column">${board(write + hints, "write")}</div>`;
 }
 
 function end() {
@@ -364,8 +346,9 @@ function loadScene() {
 
 function tidyTyped(field: HTMLInputElement) {
   // Keep the caret where the student left it, including when they fix an earlier term.
+  // 자판의 «-» 는 풀이 줄 · 화면 자판과 같은 빼기 «−» 로 보인다(한 글자를 한 글자로 — 커서가 안 밀린다).
   const matches = [
-    ...field.value.matchAll(/[ㅌX]|(\d)\s*[*×·]\s*(?=[xXㅌ(])/g),
+    ...field.value.matchAll(/[ㅌX]|-|(\d)\s*[*×·]\s*(?=[xXㅌ(])/g),
   ];
   if (!matches.length) return;
   const direction = field.selectionDirection ?? "none";
@@ -373,7 +356,7 @@ function tidyTyped(field: HTMLInputElement) {
   let start = field.selectionStart ?? value.length;
   let end = field.selectionEnd ?? value.length;
   for (const match of matches.reverse()) {
-    const replacement = match[1] ?? "x";
+    const replacement = match[1] ?? (match[0] === "-" ? "−" : "x");
     const from = match.index;
     const to = from + match[0].length;
     const move = (position: number) =>

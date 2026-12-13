@@ -19,13 +19,13 @@ async function dataUrl(path, mime) {
   return `data:${mime};base64,${file.toString("base64")}`;
 }
 
-const [template, product, preview, pretendard, gaegu, bundle] =
+const [template, product, preview, pretendard, mathItalic, bundle] =
   await Promise.all([
     read("reviewer.html", source),
     read("src/components/stepwise/stepwise.module.css"),
     read("preview.css", source),
     dataUrl("public/fonts/PretendardVariable.woff2", "font/woff2"),
-    dataUrl("public/fonts/Gaegu-Bold.woff2", "font/woff2"),
+    dataUrl("node_modules/katex/dist/fonts/KaTeX_Math-Italic.woff2", "font/woff2"),
     build({
       absWorkingDir: fileURLToPath(root),
       entryPoints: [fileURLToPath(new URL("preview.ts", source))],
@@ -63,9 +63,10 @@ const boards = assets.reduce(
   (css, [path, url]) => css.replaceAll(path, url),
   boardCss,
 );
+// 입력칸의 x 만 기울인다 — 풀이 줄과 같은 글꼴의 기운 꼴을 먼저 찾고, 없는 기기는 KaTeX 수식 x 로.
 const fonts = `
 @font-face{font-family:"Pretendard Variable";font-weight:45 920;src:url(${pretendard}) format("woff2")}
-@font-face{font-family:"Gaegu";font-weight:700;src:url(${gaegu}) format("woff2")}
+@font-face{font-family:"Stepwise Italic X";src:local("Cambria Italic"),local("Cambria-Italic"),local("Georgia Italic"),local("Georgia-Italic"),local("Noto Serif Italic"),local("NotoSerif-Italic"),url(${mathItalic}) format("woff2");unicode-range:U+0078}
 `;
 const script = bundle.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
 const html = template

@@ -19,7 +19,7 @@ const sizes = {
   phone: { width: 390, height: 844 },
   pc: { width: 1280, height: 800 },
 };
-const variants = ["1", "2", "3", "4", "5"];
+const variants = ["1", "2"];
 const browserErrors = new Set();
 const requests = new Set();
 const layoutIssues = [];
@@ -286,7 +286,7 @@ async function desktopFlows() {
       await checkLayout(page, `h${variant} · PC 화면 자판`, "pc", "review");
       await button(page, "화면 자판").click();
       await expect(pupil(page).locator(".keypad")).toBeHidden();
-      await typeLine(page, "3*(X-2)=ㅌ+4", "3(x-2)=x+4");
+      await typeLine(page, "3*(X-2)=ㅌ+4", "3(x−2)=x+4");
       await expect(feedback(page)).toContainText("앞 줄 그대로예요");
       await button(page, "힌트 1 열기").click();
       await expect(button(page, "힌트 2 열기")).toBeDisabled();
@@ -295,7 +295,7 @@ async function desktopFlows() {
       await expect(feedback(page)).toContainText("식으로 읽지 못했어요");
       await expect(button(page, "힌트 2 열기")).toBeDisabled();
       await input(page).fill("");
-      await typeLine(page, "3*ㅌ-6=X+4", "3x-6=x+4");
+      await typeLine(page, "3*ㅌ-6=X+4", "3x−6=x+4");
       await expect(rules(page)).toHaveCount(1);
       await typeLine(page, "2×X=10", "2x=10");
       await expect(rules(page).last()).toContainText(
@@ -352,15 +352,6 @@ async function phoneFlows() {
       await tap(button(page, "힌트 3 열기"));
       await expect(lines(page).last().getByText("본 줄")).toBeVisible();
       await expect(rules(page)).toHaveCount(1);
-      if (variant === "5") {
-        await expect(
-          pupil(page).locator(".answer-note .hint-row[data-open=true]"),
-        ).toHaveCount(3);
-        await tap(button(page, "다음 줄 힌트"));
-        await expect(
-          pupil(page).locator(".answer-note .hint-row[data-open=true]"),
-        ).toHaveCount(1);
-      }
       await keyLine(page, "2x=10");
       await keyLine(page, "x=5");
       await phase(page, "twin");
@@ -380,7 +371,7 @@ async function phoneFlows() {
     await expect(pupil(page).getByText("오늘은 여기까지")).toBeVisible();
     await date(page, "12월 14일");
 
-    await choose(page, "3", "entry");
+    await choose(page, "1", "entry");
     await input(page).fill("2x=9999-9999+9999-9999+9999-9999+10");
     await tap(button(page, "줄 넣기"));
     await expect(lines(page).locator(".equation")).toHaveClass(/\bwrap\b/);
@@ -409,7 +400,7 @@ try {
   await capture("pc");
   await desktopFlows();
   await phoneFlows();
-  assert.equal(shots, 65);
+  assert.equal(shots, 26);
   console.log(JSON.stringify(measurements, null, 2));
   assert.deepEqual(
     {
@@ -424,7 +415,7 @@ try {
     },
   );
   console.log(
-    `${shots} WebP · 5 keyboard flows, 5 touch flows, CDP IME · 0 overflow, 0 browser errors or warnings, 0 external requests`,
+    `${shots} WebP · 2 keyboard flows, 2 touch flows, CDP IME · 0 overflow, 0 browser errors or warnings, 0 external requests`,
   );
 } finally {
   await browser.close();

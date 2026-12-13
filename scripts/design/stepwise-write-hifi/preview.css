@@ -292,7 +292,12 @@ input:focus-visible {
   border-radius: 9px;
   background: var(--key-bg);
   color: var(--panel-ink);
-  font: 25px/1.2 var(--math-font);
+  /* 원장님 12-13 «x를 자동으로 이탤릭체» — 입력칸은 글자마다 꾸밀 수 없어서 x 한 글자만 기운 글꼴을 쓰게 한다.
+     «Stepwise Italic X» 는 U+0078 만 맡는 글꼴(빌드 스크립트)이라 숫자·기호는 그대로 다음 글꼴로 간다.
+     글자 폭을 글꼴이 정하므로 커서 · 선택 · 한글 조합이 그대로 맞는다. */
+  font:
+    25px/1.2 "Stepwise Italic X",
+    var(--math-font);
   caret-color: var(--panel-tag);
 }
 .student button {
@@ -498,158 +503,26 @@ input:focus-visible {
   border-radius: 2px;
 }
 
-/* Notebook rules are CSS lines. Feedback sits in the margin like a red pen note. */
-[data-variant="3"] {
-  --layout-width: 930px;
-  --panel-tag: #9e2336;
-  --panel-line: #cbd9e8;
-  --panel-action: #274871;
-  --feedback-ink: #a02536;
-  --feedback-bg: transparent;
-  background: #efede7;
-}
-[data-variant="3"] .layout {
-  gap: 0;
-  border: 1px solid #d9d7ce;
-  border-radius: 6px 9px 9px 6px;
-  background: #fff;
-  box-shadow: 0 9px 24px #38312714;
-  align-items: stretch;
-}
-[data-variant="3"] .surface {
-  background:
-    repeating-linear-gradient(to bottom, transparent 0 35px, #e0e9f4 35px 36px)
-      0 33px / 100% 36px,
-    #fff;
-}
-[data-variant="3"] .solution {
-  border-right: 1px solid #e6aeb6;
-  background:
-    linear-gradient(
-      to right,
-      transparent calc(70% - 1px),
-      #f0d3d9 calc(70% - 1px) 70%,
-      #fff 70%
-    ),
-    repeating-linear-gradient(to bottom, #fff 0 35px, #e0e9f4 35px 36px) 0
-      33px / 100% 36px;
-}
-[data-variant="3"] .solution,
-[data-variant="3"] .end-panel {
-  border-radius: 6px 0 0 6px;
-}
-[data-variant="3"] .write,
-[data-variant="3"] .end-panel {
-  border-radius: 0 9px 9px 0;
-}
-[data-variant="3"] .written-lines,
-[data-variant="3"] .written-line {
-  border-color: transparent;
-}
-[data-variant="3"] .written-lines {
-  margin-top: 6px;
-}
-[data-variant="3"] .written-line {
-  min-height: 36px;
-  padding-block: 4px;
-}
-[data-variant="3"] .rule-note,
-[data-variant="3"] .feedback[data-tone="wrong"] {
-  font:
-    700 21px/1 "Gaegu",
-    var(--font-pretendard),
-    sans-serif;
-}
-[data-variant="3"] .rule-name {
-  font-weight: inherit;
-}
-[data-variant="3"] .feedback {
-  padding-block: 2px;
-}
-[data-variant="3"] .hints {
-  max-width: 355px;
-  margin-left: auto;
-  background: #fffdf2;
-  border-color: #e6d9b8;
-  border-radius: 3px;
-}
-[data-variant="3"] #line-input {
-  background: #fff;
-  border: 0;
-  border-radius: 0;
-  border-bottom: 1px solid #537295;
-}
-
-[data-device="pc"]
-  [data-variant="3"]
-  #write-form:has(.feedback[data-tone="wrong"]) {
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-}
-[data-device="pc"]
-  [data-variant="3"]
-  #write-form
-  > :is(label, .keyboard-options, .keypad) {
-  grid-column: 1 / -1;
-}
-[data-device="pc"] [data-variant="3"] .feedback[data-tone="wrong"] {
-  align-self: center;
-  font-size: 19px;
-}
-
-[data-variant="4"] {
-  --layout-width: 780px;
-}
-[data-variant="4"] .layout {
-  gap: 14px;
-}
-[data-variant="4"] .surface {
-  border: 1px solid #e2e6ee;
-  border-radius: 21px;
-}
-[data-variant="4"] .question {
-  font-size: 27px;
-}
-[data-variant="4"] .line-number {
-  justify-self: center;
-  min-width: 22px;
-  line-height: 22px;
-  border-radius: 50%;
-  background: var(--green-bg);
-  color: var(--green);
-}
-[data-variant="4"] .viewed .line-number {
-  background: #eef3fa;
-  color: var(--muted);
-}
-[data-variant="4"] .hints {
-  background: #f7f9fd;
-}
-
-[data-variant="5"] .answer-note {
-  --panel-ink: #503e25;
-  --panel-label: #6d5a41;
-  --panel-tag: #704823;
-  --panel-line: #e2d2ad;
-  --key-bg: #fcf0d1;
-  --key-hover: #f5e4b9;
-  background: #fff7df;
-  color: var(--panel-ink);
-  padding: 12px 16px;
-  border-radius: 2px 2px 9px 9px;
-  box-shadow: 0 4px 14px #3f2d1914;
-  margin: -3px 12px 0;
-}
-.answer-note .surface-label {
-  margin-bottom: 3px;
-}
-.answer-note .hint-row[data-open="true"] {
-  background: #fffbef;
-  border-left: 2px solid #b18a50;
-}
-[data-variant="5"] .viewed-tag {
-  border-width: 2px;
-  color: var(--board-accent);
-  transform: rotate(-5deg);
+/* 원장님 12-13 «처음부터 칠판을 좀 여유롭게» — PC 의 두 판은 처음부터 남은 화면 높이를 채운다.
+   줄이 늘어도 판이 자라지 않고, 끝 화면에서도 아래에 빈 칠판이 남는다.
+   받침이 없는 오른쪽 판은 받침이 차지하는 높이만큼 띄워 두 판의 아래 끝을 맞춘다. */
+@media (min-width: 721px) {
+  [data-device="pc"] .layout {
+    flex: 1;
+    align-items: stretch;
+  }
+  [data-device="pc"] .write-column,
+  [data-device="pc"] .board-unit {
+    display: flex;
+    flex-direction: column;
+  }
+  [data-device="pc"] .write-column > .board-unit,
+  [data-device="pc"] .board-unit > .board {
+    flex: 1;
+  }
+  [data-device="pc"] .board-unit:not(:has(> .tray)) {
+    padding-bottom: calc(var(--tray-height) + var(--tray-overlap));
+  }
 }
 
 [data-device="phone"] .student {
@@ -740,40 +613,6 @@ input:focus-visible {
 }
 [data-device="phone"] .hint-button {
   margin-top: 3px;
-}
-[data-device="phone"] [data-variant="3"] .layout {
-  gap: 0;
-}
-[data-device="phone"] [data-variant="3"] .solution {
-  border-right: 0;
-}
-[data-device="phone"] [data-variant="3"] .rule-note {
-  font-size: 18px;
-}
-[data-device="phone"] [data-variant="3"] .hints {
-  max-width: none;
-}
-[data-device="phone"] [data-variant="5"] .answer-note {
-  margin: -6px 0 0;
-  padding: 5px 11px 3px;
-  border-radius: 14px 14px 0 0;
-  position: relative;
-}
-[data-device="phone"] .answer-note:has([data-open="true"]) {
-  animation: slip-in 160ms ease-out;
-}
-@keyframes slip-in {
-  from {
-    clip-path: inset(18px 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-device="phone"] .answer-note {
-    animation: none !important;
-  }
 }
 
 @media (max-width: 720px) {
