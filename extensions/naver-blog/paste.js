@@ -24,7 +24,6 @@
   };
 
   // ── 편집기가 이 프레임에 있는가(최대 60초) ──
-  const TITLE_SEL = ".se-documentTitle .se-text-paragraph, .se-documentTitle .se-title-text";
   const BODY_SEL = ".se-component.se-text:not(.se-documentTitle) .se-text-paragraph";
   let found = false;
   for (let i = 0; i < 120; i++) {
@@ -177,7 +176,17 @@
     return false;
   };
 
-  const titleText = () => ($(TITLE_SEL)?.textContent || "").trim();
+  // 빈 칸에도 폭 없는 공백(\u200B)이 들어 있다 — 그것을 제목으로 읽으면 «이미 있음»으로 건너뛴다(1.0.6)
+  //    회색 안내 글(«제목» 자리 표시)도 제목이 아니다 — 글 칸(paragraph)을 먼저 보고, 자리 표시는 빼고 읽는다
+  const titleEl = () =>
+    $(".se-documentTitle .se-text-paragraph") || $(".se-documentTitle .se-title-text");
+  const titleText = () => {
+    const el = titleEl();
+    if (!el) return "";
+    const copy = el.cloneNode(true);
+    for (const ph of copy.querySelectorAll(".se-placeholder, [class*='placeholder']")) ph.remove();
+    return (copy.textContent || "").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
+  };
   const bodyState = () => {
     const comps = $$(".se-component:not(.se-documentTitle)");
     const imgs = $$(".se-component.se-image, .se-component:not(.se-documentTitle) img").length;
@@ -188,7 +197,7 @@
   // 제목 — 비어 있을 때만
   let titleOk = !payload.title || titleText().length > 0;
   if (!titleOk) {
-    const el = $(TITLE_SEL);
+    const el = titleEl();
     if (el) {
       focusAt(el);
       const before = titleText();
