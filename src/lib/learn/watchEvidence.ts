@@ -25,6 +25,11 @@ export type WatchReport = {
     | "rate"
     | "seek";
 };
+type WatchPoint = Pick<WatchReport, "positionMs" | "receivedAtMs">;
+
+export function isContinuousWatchKind(kind: string): boolean {
+  return kind === "playing" || kind === "heartbeat" || kind === "rate";
+}
 
 type Observation = {
   revisionId: string;
@@ -40,6 +45,7 @@ export function classifyReport(
   revision: Revision,
   previous: WatchReport | null,
   current: WatchReport,
+  runStart?: WatchPoint,
 ): Observation {
   const result: Observation = {
     revisionId: revision.id,
@@ -62,10 +68,7 @@ export function classifyReport(
   const end = clamp(current.positionMs);
   const distance = end - start;
   const elapsed = current.receivedAtMs - previous.receivedAtMs;
-  const continuous =
-    previous.kind === "playing" ||
-    previous.kind === "heartbeat" ||
-    previous.kind === "rate";
+  const continuous = isContinuousWatchKind(previous.kind);
   const skipTolerance = continuous ? 0 : POSITION_TOLERANCE_MS;
   if (distance > skipTolerance && (elapsed > 0 || current.kind === "seek"))
     result.skip = [start, end];
@@ -81,10 +84,13 @@ export function classifyReport(
     !(current.playbackRate > 0 && current.playbackRate <= MAX_RATE)
   )
     return result;
-  if (
-    distance > elapsed * MAX_RATE + POSITION_TOLERANCE_MS ||
-    (current.kind === "seek" && distance > 0)
-  )
+  if (current.kind === "seek" && distance > 0) return result;
+
+  // 직전 수신이 늦어도 묶음 전체의 경과 시간으로 판단하고, 여유는 한 번만 적용한다.
+  const baseline = runStart ?? previous;
+  const runElapsed = current.receivedAtMs - baseline.receivedAtMs;
+  const runDistance = end - clamp(baseline.positionMs);
+  if (runDistance > runElapsed * MAX_RATE + POSITION_TOLERANCE_MS)
     return result;
 
   result.accepted = true;

@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import {
   POSITION_TOLERANCE_MS,
   classifyReport,
+  isContinuousWatchKind,
   summarizeWatch,
   type WatchReport,
 } from "./watchEvidence";
@@ -276,10 +277,37 @@ export function saveWatchEvent(
           playbackRate: Number(last.playbackRate),
         }
       : null;
-    const observation = classifyReport(revision, previous, {
-      ...input,
-      receivedAtMs: now.getTime(),
-    });
+    // 직전이 재생 시작이나 거절이면 직전 위치가 이미 새 기준점이다.
+    const boundary =
+      last?.accepted &&
+      last.kind !== "playing" &&
+      isContinuousWatchKind(last.kind) &&
+      input.kind !== "playing"
+        ? await tx.lectureWatchEvent.findFirst({
+            where: {
+              sessionId: session.id,
+              OR: [
+                { kind: { notIn: ["heartbeat", "rate"] } },
+                { accepted: false },
+              ],
+            },
+            orderBy: { sequence: "desc" },
+            select: { kind: true, positionMs: true, receivedAt: true },
+          })
+        : null;
+    const runStart =
+      boundary && isContinuousWatchKind(boundary.kind)
+        ? {
+            positionMs: boundary.positionMs,
+            receivedAtMs: boundary.receivedAt.getTime(),
+          }
+        : undefined;
+    const observation = classifyReport(
+      revision,
+      previous,
+      { ...input, receivedAtMs: now.getTime() },
+      runStart,
+    );
     const old = await tx.lectureWatchSummary.findUnique({ where });
     const overlaps =
       observation.time && old

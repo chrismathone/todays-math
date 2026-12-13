@@ -164,7 +164,7 @@ it("순번 재전송은 확인 응답을 유지하고 건너뜀에는 기대 순
   expect(tx.lectureWatchEvent.create).not.toHaveBeenCalled();
 });
 
-it("운영 사건열의 22ms 시작과 32ms 재개는 이어 보고 600ms 전진에서는 멈춘다", async () => {
+function recordSequence() {
   const publishedLecture = { ...lecture, seconds: 400 };
   const publishedRevision = { ...revision, durationMs: 400_000 };
   tx.conceptLecture.findUnique.mockResolvedValue(publishedLecture);
@@ -173,10 +173,24 @@ it("운영 사건열의 22ms 시작과 32ms 재개는 이어 보고 600ms 전진
     ...session,
     revision: publishedRevision,
   });
-  tx.lectureWatchEvent.findFirst.mockResolvedValue(null);
+  const events: (Omit<typeof event, "kind"> & { kind: string })[] = [];
+  tx.lectureWatchEvent.findFirst.mockImplementation(
+    async ({ where }) =>
+      events.findLast(
+        (row) =>
+          row.sessionId === where.sessionId &&
+          (!where.OR ||
+            where.OR.some(
+              (boundary: { kind?: { notIn: string[] }; accepted?: boolean }) =>
+                boundary.kind
+                  ? !boundary.kind.notIn.includes(row.kind)
+                  : row.accepted === boundary.accepted,
+            )),
+      ) ?? null,
+  );
   tx.lectureWatchEvent.findMany.mockResolvedValue([]);
   tx.lectureWatchEvent.create.mockImplementation(async ({ data }) => {
-    tx.lectureWatchEvent.findFirst.mockResolvedValue(data);
+    events.push(data);
     return data;
   });
   tx.lectureWatchSummary.upsert.mockImplementation(async ({ update }) => {
@@ -200,6 +214,130 @@ it("운영 사건열의 22ms 시작과 32ms 재개는 이어 보고 600ms 전진
       },
       at(receivedAtMs),
     );
+  return { send, publishedLecture };
+}
+
+it("운영에서 늦게 받은 7번 주기 보고 뒤에도 8번 멈춤까지 인정한다", async () => {
+  const { send } = recordSequence();
+  // 실측 6~8번의 직전에는 재생 시작과 정상 주기 보고를 둔다.
+  await send("playing", 25_090, 17_311);
+  for (let elapsed = 5_000; elapsed <= 20_000; elapsed += 5_000)
+    await send("heartbeat", 25_090 + elapsed, 17_311 + elapsed);
+  await expect(send("heartbeat", 50_090, 42_311)).resolves.toMatchObject({
+    sequence: 6,
+    accepted: true,
+  });
+  await expect(send("heartbeat", 55_096, 49_338)).resolves.toMatchObject({
+    sequence: 7,
+    accepted: true,
+  });
+  await expect(send("paused", 58_523, 50_724)).resolves.toMatchObject({
+    sequence: 8,
+    accepted: true,
+  });
+  expect(tx.lectureWatchEvent.create).toHaveBeenLastCalledWith({
+    data: expect.objectContaining({
+      mediaStartMs: 55_096,
+      mediaEndMs: 58_523,
+      playStartedAt: at(49_338),
+    }),
+  });
+  expect(tx.lectureWatchSummary.upsert).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      update: expect.objectContaining({
+        coveredIntervals: [[25_090, 58_523]],
+        playMs: BigInt(33_413),
+        skipIntervals: [],
+        unverifiedMs: BigInt(0),
+      }),
+    }),
+  );
+});
+
+it.each([
+  [20_500, true],
+  [20_501, false],
+])(
+  "묶음의 전진량 %ims를 누적 상한과 비교한다",
+  async (positionMs, accepted) => {
+    const { send } = recordSequence();
+    await send("playing", 0, 0);
+    await expect(send("heartbeat", 10_500, 5_000)).resolves.toMatchObject({
+      accepted: true,
+    });
+    // 직전 보고와 비교하면 둘 다 통과하지만, 묶음 전체의 여유는 500ms다.
+    await expect(send("heartbeat", positionMs, 10_000)).resolves.toMatchObject({
+      accepted,
+    });
+  },
+);
+
+it.each([
+  ["heartbeat", 25_001],
+  ["seek", 10_000],
+] as const)(
+  "누적 한계 안에서도 긴 공백과 앞으로 감기는 거절한다 (%s)",
+  async (kind, receivedAtMs) => {
+    const { send } = recordSequence();
+    await send("playing", 0, 0);
+    await send("heartbeat", 5_000, 5_000);
+    await expect(send(kind, 15_000, receivedAtMs)).resolves.toMatchObject({
+      accepted: false,
+    });
+    expect(tx.lectureWatchEvent.create).toHaveBeenLastCalledWith({
+      data: expect.objectContaining({ skipStartMs: 5_000, skipEndMs: 15_000 }),
+    });
+  },
+);
+
+it.each([
+  ["paused", 5_000],
+  ["seek", 50_000],
+] as const)("%s 이후의 재생 보고부터 새 묶음으로 센다", async (kind, start) => {
+  const { send } = recordSequence();
+  await send("playing", 0, 0);
+  await send("heartbeat", 5_000, 5_000);
+  await send(kind, start, 6_000);
+  await send("playing", start, 20_000);
+  await send("rate", start + 2_000, 22_000);
+  await expect(send("heartbeat", start + 5_100, 22_500)).resolves.toMatchObject(
+    { accepted: true },
+  );
+  // 새 묶음에서 500ms 여유를 다 쓰면 앞 묶음에서 남은 시간은 빌려 쓸 수 없다.
+  await expect(send("heartbeat", start + 6_501, 23_000)).resolves.toMatchObject(
+    { accepted: false },
+  );
+});
+
+it("거절한 주기 보고를 새 기준점으로 두고 기존 건너뜀은 보존한다", async () => {
+  const { send } = recordSequence();
+  await send("playing", 0, 0);
+  await send("heartbeat", 5_000, 5_000);
+  await expect(send("heartbeat", 25_000, 6_000)).resolves.toMatchObject({
+    accepted: false,
+  });
+  await expect(send("heartbeat", 30_000, 11_000)).resolves.toMatchObject({
+    accepted: true,
+  });
+  await expect(send("paused", 33_000, 12_000)).resolves.toMatchObject({
+    accepted: true,
+  });
+  expect(tx.lectureWatchSummary.upsert).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      update: expect.objectContaining({
+        coveredIntervals: [
+          [0, 5_000],
+          [25_000, 33_000],
+        ],
+        skipIntervals: [[5_000, 25_000]],
+        unverifiedMs: BigInt(20_000),
+      }),
+    }),
+  );
+});
+
+it("운영 사건열의 22ms 시작과 32ms 재개는 이어 보고 600ms 전진에서는 멈춘다", async () => {
+  const { send, publishedLecture } = recordSequence();
 
   await send("buffering", 0, 0);
   await send("playing", 22, 1000);

@@ -6,6 +6,36 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+it("이어 보기의 첫 재생 전 버퍼링은 빼고 재생 중 버퍼링은 보낸다", async () => {
+  vi.useFakeTimers();
+  const sent: unknown[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (path: string, init: RequestInit) => {
+      if (path.endsWith("/sessions"))
+        return Response.json({ data: { id: "세션" } });
+      const body = JSON.parse(String(init.body));
+      sent.push(body);
+      return Response.json({ data: { sequence: body.sequence } });
+    }),
+  );
+  const reporter = createWatchReporter({
+    source: "list",
+    lectureId: "강의",
+    providerVideoId: "영상",
+  });
+  reporter.start();
+  reporter.report("buffering", 0, 1);
+  reporter.report("buffering", 39, 1);
+  reporter.report("playing", 39, 1);
+  reporter.report("buffering", 42, 1);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(sent).toMatchObject([
+    { kind: "playing", positionMs: 39_000, sequence: 1 },
+    { kind: "buffering", positionMs: 42_000, sequence: 2 },
+  ]);
+});
+
 it("실패한 순번을 다시 보내고 숨김과 종료도 순서대로 확인받는다", async () => {
   vi.useFakeTimers();
   const sent: { kind: string; sequence: number; keepalive: boolean }[] = [];

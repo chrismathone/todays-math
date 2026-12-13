@@ -29,6 +29,7 @@ export function createWatchReporter(
   let sending = false;
   let requested = false;
   let keepalive = false;
+  let hasPlayed = false;
   let closed = false;
   let stopped = false;
   let retry: ReturnType<typeof setTimeout> | undefined;
@@ -104,6 +105,9 @@ export function createWatchReporter(
       persistent = false,
     ) {
       if (closed || stopped || !Number.isFinite(seconds)) return;
+      // 이어 보기 위치로 옮기는 동안에는 재생기가 0초를 먼저 보고할 수 있다.
+      if (!hasPlayed && kind === "buffering") return;
+      if (kind === "playing") hasPlayed = true;
       requested = true;
       keepalive ||= persistent;
       // 장기 통신 장애에서 브라우저 메모리와 오래된 위치의 연속 재전송을 제한한다.
