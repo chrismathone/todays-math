@@ -3065,6 +3065,26 @@ export const lessonTargets = {
     section: "삼각형의 두 변의 중점을 연결한 선분",
     concepts: ["m2-07-04-c1", "m2-07-04-c2", "m2-07-04-c3"],
   },
+  "g3-lesson-carry-value": {
+    grade: "초3",
+    section: "1-4-5 십의 자리와 일의 자리에서 올림이 있는 (몇십몇)×(몇)",
+    concepts: ["e3-1-4-5-c1", "e3-1-4-5-c2"],
+  },
+  "g3-lesson-next-dividend": {
+    grade: "초3",
+    section: "2-2-4 (세 자리 수)÷(한 자리 수)",
+    concepts: ["e3-2-2-4-c1"],
+  },
+  "g4-lesson-square-window": {
+    grade: "초4",
+    section: "2-4-7 여러 가지 사각형",
+    concepts: ["e4-2-4-7-c1"],
+  },
+  "g4-lesson-cross-cords": {
+    grade: "초4",
+    section: "2-6-3 대각선",
+    concepts: ["e4-2-6-3-c2"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
