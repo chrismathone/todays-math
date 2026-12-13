@@ -13,6 +13,8 @@ import { ADVANCED_STUDY_FAMILIES } from "./families/advanced";
 import { MIDDLE_STUDY_FAMILIES } from "./families/middle";
 import { M1_LOWER_MCQ } from "./families/multipleChoice/m1Lower";
 import { M1_GEOMETRY_MCQ } from "./families/multipleChoice/m1Geometry";
+import { M1_COVERAGE_MCQ } from "./families/multipleChoice/m1Coverage";
+import { M1_UPPER_MCQ } from "./families/multipleChoice/m1Upper";
 import { M2_LOWER_MCQ } from "./families/multipleChoice/m2Lower";
 import { M2_UPPER_MCQ } from "./families/multipleChoice/m2Upper";
 import { M3_GAP_MCQ } from "./families/multipleChoice/m3Gaps";
@@ -111,6 +113,8 @@ export function defaultStudyFamilies(
       ...MIDDLE_STUDY_FAMILIES,
       ...M1_LOWER_MCQ,
       ...M1_GEOMETRY_MCQ,
+      ...M1_COVERAGE_MCQ,
+      ...M1_UPPER_MCQ,
       ...M2_LOWER_MCQ,
       ...M2_UPPER_MCQ,
       ...M3_GAP_MCQ,

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { generateExamStudy } from "@/lib/examStudy/generate";
 import { M1_GEOMETRY_MCQ } from "@/lib/examStudy/families/multipleChoice/m1Geometry";
 import { M1_LOWER_MCQ } from "@/lib/examStudy/families/multipleChoice/m1Lower";
+import { M1_COVERAGE_MCQ } from "@/lib/examStudy/families/multipleChoice/m1Coverage";
+import { M1_UPPER_MCQ } from "@/lib/examStudy/families/multipleChoice/m1Upper";
 import { M2_LOWER_MCQ } from "@/lib/examStudy/families/multipleChoice/m2Lower";
 import { M2_UPPER_MCQ } from "@/lib/examStudy/families/multipleChoice/m2Upper";
 import { M3_GAP_MCQ } from "@/lib/examStudy/families/multipleChoice/m3Gaps";
@@ -14,6 +16,8 @@ import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 const batch = [
   ...M1_LOWER_MCQ,
   ...M1_GEOMETRY_MCQ,
+  ...M1_COVERAGE_MCQ,
+  ...M1_UPPER_MCQ,
   ...M2_LOWER_MCQ,
   ...M2_UPPER_MCQ,
   ...M3_GAP_MCQ,
