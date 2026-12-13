@@ -2400,6 +2400,46 @@ export const lessonTargets = {
     section: "2-3-4 점대칭도형과 그 성질 알아보기",
     concepts: ["e5-2-3-4-c4", "e5-2-3-4-c5", "e5-2-3-4-c7"],
   },
+  "g5-lesson-c-labels": {
+    grade: "초5",
+    section: "2-5-1 직사각형 6개로 둘러싸인 도형",
+    concepts: ["e5-2-5-1-c1", "e5-2-5-1-c3", "e5-2-5-1-c4"],
+  },
+  "g5-lesson-c-parallel": {
+    grade: "초5",
+    section: "2-5-3 직육면체의 성질",
+    concepts: ["e5-2-5-3-c1", "e5-2-5-3-c4"],
+  },
+  "g5-lesson-c-view": {
+    grade: "초5",
+    section: "2-5-4 직육면체의 겨냥도",
+    concepts: ["e5-2-5-4-c1"],
+  },
+  "g5-lesson-c-net": {
+    grade: "초5",
+    section: "2-5-5 정육면체의 전개도",
+    concepts: ["e5-2-5-5-c1"],
+  },
+  "g5-lesson-c-box-net": {
+    grade: "초5",
+    section: "2-5-6 직육면체의 전개도",
+    concepts: ["e5-2-5-6-c1"],
+  },
+  "g5-lesson-c-level": {
+    grade: "초5",
+    section: "2-6-1 평균 알아보기",
+    concepts: ["e5-2-6-1-c1"],
+  },
+  "g5-lesson-c-chance": {
+    grade: "초5",
+    section: "2-6-3 일이 일어날 가능성",
+    concepts: ["e5-2-6-3-c1", "e5-2-6-3-c2"],
+  },
+  "g5-lesson-c-outcomes": {
+    grade: "초5",
+    section: "2-6-3 일이 일어날 가능성",
+    concepts: ["e5-2-6-3-c5", "e5-2-6-3-c6"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
