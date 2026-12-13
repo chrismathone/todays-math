@@ -5472,6 +5472,56 @@ export const lessonTargets = {
     section: "1-6-5 단위분수의 크기 비교",
     concepts: ["e3-1-6-5-c1", "e3-1-6-5-c2", "e3-1-6-5-c3"],
   },
+  "g3-lesson-high-two-zero-columns": {
+    grade: "초3",
+    section: "2-1-1 (세 자리 수)×(한 자리 수) (1)",
+    concepts: ["e3-2-1-1-c1", "e3-2-1-1-c2", "e3-2-1-1-c3"],
+  },
+  "g3-lesson-high-three-carries": {
+    grade: "초3",
+    section: "2-1-2 (세 자리 수)×(한 자리 수) (2)",
+    concepts: ["e3-2-1-2-c1", "e3-2-1-2-c2", "e3-2-1-2-c3"],
+  },
+  "g3-lesson-high-tile-boards": {
+    grade: "초3",
+    section: "2-1-3 (몇십)×(몇십), (몇십몇)×(몇십), (몇)×(몇십몇)",
+    concepts: ["e3-2-1-3-c1", "e3-2-1-3-c2", "e3-2-1-3-c3"],
+  },
+  "g3-lesson-high-misaligned-sum": {
+    grade: "초3",
+    section: "2-1-4 (몇십몇)×(몇십몇)",
+    concepts: ["e3-2-1-4-c1", "e3-2-1-4-c2", "e3-2-1-4-c3"],
+  },
+  "g3-lesson-high-quotient-tally": {
+    grade: "초3",
+    section: "2-2-1 내림이 없는 (몇십)÷(몇), (몇십몇)÷(몇)",
+    concepts: ["e3-2-2-1-c1", "e3-2-2-1-c2", "e3-2-2-1-c3"],
+  },
+  "g3-lesson-high-change-of-tens": {
+    grade: "초3",
+    section: "2-2-2 내림이 있는 (몇십)÷(몇), (몇십몇)÷(몇)",
+    concepts: ["e3-2-2-2-c1", "e3-2-2-2-c2", "e3-2-2-2-c3"],
+  },
+  "g3-lesson-high-division-divisor": {
+    grade: "초3",
+    section: "2-2-4 (세 자리 수)÷(한 자리 수)",
+    concepts: ["e3-2-2-4-c1", "e3-2-2-4-c2", "e3-2-2-4-c3"],
+  },
+  "g3-lesson-high-compass-tour": {
+    grade: "초3",
+    section: "2-3-3 원 그리기",
+    concepts: ["e3-2-3-3-c1", "e3-2-3-3-c2", "e3-2-3-3-c3"],
+  },
+  "g3-lesson-high-book-share": {
+    grade: "초3",
+    section: "2-4-3 분수만큼은 얼마인지 알아보기 (2)",
+    concepts: ["e3-2-4-3-c1", "e3-2-4-3-c2", "e3-2-4-3-c3"],
+  },
+  "g3-lesson-high-graph-recount": {
+    grade: "초3",
+    section: "2-6-2 그림그래프로 나타내기",
+    concepts: ["e3-2-6-2-c1", "e3-2-6-2-c2", "e3-2-6-2-c3"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
