@@ -63,7 +63,7 @@ function make([
     .sort((x, y) => x - y);
   const ref = hits * size;
   const answers: number[] = [];
-  let tie = false;
+  let tie = 0;
   const work = choices.map((x) => {
     const y = size - x;
     const u = (x * r) / 100,
@@ -72,7 +72,7 @@ function make([
     const score = part * whole;
     const ok = bigger ? score > ref : score < ref;
     if (ok) answers.push(x);
-    if (score === ref) tie = true;
+    if (score === ref) tie = x;
     return `오전반이 $${x}$명이면 오후반은 $${size}-${x}=${y}$명이다. 두 반의 도수는 $${x}\\times${c}=${u}$명과 $${y}\\times${d}=${v}$명으로 합이 $${u}+${v}=${part}$명이다. $${part}\\times${whole}=${score}${score === ref ? "" : score > ref ? `>${ref}` : `<${ref}`}$이므로 ${score === ref ? "전체 상대도수가 같아 제외한다" : ok ? "조건에 맞는다" : "조건과 반대이다"}.`;
   });
   const answer = people(requireList(answers));
@@ -103,7 +103,7 @@ function make([
       `나 수영장의 상대도수는 오전반에서 ${rate(r)}, 오후반에서 ${rate(s)}이다. 각각의 기약분수에 반 인원을 곱한 값이 정수여야 하므로 오전반 인원은 $${den1}$의 배수, 오후반 인원은 $${den2}$의 배수이다.`,
       `두 반 모두 상대도수가 주어졌으므로 빈 반은 없다. $${large}$의 배수 중 $${size}$보다 작은 양의 수는 ${list(trials)}이다. 따라서 ${start} 인원을 이 순서로 정하면 ${other} 인원은 차례로 ${trials.map((t) => `$${size}-${t}=${size - t}$명`).join(", ")}이다.`,
       `이 중 ${other} 인원이 $${small}$의 배수인 경우만 남기면 오전반 인원은 ${people(choices)}이다. 나 수영장의 도수를 $x$명이라 하면 비교할 두 상대도수는 $\\frac{x}{${size}}$와 $\\frac{${hits}}{${whole}}$이다.`,
-      `두 분수에 같은 양수 $${size}\\times${whole}=${size * whole}$을 곱하면 각각 $x\\times${whole}$과 $${hits}\\times${size}=${ref}$이다. 앞의 값이 뒤의 값보다 ${bigger ? "커야" : "작아야"} 한다.`,
+      `두 분수에 같은 양수 $${size}\\times${whole}=${size * whole}$을 곱해도 대소는 바뀌지 않는다. 첫 분수는 분모 $${size}$와 곱하는 수 $${size}$가 약분되어 $x\\times${whole}$이 된다. 둘째 분수는 분모 $${whole}$과 곱하는 수 $${whole}$이 약분되어 $${hits}\\times${size}=${ref}$이 된다. 앞의 값이 뒤의 값보다 ${bigger ? "커야" : "작아야"} 한다.`,
       ...work,
       `조건에 맞는 경우마다 앞에서 구한 도수만큼을 해당 계급에 넣고 나머지를 다른 계급에 넣을 수 있다. 예를 들어 오전반 $${first}$명과 오후반 $${otherSize}$명일 때 각 반의 상대도수는 $\\frac{${(first * r) / 100}}{${first}}=${c}$와 $\\frac{${(otherSize * s) / 100}}{${otherSize}}=${d}$로 표와 같다. 따라서 답은 ${answer}이다.`,
     ],
@@ -125,8 +125,8 @@ function make([
         `오전반이 $${first}$명일 때 나 수영장 전체의 상대도수를 구했다.`,
         `두 수영장의 상대도수를 같은 분모 $${size * whole}$로 통분해 분자를 비교하고 두 반의 나머지 인원도 배정했다.`,
         tie
-          ? "전체의 상대도수가 같은 경우까지 포함했다."
-          : "각 반에서의 대소만 보고 전체에서는 비교 결과가 바뀔 수 없다고 했다.",
+          ? `오전반 $${tie}$명일 때 두 수영장의 상대도수가 같은데도 포함했다.`
+          : `나 수영장의 상대도수 $${c}$와 $${d}$만 보고 오전반 $${first}$명일 때도 전체의 대소가 바뀌지 않는다고 했다.`,
       ),
     ],
   };

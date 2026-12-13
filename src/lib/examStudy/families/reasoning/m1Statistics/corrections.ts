@@ -89,6 +89,11 @@ function make([
         : "작은 쪽에서 큰 쪽으로 고친 경우";
   const n = values.length * 2;
   const example = hits[0];
+  const absent = values[values.length - 1] + 1;
+  const direction = hits.find(
+    ([x, y]) => !hits.some(([before, after]) => before === y && after === x),
+  );
+  if (!direction) throw Error("고치는 방향에 따른 차이를 확인해야 합니다.");
   const sorted = values.flatMap((v) =>
     Array<number>(2 + Number(v === example[1]) - Number(v === example[0])).fill(
       v,
@@ -113,20 +118,20 @@ function make([
       mark(
         `처음에 없던 수를 쓰면 $${values.length - 1}$종류가 공동 최빈값이 되고 기존의 다른 수를 쓰면 그 수만 세 번 나옴을 보였다.`,
         `$${example[0]}$을 한 번 지워도 다른 수는 두 번씩 남음을 밝혔다.`,
-        `고치기 전후의 횟수를 비교하여 유일한 최빈값의 횟수가 $3$일 수밖에 없음을 보였다.`,
-        `새로 적는 수는 처음에 없어도 무조건 최빈값이 된다고 보았다.`,
+        `최빈값을 두 번 이하로 유지하려면 ${list(values)} 중 한 수만 줄어드는 점을 이용해 남은 수가 공동 최빈값이 됨을 보였다.`,
+        `$${example[0]}$을 처음에 없던 $${absent}$로 고쳐도 최빈값이 하나라고 보았다.`,
       ),
       mark(
         `가운데 두 자리를 구별하여 가능한 중앙값 $${lower}$, $${unchanged}$, $${upper}$의 발생 조건을 모두 밝혔다.`,
         `$${n}$개 중 $${n / 2}$번째와 $${n / 2 + 1}$번째를 찾아 평균을 내야 함을 밝혔다.`,
         `서로 다른 두 수를 순서 있게 고르는 $${values.length}\\times${values.length - 1}=${values.length * (values.length - 1)}$가지의 자료를 다시 정렬하여 중앙값을 비교했다.`,
-        `고친 뒤에도 가운데 두 자리가 반드시 처음과 같다고 여겼다.`,
+        `$${c}$를 $${a}$로 고쳐도 중앙값이 처음의 $${unchanged}$로 유지된다고 보았다.`,
       ),
       mark(
         `중앙값이 $${limit}$ ${relation}인 경우를 가려 두 조건을 만족하는 $${hits.length}$쌍을 모두 확인했다.`,
         `가능한 짝 ${pairs([example])}에서 최빈값과 중앙값을 모두 확인했다.`,
         `중앙값이 $${limit}$ ${relation}인 자료에서 세 번 나온 수 하나를 한 번만 나온 수로 되돌려 처음 기록과 비교했다.`,
-        `잘못 적은 수와 바른 수의 순서를 구별하지 않아 가능한 짝을 빠뜨렸다.`,
+        `${pairs([direction])}의 순서를 뒤집은 ${pairs([[direction[1], direction[0]]])}도 허용했다.`,
       ),
     ],
   };
