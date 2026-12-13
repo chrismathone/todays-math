@@ -17,3 +17,4 @@ export { g4Foundations } from "./foundations/g4";
 export { g4Lessons } from "./lessons/g4";
 export { g3PlaceLessons } from "./lessons/g3Place";
 export { g3MeasureTermsLessons } from "./lessons/g3MeasureTerms";
+export { g3FractionTermsLessons } from "./lessons/g3FractionTerms";

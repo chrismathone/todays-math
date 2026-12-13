@@ -2095,6 +2095,56 @@ export const lessonTargets = {
     section: "2-6-2 그림그래프로 나타내기",
     concepts: ["e3-2-6-2-c1"],
   },
+  "g3-lesson-c-pieces": {
+    grade: "초3",
+    section: "1-6-1 똑같이 나누기",
+    concepts: ["e3-1-6-1-c2", "e3-1-6-1-c3"],
+  },
+  "g3-lesson-c-read-fraction": {
+    grade: "초3",
+    section: "1-6-2 분수 알아보기(1)",
+    concepts: ["e3-1-6-2-c2", "e3-1-6-2-c3", "e3-1-6-2-c4"],
+  },
+  "g3-lesson-c-whole": {
+    grade: "초3",
+    section: "1-6-3 분수 알아보기(2)",
+    concepts: ["e3-1-6-3-c3"],
+  },
+  "g3-lesson-c-unit": {
+    grade: "초3",
+    section: "1-6-5 단위분수의 크기 비교",
+    concepts: ["e3-1-6-5-c1"],
+  },
+  "g3-lesson-c-decimal-point": {
+    grade: "초3",
+    section: "1-6-6 소수 알아보기",
+    concepts: ["e3-1-6-6-c1", "e3-1-6-6-c2", "e3-1-6-6-c3"],
+  },
+  "g3-lesson-c-tenths": {
+    grade: "초3",
+    section: "1-6-7 소수의 크기 비교",
+    concepts: ["e3-1-6-7-c3"],
+  },
+  "g3-lesson-c-compare-shares": {
+    grade: "초3",
+    section: "2-4-2 분수만큼은 얼마인지 알아보기 (1)",
+    concepts: ["e3-2-4-2-c3"],
+  },
+  "g3-lesson-c-steps": {
+    grade: "초3",
+    section: "2-4-3 분수만큼은 얼마인지 알아보기 (2)",
+    concepts: ["e3-2-4-3-c2"],
+  },
+  "g3-lesson-c-classify": {
+    grade: "초3",
+    section: "2-4-4 진분수와 가분수 알아보기",
+    concepts: ["e3-2-4-4-c1", "e3-2-4-4-c3", "e3-2-4-4-c4"],
+  },
+  "g3-lesson-c-mixed": {
+    grade: "초3",
+    section: "2-4-5 대분수 알아보기",
+    concepts: ["e3-2-4-5-c3"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
