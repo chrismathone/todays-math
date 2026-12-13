@@ -1895,6 +1895,61 @@ export const lessonTargets = {
     section: "다항식의 덧셈과 뺄셈",
     concepts: ["m2-01-07-c2", "m2-01-07-c5"],
   },
+  "m2-lesson-c-event": {
+    grade: "중2",
+    section: "경우의 수",
+    concepts: ["m2-09-01-c1", "m2-09-01-c2", "m2-09-01-c3"],
+  },
+  "m2-lesson-c-alternatives": {
+    grade: "중2",
+    section: "경우의 수",
+    concepts: ["m2-09-01-c4", "m2-09-01-c6"],
+  },
+  "m2-lesson-c-row": {
+    grade: "중2",
+    section: "여러 가지 경우의 수",
+    concepts: ["m2-09-02-c1", "m2-09-02-c2"],
+  },
+  "m2-lesson-c-relative-frequency": {
+    grade: "중2",
+    section: "확률의 뜻과 성질",
+    concepts: ["m2-09-03-c1"],
+  },
+  "m2-lesson-c-bounds": {
+    grade: "중2",
+    section: "확률의 뜻과 성질",
+    concepts: ["m2-09-03-c3", "m2-09-03-c4"],
+  },
+  "m2-lesson-c-none": {
+    grade: "중2",
+    section: "확률의 뜻과 성질",
+    concepts: ["m2-09-03-c5", "m2-09-03-c6"],
+  },
+  "m2-lesson-c-field": {
+    grade: "중2",
+    section: "확률의 뜻과 성질",
+    concepts: ["m2-09-03-c7"],
+  },
+  "m2-lesson-c-or-and": {
+    grade: "중2",
+    section: "확률의 계산",
+    concepts: ["m2-09-04-c2", "m2-09-04-c3"],
+  },
+  "m2-lesson-c-restore": {
+    grade: "중2",
+    section: "확률의 계산",
+    concepts: ["m2-09-04-c4", "m2-09-04-c5"],
+  },
+  "m2-lesson-c-retry": {
+    grade: "중2",
+    section: "확률의 계산",
+    concepts: ["m2-09-04-c6"],
+  },
+  "m2-lesson-c-one": {
+    grade: "중2",
+    section: "확률의 계산",
+    concepts: ["m2-09-04-c7"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =

@@ -32,3 +32,4 @@ export { m2TrianglesLessons } from "./lessons/m2Triangles";
 export { m2QuadrilateralsLessons } from "./lessons/m2Quadrilaterals";
 export { m2SimilarityLessons } from "./lessons/m2Similarity";
 export { m2PythagorasLessons } from "./lessons/m2Pythagoras";
+export { m2ProbabilityLessons } from "./lessons/m2Probability";

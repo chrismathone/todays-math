@@ -94,6 +94,7 @@ function compile(source: Sources) {
     ...source.m2QuadrilateralsLessons,
     ...source.m2SimilarityLessons,
     ...source.m2PythagorasLessons,
+    ...source.m2ProbabilityLessons,
   ];
   return {
     reasoningAuthors,
