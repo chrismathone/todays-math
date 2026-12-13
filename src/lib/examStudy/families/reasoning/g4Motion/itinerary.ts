@@ -88,8 +88,9 @@ function make([
                 : twice,
         );
         const desc = dirs.join("·");
-        let col = x,
-          row = a,
+        // Intermediate cells need not be starting cells in any of the plans.
+        let col: number = x,
+          row: number = a,
           inside = true;
         const steps: string[] = [];
         for (const [j, dir] of dirs.entries()) {
@@ -111,6 +112,7 @@ function make([
             break;
           }
           const next = forward ? origin + n : origin - n;
+          check(Number.isInteger(next) && next >= 1 && next <= bound);
           steps.push(
             `${label}에서 $${origin}${forward ? "+" : "-"}${n}=${next}$번째`,
           );

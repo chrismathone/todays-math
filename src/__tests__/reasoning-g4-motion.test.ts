@@ -1524,9 +1524,13 @@ it.each(families)(
           staticLayout: true,
         }),
       );
-      const svg = html.match(/<svg\b[^>]*>[\s\S]*?<\/svg>/g) ?? [];
-      expect(svg.length).toBe(q.figureSpec ? 1 : 0);
-      if (q.figureSpec) expect(checkStudyGrid(q.figureSpec, svg[0])).toBe(true);
+      const svgs = html.match(/<svg\b[^>]*>[\s\S]*?<\/svg>/g) ?? [];
+      if (q.figureSpec) {
+        const [svg] = svgs;
+        if (!svg) throw new Error("인쇄 지면에 모눈 그림이 없습니다.");
+        expect(checkStudyGrid(q.figureSpec, svg)).toBe(true);
+      }
+      expect(svgs).toHaveLength(q.figureSpec ? 1 : 0);
       const view = document.createElement("div");
       view.innerHTML = html;
       expect(view.querySelector(".katex-error")).toBeNull();
@@ -1536,7 +1540,7 @@ it.each(families)(
         const tex = t
           .querySelector("annotation")
           ?.textContent?.replace(/^\\displaystyle /, "");
-        expect(tex).toBeTruthy();
+        if (!tex?.trim()) throw new Error("인쇄 지면에 수식 원문이 없습니다.");
         t.replaceWith("$" + tex + "$");
       }
       const body = [...view.querySelectorAll("p")]
