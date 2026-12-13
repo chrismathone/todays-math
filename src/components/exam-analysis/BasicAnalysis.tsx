@@ -4,6 +4,7 @@ import {
   Fragment,
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -750,17 +751,20 @@ export function SchoolStats({
   onSave,
   startEditing = false,
   onClose,
+  returnFocus,
 }: {
   stats: ExamStats | null;
-  /** 저장 · 지우기(null). 실패하면 문장을 던진다 — 칸은 열린 채 남는다 */
+  /** 저장 · 지우기(null). 실패하면 문장을 던진다 — 창은 열린 채 남는다 */
   onSave: (next: ExamStats | null) => Promise<void>;
   /**
    * 머리의 [학교 공지 지표 입력]으로 열 때(원장님 2026-12-13 — 본문 위 한 줄을 걷고 «문제 추출로 열기» 옆으로).
-   * 입력 칸으로 바로 열리고, 값이 없을 때 본문의 열기 줄은 그리지 않는다.
+   * 입력 창으로 바로 열리고, 값이 없을 때 본문의 열기 줄은 그리지 않는다.
    */
   startEditing?: boolean;
-  /** 입력 칸이 닫힐 때(저장 · 닫기) — 머리 단추로 연 쪽이 자리를 걷는다 */
+  /** 입력 창이 닫힐 때(저장 · 취소 · Esc) — 머리 단추로 연 쪽이 자리를 걷는다 */
   onClose?: () => void;
+  /** 머리 단추로 열 때 그 단추 — 창이 닫히면 초점이 돌아간다(없으면 본문의 [수정]) */
+  returnFocus?: RefObject<HTMLButtonElement | null>;
 }) {
   const [draft, setDraft] = useState<Stats>(() =>
     startEditing ? draftOf(stats) : EMPTY,
@@ -772,10 +776,21 @@ export function SchoolStats({
   };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const editRef = useRef<HTMLButtonElement>(null);
+  const linkRef = useRef<HTMLButtonElement>(null);
+  const firstRef = useRef<HTMLInputElement>(null);
+  const formId = useId();
+  // 창의 틀(PickerDialog)은 열 때 머리 단추에 초점을 둔다 — 부모의 효과가 뒤에 돌아 첫 칸으로 옮긴다
+  useEffect(() => {
+    if (editing) firstRef.current?.focus();
+  }, [editing]);
   const open = () => {
     setDraft(draftOf(stats));
     setError(null);
     setEditing(true);
+  };
+  const close = () => {
+    if (!busy) setEditing(false);
   };
   const num = (v: string) => v.replace(/[^0-9.]/g, "");
   const save = async (next: ExamStats | null) => {
@@ -791,6 +806,7 @@ export function SchoolStats({
     }
   };
 
+  let dialog: ReactNode = null;
   if (editing) {
     const ach = GRADES.map((g) => draft[g])
       .filter(Boolean)
@@ -798,129 +814,143 @@ export function SchoolStats({
     const achSum = ach.length ? round1(ach.reduce((a, v) => a + v, 0)) : null;
     const field = (
       label: string,
-      key: keyof Stats,
+      key: "subjectAverage" | "examinees" | "standardDeviation",
       unit: string,
       ph: string,
+      first = false,
     ) => (
       <label className={b.statField}>
         <span>{label}</span>
-        <span>
-          <input
-            inputMode="decimal"
-            value={draft[key]}
-            placeholder={ph}
-            onChange={(e) => setDraft({ ...draft, [key]: num(e.target.value) })}
-          />
-          <small>{unit}</small>
-        </span>
+        <input
+          ref={first ? firstRef : undefined}
+          inputMode="decimal"
+          aria-label={label}
+          data-size={key}
+          value={draft[key]}
+          placeholder={ph}
+          onChange={(e) => setDraft({ ...draft, [key]: num(e.target.value) })}
+        />
+        {unit && <small>{unit}</small>}
       </label>
     );
-    return (
-      <section className={b.statsBox} aria-label="학교 공지 지표 입력">
-        <div className={b.statsHead}>
-          <strong>학교 공지 지표 입력</strong>
-          <button
-            type="button"
-            className={`${b.mini} ${b.iconBtn}`}
-            aria-label="닫기"
-            onClick={() => setEditing(false)}
+    dialog = (
+      <div className={b.statsDialogWidth}>
+        <PickerDialog
+          title="학교 공지 지표 입력"
+          size="fit"
+          phone="fit"
+          cancelLabel="취소"
+          doneLabel={busy ? "저장 중…" : "저장"}
+          doneDisabled={busy}
+          doneForm={formId}
+          returnFocus={
+            startEditing && returnFocus
+              ? returnFocus
+              : stats
+                ? editRef
+                : linkRef
+          }
+          onCancel={close}
+          onClose={close}
+        >
+          <form
+            id={formId}
+            className={b.statsForm}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!busy) void save(statsOf(draft));
+            }}
           >
-            <Icon name="close" size={16} />
-          </button>
-        </div>
-        <p className={b.small}>
-          학교가 공지한 값만 적으세요.{" "}
-          <strong>모르는 항목은 비워 두면 됩니다</strong> — 빈 칸은 저장되지
-          않고, 총평도 아는 값만 사용합니다.
-        </p>
-        <div className={b.statGrid3}>
-          {field("과목평균", "subjectAverage", "점", "73.4")}
-          {field("응시자 수", "examinees", "명", "188")}
-          {field("표준편차", "standardDeviation", "", "15.2")}
-        </div>
-        <p className={b.small}>
-          성취도 분포 (%)
-          {achSum !== null && (
-            <span
-              className={Math.abs(achSum - 100) > 3 ? b.warnText : b.mutedText}
-            >
-              {" "}
-              합 {achSum}%{Math.abs(achSum - 100) > 3 && " — 확인해 보세요"}
-            </span>
-          )}
-        </p>
-        <div className={b.statGrid5}>
-          {GRADES.map((g) => (
-            <label key={g} className={b.statGrade}>
-              <span>{g}</span>
+            <p className={b.small}>
+              학교가 공지한 값만 적고, 모르는 항목은 비워 둡니다.
+            </p>
+            <div className={b.statRow}>
+              {field("과목평균", "subjectAverage", "점", "73.4", true)}
+              {field("응시자 수", "examinees", "명", "188")}
+              {field("표준편차", "standardDeviation", "", "15.2")}
+            </div>
+            <div role="group" aria-labelledby={`${formId}-ach`}>
+              <p id={`${formId}-ach`} className={b.statLegend}>
+                성취도 분포
+                {achSum !== null && (
+                  <span
+                    className={
+                      Math.abs(achSum - 100) > 3 ? b.warnText : b.mutedText
+                    }
+                  >
+                    {" "}
+                    합 {achSum}%
+                    {Math.abs(achSum - 100) > 3 && " — 확인해 보세요"}
+                  </span>
+                )}
+              </p>
+              <div className={b.statRow}>
+                {GRADES.map((g) => (
+                  <label key={g} className={b.statField}>
+                    <span>{g}</span>
+                    <input
+                      inputMode="decimal"
+                      aria-label={`성취도 ${g} 비율`}
+                      data-size="grade"
+                      value={draft[g]}
+                      onChange={(e) =>
+                        setDraft({ ...draft, [g]: num(e.target.value) })
+                      }
+                    />
+                    <small>%</small>
+                  </label>
+                ))}
+              </div>
+            </div>
+            <label className={b.statField}>
+              <span>출처</span>
               <input
-                inputMode="decimal"
-                aria-label={`성취도 ${g} 비율`}
-                value={draft[g]}
-                onChange={(e) =>
-                  setDraft({ ...draft, [g]: num(e.target.value) })
-                }
+                aria-label="출처"
+                data-size="source"
+                value={draft.source}
+                placeholder="학교 공지 / 성적표"
+                maxLength={60}
+                onChange={(e) => setDraft({ ...draft, source: e.target.value })}
               />
             </label>
-          ))}
-        </div>
-        <label className={b.statField}>
-          <span>출처</span>
-          <input
-            value={draft.source}
-            placeholder="학교 공지 / 성적표"
-            maxLength={60}
-            onChange={(e) => setDraft({ ...draft, source: e.target.value })}
-          />
-        </label>
-        {error && (
-          <p className={b.warnText} role="alert">
-            {error}
-          </p>
-        )}
-        <div className={b.statActions}>
-          <button
-            type="button"
-            className={w.primaryButton}
-            disabled={busy}
-            onClick={() => void save(statsOf(draft))}
-          >
-            {busy ? "저장 중…" : "저장"}
-          </button>
-          <button
-            type="button"
-            className={w.outlineButton}
-            disabled={busy}
-            onClick={() => setEditing(false)}
-          >
-            취소
-          </button>
-          {stats && (
-            <button
-              type="button"
-              className={`${b.mini} ${b.textLink}`}
-              disabled={busy}
-              onClick={() => void save(null)}
-            >
-              지우기
-            </button>
-          )}
-        </div>
-      </section>
+            {error && (
+              <p className={b.warnText} role="alert">
+                {error}
+              </p>
+            )}
+            {stats && (
+              <div className={b.statActions}>
+                <button
+                  type="button"
+                  className={`${b.mini} ${b.textLink}`}
+                  disabled={busy}
+                  onClick={() => void save(null)}
+                >
+                  지우기
+                </button>
+              </div>
+            )}
+          </form>
+        </PickerDialog>
+      </div>
     );
   }
 
   if (!stats) {
-    if (onClose) return null;
+    if (onClose) return dialog;
     return (
-      <button
-        type="button"
-        className={`${b.mini} ${b.statsLink}`}
-        onClick={open}
-      >
-        <SchoolStatsIcon />
-        학교 공지 지표 입력 (과목평균·성취도 분포)
-      </button>
+      <>
+        <button
+          ref={linkRef}
+          type="button"
+          className={`${b.mini} ${b.statsLink}`}
+          onClick={open}
+        >
+          <SchoolStatsIcon />
+          학교 공지 지표 입력 (과목평균·성취도 분포)
+        </button>
+        {dialog}
+      </>
     );
   }
 
@@ -930,59 +960,63 @@ export function SchoolStats({
     : [];
   const total = achievementSum(stats);
   return (
-    <section className={b.statsBox} aria-label="학교 공지 지표">
-      <div className={b.statsHead}>
-        <strong>학교 공지 지표</strong>
-        <button
-          type="button"
-          className={`${b.mini} ${b.iconBtn}`}
-          aria-label="수정"
-          onClick={open}
-        >
-          <Icon name="edit" size={15} />
-        </button>
-      </div>
-      <dl className={b.statValues}>
-        {stats.subjectAverage !== null && (
-          <div>
-            <dt>과목평균</dt>
-            <dd>
-              {stats.subjectAverage}
-              <small>점</small>
-            </dd>
-          </div>
-        )}
-        {stats.examinees !== null && (
-          <div>
-            <dt>응시자</dt>
-            <dd>
-              {stats.examinees}
-              <small>명</small>
-            </dd>
-          </div>
-        )}
-        {stats.standardDeviation !== null && (
-          <div>
-            <dt>표준편차</dt>
-            <dd>{stats.standardDeviation}</dd>
-          </div>
-        )}
-      </dl>
-      {achieved.length > 0 && (
-        <div
-          className={b.achRow}
-          title={total !== null ? `합 ${total}%` : undefined}
-        >
-          {achieved.map((g) => (
-            <span key={g}>
-              <small>{g}</small>
-              {stats.achievement![g]}%
-            </span>
-          ))}
+    <>
+      <section className={b.statsBox} aria-label="학교 공지 지표">
+        <div className={b.statsHead}>
+          <strong>학교 공지 지표</strong>
+          <button
+            ref={editRef}
+            type="button"
+            className={`${b.mini} ${b.iconBtn}`}
+            aria-label="수정"
+            onClick={open}
+          >
+            <Icon name="edit" size={15} />
+          </button>
         </div>
-      )}
-      {attribution && <p className={b.attribution}>{attribution}</p>}
-    </section>
+        <dl className={b.statValues}>
+          {stats.subjectAverage !== null && (
+            <div>
+              <dt>과목평균</dt>
+              <dd>
+                {stats.subjectAverage}
+                <small>점</small>
+              </dd>
+            </div>
+          )}
+          {stats.examinees !== null && (
+            <div>
+              <dt>응시자</dt>
+              <dd>
+                {stats.examinees}
+                <small>명</small>
+              </dd>
+            </div>
+          )}
+          {stats.standardDeviation !== null && (
+            <div>
+              <dt>표준편차</dt>
+              <dd>{stats.standardDeviation}</dd>
+            </div>
+          )}
+        </dl>
+        {achieved.length > 0 && (
+          <div
+            className={b.achRow}
+            title={total !== null ? `합 ${total}%` : undefined}
+          >
+            {achieved.map((g) => (
+              <span key={g}>
+                <small>{g}</small>
+                {stats.achievement![g]}%
+              </span>
+            ))}
+          </div>
+        )}
+        {attribution && <p className={b.attribution}>{attribution}</p>}
+      </section>
+      {dialog}
+    </>
   );
 }
 

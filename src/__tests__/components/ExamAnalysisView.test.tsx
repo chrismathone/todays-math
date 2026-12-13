@@ -617,7 +617,7 @@ describe("시험지 한 장", () => {
     await screen.findByRole("button", { name: "1번 난이도 2 — 눌러서 고치기" });
   });
 
-  it("학교 공지 지표 — 아는 값만 저장(PATCH examStats) · 저장된 값과 입력자 줄", async () => {
+  it("학교 공지 지표 — 겹쳐 뜨는 창에서 아는 값만 저장(PATCH examStats) · 저장된 값과 입력자 줄", async () => {
     const saved = detail({
       examStats: {
         subjectAverage: 73.4,
@@ -637,14 +637,25 @@ describe("시험지 한 장", () => {
     fireEvent.click(
       screen.getByRole("button", { name: /학교 공지 지표 입력/ }),
     );
-    fireEvent.change(screen.getByPlaceholderText("73.4"), {
+    // 본문의 큰 상자가 아니라 겹쳐 뜨는 창(원장님 2026-12-13)
+    const box = screen.getByRole("dialog", { name: "학교 공지 지표 입력" });
+    expect(
+      screen.queryByRole("region", { name: "학교 공지 지표 입력" }),
+    ).not.toBeInTheDocument();
+    const dlg = within(box);
+    // 열리면 첫 칸(과목평균)에 초점
+    expect(dlg.getByRole("textbox", { name: "과목평균" })).toHaveFocus();
+    fireEvent.change(dlg.getByRole("textbox", { name: "과목평균" }), {
       target: { value: "73.4" },
     });
-    fireEvent.change(screen.getByPlaceholderText("학교 공지 / 성적표"), {
+    fireEvent.change(dlg.getByRole("textbox", { name: "출처" }), {
       target: { value: "학교 공지" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "저장" }));
+    fireEvent.click(dlg.getByRole("button", { name: "저장" }));
     await screen.findByRole("region", { name: "학교 공지 지표" });
+    expect(
+      screen.queryByRole("dialog", { name: "학교 공지 지표 입력" }),
+    ).not.toBeInTheDocument();
     expect(calls.find((c) => c.method === "PATCH")!.body).toEqual({
       examStats: {
         subjectAverage: 73.4,
@@ -659,6 +670,67 @@ describe("시험지 한 장", () => {
     expect(
       screen.getByText(/학교 공지 · 강사 가 입력 · 2026\.05\.10/),
     ).toBeInTheDocument();
+  });
+
+  it("학교 공지 지표 창 — 저장 실패면 열린 채 오류 · Esc 로 닫으면 연 단추로 초점", async () => {
+    await openPaper(detail(), (c) =>
+      c.method === "PATCH" && c.url === "/api/exam-analysis/p1"
+        ? ok({ error: { message: "저장하지 못했습니다." } }, 500)
+        : undefined,
+    );
+    const opener = screen.getByRole("button", { name: /학교 공지 지표 입력/ });
+    fireEvent.click(opener);
+    const box = screen.getByRole("dialog", { name: "학교 공지 지표 입력" });
+    fireEvent.change(within(box).getByRole("textbox", { name: "응시자 수" }), {
+      target: { value: "188" },
+    });
+    fireEvent.click(within(box).getByRole("button", { name: "저장" }));
+    expect(await within(box).findByRole("alert")).toHaveTextContent(
+      "저장하지 못했습니다.",
+    );
+    expect(box).toBeInTheDocument();
+    fireEvent(box, new Event("cancel", { cancelable: true }));
+    expect(
+      screen.queryByRole("dialog", { name: "학교 공지 지표 입력" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /학교 공지 지표 입력/ }),
+    ).toHaveFocus();
+  });
+
+  it("저장된 학교 공지 지표의 [수정]도 같은 창 — 값이 채워져 열리고 [취소]로 닫는다", async () => {
+    await openPaper(
+      detail({
+        examStats: {
+          subjectAverage: 73.4,
+          examinees: 188,
+          standardDeviation: null,
+          achievement: null,
+          source: null,
+          enteredBy: null,
+          enteredAt: null,
+        },
+      }),
+    );
+    const region = screen.getByRole("region", { name: "학교 공지 지표" });
+    const edit = within(region).getByRole("button", { name: "수정" });
+    fireEvent.click(edit);
+    const box = screen.getByRole("dialog", { name: "학교 공지 지표 입력" });
+    expect(within(box).getByRole("textbox", { name: "과목평균" })).toHaveValue(
+      "73.4",
+    );
+    expect(within(box).getByRole("textbox", { name: "응시자 수" })).toHaveValue(
+      "188",
+    );
+    // 저장된 상자는 창 뒤 본문에 그대로
+    expect(
+      screen.getByRole("region", { name: "학교 공지 지표" }),
+    ).toBeInTheDocument();
+    fireEvent.click(within(box).getByRole("button", { name: "취소" }));
+    expect(
+      screen.queryByRole("dialog", { name: "학교 공지 지표 입력" }),
+    ).not.toBeInTheDocument();
+    expect(edit).toHaveFocus();
   });
 
   it("올린 뒤(분석 없음) — [분석 실행] 이 분석을 부르고 끝나면 다시 읽는다", async () => {
