@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import {
   growPageBoxes,
+  inkProbeFromPhoto,
   PAGE_CONTENT_BOTTOM,
   type InkProbe,
   type PageBox,
@@ -106,6 +107,77 @@ describe("growPageBoxes", () => {
     expect(result[3]).toEqual(wide);
   });
 
+  // 원장님 2026-12-13 — 경명여고 미적분Ⅰ 폰 사진: 왼쪽 단 마지막 문제(3번) 칸이 쪽 아래 꼬리말
+  // «2026학년도 (2)학기 … 경명여자고등학교»까지 내려갔다. 꼬리말 위의 쪽 폭 가로줄에서 끊고 ⑤ 줄까지 걷는다.
+  describe("쪽 아래 꼬리말 가로줄", () => {
+    const rule = box(20, 800, 980, 802); // 두 단을 가로지르는 꼬리말 위 줄
+    const footerText = box(30, 812, 400, 826); // «2026학년도 (2)학기 …»
+    const q3 = box(100, 400, 500, 560); // 모델 영역 — ⑤ 줄(545~555)에서 끝남
+    const q3Choices = box(120, 545, 300, 555);
+    const q6 = box(530, 400, 930, 700);
+
+    it("모델 영역이 꼬리말까지 내려왔으면 가로줄에서 끊고 마지막 잉크(⑤ 줄)까지 걷는다", () => {
+      const tall = box(100, 400, 500, 900);
+      const [cut] = growPageBoxes([tall, q6], {
+        ink: inkAt(q3Choices, rule, footerText),
+      });
+      expect(edges(cut).bottom).toBeGreaterThanOrEqual(555);
+      expect(edges(cut).bottom).toBeLessThan(570);
+    });
+
+    it("단의 마지막 문제를 넓혀도 가로줄을 넘지 않는다(그림자 · 워터마크가 이어져도)", () => {
+      // ⑤ 줄 아래로 이어진 잉크(워터마크 · 남은 그림자) — 줄 위 20칸은 비어 넓히기가 줄 · 꼬리말까지 건너뛰려 한다
+      const shade = box(110, 560, 480, 780);
+      const [grown] = growPageBoxes([q3, q6], {
+        ink: inkAt(q3Choices, shade, rule, footerText),
+      });
+      expect(edges(grown).bottom).toBeLessThanOrEqual(800);
+    });
+
+    it("한 단 안의 가로줄(수직선 · 그래프 축)은 꼬리말이 아니다", () => {
+      const axis = box(110, 800, 490, 802); // 왼쪽 단 폭만
+      const tall = box(100, 400, 500, 900);
+      const [kept] = growPageBoxes([tall, q6], {
+        ink: inkAt(q3Choices, axis, box(120, 810, 300, 880)),
+      });
+      expect(edges(kept).bottom).toBe(900);
+    });
+
+    it("줄 아래에서 시작하는 문제가 있으면 문항 사이 구분선이다 — 끊지 않는다", () => {
+      const tall = box(100, 400, 500, 900);
+      const below = box(530, 820, 930, 930);
+      const [kept] = growPageBoxes([tall, below], {
+        ink: inkAt(q3Choices, rule, box(120, 810, 300, 880)),
+      });
+      expect(edges(kept).bottom).toBe(900);
+    });
+
+    it("쪽 위쪽의 가로줄(머리 줄)은 보지 않는다", () => {
+      const header = box(20, 300, 980, 302);
+      const tall = box(100, 250, 500, 560);
+      const [kept] = growPageBoxes([tall], {
+        ink: inkAt(header, q3Choices),
+      });
+      expect(edges(kept).bottom).toBe(560);
+    });
+  });
+
+  describe("사진 그림자 — 잉크는 둘레 밝기에 견준다", () => {
+    it("어두운 그림자 바탕(회색 90)은 잉크가 아니고, 그 위 글자(회색 20)는 잉크다", () => {
+      const w = 200;
+      const h = 200;
+      const grey = new Uint8Array(w * h).fill(240);
+      for (let y = 100; y < 200; y++)
+        for (let x = 0; x < w; x++) grey[y * w + x] = 90; // 아래 절반 그림자
+      for (let y = 150; y < 154; y++)
+        for (let x = 40; x < 80; x++) grey[y * w + x] = 20; // 그림자 위 글자
+      const ink = inkProbeFromPhoto(grey, w, h);
+      expect(ink(0, 1000, 850, 900)).toBe(false); // 그림자만
+      expect(ink(200, 400, 750, 770)).toBe(true); // 글자
+      expect(ink(0, 1000, 100, 400)).toBe(false); // 흰 바탕
+    });
+  });
+
   it("grows the gutter-side edge over clipped text, stopping before the gutter", () => {
     const clipped = box(500, 650, 512, 665); // «f(x)에» 의 잘린 끝
     const [, grown16] = growPageBoxes([p15, p16, p17, p18], {
@@ -154,6 +226,24 @@ describe("truncated last choice warning", () => {
       })),
       confidence: "high",
     });
+
+  it("번호를 못 읽은 응답(number 0)도 버리지 않고 «번호 모름»으로 받는다 — 2026-12-13 14번", () => {
+    const parsed = NativeOcrItemSchema.parse({
+      number: 0,
+      contents: [{ type: "text", value: "사각형 PAQB의 넓이의 최솟값은?" }],
+      choices: [],
+      confidence: "medium",
+    });
+    expect(parsed.number).toBeUndefined();
+    expect(normalizeNativeOcr(parsed).ocr.number).toBeUndefined();
+    expect(() =>
+      NativeOcrItemSchema.parse({
+        number: -1,
+        contents: [],
+        confidence: "low",
+      }),
+    ).toThrow();
+  });
 
   it("says the last choice may be cut when ①–④ are read in order", () => {
     const { ocr, warnings } = normalizeNativeOcr(item(4));

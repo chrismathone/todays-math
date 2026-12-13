@@ -183,6 +183,7 @@ bbox는 첨부 INPUT 이미지 전체의 왼쪽 위 (0,0), 오른쪽 아래 (100
 머리말·페이지 번호·순수 정답표는 문제로 만들지 않는다. 2단 지면은 왼쪽 단 위에서 아래, 오른쪽 단 위에서 아래 순서다. 한 문제의 소문항은 하나의 영역으로 묶는다.
 표지·빈 페이지 등 실제 문제가 없는 페이지는 반드시 problems: []를 출력한다. 없는 문제를 만들거나 추측하지 않는다.
 bbox는 전체 이미지의 왼쪽 위를 (0,0), 오른쪽 아래를 (1000,1000)으로 하는 좌표다. left/top은 시작점, width/height는 크기다. 문제 번호와 도형도 포함하고 옆 문제는 포함하지 않는다.
+bbox 아래 끝은 그 문제의 마지막 인쇄 줄(객관식은 ⑤ 보기 줄, 그림·표가 더 아래면 그 끝)이다. 쪽 아래 꼬리말(학년도·학기·시험 이름·쪽 번호·학교 이름·저작권 안내)과 그 위 가로줄, 학생 손글씨 풀이·낙서·채점 표시는 bbox에 넣지 않는다. 다만 인쇄된 본문·보기·그림·표는 하나도 잘라 내지 않는다 — 애매하면 인쇄 내용을 포함하는 쪽으로 잡는다.
 정답이 지면에 인쇄된 경우만 answer에 옮긴다. 인쇄되지 않았다면 빈 문자열이다. problems는 최대 30개다.
 ${FIGURES}
 각 문제의 figures bbox도 원본 페이지 전체 좌표다. 부모 문제 bbox에 상대적인 좌표가 아니다. 해당 문제 영역 안의 그림만 포함한다.
@@ -253,7 +254,11 @@ const ResultSchema = z.object({
   problems: z
     .array(
       z.object({
-        number: z.number().int().positive().max(10000).optional(),
+        // 번호를 못 읽으면 모델은 0 을 낸다 — 버리지 않고 «번호 모름»(2026-12-13 14번)
+        number: z.preprocess(
+          (v) => (v === 0 || v === null ? undefined : v),
+          z.number().int().positive().max(10000).optional(),
+        ),
         ocr: MathgenProblemDataSchema.optional(),
         content: text.default(""),
         answer: text.default(""),

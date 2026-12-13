@@ -28,7 +28,8 @@ const SubQuestionSchema = z.object({
 const layout = z.enum(["auto", "1x5", "2x3", "3x2", "5x1"]);
 export const MathgenProblemDataSchema = z.object({
   contentEdited: z.boolean().optional(),
-  number: z.number().int().positive().max(10000),
+  /** 인쇄된 문제 번호 — 모델이 번호를 못 읽으면 없다(원장님 2026-12-13 «14번 인식») */
+  number: z.number().int().positive().max(10000).optional(),
   blocks,
   choiceGroups: choices,
   subQuestions: z.array(SubQuestionSchema).max(100),
@@ -48,7 +49,12 @@ const NativeBoxSchema = z.object({
 });
 export const NativeOcrItemSchema = z.object({
   answer: text.optional(),
-  number: z.number().int().positive().max(10000),
+  // 번호가 크롭 밖으로 잘렸거나 흐리면 모델은 0 을 낸다 — 응답 전체를 버리지 않고 «번호 모름»으로 받는다.
+  // 2026-12-13 14번: 본문 · 보기를 다 읽고도 number 0 하나로 네 번 거절됐다.
+  number: z.preprocess(
+    (v) => (v === 0 || v === null ? undefined : v),
+    z.number().int().positive().max(10000).optional(),
+  ),
   contents: blocks,
   choices: choices.default([]),
   subQuestions: z.array(SubQuestionSchema).max(100).default([]),

@@ -449,3 +449,21 @@ export function drawStudioSample(): HTMLCanvasElement {
   );
   return canvas;
 }
+
+/**
+ * 수학 — 크롭을 고친 문제를 새 크롭으로 다시 읽을까(원장님 2026-12-13 «크롭 조정이 의미가 없다»). 문제 크롭이 실제로
+ * 바뀌었고, 이미 읽었거나 읽는 중이며(읽는 중이면 옛 크롭이라 결과가 버려진다), 원장님이 글을 손으로 고치지 않았을 때.
+ */
+export function studioRereadAfterCrop(
+  crop: {
+    rect: StudioCrop["rect"];
+    content: string;
+    ocr?: { contentEdited?: boolean } | undefined;
+  },
+  nextRect: StudioCrop["rect"],
+  { ocrBusy }: { ocrBusy: boolean },
+): boolean {
+  if (JSON.stringify(nextRect) === JSON.stringify(crop.rect)) return false;
+  if (crop.ocr?.contentEdited) return false;
+  return Boolean(crop.content.trim() || crop.ocr || ocrBusy);
+}
