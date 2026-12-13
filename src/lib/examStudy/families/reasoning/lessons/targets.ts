@@ -3375,6 +3375,36 @@ export const lessonTargets = {
     section: "2-6-4 모양 만들기와 채우기",
     concepts: ["e4-2-6-4-c1", "e4-2-6-4-c2"],
   },
+  "m1-lesson-three-crossings": {
+    grade: "중1",
+    section: "평행선",
+    concepts: ["m1-05-05-c1", "m1-05-05-c4"],
+  },
+  "m1-lesson-stacked-balls": {
+    grade: "중1",
+    section: "구의 겉넓이와 부피",
+    concepts: ["m1-07-06-c3"],
+  },
+  "m2-lesson-table-sign": {
+    grade: "중2",
+    section: "일차함수의 그래프의 성질",
+    concepts: ["m2-04-04-c1", "m2-04-04-c2"],
+  },
+  "m2-lesson-parallel-angles": {
+    grade: "중2",
+    section: "삼각형에서 평행선 사이의 선분의 길이의 비",
+    concepts: ["m2-07-01-c1"],
+  },
+  "m2-lesson-half-angle-midpoint": {
+    grade: "중2",
+    section: "삼각형의 각의 이등분선",
+    concepts: ["m2-07-02-c1", "m2-07-02-c2"],
+  },
+  "m2-lesson-equal-gaps": {
+    grade: "중2",
+    section: "평행선 사이의 선분의 길이의 비",
+    concepts: ["m2-07-03-c1", "m2-07-03-c2"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
