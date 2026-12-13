@@ -7,6 +7,10 @@ import { airTime } from "./m3Layers/airTime";
 import { vertexReadings } from "./m3Layers/vertexReadings";
 import { parallelogram } from "./m3Layers/parallelogram";
 import { upperCount } from "./m3Layers/upperCount";
+import { neighbourPairs } from "./m3Layers/neighbourPairs";
+import { coefficientSigns } from "./m3Layers/coefficientSigns";
+import { splitAngle } from "./m3Layers/splitAngle";
+import { changedValues } from "./m3Layers/changedValues";
 
 export const m3LayersFamilies: readonly ReasoningFamily[] = [
   presses,
@@ -17,6 +21,10 @@ export const m3LayersFamilies: readonly ReasoningFamily[] = [
   vertexReadings,
   parallelogram,
   upperCount,
+  neighbourPairs,
+  coefficientSigns,
+  splitAngle,
+  changedValues,
 ];
 
 export const m3LayersAnchors: Readonly<Record<string, readonly string[]>> = {
@@ -28,4 +36,8 @@ export const m3LayersAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m3-layers-vertex-readings": ["m3-04-02-c7", "m3-04-02-c2"],
   "reasoning-m3-layers-parallelogram": ["m3-05-03-c2", "m3-05-03-c5"],
   "reasoning-m3-layers-upper-count": ["m3-07-01-c4", "m3-07-01-c6"],
+  "reasoning-m3-layers-neighbour-pairs": ["m3-03-03-c3", "m3-03-03-c2"],
+  "reasoning-m3-layers-coefficient-signs": ["m3-04-02-c6"],
+  "reasoning-m3-layers-split-angle": ["m3-05-03-c4", "m3-05-03-c7"],
+  "reasoning-m3-layers-changed-values": ["m3-07-01-c10", "m3-07-01-c7"],
 };

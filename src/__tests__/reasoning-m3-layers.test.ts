@@ -678,3 +678,210 @@ it("기준 이상인 개수의 상한과 가능한 최솟값을 실제 정수 �
     expect(numbers(f.solve(shifted))).toEqual([k, ...minima.map((x) => x + 1)]);
   }
 });
+
+it("홀수와 짝수 두 쌍을 원래 네 수로 세고 합, 두 곱, 각 연속 조건을 없앤 반례를 찾는다", () => {
+  const f = family("neighbour-pairs");
+  for (const c of f.cases) {
+    const [total, w, score] = numbers(c.content);
+    expect(c.parameters).toEqual({ total, w, score });
+    const values: number[][] = [];
+    const lost = new Set<string>();
+    const test = (a: number, b: number, i: number, j: number) => {
+      const valid = a * (a + i) + w * b * (b + j) === score;
+      const fullSum = 2 * a + i + 2 * b + j === total;
+      if (valid && fullSum && i === 2 && j === 2) values.push([a, b]);
+      if (valid && !fullSum && i === 2 && j === 2) lost.add("합");
+      if (!valid && fullSum && i === 2 && j === 2) lost.add("곱");
+      if (valid && fullSum && i !== 2) lost.add("홀수의 차");
+      if (valid && fullSum && j !== 2) lost.add("짝수의 차");
+    };
+    // Both adjacent products are nonnegative except (-1)×1, so this
+    // window contains every solution to the original conditions.
+    for (let a = -41; a <= 41; a += 2)
+      for (let b = -40; b <= 40; b += 2) test(a, b, 2, 2);
+    expect(c.answer).toBe(tuples(values.sort((a, b) => a[1] - b[1])));
+    for (let a = -99; a < 100; a += 2)
+      for (let gap = 6; gap < 96; gap += 4) {
+        const b = (total - gap - 2) / 2 - a;
+        if (b % 2 === 0) {
+          test(a, b, gap, 2);
+          test(a, b, 2, gap);
+        }
+      }
+    expect(lost.size, c.content).toBe(4);
+    // Keeping -1,1 for the odd pair and the fixed sum forces a different
+    // positive multiplier and hence a different pair of minima.
+    const b = total / 2 - 1,
+      other = (score + 1) / (b * (b + 2));
+    expect(b % 2).toBe(0);
+    expect(other).not.toBe(w);
+    expect(-1 + other * b * (b + 2)).toBeCloseTo(score);
+    expect(() =>
+      f.solve(c.content.replace("연속하는 두 홀수", "서로 다른 두 홀수")),
+    ).toThrow();
+  }
+});
+
+it("세 계수의 절댓값과 방향, 축 위치, 함숫값을 하나씩 바꾸어 가능한 그래프를 다시 찾는다", () => {
+  const f = family("coefficient-signs");
+  function trials(ms: number[], up: boolean, left: boolean, value: number) {
+    const rows: number[][] = [];
+    for (const x of ms)
+      for (const y of ms)
+        for (const z of ms) {
+          if (new Set([x, y, z]).size !== 3) continue;
+          const a = up ? x : -x,
+            b = up === left ? y : -y;
+          for (const k of [z, -z])
+            if (a - b + k === value) rows.push([a, b, k]);
+        }
+    return rows.sort(([a, b], [d, e]) => a - d || b - e);
+  }
+  for (const c of f.cases) {
+    const [r, s, t] = numbers(c.content).slice(1, 4),
+      magnitudes = [r, s, t];
+    const value = +c.content.match(/함숫값은 \$(-?\d+)\$/)![1],
+      up = c.content.includes("아래로");
+    expect(c.parameters).toEqual({ magnitudes, up, value });
+    const full = trials(magnitudes, up, true, value);
+    expect(c.answer).toBe(tuples(full));
+    expect(trials(magnitudes, !up, true, value).length).toBeGreaterThan(0);
+    expect(trials(magnitudes, up, false, value).length).toBeGreaterThan(0);
+    expect(
+      range(-40, 40).some(
+        (y) => y !== value && trials(magnitudes, up, true, y).length,
+      ),
+    ).toBe(true);
+    for (const i of range(0, 2)) {
+      const alternative = range(1, 60).find(
+        (n) =>
+          !magnitudes.includes(n) &&
+          trials(
+            magnitudes.map((x, j) => (i === j ? n : x)),
+            up,
+            true,
+            value,
+          ).length,
+      );
+      expect(alternative).toBeDefined();
+      const changed = c.content.replace(
+        `$${magnitudes[i]}$`,
+        `$${alternative}$`,
+      );
+      expect(f.solve(changed)).not.toBe(c.answer);
+    }
+    const reversed = c.content.replace(
+      `$${r}$, $${s}$, $${t}$`,
+      `$${t}$, $${s}$, $${r}$`,
+    );
+    expect(f.solve(reversed)).toBe(c.answer);
+    expect(() => f.solve(c.content.replace("왼쪽", "오른쪽"))).toThrow();
+  }
+});
+
+it("둘로 갈린 각의 양쪽 배치에서 실제 높이와 밑변의 비 및 전체 넓이를 검산한다", () => {
+  const f = family("split-angle");
+  const sine = (degrees: number) => Math.sin((degrees * Math.PI) / 180);
+  function shapes(p: number, q: number, gap: number, a: number, b: number) {
+    return [
+      [a, b],
+      [b, a],
+    ]
+      .flatMap(([left, right]) => {
+        const rate = (p * sine(right)) / (q * sine(left));
+        if (rate < 1 + 1e-8) return [];
+        const y = gap / (rate - 1),
+          x = gap + y;
+        const height = x * sine(left),
+          other = y * sine(right);
+        expect(height / other).toBeCloseTo(p / q);
+        expect(x - y).toBeCloseTo(gap);
+        const area = (x * y * sine(180 - left - right)) / 2;
+        const cevi = (2 * area) / (height + other);
+        const projection = x * sine(90 - left);
+        const base = Math.hypot(
+          projection - y * sine(90 - right),
+          height + other,
+        );
+        expect(Math.hypot(height, projection - cevi) / base).toBeCloseTo(
+          p / (p + q),
+        );
+        return [[x, y, area / Math.sqrt(3)]];
+      })
+      .sort(([a], [b]) => a - b);
+  }
+  for (const c of f.cases) {
+    const [p, q, a, b, difference] = numbers(c.content);
+    expect(c.parameters).toEqual({ p, q, difference });
+    const rows = shapes(p, q, difference, a, b);
+    expect(c.answer).toBe(
+      rows
+        .map(
+          ([x, y, z]) =>
+            `$(${Math.round(x)},${Math.round(y)},${Math.round(z)}\\sqrt{3})$`,
+        )
+        .join(", "),
+    );
+    for (const alt of [
+      shapes(p + 1, q, difference, a, b),
+      shapes(p, q + 1, difference, a, b),
+      shapes(p, q, difference + 1, a, b),
+      shapes(p, q, difference, 45, b),
+      shapes(p, q, difference, a, 60),
+    ]) {
+      expect(
+        alt.some((row) =>
+          rows.every((original) =>
+            row.some((x, j) => Math.abs(x - original[j]) > 1e-7),
+          ),
+        ),
+      ).toBe(true);
+    }
+    expect(() => f.solve(c.content.replace("순서 없이 ", ""))).toThrow();
+  }
+});
+
+it("같은 자리의 합을 실제 자료로 검산하고 원래와 바뀐 자료의 평균과 표준편차 각각의 영향을 확인한다", () => {
+  const f = family("changed-values");
+  const summary = (xs: number[]) => {
+    const avg = xs.reduce((a, b) => a + b, 0) / xs.length;
+    return [
+      avg,
+      Math.sqrt(xs.reduce((s, x) => s + (x - avg) ** 2, 0) / xs.length),
+    ];
+  };
+  function check(m: number, r: number, n: number, t: number) {
+    const data = [m - r * Math.sqrt(2), m, m, m + r * Math.sqrt(2)];
+    return [-t / r, t / r].flatMap((a) => {
+      if (a === 1) return [];
+      const p = (n - a * m) / (1 - a),
+        transformed = data.map((x) => a * (x - p) + p);
+      [...summary(data), ...summary(transformed)].forEach((v, i) =>
+        expect(v).toBeCloseTo([m, r, n, t][i]),
+      );
+      const s = summary(data.map((x, i) => x + transformed[i]))[1];
+      return [[a, p, s]];
+    });
+  }
+  for (const c of f.cases) {
+    const [mean, sd, newMean, newSd] = numbers(c.content);
+    expect(c.parameters).toEqual({ mean, sd, newMean, newSd });
+    const values = [mean, sd, newMean, newSd] as const;
+    const rows = check(...values);
+    expect(c.answer).toBe(tuples(rows.map((row) => row.map(Math.round))));
+    for (const i of range(0, 3)) {
+      const [m, r, n, t] = values.map((x, j) => x + Number(i === j));
+      const alt = check(m, r, n, t);
+      expect(
+        alt.some((row) =>
+          rows.every((original) =>
+            row.some((x, j) => Math.abs(x - original[j]) > 1e-7),
+          ),
+        ),
+      ).toBe(true);
+    }
+    expect(() =>
+      f.solve(c.content.replace("같은 자리끼리", "서로 다른 자리끼리")),
+    ).toThrow();
+  }
+});
