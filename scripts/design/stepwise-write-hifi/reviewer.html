@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:"
+    />
+    <title>단계별 풀이 · Hi-fi</title>
+    <style>
+      /* INLINE STYLES */
+    </style>
+  </head>
+  <body>
+    <header class="reviewer" aria-label="시안 검토">
+      <div class="reviewer-inner">
+        <h1>단계별 풀이 · Hi-fi</h1>
+        <div class="review-controls">
+          <label
+            >안
+            <select id="variant"></select
+          ></label>
+          <label
+            >장면
+            <select id="scene"></select
+          ></label>
+          <label
+            >기기
+            <select id="device">
+              <option value="phone">폰</option>
+              <option value="pc">PC</option>
+            </select>
+          </label>
+          <button id="rules" type="button" aria-pressed="true">
+            규칙 이름표 <span>켬</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="preview">
+      <div id="student" class="root student"></div>
+    </main>
+    <script>
+      /* INLINE BUNDLE */
+    </script>
+  </body>
+</html>
