@@ -88,20 +88,22 @@ describe("🔴 관문(proxy) 전수 — `/api/exam-analysis` 아래 모든 라�
     ).toEqual([]);
   });
 
-  it("관문은 닫혀 있다(이 시험의 전제 — 열면 원장 세션의 404 줄을 다시 본다)", () => {
-    expect(EXAM_ANALYSIS_OPEN).toBe(false);
+  it("관문은 열려 있다(원장님 2026-12-13 — 이제 메뉴 스위치대로)", () => {
+    expect(EXAM_ANALYSIS_OPEN).toBe(true);
   });
 
   it.each(routes)(
-    "%s %s — 원장 세션: 닫힌 동안 404(관문 앞 예외 없음)",
+    "%s %s — 기출분석 메뉴를 끈 원장 세션: 403(관문 앞 예외 없음)",
     async (method, url) => {
-      session.mockReturnValue(owner());
+      const off = owner();
+      off.user.menus = ALL_WORKSPACE_MENUS.filter((m) => m !== "examAnalysis");
+      session.mockReturnValue(off);
       const res = await run(method, url);
-      expect(res.status).toBe(404);
+      expect(res.status).toBe(403);
       expect(res.headers.get("x-middleware-next")).toBeNull();
       if (method === "GET") {
         const head = await run("HEAD", url);
-        expect(head.status).toBe(404);
+        expect(head.status).toBe(403);
       }
     },
   );

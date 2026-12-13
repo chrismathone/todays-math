@@ -64,44 +64,20 @@ export const ALL_WORKSPACE_MENUS: WorkspaceMenu[] = WORKSPACE_MENUS.map(
   (menu) => menu.id,
 );
 /**
- * 기출분석을 모두에게 열었나(2026-12-07). 꺼져 있는 동안 옆 메뉴 · 화면 · API 를 여는 사람은 최고관리자뿐이다
+ * 기출분석을 모두에게 열었나 — **열었다(원장님 2026-12-13 «기능이 있잖아. 강제로 두지마»)**: 이제 다른 메뉴처럼
+ * 지점 메뉴 · 원장이 고르는 메뉴 · 선생님별 메뉴 스위치대로 켜고 끈다(코드 명단 없음).
+ * 아래는 열기 전(2026-12-07) 규칙이다. 꺼져 있는 동안 옆 메뉴 · 화면 · API 를 여는 사람은 최고관리자뿐이다
  * (개발 서버도 같다) — 일반 원장 · 강사 · 검수 계정에는 메뉴가 없고 `/api/exam-analysis/**` 는 404 다.
  * 메뉴 값은 «끄는 목록»이라 코드에 메뉴를 넣는 순간 모든 계정에 켜진다 — 그래서 이 값으로 막아 둔다.
  * **여는 것은 이 값을 true 로 바꾸는 커밋 하나다**(그 뒤로는 개인 메뉴 ∩ 지점 메뉴대로). 시험 `examAnalysisGate.test.ts`.
  */
-export const EXAM_ANALYSIS_OPEN = false;
+export const EXAM_ANALYSIS_OPEN = true;
 
-/**
- * 열기 전에 기출분석을 미리 쓰는 계정(최고관리자 밖 · 오늘 수학 `user.id`) — 원장님 2026-12-13
- * «기출분석을 내 계정에 열어»(에이와 자동 로그인으로 들어오는 인재원 침산 원장 계정). 여기 있는 계정은 열기 전에도
- * 최고관리자처럼 메뉴 · 화면 · API 가 열린다(지점 범위 · 개인 ∩ 지점 메뉴는 그대로). `EXAM_ANALYSIS_OPEN` 을 켜면 쓸모가 없다.
- */
-export const EXAM_ANALYSIS_PREVIEW_ACCOUNT_IDS: readonly string[] = [
-  "af5b2c2f-f4f7-4d64-8f17-b71c6c3f290a",
-];
-
-/**
- * 열기 전에 기출분석을 미리 쓰는 지점(오늘 수학 `branch.id`) — 원장님 2026-12-13 «침산지점 선생님에게는 전부
- * 기출분석 연결시켜»(인재원 침산). 이 지점 계정은 모두 미리 쓰는 계정과 같다 — 새로 들어온 선생님도. 메뉴는 개인 ∩ 지점
- * 메뉴대로라 개인 메뉴에서 기출분석을 끈 사람은 그대로 꺼진다.
- */
-export const EXAM_ANALYSIS_PREVIEW_BRANCH_IDS: readonly string[] = [
-  "becaa316-e636-42e9-9d09-08b133e0b094",
-];
-
-/** 열기 전 기출분석을 쓰는 사람인가 — 최고관리자 · 미리 쓰는 계정 · 미리 쓰는 지점의 계정 */
+/** 열기 전 기출분석을 쓰는 사람인가 — 최고관리자뿐(연 뒤로는 묻지 않는다) */
 export function examAnalysisPreviewer(account: {
-  id?: string | null;
-  branchId?: string | null;
   isSuperAdmin?: boolean | null;
 }): boolean {
-  return (
-    account.isSuperAdmin === true ||
-    (typeof account.id === "string" &&
-      EXAM_ANALYSIS_PREVIEW_ACCOUNT_IDS.includes(account.id)) ||
-    (typeof account.branchId === "string" &&
-      EXAM_ANALYSIS_PREVIEW_BRANCH_IDS.includes(account.branchId))
-  );
+  return account.isSuperAdmin === true;
 }
 
 /**
