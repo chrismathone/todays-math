@@ -209,7 +209,7 @@ async function textFlows(page) {
   await choose(page, 1);
   await keyboardLine(page, "3 (x − 2) = +x + 4");
   await expect(pupil(page).locator("#feedback")).toContainText(
-    "아직 앞 줄과 같아요",
+    "앞 줄 그대로예요",
   );
   await keyboardLine(page, "3x−2=x+4");
   await expect(pupil(page).locator("#feedback")).toContainText(
@@ -297,8 +297,11 @@ async function touchFlows(page) {
   await expect(equation(page)).toHaveValue("3(x − 2) = x + 4");
   await tap(page, btn(page, "줄 넣기"));
   await expect(pupil(page).locator("#feedback")).toContainText(
-    "아직 앞 줄과 같아요",
+    "앞 줄 그대로예요",
   );
+  // 앞 줄을 그대로 넣은 것은 써 본 것이 아니다 — 힌트 2 가 열리면 안 된다
+  await tap(page, btn(page, "힌트 1 열기"));
+  await expect(btn(page, "힌트 2 열기")).toBeDisabled();
   await tap(page, btn(page, "3(x − 2)"));
   await typeKeys(page, "3x−6");
   await tap(page, btn(page, "줄 넣기"));
@@ -315,6 +318,7 @@ async function touchFlows(page) {
     "2x − 6 = 4",
   );
   await tap(page, btn(page, "힌트 1 열기"));
+  await typeKeys(page, "1");
   await tap(page, btn(page, "줄 넣기"));
   await tap(page, btn(page, "힌트 2 열기"));
   await tap(page, btn(page, "힌트 3 열기"));

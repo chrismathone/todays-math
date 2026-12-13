@@ -167,6 +167,15 @@ export class Session {
     }
 
     const { equation } = read;
+    // W2 · W5 start from the previous line. Submitting it untouched is not an
+    // attempt, so it must not unlock hints 2 and 3 with a single tap.
+    if (sameForm(this.before, equation)) {
+      this.feedback = {
+        tone: "wrong",
+        text: "앞 줄 그대로예요. 바꿀 곳을 고쳐 봐요.",
+      };
+      return false;
+    }
     if (equivalent(this.before, equation)) {
       if (solvePath(equation).length < solvePath(this.before).length) {
         this.advance(equation, false);
