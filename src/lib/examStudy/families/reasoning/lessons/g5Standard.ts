@@ -254,7 +254,7 @@ export const g5StandardLessons = [
       return proof(
         `세 가지, 밑면 ${head.name} 각 $${head.area}$칸 넓이, 옆면 ${next.name} 및 ${last.name}`,
         ["평행", ...names],
-        [head.area, last.area, head.name],
+        [head.area, `=${last.area}$`, head.name],
       );
     },
   }),
@@ -297,7 +297,10 @@ export const g5StandardLessons = [
       );
     },
     check([n, k], loose) {
-      const faces = range(1, n).map((i) => (i <= k === loose ? 5 : 6));
+      const faces = range(1, n).map((i) => {
+        const detached = loose ? i <= k : i > k;
+        return detached ? 5 : 6;
+      });
       const yes = faces.filter((x) => x === 6).length,
         no = faces.filter((x) => x === 5).length;
       return proof(
