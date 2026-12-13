@@ -5963,6 +5963,96 @@ export const lessonTargets = {
     section: "1-6-5 등호(=)를 사용하여 나타내기",
     concepts: ["e4-1-6-5-c1", "e4-1-6-5-c2"],
   },
+  "g4-lesson-access-piece-size": {
+    grade: "초4",
+    section: "2-1-2 진분수의 뺄셈",
+    concepts: ["e4-2-1-2-c1", "e4-2-1-2-c2"],
+  },
+  "g4-lesson-access-add-one": {
+    grade: "초4",
+    section: "2-1-3 대분수의 덧셈",
+    concepts: ["e4-2-1-3-c1", "e4-2-1-3-c2"],
+  },
+  "g4-lesson-access-hidden-addend": {
+    grade: "초4",
+    section: "2-1-3 대분수의 덧셈",
+    concepts: ["e4-2-1-3-c1", "e4-2-1-3-c2"],
+  },
+  "g4-lesson-access-borrow-sevenths": {
+    grade: "초4",
+    section: "2-1-4 대분수의 뺄셈",
+    concepts: ["e4-2-1-4-c1", "e4-2-1-4-c2"],
+  },
+  "g4-lesson-access-missing-piece": {
+    grade: "초4",
+    section: "2-1-4 대분수의 뺄셈",
+    concepts: ["e4-2-1-4-c1", "e4-2-1-4-c2"],
+  },
+  "g4-lesson-access-fold-angle": {
+    grade: "초4",
+    section: "2-2-2 이등변삼각형의 성질",
+    concepts: ["e4-2-2-2-c1", "e4-2-2-2-c2", "e4-2-2-2-c3"],
+  },
+  "g4-lesson-access-largest-angle": {
+    grade: "초4",
+    section: "2-2-4 삼각형을 각의 크기에 따라 분류하기",
+    concepts: ["e4-2-2-4-c1", "e4-2-2-4-c2", "e4-2-2-4-c3"],
+  },
+  "g4-lesson-access-zero-tail": {
+    grade: "초4",
+    section: "2-3-2 소수의 크기 비교하기",
+    concepts: ["e4-2-3-2-c1", "e4-2-3-2-c2"],
+  },
+  "g4-lesson-access-measuring-cut": {
+    grade: "초4",
+    section: "2-3-2 소수의 크기 비교하기",
+    concepts: ["e4-2-3-2-c1", "e4-2-3-2-c2"],
+  },
+  "g4-lesson-access-right-cross": {
+    grade: "초4",
+    section: "2-4-1 수직과 수선",
+    concepts: ["e4-2-4-1-c1", "e4-2-4-1-c2"],
+  },
+  "g4-lesson-access-rect-stamps": {
+    grade: "초4",
+    section: "2-4-7 여러 가지 사각형",
+    concepts: ["e4-2-4-7-c1", "e4-2-4-7-c2", "e4-2-4-7-c4"],
+  },
+  "g4-lesson-access-line-join": {
+    grade: "초4",
+    section: "2-5-1 꺾은선그래프 알아보기",
+    concepts: ["e4-2-5-1-c1", "e4-2-5-1-c2"],
+  },
+  "g4-lesson-access-one-flat": {
+    grade: "초4",
+    section: "2-5-1 꺾은선그래프 알아보기",
+    concepts: ["e4-2-5-1-c1", "e4-2-5-1-c2"],
+  },
+  "g4-lesson-access-wave-read": {
+    grade: "초4",
+    section: "2-5-2 꺾은선그래프 내용 알아보기",
+    concepts: ["e4-2-5-2-c1"],
+  },
+  "g4-lesson-access-change-leader": {
+    grade: "초4",
+    section: "2-5-2 꺾은선그래프 내용 알아보기",
+    concepts: ["e4-2-5-2-c2"],
+  },
+  "g4-lesson-access-axis-reading": {
+    grade: "초4",
+    section: "2-5-3 꺾은선그래프 그리기와 활용하기",
+    concepts: ["e4-2-5-3-c1"],
+  },
+  "g4-lesson-access-two-futures": {
+    grade: "초4",
+    section: "2-5-3 꺾은선그래프 그리기와 활용하기",
+    concepts: ["e4-2-5-3-c1", "e4-2-5-3-c2"],
+  },
+  "g4-lesson-access-diagonal-ends": {
+    grade: "초4",
+    section: "2-6-3 대각선",
+    concepts: ["e4-2-6-3-c1", "e4-2-6-3-c3"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
