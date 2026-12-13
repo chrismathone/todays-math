@@ -1,7 +1,9 @@
 import type { ExamStudyFamily } from "@/contracts/examStudy.contract";
 import { M1_COVERAGE_MCQ } from "./m1Coverage";
+import { M1_EQUATIONS_UPPER_MCQ } from "./m1EquationsUpper";
 import { M1_GEOMETRY_MCQ } from "./m1Geometry";
 import { M1_LOWER_MCQ } from "./m1Lower";
+import { M1_MODELS_UPPER_MCQ } from "./m1ModelsUpper";
 import { M1_NUMBERS_UPPER_MCQ } from "./m1NumbersUpper";
 import { M1_SIGNED_ALGEBRA_MCQ } from "./m1SignedAlgebra";
 import { M1_STATISTICS_UPPER_MCQ } from "./m1StatisticsUpper";
@@ -19,8 +21,10 @@ import { M3_STATISTICS_MCQ } from "./m3Statistics";
 
 export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M1_COVERAGE_MCQ,
+  ...M1_EQUATIONS_UPPER_MCQ,
   ...M1_GEOMETRY_MCQ,
   ...M1_LOWER_MCQ,
+  ...M1_MODELS_UPPER_MCQ,
   ...M1_NUMBERS_UPPER_MCQ,
   ...M1_SIGNED_ALGEBRA_MCQ,
   ...M1_STATISTICS_UPPER_MCQ,
