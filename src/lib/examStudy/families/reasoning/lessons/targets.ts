@@ -4642,6 +4642,61 @@ export const lessonTargets = {
     section: "확률의 계산",
     concepts: ["m2-09-04-c1", "m2-09-04-c2", "m2-09-04-c5"],
   },
+  "g3-lesson-lower-cut-line": {
+    grade: "초3",
+    section: "1-2-1 선분, 반직선, 직선",
+    concepts: ["e3-1-2-1-c1", "e3-1-2-1-c4", "e3-1-2-1-c5", "e3-1-2-1-c7"],
+  },
+  "g3-lesson-lower-strip-square": {
+    grade: "초3",
+    section: "1-2-5 정사각형 알아보기",
+    concepts: ["e3-1-2-5-c1", "e3-1-2-5-c2", "e3-1-2-5-c3"],
+  },
+  "g3-lesson-lower-boxes-or-friends": {
+    grade: "초3",
+    section: "1-3-1 똑같이 나누기",
+    concepts: ["e3-1-3-1-c1", "e3-1-3-1-c3", "e3-1-3-1-c4", "e3-1-3-1-c7"],
+  },
+  "g3-lesson-lower-radio-hours": {
+    grade: "초3",
+    section: "1-5-5 시간의 덧셈",
+    concepts: ["e3-1-5-5-c1", "e3-1-5-5-c2", "e3-1-5-5-c3"],
+  },
+  "g3-lesson-lower-decimal-switch": {
+    grade: "초3",
+    section: "1-6-7 소수의 크기 비교",
+    concepts: ["e3-1-6-7-c1", "e3-1-6-7-c2"],
+  },
+  "g3-lesson-lower-broken-diameter": {
+    grade: "초3",
+    section: "2-3-1 원의 중심, 지름, 반지름",
+    concepts: ["e3-2-3-1-c2", "e3-2-3-1-c3", "e3-2-3-1-c5"],
+  },
+  "g3-lesson-lower-different-wholes": {
+    grade: "초3",
+    section: "2-4-2 분수만큼은 얼마인지 알아보기 (1)",
+    concepts: ["e3-2-4-2-c1", "e3-2-4-2-c2", "e3-2-4-2-c3"],
+  },
+  "g3-lesson-lower-same-bundle": {
+    grade: "초3",
+    section: "2-4-3 분수만큼은 얼마인지 알아보기 (2)",
+    concepts: ["e3-2-4-3-c1", "e3-2-4-3-c2", "e3-2-4-3-c3"],
+  },
+  "g3-lesson-lower-mixed-record": {
+    grade: "초3",
+    section: "2-4-5 대분수 알아보기",
+    concepts: ["e3-2-4-5-c1", "e3-2-4-5-c2", "e3-2-4-5-c3"],
+  },
+  "g3-lesson-lower-bottle-codes": {
+    grade: "초3",
+    section: "2-5-2 들이의 단위",
+    concepts: ["e3-2-5-2-c1", "e3-2-5-2-c2", "e3-2-5-2-c3", "e3-2-5-2-c4"],
+  },
+  "g3-lesson-lower-wrong-scale": {
+    grade: "초3",
+    section: "2-5-5 무게의 단위",
+    concepts: ["e3-2-5-5-c3", "e3-2-5-5-c4", "e3-2-5-5-c5"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
