@@ -6719,6 +6719,66 @@ export const lessonTargets = {
     section: "1-6-4 평행사변형과 삼각형의 넓이",
     concepts: ["e5-1-6-4-c1", "e5-1-6-4-c2", "e5-1-6-4-c4", "e5-1-6-4-c5"],
   },
+  "g5-lesson-access-scale-cards": {
+    grade: "초5",
+    section: "2-1-1 이상과 이하 알아보기",
+    concepts: ["e5-2-1-1-c1", "e5-2-1-1-c2", "e5-2-1-1-c3"],
+  },
+  "g5-lesson-access-number-dot": {
+    grade: "초5",
+    section: "2-1-3 수의 범위를 알고 문제 해결하기",
+    concepts: ["e5-2-1-3-c1", "e5-2-1-3-c2", "e5-2-1-3-c3"],
+  },
+  "g5-lesson-access-nearest-hundred": {
+    grade: "초5",
+    section: "2-1-6 반올림 알아보기와 어림의 활용",
+    concepts: ["e5-2-1-6-c1", "e5-2-1-6-c2", "e5-2-1-6-c3"],
+  },
+  "g5-lesson-access-repeat-scoop": {
+    grade: "초5",
+    section: "2-2-1 (분수)×(자연수)의 계산",
+    concepts: ["e5-2-2-1-c1"],
+  },
+  "g5-lesson-access-extra-packs": {
+    grade: "초5",
+    section: "2-2-2 (자연수)×(분수)의 계산",
+    concepts: ["e5-2-2-2-c1", "e5-2-2-2-c2", "e5-2-2-2-c3"],
+  },
+  "g5-lesson-access-little-piece": {
+    grade: "초5",
+    section: "2-2-3 진분수의 곱셈",
+    concepts: ["e5-2-2-3-c1", "e5-2-2-3-c3"],
+  },
+  "g5-lesson-access-cloth-flags": {
+    grade: "초5",
+    section: "2-2-4 여러 가지 분수의 곱셈",
+    concepts: ["e5-2-2-4-c1", "e5-2-2-4-c2", "e5-2-2-4-c3"],
+  },
+  "g5-lesson-access-crease-point": {
+    grade: "초5",
+    section: "2-3-3 선대칭도형과 그 성질 알아보기",
+    concepts: ["e5-2-3-3-c2", "e5-2-3-3-c3", "e5-2-3-3-c6"],
+  },
+  "g5-lesson-access-turn-card": {
+    grade: "초5",
+    section: "2-3-4 점대칭도형과 그 성질 알아보기",
+    concepts: ["e5-2-3-4-c1", "e5-2-3-4-c2", "e5-2-3-4-c3", "e5-2-3-4-c6"],
+  },
+  "g5-lesson-access-five-strip": {
+    grade: "초5",
+    section: "2-5-5 정육면체의 전개도",
+    concepts: ["e5-2-5-5-c1", "e5-2-5-5-c2", "e5-2-5-5-c3"],
+  },
+  "g5-lesson-access-last-throw": {
+    grade: "초5",
+    section: "2-6-2 평균을 이용하여 문제해결하기",
+    concepts: ["e5-2-6-2-c1", "e5-2-6-2-c2"],
+  },
+  "g5-lesson-access-mean-correction": {
+    grade: "초5",
+    section: "2-6-2 평균을 이용하여 문제해결하기",
+    concepts: ["e5-2-6-2-c1", "e5-2-6-2-c2"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
