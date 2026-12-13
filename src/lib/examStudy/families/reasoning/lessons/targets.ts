@@ -1415,6 +1415,101 @@ export const lessonTargets = {
     section: "다항식의 곱셈과 나눗셈",
     concepts: ["m2-01-08-c5", "m2-01-08-c8"],
   },
+  "m2-lesson-c-symbol": {
+    grade: "중2",
+    section: "부등식",
+    concepts: ["m2-02-01-c1", "m2-02-01-c2", "m2-02-01-c3"],
+  },
+  "m2-lesson-c-solutions": {
+    grade: "중2",
+    section: "부등식",
+    concepts: ["m2-02-01-c4", "m2-02-01-c5", "m2-02-01-c6"],
+  },
+  "m2-lesson-c-preserve": {
+    grade: "중2",
+    section: "부등식",
+    concepts: ["m2-02-01-c7", "m2-02-01-c8"],
+  },
+  "m2-lesson-c-linear": {
+    grade: "중2",
+    section: "일차부등식의 풀이",
+    concepts: ["m2-02-02-c1", "m2-02-02-c2", "m2-02-02-c3"],
+  },
+  "m2-lesson-c-boundary": {
+    grade: "중2",
+    section: "일차부등식의 응용",
+    concepts: ["m2-02-03-c2"],
+  },
+  "m2-lesson-c-list": {
+    grade: "중2",
+    section: "일차부등식의 활용(수, 평균, 정가)",
+    concepts: ["m2-02-04-c1", "m2-02-04-c4"],
+  },
+  "m2-lesson-c-deposit": {
+    grade: "중2",
+    section: "일차부등식의 활용(개수, 예금액, 유리한 방법)",
+    concepts: ["m2-02-05-c2"],
+  },
+  "m2-lesson-c-cheaper": {
+    grade: "중2",
+    section: "일차부등식의 활용(개수, 예금액, 유리한 방법)",
+    concepts: ["m2-02-05-c4", "m2-02-05-c5"],
+  },
+  "m2-lesson-c-brine": {
+    grade: "중2",
+    section: "일차부등식의 활용(농도)",
+    concepts: ["m2-02-07-c2", "m2-02-07-c3"],
+  },
+  "m2-lesson-c-pair": {
+    grade: "중2",
+    section: "미지수가 2개인 연립일차방정식",
+    concepts: ["m2-03-01-c1", "m2-03-01-c2", "m2-03-01-c6"],
+  },
+  "m2-lesson-c-both": {
+    grade: "중2",
+    section: "미지수가 2개인 연립일차방정식",
+    concepts: ["m2-03-01-c4", "m2-03-01-c5", "m2-03-01-c7"],
+  },
+  "m2-lesson-c-substitution": {
+    grade: "중2",
+    section: "연립방정식의 풀이",
+    concepts: ["m2-03-02-c2", "m2-03-02-c5", "m2-03-02-c7"],
+  },
+  "m2-lesson-c-scaling": {
+    grade: "중2",
+    section: "여러 가지 연립방정식의 풀이",
+    concepts: ["m2-03-03-c1", "m2-03-03-c2", "m2-03-03-c3"],
+  },
+  "m2-lesson-c-proportion": {
+    grade: "중2",
+    section: "연립방정식의 풀이의 응용",
+    concepts: ["m2-03-04-c3"],
+  },
+  "m2-lesson-c-exception": {
+    grade: "중2",
+    section: "해가 특수한 연립방정식",
+    concepts: ["m2-03-05-c1", "m2-03-05-c4", "m2-03-05-c5"],
+  },
+  "m2-lesson-c-age": {
+    grade: "중2",
+    section: "연립방정식의 활용(수, 평균, 나이)",
+    concepts: ["m2-03-06-c1"],
+  },
+  "m2-lesson-c-speed": {
+    grade: "중2",
+    section: "연립방정식의 활용(일, 속력)",
+    concepts: ["m2-03-08-c3"],
+  },
+  "m2-lesson-c-boat": {
+    grade: "중2",
+    section: "연립방정식의 활용(일, 속력)",
+    concepts: ["m2-03-08-c5"],
+  },
+  "m2-lesson-c-mixture": {
+    grade: "중2",
+    section: "연립방정식의 활용(농도, 비율, 합금)",
+    concepts: ["m2-03-09-c1", "m2-03-09-c4"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
