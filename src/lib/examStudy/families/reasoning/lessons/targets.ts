@@ -5873,6 +5873,96 @@ export const lessonTargets = {
     section: "1-3-7 나눗셈의 어림셈",
     concepts: ["e4-1-3-7-c1", "e4-1-3-7-c2"],
   },
+  "g4-lesson-access-grid-marker": {
+    grade: "초4",
+    section: "1-4-1 점의 이동",
+    concepts: ["e4-1-4-1-c1", "e4-1-4-1-c2"],
+  },
+  "g4-lesson-access-return-route": {
+    grade: "초4",
+    section: "1-4-1 점의 이동",
+    concepts: ["e4-1-4-1-c1", "e4-1-4-1-c2"],
+  },
+  "g4-lesson-access-arrow-slide": {
+    grade: "초4",
+    section: "1-4-2 평면도형 밀기",
+    concepts: ["e4-1-4-2-c1", "e4-1-4-2-c3"],
+  },
+  "g4-lesson-access-moving-strip": {
+    grade: "초4",
+    section: "1-4-2 평면도형 밀기",
+    concepts: ["e4-1-4-2-c1", "e4-1-4-2-c3"],
+  },
+  "g4-lesson-access-fold-flag": {
+    grade: "초4",
+    section: "1-4-3 평면도형 뒤집기",
+    concepts: ["e4-1-4-3-c1", "e4-1-4-3-c3"],
+  },
+  "g4-lesson-access-two-turns": {
+    grade: "초4",
+    section: "1-4-4 평면도형 돌리기",
+    concepts: ["e4-1-4-4-c1", "e4-1-4-4-c2"],
+  },
+  "g4-lesson-access-turn-center": {
+    grade: "초4",
+    section: "1-4-4 평면도형 돌리기",
+    concepts: ["e4-1-4-4-c1", "e4-1-4-4-c2"],
+  },
+  "g4-lesson-access-bars-sum": {
+    grade: "초4",
+    section: "1-5-1 막대그래프 알아보기",
+    concepts: ["e4-1-5-1-c1", "e4-1-5-1-c2", "e4-1-5-1-c3"],
+  },
+  "g4-lesson-access-same-baseline": {
+    grade: "초4",
+    section: "1-5-1 막대그래프 알아보기",
+    concepts: ["e4-1-5-1-c2", "e4-1-5-1-c3"],
+  },
+  "g4-lesson-access-ruler-bar": {
+    grade: "초4",
+    section: "1-5-2 막대그래프 그리기",
+    concepts: ["e4-1-5-2-c1", "e4-1-5-2-c2"],
+  },
+  "g4-lesson-access-lost-legend": {
+    grade: "초4",
+    section: "1-5-2 막대그래프 그리기",
+    concepts: ["e4-1-5-2-c1", "e4-1-5-2-c2"],
+  },
+  "g4-lesson-access-bar-spread": {
+    grade: "초4",
+    section: "1-5-3 막대그래프의 활용",
+    concepts: ["e4-1-5-3-c1", "e4-1-5-3-c2"],
+  },
+  "g4-lesson-access-paired-gaps": {
+    grade: "초4",
+    section: "1-5-3 막대그래프의 활용",
+    concepts: ["e4-1-5-3-c1", "e4-1-5-3-c2"],
+  },
+  "g4-lesson-access-all-links": {
+    grade: "초4",
+    section: "1-6-1 수의 배열에서 규칙 찾기",
+    concepts: ["e4-1-6-1-c1", "e4-1-6-1-c2"],
+  },
+  "g4-lesson-access-change-cycle": {
+    grade: "초4",
+    section: "1-6-1 수의 배열에서 규칙 찾기",
+    concepts: ["e4-1-6-1-c1", "e4-1-6-1-c2"],
+  },
+  "g4-lesson-access-pattern-box": {
+    grade: "초4",
+    section: "1-6-2 도형의 배열에서 규칙 찾기",
+    concepts: ["e4-1-6-2-c1"],
+  },
+  "g4-lesson-access-both-sides": {
+    grade: "초4",
+    section: "1-6-5 등호(=)를 사용하여 나타내기",
+    concepts: ["e4-1-6-5-c1", "e4-1-6-5-c2"],
+  },
+  "g4-lesson-access-balancing-edit": {
+    grade: "초4",
+    section: "1-6-5 등호(=)를 사용하여 나타내기",
+    concepts: ["e4-1-6-5-c1", "e4-1-6-5-c2"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
