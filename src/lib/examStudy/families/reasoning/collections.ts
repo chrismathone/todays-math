@@ -40,6 +40,7 @@ function compile(source: Sources) {
     ...source.g3MeasureFamilies,
     ...source.m1StatisticsFamilies,
     ...source.g5PartsFamilies,
+    ...source.m2PlaneFamilies,
     ...source.g4MotionFamilies,
     ...source.g5MediumFamilies,
     ...source.g4DepthFamilies,
