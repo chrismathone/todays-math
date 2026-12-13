@@ -2840,6 +2840,86 @@ export const lessonTargets = {
     section: "2-6-4 모양 만들기와 채우기",
     concepts: ["e4-2-6-4-c1", "e4-2-6-4-c2"],
   },
+  "g5-lesson-same-middle": {
+    grade: "초5",
+    section: "1-1-2 덧셈, 뺄셈, 곱셈(나눗셈)이 섞여 있는 식",
+    concepts: ["e5-1-1-2-c1", "e5-1-1-2-c2"],
+  },
+  "g5-lesson-priority-tickets": {
+    grade: "초5",
+    section: "1-1-3 덧셈, 뺄셈, 곱셈, 나눗셈이 섞여 있는 식",
+    concepts: ["e5-1-1-3-c1", "e5-1-1-3-c2"],
+  },
+  "g5-lesson-extra-badge": {
+    grade: "초5",
+    section: "1-3-3 생활 속에서 대응 관계를 찾아 식으로 나타내기",
+    concepts: ["e5-1-3-3-c1", "e5-1-3-3-c2"],
+  },
+  "g5-lesson-edge": {
+    grade: "초5",
+    section: "2-1-2 초과와 미만 알아보기",
+    concepts: ["e5-2-1-2-c1", "e5-2-1-2-c2", "e5-2-1-2-c3"],
+  },
+  "g5-lesson-ceiling-boundary": {
+    grade: "초5",
+    section: "2-1-4 올림 알아보기",
+    concepts: ["e5-2-1-4-c1", "e5-2-1-4-c2"],
+  },
+  "g5-lesson-truncate-range": {
+    grade: "초5",
+    section: "2-1-5 버림 알아보기",
+    concepts: ["e5-2-1-5-c1", "e5-2-1-5-c2"],
+  },
+  "g5-lesson-notched": {
+    grade: "초5",
+    section: "2-3-1 도형의 합동 알아보기",
+    concepts: ["e5-2-3-1-c1", "e5-2-3-1-c3"],
+  },
+  "g5-lesson-matching-angle": {
+    grade: "초5",
+    section: "2-3-2 합동인 도형의 성질 알아보기",
+    concepts: ["e5-2-3-2-c2", "e5-2-3-2-c3", "e5-2-3-2-c4"],
+  },
+  "g5-lesson-cross-one": {
+    grade: "초5",
+    section: "2-4-1 (1보다 작은 소수)×(자연수)의 계산",
+    concepts: ["e5-2-4-1-c2", "e5-2-4-1-c3"],
+  },
+  "g5-lesson-pair-partials": {
+    grade: "초5",
+    section: "2-4-2 (1보다 큰 소수)×(자연수)의 계산",
+    concepts: ["e5-2-4-2-c1", "e5-2-4-2-c2"],
+  },
+  "g5-lesson-tenth-unit": {
+    grade: "초5",
+    section: "2-4-3 (자연수)×(1보다 작은 소수)의 계산",
+    concepts: ["e5-2-4-3-c1", "e5-2-4-3-c2"],
+  },
+  "g5-lesson-enlarge": {
+    grade: "초5",
+    section: "2-4-4 (자연수)×(1보다 큰 소수)의 계산",
+    concepts: ["e5-2-4-4-c1", "e5-2-4-4-c2", "e5-2-4-4-c3"],
+  },
+  "g5-lesson-one-tenth-again": {
+    grade: "초5",
+    section: "2-4-5 (1보다 작은 소수)×(1보다 작은 소수)의 계산",
+    concepts: ["e5-2-4-5-c3"],
+  },
+  "g5-lesson-grid-area": {
+    grade: "초5",
+    section: "2-4-6 (1보다 큰 소수)×(1보다 큰 소수)의 계산",
+    concepts: ["e5-2-4-6-c1", "e5-2-4-6-c2"],
+  },
+  "g5-lesson-cube-stock": {
+    grade: "초5",
+    section: "2-5-2 정사각형 6개로 둘러싸인 도형",
+    concepts: ["e5-2-5-2-c1", "e5-2-5-2-c2"],
+  },
+  "g5-lesson-net-opposites": {
+    grade: "초5",
+    section: "2-5-6 직육면체의 전개도",
+    concepts: ["e5-2-5-6-c2"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
