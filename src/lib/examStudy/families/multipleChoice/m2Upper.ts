@@ -158,7 +158,7 @@ export const M2_UPPER_MCQ = [
         stem: `$\\overline{\\mathrm{AB}}=\\overline{\\mathrm{AC}}$인 이등변삼각형 $\\mathrm{ABC}$가 있다. 점 $\\mathrm{D}$는 변 $\\overline{\\mathrm{BC}}$의 양 끝점 사이에 있고 $\\angle\\mathrm{BAD}$는 $\\angle\\mathrm{DAC}$의 $2$배이다. $\\angle\\mathrm{ADC}=${90 + k}^\\circ$일 때, $\\angle\\mathrm{ABC}$의 크기는?`,
         answer: 90 - 3 * k,
         distractors: [90 - k, 90 - 2 * k, 90 - 4 * k, 90 + k],
-        solution: `$\\angle\\mathrm{DAC}=t^\\circ$라 하면 꼭짓각 $\\angle\\mathrm{BAC}=3t^\\circ$이다. 두 밑각이 같으므로 $\\angle\\mathrm{ABC}=(90-\frac32t)^\\circ$이다. $\\angle\\mathrm{ADC}$는 삼각형 $\\mathrm{ABD}$의 외각이어서 $\\angle\\mathrm{BAD}$와 $\\angle\\mathrm{ABD}$를 더한 $(90+\frac12t)^\\circ$이다. 따라서 $90+\frac12t=${90 + k}$에서 $t=${2 * k}$이고, $\\angle\\mathrm{ABC}=${90 - 3 * k}^\\circ$이다.`,
+        solution: `$\\angle\\mathrm{DAC}=t^\\circ$라 하면 꼭짓각 $\\angle\\mathrm{BAC}=3t^\\circ$이다. 두 밑각이 같으므로 $\\angle\\mathrm{ABC}=(90-\\frac{3}{2}t)^\\circ$이다. $\\angle\\mathrm{ADC}$는 삼각형 $\\mathrm{ABD}$의 외각이어서 $\\angle\\mathrm{BAD}$와 $\\angle\\mathrm{ABD}$를 더한 $(90+\\frac{1}{2}t)^\\circ$이다. 따라서 $90+\\frac{1}{2}t=${90 + k}$에서 $t=${2 * k}$이고, $\\angle\\mathrm{ABC}=${90 - 3 * k}^\\circ$이다.`,
       };
     },
     solve(stem) {

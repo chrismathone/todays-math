@@ -1,52 +1,40 @@
 import { describe, expect, it } from "vitest";
+import katex from "katex";
 import { generateExamStudy } from "@/lib/examStudy/generate";
-import { M1_GEOMETRY_MCQ } from "@/lib/examStudy/families/multipleChoice/m1Geometry";
-import { M1_LOWER_MCQ } from "@/lib/examStudy/families/multipleChoice/m1Lower";
-import { M1_COVERAGE_MCQ } from "@/lib/examStudy/families/multipleChoice/m1Coverage";
-import { M1_UPPER_MCQ } from "@/lib/examStudy/families/multipleChoice/m1Upper";
-import { M2_LOWER_MCQ } from "@/lib/examStudy/families/multipleChoice/m2Lower";
-import { M2_UPPER_MCQ } from "@/lib/examStudy/families/multipleChoice/m2Upper";
-import { M3_GAP_MCQ } from "@/lib/examStudy/families/multipleChoice/m3Gaps";
+import { NATIVE_MC_STUDY_FAMILIES } from "@/lib/examStudy/families/multipleChoice";
 import { studyCatalogFor } from "@/lib/examStudy/registryCore";
 import { loadStudyFamilies } from "@/lib/examStudy/runtime";
 import { verifyDraft } from "@/lib/examStudy/evidence";
 import { CHOICE_MARKS } from "@/lib/problem/choiceCountRule";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 
-const batch = [
-  ...M1_LOWER_MCQ,
-  ...M1_GEOMETRY_MCQ,
-  ...M1_COVERAGE_MCQ,
-  ...M1_UPPER_MCQ,
-  ...M2_LOWER_MCQ,
-  ...M2_UPPER_MCQ,
-  ...M3_GAP_MCQ,
-];
-
 describe("native lesson multiple-choice families", () => {
-  it.each(batch)("$id passes independent solving across variants", (family) => {
-    const positions = new Set<string>();
-    const questions = new Set<string>();
-    for (let i = 0; i < 160; i++) {
-      const item = family.generate(20261214 + i * 97, i % 29);
-      const result = verifyDraft(family, item);
-      expect(result.errors, item.content).toEqual([]);
-      expect(result.checks).toContain("independent-solution");
-      const { question, choices } = parseProblemContent(item.content);
-      expect(new Set(choices).size).toBe(5);
-      questions.add(question);
-      positions.add(item.answer);
+  it.each(NATIVE_MC_STUDY_FAMILIES)(
+    "$id passes independent solving across variants",
+    (family) => {
+      const positions = new Set<string>();
+      const questions = new Set<string>();
+      for (let i = 0; i < 160; i++) {
+        const item = family.generate(20261214 + i * 97, i % 29);
+        const result = verifyDraft(family, item);
+        expect(result.errors, item.content).toEqual([]);
+        expect(result.checks).toContain("independent-solution");
+        const { question, choices } = parseProblemContent(item.content);
+        expect(new Set(choices).size).toBe(5);
+        questions.add(question);
+        positions.add(item.answer);
 
-      const wrongAnswer = CHOICE_MARKS.find((mark) => mark !== item.answer)!;
-      expect(verifyDraft(family, { ...item, answer: wrongAnswer }).valid).toBe(
-        false,
-      );
-    }
-    expect(positions.size).toBe(5);
-    expect(questions.size).toBeGreaterThan(10);
-  });
+        const wrongAnswer = CHOICE_MARKS.find((mark) => mark !== item.answer)!;
+        expect(
+          verifyDraft(family, { ...item, answer: wrongAnswer }).valid,
+        ).toBe(false);
+      }
+      expect(positions.size).toBe(5);
+      expect(questions.size).toBeGreaterThan(10);
+    },
+  );
 
-  it.each(batch)(
+  it.each(NATIVE_MC_STUDY_FAMILIES)(
     "$id can be selected by lesson, exact tier and format",
     async (family) => {
       const all = await loadStudyFamilies();
@@ -73,6 +61,13 @@ describe("native lesson multiple-choice families", () => {
         expect(item.questionType).toBe(request.format);
         expect(item.difficulty).toBe(request.difficulty);
         expect(item.unitSections).toEqual(family.unitSections);
+        for (const [, math] of `${item.content}\n${item.solution}`.matchAll(
+          /\$([^$\n]+)\$/g,
+        )) {
+          expect(() =>
+            katex.renderToString(math, { throwOnError: true }),
+          ).not.toThrow();
+        }
       }
       const wrongTier = await generateExamStudy({
         ...request,
