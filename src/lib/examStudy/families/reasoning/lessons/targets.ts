@@ -6208,6 +6208,71 @@ export const lessonTargets = {
     section: "2-6-4 모양 만들기와 채우기",
     concepts: ["e4-2-6-4-c1", "e4-2-6-4-c2"],
   },
+  "g4-lesson-high-spare-notes": {
+    grade: "초4",
+    section: "1-1-1 1000이 10개인 수 알아보기",
+    concepts: ["e4-1-1-1-c1", "e4-1-1-1-c2"],
+  },
+  "g4-lesson-high-minimum-crates": {
+    grade: "초4",
+    section: "1-1-3 10000이 몇십 개, 몇백 개, 몇천 개인 수 알아보기",
+    concepts: ["e4-1-1-3-c1", "e4-1-1-3-c2", "e4-1-1-3-c3", "e4-1-1-3-c4"],
+  },
+  "g4-lesson-high-crossing-log": {
+    grade: "초4",
+    section: "1-1-4 억 알아보기",
+    concepts: ["e4-1-1-4-c1", "e4-1-1-4-c2"],
+  },
+  "g4-lesson-high-trillion-counter": {
+    grade: "초4",
+    section: "1-1-5 조 알아보기",
+    concepts: ["e4-1-1-5-c1", "e4-1-1-5-c2"],
+  },
+  "g4-lesson-high-partial-jumps": {
+    grade: "초4",
+    section: "1-1-6 수 뛰어서 세기",
+    concepts: ["e4-1-1-6-c1", "e4-1-1-6-c2"],
+  },
+  "g4-lesson-high-two-best": {
+    grade: "초4",
+    section: "1-1-7 수의 크기 비교",
+    concepts: ["e4-1-1-7-c1", "e4-1-1-7-c2"],
+  },
+  "g4-lesson-high-order-swap": {
+    grade: "초4",
+    section: "1-3-1 (세 자리 수)×(몇십)의 계산",
+    concepts: ["e4-1-3-1-c1", "e4-1-3-1-c2"],
+  },
+  "g4-lesson-high-bounded-batch": {
+    grade: "초4",
+    section: "1-3-3 곱셈의 어림셈",
+    concepts: ["e4-1-3-3-c1", "e4-1-3-3-c2"],
+  },
+  "g4-lesson-high-all-packs": {
+    grade: "초4",
+    section: "1-3-4 몇십으로 나누기",
+    concepts: ["e4-1-3-4-c1", "e4-1-3-4-c2"],
+  },
+  "g4-lesson-high-two-registrations": {
+    grade: "초4",
+    section: "1-3-5 몇십몇으로 나누기 (1)",
+    concepts: ["e4-1-3-5-c1", "e4-1-3-5-c2"],
+  },
+  "g4-lesson-high-same-estimate": {
+    grade: "초4",
+    section: "1-3-7 나눗셈의 어림셈",
+    concepts: ["e4-1-3-7-c1", "e4-1-3-7-c2"],
+  },
+  "g4-lesson-high-two-tables": {
+    grade: "초4",
+    section: "1-6-3 계산식에서 규칙 찾기",
+    concepts: ["e4-1-6-3-c1", "e4-1-6-3-c2"],
+  },
+  "g4-lesson-high-two-moves": {
+    grade: "초4",
+    section: "1-6-4 규칙적인 계산식 찾기",
+    concepts: ["e4-1-6-4-c1", "e4-1-6-4-c2"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
