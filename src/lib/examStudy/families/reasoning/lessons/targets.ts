@@ -4722,6 +4722,56 @@ export const lessonTargets = {
     section: "2-4-1 수직과 수선",
     concepts: ["e4-2-4-1-c1", "e4-2-4-1-c2", "e4-2-4-1-c3"],
   },
+  "g5-lesson-lower-same-leftover": {
+    grade: "초5",
+    section: "1-2-3 공약수와 최대공약수",
+    concepts: ["e5-1-2-3-c1", "e5-1-2-3-c2", "e5-1-2-3-c3"],
+  },
+  "g5-lesson-lower-matching-rules": {
+    grade: "초5",
+    section: "1-3-1 두 양 사이의 대응 관계",
+    concepts: ["e5-1-3-1-c1", "e5-1-3-1-c2", "e5-1-3-1-c3"],
+  },
+  "g5-lesson-lower-borrow-or-not": {
+    grade: "초5",
+    section: "1-5-4 대분수의 뺄셈",
+    concepts: ["e5-1-5-4-c1", "e5-1-5-4-c2"],
+  },
+  "g5-lesson-lower-perimeter-window": {
+    grade: "초5",
+    section: "1-6-1 정다각형과 사각형의 둘레",
+    concepts: ["e5-1-6-1-c1", "e5-1-6-1-c2", "e5-1-6-1-c3"],
+  },
+  "g5-lesson-lower-extended-base": {
+    grade: "초5",
+    section: "1-6-4 평행사변형과 삼각형의 넓이",
+    concepts: ["e5-1-6-4-c1", "e5-1-6-4-c2", "e5-1-6-4-c3", "e5-1-6-4-c4"],
+  },
+  "g5-lesson-lower-exclusive-range": {
+    grade: "초5",
+    section: "2-1-3 수의 범위를 알고 문제 해결하기",
+    concepts: ["e5-2-1-3-c1", "e5-2-1-3-c2", "e5-2-1-3-c3"],
+  },
+  "g5-lesson-lower-shared-tail": {
+    grade: "초5",
+    section: "2-2-1 (분수)×(자연수)의 계산",
+    concepts: ["e5-2-2-1-c1", "e5-2-2-1-c2", "e5-2-2-1-c3"],
+  },
+  "g5-lesson-lower-second-share": {
+    grade: "초5",
+    section: "2-2-3 진분수의 곱셈",
+    concepts: ["e5-2-2-3-c2", "e5-2-2-3-c3"],
+  },
+  "g5-lesson-lower-split-badge": {
+    grade: "초5",
+    section: "2-3-3 선대칭도형과 그 성질 알아보기",
+    concepts: ["e5-2-3-3-c1", "e5-2-3-3-c2", "e5-2-3-3-c4", "e5-2-3-3-c7"],
+  },
+  "g5-lesson-lower-coin-balance": {
+    grade: "초5",
+    section: "2-6-3 일이 일어날 가능성",
+    concepts: ["e5-2-6-3-c1", "e5-2-6-3-c2", "e5-2-6-3-c5", "e5-2-6-3-c6"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
