@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  textbookLectureCheckSchema,
+  textbookLecturePlanSchema,
+} from "./textbookLectureCheck.contract";
 import { textbookConceptIntegrationSchema } from "./textbookConcept.contract";
 import { textbookThemeSchema } from "./textbookQuickCreateLayout.contract";
 import { textbookRenderedConceptFigureSchema } from "./textbookConceptFormats.contract";
@@ -110,6 +114,7 @@ export const textbookProblemPayloadSchema = z.strictObject({
   solution: textbookTextSchema.nullable(),
   questionType: z.string().max(100).nullable(),
   figures: z.array(textbookFigureSchema).max(200),
+  lectureCheck: textbookLectureCheckSchema.optional(),
 });
 export const textbookSourceMetadataSchema = z.strictObject({
   unitId: z.uuid().nullable(),
@@ -359,6 +364,7 @@ export const textbookUnitSchema = z.strictObject({
       z.strictObject({ lectureId: z.uuid(), conceptKey: textbookKeySchema }),
     )
     .max(100),
+  lectureChecks: z.array(textbookLecturePlanSchema).max(200).optional(),
   sections: z.array(textbookSectionSchema).max(500),
 });
 export const textbookQrUrlSchema = z

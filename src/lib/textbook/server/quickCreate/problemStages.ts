@@ -12,6 +12,7 @@ import {
   type CapturedSnapshot,
 } from "../../snapshotFromProblem";
 import { DEFAULT_ITEM_LAYOUT, loadProblemRows } from "../items";
+import type { CapturedLecture } from "../lectureChecks";
 import { activityText } from "../quickCreateRecovery";
 import {
   QUICK_CREATE_DIFFICULTIES,
@@ -21,6 +22,9 @@ import {
   type QuickCreateStage,
 } from "./context";
 import { selectLessonProblems } from "./variety";
+import textbookLayout from "../../../../../scripts/import/lectureChecks/textbook-layout.json";
+
+const lectureWorkLines: Readonly<Record<string, number>> = textbookLayout;
 
 /** Every printed question, including an example's confirmation, consumes the shared quota. */
 export function enabledProblemStages(
@@ -95,6 +99,89 @@ export function quickCreateItemLayout(
 }
 
 export { verifiedExamplePairKey } from "./variety";
+
+/** 사용자가 정한 일반 활동 순서를 먼저 적용한 뒤 개념 바로 다음에 필수 묶음을 넣는다. */
+export function placeLectureChecks(
+  ctx: QuickCreateAssembly,
+  lesson: QuickCreateLesson,
+  lecture: CapturedLecture | undefined,
+) {
+  if (!lecture) return;
+  const { section, unit } = lesson;
+  const meta = ctx.outline.at(-1)!;
+  const ordinary = ctx.items.filter((item) => item.sectionId === section.id);
+  const first = lecture.snapshots[0].payload.lectureCheck!;
+  (meta.lectureChecks ??= []).push({
+    unitId: unit.id,
+    title: unit.section,
+    sectionKey: section.sectionKey,
+    lectureId: first.lectureId,
+    editionRevision: first.editionRevision,
+    questionCount: lecture.snapshots.length,
+    generalLimit: ctx.stages.length ? ctx.input.problemCountPerUnit : 0,
+    generalCount: ordinary.length,
+  });
+  const after =
+    section.blocks.findLastIndex((block) => block.kind === "concept") + 1;
+  const concept = ctx.concepts.find((c) => c.unitId === unit.id);
+  if (after && concept)
+    meta.conceptLectureRefs.push({
+      conceptKey: concept.conceptKey,
+      lectureId: first.video.conceptLectureId,
+    });
+  const plans: ItemPlan[] = lecture.snapshots.map((snapshot, index) => ({
+    id: randomUUID(),
+    sectionId: section.id,
+    unitKey: ctx.unitKey,
+    snapshot,
+    stage: "concept-check",
+    orderIndex: index,
+    displayNumber:
+      snapshot.payload.lectureCheck!.displayNumber ?? String(index + 1),
+    conceptKeys: concept ? [concept.conceptKey] : [],
+  }));
+  section.blocks.splice(
+    after,
+    0,
+    ...plans.map((item) => ({
+      blockId: randomUUID(),
+      kind: "problem" as const,
+      itemId: item.id,
+      semantic: { activity: "concepts" as const, title: "강의와 함께 풀기" },
+    })),
+  );
+  const printed = section.blocks.flatMap((block) =>
+    block.kind === "problem" ? [block.itemId] : [],
+  );
+  for (const item of ordinary) item.displayNumber = String(item.orderIndex + 1);
+  for (const item of [...ordinary, ...plans])
+    item.orderIndex = printed.indexOf(item.id);
+  for (const item of plans)
+    for (const asset of item.snapshot.assets)
+      ctx.assets.set(asset.assetId, { asset, kind: "figure" });
+  ctx.items.splice(
+    ctx.items.length - ordinary.length,
+    ordinary.length,
+    ...[...ordinary, ...plans].sort((a, b) => a.orderIndex - b.orderIndex),
+  );
+}
+
+export function automaticItemLayout(item: ItemPlan): TextbookItem["layout"] {
+  const check = item.snapshot.payload.lectureCheck;
+  if (!check)
+    return quickCreateItemLayout(
+      item.stage,
+      item.snapshot.payload.questionType,
+    );
+  const lines = lectureWorkLines[check.lectureId] ?? 2;
+  return {
+    ...DEFAULT_ITEM_LAYOUT,
+    columnSpan: 2,
+    minWorkLines: lines,
+    preferredWorkLines: lines,
+    maxWorkLines: lines,
+  };
+}
 
 export async function appendProblemStages(
   ctx: QuickCreateAssembly,

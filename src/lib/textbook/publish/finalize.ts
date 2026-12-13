@@ -39,6 +39,7 @@ import {
   revisionMismatch,
 } from "../server/errors";
 import { assembleExchange } from "../server/exchange";
+import { inspectLectures } from "../server/lectureComparison";
 import { type TextbookDb, type TextbookSql, SQL_NOW } from "../server/sql";
 import {
   type StepRow,
@@ -101,7 +102,7 @@ export function collectPageMap(
 export function qrReadbackIssues(
   readback: readonly QrReadback[],
   exchange: TextbookExchange,
-  options: { requireAll?: boolean } = {},
+  options: { requireAll?: boolean; pageMap?: readonly PagePlacement[] } = {},
 ): TextbookIssue[] {
   const requireAll = options.requireAll ?? true;
   const issues: TextbookIssue[] = [];
@@ -142,6 +143,40 @@ export function qrReadbackIssues(
         path: ["qrTargets", qrTargetId],
       }),
     );
+  // 주소가 맞아도 첫 문제가 없는 쪽에서 읽힌 강의 코드는 잘못 찍힌 것이다.
+  if (options.pageMap) {
+    const pages = new Map(
+      options.pageMap.map((row) => [row.itemId, row.physicalPageIndex]),
+    );
+    const heads = new Map(
+      exchange.snapshots.flatMap((snapshot) =>
+        snapshot.payload.lectureCheck?.ordinal === 1
+          ? [[snapshot.snapshotId, snapshot] as const]
+          : [],
+      ),
+    );
+    const pageOfCode = new Map(
+      readback.map((entry) => [entry.qrTargetId, entry.physicalPageIndex]),
+    );
+    for (const item of exchange.items) {
+      const head = heads.get(item.snapshotId);
+      if (!head) continue;
+      if (
+        !item.qrTargetId ||
+        pageOfCode.get(item.qrTargetId) !== pages.get(item.itemId)
+      )
+        issues.push(
+          issue(
+            "lecture-check",
+            `«${head.sourceMetadata?.section ?? "차시"}» 강의 연결 코드가 첫 문제와 같은 쪽에 없습니다.`,
+            {
+              itemId: item.itemId,
+              path: ["qrTargets", item.qrTargetId ?? item.itemId],
+            },
+          ),
+        );
+    }
+  }
   return issues;
 }
 
@@ -242,6 +277,7 @@ export async function finalizePublish(
           : [];
       return qrReadbackIssues(qrs, reserved, {
         requireAll: view !== "answers",
+        ...(view !== "answers" ? { pageMap: paged.pageMap } : {}),
       });
     }),
     // 펼침면은 다른 파일이다 — 그 파일에서 다시 읽은 것을 따로 본다
@@ -280,6 +316,11 @@ export async function finalizePublish(
     // 예약 뒤에 무엇이든 바뀌었으면 조판한 PDF 는 이 원고의 것이 아니다 — 다시 조판한다
     if (edition.revision !== locked.baseRevision)
       throw revisionMismatch("판본", edition.revision);
+    const lectures = await inspectLectures(tx, reserved, {
+      lock: true,
+      reserved: true,
+    });
+    if (lectures.issues.length) throw blocked(lectures.issues);
 
     // 구획 밖으로 나간 배치는 발행본에 남기지 않는다. QR 을 예약했던 것은 지울 수 없어 남고, 그 QR 은 무효가 된다
     await tx.execute(
@@ -338,6 +379,7 @@ export async function finalizePublish(
     const validation = {
       requestId,
       baseRevision: locked.baseRevision,
+      ...(lectures.evidence.length ? { lectureChecks: lectures.evidence } : {}),
       steps: steps.map((step) => ({
         idx: step.idx,
         kind: step.kind,

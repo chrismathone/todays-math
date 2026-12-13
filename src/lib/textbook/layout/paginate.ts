@@ -24,6 +24,7 @@ export interface BlockMeasurement {
   heightMm: number;
   widthMm: number;
   introTextFits?: boolean;
+  continuedHeightMm?: number;
 }
 export interface BlockPlacement {
   blockId: string;
@@ -411,7 +412,9 @@ export function paginateTextbookSections(
         recovered &&
         continuing &&
         currentHeading &&
-        row[0]?.block.kind !== "heading"
+        row[0]?.block.kind !== "heading" &&
+        !(firstBlock?.kind === "heading" && firstBlock.afterLecture) &&
+        !(firstBlock?.kind === "problem" && firstBlock.lectureCheck)
       ) {
         const headingSize = measure.get(currentHeading.id)!;
         const x =
@@ -435,7 +438,10 @@ export function paginateTextbookSections(
     let kept: { placement: BlockPlacement; gapMm: number } | undefined;
     const flush = () => {
       if (!row.length) return;
-      const height = Math.max(...row.map((r) => r.measurement.heightMm));
+      const first = row[0].block;
+      const lecture = first.kind === "problem" ? first.lectureCheck : undefined;
+      let continuation = false;
+      let height = Math.max(...row.map((r) => r.measurement.heightMm));
       if (height > bodyBottom - textbookBodyTopMm(section, row[0]?.block))
         fail(
           "BLOCK_OVERFLOW",
@@ -463,6 +469,19 @@ export function paginateTextbookSections(
           : bodyBottom;
       if (!page || cursor + height > rowBottom()) {
         const previous = page;
+        // 머리와 자료를 첫 문항 안에서 재므로 문항 사이에서만 쪽을 나눈다.
+        if (lecture && lecture.ordinal > 1) {
+          continuation = true;
+          const measured = row[0].measurement.continuedHeightMm;
+          if (!measured || measured <= 0 || !Number.isFinite(measured))
+            fail(
+              "MISSING_MEASUREMENT",
+              "강의가 이어지는 쪽의 머리와 공통 자료를 측정하세요.",
+              section,
+              first,
+            );
+          height = measured!;
+        }
         newPage();
         if (
           held &&
@@ -534,6 +553,7 @@ export function paginateTextbookSections(
           yMm: cursor,
           widthMm: width,
           heightMm: height,
+          ...(continuation ? { continuation: true } : {}),
           ...(block.kind === "problem" ? { itemId: block.itemId } : {}),
         };
         if (Math.abs(measurement.widthMm - width) > A4.toleranceMm)
@@ -601,29 +621,34 @@ export function paginateTextbookSections(
                     } as Record<string, number>
                   )[sourceKind]
               : undefined;
-      const gap =
-        sourceGap ??
-        (row.every(({ block }) => block.kind === "recall")
-          ? row.every(
-              ({ block }) => block.semantic?.source?.kind === "fullmaster",
-            )
-            ? 4.7
-            : 1
-          : row.every(
-                ({ block }) =>
-                  block.kind === "dialogue" ||
-                  block.semantic?.node?.kind === "board",
+      const sameBox =
+        lecture &&
+        followingSourceBlock?.kind === "problem" &&
+        followingSourceBlock.lectureCheck?.lectureId === lecture.lectureId;
+      const gap = sameBox
+        ? 0
+        : (sourceGap ??
+          (row.every(({ block }) => block.kind === "recall")
+            ? row.every(
+                ({ block }) => block.semantic?.source?.kind === "fullmaster",
               )
-            ? (row[0].block.dialogueGapMm ?? 0.85)
-            : formatKind === "lecture" || formatKind === "conceptBook"
-              ? 2
-              : row[0].block.kind === "heading" && recovered
-                ? sourceKind === "drill"
-                  ? 2
-                  : row[0].block.editorialStage === "opening"
-                    ? 3.5
-                    : 4
-                : A4.gapMm);
+              ? 4.7
+              : 1
+            : row.every(
+                  ({ block }) =>
+                    block.kind === "dialogue" ||
+                    block.semantic?.node?.kind === "board",
+                )
+              ? (row[0].block.dialogueGapMm ?? 0.85)
+              : formatKind === "lecture" || formatKind === "conceptBook"
+                ? 2
+                : row[0].block.kind === "heading" && recovered
+                  ? sourceKind === "drill"
+                    ? 2
+                    : row[0].block.editorialStage === "opening"
+                      ? 3.5
+                      : 4
+                  : A4.gapMm));
       cursor += height + gap;
       kept =
         row.length === 1 && row[0].block.keepWithNext
@@ -845,9 +870,17 @@ export function paginateTextbookSections(
           page
         ) {
           const following = section.blocks[blockIndex + 1];
-          const nextHeight = following
-            ? (measure.get(following.id)?.heightMm ?? 0)
-            : 0;
+          const right = section.blocks[blockIndex + 2];
+          const nextHeight = Math.max(
+            following ? (measure.get(following.id)?.heightMm ?? 0) : 0,
+            block.afterLecture &&
+              following?.kind === "problem" &&
+              blockColumnSpan(following) === 1 &&
+              right?.kind === "problem" &&
+              blockColumnSpan(right) === 1
+              ? (measure.get(right.id)?.heightMm ?? 0)
+              : 0,
+          );
           if (
             cursor + m!.heightMm + A4.gapMm + nextHeight >
             (block.dialogueLesson ? bodyBottom : A4.bodyBottomMm)

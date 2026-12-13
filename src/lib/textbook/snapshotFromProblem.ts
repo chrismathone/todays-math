@@ -162,9 +162,22 @@ export function freezeFigureBytes(
   };
 }
 
+/** 승인 원천의 학생 그림과 답 자산은 내용 지문을 계산하기 전에 합친다. */
+export interface LectureCapture {
+  check: NonNullable<ProblemPayload["lectureCheck"]>;
+  students: {
+    sha256: string;
+    choiceIndex: number;
+    sourceWidthMm: number;
+    altText: string;
+  }[];
+  answers: { sha256: string; svg: string }[];
+}
+
 export async function captureProblemSnapshot(
   row: ProblemSourceRow,
   loadFigure: FigureLoader,
+  lecture?: LectureCapture,
 ): Promise<CaptureOutcome> {
   const assets = new Map<string, FrozenAsset>();
   const figures: ProblemPayload["figures"] = [];
@@ -223,6 +236,43 @@ export async function captureProblemSnapshot(
     });
   }
 
+  if (lecture) {
+    if (figures.length !== lecture.students.length)
+      return { ok: false, reason: "강의의 학생 그림 수가 다릅니다." };
+    for (const [index, figure] of figures.entries()) {
+      const approved = lecture.students[index];
+      if (
+        figure.sha256 !== approved.sha256 ||
+        figure.choiceIndex !== approved.choiceIndex ||
+        (figure.sourceWidthMm !== null &&
+          figure.sourceWidthMm !== approved.sourceWidthMm)
+      )
+        return {
+          ok: false,
+          reason: "강의의 학생 그림 또는 보기 순서가 다릅니다.",
+        };
+      figure.sourceWidthMm = approved.sourceWidthMm;
+      figure.altText = approved.altText;
+    }
+    for (const { svg, sha256: digest } of lecture.answers) {
+      const frozen = freezeFigureBytes(
+        Buffer.from(svg, "utf8"),
+        digest + ".svg",
+        true,
+      );
+      if (
+        "reason" in frozen ||
+        frozen.asset.assetId !== digest ||
+        assets.has(digest)
+      )
+        return {
+          ok: false,
+          reason: "강의의 답 그림 또는 겹침층이 올바르지 않습니다.",
+        };
+      assets.set(digest, frozen.asset);
+    }
+  }
+
   const source = textbookSourceRefSchema.safeParse({
     system: "todays-math",
     problemId: row.id,
@@ -235,6 +285,7 @@ export async function captureProblemSnapshot(
     solution: row.solution,
     questionType: row.questionType,
     figures,
+    ...(lecture ? { lectureCheck: lecture.check } : {}),
   });
   const rawSource = textbookRawSourceSchema.safeParse({
     figureUrls: row.figureUrls,

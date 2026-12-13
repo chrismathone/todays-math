@@ -81,7 +81,91 @@ export const SPECIMEN_ITEM_IDS = [
   "figure-raster-300dpi",
 ] as const;
 
+const lectureChecks: PrintCheckItem[] = [
+  {
+    id: "head",
+    proof: "중2-닮음",
+    title: "청록 머리 띠",
+    needs: "중2 삼각형의 닮음 조건 학생용과 교사용",
+    changed:
+      "강의 제목과 길이, 코드를 찍는 방법를 옅은 청록 머리 띠에 모았습니다.",
+    look: "실제 크기와 흑백으로 인쇄합니다. 윗선이 가늘어 옆선과 구분되지 않거나 모서리가 둥글거나 제목과 안내가 겹치면 불합격입니다.",
+  },
+  {
+    id: "continued",
+    proof: "중1-도수분포표",
+    title: "문항 사이의 쪽 넘김",
+    needs: "문제 묶음이 두 쪽에 걸치는 중1 도수분포표",
+    changed:
+      "첫 문제와 머리를 붙이고 다음 쪽 머리 오른쪽에 테두리를 두른 «계속»을 표시합니다.",
+    look: "머리만 남거나 발문과 풀이 칸이 갈라지거나 다음 쪽에 «계속»이 없거나 영상 코드가 다시 찍히면 불합격입니다.",
+  },
+  {
+    id: "shared",
+    proof: "중1-도수분포표",
+    title: "공통 표가 이어지는 쪽",
+    needs: "중1 통학 시간의 도수분포표와 1번부터 3번까지",
+    changed:
+      "다음 쪽의 «계속» 머리 아래에 앞쪽과 같은 공통 표를 한 번 더 싣습니다.",
+    look: "학생용과 교사용에서 1번 위에 표가 한 번, 다음 쪽의 «계속»과 2번 사이에 같은 표가 한 번 있어야 합니다. 표의 칸이나 윗첨자가 다르거나 3번 앞에 표가 또 나오거나 앞쪽 표를 보라는 안내가 있으면 불합격입니다.",
+  },
+  {
+    id: "answers",
+    proof: "중1-좌표",
+    title: "답 그림의 지면 분리",
+    needs: "중1 좌표평면과 중2 수직선의 세 지면",
+    changed: "교사용에는 벽돌색 답을 넣고 별책에 완성 그림을 싣습니다.",
+    look: "학생용에 점이나 답 표시가 보이거나 교사용과 학생용을 포개었을 때 좌표와 풀이 칸이 어긋나면 불합격입니다. 별책 그림의 글자와 눈금도 확인합니다.",
+  },
+  {
+    id: "code",
+    proof: "중3-통계",
+    title: "머리 오른쪽의 강의 연결 코드 한 개",
+    needs: "같은 강의가 연결된 개념과 강의 묶음, 실제 배정된 계정과 휴대폰",
+    changed:
+      "같은 영상을 가리키는 개념 코드를 거두고 상자에 한 개만 인쇄합니다.",
+    look: "대조 사진은 가상 주소이므로 실제 발행본에서 휴대폰으로 찍습니다. 두 번 찍히거나 읽히지 않거나 제목, 첫 화면과 확인 문제가 교재와 다르면 불합격입니다.",
+  },
+  {
+    id: "solutions",
+    proof: "중2-닮음",
+    title: "별책의 정답표와 풀이",
+    needs: "중2 삼각형의 닮음 조건과 중3 통계 별책",
+    changed: "권두 빠른 정답표와 두 단의 짧은 풀이, 전폭의 긴 풀이를 싣습니다.",
+    look: "별책에 영상 코드가 하나라도 있거나 정답표의 학생용 쪽과 번호가 다르거나 풀이가 단 사이에 잘리면 불합격입니다.",
+  },
+  {
+    id: "only",
+    proof: "중1-좌표",
+    title: "개념과 일반 문항을 뺀 차시",
+    needs: "개념과 일반 문제 활동을 모두 끈 중1 좌표평면",
+    changed: "연결된 강의의 확인 문제는 차시 제목 바로 뒤에 놓습니다.",
+    look: "상자가 비거나 문제 수와 순서가 칠판과 다르거나 선택하지 않은 일반 문항이 들어가면 불합격입니다.",
+  },
+  {
+    id: "mixed",
+    proof: "중2-닮음",
+    title: "같은 쪽의 두 번호 묶음",
+    needs: "중2 삼각형의 닮음 조건의 확인 문제 세 개와 일반 문항 두 개",
+    changed: "칠판 번호를 유지하고 상자 밖에 일반 문항 묶음 제목을 둡니다.",
+    look: "일반 1번이 상자 안으로 들어가거나 두 묶음이 흑백에서 구별되지 않거나 일반 문항 수가 줄면 불합격입니다.",
+  },
+].map(({ proof, ...entry }) => ({
+  ...entry,
+  id: "textbook-lecture-check-" + entry.id,
+  title: "강의와 함께 풀기 · " + entry.title,
+  lookFromSource: true,
+  evidence: [
+    "docs/planning/lecture-checks-textbook-20261213.md",
+    "docs/design/mockups/lecture-checks-hifi-20261213.html#h1",
+    `docs/design/mockups/lecture-checks-proof-20261213/${proof}.jpg`,
+  ],
+  status: "대기",
+  changedOn: "2026-12-13",
+}));
+
 export const ITEMS: PrintCheckItem[] = [
+  ...lectureChecks,
   {
     id: "concept-blank-assigned-print",
     title: "개념 백지 · 학생별 배정지와 여분, 채점표, 폰 촬영",

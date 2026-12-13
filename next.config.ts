@@ -248,6 +248,9 @@ const nextConfig: NextConfig = {
       "./node_modules/katex/dist/fonts/**/*",
     ],
     "/api/textbook/**": [
+      // 강의 확인 문제와 같은 판의 독립 검수 기록은 교재 서버 함수에서만 읽는다.
+      "./scripts/lecture-pilot/checks/*.json",
+      "./scripts/import/lectureChecks/reviews-20261213.json",
       "./src/config/shared-figures.manifest.json",
       "./public/fonts/PretendardVariable.woff2",
       "./public/textbook/editorial/**/*",

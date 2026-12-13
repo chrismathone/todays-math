@@ -221,8 +221,8 @@ export function fakePublishDeps(): import("@/lib/textbook/publish/rendererAdapte
             keys.has(`${concept.unitKey}/${concept.sectionKey}`),
         );
         const qrChecks: QrReadback[] = [
-          ...items.map((item) =>
-            input.exchange.qrTargets.find((qr) => qr.itemId === item.itemId)!,
+          ...items.flatMap((item) =>
+            input.exchange.qrTargets.filter((qr) => qr.itemId === item.itemId),
           ),
           ...concepts.flatMap((concept) =>
             (input.exchange.conceptQrTargets ?? []).filter(

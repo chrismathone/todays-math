@@ -19,6 +19,10 @@ export const TEXTBOOK_SOLUTIONS_CSS = `
 .tb-solutions-table th:nth-child(1){width:36%}.tb-solutions-table th:nth-child(2){width:19%}.tb-solutions-table th:nth-child(3){width:45%}
 .tb-solutions-table tbody tr:nth-child(even){background:#edf5f0}
 .tb-solutions-table td:last-child{font-weight:700;color:#342752}
+.tb-solutions .tb-solutions-lecture{table-layout:auto}
+.tb-solutions-lecture thead th:nth-child(n){width:auto;background:#edf5f0;color:#073f3b}
+.tb-solutions-lecture tbody td:not(:first-child){font-weight:700}
+.tb-solutions .tb-solutions-lecture-figure img{max-height:none}
 .tb-solutions-problem{padding:2mm 0;border-top:.5pt solid #d6e4df}
 .tb-solutions-problem h3{display:flex;gap:1.7mm;align-items:baseline;margin:0 0 1mm;color:#342752;font-size:8pt;line-height:1.35}
 .tb-solutions-problem h3 strong{color:#6250a0;font-size:13pt}

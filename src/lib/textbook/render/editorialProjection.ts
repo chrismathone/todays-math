@@ -108,6 +108,7 @@ function semanticProjection(
   let current: TextbookActivity | undefined;
   let lessonTitle = "";
   let exampleGroupNumber = 0;
+  let afterLecture = false;
   for (const block of source) {
     const semantic = block.semantic;
     const activity = semantic?.activity ?? current;
@@ -130,6 +131,18 @@ function semanticProjection(
       continue;
     }
     if (activity && activity !== current) {
+      const previous = blocks.at(-1);
+      const firstQuestion =
+        block.kind === "text" && /^### /.test(block.markdown)
+          ? source[source.indexOf(block) + 1]
+          : block;
+      afterLecture =
+        previous?.kind === "problem" &&
+        !!previous.lectureCheck &&
+        firstQuestion?.kind === "problem" &&
+        !firstQuestion.lectureCheck &&
+        !firstQuestion.semantic?.source &&
+        !firstQuestion.semantic?.node;
       const memory = Object.hasOwn(MEMORY_COPY, activity)
         ? MEMORY_COPY[activity as keyof typeof MEMORY_COPY]
         : undefined;
@@ -183,7 +196,16 @@ function semanticProjection(
                 : majorSteps,
           unitNumber: section.blocks.find((candidate) => candidate.unitNumber)
             ?.unitNumber,
-          startNewPage: blocks.length > 0,
+          startNewPage: blocks.length > 0 && !afterLecture,
+          ...(afterLecture ? { title: "일반 문항", afterLecture: true } : {}),
+          ...(block.kind === "problem" && block.lectureCheck
+            ? {
+                title: section.title,
+                subtitle: "",
+                progressSteps: [],
+                lectureLesson: true,
+              }
+            : {}),
         });
       if (
         activity === "dialogue" &&
@@ -234,6 +256,12 @@ function semanticProjection(
     blocks.push({
       ...block,
       editorialStage: stage,
+      ...(afterLecture && block.kind === "problem"
+        ? {
+            afterLecture: true,
+            displayNumber: block.displayNumber.replace(/\.?$/, "."),
+          }
+        : {}),
       ...(semantic?.node?.kind === "exampleGroup" && block.kind === "text"
         ? { exampleGroupNumber: ++exampleGroupNumber }
         : {}),

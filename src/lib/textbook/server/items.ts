@@ -178,7 +178,8 @@ async function loadFrozenSources(
     `SELECT s."id" AS "snapshotId", s."user_id" AS "userId",
             COALESCE((SELECT jsonb_agg(DISTINCT f ->> 'assetId') FROM jsonb_array_elements(s."payload" -> 'figures') f),
                      '[]'::jsonb) AS "assetIds"
-       FROM "textbook_problem_snapshot" s WHERE s."id" IN ${uuidList("$1")}`,
+       FROM "textbook_problem_snapshot" s WHERE s."id" IN ${uuidList("$1")}
+         AND NOT (s."payload" ? 'lectureCheck')`,
     [JSON.stringify([...new Set(snapshotIds)])],
   );
   return new Map(rows.map((row) => [row.snapshotId, row]));

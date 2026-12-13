@@ -38,6 +38,7 @@ import type { OutlineUnitMeta } from "../editions";
 import { invalid } from "../errors";
 import { assetPackagePath } from "../exchange";
 import { scopedUnits } from "../quickCreate";
+import { quickCreateLectures } from "../lectureChecks";
 import type { TextbookDb, TextbookSql } from "../sql";
 import { orderFrontMatter, orderLessonBlocks } from "./componentOrder";
 import { appendConceptAndRecall, wantsConceptFamily } from "./conceptRecall";
@@ -61,7 +62,8 @@ import { appendPreparation } from "./preparation";
 import {
   appendProblemStages,
   enabledProblemStages,
-  quickCreateItemLayout,
+  automaticItemLayout,
+  placeLectureChecks,
 } from "./problemStages";
 import { appendRest } from "./rest";
 import { appendUnitIntro } from "./unitIntro";
@@ -206,6 +208,12 @@ export async function previewQuickCreateLesson(
   if (start < 0 || end < 0 || start > end)
     throw invalid("시작·끝 단원은 선택한 학년과 학기에 속해야 합니다.");
   const first = catalog[start]!;
+  const { lectures, warnings } = await quickCreateLectures(
+    sql,
+    [first.id],
+    deps.loadFigure,
+    false,
+  );
   // The first lesson's chapter, as far as the range reaches: the unit opening names its sections.
   const units = catalog
     .slice(start, end + 1)
@@ -218,8 +226,7 @@ export async function previewQuickCreateLesson(
   const sections: SectionPlan[] = [],
     items: ItemPlan[] = [],
     concepts: TextbookConcept[] = [],
-    outline: OutlineUnitMeta[] = [],
-    warnings: string[] = [];
+    outline: OutlineUnitMeta[] = [];
   const assets = new Map<
     string,
     { asset: FrozenAsset; kind: "figure" | "portrait" }
@@ -284,6 +291,7 @@ export async function previewQuickCreateLesson(
     components.dialogue ||
     components.preparation ||
     components.errorCheck ||
+    lectures.has(first.id) ||
     stages.length
   ) {
     appendPreparation(ctx, lesson);
@@ -292,6 +300,7 @@ export async function previewQuickCreateLesson(
     await prependDialogue(ctx, lesson);
     await appendProblemStages(ctx, lesson);
     orderLessonBlocks(ctx, lesson.section);
+    placeLectureChecks(ctx, lesson, lectures.get(first.id));
     splitLargeAutomaticLesson(ctx, lesson.section);
     if (!lesson.section.blocks.length)
       sections.splice(sections.indexOf(lesson.section), 1);
@@ -407,12 +416,9 @@ export async function previewQuickCreateLesson(
       unitKey: item.unitKey,
       sectionKey: sectionKeyOf.get(item.sectionId)!,
       learningStage: item.stage,
-      displayNumber: String(item.orderIndex + 1),
+      displayNumber: item.displayNumber ?? String(item.orderIndex + 1),
       orderIndex: item.orderIndex,
-      layout: quickCreateItemLayout(
-        item.stage,
-        item.snapshot.payload.questionType,
-      ),
+      layout: automaticItemLayout(item),
       qrTargetId: null,
       conceptKeys: item.conceptKeys,
     })),

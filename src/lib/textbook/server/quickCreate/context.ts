@@ -127,6 +127,7 @@ export interface ItemPlan {
   stage: TextbookItem["learningStage"];
   snapshot: CapturedSnapshot;
   orderIndex: number;
+  displayNumber?: string;
   conceptKeys: string[];
 }
 

@@ -1,0 +1,522 @@
+{
+  "J10101": {
+    "id": "m1-1-1-prime-power",
+    "sha256": "a0cfe914f227331f028de883fce5c9048c8d46cea0f6c0e1194a3d2902c5d938"
+  },
+  "J10102": {
+    "id": "m1-1-2-factorization",
+    "sha256": "c929be37056d34df7a47fc80b90e7169d3477e7fc168140acc8ebe502791d146"
+  },
+  "J10103": {
+    "id": "m1-1-3-gcd",
+    "sha256": "7beda47cee89c81393e7a63687da1bb74f6d46622e268c06706c57fa77611eca"
+  },
+  "J10104": {
+    "id": "m1-1-4-lcm",
+    "sha256": "671902e8454495f9e5ab8c6c56e7f857c14d2d841c4b75f756f1083a2986a4e0"
+  },
+  "J10105": {
+    "id": "m1-1-5-gcd-lcm-use",
+    "sha256": "0accb187ca1dfdefadef4c189e3ec02da418b1d488446ce5c7a30872d76fcb11"
+  },
+  "J10201": {
+    "id": "m1-2-1-integer-rational",
+    "sha256": "18a19614c0d55c529cb48a4904cb07ea8fe12536e50064b1baf0d132b7296e1f"
+  },
+  "J10202": {
+    "id": "m1-2-2-compare",
+    "sha256": "5ba86409602494c4accdd4cbef65e4820a1a730758299b9e420de197572a3166"
+  },
+  "J10203": {
+    "id": "m1-2-3-add-sub",
+    "sha256": "0790ebb197e6cdf04a91cb12eaee69b528cfccd5774a127a4cad57c565c3ae77"
+  },
+  "J10204": {
+    "id": "m1-2-4-multiply",
+    "sha256": "61a5762469e3ef7f807c03d971a9ab88bd651908250cfe40a96fe3fc9e24966c"
+  },
+  "J10205": {
+    "id": "m1-2-5-divide",
+    "sha256": "59b3c4ab08a8ab26115e90f178093b1d8ef104ae2f78c8e81d3de012598dfdf2"
+  },
+  "J10301": {
+    "id": "m1-3-1-letters",
+    "sha256": "a8d8bf2548b236288679809dff37570ce0a6c8117878194e949386080441c386"
+  },
+  "J10310": {
+    "id": "m1-3-10-rate-price",
+    "sha256": "5bc05d82f0cbbf21099e781edfd7ebd7d45fd65f28a0b65ca577c18c98dfb576"
+  },
+  "J10311": {
+    "id": "m1-3-11-speed",
+    "sha256": "bc223e70b3821586ade6af79a05c2ccddbd3d4d309f9d4e292b6401f125c7a22"
+  },
+  "J10312": {
+    "id": "m1-3-12-shape-salt-work",
+    "sha256": "254f941a8c7e2b1352a2970684b3f8ebf1d360db75f489160e2f086e3f579abd"
+  },
+  "J10313": {
+    "id": "m1-3-13-ratio-clock-pattern",
+    "sha256": "19253c654cbc73e8b5bc06a80950f4e09e0f855317bc10e8f3dfe184e19255d9"
+  },
+  "J10302": {
+    "id": "m1-3-2-polynomial",
+    "sha256": "6f0fc56e0c51d1205d1319717b40292f70ee88c70cc4a94ce01b61a4d6f6878a"
+  },
+  "J10303": {
+    "id": "m1-3-3-linear-calc",
+    "sha256": "488e2f24ef90448f9adcfb953fd919795edbe921b56c027c228d26dbef8c7643"
+  },
+  "J10304": {
+    "id": "m1-3-4-equation",
+    "sha256": "ff805b4dde8beeb47a491b9ed821b4b7302cac900049324321ebad08cf9a60a4"
+  },
+  "J10305": {
+    "id": "m1-3-5-equality-props",
+    "sha256": "291ef7bf40a9c26b81ca4cb052a3c0309e4c3268deebe4346974443234dab1fd"
+  },
+  "J10306": {
+    "id": "m1-3-6-linear-solve",
+    "sha256": "2f180502c4ca07e18b5c45fbfcf93d1a59866c81323094dd2ebf3b6649db003d"
+  },
+  "J10307": {
+    "id": "m1-3-7-solution-use",
+    "sha256": "d320463af23b85cc75595859aca1d79e2c7e644c5b5da4426390896e65d847ac"
+  },
+  "J10308": {
+    "id": "m1-3-8-number",
+    "sha256": "ac31f8986b5d2a0ab367185d426cea5bde0ad9bd66177cc9e5317e53f3eca8a4"
+  },
+  "J10309": {
+    "id": "m1-3-9-age-share-deposit",
+    "sha256": "5769c0fb08d3025d18060f3dede859657359bb781e4de54f3be26e739b126dd2"
+  },
+  "J10401": {
+    "id": "m1-4-1-coordinate",
+    "sha256": "5947be081c7c405b099e387759ef4b164e887aae5a2ef8e5f3a1dfbc2295a8d4"
+  },
+  "J10402": {
+    "id": "m1-4-2-quadrant",
+    "sha256": "520ccedc5f5171b41a86bc45554cf6e45b16f16199fe251ab9b1feb3e9b9ab2c"
+  },
+  "J10403": {
+    "id": "m1-4-3-graph",
+    "sha256": "914c51d125caab498bf3d6b7b45b4c1818ca039a9619a78096f5f873fcbe5e22"
+  },
+  "J10404": {
+    "id": "m1-4-4-direct",
+    "sha256": "491182b8c856150cf50d5e10daeefadb1a81e8a1c17e270cd6fc5b875e1fcb2f"
+  },
+  "J10405": {
+    "id": "m1-4-5-inverse",
+    "sha256": "7fab1e1f9b4571332d75d543fb46403f461313a684ea45be518752dd24beb549"
+  },
+  "J10501": {
+    "id": "m1-5-1-point-line-plane",
+    "sha256": "0bf35328cb546ab8583a7a2fbc0f2c6d4f079084b8aa4a64c906c4acad83079f"
+  },
+  "J10502": {
+    "id": "m1-5-2-angle",
+    "sha256": "bce6f730cbccb7f00b705d9cd795c8f531508ca8acedd4d3b09d2298626e41ee"
+  },
+  "J10503": {
+    "id": "m1-5-3-two-lines",
+    "sha256": "f08144c339a2929019b244108ae8e6d40b8efd47c4f3446a13d5461bb3b4a4e6"
+  },
+  "J10504": {
+    "id": "m1-5-4-plane-position",
+    "sha256": "93ecfac57483e8d10744255741c2f1788d7016096fc1d8839102d97fafc2c34c"
+  },
+  "J10505": {
+    "id": "m1-5-5-parallel-lines",
+    "sha256": "9e3c1de51f783e5e78e0b80743b943e9be1a2f749588df99c84d38c68bb754f4"
+  },
+  "J10506": {
+    "id": "m1-5-6-construction",
+    "sha256": "a32e547c0b67e012caa636fc97bc8dae8c2ef15e1865b0944c8a51059bf8e5d4"
+  },
+  "J10507": {
+    "id": "m1-5-7-congruence",
+    "sha256": "0698a74ceea5cca1806802648671f8a6bbca8659a081b0af4db4f07f56880e94"
+  },
+  "J10601": {
+    "id": "m1-6-1-polygon",
+    "sha256": "56fdd0cc2b317d59e87657bca901724d1678722283ce1c42a76e8130d3490c67"
+  },
+  "J10602": {
+    "id": "m1-6-2-triangle-angles",
+    "sha256": "a0e65b8a9d183052821e73ee18b46c3169cacf6c198399a3e59d0fa5c7ce16d3"
+  },
+  "J10603": {
+    "id": "m1-6-3-polygon-angles",
+    "sha256": "a978faaec01904c017a4382ec4f462503bb27d49b62308c98a2fdeaec2419dca"
+  },
+  "J10604": {
+    "id": "m1-6-4-circle-sector",
+    "sha256": "fd900eae79bdcaabfee2c9b0a28d4114a177cd6e6e91ff4e1046b8761ca9b30c"
+  },
+  "J10605": {
+    "id": "m1-6-5-sector-arc-area",
+    "sha256": "5bcb0d052addd73a74ea71be0386a71f7c6da58563c9ab02fa6e53105247d271"
+  },
+  "J10701": {
+    "id": "m1-7-1-polyhedron",
+    "sha256": "3101833b005e23a39ccb14cc9d2007160ae49525d4832e598328a03653fe5c99"
+  },
+  "J10702": {
+    "id": "m1-7-2-regular-polyhedron",
+    "sha256": "94c63d83a0c9e1bb7db4e1f2f40702a1dd4bb1075bdbe1aaec2a0329a63bb01d"
+  },
+  "J10703": {
+    "id": "m1-7-3-solid-of-revolution",
+    "sha256": "988618a5cabe610c0da25ba374b89a69b7dbdfb59aff972dda03811c271d0c63"
+  },
+  "J10704": {
+    "id": "m1-7-4-prism-cylinder",
+    "sha256": "b218339194137671a8953cc5905023803f958914ce0fad9c6b528185f8404a40"
+  },
+  "J10705": {
+    "id": "m1-7-5-pyramid-cone",
+    "sha256": "67308f2b91dd1310a8b932b20737526f1d744bb1eeeea5858b8a72f5e2591b69"
+  },
+  "J10706": {
+    "id": "m1-7-6-sphere",
+    "sha256": "e3a8578303d34f4d3e85542a4a0b615bf8debab1afca6dc91af8a78aa13fad82"
+  },
+  "J10801": {
+    "id": "m1-8-1-representative",
+    "sha256": "3729b45c891a8a6b76c38dc742902fe3957e5fde4f75a68c0e0750d54d5b2e84"
+  },
+  "J10802": {
+    "id": "m1-8-2-stem-leaf",
+    "sha256": "53bd23299d3e355aed0518bec9bbf6f2422d43d20cfa4d9a18fb0fb3ab1602c0"
+  },
+  "J10803": {
+    "id": "m1-8-3-frequency-table",
+    "sha256": "ffbaf075da022c8c9c7aceff6312f1481e31bda0cdbc67b4e3b38302e1ccee65"
+  },
+  "J10804": {
+    "id": "m1-8-4-histogram",
+    "sha256": "7e8018e3c7e8c524a7506aa39fda61ce1e00a2c7d2d6f180b226014d6f912625"
+  },
+  "J10805": {
+    "id": "m1-8-5-frequency-polygon",
+    "sha256": "ba8d8d9f38bbf982ce949f56112c5953e211f0133a97b7e88927750ef9cc56d9"
+  },
+  "J10806": {
+    "id": "m1-8-6-relative-frequency",
+    "sha256": "2759282ad34405bfcfc01b4a60bf6ca5646ebe12558dc8da401353009d558961"
+  },
+  "J20101": {
+    "id": "m2-1-1-rational-decimal",
+    "sha256": "782a89947a42b3a23196a2cad422cfd61d6c84e116be54e11670c0b9974c292b"
+  },
+  "J20102": {
+    "id": "m2-1-2-repeating",
+    "sha256": "b62f8242db919d408126f573609e00938ede28e05c39cca60fa087c0845d3d1c"
+  },
+  "J20103": {
+    "id": "m2-1-3-to-fraction",
+    "sha256": "642acab2c377edd5ece8f033aab85f19a615547b816afd85714509f1fa2c187d"
+  },
+  "J20104": {
+    "id": "m2-1-4-calc",
+    "sha256": "c0e8684f39faf0fc611ff6d7e64a289ac1ef5d5d47862ce9f5fb54d8da752167"
+  },
+  "J20105": {
+    "id": "m2-1-5-exponent-laws",
+    "sha256": "ac7d1b3525219a608c3c12a9518f0b02229f9cdf347b1feb1ba874ca3307533a"
+  },
+  "J20106": {
+    "id": "m2-1-6-monomial",
+    "sha256": "c4a4da433ec96828882537a4d893efd3ac70ee771f1ffc448c9f934cb17fc634"
+  },
+  "J20107": {
+    "id": "m2-1-7-poly-add-sub",
+    "sha256": "ba7535997a6e809c4aa0a6c8d4a119792b111a567bb2300d4e209e128b142e46"
+  },
+  "J20108": {
+    "id": "m2-1-8-poly-mul-div",
+    "sha256": "b35165c13fea3b41b25cbc1dd1fae16d36ce7b2c289d58d9d6aba813b52f3ced"
+  },
+  "J20201": {
+    "id": "m2-2-1-inequality",
+    "sha256": "758d765fcd11941d381973bb26a92d7f875f4373e63ab776b4f313e10d1de1e9"
+  },
+  "J20202": {
+    "id": "m2-2-2-solve",
+    "sha256": "f753d0cd16dd40f81c174af88cc047a74803f4588707eb2f84a738d408cd07ba"
+  },
+  "J20203": {
+    "id": "m2-2-3-condition",
+    "sha256": "e16379820ac475a4b12f7af551d37511f5a9591d4b8bb019f0b1cd2e54d1beb1"
+  },
+  "J20204": {
+    "id": "m2-2-4-apply-number",
+    "sha256": "0ad316df03bb66ab5791354b0fe57b5cf8298cc3f2ef311344eccd2c77325039"
+  },
+  "J20205": {
+    "id": "m2-2-5-apply-count",
+    "sha256": "67701bf934a8cd0a5046671c1862db987e3e1b5fcc1df53eacf796bb8c00e111"
+  },
+  "J20206": {
+    "id": "m2-2-6-apply-speed",
+    "sha256": "65bd79c490612638f126191c494f3d489b2578c6b5d0869a28d1b72707f9bb6f"
+  },
+  "J20207": {
+    "id": "m2-2-7-apply-salt",
+    "sha256": "e1285e8a04f82f0b13d08319f6bb9966ac08677b78eab10c07c73f2e8dfbe49c"
+  },
+  "J20301": {
+    "id": "m2-3-1-system",
+    "sha256": "196837151ae5bafbc606f3ab2b9330933ab18c26c681af8e6071eacd7e550506"
+  },
+  "J20302": {
+    "id": "m2-3-2-solve",
+    "sha256": "79cb9efb913cf03b3dd8a2c7d78d7f39e2afa186e44929844c032285f0829b93"
+  },
+  "J20303": {
+    "id": "m2-3-3-various",
+    "sha256": "574a4930146eb04853e9c5f6210c7a1adaf33d358be6b9e8bdea3c43621164e6"
+  },
+  "J20304": {
+    "id": "m2-3-4-solve-use",
+    "sha256": "e46b4979312932b4fc03500cc98ad31cd3529ae8719bd2ff70a271f216e895f9"
+  },
+  "J20305": {
+    "id": "m2-3-5-special",
+    "sha256": "165e7fc8fc9fa3c74b8f994931dda1c47641cf9e9ca8a8628c5e3a76090968c6"
+  },
+  "J20306": {
+    "id": "m2-3-6-number-avg-age",
+    "sha256": "0cf551e470a1d42670a27cd9086657b7e90c6a39f1d67e1d868b1f0e80f613b4"
+  },
+  "J20307": {
+    "id": "m2-3-7-price-rate-shape",
+    "sha256": "dee334200243a3623a33de2651fe36df2df2288eb608c647a71839340b920bef"
+  },
+  "J20308": {
+    "id": "m2-3-8-work-speed",
+    "sha256": "4d04a9637344fd24250591e41840a9198ea6dd5ca1a4d308ef2a229d546c22f1"
+  },
+  "J20309": {
+    "id": "m2-3-9-salt-ratio-alloy",
+    "sha256": "3728331d3a45a34b970c2c91b2293d1b3e2b5a8c31f37732c768fb8545ced700"
+  },
+  "J20401": {
+    "id": "m2-4-1-function",
+    "sha256": "771523359bc56b3b35669f9af7cab8cd22db6cd0613408eda2de45f968fa8b8b"
+  },
+  "J20402": {
+    "id": "m2-4-2-intercept",
+    "sha256": "0214f0fdf4c49326f9e417e42314f1a8e096e7ba9295a02fa7ed919df963db66"
+  },
+  "J20403": {
+    "id": "m2-4-3-slope",
+    "sha256": "89df24b8e6da4260e3c2b87f8e1411be22c9f819e10e855157d6af45998db876"
+  },
+  "J20404": {
+    "id": "m2-4-4-property",
+    "sha256": "f2860e35eeab523b2fb1c9613c62706f8a9e74c343501fe0e11447678eef6caa"
+  },
+  "J20405": {
+    "id": "m2-4-5-equation",
+    "sha256": "3cde28eb5bf3bc0d6cbf99de8ee2d4e51c0b49479977e9b545a996b2933ebadb"
+  },
+  "J20406": {
+    "id": "m2-4-6-apply-temp",
+    "sha256": "2b7b291710170b3a1eb61554bec2329ae863280d430023c9ec5297ea36fd4538"
+  },
+  "J20407": {
+    "id": "m2-4-7-apply-speed",
+    "sha256": "15838eb2d00fb26d6ed8c31d4ca447a1caf5dff108fcb4ba101e52c773a9a228"
+  },
+  "J20408": {
+    "id": "m2-4-8-linear-eq",
+    "sha256": "970fc450b962427160cc6b5575784ce5865791ebe22509a1fa49bfdd29215dd3"
+  },
+  "J20409": {
+    "id": "m2-4-9-system-graph",
+    "sha256": "27151414af8b4643b0d39a6fff765d7f5f9ab947f5a53f03d9f7e4634064e2ff"
+  },
+  "J20501": {
+    "id": "m2-5-1-isosceles",
+    "sha256": "b809953d32d0370c6946f39449411555dbd2cf3267969aad7e7ef7edbd1af14b"
+  },
+  "J20502": {
+    "id": "m2-5-2-right-congruence",
+    "sha256": "efbe2e677a423b64e81beb356faa1be71bc4997c43000b43496a5b3206501b1f"
+  },
+  "J20503": {
+    "id": "m2-5-3-circumcenter",
+    "sha256": "3a5e270bbc168a8f2a4c9401b72dbd4524c479ce485641a2f904158accc6551e"
+  },
+  "J20504": {
+    "id": "m2-5-4-incenter",
+    "sha256": "d0f7ad69a504530d79f917712842c16a7cf3273acff60a5863049f15109f8df6"
+  },
+  "J20505": {
+    "id": "m2-5-5-parallelogram",
+    "sha256": "e6c787b62d3585429b39d7dd1e00af387254c008e4f42e34dbeba34e5ef4a4fb"
+  },
+  "J20506": {
+    "id": "m2-5-6-parallelogram-condition",
+    "sha256": "1658b9e8a923e041be7c5dbc234c8e5bc9c33be7c596a8fca55c36104e7e8a45"
+  },
+  "J20507": {
+    "id": "m2-5-7-rect-rhombus-square",
+    "sha256": "e2f31d7c4a914e9c17c304cd55dfa65c2e0bec260bb458c416798d9a2570e041"
+  },
+  "J20508": {
+    "id": "m2-5-8-trapezoid-quadrilaterals",
+    "sha256": "ab11b2669cdb7dbb582e292b0c3081a50e93a9697060b7ec55657929f9532cf8"
+  },
+  "J20509": {
+    "id": "m2-5-9-parallel-area",
+    "sha256": "1736049693aca2c9840b0476e6df04415c86558b916e601c24a2a1cabf0def72"
+  },
+  "J20601": {
+    "id": "m2-6-1-similar-figures",
+    "sha256": "43d183e59b103ab3905bcf2239f8afe01b41e9cf8feaa233033d6ceeb2fc7efc"
+  },
+  "J20602": {
+    "id": "m2-6-2-similar-triangles",
+    "sha256": "bd9aaa20431c511fb8777e8ec2ae423b532f42b1dd8bd3848fefc1e0256ce8b5"
+  },
+  "J20701": {
+    "id": "m2-7-1-triangle-parallel",
+    "sha256": "fe54f78c020f57fd6d3ecd131b20821e52eee2fdacd965c2aa1f5e42e5bab1fd"
+  },
+  "J20702": {
+    "id": "m2-7-2-angle-bisector",
+    "sha256": "9589864b0373930d3e2ade8ad435ec21f491fe956c9dafeeecc0a93ca4018a61"
+  },
+  "J20703": {
+    "id": "m2-7-3-parallel-lines",
+    "sha256": "c568495264be8eee08ace0297f5419252768a91e57d52c0156b69ee9bb88acca"
+  },
+  "J20704": {
+    "id": "m2-7-4-midpoint-segment",
+    "sha256": "15886012e9031b34148b2fa066d2929c1925fb98aa4aae2f7767fcb866548f29"
+  },
+  "J20705": {
+    "id": "m2-7-5-centroid",
+    "sha256": "e236f8b965fecaa76ebaa5e34f1b4673f31e8ec6a576f205af77c8e74b4ea79d"
+  },
+  "J20706": {
+    "id": "m2-7-6-area-volume-ratio",
+    "sha256": "f76dd6794911a98ff783e3e74ba08ea9d3ad6ba233e23dff56ad1a22ea3de427"
+  },
+  "J20801": {
+    "id": "m2-8-1-pythagoras",
+    "sha256": "54e27016f5f87c96062eb946cc59e55de4a5679059c0bd6b58bed736e3f5b154"
+  },
+  "J20802": {
+    "id": "m2-8-2-pythagoras-use",
+    "sha256": "b865c1708b0163fb26e8b7056f8c7d5111f919cdc0ae41be2827dd70a8ea2f06"
+  },
+  "J20901": {
+    "id": "m2-9-1-counting",
+    "sha256": "554c3ea9247257f9cd026539cfee7a63c88da0585deab3adc0e61d40250453d3"
+  },
+  "J20902": {
+    "id": "m2-9-2-various",
+    "sha256": "43f6c544cfa3f9def53785a1c37d4cefa2b9d8334cdc3e9f972996fc9bb24dce"
+  },
+  "J20903": {
+    "id": "m2-9-3-probability",
+    "sha256": "d9bb377e33a99814b4dcca6053caa86e9ef9774a55a933ab235a8af03ed2e1ff"
+  },
+  "J20904": {
+    "id": "m2-9-4-prob-calc",
+    "sha256": "c3f146ab3c92d2f75cffdb5c6a7e981727dc241489ab2e1463949d175c372b84"
+  },
+  "J30101": {
+    "id": "m3-1-1-square-root",
+    "sha256": "763684c46d6c0b44364f21b2bd78165b479d7f476987c35698c8f03998338c1b"
+  },
+  "J30102": {
+    "id": "m3-1-2-irrational",
+    "sha256": "ded584766f564544bb213f01535352bbec0e569385c2f596cb66f1c44d7d4b83"
+  },
+  "J30103": {
+    "id": "m3-1-3-radical-calc",
+    "sha256": "0f9cf8853adf2d1437027bda650af773c914df4d2aab635e3b62be2e19360aa8"
+  },
+  "J30201": {
+    "id": "m3-2-1-poly-mult",
+    "sha256": "4bd1b70a2667f0dd8ade99e3a943006ed2a3ffcfd9c87430a1c0f77fed13ce50"
+  },
+  "J30202": {
+    "id": "m3-2-2-factoring",
+    "sha256": "ac5dbf924c248e5450473622a234a051aa41185cc2851fda003349787c94b1a7"
+  },
+  "J30203": {
+    "id": "m3-2-3-factoring-use",
+    "sha256": "2691c40c5bc41d4614a10a6e646f00c4512670c2efa37386353b93e51062115a"
+  },
+  "J30301": {
+    "id": "m3-3-1-quad-solve",
+    "sha256": "b6c4f0e6df148b2fd15a9255eff66e77600eace6d07edcd66203b14c7e998f5f"
+  },
+  "J30302": {
+    "id": "m3-3-2-quad-formula",
+    "sha256": "16414757ece9bc0641a8b038d7e4796b5d8912507f3b2ee63a9bc0cebe0ff952"
+  },
+  "J30303": {
+    "id": "m3-3-3-quad-apply",
+    "sha256": "2b140767660585edc412a6dbad3a394d5df5b8621c6f13663b16fd88cacf6f8b"
+  },
+  "J30401": {
+    "id": "m3-4-1-quad-func",
+    "sha256": "4b81a6effd0b03810ca6fce884ea1f3b621dc670a260904e82f7ba5c56d04d76"
+  },
+  "J30402": {
+    "id": "m3-4-2-general-form",
+    "sha256": "709f8cff67123a26d9b81d30f747711f14fb004dfdc3487a625cc0d87e468089"
+  },
+  "J30403": {
+    "id": "m3-4-3-max-min",
+    "sha256": "ea23c826d63a41f357b8c9d4b2157a5d5730b56d73a696a3e84eb3670174a573"
+  },
+  "J30501": {
+    "id": "m3-5-1-trig-ratio",
+    "sha256": "eaa5f6901dc5c6fcd18a2628962c54446453970256f0b3bbe5f91608e42a8a59"
+  },
+  "J30502": {
+    "id": "m3-5-2-trig-values",
+    "sha256": "2bcdd2ab4bd2e37abeb28712db3c91d4bd1e4006121214743b23f6737e4cb208"
+  },
+  "J30503": {
+    "id": "m3-5-3-trig-use",
+    "sha256": "ff698a9b1b68c03951f64d03ff36870c7eec10e43f02300f0941a53f981718de"
+  },
+  "J30601": {
+    "id": "m3-6-1-chord",
+    "sha256": "aff123022d0583c4e086e2fd6ef06c06f7ba7feb2130ee37fe50a14bc6b22837"
+  },
+  "J30602": {
+    "id": "m3-6-2-tangent",
+    "sha256": "e72a6d4170d43809b804e51bf77c456ccab80c12ae9c47f6e1472dced63f8382"
+  },
+  "J30603": {
+    "id": "m3-6-3-inscribed-angle",
+    "sha256": "a627c504ab805e4b203e741f11331fcc40e2a3fbaa733f3596d9945cd2d1602d"
+  },
+  "J30604": {
+    "id": "m3-6-4-inscribed-angle-use",
+    "sha256": "f94a28e76421996d90be4cc79673951b3fcd7780307fd4a081ea43e6f98acf7e"
+  },
+  "J30701": {
+    "id": "m3-7-1-dispersion",
+    "sha256": "c92adb3b0f1633624255bd3ac85961a3e225f26f1ca55b32bf28451d4acbc1bb"
+  },
+  "J30702": {
+    "id": "m3-7-2-scatter",
+    "sha256": "56ec4efae625825a5da8f387d34643ffc3b8d9782b11f9b6baf80a9e667bce87"
+  },
+  "J30703": {
+    "id": "m3-7-3-box-plot",
+    "sha256": "cd31435424e44a0bb1291886d96b47f85ff09df83ac30edcdfce86053221b009"
+  }
+}

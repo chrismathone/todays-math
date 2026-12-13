@@ -77,7 +77,8 @@ import { appendPreparation } from "./quickCreate/preparation";
 import {
   appendProblemStages,
   enabledProblemStages,
-  quickCreateItemLayout,
+  automaticItemLayout,
+  placeLectureChecks,
 } from "./quickCreate/problemStages";
 import { appendRest } from "./quickCreate/rest";
 import { appendUnitIntro } from "./quickCreate/unitIntro";
@@ -85,6 +86,9 @@ import { coreConceptsForSection } from "../coreConceptBank";
 import { appendIndexes } from "./quickCreate/indexes";
 import { splitLargeAutomaticLesson } from "./quickCreate/lessonSections";
 import { loadQuickCreateAvailability } from "./quickCreate/availability";
+import { quickCreateLectures } from "./lectureChecks";
+import { assembleExchange } from "./exchange";
+import { compareLectures } from "./lectureComparison";
 
 export {
   DEFAULT_QUICK_CREATE_CAST,
@@ -191,6 +195,12 @@ export async function createQuickTextbook(
         const units = catalog.slice(start, end + 1);
         const wantsConcept = wantsConceptFamily(components);
         const stages = enabledProblemStages(components);
+        const { lectures, warnings } = await quickCreateLectures(
+          tx,
+          units.map((u) => u.id),
+          deps.loadFigure,
+          true,
+        );
         if (
           stages.length &&
           units.length * input.problemCountPerUnit > EDITION_MAX_ITEMS
@@ -313,7 +323,6 @@ export async function createQuickTextbook(
           { asset: FrozenAsset; kind: "figure" | "portrait" }
         >();
         const outline: OutlineUnitMeta[] = [];
-        const warnings: string[] = [];
         warnings.push(...(visuals?.warnings ?? []));
         const now = (deps.now?.() ?? new Date()).toISOString();
         const ctx: QuickCreateAssembly = {
@@ -377,6 +386,7 @@ export async function createQuickTextbook(
             !components.dialogue &&
             !components.preparation &&
             !components.errorCheck &&
+            !lectures.has(unit.id) &&
             !stages.length
           )
             continue;
@@ -394,6 +404,7 @@ export async function createQuickTextbook(
           await prependConceptFormat(ctx, lesson);
           await appendProblemStages(ctx, lesson);
           orderLessonBlocks(ctx, section);
+          placeLectureChecks(ctx, lesson, lectures.get(unit.id));
           splitLargeAutomaticLesson(ctx, section);
           if (!section.blocks.length)
             sections.splice(sections.indexOf(section), 1);
@@ -410,6 +421,10 @@ export async function createQuickTextbook(
         )
           throw invalid(
             "선택한 범위와 난이도에서 출제 가능한 문항이 없습니다. 난이도나 범위를 바꾸거나 개념 구성을 켜 주세요.",
+          );
+        if (items.length > EDITION_MAX_ITEMS)
+          throw invalid(
+            `강의 확인 문제를 포함한 문항은 한 교재에 ${EDITION_MAX_ITEMS}개까지입니다. 범위나 일반 문항 수를 줄여 주세요.`,
           );
         if (!sections.length) throw invalid("교재에 넣을 구성요소가 없습니다.");
         if (sections.length > EDITION_MAX_SECTIONS)
@@ -496,11 +511,15 @@ export async function createQuickTextbook(
               ),
             ],
           );
+          // 강의 문항은 전용 조회에서 은행·게시 강의를 잠그고 승인 판과 이미 대조했다.
+          const ordinary = items.filter(
+            (item) => !item.snapshot.payload.lectureCheck,
+          );
           const live = await loadProblemRows(
             tx,
-            items.map((item) => item.snapshot.source.problemId),
+            ordinary.map((item) => item.snapshot.source.problemId),
           );
-          for (const item of items) {
+          for (const item of ordinary) {
             const row = live.get(item.snapshot.source.problemId);
             if (
               !row ||
@@ -526,16 +545,20 @@ export async function createQuickTextbook(
                 item.sectionId,
                 item.stage,
                 item.orderIndex,
-                JSON.stringify(
-                  quickCreateItemLayout(
-                    item.stage,
-                    item.snapshot.payload.questionType,
-                  ),
-                ),
+                JSON.stringify(automaticItemLayout(item)),
                 JSON.stringify(item.conceptKeys),
-                String(item.orderIndex + 1),
+                item.displayNumber ?? String(item.orderIndex + 1),
               ],
             );
+        }
+        if (lectures.size) {
+          const saved = await assembleExchange(tx, editionId, {
+            exportedAt: new Date().toISOString(),
+            qrStates: [],
+          });
+          const checked = compareLectures(saved, lectures);
+          if (checked.issues.length)
+            throw invalid(checked.issues[0].message, checked.issues);
         }
         return quickCreateResultSchema.parse({
           book: await bookSummary(tx, actor, bookId),
@@ -559,9 +582,7 @@ function withoutRetiredBookKeys(result: unknown): unknown {
   const record = result as { book?: unknown };
   if (typeof record.book !== "object" || record.book === null) return result;
   if (!("publishing" in record.book)) return result;
-  const { publishing: _retired, ...book } = record.book as Record<
-    string,
-    unknown
-  >;
+  const book = { ...record.book } as Record<string, unknown>;
+  delete book.publishing;
   return { ...record, book };
 }

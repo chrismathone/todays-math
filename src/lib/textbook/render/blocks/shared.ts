@@ -45,5 +45,10 @@ export const imageHtml = (
   portraitAtlas = false,
 ) =>
   `<img data-textbook-image${portraitAtlas ? " data-textbook-portrait-atlas" : ""} src="${attrUrl(resources.assetUrl(id))}" alt="${esc(alt)}"${width ? ` style="width:${width}mm;max-width:100%"` : ""}>`;
-export const qrHtml = (resources: RenderResources, id: string, url: string) =>
-  `<figure class="tb-qr" data-qr-id="${esc(id)}" data-qr-url="${esc(url)}"><img src="${attrUrl(resources.qrDataUrl(id, url))}" alt="해설 QR"><figcaption>해설 보기</figcaption></figure>`;
+export const qrHtml = (
+  resources: RenderResources,
+  id: string,
+  url: string,
+  lecture?: string,
+) =>
+  `<figure class="tb-qr" data-qr-id="${esc(id)}" data-qr-url="${esc(url)}"><img src="${attrUrl(resources.qrDataUrl(id, url))}" alt="${lecture ? esc(lecture) : "해설 QR"}">${lecture ? "" : "<figcaption>해설 보기</figcaption>"}</figure>`;
