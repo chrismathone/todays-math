@@ -504,8 +504,14 @@ function leafRows(q: ReasoningCase) {
   expect(q.parameters.firstStem).toBe(Number(rows[0][0]));
   expect(Object.keys(q.parameters).sort()).toEqual(
     q.content.includes("점수 차")
-      ? ["firstStem", "gap", "leaves"]
-      : ["firstStem", "leaves"],
+      ? ["firstStem", "gap", "goal", "leaves", "rule"]
+      : [
+          ...(q.content.includes("더한 자료") ? ["add"] : []),
+          "firstStem",
+          "goal",
+          "leaves",
+          ...(q.content.includes("뺀 자료") ? ["remove"] : []),
+        ],
   );
   return rows.map(([stem, digits], i) => {
     expect(Number(stem)).toBe(Number(rows[0][0]) + i);
@@ -553,57 +559,136 @@ for (const name of ["score-gaps", "reversed-leaves"]) {
   );
 }
 
+it("같은 점수 차도 세는 대상과 요구한 결론이 서로 다르다", () => {
+  const prompts = family("score-gaps").cases;
+  // Hold the entire diagram AND the gap fixed. Only the counting rule varies.
+  const max = prompts.filter((q) => q.parameters.goal === "max");
+  const fixed = max.find((q) => q.parameters.rule === "pairs")!.figureSpec;
+  expect(max).toHaveLength(4);
+  const observed = Object.fromEntries(
+    max.map((q) => {
+      expect(wholeNumbers(q.content)).toEqual([4]);
+      return [
+        q.parameters.rule,
+        wholeNumbers(family("score-gaps").solve(q.content, fixed)),
+      ];
+    }),
+  );
+  expect(observed).toEqual({
+    pairs: [6, 41],
+    participants: [8, 42],
+    teams: [3, 41, 42],
+    triples: [2, 41, 45],
+  });
+});
 it.each(family("score-gaps").cases)(
-  "한 자리 숫자를 전부 채우고 모든 학생의 짝을 양쪽에서 센다 %#",
+  "모든 잎을 대입해 짝과 조를 직접 세고 가능한 배정을 전부 비교한다 %#",
   (q) => {
     const entries = leafRows(q).flat();
-    const [gap] = wholeNumbers(q.content);
-    expect(q.parameters.gap).toEqual(gap);
-    const trials = integerRange(0, 9).map((v) => {
-      const sheet = entries.map(({ stem, digit }) => stem * 10 + (digit ?? v));
-      const count =
-        sum(
-          sheet.map((x) => sheet.filter((y) => Math.abs(x - y) === gap).length),
-        ) / 2;
-      const sorted = sheet.every((x, i) => i === 0 || x >= sheet[i - 1]);
+    const clues = wholeNumbers(q.content);
+    const gap = clues[0],
+      observed = clues.at(1);
+    const rule = q.content.includes("한 쌍에만")
+      ? "teams"
+      : q.content.includes("상대가 한 명")
+        ? "participants"
+        : q.content.includes("한 조로")
+          ? "triples"
+          : "pairs";
+    const goal = observed ?? (q.content.includes("가장 클") ? "max" : "all");
+    expect(q.parameters).toMatchObject({ gap, goal, rule });
+    const results = integerRange(0, 9).map((digit) => {
+      const scores = entries.map((v) => v.stem * 10 + (v.digit ?? digit));
+      const degree = scores.map(
+        (x) => scores.filter((y) => Math.abs(x - y) === gap).length,
+      );
+      const links = scores.flatMap((x, i) =>
+        scores.flatMap((y, j) => (x + gap === y ? [[i, j]] : [])),
+      );
+      // Independent: try all subsets of the eligible pairs and discard those
+      // using a student more than once.
+      let best = 0;
+      for (let mask = 0; mask < 2 ** links.length; mask++) {
+        const members = links.filter((_, i) => (mask >> i) & 1).flat();
+        if (new Set(members).size === members.length)
+          best = Math.max(best, members.length / 2);
+      }
+      const byRule = {
+        pairs: sum(degree) / 2,
+        participants: degree.filter(Boolean).length,
+        teams: best,
+        triples: links.reduce(
+          (n, [, j]) => n + links.filter(([i]) => i === j).length,
+          0,
+        ),
+      };
       return {
-        value: sheet[entries.findIndex((x) => x.digit === null)],
-        count,
-        sorted,
+        count: byRule[rule],
+        byRule,
+        score: scores[entries.findIndex((e) => e.digit === null)],
+        sorted: scores.every((v, i) => !i || scores[i - 1] <= v),
       };
     });
-    function best(ignoreOrder: boolean) {
-      const allowed = trials.filter((s) => ignoreOrder || s.sorted);
-      const high = Math.max(...allowed.map((t) => t.count));
-      return [
-        high,
-        ...allowed.filter((t) => t.count === high).map((t) => t.value),
-      ];
+    function answer(rows: typeof results) {
+      const scoresFor = (n: number) =>
+        rows.filter((v) => v.count === n).map((v) => v.score);
+      const counts = [...new Set(rows.map((v) => v.count))].sort(increasing);
+      if (goal === "max") return [counts.at(-1)!, ...scoresFor(counts.at(-1)!)];
+      if (goal === "all") return counts.flatMap((n) => [n, ...scoresFor(n)]);
+      return scoresFor(goal);
     }
-    expect(best(false)).toEqual(wholeNumbers(q.answer));
-    expect(best(true)).not.toEqual(best(false));
-    // Without reusing students no more than half the roster can form pairs.
-    expect(best(false)[0]).toBeGreaterThan(Math.floor(entries.length / 2));
+    const valid = results.filter((r) => r.sorted);
+    expect(new Set(valid.map((v) => v.count)).size).toBeGreaterThan(1);
+    expect(answer(valid)).toEqual(wholeNumbers(q.answer));
+    expect(answer(results)).not.toEqual(answer(valid));
+    for (const other of [
+      "pairs",
+      "participants",
+      "teams",
+      "triples",
+    ] as const) {
+      if (other === rule) continue;
+      const different = answer(
+        valid.map((v) => ({ ...v, count: v.byRule[other] })),
+      );
+      expect(different, other).not.toEqual(answer(valid));
+      if (goal === "max")
+        expect(different.slice(1), other).not.toEqual(answer(valid).slice(1));
+    }
   },
 );
 
 it.each(family("reversed-leaves").cases)(
-  "모든 숫자를 다섯 빈칸에 넣어 순서와 뒤집은 횟수가 동시에 맞는 자료만 얻는다 %#",
+  "모든 숫자를 다섯 빈칸에 넣고 자료 조정·자리바꿈·잎 순서·최댓값 조건을 각각 뺀다 %#",
   (q) => {
     const printed = leafRows(q).flat();
-    const present = printed.map(({ stem, digit }) => 10 * stem + (digit ?? 0));
-    const places = printed.flatMap(({ digit }, i) =>
-      digit === null ? [i] : [],
-    );
+    const present = printed.map((v) => 10 * v.stem + (v.digit ?? 0));
+    const places = printed.flatMap((v, i) => (v.digit === null ? [i] : []));
     expect(places).toHaveLength(5);
-    const correct: string[] = [],
-      relaxed = new Set<string>();
-    let withoutReversal = false;
-    // Includes leaves 0 and every digit outside the three shown stems.
+    const [edit] = wholeNumbers(q.content);
+    const add = q.content.includes("더한 자료") ? edit : 0;
+    const remove = q.content.includes("뺀 자료") ? edit : 0;
+    const goal = q.content.includes("서로 다른")
+      ? "different"
+      : q.content.includes("차가 최대")
+        ? "extremes"
+        : q.content.includes("가장 적을")
+          ? "same"
+          : "all";
+    expect(q.parameters).toMatchObject({
+      goal,
+      ...(add ? { add } : {}),
+      ...(remove ? { remove } : {}),
+    });
+    const correct: number[][] = [],
+      relaxed: number[][] = [],
+      noEdit: number[][] = [];
+    const withoutReversal: number[][] = [];
     const counts = Array<number>(100).fill(0);
     const reverse = integerRange(0, 99).map(
-      (x) => 10 * (x % 10) + Math.floor(x / 10),
+      (v) => 10 * (v % 10) + Math.floor(v / 10),
     );
+    const key = () => places.map((i) => present[i]).sort(increasing);
     for (let code = 0; code < 100000; code++) {
       let rest = code;
       for (const i of places) {
@@ -612,24 +697,50 @@ it.each(family("reversed-leaves").cases)(
       }
       counts.fill(0);
       let sorted = true;
-      for (let j = 0; j < present.length; j++) {
-        counts[present[j]]++;
-        if (j > 0 && present[j] < present[j - 1]) sorted = false;
+      present.forEach((v, j) => {
+        counts[v]++;
+        if (j && present[j - 1] > v) sorted = false;
+      });
+      const ok = () => present.every((v) => counts[v] === counts[reverse[v]]);
+      if (sorted && ok()) noEdit.push(key());
+      if (add) counts[add]++;
+      if (remove) {
+        if (!places.some((i) => present[i] === remove)) continue;
+        counts[remove]--;
       }
-      if (present.some((n) => counts[n] !== counts[reverse[n]])) {
-        if (sorted) withoutReversal = true;
+      if (!ok() || (add && counts[add] !== counts[reverse[add]])) {
+        if (sorted) withoutReversal.push(key());
         continue;
       }
-      const key = `$(${places
-        .map((i) => present[i])
-        .sort(increasing)
-        .join(", ")})$`;
-      if (sorted) correct.push(key);
-      relaxed.add(key);
+      relaxed.push(key());
+      if (sorted) correct.push(key());
     }
-    expect(correct.sort().join(", ")).toBe(q.answer);
-    expect(relaxed.size).toBeGreaterThan(correct.length);
-    expect(withoutReversal).toBe(true);
+    const value = (row: number[]) => {
+      if (goal === "all") return 0;
+      if (goal === "different") return new Set(row).size;
+      if (goal === "extremes") return row.at(-1)! - row[0];
+      return -row.filter((x) => reverse[x] === x).length;
+    };
+    const select = (data: number[][]) => {
+      const scores = data.map(value);
+      const maximum = Math.max(...scores);
+      return [
+        ...new Set(
+          data
+            .filter((_, i) => scores[i] === maximum)
+            .map((xs) => `$(${xs.join(", ")})$`),
+        ),
+      ]
+        .sort()
+        .join(", ");
+    };
+    expect(select(correct)).toEqual(q.answer);
+    if (goal !== "all")
+      expect(new Set(correct.map(value)).size).toBeGreaterThan(1);
+    if (edit) expect(select(noEdit)).not.toEqual(q.answer);
+    expect(select(relaxed)).not.toEqual(q.answer);
+    expect(withoutReversal.length).toBeGreaterThan(0);
+    expect(select([...correct, ...withoutReversal])).not.toEqual(q.answer);
   },
 );
 
@@ -660,13 +771,7 @@ for (const f of graphs) {
           group: q.content.includes("가 반의 실제") ? "가" : "나",
           area,
         });
-      } else if (fig.kind === "freqPolygon") {
-        expect(q.parameters).toEqual({
-          width,
-          values: high,
-          meetings: wholeNumbers(q.content)[0],
-        });
-      } else expect(q.parameters).toEqual({ width, values: high });
+      }
       for (const [i] of classes.entries()) {
         const corrupted = classes.slice();
         corrupted[i]++;
@@ -776,119 +881,287 @@ it("strict SVG에서 두 축과 모든 직사각형·꺾은선을 역으로 읽�
 }, 60000);
 
 it.each(family("retained").cases)(
-  "기록을 남기는 모든 방법과 양 끝·높이 조건을 각각 푼 반례를 조사한다 %#",
+  "모든 도수 배열을 만들고 끝 조건, 엄격한 순서, 보존할 계급 또는 넓이 한도를 따로 적용한다 %#",
   (q) => {
     const values = graphValues(q),
-      w = graphClasses(q)[1];
-    let best = -1,
-      withoutEnds = -1,
-      allowEqual = -1;
-    const optimal: number[][] = [];
-    const byPeak = new Map<number, number[]>();
+      width = graphClasses(q)[1];
+    const ends = q.content.includes("높이 차")
+      ? "diff"
+      : q.content.includes("높이의 합")
+        ? "sum"
+        : q.content.includes("배이다")
+          ? "ratio"
+          : "same";
+    const nums = wholeNumbers(q.content);
+    const k = ends === "same" ? 0 : nums.shift()!;
+    const goal = q.content.includes("둘째 계급에")
+      ? "second"
+      : (nums.at(0) ?? "loss");
+    expect(q.parameters).toEqual({
+      width,
+      values,
+      ends,
+      ...(k ? { k } : {}),
+      goal,
+    });
+    type Row = { pos: number; loss: number; heights: number[] };
+    const filtered: Row[] = [],
+      relaxed: Row[] = [],
+      weak: Row[] = [];
     const row: number[] = [];
-    function enumerate(i: number, n: number) {
+    const n = sum(values);
+    function enumerate(i: number, total: number) {
       if (i < 5) {
         for (let v = 0; v <= values[i]; v++) {
           row[i] = v;
-          enumerate(i + 1, n + v);
+          enumerate(i + 1, total + v);
         }
         return;
       }
-      if (n === sum(values)) return;
-      const peak = row.indexOf(Math.max(...row));
-      const strict =
-        peak > 0 &&
-        peak < 4 &&
-        row.every(
-          (v, i) => !i || (i <= peak ? v > row[i - 1] : v < row[i - 1]),
-        );
-      if (strict) withoutEnds = Math.max(withoutEnds, n);
-      if (row[0] !== row[4]) return;
-      if (
-        [1, 2, 3].some((p) =>
-          row.every(
-            (v, i) => !i || (i <= p ? v >= row[i - 1] : v <= row[i - 1]),
-          ),
+      if (total === n) return;
+      const big = Math.max(row[0], row[4]),
+        small = Math.min(row[0], row[4]);
+      const ok =
+        ends === "ratio"
+          ? small > 0 && big / small === k
+          : ends === "sum"
+            ? big + small === k
+            : big - small === k;
+      for (let peak = 1; peak <= 3; peak++) {
+        if (
+          !row.every(
+            (v, i) => !i || (i <= peak ? v >= row[i - 1] : v <= row[i - 1]),
+          )
         )
-      )
-        allowEqual = Math.max(allowEqual, n);
-      if (!strict) return;
-      const previous = byPeak.get(peak);
-      if (!previous || sum(previous) < n) byPeak.set(peak, row.slice());
-      if (n < best) return;
-      if (n > best) {
-        best = n;
-        optimal.length = 0;
+          continue;
+        const strict = row.every((v, i) => !i || v !== row[i - 1]);
+        const cand = {
+          pos: peak + 1,
+          loss: (n - total) * width,
+          heights: row.slice(),
+        };
+        if (ok) weak.push(cand);
+        if (strict) relaxed.push(cand);
+        if (strict && ok) filtered.push(cand);
       }
-      optimal.push(row.slice());
     }
     enumerate(0, 0);
-    // Each candidate in the exposition must attain its own upper bound,
-    // even when another peak eventually gives a better solution.
-    const compared = q.steps.filter((text) => text.startsWith("왼쪽에서"));
+    function summarize(rows: Row[], ignoreGoal = false) {
+      if (!ignoreGoal && typeof goal === "number") {
+        return [2, 3, 4].flatMap((p) => {
+          const least = rows
+            .filter((r) => r.pos === p)
+            .reduce((n, r) => Math.min(n, r.loss), Infinity);
+          return least > goal ? [] : [p, least];
+        });
+      }
+      const second = rows.reduce((n, r) => Math.max(n, r.heights[1]), 0);
+      const eligible =
+        !ignoreGoal && goal === "second"
+          ? rows.filter((r) => r.heights[1] === second)
+          : rows;
+      const least = eligible.reduce((n, r) => Math.min(n, r.loss), Infinity);
+      return [
+        least,
+        ...eligible
+          .filter((r) => r.loss === least)
+          .sort(
+            (a, b) =>
+              a.pos - b.pos ||
+              a.heights[0] - b.heights[0] ||
+              a.heights[4] - b.heights[4],
+          )
+          .flatMap((v) => v.heights),
+      ];
+    }
+    const wanted = summarize(filtered);
+    expect(wanted).toEqual(wholeNumbers(q.answer));
+    expect(summarize(relaxed)).not.toEqual(wanted);
+    expect(summarize(weak)).not.toEqual(wanted);
+    if (goal === "second")
+      expect(summarize(filtered, true)[0]).toBeLessThan(wanted[0]);
+    if (typeof goal === "number")
+      expect(
+        filtered.some(
+          (r) => !wanted.filter((_, i) => !(i % 2)).includes(r.pos),
+        ),
+      ).toBe(true);
+    const compared = q.steps.filter((v) => v.startsWith("왼쪽에서"));
     expect(compared).toHaveLength(3);
     compared.forEach((text, i) => {
-      const peak = i + 1;
-      expect(wholeNumbers(text)[0]).toBe(peak + 1);
-      const optimum = byPeak.get(peak);
-      if (optimum)
-        expect(wholeNumbers(text.match(/\(([^)]+)\)/)![1])).toEqual(optimum);
-      else expect(text).toContain("불가능하다");
-    });
-    expect(withoutEnds).toBeGreaterThan(best);
-    expect(allowEqual).toBeGreaterThan(best);
-    expect(wholeNumbers(q.answer)[0]).toBe((sum(values) - best) * w);
-    expect(
-      [...q.answer.matchAll(/\(([^)]+)\)/g)]
+      const rows = filtered.filter((r) => r.pos === i + 2);
+      if (!rows.length) {
+        expect(text).toContain("불가능하다");
+        return;
+      }
+      const least = rows.reduce((n, r) => Math.min(n, r.loss), Infinity);
+      const shown = [...text.matchAll(/\(([\d, ]+)\)/g)]
         .map((m) => wholeNumbers(m[1]))
-        .sort(),
-    ).toEqual(optimal.sort());
+        .filter((v) => v.length === 5);
+      expect(shown.sort()).toEqual(
+        rows
+          .filter((r) => r.loss === least)
+          .map((r) => r.heights)
+          .sort(),
+      );
+    });
   },
 );
 
-// Place individual students one by one. The key records four destination
-// tallies in base (capacity + 1), bit k records whether k students moved.
-function possibleMoves(counts: number[], adjacentOnly: boolean) {
-  const cap = sum(counts) / 4,
-    base = cap + 1;
-  expect(cap).toBe(Math.floor(cap));
-  expect(sum(counts)).toBeLessThan(31);
+// Place one pupil at a time. The key contains the four occupied capacities,
+// the number who moved, and whether the required one-way trip occurred.
+// Bit j in a value means j of those pupils crossed the middle boundary.
+function possibleMoves(
+  counts: number[],
+  target: number[],
+  oneWay: boolean,
+  adjacentOnly = true,
+) {
+  const base = Math.max(...target) + 1;
+  const n = sum(counts);
+  expect(n).toBeLessThan(31);
+  expect(sum(target)).toBe(n);
+  const powers = target.map((_, i) => base ** i);
+  const firstGoesRight = counts[0] > target[0];
   let states = new Map([[0, 1]]);
-  counts.forEach((n, from) => {
-    for (let person = 0; person < n; person++) {
+  counts.forEach((people, from) => {
+    for (let person = 0; person < people; person++) {
       const next = new Map<number, number>();
       for (const [key, mask] of states) {
+        const occupancy = Math.floor(key / 64);
         for (let to = 0; to < 4; to++) {
           if (adjacentOnly && Math.abs(from - to) > 1) continue;
-          if (Math.floor(key / base ** to) % base === cap) continue;
-          const index = key + base ** to;
-          next.set(
-            index,
-            (next.get(index) ?? 0) | (mask << Number(to !== from)),
-          );
+          if (Math.floor(occupancy / powers[to]) % base === target[to])
+            continue;
+          const firstBoundary = oneWay && from + to === 1;
+          if (firstBoundary && (from === 0) !== firstGoesRight) continue;
+          const moved = Number(from !== to),
+            middle = Number(from < 2 !== to < 2);
+          const index =
+            (key + 64 * powers[to] + 2 * moved) | Number(firstBoundary);
+          next.set(index, (next.get(index) ?? 0) | (mask << middle));
         }
       }
       states = next;
     }
   });
-  const mask = states.get(base ** 4 - 1) ?? 0;
-  return integerRange(1, sum(counts)).filter((k) => mask & (1 << k));
+  const results = new Map<number, number[]>();
+  for (const [key, mask] of states) {
+    if (oneWay && !(key & 1)) continue;
+    const moved = (key % 64) >> 1;
+    if (moved)
+      results.set(
+        moved,
+        integerRange(0, n).filter((v) => mask & (1 << v)),
+      );
+  }
+  return results;
 }
+
 it.each(family("neighbors").cases)(
-  "학생을 한 명씩 배정하여 가능한 모든 인원과 한 계급 제한의 반례를 센다 %#",
+  "학생을 한 명씩 배정하여 이동 방향·총인원·가운데를 넘은 인원과 제한을 뺀 반례를 구한다 %#",
   (q) => {
-    const values = graphValues(q);
-    const moves = possibleMoves(values, true);
+    const values = graphValues(q),
+      width = graphClasses(q)[1],
+      n = sum(values);
+    const numbers = wholeNumbers(q.content);
+    const shape = q.content.includes("양 끝의")
+      ? "ends"
+      : q.content.includes("두 직사각형의 넓이의 합")
+        ? "alternate"
+        : q.content.includes("매번")
+          ? "rise"
+          : "same";
+    const k = shape === "same" ? 0 : numbers.shift()!;
+    const goal = q.content.includes("한 방향")
+      ? "one"
+      : (numbers.at(0) ?? "all");
+    expect(q.parameters).toEqual({
+      width,
+      values,
+      shape,
+      ...(k ? { k } : {}),
+      goal,
+    });
+    const increments =
+      shape === "ends"
+        ? [0, k, k, 0]
+        : shape === "rise"
+          ? [0, k, 2 * k, 3 * k]
+          : [0, 0, 0, 0];
+    const target =
+      shape === "alternate"
+        ? [1, k, 1, k].map((x) => (n * x) / (2 * k + 2))
+        : increments.map((x) => (n - sum(increments)) / 4 + x);
+    expect(target.every(Number.isInteger)).toBe(true);
+    const moves = possibleMoves(values, target, goal === "one");
+    function wanted(options: Map<number, number[]>) {
+      if (typeof goal === "number") return options.get(goal) ?? [];
+      return [...options.keys()]
+        .map((m) => (goal === "one" ? n - m : m))
+        .sort(increasing);
+    }
+    const answers = wanted(moves);
+    expect(answers.length).toBeGreaterThanOrEqual(2);
     expect(wholeNumbers(q.answer)).toEqual([
-      (sum(values) * graphClasses(q)[1]) / 4,
-      ...moves,
+      Math.max(...target) * width,
+      ...answers,
     ]);
-    expect(possibleMoves(values, false).some((k) => !moves.includes(k))).toBe(
-      true,
-    );
-    // Without equal areas, moving one student from the first class suffices.
-    expect(values[0]).toBeGreaterThan(0);
-    expect(moves).not.toContain(1);
+    expect(
+      wanted(possibleMoves(values, target, goal === "one", false)),
+    ).not.toEqual(answers);
+    if (goal === "one")
+      expect(wanted(possibleMoves(values, target, false))).not.toEqual(answers);
+    if (typeof goal === "number")
+      expect(new Set([...moves.values()].flat()).size).toBeGreaterThan(
+        answers.length,
+      );
+    // When there are two relations, keep the numerical one exactly.
+    // Only drop equality of the ends or equality of adjacent area sums.
+    if (shape === "ends" || shape === "alternate") {
+      const [a, b, c, d] = target;
+      const alternatives = integerRange(1, n).flatMap((x) =>
+        shape === "ends"
+          ? [
+              [a + x, b + x, c - x, d - x],
+              [a - x, b - x, c + x, d + x],
+            ]
+          : [
+              [a, b, c - x, d + x],
+              [a, b, c + x, d - x],
+            ],
+      );
+      expect(
+        alternatives.some(
+          (row) =>
+            Math.min(...row) > 0 &&
+            Math.max(...row) !== Math.max(...target) &&
+            wanted(possibleMoves(values, row, goal === "one")).length > 0,
+        ),
+      ).toBe(true);
+    }
+    // Without the height condition one can move the required number to
+    // neighboring classes but obtain a different maximum rectangle area.
+    let different = false;
+    for (const changed of typeof goal === "number"
+      ? [goal]
+      : integerRange(1, n))
+      for (let start = 0; start < 4; start++) {
+        let left = changed;
+        const placed = values.slice();
+        for (let j = 0; j < 4; j++) {
+          const from = (start + j) % 4;
+          const used = Math.min(values[from], left);
+          placed[from] -= used;
+          placed[from < 2 ? from + 1 : from - 1] += used;
+          left -= used;
+        }
+        if (goal === "one" && placed[0] === values[0]) continue;
+        if (!left && Math.max(...placed) !== Math.max(...target))
+          different = true;
+      }
+    expect(different).toBe(true);
+
     const starts = q.steps.find((t) => t.includes("그대로 있는 학생"))!;
     const flows = [...starts.matchAll(/\$(\d+)-(\d+)-(\d+)=(\d+)\$명/g)].map(
       (m) => m.slice(1).map(Number),
@@ -896,26 +1169,60 @@ it.each(family("neighbors").cases)(
     expect(flows.map(([n]) => n)).toEqual(values);
     expect(flows[0][1]).toBe(0);
     expect(flows[3][2]).toBe(0);
-    expect(sum(flows.map(([, l, r]) => l + r))).toBe(moves[0]);
+    const minimum = Math.min(...moves.keys());
+    expect(sum(flows.map(([, l, r]) => l + r))).toBe(minimum);
     const final = flows.map(
       ([, , , stays], i) =>
         stays + (flows[i - 1]?.[2] ?? 0) + (flows[i + 1]?.[1] ?? 0),
     );
-    expect(final).toEqual(Array<number>(4).fill(sum(values) / 4));
-    const [left, right, middle, total] = wholeNumbers(
-      q.steps.find((t) => t.includes("학생이 겹치지 않는다"))!,
-    );
-    expect(total).toBe(left + middle + right);
-    const needs = [left, left + middle, middle + right, right];
-    expect(needs.every((v, i) => flows[i][3] >= v)).toBe(true);
-    expect(integerRange(0, total).map((x) => moves[0] + 2 * x)).toEqual(moves);
+    expect(final).toEqual(target);
+    if (typeof goal === "number") {
+      const trips = q.steps.filter((t) => t.includes("가운데를 넘은 학생은"));
+      const center = trips.map((t) => {
+        const [m] = wholeNumbers(t);
+        const [l, r] = [
+          ...t.matchAll(
+            /왼쪽에서 \$(\d+)\$쌍, 오른쪽에서 \$\d+-\d+=(\d+)\$쌍/g,
+          ),
+        ][0]
+          .slice(1)
+          .map(Number);
+        expect(minimum + 2 * (l + r + m)).toBe(goal);
+        expect([l, l + m, m + r, r].every((v, i) => v <= flows[i][3])).toBe(
+          true,
+        );
+        return flows[1][2] + flows[2][1] + 2 * m;
+      });
+      expect(center).toEqual(answers);
+    } else {
+      const [left, right, middle, total] = wholeNumbers(
+        q.steps.find((t) => t.includes("학생이 겹치지 않는다"))!,
+      );
+      expect(total).toBe(left + middle + right);
+      if (goal === "one") expect(left).toBe(0);
+      expect(
+        [left, left + middle, middle + right, right].every(
+          (v, i) => flows[i][3] >= v,
+        ),
+      ).toBe(true);
+      expect(integerRange(0, total).map((x) => minimum + 2 * x)).toEqual(
+        [...moves.keys()].sort(increasing),
+      );
+    }
   },
 );
 
 // Interpolate the printed lines on a common subdivision. End differences
 // are integral, so each isolated zero occurs at a subdivision point when the
 // number of subdivisions is a multiple of the difference change.
-function actualMeetings(a: number[], b: number[], extend = true) {
+const meetingRules = ["total", "edge", "flip", "up"] as const;
+type MeetingRule = (typeof meetingRules)[number];
+function actualMeetings(
+  a: number[],
+  b: number[],
+  rule: MeetingRule,
+  extend = true,
+) {
   const first = extend ? [0, ...a, 0] : a,
     second = extend ? [0, ...b, 0] : b;
   let hits = 0;
@@ -924,39 +1231,113 @@ function actualMeetings(a: number[], b: number[], extend = true) {
     const end = first[i] - second[i];
     if (!start && !end) return Infinity;
     const steps = Math.max(1, Math.abs(end - start));
+    const height = (j: number) => start * (steps - j) + end * j;
     for (let j = 0; j < steps; j++) {
       if (i === 1 && j === 0 && extend) continue;
-      if (start * (steps - j) + end * j === 0) hits++;
+      if (height(j) !== 0) continue;
+      const before =
+        j === 0 ? (i === 1 ? 0 : first[i - 2] - second[i - 2]) : height(j - 1);
+      const after = height(j + 1);
+      if (
+        rule === "total" ||
+        (rule === "edge" && j > 0) ||
+        (rule === "flip" && before * after < 0) ||
+        (rule === "up" && before < 0 && after > 0)
+      )
+        hits++;
     }
   }
-  if (!extend && first.at(-1) === second.at(-1)) hits++;
+  if (!extend && rule === "total" && first.at(-1) === second.at(-1)) hits++;
   return hits;
 }
 
 it.each(family("meetings").cases)(
-  "모든 정수 높이에서 두 꺾은선을 잘게 나누어 접점과 겹침을 구분한다 %#",
+  "두 선을 잘게 나누어 접점·방향·선분 겹침·넓이 제한을 구별하고 조건별 반례를 찾는다 %#",
   (q) => {
     const a = graphValues(q),
       edges = graphClasses(q);
     const [k] = wholeNumbers(q.content);
-    const valid: number[] = [],
-      shortened: number[] = [];
     const width = edges[1] - edges[0];
-    let unequal = false;
-    for (let h = 1; h <= 12; h++) {
-      const b = Array<number>(5).fill(h);
-      if (actualMeetings(a, b) === k) valid.push(width * sum(b));
-      if (actualMeetings(a, b, false) === k) shortened.push(width * sum(b));
-      for (let j = 0; j < 5; j++) {
-        const altered = b.slice();
-        altered[j] = h === 12 ? 11 : h + 1;
-        if (actualMeetings(a, altered) === k) unequal = true;
+    const rule = q.content.includes("양 끝점을 제외")
+      ? "total"
+      : q.content.includes("이웃한 두 계급")
+        ? "edge"
+        : q.content.includes("위아래")
+          ? "flip"
+          : "up";
+    const goal = q.content.includes("정확히")
+      ? "exact"
+      : q.content.includes("미만")
+        ? "limit"
+        : "peak";
+    expect(q.parameters).toEqual({
+      width,
+      values: a,
+      rule,
+      goal,
+      ...(k ? { k } : {}),
+    });
+
+    function solution(mode: MeetingRule, extend = true, limit = k) {
+      const areas = new Map<number, number[]>();
+      for (let h = 1; h <= 12; h++) {
+        const b = Array<number>(5).fill(h);
+        const hits = actualMeetings(a, b, mode, extend);
+        const area = sum(b) * width;
+        if (
+          hits === Infinity ||
+          hits === 0 ||
+          (goal === "limit" && area >= limit)
+        )
+          continue;
+        const grouped = areas.get(hits) ?? [];
+        grouped.push(area);
+        areas.set(hits, grouped);
       }
+      if (!areas.size) return [];
+      if (goal === "exact") return areas.get(k) ?? [];
+      const counts = [...areas.keys()].sort(increasing);
+      if (goal === "peak") {
+        const peak = counts.at(-1)!;
+        return [peak, ...areas.get(peak)!];
+      }
+      return counts.flatMap((n) => [n, Math.max(...areas.get(n)!)]);
     }
-    expect(valid).toEqual(wholeNumbers(q.answer));
-    expect(shortened).not.toEqual(valid);
-    // Five equal heights always give an area divisible by five widths.
-    // Changing one by one gives an area that no uniform graph can have.
+    const valid = solution(rule);
+    expect(wholeNumbers(q.answer)).toEqual(valid);
+    expect(solution(rule, false)).not.toEqual(valid);
+    for (const other of meetingRules)
+      if (other !== rule) expect(solution(other), other).not.toEqual(valid);
+    if (goal === "limit") {
+      expect(solution(rule, true, Infinity)).not.toEqual(valid);
+      expect(valid.length).toBeGreaterThanOrEqual(4);
+    }
+    if (goal === "peak") expect(valid[0]).toBeGreaterThanOrEqual(2);
+
+    // With unequal frequencies the same count can yield a new area, or
+    // a new number of crossings can beat the old optimum.
+    let unequal = false;
+    for (let h = 1; h <= 12 && !unequal; h++)
+      for (let j = 0; j < 5 && !unequal; j++)
+        for (let v = 1; v <= 12; v++) {
+          if (h === v) continue;
+          const b = Array<number>(5).fill(h);
+          b[j] = v;
+          const count = actualMeetings(a, b, rule);
+          if (!count || count === Infinity) continue;
+          const area = sum(b) * width;
+          if (goal === "limit") {
+            const index = valid.findIndex((x, i) => i % 2 === 0 && x === count);
+            if (area < k && (index === -1 || area > valid[index + 1]))
+              unequal = true;
+          } else if (
+            goal === "exact"
+              ? count === k && !valid.includes(area)
+              : count > valid[0] ||
+                (count === valid[0] && !valid.slice(1).includes(area))
+          )
+            unequal = true;
+        }
     expect(unequal).toBe(true);
   },
 );
@@ -1023,19 +1404,48 @@ it.each(family("mixed").cases)(
   },
 );
 
+// The coordinator registers new families separately. Include that work even
+// in a branch where the public collections do not yet import either module.
+const existing: ReasoningFamily[] = [
+  ...Object.values(lower).flat(),
+  ...Object.values(upper).flat(),
+  ...Object.values(middle12).flat(),
+  ...Object.values(middle3).flat(),
+  ...g5PartsFamilies,
+].filter((f) => !f.id.startsWith(prefix));
+const shape = (text: string) =>
+  text
+    .replace(/\d+(?:\.\d+)?/g, "#")
+    .replace(/\$(?:이|가|은|는|과|와|을|를|으로|로)(?![가-힣])/g, "$")
+    .replace(/[\s$]/g, "");
+
+it.each(["score-gaps", "reversed-leaves", "retained", "neighbors", "meetings"])(
+  "%s 유형은 수치와 그림을 지워도 발문이 모두 다르고 조건과 목표의 모든 조합을 다룬다",
+  (name) => {
+    const f = family(name);
+    const statements = f.cases.map((q) => shape(q.content));
+    expect(new Set(statements).size).toBe(f.cases.length);
+    const conditions = new Set<string>(),
+      goals = new Set<string>(),
+      combinations = new Set<string>();
+    for (const { parameters: p } of f.cases) {
+      const rule = String(
+        p.rule ??
+          p.ends ??
+          p.shape ??
+          (p.add ? "add" : p.remove ? "remove" : "unchanged"),
+      );
+      const goal = typeof p.goal === "number" ? "prescribed" : String(p.goal);
+      conditions.add(rule);
+      goals.add(goal);
+      combinations.add(rule + "/" + goal);
+    }
+    expect([conditions.size, goals.size].sort()).toEqual([3, 4]);
+    expect(combinations.size).toBe(12);
+  },
+);
+
 it("Reach를 포함한 기존 전체 목록 및 다른 차시와 숫자를 지운 발문·풀이·유형명이 겹치지 않는다", () => {
-  const existing: ReasoningFamily[] = [
-    ...Object.values(lower).flat(),
-    ...Object.values(upper).flat(),
-    ...Object.values(middle12).flat(),
-    ...Object.values(middle3).flat(),
-    ...g5PartsFamilies,
-  ].filter((f) => !f.id.startsWith(prefix));
-  const shape = (text: string) =>
-    text
-      .replace(/\d+(?:\.\d+)?/g, "#")
-      .replace(/\$(?:이|가|은|는|과|와|을|를|으로|로)(?![가-힣])/g, "$")
-      .replace(/\s/g, "");
   const seen = new Map<string, string>();
   const keys = (f: ReasoningFamily) =>
     new Set([
@@ -1052,4 +1462,23 @@ it("Reach를 포함한 기존 전체 목록 및 다른 차시와 숫자를 지�
       seen.set(key, f.id);
     }
   }
+});
+
+// Index every printed prompt, including the common bank. Before registration
+// the public suite alone cannot detect collisions with these local cases.
+it("공통 유한 영역 전체에서 각 중1 통계 발문은 그림을 빼고도 정확히 한 번 나온다", () => {
+  const authors = new Map([...existing, ...families].map((f) => [f.id, f]));
+  const normalized = (q: ReasoningCase) => q.content.replace(/[\s$]/g, "");
+  const occurrences = new Map<string, string[]>();
+  for (const f of authors.values())
+    for (const q of f.cases) {
+      const key = normalized(q);
+      const ids = occurrences.get(key) ?? [];
+      ids.push(f.id);
+      occurrences.set(key, ids);
+    }
+  for (const f of families)
+    for (const q of f.cases) {
+      expect(occurrences.get(normalized(q)), q.content).toEqual([f.id]);
+    }
 });
