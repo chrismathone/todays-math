@@ -197,6 +197,17 @@ export const g5PartsAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g5-parts-paint": ["e5-2-2-4-c1", "e5-2-2-4-c2"],
 };
 
+export const g4DataRulesAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g4-data-bar-labels": ["e4-1-5-1-c1", "e4-1-5-1-c2", "e4-1-5-1-c3"],
+  "reasoning-g4-data-raised-bar": ["e4-1-5-1-c1", "e4-1-5-1-c2", "e4-1-5-1-c3"],
+  "reasoning-g4-data-missing-point": ["e4-2-5-1-c1", "e4-2-5-1-c2"],
+  "reasoning-g4-data-day-cards": ["e4-2-5-1-c1", "e4-2-5-1-c2"],
+  "reasoning-g4-rules-copied-row": ["e4-1-6-1-c1", "e4-1-6-1-c2"],
+  "reasoning-g4-rules-two-rows": ["e4-1-6-1-c1", "e4-1-6-1-c2"],
+  "reasoning-g4-rules-card-pairs": ["e4-1-6-5-c1", "e4-1-6-5-c2"],
+  "reasoning-g4-rules-three-values": ["e4-1-6-5-c1", "e4-1-6-5-c2"],
+};
+
 export const g4MotionAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g4-motion-overlays": ["e4-1-2-1-c2"],
   "reasoning-g4-motion-stencils": ["e4-1-2-1-c2"],
@@ -806,6 +817,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m1StatisticsAnchors,
     ...g5PartsAnchors,
     ...g4MotionAnchors,
+    ...g4DataRulesAnchors,
     ...m2PlaneAnchors,
     ...m1EquationsAnchors,
     ...g6SpatialAnchors,

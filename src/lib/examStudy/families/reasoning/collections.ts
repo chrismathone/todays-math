@@ -50,6 +50,7 @@ function compile(source: Sources) {
     ...source.m3RangeFamilies,
     ...source.m3LayersFamilies,
     ...source.g4MotionFamilies,
+    ...source.g4DataRulesFamilies,
     ...source.g5MediumFamilies,
     ...source.g4DepthFamilies,
     ...source.m1DepthFamilies,
