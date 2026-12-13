@@ -1,4 +1,6 @@
 import { readFileSync } from "node:fs";
+import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
+import { checkStudyGrid } from "@/lib/examStudy/studyGrid";
 import { describe, expect, it } from "vitest";
 import {
   bareNumbers,
@@ -35,6 +37,10 @@ const terms: Record<string, string> = {
   "e4-1-2-2-c3": "각도기의 눈금 읽기",
   "e4-1-2-3-c3": "각 분류의 경계",
   "e4-1-2-4-c2": "붙어 있는 두 각",
+  "e4-1-4-1-c1": "점의 이동",
+  "e4-1-4-1-c2": "이동한 위치 찾기",
+  "e4-1-4-2-c1": "밀기",
+  "e4-1-4-2-c3": "밀기의 성질",
 };
 const previous = [
   ...g4MediumFamilies,
@@ -56,8 +62,8 @@ it("교재 두 곳에서 실제 개념과 차시 및 난도 쌍을 확인하고 
     conceptIds: string[];
     grade: string;
   }[];
-  expect(families.length).toBe(8);
-  expect(new Set(families.map((f) => f.section)).size).toBe(4);
+  expect(families.length).toBe(12);
+  expect(new Set(families.map((f) => f.section)).size).toBe(6);
   expect(Object.keys(anchors).sort()).toEqual(families.map((f) => f.id).sort());
   expect(new Set(Object.values(anchors).flat())).toEqual(
     new Set(Object.keys(terms)),
@@ -167,7 +173,7 @@ for (const f of families)
           insight,
         ].join("\n");
         expect(text).not.toMatch(
-          /undefined|NaN|Infinity|\$\$|좌표|기울기|방정식|미지수|음수|평균|최댓값|최솟값|정수|구간|약수|공배수|통분|약분|비례|평행선|공식|\\(?:frac|sqrt|leq?|geq?|cdot)\b/,
+          /undefined|NaN|Infinity|위으로|아래으로|쪽로 |부분가 |칸를|칸는|칸가 |칸와|칸로|쪽를 |곳를|점를|점가 |\$\$|좌표|기울기|방정식|미지수|음수|평균|최댓값|최솟값|정수|구간|약수|공배수|통분|약분|비례|평행선|공식|\\(?:frac|sqrt|leq?|geq?|cdot)\b/,
         );
         for (const guard of [
           bareNumbers,
@@ -708,4 +714,298 @@ it("각 분류와 붙은 각의 유효한 새 기록 및 잘못된 조건을 가
     ).length,
   ).toBeGreaterThan(2);
   expect(() => changed("ribs", "$36^\\circ$", "$12^\\circ$")).toThrow();
+});
+
+for (const f of families.filter((f) => f.cases.some((q) => q.figureSpec))) {
+  it.each(f.cases)(
+    `${f.id} · strict 모눈의 실제 잉크 위치, 그림 생략 및 훼손 %#`,
+    async (q) => {
+      const spec = q.figureSpec!;
+      expect(() => f.solve(q.content)).toThrow();
+      const rendered = await renderFigureSpec(spec, { strict: true });
+      if (!rendered.ok) throw Error(rendered.error);
+      const { svg } = rendered;
+      expect(rendered.droppedDimensions ?? []).toEqual([]);
+      expect(checkStudyGrid(spec, svg)).toBe(true);
+      const dots = spec.dots as { c: number; r: number; label: string }[];
+      expect(svg.match(/<circle\b/g)).toHaveLength(dots.length);
+      expect(svg.match(/<line\b/g)).toHaveLength(
+        Number(spec.cols) + Number(spec.rows) + 2,
+      );
+      for (const bad of [
+        svg.replace(/<line\b[^>]+>/, ""),
+        svg.replace(/<circle\b[^>]+>/, ""),
+        svg.replace(/cx="[^"]+"/, 'cx="1"'),
+        svg.replace(/<circle /, '<circle opacity="0" '),
+        svg.replace(/viewBox="[^"]+"/, 'viewBox="0 0 34 34"'),
+      ])
+        expect(checkStudyGrid(spec, bad)).toBe(false);
+      const first = dots[0];
+      for (const patch of [
+        { version: 2 },
+        { extra: true },
+        { rows: 0 },
+        { cols: 11 },
+        { dots: [] },
+        { dots: [...dots, first] },
+        { dots: [{ ...first, label: "?" }, ...dots.slice(1)] },
+        { dots: [{ ...first, c: first.c + 0.25 }, ...dots.slice(1)] },
+        { dots: [{ ...first, r: -0.5 }, ...dots.slice(1)] },
+      ])
+        expect(() => f.solve(q.content, { ...spec, ...patch })).toThrow();
+    },
+  );
+}
+function twoPositions(q: { figureSpec?: Record<string, unknown> }) {
+  const { cols, rows, dots } = q.figureSpec as {
+    cols: number;
+    rows: number;
+    dots: { c: number; r: number }[];
+  };
+  const [left, right] = dots
+    .map((p) => ({ col: p.c + 0.5, row: p.r + 0.5 }))
+    .sort((a, b) => a.col - b.col);
+  return { cols, rows, left, right };
+}
+it.each(family("meeting").cases)(
+  "각 칸에서 두 점까지의 최단 이동과 남은 횟수를 확인하고 양쪽 조건 및 지정한 줄을 푼다 %#",
+  (q) => {
+    const { cols, rows, left, right } = twoPositions(q);
+    const { up, leftCount, rightCount } = q.parameters as {
+      up: boolean;
+      leftCount: number;
+      rightCount: number;
+    };
+    const fits: number[] = [],
+      counter = [false, false, false, false];
+    const edge = up ? 1 : rows;
+    for (let col = 1; col <= cols; col++)
+      for (let row = 1; row <= rows; row++) {
+        const remaining = (spot: typeof left, limit: number) =>
+          limit - Math.abs(spot.row - row) - Math.abs(spot.col - col);
+        const a = remaining(left, leftCount),
+          b = remaining(right, rightCount);
+        const reachA = a >= 0 && a % 2 === 0,
+          reachB = b >= 0 && b % 2 === 0;
+        if (row !== edge) {
+          if (reachA && reachB) counter[0] = true;
+          continue;
+        }
+        if (reachA && reachB) fits.push(col);
+        if (!reachA && reachB) counter[1] = true;
+        if (reachA && !reachB) counter[2] = true;
+        if (a >= 0 && b >= 0 && (!reachA || !reachB)) counter[3] = true;
+      }
+    expect(fits).toEqual(numbers(q.answer));
+    expect(counter).toEqual([true, true, true, true]);
+    expect(fits.length).toBeGreaterThan(1);
+    expect(() =>
+      family("meeting").solve(q.content, {
+        ...q.figureSpec,
+        dots: (q.figureSpec!.dots as unknown[]).slice(1),
+      }),
+    ).toThrow();
+  },
+);
+it.each(family("itinerary").cases)(
+  "네 방향의 다섯 번 이동 전수와 모눈 밖·방향 생략·도착 조건 반례 %#",
+  (q) => {
+    const { cols, rows, left, right } = twoPositions(q);
+    const moves = numbers(q.content),
+      answers: string[] = [],
+      counter = [false, false, false];
+    expect(moves).toEqual(q.parameters.moves);
+    for (let n = 0; n < 4 ** 5; n++) {
+      const dirs = moves.map((_, i) => Math.floor(n / 4 ** i) % 4);
+      let x = left.col,
+        y = left.row,
+        inside = true;
+      for (const [i, d] of dirs.entries())
+        for (let k = 0; k < moves[i]; k++) {
+          x += [0, 0, 1, -1][d];
+          y += [1, -1, 0, 0][d];
+          if (x < 1 || x > cols || y < 1 || y > rows) inside = false;
+        }
+      const conditions = [
+        inside,
+        new Set(dirs).size === 4,
+        x === right.col && y === right.row,
+      ];
+      if (conditions.every(Boolean))
+        answers.push(
+          dirs.map((d) => ["아래", "위", "오른쪽", "왼쪽"][d]).join("·"),
+        );
+      if (conditions.filter((ok) => ok).length === 2)
+        counter[conditions.indexOf(false)] = true;
+    }
+    expect(counter).toEqual([true, true, true]);
+    expect(answers.length).toBeGreaterThan(1);
+    expect(answers.sort()).toEqual(q.answer.split(", ").sort());
+  },
+);
+
+type Pattern = { cols: number; lines: number[][] };
+function printedGrid({ cols, lines }: Pattern) {
+  return {
+    version: "elem-1",
+    kind: "pointGrid",
+    cols,
+    rows: lines.length,
+    dots: lines.flatMap((line, row) =>
+      line.map((col) => ({ c: col - 0.5, r: row + 0.5, label: "" })),
+    ),
+  };
+}
+it.each(family("tracing").cases)(
+  "점의 짝으로 찾은 거리와 첫 줄의 실제 위치 및 점·줄·횟수·방향별 반례 %#",
+  (q) => {
+    const { cols, lines, exact } = q.parameters as Pattern & { exact: boolean };
+    expect(q.figureSpec).toEqual(printedGrid({ cols, lines }));
+    const meeting = (rows: number[][], one = exact, left = false) => {
+      const pairs = rows.map((r) =>
+        r.flatMap((a, i) =>
+          r.slice(i + 1).map((b) => ({ gap: b - a, end: left ? a : b })),
+        ),
+      );
+      const result: number[][] = [];
+      for (let gap = 1; gap < cols; gap++) {
+        const ends = pairs.map((row) =>
+          row.filter((item) => item.gap === gap).map((item) => item.end),
+        );
+        if (ends.every((row) => (one ? row.length === 1 : row.length > 0)))
+          result.push([gap, ...ends[0]]);
+      }
+      return result;
+    };
+    const answer = q.answer.split(", ").map(numbers);
+    expect(answer.length).toBeGreaterThan(1);
+    expect(meeting(lines)).toEqual(answer);
+    expect(meeting(lines, !exact)).not.toEqual(answer);
+    expect(meeting(lines, exact, true)).not.toEqual(answer);
+    const distances = answer.map(([gap]) => gap);
+    for (const [i, r] of lines.entries()) {
+      expect(
+        meeting(lines.filter((_, j) => i !== j)).map(([d]) => d),
+      ).not.toEqual(distances);
+      for (const x of r)
+        expect(
+          meeting(
+            lines.map((line, j) =>
+              j !== i ? line : line.filter((v) => v !== x),
+            ),
+          ).map(([d]) => d),
+        ).not.toEqual(distances);
+    }
+    const revised = q.content.replace(
+      exact ? "정확히 한 곳" : "한 곳 이상",
+      exact ? "한 곳 이상" : "정확히 한 곳",
+    );
+    expect(
+      family("tracing").solve(revised, q.figureSpec).split(", ").map(numbers),
+    ).toEqual(meeting(lines, !exact));
+  },
+);
+
+it.each(family("stamp").cases)(
+  "도장 원본의 부분집합 전수, 세 자국의 겹침과 각 점·방향·최소 조건의 반례 %#",
+  (q) => {
+    const { cols, lines } = q.parameters as Pattern;
+    const spec = printedGrid({ cols, lines });
+    expect(q.figureSpec).toEqual(spec);
+    const ink = lines.flatMap((line, r) => line.map((col) => col + r * cols));
+    const vertical = ink.filter((p) => (p - 1) % cols === 0);
+    expect(lines[0]).toHaveLength(2);
+    expect(vertical).toHaveLength(2);
+    // The top and left edges force the two steps before the subset search.
+    const dx = lines[0][1] - lines[0][0],
+      dy = vertical[1] - vertical[0];
+    const sizes = new Map<number, string[]>();
+    const hit = (points: number[], h = dx, v = dy) => {
+      if (points.some((p) => ((p - 1) % cols) + h >= cols)) return false;
+      const actual = new Set(points.flatMap((p) => [p, p + h, p + v]));
+      return actual.size === ink.length && ink.every((x) => actual.has(x));
+    };
+    for (let mask = 1; mask < 2 ** ink.length; mask++) {
+      const points = ink.filter((_, i) => mask & (1 << i));
+      if (!hit(points)) continue;
+      const count = points.length;
+      sizes.set(count, [...(sizes.get(count) ?? []), points.join(",")]);
+    }
+    const min = Math.min(...sizes.keys());
+    expect(numbers(q.answer)[0]).toBe(min);
+    expect(sizes.size).toBeGreaterThan(1);
+    expect(min * 3).toBeGreaterThan(ink.length);
+    const answers = tuples(q.answer);
+    expect(answers).toEqual(sizes.get(min)!.sort());
+    expect(answers.length).toBeGreaterThan(1);
+    for (const set of answers) {
+      const pts = numbers(set);
+      expect(hit(pts, 0, dy)).toBe(false);
+      expect(hit(pts, dx, 0)).toBe(false);
+      for (const p of pts) expect(hit(pts.filter((x) => x !== p))).toBe(false);
+    }
+    for (const [i] of spec.dots.entries()) {
+      const bad = { ...spec, dots: spec.dots.filter((_, j) => i !== j) };
+      let revised: string | undefined;
+      try {
+        revised = family("stamp").solve(q.content, bad);
+      } catch {
+        revised = undefined;
+      }
+      expect(revised).not.toEqual(q.answer);
+    }
+  },
+);
+
+it("생성 목록에 없는 점 배치에서도 지면에서 읽은 조건으로 이동을 다시 푼다", () => {
+  const reverse = (q: (typeof families)[number]["cases"][number]) => {
+    const { cols, lines } = q.parameters as Pattern;
+    return printedGrid({
+      cols,
+      lines: lines.toReversed().map((row) => [...row]),
+    });
+  };
+  for (const id of ["meeting", "itinerary", "tracing", "stamp"]) {
+    const f = family(id),
+      q = f.cases[0];
+    if (id === "stamp") {
+      const alt = printedGrid({ cols: 5, lines: [[1, 2, 4, 5], [], [1, 4]] });
+      expect(tuples(f.solve(q.content, alt))).toEqual(["1,4"]);
+      expect(() =>
+        f.solve(
+          q.content,
+          printedGrid({
+            cols: 3,
+            lines: [
+              [1, 3],
+              [1, 2],
+            ],
+          }),
+        ),
+      ).toThrow();
+      continue;
+    }
+    const figure = reverse(q);
+    expect(
+      f.cases.some(
+        (row) => stableStringify(row.figureSpec) === stableStringify(figure),
+      ),
+    ).toBe(false);
+    if (id === "meeting")
+      expect(
+        f.solve(q.content.replace("맨 윗줄", "맨 아랫줄"), figure),
+      ).toEqual(q.answer);
+    if (id === "itinerary")
+      expect(f.solve(q.content, figure).split(", ").sort()).toEqual(
+        q.answer
+          .replace(/위|아래/g, (d) => (d === "위" ? "아래" : "위"))
+          .split(", ")
+          .sort(),
+      );
+    if (id === "tracing")
+      expect(f.solve(q.content, figure).split(", ").map(numbers)).toEqual([
+        [2, 10],
+        [6, 7],
+      ]);
+  }
 });
