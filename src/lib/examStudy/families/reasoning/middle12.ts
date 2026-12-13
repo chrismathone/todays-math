@@ -4,6 +4,7 @@ export { m2ReachFamilies } from "./m2Reach";
 export { m2GraphsFamilies } from "./m2Graphs";
 export { m2FunctionsFamilies } from "./m2Functions";
 export { m2InequalitiesFamilies } from "./m2Inequalities";
+export { m2SystemsFamilies } from "./m2Systems";
 export { m1BridgeFamilies } from "./m1Bridge";
 export { m2BridgeFamilies } from "./m2Bridge";
 export { m1MediumFamilies } from "./m1Medium";

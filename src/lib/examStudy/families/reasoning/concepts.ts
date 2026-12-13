@@ -568,6 +568,35 @@ export const m2InequalitiesAnchors: Readonly<
   "reasoning-m2-inequalities-frame-lengths": ["m2-02-06-c3", "m2-02-06-c4"],
 };
 
+export const m2SystemsAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m2-systems-common-values": [
+    "m2-03-01-c3",
+    "m2-03-01-c8",
+    "m2-03-01-c9",
+  ],
+  "reasoning-m2-systems-single-matches": ["m2-03-01-c8", "m2-03-01-c9"],
+  "reasoning-m2-systems-missing-row": ["m2-03-02-c4", "m2-03-02-c6"],
+  "reasoning-m2-systems-shared-multiple": [
+    "m2-03-02-c3",
+    "m2-03-02-c1",
+    "m2-03-02-c6",
+  ],
+  "reasoning-m2-systems-reversed-cards": [
+    "m2-03-06-c2",
+    "m2-03-06-c3",
+    "m2-03-06-c4",
+  ],
+  "reasoning-m2-systems-age-exchange": ["m2-03-06-c4", "m2-03-06-c5"],
+  "reasoning-m2-systems-ticket-discounts": ["m2-03-07-c1"],
+  "reasoning-m2-systems-frame-changes": [
+    "m2-03-07-c3",
+    "m2-03-07-c2",
+    "m2-03-07-c4",
+  ],
+  "reasoning-m2-systems-work-shifts": ["m2-03-08-c1"],
+  "reasoning-m2-systems-track-pause": ["m2-03-08-c4", "m2-03-08-c2"],
+};
+
 export const m2FunctionsAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m2-functions-repeated-inputs": ["m2-04-01-c2", "m2-04-01-c3"],
   "reasoning-m2-functions-linear-test": ["m2-04-01-c3", "m2-04-01-c8"],
@@ -753,6 +782,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m2GraphsAnchors,
     ...m2FunctionsAnchors,
     ...m2InequalitiesAnchors,
+    ...m2SystemsAnchors,
     ...g5BridgeAnchors,
     ...g4BridgeAnchors,
     ...m1BridgeAnchors,

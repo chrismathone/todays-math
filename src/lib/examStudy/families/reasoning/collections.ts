@@ -20,6 +20,7 @@ function compile(source: Sources) {
     ...source.m2GraphsFamilies,
     ...source.m2FunctionsFamilies,
     ...source.m2InequalitiesFamilies,
+    ...source.m2SystemsFamilies,
     ...source.g5BridgeFamilies,
     ...source.g4BridgeFamilies,
     ...source.m1BridgeFamilies,
