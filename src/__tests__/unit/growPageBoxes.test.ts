@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import {
   growPageBoxes,
   inkProbeFromPhoto,
+  GROW_MAX_Y,
   PAGE_CONTENT_BOTTOM,
   type InkProbe,
   type PageBox,
@@ -61,6 +62,20 @@ describe("growPageBoxes", () => {
       ink: inkAt(box(120, 785, 300, 1000)),
     });
     expect(edges(grown16).bottom).toBeLessThanOrEqual(PAGE_CONTENT_BOTTOM);
+  });
+
+  it("잘린 한두 줄이 아니라 길게 이어지는 잉크(연필 풀이)면 넓히지 않는다 — 원장님 2026-12-13 서술형 2", () => {
+    // 단마다 서술형 하나 — 발문 아래 쪽 끝까지 연필 풀이
+    const essay = box(58, 76, 498, 194);
+    const solution = box(70, 200, 480, 900);
+    const [grown] = growPageBoxes([essay], { ink: inkAt(solution) });
+    expect(grown).toEqual(essay);
+    // 잘린 한 줄(바로 아래 17칸)은 그대로 살린다
+    const [rescued] = growPageBoxes([essay], {
+      ink: inkAt(box(70, 196, 300, 213)),
+    });
+    expect(edges(rescued).bottom).toBeGreaterThanOrEqual(213);
+    expect(edges(rescued).bottom).toBeLessThanOrEqual(194 + GROW_MAX_Y);
   });
 
   it("does not grow a box that has another problem below it in the same column", () => {

@@ -20,6 +20,9 @@
  * 7. 손글씨(원장님 2026-12-13 «손글씨를 더 배제 · 본문까지 배제하지는 말고»): 아래로 넓힐 때는 `printInk`
  *    (색 잉크 — 볼펜 · 빨간펜을 뺀 것)만 근거로 쓰고, 보기 다섯이 다 읽힌 문제(`settled`)는 아래로 넓히지 않는다.
  *    줄여 걷는 일(6)은 모든 잉크(`ink`)로 잰다 — 색 인쇄 본문을 자르지 않는다.
+ * 8. 넓힘은 «잘린 한두 줄»을 살리는 일이다(원장님 2026-12-13 «손글씨와 원본글씨를 구분 못한다» — 서술형 2 의
+ *    연필 풀이가 쪽 아래까지 끌려왔다). 연필은 검은 잉크라 7 로 못 거른다 — 아래 잉크가 `GROW_MAX_Y` 넘게 이어지면
+ *    잘린 인쇄 줄이 아니라 그 아래 풀이 · 낙서 덩어리로 보고 넓히지 않는다.
  */
 export interface PageBox {
   left: number;
@@ -40,6 +43,8 @@ export type InkProbe = (
 export const PAGE_CONTENT_BOTTOM = 940;
 const GAP = 5;
 const BLANK_Y = 30;
+/** 아래로 넓힐 수 있는 최대 — 쪽 높이의 6%(인쇄 두세 줄). 이보다 길게 이어지는 잉크는 손글씨 덩어리(8) */
+export const GROW_MAX_Y = 60;
 const PAD_Y = 6;
 const BLANK_X = 8;
 const PAD_X = 3;
@@ -188,7 +193,8 @@ export function growPageBoxes(
     const below = others.some((o) => o.left < r && right(o) > l && o.top > t);
     if (!below && !options.settled?.[index] && btm < floor) {
       const last = inkRun(btm, floor, BLANK_Y, (y) => growInk(l, r, y, y + 1));
-      if (last > btm) btm = Math.min(floor, last + PAD_Y);
+      if (last > btm && last - btm <= GROW_MAX_Y)
+        btm = Math.min(floor, last + PAD_Y);
     }
 
     // 2. 옆 — 두 단 지면의 홈 쪽 끝만

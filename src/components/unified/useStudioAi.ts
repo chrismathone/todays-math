@@ -892,9 +892,12 @@ export function useStudioAi({
           ink: probe?.ink ?? null,
           printInk: probe?.printInk ?? null,
           // 보기 다섯이 다 읽힌 객관식은 아래로 넓히지 않는다 — 보기 아래 손글씨 풀이를 끌어오지 않게(원장님 2026-12-13)
+          // 서술형도 넓히지 않는다 — 발문 아래가 학생 풀이 자리라 연필 손글씨를 끌어왔다(원장님 2026-12-13 서술형 2)
           settled: recognized.map(
             (item) =>
-              item.ocr?.choiceGroups?.length === 5 && !item.ocr.choicesMissing,
+              item.questionType === "descriptive" ||
+              (item.ocr?.choiceGroups?.length === 5 &&
+                !item.ocr.choicesMissing),
           ),
           fixed: existing.map(({ rect }) => ({
             left: rect.x * 1000,
