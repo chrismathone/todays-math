@@ -198,7 +198,7 @@ describe("영어 총평 띠 — 수학 총평지 길", () => {
     expect(container.textContent).toContain("AI 추정");
     expect(screen.getByRole("button", { name: /템플릿/ })).toBeTruthy();
     expect(
-      screen.getByRole("button", { name: "블로그용 총평지" }),
+      screen.getByRole("button", { name: "블로그 총평 만들기" }),
     ).toBeTruthy();
     // 템플릿은 영어 주소에서 읽는다
     expect(fetchMock.mock.calls.map((c) => String(c[0]))).toContain(

@@ -120,6 +120,33 @@ export function readBlogSheetCache(
   }
 }
 
+/**
+ * 저장된 캡처가 있어 [블로그 총평 복사]로 바로 쓸 수 있나 — 단추 이름을 정한다(원장님 2026-12-14
+ * «생성인지 복사인지 버튼 구분»). 총평지가 접혀 있어 짜임 서명(서명의 넷째 칸)을 모르면 그 칸만 빼고 견준다.
+ */
+export function hasBlogSheetCache(
+  raw: string | null,
+  sig: string,
+  now: number,
+  layoutKnown: boolean,
+): boolean {
+  if (layoutKnown) return readBlogSheetCache(raw, sig, now).length > 0;
+  try {
+    const cachedSig = (JSON.parse(raw || "null") as { sig?: unknown } | null)
+      ?.sig;
+    if (typeof cachedSig !== "string") return false;
+    const drop = (x: string) =>
+      x
+        .split("|")
+        .filter((_, i) => i !== 3)
+        .join("|");
+    if (drop(cachedSig) !== drop(sig)) return false;
+    return readBlogSheetCache(raw, cachedSig, now).length > 0;
+  } catch {
+    return false;
+  }
+}
+
 export interface BlogSheetNode {
   /** 블록 요약 · 머리 · 첫 문단 — 요약 글을 짓는 데 쓴다 */
   caption: { declared?: string | null; heading: string; para: string };
@@ -221,7 +248,7 @@ export async function copyBlogSheet<N extends BlogSheetNode>(
       tone: "error",
       copied: 0,
       message:
-        "블로그용 총평지 복사 실패: 클립보드 복사 실패 — 창을 클릭해 포커스를 둔 뒤 다시 시도하세요",
+        "블로그 총평 복사 실패: 클립보드 복사 실패 — 창을 클릭해 포커스를 둔 뒤 다시 시도하세요",
     };
 
   d.countCopy();
@@ -240,6 +267,6 @@ export async function copyBlogSheet<N extends BlogSheetNode>(
   return {
     tone: "error",
     copied: blocks.length,
-    message: `일부 섹션만 캡처됐습니다(화면 전환 감지) — ${blocks.length}개만 복사됨. 화면을 그대로 둔 채 [블로그용 총평지]를 다시 누르면 전체가 캡처됩니다.`,
+    message: `일부 섹션만 캡처됐습니다(화면 전환 감지) — ${blocks.length}개만 복사됨. 화면을 그대로 둔 채 [블로그 총평 만들기]를 다시 누르면 전체가 캡처됩니다.`,
   };
 }

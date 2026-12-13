@@ -12,7 +12,14 @@
  * 과목이 넘기는 것은 만들기 길 · 주소 뿌리 · 준비 판정 · 저장된 총평지 · 지면 이름 · 과목 알림뿐이다(영어 값은 영어 쪽에서).
  * 넘기지 않으면(수학) 지금과 글자 하나 다르지 않다. 비교(주변 · 연도) 토글은 수학만이다.
  */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 
 import Icon from "@/components/unified/WorkspaceIcon";
 import WorkProgress from "@/components/unified/WorkProgress";
@@ -49,8 +56,10 @@ import {
   type ExamNearbyCount,
 } from "../examAnalysisClient";
 import {
+  blogSheetCacheKey,
   blogSheetExamLabel,
   copyBlogSheet,
+  hasBlogSheetCache,
   type BlogSheetNode,
 } from "./blogSheet";
 import c from "./Commentary.module.css";
@@ -347,6 +356,58 @@ export function CommentarySection({
   const [copying, setCopying] = useState(false);
   const [copyProgress, setCopyProgress] = useState<string | null>(null);
   const [copyNotice, setCopyNotice] = useState<CommentaryNotice | null>(null);
+  const [copyMode, setCopyMode] = useState<"make" | "copy">("make");
+
+  /** 캡처 서명 — 내용 · 문항 · 메타 · 총평지 짜임(접혀 있어 모르면 빈 짜임) */
+  const captureSig = (sheet: HTMLElement | null) => {
+    const layoutSig = sheet
+      ? `${sheet.className}|${sheet.getAttribute("data-template-signature") ?? ""}|${Array.from(
+          sheet.children,
+        )
+          .map((el) => el.getAttribute("data-block-id") || el.className)
+          .join(",")}`
+      : "";
+    return buildNaverCaptureSig({
+      commentary,
+      questions,
+      meta: {
+        examTitle: meta.examTitle,
+        schoolName: meta.schoolName,
+        grade: meta.grade,
+        analyzedAt: meta.analyzedAt,
+        totalQuestions: meta.totalQuestions,
+        totalPoints: meta.totalPoints,
+      },
+      layoutSig,
+      registryBlocks: COMMENTARY_BLOCKS,
+      version: NAVER_CAPTURE_VERSION,
+    });
+  };
+  const readCacheRaw = () => {
+    try {
+      return window.localStorage.getItem(blogSheetCacheKey(detail.id));
+    } catch {
+      return null;
+    }
+  };
+
+  // 저장된 캡처가 맞으면 [블로그 총평 복사], 아니면 [블로그 총평 만들기](원장님 2026-12-14
+  // «생성인지 복사인지 버튼 구분»). 저장소(localStorage)와 그려진 총평지를 바깥 저장소로 읽는다 —
+  // 그릴 때마다 다시 견주고, 다른 탭이 저장하면 storage 알림으로 다시 견준다.
+  const cacheReady = useSyncExternalStore(
+    subscribeStorage,
+    () => {
+      if (!commentary) return false;
+      const sheet = sheetRef.current?.querySelector<HTMLElement>(".v3") ?? null;
+      return hasBlogSheetCache(
+        readCacheRaw(),
+        captureSig(sheet),
+        Date.now(),
+        sheet !== null,
+      );
+    },
+    () => false,
+  );
 
   const copyBlog = async () => {
     if (!commentary) return;
@@ -358,6 +419,7 @@ export function CommentarySection({
       return;
     }
     copyingRef.current = true;
+    setCopyMode(cacheReady ? "copy" : "make");
     setCopying(true);
     setCopyNotice(null);
     if (!open) setOpen(true);
@@ -386,26 +448,13 @@ export function CommentarySection({
         /* fonts API 없음 */
       }
       const sheet = root;
-      const layoutSig = `${sheet.className}|${sheet.getAttribute("data-template-signature") ?? ""}|${Array.from(
-        sheet.children,
-      )
-        .map((el) => el.getAttribute("data-block-id") || el.className)
-        .join(",")}`;
-      const sig = buildNaverCaptureSig({
-        commentary,
-        questions,
-        meta: {
-          examTitle: meta.examTitle,
-          schoolName: meta.schoolName,
-          grade: meta.grade,
-          analyzedAt: meta.analyzedAt,
-          totalQuestions: meta.totalQuestions,
-          totalPoints: meta.totalPoints,
-        },
-        layoutSig,
-        registryBlocks: COMMENTARY_BLOCKS,
-        version: NAVER_CAPTURE_VERSION,
-      });
+      const sig = captureSig(sheet);
+      // 펼친 짜임으로 다시 본다 — 진행 글 «만드는 중 / 복사 중»
+      setCopyMode(
+        hasBlogSheetCache(readCacheRaw(), sig, Date.now(), true)
+          ? "copy"
+          : "make",
+      );
       // 바닥글(만든 이)과 너무 작은 것은 뺀다
       const nodes: CaptureNode[] = (Array.from(sheet.children) as HTMLElement[])
         .filter(
@@ -504,7 +553,7 @@ export function CommentarySection({
     } catch (error) {
       setCopyNotice({
         tone: "error",
-        message: `블로그용 총평지 복사 실패: ${error instanceof Error ? error.message : String(error)}`,
+        message: `블로그 총평 복사 실패: ${error instanceof Error ? error.message : String(error)}`,
       });
     } finally {
       copyingRef.current = false;
@@ -700,9 +749,19 @@ export function CommentarySection({
               className={`${b.mini} ${b.blogBtn}`}
               onClick={() => void copyBlog()}
               disabled={copying}
-              title="총평을 섹션 이미지로 캡처해 블로그용 총평지로 복사 (네이버 블로그 붙여넣기용 · 접혀 있으면 자동으로 펼칩니다)"
+              title={
+                cacheReady
+                  ? "저장된 총평 이미지를 블로그용으로 바로 복사 (네이버 블로그 붙여넣기용)"
+                  : "총평을 섹션 이미지로 새로 만들어 블로그용으로 복사 (네이버 블로그 붙여넣기용 · 접혀 있으면 자동으로 펼칩니다)"
+              }
             >
-              {copying ? "복사 중" : "블로그용 총평지"}
+              {copying
+                ? copyMode === "copy"
+                  ? "복사 중"
+                  : "만드는 중"
+                : cacheReady
+                  ? "블로그 총평 복사"
+                  : "블로그 총평 만들기"}
             </button>
           )}
           {useV3 && <BlogExtensionInstall />}
@@ -827,6 +886,12 @@ export function CommentarySection({
  * «확장 설치» — 블로그 붙여넣기 크롬 확장을 내려받고 설치하는 안내 창(원장님 2026-12-14 «파란 단추 옆»).
  * 확장이 있으면 «블로그용 총평지» 복사 뒤 네이버 글쓰기 창에 제목 · 본문을 붙여넣는다(`naverBlogBridge.ts`).
  */
+/** 다른 탭이 저장한 캡처도 단추 이름에 비치도록 storage 알림을 듣는다 */
+function subscribeStorage(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
+
 function BlogExtensionInstall() {
   const ref = useRef<HTMLDialogElement>(null);
   // 확장이 붙어 있고 판이 맞으면 «확장 설치됨»(흐리게). 없거나(옛 1.0.1 이하 · 시크릿 창 포함) 옛 판이면
@@ -911,9 +976,9 @@ function BlogExtensionInstall() {
         </div>
         <div className={b.dialogBody}>
           <p>
-            설치하면 [블로그용 총평지] 복사가 끝난 뒤 네이버 블로그 글쓰기 창이
-            열리고 제목과 본문이 붙여넣어집니다. 발행은 내용을 확인한 뒤 직접
-            누릅니다.
+            설치하면 [블로그 총평 만들기 · 복사]가 끝난 뒤 네이버 블로그 글쓰기
+            창이 열리고 제목과 본문이 붙여넣어집니다. 발행은 내용을 확인한 뒤
+            직접 누릅니다.
           </p>
           <p>
             <a
@@ -936,7 +1001,7 @@ function BlogExtensionInstall() {
               «압축해제된 확장 프로그램을 로드합니다»를 눌러 <b>naver-blog</b>{" "}
               폴더를 고릅니다.
             </li>
-            <li>이 화면을 새로고침한 뒤 [블로그용 총평지]를 누릅니다.</li>
+            <li>이 화면을 새로고침한 뒤 [블로그 총평 만들기]를 누릅니다.</li>
           </ol>
           <p>
             옛 판을 바꿀 때는 새로 받은 <b>naver-blog</b> 폴더로 옛 폴더를

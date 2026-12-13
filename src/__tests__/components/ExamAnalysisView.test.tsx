@@ -372,7 +372,7 @@ describe("시험지 한 장", () => {
       within(bar)
         .getAllByRole("button")
         .map((b) => b.textContent || b.getAttribute("aria-label")),
-    ).toEqual(["블로그용 총평지", "확장 설치", "재분석", "펼치기"]); // 학교가 없으면 주변 · 연도 칸이 없다
+    ).toEqual(["블로그 총평 만들기", "확장 설치", "재분석", "펼치기"]); // 학교가 없으면 주변 · 연도 칸이 없다
     expect(
       within(bar).queryByText("계산이 점수를 갈랐다"),
     ).not.toBeInTheDocument();
@@ -1013,7 +1013,7 @@ describe("AI 시험 총평(ea-commentary)", () => {
     });
     // 다시 읽은 시험지에는 총평이 있다 — 띠가 바뀐다
     expect(
-      await within(bar).findByRole("button", { name: "블로그용 총평지" }),
+      await within(bar).findByRole("button", { name: "블로그 총평 만들기" }),
     ).toBeInTheDocument();
   });
 
@@ -1082,7 +1082,7 @@ describe("AI 시험 총평(ea-commentary)", () => {
     const bar = screen.getByRole("region", { name: "AI 시험 총평" });
     expect(within(bar).getByRole("button", { name: "재분석" })).toBeDisabled();
     expect(
-      within(bar).getByRole("button", { name: "블로그용 총평지" }),
+      within(bar).getByRole("button", { name: "블로그 총평 만들기" }),
     ).toBeEnabled();
   });
 
@@ -1208,7 +1208,7 @@ describe("AI 시험 총평(ea-commentary)", () => {
       });
       const bar = screen.getByRole("region", { name: "AI 시험 총평" });
       fireEvent.click(
-        within(bar).getByRole("button", { name: "블로그용 총평지" }),
+        within(bar).getByRole("button", { name: "블로그 총평 만들기" }),
       );
       expect(
         await within(bar).findByRole("status", {}, { timeout: 4000 }),
@@ -1229,7 +1229,7 @@ describe("AI 시험 총평(ea-commentary)", () => {
       expect(
         await within(bar).findByRole(
           "button",
-          { name: "블로그용 총평지" },
+          { name: "블로그 총평 복사" }, // 캡처가 저장돼 다음부터는 «복사»
           { timeout: 3000 },
         ),
       ).toBeEnabled();
@@ -1294,7 +1294,7 @@ describe("AI 시험 총평(ea-commentary)", () => {
       });
       const bar = screen.getByRole("region", { name: "AI 시험 총평" });
       fireEvent.click(
-        within(bar).getByRole("button", { name: "블로그용 총평지" }),
+        within(bar).getByRole("button", { name: "블로그 총평 만들기" }),
       );
       await waitFor(() => expect(write).toHaveBeenCalledTimes(1), {
         timeout: 4000,
@@ -1302,7 +1302,7 @@ describe("AI 시험 총평(ea-commentary)", () => {
       expect(
         await within(bar).findByRole(
           "button",
-          { name: "블로그용 총평지" },
+          { name: "블로그 총평 복사" }, // 캡처가 저장돼 다음부터는 «복사»
           { timeout: 3000 },
         ),
       ).toBeEnabled();

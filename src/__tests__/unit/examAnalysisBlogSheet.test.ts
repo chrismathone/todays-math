@@ -16,6 +16,7 @@ import {
   readBlogSheetCache,
   type BlogSheetDeps,
   type BlogSheetNode,
+  hasBlogSheetCache,
 } from "@/components/exam-analysis/commentary/blogSheet";
 
 const node = (declared: string): BlogSheetNode => ({
@@ -208,5 +209,38 @@ describe("블로그용 총평지 — 차례", () => {
     expect(out.tone).toBe("error");
     expect(out.message).toContain("클립보드 복사 실패");
     expect(d.count).not.toHaveBeenCalled();
+  });
+});
+
+describe("블로그 총평 — 만들기 / 복사 단추를 가르는 저장 캡처 판정", () => {
+  const sig = "v6|a|b|LAYOUT|m|r";
+  const raw = (over: Record<string, unknown> = {}) =>
+    JSON.stringify({
+      sig,
+      savedAt: 1_000,
+      blocks: [{ url: "https://x/1.png", summary: "요약" }],
+      ...over,
+    });
+  it("짜임까지 알면 서명이 같아야 «복사»", () => {
+    expect(hasBlogSheetCache(raw(), sig, 2_000, true)).toBe(true);
+    expect(hasBlogSheetCache(raw(), "v6|a|b|OTHER|m|r", 2_000, true)).toBe(
+      false,
+    );
+  });
+  it("접혀 있어 짜임을 모르면 짜임 칸만 빼고 견준다", () => {
+    expect(hasBlogSheetCache(raw(), "v6|a|b|x|m|r", 2_000, false)).toBe(true);
+    expect(hasBlogSheetCache(raw(), "v6|CHANGED|b|x|m|r", 2_000, false)).toBe(
+      false,
+    );
+  });
+  it("저장이 없거나 · 깨졌거나 · 오래됐거나 · 비었으면 «만들기»", () => {
+    expect(hasBlogSheetCache(null, sig, 2_000, false)).toBe(false);
+    expect(hasBlogSheetCache("{", sig, 2_000, false)).toBe(false);
+    expect(
+      hasBlogSheetCache(raw(), sig, 1_000 + 4 * 24 * 3600 * 1000, true),
+    ).toBe(false);
+    expect(hasBlogSheetCache(raw({ blocks: [] }), sig, 2_000, true)).toBe(
+      false,
+    );
   });
 });
