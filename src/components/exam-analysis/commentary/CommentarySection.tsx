@@ -1003,8 +1003,8 @@ function BlogExtensionInstall() {
               내려받은 파일을 풀면 <b>naver-blog</b> 폴더가 생깁니다.
             </li>
             <li>
-              주소창에 <code>chrome://extensions</code>(웨일은{" "}
-              <code>whale://extensions</code>)를 열고 «개발자 모드»를 켭니다.
+              주소창에 <code>chrome://extensions</code>를 열고 «개발자 모드»를
+              켭니다.
             </li>
             <li>
               «압축해제된 확장 프로그램을 로드합니다»를 눌러 <b>naver-blog</b>{" "}
