@@ -925,6 +925,136 @@ export const lessonTargets = {
     section: "유리수의 나눗셈",
     concepts: ["m1-02-05-c5", "m1-02-05-c6"],
   },
+  "m1-lesson-c-letter": {
+    grade: "중1",
+    section: "문자의 사용과 식의 값",
+    concepts: ["m1-03-01-c1", "m1-03-01-c2", "m1-03-01-c3"],
+  },
+  "m1-lesson-c-short": {
+    grade: "중1",
+    section: "문자의 사용과 식의 값",
+    concepts: ["m1-03-01-c5", "m1-03-01-c6"],
+  },
+  "m1-lesson-c-term": {
+    grade: "중1",
+    section: "일차식의 뜻Ⅰ",
+    concepts: ["m1-03-02-c1", "m1-03-02-c2", "m1-03-02-c3"],
+  },
+  "m1-lesson-c-mono": {
+    grade: "중1",
+    section: "일차식의 뜻Ⅰ",
+    concepts: ["m1-03-02-c5", "m1-03-02-c6", "m1-03-02-c7"],
+  },
+  "m1-lesson-c-denominator": {
+    grade: "중1",
+    section: "일차식의 뜻Ⅰ",
+    concepts: ["m1-03-02-c9"],
+  },
+  "m1-lesson-c-combine": {
+    grade: "중1",
+    section: "일차식의 뜻Ⅱ",
+    concepts: ["m1-03-03-c1", "m1-03-03-c3", "m1-03-03-c4"],
+  },
+  "m1-lesson-c-sixth": {
+    grade: "중1",
+    section: "일차식의 뜻Ⅱ",
+    concepts: ["m1-03-03-c7"],
+  },
+  "m1-lesson-c-sides": {
+    grade: "중1",
+    section: "방정식과 그 해",
+    concepts: ["m1-03-04-c1", "m1-03-04-c2", "m1-03-04-c3"],
+  },
+  "m1-lesson-c-identity": {
+    grade: "중1",
+    section: "방정식과 그 해",
+    concepts: ["m1-03-04-c5", "m1-03-04-c6"],
+  },
+  "m1-lesson-c-flip": {
+    grade: "중1",
+    section: "등식의 성질",
+    concepts: ["m1-03-05-c2", "m1-03-05-c4"],
+  },
+  "m1-lesson-c-transfer": {
+    grade: "중1",
+    section: "일차방정식의 풀이",
+    concepts: ["m1-03-06-c1", "m1-03-06-c2", "m1-03-06-c3"],
+  },
+  "m1-lesson-c-decimal": {
+    grade: "중1",
+    section: "일차방정식의 풀이",
+    concepts: ["m1-03-06-c6"],
+  },
+  "m1-lesson-c-same-root": {
+    grade: "중1",
+    section: "일차방정식의 활용(해의 응용)",
+    concepts: ["m1-03-07-c1", "m1-03-07-c2", "m1-03-07-c3"],
+  },
+  "m1-lesson-c-integers": {
+    grade: "중1",
+    section: "일차방정식의 활용(수)",
+    concepts: ["m1-03-08-c1", "m1-03-08-c3", "m1-03-08-c4"],
+  },
+  "m1-lesson-c-surplus": {
+    grade: "중1",
+    section: "일차방정식의 활용(나이, 과부족, 예금)",
+    concepts: ["m1-03-09-c3", "m1-03-09-c5"],
+  },
+  "m1-lesson-c-savings": {
+    grade: "중1",
+    section: "일차방정식의 활용(나이, 과부족, 예금)",
+    concepts: ["m1-03-09-c4"],
+  },
+  "m1-lesson-c-price": {
+    grade: "중1",
+    section: "일차방정식의 활용(증가와 감소, 원가와 정가)",
+    concepts: ["m1-03-10-c1", "m1-03-10-c2"],
+  },
+  "m1-lesson-c-change": {
+    grade: "중1",
+    section: "일차방정식의 활용(증가와 감소, 원가와 정가)",
+    concepts: ["m1-03-10-c6"],
+  },
+  "m1-lesson-c-round-trip": {
+    grade: "중1",
+    section: "일차방정식의 활용(거리, 속력, 시간)",
+    concepts: ["m1-03-11-c2", "m1-03-11-c3", "m1-03-11-c4"],
+  },
+  "m1-lesson-c-overtake": {
+    grade: "중1",
+    section: "일차방정식의 활용(거리, 속력, 시간)",
+    concepts: ["m1-03-11-c5"],
+  },
+  "m1-lesson-c-frame": {
+    grade: "중1",
+    section: "일차방정식의 활용(도형, 농도, 일)",
+    concepts: ["m1-03-12-c1"],
+  },
+  "m1-lesson-c-water": {
+    grade: "중1",
+    section: "일차방정식의 활용(도형, 농도, 일)",
+    concepts: ["m1-03-12-c5"],
+  },
+  "m1-lesson-c-work": {
+    grade: "중1",
+    section: "일차방정식의 활용(도형, 농도, 일)",
+    concepts: ["m1-03-12-c6"],
+  },
+  "m1-lesson-c-calendar": {
+    grade: "중1",
+    section: "일차방정식의 활용(비율, 시계, 규칙)",
+    concepts: ["m1-03-13-c2"],
+  },
+  "m1-lesson-c-ratio": {
+    grade: "중1",
+    section: "일차방정식의 활용(비율, 시계, 규칙)",
+    concepts: ["m1-03-13-c4"],
+  },
+  "m1-lesson-c-rule": {
+    grade: "중1",
+    section: "일차방정식의 활용(비율, 시계, 규칙)",
+    concepts: ["m1-03-13-c5"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
