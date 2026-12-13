@@ -177,30 +177,40 @@ describe("🔴 관문(proxy) 전수 — `/api/exam-analysis` 아래 모든 라�
   it.each(
     files
       .filter((f) => !isDelegated(f.source) && !isCron(f.rel))
-      .map((f) => [f.rel, f.source] as const),
+      .map((f) => [f.rel, f.source, f.methods] as const),
   )(
-    "%s — 처리기마다 examAnalysisActor( 를 부른다(로그인 안 한 사람은 라우트가 401)",
-    (_rel, source) => {
-      const bodies = source
-        .split(/\n(?=(?:export )?async function \w+\()/)
-        .slice(1);
-      expect(bodies.length).toBeGreaterThan(0);
-      for (const body of bodies) expect(body).toContain("examAnalysisActor(");
+    "%s — 각 HTTP 처리기가 먼저 계정을 확인하고 거절 응답을 돌려준다",
+    (_rel, source, methods) => {
+      // 시연 재생기 안에서 부르는 extended · generate 등 내부 함수와 실제 HTTP 진입점을 구별한다.
+      const wrapped = [
+        ...source.matchAll(
+          /export const (\w+)\s*=\s*withErrorLog\(\s*"[^"]+",\s*(\w+)\s*,?\s*\)/g,
+        ),
+      ];
+      expect(wrapped.map((m) => m[1])).toEqual(methods);
       const handlerRefs = [
-        ...source.matchAll(/withErrorLog\(\s*"[^"]+",\s*(\w+)\s*,?\s*\)/g),
-      ].map((m) => m[1]!);
-      expect(handlerRefs.length).toBe(
-        [...source.matchAll(/export const (GET|POST|PUT|PATCH|DELETE)\b/g)]
-          .length,
-      );
-      for (const name of handlerRefs)
-        expect(
-          bodies.some(
-            (b) =>
-              b.startsWith(`async function ${name}(`) ||
-              b.startsWith(`export async function ${name}(`),
-          ),
-        ).toBe(true);
+        ...wrapped.map((m) => m[2]!),
+        ...Array.from(
+          source.matchAll(/export async function (\w+)\(/g),
+          (m) => m[1]!,
+        ),
+      ];
+      expect(handlerRefs.length).toBeGreaterThan(0);
+      // 처리기 이름과 첫 두 줄을 읽는다. 뒤쪽의 시연 함수에서 인증해도 통과시키지 않는다.
+      const handlers = [
+        ...source.matchAll(
+          /^(?:export )?async function (\w+)\([^)]*\)\s*\{\s*(.*)\n\s*(.*)$/gm,
+        ),
+      ];
+      for (const name of handlerRefs) {
+        const handler = handlers.find((match) => match[1] === name);
+        expect(handler, name).toBeDefined();
+        const [, , authorize, reject] = handler!;
+        expect(authorize, name).toMatch(
+          /^const \{ (?:actor, )?response \} = await examAnalysisActor\(request\);$/,
+        );
+        expect(reject, name).toBe("if (response) return response;");
+      }
     },
   );
 });
