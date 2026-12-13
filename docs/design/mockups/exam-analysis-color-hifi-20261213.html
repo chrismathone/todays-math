@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기출분석 색 시안</title>
+<meta name="claude:search" content="기출분석 화면에 학생 바퀴의 색을 입힌 Hi-fi 시안 네 가지. 시험지 목록과 난이도 도넛, 능력 영역, 단원별 막대를 안마다 다르게 칠해 견준다. 위의 안 단추로 바꿔 본다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<style>
+:root{color-scheme:light;--bg:#f4f6fa;--ink:#1d2430;--muted:#6b7686;--line:#e3e8ef;--surface:#fff;--accent:#0a84f0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Pretendard,system-ui,sans-serif}
+header{padding:20px 24px 0;max-width:1240px;margin:auto}
+h1{font-size:22px;margin:0 0 4px}
+.note{color:var(--muted);font-size:13px;margin:0 0 14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;min-height:40px}
+.tabs button[aria-selected=true]{border-color:var(--accent);color:var(--accent);font-weight:700}
+.wheel{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.wheel span{font-size:12px;padding:3px 8px;border-radius:99px;color:#fff}
+main{max-width:1240px;margin:auto;padding:16px 24px 40px;display:grid;gap:16px}
+.desc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.desc b{font-size:15px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.card h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.ic{width:24px;height:24px;border-radius:6px;display:inline-grid;place-items:center;color:#fff;font-size:12px}
+table{width:100%;border-collapse:collapse}
+th{background:var(--bg);color:var(--muted);font-size:12px;text-align:left;padding:10px 12px;font-weight:600}
+td{padding:11px 12px;border-bottom:1px solid var(--line)}
+td.c,th.c{text-align:center}
+.t{color:var(--accent);font-weight:600}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.donut{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.leg{display:grid;gap:6px;flex:1}
+.leg div{display:grid;grid-template-columns:12px 1fr 30px 40px;gap:8px;align-items:center;font-size:13px}
+.dot{width:10px;height:10px;border-radius:50%}
+.leg b{text-align:right}.leg small{color:var(--muted);text-align:right}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:130px 1fr 48px;gap:12px;align-items:center;font-size:13px}
+.track{height:20px;background:#edf0f5;border-radius:4px;overflow:hidden}
+.fill{height:100%;border-radius:4px;color:#fff;font-size:12px;font-weight:700;text-align:right;padding:0 8px;line-height:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center}
+.stat small{color:var(--muted);display:block}.stat b{font-size:20px}
+.sample{color:var(--muted);font-size:12px}
+</style></head><body>
+<header>
+<h1>기출분석 색 시안 — 학생 바퀴의 색으로</h1>
+<p class="note">에이와 학생 바퀴의 색 아홉(코드 값 그대로)을 기출분석에 입히는 방법 네 가지입니다. 화면 짜임은 지금 그대로이고 색만 다릅니다. 수치는 예시입니다.</p>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="wheel" id="wheel"></div>
+</header>
+<main id="main"></main>
+<script>
+{
+const W={blue:"#0a84f0",green:"#16a34a",lime:"#c9e03f",purple:"#8b5cf6",peony:"#f386ce",rose:"#f43f5e",mint:"#3fd3b8",gold:"#f59e0b",amber:"#f97316"};
+const NAMES={blue:"수업",green:"출결",lime:"성적",purple:"진도",peony:"상담",rose:"특이사항",mint:"수납",gold:"타임라인",amber:"약속"};
+const DIFF=[["1단계 기본",3],["2단계 표준",7],["3단계 응용",8],["4단계 심화",4],["5단계 최고",0]];
+const ABIL=[["계산력",5],["이해력",8],["문제해결력",7],["추론력",2]];
+const UNITS=[["좌표와 그래프",8,37],["문자의 사용과 식",7,26],["일차방정식",7,37]];
+const ROWS=[["강북고 1학년 공수2 25년도 2학기 중간","고1",23,"완료","있음"],["경명여중 1학년 26-1-기말 2026년 기말고사","중1",22,"완료","있음"],["경상여고 고2 기하 2025학년도 2학기 중간고사","고2",18,"완료","없음"]];
+const GRADE={중1:W.mint,중2:W.green,중3:W.lime,고1:W.blue,고2:W.purple,고3:W.peony};
+const light=c=>c===W.lime||c===W.mint||c===W.peony;
+const OPTS=[
+ {k:"H1",name:"H1 · 난이도 신호등",say:"난이도 5단계를 쉬움→어려움 순서로 민트·연두·금·주황·빨강. 능력 넷은 파랑·초록·보라·분홍. 단원 막대는 단원마다 다른 색. 목록의 학제는 학년 색 칩.",
+  diff:[W.mint,W.lime,W.gold,W.amber,W.rose],abil:[W.blue,W.green,W.purple,W.peony],unit:[W.blue,W.green,W.purple],grade:true,icon:true},
+ {k:"H2",name:"H2 · 단원 색 하나로 끝까지",say:"중단원마다 바퀴 색 하나를 정해, 단원 막대·문항표·서술형 어디서나 같은 색. 난이도는 파랑 한 색의 진하기(지금처럼), 능력은 바퀴 색.",
+  diff:["#c7dcfb","#8fb9f5","#4f8fea","#0a6fd6","#08408a"],abil:[W.green,W.gold,W.purple,W.rose],unit:[W.amber,W.green,W.purple],grade:false,icon:false},
+ {k:"H3",name:"H3 · 카드마다 바퀴 한 칸",say:"카드 제목 앞 작은 표지를 바퀴 조각 색으로(난이도=성적 연두, 능력=진도 보라, 단원=수업 파랑, 서술형=상담 분홍). 차트도 그 카드 색 계열.",
+  diff:["#eef7c4","#dcee8a","#c9e03f","#9fb51f","#6d7d10"],abil:["#c4b5fd","#a78bfa","#8b5cf6","#6d28d9"],unit:[W.blue,W.blue,W.blue],grade:true,icon:true,cardTone:{diff:W.lime,abil:W.purple,unit:W.blue,essay:W.peony}},
+ {k:"H4",name:"H4 · 바퀴 무지개 전부",say:"모든 계열에 바퀴 아홉 색을 차례로. 가장 화려합니다. 목록의 분석·총평 표지도 바퀴 색(완료=초록, 있음=파랑, 없음=회색).",
+  diff:[W.blue,W.green,W.gold,W.amber,W.rose],abil:[W.purple,W.peony,W.mint,W.gold],unit:[W.rose,W.mint,W.purple],grade:true,icon:true,loud:true}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function donut(vals,cols){const t=vals.reduce((a,b)=>a+b,0);let a=-Math.PI/2,out="";const R=70,r=44;vals.forEach((v,i)=>{if(!v)return;const b=a+v/t*Math.PI*2,l=b-a>Math.PI?1:0,p=(x,y)=>`${(90+x).toFixed(1)} ${(90+y).toFixed(1)}`;out+=`<path d="M${p(R*Math.cos(a),R*Math.sin(a))}A${R} ${R} 0 ${l} 1 ${p(R*Math.cos(b),R*Math.sin(b))}L${p(r*Math.cos(b),r*Math.sin(b))}A${r} ${r} 0 ${l} 0 ${p(r*Math.cos(a),r*Math.sin(a))}Z" fill="${cols[i]}" stroke="#fff" stroke-width="2"/>`;a=b});return `<svg width="180" height="180" viewBox="0 0 180 180" aria-hidden="true">${out}</svg>`}
+function leg(rows,cols){const t=rows.reduce((a,r)=>a+r[1],0);return `<div class="leg">${rows.map((r,i)=>`<div><span class="dot" style="background:${cols[i]}"></span><span>${esc(r[0])}</span><b>${r[1]}</b><small>${Math.round(r[1]/t*100)}%</small></div>`).join("")}</div>`}
+function chip(txt,c){return `<span class="chip" style="background:${c}22;color:${light(c)?"#3b4a12":c}">${esc(txt)}</span>`}
+function title(t,o,key){const c=o.cardTone?.[key];return `<h2>${c?`<span class="ic" style="background:${c}">●</span>`:""}${t}</h2>`}
+function render(i){
+ const o=OPTS[i];
+ document.querySelectorAll("#tabs button").forEach((b,j)=>b.setAttribute("aria-selected",j===i));
+ const st=v=>o.loud?(v==="완료"?chip(v,W.green):v==="있음"?chip(v,W.blue):chip(v,"#6b7686")):chip(v,v==="없음"?"#6b7686":W.green);
+ const list=`<section class="card"><h2>시험지 목록</h2><table><thead><tr><th class="c">번호</th><th class="c">학제</th><th>시험지</th><th class="c">문항</th><th>분석</th><th>총평</th></tr></thead><tbody>${ROWS.map((r,j)=>`<tr><td class="c">${20-j}</td><td class="c">${o.grade?chip(r[1],GRADE[r[1]]):esc(r[1])}</td><td class="t">${esc(r[0])}</td><td class="c">${r[2]}</td><td>${st(r[3])}</td><td>${st(r[4])}</td></tr>`).join("")}</tbody></table></section>`;
+ const tot=UNITS.reduce((a,u)=>Math.max(a,u[1]),0);
+ const units=`<section class="card">${title("단원별 출제현황",o,"unit")}<div class="bars">${UNITS.map((u,j)=>`<div class="bar"><span>${esc(u[0])}</span><div class="track"><div class="fill" style="width:${u[1]/tot*100}%;background:${o.unit[j]};color:${light(o.unit[j])?"#1d2430":"#fff"}">${u[1]}문항</div></div><small>${u[2]}점</small></div>`).join("")}</div></section>`;
+ const ec=o.cardTone?.essay||(o.icon?W.peony:null);
+ const essay=`<section class="card">${title("서술형 문항 집중 분석",o,"essay")}<div class="stats">${[["문항 수","4문항"],["총 배점","35점"],["평균 난이도","4(심화)"],["문항당 배점","8.8점"]].map(s=>`<div class="stat" ${ec?`style="border-color:${ec}55;background:${ec}0d"`:""}><small>${s[0]}</small><b ${ec&&!light(ec)?`style="color:${ec}"`:""}>${s[1]}</b></div>`).join("")}</div></section>`;
+ document.getElementById("main").innerHTML=`<div class="desc"><b>${esc(o.name)}</b><br>${esc(o.say)}</div>${list}<div class="two"><section class="card">${title("난이도 분포",o,"diff")}<div class="donut">${donut(DIFF.map(d=>d[1]),o.diff)}${leg(DIFF,o.diff)}</div></section><section class="card">${title("능력 영역 분포",o,"abil")}<div class="donut">${donut(ABIL.map(d=>d[1]),o.abil)}${leg(ABIL,o.abil)}</div></section></div>${units}${essay}<p class="sample">수치는 예시입니다(경명여중 1학년 기말 시험지의 꼴).</p>`;
+ try{localStorage.setItem("ea-color-opt",i)}catch(e){}
+}
+document.getElementById("tabs").innerHTML=OPTS.map((o,i)=>`<button role="tab" id="t${i}">${esc(o.name)}</button>`).join("");
+document.getElementById("wheel").innerHTML=Object.entries(W).map(([k,c])=>`<span style="background:${c};color:${light(c)?"#1d2430":"#fff"}">${NAMES[k]}</span>`).join("");
+OPTS.forEach((o,i)=>document.getElementById("t"+i).addEventListener("click",()=>render(i)));
+let s=0;try{s=+localStorage.getItem("ea-color-opt")||0}catch(e){}
+render(s);
+}
+</script></body></html>

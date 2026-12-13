@@ -1,6 +1,6 @@
 /**
  * 오늘 영어 «기출분석»(2026-12-08) — 수학 «기출분석» 화면의 영어판. 부품은 수학 것이고 과목 판만 다르다:
- * 영어 API · 영어 축과 문구(mathlab 영어 갈래) · 교과서 → 레슨 올리기 · 장미색 난이도 계단 · 변별 절 없음.
+ * 영어 API · 영어 축과 문구(mathlab 영어 갈래) · 교과서 → 레슨 올리기 · 수학과 같은 난이도 신호등(H1) · 변별 절 없음.
  * fetch 대역만 쓴다(운영 · 유료 API 에 닿지 않는다). 시험지 · 학교 이름은 지어낸 것이다.
  */
 import {
@@ -208,10 +208,13 @@ describe("목록", () => {
         .getAllByRole("columnheader")
         .map((th) => th.textContent),
     ).not.toContain("총평");
-    expect(
-      within(rows[1]!).getByText("고1 공통영어1 · 3문항 · 15점 만점"),
-    ).toBeInTheDocument();
-    expect(within(rows[2]!).getByText("중2 영어")).toBeInTheDocument();
+    const cells1 = within(rows[1]!)
+      .getAllByRole("cell")
+      .map((c) => c.textContent);
+    expect(cells1).toContain("고1");
+    expect(cells1).toContain("3");
+    expect(rows[1]!.textContent).not.toMatch(/공통영어1|만점/);
+    expect(within(rows[2]!).getByText("중2")).toBeInTheDocument();
     expect(
       screen.queryByRole("combobox", { name: "총평" }),
     ).not.toBeInTheDocument();
@@ -305,14 +308,14 @@ describe("시험지 한 장 — mathlab 영어 화면의 차례 · 문구", () =
     ).toBeInTheDocument();
   });
 
-  it("🔴 난이도 색은 장미색 계단(4단계 #be123c · 흰 글자) — 수학 코발트가 아니다", async () => {
+  it("🔴 난이도 색은 수학과 같은 H1 신호등(4단계 주황 #f97316 · 잉크 글자) — 원장님 2026-12-13", async () => {
     await openPaper(detail());
     const essay = screen.getByRole("region", { name: "서술형 문항 집중 분석" });
     // 난이도 분포 막대(색을 칠한 칸) — 서술형 하나가 4단계
     const [bar] = [...essay.querySelectorAll<HTMLElement>("i[style]")];
     expect(bar).toHaveStyle({
-      background: "#be123c",
-      color: "#ffffff",
+      background: "#f97316",
+      color: "var(--learn-ink)",
     });
   });
 
@@ -597,7 +600,7 @@ describe("학교 경향(계획 문서 §4 5단계) — 수학과 같은 자리 �
     duplicatesSkipped: 0,
   };
 
-  it("🔴 탭을 누르면 영어 경향 주소만 읽는다 — 수학 주소를 부르지 않는다 · 유형은 영어 라벨 · 난이도는 장미색", async () => {
+  it("🔴 탭을 누르면 영어 경향 주소만 읽는다 — 수학 주소를 부르지 않는다 · 유형은 영어 라벨 · 난이도는 수학과 같은 신호등", async () => {
     routes = (c) =>
       papersRoute(c) ??
       (c.url.startsWith(`${TRENDS}/branches`)
@@ -634,11 +637,11 @@ describe("학교 경향(계획 문서 §4 5단계) — 수학과 같은 자리 �
     const trendCalls = calls.filter((c) => c.url.includes("/trends"));
     expect(trendCalls.length).toBeGreaterThan(0);
     expect(trendCalls.every((c) => c.url.startsWith(TRENDS))).toBe(true);
-    // 난이도 «심화»(4) 막대는 장미색 계단 4단계
+    // 난이도 «심화»(4) 막대는 수학과 같은 신호등 4단계(주황)
     const diffCard = screen
       .getByRole("heading", { name: "난이도 분포" })
       .closest("section")!;
-    expect(diffCard.innerHTML).toContain("rgb(190, 18, 60)");
+    expect(diffCard.innerHTML).toContain("rgb(249, 115, 22)");
   });
 });
 

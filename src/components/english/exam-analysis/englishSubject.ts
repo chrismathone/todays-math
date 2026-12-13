@@ -1,4 +1,8 @@
-import type { ExamSubjectView } from "@/components/exam-analysis/examSubject";
+import {
+  EXAM_AXIS_COLORS as AXIS,
+  MATH_DIFF_COLORS,
+  type ExamSubjectView,
+} from "@/components/exam-analysis/examSubject";
 import { ENGLISH_EXAM_API } from "@/components/exam-analysis/examAnalysisClient";
 import type { UploadSubject } from "@/components/exam-analysis/UploadForm";
 import {
@@ -17,37 +21,30 @@ import {
 /**
  * 오늘 영어 «기출분석»(2026-12-08)의 과목 판 — 수학 화면 부품(`BasicAnalysis` · `UploadForm`)에 넘긴다.
  * 축 · 문구는 mathlab 영어 갈래 그대로(`english/AnalysisResultView` · `EssayAnalysisSection` · `ExamUploadForm`).
- * 색만 오늘 영어 — 강조색은 작업실 틀의 `--learn-accent`(장미색), 난이도 계단은 같은 짜임의 장미색 다섯 칸.
+ * 강조색(단추 · 탭 · 단원 막대)만 오늘 영어 — 작업실 틀의 `--learn-accent`(장미색).
+ * 자료 색(난이도 다섯 · 능력 · 유형)은 수학과 같은 H1 고정 색이다(원장님 2026-12-13).
  */
-
-const ACCENT = "var(--learn-accent)";
 
 export const ENGLISH_SUBJECT_VIEW: ExamSubjectView = {
   subject: "ENGLISH",
   label: "영어",
   headDiffLabel: "시험 추정 난이도",
-  // 1 → 5 짙어짐 · 3 · 4 · 5 칸 위 글자는 흰색(`diffInk` — 2.5 이상). 3단계가 기준색 #f43f5e
-  diffColors: {
-    1: "#fecdd3",
-    2: "#fda4af",
-    3: "#f43f5e",
-    4: "#be123c",
-    5: "#881337",
-  },
+  // 난이도 다섯은 수학과 같은 신호등(민트 → 빨강) — 글자색은 밝기로(`inkOn`)
+  diffColors: MATH_DIFF_COLORS,
   // 내신 다섯 유형 — 듣기는 문항이 듣기일 때만(mathlab `ENGLISH_NAESIN_TYPE_KEYS` · `ENGLISH_LISTENING_OPTION`)
   types: [
-    { key: "grammar", label: "어법", color: ACCENT },
-    { key: "vocabulary", label: "어휘", color: ACCENT },
-    { key: "reading", label: "독해", color: ACCENT },
-    { key: "writing", label: "서술·영작", color: ACCENT },
-    { key: "communication", label: "의사소통", color: ACCENT },
+    { key: "grammar", label: "어법", color: AXIS[0] },
+    { key: "vocabulary", label: "어휘", color: AXIS[1] },
+    { key: "reading", label: "독해", color: AXIS[2] },
+    { key: "writing", label: "서술·영작", color: AXIS[3] },
+    { key: "communication", label: "의사소통", color: AXIS[4] },
   ],
-  extraTypes: [{ key: "listening", label: "듣기", color: ACCENT }],
+  extraTypes: [{ key: "listening", label: "듣기", color: AXIS[5] }],
   // 영어 능력 다섯(en-v1.6.0 — 수능 영어 행동영역) · 키와 이름은 한 원천(`ENGLISH_ABILITY_KEYS` · `…_LABELS`). 방사형은 오각형
-  abilities: ENGLISH_ABILITY_KEYS.map((key) => ({
+  abilities: ENGLISH_ABILITY_KEYS.map((key, i) => ({
     key,
     label: ENGLISH_ABILITY_DOMAIN_LABELS[key]!,
-    color: ACCENT,
+    color: AXIS[i % AXIS.length]!,
   })),
   typeKeyOf: (raw) => ENGLISH_TYPE_TO_STANDARD[raw] ?? raw,
   typeLabelOf: (raw) => ENGLISH_QUESTION_TYPE_LABELS[raw],

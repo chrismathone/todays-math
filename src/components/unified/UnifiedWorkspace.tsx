@@ -583,6 +583,7 @@ function UnifiedWorkspaceContent({
     Boolean(storageScope) &&
     examAnalysisStudioBridgeOpen({
       id: storageScope,
+      branchId,
       approvalStatus: "approved",
       menus: allowedMenus,
       isSuperAdmin: currentUser?.isSuperAdmin === true,

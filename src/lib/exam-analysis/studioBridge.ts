@@ -39,6 +39,7 @@ const PAPER_ID = /^[a-z0-9]{20,40}$/;
 export function examAnalysisStudioBridgeOpen(
   account: Pick<AccountAccess, "approvalStatus" | "menus" | "isSuperAdmin"> & {
     id?: string | null;
+    branchId?: string | null;
   },
   open: boolean = EXAM_ANALYSIS_OPEN,
 ): boolean {
