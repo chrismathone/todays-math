@@ -1950,6 +1950,66 @@ export const lessonTargets = {
     section: "확률의 계산",
     concepts: ["m2-09-04-c7"],
   },
+  "g3-lesson-c-carry": {
+    grade: "초3",
+    section: "1-1-1 받아올림이 없는, 한 번 있는 (세 자리 수)+(세 자리 수)",
+    concepts: ["e3-1-1-1-c3"],
+  },
+  "g3-lesson-c-align": {
+    grade: "초3",
+    section: "1-1-3 받아내림이 없는, 한 번 있는 (세 자리 수)-(세 자리 수)",
+    concepts: ["e3-1-1-3-c2"],
+  },
+  "g3-lesson-c-division-sign": {
+    grade: "초3",
+    section: "1-3-1 똑같이 나누기",
+    concepts: ["e3-1-3-1-c2", "e3-1-3-1-c3"],
+  },
+  "g3-lesson-c-divisor": {
+    grade: "초3",
+    section: "1-3-1 똑같이 나누기",
+    concepts: ["e3-1-3-1-c5", "e3-1-3-1-c6", "e3-1-3-1-c7"],
+  },
+  "g3-lesson-c-shares": {
+    grade: "초3",
+    section: "1-3-1 똑같이 나누기",
+    concepts: ["e3-1-3-1-c8"],
+  },
+  "g3-lesson-c-equal-pair": {
+    grade: "초3",
+    section: "1-3-2 곱셈과 나눗셈의 관계",
+    concepts: ["e3-1-3-2-c3"],
+  },
+  "g3-lesson-c-units-first": {
+    grade: "초3",
+    section: "1-4-2 올림이 없는 (몇십몇)×(몇)",
+    concepts: ["e3-1-4-2-c1"],
+  },
+  "g3-lesson-c-exchange": {
+    grade: "초3",
+    section: "1-4-3 십의 자리에서 올림이 있는 (몇십몇)×(몇)",
+    concepts: ["e3-1-4-3-c1"],
+  },
+  "g3-lesson-c-estimate-product": {
+    grade: "초3",
+    section: "1-4-5 십의 자리와 일의 자리에서 올림이 있는 (몇십몇)×(몇)",
+    concepts: ["e3-1-4-5-c3"],
+  },
+  "g3-lesson-c-first-digit": {
+    grade: "초3",
+    section: "2-1-1 (세 자리 수)×(한 자리 수) (1)",
+    concepts: ["e3-2-1-1-c1"],
+  },
+  "g3-lesson-c-next-bundle": {
+    grade: "초3",
+    section: "2-1-2 (세 자리 수)×(한 자리 수) (2)",
+    concepts: ["e3-2-1-2-c1"],
+  },
+  "g3-lesson-c-tens": {
+    grade: "초3",
+    section: "2-1-3 (몇십)×(몇십), (몇십몇)×(몇십), (몇)×(몇십몇)",
+    concepts: ["e3-2-1-3-c1"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
