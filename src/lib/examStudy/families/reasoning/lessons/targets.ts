@@ -3405,6 +3405,121 @@ export const lessonTargets = {
     section: "평행선 사이의 선분의 길이의 비",
     concepts: ["m2-07-03-c1", "m2-07-03-c2"],
   },
+  "m1-lesson-lower-prime-squares": {
+    grade: "중1",
+    section: "소수와 거듭제곱",
+    concepts: ["m1-01-01-c1", "m1-01-01-c3", "m1-01-01-c7"],
+  },
+  "m1-lesson-lower-square-completion": {
+    grade: "중1",
+    section: "소인수분해",
+    concepts: ["m1-01-02-c3", "m1-01-02-c7"],
+  },
+  "m1-lesson-lower-last-shared": {
+    grade: "중1",
+    section: "공약수와 최대공약수",
+    concepts: ["m1-01-03-c3", "m1-01-03-c4"],
+  },
+  "m1-lesson-lower-missing-period": {
+    grade: "중1",
+    section: "공배수와 최소공배수",
+    concepts: ["m1-01-04-c2", "m1-01-04-c5"],
+  },
+  "m1-lesson-lower-pack-shift": {
+    grade: "중1",
+    section: "최대공약수와 최소공배수의 활용",
+    concepts: ["m1-01-05-c3", "m1-01-05-c4"],
+  },
+  "m1-lesson-lower-omit-sign": {
+    grade: "중1",
+    section: "유리수의 곱셈",
+    concepts: ["m1-02-04-c1", "m1-02-04-c4"],
+  },
+  "m1-lesson-lower-signed-reciprocal": {
+    grade: "중1",
+    section: "유리수의 나눗셈",
+    concepts: ["m1-02-05-c1", "m1-02-05-c3", "m1-02-05-c4"],
+  },
+  "m1-lesson-lower-linear-restoration": {
+    grade: "중1",
+    section: "일차식의 뜻Ⅱ",
+    concepts: ["m1-03-03-c2", "m1-03-03-c5", "m1-03-03-c6"],
+  },
+  "m1-lesson-lower-identity-audit": {
+    grade: "중1",
+    section: "방정식과 그 해",
+    concepts: ["m1-03-04-c4", "m1-03-04-c6", "m1-03-04-c7"],
+  },
+  "m1-lesson-lower-outer-minus": {
+    grade: "중1",
+    section: "일차방정식의 풀이",
+    concepts: ["m1-03-06-c2", "m1-03-06-c5", "m1-03-06-c7"],
+  },
+  "m1-lesson-lower-natural-coefficient": {
+    grade: "중1",
+    section: "일차방정식의 활용(해의 응용)",
+    concepts: ["m1-03-07-c4", "m1-03-07-c5"],
+  },
+  "m1-lesson-lower-digit-gap": {
+    grade: "중1",
+    section: "일차방정식의 활용(수)",
+    concepts: ["m1-03-08-c1", "m1-03-08-c5"],
+  },
+  "m1-lesson-lower-gap-after-start": {
+    grade: "중1",
+    section: "일차방정식의 활용(거리, 속력, 시간)",
+    concepts: ["m1-03-11-c1", "m1-03-11-c5"],
+  },
+  "m1-lesson-lower-inverse-misprint": {
+    grade: "중1",
+    section: "반비례 관계 y=a/x의 그래프",
+    concepts: ["m1-04-05-c3", "m1-04-05-c4", "m1-04-05-c5"],
+  },
+  "m1-lesson-lower-thirds-midpoint": {
+    grade: "중1",
+    section: "점, 선, 면",
+    concepts: ["m1-05-01-c10", "m1-05-01-c12"],
+  },
+  "m1-lesson-lower-compass-contact": {
+    grade: "중1",
+    section: "작도",
+    concepts: ["m1-05-06-c6", "m1-05-06-c7"],
+  },
+  "m1-lesson-lower-diagonal-match": {
+    grade: "중1",
+    section: "합동",
+    concepts: ["m1-05-07-c2", "m1-05-07-c3", "m1-05-07-c6"],
+  },
+  "m1-lesson-lower-diagonal-balance": {
+    grade: "중1",
+    section: "다각형",
+    concepts: ["m1-06-01-c4", "m1-06-01-c8", "m1-06-01-c9"],
+  },
+  "m1-lesson-lower-split-outer": {
+    grade: "중1",
+    section: "삼각형의 내각과 외각",
+    concepts: ["m1-06-02-c1", "m1-06-02-c3"],
+  },
+  "m1-lesson-lower-mean-middle": {
+    grade: "중1",
+    section: "대푯값",
+    concepts: ["m1-08-01-c3", "m1-08-01-c6", "m1-08-01-c7"],
+  },
+  "m1-lesson-lower-leaf-recovery": {
+    grade: "중1",
+    section: "줄기와 잎 그림",
+    concepts: ["m1-08-02-c2", "m1-08-02-c3", "m1-08-02-c4"],
+  },
+  "m1-lesson-lower-boundary-double": {
+    grade: "중1",
+    section: "도수분포표",
+    concepts: ["m1-08-03-c3", "m1-08-03-c6", "m1-08-03-c7"],
+  },
+  "m1-lesson-lower-polygon-ends": {
+    grade: "중1",
+    section: "도수분포다각형",
+    concepts: ["m1-08-05-c2", "m1-08-05-c3", "m1-08-05-c5"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
