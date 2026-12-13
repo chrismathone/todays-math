@@ -5381,6 +5381,97 @@ export const lessonTargets = {
     section: "2-6-2 그림그래프로 나타내기",
     concepts: ["e3-2-6-2-c1", "e3-2-6-2-c2", "e3-2-6-2-c3"],
   },
+  "g3-lesson-high-mirror-addends": {
+    grade: "초3",
+    section: "1-1-1 받아올림이 없는, 한 번 있는 (세 자리 수)+(세 자리 수)",
+    concepts: ["e3-1-1-1-c1", "e3-1-1-1-c2", "e3-1-1-1-c3"],
+  },
+  "g3-lesson-high-carry-pairs": {
+    grade: "초3",
+    section: "1-1-2 받아올림이 두 번, 세 번 있는 (세 자리 수)+(세 자리 수)",
+    concepts: ["e3-1-1-2-c1", "e3-1-1-2-c2", "e3-1-1-2-c3"],
+  },
+  "g3-lesson-high-wrong-absolute": {
+    grade: "초3",
+    section: "1-1-3 받아내림이 없는, 한 번 있는 (세 자리 수)-(세 자리 수)",
+    concepts: ["e3-1-1-3-c1", "e3-1-1-3-c2", "e3-1-1-3-c3"],
+  },
+  "g3-lesson-high-equal-tail": {
+    grade: "초3",
+    section: "1-1-4 받아내림이 두 번 있는 (세 자리 수)-(세 자리 수)",
+    concepts: ["e3-1-1-4-c1", "e3-1-1-4-c2", "e3-1-1-4-c3"],
+  },
+  "g3-lesson-high-crossed-folds": {
+    grade: "초3",
+    section: "1-2-2 각, 직각 알아보기",
+    concepts: [
+      "e3-1-2-2-c1",
+      "e3-1-2-2-c2",
+      "e3-1-2-2-c3",
+      "e3-1-2-2-c4",
+      "e3-1-2-2-c6",
+    ],
+  },
+  "g3-lesson-high-hidden-corners": {
+    grade: "초3",
+    section: "1-2-3 직각삼각형 알아보기",
+    concepts: ["e3-1-2-3-c1", "e3-1-2-3-c2", "e3-1-2-3-c3"],
+  },
+  "g3-lesson-high-stock-frames": {
+    grade: "초3",
+    section: "1-2-4 직사각형 알아보기",
+    concepts: ["e3-1-2-4-c1", "e3-1-2-4-c2", "e3-1-2-4-c3"],
+  },
+  "g3-lesson-high-fact-count": {
+    grade: "초3",
+    section: "1-3-2 곱셈과 나눗셈의 관계",
+    concepts: ["e3-1-3-2-c1", "e3-1-3-2-c2", "e3-1-3-2-c3"],
+  },
+  "g3-lesson-high-redistribute": {
+    grade: "초3",
+    section: "1-3-3 나눗셈의 몫을 곱셈식으로 구하기",
+    concepts: ["e3-1-3-3-c1", "e3-1-3-3-c2", "e3-1-3-3-c3"],
+  },
+  "g3-lesson-high-table-gaps": {
+    grade: "초3",
+    section: "1-3-4 나눗셈의 몫을 곱셈구구로 구하기",
+    concepts: ["e3-1-3-4-c1", "e3-1-3-4-c2", "e3-1-3-4-c3"],
+  },
+  "g3-lesson-high-matching-cartons": {
+    grade: "초3",
+    section: "1-4-1 (몇십)×(몇)",
+    concepts: ["e3-1-4-1-c1", "e3-1-4-1-c2", "e3-1-4-1-c3"],
+  },
+  "g3-lesson-high-carry-tests": {
+    grade: "초3",
+    section: "1-4-2 올림이 없는 (몇십몇)×(몇)",
+    concepts: ["e3-1-4-2-c1", "e3-1-4-2-c2", "e3-1-4-2-c3"],
+  },
+  "g3-lesson-high-hundred-neighbours": {
+    grade: "초3",
+    section: "1-4-3 십의 자리에서 올림이 있는 (몇십몇)×(몇)",
+    concepts: ["e3-1-4-3-c1", "e3-1-4-3-c2", "e3-1-4-3-c3"],
+  },
+  "g3-lesson-high-units-gap": {
+    grade: "초3",
+    section: "1-4-4 일의 자리에서 올림이 있는 (몇십몇)×(몇)",
+    concepts: ["e3-1-4-4-c1", "e3-1-4-4-c2", "e3-1-4-4-c3"],
+  },
+  "g3-lesson-high-match-carries": {
+    grade: "초3",
+    section: "1-4-5 십의 자리와 일의 자리에서 올림이 있는 (몇십몇)×(몇)",
+    concepts: ["e3-1-4-5-c1", "e3-1-4-5-c2", "e3-1-4-5-c3"],
+  },
+  "g3-lesson-high-framed-strip": {
+    grade: "초3",
+    section: "1-6-2 분수 알아보기(1)",
+    concepts: ["e3-1-6-2-c1", "e3-1-6-2-c2", "e3-1-6-2-c3", "e3-1-6-2-c5"],
+  },
+  "g3-lesson-high-four-pieces": {
+    grade: "초3",
+    section: "1-6-5 단위분수의 크기 비교",
+    concepts: ["e3-1-6-5-c1", "e3-1-6-5-c2", "e3-1-6-5-c3"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
