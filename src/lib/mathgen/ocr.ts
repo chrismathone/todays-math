@@ -42,11 +42,39 @@ export const MathgenProblemDataSchema = z.object({
   bodyMissing: z.boolean(),
   choicesMissing: z.boolean(),
 });
-const NativeBoxSchema = z.object({
-  box: z.tuple([z.number(), z.number(), z.number(), z.number()]),
-  label: z.string().max(1000).optional(),
-  kind: z.string().max(30).optional(),
-});
+/**
+ * 그림 자리 — 정본은 `box: [yMin, xMin, yMax, xMax]`. 문항 크롭 지시문의 그림 규칙(`FIGURES`)이 쪽 인식과 같은
+ * `bbox: {left, top, width, height}` 꼴을 보여 주어, 모델이 그 꼴로 내면 응답 전체가 버려졌다(원장님 2026-12-13
+ * 경명여고 공수1 기말 4번 · 6번 — 본문 · 보기를 다 읽고도 두 번 거절). 그 꼴도 같은 자리로 받는다.
+ */
+const bboxAsBox = (value: unknown) => {
+  if (!value || typeof value !== "object") return value;
+  const item = value as Record<string, unknown>;
+  const b = item.bbox as Record<string, unknown> | undefined;
+  if (item.box !== undefined || !b || typeof b !== "object") return value;
+  const [left, top, width, height] = [b.left, b.top, b.width, b.height];
+  if (![left, top, width, height].every((n) => typeof n === "number"))
+    return value;
+  const { bbox: _bbox, ...rest } = item;
+  void _bbox;
+  return {
+    ...rest,
+    box: [
+      top as number,
+      left as number,
+      (top as number) + (height as number),
+      (left as number) + (width as number),
+    ],
+  };
+};
+const NativeBoxSchema = z.preprocess(
+  bboxAsBox,
+  z.object({
+    box: z.tuple([z.number(), z.number(), z.number(), z.number()]),
+    label: z.string().max(1000).optional(),
+    kind: z.string().max(30).optional(),
+  }),
+);
 export const NativeOcrItemSchema = z.object({
   answer: text.optional(),
   // 번호가 크롭 밖으로 잘렸거나 흐리면 모델은 0 을 낸다 — 응답 전체를 버리지 않고 «번호 모름»으로 받는다.

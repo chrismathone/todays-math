@@ -616,7 +616,7 @@ describe("Studio AI review controls", () => {
       within(screen.getByLabelText("문항 검수 이동")).getByRole("combobox", {
         name: "문제 선택",
       }),
-    ).toHaveDisplayValue("문제 2");
+    ).toHaveDisplayValue("2");
     expect(
       screen.getByRole("article", { name: "문제 2 인식 결과" }),
     ).toHaveAttribute("data-selected", "true");

@@ -242,6 +242,31 @@ describe("truncated last choice warning", () => {
       confidence: "high",
     });
 
+  it("그림 자리를 bbox {left,top,width,height} 꼴로 내도 받는다 — 2026-12-13 4번 · 6번", () => {
+    const parsed = NativeOcrItemSchema.parse({
+      number: 4,
+      contents: [{ type: "text", value: "대진표를 작성하는 경우의 수는?" }],
+      confidence: "high",
+      figures: [
+        {
+          bbox: { left: 290, top: 350, width: 440, height: 330 },
+          label: "대진표",
+        },
+      ],
+    });
+    expect(parsed.figures).toEqual([
+      { box: [350, 290, 680, 730], label: "대진표" },
+    ]);
+    expect(() =>
+      NativeOcrItemSchema.parse({
+        number: 4,
+        contents: [],
+        confidence: "high",
+        figures: [{ bbox: { left: "a" } }],
+      }),
+    ).toThrow();
+  });
+
   it("번호를 못 읽은 응답(number 0)도 버리지 않고 «번호 모름»으로 받는다 — 2026-12-13 14번", () => {
     const parsed = NativeOcrItemSchema.parse({
       number: 0,

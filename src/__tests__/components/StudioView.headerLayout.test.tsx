@@ -177,7 +177,7 @@ describe("⑴ 쪽 이동과 문제 이동은 같은 줄", () => {
     ])
       expect(within(row).getByRole("button", { name })).toBeInTheDocument();
     expect(within(row).getByLabelText("페이지 선택")).toBeInTheDocument();
-    expect(within(row).getByText(/문제 1/)).toBeInTheDocument();
+    expect(within(row).getByLabelText("문제 선택")).toHaveDisplayValue("1");
   });
 
   it("문제도 쪽처럼 드롭다운으로 고른다 — 같은 꼴(같은 클래스) · 카드 제목과 같은 이름 · 고르면 그 문제(2026-12-08)", async () => {
@@ -208,15 +208,15 @@ describe("⑴ 쪽 이동과 문제 이동은 같은 줄", () => {
       within(problem)
         .getAllByRole("option")
         .map((option) => option.textContent),
-    ).toEqual(["문제 1", "문제 7", "문제 3"]);
+    ).toEqual(["1", "7", "3"]);
     expect(
       screen.getByRole("article", { name: "문제 7 인식 결과" }),
     ).toBeInTheDocument();
-    expect(problem).toHaveDisplayValue("문제 1");
+    expect(problem).toHaveDisplayValue("1");
     expect(within(row).getByText("/ 3")).toBeInTheDocument();
     // 고르면 «다음 문제»와 같은 길 — 그 문제를 검수한다
     fireEvent.change(problem, { target: { value: "2" } });
-    expect(problem).toHaveDisplayValue("문제 3");
+    expect(problem).toHaveDisplayValue("3");
     expect(
       screen.getByRole("article", { name: "문제 3 인식 결과" }),
     ).toHaveAttribute("data-selected", "true");

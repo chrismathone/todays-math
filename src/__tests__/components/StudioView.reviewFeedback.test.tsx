@@ -562,7 +562,7 @@ describe("6 · 편집창 확대는 원장님 선택에만 따른다(2026-09-21 �
     // 지금 문제는 문제 고르기(드롭다운 · 2026-12-08)가 보인다
     expect(
       screen.getByRole("combobox", { name: "문제 선택" }),
-    ).toHaveDisplayValue("문제 2");
+    ).toHaveDisplayValue("2");
     expect(focused()).toBe(false);
   });
 

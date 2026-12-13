@@ -4151,7 +4151,7 @@ export default function StudioView({
       </button>
       {/*
         문제 고르기 — 쪽 고르기와 같은 꼴 · 같은 클래스(원장님 2026-12-08 «쪽수도 쪽수지만 문제도 드랍다운으로 이동할 수
-        있게»). 이름은 카드 제목과 같다(수학 «문제 {인쇄 번호}» · 영어 `studioEnglishTitle`). 고르면 «이전 문제 · 다음
+        있게»). 이름은 수학은 인쇄 번호만(2026-12-13 «문제4 문제5를 적을 필요 없다») · 영어는 `studioEnglishTitle`. 고르면 «이전 문제 · 다음
         문제»와 같은 `selectCrop`. 긴 목록 고르기의 공용 부품은 «고르기 창»(CLAUDE.md 11)이지만 원장님이 «드롭다운»을
         집으셨고 바로 옆 쪽 고르기가 드롭다운이라 그 꼴을 같이 쓴다.
       */}
@@ -4171,7 +4171,8 @@ export default function StudioView({
             <option key={crop.id} value={index}>
               {crop.english
                 ? studioEnglishTitle(crop.english)
-                : `문제 ${studioCropNumber(crop, index + 1)}`}
+                : // 숫자만 — 양옆 단추가 «이전 문제 · 다음 문제»라 «문제»를 또 적지 않는다(원장님 2026-12-13)
+                  String(studioCropNumber(crop, index + 1))}
             </option>
           ))}
         </select>
