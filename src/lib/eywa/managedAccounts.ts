@@ -130,6 +130,50 @@ export async function applyManagedControl(
     const accountGeneration = source
       ? BigInt(source.accountRevocationGeneration)
       : account.accountRevocationGeneration;
+    // 퇴사(에이와가 `staff_inactive` 로 보낸 직원)는 정지에 그치지 않고 연결을 끝낸다(원장님 2026-12-13
+    // «퇴사자는 자동으로 연결 해지»). 연동 꺼짐 · 원천 불안정 같은 일시 막힘은 연결을 남긴다.
+    // 다시 재직으로 오면 `reconcileManagedAccounts` 가 새 후보로 다시 잇는다(끝난 줄은 기록으로 남는다).
+    if (source && reasons.includes("staff_inactive")) {
+      await tx.eywaManagedAccount.update({
+        where: { id: account.id },
+        data: {
+          status: "ended",
+          endedAt: new Date(),
+          currentUserId: null,
+          currentSourceUserId: null,
+          leaseExpiresAt: new Date(0),
+          blockReasons: reasons,
+          sourceEpoch: control.sourceEpoch,
+        },
+      });
+      if (account.user && account.currentUserId === account.userId) {
+        await tx.user.update({
+          where: { id: account.user.id },
+          data: {
+            eywaUserId: null,
+            eywaLinkedAt: null,
+            suspendedAt:
+              account.user.manualSuspendedAt ??
+              account.user.suspendedAt ??
+              new Date(),
+            sessionVersion: { increment: 1 },
+          },
+        });
+        await tx.accountAuditLog.create({
+          data: {
+            userId: account.user.id,
+            action: "eywa.account_retired_unlinked",
+            outcome: "success",
+            details: {
+              bindingId: binding.id,
+              mappingId: account.id,
+              reasons,
+            },
+          },
+        });
+      }
+      continue;
+    }
     const revoke =
       account.tenantRevocationGeneration < updated.tenantRevocationGeneration ||
       account.accountRevocationGeneration < accountGeneration ||
