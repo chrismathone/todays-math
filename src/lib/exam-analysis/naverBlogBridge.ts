@@ -14,6 +14,9 @@
  *    속성을 전부 지운다(2026-12-13 원장님 화면에서 그렇게 못 알아봤다).
  */
 
+/** 확장 zip — `scripts/extensions/build-naver-blog-zip.mts` 가 `extensions/naver-blog/` 로 만든다 */
+export const NAVER_BLOG_EXTENSION_ZIP_URL =
+  "/downloads/todays-math-naver-blog.zip";
 export const NAVER_BLOG_MESSAGE_TYPE = "todays-math:naver-blog-paste";
 export const NAVER_BLOG_ACK_TYPE = "todays-math:naver-blog-ack";
 export const NAVER_BLOG_MESSAGE_VERSION = 1;

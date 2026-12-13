@@ -31,3 +31,9 @@
 
 약속(메시지 이름 · 판 · 상한)을 바꾸면 `bridge.js` 와 `naverBlogBridge.ts` 를 같이 바꾼다.
 네이버가 편집기 짜임을 바꾸면 `paste.js` 의 선택자(`.se-documentTitle` · `.se-component.se-text`)부터 본다.
+
+## 내려받기 파일
+
+원장님들은 총평 띠의 «확장 설치» 창에서 `public/downloads/todays-math-naver-blog.zip` 을 받는다.
+이 폴더를 고치면 `npx tsx scripts/extensions/build-naver-blog-zip.mts` 로 zip 을 다시 만들어 같이 커밋한다
+(`naverBlogExtensionZip.test.ts` 가 어긋나면 운다).

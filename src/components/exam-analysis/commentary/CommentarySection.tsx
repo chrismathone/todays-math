@@ -24,6 +24,7 @@ import {
   NAVER_CAPTURE_VERSION,
 } from "@/lib/exam-analysis/naver-capture-sig";
 import {
+  NAVER_BLOG_EXTENSION_ZIP_URL,
   naverBlogTitle,
   sendToNaverBlog,
 } from "@/lib/exam-analysis/naverBlogBridge";
@@ -694,6 +695,7 @@ export function CommentarySection({
               {copying ? "복사 중" : "블로그용 총평지"}
             </button>
           )}
+          {useV3 && <BlogExtensionInstall />}
           {!loading && (
             <button
               type="button"
@@ -808,5 +810,74 @@ export function CommentarySection({
         </aside>
       )}
     </section>
+  );
+}
+
+/**
+ * «확장 설치» — 블로그 붙여넣기 크롬 확장을 내려받고 설치하는 안내 창(원장님 2026-12-14 «파란 단추 옆»).
+ * 확장이 있으면 «블로그용 총평지» 복사 뒤 네이버 글쓰기 창에 제목 · 본문을 붙여넣는다(`naverBlogBridge.ts`).
+ */
+function BlogExtensionInstall() {
+  const ref = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <button
+        type="button"
+        className={`${b.mini} ${b.ghostBtn}`}
+        onClick={() => ref.current?.showModal()}
+        title="복사 뒤 네이버 블로그 글쓰기 창에 붙여넣는 크롬 확장 설치 안내"
+      >
+        확장 설치
+      </button>
+      <dialog ref={ref} className={b.dialog} aria-labelledby="blog-ext-h">
+        <div className={b.dialogHead}>
+          <h3 id="blog-ext-h" className={b.dialogTitle}>
+            네이버 블로그 붙여넣기 확장
+          </h3>
+          <button
+            type="button"
+            className={`${b.mini} ${b.iconBtn}`}
+            aria-label="닫기"
+            onClick={() => ref.current?.close()}
+          >
+            <Icon name="close" size={16} />
+          </button>
+        </div>
+        <div className={b.dialogBody}>
+          <p>
+            설치하면 [블로그용 총평지] 복사가 끝난 뒤 네이버 블로그 글쓰기 창이
+            열리고 제목과 본문이 붙여넣어집니다. 발행은 내용을 확인한 뒤 직접
+            누릅니다.
+          </p>
+          <p>
+            <a
+              className={`${b.mini} ${b.blogBtn} ${c.downloadLink}`}
+              href={NAVER_BLOG_EXTENSION_ZIP_URL}
+              download
+            >
+              확장 내려받기
+            </a>
+          </p>
+          <ol className={c.installSteps}>
+            <li>
+              내려받은 파일을 풀면 <b>naver-blog</b> 폴더가 생깁니다.
+            </li>
+            <li>
+              주소창에 <code>chrome://extensions</code>(웨일은{" "}
+              <code>whale://extensions</code>)를 열고 «개발자 모드»를 켭니다.
+            </li>
+            <li>
+              «압축해제된 확장 프로그램을 로드합니다»를 눌러 <b>naver-blog</b>{" "}
+              폴더를 고릅니다.
+            </li>
+            <li>이 화면을 새로고침한 뒤 [블로그용 총평지]를 누릅니다.</li>
+          </ol>
+          <p className={b.dialogFoot}>
+            시크릿 창에서는 동작하지 않습니다. 같은 브라우저에서 네이버에
+            로그인되어 있어야 합니다.
+          </p>
+        </div>
+      </dialog>
+    </>
   );
 }

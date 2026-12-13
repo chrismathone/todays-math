@@ -372,7 +372,7 @@ describe("시험지 한 장", () => {
       within(bar)
         .getAllByRole("button")
         .map((b) => b.textContent || b.getAttribute("aria-label")),
-    ).toEqual(["블로그용 총평지", "재분석", "펼치기"]); // 학교가 없으면 주변 · 연도 칸이 없다
+    ).toEqual(["블로그용 총평지", "확장 설치", "재분석", "펼치기"]); // 학교가 없으면 주변 · 연도 칸이 없다
     expect(
       within(bar).queryByText("계산이 점수를 갈랐다"),
     ).not.toBeInTheDocument();
@@ -1121,6 +1121,29 @@ describe("AI 시험 총평(ea-commentary)", () => {
     expect(
       (put.body as { config: { themeId: string } }).config.themeId,
     ).not.toBe(DEFAULT_TEMPLATE.themeId);
+  });
+
+  it("[확장 설치] — 블로그 붙여넣기 확장 zip 내려받기와 설치 차례 · 시크릿 창 안내", async () => {
+    await openPaper(detail(), templateRoute);
+    const bar = screen.getByRole("region", { name: "AI 시험 총평" });
+    fireEvent.click(within(bar).getByRole("button", { name: "확장 설치" }));
+    const dialog = within(bar).getByRole("dialog", {
+      name: "네이버 블로그 붙여넣기 확장",
+      hidden: true,
+    });
+    const link = within(dialog).getByRole("link", {
+      name: "확장 내려받기",
+      hidden: true,
+    });
+    expect(link).toHaveAttribute(
+      "href",
+      "/downloads/todays-math-naver-blog.zip",
+    );
+    expect(link).toHaveAttribute("download");
+    expect(
+      within(dialog).getAllByRole("listitem", { hidden: true }),
+    ).toHaveLength(4);
+    expect(dialog).toHaveTextContent("시크릿 창에서는 동작하지 않습니다");
   });
 
   it("[블로그용 총평지] — 접혀 있으면 펼쳐 블록마다 찍어 올리고, 클립보드에 쓰고, 복사를 한 번 센다", async () => {
