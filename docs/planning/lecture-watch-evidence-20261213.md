@@ -91,3 +91,10 @@ ALLOW_SHARED_IMPORT=1 npx tsx scripts/qa/apply-lecture-watch-summary-intervals-m
 ```
 
 새 구간 칸을 읽는 배포판을 검증한 뒤에만 스위치를 켠다. 활성화 후에는 스위치로 새 쓰기를 정지하고 구간 칸과 데이터를 보존한다. 구간을 쓰기 시작한 뒤에는 구간을 읽고 보존하는 첫 운영 검증 커밋이 되돌림의 하한이다.
+
+## 운영 기록 (2026-12-13)
+
+- 운영 DB: `20261213210000_lecture_watch_evidence`(빈 표 넷) · `20261213220000_lecture_watch_summary_intervals`(요약 구간 칸 둘) — 리드가 드라이런 → 적용 → «이미 적용됨» 재확인.
+- 읽기 배포: main `22ed7cd5d`(배포 `dpl_8QV5Ti7UPK2LKyUz9qTthBkXRSPa`) — 스위치 꺼짐에서 새 주소 넷이 404 · 정리 cron 401 · 운영 오류 0 확인.
+- 활성화: Vercel production `LECTURE_WATCH_EVIDENCE=on` + 이 문서 커밋의 배포(원장님 «배포하고 확인 뒤 켜기»).
+- 되돌림 하한: 첫 증빙이 저장된 뒤에는 `22ed7cd5d` — 그 전 배포판(`fa4d4bab2`)은 새 요약을 읽지 못한다. 먼저 스위치를 끄고(값 삭제 + 새 배포) 표와 행은 보존한다.
