@@ -161,6 +161,7 @@ model Branch {
   mathlabNearbyGroups MathlabTenantNearbyGroup[]
   mathlabQuestions MathlabQuestion[]
   conceptBlankSheets ConceptBlankPrintedSheet[]
+  conceptBlankPrintBatches ConceptBlankPrintBatch[]
 
   id        String   @id @default(uuid()) @db.Uuid
   name      String   @db.VarChar(100)
@@ -189,6 +190,7 @@ model User {
   mathlabArticleCopyEvents MathlabArticleCopyEvent[]
   mathlabQuestionsCreated MathlabQuestion[] @relation("MathlabCreatedQuestions")
   conceptBlankSheets ConceptBlankPrintedSheet[] @relation("cbSheetOwner")
+  conceptBlankPrintBatches ConceptBlankPrintBatch[]
   conceptBlankSheetsCreated ConceptBlankPrintedSheet[] @relation("cbSheetCreator")
   conceptBlankCaptures ConceptBlankScanSubmission[] @relation("cbCaptureTeacher")
   conceptBlankNameCaptures ConceptBlankScanNameCapture[]
@@ -426,6 +428,7 @@ model EywaSyncLedger {
 model Student {
   mathlabExamPapers MathlabExamPaper[]
   conceptBlankSubmissions ConceptBlankScanSubmission[] @relation("cbSubmissionStudent")
+  conceptBlankPrintAssignments ConceptBlankPrintAssignment[]
   conceptBlankCaptures ConceptBlankScanSubmission[] @relation("cbCaptureStudent")
   conceptBlankContexts ConceptBlankScanSubmissionContext[] @relation("cbContextStudent")
   conceptBlankCorrections ConceptBlankScanCorrection[] @relation("cbCorrectionStudent")
@@ -3185,7 +3188,62 @@ model CommercialWorkbookRequest {
 
 // Concept blank photo grading — additive migration 20261125120000.
 // Server-only RLS/REVOKE, CHECKs, partial indexes and immutable-evidence triggers are in SQL.
+/// 학생별 인쇄 묶음. classId는 배정 당시의 반으로 보존한다.
+model ConceptBlankPrintBatch {
+  id              String @id @db.Uuid
+  userId          String @map("user_id") @db.Uuid
+  branchId        String? @map("branch_id") @db.Uuid
+  classId         String @map("class_id") @db.Uuid
+  className       String @map("class_name") @db.VarChar(100)
+  requestId       String @map("request_id") @db.Uuid
+  requestSha256   String @map("request_sha256")
+  studentCount    Int @map("student_count")
+  spareCount      Int @map("spare_count")
+  variants        Boolean
+  printName       Boolean @map("print_name")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user            User @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  branch          Branch? @relation(fields: [branchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sheets          ConceptBlankPrintedSheet[]
+  assignments     ConceptBlankPrintAssignment[]
+  submissions     ConceptBlankScanSubmission[]
+  @@unique([userId, requestId])
+  @@index([classId, createdAt], map: "cb_print_batch_class")
+  @@index([userId, createdAt], map: "cb_print_batch_owner")
+  @@map("concept_blank_print_batch")
+}
+
+/// 학생지 한 부. 여분은 학생과 수강을 비우고 연결된 학생은 제출에 남긴다.
+model ConceptBlankPrintAssignment {
+  id              String @id @db.Uuid
+  batchId         String @map("batch_id") @db.Uuid
+  printedSheetId  String @map("printed_sheet_id") @db.Uuid
+  ordinal         Int
+  kind            String
+  studentId       String? @map("student_id") @db.Uuid
+  studentName     String? @map("student_name") @db.VarChar(50)
+  rosterOrdinal   Int? @map("roster_ordinal")
+  enrollmentId    String? @map("enrollment_id") @db.Uuid
+  studentPages    Json @map("student_pages")
+  pagesSha256     String @map("pages_sha256")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  batch           ConceptBlankPrintBatch @relation(fields: [batchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sheet           ConceptBlankPrintedSheet @relation(fields: [printedSheetId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  student         Student? @relation(fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  submission      ConceptBlankScanSubmission?
+  nameCaptures    ConceptBlankScanNameCapture[]
+  @@unique([batchId, ordinal])
+  @@unique([batchId, studentId])
+  @@index([studentId], map: "cb_assignment_student")
+  @@index([printedSheetId], map: "cb_assignment_sheet")
+  @@map("concept_blank_print_assignment")
+}
+
 model ConceptBlankPrintedSheet {
+  printBatchId    String? @map("print_batch_id") @db.Uuid
+  printVersion    Int? @map("print_version")
+  printBatch      ConceptBlankPrintBatch? @relation(fields: [printBatchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  assignments     ConceptBlankPrintAssignment[]
   id String @id @db.Uuid
   userId String @map("user_id") @db.Uuid
   createdBy String @map("created_by") @db.Uuid
@@ -3207,6 +3265,7 @@ model ConceptBlankPrintedSheet {
   @@index([userId, createdAt], map: "cb_printed_owner")
   @@index([branchId, createdAt], map: "cb_printed_branch")
   @@index([sheetCode], map: "cb_printed_code")
+  @@unique([printBatchId, printVersion], map: "cb_sheet_batch_version")
   @@map("concept_blank_printed_sheet")
 }
 
@@ -3221,7 +3280,34 @@ model ConceptBlankPrintedSheetSpot {
   @@map("concept_blank_printed_sheet_spot")
 }
 
+model ConceptBlankScanStartRequest {
+  requestId    String @id @map("request_id") @db.Uuid
+  submissionId String? @map("submission_id") @db.Uuid
+  submission   ConceptBlankScanSubmission? @relation(fields: [submissionId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  @@index([submissionId], map: "cb_scan_start_submission")
+  @@map("concept_blank_scan_start_request")
+}
+
+model ConceptBlankScanPhotoAttempt {
+  id           String @id @db.Uuid
+  submissionId String? @unique @map("submission_id") @db.Uuid
+  state        String
+  changedAt    DateTime @default(dbgenerated("clock_timestamp()")) @map("changed_at") @db.Timestamptz(3)
+  bucket       String?
+  objectKey    String? @map("object_key")
+  submission   ConceptBlankScanSubmission? @relation(fields: [submissionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  @@unique([bucket, objectKey], map: "concept_blank_scan_photo_attempt_bucket_object_key_key")
+  @@index([state, changedAt], map: "cb_scan_attempt_age")
+  @@map("concept_blank_scan_photo_attempt")
+}
+
 model ConceptBlankScanSubmission {
+  startRequests   ConceptBlankScanStartRequest[]
+  photoAttempt    ConceptBlankScanPhotoAttempt?
+  assignmentId    String? @unique(map: "cb_submission_assignment") @map("assignment_id") @db.Uuid
+  printBatchId    String? @map("print_batch_id") @db.Uuid
+  assignment      ConceptBlankPrintAssignment? @relation(fields: [assignmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  printBatch      ConceptBlankPrintBatch? @relation(fields: [printBatchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   writtenName String? @map("written_name")
   writtenNameStatus String? @map("written_name_status")
   nameMatchResult String? @map("name_match_result")
@@ -3257,6 +3343,7 @@ model ConceptBlankScanSubmission {
   @@index([studentId, createdAt], map: "cb_scan_student")
   @@index([printedSheetId], map: "cb_scan_sheet")
   @@unique([printedSheetId, studentId], map: "cb_scan_sheet_student")
+  @@unique([printBatchId, studentId], map: "cb_submission_batch_student")
   @@map("concept_blank_scan_submission")
 }
 
@@ -3443,6 +3530,8 @@ model ConceptBlankScanUsageCall {
 }
 
 model ConceptBlankScanNameCapture {
+  assignmentId    String? @map("assignment_id") @db.Uuid
+  assignment      ConceptBlankPrintAssignment? @relation(fields: [assignmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   id String @id @db.Uuid
   printedSheetId String @map("printed_sheet_id") @db.Uuid
   teacherId String @map("teacher_id") @db.Uuid

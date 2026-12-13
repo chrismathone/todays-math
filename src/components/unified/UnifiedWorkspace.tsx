@@ -489,6 +489,7 @@ export default function UnifiedWorkspace({
   allowedMenus,
   fadingGate = "off",
   listeningPractice = false,
+  assignedPrint = false,
   examReportTestId,
 }: {
   initialData: BankData;
@@ -499,6 +500,7 @@ export default function UnifiedWorkspace({
   fadingGate?: FadingGate;
   /** 듣기평가 연습 탭 — 서버 스위치 `ENGLISH_LISTENING_PRACTICE`(기본 꺼짐) */
   listeningPractice?: boolean;
+  assignedPrint?: boolean;
   examReportTestId?: string;
 }) {
   const access = useWorkspaceAccess(currentUser, allowedMenus, storageScope);
@@ -513,6 +515,7 @@ export default function UnifiedWorkspace({
         allowedMenus={access.allowedMenus}
         fadingGate={fadingGate}
         listeningPractice={listeningPractice}
+        assignedPrint={assignedPrint}
         examReportTestId={examReportTestId}
       />
     </DevAiProvider>
@@ -526,6 +529,7 @@ function UnifiedWorkspaceContent({
   allowedMenus,
   fadingGate,
   listeningPractice,
+  assignedPrint,
   examReportTestId,
 }: {
   initialData: BankData;
@@ -535,6 +539,7 @@ function UnifiedWorkspaceContent({
   allowedMenus: WorkspaceMenu[];
   fadingGate: FadingGate;
   listeningPractice: boolean;
+  assignedPrint: boolean;
   examReportTestId?: string;
 }) {
   const router = useRouter();
@@ -2524,6 +2529,7 @@ function UnifiedWorkspaceContent({
                     className={s.viewContent}
                   >
                     <ConceptBlankView
+                      assignedPrint={assignedPrint}
                       active={view === "conceptBlank"}
                       textbookEnabled={can("textbook")}
                       storageScope={storageScope}

@@ -46,6 +46,7 @@ const submissionRow = z.strictObject({
   submissionId: z.uuid(),
   sourceStudentId: z.uuid(),
   sourceClassId: z.uuid().nullable(),
+  studentLinkMethod: z.literal("assigned-qr").optional(),
   classBasis: z.enum(["single", "local", "ambiguous", "none"]),
   submittedAt: timestamp,
   firstPublishedAt: timestamp,

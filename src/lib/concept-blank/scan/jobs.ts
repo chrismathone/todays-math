@@ -22,7 +22,12 @@ import {
 import type { ScanMarkupResult } from "@/contracts/conceptBlankScanMarkup.contract";
 import { saveScanMarkupSnapshot } from "./markupStore";
 import { placeScanPageNotes } from "./penPlace.server";
-import { readScanPageWithName, SCAN_READ_PROMPT_VERSION } from "./read";
+import { scanReadPhoto } from "./readPhoto.server";
+import {
+  readScanPageWithName,
+  SCAN_ASSIGNED_READ_VERSION,
+  SCAN_READ_PROMPT_VERSION,
+} from "./read";
 import { scanConfig, type ScanConfig, type ScanModel } from "./model";
 import { recordScanSubmissionContext } from "./submissionContext";
 import type { ScanPhotoStorage } from "./storage.server";
@@ -254,7 +259,7 @@ export async function runScanJob(
     return value;
   };
   try {
-    const { issue, row } = await context(deps.db);
+    const { issue, row, assignment } = await context(deps.db);
     const markupEnabled = row.job_actor?.markup === true;
     for (const page of issue.snapshot.pages) {
       signal.throwIfAborted();
@@ -262,6 +267,9 @@ export async function runScanJob(
       const evidence = await scanEvidence(deps.db, job.submissionId);
       completePhotos(evidence, [page], now());
       if (job.kind === "read") {
+        // 여분도 1쪽을 지나면 이미 학생이 정해졌다. 옛 지면은 기존 응답 계약을 지킨다.
+        const skipName =
+          !!assignment && (assignment.kind === "assigned" || page.number > 1);
         const photo = evidence.photos.find(
           (p) => p.page_number === page.number,
         )!;
@@ -283,7 +291,16 @@ export async function runScanJob(
         const { readings, writtenName } = await readScanPageWithName(
           {
             page,
-            imageDataUrl: `data:${photo.mime_type};base64,${bytes.toString("base64")}`,
+            skipName,
+            imageDataUrl: await scanReadPhoto(
+              bytes,
+              photo.mime_type,
+              issue.layout.pages.find(
+                (p) => p.part === "student" && p.number === page.number,
+              ),
+              photo.registration,
+              assignment?.kind,
+            ),
             signal,
             onMalformedOutput: deps.onError,
           },
@@ -312,7 +329,9 @@ export async function runScanJob(
                 reading.id,
                 reading.status,
                 reading.text,
-                SCAN_READ_PROMPT_VERSION,
+                skipName
+                  ? SCAN_ASSIGNED_READ_VERSION
+                  : SCAN_READ_PROMPT_VERSION,
                 config.model,
                 JSON.stringify(reading.tags ?? []),
               ],

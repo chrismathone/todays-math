@@ -11,4 +11,5 @@ export const GET = withErrorLog(
 export const POST = withErrorLog(
   "/api/concept-blank/scan/submissions",
   scanHandlers.start,
+  { metadataOnly: true },
 );

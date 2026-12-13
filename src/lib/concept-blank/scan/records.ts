@@ -27,6 +27,7 @@ import {
   type ScanClassificationBasis,
 } from "./publishedClassification";
 import type { ScanSql } from "./database";
+import { printClasses, printStudentRowsSql } from "./printAccess";
 import {
   SCAN_NO_MODEL_ROW_REASON,
   scanGradeUnit,
@@ -91,44 +92,96 @@ async function recordsScope(
   viewer: ScopeViewer,
   sheetId?: string,
 ) {
-  const candidates = await sql.query<{ user_id: string }>(
-    `SELECT DISTINCT p.user_id FROM concept_blank_printed_sheet p
+  const candidates = await sql.query<{ user_id: string; assigned: boolean }>(
+    `SELECT p.user_id,bool_or(p.layout ? 'printBatchId') AS assigned FROM concept_blank_printed_sheet p
       WHERE ${withinScope(VIEWER, "p.user_id", "p.branch_id")}
-        AND ($5::uuid IS NULL OR p.id=$5::uuid)`,
+        AND ($5::uuid IS NULL OR p.id=$5::uuid) GROUP BY p.user_id`,
     [...viewerValues(viewer), sheetId ?? null],
   );
   const issuers = await scanTeachers(
     sql,
     candidates.map((row) => row.user_id),
   );
-  return [...viewerValues(viewer), JSON.stringify(issuers)];
+  // 구판 지면만 있는 동안에는 새 표·열을 참조하지 않는다. 권한 만료도 구판 조회까지 막지 않는다.
+  const assigned = new Set(
+    candidates.filter((c) => c.assigned).map((c) => c.user_id),
+  );
+  const scopes = new Map<string, string[]>();
+  if (assigned.size) {
+    const allowed = async (teacher: ScopeViewer) => {
+      try {
+        return (await printClasses(sql, teacher, { write: false })).map(
+          (c) => c.id,
+        );
+      } catch (error) {
+        if (error instanceof ScanAccessError) return [];
+        throw error;
+      }
+    };
+    const visible = new Set(await allowed(viewer));
+    for (const issuer of issuers) {
+      if (!assigned.has(issuer.id)) continue;
+      const ids =
+        issuer.id === viewer.id
+          ? [...visible]
+          : (await allowed(issuer)).filter((id) => visible.has(id));
+      scopes.set(issuer.id, ids);
+    }
+  }
+  const scoped = issuers.map((i) => ({
+    ...i,
+    printClasses: scopes.get(i.id) ?? [],
+  }));
+  return {
+    values: [...viewerValues(viewer), JSON.stringify(scoped)],
+    assigned: assigned.size > 0,
+  };
+}
+
+type RecordScope = Awaited<ReturnType<typeof recordsScope>>;
+function scopedSheets({ assigned }: RecordScope) {
+  const batchJoin = assigned
+    ? "LEFT JOIN concept_blank_print_batch b ON b.id=p.print_batch_id"
+    : "";
+  const allowed = assigned
+    ? '(p.print_batch_id IS NULL OR b.class_id=ANY(i."printClasses"))'
+    : "NOT (p.layout ? 'printBatchId')";
+  return `issuers AS (
+    SELECT * FROM jsonb_to_recordset($5::jsonb)
+      AS i(id uuid, "branchId" uuid, "isAdmin" boolean, "isSuperAdmin" boolean, "printClasses" uuid[])
+  ), sheets AS (
+    SELECT p.id,p.user_id,p.snapshot,p.created_at,${SHEET_TITLE} AS title,
+      ${assigned ? "b.class_id" : "NULL::uuid"} AS print_class_id
+    FROM concept_blank_printed_sheet p JOIN issuers i ON i.id=p.user_id ${batchJoin}
+    WHERE ${withinScope(VIEWER, "p.user_id", "p.branch_id")}
+      AND ${withinScope(ISSUER, "p.user_id", "p.branch_id")}
+      AND ${allowed}
+  )`;
 }
 
 const SHEET_TITLE = `COALESCE(NULLIF(btrim(p.snapshot #>> '{selection,title}'), ''), '개념 백지')`;
 
-// This is the same issuer + viewer intersection used by detail.
-const SCOPED_SHEETS = `issuers AS (
-  SELECT * FROM jsonb_to_recordset($5::jsonb)
-    AS i(id uuid, "branchId" uuid, "isAdmin" boolean, "isSuperAdmin" boolean)
-), sheets AS (
-  SELECT p.id,p.user_id,p.snapshot,p.created_at,${SHEET_TITLE} AS title
-  FROM concept_blank_printed_sheet p JOIN issuers i ON i.id=p.user_id
-  WHERE ${withinScope(VIEWER, "p.user_id", "p.branch_id")}
-    AND ${withinScope(ISSUER, "p.user_id", "p.branch_id")}
-)`;
-
 function scopedRecords(
+  scope: RecordScope,
   studentPredicate = "TRUE",
   submissionPredicate = "TRUE",
 ) {
   // Prefer the requested class so the list can filter full rows after resolving access.
-  return `${SCOPED_SHEETS}, current_classes AS (
+  // 배정지는 그 반의 현재 수강생, 여분은 둘 다 열람할 수 있는 반의 현재 수강생이다.
+  const eligible = scope.assigned
+    ? `AND (p.print_class_id IS NULL OR (
+    (sub.name_match_method IS DISTINCT FROM 'assigned-qr' OR sc."classId"=p.print_class_id)
+    AND EXISTS (SELECT 1 FROM (${printStudentRowsSql('i."printClasses"', "$6::date")}) eligible
+      WHERE eligible.id=sc.id AND eligible."classId"=sc."classId")
+  ))`
+    : "";
+  return `${scopedSheets(scope)}, current_classes AS (
     ${scanStudentClassesSql(
       `${withinScope(VIEWER, "c.user_id", "c.branch_id")} AND ${studentPredicate}`,
       "$6::date",
     )}
   ), records AS (
-    SELECT sub.id,sub.student_id,sub.created_at,sub.graded_at,sub.state,
+    SELECT sub.id,sub.student_id,sub.created_at,sub.graded_at,sub.state,sub.name_match_method,
       p.id AS sheet_id,p.title,p.snapshot,
       sc.name AS student_name,sc."className" AS class_name,sc."classId" AS class_id
     FROM concept_blank_scan_submission sub
@@ -137,6 +190,7 @@ function scopedRecords(
     JOIN LATERAL (
       SELECT sc.name,sc."className",sc."classId" FROM current_classes sc
       WHERE sc.id=sub.student_id AND ${withinScope(ISSUER, 'sc."ownerId"', 'sc."branchId"')}
+      ${eligible}
       ORDER BY (sc."classId" IS NOT DISTINCT FROM $7::uuid) DESC,sc."className",sc."classId"
       LIMIT 1
     ) sc ON TRUE
@@ -146,6 +200,7 @@ function scopedRecords(
 
 /** The list and student picker share this scope. Detail still uses scanSubmissionAccess. */
 function listingRecords(
+  scope: RecordScope,
   viewer: ScopeViewer,
   studentPredicate = "TRUE",
   submissionPredicate = "TRUE",
@@ -158,14 +213,14 @@ function listingRecords(
     isAdmin: String(managesBranch),
     isSuperAdmin: "FALSE",
   };
-  return `${scopedRecords(studentPredicate, submissionPredicate)}, visible_records AS (
-    SELECT r.id,r.student_id,r.created_at,r.graded_at,r.state,
+  return `${scopedRecords(scope, studentPredicate, submissionPredicate)}, visible_records AS (
+    SELECT r.id,r.student_id,r.created_at,r.graded_at,r.state,r.name_match_method,
       r.sheet_id,r.title,r.snapshot,r.student_name,r.class_name,'full' AS access,
       NULL::text AS roster_status
     FROM records r
     WHERE $7::uuid IS NULL OR r.class_id=$7::uuid
     UNION ALL
-    SELECT sub.id,sub.student_id,sub.created_at,sub.graded_at,sub.state,
+    SELECT sub.id,sub.student_id,sub.created_at,sub.graded_at,sub.state,sub.name_match_method,
       p.id,${SHEET_TITLE},p.snapshot,s.name,
       CASE WHEN sc."className" IS NOT NULL THEN sc."className"
            WHEN s.source_status='withdrawn' THEN '퇴원'
@@ -282,6 +337,7 @@ type ListedRecord = Pick<ScanSubmissionRow, "state" | "graded_at"> & {
   context_class_basis:
     NonNullable<ScanRecordRow["student"]["classAtTime"]>["basis"] | null;
   context_class_name: string | null;
+  student_link_method: string | null;
   created_at: Date;
   published: boolean;
   total: number;
@@ -292,6 +348,7 @@ type ListedRecord = Pick<ScanSubmissionRow, "state" | "graded_at"> & {
 // One list row. The summary detail reads the same columns for its header.
 const RECORD_COLUMNS = `r.id,r.access,r.roster_status,r.sheet_id,r.title,r.student_id,r.student_name,r.class_name,r.created_at,r.graded_at,r.state,
       ${PUBLISHED} AS published, (r.snapshot->>'pageCount')::int AS total, photos.*, verdicts.*,
+      COALESCE(ctx.student_link_method,r.name_match_method) AS student_link_method,
       ctx.class_basis AS context_class_basis, ctx.class_name AS context_class_name`;
 const RECORD_FROM_PAGE = `FROM page r
     LEFT JOIN concept_blank_scan_submission_context ctx ON ctx.submission_id=r.id
@@ -315,6 +372,9 @@ const RECORD_FROM_PAGE = `FROM page r
 
 const recordRow = (row: ListedRecord): ScanRecordRow => ({
   submissionId: row.id,
+  ...(row.student_link_method === "assigned-qr"
+    ? { studentLinkMethod: "assigned-qr" as const }
+    : {}),
   access: row.access,
   printedSheetId: row.sheet_id,
   sheetTitle: row.title,
@@ -352,6 +412,7 @@ export async function listScanRecords(
   const scope = await recordsScope(sql, viewer, sheetId);
   const rows = await sql.query<ListedRecord>(
     `WITH ${listingRecords(
+      scope,
       viewer,
       "($8::uuid IS NULL OR s.id=$8::uuid)",
       `($8::uuid IS NULL OR sub.student_id=$8::uuid)
@@ -364,7 +425,7 @@ export async function listScanRecords(
     SELECT ${RECORD_COLUMNS} ${RECORD_FROM_PAGE}
     ORDER BY r.created_at DESC,r.id DESC`,
     [
-      ...scope,
+      ...scope.values,
       kstRelationshipDay(),
       query.classId ?? null,
       studentId ?? null,
@@ -437,6 +498,7 @@ export async function scanRecordSummary(
     }
   >(
     `WITH ${listingRecords(
+      scope,
       viewer,
       "s.id=(SELECT x.student_id FROM concept_blank_scan_submission x WHERE x.id=$8::uuid)",
       "sub.id=$8::uuid",
@@ -462,7 +524,7 @@ export async function scanRecordSummary(
       ) cr) AS readings
     ${RECORD_FROM_PAGE}`,
     [
-      ...scope,
+      ...scope.values,
       kstRelationshipDay(),
       classId?.toLowerCase() ?? null,
       id.data.toLowerCase(),
@@ -549,18 +611,18 @@ export async function scanRecordChoices(
   const scope = await recordsScope(sql, viewer);
   if (query.kind === "student") {
     const items = await sql.query<Choice>(
-      `WITH ${listingRecords(viewer)}
+      `WITH ${listingRecords(scope, viewer)}
       SELECT r.student_id AS id,r.student_name AS label,min(r.class_name) AS detail
       FROM visible_records r
       WHERE strpos(lower(r.student_name || ' ' || r.class_name),lower($8::text)) > 0
       GROUP BY r.student_id,r.student_name
       ORDER BY r.student_name,r.student_id LIMIT 200`,
-      [...scope, kstRelationshipDay(), classId, search],
+      [...scope.values, kstRelationshipDay(), classId, search],
     );
     return { items };
   }
   const items = await sql.query<Choice>(
-    `WITH ${SCOPED_SHEETS}
+    `WITH ${scopedSheets(scope)}
     SELECT p.id,p.title AS label,
       to_char(p.created_at AT TIME ZONE 'Asia/Seoul','YYYY-MM-DD')
         || ' · ' || (p.snapshot->>'pageCount') || '쪽' AS detail
@@ -572,7 +634,7 @@ export async function scanRecordChoices(
           AND ${withinScope(ISSUER, "c.user_id", "c.branch_id")}
       ))
     ORDER BY p.created_at DESC,p.id DESC LIMIT 200`,
-    [...scope, classId, search],
+    [...scope.values, classId, search],
   );
   return { items };
 }
@@ -620,14 +682,14 @@ export async function latestScanTargetResults(
     snapshot: unknown;
     grades: LatestGrade[];
   }>(
-    `WITH ${scopedRecords("s.id=$8::uuid")}
+    `WITH ${scopedRecords(scope, "s.id=$8::uuid")}
     SELECT r.id,r.sheet_id,r.student_id,r.created_at,r.graded_at,r.snapshot,
       (SELECT jsonb_agg(to_jsonb(g)) FROM (${LATEST_GRADES}) g) AS grades
     FROM records r WHERE r.student_id=$8::uuid AND ${inKstPeriod("r")} AND ${PUBLISHED}
       AND EXISTS (SELECT 1 FROM concept_blank_scan_grade g WHERE g.submission_id=r.id)
     ORDER BY r.created_at DESC,r.id DESC`,
     [
-      ...scope,
+      ...scope.values,
       kstRelationshipDay(),
       null,
       input.studentId,
@@ -667,4 +729,20 @@ export async function latestScanTargetResults(
       }),
     );
   });
+}
+
+/** 인쇄 묶음도 전체 채점 기록의 교사·반·공개 범위를 그대로 거친다. 사진과 답은 싣지 않는다. */
+export async function printBatchSubmissionRows(
+  actor: ScanIdentity,
+  batchId: string,
+  sql: ScanSql,
+) {
+  const viewer = await recordsViewer(actor, sql);
+  const scope = await recordsScope(sql, viewer);
+  const rows = await sql.query<ListedRecord>(
+    `WITH ${listingRecords(scope, viewer, "TRUE", "sub.print_batch_id=$8::uuid")}, page AS (SELECT * FROM visible_records)
+   SELECT ${RECORD_COLUMNS} ${RECORD_FROM_PAGE}`,
+    [...scope.values, kstRelationshipDay(), null, batchId],
+  );
+  return rows.map(recordRow);
 }

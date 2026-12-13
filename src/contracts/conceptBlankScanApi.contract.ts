@@ -19,6 +19,7 @@ import { STUDIO_AI_IMAGE_BUDGET } from "@/lib/studio-ai/limits";
 const id = z.string().min(1).max(240);
 export const scanRevisionSchema = z.number().int().nonnegative();
 export const scanStartInputSchema = z.strictObject({
+  assignmentId: z.uuidv4().optional(),
   printedSheetId: z.uuid(),
   studentId: z.uuid().optional(),
   requestId: z.uuid(),
@@ -107,6 +108,8 @@ const grade = z.strictObject({
 });
 /** Explicit public fields; stored answer/rubric/layout artifacts and object keys never cross this boundary. */
 export const scanSubmissionViewSchema = z.strictObject({
+  studentLinkMethod: z.literal("assigned-qr").optional(),
+  assignmentId: z.uuidv4().optional(),
   id: z.uuid(),
   printedSheetId: z.uuid(),
   student: z.strictObject({
@@ -178,6 +181,8 @@ export type ScanSubmissionView = z.infer<typeof scanSubmissionViewSchema>;
  * 그 전 판 화면의 응답 계약은 모르는 칸을 거절하므로(엄격) 묻는 화면에만 싣는다 — 배포 전에 열어 둔 탭이 «새로고침» 오류로 막히지 않게.
  * 옛 서버는 머리글을 무시하므로(되돌림) 새 화면은 이 칸이 없는 응답도 읽는다. 질의 값이 아닌 까닭: 요약의 질의는 모르는 값을 400 으로 거절한다.
  */
+/** 배포 전 열어 둔 탭은 새 응답 필드를 거절한다. */
+export const SCAN_ASSIGNMENT_HEADER = "x-scan-assignment";
 export const SCAN_REVIEW_BASIS_HEADER = "x-scan-review-basis";
 export type ScanStartInput = z.infer<typeof scanStartInputSchema>;
 export type ScanPhotoInput = z.infer<typeof scanPhotoInputSchema>;
@@ -207,6 +212,15 @@ export const scanCapturePageSchema = z.strictObject({
 export type ScanCapturePage = z.infer<typeof scanCapturePageSchema>;
 
 export const scanIssueViewSchema = z.strictObject({
+  assignment: z
+    .strictObject({
+      id: z.uuidv4(),
+      kind: z.enum(["assigned", "spare"]),
+      ordinal: z.number().int().positive(),
+      rosterOrdinal: z.number().int().positive().optional(),
+      className: z.string(),
+    })
+    .optional(),
   id: z.uuid(),
   title: z.string(),
   pageCount: z.number().int().positive(),

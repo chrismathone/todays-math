@@ -129,7 +129,7 @@ export const PAPER_SHEET: readonly PaperSheetLine[] = [
     name: "개념 백지 사진",
     sources: [
       {
-        what: "개념 백지 A~E 학생지 여러 쪽(사진 채점용으로 발행한 것)",
+        what: "개념 백지 A~E 여러 쪽 · 두 학생의 배정지 · 여분 · 채점표",
         where: "/concept-blank → 인쇄하기",
       },
       {
@@ -138,7 +138,7 @@ export const PAPER_SHEET: readonly PaperSheetLine[] = [
       },
     ],
     check:
-      "폰이 발행물 · 쪽을 맞게 읽고 옅은 필기도 제 번호 칸에 붙는다. 표식을 가리거나 잘라 찍으면 다시 찍으라고 한다.",
+      "폰이 배정 학생·쪽을 맞추고 여분은 이름을 읽는다. 옅은 필기는 제 칸에 붙고 표식이 잘리거나 가려지면 다시 찍는다.",
   },
   {
     no: 5,

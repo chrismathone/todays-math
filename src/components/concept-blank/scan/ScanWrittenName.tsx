@@ -13,9 +13,16 @@ export function ScanWrittenName({
 }) {
   const name = view.writtenName;
   if (view.role !== "teacher") return null;
+  if (view.studentLinkMethod === "assigned-qr")
+    return (
+      <p className={s.meta}>
+        배정 QR · {view.student.name} · {view.student.className}
+      </p>
+    );
   if (!name)
     return compact ? null : <p className={s.meta}>이름: 아직 읽지 않음</p>;
   const methods = {
+    "assigned-qr": "배정 QR",
     "name-exact": "이름으로 찾음",
     "teacher-picked": "교사가 고름",
     "teacher-selected": "촬영 전에 교사가 고름",

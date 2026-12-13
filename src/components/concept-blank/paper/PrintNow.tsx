@@ -64,6 +64,13 @@ export default function PrintNow({
             throw new Error("font unavailable");
         }
         await (document.fonts?.ready ?? fonts?.ready ?? Promise.resolve());
+        await Promise.all(
+          [
+            ...document.querySelectorAll<HTMLImageElement>(
+              "img[data-cb-issued-qr]",
+            ),
+          ].map((image) => image.decode()),
+        );
       })
       .then(() => {
         if (cancelled || !autoPrint) return;

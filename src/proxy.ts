@@ -111,7 +111,13 @@ function rejected(
     (pathname === "/api/concept-blank/scan/submissions" ||
       pathname === "/api/concept-blank/scan/records/choices" ||
       scanSummary);
-  if (privateScanRecords)
+  const privateScanRequest =
+    privateScanRecords ||
+    pathname === "/api/concept-blank/scan/assignments" ||
+    pathname === "/api/concept-blank/scan/submissions" ||
+    pathname.startsWith("/api/concept-blank/scan/name-captures") ||
+    pathname.startsWith("/api/concept-blank/scan/print-batches");
+  if (privateScanRequest)
     response.headers.set("Cache-Control", "private, no-store");
   return logRejectedResponse({
     route: privateInsight
@@ -119,7 +125,7 @@ function rejected(
       : scanSummary
         ? "/api/concept-blank/scan/submissions/[id]/summary"
         : pathname,
-    ...(privateInsight || privateScanRecords ? { metadataOnly: true } : {}),
+    ...(privateInsight || privateScanRequest ? { metadataOnly: true } : {}),
     request: req,
     response,
     userId: who.userId,

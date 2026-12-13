@@ -12,6 +12,7 @@ import {
   scanIssueViewSchema,
   scanSubmissionViewSchema,
   SCAN_REVIEW_BASIS_HEADER,
+  SCAN_ASSIGNMENT_HEADER,
   type ScanStartInput,
   type ScanPhotoInput,
   type ScanCorrectionInput,
@@ -43,6 +44,7 @@ async function request<T>(
     // 이 화면은 «?» 이유 저장의 새 칸을 읽는다 — 묻지 않는 옛 화면에는 서버가 그 전 꼴로 낸다.
     headers: {
       [SCAN_REVIEW_BASIS_HEADER]: "1",
+      [SCAN_ASSIGNMENT_HEADER]: "1",
       ...(body === undefined ? {} : { "Content-Type": "application/json" }),
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -84,6 +86,16 @@ export const scanSource = {
     submissionId: string,
     input: { studentId: string; revision: number },
   ) => request(`/submissions/${submissionId}/student`, revision, "POST", input),
+  cancelEmpty: (submissionId: string, assignmentId: string) =>
+    request(`/submissions/${submissionId}`, id, "DELETE", { assignmentId }),
+  assignment: (assignmentId: string, q = "", signal?: AbortSignal) =>
+    request(
+      "/assignments",
+      scanIssueViewSchema,
+      "POST",
+      { assignmentId, q },
+      signal,
+    ),
   issue: (issueId: string, query = "", signal?: AbortSignal) =>
     request(
       `/issued/${issueId}?q=${encodeURIComponent(query)}`,

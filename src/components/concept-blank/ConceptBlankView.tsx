@@ -23,6 +23,8 @@ import {
 } from "react";
 import Link from "next/link";
 
+import AssignedPrint from "./print/AssignedPrint";
+import { printRecordsHref } from "@/lib/concept-blank/printNavigation";
 import ConceptBlankPreview from "@/components/concept-blank/ConceptBlankPreview";
 import { PaperText } from "@/components/concept-blank/paper/PaperParts";
 import {
@@ -433,6 +435,8 @@ function useGradeBanks(
 }
 
 export type ConceptBlankViewProps = {
+  /** 배정 쓰기가 열릴 때만 H2를 쓴다. 발행 API가 현재 설정을 다시 확인한다. */
+  assignedPrint?: boolean;
   /** 문항 은행 — 시험 · 시안은 `FIXTURE_BANK` 를 준다. 주지 않으면(제품) 학년마다 늦게 불러온다(`useGradeBanks`). */
   bank?: ConceptBlankBank;
   /** 셸에서 지금 보이는 뷰인가 — 보일 때만 주소에 고르기를 싣는다(떠나면 지운다). */
@@ -447,6 +451,7 @@ export type ConceptBlankViewProps = {
 
 export default function ConceptBlankView({
   bank: fixedBank,
+  assignedPrint = false,
   active = true,
   storageScope,
   branchId,
@@ -1032,6 +1037,201 @@ export default function ConceptBlankView({
       ? `${PRINT_PATH}?s=${code}&view=${printView}&print=1`
       : null;
 
+  const unitTree = (
+    <section
+      className={`${s.card} ${s.treeCard}`}
+      aria-labelledby={`${uid}-tree`}
+    >
+      <div className={s.cardHead}>
+        <h2 id={`${uid}-tree`} className={s.cardTitle}>
+          단원 고르기
+        </h2>
+        <span className={s.num}>고른 소단원 {chosen.length}</span>
+        {chosen.length > 0 && (
+          <button
+            type="button"
+            className={s.quietButton}
+            onClick={() => changeSections([])}
+          >
+            모두 풀기
+          </button>
+        )}
+      </div>
+      <p className={s.desc}>
+        학년을 펼쳐 대단원이나 소단원을 고릅니다. 학년을 넘어 여러 개를 고를 수
+        있습니다.
+      </p>
+      {capHit && (
+        <p className={s.note} role="status">
+          소단원은 {SECTION_CAP}개까지 고를 수 있습니다.
+        </p>
+      )}
+      <ul className={s.grades}>
+        {BLANK_TREE.map((grade, gi) => {
+          if (!isReadyGrade(grade.grade))
+            return (
+              <li key={grade.grade} className={s.grade}>
+                <div className={s.gradePending}>
+                  <span className={s.gradeName}>{grade.grade}</span>
+                  <span className={s.pending}>준비 중</span>
+                </div>
+              </li>
+            );
+          const open = openGrade === grade.grade;
+          const picked = grade.chapters.reduce(
+            (n, c) => n + c.sections.filter((x) => chosenSet.has(x.key)).length,
+            0,
+          );
+          const panelId = `${uid}-g${gi}`;
+          return (
+            <li key={grade.grade} className={s.grade}>
+              <button
+                type="button"
+                className={s.gradeButton}
+                aria-expanded={open}
+                aria-controls={open ? panelId : undefined}
+                onClick={() => setOpenGrade(open ? null : grade.grade)}
+              >
+                <span className={s.gradeName}>{grade.grade}</span>
+                {picked > 0 && (
+                  <span className={s.picked}>{picked}개 고름</span>
+                )}
+                <span className={s.chevron}>
+                  <Icon name="chevron" size={16} />
+                </span>
+              </button>
+              {open && (
+                <ul id={panelId} className={s.chapters}>
+                  {grade.chapters.map((chapter, ci) => {
+                    const keys = chapter.sections
+                      .map((x) => x.key)
+                      .filter(selectable);
+                    const count = keys.filter((k) => chosenSet.has(k)).length;
+                    const all = keys.length > 0 && count === keys.length;
+                    return (
+                      <li
+                        key={chapter.key}
+                        className={s.chapter}
+                        data-empty={keys.length ? undefined : "true"}
+                      >
+                        <label className={`${s.check} ${s.chapterLabel}`}>
+                          <input
+                            type="checkbox"
+                            checked={all}
+                            disabled={!keys.length}
+                            ref={(el) => {
+                              if (el) el.indeterminate = count > 0 && !all;
+                            }}
+                            onChange={() => toggleChapter(chapter)}
+                          />
+                          <span>{chapter.title}</span>
+                        </label>
+                        <ul className={s.sections}>
+                          {chapter.sections.map((section, si) => {
+                            const stock = stockIndex.get(section.key);
+                            const loading = !hasGrade(grade.grade);
+                            const empty = !stock || stock.total === 0;
+                            const stockId = `${uid}-g${gi}c${ci}s${si}`;
+                            return (
+                              <li
+                                key={section.key}
+                                className={s.section}
+                                data-empty={
+                                  empty && !loading ? "true" : undefined
+                                }
+                              >
+                                <label className={s.check}>
+                                  <input
+                                    type="checkbox"
+                                    checked={chosenSet.has(section.key)}
+                                    disabled={empty}
+                                    aria-describedby={stockId}
+                                    onChange={() => toggleSection(section.key)}
+                                  />
+                                  <span>
+                                    <PaperText
+                                      text={sectionTitleTex(section.title)}
+                                    />
+                                  </span>
+                                </label>
+                                <span id={stockId} className={s.stock}>
+                                  {loading ? "불러오는 중" : stockLine(stock)}
+                                </span>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+        <li className={s.grade}>
+          <div className={s.gradePending}>
+            <span className={s.gradeName}>고등</span>
+            <span className={s.pending}>준비 중</span>
+          </div>
+        </li>
+      </ul>
+    </section>
+  );
+  const formControls = (
+    <ConceptBlankFormTable
+      columns={CONCEPT_BLANK_FORMS.map((form) => ({
+        form,
+        label: CONCEPT_BLANK_FORM_LABELS[form],
+        letter: LETTER[form],
+        help: HELP[form],
+        on: draft.forms[form].on && (!ready || availableOf(chosen, caps, form)),
+        mode: draft.forms[form].mode,
+        available: availableOf(chosen, caps, form),
+        reason: !chosen.length
+          ? "소단원을 먼저 고르세요."
+          : !ready || availableOf(chosen, caps, form)
+            ? null
+            : EMPTY_REASON[form],
+        fields: (["main", "extra"] as const)
+          .filter((row) => row === "main" || ROWS[form].extra)
+          .map((row) => ({
+            row,
+            label: (row === "main" ? ROWS[form].main : ROWS[form].extra!).label,
+            max: maxOf(caps, form, row),
+            value:
+              draft.forms[form].mode === "pick"
+                ? pickCounts(effectivePicks(form), row)
+                : valueOf(draft, caps, form, row),
+          })),
+      }))}
+      onToggle={toggleForm}
+      onCount={setCount}
+      onMode={(form, mode, opener) => {
+        setDraft((current) => ({
+          ...current,
+          forms: {
+            ...current.forms,
+            [form]: setPickMode(current.forms[form], mode),
+          },
+        }));
+        if (mode === "pick") openPicker(form, opener);
+      }}
+      onPick={openPicker}
+      pickStatus={
+        !documentReady || reading
+          ? documentError
+            ? "document-error"
+            : "document-loading"
+          : ready
+            ? "ready"
+            : selectedBankFailed
+              ? "error"
+              : "loading"
+      }
+      onRetry={live.retry}
+    />
+  );
   return (
     <div className={s.view}>
       {saveDialog}
@@ -1073,34 +1273,46 @@ export default function ConceptBlankView({
       )}
       <WorkspacePageHeader
         title="개념 백지"
-        description="학년 · 대단원 · 소단원을 고르고 형식마다 난이도별 문항 수를 정합니다. 같은 고르기는 언제나 같은 지면입니다."
+        description={
+          assignedPrint
+            ? "반과 학생을 고르면 학생별 QR이 인쇄됩니다."
+            : "학년 · 대단원 · 소단원을 고르고 형식마다 난이도별 문항 수를 정합니다. 같은 고르기는 언제나 같은 지면입니다."
+        }
       >
         <div className={s.printBar}>
-          <label className={s.printDate}>
-            <span>날짜</span>
-            <input
-              type="date"
-              value={draft.date}
-              onChange={(event) =>
-                setDraft((current) => ({
-                  ...current,
-                  date: event.target.value,
-                }))
-              }
-            />
-          </label>
-          <div className={s.printSegment} role="group" aria-label="인쇄할 지면">
-            {PAPER_VIEWS.map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={printView === value}
-                onClick={() => setPrintView(value)}
+          {!assignedPrint ? (
+            <>
+              <label className={s.printDate}>
+                <span>날짜</span>
+                <input
+                  type="date"
+                  value={draft.date}
+                  onChange={(event) =>
+                    setDraft((current) => ({
+                      ...current,
+                      date: event.target.value,
+                    }))
+                  }
+                />
+              </label>
+              <div
+                className={s.printSegment}
+                role="group"
+                aria-label="인쇄할 지면"
               >
-                {label}
-              </button>
-            ))}
-          </div>
+                {PAPER_VIEWS.map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={printView === value}
+                    onClick={() => setPrintView(value)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : null}
           {client && (
             <button
               type="button"
@@ -1123,13 +1335,13 @@ export default function ConceptBlankView({
           {/* 사진 채점 제출을 학생별 · 지면별로 모아 본다(원장님 2026-12-04 · W1). 새 탭 — 출제 중이던 고르기를 잃지 않게. */}
           <a
             className={s.secondaryButton}
-            href="/concept-blank/records"
+            href={assignedPrint ? printRecordsHref() : "/concept-blank/records"}
             target="_blank"
             rel="noopener noreferrer"
           >
             채점 기록
           </a>
-          {printHref ? (
+          {assignedPrint ? null : printHref ? (
             <a
               className={s.primaryButton}
               href={printHref}
@@ -1216,313 +1428,141 @@ export default function ConceptBlankView({
         </div>
       )}
 
-      <div className={s.grid}>
-        <ConceptBlankUnitPicker selected={chosen}>
+      {assignedPrint ? (
+        <AssignedPrint
+          active={active}
+          selection={canPick ? selection : null}
+          sections={chosen}
+          bank={bank}
+          manual={hasDirect}
+          code={sheetCode}
+          part={printView}
+          setPart={setPrintView}
+          title={draft.title}
+          date={draft.date}
+          autoTitle={autoTitle}
+          update={(values) =>
+            setDraft((current) => ({ ...current, ...values }))
+          }
+          units={unitTree}
+          forms={formControls}
+          itemCount={items}
+        />
+      ) : (
+        <>
+          <div className={s.grid}>
+            <ConceptBlankUnitPicker selected={chosen}>
+              {unitTree}
+            </ConceptBlankUnitPicker>
+
+            <div className={s.column}>
+              {formControls}
+              <section className={s.card} aria-labelledby={`${uid}-meta`}>
+                <h2 id={`${uid}-meta`} className={s.cardTitle}>
+                  제목
+                </h2>
+                <div className={s.metaGrid}>
+                  <label className={s.field}>
+                    <span>제목</span>
+                    <input
+                      type="text"
+                      maxLength={TITLE_MAX}
+                      value={draft.title}
+                      placeholder={autoTitle ?? "비우면 단원 이름이 들어갑니다"}
+                      onChange={(event) =>
+                        setDraft((current) => ({
+                          ...current,
+                          title: event.target.value,
+                        }))
+                      }
+                    />
+                  </label>
+                </div>
+              </section>
+            </div>
+          </div>
+
           <section
-            className={`${s.card} ${s.treeCard}`}
-            aria-labelledby={`${uid}-tree`}
+            className={`${s.card} ${s.outlineCard}`}
+            aria-label="만들 지면"
           >
             <div className={s.cardHead}>
-              <h2 id={`${uid}-tree`} className={s.cardTitle}>
-                단원 고르기
-              </h2>
-              <span className={s.num}>고른 소단원 {chosen.length}</span>
-              {chosen.length > 0 && (
-                <button
-                  type="button"
-                  className={s.quietButton}
-                  onClick={() => changeSections([])}
-                >
-                  모두 풀기
-                </button>
-              )}
+              <h2 className={s.cardTitle}>만들 지면</h2>
+              <span className={s.num}>문항 {items}</span>
             </div>
-            <p className={s.desc}>
-              학년을 펼쳐 대단원이나 소단원을 고릅니다. 학년을 넘어 여러 개를
-              고를 수 있습니다.
-            </p>
-            {capHit && (
-              <p className={s.note} role="status">
-                소단원은 {SECTION_CAP}개까지 고를 수 있습니다.
+            <div className={s.sheetOutline}>
+              {selection?.forms.map(({ form, counts, extras }) => (
+                <span key={form}>
+                  <b>{LETTER[form]}</b> {CONCEPT_BLANK_FORM_LABELS[form]}{" "}
+                  <span className={s.outlineDetail}>
+                    {ROWS[form].main.label} {sum(counts)}
+                    {ROWS[form].extra
+                      ? ` · ${ROWS[form].extra.label} ${sum(extras)}`
+                      : ""}{" "}
+                    · {draft.forms[form].mode === "pick" ? "직접" : "자동"}
+                  </span>
+                </span>
+              ))}
+              <span className={s.codeSlot}>
+                지면 코드{" "}
+                <span className={s.codeValue} data-none={hasDirect}>
+                  {hasDirect
+                    ? "없음 — 직접 고른 형식이 있습니다"
+                    : (sheetCode ?? "없음")}
+                </span>
+              </span>
+            </div>
+          </section>
+
+          <section
+            className={`${s.card} ${s.previewCard}`}
+            aria-labelledby={`${uid}-preview`}
+          >
+            <div className={s.cardHead}>
+              <h2 id={`${uid}-preview`} className={s.cardTitle}>
+                미리보기
+              </h2>
+              {sheets.length > 0 && (
+                <span className={s.num}>
+                  형식 {selection?.forms.length ?? 0} · 문항 {items}
+                </span>
+              )}
+              <div
+                className={s.segment}
+                role="group"
+                aria-label="미리보기 지면"
+              >
+                {PAPER_VIEWS.map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={printView === value}
+                    onClick={() => setPrintView(value)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {sheets.length > 0 ? (
+              <ConceptBlankPreview
+                key={`${printView}-${sheetCode}`}
+                code={sheetCode}
+                sheets={sheets}
+                view={printView}
+              />
+            ) : (
+              <p className={s.empty}>
+                {ready
+                  ? chosen.length > 0 && !CONCEPT_BLANK_FORMS.some(isOn)
+                    ? "형식을 하나 이상 켜세요."
+                    : "소단원과 형식을 고르면 지면이 나옵니다."
+                  : "문항을 불러오는 중입니다."}
               </p>
             )}
-            <ul className={s.grades}>
-              {BLANK_TREE.map((grade, gi) => {
-                if (!isReadyGrade(grade.grade))
-                  return (
-                    <li key={grade.grade} className={s.grade}>
-                      <div className={s.gradePending}>
-                        <span className={s.gradeName}>{grade.grade}</span>
-                        <span className={s.pending}>준비 중</span>
-                      </div>
-                    </li>
-                  );
-                const open = openGrade === grade.grade;
-                const picked = grade.chapters.reduce(
-                  (n, c) =>
-                    n + c.sections.filter((x) => chosenSet.has(x.key)).length,
-                  0,
-                );
-                const panelId = `${uid}-g${gi}`;
-                return (
-                  <li key={grade.grade} className={s.grade}>
-                    <button
-                      type="button"
-                      className={s.gradeButton}
-                      aria-expanded={open}
-                      aria-controls={open ? panelId : undefined}
-                      onClick={() => setOpenGrade(open ? null : grade.grade)}
-                    >
-                      <span className={s.gradeName}>{grade.grade}</span>
-                      {picked > 0 && (
-                        <span className={s.picked}>{picked}개 고름</span>
-                      )}
-                      <span className={s.chevron}>
-                        <Icon name="chevron" size={16} />
-                      </span>
-                    </button>
-                    {open && (
-                      <ul id={panelId} className={s.chapters}>
-                        {grade.chapters.map((chapter, ci) => {
-                          const keys = chapter.sections
-                            .map((x) => x.key)
-                            .filter(selectable);
-                          const count = keys.filter((k) =>
-                            chosenSet.has(k),
-                          ).length;
-                          const all = keys.length > 0 && count === keys.length;
-                          return (
-                            <li
-                              key={chapter.key}
-                              className={s.chapter}
-                              data-empty={keys.length ? undefined : "true"}
-                            >
-                              <label className={`${s.check} ${s.chapterLabel}`}>
-                                <input
-                                  type="checkbox"
-                                  checked={all}
-                                  disabled={!keys.length}
-                                  ref={(el) => {
-                                    if (el)
-                                      el.indeterminate = count > 0 && !all;
-                                  }}
-                                  onChange={() => toggleChapter(chapter)}
-                                />
-                                <span>{chapter.title}</span>
-                              </label>
-                              <ul className={s.sections}>
-                                {chapter.sections.map((section, si) => {
-                                  const stock = stockIndex.get(section.key);
-                                  const loading = !hasGrade(grade.grade);
-                                  const empty = !stock || stock.total === 0;
-                                  const stockId = `${uid}-g${gi}c${ci}s${si}`;
-                                  return (
-                                    <li
-                                      key={section.key}
-                                      className={s.section}
-                                      data-empty={
-                                        empty && !loading ? "true" : undefined
-                                      }
-                                    >
-                                      <label className={s.check}>
-                                        <input
-                                          type="checkbox"
-                                          checked={chosenSet.has(section.key)}
-                                          disabled={empty}
-                                          aria-describedby={stockId}
-                                          onChange={() =>
-                                            toggleSection(section.key)
-                                          }
-                                        />
-                                        <span>
-                                          <PaperText
-                                            text={sectionTitleTex(
-                                              section.title,
-                                            )}
-                                          />
-                                        </span>
-                                      </label>
-                                      <span id={stockId} className={s.stock}>
-                                        {loading
-                                          ? "불러오는 중"
-                                          : stockLine(stock)}
-                                      </span>
-                                    </li>
-                                  );
-                                })}
-                              </ul>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    )}
-                  </li>
-                );
-              })}
-              <li className={s.grade}>
-                <div className={s.gradePending}>
-                  <span className={s.gradeName}>고등</span>
-                  <span className={s.pending}>준비 중</span>
-                </div>
-              </li>
-            </ul>
           </section>
-        </ConceptBlankUnitPicker>
-
-        <div className={s.column}>
-          <ConceptBlankFormTable
-            columns={CONCEPT_BLANK_FORMS.map((form) => ({
-              form,
-              label: CONCEPT_BLANK_FORM_LABELS[form],
-              letter: LETTER[form],
-              help: HELP[form],
-              on:
-                draft.forms[form].on &&
-                (!ready || availableOf(chosen, caps, form)),
-              mode: draft.forms[form].mode,
-              available: availableOf(chosen, caps, form),
-              reason: !chosen.length
-                ? "소단원을 먼저 고르세요."
-                : !ready || availableOf(chosen, caps, form)
-                  ? null
-                  : EMPTY_REASON[form],
-              fields: (["main", "extra"] as const)
-                .filter((row) => row === "main" || ROWS[form].extra)
-                .map((row) => ({
-                  row,
-                  label: (row === "main" ? ROWS[form].main : ROWS[form].extra!)
-                    .label,
-                  max: maxOf(caps, form, row),
-                  value:
-                    draft.forms[form].mode === "pick"
-                      ? pickCounts(effectivePicks(form), row)
-                      : valueOf(draft, caps, form, row),
-                })),
-            }))}
-            onToggle={toggleForm}
-            onCount={setCount}
-            onMode={(form, mode, opener) => {
-              setDraft((current) => ({
-                ...current,
-                forms: {
-                  ...current.forms,
-                  [form]: setPickMode(current.forms[form], mode),
-                },
-              }));
-              if (mode === "pick") openPicker(form, opener);
-            }}
-            onPick={openPicker}
-            pickStatus={
-              !documentReady || reading
-                ? documentError
-                  ? "document-error"
-                  : "document-loading"
-                : ready
-                  ? "ready"
-                  : selectedBankFailed
-                    ? "error"
-                    : "loading"
-            }
-            onRetry={live.retry}
-          />
-
-          <section className={s.card} aria-labelledby={`${uid}-meta`}>
-            <h2 id={`${uid}-meta`} className={s.cardTitle}>
-              제목
-            </h2>
-            <div className={s.metaGrid}>
-              <label className={s.field}>
-                <span>제목</span>
-                <input
-                  type="text"
-                  maxLength={TITLE_MAX}
-                  value={draft.title}
-                  placeholder={autoTitle ?? "비우면 단원 이름이 들어갑니다"}
-                  onChange={(event) =>
-                    setDraft((current) => ({
-                      ...current,
-                      title: event.target.value,
-                    }))
-                  }
-                />
-              </label>
-            </div>
-          </section>
-        </div>
-      </div>
-
-      <section className={`${s.card} ${s.outlineCard}`} aria-label="만들 지면">
-        <div className={s.cardHead}>
-          <h2 className={s.cardTitle}>만들 지면</h2>
-          <span className={s.num}>문항 {items}</span>
-        </div>
-        <div className={s.sheetOutline}>
-          {selection?.forms.map(({ form, counts, extras }) => (
-            <span key={form}>
-              <b>{LETTER[form]}</b> {CONCEPT_BLANK_FORM_LABELS[form]}{" "}
-              <span className={s.outlineDetail}>
-                {ROWS[form].main.label} {sum(counts)}
-                {ROWS[form].extra
-                  ? ` · ${ROWS[form].extra.label} ${sum(extras)}`
-                  : ""}{" "}
-                · {draft.forms[form].mode === "pick" ? "직접" : "자동"}
-              </span>
-            </span>
-          ))}
-          <span className={s.codeSlot}>
-            지면 코드{" "}
-            <span className={s.codeValue} data-none={hasDirect}>
-              {hasDirect
-                ? "없음 — 직접 고른 형식이 있습니다"
-                : (sheetCode ?? "없음")}
-            </span>
-          </span>
-        </div>
-      </section>
-
-      <section
-        className={`${s.card} ${s.previewCard}`}
-        aria-labelledby={`${uid}-preview`}
-      >
-        <div className={s.cardHead}>
-          <h2 id={`${uid}-preview`} className={s.cardTitle}>
-            미리보기
-          </h2>
-          {sheets.length > 0 && (
-            <span className={s.num}>
-              형식 {selection?.forms.length ?? 0} · 문항 {items}
-            </span>
-          )}
-          <div className={s.segment} role="group" aria-label="미리보기 지면">
-            {PAPER_VIEWS.map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={printView === value}
-                onClick={() => setPrintView(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-        {sheets.length > 0 ? (
-          <ConceptBlankPreview
-            key={`${printView}-${sheetCode}`}
-            code={sheetCode}
-            sheets={sheets}
-            view={printView}
-          />
-        ) : (
-          <p className={s.empty}>
-            {ready
-              ? chosen.length > 0 && !CONCEPT_BLANK_FORMS.some(isOn)
-                ? "형식을 하나 이상 켜세요."
-                : "소단원과 형식을 고르면 지면이 나옵니다."
-              : "문항을 불러오는 중입니다."}
-          </p>
-        )}
-      </section>
+        </>
+      )}
     </div>
   );
 }

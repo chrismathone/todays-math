@@ -43,6 +43,8 @@ export const scanLayoutPageSchema = z
       // 채점표 쪽은 촬영 대상이 아니라 QR · 표식이 없다(원장님 2026-11-25). 옛 발행 행의 채점표에는 있다.
       .optional(),
     qr: scanBoxSchema.optional(),
+    /** 여분 첫 쪽에서 손글씨를 남기고 반을 가릴 때의 위치 */
+    classBox: scanBoxSchema.optional(),
     slots: z.array(z.strictObject({ slotId, box: scanBoxSchema })).max(8000),
     /**
      * 문항마다 인쇄한 자리 — 사진 위 ○·△·× 를 문항 번호 위에 쓴다(원장님 2026-12-04 «문항위에다가»).
@@ -66,6 +68,7 @@ export const scanLayoutPageSchema = z
     }
     if (
       (page.qr && !contained(page.qr)) ||
+      (page.classBox && !contained(page.classBox)) ||
       page.slots.some((s) => !contained(s.box)) ||
       page.questions?.some(
         (q) => !contained(q.box) || (q.number && !contained(q.number)),
@@ -106,6 +109,8 @@ export const scanLayoutPageSchema = z
   });
 export const scanIssuedLayoutSchema = z
   .strictObject({
+    // 학생별 발행은 부별 참조가 필수다. 이 표지가 없는 예전 지면은 p 주소를 그대로 쓴다.
+    printBatchId: z.uuid().optional(),
     version: z.literal(1),
     pages: z.array(scanLayoutPageSchema).min(1).max(4000),
   })
@@ -145,11 +150,19 @@ export const scanPaperArtifactSchema = z.strictObject({
     .min(1)
     .max(4000),
 });
-export const scanQrSchema = z.strictObject({
-  printedSheetId: z.uuid(),
-  page: z.number().int().positive().max(2000),
-  part: z.enum(["student", "key"]),
-});
+const qrPage = z.number().int().positive().max(2000);
+export const scanQrSchema = z.union([
+  z.strictObject({
+    printedSheetId: z.uuid(),
+    page: qrPage,
+    part: z.enum(["student", "key"]),
+  }),
+  z.strictObject({
+    assignmentId: z.uuidv4(),
+    page: qrPage,
+    part: z.literal("student"),
+  }),
+]);
 /**
  * 번호 자리를 재기 전(2026-12-04 20:09 전)에 발행한 지면의 문항 자리 — 곁 표 `concept_blank_printed_sheet_spot.pages`.
  * 발행 지면은 고칠 수 없어 저장된 HTML 을 다시 재어 한 번 적는다(원장님 2026-12-04 «지금 첨삭도 해줄 수 있음 해줘»).

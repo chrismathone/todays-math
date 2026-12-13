@@ -15,7 +15,7 @@ import type {
   ScanIssuedLayout,
   ScanQr,
 } from "@/contracts/conceptBlankScanIssued.contract";
-import { parseScanQr } from "./layout";
+import { matchesScanQr, parseScanQr, studentScanQr } from "./layout";
 import { findScanPageByMarkers, scanQrTemplates } from "./qrMatch";
 import type { ScanPixels, ScanQrGeometry } from "./registration";
 
@@ -179,6 +179,7 @@ export async function inspectScanPhoto(
   imageDataUrl: string,
   expected: {
     printedSheetId: string;
+    assignmentId?: string;
     pageCount: number;
     origin: string;
     /** 있으면 QR 을 못 풀어도 네 모서리 + 인쇄한 QR 무늬 맞대기로 쪽을 찾는다(qrMatch.ts). */
@@ -241,16 +242,18 @@ export async function inspectScanPhoto(
             expected.origin,
             expected.printedSheetId,
             expected.pageCount,
+            expected.assignmentId,
           ),
         )
       : null;
   if (!decoded && !matched)
     decoded = await readScanQr(image, QR_RETRY_BUDGET_MS, false);
   if (!decoded && !matched) {
-    await noteRefusedScanPhoto(bytes, match[1], "QR 을 읽지 못한 사진", {
-      width: image.width,
-      height: image.height,
-    });
+    if (!expected.assignmentId)
+      await noteRefusedScanPhoto(bytes, match[1], "QR 을 읽지 못한 사진", {
+        width: image.width,
+        height: image.height,
+      });
     throw new ScanPhotoError(
       "사진 속 QR을 읽지 못했습니다. QR과 네 모서리가 모두 보이게 다시 찍어 주세요.",
     );
@@ -274,16 +277,16 @@ export async function inspectScanPhoto(
       );
     }
   else
-    qr = {
-      printedSheetId: expected.printedSheetId,
-      page: matched!.page,
-      part: "student",
-    };
+    qr = studentScanQr(
+      expected.printedSheetId,
+      matched!.page,
+      expected.assignmentId,
+    );
   if (qr.part === "key")
     throw new ScanPhotoError(
       "채점표 사진은 제출할 수 없습니다. 학생 답안을 찍어 주세요.",
     );
-  if (qr.printedSheetId !== expected.printedSheetId)
+  if (!matchesScanQr(qr, expected.printedSheetId, expected.assignmentId))
     throw new ScanPhotoError(
       "다른 발행 지면의 사진입니다. 같은 지면을 찍어 주세요.",
     );
@@ -324,11 +327,12 @@ export async function inspectScanPhoto(
       inversionAttempts: "dontInvert",
     })
   ) {
-    await noteRefusedScanPhoto(bytes, match[1], "QR 이 여럿으로 읽힌 사진", {
-      width: image.width,
-      height: image.height,
-      page: qr.page,
-    });
+    if (!expected.assignmentId)
+      await noteRefusedScanPhoto(bytes, match[1], "QR 이 여럿으로 읽힌 사진", {
+        width: image.width,
+        height: image.height,
+        page: qr.page,
+      });
     throw new ScanPhotoError(
       "사진에 QR이 여러 개 있습니다. 한 쪽씩 찍어 주세요.",
     );

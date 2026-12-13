@@ -14,6 +14,8 @@ import {
   SheetCodeLine,
   SheetFoot,
   SheetHead,
+  type PaperIdentity,
+  printNumber,
 } from "./paper/PaperParts";
 import { StudentBody } from "./paper/StudentBody";
 import styles from "./paper/paper.module.css";
@@ -35,6 +37,9 @@ import styles from "./paper/paper.module.css";
  */
 export type ConceptBlankPaperProps = {
   sheets: ConceptBlankSheet[];
+  identity?: PaperIdentity;
+  /** 학생 정보를 받지 않는 채점표 단독 인쇄의 문제 묶음 번호. */
+  keyVersion?: number;
   /** 학생지만 · 채점표만 · 둘 다(학생지 뒤에 채점표). */
   view: "student" | "key" | "both";
   /** 지면 코드(`encodeSheetCode` — 고르기 · 은행 지문). 없으면 코드 줄을 안 그린다. */
@@ -49,6 +54,8 @@ export function conceptBlankPages({
   sheets,
   view,
   code,
+  identity,
+  keyVersion,
 }: ConceptBlankPaperProps) {
   const plans = sheets.filter(sheetHasContent).map(planSheet);
   /** 몫마다 지면의 첫 장 앞까지 센 장 수 — 학생지 · 채점표 따로. */
@@ -66,11 +73,18 @@ export function conceptBlankPages({
   return [
     ...(view !== "key"
       ? plans.flatMap((plan, i) =>
-          studentPages(plan, i, studentSpots[i] ?? null),
+          studentPages(plan, i, studentSpots[i] ?? null, identity),
         )
       : []),
     ...(view !== "student"
-      ? plans.flatMap((plan, i) => keyPages(plan, i, keySpots[i] ?? null))
+      ? plans.flatMap((plan, i) =>
+          keyPages(
+            plan,
+            i,
+            keySpots[i] ?? null,
+            keyVersion ?? identity?.version,
+          ),
+        )
       : []),
   ];
 }
@@ -113,6 +127,7 @@ function studentPages(
   plan: SheetPlan,
   sheetIndex: number,
   spot: CodeSpot | null,
+  identity?: PaperIdentity,
 ) {
   const { sheet } = plan;
   return plan.student.map((page, i) => (
@@ -131,6 +146,7 @@ function studentPages(
       >
         {i === 0 ? (
           <SheetHead
+            identity={identity}
             header={sheet.header}
             goal={
               sheet.form === "term" &&
@@ -145,7 +161,11 @@ function studentPages(
             }
           />
         ) : (
-          <ContinuationHead header={sheet.header} page={i + 1} />
+          <ContinuationHead
+            identity={identity}
+            header={sheet.header}
+            page={i + 1}
+          />
         )}
         <StudentBody first={i === 0} page={page} />
         <SheetFoot page={i + 1} tally={i === 0 ? plan.tally : undefined} />
@@ -155,7 +175,12 @@ function studentPages(
   ));
 }
 
-function keyPages(plan: SheetPlan, sheetIndex: number, spot: CodeSpot | null) {
+function keyPages(
+  plan: SheetPlan,
+  sheetIndex: number,
+  spot: CodeSpot | null,
+  version?: number,
+) {
   const { sheet } = plan;
   return plan.key.map((rows, i) => (
     <A4Page
@@ -171,12 +196,14 @@ function keyPages(plan: SheetPlan, sheetIndex: number, spot: CodeSpot | null) {
         data-cb-sheet={sheet.form}
       >
         {i === 0 ? (
-          <KeyHead sheet={sheet} />
+          <KeyHead sheet={sheet} version={version} />
         ) : (
           <ContinuationHead
             header={sheet.header}
             page={i + 1}
-            suffix="채점표"
+            suffix={
+              version ? `채점표 · 문제 ${printNumber(version)}` : "채점표"
+            }
           />
         )}
         <div className={styles.keyBody} data-cb-fit="">

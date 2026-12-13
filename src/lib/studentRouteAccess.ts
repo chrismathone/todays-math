@@ -99,6 +99,11 @@ const ACTIVE_RULES: readonly Rule[] = [
     why: "개념 백지 QR 촬영 — 발행 교사의 현재 학생만 서버에서 허용",
   },
   {
+    methods: ["POST"],
+    path: "/api/concept-blank/scan/assignments",
+    why: "개념 백지 부별 QR 조회 — 본인 배정과 미지정 여분만 서버에서 허용",
+  },
+  {
     methods: ["GET"],
     path: "/api/concept-blank/scan/issued/{id}",
     why: "본인에게 허용된 발행 지면",

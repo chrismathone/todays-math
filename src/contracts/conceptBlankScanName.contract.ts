@@ -24,6 +24,7 @@ export const scanNameResultSchema = z.enum([
   "mismatch",
 ]);
 export const scanNameMethodSchema = z.enum([
+  "assigned-qr",
   "name-exact",
   "teacher-picked",
   "teacher-selected",
@@ -40,6 +41,7 @@ export const scanAssignStudentSchema = z.strictObject({
   revision: z.number().int().nonnegative(),
 });
 export const scanNameCaptureInputSchema = z.strictObject({
+  assignmentId: z.uuidv4().optional(),
   printedSheetId: z.uuid(),
   requestId: z.uuid(),
   imageDataUrl: z.string().min(1).max(STUDIO_AI_IMAGE_BUDGET),
@@ -49,6 +51,7 @@ export const scanNameCaptureActionSchema = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("retry") }),
 ]);
 export const scanNameCaptureViewSchema = z.strictObject({
+  assignmentId: z.uuidv4().optional(),
   id: z.uuid(),
   printedSheetId: z.uuid(),
   submissionId: z.uuid().nullable(),

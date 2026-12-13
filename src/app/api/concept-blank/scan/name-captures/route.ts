@@ -5,4 +5,5 @@ export const maxDuration = 300;
 export const POST = withErrorLog(
   "/api/concept-blank/scan/name-captures",
   scanHandlers.nameStart,
+  { metadataOnly: true },
 );

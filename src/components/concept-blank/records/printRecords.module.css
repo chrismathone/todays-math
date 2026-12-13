@@ -1,0 +1,261 @@
+.page {
+  min-height: 100vh;
+  background: var(--learn-bg);
+  color: var(--learn-ink);
+  font:
+    14px/1.55 var(--font-pretendard),
+    sans-serif;
+  padding: 24px 28px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.page :is(button, input, a):focus-visible {
+  outline: 3px solid var(--learn-focus);
+  outline-offset: 3px;
+}
+.content {
+  max-width: 1150px;
+  margin: 0 auto;
+}
+.page a {
+  text-decoration: none;
+}
+.head,
+.filters,
+.person,
+.links,
+.head dl {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.head {
+  justify-content: space-between;
+  margin: 16px 0;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--learn-line);
+  background: var(--learn-wash);
+}
+.head small,
+.head p,
+.note,
+.table small,
+.content h2 small {
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+.head h2 {
+  font-size: 20px;
+  letter-spacing: -0.025em;
+  font-weight: 750;
+  margin: 2px 0;
+}
+.head p,
+.head dl {
+  margin: 0;
+}
+.head dl {
+  gap: 0;
+}
+.head dl div {
+  padding: 0 16px;
+  min-width: 86px;
+  text-align: center;
+}
+.head dl div + div {
+  border-left: 1px solid var(--learn-line);
+}
+.head dt {
+  font-size: 12px;
+  color: var(--learn-muted);
+}
+.head dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 750;
+}
+.filters > div {
+  flex-wrap: wrap;
+}
+.filters button {
+  padding-inline: 10px;
+}
+.tableWrap {
+  max-width: 100%;
+  overflow: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 860px;
+  margin-top: 12px;
+  font-size: 14px;
+  text-align: left;
+}
+.table :is(th, td) {
+  padding: 14px 10px;
+  border-bottom: 1px solid var(--learn-track);
+}
+.table thead th {
+  background: var(--learn-bg);
+  border-top: 1px solid var(--learn-track);
+  font-size: 12px;
+  color: var(--learn-muted);
+  padding-block: 10px;
+}
+.table tbody th {
+  background: var(--learn-wash);
+  width: 19%;
+  font-weight: 500;
+}
+.table th:last-child,
+.table td:last-child {
+  text-align: center;
+}
+.table td:last-child a {
+  font-size: 13px;
+  color: var(--learn-accent-hover);
+  border-color: var(--learn-line);
+}
+.table small {
+  display: block;
+  margin-top: 2px;
+}
+.person {
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+.person strong {
+  font-weight: 750;
+  font-size: 16px;
+}
+.order,
+.badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  border: 1px solid var(--learn-line);
+  background: var(--learn-surface);
+  color: var(--learn-accent-hover);
+  font-weight: 700;
+  font-size: 14px;
+  min-height: 32px;
+  border-radius: 8px;
+}
+.badge {
+  min-height: 24px;
+  border: 0;
+  background: var(--learn-soft);
+  font-size: 12px;
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+.badge[data-status="채점 완료"] {
+  background: var(--learn-done-bg);
+  color: var(--learn-done);
+}
+.badge[data-status="미제출"] {
+  background: var(--learn-neutral);
+  color: var(--learn-muted);
+}
+.order[data-spare],
+.badge[data-status="확인 필요"] {
+  background: var(--learn-warning-bg);
+  color: var(--learn-warning);
+  font-size: 12px;
+  border: 0;
+}
+.spare {
+  color: var(--learn-warning);
+}
+.note,
+.links {
+  margin: 12px 0 0;
+}
+.links {
+  justify-content: flex-end;
+}
+@media (max-width: 740px) {
+  .page {
+    padding: 16px 12px;
+  }
+  .head dl {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .head dl div {
+    padding: 0 6px;
+    min-width: 0;
+    flex: 1;
+  }
+  .head dd {
+    font-size: 18px;
+  }
+  .head dt {
+    font-size: 11px;
+  }
+  .filters button {
+    padding-inline: 7px;
+  }
+  .table {
+    min-width: 0;
+    display: block;
+  }
+  .table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .table tbody {
+    display: grid;
+    gap: 10px;
+  }
+  .table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    border: 1px solid var(--learn-track);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .table tbody th {
+    width: auto;
+    grid-column: 1/-1;
+  }
+  .table tbody :is(td, th) {
+    border: 0;
+    padding: 7px 12px;
+  }
+  .table td:nth-child(3) {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .table td:nth-child(4) {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: right;
+  }
+  .table td:nth-child(5) {
+    grid-column: 1;
+    grid-row: 4;
+  }
+  .table td:nth-child(6) {
+    grid-column: 2;
+    grid-row: 3;
+    text-align: right;
+  }
+  .table td:last-child {
+    grid-column: 2;
+    grid-row: 4;
+    text-align: right;
+  }
+  .links {
+    justify-content: flex-start;
+  }
+}

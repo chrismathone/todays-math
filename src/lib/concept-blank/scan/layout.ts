@@ -17,7 +17,9 @@ export function scanQrUrl(origin: string, value: ScanQr): string {
   )
     throw new RangeError("지면 주소가 맞지 않습니다.");
   url.search = new URLSearchParams({
-    p: qr.printedSheetId,
+    ...("assignmentId" in qr
+      ? { a: qr.assignmentId }
+      : { p: qr.printedSheetId }),
     page: String(qr.page),
     part: qr.part,
   }).toString();
@@ -33,15 +35,39 @@ export function parseScanQr(raw: string, origin: string): ScanQr {
     url.password ||
     url.hash ||
     url.pathname !== "/concept-blank/scan" ||
-    [...url.searchParams.keys()].sort().join(",") !== "p,page,part" ||
+    !["p,page,part", "a,page,part"].includes(
+      [...url.searchParams.keys()].sort().join(","),
+    ) ||
     !/^[1-9]\d*$/.test(url.searchParams.get("page") ?? "")
   )
     throw new RangeError("이 서비스에서 발행한 지면 QR이 아닙니다.");
   return scanQrSchema.parse({
-    printedSheetId: url.searchParams.get("p"),
+    ...(url.searchParams.has("a")
+      ? { assignmentId: url.searchParams.get("a") }
+      : { printedSheetId: url.searchParams.get("p") }),
     page: Number(url.searchParams.get("page")),
     part: url.searchParams.get("part"),
   });
+}
+
+/** 발행·폰 안내·서버 대조 모두 부별 QR과 예전 지면 QR을 구별한다. */
+export function studentScanQr(
+  printedSheetId: string,
+  page: number,
+  assignmentId?: string,
+): ScanQr {
+  return assignmentId
+    ? { assignmentId, page, part: "student" }
+    : { printedSheetId, page, part: "student" };
+}
+export function matchesScanQr(
+  qr: ScanQr,
+  printedSheetId: string,
+  assignmentId?: string,
+) {
+  return "assignmentId" in qr
+    ? qr.assignmentId === assignmentId
+    : !assignmentId && qr.printedSheetId === printedSheetId;
 }
 
 /** A trusted renderer must account for every snapshot slot exactly once and in stable display order. */

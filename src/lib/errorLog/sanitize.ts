@@ -6,6 +6,8 @@
  * (원장님 2026-09-22 «최대한 자세하게»). 요청 본문 자체는 처음부터 싣지 않는다(`withErrorLog.ts`).
  */
 
+import { stripUrlDetails } from "./stripUrlDetails";
+
 export const REDACTED = "[걸러냄]";
 
 /**
@@ -52,7 +54,7 @@ export function scrubText(text: string): string {
     if (out.includes(secret)) out = out.split(secret).join(REDACTED);
   for (const [pattern, replacement] of VALUE_PATTERNS)
     out = out.replace(pattern, replacement);
-  return out;
+  return stripUrlDetails(out);
 }
 
 /** 길이를 자르고, 잘랐다는 것과 원래 길이를 끝에 남긴다. */

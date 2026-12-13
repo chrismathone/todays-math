@@ -1,6 +1,7 @@
 import { cloneElement, type ReactElement, type ReactNode } from "react";
 import type { ConceptBlankSheet } from "@/contracts/conceptBlank.contract";
 import { SCAN_MARKER_IDS } from "@/contracts/conceptBlankScanIssued.contract";
+import type { PaperIdentity } from "./paper/PaperParts";
 import { conceptBlankPages } from "./ConceptBlankPaper";
 import s from "./issuedPaper.module.css";
 
@@ -13,11 +14,13 @@ export function issuedPaperPages(input: {
   part: "student" | "key";
   code?: string;
   qr: IssuedQr[];
+  identity?: PaperIdentity;
 }) {
   const pages = conceptBlankPages({
     sheets: input.sheets,
     view: input.part,
     code: input.code,
+    identity: input.identity,
   });
   const withQr = input.part === "student";
   if (input.qr.length !== (withQr ? pages.length : 0))

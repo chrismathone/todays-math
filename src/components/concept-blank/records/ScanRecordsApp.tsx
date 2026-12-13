@@ -17,8 +17,9 @@ import {
   SCAN_STATE_NAMES,
   scanIsPublished,
 } from "@/components/concept-blank/scan/view";
-import { SCAN_GRADE_MARKS } from "@/contracts/conceptBlankScan.contract";
+import { classLines, verdictLine, photoLine } from "./recordPresentation";
 import { kstDateOf } from "@/lib/kstDate";
+import { printRecordsHref } from "@/lib/concept-blank/printNavigation";
 import { scanDestination } from "@/lib/concept-blank/scan/navigation";
 import s from "@/components/concept-blank/scan/scan.module.css";
 import r from "./records.module.css";
@@ -38,47 +39,6 @@ const kstDay = (iso: string) => {
   const [, month, day] = kstToday(Date.parse(iso)).split("-");
   return `${Number(month)}.${Number(day)}`;
 };
-
-/** 공개된 최신 판정의 개수 한 줄 — 총점 없음(23 · 26 §13). */
-function verdictLine(row: ScanRecordRow) {
-  if (!row.published) return "";
-  const { correct, partial, incorrect, review } = row.verdicts;
-  return [
-    [SCAN_GRADE_MARKS.correct, correct],
-    [SCAN_GRADE_MARKS.partial, partial],
-    [SCAN_GRADE_MARKS.incorrect, incorrect],
-    ["확인 필요", review],
-  ]
-    .filter(([, n]) => Number(n) > 0)
-    .map(([mark, n]) => `${mark} ${n}`)
-    .join(" · ");
-}
-/**
- * 학생 아래 반 줄 — 공개한 답안은 «그때 반»(처음 공개할 때 적은 반), 지금 반이 다르면 둘째 줄에 «지금 반».
- * 원장님 2026-12-07 «채점 기록이 학생에게 남을 수 있게» · 문구는 Codex 협의 §3. 공개 전 답안은 지금 반 하나.
- */
-function classLines(row: ScanRecordRow): string[] {
-  const now = row.student.className;
-  const then = row.student.classAtTime;
-  if (!then) return [now];
-  const first =
-    then.name !== null
-      ? `그때 반 ${then.name}`
-      : then.basis === "legacy-unknown"
-        ? "그때 반 기록 없음"
-        : "그때 반 미확인";
-  if (then.name === now) return [first];
-  // 지금 반이 없으면 className 은 «퇴원» 같은 상태 낱말이다 — «지금 반 퇴원»으로 읽히지 않게
-  return [first, row.student.rosterStatus ? now : `지금 반 ${now}`];
-}
-function photoLine(row: ScanRecordRow) {
-  const { total, saved, viewable } = row.pages;
-  if (!saved) return "사진 없음";
-  if (!viewable) return "사진 보존 기간 지남";
-  return viewable < saved
-    ? `사진 ${viewable}/${total}쪽 · ${saved - viewable}쪽 지남`
-    : `사진 ${saved}/${total}쪽`;
-}
 
 /** 주소의 고르기 — 폰의 뒤로 가기가 목록으로 돌아오고, 같은 주소를 다시 열면 같은 자리다. */
 type UrlState = {
@@ -129,10 +89,12 @@ function writeUrl(state: UrlState) {
  * 목록은 사진을 하나도 받지 않는다 — 사진은 고른 답안의 결과 화면이 보이는 쪽만 받는다.
  */
 export default function ScanRecordsApp({
+  printHistory = false,
   source = scanRecordsSource,
   scan = scanSource,
   now = Date.now,
 }: {
+  printHistory?: boolean;
   source?: ScanRecordsSource;
   scan?: ScanSource;
   now?: () => number;
@@ -402,6 +364,11 @@ export default function ScanRecordsApp({
             <h1>채점 기록</h1>
           </div>
           {/* 출제 화면은 채점 기록을 새 탭으로 연다 — 뒤로 가기가 없어 길을 화면에 둔다(원장님 2026-12-04 «이전으로 갈 수가 없네»). */}
+          {printHistory ? (
+            <Link prefetch={false} className={s.link} href={printRecordsHref()}>
+              학생별 인쇄 기록
+            </Link>
+          ) : null}
           <Link className={s.link} href="/#conceptBlank">
             개념 백지 출제로
           </Link>
@@ -498,6 +465,9 @@ export default function ScanRecordsApp({
                           <td className={r.when}>{when}</td>
                           <td className={r.who}>
                             <strong>{item.student.name}</strong>
+                            {item.studentLinkMethod === "assigned-qr" ? (
+                              <span className={r.sub}>배정 QR</span>
+                            ) : null}
                             {classLines(item).map((line) => (
                               <span className={r.sub} key={line}>
                                 {line}
@@ -580,6 +550,9 @@ export default function ScanRecordsApp({
                     <p className={s.meta}>
                       {[
                         ...classLines(summary.record),
+                        ...(summary.record.studentLinkMethod === "assigned-qr"
+                          ? ["배정 QR"]
+                          : []),
                         `제출 ${kstDay(summary.record.submittedAt)}`,
                         SCAN_STATE_NAMES[summary.record.state],
                       ].join(" · ")}
@@ -639,7 +612,9 @@ export default function ScanRecordsApp({
                   <a
                     className={s.link}
                     href={scanDestination({
-                      p: detail.printedSheetId,
+                      ...(detail.assignmentId
+                        ? { a: detail.assignmentId }
+                        : { p: detail.printedSheetId }),
                       page: 1,
                       part: "student",
                       submission: detail.id,

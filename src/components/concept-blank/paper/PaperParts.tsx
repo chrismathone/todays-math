@@ -152,18 +152,50 @@ export function titleSizeClass(title: string): string | undefined {
 const titleClass = (title: string) =>
   [styles.title, titleSizeClass(title)].filter(Boolean).join(" ");
 
+/** 인쇄용 머리에는 배정 참조·학생 번호를 넘기지 않는다. 빈칸과 여분은 성명을 그리지 않는다. */
+export type PaperIdentity = {
+  ordinal: number;
+  spare: boolean;
+  spareCount?: number;
+  name?: string;
+  className: string;
+  version?: number;
+};
+export const printNumber = (n: number) => String(n).padStart(2, "0");
+function AssignmentLabel({ identity: i }: { identity: PaperIdentity }) {
+  const label = i.spare
+    ? i.spareCount === 1
+      ? "여분"
+      : `여분 ${printNumber(i.ordinal)}`
+    : `배정 ${printNumber(i.ordinal)}`;
+  return (
+    <span
+      data-cb-identity=""
+      data-spare={i.spare || undefined}
+      className={styles.assignment}
+    >
+      <span className={styles.order}>{label}</span>
+      {i.version ? <span>{`문제 ${printNumber(i.version)}`}</span> : null}
+    </span>
+  );
+}
+
 /** 첫 장 머리(05 §8.5) — 오늘의수학 · 영문 라벨 · 제목 · 목표 | 학습일 · 이름/반 · 단원. */
 export function SheetHead({
   header,
   label,
   goal,
+  identity,
 }: {
+  identity?: PaperIdentity;
   header: SheetHeader;
   label?: string;
   goal?: string;
 }) {
   const face = FORM_FACE[header.form];
   const date = formatSheetDate(header.date);
+  const name = identity?.spare ? undefined : identity?.name;
+  const group = identity?.className;
   return (
     <header className={styles.head} data-cb-head="first">
       <div className={styles.headMain}>
@@ -173,16 +205,64 @@ export function SheetHead({
         <div className={styles.goal}>{goal ?? face.goal}</div>
       </div>
       <div className={styles.headSide}>
-        <div className={styles.sideLabel}>학습일</div>
+        <div
+          className={styles.sideLabel}
+          data-assigned={!!identity || undefined}
+        >
+          {identity ? (
+            <>
+              <AssignmentLabel identity={identity} />
+              <span>학습일</span>
+            </>
+          ) : (
+            "학습일"
+          )}
+        </div>
         <div className={styles.sideDate}>
           {date ?? <span className={styles.dateBlank} />}
         </div>
         <div className={styles.nameLine}>
           <b>이름</b>
-          <span className={styles.nameBlank} />
+          <span
+            className={styles.nameBlank}
+            data-cb-name={identity ? "" : undefined}
+            style={
+              name && name.length > 4
+                ? { width: Math.min(108, 12 * name.length + 4) }
+                : undefined
+            }
+          >
+            {name ? (
+              <span
+                className={styles.printedName}
+                data-cb-identity=""
+                data-long={name.length > 4 || undefined}
+              >
+                {name}
+              </span>
+            ) : null}
+          </span>
           <span aria-hidden="true"> · </span>
           <b>반</b>
-          <span className={styles.classBlank} />
+          <span
+            className={styles.classBlank}
+            data-cb-class={group ? "" : undefined}
+            style={
+              group && group.length > 4
+                ? { width: Math.min(134, group.length * 10) }
+                : undefined
+            }
+          >
+            {group ? (
+              <span
+                className={styles.printedClass}
+                data-cb-identity=""
+                data-long={group.length >= 4 || undefined}
+              >
+                {group}
+              </span>
+            ) : null}
+          </span>
         </div>
         <div className={styles.unit}>{header.unitLabel}</div>
       </div>
@@ -195,7 +275,9 @@ export function ContinuationHead({
   header,
   page,
   suffix,
+  identity,
 }: {
+  identity?: PaperIdentity;
   header: SheetHeader;
   page: number;
   suffix?: string;
@@ -206,6 +288,19 @@ export function ContinuationHead({
         <b>오늘 수학</b> · {sheetTitle(header)}
         {suffix ? ` · ${suffix}` : ""}
       </span>
+      {identity ? (
+        <span className={styles.miniIdentity} data-cb-identity="">
+          <AssignmentLabel identity={identity} />
+          <span data-cb-class="">{identity.className}</span>
+          {identity.name && !identity.spare ? (
+            <b data-cb-name="">{identity.name}</b>
+          ) : (
+            <span>
+              이름 <i data-cb-name="" />
+            </span>
+          )}
+        </span>
+      ) : null}
       <span className={styles.pageNo}>p. {page}</span>
     </header>
   );

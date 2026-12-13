@@ -8,11 +8,21 @@
  * ⚠️ 페이지는 `<ConceptBlankPaper …/>` **요소**를 돌려줄 뿐 컴포넌트를 부르지 않는다 — 돌려받은 요소의 `props` 를 본다.
  */
 import { isValidElement, type ReactElement } from "react";
+import { webcrypto } from "node:crypto";
+import { buildPrintPlan, printPlanDigest } from "@/lib/concept-blank/printPlan";
+import { printKeysHref } from "@/lib/concept-blank/printNavigation";
 import { renderToStaticMarkup } from "react-dom/server";
 import { zlibSync } from "fflate";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ session: vi.fn(), artifact: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  session: vi.fn(),
+  artifact: vi.fn(),
+  batch: vi.fn(),
+}));
+vi.mock("@/lib/concept-blank/scan/printBatch", () => ({
+  readPrintBatch: mocks.batch,
+}));
 vi.mock("@/lib/session", () => ({ getSessionUser: mocks.session }));
 vi.mock("@/lib/concept-blank/scan/issuance", () => ({
   readIssuedScanArtifact: mocks.artifact,
@@ -131,9 +141,73 @@ function findPaper(node: unknown): ReactElement<ConceptBlankPaperProps> | null {
 beforeEach(() => {
   mocks.session.mockReset();
   mocks.artifact.mockReset();
+  mocks.batch.mockReset();
 });
 
 describe("/concept-blank/print", () => {
+  it("쓰기 스위치가 닫혀도 보관된 같은 한 부를 읽고 혼합 주소는 거절한다", async () => {
+    const batch = crypto.randomUUID();
+    mocks.session.mockResolvedValue(OWNER);
+    mocks.batch.mockResolvedValue({
+      pages: [{ html: "<section>강하린</section>" }],
+    });
+    vi.stubEnv("CONCEPT_BLANK_ASSIGNED_PRINT", undefined);
+    try {
+      const tree = await call({ batch, view: "student", copy: "2" });
+      expect(renderToStaticMarkup(tree)).toContain("강하린");
+      expect(mocks.batch).toHaveBeenCalledWith(
+        { kind: "teacher", id: OWNER.id },
+        batch,
+        "student",
+        { fakeLocal: true },
+        2,
+      );
+      for (const extra of [
+        { p: batch },
+        { copy: "0" },
+        { keys: "1" },
+        { s: "다른 선택" },
+      ])
+        await expect(call({ batch, ...extra })).rejects.toThrow("NOT_FOUND");
+      expect(mocks.batch).toHaveBeenCalledTimes(1);
+      expect(mocks.artifact).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+  it("채점표만 인쇄하면 지문을 대조하고 학생지·자동 발행을 만들지 않는다", async () => {
+    vi.stubGlobal("crypto", webcrypto);
+    vi.stubEnv("CONCEPT_BLANK_ASSIGNED_PRINT", "on");
+    try {
+      mocks.session.mockResolvedValue(OWNER);
+      const plan = buildPrintPlan(SELECTION, FIXTURE_BANK, {
+        studentCount: 1,
+        spareCount: 0,
+        variants: false,
+      });
+      const href = printKeysHref(
+        SELECTION,
+        1,
+        false,
+        await printPlanDigest(plan),
+      );
+      const params = Object.fromEntries(
+        new URL(href, "https://math.example.test").searchParams,
+      );
+      const html = renderToStaticMarkup(await call(params));
+      expect(html).toContain('data-concept-blank-paper="key"');
+      expect(html).not.toContain("data-cb-qr");
+      expect(mocks.batch).not.toHaveBeenCalled();
+      expect(
+        renderToStaticMarkup(await call({ ...params, check: "변경" })),
+      ).toContain("문항이 바뀌었습니다");
+      vi.stubEnv("CONCEPT_BLANK_ASSIGNED_PRINT", undefined);
+      await expect(call(params)).rejects.toThrow("NOT_FOUND");
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    }
+  });
   it("reprints the authorized frozen artifact by p, ignoring a different or invalid s selection", async () => {
     mocks.session.mockResolvedValue(OWNER);
     mocks.artifact.mockResolvedValue({

@@ -117,7 +117,7 @@ export function errorLogRow(entry: ErrorLogEntry): {
         ERROR_LOG_CONTEXT_MAX_BYTES,
       ) as Prisma.InputJsonValue,
       userId,
-      release: release ? release.slice(0, 64) : null,
+      release: release ? scrubText(release).slice(0, 64) : null,
       requestId: text(entry.requestId, 200),
       durationMs:
         typeof entry.durationMs === "number" &&
@@ -148,7 +148,8 @@ const codeOf = (error: unknown) =>
 
 function warn(error: unknown) {
   const code = codeOf(error);
-  const message = error instanceof Error ? error.message.slice(0, 160) : "";
+  const message =
+    error instanceof Error ? scrubText(error.message).slice(0, 160) : "";
   console.warn(
     `[오류 기록] 남기지 못했습니다: ${code ?? ""} ${message}`.trim(),
   );
