@@ -123,6 +123,7 @@ function compile(source: Sources) {
     ...source.m3LowerLessons,
     ...source.m3AccessLessons,
     ...source.m1AccessLessons,
+    ...source.m2AccessLessons,
   ];
   return {
     reasoningAuthors,

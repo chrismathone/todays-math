@@ -4063,6 +4063,146 @@ export const lessonTargets = {
     section: "상대도수",
     concepts: ["m1-08-06-c1", "m1-08-06-c7"],
   },
+  "m2-lesson-access-zero-before-cycle": {
+    grade: "중2",
+    section: "순환소수의 분수 표현",
+    concepts: ["m2-01-03-c2", "m2-01-03-c3", "m2-01-03-c4"],
+  },
+  "m2-lesson-access-comparison-without-values": {
+    grade: "중2",
+    section: "부등식",
+    concepts: ["m2-02-01-c8", "m2-02-01-c9"],
+  },
+  "m2-lesson-access-negative-direction": {
+    grade: "중2",
+    section: "일차부등식의 풀이",
+    concepts: ["m2-02-02-c3", "m2-02-02-c4", "m2-02-02-c7"],
+  },
+  "m2-lesson-access-natural-count": {
+    grade: "중2",
+    section: "일차부등식의 응용",
+    concepts: ["m2-02-03-c1", "m2-02-03-c5"],
+  },
+  "m2-lesson-access-middle-integer": {
+    grade: "중2",
+    section: "일차부등식의 활용(수, 평균, 정가)",
+    concepts: ["m2-02-04-c2"],
+  },
+  "m2-lesson-access-withdraw-limit": {
+    grade: "중2",
+    section: "일차부등식의 활용(개수, 예금액, 유리한 방법)",
+    concepts: ["m2-02-05-c2", "m2-02-05-c3"],
+  },
+  "m2-lesson-access-trapezoid-bound": {
+    grade: "중2",
+    section: "일차부등식의 활용(속력, 도형, 기타)",
+    concepts: ["m2-02-06-c4"],
+  },
+  "m2-lesson-access-turnaround-time": {
+    grade: "중2",
+    section: "일차부등식의 활용(속력, 도형, 기타)",
+    concepts: ["m2-02-06-c1", "m2-02-06-c2", "m2-02-06-c5"],
+  },
+  "m2-lesson-access-add-pure-salt": {
+    grade: "중2",
+    section: "일차부등식의 활용(농도)",
+    concepts: ["m2-02-07-c2", "m2-02-07-c4"],
+  },
+  "m2-lesson-access-boundary-pair": {
+    grade: "중2",
+    section: "미지수가 2개인 연립일차방정식",
+    concepts: ["m2-03-01-c2", "m2-03-01-c8", "m2-03-01-c9"],
+  },
+  "m2-lesson-access-eliminate-by-sign": {
+    grade: "중2",
+    section: "연립방정식의 풀이",
+    concepts: ["m2-03-02-c3", "m2-03-02-c6", "m2-03-02-c7"],
+  },
+  "m2-lesson-access-clear-fractions": {
+    grade: "중2",
+    section: "여러 가지 연립방정식의 풀이",
+    concepts: ["m2-03-03-c2", "m2-03-03-c4"],
+  },
+  "m2-lesson-access-unknown-pair-values": {
+    grade: "중2",
+    section: "연립방정식의 풀이의 응용",
+    concepts: ["m2-03-04-c1"],
+  },
+  "m2-lesson-access-zero-sentence": {
+    grade: "중2",
+    section: "해가 특수한 연립방정식",
+    concepts: ["m2-03-05-c2", "m2-03-05-c3", "m2-03-05-c5"],
+  },
+  "m2-lesson-access-digit-gap": {
+    grade: "중2",
+    section: "연립방정식의 활용(수, 평균, 나이)",
+    concepts: ["m2-03-06-c2", "m2-03-06-c3"],
+  },
+  "m2-lesson-access-rectangle-perimeter": {
+    grade: "중2",
+    section: "연립방정식의 활용(가격, 개수, 증감, 도형)",
+    concepts: ["m2-03-07-c3"],
+  },
+  "m2-lesson-access-flat-discount": {
+    grade: "중2",
+    section: "연립방정식의 활용(가격, 개수, 증감, 도형)",
+    concepts: ["m2-03-07-c1"],
+  },
+  "m2-lesson-access-travel-hours": {
+    grade: "중2",
+    section: "연립방정식의 활용(일, 속력)",
+    concepts: ["m2-03-08-c2", "m2-03-08-c3"],
+  },
+  "m2-lesson-access-metal-balance": {
+    grade: "중2",
+    section: "연립방정식의 활용(농도, 비율, 합금)",
+    concepts: ["m2-03-09-c3", "m2-03-09-c5"],
+  },
+  "m2-lesson-access-axes-swapped": {
+    grade: "중2",
+    section: "일차함수의 그래프와 절편",
+    concepts: ["m2-04-02-c2", "m2-04-02-c3", "m2-04-02-c5", "m2-04-02-c6"],
+  },
+  "m2-lesson-access-interval-change": {
+    grade: "중2",
+    section: "일차함수의 그래프와 기울기",
+    concepts: ["m2-04-03-c3", "m2-04-03-c4", "m2-04-03-c7"],
+  },
+  "m2-lesson-access-point-or-intercept": {
+    grade: "중2",
+    section: "일차함수의 식 구하기",
+    concepts: ["m2-04-05-c1", "m2-04-05-c2"],
+  },
+  "m2-lesson-access-temperature-step": {
+    grade: "중2",
+    section: "일차함수의 활용(온도, 길이)",
+    concepts: ["m2-04-06-c2", "m2-04-06-c3"],
+  },
+  "m2-lesson-access-fill-direction": {
+    grade: "중2",
+    section: "일차함수의 활용(속력, 도형, 기타)",
+    concepts: ["m2-04-07-c2"],
+  },
+  "m2-lesson-access-moving-base": {
+    grade: "중2",
+    section: "일차함수의 활용(속력, 도형, 기타)",
+    concepts: ["m2-04-07-c5"],
+  },
+  "m2-lesson-access-right-correspondence": {
+    grade: "중2",
+    section: "직각삼각형의 합동",
+    concepts: ["m2-05-02-c4", "m2-05-02-c5", "m2-05-02-c6"],
+  },
+  "m2-lesson-access-role-order": {
+    grade: "중2",
+    section: "여러 가지 경우의 수",
+    concepts: ["m2-09-02-c2", "m2-09-02-c4"],
+  },
+  "m2-lesson-access-two-colours-order": {
+    grade: "중2",
+    section: "확률의 계산",
+    concepts: ["m2-09-04-c2", "m2-09-04-c5"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
