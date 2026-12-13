@@ -23,6 +23,7 @@ const seen = vi.hoisted(() => ({
     documentId?: string;
     onExamAnalysis?: (files: File[]) => void;
     newDocumentFiles?: () => Promise<File[]>;
+    stepRequest?: { id: number; step: string };
   }[],
   exam: [] as {
     initialUpload?: readonly File[];
@@ -223,6 +224,8 @@ describe("두 메뉴가 다 켜진 계정(열기 전에는 최고관리자)", ()
     const studio = lastStudio();
     expect(studio.documentId).toBe(`exam-${paperId}`);
     expect(studio.newDocumentFiles).toBeDefined();
+    // 지난 단계 요청을 새 작업실에 넘기지 않는다 — 넘기면 원본을 다 연 뒤 «자료 가져오기»로 되돌아갔다(2026-12-13)
+    expect(studio.stepRequest).toBeUndefined();
     const files = await studio.newDocumentFiles!();
     expect(seen.loaded).toEqual([paperId]);
     expect(files.map((f) => f.name)).toEqual(["시험지.pdf"]);

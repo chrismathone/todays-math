@@ -1762,6 +1762,9 @@ function UnifiedWorkspaceContent({
     if (!examStudioBridge || !id) return;
     if (extraction.id !== id) {
       setStudioExportRequest(undefined);
+      // 지난 단계 요청(«자료 가져오기» 등)을 지운다 — 새로 선 작업실은 받은 요청 번호를 몰라, 원본을 다 연 뒤 그 요청으로
+      // 단계를 «가져오기»로 되돌렸다(원장님 2026-12-13 «문제 추출로 열기 — 열었다고 하는데 아무것도 없음»).
+      setStudioStepRequest(undefined);
       setExtraction((current) => ({ id, version: current.version + 1 }));
     }
     navigate("studio");
@@ -1783,8 +1786,11 @@ function UnifiedWorkspaceContent({
   function openEnglishExamPaperInStudio(paperId: string) {
     const id = examPaperExtractionId(paperId);
     if (!englishExamStudioBridge || !id) return;
-    if (englishExtraction.id !== id)
+    if (englishExtraction.id !== id) {
+      // 수학 다리와 같다 — 지난 단계 요청이 새 작업실의 단계를 되돌리지 않게
+      setEnglishStepRequest(undefined);
       setEnglishExtraction((current) => ({ id, version: current.version + 1 }));
+    }
     const url = new URL(window.location.href);
     url.searchParams.set("englishExtraction", id);
     window.history.replaceState(null, "", url);
