@@ -134,7 +134,7 @@ function columns(operation: ColumnOperation) {
       "결과의 경계를 거꾸로 적용해 후보를 좁히고 정해진 자리 조건을 만족하는 경우만 센다.",
     make(rng) {
       const domain = makeDomain();
-      for (let attempt = 0; attempt < 140; attempt++) {
+      for (let attempt = 0; attempt < 1024; attempt++) {
         const b = fixed(rng);
         const start = intBetween(rng, 0, domain.length - 8);
         const group = domain.slice(
