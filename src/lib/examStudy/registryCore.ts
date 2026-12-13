@@ -11,6 +11,9 @@ import {
 import { familyCoverage } from "./evidence";
 import { ADVANCED_STUDY_FAMILIES } from "./families/advanced";
 import { MIDDLE_STUDY_FAMILIES } from "./families/middle";
+import { M1_LOWER_MCQ } from "./families/multipleChoice/m1Lower";
+import { M1_GEOMETRY_MCQ } from "./families/multipleChoice/m1Geometry";
+import { M2_LOWER_MCQ } from "./families/multipleChoice/m2Lower";
 import { sha256, stableStringify } from "./identity";
 import { EXAM_STUDY_PROFILES } from "./profiles";
 import { STUDY_REQUIREMENTS } from "./requirements";
@@ -104,6 +107,9 @@ export function defaultStudyFamilies(
     const combined = [
       ...reasoning,
       ...MIDDLE_STUDY_FAMILIES,
+      ...M1_LOWER_MCQ,
+      ...M1_GEOMETRY_MCQ,
+      ...M2_LOWER_MCQ,
       ...ADVANCED_STUDY_FAMILIES,
       ...legacyStudyFamilies(),
     ];
