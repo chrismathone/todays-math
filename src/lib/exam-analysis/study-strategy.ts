@@ -167,7 +167,8 @@ export function buildStudyStrategy(
 
     const s = topicMap.get(rawTopic)!;
     s.questionCount++;
-    s.totalPoints += q.points || 0;
+    // 소수 배점(4.7 · 3.3 …)을 그냥 더하면 56.900000000000006 같은 찌꺼기가 화면에 찍힌다 — 더할 때마다 반올림
+    s.totalPoints = roundPoints(s.totalPoints + (q.points || 0));
     if (q.difficulty) s.difficulties.push(q.difficulty);
     if (q.question_type) s.types.push(q.question_type);
     // 서술형은 풀이 채점 대상만 센다 — 단답형을 섞으면 [기본 분석] 탭과 문항 수가 어긋난다(mathlab 주석)
@@ -211,7 +212,7 @@ export function buildStudyStrategy(
     const ch = chapterMap.get(chName)!;
     ch.topics.push(s);
     ch.questionCount += s.questionCount;
-    ch.totalPoints += s.totalPoints;
+    ch.totalPoints = roundPoints(ch.totalPoints + s.totalPoints);
     ch.essayCount += s.essayCount;
     ch.essayNumbers.push(...s.essayNumbers);
   }
@@ -290,8 +291,8 @@ export function buildGradingAnalysis(
     const s = byTopic.get(t)!;
     const n = plainNo(q);
     if (n) s.questionNumbers.push(n);
-    s.totalPoints += q.points || 0;
-    s.lostPoints += lost(q);
+    s.totalPoints = roundPoints(s.totalPoints + (q.points || 0));
+    s.lostPoints = roundPoints(s.lostPoints + lost(q));
     if (q.error_type) s.errorTypes.push(q.error_type);
     if (q.difficulty) s.difficulty.push(q.difficulty);
   }
@@ -310,7 +311,7 @@ export function buildGradingAnalysis(
     s.count++;
     const n = plainNo(q);
     if (n) s.questionNumbers.push(n);
-    s.totalLostPoints += lost(q);
+    s.totalLostPoints = roundPoints(s.totalLostPoints + lost(q));
   }
 
   return {

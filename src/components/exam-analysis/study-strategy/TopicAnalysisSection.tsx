@@ -4,6 +4,7 @@ import Icon from "@/components/unified/WorkspaceIcon";
 import st from "./StudyStrategy.module.css";
 import { useState, useMemo } from "react";
 import type { ChapterGroup } from "@/lib/exam-analysis/study-strategy";
+import { formatPoints } from "@/lib/exam-analysis/shared/points";
 import {
   DIFFICULTY_LABELS,
   DIFFICULTY_COLORS,
@@ -71,7 +72,7 @@ export function TopicAnalysisSection({
           </span>
           <span className="text-xs text-[var(--learn-muted)] ml-2">
             {chapterGroups.length}개 대단원, {totalTopics}개 소단원, 총{" "}
-            {totalPoints}점
+            {formatPoints(totalPoints)}점
           </span>
         </div>
         <span className={st.chev} data-open={isSectionExpanded || undefined}>
@@ -144,7 +145,7 @@ export function TopicAnalysisSection({
                       {group.questionCount}문항
                     </span>
                     <span className="text-xs text-[var(--learn-muted)] shrink-0 tabular-nums w-10 text-right">
-                      {group.totalPoints}점
+                      {formatPoints(group.totalPoints)}점
                     </span>
                     <span
                       className="inline-flex px-2 py-0.5 rounded-sm text-[10px] font-bold text-white shrink-0 min-w-[36px] justify-center"
@@ -202,7 +203,7 @@ export function TopicAnalysisSection({
                               {topic.questionCount}문항
                             </span>
                             <span className="text-[10px] text-[var(--learn-muted)] shrink-0 tabular-nums w-8 text-right">
-                              {topic.totalPoints}점
+                              {formatPoints(topic.totalPoints)}점
                             </span>
                             <span className="text-[10px] text-[var(--learn-muted)] shrink-0 w-8 text-right">
                               {topicPct}%

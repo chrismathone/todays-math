@@ -54,7 +54,7 @@ export function catalogDescription(units: ConceptUnit[]) {
   return [
     made === "—" ? null : `중등 ${made}편 제작`,
     planned ? `초등 ${planned}편 녹음 예정` : null,
-    "등록, 유튜브 업로드, 게시를 차시별로 셉니다.",
+    "유튜브 업로드와 오늘 수학 등록은 차시별로 따로 셉니다.",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -262,6 +262,8 @@ function UnitList({
                       "대기"
                     ) : recordingPlanned(u) ? (
                       "녹음 전"
+                    ) : !u.production ? (
+                      "확인 전"
                     ) : (
                       "기록 없음"
                     )}
@@ -360,7 +362,7 @@ export default function ConceptUnitTree({
       >
         <small>
           {st.produced === "—"
-            ? "제작 목록 없음 · 제작과 업로드는 —로 표시합니다."
+            ? "제작 목록을 받기 전에는 제작·업로드 여부를 확인할 수 없습니다."
             : `등록에는 초안·내림을 포함합니다.${st.mismatch ? ` 업로드에는 영상 불일치 ${st.mismatch}차시를 포함합니다.` : ""}`}
         </small>
       </ConceptTabs>

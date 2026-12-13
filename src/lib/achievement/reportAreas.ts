@@ -149,7 +149,7 @@ export function directorGaps(src: ReportSource): DirectorGap[] {
       area: "selfStudy",
       what: "예습 영상",
       why: "이 달 배운 차시에 월말까지 게시된 강의가 없습니다.",
-      how: "오늘의 개념에서 강의를 게시하면 «N편 중 M편»이 들어갑니다.",
+      how: "오늘 개념에서 강의를 게시하면 «N편 중 M편»이 들어갑니다.",
     });
 
   if (factors.selfStudy.homework === null)

@@ -39,7 +39,7 @@ const account: AccountAccess = {
 };
 
 describe("메뉴 자리 · 제품", () => {
-  it("«오늘의 개념» 바로 아래에 «개념 백지», 수학 제품에 딸린다", () => {
+  it("«오늘 개념» 바로 아래에 «개념 백지», 수학 제품에 딸린다", () => {
     const ids = WORKSPACE_MENUS.map((m) => m.id);
     expect(ids.indexOf("conceptBlank")).toBe(ids.indexOf("concept") + 1);
     expect(WORKSPACE_MENUS.find((m) => m.id === "conceptBlank")?.label).toBe(
@@ -86,7 +86,7 @@ describe("관문 — /concept-blank 는 «개념 백지» 메뉴를 따른다", 
     expect(accountRouteAllowed(limited, "GET", "/concept-blank")).toBe(false);
   });
 
-  it("«오늘의 개념»만 켠 계정도 개념 백지 인쇄는 막는다 — 두 메뉴는 따로다", () => {
+  it("«오늘 개념»만 켠 계정도 개념 백지 인쇄는 막는다 — 두 메뉴는 따로다", () => {
     const conceptOnly = {
       ...account,
       menus: ["concept"] as AccountAccess["menus"],
@@ -101,7 +101,7 @@ describe("관문 — /concept-blank 는 «개념 백지» 메뉴를 따른다", 
     expect(accountRouteAllowed(blankOnly, "GET", "/concept-blank/print")).toBe(
       true,
     );
-    // 개념 백지는 API 가 없다 — 오늘의 개념 API 가 딸려 열리지 않는다
+    // 개념 백지는 API 가 없다 — 오늘 개념 API 가 딸려 열리지 않는다
     expect(accountRouteAllowed(blankOnly, "GET", "/api/concept")).toBe(false);
   });
 
@@ -139,7 +139,7 @@ describe("계정 권한 화면", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("«개념 백지» 체크 칸이 «오늘의 개념» 다음에 서고, 켜서 저장할 수 있다", async () => {
+  it("«개념 백지» 체크 칸이 «오늘 개념» 다음에 서고, 켜서 저장할 수 있다", async () => {
     fetchMock.mockImplementation(async (_url, init) =>
       init?.method === "PATCH"
         ? json({
@@ -158,7 +158,7 @@ describe("계정 권한 화면", () => {
     const labels = screen
       .getAllByRole("checkbox")
       .map((box) => box.closest("label")?.textContent ?? "");
-    expect(labels.indexOf("개념 백지")).toBe(labels.indexOf("오늘의 개념") + 1);
+    expect(labels.indexOf("개념 백지")).toBe(labels.indexOf("오늘 개념") + 1);
     const box = screen.getByLabelText("개념 백지");
     expect(box).not.toBeChecked();
     fireEvent.click(box);

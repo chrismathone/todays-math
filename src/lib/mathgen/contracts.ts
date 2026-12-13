@@ -77,7 +77,8 @@ export interface SubQuestion {
 export interface MathgenProblemData {
   /** Manual Markdown supersedes native blocks, while source metadata remains. */
   contentEdited?: boolean;
-  number: number;
+  /** 인쇄된 문제 번호 — 모델이 못 읽으면 없다(2026-12-13 14번 «number 0» 거절) */
+  number?: number;
   blocks: ContentBlock[];
   choiceGroups: ChoiceGroup[];
   subQuestions: SubQuestion[];

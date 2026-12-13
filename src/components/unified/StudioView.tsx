@@ -202,6 +202,7 @@ import {
   studioPixelRect,
   studioProblem,
   studioRectBetween,
+  studioRereadAfterCrop,
 } from "./studioHelpers";
 import type { StudioCrop, StudioRect, StudioFigure } from "./studioHelpers";
 import styles from "./StudioView.module.css";
@@ -547,6 +548,13 @@ export default function StudioView({
   );
   /** 쪽 인식이 끝난 쪽(«원본:쪽») — 지금 보는 쪽이면 그 쪽 첫 문제를 고른다(수학 `onDetected` 와 같다). */
   const englishDetected = useRef<string[]>([]);
+  /**
+   * 수학 — 크롭을 고친 문제를 새 크롭으로 다시 읽는다(원장님 2026-12-13 «크롭을 조정하기도 전에 인식돼 버려 크롭 조정이
+   * 의미가 없다»). 쪽 인식은 크롭을 넣자마자 문자 인식을 건다 — 크롭이 꼬리말까지 내려왔으면 저작권 안내가 본문에
+   * 섞인다. 고친 뒤에도 옛 크롭의 글이 남았다. 도는 읽기는 옛 크롭이라 판이 바뀌어 결과를 버리므로(`cropSnapshotMatches`),
+   * 그 읽기가 끝나기를 기다렸다가 다시 건다. 원장님이 손으로 고친 글(`contentEdited`)은 덮지 않는다.
+   */
+  const mathRereadAfterCrop = useRef(new Set<string>());
   // ③ 에 들어설 때 켠다(되살린 작업은 쪽 인식 없이 ③ 으로 갈 수 있다). 시도한 묶음은 비우지 않는다 — ② 에서 실패한 읽기를
   // ③ 에 들어설 때마다 저절로 다시 부르지 않는다(수학도 실패한 인식은 «다시 시도»로만 · 유료 호출).
   const armEnglishReads = () => {
@@ -1461,6 +1469,26 @@ export default function StudioView({
       "auto",
     );
   });
+  const runMathRereads = useEffectEvent(() => {
+    if (english || !studioAi.available) return;
+    const ready: string[] = [];
+    for (const id of mathRereadAfterCrop.current) {
+      const crop = crops.find((item) => item.id === id);
+      if (!crop || crop.ocr?.contentEdited) {
+        mathRereadAfterCrop.current.delete(id);
+        continue;
+      }
+      // 옛 크롭의 읽기가 도는 중 — 끝나면(판이 달라 버려진다) 다시 건다
+      if (studioAi.isCropBusy(id, "ocr")) continue;
+      mathRereadAfterCrop.current.delete(id);
+      ready.push(id);
+    }
+    if (ready.length)
+      void studioAi.processCrops("ocr", ready, undefined, { first: true });
+  });
+  useEffect(() => {
+    runMathRereads();
+  }, [crops, studioAi.cropJobs]);
   useEffect(() => {
     if (english) runEnglishReads();
   }, [
@@ -3264,6 +3292,14 @@ export default function StudioView({
           : [];
       });
       const image = studioCropImage(rendered.canvas, problemRect);
+      if (
+        !english &&
+        crop.id === id &&
+        studioRereadAfterCrop(crop, problemRect, {
+          ocrBusy: studioAi.isCropBusy(crop.id, "ocr"),
+        })
+      )
+        mathRereadAfterCrop.current.add(crop.id);
       setCrops((previous) =>
         previous.map((item) =>
           item.id === crop.id

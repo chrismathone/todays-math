@@ -86,7 +86,7 @@ export function ConceptWeek({
               <tr>
                 <td colSpan={4} className={s.empty}>
                   {empty.length
-                    ? "진도가 기록된 반이 없습니다."
+                    ? "공통 진도가 있는 반이 없습니다."
                     : "운영 중인 반이 없습니다."}
                 </td>
               </tr>
@@ -158,13 +158,17 @@ export function ConceptWeek({
               aria-expanded={showEmpty}
               onClick={() => setShowEmpty(!showEmpty)}
             >
-              <Icon name="down" size={16} />
-              진도 기록 없음 <b>{empty.length}개 반</b>
+              <Icon name="down" size={16} />반 공통 진도 없음{" "}
+              <b>{empty.length}개 반</b>
             </button>
-            <small>운영 중인 반만 표시</small>
+            <small>
+              {showEmpty
+                ? "에이와 연동 반은 수강생 전원의 최근 차시가 같을 때만 공통 진도를 표시합니다."
+                : "운영 중인 반만 표시"}
+            </small>
           </div>
           {showEmpty && (
-            <table className={s.table} aria-label="진도 기록이 없는 반">
+            <table className={s.table} aria-label="공통 진도가 없는 반">
               <thead>
                 <tr>
                   <th scope="col">반</th>

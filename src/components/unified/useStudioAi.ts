@@ -866,10 +866,17 @@ export function useStudioAi({
       let invalid = 0;
       // 크롭 전에 넓힌다 — 단의 마지막 문제는 아래로, 두 단 지면은 홈 쪽으로(원장님 2026-12-04 «16번»).
       // 이미 있는 크롭(원장님이 고친 영역 포함)은 바꾸지 않고 장애물로만 쓴다.
+      const probe = studioInkProbe(page.canvas);
       const boxes = growPageBoxes(
         recognized.map((item) => item.bbox),
         {
-          ink: studioInkProbe(page.canvas),
+          ink: probe?.ink ?? null,
+          printInk: probe?.printInk ?? null,
+          // 보기 다섯이 다 읽힌 객관식은 아래로 넓히지 않는다 — 보기 아래 손글씨 풀이를 끌어오지 않게(원장님 2026-12-13)
+          settled: recognized.map(
+            (item) =>
+              item.ocr?.choiceGroups?.length === 5 && !item.ocr.choicesMissing,
+          ),
           fixed: existing.map(({ rect }) => ({
             left: rect.x * 1000,
             top: rect.y * 1000,

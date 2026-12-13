@@ -20,9 +20,10 @@
   font-weight: 400;
   text-align: left;
 }
-/* 양식 안 — 칸 폭을 다 쓴다 */
+/* 세로 양식에서는 목록 필터의 280px 기준 폭이 높이로 쓰이지 않게 한다. */
 .button.button[data-block] {
   display: flex;
+  flex-basis: auto;
   width: 100%;
 }
 .button.button:hover:not(:disabled) {

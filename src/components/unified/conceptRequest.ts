@@ -3,7 +3,7 @@ export type Load<T> =
   | { status: "error"; message: string }
   | { status: "ready"; data: T };
 
-const LOAD_ERROR = "오늘의 개념을 불러오지 못했습니다. 다시 시도해 주세요.";
+const LOAD_ERROR = "오늘 개념을 불러오지 못했습니다. 다시 시도해 주세요.";
 
 export const messageOf = (error: unknown) =>
   error instanceof Error && error.name === "Error" && error.message

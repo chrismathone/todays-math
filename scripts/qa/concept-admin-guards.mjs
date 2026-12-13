@@ -140,7 +140,7 @@ try {
       await p.close();
     }
   }
-  await check("오늘의 개념 교재 확대", () =>
+  await check("오늘 개념 교재 확대", () =>
     zoom(
       "/dev/concept-hifi?h3=1#concept",
       /최근 발행본/,
