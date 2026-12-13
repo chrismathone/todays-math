@@ -188,12 +188,15 @@ describe("중2 도형의 성질 · 출제 범위와 지면 검증", () => {
           { answer: "생략" },
           { solution: row.solution + " 추가" },
           { parameters: { seed: i } },
-          { rubric: null },
           { content: content.replace(/\d+/, (s) => String(Number(s) + 1)) },
           { difficultyBasis: ["임의"] },
           { figureSpec: { version: 2 } },
         ])
           expect(family.verify({ ...row, ...mutation }).valid).toBe(false);
+        expect(
+          family.verify({ ...row, rubric: null } as unknown as typeof row)
+            .valid,
+        ).toBe(false);
       }
       const c = f.cases[0];
       expect(() =>

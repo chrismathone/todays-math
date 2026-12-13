@@ -152,6 +152,9 @@ for (const f of m3ReachFamilies) {
         expect(f.solve(draft.content.replaceAll(" ", "\n"))).toBe(draft.answer);
         expect(verifyDraft(author, draft).errors, draft.content).toEqual([]);
         const rubric = structuredClone(draft.rubric!);
+        if (!("scoring" in rubric.criteria[0])) {
+          throw new Error("revision 2 rubric expected");
+        }
         rubric.criteria[0].scoring.partial[0].condition = "다른 경우";
         for (const edit of [
           { content: draft.content + " 조건 변경" },

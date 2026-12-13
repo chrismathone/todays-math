@@ -118,6 +118,9 @@ for (const f of families) {
         expect(draft.content).toBe(c.content);
         expect(verifyDraft(source, draft).errors, c.content).toEqual([]);
         const rubric = structuredClone(draft.rubric!);
+        if (!("scoring" in rubric.criteria[0])) {
+          throw new Error("revision 2 rubric expected");
+        }
         rubric.criteria[0].scoring.partial[0].condition = "바뀐 부분 점수";
         for (const edit of [
           { parameters: { ...draft.parameters, answer: draft.answer } },
