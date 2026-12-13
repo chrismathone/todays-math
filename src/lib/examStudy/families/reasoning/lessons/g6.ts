@@ -87,7 +87,8 @@ export const g6Lessons = [
     check([n, d, k, q], whole) {
       requireCondition(q === k && n < d);
       const total = range(1, k).reduce((s) => s + d, 0),
-        per = only(range(1, d).filter((v) => v * k === n * k));
+        remaining = only(range(1, total).filter((t) => t * d === total * n)),
+        per = only(range(1, d).filter((v) => v * k === remaining));
       return proof(
         `${whole && per * q !== total ? "틀림" : "맞음"}, ${frac(per, total)}판`,
         frac(1, q),
@@ -378,7 +379,7 @@ export const g6Lessons = [
       "십분의 일 단위에서는 나누어 줄 것이 없어도 작은 단위의 양은 남을 수 있음을 설명한다.",
     branches: ["처음부터 십분의 일이 없음", "십분의 일이 있으나 부족"],
     prompt:
-      "$@\\div@$을 계산하다가 몫의 소수 첫째 자리에 $0$을 썼다. 이때 나머지도 영이라며 계산을 끝내도 되는지, 그 영을 빼고 쓰면 무엇이 바뀌는지 정확한 몫과 함께 설명하시오.",
+      "$@\\div@$을 계산하다가 몫의 소수 첫째 자리에 $0$을 썼다. 나누어야 할 양이 더는 없다며 계산을 끝내도 되는지, 그 영을 빼고 쓰면 무엇이 바뀌는지 정확한 몫과 함께 설명하시오.",
     givens: (i, b) => [((i + 2) * 200 + (b ? 14 : 6)) / 100, 2],
     explain([x, d]) {
       const n = Math.round(x * 100),
@@ -389,7 +390,7 @@ export const g6Lessons = [
         `계속 계산한다. 몫 $${n / d / 100}$, 중간 영을 지우면 $${q + y / 10}$`,
         `자연수 부분을 나누면 $${Math.floor(x)}\\div${d}=${q}$이다.`,
         mark(
-          `남은 양은 $${r / 100}$이고 $0.1$은 온전히 $${Math.floor(r / 10)}$개뿐이라 한 사람에게 하나씩 나눌 수 없다. 몫의 $0$은 이 자리에서 줄 수 없다는 뜻이다.`,
+          `남은 양은 $${r / 100}$이고 $0.1$은 온전히 $${Math.floor(r / 10)}$개뿐이라 한 사람에게 하나씩 나눌 수 없다. 몫의 $0$은 이 자리에서 줄 수 없다는 뜻이다. 아직 내리지 않은 소수 둘째 자리의 양도 살펴야 한다.`,
           "첫째 자리에 영만 썼다.",
           "각자에게 십분의 일 하나씩 주기 위한 양을 비교해도 된다.",
           "몫의 영을 나머지가 없다는 뜻으로 읽었다.",
@@ -543,13 +544,19 @@ export const g6Lessons = [
     },
     check([a, d, b, f, e]) {
       requireCondition(d === f && e > d && a % b !== 0);
-      const numerator = a * f,
-        denominator = b * d;
-      requireCondition(numerator * b * e === denominator * a * e);
+      // Reassemble both lengths in a common grid before and after the change.
+      const count = (pieces: number, den: number) =>
+        only(range(1, d * e).filter((s) => s * den === pieces * d * e));
+      const num = count(a, d),
+        den = count(b, f),
+        next = count(a, e),
+        unit = count(b, e);
+      requireCondition(num * unit === next * den);
+      const x = only(range(1, d).filter((v) => v * den === b * num));
       return proof(
-        `같음, ${frac(a, b)}, $1$보다 ${numerator < denominator ? "작다" : "크다"}.`,
+        `같음, ${frac(x, b)}, $1$보다 ${num < den ? "작다" : "크다"}.`,
         frac(1, b),
-        [a, b, frac(a, b)],
+        [x, b, frac(x, b)],
       );
     },
   }),
@@ -562,7 +569,7 @@ export const g6Lessons = [
     branches: ["두 번째 조각이 더 작음", "두 번째 조각이 더 큼"],
     prompt:
       "길이 $@$인 끈을 남김없이 자른다. 한 조각의 길이가 $\\frac{1}{@}$일 때와 $\\frac{1}{@}$일 때 각각 몇 조각이 되는지, 왜 두 몫이 처음 길이를 나타내는 수보다 크며 어느 쪽이 더 많은지 설명하시오.",
-    givens: (i, b) => [i + 3, ...(b ? [5, 3] : [3, 5])],
+    givens: (i, b) => [i + 3, 3, b ? 2 : 5],
     explain([n, a, b]) {
       return response(
         `첫째 $${n * a}$조각, 둘째 $${n * b}$조각, ${a > b ? "첫째" : "둘째"}가 더 많다.`,
@@ -625,9 +632,11 @@ export const g6Lessons = [
       );
     },
     check([a, b, m, n]) {
-      const top = a * n,
-        unit = m * b;
-      requireCondition(m > 0 && n > 0 && top * m * b === unit * a * n);
+      // Measure both fractions in the same subunit, without reciprocals.
+      const grid = b * n;
+      const top = only(range(1, grid).filter((t) => t * b === a * grid)),
+        unit = only(range(1, grid * m).filter((t) => t * n === m * grid));
+      requireCondition(top * m * b === unit * a * n);
       return proof(
         `나누는 분수만 뒤집는다. 몫 ${frac(top, unit)}`,
         [frac(n, m), "=1$"],
@@ -841,8 +850,9 @@ export const g6Lessons = [
     explain([n]) {
       const u = Math.floor(n / 16),
         r = n % 16,
-        v = r === 1 ? 6 : 18,
-        last = r === 1 ? 2 : 7,
+        thousandths = Math.floor((1000 * r) / 16),
+        v = Math.floor(thousandths / 10),
+        last = thousandths % 10,
         k = v + Number(last >= 5),
         q = (u * 100 + k) / 100,
         p = ((u * 100 + k) * 16) / 100;
