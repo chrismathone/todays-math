@@ -5783,6 +5783,96 @@ export const lessonTargets = {
       "e4-2-6-1-c6",
     ],
   },
+  "g4-lesson-access-empty-bundle": {
+    grade: "초4",
+    section: "1-1-2 다섯 자리 수 알아보기",
+    concepts: ["e4-1-1-2-c1", "e4-1-1-2-c2"],
+  },
+  "g4-lesson-access-full-crate": {
+    grade: "초4",
+    section: "1-1-2 다섯 자리 수 알아보기",
+    concepts: ["e4-1-1-2-c1", "e4-1-1-2-c2"],
+  },
+  "g4-lesson-access-jump-boundary": {
+    grade: "초4",
+    section: "1-1-6 수 뛰어서 세기",
+    concepts: ["e4-1-1-6-c1", "e4-1-1-6-c2"],
+  },
+  "g4-lesson-access-last-before": {
+    grade: "초4",
+    section: "1-1-6 수 뛰어서 세기",
+    concepts: ["e4-1-1-6-c1", "e4-1-1-6-c2"],
+  },
+  "g4-lesson-access-three-tags": {
+    grade: "초4",
+    section: "1-1-7 수의 크기 비교",
+    concepts: ["e4-1-1-7-c1", "e4-1-1-7-c2"],
+  },
+  "g4-lesson-access-hinge-shift": {
+    grade: "초4",
+    section: "1-2-1 각의 크기 비교하기",
+    concepts: ["e4-1-2-1-c1", "e4-1-2-1-c2"],
+  },
+  "g4-lesson-access-torn-zero": {
+    grade: "초4",
+    section: "1-2-2 각의 크기 재기",
+    concepts: ["e4-1-2-2-c2", "e4-1-2-2-c3"],
+  },
+  "g4-lesson-access-angle-stop": {
+    grade: "초4",
+    section: "1-2-3 각의 크기에 따라 분류하기",
+    concepts: ["e4-1-2-3-c1", "e4-1-2-3-c2", "e4-1-2-3-c3"],
+  },
+  "g4-lesson-access-right-piece": {
+    grade: "초4",
+    section: "1-2-4 각의 크기를 어림하고 각도의 합과 차 계산하기",
+    concepts: ["e4-1-2-4-c1", "e4-1-2-4-c2"],
+  },
+  "g4-lesson-access-corner-gap": {
+    grade: "초4",
+    section: "1-2-5 삼각형의 세 각의 크기의 합",
+    concepts: ["e4-1-2-5-c1", "e4-1-2-5-c2"],
+  },
+  "g4-lesson-access-wrong-corner": {
+    grade: "초4",
+    section: "1-2-5 삼각형의 세 각의 크기의 합",
+    concepts: ["e4-1-2-5-c1", "e4-1-2-5-c2"],
+  },
+  "g4-lesson-access-quad-pair": {
+    grade: "초4",
+    section: "1-2-6 사각형의 네 각의 크기의 합 알아보기",
+    concepts: ["e4-1-2-6-c1", "e4-1-2-6-c2"],
+  },
+  "g4-lesson-access-equal-corners": {
+    grade: "초4",
+    section: "1-2-6 사각형의 네 각의 크기의 합 알아보기",
+    concepts: ["e4-1-2-6-c1"],
+  },
+  "g4-lesson-access-box-rows": {
+    grade: "초4",
+    section: "1-3-2 (세 자리 수)×(두 자리 수)의 계산",
+    concepts: ["e4-1-3-2-c1", "e4-1-3-2-c2"],
+  },
+  "g4-lesson-access-print-reuse": {
+    grade: "초4",
+    section: "1-3-2 (세 자리 수)×(두 자리 수)의 계산",
+    concepts: ["e4-1-3-2-c1"],
+  },
+  "g4-lesson-access-half-packed": {
+    grade: "초4",
+    section: "1-3-6 몇십몇으로 나누기 (2)",
+    concepts: ["e4-1-3-6-c1", "e4-1-3-6-c2"],
+  },
+  "g4-lesson-access-possible-divider": {
+    grade: "초4",
+    section: "1-3-6 몇십몇으로 나누기 (2)",
+    concepts: ["e4-1-3-6-c1", "e4-1-3-6-c2"],
+  },
+  "g4-lesson-access-estimate-pair": {
+    grade: "초4",
+    section: "1-3-7 나눗셈의 어림셈",
+    concepts: ["e4-1-3-7-c1", "e4-1-3-7-c2"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
