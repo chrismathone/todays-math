@@ -10,6 +10,10 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/db", () => ({ db: {} }));
 
 import { callClaude } from "@/lib/exam-analysis/claudeTransport";
+import {
+  holdForExamDemo,
+  runWithExamClaudeInterceptor,
+} from "@/lib/exam-analysis/claudeIntercept";
 import { analyzeExam } from "@/lib/exam-analysis/engine";
 import {
   appendExamDemo,
@@ -25,6 +29,8 @@ import {
   STUDIO_DEMO_FAST_PACE,
   STUDIO_DEMO_SOURCE_FINAL,
   studioDemoDelayMs,
+  STUDIO_DEMO_EXAM_PACE,
+  STUDIO_DEMO_EXAM_STEP_HOLD_MS,
 } from "@/lib/studio-demo/source";
 import type { ExamDemoEntry } from "@/contracts/studioDemo.contract";
 import type { AppSettingTable } from "@/lib/journeyThemeStore";
@@ -131,6 +137,25 @@ describe("재생 빠르기(한 곳의 상수)", () => {
   });
 });
 
+describe("단계 머무르기(원장님 «단계가 다 보이도록»)", () => {
+  it("시연 녹화본이 걸린 흐름에서만 머물고, 평소에는 바로 돌아간다", async () => {
+    const slept: number[] = [];
+    const sleep = async (ms: number) => {
+      slept.push(ms);
+    };
+    await holdForExamDemo(5_000, sleep);
+    expect(slept).toEqual([]);
+    await runWithExamClaudeInterceptor(
+      (_request, send) => send(),
+      () => holdForExamDemo(5_000, sleep),
+    );
+    expect(slept).toEqual([5_000]);
+    expect(STUDIO_DEMO_EXAM_STEP_HOLD_MS).toBeGreaterThan(4_000); // 화면이 4초마다 다시 읽는다
+    expect(studioDemoDelayMs(STUDIO_DEMO_EXAM_PACE, 3_000)).toBe(10_000);
+    expect(studioDemoDelayMs(STUDIO_DEMO_EXAM_PACE, 40_000)).toBe(10_000);
+  });
+});
+
 describe("녹화 — 녹화본이 없으면 실제로 부르고 남긴다", () => {
   it("시연 계정 + 시연 원본의 첫 분석은 실제 호출 · 응답과 걸린 시간을 녹화본에 덧붙인다", async () => {
     const { deps, stored } = demoDeps();
@@ -156,7 +181,7 @@ describe("재생 — 녹화본이 있으면 AI 를 부르지 않는다", () => {
     const { deps, waits } = demoDeps(stored);
     const replayed = await withExamDemo(ref(), analyze, deps);
     expect(fetcher).not.toHaveBeenCalled();
-    expect(waits).toEqual([4_000]); // 20초 × 0.2
+    expect(waits).toEqual([10_000]); // 기출분석은 실제 시간과 상관없이 10초(원장님 «10초씩»)
     expect(replayed).toEqual(real);
     expect(deps.append).not.toHaveBeenCalled();
   });

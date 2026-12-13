@@ -26,3 +26,16 @@ export function runWithExamClaudeInterceptor<T>(
 
 export const currentExamClaudeInterceptor = (): ExamClaudeInterceptor | null =>
   slot.getStore() ?? null;
+
+/**
+ * 시연 녹화본이 걸린 흐름에서만 잠깐 머문다 — 분석 단계 메시지가 화면에 다 보이게(원장님 2026-12-13
+ * «단계가 다 보이도록»). 평소(가로채기 없음)에는 바로 돌아간다.
+ */
+export async function holdForExamDemo(
+  ms: number,
+  sleep: (ms: number) => Promise<void> = (value) =>
+    new Promise((resolve) => setTimeout(resolve, value)),
+): Promise<void> {
+  if (!currentExamClaudeInterceptor() || ms <= 0) return;
+  await sleep(ms);
+}

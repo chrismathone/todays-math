@@ -833,18 +833,19 @@ describe("검토 반영(2026-12-07 리드)", () => {
     ).toBeNull();
     english.unmount();
 
-    // 수학은 그대로 — 같은 계정이면 수학 화면에는 선다
+    // 수학도 «시연 시험지 열기» 줄을 걷었다(원장님 2026-12-13 «시연 이거 지워» — 녹화 화면에 «시연»이 보였다)
     render(
       <DevAiProvider>
         <StudioView onAdd={vi.fn()} onExport={vi.fn()} />
       </DevAiProvider>,
     );
     expect(
-      await screen.findByRole("button", { name: "시연 시험지 열기" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /예제 지면 둘러보기/ }),
+      await screen.findByRole("button", { name: /예제 지면 둘러보기/ }),
     ).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "시연 시험지 열기" }),
+    ).toBeNull();
+    expect(screen.queryByText(/시연 계정/)).toBeNull();
   });
 
   it("F · 수학판과 같이 떠도 id 가 겹치지 않고, 영어판 «새로 시작» 창은 담은 문항 줄 없이 읽힌다", async () => {

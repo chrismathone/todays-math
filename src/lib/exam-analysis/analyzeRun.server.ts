@@ -1,4 +1,6 @@
 import "server-only";
+import { holdForExamDemo } from "./claudeIntercept";
+import { STUDIO_DEMO_EXAM_STEP_HOLD_MS } from "@/lib/studio-demo/source";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { describeError } from "@/lib/errorLog/withErrorLog";
@@ -219,10 +221,13 @@ export function reapplyTeacherEdits(
 }
 
 async function setStep(id: string, step: number) {
+  // 시연 녹화본이면 앞 단계를 잠깐 보여 주고 넘어간다 — 평소에는 바로(원장님 2026-12-13 «단계가 다 보이도록»)
+  await holdForExamDemo(STUDIO_DEMO_EXAM_STEP_HOLD_MS);
   await db.mathlabExamPaper.updateMany({
     where: { id, status: "ANALYZING" },
     data: { analysisStep: step },
   });
+  if (step === 4) await holdForExamDemo(STUDIO_DEMO_EXAM_STEP_HOLD_MS);
 }
 
 export async function runExamAnalysis(

@@ -25,6 +25,7 @@ import {
 import { isStudioDemoAccount } from "./accounts";
 import {
   findStudioDemoSource,
+  STUDIO_DEMO_EXAM_PACE,
   studioDemoDelayMs,
   STUDIO_DEMO_SOURCES,
   type StudioDemoSource,
@@ -299,7 +300,8 @@ export async function withExamDemo<T>(
     source = null;
   }
   if (!source) return run();
-  const pace = source.pace;
+  // 기출분석은 호출마다 10초(원장님 2026-12-13 «10초씩») — 문제 추출의 빠르기와 따로
+  const pace = STUDIO_DEMO_EXAM_PACE;
   const session = createExamDemoSession({
     entries,
     delay: (ms) => studioDemoDelayMs(pace, ms),
