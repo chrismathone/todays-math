@@ -201,7 +201,8 @@ def _frac_bars(spec: Mapping[str, Any]) -> str:
     split: {cells:[index…], shade?:"lower"|"upper"|"none"} — a dashed line across the middle of
       the listed cells halves each of them; shade (default lower) fills that half darker.
     labels: [{cell, label, side?:"above"|"below"}] — text/math outside one cell (above → first row,
-      below → last row).
+      below → last row). Labels never sit inside the cells: for letters, numbers or words printed
+      inside the cells (regions A–E of a strip to colour, a grid of numbers) use table with headers:null.
     """
     if "cell" in spec:
         return _frac_grid(spec)

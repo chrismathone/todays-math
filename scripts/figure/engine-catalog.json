@@ -263,6 +263,7 @@
       "text"
     ],
     "points:intersection": [
+      "dot",
       "kind",
       "segment1",
       "segment2",
@@ -273,10 +274,12 @@
       "angle",
       "angle_deg",
       "circle",
+      "dot",
       "kind",
       "type"
     ],
     "points:raw": [
+      "dot",
       "kind",
       "type",
       "x",
@@ -329,7 +332,7 @@
       "text_color"
     ]
   },
-  "v2_fields_note": "v2_fields lists EVERY field the v2 engine accepts for each object, read from the validator itself. A field not listed is rejected. A field listed IS supported even when the v2 prose above omits it. dimensions.curvature bends the dashed measurement bow. labels.dx/dy offset a label from its point and labels.position picks its side (\"auto\" by default, or a compass side such as \"NW\"). arcs use \"dash\", never \"dashed\"; segments accept either. points:raw is {x,y} or [x,y]; points:on_circle and points:intersection are constructed from other objects. Leave style unset unless the original clearly differs.",
+  "v2_fields_note": "v2_fields lists EVERY field the v2 engine accepts for each object, read from the validator itself. A field not listed is rejected. A field listed IS supported even when the v2 prose above omits it. dimensions.curvature bends the dashed measurement bow. labels.dx/dy offset a label from its point and labels.position picks its side (\"auto\" by default, or a compass side such as \"NW\"). arcs use \"dash\", never \"dashed\"; segments accept either. points:raw is {x,y} or [x,y]; points:on_circle and points:intersection are constructed from other objects. Any point record may add dot:true to draw a visible filled dot there (printed dots on arcs, segments or alone) without connecting it to anything. Leave style unset unless the original clearly differs.",
   "v2_example": {
     "version": 2,
     "points": {
@@ -858,7 +861,7 @@
         "ranges",
         "split"
       ],
-      "help": "Fraction grid: cols × rows equal cells, filled = count (from the first cell) or cell indices.\n\nfill: colour of filled cells. Optional (any one switches to the sized layout):\nboxWidth/boxHeight: outer size in drawing units (40–464; a square is boxWidth = boxHeight).\nsplit: {cells:[index…], shade?:\"lower\"|\"upper\"|\"none\"} — a dashed line across the middle of\n  the listed cells halves each of them; shade (default lower) fills that half darker.\nlabels: [{cell, label, side?:\"above\"|\"below\"}] — text/math outside one cell (above → first row,\n  below → last row)."
+      "help": "Fraction grid: cols × rows equal cells, filled = count (from the first cell) or cell indices.\n\nfill: colour of filled cells. Optional (any one switches to the sized layout):\nboxWidth/boxHeight: outer size in drawing units (40–464; a square is boxWidth = boxHeight).\nsplit: {cells:[index…], shade?:\"lower\"|\"upper\"|\"none\"} — a dashed line across the middle of\n  the listed cells halves each of them; shade (default lower) fills that half darker.\nlabels: [{cell, label, side?:\"above\"|\"below\"}] — text/math outside one cell (above → first row,\n  below → last row). Labels never sit inside the cells: for letters, numbers or words printed\n  inside the cells (regions A–E of a strip to colour, a grid of numbers) use table with headers:null."
     },
     "groupDots": {
       "required": [
@@ -1286,7 +1289,9 @@
         "circles",
         "dims",
         "fontSize",
+        "inset",
         "labels",
+        "ruler",
         "segments"
       ],
       "help": ""

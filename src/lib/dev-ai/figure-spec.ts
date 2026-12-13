@@ -198,3 +198,61 @@ export function chartGapWarnings(spec: DevAiFigureSpec): string[] {
     );
   return listed;
 }
+
+/**
+ * 본문이 말한 점의 개수 — «10개의 점» · «점 10개». 서로 다른 수가 둘 이상이면 세지 않는다(null).
+ * «꼭짓점» · «점선» · «점수» 같은 낱말은 점이 아니다.
+ */
+function statedPointCount(text: string): number | null {
+  const found = new Set<number>();
+  const patterns = [
+    /(\d+)\s*개의\s*점(?!선|수|대칭|검|프)/g,
+    /(?<![가-힣])점\s*(\d+)\s*개/g,
+  ];
+  for (const pattern of patterns)
+    for (const match of text.matchAll(pattern)) found.add(Number(match[1]));
+  if (found.size !== 1) return null;
+  const [count] = found;
+  return count >= 2 && count <= 60 ? count : null;
+}
+
+/** 사양이 실제로 찍는 점의 수 — v2 는 dot:true(또는 style.show_points 면 모든 점), graph-1 은 points 목록. */
+function drawnPointCount(spec: DevAiFigureSpec): number | null {
+  if (spec.version === 2) {
+    const points = spec.points;
+    if (!points || typeof points !== "object" || Array.isArray(points))
+      return 0;
+    const records = Object.values(points as Record<string, unknown>);
+    const style = spec.style as { show_points?: unknown } | undefined;
+    if (style?.show_points === true) return records.length;
+    return records.filter(
+      (item) =>
+        !!item &&
+        typeof item === "object" &&
+        !Array.isArray(item) &&
+        (item as { dot?: unknown }).dot === true,
+    ).length;
+  }
+  if (spec.version === "graph-1")
+    return Array.isArray(spec.points) ? spec.points.length : 0;
+  return null;
+}
+
+/**
+ * 원장님 2026-12-13 — «반원 위에 10개의 점이 있다»인데 다시 그린 그림에 점이 빠졌다. 본문이 점의 개수를
+ * 말하면 사양이 찍는 점의 수와 견준다. 맞으면(또는 셀 수 없으면) null. 어긋나면 모델에 되돌릴 사유(`reason`)와
+ * 마지막 시도까지 어긋났을 때 화면에 싣는 한 줄(`warning`).
+ */
+export function pointCountMismatch(
+  spec: DevAiFigureSpec,
+  text: string,
+): { reason: string; warning: string } | null {
+  const stated = statedPointCount(text);
+  if (stated === null) return null;
+  const drawn = drawnPointCount(spec);
+  if (drawn === null || drawn === stated) return null;
+  return {
+    reason: `점 개수 불일치: 문제 본문은 ${stated}개의 점을 말하는데 사양이 찍는 점은 ${drawn}개입니다. 원본에서 호 · 선분 위의 점을 양 끝까지 따로 세어, 인쇄된 점마다 v2 점 레코드에 "dot":true 를 주고(graph-1 은 points) 제자리에 찍으십시오.`,
+    warning: `문제 본문의 점은 ${stated}개인데 다시 그린 그림의 점은 ${drawn}개입니다. 원본과 견주어 확인해 주세요.`,
+  };
+}
