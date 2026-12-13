@@ -2010,6 +2010,91 @@ export const lessonTargets = {
     section: "2-1-3 (몇십)×(몇십), (몇십몇)×(몇십), (몇)×(몇십몇)",
     concepts: ["e3-2-1-3-c1"],
   },
+  "g3-lesson-c-path": {
+    grade: "초3",
+    section: "1-2-1 선분, 반직선, 직선",
+    concepts: ["e3-1-2-1-c1", "e3-1-2-1-c2", "e3-1-2-1-c3"],
+  },
+  "g3-lesson-c-endpoints": {
+    grade: "초3",
+    section: "1-2-1 선분, 반직선, 직선",
+    concepts: ["e3-1-2-1-c5", "e3-1-2-1-c6"],
+  },
+  "g3-lesson-c-angle": {
+    grade: "초3",
+    section: "1-2-2 각, 직각 알아보기",
+    concepts: ["e3-1-2-2-c1", "e3-1-2-2-c2", "e3-1-2-2-c3"],
+  },
+  "g3-lesson-c-opposite": {
+    grade: "초3",
+    section: "1-2-4 직사각형 알아보기",
+    concepts: ["e3-1-2-4-c2"],
+  },
+  "g3-lesson-c-square": {
+    grade: "초3",
+    section: "1-2-5 정사각형 알아보기",
+    concepts: ["e3-1-2-5-c3"],
+  },
+  "g3-lesson-c-radius": {
+    grade: "초3",
+    section: "2-3-1 원의 중심, 지름, 반지름",
+    concepts: ["e3-2-3-1-c1", "e3-2-3-1-c2", "e3-2-3-1-c4"],
+  },
+  "g3-lesson-c-millimeter": {
+    grade: "초3",
+    section: "1-5-1 1cm보다 작은 단위",
+    concepts: ["e3-1-5-1-c1"],
+  },
+  "g3-lesson-c-distance": {
+    grade: "초3",
+    section: "1-5-2 1m보다 큰 단위",
+    concepts: ["e3-1-5-2-c3"],
+  },
+  "g3-lesson-c-about": {
+    grade: "초3",
+    section: "1-5-3 길이와 거리를 어림하고 재어 보기",
+    concepts: ["e3-1-5-3-c1"],
+  },
+  "g3-lesson-c-two-carries": {
+    grade: "초3",
+    section: "1-5-5 시간의 덧셈",
+    concepts: ["e3-1-5-5-c3"],
+  },
+  "g3-lesson-c-capacity": {
+    grade: "초3",
+    section: "2-5-1 들이 비교하기",
+    concepts: ["e3-2-5-1-c1", "e3-2-5-1-c2"],
+  },
+  "g3-lesson-c-liters": {
+    grade: "초3",
+    section: "2-5-2 들이의 단위",
+    concepts: ["e3-2-5-2-c1", "e3-2-5-2-c2"],
+  },
+  "g3-lesson-c-weight": {
+    grade: "초3",
+    section: "2-5-4 무게 비교하기",
+    concepts: ["e3-2-5-4-c1"],
+  },
+  "g3-lesson-c-kilogram": {
+    grade: "초3",
+    section: "2-5-5 무게의 단위",
+    concepts: ["e3-2-5-5-c1", "e3-2-5-5-c2"],
+  },
+  "g3-lesson-c-ton": {
+    grade: "초3",
+    section: "2-5-5 무게의 단위",
+    concepts: ["e3-2-5-5-c3", "e3-2-5-5-c5"],
+  },
+  "g3-lesson-c-pictogram": {
+    grade: "초3",
+    section: "2-6-1 그림그래프 알아보기",
+    concepts: ["e3-2-6-1-c1"],
+  },
+  "g3-lesson-c-sort-data": {
+    grade: "초3",
+    section: "2-6-2 그림그래프로 나타내기",
+    concepts: ["e3-2-6-2-c1"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =

@@ -96,6 +96,7 @@ function compile(source: Sources) {
     ...source.m2PythagorasLessons,
     ...source.m2ProbabilityLessons,
     ...source.g3PlaceLessons,
+    ...source.g3MeasureTermsLessons,
   ];
   return {
     reasoningAuthors,
