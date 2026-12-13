@@ -1055,6 +1055,96 @@ export const lessonTargets = {
     section: "일차방정식의 활용(비율, 시계, 규칙)",
     concepts: ["m1-03-13-c5"],
   },
+  "m1-lesson-c-axes": {
+    grade: "중1",
+    section: "순서쌍과 좌표평면(기본)",
+    concepts: ["m1-04-01-c1", "m1-04-01-c3", "m1-04-01-c4"],
+  },
+  "m1-lesson-c-read": {
+    grade: "중1",
+    section: "순서쌍과 좌표평면(기본)",
+    concepts: ["m1-04-01-c5", "m1-04-01-c7"],
+  },
+  "m1-lesson-c-quadrant": {
+    grade: "중1",
+    section: "순서쌍과 좌표평면(응용)",
+    concepts: ["m1-04-02-c1", "m1-04-02-c3", "m1-04-02-c6"],
+  },
+  "m1-lesson-c-domain": {
+    grade: "중1",
+    section: "그래프의 이해",
+    concepts: ["m1-04-03-c1", "m1-04-03-c2", "m1-04-03-c5"],
+  },
+  "m1-lesson-c-repeat": {
+    grade: "중1",
+    section: "그래프의 이해",
+    concepts: ["m1-04-03-c7"],
+  },
+  "m1-lesson-c-direct": {
+    grade: "중1",
+    section: "정비례 관계 y=ax의 그래프",
+    concepts: ["m1-04-04-c1", "m1-04-04-c3"],
+  },
+  "m1-lesson-c-steep": {
+    grade: "중1",
+    section: "정비례 관계 y=ax의 그래프",
+    concepts: ["m1-04-04-c4", "m1-04-04-c5", "m1-04-04-c6"],
+  },
+  "m1-lesson-c-inverse": {
+    grade: "중1",
+    section: "반비례 관계 y=a/x의 그래프",
+    concepts: ["m1-04-05-c1", "m1-04-05-c2"],
+  },
+  "m1-lesson-c-curve": {
+    grade: "중1",
+    section: "반비례 관계 y=a/x의 그래프",
+    concepts: ["m1-04-05-c4", "m1-04-05-c5", "m1-04-05-c6"],
+  },
+  "m1-lesson-c-data": {
+    grade: "중1",
+    section: "대푯값",
+    concepts: ["m1-08-01-c1", "m1-08-01-c2", "m1-08-01-c3"],
+  },
+  "m1-lesson-c-typical": {
+    grade: "중1",
+    section: "대푯값",
+    concepts: ["m1-08-01-c4", "m1-08-01-c8"],
+  },
+  "m1-lesson-c-leaves": {
+    grade: "중1",
+    section: "줄기와 잎 그림",
+    concepts: ["m1-08-02-c1", "m1-08-02-c5"],
+  },
+  "m1-lesson-c-table": {
+    grade: "중1",
+    section: "도수분포표",
+    concepts: ["m1-08-03-c1", "m1-08-03-c2", "m1-08-03-c4"],
+  },
+  "m1-lesson-c-width": {
+    grade: "중1",
+    section: "도수분포표",
+    concepts: ["m1-08-03-c8"],
+  },
+  "m1-lesson-c-histogram": {
+    grade: "중1",
+    section: "히스토그램",
+    concepts: ["m1-08-04-c1", "m1-08-04-c4"],
+  },
+  "m1-lesson-c-frequency": {
+    grade: "중1",
+    section: "도수분포다각형",
+    concepts: ["m1-08-05-c1", "m1-08-05-c4"],
+  },
+  "m1-lesson-c-relative": {
+    grade: "중1",
+    section: "상대도수",
+    concepts: ["m1-08-06-c2", "m1-08-06-c3", "m1-08-06-c4"],
+  },
+  "m1-lesson-c-area": {
+    grade: "중1",
+    section: "상대도수",
+    concepts: ["m1-08-06-c6", "m1-08-06-c8"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
