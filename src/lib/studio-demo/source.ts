@@ -17,9 +17,8 @@ export interface StudioDemoPace {
 }
 
 /**
- * 🔧 새 시연의 빠르기 — 원장님 2026-12-13 «실제 분석을 그대로 기다리면 너무 오래 걸린다». 호출 하나마다
+ * 🔧 문제 추출 시연의 기본 빠르기 — 원장님 2026-12-13 «실제 분석을 그대로 기다리면 너무 오래 걸린다». 호출 하나마다
  * 실제 걸린 시간 × 0.2, 그래도 1.5초는 머물고(진행 표시가 보이게) 6초를 넘기지 않는다. 바꾸려면 이 세 값만 고친다.
- * 문제 추출(브라우저)과 기출분석(서버)이 같은 값을 쓴다.
  */
 export const STUDIO_DEMO_FAST_PACE: StudioDemoPace = {
   speed: 0.2,
@@ -38,11 +37,7 @@ export const STUDIO_DEMO_ACTION_PACE: Partial<Record<string, StudioDemoPace>> =
     "figure-redraw": { speed: 0.3, minMs: 4_000, maxMs: 5_000 },
   };
 
-/**
- * 🔧 기출분석 시연의 빠르기 — 원장님 2026-12-13 «기출분석 완료까지 10~15초 사이». 녹화된 AI 호출 하나(분석 · 메타 · 총평)를
- * 실제 걸린 시간과 상관없이 5초 뒤에 돌려준다. 문제 추출(호출이 많다)은 위 `STUDIO_DEMO_FAST_PACE` 그대로.
- * 분석 한 번 = 단계 머무르기 넷(아래) + 이 호출 하나 ≈ 4 × 1.5 + 5 = 11초(파일 읽기 · 저장이 1초 남짓 더한다).
- */
+/** 기출분석의 녹화 응답은 분석 · 메타 · 총평 모두 호출당 5초다. */
 export const STUDIO_DEMO_EXAM_PACE: StudioDemoPace = {
   speed: 1,
   minMs: 5_000,
@@ -50,10 +45,12 @@ export const STUDIO_DEMO_EXAM_PACE: StudioDemoPace = {
 };
 
 /**
- * 🔧 기출분석 시연에서 분석 단계(파일 불러오기 → 규칙 준비 → AI 호출 → 검증 · 저장)마다 머무는 시간 — 원장님 2026-12-13
- * «단계가 다 보이도록 메시지들». 화면은 분석 직후 1초마다 다시 읽으니(`ExamAnalysisView` FAST_POLL_MS) 그보다 길게 둔다.
+ * 기출분석 녹화본은 시작부터 완료까지 30~40초를 목표로 한다.
+ * 네 단계에 각 7초 + 녹화 응답 5초 = 33초. 문항 누락으로 한 번 재시도하면 38초다.
+ * 녹화본을 처음 만드는 동안에는 실호출이 있어 기존 단계 표시 시간만 둔다.
  */
-export const STUDIO_DEMO_EXAM_STEP_HOLD_MS = 1_500;
+export const STUDIO_DEMO_EXAM_STEP_HOLD_MS = 7_000;
+export const STUDIO_DEMO_EXAM_RECORD_STEP_HOLD_MS = 1_500;
 
 export interface StudioDemoSource {
   /** 알아보기 쉬운 이름(화면에 안 나온다 — 업로드 스크립트 · 보고용) */

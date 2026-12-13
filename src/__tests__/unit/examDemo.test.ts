@@ -10,10 +10,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/db", () => ({ db: {} }));
 
 import { callClaude } from "@/lib/exam-analysis/claudeTransport";
-import {
-  holdForExamDemo,
-  runWithExamClaudeInterceptor,
-} from "@/lib/exam-analysis/claudeIntercept";
+import { holdForExamDemo } from "@/lib/exam-analysis/claudeIntercept";
 import { analyzeExam } from "@/lib/exam-analysis/engine";
 import {
   appendExamDemo,
@@ -138,19 +135,21 @@ describe("재생 빠르기(한 곳의 상수)", () => {
 });
 
 describe("단계 머무르기(원장님 «단계가 다 보이도록»)", () => {
-  it("시연 녹화본이 걸린 흐름에서만 머물고, 평소에는 바로 돌아간다", async () => {
-    const slept: number[] = [];
-    const sleep = async (ms: number) => {
-      slept.push(ms);
-    };
-    await holdForExamDemo(5_000, sleep);
-    expect(slept).toEqual([]);
-    await runWithExamClaudeInterceptor(
-      (_request, send) => send(),
-      () => holdForExamDemo(5_000, sleep),
+  it("첫 녹화에는 기존 1.5초를 쓰고 재생할 때만 각 단계를 길게 보여 준다", async () => {
+    const recording = demoDeps();
+    await withExamDemo(ref(), holdForExamDemo, recording.deps);
+    expect(recording.waits).toEqual([1_500]);
+
+    await withExamDemo(ref(), analyze, recording.deps);
+    const replay = demoDeps(recording.stored);
+    await withExamDemo(ref(), holdForExamDemo, replay.deps);
+    await withExamDemo(
+      ref("teacher@example.test"),
+      holdForExamDemo,
+      replay.deps,
     );
-    expect(slept).toEqual([5_000]);
-    expect(STUDIO_DEMO_EXAM_STEP_HOLD_MS).toBeGreaterThan(1_000); // 화면이 분석 직후 1초마다 다시 읽는다
+    await holdForExamDemo();
+    expect(replay.waits).toEqual([STUDIO_DEMO_EXAM_STEP_HOLD_MS]);
   });
 
   // 문항 누락으로 한 번 재분석해도 네 단계는 한 번씩만 거친다.
