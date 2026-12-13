@@ -4844,6 +4844,127 @@ export const lessonTargets = {
     section: "2-6-2 원기둥의 전개도 알아보기",
     concepts: ["e6-2-6-2-c1", "e6-2-6-2-c2", "e6-2-6-2-c3"],
   },
+  "g3-lesson-lower-two-hidden-digits": {
+    grade: "초3",
+    section: "1-1-2 받아올림이 두 번, 세 번 있는 (세 자리 수)+(세 자리 수)",
+    concepts: ["e3-1-1-2-c1", "e3-1-1-2-c2", "e3-1-1-2-c3"],
+  },
+  "g3-lesson-lower-lost-bundle": {
+    grade: "초3",
+    section: "1-1-3 받아내림이 없는, 한 번 있는 (세 자리 수)-(세 자리 수)",
+    concepts: ["e3-1-1-3-c1", "e3-1-1-3-c2", "e3-1-1-3-c3"],
+  },
+  "g3-lesson-lower-exchange-ledger": {
+    grade: "초3",
+    section: "1-1-4 받아내림이 두 번 있는 (세 자리 수)-(세 자리 수)",
+    concepts: ["e3-1-1-4-c1", "e3-1-1-4-c2", "e3-1-1-4-c3"],
+  },
+  "g3-lesson-lower-turning-corners": {
+    grade: "초3",
+    section: "1-2-2 각, 직각 알아보기",
+    concepts: [
+      "e3-1-2-2-c1",
+      "e3-1-2-2-c2",
+      "e3-1-2-2-c3",
+      "e3-1-2-2-c4",
+      "e3-1-2-2-c6",
+    ],
+  },
+  "g3-lesson-lower-double-count": {
+    grade: "초3",
+    section: "1-2-3 직각삼각형 알아보기",
+    concepts: ["e3-1-2-3-c1", "e3-1-2-3-c2", "e3-1-2-3-c3"],
+  },
+  "g3-lesson-lower-joined-frames": {
+    grade: "초3",
+    section: "1-2-4 직사각형 알아보기",
+    concepts: ["e3-1-2-4-c1", "e3-1-2-4-c2", "e3-1-2-4-c3"],
+  },
+  "g3-lesson-lower-swapped-cards": {
+    grade: "초3",
+    section: "1-3-2 곱셈과 나눗셈의 관계",
+    concepts: ["e3-1-3-2-c1", "e3-1-3-2-c2"],
+  },
+  "g3-lesson-lower-tables-order": {
+    grade: "초3",
+    section: "1-3-4 나눗셈의 몫을 곱셈구구로 구하기",
+    concepts: ["e3-1-3-4-c1", "e3-1-3-4-c2", "e3-1-3-4-c3"],
+  },
+  "g3-lesson-lower-trade-trays": {
+    grade: "초3",
+    section: "1-4-1 (몇십)×(몇)",
+    concepts: ["e3-1-4-1-c1", "e3-1-4-1-c2", "e3-1-4-1-c3"],
+  },
+  "g3-lesson-lower-swapped-digits": {
+    grade: "초3",
+    section: "1-4-2 올림이 없는 (몇십몇)×(몇)",
+    concepts: ["e3-1-4-2-c1", "e3-1-4-2-c2", "e3-1-4-2-c3"],
+  },
+  "g3-lesson-lower-hundred-threshold": {
+    grade: "초3",
+    section: "1-4-3 십의 자리에서 올림이 있는 (몇십몇)×(몇)",
+    concepts: ["e3-1-4-3-c1", "e3-1-4-3-c2", "e3-1-4-3-c3"],
+  },
+  "g3-lesson-lower-carry-trace": {
+    grade: "초3",
+    section: "1-4-4 일의 자리에서 올림이 있는 (몇십몇)×(몇)",
+    concepts: ["e3-1-4-4-c1", "e3-1-4-4-c2", "e3-1-4-4-c3"],
+  },
+  "g3-lesson-lower-ruler-shift": {
+    grade: "초3",
+    section: "1-5-1 1cm보다 작은 단위",
+    concepts: ["e3-1-5-1-c1", "e3-1-5-1-c2", "e3-1-5-1-c3"],
+  },
+  "g3-lesson-lower-distance-release": {
+    grade: "초3",
+    section: "1-5-2 1m보다 큰 단위",
+    concepts: ["e3-1-5-2-c1", "e3-1-5-2-c2"],
+  },
+  "g3-lesson-lower-near-handspan": {
+    grade: "초3",
+    section: "1-5-3 길이와 거리를 어림하고 재어 보기",
+    concepts: ["e3-1-5-3-c1", "e3-1-5-3-c2", "e3-1-5-3-c3"],
+  },
+  "g3-lesson-lower-second-hand-laps": {
+    grade: "초3",
+    section: "1-5-4 1분보다 작은 단위",
+    concepts: ["e3-1-5-4-c1", "e3-1-5-4-c2", "e3-1-5-4-c3"],
+  },
+  "g3-lesson-lower-wrong-countdown": {
+    grade: "초3",
+    section: "1-5-6 시간의 뺄셈",
+    concepts: ["e3-1-5-6-c1", "e3-1-5-6-c2", "e3-1-5-6-c3"],
+  },
+  "g3-lesson-lower-one-bad-cut": {
+    grade: "초3",
+    section: "1-6-1 똑같이 나누기",
+    concepts: ["e3-1-6-1-c1", "e3-1-6-1-c2", "e3-1-6-1-c3"],
+  },
+  "g3-lesson-lower-picture-window": {
+    grade: "초3",
+    section: "1-6-2 분수 알아보기(1)",
+    concepts: ["e3-1-6-2-c2", "e3-1-6-2-c3", "e3-1-6-2-c5"],
+  },
+  "g3-lesson-lower-fill-unit": {
+    grade: "초3",
+    section: "1-6-3 분수 알아보기(2)",
+    concepts: ["e3-1-6-3-c1", "e3-1-6-3-c2", "e3-1-6-3-c3"],
+  },
+  "g3-lesson-lower-plain-part": {
+    grade: "초3",
+    section: "1-6-4 분모가 같은 분수의 크기 비교",
+    concepts: ["e3-1-6-4-c1", "e3-1-6-4-c2", "e3-1-6-4-c3"],
+  },
+  "g3-lesson-lower-between-parts": {
+    grade: "초3",
+    section: "1-6-5 단위분수의 크기 비교",
+    concepts: ["e3-1-6-5-c1", "e3-1-6-5-c2", "e3-1-6-5-c3"],
+  },
+  "g3-lesson-lower-tenths-tray": {
+    grade: "초3",
+    section: "1-6-6 소수 알아보기",
+    concepts: ["e3-1-6-6-c2", "e3-1-6-6-c3", "e3-1-6-6-c4"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
