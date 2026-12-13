@@ -7070,6 +7070,103 @@ export const lessonTargets = {
     section: "2-6-1 평균 알아보기",
     concepts: ["e5-2-6-1-c1", "e5-2-6-1-c2", "e5-2-6-1-c3"],
   },
+  "g6-lesson-lower-whole-loaves": {
+    grade: "초6",
+    section: "1-1-1 (자연수)÷(자연수)의 몫을 분수로 나타내기",
+    concepts: ["e6-1-1-1-c1", "e6-1-1-1-c2"],
+  },
+  "g6-lesson-lower-retained-share": {
+    grade: "초6",
+    section: "1-1-2 (분수)÷(자연수) 알아보기",
+    concepts: ["e6-1-1-2-c1", "e6-1-1-2-c2", "e6-1-1-2-c3"],
+  },
+  "g6-lesson-lower-lateral-panels": {
+    grade: "초6",
+    section: "1-2-1 각기둥 알아보기와 각기둥의 밑면과 옆면",
+    concepts: ["e6-1-2-1-c1", "e6-1-2-1-c2", "e6-1-2-1-c3", "e6-1-2-1-c4"],
+  },
+  "g6-lesson-lower-tent-bases": {
+    grade: "초6",
+    section: "1-2-4 각뿔 알아보기와 각뿔의 밑면과 옆면",
+    concepts: ["e6-1-2-4-c1", "e6-1-2-4-c2", "e6-1-2-4-c3", "e6-1-2-4-c4"],
+  },
+  "g6-lesson-lower-pyramid-connectors": {
+    grade: "초6",
+    section: "1-2-5 각뿔의 이름과 구성 요소",
+    concepts: [
+      "e6-1-2-5-c1",
+      "e6-1-2-5-c2",
+      "e6-1-2-5-c3",
+      "e6-1-2-5-c4",
+      "e6-1-2-5-c6",
+    ],
+  },
+  "g6-lesson-lower-decimal-pouring": {
+    grade: "초6",
+    section: "1-3-1 (소수)÷(자연수) 알아보기",
+    concepts: ["e6-1-3-1-c1", "e6-1-3-1-c2", "e6-1-3-1-c3"],
+  },
+  "g6-lesson-lower-bigger-share": {
+    grade: "초6",
+    section: "1-3-2 몫이 1보다 작은 (소수)÷(자연수) 알아보기",
+    concepts: ["e6-1-3-2-c1", "e6-1-3-2-c2", "e6-1-3-2-c3"],
+  },
+  "g6-lesson-lower-tiny-drop": {
+    grade: "초6",
+    section: "1-3-3 소수점 아래 0을 내려 계산하는 (소수)÷(자연수) 알아보기",
+    concepts: ["e6-1-3-3-c1", "e6-1-3-3-c2", "e6-1-3-3-c3"],
+  },
+  "g6-lesson-lower-missing-place": {
+    grade: "초6",
+    section: "1-3-4 몫의 소수 첫째 자리에 0이 있는 (소수)÷(자연수) 알아보기",
+    concepts: ["e6-1-3-4-c1", "e6-1-3-4-c2", "e6-1-3-4-c3"],
+  },
+  "g6-lesson-lower-round-return": {
+    grade: "초6",
+    section: "1-3-5 (자연수)÷(자연수), 어림셈하여 몫의 소수점 위치 확인하기",
+    concepts: ["e6-1-3-5-c1", "e6-1-3-5-c2", "e6-1-3-5-c3"],
+  },
+  "g6-lesson-lower-equal-gain": {
+    grade: "초6",
+    section: "1-4-1 두 수 비교하기",
+    concepts: ["e6-1-4-1-c1", "e6-1-4-1-c2", "e6-1-4-1-c3"],
+  },
+  "g6-lesson-lower-swapped-ratio": {
+    grade: "초6",
+    section: "1-4-2 비",
+    concepts: ["e6-1-4-2-c1", "e6-1-4-2-c2", "e6-1-4-2-c3"],
+  },
+  "g6-lesson-lower-same-count": {
+    grade: "초6",
+    section: "1-4-3 비율",
+    concepts: [
+      "e6-1-4-3-c1",
+      "e6-1-4-3-c2",
+      "e6-1-4-3-c3",
+      "e6-1-4-3-c4",
+      "e6-1-4-3-c5",
+    ],
+  },
+  "g6-lesson-lower-goal-surplus": {
+    grade: "초6",
+    section: "1-4-5 백분율",
+    concepts: ["e6-1-4-5-c1", "e6-1-4-5-c3", "e6-1-4-5-c4"],
+  },
+  "g6-lesson-lower-strip-boundary": {
+    grade: "초6",
+    section: "1-5-1 띠그래프",
+    concepts: ["e6-1-5-1-c1", "e6-1-5-1-c2", "e6-1-5-1-c3"],
+  },
+  "g6-lesson-lower-pie-split": {
+    grade: "초6",
+    section: "1-5-4 원그래프로 나타내기",
+    concepts: ["e6-1-5-4-c1", "e6-1-5-4-c2", "e6-1-5-4-c3"],
+  },
+  "g6-lesson-lower-cargo-reserve": {
+    grade: "초6",
+    section: "1-6-3 ㎥ 알아보기",
+    concepts: ["e6-1-6-3-c1", "e6-1-6-3-c2", "e6-1-6-3-c3"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
