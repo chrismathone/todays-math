@@ -20,3 +20,4 @@ export { g3MeasureTermsLessons } from "./lessons/g3MeasureTerms";
 export { g3FractionTermsLessons } from "./lessons/g3FractionTerms";
 export { g4TermsLessons } from "./lessons/g4Terms";
 export { g3ContrastLessons } from "./lessons/g3Contrast";
+export { g4ContrastLessons } from "./lessons/g4Contrast";
