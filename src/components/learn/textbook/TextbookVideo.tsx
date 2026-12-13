@@ -2,6 +2,7 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import type { TextbookStudentQr } from "@/contracts/textbookStudent.contract";
 import { PlayerFactoryContext, type PlayerHandle } from "../playerAdapter";
+import { createWatchReporter } from "../watchEvidenceReporter";
 import { LectureFrame } from "../LectureFrame";
 import s from "./textbookLearn.module.css";
 
@@ -9,9 +10,13 @@ import s from "./textbookLearn.module.css";
 export function TextbookVideo({
   video,
   title,
+  slug,
+  studentId,
 }: {
   video: TextbookStudentQr["video"];
   title: string;
+  slug?: string;
+  studentId?: string;
 }) {
   const createPlayer = useContext(PlayerFactoryContext);
   const host = useRef<HTMLDivElement>(null);
@@ -24,8 +29,14 @@ export function TextbookVideo({
   const id = video.providerVideoId,
     start = video.startSeconds,
     end = video.endSeconds;
+  const hasEvidence = video.state === "ready" && video.watchEvidence === true;
   useEffect(() => {
     if (!id || !host.current) return;
+    const evidence =
+      hasEvidence && slug
+        ? createWatchReporter({ slug, providerVideoId: id }, { studentId })
+        : null;
+    let isPlaying = false;
     let cancelled = false;
     let handle: PlayerHandle | null = null;
     void createPlayer({
@@ -34,9 +45,12 @@ export function TextbookVideo({
       start,
       title,
       onEvent: (event) => {
-        if (cancelled) return;
+        if (cancelled || (event === "buffering" && !evidence)) return;
+        isPlaying = event === "playing";
+        if (handle && document.visibilityState !== "hidden")
+          evidence?.report(event, handle.currentTime(), 1);
         if (event === "error") setStatus("failed");
-        setPlaying(event === "playing");
+        if (event !== "buffering") setPlaying(event === "playing");
       },
     })
       .then((created) => {
@@ -46,6 +60,7 @@ export function TextbookVideo({
         }
         handle = created;
         player.current = created;
+        evidence?.start();
         setStatus("ready");
       })
       .catch(() => {
@@ -60,13 +75,44 @@ export function TextbookVideo({
       }
       if (time < start - 1) handle.seekTo(start);
     }, 250);
+    const signal = (kind: "playing" | "hidden" | "heartbeat") => {
+      if (isPlaying && handle)
+        evidence?.report(kind, handle.currentTime(), 1, kind === "hidden");
+    };
+    const hide = () => signal("hidden");
+    const visibility = () =>
+      signal(document.visibilityState === "hidden" ? "hidden" : "playing");
+    const heartbeat = evidence
+      ? window.setInterval(() => {
+          if (document.visibilityState !== "hidden") signal("heartbeat");
+        }, 5000)
+      : undefined;
+    if (evidence) {
+      document.addEventListener("visibilitychange", visibility);
+      window.addEventListener("pagehide", hide);
+    }
     return () => {
+      hide();
+      evidence?.close();
+      window.clearInterval(heartbeat);
+      document.removeEventListener("visibilitychange", visibility);
+      window.removeEventListener("pagehide", hide);
       cancelled = true;
       window.clearInterval(timer);
       handle?.destroy();
       player.current = null;
     };
-  }, [id, start, end, title, createPlayer, retry]);
+  }, [
+    id,
+    start,
+    end,
+    title,
+    createPlayer,
+    retry,
+    hasEvidence,
+    slug,
+    studentId,
+  ]);
   if (video.state !== "ready")
     return (
       <p className={s.muted}>

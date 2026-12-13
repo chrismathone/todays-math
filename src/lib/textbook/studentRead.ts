@@ -1,4 +1,5 @@
 import "server-only";
+import { watchEvidenceEnabled } from "@/lib/learn/watchEvidenceEnabled";
 import { parseYouTubeId } from "@/lib/concept/youtube";
 import { fractionViewFor } from "@/components/unified/fractionDisplay";
 import {
@@ -305,6 +306,7 @@ export async function readStudentQr(
     video: lecture
       ? textbookStudentVideoSchema.parse({
           state: "ready",
+          ...(watchEvidenceEnabled() ? { watchEvidence: true } : {}),
           providerVideoId: parseYouTubeId(lecture.video.videoUrl),
           startSeconds: 0,
           endSeconds: null,

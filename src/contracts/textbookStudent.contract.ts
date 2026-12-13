@@ -105,6 +105,7 @@ export const textbookStudentAssetSchema = z.strictObject({
 export const textbookStudentVideoSchema = z
   .discriminatedUnion("state", [
     z.strictObject({
+      watchEvidence: z.literal(true).optional(),
       state: z.literal("ready"),
       providerVideoId: z.string().regex(/^[A-Za-z0-9_-]{11}$/),
       startSeconds: z.number().nonnegative(),

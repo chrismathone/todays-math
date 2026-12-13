@@ -31,7 +31,13 @@ function seekNote(progress: WatchProgress): string {
  * 다음 영상. 부르는 것은 `GET /api/learn/lectures/{id}`(이 강의) · `GET /api/learn/lectures`(다음 영상의 차례) ·
  * `POST /api/learn/watch`(재생기가 보고).
  */
-export function WatchScreen({ lectureId }: { lectureId: string }) {
+export function WatchScreen({
+  lectureId,
+  evidenceSource,
+}: {
+  lectureId: string;
+  evidenceSource?: "list" | "student_srs";
+}) {
   const router = useRouter();
   const [detail, setDetail] = useState<Loaded<LearnLectureDetail> | null>(null);
   const [list, setList] = useState<LearnLectureList | null>(null);
@@ -112,6 +118,7 @@ export function WatchScreen({ lectureId }: { lectureId: string }) {
         {data ? (
           <>
             <LecturePlayer
+              evidenceSource={evidenceSource}
               key={data.lecture.id}
               lecture={data.lecture}
               onProgress={setProgress}

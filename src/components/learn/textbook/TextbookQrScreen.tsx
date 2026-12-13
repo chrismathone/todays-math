@@ -78,6 +78,8 @@ export function TextbookQrScreen({
         />
         <TextbookVideo
           key={data.video.providerVideoId}
+          slug={slug}
+          studentId={studentId}
           video={data.video}
           title={data.concept.title}
         />
@@ -101,6 +103,8 @@ export function TextbookQrScreen({
       />
       <TextbookVideo
         key={data.video.providerVideoId}
+        slug={slug}
+        studentId={studentId}
         video={data.video}
         title={`${data.displayNumber}번 해설`}
       />

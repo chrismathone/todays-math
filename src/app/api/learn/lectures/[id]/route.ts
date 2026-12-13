@@ -22,6 +22,8 @@ import {
   loadStudentLectureScope,
   toLearnUnit,
 } from "@/lib/learn/studentLectures";
+import { watchEvidenceEnabled } from "@/lib/learn/watchEvidenceEnabled";
+import { readCurrentWatch } from "@/lib/learn/watchEvidenceStore";
 import { requireStudent } from "@/lib/learn/studentRequest";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
 
@@ -44,11 +46,13 @@ async function handleGet(_request: NextRequest, { params }: RouteContext) {
 
   const [unit, view] = await Promise.all([
     db.unit.findUnique({ where: { id: lecture.unitId } }),
-    db.conceptLectureView.findUnique({
-      where: {
-        studentId_lectureId: { studentId: scope.student.id, lectureId: id },
-      },
-    }),
+    watchEvidenceEnabled()
+      ? readCurrentWatch(lecture, scope.student.id)
+      : db.conceptLectureView.findUnique({
+          where: {
+            studentId_lectureId: { studentId: scope.student.id, lectureId: id },
+          },
+        }),
   ]);
   const dto = toStudentLecture(lecture, view);
   if (!unit || !dto) return notFoundError("강의");

@@ -1,4 +1,5 @@
 import "server-only";
+import { watchEvidenceEnabled } from "@/lib/learn/watchEvidenceEnabled";
 import type { TextbookConcept } from "@/contracts/textbookConcept.contract";
 import { textbookStudentVideoSchema } from "@/contracts/textbookStudent.contract";
 import {
@@ -14,6 +15,7 @@ export async function studentConceptVideo(
   sql: TextbookSql,
   target: StudentQrTarget,
   concept: TextbookConcept,
+  selected?: (lectureId: string) => void,
 ) {
   const lectures = await sql.query<LectureRowLike>(
     `SELECT l."id", l."unit_id" AS "unitId", l."title", l."video_url" AS "videoUrl", l."seconds", l."sort_order" AS "sortOrder", l."status"
@@ -30,13 +32,16 @@ export async function studentConceptVideo(
   for (const row of lectures) {
     const shown = toStudentLecture(row, null);
     const providerVideoId = shown ? parseYouTubeId(shown.videoUrl) : null;
-    if (providerVideoId)
+    if (providerVideoId) {
+      selected?.(row.id);
       return textbookStudentVideoSchema.parse({
         state: "ready",
         providerVideoId,
+        ...(watchEvidenceEnabled() ? { watchEvidence: true } : {}),
         startSeconds: 0,
         endSeconds: null,
       });
+    }
   }
   return textbookStudentVideoSchema.parse({
     state: lectures.some((row) => row.status === "archived")

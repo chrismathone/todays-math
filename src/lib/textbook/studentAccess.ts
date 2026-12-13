@@ -26,6 +26,7 @@ export type StudentQrDenial =
 
 export interface StudentQrTarget {
   qrTargetId: string;
+  assignmentId?: string;
   slug: string;
   kind: "item" | "concept";
   editionId: string;
@@ -62,6 +63,7 @@ interface StudentRow {
 }
 
 export interface AssignmentRow {
+  id?: string;
   classId: string | null;
   studentId: string | null;
   scopeKind: "edition" | "sections" | "items";
@@ -122,7 +124,7 @@ export function judgeStudentQr(
     return { ok: false, reason: "closed" };
   if (!student.managed && !ownersShareScope(qr, student))
     return { ok: false, reason: "not-assigned" };
-  const covered = assignments.some(
+  const covered = assignments.find(
     (assignment) =>
       assignment.open &&
       (assignment.studentId === studentId ||
@@ -141,6 +143,7 @@ export function judgeStudentQr(
     ok: true,
     target: {
       qrTargetId: qr.qrTargetId,
+      ...(covered.id ? { assignmentId: covered.id } : {}),
       slug: qr.slug,
       kind: qr.kind,
       editionId: qr.editionId,
@@ -188,13 +191,14 @@ export async function resolveStudentQr(
   const classes = await activeTextbookStudentClasses(sql, studentId);
   if (!classes.length) return { ok: false, reason: "not-assigned" };
   const assignments = await sql.query<AssignmentRow>(
-    `SELECT a."class_id" AS "classId", a."student_id" AS "studentId", a."scope_kind" AS "scopeKind",
+    `SELECT a."id", a."class_id" AS "classId", a."student_id" AS "studentId", a."scope_kind" AS "scopeKind",
             a."scope_ids" AS "scopeIds", a."assigned_by" AS "assignedBy",
             (a."revoked_at" IS NULL AND a."opens_at" <= (now() AT TIME ZONE 'UTC')
              AND (a."expires_at" IS NULL OR a."expires_at" > (now() AT TIME ZONE 'UTC'))) AS "open"
        FROM "textbook_assignment" a
       WHERE a."edition_id" = $1::uuid AND (a."student_id" = $2::uuid
-        OR a."class_id" IN (SELECT value::uuid FROM jsonb_array_elements_text($3::jsonb)))`,
+        OR a."class_id" IN (SELECT value::uuid FROM jsonb_array_elements_text($3::jsonb)))
+      ORDER BY a."id"`,
     [
       qr.editionId,
       studentId,

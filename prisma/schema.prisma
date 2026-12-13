@@ -500,6 +500,9 @@ model Student {
   textbookConceptAttempts TextbookConceptAttempt[]
 
   examReports ExamReportDraft[]
+  lectureWatchSessions LectureWatchSession[]
+  lectureWatchSummaries LectureWatchSummary[]
+
   @@index([classId])
   @@map("student")
 }
@@ -642,6 +645,8 @@ model ConceptLecture {
   unit      Unit                 @relation(fields: [unitId], references: [id], onDelete: Restrict)
   createdBy User?                @relation("conceptLectureCreator", fields: [createdById], references: [id], onDelete: SetNull)
   views     ConceptLectureView[]
+
+  videoRevisions LectureVideoRevision[]
 
   @@index([unitId, status, sortOrder])
   @@map("concept_lecture")
@@ -2079,6 +2084,8 @@ model TextbookEdition {
   assignments TextbookAssignment[]
   requests    TextbookRequest[]
 
+  lectureWatchSessions LectureWatchSession[]
+
   @@unique([textbookId, ordinal])
   @@index([userId, status])
   @@map("textbook_edition")
@@ -2317,6 +2324,8 @@ model TextbookQrTarget {
   edition TextbookEdition @relation(fields: [editionId], references: [id], onDelete: Restrict)
   item    TextbookItem?   @relation(fields: [itemId], references: [id], onDelete: Restrict)
 
+  lectureWatchSessions LectureWatchSession[]
+
   @@map("textbook_qr_target")
 }
 
@@ -2382,6 +2391,8 @@ model TextbookAssignment {
   edition TextbookEdition @relation(fields: [editionId], references: [id], onDelete: Restrict)
   class   Class?          @relation(fields: [classId], references: [id], onDelete: Cascade)
   student Student?        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  lectureWatchSessions LectureWatchSession[]
 
   @@index([classId])
   @@index([studentId])
@@ -4214,4 +4225,92 @@ model EnglishListeningPracticeSignalResult {
 
   @@id([targetId, rulesVersion, rulesDigest])
   @@map("english_listening_practice_signal_result")
+}
+
+/// 강의의 게시 영상·길이 스냅샷.
+model LectureVideoRevision {
+  id              String    @id @default(uuid()) @db.Uuid
+  lectureId       String    @map("lecture_id") @db.Uuid
+  providerVideoId String    @map("provider_video_id") @db.VarChar(100)
+  durationMs      Int       @map("duration_ms")
+  publishedAt     DateTime  @map("published_at")
+  withdrawnAt     DateTime? @map("withdrawn_at")
+
+  lecture   ConceptLecture        @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+  sessions  LectureWatchSession[]
+  summaries LectureWatchSummary[]
+
+  @@unique([lectureId, id])
+  @@index([lectureId, publishedAt])
+  @@map("lecture_video_revision")
+}
+
+model LectureWatchSession {
+  id             String    @id @default(uuid()) @db.Uuid
+  studentId      String    @map("student_id") @db.Uuid
+  lectureId      String    @map("lecture_id") @db.Uuid
+  revisionId     String    @map("revision_id") @db.Uuid
+  source         String    @db.VarChar(20)
+  editionId      String?   @map("edition_id") @db.Uuid
+  qrTargetId     String?   @map("qr_target_id") @db.Uuid
+  assignmentId   String?   @map("assignment_id") @db.Uuid
+  openedAt       DateTime  @map("opened_at")
+  firstPlayingAt DateTime? @map("first_playing_at")
+  lastReceivedAt DateTime? @map("last_received_at")
+
+  student    Student              @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  revision   LectureVideoRevision @relation(fields: [lectureId, revisionId], references: [lectureId, id], onDelete: Cascade)
+  edition    TextbookEdition?     @relation(fields: [editionId], references: [id], onDelete: SetNull)
+  qrTarget   TextbookQrTarget?    @relation(fields: [qrTargetId], references: [id], onDelete: SetNull)
+  assignment TextbookAssignment?  @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
+  events     LectureWatchEvent[]
+
+  @@index([studentId, revisionId, openedAt])
+  @@index([lectureId, revisionId])
+  @@index([editionId])
+  @@index([qrTargetId])
+  @@index([assignmentId])
+  @@map("lecture_watch_session")
+}
+
+model LectureWatchEvent {
+  sessionId       String   @map("session_id") @db.Uuid
+  sequence        Int
+  receivedAt      DateTime @map("received_at")
+  kind            String   @db.VarChar(12)
+  positionMs      Int      @map("position_ms")
+  playbackRate    Decimal  @map("playback_rate") @db.Decimal(4, 2)
+  accepted        Boolean
+  mediaStartMs    Int?     @map("media_start_ms")
+  mediaEndMs      Int?     @map("media_end_ms")
+  playStartedAt   DateTime? @map("play_started_at")
+  skipStartMs     Int?     @map("skip_start_ms")
+  skipEndMs       Int?     @map("skip_end_ms")
+
+  session LectureWatchSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, sequence])
+  @@index([receivedAt])
+  @@map("lecture_watch_event")
+}
+
+model LectureWatchSummary {
+  studentId        String    @map("student_id") @db.Uuid
+  revisionId       String    @map("revision_id") @db.Uuid
+  coveredIntervals Json @default("[]") @map("covered_intervals") @db.JsonB
+  skipIntervals    Json @default("[]") @map("skip_intervals") @db.JsonB
+  coveredMs        Int       @map("covered_ms")
+  playMs           BigInt    @map("play_ms")
+  /// 미확인 영상 구간 합집합에서 확인 영상 구간 합집합을 뺀 길이(ms).
+  unverifiedMs     BigInt    @map("unverified_ms")
+  completedAt      DateTime? @map("completed_at")
+  firstWatchedAt   DateTime? @map("first_watched_at")
+  lastWatchedAt    DateTime? @map("last_watched_at")
+
+  student  Student              @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  revision LectureVideoRevision @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+
+  @@id([studentId, revisionId])
+  @@index([revisionId, completedAt])
+  @@map("lecture_watch_summary")
 }

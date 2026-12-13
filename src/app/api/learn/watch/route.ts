@@ -24,6 +24,7 @@ import { crossSiteError } from "@/lib/learn/accountRoutes";
 import { lectureOpenToStudent } from "@/lib/learn/lectureAccess";
 import { loadStudentLectureScope } from "@/lib/learn/studentLectures";
 import { requireStudent } from "@/lib/learn/studentRequest";
+import { watchEvidenceEnabled } from "@/lib/learn/watchEvidenceEnabled";
 import { recordWatchReport } from "@/lib/learn/watchReport";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
 
@@ -52,6 +53,16 @@ async function handlePost(request: NextRequest) {
     },
   };
   const prev = await db.conceptLectureView.findUnique({ where: key });
+  if (watchEvidenceEnabled())
+    return jsonOk(learnWatchResponseSchema, {
+      data: {
+        watch: {
+          maxSeconds: prev?.maxSeconds ?? 0,
+          percent: prev?.percent ?? 0,
+          completed: prev?.completedAt != null,
+        },
+      },
+    });
   const next = recordWatchReport(
     prev
       ? {

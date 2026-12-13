@@ -415,6 +415,26 @@ const ACTIVE_RULES: readonly Rule[] = [
   },
   { methods: ["GET"], path: "/api/learn/lectures", why: "강의 목록" },
   { methods: ["GET"], path: "/api/learn/lectures/{id}", why: "강의 하나" },
+  {
+    methods: ["POST"],
+    path: "/api/learn/watch/sessions",
+    why: "본인의 강의 시청 증빙",
+  },
+  {
+    methods: ["POST"],
+    path: "/api/learn/watch/events",
+    why: "본인의 강의 시청 증빙",
+  },
+  {
+    methods: ["POST"],
+    path: "/api/learn/textbook/watch/sessions",
+    why: "본인의 강의 시청 증빙",
+  },
+  {
+    methods: ["POST"],
+    path: "/api/learn/textbook/watch/events",
+    why: "본인의 강의 시청 증빙",
+  },
   { methods: ["POST"], path: "/api/learn/watch", why: "시청 기록" },
   { methods: ["POST"], path: "/api/learn/password", why: "비밀번호 바꾸기" },
   {
