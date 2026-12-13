@@ -2570,6 +2570,51 @@ export const lessonTargets = {
     section: "2-4-3 비례식 알아보기",
     concepts: ["e6-2-4-3-c3"],
   },
+  "g6-lesson-c-lengths": {
+    grade: "초6",
+    section: "2-5-1 원주와 원주율 알아보기",
+    concepts: ["e6-2-5-1-c2", "e6-2-5-1-c3"],
+  },
+  "g6-lesson-c-approximate": {
+    grade: "초6",
+    section: "2-5-1 원주와 원주율 알아보기",
+    concepts: ["e6-2-5-1-c4", "e6-2-5-1-c7"],
+  },
+  "g6-lesson-c-resize": {
+    grade: "초6",
+    section: "2-5-2 원주와 지름 구하기",
+    concepts: ["e6-2-5-2-c3", "e6-2-5-2-c4"],
+  },
+  "g6-lesson-c-sectors": {
+    grade: "초6",
+    section: "2-5-4 원의 넓이 구하는 방법 알아보기",
+    concepts: ["e6-2-5-4-c1", "e6-2-5-4-c3"],
+  },
+  "g6-lesson-c-cylinder": {
+    grade: "초6",
+    section: "2-6-1 원기둥 알아보기",
+    concepts: ["e6-2-6-1-c1", "e6-2-6-1-c3"],
+  },
+  "g6-lesson-c-roll": {
+    grade: "초6",
+    section: "2-6-2 원기둥의 전개도 알아보기",
+    concepts: ["e6-2-6-2-c1"],
+  },
+  "g6-lesson-c-cone": {
+    grade: "초6",
+    section: "2-6-3 원뿔 알아보기",
+    concepts: ["e6-2-6-3-c1", "e6-2-6-3-c2"],
+  },
+  "g6-lesson-c-tip": {
+    grade: "초6",
+    section: "2-6-3 원뿔 알아보기",
+    concepts: ["e6-2-6-3-c3", "e6-2-6-3-c4"],
+  },
+  "g6-lesson-c-ball": {
+    grade: "초6",
+    section: "2-6-4 구 알아보기와 여러 가지 모양 만들기",
+    concepts: ["e6-2-6-4-c1", "e6-2-6-4-c2"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
