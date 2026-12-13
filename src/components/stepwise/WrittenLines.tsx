@@ -1,4 +1,5 @@
 import {
+  type CSSProperties,
   useId,
   useLayoutEffect,
   useRef,
@@ -11,6 +12,7 @@ import { MAX_WRITTEN_LENGTH } from "@/lib/stepwise/readEquation";
 import {
   nextWritingHints,
   WRITING_HINT_NAMES,
+  writtenHintLabel,
   type WritingSession,
 } from "@/lib/stepwise/writing";
 import { AiLabel, Ink, type BoardFont } from "./boardInk";
@@ -124,62 +126,76 @@ export function WritingBoard({
       trail.current.scrollTop = done ? 0 : trail.current.scrollHeight;
   }, [lines, done]);
 
+  // 풀이 줄이 들어갈 자리를 처음부터 잡아 둬요 — 줄이 늘어도 판이 커지지 않고,
+  // 쓸 줄보다 높게 늘이지도 않아요(원장님 2026-12-14 «필요없이 칠판이 높아지게 하지 않으면»).
+  const rows = Math.max(session.item.steps.length, lines.length);
   return (
-    <div className={s.writtenBoard} ref={board}>
-      <h2 className={s.sourceLabel}>{done ? "줄마다 쓴 힌트" : "풀 방정식"}</h2>
+    <div
+      className={s.writtenBoard}
+      ref={board}
+      style={{ "--rows": rows } as CSSProperties}
+    >
+      {/* 쌍둥이 안내는 제목 줄에 — 판 높이를 바꾸지 않아요. */}
+      <div className={s.writtenHead}>
+        <h2 className={s.sourceLabel}>
+          {done ? "줄마다 쓴 힌트" : "풀 방정식"}
+        </h2>
+        {twin && <p className={s.twinNote}>이번엔 힌트 없이 한 번 더</p>}
+      </div>
       <div className={s.writtenProblem}>
         <EquationRow equation={problem} />
       </div>
-      {twin && <p className={s.twinNote}>이번엔 힌트 없이 한 번 더</p>}
-      {lines.length > 0 && (
-        <ol
-          className={s.writtenTrail}
-          ref={trail}
-          aria-label={done ? "줄마다 쓴 힌트" : "풀이"}
-        >
-          {lines.map((line, index) => (
-            <li key={index} className={s.writtenLine}>
-              <span
-                className={s.writtenNumber}
-                aria-label={`${index + 1}번째 줄`}
-              >
-                {index + 1}
-              </span>
-              <EquationRow equation={line.equation} />
-              <span className={s.writtenLabel}>
-                {line.autoFilled && <AiLabel />}
-                {!done && line.shown && (
-                  <span className={s.viewedTag}>본 줄</span>
-                )}
-                {done && (
-                  <span className={s.viewedTag} data-hint={line.hint}>
-                    {WRITING_HINT_NAMES[line.hint]}
-                  </span>
-                )}
-                {line.note && (
-                  <>
-                    <span>{line.note.rule}</span> <Ink text={line.note.act} />
-                  </>
-                )}
-                {line.rules.length > 0 && (
-                  <>
-                    <span>
-                      {line.rules
-                        .map((kind) => STEP_KIND_LABEL[kind])
-                        .join(" · ")}
+      <div className={s.writtenTrailArea}>
+        {lines.length > 0 && (
+          <ol
+            className={s.writtenTrail}
+            ref={trail}
+            aria-label={done ? "줄마다 쓴 힌트" : "풀이"}
+          >
+            {lines.map((line, index) => (
+              <li key={index} className={s.writtenLine}>
+                <span
+                  className={s.writtenNumber}
+                  aria-label={`${index + 1}번째 줄`}
+                >
+                  {index + 1}
+                </span>
+                <EquationRow equation={line.equation} />
+                <span className={s.writtenLabel}>
+                  {line.autoFilled && <AiLabel />}
+                  {!done && line.shown && (
+                    <span className={s.viewedTag}>본 줄</span>
+                  )}
+                  {done && (
+                    <span className={s.hintTag} data-hint={line.hint}>
+                      {writtenHintLabel(line.hint)}
                     </span>
-                    <span className={s.writtenRule}>
-                      {[
-                        ...new Set(line.rules.map((kind) => STEP_RULE[kind])),
-                      ].join(" · ")}
-                    </span>
-                  </>
-                )}
-              </span>
-            </li>
-          ))}
-        </ol>
-      )}
+                  )}
+                  {line.note && (
+                    <>
+                      <span>{line.note.rule}</span> <Ink text={line.note.act} />
+                    </>
+                  )}
+                  {line.rules.length > 0 && (
+                    <>
+                      <span className={s.writtenKind}>
+                        {line.rules
+                          .map((kind) => STEP_KIND_LABEL[kind])
+                          .join(" · ")}
+                      </span>
+                      <span className={s.writtenRule}>
+                        {[
+                          ...new Set(line.rules.map((kind) => STEP_RULE[kind])),
+                        ].join(" · ")}
+                      </span>
+                    </>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
     </div>
   );
 }
