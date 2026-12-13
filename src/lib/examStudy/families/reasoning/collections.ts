@@ -98,6 +98,7 @@ function compile(source: Sources) {
     ...source.g3PlaceLessons,
     ...source.g3MeasureTermsLessons,
     ...source.g3FractionTermsLessons,
+    ...source.g4TermsLessons,
   ];
   return {
     reasoningAuthors,

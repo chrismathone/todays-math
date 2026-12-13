@@ -2145,6 +2145,96 @@ export const lessonTargets = {
     section: "2-4-5 대분수 알아보기",
     concepts: ["e3-2-4-5-c3"],
   },
+  "g4-lesson-c-ten-million": {
+    grade: "초4",
+    section: "1-1-3 10000이 몇십 개, 몇백 개, 몇천 개인 수 알아보기",
+    concepts: ["e4-1-1-3-c3"],
+  },
+  "g4-lesson-c-digits": {
+    grade: "초4",
+    section: "1-1-7 수의 크기 비교",
+    concepts: ["e4-1-1-7-c1"],
+  },
+  "g4-lesson-c-opening": {
+    grade: "초4",
+    section: "1-2-1 각의 크기 비교하기",
+    concepts: ["e4-1-2-1-c1"],
+  },
+  "g4-lesson-c-degrees": {
+    grade: "초4",
+    section: "1-2-2 각의 크기 재기",
+    concepts: ["e4-1-2-2-c1", "e4-1-2-2-c2"],
+  },
+  "g4-lesson-c-two-angles": {
+    grade: "초4",
+    section: "1-2-3 각의 크기에 따라 분류하기",
+    concepts: ["e4-1-2-3-c1", "e4-1-2-3-c2"],
+  },
+  "g4-lesson-c-estimate-angle": {
+    grade: "초4",
+    section: "1-2-4 각의 크기를 어림하고 각도의 합과 차 계산하기",
+    concepts: ["e4-1-2-4-c1"],
+  },
+  "g4-lesson-c-estimate-quotient": {
+    grade: "초4",
+    section: "1-3-7 나눗셈의 어림셈",
+    concepts: ["e4-1-3-7-c1"],
+  },
+  "g4-lesson-c-flip": {
+    grade: "초4",
+    section: "1-4-3 평면도형 뒤집기",
+    concepts: ["e4-1-4-3-c1"],
+  },
+  "g4-lesson-c-pattern": {
+    grade: "초4",
+    section: "1-6-2 도형의 배열에서 규칙 찾기",
+    concepts: ["e4-1-6-2-c2"],
+  },
+  "g4-lesson-c-two-equal": {
+    grade: "초4",
+    section: "2-2-2 이등변삼각형의 성질",
+    concepts: ["e4-2-2-2-c1"],
+  },
+  "g4-lesson-c-three-equal": {
+    grade: "초4",
+    section: "2-2-3 정삼각형의 성질",
+    concepts: ["e4-2-2-3-c1"],
+  },
+  "g4-lesson-c-triangle-kind": {
+    grade: "초4",
+    section: "2-2-4 삼각형을 각의 크기에 따라 분류하기",
+    concepts: ["e4-2-2-4-c1", "e4-2-2-4-c2"],
+  },
+  "g4-lesson-c-tenths-place": {
+    grade: "초4",
+    section: "2-3-1 소수 두 자리 수, 세 자리 수 알아보기",
+    concepts: ["e4-2-3-1-c1"],
+  },
+  "g4-lesson-c-thousandth": {
+    grade: "초4",
+    section: "2-3-3 소수 사이의 관계",
+    concepts: ["e4-2-3-3-c1"],
+  },
+  "g4-lesson-c-right": {
+    grade: "초4",
+    section: "2-4-1 수직과 수선",
+    concepts: ["e4-2-4-1-c1"],
+  },
+  "g4-lesson-c-square": {
+    grade: "초4",
+    section: "2-4-7 여러 가지 사각형",
+    concepts: ["e4-2-4-7-c1"],
+  },
+  "g4-lesson-c-corners": {
+    grade: "초4",
+    section: "2-6-1 다각형",
+    concepts: ["e4-2-6-1-c3", "e4-2-6-1-c4", "e4-2-6-1-c5"],
+  },
+  "g4-lesson-c-diagonals": {
+    grade: "초4",
+    section: "2-6-3 대각선",
+    concepts: ["e4-2-6-3-c2"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
