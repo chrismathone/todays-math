@@ -1,5 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import {
+  assertNativeRubric,
+  type NativeRubricLegacy,
+} from "@/contracts/nativeDescriptive.contract";
 import { bareNumbers, josaFaults } from "@/lib/elementary/rules";
 import { verifyDraft } from "@/lib/examStudy/evidence";
 import * as lower from "@/lib/examStudy/families/reasoning/elementary34";
@@ -118,9 +122,32 @@ for (const f of families) {
           errors: [],
           checks: ["independent-solution", "native-rubric"],
         });
-        expect(draft.rubric?.totalPoints).toBe(2 * q.methods.length + 1);
-        const rubric = structuredClone(draft.rubric!);
-        rubric.criteria[0].scoring.partial[0].condition = "답만 썼다.";
+        const rubric = structuredClone(draft.rubric);
+        if (rubric?.revision !== 2)
+          throw Error("서술형 문항에는 개정 채점 기준이 필요합니다.");
+        expect(rubric.totalPoints).toBe(2 * q.methods.length + 1);
+        const method = rubric.criteria.find((c) => c.role === "method");
+        const partial = method?.scoring.partial.at(0);
+        if (!partial) throw Error("풀이의 부분점수 기준이 없습니다.");
+        expect(partial.condition).toBe(q.methods[0].partial);
+        partial.condition = "답만 썼다.";
+
+        // A valid legacy rubric can retain the same marks and expectations,
+        // but it cannot express the required method-level scoring rules.
+        const legacy: NativeRubricLegacy = {
+          revision: 1,
+          totalPoints: rubric.totalPoints,
+          criteria: rubric.criteria.map(
+            ({ criterionId, expected, points, alternatives, errors }) => ({
+              criterionId,
+              expected,
+              points,
+              alternatives,
+              errors,
+            }),
+          ),
+        };
+        assertNativeRubric(legacy);
         for (const edit of [
           { content: draft.content.slice(1) },
           { answer: "변조" },
@@ -128,6 +155,8 @@ for (const f of families) {
           { parameters: { ...draft.parameters, hiddenAnswer: q.answer } },
           { figureSpec: draft.figureSpec ? null : {} },
           { rubric },
+          { rubric: legacy },
+          { rubric: undefined },
         ])
           expect(compiled.verify({ ...draft, ...edit }).valid).toBe(false);
         return q;
