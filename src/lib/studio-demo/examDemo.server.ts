@@ -300,7 +300,7 @@ export async function withExamDemo<T>(
     source = null;
   }
   if (!source) return run();
-  // 기출분석은 호출마다 10초(원장님 2026-12-13 «10초씩») — 문제 추출의 빠르기와 따로
+  // 기출분석은 호출마다 5초 — 분석 완료까지 10~15초(원장님 2026-12-13) — 문제 추출의 빠르기와 따로
   const pace = STUDIO_DEMO_EXAM_PACE;
   const session = createExamDemoSession({
     entries,

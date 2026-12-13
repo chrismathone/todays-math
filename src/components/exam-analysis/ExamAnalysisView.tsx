@@ -795,6 +795,12 @@ export function SubTabs<T extends string>({
 }
 
 const POLL_MS = 4000;
+/**
+ * 분석을 연 뒤 처음 잠깐은 1초마다 읽는다 — 짧게 끝나는 분석(시연 녹화본 재생은 단계마다 1.5초)의 단계를 놓치지 않게
+ * (원장님 2026-12-13 «단계가 다 보이도록» · «10~15초 사이에 끝나야»). 그 뒤는 4초.
+ */
+const FAST_POLL_MS = 1000;
+const FAST_POLL_FOR_MS = 30_000;
 
 function PaperScreen({
   id,
@@ -843,10 +849,19 @@ function PaperScreen({
   const analyzing = detail?.status === "ANALYZING" || run !== null;
   useEffect(() => {
     if (!analyzing) return;
-    const timer = setInterval(() => {
-      readExamPaper(id).then(setDetail, () => {});
-    }, POLL_MS);
-    return () => clearInterval(timer);
+    const began = Date.now();
+    let timer: ReturnType<typeof setTimeout>;
+    const next = () => {
+      timer = setTimeout(
+        () => {
+          readExamPaper(id).then(setDetail, () => {});
+          next();
+        },
+        Date.now() - began < FAST_POLL_FOR_MS ? FAST_POLL_MS : POLL_MS,
+      );
+    };
+    next();
+    return () => clearTimeout(timer);
   }, [analyzing, id]);
 
   // 올린 직후 — 시험지를 읽으면 분석을 바로 시작한다(원장님 2026-12-08 «업로드하면 바로 분석시작되게»)

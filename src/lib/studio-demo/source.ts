@@ -28,20 +28,21 @@ export const STUDIO_DEMO_FAST_PACE: StudioDemoPace = {
 };
 
 /**
- * 🔧 기출분석 시연의 빠르기 — 원장님 2026-12-13 «5초 4초는 너무 짧고 10초씩». 녹화된 AI 호출 하나(분석 · 메타 · 총평)를
- * 실제 걸린 시간과 상관없이 10초 뒤에 돌려준다. 문제 추출(호출이 많다)은 위 `STUDIO_DEMO_FAST_PACE` 그대로.
+ * 🔧 기출분석 시연의 빠르기 — 원장님 2026-12-13 «기출분석 완료까지 10~15초 사이». 녹화된 AI 호출 하나(분석 · 메타 · 총평)를
+ * 실제 걸린 시간과 상관없이 5초 뒤에 돌려준다. 문제 추출(호출이 많다)은 위 `STUDIO_DEMO_FAST_PACE` 그대로.
+ * 분석 한 번 = 단계 머무르기 넷(아래) + 이 호출 하나 ≈ 4 × 1.5 + 5 = 11초(파일 읽기 · 저장이 1초 남짓 더한다).
  */
 export const STUDIO_DEMO_EXAM_PACE: StudioDemoPace = {
   speed: 1,
-  minMs: 10_000,
-  maxMs: 10_000,
+  minMs: 5_000,
+  maxMs: 5_000,
 };
 
 /**
  * 🔧 기출분석 시연에서 분석 단계(파일 불러오기 → 규칙 준비 → AI 호출 → 검증 · 저장)마다 머무는 시간 — 원장님 2026-12-13
- * «단계가 다 보이도록 메시지들». 화면은 4초마다 다시 읽으니(`ExamAnalysisView` POLL_MS) 그보다 길게 둔다.
+ * «단계가 다 보이도록 메시지들». 화면은 분석 직후 1초마다 다시 읽으니(`ExamAnalysisView` FAST_POLL_MS) 그보다 길게 둔다.
  */
-export const STUDIO_DEMO_EXAM_STEP_HOLD_MS = 5_000;
+export const STUDIO_DEMO_EXAM_STEP_HOLD_MS = 1_500;
 
 export interface StudioDemoSource {
   /** 알아보기 쉬운 이름(화면에 안 나온다 — 업로드 스크립트 · 보고용) */

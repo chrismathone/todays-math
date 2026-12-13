@@ -150,9 +150,15 @@ describe("단계 머무르기(원장님 «단계가 다 보이도록»)", () => 
       () => holdForExamDemo(5_000, sleep),
     );
     expect(slept).toEqual([5_000]);
-    expect(STUDIO_DEMO_EXAM_STEP_HOLD_MS).toBeGreaterThan(4_000); // 화면이 4초마다 다시 읽는다
-    expect(studioDemoDelayMs(STUDIO_DEMO_EXAM_PACE, 3_000)).toBe(10_000);
-    expect(studioDemoDelayMs(STUDIO_DEMO_EXAM_PACE, 40_000)).toBe(10_000);
+    expect(STUDIO_DEMO_EXAM_STEP_HOLD_MS).toBeGreaterThan(1_000); // 화면이 분석 직후 1초마다 다시 읽는다
+    expect(studioDemoDelayMs(STUDIO_DEMO_EXAM_PACE, 3_000)).toBe(5_000);
+    expect(studioDemoDelayMs(STUDIO_DEMO_EXAM_PACE, 40_000)).toBe(5_000);
+    // 원장님 «기출분석 완료까지 10~15초» — 단계 머무르기 넷 + 분석 호출 하나
+    const total =
+      4 * STUDIO_DEMO_EXAM_STEP_HOLD_MS +
+      studioDemoDelayMs(STUDIO_DEMO_EXAM_PACE, 26_000);
+    expect(total).toBeGreaterThanOrEqual(10_000);
+    expect(total).toBeLessThanOrEqual(13_000);
   });
 });
 
@@ -181,7 +187,7 @@ describe("재생 — 녹화본이 있으면 AI 를 부르지 않는다", () => {
     const { deps, waits } = demoDeps(stored);
     const replayed = await withExamDemo(ref(), analyze, deps);
     expect(fetcher).not.toHaveBeenCalled();
-    expect(waits).toEqual([10_000]); // 기출분석은 실제 시간과 상관없이 10초(원장님 «10초씩»)
+    expect(waits).toEqual([5_000]); // 기출분석 호출은 실제 시간과 상관없이 5초(원장님 «완료까지 10~15초»)
     expect(replayed).toEqual(real);
     expect(deps.append).not.toHaveBeenCalled();
   });
