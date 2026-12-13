@@ -145,6 +145,77 @@ export const g3SharesAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g3-shares-dots": ["e3-2-4-6-c1", "e3-2-4-6-c3"],
 };
 
+export const g3MeasureAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g3-measure-faded": ["e3-1-5-1-c2", "e3-1-5-1-c3"],
+  "reasoning-g3-measure-pin": ["e3-1-5-1-c2", "e3-1-5-1-c3"],
+  "reasoning-g3-measure-forks": ["e3-1-5-2-c1", "e3-1-5-2-c2"],
+  "reasoning-g3-measure-trail": ["e3-1-5-2-c1", "e3-1-5-2-c2"],
+  "reasoning-g3-measure-hands": ["e3-1-5-3-c2", "e3-1-5-3-c3"],
+  "reasoning-g3-measure-stars": ["e3-1-5-3-c3"],
+  "reasoning-g3-measure-lights": ["e3-1-5-4-c2", "e3-1-5-4-c3"],
+  "reasoning-g3-measure-bells": ["e3-1-5-4-c1", "e3-1-5-4-c2"],
+  "reasoning-g3-measure-printing": ["e3-1-5-5-c1", "e3-1-5-5-c2"],
+  "reasoning-g3-measure-reading": ["e3-1-5-5-c1", "e3-1-5-5-c2"],
+  "reasoning-g3-measure-jugs": ["e3-2-5-2-c3", "e3-2-5-2-c4"],
+  "reasoning-g3-measure-orders": ["e3-2-5-2-c3", "e3-2-5-2-c4"],
+  "reasoning-g3-measure-bags": ["e3-2-5-4-c2", "e3-2-5-4-c3"],
+  "reasoning-g3-measure-stones": ["e3-2-5-4-c2", "e3-2-5-4-c3"],
+  "reasoning-g3-measure-parcel": ["e3-2-5-5-c4"],
+  "reasoning-g3-measure-post": ["e3-2-5-5-c4"],
+};
+
+export const m1StatisticsAnchors: Readonly<Record<string, readonly string[]>> =
+  {
+    "reasoning-m1-statistics-corrections": ["m1-08-01-c5", "m1-08-01-c6"],
+    "reasoning-m1-statistics-mode-totals": ["m1-08-01-c5", "m1-08-01-c7"],
+    "reasoning-m1-statistics-score-gaps": ["m1-08-02-c3", "m1-08-02-c4"],
+    "reasoning-m1-statistics-reversed-leaves": ["m1-08-02-c2", "m1-08-02-c3"],
+    "reasoning-m1-statistics-retained": ["m1-08-04-c2", "m1-08-04-c5"],
+    "reasoning-m1-statistics-neighbors": ["m1-08-04-c2", "m1-08-04-c3"],
+    "reasoning-m1-statistics-meetings": ["m1-08-05-c3", "m1-08-05-c5"],
+    "reasoning-m1-statistics-mixed": ["m1-08-05-c2", "m1-08-05-c5"],
+    "reasoning-m1-statistics-rounded-share": ["m1-08-06-c1", "m1-08-06-c5"],
+    "reasoning-m1-statistics-daily-shares": ["m1-08-06-c5", "m1-08-06-c7"],
+  };
+
+export const g5PartsAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g5-parts-pasture": ["e5-1-4-1-c1", "e5-1-4-1-c2"],
+  "reasoning-g5-parts-panorama": ["e5-1-4-1-c1", "e5-1-4-1-c3"],
+  "reasoning-g5-parts-oven": ["e5-1-5-1-c1", "e5-1-5-1-c2"],
+  "reasoning-g5-parts-chocolate": ["e5-1-5-1-c1", "e5-1-5-1-c2"],
+  "reasoning-g5-parts-cycling": ["e5-1-5-2-c1", "e5-1-5-2-c2"],
+  "reasoning-g5-parts-lift": ["e5-1-5-2-c1", "e5-1-5-2-c2"],
+  "reasoning-g5-parts-climber": ["e5-1-5-4-c2"],
+  "reasoning-g5-parts-grove": ["e5-1-5-4-c2"],
+  "reasoning-g5-parts-carousel": ["e5-2-2-1-c2"],
+  "reasoning-g5-parts-grain": ["e5-2-2-1-c1", "e5-2-2-1-c2"],
+  "reasoning-g5-parts-partners": ["e5-2-2-2-c1"],
+  "reasoning-g5-parts-passes": ["e5-2-2-2-c1", "e5-2-2-2-c2"],
+  "reasoning-g5-parts-gallery": ["e5-2-2-3-c2"],
+  "reasoning-g5-parts-sheets": ["e5-2-2-3-c2"],
+  "reasoning-g5-parts-bounce": ["e5-2-2-4-c1", "e5-2-2-4-c2"],
+  "reasoning-g5-parts-paint": ["e5-2-2-4-c1", "e5-2-2-4-c2"],
+};
+
+export const g4MotionAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g4-motion-overlays": ["e4-1-2-1-c2"],
+  "reasoning-g4-motion-stencils": ["e4-1-2-1-c2"],
+  "reasoning-g4-motion-ticks": ["e4-1-2-2-c3"],
+  "reasoning-g4-motion-dots": ["e4-1-2-2-c3"],
+  "reasoning-g4-motion-shutters": ["e4-1-2-3-c3"],
+  "reasoning-g4-motion-limits": ["e4-1-2-3-c3"],
+  "reasoning-g4-motion-folds": ["e4-1-2-4-c2"],
+  "reasoning-g4-motion-ribs": ["e4-1-2-4-c2"],
+  "reasoning-g4-motion-meeting": ["e4-1-4-1-c1", "e4-1-4-1-c2"],
+  "reasoning-g4-motion-itinerary": ["e4-1-4-1-c1", "e4-1-4-1-c2"],
+  "reasoning-g4-motion-tracing": ["e4-1-4-2-c1", "e4-1-4-2-c3"],
+  "reasoning-g4-motion-stamp": ["e4-1-4-2-c1", "e4-1-4-2-c3"],
+  "reasoning-g4-motion-bands": ["e4-1-4-3-c3"],
+  "reasoning-g4-motion-sweeps": ["e4-1-4-3-c3"],
+  "reasoning-g4-motion-windows": ["e4-1-4-4-c1", "e4-1-4-4-c2"],
+  "reasoning-g4-motion-arrows": ["e4-1-4-4-c1", "e4-1-4-4-c2"],
+};
+
 export const m3MediumAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m3-root-claim": ["m3-01-01-c1", "m3-01-01-c8"],
   "reasoning-m3-single-input": ["m3-01-01-c5", "m3-01-01-c10"],
@@ -556,6 +627,10 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...g6DepthAnchors,
     ...g6RatiosAnchors,
     ...g3SharesAnchors,
+    ...g3MeasureAnchors,
+    ...m1StatisticsAnchors,
+    ...g5PartsAnchors,
+    ...g4MotionAnchors,
     ...g5MediumAnchors,
     ...g4DepthAnchors,
     ...m1DepthAnchors,

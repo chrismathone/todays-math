@@ -7,6 +7,7 @@ export { m2BridgeFamilies } from "./m2Bridge";
 export { m1MediumFamilies } from "./m1Medium";
 export { m2MediumFamilies } from "./m2Medium";
 export { m1DepthFamilies } from "./m1Depth";
+export { m1StatisticsFamilies } from "./m1Statistics";
 export { m2DepthFamilies } from "./m2Depth";
 export { exploreFamilies } from "./explore";
 export { middleFamilies } from "./middle";
