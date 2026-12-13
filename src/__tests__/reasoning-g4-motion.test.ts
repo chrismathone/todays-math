@@ -870,6 +870,29 @@ it.each(family("itinerary").cases)(
   },
 );
 
+it.each([
+  ["tracing", ["direction", "exact", "focus"], [2, 2, 3]],
+  ["stamp", ["impression", "goal"], [4, 3]],
+  ["bands", ["record", "goal"], [3, 4]],
+  ["sweeps", ["vertical", "horizontal", "stage"], [2, 2, 3]],
+  ["windows", ["direction", "plan", "view"], [2, 3, 2]],
+] as const)(
+  "%s · 그림과 숫자를 지워도 발문이 다르고 조건과 물음의 조합을 모두 다룬다",
+  (id, keys, sizes) => {
+    const { cases } = family(id);
+    const prompts = cases.map((q) => shape(q.content).replace(/[\s$]/g, ""));
+    expect(new Set(prompts).size).toBe(cases.length);
+    const combinations = cases.map((q) => keys.map((key) => q.parameters[key]));
+    expect(combinations.every((row) => row.every((v) => v !== undefined))).toBe(
+      true,
+    );
+    expect(
+      keys.map((_, i) => new Set(combinations.map((row) => row[i])).size),
+    ).toEqual(sizes);
+    expect(new Set(combinations.map(stableStringify)).size).toBe(12);
+  },
+);
+
 type Pattern = { cols: number; lines: number[][] };
 function printedGrid({ cols, lines }: Pattern) {
   return {
@@ -883,11 +906,25 @@ function printedGrid({ cols, lines }: Pattern) {
   };
 }
 it.each(family("tracing").cases)(
-  "점의 짝으로 찾은 거리와 첫 줄의 실제 위치 및 점·줄·횟수·방향별 반례 %#",
+  "점의 짝으로 찾은 거리와 겹친 세로줄 및 점·줄·횟수·방향별 반례 %#",
   (q) => {
-    const { cols, lines, exact } = q.parameters as Pattern & { exact: boolean };
+    const { cols, lines, exact, direction, focus } = q.parameters as Pattern & {
+      exact: boolean;
+      direction: string;
+      focus: string;
+    };
+    const toLeft = direction === "왼쪽";
+    const scope = (name: string) =>
+      name === "전체" ? "모든 가로줄을 통틀어" : name + "에서";
+    expect(q.content).toContain(scope(focus));
+    expect(q.content).toContain(direction + "으로 한 칸씩");
     expect(q.figureSpec).toEqual(printedGrid({ cols, lines }));
-    const meeting = (rows: number[][], one = exact, left = false) => {
+    const meeting = (
+      rows: number[][],
+      one = exact,
+      left = toLeft,
+      which = focus,
+    ) => {
       const pairs = rows.map((r) =>
         r.flatMap((a, i) =>
           r.slice(i + 1).map((b) => ({ gap: b - a, end: left ? a : b })),
@@ -899,7 +936,14 @@ it.each(family("tracing").cases)(
           row.filter((item) => item.gap === gap).map((item) => item.end),
         );
         if (ends.every((row) => (one ? row.length === 1 : row.length > 0)))
-          result.push([gap, ...ends[0]]);
+          result.push([
+            gap,
+            ...(which === "첫째 줄"
+              ? ends[0]
+              : which === "맨 아랫줄"
+                ? ends.at(-1)!
+                : [...new Set(ends.flat())].sort(numeric)),
+          ]);
       }
       return result;
     };
@@ -907,7 +951,22 @@ it.each(family("tracing").cases)(
     expect(answer.length).toBeGreaterThan(1);
     expect(meeting(lines)).toEqual(answer);
     expect(meeting(lines, !exact)).not.toEqual(answer);
-    expect(meeting(lines, exact, true)).not.toEqual(answer);
+    expect(meeting(lines, exact, !toLeft)).not.toEqual(answer);
+    for (const which of ["첫째 줄", "맨 아랫줄", "전체"])
+      for (const side of ["왼쪽", "오른쪽"]) {
+        const revised = q.content
+          .replace(scope(focus), scope(which))
+          .replace(direction + "으로 한 칸씩", side + "으로 한 칸씩");
+        const expected = meeting(lines, exact, side === "왼쪽", which);
+        expect(
+          family("tracing")
+            .solve(revised, q.figureSpec)
+            .split(", ")
+            .map(numbers),
+        ).toEqual(expected);
+        if (side !== direction || which !== focus)
+          expect(expected).not.toEqual(answer);
+      }
     const distances = answer.map(([gap]) => gap);
     for (const [i, r] of lines.entries()) {
       expect(
@@ -963,6 +1022,50 @@ it.each(family("stamp").cases)(
     expect(min * 3).toBeGreaterThan(ink.length);
     const answers = tuples(q.answer);
     expect(answers).toEqual(sizes.get(min)!.sort());
+    const { impression, goal } = q.parameters as {
+      impression: string;
+      goal: string;
+    };
+    expect(q.content).toContain(`무늬마다 ${impression} 칸`);
+    expect(q.content).toContain(`중 ${goal} 칸`);
+    const selected = (s: string) => numbers(s.split("해당하는 칸은 ")[1]);
+    expect(selected(q.answer).length).toBeGreaterThan(0);
+    // For each minimum stamp, physically lay down three sets of dots.
+    const prints = answers.map((set) => {
+      const pts = numbers(set);
+      return [0, dx, dy].map((m) => pts.map((p) => p + m));
+    });
+    for (const [i, what] of [
+      "처음 찍은",
+      "오른쪽으로 밀어 찍은",
+      "아래로 밀어 찍은",
+      "두 번 이상 찍힌",
+    ].entries()) {
+      const marked = prints.map((inked) =>
+        i === 3
+          ? ink.filter(
+              (p) => inked.filter((layer) => layer.includes(p)).length >= 2,
+            )
+          : inked[i],
+      );
+      for (const [j, how] of [
+        "모든 무늬에서 표시되는",
+        "일부 무늬에서만 표시되는",
+        "어느 무늬에서도 표시되지 않는",
+      ].entries()) {
+        const expected = ink.filter((p) => {
+          const yes = marked.some((list) => list.includes(p));
+          const no = marked.some((list) => !list.includes(p));
+          return [!no, yes && no, !yes][j];
+        });
+        const text = q.content.replace(impression, what).replace(goal, how);
+        const actual = family("stamp").solve(text, spec);
+        expect(tuples(actual)).toEqual(answers);
+        expect(selected(actual)).toEqual(expected);
+        if (what === impression && how !== goal)
+          expect(actual).not.toBe(q.answer);
+      }
+    }
     expect(answers.length).toBeGreaterThan(1);
     for (const set of answers) {
       const pts = numbers(set);
@@ -1043,7 +1146,17 @@ it.each(family("bands").cases)(
   "띠의 부분을 모두 골라 양 끝의 짝을 검산하고 연속 조건을 버린 반례를 찾는다 %#",
   (q) => {
     const { cols, lines } = q.parameters as Pattern;
-    const [before, after] = lines;
+    const [before, lower] = lines;
+    const { record, goal } = q.parameters as { record: string; goal: string };
+    expect(q.content).toContain("아랫줄에는 " + record);
+    expect(q.content).toContain(goal + "도 구하고");
+    const after = Array.from({ length: cols }, (_, i) => i + 1).filter((c) => {
+      const mark = lower.includes(
+        record.includes("띠 전체") ? cols + 1 - c : c,
+      );
+      return record.includes("빈칸") ? !mark : mark;
+    });
+    const measurements = new Map<string, number[]>();
     const spec = printedGrid({ cols, lines });
     expect(q.figureSpec).toEqual(spec);
     const runs = new Set<string>(),
@@ -1061,10 +1174,41 @@ it.each(family("bands").cases)(
       if (final.join() !== after.join()) continue;
       const a = selected[0],
         b = selected.at(-1)!;
-      (selected.length === b - a + 1 ? runs : gaps).add(`${a},${b}`);
+      const key = `${a},${b}`;
+      (selected.length === b - a + 1 ? runs : gaps).add(key);
+      if (selected.length !== b - a + 1) continue;
+      const travel = selected.flatMap((x, i) =>
+        before.includes(x)
+          ? [Math.abs(x - selected[selected.length - 1 - i])]
+          : [],
+      );
+      measurements.set(key, [
+        selected.filter((x) => before.includes(x) === after.includes(x)).length,
+        selected.length - travel.length,
+        travel.filter((x) => x > 0).length,
+        travel.reduce((sum, v) => sum + v, 0),
+      ]);
     }
     expect([...runs].sort()).toEqual(tuples(q.answer));
     expect(runs.size).toBeGreaterThan(1);
+    for (const [i, question] of [
+      "무늬가 바뀌지 않은 칸 수",
+      "처음에 비어 있던 칸 수",
+      "다른 칸으로 옮겨 간 점의 수",
+      "각 점이 움직인 칸 수의 합계",
+    ].entries()) {
+      const solved = family("bands").solve(
+        q.content.replace(goal, question),
+        spec,
+      );
+      expect(tuples(solved)).toEqual([...runs].sort());
+      const actual = solved.split(", ").map((s) => {
+        const [a, b, v] = numbers(s);
+        expect(v).toBe(measurements.get(`${a},${b}`)![i]);
+        return v;
+      });
+      if (question === goal) expect(new Set(actual).size).toBeGreaterThan(1);
+    }
     expect([...gaps].some((key) => !runs.has(key))).toBe(true);
     // A vertical flip of a single strip would leave every cell unchanged.
     expect(before).not.toEqual(after);
@@ -1127,7 +1271,7 @@ function flipCells(old: number[], swaps: number[][]) {
 }
 const readNumbers = (lines: number[][]) =>
   lines.flatMap((row, i) => row.map((n) => i * 4 + n));
-type Best = { count: number; first: Set<number> };
+type Best = { count: number; first: Set<number>; sequences: number[][] };
 it.each(family("sweeps").cases)(
   "뒤집기 순서 전수와 전체 줄·가로·세로·최소 조건별 반례 %#",
   (q) => {
@@ -1135,36 +1279,72 @@ it.each(family("sweeps").cases)(
     const spec = printedGrid({ cols, lines });
     expect(q.figureSpec).toEqual(spec);
     const original = readNumbers(lines);
+    const { horizontal, vertical, stage } = q.parameters as {
+      horizontal: string;
+      vertical: string;
+      stage: string;
+    };
+    expect(q.content).toContain(
+      `맨 ${vertical} 두 가로줄의 ${horizontal} 두 칸씩`,
+    );
+    expect(q.content).toContain(`통틀어 ${stage} 뒤집을`);
+    const correctRow = (x: number) => x <= 8 === (vertical === "위");
+    const correctCol = (x: number) =>
+      [1, 2, 5, 6, 9, 10, 13, 14].includes(x) === (horizontal === "왼쪽");
+    const target = Array.from({ length: 16 }, (_, i) => i + 1).filter(
+      (x) => correctRow(x) && correctCol(x),
+    );
     const result: Best[] = Array.from({ length: 3 }, () => ({
       count: Infinity,
       first: new Set<number>(),
+      sequences: [],
     }));
-    function trial(dots: number[], n: number, first: number) {
-      const top = dots.every((x) => x <= 8),
-        left = dots.every((x) => [1, 2, 5, 6, 9, 10, 13, 14].includes(x));
+    function trial(dots: number[], sequence: number[]) {
+      const n = sequence.length;
+      const top = dots.every(correctRow),
+        left = dots.every(correctCol);
       for (const [i, ok] of [top && left, top, left].entries()) {
         const item = result[i];
         if (!ok || n > item.count) continue;
         if (n < item.count) {
           item.count = n;
           item.first.clear();
+          item.sequences.length = 0;
         }
-        item.first.add(first);
+        item.first.add(sequence[0]);
+        item.sequences.push(sequence);
       }
       if (n === 4) return;
       for (const [i, swaps] of exchanges.entries())
-        trial(flipCells(dots, swaps), n + 1, n === 0 ? i : first);
+        trial(flipCells(dots, swaps), [...sequence, i]);
     }
-    trial(original, 0, -1);
-    const report = ({ count, first }: Best) => [
-      count,
-      ...[...first].sort(numeric).map((i) => stripNames[i]),
-    ];
+    trial(original, []);
+    const report = ({ count, sequences }: Best, choice = stage) => {
+      const moves = new Set(
+        sequences.flatMap((path) =>
+          choice === "처음"
+            ? path.slice(0, 1)
+            : choice === "마지막에"
+              ? path.slice(-1)
+              : path,
+        ),
+      );
+      return [count, ...[...moves].sort(numeric).map((i) => stripNames[i])];
+    };
     const [all, top, left] = result;
     expect(report(all)).toEqual([
       numbers(q.answer)[0],
       ...q.answer.split("줄은 ")[1].split(", "),
     ]);
+    for (const choice of ["처음", "마지막에", "한 번이라도"]) {
+      const altered = q.content.replace(`통틀어 ${stage}`, `통틀어 ${choice}`);
+      const solved = family("sweeps").solve(altered, spec);
+      expect(report(all, choice)).toEqual([
+        numbers(solved)[0],
+        ...solved.split("줄은 ")[1].split(", "),
+      ]);
+      if (stage !== choice) expect(solved).not.toBe(q.answer);
+    }
     expect(report(top)).not.toEqual(report(all));
     expect(report(left)).not.toEqual(report(all));
     // Replay the actual published witnesses, including every intermediate
@@ -1172,6 +1352,7 @@ it.each(family("sweeps").cases)(
     const start = q.steps.findIndex((s) => s.startsWith("다음은 실제로"));
     expect(start).toBeGreaterThan(0);
     const opening = new Set<number>();
+    const replayed: string[] = [];
     for (const example of q.steps.slice(start + 1, -1)) {
       let before = original;
       const frames = [
@@ -1180,6 +1361,9 @@ it.each(family("sweeps").cases)(
         ),
       ];
       expect(frames).toHaveLength(all.count);
+      replayed.push(
+        frames.map(([, name]) => stripNames.indexOf(name)).join(","),
+      );
       for (const [i, [, name, changes, after]] of frames.entries()) {
         const index = stripNames.indexOf(name);
         if (i === 0) opening.add(index);
@@ -1191,13 +1375,16 @@ it.each(family("sweeps").cases)(
         );
         before = next;
       }
-      expect(before).toEqual([1, 2, 5, 6]);
+      expect(before).toEqual(target);
     }
     expect(opening).toEqual(all.first);
+    expect(replayed.sort()).toEqual(
+      all.sequences.map((seq) => seq.join(",")).sort(),
+    );
     // Swapping only one pair of cells per turn cannot achieve the bound.
     const crossings =
-      original.filter((v) => v > 8).length +
-      original.filter((v) => [3, 4, 7, 8, 11, 12, 15, 16].includes(v)).length;
+      original.filter((v) => !correctRow(v)).length +
+      original.filter((v) => !correctCol(v)).length;
     expect(crossings).toBeGreaterThan(all.count);
     // Without the minimum, two applications of any disallowed first move
     // give the original board from which an optimal sequence still works.
@@ -1278,8 +1465,19 @@ const turns = [
   [3, 12, 14, 5],
   [6, 7, 11, 10],
 ];
-function starRecords(holes: number[], backward = false) {
-  const views = [0, 1, 2, 3].map(
+function starRecords(
+  holes: number[],
+  plan: string,
+  backward: boolean,
+  hidden: boolean,
+) {
+  const schedule =
+    plan === "quarter"
+      ? [0, 1, 2, 3]
+      : plan === "middle"
+        ? [0, 1, 3, 2]
+        : [0, 2, 3, 1];
+  const views = schedule.map(
     (t) =>
       new Set(
         holes.map((n) => {
@@ -1293,7 +1491,9 @@ function starRecords(holes: number[], backward = false) {
     for (let s = p + 1; s <= 16; s++)
       entries.push({
         pair: `${p},${s}`,
-        counts: views.map((v) => Number(v.has(p)) + Number(v.has(s))),
+        counts: views.map(
+          (v) => Number(v.has(p) !== hidden) + Number(v.has(s) !== hidden),
+        ),
       });
   return entries;
 }
@@ -1307,16 +1507,29 @@ const fitting = (
     .map((v) => v.pair)
     .sort();
 it.each(family("windows").cases)(
-  "별 위치 전수와 구멍 하나씩·시계 방향·네 관찰의 독립성 및 실제 정답 변동 %#",
+  "별 위치 전수와 구멍 하나씩·회전 순서와 방향·보인 별과 가려진 별·네 관찰의 독립성 %#",
   (q) => {
-    const { cols, lines, observations } = q.parameters as Pattern & {
-      observations: number[];
-    };
+    const { cols, lines, observations, plan, direction, view } =
+      q.parameters as Pattern & {
+        observations: number[];
+        plan: string;
+        direction: string;
+        view: string;
+      };
     const spec = printedGrid({ cols, lines });
     expect(q.figureSpec).toEqual(spec);
     expect(numbers(q.content)).toEqual([90, ...observations, 1]);
     const holes = readNumbers(lines),
-      all = starRecords(holes);
+      backward = direction === "시계 반대 방향",
+      hidden = view === "가려진",
+      all = starRecords(holes, plan, backward, hidden);
+    expect(q.content).toContain(direction + "으로");
+    expect(q.content).toContain(
+      "돌리기 전과 한 번씩 돌린 직후에 " + view + " 별의 수는 차례로",
+    );
+    expect(q.content.match(/반 바퀴/g)?.length ?? 0).toBe(
+      plan === "quarter" ? 0 : plan === "middle" ? 1 : 2,
+    );
     const solutions = fitting(all, observations);
     expect(solutions).toEqual(tuples(q.answer));
     expect(solutions.length).toBeGreaterThan(1);
@@ -1324,10 +1537,22 @@ it.each(family("windows").cases)(
       solutions.every((s) => numbers(s).includes(n)),
     );
     expect(numbers(q.answer.split("이다. ")[1])).toEqual(fixed);
-    expect(fitting(starRecords(holes, true), observations)).not.toEqual(
-      solutions,
-    );
+    expect(
+      fitting(starRecords(holes, plan, !backward, hidden), observations),
+    ).not.toEqual(solutions);
     const f = family("windows");
+    expect(
+      fitting(starRecords(holes, plan, backward, !hidden), observations),
+    ).not.toEqual(solutions);
+    expect(
+      ["quarter", "middle", "ends"].some(
+        (other) =>
+          fitting(
+            starRecords(holes, other, backward, hidden),
+            observations,
+          ).join("/") !== solutions.join("/"),
+      ),
+    ).toBe(true);
     for (const [i] of observations.entries()) {
       const free = fitting(all, observations, i);
       expect(free.length).toBeGreaterThan(solutions.length);
@@ -1347,7 +1572,12 @@ it.each(family("windows").cases)(
     for (const [i, p] of holes.entries()) {
       const revised = { ...spec, dots: spec.dots.filter((_, j) => i !== j) };
       const actual = fitting(
-        starRecords(holes.filter((v) => v !== p)),
+        starRecords(
+          holes.filter((v) => v !== p),
+          plan,
+          backward,
+          hidden,
+        ),
         observations,
       );
       expect(actual).not.toEqual(solutions);
