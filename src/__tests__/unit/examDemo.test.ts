@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * 기출분석 시연(원장님 2026-12-13 «시연 계정이 기출분석에 올리고 분석하면 미리 한 번 실제로 돌려 저장해 둔 결과를
- * 마치 지금 분석하는 것처럼» · «재생은 실제 × 0.2, 한 호출당 최소 1.5초 · 최대 6초»).
+ * 마치 지금 분석하는 것처럼» · 기출분석 녹화본 재생은 분석 완료까지 30~40초).
  * 가로채는 층은 Claude 전송(`callClaude`)이다 — 엔진 · 저장은 평소 길을 그대로 지나간다. 실호출 금지(가짜 SSE).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,10 +10,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/db", () => ({ db: {} }));
 
 import { callClaude } from "@/lib/exam-analysis/claudeTransport";
-import {
-  holdForExamDemo,
-  runWithExamClaudeInterceptor,
-} from "@/lib/exam-analysis/claudeIntercept";
+import { holdForExamDemo } from "@/lib/exam-analysis/claudeIntercept";
 import { analyzeExam } from "@/lib/exam-analysis/engine";
 import {
   appendExamDemo,
@@ -125,7 +122,7 @@ afterEach(() => {
 });
 
 describe("재생 빠르기(한 곳의 상수)", () => {
-  it("새 시연은 실제 × 0.2 를 1.5초 ~ 6초로 자른다", () => {
+  it("문제 추출의 기본 재생 시간은 실제 × 0.2 를 1.5초 ~ 6초로 자른다", () => {
     expect(STUDIO_DEMO_FAST_PACE).toEqual({
       speed: 0.2,
       minMs: 1500,
@@ -138,28 +135,39 @@ describe("재생 빠르기(한 곳의 상수)", () => {
 });
 
 describe("단계 머무르기(원장님 «단계가 다 보이도록»)", () => {
-  it("시연 녹화본이 걸린 흐름에서만 머물고, 평소에는 바로 돌아간다", async () => {
-    const slept: number[] = [];
-    const sleep = async (ms: number) => {
-      slept.push(ms);
-    };
-    await holdForExamDemo(5_000, sleep);
-    expect(slept).toEqual([]);
-    await runWithExamClaudeInterceptor(
-      (_request, send) => send(),
-      () => holdForExamDemo(5_000, sleep),
+  it("첫 녹화에는 기존 1.5초를 쓰고 재생할 때만 각 단계를 길게 보여 준다", async () => {
+    const recording = demoDeps();
+    await withExamDemo(ref(), holdForExamDemo, recording.deps);
+    expect(recording.waits).toEqual([1_500]);
+
+    await withExamDemo(ref(), analyze, recording.deps);
+    const replay = demoDeps(recording.stored);
+    await withExamDemo(ref(), holdForExamDemo, replay.deps);
+    await withExamDemo(
+      ref("teacher@example.test"),
+      holdForExamDemo,
+      replay.deps,
     );
-    expect(slept).toEqual([5_000]);
-    expect(STUDIO_DEMO_EXAM_STEP_HOLD_MS).toBeGreaterThan(1_000); // 화면이 분석 직후 1초마다 다시 읽는다
-    expect(studioDemoDelayMs(STUDIO_DEMO_EXAM_PACE, 3_000)).toBe(5_000);
-    expect(studioDemoDelayMs(STUDIO_DEMO_EXAM_PACE, 40_000)).toBe(5_000);
-    // 원장님 «기출분석 완료까지 10~15초» — 단계 머무르기 넷 + 분석 호출 하나
-    const total =
-      4 * STUDIO_DEMO_EXAM_STEP_HOLD_MS +
-      studioDemoDelayMs(STUDIO_DEMO_EXAM_PACE, 26_000);
-    expect(total).toBeGreaterThanOrEqual(10_000);
-    expect(total).toBeLessThanOrEqual(13_000);
+    await holdForExamDemo();
+    expect(replay.waits).toEqual([STUDIO_DEMO_EXAM_STEP_HOLD_MS]);
   });
+
+  // 문항 누락으로 한 번 재분석해도 네 단계는 한 번씩만 거친다.
+  it.each([
+    [1, 3_000],
+    [1, 120_000],
+    [2, 3_000],
+    [2, 120_000],
+  ])(
+    "기출분석 응답 %i회(녹화당 %i ms)를 네 단계 포함 30~40초에 재생한다",
+    (responseCount, recordedMs) => {
+      const delay = studioDemoDelayMs(STUDIO_DEMO_EXAM_PACE, recordedMs);
+      expect(delay).toBe(5_000);
+      const total = 4 * STUDIO_DEMO_EXAM_STEP_HOLD_MS + responseCount * delay;
+      expect(total).toBeGreaterThanOrEqual(30_000);
+      expect(total).toBeLessThanOrEqual(40_000);
+    },
+  );
 });
 
 describe("녹화 — 녹화본이 없으면 실제로 부르고 남긴다", () => {
@@ -187,7 +195,7 @@ describe("재생 — 녹화본이 있으면 AI 를 부르지 않는다", () => {
     const { deps, waits } = demoDeps(stored);
     const replayed = await withExamDemo(ref(), analyze, deps);
     expect(fetcher).not.toHaveBeenCalled();
-    expect(waits).toEqual([5_000]); // 기출분석 호출은 실제 시간과 상관없이 5초(원장님 «완료까지 10~15초»)
+    expect(waits).toEqual([5_000]);
     expect(replayed).toEqual(real);
     expect(deps.append).not.toHaveBeenCalled();
   });
@@ -201,7 +209,7 @@ describe("재생 — 녹화본이 있으면 AI 를 부르지 않는다", () => {
     );
     fetcher.mockClear();
     const chunks: string[] = [];
-    const { deps: replay } = demoDeps(stored);
+    const { deps: replay, waits } = demoDeps(stored);
     const result = await withExamDemo(
       ref(),
       () =>
@@ -214,6 +222,7 @@ describe("재생 — 녹화본이 있으면 AI 를 부르지 않는다", () => {
       replay,
     );
     expect(fetcher).not.toHaveBeenCalled();
+    expect(waits).toEqual([5_000]);
     expect(chunks.join("")).toBe(ANALYSIS);
     expect(result.text).toBe(ANALYSIS);
   });
