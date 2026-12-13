@@ -91,6 +91,7 @@ function compile(source: Sources) {
     ...source.m2EquationsLessons,
     ...source.m2GraphLessons,
     ...source.m2TrianglesLessons,
+    ...source.m2QuadrilateralsLessons,
   ];
   return {
     reasoningAuthors,

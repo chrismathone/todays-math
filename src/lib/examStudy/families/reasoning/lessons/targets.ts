@@ -1665,6 +1665,86 @@ export const lessonTargets = {
     section: "삼각형의 내심",
     concepts: ["m2-05-04-c13"],
   },
+  "m2-lesson-c-order": {
+    grade: "중2",
+    section: "평행사변형의 성질",
+    concepts: ["m2-05-05-c1", "m2-05-05-c2", "m2-05-05-c3"],
+  },
+  "m2-lesson-c-parallelogram": {
+    grade: "중2",
+    section: "평행사변형의 성질",
+    concepts: ["m2-05-05-c4", "m2-05-05-c9"],
+  },
+  "m2-lesson-c-neighbors": {
+    grade: "중2",
+    section: "평행사변형의 성질",
+    concepts: ["m2-05-05-c6", "m2-05-05-c8"],
+  },
+  "m2-lesson-c-sufficient": {
+    grade: "중2",
+    section: "평행사변형이 되는 조건",
+    concepts: ["m2-05-06-c1", "m2-05-06-c2", "m2-05-06-c3"],
+  },
+  "m2-lesson-c-angle-rule": {
+    grade: "중2",
+    section: "평행사변형이 되는 조건",
+    concepts: ["m2-05-06-c4"],
+  },
+  "m2-lesson-c-one-pair": {
+    grade: "중2",
+    section: "평행사변형이 되는 조건",
+    concepts: ["m2-05-06-c6", "m2-05-06-c7"],
+  },
+  "m2-lesson-c-two-definitions": {
+    grade: "중2",
+    section: "직사각형, 마름모, 정사각형",
+    concepts: ["m2-05-07-c1", "m2-05-07-c2", "m2-05-07-c3"],
+  },
+  "m2-lesson-c-turn-square": {
+    grade: "중2",
+    section: "직사각형, 마름모, 정사각형",
+    concepts: ["m2-05-07-c6", "m2-05-07-c11"],
+  },
+  "m2-lesson-c-recognize": {
+    grade: "중2",
+    section: "직사각형, 마름모, 정사각형",
+    concepts: ["m2-05-07-c7", "m2-05-07-c8"],
+  },
+  "m2-lesson-c-square-gate": {
+    grade: "중2",
+    section: "직사각형, 마름모, 정사각형",
+    concepts: ["m2-05-07-c9", "m2-05-07-c10"],
+  },
+  "m2-lesson-c-trapezoid": {
+    grade: "중2",
+    section: "등변사다리꼴, 여러 가지 사각형",
+    concepts: ["m2-05-08-c1", "m2-05-08-c2", "m2-05-08-c7"],
+  },
+  "m2-lesson-c-families": {
+    grade: "중2",
+    section: "등변사다리꼴, 여러 가지 사각형",
+    concepts: ["m2-05-08-c5", "m2-05-08-c6", "m2-05-08-c8"],
+  },
+  "m2-lesson-c-midpoints": {
+    grade: "중2",
+    section: "등변사다리꼴, 여러 가지 사각형",
+    concepts: ["m2-05-08-c9"],
+  },
+  "m2-lesson-c-slide-area": {
+    grade: "중2",
+    section: "평행선과 삼각형의 넓이",
+    concepts: ["m2-05-09-c1", "m2-05-09-c2", "m2-05-09-c3"],
+  },
+  "m2-lesson-c-trapezoid-area": {
+    grade: "중2",
+    section: "평행선과 삼각형의 넓이",
+    concepts: ["m2-05-09-c5"],
+  },
+  "m2-lesson-c-same-area": {
+    grade: "중2",
+    section: "평행선과 삼각형의 넓이",
+    concepts: ["m2-05-09-c6"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
