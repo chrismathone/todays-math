@@ -25,6 +25,7 @@ import {
   workspaceMenuSchema,
   workspacePreviewMenusUnavailable,
   EXAM_ANALYSIS_PREVIEW_ACCOUNT_IDS,
+  EXAM_ANALYSIS_PREVIEW_BRANCH_IDS,
   type AccountAccess,
 } from "@/contracts/accountAccess.contract";
 import {
@@ -329,6 +330,51 @@ describe("열기 전 미리 쓰는 계정(원장님 2026-12-13)", () => {
     const off = ALL_WORKSPACE_MENUS.filter((m) => m !== "examAnalysis");
     expect(
       examAnalysisAllowed({ ...account("owner", off), id: previewId }),
+    ).toBe(false);
+  });
+});
+
+describe("열기 전 미리 쓰는 지점(원장님 2026-12-13 «침산 선생님 전부»)", () => {
+  const previewBranch = EXAM_ANALYSIS_PREVIEW_BRANCH_IDS[0];
+  it("그 지점 선생님은 명단에 없어도 메뉴 · API 가 열린다", () => {
+    const teacher = {
+      ...account("teacher"),
+      id: "teacher-x",
+      branchId: previewBranch,
+    };
+    expect(examAnalysisAllowed(teacher)).toBe(true);
+    expect(
+      accountRouteAllowed(teacher, "GET", "/api/exam-analysis/papers"),
+    ).toBe(true);
+    expect(
+      workspacePreviewMenusUnavailable({
+        id: "teacher-x",
+        branchId: previewBranch,
+        isSuperAdmin: false,
+      }),
+    ).toEqual([]);
+  });
+  it("다른 지점 · 지점 없음 · 개인 메뉴에서 끈 선생님은 닫힌다", () => {
+    expect(
+      examAnalysisAllowed({
+        ...account("teacher"),
+        id: "t",
+        branchId: "other-branch",
+      }),
+    ).toBe(false);
+    expect(
+      examAnalysisAllowed({ ...account("teacher"), id: "t", branchId: null }),
+    ).toBe(false);
+    expect(
+      workspacePreviewMenusUnavailable({ id: "t", branchId: "other-branch" }),
+    ).toEqual(["examAnalysis"]);
+    const off = ALL_WORKSPACE_MENUS.filter((m) => m !== "examAnalysis");
+    expect(
+      examAnalysisAllowed({
+        ...account("teacher", off),
+        id: "t",
+        branchId: previewBranch,
+      }),
     ).toBe(false);
   });
 });
