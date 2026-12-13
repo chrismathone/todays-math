@@ -6919,6 +6919,46 @@ export const lessonTargets = {
     section: "2-6-1 평균 알아보기",
     concepts: ["e5-2-6-1-c1", "e5-2-6-1-c2", "e5-2-6-1-c3"],
   },
+  "g5-lesson-high-best-group": {
+    grade: "초5",
+    section: "1-1-1 덧셈과 뺄셈 / 곱셈과 나눗셈이 섞여 있는 식",
+    concepts: ["e5-1-1-1-c1", "e5-1-1-1-c2", "e5-1-1-1-c5"],
+  },
+  "g5-lesson-high-same-target": {
+    grade: "초5",
+    section: "1-1-2 덧셈, 뺄셈, 곱셈(나눗셈)이 섞여 있는 식",
+    concepts: ["e5-1-1-2-c1"],
+  },
+  "g5-lesson-high-reversed-key": {
+    grade: "초5",
+    section: "1-1-3 덧셈, 뺄셈, 곱셈, 나눗셈이 섞여 있는 식",
+    concepts: ["e5-1-1-3-c1", "e5-1-1-3-c2", "e5-1-1-3-c3"],
+  },
+  "g5-lesson-high-recover-rule": {
+    grade: "초5",
+    section: "1-3-2 대응 관계를 식으로 나타내기",
+    concepts: ["e5-1-3-2-c1", "e5-1-3-2-c2", "e5-1-3-2-c3"],
+  },
+  "g5-lesson-high-two-sizes": {
+    grade: "초5",
+    section: "1-3-3 생활 속에서 대응 관계를 찾아 식으로 나타내기",
+    concepts: ["e5-1-3-3-c1", "e5-1-3-3-c2"],
+  },
+  "g5-lesson-high-equal-perimeters": {
+    grade: "초5",
+    section: "1-6-1 정다각형과 사각형의 둘레",
+    concepts: ["e5-1-6-1-c1", "e5-1-6-1-c2", "e5-1-6-1-c3"],
+  },
+  "g5-lesson-high-strip-squares": {
+    grade: "초5",
+    section: "1-6-2 1cm², 직사각형과 정사각형의 넓이",
+    concepts: ["e5-1-6-2-c2", "e5-1-6-2-c3", "e5-1-6-2-c4"],
+  },
+  "g5-lesson-high-floor-budget": {
+    grade: "초5",
+    section: "1-6-3 1cm²보다 더 큰 넓이의 단위",
+    concepts: ["e5-1-6-3-c1", "e5-1-6-3-c2"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
