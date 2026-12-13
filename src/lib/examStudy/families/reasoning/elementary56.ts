@@ -27,4 +27,5 @@ export { g6ContrastLessons } from "./lessons/g6Contrast";
 export { g5StandardLessons } from "./lessons/g5Standard";
 export { g5LowerLessons } from "./lessons/g5Lower";
 export { g6LowerLessons } from "./lessons/g6Lower";
+export { g5AccessLessons } from "./lessons/g5Access";
 export { g6StandardLessons } from "./lessons/g6Standard";

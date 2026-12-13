@@ -6574,6 +6574,151 @@ export const lessonTargets = {
     section: "2-6-2 평균을 이용하여 문제해결하기",
     concepts: ["e5-2-6-2-c1", "e5-2-6-2-c3"],
   },
+  "g5-lesson-access-sealed-packs": {
+    grade: "초5",
+    section: "1-2-1 약수와 배수",
+    concepts: ["e5-1-2-1-c1", "e5-1-2-1-c2"],
+  },
+  "g5-lesson-access-rows-pair": {
+    grade: "초5",
+    section: "1-2-2 약수와 배수의 관계",
+    concepts: ["e5-1-2-2-c1", "e5-1-2-2-c2"],
+  },
+  "g5-lesson-access-divisor-list": {
+    grade: "초5",
+    section: "1-2-3 공약수와 최대공약수",
+    concepts: ["e5-1-2-3-c1", "e5-1-2-3-c2", "e5-1-2-3-c3"],
+  },
+  "g5-lesson-access-smaller-gcd": {
+    grade: "초5",
+    section: "1-2-4 최대공약수 구하는 방법",
+    concepts: ["e5-1-2-4-c1", "e5-1-2-4-c3"],
+  },
+  "g5-lesson-access-team-divide": {
+    grade: "초5",
+    section: "1-2-4 최대공약수 구하는 방법",
+    concepts: ["e5-1-2-4-c2"],
+  },
+  "g5-lesson-access-first-common": {
+    grade: "초5",
+    section: "1-2-5 공배수와 최소공배수",
+    concepts: ["e5-1-2-5-c1", "e5-1-2-5-c2"],
+  },
+  "g5-lesson-access-bells-window": {
+    grade: "초5",
+    section: "1-2-5 공배수와 최소공배수",
+    concepts: ["e5-1-2-5-c2", "e5-1-2-5-c3"],
+  },
+  "g5-lesson-access-longer-gap": {
+    grade: "초5",
+    section: "1-2-6 최소공배수 구하는 방법",
+    concepts: ["e5-1-2-6-c1", "e5-1-2-6-c3"],
+  },
+  "g5-lesson-access-booklet-cut": {
+    grade: "초5",
+    section: "1-2-6 최소공배수 구하는 방법",
+    concepts: ["e5-1-2-6-c2"],
+  },
+  "g5-lesson-access-table-stamps": {
+    grade: "초5",
+    section: "1-3-1 두 양 사이의 대응 관계",
+    concepts: ["e5-1-3-1-c1", "e5-1-3-1-c2", "e5-1-3-1-c3"],
+  },
+  "g5-lesson-access-hat-rule": {
+    grade: "초5",
+    section: "1-3-2 대응 관계를 식으로 나타내기",
+    concepts: ["e5-1-3-2-c1", "e5-1-3-2-c2", "e5-1-3-2-c3"],
+  },
+  "g5-lesson-access-paper-refold": {
+    grade: "초5",
+    section: "1-4-1 크기가 같은 분수 알아보기",
+    concepts: ["e5-1-4-1-c1", "e5-1-4-1-c3"],
+  },
+  "g5-lesson-access-equal-tag": {
+    grade: "초5",
+    section: "1-4-1 크기가 같은 분수 알아보기",
+    concepts: ["e5-1-4-1-c2", "e5-1-4-1-c3"],
+  },
+  "g5-lesson-access-last-reduction": {
+    grade: "초5",
+    section: "1-4-2 분수를 간단하게 나타내기",
+    concepts: ["e5-1-4-2-c1", "e5-1-4-2-c2"],
+  },
+  "g5-lesson-access-once-cancel": {
+    grade: "초5",
+    section: "1-4-2 분수를 간단하게 나타내기",
+    concepts: ["e5-1-4-2-c1", "e5-1-4-2-c2", "e5-1-4-2-c3"],
+  },
+  "g5-lesson-access-line-up": {
+    grade: "초5",
+    section: "1-4-3 통분",
+    concepts: ["e5-1-4-3-c1", "e5-1-4-3-c2"],
+  },
+  "g5-lesson-access-printed-denominator": {
+    grade: "초5",
+    section: "1-4-3 통분",
+    concepts: ["e5-1-4-3-c1", "e5-1-4-3-c2", "e5-1-4-3-c3"],
+  },
+  "g5-lesson-access-read-fair": {
+    grade: "초5",
+    section: "1-4-4 분수의 크기 비교",
+    concepts: ["e5-1-4-4-c1", "e5-1-4-4-c2"],
+  },
+  "g5-lesson-access-decimal-gate": {
+    grade: "초5",
+    section: "1-4-5 분수와 소수의 크기 비교",
+    concepts: ["e5-1-4-5-c1", "e5-1-4-5-c2", "e5-1-4-5-c3"],
+  },
+  "g5-lesson-access-joining-cuts": {
+    grade: "초5",
+    section: "1-5-1 진분수의 덧셈",
+    concepts: ["e5-1-5-1-c1", "e5-1-5-1-c2"],
+  },
+  "g5-lesson-access-paint-order": {
+    grade: "초5",
+    section: "1-5-1 진분수의 덧셈",
+    concepts: ["e5-1-5-1-c1", "e5-1-5-1-c2"],
+  },
+  "g5-lesson-access-mixed-parts": {
+    grade: "초5",
+    section: "1-5-2 대분수의 덧셈",
+    concepts: ["e5-1-5-2-c1", "e5-1-5-2-c2"],
+  },
+  "g5-lesson-access-full-bottles": {
+    grade: "초5",
+    section: "1-5-2 대분수의 덧셈",
+    concepts: ["e5-1-5-2-c1", "e5-1-5-2-c2"],
+  },
+  "g5-lesson-access-check-small-cut": {
+    grade: "초5",
+    section: "1-5-3 진분수의 뺄셈",
+    concepts: ["e5-1-5-3-c1", "e5-1-5-3-c2"],
+  },
+  "g5-lesson-access-margin-gap": {
+    grade: "초5",
+    section: "1-5-3 진분수의 뺄셈",
+    concepts: ["e5-1-5-3-c1", "e5-1-5-3-c2"],
+  },
+  "g5-lesson-access-unpack-one": {
+    grade: "초5",
+    section: "1-5-4 대분수의 뺄셈",
+    concepts: ["e5-1-5-4-c1", "e5-1-5-4-c2"],
+  },
+  "g5-lesson-access-loop-trace": {
+    grade: "초5",
+    section: "1-6-1 정다각형과 사각형의 둘레",
+    concepts: ["e5-1-6-1-c1", "e5-1-6-1-c3", "e5-1-6-1-c4"],
+  },
+  "g5-lesson-access-square-sticker": {
+    grade: "초5",
+    section: "1-6-2 1cm², 직사각형과 정사각형의 넓이",
+    concepts: ["e5-1-6-2-c1", "e5-1-6-2-c2", "e5-1-6-2-c3", "e5-1-6-2-c4"],
+  },
+  "g5-lesson-access-triangle-pair": {
+    grade: "초5",
+    section: "1-6-4 평행사변형과 삼각형의 넓이",
+    concepts: ["e5-1-6-4-c1", "e5-1-6-4-c2", "e5-1-6-4-c4", "e5-1-6-4-c5"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
