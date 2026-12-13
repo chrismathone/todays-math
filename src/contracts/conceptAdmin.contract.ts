@@ -76,6 +76,44 @@ export const conceptLectureAdminSchema = z.strictObject({
   reviewedAt: isoDateTimeSchema.nullable(),
   publishedAt: isoDateTimeSchema.nullable(),
   gate: conceptPublishGateSchema,
+  /** 보류한 주소는 null이다. 일반 계정은 보류 여부만 받아 빈 영상 칸도 그리지 않는다. */
+  productionHeld: z.literal(true).optional(),
+  /** 보류 사유는 관리자에게만 전달한다. */
+  productionIssue: z.string().min(1).optional(),
+  productionAction: z.enum(["wait", "attach"]).optional(),
+  /** 승인된 강의 문항의 발문과 읽을 수 있는 발행본만 내려간다. */
+  checks: z
+    .array(
+      z.strictObject({
+        number: z.int().positive(),
+        content: z.string().min(1),
+        figureSvg: z.string().min(1).optional(),
+      }),
+    )
+    .optional(),
+  books: z
+    .array(
+      z.strictObject({
+        bookId: uuidSchema,
+        editionId: uuidSchema,
+        title: z.string(),
+        label: z.string(),
+        publishedAt: isoDateTimeSchema,
+        pages: z.array(z.string()),
+        placements: z
+          .array(
+            z.strictObject({
+              page: z.string(),
+              numbers: z.array(z.int().positive()),
+            }),
+          )
+          .optional(),
+      }),
+    )
+    .optional(),
+  uploadPrivacy: z
+    .enum(["unlisted", "private", "public", "unknown"])
+    .optional(),
 });
 export type ConceptLectureAdmin = z.infer<typeof conceptLectureAdminSchema>;
 
@@ -99,6 +137,14 @@ export const conceptUnitSchema = z.strictObject({
   code: z.string(),
   orderIndex: z.number().int(),
   lectures: conceptLectureCountsSchema,
+  /** 목록을 아직 받지 않았으면 생략한다. 업로드는 불일치 기록까지 포함한다. */
+  production: z
+    .strictObject({
+      produced: z.boolean(),
+      uploaded: z.boolean(),
+      mismatch: z.boolean(),
+    })
+    .optional(),
 });
 export type ConceptUnit = z.infer<typeof conceptUnitSchema>;
 

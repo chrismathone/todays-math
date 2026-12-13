@@ -16,6 +16,7 @@ import {
   PaperStrip,
   type PaperStripPage,
 } from "@/components/paper-strip/PaperStrip";
+import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
 import { A4_DIMENSIONS } from "@/components/print/tokens";
 
 // jsdom 에는 모달 API 가 없다.
@@ -135,6 +136,32 @@ describe("지면 띠", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "닫기" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(opener).toHaveFocus();
+  });
+
+  it("고르기 창 안의 확대 취소는 쪽 단추로만 돌아가고 다음 취소가 바깥 창에 닿는다", () => {
+    const cancel = vi.fn();
+    render(
+      <PickerDialog
+        title="발행본별 지면"
+        returnFocus={{ current: null }}
+        onClose={cancel}
+      >
+        <PaperStrip pages={[page(1), page(2)]} hint="" />
+      </PickerDialog>,
+    );
+    const opener = screen.getByRole("button", { name: "2쪽 확대" });
+    fireEvent.click(opener);
+    const expanded = screen.getByRole("dialog", { name: "지면 확대 보기" });
+    const outer = screen.getByRole("dialog", { name: "발행본별 지면" });
+    fireEvent(
+      expanded,
+      new Event("cancel", { cancelable: true, bubbles: false }),
+    );
+    expect(cancel).not.toHaveBeenCalled();
+    expect(expanded).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
+    fireEvent(outer, new Event("cancel", { cancelable: true, bubbles: false }));
+    expect(cancel).toHaveBeenCalledTimes(1);
   });
 
   it("크게 볼 수 없는 자리(조판 중 · 조판하지 못한 구획)는 단추가 없고, 크게 보는 창의 쪽 수에도 들지 않는다", () => {

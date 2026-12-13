@@ -15,6 +15,7 @@ import { operationalClassListWhere } from "@/lib/class/operationalClass";
  *
  * ⚠️ **공유 DB 에 시험용 강의를 넣지 말 것**(브리프 §1.4) — 원장님 화면에 그대로 보인다.
  */
+import type { Prisma } from "@prisma/client";
 import type { ErrorCode } from "@/contracts/common.contract";
 import type {
   ConceptBoard,
@@ -39,15 +40,26 @@ import {
   assembleConceptBoard,
   buildConceptBoard,
   toAdminLecture,
+  type AdminLectureRowLike,
   type BoardClassInput,
   type BoardUnitInput,
 } from "./adminBoard";
 import { parseLectureMeta } from "./lectureMeta";
+import { loadLectureLinks, type GetBookActor } from "./lectureLinks";
 import {
   planLectureChange,
   type LectureActionInput,
 } from "./lectureTransition";
 import { planRegistration } from "./registerPlan";
+import { withProduction } from "./unitStatus";
+import { currentProduction } from "./productionService";
+import {
+  inspectProduction,
+  lockProductionVersion,
+  readSource,
+  rowKey,
+  type Source,
+} from "./productionSource";
 
 export type ServiceResult<T> =
   | { ok: true; data: T }
@@ -65,6 +77,23 @@ const fail = (
   message: string,
   details?: unknown,
 ): ServiceResult<never> => ({ ok: false, status, code, message, details });
+
+/** 반 표·차시·쓰기 응답에서 보류 영상의 주소와 게시 가능 판정을 함께 가린다. */
+function lectureForScreen(
+  row: AdminLectureRowLike,
+  source: Source | null,
+  canEdit: boolean,
+): ConceptLectureAdmin {
+  const info = inspectProduction(source, row);
+  if (info.productionIssue) {
+    return {
+      ...toAdminLecture({ ...row, videoUrl: null }),
+      productionHeld: true,
+      ...(canEdit ? { productionIssue: info.productionIssue } : {}),
+    };
+  }
+  return { ...toAdminLecture(row), ...info };
+}
 
 const LECTURE_ORDER = [
   { sortOrder: "asc" as const },
@@ -170,9 +199,11 @@ export async function loadConceptBoard(
   viewer: ScopeViewer,
   canEdit: boolean,
   now: Date,
+  getActor?: GetBookActor,
 ): Promise<ConceptBoard> {
-  const [classes, units] = await Promise.all([
+  const [classes, source, units] = await Promise.all([
     loadBoardClasses(viewer, now),
+    currentProduction(),
     db.unit.findMany({ select: UNIT_SELECT, orderBy: { orderIndex: "asc" } }),
   ]);
   const classIds = classes.map((c) => c.id);
@@ -223,43 +254,71 @@ export async function loadConceptBoard(
           select: { studentId: true, lectureId: true, completedAt: true },
         });
 
-  return assembleConceptBoard({
-    ...base,
-    // 「오늘」은 학원 시간(KST) — daily-review · 학생 목록과 같은 셈(`kstDate.ts` 한 곳)
-    today: kstDateOf(now),
-    canEdit,
-    lectures,
-    views,
-  });
+  const linked = await loadLectureLinks(lectures, getActor);
+  const board = assembleConceptBoard(
+    {
+      ...base,
+      // 「오늘」은 학원 시간(KST) — daily-review · 학생 목록과 같은 셈(`kstDate.ts` 한 곳)
+      today: kstDateOf(now),
+      canEdit,
+      lectures,
+      views,
+    },
+    (row) => ({
+      ...lectureForScreen(row, source, canEdit),
+      ...linked.get(row.id),
+    }),
+  );
+  board.units = withProduction(board.units, source?.document.entries ?? null);
+  return board;
 }
 
 /** 전체 차시 — 교육과정 차례로 전부, 차시마다 강의 수 */
 export async function loadConceptUnits(
   canEdit: boolean,
 ): Promise<ConceptUnits> {
-  const [units, lectures] = await Promise.all([
+  const [units, lectures, source] = await Promise.all([
     db.unit.findMany({ select: UNIT_SELECT, orderBy: { orderIndex: "asc" } }),
     db.conceptLecture.findMany({ select: { unitId: true, status: true } }),
+    currentProduction(),
   ]);
   const counts = countsByUnit(lectures);
-  return { canEdit, units: units.map((u) => toUnit(u, counts.get(u.id))) };
+  return {
+    canEdit,
+    units: withProduction(
+      units.map((u) => toUnit(u, counts.get(u.id))),
+      source?.document.entries ?? null,
+    ),
+  };
 }
 
 /** 한 차시 — 오른쪽 차시 판 */
 export async function loadUnitLectures(
   unitId: string,
+  getActor?: GetBookActor,
+  canEdit = false,
 ): Promise<ServiceResult<ConceptUnitLectures>> {
   const unit = await db.unit.findUnique({ where: { id: unitId } });
   if (!unit) return fail(404, "NOT_FOUND", "차시를 찾을 수 없습니다.");
-  const lectures = await db.conceptLecture.findMany({
-    where: { unitId },
-    orderBy: LECTURE_ORDER,
-  });
+  const [lectures, source] = await Promise.all([
+    db.conceptLecture.findMany({
+      where: { unitId },
+      orderBy: LECTURE_ORDER,
+    }),
+    currentProduction(),
+  ]);
+  const linked = await loadLectureLinks(lectures, getActor);
   return {
     ok: true,
     data: {
-      unit: toUnit(unit, countsByUnit(lectures).get(unit.id)),
-      lectures: lectures.map(toAdminLecture),
+      unit: withProduction(
+        [toUnit(unit, countsByUnit(lectures).get(unit.id))],
+        source?.document.entries ?? null,
+      )[0]!,
+      lectures: lectures.map((row) => ({
+        ...lectureForScreen(row, source, canEdit),
+        ...linked.get(row.id),
+      })),
     },
   };
 }
@@ -280,6 +339,11 @@ export async function registerLectureFromMeta(input: {
   const parsed = parseLectureMeta(input.raw);
   if (!parsed.ok) return fail(422, "VALIDATION_ERROR", parsed.message);
   const { meta } = parsed;
+  const { productionIssue } = inspectProduction(await currentProduction(), {
+    sourceJobId: meta.jobId,
+    videoUrl: meta.videoUrl,
+  });
+  if (productionIssue) return fail(409, "CONFLICT", productionIssue);
 
   // 등록 계획기의 «차시를 알 수 없습니다» 문구는 CLI 용(`--unit`)이라 화면 문구를 따로 둔다.
   if (!meta.unitCode && !input.unitId)
@@ -351,13 +415,51 @@ export async function registerLectureFromMeta(input: {
   }
 }
 
-/** 게시 · 게시 내리기 · 다시 게시 · 끝까지 봤다 · 주소 넣기 — 규칙은 `planLectureChange` 한 곳 */
+class ProductionTableMissing extends Error {}
+class ProductionChanged extends Error {}
+
+/** P2021로 실패한 트랜잭션은 재사용할 수 없다. 목록 표 조회에 한해서만 배포 전 경로를 다시 연다. */
+async function sourceForChange(tx: Prisma.TransactionClient) {
+  try {
+    return await readSource(tx);
+  } catch (error) {
+    if (isPrismaErrorCode(error, "P2021")) throw new ProductionTableMissing();
+    throw error;
+  }
+}
+
 export async function applyLectureAction(
   id: string,
   input: LectureActionInput,
   now: Date,
 ): Promise<ServiceResult<ConceptLectureAdmin>> {
-  const row = await db.conceptLecture.findUnique({ where: { id } });
+  try {
+    return await db.$transaction(
+      (tx) => changeLecture(tx, id, input, now, true),
+      { isolationLevel: "ReadCommitted" },
+    );
+  } catch (error) {
+    if (error instanceof ProductionTableMissing)
+      return db.$transaction((tx) => changeLecture(tx, id, input, now, false));
+    if (error instanceof ProductionChanged || isPrismaErrorCode(error, "P2034"))
+      return fail(
+        409,
+        "CONFLICT",
+        "제작 목록이나 강의가 바뀌었습니다. 다시 확인하세요.",
+      );
+    throw error;
+  }
+}
+
+/** 게시 · 게시 내리기 · 다시 게시 · 끝까지 봤다 · 주소 넣기 — 규칙은 `planLectureChange` 한 곳 */
+async function changeLecture(
+  tx: Prisma.TransactionClient,
+  id: string,
+  input: LectureActionInput,
+  now: Date,
+  hasListTable: boolean,
+): Promise<ServiceResult<ConceptLectureAdmin>> {
+  const row = await tx.conceptLecture.findUnique({ where: { id } });
   if (!row) return fail(404, "NOT_FOUND", "강의를 찾을 수 없습니다.");
 
   const plan = planLectureChange(row, input, now);
@@ -372,9 +474,22 @@ export async function applyLectureAction(
     );
   }
 
+  const guard = input.action === "publish" || input.action === "video";
+  const source = guard && hasListTable ? await sourceForChange(tx) : null;
+  if (guard && source) {
+    const { productionIssue } = inspectProduction(
+      source,
+      {
+        ...row,
+        ...plan.patch,
+      },
+      input.action,
+    );
+    if (productionIssue) return fail(409, "CONFLICT", productionIssue);
+  }
   if (Object.keys(plan.patch).length > 0) {
     // 읽은 뒤에 다른 창이 상태나 주소를 바꿨으면 쓰지 않는다 — 판정은 **읽은 행**에 대한 것이다.
-    const { count } = await db.conceptLecture.updateMany({
+    const { count } = await tx.conceptLecture.updateMany({
       where: { id, status: row.status, videoUrl: row.videoUrl },
       data: plan.patch,
     });
@@ -385,7 +500,19 @@ export async function applyLectureAction(
         "다른 곳에서 먼저 바뀌었습니다. 다시 불러온 뒤 하세요.",
       );
   }
-  const updated = await db.conceptLecture.findUnique({ where: { id } });
+  if (guard && hasListTable) {
+    // 강의 행을 기다리는 중 새 판이 들어올 수 있다. 잠금 후 별도 문장으로 방금 커밋된 판을 읽는다.
+    // 처음 받은 목록도 판 변경이다. 여기서 실패를 반환하면 앞선 갱신이 커밋되므로 반드시 던진다.
+    await lockProductionVersion(tx);
+    const latest = await tx.conceptProductionList.findUnique({
+      where: rowKey,
+      select: { revision: true },
+    });
+    if (latest?.revision !== source?.revision) throw new ProductionChanged();
+  }
+  const updated = await tx.conceptLecture.findUnique({ where: { id } });
   if (!updated) return fail(404, "NOT_FOUND", "강의를 찾을 수 없습니다.");
-  return { ok: true, data: toAdminLecture(updated) };
+  // 내리기와 시청 확인은 보류와 무관하게 진행하되, 기다리는 동안 보류된 주소도 가린다.
+  const visible = !guard && hasListTable ? await sourceForChange(tx) : source;
+  return { ok: true, data: lectureForScreen(updated, visible, true) };
 }

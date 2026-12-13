@@ -232,6 +232,41 @@ describe("② 남의 반은 안 보인다", () => {
   });
 });
 
+describe("운영 반만 진도 판에 표시", () => {
+  it("종강 시각과 같거나 비활성이면 제외하고 미래 종강과 권한 범위를 보존한다", async () => {
+    const { loadConceptBoard } = await import("@/lib/concept/adminService");
+    const now = new Date("2026-12-13T01:00:00Z");
+    await db.class.update({
+      where: { id: CLASS_A_ID },
+      data: { closedAt: now },
+    });
+    await db.class.update({
+      where: { id: CLASS_B_ID },
+      data: { closedAt: new Date(+now + 1) },
+    });
+    await db.class.update({
+      where: { id: CLASS_STARVED_ID },
+      data: { active: false },
+    });
+    const own = await loadConceptBoard(account(), false, now);
+    const ids = own.rows.map((r) => r.classId);
+    expect(ids).toContain(CLASS_B_ID);
+    for (const id of [CLASS_A_ID, CLASS_STARVED_ID, CLASS_OTHER_ID])
+      expect(ids).not.toContain(id);
+    const all = await loadConceptBoard(
+      account({ isSuperAdmin: true, isAdmin: true }),
+      true,
+      now,
+    );
+    expect(all.rows.map((r) => r.classId)).toContain(CLASS_OTHER_ID);
+    expect(
+      all.rows.some(
+        (r) => r.classId === CLASS_A_ID || r.classId === CLASS_STARVED_ID,
+      ),
+    ).toBe(false);
+  });
+});
+
 describe("③ n/m 과 안 본 학생 이름 — 같은 모집단", () => {
   it("🔴 퇴원 학생은 m 에도 이름에도 없고, n + 이름 수 = m 이다", async () => {
     seedPublishedOnUnitA();

@@ -1,0 +1,249 @@
+{
+  "chrome": "158.0.8127.109",
+  "external": 0,
+  "errors": [],
+  "scenes": [
+    {
+      "key": "week",
+      "width": 1280,
+      "height": 900,
+      "objects": 210,
+      "pairs": 221,
+      "overflow": [],
+      "overlap": [],
+      "affordance": [],
+      "scroll": [],
+      "table": [
+        261,
+        154,
+        582,
+        510
+      ],
+      "plate": [
+        860,
+        153,
+        400,
+        705
+      ]
+    },
+    {
+      "key": "plate",
+      "width": 1280,
+      "height": 983,
+      "objects": 217,
+      "pairs": 220,
+      "overflow": [],
+      "overlap": [],
+      "affordance": [],
+      "scroll": [],
+      "table": [
+        261,
+        154,
+        582,
+        510
+      ],
+      "plate": [
+        860,
+        153,
+        400,
+        814
+      ]
+    },
+    {
+      "key": "status",
+      "width": 1280,
+      "height": 900,
+      "objects": 174,
+      "pairs": 321,
+      "overflow": [],
+      "overlap": [],
+      "affordance": [],
+      "scroll": [],
+      "table": [
+        261,
+        338,
+        358,
+        199
+      ],
+      "plate": null
+    },
+    {
+      "key": "pick",
+      "width": 1280,
+      "height": 900,
+      "objects": 1585,
+      "pairs": 1333,
+      "overflow": [],
+      "overlap": [],
+      "affordance": [],
+      "scroll": [
+        [
+          "DIV 학년\n전체 학년\n중1\n중2\n중3\n보기\n전체 ",
+          7430
+        ]
+      ],
+      "table": [
+        222,
+        244,
+        821,
+        7970
+      ],
+      "plate": null
+    },
+    {
+      "key": "preview",
+      "width": 1280,
+      "height": 900,
+      "objects": 73,
+      "pairs": 64,
+      "overflow": [],
+      "overlap": [],
+      "affordance": [],
+      "scroll": [],
+      "table": [
+        261,
+        215,
+        998,
+        343
+      ],
+      "plate": null
+    }
+  ],
+  "regressions": [
+    {
+      "key": "mockup12",
+      "width": 1536,
+      "page": 0,
+      "scroll": 0,
+      "overlap": false,
+      "active": 12,
+      "maxNameLines": 1,
+      "longest": {
+        "lines": 2,
+        "overflow": 0
+      },
+      "folded": 0,
+      "valid": true
+    },
+    {
+      "key": "mockup12",
+      "width": 1366,
+      "page": 0,
+      "scroll": 0,
+      "overlap": false,
+      "active": 12,
+      "maxNameLines": 1,
+      "longest": {
+        "lines": 2,
+        "overflow": 0
+      },
+      "folded": 0,
+      "valid": true
+    },
+    {
+      "key": "mockup12",
+      "width": 1280,
+      "page": 0,
+      "scroll": 0,
+      "overlap": false,
+      "active": 12,
+      "maxNameLines": 1,
+      "longest": {
+        "lines": 3,
+        "overflow": 0
+      },
+      "folded": 0,
+      "valid": true
+    },
+    {
+      "key": "mockup12",
+      "width": 400,
+      "page": 0,
+      "scroll": 179,
+      "overlap": false,
+      "active": 12,
+      "maxNameLines": 1,
+      "longest": {
+        "lines": 3,
+        "overflow": 0
+      },
+      "folded": 0,
+      "valid": true
+    },
+    {
+      "key": "stress25",
+      "width": 1536,
+      "page": 0,
+      "scroll": 0,
+      "overlap": false,
+      "active": 24,
+      "maxNameLines": 3,
+      "longest": {
+        "lines": 2,
+        "overflow": 0
+      },
+      "folded": 1,
+      "valid": true
+    },
+    {
+      "key": "stress25",
+      "width": 1280,
+      "page": 0,
+      "scroll": 0,
+      "overlap": false,
+      "active": 24,
+      "maxNameLines": 3,
+      "longest": {
+        "lines": 3,
+        "overflow": 0
+      },
+      "folded": 1,
+      "valid": true
+    },
+    {
+      "key": "stress25",
+      "width": 400,
+      "page": 0,
+      "scroll": 179,
+      "overlap": false,
+      "active": 24,
+      "maxNameLines": 3,
+      "longest": {
+        "lines": 3,
+        "overflow": 0
+      },
+      "folded": 1,
+      "valid": true
+    },
+    {
+      "key": "viewer",
+      "width": 1536,
+      "page": 0,
+      "scroll": 0,
+      "overlap": false,
+      "active": 12,
+      "maxNameLines": 1,
+      "longest": {
+        "lines": 2,
+        "overflow": 0
+      },
+      "folded": 0,
+      "valid": true
+    },
+    {
+      "key": "noviews",
+      "width": 1536,
+      "page": 0,
+      "scroll": 0,
+      "overlap": false,
+      "active": 12,
+      "maxNameLines": 1,
+      "longest": {
+        "lines": 2,
+        "overflow": 0
+      },
+      "folded": 0,
+      "valid": true
+    }
+  ]
+}

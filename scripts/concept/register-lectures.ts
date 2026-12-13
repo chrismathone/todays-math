@@ -1,6 +1,7 @@
 /**
  * 오늘의 개념 강의 등록 — 제작 도구 `meta.json` → **초안까지만** (D-123 ⑥′).
  *
+ *   npx tsx scripts/concept/register-lectures.ts --production=<제작 폴더> [--send | --write-list=<목록 파일>]
  *   npx tsx scripts/concept/register-lectures.ts --meta=<meta.json> [--meta=…] [--unit=J30501] [--sort=N]
  *   npx tsx scripts/concept/register-lectures.ts --dir=<projects 폴더>     # <폴더>/<프로젝트>/output/meta.json
  *   npx tsx scripts/concept/register-lectures.ts … --offline              # DB 없이 — 시드 단원표, 중복 검사 없음
@@ -14,8 +15,8 @@
  * 파일을 읽고 · 차시표와 기존 강의를 가져와 · 계획을 찍고 · `--apply` 면 쓰는 껍데기다.
  * **판단을 여기 다시 적지 마라** — 수맥 CLI 는 판단과 쓰기가 한 파일에 섞여 시험이 없었다.
  *
- * ⚠️ 2026-09-15 현재 `concept_lecture` 표는 **공유 DB 에 없다**(마이그레이션 미적용 초안).
- *    dry-run 은 그 사실을 찍고 «기존 강의 없음»으로 계획한다. `--apply` 는 멈춘다.
+ * 제작 목록 모드는 DB를 전혀 열지 않는다. 지문과 업로드 기록을 묶어 서버에 보내거나
+ * 관리자용 파일로 저장하고, 확정은 관리자 화면에서만 한다.
  *
  * 쓰기는 `isAdmin` 계정만이다(강의는 서비스 공용 목록 — 브리프 §2.1). `--actor` 가 관리자가
  * 아니면 멈춘다 — 화면에서 못 하는 일은 CLI 로도 못 한다(수맥 원칙).
@@ -36,7 +37,16 @@ import {
 } from "../../src/lib/concept/registerPlan";
 import { buildUnitCodePrefixes } from "../../src/lib/problemCode";
 
+import { runProduction } from "./production";
+import {
+  readSource as readProduction,
+  inspectProduction,
+} from "../../src/lib/concept/productionSource";
+
+class ManualRegistrationConflict extends Error {}
+
 const USAGE = [
+  "제작 목록: npx tsx scripts/concept/register-lectures.ts --production=<제작 폴더> [--send | --write-list=<파일>]",
   "사용법: npx tsx scripts/concept/register-lectures.ts (--dir=<projects 폴더> | --meta=<meta.json> …)",
   "        [--unit=<차시 코드>] [--sort=N] [--offline] [--apply --actor=<관리자 이메일>]",
 ].join("\n");
@@ -109,7 +119,7 @@ function printStep(step: PlanStep): void {
     console.log(`    «${d.title}» → ${step.unitCode} ${step.unitLabel}`);
     console.log(
       `    길이 ${clock(d.seconds)} · 순서 ${d.sortOrder} · ` +
-        `주소 ${d.videoUrl ?? "없음(주소 없는 초안)"} · 잡 ${d.sourceJobId ?? "없음"} · ` +
+        `주소 ${d.videoUrl ? "있음" : "없음(주소 없는 초안)"} · 잡 ${d.sourceJobId ?? "없음"} · ` +
         `고지 ${d.disclosure ? "있음" : "없음"}`,
     );
   } else if (step.kind === "skip") {
@@ -146,11 +156,30 @@ async function loadExisting(
 }
 
 async function main(): Promise<number> {
+  if (args.some((a) => /^--(production|send|write-list)(=|$)/.test(a))) {
+    const root = valueOf("production");
+    const file = valueOf("write-list");
+    if (
+      !root ||
+      (file && has("send")) ||
+      args.length !== (file || has("send") ? 2 : 1) ||
+      args.some((a) => !/^--(production=.+|send|write-list=.+)$/.test(a))
+    )
+      die(USAGE);
+    try {
+      await runProduction(root, has("send"), file);
+      return 0;
+    } catch {
+      die(
+        "제작 목록을 처리하지 못했습니다. 영상·메타 파일, 업로드 일지, 서명 설정과 서버 주소를 확인하세요.",
+        1,
+      );
+    }
+  }
   const unknown = args.filter(
     (a) => a.startsWith("--") && !KNOWN_FLAGS.has(a.slice(2).split("=")[0]!),
   );
-  if (unknown.length > 0)
-    die(`${USAGE}\n\n모르는 플래그: ${unknown.join(" ")}`);
+  if (unknown.length > 0) die(USAGE);
 
   const apply = has("apply");
   const offline = has("offline");
@@ -280,23 +309,30 @@ async function main(): Promise<number> {
       const creates = plan.steps.filter(
         (s): s is Extract<PlanStep, { kind: "create" }> => s.kind === "create",
       );
-      const ids = await prisma.$transaction(async (tx) => {
-        const out: string[] = [];
-        for (const step of creates) {
-          // 계약을 한 번 더 지난다 — 계획과 쓰기 사이에 차시 id 가 붙는 자리다.
-          const data = conceptLectureDraftSchema.parse({
-            ...step.draft,
-            unitId: unitIdByCode.get(step.unitCode),
-          });
-          const row = await tx.conceptLecture.create({
-            // 언제나 draft 다. 게시는 사람이 화면에서 누른다 — 이 CLI 에는 게시 길이 없다.
-            data: { ...data, status: "draft", createdById: actor.id },
-            select: { id: true },
-          });
-          out.push(row.id);
-        }
-        return out;
-      });
+      const ids = await prisma.$transaction(
+        async (tx) => {
+          const production = await readProduction(tx);
+          const out: string[] = [];
+          for (const step of creates) {
+            // 계약을 한 번 더 지난다 — 계획과 쓰기 사이에 차시 id 가 붙는 자리다.
+            const data = conceptLectureDraftSchema.parse({
+              ...step.draft,
+              unitId: unitIdByCode.get(step.unitCode),
+            });
+            const { productionIssue } = inspectProduction(production, data);
+            if (productionIssue)
+              throw new ManualRegistrationConflict(productionIssue);
+            const row = await tx.conceptLecture.create({
+              // 언제나 draft 다. 게시는 사람이 화면에서 누른다 — 이 CLI 에는 게시 길이 없다.
+              data: { ...data, status: "draft", createdById: actor.id },
+              select: { id: true },
+            });
+            out.push(row.id);
+          }
+          return out;
+        },
+        { isolationLevel: "Serializable" },
+      );
       console.log(
         `  초안 ${ids.length}건을 만들었습니다 — 학생에게 보이려면 검수 후 게시하세요.`,
       );
@@ -312,6 +348,10 @@ async function main(): Promise<number> {
 main()
   .then((code) => process.exit(code))
   .catch((error: unknown) => {
-    console.error(error);
+    console.error(
+      error instanceof ManualRegistrationConflict
+        ? error.message
+        : "등록하지 못했습니다. 강의 파일과 연결 설정을 확인하세요.",
+    );
     process.exit(1);
   });

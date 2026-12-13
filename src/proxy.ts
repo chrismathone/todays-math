@@ -13,6 +13,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { auth } from "@/lib/auth";
+import { PRODUCTION_MAX_BYTES } from "@/contracts/conceptProduction.contract";
+import { jsonError } from "@/lib/apiResponse";
 import { requestedCallbackUrl } from "@/lib/callbackUrl";
 import {
   normalizeStudentReturnTo,
@@ -138,6 +140,18 @@ function isLabRead(method: string, pathname: string): boolean {
 
 export const proxy = auth(async (req) => {
   const { pathname } = req.nextUrl;
+  // 제작 도구의 수신 POST만 먼저 끊는다. 분할 전송과 실제 바이트 한도는 라우트에서 검사한다.
+  if (
+    req.method === "POST" &&
+    pathname === "/api/concept/production" &&
+    Number(req.headers.get("content-length")) > PRODUCTION_MAX_BYTES
+  ) {
+    return jsonError(
+      "PAYLOAD_TOO_LARGE",
+      "제작 목록 요청 크기가 1MiB를 넘습니다.",
+      413,
+    );
+  }
   // User cookies do not authenticate machine work. Each exact endpoint requires
   // its own protocol-bound HMAC and durable job lease before any side effect.
   if (ontologyMachineRoute(req.method, pathname)) return NextResponse.next();
