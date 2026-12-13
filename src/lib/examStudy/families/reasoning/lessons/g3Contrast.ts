@@ -170,7 +170,7 @@ export const g3ContrastLessons = [
         "직사각형의 네 귀퉁이는 모두 직각이다.",
         mark(
           one
-            ? "자른 선과 원래 두 변의 일부가 삼각형 하나를 이룬다. 원래 귀퉁이 $1$개가 자른 선 밖에 온전히 남는다."
+            ? "자른 선과 원래 두 변의 일부가 삼각형 하나를 이룬다. 이 조각에 남은 원래 귀퉁이 $1$개는 자른 선 위에 없어 직각이 그대로이다."
             : "자른 선의 두 끝에서 직각이 나뉘고 다른 귀퉁이 $2$개는 그대로 남아 두 삼각형에 하나씩 들어간다.",
           "잘라 생긴 조각 수만 말했다.",
           "해당 꼭짓점에 접은 종이의 직각을 맞춰도 된다.",
@@ -187,7 +187,18 @@ export const g3ContrastLessons = [
       );
     },
     check([n], one) {
-      const count = range(1, n).reduce((s) => s + (one ? 4 - 3 : 4 - 2), 0);
+      // Original corners are 0–3 in order. A cut on two sides adds points 4 and 5.
+      const cut = one ? [4, 5] : [0, 2];
+      const kept = one
+        ? [[0, 4, 5]]
+        : [
+            [0, 1, 2],
+            [0, 2, 3],
+          ];
+      const right = kept.filter(
+        (piece) => piece.filter((v) => !cut.includes(v)).length === 1,
+      );
+      const count = range(1, n).flatMap(() => right).length;
       return proof(
         `직각삼각형 $${count}$개, 자른 선 위에 없는 원래 귀퉁이`,
         count / n,
