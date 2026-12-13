@@ -14,6 +14,7 @@ import {
   foundationAnchors,
 } from "@/lib/examStudy/families/reasoning/concepts";
 import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
+import { textbookVarietyKeys } from "@/lib/textbook/server/quickCreate/variety";
 import { studyProblem } from "@/components/exam-practice/examStudyClient";
 import { CURRICULUM_UNITS } from "../../../prisma/seed-data/units";
 
@@ -45,6 +46,39 @@ describe("기본부터 심화하까지 처음부터 서술형인 추론 과제",
       }),
     ).toThrow("중간값 검산");
   }, 15000);
+
+  it("숫자를 지운 발문이 같은 차시의 다른 유형과 겹치지 않고 변형은 한 문항류에 속한다", async () => {
+    const { reasoningAuthors } = await loadReasoningCollections();
+    const sections = new Map(
+      grades.flatMap((g) =>
+        getConceptBlankCoreGradeBank(g).concepts.map(
+          (c) => [c.id, c.section] as const,
+        ),
+      ),
+    );
+    const existing = new Map<string, string>();
+    const newFamilies = new Set<string>();
+    for (const author of reasoningAuthors) {
+      const unitId = sections.get(conceptsOfStrategy(author.id)[0])!;
+      for (const task of author.cases) {
+        // A rendered figure participates in the stem. This batch is text-only.
+        if (task.figureSpec) continue;
+        const { familyId, stemKey } = textbookVarietyKeys({
+          id: author.id,
+          unitId,
+          familyKey: "reasoning:" + author.id,
+          content: task.content,
+        });
+        const previous = existing.get(stemKey);
+        const current = Object.hasOwn(foundationAnchors, author.id);
+        if (current) newFamilies.add(familyId);
+        if (previous && (current || Object.hasOwn(foundationAnchors, previous)))
+          expect(previous, task.content).toBe(author.id);
+        existing.set(stemKey, author.id);
+      }
+    }
+    expect(newFamilies.size).toBe(Object.keys(foundationAnchors).length);
+  });
 
   it("출제 원문부터 잘못된 중간값과 채점 근거도 각 유형에서 독립적으로 검출한다", async () => {
     const { reasoningAuthors } = await loadReasoningCollections();
