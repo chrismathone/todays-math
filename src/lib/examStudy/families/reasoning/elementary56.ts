@@ -20,3 +20,4 @@ export { g5NumbersLessons } from "./lessons/g5Numbers";
 export { g5GeometryLessons } from "./lessons/g5Geometry";
 export { g5SolidDataLessons } from "./lessons/g5SolidData";
 export { g6SpaceLessons } from "./lessons/g6Space";
+export { g6RatioTermsLessons } from "./lessons/g6RatioTerms";

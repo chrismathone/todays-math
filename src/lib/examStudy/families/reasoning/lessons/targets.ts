@@ -2505,6 +2505,71 @@ export const lessonTargets = {
     section: "2-3-6 여러 가지 모양 만들기",
     concepts: ["e6-2-3-6-c1"],
   },
+  "g6-lesson-c-read": {
+    grade: "초6",
+    section: "1-4-2 비",
+    concepts: ["e6-1-4-2-c2"],
+  },
+  "g6-lesson-c-reference": {
+    grade: "초6",
+    section: "1-4-3 비율",
+    concepts: ["e6-1-4-3-c1", "e6-1-4-3-c2", "e6-1-4-3-c3"],
+  },
+  "g6-lesson-c-same-units": {
+    grade: "초6",
+    section: "1-4-4 비율이 사용되는 경우",
+    concepts: ["e6-1-4-4-c3"],
+  },
+  "g6-lesson-c-percent": {
+    grade: "초6",
+    section: "1-4-5 백분율",
+    concepts: ["e6-1-4-5-c2"],
+  },
+  "g6-lesson-c-actual": {
+    grade: "초6",
+    section: "1-4-6 백분율이 사용되는 경우",
+    concepts: ["e6-1-4-6-c3"],
+  },
+  "g6-lesson-c-strip": {
+    grade: "초6",
+    section: "1-5-2 띠그래프로 나타내기",
+    concepts: ["e6-1-5-2-c3"],
+  },
+  "g6-lesson-c-proportion": {
+    grade: "초6",
+    section: "1-5-3 원그래프",
+    concepts: ["e6-1-5-3-c2"],
+  },
+  "g6-lesson-c-labels": {
+    grade: "초6",
+    section: "1-5-4 원그래프로 나타내기",
+    concepts: ["e6-1-5-4-c3"],
+  },
+  "g6-lesson-c-trend": {
+    grade: "초6",
+    section: "1-5-5 여러 가지 그래프 비교하기",
+    concepts: ["e6-1-5-5-c2"],
+  },
+  "g6-lesson-c-denominator": {
+    grade: "초6",
+    section: "2-1-2 분모가 다른 (분수)÷(분수) 알아보기",
+    concepts: ["e6-2-1-2-c1"],
+  },
+  "g6-lesson-c-as-fraction": {
+    grade: "초6",
+    section: "2-1-3 (자연수)÷(분수) 알아보기",
+    concepts: ["e6-2-1-3-c1"],
+  },
+  "g6-lesson-c-zero": {
+    grade: "초6",
+    section: "2-4-1 비의 성질 알아보기",
+    concepts: ["e6-2-4-1-c4"],
+  },
+  "g6-lesson-c-equal-rates": {
+    grade: "초6",
+    section: "2-4-3 비례식 알아보기",
+    concepts: ["e6-2-4-3-c3"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
