@@ -419,10 +419,13 @@ describe("시험지 한 장 — mathlab 영어 화면의 차례 · 문구", () =
     fireEvent.click(
       screen.getByRole("button", { name: /학교 공지 지표 입력/ }),
     );
-    fireEvent.change(screen.getByPlaceholderText("73.4"), {
+    const box = within(
+      screen.getByRole("dialog", { name: "학교 공지 지표 입력" }),
+    );
+    fireEvent.change(box.getByRole("textbox", { name: "과목평균" }), {
       target: { value: "73.4" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "저장" }));
+    fireEvent.click(box.getByRole("button", { name: "저장" }));
     await waitFor(() =>
       expect(calls.find((c) => c.method === "PATCH")?.url).toBe(`${API}/p1`),
     );

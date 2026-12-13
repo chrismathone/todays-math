@@ -471,60 +471,82 @@
   justify-content: space-between;
   font-size: 14px;
 }
-.statGrid3,
-.statGrid5 {
-  display: grid;
-  gap: 8px;
+/* 입력은 겹쳐 뜨는 창(PickerDialog — «양식 저장» 창과 같은 틀 · 원장님 2026-12-13 «오버레이로 · 칸이 너무 큼직»).
+   창 폭은 내용만큼(560px), 칸은 숫자 자리 수만큼 좁게 · 단위는 칸 바로 뒤. */
+.statsDialogWidth {
+  display: contents;
+  --workspace-dialog-max-width: 560px;
 }
-.statGrid3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.statGrid5 {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-.statField,
-.statGrade {
+.statsForm {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  color: var(--learn-muted);
-  font-size: 12px;
+  gap: 14px;
+  padding: 16px 20px 20px;
+}
+.statRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.statLegend {
+  margin: 0 0 8px;
+  color: var(--learn-ink);
+  font-size: 13px;
   font-weight: 600;
 }
-.statField > span:last-child {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+.statLegend span {
+  font-weight: 500;
 }
-.statField input,
-.statGrade input {
-  width: 100%;
-  min-height: 40px;
-  padding: 0 10px;
+.statField {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--learn-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.statField input {
+  box-sizing: border-box;
+  height: 34px;
+  padding: 0 8px;
   border: 1px solid var(--learn-control);
-  border-radius: 8px;
+  border-radius: 6px;
+  background: var(--learn-surface);
   color: var(--learn-ink);
   font: inherit;
   font-size: 14px;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
-.statGrade {
-  text-align: center;
+.statField input[data-size="subjectAverage"],
+.statField input[data-size="standardDeviation"] {
+  width: calc(7ch + 18px);
 }
-.statGrade input {
-  text-align: center;
+.statField input[data-size="examinees"] {
+  width: calc(5ch + 18px);
+}
+.statField input[data-size="grade"] {
+  width: calc(4ch + 18px);
+}
+.statField input[data-size="source"] {
+  width: min(24ch, 100%);
+  text-align: left;
 }
 .statField small {
   color: var(--ba-faint);
   font-size: 12px;
+  font-weight: 500;
 }
 .statActions {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.statActions > :last-child:not(:first-child):not(:nth-child(2)) {
-  margin-left: auto;
 }
 .statValues {
   display: flex;

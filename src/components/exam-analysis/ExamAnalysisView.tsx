@@ -842,6 +842,7 @@ function PaperScreen({
   const [patchError, setPatchError] = useState<string | null>(null);
   /** 머리의 [학교 공지 지표 입력]으로 연 입력 칸(원장님 2026-12-13 — 본문 위 열기 줄을 걷었다) */
   const [statsOpen, setStatsOpen] = useState(false);
+  const statsOpener = useRef<HTMLButtonElement>(null);
   const uid = useId();
   const subIds: TabIds<Sub> = {
     tab: (t) => `${uid}-subtab-${t}`,
@@ -1021,8 +1022,9 @@ function PaperScreen({
           <>
             {/* A안(원장님 2026-12-07) — mathlab «문제은행에 추가» 자리. 공용 문제은행 대신 이 시험지 원본을 «문제 추출»로 연다.
                 문제 추출은 분석 결과를 쓰지 않으므로 원본이 있으면 분석 상태와 상관없이 선다(시안 `/dev/exam-analysis-hifi`). */}
-            {analysis && !detail.examStats && !statsOpen && (
+            {analysis && !detail.examStats && (
               <button
+                ref={statsOpener}
                 type="button"
                 className={w.outlineButton}
                 onClick={() => setStatsOpen(true)}
@@ -1086,6 +1088,7 @@ function PaperScreen({
             onSave={onSaveStats}
             startEditing={statsOpen}
             onClose={() => setStatsOpen(false)}
+            returnFocus={statsOpener}
           />
           <CommentarySection
             key={detail.id}
