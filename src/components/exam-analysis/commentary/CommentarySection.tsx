@@ -489,6 +489,12 @@ export function CommentarySection({
           title: naverBlogTitle(examLabel, meta.examTitle),
           ...sheetForBlog,
         }));
+      // 확장이 글쓰기 창을 열었으면 «복사되었습니다» 알림은 띄우지 않는다 — 새 탭이 곧 알림이다
+      // (원장님 2026-12-14 «이거 이제 필요없을듯»). 경고 · 오류는 그대로 알린다.
+      if (handedOff && outcome.tone === "done") {
+        setCopyNotice(null);
+        return;
+      }
       setCopyNotice({
         tone: outcome.tone,
         message: handedOff

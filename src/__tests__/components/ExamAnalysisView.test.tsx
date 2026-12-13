@@ -1240,6 +1240,87 @@ describe("AI 시험 총평(ea-commentary)", () => {
     }
   });
 
+  it("[블로그용 총평지] — 확장이 글쓰기 창을 열었으면 «복사되었습니다» 알림을 띄우지 않는다", async () => {
+    const heights = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      "offsetHeight",
+    );
+    Object.defineProperty(HTMLElement.prototype, "offsetHeight", {
+      configurable: true,
+      get: () => 100,
+    });
+    const write = vi.fn(async () => {});
+    vi.stubGlobal(
+      "ClipboardItem",
+      class {
+        constructor(public items: Record<string, Blob>) {}
+      },
+    );
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { write },
+    });
+    // 확장 흉내 — 붙여넣기 메시지를 받으면 같은 창으로 답한다(jsdom 은 source 를 안 채워 직접 싣는다)
+    const posted: unknown[] = [];
+    const post = vi
+      .spyOn(window, "postMessage")
+      .mockImplementation((data: unknown) => {
+        posted.push(data);
+        const m = data as { type?: string; id?: string };
+        if (m?.type !== "todays-math:naver-blog-paste") return;
+        setTimeout(() =>
+          window.dispatchEvent(
+            new MessageEvent("message", {
+              data: { type: "todays-math:naver-blog-ack", id: m.id },
+              origin: window.location.origin,
+              source: window,
+            }),
+          ),
+        );
+      });
+    try {
+      await openPaper(detail(), (c) => {
+        if (
+          c.method === "POST" &&
+          c.url === "/api/exam-analysis/p1/upload-section-image"
+        )
+          return ok({ data: { url: "https://figures.example/s.png" } });
+        if (
+          c.method === "POST" &&
+          c.url === "/api/exam-analysis/p1/article-copy"
+        )
+          return ok({ data: { ok: true } });
+        return templateRoute(c);
+      });
+      const bar = screen.getByRole("region", { name: "AI 시험 총평" });
+      fireEvent.click(
+        within(bar).getByRole("button", { name: "블로그용 총평지" }),
+      );
+      await waitFor(() => expect(write).toHaveBeenCalledTimes(1), {
+        timeout: 4000,
+      });
+      expect(
+        await within(bar).findByRole(
+          "button",
+          { name: "블로그용 총평지" },
+          { timeout: 3000 },
+        ),
+      ).toBeEnabled();
+      expect(
+        posted.some(
+          (d) =>
+            (d as { type?: string })?.type === "todays-math:naver-blog-paste",
+        ),
+      ).toBe(true);
+      expect(bar).not.toHaveTextContent("복사되었습니다");
+    } finally {
+      post.mockRestore();
+      if (heights)
+        Object.defineProperty(HTMLElement.prototype, "offsetHeight", heights);
+      Reflect.deleteProperty(navigator, "clipboard");
+    }
+  });
+
   it("총평이 있는 시험지의 재분석 띠에만 «총평도 다시 만듭니다» 한 줄", async () => {
     const stale = (commentary: ExamPaperDetail["commentary"]) =>
       detail({
