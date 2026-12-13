@@ -1,6 +1,6 @@
 **된 것**　H3 ‘교재 머리띠’로 이번 주 진도·차시 판·전체 현황·강의 묶음 등록을 구현했다. [독립 검수 네 건](#독립-검수-반영)을 반영해 관련 시험 575건을 통과했고 1280px 다섯 화면에서 넘침과 겹침은 각각 0건이다.
 **남은 것**　실물 130편 중 업로드 일지에 있는 9편 모두 현재 파일과 지문이 달라 게시 가능 0편이다. 확인 문제 적재와 교재 고정 배치는 다른 갈래에서 진행 중이다. 전체 린트는 변경 밖 84개 파일에서 실패했다.
-**리드가 할 것**　같은 검수자에게 네 건의 재확인을 맡긴다. 9편의 영상 판과 재업로드 여부를 확인한다. 새 표의 권한과 SQL을 검토해 DB부터 적용하고 코드 배포 후 제작 도구에 서명 전송을 연결한다. 첫 목록에서 보류 사유를 확인한 뒤 관리자가 게시한다.
+**리드가 할 것**　[공유 DB 적용 스크립트](#공유-db-적용-스크립트)로 드라이런 후 DB 적용 → main 병합 → 배포 순으로 진행한다. 9편의 영상 판과 재업로드 여부를 확인하고 제작 도구에 서명 전송을 연결한다. 첫 목록에서 보류 사유를 확인한 뒤 관리자가 게시한다.
 
 # 오늘의 개념 H3 구현 보고
 
@@ -51,7 +51,7 @@
 
 ## DB 초안과 배포 순서
 
-[마이그레이션 SQL](../../../../prisma/migrations/20261213033500_concept_production_list/migration.sql)과 `prisma/schema.prisma`에 `concept_production_list` 한 표를 추가했다. **적용하지 않았다.** 기존 `concept_lecture`와 학생 기록의 열은 그대로다.
+[마이그레이션 SQL](../../../../prisma/migrations/20261213033500_concept_production_list/migration.sql)과 `prisma/schema.prisma`에 `concept_production_list` 한 표를 추가했다. **공유 DB에는 적용하지 않았다.** 기존 `concept_lecture`와 학생 기록의 열은 그대로다.
 
 1. 리드가 단일 행 제약, RLS, `PUBLIC`·`anon`·`authenticated` 권한 회수와 서버 역할의 읽기·쓰기 권한을 검토한 후 **DB부터 적용한다**. 최신 목록·판·생성 시각·수신 시각과 초안별 원본 영상 지문을 한 행에 저장한다. 새 목록을 받아도 기존 초안의 원본 지문은 유지한다.
 2. Prisma 클라이언트를 생성하고 서버·화면 코드를 배포한다. 새 표가 없는 동안 읽기는 ‘목록 없음’으로 동작한다. 목록 저장과 묶음 쓰기는 보류한다. 확정은 `Serializable` 트랜잭션에서 새 행 생성, 기존 빈 초안의 조건부 변경, 원본 지문 기록을 한 번에 처리한다. 목록 변경이나 충돌 시 모두 되돌리고 새 미리 보기를 요구한다.
@@ -103,7 +103,7 @@ node_modules/.bin/tsx scripts/concept/register-lectures.ts --production=../at-le
 
 ## 독립 검수 반영
 
-[독립 검수 보고](concept-page-impl-review-20261213.md)의 병합 보류 사유 두 건과 수정 요청 두 건을 재현하고 고쳤다. 리드가 같은 검수자에게 아래 네 건을 다시 확인하도록 맡긴다.
+[독립 검수 보고](concept-page-impl-review-20261213.md)의 병합 보류 사유 두 건과 수정 요청 두 건을 재현하고 고쳤다. [네 건 재확인](concept-page-impl-review-20261213.md#네-건-재확인)도 모두 통과했다.
 
 | 대상 | 수정 전 실패한 시험 | 수정과 확인 결과 |
 | --- | --- | --- |
@@ -127,3 +127,92 @@ node_modules/.bin/tsx scripts/concept/register-lectures.ts --production=../at-le
 RUN_CONCEPT_LOCAL_POSTGRES=1 node_modules/.bin/vitest run --maxWorkers=2 src/__tests__/integration/conceptProduction.postgres.test.ts
 BASE=http://127.0.0.1:3217 node scripts/qa/concept-admin-guards.mjs
 ```
+
+## 공유 DB 적용 스크립트
+
+[제작 목록 적용기](../../../../scripts/qa/apply-concept-production-list-migration.ts)를 작성하고 격리한 PostgreSQL 17.12에서 검증했다. **공유·운영 DB에는 접속하지 않았다.** 원장님이 승인한 순서는 DB 적용 → main 병합 → 배포다.
+
+### 리드 실행 순서
+
+저장소 루트에서 앱 서버와 같은 DB 역할로 실행한다. 첫 명령은 적용을 끝까지 시험하고 되돌린다. 출력에서 기존 강의 행 수 유지, 브라우저 권한 0, 서버 조회·삽입·갱신 가능을 확인한 뒤 둘째 명령으로 저장한다. 같은 명령을 다시 실행하면 표와 이력을 재검사한다.
+
+```sh
+npx tsx scripts/qa/apply-concept-production-list-migration.ts
+ALLOW_SHARED_IMPORT=1 npx tsx scripts/qa/apply-concept-production-list-migration.ts --apply
+```
+
+- 적용 대상은 [제작 목록 SQL](../../../../prisma/migrations/20261213033500_concept_production_list/migration.sql) 한 파일이다. CR 제거 후 SHA-256을 검토본과 대조하고, [공용 SQL 분할 함수](../../../../scripts/qa/textbook-sql-statements.ts)로 `DO $$ … $$` 본문을 유지해 네 문장을 실행한다. `_prisma_migrations`에 같은 체크섬으로 완료 이력 한 줄을 남긴다.
+- 표와 이력이 모두 없을 때만 새로 만든다. 적용·되돌리기는 각각 한 트랜잭션이고 검증은 읽기만 한다. 이력 중복·미완료·체크섬 불일치, 표와 이력 중 하나만 있는 상태, 여섯 칸의 형·기본값·필수 여부, `id` 단독 기본 키와 `CHECK (id = 1)`, 검증된 CHECK 수, 기존 강의 행 수를 대조한다. 조건이 맞지 않으면 저장하지 않는다.
+- RLS가 켜져 있고 정책이 0개여야 한다. `anon`·`authenticated`의 상속을 포함한 실효 권한과 `PUBLIC`의 표·칸 권한을 확인한다. `has_table_privilege`로 **현재 접속 역할**의 `SELECT`·`INSERT`·`UPDATE`를 각각 확인하고, 권한이 있어도 RLS가 실제로 적용되면 중단한다. 적용 계정과 앱 계정이 다르면 이 결과만으로 앱 계정의 접근을 보장할 수 없다.
+- 되돌리기는 첫 명령에 `--revert`를 붙여 시험한다. 빈 표일 때만 둘째 명령에 `--revert`를 붙여 저장할 수 있다. 배타 잠금 후 행이 하나라도 있으면 중단한다. 표와 해당 이력 한 줄만 지우며 연쇄 삭제와 행 강제 삭제 옵션은 없다.
+
+### 격리 실행 출력
+
+TCP를 끄고 임시 유닉스 소켓과 전용 데이터 디렉터리를 확인했다. 일반 서버 역할로 실행했고, 새 표에 `anon`·`authenticated`·`PUBLIC`의 기본 권한을 미리 부여해 회수 여부를 검증했다. 대괄호는 시험 실행기가 붙인 단계와 종료 코드다. 매 단계 뒤 별도 연결로 표·이력·기존 강의 3행과 다른 이력 1행을 확인했다. 재적용 전후 이력 ID와 시작·완료 시각도 같았다.
+
+```text
+[1. 적용 전 되돌리기 · 종료 0]
+20261213033500_concept_production_list · 되돌리기
+  되돌릴 표와 이력이 없습니다.
+  기존 강의 3행 → 3행
+되돌리기 확인 완료 · COMMIT
+[2. 드라이런 · 종료 0]
+20261213033500_concept_production_list · 적용 드라이런
+  적용 전 · 표 없음 · 이력 0행
+  RLS 켜짐 · 정책 0 · anon·authenticated·PUBLIC 권한 0 · 서버 조회·삽입·갱신 가능
+  제작 목록 0행 · 6칸 · id 기본 키와 CHECK 4개 · 이력 1행 · 체크섬 일치
+  기존 강의 3행 → 3행
+적용 드라이런 완료 · ROLLBACK
+[3. 가드 없는 적용 · 종료 1]
+저장하려면 ALLOW_SHARED_IMPORT=1과 --apply가 모두 필요합니다.
+[4. 적용 · 종료 0]
+20261213033500_concept_production_list · 적용
+  적용 전 · 표 없음 · 이력 0행
+  RLS 켜짐 · 정책 0 · anon·authenticated·PUBLIC 권한 0 · 서버 조회·삽입·갱신 가능
+  제작 목록 0행 · 6칸 · id 기본 키와 CHECK 4개 · 이력 1행 · 체크섬 일치
+  기존 강의 3행 → 3행
+적용 확인 완료 · COMMIT
+[5. 다시 적용 · 종료 0]
+20261213033500_concept_production_list · 적용
+  RLS 켜짐 · 정책 0 · anon·authenticated·PUBLIC 권한 0 · 서버 조회·삽입·갱신 가능
+  제작 목록 0행 · 6칸 · id 기본 키와 CHECK 4개 · 이력 1행 · 체크섬 일치
+  이미 적용됨 · 변경 없음
+  기존 강의 3행 → 3행
+적용 확인 완료 · COMMIT
+[6. 되돌리기 드라이런 · 종료 0]
+20261213033500_concept_production_list · 되돌리기 드라이런
+  RLS 켜짐 · 정책 0 · anon·authenticated·PUBLIC 권한 0 · 서버 조회·삽입·갱신 가능
+  제작 목록 0행 · 6칸 · id 기본 키와 CHECK 4개 · 이력 1행 · 체크섬 일치
+  되돌린 뒤 · 표 없음 · 이력 0행
+  기존 강의 3행 → 3행
+되돌리기 드라이런 완료 · ROLLBACK
+[7. 실제 되돌리기 · 종료 0]
+20261213033500_concept_production_list · 되돌리기
+  RLS 켜짐 · 정책 0 · anon·authenticated·PUBLIC 권한 0 · 서버 조회·삽입·갱신 가능
+  제작 목록 0행 · 6칸 · id 기본 키와 CHECK 4개 · 이력 1행 · 체크섬 일치
+  되돌린 뒤 · 표 없음 · 이력 0행
+  기존 강의 3행 → 3행
+되돌리기 확인 완료 · COMMIT
+각 단계 직후 독립 조회 통과 · 다른 이력 1행, 기존 강의 3행 보존
+임시 PostgreSQL 종료·삭제
+```
+
+별도 임시 DB에 합성 목록을 한 행 넣은 뒤 같은 두 가지 되돌리기를 시도했다.
+
+```text
+[행이 있는 표의 되돌리기 드라이런 · 종료 1]
+20261213033500_concept_production_list · 되돌리기 드라이런
+  RLS 켜짐 · 정책 0 · anon·authenticated·PUBLIC 권한 0 · 서버 조회·삽입·갱신 가능
+  제작 목록 1행 · 6칸 · id 기본 키와 CHECK 4개 · 이력 1행 · 체크섬 일치
+제작 목록에 행이 있어 되돌릴 수 없습니다.
+[행이 있는 표의 실제 되돌리기 · 종료 1]
+20261213033500_concept_production_list · 되돌리기
+  RLS 켜짐 · 정책 0 · anon·authenticated·PUBLIC 권한 0 · 서버 조회·삽입·갱신 가능
+  제작 목록 1행 · 6칸 · id 기본 키와 CHECK 4개 · 이력 1행 · 체크섬 일치
+제작 목록에 행이 있어 되돌릴 수 없습니다.
+행 있는 표에서 되돌리기 두 방식 모두 거절, 멱등 재검사 통과
+```
+
+추가로 두 프로세스가 동시에 적용해도 이력은 한 줄이었다. 첫 수신이 커밋되기 전에 되돌리기를 시작한 경우 잠금 대기 후 새 행을 확인하고 거절했다. 기존 강의 행 수를 바꾸는 시험용 트리거를 두자 표 생성과 이력 추가도 함께 롤백됐다. 서버 권한 세 가지를 하나씩 회수한 경우, RLS 강제 적용, 브라우저 직접·상속·칸 권한, 정책 추가, 기본 키 누락, 단일 행 CHECK 교체, 시각 정밀도 변경, 이력 불일치도 모두 거절했다. 연결 오류에는 접속 정보와 스택이 노출되지 않았다.
+
+`npm run type-check`, 적용기 ESLint·Prettier, `git diff --check`를 통과했다. 임시 PostgreSQL은 모두 종료하고 시험 DB를 삭제했다.
