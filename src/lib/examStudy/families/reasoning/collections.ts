@@ -113,6 +113,7 @@ function compile(source: Sources) {
     ...source.m2ContrastLessons,
     ...source.g3StandardLessons,
     ...source.g4StandardLessons,
+    ...source.g5StandardLessons,
   ];
   return {
     reasoningAuthors,

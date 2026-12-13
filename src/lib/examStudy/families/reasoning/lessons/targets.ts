@@ -3085,6 +3085,36 @@ export const lessonTargets = {
     section: "2-6-3 대각선",
     concepts: ["e4-2-6-3-c2"],
   },
+  "g5-lesson-left-operation": {
+    grade: "초5",
+    section: "1-1-3 덧셈, 뺄셈, 곱셈, 나눗셈이 섞여 있는 식",
+    concepts: ["e5-1-1-3-c3"],
+  },
+  "g5-lesson-two-trapezoids": {
+    grade: "초5",
+    section: "1-6-5 마름모와 사다리꼴의 넓이",
+    concepts: ["e5-1-6-5-c6", "e5-1-6-5-c8"],
+  },
+  "g5-lesson-cancel-pair": {
+    grade: "초5",
+    section: "2-2-4 여러 가지 분수의 곱셈",
+    concepts: ["e5-2-2-4-c3"],
+  },
+  "g5-lesson-keep-ones": {
+    grade: "초5",
+    section: "2-4-6 (1보다 큰 소수)×(1보다 큰 소수)의 계산",
+    concepts: ["e5-2-4-6-c3"],
+  },
+  "g5-lesson-largest-face": {
+    grade: "초5",
+    section: "2-5-3 직육면체의 성질",
+    concepts: ["e5-2-5-3-c2", "e5-2-5-3-c3", "e5-2-5-3-c5"],
+  },
+  "g5-lesson-net-hinge": {
+    grade: "초5",
+    section: "2-5-5 정육면체의 전개도",
+    concepts: ["e5-2-5-5-c1"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
