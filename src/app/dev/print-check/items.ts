@@ -83,6 +83,22 @@ export const SPECIMEN_ITEM_IDS = [
 
 export const ITEMS: PrintCheckItem[] = [
   {
+    id: "concept-blank-assigned-print",
+    title: "개념 백지 · 학생별 배정지와 여분, 채점표, 폰 촬영",
+    changed:
+      "학생지 각 쪽에 배정 순서·반·이름과 부별 QR을 넣고 여분은 손글씨 이름 칸을 둡니다.",
+    needs:
+      "두 명 이상 · 두 쪽 이상 · 같게와 다르게 · 이름 인쇄와 빈칸 · 여분 한 부 · 채점표 · 재인쇄",
+    look: "A4 실제 크기에서 긴 이름과 반이 잘리거나 20mm QR과 네 귀의 3mm 표식이 밀리면 불합격입니다. 여분의 이름 칸과 첫 문제 묶음, 문제별 채점표 한 부와 QR 없음, 재인쇄 QR 동일성을 확인합니다. 폰에서 배정 학생을 다시 묻거나 다른 학생의 쪽을 받거나 여분의 첫 쪽 이름을 읽지 못하면 불합격입니다. 기울거나 휜 지면도 답 칸과 판정 위치를 확인합니다.",
+    lookFromSource: true,
+    evidence: [
+      "docs/planning/cb-per-student-20261213.md",
+      "src/components/concept-blank/IssuedPaper.tsx",
+    ],
+    status: "대기",
+    changedOn: "2026-12-13",
+  },
+  {
     id: "elem-factor-figures-20261209",
     title:
       "초등 거꾸로 나눗셈 L자 · 바둑돌 묶음 배열 · 수직선 독립 점 (초5 1-2)",

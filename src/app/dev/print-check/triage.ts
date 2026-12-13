@@ -112,6 +112,16 @@ export const SHEET_LABEL: Record<SheetKey, string> = {
 
 /** id → 판정. 통과한 항목은 여기 없다. */
 export const TRIAGE: Record<string, TriageEntry> = {
+  "concept-blank-assigned-print": {
+    verdict: "실물",
+    sheet: "concept-blank",
+    line: "배정 QR은 해당 학생으로 열리고 여분은 첫 쪽 이름을 읽는다",
+    prep: "두 명에게 같은 문제와 다른 문제를 각각 두 쪽 이상 출력하고 여분과 채점표를 함께 준비합니다.",
+    how: "이름 인쇄·빈칸에서 배정 순서와 반, QR과 네 귀를 확인합니다. 여분은 첫 묶음, 채점표는 묶음별 한 부이며 QR이 없습니다. 폰으로 촬영해 배정지의 이름 생략, 여분의 이름 읽기, 다른 학생 지면 중지, 답 칸 위치와 재인쇄 QR을 확인합니다.",
+    paper: [4],
+    notes:
+      "모의 사진 검사는 통과했습니다. 검수 환경에서만 학생별 인쇄를 연 뒤 실물로 확인합니다.",
+  },
   "concept-blank-scan-20261125": {
     verdict: "실물",
     sheet: "concept-blank",
@@ -335,6 +345,14 @@ export const TRIAGE: Record<string, TriageEntry> = {
     hold: "좁아진 띠 · 촘촘한 막대 사이의 벽돌색 눈금이 흑백 레이저에서 이웃 막대와 구별되는지는 종이만 안다 — 원장님 실물 검수.",
     notes:
       "원장님 2026-12-09: (가) 오른쪽 긴 열 · 넘치면 (B) 교육과정 차례대로 묶음(묶음마다 10개 이하 · 이름은 양 끝 소단원). 차례는 발행본 고정본의 unitOrder, 옛 발행본(칸 없음)은 문항 번호 순 — 은행 단원으로 대신 채우지 않는다(이미 확정한 v2 성적표의 지문 보존 · 리드 2026-12-09). 판 이름 report-v2-h1a 는 올리지 않았다(올리면 모든 v2 확정본이 «바뀜»으로 풀린다) — 그래서 이 판 이름의 확정 PDF 에는 두 짜임(띠가 아래 · 오른쪽 긴 열)이 섞인다.",
+  },
+  "exam-report-v2-note-symbols-20261209": {
+    verdict: "실물",
+    sheet: "exam-report",
+    line: "성적표 한마디의 글 기호와 뒷장 오답 표시가 빈 네모 없이 읽힌다",
+    prep: "글 기호를 넣은 확정 성적표의 1쪽과 3쪽을 A4 실제 크기로 출력합니다.",
+    how: "확정 PDF와 인쇄물에서 한마디의 수학 기호와 괄호 글자 크기, 줄 간격, 3쪽의 ✕ 표시를 대조합니다.",
+    hold: "확정 성적표의 기호는 같은 성적표를 출력할 때 함께 확인합니다.",
   },
   "exam-report-confirmed-print": {
     verdict: "내부",

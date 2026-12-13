@@ -1,6 +1,6 @@
 import jsQR from "jsqr";
 import type { ScanLayoutPage } from "@/contracts/conceptBlankScanIssued.contract";
-import { parseScanQr } from "./layout";
+import { matchesScanQr, parseScanQr } from "./layout";
 import {
   decideScanPage,
   matchScanQrTemplate,
@@ -54,6 +54,7 @@ export type ScanFrameReading = {
 
 export type ScanFrameContext = {
   sheetId: string;
+  assignmentId?: string;
   origin: string;
   /** 학생지 쪽(표식 · QR 자리). 답 칸은 비어 있어도 된다. */
   pages: ScanLayoutPage[];
@@ -219,7 +220,7 @@ function readQrAt(
     }
     if (qr.part === "key") return { kind: "answer-key" };
     if (
-      qr.printedSheetId !== context.sheetId ||
+      !matchesScanQr(qr, context.sheetId, context.assignmentId) ||
       !pages.some((p) => p.number === qr.page)
     )
       return { kind: "other-sheet" };

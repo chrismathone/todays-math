@@ -20,11 +20,13 @@ import {
 import {
   firstScanJson,
   SCAN_READ_OUTPUT_SCHEMA,
+  scanAssignedOutputSchema,
   SCAN_READ_LINES_OUTPUT_SCHEMA,
   ScanOutputError,
   type ScanOutputReporter,
 } from "./output";
 
+export const SCAN_ASSIGNED_READ_VERSION = "cb-scan-assigned-20261213-v1";
 export const SCAN_READ_PROMPT_VERSION = "cb-scan-whole-20261125-v3-json";
 /** v3 adds native structured output; v2 page-one name and transcription rules remain unchanged. */
 /** v4 = v3 + 칸마다 물리 글줄 `lines` (사진 위 첨삭 M2 — 켤 때만). 판독 규칙은 v3 그대로다. */
@@ -116,6 +118,8 @@ export async function readScanPageWithName(
     onMalformedOutput?: ScanOutputReporter;
     /** 물리 글줄도 묻는다(v4). 끄면 v3 요청과 한 글자도 다르지 않다. */
     lines?: boolean;
+    /** 배정지와 여분의 2쪽 이후에서 이름 지시와 응답 칸을 함께 생략한다. */
+    skipName?: boolean;
   },
   model: ScanModel,
 ): Promise<{
@@ -138,10 +142,14 @@ export async function readScanPageWithName(
     ...s,
     questionNumber: page.questions.find((q) => q.id === s.questionId)!.number,
   }));
-  const version = input.lines
-    ? SCAN_READ_LINES_PROMPT_VERSION
-    : SCAN_READ_PROMPT_VERSION;
-  const prompt = `${SCAN_READ_PROMPT}${input.lines ? `\n${SCAN_READ_LINES_INSTRUCTION}` : ""}\n학생지 1쪽 머리의 이름 칸에 실제 쓴 글을 written_name: {"status":"read|uncertain|unreadable|blank","text":"이름 칸의 글 또는 빈 문자열"}으로 따로 반환하세요. 인쇄된 이름 표지·반·번호는 이름에 넣지 마세요. 학생 명단이나 답으로 이름을 추정하지 마세요. 흐리면 uncertain, 글이 있지만 읽지 못하면 unreadable, 비었으면 blank입니다. blank와 unreadable의 text는 빈 문자열입니다. 2쪽 이후에는 written_name을 null로 보내세요.\n지시문 판: ${version}\n이 쪽의 아래 id를 각 한 번씩 그대로 반환하세요.\n${JSON.stringify({ page: page.number, form: page.form, slots: inventory })}`;
+  const version = input.skipName
+    ? input.lines
+      ? SCAN_ASSIGNED_READ_VERSION + "-lines"
+      : SCAN_ASSIGNED_READ_VERSION
+    : input.lines
+      ? SCAN_READ_LINES_PROMPT_VERSION
+      : SCAN_READ_PROMPT_VERSION;
+  const prompt = `${SCAN_READ_PROMPT}${input.lines ? `\n${SCAN_READ_LINES_INSTRUCTION}` : ""}${input.skipName ? "" : `\n학생지 1쪽 머리의 이름 칸에 실제 쓴 글을 written_name: {"status":"read|uncertain|unreadable|blank","text":"이름 칸의 글 또는 빈 문자열"}으로 따로 반환하세요. 인쇄된 이름 표지·반·번호는 이름에 넣지 마세요. 학생 명단이나 답으로 이름을 추정하지 마세요. 흐리면 uncertain, 글이 있지만 읽지 못하면 unreadable, 비었으면 blank입니다. blank와 unreadable의 text는 빈 문자열입니다. 2쪽 이후에는 written_name을 null로 보내세요.`}\n지시문 판: ${version}\n이 쪽의 아래 id를 각 한 번씩 그대로 반환하세요.\n${JSON.stringify({ page: page.number, form: page.form, slots: inventory })}`;
   if (
     Buffer.byteLength(
       JSON.stringify({ prompt, imageDataUrl: input.imageDataUrl }),
@@ -151,9 +159,11 @@ export async function readScanPageWithName(
     throw new RangeError(STUDIO_AI_TOO_LARGE);
   const raw = await model({
     operation: "read",
-    jsonSchema: input.lines
-      ? SCAN_READ_LINES_OUTPUT_SCHEMA
-      : SCAN_READ_OUTPUT_SCHEMA,
+    jsonSchema: input.skipName
+      ? scanAssignedOutputSchema(input.lines)
+      : input.lines
+        ? SCAN_READ_LINES_OUTPUT_SCHEMA
+        : SCAN_READ_OUTPUT_SCHEMA,
     promptVersion: version,
     prompt,
     imageDataUrl: input.imageDataUrl,
@@ -169,7 +179,8 @@ export async function readScanPageWithName(
         row && { id: row.id, status: row.status, text: row.text },
       ).success;
     }).length +
-    (page.number === 1 &&
+    (!input.skipName &&
+    page.number === 1 &&
     !scanWrittenNameSchema.safeParse(
       (firstScanJson(raw) as Record<string, unknown> | undefined)?.written_name,
     ).success
@@ -183,7 +194,10 @@ export async function readScanPageWithName(
   );
   return {
     readings,
-    writtenName: page.number === 1 ? normalizeWrittenScanName(raw) : null,
+    writtenName:
+      !input.skipName && page.number === 1
+        ? normalizeWrittenScanName(raw)
+        : null,
     ...(input.lines ? { lines: scanReadLines(raw, readings) } : {}),
   };
 }

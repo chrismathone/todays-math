@@ -24,15 +24,16 @@ export type ScanIdentity = Readonly<{
   kind: "student" | "teacher";
   id: string;
 }>;
-export class ScanAccessError extends Error {
-  constructor(
-    message: string,
-    readonly status = 403,
-  ) {
-    super(message);
-    this.name = "ScanAccessError";
-  }
-}
+import { ScanAccessError } from "./database";
+import {
+  assignmentForIssue,
+  loadScanAssignment,
+  requireLegacySheet,
+  checkAssignedClass,
+  type ScanAssignment,
+} from "./assignment";
+import { printClasses, currentPrintStudents } from "./printAccess";
+export { ScanAccessError } from "./database";
 export type ScanIssue = {
   id: string;
   userId: string;
@@ -178,17 +179,24 @@ export async function scanSubmissionAccess(
   issueId: string,
   studentId: string,
   sql: ScanSql,
+  assignmentId?: string | null,
 ) {
   if (actor.kind === "student" && actor.id !== studentId)
     throw new ScanAccessError("학생은 본인 답안만 제출할 수 있습니다.");
   const issue = await loadScanIssue(issueId, sql);
+  const assignment = await assignmentForIssue(sql, issue, assignmentId);
+  if (assignment?.studentId && assignment.studentId !== studentId)
+    throw new ScanAccessError("이 학생에게 배정된 지면이 아닙니다.");
   const issuer = await scanTeacher(sql, issue.userId);
   issueAllowed(issuer, issue);
+  if (assignment) await checkAssignedClass(sql, assignment, issuer);
   const rows = await scanStudentClasses(sql, `s.id=$1::uuid`, [
     z.uuid().parse(studentId),
   ]);
-  const issuerRows = rows.filter((r) =>
-    withinOwnerScope(issuer, r.ownerId, r.branchId),
+  const issuerRows = rows.filter(
+    (r) =>
+      (!assignment?.studentId || assignment.classId === r.classId) &&
+      withinOwnerScope(issuer, r.ownerId, r.branchId),
   );
   if (!issuerRows.length)
     throw new ScanAccessError(
@@ -198,6 +206,8 @@ export async function scanSubmissionAccess(
   if (actor.kind === "teacher") {
     const viewer = await scanTeacher(sql, actor.id);
     issueAllowed(viewer, issue);
+    if (assignment && viewer.id !== issuer.id)
+      await checkAssignedClass(sql, assignment, viewer);
     const both = issuerRows.find((r) =>
       withinOwnerScope(viewer, r.ownerId, r.branchId),
     );
@@ -205,7 +215,19 @@ export async function scanSubmissionAccess(
       throw new ScanAccessError("이 학생의 답안을 볼 권한이 없습니다.");
     student = both;
   }
-  return { issue, student };
+  if (assignment?.kind === "spare") {
+    const choices = await scanIssueStudents(
+      { kind: "teacher", id: actor.kind === "teacher" ? actor.id : issuer.id },
+      issueId,
+      sql,
+      assignment.id,
+    );
+    const current = choices.find((s) => s.id === studentId);
+    if (!current)
+      throw new ScanAccessError("이 학생의 현재 수강을 확인해 주세요.");
+    student = current;
+  }
+  return { issue, student, assignment };
 }
 
 type RenderedPaper = {
@@ -325,6 +347,7 @@ export async function readIssuedScanArtifact(
   part: "student" | "key" | "both",
   sql: ScanSql,
 ) {
+  requireLegacySheet(await loadScanIssue(id, sql));
   if (actor.kind === "student") {
     if (part !== "student")
       throw new ScanAccessError("학생은 채점표를 열 수 없습니다.");
@@ -364,15 +387,40 @@ export async function readIssuedScanPaper(
   return scanPaperDocument({ ...artifact, css: browserScanCss(artifact) });
 }
 
+export async function getScanAssignmentView(
+  actor: ScanIdentity,
+  id: string,
+  sql: ScanSql,
+  search = "",
+) {
+  const a = await loadScanAssignment(sql, id);
+  if (actor.kind === "student" && a.studentId && actor.id !== a.studentId)
+    throw new ScanAccessError("본인에게 배정된 학생지를 열어 주세요.");
+  return getScanIssueView(actor, a.printedSheetId, sql, search, a);
+}
+
 /** Roster picker intersects issuer and viewer scope. The QR itself grants no access. */
 export async function getScanIssueView(
   actor: ScanIdentity,
   id: string,
   sql: ScanSql,
   search = "",
+  assignment?: ScanAssignment,
 ) {
   const issue = await loadScanIssue(id, sql);
-  const students = await scanIssueStudents(actor, id, sql);
+  const students = assignment?.studentId
+    ? [
+        (
+          await scanSubmissionAccess(
+            actor,
+            id,
+            assignment.studentId,
+            sql,
+            assignment.id,
+          )
+        ).student,
+      ]
+    : await scanIssueStudents(actor, id, sql, assignment?.id);
   const submissions = students.length
     ? await sql.query<{
         id: string;
@@ -381,8 +429,8 @@ export async function getScanIssueView(
         state: string;
         created_at: Date;
       }>(
-        `SELECT sub.id,sub.student_id,s.name,sub.state,sub.created_at FROM concept_blank_scan_submission sub JOIN student s ON s.id=sub.student_id WHERE sub.printed_sheet_id=$1::uuid AND sub.student_id=ANY($2::uuid[]) ORDER BY sub.created_at DESC,sub.id DESC LIMIT 50`,
-        [id, students.map((s) => s.id)],
+        `SELECT sub.id,sub.student_id,s.name,sub.state,sub.created_at FROM concept_blank_scan_submission sub JOIN student s ON s.id=sub.student_id WHERE sub.printed_sheet_id=$1::uuid AND sub.student_id=ANY($2::uuid[]) ${assignment ? "AND sub.assignment_id=$3::uuid" : ""} ORDER BY sub.created_at DESC,sub.id DESC LIMIT 50`,
+        [id, students.map((s) => s.id), ...(assignment ? [assignment.id] : [])],
       )
     : [];
   const query = search.trim().slice(0, 100).toLocaleLowerCase();
@@ -390,6 +438,19 @@ export async function getScanIssueView(
     `${s.name} ${s.className}`.toLocaleLowerCase().includes(query),
   );
   return scanIssueViewSchema.parse({
+    ...(assignment
+      ? {
+          assignment: {
+            id: assignment.id,
+            kind: assignment.kind,
+            ordinal: assignment.ordinal,
+            ...(actor.kind === "teacher" && assignment.rosterOrdinal
+              ? { rosterOrdinal: assignment.rosterOrdinal }
+              : {}),
+            className: assignment.className,
+          },
+        }
+      : {}),
     id: issue.id,
     title: issue.snapshot.selection.title || "개념 백지",
     pageCount: issue.snapshot.pageCount,
@@ -456,27 +517,51 @@ export async function scanIssueStudents(
   actor: ScanIdentity,
   id: string,
   sql: ScanSql,
+  assignmentId?: string | null,
 ): Promise<ScanStudent[]> {
   const issue = await loadScanIssue(id, sql),
     issuer = await scanTeacher(sql, issue.userId);
   issueAllowed(issuer, issue);
+  const assignment = await assignmentForIssue(sql, issue, assignmentId);
+  if (assignment?.studentId)
+    throw new ScanAccessError("배정지의 학생은 바꿀 수 없습니다.");
   let students: ScanStudent[];
   if (actor.kind === "student")
-    students = [(await scanSubmissionAccess(actor, id, actor.id, sql)).student];
+    students = [
+      (await scanSubmissionAccess(actor, id, actor.id, sql, assignmentId))
+        .student,
+    ];
   else {
     const viewer = await scanTeacher(sql, actor.id);
     issueAllowed(viewer, issue);
+    let allowed: Set<string> | undefined;
+    if (assignment) {
+      const issuerScope = await printClasses(sql, issuer, { write: false });
+      const viewerScope =
+        issuer.id === viewer.id
+          ? issuerScope
+          : await printClasses(sql, viewer, { write: false });
+      const ids = new Set(viewerScope.map((c) => c.id));
+      allowed = new Set(
+        issuerScope.filter((c) => ids.has(c.id)).map((c) => c.id),
+      );
+      if (!allowed.has(assignment.classId))
+        throw new ScanAccessError("운영 반을 다시 확인해 주세요.");
+    }
     // Coarse server-side selection first; withinOwnerScope is the sole final authorization predicate.
-    const candidates = await scanStudentClasses(
-      sql,
-      `(c.user_id=$1::uuid OR c.branch_id=$2::uuid OR $3::boolean)`,
-      [issuer.id, issuer.branchId ?? null, issuer.isSuperAdmin === true],
-    );
+    const candidates = allowed
+      ? await currentPrintStudents(sql, [...allowed])
+      : await scanStudentClasses(
+          sql,
+          `(c.user_id=$1::uuid OR c.branch_id=$2::uuid OR $3::boolean)`,
+          [issuer.id, issuer.branchId ?? null, issuer.isSuperAdmin === true],
+        );
     // 한 학생이 여러 반에 다니면 두 사람의 범위에 함께 드는 첫 반 하나로 한 줄.
     const seen = new Set<string>();
     students = candidates.filter((s) => {
       if (
         seen.has(s.id) ||
+        (allowed && !allowed.has(s.classId)) ||
         !withinOwnerScope(issuer, s.ownerId, s.branchId) ||
         !withinOwnerScope(viewer, s.ownerId, s.branchId)
       )

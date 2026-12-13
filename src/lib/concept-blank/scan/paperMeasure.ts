@@ -2,7 +2,9 @@ import type { ScanSnapshot } from "@/contracts/conceptBlankScan.contract";
 import type { ScanIssuedLayout } from "@/contracts/conceptBlankScanIssued.contract";
 
 /** Runs inside isolated Chromium. No imports/closures: trusted DOM + snapshot inventory only. */
-export function measureScanPaper(snapshot: ScanSnapshot): {
+export function measureScanPaper(
+  snapshot: ScanSnapshot | readonly (ScanSnapshot["pages"][number] | null)[],
+): {
   layout: ScanIssuedLayout;
   overflow: number[];
 } {
@@ -10,7 +12,9 @@ export function measureScanPaper(snapshot: ScanSnapshot): {
     ...document.querySelectorAll<HTMLElement>("[data-print-page]"),
   ];
   const overflow: number[] = [];
-  const pages = roots.map((root) => {
+  if (!("pages" in snapshot) && snapshot.length !== roots.length)
+    throw new Error("부별 지면과 채점 자료의 쪽 수가 다릅니다.");
+  const pages = roots.map((root, index) => {
     const sheet = root.querySelector<HTMLElement>("[data-cb-issued-part]")!;
     const part = sheet.dataset.cbIssuedPart as "student" | "key";
     const number = Number(sheet.dataset.cbIssuedPage);
@@ -36,7 +40,16 @@ export function measureScanPaper(snapshot: ScanSnapshot): {
       };
     };
     const inventory =
-      part === "student" ? snapshot.pages[number - 1] : undefined;
+      "pages" in snapshot
+        ? part === "student"
+          ? snapshot.pages[number - 1]
+          : undefined
+        : snapshot[index];
+    if (
+      !!inventory !== (part === "student") ||
+      (inventory && inventory.number !== number)
+    )
+      throw new Error("부별 지면의 쪽 차례를 확인해 주세요.");
     const slots =
       inventory?.slots.map((slot) => {
         const question = inventory.questions.find(
@@ -108,6 +121,28 @@ export function measureScanPaper(snapshot: ScanSnapshot): {
         }),
       );
     }
+    const qr =
+      part === "student"
+        ? box([...root.querySelectorAll("[data-cb-issued-qr]")])
+        : undefined;
+    const classField = root.querySelector("[data-cb-class]");
+    const classBox = classField ? box([classField]) : undefined;
+    if (classBox && qr) {
+      const fields = [
+        ...root.querySelectorAll<HTMLElement>("[data-cb-identity]"),
+      ];
+      const safeBottom = qr.y + qr.height;
+      for (const field of fields) {
+        const b = box([field]);
+        if (
+          field.scrollWidth > field.clientWidth + 1 ||
+          field.scrollHeight > field.clientHeight + 1 ||
+          b.x + b.width > qr.x ||
+          b.y + b.height > safeBottom + 0.001
+        )
+          throw new Error("학생 이름 또는 반 이름이 인쇄 머리를 벗어납니다.");
+      }
+    }
     overflow.push(excess);
     return {
       part,
@@ -115,10 +150,8 @@ export function measureScanPaper(snapshot: ScanSnapshot): {
       width: 210 as const,
       height: 297 as const,
       markers,
-      qr:
-        part === "key"
-          ? undefined
-          : box([...root.querySelectorAll("[data-cb-issued-qr]")]),
+      qr,
+      ...(classBox ? { classBox } : {}),
       slots,
       ...(questions ? { questions } : {}),
     };

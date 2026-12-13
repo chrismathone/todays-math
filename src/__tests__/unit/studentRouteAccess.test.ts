@@ -63,6 +63,7 @@ describe("🔴 학생이 할 수 있는 것 전부 — 늘거나 넓어지면 �
       "GET|HEAD /audio/math-learning/**",
       "GET|HEAD /q/{id}",
       "GET|HEAD /concept-blank/scan",
+      "POST /api/concept-blank/scan/assignments",
       "GET /api/concept-blank/scan/issued/{id}",
       "POST /api/concept-blank/scan/submissions",
       "GET /api/concept-blank/scan/submissions/{id}",
@@ -186,6 +187,8 @@ describe("개념 백지 학생 관문 — 실제 새 라우트에서 역방향 �
       });
     const teacherOnly = new Set([
       "POST /issued",
+      "GET /print-batches",
+      "POST /print-batches",
       "POST /name-captures",
       "GET /name-captures/x1",
       "POST /name-captures/x1",
@@ -195,6 +198,7 @@ describe("개념 백지 학생 관문 — 실제 새 라우트에서 역방향 �
       "POST /submissions/x1/student",
       "POST /submissions/x1/override",
       "POST /submissions/x1/markup",
+      "DELETE /submissions/x1",
       "DELETE /submissions/x1/photos/x1",
       "GET /purge/cron",
       "GET /queue/cron",
@@ -224,7 +228,7 @@ describe("개념 백지 학생 관문 — 실제 새 라우트에서 역방향 �
         ).toBe("forbidden");
       }
     }
-    expect(found).toHaveLength(21);
+    expect(found).toHaveLength(25);
     expect(anonymousLearnGate("GET", "/concept-blank/scan")).toEqual({
       kind: "allow",
     });

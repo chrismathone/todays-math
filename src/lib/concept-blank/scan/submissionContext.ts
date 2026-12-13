@@ -6,6 +6,7 @@ import type { ScanSql } from "./database";
 import { scanTeacher } from "./issuance";
 
 const LINK_METHODS = new Set([
+  "assigned-qr",
   "name-exact",
   "teacher-picked",
   "teacher-selected",

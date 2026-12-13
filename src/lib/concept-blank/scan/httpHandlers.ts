@@ -22,17 +22,21 @@ import {
   scanRevisionSchema,
   scanStartInputSchema,
   SCAN_REVIEW_BASIS_HEADER,
+  SCAN_ASSIGNMENT_HEADER,
 } from "@/contracts/conceptBlankScanApi.contract";
 import { cronSecretMatches } from "@/lib/cronSecret";
 import {
+  getScanAssignmentView,
   getScanIssueView,
   readIssuedScanArtifact,
   ScanAccessError,
 } from "./issuance";
 import {
   beginScanSubmission,
+  cancelEmptyAssignedSubmission,
   getScanSubmission,
   scanViewForClient,
+  scanWithoutKeys,
   addScanPhoto,
   correctScanAnswer,
   overrideScanGrade,
@@ -60,6 +64,9 @@ import {
 /** 화면이 «?» 이유 저장의 새 칸을 묻는가 — 묻지 않으면 그 전 꼴로 낸다(`SCAN_REVIEW_BASIS_HEADER`). */
 const wantsReviewBasis = (request: Request) =>
   request.headers.get(SCAN_REVIEW_BASIS_HEADER) === "1";
+
+const wantsAssignments = (request: Request) =>
+  request.headers.get(SCAN_ASSIGNMENT_HEADER) === "1";
 
 export type ScanRouteContext = { params: Promise<{ id: string }> };
 export type ScanPhotoRouteContext = {
@@ -112,8 +119,20 @@ export function createScanHttpHandlers(deps: {
       scanHttp(async () => {
         const who = await actor(request, true);
         const query = scanRecordsQuerySchema.parse(scanRecordsParams(request));
+        const page = await listScanRecords(
+          who,
+          query,
+          deps.runtime(request).db,
+        );
         return json(
-          await listScanRecords(who, query, deps.runtime(request).db),
+          wantsAssignments(request)
+            ? page
+            : {
+                ...page,
+                items: page.items.map((row) =>
+                  scanWithoutKeys(row, ["studentLinkMethod"]),
+                ),
+              },
         );
       }),
     recordSummary: (request: Request, context: ScanRouteContext) =>
@@ -123,11 +142,17 @@ export function createScanHttpHandlers(deps: {
           query = scanRecordSummaryQuerySchema.parse(
             scanRecordsParams(request),
           );
+        const summary = scanSummaryForClient(
+          await scanRecordSummary(who, id, deps.runtime(request).db, query),
+          wantsReviewBasis(request),
+        );
         return json(
-          scanSummaryForClient(
-            await scanRecordSummary(who, id, deps.runtime(request).db, query),
-            wantsReviewBasis(request),
-          ),
+          wantsAssignments(request)
+            ? summary
+            : {
+                ...summary,
+                record: scanWithoutKeys(summary.record, ["studentLinkMethod"]),
+              },
         );
       }),
     recordChoices: (request: Request) =>
@@ -165,7 +190,11 @@ export function createScanHttpHandlers(deps: {
         );
         if (view.job === "waiting")
           deps.schedule(() => runQueuedScanJobs(jobDeps(request)));
-        return json(view);
+        return json(
+          wantsAssignments(request)
+            ? view
+            : scanWithoutKeys(view, ["assignmentId"]),
+        );
       }),
     nameAction: (request: Request, context: ScanRouteContext) =>
       scanHttp(async () => {
@@ -193,6 +222,24 @@ export function createScanHttpHandlers(deps: {
             id,
             scanAssignStudentSchema.parse(await readScanJson(request, 1000)),
             deps.runtime(request).db,
+          ),
+        );
+      }),
+    assignment: (request: Request) =>
+      scanHttp(async () => {
+        const who = await actor(request);
+        const { assignmentId, q } = z
+          .strictObject({
+            assignmentId: z.uuidv4(),
+            q: z.string().max(100).optional(),
+          })
+          .parse(await readScanJson(request, 2000));
+        return json(
+          await getScanAssignmentView(
+            who,
+            assignmentId,
+            deps.runtime(request).db,
+            q,
           ),
         );
       }),
@@ -258,7 +305,28 @@ export function createScanHttpHandlers(deps: {
               gradeAfterRead: true,
             }),
           );
-        return json(scanViewForClient(view, wantsReviewBasis(request)));
+        const result = scanViewForClient(view, wantsReviewBasis(request));
+        return json(
+          wantsAssignments(request)
+            ? result
+            : scanWithoutKeys(result, ["assignmentId", "studentLinkMethod"]),
+        );
+      }),
+    cancelEmpty: (request: Request, context: ScanRouteContext) =>
+      scanHttp(async () => {
+        const who = await actor(request, true),
+          { id } = await context.params;
+        const { assignmentId } = z
+          .strictObject({ assignmentId: z.uuidv4() })
+          .parse(await readScanJson(request, 1000));
+        return json(
+          await cancelEmptyAssignedSubmission(
+            who,
+            id,
+            assignmentId,
+            deps.runtime(request).db,
+          ),
+        );
       }),
     photo: (request: Request, context: ScanRouteContext) =>
       scanHttp(async () => {

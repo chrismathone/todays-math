@@ -109,8 +109,27 @@ export function accountUsable(
     | "branchId"
     | "branchRole"
   >,
-  account: EywaManagedAccount,
-  binding: EywaBinding,
+  account: Pick<
+    EywaManagedAccount,
+    | "branchRoleOverride"
+    | "status"
+    | "currentUserId"
+    | "blockReasons"
+    | "leaseExpiresAt"
+    | "sourceEpoch"
+    | "tenantRevocationGeneration"
+  >,
+  binding: Pick<
+    EywaBinding,
+    | "targetBranchId"
+    | "retiredAt"
+    | "mode"
+    | "enabled"
+    | "healthy"
+    | "leaseExpiresAt"
+    | "sourceEpoch"
+    | "tenantRevocationGeneration"
+  >,
   now = Date.now(),
 ) {
   return (

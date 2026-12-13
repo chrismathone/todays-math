@@ -170,6 +170,7 @@ const ROUTE_FILES = walk(path.join(APP, "api"))
 // the real encrypted-session path is checked below. Teacher writes stay in the sweep.
 const STUDENT_SCAN_METHODS = new Set([
   "GET src/app/api/concept-blank/scan/issued/[id]/route.ts",
+  "POST src/app/api/concept-blank/scan/assignments/route.ts",
   "POST src/app/api/concept-blank/scan/submissions/route.ts",
   "GET src/app/api/concept-blank/scan/submissions/[id]/route.ts",
   "POST src/app/api/concept-blank/scan/submissions/[id]/photos/route.ts",
@@ -378,6 +379,48 @@ describe("② 학생 세션 → 기존 API 전수", () => {
       expect(student.status).toBe(400);
       expect(denied.status).toBe(401);
       expect([...anonymous.db, ...student.db, ...denied.db]).toEqual([]);
+    }
+  });
+  it("배정 QR 조회는 첫 비밀번호를 바꾼 학생만 요청 값을 검사하며 촬영 취소는 교사에게만 연다", async () => {
+    const { POST } =
+      await import("@/app/api/concept-blank/scan/assignments/route");
+    const { DELETE } =
+      await import("@/app/api/concept-blank/scan/submissions/[id]/route");
+    const lookup = (cookie: string | null) =>
+      callRoute(
+        POST,
+        "POST",
+        "/api/concept-blank/scan/assignments",
+        {},
+        cookie,
+      );
+    const anonymous = await lookup(null);
+    // 빈 본문이라 배정 조회 전 값 검사에서 멈춘다. 타인·본인 대조는 배정 시험에서 한다.
+    const allowed = await lookup(studentCookie);
+    const denied = await callRoute(
+      (request) => DELETE(request, { params: Promise.resolve({ id: UUID }) }),
+      "DELETE",
+      `/api/concept-blank/scan/submissions/${UUID}`,
+      { id: UUID },
+      studentCookie,
+    );
+    trap.account.mustChangePassword = true;
+    try {
+      const before = await lookup(studentCookie);
+      expect([
+        anonymous.status,
+        before.status,
+        allowed.status,
+        denied.status,
+      ]).toEqual([401, 403, 400, 403]);
+      expect([
+        ...anonymous.db,
+        ...before.db,
+        ...allowed.db,
+        ...denied.db,
+      ]).toEqual([]);
+    } finally {
+      trap.account.mustChangePassword = false;
     }
   });
   it("scan accepts a real student session for submissions and denies teacher writes before storage", async () => {

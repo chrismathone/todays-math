@@ -2,6 +2,7 @@ import UnifiedWorkspace from "./UnifiedWorkspace";
 import type { BankData } from "./types";
 import type { SessionUser } from "@/lib/session";
 import { getAccountAccess } from "@/lib/accountAccess";
+import { assignedPrintEnabled } from "@/lib/concept-blank/scan/printGate";
 import { fadingGate } from "@/lib/fading/enabled";
 import { listeningPracticeEnabled } from "@/lib/listeningPilot";
 import { WORKSPACE_PRODUCT_BOOT_SCRIPT } from "./workspaceProductBoot";
@@ -36,6 +37,7 @@ export default async function WorkspacePage({
         initialData={initialData}
         deferBankMetadata
         storageScope={user.id}
+        assignedPrint={assignedPrintEnabled()}
         fadingGate={fadingGate()}
         listeningPractice={listeningPracticeEnabled()}
         examReportTestId={examReportTestId}

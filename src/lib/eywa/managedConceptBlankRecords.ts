@@ -52,6 +52,7 @@ type FeedSubmission = {
   submission_id: string;
   source_student_id: string;
   source_class_id: string | null;
+  student_link_method: string;
   class_basis: EywaConceptBlankRecordRow["classBasis"];
   submitted_at: Date;
   first_published_at: Date;
@@ -69,7 +70,7 @@ const FEED_SQL = `SELECT r.*
     SELECT s.id AS submission_id, st.eywa_student_id AS source_student_id,
            CASE WHEN ctx.class_basis='single' AND ctx.eywa_source_epoch=b.source_epoch
                 THEN ctx.eywa_class_id END AS source_class_id,
-           ctx.class_basis, s.created_at AS submitted_at, s.graded_at AS first_published_at,
+           ctx.class_basis, ctx.student_link_method, s.created_at AS submitted_at, s.graded_at AS first_published_at,
            to_char(s.created_at AT TIME ZONE 'Asia/Seoul','YYYY-MM-DD') AS date,
            p.snapshot, grades.rows AS grades,
            CASE WHEN grades.has_slot_review THEN (
@@ -211,6 +212,9 @@ function projectSubmission(row: FeedSubmission): EywaConceptBlankRecordRow {
     sourceStudentId: row.source_student_id,
     sourceClassId: row.source_class_id,
     classBasis: row.class_basis,
+    ...(row.student_link_method === "assigned-qr"
+      ? { studentLinkMethod: "assigned-qr" as const }
+      : {}),
     submittedAt: row.submitted_at.toISOString(),
     firstPublishedAt: row.first_published_at.toISOString(),
     sheetCode: snapshot.sheetCode,

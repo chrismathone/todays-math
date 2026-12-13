@@ -1,4 +1,6 @@
 "use client";
+import type { ScanIssueView } from "@/contracts/conceptBlankScanApi.contract";
+import { ScanAssignmentBand } from "./ScanAssignmentBand";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ScanCapturePage } from "@/contracts/conceptBlankScanApi.contract";
 import type { ScanLayoutPage } from "@/contracts/conceptBlankScanIssued.contract";
@@ -61,6 +63,8 @@ function cameraFailure(cause: unknown) {
 export function ScanCamera({
   pages,
   sheetId,
+  assignmentIssue,
+  onMismatch,
   saved,
   needsFirst = false,
   retakePage,
@@ -75,6 +79,8 @@ export function ScanCamera({
   /** 학생지 쪽(표식 넷 · QR 자리) */
   pages: readonly ScanCapturePage[];
   sheetId: string;
+  assignmentIssue?: ScanIssueView;
+  onMismatch?: () => void;
   /** 카메라를 열기 전에 이미 저장된 쪽 — 다시 찍을 수 있다. */
   saved: readonly number[];
   /** 1쪽의 이름으로 학생을 찾는 중 — 1쪽부터 찍는다. */
@@ -106,6 +112,7 @@ export function ScanCamera({
   const [retake, setRetake] = useState<number | undefined>(retakePage);
   const closeButton = useRef<HTMLButtonElement>(null);
   useEffect(() => closeButton.current?.focus(), []);
+  const assignmentId = assignmentIssue?.assignment?.id;
   const context = useMemo<ScanFrameContext>(() => {
     const origin =
       typeof window === "undefined"
@@ -125,9 +132,10 @@ export function ScanCamera({
       sheetId,
       origin,
       pages: layout,
-      templates: scanQrTemplates(origin, sheetId, count),
+      assignmentId,
+      templates: scanQrTemplates(origin, sheetId, count, assignmentId),
     };
-  }, [pages, sheetId]);
+  }, [pages, sheetId, assignmentId]);
 
   useEffect(() => {
     let stopped = false;
@@ -333,7 +341,10 @@ export function ScanCamera({
     setSending(page);
     setRefusal(undefined);
     try {
-      const result = await onShot(await current.shot(), page);
+      const file = await current.shot();
+      // 촬영 도중 카메라를 닫았으면 뒤늦게 빈 제출을 열지 않는다.
+      if (feed.current !== current) return;
+      const result = await onShot(file, page);
       if (result.status === "refused") setRefusal(result.reason);
       else {
         const entry = { page: result.page, held: result.status === "held" };
@@ -374,9 +385,34 @@ export function ScanCamera({
   })();
   const line = outline?.points.map((p) => `${p.x},${p.y}`).join(" ");
 
+  const top = (
+    <div className={s.cameraTop}>
+      <p>
+        <b>{shown ?? 1}쪽 찍기</b>
+        {shown ? (
+          <span>
+            {" "}
+            · {shown}/{Math.max(...numbers)}쪽
+          </span>
+        ) : null}
+      </p>
+      <button
+        type="button"
+        ref={closeButton}
+        className={s.cameraClose}
+        aria-label="닫기"
+        onClick={onClose}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6 L18 18 M18 6 L6 18" />
+        </svg>
+      </button>
+    </div>
+  );
   return (
     <div
       className={s.cameraLayer}
+      data-assignment={!!assignmentIssue || undefined}
       role="dialog"
       aria-modal="true"
       aria-label={`${shown ?? 1}쪽 찍기`}
@@ -384,6 +420,12 @@ export function ScanCamera({
         if (event.key === "Escape") onClose();
       }}
     >
+      {assignmentIssue ? (
+        <div className={s.cameraIdentity}>
+          {top}
+          <ScanAssignmentBand issue={assignmentIssue} />
+        </div>
+      ) : null}
       <div className={s.cameraStage} ref={stage}>
         <video
           ref={video}
@@ -424,28 +466,7 @@ export function ScanCamera({
               </div>
             ))
           : null}
-        <div className={s.cameraTop}>
-          <p>
-            <b>{shown ?? 1}쪽 찍기</b>
-            {shown ? (
-              <span>
-                {" "}
-                · {shown}/{Math.max(...numbers)}쪽
-              </span>
-            ) : null}
-          </p>
-          <button
-            type="button"
-            ref={closeButton}
-            className={s.cameraClose}
-            aria-label="닫기"
-            onClick={onClose}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6 L18 18 M18 6 L6 18" />
-            </svg>
-          </button>
-        </div>
+        {!assignmentIssue ? top : null}
         {failure ? (
           <div className={s.cameraFailed} role="alert">
             <strong>카메라를 켜지 못했습니다</strong>
@@ -524,9 +545,43 @@ export function ScanCamera({
               canShoot ? "찍기" : "찍기 — 네 모서리가 보이면 켜집니다"
             }
             onClick={() => void shoot()}
-          />
-          <span />
+          >
+            {assignmentIssue ? (
+              <svg
+                aria-hidden="true"
+                width="27"
+                height="27"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              >
+                <path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+            ) : null}
+          </button>
+          {onMismatch ? (
+            <button
+              type="button"
+              className={s.cameraFile}
+              disabled={sending !== undefined}
+              onClick={onMismatch}
+            >
+              다른 학생 지면
+            </button>
+          ) : (
+            <span />
+          )}
         </div>
+        {assignmentIssue ? (
+          <small className={s.cameraPrivacy}>
+            {assignmentIssue.assignment?.kind === "assigned"
+              ? "이름·반·QR을 가린 답안 사본을 판독합니다."
+              : "첫 쪽은 손글씨 이름을 남기고 반·QR을 가립니다."}
+          </small>
+        ) : null}
       </div>
     </div>
   );

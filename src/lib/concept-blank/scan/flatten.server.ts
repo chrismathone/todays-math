@@ -14,7 +14,7 @@ import {
   warpScanPage,
 } from "./flatten";
 
-/** 저장 · AI 읽기 · 화면 대조가 모두 같은 바이트를 본다: 맞춘 사진은 편 A4, 아니면 원래 사진. */
+/** 저장·화면 대조에 쓸 편 A4. 배정·여분 지면은 판독 직전에 별도 사본을 가린다. */
 export async function prepareScanPhoto(
   inspected: Awaited<ReturnType<typeof inspectScanPhoto>>,
   page: ScanLayoutPage,
@@ -35,17 +35,18 @@ export async function prepareScanPhoto(
   );
   if (registration.status !== "matched") {
     // 화면 문구는 하나(SCAN_CORNERS_MISSING)라 까닭은 기록에만 — 원장님 2026-12-04.
-    await noteRefusedScanPhoto(
-      inspected.bytes,
-      inspected.mime,
-      `네 모서리 맞춤 실패: ${registration.reason}`,
-      {
-        width: inspected.width,
-        height: inspected.height,
-        page: inspected.qr.page,
-        registration: diagnosis ?? null,
-      },
-    );
+    if (!("assignmentId" in inspected.qr))
+      await noteRefusedScanPhoto(
+        inspected.bytes,
+        inspected.mime,
+        `네 모서리 맞춤 실패: ${registration.reason}`,
+        {
+          width: inspected.width,
+          height: inspected.height,
+          page: inspected.qr.page,
+          registration: diagnosis ?? null,
+        },
+      );
     return {
       bytes: inspected.bytes,
       mime: inspected.mime,

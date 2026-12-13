@@ -98,6 +98,11 @@ export const SCAN_READ_LINES_OUTPUT_SCHEMA = object({
   },
   written_name: { anyOf: [object({ status, text: string }), { type: "null" }] },
 });
+export const scanAssignedOutputSchema = (lines = false) =>
+  object({
+    slots: (lines ? SCAN_READ_LINES_OUTPUT_SCHEMA : SCAN_READ_OUTPUT_SCHEMA)
+      .properties.slots,
+  });
 export const SCAN_GRADE_OUTPUT_SCHEMA = object({
   grades: {
     type: "array",

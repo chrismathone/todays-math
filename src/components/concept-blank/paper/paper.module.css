@@ -1103,3 +1103,85 @@
     display: block;
   }
 }
+
+/* H2 이름 강조 · 원래 머리의 줄과 밑줄을 그대로 써서 촬영 좌표를 고정한다. */
+.sideLabel[data-assigned] {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+}
+.assignment {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  line-height: inherit;
+  color: var(--ink70);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.order {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 40px;
+  padding-inline: 2px;
+  box-shadow: inset 0 0 0 1px var(--ink70);
+  border-radius: 1.5px;
+  font-weight: 750;
+  letter-spacing: 0.025em;
+}
+.assignment[data-spare] .order {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--paper-ink);
+}
+.nameBlank[data-cb-name],
+.classBlank[data-cb-class] {
+  position: relative;
+}
+.printedClass,
+.printedName {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  font: 800 14px/1.12 var(--paper-font-sans);
+  letter-spacing: 0.055em;
+  color: var(--paper-ink);
+  text-align: center;
+  white-space: nowrap;
+}
+.printedName[data-long] {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.printedClass {
+  font-size: 11px;
+  letter-spacing: 0;
+  font-weight: 720;
+  bottom: 1px;
+}
+.printedClass[data-long] {
+  font-size: 10px;
+  letter-spacing: -0.05em;
+}
+.miniIdentity {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  white-space: nowrap;
+  flex: none;
+  color: var(--ink70);
+  margin-left: auto;
+}
+.miniIdentity b {
+  color: var(--paper-ink);
+  letter-spacing: 0;
+}
+.miniIdentity i {
+  display: inline-block;
+  width: 46px;
+  height: 9px;
+  border-bottom: 1px solid var(--ink50);
+}
