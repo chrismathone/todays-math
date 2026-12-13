@@ -88,31 +88,6 @@
   color: var(--learn-muted);
 }
 
-/* AI 코멘트 */
-.comments {
-  display: grid;
-  margin: 0;
-  padding: 4px 20px;
-  list-style: none;
-}
-.comments li {
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--learn-track);
-  line-height: 1.65;
-  word-break: keep-all;
-}
-.comments li:last-child {
-  border-bottom: 0;
-}
-.comments small {
-  display: block;
-  color: var(--learn-muted);
-  font-size: 12px;
-}
-
 /* ── 목록 표의 기출분석 칸 — 표 틀은 «내 시험지»(PrivateLibrary .table) ── */
 .statusCell {
   width: 100px;

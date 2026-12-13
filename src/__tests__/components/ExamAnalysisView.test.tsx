@@ -448,6 +448,108 @@ describe("시험지 한 장", () => {
     expect(screen.getAllByText(/번 코멘트$/)).toHaveLength(7);
   });
 
+  it("🔴 AI 코멘트 — mathlab 표 그대로: 번호 · 단원 · AI 코멘트 · 피드백 머리, 행마다 난이도 · 유형 · 능력 · 배점 칩 아래 코멘트", async () => {
+    await openPaper(
+      detail({
+        analysis: {
+          ...detail().analysis!,
+          questions: [
+            q(10),
+            q(2, {
+              question_format: "essay",
+              difficulty: "4",
+              ai_comment: null,
+              question_type: "shape_measure",
+              ability_domain: "reasoning",
+            }),
+            q(1, {
+              difficulty: "3",
+              ai_difficulty: "2",
+              difficulty_reason: "계산 단계가 둘이다",
+              points: 4.5,
+            }),
+          ],
+        },
+      }),
+      (c) => (c.method === "PATCH" ? ok({ data: { ok: true } }) : undefined),
+    );
+    fireEvent.click(screen.getByRole("tab", { name: /AI 코멘트/ }));
+    // 탭 머리 숫자는 그대로 — 코멘트가 있는 문항 수
+    expect(screen.getByRole("tab", { name: /AI 코멘트/ })).toHaveTextContent(
+      "AI 코멘트2",
+    );
+    const region = within(screen.getByRole("region", { name: "AI 코멘트" }));
+    const table = region.getByRole("table");
+    const rows = within(table).getAllByRole("row");
+    expect(
+      within(rows[0]!)
+        .getAllByRole("columnheader")
+        .map((th) => th.textContent),
+    ).toEqual(["번호", "단원", "AI 코멘트", "피드백"]);
+    // 코멘트가 없는 문항도 행이 선다 · 번호 차례(원본 정렬)
+    const body = rows.slice(1);
+    expect(
+      body.map((r) => within(r).getAllByRole("cell")[0]!.textContent),
+    ).toEqual(["1", "2", "10"]);
+    const r1 = within(body[0]!);
+    // 단원은 마지막 마디
+    expect(within(body[0]!).getAllByRole("cell")[1]).toHaveTextContent(
+      /^소인수분해$/,
+    );
+    const diff = r1.getByRole("button", {
+      name: "1번 난이도 3 — 눌러서 고치기",
+    });
+    expect(diff).toHaveStyle({ backgroundColor: "#f59e0b" });
+    expect(r1.getByText("수와 연산")).toHaveStyle({ color: "#0a84f0" });
+    expect(r1.getByText("계산력")).toHaveStyle({ color: "#0a84f0" });
+    expect(r1.getByText("4.5점")).toBeInTheDocument();
+    expect(r1.getByText("1번 코멘트")).toBeInTheDocument();
+    expect(r1.getByRole("button", { name: "1번 피드백" })).toBeInTheDocument();
+    const r2 = within(body[1]!);
+    expect(r2.getByText("도형과 측정")).toHaveStyle({ color: "#8b5cf6" });
+    expect(r2.getByText("추론력")).toHaveStyle({ color: "#f386ce" });
+    // 보정 요약 줄 · 번호 옆 점
+    expect(region.getByText(/선생님 난이도 보정 1문항/)).toBeInTheDocument();
+    // «난이도 분석 (3)» — 누르면 난이도 근거가 선다
+    const reason = region.getByRole("button", { name: "난이도 분석 (3)" });
+    expect(reason).toHaveAttribute("aria-pressed", "false");
+    expect(screen.queryByText(/계산 단계가 둘이다/)).not.toBeInTheDocument();
+    fireEvent.click(reason);
+    expect(reason).toHaveAttribute("aria-pressed", "true");
+    expect(r1.getByText("난이도 근거: 계산 단계가 둘이다")).toBeInTheDocument();
+    // 난이도 칩은 기본 분석 표처럼 고친다(같은 PATCH)
+    fireEvent.click(diff);
+    fireEvent.click(r1.getByRole("button", { name: "5" }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === "PATCH")).toEqual({
+        url: "/api/exam-analysis/p1/questions/1",
+        method: "PATCH",
+        body: { difficulty: "5", analysisId: "a1" },
+      }),
+    );
+  });
+
+  it("AI 코멘트 — 피드백 단추는 기본 분석 표와 같은 곳으로 보낸다", async () => {
+    await openPaper(detail(), (c) =>
+      c.method === "POST" && c.url === "/api/exam-analysis/feedback"
+        ? ok({ data: { id: "f1" } }, 201)
+        : undefined,
+    );
+    fireEvent.click(screen.getByRole("tab", { name: /AI 코멘트/ }));
+    const region = within(screen.getByRole("region", { name: "AI 코멘트" }));
+    fireEvent.click(region.getByRole("button", { name: "1번 피드백" }));
+    fireEvent.click(region.getByRole("button", { name: "단원오류" }));
+    fireEvent.click(region.getByRole("button", { name: "제출" }));
+    await waitFor(() =>
+      expect(
+        calls.find(
+          (c) => c.method === "POST" && c.url === "/api/exam-analysis/feedback",
+        ),
+      ).toBeTruthy(),
+    );
+    expect(await region.findByText("완료")).toBeInTheDocument();
+  });
+
   it("학습 대책 — mathlab 의 절 열하나(채점 없는 시험지는 맞춤 대책 없이 열) · 모두 접기/펼치기", async () => {
     await openPaper(detail());
     fireEvent.click(screen.getByRole("tab", { name: "학습 대책" }));

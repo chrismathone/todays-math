@@ -5,6 +5,7 @@ import Icon from "@/components/unified/WorkspaceIcon";
 import WorkProgress from "@/components/unified/WorkProgress";
 import w from "@/components/unified/Workroom.module.css";
 import {
+  CommentTable,
   PaperFrame,
   PaperHead,
   SchoolStats,
@@ -26,7 +27,6 @@ import {
 import { ExamSubjectContext } from "@/components/exam-analysis/examSubject";
 import {
   AutoStart,
-  CommentList,
   ListScreen,
   ListTop,
   SubTabs,
@@ -542,8 +542,14 @@ function EnglishPaperScreen({
                 />
               )}
               {sub === "comments" && (
-                <CommentList
+                <CommentTable
                   qs={qs}
+                  onPatch={onPatch}
+                  feedback={{
+                    examPaperId: detail.id,
+                    analysisId: analysis.id,
+                    questions: analysis.questions,
+                  }}
                   extra={(no) => (
                     <KeyTermChips
                       q={raw.find((q) => String(q.question_number) === no)}
