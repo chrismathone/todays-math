@@ -3355,6 +3355,26 @@ export const lessonTargets = {
     section: "원주각의 활용",
     concepts: ["m3-06-04-c7"],
   },
+  "g3-lesson-redistribute": {
+    grade: "초3",
+    section: "1-3-3 나눗셈의 몫을 곱셈식으로 구하기",
+    concepts: ["e3-1-3-3-c3"],
+  },
+  "g4-lesson-opposite-rounding": {
+    grade: "초4",
+    section: "1-3-3 곱셈의 어림셈",
+    concepts: ["e4-1-3-3-c1", "e4-1-3-3-c2"],
+  },
+  "g4-lesson-joined-polygons": {
+    grade: "초4",
+    section: "2-6-2 정다각형",
+    concepts: ["e4-2-6-2-c1", "e4-2-6-2-c2"],
+  },
+  "g4-lesson-tile-centers": {
+    grade: "초4",
+    section: "2-6-4 모양 만들기와 채우기",
+    concepts: ["e4-2-6-4-c1", "e4-2-6-4-c2"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
