@@ -1,5 +1,5 @@
 import { intBetween } from "@/lib/elementary/rng";
-import { elementaryChoice } from "../elementary";
+import { elementaryChoice, type NumericTask } from "../elementary";
 import { readNumbers } from "../shared";
 
 const range = (a: number, b: number) =>
@@ -20,7 +20,7 @@ function division(
       difficulty === "심화중"
         ? "몫의 끝자리에서 나누어지는 수의 후보를 만들고 십의 자리 나눗셈 조건으로 가른다."
         : "나누어지는 수의 경계와 내려 계산하는 조건을 모두 맞춘 뒤 서로 다른 몫을 빠짐없이 센다.",
-    make(rng) {
+    make(rng): NumericTask {
       const b = 2;
       const note = regroup
         ? "십의 자리에서 나누고 남은 십이 있어야 합니다."

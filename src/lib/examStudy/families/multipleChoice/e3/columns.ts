@@ -1,6 +1,6 @@
 import { intBetween, pick } from "@/lib/elementary/rng";
 import type { Rng } from "@/lib/elementary/types";
-import { elementaryChoice } from "../elementary";
+import { elementaryChoice, type NumericTask } from "../elementary";
 import { readNumbers } from "../shared";
 
 type ColumnOperation = {
@@ -64,7 +64,7 @@ function columns(operation: ColumnOperation) {
     title: `${verb} 결과의 한 자리와 자리 조건으로 수 고르기`,
     basis:
       "계산 결과의 끝자리만으로는 여러 후보가 남아 자리 조건까지 확인해야 한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const domain = makeDomain();
       for (let attempt = 0; attempt < 120; attempt++) {
         const b = fixed(rng);
@@ -132,7 +132,7 @@ function columns(operation: ColumnOperation) {
     title: `두 범위에서 ${verb}의 자리 조건을 만족하는 후보 개수`,
     basis:
       "결과의 경계를 거꾸로 적용해 후보를 좁히고 정해진 자리 조건을 만족하는 경우만 센다.",
-    make(rng) {
+    make(rng): NumericTask {
       const domain = makeDomain();
       for (let attempt = 0; attempt < 1024; attempt++) {
         const b = fixed(rng);
@@ -212,7 +212,7 @@ function transferUsingDigits(a: number, b: number, subtract: boolean) {
   let carried = false,
     count = 0;
   while (a > 0 || b > 0) {
-    const term = subtract
+    const term: number = subtract
       ? (a % 10) - (b % 10) - Number(carried)
       : (a % 10) + (b % 10) + Number(carried);
     carried = subtract ? term < 0 : term >= 10;

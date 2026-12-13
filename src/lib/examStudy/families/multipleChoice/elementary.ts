@@ -1,5 +1,6 @@
 import { CURRICULUM_UNITS } from "../../../../../prisma/seed-data/units";
 import { nativeNumericChoice, type NumericFamily } from "./shared";
+export type { NumericTask } from "./shared";
 
 type ElementaryGrade = Extract<NumericFamily["grade"], `초${number}`>;
 type LessonChoice = Omit<NumericFamily, "grade" | "section" | "key">;

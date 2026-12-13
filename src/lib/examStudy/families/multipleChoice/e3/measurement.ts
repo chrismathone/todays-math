@@ -1,5 +1,5 @@
 import { intBetween } from "@/lib/elementary/rng";
-import { elementaryChoice } from "../elementary";
+import { elementaryChoice, type NumericTask } from "../elementary";
 import { readNumbers } from "../shared";
 
 type Depth = "심화중" | "심화상";
@@ -27,7 +27,7 @@ const mixedUnits = (
         difficulty === "심화중"
           ? "서로 다른 단위의 양을 한 단위로 통일하고 뺄 부분을 구별한다."
           : "처음 양과 두 경계를 작은 단위로 바꾼 뒤 초과와 이하를 구별하며 가능한 횟수를 센다.",
-      make(rng) {
+      make(rng): NumericTask {
         const f = intBetween(rng, 2, 6),
           g = intBetween(rng, 2, 6);
         const x = intBetween(rng, Math.ceil(scale / 2), scale - 2);
@@ -96,7 +96,7 @@ function comparison(code: string, capacity: boolean) {
         difficulty === "심화중"
           ? "서로 다른 기준을 공통 단위로 바꾸고 차를 계산한다."
           : "한쪽 기준을 더 작은 공통 기준으로 바꾸고, 같아지는 경계와 직접 비교 조건을 적용한다.",
-      make(rng) {
+      make(rng): NumericTask {
         const x = intBetween(rng, 5, 8),
           n = intBetween(rng, 3, 7),
           k = intBetween(rng, 2, 5);
@@ -148,7 +148,7 @@ const estimate = depths.map((difficulty) =>
       difficulty === "심화중"
         ? "두 어림을 같은 단위에서 실제 길이와 비교하여 어느 어림이 더 가까운지 확인한다."
         : "각각의 어림에서 허용하는 오차를 실제로 가능한 길이의 공통 범위로 바꾼다.",
-    make(rng) {
+    make(rng): NumericTask {
       const actual = intBetween(rng, 24, 68),
         a = intBetween(rng, 4, 7),
         b = a + intBetween(rng, 2, 6);
@@ -192,7 +192,7 @@ const times = (subtract: boolean) =>
         difficulty === "심화중"
           ? "한 시각을 기준으로 시간과 분 단위를 정리하여 나중 시각이나 처음 시각을 복원한다."
           : "가능한 시각의 범위를 분으로 바꾸고 서로 다른 두 시간 변화 조건의 공통 부분을 읽는다.",
-      make(rng) {
+      make(rng): NumericTask {
         const h = intBetween(rng, 9, 14),
           m = intBetween(rng, 26, 49),
           d = intBetween(rng, 49, 55),
@@ -256,7 +256,7 @@ const pictograph = depths.map((difficulty) =>
       difficulty === "심화중"
         ? "두 크기의 그림을 각각 실제 개수로 바꾸고 항목의 차를 비교한다."
         : "한 항목의 전체로 그림 하나의 단위를 역으로 구해 여러 항목의 그림을 다시 해석한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const c = intBetween(rng, 3, 6),
         a = c + intBetween(rng, 1, 3),
         b = intBetween(rng, 1, 3),

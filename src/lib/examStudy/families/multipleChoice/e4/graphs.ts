@@ -1,5 +1,5 @@
 import { intBetween } from "@/lib/elementary/rng";
-import { elementaryChoice } from "../elementary";
+import { elementaryChoice, type NumericTask } from "../elementary";
 
 const numbers = (stem: string) =>
   [...stem.matchAll(/\$(\d+)\$/g)].map((match) => Number(match[1]));
@@ -21,7 +21,7 @@ const barGraphs = bars.map(([code, difficulty, kind]) =>
           ? "빈 막대 높이를 정하고 눈금 간격을 선택하기"
           : "막대그래프 자료에서 목표를 만족하는 최소 높이 구하기",
     basis: "눈금 한 칸의 실제 값과 여러 막대가 나타내는 수의 관계를 적용한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const unit = intBetween(rng, 3, 8);
       const a = intBetween(rng, 3, 7);
       const b = a + intBetween(rng, 2, 4);
@@ -108,7 +108,7 @@ const lineGraphs = lines.map(([unit, difficulty]) =>
           : "꺾은선그래프 눈금 선택 후 표시할 차이 구하기",
     basis:
       "같은 길이의 가로 구간에서 각 점의 세로 높이나 변화를 비교하고, 세로 눈금 한 칸을 실제 자료 값으로 바꾼다.",
-    make(rng) {
+    make(rng): NumericTask {
       const start = intBetween(rng, 13, 25);
       const a = intBetween(rng, 3, 7);
       const b = a + intBetween(rng, 3, 6);

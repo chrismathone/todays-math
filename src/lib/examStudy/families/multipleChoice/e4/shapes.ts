@@ -1,5 +1,5 @@
 import { intBetween } from "@/lib/elementary/rng";
-import { elementaryChoice } from "../elementary";
+import { elementaryChoice, type NumericTask } from "../elementary";
 
 const numbers = (stem: string) =>
   [...stem.matchAll(/\$(\d+)(?:\^\{\\circ\})?\$/g)].map((m) => Number(m[1]));
@@ -23,7 +23,7 @@ const sides = trianglesBySide.map(([code, difficulty, key]) =>
           : "정삼각형을 이어 붙인 도형에서 같은 변의 길이 구하기",
     basis:
       "이등변과 정삼각형에서 같아야 하는 변이나 각을 찾아, 둘레나 각도 조건을 적용한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const a = intBetween(rng, 6, 17);
       const k = intBetween(rng, 3, 7);
       const gain = intBetween(rng, 2, 5);
@@ -98,7 +98,7 @@ const byAngle = angleTriangles.map(([code, difficulty]) =>
         : "각의 분류를 만족하는 나머지 각이나 각의 범위 구하기",
     basis:
       "삼각형 각도의 합을 이용해 주어지지 않은 각을 찾고 직각 경계와 두 분류 기준을 적용한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const a = intBetween(rng, difficulty === "심화중" ? 36 : 28, 43);
       const b = intBetween(rng, 56, 64);
       const high = difficulty === "심화상";
@@ -188,7 +188,7 @@ const polygonFamilies = polygons.map(([code, difficulty, key]) =>
           : "대각선을 중복 없이 그어 두 도형 비교하기",
     basis:
       "이어 붙일 때 사라지는 변이나 그린 대각선에서 발생하는 중복을 확인한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const n = intBetween(rng, 5, 17);
       const m = intBetween(rng, 4, 8);
       const l = intBetween(rng, 3, 8);

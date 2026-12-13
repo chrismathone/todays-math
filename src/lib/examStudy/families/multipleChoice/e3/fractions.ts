@@ -1,5 +1,5 @@
 import { intBetween } from "@/lib/elementary/rng";
-import { elementaryChoice } from "../elementary";
+import { elementaryChoice, type NumericTask } from "../elementary";
 
 const tiers = ["심화중", "심화상"] as const;
 const read = (s: string) =>
@@ -20,7 +20,7 @@ const partition = (code: string, label: string, pieces: string) =>
         difficulty === "심화중"
           ? "똑같이 나눈 일부의 양에서 한 부분과 전체를 차례로 찾는다."
           : "같은 전체를 서로 다르게 나누고, 두 묶음이 실제로 나타내는 양을 비교한다.",
-      make(rng) {
+      make(rng): NumericTask {
         const d = intBetween(rng, 5, 9),
           p = intBetween(rng, 2, d - 2),
           k = intBetween(rng, 3, 9);
@@ -73,7 +73,7 @@ const intro = (code: string, second: boolean) =>
         difficulty === "심화중"
           ? "전체 부분 수는 그대로 두고 두 번 센 조각을 한 번만 세어 분수를 표현한다."
           : "서로 다른 나누기 수로 표현된 조각을 같은 크기의 작은 조각으로 다시 세어 비교한다.",
-      make(rng) {
+      make(rng): NumericTask {
         const d = intBetween(rng, 7, 13),
           a = intBetween(rng, 3, d - 4),
           b = intBetween(rng, 2, 4),
@@ -118,7 +118,7 @@ const sameDen = (code: string, object: string) =>
         difficulty === "심화중"
           ? "분모가 같다는 것을 이용하여 분자의 경계와 일부를 고르는 조건을 함께 확인한다."
           : "같은 분모의 두 분수 차와 크기 조건을 분자로 옮겨 가능한 경우를 모두 센다.",
-      make(rng) {
+      make(rng): NumericTask {
         const lo = intBetween(rng, 2, 6),
           k = intBetween(rng, 3, 7),
           shift = intBetween(rng, 3, 5),
@@ -177,7 +177,7 @@ const unitFractions = tiers.map((difficulty) =>
         : "단위분수가 두 기준 사이에 놓이는 경우",
     basis:
       "같은 전체에서 나눈 조각 수와 한 조각 크기의 순서가 반대임을 두 경계에서 적용한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const lo = intBetween(rng, 3, 8),
         span = intBetween(rng, 4, 8),
         hi = lo + span;
@@ -224,7 +224,7 @@ const decimal = (code: string, compare: boolean) =>
       basis: compare
         ? "자연수 부분과 소수 첫째 자리를 이어서 비교하고 끝값의 포함 여부를 적용한다."
         : "0.1이 몇 개인지로 바꾸어 자연수 경계를 지나가는 수를 구성한다.",
-      make(rng) {
+      make(rng): NumericTask {
         const whole = intBetween(rng, 2, 12),
           left = intBetween(rng, 4, 7),
           right = intBetween(rng, 2, 5);
@@ -285,7 +285,7 @@ const ofGroup = (code: string, continuous: boolean) =>
     title: "전체가 다른 두 분수만큼의 양 비교",
     basis:
       "두 전체를 각각 같은 크기로 나누어 한 부분의 양을 먼저 구하고, 필요한 부분을 계산해 비교한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const d = intBetween(rng, 4, 9),
         p = intBetween(rng, 2, d - 1);
       const x = intBetween(rng, 3, 7),
@@ -316,7 +316,7 @@ const proper = tiers.map((difficulty) =>
       difficulty === "심화중"
         ? "분모와 분자를 비교하고 조각 하나가 바뀔 때 분자만 바뀜을 적용한다."
         : "두 묶음 사이의 이동이 양쪽 분자에 반대 방향으로 영향을 주므로 두 경계를 함께 본다.",
-    make(rng) {
+    make(rng): NumericTask {
       const d = intBetween(rng, 5, 9),
         k = intBetween(rng, 2, 4),
         hi = 2 * d + k;

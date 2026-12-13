@@ -1,5 +1,5 @@
 import { intBetween, pick } from "@/lib/elementary/rng";
-import { elementaryChoice } from "../elementary";
+import { elementaryChoice, type NumericTask } from "../elementary";
 import { readNumbers } from "../shared";
 
 const totals = (a: number, b: number) =>
@@ -10,7 +10,7 @@ const share = elementaryChoice("초3", "1-3-1", {
   title: "더 온 친구에게도 공평하게 돌아가는 몫",
   basis:
     "친구 일부에게 준 양과 남은 양으로 전체를 복원하고 다시 똑같이 나눈다.",
-  make(rng) {
+  make(rng): NumericTask {
     const early = intBetween(rng, 2, 5),
       late = intBetween(rng, 2, 5);
     const each = intBetween(rng, 4, 8),
@@ -37,7 +37,7 @@ const shareOptions = elementaryChoice("초3", "1-3-1", {
   title: "인원수가 정해지지 않은 두 나눔의 전체 수",
   basis:
     "처음 나눔과 사람이 더 온 뒤의 나눔을 모두 맞추고, 두 몫의 관계로 후보를 좁힌다.",
-  make(rng) {
+  make(rng): NumericTask {
     const a = intBetween(rng, 3, 6),
       delta = intBetween(rng, 2, 4);
     const factor = intBetween(rng, 2, 5),
@@ -84,7 +84,7 @@ const multiplicationRelation = (
       difficulty === "심화중"
         ? "같은 전체를 나타내는 곱셈·나눗셈을 연결해 한 묶음의 양과 묶음 수를 구별한다."
         : "덜어 내거나 보태기 전의 두 나눗셈 기록에서 공통된 전체를 되짚는다.",
-    make(rng) {
+    make(rng): NumericTask {
       const k = intBetween(rng, 3, 7),
         d = intBetween(rng, 2, 4),
         n = intBetween(rng, 4, 8);
@@ -140,7 +140,7 @@ const tableChoices = (code: string, difficulty: "심화중" | "심화상") =>
       difficulty === "심화중"
         ? "한 단의 곱을 순서대로 훑어 두 경계에 맞는 몫을 확인한다."
         : "두 단의 맞는 항을 각각 구한 뒤 겹치는 항을 한 번만 센다.",
-    make(rng) {
+    make(rng): NumericTask {
       const b = intBetween(rng, 3, 6),
         s = intBetween(rng, 2, 4),
         d = intBetween(rng, 3, 4);
@@ -214,7 +214,7 @@ const tensProduct = (difficulty: "심화중" | "심화상") =>
       difficulty === "심화중"
         ? "한 상자 차이와 두 전체 차이를 비교해 상자 수를 찾아 원래 양을 복원한다."
         : "곱의 범위를 거꾸로 적용하고 두 상자의 개수가 달라질 수 있는 모든 경우를 센다.",
-    make(rng) {
+    make(rng): NumericTask {
       const a = 10 * intBetween(rng, 3, 6),
         b = 10 * intBetween(rng, 1, 2),
         n = intBetween(rng, 3, 8);
@@ -263,7 +263,7 @@ const twoDigitProducts = elementaryChoice("초3", "2-1-4", {
   title: "같은 차이의 두 자리 인수로 만드는 곱",
   basis:
     "두 인수의 차로 짝을 만들고, 서로 다른 인수의 범위와 곱의 범위를 동시에 확인한다.",
-  make(rng) {
+  make(rng): NumericTask {
     const a = intBetween(rng, 12, 17),
       d = intBetween(rng, 11, 15),
       span = intBetween(rng, 3, 5);

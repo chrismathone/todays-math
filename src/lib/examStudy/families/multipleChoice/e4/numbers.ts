@@ -1,5 +1,5 @@
 import { intBetween } from "@/lib/elementary/rng";
-import { elementaryChoice } from "../elementary";
+import { elementaryChoice, type NumericTask } from "../elementary";
 
 const tiers = ["심화중", "심화상"] as const;
 const values = (stem: string) =>
@@ -43,7 +43,7 @@ const regrouping = bundles.flatMap(
           difficulty === "심화중"
             ? "두 곳에서 얻은 작은 묶음을 합쳐 큰 단위로 다시 묶을 때 필요한 작은 묶음 수를 구한다."
             : "반출과 추가 반입 조건을 함께 반영하고 묶음 크기와 남는 수를 이용해 원래 양의 경계를 찾는다.",
-        make(rng) {
+        make(rng): NumericTask {
           const a = intBetween(rng, 4, 18);
           const b = intBetween(rng, 2, 6);
           const r = intBetween(rng, 3, 6) * scale;
@@ -103,7 +103,7 @@ const digits = tiers.map((difficulty) =>
     title: "다섯 자리 수의 숫자 카드 순서 정하기",
     basis:
       "자리의 크기와 특정 두 자리의 순서 조건을 함께 적용하여 다섯 자리 수를 비교한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const smallest = intBetween(rng, 0, 2);
       const next = smallest + 1;
       const largest = intBetween(rng, 7, 9);
@@ -187,7 +187,7 @@ const skip = tiers.map((difficulty) =>
     title: "만 단위로 뛰어 센 두 수열의 공통 항",
     basis:
       "한 번에 뛰어 세는 크기와 시작 수의 차이를 함께 이용하고 공통 항이나 경계 안의 개수를 구한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const start = intBetween(rng, 250, 520);
       const unit = intBetween(rng, 3, 9);
       const stepA = unit * 4;
@@ -235,7 +235,7 @@ const compare = tiers.map((difficulty) =>
     title: "만 단위 아래의 숫자까지 비교하여 조건에 맞는 재고 구하기",
     basis:
       "두 수의 높은 자리와 낮은 자리를 차례로 비교해 가능 범위의 첫 값이나 개수를 구한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const group = intBetween(rng, 402, 1680);
       const low = intBetween(rng, 16, 37);
       const high = low + intBetween(rng, 4, 10);

@@ -1,5 +1,5 @@
 import { intBetween } from "@/lib/elementary/rng";
-import { elementaryChoice } from "../elementary";
+import { elementaryChoice, type NumericTask } from "../elementary";
 
 const numbers = (stem: string) =>
   [...stem.matchAll(/\$(\d+)(?:\^\{\\circ\})?\$/g)].map((m) => Number(m[1]));
@@ -11,7 +11,7 @@ const perpendicular = tiers.map((difficulty) =>
     title: "수선을 이루는 가로선과 세로선의 교점 세기",
     basis:
       "직각을 이루는 두 방향에서 한 선씩 고르는 방법을 세고 끝까지 닿는지 확인한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const a = intBetween(rng, 5, 9);
       const b = a + intBetween(rng, 2, 5);
       const d = intBetween(rng, 2, a - 2);
@@ -43,7 +43,7 @@ const parallel = (["심화하", "심화상"] as const).map((difficulty) =>
     difficulty,
     title: "한 방향의 평행선 묶음에서 서로 평행한 두 직선 세기",
     basis: "방향이 같은 서로 다른 두 직선만 서로 평행하다는 성질을 이용한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const a = intBetween(rng, 5, 9);
       const b = intBetween(rng, 3, 6);
       const c = intBetween(rng, 4, 7);
@@ -90,7 +90,7 @@ const distance = elementaryChoice("초4", "2-4-3", {
   title: "사이 간격이 같은 여러 평행선에서 수선의 길이 구하기",
   basis:
     "비스듬한 선분의 길이와 수선의 길이를 구별하고 여러 간격의 합에서 한 간격을 찾는다.",
-  make(rng) {
+  make(rng): NumericTask {
     const d = intBetween(rng, 4, 13);
     const n = intBetween(rng, 3, 7);
     const p = intBetween(rng, 2, n - 1);
@@ -114,7 +114,7 @@ const trapezoid = tiers.map((difficulty) =>
     title: "평행한 변의 조건을 유지해 사다리꼴 만들기",
     basis:
       "두 평행선 위에 두 점씩 골라 연결하면 만나지 않는 한 쌍의 변이 생김을 이용해 경우를 센다.",
-    make(rng) {
+    make(rng): NumericTask {
       const a = intBetween(rng, 5, 8);
       const b = intBetween(rng, 3, 5);
       const d = intBetween(rng, 2, 4);
@@ -153,7 +153,7 @@ const parallelogram = tiers.map((difficulty) =>
     title: "평행사변형의 대변을 보고 둘레 조건 복원",
     basis:
       "마주 보는 변은 길이가 같으므로 둘레를 두 이웃한 변의 합으로 바꾸어 푼다.",
-    make(rng) {
+    make(rng): NumericTask {
       const a = intBetween(rng, 5, 13);
       const d = intBetween(rng, 3, 7);
       const b = a + d;
@@ -185,7 +185,7 @@ const rhombus = tiers.map((difficulty) =>
     title: "마름모에 공통인 변을 제외한 둘레 재구성",
     basis:
       "마름모의 네 변 길이가 같음을 이용하고 변을 맞댄 곳은 바깥 둘레에서 두 번 빠짐을 적용한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const a = intBetween(rng, 4, 14);
       const k = intBetween(rng, 3, 8);
       const high = difficulty === "심화상";
@@ -215,7 +215,7 @@ const types = (["기본", "심화상"] as const).map((difficulty) =>
     title: "직사각형과 마름모의 공통 분류에서 정사각형 수 확인",
     basis:
       "네 각이 직각이고 네 변의 길이가 같은 사각형을 두 분류에서 공통으로 센다.",
-    make(rng) {
+    make(rng): NumericTask {
       const a = intBetween(rng, 7, 13);
       const b = intBetween(rng, 4, 6);
       const c = intBetween(rng, 3, 6);

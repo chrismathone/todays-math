@@ -1,5 +1,5 @@
 import { intBetween } from "@/lib/elementary/rng";
-import { elementaryChoice } from "../elementary";
+import { elementaryChoice, type NumericTask } from "../elementary";
 
 const values = (stem: string) =>
   [...stem.matchAll(/\$(\d+)\$/g)].map((match) => Number(match[1]));
@@ -10,7 +10,7 @@ const estimate = elementaryChoice("초4", "1-3-7", {
   title: "나누기 전 양쪽 수를 어림해서 몫 비교",
   basis:
     "서로 나누어떨어지는 가까운 수를 고른 뒤 어림한 몫이 필요한 상황인지 판단한다.",
-  make(rng) {
+  make(rng): NumericTask {
     const d = intBetween(rng, 2, 9) * 10;
     const q = intBetween(rng, 4, 18);
     const count = d * q + intBetween(rng, 1, 4);
@@ -47,7 +47,7 @@ const patternFamilies = patterns.flatMap(([code, name, levels]) =>
       title: `${name}에서 단계의 규칙과 기준 구하기`,
       basis:
         "연속한 단계 또는 연속한 식끼리 비교해 늘어난 양과 묶음의 경계를 찾는다.",
-      make(rng) {
+      make(rng): NumericTask {
         const a = intBetween(rng, 3, 9);
         const k = intBetween(rng, 2, 6);
         const step = intBetween(rng, 8, 15);
@@ -111,6 +111,22 @@ const patternFamilies = patterns.flatMap(([code, name, levels]) =>
               : `개수를 식으로 쓰면 첫째는 $${a}+${k}$, 둘째는 $${2 * a + step}-${a}$입니다. 첫째에 $${step - k}$를 더하면 두 식의 값이 모두 $${a + step}$로 같아집니다.`,
           };
         }
+        if (code === "1-6-4") {
+          const left = a + (level - 1) * k;
+          const right = step + level - 1;
+          const next = (left + k) * (right + 1);
+          return {
+            parameters: { a, k, step, level },
+            stem: high
+              ? `계산식의 배열에서 첫째 곱셈의 두 수는 $${a}$와 $${step}$입니다. 식이 하나씩 뒤로 갈 때 왼쪽 수는 $${k}$씩, 오른쪽 수는 $1$씩 커집니다. 어떤 식 바로 다음 식의 곱이 $${next}$입니다. 그 어떤 식의 왼쪽 수는 얼마입니까?`
+              : `계산식의 배열에서 첫째 곱셈의 두 수는 $${a}$와 $${step}$입니다. 둘째 곱셈의 두 수는 $${a + k}$와 $${step + 1}$, 셋째는 $${a + 2 * k}$와 $${step + 2}$입니다. 같은 규칙으로 이어질 때 오른쪽 수가 $${right}$인 곱셈식의 왼쪽 수는 얼마입니까?`,
+            answer: left,
+            distractors: [left - k, left + 1, left + k, left + 2 * k],
+            solution: high
+              ? `식마다 두 수가 모두 커져 곱도 커집니다. 차례로 큰 수를 넣으면 $${left + k}$와 $${right + 1}$을 곱할 때 $${next}$입니다. 구하는 식은 바로 앞 식이므로 왼쪽 수에서 $${k}$를 빼어 $${left}$입니다.`
+              : `오른쪽 수가 $${step}$에서 $${right}$가 될 때까지 $${level - 1}$번 바뀝니다. 왼쪽 수는 바뀔 때마다 $${k}$씩 커지므로 $${a}+${(level - 1) * k}=${left}$입니다.`,
+          };
+        }
         const bound = (a + level * k) * (step + level);
         return {
           parameters: { a, k, step, level },
@@ -167,6 +183,15 @@ const patternFamilies = patterns.flatMap(([code, name, levels]) =>
           return difficulty === "심화상"
             ? Math.abs(a + c * e - b - d * e)
             : b - d - a - c;
+        if (code === "1-6-4") {
+          if (difficulty === "심화중") {
+            const last = values(stem).at(-1)!;
+            return a + (last - b) * (c - a);
+          }
+          for (let left = a, right = b; left * right <= e; left += c, right++)
+            if (left * right === e) return left - c;
+          return NaN;
+        }
         const at = (i: number) => (a + (i - 1) * c) * (b + i - 1);
         if (difficulty === "심화상") {
           let i = 1;

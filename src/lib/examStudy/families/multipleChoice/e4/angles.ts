@@ -1,5 +1,5 @@
 import { intBetween } from "@/lib/elementary/rng";
-import { elementaryChoice } from "../elementary";
+import { elementaryChoice, type NumericTask } from "../elementary";
 
 const tiers = ["심화중", "심화상"] as const;
 const numbers = (stem: string) =>
@@ -14,7 +14,7 @@ const size = tiers.map((difficulty) =>
     title: "변의 길이와 관계없이 펼쳐진 각 비교하기",
     basis:
       "공통 각 조각을 양쪽에서 없애고 일정한 크기의 각 조각 수로 두 각의 크기를 비교한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const a = intBetween(rng, 4, 8);
       const b = intBetween(rng, a + 3, a + 9);
       const c = intBetween(rng, 2, 3);
@@ -45,7 +45,7 @@ const protractor = tiers.map((difficulty) =>
     title: "각도기에서 시작 눈금 바로 잡기",
     basis:
       "각도기의 양쪽 방향 눈금을 구분하고 꼭짓점과 같은 방향 눈금의 차를 읽는다.",
-    make(rng) {
+    make(rng): NumericTask {
       const a = intBetween(rng, 11, 17);
       const b = intBetween(rng, 49, 82);
       const c = intBetween(rng, 110, 115);
@@ -78,7 +78,7 @@ const classification = tiers.map((difficulty) =>
     title: "한 조각을 이어 붙이면 예각이 둔각이 되는 경우",
     basis:
       "직각을 경계로 예각이나 둔각 조건을 각도의 범위로 바꾸어 가능한 경우를 셈한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const hi = intBetween(rng, 74, 86);
       const lo = hi - intBetween(rng, 5, 11);
       const high = difficulty === "심화상";
@@ -117,7 +117,7 @@ const estimated = tiers.map((difficulty) =>
     title: "어림한 두 각의 합과 차의 최댓값",
     basis:
       "정확한 한 값과 가능한 각도 범위를 구별하고 합 또는 차를 크게 만드는 두 끝값을 고른다.",
-    make(rng) {
+    make(rng): NumericTask {
       const a = intBetween(rng, 41, 63);
       const b = intBetween(rng, 82, 105);
       const x = intBetween(rng, 3, 7);
@@ -154,7 +154,7 @@ const polygons = ([code, total, shape]: readonly [string, number, string]) =>
       choiceUnit: "^{\\circ}",
       title: `${shape}의 각의 합에서 다르게 주어진 두 각 복원`,
       basis: `전체 내각의 합인 ${total}도에서 알려진 각을 빼고 두 각 사이의 관계를 적용한다.`,
-      make(rng) {
+      make(rng): NumericTask {
         const a =
           total === 180 ? intBetween(rng, 22, 39) : intBetween(rng, 62, 75);
         const b = a + intBetween(rng, 6, 13);

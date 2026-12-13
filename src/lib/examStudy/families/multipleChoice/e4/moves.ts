@@ -1,5 +1,5 @@
 import { intBetween } from "@/lib/elementary/rng";
-import { elementaryChoice } from "../elementary";
+import { elementaryChoice, type NumericTask } from "../elementary";
 
 const tiers = ["심화중", "심화상"] as const;
 type Point = [number, number];
@@ -20,7 +20,7 @@ const pointMove = tiers.map((difficulty) =>
     title: "서로 다른 두 이동을 되돌려 시작점 또는 끝점 찾기",
     basis:
       "가로와 세로의 이동을 차례로 합치고, 거꾸로 찾을 때에는 각 방향을 반대로 적용한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const y = intBetween(rng, 19, 32),
         x = intBetween(rng, 14, 25);
       const n = intBetween(rng, 3, 8),
@@ -53,7 +53,7 @@ const sliding = tiers.map((difficulty) =>
     title: "사각형을 밀어 겹치는 모눈이나 띠의 너비 구하기",
     basis:
       "도형을 밀면 각 행과 열의 차가 유지된다는 것을 이용해 두 도형의 공통 부분을 찾는다.",
-    make(rng) {
+    make(rng): NumericTask {
       const w = intBetween(rng, 7, 11),
         h = intBetween(rng, 8, 10);
       const x = 2,
@@ -89,7 +89,7 @@ const flipping = (["기본", ...tiers] as const).map((difficulty) =>
       difficulty === "기본"
         ? "뒤집은 자리는 접는 선에서 반대 방향으로 같은 거리만큼 떨어져 있다."
         : "서로 다른 접는 선에서 뒤집기 전후에 보존되는 거리와 방향을 비교한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const axis = intBetween(rng, 14, 25);
       const d = intBetween(rng, 3, 8);
       const gap = intBetween(rng, 17, 20);
@@ -127,7 +127,7 @@ const rotating = tiers.map((difficulty) =>
     title: "직각만큼 돌린 점의 열 위치를 방향으로 판단하기",
     basis:
       "회전 중심으로부터 떨어진 가로·세로 칸 수의 역할이 바뀌는지 회전 횟수에 따라 판단한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const a = intBetween(rng, 12, 24),
         b = intBetween(rng, 9, 18);
       const x = intBetween(rng, 2, 6),

@@ -1,5 +1,5 @@
 import { intBetween } from "@/lib/elementary/rng";
-import { elementaryChoice } from "../elementary";
+import { elementaryChoice, type NumericTask } from "../elementary";
 
 const tiers = ["심화중", "심화상"] as const;
 const values = (s: string) =>
@@ -9,7 +9,7 @@ const lineBasic = elementaryChoice("초3", "1-2-1", {
   difficulty: "기본",
   title: "끝점이 정해진 선분 고르기",
   basis: "선분에 끝점이 두 개 있다는 성질을 적용한다.",
-  make(rng) {
+  make(rng): NumericTask {
     const n = intBetween(rng, 6, 20);
     return {
       parameters: { n },
@@ -32,7 +32,7 @@ const lines = tiers.map((difficulty) =>
       difficulty === "심화중"
         ? "반직선의 방향과 시작점을 분리하여 중복 없이 센다."
         : "같은 직선 위에 있는 쌍과 밖의 점을 잇는 쌍을 나누어 직선을 중복 없이 센다.",
-    make(rng) {
+    make(rng): NumericTask {
       const n = intBetween(rng, 4, 16);
       if (difficulty === "심화중") {
         return {
@@ -76,7 +76,7 @@ const rightAngles = tiers.map((difficulty) =>
       difficulty === "심화중"
         ? "직각이 어디에 있는지 도형을 나누기 전후로 비교한다."
         : "각이 생기는 꼭짓점마다 방향을 구별하고 여러 종류의 교점 수를 함께 반영한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const a = intBetween(rng, 3, 8),
         b = intBetween(rng, 3, 7);
       if (difficulty === "심화중") {
@@ -114,7 +114,7 @@ const triangles = tiers.map((difficulty) =>
       difficulty === "심화중"
         ? "대각선으로 나눈 직사각형과 다른 삼각형의 직각 여부를 구별한다."
         : "변에 난 절단과 대각선 절단이 직각삼각형 조각에 주는 영향을 두 가지 원재료에서 비교한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const a = intBetween(rng, 4, 8),
         c = intBetween(rng, 2, 6),
         b = c + intBetween(rng, 1, 5);
@@ -160,7 +160,7 @@ const gridShapes = (square: boolean) =>
         difficulty === "심화중"
           ? "옮겨 놓을 수 있는 왼쪽 위 위치를 가로와 세로로 나누어 센다."
           : "한 종류의 크기나 방향마다 들어갈 위치를 따로 세고 겹치지 않는 경우를 더한다.",
-      make(rng) {
+      make(rng): NumericTask {
         const w = intBetween(rng, 5, 9),
           h = intBetween(rng, 4, 8);
         const longer = square ? 2 : 3,
@@ -229,7 +229,7 @@ const circleCenter = (
       심화상:
         "두 지름의 끝점 순서에서 한 원이 다른 원을 포함하는지 따로 확인해 가능한 반지름을 찾는다.",
     }[difficulty],
-    make(rng) {
+    make(rng): NumericTask {
       const a = intBetween(rng, 8, 24),
         b = intBetween(rng, 5, 7),
         delta = intBetween(rng, 3, 5);
@@ -305,7 +305,7 @@ const circleProperty = tiers.map((difficulty) =>
       difficulty === "심화중"
         ? "같은 원에서 반지름이 모두 같고 지름이 그 두 배라는 성질을 함께 쓴다."
         : "원 안에서 중심을 지나는 선분의 끝점을 움직일 때 지름 조건과 두 끝의 거리를 함께 제한한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const r = intBetween(rng, 12, 24),
         k = intBetween(rng, 3, 7);
       if (difficulty === "심화중") {
@@ -346,7 +346,7 @@ const circleDrawing = tiers.map((difficulty) =>
       difficulty === "심화중"
         ? "두 점을 모두 지나는 원을 그릴 때 주어진 중심부터 두 점까지의 거리를 비교한다."
         : "원의 중심이 움직여도 되지만 종이와 닿는 조건을 거리의 공통 범위로 바꾸어 판단한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const a = intBetween(rng, 4, 12),
         b = intBetween(rng, 2, 6),
         n = intBetween(rng, 7, 12);

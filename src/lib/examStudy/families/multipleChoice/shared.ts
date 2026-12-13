@@ -8,7 +8,7 @@ import type { Rng } from "@/lib/elementary/types";
 import { CHOICE_MARKS } from "@/lib/problem/choiceCountRule";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 
-type NumericTask = {
+export type NumericTask = {
   stem: string;
   parameters: CanonicalParams;
   answer: number;

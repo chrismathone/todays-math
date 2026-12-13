@@ -1,5 +1,5 @@
 import { intBetween } from "@/lib/elementary/rng";
-import { elementaryChoice } from "../elementary";
+import { elementaryChoice, type NumericTask } from "../elementary";
 
 const simple = (stem: string) =>
   [...stem.matchAll(/\$(\d+)\$/g)].map((match) => Number(match[1]));
@@ -20,7 +20,7 @@ const fractionRecipes = fractions.map(([code, name, kind]) =>
     title: `${name}을 만족하는 분자 카드 찾기`,
     basis:
       "분모가 같은 분수에서 자연수와 분수를 같은 단위로 바꾸고 합이나 차로부터 숨은 분자를 확인한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const d = intBetween(rng, 11, 19);
       const a = intBetween(rng, 4, 7);
       const b = d - a + intBetween(rng, 2, 3);
@@ -71,7 +71,7 @@ const decimalsComparing = decimalBasics.map(([code, difficulty]) =>
         : "자릿수가 서로 다른 두 소수 사이의 수 비교",
     basis:
       "소수 부분을 같은 자리에서 읽고 자연수 부분을 뛰어넘는 경우에도 자리값을 확인한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const whole = intBetween(rng, 2, 8);
       const a = intBetween(rng, 61, 85);
       const b = intBetween(rng, 12, 33);
@@ -132,7 +132,7 @@ const decimalCalculating = decimalOperations.map(([code, places, subtract]) =>
     title: `두 기록을 복원한 뒤 소수의 ${subtract ? "차" : "합"} 구하기`,
     basis:
       "소수 부분을 같은 자리에 맞춰 두 자료의 이전 값을 따로 복원하고 합이나 차를 검산한다.",
-    make(rng) {
+    make(rng): NumericTask {
       const scale = 10 ** places;
       const a = intBetween(rng, 2 * scale + 2, 5 * scale - 2);
       const b = intBetween(rng, 7 * scale + 2, 10 * scale - 2);
