@@ -5145,6 +5145,116 @@ export const lessonTargets = {
     section: "1-6-7 소수의 크기 비교",
     concepts: ["e3-1-6-7-c1", "e3-1-6-7-c2"],
   },
+  "g3-lesson-access-full-row": {
+    grade: "초3",
+    section: "2-2-3 나머지가 있는 (몇십몇)÷(몇)",
+    concepts: ["e3-2-2-3-c1", "e3-2-2-3-c2", "e3-2-2-3-c3", "e3-2-2-3-c4"],
+  },
+  "g3-lesson-access-last-bus": {
+    grade: "초3",
+    section: "2-2-3 나머지가 있는 (몇십몇)÷(몇)",
+    concepts: ["e3-2-2-3-c1", "e3-2-2-3-c3"],
+  },
+  "g3-lesson-access-pin-line": {
+    grade: "초3",
+    section: "2-3-1 원의 중심, 지름, 반지름",
+    concepts: ["e3-2-3-1-c1", "e3-2-3-1-c2", "e3-2-3-1-c3", "e3-2-3-1-c5"],
+  },
+  "g3-lesson-access-circle-pair": {
+    grade: "초3",
+    section: "2-3-2 원의 성질",
+    concepts: ["e3-2-3-2-c2", "e3-2-3-2-c3"],
+  },
+  "g3-lesson-access-target-zone": {
+    grade: "초3",
+    section: "2-3-2 원의 성질",
+    concepts: ["e3-2-3-2-c1", "e3-2-3-2-c2"],
+  },
+  "g3-lesson-access-bundle-denominator": {
+    grade: "초3",
+    section: "2-4-1 분수로 나타내기",
+    concepts: ["e3-2-4-1-c1", "e3-2-4-1-c2"],
+  },
+  "g3-lesson-access-join-fractions": {
+    grade: "초3",
+    section: "2-4-1 분수로 나타내기",
+    concepts: ["e3-2-4-1-c1", "e3-2-4-1-c2", "e3-2-4-1-c3"],
+  },
+  "g3-lesson-access-one-group": {
+    grade: "초3",
+    section: "2-4-2 분수만큼은 얼마인지 알아보기 (1)",
+    concepts: ["e3-2-4-2-c1", "e3-2-4-2-c2"],
+  },
+  "g3-lesson-access-remaining-bunches": {
+    grade: "초3",
+    section: "2-4-3 분수만큼은 얼마인지 알아보기 (2)",
+    concepts: ["e3-2-4-3-c1", "e3-2-4-3-c2", "e3-2-4-3-c3"],
+  },
+  "g3-lesson-access-sort-rack": {
+    grade: "초3",
+    section: "2-4-4 진분수와 가분수 알아보기",
+    concepts: ["e3-2-4-4-c1", "e3-2-4-4-c2", "e3-2-4-4-c4", "e3-2-4-4-c5"],
+  },
+  "g3-lesson-access-tiles-count": {
+    grade: "초3",
+    section: "2-4-5 대분수 알아보기",
+    concepts: ["e3-2-4-5-c1", "e3-2-4-5-c2"],
+  },
+  "g3-lesson-access-mixed-compare": {
+    grade: "초3",
+    section: "2-4-6 분모가 같은 분수의 크기 비교",
+    concepts: ["e3-2-4-6-c2"],
+  },
+  "g3-lesson-access-between-mixed": {
+    grade: "초3",
+    section: "2-4-6 분모가 같은 분수의 크기 비교",
+    concepts: ["e3-2-4-6-c1", "e3-2-4-6-c3"],
+  },
+  "g3-lesson-access-cup-spill": {
+    grade: "초3",
+    section: "2-5-1 들이 비교하기",
+    concepts: ["e3-2-5-1-c1", "e3-2-5-1-c3"],
+  },
+  "g3-lesson-access-litre-label": {
+    grade: "초3",
+    section: "2-5-2 들이의 단위",
+    concepts: ["e3-2-5-2-c1", "e3-2-5-2-c2", "e3-2-5-2-c3", "e3-2-5-2-c4"],
+  },
+  "g3-lesson-access-litre-carry": {
+    grade: "초3",
+    section: "2-5-3 들이의 합과 차",
+    concepts: ["e3-2-5-3-c1", "e3-2-5-3-c2"],
+  },
+  "g3-lesson-access-fill-line": {
+    grade: "초3",
+    section: "2-5-3 들이의 합과 차",
+    concepts: ["e3-2-5-3-c1", "e3-2-5-3-c3"],
+  },
+  "g3-lesson-access-scale-reference": {
+    grade: "초3",
+    section: "2-5-4 무게 비교하기",
+    concepts: ["e3-2-5-4-c2", "e3-2-5-4-c3"],
+  },
+  "g3-lesson-access-weight-difference": {
+    grade: "초3",
+    section: "2-5-6 무게의 합과 차",
+    concepts: ["e3-2-5-6-c1", "e3-2-5-6-c3"],
+  },
+  "g3-lesson-access-bag-limit": {
+    grade: "초3",
+    section: "2-5-6 무게의 합과 차",
+    concepts: ["e3-2-5-6-c1", "e3-2-5-6-c2"],
+  },
+  "g3-lesson-access-symbol-order": {
+    grade: "초3",
+    section: "2-6-1 그림그래프 알아보기",
+    concepts: ["e3-2-6-1-c2", "e3-2-6-1-c3", "e3-2-6-1-c4"],
+  },
+  "g3-lesson-access-symbol-number": {
+    grade: "초3",
+    section: "2-6-2 그림그래프로 나타내기",
+    concepts: ["e3-2-6-2-c2", "e3-2-6-2-c3"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
