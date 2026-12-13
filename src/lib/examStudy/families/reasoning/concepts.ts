@@ -237,6 +237,25 @@ export const m2PlaneAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m2-plane-marked-cuts": ["m2-05-09-c4", "m2-05-09-c7"],
 };
 
+export const m1EquationsAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m1-equations-arrangements": ["m1-03-01-c4", "m1-03-01-c7"],
+  "reasoning-m1-equations-observations": ["m1-03-01-c4", "m1-03-01-c7"],
+  "reasoning-m1-equations-powers": ["m1-03-02-c4", "m1-03-02-c8"],
+  "reasoning-m1-equations-partners": ["m1-03-02-c4", "m1-03-02-c10"],
+  "reasoning-m1-equations-folds": ["m1-03-05-c1", "m1-03-05-c3"],
+  "reasoning-m1-equations-links": ["m1-03-05-c3", "m1-03-05-c5"],
+  "reasoning-m1-equations-mean": ["m1-03-06-c5", "m1-03-06-c7"],
+  "reasoning-m1-equations-gaps": ["m1-03-06-c4", "m1-03-06-c5"],
+  "reasoning-m1-equations-recorded-roots": ["m1-03-07-c4"],
+  "reasoning-m1-equations-cover": ["m1-03-07-c4", "m1-03-07-c5"],
+  "reasoning-m1-equations-birthdays": ["m1-03-09-c1", "m1-03-09-c2"],
+  "reasoning-m1-equations-album": ["m1-03-09-c1", "m1-03-09-c2"],
+  "reasoning-m1-equations-festivals": ["m1-03-10-c3", "m1-03-10-c4"],
+  "reasoning-m1-equations-purchases": ["m1-03-10-c4", "m1-03-10-c5"],
+  "reasoning-m1-equations-track": ["m1-03-11-c1", "m1-03-11-c6"],
+  "reasoning-m1-equations-return": ["m1-03-11-c1"],
+};
+
 export const g6SpatialAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g6-spatial-second-look": ["e6-2-3-1-c1", "e6-2-3-1-c3"],
   "reasoning-g6-spatial-three-sides": ["e6-2-3-1-c2", "e6-2-3-1-c3"],
@@ -685,6 +704,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...g5PartsAnchors,
     ...g4MotionAnchors,
     ...m2PlaneAnchors,
+    ...m1EquationsAnchors,
     ...g6SpatialAnchors,
     ...m3ReachAnchors,
     ...g5MediumAnchors,

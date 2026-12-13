@@ -39,6 +39,7 @@ function compile(source: Sources) {
     ...source.g3SharesFamilies,
     ...source.g3MeasureFamilies,
     ...source.m1StatisticsFamilies,
+    ...source.m1EquationsFamilies,
     ...source.g5PartsFamilies,
     ...source.m2PlaneFamilies,
     ...source.g6SpatialFamilies,
