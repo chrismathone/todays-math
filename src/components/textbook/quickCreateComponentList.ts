@@ -109,8 +109,9 @@ export function reviewComponentName(key: keyof QuickCreateComponents): string {
 /**
  * 형태 고르기의 강의형 · 개념서형을 여는 스위치. 형태 갈래(`textbook-formats` — 원고 · 조립 · 렌더)가 main 에 들어온 뒤
  * 리드가 `true` 로 바꾼다. 닫혀 있으면 대화형만 고를 수 있고, 만들기 요청에 형태 칸을 보내지 않는다.
+ * 2026-12-13 켰다(원장님 «강의형/개념서형 스위치 켜») — 초3 ~ 중3 일곱 학년 원고가 세 형식 다 있다.
  */
-export const TEXTBOOK_CONCEPT_FORMATS_OPEN: boolean = false;
+export const TEXTBOOK_CONCEPT_FORMATS_OPEN: boolean = true;
 export const QUICK_CREATE_CONCEPT_FORMATS = [
   { key: "dialogue", label: "대화형" },
   { key: "lecture", label: "강의형" },
