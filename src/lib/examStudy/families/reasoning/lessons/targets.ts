@@ -1510,6 +1510,91 @@ export const lessonTargets = {
     section: "연립방정식의 활용(농도, 비율, 합금)",
     concepts: ["m2-03-09-c1", "m2-03-09-c4"],
   },
+  "m2-lesson-c-function": {
+    grade: "중2",
+    section: "함수와 함숫값",
+    concepts: ["m2-04-01-c1", "m2-04-01-c4", "m2-04-01-c5"],
+  },
+  "m2-lesson-c-images": {
+    grade: "중2",
+    section: "함수와 함숫값",
+    concepts: ["m2-04-01-c6", "m2-04-01-c7"],
+  },
+  "m2-lesson-c-slide": {
+    grade: "중2",
+    section: "일차함수의 그래프와 절편",
+    concepts: ["m2-04-02-c1", "m2-04-02-c7"],
+  },
+  "m2-lesson-c-intercepts": {
+    grade: "중2",
+    section: "일차함수의 그래프와 절편",
+    concepts: ["m2-04-02-c2", "m2-04-02-c3", "m2-04-02-c6"],
+  },
+  "m2-lesson-c-slope": {
+    grade: "중2",
+    section: "일차함수의 그래프와 기울기",
+    concepts: ["m2-04-03-c1", "m2-04-03-c2"],
+  },
+  "m2-lesson-c-down": {
+    grade: "중2",
+    section: "일차함수의 그래프와 기울기",
+    concepts: ["m2-04-03-c5", "m2-04-03-c6"],
+  },
+  "m2-lesson-c-parallel": {
+    grade: "중2",
+    section: "일차함수의 그래프의 성질",
+    concepts: ["m2-04-04-c3", "m2-04-04-c5", "m2-04-04-c6"],
+  },
+  "m2-lesson-c-regions": {
+    grade: "중2",
+    section: "일차함수의 그래프의 성질",
+    concepts: ["m2-04-04-c7", "m2-04-04-c8"],
+  },
+  "m2-lesson-c-recover": {
+    grade: "중2",
+    section: "일차함수의 식 구하기",
+    concepts: ["m2-04-05-c1", "m2-04-05-c3"],
+  },
+  "m2-lesson-c-from-axes": {
+    grade: "중2",
+    section: "일차함수의 식 구하기",
+    concepts: ["m2-04-05-c5"],
+  },
+  "m2-lesson-c-temperature": {
+    grade: "중2",
+    section: "일차함수의 활용(온도, 길이)",
+    concepts: ["m2-04-06-c1", "m2-04-06-c3"],
+  },
+  "m2-lesson-c-candle": {
+    grade: "중2",
+    section: "일차함수의 활용(온도, 길이)",
+    concepts: ["m2-04-06-c4", "m2-04-06-c5"],
+  },
+  "m2-lesson-c-points": {
+    grade: "중2",
+    section: "일차함수와 일차방정식",
+    concepts: ["m2-04-08-c1", "m2-04-08-c4"],
+  },
+  "m2-lesson-c-zero": {
+    grade: "중2",
+    section: "일차함수와 일차방정식",
+    concepts: ["m2-04-08-c2"],
+  },
+  "m2-lesson-c-signs": {
+    grade: "중2",
+    section: "일차함수와 일차방정식",
+    concepts: ["m2-04-08-c3", "m2-04-08-c8"],
+  },
+  "m2-lesson-c-intersection": {
+    grade: "중2",
+    section: "일차함수의 그래프와 연립방정식의 해",
+    concepts: ["m2-04-09-c1", "m2-04-09-c3", "m2-04-09-c6"],
+  },
+  "m2-lesson-c-coincide": {
+    grade: "중2",
+    section: "일차함수의 그래프와 연립방정식의 해",
+    concepts: ["m2-04-09-c5"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =

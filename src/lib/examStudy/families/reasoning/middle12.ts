@@ -27,3 +27,4 @@ export { m1GeometryLessons } from "./lessons/m1Geometry";
 export { m1ShapesLessons } from "./lessons/m1Shapes";
 export { m2ExpressionsLessons } from "./lessons/m2Expressions";
 export { m2EquationsLessons } from "./lessons/m2Equations";
+export { m2GraphLessons } from "./lessons/m2Graph";
