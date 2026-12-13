@@ -14,3 +14,4 @@ export { parabolaFamily } from "./parabola";
 export { secantsFamily } from "./secants";
 export { spreadFamily } from "./spread";
 export { m3Foundations } from "./foundations/m3";
+export { m3Lessons } from "./lessons/m3";

@@ -625,6 +625,206 @@ export const lessonTargets = {
     section: "피타고라스 정리",
     concepts: ["m2-08-01-c1", "m2-08-01-c5", "m2-08-01-c9"],
   },
+  "m3-lesson-squares": {
+    grade: "중3",
+    section: "다항식의 곱셈",
+    concepts: ["m3-02-01-c3", "m3-02-01-c4", "m3-02-01-c9"],
+  },
+  "m3-lesson-irrational": {
+    grade: "중3",
+    section: "다항식의 곱셈",
+    concepts: ["m3-02-01-c5", "m3-02-01-c8"],
+  },
+  "m3-lesson-expansion": {
+    grade: "중3",
+    section: "다항식의 곱셈",
+    concepts: ["m3-02-01-c6"],
+  },
+  "m3-lesson-common": {
+    grade: "중3",
+    section: "인수분해",
+    concepts: ["m3-02-02-c1", "m3-02-02-c2", "m3-02-02-c3"],
+  },
+  "m3-lesson-square": {
+    grade: "중3",
+    section: "인수분해",
+    concepts: ["m3-02-02-c4", "m3-02-02-c5"],
+  },
+  "m3-lesson-pairs": {
+    grade: "중3",
+    section: "인수분해",
+    concepts: ["m3-02-02-c6", "m3-02-02-c7"],
+  },
+  "m3-lesson-cross": {
+    grade: "중3",
+    section: "인수분해",
+    concepts: ["m3-02-02-c9"],
+  },
+  "m3-lesson-descending": {
+    grade: "중3",
+    section: "인수분해의 응용",
+    concepts: ["m3-02-03-c1", "m3-02-03-c3"],
+  },
+  "m3-lesson-cancel": {
+    grade: "중3",
+    section: "이차방정식의 풀이",
+    concepts: ["m3-03-01-c1", "m3-03-01-c3"],
+  },
+  "m3-lesson-complete": {
+    grade: "중3",
+    section: "이차방정식의 풀이",
+    concepts: ["m3-03-01-c8", "m3-03-01-c9"],
+  },
+  "m3-lesson-decimal": {
+    grade: "중3",
+    section: "이차방정식의 근의 공식과 응용",
+    concepts: ["m3-03-02-c1", "m3-03-02-c2", "m3-03-02-c4"],
+  },
+  "m3-lesson-rebuild": {
+    grade: "중3",
+    section: "이차방정식의 근의 공식과 응용",
+    concepts: ["m3-03-02-c3"],
+  },
+  "m3-lesson-formula": {
+    grade: "중3",
+    section: "이차방정식의 근의 공식과 응용",
+    concepts: ["m3-03-02-c5"],
+  },
+  "m3-lesson-shape": {
+    grade: "중3",
+    section: "이차함수와 그래프",
+    concepts: ["m3-04-01-c1", "m3-04-01-c2", "m3-04-01-c8"],
+  },
+  "m3-lesson-flip": {
+    grade: "중3",
+    section: "이차함수와 그래프",
+    concepts: ["m3-04-01-c5", "m3-04-01-c6", "m3-04-01-c7"],
+  },
+  "m3-lesson-shift": {
+    grade: "중3",
+    section: "이차함수와 그래프",
+    concepts: ["m3-04-01-c4", "m3-04-01-c11", "m3-04-01-c13"],
+  },
+  "m3-lesson-orientation": {
+    grade: "중3",
+    section: "이차함수와 그래프",
+    concepts: ["m3-04-01-c9", "m3-04-01-c10"],
+  },
+  "m3-lesson-standard": {
+    grade: "중3",
+    section: "이차함수 y=ax^2+bx+c의 그래프",
+    concepts: ["m3-04-02-c1"],
+  },
+  "m3-lesson-extreme": {
+    grade: "중3",
+    section: "이차함수의 최댓값과 최솟값",
+    concepts: ["m3-04-03-c1", "m3-04-03-c2", "m3-04-03-c4"],
+  },
+  "m3-lesson-sides": {
+    grade: "중3",
+    section: "삼각비의 뜻",
+    concepts: ["m3-05-01-c2", "m3-05-01-c3", "m3-05-01-c6"],
+  },
+  "m3-lesson-ratios": {
+    grade: "중3",
+    section: "삼각비의 뜻",
+    concepts: ["m3-05-01-c4", "m3-05-01-c5"],
+  },
+  "m3-lesson-chart": {
+    grade: "중3",
+    section: "삼각비의 값",
+    concepts: ["m3-05-02-c2", "m3-05-02-c4"],
+  },
+  "m3-lesson-quarter": {
+    grade: "중3",
+    section: "삼각비의 값",
+    concepts: ["m3-05-02-c5", "m3-05-02-c8"],
+  },
+  "m3-lesson-special": {
+    grade: "중3",
+    section: "삼각비의 값",
+    concepts: ["m3-05-02-c6", "m3-05-02-c7"],
+  },
+  "m3-lesson-height": {
+    grade: "중3",
+    section: "삼각비의 활용",
+    concepts: ["m3-05-03-c3"],
+  },
+  "m3-lesson-chord": {
+    grade: "중3",
+    section: "원과 현",
+    concepts: ["m3-06-01-c1", "m3-06-01-c5"],
+  },
+  "m3-lesson-equal": {
+    grade: "중3",
+    section: "원과 현",
+    concepts: ["m3-06-01-c4", "m3-06-01-c6"],
+  },
+  "m3-lesson-tangent": {
+    grade: "중3",
+    section: "원의 접선",
+    concepts: ["m3-06-02-c1", "m3-06-02-c3", "m3-06-02-c6"],
+  },
+  "m3-lesson-incircle": {
+    grade: "중3",
+    section: "원의 접선",
+    concepts: ["m3-06-02-c5", "m3-06-02-c7"],
+  },
+  "m3-lesson-circumscribed": {
+    grade: "중3",
+    section: "원의 접선",
+    concepts: ["m3-06-02-c8"],
+  },
+  "m3-lesson-inscribed": {
+    grade: "중3",
+    section: "원주각",
+    concepts: ["m3-06-03-c1", "m3-06-03-c4", "m3-06-03-c5"],
+  },
+  "m3-lesson-half": {
+    grade: "중3",
+    section: "원주각",
+    concepts: ["m3-06-03-c6"],
+  },
+  "m3-lesson-two-circles": {
+    grade: "중3",
+    section: "원주각의 활용",
+    concepts: ["m3-06-04-c5", "m3-06-04-c7"],
+  },
+  "m3-lesson-cyclic": {
+    grade: "중3",
+    section: "원주각의 활용",
+    concepts: ["m3-06-04-c6"],
+  },
+  "m3-lesson-dispersion": {
+    grade: "중3",
+    section: "대푯값과 산포도",
+    concepts: ["m3-07-01-c3", "m3-07-01-c8", "m3-07-01-c9"],
+  },
+  "m3-lesson-trend": {
+    grade: "중3",
+    section: "산점도와 상관관계",
+    concepts: ["m3-07-02-c2", "m3-07-02-c4", "m3-07-02-c5"],
+  },
+  "m3-lesson-causal": {
+    grade: "중3",
+    section: "산점도와 상관관계",
+    concepts: ["m3-07-02-c6", "m3-07-02-c7"],
+  },
+  "m3-lesson-quartile": {
+    grade: "중3",
+    section: "상자그림",
+    concepts: ["m3-07-03-c2", "m3-07-03-c3", "m3-07-03-c5"],
+  },
+  "m3-lesson-boxplot": {
+    grade: "중3",
+    section: "상자그림",
+    concepts: ["m3-07-03-c4", "m3-07-03-c6", "m3-07-03-c8"],
+  },
+  "m3-lesson-intervals": {
+    grade: "중3",
+    section: "상자그림",
+    concepts: ["m3-07-03-c9", "m3-07-03-c10"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
