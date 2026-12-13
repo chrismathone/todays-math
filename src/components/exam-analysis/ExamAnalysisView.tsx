@@ -9,7 +9,6 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent,
-  type ReactNode,
 } from "react";
 
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
@@ -39,6 +38,7 @@ import type { AnalysisCompleteness } from "@/lib/exam-analysis/types";
 import { toAQ, toQuestionPatch, topicGroupsOf, type AQ } from "./analysisView";
 import {
   BasicAnalysis,
+  CommentTable,
   PaperFrame,
   PaperHead,
   SchoolStats,
@@ -788,39 +788,6 @@ export function SubTabs<T extends string>({
   );
 }
 
-/** «AI 코멘트» — 시안 목록 모양 그대로, 코멘트가 있는 문항 전부. `extra` 는 과목 화면이 문항 줄 끝에 더하는 것(영어 — 핵심 단어 · 구문 칩) */
-export function CommentList({
-  qs,
-  extra,
-}: {
-  qs: readonly AQ[];
-  extra?: (no: string) => ReactNode;
-}) {
-  const list = qs.filter((q) => q.comment);
-  if (list.length === 0)
-    return <p className={s.empty}>AI 코멘트가 있는 문항이 없습니다.</p>;
-  return (
-    <ul className={`${s.panel} ${s.comments}`}>
-      {list.map((q) => (
-        <li key={q.no}>
-          <span>
-            <b>{q.no}번</b>
-            <small>
-              {q.noPoints ? "배점 –" : `${q.points}점`} ·{" "}
-              {q.diff === null ? "난이도 –" : `${q.diff}단계`}
-            </small>
-          </span>
-          <span>
-            {q.comment}
-            <small>{q.topic.split(" > ").slice(1).join(" › ")}</small>
-            {extra?.(q.no)}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 const POLL_MS = 4000;
 
 function PaperScreen({
@@ -1187,7 +1154,17 @@ function PaperScreen({
                 }
               />
             )}
-            {sub === "comments" && <CommentList qs={qs} />}
+            {sub === "comments" && (
+              <CommentTable
+                qs={qs}
+                onPatch={onPatch}
+                feedback={{
+                  examPaperId: detail.id,
+                  analysisId: analysis.id,
+                  questions: analysis.questions,
+                }}
+              />
+            )}
             {sub === "strategy" && (
               <StudyStrategyTab questions={analysis.questions} />
             )}

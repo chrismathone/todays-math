@@ -48,6 +48,8 @@ import {
   type QuestionFeedbackTarget,
 } from "./questionFeedback";
 import type { ExamFeedbackType } from "@/contracts/examAnalysisAdmin.contract";
+import { TYPE_TO_DOMAIN } from "@/lib/exam-analysis/math/constants";
+import { renderInlineMath } from "@/lib/exam-analysis/rendering";
 
 /**
  * 기출분석 시험지 한 장 — 시안 `/dev/exam-analysis-hifi/BasicAnalysis.tsx`(Hi-fi H1 «mathlab 화면 그대로»)를 옮겼다.
@@ -2134,19 +2136,36 @@ function DiscriminationSection({ qs }: { qs: readonly AQ[] }) {
 
 type Patch = (no: string, patch: Partial<AQ>) => void;
 
-function DifficultyCell({ q, onPatch }: { q: AQ; onPatch: Patch }) {
+function DifficultyCell({
+  q,
+  onPatch,
+  colored = false,
+}: {
+  q: AQ;
+  onPatch: Patch;
+  /** «AI 코멘트» 표의 칩 — 난이도 색(과목 판)으로 칠하고, 못 읽은 난이도는 «미정»(mathlab 코멘트 탭) */
+  colored?: boolean;
+}) {
+  const { diffColors } = useExamSubject();
   const [open, setOpen] = useState(false);
   const ref = useOutside(open, () => setOpen(false));
+  const paint =
+    colored && q.diff !== null
+      ? { background: diffColors[q.diff], color: diffInk(q.diff, diffColors) }
+      : undefined;
   return (
     <div className={b.pop} ref={ref}>
       <button
         type="button"
         className={`${b.mini} ${b.diffBadge}`}
+        data-colored={colored ? "" : undefined}
+        data-unset={colored && q.diff === null ? "" : undefined}
+        style={paint}
         aria-label={`${q.no}번 난이도 ${q.diff ?? "미판독"} — 눌러서 고치기`}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
-        {q.diff ?? "–"}
+        {q.diff ?? (colored ? "미정" : "–")}
       </button>
       {open && (
         <div className={b.popPanel} data-row="">
@@ -2755,6 +2774,202 @@ function GroupRows({
         );
       })}
     </>
+  );
+}
+
+/* ───────────── «AI 코멘트» 탭 — mathlab `math|english/AnalysisCommentTab` ───────────── */
+
+/** 인쇄된 번호의 숫자 차례(원본 정렬 — 숫자가 아닌 번호는 뒤로) */
+const numberOrder = (no: string) => {
+  const n = parseInt(no, 10);
+  return Number.isNaN(n) ? 999 : n;
+};
+
+/** 유형 · 능력 칩 — 고정 색(과목 판의 `color`)을 옅게 깐 바탕에 그 색 글자(원본 `${color}20`) */
+function AxisChip({
+  item,
+  fallback,
+}: {
+  item?: ExamAxisItem;
+  fallback: string;
+}) {
+  return (
+    <span
+      className={b.axisChip}
+      style={
+        item ? { color: item.color, background: `${item.color}20` } : undefined
+      }
+    >
+      {item?.label ?? fallback}
+    </span>
+  );
+}
+
+/**
+ * «AI 코멘트» — 원본 표 그대로: 머리 «번호 · 단원 · AI 코멘트 · 피드백», 행마다 굵은 번호(보정 점) · 단원 마지막 마디 ·
+ * 칩 줄(난이도 — 눌러서 고치기 · 유형 · 능력 · 배점) 아래 코멘트, 오른쪽 «피드백». 머리 오른쪽 [난이도 분석 (N)]은
+ * 행마다 난이도 근거를 펼친다. 코멘트가 없는 문항도 행이 선다(원본). 칸 · 칩 · 피드백은 «문항별 분석» 표의 것이다.
+ * 원본의 «행에 마우스를 올리면 밝아짐»은 D-30 에 따라 뺐다. `extra` 는 과목 화면이 코멘트 아래 더하는 것(영어 — 핵심 단어 · 구문).
+ */
+export function CommentTable({
+  qs,
+  onPatch,
+  feedback,
+  extra,
+}: {
+  qs: readonly AQ[];
+  onPatch: Patch;
+  /** 문항별 «피드백» 을 받을 시험지 · 분석 — 없으면 그 칸을 그리지 않는다 */
+  feedback?: QuestionFeedbackTarget;
+  extra?: (no: string) => ReactNode;
+}) {
+  const subject = useExamSubject();
+  const [showReason, setShowReason] = useState(false);
+  const sorted = useMemo(
+    () =>
+      qs
+        .map((q, i) => ({ q, i }))
+        .sort((a, z) => numberOrder(a.q.no) - numberOrder(z.q.no) || a.i - z.i)
+        .map(({ q }) => q),
+    [qs],
+  );
+  if (qs.length === 0) return <p className={b.small}>AI 코멘트가 없습니다.</p>;
+  const edited = qs.filter(
+    (q) => q.aiDiff !== undefined && q.aiDiff !== q.diff,
+  );
+  const typeItems = [...subject.types, ...subject.extraTypes];
+  const reasonLabel =
+    subject.subject === "ENGLISH" ? "추정 난이도 분석" : "난이도 분석";
+  return (
+    <section className={`${b.card} ${b.commentCard}`} aria-label="AI 코멘트">
+      <div className={b.cardHead}>
+        <span className={b.cardSub}>
+          AI가 각 문항에 대해 분석한 코멘트입니다.
+        </span>
+        <div className={b.cardActions}>
+          <button
+            type="button"
+            className={`${b.mini} ${b.reasonToggle}`}
+            aria-pressed={showReason}
+            onClick={() => setShowReason((v) => !v)}
+          >
+            {reasonLabel} ({qs.length})
+          </button>
+        </div>
+      </div>
+      {edited.length > 0 && (
+        <p className={b.editedLine}>
+          <span>
+            <Pencil size={12} />
+            선생님 난이도 보정 {edited.length}문항
+          </span>
+          <span aria-hidden="true">·</span>
+          <span className={b.mutedText}>
+            {edited.map((q) => q.no).join(" · ")}
+          </span>
+        </p>
+      )}
+      <div className={b.tableScroll}>
+        <table className={`${b.qTable} ${b.commentTable}`}>
+          <thead>
+            <tr>
+              <th style={{ width: 56 }} data-c="">
+                번호
+              </th>
+              <th style={{ width: 140 }}>단원</th>
+              <th>AI 코멘트</th>
+              {feedback && (
+                <th style={{ width: 80 }} data-c="">
+                  피드백
+                </th>
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {sorted.map((q) => {
+              const typeItem = typeItems.find(
+                (t) => t.key === subject.typeKeyOf(q.type),
+              );
+              const abilityKey =
+                q.ability ||
+                (subject.subject === "MATH" ? TYPE_TO_DOMAIN[q.type] : "") ||
+                "";
+              const abilityItem = subject.abilities.find(
+                (a) => a.key === abilityKey,
+              );
+              return (
+                <tr key={q.no}>
+                  <td className={b.qNo} data-c="">
+                    {q.no}
+                    {q.aiDiff !== undefined && q.aiDiff !== q.diff && (
+                      <i
+                        className={b.editDot}
+                        title={`선생님 난이도 보정 (AI 원본 ${q.aiDiff ?? "–"} → ${q.diff ?? "–"})`}
+                      />
+                    )}
+                  </td>
+                  <td className={b.topicCell}>{lastOf(q.topic) || "–"}</td>
+                  <td>
+                    <div className={b.chipLine}>
+                      <span className={b.chipKey}>난이도</span>
+                      <DifficultyCell q={q} onPatch={onPatch} colored />
+                      <span className={b.chipSep} aria-hidden="true">
+                        ·
+                      </span>
+                      <span className={b.chipKey}>유형</span>
+                      <AxisChip
+                        item={typeItem}
+                        fallback={
+                          subject.typeLabelOf(q.type) ?? (q.type || "–")
+                        }
+                      />
+                      <span className={b.chipSep} aria-hidden="true">
+                        ·
+                      </span>
+                      <span className={b.chipKey}>능력</span>
+                      <AxisChip
+                        item={abilityItem}
+                        fallback={abilityKey || "–"}
+                      />
+                      {!q.noPoints && (
+                        <>
+                          <span className={b.chipSep} aria-hidden="true">
+                            ·
+                          </span>
+                          <span className={b.chipKey}>배점</span>
+                          <b className={b.chipPoints}>{`${pts(q.points)}점`}</b>
+                        </>
+                      )}
+                    </div>
+                    {q.comment && (
+                      <p className={b.commentText}>
+                        {renderInlineMath(q.comment, `ac-${q.no}`, {
+                          disableHighlight: true,
+                        })}
+                      </p>
+                    )}
+                    {showReason && q.diffReason && (
+                      <p className={b.reasonText}>
+                        난이도 근거:{" "}
+                        {renderInlineMath(q.diffReason, `dr-${q.no}`, {
+                          disableHighlight: true,
+                        })}
+                      </p>
+                    )}
+                    {extra?.(q.no)}
+                  </td>
+                  {feedback && (
+                    <td data-c="">
+                      <FeedbackCell q={q} target={feedback} />
+                    </td>
+                  )}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
 
