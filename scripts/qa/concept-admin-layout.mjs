@@ -1,5 +1,5 @@
 /**
- * 오늘의 개념 H3 실측. 오늘의 개념 원장 화면 확인을 사용한다.
+ * 오늘 개념 H3 실측. 오늘 개념 원장 화면 확인을 사용한다.
  * BASE=http://127.0.0.1:3217 node scripts/qa/concept-admin-layout.mjs [--report]
  * 개발 서버만 허용한다. 모든 API는 개발 화면 응답만 사용하고 실제 영상은 열지 않는다.
  */
@@ -93,7 +93,7 @@ async function open(query, width = 1280) {
   const table = page.getByRole("table", { name: "반별 이번 주 차시" });
   const menu = page
     .getByRole("navigation", { name: "작업실 메뉴" })
-    .getByRole("button", { name: "오늘의 개념" });
+    .getByRole("button", { name: "오늘 개념" });
   await page.waitForFunction(
     () => typeof window.__conceptHifiFetch === "function",
     undefined,
@@ -290,8 +290,26 @@ async function regression(key, query, width, count) {
         el.getBoundingClientRect().height /
           parseFloat(getComputedStyle(el).lineHeight),
       );
+    // 원래 반 이름과 캡처는 유지하고 같은 단추 안에서 실제 글꼴로 폭을 잰다.
+    const label = t.querySelector("td button strong");
+    const sample = label.cloneNode(false);
+    label.after(sample);
+    const namesFit = [
+      "중등M 중1 BS2F",
+      "중등M 중2 PS2S",
+      "고등M 단체 BS4F",
+    ].every((name) => {
+      sample.textContent = name;
+      return (
+        lines(sample) === 1 &&
+        sample.scrollWidth <= sample.clientWidth + 1 &&
+        sample.parentElement.scrollWidth <= sample.parentElement.clientWidth + 1
+      );
+    });
+    sample.remove();
     return {
       width: innerWidth,
+      namesFit,
       page: document.documentElement.scrollWidth - innerWidth,
       scroll: t.parentElement.scrollWidth - t.parentElement.clientWidth,
       overlap:
@@ -319,6 +337,7 @@ async function regression(key, query, width, count) {
     result.active + folded === count &&
     result.page <= 1 &&
     !result.overlap &&
+    result.namesFit &&
     result.maxNameLines <= 3 &&
     result.longest &&
     result.longest.overflow <= 1 &&
@@ -397,7 +416,7 @@ try {
     preview: "미리 보기",
   }))
     await pair(key, title);
-  for (const width of [1536, 1366, 1280, 400])
+  for (const width of [1880, 1536, 1366, 1280, 400])
     await regression("mockup12", "", width, 12);
   for (const width of [1536, 1280, 400])
     await regression("stress25", "stress=1", width, 25);
@@ -419,4 +438,4 @@ if (failure.length || metrics.errors.length || metrics.external)
       " · 외부 요청 " +
       metrics.external,
   );
-console.log("H3 다섯 화면과 회귀 검사 아홉 경우 통과");
+console.log(`H3 다섯 화면과 회귀 검사 ${metrics.regressions.length}건 통과`);

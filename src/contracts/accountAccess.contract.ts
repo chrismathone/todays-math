@@ -27,8 +27,8 @@ export const WORKSPACE_MENUS = [
   { id: "textbook", label: "교재 제작" },
   { id: "teaching", label: "수업 · 학생 관리" },
   // D-124 ⑽ — «수업 · 학생 관리» 바로 아래. 강의 목록은 서비스 공용, 쓰기는 isAdmin 만(⑼).
-  { id: "concept", label: "오늘의 개념" },
-  // D-150 — «오늘의 개념» 바로 아래(원장님 캡처). 고정 문항 개념 백지 · 인쇄 페이지 관문 `/concept-blank`.
+  { id: "concept", label: "오늘 개념" },
+  // D-150 — «오늘 개념» 바로 아래(원장님 캡처). 고정 문항 개념 백지 · 인쇄 페이지 관문 `/concept-blank`.
   { id: "conceptBlank", label: "개념 백지" },
   { id: "srs", label: "오늘의 기억 · SRS" },
   { id: "english-school", label: "학교별 내신 대비", product: "english" },

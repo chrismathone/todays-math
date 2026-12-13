@@ -443,7 +443,7 @@ describe.each([
 });
 
 // ─────────────────────────────────────────────
-// 오늘의 개념 판 (작업실 결)
+// 오늘 개념 판 (작업실 결)
 // ─────────────────────────────────────────────
 
 function stubConceptFetch(admin: boolean) {
@@ -470,11 +470,11 @@ function stubConceptFetch(admin: boolean) {
 describe.each([
   { who: "관리자", admin: true },
   { who: "관리자 아님", admin: false },
-])("오늘의 개념 판 — $who", ({ admin }) => {
+])("오늘 개념 판 — $who", ({ admin }) => {
   it(
     admin
-      ? "반 · 담당 · 최근 진도 … — 작업실 결 딱지, 내 반 맨 위"
-      : "담당 열 없음",
+      ? "반 이름 아래 담당 딱지, 내 반 맨 위"
+      : "같은 네 열에 담당 딱지 없음",
     async () => {
       const board = stubConceptFetch(admin);
       render(<ConceptView videoEmbed={false} />);
@@ -484,20 +484,32 @@ describe.each([
       const heads = within(table)
         .getAllByRole("columnheader")
         .map((h) => h.textContent);
-      expect(heads.slice(0, 3)).toEqual(
-        admin ? ["반", "담당", "최근 진도"] : ["반", "최근 진도", "강의"],
-      );
+      expect(heads).toEqual([
+        "반 · 인원",
+        "최근 진도",
+        "다음 차시",
+        "끝까지 본 학생",
+      ]);
       if (!admin) {
         expect(tags(table)).toHaveLength(0);
         return;
       }
-      expect(tags(table)).toHaveLength(board.rows.length);
-      const firstRow = within(table).getAllByRole("row")[1]!;
-      const cells = within(firstRow).getAllByRole("cell");
-      expect(cells[0]).toHaveTextContent("초6 A반"); // 원장님 반 — 학년 순서로는 둘째
-      expect(cells[1]).toHaveTextContent(/^내 반$/);
-      expect(tags(cells[1]!)[0]!.className).toContain("bg-[#172b4d]");
-      for (const tag of tags(table)) expect(tag.closest("button")).toBeNull();
+      const rows = within(table).getAllByRole("row").slice(1);
+      expect(rows).toHaveLength(board.rows.length);
+      expect(
+        within(rows[0]!).getByRole("button", { name: "초6 A반" }),
+      ).toBeVisible();
+      for (const [index, row] of rows.entries()) {
+        const { className, owner, enrolled } = board.rows[index]!;
+        const cell = within(row).getAllByRole("cell")[0]!;
+        const button = within(cell).getByRole("button", { name: className });
+        expect(tags(button)).toHaveLength(1);
+        expect(tags(button)[0]?.textContent).toBe(
+          owner!.mine ? "내 반" : owner!.name,
+        );
+        expect(within(button).getByText(`${enrolled}명`)).toBeVisible();
+      }
+      expect(tags(rows[0]!)[0]!.className).toContain("bg-[#172b4d]");
     },
   );
 });

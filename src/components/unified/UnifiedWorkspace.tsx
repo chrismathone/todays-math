@@ -160,7 +160,7 @@ const ConceptView = dynamic(() => import("./ConceptView"), {
   loading: () => (
     <WorkProgress
       className={s.loading}
-      label="오늘의 개념을 불러오는 중입니다…"
+      label="오늘 개념을 불러오는 중입니다…"
     />
   ),
 });
@@ -347,12 +347,12 @@ const mathNav: NavItem[] = [
   // D-124 ⑽ — «수업 · 학생 관리» 바로 아래
   {
     id: "concept",
-    label: "오늘의 개념",
+    label: "오늘 개념",
     short: "개념",
     icon: "play",
     group: "own",
   },
-  // D-150 — «오늘의 개념» 바로 아래(원장님 캡처)
+  // D-150 — «오늘 개념» 바로 아래(원장님 캡처)
   {
     id: "conceptBlank",
     label: "개념 백지",

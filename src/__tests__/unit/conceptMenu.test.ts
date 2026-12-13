@@ -1,5 +1,5 @@
 /**
- * «오늘의 개념» 메뉴 — 자리(D-124 ⑽) · 메뉴 권한(`disabledMenus`) · 관문 규칙.
+ * «오늘 개념» 메뉴 — 자리(D-124 ⑽) · 메뉴 권한(`disabledMenus`) · 관문 규칙.
  *
  * 메뉴 권한은 다른 메뉴와 같은 길을 탄다: 세션의 `menus` = 전체 메뉴 − `disabledMenus`
  * (`src/lib/auth.ts`) → 화면은 `allowedMenus` 로 거르고, API 는 관문(`accountRouteAllowed`)이
@@ -26,11 +26,11 @@ const account: AccountAccess = {
 };
 
 describe("메뉴 자리", () => {
-  it("«수업 · 학생 관리» 바로 아래에 «오늘의 개념»", () => {
+  it("«수업 · 학생 관리» 바로 아래에 «오늘 개념»", () => {
     const ids = WORKSPACE_MENUS.map((m) => m.id);
     expect(ids.indexOf("concept")).toBe(ids.indexOf("teaching") + 1);
     expect(WORKSPACE_MENUS.find((m) => m.id === "concept")?.label).toBe(
-      "오늘의 개념",
+      "오늘 개념",
     );
   });
 
@@ -44,7 +44,7 @@ describe("메뉴 자리", () => {
   });
 });
 
-describe("관문 — /api/concept 는 «오늘의 개념» 메뉴를 따른다", () => {
+describe("관문 — /api/concept 는 «오늘 개념» 메뉴를 따른다", () => {
   it.each([
     "/api/concept",
     "/api/concept/units",

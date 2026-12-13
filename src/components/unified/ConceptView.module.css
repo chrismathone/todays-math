@@ -1,4 +1,4 @@
-/* 오늘의 개념 H3. 작업실 조작은 파랑, 확인 문제의 머리띠와 번호만 교재의 청록이다. */
+/* 오늘 개념 H3. 작업실 조작은 파랑, 확인 문제의 머리띠와 번호만 교재의 청록이다. */
 .concept {
   --line: var(--learn-track);
   --paper: var(--learn-surface);
@@ -333,9 +333,11 @@ a.link:hover,
 .chooseGrid,
 .compare {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 40%;
   align-items: start;
   gap: var(--lg);
+}
+.split {
+  grid-template-columns: minmax(0, 1fr) clamp(315px, 35%, 560px);
 }
 .split > *,
 .stats > *,
@@ -352,7 +354,7 @@ a.link:hover,
   min-width: 545px;
 }
 .weekTable col:first-child {
-  width: 117px;
+  width: clamp(148px, 16cqi, 184px);
 }
 .weekTable col:last-child {
   width: 111px;
@@ -983,9 +985,6 @@ label.tick:hover {
   .grade th:nth-child(5) {
     width: 50px;
   }
-  .split {
-    grid-template-columns: minmax(545px, 1fr) minmax(315px, 40%);
-  }
   .totalBar {
     gap: var(--md) var(--lg);
   }
@@ -1015,6 +1014,9 @@ label.tick:hover {
   }
 }
 @container (max-width:560px) {
+  .weekTable :is(th, td) {
+    padding-inline: var(--sm);
+  }
   .tabs [role="tab"] {
     padding: 0 var(--sm);
   }
