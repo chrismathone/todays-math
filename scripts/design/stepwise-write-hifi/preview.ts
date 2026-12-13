@@ -99,16 +99,73 @@ function equation(value: Eq) {
   </span>`;
 }
 
-// All equations in a panel share an axis. Only the rows that cannot use it reflow.
+// 등호 맞춤: 한 판(문제 + 쓴 줄)의 식들이 등호 하나의 세로줄을 같이 쓴다.
+// 자리는 고정 비율이 아니라 실제 글 폭으로 정한다 — 가장 긴 왼쪽 · 오른쪽이 들어가는
+// 한에서 무리를 가운데에 둔다. 고정 53% 였을 때는 짧은 줄도 한쪽이 넘쳐 맞춤에서 빠졌다.
+// 문제 식은 넘치면 이름표 칸까지 넓혀 한 줄로 쓰고, 그래도 넘칠 때만 줄을 바꾼다.
+const textWidth = (node: Element) => {
+  const range = document.createRange();
+  range.selectNodeContents(node);
+  return range.getBoundingClientRect().width;
+};
+
 function alignEquations() {
-  const equations = [...student.querySelectorAll(".equation")];
-  for (const row of equations) row.classList.remove("wrap");
-  const wide = equations.filter((row) =>
-    [...row.querySelectorAll(".side")].some(
-      (side) => side.scrollWidth > side.clientWidth,
-    ),
-  );
-  for (const row of wide) row.classList.add("wrap");
+  const equations = [...student.querySelectorAll<HTMLElement>(".equation")];
+  for (const row of equations) {
+    row.classList.remove("wrap", "wide");
+    row.style.removeProperty("--axis");
+  }
+  const groups = new Map<Element, HTMLElement[]>();
+  for (const row of equations) {
+    const owner = row.closest(".hint-content") ?? row.closest(".surface");
+    if (!owner) continue;
+    groups.set(owner, [...(groups.get(owner) ?? []), row]);
+  }
+  for (const rows of groups.values()) {
+    const sizes = rows.map((row) => {
+      const [left, right] = [...row.querySelectorAll(".side")];
+      const equals = row.querySelector(".equals")!;
+      const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+      return {
+        row,
+        left: textWidth(left),
+        right: textWidth(right),
+        middle: textWidth(equals) + gap * 2,
+      };
+    });
+    const fits = (s: (typeof sizes)[number]) =>
+      s.left + s.middle + s.right <= s.row.clientWidth + 0.5;
+    for (const s of sizes) {
+      if (fits(s)) continue;
+      // 문제 식은 이름표 칸까지 넓혀 본다.
+      if (s.row.parentElement?.classList.contains("question")) {
+        s.row.classList.add("wide");
+        if (fits(s)) continue;
+      }
+      s.row.classList.add("wrap");
+    }
+    const shared = sizes.filter(
+      (s) =>
+        !s.row.classList.contains("wrap") && !s.row.classList.contains("wide"),
+    );
+    if (!shared.length) continue;
+    const maxLeft = Math.max(...shared.map((s) => s.left));
+    const maxRight = Math.max(...shared.map((s) => s.right));
+    const middle = Math.max(...shared.map((s) => s.middle));
+    const width = Math.min(...shared.map((s) => s.row.clientWidth));
+    const spare = width - (maxLeft + middle + maxRight);
+    if (spare < 0) {
+      // 따로는 들어가도 함께는 안 들어간다 — 등호를 가장 긴 왼쪽 끝에 두고, 그래도 넘치는 줄만 바꾼다.
+      for (const s of shared) {
+        if (maxLeft + middle + s.right <= width + 0.5)
+          s.row.style.setProperty("--axis", `${maxLeft}px`);
+        else s.row.classList.add("wrap");
+      }
+      continue;
+    }
+    const axis = maxLeft + spare / 2;
+    for (const s of shared) s.row.style.setProperty("--axis", `${axis}px`);
+  }
 }
 
 function rulePath(before: Eq, answer: Eq): StepKind[] {

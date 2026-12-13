@@ -190,8 +190,17 @@ input:focus-visible {
 .equation.wrap .side {
   white-space: normal;
 }
+.question .equation.wide {
+  grid-column: 2 / -1;
+  display: block;
+  white-space: nowrap;
+}
+.equation.wide .equals {
+  margin-inline: 0.29em;
+}
 .equation.wrap .equals {
-  margin-inline: 0.12em;
+  /* 줄바꿈 모드에서도 등호 둘레는 격자 간격(0.29em)만큼 띄운다 — «4(x − 1)=2x + 8» 처럼 붙지 않게 */
+  margin-inline: 0.29em;
 }
 .twin-note {
   font-size: 14px;
