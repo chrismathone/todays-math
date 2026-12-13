@@ -4577,7 +4577,8 @@ export const ITEMS: PrintCheckItem[] = [
     lookFromSource: true,
     evidence: ["src/lib/textbook/render/blocks/lecture.ts"],
     needs: "중1 소수와 거듭제곱 강의형 본문이 있는 A4 지면.",
-    status: "대기",
+    status: "통과",
+    verifiedOn: "2026-12-13",
     changedOn: "2026-12-08",
   },
   {
@@ -4589,7 +4590,8 @@ export const ITEMS: PrintCheckItem[] = [
     lookFromSource: true,
     evidence: ["src/lib/textbook/render/blocks/conceptBook.ts"],
     needs: "중1 소수와 거듭제곱 개념서형 본문이 있는 A4 지면.",
-    status: "대기",
+    status: "통과",
+    verifiedOn: "2026-12-13",
     changedOn: "2026-12-08",
   },
   {
@@ -4601,7 +4603,8 @@ export const ITEMS: PrintCheckItem[] = [
     lookFromSource: true,
     evidence: ["src/lib/textbook/render/blocks/conceptBook.ts"],
     needs: "30까지 들어 있는 체 그림과 캡션이 있는 중1 개념서형 지면.",
-    status: "대기",
+    status: "통과",
+    verifiedOn: "2026-12-13",
     changedOn: "2026-12-08",
   },
   {
