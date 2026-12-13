@@ -119,10 +119,10 @@ function make([
     );
   const endpoints =
     valid.lo === valid.hi
-      ? `양쪽에서 $${valid.lo}$만 함께 허용한다.`
+      ? `두 범위가 모두 포함하는 값은 $${valid.lo}$뿐이다.`
       : `왼쪽 끝 $${valid.lo}$는 ${valid.left ? "포함하고" : "빼고"} 오른쪽 끝 $${valid.hi}$는 ${valid.right ? "포함한다" : "뺀다"}.`;
   steps.push(
-    `나머지 두 범위에서는 ${endpoints} 따라서 공통인 부분은 ${answer}이다.`,
+    `공통인 값이 남는 한 쌍을 살피면 ${endpoints} 따라서 공통인 부분은 ${answer}이다.`,
     `이 범위에서 $x=${r}$일 때보다 작은 값을 주는 수는 $${below.join(",")}$의 $${less}$개이고 $x=${s}$일 때보다 큰 값을 주는 수는 $${above.join(",")}$의 $${greater}$개이다. 두 조건을 모두 만족하므로 답은 ${answer}이다.`,
   );
   return {

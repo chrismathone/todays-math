@@ -2,7 +2,7 @@ import type { ReasoningCase } from "../types";
 import { layer, mark, pairs, prompt, samples } from "./shared";
 
 const question = prompt(
-  "다섯 학생이 두 경기에 한 번씩 참가했다. 첫 경기 점수는 $#,#,#,#,#$점이고 둘째 경기 점수는 순서 없이 $#,#,#,#,#$점이다. 학생별로 두 점수를 더한 다섯 값의 표준편차를 구한다. 가능한 표준편차를 같은 값은 한 번씩만 세어 작은 것부터 나열할 때 두 번째 값을 구하시오. 이때 첫 경기 점수가 낮은 학생부터 둘째 경기 점수를 적은 나열을 모두 구하고 그 이유를 설명하시오.",
+  "다섯 학생이 두 경기에 한 번씩 참가했다. 첫 경기 점수는 $#,#,#,#,#$점이고 둘째 경기 점수는 순서 없이 $#,#,#,#,#$점이다. 학생별로 두 점수를 더해 그 합계의 표준편차를 구한다. 가능한 표준편차를 작은 것부터 중복 없이 나열할 때 두 번째 값을 구하시오. 이때 첫 경기 점수가 낮은 학생부터 둘째 경기 점수를 적은 나열을 모두 구하고 그 이유를 설명하시오.",
 );
 
 const scores = [
@@ -91,7 +91,7 @@ function make([a, b]: (typeof scores)[number]): ReasoningCase {
     rows.push(row);
     const combined = row.map((x, j) => x + a[j]);
     checks.push(
-      `$${high[i]}$점과 $${high[i + 1]}$점을 바꾸면 합계는 $${combined.join(",")}$점이다. 편차의 제곱합은 $${combined.map((x) => (x - mean) ** 2).join("+")}=${second}$이다.`,
+      `$${high[i]}$점과 $${high[i + 1]}$점을 바꾸면 합계는 $${combined.join(",")}$점이다. 편차는 $${combined.map((x) => x - mean).join(",")}$이므로 제곱합은 $${combined.map((x) => (x - mean) ** 2).join("+")}=${second}$이다.`,
     );
   }
   const answer = result(sd, rows);
@@ -112,7 +112,7 @@ function make([a, b]: (typeof scores)[number]): ReasoningCase {
       "바꾸기 전 두 제곱의 합은 $h^2+(h+d+e)^2$이고 바꾼 뒤는 $(h+e)^2+(h+d)^2$이다. 전개하면 공통인 $2h^2+2h(d+e)$가 없어져 줄어든 양은 $(d+e)^2-d^2-e^2=2de>0$이다.",
       `둘째 점수가 내림차순이 아니면 뒤가 큰 이웃이 있다. 나열은 유한하고 바꿀 때마다 제곱합이 줄므로 결국 $${high.join(",")}$에 이른다. 이때만 최소이다.`,
       `이때 합계는 $${initial.join(",")}$점이고 $${mean}$을 뺀 편차는 $${base.join(",")}$이다. 최소 제곱합은 $${squared.join("+")}=${minimum}$이다.`,
-      "두 번째로 작을 때 뒤가 큰 이웃을 바꾸면 더 작은 값은 최솟값뿐이다. 따라서 내림차순에서 이웃한 두 자리만 바꾼 경우를 모두 비교하면 된다.",
+      "두 번째로 작은 값에서 뒤가 큰 이웃을 바꾸면 제곱합이 줄어 반드시 최솟값이 된다. 거꾸로 내림차순에서 이웃한 두 자리를 바꾼 경우만 비교하면 된다.",
       `왼쪽부터 두 점수 차 $(d,e)$는 ${pairs(changes.map(({ d, e }) => [d, e]))}이다. 제곱합은 차례로 ${changes.map(({ d, e }) => `$2\\times ${d}\\times ${e}=${2 * d * e}$`).join(", ")}만큼 늘어난다.`,
       `가장 작은 증가량은 $${first}$이므로 두 번째 제곱합은 $${minimum}+${first}=${second}$이다. 이 증가량을 주는 이웃을 각각 맞바꾸어 확인한다.`,
       ...checks,

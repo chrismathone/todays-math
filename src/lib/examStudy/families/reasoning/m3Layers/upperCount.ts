@@ -56,7 +56,7 @@ function make([
     const minDelta = min - mean;
     checks.push(
       `${special}$${zsum}$이다. $z=0$은 $${under}-${minus}${rest ? "-1" : ""}=${zero}$개이다. $d=z-${q}$에서 편차는 ${rest ? `$${extra - q}$ 한 개와 ` : ""}$${-q - 1}$이 $${minus}$개, $${-q}$이 $${zero}$개이다.`,
-      `최소 편차가 $${minDelta}$이므로 최솟값은 $${mean}${signed(minDelta)}=${min}$이다. 제곱합은 $${count * t * t}+${minus * (q + 1) ** 2}+${zero * q * q}${rest ? `+${(extra - q) ** 2}` : ""}=${sq}$이다.`,
+      `최솟값은 $${mean}${signed(minDelta)}=${min}$이다. 제곱합은 $${count}\\times ${t}^2+${minus}\\times ${q + 1}^2+${zero}\\times ${q}^2${rest ? `+${Math.abs(extra - q)}^2` : ""}$이고 $${count * t * t}+${minus * (q + 1) ** 2}+${zero * q * q}${rest ? `+${(extra - q) ** 2}` : ""}=${sq}$이다.`,
     );
   }
   const answer = result(count, mins);
@@ -67,13 +67,13 @@ function make([
     answer,
     steps: [
       `각 편차를 $d$라 하면 $d$는 정수이고 합은 $0$이다. 편차의 제곱합은 $${n}\\times ${variance}=${sq}$이다. 세려는 값은 $d\\ge ${lower}-${mean}=${t}$인 수이다.`,
-      `양의 편차가 많으면 음의 편차도 필요하다. 각 제곱에 편차의 같은 배를 더하면 총합은 그대로이다.`,
-      `편차가 $${t},-a$뿐이라면 $(d-${t})(d+a)=0$에서 $d^2=(${t}-a)d+${t}a$이다. 평균을 내면 분산은 $${t}a$이다. 이에 착안해 $${variance}\\div ${t}$의 몫 $${q}$를 쓴다.`,
+      `편차의 합이 $0$이므로 각 제곱에 편차의 같은 배를 더해도 총합은 그대로이다.`,
+      `편차가 $${t},-a$뿐이라면 $(d-${t})(d+a)=0$에서 $d^2=(${t}-a)d+${t}a$이다. 양변의 평균을 내면 편차의 평균이 $0$이므로 분산은 $${t}a$이다. 이에 착안해 $${variance}\\div ${t}$의 몫 $${q}$를 쓴다.`,
       `$z=d+${q}$로 놓으면 $z(z+1)=d^2+${2 * q + 1}d+${q * (q + 1)}$이다. 정수 $z$는 $z\\ge 0$ 또는 $z\\le -1$이어서 곱은 음수가 아니다. 곱의 합은 $${sq}+${n}\\times ${q * (q + 1)}=${total}$이다.`,
       `$d\\ge ${t}$이면 $z\\ge ${t}+${q}=${t + q}$이므로 한 곱이 적어도 $${t + q}\\times ${t + q + 1}=${step}$이다. $${step}\\times ${count}=${step * count}$이고 $${step}\\times ${count + 1}=${step * (count + 1)}>${total}$이므로 많아야 $${count}$개이다.`,
       `$${count}$개라면 남는 합은 $${total}-${step * count}=${rest}$이다. 편차가 $${t + 1}$ 이상이면 곱이 적어도 $${t + q + 1}\\times ${t + q + 2}=${(t + q + 1) * (t + q + 2)}$이다. $${(t + q + 1) * (t + q + 2)}-${step}=${2 * (t + q + 1)}>${rest}$이므로 큰 편차는 전부 $${t}$이다.`,
       rest
-        ? `연속한 정수의 곱은 짝수이므로 남은 곱 중 하나만 $2$이다. $z(z+1)=2$는 $(z+2)(z-1)=0$이므로 $z=-2$ 또는 $z=1$이다. 곱이 $0$이면 $z=-1$ 또는 $z=0$이다.`
+        ? `연속한 두 정수의 곱은 짝수라 하나만 $2$이다. $z(z+1)=2$는 $(z+2)(z-1)=0$이므로 $z=-2$ 또는 $z=1$이다. 곱이 $0$이면 $z=-1$ 또는 $z=0$이다.`
         : "나머지 곱의 합이 $0$이고 음수인 곱이 없으므로 모두 $0$이다. 따라서 나머지 수에서는 $z=-1$ 또는 $z=0$이다.",
       `나머지 $${n}-${count}=${under}$개에서 편차의 합은 $-${count}\\times ${t}=${-count * t}$이다. 따라서 이들의 $z$의 합은 $${-count * t}+${under}\\times ${q}=${need}$이다. $z=-1$인 수의 개수를 $j$라 한다.`,
       ...checks,

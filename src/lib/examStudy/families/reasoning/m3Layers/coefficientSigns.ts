@@ -62,7 +62,7 @@ function make([r, s, t, e]: (typeof inputs)[number]): ReasoningCase {
       `그래프가 ${up ? "아래" : "위"}로 볼록하므로 $a$는 ${dir}이다. 축 $x=-\\frac{b}{2a}$가 $y$축 왼쪽에 있으므로 $-\\frac{b}{2a}<0$이다. 따라서 $a,b$는 부호가 같고 $b$도 ${dir}이다.`,
       `$x=-1$일 때 $(-1)^2=1$이므로 $a-b+c=${value}$이다. ${up ? "그대로 두면" : "양변에 $-1$을 곱하면"} $|a|-|b|${up ? "+" : "-"}c=${w}$이다. 마지막 항의 부호에 따라 세 절댓값의 합과 비교한다.`,
       `세 절댓값의 합은 $${r}+${s}+${t}=${sum}$이다. $c$가 $a$와 같은 부호이면 $|a|-|b|+|c|=${w}$이다. 합에서 $|b|$만 두 번 빼면 되므로 $${sum}-2|b|=${w}$이다.`,
-      `따라서 $|b|=(${sum}-${operand(w)})\\div 2=${t}$이고 $b=${e * t}$이다. 남은 절댓값 $${r}$과 $${s}$는 어느 쪽도 $a$에 쓸 수 있으므로 $(a,c)$는 ${pairs(
+      `따라서 $|b|=(${sum}-${operand(w)})\\div 2=${t}$이고 $b=${e * t}$이다. 남은 절댓값 $${r}$, $${s}$ 중 어느 쪽도 $|a|$가 될 수 있으므로 $(a,c)$는 ${pairs(
         [
           [e * r, e * s],
           [e * s, e * r],
@@ -118,7 +118,7 @@ export const coefficientSigns = layer({
     const magnitude = values[3],
       value =
         sign === "zero" ? 0 : sign === "positive" ? magnitude : -magnitude;
-    if (!(r < s && s < t)) throw Error("절댓값의 중복를 확인해야 합니다.");
+    if (!(r < s && s < t)) throw Error("절댓값의 중복을 확인해야 합니다.");
     const rows: number[][] = [];
     for (const a of [r, s, t].map((x) => (side === "아래" ? x : -x)))
       for (const b of [-t, -s, -r, r, s, t]) {

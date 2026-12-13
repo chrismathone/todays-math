@@ -68,7 +68,7 @@ function make([l, r, h, u, v]: (typeof shapes)[number]): ReasoningCase {
       where.push("꼭짓점");
       choices.push([l, h]);
       work.push(
-        `${setup} 경계의 값 $${boundary}$와 같으므로 ${D}는 ${H}와, ${E}는 ${A}와 일치한다. 이때 $(${bd},${de})=(${l},${h})$이고 ${C} 쪽 넓이의 두 배는 $${r}\\times ${h}=${total - area}$이다.`,
+        `${setup} 경계의 값 $${boundary}$와 같으므로 ${D}는 ${H}와, ${E}는 ${A}와 일치한다. 이때 $(${bd},${de})=(${l},${h})$이고 ${C} 쪽 넓이의 두 배는 $${r}\\times ${h}=${total - area}$이므로 $${area}:${total - area}=${part}:${u + v - part}$이다.`,
       );
       continue;
     }
@@ -94,8 +94,8 @@ function make([l, r, h, u, v]: (typeof shapes)[number]): ReasoningCase {
       : ` ${C} 쪽은 $${total}-${area}=${small}$이다.`;
     work.push(
       `${setup} $${area}${fromB ? "<" : ">"}${boundary}$이므로 ${D}는 ${end}와 ${H} 사이에 있고 ${E}는 $${side}$ 위에 있다.${rightArea}`,
-      `$${base}=x$로 놓으면 ${end}의 탄젠트에서 $${de}=${ratio(m, k)}x$이다. 직각삼각형 ${point(fromB ? "BDE" : "CDE")}에서 $x\\times ${ratio(m, k)}x=${small}$이다. 따라서 $x^2=${small}\\times ${ratio(k, m)}=${x * x}$이고 $x>0$이므로 $x=${x}$이다.`,
-      `$0<${x}<${width}=${leg}$이므로 가능하다. $${bd}=${fromB ? x : `${n}-${x}=${n - x}`}$이고 $${de}=${x}\\times ${ratio(m, k)}=${y}$이다. $${x}\\times ${y}=${small}$과 $${total}-${small}=${total - small}$의 비도 맞는다.`,
+      `$${base}=x$로 놓으면 $${fromB ? left : right}$의 탄젠트에서 $${de}=${ratio(m, k)}x$이다. 직각삼각형 ${point(fromB ? "BDE" : "CDE")}에서 $x\\times ${ratio(m, k)}x=${small}$이다. 따라서 $x^2=${small}\\times ${ratio(k, m)}=${x * x}$이고 $x>0$이므로 $x=${x}$이다.`,
+      `$0<${x}<${width}=${leg}$이므로 가능하다. $${bd}=${fromB ? x : `${n}-${x}=${n - x}`}$이고 $${de}=${x}\\times ${ratio(m, k)}=${y}$이다. $${x}\\times ${y}=${small}$, $${total}-${small}=${total - small}$이므로 $${area}:${total - area}=${part}:${u + v - part}$이다.`,
     );
   }
   const answer = pairs(choices);
@@ -151,7 +151,7 @@ export const triangleCut = layer({
   cases: shapes.map(make),
   solve(text, figure) {
     const [n, p, q, s, t, u, v] = question.read(text, figure);
-    if (u >= v) throw Error("두 넓이의 비를 확인해야 합니다.");
+    if (u === v) throw Error("두 넓이의 비를 확인해야 합니다.");
     // Test the lower of the two heights at each possible integral cut.
     // Both area orders must be witnessed exactly. Strict growth of the
     // left region precludes a further cut, including a nonintegral one.

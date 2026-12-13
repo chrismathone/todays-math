@@ -5,6 +5,7 @@ import { bareNumbers, josaFaults } from "@/lib/elementary/rules";
 import { verifyDraft } from "@/lib/examStudy/evidence";
 import { stableStringify } from "@/lib/examStudy/identity";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
+import { reasoningJosa } from "@/lib/examStudy/families/reasoning/reasoningJosa";
 import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
 import {
   m3LayersFamilies as families,
@@ -120,7 +121,6 @@ for (const f of families) {
         rubric.criteria[0].scoring.partial[0].condition = "바뀐 부분 점수";
         for (const edit of [
           { parameters: { ...draft.parameters, answer: draft.answer } },
-          { content: draft.content.replace(/\d+/, (n) => String(+n + 1)) },
           { content: draft.content.replace(/\$[^$]+\$/, "") },
           { figureSpec: { version: 1 } },
           { answer: draft.answer + "." },
@@ -128,6 +128,17 @@ for (const f of families) {
           { rubric },
         ])
           expect(source.verify({ ...draft, ...edit }).valid).toBe(false);
+        for (const match of draft.content.matchAll(/\d+/g)) {
+          const token = match[0],
+            start = match.index!;
+          const content =
+            draft.content.slice(0, start) +
+            (Number(token) + 1) +
+            draft.content.slice(start + token.length);
+          expect(source.verify({ ...draft, content }).valid, content).toBe(
+            false,
+          );
+        }
         for (const altered of [
           c.content + " 단서",
           c.content.replace(/\$[^$]+\$/, ""),
@@ -190,6 +201,11 @@ for (const f of families) {
         );
         expect(bareNumbers(text)).toEqual([]);
         expect(josaFaults(text)).toEqual([]);
+        for (const [, span] of text.matchAll(
+          /(\$[^$\n]+\$(?:과|와|으로|로))(?=도(?![가-힣]))/g,
+        )) {
+          expect(reasoningJosa(span)).toBe(span);
+        }
         expect(text.replace(/\$[^$\n]+\$/g, "")).not.toMatch(/[$\\a-zA-Z\d]/);
         for (const [s] of text.matchAll(/\$[^$\n]+\$/g)) {
           expect(displayWidth(s), s).toBeLessThanOrEqual(52);
@@ -208,11 +224,14 @@ for (const f of families) {
   });
 }
 
-it("각 인쇄기의 분량, 분당 장수의 합, 소요 시간, 자연수 조건을 하나씩 없애면 다른 종료 차가 생긴다", () => {
+it("각 인쇄기의 분량, 분당 장수의 합이나 차, 걸린 시간, 자연수 조건마다 다른 종료 차를 확인한다", () => {
   const f = family("presses");
   for (const c of f.cases) {
-    const [, sum, a, b, time] = numbers(c.content);
-    expect(c.parameters).toEqual({ sum, a, b, time });
+    const [, given, a, b, time] = numbers(c.content);
+    const sum = c.content.includes("자연수");
+    expect(c.parameters).toEqual(
+      sum ? { sum: given, a, b, time } : { difference: given, a, b, time },
+    );
     const gap =
       Number(c.answer.match(/\d+/)![0]) *
       (c.answer.startsWith("가형") ? -1 : 1);
@@ -222,11 +241,17 @@ it("각 인쇄기의 분량, 분당 장수의 합, 소요 시간, 자연수 조�
       for (let y = 1; y <= 60; y++) {
         const hours = a * y + b * x,
           delta = a * y - b * x;
-        if (x + y === sum && hours === time * x * y)
+        const relation = sum ? x + y : x - y;
+        if (relation <= 0) continue;
+        if (relation === given && hours === time * x * y)
           actual.push(delta / (x * y));
-        if (hours === time * x * y && x + y !== sum && delta !== gap * x * y)
-          witnesses.add("합");
-        if (x + y !== sum) continue;
+        if (
+          hours === time * x * y &&
+          relation !== given &&
+          delta !== gap * x * y
+        )
+          witnesses.add(sum ? "합" : "차");
+        if (relation !== given) continue;
         if (hours !== time * x * y && delta !== gap * x * y)
           witnesses.add("시간");
         const otherA = x * (time * y - b),
@@ -248,16 +273,18 @@ it("각 인쇄기의 분량, 분당 장수의 합, 소요 시간, 자연수 조�
       }
     expect(actual).toEqual([gap]);
     expect(witnesses.size, c.content).toBe(4);
-    expect(
-      range(1, time * sum - 1).some((k) => {
-        const l = time * sum - k;
-        return (
-          k % time !== 0 &&
-          a * l + b * k === k * l &&
-          time * (a * l - b * k) !== gap * k * l
-        );
-      }),
-    ).toBe(true);
+    if (sum)
+      expect(
+        range(1, time * given - 1).some((k) => {
+          const l = time * given - k;
+          return (
+            k % time !== 0 &&
+            a * l + b * k === k * l &&
+            time * (a * l - b * k) !== gap * k * l
+          );
+        }),
+      ).toBe(true);
+    else expect(() => f.solve(c.content.replace("많다.", "적다."))).toThrow();
     const changed = c.content
       .replace(`$${a}$장을`, `$${2 * a}$장을`)
       .replace(`나형으로 $${b}$`, `나형으로 $${2 * b}$`)
@@ -302,6 +329,19 @@ it("두 식을 직접 대입해 찾은 영점 합집합을 대조하고 각 계�
     ).toBe(true);
     const rows = search(p, q, d);
     expect(rows.join(", ")).toBe(c.answer);
+    // Doubling the roots of both polynomials scales the common level by four.
+    const scaled = c.content
+      .replace(`-${p}x`, `-${2 * p}x`)
+      .replace(`-${q}x+c+${d}`, `-${2 * q}x+c+${4 * d}`);
+    expect(f.solve(scaled)).toBe(
+      rows
+        .map((row) =>
+          row.replace(/(c=)?(-?\d+)/g, (_, level, v) =>
+            level ? `c=${4 * Number(v)}` : String(2 * Number(v)),
+          ),
+        )
+        .join(", "),
+    );
     for (const i of range(0, 2)) {
       const changed = range(1, 80).some((k) => {
         const values = [p, q, d];
@@ -371,6 +411,9 @@ it("삼각형을 수직으로 잘라 남는 삼각형과 사다리꼴의 넓이�
           .some((x, i) => Math.abs(x - values.flat()[i]) > 1e-6),
       ).toBe(true);
     }
+    expect(f.solve(c.content.replace(`$${u}:${v}$`, `$${v}:${u}$`))).toBe(
+      c.answer,
+    );
     const twice = c.content.replace(`=${n}$`, `=${n * 2}$`);
     expect(f.solve(twice)).toBe(
       tuples(values.map((row) => row.map((x) => Math.round(2 * x)))),
@@ -453,6 +496,18 @@ it("실제 비행 시각에서 두 공의 높이를 비교하고 시간의 양 �
         d === lo || d === hi || (whole && lo < d && d < hi),
       );
     }
+    if (height * 4 <= 999) {
+      const scaled = c.content
+        .replace(`(${speed}t`, `(${speed * 2}t`)
+        .replace(`높이 $${height}`, `높이 $${4 * height}`)
+        .replace(`차는 $${gap}`, `차는 $${gap * 2}`)
+        .replace(`시간은 $${overlap}`, `시간은 $${overlap * 2}`);
+      expect(f.solve(scaled)).toBe(
+        whole
+          ? `$${2 * lo}\\le d\\le ${2 * hi}$`
+          : `$d=${2 * lo}$ 또는 $d=${2 * hi}$`,
+      );
+    }
     // Alter one datum at a time. Construct a launch giving exactly the
     // specified overlap, then check the two heights at its four endpoints.
     for (const [v, h, g, l] of [
@@ -506,24 +561,27 @@ it("꼭짓점과 절편의 부호, 절댓값의 두 방향을 모두 복원하�
   }
   for (const c of f.cases) {
     const [, p, q, x, k] = numbers(c.content);
-    expect(c.parameters).toEqual({ vertex: [p, q], x, k });
-    const rows = candidates(p, q, x, k).map((row) => row.map(Math.round));
+    const opposite = c.content.includes("서로 반대이다");
+    expect(c.parameters).toEqual({ vertex: [p, q], x, k, opposite });
+    const rows = candidates(p, q, x, k, opposite).map((row) =>
+      row.map(Math.round),
+    );
     expect(c.answer).toBe(tuples(rows));
     for (const [a, b, z] of rows) {
       const v = a * x * x + b * x + z;
       expect(a * p * p + b * p + z).toBe(q);
       expect(2 * p * a + b).toBe(0);
-      expect(v * z).toBeLessThan(0);
+      expect(v * z !== 0 && v * z < 0 === opposite).toBe(true);
       expect(Math.max(Math.abs(v), Math.abs(z))).toBe(
         k * Math.min(Math.abs(v), Math.abs(z)),
       );
     }
     for (const [i, j, t, r, sign] of [
-      [p + 2, q, x, k, 1],
-      [p, q + 1, x, k, 1],
-      [p, q, x + 3 === 2 * p ? x + 4 : x + 3, k, 1],
-      [p, q, x, k + 1, 1],
-      [p, q, x, k, 0],
+      [p + 2, q, x, k, Number(opposite)],
+      [p, q + 1, x, k, Number(opposite)],
+      [p, q, x + 3 === 2 * p ? x + 4 : x + 3, k, Number(opposite)],
+      [p, q, x, k + 1, Number(opposite)],
+      [p, q, x, k, Number(!opposite)],
     ]) {
       // If a shifted point has the same height by symmetry, shift it again.
       const axis = t === 2 * i ? i + 1 : i;
@@ -571,6 +629,15 @@ it("두 대각선의 중점에서 실제 재는 거리와 넓이를 대조하고
     expect(measures(a, b, sine)).toEqual([perimeter, area, distance]);
     expect(c.answer.includes("마름모이지만")).toBe(a === b);
     expect(c.answer.includes("직사각형이지만")).toBe(product === area);
+    if (area * 4 <= 999) {
+      const similar = c.content
+        .replace(`둘레는 $${perimeter}$`, `둘레는 $${2 * perimeter}$`)
+        .replace(`넓이는 $${area}$`, `넓이는 $${4 * area}$`)
+        .replace(`합은 $${distance}$`, `합은 $${2 * distance}$`);
+      const result = f.solve(similar);
+      expect(numbers(result)).toEqual([2 * a, 2 * b]);
+      expect(result.split("이고")[1]).toBe(c.answer.split("이고")[1]);
+    }
     // Increase the sum and product together, vary only the product, and
     // finally trade product for sine with both perimeter and area fixed.
     const edge = sum - Math.sqrt(sum * sum - 2 * product);
@@ -681,6 +748,13 @@ it("기준 이상인 개수의 상한과 가능한 최솟값을 실제 정수 �
 
 it("홀수와 짝수 두 쌍을 원래 네 수로 세고 합, 두 곱, 각 연속 조건을 없앤 반례를 찾는다", () => {
   const f = family("neighbour-pairs");
+  // Negative consecutive odds also work. Here their product is 3,
+  // the even product is 80 and their sum is 14.
+  const example = f.cases[0].content
+    .replace(/합이 \$\d+\$/, "합이 $14$")
+    .replace(/\$\d+\$배/, "$2$배")
+    .replace(/더하면 \$\d+\$/, "더하면 $163$");
+  expect(f.solve(example)).toBe("$(-3,8)$");
   for (const c of f.cases) {
     const [total, w, score] = numbers(c.content);
     expect(c.parameters).toEqual({ total, w, score });
@@ -822,6 +896,18 @@ it("둘로 갈린 각의 양쪽 배치에서 실제 높이와 밑변의 비 및 
         )
         .join(", "),
     );
+    const similar = c.content.replace(
+      `$${difference}$만큼`,
+      `$${difference * 2}$만큼`,
+    );
+    expect(f.solve(similar)).toBe(
+      rows
+        .map(
+          ([x, y, z]) =>
+            `$(${Math.round(2 * x)},${Math.round(2 * y)},${Math.round(4 * z)}\\sqrt{3})$`,
+        )
+        .join(", "),
+    );
     for (const alt of [
       shapes(p + 1, q, difference, a, b),
       shapes(p, q + 1, difference, a, b),
@@ -869,6 +955,12 @@ it("같은 자리의 합을 실제 자료로 검산하고 원래와 바뀐 자�
     const values = [mean, sd, newMean, newSd] as const;
     const rows = check(...values);
     expect(c.answer).toBe(tuples(rows.map((row) => row.map(Math.round))));
+    const shifted = c.content
+      .replace(`평균이 $${mean}$`, `평균이 $${mean + 1}$`)
+      .replace(`평균은 $${newMean}$`, `평균은 $${newMean + 1}$`);
+    expect(f.solve(shifted)).toBe(
+      tuples(rows.map(([a, p, s]) => [a, p + 1, s].map(Math.round))),
+    );
     for (const i of range(0, 3)) {
       const [m, r, n, t] = values.map((x, j) => x + Number(i === j));
       const alt = check(m, r, n, t);
@@ -1096,6 +1188,11 @@ it("교점을 따라 두 대각선을 나눈 모든 경우와 각도, 길이, �
         c.content.replace(`$${small}$, $${big}$`, `$${big}$, $${small}$`),
       ),
     ).toBe(c.answer);
+    // The total and both component areas stay fixed if we stretch
+    // one diagonal by two and shrink the other by the same factor.
+    expect(f.solve(c.content.replace(`=${ac}$`, `=${2 * ac}$`))).toBe(
+      tuples(rows.map(([x, y]) => [2 * x, y / 2])),
+    );
     expect(() => f.solve(c.content.replace("<", "\\le "))).toThrow();
   }
 });
