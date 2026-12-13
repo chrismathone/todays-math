@@ -3675,6 +3675,31 @@ export const lessonTargets = {
     section: "상자그림",
     concepts: ["m3-07-03-c5", "m3-07-03-c6", "m3-07-03-c7"],
   },
+  "m3-lesson-lower-lost-sign": {
+    grade: "중3",
+    section: "제곱근의 뜻과 성질",
+    concepts: ["m3-01-01-c1", "m3-01-01-c10"],
+  },
+  "m3-lesson-lower-near-half": {
+    grade: "중3",
+    section: "무리수와 실수",
+    concepts: ["m3-01-02-c2", "m3-01-02-c7", "m3-01-02-c8"],
+  },
+  "m3-lesson-lower-cancel-radicals": {
+    grade: "중3",
+    section: "근호를 포함한 식의 계산",
+    concepts: ["m3-01-03-c3", "m3-01-03-c4", "m3-01-03-c5"],
+  },
+  "m3-lesson-lower-inset-border": {
+    grade: "중3",
+    section: "이차방정식의 활용",
+    concepts: ["m3-03-03-c1", "m3-03-03-c2", "m3-03-03-c5"],
+  },
+  "m3-lesson-lower-parabola-threshold": {
+    grade: "중3",
+    section: "이차함수 y=ax^2+bx+c의 그래프",
+    concepts: ["m3-04-02-c3", "m3-04-02-c4", "m3-04-02-c5"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
