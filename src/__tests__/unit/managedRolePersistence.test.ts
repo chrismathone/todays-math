@@ -176,14 +176,14 @@ describe("managed local role persistence and source access", () => {
           {
             ...control.users[0],
             eligible: false,
-            blockReasons: ["staff_inactive"],
+            blockReasons: ["auth_banned"],
           },
         ],
       },
       now,
     );
     expect(managedUpdate.mock.calls[0][0].data).toMatchObject({
-      blockReasons: ["staff_inactive"],
+      blockReasons: ["auth_banned"],
     });
     expect(update.mock.calls[0][0].data).toMatchObject({
       branchRole: "manager",
@@ -191,6 +191,67 @@ describe("managed local role persistence and source access", () => {
       suspendedAt: expect.any(Date),
       sessionVersion: { increment: 1 },
     });
+  });
+  it("퇴사(staff_inactive)면 연결을 자동으로 끝낸다 — 정지 · 세션 끊기 · 에이와 id 비움 · 감사 기록(원장님 2026-12-13)", async () => {
+    const update = vi.fn().mockResolvedValue({});
+    const managedUpdate = vi.fn();
+    const audit = vi.fn();
+    const tx = {
+      eywaBinding: { update: vi.fn().mockResolvedValue(binding) },
+      eywaManagedAccount: {
+        findMany: vi.fn().mockResolvedValue([mapping]),
+        update: managedUpdate,
+      },
+      user: { update },
+      accountAuditLog: { create: audit },
+    } as unknown as Parameters<typeof applyManagedControl>[0];
+    await applyManagedControl(
+      tx,
+      binding,
+      {
+        ...control,
+        users: [
+          {
+            ...control.users[0],
+            eligible: false,
+            blockReasons: ["staff_inactive", "auth_banned"],
+          },
+        ],
+      },
+      now,
+    );
+    expect(managedUpdate).toHaveBeenCalledTimes(1);
+    expect(managedUpdate.mock.calls[0][0].data).toMatchObject({
+      status: "ended",
+      endedAt: expect.any(Date),
+      currentUserId: null,
+      currentSourceUserId: null,
+      blockReasons: ["staff_inactive", "auth_banned"],
+    });
+    expect(update.mock.calls[0][0].data).toMatchObject({
+      eywaUserId: null,
+      eywaLinkedAt: null,
+      suspendedAt: expect.any(Date),
+      sessionVersion: { increment: 1 },
+    });
+    expect(audit.mock.calls[0][0].data).toMatchObject({
+      userId: id(4),
+      action: "eywa.account_retired_unlinked",
+    });
+  });
+  it("퇴사가 아닌 막힘(연동 꺼짐 · 원천 불안정)은 연결을 끝내지 않는다", async () => {
+    const managedUpdate = vi.fn();
+    const tx = {
+      eywaBinding: { update: vi.fn().mockResolvedValue(binding) },
+      eywaManagedAccount: {
+        findMany: vi.fn().mockResolvedValue([mapping]),
+        update: managedUpdate,
+      },
+      user: { update: vi.fn().mockResolvedValue({}) },
+      accountAuditLog: { create: vi.fn() },
+    } as unknown as Parameters<typeof applyManagedControl>[0];
+    await applyManagedControl(tx, binding, { ...control, enabled: false }, now);
+    expect(managedUpdate.mock.calls[0][0].data.status).toBeUndefined();
   });
   it("source disable, removal, and manual suspension still deny a promoted account", () => {
     expect(

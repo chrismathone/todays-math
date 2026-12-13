@@ -226,6 +226,37 @@ async function textFlows(page) {
     pupil(page).getByText("12월 16일", { exact: true }),
   ).toBeVisible();
 
+  // 실제 PC 자판: 글자마다 누른다. 한글 상태의 x 키(«ㅌ») · Shift(«X») · 곱하기(«*»)도 받는다.
+  await choose(page, 1);
+  await equation(page).click();
+  await page.keyboard.type("3ㅌ-6=X+4");
+  await expect(equation(page)).toHaveValue("3x-6=x+4");
+  await page.keyboard.press("Enter");
+  // 한글 입력기가 «ㅌ»를 조합하다가 다음 글자에서 끝내는 차례 그대로.
+  const ime = await page.context().newCDPSession(page);
+  await page.keyboard.type("2");
+  await ime.send("Input.imeSetComposition", {
+    text: "ㅌ",
+    selectionStart: 1,
+    selectionEnd: 1,
+  });
+  await ime.send("Input.insertText", { text: "ㅌ" });
+  // 조합이 끝나는 순간 칸에 x 로 보여야 한다(줄 끝의 x 는 다음 글자가 없다).
+  await expect(equation(page)).toHaveValue("2x");
+  await page.keyboard.type("-6=4");
+  await expect(equation(page)).toHaveValue("2x-6=4");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("2*x=10");
+  await expect(equation(page)).toHaveValue("2x=10");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("X=5");
+  await page.keyboard.press("Enter");
+  await phase(page, "end");
+  await expect(
+    pupil(page).getByText("12월 16일", { exact: true }),
+  ).toBeVisible();
+  await ime.detach();
+
   await choose(page, 1);
   await keyboardLine(page, "2x=10");
   await expect(pupil(page).getByRole("list", { name: "풀이" })).toContainText(
