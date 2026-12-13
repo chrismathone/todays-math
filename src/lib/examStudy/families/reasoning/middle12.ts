@@ -17,4 +17,6 @@ export { m2DepthFamilies } from "./m2Depth";
 export { exploreFamilies } from "./explore";
 export { middleFamilies } from "./middle";
 export { m1Foundations } from "./foundations/m1";
+export { m1Lessons } from "./lessons/m1";
 export { m2Foundations } from "./foundations/m2";
+export { m2Lessons } from "./lessons/m2";

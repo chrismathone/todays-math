@@ -465,6 +465,166 @@ export const lessonTargets = {
     section: "2-6-4 구 알아보기와 여러 가지 모양 만들기",
     concepts: ["e6-2-6-4-c3", "e6-2-6-4-c4"],
   },
+  "m1-lesson-classify": {
+    grade: "중1",
+    section: "정수와 유리수",
+    concepts: ["m1-02-01-c4", "m1-02-01-c6", "m1-02-01-c8"],
+  },
+  "m1-lesson-mixture": {
+    grade: "중1",
+    section: "일차방정식의 활용(도형, 농도, 일)",
+    concepts: ["m1-03-12-c2", "m1-03-12-c3", "m1-03-12-c4"],
+  },
+  "m1-lesson-clock": {
+    grade: "중1",
+    section: "일차방정식의 활용(비율, 시계, 규칙)",
+    concepts: ["m1-03-13-c1", "m1-03-13-c3", "m1-03-13-c6"],
+  },
+  "m1-lesson-ordered": {
+    grade: "중1",
+    section: "순서쌍과 좌표평면(기본)",
+    concepts: ["m1-04-01-c2", "m1-04-01-c6", "m1-04-01-c8"],
+  },
+  "m1-lesson-reflect": {
+    grade: "중1",
+    section: "순서쌍과 좌표평면(응용)",
+    concepts: ["m1-04-02-c2", "m1-04-02-c4", "m1-04-02-c5"],
+  },
+  "m1-lesson-graph": {
+    grade: "중1",
+    section: "그래프의 이해",
+    concepts: ["m1-04-03-c3", "m1-04-03-c4", "m1-04-03-c6"],
+  },
+  "m1-lesson-cross": {
+    grade: "중1",
+    section: "각",
+    concepts: ["m1-05-02-c2", "m1-05-02-c7", "m1-05-02-c8"],
+  },
+  "m1-lesson-skew": {
+    grade: "중1",
+    section: "두 직선의 위치 관계",
+    concepts: ["m1-05-03-c2", "m1-05-03-c4", "m1-05-03-c5"],
+  },
+  "m1-lesson-plane": {
+    grade: "중1",
+    section: "공간에서 평면의 위치 관계",
+    concepts: ["m1-05-04-c5", "m1-05-04-c6", "m1-05-04-c8"],
+  },
+  "m1-lesson-corresponding": {
+    grade: "중1",
+    section: "평행선",
+    concepts: ["m1-05-05-c1", "m1-05-05-c4", "m1-05-05-c5"],
+  },
+  "m1-lesson-arc": {
+    grade: "중1",
+    section: "원과 부채꼴",
+    concepts: ["m1-06-04-c4", "m1-06-04-c7", "m1-06-04-c8"],
+  },
+  "m1-lesson-sector": {
+    grade: "중1",
+    section: "부채꼴의 호의 길이와 넓이",
+    concepts: ["m1-06-05-c3", "m1-06-05-c4", "m1-06-05-c5"],
+  },
+  "m1-lesson-polyhedron": {
+    grade: "중1",
+    section: "다면체",
+    concepts: ["m1-07-01-c5", "m1-07-01-c7", "m1-07-01-c8"],
+  },
+  "m1-lesson-regular": {
+    grade: "중1",
+    section: "정다면체",
+    concepts: ["m1-07-02-c3", "m1-07-02-c4", "m1-07-02-c6"],
+  },
+  "m1-lesson-rotation": {
+    grade: "중1",
+    section: "회전체",
+    concepts: ["m1-07-03-c1", "m1-07-03-c7", "m1-07-03-c8"],
+  },
+  "m1-lesson-surface": {
+    grade: "중1",
+    section: "뿔의 겉넓이와 부피",
+    concepts: ["m1-07-05-c1", "m1-07-05-c3", "m1-07-05-c5"],
+  },
+  "m1-lesson-ball": {
+    grade: "중1",
+    section: "구의 겉넓이와 부피",
+    concepts: ["m1-07-06-c1", "m1-07-06-c2", "m1-07-06-c6"],
+  },
+  "m2-lesson-cycle": {
+    grade: "중2",
+    section: "순환소수",
+    concepts: ["m2-01-02-c2", "m2-01-02-c3", "m2-01-02-c5"],
+  },
+  "m2-lesson-compare": {
+    grade: "중2",
+    section: "순환소수를 포함한 식의 계산",
+    concepts: ["m2-01-04-c3", "m2-01-04-c4"],
+  },
+  "m2-lesson-powers": {
+    grade: "중2",
+    section: "지수법칙",
+    concepts: ["m2-01-05-c4", "m2-01-05-c5", "m2-01-05-c8"],
+  },
+  "m2-lesson-monomial": {
+    grade: "중2",
+    section: "단항식의 곱셈과 나눗셈",
+    concepts: ["m2-01-06-c3", "m2-01-06-c4", "m2-01-06-c5"],
+  },
+  "m2-lesson-cancel": {
+    grade: "중2",
+    section: "다항식의 덧셈과 뺄셈",
+    concepts: ["m2-01-07-c1", "m2-01-07-c3", "m2-01-07-c4"],
+  },
+  "m2-lesson-substitute": {
+    grade: "중2",
+    section: "다항식의 곱셈과 나눗셈",
+    concepts: ["m2-01-08-c4", "m2-01-08-c6", "m2-01-08-c7"],
+  },
+  "m2-lesson-slope": {
+    grade: "중2",
+    section: "일차함수의 그래프의 성질",
+    concepts: ["m2-04-04-c1", "m2-04-04-c2", "m2-04-04-c4"],
+  },
+  "m2-lesson-vertical": {
+    grade: "중2",
+    section: "일차함수와 일차방정식",
+    concepts: ["m2-04-08-c5", "m2-04-08-c6", "m2-04-08-c7"],
+  },
+  "m2-lesson-linear": {
+    grade: "중2",
+    section: "일차함수의 그래프와 연립방정식의 해",
+    concepts: ["m2-04-09-c2", "m2-04-09-c4", "m2-04-09-c7"],
+  },
+  "m2-lesson-parallel": {
+    grade: "중2",
+    section: "삼각형에서 평행선 사이의 선분의 길이의 비",
+    concepts: ["m2-07-01-c2", "m2-07-01-c3", "m2-07-01-c5"],
+  },
+  "m2-lesson-bisector": {
+    grade: "중2",
+    section: "삼각형의 각의 이등분선",
+    concepts: ["m2-07-02-c1", "m2-07-02-c2", "m2-07-02-c3"],
+  },
+  "m2-lesson-rays": {
+    grade: "중2",
+    section: "평행선 사이의 선분의 길이의 비",
+    concepts: ["m2-07-03-c1", "m2-07-03-c2", "m2-07-03-c3"],
+  },
+  "m2-lesson-midpoint": {
+    grade: "중2",
+    section: "삼각형의 두 변의 중점을 연결한 선분",
+    concepts: ["m2-07-04-c1", "m2-07-04-c2", "m2-07-04-c5"],
+  },
+  "m2-lesson-centroid": {
+    grade: "중2",
+    section: "삼각형의 무게중심",
+    concepts: ["m2-07-05-c1", "m2-07-05-c5", "m2-07-05-c6"],
+  },
+  "m2-lesson-pythagorean": {
+    grade: "중2",
+    section: "피타고라스 정리",
+    concepts: ["m2-08-01-c1", "m2-08-01-c5", "m2-08-01-c9"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
