@@ -3010,6 +3010,41 @@ export const lessonTargets = {
     section: "2-2-4 몫을 반올림하여 나타내기",
     concepts: ["e6-2-2-4-c1", "e6-2-2-4-c2"],
   },
+  "m1-lesson-half-ticks": {
+    grade: "중1",
+    section: "정수와 유리수",
+    concepts: ["m1-02-01-c2", "m1-02-01-c7", "m1-02-01-c8"],
+  },
+  "m1-lesson-cross-read": {
+    grade: "중1",
+    section: "순서쌍과 좌표평면(기본)",
+    concepts: ["m1-04-01-c2", "m1-04-01-c6", "m1-04-01-c8"],
+  },
+  "m1-lesson-fixed-axis": {
+    grade: "중1",
+    section: "순서쌍과 좌표평면(응용)",
+    concepts: ["m1-04-02-c3", "m1-04-02-c4", "m1-04-02-c5"],
+  },
+  "m1-lesson-flat-water": {
+    grade: "중1",
+    section: "그래프의 이해",
+    concepts: ["m1-04-03-c3", "m1-04-03-c4"],
+  },
+  "m1-lesson-through-point": {
+    grade: "중1",
+    section: "두 직선의 위치 관계",
+    concepts: ["m1-05-03-c1", "m1-05-03-c3"],
+  },
+  "m1-lesson-equal-arc": {
+    grade: "중1",
+    section: "부채꼴의 호의 길이와 넓이",
+    concepts: ["m1-06-05-c5"],
+  },
+  "m1-lesson-uniform-vertices": {
+    grade: "중1",
+    section: "정다면체",
+    concepts: ["m1-07-02-c1", "m1-07-02-c4"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
