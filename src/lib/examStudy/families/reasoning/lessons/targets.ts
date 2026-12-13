@@ -1355,6 +1355,66 @@ export const lessonTargets = {
     section: "구의 겉넓이와 부피",
     concepts: ["m1-07-06-c4"],
   },
+  "m2-lesson-c-finite": {
+    grade: "중2",
+    section: "유리수와 소수",
+    concepts: ["m2-01-01-c1", "m2-01-01-c2", "m2-01-01-c3"],
+  },
+  "m2-lesson-c-tenths": {
+    grade: "중2",
+    section: "유리수와 소수",
+    concepts: ["m2-01-01-c6"],
+  },
+  "m2-lesson-c-cycle": {
+    grade: "중2",
+    section: "순환소수",
+    concepts: ["m2-01-02-c1", "m2-01-02-c4"],
+  },
+  "m2-lesson-c-fraction": {
+    grade: "중2",
+    section: "순환소수의 분수 표현",
+    concepts: ["m2-01-03-c1"],
+  },
+  "m2-lesson-c-type": {
+    grade: "중2",
+    section: "순환소수를 포함한 식의 계산",
+    concepts: ["m2-01-04-c1", "m2-01-04-c2"],
+  },
+  "m2-lesson-c-base": {
+    grade: "중2",
+    section: "지수법칙",
+    concepts: ["m2-01-05-c1", "m2-01-05-c2", "m2-01-05-c3"],
+  },
+  "m2-lesson-c-divide": {
+    grade: "중2",
+    section: "지수법칙",
+    concepts: ["m2-01-05-c6", "m2-01-05-c7"],
+  },
+  "m2-lesson-c-monomial": {
+    grade: "중2",
+    section: "단항식의 곱셈과 나눗셈",
+    concepts: ["m2-01-06-c1", "m2-01-06-c2"],
+  },
+  "m2-lesson-c-inside": {
+    grade: "중2",
+    section: "다항식의 덧셈과 뺄셈",
+    concepts: ["m2-01-07-c2", "m2-01-07-c5"],
+  },
+  "m2-lesson-c-common": {
+    grade: "중2",
+    section: "다항식의 덧셈과 뺄셈",
+    concepts: ["m2-01-07-c6"],
+  },
+  "m2-lesson-c-expand": {
+    grade: "중2",
+    section: "다항식의 곱셈과 나눗셈",
+    concepts: ["m2-01-08-c1", "m2-01-08-c2", "m2-01-08-c3"],
+  },
+  "m2-lesson-c-mixed": {
+    grade: "중2",
+    section: "다항식의 곱셈과 나눗셈",
+    concepts: ["m2-01-08-c5", "m2-01-08-c8"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =

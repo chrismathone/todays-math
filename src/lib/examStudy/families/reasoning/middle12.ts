@@ -25,3 +25,4 @@ export { m1AlgebraLessons } from "./lessons/m1Algebra";
 export { m1DataLessons } from "./lessons/m1Data";
 export { m1GeometryLessons } from "./lessons/m1Geometry";
 export { m1ShapesLessons } from "./lessons/m1Shapes";
+export { m2ExpressionsLessons } from "./lessons/m2Expressions";
