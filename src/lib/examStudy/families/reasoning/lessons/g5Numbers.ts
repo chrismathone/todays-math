@@ -342,19 +342,21 @@ export const g5NumbersLessons = [
     difficulty: "기본",
     insight:
       "같은 전체에서 조각 수를 고정한 채 나눈 수만 바꾸면 한 조각의 크기가 비교를 결정한다.",
-    branches: ["첫째를 더 잘게 나눔", "둘째를 더 잘게 나눔"],
-    prompt:
+    branches: ["잘라 낸 길이 비교", "남은 길이의 순서 복원"],
+    prompt: [
       "같은 길이의 두 끈에서 각각 전체의 $\\frac{@}{@}$과 $\\frac{@}{@}$를 잘라 냈다. 두 분자가 같아 잘라 낸 길이도 같다는 주장을 한 조각의 크기와 조각 수로 검토하시오.",
-    givens(i, b) {
+      "같은 길이의 두 끈에서 각각 전체의 $\\frac{@}{@}$과 $\\frac{@}{@}$를 잘라 냈다. 잘라 낸 조각 수가 같으니 남은 길이도 같은지, 한 조각의 크기를 이용해 잘라 낸 쪽과 남은 쪽을 각각 비교하시오.",
+    ],
+    givens(i) {
       const p = 2 + (i % 3),
         k = i + 5;
-      return [p, b ? k : k + 2, p, b ? k + 2 : k];
+      return [p, k, p, k + 2];
     },
-    explain([p, a, q, b]) {
+    explain([p, a, q, b], rest) {
       const lo = Math.min(a, b),
         hi = Math.max(a, b);
       return response(
-        `${a < b ? "첫째" : "둘째"} 끈의 $\\frac{${p}}{${lo}}$가 더 긺`,
+        `잘라 낸 쪽은 첫째의 $\\frac{${p}}{${lo}}$가 더 길다.${rest ? " 남은 쪽은 둘째가 더 길다." : ""}`,
         "원래 두 끈의 길이가 같으므로 같은 전체를 놓고 비교한다.",
         mark(
           `$${hi}$조각으로 나누면 $${lo}$조각으로 나눌 때보다 더 잘게 나뉘어 $\\frac{1}{${hi}}$이 $\\frac{1}{${lo}}$보다 작다.`,
@@ -369,15 +371,17 @@ export const g5NumbersLessons = [
           "조각끼리 차례로 짝지어 남는 길이를 보아도 된다.",
           "분자만 같으면 전체 양도 같다고 했다.",
         ),
-        "따라서 한 조각의 크기가 다르므로 주장은 틀렸다.",
+        rest
+          ? "첫째에서 더 많이 잘라 냈으므로 같은 길이에서 출발해도 둘째에 더 많이 남는다."
+          : "한 조각의 크기가 다르므로 주장은 틀렸다.",
       );
     },
-    check([p, a, q, b]) {
+    check([p, a, q, b], rest) {
       requireCondition(p === q);
       const first = p * b > q * a;
       const d = first ? a : b;
       return proof(
-        `${first ? "첫째" : "둘째"} 끈의 $\\frac{${p}}{${d}}$가 더 긺`,
+        `잘라 낸 쪽은 ${first ? "첫째" : "둘째"}의 $\\frac{${p}}{${d}}$가 더 길다.${rest ? ` 남은 쪽은 ${(a - p) * b > (b - q) * a ? "첫째" : "둘째"}가 더 길다.` : ""}`,
         [a, b, "작다"],
         [p, `\\frac{${p}}{${d}}`],
       );
@@ -599,7 +603,8 @@ export const g5NumbersLessons = [
     },
     check([n, k]) {
       const sixths = range(1, k).reduce((t) => t + n * 6 + 1, 0),
-        d = only(range(1, 2).filter((v) => (sixths * v) % 6 === 0)),
+        // A whole number also has non-reduced representations. Use the least denominator.
+        d = Math.min(...range(1, 6).filter((v) => (sixths * v) % 6 === 0)),
         p = (sixths * d) / 6;
       return proof(
         `전체를 가분수로 고친 뒤 $${6 / d}$로 약분, 곱 $${d === 1 ? p : `\\frac{${p}}{${d}}`}$`,
@@ -621,7 +626,7 @@ export const g5NumbersLessons = [
       const q = n / 5,
         k = p * q;
       return response(
-        `사용한 길이 $${k}$미터, 전체보다 짧고 절반보다 ${2 * k > n ? "긺" : "짧음"}`,
+        `사용한 길이 $${k}$미터, 전체보다 짧고 절반보다 ${2 * k > n ? "길다" : "짧다"}`,
         `분자 $${p}$가 분모 $5$보다 작으므로 곱하는 수는 진분수이다.`,
         mark(
           `전체는 다섯 묶음이고 한 묶음은 $${n}\\div5=${q}$미터이다. 이 중 $${p}$묶음만 쓰니 전체보다 짧다.`,
@@ -642,7 +647,7 @@ export const g5NumbersLessons = [
     check([n, p]) {
       const k = only(range(1, n - 1).filter((t) => 5 * t === p * n));
       return proof(
-        `사용한 길이 $${k}$미터, 전체보다 짧고 절반보다 ${p * 2 > 5 ? "긺" : "짧음"}`,
+        `사용한 길이 $${k}$미터, 전체보다 짧고 절반보다 ${p * 2 > 5 ? "길다" : "짧다"}`,
         [`=${k / p}$`, p],
         [`=${n * 0.5}$`, k],
       );
