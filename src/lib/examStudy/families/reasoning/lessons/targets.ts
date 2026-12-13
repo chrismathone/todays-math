@@ -4697,6 +4697,31 @@ export const lessonTargets = {
     section: "2-5-5 무게의 단위",
     concepts: ["e3-2-5-5-c3", "e3-2-5-5-c4", "e3-2-5-5-c5"],
   },
+  "g4-lesson-lower-overlap-angles": {
+    grade: "초4",
+    section: "1-2-4 각의 크기를 어림하고 각도의 합과 차 계산하기",
+    concepts: ["e4-1-2-4-c1", "e4-1-2-4-c2"],
+  },
+  "g4-lesson-lower-missing-flip": {
+    grade: "초4",
+    section: "1-4-3 평면도형 뒤집기",
+    concepts: ["e4-1-4-3-c1", "e4-1-4-3-c3"],
+  },
+  "g4-lesson-lower-new-beads": {
+    grade: "초4",
+    section: "1-6-2 도형의 배열에서 규칙 찾기",
+    concepts: ["e4-1-6-2-c1", "e4-1-6-2-c2"],
+  },
+  "g4-lesson-lower-equal-angle-cases": {
+    grade: "초4",
+    section: "2-2-4 삼각형을 각의 크기에 따라 분류하기",
+    concepts: ["e4-2-2-4-c1", "e4-2-2-4-c2", "e4-2-2-4-c3"],
+  },
+  "g4-lesson-lower-feet-sharing": {
+    grade: "초4",
+    section: "2-4-1 수직과 수선",
+    concepts: ["e4-2-4-1-c1", "e4-2-4-1-c2", "e4-2-4-1-c3"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
