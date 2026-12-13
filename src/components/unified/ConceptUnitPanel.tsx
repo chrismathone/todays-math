@@ -7,12 +7,15 @@
  *   관문의 문구, 알리는 것(끝까지 보기 — 권장)은 ! 와 관문의 문구. ✓ 는 막히지 않은 조건이다.
  * - 단추는 전이표(`LECTURE_TRANSITIONS` · `VIDEO_EDITABLE_STATUSES`)로 고른다 — 라우트가 부르는
  *   규칙과 같은 표다. 관리자가 아니면 단추 대신 «관리자만 바꿀 수 있습니다» 한 줄(D-124 ⑼).
- * - 영상은 유튜브 nocookie 임베드. 원장님 쪽 재생기는 **앞으로 감기를 막지 않는다**(D-124 ⑸ —
- *   막는 것은 학생 쪽이다).
+ * - 영상은 차시를 미리 보는 자리다. 재생·멈춤만 제공한다.
  * - «AI 보충 강의» 고지는 이 화면에만(D-124 ⑹).
  */
-import { useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 
+import {
+  PlayerFactoryContext,
+  type PlayerHandle,
+} from "@/components/learn/playerAdapter";
 import type {
   ConceptLectureAction,
   ConceptLectureAdmin,
@@ -23,7 +26,7 @@ import {
   LECTURE_TRANSITIONS,
   VIDEO_EDITABLE_STATUSES,
 } from "@/lib/concept/lectureTransition";
-import { youTubeEmbedUrl } from "@/lib/concept/youtube";
+import { parseYouTubeId } from "@/lib/concept/youtube";
 
 import { formatInstantDay, lectureStateLabel, mmss } from "./conceptFormat";
 import { ConceptChecks } from "./ConceptChecks";
@@ -266,7 +269,11 @@ export default function ConceptUnitPanel({
                 : "영상 공개 보류"}
             </p>
           ) : (
-            <VideoFrame lecture={selected} embed={videoEmbed} />
+            <VideoFrame
+              key={`${selected.id}:${selected.videoUrl}:${videoEmbed}`}
+              lecture={selected}
+              embed={videoEmbed}
+            />
           )}
           <ConceptChecks key={selected.id} lecture={selected} />
           {currentWatch && (
@@ -377,27 +384,94 @@ function VideoFrame({
   lecture: ConceptLectureAdmin;
   embed: boolean;
 }) {
-  const src =
-    embed && lecture.videoUrl ? youTubeEmbedUrl(lecture.videoUrl) : null;
+  const createPlayer = useContext(PlayerFactoryContext);
+  const host = useRef<HTMLDivElement>(null);
+  const player = useRef<PlayerHandle | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [status, setStatus] = useState<
+    "idle" | "loading" | "playing" | "paused" | "ended" | "failed"
+  >("idle");
+  const { videoUrl, title } = lecture;
+  const canPlay = embed && !!videoUrl && !!parseYouTubeId(videoUrl);
+
+  useEffect(() => {
+    if (!attempt || !canPlay || !videoUrl || !host.current) return;
+    let alive = true;
+    const dispose = () => {
+      alive = false;
+      const current = player.current;
+      player.current = null;
+      current?.destroy();
+    };
+    const fail = () => {
+      if (!alive) return;
+      dispose();
+      setStatus("failed");
+    };
+
+    void createPlayer({
+      host: host.current,
+      videoUrl,
+      title,
+      start: 0,
+      onEvent: (event) => {
+        if (!alive || event === "buffering") return;
+        if (event === "error") fail();
+        else setStatus(event);
+      },
+    })
+      .then((created) => {
+        if (!alive) {
+          created.destroy();
+          return;
+        }
+        player.current = created;
+        setStatus("paused");
+        created.play();
+      })
+      .catch(fail);
+    return dispose;
+  }, [attempt, canPlay, createPlayer, title, videoUrl]);
+
+  function togglePlay() {
+    const current = player.current;
+    if (!current) {
+      setStatus("loading");
+      setAttempt((count) => count + 1);
+    } else if (status === "playing") current.pause();
+    else {
+      if (status === "ended") current.seekTo(0);
+      current.play();
+    }
+  }
+
+  const playing = status === "playing";
+  const loading = status === "loading";
   return (
     <div className={s.frame}>
-      {src ? (
-        <iframe
-          src={src}
-          title={`«${lecture.title}» 영상`}
-          allow="encrypted-media; picture-in-picture; fullscreen"
-          allowFullScreen
-          loading="lazy"
-          referrerPolicy="strict-origin-when-cross-origin"
-        />
-      ) : (
-        <div className={s.frameIn} aria-hidden="true">
-          <p className={s.frameTitle}>{lecture.title}</p>
-          {lecture.videoUrl ? null : (
-            <p className={s.frameNote}>영상 주소가 아직 없습니다</p>
-          )}
-        </div>
-      )}
+      <div className={s.frameIn}>
+        <p className={s.frameTitle} aria-hidden="true">
+          {title}
+        </p>
+        {!videoUrl && (
+          <p className={s.frameNote} aria-hidden="true">
+            영상 주소가 아직 없습니다
+          </p>
+        )}
+        {status === "failed" && <p role="alert">영상을 불러오지 못했습니다.</p>}
+        {canPlay && (
+          <button
+            type="button"
+            className={playing ? s.framePause : ws.outlineButton}
+            aria-label={playing ? "멈춤" : undefined}
+            disabled={loading}
+            onClick={togglePlay}
+          >
+            {playing ? null : loading ? "영상 준비 중…" : "재생"}
+          </button>
+        )}
+      </div>
+      {canPlay && <div ref={host} className={s.frameHost} />}
     </div>
   );
 }

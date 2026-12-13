@@ -2524,7 +2524,7 @@ function UnifiedWorkspaceContent({
               {can("concept") &&
                 (opened.has("concept") || view === "concept") && (
                   <main hidden={view !== "concept"} className={s.viewContent}>
-                    <ConceptView />
+                    <ConceptView active={view === "concept"} />
                   </main>
                 )}
               {can("conceptBlank") &&

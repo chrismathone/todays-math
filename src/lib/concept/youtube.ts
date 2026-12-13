@@ -1,5 +1,5 @@
 /**
- * 유튜브 주소 → 11자 영상 ID · 정규 watch 주소 · nocookie 임베드 (D-123 ⑥′).
+ * 유튜브 주소 → 11자 영상 ID · 정규 watch 주소 (D-123 ⑥′).
  *
  * 수맥 `packages/core/src/media/youtube.ts` 를 옮겨 왔다. **판정 규칙은 한 글자도 안
  * 바꿨다** — 이 규칙은 우리 데이터(차시·`Unit`)와 무관하게 «유튜브 주소가 무엇인가»만
@@ -64,12 +64,6 @@ export function parseYouTubeId(raw: string): string | null {
 /** 저장용 정규 주소 */
 export function youTubeWatchUrl(id: string): string {
   return `https://www.youtube.com/watch?v=${id}`;
-}
-
-/** 학생 화면 임베드용 — 추적 쿠키를 줄이는 nocookie 도메인 */
-export function youTubeEmbedUrl(watchUrl: string): string | null {
-  const id = parseYouTubeId(watchUrl);
-  return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
 }
 
 /**

@@ -14,7 +14,6 @@ import { describe, expect, it } from "vitest";
 import {
   normalizeYouTubeUrl,
   parseYouTubeId,
-  youTubeEmbedUrl,
   youTubeWatchUrl,
 } from "@/lib/concept/youtube";
 
@@ -114,16 +113,6 @@ describe("유튜브 주소 판정", () => {
     const normalized = urls.map((u) => youTubeWatchUrl(parseYouTubeId(u)!));
     expect(new Set(normalized).size).toBe(1);
     expect(normalized[0]).toBe(`https://www.youtube.com/watch?v=${ID}`);
-  });
-
-  it("임베드는 nocookie 도메인을 쓴다 (추적 쿠키 축소)", () => {
-    expect(youTubeEmbedUrl(`https://www.youtube.com/watch?v=${ID}`)).toBe(
-      `https://www.youtube-nocookie.com/embed/${ID}`,
-    );
-  });
-
-  it("알아볼 수 없는 주소는 임베드하지 않는다 (새 탭으로 물러설 수 있게 null)", () => {
-    expect(youTubeEmbedUrl("https://vimeo.com/12345")).toBeNull();
   });
 
   /* ── 우리 쪽에서 더한 것 ── */

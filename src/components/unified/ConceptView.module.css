@@ -444,6 +444,7 @@ a.link:hover,
   justify-content: flex-start;
 }
 .frame {
+  position: relative;
   background: var(--learn-nav);
   aspect-ratio: 16/9;
   border-radius: var(--tiny);
@@ -456,6 +457,10 @@ a.link:hover,
   height: 100%;
   border: 0;
 }
+.frameHost {
+  position: absolute;
+  inset: 0;
+}
 .frameIn {
   display: flex;
   align-items: center;
@@ -465,6 +470,22 @@ a.link:hover,
   text-align: center;
   color: var(--learn-on-nav);
   padding: var(--lg);
+}
+.frameIn > button {
+  position: relative;
+  z-index: 1;
+}
+.frameIn > button.framePause {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.frameIn > button.framePause:focus-visible {
+  outline: 3px solid var(--learn-focus);
+  outline-offset: -3px;
 }
 .frameTitle {
   font-weight: 700;

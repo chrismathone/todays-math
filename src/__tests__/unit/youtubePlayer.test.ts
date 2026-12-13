@@ -1,0 +1,72 @@
+import { afterEach, expect, it, vi } from "vitest";
+
+import { createYouTubePlayer } from "@/components/learn/youtubePlayer";
+
+afterEach(() => vi.unstubAllGlobals());
+
+it("유튜브 조작을 막고 처음 재생부터 끝날 때까지만 영상을 표시한다", async () => {
+  const states = { PLAYING: 1, PAUSED: 2, ENDED: 0, BUFFERING: 3 };
+  const iframe = document.createElement("iframe");
+  iframe.allow = "autoplay; encrypted-media";
+  type Options = ConstructorParameters<NonNullable<Window["YT"]>["Player"]>[1];
+  let options!: Options;
+  vi.stubGlobal("YT", {
+    PlayerState: states,
+    Player: class {
+      constructor(mount: HTMLElement, input: Options) {
+        options = input;
+        mount.replaceWith(iframe);
+      }
+
+      getIframe() {
+        return iframe;
+      }
+
+      destroy() {
+        iframe.remove();
+      }
+    },
+  });
+  const onEvent = vi.fn();
+  const opening = createYouTubePlayer({
+    host: document.createElement("div"),
+    videoUrl: "https://www.youtube.com/watch?v=hifiLect006",
+    title: "최대공약수 구하기",
+    start: 0,
+    onEvent,
+  });
+  await Promise.resolve();
+  const events = options.events!;
+  expect(iframe.style.opacity).toBe("0");
+  events.onReady?.();
+  const player = await opening;
+  try {
+    expect(options.host).toBe("https://www.youtube-nocookie.com");
+    expect(iframe).toHaveAttribute("inert");
+    expect(iframe.tabIndex).toBe(-1);
+    expect(iframe.style.pointerEvents).toBe("none");
+    expect(iframe.allow).toBe("autoplay; encrypted-media");
+    expect(iframe.style.visibility).toBe("");
+    expect(iframe.style.display).toBe("");
+    expect(iframe.title).toBe("«최대공약수 구하기» 영상");
+    events.onStateChange?.({ data: states.BUFFERING });
+    expect(iframe.style.opacity).toBe("0");
+    events.onStateChange?.({ data: states.PLAYING });
+    expect(iframe.style.opacity).toBe("1");
+    events.onStateChange?.({ data: states.PAUSED });
+    expect(iframe.style.opacity).toBe("1");
+    events.onStateChange?.({ data: states.ENDED });
+    expect(iframe.style.opacity).toBe("0");
+    events.onStateChange?.({ data: states.PLAYING });
+    expect(iframe.style.opacity).toBe("1");
+    expect(onEvent.mock.calls).toEqual([
+      ["buffering"],
+      ["playing"],
+      ["paused"],
+      ["ended"],
+      ["playing"],
+    ]);
+  } finally {
+    player.destroy();
+  }
+});

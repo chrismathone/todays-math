@@ -56,12 +56,14 @@ export const ConceptVideoEmbedContext = createContext(true);
 
 export default function ConceptView({
   videoEmbed: videoEmbedProp,
+  active = true,
 }: {
   /** 없으면 `ConceptVideoEmbedContext`(기본 켬)를 따른다 */
   videoEmbed?: boolean;
+  active?: boolean;
 }) {
   const embedFromContext = useContext(ConceptVideoEmbedContext);
-  const videoEmbed = videoEmbedProp ?? embedFromContext;
+  const videoEmbed = active && (videoEmbedProp ?? embedFromContext);
   const [board, setBoard] = useState<Load<ConceptBoard>>({ status: "loading" });
   const [view, setView] = useState<"board" | "tree">("board");
   const [classId, setClassId] = useState<string | null>(null);

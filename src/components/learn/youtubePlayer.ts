@@ -1,5 +1,5 @@
 /**
- * 유튜브 IFrame Player API 로 학생 재생기를 세운다 — **nocookie** 호스트 · 유튜브 조작 막대를 끈다
+ * 유튜브 IFrame Player API 로 학생·교사 재생기를 세운다 — **nocookie** 호스트 · 유튜브 조작 막대를 끈다
  * (controls 0 · 키보드 0 · 전체 화면 0). 감기는 우리 막대(`LecturePlayer`)만 한다 — 그래야 앞으로 감기 가드
  * (`seekGuard.ts`)가 유일한 길이 된다. 가드는 우회 방지가 목적이 아니다(D-124 ⑸).
  *
@@ -126,23 +126,35 @@ export const createYouTubePlayer: CreatePlayer = async ({
         onReady: () => {
           ready = true;
           window.clearTimeout(timer);
-          player.getIframe().title = `«${title}» 영상`;
+          iframe.title = `«${title}» 영상`;
           resolve(handle);
         },
         onStateChange: (e) => {
-          if (e.data === YT.PlayerState.PLAYING) onEvent("playing");
-          else if (e.data === YT.PlayerState.PAUSED) onEvent("paused");
-          else if (e.data === YT.PlayerState.ENDED) onEvent("ended");
-          else if (e.data === YT.PlayerState.BUFFERING) onEvent("buffering");
+          if (e.data === YT.PlayerState.PLAYING) {
+            iframe.style.opacity = "1";
+            onEvent("playing");
+          } else if (e.data === YT.PlayerState.PAUSED) onEvent("paused");
+          else if (e.data === YT.PlayerState.ENDED) {
+            iframe.style.opacity = "0";
+            onEvent("ended");
+          } else if (e.data === YT.PlayerState.BUFFERING) onEvent("buffering");
         },
         onError: () => {
           if (!ready) {
             window.clearTimeout(timer);
+            player.destroy();
+            mount.remove();
             reject(new Error("유튜브 재생기 오류"));
           } else onEvent("error");
         },
       },
     });
+    const iframe = player.getIframe();
+    // 대기·종료 화면에는 유튜브 링크가 보이므로 그동안은 판서 바탕을 보여 준다.
+    iframe.setAttribute("inert", "");
+    iframe.tabIndex = -1;
+    iframe.style.pointerEvents = "none";
+    iframe.style.opacity = "0";
     const handle: PlayerHandle = {
       play: () => player.playVideo(),
       pause: () => player.pauseVideo(),

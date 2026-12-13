@@ -1,6 +1,7 @@
 /** 오늘 개념 H3 · 실제 교육과정 전량을 사용한 화면 회귀 시험. */
 import { installDialogPolyfill } from "../helpers/textbookContentPicker";
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -10,6 +11,11 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import ConceptView from "@/components/unified/ConceptView";
+import {
+  PlayerFactoryContext,
+  type CreatePlayer,
+  type PlayerEvent,
+} from "@/components/learn/playerAdapter";
 import {
   conceptBoardResponseSchema,
   conceptUnitsResponseSchema,
@@ -578,6 +584,7 @@ describe("오른쪽 차시 판 — 게시 조건은 관문 결과 그대로", ()
           .getByRole("complementary", { name: "차시 판" })
           .querySelector("iframe"),
       ).toBeNull();
+      expect(panel().queryByRole("button", { name: "재생" })).toBeNull();
       expect(panel().queryByText("영상 주소가 아직 없습니다")).toBeNull();
       expect(panel().queryByText(/업로드한 뒤 주소를 넣으세요/)).toBeNull();
       if (canEdit) {
@@ -605,19 +612,100 @@ describe("오른쪽 차시 판 — 게시 조건은 관문 결과 그대로", ()
         .getByRole("complementary", { name: "차시 판" })
         .querySelector("iframe"),
     ).toBeNull();
+    expect(panel().queryByRole("button", { name: "재생" })).toBeNull();
     expect(panel().queryByRole("button", { name: "끝까지 봤다" })).toBeNull();
     expect(panel().getByRole("button", { name: "게시" })).toBeDisabled();
   });
-  it("영상 자리 — 주소가 있으면 유튜브 nocookie 임베드(앞으로 감기를 막지 않는다)", async () => {
-    boardOptions = {};
-    render(<ConceptView />);
-    await screen.findByRole("table", { name: "반별 이번 주 차시" });
-    const frame = panel().getByTitle("«최대공약수 구하기» 영상");
-    expect(frame.tagName).toBe("IFRAME");
-    expect(frame).toHaveAttribute(
-      "src",
-      "https://www.youtube-nocookie.com/embed/hifiLect006",
+  it("처음 재생할 때 미리보기를 만들고 멈춤·다시 재생을 처리하며 강의 변경 때 제거한다", async () => {
+    let emit: (event: PlayerEvent) => void = () => {};
+    const play = vi.fn(() => emit("playing"));
+    const pause = vi.fn(() => emit("paused"));
+    const seekTo = vi.fn();
+    const destroy = vi.fn();
+    const create = vi.fn<CreatePlayer>(async ({ onEvent }) => {
+      emit = onEvent;
+      return {
+        play,
+        pause,
+        seekTo,
+        destroy,
+        currentTime: () => 0,
+        duration: () => 104,
+        setRate: () => {},
+      };
+    });
+    render(
+      <PlayerFactoryContext.Provider value={create}>
+        <ConceptView />
+      </PlayerFactoryContext.Provider>,
     );
+    await screen.findByRole("table", { name: "반별 이번 주 차시" });
+    const playButton = panel().getByRole("button", { name: "재생" });
+    expect(playButton.closest("aside")?.querySelector("iframe")).toBeNull();
+    expect(create).not.toHaveBeenCalled();
+    fireEvent.click(playButton);
+    const pauseButton = await panel().findByRole("button", { name: "멈춤" });
+    expect(create).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        videoUrl: "https://www.youtube.com/watch?v=hifiLect006",
+        start: 0,
+      }),
+    );
+    expect(play).toHaveBeenCalledTimes(1);
+    fireEvent.click(pauseButton);
+    expect(pause).toHaveBeenCalledTimes(1);
+    expect(panel().getByRole("button", { name: "재생" })).toBeVisible();
+    fireEvent.click(playButton);
+    expect(seekTo).not.toHaveBeenCalled();
+    act(() => emit("ended"));
+    fireEvent.click(panel().getByRole("button", { name: "재생" }));
+    expect(seekTo).toHaveBeenCalledExactlyOnceWith(0);
+    expect(play).toHaveBeenCalledTimes(3);
+    fireEvent.click(
+      panel().getByRole("button", {
+        name: "공약수와 최대공약수, 그리고 서로소",
+      }),
+    );
+    expect(destroy).toHaveBeenCalledTimes(1);
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(panel().getByRole("button", { name: "재생" })).toBeVisible();
+    expect(calls.every((call) => call.method === "GET")).toBe(true);
+  });
+
+  it("미리보기 실패 때 재생으로 다시 시도하고 메뉴를 떠나면 재생기를 제거한다", async () => {
+    const destroy = vi.fn();
+    const play = vi.fn();
+    const create = vi
+      .fn<CreatePlayer>()
+      .mockRejectedValueOnce(new Error("영상 연결 실패"))
+      .mockResolvedValue({
+        play,
+        destroy,
+        pause: () => {},
+        seekTo: () => {},
+        currentTime: () => 0,
+        duration: () => 104,
+        setRate: () => {},
+      });
+    const view = (active: boolean) => (
+      <PlayerFactoryContext.Provider value={create}>
+        <ConceptView active={active} />
+      </PlayerFactoryContext.Provider>
+    );
+    const { rerender } = render(view(true));
+    await screen.findByRole("table", { name: "반별 이번 주 차시" });
+    fireEvent.click(panel().getByRole("button", { name: "재생" }));
+    expect(await panel().findByRole("alert")).toHaveTextContent(
+      "영상을 불러오지 못했습니다.",
+    );
+    fireEvent.click(panel().getByRole("button", { name: "재생" }));
+    await waitFor(() => expect(play).toHaveBeenCalledTimes(1));
+    expect(panel().queryByRole("alert")).toBeNull();
+    rerender(view(false));
+    expect(destroy).toHaveBeenCalledTimes(1);
+    rerender(view(true));
+    expect(panel().getByRole("button", { name: "재생" })).toBeVisible();
+    expect(create).toHaveBeenCalledTimes(2);
   });
 });
 
