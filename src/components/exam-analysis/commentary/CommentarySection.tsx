@@ -23,6 +23,10 @@ import {
   buildNaverCaptureSig,
   NAVER_CAPTURE_VERSION,
 } from "@/lib/exam-analysis/naver-capture-sig";
+import {
+  naverBlogTitle,
+  sendToNaverBlog,
+} from "@/lib/exam-analysis/naverBlogBridge";
 import { sumPoints } from "@/lib/exam-analysis/points";
 import { checkAnalysisReadiness } from "@/lib/exam-analysis/readiness";
 import { hasStudentAnswers } from "@/lib/exam-analysis/shared/student-answers";
@@ -417,11 +421,14 @@ export function CommentarySection({
       let domToPng:
         | ((node: Node, options?: Record<string, unknown>) => Promise<string>)
         | null = null;
+      const examLabel = blogSheetExamLabel(detail);
+      // 복사된 것 그대로를 블로그 확장에 넘긴다(확장이 깔린 크롬만 — 없으면 복사만)
+      let copiedSheet: { html: string; plain: string } | null = null;
       const outcome = await copyBlogSheet<CaptureNode>({
         paperId: detail.id,
         nodes,
         sig,
-        examLabel: blogSheetExamLabel(detail),
+        examLabel,
         now: Date.now,
         storage: (() => {
           try {
@@ -451,7 +458,11 @@ export function CommentarySection({
         },
         upload: (section, dataUrl) =>
           uploadBlogSheetImage(detail.id, section, dataUrl, api),
-        writeClipboard,
+        writeClipboard: async (html, plain) => {
+          const ok = await writeClipboard(html, plain);
+          if (ok) copiedSheet = { html, plain };
+          return ok;
+        },
         countCopy: () => countBlogSheetCopy(detail.id, api),
         onProgress: (current, total, reused) =>
           setCopyProgress(
@@ -462,7 +473,23 @@ export function CommentarySection({
                 : `섹션 캡처·업로드 중 (${current}/${total})`,
           ),
       });
-      setCopyNotice({ tone: outcome.tone, message: outcome.message });
+      const sheetForBlog = copiedSheet as {
+        html: string;
+        plain: string;
+      } | null;
+      const handedOff =
+        outcome.tone !== "error" &&
+        sheetForBlog !== null &&
+        sendToNaverBlog(window, {
+          title: naverBlogTitle(examLabel, meta.examTitle),
+          ...sheetForBlog,
+        });
+      setCopyNotice({
+        tone: outcome.tone,
+        message: handedOff
+          ? `${outcome.message.replace(/ 네이버 블로그에 붙여넣으세요\.$/, "")} 네이버 블로그 글쓰기 창에 붙여넣습니다. 확인한 뒤 발행하세요.`
+          : outcome.message,
+      });
     } catch (error) {
       setCopyNotice({
         tone: "error",

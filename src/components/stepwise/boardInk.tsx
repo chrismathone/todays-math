@@ -115,6 +115,11 @@ export function BoardInk({
   return <InkContext.Provider value={font}>{children}</InkContext.Provider>;
 }
 
+/** 학생이 아니라 판이 채운 줄에 붙이는 글씨예요. */
+export function AiLabel() {
+  return <span className={s.aiLabel} role="img" aria-label="AI 작성" />;
+}
+
 /* ── 작은 LaTeX → 손글씨 ─────────────────────────────────────────────── */
 
 type Piece = string | { num: Piece[]; den: Piece[] };

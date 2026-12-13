@@ -26,6 +26,8 @@ import { isStudioDemoAccount } from "./accounts";
 import {
   findStudioDemoSource,
   STUDIO_DEMO_EXAM_PACE,
+  STUDIO_DEMO_EXAM_RECORD_STEP_HOLD_MS,
+  STUDIO_DEMO_EXAM_STEP_HOLD_MS,
   studioDemoDelayMs,
   STUDIO_DEMO_SOURCES,
   type StudioDemoSource,
@@ -37,7 +39,7 @@ import {
  *
  *   - 시연 계정(`isStudioDemoAccount`) + 그 시험지의 원본 파일 지문이 시연 원본(`source.ts`)과 같을 때만 켠다.
  *   - 켜지면 이 요청의 흐름에서 Claude 전송(`callClaude`)만 갈린다(`claudeIntercept.ts`):
- *       ① 녹화본에 같은 호출이 있으면 그때의 결과를 «실제 걸린 시간 → 원본의 빠르기» 뒤에 돌려준다 — AI 를 안 부른다.
+ *       ① 녹화본에 같은 호출이 있으면 설정된 재생 시간 뒤에 그때의 결과를 돌려준다.
  *       ② 없으면 실제로 부르고, 성공한 결과를 걸린 시간과 함께 녹화본에 덧붙인다(첫 실행이 곧 녹화다).
  *     지시문 만들기 · 결과 읽기 · 누락 검사 · 저장 · 사용량 기록은 평소 길을 그대로 지나간다 — 저장된 결과는 진짜와 같다.
  *   - 화면에는 아무것도 더하지 않는다.
@@ -300,16 +302,22 @@ export async function withExamDemo<T>(
     source = null;
   }
   if (!source) return run();
-  // 기출분석은 호출마다 5초 — 분석 완료까지 10~15초(원장님 2026-12-13) — 문제 추출의 빠르기와 따로
-  const pace = STUDIO_DEMO_EXAM_PACE;
+  // 원본에 녹화된 응답이 없으면 첫 녹화다. 단계 대기는 기본 분석에서만 사용한다.
+  const stepMs = entries.length
+    ? STUDIO_DEMO_EXAM_STEP_HOLD_MS
+    : STUDIO_DEMO_EXAM_RECORD_STEP_HOLD_MS;
+  const sleep = deps.sleep ?? wait;
   const session = createExamDemoSession({
     entries,
-    delay: (ms) => studioDemoDelayMs(pace, ms),
-    sleep: deps.sleep,
+    delay: (ms) => studioDemoDelayMs(STUDIO_DEMO_EXAM_PACE, ms),
+    sleep,
     now: deps.now,
   });
   try {
-    return await runWithExamClaudeInterceptor(session.intercept, run);
+    return await runWithExamClaudeInterceptor(
+      { intercept: session.intercept, holdStep: () => sleep(stepMs) },
+      run,
+    );
   } finally {
     const added = session.recorded();
     if (added.length)
