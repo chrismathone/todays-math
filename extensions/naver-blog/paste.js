@@ -64,6 +64,27 @@
     }
   };
 
+  // ── 편집기가 자리 잡을 때까지 기다린다(1.0.4) — 막 생긴 편집기에 붙이면, 편집기가 초기화하며
+  //    붙인 것을 지운다(원장님 2026-12-14 «미리 탭부터 이동해 붙여넣기하는듯»). 2초 넘게 지나고,
+  //    편집기 내용이 1.5초 동안 그대로일 때 붙인다(최대 15초).
+  say("편집기가 준비되면 붙여넣습니다…");
+  {
+    const quiet = () =>
+      `${$$(".se-component").length}|${(document.querySelector(".se-content")?.textContent || "").length}|${$$(".se-popup-dim, .se-popup").some(visible)}`;
+    const started = Date.now();
+    let last = quiet();
+    let stableSince = Date.now();
+    while (Date.now() - started < 15000) {
+      await sleep(250);
+      const now = quiet();
+      if (now !== last) {
+        last = now;
+        stableSince = Date.now();
+      }
+      if (Date.now() - started >= 2000 && Date.now() - stableSince >= 1500) break;
+    }
+  }
+
   // ── 떠 있는 알림 창(작성 중이던 글 등)은 원장님이 답할 때까지 기다린다(최대 5분) ──
   const blocking = () => $$(".se-popup-dim, .se-popup").some(visible);
   if (blocking()) {
@@ -152,9 +173,10 @@
   const bodyEls = $$(BODY_SEL);
   const bodyEl = bodyEls[bodyEls.length - 1];
   let bodyOk = false;
+  const bodyBefore = bodyState();
   if (bodyEl) {
     focusAt(bodyEl);
-    const before = bodyState();
+    const before = bodyBefore;
     syntheticPaste({ "text/html": payload.html, "text/plain": payload.plain || "" });
     bodyOk = await waitChange(bodyState, before);
     if (!bodyOk) {
@@ -165,6 +187,20 @@
         /* 권한 없음 */
       }
       bodyOk = await waitChange(bodyState, before);
+    }
+  }
+
+  // 붙인 뒤 편집기가 지우지 않았나 — 지워졌으면 한 번 더 붙인다
+  if (bodyOk) {
+    const pasted = bodyState();
+    await sleep(2000);
+    if (bodyState() !== pasted && bodyState() === bodyBefore) {
+      const again = $$(BODY_SEL).pop();
+      if (again) {
+        focusAt(again);
+        syntheticPaste({ "text/html": payload.html, "text/plain": payload.plain || "" });
+        bodyOk = await waitChange(bodyState, bodyBefore);
+      } else bodyOk = false;
     }
   }
 

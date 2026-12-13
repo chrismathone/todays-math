@@ -118,6 +118,9 @@ function nearestOpaqueBackground(el: HTMLElement): string {
   return "#ffffff";
 }
 
+/** 복사 완료를 보인 뒤 네이버 글쓰기 창을 열기까지 */
+const BLOG_HANDOFF_PAUSE_MS = 700;
+
 async function writeClipboard(html: string, plain: string): Promise<boolean> {
   // 긴 캡처 뒤라 execCommand 의 사용자 동작이 만료됐을 수 있다 — Clipboard API 먼저(mathlab 그대로)
   if (navigator.clipboard && typeof window.ClipboardItem !== "undefined") {
@@ -531,6 +534,12 @@ export function CommentarySection({
         html: string;
         plain: string;
       } | null;
+      // 복사가 끝났음을 먼저 보이고 잠깐 뒤에 확장에 넘긴다 — 탭이 복사보다 먼저 넘어가는 것처럼
+      // 보이지 않게(원장님 2026-12-14 «복사를 다 하고 탭을 이동해 붙여넣기가 되어야»)
+      if (outcome.tone !== "error" && sheetForBlog !== null) {
+        setCopyProgress("복사 완료");
+        await sleep(BLOG_HANDOFF_PAUSE_MS);
+      }
       const handedOff =
         outcome.tone !== "error" &&
         sheetForBlog !== null &&
