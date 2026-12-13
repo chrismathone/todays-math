@@ -57,3 +57,43 @@ export const StudioDemoSaveSchema = z
   })
   .strict();
 export type StudioDemoSave = z.infer<typeof StudioDemoSaveSchema>;
+
+/**
+ * 기출분석 시연 — 서버가 부른 Claude 호출 하나의 녹화(원장님 2026-12-13 «기출분석에 올리고 분석하면 미리 돌려 둔
+ * 결과를 지금 분석하는 것처럼»). 열쇠는 호출의 종류(`kind` — 모델 · 시스템 지시 · 출력 상한 · 깊이 · 구조화 스키마 ·
+ * 보낸 파일의 지문)와 지시문(`content`)의 SHA-256 이다. 시험지 id · 시각은 열쇠에 없다.
+ */
+export const EXAM_DEMO_MAX_ENTRIES = 200;
+
+export const ExamDemoEntrySchema = z
+  .object({
+    kind: sha256,
+    content: sha256,
+    /** 실제 걸린 시간(ms) */
+    ms: z.number().int().min(0).max(900_000),
+    /** 그때 받은 전송 결과(걸린 시간 빼고) */
+    result: z
+      .object({
+        text: z.string(),
+        model: z.string(),
+        stopReason: z.string(),
+        usage: z
+          .object({
+            inputTokens: z.number().int().min(0),
+            outputTokens: z.number().int().min(0),
+            cacheReadInputTokens: z.number().int().min(0),
+            cacheCreationInputTokens: z.number().int().min(0),
+          })
+          .strict(),
+        costNanoUsd: z.number().nullable(),
+      })
+      .strict(),
+  })
+  .strict();
+export type ExamDemoEntry = z.infer<typeof ExamDemoEntrySchema>;
+
+export const ExamDemoRecordingSchema = z
+  .object({
+    entries: z.array(ExamDemoEntrySchema).max(EXAM_DEMO_MAX_ENTRIES),
+  })
+  .strict();

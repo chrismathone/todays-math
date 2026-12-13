@@ -3,7 +3,10 @@ import {
   STUDIO_HEADERS as headers,
 } from "@/lib/studio-ai/guard";
 import { isStudioDemoAccount } from "@/lib/studio-demo/accounts";
-import { STUDIO_DEMO_SOURCE } from "@/lib/studio-demo/source";
+import {
+  findStudioDemoSource,
+  STUDIO_DEMO_SOURCES,
+} from "@/lib/studio-demo/source";
 import {
   readStudioDemo,
   readStudioDemoPdf,
@@ -23,15 +26,25 @@ export const runtime = "nodejs";
 const notFound = () =>
   Response.json({ error: "시연 자료가 없습니다." }, { status: 404, headers });
 const demoSource = (email: string, sha256: unknown) =>
-  isStudioDemoAccount(email) && sha256 === STUDIO_DEMO_SOURCE.sha256;
+  isStudioDemoAccount(email) ? findStudioDemoSource(sha256) : null;
+
+/** 올려 둔 시연 PDF 가운데 목록의 맨 앞 것(2026-12-13 — 새 PDF 가 기본, 아직 안 올렸으면 옛 것). */
+async function firstUploadedPdf() {
+  for (const source of STUDIO_DEMO_SOURCES) {
+    const pdf = await readStudioDemoPdf(source.sha256);
+    if (pdf) return pdf;
+  }
+  return null;
+}
 
 /**
  * `?file=info` · `?file=pdf` — 시연 시험지 파일(원장님 2026-11-11 «어디서든 아이디로 접속해 시연»).
+ * 원본이 여럿이면(2026-12-13) 올려 둔 것 가운데 목록의 맨 앞 하나만 — 화면의 단추는 그대로 하나다.
  * 시연 계정만 받는다. 다른 계정 · 올려 둔 파일이 없으면 404.
  */
 async function demoFile(email: string, kind: string) {
   if (!isStudioDemoAccount(email)) return notFound();
-  const pdf = await readStudioDemoPdf(STUDIO_DEMO_SOURCE.sha256);
+  const pdf = await firstUploadedPdf();
   if (!pdf) return notFound();
   if (kind === "info")
     return Response.json(
@@ -54,10 +67,10 @@ async function handleGet(request: Request) {
   const kind = params.get("file");
   if (kind === "info" || kind === "pdf")
     return demoFile(access.user!.email, kind);
-  const sha256 = params.get("sha256");
-  if (!demoSource(access.user!.email, sha256)) return notFound();
+  const source = demoSource(access.user!.email, params.get("sha256"));
+  if (!source) return notFound();
   return Response.json(
-    { entries: await readStudioDemo(STUDIO_DEMO_SOURCE.sha256) },
+    { entries: await readStudioDemo(source.sha256) },
     { headers },
   );
 }

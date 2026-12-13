@@ -109,6 +109,14 @@ def _v2_fields() -> dict[str, list[str]]:
         fields[key] = keys
     if not calls:
         raise SystemExit("build_catalog: no _strict_keys calls found — the engine validator moved")
+    # 점 레코드의 `dot` 은 `_strict_keys` 보다 **먼저** 벗겨진다(홀로 찍는 점 — 2026-12-09). 그래서 위 AST
+    # 읽기에는 안 잡혔고, 모델은 «v2 점은 안 보인다»로 읽었다 — 반원 위 10개의 점이 다 빠졌다(2026-12-13).
+    # 벗기는 코드가 있는지 소스에서 확인하고 세 갈래 모두에 싣는다. 없어지면 죽는다(거짓 계약보다 낫다).
+    source = inspect.getsource(figure_scene)
+    if 'points.{name}.dot must be boolean' not in source:
+        raise SystemExit("build_catalog: points.dot 처리가 figure_scene 에서 사라졌다")
+    for key in [k for k in fields if k.startswith('points:')]:
+        fields[key] = sorted(set(fields[key]) | {'dot'})
     return dict(sorted(fields.items()))
 
 
@@ -124,8 +132,9 @@ catalog = {
         'bow. labels.dx/dy offset a label from its point and labels.position picks its side '
         '("auto" by default, or a compass side such as "NW"). arcs use "dash", never "dashed"; '
         'segments accept either. points:raw is {x,y} or [x,y]; points:on_circle and '
-        'points:intersection are constructed from other objects. Leave style unset unless '
-        'the original clearly differs.'
+        'points:intersection are constructed from other objects. Any point record may add '
+        'dot:true to draw a visible filled dot there (printed dots on arcs, segments or alone) '
+        'without connecting it to anything. Leave style unset unless the original clearly differs.'
     ),
     'v2_example': {
         'version': 2,

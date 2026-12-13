@@ -471,60 +471,82 @@
   justify-content: space-between;
   font-size: 14px;
 }
-.statGrid3,
-.statGrid5 {
-  display: grid;
-  gap: 8px;
+/* 입력은 겹쳐 뜨는 창(PickerDialog — «양식 저장» 창과 같은 틀 · 원장님 2026-12-13 «오버레이로 · 칸이 너무 큼직»).
+   창 폭은 내용만큼(560px), 칸은 숫자 자리 수만큼 좁게 · 단위는 칸 바로 뒤. */
+.statsDialogWidth {
+  display: contents;
+  --workspace-dialog-max-width: 560px;
 }
-.statGrid3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.statGrid5 {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-.statField,
-.statGrade {
+.statsForm {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  color: var(--learn-muted);
-  font-size: 12px;
+  gap: 14px;
+  padding: 16px 20px 20px;
+}
+.statRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.statLegend {
+  margin: 0 0 8px;
+  color: var(--learn-ink);
+  font-size: 13px;
   font-weight: 600;
 }
-.statField > span:last-child {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+.statLegend span {
+  font-weight: 500;
 }
-.statField input,
-.statGrade input {
-  width: 100%;
-  min-height: 40px;
-  padding: 0 10px;
+.statField {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--learn-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.statField input {
+  box-sizing: border-box;
+  height: 34px;
+  padding: 0 8px;
   border: 1px solid var(--learn-control);
-  border-radius: 8px;
+  border-radius: 6px;
+  background: var(--learn-surface);
   color: var(--learn-ink);
   font: inherit;
   font-size: 14px;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
-.statGrade {
-  text-align: center;
+.statField input[data-size="subjectAverage"],
+.statField input[data-size="standardDeviation"] {
+  width: calc(7ch + 18px);
 }
-.statGrade input {
-  text-align: center;
+.statField input[data-size="examinees"] {
+  width: calc(5ch + 18px);
+}
+.statField input[data-size="grade"] {
+  width: calc(4ch + 18px);
+}
+.statField input[data-size="source"] {
+  width: min(24ch, 100%);
+  text-align: left;
 }
 .statField small {
   color: var(--ba-faint);
   font-size: 12px;
+  font-weight: 500;
 }
 .statActions {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.statActions > :last-child:not(:first-child):not(:nth-child(2)) {
-  margin-left: auto;
 }
 .statValues {
   display: flex;
@@ -1921,4 +1943,98 @@
 }
 .detailRow td {
   padding: 0 12px 10px;
+}
+
+/* ───────── «AI 코멘트» 탭 — mathlab AnalysisCommentTab 의 표 ───────── */
+.commentCard .cardHead {
+  flex-wrap: wrap;
+}
+/* 칩 줄 · 코멘트가 여러 줄이라 칸을 위로 붙인다 */
+.commentTable td {
+  vertical-align: top;
+}
+.commentTable .qNo {
+  font-size: 14px;
+}
+.commentTable .topicCell {
+  padding-top: 10px;
+}
+.chipLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.chipKey {
+  color: var(--ba-faint);
+  font-size: 11px;
+  font-weight: 500;
+}
+.chipSep {
+  margin-inline: 2px;
+  color: var(--ba-line);
+  font-size: 11px;
+}
+.chipPoints {
+  font-size: 11px;
+  font-weight: 700;
+}
+.axisChip {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--learn-neutral);
+  color: var(--learn-muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* 난이도 칩 — 과목 판의 고정 색(H1). 고칠 수 있는 칸이라 단추(마우스를 올리면 테두리) */
+.root .diffBadge[data-colored] {
+  min-width: 24px;
+  padding: 1px 6px;
+  border-color: transparent;
+  font-size: 11px;
+}
+.root .diffBadge[data-colored]:hover {
+  border-color: var(--learn-ink);
+}
+.root .diffBadge[data-unset] {
+  border-color: var(--learn-warning);
+  background: var(--learn-warning-bg);
+  color: var(--learn-warning);
+  font-weight: 600;
+}
+.commentText {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.65;
+  word-break: keep-all;
+}
+.reasonText {
+  margin: 4px 0 0;
+  color: var(--ba-faint);
+  font-size: 12px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+/* [난이도 분석 (N)] — 눌린 동안 강조색 */
+.root .reasonToggle {
+  padding: 4px 10px;
+  border: 1px solid var(--learn-control);
+  border-radius: 6px;
+  background: var(--learn-surface);
+  color: var(--learn-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.root .reasonToggle:hover {
+  border-color: var(--learn-accent);
+  color: var(--learn-accent);
+}
+.root .reasonToggle[aria-pressed="true"] {
+  border-color: var(--learn-accent);
+  color: var(--learn-accent);
+  font-weight: 700;
 }

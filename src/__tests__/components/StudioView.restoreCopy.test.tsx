@@ -59,6 +59,7 @@ const session: StudioSessionData = {
 function renderStudio(
   branchId?: string,
   stepRequest?: { id: number; step: "review" },
+  newDocumentFiles?: () => Promise<File[]>,
 ) {
   // 제목 줄은 네 단계에 다 선다(안 A, 2026-09-21) — 그 줄의 높이를 재는 관찰자가 늘 붙는다.
   vi.stubGlobal(
@@ -81,6 +82,7 @@ function renderStudio(
         storageScope="owner-a"
         branchId={branchId}
         stepRequest={stepRequest}
+        newDocumentFiles={newDocumentFiles}
       />
     </DevAiProvider>,
   );
@@ -182,6 +184,13 @@ describe("작업실 — 이전 작업 되살리기 문구", () => {
     expect(
       screen.getAllByText("이전 작업 불러오는 중…").length,
     ).toBeGreaterThan(0);
+  });
+  it("기출분석의 [문제 추출로 열기]로 오면 «기출분석에서 가져오는 중» — 이전 작업처럼 보이지 않는다", () => {
+    renderStudio(undefined, undefined, () => new Promise(() => {}));
+    expect(
+      screen.getAllByText("기출분석에서 가져오는 중…").length,
+    ).toBeGreaterThan(0);
+    expect(screen.queryAllByText("이전 작업 불러오는 중…")).toHaveLength(0);
   });
   it("바닥 글은 계정 자동 저장 — «새로고침하면 초기화»·«브라우저에서 보관»이 아니다", () => {
     renderStudio();

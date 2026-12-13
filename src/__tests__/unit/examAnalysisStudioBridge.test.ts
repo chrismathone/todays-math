@@ -47,11 +47,11 @@ describe("두 길이 서는 조건 — 계정의 실제 메뉴에 둘 다", () =
     ).toBe(false);
   });
 
-  it("🔴 열기 전(EXAM_ANALYSIS_OPEN = false): 최고관리자만 — 메뉴가 새어 들어와도 원장 · 강사는 닫힌다", () => {
-    expect(EXAM_ANALYSIS_OPEN).toBe(false);
+  it("🔴 연 뒤(EXAM_ANALYSIS_OPEN = true · 2026-12-13): 두 메뉴가 켜진 원장 · 강사도 열린다", () => {
+    expect(EXAM_ANALYSIS_OPEN).toBe(true);
     expect(
       examAnalysisStudioBridgeOpen(account(["studio", "examAnalysis"])),
-    ).toBe(false);
+    ).toBe(true);
     expect(
       examAnalysisStudioBridgeOpen(
         account(["studio", "examAnalysis"], { isSuperAdmin: true }),

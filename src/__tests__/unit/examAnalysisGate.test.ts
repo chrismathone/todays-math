@@ -24,14 +24,9 @@ import {
   WORKSPACE_MENUS,
   workspaceMenuSchema,
   workspacePreviewMenusUnavailable,
-  EXAM_ANALYSIS_PREVIEW_ACCOUNT_IDS,
-  EXAM_ANALYSIS_PREVIEW_BRANCH_IDS,
   type AccountAccess,
 } from "@/contracts/accountAccess.contract";
-import {
-  branchOwnerMenuItems,
-  nextOwnerDisabled,
-} from "@/contracts/branchOwnerMenus.contract";
+import { branchOwnerMenuItems } from "@/contracts/branchOwnerMenus.contract";
 import { accountRouteAllowed } from "@/lib/accountRouteAccess";
 import {
   examAnalysisAllowed,
@@ -92,53 +87,39 @@ describe("메뉴 자리", () => {
     expect(workspaceMenuSchema.options).toContain("examAnalysis");
   });
 
-  it("🔴 아직 모두에게 열지 않았다(EXAM_ANALYSIS_OPEN = false) — 여는 커밋이 이 줄을 바꾼다", () => {
-    expect(EXAM_ANALYSIS_OPEN).toBe(false);
+  it("🔴 모두에게 열었다(EXAM_ANALYSIS_OPEN = true · 원장님 2026-12-13) — 이제 메뉴 스위치대로", () => {
+    expect(EXAM_ANALYSIS_OPEN).toBe(true);
   });
 });
 
-describe("열기 전 — 최고관리자만", () => {
-  it.each(["owner", "teacher", "reviewer"] as const)(
-    "%s 의 메뉴에는 없다(서비스에서 사용 중지됨)",
+describe("연 뒤 — 메뉴 스위치대로(원장님 2026-12-13)", () => {
+  it.each(["owner", "teacher", "reviewer", "superAdmin"] as const)(
+    "%s 의 메뉴에 있다",
     (who) => {
       const policy = effectiveWorkspaceMenuPolicy(policyAccount(who));
-      expect(policy.menus).not.toContain("examAnalysis");
-      expect(policy.unavailableMenus).toContain("examAnalysis");
+      expect(policy.menus).toContain("examAnalysis");
+      expect(policy.unavailableMenus).not.toContain("examAnalysis");
     },
   );
 
-  it("최고관리자의 메뉴에는 있다", () => {
-    const policy = effectiveWorkspaceMenuPolicy(policyAccount("superAdmin"));
-    expect(policy.menus).toContain("examAnalysis");
-    expect(policy.unavailableMenus).not.toContain("examAnalysis");
-  });
-
-  it.each(["owner", "teacher", "reviewer"] as const)(
-    "🔴 %s 는 세션 메뉴에 값이 새어 들어와도 API 를 못 쓴다",
+  it.each(["owner", "teacher", "reviewer", "superAdmin"] as const)(
+    "%s 는 메뉴가 켜져 있으면 API 를 쓰고, 끄면 닫힌다",
     (who) => {
-      expect(examAnalysisAllowed(account(who))).toBe(false);
-      for (const path of [
-        "/api/exam-analysis",
-        "/api/exam-analysis/p1",
-        "/api/exam-analysis/p1/analyze",
-        "/api/exam-analysis/school-search",
-      ])
-        expect(accountRouteAllowed(account(who), "GET", path)).toBe(false);
+      expect(examAnalysisAllowed(account(who))).toBe(true);
+      expect(
+        accountRouteAllowed(
+          account(who),
+          "POST",
+          "/api/exam-analysis/p1/analyze",
+        ),
+      ).toBe(true);
+      const off = ALL_WORKSPACE_MENUS.filter((m) => m !== "examAnalysis");
+      expect(examAnalysisAllowed(account(who, off))).toBe(false);
+      expect(
+        accountRouteAllowed(account(who, off), "GET", "/api/exam-analysis"),
+      ).toBe(false);
     },
   );
-
-  it("최고관리자는 연다 — 단, 자기 메뉴에서 끄면 닫힌다", () => {
-    expect(examAnalysisAllowed(account("superAdmin"))).toBe(true);
-    expect(
-      accountRouteAllowed(
-        account("superAdmin"),
-        "POST",
-        "/api/exam-analysis/p1/analyze",
-      ),
-    ).toBe(true);
-    const off = ALL_WORKSPACE_MENUS.filter((m) => m !== "examAnalysis");
-    expect(examAnalysisAllowed(account("superAdmin", off))).toBe(false);
-  });
 
   it("승인 전 계정은 최고관리자라도 닫힌다", () => {
     expect(
@@ -155,13 +136,9 @@ describe("열기 전 — 최고관리자만", () => {
     ).toBe(false);
   });
 
-  it("지점 원장의 메뉴 고르기에는 보이지 않고, 저장할 때 지난 값은 보존한다", () => {
+  it("지점 원장의 메뉴 고르기에 보이고, 원장이 끄고 켤 수 있다", () => {
     const items = branchOwnerMenuItems([], [], BRANCH);
-    expect(items.map((i) => i.menu)).not.toContain("examAnalysis");
-    const kept = nextOwnerDisabled([], ["examAnalysis"], ["home", "bank"]);
-    expect(kept).toContain("examAnalysis");
-    const notAdded = nextOwnerDisabled([], [], ["home"]);
-    expect(notAdded).not.toContain("examAnalysis");
+    expect(items.map((i) => i.menu)).toContain("examAnalysis");
   });
 });
 
@@ -186,38 +163,41 @@ describe("상수를 켜면 — 메뉴 권한대로", () => {
   });
 });
 
-describe("관문(proxy) — 닫힌 동안 API 는 404", () => {
+describe("관문(proxy) — 연 뒤: 메뉴를 끈 계정은 403, 켠 계정은 지나간다", () => {
   async function run(method: string, path: string): Promise<Response> {
     const call = proxy as unknown as (r: NextRequest) => Promise<Response>;
     return await call(new NextRequest(`http://localhost${path}`, { method }));
   }
-  const sessionOf = (who: Who) => {
-    const a = account(who);
+  const sessionOf = (who: Who, menus = ALL_WORKSPACE_MENUS) => {
+    const a = account(who, menus);
     return { user: { ...a, menus: a.menus } };
   };
+  const OFF = ALL_WORKSPACE_MENUS.filter((m) => m !== "examAnalysis");
   beforeEach(() => session.mockReset());
 
   it.each(["owner", "teacher", "reviewer"] as const)(
-    "%s 의 /api/exam-analysis 는 404 JSON",
+    "기출분석을 끈 %s 의 /api/exam-analysis 는 403 JSON",
     async (who) => {
-      session.mockReturnValue(sessionOf(who));
+      session.mockReturnValue(sessionOf(who, OFF));
       for (const [method, path] of [
         ["GET", "/api/exam-analysis"],
         ["POST", "/api/exam-analysis/p1/analyze"],
         ["GET", "/api/exam-analysis/nearby-count"],
       ] as const) {
         const res = await run(method, path);
-        expect(res.status).toBe(404);
-        expect((await res.json()).error.code).toBe("NOT_FOUND");
+        expect(res.status).toBe(403);
       }
     },
   );
 
-  it("최고관리자는 지나간다", async () => {
-    session.mockReturnValue(sessionOf("superAdmin"));
-    const res = await run("GET", "/api/exam-analysis");
-    expect(res.headers.get("x-middleware-next")).toBe("1");
-  });
+  it.each(["owner", "teacher", "superAdmin"] as const)(
+    "기출분석을 켠 %s 는 지나간다",
+    async (who) => {
+      session.mockReturnValue(sessionOf(who));
+      const res = await run("GET", "/api/exam-analysis");
+      expect(res.headers.get("x-middleware-next")).toBe("1");
+    },
+  );
 });
 
 describe("🔴 전수 — `/api/exam-analysis` 아래 모든 라우트 파일의 모든 메서드", () => {
@@ -249,13 +229,18 @@ describe("🔴 전수 — `/api/exam-analysis` 아래 모든 라우트 파일의
   });
 
   it.each(routes)(
-    "%s %s — 최고관리자만 지나고, 원장 · 강사 · 검수 계정은 막힌다",
+    "%s %s — 기출분석 메뉴가 켜진 계정만 지나고, 끈 계정은 막힌다",
     (method, url) => {
-      expect(accountRouteAllowed(account("superAdmin"), method, url)).toBe(
-        true,
-      );
-      for (const who of ["owner", "teacher", "reviewer"] as const)
-        expect(accountRouteAllowed(account(who), method, url)).toBe(false);
+      const off = ALL_WORKSPACE_MENUS.filter((m) => m !== "examAnalysis");
+      for (const who of [
+        "owner",
+        "teacher",
+        "reviewer",
+        "superAdmin",
+      ] as const) {
+        expect(accountRouteAllowed(account(who), method, url)).toBe(true);
+        expect(accountRouteAllowed(account(who, off), method, url)).toBe(false);
+      }
     },
   );
 });
@@ -301,80 +286,5 @@ describe("올리는 자리 — 지점 없는 최고관리자는 «지점 없음�
     expect(examBranchIdOfKey("none")).toBeNull();
     expect(examBranchIdOfKey(BRANCH)).toBe(BRANCH);
     expect(EXAM_NO_BRANCH_LABEL).toBe("지점 없음");
-  });
-});
-
-describe("열기 전 미리 쓰는 계정(원장님 2026-12-13)", () => {
-  const previewId = EXAM_ANALYSIS_PREVIEW_ACCOUNT_IDS[0];
-  it("명단의 계정은 최고관리자가 아니어도 메뉴 · API 가 열린다", () => {
-    const owner = { ...account("owner"), id: previewId };
-    expect(examAnalysisAllowed(owner)).toBe(true);
-    expect(
-      accountRouteAllowed(owner, "POST", "/api/exam-analysis/p1/analyze"),
-    ).toBe(true);
-    expect(
-      workspacePreviewMenusUnavailable({ id: previewId, isSuperAdmin: false }),
-    ).toEqual([]);
-  });
-  it("명단 밖 계정 · 승인 전 · 메뉴를 끈 경우는 그대로 닫힌다", () => {
-    expect(examAnalysisAllowed({ ...account("owner"), id: "other" })).toBe(
-      false,
-    );
-    expect(
-      examAnalysisAllowed({
-        ...account("owner"),
-        id: previewId,
-        approvalStatus: "pending",
-      }),
-    ).toBe(false);
-    const off = ALL_WORKSPACE_MENUS.filter((m) => m !== "examAnalysis");
-    expect(
-      examAnalysisAllowed({ ...account("owner", off), id: previewId }),
-    ).toBe(false);
-  });
-});
-
-describe("열기 전 미리 쓰는 지점(원장님 2026-12-13 «침산 선생님 전부»)", () => {
-  const previewBranch = EXAM_ANALYSIS_PREVIEW_BRANCH_IDS[0];
-  it("그 지점 선생님은 명단에 없어도 메뉴 · API 가 열린다", () => {
-    const teacher = {
-      ...account("teacher"),
-      id: "teacher-x",
-      branchId: previewBranch,
-    };
-    expect(examAnalysisAllowed(teacher)).toBe(true);
-    expect(
-      accountRouteAllowed(teacher, "GET", "/api/exam-analysis/papers"),
-    ).toBe(true);
-    expect(
-      workspacePreviewMenusUnavailable({
-        id: "teacher-x",
-        branchId: previewBranch,
-        isSuperAdmin: false,
-      }),
-    ).toEqual([]);
-  });
-  it("다른 지점 · 지점 없음 · 개인 메뉴에서 끈 선생님은 닫힌다", () => {
-    expect(
-      examAnalysisAllowed({
-        ...account("teacher"),
-        id: "t",
-        branchId: "other-branch",
-      }),
-    ).toBe(false);
-    expect(
-      examAnalysisAllowed({ ...account("teacher"), id: "t", branchId: null }),
-    ).toBe(false);
-    expect(
-      workspacePreviewMenusUnavailable({ id: "t", branchId: "other-branch" }),
-    ).toEqual(["examAnalysis"]);
-    const off = ALL_WORKSPACE_MENUS.filter((m) => m !== "examAnalysis");
-    expect(
-      examAnalysisAllowed({
-        ...account("teacher", off),
-        id: "t",
-        branchId: previewBranch,
-      }),
-    ).toBe(false);
   });
 });

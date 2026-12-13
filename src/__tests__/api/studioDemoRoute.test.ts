@@ -84,6 +84,17 @@ describe("시연 녹화본 읽기", () => {
     expect(readStudioDemo).not.toHaveBeenCalled();
   });
 
+  it("옛 공수2 시연은 걷었다(원장님 2026-12-13 «이번 새 파일만») — 그 지문은 404", async () => {
+    signIn("chrismathone@gmail.com");
+    expect(
+      (
+        await get(
+          "57aee611bec88a48c2ab656be79abb35c1f0c607f4adc348a0d191505b942420",
+        )
+      ).status,
+    ).toBe(404);
+  });
+
   it("로그인하지 않으면 401", async () => {
     vi.mocked(getSessionUser).mockResolvedValue(null);
     expect((await get()).status).toBe(401);

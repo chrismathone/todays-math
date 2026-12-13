@@ -34,9 +34,13 @@ function Probe({
   source,
 }: {
   sources: Source[];
-  source: { bytes: number; sha256: string };
+  source:
+    { bytes: number; sha256: string } | { bytes: number; sha256: string }[];
 }) {
-  useStudioDemo(sources, { source, saveDelay: 0 });
+  useStudioDemo(sources, {
+    catalog: Array.isArray(source) ? source : [source],
+    saveDelay: 0,
+  });
   const ai = useDevAi();
   return (
     <button
@@ -124,6 +128,33 @@ describe("시연 PDF 가 열리면 녹화본으로 답한다", () => {
     );
     await waitFor(async () => expect(await run()).toBe("녹화 해설"));
     expect(calls(/\/ai/, "POST")).toHaveLength(0);
+  });
+
+  it("원본이 여럿이면(2026-12-13) 크기 · 지문이 맞는 원본의 녹화본을 묻는다", async () => {
+    const file = pdf("demo-pdf-bytes");
+    const source = { bytes: file.size, sha256: await sha256OfFile(file) };
+    const older = { bytes: 99, sha256: "e".repeat(64) };
+    recording = [
+      {
+        action: "solution",
+        content: await sha256OfText("1+1=?"),
+        ms: 0,
+        body: answer("녹화 해설"),
+      },
+    ];
+    render(
+      <DevAiProvider>
+        <Probe
+          sources={[{ kind: "pdf", original: file }]}
+          source={[older, source]}
+        />
+      </DevAiProvider>,
+    );
+    await waitFor(() => expect(calls(/^\/api\/studio\/demo/)).toHaveLength(1));
+    expect(String(calls(/^\/api\/studio\/demo/)[0][0])).toBe(
+      `/api/studio/demo?sha256=${source.sha256}`,
+    );
+    await waitFor(async () => expect(await run()).toBe("녹화 해설"));
   });
 
   it("녹화본에 없는 요청은 실제로 보내고, 그 응답을 녹화본으로 저장한다", async () => {

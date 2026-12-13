@@ -43,6 +43,8 @@ export type AQ = {
   /** 0~1 */
   conf: number;
   comment?: string;
+  /** 난이도 근거(AI) — «AI 코멘트» 탭의 [난이도 분석]이 펼친다 */
+  diffReason?: string;
 };
 
 const FORMATS: readonly QFormat[] = ["objective", "short_answer", "essay"];
@@ -76,6 +78,7 @@ export function toAQ(q: AnalyzedQuestion): AQ {
         ? Math.max(0, Math.min(1, q.confidence))
         : 0,
     ...(q.ai_comment ? { comment: displayAiComment(q.ai_comment) } : {}),
+    ...(q.difficulty_reason ? { diffReason: q.difficulty_reason } : {}),
   };
 }
 

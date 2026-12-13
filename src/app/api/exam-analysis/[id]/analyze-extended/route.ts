@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
 import {
   examAnalysisActor,
+  type ExamAnalysisActor,
   examBadRequest,
   examNotFound,
   examUnavailable,
@@ -20,6 +21,7 @@ import type { AgentType } from "@/lib/exam-analysis/constants";
 import { findNearbyExamData } from "@/lib/exam-analysis/nearby-school-data";
 import { analyzeExtendedRequestSchema } from "@/lib/exam-analysis/schemas";
 import { toUserFacingError } from "@/lib/exam-analysis/shared/error-message";
+import { withExamDemo } from "@/lib/studio-demo/examDemo.server";
 
 export const runtime = "nodejs";
 /**
@@ -37,6 +39,18 @@ async function handlePost(request: Request, { params }: Params) {
   const { actor, response } = await examAnalysisActor(request);
   if (response) return response;
   const { id } = await params;
+  // 시연 계정 + 시연 원본이면 Claude 호출을 녹화본으로 답한다(원장님 2026-12-13 — 다른 계정 · 파일은 그대로)
+  return withExamDemo(
+    { email: actor.account.email, paperId: id, scope: actor.scope },
+    () => extended(request, actor, id),
+  );
+}
+
+async function extended(
+  request: Request,
+  actor: ExamAnalysisActor,
+  id: string,
+) {
   const parsed = analyzeExtendedRequestSchema.safeParse(
     await readExamJson(request),
   );

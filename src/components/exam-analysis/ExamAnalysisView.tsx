@@ -9,7 +9,6 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent,
-  type ReactNode,
 } from "react";
 
 import { PickerDialog } from "@/components/picker-dialog/PickerDialog";
@@ -39,6 +38,7 @@ import type { AnalysisCompleteness } from "@/lib/exam-analysis/types";
 import { toAQ, toQuestionPatch, topicGroupsOf, type AQ } from "./analysisView";
 import {
   BasicAnalysis,
+  CommentTable,
   PaperFrame,
   PaperHead,
   SchoolStats,
@@ -522,8 +522,14 @@ export function ListScreen({
           </p>
         ) : (
           rows.length > 0 && (
-            <div className={lib.board} aria-busy={loading || undefined}>
-              <table className={lib.table} aria-label="시험지 목록">
+            <div
+              className={`${lib.board} ${s.listBoard}`}
+              aria-busy={loading || undefined}
+            >
+              <table
+                className={`${lib.table} ${s.listTable}`}
+                aria-label="시험지 목록"
+              >
                 <thead>
                   <tr>
                     <th scope="col" className={lib.numberCell}>
@@ -788,39 +794,6 @@ export function SubTabs<T extends string>({
   );
 }
 
-/** «AI 코멘트» — 시안 목록 모양 그대로, 코멘트가 있는 문항 전부. `extra` 는 과목 화면이 문항 줄 끝에 더하는 것(영어 — 핵심 단어 · 구문 칩) */
-export function CommentList({
-  qs,
-  extra,
-}: {
-  qs: readonly AQ[];
-  extra?: (no: string) => ReactNode;
-}) {
-  const list = qs.filter((q) => q.comment);
-  if (list.length === 0)
-    return <p className={s.empty}>AI 코멘트가 있는 문항이 없습니다.</p>;
-  return (
-    <ul className={`${s.panel} ${s.comments}`}>
-      {list.map((q) => (
-        <li key={q.no}>
-          <span>
-            <b>{q.no}번</b>
-            <small>
-              {q.noPoints ? "배점 –" : `${q.points}점`} ·{" "}
-              {q.diff === null ? "난이도 –" : `${q.diff}단계`}
-            </small>
-          </span>
-          <span>
-            {q.comment}
-            <small>{q.topic.split(" > ").slice(1).join(" › ")}</small>
-            {extra?.(q.no)}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 const POLL_MS = 4000;
 
 function PaperScreen({
@@ -842,6 +815,7 @@ function PaperScreen({
   const [patchError, setPatchError] = useState<string | null>(null);
   /** 머리의 [학교 공지 지표 입력]으로 연 입력 칸(원장님 2026-12-13 — 본문 위 열기 줄을 걷었다) */
   const [statsOpen, setStatsOpen] = useState(false);
+  const statsOpener = useRef<HTMLButtonElement>(null);
   const uid = useId();
   const subIds: TabIds<Sub> = {
     tab: (t) => `${uid}-subtab-${t}`,
@@ -1021,8 +995,9 @@ function PaperScreen({
           <>
             {/* A안(원장님 2026-12-07) — mathlab «문제은행에 추가» 자리. 공용 문제은행 대신 이 시험지 원본을 «문제 추출»로 연다.
                 문제 추출은 분석 결과를 쓰지 않으므로 원본이 있으면 분석 상태와 상관없이 선다(시안 `/dev/exam-analysis-hifi`). */}
-            {analysis && !detail.examStats && !statsOpen && (
+            {analysis && !detail.examStats && (
               <button
+                ref={statsOpener}
                 type="button"
                 className={w.outlineButton}
                 onClick={() => setStatsOpen(true)}
@@ -1086,6 +1061,7 @@ function PaperScreen({
             onSave={onSaveStats}
             startEditing={statsOpen}
             onClose={() => setStatsOpen(false)}
+            returnFocus={statsOpener}
           />
           <CommentarySection
             key={detail.id}
@@ -1187,7 +1163,17 @@ function PaperScreen({
                 }
               />
             )}
-            {sub === "comments" && <CommentList qs={qs} />}
+            {sub === "comments" && (
+              <CommentTable
+                qs={qs}
+                onPatch={onPatch}
+                feedback={{
+                  examPaperId: detail.id,
+                  analysisId: analysis.id,
+                  questions: analysis.questions,
+                }}
+              />
+            )}
             {sub === "strategy" && (
               <StudyStrategyTab questions={analysis.questions} />
             )}

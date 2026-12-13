@@ -260,6 +260,33 @@ describe("시험지 한 장 — mathlab 영어 화면의 차례 · 문구", () =
     expect(screen.queryByText(/이전 버전/)).not.toBeInTheDocument();
   });
 
+  it("🔴 AI 코멘트 — mathlab 영어 표: 머리 넷 · 영어 유형 · 능력 칩 · «추정 난이도 분석» · 핵심 단어 칩 · 피드백", async () => {
+    const d = detail();
+    d.analysis!.questions[0] = q(1, {
+      difficulty_reason: "지문이 길다",
+      key_vocab: [{ word: "resilient", meaning: "회복력 있는" }],
+    } as Partial<AnalyzedQuestion>);
+    await openPaper(d);
+    fireEvent.click(screen.getByRole("tab", { name: /AI 코멘트/ }));
+    const region = within(screen.getByRole("region", { name: "AI 코멘트" }));
+    const rows = region.getAllByRole("row");
+    expect(
+      within(rows[0]!)
+        .getAllByRole("columnheader")
+        .map((th) => th.textContent),
+    ).toEqual(["번호", "단원", "AI 코멘트", "피드백"]);
+    expect(rows).toHaveLength(4);
+    const r1 = within(rows[1]!);
+    expect(r1.getByText("독해")).toBeInTheDocument();
+    expect(r1.getByText("resilient")).toBeInTheDocument();
+    expect(r1.getByRole("button", { name: "1번 피드백" })).toBeInTheDocument();
+    expect(within(rows[2]!).getByText("어법")).toBeInTheDocument();
+    fireEvent.click(
+      region.getByRole("button", { name: "추정 난이도 분석 (3)" }),
+    );
+    expect(r1.getByText("난이도 근거: 지문이 길다")).toBeInTheDocument();
+  });
+
   it("«학습 대책» 탭(3단계) — 저장분을 GET 으로 읽고 탭이 선다", async () => {
     const d = detail();
     await openPaper(d, (c) =>
@@ -419,10 +446,13 @@ describe("시험지 한 장 — mathlab 영어 화면의 차례 · 문구", () =
     fireEvent.click(
       screen.getByRole("button", { name: /학교 공지 지표 입력/ }),
     );
-    fireEvent.change(screen.getByPlaceholderText("73.4"), {
+    const box = within(
+      screen.getByRole("dialog", { name: "학교 공지 지표 입력" }),
+    );
+    fireEvent.change(box.getByRole("textbox", { name: "과목평균" }), {
       target: { value: "73.4" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "저장" }));
+    fireEvent.click(box.getByRole("button", { name: "저장" }));
     await waitFor(() =>
       expect(calls.find((c) => c.method === "PATCH")?.url).toBe(`${API}/p1`),
     );

@@ -88,31 +88,6 @@
   color: var(--learn-muted);
 }
 
-/* AI 코멘트 */
-.comments {
-  display: grid;
-  margin: 0;
-  padding: 4px 20px;
-  list-style: none;
-}
-.comments li {
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--learn-track);
-  line-height: 1.65;
-  word-break: keep-all;
-}
-.comments li:last-child {
-  border-bottom: 0;
-}
-.comments small {
-  display: block;
-  color: var(--learn-muted);
-  font-size: 12px;
-}
-
 /* ── 목록 표의 기출분석 칸 — 표 틀은 «내 시험지»(PrivateLibrary .table) ── */
 .statusCell {
   width: 100px;
@@ -203,4 +178,17 @@ table td.countCell {
 }
 .alert > button {
   align-self: flex-start;
+}
+
+/* 좁은 화면 — 고정 폭 칸들이 시험지 칸을 짓눌러 이름이 한 글자씩 세로로 섰다(원장님 2026-12-13).
+   표에 최소 폭을 두고 그보다 좁으면 표만 옆으로 넘겨 본다. 이름은 낱말 단위로 줄을 바꾼다. */
+.listBoard {
+  overflow-x: auto;
+}
+.listTable {
+  min-width: 1040px;
+}
+.listTable td:nth-child(3) {
+  overflow-wrap: break-word;
+  word-break: keep-all;
 }

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Icon from "@/components/unified/WorkspaceIcon";
 import WorkProgress from "@/components/unified/WorkProgress";
 import w from "@/components/unified/Workroom.module.css";
 import {
+  CommentTable,
   PaperFrame,
   PaperHead,
   SchoolStats,
@@ -26,7 +27,6 @@ import {
 import { ExamSubjectContext } from "@/components/exam-analysis/examSubject";
 import {
   AutoStart,
-  CommentList,
   ListScreen,
   ListTop,
   SubTabs,
@@ -185,6 +185,7 @@ function EnglishPaperScreen({
   const [patchError, setPatchError] = useState<string | null>(null);
   /** 머리의 [학교 공지 지표 입력]으로 연 입력 칸(원장님 2026-12-13 — 본문 위 열기 줄을 걷었다) */
   const [statsOpen, setStatsOpen] = useState(false);
+  const statsOpener = useRef<HTMLButtonElement>(null);
   const uid = useId();
   const subIds: TabIds<Sub> = {
     tab: (t) => `${uid}-subtab-${t}`,
@@ -382,8 +383,9 @@ function EnglishPaperScreen({
           actions={
             <>
               {/* 수학과 같은 자리(분석 실행 옆) — 원본이 있으면 분석 상태와 상관없이 선다 */}
-              {analysis && !detail.examStats && !statsOpen && (
+              {analysis && !detail.examStats && (
                 <button
+                  ref={statsOpener}
                   type="button"
                   className={w.outlineButton}
                   onClick={() => setStatsOpen(true)}
@@ -447,6 +449,7 @@ function EnglishPaperScreen({
               onSave={onSaveStats}
               startEditing={statsOpen}
               onClose={() => setStatsOpen(false)}
+              returnFocus={statsOpener}
             />
             <EnglishCommentarySection
               key={analysis.id}
@@ -542,8 +545,14 @@ function EnglishPaperScreen({
                 />
               )}
               {sub === "comments" && (
-                <CommentList
+                <CommentTable
                   qs={qs}
+                  onPatch={onPatch}
+                  feedback={{
+                    examPaperId: detail.id,
+                    analysisId: analysis.id,
+                    questions: analysis.questions,
+                  }}
                   extra={(no) => (
                     <KeyTermChips
                       q={raw.find((q) => String(q.question_number) === no)}

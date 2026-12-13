@@ -38,7 +38,7 @@ function setup(
   let clock = 0;
   const session = createStudioDemoSession({
     entries,
-    speed: 0.5,
+    delay: (ms) => ms * 0.5,
     keysOf: async (p) => (typeof keys === "function" ? keys(p) : keys),
     onRecord,
     sleep: async (ms, signal) => {
@@ -229,7 +229,7 @@ describe("시연 녹화본 재생", () => {
     const onRecord = vi.fn();
     const session = createStudioDemoSession({
       entries: [entry()],
-      speed: 0.5,
+      delay: (ms) => ms * 0.5,
       keysOf: async () => {
         throw new Error("decode");
       },

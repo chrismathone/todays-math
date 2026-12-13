@@ -35,6 +35,7 @@ import {
   type ExamPaperSubject,
 } from "./papers.server";
 import { examPaperUpdateSchema } from "./schemas";
+import { withExamDemo } from "@/lib/studio-demo/examDemo.server";
 import { readExamStats, toStoredExamStats } from "./shared/exam-stats";
 import { tallyQuestions } from "./shared/summary-tally";
 import {
@@ -330,18 +331,20 @@ export async function examAnalyzeResponse(
     return examUnavailable("AI 분석이 아직 준비되지 않았습니다.");
   const storage = examFileStorage();
   if (!storage) return examUnavailable("시험지 저장소가 준비되지 않았습니다.");
-  const outcome = await runExamAnalysis(
-    { paperId: id, scope: actor.scope, userId: actor.account.id },
-    // 보정은 꺼져 있다(`EXAM_CALIBRATION_APPLY` — mathlab 과 같은 «측정 전용») → undefined, AI 값 그대로
-    {
-      storage,
-      calibrate: await examAnalyzeCalibration(
-        undefined,
-        undefined,
-        profile?.subject ?? "MATH",
+  const calibrate = await examAnalyzeCalibration(
+    undefined,
+    undefined,
+    profile?.subject ?? "MATH",
+  );
+  // 시연 계정 + 시연 원본이면 Claude 호출을 녹화본으로 답한다(원장님 2026-12-13 — 다른 계정 · 파일은 그대로)
+  const outcome = await withExamDemo(
+    { email: actor.account.email, paperId: id, scope: actor.scope },
+    () =>
+      runExamAnalysis(
+        { paperId: id, scope: actor.scope, userId: actor.account.id },
+        // 보정은 꺼져 있다(`EXAM_CALIBRATION_APPLY` — mathlab 과 같은 «측정 전용») → undefined, AI 값 그대로
+        { storage, calibrate, profile },
       ),
-      profile,
-    },
   );
   switch (outcome.kind) {
     case "not-found":

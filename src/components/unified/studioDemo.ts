@@ -7,7 +7,8 @@ import {
 /**
  * 문제 추출 시연 — AI 응답 녹화본의 재생기(원장님 2026-11-11 «실제로 분석하지 않고 시연용으로 속도 조절해서
  * 마치 진짜 분석하는 것처럼»). 화면은 진짜와 같은 길을 걷고, 나가는 AI 요청 하나만 여기서 갈린다.
- *   ① 녹화본에 같은 요청이 있으면 그때의 응답을 «실제 걸린 시간 × speed» 뒤에 돌려준다 — 서버로 안 보낸다.
+ *   ① 녹화본에 같은 요청이 있으면 그때의 응답을 «실제 걸린 시간»에서 센 `delay` 뒤에 돌려준다 — 서버로 안 보낸다
+ *      (원본마다 빠르기가 다르다 — `source.ts` 의 `pace`).
  *   ② 없으면 실제로 보내고, 성공한 응답을 걸린 시간과 함께 녹화본에 덧붙인다(첫 시연이 곧 녹화다).
  * 요청에는 «몇 쪽 · 몇 번»이 없다 — 보낸 그림의 지문(글자 그대로 + 16×16 회색조)과 글의 지문으로 맞춘다.
  */
@@ -65,14 +66,15 @@ function distance(entry: StudioDemoEntry, keys: StudioDemoKeys) {
 
 export function createStudioDemoSession({
   entries: initial,
-  speed,
+  delay,
   keysOf,
   onRecord,
   sleep = wait,
   now = () => performance.now(),
 }: {
   entries: StudioDemoEntry[];
-  speed: number;
+  /** 녹화된 실제 시간(ms) → 기다릴 시간(ms) */
+  delay: (recordedMs: number) => number;
   keysOf: (payload: StudioDemoPayload) => Promise<StudioDemoKeys>;
   onRecord?: (entries: StudioDemoEntry[]) => void;
   sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
@@ -113,7 +115,7 @@ export function createStudioDemoSession({
     if (index !== null) {
       used.add(index);
       const entry = entries[index];
-      await sleep(Math.round(entry.ms * speed), signal);
+      await sleep(Math.round(delay(entry.ms)), signal);
       return Response.json(entry.body);
     }
     const startedAt = now();

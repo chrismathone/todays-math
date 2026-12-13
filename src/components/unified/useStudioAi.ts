@@ -239,6 +239,7 @@ export function useStudioAi({
   active,
   activePages,
   figuresDeferred = false,
+  ocrDeferred = false,
   onDetected,
   onRotatePage,
   pageRecognizer,
@@ -257,6 +258,12 @@ export function useStudioAi({
    * 거짓이 되면(③ 으로 넘어가면) 미뤄 둔 것을 그때 만든다. 이미 만든 도형은 `figureAi.run` 이 건너뛴다.
    */
   figuresDeferred?: boolean;
+  /**
+   * 참이면 쪽 인식이 찾은 문제의 문자 인식을 **바로 걸지 않고** 들고 있다가, 거짓이 되면(③ 으로 넘어가면) 그때 건다
+   * (원장님 2026-12-13 «크롭을 조정하기도 전에 인식돼 버려 크롭 조정이 의미가 없다 · 중간중간 읽으면 손해»).
+   * 그때의 크롭으로 읽는다. 미룬 쪽은 쪽 인식이 끝나면 바로 «완료» — 문자 인식으로 뒤집힌 쪽을 가르는 자동 회전은 걸지 않는다.
+   */
+  ocrDeferred?: boolean;
   onDetected: (id: string) => void;
   onRotatePage?: (sourceId: string, page: number, delta: number) => void;
   /** 넘기면 쪽 인식을 이것이 맡고 개발용 AI 연결(`ai.status`)을 보지 않는다. 수학은 넘기지 않는다. */
@@ -312,9 +319,12 @@ export function useStudioAi({
   >([]);
   const pendingFigureCrops = useRef<string[]>([]);
   const pendingOcrCrops = useRef<{ id: string; signal: AbortSignal }[]>([]);
+  /** ② 에서 미룬 문자 인식(`ocrDeferred`) — ③ 으로 넘어가면 `pendingOcrCrops` 로 옮긴다. */
+  const heldOcrCrops = useRef<{ id: string; signal: AbortSignal }[]>([]);
   const pendingRotations = useRef<PendingRotation[]>([]);
   const latest = useRef({
     crops,
+    ocrDeferred,
     contextKey,
     active,
     activePages,
@@ -327,6 +337,7 @@ export function useStudioAi({
   useLayoutEffect(() => {
     latest.current = {
       crops,
+      ocrDeferred,
       contextKey,
       active,
       activePages,
@@ -417,6 +428,13 @@ export function useStudioAi({
     }
     // Crop jobs enter the same FIFO only after insertion commits. Waiting for
     // children inside a running page slot could deadlock two active pages.
+    if (!ocrDeferred)
+      pendingOcrCrops.current.push(...heldOcrCrops.current.splice(0));
+    else
+      heldOcrCrops.current = heldOcrCrops.current.filter(
+        (job) =>
+          !job.signal.aborted && crops.some((crop) => crop.id === job.id),
+      );
     const ocrCrops = pendingOcrCrops.current
       .splice(0)
       .filter(
@@ -519,6 +537,7 @@ export function useStudioAi({
       cancelFigures(undefined, undefined, clear);
       pendingFigureCrops.current = [];
       pendingOcrCrops.current = [];
+      heldOcrCrops.current = [];
       // 수학이 돌리려고 걷어 둔 문항은 되돌린다. 맡긴 쪽 인식이 넣지 않은 뒤집힌 결과(`recognized`)는 버린다 — 넣으면
       // 취소한 뒤에 그 쪽 문항 읽기(유료)가 저절로 시작된다. 그 쪽은 «취소»로 남아 다시 인식할 수 있다.
       const retained = clear
@@ -957,7 +976,17 @@ export function useStudioAi({
           key: entry.job.key,
           signal: controller.signal,
         });
-      if (response.result.detectionOnly) {
+      const ocrHeld = Boolean(
+        response.result.detectionOnly && latest.current.ocrDeferred,
+      );
+      if (ocrHeld) {
+        heldOcrCrops.current.push(
+          ...detected.map((crop) => ({
+            id: crop.id,
+            signal: controller.signal,
+          })),
+        );
+      } else if (response.result.detectionOnly) {
         entry.ocrWave = new Map(detected.map((crop) => [crop.id, crop]));
         pendingOcrCrops.current.push(
           ...detected.map((crop) => ({
@@ -993,7 +1022,10 @@ export function useStudioAi({
       });
       // Retain loaders only for retryable outcomes; completed eager single-page
       // requests must not keep their full canvas alive in queue history.
-      if (!response.result.detectionOnly) {
+      if (ocrHeld) {
+        entry.task = undefined;
+        update({ state: "complete" });
+      } else if (!response.result.detectionOnly) {
         entry.task = undefined;
         update({
           state: "complete",

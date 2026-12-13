@@ -163,8 +163,11 @@ const lastStudio = () => seen.studio.at(-1)!;
 const lastExam = () => seen.exam.at(-1)!;
 
 describe("🔴 두 메뉴가 다 켜지지 않은 계정에는 어느 길도 없다", () => {
-  it("열기 전: 메뉴가 새어 들어온 원장 · 강사 — 문제 추출에 [기출분석 하기] 길이 없다", async () => {
-    open("studio", both, { isSuperAdmin: false, branchId: BRANCH });
+  it("«기출분석»이 꺼진 원장 · 강사 — 문제 추출에 길이 없다(연 뒤 2026-12-13)", async () => {
+    open("studio", ["home", "bank", "studio", "export"], {
+      isSuperAdmin: false,
+      branchId: BRANCH,
+    });
     await screen.findByLabelText("문제 추출 대역");
     expect(lastStudio().onExamAnalysis).toBeUndefined();
     expect(lastStudio().newDocumentFiles).toBeUndefined();
