@@ -214,3 +214,39 @@ button.templateBtn[aria-pressed="true"] {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--learn-accent) 35%, transparent);
   }
 }
+
+/* 확장이 없거나 옛 판이면 화면 아래 가운데에 뜨는 알림(원장님 2026-12-14 «알림이 떠야지») */
+.extNotice {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 12px 12px 12px 16px;
+  border: 1px solid var(--learn-accent);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
+  color: var(--learn-ink);
+  font-size: 13px;
+}
+
+.extNoticeText {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.extNoticeText b {
+  color: var(--learn-accent);
+}
+
+.extNoticeText span {
+  color: var(--learn-muted);
+  font-size: 12px;
+}

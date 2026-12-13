@@ -17,6 +17,13 @@
 /** 확장 zip — `scripts/extensions/build-naver-blog-zip.mts` 가 `extensions/naver-blog/` 로 만든다 */
 export const NAVER_BLOG_EXTENSION_ZIP_URL =
   "/downloads/todays-math-naver-blog.zip";
+/**
+ * 화면이 바라는 확장 판 — 이보다 낮으면 «옛 판»으로 알린다. `extensions/naver-blog/manifest.json` 의
+ * version 과 같아야 한다(`naverBlogExtensionZip.test.ts` 가 견준다). 확장을 바꾸면 둘 다 올린다.
+ */
+export const NAVER_BLOG_EXTENSION_VERSION = "1.0.3";
+/** 마지막 물음 뒤 이만큼 더 기다려도 답이 없으면 «없음»(1.0.1 이하 · 시크릿 창도 여기) */
+export const NAVER_BLOG_MISSING_AFTER_MS = 3_500;
 export const NAVER_BLOG_MESSAGE_TYPE = "todays-math:naver-blog-paste";
 export const NAVER_BLOG_ACK_TYPE = "todays-math:naver-blog-ack";
 /** 화면이 «확장 있나»를 묻는 것 · 확장이 붙자마자 알리는 것(1.0.2 부터) */
@@ -89,13 +96,44 @@ export function sendToNaverBlog(
   });
 }
 
+/** «1.0.2» 꼴 판 번호를 견준다 — a 가 b 보다 낮으면 음수 */
+export function compareExtensionVersion(a: string, b: string): number {
+  const pa = a.split(".").map((n) => Number.parseInt(n, 10) || 0);
+  const pb = b.split(".").map((n) => Number.parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d !== 0) return d;
+  }
+  return 0;
+}
+
+/** 확장의 상태 — 확인 중 · 없음(옛 1.0.1 이하 · 시크릿 창 포함) · 옛 판 · 맞는 판 */
+export type NaverBlogExtensionStatus =
+  | { kind: "checking" }
+  | { kind: "missing" }
+  | { kind: "outdated"; version: string | null }
+  | { kind: "ok"; version: string };
+
+/** 답에 실린 판 번호로 상태를 정한다 — 판 번호가 없으면(1.0.2) 옛 판 */
+export function naverBlogExtensionStatusOf(
+  version: string | null,
+  required = NAVER_BLOG_EXTENSION_VERSION,
+): NaverBlogExtensionStatus {
+  if (version && compareExtensionVersion(version, required) >= 0)
+    return { kind: "ok", version };
+  return { kind: "outdated", version };
+}
+
 /**
- * 확장이 이 화면에 붙어 있는지 지켜본다 — 확장이 답하거나(PING → ACK) 붙었다고 알리면(READY) `onFound` 를 한 번 부른다.
- * 답이 없으면 아무것도 부르지 않는다(«없음»은 부르는 쪽이 기다림이 끝난 뒤 정한다). 돌려준 함수로 그만 듣는다.
+ * 확장이 이 화면에 붙어 있는지 지켜본다 — 확장이 답하거나(PING → ACK) 붙었다고 알리면(READY) `onFound` 를
+ * 그 답에 실린 판 번호(1.0.2 는 null)와 함께 한 번 부른다. 마지막 물음 뒤 `missingAfterMs` 동안 답이 없으면
+ * `onMissing` 을 부른다. 돌려준 함수로 그만 듣는다.
  */
 export function watchNaverBlogExtension(
   win: Window,
-  onFound: () => void,
+  onFound: (version: string | null) => void,
+  onMissing?: () => void,
+  missingAfterMs = NAVER_BLOG_MISSING_AFTER_MS,
 ): () => void {
   const id = `ping-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
   let done = false;
@@ -107,13 +145,17 @@ export function watchNaverBlogExtension(
   };
   function onMessage(event: MessageEvent) {
     if (event.source !== win || event.origin !== win.location.origin) return;
-    const data = event.data as { type?: unknown; id?: unknown } | null;
+    const data = event.data as {
+      type?: unknown;
+      id?: unknown;
+      extVersion?: unknown;
+    } | null;
     const found =
       data?.type === NAVER_BLOG_READY_TYPE ||
       (data?.type === NAVER_BLOG_ACK_TYPE && data.id === id);
     if (!found || done) return;
     stop();
-    onFound();
+    onFound(typeof data?.extVersion === "string" ? data.extVersion : null);
   }
   win.addEventListener("message", onMessage);
   for (const at of NAVER_BLOG_PING_AT_MS)
@@ -125,6 +167,17 @@ export function watchNaverBlogExtension(
             win.location.origin,
           );
       }, at),
+    );
+  if (onMissing)
+    timers.push(
+      win.setTimeout(
+        () => {
+          if (done) return;
+          stop();
+          onMissing();
+        },
+        Math.max(...NAVER_BLOG_PING_AT_MS) + missingAfterMs,
+      ),
     );
   return stop;
 }

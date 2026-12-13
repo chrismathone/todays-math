@@ -8,7 +8,10 @@ import { join } from "node:path";
 import { unzipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 
-import { NAVER_BLOG_EXTENSION_ZIP_URL } from "@/lib/exam-analysis/naverBlogBridge";
+import {
+  NAVER_BLOG_EXTENSION_VERSION,
+  NAVER_BLOG_EXTENSION_ZIP_URL,
+} from "@/lib/exam-analysis/naverBlogBridge";
 
 const root = process.cwd();
 const dir = join(root, "extensions/naver-blog");
@@ -36,6 +39,8 @@ describe("네이버 블로그 확장 zip", () => {
       readFileSync(join(dir, "manifest.json"), "utf8"),
     );
     expect(manifest.manifest_version).toBe(3);
+    // 화면이 바라는 판과 같아야 한다 — 다르면 새로 받은 확장도 «옛 판»으로 알린다
+    expect(manifest.version).toBe(NAVER_BLOG_EXTENSION_VERSION);
     expect(manifest.host_permissions).toEqual(["https://blog.naver.com/*"]);
     expect(manifest.content_scripts[0].matches).toEqual([
       "https://today.aywa.co.kr/*",

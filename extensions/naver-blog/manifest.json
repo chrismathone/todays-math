@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "오늘 수학 블로그 붙여넣기",
   "description": "오늘 수학 시험 총평을 복사하면 네이버 블로그 글쓰기 창을 열어 제목과 본문을 붙여넣습니다. 발행은 하지 않습니다.",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "minimum_chrome_version": "116",
   "permissions": [
     "scripting",

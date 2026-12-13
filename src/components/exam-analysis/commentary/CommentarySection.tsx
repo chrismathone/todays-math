@@ -24,7 +24,10 @@ import {
   NAVER_CAPTURE_VERSION,
 } from "@/lib/exam-analysis/naver-capture-sig";
 import {
+  NAVER_BLOG_EXTENSION_VERSION,
   NAVER_BLOG_EXTENSION_ZIP_URL,
+  type NaverBlogExtensionStatus,
+  naverBlogExtensionStatusOf,
   naverBlogTitle,
   sendToNaverBlog,
   watchNaverBlogExtension,
@@ -820,27 +823,72 @@ export function CommentarySection({
  */
 function BlogExtensionInstall() {
   const ref = useRef<HTMLDialogElement>(null);
-  // 확장이 이 화면에 붙어 있으면 «확장 설치됨»(흐리게), 아니면 «확장 설치»를 강조한다(원장님 2026-12-14 «설치여부를 체크해서 강조»).
-  // 시크릿 창 · 옛 판(1.0.1 이하)도 «없음»으로 보여 설치 · 갱신을 권한다.
-  const [installed, setInstalled] = useState(false);
+  // 확장이 붙어 있고 판이 맞으면 «확장 설치됨»(흐리게). 없거나(옛 1.0.1 이하 · 시크릿 창 포함) 옛 판이면
+  // 단추가 깜빡이고 화면 아래에 알림이 뜬다(원장님 2026-12-14 «설치 안되어있거나 버전이 낮으면 알림이 떠야지»).
+  const [status, setStatus] = useState<NaverBlogExtensionStatus>({
+    kind: "checking",
+  });
+  const [noticeClosed, setNoticeClosed] = useState(false);
   useEffect(
-    () => watchNaverBlogExtension(window, () => setInstalled(true)),
+    () =>
+      watchNaverBlogExtension(
+        window,
+        (version) => setStatus(naverBlogExtensionStatusOf(version)),
+        () => setStatus({ kind: "missing" }),
+      ),
     [],
   );
+  const needed = status.kind === "missing" || status.kind === "outdated";
+  const open = () => ref.current?.showModal();
   return (
     <>
       <button
         type="button"
-        className={`${b.mini} ${b.ghostBtn} ${installed ? "" : c.extNeeded}`}
-        onClick={() => ref.current?.showModal()}
+        className={`${b.mini} ${b.ghostBtn} ${status.kind === "ok" ? "" : c.extNeeded}`}
+        onClick={open}
         title={
-          installed
-            ? "네이버 블로그 붙여넣기 확장이 연결되어 있습니다 — 설치 안내 보기"
+          status.kind === "ok"
+            ? `네이버 블로그 붙여넣기 확장 ${status.version} 이 연결되어 있습니다 — 설치 안내 보기`
             : "복사 뒤 네이버 블로그 글쓰기 창에 붙여넣는 크롬 확장 설치 안내"
         }
       >
-        {installed ? "확장 설치됨" : "확장 설치"}
+        {status.kind === "ok"
+          ? "확장 설치됨"
+          : status.kind === "outdated"
+            ? "확장 업데이트"
+            : "확장 설치"}
       </button>
+      {needed && !noticeClosed ? (
+        <div className={c.extNotice} role="alert">
+          <div className={c.extNoticeText}>
+            <b>
+              {status.kind === "outdated"
+                ? `블로그 붙여넣기 확장이 옛 판${status.version ? `(${status.version})` : ""}입니다`
+                : "블로그 붙여넣기 확장이 없습니다"}
+            </b>
+            <span>
+              {status.kind === "outdated"
+                ? `새 판(${NAVER_BLOG_EXTENSION_VERSION})으로 바꿔야 붙여넣기가 됩니다.`
+                : "이미 설치했다면 옛 판이거나 시크릿 창입니다. 새 판을 받아 설치해 주세요."}
+            </span>
+          </div>
+          <button
+            type="button"
+            className={`${b.mini} ${b.blogBtn}`}
+            onClick={open}
+          >
+            {status.kind === "outdated" ? "바꾸는 법" : "설치 안내"}
+          </button>
+          <button
+            type="button"
+            className={`${b.mini} ${b.iconBtn}`}
+            aria-label="알림 닫기"
+            onClick={() => setNoticeClosed(true)}
+          >
+            <Icon name="close" size={16} />
+          </button>
+        </div>
+      ) : null}
       <dialog ref={ref} className={b.dialog} aria-labelledby="blog-ext-h">
         <div className={b.dialogHead}>
           <h3 id="blog-ext-h" className={b.dialogTitle}>
@@ -884,6 +932,11 @@ function BlogExtensionInstall() {
             </li>
             <li>이 화면을 새로고침한 뒤 [블로그용 총평지]를 누릅니다.</li>
           </ol>
+          <p>
+            옛 판을 바꿀 때는 새로 받은 <b>naver-blog</b> 폴더로 옛 폴더를
+            덮어쓰고, 확장 관리 화면에서 이 확장의 새로고침(↻)을 누른 뒤 이
+            화면을 새로고침합니다.
+          </p>
           <p className={b.dialogFoot}>
             시크릿 창에서는 동작하지 않습니다. 같은 브라우저에서 네이버에
             로그인되어 있어야 합니다.

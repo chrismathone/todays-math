@@ -8,8 +8,13 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  NAVER_BLOG_ACK_TYPE,
+  NAVER_BLOG_EXTENSION_VERSION,
   NAVER_BLOG_MAX_HTML_CHARS,
   NAVER_BLOG_MESSAGE_TYPE,
+  NAVER_BLOG_PING_TYPE,
+  compareExtensionVersion,
+  naverBlogExtensionStatusOf,
   naverBlogTitle,
   sendToNaverBlog,
   watchNaverBlogExtension,
@@ -37,9 +42,14 @@ function realisticPostMessage() {
 }
 
 const listeners: Array<(e: MessageEvent) => void> = [];
-function installBridge(sendMessage: (m: unknown) => void) {
+function installBridge(
+  sendMessage: (m: unknown) => void,
+  version = NAVER_BLOG_EXTENSION_VERSION,
+) {
   const add = vi.spyOn(window, "addEventListener");
-  new Function("chrome", bridgeSource)({ runtime: { sendMessage } });
+  new Function("chrome", bridgeSource)({
+    runtime: { sendMessage, getManifest: () => ({ version }) },
+  });
   for (const call of add.mock.calls)
     if (call[0] === "message")
       listeners.push(call[1] as (e: MessageEvent) => void);
@@ -124,12 +134,13 @@ describe("naverBlogBridge", () => {
 });
 
 describe("확장 있나 지켜보기(watchNaverBlogExtension)", () => {
-  it("확장이 묻는 말에 답하면 한 번 알린다", async () => {
+  it("확장이 묻는 말에 판 번호를 실어 답하면 한 번 알린다", async () => {
     realisticPostMessage();
     installBridge(vi.fn());
     const found = vi.fn();
     const stop = watchNaverBlogExtension(window, found);
     await vi.waitFor(() => expect(found).toHaveBeenCalledTimes(1));
+    expect(found).toHaveBeenCalledWith(NAVER_BLOG_EXTENSION_VERSION);
     await new Promise((r) => setTimeout(r, 50));
     expect(found).toHaveBeenCalledTimes(1);
     stop();
@@ -142,6 +153,52 @@ describe("확장 있나 지켜보기(watchNaverBlogExtension)", () => {
     await new Promise((r) => setTimeout(r, 50));
     expect(found).not.toHaveBeenCalled();
     stop();
+  });
+
+  it("답이 끝내 없으면 «없음»을 알린다(1.0.1 이하 · 시크릿 창)", async () => {
+    realisticPostMessage();
+    const found = vi.fn();
+    const missing = vi.fn();
+    const stop = watchNaverBlogExtension(window, found, missing, 10);
+    await vi.waitFor(() => expect(missing).toHaveBeenCalledTimes(1), {
+      timeout: 4000,
+    });
+    expect(found).not.toHaveBeenCalled();
+    stop();
+  });
+
+  it("판 번호 없이 답하는 1.0.2 는 null 로 알린다 — 옛 판", async () => {
+    realisticPostMessage();
+    // 1.0.2 의 답: 판 번호가 없다
+    const old = (e: MessageEvent) => {
+      const m = e.data as { type?: string; id?: string };
+      if (m?.type === NAVER_BLOG_PING_TYPE)
+        window.postMessage({ type: NAVER_BLOG_ACK_TYPE, id: m.id }, "*");
+    };
+    window.addEventListener("message", old);
+    listeners.push(old);
+    const found = vi.fn();
+    const stop = watchNaverBlogExtension(window, found);
+    await vi.waitFor(() => expect(found).toHaveBeenCalledWith(null));
+    stop();
+  });
+
+  it("판 견주기 · 상태 정하기", () => {
+    expect(compareExtensionVersion("1.0.2", "1.0.3")).toBeLessThan(0);
+    expect(compareExtensionVersion("1.0.10", "1.0.3")).toBeGreaterThan(0);
+    expect(compareExtensionVersion("1.0.3", "1.0.3")).toBe(0);
+    expect(naverBlogExtensionStatusOf(null, "1.0.3")).toEqual({
+      kind: "outdated",
+      version: null,
+    });
+    expect(naverBlogExtensionStatusOf("1.0.2", "1.0.3")).toEqual({
+      kind: "outdated",
+      version: "1.0.2",
+    });
+    expect(naverBlogExtensionStatusOf("1.0.3", "1.0.3")).toEqual({
+      kind: "ok",
+      version: "1.0.3",
+    });
   });
 
   it("확장이 나중에 붙어도 «붙었다» 알림으로 안다", async () => {

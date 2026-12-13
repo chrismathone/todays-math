@@ -1148,7 +1148,24 @@ describe("AI 시험 총평(ea-commentary)", () => {
       within(dialog).getAllByRole("listitem", { hidden: true }),
     ).toHaveLength(4);
     expect(dialog).toHaveTextContent("시크릿 창에서는 동작하지 않습니다");
+    expect(dialog).toHaveTextContent("옛 폴더를 덮어쓰고");
   });
+
+  it("[확장 설치] — 확장이 끝내 답하지 않으면 화면 아래에 알림이 뜨고, 알림에서 설치 안내를 연다", async () => {
+    await openPaper(detail(), templateRoute);
+    const bar = screen.getByRole("region", { name: "AI 시험 총평" });
+    const alert = await within(bar).findByRole("alert", {}, { timeout: 8000 });
+    expect(alert).toHaveTextContent("블로그 붙여넣기 확장이 없습니다");
+    fireEvent.click(within(alert).getByRole("button", { name: "설치 안내" }));
+    expect(
+      within(bar).getByRole("dialog", {
+        name: "네이버 블로그 붙여넣기 확장",
+        hidden: true,
+      }),
+    ).toHaveAttribute("open");
+    fireEvent.click(within(alert).getByRole("button", { name: "알림 닫기" }));
+    expect(within(bar).queryByRole("alert")).toBeNull();
+  }, 12_000);
 
   it("[블로그용 총평지] — 접혀 있으면 펼쳐 블록마다 찍어 올리고, 클립보드에 쓰고, 복사를 한 번 센다", async () => {
     const heights = Object.getOwnPropertyDescriptor(
