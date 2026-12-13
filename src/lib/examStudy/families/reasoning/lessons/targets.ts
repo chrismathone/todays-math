@@ -3215,6 +3215,96 @@ export const lessonTargets = {
     section: "상대도수",
     concepts: ["m1-08-06-c6", "m1-08-06-c8"],
   },
+  "m2-lesson-salt-test": {
+    grade: "중2",
+    section: "일차부등식의 활용(농도)",
+    concepts: ["m2-02-07-c2", "m2-02-07-c3"],
+  },
+  "m2-lesson-forbidden-quadrant": {
+    grade: "중2",
+    section: "일차함수의 그래프의 성질",
+    concepts: ["m2-04-04-c7", "m2-04-04-c8"],
+  },
+  "m2-lesson-radius-height": {
+    grade: "중2",
+    section: "삼각형의 내심",
+    concepts: ["m2-05-04-c11"],
+  },
+  "m2-lesson-incircle-order": {
+    grade: "중2",
+    section: "삼각형의 내심",
+    concepts: ["m2-05-04-c13"],
+  },
+  "m2-lesson-cross-brace": {
+    grade: "중2",
+    section: "등변사다리꼴, 여러 가지 사각형",
+    concepts: ["m2-05-08-c5", "m2-05-08-c6", "m2-05-08-c8"],
+  },
+  "m2-lesson-side-exchange": {
+    grade: "중2",
+    section: "평행선과 삼각형의 넓이",
+    concepts: ["m2-05-09-c5"],
+  },
+  "m2-lesson-projection-partner": {
+    grade: "중2",
+    section: "삼각형의 닮음 조건",
+    concepts: ["m2-06-02-c7", "m2-06-02-c8"],
+  },
+  "m2-lesson-frame-base": {
+    grade: "중2",
+    section: "삼각형에서 평행선 사이의 선분의 길이의 비",
+    concepts: ["m2-07-01-c2", "m2-07-01-c3", "m2-07-01-c5"],
+  },
+  "m2-lesson-extension-equal": {
+    grade: "중2",
+    section: "삼각형의 각의 이등분선",
+    concepts: ["m2-07-02-c5"],
+  },
+  "m2-lesson-fixed-width": {
+    grade: "중2",
+    section: "평행선 사이의 선분의 길이의 비",
+    concepts: ["m2-07-03-c4"],
+  },
+  "m2-lesson-six-wedges": {
+    grade: "중2",
+    section: "삼각형의 무게중심",
+    concepts: ["m2-07-05-c1", "m2-07-05-c6"],
+  },
+  "m2-lesson-diagonal-center": {
+    grade: "중2",
+    section: "삼각형의 무게중심",
+    concepts: ["m2-07-05-c5", "m2-07-05-c7"],
+  },
+  "m2-lesson-center-gap": {
+    grade: "중2",
+    section: "피타고라스 정리",
+    concepts: ["m2-08-01-c8"],
+  },
+  "m2-lesson-cross-pairs": {
+    grade: "중2",
+    section: "피타고라스 정리의 활용",
+    concepts: ["m2-08-02-c4"],
+  },
+  "m2-lesson-slide-corner": {
+    grade: "중2",
+    section: "피타고라스 정리의 활용",
+    concepts: ["m2-08-02-c6"],
+  },
+  "m2-lesson-semicircle-stock": {
+    grade: "중2",
+    section: "피타고라스 정리의 활용",
+    concepts: ["m2-08-02-c5"],
+  },
+  "m2-lesson-moon-symmetry": {
+    grade: "중2",
+    section: "피타고라스 정리의 활용",
+    concepts: ["m2-08-02-c8"],
+  },
+  "m2-lesson-winner-grid": {
+    grade: "중2",
+    section: "확률의 계산",
+    concepts: ["m2-09-04-c7"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
