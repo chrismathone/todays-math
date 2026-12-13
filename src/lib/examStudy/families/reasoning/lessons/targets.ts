@@ -6373,6 +6373,96 @@ export const lessonTargets = {
     section: "2-6-4 모양 만들기와 채우기",
     concepts: ["e4-2-6-4-c1", "e4-2-6-4-c2"],
   },
+  "g5-lesson-lower-lost-bracket": {
+    grade: "초5",
+    section: "1-1-1 덧셈과 뺄셈 / 곱셈과 나눗셈이 섞여 있는 식",
+    concepts: ["e5-1-1-1-c1", "e5-1-1-1-c2", "e5-1-1-1-c5"],
+  },
+  "g5-lesson-lower-tickets-exchange": {
+    grade: "초5",
+    section: "1-1-2 덧셈, 뺄셈, 곱셈(나눗셈)이 섞여 있는 식",
+    concepts: ["e5-1-1-2-c1", "e5-1-1-2-c2", "e5-1-1-2-c3"],
+  },
+  "g5-lesson-lower-row-sizes": {
+    grade: "초5",
+    section: "1-2-1 약수와 배수",
+    concepts: ["e5-1-2-1-c1", "e5-1-2-1-c2"],
+  },
+  "g5-lesson-lower-square-partner": {
+    grade: "초5",
+    section: "1-2-2 약수와 배수의 관계",
+    concepts: ["e5-1-2-2-c1", "e5-1-2-2-c2", "e5-1-2-2-c3"],
+  },
+  "g5-lesson-lower-separate-end": {
+    grade: "초5",
+    section: "1-2-4 최대공약수 구하는 방법",
+    concepts: ["e5-1-2-4-c1", "e5-1-2-4-c3"],
+  },
+  "g5-lesson-lower-spare-badges": {
+    grade: "초5",
+    section: "1-2-5 공배수와 최소공배수",
+    concepts: ["e5-1-2-5-c1", "e5-1-2-5-c2", "e5-1-2-5-c3"],
+  },
+  "g5-lesson-lower-extra-machine": {
+    grade: "초5",
+    section: "1-2-6 최소공배수 구하는 방법",
+    concepts: ["e5-1-2-6-c1", "e5-1-2-6-c2", "e5-1-2-6-c3"],
+  },
+  "g5-lesson-lower-frame-edges": {
+    grade: "초5",
+    section: "1-3-2 대응 관계를 식으로 나타내기",
+    concepts: ["e5-1-3-2-c1", "e5-1-3-2-c2", "e5-1-3-2-c3"],
+  },
+  "g5-lesson-lower-same-total": {
+    grade: "초5",
+    section: "1-3-3 생활 속에서 대응 관계를 찾아 식으로 나타내기",
+    concepts: ["e5-1-3-3-c1", "e5-1-3-3-c2"],
+  },
+  "g5-lesson-lower-repartition": {
+    grade: "초5",
+    section: "1-4-1 크기가 같은 분수 알아보기",
+    concepts: ["e5-1-4-1-c1", "e5-1-4-1-c2", "e5-1-4-1-c3"],
+  },
+  "g5-lesson-lower-reduce-stop": {
+    grade: "초5",
+    section: "1-4-2 분수를 간단하게 나타내기",
+    concepts: ["e5-1-4-2-c1", "e5-1-4-2-c2", "e5-1-4-2-c3"],
+  },
+  "g5-lesson-lower-common-ruler": {
+    grade: "초5",
+    section: "1-4-3 통분",
+    concepts: ["e5-1-4-3-c1", "e5-1-4-3-c2", "e5-1-4-3-c3"],
+  },
+  "g5-lesson-lower-bridge-fraction": {
+    grade: "초5",
+    section: "1-4-4 분수의 크기 비교",
+    concepts: ["e5-1-4-4-c1", "e5-1-4-4-c2", "e5-1-4-4-c3"],
+  },
+  "g5-lesson-lower-decimal-between": {
+    grade: "초5",
+    section: "1-4-5 분수와 소수의 크기 비교",
+    concepts: ["e5-1-4-5-c1", "e5-1-4-5-c2", "e5-1-4-5-c3"],
+  },
+  "g5-lesson-lower-two-recipes": {
+    grade: "초5",
+    section: "1-5-1 진분수의 덧셈",
+    concepts: ["e5-1-5-1-c1", "e5-1-5-1-c2"],
+  },
+  "g5-lesson-lower-two-stages": {
+    grade: "초5",
+    section: "1-5-2 대분수의 덧셈",
+    concepts: ["e5-1-5-2-c1", "e5-1-5-2-c2"],
+  },
+  "g5-lesson-lower-erased-measure": {
+    grade: "초5",
+    section: "1-5-3 진분수의 뺄셈",
+    concepts: ["e5-1-5-3-c1", "e5-1-5-3-c2"],
+  },
+  "g5-lesson-lower-land-register": {
+    grade: "초5",
+    section: "1-6-3 1cm²보다 더 큰 넓이의 단위",
+    concepts: ["e5-1-6-3-c1", "e5-1-6-3-c2", "e5-1-6-3-c3", "e5-1-6-3-c4"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
