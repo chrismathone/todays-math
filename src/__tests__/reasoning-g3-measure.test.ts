@@ -1029,16 +1029,48 @@ it.each(orders.cases)(
 );
 
 const bags = author("bags");
+function readBagEvidence(content: string) {
+  const fields = spans(content);
+  if (fields.length !== 7)
+    throw Error("구슬 수 세 가지와 두 번의 양팔저울 기록이 필요합니다.");
+  const [usual, more, less] = fields.slice(0, 3).map((field, i) => {
+    const count = field.match(/^\$([1-9]\d?)\$$/)?.[1];
+    if (!count || (i > 0 && count.length !== 1))
+      throw Error("구슬 수가 올바르지 않습니다.");
+    return Number(count);
+  });
+  const pans = fields.slice(3).map(digits);
+  const outcome = content.match(
+    /일 때 (수평|왼쪽|오른쪽)이 (되었습니다|내려갔습니다)\./,
+  );
+  const result = outcome?.[1];
+  if (
+    !result ||
+    outcome?.[2] !== (result === "수평" ? "되었습니다" : "내려갔습니다")
+  )
+    throw Error("두 번째 저울 결과가 올바르지 않습니다.");
+  return { usual, more, less, pans, result };
+}
+
+it("rejects missing counts and malformed balance outcomes before replaying bag evidence", () => {
+  const text = bags.cases[0].content;
+  expect(() => readBagEvidence(swap(text, 0, ""))).toThrow(/구슬 수/);
+  expect(() => readBagEvidence(swap(text, 1, "$0$"))).toThrow(/구슬 수/);
+  expect(() => readBagEvidence(swap(text, 2, "$10$"))).toThrow(/구슬 수/);
+  for (const invalid of ["", "수평이 내려갔습니다.", "왼쪽이 되었습니다."]) {
+    const broken = text.replace(
+      /(?:수평이 되었습니다|(?:왼쪽|오른쪽)이 내려갔습니다)\./,
+      invalid,
+    );
+    expect(() => readBagEvidence(broken)).toThrow(/저울 결과/);
+  }
+});
+
 it.each(bags.cases)(
   "checks every bag, loading change and outcome independently %#",
   (q) => {
-    const [a, b, c, ...data] = spans(q.content);
-    const [usual, more, less] = [a, b, c].map((x) => digits(x)[0]);
-    const pans = data.map(digits);
+    const { usual, more, less, pans, result } = readBagEvidence(q.content);
     const [firstLeft, firstRight, nextLeft, nextRight] = pans;
-    const result = q.content.match(
-      /일 때 (수평|왼쪽|오른쪽)이 (?:되었습니다|내려갔습니다)/,
-    )![1];
     expect(q.parameters).toEqual({
       usual,
       more,
