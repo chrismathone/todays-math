@@ -1,0 +1,180 @@
+/* global chrome */
+/**
+ * 네이버 블로그 글쓰기 창(스마트에디터 ONE) 안에서 제목 · 본문을 붙여넣는다. 🔴 발행은 누르지 않는다.
+ *
+ * 글쓰기 창은 틀(주소창의 페이지) 안에 편집기 프레임(mainFrame)을 품기도, 바로 편집기이기도 하다 —
+ * 모든 프레임에 들어가 편집기가 있는 곳에서만 일한다.
+ * 붙여넣기는 차례로 해 보고, 붙었는지 편집기 내용으로 확인한다:
+ *   ① 붙여넣기 이벤트에 글을 실어 보낸다 → ② 브라우저의 실제 붙여넣기(클립보드 — 오늘의수학이 이미 넣어 두었다)
+ *   → ③ 안 되면 «본문 자리를 누르고 붙여넣으세요» 안내만 띄운다(복사는 되어 있다).
+ * 작성 중이던 글 알림 같은 창이 떠 있으면 원장님이 답할 때까지 기다린다(대신 누르지 않는다).
+ */
+(async () => {
+  if (window.__todaysMathNaverPaste) return;
+  window.__todaysMathNaverPaste = true;
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+  const visible = (el) => {
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    const s = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none";
+  };
+
+  // ── 편집기가 이 프레임에 있는가(최대 60초) ──
+  const TITLE_SEL = ".se-documentTitle .se-text-paragraph, .se-documentTitle .se-title-text";
+  const BODY_SEL = ".se-component.se-text:not(.se-documentTitle) .se-text-paragraph";
+  let found = false;
+  for (let i = 0; i < 120; i++) {
+    if ($(".se-documentTitle") && $(".se-component.se-text:not(.se-documentTitle)")) {
+      found = true;
+      break;
+    }
+    await sleep(500);
+  }
+  if (!found) return;
+
+  const payload = await chrome.runtime.sendMessage({ kind: "naver-blog-payload" });
+  if (!payload || !payload.html) return;
+
+  // ── 안내 띠 ──
+  let banner = null;
+  const say = (text, tone = "info", hideAfterMs = 0) => {
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.setAttribute("role", "status");
+      banner.style.cssText =
+        "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483647;" +
+        "padding:10px 16px;border-radius:8px;font:14px/1.5 sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.18);" +
+        "max-width:560px;";
+      document.body.appendChild(banner);
+    }
+    banner.textContent = `오늘의수학 · ${text}`;
+    banner.style.background = tone === "warn" ? "#fff4e5" : "#eef6ff";
+    banner.style.color = tone === "warn" ? "#8a4b00" : "#123a66";
+    banner.style.border = `1px solid ${tone === "warn" ? "#f3c27a" : "#b5d3f5"}`;
+    if (hideAfterMs) {
+      const mine = banner;
+      setTimeout(() => {
+        mine.remove();
+        if (banner === mine) banner = null;
+      }, hideAfterMs);
+    }
+  };
+
+  // ── 떠 있는 알림 창(작성 중이던 글 등)은 원장님이 답할 때까지 기다린다(최대 5분) ──
+  const blocking = () => $$(".se-popup-dim, .se-popup").some(visible);
+  if (blocking()) {
+    say("열려 있는 알림 창에 답하시면 제목과 본문을 붙여넣습니다.");
+    for (let i = 0; i < 600 && blocking(); i++) await sleep(500);
+    if (blocking()) {
+      say("알림 창이 닫히지 않아 붙여넣지 않았습니다. 복사는 되어 있으니 본문을 누르고 붙여넣으세요.", "warn");
+      return;
+    }
+  }
+  // 도움말 판은 닫아도 잃는 것이 없다
+  const help = $(".se-help-panel-close-button");
+  if (visible(help)) help.click();
+
+  // ── 자리 잡기 · 붙여넣기 ──
+  const focusAt = (el) => {
+    el.scrollIntoView({ block: "center" });
+    const r = el.getBoundingClientRect();
+    const at = {
+      bubbles: true,
+      cancelable: true,
+      view: window,
+      clientX: r.left + Math.min(r.width - 2, 8),
+      clientY: r.top + r.height / 2,
+      button: 0,
+    };
+    for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup", "click"]) {
+      const E = type.startsWith("pointer") ? PointerEvent : MouseEvent;
+      el.dispatchEvent(new E(type, at));
+    }
+    const editable = el.closest("[contenteditable='true']");
+    if (editable && document.activeElement !== editable) editable.focus();
+    const sel = window.getSelection();
+    if (sel) {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      range.collapse(false);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+  };
+
+  const syntheticPaste = (data) => {
+    const dt = new DataTransfer();
+    for (const [type, value] of Object.entries(data)) if (value) dt.setData(type, value);
+    const target = document.activeElement || document.body;
+    target.dispatchEvent(
+      new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }),
+    );
+  };
+
+  /** 붙였는지는 편집기가 바뀌었는가로 본다 — 편집기가 처리할 틈을 준다 */
+  const waitChange = async (read, before, ms = 3000) => {
+    for (let t = 0; t < ms; t += 250) {
+      await sleep(250);
+      if (read() !== before) return true;
+    }
+    return false;
+  };
+
+  const titleText = () => ($(TITLE_SEL)?.textContent || "").trim();
+  const bodyState = () => {
+    const comps = $$(".se-component:not(.se-documentTitle)");
+    const imgs = $$(".se-component.se-image, .se-component:not(.se-documentTitle) img").length;
+    const text = comps.map((c) => c.textContent || "").join("").length;
+    return `${comps.length}|${imgs}|${text}`;
+  };
+
+  // 제목 — 비어 있을 때만
+  let titleOk = !payload.title || titleText().length > 0;
+  if (!titleOk) {
+    const el = $(TITLE_SEL);
+    if (el) {
+      focusAt(el);
+      const before = titleText();
+      syntheticPaste({ "text/plain": payload.title });
+      titleOk = await waitChange(titleText, before, 1500);
+      if (!titleOk) {
+        document.execCommand("insertText", false, payload.title);
+        titleOk = await waitChange(titleText, before, 1500);
+      }
+    }
+  }
+
+  // 본문 — 마지막 글 칸 끝에
+  const bodyEls = $$(BODY_SEL);
+  const bodyEl = bodyEls[bodyEls.length - 1];
+  let bodyOk = false;
+  if (bodyEl) {
+    focusAt(bodyEl);
+    const before = bodyState();
+    syntheticPaste({ "text/html": payload.html, "text/plain": payload.plain || "" });
+    bodyOk = await waitChange(bodyState, before);
+    if (!bodyOk) {
+      focusAt(bodyEl);
+      try {
+        document.execCommand("paste");
+      } catch {
+        /* 권한 없음 */
+      }
+      bodyOk = await waitChange(bodyState, before);
+    }
+  }
+
+  chrome.runtime.sendMessage({ kind: "naver-blog-done" });
+  if (bodyOk && titleOk)
+    say("제목과 본문을 붙여넣었습니다. 내용을 확인한 뒤 발행하세요.", "info", 10000);
+  else if (bodyOk)
+    say("본문을 붙여넣었습니다. 제목을 적고 확인한 뒤 발행하세요.", "info", 10000);
+  else {
+    if (bodyEl) focusAt(bodyEl);
+    say("본문을 자동으로 붙이지 못했습니다. 복사는 되어 있으니 본문을 누르고 ⌘V(Ctrl+V)로 붙여넣으세요.", "warn");
+  }
+})();
