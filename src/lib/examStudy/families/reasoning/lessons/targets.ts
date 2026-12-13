@@ -6113,6 +6113,101 @@ export const lessonTargets = {
     section: "1-6-4 규칙적인 계산식 찾기",
     concepts: ["e4-1-6-4-c1", "e4-1-6-4-c2"],
   },
+  "g4-lesson-middle-stripe-pairs": {
+    grade: "초4",
+    section: "2-1-1 진분수의 덧셈",
+    concepts: ["e4-2-1-1-c1", "e4-2-1-1-c2"],
+  },
+  "g4-lesson-middle-subtract-cards": {
+    grade: "초4",
+    section: "2-1-2 진분수의 뺄셈",
+    concepts: ["e4-2-1-2-c1", "e4-2-1-2-c2"],
+  },
+  "g4-lesson-middle-triangle-files": {
+    grade: "초4",
+    section: "2-2-1 삼각형을 변의 길이에 따라 분류하기",
+    concepts: ["e4-2-2-1-c1", "e4-2-2-1-c2", "e4-2-2-1-c3"],
+  },
+  "g4-lesson-middle-equilateral-ray": {
+    grade: "초4",
+    section: "2-2-3 정삼각형의 성질",
+    concepts: ["e4-2-2-3-c1", "e4-2-2-3-c2", "e4-2-2-3-c3"],
+  },
+  "g4-lesson-middle-triangle-sets": {
+    grade: "초4",
+    section: "2-2-5 삼각형을 두 가지 기준으로 분류하기",
+    concepts: ["e4-2-2-5-c1", "e4-2-2-5-c2"],
+  },
+  "g4-lesson-middle-decimal-transpose": {
+    grade: "초4",
+    section: "2-3-1 소수 두 자리 수, 세 자리 수 알아보기",
+    concepts: ["e4-2-3-1-c1", "e4-2-3-1-c2", "e4-2-3-1-c3", "e4-2-3-1-c4"],
+  },
+  "g4-lesson-middle-zoom-depth": {
+    grade: "초4",
+    section: "2-3-3 소수 사이의 관계",
+    concepts: ["e4-2-3-3-c1", "e4-2-3-3-c2", "e4-2-3-3-c3"],
+  },
+  "g4-lesson-middle-carry-path": {
+    grade: "초4",
+    section: "2-3-4 소수 한 자리 수의 덧셈",
+    concepts: ["e4-2-3-4-c1", "e4-2-3-4-c2"],
+  },
+  "g4-lesson-middle-tenth-restore": {
+    grade: "초4",
+    section: "2-3-5 소수 한 자리 수의 뺄셈",
+    concepts: ["e4-2-3-5-c1", "e4-2-3-5-c2"],
+  },
+  "g4-lesson-middle-hundredth-pair": {
+    grade: "초4",
+    section: "2-3-6 소수 두 자리 수의 덧셈",
+    concepts: ["e4-2-3-6-c1", "e4-2-3-6-c2"],
+  },
+  "g4-lesson-middle-borrow-split": {
+    grade: "초4",
+    section: "2-3-7 소수 두 자리 수의 뺄셈",
+    concepts: ["e4-2-3-7-c1", "e4-2-3-7-c2"],
+  },
+  "g4-lesson-middle-parallel-crossings": {
+    grade: "초4",
+    section: "2-4-2 평행과 평행선",
+    concepts: ["e4-2-4-2-c1", "e4-2-4-2-c2", "e4-2-4-2-c3"],
+  },
+  "g4-lesson-middle-rail-gap": {
+    grade: "초4",
+    section: "2-4-3 평행선 사이의 거리",
+    concepts: ["e4-2-4-3-c1", "e4-2-4-3-c2"],
+  },
+  "g4-lesson-middle-trapezoid-audit": {
+    grade: "초4",
+    section: "2-4-4 사다리꼴",
+    concepts: ["e4-2-4-4-c1", "e4-2-4-4-c2"],
+  },
+  "g4-lesson-middle-parallelogram-angle": {
+    grade: "초4",
+    section: "2-4-5 평행사변형",
+    concepts: ["e4-2-4-5-c1", "e4-2-4-5-c2"],
+  },
+  "g4-lesson-middle-rhombus-patch": {
+    grade: "초4",
+    section: "2-4-6 마름모",
+    concepts: ["e4-2-4-6-c1", "e4-2-4-6-c2"],
+  },
+  "g4-lesson-middle-vertex-chain": {
+    grade: "초4",
+    section: "2-6-1 다각형",
+    concepts: ["e4-2-6-1-c2", "e4-2-6-1-c3", "e4-2-6-1-c4", "e4-2-6-1-c6"],
+  },
+  "g4-lesson-middle-regular-check": {
+    grade: "초4",
+    section: "2-6-2 정다각형",
+    concepts: ["e4-2-6-2-c1", "e4-2-6-2-c2"],
+  },
+  "g4-lesson-middle-tile-inventory": {
+    grade: "초4",
+    section: "2-6-4 모양 만들기와 채우기",
+    concepts: ["e4-2-6-4-c1", "e4-2-6-4-c2"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
