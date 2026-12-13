@@ -405,7 +405,7 @@ export default function ConceptView({
             ? catalogDescription(
                 units?.status === "ready" ? units.data.units : [],
               )
-            : `${formatDayWithWeekday(data.today)} · 진도 기록 ${progressCount}개 반 · 기록 없음 ${data.rows.length - progressCount}개 반 · 최근 진도와 다음 차시에서 겹치는 차시는 한 번만 셉니다.`
+            : `${formatDayWithWeekday(data.today)} · 공통 진도 있음 ${progressCount}개 반 · 없음 ${data.rows.length - progressCount}개 반 · 최근 진도와 다음 차시에서 겹치는 차시는 한 번만 셉니다.`
         }
       >
         {data.canEdit && (

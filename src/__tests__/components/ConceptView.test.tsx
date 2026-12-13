@@ -140,7 +140,7 @@ describe("첫 화면 — H3 교재 머리띠", () => {
     expect(
       screen.getByRole("tablist", { name: "오늘 개념 보기" }),
     ).toBeVisible();
-    expect(screen.getByText(/9월 15일 \(화\) · 진도 기록/)).toBeVisible();
+    expect(screen.getByText(/9월 15일 \(화\) · 공통 진도 있음/)).toBeVisible();
     expect(statusTab()).toHaveAttribute("aria-selected", "false");
     expect(screen.getByRole("tab", { name: "이번 주 진도" })).toHaveAttribute(
       "aria-selected",
@@ -315,23 +315,26 @@ describe("④ 가장 긴 차시 이름 · 반 여럿", () => {
     expect(board().rows).toHaveLength(25);
   });
 
-  it("진도 없는 반은 아래에 접고 누르면 담당과 인원을 볼 수 있다", async () => {
+  it("공통 진도가 없는 반을 펼치면 에이와의 반 진도 기준과 인원을 보여 준다", async () => {
     await renderView({ stress: true });
     const empty = board().rows.filter((r) => !r.progress);
     const toggle = screen.getByRole("button", {
-      name: `진도 기록 없음 ${empty.length}개 반`,
+      name: `반 공통 진도 없음 ${empty.length}개 반`,
     });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByText("진도 없는 반")).not.toBeInTheDocument();
     fireEvent.click(toggle);
+    expect(
+      screen.getByText(/수강생 전원의 최근 차시가 같을 때만/),
+    ).toBeVisible();
     const region = within(
-      screen.getByRole("table", { name: "진도 기록이 없는 반" }),
+      screen.getByRole("table", { name: "공통 진도가 없는 반" }),
     );
     for (const row of empty)
       expect(region.getByText(row.className)).toBeVisible();
     fireEvent.click(toggle);
     expect(
-      screen.queryByRole("table", { name: "진도 기록이 없는 반" }),
+      screen.queryByRole("table", { name: "공통 진도가 없는 반" }),
     ).not.toBeInTheDocument();
   });
   it("다음 차시를 누르면 오른쪽 판이 바뀌고 최근 진도 학생 수를 섞지 않는다", async () => {
@@ -430,9 +433,34 @@ describe("오른쪽 차시 판 — 게시 조건은 관문 결과 그대로", ()
       panel().getByText("이 차시에는 등록한 강의가 없습니다."),
     ).toBeVisible();
     expect(
+      panel().getByText(/제작 목록이 없어 유튜브 업로드 여부/),
+    ).toBeVisible();
+    expect(
       panel().getByRole("button", { name: "제작 목록 보기" }),
     ).toBeVisible();
   });
+
+  it.each([
+    [false, "제작 목록에 유튜브 업로드 기록이 있습니다."],
+    [true, "유튜브에 올린 영상과 현재 제작본이 다릅니다."],
+  ] as const)(
+    "유튜브에 올린 미등록 차시는 영상 일치 여부를 구분한다 — 불일치 %s",
+    async (mismatch, message) => {
+      const body = boardBody();
+      const unit = body.data.units.find((u) => u.id === HIFI_LONGEST_UNIT.id)!;
+      unit.production = { produced: true, uploaded: true, mismatch };
+      vi.stubGlobal("fetch", async () => json(body));
+      await renderView();
+      fireEvent.click(table().getByRole("button", { name: "초3 A반" }));
+      expect(
+        panel().getByText("이 차시에는 등록한 강의가 없습니다."),
+      ).toBeVisible();
+      expect(panel().getByText(message)).toBeVisible();
+      expect(
+        panel().queryByRole("button", { name: "게시" }),
+      ).not.toBeInTheDocument();
+    },
+  );
 
   it("«AI 보충 강의» 고지는 이 화면에만 — 판 아래 한 줄", async () => {
     await renderView();
@@ -743,7 +771,7 @@ describe("전체 차시 735 — 학년 › 단원 › 차시", () => {
     expect(
       counts.getAllByRole("columnheader").map((h) => h.textContent),
     ).toEqual(["학년", "제작", "등록", "미등록", "업로드", "게시"]);
-    expect(tree.getByText(/목록 없음/)).toBeVisible();
+    expect(tree.getByText(/제작 목록을 받기 전에는/)).toBeVisible();
     fireEvent.click(tree.getByRole("tab", { name: "고등 245" }));
     expect(tree.getByRole("button", { name: /공통수학1/ })).toBeVisible();
     fireEvent.click(tree.getByRole("tab", { name: "중등 130" }));
@@ -753,6 +781,8 @@ describe("전체 차시 735 — 학년 › 단원 › 차시", () => {
     );
     fireEvent.click(chapters.getByRole("button", { name: "6. 도형의 닮음" }));
     const dialog = screen.getByRole("dialog", { name: "중2 · 6. 도형의 닮음" });
+    expect(within(dialog).getAllByText("확인 전").length).toBeGreaterThan(0);
+    expect(within(dialog).queryByText("기록 없음")).not.toBeInTheDocument();
     expect(
       within(dialog).getByRole("button", { name: "삼각형의 닮음 조건" }),
     ).toBeVisible();

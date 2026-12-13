@@ -327,10 +327,10 @@ async function regression(key, query, width, count) {
         : null,
     };
   });
-  const toggle = p.getByRole("button", { name: /진도 기록 없음 .*개 반/ });
+  const toggle = p.getByRole("button", { name: /반 공통 진도 없음 .*개 반/ });
   if (await toggle.count()) await toggle.click();
   const folded = await p
-    .getByRole("table", { name: "진도 기록이 없는 반" })
+    .getByRole("table", { name: "공통 진도가 없는 반" })
     .locator("tbody tr")
     .count();
   const valid =

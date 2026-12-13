@@ -43,6 +43,16 @@ const SYMBOL: Record<Check["kind"], string> = { ok: "✓", bad: "✗", warn: "!"
 const videoHeld = (lecture: ConceptLectureAdmin) =>
   !!(lecture.productionHeld || lecture.productionIssue);
 
+function unregisteredLectureNote(production: ConceptUnit["production"]) {
+  if (!production)
+    return "제작 목록이 없어 유튜브 업로드 여부를 확인할 수 없습니다.";
+  if (production.mismatch)
+    return "유튜브에 올린 영상과 현재 제작본이 다릅니다.";
+  if (production.uploaded) return "제작 목록에 유튜브 업로드 기록이 있습니다.";
+  if (production.produced) return "제작 목록에서 이 차시의 강의를 확인하세요.";
+  return "강의를 제작하면 목록에서 고를 수 있습니다.";
+}
+
 /** 게시 관문의 판정 → 조건 줄. ✗ · ! 의 문구는 관문의 것 그대로다 */
 export function publishChecks(lecture: ConceptLectureAdmin): Check[] {
   const blocked = new Map(
@@ -205,19 +215,13 @@ export default function ConceptUnitPanel({
         </div>
       ) : !unit ? (
         <p className={s.sideNote}>
-          고른 반의 진도 기록이 없어 차시를 표시할 수 없습니다.
+          반 공통 진도가 없어 차시를 표시할 수 없습니다.
         </p>
       ) : !selected ? (
         <>
           <div className={s.sideEmpty}>
             <b>이 차시에는 등록한 강의가 없습니다.</b>
-            <span>
-              {unit.production?.mismatch
-                ? "영상 불일치"
-                : unit.production?.produced
-                  ? "제작 목록에서 이 차시의 강의를 확인하세요."
-                  : "강의를 제작하면 목록에서 고를 수 있습니다."}
-            </span>
+            <span>{unregisteredLectureNote(unit.production)}</span>
           </div>
           {canEdit ? (
             <button
