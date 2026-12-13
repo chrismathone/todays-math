@@ -5055,6 +5055,96 @@ export const lessonTargets = {
     section: "2-6-2 그림그래프로 나타내기",
     concepts: ["e3-2-6-2-c1", "e3-2-6-2-c2", "e3-2-6-2-c3"],
   },
+  "g3-lesson-access-place-carry": {
+    grade: "초3",
+    section: "1-1-1 받아올림이 없는, 한 번 있는 (세 자리 수)+(세 자리 수)",
+    concepts: ["e3-1-1-1-c1", "e3-1-1-1-c2", "e3-1-1-1-c3"],
+  },
+  "g3-lesson-access-square-names": {
+    grade: "초3",
+    section: "1-2-5 정사각형 알아보기",
+    concepts: ["e3-1-2-5-c1", "e3-1-2-5-c2"],
+  },
+  "g3-lesson-access-millimetre-marks": {
+    grade: "초3",
+    section: "1-5-1 1cm보다 작은 단위",
+    concepts: ["e3-1-5-1-c1", "e3-1-5-1-c2"],
+  },
+  "g3-lesson-access-missing-metre": {
+    grade: "초3",
+    section: "1-5-2 1m보다 큰 단위",
+    concepts: ["e3-1-5-2-c1", "e3-1-5-2-c2", "e3-1-5-2-c3"],
+  },
+  "g3-lesson-access-stride": {
+    grade: "초3",
+    section: "1-5-3 길이와 거리를 어림하고 재어 보기",
+    concepts: ["e3-1-5-3-c1", "e3-1-5-3-c2", "e3-1-5-3-c3"],
+  },
+  "g3-lesson-access-small-ticks": {
+    grade: "초3",
+    section: "1-5-4 1분보다 작은 단위",
+    concepts: ["e3-1-5-4-c1", "e3-1-5-4-c2"],
+  },
+  "g3-lesson-access-timer-digits": {
+    grade: "초3",
+    section: "1-5-4 1분보다 작은 단위",
+    concepts: ["e3-1-5-4-c1", "e3-1-5-4-c3"],
+  },
+  "g3-lesson-access-minutes-add": {
+    grade: "초3",
+    section: "1-5-5 시간의 덧셈",
+    concepts: ["e3-1-5-5-c1", "e3-1-5-5-c2"],
+  },
+  "g3-lesson-access-borrow-minute": {
+    grade: "초3",
+    section: "1-5-6 시간의 뺄셈",
+    concepts: ["e3-1-5-6-c1", "e3-1-5-6-c2"],
+  },
+  "g3-lesson-access-elapsed-appointment": {
+    grade: "초3",
+    section: "1-5-6 시간의 뺄셈",
+    concepts: ["e3-1-5-6-c2", "e3-1-5-6-c3"],
+  },
+  "g3-lesson-access-mosaic": {
+    grade: "초3",
+    section: "1-6-1 똑같이 나누기",
+    concepts: ["e3-1-6-1-c1", "e3-1-6-1-c3"],
+  },
+  "g3-lesson-access-sticker-recount": {
+    grade: "초3",
+    section: "1-6-2 분수 알아보기(1)",
+    concepts: ["e3-1-6-2-c1", "e3-1-6-2-c2", "e3-1-6-2-c3"],
+  },
+  "g3-lesson-access-missing-unit": {
+    grade: "초3",
+    section: "1-6-3 분수 알아보기(2)",
+    concepts: ["e3-1-6-3-c1", "e3-1-6-3-c2", "e3-1-6-3-c3"],
+  },
+  "g3-lesson-access-same-share": {
+    grade: "초3",
+    section: "1-6-4 분모가 같은 분수의 크기 비교",
+    concepts: ["e3-1-6-4-c1", "e3-1-6-4-c2"],
+  },
+  "g3-lesson-access-same-bases": {
+    grade: "초3",
+    section: "1-6-4 분모가 같은 분수의 크기 비교",
+    concepts: ["e3-1-6-4-c1", "e3-1-6-4-c2", "e3-1-6-4-c3"],
+  },
+  "g3-lesson-access-unit-serving": {
+    grade: "초3",
+    section: "1-6-5 단위분수의 크기 비교",
+    concepts: ["e3-1-6-5-c1", "e3-1-6-5-c2", "e3-1-6-5-c3"],
+  },
+  "g3-lesson-access-one-more-whole": {
+    grade: "초3",
+    section: "1-6-6 소수 알아보기",
+    concepts: ["e3-1-6-6-c2", "e3-1-6-6-c3", "e3-1-6-6-c4"],
+  },
+  "g3-lesson-access-compare-points": {
+    grade: "초3",
+    section: "1-6-7 소수의 크기 비교",
+    concepts: ["e3-1-6-7-c1", "e3-1-6-7-c2"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =

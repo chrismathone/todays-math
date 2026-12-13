@@ -24,4 +24,5 @@ export { g4ContrastLessons } from "./lessons/g4Contrast";
 export { g3StandardLessons } from "./lessons/g3Standard";
 export { g3LowerLessons } from "./lessons/g3Lower";
 export { g4LowerLessons } from "./lessons/g4Lower";
+export { g3AccessLessons } from "./lessons/g3Access";
 export { g4StandardLessons } from "./lessons/g4Standard";

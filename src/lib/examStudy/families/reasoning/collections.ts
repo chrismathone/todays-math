@@ -132,6 +132,7 @@ function compile(source: Sources) {
     ...source.g4LowerLessons,
     ...source.g5LowerLessons,
     ...source.g6LowerLessons,
+    ...source.g3AccessLessons,
   ];
   return {
     reasoningAuthors,
