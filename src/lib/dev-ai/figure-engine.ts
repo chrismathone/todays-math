@@ -14,6 +14,7 @@ import {
   chartGapWarnings,
   figureReasonError,
   parseFigureSpecResult,
+  pointCountMismatch,
   withTransparentBackground,
 } from "./figure-spec";
 import {
@@ -100,6 +101,7 @@ export type FigureAttemptLog = {
     | "declined"
     | "rebutted"
     | "engine-rejected"
+    | "point-count"
     | "engine-failed"
     | "unsafe-svg"
     | "review-unreadable"
@@ -251,6 +253,15 @@ export async function redrawDevAiFigure(
       }
       // v2 흰 바탕 rect 가 편집기 1번 «사각형»이 됐다(2026-09-19) — 렌더·대조·저장 모두 투명 바탕 spec 으로.
       let spec = withTransparentBackground(generated.spec);
+      // 원장님 2026-12-13 — 본문이 «10개의 점»이라 말하는데 사양이 점을 덜 찍으면 그리기 전에 되묻는다.
+      // 마지막 시도까지 어긋나면 그린 그림을 주고 경고 한 줄로 알린다(점 수만으로 그림 전체를 버리지 않는다).
+      const pointGap = pointCountMismatch(spec, request.content ?? "");
+      if (pointGap && attempt < 2) {
+        log.engineErrors.push(pointGap.reason);
+        finish("point-count");
+        repair = { spec, error: pointGap.reason };
+        continue;
+      }
       // Pass MathJax metrics to the authoritative geometry engine, but keep its
       // text labels editable. The Studio's existing typesetter owns final glyphs.
       const render = (value: DevAiFigureSpec) =>
@@ -329,6 +340,7 @@ export async function redrawDevAiFigure(
       if (generated.note) warnings.push(generated.note);
       warnings.push(...repaired);
       warnings.push(...chartGapWarnings(spec));
+      if (pointGap) warnings.push(pointGap.warning);
       lastRender = { svg: rendered.svg, spec, warnings };
       const comparison = await buildFigureComparisonImage(
         request.imageDataUrl,
