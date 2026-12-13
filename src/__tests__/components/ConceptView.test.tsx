@@ -1,4 +1,4 @@
-/** 오늘의 개념 H3 · 실제 교육과정 전량을 사용한 화면 회귀 시험. */
+/** 오늘 개념 H3 · 실제 교육과정 전량을 사용한 화면 회귀 시험. */
 import { installDialogPolyfill } from "../helpers/textbookContentPicker";
 import {
   fireEvent,
@@ -135,7 +135,10 @@ describe("첫 화면 — H3 교재 머리띠", () => {
   it("머리 · 요약 · 반별 표 · 오른쪽 차시 판", async () => {
     await renderView();
     expect(
-      screen.getByRole("heading", { level: 1, name: "오늘의 개념" }),
+      screen.getByRole("heading", { level: 1, name: "오늘 개념" }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("tablist", { name: "오늘 개념 보기" }),
     ).toBeVisible();
     expect(screen.getByText(/9월 15일 \(화\) · 진도 기록/)).toBeVisible();
     expect(statusTab()).toHaveAttribute("aria-selected", "false");
@@ -306,6 +309,9 @@ describe("④ 가장 긴 차시 이름 · 반 여럿", () => {
     expect(table().getAllByRole("row")).toHaveLength(
       board().rows.filter((r) => r.progress).length + 1,
     );
+    const className = "공통수학1 심화 주말 특별반 (토 · 일 오전 9시)";
+    const classButton = table().getByRole("button", { name: className });
+    expect(within(classButton).getByText(className)).toBeVisible();
     expect(board().rows).toHaveLength(25);
   });
 
@@ -768,6 +774,22 @@ describe("전체 차시 735 — 학년 › 단원 › 차시", () => {
 });
 
 describe("불러오기 실패", () => {
+  it("처음 불러올 때와 서버의 오류 문구가 없을 때도 메뉴 이름을 안내한다", async () => {
+    vi.stubGlobal("fetch", async () => json({}, 503));
+    render(<ConceptView videoEmbed={false} />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "오늘 개념" }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("progressbar", {
+        name: "오늘 개념을 불러오는 중입니다…",
+      }),
+    ).toBeVisible();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "오늘 개념을 불러오지 못했습니다. 다시 시도해 주세요.",
+    );
+  });
+
   it("recovers the full unit tree from its own error panel", async () => {
     const transport = globalThis.fetch;
     let failed = false;

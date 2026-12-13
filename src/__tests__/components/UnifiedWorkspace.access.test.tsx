@@ -1033,7 +1033,7 @@ describe("per-account workspace menu access", () => {
       // 상단 줄은 걷었다(2026-10-17) — 저장 상태를 띄울 머리가 없다.
       expect(screen.queryByRole("banner")).toBeNull();
       fireEvent.change(title, { target: { value: "탭 이동 전 시험지" } });
-      fireEvent.click(nav().getByRole("button", { name: "오늘의 개념" }));
+      fireEvent.click(nav().getByRole("button", { name: "오늘 개념" }));
       await waitFor(() =>
         expect(
           cloud.transport.mock.calls.some(([, init]) => init?.method === "PUT"),
@@ -1154,7 +1154,7 @@ describe("per-account workspace menu access", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("puts «오늘의 개념» right below «수업 · 학생 관리» and mounts it only with the concept menu (D-124 ⑽)", async () => {
+  it("puts «오늘 개념» right below «수업 · 학생 관리» and mounts it only with the concept menu (D-124 ⑽)", async () => {
     const { unmount } = render(
       <UnifiedWorkspace
         initialData={initialData}
@@ -1165,8 +1165,8 @@ describe("per-account workspace menu access", () => {
       nav()
         .getAllByRole("button")
         .map((b) => b.getAttribute("aria-label")),
-    ).toEqual(["수업 · 학생 관리", "오늘의 개념"]);
-    fireEvent.click(nav().getByRole("button", { name: "오늘의 개념" }));
+    ).toEqual(["수업 · 학생 관리", "오늘 개념"]);
+    fireEvent.click(nav().getByRole("button", { name: "오늘 개념" }));
     expect(
       await screen.findByRole("heading", { name: "개념 패널" }),
     ).toBeVisible();
@@ -1182,14 +1182,14 @@ describe("per-account workspace menu access", () => {
       />,
     );
     expect(
-      nav().queryByRole("button", { name: "오늘의 개념" }),
+      nav().queryByRole("button", { name: "오늘 개념" }),
     ).not.toBeInTheDocument();
     await screen.findByRole("heading", { name: "수업 패널" });
     expect(mocks.conceptMount).not.toHaveBeenCalled();
     expect(window.location.hash).toBe("#teaching");
   });
 
-  it("puts «개념 백지» right below «오늘의 개념», keeps it mounted when leaving and needs the conceptBlank menu (D-150)", async () => {
+  it("puts «개념 백지» right below «오늘 개념», keeps it mounted when leaving and needs the conceptBlank menu (D-150)", async () => {
     const { unmount } = render(
       <UnifiedWorkspace
         initialData={initialData}
@@ -1202,7 +1202,7 @@ describe("per-account workspace menu access", () => {
         .map((b) => b.getAttribute("aria-label")),
     ).toEqual([
       "수업 · 학생 관리",
-      "오늘의 개념",
+      "오늘 개념",
       "개념 백지",
       "오늘의 기억 · SRS",
       "지식 작업실",
@@ -1216,7 +1216,7 @@ describe("per-account workspace menu access", () => {
       "true",
     );
     // 다른 메뉴로 가도 고르기를 잃지 않게 숨김으로 남고, 뷰에는 «지금 안 보임»을 알린다
-    fireEvent.click(nav().getByRole("button", { name: "오늘의 개념" }));
+    fireEvent.click(nav().getByRole("button", { name: "오늘 개념" }));
     expect(screen.getByTestId("concept-blank-active")).toHaveTextContent(
       "false",
     );
@@ -1816,7 +1816,7 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
       "연산대장",
       "교재 제작",
       "수업 · 학생 관리",
-      "오늘의 개념",
+      "오늘 개념",
       "개념 백지",
       "오늘의 기억 · SRS",
       "지식 작업실",
@@ -2531,7 +2531,7 @@ describe("제품 전환 — 브랜드 자리 고르기 단추 (D-148)", () => {
         allowedMenus={["home", "concept", "srs"]}
       />,
     );
-    expect(groupStarts()).toEqual(["오늘의 개념"]);
+    expect(groupStarts()).toEqual(["오늘 개념"]);
     second.unmount();
     const third = render(
       <UnifiedWorkspace

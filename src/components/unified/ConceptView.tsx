@@ -1,6 +1,6 @@
 "use client";
 
-/** 원장님 «오늘의 개념» H3. 게시 판정, 시청자 명단과 제작 지문은 서버가 확인한다. */
+/** 원장님 «오늘 개념» H3. 게시 판정, 시청자 명단과 제작 지문은 서버가 확인한다. */
 import {
   createContext,
   useCallback,
@@ -168,11 +168,11 @@ export default function ConceptView({
     return (
       <div className={s.concept}>
         <WorkspacePageHeader
-          title="오늘의 개념"
+          title="오늘 개념"
           description="이번 주 진도에 닿는 차시와 그 강의"
         />
         {board.status === "loading" ? (
-          <WorkProgress label="오늘의 개념을 불러오는 중입니다…" />
+          <WorkProgress label="오늘 개념을 불러오는 중입니다…" />
         ) : (
           <div className={s.errorPanel}>
             <p role="alert">{board.message}</p>
@@ -399,7 +399,7 @@ export default function ConceptView({
   return (
     <div className={s.concept}>
       <WorkspacePageHeader
-        title="오늘의 개념"
+        title="오늘 개념"
         description={
           inTree
             ? catalogDescription(
@@ -422,7 +422,7 @@ export default function ConceptView({
       </WorkspacePageHeader>
       {retry}
       <ConceptTabs
-        label="오늘의 개념 보기"
+        label="오늘 개념 보기"
         selected={view}
         onChange={changeTab}
         disabled={busy}

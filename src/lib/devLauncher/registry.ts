@@ -84,7 +84,7 @@ const CHECK: Row[] = [
   ["grading-hifi", "채점 입력 화면 실측"],
   ["class-owner-hifi", "관리자 «누구의 반» 확인"],
   ["plan-screen-hifi", "진도 계획 화면 확인"],
-  ["concept-hifi", "오늘의 개념 원장 화면 확인"],
+  ["concept-hifi", "오늘 개념 원장 화면 확인"],
   ["learn-hifi", "오늘의 개념 학생 화면 확인"],
   ["daily-journey-qa", "진도판 하루 여정 확인"],
   ["mobile-explorers-qa", "폰 · 수학 탐험 확인"],
