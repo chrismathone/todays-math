@@ -7,7 +7,10 @@ type Span = {
   end: number;
 };
 
-const normalize = (text: string) => text.replaceAll("−", "-");
+// PC 자판으로 친 줄: 한글 상태의 x 키는 «ㅌ», Shift 와 함께면 «X» 로 들어온다.
+// 글자 수가 같은 바꿈만 한다 — W2 의 항 자리가 원래 글의 자리를 그대로 쓴다.
+const normalize = (text: string) =>
+  text.replaceAll("−", "-").replace(/[ㅌX]/g, "x");
 const MAX_LENGTH = 96;
 const MAX_TERMS = 12;
 

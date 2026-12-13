@@ -541,8 +541,31 @@ function applyChipEdit() {
   draw('[data-action="submit-chips"]');
 }
 
+// PC 자판: 한글 상태의 x 키는 «ㅌ», Shift 와 함께면 «X», 곱하기는 «*» 나 «×» 로 들어온다.
+// 학생이 보는 칸에서 바로 x · 3x · 3(x − 2) 꼴로 바꾼다. 한글을 조합하는 동안에는 건드리지 않는다.
+function tidyTyped(field: HTMLInputElement) {
+  const tidy = field.value
+    .replace(/[ㅌX]/g, "x")
+    .replace(/(\d)\s*[*×·]\s*(?=[x(])/g, "$1");
+  if (tidy === field.value) return false;
+  const caret =
+    (field.selectionEnd ?? field.value.length) -
+    (field.value.length - tidy.length);
+  field.value = tidy;
+  field.setSelectionRange(Math.max(0, caret), Math.max(0, caret));
+  return true;
+}
+
+student.addEventListener("compositionend", (event) => {
+  const field = event.target as HTMLInputElement;
+  if (field.tagName === "INPUT" && tidyTyped(field))
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+});
+
 student.addEventListener("input", (event) => {
   const field = event.target as HTMLInputElement;
+  if (field.tagName === "INPUT" && !(event as InputEvent).isComposing)
+    tidyTyped(field);
   if (field.id === "chip-input" && chipEdit) chipEdit.value = field.value;
   if (field.id === "line-input") {
     draft = field.value;
