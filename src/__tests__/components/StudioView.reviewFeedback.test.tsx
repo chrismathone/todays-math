@@ -597,7 +597,8 @@ describe("6 · 편집창 확대는 원장님 선택에만 따른다(2026-09-21 �
         name: /^작업 진행 상세 · 디지털화 1\/2/,
       }),
     ).toBeInTheDocument();
-    expect(within(second).getByText(/문항 검수 완료$/)).toBeInTheDocument();
+    // «N문항 검수 완료» 칸은 걷었다(원장님 2026-12-13)
+    expect(within(second).queryByText(/문항 검수 완료$/)).toBeNull();
     // 설명 글 줄은 뺐다.
     expect(
       screen.queryByText("문자 인식 → 수식 후보정 → SVG 도형 → 검수"),

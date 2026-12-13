@@ -4725,7 +4725,7 @@ export default function StudioView({
 
         {/*
         둘째 줄 — 그 단계의 도구. 캔버스 칸 «밖»이라 ②③ 이 같은 폭을 쓴다(안 A).
-        검수 단계는 문제 이동과 「N문항 검수 완료」가 더 붙는다.
+        검수 단계의 「N문항 검수 완료」 칸은 걷었다(원장님 2026-12-13 «필요없을듯» — 오른쪽 검수 칸 머리에 같은 수가 있다).
       */}
         {toolRowShown && (
           <div
@@ -4735,11 +4735,6 @@ export default function StudioView({
           >
             {sourceToolbar}
             {progressStrip}
-            {step === "review" && crops.length > 0 && (
-              <span className={styles.reviewProgress}>
-                {reviewedCount}문항 검수 완료
-              </span>
-            )}
           </div>
         )}
       </div>

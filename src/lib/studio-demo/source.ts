@@ -28,6 +28,16 @@ export const STUDIO_DEMO_FAST_PACE: StudioDemoPace = {
 };
 
 /**
+ * 🔧 문제 추출 시연에서 작업 종류마다 따로 둔 빠르기 — 원장님 2026-12-13 «문제당 3~4초 · 그림도 5~10초». 여기 없는
+ * 종류(쪽 인식 · 해설)는 원본의 빠르기(`STUDIO_DEMO_FAST_PACE`)를 쓴다.
+ */
+export const STUDIO_DEMO_ACTION_PACE: Partial<Record<string, StudioDemoPace>> =
+  {
+    ocr: { speed: 0.6, minMs: 3_000, maxMs: 4_000 },
+    "figure-redraw": { speed: 0.4, minMs: 5_000, maxMs: 10_000 },
+  };
+
+/**
  * 🔧 기출분석 시연의 빠르기 — 원장님 2026-12-13 «기출분석 완료까지 10~15초 사이». 녹화된 AI 호출 하나(분석 · 메타 · 총평)를
  * 실제 걸린 시간과 상관없이 5초 뒤에 돌려준다. 문제 추출(호출이 많다)은 위 `STUDIO_DEMO_FAST_PACE` 그대로.
  * 분석 한 번 = 단계 머무르기 넷(아래) + 이 호출 하나 ≈ 4 × 1.5 + 5 = 11초(파일 읽기 · 저장이 1초 남짓 더한다).

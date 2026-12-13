@@ -11,6 +11,7 @@ import { getStudioEndpoints } from "@/lib/studio-ai/endpoints";
 import {
   findStudioDemoSource,
   STUDIO_DEMO_SOURCES,
+  STUDIO_DEMO_ACTION_PACE,
   STUDIO_DEMO_FAST_PACE,
   studioDemoDelayMs,
   type StudioDemoPace,
@@ -88,7 +89,8 @@ export function useStudioDemo(
       if (closed || !recording.success) return;
       const session = createStudioDemoSession({
         entries: recording.data.entries,
-        delay: (ms) => studioDemoDelayMs(pace, ms),
+        delay: (ms, action) =>
+          studioDemoDelayMs(STUDIO_DEMO_ACTION_PACE[action] ?? pace, ms),
         keysOf: studioDemoKeys,
         onRecord: (entries) => {
           pending = entries;

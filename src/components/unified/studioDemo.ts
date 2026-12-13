@@ -73,8 +73,8 @@ export function createStudioDemoSession({
   now = () => performance.now(),
 }: {
   entries: StudioDemoEntry[];
-  /** 녹화된 실제 시간(ms) → 기다릴 시간(ms) */
-  delay: (recordedMs: number) => number;
+  /** 녹화된 실제 시간(ms) · 작업 종류 → 기다릴 시간(ms) */
+  delay: (recordedMs: number, action: StudioDemoPayload["action"]) => number;
   keysOf: (payload: StudioDemoPayload) => Promise<StudioDemoKeys>;
   onRecord?: (entries: StudioDemoEntry[]) => void;
   sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
@@ -115,7 +115,7 @@ export function createStudioDemoSession({
     if (index !== null) {
       used.add(index);
       const entry = entries[index];
-      await sleep(Math.round(delay(entry.ms)), signal);
+      await sleep(Math.round(delay(entry.ms, entry.action)), signal);
       return Response.json(entry.body);
     }
     const startedAt = now();

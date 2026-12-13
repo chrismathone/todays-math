@@ -161,7 +161,9 @@
 }
 @container progress-strip (max-width: 620px) {
   .overall,
-  .detailLabel {
+  .detailLabel,
+  /* «! 6» 은 좁은 띠의 셈 글자를 잘라 먹었다 — 숨긴다(원장님 2026-12-13). 건수는 읽는 이름 · 상세 창에 그대로 있다. */
+  .warning {
     display: none;
   }
   .strip > .trigger {

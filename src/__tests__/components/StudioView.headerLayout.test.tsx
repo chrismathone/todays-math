@@ -424,9 +424,8 @@ describe("⑼ 아래 줄 — 처음 자리는 저장 상태만 · 검수 수는 
       footer().getByRole("button", { name: "내 시험지에 저장" }),
     ).toBeEnabled();
     expect(footer().queryByText(/문항 검수 완료/)).toBeNull();
-    expect(
-      within(reviewRow()).getByText(/문항 검수 완료$/),
-    ).toBeInTheDocument();
+    // 도구 줄의 «N문항 검수 완료» 칸도 걷었다(원장님 2026-12-13 «필요없을듯»)
+    expect(within(reviewRow()).queryByText(/문항 검수 완료$/)).toBeNull();
     expect(
       footer().getByText("이 원본 0문항 담음 · 1문항 추가 예정"),
     ).toBeInTheDocument();
