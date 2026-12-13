@@ -3700,6 +3700,91 @@ export const lessonTargets = {
     section: "이차함수 y=ax^2+bx+c의 그래프",
     concepts: ["m3-04-02-c3", "m3-04-02-c4", "m3-04-02-c5"],
   },
+  "m1-lesson-lower-whole-ticks": {
+    grade: "중1",
+    section: "정수와 유리수",
+    concepts: ["m1-02-01-c4", "m1-02-01-c7", "m1-02-01-c8"],
+  },
+  "m1-lesson-lower-paired-endpoints": {
+    grade: "중1",
+    section: "수의 대소관계",
+    concepts: ["m1-02-02-c4", "m1-02-02-c5", "m1-02-02-c6"],
+  },
+  "m1-lesson-lower-change-sign": {
+    grade: "중1",
+    section: "유리수의 덧셈과 뺄셈",
+    concepts: ["m1-02-03-c3", "m1-02-03-c4", "m1-02-03-c5"],
+  },
+  "m1-lesson-lower-negative-table": {
+    grade: "중1",
+    section: "문자의 사용과 식의 값",
+    concepts: ["m1-03-01-c4", "m1-03-01-c5", "m1-03-01-c7"],
+  },
+  "m1-lesson-lower-zero-coefficient": {
+    grade: "중1",
+    section: "일차식의 뜻Ⅰ",
+    concepts: ["m1-03-02-c3", "m1-03-02-c4", "m1-03-02-c10"],
+  },
+  "m1-lesson-lower-erase-factor": {
+    grade: "중1",
+    section: "등식의 성질",
+    concepts: ["m1-03-05-c1", "m1-03-05-c3", "m1-03-05-c5"],
+  },
+  "m1-lesson-lower-lost-pairs": {
+    grade: "중1",
+    section: "순서쌍과 좌표평면(기본)",
+    concepts: ["m1-04-01-c2", "m1-04-01-c6", "m1-04-01-c8"],
+  },
+  "m1-lesson-lower-double-flip": {
+    grade: "중1",
+    section: "순서쌍과 좌표평면(응용)",
+    concepts: ["m1-04-02-c4", "m1-04-02-c5", "m1-04-02-c6"],
+  },
+  "m1-lesson-lower-level-duration": {
+    grade: "중1",
+    section: "그래프의 이해",
+    concepts: ["m1-04-03-c3", "m1-04-03-c4", "m1-04-03-c6"],
+  },
+  "m1-lesson-lower-two-rates": {
+    grade: "중1",
+    section: "정비례 관계 y=ax의 그래프",
+    concepts: ["m1-04-04-c2", "m1-04-04-c3", "m1-04-04-c6"],
+  },
+  "m1-lesson-lower-six-rays": {
+    grade: "중1",
+    section: "각",
+    concepts: ["m1-05-02-c2", "m1-05-02-c8", "m1-05-02-c9"],
+  },
+  "m1-lesson-lower-skew-layers": {
+    grade: "중1",
+    section: "두 직선의 위치 관계",
+    concepts: ["m1-05-03-c4", "m1-05-03-c5", "m1-05-03-c6"],
+  },
+  "m1-lesson-lower-plane-families": {
+    grade: "중1",
+    section: "공간에서 평면의 위치 관계",
+    concepts: ["m1-05-04-c3", "m1-05-04-c4", "m1-05-04-c7"],
+  },
+  "m1-lesson-lower-shared-radius": {
+    grade: "중1",
+    section: "부채꼴의 호의 길이와 넓이",
+    concepts: ["m1-06-05-c3", "m1-06-05-c4", "m1-06-05-c5"],
+  },
+  "m1-lesson-lower-prism-roofs": {
+    grade: "중1",
+    section: "다면체",
+    concepts: ["m1-07-01-c7", "m1-07-01-c8"],
+  },
+  "m1-lesson-lower-cone-net": {
+    grade: "중1",
+    section: "회전체",
+    concepts: ["m1-07-03-c5", "m1-07-03-c8", "m1-07-03-c11"],
+  },
+  "m1-lesson-lower-bar-sums": {
+    grade: "중1",
+    section: "히스토그램",
+    concepts: ["m1-08-04-c2", "m1-08-04-c3", "m1-08-04-c5"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
