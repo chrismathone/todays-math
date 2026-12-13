@@ -31,7 +31,7 @@ const walks: readonly Given[] = [
   [1420, 2060, 1810, false],
   [1840, 2340, 2200, true],
   [1290, 1990, 1640, false],
-  [1530, 2470, 2000, true],
+  [1530, 2470, 2020, true],
   [1640, 2410, 1990, false],
   [1760, 2390, 1930, true],
   [1740, 2510, 2150, false],
@@ -54,7 +54,7 @@ function make([shorter, longer, field, fieldLonger]: Given): ReasoningCase {
   return {
     parameters: { shorter, longer, field, fieldLonger },
     branch: fieldLonger ? "짧은 다리가 같아 늘어남" : "긴 다리가 같아 줄어듦",
-    content: `출발점에서 강가까지 솔길과 들길 중 하나를 걷고, 이어서 두 다리 중 하나를 건너면 도착합니다. 솔길로 가는 두 코스는 ${path.print(shorter)}, ${path.print(longer)}이고, 들길로 가는 한 코스는 ${m(field)}입니다. 들길이 솔길보다 더 ${compare}. 두 길의 길이 차와 들길로 가는 나머지 코스의 전체 거리를 구하고, 까닭을 써 보세요.`,
+    content: `출발점부터 강가의 쉼터까지 솔길과 들길 중 하나를 걷고, 이어서 두 다리 중 하나를 건너면 같은 도착점에 이릅니다. 솔길로 가는 두 코스는 ${path.print(shorter)}, ${path.print(longer)}이고, 들길로 가는 한 코스는 ${m(field)}입니다. 들길이 솔길보다 더 ${compare}. 두 길의 길이 차와 들길로 가는 나머지 코스의 전체 거리를 구하고, 까닭을 써 보세요.`,
     answer,
     steps: [
       "솔길과 들길만 비교하려면 두 코스에서 다리가 같아야 한다. 같은 다리를 건너면 두 코스의 거리 차가 곧 두 길의 길이 차이다.",
@@ -99,7 +99,7 @@ export const forks = measure({
       content,
       figure,
       new RegExp(
-        String.raw`^출발점에서 강가까지 솔길과 들길 중 하나를 걷고, 이어서 두 다리 중 하나를 건너면 도착합니다\. 솔길로 가는 두 코스는 ${qty}, ${qty}이고, 들길로 가는 한 코스는 \$([1-9]\d{0,3})\\,\\mathrm\{m\}\$입니다\. 들길이 솔길보다 더 (깁니다|짧습니다)\. 두 길의 길이 차와 들길로 가는 나머지 코스의 전체 거리를 구하고, 까닭을 써 보세요\.$`,
+        String.raw`^출발점부터 강가의 쉼터까지 솔길과 들길 중 하나를 걷고, 이어서 두 다리 중 하나를 건너면 같은 도착점에 이릅니다\. 솔길로 가는 두 코스는 ${qty}, ${qty}이고, 들길로 가는 한 코스는 \$([1-9]\d{0,3})\\,\\mathrm\{m\}\$입니다\. 들길이 솔길보다 더 (깁니다|짧습니다)\. 두 길의 길이 차와 들길로 가는 나머지 코스의 전체 거리를 구하고, 까닭을 써 보세요\.$`,
       ),
     );
     const first = path.parse(a),

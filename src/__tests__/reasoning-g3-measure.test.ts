@@ -1,6 +1,13 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { displayWidth } from "@/lib/math/displayWidth";
+import { JASEUP_MEASURED_PX } from "@/lib/printGeometry";
+import {
+  assessSeat,
+  estimateSolutionPx,
+  OVERFLOW_WIDTH_LIMIT,
+} from "@/lib/printOverflow";
 import {
   bareNumbers,
   conceptsUsed,
@@ -18,7 +25,10 @@ import { g3DepthFamilies } from "@/lib/examStudy/families/reasoning/g3Depth";
 import { g3MediumFamilies } from "@/lib/examStudy/families/reasoning/g3Medium";
 import { g3ReachFamilies } from "@/lib/examStudy/families/reasoning/g3Reach";
 import { lowerFamilies } from "@/lib/examStudy/families/reasoning/lower";
-import type { ReasoningFamily } from "@/lib/examStudy/families/reasoning/types";
+import {
+  REASONING_REQUIREMENT_ID,
+  type ReasoningFamily,
+} from "@/lib/examStudy/families/reasoning/types";
 
 const earlier = [
   ...g3BridgeFamilies,
@@ -95,6 +105,7 @@ it("links both strategies in each lesson to the same real textbook concept", () 
   distinct(all.map((f) => f.title));
   distinct(all.map((f) => f.insight));
   distinct(all.flatMap((f) => f.cases.map((q) => q.content)));
+  distinct(families.flatMap((f) => f.cases.map((q) => q.answer)));
   distinct(families.map((f) => f.cases[0].content.replace(/\$[^$]+\$/g, "#")));
   expect(Object.keys(anchors).sort()).toEqual(families.map((f) => f.id).sort());
   expect(new Set(Object.values(anchors).flat())).toEqual(
@@ -143,21 +154,47 @@ it("links both strategies in each lesson to the same real textbook concept", () 
   }
 });
 
+it("keeps normalized prompts and solutions separate across strategies, including Reach", () => {
+  const skeleton = (s: string) =>
+    s
+      .replace(/\$[^$\n]+\$/g, "#")
+      .replace(/\d+/g, "#")
+      .replace(/[^가-힣#]/g, "");
+  for (const kind of ["content", "steps"] as const) {
+    const forms = (f: ReasoningFamily) =>
+      new Set(
+        f.cases.map((q) =>
+          skeleton(kind === "content" ? q.content : q.steps.join(" ")),
+        ),
+      );
+    const used = new Set(earlier.flatMap((f) => [...forms(f)]));
+    for (const family of families)
+      for (const form of forms(family)) {
+        expect(used.has(form), family.id + " " + kind).toBe(false);
+        used.add(form);
+      }
+  }
+});
+
 for (const family of families)
   describe(family.id, () => {
     it("keeps branch and answer shares at most one half and varies the evidence", () => {
       const cases = family.cases;
       expect(cases).toHaveLength(16);
-      for (const key of ["parameters", "content", "methods", "steps"] as const)
+      for (const key of [
+        "parameters",
+        "content",
+        "answer",
+        "methods",
+        "steps",
+      ] as const)
         distinct(cases.map((q) => q[key]));
-      for (const key of ["branch", "answer"] as const) {
-        const counts = new Map<string, number>();
-        for (const q of cases)
-          counts.set(q[key], (counts.get(q[key]) ?? 0) + 1);
-        expect(Math.max(...counts.values())).toBeLessThanOrEqual(
-          cases.length / 2,
-        );
-      }
+      const counts = new Map<string, number>();
+      for (const q of cases)
+        counts.set(q.branch, (counts.get(q.branch) ?? 0) + 1);
+      expect(Math.max(...counts.values())).toBeLessThanOrEqual(
+        cases.length / 2,
+      );
     });
     it.each(family.cases)(
       "prints and independently solves the original and corrected text %#",
@@ -170,9 +207,21 @@ for (const family of families)
         expect(q.steps.length).toBeGreaterThanOrEqual(6);
         expect(q.steps.at(-1)).toContain(q.answer);
         expect(numericLinks).toBeGreaterThanOrEqual(3);
-        expect(
-          q.content.replace(/\$[^$\n]+\$/g, "수치").length,
-        ).toBeLessThanOrEqual(210);
+        expect(numericLinks).toBe(q.steps.join(" ").match(/[=<>]/g)?.length);
+        // Count the digits in every label and tuple instead of budgeting
+        // an entire mixed-unit label as a single placeholder.
+        const plain = q.content
+          .replace(/\$|\\,/g, "")
+          .replace(/\\ /g, " ")
+          .replace(/\\mathrm\{([a-zA-Z]+)\}/g, (_, unit) => unit);
+        expect(plain.length).toBeLessThanOrEqual(210);
+        expect(assessSeat(q, JASEUP_MEASURED_PX.firstPageSlot).risky).toBe(
+          false,
+        );
+        expect(displayWidth(q.content)).toBeLessThan(OVERFLOW_WIDTH_LIMIT);
+        expect(estimateSolutionPx(q.steps.join("\n"))).toBeLessThan(
+          JASEUP_MEASURED_PX.answerSolutionsFull,
+        );
         for (const step of q.steps) {
           expect(step).toMatch(/다\.$/);
           expect(step).not.toMatch(
@@ -244,6 +293,27 @@ for (const family of families)
         const rubric = structuredClone(draft.rubric);
         if (rubric?.revision !== 2) throw Error("서술형 채점표가 없습니다.");
         expect(rubric.totalPoints).toBe(q.methods.length * 2 + 1);
+        // The full-width written format reserves answer rows per criterion.
+        // Use the actual generated rubric, including its conclusion mark.
+        expect(new Set(rubric.criteria.map((c) => c.requirementId))).toEqual(
+          new Set([REASONING_REQUIREMENT_ID]),
+        );
+        const nativeDescriptive = {
+          modelAnswer: draft.solution,
+          rubric,
+          requirements: [
+            {
+              requirementId: REASONING_REQUIREMENT_ID,
+              text: draft.content,
+              criterionIds: rubric.criteria.map((c) => c.criterionId),
+            },
+          ],
+        };
+        const seat = assessSeat(
+          { content: draft.content, nativeDescriptive },
+          JASEUP_MEASURED_PX.firstPageSlot,
+        );
+        expect(seat.risky).toBe(false);
         q.methods.forEach((mark, k) => {
           expect(rubric.criteria[k]).toMatchObject({
             expected: mark.full,
@@ -795,6 +865,20 @@ it.each(reading.cases)(
       );
     }
     expect(fits(values, true, true, !bothRise)).toBe("");
+    // Without whole seconds, moving half a second between two consecutive
+    // valid answers preserves the sum and both minute fields.
+    const [x, y] = digits(q.answer);
+    expect(q.answer).toContain(pair([x + 1, y - 1]));
+    expect(x + 0.5 + extraM >= 60).toBe(bothRise);
+    expect(y - 0.5 + extraD >= 60).toBe(bothRise);
+    expect(60 * (minseo + daon) + (x + 0.5) + (y - 0.5)).toBe(
+      totalMinutes * 60 + totalSeconds,
+    );
+    expect(() =>
+      reading.solve(
+        q.content.replace("초 단위로 딱 떨어집니다.", "어림한 값입니다."),
+      ),
+    ).toThrow();
     expect(() =>
       reading.solve(swap(q.content, 2, number(totalMinutes + 2))),
     ).toThrow();
@@ -870,8 +954,16 @@ it.each(jugs.cases)(
 );
 
 const orders = author("orders");
+it("includes orders where the left or right group needs a third size", () => {
+  expect(new Set(orders.cases.map((q) => digits(q.answer)[0]))).toEqual(
+    new Set([2, 3]),
+  );
+  const separate = orders.cases.filter((q) => digits(q.answer)[0] === 3);
+  expect(separate.length).toBeGreaterThan(1);
+  expect(new Set(separate.map((q) => q.branch)).size).toBe(2);
+});
 it.each(orders.cases)(
-  "checks every pair of sizes, every endpoint and the order increment %#",
+  "checks every set of sizes, every endpoint and the order increment %#",
   (q) => {
     const data = quantities(q.content);
     const [step, ...requested] = data;
@@ -880,6 +972,9 @@ it.each(orders.cases)(
     }
     const teams = bands(requested);
     expect(q.parameters).toEqual({ step, teams });
+    expect(
+      spans(q.answer).filter((s) => s.includes("(")).length,
+    ).toBeLessThanOrEqual(8);
     function options([pitch, ...limits]: number[]) {
       const groups = bands(limits);
       const catalogue = seq(1, Math.floor(Math.max(...limits) / pitch)).map(
@@ -887,14 +982,23 @@ it.each(orders.cases)(
       );
       const matches = (set: number[]) =>
         groups.every(([lo, hi]) => set.some((n) => lo <= n && n <= hi));
-      const one = catalogue.filter((x) => matches([x]));
-      if (one.length) return `$1$종류, ${one.map((n) => pair([n])).join(", ")}`;
       const valid: string[] = [];
-      for (const x of catalogue)
-        for (const y of catalogue) {
-          if (x < y && matches([x, y])) valid.push(pair([x, y]));
+      // Enumerate subsets of the shop catalogue in size order, without
+      // making any assumption about which teams share a size.
+      function choose(start: number, count: number, chosen: number[]) {
+        if (count === 0) {
+          if (matches(chosen)) valid.push(pair(chosen));
+          return;
         }
-      return valid.length ? `$2$종류, ${valid.join(", ")}` : "";
+        for (let i = start; i <= catalogue.length - count; i++)
+          choose(i + 1, count - 1, [...chosen, catalogue[i]]);
+      }
+      for (let k = 1; k <= groups.length; k++) {
+        choose(0, k, []);
+        if (valid.length)
+          return `${number(k)}종류, 들이는 $\\mathrm{mL}$ 단위로 ${valid.join(", ")}`;
+      }
+      return "";
     }
     witnesses(
       orders,
@@ -918,10 +1022,7 @@ it.each(orders.cases)(
     ).toThrow();
     expect(() =>
       orders.solve(
-        q.content.replace(
-          "두 끝의 들이도 고를 수 있습니다.",
-          "양 끝은 안 됩니다.",
-        ),
+        q.content.replace("양 끝도 고를 수 있습니다.", "양 끝은 안 됩니다."),
       ),
     ).toThrow();
   },
@@ -935,7 +1036,9 @@ it.each(bags.cases)(
     const [usual, more, less] = [a, b, c].map((x) => digits(x)[0]);
     const pans = data.map(digits);
     const [firstLeft, firstRight, nextLeft, nextRight] = pans;
-    const result = q.content.match(/다음에는 (수평|왼쪽|오른쪽)/)![1];
+    const result = q.content.match(
+      /일 때 (수평|왼쪽|오른쪽)이 (?:되었습니다|내려갔습니다)/,
+    )![1];
     expect(q.parameters).toEqual({
       usual,
       more,
@@ -1012,8 +1115,8 @@ it.each(bags.cases)(
     }
     for (const side of ["왼쪽", "오른쪽", "수평"].filter((x) => x !== result)) {
       const changed = q.content.replace(
-        /다음에는 .+?습니다\./,
-        "다음에는 " +
+        /일 때 (?:수평이 되었습니다|(?:왼쪽|오른쪽)이 내려갔습니다)\./,
+        "일 때 " +
           (side === "수평" ? "수평이 되었습니다." : side + "이 내려갔습니다."),
       );
       const answer = options(base, pans, true, true, side);
@@ -1205,3 +1308,114 @@ it.each(post.cases)(
     ).toThrow();
   },
 );
+
+// Ignore superficial distinctions where the story permits them. Each key
+// is built from the printed observations, not the author's branch names.
+it("does not count rescaling, translations or mere relabeling as new observations", () => {
+  function inspect(
+    f: ReasoningFamily,
+    sign: (q: ReasoningFamily["cases"][number]) => unknown,
+  ) {
+    const keys = f.cases.map((q) => JSON.stringify(sign(q)));
+    expect(new Set(keys).size, f.id).toBe(f.cases.length);
+  }
+
+  const gcd = (a: number, b: number): number =>
+    b === 0 ? Math.abs(a) : gcd(b, a % b);
+  const primitive = (values: number[]) => {
+    const common = values.reduce(gcd);
+    return values.map((v) => v / common);
+  };
+  const reflected = (line: number[]) => {
+    const gaps = primitive(line.slice(1).map((x, i) => x - line[i]));
+    return [gaps, [...gaps].reverse()].sort()[0];
+  };
+  inspect(faded, (q) => reflected(lengths(q.content)));
+  inspect(pin, (q) => {
+    const [red, hole, blue, shift, end] = lengths(q.content);
+    return primitive([hole - red, blue - red, shift, end - red]);
+  });
+  inspect(forks, (q) => {
+    const [x, y, z] = lengths(q.content);
+    return primitive([z - x, y - z].sort(ascending));
+  });
+  inspect(trail, (q) => {
+    const [loop, a, b, c] = lengths(q.content);
+    return primitive([loop, b, ...[a, c].sort(ascending)]);
+  });
+  inspect(hands, (q) => {
+    const [x, n, y, m, a, b] = digits(q.content);
+    return primitive([Math.abs(x * n - y * m), a, b]);
+  });
+  inspect(stars, (q) => {
+    const [a, b, c, , min, max] = digits(q.content);
+    return primitive([...[b - a, c - b].sort(ascending), min, max]);
+  });
+  inspect(lights, (q) => {
+    const [, p, s, r, b] = digits(q.content);
+    return [
+      [60 - s, r],
+      [(p - s + 60) % 60, b],
+    ].sort();
+  });
+  inspect(bells, (q) => {
+    const [, first, end] = digits(q.content);
+    return (end - first + 60) % 60;
+  });
+  inspect(printing, (q) => {
+    const times = quantities(q.content);
+    const [a, b, c, d, e, f, g, h] = times;
+    return primitive(
+      [
+        [60 * a + b, 60 * c + d],
+        [60 * e + f, 60 * g + h],
+      ]
+        .sort()
+        .flat(),
+    );
+  });
+  inspect(reading, (q) => {
+    const [a, b, s, t, u, v] = digits(q.content);
+    return [60 * (s - a - b) + t, ...[u, v].sort(ascending)];
+  });
+  inspect(jugs, (q) => {
+    const [a, b, c, x, y] = quantities(q.content);
+    return primitive([b - a, c - a, ...[x - a, y - a].sort(ascending)]);
+  });
+  inspect(orders, (q) => {
+    const [step, ...limits] = quantities(q.content);
+    const line = limits.map((v) => (v - limits[0]) / step);
+    return [line, line.map((n) => line.at(-1)! - n).reverse()].sort()[0];
+  });
+  inspect(bags, (q) => {
+    const [, x, y, ...groups] = spans(q.content);
+    const [left, right, retestA, retestB] = groups.map(digits);
+    const same = q.content.includes("수평");
+    const [down, up] = q.content.includes("오른쪽이 내려갔습니다")
+      ? [retestB, retestA]
+      : [retestA, retestB];
+    const roles = (pan: number[]) => [
+      pan.length,
+      pan.filter((p) => down.includes(p)).length,
+      pan.filter((p) => up.includes(p)).length,
+    ];
+    return [
+      primitive([digits(x)[0], digits(y)[0]]),
+      same,
+      down.length,
+      roles(left),
+      roles(right),
+    ];
+  });
+  inspect(stones, (q) => primitive(digits(q.content)));
+  inspect(parcel, (q) => {
+    const [, , s, x, y] = quantities(q.content);
+    return [s, ...[x % 1000, y % 1000].sort(ascending)];
+  });
+  inspect(post, (q) =>
+    quantities(q.content)
+      .slice(0, 5)
+      .map((x) => x % 1000)
+      .sort(ascending),
+  );
+});

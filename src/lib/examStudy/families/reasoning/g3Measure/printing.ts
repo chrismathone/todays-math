@@ -33,9 +33,9 @@ function sum(a: number, b: number) {
     v = Math.floor(b / 60);
   const carry =
     x + y >= 60
-      ? ` ${x + y}초에서 60초를 1분으로 바꾸면 ${minus(x + y, 60)}초가 남고 분은 ${plus(u + v, 1)}분이 된다.`
+      ? ` 60초를 1분으로 바꾸면 ${minus(x + y, 60)}초가 남고 분은 ${plus(u + v, 1)}분이다.`
       : "";
-  return `${duration(a)}와 ${duration(b)}를 더한다. 초끼리 더하면 ${plus(x, y)}초이고 분끼리 더하면 ${plus(u, v)}분이다.${carry} 따라서 ${duration(a + b)}이다.`;
+  return `${duration(a)}와 ${duration(b)}를 더하면 초는 ${plus(x, y)}, 분은 ${plus(u, v)}이다.${carry} 합은 ${duration(a + b)}이다.`;
 }
 const result = (yuna: number, siu: number) =>
   `유나가 먼저일 때 ${duration(yuna)}, 시우가 먼저일 때 ${duration(siu)}`;
@@ -54,15 +54,15 @@ function make([yunaPrint, yunaPaint, siuPrint, siuPaint]: Jobs): ReasoningCase {
     const end = Math.max(a, b);
     const reason =
       a === b
-        ? `둘 다 ${duration(a)}에 끝나므로 이때 두 장이 한꺼번에 완성된다.`
-        : `${duration(Math.min(a, b))}에는 ${a < b ? first : second}의 그림만 끝나고 ${a < b ? second : first}의 그림은 색칠이 남아 있다. 두 장이 모두 완성되려면 ${duration(end)}가 걸린다.`;
+        ? `두 그림 모두 ${duration(a)}에 완성된다.`
+        : `${duration(Math.min(a, b))}에는 ${a < b ? first : second}만 끝내므로 ${a < b ? second : first}도 끝내는 ${duration(end)}까지 걸린다.`;
     return {
       a,
       b,
       end,
       steps: [
-        `${first}가 먼저 인쇄하면 ${first}는 ${duration(start)} 뒤부터 색칠한다. ${first}의 그림이 완성될 때까지 걸리는 시간은 인쇄 시간과 색칠 시간의 합이다. ${sum(start, paint)}`,
-        `${second}는 두 장을 다 인쇄한 뒤부터 색칠한다. ${second}의 그림이 완성될 때까지 걸리는 시간은 ${duration(printed)}에 색칠 시간을 더한 값이다. ${sum(printed, other)} ${reason}`,
+        `${first}가 먼저이면 ${first}의 인쇄와 색칠 시간을 합한다. ${sum(start, paint)}`,
+        `${second}는 두 장의 인쇄 시간에 자기 색칠 시간을 더한다. ${sum(printed, other)} ${reason}`,
       ],
     };
   };
@@ -82,11 +82,11 @@ function make([yunaPrint, yunaPaint, siuPrint, siuPaint]: Jobs): ReasoningCase {
     content: `유나와 시우가 프린터 한 대로 한 장씩 쉬지 않고 차례로 인쇄합니다. 자기 그림이 나오면 바로 각자 색칠합니다. 인쇄와 색칠에 유나는 각각 ${duration(yunaPrint)}, ${duration(yunaPaint)}, 시우는 각각 ${duration(siuPrint)}, ${duration(siuPaint)}가 걸립니다. 누가 먼저 인쇄하느냐에 따라 처음부터 두 그림이 모두 완성될 때까지 걸리는 시간을 각각 구하고, 까닭을 써 보세요.`,
     answer,
     steps: [
-      "먼저 인쇄한 아이가 색칠하는 동안 다른 아이도 인쇄와 색칠을 할 수 있다. 네 시간을 모두 더하면 함께 작업한 시간이 두 번 들어간다. 처음 인쇄를 시작한 때부터 두 그림이 각각 언제 완성되는지 구하고 더 오래 걸리는 쪽을 찾는다.",
-      `프린터는 한 대이므로 순서에 관계없이 두 그림의 인쇄가 모두 끝날 때까지 걸리는 시간은 같다. ${sum(yunaPrint, siuPrint)}`,
+      "첫 그림의 색칠과 다음 인쇄는 동시에 시작되므로 네 시간을 모두 더하면 겹친 시간을 두 번 센다. 처음부터 각 그림이 완성될 때까지의 시간을 따로 구해 비교한다.",
+      `한 대로 이어서 인쇄하므로 두 장의 인쇄 시간은 순서와 관계없다. ${sum(yunaPrint, siuPrint)}`,
       ...left.steps,
       ...right.steps,
-      `어느 순서에서도 두 번째 인쇄는 첫 번째 인쇄가 끝나자마자 시작하여 ${duration(printed)}에 끝난다. ${same ? `${left.a === left.b ? "유나" : "시우"}가 먼저일 때 두 그림의 완성 시간이 같아 어느 쪽도 더 기다리지 않는다.` : firstSlower ? `${last}가 먼저 인쇄해도 색칠하는 동안 다른 아이가 인쇄와 색칠을 모두 끝낼 수 있으므로 먼저 인쇄한 그림이 나중에 완성될 수 있다.` : "두 순서 모두 두 번째 그림이 완성될 때 첫 번째 그림은 이미 완성되어 있다."} 따라서 답은 ${answer}이다.`,
+      `두 순서 모두 두 번째 아이는 ${duration(printed)} 뒤에 바로 색칠했다. ${same ? `${left.a === left.b ? "유나" : "시우"}가 먼저일 때 두 그림의 완성 시간이 같아 어느 쪽도 더 기다리지 않는다.` : firstSlower ? `${last}가 먼저 인쇄하면 색칠하는 동안 다른 아이가 인쇄와 색칠을 모두 마친다.` : "두 순서 모두 두 번째 그림이 완성될 때 첫 번째 그림은 이미 완성되어 있다."} 따라서 답은 ${answer}이다.`,
     ],
     methods: [
       mark(
@@ -104,7 +104,7 @@ function make([yunaPrint, yunaPaint, siuPrint, siuPaint]: Jobs): ReasoningCase {
       mark(
         `시우가 먼저이면 ${duration(right.a)}와 ${duration(right.b)}를 비교하여 ${duration(right.end)}를 정한다.`,
         `시우가 먼저일 때 유나의 색칠이 ${duration(printed)} 뒤 시작된다고 밝힌다.`,
-        `시우의 인쇄가 끝나고 두 사람이 각각 할 일을 시간 띠로 나타내어 더 긴 쪽의 끝 ${duration(right.end)}를 찾는다.`,
+        `시우의 인쇄가 끝나고 두 사람이 각각 할 일을 시간 띠로 나타내어 두 시간 띠가 모두 끝나는 때 ${duration(right.end)}를 찾는다.`,
         `시우가 색칠을 시작하는 때를 ${duration(siuPrint)} 뒤가 아니라 ${duration(printed)} 뒤로 놓는다.`,
       ),
     ],

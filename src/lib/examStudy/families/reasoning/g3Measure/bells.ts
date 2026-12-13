@@ -3,8 +3,8 @@ import { mark, measure, minus, n, plus, read, seconds, times } from "./common";
 
 type Notes = readonly [first: number, fourth: number, secondBigger: boolean];
 const bellsRung: readonly Notes[] = [
-  [4, 10, true],
-  [18, 21, false],
+  [4, 46, true],
+  [18, 57, false],
   [26, 38, false],
   [13, 31, false],
   [11, 26, true],
@@ -14,11 +14,11 @@ const bellsRung: readonly Notes[] = [
   [57, 0, true],
   [54, 0, false],
   [55, 4, false],
-  [49, 1, true],
-  [51, 6, true],
-  [43, 1, false],
-  [47, 8, true],
-  [35, 2, true],
+  [49, 34, true],
+  [51, 21, true],
+  [43, 16, false],
+  [47, 23, true],
+  [35, 23, true],
 ];
 
 const choice = (gap: number, second: number, third: number) =>
@@ -48,7 +48,7 @@ function make([first, fourth, secondBigger]: Notes): ReasoningCase {
       second,
       third,
       fits,
-      work: `간격이 ${gap}초이면 ${workings.join(" ")} 넷째는 맞고 $${second}${sign}${third}$이므로 두 눈금의 비교는 ${fits ? "맞는다" : "맞지 않는다"}.`,
+      work: `간격이 ${gap}초이면 ${workings.join(" ")} 넷째 눈금은 맞고 $${second}${sign}${third}$이므로 둘째와 셋째의 크기 관계는 조건에 ${fits ? "맞는다" : "맞지 않는다"}.`,
     };
   });
   const good = tries.filter((t) => t.fits);
@@ -69,9 +69,9 @@ function make([first, fourth, secondBigger]: Notes): ReasoningCase {
       `초침이 ${first}초 눈금에서 ${fourth}초 눈금으로 가려면 ${fourth === 0 ? `적어도 ${minus(60, first)}칸을 가야 한다` : wrap ? `먼저 0초 눈금까지 ${minus(60, first)}칸을 가고 ${fourth}칸을 더 가야 한다. 가장 적은 칸 수는 ${plus(60 - first, fourth)}이다` : `적어도 ${minus(fourth, first)}칸을 가야 한다`}.`,
       `같은 눈금에 다시 오려면 한 바퀴씩 더 돌아야 한다. 따라서 걸린 시간은 ${shortest}초, ${plus(shortest, 60)}초, ${plus(shortest + 60, 60)}초 중 하나이다. 한 바퀴를 더 돌면 ${plus(shortest + 120, 60)}초가 되어 180초보다 길다.`,
       `${times(unit, 3)}이므로 ${shortest}초를 똑같이 셋으로 나누면 한 번에 ${unit}초이다. 한 바퀴를 더 돌 때마다 ${times(20, 3)}이므로 세 간격에 20초씩 더해진다. 간격은 ${unit}초, ${plus(unit, 20)}초, ${plus(unit + 20, 20)}초로 모두 1분보다 짧다.`,
-      `첫째 눈금 ${first}부터 같은 칸 수씩 더하고, 60이 되거나 60을 넘으면 60을 빼서 시계의 눈금을 읽는다. 눈금에는 초의 수만 적는다.`,
+      `첫째 눈금 ${first}부터 같은 칸 수씩 더하고, 60이 되거나 60을 넘으면 60을 빼서 시계의 눈금을 읽는다. 이때 눈금은 초를 나타내는 수로 적는다.`,
       ...tries.map((t) => t.work),
-      `첫째부터 넷째까지 걸린 시간은 ${elapsed.join(", ")}이다. 처음 구한 전체 시간 중 하나이며 둘째와 셋째의 비교도 맞는다. 따라서 답은 ${answer}이다.`,
+      `첫째부터 넷째까지 걸린 시간을 다시 구하면 ${elapsed.join(", ")}이다. ${good.length === 1 ? "이 시간은" : "두 시간 모두"} 처음 구한 전체 시간에 들어가고 둘째와 셋째의 비교도 맞는다. 따라서 답은 ${answer}이다.`,
     ],
     methods: [
       mark(

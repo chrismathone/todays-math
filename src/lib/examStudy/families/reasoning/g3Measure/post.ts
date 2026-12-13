@@ -48,7 +48,11 @@ function make(masses: readonly number[]): ReasoningCase {
   }));
   const [a, b, c, d, e] = [...items].sort((x, y) => x.part - y.part);
   const full = items.map((x) => x.whole);
-  const fixed = full.reduce((x, y) => x + y, 0);
+  const sums: string[] = [];
+  const fixed = full.reduce((x, y) => {
+    sums.push(plus(x, y));
+    return x + y;
+  });
   const separate = fixed + items.length;
   const minimum = separate - 2;
   const forced = e.part + a.part > 1000;
@@ -59,17 +63,17 @@ function make(masses: readonly number[]): ReasoningCase {
       const start = whole === 1 ? "1000" : times(1000, whole);
       return label === g(total)
         ? `${label}에서 ${start}을 빼면 ${minus(total, whole * 1000)}이 남는다.`
-        : `${label}은 ${plus(whole * 1000, part)}이므로 ${whole}장을 쓰고 ${part}이 남는다.`;
+        : `${label}은 ${plus(whole * 1000, part)}으로 ${part}이 남는다.`;
     });
   const pairs: string[] = [];
   if (forced) {
     pairs.push(
-      `남은 수가 가장 큰 ${e.part}에 가장 작은 ${a.part}을 더해도 ${plus(e.part, a.part)}으로 1000보다 크다. 따라서 ${g(e.total)}인 물건은 어느 물건과 짝지어도 우표를 줄일 수 없다. 이 물건을 따로 보내야 나머지 네 개로 우표를 줄이는 두 쌍을 만들 수 있다.`,
+      `가장 큰 ${e.part}에 가장 작은 ${a.part}을 더해도 ${plus(e.part, a.part)}으로 1000을 넘는다. 어느 짝으로도 줄지 않으므로 ${g(e.total)}인 물건은 꼭 따로 보낸다.`,
     );
   } else {
     pairs.push(
-      `남은 수가 가장 큰 ${e.part}에 가장 작은 ${a.part}을 더하면 ${plus(e.part, a.part)}이므로 한 장을 줄일 수 있다. 두 번째로 작은 ${b.part}만 더해도 ${plus(e.part, b.part)}으로 1000보다 크다. 따라서 ${e.part}을 다른 수와 짝지을 때에는 꼭 ${a.part}과 짝지어야 한다.`,
-      `우표를 두 장 줄이려면 ${g(a.total)}인 물건을 따로 보낼 수 없다. ${e.part}과 ${a.part}을 묶은 뒤에는 ${b.part}, ${c.part}, ${d.part} 중 둘을 묶고 하나를 따로 보낸다.`,
+      `가장 큰 수에 가장 작은 수를 더하면 ${plus(e.part, a.part)}으로 1000을 넘지 않는다. 대신 두 번째로 작은 수를 더하면 ${plus(e.part, b.part)}으로 1000을 넘는다. ${e.part}의 짝은 ${a.part}뿐이다.`,
+      `${g(a.total)}인 물건을 따로 보내면 ${e.part}의 짝이 없다. ${e.part}과 ${a.part}을 묶고 ${b.part}, ${c.part}, ${d.part} 중 하나를 따로 보낼 때를 살핀다.`,
     );
     for (const [solo, x, y] of [
       [b, c, d],
@@ -79,7 +83,7 @@ function make(masses: readonly number[]): ReasoningCase {
       const can = x.part + y.part <= 1000;
       if (can) singles.push(solo);
       pairs.push(
-        `${g(solo.total)}인 물건을 따로 보내면 남은 한 쌍의 합은 ${plus(x.part, y.part)}이다. ${can ? "1000을 넘지 않아 이 쌍에서도 한 장을 줄일 수 있다" : "1000보다 커서 한 장을 더 줄일 수 없으므로 이 경우는 안 된다"}.`,
+        `${g(solo.total)}인 물건을 따로 보내면 ${plus(x.part, y.part)}이므로 ${can ? "한 장 더 줄어든다" : "1000을 넘어 줄지 않는다"}.`,
       );
     }
   }
@@ -90,7 +94,7 @@ function make(masses: readonly number[]): ReasoningCase {
       used = base + 1;
     return {
       used,
-      proof: `${g(x.total)}과 ${g(y.total)}을 합하면 ${plus(x.total, y.total)}이다. ${kg(1)}씩 센 ${plus(x.whole, y.whole)}장에 한 장을 더한 ${plus(base, 1)}장으로 ${times(1000, used)}까지 보낼 수 있다.`,
+      proof: `합이 ${plus(x.total, y.total)}인 소포는 ${plus(x.whole, y.whole)}장에 한 장을 더한 ${plus(base, 1)}장으로 ${times(1000, used)}까지 된다.`,
     };
   }
   const p = check(a, d),
@@ -100,26 +104,26 @@ function make(masses: readonly number[]): ReasoningCase {
     branch: forced
       ? "한 물건은 짝을 지어도 줄지 않음"
       : singles.length === 4
-        ? "꼭 필요한 한 쌍 외의 세 수가 모두 짝을 이룸"
-        : "꼭 필요한 한 쌍 외에 함께 보낼 수 없는 짝도 있음",
+        ? "가장 큰 나머지와 가장 작은 나머지를 묶으면 남은 셋 중 아무 둘이나 고를 수 있음"
+        : "가장 큰 나머지와 가장 작은 나머지를 묶으면 남은 셋에서 짝이 제한됨",
     content: `우체국 놀이에서 무게가 각각 ${items.map((x) => x.label).join(", ")}인 물건을 한 개나 두 개씩 싸서 모두 보냅니다. 포장지 무게는 뺍니다. 소포마다 ${kg(1)}에 우표 한 장씩 붙이고, 무게가 조금이라도 남으면 한 장을 더 붙입니다. 우표는 적어도 몇 장 필요하며, 그때 물건이 한 개만 담긴 소포의 무게는 얼마인지 모두 구하고, 까닭을 써 보세요.`,
     answer,
     steps: [
-      `어떤 물건의 무게에서 ${kg(1)}을 떼어 낼 때마다 우표 한 장이 필요하다. 다른 물건과 함께 보내도 이 장수는 줄지 않는다. 따라서 ${kg(1)}을 채우고 남은 무게를 합칠 때 몇 장을 줄일 수 있는지 살핀다.`,
-      `${kg(1)}은 ${g(1000)}이므로 $\\mathrm{g}$ 단위로 맞춘다. ${work.join(" ")} 1000보다 가벼운 물건은 그 무게가 그대로 남는다.`,
-      `적힌 순서대로 ${kg(1)}씩 센 우표 수는 ${list(full, "장")}으로 모두 $${full.join("+")}=${fixed}$장이다. 남은 무게는 차례로 ${list(items.map((x) => x.part))}이다. 모두 0보다 크므로 한 개씩 보내면 ${plus(fixed, 5)}장이 필요하다.`,
-      `두 개를 함께 보낼 때 남은 두 수의 합이 1000보다 작으면 두 장 대신 한 장이면 된다. 꼭 1000이어도 한 장이다. 1000을 넘으면 많아야 ${plus(999, 999)}으로 ${plus(1000, 1000)}보다 작으므로 두 장이 필요하고 우표를 아낄 수 없다.`,
-      `한 쌍마다 많아야 ${minus(2, 1)}장씩 줄어든다. 다섯 개에서 두 개씩 빼면 ${minus(5, 2)}, ${minus(3, 2)}로 한 개가 남으므로 두 쌍까지만 만들 수 있다. 따라서 우표는 적어도 ${minus(separate, 2)}장이다. 이만큼만 쓰려면 두 쌍에서 한 장씩 꼭 줄여야 한다.`,
-      `남은 수를 작은 것부터 쓰면 ${list([a.part, b.part, c.part, d.part, e.part])}이다. ${e.part}이 남은 ${g(e.total)}인 물건을 따로 보내면 다른 네 수를 ${plus(a.part, d.part)}, ${plus(b.part, c.part)}로 묶을 수 있다. 둘 다 1000을 넘지 않으므로 두 장을 줄일 수 있다.`,
-      `실제 무게로 확인한다. ${p.proof} ${r.proof} ${g(e.total)}인 물건은 따로 ${plus(e.whole, 1)}장이 든다. 두 쌍에 ${plus(p.used, r.used)}장, 따로 보내는 것까지 ${plus(p.used + r.used, e.whole + 1)}장으로 충분하다.`,
+      `${kg(1)}을 채울 때마다 우표 한 장이 든다. 함께 보내도 이만큼은 꼭 써야 하므로 남은 무게끼리 더해 몇 장을 아낄 수 있는지 본다.`,
+      `${kg(1)}은 ${g(1000)}이므로 $\\mathrm{g}$ 단위로 맞춘다. ${work.join(" ")} 1000보다 가벼우면 그 무게가 그대로 남는다.`,
+      `${kg(1)}씩 센 우표를 차례로 더하면 ${sums.join(", ")}장이다. 각각 ${list(items.map((x) => x.part))}이 남아 한 장씩 더 써야 하므로 따로 보내면 ${plus(fixed, 5)}장이다.`,
+      `남은 두 수의 합이 1000을 넘지 않으면 한 장이면 된다. 넘으면 많아야 ${plus(999, 999)}으로 ${plus(1000, 1000)}보다 작아 두 장이 든다.`,
+      `한 쌍에서 많아야 ${minus(2, 1)}장 줄어든다. 둘씩 빼면 ${minus(5, 2)}, ${minus(3, 2)}로 두 쌍까지 된다. 두 쌍 다 한 장씩 줄여야 ${minus(separate, 2)}장으로 가장 적다.`,
+      `남은 수를 작은 것부터 쓰면 ${list([a.part, b.part, c.part, d.part, e.part])}이다. ${e.part}이 남은 ${g(e.total)}인 물건을 따로 보내면 ${plus(a.part, d.part)}, ${plus(b.part, c.part)}로 둘 다 1000을 넘지 않는다.`,
+      `${p.proof} ${r.proof} ${g(e.total)}에는 ${plus(e.whole, 1)}장이 든다. 두 쌍에 ${plus(p.used, r.used)}장, 모두 ${plus(p.used + r.used, e.whole + 1)}장이다.`,
       ...pairs,
-      `${forced ? "나머지가 가장 큰 물건을 따로 보내는 경우만 가능하다" : "나머지가 가장 큰 물건을 따로 보내거나 다른 물건과 함께 보내는 경우를 모두 확인했다"}. 따라서 답은 ${answer}이다.`,
+      `${forced ? "이 한 가지만 가능하다" : `${e.part}에 짝이 있는 경우와 없는 경우를 모두 살폈다`}. 따라서 답은 ${answer}이다.`,
     ],
     methods: [
       mark(
-        `다섯 무게를 ${g(1000)}씩 나누어 그만큼에 필요한 우표 ${fixed}장과 남은 수 ${list(items.map((x) => x.part))}를 구한다.`,
+        `각 무게에서 ${g(1000)}씩 덜어 내며 우표 ${fixed}장을 세고, 다섯 물건에서 각각 남은 수 ${list(items.map((x) => x.part))}를 구한다.`,
         `${g(masses[4])}에서 ${kg(full[4])}을 떼면 ${g(items[4].part)}이 남음을 보인다.`,
-        `물건마다 따로 보낼 때 필요한 우표 수를 구해 모두 ${separate}장이 되는지 확인하고 마지막 한 장씩이 맡는 무게를 구한다.`,
+        `물건마다 따로 보낼 때 필요한 우표 수를 구해 모두 ${separate}장이 되는지 확인하고 각 물건에서 마지막 한 장에 해당하는 무게를 구한다.`,
         `${g(e.total)}의 남은 무게 ${g(e.part)}을 버려도 된다고 생각한다.`,
       ),
       mark(

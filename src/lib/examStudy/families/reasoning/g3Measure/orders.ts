@@ -12,37 +12,43 @@ import {
   qty,
   read,
   tuple,
+  times,
   volume,
 } from "./common";
 
 type Request = readonly [from: number, to: number];
 type Order = readonly [step: number, ...teams: Request[]];
-// The two outer requests cannot share. In the four-team orders either or
-// both of the inner teams may need the larger size.
+// Some orders have one isolated request. For the remaining teams the
+// two outer requests cannot share, but either may serve the inner teams.
 const batches: readonly Order[] = [
   [100, [800, 1000], [900, 1400], [1300, 1500]],
   [100, [900, 1000], [1000, 1500], [1300, 1600]],
   [100, [1200, 1400], [1400, 1700], [1700, 1800]],
   [200, [800, 1200], [1200, 1800], [1600, 2000]],
   [200, [1000, 1200], [1200, 1600], [1600, 2200]],
-  [50, [700, 850], [800, 1350], [1300, 1400]],
+  [50, [750, 850], [800, 1350], [1300, 1400]],
   [50, [900, 1000], [1000, 1150], [1100, 1250]],
   [50, [1150, 1300], [1200, 1500], [1500, 1550]],
   [100, [600, 800], [700, 1200], [800, 1300], [1200, 1400]],
   [100, [800, 1100], [1000, 1400], [1100, 1500], [1400, 1600]],
-  [100, [1200, 1400], [1300, 1700], [1400, 1800], [1700, 2000]],
+  [100, [1200, 1400], [1300, 1600], [1400, 1800], [1600, 1900]],
   [200, [800, 1200], [1000, 1600], [1200, 1800], [1600, 2000]],
-  [200, [800, 1400], [1000, 1800], [1400, 2000], [1800, 2200]],
-  [50, [950, 1050], [1000, 1200], [1050, 1300], [1200, 1350]],
-  [50, [800, 900], [850, 1150], [900, 1250], [1100, 1300]],
-  [50, [1150, 1300], [1250, 1450], [1300, 1550], [1450, 1600]],
+  [200, [800, 1000], [1000, 1400], [1400, 1600], [1800, 2000]],
+  [50, [850, 900], [1050, 1100], [1100, 1250], [1250, 1300]],
+  [50, [950, 1000], [1000, 1200], [1200, 1250], [1400, 1450]],
+  [100, [800, 900], [1100, 1200], [1200, 1500], [1500, 1600]],
 ];
 const names = ["가", "나", "다", "라"];
 const result = (count: number, sets: readonly number[][]) =>
-  `${n(count)}종류, ${sets.map(tuple).join(", ")}`;
+  `${n(count)}종류, 들이는 $\\mathrm{mL}$ 단위로 ${sets.map(tuple).join(", ")}`;
 
 function make([step, ...teams]: Order): ReasoningCase {
-  const last = teams.length - 1;
+  const end = teams.length - 1;
+  const first = teams[0][1] < teams[1][0] ? 1 : 0;
+  const last = teams[end - 1][1] < teams[end][0] ? end - 1 : end;
+  const outside = first ? 0 : last < end ? end : -1;
+  const smallTeam = names[first],
+    bigTeam = names[last];
   const requests = teams
     .map(([a, b], i) => `${names[i]} 모둠은 ${ml(a)}부터 ${bottle(b)}까지`)
     .join(", ");
@@ -56,81 +62,110 @@ function make([step, ...teams]: Order): ReasoningCase {
     }
     return {
       available,
-      work: `${names[i]} 모둠은 ${lo}부터 ${step}씩 더하면 ${sums.join(", ")}이다. 양 끝도 되므로 고를 수 있는 들이는 ${list(available)}이다.`,
+      work: `${names[i]} 모둠은 ${lo}부터 ${step}씩 더해 ${sums.join(", ")}이므로 ${list(available)}을 고를 수 있다.`,
     };
   }
-  const small = sizes(0),
+  const small = sizes(first),
     big = sizes(last);
+  const extra = outside === -1 ? null : sizes(outside);
+  const count = extra ? 3 : 2;
+  const whySeparate = extra
+    ? [
+        first
+          ? `가 모둠은 ${teams[0][1]}까지인데 나, 다, 라 모둠은 각각 ${list(teams.slice(1).map((t) => t[0]))}부터라서 가 모둠에는 한 종류가 따로 필요하다.`
+          : `라 모둠은 ${teams[end][0]}부터인데 가, 나, 다 모둠은 각각 ${list(teams.slice(0, end).map((t) => t[1]))}까지라서 라 모둠에는 한 종류가 따로 필요하다.`,
+        extra.work,
+      ]
+    : [];
+  const middle = teams
+    .slice(first + 1, last)
+    .map(([low, high], j) => ({ low, high, name: names[first + 1 + j] }));
   const ways: number[][] = [];
-  const checks = small.available.map((left) => {
-    const missed = teams
-      .slice(1, last)
-      .map(([low, high], j) => ({ low, high, name: names[j + 1] }))
-      .filter((t) => t.low > left);
-    const why = teams
-      .slice(1, last)
-      .map(([low, high], j) => {
-        const who = names[j + 1];
-        return low > left
-          ? `${who} 모둠은 ${low}부터라서 작은 병을 쓸 수 없다.`
-          : `${who} 모둠은 ${low}부터 ${high}까지이므로 작은 병을 쓸 수 있다.`;
-      })
+  // Group consecutive choices only while exactly the same teams can use
+  // the small bottle. All rejected large sizes remain visible in the proof.
+  const groups: { lefts: number[]; missed: typeof middle }[] = [];
+  for (const left of small.available) {
+    const missed = middle.filter((t) => t.low > left);
+    const previous = groups.at(-1);
+    if (previous && previous.missed.length === missed.length)
+      previous.lefts.push(left);
+    else groups.push({ lefts: [left], missed });
+  }
+  const checks = groups.map(({ lefts, missed }) => {
+    const why = middle
+      .map((t) =>
+        missed.includes(t)
+          ? `${t.name} 모둠은 ${t.low}부터라서 큰 병이 필요하다.`
+          : `${t.name} 모둠은 ${t.low}부터 ${t.high}까지라서 작은 병이 맞는다.`,
+      )
       .join(" ");
     const cap = Math.min(big.available.at(-1)!, ...missed.map((t) => t.high));
     const keep = big.available.filter((n) => n <= cap);
     const reject = big.available.filter((n) => n > cap);
-    const limit = missed.find((t) => t.high === cap);
-    const detail = limit
-      ? `${missed.map((t) => t.name).join(", ")} 모둠은 큰 병을 써야 한다. 큰 병은 모두 ${big.available[0]}부터이므로 원하는 가장 작은 들이보다 작지는 않다. ${missed.map((t) => `${t.name} 모둠은 ${t.high}까지만 허용한다.`).join(" ")} 그러므로 큰 병은 ${cap}까지만 된다. 그래서 ${list(reject)}는 안 되고 ${list(keep)}만 된다.`
-      : `가운데 모둠은 모두 작은 병을 쓸 수 있어 큰 병은 ${list(keep)} 중 어느 것이든 된다.`;
-    for (const right of keep) ways.push([left, right]);
-    return `작은 병이 ${left}이면 ${why} ${detail}`;
+    const detail = missed.length
+      ? `${missed.map((t) => `${t.name} 모둠은 ${t.high}`).join(", ")}까지만 되므로 큰 병은 ${cap}까지이다. ${reject.length ? `${list(reject)}을 빼면 ` : ""}${list(keep)}만 남는다.`
+      : `큰 병은 ${list(keep)} 중 어느 것이든 된다.`;
+    for (const left of lefts)
+      for (const right of keep) ways.push([left, right]);
+    return `작은 병이 ${lefts.map(n).join(" 또는 ")}이면 ${why} ${detail}`;
   });
-  const answer = result(2, ways);
+  const combine = (pair: number[], other: number) =>
+    first ? [other, ...pair] : [...pair, other];
+  const choices = !extra
+    ? ways
+    : first
+      ? extra.available.flatMap((x) => ways.map((pair) => combine(pair, x)))
+      : ways.flatMap((pair) => extra.available.map((x) => combine(pair, x)));
+  const answer = result(count, choices);
   const one = ways[0];
+  const miss = [small.available[0], big.available.at(-1)!];
+  const example = extra ? combine(miss, extra.available[0]) : miss;
+  const finalGroup = extra
+    ? ` ${names[outside]} 모둠에는 ${extra.available[0]}을 고르면 된다.`
+    : "";
   return {
     parameters: { step, teams },
-    branch:
-      teams.length === 4
+    branch: extra
+      ? first
+        ? "첫 모둠에 따로 한 종류가 필요"
+        : "마지막 모둠에 따로 한 종류가 필요"
+      : teams.length === 4
         ? "가운데 두 모둠이 서로 다른 크기를 쓸 수도 있음"
         : "가운데 한 모둠만 맞추면 됨",
-    content: `물병의 들이는 ${ml(step)} 단위로만 정합니다. ${requests}를 원합니다. 두 끝의 들이도 고를 수 있습니다. 모둠마다 한 크기씩 골라 가장 적은 종류로 주문하려 합니다. 종류 수와 가능한 들이의 모임을 모두 구하고, 까닭을 써 보세요.`,
+    content: `물병은 ${ml(step)} 단위로 만듭니다. ${requests}를 원합니다. 양 끝도 고를 수 있습니다. 모둠마다 한 크기씩 고를 때 가장 적은 종류 수와 그때 가능한 들이를 묶어 모두 구하고, 까닭을 써 보세요.`,
     answer,
     steps: [
-      "한 크기가 여러 모둠의 조건에 맞으면 같은 종류로 주문할 수 있다. 먼저 원하는 들이가 전혀 겹치지 않아 꼭 다른 종류를 써야 하는 두 모둠을 찾는다.",
+      "같은 크기를 고르면 한 종류로 센다. 원하는 들이가 겹치지 않는 모둠부터 찾는다.",
       litresWork(teams.map((t) => t[1])),
-      `가 모둠이 고를 수 있는 가장 큰 들이는 ${teams[0][1]}이고 ${names[last]} 모둠이 고를 수 있는 가장 작은 들이는 ${teams[last][0]}이다. $${teams[0][1]}<${teams[last][0]}$이므로 한 종류로는 안 된다. 두 종류라면 가 모둠은 작은 병, ${names[last]} 모둠은 큰 병을 써야 한다.`,
+      ...whySeparate,
+      `${smallTeam} 모둠은 ${teams[first][1]}까지이고 ${bigTeam} 모둠은 ${teams[last][0]}부터이다. $${teams[first][1]}<${teams[last][0]}$이므로 두 모둠에는 각각 작은 병과 큰 병이 필요하다. ${extra ? `${names[outside]} 모둠까지 적어도 세 종류가 필요하다.` : "적어도 두 종류가 필요하다."}`,
       small.work,
       big.work,
-      `가 모둠의 작은 병을 먼저 고른다. 그 병이 맞는 모둠은 가 모둠과 같은 종류를 쓰면 된다. 작은 병이 맞지 않는 모둠은 모두 ${names[last]} 모둠과 같은 큰 병을 쓸 수 있어야 한다.`,
+      `종류가 늘지 않으려면 작은 병이 맞지 않는 모둠은 큰 병을 써야 한다. 큰 병은 ${big.available[0]}부터여서 ${middle.map((t) => `${t.name} 모둠의 ${t.low}`).join(", ")}보다 크므로 어디까지 되는지 살핀다.`,
       ...checks,
-      `실제로 작은 병을 ${one[0]}, 큰 병을 ${one[1]}로 고르면 가 모둠은 ${one[0]}, ${names[last]} 모둠은 ${one[1]}을 쓴다. ${teams
-        .slice(1, last)
-        .map(
-          ([a, b], i) =>
-            `${names[i + 1]} 모둠은 ${a}부터 ${b}까지에 드는 ${one[1]}을 쓸 수 있다.`,
-        )
-        .join(" ")} 따라서 두 종류면 충분하다.`,
-      `가 모둠의 선택을 하나도 빠뜨리지 않았고 각 경우에 남긴 큰 병으로 나머지 모둠의 조건도 맞출 수 있다. 들이를 작은 것부터 $\\mathrm{mL}$ 단위로 묶으면 답은 ${answer}이다.`,
+      `실제로 ${smallTeam} 모둠이 ${one[0]}, ${bigTeam} 모둠이 ${one[1]}을 고르면 ${middle.map((t) => `${t.name} 모둠도 ${t.low}부터 ${t.high}까지여서 ${one[1]}을 쓸 수 있다.`).join(" ")}${finalGroup} ${count}종류면 충분하다.`,
+      `작은 병마다 가능한 큰 병을 모두 찾았다. ${extra ? `각 짝에 ${names[outside]} 모둠이 고를 수 있는 ${list(extra.available)} 중 하나씩을 넣는다. ${ways.length}쌍에 ${extra.available.length}가지씩이므로 ${times(ways.length, extra.available.length)}가지이다. ` : ""}따라서 답은 ${answer}이다.`,
     ],
     methods: [
       mark(
-        `가 모둠에 가능한 가장 큰 ${ml(teams[0][1])}보다 ${names[last]} 모둠에 필요한 ${ml(teams[last][0])}가 커서 두 종류가 꼭 필요함을 보인다.`,
-        `가 모둠이 원하는 가장 큰 들이를 ${ml(teams[0][1])}로 고쳐 나타낸다.`,
-        `한 병이 ${names[last]} 모둠의 조건을 만족하면 적어도 ${ml(teams[last][0])}이므로 가에는 쓸 수 없다고 설명한다.`,
-        `이웃한 두 모둠끼리 원하는 들이가 겹치므로 한 종류면 된다고 본다.`,
+        `${smallTeam} 모둠의 ${ml(teams[first][1])}보다 ${bigTeam} 모둠의 ${ml(teams[last][0])}가 크고${extra ? ` ${names[outside]} 모둠도 따로 골라야 하므로` : " 두 모둠이 함께 쓸 크기가 없으므로"} 적어도 ${count}종류가 필요함을 보인다.`,
+        `${smallTeam} 모둠이 원하는 가장 큰 들이를 ${ml(teams[first][1])}로 나타낸다.`,
+        `${ml(teams[last][0])}부터 고르는 ${bigTeam} 모둠의 병을 먼저 정하고 ${smallTeam} 모둠${extra ? `과 ${names[outside]} 모둠이 모두 다른 병을 고를 수밖에 없음` : "이 같은 병을 고를 수 없음"}을 보인다.`,
+        extra
+          ? `${names[outside]} 모둠이 원하는 들이는 다른 모둠과 전혀 겹치지 않는다는 점을 놓친다.`
+          : `이웃한 두 모둠끼리 원하는 들이가 겹치므로 한 종류면 된다고 본다.`,
       ),
       mark(
-        `${ml(step)} 단위로 가 모둠의 ${small.available.length}가지와 ${names[last]} 모둠의 ${big.available.length}가지를 양 끝까지 찾는다.`,
-        `가 모둠에 쓸 수 있는 ${list(small.available)}을 빠짐없이 적는다.`,
+        `${ml(step)} 단위로 ${smallTeam} 모둠의 ${small.available.length}가지와 ${bigTeam} 모둠의 ${big.available.length}가지${extra ? `, ${names[outside]} 모둠의 ${extra.available.length}가지` : ""}를 양 끝까지 찾는다.`,
+        `${smallTeam} 모둠에 쓸 수 있는 ${list(small.available)}을 빠짐없이 적는다.`,
         `각 모둠이 원하는 큰 들이에서 ${ml(step)}씩 빼서 작은 들이에 닿을 때까지 적는다.`,
         `끝값이 빠진다고 생각하여 ${ml(small.available[0])}를 제외한다.`,
       ),
       mark(
-        `작은 병이 맞지 않는 모둠을 큰 병으로 모두 채워야 한다고 설명하고 ${ways.length}가지 모두 가능함을 보인다.`,
-        `${tuple(one)}로 모든 모둠이 쓸 수 있는 병을 각각 하나씩 정한다.`,
-        `큰 들이 ${list(big.available)} 중 하나씩을 먼저 정한 뒤 쓸 수 없는 모둠끼리 함께 고를 수 있는 작은 들이를 남긴다.`,
-        `가 모둠과 ${names[last]} 모둠만 보고 ${tuple([small.available[0], big.available.at(-1)!])}까지 포함한다.`,
+        `작은 병이 맞지 않는 모둠을 큰 병으로 모두 채워야 한다고 설명하고 ${choices.length}가지 모두 가능함을 보인다.`,
+        `${tuple(choices[0])}로 모든 모둠이 쓸 수 있는 병을 각각 하나씩 정한다.`,
+        `큰 병을 ${list(big.available)} 중 하나씩 정한 뒤 가운데에서 그 병을 못 쓰는 모둠끼리 함께 고를 수 있는 작은 병을 남긴다.${extra ? ` 여기에 ${names[outside]} 모둠에 맞는 들이를 하나씩 붙인다.` : ""}`,
+        `${middle[0].name} 모둠이 쓸 수 있는 병이 없는데도 ${tuple(example)}까지 포함한다.`,
       ),
     ],
   };
@@ -150,7 +185,7 @@ export const orders = measure({
       content,
       figure,
       new RegExp(
-        String.raw`^물병의 들이는 \$([1-9]\d{1,2})\\,\\mathrm\{mL\}\$ 단위로만 정합니다\. 가 모둠은 ${band}, 나 모둠은 ${band}, 다 모둠은 ${band}(?:, 라 모둠은 ${band})?를 원합니다\. 두 끝의 들이도 고를 수 있습니다\. 모둠마다 한 크기씩 골라 가장 적은 종류로 주문하려 합니다\. 종류 수와 가능한 들이의 모임을 모두 구하고, 까닭을 써 보세요\.$`,
+        String.raw`^물병은 \$([1-9]\d{1,2})\\,\\mathrm\{mL\}\$ 단위로 만듭니다\. 가 모둠은 ${band}, 나 모둠은 ${band}, 다 모둠은 ${band}(?:, 라 모둠은 ${band})?를 원합니다\. 양 끝도 고를 수 있습니다\. 모둠마다 한 크기씩 고를 때 가장 적은 종류 수와 그때 가능한 들이를 묶어 모두 구하고, 까닭을 써 보세요\.$`,
       ),
     );
     const pitch = Number(step);

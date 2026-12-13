@@ -60,8 +60,8 @@ function make([
   const boundary = (name: string, added: number) => {
     const n = edge(added);
     return bothRise
-      ? `${name}는 ${added}초를 더해 60초를 채워야 한다. ${minus(60, added)}초에서 ${plus(n, added)}초가 되고, 1초 적은 ${minus(n, 1)}초에서는 ${plus(n - 1, added)}초밖에 되지 않는다. 따라서 적어도 ${n}초이다.`
-      : `${name}는 ${added}초를 더해도 59초를 넘지 않아야 한다. ${minus(59, added)}초에서 ${plus(n, added)}초가 되고, 1초 많은 ${plus(n, 1)}초에서는 ${plus(n + 1, added)}초가 된다. 따라서 많아야 ${n}초이다.`;
+      ? `${name}는 적어도 ${minus(60, added)}초이다. 이때 ${plus(n, added)}초이고 ${minus(n, 1)}초에서는 ${plus(n - 1, added)}초뿐이다.`
+      : `${name}는 많아야 ${minus(59, added)}초이다. 이때 ${plus(n, added)}초이고 ${plus(n, 1)}초에서는 ${plus(n + 1, added)}초가 된다.`;
   };
   const adjust = bothRise ? plus : minus;
   const choices = range(0, slack)
@@ -69,15 +69,14 @@ function make([
       const j = slack - i;
       const left = bothRise ? a + i : a - i,
         right = bothRise ? b + j : b - j;
-      const check = (x: number, d: number) =>
-        `${plus(x, d)}초${bothRise ? `에서 60초를 1분으로 바꾸면 ${minus(x + d, 60)}초` : ""}`;
+      const today = `${plus(left, extraM)}초, ${plus(right, extraD)}초`;
+      const check = bothRise
+        ? `${today}에서 1분씩 올리면 ${minus(left + extraM, 60)}초, ${minus(right + extraD, 60)}초가 남는다.`
+        : `${today}로 둘 다 60초보다 적다.`;
       return {
-        i,
-        j,
         left,
-        right,
         key: tuple([left, right]),
-        proof: `민서의 ${a}초에${bothRise ? "" : "서"} ${i}초를 ${bothRise ? "더하면" : "빼면"} 다온이의 ${b}초에${bothRise ? "" : "서"} ${minus(slack, i)}초를 ${bothRise ? "더한다" : "뺀다"}. 어제 초 부분은 ${adjust(a, i)}, ${adjust(b, j)}이고 합은 ${plus(left, right)}초이다. 오늘 민서는 ${check(left, extraM)}, 다온이는 ${check(right, extraD)}가 되어 ${bothRise ? "둘 다 1분씩 올라간다" : "둘 다 60초가 되지 않는다"}.`,
+        proof: `민서 몫이 ${i}초이면 다온이 몫은 ${minus(slack, i)}초이다. 어제는 ${adjust(a, i)}초, ${adjust(b, j)}초로 합이 ${plus(left, right)}초이다. 오늘은 ${check}`,
       };
     })
     .sort((x, y) => x.left - y.left);
@@ -97,22 +96,22 @@ function make([
     branch: bothRise
       ? "오늘 두 사람에게서 따로 올림"
       : "어제 두 시간을 합할 때만 올림",
-    content: `어제 민서는 ${minseo}분 몇 초, 다온이는 ${daon}분 몇 초 동안 책을 읽었습니다. 두 사람이 읽은 시간의 합은 ${totalMinutes}분 ${totalSeconds}초였습니다. 오늘은 어제보다 민서가 ${extraM}초, 다온이가 ${extraD}초 더 읽었고, 분을 나타내는 수는 어제와 비교해 ${changed}. 어제 두 사람이 읽은 시간에서 초를 나타내는 수를 민서, 다온 순서로 짝지어 모두 구하고, 까닭을 써 보세요.`,
+    content: `책을 읽은 시간은 모두 초 단위로 딱 떨어집니다. 어제 민서는 ${minseo}분 몇 초, 다온이는 ${daon}분 몇 초 동안 책을 읽었습니다. 두 기록의 합은 ${totalMinutes}분 ${totalSeconds}초였습니다. 오늘은 어제보다 민서가 ${extraM}초, 다온이가 ${extraD}초 더 읽었고, 분을 나타내는 수는 어제와 비교해 ${changed}. 어제 기록의 초 부분을 민서, 다온 순서로 짝지어 모두 구하고, 까닭을 써 보세요.`,
     answer,
     steps: [
-      `각자 읽은 시간의 초 부분은 0부터 59까지이다. 두 초 부분을 더하면 많아야 ${plus(59, 59)}초로 ${plus(60, 60)}초보다 적으므로 60초를 1분으로 바꾸는 일은 많아야 한 번이다.`,
-      `어제 분끼리 더하면 ${plus(minseo, daon)}분이다. ${carried ? `기록된 합 ${totalMinutes}분과는 ${minus(totalMinutes, minutes)}분 차이가 난다. 초끼리 더해 1분을 올리고 ${totalSeconds}초가 남았으므로 어제 두 초 부분의 합은 ${plus(60, totalSeconds)}초이다.` : `기록된 합의 분 부분도 ${totalMinutes}이므로 초끼리 더해 올린 분은 없다. 어제 두 초 부분의 합은 그대로 ${totalSeconds}초이다.`}`,
-      `오늘 분을 나타내는 수가 ${bothRise ? "각각 1씩 커졌으므로 두 사람 모두" : "둘 다 그대로이므로 두 사람 모두"} 더 읽은 초를 보탤 때 ${bothRise ? "1분씩 올려야 한다" : "1분을 올려서는 안 된다"}. 이에 맞는 어제의 초 부분에서 ${edgeWord} 수를 각각 찾는다.`,
+      `초 부분은 각각 0부터 59까지이다. 합은 많아야 ${plus(59, 59)}초로 ${plus(60, 60)}초보다 적어 60초를 1분으로 바꾸는 일은 많아야 한 번이다.`,
+      `어제 분끼리 더하면 ${plus(minseo, daon)}분이다. ${carried ? `기록된 합의 분 부분보다 ${minus(totalMinutes, minutes)}분 적으므로 초끼리 더해 1분을 올렸다. 두 초 부분의 합은 ${plus(60, totalSeconds)}초이다.` : `기록된 합도 분 부분이 ${totalMinutes}이므로 올린 분이 없다. 두 초 부분의 합은 ${totalSeconds}초이다.`}`,
+      `오늘 더 읽은 초를 어제의 초 부분에 더한다. 분 부분이 ${bothRise ? "각각 1씩 커졌으므로 둘 다 60초를 채워야 한다" : "그대로이므로 둘 다 59초를 넘지 않아야 한다"}. 이에 맞는 어제의 ${edgeWord} 초 부분을 찾는다.`,
       boundary("민서", extraM),
       boundary("다온이", extraD),
-      `각자 ${edgeWord} 수를 모으면 ${plus(a, b)}초이다. 어제 초 부분의 합 ${seconds}초에 맞추려면 둘이 합쳐 ${bothRise ? minus(seconds, a + b) : minus(a + b, seconds)}초를 ${direction} 잡아야 한다. 두 사람 모두 ${bothRise ? "가장 작은 수에서 줄일" : "가장 큰 수에서 늘릴"} 수는 없으므로 이 ${slack}초만 나누면 된다.`,
+      `두 수의 합은 ${plus(a, b)}초이다. ${seconds}초에 맞추려면 ${bothRise ? minus(seconds, a + b) : minus(a + b, seconds)}초를 ${direction} 잡아야 한다. 둘 다 ${edgeWord} 수에서 시작하므로 이 ${slack}초를 나누어 민서, 다온 순으로 각각 ${bothRise ? "더한다" : "뺀다"}.`,
       ...choices.map((t) => t.proof),
-      `민서의 ${a}초에${bothRise ? "" : "서"} ${bothRise ? "더한" : "뺀"} 초가 0부터 ${slack}까지일 때를 모두 살폈다. 오늘의 분 부분은 민서가 ${bothRise ? plus(minseo, 1) : minseo}분, 다온이가 ${bothRise ? plus(daon, 1) : daon}분으로 두 사람 모두 조건에 맞는다. 각 짝의 초 부분은 모두 0부터 59 사이이고, ${carried ? `합한 ${seconds}초에서 ${minus(seconds, 60)}초가 남고 분은 ${plus(minutes, 1)}분으로 올라가므로` : `합한 ${seconds}초가 60초보다 적어 분은 ${minutes}분 그대로이므로`} 어제의 합 ${totalMinutes}분 ${totalSeconds}초도 맞다. 따라서 답은 ${answer}이다.`,
+      `민서 몫을 0초부터 ${slack}초까지 모두 살폈다. 오늘 분 부분은 ${bothRise ? plus(minseo, 1) : minseo}분, ${bothRise ? plus(daon, 1) : daon}분이다. 어제는 ${carried ? `${seconds}초에서 1분을 올리면 ${minus(seconds, 60)}초가 남아 ${plus(minutes, 1)}분 ${totalSeconds}초` : `${seconds}초가 60초보다 적어 ${minutes}분 ${seconds}초`}로 합도 맞다. 따라서 답은 ${answer}이다.`,
     ],
     methods: [
       mark(
-        `어제 두 시간의 분 부분을 합친 ${minutes}분을 기록과 비교해 두 초 부분을 더한 값이 ${seconds}초임을 보인다.`,
-        `어제 두 시간의 분 부분만 더하면 ${minutes}분임을 구한다.`,
+        `어제 두 기록의 분 부분을 합친 ${minutes}분을 기록과 비교해 두 초 부분을 더한 값이 ${seconds}초임을 보인다.`,
+        `어제 두 기록의 분 부분만 더하면 ${minutes}분임을 구한다.`,
         `두 초 부분의 합이 ${totalSeconds}초일 때와 ${totalSeconds + 60}초일 때를 따로 더해 ${totalMinutes}분에 맞는 경우만 남긴다.`,
         carried
           ? `1분으로 올린 60초를 빼놓고 두 초 부분의 합을 ${totalSeconds}초로 정한다.`
@@ -145,7 +144,7 @@ export const reading = measure({
     const [a, b, c, s, p, q, kind] = read(
       content,
       figure,
-      /^어제 민서는 \$([1-9])\$분 몇 초, 다온이는 \$([1-9])\$분 몇 초 동안 책을 읽었습니다\. 두 사람이 읽은 시간의 합은 \$([1-9]\d?)\$분 \$([0-9]|[1-5]\d)\$초였습니다\. 오늘은 어제보다 민서가 \$([1-9]|[1-5]\d)\$초, 다온이가 \$([1-9]|[1-5]\d)\$초 더 읽었고, 분을 나타내는 수는 어제와 비교해 (각각 \$1\$씩 커졌습니다|둘 다 그대로였습니다)\. 어제 두 사람이 읽은 시간에서 초를 나타내는 수를 민서, 다온 순서로 짝지어 모두 구하고, 까닭을 써 보세요\.$/,
+      /^책을 읽은 시간은 모두 초 단위로 딱 떨어집니다\. 어제 민서는 \$([1-9])\$분 몇 초, 다온이는 \$([1-9])\$분 몇 초 동안 책을 읽었습니다\. 두 기록의 합은 \$([1-9]\d?)\$분 \$([0-9]|[1-5]\d)\$초였습니다\. 오늘은 어제보다 민서가 \$([1-9]|[1-5]\d)\$초, 다온이가 \$([1-9]|[1-5]\d)\$초 더 읽었고, 분을 나타내는 수는 어제와 비교해 (각각 \$1\$씩 커졌습니다|둘 다 그대로였습니다)\. 어제 기록의 초 부분을 민서, 다온 순서로 짝지어 모두 구하고, 까닭을 써 보세요\.$/,
     );
     const increase = Number(kind.startsWith("각각"));
     const pairs: string[] = [];

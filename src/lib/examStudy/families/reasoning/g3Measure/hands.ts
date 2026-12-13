@@ -62,16 +62,16 @@ function make([
   return {
     parameters: { sua, suaCount, jun, junCount, small, large },
     branch: between ? "두 어림값 사이에 두 길이" : "두 어림값 바깥에 한 길이씩",
-    content: `한 뼘이 ${cm(sua)}인 수아는 책상 길이를 약 ${suaCount}뼘, 한 뼘이 ${cm(jun)}인 준우는 약 ${junCount}뼘으로 어림했습니다. 각자의 한 뼘을 그 횟수만큼 이은 길이가 어림값입니다. 실제 길이와의 차이를 적은 두 쪽지에 이름 없이 ${cm(small)}, ${cm(large)}만 적혀 있습니다. 실제 길이와 더 가깝게 어림한 아이를 짝지어 모두 구하고, 까닭을 써 보세요.`,
+    content: `한 뼘이 ${cm(sua)}인 수아는 책상 길이를 약 ${suaCount}뼘, 한 뼘이 ${cm(jun)}인 준우는 약 ${junCount}뼘으로 어림했습니다. 각자의 한 뼘을 그 횟수만큼 이은 길이가 어림값입니다. 두 아이가 어림값과 실제 길이의 차를 하나씩 쓴 쪽지에 이름 없이 ${cm(small)}, ${cm(large)}만 적혀 있습니다. 가능한 실제 길이와 그때 더 가깝게 어림한 아이를 짝지어 모두 구하고, 까닭을 써 보세요.`,
     answer,
     steps: [
       "두 아이의 한 뼘 길이가 다르므로 뼘 수만으로는 어림값을 비교할 수 없다. 각자의 한 뼘 길이를 어림한 뼘 수만큼 이어서 같은 단위로 나타낸다.",
       `$\\mathrm{cm}$ 단위로 수아의 어림값은 ${times(sua, suaCount)}, 준우의 어림값은 ${times(jun, junCount)}이다. ${lower}의 어림값이 작고 두 어림값의 차이는 ${minus(long, short)}이다.`,
       `실제 길이가 두 어림값 사이에 있으면 작은 값부터 실제 길이까지, 실제 길이부터 큰 값까지의 두 차이를 합하면 된다. 그러면 두 어림값의 차이는 ${plus(small, large)}이어야 한다.`,
-      `실제 길이가 두 값보다 작거나 두 값보다 크면 실제 길이에서 가까운 어림값을 지나 먼 어림값에 닿는다. 이때 두 어림값의 차이는 큰 차이에서 작은 차이를 뺀 ${minus(large, small)}이어야 한다. 두 차이가 모두 0보다 크므로 실제 길이가 어림값과 같을 수는 없다.`,
+      `실제 길이가 두 값보다 작거나 두 값보다 크면 실제 길이에서 먼 쪽 어림값까지 가려면 가까운 어림값을 지나야 한다. 이때 두 어림값의 차이는 큰 차이에서 작은 차이를 뺀 ${minus(large, small)}이어야 한다. 두 차이가 모두 0보다 크므로 실제 길이가 어림값과 같을 수는 없다.`,
       `두 계산 중 ${between ? "합" : "뺄셈의 결과"}만 ${gap}와 같다. 따라서 실제 길이는 ${between ? "두 어림값 사이에 있다" : "두 어림값보다 작거나 두 어림값보다 크다"}. ${between ? "작은 값보다는 크고 큰 값보다는 작다." : "작은 값보다 작을 때는 작은 값에, 큰 값보다 클 때는 큰 값에 더 가깝다."} 더 가까운 어림값과는 반드시 ${small}만큼 차이가 난다.`,
-      `작은 값 ${short}에 가까우면 실제 길이는 ${shortCalc}이다. 작은 값과는 ${between ? minus(first, short) : minus(short, first)}, 큰 값과는 ${minus(long, first)}만큼 차이가 나므로 ${lower}가 더 가깝다.`,
-      `큰 값 ${long}에 가까우면 실제 길이는 ${longCalc}이다. 작은 값과는 ${minus(last, short)}, 큰 값과는 ${between ? minus(long, last) : minus(last, long)}만큼 차이가 나므로 ${upper}가 더 가깝다.`,
+      `작은 값 ${short}에 가까우면 실제 길이는 ${shortCalc}이다. 작은 값과는 ${between ? minus(first, short) : minus(short, first)}, 큰 값과는 ${minus(long, first)}만큼 차이가 나므로 ${lower}의 어림값이 더 가깝다.`,
+      `큰 값 ${long}에 가까우면 실제 길이는 ${longCalc}이다. 작은 값과는 ${minus(last, short)}, 큰 값과는 ${between ? minus(long, last) : minus(last, long)}만큼 차이가 나므로 ${upper}의 어림값이 더 가깝다.`,
       `두 경우 모두 쪽지에 적힌 차이와 맞고, 두 아이 중 한 사람의 어림값이 더 가까워야 하므로 다른 경우는 없다. 따라서 답은 ${answer}이다.`,
     ],
     methods: [
@@ -110,7 +110,7 @@ export const hands = measure({
     const [w, a, h, b, x, y] = read(
       content,
       figure,
-      /^한 뼘이 \$([1-9]\d)\\,\\mathrm\{cm\}\$인 수아는 책상 길이를 약 \$([1-9])\$뼘, 한 뼘이 \$([1-9]\d)\\,\\mathrm\{cm\}\$인 준우는 약 \$([1-9])\$뼘으로 어림했습니다\. 각자의 한 뼘을 그 횟수만큼 이은 길이가 어림값입니다\. 실제 길이와의 차이를 적은 두 쪽지에 이름 없이 \$([1-9]\d?)\\,\\mathrm\{cm\}\$, \$([1-9]\d?)\\,\\mathrm\{cm\}\$만 적혀 있습니다\. 실제 길이와 더 가깝게 어림한 아이를 짝지어 모두 구하고, 까닭을 써 보세요\.$/,
+      /^한 뼘이 \$([1-9]\d)\\,\\mathrm\{cm\}\$인 수아는 책상 길이를 약 \$([1-9])\$뼘, 한 뼘이 \$([1-9]\d)\\,\\mathrm\{cm\}\$인 준우는 약 \$([1-9])\$뼘으로 어림했습니다\. 각자의 한 뼘을 그 횟수만큼 이은 길이가 어림값입니다\. 두 아이가 어림값과 실제 길이의 차를 하나씩 쓴 쪽지에 이름 없이 \$([1-9]\d?)\\,\\mathrm\{cm\}\$, \$([1-9]\d?)\\,\\mathrm\{cm\}\$만 적혀 있습니다\. 가능한 실제 길이와 그때 더 가깝게 어림한 아이를 짝지어 모두 구하고, 까닭을 써 보세요\.$/,
     ).map(Number);
     if (x === y) throw Error("뼘과 차이의 기록을 확인하세요.");
     // Any candidate differs from the first whole-cm estimate by one of

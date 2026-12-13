@@ -12,7 +12,7 @@ export {
   list,
   cm,
 } from "../g3Bridge/common";
-export { read, divide, tuple } from "../g3Reach/common";
+export { read, tuple } from "../g3Reach/common";
 export { measurePattern as qty } from "../g3Bridge/measure";
 export { n } from "@/lib/elementary/format";
 
@@ -59,18 +59,18 @@ function conversions(
   print: (x: number) => string,
 ) {
   const conversions = [...new Set(values)]
-    .filter((x) => x >= size)
+    .filter((x) => x > size)
     .map((x) => {
       const whole = Math.floor(x / size),
         rest = x % size;
       const base = whole * size;
-      const expression =
-        whole === 1 ? `${size}` : `${size}\\times${whole}=${base}`;
+      const expression = `${size}\\times${whole}=${base}`;
       const sum = rest ? `${base}+${rest}=${x}` : "";
-      const steps = whole === 1 && rest ? sum : expression;
+      const steps = whole === 1 ? sum : expression;
       return `${print(x)}는 ${unitNum(steps, small)}${whole > 1 && rest ? `에 ${unitNum(rest, small)}를 더한 ${unitNum(sum, small)}` : ""}`;
     });
-  return `${unitNum(1, large)}는 ${unitNum(size, small)}이므로 $\\mathrm{${small}}$ 단위로 맞춘다. ${conversions.join(", ")}이다.`;
+  const intro = `${unitNum(1, large)}는 ${unitNum(size, small)}이므로 $\\mathrm{${small}}$ 단위로 맞춘다.`;
+  return conversions.length ? `${intro} ${conversions.join(", ")}이다.` : intro;
 }
 export const ticks = lengths("cm", "mm", 10);
 export const path = lengths("km", "m", 1000);

@@ -60,7 +60,7 @@ function make([loop, pines, pond, flowers]: Signs): ReasoningCase {
       b,
       test,
       proof: `연못이 ${pos}에 있으면 솔숲에서 연못까지는 ${minus(pos, pines)}, 연못에서 꽃밭까지는 ${minus(last, pos)}이다. ${a > b ? minus(a, b) : minus(b, a)}만큼 차이가 나므로 ${a > b ? "솔숲에서 연못까지가" : "연못에서 꽃밭까지가"} ${m(Math.abs(a - b))} 더 길다.`,
-      check: `${plus(pines, a)}, ${plus(pos, b)}이므로 솔숲에서 출발하면 차례로 연못과 꽃밭에 닿는다. 연못까지 반대쪽 거리는 ${minus(loop, pos)}이므로 두 방향 중 짧은 거리는 ${pond}이다.`,
+      check: `${plus(pines, a)}, ${plus(pos, b)}로 연못과 꽃밭에 차례로 닿는다. 연못까지 반대쪽은 ${minus(loop, pos)}이므로 두 방향 중 짧은 거리는 ${pond}이다.`,
     };
   });
   const [near, far] = routes;
@@ -76,14 +76,14 @@ function make([loop, pines, pond, flowers]: Signs): ReasoningCase {
     content: `한 바퀴가 ${path.print(loop)}인 둘레길을 한쪽으로 돌면 문에서 출발해 솔숲, 연못, 꽃밭을 차례로 지나 문으로 돌아옵니다. 문에서 세 곳까지 두 방향 중 짧은 거리는 차례로 ${m(pines)}, ${path.print(pond)}, ${m(flowers)}입니다. 처음에 돈 방향으로 솔숲에서 연못까지와 연못에서 꽃밭까지 중 어느 쪽이 얼마나 더 긴지 가능한 경우를 모두 구하고, 까닭을 써 보세요.`,
     answer,
     steps: [
-      "문에서 같은 곳까지 가는 두 길을 이으면 한 바퀴가 된다. 짧은 거리가 어느 방향인지 모르므로 한 바퀴의 거리에서 짧은 거리를 빼면 다른 쪽 거리도 알 수 있다.",
+      "문에서 같은 곳까지 두 길을 이으면 한 바퀴이다. 짧은 쪽을 한 바퀴에서 빼면 반대쪽 거리도 알 수 있다.",
       path.work([loop, pond]),
-      `처음에 돈 방향으로 문에서부터 잰 거리로 각 자리를 나타낸다. ${distances.join(" ")}`,
+      `문에서부터 돈 거리를 살핀다. ${distances.join(" ")}`,
       `연못은 ${pond} 또는 ${reverse}에 있다. 솔숲이 ${loop - pines}에 있으면 $${loop - pines}>${reverse}$이므로 연못을 먼저 지나게 된다. 꽃밭이 ${flowers}에 있으면 $${flowers}<${pond}$이므로 연못보다 먼저 지나게 된다. 따라서 솔숲은 ${pines}, 꽃밭은 ${last}에 있어야 한다.`,
       `$${pines}<${pond}<${reverse}<${last}$이므로 연못의 두 자리가 모두 순서에 맞는다. 앞 구간과 뒤 구간을 따로 비교한다.`,
       ...routes.map((r) => r.proof),
       `첫 번째 경우에는 ${near.check} 두 번째 경우에는 ${far.check}`,
-      `두 경우 모두 꽃밭에서 문까지 남은 ${flowers}을 더하면 ${plus(last, flowers)}로 한 바퀴가 된다. 솔숲까지는 처음의 ${pines}이 반대쪽 ${loop - pines}보다 짧고, 꽃밭까지는 반대쪽 ${flowers}이 ${last}보다 짧다. 따라서 가능한 답은 ${answer}이다.`,
+      `두 경우 모두 꽃밭에서 문까지 더하면 ${plus(last, flowers)}로 한 바퀴이다. 솔숲까지는 처음의 ${pines}이 반대쪽 ${loop - pines}보다 짧고, 꽃밭까지는 반대쪽 ${flowers}이 ${last}보다 짧다. 따라서 가능한 답은 ${answer}이다.`,
     ],
     methods: [
       mark(

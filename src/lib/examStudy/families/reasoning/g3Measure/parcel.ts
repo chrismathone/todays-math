@@ -68,10 +68,8 @@ function make([ga, na, sugar]: readonly [
     const check = amounts.map((x, k) => {
       const packs = counts[k] * 1000;
       const sugarWork =
-        i === k
-          ? ` 여기에 설탕까지 더하면 ${plus(packs + empty, sugar)}이다.`
-          : "";
-      return `${name[k]} 상자의 밀가루는 ${times(1000, counts[k])}이고 빈 상자까지 합하면 ${plus(packs, empty)}이다.${sugarWork} 전체가 ${g(x)}으로 기록과 같다.`;
+        i === k ? ` 설탕을 더하면 ${plus(packs + empty, sugar)}이다.` : "";
+      return `${name[k]} 상자는 밀가루 ${times(1000, counts[k])}에 상자를 더해 ${plus(packs, empty)}이다.${sugarWork} ${g(x)}과 맞는다.`;
     });
     return {
       extra: name[i],
@@ -80,8 +78,8 @@ function make([ga, na, sugar]: readonly [
       possible,
       carry,
       answer: choice(empty, name[i], counts[0], counts[1]),
-      proof: `설탕이 ${name[i]} 상자에 들어 있으면 ${name[other]} 상자에는 밀가루 ${whole[other]}봉지가 들어 있고 빈 상자 무게는 ${g(empty)}이다. ${name[i]} 상자에서 빈 상자와 설탕을 합하면 ${plus(empty, sugar)}이다. ${add} ${conclusion}`,
-      check: `설탕을 ${name[i]} 상자에 넣은 경우를 확인한다. ${check.join(" ")}`,
+      proof: `설탕이 ${name[i]} 상자에 있으면 ${name[other]} 상자는 밀가루 ${whole[other]}봉지에 빈 상자 ${g(empty)}이다. 빈 상자와 설탕은 ${plus(empty, sugar)}이다. ${add} ${conclusion}`,
+      check: `설탕이 ${name[i]} 상자에 있을 때 ${check.join(" ")}`,
     };
   });
   const valid = options.filter((x) => x.possible);
@@ -99,13 +97,13 @@ function make([ga, na, sugar]: readonly [
     content: `가, 나 두 상자는 비었을 때 무게가 같고 각각 ${kg(1)}보다 가볍습니다. 두 상자에 ${kg(1)}짜리 밀가루 봉지를 나누어 담고 한 상자에만 ${g(sugar)}짜리 설탕 한 봉지를 더 넣었습니다. 전체 무게는 가 상자가 ${g(ga)}, 나 상자가 ${weight(na)}입니다. 빈 상자 무게, 설탕이 든 상자와 각 상자의 밀가루 봉지 수를 짝지어 모두 구하고, 까닭을 써 보세요.`,
     answer,
     steps: [
-      `설탕이 없는 쪽에는 밀가루 봉지와 상자만 있다. 밀가루 한 봉지가 꼭 ${kg(1)}이고 빈 상자는 그보다 가벼우므로 ${kg(1)}씩 떼어 내고 남는 무게가 빈 상자의 무게이다.`,
+      `밀가루는 한 봉지에 ${kg(1)}이고 빈 상자는 그보다 가볍다. 설탕이 없는 쪽에서 ${kg(1)}씩 떼고 남는 무게가 빈 상자 무게이다.`,
       kiloWork([na]),
       `가 상자의 ${ga}에서 ${times(1000, whole[0])}을 빼면 ${minus(ga, whole[0] * 1000)}이다. 나 상자의 ${na}에서 ${times(1000, whole[1])}을 빼면 ${minus(na, whole[1] * 1000)}이다. 남은 두 수 모두 1000보다 작다.`,
-      `어느 쪽에 설탕이 있는지 모르므로 두 경우를 나눈다. 빈 상자 두 개의 무게가 같으므로 설탕이 없는 쪽에서 찾은 빈 상자 무게에 설탕 ${g(sugar)}을 더해 다른 쪽의 기록과 비교한다.`,
+      `빈 상자의 무게가 같으므로 설탕이 없는 쪽에서 남은 수에 ${g(sugar)}을 더해 다른 쪽과 비교한다.`,
       ...options.map((x) => x.proof),
       ...valid.map((x) => x.check),
-      `${unique ? "한쪽만 두 기록에 맞고" : "어느 쪽에 설탕을 넣어도 두 기록에 맞고"} 설탕이 없는 쪽을 정할 때마다 빈 상자 무게와 밀가루 봉지 수가 하나로 정해진다. 따라서 답은 ${answer}이다.`,
+      `${unique ? "한쪽만 두 기록에 맞고" : "어느 쪽에 설탕을 넣어도 두 기록에 맞고"} 설탕을 넣은 쪽마다 빈 상자 무게와 밀가루 봉지 수가 정해진다. 따라서 답은 ${answer}이다.`,
     ],
     methods: [
       mark(

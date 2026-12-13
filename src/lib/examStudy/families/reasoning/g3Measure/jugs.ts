@@ -56,7 +56,7 @@ function make([small, middle, big, first, second]: Lab): ReasoningCase {
           : `$${small}<${middle}<${pour}<${big}$`;
     const tie =
       pour === middle || pour === big
-        ? ` ${pour}인 통은 꼭 차지만 넘치지 않는다.`
+        ? ` ${pour}인 통에는 부은 물이 꼭 맞는다.`
         : "";
     return `${names}에 ${pour}씩 부을 때 ${chain}이다.${tie} ${one ? `${single}인 통만 넘친다` : `${single}인 통만 넘치지 않는다`}. 따라서 두 통 중 하나는 반드시 ${single}인 통이다.`;
   }
@@ -83,7 +83,7 @@ function make([small, middle, big, first, second]: Lab): ReasoningCase {
           ? `두 번째에 필요한 ${right}는 다에 있어야 하므로 가에는 ${a}이 남는다`
           : center === right
             ? `첫 번째에 필요한 ${left}는 가에 있어야 하므로 다에는 ${c}이 남는다`
-            : `두 번에 필요한 들이표가 모두 남아 있으므로 가는 ${a}, 다는 ${c}이다`;
+            : `두 실험에 필요한 들이표가 모두 남아 있으므로 가에는 ${a}, 다에는 ${c}을 붙인다`;
       logic.push(`나의 들이가 ${center}이면 ${reason}.`);
       assignments.push([a, center, c]);
     }

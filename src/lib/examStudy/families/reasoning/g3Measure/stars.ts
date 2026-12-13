@@ -9,6 +9,7 @@ import {
   plus,
   range,
   read,
+  tuple,
 } from "./common";
 
 type Round = readonly [
@@ -45,7 +46,7 @@ function make([a, b, c, two, one]: Round): ReasoningCase {
     high: x + one,
     left: x - two,
     right: x + two,
-    work: `어림값이 ${x}이면 ${minus(x, one)}부터 ${plus(x, one)}까지 별을 받는다. 그중 ${minus(x, two)}부터 ${plus(x, two)}까지는 두 개, 나머지는 한 개이다.`,
+    work: `${x}에서는 ${minus(x, one)}부터 ${plus(x, one)}까지 별을 받고, 그중 ${minus(x, two)}부터 ${plus(x, two)}까지는 두 개이다.`,
   }));
   const { low, high } = bands[1];
   // Partition the middle child's band where any child's award changes.
@@ -71,7 +72,7 @@ function make([a, b, c, two, one]: Round): ReasoningCase {
       end,
       counts,
       total,
-      work: `${where}는 차례로 ${list(counts, "개")}이다. ${plus(u, v)}, ${plus(u + v, w)}이므로 ${total === 3 ? "맞는다" : `합이 ${total}개라서 맞지 않는다`}.`,
+      work: `${where}는 ${tuple(counts)}로 ${plus(u, v)}, ${plus(u + v, w)}이므로 ${total === 3 ? "맞는다" : "맞지 않는다"}.`,
     };
   });
   const accepted = pieces.filter((p) => p.total === 3);
@@ -84,7 +85,7 @@ function make([a, b, c, two, one]: Round): ReasoningCase {
     const awards = guesses.map((n) =>
       Math.abs(n - x) <= two ? 2 : Math.abs(n - x) <= one ? 1 : 0,
     );
-    return `${x}일 때는 ${diffs.join(", ")}이므로 ${list(awards, "개")}를 받는다.`;
+    return `${x}에서는 ${diffs.join(", ")}이므로 별은 ${tuple(awards)}이다.`;
   });
   return {
     parameters: { a, b, c, two, one },
@@ -94,15 +95,15 @@ function make([a, b, c, two, one]: Round): ReasoningCase {
     content: `세 아이가 선반 길이를 ${cm(a)}, ${cm(b)}, ${cm(c)}로 어림했습니다. 잰 길이는 $1\\,\\mathrm{cm}$ 단위로 딱 떨어집니다. 잰 길이와 어림값의 차이가 ${cm(two)}까지면 별 두 개, 그보다 크고 ${cm(one)}까지면 한 개, 나머지는 받지 못합니다. 세 아이가 받은 별이 모두 세 개라면 잰 길이로 가능한 값을 모두 구하고, 까닭을 써 보세요.`,
     answer,
     steps: [
-      "한 아이가 받을 수 있는 별은 많아야 두 개이므로 별 세 개를 받으려면 두 아이가 두 개와 한 개를 나누어 받거나 세 아이가 한 개씩 받아야 한다.",
-      `가운데 어림값 ${cm(b)}를 쓴 아이는 꼭 별을 받는다. 이 아이가 별을 못 받는다면 잰 길이와의 차이가 ${cm(one)}보다 크다. 잰 길이가 ${cm(b)}보다 작으면 ${cm(c)}가 더 멀고, 크면 ${cm(a)}가 더 멀다. 이처럼 두 아이가 별을 못 받으면 나머지 한 아이만으로는 세 개가 될 수 없다.`,
-      `길이를 $\\mathrm{cm}$ 단위로 나타낸다. 어림값에서 ${one}을 뺀 길이부터 ${one}을 더한 길이까지는 별을 받고, 그 안에서 양쪽으로 ${two}만큼까지는 두 개를 받는다. 모두 양 끝을 포함한다.`,
+      "한 명은 많아야 두 개를 받으므로 세 개는 두 명이 두 개와 한 개로 나누거나 세 명이 하나씩 받아야 한다.",
+      `${cm(b)}로 어림한 아이가 별을 못 받으면 많아야 한 명만 받는다. 잰 길이가 ${cm(b)}보다 작으면 ${cm(c)}가, 크면 ${cm(a)}가 더 멀기 때문이다.`,
+      `$\\mathrm{cm}$ 단위로 어림값에서 양쪽으로 ${one}까지 별을 받는다. 그 안에서 차이가 ${two}까지면 두 개, 나머지는 한 개이다.`,
       ...bands.map((t) => t.work),
-      `따라서 ${low}부터 ${high}까지만 살피면 된다. ${minus(low, 1)}에서는 가운데 값과의 차이가 ${minus(b, low - 1)}, ${plus(high, 1)}에서도 ${minus(high + 1, b)}이므로 이보다 더 멀어져도 안 된다.`,
-      `잰 길이가 1씩 늘 때 어느 아이든 별의 개수가 달라지는 곳에서 나눈다. 별의 개수는 어림값 ${list(guesses)}의 순서로 적는다.`,
+      `가운데 아이가 별을 받는 ${low}부터 ${high}까지만 된다. ${minus(low, 1)}에서는 ${minus(b, low - 1)}, ${plus(high, 1)}에서는 ${minus(high + 1, b)}만큼 멀어 안 된다.`,
+      `별의 수가 바뀌는 곳마다 나누어 ${list(guesses)} 순으로 별의 수를 적고 더한다.`,
       ...pieces.map((p) => p.work),
-      `남은 길이에서 세 어림값과의 차이를 직접 구해도 맞는다. ${verification.join(" ")}`,
-      `${allOne ? "세 아이가 한 개씩 받는 길이도 함께 넣어야 한다" : "세 아이가 한 개씩 받는 길이는 없고 두 아이가 두 개와 한 개를 받는 길이만 남는다"}. 따라서 가능한 길이는 ${answer}이다.`,
+      `남은 길이로 세 차이를 확인한다. ${verification.join(" ")}`,
+      `${allOne ? "한 개씩 받는 경우도 있다" : "남은 경우에는 모두 두 명이 별을 받는다"}. 따라서 가능한 길이는 ${answer}이다.`,
     ],
     methods: [
       mark(
