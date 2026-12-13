@@ -820,7 +820,7 @@ export function CommentarySection({
  */
 function BlogExtensionInstall() {
   const ref = useRef<HTMLDialogElement>(null);
-  // 확장이 이 화면에 붙어 있으면 «확장 연결됨»(흐리게), 아니면 «확장 설치»를 강조한다(원장님 2026-12-14 «설치여부를 체크해서 강조»).
+  // 확장이 이 화면에 붙어 있으면 «확장 설치됨»(흐리게), 아니면 «확장 설치»를 강조한다(원장님 2026-12-14 «설치여부를 체크해서 강조»).
   // 시크릿 창 · 옛 판(1.0.1 이하)도 «없음»으로 보여 설치 · 갱신을 권한다.
   const [installed, setInstalled] = useState(false);
   useEffect(
@@ -839,7 +839,7 @@ function BlogExtensionInstall() {
             : "복사 뒤 네이버 블로그 글쓰기 창에 붙여넣는 크롬 확장 설치 안내"
         }
       >
-        {installed ? "확장 연결됨" : "확장 설치"}
+        {installed ? "확장 설치됨" : "확장 설치"}
       </button>
       <dialog ref={ref} className={b.dialog} aria-labelledby="blog-ext-h">
         <div className={b.dialogHead}>
