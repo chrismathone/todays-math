@@ -494,3 +494,187 @@
 @container (min-width: 1240px) {
   .top, .body, .bottom { max-width: min(1120px, calc(100cqw - 240px)); }
 }
+
+/* 다음 줄 쓰기(H1 · H2) — 판의 높이는 화면이 정하고, 풀이가 길면 판 안에서 읽어요. */
+@font-face {
+  font-family: "Stepwise Italic X";
+  src: url("katex/dist/fonts/KaTeX_Math-Italic.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0078;
+}
+.writingRoot { display: flex; flex-direction: column; height: 100dvh; }
+.writingRoot .top, .writingRoot .bottom { width: 100%; flex: none; }
+.writingRoot .body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.writingRoot .segRow { flex: none; }
+.writingRoot .writingWorkspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 16px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+.writingWorkspace .source { padding: 0; min-height: 0; display: flex; flex-direction: column; }
+.writingWorkspace .source > .board { flex: 1; }
+.writingWorkspace .trailList { min-height: 0; }
+.writingWorkspace .tray { flex: none; }
+.writingWorkspace .board, .writingWorkspace .questionBoard { min-height: 0; }
+.writingWorkspace .questionBoard {
+  margin-bottom: calc(var(--tray-height) + var(--tray-overlap));
+  overflow: auto;
+}
+.writtenBoard {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  --writing-line: color-mix(in srgb, currentColor 24%, transparent);
+}
+.writtenBoard .sourceLabel { font-weight: 700; }
+.writtenProblem, .writtenLine {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 2.5fr) minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 7px;
+}
+.writtenProblem { margin: 6px 0; font-size: 28px; }
+.writtenProblem > .equationRow { grid-column: 2; }
+.equationRow {
+  display: grid;
+  grid-template-columns: var(--axis, 50%) max-content minmax(0, 1fr);
+  column-gap: 6px;
+  min-width: 0;
+  line-height: 1.28;
+}
+.equationLeft, .equationRight { min-width: 0; white-space: nowrap; }
+.equationLeft { text-align: right; }
+.equationLeft > span, .equationRight > span { display: inline-block; }
+.equationEquals { font-size: 22px; }
+.writtenProblem > .equationWide { grid-column: 1 / -1; display: block; text-align: center; }
+.equationRow.equationWrap { display: block; overflow-x: auto; }
+.equationWrap .equationLeft, .equationWrap .equationRight { white-space: normal; }
+.equationWrap .equationLeft > span, .equationWrap .equationRight > span { display: inline; }
+.equationWide .equationEquals, .equationWrap .equationEquals { margin-inline: 6px; }
+.writtenTrail {
+  min-height: 0;
+  overflow: auto;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--writing-line);
+}
+.writtenLine { padding: 9px 0; border-bottom: 1px solid var(--writing-line); font-size: 23px; }
+.writtenNumber, .writtenLabel { color: var(--board-tag); font-size: 12px; line-height: 1.3; }
+.writtenNumber { text-align: center; }
+.writtenLabel { font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
+.writtenRule { display: block; font-weight: 500; }
+.writtenRecord { font-size: 13px; color: var(--muted); margin-top: 3px; overflow-wrap: anywhere; }
+.viewedTag {
+  display: table;
+  padding: 2px 5px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.viewedTag[data-hint="0"] { border-color: transparent; padding: 2px 0; }
+.twinNote { color: var(--board-tag); font-size: 14px; }
+
+.writingEditor {
+  --write-line: color-mix(in srgb, var(--board-ink) 34%, transparent);
+  --write-fill: color-mix(in srgb, var(--board-ink) 7%, transparent);
+  --write-hover: color-mix(in srgb, var(--board-ink) 14%, transparent);
+  display: grid;
+  gap: 12px;
+}
+.writingForm { display: grid; min-width: 0; gap: 8px; }
+.writingForm label { font-size: 17px; font-weight: 750; }
+.writeInputRow { display: flex; gap: 8px; }
+.writeInput {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  padding: 4px 9px;
+  border: 1px solid var(--write-line);
+  border-radius: 7px;
+  color: var(--board-ink);
+  background: var(--write-fill);
+  caret-color: var(--board-tag);
+  font: 400 25px/1.2 "Stepwise Italic X", KaTeX_Main, serif;
+}
+.writeInput:focus-visible { outline: 2px solid var(--board-tag); outline-offset: 1px; }
+button.writeControl {
+  min-height: 40px;
+  padding: 4px 9px;
+  border: 1px solid var(--write-line);
+  border-radius: 7px;
+  background: var(--write-fill);
+  font: 700 14px/1.25 var(--font-pretendard), system-ui, sans-serif;
+  cursor: pointer;
+}
+.writeControl:not(:disabled):hover { background: var(--write-hover); }
+.writeControl:disabled { opacity: .55; cursor: default; }
+.writeControl.writeSubmit {
+  min-height: 44px;
+  color: var(--board-base);
+  background: var(--board-tag);
+  border-color: transparent;
+  white-space: nowrap;
+}
+.writeControl.writeSubmit:not(:disabled):hover { background: var(--board-tag); filter: brightness(.9); }
+.writeFeedback { color: var(--board-tag); font-size: 14px; line-height: 1.4; }
+.writeFeedback:empty { display: none; }
+.writeFeedback[data-tone="wrong"] {
+  color: var(--board-accent);
+  border-inline-start: 2px solid currentColor;
+  padding: 4px 7px;
+  background: var(--write-fill);
+}
+.keyboardOptions { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
+.writeKeypad { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.writeKeypad[hidden] { display: none; }
+.writeKeypad .writeControl { padding: 0 2px; font-size: 17px; }
+.writeKeypad .writeControl:last-child { grid-column: span 2; font-size: 13px; }
+.hintLadder { display: grid; gap: 4px; min-width: 0; }
+.hintLadder .writeControl { justify-self: end; margin-top: 3px; }
+.hintRow {
+  display: grid;
+  grid-template-columns: 45px minmax(0, 1fr);
+  gap: 4px;
+  padding: 5px 6px;
+  color: var(--board-ink);
+  font-size: 13px;
+  line-height: 1.3;
+  border-bottom: 1px solid var(--write-line);
+}
+.hintRow > span { color: var(--board-tag); font-weight: 700; }
+.hintRow[data-open="false"] > div { opacity: .75; }
+@media (max-width: 720px) {
+  .writingRoot .topTools { display: contents; }
+  .writingRoot .top { justify-content: flex-start; gap: 7px 10px; }
+  .writingRoot .top > .brand { margin-right: auto; }
+  .writingRoot .body { padding-inline: 8px; }
+  .writingRoot .bottom { padding-bottom: 6px; }
+  .writingRoot .writingWorkspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(115px, 1fr) auto; gap: 6px; }
+  .writingWorkspace .board {
+    --frame-width: 9px;
+    --tray-height: 19px;
+    --tray-overlap: -4px;
+    padding: calc(var(--frame-width) + 7px) calc(var(--frame-width) + 8px);
+  }
+  .writingWorkspace .source { --tray-height: 19px; }
+  .writingWorkspace .tray { height: 19px; margin-top: -4px; }
+  .writingWorkspace .tray::after { height: 24px; bottom: 4px; }
+  .writingWorkspace .questionBoard { margin-bottom: 0; }
+  .writingEditor { gap: 6px; }
+  .writingForm { gap: 5px; }
+  .writeKeypad .writeControl { min-height: 42px; }
+  .writtenProblem { font-size: 24px; margin-block: 3px; }
+  .writtenLine { font-size: 20px; padding-block: 5px; }
+  .hintRow { padding-block: 3px; }
+  .hintLadder .writeControl { min-height: 36px; }
+}

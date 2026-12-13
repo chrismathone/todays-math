@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within, act } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { StepwiseDemo } from "@/components/stepwise/StepwiseDemo";
 
 /**
@@ -9,6 +10,133 @@ const skip = () => {
   // 연달아 누름 막기(250ms)와 무관한 시연 단추
   fireEvent.click(screen.getByRole("button", { name: "다음 구간으로(시연)" }));
 };
+
+const lineInput = () =>
+  screen.getByRole<HTMLInputElement>("textbox", { name: "다음 줄을 써요" });
+
+describe("안내 풀이 — 다음 줄 쓰기", () => {
+  it("물리 자판으로 두 줄을 쓰고 Enter로 문항을 마쳐요", async () => {
+    const user = userEvent.setup();
+    render(<StepwiseDemo initialSeed={1} />);
+    skip();
+    await user.type(lineInput(), "3X=12{Enter}");
+    await user.type(lineInput(), "x=4{Enter}");
+    expect(
+      screen.getByRole("list", { name: "줄마다 쓴 힌트" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /다음 문제/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("폰은 자판을 항상 펴고 숫자 순서대로 두 줄을 써요", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query === "(pointer: coarse)",
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+    try {
+      const user = userEvent.setup();
+      render(<StepwiseDemo initialSeed={1} />);
+      skip();
+      expect(lineInput()).toHaveAttribute("inputmode", "none");
+      const keys = within(screen.getByRole("group", { name: "수식 자판" }));
+      expect(keys.getAllByRole("button").map((key) => key.textContent)).toEqual(
+        [
+          "1",
+          "2",
+          "3",
+          "x",
+          "(",
+          ")",
+          "4",
+          "5",
+          "6",
+          "+",
+          "−",
+          "=",
+          "7",
+          "8",
+          "9",
+          "0",
+          "지우기",
+        ],
+      );
+      for (const answer of ["3x=12", "x=4"]) {
+        for (const key of answer)
+          await user.click(keys.getByRole("button", { name: key }));
+        await user.click(screen.getByRole("button", { name: "줄 넣기" }));
+      }
+      expect(
+        screen.getByRole("button", { name: /다음 문제/ }),
+      ).toBeInTheDocument();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("조합 중 Enter, isComposing, 키 코드 229는 막고 조합이 끝난 뒤 다듬어요", () => {
+    render(<StepwiseDemo initialSeed={1} />);
+    skip();
+    const field = lineInput();
+    fireEvent.compositionStart(field);
+    fireEvent.input(field, {
+      target: { value: "3ㅌ-6=X+4" },
+      isComposing: true,
+    });
+    expect(field).toHaveValue("3ㅌ-6=X+4");
+    expect(fireEvent.keyDown(field, { key: "Enter" })).toBe(false);
+    fireEvent.submit(field.form!);
+    expect(screen.queryByText("식으로 읽지 못했어요.")).toBeNull();
+    fireEvent.compositionEnd(field);
+    expect(field).toHaveValue("3x−6=x+4");
+    expect(fireEvent.keyDown(field, { key: "Enter", isComposing: true })).toBe(
+      false,
+    );
+    expect(fireEvent.keyDown(field, { key: "Enter", keyCode: 229 })).toBe(
+      false,
+    );
+    expect(fireEvent.keyDown(field, { key: "Enter" })).toBe(true);
+  });
+
+  it("곱셈 기호와 x를 다듬고 편집한 자리의 커서를 유지해요", () => {
+    render(<StepwiseDemo initialSeed={1} />);
+    skip();
+    const field = lineInput();
+    fireEvent.input(field, { target: { value: "3 * X - 2 × (x)=4" } });
+    expect(field).toHaveValue("3x − 2(x)=4");
+    field.setSelectionRange(1, 1);
+    const user = userEvent.setup();
+    return user.keyboard("ㅌ").then(() => {
+      expect(field).toHaveValue("3xx − 2(x)=4");
+      expect(field.selectionStart).toBe(2);
+    });
+  });
+
+  it("선생님 보기에 틀린 줄, 힌트, 쌍둥이 결과를 써요", async () => {
+    const user = userEvent.setup();
+    render(<StepwiseDemo initialSeed={1} />);
+    skip();
+    await user.type(lineInput(), "3x=24{Enter}");
+    for (const level of [1, 2, 3]) {
+      await user.click(
+        screen.getByRole("button", { name: `힌트 ${level} 열기` }),
+      );
+    }
+    await user.type(lineInput(), "x=4{Enter}");
+    expect(screen.getByText("이번엔 힌트 없이 한 번 더")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "아직 모르겠어요" }));
+    await user.click(screen.getByRole("button", { name: "선생님 보기" }));
+    expect(screen.getByText(/틀린 줄/)).toBeInTheDocument();
+    expect(screen.getByText("연 힌트 · 그 줄")).toBeInTheDocument();
+    expect(screen.getByText("쌍둥이 · 멈췄어요")).toBeInTheDocument();
+  });
+});
 
 describe("진행 표시 — H1 기본, 드롭다운으로 H3", () => {
   it("처음에는 H1 이름표 줄 — 구간 다섯, 지금은 몸풀기", () => {

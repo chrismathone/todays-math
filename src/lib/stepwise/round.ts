@@ -94,7 +94,18 @@ export const ROLE_LABEL: Record<RoundRole, string> = {
   why: "무엇을 했나",
 };
 
-/** 한 물음의 기록 — 첫 선택과 다시 고른 것을 가른다. */
+export type WritingHint = 0 | 1 | 2 | 3;
+
+export interface WrittenAnswer {
+  equation?: string;
+  hint: WritingHint;
+  attempts: readonly string[];
+  shown: boolean;
+  twin?: boolean;
+  outcome?: "solved" | "stopped";
+}
+
+/** 한 물음의 기록 — 보기 선택이나 학생이 직접 쓴 줄을 남긴다. */
 export interface QuestionRecord {
   round: number;
   itemIndex: number;
@@ -109,7 +120,8 @@ export interface QuestionRecord {
   /** 고른 보기 번호(0부터) — 차례대로. */
   picks: number[];
   answerIndex: number;
-  /** «아직 모르겠어요» 또는 두 번 틀려 풀이를 연 것. */
+  written?: WrittenAnswer;
+  /** 풀이를 열었거나 힌트의 «그 줄»을 본 것. */
   revealed: boolean;
   /** 자동으로 채운 단계 — 성공으로 세지 않는다. */
   autoFilled: boolean;
@@ -120,10 +132,20 @@ export interface QuestionRecord {
 }
 
 export const firstTry = (r: QuestionRecord) =>
-  !r.revealed && !r.autoFilled && r.picks[0] === r.answerIndex;
+  !r.revealed &&
+  !r.autoFilled &&
+  (r.written
+    ? Boolean(r.written.equation) &&
+      !r.written.shown &&
+      r.written.hint === 0 &&
+      r.written.attempts.length === 0
+    : r.picks[0] >= 0 && r.picks[0] === r.answerIndex);
 const missed = (r: QuestionRecord) =>
   !r.autoFilled &&
-  (r.revealed || (r.picks.length > 0 && r.picks[0] !== r.answerIndex));
+  (r.revealed ||
+    (r.written
+      ? r.written.attempts.length > 0
+      : r.picks.length > 0 && r.picks[0] !== r.answerIndex));
 const GUIDED_ROLES: ReadonlySet<RoundRole> = new Set([
   "full",
   "focused",
@@ -147,7 +169,8 @@ export function masteredKinds(
   const asked = new Map<StepKind, QuestionRecord[]>();
   const autoSince = new Map<StepKind, number>();
   for (const r of records) {
-    if (!r.kind || !GUIDED_ROLES.has(r.role) || r.forced) continue;
+    if (!r.kind || !GUIDED_ROLES.has(r.role) || r.forced || r.written?.twin)
+      continue;
     if (r.autoFilled) {
       autoSince.set(r.kind, (autoSince.get(r.kind) ?? 0) + 1);
       continue;
@@ -245,7 +268,13 @@ export function conceptStatus(
     distribute: { ground: [], apply: [] },
   };
   for (const r of records) {
-    if (!r.concept || !r.form || r.autoFilled || r.form === REASON_FORM)
+    if (
+      !r.concept ||
+      !r.form ||
+      r.autoFilled ||
+      r.form === REASON_FORM ||
+      r.written?.twin
+    )
       continue;
     const side = GROUND_FORMS.has(r.form) ? "ground" : "apply";
     hist[r.concept][side].push(firstTry(r));
@@ -263,7 +292,8 @@ export function weakKinds(records: readonly QuestionRecord[]): Set<StepKind> {
   // 까닭 고르기와 계산(다음 줄 · 틀린 줄)은 따로 — 까닭을 맞혔다고 계산에서 놓친 것이 지워지지 않는다(Codex 2차 2026-11-27)
   const weak = new Map<string, StepKind>();
   for (const r of records) {
-    if (!r.kind || r.autoFilled || r.role === "answer") continue;
+    if (!r.kind || r.autoFilled || r.role === "answer" || r.written?.twin)
+      continue;
     const key = `${r.kind}|${r.form === REASON_FORM ? "reason" : "apply"}`;
     if (firstTry(r)) weak.delete(key);
     else if (missed(r)) {
@@ -339,7 +369,7 @@ export function buildRecheckFor(
     // 괄호 풀기는 놓친 꼴로 다시 — 까닭을 놓쳤으면 까닭, 다음 줄을 놓쳤으면 다음 줄
     const last = [...records]
       .reverse()
-      .find((r) => r.kind === kind && !r.autoFilled);
+      .find((r) => r.kind === kind && !r.autoFilled && !r.written?.twin);
     return buildRecheckItem(kind, s, {
       distributeAsk: last?.form === REASON_FORM ? "why" : "next",
     });
