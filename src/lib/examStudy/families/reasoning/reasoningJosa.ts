@@ -6,6 +6,12 @@ function finalSound(formula: string) {
   const latex = formula.trim().replace(/\\[dt]frac/g, "\\frac");
   const direct = mathFinal(latex);
   if (direct !== null) return direct;
+  // A list ends in the last number. In y = k/x the numerator k is
+  // pronounced last ("엑스 분의 ..."), even with a symbolic denominator.
+  const list = /^(?:-?\d+(?:\.\d+)?,\s*)+(-?\d+(?:\.\d+)?)$/.exec(latex);
+  if (list) return mathFinal(list[1]);
+  const inverse = /^(?:y=)?-?\\frac\{(-?\d+)\}\{x\}$/.exec(latex);
+  if (inverse) return mathFinal(inverse[1]);
   const tuple =
     /^(?:\\left)?\(\s*-?\d+(?:\.\d+)?(?:\s*,\s*-?\d+(?:\.\d+)?)*\s*,\s*(-?\d+(?:\.\d+)?)\s*(?:\\right)?\)$/.exec(
       latex,

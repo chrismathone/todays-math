@@ -1082,7 +1082,7 @@ export const m1AlgebraLessons = [
       "같은 달의 달력에서 한 날짜와 그 바로 왼쪽 아래 칸의 날짜를 더하니 $@$이다. 두 칸 모두 같은 달의 날짜일 때 각 날짜를 가로와 세로 이동으로 설명하시오.",
     ],
     givens: (i, b) => [2 * (i + 8) + (b ? 6 : 8)],
-    explain([s, left]) {
+    explain([s], left) {
       const d = left ? 6 : 8,
         x = (s - d) / 2;
       return response(
