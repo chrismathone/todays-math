@@ -1,0 +1,2226 @@
+{
+ "id": "m1-5-4-plane-position",
+ "title": "공간에서 평면의 위치 관계",
+ "grade": "중1",
+ "chapter": "5. 기본 도형",
+ "section": "공간에서 평면의 위치 관계",
+ "order": 4,
+ "unitLabel": "중1 · Ⅴ. 기본 도형",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "직선과 평면",
+   "unit": "중1 · Ⅴ. 기본 도형",
+   "blocks": [
+    {
+     "kind": "sub",
+     "html": "공간에서 직선과 평면의 위치 관계"
+    },
+    {
+     "kind": "step",
+     "html": "① <span id=\"lp1\">한 점에서 만난다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"lp2\">직선이 평면에 포함된다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"lp3\">평행하다.</span> &nbsp;(만나지 않는다.)"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"lp-sym\">직선 $l$과 평면 $P$가 평행할 때 $l\\parallel P$</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "1",
+   "heading": "평행과 꼬인 위치",
+   "unit": "중1 · Ⅴ. 기본 도형",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"t-par\">모서리 $CG$는 면 $ABFE$와 평행하다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "면 $ABFE$ 위의 모서리와 모서리 $CG$는"
+    },
+    {
+     "kind": "step",
+     "html": "① <span id=\"t-p\">$\\overline{BF}$, $\\overline{AE}$ → 평행</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"t-s\">$\\overline{AB}$, $\\overline{EF}$ → 꼬인 위치</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"t-warn\">평면 $P$와 평행한 직선은 $P$ 위의 직선과<br>평행하거나 꼬인 위치에 있다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "2",
+   "heading": "직선과 평면의 수직",
+   "unit": "중1 · Ⅴ. 기본 도형",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "직선 $l$이 평면 $P$와 점 $H$에서 만나고<br><span id=\"v-all\">점 $H$를 지나는 $P$ 위의 모든 직선과 수직</span>일 때"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"v-sym\">$l\\perp P$</span> &nbsp;(직선 $l$은 평면 $P$의 수선)"
+    },
+    {
+     "kind": "box",
+     "html": "<b>점 $A$와 평면 $P$ 사이의 거리</b><br><span id=\"v-dist\">$\\overline{AH}$의 길이</span> &nbsp;(점 $H$는 수선의 발)"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "3",
+   "heading": "두 평면",
+   "unit": "중1 · Ⅴ. 기본 도형",
+   "blocks": [
+    {
+     "kind": "sub",
+     "html": "공간에서 두 평면의 위치 관계"
+    },
+    {
+     "kind": "step",
+     "html": "① <span id=\"pp1\">한 직선에서 만난다.</span> (교선)"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"pp2\">평행하다.</span> &nbsp;$P\\parallel Q$"
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"pp3\">일치한다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "3",
+   "heading": "두 평면의 수직",
+   "unit": "중1 · Ⅴ. 기본 도형",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "평면 $P$가 평면 $Q$에 <span id=\"pq-def\">수직인 직선 $l$을 포함할 때</span><br><span id=\"pq-sym\">$P\\perp Q$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"pq-ex\">예) 교실의 벽과 바닥, 직육면체의 이웃한 두 면</span>"
+    }
+   ]
+  },
+  {
+   "screen": 5,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중1 · Ⅴ. 기본 도형",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"common_problem\">직육면체 $ABCD\\text{-}EFGH$에서</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. 면 $ABCD$와 평행한 모서리를 모두 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. 모서리 $AE$와 수직인 면을 모두 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q3\">3. 면 $ABFE$와 수직인 면을 모두 구하시오.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 6,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중1 · Ⅴ. 기본 도형",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q4\">4. 오른쪽 직육면체에서 점 $A$와 면 $EFGH$ 사이의<br>거리를 구하시오.</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "이번 시간에는 공간에서 [[a0]]직선과 평면, 그리고 두 평면의 위치 관계를 배워 볼게요. 공간에서 직선과 평면의 위치 관계는 세 가지입니다.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]첫째, 직선이 평면을 뚫고 지나가면 한 점에서 만나요. [[b2]]둘째, 직선이 평면 위에 놓이면, [[b2-s1]]직선이 평면에 포함된다고 해요. [[b3]]셋째, 직선과 평면을 아무리 늘여도 만나지 않으면 [[b3-s1]]평행하다고 합니다.",
+   "actions": {
+    "b1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1025,
+        460
+       ],
+       [
+        1230,
+        460
+       ],
+       [
+        1275,
+        340
+       ],
+       [
+        1070,
+        340
+       ]
+      ],
+      "closed": true,
+      "sides": true,
+      "color": "blue",
+      "lw": 0.8
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1165,
+        230
+       ],
+       [
+        1150,
+        400
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1150,
+        400
+       ],
+       [
+        1145.1470588235295,
+        455
+       ]
+      ],
+      "dash": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1145.1470588235295,
+        455
+       ],
+       [
+        1137,
+        550
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "pt",
+      "x": 1150,
+      "y": 400
+     },
+     {
+      "type": "write",
+      "id": "w1",
+      "text": "만난다",
+      "x": 1150,
+      "y": 616.56,
+      "size": 46,
+      "gn": 3,
+      "align": "center"
+     },
+     {
+      "type": "underline",
+      "target": "#lp1",
+      "style": "line"
+     }
+    ],
+    "b2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1305,
+        460
+       ],
+       [
+        1510,
+        460
+       ],
+       [
+        1555,
+        340
+       ],
+       [
+        1350,
+        340
+       ]
+      ],
+      "closed": true,
+      "sides": true,
+      "color": "blue",
+      "lw": 0.8
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1330,
+        430
+       ],
+       [
+        1535,
+        375
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "write",
+      "id": "w2",
+      "text": "포함된다",
+      "x": 1430,
+      "y": 616.56,
+      "size": 46,
+      "gn": 4,
+      "align": "center"
+     }
+    ],
+    "b2-s1": [
+     {
+      "type": "underline",
+      "target": "#lp2",
+      "style": "line"
+     }
+    ],
+    "b3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1585,
+        460
+       ],
+       [
+        1790,
+        460
+       ],
+       [
+        1835,
+        340
+       ],
+       [
+        1630,
+        340
+       ]
+      ],
+      "closed": true,
+      "sides": true,
+      "color": "blue",
+      "lw": 0.8
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1600,
+        295
+       ],
+       [
+        1820,
+        295
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "write",
+      "id": "w3",
+      "text": "평행하다",
+      "x": 1710,
+      "y": 616.56,
+      "size": 46,
+      "gn": 4,
+      "align": "center"
+     }
+    ],
+    "b3-s1": [
+     {
+      "type": "underline",
+      "target": "#lp3",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]직선 엘과 평면 피가 평행하면 기호로 엘 평행 피라고 써요. 평면은 보통 대문자 피, 큐처럼 나타냅니다. [[c2]]교실 바닥을 평면으로 생각해 볼게요. 기둥의 세로 모서리를 늘인 직선은 바닥 평면과 한 점에서 만나요. 바닥 모서리를 늘인 직선은 바닥 평면에 포함되고, 천장 모서리를 늘인 직선은 바닥 평면과 평행해요.",
+   "actions": {
+    "c1": [
+     {
+      "type": "write",
+      "id": "l0",
+      "text": "l",
+      "x": 1832,
+      "y": 312,
+      "size": 46,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "p0",
+      "text": "P",
+      "x": 1620,
+      "y": 440,
+      "size": 44,
+      "gn": 1
+     },
+     {
+      "type": "underline",
+      "target": "#lp-sym",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "lp",
+      "text": "l ∥ P",
+      "x": 1560,
+      "y": 760,
+      "size": 62,
+      "gn": 5
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "x1",
+      "text": "기둥의 세로 모서리 : 만남",
+      "x": 1040,
+      "y": 740,
+      "size": 42,
+      "gn": 15
+     },
+     {
+      "type": "write",
+      "id": "x2",
+      "text": "바닥의 모서리 : 포함",
+      "x": 1040,
+      "y": 840,
+      "size": 46,
+      "gn": 12
+     },
+     {
+      "type": "write",
+      "id": "x3",
+      "text": "천장의 모서리 : 평행",
+      "x": 1040,
+      "y": 940,
+      "size": 46,
+      "gn": 12
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[t0]]직선과 평면이 평행할 때 조심할 점이 있어요. [[t1]]직육면체에서 모서리 씨지는 면 에이비에프이와 만나지 않으니까 평행해요. [[t2]]그럼 모서리 씨지는 면 에이비에프이 위의 모서리와 모두 평행할까요?",
+   "actions": {
+    "t0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1100,
+        300
+       ],
+       [
+        1400,
+        300
+       ],
+       [
+        1400,
+        480
+       ],
+       [
+        1100,
+        480
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1100,
+        300
+       ],
+       [
+        1199.0,
+        228.0
+       ],
+       [
+        1499.0,
+        228.0
+       ],
+       [
+        1400,
+        300
+       ]
+      ],
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1499.0,
+        228.0
+       ],
+       [
+        1499.0,
+        408.0
+       ],
+       [
+        1400,
+        480
+       ]
+      ],
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1199.0,
+        408.0
+       ],
+       [
+        1100,
+        480
+       ]
+      ],
+      "dash": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1199.0,
+        408.0
+       ],
+       [
+        1199.0,
+        228.0
+       ]
+      ],
+      "dash": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1199.0,
+        408.0
+       ],
+       [
+        1499.0,
+        408.0
+       ]
+      ],
+      "dash": true
+     },
+     {
+      "type": "write",
+      "id": "tA",
+      "text": "A",
+      "x": 1183.0,
+      "y": 219.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "tB",
+      "text": "B",
+      "x": 1070,
+      "y": 321.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "tC",
+      "text": "C",
+      "x": 1420,
+      "y": 341.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "tD",
+      "text": "D",
+      "x": 1521.0,
+      "y": 221.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "tE",
+      "text": "E",
+      "x": 1223.0,
+      "y": 403.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "tF",
+      "text": "F",
+      "x": 1074,
+      "y": 525.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "tG",
+      "text": "G",
+      "x": 1416,
+      "y": 525.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "tH",
+      "text": "H",
+      "x": 1529.0,
+      "y": 431.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "t1": [
+     {
+      "type": "hatch",
+      "pts": [
+       [
+        1199.0,
+        228.0
+       ],
+       [
+        1100,
+        300
+       ],
+       [
+        1100,
+        480
+       ],
+       [
+        1199.0,
+        408.0
+       ]
+      ],
+      "color": "blue"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1400,
+        300
+       ],
+       [
+        1400,
+        480
+       ]
+      ],
+      "dash": false,
+      "color": "yellow",
+      "lw": 1.4
+     },
+     {
+      "type": "underline",
+      "target": "#t-par",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "tc1",
+      "text": "\\o{CG} ∥ 면 ABFE",
+      "x": 1060,
+      "y": 640,
+      "size": 52,
+      "gn": 12
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[t3]]모서리 비에프, 에이이와는 평행하지만, [[t4]]모서리 에이비, 이에프와는 꼬인 위치예요. 모서리 에이비와 씨지는 지난 시간에 본 꼬인 위치였죠. [[t5]]평면과 평행한 직선은 그 평면 위의 직선과 만나지 않으니까, 평행하거나 꼬인 위치에 있어요. [[t6]]모두 평행한 것은 아닙니다. 면 에이비에프이 위의 모서리 넷 가운데 모서리 씨지와 평행한 것은 둘뿐이에요.",
+   "actions": {
+    "t3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1100,
+        300
+       ],
+       [
+        1100,
+        480
+       ]
+      ],
+      "dash": false,
+      "color": "blue",
+      "lw": 1.3
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1199.0,
+        228.0
+       ],
+       [
+        1199.0,
+        408.0
+       ]
+      ],
+      "dash": true,
+      "color": "blue",
+      "lw": 1.3
+     },
+     {
+      "type": "underline",
+      "target": "#t-p",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "tc2",
+      "text": "평행 : \\o{BF}, \\o{AE}",
+      "x": 1060,
+      "y": 750,
+      "size": 50,
+      "gn": 13,
+      "color": "blue"
+     }
+    ],
+    "t4": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1199.0,
+        228.0
+       ],
+       [
+        1100,
+        300
+       ]
+      ],
+      "dash": false,
+      "color": "pink",
+      "lw": 1.3
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1199.0,
+        408.0
+       ],
+       [
+        1100,
+        480
+       ]
+      ],
+      "dash": true,
+      "color": "pink",
+      "lw": 1.3
+     },
+     {
+      "type": "underline",
+      "target": "#t-s",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "tc3",
+      "text": "꼬인 위치 : \\o{AB}, \\o{EF}",
+      "x": 1060,
+      "y": 850,
+      "size": 50,
+      "gn": 16,
+      "color": "pink"
+     }
+    ],
+    "t5": [
+     {
+      "type": "underline",
+      "target": "#t-warn",
+      "style": "line"
+     }
+    ],
+    "t6": [
+     {
+      "type": "write",
+      "id": "tc4",
+      "text": "모두 평행한 것은 아니다",
+      "x": 1060,
+      "y": 950,
+      "size": 48,
+      "gn": 13
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d0]]직선과 평면이 한 점에서 만날 때, 특별한 경우가 있어요. [[d1]]직선 엘이 평면 피와 점 에이치에서 만나고 있어요. [[d2]]직선 엘이 점 에이치를 지나는 평면 피 위의 [[d3]]모든 직선과 수직이면, [[d4]]직선 엘과 평면 피는 수직이라고 하고, 기호로 엘 수직 피라고 씁니다. 이때 직선 엘을 평면 피의 수선이라고 해요.",
+   "actions": {
+    "d0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "d1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        870
+       ],
+       [
+        1490,
+        870
+       ],
+       [
+        1600,
+        650
+       ],
+       [
+        1170,
+        650
+       ]
+      ],
+      "closed": true,
+      "sides": true,
+      "color": "blue",
+      "lw": 0.8
+     },
+     {
+      "type": "write",
+      "id": "p1",
+      "text": "P",
+      "x": 1110,
+      "y": 850,
+      "size": 44,
+      "gn": 1
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1330,
+        760
+       ],
+       [
+        1330,
+        290
+       ]
+      ],
+      "lw": 1.2
+     },
+     {
+      "type": "write",
+      "id": "l1",
+      "text": "l",
+      "x": 1350,
+      "y": 310,
+      "size": 48,
+      "gn": 1
+     },
+     {
+      "type": "pt",
+      "x": 1330,
+      "y": 760
+     },
+     {
+      "type": "write",
+      "id": "h1",
+      "text": "H",
+      "x": 1351.0,
+      "y": 812.9599999999999,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "d2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1144.2,
+        799.5
+       ],
+       [
+        1515.8,
+        720.5
+       ]
+      ],
+      "lw": 1.0
+     },
+     {
+      "type": "rightangle",
+      "x": 1330,
+      "y": 760,
+      "a1": 12,
+      "a2": 90,
+      "s": 22
+     }
+    ],
+    "d3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1280.7,
+        858.4
+       ],
+       [
+        1379.3,
+        661.6
+       ]
+      ],
+      "lw": 1.0
+     },
+     {
+      "type": "underline",
+      "target": "#v-all",
+      "style": "line"
+     }
+    ],
+    "d4": [
+     {
+      "type": "write",
+      "id": "lp1",
+      "text": "l ⊥ P",
+      "x": 1560,
+      "y": 420,
+      "size": 62,
+      "gn": 5
+     },
+     {
+      "type": "underline",
+      "target": "#v-sym",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[e1]]여기서 조심할 점이 있어요. 평면 위의 직선 하나와 수직이라고 해서 평면과 수직인 것은 아니에요. 점 에이치를 지나는 평면 위의 모든 직선과 수직이어야 합니다. [[e2]]이제 직선 엘 위에 점 에이를 잡으면, 점 에이에서 평면 피에 내린 수선의 발이 에이치예요. [[e3]]이때 선분 에이에이치의 길이를 점 에이와 평면 피 사이의 거리라고 합니다.",
+   "actions": {
+    "e1": [
+     {
+      "type": "write",
+      "id": "warn",
+      "text": "모든 직선과 수직",
+      "x": 1520,
+      "y": 520,
+      "size": 44,
+      "gn": 9,
+      "color": "pink"
+     }
+    ],
+    "e2": [
+     {
+      "type": "pt",
+      "x": 1330,
+      "y": 400
+     },
+     {
+      "type": "write",
+      "id": "a1",
+      "text": "A",
+      "x": 1290.0,
+      "y": 416.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "e3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1330,
+        400
+       ],
+       [
+        1330,
+        760
+       ]
+      ],
+      "color": "yellow",
+      "lw": 1.3
+     },
+     {
+      "type": "underline",
+      "target": "#v-dist",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "ad",
+      "text": "\\o{AH} : 점 A와 평면 P 사이의 거리",
+      "x": 1040,
+      "y": 960,
+      "size": 46,
+      "gn": 22
+     }
+    ]
+   }
+  },
+  {
+   "say": "이번에는 [[f0]]두 평면의 위치 관계예요. 공간에서 두 평면의 위치 관계도 세 가지입니다. [[f1]]첫째, 두 평면이 [[f1-s1]]한 직선에서 만난다. [[f2]]두 평면이 만나서 생기는 이 직선이 앞에서 배운 교선이에요. 책을 펼쳐 세우면 두 쪽이 책등에서 만나는 것과 같아요.",
+   "actions": {
+    "f0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "f1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1330,
+        530
+       ],
+       [
+        1050,
+        530
+       ],
+       [
+        1080,
+        470
+       ]
+      ],
+      "color": "blue",
+      "lw": 0.8
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1080,
+        470
+       ],
+       [
+        1110,
+        410
+       ],
+       [
+        1360,
+        410
+       ]
+      ],
+      "dash": true,
+      "color": "blue"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1360,
+        410
+       ],
+       [
+        1390,
+        410
+       ],
+       [
+        1330,
+        530
+       ]
+      ],
+      "color": "blue",
+      "lw": 0.8
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1080,
+        470
+       ],
+       [
+        1080,
+        250
+       ],
+       [
+        1360,
+        250
+       ],
+       [
+        1360,
+        470
+       ]
+      ],
+      "color": "blue",
+      "lw": 0.8
+     },
+     {
+      "type": "write",
+      "id": "pP",
+      "text": "P",
+      "x": 1090,
+      "y": 515,
+      "size": 42,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "pQ",
+      "text": "Q",
+      "x": 1100,
+      "y": 300,
+      "size": 42,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "w4",
+      "text": "① 한 직선에서 만난다",
+      "x": 1220,
+      "y": 655.84,
+      "size": 44,
+      "gn": 12,
+      "align": "center"
+     }
+    ],
+    "f1-s1": [
+     {
+      "type": "underline",
+      "target": "#pp1",
+      "style": "line"
+     }
+    ],
+    "f2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1080,
+        470
+       ],
+       [
+        1360,
+        470
+       ]
+      ],
+      "color": "yellow",
+      "lw": 1.4
+     },
+     {
+      "type": "write",
+      "id": "gs",
+      "text": "교선",
+      "x": 1270,
+      "y": 515,
+      "size": 42,
+      "gn": 2,
+      "color": "yellow"
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[g1]]둘째, 두 평면이 만나지 않으면 [[g1-s1]]평행하다고 하고, [[g2]]기호로 피 평행 큐라고 써요. 교실의 천장과 바닥처럼요. [[g3]]셋째, 두 평면이 완전히 겹치면 [[g3-s1]]일치한다고 합니다. 두 평면이 하나처럼 포개지는 경우예요.",
+   "actions": {
+    "g1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1485,
+        385
+       ],
+       [
+        1755,
+        385
+       ],
+       [
+        1815,
+        275
+       ],
+       [
+        1545,
+        275
+       ]
+      ],
+      "closed": true,
+      "sides": true,
+      "color": "blue",
+      "lw": 0.8
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1485,
+        575
+       ],
+       [
+        1755,
+        575
+       ],
+       [
+        1815,
+        465
+       ],
+       [
+        1545,
+        465
+       ]
+      ],
+      "closed": true,
+      "sides": true,
+      "color": "blue",
+      "lw": 0.8
+     },
+     {
+      "type": "write",
+      "id": "pP2",
+      "text": "P",
+      "x": 1520,
+      "y": 365,
+      "size": 42,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "pQ2",
+      "text": "Q",
+      "x": 1520,
+      "y": 555,
+      "size": 42,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "w5",
+      "text": "② 평행하다",
+      "x": 1650,
+      "y": 655.84,
+      "size": 44,
+      "gn": 6,
+      "align": "center"
+     }
+    ],
+    "g1-s1": [
+     {
+      "type": "underline",
+      "target": "#pp2",
+      "style": "line"
+     }
+    ],
+    "g2": [
+     {
+      "type": "write",
+      "id": "pq",
+      "text": "P ∥ Q",
+      "x": 1560,
+      "y": 770,
+      "size": 62,
+      "gn": 5
+     }
+    ],
+    "g3": [
+     {
+      "type": "write",
+      "id": "w6",
+      "text": "③ 일치 : 완전히 겹친다",
+      "x": 1040,
+      "y": 900,
+      "size": 50,
+      "gn": 14
+     }
+    ],
+    "g3-s1": [
+     {
+      "type": "underline",
+      "target": "#pp3",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[h0]]두 평면이 만날 때에도 특별한 경우가 있어요. [[h1]]평면 큐 위에 평면 피가 서 있어요. [[h2]]평면 피가 평면 큐에 수직인 직선 엘을 포함하고 있으면, [[h3]]두 평면 피와 큐는 수직이라고 하고, 기호로 피 수직 큐라고 씁니다.",
+   "actions": {
+    "h0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-4",
+      "style": "line"
+     }
+    ],
+    "h1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1170,
+        660
+       ],
+       [
+        1050,
+        860
+       ],
+       [
+        1510,
+        860
+       ],
+       [
+        1630,
+        660
+       ],
+       [
+        1570,
+        660
+       ]
+      ],
+      "color": "blue",
+      "lw": 0.8
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1570,
+        660
+       ],
+       [
+        1170,
+        660
+       ],
+       [
+        1110,
+        760
+       ]
+      ],
+      "dash": true,
+      "color": "blue"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1110,
+        760
+       ],
+       [
+        1110,
+        400
+       ],
+       [
+        1570,
+        400
+       ],
+       [
+        1570,
+        760
+       ]
+      ],
+      "color": "blue",
+      "lw": 0.8
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1110,
+        760
+       ],
+       [
+        1570,
+        760
+       ]
+      ],
+      "color": "blue",
+      "lw": 0.8
+     },
+     {
+      "type": "write",
+      "id": "pQ3",
+      "text": "Q",
+      "x": 1080,
+      "y": 845,
+      "size": 44,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "pP3",
+      "text": "P",
+      "x": 1135,
+      "y": 450,
+      "size": 44,
+      "gn": 1
+     }
+    ],
+    "h2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1340,
+        760
+       ],
+       [
+        1340,
+        430
+       ]
+      ],
+      "color": "yellow",
+      "lw": 1.3
+     },
+     {
+      "type": "rightangle",
+      "x": 1340,
+      "y": 760,
+      "a1": 0,
+      "a2": 90,
+      "s": 24
+     },
+     {
+      "type": "write",
+      "id": "l3",
+      "text": "l",
+      "x": 1358,
+      "y": 460,
+      "size": 48,
+      "gn": 1,
+      "color": "yellow"
+     },
+     {
+      "type": "underline",
+      "target": "#pq-def",
+      "style": "line"
+     }
+    ],
+    "h3": [
+     {
+      "type": "write",
+      "id": "t1",
+      "text": "l ⊥ Q",
+      "x": 1060,
+      "y": 300,
+      "size": 60,
+      "gn": 5
+     },
+     {
+      "type": "write",
+      "id": "t2",
+      "text": "→ P ⊥ Q",
+      "x": 1270,
+      "y": 300,
+      "size": 60,
+      "gn": 7
+     },
+     {
+      "type": "underline",
+      "target": "#pq-sym",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "[[i1]]교실의 벽과 바닥이 서로 수직인 두 평면이에요. 벽의 모서리처럼 벽 위에 세로로 그은 선은 바닥과 수직이니까요. 직육면체에서도 이웃한 두 면은 서로 수직입니다.",
+   "actions": {
+    "i1": [
+     {
+      "type": "underline",
+      "target": "#pq-ex",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "확인 문제입니다. [[read_common_problem]]직육면체 에이비씨디 다시 이에프지에이치에서 풀어 볼게요.[[read_common_problem_end]] 첫 번째, [[read_q1]]면 에이비씨디와 평행한 모서리를 모두 찾아요.[[read_q1_end]] [[m0]]직육면체를 그리고, 위쪽 네 꼭짓점에 에이, 비, 씨, 디를 차례로 적어요. [[m1]]이 네 점으로 둘러싸인 윗면을 먼저 표시해요. 면 에이비씨디와 만나지도 않고, 그 면에 포함되지도 않는 모서리를 찾으면 돼요. [[m2]]아랫면의 네 모서리, 이에프, 에프지, 지에이치, 에이치이가 면 에이비씨디와 평행합니다.",
+   "actions": {
+    "m0": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1100,
+        330
+       ],
+       [
+        1400,
+        330
+       ],
+       [
+        1400,
+        510
+       ],
+       [
+        1100,
+        510
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1100,
+        330
+       ],
+       [
+        1199.0,
+        258.0
+       ],
+       [
+        1499.0,
+        258.0
+       ],
+       [
+        1400,
+        330
+       ]
+      ],
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1499.0,
+        258.0
+       ],
+       [
+        1499.0,
+        438.0
+       ],
+       [
+        1400,
+        510
+       ]
+      ],
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1199.0,
+        438.0
+       ],
+       [
+        1100,
+        510
+       ]
+      ],
+      "dash": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1199.0,
+        438.0
+       ],
+       [
+        1199.0,
+        258.0
+       ]
+      ],
+      "dash": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1199.0,
+        438.0
+       ],
+       [
+        1499.0,
+        438.0
+       ]
+      ],
+      "dash": true
+     },
+     {
+      "type": "write",
+      "id": "qA",
+      "text": "A",
+      "x": 1183.0,
+      "y": 249.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "qB",
+      "text": "B",
+      "x": 1070,
+      "y": 351.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "qC",
+      "text": "C",
+      "x": 1420,
+      "y": 371.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "qD",
+      "text": "D",
+      "x": 1521.0,
+      "y": 251.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "qE",
+      "text": "E",
+      "x": 1223.0,
+      "y": 433.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "qF",
+      "text": "F",
+      "x": 1074,
+      "y": 555.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "qG",
+      "text": "G",
+      "x": 1416,
+      "y": 555.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "qH",
+      "text": "H",
+      "x": 1529.0,
+      "y": 461.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "m1": [
+     {
+      "type": "hatch",
+      "pts": [
+       [
+        1199.0,
+        258.0
+       ],
+       [
+        1100,
+        330
+       ],
+       [
+        1400,
+        330
+       ],
+       [
+        1499.0,
+        258.0
+       ]
+      ],
+      "color": "yellow"
+     }
+    ],
+    "m2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1199.0,
+        438.0
+       ],
+       [
+        1100,
+        510
+       ]
+      ],
+      "dash": true,
+      "color": "pink",
+      "lw": 1.3
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1100,
+        510
+       ],
+       [
+        1400,
+        510
+       ]
+      ],
+      "dash": false,
+      "color": "pink",
+      "lw": 1.3
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1400,
+        510
+       ],
+       [
+        1499.0,
+        438.0
+       ]
+      ],
+      "dash": false,
+      "color": "pink",
+      "lw": 1.3
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1499.0,
+        438.0
+       ],
+       [
+        1199.0,
+        438.0
+       ]
+      ],
+      "dash": true,
+      "color": "pink",
+      "lw": 1.3
+     },
+     {
+      "type": "write",
+      "id": "a1",
+      "text": "1. ∴ \\o{EF}, \\o{FG}, \\o{GH}, \\o{HE}",
+      "x": 1040,
+      "y": 620,
+      "size": 52,
+      "gn": 23
+     }
+    ],
+    "read_common_problem": [
+     {
+      "type": "underline",
+      "target": "#common_problem",
+      "style": "line",
+      "until": "read_common_problem_end"
+     }
+    ],
+    "read_q1": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "read_q1_end"
+     }
+    ]
+   },
+   "screen": 5
+  },
+  {
+   "say": "두 번째, [[read_q2]]점 에이와 점 이를 잇는 모서리에 수직인 면을 모두 찾아요.[[read_q2_end]] [[n1]]모서리 에이이는 윗면과 아랫면에 수직으로 서 있어요. [[n2]]그래서 면 에이비씨디와 면 이에프지에이치, 두 개입니다.",
+   "actions": {
+    "n1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1199.0,
+        258.0
+       ],
+       [
+        1199.0,
+        438.0
+       ]
+      ],
+      "dash": true,
+      "color": "blue",
+      "lw": 1.4
+     }
+    ],
+    "n2": [
+     {
+      "type": "write",
+      "id": "a2",
+      "text": "2. ∴ 면 ABCD, 면 EFGH",
+      "x": 1040,
+      "y": 720,
+      "size": 52,
+      "gn": 19
+     }
+    ],
+    "read_q2": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "read_q2_end"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[o1]]세 번째, [[read_q3]]면 에이비에프이와 수직인 면을 모두 찾아요.[[read_q3_end]] 이 면과 이웃한 면은 모두 수직이에요. [[o2]]윗면인 면 에이비씨디, 앞면인 면 비씨지에프, [[o3]]아랫면인 면 이에프지에이치, 뒷면인 면 에이디에이치이, 네 개입니다. 마주 보는 면 디씨지에이치는 면 에이비에프이와 평행해요.",
+   "actions": {
+    "o2": [
+     {
+      "type": "write",
+      "id": "a3",
+      "text": "3. ∴ 면 ABCD, 면 BCGF,",
+      "x": 1040,
+      "y": 820,
+      "size": 52,
+      "gn": 20
+     }
+    ],
+    "o3": [
+     {
+      "type": "write",
+      "id": "a3b",
+      "text": "면 EFGH, 면 ADHE",
+      "x": 1140,
+      "y": 920,
+      "size": 52,
+      "gn": 14
+     }
+    ],
+    "read_q3": [
+     {
+      "type": "underline",
+      "target": "#q3",
+      "style": "line",
+      "until": "read_q3_end"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[v0]]네 번째, 점 에이와 면 이에프지에이치 사이의 거리를 구해요. 두 번째 문제에서 모서리 에이이는 [[v1]]면 이에프지에이치와 수직이었죠. 그러니까 점 에이에서 면 이에프지에이치에 내린 수선의 발은 [[v2]]점 이이고, [[v4]]거리는 선분 에이이의 길이예요. [[v3]]모서리 에이이는 높이인 모서리 비에프와 길이가 같으니까 3센티미터입니다.",
+   "actions": {
+    "v0": [
+     {
+      "type": "underline",
+      "target": "#q4",
+      "style": "line"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1130,
+        330
+       ],
+       [
+        1430,
+        330
+       ],
+       [
+        1430,
+        480
+       ],
+       [
+        1130,
+        480
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1130,
+        330
+       ],
+       [
+        1240.0,
+        250.0
+       ],
+       [
+        1540.0,
+        250.0
+       ],
+       [
+        1430,
+        330
+       ]
+      ],
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1540.0,
+        250.0
+       ],
+       [
+        1540.0,
+        400.0
+       ],
+       [
+        1430,
+        480
+       ]
+      ],
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1240.0,
+        400.0
+       ],
+       [
+        1130,
+        480
+       ]
+      ],
+      "dash": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1240.0,
+        400.0
+       ],
+       [
+        1240.0,
+        250.0
+       ]
+      ],
+      "dash": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1240.0,
+        400.0
+       ],
+       [
+        1540.0,
+        400.0
+       ]
+      ],
+      "dash": true
+     },
+     {
+      "type": "write",
+      "id": "vA",
+      "text": "A",
+      "x": 1224.0,
+      "y": 241.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "vB",
+      "text": "B",
+      "x": 1100,
+      "y": 351.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "vC",
+      "text": "C",
+      "x": 1450,
+      "y": 371.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "vD",
+      "text": "D",
+      "x": 1562.0,
+      "y": 243.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "vE",
+      "text": "E",
+      "x": 1264.0,
+      "y": 395.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "vF",
+      "text": "F",
+      "x": 1104,
+      "y": 525.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "vG",
+      "text": "G",
+      "x": 1446,
+      "y": 525.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "vH",
+      "text": "H",
+      "x": 1570.0,
+      "y": 423.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "v6",
+      "text": "6cm",
+      "x": 1280.0,
+      "y": 534.4,
+      "size": 40,
+      "gn": 3,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "v3",
+      "text": "3cm",
+      "x": 1072,
+      "y": 419.4,
+      "size": 40,
+      "gn": 3,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "v4",
+      "text": "4cm",
+      "x": 1149.0,
+      "y": 274.4,
+      "size": 40,
+      "gn": 3,
+      "align": "center"
+     }
+    ],
+    "v1": [
+     {
+      "type": "hatch",
+      "pts": [
+       [
+        1240.0,
+        400.0
+       ],
+       [
+        1130,
+        480
+       ],
+       [
+        1430,
+        480
+       ],
+       [
+        1540.0,
+        400.0
+       ]
+      ],
+      "color": "blue"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1240.0,
+        250.0
+       ],
+       [
+        1240.0,
+        400.0
+       ]
+      ],
+      "dash": true,
+      "color": "yellow",
+      "lw": 1.4
+     },
+     {
+      "type": "write",
+      "id": "vd1",
+      "text": "\\o{AE} ⊥ 면 EFGH",
+      "x": 1060,
+      "y": 680,
+      "size": 50,
+      "gn": 12
+     }
+    ],
+    "v2": [
+     {
+      "type": "pt",
+      "x": 1240.0,
+      "y": 400.0,
+      "color": "pink"
+     }
+    ],
+    "v4": [
+     {
+      "type": "write",
+      "id": "vd2",
+      "text": "거리 : \\o{AE}의 길이",
+      "x": 1060,
+      "y": 790,
+      "size": 50,
+      "gn": 12
+     }
+    ],
+    "v3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1130,
+        330
+       ],
+       [
+        1130,
+        480
+       ]
+      ],
+      "dash": false,
+      "color": "yellow",
+      "lw": 1.4
+     },
+     {
+      "type": "write",
+      "id": "vd3",
+      "text": "∴ \\o{AE}=\\o{BF}=3cm",
+      "x": 1040,
+      "y": 910,
+      "size": 56,
+      "gn": 13
+     }
+    ]
+   },
+   "screen": 6
+  },
+  {
+   "say": "오늘은 공간에서 직선과 평면, 두 평면의 위치 관계와 수직을 배웠어요. 다음 시간에는 평행선의 성질을 배워 보겠습니다.",
+   "actions": {}
+  }
+ ]
+}

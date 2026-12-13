@@ -1,0 +1,335 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-5-2-right-congruence",
+    "unitCode": "J20502",
+    "grade": "중2",
+    "chapter": "5. 도형의 성질",
+    "section": "직각삼각형의 합동"
+  },
+  "sourceRevision": "0abe61900ffae6acf9ca9bc3f2be4647f880803ee7c6d530613f77574401236c",
+  "editionRevision": "2e29d575b09e304021608b7898dff2b8e0a1c7445ba2d3d9ffc8d23bd6762414",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-5-2-right-congruence",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "q0",
+            "action": 0,
+            "target": "#q1",
+            "until": "q0e"
+          }
+        ]
+      },
+      "prompt": "$\\angle C=\\angle F=90^\\circ$인 두 직각삼각형 $ABC$, $DEF$에서 $\\overline{AB}=\\overline{DE}$, $\\angle A=35^\\circ$, $\\angle E=55^\\circ$일 때, 두 삼각형이 합동인지 알아보시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ △ABC ≡ △DEF (RHA 합동)",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "q2",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "RHA",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "q2-s1",
+            "action": 0,
+            "ref": "r2",
+            "from": 15,
+            "to": 17
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. ∠B=90°−35°=55°=∠E",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "q1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "∴ △ABC ≡ △DEF (RHA 합동)",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "q2",
+            "action": 0,
+            "ref": "r2"
+          }
+        }
+      ],
+      "id": "lecture:m2-5-2-right-congruence:1",
+      "externalId": "lecture:m2-5-2-right-congruence:1:2e29d575b09e304021608b78",
+      "questionType": "서술형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$\\triangle ABC\\equiv\\triangle DEF$ (RHA 합동)"
+      },
+      "solution": {
+        "markdown": "직각삼각형 ABC에서 $\\angle B=90^\\circ-35^\\circ=55^\\circ=\\angle E$이다. 빗변 AB와 DE도 같아 RHA 합동이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 직각삼각형 ABC에서 $\\angle B=90^\\circ-35^\\circ=55^\\circ=\\angle E$이다. 빗변 AB와 DE도 같아 RHA 합동이다.",
+        "DEF에서 남은 $\\angle D=35^\\circ$다. 한 변 AB와 DE의 길이, 그 양 끝 각도 각각 같아 ASA로도 확인된다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "q3",
+            "action": 0,
+            "target": "#q2",
+            "until": "q3e"
+          }
+        ]
+      },
+      "prompt": "$\\angle C=\\angle F=90^\\circ$인 두 직각삼각형 $ABC$, $DEF$에서 $\\overline{AB}=\\overline{DE}=13\\,\\text{cm}$, $\\overline{BC}=\\overline{EF}=5\\,\\text{cm}$, $\\overline{AC}=12\\,\\text{cm}$ 일 때, $\\overline{DF}$의 길이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{DF}=\\overline{AC}=12(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "q5",
+            "action": 0,
+            "ref": "r4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "12(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "q5",
+            "action": 1,
+            "ref": "r4",
+            "from": 10,
+            "to": 15
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. RHS 합동",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "q4",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "∴ \\overline{DF}=\\overline{AC}=12(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "q5",
+            "action": 0,
+            "ref": "r4"
+          }
+        }
+      ],
+      "id": "lecture:m2-5-2-right-congruence:2",
+      "externalId": "lecture:m2-5-2-right-congruence:2:2e29d575b09e304021608b78",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "12센티미터"
+      },
+      "solution": {
+        "markdown": "빗변 AB와 DE, 한 직각변 BC와 EF가 각각 같다. RHS 합동이므로 DF는 AC와 같은 12센티미터다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 빗변 AB와 DE, 한 직각변 BC와 EF가 각각 같다. RHS 합동이므로 DF는 AC와 같은 12센티미터다.",
+        "중2 뒤 단원의 피타고라스 정리로 $DF^2=13^2-5^2=144$이므로 DF는 12이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 15,
+            "marker": "q6",
+            "action": 0,
+            "target": "#q3",
+            "until": "q6e"
+          }
+        ]
+      },
+      "prompt": "$\\angle XOY$의 이등분선 위의 점 $P$에서 $\\overrightarrow{OX}$, $\\overrightarrow{OY}$에 내린 수선의 발을 각각 $A$, $B$라 하자. $\\overline{PA}=4\\,\\text{cm}$, $\\overline{OA}=7\\,\\text{cm}$일 때, $\\overline{PB}$, $\\overline{OB}$의 길이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{PB}=4(cm), \\overline{OB}=7(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "q9",
+            "action": 0,
+            "ref": "r7"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "4(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "q9",
+            "action": 1,
+            "ref": "r7",
+            "from": 6,
+            "to": 10
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "7(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "q9",
+            "action": 2,
+            "ref": "r7",
+            "from": 17,
+            "to": 21
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. \\overline{PB}=\\overline{PA}=4(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "q7",
+            "action": 0,
+            "ref": "r5"
+          }
+        },
+        {
+          "latex": "\\overline{OB}=\\overline{OA}=7(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "q8",
+            "action": 0,
+            "ref": "r6"
+          }
+        },
+        {
+          "latex": "∴ \\overline{PB}=4(cm), \\overline{OB}=7(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "q9",
+            "action": 0,
+            "ref": "r7"
+          }
+        }
+      ],
+      "id": "lecture:m2-5-2-right-congruence:3",
+      "externalId": "lecture:m2-5-2-right-congruence:3:2e29d575b09e304021608b78",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$\\overline{PB}=4\\,\\text{cm}$, $\\overline{OB}=7\\,\\text{cm}$"
+      },
+      "solution": {
+        "markdown": "직각삼각형 OAP와 OBP는 빗변 OP가 공통이고 O의 예각이 같아 RHA 합동이다. 대응하는 두 쌍의 길이가 같다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 직각삼각형 OAP와 OBP는 빗변 OP가 공통이고 O의 예각이 같아 RHA 합동이다. 대응하는 두 쌍의 길이가 같다.",
+        "각의 이등분선 OP를 기준으로 반직선 OX와 OY가 서로 대칭이다. A와 B 및 PA와 PB도 각각 대칭이다."
+      ]
+    }
+  ]
+}

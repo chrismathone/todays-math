@@ -1,0 +1,312 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-9-1-counting",
+    "unitCode": "J20901",
+    "grade": "중2",
+    "chapter": "9. 확률",
+    "section": "경우의 수"
+  },
+  "sourceRevision": "c6fd744487ad3b55580161693164ae262d0fd2ed7bbf1547d28da6b696bcd581",
+  "editionRevision": "e9552bc00dea63f73b0774dc2f1c753463340366d8ba6ac0595af38e3b567700",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-9-1-counting",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 16,
+            "marker": "p0",
+            "action": 0,
+            "target": "#q1",
+            "until": "p0e"
+          }
+        ]
+      },
+      "prompt": "1부터 15까지의 수가 적힌 카드 15장 중 한 장을 뽑을 때, 4의 배수 또는 7의 배수가 나오는 경우의 수",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 5",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "p3",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "5",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "p3-s1",
+            "action": 0,
+            "ref": "a3",
+            "from": 7,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "4의 배수 : 4, 8, 12",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "p1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "latex": "7의 배수 : 7, 14",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "p2",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "latex": "3+2, ∴ 5",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "p3",
+            "action": 0,
+            "ref": "a3"
+          }
+        }
+      ],
+      "id": "lecture:m2-9-1-counting:1",
+      "externalId": "lecture:m2-9-1-counting:1:e9552bc00dea63f73b0774dc",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "5가지"
+      },
+      "solution": {
+        "markdown": "4의 배수는 4, 8, 12이고 7의 배수는 7, 14다. 겹치는 카드가 없어 더한다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 4의 배수는 4, 8, 12이고 7의 배수는 7, 14다. 겹치는 카드가 없어 더한다.",
+        "15 이하의 4의 배수는 3장, 7의 배수는 2장이다. 최소공배수 28은 범위 밖이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 17,
+            "marker": "q0",
+            "action": 0,
+            "target": "#q2",
+            "until": "q0e"
+          }
+        ]
+      },
+      "prompt": "자음 ㄱ, ㄴ, ㄷ, ㄹ 중 하나와 모음 ㅏ, ㅗ, ㅜ 중 하나를 짝지어 만들 수 있는 글자의 수",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 12",
+          "source": {
+            "screen": 4,
+            "segment": 17,
+            "marker": "q1",
+            "action": 0,
+            "ref": "a4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "12",
+          "source": {
+            "screen": 4,
+            "segment": 17,
+            "marker": "q1-s1",
+            "action": 0,
+            "ref": "a4",
+            "from": 7,
+            "to": 8
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "4×3, ∴ 12",
+          "source": {
+            "screen": 4,
+            "segment": 17,
+            "marker": "q1",
+            "action": 0,
+            "ref": "a4"
+          }
+        }
+      ],
+      "id": "lecture:m2-9-1-counting:2",
+      "externalId": "lecture:m2-9-1-counting:2:e9552bc00dea63f73b0774dc",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "12가지"
+      },
+      "solution": {
+        "markdown": "자음 4개 각각에 모음 3개를 짝지어 $4\\times3=12$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 자음 4개 각각에 모음 3개를 짝지어 $4\\times3=12$다.",
+        "모음 ㅏ, ㅗ, ㅜ 각각에 붙는 자음을 네 개씩 세면 $4+4+4=12$다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 18,
+            "marker": "r0",
+            "action": 0,
+            "target": "#q3",
+            "until": "r0e"
+          }
+        ]
+      },
+      "prompt": "서로 다른 주사위 두 개를 동시에 던질 때, 두 눈의 수의 합이 4인 경우의 수",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 3가지",
+          "source": {
+            "screen": 4,
+            "segment": 18,
+            "marker": "r2",
+            "action": 0,
+            "ref": "a6"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "3가지",
+          "source": {
+            "screen": 4,
+            "segment": 18,
+            "marker": "r2",
+            "action": 1,
+            "ref": "a6",
+            "from": 2,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "(1, 3), (2, 2), (3, 1)",
+          "source": {
+            "screen": 4,
+            "segment": 18,
+            "marker": "r1",
+            "action": 0,
+            "ref": "a5"
+          }
+        },
+        {
+          "latex": "∴ 3가지",
+          "source": {
+            "screen": 4,
+            "segment": 18,
+            "marker": "r2",
+            "action": 0,
+            "ref": "a6"
+          }
+        }
+      ],
+      "id": "lecture:m2-9-1-counting:3",
+      "externalId": "lecture:m2-9-1-counting:3:e9552bc00dea63f73b0774dc",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "3가지"
+      },
+      "solution": {
+        "markdown": "첫 주사위가 1, 2, 3일 때 각각 둘째 주사위는 3, 2, 1이다. 첫째가 4 이상이면 불가능하다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 첫 주사위가 1, 2, 3일 때 각각 둘째 주사위는 3, 2, 1이다. 첫째가 4 이상이면 불가능하다.",
+        "합 4에서 같은 눈은 $(2,2)$ 하나다. 다른 눈은 1과 3뿐이라 순서를 두 가지로 세면 3이다."
+      ]
+    }
+  ]
+}

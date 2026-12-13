@@ -1,0 +1,372 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-1-8-poly-mul-div",
+    "unitCode": "J20108",
+    "grade": "중2",
+    "chapter": "1. 수와 식",
+    "section": "다항식의 곱셈과 나눗셈"
+  },
+  "sourceRevision": "5ecec9d9872c2c6f46ee09b538de5139f57e9f95b9c5b80d70f67ead8a2b9119",
+  "editionRevision": "5d23ba9996b011cd27283d0c2ddcee0525fc6ea7053eee818c4e9376a86e09e7",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-1-8-poly-mul-div",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [
+    {
+      "id": "textbook-instruction-1",
+      "kind": "instruction",
+      "markdown": "다음 식을 계산하시오.",
+      "problemNumbers": [
+        1,
+        2,
+        3
+      ],
+      "source": {
+        "kind": "textbook-supplement"
+      }
+    }
+  ],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [
+        "textbook-instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n0",
+            "action": 0,
+            "target": "#q1",
+            "until": "n0e"
+          }
+        ]
+      },
+      "prompt": "$-2x(3x-y+4)$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ −6x^{2}+2xy−8x",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n2",
+            "action": 0,
+            "ref": "P2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "−6x^{2}+2xy−8x",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n2",
+            "action": 1,
+            "ref": "P2",
+            "from": 2,
+            "to": 12
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. −2x×3x−2x×(−y)−2x×4",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n1",
+            "action": 0,
+            "ref": "P1"
+          }
+        },
+        {
+          "latex": "∴ −6x^{2}+2xy−8x",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n2",
+            "action": 0,
+            "ref": "P2"
+          }
+        }
+      ],
+      "id": "lecture:m2-1-8-poly-mul-div:1",
+      "externalId": "lecture:m2-1-8-poly-mul-div:1:5d23ba9996b011cd27283d0c",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$-6x^2+2xy-8x$"
+      },
+      "solution": {
+        "markdown": "$-2x$를 괄호의 각 항에 곱한다. 둘째 항은 음수끼리의 곱이라 $+2xy$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $-2x$를 괄호의 각 항에 곱한다. 둘째 항은 음수끼리의 곱이라 $+2xy$이다.",
+        "결과에서 $-2x$를 공통인수로 묶으면 $-2x(3x-y+4)$를 얻는다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [
+        "textbook-instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o0",
+            "action": 0,
+            "target": "#q2",
+            "until": "o0e"
+          }
+        ]
+      },
+      "prompt": "$(9x^2y-6xy^2)\\div(-3xy)$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ −3x+2y",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o1",
+            "action": 1,
+            "ref": "P4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "−3x+2y",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o1",
+            "action": 2,
+            "ref": "P4",
+            "from": 2,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. \\frac{9x^{2}y}{−3xy}−\\frac{6xy^{2}}{−3xy}",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o1",
+            "action": 0,
+            "ref": "P3"
+          }
+        },
+        {
+          "latex": "∴ −3x+2y",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o1",
+            "action": 1,
+            "ref": "P4"
+          }
+        }
+      ],
+      "id": "lecture:m2-1-8-poly-mul-div:2",
+      "externalId": "lecture:m2-1-8-poly-mul-div:2:5d23ba9996b011cd27283d0c",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$-3x+2y$"
+      },
+      "solution": {
+        "markdown": "두 항을 각각 $-3xy$로 나누면 첫 항은 $-3x$, 둘째 항은 $2y$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 두 항을 각각 $-3xy$로 나누면 첫 항은 $-3x$, 둘째 항은 $2y$다.",
+        "몫에 $-3xy$를 곱하면 $9x^2y-6xy^2$이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [
+        "textbook-instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p0",
+            "action": 0,
+            "target": "#q3",
+            "until": "p0e"
+          }
+        ]
+      },
+      "prompt": "$x(4x+2)-(6x^3-3x^2)\\div3x$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 2x^{2}+3x",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p2",
+            "action": 0,
+            "ref": "P7"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "2x^{2}+3x",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p2",
+            "action": 1,
+            "ref": "P7",
+            "from": 2,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. 4x^{2}+2x−(2x^{2}−x)",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p0-s1",
+            "action": 0,
+            "ref": "P5"
+          }
+        },
+        {
+          "latex": "=4x^{2}+2x−2x^{2}+x",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p1",
+            "action": 0,
+            "ref": "P6"
+          }
+        },
+        {
+          "latex": "∴ 2x^{2}+3x",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p2",
+            "action": 0,
+            "ref": "P7"
+          }
+        }
+      ],
+      "id": "lecture:m2-1-8-poly-mul-div:3",
+      "externalId": "lecture:m2-1-8-poly-mul-div:3:5d23ba9996b011cd27283d0c",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$2x^2+3x$"
+      },
+      "solution": {
+        "markdown": "곱셈 부분은 $4x^2+2x$, 나눗셈 부분은 $2x^2-x$이다. 둘의 차를 정리한다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 곱셈 부분은 $4x^2+2x$, 나눗셈 부분은 $2x^2-x$이다. 둘의 차를 정리한다.",
+        "결과에서 $x$를 묶으면 $x(2x+3)$이다. 원식에서 나눗셈의 몫 $x(2x-1)$을 먼저 묶어 빼도 같다."
+      ]
+    }
+  ],
+  "textbookSupplements": [
+    {
+      "kind": "material",
+      "id": "textbook-instruction-1",
+      "materialKind": "instruction",
+      "problems": [
+        1,
+        2,
+        3
+      ],
+      "markdown": "다음 식을 계산하시오.",
+      "evidence": {
+        "kind": "narration",
+        "cues": [
+          {
+            "segment": 13,
+            "marker": "n0"
+          },
+          {
+            "segment": 14,
+            "marker": "o0"
+          },
+          {
+            "segment": 15,
+            "marker": "p0"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1809 @@
+{
+ "id": "m2-5-2-right-congruence",
+ "title": "직각삼각형의 합동",
+ "grade": "중2",
+ "chapter": "5. 도형의 성질",
+ "section": "직각삼각형의 합동",
+ "order": 2,
+ "unitLabel": "중2 · Ⅴ. 도형의 성질",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "직각삼각형의 빗변",
+   "unit": "중2 · Ⅴ. 도형의 성질",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>빗변</b> &nbsp;<span id=\"d-hyp\">직각삼각형에서 직각의 대변</span>"
+    },
+    {
+     "kind": "sub",
+     "html": "<span id=\"c0\">삼각형의 합동 조건</span>"
+    },
+    {
+     "kind": "line",
+     "html": "① 세 대응변의 길이가 각각 같다. (SSS 합동)"
+    },
+    {
+     "kind": "line",
+     "html": "② 두 대응변의 길이가 각각 같고, 그 끼인각의 크기가 같다. (SAS 합동)"
+    },
+    {
+     "kind": "line",
+     "html": "③ 한 대응변의 길이가 같고, 그 양 끝 각의 크기가 각각 같다. (ASA 합동)"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"c-rh\">R : 직각 &nbsp;&nbsp;H : 빗변 &nbsp;&nbsp;A : 각 &nbsp;&nbsp;S : 변</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "RHA 합동",
+   "unit": "중2 · Ⅴ. 도형의 성질",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"p-rha\">빗변의 길이와 한 예각의 크기가 각각 같은<br>두 직각삼각형은 합동이다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "$\\angle C=\\angle F=90^\\circ$, $\\overline{AB}=\\overline{DE}$, $\\angle B=\\angle E$<br>이면 $\\triangle ABC\\equiv\\triangle DEF$"
+    },
+    {
+     "kind": "step",
+     "html": "① <span id=\"r1\">$\\angle A=90^\\circ-\\angle B=90^\\circ-\\angle E=\\angle D$</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"r2\">한 변의 길이와 그 양 끝 각의 크기가 같다. → ASA 합동</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "RHS 합동",
+   "unit": "중2 · Ⅴ. 도형의 성질",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"p-rhs\">빗변의 길이와 다른 한 변의 길이가 각각 같은<br>두 직각삼각형은 합동이다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "$\\angle C=\\angle F=90^\\circ$, $\\overline{AB}=\\overline{DE}$, $\\overline{AC}=\\overline{DF}$<br>이면 $\\triangle ABC\\equiv\\triangle DEF$"
+    },
+    {
+     "kind": "step",
+     "html": "① <span id=\"h1\">$\\triangle DEF$를 뒤집어 $\\overline{DF}$를 $\\overline{AC}$에 붙인다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"h2\">$\\triangle ABE$는 이등변삼각형 → $\\angle B=\\angle E$</span>"
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"h3\">RHA 합동이므로 $\\triangle ABC\\equiv\\triangle DEF$</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "각의 이등분선",
+   "unit": "중2 · Ⅴ. 도형의 성질",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"b1\">각의 이등분선 위의 한 점에서<br>그 각의 두 변까지의 거리는 같다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "$\\angle AOP=\\angle BOP$이면 $\\overline{PA}=\\overline{PB}$ (RHA 합동)"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"b2\">각의 내부에서 두 변까지의 거리가 같은 점은<br>그 각의 이등분선 위에 있다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "$\\overline{PA}=\\overline{PB}$이면 $\\angle AOP=\\angle BOP$ (RHS 합동)"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅴ. 도형의 성질",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. $\\angle C=\\angle F=90^\\circ$인 두 직각삼각형 $ABC$, $DEF$에서<br>$\\overline{AB}=\\overline{DE}$, $\\angle A=35^\\circ$, $\\angle E=55^\\circ$일 때,<br>두 삼각형이 합동인지 알아보시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. $\\angle C=\\angle F=90^\\circ$인 두 직각삼각형 $ABC$, $DEF$에서<br>$\\overline{AB}=\\overline{DE}=13\\,\\text{cm}$, $\\overline{BC}=\\overline{EF}=5\\,\\text{cm}$, $\\overline{AC}=12\\,\\text{cm}$<br>일 때, $\\overline{DF}$의 길이를 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q3\">3. $\\angle XOY$의 이등분선 위의 점 $P$에서 $\\overrightarrow{OX}$, $\\overrightarrow{OY}$에<br>내린 수선의 발을 각각 $A$, $B$라 하자. $\\overline{PA}=4\\,\\text{cm}$,<br>$\\overline{OA}=7\\,\\text{cm}$일 때, $\\overline{PB}$, $\\overline{OB}$의 길이를 구하시오.</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "이등변삼각형의 성질에 이어 오늘은 [[a0]]직각삼각형의 빗변부터 알아보고 직각삼각형의 합동 조건을 살펴볼게요. [[a1]]각 씨가 직각인 직각삼각형 에이비씨가 있어요. [[a2]]직각의 대변, 변 에이비를 빗변이라고 합니다.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        560
+       ],
+       [
+        1400,
+        560
+       ],
+       [
+        1400,
+        310
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "write",
+      "id": "n0A",
+      "text": "A",
+      "x": 1422.4924008562912,
+      "y": 293.48293991721886,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n0B",
+      "text": "B",
+      "x": 1022.4568578641497,
+      "y": 590.362625785239,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n0C",
+      "text": "C",
+      "x": 1432.226040505977,
+      "y": 600.2556180191007,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "rightangle",
+      "x": 1400,
+      "y": 560,
+      "a1": 180,
+      "a2": 90,
+      "s": 24,
+      "color": "white"
+     }
+    ],
+    "a2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        560
+       ],
+       [
+        1400,
+        310
+       ]
+      ],
+      "color": "pink",
+      "lw": 1.4
+     },
+     {
+      "type": "underline",
+      "target": "#d-hyp",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "w0",
+      "text": "빗변",
+      "x": 1197.3058774846647,
+      "y": 407.09599337914415,
+      "size": 46,
+      "gn": 2,
+      "align": "center",
+      "color": "pink"
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]두 삼각형의 합동 조건은 에스에스에스, 에스에이에스, 에이에스에이 합동, 세 가지였죠. [[b2]]그런데 두 직각삼각형은 직각이라는 각 하나가 이미 같아요. 그래서 조건을 더 적게 확인해도 합동인지 알 수 있어요.",
+   "actions": {
+    "b1": [
+     {
+      "type": "underline",
+      "target": "#c0",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "w1",
+      "text": "SSS, SAS, ASA 합동",
+      "x": 1040,
+      "y": 700,
+      "size": 50,
+      "gn": 16
+     }
+    ],
+    "b2": [
+     {
+      "type": "write",
+      "id": "w2",
+      "text": "직각삼각형 → 직각은 이미 같다",
+      "x": 1040,
+      "y": 810,
+      "size": 50,
+      "gn": 17
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]직각을 알, 빗변을 에이치, 각을 에이, 변을 에스로 나타내요. 영어 낱말의 첫 글자예요. [[c2]]오늘은 알에이치에이 합동과 [[c3]]알에이치에스 합동, 두 가지를 배울 거예요.",
+   "actions": {
+    "c1": [
+     {
+      "type": "underline",
+      "target": "#c-rh",
+      "style": "line"
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "x0",
+      "text": "R",
+      "x": 1040,
+      "y": 920,
+      "size": 50,
+      "gn": 1,
+      "color": "white"
+     },
+     {
+      "type": "write",
+      "id": "x1",
+      "text": "H",
+      "x": 0,
+      "y": 920,
+      "size": 50,
+      "after": "x0",
+      "gn": 1,
+      "color": "pink",
+      "gap": 4
+     },
+     {
+      "type": "write",
+      "id": "x2",
+      "text": "A",
+      "x": 0,
+      "y": 920,
+      "size": 50,
+      "after": "x1",
+      "gn": 1,
+      "color": "yellow",
+      "gap": 4
+     }
+    ],
+    "c3": [
+     {
+      "type": "write",
+      "id": "x9",
+      "text": ",",
+      "x": 0,
+      "y": 920,
+      "size": 50,
+      "after": "x2",
+      "gn": 1,
+      "gap": 2
+     },
+     {
+      "type": "write",
+      "id": "y0",
+      "text": "R",
+      "x": 0,
+      "y": 920,
+      "size": 50,
+      "after": "x9",
+      "gn": 1,
+      "color": "white",
+      "gap": 26
+     },
+     {
+      "type": "write",
+      "id": "y1",
+      "text": "H",
+      "x": 0,
+      "y": 920,
+      "size": 50,
+      "after": "y0",
+      "gn": 1,
+      "color": "pink",
+      "gap": 4
+     },
+     {
+      "type": "write",
+      "id": "y2",
+      "text": "S",
+      "x": 0,
+      "y": 920,
+      "size": 50,
+      "after": "y1",
+      "gn": 1,
+      "color": "blue",
+      "gap": 4
+     },
+     {
+      "type": "write",
+      "id": "y3",
+      "text": " 합동",
+      "x": 0,
+      "y": 920,
+      "size": 50,
+      "after": "y2",
+      "gn": 3,
+      "gap": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "먼저 [[d0]]알에이치에이 합동이에요. [[d1]]각 씨와 각 에프가 직각인 두 직각삼각형 에이비씨와 디이에프가 있어요. [[d2]]빗변 에이비와 디이의 길이가 같고, [[d3]]한 예각, 각 비와 각 이의 크기가 같아요. [[d4]]정리하면 주어진 것은 두 직각삼각형에서 빗변의 길이와 한 예각의 크기가 각각 같다는 것이고, [[d5]]밝힐 것은 두 삼각형이 합동이라는 거예요. 차례로 증명해 볼게요.",
+   "actions": {
+    "d0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "d1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1040,
+        500
+       ],
+       [
+        1320,
+        500
+       ],
+       [
+        1320,
+        290
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1490,
+        500
+       ],
+       [
+        1770,
+        500
+       ],
+       [
+        1770,
+        290
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "rightangle",
+      "x": 1320,
+      "y": 500,
+      "a1": 180,
+      "a2": 90,
+      "s": 22,
+      "color": "white"
+     },
+     {
+      "type": "rightangle",
+      "x": 1770,
+      "y": 500,
+      "a1": 180,
+      "a2": 90,
+      "s": 22,
+      "color": "white"
+     },
+     {
+      "type": "write",
+      "id": "n1A",
+      "text": "A",
+      "x": 1342.1880078490092,
+      "y": 273.27798822648623,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n1B",
+      "text": "B",
+      "x": 1002.5468328972382,
+      "y": 530.6049376635356,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n1C",
+      "text": "C",
+      "x": 1352.0,
+      "y": 540.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n1D",
+      "text": "D",
+      "x": 1792.1880078490092,
+      "y": 273.27798822648623,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n1E",
+      "text": "E",
+      "x": 1452.5468328972381,
+      "y": 530.6049376635356,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n1F",
+      "text": "F",
+      "x": 1802.0,
+      "y": 540.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "d2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1172.2,
+        384.6
+       ],
+       [
+        1187.8,
+        405.4
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1622.2,
+        384.6
+       ],
+       [
+        1637.8,
+        405.4
+       ]
+      ],
+      "color": "pink"
+     }
+    ],
+    "d3": [
+     {
+      "type": "arc",
+      "cx": 1040,
+      "cy": 500,
+      "r": 50,
+      "a0": 0.0,
+      "a1": 36.86989764584405,
+      "color": "yellow"
+     },
+     {
+      "type": "arc",
+      "cx": 1490,
+      "cy": 500,
+      "r": 50,
+      "a0": 0.0,
+      "a1": 36.86989764584405,
+      "color": "yellow"
+     }
+    ],
+    "d4": [
+     {
+      "type": "write",
+      "id": "k1",
+      "text": "주어진 것 : ∠C=∠F=90°,",
+      "x": 1040,
+      "y": 640,
+      "size": 46,
+      "gn": 18
+     },
+     {
+      "type": "write",
+      "id": "k1b",
+      "text": "\\o{AB}=\\o{DE},",
+      "x": 0,
+      "y": 640,
+      "size": 46,
+      "after": "k1",
+      "gn": 8,
+      "color": "pink",
+      "gap": 18
+     },
+     {
+      "type": "write",
+      "id": "k1c",
+      "text": "∠B=∠E",
+      "x": 0,
+      "y": 640,
+      "size": 46,
+      "after": "k1b",
+      "gn": 5,
+      "color": "yellow",
+      "gap": 18
+     }
+    ],
+    "d5": [
+     {
+      "type": "write",
+      "id": "k2",
+      "text": "밝힐 것 : △ABC ≡ △DEF",
+      "x": 1040,
+      "y": 730,
+      "size": 46,
+      "gn": 18
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[e1]]세 내각의 합은 180도이고 그중 직각이 90도니까, 나머지 두 예각의 합은 90도예요. [[e2]]그래서 각 에이는 90도 빼기 각 비, 각 디는 90도 빼기 각 이예요. 각 비와 각 이의 크기가 같으니 [[e3]]각 에이와 [[e3-s1]]각 디의 크기도 같아요.",
+   "actions": {
+    "e1": [
+     {
+      "type": "write",
+      "id": "k3",
+      "text": "∠A=90°−∠B",
+      "x": 1040,
+      "y": 830,
+      "size": 48,
+      "gn": 9
+     }
+    ],
+    "e2": [
+     {
+      "type": "write",
+      "id": "k4",
+      "text": "=90°−∠E=∠D",
+      "x": 0,
+      "y": 830,
+      "size": 48,
+      "after": "k3",
+      "gn": 10,
+      "gap": 2
+     }
+    ],
+    "e3": [
+     {
+      "type": "arc",
+      "cx": 1320,
+      "cy": 290,
+      "r": 40,
+      "a0": 216.86989764584402,
+      "a1": 270.0,
+      "color": "blue"
+     },
+     {
+      "type": "arc",
+      "cx": 1770,
+      "cy": 290,
+      "r": 40,
+      "a0": 216.86989764584402,
+      "a1": 270.0,
+      "color": "blue"
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "k3",
+       "from": 0,
+       "to": 1
+      },
+      "pad": 6
+     }
+    ],
+    "e3-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "k4",
+       "from": 8,
+       "to": 9
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[f1]]이제 빗변의 길이가 같고, 그 양 끝 각의 크기가 각각 같죠. [[f2]]그래서 두 삼각형은 에이에스에이 합동이에요. 이렇게 주어진 것에서 밝힐 것을 보였어요. 즉, [[f3]]빗변의 길이와 한 예각의 크기가 각각 같은 두 직각삼각형은 합동이에요. [[f4]]직각, 빗변, 각이 같으니 이것을 알에이치에이 합동이라고 해요.",
+   "actions": {
+    "f1": [
+     {
+      "type": "underline",
+      "target": "#r2",
+      "style": "line"
+     }
+    ],
+    "f2": [
+     {
+      "type": "write",
+      "id": "k5",
+      "text": "△ABC ≡ △DEF (ASA 합동)",
+      "x": 1040,
+      "y": 930,
+      "size": 48,
+      "gn": 20
+     }
+    ],
+    "f3": [
+     {
+      "type": "underline",
+      "target": "#p-rha",
+      "style": "line"
+     }
+    ],
+    "f4": [
+     {
+      "type": "write",
+      "id": "z0",
+      "text": "R",
+      "x": 1600,
+      "y": 930,
+      "size": 50,
+      "gn": 1,
+      "color": "white"
+     },
+     {
+      "type": "write",
+      "id": "z1",
+      "text": "H",
+      "x": 0,
+      "y": 930,
+      "size": 50,
+      "after": "z0",
+      "gn": 1,
+      "color": "pink",
+      "gap": 4
+     },
+     {
+      "type": "write",
+      "id": "z2",
+      "text": "A",
+      "x": 0,
+      "y": 930,
+      "size": 50,
+      "after": "z1",
+      "gn": 1,
+      "color": "yellow",
+      "gap": 4
+     },
+     {
+      "type": "write",
+      "id": "z9",
+      "text": " 합동",
+      "x": 0,
+      "y": 930,
+      "size": 50,
+      "after": "z2",
+      "gn": 3,
+      "gap": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "다음은 [[g0]]알에이치에스 합동이에요. [[g1]]각 씨와 각 에프가 직각이고, [[g2]]빗변 에이비와 디이의 길이가 같고, [[g3]]다른 한 변 에이씨와 디에프의 길이가 같아요. [[g4]]이번에 주어진 것은 빗변의 길이와 다른 한 변의 길이가 각각 같다는 것이고, [[g5]]밝힐 것은 두 삼각형이 합동이라는 거예요.",
+   "actions": {
+    "g0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "g1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1020,
+        420
+       ],
+       [
+        1160,
+        420
+       ],
+       [
+        1160,
+        260
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1270,
+        420
+       ],
+       [
+        1410,
+        420
+       ],
+       [
+        1410,
+        260
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "rightangle",
+      "x": 1160,
+      "y": 420,
+      "a1": 180,
+      "a2": 90,
+      "s": 18,
+      "color": "white"
+     },
+     {
+      "type": "rightangle",
+      "x": 1410,
+      "y": 420,
+      "a1": 180,
+      "a2": 90,
+      "s": 18,
+      "color": "white"
+     },
+     {
+      "type": "write",
+      "id": "n2A",
+      "text": "A",
+      "x": 1172.8262026886307,
+      "y": 245.08296528312997,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n2B",
+      "text": "B",
+      "x": 992.2162194520173,
+      "y": 450.2764460274187,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n2C",
+      "text": "C",
+      "x": 1181.0721474517927,
+      "y": 458.48245423062,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n2D",
+      "text": "D",
+      "x": 1422.8262026886307,
+      "y": 245.08296528312997,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n2E",
+      "text": "E",
+      "x": 1242.2162194520174,
+      "y": 450.2764460274187,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n2F",
+      "text": "F",
+      "x": 1431.0721474517927,
+      "y": 458.48245423062,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "g2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1080.2165029688106,
+        331.4394400977093
+       ],
+       [
+        1099.7834970311894,
+        348.5605599022907
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1330.2165029688106,
+        331.4394400977093
+       ],
+       [
+        1349.7834970311894,
+        348.5605599022907
+       ]
+      ],
+      "color": "pink"
+     }
+    ],
+    "g3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1173.0,
+        345.0
+       ],
+       [
+        1147.0,
+        345.0
+       ]
+      ],
+      "color": "blue"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1173.0,
+        335.0
+       ],
+       [
+        1147.0,
+        335.0
+       ]
+      ],
+      "color": "blue"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1423.0,
+        345.0
+       ],
+       [
+        1397.0,
+        345.0
+       ]
+      ],
+      "color": "blue"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1423.0,
+        335.0
+       ],
+       [
+        1397.0,
+        335.0
+       ]
+      ],
+      "color": "blue"
+     }
+    ],
+    "g4": [
+     {
+      "type": "write",
+      "id": "h1",
+      "text": "주어진 것 :",
+      "x": 1480,
+      "y": 280,
+      "size": 42,
+      "gn": 7
+     },
+     {
+      "type": "write",
+      "id": "h1b",
+      "text": "∠C=∠F=90°,",
+      "x": 1510,
+      "y": 345,
+      "size": 42,
+      "gn": 10
+     },
+     {
+      "type": "write",
+      "id": "h2",
+      "text": "\\o{AB}=\\o{DE},",
+      "x": 1510,
+      "y": 410,
+      "size": 42,
+      "gn": 8,
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "h2b",
+      "text": "\\o{AC}=\\o{DF}",
+      "x": 0,
+      "y": 410,
+      "size": 42,
+      "after": "h2",
+      "gn": 7,
+      "color": "blue",
+      "gap": 16
+     }
+    ],
+    "g5": [
+     {
+      "type": "write",
+      "id": "h3",
+      "text": "밝힐 것 : △ABC ≡ △DEF",
+      "x": 1480,
+      "y": 485,
+      "size": 42,
+      "gn": 18
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[h1]]삼각형 디이에프를 뒤집어 점 디를 점 에이에, 점 에프를 점 씨에 맞춰요. 그러면 점 이는 직선 에이씨를 사이에 두고 점 비의 반대쪽에 놓여요. [[h2]]각 에이씨비와 각 에이씨이가 모두 직각이라 합이 180도니까, 세 점 비, 씨, 이는 한 직선 위에 있어요.",
+   "actions": {
+    "h1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1040,
+        800
+       ],
+       [
+        1230,
+        800
+       ],
+       [
+        1230,
+        600
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1230,
+        600
+       ],
+       [
+        1420,
+        800
+       ],
+       [
+        1230,
+        800
+       ]
+      ]
+     },
+     {
+      "type": "rightangle",
+      "x": 1230,
+      "y": 800,
+      "a1": 180,
+      "a2": 90,
+      "s": 20,
+      "color": "white"
+     },
+     {
+      "type": "rightangle",
+      "x": 1230,
+      "y": 800,
+      "a1": 0,
+      "a2": 90,
+      "s": 20,
+      "color": "white"
+     },
+     {
+      "type": "write",
+      "id": "n3A",
+      "text": "A",
+      "x": 1230,
+      "y": 580.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n3B",
+      "text": "B",
+      "x": 1010,
+      "y": 846.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n3C",
+      "text": "C",
+      "x": 1230,
+      "y": 860.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n3E",
+      "text": "E",
+      "x": 1450,
+      "y": 846.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1230,
+        600
+       ],
+       [
+        1230,
+        800
+       ]
+      ],
+      "color": "blue",
+      "lw": 1.3
+     },
+     {
+      "type": "underline",
+      "target": "#h1",
+      "style": "line"
+     }
+    ],
+    "h2": [
+     {
+      "type": "write",
+      "id": "h4",
+      "text": "∠ACB+∠ACE=180°",
+      "x": 1500,
+      "y": 640,
+      "size": 46,
+      "gn": 14
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[i1]]변 에이이는 뒤집기 전의 빗변 디이와 길이가 같아요. 주어진 두 빗변 에이비와 디이의 길이도 같죠. 따라서 에이비와 에이이의 길이가 같아서 삼각형 에이비이는 이등변삼각형이에요. [[i2]]두 밑각의 크기가 같으니 각 비와 각 이의 크기가 같아요. [[i3]]빗변과 한 예각의 크기가 같으니 알에이치에이 합동이고, [[i4]]두 삼각형 에이비씨와 디이에프는 합동이에요.",
+   "actions": {
+    "i1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1144.4249926367274,
+        708.9537430048911
+       ],
+       [
+        1125.5750073632726,
+        691.0462569951089
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1315.5750073632726,
+        708.9537430048911
+       ],
+       [
+        1334.4249926367274,
+        691.0462569951089
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "h5",
+      "text": "\\o{AB}=\\o{AE}",
+      "x": 1500,
+      "y": 735,
+      "size": 46,
+      "gn": 7
+     }
+    ],
+    "i2": [
+     {
+      "type": "arc",
+      "cx": 1040,
+      "cy": 800,
+      "r": 44,
+      "a0": 0.0,
+      "a1": 46.46880071438583,
+      "color": "yellow"
+     },
+     {
+      "type": "arc",
+      "cx": 1420,
+      "cy": 800,
+      "r": 44,
+      "a0": 133.53119928561418,
+      "a1": 180.0,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "h6",
+      "text": "→ ∠B=∠E",
+      "x": 0,
+      "y": 735,
+      "size": 46,
+      "after": "h5",
+      "gn": 7,
+      "gap": 16
+     },
+     {
+      "type": "underline",
+      "target": "#h2",
+      "style": "line"
+     }
+    ],
+    "i3": [
+     {
+      "type": "write",
+      "id": "h7",
+      "text": "→ RHA 합동",
+      "x": 1500,
+      "y": 830,
+      "size": 46,
+      "gn": 8
+     },
+     {
+      "type": "underline",
+      "target": "#h3",
+      "style": "line"
+     }
+    ],
+    "i4": [
+     {
+      "type": "write",
+      "id": "h8",
+      "text": "△ABC ≡ △DEF (RHS 합동)",
+      "x": 1040,
+      "y": 940,
+      "size": 48,
+      "gn": 20
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[j1]]즉, 빗변의 길이와 다른 한 변의 길이가 각각 같은 두 직각삼각형은 합동이고, 이것을 알에이치에스 합동이라고 해요. [[j2]]일반 삼각형에서는 두 변의 길이와 끼인각이 아닌 한 각의 크기가 같아도 합동이라고 할 수 없었죠. 그런데 그 각이 직각이면 합동이 돼요. 이것이 직각삼각형만의 특별한 점이에요.",
+   "actions": {
+    "j1": [
+     {
+      "type": "underline",
+      "target": "#p-rhs",
+      "style": "line"
+     }
+    ],
+    "j2": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "h8",
+       "from": 13,
+       "to": 15
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "직각삼각형의 합동을 이용하면 [[k0]]각의 이등분선의 성질을 알 수 있어요. [[k1]]각 엑스오와이의 [[k2]]이등분선 위에 점 피를 잡아요. [[k3]]점 피에서 두 변까지의 거리는 수선의 길이니까, 두 변에 수선을 내리고 그 발을 에이, 비라고 해요.",
+   "actions": {
+    "k0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "k1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1580.0,
+        620.0
+       ],
+       [
+        1060,
+        620
+       ],
+       [
+        1368.5,
+        252.3
+       ]
+      ],
+      "sides": true
+     },
+     {
+      "type": "write",
+      "id": "n4O",
+      "text": "O",
+      "x": 1030,
+      "y": 660.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n4X",
+      "text": "X",
+      "x": 1610.0,
+      "y": 640.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n4Y",
+      "text": "Y",
+      "x": 1382.5,
+      "y": 242.86,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "k2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        620
+       ],
+       [
+        1486.0,
+        421.4
+       ]
+      ],
+      "dash": true
+     },
+     {
+      "type": "pt",
+      "x": 1404.4,
+      "y": 459.4
+     },
+     {
+      "type": "write",
+      "id": "n4P",
+      "text": "P",
+      "x": 1438.4,
+      "y": 505.96,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "k3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1404.4,
+        459.4
+       ],
+       [
+        1404.4,
+        620
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1404.4,
+        459.4
+       ],
+       [
+        1281.4,
+        356.2
+       ]
+      ]
+     },
+     {
+      "type": "rightangle",
+      "x": 1404.4,
+      "y": 620,
+      "a1": 180,
+      "a2": 90,
+      "s": 20,
+      "color": "white"
+     },
+     {
+      "type": "rightangle",
+      "x": 1281.4,
+      "y": 356.2,
+      "a1": 230,
+      "a2": 320,
+      "s": 20,
+      "color": "white"
+     },
+     {
+      "type": "pt",
+      "x": 1404.4,
+      "y": 620
+     },
+     {
+      "type": "pt",
+      "x": 1281.4,
+      "y": 356.2
+     },
+     {
+      "type": "write",
+      "id": "n4A",
+      "text": "A",
+      "x": 1404.4,
+      "y": 678.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n4B",
+      "text": "B",
+      "x": 1251.4,
+      "y": 358.76,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[l1]]두 직각삼각형 에이오피와 비오피에서 [[l2]]빗변 오피는 공통이고, [[l3]]각 에이오피와 각 비오피의 크기가 같아요. [[l4]]빗변의 길이와 한 예각의 크기가 같으니 알에이치에이 합동이고, [[l5]]선분 피에이와 피비의 길이가 같아요. 각의 이등분선 위의 한 점에서 두 변까지의 거리는 같습니다.",
+   "actions": {
+    "l1": [
+     {
+      "type": "write",
+      "id": "m0",
+      "text": "△AOP ≡ △BOP",
+      "x": 1500,
+      "y": 330,
+      "size": 48,
+      "gn": 11
+     }
+    ],
+    "l2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        620
+       ],
+       [
+        1404.4,
+        459.4
+       ]
+      ],
+      "color": "pink",
+      "lw": 1.4
+     }
+    ],
+    "l3": [
+     {
+      "type": "arc",
+      "cx": 1060,
+      "cy": 620,
+      "r": 110,
+      "a0": 0,
+      "a1": 25,
+      "color": "yellow"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1158.6,
+        598.1
+       ],
+       [
+        1176.2,
+        594.2
+       ]
+      ],
+      "color": "yellow"
+     },
+     {
+      "type": "arc",
+      "cx": 1060,
+      "cy": 620,
+      "r": 110,
+      "a0": 25,
+      "a1": 50,
+      "color": "yellow"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1140.1,
+        558.5
+       ],
+       [
+        1154.4,
+        547.6
+       ]
+      ],
+      "color": "yellow"
+     }
+    ],
+    "l4": [
+     {
+      "type": "write",
+      "id": "m1",
+      "text": "① ∠AOP=∠BOP",
+      "x": 1040,
+      "y": 730,
+      "size": 46,
+      "gn": 11,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "m2",
+      "text": "→ RHA 합동",
+      "x": 1040,
+      "y": 820,
+      "size": 46,
+      "gn": 8
+     }
+    ],
+    "l5": [
+     {
+      "type": "write",
+      "id": "m3",
+      "text": "\\o{PA}=\\o{PB}",
+      "x": 1040,
+      "y": 910,
+      "size": 48,
+      "gn": 7
+     },
+     {
+      "type": "underline",
+      "target": "#b1",
+      "style": "line"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1391.4,
+        539.7
+       ],
+       [
+        1417.4,
+        539.7
+       ]
+      ],
+      "color": "blue"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1351.2557991984909,
+        397.84105328086844
+       ],
+       [
+        1334.5442008015093,
+        417.7589467191315
+       ]
+      ],
+      "color": "blue"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[o1]]거꾸로, 각의 안쪽에 있는 점 피에서 두 변까지의 거리 피에이와 피비가 같으면, 빗변 오피는 공통이니까 [[o2]]알에이치에스 합동이에요. [[o3]]그래서 각 에이오피와 각 비오피의 크기가 같고, 점 피는 각의 이등분선 위에 있어요. 이 성질은 삼각형의 내심을 배울 때 다시 써요.",
+   "actions": {
+    "o1": [
+     {
+      "type": "write",
+      "id": "m4",
+      "text": "② \\o{PA}=\\o{PB}",
+      "x": 1470,
+      "y": 730,
+      "size": 46,
+      "gn": 9,
+      "color": "blue"
+     }
+    ],
+    "o2": [
+     {
+      "type": "write",
+      "id": "m5",
+      "text": "→ RHS 합동",
+      "x": 1470,
+      "y": 820,
+      "size": 46,
+      "gn": 8
+     }
+    ],
+    "o3": [
+     {
+      "type": "write",
+      "id": "m6",
+      "text": "∠AOP=∠BOP",
+      "x": 1470,
+      "y": 910,
+      "size": 48,
+      "gn": 9
+     },
+     {
+      "type": "underline",
+      "target": "#b2",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "확인 문제입니다. 첫 번째, [[q0]]두 직각삼각형 에이비씨와 디이에프에서 각 씨와 각 에프가 직각이에요. 빗변 에이비와 디이의 길이가 같고, 각 에이는 35도, 각 이는 55도예요. 두 삼각형이 합동인지 알아볼게요.[[q0e]] [[q1]]각 비는 90도에서 35도를 뺀 55도라서 각 이와 크기가 같죠. [[q2]]빗변의 길이와 한 예각의 크기가 같으니 [[q2-s1]]알에이치에이 합동이에요.",
+   "actions": {
+    "q0": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "q0e"
+     }
+    ],
+    "q1": [
+     {
+      "type": "write",
+      "id": "r1",
+      "text": "1. ∠B=90°−35°=55°=∠E",
+      "x": 1000,
+      "y": 270,
+      "size": 52,
+      "gn": 20
+     }
+    ],
+    "q2": [
+     {
+      "type": "write",
+      "id": "r2",
+      "text": "∴ △ABC ≡ △DEF (RHA 합동)",
+      "x": 1076,
+      "y": 370,
+      "size": 52,
+      "gn": 22
+     }
+    ],
+    "q2-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r2",
+       "from": 15,
+       "to": 17
+      },
+      "pad": 6
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "두 번째, [[q3]]직각삼각형 에이비씨와 디이에프에서 각 씨와 각 에프가 직각이에요. 에이비와 디이는 각각 13센티미터예요. 비씨와 이에프는 각각 5센티미터예요. 에이씨가 12센티미터일 때 디에프의 길이를 구해 볼게요.[[q3e]] 빗변과 다른 한 변의 길이가 각각 같으니까 [[q4]]알에이치에스 합동이에요. [[q5]]대응변 디에프의 길이는 에이씨와 같은 12센티미터입니다.",
+   "actions": {
+    "q3": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "q3e"
+     }
+    ],
+    "q4": [
+     {
+      "type": "write",
+      "id": "r3",
+      "text": "2. RHS 합동",
+      "x": 1000,
+      "y": 490,
+      "size": 52,
+      "gn": 9
+     }
+    ],
+    "q5": [
+     {
+      "type": "write",
+      "id": "r4",
+      "text": "∴ \\o{DF}=\\o{AC}=12(cm)",
+      "x": 1076,
+      "y": 590,
+      "size": 52,
+      "gn": 16
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r4",
+       "from": 10,
+       "to": 15
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[q6]]점 피는 각 엑스오와이의 이등분선 위에 있어요. 피에서 반직선 오엑스와 오와이에 내린 수선의 발을 각각 에이, 비라고 해요. 피에이는 4센티미터, 오에이는 7센티미터예요. 피비와 오비의 길이를 구해 볼게요.[[q6e]] 점 피가 각의 이등분선 위에 있으니 두 변까지의 거리가 같아요. [[q7]]그래서 피비는 피에이와 같은 4센티미터예요. [[q8]]또 두 삼각형 에이오피와 비오피가 합동이니 오비는 오에이와 같은 7센티미터입니다. [[q9]]답은 피비 4센티미터, 오비 7센티미터예요. 오늘은 직각삼각형의 합동 조건과 각의 이등분선의 성질을 배웠어요. 다음 시간에는 삼각형의 외심을 알아보겠습니다.",
+   "actions": {
+    "q6": [
+     {
+      "type": "underline",
+      "target": "#q3",
+      "style": "line",
+      "until": "q6e"
+     }
+    ],
+    "q7": [
+     {
+      "type": "write",
+      "id": "r5",
+      "text": "3. \\o{PB}=\\o{PA}=4(cm)",
+      "x": 1000,
+      "y": 710,
+      "size": 52,
+      "gn": 16
+     }
+    ],
+    "q8": [
+     {
+      "type": "write",
+      "id": "r6",
+      "text": "\\o{OB}=\\o{OA}=7(cm)",
+      "x": 1076,
+      "y": 810,
+      "size": 52,
+      "gn": 13
+     }
+    ],
+    "q9": [
+     {
+      "type": "write",
+      "id": "r7",
+      "text": "∴ \\o{PB}=4(cm), \\o{OB}=7(cm)",
+      "x": 1076,
+      "y": 910,
+      "size": 52,
+      "gn": 22
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r7",
+       "from": 6,
+       "to": 10
+      },
+      "pad": 6
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r7",
+       "from": 17,
+       "to": 21
+      },
+      "pad": 6
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,396 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-2-5-apply-count",
+    "unitCode": "J20205",
+    "grade": "중2",
+    "chapter": "2. 부등식",
+    "section": "일차부등식의 활용(개수, 예금액, 유리한 방법)"
+  },
+  "sourceRevision": "b17beca017f2bc835285b57b40a8cf1d4c903c174b5a47a5eeb3a7fa8ed34fd5",
+  "editionRevision": "0f425c5508a9b307236663837fd81016a9a71169a69298a613c3fa74dd60623a",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-2-5-apply-count",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "question-4-0-1",
+              "question-4-0-2",
+              "question-4-0-3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "read13_1",
+            "action": 0,
+            "target": "#question-4-0-1",
+            "until": "read13_1e"
+          },
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "read13_2",
+            "action": 0,
+            "target": "#question-4-0-2",
+            "until": "read13_2e"
+          },
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "read13_3",
+            "action": 0,
+            "target": "#question-4-0-3",
+            "until": "read13_3e"
+          }
+        ]
+      },
+      "prompt": "한 송이에 1500원인 장미와 1000원인 카네이션을 합하여 12송이 사서 2000원짜리 포장지로 포장할 때, 전체 비용이 17000원 이하이면 장미는 최대 몇 송이?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 6송이",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2",
+            "action": 1,
+            "ref": "r2b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "6송이",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2-s1",
+            "action": 0,
+            "ref": "r2b",
+            "from": 2,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. 1500x+1000(12−x)+2000 ≤ 17000",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "500x ≤ 3000, x ≤ 6",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "∴ 6송이",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2",
+            "action": 1,
+            "ref": "r2b"
+          }
+        }
+      ],
+      "id": "lecture:m2-2-5-apply-count:1",
+      "externalId": "lecture:m2-2-5-apply-count:1:0f425c5508a9b30723666383",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "6송이"
+      },
+      "solution": {
+        "markdown": "장미를 $x$송이로 두면 $1500x+1000(12-x)+2000\\le17000$이다. $500x\\le3000$이라 최대 6이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 장미를 $x$송이로 두면 $1500x+1000(12-x)+2000\\le17000$이다. $500x\\le3000$이라 최대 6이다.",
+        "전부 카네이션을 사면 포장까지 14000원이다. 남은 3000원으로 한 송이당 500원씩 더 내면 여섯 송이를 바꿀 수 있다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "question-4-1-1",
+              "question-4-1-2",
+              "question-4-1-3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read14_1",
+            "action": 0,
+            "target": "#question-4-1-1",
+            "until": "read14_1e"
+          },
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read14_2",
+            "action": 0,
+            "target": "#question-4-1-2",
+            "until": "read14_2e"
+          },
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read14_3",
+            "action": 0,
+            "target": "#question-4-1-3",
+            "until": "read14_3e"
+          }
+        ]
+      },
+      "prompt": "현재 언니는 20000원, 동생은 12000원을 예금했고, 다음 달부터 매달 언니는 3000원, 동생은 5000원씩 예금할 때, 동생이 더 많아지는 것은 몇 개월 후부터?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 5개월 후",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n2",
+            "action": 1,
+            "ref": "r4b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "5개월 후",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n2-s1",
+            "action": 0,
+            "ref": "r4b",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. 12000+5000x > 20000+3000x",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n1",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "2000x > 8000, x > 4",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n2",
+            "action": 0,
+            "ref": "r4"
+          }
+        },
+        {
+          "latex": "∴ 5개월 후",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n2",
+            "action": 1,
+            "ref": "r4b"
+          }
+        }
+      ],
+      "id": "lecture:m2-2-5-apply-count:2",
+      "externalId": "lecture:m2-2-5-apply-count:2:0f425c5508a9b30723666383",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "5개월 후부터"
+      },
+      "solution": {
+        "markdown": "$x$개월 후에 $12000+5000x>20000+3000x$여야 한다. $2000x>8000$이라 첫 정수는 5다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $x$개월 후에 $12000+5000x>20000+3000x$여야 한다. $2000x>8000$이라 첫 정수는 5다.",
+        "언니가 앞선 8000원을 동생이 매달 2000원씩 따라잡는다. 4개월 후에는 같고 5개월 후부터 앞선다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "question-4-2-1",
+              "question-4-2-2",
+              "question-4-2-3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "read15_1",
+            "action": 0,
+            "target": "#question-4-2-1",
+            "until": "read15_1e"
+          },
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "read15_2",
+            "action": 0,
+            "target": "#question-4-2-2",
+            "until": "read15_2e"
+          },
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "read15_3",
+            "action": 0,
+            "target": "#question-4-2-3",
+            "until": "read15_3e"
+          }
+        ]
+      },
+      "prompt": "입장료가 5000원이고 40명 이상의 단체는 30%를 할인할 때, 40명 미만의 단체가 40명의 단체 입장권을 사는 것이 유리하려면 몇 명 이상?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 29명 이상",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o2",
+            "action": 1,
+            "ref": "r6b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "29명 이상",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o2-s1",
+            "action": 0,
+            "ref": "r6b",
+            "from": 2,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. 5000x > 5000×0.7×40",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o1",
+            "action": 0,
+            "ref": "r5"
+          }
+        },
+        {
+          "latex": "x > 28",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o2",
+            "action": 0,
+            "ref": "r6"
+          }
+        },
+        {
+          "latex": "∴ 29명 이상",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o2",
+            "action": 1,
+            "ref": "r6b"
+          }
+        }
+      ],
+      "id": "lecture:m2-2-5-apply-count:3",
+      "externalId": "lecture:m2-2-5-apply-count:3:0f425c5508a9b30723666383",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "29명 이상"
+      },
+      "solution": {
+        "markdown": "단체권 40명 값은 $5000\\times0.7\\times40=140000$원이다. $5000x>140000$이 되는 처음 인원은 29명이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 단체권 40명 값은 $5000\\times0.7\\times40=140000$원이다. $5000x>140000$이 되는 처음 인원은 29명이다.",
+        "140000원은 정가 28명과 같다. 28명에서는 이익이 없고 29명의 정상가는 145000원으로 단체권보다 비싸다."
+      ]
+    }
+  ]
+}

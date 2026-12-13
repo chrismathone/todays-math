@@ -1,6 +1,6 @@
 import QRCode from "qrcode";
 import type { ScanLayoutPage } from "@/contracts/conceptBlankScanIssued.contract";
-import { scanQrUrl } from "./layout";
+import { scanQrUrl, studentScanQr } from "./layout";
 import {
   fitScanHomography,
   projectScanPoint,
@@ -34,10 +34,11 @@ export function scanQrTemplates(
   origin: string,
   printedSheetId: string,
   pageCount: number,
+  assignmentId?: string,
 ): ScanQrTemplate[] {
   return Array.from({ length: pageCount }, (_, i) => {
     const code = QRCode.create(
-      scanQrUrl(origin, { printedSheetId, page: i + 1, part: "student" }),
+      scanQrUrl(origin, studentScanQr(printedSheetId, i + 1, assignmentId)),
       { errorCorrectionLevel: "M" },
     );
     return {

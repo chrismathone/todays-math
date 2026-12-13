@@ -1,4 +1,10 @@
 import "server-only";
+import {
+  blocksAssignmentCapture,
+  checkCancelledStart,
+  rememberScanStart,
+  ScanCaptureBusyError,
+} from "./assignment";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
@@ -30,6 +36,7 @@ import {
 import { existingScanSubmission, SCAN_ALREADY_SUBMITTED } from "./submission";
 import { inspectScanPhoto } from "./photo.server";
 import { prepareScanPhoto } from "./flatten.server";
+import { scanReadPhoto } from "./readPhoto.server";
 import { readScanPageWithName, SCAN_READ_PROMPT_VERSION } from "./read";
 import { scanConfig, type ScanConfig, type ScanModel } from "./model";
 import type { ScanPhotoStorage } from "./storage.server";
@@ -48,6 +55,7 @@ const photoSchema = z.object({
   registration: scanRegistrationSchema,
 });
 type Capture = {
+  assignment_id?: string | null;
   id: string;
   printed_sheet_id: string;
   teacher_id: string;
@@ -93,7 +101,12 @@ async function loadCapture(
   );
   if (!row || row.teacher_id !== actor.id)
     throw new ScanAccessError("촬영한 이름 기록을 찾을 수 없습니다.", 404);
-  const students = await scanNameCandidates(actor, row.printed_sheet_id, sql);
+  const students = await scanNameCandidates(
+    actor,
+    row.printed_sheet_id,
+    sql,
+    row.assignment_id,
+  );
   if (!row.submission_id && (row.deleted_at || row.expires_at <= new Date()))
     throw new ScanAccessError(
       "사진 보관 기간이 지났습니다. 다시 촬영해 주세요.",
@@ -110,10 +123,17 @@ export async function startScanNameCapture(
   if (actor.kind !== "teacher")
     throw new ScanAccessError("교사만 이름으로 답안 주인을 찾을 수 있습니다.");
   const parsed = scanNameCaptureInputSchema.parse(input);
-  await scanNameCandidates(actor, parsed.printedSheetId, deps.db);
+  await scanNameCandidates(
+    actor,
+    parsed.printedSheetId,
+    deps.db,
+    parsed.assignmentId,
+  );
+  await checkCancelledStart(deps.db, parsed.requestId, parsed.assignmentId);
   const issue = await loadScanIssue(parsed.printedSheetId, deps.db);
   const image = await inspectScanPhoto(parsed.imageDataUrl, {
     printedSheetId: issue.id,
+    assignmentId: parsed.assignmentId,
     pageCount: issue.snapshot.pageCount,
     origin: deps.origin,
     layout: issue.layout,
@@ -142,10 +162,17 @@ export async function startScanNameCapture(
     registration: prepared.registration,
   };
   const row = await deps.db.transaction(async (tx) => {
-    await scanNameCandidates(actor, issue.id, tx);
+    await scanNameCandidates(actor, issue.id, tx, parsed.assignmentId);
     await tx.query(
-      `INSERT INTO concept_blank_scan_name_capture(id,printed_sheet_id,teacher_id,request_id,photo) VALUES($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::jsonb) ON CONFLICT(request_id) DO NOTHING`,
-      [newId, issue.id, actor.id, parsed.requestId, JSON.stringify(photo)],
+      `INSERT INTO concept_blank_scan_name_capture(id,printed_sheet_id,teacher_id,request_id,photo${parsed.assignmentId ? ",assignment_id" : ""}) VALUES($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::jsonb${parsed.assignmentId ? ",$6::uuid" : ""}) ON CONFLICT(request_id) DO NOTHING`,
+      [
+        newId,
+        issue.id,
+        actor.id,
+        parsed.requestId,
+        JSON.stringify(photo),
+        ...(parsed.assignmentId ? [parsed.assignmentId] : []),
+      ],
     );
     const [stored] = await tx.query<Capture>(
       `SELECT * FROM concept_blank_scan_name_capture WHERE request_id=$1::uuid FOR UPDATE`,
@@ -154,6 +181,7 @@ export async function startScanNameCapture(
     if (
       stored.teacher_id !== actor.id ||
       stored.printed_sheet_id !== issue.id ||
+      (stored.assignment_id ?? null) !== (parsed.assignmentId ?? null) ||
       photoSchema.parse(stored.photo).hash !== photo.hash
     )
       throw new ScanAccessError(
@@ -202,11 +230,12 @@ async function linkCapture(
   tx: ScanSql,
   config?: ScanConfig,
 ) {
-  const { issue, student } = await scanSubmissionAccess(
+  const { issue, student, assignment } = await scanSubmissionAccess(
     actor,
     row.printed_sheet_id,
     studentId,
     tx,
+    row.assignment_id,
   );
   if (row.submission_id) {
     const [sub] = await tx.query<{ student_id: string }>(
@@ -220,9 +249,11 @@ async function linkCapture(
       );
     return { id: row.submission_id };
   }
-  // 시험지 하나 · 학생 하나에 제출은 하나 — 이미 낸 학생에게 새 답안을 붙이지 않는다.
-  if (await existingScanSubmission(tx, issue.id, studentId))
-    throw new ScanAccessError(SCAN_ALREADY_SUBMITTED, 409);
+  // 같은 묶음에서는 이름을 읽은 여분도 학생별 유일 제약을 따른다.
+  const submitted = assignment
+    ? await blocksAssignmentCapture(tx, assignment, studentId)
+    : await existingScanSubmission(tx, issue.id, studentId);
+  if (submitted) return null;
   const photo = photoSchema.parse(row.photo),
     readings = z.array(scanReadSchema).parse(row.readings);
   const result =
@@ -233,8 +264,8 @@ async function linkCapture(
           ]).result === "matched"
         ? (row.name_match_result ?? "matched")
         : "mismatch";
-  await tx.query(
-    `INSERT INTO concept_blank_scan_submission(id,printed_sheet_id,student_id,captured_teacher_id,request_id,state,written_name,written_name_status,name_match_result,name_match_method) VALUES($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6::text,$7::text,$8::text,$9::text,$10::text)`,
+  const [inserted] = await tx.query(
+    `INSERT INTO concept_blank_scan_submission(id,printed_sheet_id,student_id,captured_teacher_id,request_id,state,written_name,written_name_status,name_match_result,name_match_method${assignment ? ",assignment_id,print_batch_id" : ""}) VALUES($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6::text,$7::text,$8::text,$9::text,$10::text${assignment ? ",$11::uuid,$12::uuid" : ""}) ON CONFLICT DO NOTHING RETURNING id`,
     [
       row.id,
       issue.id,
@@ -246,8 +277,11 @@ async function linkCapture(
       row.written_name_status,
       result,
       method,
+      ...(assignment ? [assignment.id, assignment.batchId] : []),
     ],
   );
+  if (!inserted) return null;
+  if (assignment) await rememberScanStart(tx, row.request_id, row.id);
   await tx.query(
     `INSERT INTO concept_blank_scan_photo(id,submission_id,page_number,version,is_current,bucket,object_key,content_sha256,mime_type,width,height,registration,created_at,expires_at) VALUES($1::uuid,$2::uuid,1,1,true,$3::text,$4::text,$5::text,$6::text,$7::int,$8::int,$9::jsonb,$10::timestamptz,$11::timestamptz)`,
     [
@@ -287,7 +321,7 @@ async function linkCapture(
       ],
     );
   await tx.query(
-    `UPDATE concept_blank_scan_name_capture SET submission_id=$2::uuid WHERE id=$1::uuid`,
+    `UPDATE concept_blank_scan_name_capture SET submission_id=$2::uuid,last_error=NULL WHERE id=$1::uuid`,
     [row.id, row.id],
   );
   return { id: row.id };
@@ -302,13 +336,15 @@ export async function chooseScanNameStudent(
     const { row } = await loadCapture(actor, id, tx, true);
     if (row.job_id || !row.readings)
       throw new ScanAccessError("이름 읽기를 마친 뒤 학생을 골라 주세요.", 409);
-    return linkCapture(
+    const linked = await linkCapture(
       actor,
       row,
       z.uuid().parse(studentId),
       "teacher-picked",
       tx,
     );
+    if (!linked) throw new ScanAccessError(SCAN_ALREADY_SUBMITTED, 409);
+    return linked;
   });
 }
 export async function getScanNameCapture(
@@ -353,6 +389,7 @@ export async function getScanNameCapture(
   return scanNameCaptureViewSchema.parse({
     id,
     printedSheetId: row.printed_sheet_id,
+    ...(row.assignment_id ? { assignmentId: row.assignment_id } : {}),
     submissionId: row.submission_id,
     job: row.job_id ? (row.job_waiting ? "waiting" : "reading") : null,
     lastError: row.last_error,
@@ -385,7 +422,15 @@ export async function runScanNameCapture(
     const result = await readScanPageWithName(
       {
         page: issue.snapshot.pages.find((p) => p.number === 1)!,
-        imageDataUrl: `data:${photo.mime};base64,${bytes.toString("base64")}`,
+        imageDataUrl: await scanReadPhoto(
+          bytes,
+          photo.mime,
+          issue.layout.pages.find(
+            (p) => p.part === "student" && p.number === 1,
+          ),
+          photo.registration,
+          row.assignment_id ? "spare" : undefined,
+        ),
         signal,
         onMalformedOutput: deps.onError,
       },
@@ -429,14 +474,7 @@ export async function runScanNameCapture(
         ],
       );
       // 이름이 이미 낸 학생과 맞으면 붙이지 않고 둔다 — 교사가 고르면 그때 까닭을 알린다.
-      if (
-        match.studentId &&
-        !(await existingScanSubmission(
-          tx,
-          current.printed_sheet_id,
-          match.studentId,
-        ))
-      )
+      if (match.studentId)
         await linkCapture(
           actor,
           saved,
@@ -444,7 +482,14 @@ export async function runScanNameCapture(
           "name-exact",
           tx,
           deps.config,
-        );
+        ).catch(async (error: unknown) => {
+          // 유료 판독 결과를 보존한다. 촬영이 끝나면 교사가 다시 선택할 수 있다.
+          if (!(error instanceof ScanCaptureBusyError)) throw error;
+          await tx.query(
+            "UPDATE concept_blank_scan_name_capture SET last_error=$2::text WHERE id=$1::uuid",
+            [job.id, error.message],
+          );
+        });
     });
   } catch (error) {
     const queued =

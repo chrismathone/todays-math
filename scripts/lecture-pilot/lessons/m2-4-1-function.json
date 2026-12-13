@@ -1,0 +1,994 @@
+{
+ "id": "m2-4-1-function",
+ "title": "함수와 함숫값",
+ "grade": "중2",
+ "chapter": "4. 함수",
+ "section": "함수와 함숫값",
+ "order": 1,
+ "unitLabel": "중2 · Ⅳ. 함수",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "함수의 뜻",
+   "unit": "중2 · Ⅳ. 함수",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "한 자루에 500원인 연필 $x$자루의 값 $y$원"
+    },
+    {
+     "kind": "box",
+     "html": "<b>함수</b><br>$x$의 값이 정해짐에 따라 $y$의 값이 <span id=\"d-one\">오직 하나씩</span> 정해질 때, <span id=\"d-fn\">$y$를 $x$의 함수</span>라고 한다."
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "함수가 아닌 경우",
+   "unit": "중2 · Ⅳ. 함수",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "$x$의 값 하나에 $y$의 값이 <span id=\"no-two\">두 개 이상</span>이거나 <span id=\"no-none\">하나도 없으면</span> 함수가 아니다."
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"same-y\">서로 다른 $x$에 같은 $y$가 정해지는 것은 괜찮다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "함숫값",
+   "unit": "중2 · Ⅳ. 함수",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "$y$가 $x$의 함수일 때 <span id=\"d-fx\">$y=f(x)$</span>로 나타낸다."
+    },
+    {
+     "kind": "box",
+     "html": "<b>함숫값</b> &nbsp;<span id=\"d-val\">$x$의 값에 따라 정해지는 $y$의 값</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-fa\">$f(a)$ : $x=a$일 때의 함숫값</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-warn\">$f(2)$는 $f$와 2의 곱이 아니다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "함숫값이 주어질 때",
+   "unit": "중2 · Ⅳ. 함수",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"p1\">$f(x)=\\dfrac{12}{x}$, $f(a)=3$일 때 $a$의 값</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"p2\">$f(x)=ax+1$, $f(2)=7$일 때 상수 $a$의 값</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"p-how\">$x$ 자리에 수를 넣어 방정식을 세운다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅳ. 함수",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. 자연수 $x$보다 작은 자연수 $y$는 $x$의 함수인가?</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. $f(x)=-3x+2$일 때, $f(1)+f(-2)$의 값</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q3\">3. $f(x)=ax-4$, $f(-1)=2$일 때 상수 $a$의 값</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "이번 시간에는 [[a0]]함수의 뜻부터 알아보고 함숫값을 구해 볼게요. 한 자루에 500원인 연필이 있어요. [[a1]]연필 엑스 자루의 값을 와이 원이라고 하고, [[a2]]표로 정리해 봅시다. 위 칸에는 엑스, 아래 칸에는 와이의 값을 써요.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "write",
+      "id": "t0",
+      "text": "연필 x자루의 값 y원",
+      "x": 1000,
+      "y": 260,
+      "size": 54,
+      "gn": 12
+     }
+    ],
+    "a2": [
+     {
+      "type": "table",
+      "id": "T",
+      "x": 1000,
+      "y": 320,
+      "head": 110,
+      "col": 150,
+      "row": 90,
+      "cols": 4,
+      "rows": 2
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 0,
+      "text": "x",
+      "size": 48
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 0,
+      "text": "y",
+      "size": 48
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]엑스가 1이면 와이는 500, [[b2]]엑스가 2이면 와이는 1000, [[b3]]엑스가 3이면 1500, [[b4]]엑스가 4이면 2000이에요.",
+   "actions": {
+    "b1": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 1,
+      "text": "1",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 1,
+      "text": "500",
+      "size": 44
+     }
+    ],
+    "b2": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 2,
+      "text": "2",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 2,
+      "text": "1000",
+      "size": 44
+     }
+    ],
+    "b3": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 3,
+      "text": "3",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 3,
+      "text": "1500",
+      "size": 44
+     }
+    ],
+    "b4": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 4,
+      "text": "4",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 4,
+      "text": "2000",
+      "size": 44
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]보세요. 엑스의 값을 하나 정하면, 와이의 값도 오직 하나로 정해지죠. 이렇게 엑스의 값이 정해짐에 따라 와이의 값이 [[c1-s1]]오직 하나씩 정해질 때, [[c2]]와이를 엑스의 함수라고 합니다. [[c3]]이 관계를 식으로 쓰면 [[c3-s1]]와이는 500엑스예요.",
+   "actions": {
+    "c1": [
+     {
+      "type": "write",
+      "id": "t1",
+      "text": "x 하나 → y 하나",
+      "x": 1000,
+      "y": 620,
+      "size": 56,
+      "gn": 11
+     }
+    ],
+    "c1-s1": [
+     {
+      "type": "underline",
+      "target": "#d-one",
+      "style": "line"
+     }
+    ],
+    "c2": [
+     {
+      "type": "underline",
+      "target": "#d-fn",
+      "style": "line"
+     }
+    ],
+    "c3": [
+     {
+      "type": "write",
+      "id": "t2",
+      "text": "y=500x",
+      "x": 1000,
+      "y": 760,
+      "size": 60,
+      "gn": 6
+     }
+    ],
+    "c3-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "t2",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 14
+     }
+    ]
+   }
+  },
+  {
+   "say": "그럼 [[d0]]함수가 아닌 경우도 볼까요? [[d1]]자연수 엑스의 약수를 와이라고 해 봅시다. 이것도 표를 그려서 하나씩 써 볼게요. [[d2]]엑스가 1이면 약수는 1, 엑스가 2이면 1과 2, 3이면 1과 3, 4이면 1, 2, 4예요.",
+   "actions": {
+    "d0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "d1": [
+     {
+      "type": "write",
+      "id": "n0",
+      "text": "자연수 x의 약수 y",
+      "x": 1000,
+      "y": 250,
+      "size": 54,
+      "gn": 11
+     },
+     {
+      "type": "table",
+      "id": "N",
+      "x": 1000,
+      "y": 290,
+      "head": 110,
+      "col": 170,
+      "row": 85,
+      "cols": 4,
+      "rows": 2
+     },
+     {
+      "type": "cell",
+      "table": "N",
+      "r": 0,
+      "c": 0,
+      "text": "x",
+      "size": 46
+     },
+     {
+      "type": "cell",
+      "table": "N",
+      "r": 1,
+      "c": 0,
+      "text": "y",
+      "size": 46
+     }
+    ],
+    "d2": [
+     {
+      "type": "cell",
+      "table": "N",
+      "r": 0,
+      "c": 1,
+      "text": "1",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "N",
+      "r": 1,
+      "c": 1,
+      "text": "1",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "N",
+      "r": 0,
+      "c": 2,
+      "text": "2",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "N",
+      "r": 1,
+      "c": 2,
+      "text": "1, 2",
+      "size": 44,
+      "id": "nc2"
+     },
+     {
+      "type": "cell",
+      "table": "N",
+      "r": 0,
+      "c": 3,
+      "text": "3",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "N",
+      "r": 1,
+      "c": 3,
+      "text": "1, 3",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "N",
+      "r": 0,
+      "c": 4,
+      "text": "4",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "N",
+      "r": 1,
+      "c": 4,
+      "text": "1, 2, 4",
+      "size": 44
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[e1]]엑스가 2일 때 와이의 값이 1과 2, 두 개나 정해져요. 엑스 하나에 와이가 하나로 정해지지 않으니까 [[e2]]이건 함수가 아닙니다. [[e3]]엑스에 대응하는 와이가 하나도 없을 때도 함수가 아니에요.",
+   "actions": {
+    "e1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "nc2",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 10
+     },
+     {
+      "type": "underline",
+      "target": "#no-two",
+      "style": "line"
+     }
+    ],
+    "e2": [
+     {
+      "type": "write",
+      "id": "n1",
+      "text": "→ 함수가 아니다",
+      "x": 1000,
+      "y": 540,
+      "size": 54,
+      "gn": 9
+     }
+    ],
+    "e3": [
+     {
+      "type": "underline",
+      "target": "#no-none",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "헷갈리기 쉬운 것이 하나 있어요. [[f1]]자연수 엑스를 2로 나눈 나머지를 와이라고 해 볼게요. 이것도 표로 나타내 봅시다. [[f2]]1과 3을 2로 나누면 나머지는 1이에요. 2와 4를 2로 나누면 나머지는 0이고요. [[f3]]서로 다른 엑스에 같은 와이가 나오지만, 엑스 하나에 와이는 하나씩이죠. [[f4]]그래서 이건 함수입니다. 함수인지 따질 때는 늘 엑스 하나를 기준으로 봐야 해요.",
+   "actions": {
+    "f1": [
+     {
+      "type": "write",
+      "id": "m0",
+      "text": "x를 2로 나눈 나머지 y",
+      "x": 1000,
+      "y": 660,
+      "size": 52,
+      "gn": 14
+     },
+     {
+      "type": "table",
+      "id": "M",
+      "x": 1000,
+      "y": 700,
+      "head": 110,
+      "col": 120,
+      "row": 85,
+      "cols": 4,
+      "rows": 2
+     },
+     {
+      "type": "cell",
+      "table": "M",
+      "r": 0,
+      "c": 0,
+      "text": "x",
+      "size": 46
+     },
+     {
+      "type": "cell",
+      "table": "M",
+      "r": 1,
+      "c": 0,
+      "text": "y",
+      "size": 46
+     }
+    ],
+    "f2": [
+     {
+      "type": "cell",
+      "table": "M",
+      "r": 0,
+      "c": 1,
+      "text": "1",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "M",
+      "r": 0,
+      "c": 2,
+      "text": "2",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "M",
+      "r": 0,
+      "c": 3,
+      "text": "3",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "M",
+      "r": 0,
+      "c": 4,
+      "text": "4",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "M",
+      "r": 1,
+      "c": 1,
+      "text": "1",
+      "size": 44,
+      "id": "mc1"
+     },
+     {
+      "type": "cell",
+      "table": "M",
+      "r": 1,
+      "c": 2,
+      "text": "0",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "M",
+      "r": 1,
+      "c": 3,
+      "text": "1",
+      "size": 44,
+      "id": "mc3"
+     },
+     {
+      "type": "cell",
+      "table": "M",
+      "r": 1,
+      "c": 4,
+      "text": "0",
+      "size": 44
+     }
+    ],
+    "f3": [
+     {
+      "type": "loop",
+      "refs": [
+       "mc1",
+       "mc3"
+      ],
+      "pad": 10
+     },
+     {
+      "type": "underline",
+      "target": "#same-y",
+      "style": "line"
+     }
+    ],
+    "f4": [
+     {
+      "type": "write",
+      "id": "m1",
+      "text": "→ 함수",
+      "x": 1640,
+      "y": 805,
+      "size": 54,
+      "gn": 4
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[g0]]와이가 엑스의 함수일 때, 이것을 기호로 [[g1]]와이는 에프 엑스라고 나타내요. [[g2]]연필의 값이라면 에프 엑스는 500엑스라고 쓰는 거예요.",
+   "actions": {
+    "g0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "g1": [
+     {
+      "type": "underline",
+      "target": "#d-fx",
+      "style": "line"
+     }
+    ],
+    "g2": [
+     {
+      "type": "write",
+      "id": "f0",
+      "text": "f(x)=500x",
+      "x": 1000,
+      "y": 260,
+      "size": 60,
+      "gn": 9
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[h1]]엑스의 값에 따라 하나로 정해지는 와이의 값을 함숫값이라고 합니다. [[h2]]엑스가 3일 때의 함숫값은 에프 3이라고 쓰고, [[h3]]500 곱하기 3, 1500이에요. 연필 세 자루의 값이 1500원이라는 뜻이죠.",
+   "actions": {
+    "h1": [
+     {
+      "type": "underline",
+      "target": "#d-val",
+      "style": "line"
+     }
+    ],
+    "h2": [
+     {
+      "type": "underline",
+      "target": "#d-fa",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "f1",
+      "text": "f(3)",
+      "x": 1000,
+      "y": 380,
+      "size": 60,
+      "gn": 4
+     }
+    ],
+    "h3": [
+     {
+      "type": "write",
+      "id": "f2",
+      "text": "=500×3=1500",
+      "x": 1100,
+      "y": 380,
+      "size": 60,
+      "gn": 11
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[i1]]하나 더 해 볼게요. 에프 엑스는 마이너스 2엑스 더하기 5. [[i2]]에프 2는 엑스 자리에 2를 넣어서 마이너스 2 곱하기 2 더하기 5, 1이에요. [[i3]]에프 마이너스 3은 11입니다. 마이너스 2와 마이너스 3을 곱해서 6, 거기에 5를 더한 값이에요. 대입하는 마이너스 3에는 괄호를 써 주세요.",
+   "actions": {
+    "i1": [
+     {
+      "type": "write",
+      "id": "f3",
+      "text": "f(x)=−2x+5",
+      "x": 1000,
+      "y": 530,
+      "size": 60,
+      "gn": 10
+     }
+    ],
+    "i2": [
+     {
+      "type": "write",
+      "id": "f4",
+      "text": "f(2)=−2×2+5=1",
+      "x": 1000,
+      "y": 650,
+      "size": 58,
+      "gn": 13
+     }
+    ],
+    "i3": [
+     {
+      "type": "write",
+      "id": "f5",
+      "text": "f(−3)=−2×(−3)+5=11",
+      "x": 1000,
+      "y": 770,
+      "size": 58,
+      "gn": 18
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "f5",
+       "from": 9,
+       "to": 12
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[j1]]그리고 에프 2는 에프와 2를 곱한 것이 아니에요. 엑스가 2일 때의 함숫값이라는 기호입니다.",
+   "actions": {
+    "j1": [
+     {
+      "type": "underline",
+      "target": "#d-warn",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "f6",
+      "text": "f(2) ≠ f×2",
+      "x": 1000,
+      "y": 890,
+      "size": 56,
+      "gn": 10
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[k0]]이번에는 거꾸로, 함숫값을 알려 주고 모르는 수를 구해 볼게요. [[k1]][[k1-s90]]에프 엑스는 엑스분의 12이고, 에프 에이가 3일 때 에이의 값을 구해 봅시다.[[k1-s90e]] [[k2]]에프 에이는 엑스 자리에 에이를 넣은 에이분의 12예요. 이것이 3이니까 [[k3]]에이는 4입니다.",
+   "actions": {
+    "k0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "k2": [
+     {
+      "type": "write",
+      "id": "k0",
+      "text": "f(a)=\\f{12}{a}=3",
+      "x": 1000,
+      "y": 300,
+      "size": 60,
+      "gn": 11
+     }
+    ],
+    "k3": [
+     {
+      "type": "write",
+      "id": "k1",
+      "text": "∴ a=4",
+      "x": 1000,
+      "y": 440,
+      "size": 60,
+      "gn": 5
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "k1",
+       "from": 2,
+       "to": 4
+      },
+      "pad": 10
+     }
+    ],
+    "k1-s90": [
+     {
+      "type": "underline",
+      "target": "#p1",
+      "style": "line",
+      "until": "k1-s90e"
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[l1]][[l1-s90]]에프 엑스는 에이엑스 더하기 1이고, 에프 2가 7일 때 상수 에이의 값도 구해 볼까요?[[l1-s90e]] [[l2]]엑스 자리에 2를 넣으면 2에이 더하기 1, 이것이 7이에요. [[l3]]양변에서 1을 빼면 2에이는 6, [[l4]]에이는 3입니다. [[l5]]이렇게 엑스 자리에 수를 넣어 방정식을 세우면 돼요.",
+   "actions": {
+    "l2": [
+     {
+      "type": "write",
+      "id": "l0",
+      "text": "f(2)=2a+1=7",
+      "x": 1000,
+      "y": 600,
+      "size": 60,
+      "gn": 11
+     }
+    ],
+    "l3": [
+     {
+      "type": "write",
+      "id": "l1",
+      "text": "2a=6",
+      "x": 1000,
+      "y": 720,
+      "size": 60,
+      "gn": 4
+     }
+    ],
+    "l4": [
+     {
+      "type": "write",
+      "id": "l2",
+      "text": "∴ a=3",
+      "x": 1000,
+      "y": 840,
+      "size": 60,
+      "gn": 5
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "l2",
+       "from": 2,
+       "to": 4
+      },
+      "pad": 10
+     }
+    ],
+    "l5": [
+     {
+      "type": "underline",
+      "target": "#p-how",
+      "style": "line"
+     }
+    ],
+    "l1-s90": [
+     {
+      "type": "underline",
+      "target": "#p2",
+      "style": "line",
+      "until": "l1-s90e"
+     }
+    ]
+   }
+  },
+  {
+   "say": "확인 문제입니다. 첫 번째, [[m0]]자연수 엑스보다 작은 자연수를 와이라고 할 때, 와이는 엑스의 함수일까요?[[m0e]] [[m1]]엑스가 1이면 1보다 작은 자연수는 없어요. [[m2]]엑스가 3이면 와이는 1과 2, 두 개죠. [[m3]]엑스가 하나인데 와이는 두 값으로 정해지므로, [[answer13_1]]함수가 아닙니다.",
+   "actions": {
+    "m0": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "m0e"
+     }
+    ],
+    "m1": [
+     {
+      "type": "write",
+      "id": "q1a",
+      "text": "x=1 → y가 없다",
+      "x": 1000,
+      "y": 250,
+      "size": 54,
+      "gn": 11
+     }
+    ],
+    "m2": [
+     {
+      "type": "write",
+      "id": "q1b",
+      "text": "x=3 → y=1, 2",
+      "x": 1000,
+      "y": 360,
+      "size": 54,
+      "gn": 12
+     }
+    ],
+    "m3": [
+     {
+      "type": "write",
+      "id": "q1c",
+      "text": "∴ 함수가 아니다",
+      "x": 1440,
+      "y": 305,
+      "size": 54,
+      "gn": 9
+     }
+    ],
+    "answer13_1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "q1c",
+       "from": 2,
+       "to": 8
+      },
+      "pad": 7
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "두 번째, [[n1]]에프 엑스는 마이너스 3엑스 더하기 2예요. 에프 1과 에프 마이너스 2의 합을 구해 볼게요.[[n1e]] [[n2]]에프 1은 마이너스 3 더하기 2, 마이너스 1이고, [[n3]]에프 마이너스 2는 6 더하기 2, 8이에요. [[n4]]더하면 7입니다.",
+   "actions": {
+    "n1": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "n1e"
+     }
+    ],
+    "n2": [
+     {
+      "type": "write",
+      "id": "q2a",
+      "text": "f(1)=−3+2=−1",
+      "x": 1000,
+      "y": 500,
+      "size": 56,
+      "gn": 12
+     }
+    ],
+    "n3": [
+     {
+      "type": "write",
+      "id": "q2b",
+      "text": "f(−2)=6+2=8",
+      "x": 1000,
+      "y": 600,
+      "size": 56,
+      "gn": 11
+     }
+    ],
+    "n4": [
+     {
+      "type": "write",
+      "id": "q2c",
+      "text": "−1+8, ∴ 7",
+      "x": 1460,
+      "y": 550,
+      "size": 56,
+      "gn": 9
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "q2c",
+       "from": 8,
+       "to": 8
+      },
+      "pad": 10
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[o1]]에프 엑스는 에이엑스 빼기 4예요. 에프 마이너스 1이 2일 때, 상수 에이를 구해 볼게요.[[o1e]] 엑스에 마이너스 1을 넣으면 [[o2]]마이너스 에이 빼기 4는 2, [[o3]]마이너스 에이는 6, 에이는 마이너스 6입니다. 오늘은 함수의 뜻과 함숫값을 배웠어요. 다음 시간에는 일차함수와 그 그래프를 배워 보겠습니다.",
+   "actions": {
+    "o1": [
+     {
+      "type": "underline",
+      "target": "#q3",
+      "style": "line",
+      "until": "o1e"
+     }
+    ],
+    "o2": [
+     {
+      "type": "write",
+      "id": "q3a",
+      "text": "f(−1)=−a−4=2",
+      "x": 1000,
+      "y": 760,
+      "size": 56,
+      "gn": 12
+     }
+    ],
+    "o3": [
+     {
+      "type": "write",
+      "id": "q3b",
+      "text": "∴ a=−6",
+      "x": 1000,
+      "y": 870,
+      "size": 56,
+      "gn": 6
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "q3b",
+       "from": 2,
+       "to": 5
+      },
+      "pad": 10
+     }
+    ]
+   }
+  }
+ ]
+}

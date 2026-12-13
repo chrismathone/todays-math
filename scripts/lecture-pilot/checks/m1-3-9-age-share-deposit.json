@@ -1,0 +1,306 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-3-9-age-share-deposit",
+    "unitCode": "J10309",
+    "grade": "중1",
+    "chapter": "3. 방정식",
+    "section": "일차방정식의 활용(나이, 과부족, 예금)"
+  },
+  "sourceRevision": "723ffcb91fd2c40235c5a9726ebfa2085c9cc32438bc5a2f310b3fdc2678973a",
+  "editionRevision": "811d33ab26c5035ae967a5f4d6ce13d2436affa6e8300a3f744e7c62a30f3a3f",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-3-9-age-share-deposit",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 0,
+            "anchors": [
+              "q1",
+              "question1_1",
+              "question1_2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 10,
+            "marker": "read_question1_1",
+            "action": 0,
+            "target": "#question1_1",
+            "until": "read_question1_1_end"
+          },
+          {
+            "screen": 3,
+            "segment": 10,
+            "marker": "read_question1_2",
+            "action": 0,
+            "target": "#question1_2",
+            "until": "read_question1_2_end"
+          }
+        ]
+      },
+      "prompt": "현재 아버지의 나이는 40살, 아들의 나이는 10살이다. 아버지의 나이가 아들의 나이의 2배가 되는 것은 몇 년 후인지 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 20년 후",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k4",
+            "action": 1,
+            "ref": "D5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "20년 후",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k4",
+            "action": 2,
+            "ref": "D5",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. ① 몇 년 후 : x",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k1",
+            "action": 0,
+            "ref": "D1"
+          }
+        },
+        {
+          "latex": "② 40+x=2(10+x)",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k2",
+            "action": 0,
+            "ref": "D2"
+          }
+        },
+        {
+          "latex": "③ −x=−20, x=20",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k3",
+            "action": 0,
+            "ref": "D3"
+          }
+        },
+        {
+          "latex": "④ 60=2×30 (○)",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k4",
+            "action": 0,
+            "ref": "D4"
+          }
+        },
+        {
+          "latex": "∴ 20년 후",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k4",
+            "action": 1,
+            "ref": "D5"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-9-age-share-deposit:1",
+      "externalId": "lecture:m1-3-9-age-share-deposit:1:811d33ab26c5035ae967a5f4",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "20년 후"
+      },
+      "solution": {
+        "markdown": "$x$년 후라 하면 $40+x=2(10+x)$이다. 정리하면 $x=20$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $x$년 후라 하면 $40+x=2(10+x)$이다. 정리하면 $x=20$이다.",
+        "나이 차 30은 일정하다. 아버지가 아들의 두 배인 때에는 아들의 나이가 30이므로 10살에서 20년 걸린다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 1,
+            "anchors": [
+              "q2",
+              "question2_1",
+              "question2_2",
+              "question2_3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 11,
+            "marker": "read_question2_1",
+            "action": 0,
+            "target": "#question2_1",
+            "until": "read_question2_1_end"
+          },
+          {
+            "screen": 3,
+            "segment": 11,
+            "marker": "read_question2_2",
+            "action": 0,
+            "target": "#question2_2",
+            "until": "read_question2_2_end"
+          },
+          {
+            "screen": 3,
+            "segment": 11,
+            "marker": "read_question2_3",
+            "action": 0,
+            "target": "#question2_3",
+            "until": "read_question2_3_end"
+          }
+        ]
+      },
+      "prompt": "공책을 학생들에게 3권씩 나누어 주면 8권이 남고, 5권씩 나누어 주면 4권이 모자란다. 학생 수를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 6명",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "l3",
+            "action": 1,
+            "ref": "E5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "6명",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "l3-s1",
+            "action": 0,
+            "ref": "E5",
+            "from": 2,
+            "to": 3
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. ① 학생 수 : x명",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "assign_students",
+            "action": 0,
+            "ref": "E1"
+          }
+        },
+        {
+          "latex": "② 3x+8=5x−4",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "l1",
+            "action": 0,
+            "ref": "E2"
+          }
+        },
+        {
+          "latex": "③ −2x=−12, x=6",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "l2",
+            "action": 0,
+            "ref": "E3"
+          }
+        },
+        {
+          "latex": "④ 26=26 (○)",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "l3",
+            "action": 0,
+            "ref": "E4"
+          }
+        },
+        {
+          "latex": "∴ 6명",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "l3",
+            "action": 1,
+            "ref": "E5"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-9-age-share-deposit:2",
+      "externalId": "lecture:m1-3-9-age-share-deposit:2:811d33ab26c5035ae967a5f4",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "6명"
+      },
+      "solution": {
+        "markdown": "학생 수를 $x$로 두면 실제 공책 수는 $3x+8$ 또는 $5x-4$로 같다. 따라서 $2x=12$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 학생 수를 $x$로 두면 실제 공책 수는 $3x+8$ 또는 $5x-4$로 같다. 따라서 $2x=12$이다.",
+        "6명이면 공책은 $18+8=26$권이고 5권씩 나누는 데 필요한 30권보다 4권 모자란다."
+      ]
+    }
+  ]
+}

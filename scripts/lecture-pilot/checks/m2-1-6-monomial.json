@@ -1,0 +1,457 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-1-6-monomial",
+    "unitCode": "J20106",
+    "grade": "중2",
+    "chapter": "1. 수와 식",
+    "section": "단항식의 곱셈과 나눗셈"
+  },
+  "sourceRevision": "664b8d52cd25c21bfbdfdec8157c95f34ca1540ed99a5d2e53190022fdf02c99",
+  "editionRevision": "9ab52ccefcaa72d196b1ff2135dd62d9faca5699592e7b9bf3ded37c8d5b1f06",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-1-6-monomial",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [
+    {
+      "id": "textbook-instruction-1",
+      "kind": "instruction",
+      "markdown": "다음 식을 계산하시오.",
+      "problemNumbers": [
+        1,
+        2,
+        3
+      ],
+      "source": {
+        "kind": "textbook-supplement"
+      }
+    }
+  ],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [
+        "textbook-instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o0",
+            "action": 0,
+            "target": "#q1",
+            "until": "o0e"
+          }
+        ]
+      },
+      "prompt": "$(-3x)^2\\times2xy$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 18x^{3}y",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o2",
+            "action": 0,
+            "ref": "P2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "18x^{3}y",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o2",
+            "action": 1,
+            "ref": "P2",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. 9x^{2}×2xy",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o1",
+            "action": 0,
+            "ref": "P1"
+          }
+        },
+        {
+          "latex": "∴ 18x^{3}y",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o2",
+            "action": 0,
+            "ref": "P2"
+          }
+        }
+      ],
+      "id": "lecture:m2-1-6-monomial:1",
+      "externalId": "lecture:m2-1-6-monomial:1:9ab52ccefcaa72d196b1ff21",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$18x^3y$"
+      },
+      "solution": {
+        "markdown": "$(-3x)^2=9x^2$이고, 여기에 $2xy$를 곱하면 계수가 18이며 $x$의 지수는 3이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $(-3x)^2=9x^2$이고, 여기에 $2xy$를 곱하면 계수가 18이며 $x$의 지수는 3이다.",
+        "$18x^3y$를 $2xy$로 나누면 $9x^2$이고 이는 $(-3x)(-3x)$이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [
+        "textbook-instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p0",
+            "action": 0,
+            "target": "#q2",
+            "until": "p0e"
+          }
+        ]
+      },
+      "prompt": "$10a^3b^2\\div(-2ab)$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ −5a^{2}b",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p2",
+            "action": 0,
+            "ref": "P4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "−5a^{2}b",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p2",
+            "action": 1,
+            "ref": "P4",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. \\frac{10a^{3}b^{2}}{−2ab}",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p1",
+            "action": 0,
+            "ref": "P3"
+          }
+        },
+        {
+          "latex": "∴ −5a^{2}b",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p2",
+            "action": 0,
+            "ref": "P4"
+          }
+        }
+      ],
+      "id": "lecture:m2-1-6-monomial:2",
+      "externalId": "lecture:m2-1-6-monomial:2:9ab52ccefcaa72d196b1ff21",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$-5a^2b$"
+      },
+      "solution": {
+        "markdown": "계수를 나누면 -5이고, $a$와 $b$의 지수는 각각 1씩 줄어든다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 계수를 나누면 -5이고, $a$와 $b$의 지수는 각각 1씩 줄어든다.",
+        "$-5a^2b$에 $-2ab$를 곱하면 원래 피제수 $10a^3b^2$가 된다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [
+        "textbook-instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q0",
+            "action": 0,
+            "target": "#q3",
+            "until": "q0e"
+          }
+        ]
+      },
+      "prompt": "$4x^2y\\div2xy^2\\times3y^3$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 6xy^{2}",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q2",
+            "action": 0,
+            "ref": "P6"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "6xy^{2",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q2",
+            "action": 1,
+            "ref": "P6",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. \\frac{4x^{2}y×3y^{3}}{2xy^{2}}",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q1",
+            "action": 0,
+            "ref": "P5"
+          }
+        },
+        {
+          "latex": "∴ 6xy^{2}",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q2",
+            "action": 0,
+            "ref": "P6"
+          }
+        }
+      ],
+      "id": "lecture:m2-1-6-monomial:3",
+      "externalId": "lecture:m2-1-6-monomial:3:9ab52ccefcaa72d196b1ff21",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$6xy^2$"
+      },
+      "solution": {
+        "markdown": "앞의 나눗셈과 뒤의 곱셈을 묶으면 분자가 $12x^2y^4$, 분모가 $2xy^2$이므로 몫이 $6xy^2$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 앞의 나눗셈과 뒤의 곱셈을 묶으면 분자가 $12x^2y^4$, 분모가 $2xy^2$이므로 몫이 $6xy^2$다.",
+        "결과를 $3y^3$으로 나눈 뒤 $2xy^2$를 곱하면 $4x^2y$로 처음 항이 복원된다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 3,
+            "anchors": [
+              "q4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 17,
+            "marker": "r0",
+            "action": 0,
+            "target": "#q4",
+            "until": "r0e"
+          }
+        ]
+      },
+      "prompt": "$(-6x^2y)\\times\\square=18x^3y^2$일 때, □ 안에 알맞은 식을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ □=−3xy",
+          "source": {
+            "screen": 4,
+            "segment": 17,
+            "marker": "r2",
+            "action": 0,
+            "ref": "P8"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "−3xy",
+          "source": {
+            "screen": 4,
+            "segment": 17,
+            "marker": "r2",
+            "action": 1,
+            "ref": "P8",
+            "from": 4,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "4. □=18x^{3}y^{2}÷(−6x^{2}y)",
+          "source": {
+            "screen": 4,
+            "segment": 17,
+            "marker": "r1",
+            "action": 0,
+            "ref": "P7"
+          }
+        },
+        {
+          "latex": "∴ □=−3xy",
+          "source": {
+            "screen": 4,
+            "segment": 17,
+            "marker": "r2",
+            "action": 0,
+            "ref": "P8"
+          }
+        }
+      ],
+      "id": "lecture:m2-1-6-monomial:4",
+      "externalId": "lecture:m2-1-6-monomial:4:9ab52ccefcaa72d196b1ff21",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$-3xy$"
+      },
+      "solution": {
+        "markdown": "전체 곱을 알려진 인수 $-6x^2y$로 나누면 $-3xy$가 남는다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 전체 곱을 알려진 인수 $-6x^2y$로 나누면 $-3xy$가 남는다.",
+        "$(-6x^2y)(-3xy)=18x^3y^2$로 직접 확인한다."
+      ]
+    }
+  ],
+  "textbookSupplements": [
+    {
+      "kind": "material",
+      "id": "textbook-instruction-1",
+      "materialKind": "instruction",
+      "problems": [
+        1,
+        2,
+        3
+      ],
+      "markdown": "다음 식을 계산하시오.",
+      "evidence": {
+        "kind": "narration",
+        "cues": [
+          {
+            "segment": 14,
+            "marker": "o0"
+          },
+          {
+            "segment": 15,
+            "marker": "p0"
+          },
+          {
+            "segment": 16,
+            "marker": "q0"
+          }
+        ]
+      }
+    }
+  ]
+}

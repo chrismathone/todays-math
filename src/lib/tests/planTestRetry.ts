@@ -6,8 +6,10 @@ import { jsonError, jsonOk, notFoundError } from "@/lib/apiResponse";
 import { db } from "@/lib/db";
 import { planRetry, retryRequestedCount } from "@/lib/generator/planRetry";
 import { requireOwnedStudentInClass, requireOwnedTest } from "@/lib/ownership";
-import { problemEligibleWhere } from "@/lib/problemEligibility";
-import { problemVisibleWhere } from "@/lib/problemPool";
+import {
+  generalBankWhere,
+  problemEligibleWhere,
+} from "@/lib/problemEligibility";
 import type { SessionUser } from "@/lib/session";
 import {
   findRetryCandidates,
@@ -75,7 +77,9 @@ export async function planTestRetry(
     );
   const originalRows = wrongIds.size
     ? await db.problem.findMany({
-        where: { AND: [problemVisibleWhere(), { id: { in: [...wrongIds] } }] },
+        where: {
+          AND: [generalBankWhere("selected"), { id: { in: [...wrongIds] } }],
+        },
         select: RETRY_CANDIDATE_SELECT,
       })
     : [];
@@ -114,7 +118,7 @@ export async function planTestRetry(
     ? await db.problem.findMany({
         where: {
           AND: [
-            problemEligibleWhere(),
+            problemEligibleWhere("selected"),
             { id: { in: plan.picked.map((seat) => seat.problem.id) } },
           ],
         },

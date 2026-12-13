@@ -55,6 +55,7 @@ function stable(value: unknown): string {
 export function createScanSnapshot(
   selectionInput: ConceptBlankSelection,
   bank: ConceptBlankBank,
+  options: { variant?: boolean } = {},
 ): ScanSnapshot {
   const selection = conceptBlankSelectionSchema.parse(selectionInput);
   const sheets = composeSheets(selection, bank).filter(sheetHasContent);
@@ -280,7 +281,9 @@ export function createScanSnapshot(
       pages.push(page);
     }
   }
-  const code = selection.pick ? null : encodeSheetCode(selection, bank);
+  // 학생별로 바꾼 은행 순서는 기존 짧은 코드로 복원되지 않는다. 이때는 배정 QR만 쓴다.
+  const code =
+    selection.pick || options.variant ? null : encodeSheetCode(selection, bank);
   const snapshot: ScanSnapshot = {
     version: 1,
     selection,

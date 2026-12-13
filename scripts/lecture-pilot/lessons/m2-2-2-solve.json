@@ -1,0 +1,1958 @@
+{
+ "id": "m2-2-2-solve",
+ "title": "일차부등식의 풀이",
+ "grade": "중2",
+ "chapter": "2. 부등식",
+ "section": "일차부등식의 풀이",
+ "order": 2,
+ "unitLabel": "중2 · Ⅱ. 부등식",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "일차부등식",
+   "unit": "중2 · Ⅱ. 부등식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>이항</b> &nbsp;부등식에서도 <span id=\"d-mv\">한 변에 있는 항을 그 부호를<br>바꾸어 다른 변으로 옮길 수 있다.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<b>일차부등식</b><br>우변의 모든 항을 좌변으로 이항하여 정리했을 때<br><span id=\"d-lin\">($x$에 대한 일차식)$\\gt0$</span> 꼴이 되는 부등식"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-four\">부등호가 $\\lt$, $\\ge$, $\\le$인 꼴도 일차부등식이다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "일차부등식의 풀이",
+   "unit": "중2 · Ⅱ. 부등식",
+   "blocks": [
+    {
+     "kind": "step",
+     "html": "① <span id=\"t1\">$x$가 있는 항은 좌변으로,<br>상수항은 우변으로 이항한다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"t2\">양변을 정리하여 $ax\\lt b$ ($a\\ne0$) 꼴로 만든다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"t3\">양변을 $x$의 계수 $a$로 나눈다.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"t-neg\">$a\\lt0$이면 부등호의 방향이 바뀐다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "해를 수직선에",
+   "unit": "중2 · Ⅱ. 부등식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "$x\\gt a$ &nbsp;→ &nbsp;$a$에 ○, 오른쪽으로<br>$x\\lt a$ &nbsp;→ &nbsp;$a$에 ○, 왼쪽으로<br>$x\\ge a$ &nbsp;→ &nbsp;$a$에 ●, 오른쪽으로<br>$x\\le a$ &nbsp;→ &nbsp;$a$에 ●, 왼쪽으로"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"n-in\">●은 $a$가 해에 포함되고, ○은 포함되지 않는다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "계수가 음수일 때",
+   "unit": "중2 · Ⅱ. 부등식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"g1\">$-2x+3\\ge9$</span><span id=\"g1-ask\">를 풀어라.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"g-warn\">양변을 음수로 나누면 부등호의 방향을 바꾼다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "5",
+   "heading": "계수가 소수·분수",
+   "unit": "중2 · Ⅱ. 부등식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "괄호 &nbsp;→ <span id=\"c-par\">괄호를 먼저 푼다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "소수 &nbsp;→ <span id=\"c-dec\">양변에 $10$, $100$, $\\cdots$을 곱한다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "분수 &nbsp;→ <span id=\"c-frac\">양변에 분모의 최소공배수를 곱한다.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"c-all\">계수가 정수인 항에도 빠짐없이 곱한다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 5,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅱ. 부등식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q0\">다음 일차부등식을 푸시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. $5x-2\\gt3x+6$ (해를 수직선에)</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. $3(x-1)\\ge5x+7$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q3\">3. $0.2x+0.6\\gt0.5x-0.3$을 만족하는<br>자연수 $x$를 모두 구하시오.</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "이번 시간에는 부등식의 성질을 이용해서 [[a0]]일차부등식을 풀어 볼게요. [[a1]]엑스 더하기 3은 5보다 크다. [[a2]]양변에서 3을 빼면 엑스는 5 빼기 3보다 커요. [[a3]]좌변의 더하기 3이 부호가 바뀌어 우변으로 옮겨 갔죠. [[a4]]그래서 엑스는 2보다 커요. 방정식처럼 부등식에서도 이항할 수 있습니다.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "write",
+      "id": "m1",
+      "text": "x+3 > 5",
+      "x": 1000,
+      "y": 290,
+      "size": 62,
+      "gn": 7
+     }
+    ],
+    "a2": [
+     {
+      "type": "write",
+      "id": "m20",
+      "text": "x > 5",
+      "x": 1000,
+      "y": 470,
+      "size": 62,
+      "gn": 5
+     },
+     {
+      "type": "write",
+      "id": "m21",
+      "text": "−3",
+      "x": 0,
+      "y": 470,
+      "size": 62,
+      "after": "m20",
+      "gn": 2,
+      "color": "pink",
+      "gap": 4
+     }
+    ],
+    "a3": [
+     {
+      "type": "loop",
+      "refs": [
+       {
+        "ref": "m1",
+        "from": 1,
+        "to": 2
+       }
+      ],
+      "pad": 6,
+      "color": "pink"
+     },
+     {
+      "type": "link",
+      "a": {
+       "ref": "m1",
+       "from": 1,
+       "to": 2
+      },
+      "b": {
+       "ref": "m1",
+       "from": 6,
+       "to": 6
+      },
+      "place": "below",
+      "color": "pink",
+      "curve": true,
+      "arrow": true,
+      "id": "m1_mv0−3_ln"
+     },
+     {
+      "type": "write",
+      "id": "m1_mv0−3",
+      "text": "−3",
+      "x": 0,
+      "y": 0,
+      "size": 40,
+      "over": {
+       "ref": "m1_mv0−3_ln",
+       "from": 0,
+       "to": 99
+      },
+      "place": "below",
+      "color": "pink"
+     }
+    ],
+    "a4": [
+     {
+      "type": "underline",
+      "target": "#d-mv",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "m3",
+      "text": "→ x > 2",
+      "x": 0,
+      "y": 470,
+      "size": 62,
+      "after": "m21",
+      "gn": 7,
+      "gap": 50
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]2엑스 빼기 1은 엑스 더하기 4보다 크거나 같다. [[b2]]우변의 모든 항을 좌변으로 이항해서 정리하면 엑스 빼기 5는 0보다 크거나 같아요. [[b3]]이렇게 엑스에 대한 일차식이 0보다 크다, 작다, 크거나 같다, 작거나 같다 꼴이 되는 부등식을 일차부등식이라고 합니다.",
+   "actions": {
+    "b1": [
+     {
+      "type": "write",
+      "id": "m4",
+      "text": "2x−1 ≥ x+4",
+      "x": 1000,
+      "y": 640,
+      "size": 58,
+      "gn": 10
+     }
+    ],
+    "b2": [
+     {
+      "type": "write",
+      "id": "m5",
+      "text": "→ x−5 ≥ 0",
+      "x": 0,
+      "y": 640,
+      "size": 58,
+      "after": "m4",
+      "gn": 9,
+      "gap": 40
+     }
+    ],
+    "b3": [
+     {
+      "type": "underline",
+      "target": "#d-lin",
+      "style": "line"
+     },
+     {
+      "type": "underline",
+      "target": "#d-four",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "m6",
+      "text": "일차부등식",
+      "x": 1300,
+      "y": 730,
+      "size": 46,
+      "gn": 5,
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]2엑스 더하기 1은 2엑스 빼기 3보다 작다는 어떨까요? [[c2]]이항해서 정리하면 엑스가 모두 없어지고 4는 0보다 작다가 돼요. 일차식이 남지 않으니까 일차부등식이 아닙니다.",
+   "actions": {
+    "c1": [
+     {
+      "type": "write",
+      "id": "m7",
+      "text": "2x+1 < 2x−3",
+      "x": 1000,
+      "y": 860,
+      "size": 58,
+      "gn": 11
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "m8",
+      "text": "→ 4 < 0",
+      "x": 0,
+      "y": 860,
+      "size": 58,
+      "after": "m7",
+      "gn": 7,
+      "gap": 40
+     },
+     {
+      "type": "write",
+      "id": "m9",
+      "text": "일차부등식이 아니다",
+      "x": 1300,
+      "y": 945,
+      "size": 44,
+      "gn": 10,
+      "color": "pink"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d0]]일차부등식은 이런 순서로 풀어요. [[d1]]3엑스 빼기 1은 엑스 더하기 7보다 작다. [[d2]]엑스가 있는 항은 좌변으로, 상수항은 우변으로 이항해요. [[d3]]좌변의 빼기 1은 우변으로 가서 더하기 1, [[d4]]우변의 엑스는 좌변으로 와서 빼기 엑스.",
+   "actions": {
+    "d0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "d1": [
+     {
+      "type": "write",
+      "id": "p1",
+      "text": "3x−1 < x+7",
+      "x": 1000,
+      "y": 330,
+      "size": 62,
+      "gn": 10
+     }
+    ],
+    "d2": [
+     {
+      "type": "underline",
+      "target": "#t1",
+      "style": "line"
+     }
+    ],
+    "d3": [
+     {
+      "type": "loop",
+      "refs": [
+       {
+        "ref": "p1",
+        "from": 2,
+        "to": 3
+       }
+      ],
+      "pad": 6,
+      "color": "pink"
+     },
+     {
+      "type": "link",
+      "a": {
+       "ref": "p1",
+       "from": 2,
+       "to": 3
+      },
+      "b": {
+       "ref": "p1",
+       "from": 9,
+       "to": 9
+      },
+      "place": "above",
+      "color": "pink",
+      "curve": true,
+      "arrow": true,
+      "id": "p1_mv0+1_ln"
+     },
+     {
+      "type": "write",
+      "id": "p1_mv0+1",
+      "text": "+1",
+      "x": 0,
+      "y": 0,
+      "size": 40,
+      "over": {
+       "ref": "p1_mv0+1_ln",
+       "from": 0,
+       "to": 99
+      },
+      "place": "above",
+      "color": "pink"
+     }
+    ],
+    "d4": [
+     {
+      "type": "loop",
+      "refs": [
+       {
+        "ref": "p1",
+        "from": 7,
+        "to": 7
+       }
+      ],
+      "pad": 6,
+      "color": "pink"
+     },
+     {
+      "type": "link",
+      "a": {
+       "ref": "p1",
+       "from": 7,
+       "to": 7
+      },
+      "b": {
+       "ref": "p1",
+       "from": 0,
+       "to": 1
+      },
+      "place": "below",
+      "color": "pink",
+      "curve": true,
+      "arrow": true,
+      "id": "p1_mv1−x_ln"
+     },
+     {
+      "type": "write",
+      "id": "p1_mv1−x",
+      "text": "−x",
+      "x": 0,
+      "y": 0,
+      "size": 40,
+      "over": {
+       "ref": "p1_mv1−x_ln",
+       "from": 0,
+       "to": 99
+      },
+      "place": "below",
+      "color": "pink"
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[e1]]그러면 3엑스 빼기 엑스는 7 더하기 1보다 작고, [[e2]]정리하면 2엑스는 8보다 작아요. 에이엑스는 비보다 작다 꼴이죠. [[e3]]양변을 엑스의 계수 2로 나누면 [[e4]]엑스는 4보다 작습니다. 2는 양수니까 부등호의 방향은 그대로예요.",
+   "actions": {
+    "e1": [
+     {
+      "type": "write",
+      "id": "p20",
+      "text": "3x",
+      "x": 1000,
+      "y": 510,
+      "size": 62,
+      "gn": 2
+     },
+     {
+      "type": "write",
+      "id": "p21",
+      "text": "−x",
+      "x": 0,
+      "y": 510,
+      "size": 62,
+      "after": "p20",
+      "gn": 2,
+      "color": "pink",
+      "gap": 4
+     },
+     {
+      "type": "write",
+      "id": "p22",
+      "text": " < 7",
+      "x": 0,
+      "y": 510,
+      "size": 62,
+      "after": "p21",
+      "gn": 4,
+      "gap": 4
+     },
+     {
+      "type": "write",
+      "id": "p23",
+      "text": "+1",
+      "x": 0,
+      "y": 510,
+      "size": 62,
+      "after": "p22",
+      "gn": 2,
+      "color": "pink",
+      "gap": 4
+     }
+    ],
+    "e2": [
+     {
+      "type": "underline",
+      "target": "#t2",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "p3",
+      "text": "2x < 8",
+      "x": 1000,
+      "y": 640,
+      "size": 62,
+      "gn": 6
+     }
+    ],
+    "e3": [
+     {
+      "type": "underline",
+      "target": "#t3",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "p3l",
+      "text": "÷2",
+      "x": 0,
+      "y": 0,
+      "size": 40,
+      "over": {
+       "ref": "p3",
+       "from": 0,
+       "to": 99
+      },
+      "place": "below",
+      "color": "yellow"
+     }
+    ],
+    "e4": [
+     {
+      "type": "write",
+      "id": "p4",
+      "text": "x < 4",
+      "x": 1000,
+      "y": 800,
+      "size": 62,
+      "gn": 5
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "p4",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 12
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[f0]]일차부등식의 해는 수직선에 나타내면 한눈에 보여요. [[f1]]엑스는 4보다 작다. [[f2]]4는 해가 아니니까 4에 속이 빈 점을 찍고, [[f3]]4보다 작은 쪽, 왼쪽으로 선을 그어요.",
+   "actions": {
+    "f0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "f1": [
+     {
+      "type": "write",
+      "id": "n1",
+      "text": "x < 4",
+      "x": 1000,
+      "y": 270,
+      "size": 58,
+      "gn": 5
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1035,
+        400
+       ],
+       [
+        1493.0,
+        400
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1527.0,
+        400
+       ],
+       [
+        1775.0,
+        400
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1090.0,
+        386
+       ],
+       [
+        1090.0,
+        414
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nat0",
+      "text": "0",
+      "x": 1090.0,
+      "y": 462,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1195.0,
+        386
+       ],
+       [
+        1195.0,
+        414
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nat1",
+      "text": "1",
+      "x": 1195.0,
+      "y": 462,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1300.0,
+        386
+       ],
+       [
+        1300.0,
+        414
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nat2",
+      "text": "2",
+      "x": 1300.0,
+      "y": 462,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1405.0,
+        386
+       ],
+       [
+        1405.0,
+        414
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nat3",
+      "text": "3",
+      "x": 1405.0,
+      "y": 462,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "nat4",
+      "text": "4",
+      "x": 1510.0,
+      "y": 462,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1615.0,
+        386
+       ],
+       [
+        1615.0,
+        414
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nat5",
+      "text": "5",
+      "x": 1615.0,
+      "y": 462,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1720.0,
+        386
+       ],
+       [
+        1720.0,
+        414
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nat6",
+      "text": "6",
+      "x": 1720.0,
+      "y": 462,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "f2": [
+     {
+      "type": "arc",
+      "cx": 1510.0,
+      "cy": 400,
+      "r": 14.5,
+      "a0": 0,
+      "a1": 360,
+      "color": "pink"
+     }
+    ],
+    "f3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1493.0,
+        400
+       ],
+       [
+        1035,
+        400
+       ]
+      ],
+      "lw": 1.4,
+      "color": "pink",
+      "arrow": true
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[g1]]엑스는 마이너스 1보다 크거나 같다. [[g2]]마이너스 1도 해니까 속이 찬 점을 찍고, [[g3]]오른쪽으로 선을 그어요. [[g4]]속이 찬 점은 그 수가 해에 포함되고, 속이 빈 점은 포함되지 않는다는 뜻이에요. 초등학교에서 배운 이상, 초과와 같은 약속이죠.",
+   "actions": {
+    "g1": [
+     {
+      "type": "write",
+      "id": "n2",
+      "text": "x ≥ −1",
+      "x": 1000,
+      "y": 630,
+      "size": 58,
+      "gn": 6
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1035,
+        760
+       ],
+       [
+        1775.0,
+        760
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1090.0,
+        746
+       ],
+       [
+        1090.0,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nbt0",
+      "text": "−3",
+      "x": 1090.0,
+      "y": 822,
+      "size": 42,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1195.0,
+        746
+       ],
+       [
+        1195.0,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nbt1",
+      "text": "−2",
+      "x": 1195.0,
+      "y": 822,
+      "size": 42,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1300.0,
+        746
+       ],
+       [
+        1300.0,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nbt2",
+      "text": "−1",
+      "x": 1300.0,
+      "y": 822,
+      "size": 42,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1405.0,
+        746
+       ],
+       [
+        1405.0,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nbt3",
+      "text": "0",
+      "x": 1405.0,
+      "y": 822,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1510.0,
+        746
+       ],
+       [
+        1510.0,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nbt4",
+      "text": "1",
+      "x": 1510.0,
+      "y": 822,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1615.0,
+        746
+       ],
+       [
+        1615.0,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nbt5",
+      "text": "2",
+      "x": 1615.0,
+      "y": 822,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1720.0,
+        746
+       ],
+       [
+        1720.0,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nbt6",
+      "text": "3",
+      "x": 1720.0,
+      "y": 822,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "g2": [
+     {
+      "type": "pt",
+      "x": 1300.0,
+      "y": 760,
+      "r": 14.5,
+      "color": "pink"
+     }
+    ],
+    "g3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1300.0,
+        760
+       ],
+       [
+        1775.0,
+        760
+       ]
+      ],
+      "lw": 1.4,
+      "color": "pink",
+      "arrow": true
+     }
+    ],
+    "g4": [
+     {
+      "type": "underline",
+      "target": "#n-in",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[h0]]이번에는 엑스의 계수가 음수인 경우예요. [[h1]][[h1-s90]]마이너스 2엑스 더하기 3은 9보다 크거나 같아요.[[h1-s90e]][[h1-s91]] 이 부등식을 풀어 볼게요.[[h1-s91e]] [[h2]]더하기 3을 이항하면 [[h3]]마이너스 2엑스는 6보다 크거나 같아요.",
+   "actions": {
+    "h0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "h1": [
+     {
+      "type": "write",
+      "id": "k1",
+      "text": "−2x+3 ≥ 9",
+      "x": 1000,
+      "y": 290,
+      "size": 60,
+      "gn": 9
+     }
+    ],
+    "h2": [
+     {
+      "type": "loop",
+      "refs": [
+       {
+        "ref": "k1",
+        "from": 3,
+        "to": 4
+       }
+      ],
+      "pad": 6,
+      "color": "pink"
+     },
+     {
+      "type": "link",
+      "a": {
+       "ref": "k1",
+       "from": 3,
+       "to": 4
+      },
+      "b": {
+       "ref": "k1",
+       "from": 8,
+       "to": 8
+      },
+      "place": "below",
+      "color": "pink",
+      "curve": true,
+      "arrow": true,
+      "id": "k1_mv0−3_ln"
+     },
+     {
+      "type": "write",
+      "id": "k1_mv0−3",
+      "text": "−3",
+      "x": 0,
+      "y": 0,
+      "size": 40,
+      "over": {
+       "ref": "k1_mv0−3_ln",
+       "from": 0,
+       "to": 99
+      },
+      "place": "below",
+      "color": "pink"
+     }
+    ],
+    "h3": [
+     {
+      "type": "write",
+      "id": "k2",
+      "text": "−2x ≥ 6",
+      "x": 1000,
+      "y": 460,
+      "size": 60,
+      "gn": 7
+     }
+    ],
+    "h1-s90": [
+     {
+      "type": "underline",
+      "target": "#g1",
+      "style": "line",
+      "until": "h1-s90e"
+     }
+    ],
+    "h1-s91": [
+     {
+      "type": "underline",
+      "target": "#g1-ask",
+      "style": "line",
+      "until": "h1-s91e"
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[i1]]이제 양변을 마이너스 2로 나눠요. 음수로 나누니까 부등호의 방향이 바뀝니다. [[i2]]엑스는 마이너스 3보다 작거나 같아요. [[i3]]방향을 그대로 두고 엑스는 마이너스 3보다 크거나 같다라고 쓰는 실수가 가장 많아요.",
+   "actions": {
+    "i1": [
+     {
+      "type": "underline",
+      "target": "#g-warn",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "k2l",
+      "text": "÷(−2)",
+      "x": 0,
+      "y": 0,
+      "size": 40,
+      "over": {
+       "ref": "k2",
+       "from": 0,
+       "to": 99
+      },
+      "place": "below",
+      "color": "pink"
+     }
+    ],
+    "i2": [
+     {
+      "type": "write",
+      "id": "k3",
+      "text": "∴ x ≤ −3",
+      "x": 1000,
+      "y": 610,
+      "size": 60,
+      "gn": 8
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "k3",
+       "from": 4,
+       "to": 4
+      },
+      "pad": 6,
+      "color": "pink"
+     }
+    ],
+    "i3": [
+     {
+      "type": "write",
+      "id": "k4",
+      "text": "x ≥ −3",
+      "x": 1450,
+      "y": 610,
+      "size": 56,
+      "gn": 6,
+      "color": "pink"
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "k4",
+       "from": 0,
+       "to": 99
+      }
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[j1]]수직선에 나타내면 마이너스 3에 속이 찬 점, [[j2]]왼쪽으로 선을 그어요.",
+   "actions": {
+    "j1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1035,
+        790
+       ],
+       [
+        1775.0,
+        790
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1090.0,
+        776
+       ],
+       [
+        1090.0,
+        804
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nct0",
+      "text": "−6",
+      "x": 1090.0,
+      "y": 852,
+      "size": 42,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1195.0,
+        776
+       ],
+       [
+        1195.0,
+        804
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nct1",
+      "text": "−5",
+      "x": 1195.0,
+      "y": 852,
+      "size": 42,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1300.0,
+        776
+       ],
+       [
+        1300.0,
+        804
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nct2",
+      "text": "−4",
+      "x": 1300.0,
+      "y": 852,
+      "size": 42,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1405.0,
+        776
+       ],
+       [
+        1405.0,
+        804
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nct3",
+      "text": "−3",
+      "x": 1405.0,
+      "y": 852,
+      "size": 42,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1510.0,
+        776
+       ],
+       [
+        1510.0,
+        804
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nct4",
+      "text": "−2",
+      "x": 1510.0,
+      "y": 852,
+      "size": 42,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1615.0,
+        776
+       ],
+       [
+        1615.0,
+        804
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nct5",
+      "text": "−1",
+      "x": 1615.0,
+      "y": 852,
+      "size": 42,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1720.0,
+        776
+       ],
+       [
+        1720.0,
+        804
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nct6",
+      "text": "0",
+      "x": 1720.0,
+      "y": 852,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "pt",
+      "x": 1405.0,
+      "y": 790,
+      "r": 14.5,
+      "color": "pink"
+     }
+    ],
+    "j2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1405.0,
+        790
+       ],
+       [
+        1035,
+        790
+       ]
+      ],
+      "lw": 1.4,
+      "color": "pink",
+      "arrow": true
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[k0]]계수가 소수나 분수이면 먼저 정수로 고쳐요. [[k1]]0.3엑스 빼기 0.5는 0.1엑스 더하기 0.3보다 작거나 같다. [[k2]]양변에 10을 곱하면 [[k3]]3엑스 빼기 5는 엑스 더하기 3보다 작거나 같고, [[k4]]2엑스는 8보다 작거나 같으니까 엑스는 4보다 작거나 같아요. 10은 양수라서 방향이 바뀌지 않아요.",
+   "actions": {
+    "k0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-4",
+      "style": "line"
+     }
+    ],
+    "k1": [
+     {
+      "type": "write",
+      "id": "s1",
+      "text": "0.3x−0.5 ≤ 0.1x+0.3",
+      "x": 1000,
+      "y": 280,
+      "size": 54,
+      "gn": 19
+     }
+    ],
+    "k2": [
+     {
+      "type": "underline",
+      "target": "#c-dec",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "s1l",
+      "text": "양변 ×10",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "s1",
+       "from": 0,
+       "to": 99
+      },
+      "place": "below",
+      "color": "yellow"
+     }
+    ],
+    "k3": [
+     {
+      "type": "write",
+      "id": "s2",
+      "text": "3x−5 ≤ x+3",
+      "x": 1000,
+      "y": 410,
+      "size": 54,
+      "gn": 10
+     }
+    ],
+    "k4": [
+     {
+      "type": "write",
+      "id": "s3",
+      "text": "2x ≤ 8",
+      "x": 1000,
+      "y": 520,
+      "size": 54,
+      "gn": 6
+     },
+     {
+      "type": "write",
+      "id": "s3b",
+      "text": ",  x ≤ 4",
+      "x": 0,
+      "y": 520,
+      "size": 54,
+      "after": "s3",
+      "gn": 8,
+      "gap": 50
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "s3b",
+       "from": 3,
+       "to": 7
+      },
+      "pad": 8
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "[[l1]]엑스를 2로 나눈 값에서 1을 빼면, 엑스를 3으로 나눈 값보다 커요. [[l2]]분모 2와 3의 최소공배수 6을 양변에 곱하면 [[l3]]3엑스 빼기 6은 2엑스보다 커요. [[l4]]엑스는 6보다 큽니다. [[l5]]이때 빼기 1에도 6을 곱해야 해요. 3엑스 빼기 1이라고 쓰면 틀려요.",
+   "actions": {
+    "l1": [
+     {
+      "type": "write",
+      "id": "s4",
+      "text": "\\f{x}{2}−1 > \\f{x}{3}",
+      "x": 1000,
+      "y": 680,
+      "size": 56,
+      "gn": 11
+     }
+    ],
+    "l2": [
+     {
+      "type": "underline",
+      "target": "#c-frac",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "s4b",
+      "text": "양변 ×6",
+      "x": 0,
+      "y": 680,
+      "size": 38,
+      "after": "s4",
+      "gn": 5,
+      "color": "yellow",
+      "gap": 40
+     }
+    ],
+    "l3": [
+     {
+      "type": "write",
+      "id": "s5",
+      "text": "3x−6 > 2x",
+      "x": 1000,
+      "y": 820,
+      "size": 54,
+      "gn": 9
+     }
+    ],
+    "l4": [
+     {
+      "type": "write",
+      "id": "s6",
+      "text": ",  x > 6",
+      "x": 0,
+      "y": 820,
+      "size": 54,
+      "after": "s5",
+      "gn": 8,
+      "gap": 50
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "s6",
+       "from": 3,
+       "to": 7
+      },
+      "pad": 8
+     }
+    ],
+    "l5": [
+     {
+      "type": "underline",
+      "target": "#c-all",
+      "style": "line"
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "s5",
+       "from": 2,
+       "to": 3
+      },
+      "pad": 6,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "s7",
+      "text": "3x−1 > 2x",
+      "x": 1000,
+      "y": 930,
+      "size": 50,
+      "gn": 9,
+      "color": "pink"
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "s7",
+       "from": 0,
+       "to": 99
+      }
+     }
+    ]
+   }
+  },
+  {
+   "say": "확인 문제입니다. [[m0]]다음 일차부등식의 해를 차례로 구해 볼게요.[[m0e]] 첫 번째, [[m1]]5엑스 빼기 2가 3엑스 더하기 6보다 클 때의 해를 구해 수직선에 나타내 볼게요.[[m1e]] [[m1-s1]]이항하면 5엑스 빼기 3엑스는 6 더하기 2보다 크고, [[m2]]2엑스는 8보다 크니까 엑스는 4보다 커요. [[m3]]4에 속이 빈 점을 찍고 오른쪽으로 선을 그어요.",
+   "actions": {
+    "m0": [
+     {
+      "type": "underline",
+      "target": "#q0",
+      "style": "line",
+      "until": "m0e"
+     }
+    ],
+    "m1": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "m1e"
+     }
+    ],
+    "m1-s1": [
+     {
+      "type": "write",
+      "id": "r1",
+      "text": "1. 5x−3x > 6+2",
+      "x": 1000,
+      "y": 260,
+      "size": 52,
+      "gn": 14
+     }
+    ],
+    "m2": [
+     {
+      "type": "write",
+      "id": "r1b",
+      "text": "∴ x > 4",
+      "x": 0,
+      "y": 260,
+      "size": 52,
+      "after": "r1",
+      "gn": 7,
+      "gap": 40
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r1b",
+       "from": 2,
+       "to": 6
+      },
+      "pad": 8
+     }
+    ],
+    "m3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1035,
+        370
+       ],
+       [
+        1358.0,
+        370
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1392.0,
+        370
+       ],
+       [
+        1715.0,
+        370
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1090.0,
+        356
+       ],
+       [
+        1090.0,
+        384
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "ndt0",
+      "text": "1",
+      "x": 1090.0,
+      "y": 432,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1185.0,
+        356
+       ],
+       [
+        1185.0,
+        384
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "ndt1",
+      "text": "2",
+      "x": 1185.0,
+      "y": 432,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1280.0,
+        356
+       ],
+       [
+        1280.0,
+        384
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "ndt2",
+      "text": "3",
+      "x": 1280.0,
+      "y": 432,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "ndt3",
+      "text": "4",
+      "x": 1375.0,
+      "y": 432,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1470.0,
+        356
+       ],
+       [
+        1470.0,
+        384
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "ndt4",
+      "text": "5",
+      "x": 1470.0,
+      "y": 432,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1565.0,
+        356
+       ],
+       [
+        1565.0,
+        384
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "ndt5",
+      "text": "6",
+      "x": 1565.0,
+      "y": 432,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1660.0,
+        356
+       ],
+       [
+        1660.0,
+        384
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "ndt6",
+      "text": "7",
+      "x": 1660.0,
+      "y": 432,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "arc",
+      "cx": 1375.0,
+      "cy": 370,
+      "r": 14.5,
+      "a0": 0,
+      "a1": 360,
+      "color": "pink"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1392.0,
+        370
+       ],
+       [
+        1715.0,
+        370
+       ]
+      ],
+      "lw": 1.4,
+      "color": "pink",
+      "arrow": true
+     }
+    ]
+   },
+   "screen": 5
+  },
+  {
+   "say": "두 번째, [[n1]]3에 엑스 빼기 1 전체를 곱한 값은 5엑스 더하기 7보다 크거나 같아요. 이 부등식을 풀어 볼게요.[[n1e]] [[n1-s1]]괄호를 풀면 3엑스 빼기 3은 5엑스 더하기 7보다 크거나 같아요. [[n2]]이항하면 마이너스 2엑스는 10보다 크거나 같고, [[n3]]마이너스 2로 나누면 방향이 바뀌어서 엑스는 마이너스 5보다 작거나 같습니다.",
+   "actions": {
+    "n1": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "n1e"
+     }
+    ],
+    "n1-s1": [
+     {
+      "type": "write",
+      "id": "r2",
+      "text": "2. 3x−3 ≥ 5x+7",
+      "x": 1000,
+      "y": 560,
+      "size": 52,
+      "gn": 14
+     }
+    ],
+    "n2": [
+     {
+      "type": "write",
+      "id": "r3",
+      "text": "−2x ≥ 10",
+      "x": 1060,
+      "y": 660,
+      "size": 52,
+      "gn": 8
+     }
+    ],
+    "n3": [
+     {
+      "type": "write",
+      "id": "r3b",
+      "text": "∴ x ≤ −5",
+      "x": 0,
+      "y": 660,
+      "size": 52,
+      "after": "r3",
+      "gn": 8,
+      "gap": 40
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r3b",
+       "from": 4,
+       "to": 4
+      },
+      "pad": 5,
+      "color": "pink"
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[o1]]0.2엑스 더하기 0.6은 0.5엑스 빼기 0.3보다 커요. 이 부등식을 만족하는 자연수 엑스를 모두 구해 볼게요.[[o1e]] [[o1-s1]]양변에 10을 곱하면 2엑스 더하기 6은 5엑스 빼기 3보다 커요. [[o2]]이항하면 마이너스 3엑스는 마이너스 9보다 크고, 엑스는 3보다 작아요. [[o3]]3보다 작은 자연수는 1과 2입니다. 오늘은 일차부등식을 풀고 해를 수직선에 나타내 봤어요. 다음 시간에는 해의 조건이 주어진 일차부등식을 다뤄 보겠습니다.",
+   "actions": {
+    "o1": [
+     {
+      "type": "underline",
+      "target": "#q3",
+      "style": "line",
+      "until": "o1e"
+     }
+    ],
+    "o1-s1": [
+     {
+      "type": "write",
+      "id": "r4",
+      "text": "3. 2x+6 > 5x−3",
+      "x": 1000,
+      "y": 790,
+      "size": 52,
+      "gn": 14
+     }
+    ],
+    "o2": [
+     {
+      "type": "write",
+      "id": "r5",
+      "text": "−3x > −9, x < 3",
+      "x": 1060,
+      "y": 895,
+      "size": 52,
+      "gn": 15
+     }
+    ],
+    "o3": [
+     {
+      "type": "write",
+      "id": "r5b",
+      "text": "∴ 1, 2",
+      "x": 0,
+      "y": 895,
+      "size": 52,
+      "after": "r5",
+      "gn": 6,
+      "gap": 60
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r5b",
+       "from": 2,
+       "to": 5
+      },
+      "pad": 8
+     }
+    ]
+   }
+  }
+ ]
+}

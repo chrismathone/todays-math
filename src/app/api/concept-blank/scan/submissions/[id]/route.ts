@@ -7,3 +7,8 @@ export const GET = withErrorLog(
   "/api/concept-blank/scan/submissions/[id]",
   scanHandlers.get,
 );
+export const DELETE = withErrorLog(
+  "/api/concept-blank/scan/submissions/[id]",
+  scanHandlers.cancelEmpty,
+  { metadataOnly: true },
+);

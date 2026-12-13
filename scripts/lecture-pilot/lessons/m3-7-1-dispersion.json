@@ -1,0 +1,1927 @@
+{
+ "id": "m3-7-1-dispersion",
+ "title": "대푯값과 산포도",
+ "grade": "중3",
+ "chapter": "7. 통계",
+ "section": "대푯값과 산포도",
+ "order": 1,
+ "unitLabel": "중3 · Ⅶ. 통계",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "대푯값",
+   "unit": "중3 · Ⅶ. 통계",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>대푯값</b> &nbsp;<span id=\"d-rep\">자료 전체의 중심 경향이나 특징을<br>하나의 수로 나타낸 값</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-kind\">대푯값에는 평균, 중앙값, 최빈값 등이 있다.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"d-avg\">(평균) = (변량의 총합) ÷ (변량의 개수)</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-med\"><b>중앙값</b> &nbsp;크기순으로 나열할 때 중앙에 위치하는 값</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-mode\"><b>최빈값</b> &nbsp;자료에서 가장 많이 나타나는 값</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "산포도",
+   "unit": "중3 · Ⅶ. 통계",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "두 학생 A, B가 다섯 번의 퀴즈에서 맞힌 문제 수"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"s-same\">두 자료의 평균은 같지만 흩어진 정도가 다르다.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<b>산포도</b> &nbsp;<span id=\"d-sp\">변량이 흩어져 있는 정도를<br>하나의 수로 나타낸 값</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"s-kind\">산포도에는 분산, 표준편차 등이 있다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"s-size\">변량이 대푯값 가까이 모여 있을수록<br>산포도는 작다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "편차",
+   "unit": "중3 · Ⅶ. 통계",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>편차</b> &nbsp;<span id=\"d-dev\">(편차) = (변량) − (평균)</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"v-sign\">변량이 평균보다 크면 편차는 양수,<br>평균보다 작으면 편차는 음수이다.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"v-sum\">편차의 총합은 항상 0이다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"v-far\">편차의 절댓값이 클수록 변량은<br>평균에서 멀리 떨어져 있다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "분산과 표준편차",
+   "unit": "중3 · Ⅶ. 통계",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>분산</b> &nbsp;<span id=\"d-var\">편차의 제곱의 평균</span><br>$(\\text{분산})=\\frac{\\{(\\text{편차})^2\\text{의 총합}\\}}{(\\text{변량의 개수})}$"
+    },
+    {
+     "kind": "box",
+     "html": "<b>표준편차</b> &nbsp;<span id=\"d-sd\">분산의 음이 아닌 제곱근</span><br>$(\\text{표준편차})=\\sqrt{(\\text{분산})}$"
+    },
+    {
+     "kind": "step",
+     "html": "<span id=\"v-order\">① 평균 → ② 편차 → ③ 분산 → ④ 표준편차</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"v-unit\">표준편차는 변량과 같은 단위를 쓴다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "5",
+   "heading": "산포도로 비교하기",
+   "unit": "중3 · Ⅶ. 통계",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"c-unit\">세 반의 수학 점수의 평균과 표준편차 (단위 : 점)</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"c-small\">분산이나 표준편차가 작을수록 변량이<br>평균 가까이에 모여 있다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"c-big\">분산이나 표준편차가 클수록 변량이<br>평균에서 멀리 흩어져 있다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"c-note\">표준편차가 작다고 해서 점수가<br>높은 것은 아니다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 5,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중3 · Ⅶ. 통계",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. 앞의 두 학생 A, B의 기록의 분산을 각각<br>구하고, 어느 쪽이 더 고르게 모여 있는지<br>말하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q1-data\">&nbsp;&nbsp;&nbsp; A : 7, &nbsp;8, &nbsp;8, &nbsp;8, &nbsp;9 &nbsp;&nbsp;&nbsp; B : 4, &nbsp;6, &nbsp;8, &nbsp;10, &nbsp;12</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. 네 변량의 편차가 다음과 같을 때, $x$의 값과<br>표준편차를 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2-data\">&nbsp;&nbsp;&nbsp; 3, &nbsp;−5, &nbsp;$x$, &nbsp;1</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "[[a0]]대푯값을 복습하고 산포도를 배울게요. [[a1]]학생들이 한 달 동안 읽은 책은 5권, 12권, 4권, 8권, 2권, 4권, 7권이에요.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "write",
+      "id": "a1",
+      "text": "5, 12, 4, 8, 2, 4, 7",
+      "x": 1000,
+      "y": 270,
+      "size": 58,
+      "gn": 20
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]평균은 변량의 총합을 개수로 나눈 값이에요. [[b2]]총합 42를 7로 나누면 평균은 [[b2-s1]]6권이에요.",
+   "actions": {
+    "b1": [
+     {
+      "type": "underline",
+      "target": "#d-avg",
+      "style": "line"
+     }
+    ],
+    "b2": [
+     {
+      "type": "write",
+      "id": "b2",
+      "text": "평균 : 42÷7=6(권)",
+      "x": 1000,
+      "y": 390,
+      "size": 54,
+      "gn": 14
+     }
+    ],
+    "b2-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "b2",
+       "from": 10,
+       "to": 10
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]중앙값은 크기순으로 놓았을 때 가운데 값이에요. [[c2]]순서대로 2, 4, 4, 5, 7, 8, 12. [[c3]]7개 중 가운데인 [[c3-s1]]5가 중앙값이에요. [[c4]]최빈값은 가장 자주 나온 값, 여기서는 [[c4-s1]]4예요.",
+   "actions": {
+    "c1": [
+     {
+      "type": "underline",
+      "target": "#d-med",
+      "style": "line"
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "c2",
+      "text": "→ 2, 4, 4, 5, 7, 8, 12",
+      "x": 1000,
+      "y": 510,
+      "size": 58,
+      "gn": 22
+     }
+    ],
+    "c3": [
+     {
+      "type": "write",
+      "id": "c3",
+      "text": "중앙값 : 5(권)",
+      "x": 1000,
+      "y": 630,
+      "size": 54,
+      "gn": 10
+     }
+    ],
+    "c3-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "c2",
+       "from": 11,
+       "to": 11
+      },
+      "pad": 8
+     }
+    ],
+    "c4": [
+     {
+      "type": "underline",
+      "target": "#d-mode",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "c4",
+      "text": "최빈값 : 4(권)",
+      "x": 1000,
+      "y": 750,
+      "size": 54,
+      "gn": 10
+     }
+    ],
+    "c4-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "c2",
+       "from": 5,
+       "to": 5
+      },
+      "pad": 6
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "c2",
+       "from": 8,
+       "to": 8
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d1]]자료 전체의 특징을 하나의 수로 나타낸 값을 대푯값이라고 해요. [[d2]]평균, 중앙값, 최빈값이 있어요. 극단적인 값이 있으면 평균보다 중앙값이 더 알맞을 때가 있죠.",
+   "actions": {
+    "d1": [
+     {
+      "type": "underline",
+      "target": "#d-rep",
+      "style": "line"
+     }
+    ],
+    "d2": [
+     {
+      "type": "underline",
+      "target": "#d-kind",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "에이와 비가 퀴즈에서 맞힌 문제 수로 [[e0]]산포도를 알아볼게요. [[e1]]에이는 7개, 8개, 8개, 8개, 9개를 맞혔어요. [[e3]]수직선에 점을 찍고, 같은 값은 위로 쌓아요. [[e2]]비는 4개, 6개, 8개, 10개, 12개를 맞혔고, [[e4]]이것도 수직선 위에 점으로 나타내면 이렇습니다.",
+   "actions": {
+    "e0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "e1": [
+     {
+      "type": "write",
+      "id": "e1",
+      "text": "A : 7, 8, 8, 8, 9",
+      "x": 1000,
+      "y": 260,
+      "size": 54,
+      "gn": 17
+     }
+    ],
+    "e3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        450
+       ],
+       [
+        1830,
+        450
+       ]
+      ],
+      "arrow": true,
+      "id": "na"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1176,
+        436
+       ],
+       [
+        1176,
+        464
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nat0",
+      "text": "4",
+      "x": 1176,
+      "y": 512,
+      "size": 38,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1242,
+        436
+       ],
+       [
+        1242,
+        464
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1308,
+        436
+       ],
+       [
+        1308,
+        464
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nat2",
+      "text": "6",
+      "x": 1308,
+      "y": 512,
+      "size": 38,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1374,
+        436
+       ],
+       [
+        1374,
+        464
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1440,
+        436
+       ],
+       [
+        1440,
+        464
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nat4",
+      "text": "8",
+      "x": 1440,
+      "y": 512,
+      "size": 38,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1506,
+        436
+       ],
+       [
+        1506,
+        464
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1572,
+        436
+       ],
+       [
+        1572,
+        464
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nat6",
+      "text": "10",
+      "x": 1572,
+      "y": 512,
+      "size": 38,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1638,
+        436
+       ],
+       [
+        1638,
+        464
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1704,
+        436
+       ],
+       [
+        1704,
+        464
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nat8",
+      "text": "12",
+      "x": 1704,
+      "y": 512,
+      "size": 38,
+      "align": "center"
+     },
+     {
+      "type": "pt",
+      "x": 1374,
+      "y": 418,
+      "r": 10,
+      "color": "blue"
+     },
+     {
+      "type": "pt",
+      "x": 1440,
+      "y": 418,
+      "r": 10,
+      "color": "blue"
+     },
+     {
+      "type": "pt",
+      "x": 1440,
+      "y": 388,
+      "r": 10,
+      "color": "blue"
+     },
+     {
+      "type": "pt",
+      "x": 1440,
+      "y": 358,
+      "r": 10,
+      "color": "blue"
+     },
+     {
+      "type": "pt",
+      "x": 1506,
+      "y": 418,
+      "r": 10,
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "eA",
+      "text": "A",
+      "x": 1010,
+      "y": 440,
+      "size": 50,
+      "gn": 1,
+      "color": "blue"
+     }
+    ],
+    "e2": [
+     {
+      "type": "write",
+      "id": "e2",
+      "text": "B : 4, 6, 8, 10, 12",
+      "x": 1450,
+      "y": 260,
+      "size": 54,
+      "gn": 19
+     }
+    ],
+    "e4": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        760
+       ],
+       [
+        1830,
+        760
+       ]
+      ],
+      "arrow": true,
+      "id": "nb"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1176,
+        746
+       ],
+       [
+        1176,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nbt0",
+      "text": "4",
+      "x": 1176,
+      "y": 822,
+      "size": 38,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1242,
+        746
+       ],
+       [
+        1242,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1308,
+        746
+       ],
+       [
+        1308,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nbt2",
+      "text": "6",
+      "x": 1308,
+      "y": 822,
+      "size": 38,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1374,
+        746
+       ],
+       [
+        1374,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1440,
+        746
+       ],
+       [
+        1440,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nbt4",
+      "text": "8",
+      "x": 1440,
+      "y": 822,
+      "size": 38,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1506,
+        746
+       ],
+       [
+        1506,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1572,
+        746
+       ],
+       [
+        1572,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nbt6",
+      "text": "10",
+      "x": 1572,
+      "y": 822,
+      "size": 38,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1638,
+        746
+       ],
+       [
+        1638,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1704,
+        746
+       ],
+       [
+        1704,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nbt8",
+      "text": "12",
+      "x": 1704,
+      "y": 822,
+      "size": 38,
+      "align": "center"
+     },
+     {
+      "type": "pt",
+      "x": 1176,
+      "y": 728,
+      "r": 10,
+      "color": "pink"
+     },
+     {
+      "type": "pt",
+      "x": 1308,
+      "y": 728,
+      "r": 10,
+      "color": "pink"
+     },
+     {
+      "type": "pt",
+      "x": 1440,
+      "y": 728,
+      "r": 10,
+      "color": "pink"
+     },
+     {
+      "type": "pt",
+      "x": 1572,
+      "y": 728,
+      "r": 10,
+      "color": "pink"
+     },
+     {
+      "type": "pt",
+      "x": 1704,
+      "y": 728,
+      "r": 10,
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "eB",
+      "text": "B",
+      "x": 1010,
+      "y": 750,
+      "size": 50,
+      "gn": 1,
+      "color": "pink"
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[f1]]둘 다 평균과 중앙값은 [[f1-s1]]8개지만, 기록이 흩어진 정도는 달라요. [[f2]]수직선을 보면 에이는 8 가까이에 모여 있고, [[f3]]비의 기록은 8에서 멀리까지 흩어져 있어요.",
+   "actions": {
+    "f1": [
+     {
+      "type": "underline",
+      "target": "#s-same",
+      "style": "line"
+     }
+    ],
+    "f1-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "nat4",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 8,
+      "color": "yellow"
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "nbt4",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 8,
+      "color": "yellow"
+     }
+    ],
+    "f2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1374,
+        318
+       ],
+       [
+        1506,
+        318
+       ]
+      ],
+      "arrow": true,
+      "color": "blue"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1506,
+        318
+       ],
+       [
+        1374,
+        318
+       ]
+      ],
+      "arrow": true,
+      "color": "blue"
+     }
+    ],
+    "f3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1176,
+        680
+       ],
+       [
+        1704,
+        680
+       ]
+      ],
+      "arrow": true,
+      "color": "pink"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1704,
+        680
+       ],
+       [
+        1176,
+        680
+       ]
+      ],
+      "arrow": true,
+      "color": "pink"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[g1]]변량이 흩어진 정도를 수로 나타낸 것이 산포도예요. [[g2]]산포도에는 분산과 표준편차 등이 있습니다. [[g3]]변량이 대푯값 가까이 모일수록 산포도가 작고, 멀리 흩어질수록 커요. 비의 산포도가 더 크죠.",
+   "actions": {
+    "g1": [
+     {
+      "type": "underline",
+      "target": "#d-sp",
+      "style": "line"
+     }
+    ],
+    "g2": [
+     {
+      "type": "underline",
+      "target": "#s-kind",
+      "style": "line"
+     }
+    ],
+    "g3": [
+     {
+      "type": "underline",
+      "target": "#s-size",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "산포도를 구하려면 먼저 [[h0]]편차를 알아야 해요. [[h1]]학생들의 일주일 운동 시간은 6시간, 10시간, 4시간, 8시간, 7시간이에요. [[h2]]평균은 모두 더한 35를 5로 나눈 7시간이죠.",
+   "actions": {
+    "h0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "h1": [
+     {
+      "type": "write",
+      "id": "h1",
+      "text": "6, 10, 4, 8, 7 (시간)",
+      "x": 1000,
+      "y": 260,
+      "size": 56,
+      "gn": 19
+     }
+    ],
+    "h2": [
+     {
+      "type": "write",
+      "id": "h2",
+      "text": "평균 : 35÷5=7(시간)",
+      "x": 1000,
+      "y": 370,
+      "size": 54,
+      "gn": 15
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[i1]]변량에서 평균을 뺀 값이 편차예요. [[i2]]표로 정리해 볼게요. 첫 줄에는 변량을 차례로 쓰고, 아랫줄에는 그 변량의 편차를 써요. [[i3]]6에서 7을 빼면 마이너스 1, [[i4]]10에서 7을 빼면 3, [[i5]]4는 마이너스 3, [[i5b]]8은 1, [[i5c]]7은 0이에요.",
+   "actions": {
+    "i1": [
+     {
+      "type": "underline",
+      "target": "#d-dev",
+      "style": "line"
+     }
+    ],
+    "i2": [
+     {
+      "type": "table",
+      "id": "T",
+      "x": 1000,
+      "y": 440,
+      "head": 190,
+      "col": 126,
+      "row": 86,
+      "cols": 5,
+      "rows": 2,
+      "grid": true
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 0,
+      "text": "변량",
+      "size": 38
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 1,
+      "text": "6",
+      "size": 46,
+      "id": "T00"
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 2,
+      "text": "10",
+      "size": 46,
+      "id": "T01"
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 3,
+      "text": "4",
+      "size": 46,
+      "id": "T02"
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 4,
+      "text": "8",
+      "size": 46,
+      "id": "T03"
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 5,
+      "text": "7",
+      "size": 46,
+      "id": "T04"
+     }
+    ],
+    "i3": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 0,
+      "text": "편차",
+      "size": 38
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 1,
+      "text": "−1",
+      "size": 46,
+      "id": "T10"
+     }
+    ],
+    "i4": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 2,
+      "text": "3",
+      "size": 46,
+      "id": "T11"
+     }
+    ],
+    "i5": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 3,
+      "text": "−3",
+      "size": 46,
+      "id": "T12"
+     }
+    ],
+    "i5b": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 4,
+      "text": "1",
+      "size": 46,
+      "id": "T13"
+     }
+    ],
+    "i5c": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 5,
+      "text": "0",
+      "size": 46,
+      "id": "T14"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[j1]]변량이 평균보다 크면 편차는 양수, 작으면 음수, 평균과 같으면 0이에요. [[j2]]편차 3은 평균보다 3시간 더, [[j3]]마이너스 3은 3시간 덜 운동했다는 뜻이에요. 편차의 절댓값이 클수록 평균에서 멀어요.",
+   "actions": {
+    "j1": [
+     {
+      "type": "underline",
+      "target": "#v-sign",
+      "style": "line"
+     }
+    ],
+    "j2": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "T11",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 12
+     }
+    ],
+    "j3": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "T12",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 12
+     },
+     {
+      "type": "underline",
+      "target": "#v-far",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[k1]]편차를 모두 더해 볼까요? [[k2]]마이너스 1 더하기 3 더하기 마이너스 3 더하기 1 더하기 0은 0이에요. [[k3]]평균보다 큰 쪽과 작은 쪽의 편차가 서로 상쇄되어 총합은 늘 0이에요. [[k4]]편차의 평균도 늘 0이라서 흩어진 정도를 알 수 없어요.",
+   "actions": {
+    "k2": [
+     {
+      "type": "write",
+      "id": "k2",
+      "text": "(−1)+3+(−3)+1+0=0",
+      "x": 1000,
+      "y": 720,
+      "size": 56,
+      "gn": 17
+     }
+    ],
+    "k3": [
+     {
+      "type": "underline",
+      "target": "#v-sum",
+      "style": "line"
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "k2",
+       "from": 16,
+       "to": 16
+      },
+      "pad": 8
+     }
+    ],
+    "k4": [
+     {
+      "type": "write",
+      "id": "k4",
+      "text": "→ 편차의 평균은 늘 0",
+      "x": 1000,
+      "y": 840,
+      "size": 50,
+      "gn": 13,
+      "color": "pink"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[l0]]편차를 제곱하면 모두 0 이상이어서 양수와 음수가 서로 지워지지 않아요. [[l1]]앞의 표를 그대로 다시 써 볼게요. 첫 줄의 변량은 6, 10, 4, 8, 7이고, [[l3]]둘째 줄의 편차는 마이너스 1, 3, 마이너스 3, 1, 0이었죠. [[l2]]셋째 줄에 편차의 제곱을 쓰면 1, 9, 9, 1, 0이에요.",
+   "actions": {
+    "l0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "l1": [
+     {
+      "type": "table",
+      "id": "S",
+      "x": 1000,
+      "y": 230,
+      "head": 190,
+      "col": 126,
+      "row": 86,
+      "cols": 5,
+      "rows": 3,
+      "grid": true
+     },
+     {
+      "type": "cell",
+      "table": "S",
+      "r": 0,
+      "c": 0,
+      "text": "변량",
+      "size": 38
+     },
+     {
+      "type": "cell",
+      "table": "S",
+      "r": 0,
+      "c": 1,
+      "text": "6",
+      "size": 46,
+      "id": "S00"
+     },
+     {
+      "type": "cell",
+      "table": "S",
+      "r": 0,
+      "c": 2,
+      "text": "10",
+      "size": 46,
+      "id": "S01"
+     },
+     {
+      "type": "cell",
+      "table": "S",
+      "r": 0,
+      "c": 3,
+      "text": "4",
+      "size": 46,
+      "id": "S02"
+     },
+     {
+      "type": "cell",
+      "table": "S",
+      "r": 0,
+      "c": 4,
+      "text": "8",
+      "size": 46,
+      "id": "S03"
+     },
+     {
+      "type": "cell",
+      "table": "S",
+      "r": 0,
+      "c": 5,
+      "text": "7",
+      "size": 46,
+      "id": "S04"
+     }
+    ],
+    "l3": [
+     {
+      "type": "cell",
+      "table": "S",
+      "r": 1,
+      "c": 0,
+      "text": "편차",
+      "size": 38
+     },
+     {
+      "type": "cell",
+      "table": "S",
+      "r": 1,
+      "c": 1,
+      "text": "−1",
+      "size": 46,
+      "id": "S10"
+     },
+     {
+      "type": "cell",
+      "table": "S",
+      "r": 1,
+      "c": 2,
+      "text": "3",
+      "size": 46,
+      "id": "S11"
+     },
+     {
+      "type": "cell",
+      "table": "S",
+      "r": 1,
+      "c": 3,
+      "text": "−3",
+      "size": 46,
+      "id": "S12"
+     },
+     {
+      "type": "cell",
+      "table": "S",
+      "r": 1,
+      "c": 4,
+      "text": "1",
+      "size": 46,
+      "id": "S13"
+     },
+     {
+      "type": "cell",
+      "table": "S",
+      "r": 1,
+      "c": 5,
+      "text": "0",
+      "size": 46,
+      "id": "S14"
+     }
+    ],
+    "l2": [
+     {
+      "type": "cell",
+      "table": "S",
+      "r": 2,
+      "c": 0,
+      "text": "(편차)^2",
+      "size": 38
+     },
+     {
+      "type": "cell",
+      "table": "S",
+      "r": 2,
+      "c": 1,
+      "text": "1",
+      "size": 46,
+      "id": "S20",
+      "color": "yellow"
+     },
+     {
+      "type": "cell",
+      "table": "S",
+      "r": 2,
+      "c": 2,
+      "text": "9",
+      "size": 46,
+      "id": "S21",
+      "color": "yellow"
+     },
+     {
+      "type": "cell",
+      "table": "S",
+      "r": 2,
+      "c": 3,
+      "text": "9",
+      "size": 46,
+      "id": "S22",
+      "color": "yellow"
+     },
+     {
+      "type": "cell",
+      "table": "S",
+      "r": 2,
+      "c": 4,
+      "text": "1",
+      "size": 46,
+      "id": "S23",
+      "color": "yellow"
+     },
+     {
+      "type": "cell",
+      "table": "S",
+      "r": 2,
+      "c": 5,
+      "text": "0",
+      "size": 46,
+      "id": "S24",
+      "color": "yellow"
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[m1]]편차의 제곱의 평균을 분산이라고 해요. [[m2]]1 더하기 9 더하기 9 더하기 1 더하기 0은 20, 변량이 다섯 개니까 [[m3]]20 나누기 5, 분산은 [[m3-s1]]4입니다.",
+   "actions": {
+    "m1": [
+     {
+      "type": "underline",
+      "target": "#d-var",
+      "style": "line"
+     }
+    ],
+    "m2": [
+     {
+      "type": "write",
+      "id": "m2",
+      "text": "분산 : \\f{1+9+9+1+0}{5}",
+      "x": 1000,
+      "y": 620,
+      "size": 54,
+      "gn": 16
+     }
+    ],
+    "m3": [
+     {
+      "type": "write",
+      "id": "m3",
+      "text": "=\\f{20}{5}=4",
+      "x": 0,
+      "y": 620,
+      "size": 54,
+      "after": "m2",
+      "gn": 7
+     }
+    ],
+    "m3-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "m3",
+       "from": 6,
+       "to": 6
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[n1]]분산의 음이 아닌 제곱근을 표준편차라고 해요. 분산은 시간으로 잰 편차를 제곱해서 평균 낸 값이라, 단위가 시간 그대로가 아니에요. [[n2]]루트 4는 [[n2-s1]]2, 표준편차는 2시간이에요. 제곱근을 구하면 제곱하기 전의 단위로 돌아와요. [[n3]]그래서 표준편차는 변량과 같은 단위를 써요. [[n4]]평균, 편차, 분산, 표준편차 순서로 구해요.",
+   "actions": {
+    "n1": [
+     {
+      "type": "underline",
+      "target": "#d-sd",
+      "style": "line"
+     }
+    ],
+    "n2": [
+     {
+      "type": "write",
+      "id": "n2",
+      "text": "표준편차 : \\r{4}=2(시간)",
+      "x": 1000,
+      "y": 790,
+      "size": 54,
+      "gn": 16
+     }
+    ],
+    "n2-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "n2",
+       "from": 11,
+       "to": 11
+      },
+      "pad": 8
+     }
+    ],
+    "n3": [
+     {
+      "type": "underline",
+      "target": "#v-unit",
+      "style": "line"
+     }
+    ],
+    "n4": [
+     {
+      "type": "underline",
+      "target": "#v-order",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[o0]]분산과 표준편차로 자료를 비교해 볼게요. [[o1]]세 반의 수학 점수의 평균과 표준편차를 표로 나타냈어요. 단위는 모두 점이에요. 차례로 읽어 볼게요. [[o4]]1반은 평균 72점, 표준편차 4점, [[o2]]2반은 평균 72점, 표준편차 9점, [[o3]]3반은 평균 78점, 표준편차 9점이에요.",
+   "actions": {
+    "o0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-4",
+      "style": "line"
+     }
+    ],
+    "o1": [
+     {
+      "type": "underline",
+      "target": "#c-unit",
+      "style": "line"
+     },
+     {
+      "type": "table",
+      "id": "C",
+      "x": 1000,
+      "y": 250,
+      "head": 220,
+      "col": 190,
+      "row": 90,
+      "cols": 3,
+      "rows": 3,
+      "grid": true
+     },
+     {
+      "type": "cell",
+      "table": "C",
+      "r": 1,
+      "c": 0,
+      "text": "평균",
+      "size": 42
+     },
+     {
+      "type": "cell",
+      "table": "C",
+      "r": 2,
+      "c": 0,
+      "text": "표준편차",
+      "size": 42
+     }
+    ],
+    "o4": [
+     {
+      "type": "cell",
+      "table": "C",
+      "r": 0,
+      "c": 1,
+      "text": "1반",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "C",
+      "r": 1,
+      "c": 1,
+      "text": "72",
+      "size": 46,
+      "id": "C11"
+     },
+     {
+      "type": "cell",
+      "table": "C",
+      "r": 2,
+      "c": 1,
+      "text": "4",
+      "size": 46,
+      "id": "C21"
+     }
+    ],
+    "o2": [
+     {
+      "type": "cell",
+      "table": "C",
+      "r": 0,
+      "c": 2,
+      "text": "2반",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "C",
+      "r": 1,
+      "c": 2,
+      "text": "72",
+      "size": 46,
+      "id": "C12"
+     },
+     {
+      "type": "cell",
+      "table": "C",
+      "r": 2,
+      "c": 2,
+      "text": "9",
+      "size": 46,
+      "id": "C22"
+     }
+    ],
+    "o3": [
+     {
+      "type": "cell",
+      "table": "C",
+      "r": 0,
+      "c": 3,
+      "text": "3반",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "C",
+      "r": 1,
+      "c": 3,
+      "text": "78",
+      "size": 46,
+      "id": "C13"
+     },
+     {
+      "type": "cell",
+      "table": "C",
+      "r": 2,
+      "c": 3,
+      "text": "9",
+      "size": 46,
+      "id": "C23"
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "[[p1]]1반과 2반은 평균이 같지만, 1반의 표준편차가 더 작아요. [[p2]]표준편차가 작을수록 평균 가까이에 모이니까, 1반 점수가 더 고르죠. [[p3]]표준편차가 큰 2반은 점수가 평균에서 멀리 흩어져 있어요.",
+   "actions": {
+    "p1": [
+     {
+      "type": "loop",
+      "refs": [
+       "C21",
+       "C22"
+      ],
+      "pad": 12
+     }
+    ],
+    "p2": [
+     {
+      "type": "underline",
+      "target": "#c-small",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "p2",
+      "text": "1반이 2반보다 고르다.",
+      "x": 1000,
+      "y": 640,
+      "size": 52,
+      "gn": 13,
+      "color": "yellow"
+     }
+    ],
+    "p3": [
+     {
+      "type": "underline",
+      "target": "#c-big",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[q1]]평균은 3반이 더 높지만, 표준편차는 1반이 더 작아요. [[q2]]표준편차는 점수가 얼마나 고르게 모여 있는지를 나타낼 뿐, 점수가 높은지 낮은지는 알려 주지 않아요. [[q3]]그러니까 점수가 높은지는 평균으로, [[q4]]고르게 모였는지는 표준편차로 봐야 합니다. 평균과 표준편차를 함께 보아야 하는 거예요.",
+   "actions": {
+    "q1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "C11",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 12
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "C13",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 12
+     }
+    ],
+    "q2": [
+     {
+      "type": "underline",
+      "target": "#c-note",
+      "style": "line"
+     }
+    ],
+    "q3": [
+     {
+      "type": "write",
+      "id": "q3a",
+      "text": "높낮이 → 평균",
+      "x": 1000,
+      "y": 770,
+      "size": 50,
+      "gn": 8
+     }
+    ],
+    "q4": [
+     {
+      "type": "write",
+      "id": "q3b",
+      "text": "고른 정도 → 표준편차",
+      "x": 1000,
+      "y": 880,
+      "size": 50,
+      "gn": 12
+     }
+    ]
+   }
+  },
+  {
+   "say": "확인 문제예요. 첫 번째, [[r-data]]에이의 기록은 칠, 팔, 팔, 팔, 구예요. 비의 기록은 사, 육, 팔, 십, 십이, 이렇게 다섯 개예요.[[r-data-e]] [[r0]]두 기록의 분산을 각각 구하고 어느 쪽이 더 고르게 모였는지 비교해 보세요.[[r0e]] 두 사람의 평균은 8이에요. [[r1]]에이는 편차가 마이너스 1, 0, 0, 0, 1이니까 제곱의 합은 2, 5로 나누면 분산은 [[r1ans]]0.4예요. [[r2]]비는 편차가 마이너스 4, 마이너스 2, 0, 2, 4니까 제곱의 합은 40, 5로 나누면 분산은 [[r2ans]]8입니다.",
+   "actions": {
+    "r0": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "r0e"
+     }
+    ],
+    "r-data": [
+     {
+      "type": "underline",
+      "target": "#q1-data",
+      "style": "line",
+      "until": "r-data-e"
+     }
+    ],
+    "r1": [
+     {
+      "type": "write",
+      "id": "r1",
+      "text": "1. A : \\f{1+0+0+0+1}{5}=0.4",
+      "x": 1000,
+      "y": 260,
+      "size": 48,
+      "gn": 22
+     }
+    ],
+    "r1ans": [
+     {
+      "type": "write",
+      "id": "r1-answer",
+      "text": "∴ 0.4",
+      "x": 1080,
+      "y": 342,
+      "size": 42,
+      "gn": 5
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r1-answer",
+       "from": 2,
+       "to": 4
+      },
+      "pad": 6
+     }
+    ],
+    "r2": [
+     {
+      "type": "write",
+      "id": "r2",
+      "text": "B : \\f{16+4+0+4+16}{5}=8",
+      "x": 1080,
+      "y": 419,
+      "size": 48,
+      "gn": 19
+     }
+    ],
+    "r2ans": [
+     {
+      "type": "write",
+      "id": "r2-answer",
+      "text": "∴ 8",
+      "x": 1080,
+      "y": 496,
+      "size": 42,
+      "gn": 3
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r2-answer",
+       "from": 2,
+       "to": 2
+      },
+      "pad": 6
+     }
+    ]
+   },
+   "screen": 5
+  },
+  {
+   "say": "[[s1]]분산이 작은 [[s1-s1]]에이의 기록이 더 고르게 모여 [[s2]]있어요. 비의 표준편차는 루트 8, 곧 2루트 2개예요.",
+   "actions": {
+    "s1": [
+     {
+      "type": "write",
+      "id": "s1",
+      "text": "∴ A가 더 고르다.",
+      "x": 1080,
+      "y": 578,
+      "size": 52,
+      "gn": 11
+     }
+    ],
+    "s1-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "s1",
+       "from": 2,
+       "to": 2
+      },
+      "pad": 8
+     }
+    ],
+    "s2": [
+     {
+      "type": "write",
+      "id": "s2",
+      "text": " (B의 표준편차 = \\r{8} = 2\\r{2})",
+      "x": 0,
+      "y": 578,
+      "size": 40,
+      "after": "s1",
+      "gn": 23
+     }
+    ]
+   }
+  },
+  {
+   "say": "두 번째, [[t-data]]편차는 삼, 마이너스 오, 엑스, 일이에요.[[t-data-e]] [[t0]]이 네 변량에서 엑스의 값과 표준편차를 구해 보세요.[[t0e]] 편차의 총합은 항상 0이에요.  [[t1]]3 더하기 마이너스 5 더하기 엑스 더하기 1은 0, [[t1ans]]엑스는 1이에요. [[t2]]편차를 제곱하면 9, 25, 1, 1이고, 합은 36이에요. 변량이 네 개니까 [[t3label]]36 나누기 4, 분산은 9. 표준편차는 [[t3]]루트 9, 곧 [[t3-s1]]3입니다. 다음에는 산점도와 상관관계를 배워요.",
+   "actions": {
+    "t0": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "t0e"
+     }
+    ],
+    "t-data": [
+     {
+      "type": "underline",
+      "target": "#q2-data",
+      "style": "line",
+      "until": "t-data-e"
+     }
+    ],
+    "t1": [
+     {
+      "type": "write",
+      "id": "t1",
+      "text": "2. 3+(−5)+x+1=0   ∴ x=1",
+      "x": 1000,
+      "y": 690,
+      "size": 52,
+      "gn": 23
+     }
+    ],
+    "t1ans": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "t1",
+       "from": 20,
+       "to": 22
+      },
+      "pad": 6
+     }
+    ],
+    "t2": [
+     {
+      "type": "write",
+      "id": "t2",
+      "text": "분산 : \\f{9+25+1+1}{4}=9",
+      "x": 1080,
+      "y": 830,
+      "size": 52,
+      "gn": 17
+     }
+    ],
+    "t3label": [
+     {
+      "type": "write",
+      "id": "t3-label",
+      "text": "표준편차 =",
+      "x": 1080,
+      "y": 940,
+      "size": 52,
+      "gn": 6
+     }
+    ],
+    "t3": [
+     {
+      "type": "write",
+      "id": "t3",
+      "text": "\\r{9}",
+      "x": 0,
+      "y": 940,
+      "size": 52,
+      "after": "t3-label",
+      "gn": 3,
+      "gap": 10
+     }
+    ],
+    "t3-s1": [
+     {
+      "type": "write",
+      "id": "t3-answer",
+      "text": "∴ 3",
+      "x": 0,
+      "y": 940,
+      "size": 52,
+      "after": "t3",
+      "gn": 3,
+      "gap": 38
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "t3-answer",
+       "from": 2,
+       "to": 2
+      },
+      "pad": 6
+     }
+    ]
+   }
+  }
+ ]
+}

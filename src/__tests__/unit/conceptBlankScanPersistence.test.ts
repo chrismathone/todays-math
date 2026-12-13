@@ -38,7 +38,7 @@ describe("scan migration and durable pre-reservation", () => {
     expect(() => scanDatabaseError(other)).toThrow(other);
     expect(new ScanUnavailableError()).toMatchObject({ status: 503 });
   });
-  it("creates the twelve server-only tables including markup, unassigned name captures, the later-measured number spots and the publish-time context, and revokes default browser privileges", async () => {
+  it("시작 요청과 사진 시도를 포함한 16개 표 모두에 행 보안을 켜고 브라우저 권한을 회수한다", async () => {
     const rows = await local.db.query<{
       name: string;
       rls: boolean;
@@ -50,7 +50,24 @@ describe("scan migration and durable pre-reservation", () => {
         has_table_privilege('authenticated',c.oid,'SELECT,INSERT,UPDATE,DELETE') AS authenticated
       FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
       WHERE n.nspname='public' AND c.relkind='r' AND c.relname LIKE 'concept_blank_%'`);
-    expect(rows).toHaveLength(12);
+    expect(rows.map((row) => row.name).sort()).toEqual([
+      "concept_blank_print_assignment",
+      "concept_blank_print_batch",
+      "concept_blank_printed_sheet",
+      "concept_blank_printed_sheet_spot",
+      "concept_blank_scan_correction",
+      "concept_blank_scan_grade",
+      "concept_blank_scan_markup",
+      "concept_blank_scan_name_capture",
+      "concept_blank_scan_photo",
+      "concept_blank_scan_photo_attempt",
+      "concept_blank_scan_read",
+      "concept_blank_scan_start_request",
+      "concept_blank_scan_submission",
+      "concept_blank_scan_submission_context",
+      "concept_blank_scan_usage_call",
+      "concept_blank_scan_usage_month",
+    ]);
     for (const row of rows)
       expect(row).toMatchObject({
         rls: true,

@@ -1,0 +1,32 @@
+{
+  "figures": [
+    {
+      "problems": [
+        3
+      ],
+      "tag": "triangle-axes",
+      "altText": "좌표평면에 표시한 세 꼭짓점 A, B, C와 삼각형.",
+      "actions": [
+        {
+          "segment": 15,
+          "marker": "t1"
+        },
+        {
+          "segment": 15,
+          "marker": "t2"
+        },
+        {
+          "segment": 15,
+          "marker": "t3"
+        },
+        {
+          "segment": 15,
+          "marker": "t4",
+          "from": 0,
+          "to": 0
+        }
+      ],
+      "widthMm": 56
+    }
+  ]
+}

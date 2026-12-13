@@ -122,6 +122,378 @@ it("starts a logged-in student's answer as that student — no picker, no name p
   expect(appSource.get.mock.calls[0][0]).toBe(view.id);
 });
 
+function assignedSource(kind: "assigned" | "spare" = "assigned") {
+  return {
+    ...scanSource,
+    assignment: vi.fn().mockResolvedValue({
+      id: view.printedSheetId,
+      role: "teacher",
+      title: "개념 백지",
+      pageCount: 1,
+      assignment: { id: OTHER, kind, ordinal: 1, className: "솔빛반" },
+      students: [{ ...view.student, name: "강하린", className: "솔빛반" }],
+      hasMoreStudents: false,
+      submissions: [],
+    }),
+    issue: vi.fn(),
+    nameStart: vi.fn(),
+    cancelEmpty: vi.fn().mockResolvedValue({ id: view.id }),
+    start: vi.fn().mockResolvedValue({ id: view.id }),
+    get: vi.fn().mockResolvedValue({
+      ...view,
+      assignmentId: OTHER,
+      studentLinkMethod: "assigned-qr",
+      state: "capturing",
+      role: "teacher",
+      photos: [],
+      readings: [],
+      student: { ...view.student, name: "강하린", className: "솔빛반" },
+    }),
+  };
+}
+it("배정 QR은 학생을 고르거나 이름을 읽지 않고 서버에서 배정한 학생의 답안을 연다", async () => {
+  const app = assignedSource();
+  render(
+    <ScanApp
+      destination={{ a: OTHER, page: 1, part: "student" }}
+      source={app}
+      liveCamera={{ available: false }}
+    />,
+  );
+  expect(await screen.findByText("배정 QR")).toBeInTheDocument();
+  expect(screen.getByText(/강하린 · 솔빛반/)).toBeInTheDocument();
+  expect(screen.getByText(/이름·반·QR을 가린.*외부 AI/)).toBeInTheDocument();
+  expect(screen.queryByText("학생 바꾸기")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "답안 촬영 시작" }));
+  await waitFor(() => expect(app.get).toHaveBeenCalledWith(view.id));
+  expect(app.start).toHaveBeenCalledExactlyOnceWith({
+    printedSheetId: view.printedSheetId,
+    assignmentId: OTHER,
+    requestId: expect.any(String),
+  });
+  expect(app.issue).not.toHaveBeenCalled();
+  expect(app.nameStart).not.toHaveBeenCalled();
+  await waitFor(() =>
+    expect(screen.getByText(/이름·반·QR을 가린.*외부 AI/)).toBeInTheDocument(),
+  );
+  expect(screen.queryByText(/답과 이름을 읽고/)).toBeNull();
+});
+it.each([1, 2])(
+  "같은 이름도 폰 촬영 띠에서 배정 순서 %i · 명단 순번을 따로 확인한다",
+  async (ordinal) => {
+    const app = assignedSource(),
+      issue = await app.assignment();
+    app.assignment.mockResolvedValue({
+      ...issue,
+      assignment: { ...issue.assignment, ordinal, rosterOrdinal: ordinal + 1 },
+    });
+    render(
+      <ScanApp
+        destination={{ a: OTHER, page: 1, part: "student" }}
+        source={app}
+        liveCamera={{ available: false }}
+      />,
+    );
+    expect(await screen.findByText(/강하린 · 솔빛반/)).toBeVisible();
+    expect(screen.getByText("배정 0" + ordinal)).toBeVisible();
+    expect(screen.getByText("명단 0" + (ordinal + 1))).toBeVisible();
+  },
+);
+it("다른 학생 지면은 연결하지 않고 본인 지면이나 여분을 안내한다", async () => {
+  const app = assignedSource();
+  render(
+    <ScanApp
+      destination={{ a: OTHER, page: 1, part: "student" }}
+      source={app}
+    />,
+  );
+  fireEvent.click(
+    await screen.findByRole("button", { name: "다른 학생 지면" }),
+  );
+  expect(await screen.findByText(/본인 지면이나 여분/)).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "답안 촬영 시작" })).toBeNull();
+  expect(app.start).not.toHaveBeenCalled();
+  expect(app.nameStart).not.toHaveBeenCalled();
+});
+it("파일 선택 전 다른 학생 지면에서 빈 제출을 거두고 같은 지면을 다시 확인한다", async () => {
+  const app = assignedSource();
+  render(
+    <ScanApp
+      destination={{ a: OTHER, page: 1, part: "student" }}
+      source={app}
+      liveCamera={{ available: false }}
+    />,
+  );
+  fireEvent.click(
+    await screen.findByRole("button", { name: "답안 촬영 시작" }),
+  );
+  await waitFor(() => expect(app.get).toHaveBeenCalledWith(view.id));
+  fireEvent.click(
+    await screen.findByRole("button", { name: "다른 학생 지면" }),
+  );
+  await waitFor(() =>
+    expect(app.cancelEmpty).toHaveBeenCalledExactlyOnceWith(view.id, OTHER),
+  );
+  expect(new URLSearchParams(location.search).get("submission")).toBeNull();
+  fireEvent.click(
+    await screen.findByRole("button", { name: "같은 지면 다시 확인" }),
+  );
+  fireEvent.click(
+    await screen.findByRole("button", { name: "답안 촬영 시작" }),
+  );
+  await waitFor(() => expect(app.start).toHaveBeenCalledTimes(2));
+  expect(app.start.mock.calls[0][0].requestId).not.toBe(
+    app.start.mock.calls[1][0].requestId,
+  );
+});
+it("파일 선택창의 취소도 배정지의 빈 제출만 거둔다", async () => {
+  const app = assignedSource();
+  render(
+    <ScanApp
+      destination={{ a: OTHER, page: 1, part: "student" }}
+      source={app}
+      liveCamera={{ available: false }}
+    />,
+  );
+  fireEvent.click(
+    await screen.findByRole("button", { name: "답안 촬영 시작" }),
+  );
+  const picker = await screen.findByLabelText("사진 파일");
+  fireEvent(picker, new Event("cancel"));
+  await waitFor(() =>
+    expect(app.cancelEmpty).toHaveBeenCalledExactlyOnceWith(view.id, OTHER),
+  );
+  expect(
+    await screen.findByRole("button", { name: "답안 촬영 시작" }),
+  ).toBeEnabled();
+});
+it("취소 직전 다른 탭에서 사진을 저장했으면 같은 답안을 다시 확인하게 한다", async () => {
+  const app = assignedSource();
+  app.cancelEmpty.mockRejectedValue(
+    new ScanRequestError("저장한 사진이 있습니다.", 409),
+  );
+  render(
+    <ScanApp
+      destination={{ a: OTHER, page: 1, part: "student" }}
+      source={{ ...app, photoUrl: source.photoUrl }}
+      liveCamera={{ available: false }}
+    />,
+  );
+  fireEvent.click(
+    await screen.findByRole("button", { name: "답안 촬영 시작" }),
+  );
+  await screen.findByLabelText("사진 파일");
+  app.get.mockResolvedValue({
+    ...view,
+    assignmentId: OTHER,
+    role: "teacher",
+    state: "capturing",
+    readings: [],
+  });
+  fireEvent.click(screen.getByRole("button", { name: "다른 학생 지면" }));
+  expect(await screen.findByText(/저장한 사진은 다른 학생에게/)).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "같은 지면 다시 확인" }));
+  await screen.findAllByText(/촬영됨/);
+  expect(app.start).toHaveBeenCalledOnce();
+});
+it.each([404, 503])(
+  "사진 404와 새로고침 %i 뒤 진행 표시와 연결이 끊긴 주소를 거두고 원래 배정지에서 다시 연다",
+  async (refreshStatus) => {
+    const app = assignedSource();
+    const gone = new ScanRequestError("답안을 찾을 수 없습니다.", 404);
+    const photo = vi.fn().mockRejectedValue(gone);
+    render(
+      <ScanApp
+        destination={{ a: OTHER, page: 1, part: "student" }}
+        source={{ ...app, photo }}
+        liveCamera={{ available: false }}
+      />,
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "답안 촬영 시작" }),
+    );
+    const file = await screen.findByLabelText("사진 파일");
+    expect(new URL(location.href).searchParams.get("submission")).toBe(view.id);
+    app.get.mockRejectedValueOnce(
+      refreshStatus === 404
+        ? gone
+        : new ScanRequestError("다시 확인해 주세요.", 503),
+    );
+    fireEvent.change(file, {
+      target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] },
+    });
+    await waitFor(() => expect(app.get).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(screen.queryByText("사진을 올리는 중")).toBeNull(),
+    );
+    const reopen = await screen.findByRole("button", {
+      name: "답안 촬영 시작",
+    });
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(new URL(location.href).searchParams.get("submission")).toBeNull();
+    expect(new URL(location.href).searchParams.get("a")).toBe(OTHER);
+    expect(new URL(location.href).searchParams.get("page")).toBe("1");
+    expect(app.cancelEmpty).not.toHaveBeenCalled();
+    fireEvent.click(reopen);
+    await screen.findByLabelText("사진 파일");
+    expect(app.start).toHaveBeenCalledTimes(2);
+    expect(app.start.mock.calls[1][0].requestId).not.toBe(
+      app.start.mock.calls[0][0].requestId,
+    );
+    expect(app.start.mock.calls[1][0].assignmentId).toBe(OTHER);
+  },
+);
+it("저장 후 새로고침이 일시 실패해도 진행 표시만 풀고 제출 번호와 다시 찍기를 유지한다", async () => {
+  const app = assignedSource();
+  const photo = vi
+    .fn()
+    .mockResolvedValue({ page: 1, photoId: view.photos[0].id });
+  render(
+    <ScanApp
+      destination={{ a: OTHER, page: 1, part: "student" }}
+      source={{ ...app, photo }}
+      liveCamera={{ available: false }}
+    />,
+  );
+  fireEvent.click(
+    await screen.findByRole("button", { name: "답안 촬영 시작" }),
+  );
+  const file = await screen.findByLabelText("사진 파일");
+  app.get.mockRejectedValueOnce(
+    new ScanRequestError("잠시 후 다시 확인해 주세요.", 503),
+  );
+  fireEvent.change(file, {
+    target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] },
+  });
+  await screen.findByText("잠시 후 다시 확인해 주세요.");
+  expect(screen.queryByText("사진을 올리는 중")).toBeNull();
+  expect(screen.getByLabelText("사진 파일")).toBeEnabled();
+  expect(new URL(location.href).searchParams.get("submission")).toBe(view.id);
+});
+it("취소된 제출의 주소를 다시 열 때 부와 쪽을 남기고 사라진 제출 번호만 뺀다", async () => {
+  const app = assignedSource();
+  app.get.mockRejectedValueOnce(
+    new ScanRequestError("답안을 찾을 수 없습니다.", 404),
+  );
+  window.history.replaceState(
+    null,
+    "",
+    "/concept-blank/scan?a=" +
+      OTHER +
+      "&part=student&page=1&submission=" +
+      view.id,
+  );
+  render(
+    <ScanApp
+      destination={{ a: OTHER, submission: view.id, page: 1, part: "student" }}
+      source={app}
+      liveCamera={{ available: false }}
+    />,
+  );
+  await screen.findByRole("alert");
+  expect(new URL(location.href).searchParams.get("submission")).toBeNull();
+  expect(new URL(location.href).searchParams.get("a")).toBe(OTHER);
+  expect(screen.getByRole("button", { name: "답안 촬영 시작" })).toBeEnabled();
+});
+it("여분의 이름을 읽었지만 다른 화면에서 촬영 중이면 판독을 다시 권하지 않고 직접 선택을 남긴다", async () => {
+  const app = assignedSource("spare");
+  Object.defineProperties(HTMLDialogElement.prototype, {
+    showModal: {
+      configurable: true,
+      value: function (this: HTMLDialogElement) {
+        this.setAttribute("open", "");
+      },
+    },
+    close: {
+      configurable: true,
+      value: function (this: HTMLDialogElement) {
+        this.removeAttribute("open");
+      },
+    },
+  });
+  const busy = "다른 화면에서 이 학생의 답안을 찍고 있습니다.";
+  const nameGet = vi.fn().mockResolvedValue({
+    id: view.id,
+    printedSheetId: view.printedSheetId,
+    assignmentId: OTHER,
+    job: null,
+    lastError: busy,
+    submissionId: null,
+    writtenName: { text: "강하린", status: "read" },
+    result: "matched",
+    students: [{ ...view.student, name: "강하린", candidate: true }],
+    suggestion: null,
+    hasMoreStudents: false,
+  });
+  window.history.replaceState(
+    null,
+    "",
+    "/concept-blank/scan?a=" +
+      OTHER +
+      "&part=student&page=1&nameCapture=" +
+      view.id,
+  );
+  try {
+    render(
+      <ScanApp
+        destination={{
+          a: OTHER,
+          page: 1,
+          part: "student",
+          nameCapture: view.id,
+        }}
+        source={{ ...app, nameGet }}
+        liveCamera={{ available: false }}
+      />,
+    );
+    expect(await screen.findByText(busy)).toBeVisible();
+    expect(screen.queryByText("다시 읽기")).toBeNull();
+    expect(screen.queryByText(/명단에 같은 이름이 없습니다/)).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "학생 고르기" }));
+    expect(await screen.findByRole("dialog")).toBeVisible();
+  } finally {
+    cleanup();
+    delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>)
+      .showModal;
+    delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>).close;
+    window.history.replaceState(null, "", "/");
+  }
+});
+it("사진이 있는 제출은 연결을 멈춰도 지우지 않는다", async () => {
+  const app = assignedSource();
+  app.get.mockResolvedValue({
+    ...view,
+    assignmentId: OTHER,
+    role: "teacher",
+    state: "capturing",
+    readings: [],
+  });
+  render(
+    <ScanApp
+      destination={{ a: OTHER, page: 1, part: "student", submission: view.id }}
+      source={{ ...app, photoUrl: source.photoUrl }}
+      liveCamera={{ available: false }}
+    />,
+  );
+  await screen.findAllByText(/촬영됨/);
+  fireEvent.click(screen.getByRole("button", { name: "다른 학생 지면" }));
+  expect(await screen.findByText(/저장한 사진은 다른 학생에게/)).toBeVisible();
+  expect(app.cancelEmpty).not.toHaveBeenCalled();
+});
+it("여분에서만 1쪽 이름 촬영을 안내한다", async () => {
+  const app = assignedSource("spare");
+  render(
+    <ScanApp
+      destination={{ a: OTHER, page: 1, part: "student" }}
+      source={app}
+    />,
+  );
+  expect(await screen.findByText(/여분 01/)).toBeInTheDocument();
+  expect(screen.getByText(/외부 AI.*이름 칸을 포함/)).toBeInTheDocument();
+  expect(screen.queryByText("배정 QR")).toBeNull();
+  expect(app.start).not.toHaveBeenCalled();
+});
 describe("scan confirmation and evidence UI", () => {
   it("shows persisted queue waiting without a busy error or automatic retry POST", async () => {
     const job = vi.fn();
@@ -918,6 +1290,79 @@ describe("the in-app camera inside the scan screen", () => {
     };
   }
 
+  it("배정 학생을 확인할 때 카메라 뒤의 화면은 잠그고, 잘못된 종이는 제출 없이 멈춘다", async () => {
+    const camera = liveCamera(),
+      app = assignedSource();
+    app.assignment.mockResolvedValue({
+      ...issue("teacher"),
+      assignment: {
+        id: OTHER,
+        kind: "assigned",
+        ordinal: 1,
+        className: "솔빛반",
+      },
+      students: [{ ...view.student, name: "강하린", className: "솔빛반" }],
+    });
+    render(
+      <ScanApp
+        destination={{ a: OTHER, page: 1, part: "student" }}
+        source={app}
+        liveCamera={camera.props}
+      />,
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "답안 촬영 시작" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: /쪽 찍기/ });
+    expect(dialog).toHaveTextContent("강하린 · 솔빛반");
+    expect(dialog).toHaveTextContent("배정 01");
+    expect(
+      screen.getAllByRole("button", { name: "다른 학생 지면" }),
+    ).toHaveLength(1);
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "다른 학생 지면" }),
+    );
+    expect(await screen.findByText(/본인 지면이나 여분/)).toBeInTheDocument();
+    expect(app.start).not.toHaveBeenCalled();
+    expect(app.nameStart).not.toHaveBeenCalled();
+  });
+  it("카메라에서 사진이 거절된 뒤 닫으면 빈 제출만 취소한다", async () => {
+    const camera = liveCamera(),
+      app = assignedSource();
+    app.assignment.mockResolvedValue({
+      ...issue("teacher"),
+      assignment: {
+        id: OTHER,
+        kind: "assigned",
+        ordinal: 1,
+        className: "솔빛반",
+      },
+    });
+    const photo = vi.fn().mockRejectedValue(new Error("다시 찍어 주세요."));
+    render(
+      <ScanApp
+        destination={{ a: OTHER, page: 1, part: "student" }}
+        source={{ ...app, photo }}
+        liveCamera={camera.props}
+      />,
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "답안 촬영 시작" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: /쪽 찍기/ });
+    act(() => camera.show(1));
+    const shutter = () => screen.getByRole("button", { name: /^찍기/ });
+    await waitFor(() => expect(shutter()).toBeEnabled());
+    fireEvent.click(shutter());
+    await waitFor(() => expect(photo).toHaveBeenCalledOnce());
+    fireEvent.click(within(dialog).getByRole("button", { name: "닫기" }));
+    await waitFor(() =>
+      expect(app.cancelEmpty).toHaveBeenCalledExactlyOnceWith(view.id, OTHER),
+    );
+    expect(
+      await screen.findByRole("button", { name: "답안 촬영 시작" }),
+    ).toBeEnabled();
+  });
   it("takes page after page without closing, each saved against the latest revision", async () => {
     const camera = liveCamera();
     const capturing = {

@@ -1,0 +1,407 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-7-2-angle-bisector",
+    "unitCode": "J20702",
+    "grade": "중2",
+    "chapter": "7. 닮음의 활용",
+    "section": "삼각형의 각의 이등분선"
+  },
+  "sourceRevision": "f3730ba80114d2ab36799df029fbc19f70c627dbb50e373244d418a98adbbc5d",
+  "editionRevision": "f4bc0868daac6d31afea9fbc0edc97a36a40c9a954d476a341be0595271ea738",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-7-2-angle-bisector",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 11,
+            "marker": "q0-s1",
+            "action": 0,
+            "target": "#q1",
+            "until": "q0-s1e"
+          }
+        ]
+      },
+      "prompt": "$\\triangle ABC$에서 점 $D$는 변 $BC$ 위에 있고, $\\overline{AD}$는 $\\angle A$의 이등분선이다. $\\overline{AB}=6$, $\\overline{AC}=10$, $\\overline{BC}=8$일 때, $\\overline{BD}$의 길이는?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{BD}=3",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "q2",
+            "action": 0,
+            "ref": "a1b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "3",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "q2",
+            "action": 1,
+            "ref": "a1b",
+            "from": 6,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. \\overline{BD}=8×\\frac{3}{8}",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "q1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "latex": "∴ \\overline{BD}=3",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "q2",
+            "action": 0,
+            "ref": "a1b"
+          }
+        }
+      ],
+      "id": "lecture:m2-7-2-angle-bisector:1",
+      "externalId": "lecture:m2-7-2-angle-bisector:1:f4bc0868daac6d31afea9fbc",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "3"
+      },
+      "solution": {
+        "markdown": "각의 이등분선이 밑변을 양 옆 변의 길이 비 $6:10=3:5$로 나눈다. BD는 8의 $\\frac38$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 각의 이등분선이 밑변을 양 옆 변의 길이 비 $6:10=3:5$로 나눈다. BD는 8의 $\\frac38$이다.",
+        "8이 8몫이므로 한 몫은 1이다. BD와 DC는 3과 5로 합 8, 비 3:5를 만족한다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 12,
+            "marker": "q3",
+            "action": 0,
+            "target": "#q2",
+            "until": "q3e"
+          }
+        ]
+      },
+      "prompt": "$\\triangle ABC$에서 점 $D$는 변 $BC$ 위에 있고, $\\overline{AD}$가 $\\angle A$의 이등분선이다. $\\overline{AB}=10$, $\\overline{AC}=6$, $\\triangle ABC$의 넓이가 $32$일 때, $\\triangle ABD$의 넓이는?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ △ABD=20",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "q5",
+            "action": 0,
+            "ref": "a2b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "20",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "q5",
+            "action": 1,
+            "ref": "a2b",
+            "from": 7,
+            "to": 8
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. △ABD=32×\\frac{5}{8}",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "q4",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "latex": "∴ △ABD=20",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "q5",
+            "action": 0,
+            "ref": "a2b"
+          }
+        }
+      ],
+      "id": "lecture:m2-7-2-angle-bisector:2",
+      "externalId": "lecture:m2-7-2-angle-bisector:2:f4bc0868daac6d31afea9fbc",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "20"
+      },
+      "solution": {
+        "markdown": "각의 이등분선 정리로 $BD:DC=10:6=5:3$이다. 높이가 같아 넓이비도 5:3이고 ABD는 32의 $\\frac58$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 각의 이등분선 정리로 $BD:DC=10:6=5:3$이다. 높이가 같아 넓이비도 5:3이고 ABD는 32의 $\\frac58$이다.",
+        "A의 두 반각이 같으므로 D에서 AB와 AC로 내린 두 수선의 길이는 같다. AB·AC를 각각 밑변으로 써도 두 넓이의 비가 $10:6$이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 0,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 13,
+            "marker": "q6",
+            "action": 0,
+            "target": "#q3",
+            "until": "q6e"
+          }
+        ]
+      },
+      "prompt": "$\\triangle ABC$에서 점 $D$는 변 $BC$ 위에 있고, $\\overline{AD}$는 $\\angle A$의 이등분선이다. $\\overline{AB}=15$, $\\overline{AC}=12$, $\\overline{BD}=10$일 때, $\\overline{CD}$의 길이는?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{CD}=8",
+          "source": {
+            "screen": 6,
+            "segment": 13,
+            "marker": "q8",
+            "action": 0,
+            "ref": "a3b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "8",
+          "source": {
+            "screen": 6,
+            "segment": 13,
+            "marker": "q8-s1",
+            "action": 0,
+            "ref": "a3b",
+            "from": 6,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. 10 : \\overline{CD} = 5 : 4,  5×\\overline{CD}=40",
+          "source": {
+            "screen": 6,
+            "segment": 13,
+            "marker": "q7",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "∴ \\overline{CD}=8",
+          "source": {
+            "screen": 6,
+            "segment": 13,
+            "marker": "q8",
+            "action": 0,
+            "ref": "a3b"
+          }
+        }
+      ],
+      "id": "lecture:m2-7-2-angle-bisector:3",
+      "externalId": "lecture:m2-7-2-angle-bisector:3:f4bc0868daac6d31afea9fbc",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "8"
+      },
+      "solution": {
+        "markdown": "$BD:CD=AB:AC=15:12=5:4$이다. $10:CD=5:4$를 푼다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $BD:CD=AB:AC=15:12=5:4$이다. $10:CD=5:4$를 푼다.",
+        "$\\frac{10}{15}=\\frac23$이므로 CD는 AC의 $\\frac23$인 8로 확인된다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 1,
+            "anchors": [
+              "q4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 14,
+            "marker": "q9",
+            "action": 0,
+            "target": "#q4",
+            "until": "q9e"
+          }
+        ]
+      },
+      "prompt": "$\\triangle ABC$에서 점 $D$는 변 $BC$ 위에 있고, $\\overline{AD}$는 $\\angle A$의 이등분선이다. $\\overline{AB}=\\overline{AC}=13$, $\\overline{BC}=22$일 때, $\\overline{BD}$의 길이는?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{BD}=11",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "q11",
+            "action": 0,
+            "ref": "a4b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "11",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "q11-s1",
+            "action": 0,
+            "ref": "a4b",
+            "from": 12,
+            "to": 13
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "4. \\overline{BD} : \\overline{CD} = 1 : 1",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "q10",
+            "action": 0,
+            "ref": "a4"
+          }
+        },
+        {
+          "latex": "22÷2, ∴ \\overline{BD}=11",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "q11",
+            "action": 0,
+            "ref": "a4b"
+          }
+        }
+      ],
+      "id": "lecture:m2-7-2-angle-bisector:4",
+      "externalId": "lecture:m2-7-2-angle-bisector:4:f4bc0868daac6d31afea9fbc",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "11"
+      },
+      "solution": {
+        "markdown": "AB와 AC가 같아 이등분선이 BC를 같은 길이로 나눈다. $22/2=11$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. AB와 AC가 같아 이등분선이 BC를 같은 길이로 나눈다. $22/2=11$이다.",
+        "이등변삼각형의 꼭짓각 이등분선은 밑변의 중선을 겸한다. D 양쪽이 각각 11이다."
+      ]
+    }
+  ]
+}

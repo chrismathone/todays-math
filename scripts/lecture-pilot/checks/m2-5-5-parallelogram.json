@@ -1,0 +1,345 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-5-5-parallelogram",
+    "unitCode": "J20505",
+    "grade": "중2",
+    "chapter": "5. 도형의 성질",
+    "section": "평행사변형의 성질"
+  },
+  "sourceRevision": "0fd053cc94c8ace6ed2b2162bec5ff40136d4bee2b6a971c1dbc65f4d8f38b7f",
+  "editionRevision": "13f63c974561ee45c0744dfb6516a3a755ad05d122ed3f8c2f7dd19053672ec2",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-5-5-parallelogram",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q0-s1",
+            "action": 0,
+            "target": "#q1",
+            "until": "q0-s1e"
+          }
+        ]
+      },
+      "prompt": "평행사변형 $ABCD$에서 $\\angle A=110^\\circ$일 때, $\\angle B$, $\\angle C$의 크기를 각각 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ ∠B=70°, ∠C=110°",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q6",
+            "action": 0,
+            "ref": "x2b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "70°",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q6-s1",
+            "action": 0,
+            "ref": "x2b",
+            "from": 5,
+            "to": 7
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "110°",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q6-s2",
+            "action": 0,
+            "ref": "x2b",
+            "from": 13,
+            "to": 16
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. ∠C=∠A=110°",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q0",
+            "action": 0,
+            "ref": "x1"
+          }
+        },
+        {
+          "latex": "∠B=180°−110°=70°",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q1",
+            "action": 0,
+            "ref": "x2"
+          }
+        },
+        {
+          "latex": "∴ ∠B=70°, ∠C=110°",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q6",
+            "action": 0,
+            "ref": "x2b"
+          }
+        }
+      ],
+      "id": "lecture:m2-5-5-parallelogram:1",
+      "externalId": "lecture:m2-5-5-parallelogram:1:13f63c974561ee45c0744dfb",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$\\angle B=70^\\circ$, $\\angle C=110^\\circ$"
+      },
+      "solution": {
+        "markdown": "대각 A와 C는 같고 이웃한 A와 B는 합이 $180^\\circ$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 대각 A와 C는 같고 이웃한 A와 B는 합이 $180^\\circ$다.",
+        "변 AB와 DC가 평행이므로 AB·DC에 걸친 옆변의 동측 각을 써서 C가 B의 보각임도 확인된다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q2",
+            "action": 0,
+            "target": "#q2",
+            "until": "q2e"
+          }
+        ]
+      },
+      "prompt": "평행사변형 $ABCD$에서 $\\overline{AB}=(x+3)\\,\\text{cm}$, $\\overline{DC}=(2x-1)\\,\\text{cm}$일 때, $x$의 값을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=4",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q3",
+            "action": 0,
+            "ref": "x4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=4",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q3-s1",
+            "action": 0,
+            "ref": "x4",
+            "from": 2,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. x+3=2x−1",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q2-s1",
+            "action": 0,
+            "ref": "x3"
+          }
+        },
+        {
+          "latex": "∴ x=4",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q3",
+            "action": 0,
+            "ref": "x4"
+          }
+        }
+      ],
+      "id": "lecture:m2-5-5-parallelogram:2",
+      "externalId": "lecture:m2-5-5-parallelogram:2:13f63c974561ee45c0744dfb",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=4$"
+      },
+      "solution": {
+        "markdown": "대변 AB와 DC가 같아 $x+3=2x-1$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 대변 AB와 DC가 같아 $x+3=2x-1$이다.",
+        "4를 넣으면 양변 길이가 모두 7센티미터다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "q4",
+            "action": 0,
+            "target": "#q3",
+            "until": "q4e"
+          }
+        ]
+      },
+      "prompt": "평행사변형 $ABCD$의 두 대각선의 교점을 $O$라 하자. $\\overline{AC}=14\\,\\text{cm}$, $\\overline{BD}=10\\,\\text{cm}$, $\\overline{BC}=8\\,\\text{cm}$일 때, $\\triangle OBC$의 둘레의 길이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 20(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "q7",
+            "action": 0,
+            "ref": "x7"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "20(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "q7",
+            "action": 1,
+            "ref": "x7",
+            "from": 2,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. \\overline{OB}=5cm, \\overline{OC}=7cm",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "q4-s1",
+            "action": 0,
+            "ref": "x5"
+          }
+        },
+        {
+          "latex": "(둘레)=5+7+8",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "q5",
+            "action": 0,
+            "ref": "x6"
+          }
+        },
+        {
+          "latex": "∴ 20(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "q7",
+            "action": 0,
+            "ref": "x7"
+          }
+        }
+      ],
+      "id": "lecture:m2-5-5-parallelogram:3",
+      "externalId": "lecture:m2-5-5-parallelogram:3:13f63c974561ee45c0744dfb",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "20센티미터"
+      },
+      "solution": {
+        "markdown": "두 대각선이 서로 이등분하여 OB는 5, OC는 7센티미터다. BC 8을 더한다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 두 대각선이 서로 이등분하여 OB는 5, OC는 7센티미터다. BC 8을 더한다.",
+        "대각선 길이의 합 24를 반으로 나눈 12에 밑변 8을 더하면 20이다."
+      ]
+    }
+  ]
+}

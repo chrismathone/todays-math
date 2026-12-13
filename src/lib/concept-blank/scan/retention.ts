@@ -3,6 +3,7 @@ import { z } from "zod";
 import { scanRevisionSchema } from "@/contracts/conceptBlankScanApi.contract";
 import { scanDatabaseError, type ScanDatabase, type ScanSql } from "./database";
 import { ScanAccessError, type ScanIdentity } from "./issuance";
+import { pendingPhotoCleanup } from "./photoAttempt";
 import { SCAN_JOB_RECLAIM_MS } from "./jobs";
 import {
   assertScanRevision,
@@ -161,6 +162,30 @@ export async function purgeScanPhotos(deps: Deps) {
     }
     if (await removePhoto(photo, deps)) deleted++;
     else failed++;
+  }
+  // 실패한 전송은 사진과 별도로 정리한다. 제출 취소·회수 뒤에도 객체 경로가 남는다.
+  if (Date.now() - started < 120_000) {
+    const pending = await pendingPhotoCleanup(deps.db, now);
+    for (const attempt of pending) {
+      if (Date.now() - started > 120_000) break;
+      try {
+        if (attempt.bucket !== deps.storage.bucket)
+          throw new Error("사진 저장소 변경 확인 필요");
+        await deps.storage.remove(attempt.object_key);
+        await deps.db.query(
+          // 삭제하는 동안 늦은 전송에서 다시 예약한 행은 다음 정리에서 확인한다.
+          "DELETE FROM concept_blank_scan_photo_attempt WHERE id=$1::uuid AND state='failed' AND changed_at=$2::timestamptz",
+          [attempt.id, attempt.changed_at.toISOString()],
+        );
+        deleted++;
+      } catch {
+        await deps.db.query(
+          "UPDATE concept_blank_scan_photo_attempt SET changed_at=clock_timestamp() WHERE id=$1::uuid AND state='failed'",
+          [attempt.id],
+        );
+        failed++;
+      }
+    }
   }
   return { deleted, failed, skipped };
 }

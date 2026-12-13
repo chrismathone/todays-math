@@ -1,0 +1,366 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m3-4-2-general-form",
+    "unitCode": "J30402",
+    "grade": "중3",
+    "chapter": "4. 이차함수",
+    "section": "이차함수 y=ax^2+bx+c의 그래프"
+  },
+  "sourceRevision": "ce3eb16944cea7d905e0f9c5f03dbf5746b7dff277a88f64d35a5c266c20d9c5",
+  "editionRevision": "9941a8d6c7fb9de3d6823d071c1966b12182145b68c63e42269cb0341e0331a4",
+  "video": {
+    "registrationJobId": "lecture-pilot:m3-4-2-general-form",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 8,
+            "marker": "o0",
+            "action": 0,
+            "target": "#q1",
+            "until": "o0e"
+          }
+        ]
+      },
+      "prompt": "$y=x^2+6x+7$의 꼭짓점의 좌표와 축의 방정식",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ (−3, −2), x=−3",
+          "source": {
+            "screen": 4,
+            "segment": 8,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a1b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "y=(x+3)^2−2",
+          "source": {
+            "screen": 4,
+            "segment": 8,
+            "marker": "o1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "latex": "∴ (−3, −2), x=−3",
+          "source": {
+            "screen": 4,
+            "segment": 8,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a1b"
+          }
+        }
+      ],
+      "id": "lecture:m3-4-2-general-form:1",
+      "externalId": "lecture:m3-4-2-general-form:1:9941a8d6c7fb9de3d6823d07",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "꼭짓점 $(-3,-2)$, 축 $x=-3$"
+      },
+      "solution": {
+        "markdown": "완전제곱으로 정리하면 $y=(x+3)^2-2$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 완전제곱으로 정리하면 $y=(x+3)^2-2$이다.",
+        "대칭인 $x=0$과 $x=-6$에서 모두 $y=7$이다. 중간인 $x=-3$에서 원식의 값은 -2다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 9,
+            "marker": "p0",
+            "action": 0,
+            "target": "#q2",
+            "until": "p0e"
+          }
+        ]
+      },
+      "prompt": "$y=-2x^2+4x+1$의 꼭짓점의 좌표",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ (1, 3)",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "p2",
+            "action": 0,
+            "ref": "a2b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "y=−2(x−1)^2+3",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "p1",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "latex": "∴ (1, 3)",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "p2",
+            "action": 0,
+            "ref": "a2b"
+          }
+        }
+      ],
+      "id": "lecture:m3-4-2-general-form:2",
+      "externalId": "lecture:m3-4-2-general-form:2:9941a8d6c7fb9de3d6823d07",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$(1,3)$"
+      },
+      "solution": {
+        "markdown": "$y=-2(x-1)^2+3$으로 정리하면 $x=1$에서 $y=3$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $y=-2(x-1)^2+3$으로 정리하면 $x=1$에서 $y=3$이다.",
+        "$x=0$과 $x=2$의 값이 둘 다 1이므로 축은 중간인 1이다. 그곳의 함숫값은 3이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q0",
+            "action": 0,
+            "target": "#q3",
+            "until": "q0e"
+          }
+        ]
+      },
+      "prompt": "$y=x^2-2x-8$의 그래프가 $x$축, $y$축과 만나는 점의 좌표",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x축 : (−2, 0), (4, 0)",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q0-s1",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ y축 : (0, −8)",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q1",
+            "action": 0,
+            "ref": "a3b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "∴ x축 : (−2, 0), (4, 0)",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q0-s1",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "∴ y축 : (0, −8)",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "q1",
+            "action": 0,
+            "ref": "a3b"
+          }
+        }
+      ],
+      "id": "lecture:m3-4-2-general-form:3",
+      "externalId": "lecture:m3-4-2-general-form:3:9941a8d6c7fb9de3d6823d07",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x$축 $(-2,0),(4,0)$, $y$축 $(0,-8)$"
+      },
+      "solution": {
+        "markdown": "$y=0$이면 $(x+2)(x-4)=0$이다. $y$축 위에서는 $x=0$을 넣는다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $y=0$이면 $(x+2)(x-4)=0$이다. $y$축 위에서는 $x=0$을 넣는다.",
+        "$x=-2,4$를 원식에 넣으면 각각 $4+4-8=0$, $16-8-8=0$이다. $x=0$에서 상수항은 -8이다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 3,
+            "anchors": [
+              "q4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 11,
+            "marker": "r0",
+            "action": 0,
+            "target": "#q4",
+            "until": "r0e"
+          }
+        ]
+      },
+      "prompt": "꼭짓점이 $(2, -1)$이고 점 $(0, 3)$을 지나는 포물선을 그래프로 하는 이차함수의 식",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ y=(x−2)^2−1",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "r1",
+            "action": 0,
+            "ref": "a4b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3=4a−1, a=1",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "r0-s1",
+            "action": 0,
+            "ref": "a4"
+          }
+        },
+        {
+          "latex": "∴ y=(x−2)^2−1",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "r1",
+            "action": 0,
+            "ref": "a4b"
+          }
+        }
+      ],
+      "id": "lecture:m3-4-2-general-form:4",
+      "externalId": "lecture:m3-4-2-general-form:4:9941a8d6c7fb9de3d6823d07",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$y=(x-2)^2-1$"
+      },
+      "solution": {
+        "markdown": "꼭짓점이 주어졌으므로 $y=a(x-2)^2-1$로 놓고 $(0,3)$을 넣어 $3=4a-1$로부터 $a=1$을 얻는다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 꼭짓점이 주어졌으므로 $y=a(x-2)^2-1$로 놓고 $(0,3)$을 넣어 $3=4a-1$로부터 $a=1$을 얻는다.",
+        "완성한 식에서 $x=2$일 때 꼭짓점의 높이는 -1이고, $x=0$일 때 높이는 3이다."
+      ]
+    }
+  ]
+}

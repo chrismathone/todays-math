@@ -1,0 +1,666 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m3-7-2-scatter",
+    "unitCode": "J30702",
+    "grade": "중3",
+    "chapter": "7. 통계",
+    "section": "산점도와 상관관계"
+  },
+  "sourceRevision": "92901be55634489ce4e1ff3b09f72175bbfe11c2fce8d17593219e6185545a7d",
+  "editionRevision": "a7e5fe8e5e61c17fc2b0ef2e8713a9bc71a2927a19f5662c81e0529fae41d318",
+  "video": {
+    "registrationJobId": "lecture-pilot:m3-7-2-scatter",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 15,
+        "marker": "p0",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1080,
+            920
+          ],
+          [
+            1404,
+            920
+          ]
+        ],
+        "arrow": true,
+        "lw": 0.9
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 15,
+        "marker": "p0",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1080,
+            920
+          ],
+          [
+            1080,
+            596
+          ]
+        ],
+        "arrow": true,
+        "lw": 0.9
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 15,
+        "marker": "p0",
+        "action": 5
+      },
+      "data": {
+        "type": "pt",
+        "x": 1107,
+        "y": 668,
+        "r": 7,
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 15,
+        "marker": "p0",
+        "action": 6
+      },
+      "data": {
+        "type": "pt",
+        "x": 1131,
+        "y": 722,
+        "r": 7,
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 15,
+        "marker": "p0",
+        "action": 7
+      },
+      "data": {
+        "type": "pt",
+        "x": 1155,
+        "y": 692,
+        "r": 7,
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 15,
+        "marker": "p0",
+        "action": 8
+      },
+      "data": {
+        "type": "pt",
+        "x": 1173,
+        "y": 734,
+        "r": 7,
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 15,
+        "marker": "p0",
+        "action": 9
+      },
+      "data": {
+        "type": "pt",
+        "x": 1197,
+        "y": 716,
+        "r": 7,
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 15,
+        "marker": "p0",
+        "action": 10
+      },
+      "data": {
+        "type": "pt",
+        "x": 1221,
+        "y": 788,
+        "r": 7,
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 15,
+        "marker": "p0",
+        "action": 11
+      },
+      "data": {
+        "type": "pt",
+        "x": 1248,
+        "y": 752,
+        "r": 7,
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 15,
+        "marker": "p0",
+        "action": 12
+      },
+      "data": {
+        "type": "pt",
+        "x": 1275,
+        "y": 821,
+        "r": 7,
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 15,
+        "marker": "p0",
+        "action": 13
+      },
+      "data": {
+        "type": "pt",
+        "x": 1302,
+        "y": 788,
+        "r": 7,
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 15,
+        "marker": "p0",
+        "action": 14
+      },
+      "data": {
+        "type": "pt",
+        "x": 1329,
+        "y": 857,
+        "r": 7,
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 15,
+        "marker": "p0",
+        "action": 15
+      },
+      "data": {
+        "type": "pt",
+        "x": 1353,
+        "y": 836,
+        "r": 7,
+        "color": "pink"
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          },
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": []
+          },
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": []
+          },
+          {
+            "screen": 5,
+            "block": 3,
+            "anchors": []
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p4",
+            "action": 0,
+            "target": "#q1",
+            "until": "p4e"
+          }
+        ]
+      },
+      "prompt": "두 변량 사이의 상관관계를 말하시오. (1) 같은 운동을 비슷한 강도로 할 때, 운동 시간과 소모되는 열량 (2) 같은 거리를 달릴 때, 속력과 결승점까지 걸리는 시간 (3) 몸무게와 수학 점수",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 양의 상관관계",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p1",
+            "action": 0,
+            "ref": "p1"
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 음의 상관관계",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p2",
+            "action": 0,
+            "ref": "p2"
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 상관관계가 없다",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p3",
+            "action": 0,
+            "ref": "p3"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "x",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p0",
+            "action": 2,
+            "ref": "qx"
+          }
+        },
+        {
+          "latex": "y",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p0",
+            "action": 3,
+            "ref": "qy"
+          }
+        },
+        {
+          "latex": "O",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p0",
+            "action": 4,
+            "ref": "qo"
+          }
+        },
+        {
+          "latex": "(1) ∴ 양의 상관관계",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p1",
+            "action": 0,
+            "ref": "p1"
+          }
+        },
+        {
+          "latex": "(2) ∴ 음의 상관관계",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p2",
+            "action": 0,
+            "ref": "p2"
+          }
+        },
+        {
+          "latex": "(3) ∴ 상관관계가 없다",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "p3",
+            "action": 0,
+            "ref": "p3"
+          }
+        }
+      ],
+      "id": "lecture:m3-7-2-scatter:1",
+      "externalId": "lecture:m3-7-2-scatter:1:a7e5fe8e5e61c17fc2b0ef2e",
+      "questionType": "서술형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "(1) 양의 상관관계 (2) 음의 상관관계 (3) 상관관계가 없다."
+      },
+      "solution": {
+        "markdown": "(1) 비슷한 운동에서는 시간이 늘면 보통 열량 소모도 늘어난다. (2) 같은 거리를 더 빨리 가면 시간은 줄어든다. (3) 지문에서 몸무게에 따라 수학 점수가 변하는 일정한 경향을 예상하기 어렵다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. (1) 비슷한 운동에서는 시간이 늘면 보통 열량 소모도 늘어난다. (2) 같은 거리를 더 빨리 가면 시간은 줄어든다. (3) 지문에서 몸무게에 따라 수학 점수가 변하는 일정한 경향을 예상하기 어렵다.",
+        "(1) 같은 운동을 두 배 오래 하면 열량은 대체로 늘어난다. (2) 시간은 거리÷속력이므로 같은 거리를 두 배의 속력으로 가면 시간이 반이다. (3) 몸무게만으로 점수의 순서를 정할 근거가 없다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 4,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 16,
+            "marker": "q0",
+            "action": 0,
+            "target": "#q2",
+            "until": "q0e"
+          }
+        ]
+      },
+      "prompt": "⟦산점도 위치⟧ 산점도에서 $x$와 $y$ 사이의 상관관계를 말하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 음의 상관관계",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "q2",
+            "action": 0,
+            "ref": "q2"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "∴ 음의 상관관계",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "q2",
+            "action": 0,
+            "ref": "q2"
+          }
+        }
+      ],
+      "id": "lecture:m3-7-2-scatter:2",
+      "externalId": "lecture:m3-7-2-scatter:2:a7e5fe8e5e61c17fc2b0ef2e",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [
+        {
+          "id": "lecture:m3-7-2-scatter:figure:scatter",
+          "role": "prompt",
+          "choiceIndex": 0,
+          "sourceWidthMm": 60,
+          "altText": "가로축 x와 세로축 y, 관찰값을 나타낸 점 11개의 산점도.",
+          "source": {
+            "kind": "board-actions",
+            "actions": [
+              {
+                "segment": 15,
+                "marker": "p0"
+              }
+            ]
+          },
+          "spec": {
+            "version": "board-check-1",
+            "actions": [
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1080,
+                    920
+                  ],
+                  [
+                    1404,
+                    920
+                  ]
+                ],
+                "arrow": true,
+                "lw": 0.9
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1080,
+                    920
+                  ],
+                  [
+                    1080,
+                    596
+                  ]
+                ],
+                "arrow": true,
+                "lw": 0.9
+              },
+              {
+                "type": "write",
+                "id": "qx",
+                "text": "x",
+                "x": 1406,
+                "y": 960,
+                "size": 36,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "qy",
+                "text": "y",
+                "x": 1054,
+                "y": 612,
+                "size": 36,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "qo",
+                "text": "O",
+                "x": 1054,
+                "y": 958,
+                "size": 32,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "pt",
+                "x": 1107,
+                "y": 668,
+                "r": 7,
+                "color": "pink"
+              },
+              {
+                "type": "pt",
+                "x": 1131,
+                "y": 722,
+                "r": 7,
+                "color": "pink"
+              },
+              {
+                "type": "pt",
+                "x": 1155,
+                "y": 692,
+                "r": 7,
+                "color": "pink"
+              },
+              {
+                "type": "pt",
+                "x": 1173,
+                "y": 734,
+                "r": 7,
+                "color": "pink"
+              },
+              {
+                "type": "pt",
+                "x": 1197,
+                "y": 716,
+                "r": 7,
+                "color": "pink"
+              },
+              {
+                "type": "pt",
+                "x": 1221,
+                "y": 788,
+                "r": 7,
+                "color": "pink"
+              },
+              {
+                "type": "pt",
+                "x": 1248,
+                "y": 752,
+                "r": 7,
+                "color": "pink"
+              },
+              {
+                "type": "pt",
+                "x": 1275,
+                "y": 821,
+                "r": 7,
+                "color": "pink"
+              },
+              {
+                "type": "pt",
+                "x": 1302,
+                "y": 788,
+                "r": 7,
+                "color": "pink"
+              },
+              {
+                "type": "pt",
+                "x": 1329,
+                "y": 857,
+                "r": 7,
+                "color": "pink"
+              },
+              {
+                "type": "pt",
+                "x": 1353,
+                "y": 836,
+                "r": 7,
+                "color": "pink"
+              }
+            ]
+          },
+          "svg": "<svg viewBox=\"0 0 394 413\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"scale(1.000000000)\"><g transform=\"translate(-1033 -567)\"><path d=\"M 1080.0 920.0 L 1404.0 920.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.07\" stroke-linejoin=\"round\" /><path d=\"M 1388.0 928.0 L 1404.0 920.0 L 1388.0 912.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.07\" stroke-linejoin=\"round\" /><path d=\"M 1080.0 920.0 L 1080.0 596.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.07\" stroke-linejoin=\"round\" /><path d=\"M 1088.0 612.0 L 1080.0 596.0 L 1072.0 612.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.07\" stroke-linejoin=\"round\" /><text x=\"1406.0\" y=\"960.0\" font-size=\"36\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"x\">x</text><text x=\"1054.0\" y=\"612.0\" font-size=\"36\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"y\">y</text><text x=\"1054.0\" y=\"958.0\" font-size=\"32\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"O\">O</text><circle cx=\"1107.0\" cy=\"668.0\" r=\"7\" fill=\"#000\" /><circle cx=\"1131.0\" cy=\"722.0\" r=\"7\" fill=\"#000\" /><circle cx=\"1155.0\" cy=\"692.0\" r=\"7\" fill=\"#000\" /><circle cx=\"1173.0\" cy=\"734.0\" r=\"7\" fill=\"#000\" /><circle cx=\"1197.0\" cy=\"716.0\" r=\"7\" fill=\"#000\" /><circle cx=\"1221.0\" cy=\"788.0\" r=\"7\" fill=\"#000\" /><circle cx=\"1248.0\" cy=\"752.0\" r=\"7\" fill=\"#000\" /><circle cx=\"1275.0\" cy=\"821.0\" r=\"7\" fill=\"#000\" /><circle cx=\"1302.0\" cy=\"788.0\" r=\"7\" fill=\"#000\" /><circle cx=\"1329.0\" cy=\"857.0\" r=\"7\" fill=\"#000\" /><circle cx=\"1353.0\" cy=\"836.0\" r=\"7\" fill=\"#000\" /></g></g></svg>",
+          "sha256": "8c8c81aa8bae9c982ceb4bb5e14a15d9161d6127b823d601646276baf9b8bbd2",
+          "widthPx": 394,
+          "heightPx": 413
+        }
+      ],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "음의 상관관계"
+      },
+      "solution": {
+        "markdown": "점들이 전체적으로 왼쪽 위에서 오른쪽 아래로 이어진다. $x$가 커질수록 $y$가 작아지는 경향이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 점들이 전체적으로 왼쪽 위에서 오른쪽 아래로 이어진다. $x$가 커질수록 $y$가 작아지는 경향이다.",
+        "그래프의 왼쪽에 놓인 점들의 세로 위치는 대체로 높고, 오른쪽의 점들은 낮다. 개별 점이 완전히 한 줄 위에 있을 필요는 없다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "c91f8a98ed0027ab319a0dfca906a1f23c060146054c4385c41090f5783aaed7"
+  },
+  "textbookSupplements": [
+    {
+      "kind": "position",
+      "ordinal": 2,
+      "token": "⟦산점도 위치⟧",
+      "target": "figure",
+      "word": "오른쪽",
+      "alternatives": {
+        "right": "오른쪽",
+        "next": "다음"
+      },
+      "evidence": {
+        "kind": "page-layout",
+        "reason": "지면 배치"
+      }
+    }
+  ]
+}

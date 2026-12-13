@@ -1,5 +1,6 @@
 import "server-only";
 import type { ScanWrittenName } from "@/contracts/conceptBlankScanName.contract";
+import { existingAssignmentSubmission } from "./assignment";
 import { scanAssignStudentSchema } from "@/contracts/conceptBlankScanName.contract";
 import {
   scanIssueStudents,
@@ -91,7 +92,14 @@ export async function saveScanWrittenName(
   tx: ScanSql,
 ) {
   const { row, student } = await loadScanSubmission(actor, id, tx, true);
-  const candidates = await scanNameCandidates(actor, row.printed_sheet_id, tx);
+  if (row.name_match_method === "assigned-qr")
+    throw new ScanAccessError("배정지는 손글씨 이름을 읽지 않습니다.");
+  const candidates = await scanNameCandidates(
+    actor,
+    row.printed_sheet_id,
+    tx,
+    row.assignment_id,
+  );
   const result =
     name.status !== "read"
       ? "none"
@@ -119,7 +127,11 @@ export async function changeScanStudent(
   if (actor.kind !== "teacher")
     throw new ScanAccessError("교사만 답안 주인을 바꿀 수 있습니다.");
   return db.transaction(async (tx) => {
-    const { row } = await loadScanSubmission(actor, id, tx, true);
+    const { row, assignment } = await loadScanSubmission(actor, id, tx, true);
+    if (assignment?.studentId)
+      throw new ScanAccessError(
+        "배정된 학생을 바꿀 수 없습니다. 본인 지면이나 여분을 사용해 주세요.",
+      );
     assertScanRevision(row, parsed.revision);
     assertScanEditable(row);
     if (row.captured_student_id)
@@ -131,7 +143,12 @@ export async function changeScanStudent(
       row.printed_sheet_id,
       parsed.studentId,
       tx,
+      row.assignment_id,
     );
+    if (assignment)
+      await existingAssignmentSubmission(tx, assignment, parsed.studentId, {
+        except: id,
+      });
     if (
       await existingScanSubmission(
         tx,

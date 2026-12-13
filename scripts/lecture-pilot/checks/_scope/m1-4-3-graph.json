@@ -1,0 +1,160 @@
+{
+  "figures": [
+    {
+      "problems": [
+        1
+      ],
+      "tag": "wheel",
+      "altText": "관람차를 탄 시간에 따른 지면으로부터의 높이 그래프.",
+      "actions": [
+        {
+          "segment": 12,
+          "marker": "l0"
+        },
+        {
+          "segment": 12,
+          "marker": "l1",
+          "from": 0,
+          "to": 0
+        }
+      ],
+      "widthMm": 72
+    },
+    {
+      "problems": [
+        2
+      ],
+      "tag": "travel-1",
+      "altText": "ㄱ의 시간과 이동 거리 그래프.",
+      "actions": [
+        {
+          "segment": 13,
+          "marker": "m1-s1",
+          "from": 0,
+          "to": 1
+        }
+      ],
+      "choice": {
+        "index": 1,
+        "label": "ㄱ"
+      },
+      "widthMm": 35
+    },
+    {
+      "problems": [
+        3
+      ],
+      "tag": "water-1",
+      "altText": "ㄱ의 시간과 물 높이 그래프.",
+      "actions": [
+        {
+          "segment": 14,
+          "marker": "p3",
+          "from": 0,
+          "to": 1
+        }
+      ],
+      "choice": {
+        "index": 1,
+        "label": "ㄱ"
+      },
+      "widthMm": 35
+    },
+    {
+      "problems": [
+        2
+      ],
+      "tag": "travel-2",
+      "altText": "ㄴ의 시간과 이동 거리 그래프.",
+      "actions": [
+        {
+          "segment": 13,
+          "marker": "m1-s1",
+          "from": 3,
+          "to": 4
+        }
+      ],
+      "choice": {
+        "index": 2,
+        "label": "ㄴ"
+      },
+      "widthMm": 35
+    },
+    {
+      "problems": [
+        3
+      ],
+      "tag": "water-2",
+      "altText": "ㄴ의 시간과 물 높이 그래프.",
+      "actions": [
+        {
+          "segment": 14,
+          "marker": "p3",
+          "from": 3,
+          "to": 4
+        }
+      ],
+      "choice": {
+        "index": 2,
+        "label": "ㄴ"
+      },
+      "widthMm": 35
+    },
+    {
+      "problems": [
+        2
+      ],
+      "tag": "travel-3",
+      "altText": "ㄷ의 시간과 이동 거리 그래프.",
+      "actions": [
+        {
+          "segment": 13,
+          "marker": "m1-s1",
+          "from": 6,
+          "to": 7
+        }
+      ],
+      "choice": {
+        "index": 3,
+        "label": "ㄷ"
+      },
+      "widthMm": 35
+    },
+    {
+      "problems": [
+        3
+      ],
+      "tag": "water-3",
+      "altText": "ㄷ의 시간과 물 높이 그래프.",
+      "actions": [
+        {
+          "segment": 14,
+          "marker": "p3",
+          "from": 6,
+          "to": 7
+        }
+      ],
+      "choice": {
+        "index": 3,
+        "label": "ㄷ"
+      },
+      "widthMm": 35
+    },
+    {
+      "problems": [
+        3
+      ],
+      "tag": "vessel",
+      "altText": "위로 갈수록 넓어지는 그릇과 위에서 물을 넣는 방향.",
+      "actions": [
+        {
+          "segment": 14,
+          "marker": "p0-s1",
+          "from": 1,
+          "to": 2
+        }
+      ],
+      "widthMm": 40
+    }
+  ]
+}

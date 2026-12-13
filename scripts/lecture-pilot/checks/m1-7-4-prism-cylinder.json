@@ -1,0 +1,957 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-7-4-prism-cylinder",
+    "unitCode": "J10704",
+    "grade": "중1",
+    "chapter": "7. 입체도형",
+    "section": "기둥의 겉넓이와 부피"
+  },
+  "sourceRevision": "26b4c58e4551ab1b4107c32ba7926cc2fdc3e3daa2966df79064ec60fdb87a71",
+  "editionRevision": "55e9034a148ee4eb5202fad3ebc0489bb96640c84b774aa9b2917c0f543219e7",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-7-4-prism-cylinder",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "o1-s1",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1110,
+            520
+          ],
+          [
+            1290,
+            520
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "o1-s1",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1290,
+            520
+          ],
+          [
+            1110,
+            400
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "o1-s1",
+        "action": 2
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1110,
+            520
+          ],
+          [
+            1110,
+            400
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "o1-s1",
+        "action": 3
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1452,
+            358
+          ],
+          [
+            1272,
+            238
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "o1-s1",
+        "action": 4
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1290,
+            520
+          ],
+          [
+            1452,
+            358
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "o1-s1",
+        "action": 5
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1110,
+            400
+          ],
+          [
+            1272,
+            238
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "o1-s1",
+        "action": 6
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1272,
+            358
+          ],
+          [
+            1452,
+            358
+          ]
+        ],
+        "dash": true
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "o1-s1",
+        "action": 7
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1272,
+            358
+          ],
+          [
+            1272,
+            238
+          ]
+        ],
+        "dash": true
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "o1-s1",
+        "action": 8
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1110,
+            520
+          ],
+          [
+            1272,
+            358
+          ]
+        ],
+        "dash": true
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "o1-s1",
+        "action": 9
+      },
+      "data": {
+        "type": "rightangle",
+        "x": 1110,
+        "y": 520,
+        "a1": 0,
+        "a2": 90,
+        "s": 18
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "o2",
+        "action": 0
+      },
+      "data": {
+        "type": "hatch",
+        "pts": [
+          [
+            1110,
+            520
+          ],
+          [
+            1290,
+            520
+          ],
+          [
+            1110,
+            400
+          ]
+        ],
+        "color": "yellow",
+        "gap": 12
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "o2",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1272,
+            358
+          ],
+          [
+            1452,
+            358
+          ],
+          [
+            1272,
+            238
+          ]
+        ],
+        "closed": true,
+        "dash": true,
+        "color": "yellow",
+        "lw": 1.4
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "m0-s1",
+            "action": 0,
+            "target": "#q1",
+            "until": "m0-s1e"
+          }
+        ]
+      },
+      "prompt": "밑면이 한 변의 길이가 $4\\,\\text{cm}$인 정사각형이고, 높이가 $7\\,\\text{cm}$인 사각기둥의 겉넓이와 부피를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 144cm^2",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "m2-s1",
+            "action": 0,
+            "ref": "p3_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 144cm^2",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "m2-s1",
+            "action": 1,
+            "ref": "p3_answer",
+            "from": 2,
+            "to": 9
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 112cm^3",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "m3-s1",
+            "action": 0,
+            "ref": "p4_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 112cm^3",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "m3-s1",
+            "action": 1,
+            "ref": "p4_answer",
+            "from": 2,
+            "to": 9
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "(밑넓이)=4×4=16",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "m0",
+            "action": 1,
+            "ref": "p1"
+          }
+        },
+        {
+          "latex": "(옆넓이)=16×7=112",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "m1",
+            "action": 0,
+            "ref": "p2"
+          }
+        },
+        {
+          "latex": "겉넓이 16×2+112",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "m2",
+            "action": 0,
+            "ref": "p3"
+          }
+        },
+        {
+          "latex": ", ∴ 144cm^2",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "m2-s1",
+            "action": 0,
+            "ref": "p3_answer"
+          }
+        },
+        {
+          "latex": "부피 16×7",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "m3",
+            "action": 0,
+            "ref": "p4"
+          }
+        },
+        {
+          "latex": ", ∴ 112cm^3",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "m3-s1",
+            "action": 0,
+            "ref": "p4_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-7-4-prism-cylinder:1",
+      "externalId": "lecture:m1-7-4-prism-cylinder:1:55e9034a148ee4eb5202fad3",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "겉넓이 $144\\,\\text{cm}^2$, 부피 $112\\,\\text{cm}^3$"
+      },
+      "solution": {
+        "markdown": "밑넓이는 16이다. 옆넓이는 밑면 둘레 16에 높이 7을 곱한 112다. 두 밑넓이를 더한 겉넓이는 144, 밑넓이에 높이를 곱한 부피는 112다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 밑넓이는 16이다. 옆넓이는 밑면 둘레 16에 높이 7을 곱한 112다. 두 밑넓이를 더한 겉넓이는 144, 밑넓이에 높이를 곱한 부피는 112다.",
+        "직육면체의 마주 보는 면을 세 쌍으로 세면 $2(16+28+28)=144$다. 단위 정육면체를 한 층 16개씩 7층 쌓으면 112개다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 15,
+            "marker": "n1",
+            "action": 0,
+            "target": "#q2",
+            "until": "n1e"
+          }
+        ]
+      },
+      "prompt": "밑면의 반지름의 길이가 $4\\,\\text{cm}$, 높이가 $6\\,\\text{cm}$인 원기둥의 겉넓이와 부피를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 80πcm^2",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "n3-s1",
+            "action": 0,
+            "ref": "p7_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 80πcm^2",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "n3-s1",
+            "action": 1,
+            "ref": "p7_answer",
+            "from": 2,
+            "to": 9
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 96πcm^3",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "n4",
+            "action": 0,
+            "ref": "p8b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 96πcm^3",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "n4",
+            "action": 1,
+            "ref": "p8b",
+            "from": 2,
+            "to": 9
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "(밑넓이)=π×4^2=16π",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "n1-s1",
+            "action": 0,
+            "ref": "p5"
+          }
+        },
+        {
+          "latex": "(옆넓이)=2π×4×6=48π",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "n2",
+            "action": 0,
+            "ref": "p6"
+          }
+        },
+        {
+          "latex": "겉넓이 16π×2+48π",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "n3",
+            "action": 0,
+            "ref": "p7"
+          }
+        },
+        {
+          "latex": ", ∴ 80πcm^2",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "n3-s1",
+            "action": 0,
+            "ref": "p7_answer"
+          }
+        },
+        {
+          "latex": "부피 16π×6",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "n3b",
+            "action": 0,
+            "ref": "p8"
+          }
+        },
+        {
+          "latex": ", ∴ 96πcm^3",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "n4",
+            "action": 0,
+            "ref": "p8b"
+          }
+        }
+      ],
+      "id": "lecture:m1-7-4-prism-cylinder:2",
+      "externalId": "lecture:m1-7-4-prism-cylinder:2:55e9034a148ee4eb5202fad3",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "겉넓이 $80\\pi\\,\\text{cm}^2$, 부피 $96\\pi\\,\\text{cm}^3$"
+      },
+      "solution": {
+        "markdown": "밑넓이 $16\\pi$, 옆넓이 $2\\pi\\times4\\times6=48\\pi$이다. 두 밑넓이를 더하면 $80\\pi$, 밑넓이에 높이를 곱하면 $96\\pi$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 밑넓이 $16\\pi$, 옆넓이 $2\\pi\\times4\\times6=48\\pi$이다. 두 밑넓이를 더하면 $80\\pi$, 밑넓이에 높이를 곱하면 $96\\pi$이다.",
+        "전개도에서 옆면은 가로 $8\\pi$, 세로 6인 직사각형이다. 밑면 넓이의 두 배를 더하면 $80\\pi$, 높이가 1인 층 여섯 개를 합치면 $96\\pi$이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 16,
+            "marker": "o1",
+            "action": 0,
+            "target": "#q3",
+            "until": "o1e"
+          }
+        ]
+      },
+      "prompt": "오른쪽과 같이 눕혀 놓은 삼각기둥의 부피를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "ring",
+          "latex": "9cm",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "o2",
+            "action": 2,
+            "ref": "g9",
+            "from": 0,
+            "to": 99
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 108cm^3",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "o4-s1",
+            "action": 0,
+            "ref": "g2_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 108cm^3",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "o4-s1",
+            "action": 1,
+            "ref": "g2_answer",
+            "from": 0,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "6cm",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "o1-s1",
+            "action": 10,
+            "ref": "g6"
+          }
+        },
+        {
+          "latex": "4cm",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "o1-s1",
+            "action": 11,
+            "ref": "g4"
+          }
+        },
+        {
+          "latex": "9cm",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "o1-s1",
+            "action": 12,
+            "ref": "g9"
+          }
+        },
+        {
+          "latex": "(밑넓이)=\\frac{1}{2}×6×4=12",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "o3",
+            "action": 0,
+            "ref": "g1"
+          }
+        },
+        {
+          "latex": "V=12×9",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "o4",
+            "action": 0,
+            "ref": "g2"
+          }
+        },
+        {
+          "latex": "∴ 108cm^3",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "o4-s1",
+            "action": 0,
+            "ref": "g2_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-7-4-prism-cylinder:3",
+      "externalId": "lecture:m1-7-4-prism-cylinder:3:55e9034a148ee4eb5202fad3",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [
+        {
+          "id": "lecture:m1-7-4-prism-cylinder:figure:lying-prism",
+          "role": "prompt",
+          "choiceIndex": 0,
+          "sourceWidthMm": 75,
+          "altText": "직각삼각형이 밑면인 옆으로 놓인 삼각기둥에 6센티미터, 4센티미터, 9센티미터가 표시된 그림.",
+          "source": {
+            "kind": "board-actions",
+            "actions": [
+              {
+                "segment": 16,
+                "marker": "o1-s1"
+              }
+            ]
+          },
+          "spec": {
+            "version": "board-check-1",
+            "actions": [
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1110,
+                    520
+                  ],
+                  [
+                    1290,
+                    520
+                  ]
+                ]
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1290,
+                    520
+                  ],
+                  [
+                    1110,
+                    400
+                  ]
+                ]
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1110,
+                    520
+                  ],
+                  [
+                    1110,
+                    400
+                  ]
+                ]
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1452,
+                    358
+                  ],
+                  [
+                    1272,
+                    238
+                  ]
+                ]
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1290,
+                    520
+                  ],
+                  [
+                    1452,
+                    358
+                  ]
+                ]
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1110,
+                    400
+                  ],
+                  [
+                    1272,
+                    238
+                  ]
+                ]
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1272,
+                    358
+                  ],
+                  [
+                    1452,
+                    358
+                  ]
+                ],
+                "dash": true
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1272,
+                    358
+                  ],
+                  [
+                    1272,
+                    238
+                  ]
+                ],
+                "dash": true
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1110,
+                    520
+                  ],
+                  [
+                    1272,
+                    358
+                  ]
+                ],
+                "dash": true
+              },
+              {
+                "type": "rightangle",
+                "x": 1110,
+                "y": 520,
+                "a1": 0,
+                "a2": 90,
+                "s": 18
+              },
+              {
+                "type": "write",
+                "id": "g6",
+                "text": "6cm",
+                "x": 1200,
+                "y": 564,
+                "size": 40,
+                "gn": 3,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "g4",
+                "text": "4cm",
+                "x": 1062,
+                "y": 474,
+                "size": 40,
+                "gn": 3,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "g9",
+                "text": "9cm",
+                "x": 1426,
+                "y": 474,
+                "size": 40,
+                "gn": 3,
+                "align": "center"
+              }
+            ]
+          },
+          "svg": "<svg viewBox=\"0 0 460 356\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"scale(1.000000000)\"><g transform=\"translate(-1014 -229)\"><path d=\"M 1110.0 520.0 L 1290.0 520.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1290.0 520.0 L 1110.0 400.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1110.0 520.0 L 1110.0 400.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1452.0 358.0 L 1272.0 238.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1290.0 520.0 L 1452.0 358.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1110.0 400.0 L 1272.0 238.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1272.0 358.0 L 1452.0 358.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-dasharray=\"10 7\" stroke-linejoin=\"round\" /><path d=\"M 1272.0 358.0 L 1272.0 238.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-dasharray=\"10 7\" stroke-linejoin=\"round\" /><path d=\"M 1110.0 520.0 L 1272.0 358.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-dasharray=\"10 7\" stroke-linejoin=\"round\" /><path d=\"M 1128.0 520.0 L 1128.0 502.0 L 1110.0 502.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1200.0\" y=\"564.0\" font-size=\"40\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"6cm\">6cm</text><text x=\"1062.0\" y=\"474.0\" font-size=\"40\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"4cm\">4cm</text><text x=\"1426.0\" y=\"474.0\" font-size=\"40\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"9cm\">9cm</text></g></g></svg>",
+          "sha256": "f943cbfe7ab9b7605203c521e278954e865dacecfcf349f4b05f351ed405ae48",
+          "widthPx": 460,
+          "heightPx": 356
+        }
+      ],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$108\\,\\text{cm}^3$"
+      },
+      "solution": {
+        "markdown": "합동인 직각삼각형이 밑면이고 높이는 두 밑면 사이의 거리 9다. $\\frac12\\times6\\times4=12$에 9를 곱한다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 합동인 직각삼각형이 밑면이고 높이는 두 밑면 사이의 거리 9다. $\\frac12\\times6\\times4=12$에 9를 곱한다.",
+        "같은 삼각기둥을 한 개 더 붙여 직육면체를 만들면 부피가 $6\\times4\\times9=216$이다. 그 반은 108이다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "56f58474666698650b5d5c55d35f298010ed1f0b85571036bc3d5937b7cfd23d"
+  }
+}

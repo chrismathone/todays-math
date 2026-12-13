@@ -1,0 +1,335 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-5-1-isosceles",
+    "unitCode": "J20501",
+    "grade": "중2",
+    "chapter": "5. 도형의 성질",
+    "section": "이등변삼각형의 성질"
+  },
+  "sourceRevision": "04c774f6ccf4a47ce1329fec02dca814aa9f377ac9bbe870e32d3910dda0b2cd",
+  "editionRevision": "6ab251c131de97dacae693a610725da21d608df5031677ecaf22d016e2956ce0",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-5-1-isosceles",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q0",
+            "action": 0,
+            "target": "#q1",
+            "until": "q0e"
+          }
+        ]
+      },
+      "prompt": "$\\overline{AB}=\\overline{AC}$인 이등변삼각형 $ABC$에서 $\\angle A=50^\\circ$일 때, $\\angle B$의 크기를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ ∠B=65°",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q2",
+            "action": 0,
+            "ref": "r1b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "65°",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q2-s1",
+            "action": 0,
+            "ref": "r1b",
+            "from": 5,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. ∠B=(180°−50°)÷2",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "∴ ∠B=65°",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q2",
+            "action": 0,
+            "ref": "r1b"
+          }
+        }
+      ],
+      "id": "lecture:m2-5-1-isosceles:1",
+      "externalId": "lecture:m2-5-1-isosceles:1:6ab251c131de97dacae693a6",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$65^\\circ$"
+      },
+      "solution": {
+        "markdown": "두 밑각 B와 C가 같다. 남은 각의 합이 $180^\\circ-50^\\circ=130^\\circ$이므로 각각 $65^\\circ$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 두 밑각 B와 C가 같다. 남은 각의 합이 $180^\\circ-50^\\circ=130^\\circ$이므로 각각 $65^\\circ$다.",
+        "$50^\\circ+65^\\circ+65^\\circ=180^\\circ$이고 같은 두 변의 맞은편 각이 같다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "q3",
+            "action": 0,
+            "target": "#q2",
+            "until": "q3e"
+          }
+        ]
+      },
+      "prompt": "$\\overline{AB}=\\overline{AC}$인 이등변삼각형 $ABC$에서 $\\angle A$의 이등분선과 $\\overline{BC}$의 교점을 $D$라 하자. $\\overline{BC}=10\\,\\text{cm}$일 때, $\\overline{BD}$의 길이와 $\\angle ADB$의 크기를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{BD}=5(cm), ∠ADB=90°",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "q5",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "5(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "q5",
+            "action": 1,
+            "ref": "r3",
+            "from": 6,
+            "to": 10
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "90°",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "q5-s1",
+            "action": 0,
+            "ref": "r3",
+            "from": 18,
+            "to": 20
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. \\overline{BD}=10÷2=5(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "q4",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "∴ \\overline{BD}=5(cm), ∠ADB=90°",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "q5",
+            "action": 0,
+            "ref": "r3"
+          }
+        }
+      ],
+      "id": "lecture:m2-5-1-isosceles:2",
+      "externalId": "lecture:m2-5-1-isosceles:2:6ab251c131de97dacae693a6",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$\\overline{BD}=5\\,\\text{cm}$, $\\angle ADB=90^\\circ$"
+      },
+      "solution": {
+        "markdown": "이등변삼각형에서 꼭짓각의 이등분선은 밑변을 수직이등분한다. BC의 반이 5센티미터이며 직각을 이룬다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 이등변삼각형에서 꼭짓각의 이등분선은 밑변을 수직이등분한다. BC의 반이 5센티미터이며 직각을 이룬다.",
+        "ABD와 ACD는 AB=AC, AD 공통, 끼인각 같음으로 SAS 합동이다. $BD=DC$이며 D의 이웃한 두 각이 동일한 평각의 절반이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "q6",
+            "action": 0,
+            "target": "#q3",
+            "until": "q6e"
+          }
+        ]
+      },
+      "prompt": "$\\triangle ABC$에서 $\\angle A=40^\\circ$, $\\angle C=70^\\circ$, $\\overline{AB}=8\\,\\text{cm}$일 때, $\\overline{AC}$의 길이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{AC}=8(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "q9",
+            "action": 0,
+            "ref": "r6"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "8(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "q9",
+            "action": 1,
+            "ref": "r6",
+            "from": 6,
+            "to": 10
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. ∠B=180°−(40°+70°)=70°",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "q7",
+            "action": 0,
+            "ref": "r4"
+          }
+        },
+        {
+          "latex": "∠B=∠C → \\overline{AC}=\\overline{AB}",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "q8",
+            "action": 0,
+            "ref": "r5"
+          }
+        },
+        {
+          "latex": "∴ \\overline{AC}=8(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "q9",
+            "action": 0,
+            "ref": "r6"
+          }
+        }
+      ],
+      "id": "lecture:m2-5-1-isosceles:3",
+      "externalId": "lecture:m2-5-1-isosceles:3:6ab251c131de97dacae693a6",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "8센티미터"
+      },
+      "solution": {
+        "markdown": "$\\angle B=180^\\circ-(40^\\circ+70^\\circ)=70^\\circ$이다. B와 C가 같은 크기라 두 각의 대응변 AC와 AB가 같다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $\\angle B=180^\\circ-(40^\\circ+70^\\circ)=70^\\circ$이다. B와 C가 같은 크기라 두 각의 대응변 AC와 AB가 같다.",
+        "BC의 수직이등분선을 기준으로 B와 C에서 각각 70도인 두 변을 그으면 대칭이므로 길이가 같다."
+      ]
+    }
+  ]
+}

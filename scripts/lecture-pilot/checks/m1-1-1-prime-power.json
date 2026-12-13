@@ -1,0 +1,431 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-1-1-prime-power",
+    "unitCode": "J10101",
+    "grade": "중1",
+    "chapter": "1. 소인수분해",
+    "section": "소수와 거듭제곱"
+  },
+  "sourceRevision": "dc4bde1ef482591b74a3bffcad4a2e64e2c2375211f6756cc306f127040eb0a6",
+  "editionRevision": "da0cd69fd593966e366247b75c3ae796835bada2fb368ec64493b9bfbc73df62",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-1-1-prime-power",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          },
+          {
+            "screen": 3,
+            "block": 1,
+            "anchors": [
+              "q-1",
+              "q-9",
+              "q-13",
+              "q-21",
+              "q-29",
+              "q-39"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 16,
+            "marker": "read_q1",
+            "action": 0,
+            "target": "#q1",
+            "until": "read_q1_end"
+          },
+          {
+            "screen": 3,
+            "segment": 16,
+            "marker": "read_q_1",
+            "action": 0,
+            "target": "#q-1",
+            "until": "read_q_1_end"
+          },
+          {
+            "screen": 3,
+            "segment": 16,
+            "marker": "read_q_9",
+            "action": 0,
+            "target": "#q-9",
+            "until": "read_q_9_end"
+          },
+          {
+            "screen": 3,
+            "segment": 16,
+            "marker": "read_q_13",
+            "action": 0,
+            "target": "#q-13",
+            "until": "read_q_13_end"
+          },
+          {
+            "screen": 3,
+            "segment": 16,
+            "marker": "read_q_21",
+            "action": 0,
+            "target": "#q-21",
+            "until": "read_q_21_end"
+          },
+          {
+            "screen": 3,
+            "segment": 16,
+            "marker": "read_q_29",
+            "action": 0,
+            "target": "#q-29",
+            "until": "read_q_29_end"
+          },
+          {
+            "screen": 3,
+            "segment": 16,
+            "marker": "read_q_39",
+            "action": 0,
+            "target": "#q-39",
+            "until": "read_q_39_end"
+          }
+        ]
+      },
+      "prompt": "다음 중 소수를 모두 고르시오.",
+      "choices": [
+        {
+          "label": null,
+          "markdown": "1"
+        },
+        {
+          "label": null,
+          "markdown": "9"
+        },
+        {
+          "label": null,
+          "markdown": "13"
+        },
+        {
+          "label": null,
+          "markdown": "21"
+        },
+        {
+          "label": null,
+          "markdown": "29"
+        },
+        {
+          "label": null,
+          "markdown": "39"
+        }
+      ],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 13, 29",
+          "source": {
+            "screen": 3,
+            "segment": 16,
+            "marker": "r8",
+            "action": 0,
+            "ref": "a1"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "9=3×3",
+          "source": {
+            "screen": 3,
+            "segment": 16,
+            "marker": "r3",
+            "action": 1,
+            "ref": "t9"
+          }
+        },
+        {
+          "latex": "21=3×7",
+          "source": {
+            "screen": 3,
+            "segment": 16,
+            "marker": "r4",
+            "action": 1,
+            "ref": "t21"
+          }
+        },
+        {
+          "latex": "39=3×13",
+          "source": {
+            "screen": 3,
+            "segment": 16,
+            "marker": "r5",
+            "action": 1,
+            "ref": "t39"
+          }
+        },
+        {
+          "latex": "∴ 13, 29",
+          "source": {
+            "screen": 3,
+            "segment": 16,
+            "marker": "r8",
+            "action": 0,
+            "ref": "a1"
+          }
+        }
+      ],
+      "id": "lecture:m1-1-1-prime-power:1",
+      "externalId": "lecture:m1-1-1-prime-power:1:da0cd69fd593966e366247b7",
+      "questionType": "객관식",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "13, 29"
+      },
+      "solution": {
+        "markdown": "1은 소수가 아니다. 9, 21, 39는 각각 3×3, 3×7, 3×13이므로 합성수다. 13과 29는 1과 그 수 이외의 약수가 없다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 1은 소수가 아니다. 9, 21, 39는 각각 3×3, 3×7, 3×13이므로 합성수다. 13과 29는 1과 그 수 이외의 약수가 없다.",
+        "13은 2, 3으로, 29는 2, 3, 5로 나누어떨어지지 않는다. 그보다 큰 약수가 있다면 각각 더 작은 짝 약수가 생긴다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 2,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 17,
+            "marker": "s1",
+            "action": 0,
+            "target": "#q2",
+            "until": null
+          }
+        ]
+      },
+      "prompt": "$2\\times2\\times7\\times7\\times7$ 을 거듭제곱으로 나타내시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 2^2×7^3",
+          "source": {
+            "screen": 3,
+            "segment": 17,
+            "marker": "s4",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "2^2×7^3",
+          "source": {
+            "screen": 3,
+            "segment": 17,
+            "marker": "s4",
+            "action": 1,
+            "ref": "a2",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2×2×7×7×7",
+          "source": {
+            "screen": 3,
+            "segment": 17,
+            "marker": "s2",
+            "action": 0,
+            "ref": "t2"
+          }
+        },
+        {
+          "latex": "∴ 2^2×7^3",
+          "source": {
+            "screen": 3,
+            "segment": 17,
+            "marker": "s4",
+            "action": 0,
+            "ref": "a2"
+          }
+        }
+      ],
+      "id": "lecture:m1-1-1-prime-power:2",
+      "externalId": "lecture:m1-1-1-prime-power:2:da0cd69fd593966e366247b7",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$2^2\\times7^3$"
+      },
+      "solution": {
+        "markdown": "2가 두 번, 7이 세 번 곱해져 있으므로 $2^2\\times7^3$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 2가 두 번, 7이 세 번 곱해져 있으므로 $2^2\\times7^3$이다.",
+        "거듭제곱을 풀어 쓰면 2, 2, 7, 7, 7이 차례로 곱해진다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 3,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 18,
+            "marker": "t1",
+            "action": 0,
+            "target": "#q3",
+            "until": "t1e"
+          }
+        ]
+      },
+      "prompt": "$3^4$ 의 밑과 지수를 말하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 밑 : 3",
+          "source": {
+            "screen": 3,
+            "segment": 18,
+            "marker": "t2",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "3",
+          "source": {
+            "screen": 3,
+            "segment": 18,
+            "marker": "t2",
+            "action": 1,
+            "ref": "a3",
+            "from": 6,
+            "to": 6
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 지수 : 4",
+          "source": {
+            "screen": 3,
+            "segment": 18,
+            "marker": "t3",
+            "action": 0,
+            "ref": "a4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "4",
+          "source": {
+            "screen": 3,
+            "segment": 18,
+            "marker": "t3",
+            "action": 1,
+            "ref": "a4",
+            "from": 7,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "∴ 밑 : 3",
+          "source": {
+            "screen": 3,
+            "segment": 18,
+            "marker": "t2",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "∴ 지수 : 4",
+          "source": {
+            "screen": 3,
+            "segment": 18,
+            "marker": "t3",
+            "action": 0,
+            "ref": "a4"
+          }
+        }
+      ],
+      "id": "lecture:m1-1-1-prime-power:3",
+      "externalId": "lecture:m1-1-1-prime-power:3:da0cd69fd593966e366247b7",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "밑 3, 지수 4"
+      },
+      "solution": {
+        "markdown": "$3^4$에서 반복해서 곱하는 수는 3이고, 그 수를 곱한 횟수는 4다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $3^4$에서 반복해서 곱하는 수는 3이고, 그 수를 곱한 횟수는 4다.",
+        "3×3×3×3을 다시 거듭제곱으로 쓰면 $3^4$이다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "9718b1f43e58e9c4b1475101051fac407d2b35c24b5ff307abf0ca4c2727a912"
+  }
+}

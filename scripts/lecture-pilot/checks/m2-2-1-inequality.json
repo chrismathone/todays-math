@@ -1,0 +1,342 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-2-1-inequality",
+    "unitCode": "J20201",
+    "grade": "중2",
+    "chapter": "2. 부등식",
+    "section": "부등식"
+  },
+  "sourceRevision": "19760fd3200a4d664c03b6eea94dd40bf05a3cbf2d9e08e726940c7037fd1d05",
+  "editionRevision": "43133ef861f46c018936380314e6774e82668d17b16da6a17f46b8a161c06b01",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-2-1-inequality",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q0",
+            "action": 0,
+            "target": "#q1",
+            "until": "q0e"
+          }
+        ]
+      },
+      "prompt": "어떤 수 $x$에 4를 더한 수는 $x$의 2배보다 작지 않다. 이를 부등식으로 나타내시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x+4 ≥ 2x",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x+4 ≥ 2x",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "answer16_1",
+            "action": 0,
+            "ref": "r1",
+            "from": 5,
+            "to": 12
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. ∴ x+4 ≥ 2x",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q1",
+            "action": 0,
+            "ref": "r1"
+          }
+        }
+      ],
+      "id": "lecture:m2-2-1-inequality:1",
+      "externalId": "lecture:m2-2-1-inequality:1:43133ef861f46c0189363803",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x+4\\ge2x$"
+      },
+      "solution": {
+        "markdown": "«작지 않다»에는 두 수가 같을 때도 포함된다. 따라서 더한 수가 두 배한 수보다 크거나 같다고 쓴다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. «작지 않다»에는 두 수가 같을 때도 포함된다. 따라서 더한 수가 두 배한 수보다 크거나 같다고 쓴다.",
+        "$x=4$에서 둘은 같고 $x=3$에서는 왼쪽이 더 크며 $x=5$에서는 작다. 세 사례 모두 문장과 일치한다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 16,
+            "marker": "r1",
+            "action": 0,
+            "target": "#q2",
+            "until": "r1e"
+          }
+        ]
+      },
+      "prompt": "$a\\gt b$일 때, $5-2a$ ○ $5-2b$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 5−2a < 5−2b",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "r3",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "<",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "r3",
+            "action": 1,
+            "ref": "r3",
+            "from": 7,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. a > b",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "r1-s1",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "→ −2a < −2b",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "r2",
+            "action": 0,
+            "ref": "r2b"
+          }
+        },
+        {
+          "latex": "∴ 5−2a < 5−2b",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "r3",
+            "action": 0,
+            "ref": "r3"
+          }
+        }
+      ],
+      "id": "lecture:m2-2-1-inequality:2",
+      "externalId": "lecture:m2-2-1-inequality:2:43133ef861f46c0189363803",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$<$"
+      },
+      "solution": {
+        "markdown": "$a>b$에 $-2$를 곱하면 방향이 뒤집혀 $-2a<-2b$이다. 양변에 5를 더한다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $a>b$에 $-2$를 곱하면 방향이 뒤집혀 $-2a<-2b$이다. 양변에 5를 더한다.",
+        "오른쪽 식에서 왼쪽 식을 빼면 $2(a-b)>0$이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 17,
+            "marker": "s1",
+            "action": 0,
+            "target": "#q3",
+            "until": "s1e"
+          }
+        ]
+      },
+      "prompt": "$-2\\lt x\\le1$일 때, $-3x+2$의 값의 범위",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ −1 ≤ −3x+2 < 8",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "s3",
+            "action": 1,
+            "ref": "r6"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "−1 ≤ −3x+2 < 8",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "s3",
+            "action": 2,
+            "ref": "r6",
+            "from": 2,
+            "to": 15
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. −2 < x ≤ 1",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "s1-s1",
+            "action": 0,
+            "ref": "r4"
+          }
+        },
+        {
+          "latex": "×(−3)",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "s2",
+            "action": 0,
+            "ref": "r4l"
+          }
+        },
+        {
+          "latex": "−3 ≤ −3x < 6",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "s2",
+            "action": 1,
+            "ref": "r5"
+          }
+        },
+        {
+          "latex": "+2",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "s3",
+            "action": 0,
+            "ref": "r5l"
+          }
+        },
+        {
+          "latex": "∴ −1 ≤ −3x+2 < 8",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "s3",
+            "action": 1,
+            "ref": "r6"
+          }
+        }
+      ],
+      "id": "lecture:m2-2-1-inequality:3",
+      "externalId": "lecture:m2-2-1-inequality:3:43133ef861f46c0189363803",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$-1\\le-3x+2<8$"
+      },
+      "solution": {
+        "markdown": "범위에 $-3$을 곱하면 $-3\\le-3x<6$이다. 2를 더해 양쪽 끝을 옮긴다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 범위에 $-3$을 곱하면 $-3\\le-3x<6$이다. 2를 더해 양쪽 끝을 옮긴다.",
+        "$x=1$은 -1로 포함되고, 빠진 끝값 $x=-2$는 8에 해당한다. $x$가 커질수록 식이 작아져 순서가 바뀐다."
+      ]
+    }
+  ]
+}

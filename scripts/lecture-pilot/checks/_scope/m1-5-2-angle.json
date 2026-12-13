@@ -1,0 +1,32 @@
+{
+  "figures": [
+    {
+      "problems": [
+        1
+      ],
+      "tag": "vertical",
+      "altText": "서로 마주 보는 두 각에 각각 식이 붙어 있는 교차하는 두 직선.",
+      "actions": [
+        {
+          "segment": 12,
+          "marker": "m1"
+        }
+      ],
+      "widthMm": 65
+    },
+    {
+      "problems": [
+        2
+      ],
+      "tag": "straight",
+      "altText": "세 각에 각각 식이 붙어 있는 평각.",
+      "actions": [
+        {
+          "segment": 13,
+          "marker": "n1"
+        }
+      ],
+      "widthMm": 65
+    }
+  ]
+}

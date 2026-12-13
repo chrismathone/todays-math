@@ -1,13 +1,11 @@
-import { lstat, readFile, readdir, realpath, unlink } from "node:fs/promises";
+import { lstat, readdir, realpath, unlink } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   MigrationError,
   ensure,
-  manifestSha256,
   readVerifiedFigure,
-  validateManifest,
-  validateTarget,
+  readVerifiedFigureManifest,
 } from "../storage/shared-figures.mjs";
 
 const ROOTS = ["figures", "figures-svg"];
@@ -58,35 +56,13 @@ export function failureReason(error) {
 
 export async function excludeVerifiedFigures(repo, cdnBaseUrl) {
   const root = await realpath(repo);
-  const config = path.join(root, "src/config");
-  const manifest = validateManifest(
-    JSON.parse(
-      await readFile(path.join(config, "shared-figures.manifest.json"), "utf8"),
-    ),
-  );
-  const receipt = JSON.parse(
-    await readFile(path.join(config, "shared-figures.receipt.json"), "utf8"),
-  );
-  const target = validateTarget(
-    receipt.target?.supabaseUrl,
-    receipt.target?.bucket,
-  );
-  const expectedBase = `${target.supabaseUrl}/storage/v1/object/public/${target.bucket}`;
-  const entries = Object.entries(manifest.entries);
-  const totalBytes = entries.reduce((sum, [, entry]) => sum + entry.size, 0);
+  const { manifest, expectedBase, totalBytes } =
+    await readVerifiedFigureManifest(root);
   ensure(
-    receipt.schemaVersion === 1 &&
-      receipt.status === "verified" &&
-      receipt.manifestSha256 === manifestSha256(manifest) &&
-      receipt.sourceCommit === manifest.sourceCommit &&
-      receipt.count === entries.length &&
-      receipt.totalBytes === totalBytes &&
-      receipt.publicBaseUrl === expectedBase &&
-      cdnBaseUrl === expectedBase &&
-      Number.isFinite(Date.parse(receipt.verifiedAt)),
+    cdnBaseUrl === expectedBase,
     "A complete matching CDN verification receipt is required before excluding shared figures.",
   );
-
+  const entries = Object.entries(manifest.entries);
   const originals = [];
   const publicRoot = path.join(root, "public");
   ensure(

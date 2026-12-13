@@ -20,11 +20,20 @@ import styles from "./paper.module.css";
  * 교사용 채점표 — 시안의 표 모양(번호 · 개념 · 채점 기준)을 옮기고, 🔴 시안의 «교재 문장» 칸은 옮기지 않는다
  * (교재 원문). 채점 기준은 은행의 우리 문장 — 뜻(핵심어 굵게) · 예 답 · ○× 답과 까닭 · 적용 답 · 이름표 답 · 줄 답.
  */
-export function KeyHead({ sheet }: { sheet: ConceptBlankSheet }) {
+export function KeyHead({
+  sheet,
+  version,
+}: {
+  sheet: ConceptBlankSheet;
+  version?: number;
+}) {
   const title = sheetTitle(sheet.header);
   return (
     <header className={styles.keyHead} data-cb-head="key">
-      <div className={styles.keyKicker}>ANSWER KEY · 교사용</div>
+      <div className={styles.keyKicker}>
+        ANSWER KEY · 교사용
+        {version ? ` · 문제 ${String(version).padStart(2, "0")}` : null}
+      </div>
       <h3 className={titleSizeClass(title)}>{title}</h3>
       <div className={styles.keySource}>
         {sheet.header.unitLabel} · {CONCEPT_BLANK_FORM_LABELS[sheet.form]}

@@ -1,0 +1,911 @@
+{
+ "id": "m1-3-11-speed",
+ "title": "일차방정식의 활용(거리, 속력, 시간)",
+ "grade": "중1",
+ "chapter": "3. 방정식",
+ "section": "일차방정식의 활용(거리, 속력, 시간)",
+ "order": 11,
+ "unitLabel": "중1 · Ⅲ. 방정식",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "거리, 속력, 시간",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"k-d\">(거리) $=$ (속력) $\\times$ (시간)</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"k-t\">(시간) $=$ (거리) $\\div$ (속력)</span><br><span id=\"k-v\">(속력) $=$ (거리) $\\div$ (시간)</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"k-unit\">단위를 먼저 맞춘다.</span> &nbsp;$20$분 $=\\frac{20}{60}$시간 $=\\frac{1}{3}$시간"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "갈 때와 올 때",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"example_trip\">두 지점 A, B 사이를 왕복하는데, <span id=\"g1\">갈 때는 시속 4km</span>, <span id=\"g2\">올 때는 시속 6km</span>로 걸었더니 <span id=\"g3\">모두 5시간</span>이 걸렸다. 두 지점 A, B 사이의 거리를 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"g-key\">(갈 때 걸린 시간) $+$ (올 때 걸린 시간) $=$ (전체 시간)</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "뒤따라가서 만나기",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"example_follow\">동생이 집을 출발한 지 <span id=\"t1\">10분 후</span>에 형이 같은 길을 따라 출발하였다. <span id=\"t2\">동생은 분속 60m</span>, <span id=\"t3\">형은 분속 80m</span>로 걸을 때, 형은 출발한 지 몇 분 후에 동생을 만나는지 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"t-key\">만날 때까지 두 사람이 간 거리는 같다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"t-warn\">동생은 형보다 10분 더 걷는다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1.</span> <span id=\"question1_1\">3km 떨어진 두 사람이 분속 70m, 분속 80m로 서로 마주 보고 동시에 출발하였다.</span> <span id=\"question1_2\">두 사람은 몇 분 후에 만나는지 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2.</span> <span id=\"question2_1\">집에서 학교까지 시속 4km로 걸으면, 시속 12km로 자전거를 타고 갈 때보다 20분이 더 걸린다.</span> <span id=\"question2_2\">집에서 학교까지의 거리를 구하시오.</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "이번 시간에는 [[a0]]거리, 속력, 시간에 대한 문제를 풀어 볼게요. 먼저 세 양의 관계부터 정리해요. [[a1]]거리는 속력 곱하기 시간이에요. [[a2]]시속 4킬로미터로 세 시간을 걸으면 4 곱하기 3, 12킬로미터를 가죠.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "underline",
+      "target": "#k-d",
+      "style": "line"
+     }
+    ],
+    "a2": [
+     {
+      "type": "write",
+      "id": "A1",
+      "text": "시속 4km로 3시간 : 4×3=12(km)",
+      "x": 1000,
+      "y": 270,
+      "size": 50,
+      "gn": 24
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]거꾸로 시간은 거리 나누기 속력, 속력은 거리 나누기 시간이에요. [[b2]]12킬로미터를 시속 6킬로미터로 가면 6분의 12, 두 시간이 걸려요. 거리를 모를 때는 [[b3]]엑스 킬로미터라 놓고, 시속 4킬로미터로 가는 데 걸리는 시간을 4분의 엑스 시간으로 나타내요. 이 식이 오늘 문제에서 계속 나옵니다.",
+   "actions": {
+    "b1": [
+     {
+      "type": "underline",
+      "target": "#k-t",
+      "style": "line"
+     }
+    ],
+    "b2": [
+     {
+      "type": "write",
+      "id": "A2",
+      "text": "12km를 시속 6km로 : \\f{12}{6}=2(시간)",
+      "x": 1000,
+      "y": 400,
+      "size": 50,
+      "gn": 26
+     }
+    ],
+    "b3": [
+     {
+      "type": "write",
+      "id": "A3",
+      "text": "x km를 시속 4km로 : \\f{x}{4}시간",
+      "x": 1000,
+      "y": 530,
+      "size": 50,
+      "gn": 21
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]그리고 꼭 지킬 것이 있어요. 단위를 먼저 맞추는 거예요. 속력이 시속이면 시간은 시간 단위로 써야 해요. [[c2]]20분은 60분의 20, 3분의 1시간이에요. 20분을 그냥 20이라고 쓰면 틀립니다.",
+   "actions": {
+    "c1": [
+     {
+      "type": "underline",
+      "target": "#k-unit",
+      "style": "line"
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "A4",
+      "text": "20분=\\f{20}{60}시간=\\f{1}{3}시간",
+      "x": 1000,
+      "y": 670,
+      "size": 54,
+      "gn": 17
+     }
+    ]
+   }
+  },
+  {
+   "say": "첫 번째는 [[d0]]갈 때와 올 때 [[d1]]속력이 다른 문제예요. [[read_example_trip]]두 지점 에이, 비 사이를 왕복하는데, [[d2]]갈 때는 시속 4킬로미터, [[d3]]올 때는 시속 6킬로미터로 걸었더니 모두 다섯 시간이 걸렸대요. 두 지점 에이, 비 사이의 거리를 구해 볼게요.[[read_example_trip_end]] [[d4]]구하는 것은 두 지점 사이의 거리니까 엑스 킬로미터로 놓아요.",
+   "actions": {
+    "d0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "d1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1100,
+        340
+       ],
+       [
+        1640,
+        340
+       ]
+      ]
+     },
+     {
+      "type": "pt",
+      "x": 1100,
+      "y": 340
+     },
+     {
+      "type": "pt",
+      "x": 1640,
+      "y": 340
+     },
+     {
+      "type": "write",
+      "id": "nA",
+      "text": "A",
+      "x": 1040,
+      "y": 356,
+      "size": 46,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "nB",
+      "text": "B",
+      "x": 1664,
+      "y": 356,
+      "size": 46,
+      "gn": 1
+     }
+    ],
+    "d2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1120,
+        295
+       ],
+       [
+        1620,
+        295
+       ]
+      ],
+      "arrow": true,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "g4",
+      "text": "갈 때 시속 4km",
+      "x": 1370.0,
+      "y": 270,
+      "size": 42,
+      "gn": 10,
+      "align": "center",
+      "color": "yellow"
+     }
+    ],
+    "d3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1620,
+        385
+       ],
+       [
+        1120,
+        385
+       ]
+      ],
+      "arrow": true,
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "g6",
+      "text": "올 때 시속 6km",
+      "x": 1370.0,
+      "y": 440,
+      "size": 42,
+      "gn": 10,
+      "align": "center",
+      "color": "blue"
+     }
+    ],
+    "d4": [
+     {
+      "type": "write",
+      "id": "B1",
+      "text": "① 두 지점 사이의 거리 : x km",
+      "x": 1000,
+      "y": 525,
+      "size": 52,
+      "gn": 20
+     }
+    ],
+    "read_example_trip": [
+     {
+      "type": "underline",
+      "target": "#example_trip",
+      "style": "line",
+      "until": "read_example_trip_end"
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[e1]]갈 때 걸린 시간은 거리 나누기 속력, 4분의 엑스 시간이에요. [[e2]]올 때 걸린 시간은 6분의 엑스 시간이고요. [[e3]]갈 때와 올 때 걸린 시간을 더하면 다섯 시간이니까, 4분의 엑스 더하기 6분의 엑스는 5예요.",
+   "actions": {
+    "e1": [
+     {
+      "type": "write",
+      "id": "B2",
+      "text": "② \\f{x}{4}",
+      "x": 1000,
+      "y": 665,
+      "size": 54,
+      "gn": 5
+     },
+     {
+      "type": "write",
+      "id": "B2u",
+      "text": "갈 때",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "B2",
+       "from": 2,
+       "to": 4
+      },
+      "place": "above",
+      "color": "yellow"
+     }
+    ],
+    "e2": [
+     {
+      "type": "write",
+      "id": "B2b",
+      "text": "+\\f{x}{6}",
+      "x": 0,
+      "y": 665,
+      "size": 54,
+      "after": "B2",
+      "gn": 4,
+      "gap": 30
+     },
+     {
+      "type": "write",
+      "id": "B2v",
+      "text": "올 때",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "B2b",
+       "from": 1,
+       "to": 3
+      },
+      "place": "above",
+      "color": "yellow"
+     }
+    ],
+    "e3": [
+     {
+      "type": "underline",
+      "target": "#g-key",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "B2c",
+      "text": "=5",
+      "x": 0,
+      "y": 665,
+      "size": 54,
+      "after": "B2b",
+      "gn": 2,
+      "gap": 30
+     },
+     {
+      "type": "write",
+      "id": "B2w",
+      "text": "전체",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "B2c",
+       "from": 1,
+       "to": 1
+      },
+      "place": "above",
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[f1]]분모 4와 6의 최소공배수 12를 양변에 곱하면 [[f1b]]3엑스 더하기 2엑스는 60, 5엑스는 60, [[f1c]]엑스는 12. [[f2]]확인하면 갈 때 12 나누기 4, 세 시간, 올 때 12 나누기 6, [[f2b]]두 시간, 합해서 [[f2c]]다섯 시간이 맞아요. [[f3]]두 지점 사이의 거리는 12킬로미터입니다.",
+   "actions": {
+    "f1b": [
+     {
+      "type": "write",
+      "id": "B3",
+      "text": "③ 3x+2x=60,",
+      "x": 1000,
+      "y": 785,
+      "size": 54,
+      "gn": 11
+     }
+    ],
+    "f1c": [
+     {
+      "type": "write",
+      "id": "B3x",
+      "text": "x=12",
+      "x": 0,
+      "y": 785,
+      "size": 54,
+      "after": "B3",
+      "gn": 4,
+      "gap": 13
+     }
+    ],
+    "f2": [
+     {
+      "type": "write",
+      "id": "B4",
+      "text": "④ \\f{12}{4}+\\f{12}{6}=3",
+      "x": 1000,
+      "y": 905,
+      "size": 54,
+      "gn": 13
+     }
+    ],
+    "f2b": [
+     {
+      "type": "write",
+      "id": "B4b",
+      "text": "+2",
+      "x": 0,
+      "y": 905,
+      "size": 54,
+      "after": "B4",
+      "gn": 2,
+      "gap": 0
+     }
+    ],
+    "f2c": [
+     {
+      "type": "write",
+      "id": "B4c",
+      "text": "=5 (○)",
+      "x": 0,
+      "y": 905,
+      "size": 54,
+      "after": "B4b",
+      "gn": 6,
+      "gap": 0
+     }
+    ],
+    "f3": [
+     {
+      "type": "write",
+      "id": "B5",
+      "text": "∴ 12km",
+      "x": 0,
+      "y": 905,
+      "size": 54,
+      "after": "B4c",
+      "gn": 6,
+      "gap": 60
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "B5",
+       "from": 2,
+       "to": 5
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[g0]]두 번째는 먼저 간 사람을 뒤따라가서 만나는 문제예요. [[read_example_follow]]동생이 집을 출발한 지 10분 후에, 형이 같은 길을 따라 출발했어요. 동생은 분속 60미터, 형은 분속 80미터로 걸어요. 형은 출발한 지 몇 분 후에 동생을 만날까요?[[read_example_follow_end]]",
+   "actions": {
+    "g0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "read_example_follow": [
+     {
+      "type": "underline",
+      "target": "#example_follow",
+      "style": "line",
+      "until": "read_example_follow_end"
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[h1]]형이 걸은 시간을 엑스 분으로 놓아요. [[h2]]동생은 형보다 10분 먼저 출발했으니까 엑스 더하기 10분을 걸었어요. [[h3]]그림을 그려 보면, 두 사람이 같은 집에서 출발해서 같은 곳에서 만나니까, [[h4]]만날 때까지 간 거리가 같아요.",
+   "actions": {
+    "h1": [
+     {
+      "type": "write",
+      "id": "C1",
+      "text": "① 형이 걸은 시간 : x분",
+      "x": 1000,
+      "y": 525,
+      "size": 52,
+      "gn": 15
+     }
+    ],
+    "h2": [
+     {
+      "type": "underline",
+      "target": "#t-warn",
+      "style": "line"
+     }
+    ],
+    "h3": [
+     {
+      "type": "write",
+      "id": "hh",
+      "text": "집",
+      "x": 1030,
+      "y": 356,
+      "size": 44,
+      "gn": 1
+     },
+     {
+      "type": "pt",
+      "x": 1110,
+      "y": 340
+     },
+     {
+      "type": "pt",
+      "x": 1640,
+      "y": 340
+     },
+     {
+      "type": "write",
+      "id": "hm",
+      "text": "만남",
+      "x": 1660,
+      "y": 356,
+      "size": 40,
+      "gn": 2
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1110,
+        290
+       ],
+       [
+        1640,
+        290
+       ]
+      ],
+      "arrow": true,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "h1",
+      "text": "동생 : 60(x+10)m",
+      "x": 1375.0,
+      "y": 265,
+      "size": 42,
+      "gn": 14,
+      "align": "center",
+      "color": "yellow"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1110,
+        390
+       ],
+       [
+        1640,
+        390
+       ]
+      ],
+      "arrow": true,
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "h2",
+      "text": "형 : 80x m",
+      "x": 1375.0,
+      "y": 445,
+      "size": 42,
+      "gn": 9,
+      "align": "center",
+      "color": "blue"
+     }
+    ],
+    "h4": [
+     {
+      "type": "underline",
+      "target": "#t-key",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[i1]]형이 간 거리는 80엑스, 동생이 간 거리는 60 곱하기 괄호 엑스 더하기 10이니까, 80엑스는 60 곱하기 괄호 엑스 더하기 10. [[i2]]풀면 20엑스는 600, 엑스는 30. [[i3]]확인하면 형은 30분 동안 2400미터, 동생은 40분 동안 2400미터를 가서 같아요. [[i4]]형은 출발한 지 [[i4-s1]]30분 후에 동생을 만납니다.",
+   "actions": {
+    "i1": [
+     {
+      "type": "write",
+      "id": "C2",
+      "text": "② 80x=60(x+10)",
+      "x": 1000,
+      "y": 645,
+      "size": 54,
+      "gn": 14
+     },
+     {
+      "type": "write",
+      "id": "C2u",
+      "text": "형",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "C2",
+       "from": 2,
+       "to": 4
+      },
+      "place": "above",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "C2v",
+      "text": "동생",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "C2",
+       "from": 6,
+       "to": 13
+      },
+      "place": "above",
+      "color": "yellow"
+     }
+    ],
+    "i2": [
+     {
+      "type": "write",
+      "id": "C3",
+      "text": "③ 20x=600, x=30",
+      "x": 1000,
+      "y": 750,
+      "size": 54,
+      "gn": 15
+     }
+    ],
+    "i3": [
+     {
+      "type": "write",
+      "id": "C4",
+      "text": "④ 80×30=60×40=2400 (○)",
+      "x": 1000,
+      "y": 852,
+      "size": 52,
+      "gn": 22
+     }
+    ],
+    "i4": [
+     {
+      "type": "write",
+      "id": "C5",
+      "text": "∴ 30분 후",
+      "x": 1000,
+      "y": 955,
+      "size": 54,
+      "gn": 7
+     }
+    ],
+    "i4-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "C5",
+       "from": 2,
+       "to": 6
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[j0]]확인 문제입니다. 첫 번째, [[read_question1_1]]삼 킬로미터 떨어진 두 사람이 분속 칠십 미터와 팔십 미터로 서로 마주 보고 동시에 출발했어요.[[read_question1_1_end]] [[read_question1_2]]두 사람은 몇 분 후에 만날까요?[[read_question1_2_end]] [[j1]]만날 때까지 걸린 시간을 엑스 분이라 하면, 두 사람이 간 거리를 더한 것이 처음 떨어진 거리예요. [[j2]]속력이 분속 미터니까 3킬로미터는 3000미터로 바꿔서, 70엑스 더하기 80엑스는 3000. [[j3]]150엑스는 3000, 엑스는 20. [[j4]]1400미터와 1600미터를 더하면 3000미터가 맞으니까, [[j4-s1]]20분 후에 만납니다.",
+   "actions": {
+    "j0": [
+     {
+      "type": "circle",
+      "target": "#q1",
+      "pad": 6
+     }
+    ],
+    "read_question1_1": [
+     {
+      "type": "underline",
+      "target": "#question1_1",
+      "style": "line",
+      "until": "read_question1_1_end"
+     }
+    ],
+    "read_question1_2": [
+     {
+      "type": "underline",
+      "target": "#question1_2",
+      "style": "line",
+      "until": "read_question1_2_end"
+     }
+    ],
+    "j1": [
+     {
+      "type": "write",
+      "id": "D1",
+      "text": "1. ① 걸린 시간 : x분",
+      "x": 1000,
+      "y": 245,
+      "size": 50,
+      "gn": 15
+     }
+    ],
+    "j2": [
+     {
+      "type": "write",
+      "id": "D2",
+      "text": "② 70x+80x=3000",
+      "x": 1070,
+      "y": 330,
+      "size": 50,
+      "gn": 14
+     }
+    ],
+    "j3": [
+     {
+      "type": "write",
+      "id": "D3",
+      "text": "③ 150x=3000, x=20",
+      "x": 1070,
+      "y": 415,
+      "size": 50,
+      "gn": 17
+     }
+    ],
+    "j4": [
+     {
+      "type": "write",
+      "id": "D4",
+      "text": "④ 1400+1600=3000 (○)",
+      "x": 1070,
+      "y": 500,
+      "size": 50,
+      "gn": 20
+     },
+     {
+      "type": "write",
+      "id": "D5",
+      "text": "∴ 20분 후",
+      "x": 0,
+      "y": 500,
+      "size": 50,
+      "after": "D4",
+      "gn": 7,
+      "gap": 40
+     }
+    ],
+    "j4-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "D5",
+       "from": 2,
+       "to": 6
+      },
+      "pad": 8
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[k0]]두 번째, [[read_question2_1]]집에서 학교까지 시속 사 킬로미터로 걸으면, 시속 십이 킬로미터로 자전거를 타고 갈 때보다 이십 분이 더 걸려요.[[read_question2_1_end]] [[read_question2_2]]집과 학교 사이의 거리를 구해 볼게요.[[read_question2_2_end]] [[k1]]거리를 엑스 킬로미터라 하면, [[k2]]걸을 때의 시간 4분의 엑스에서 자전거 시간 12분의 엑스를 뺀 것이 [[k2b]]20분, 곧 3분의 1시간이에요. [[k3]]양변에 12를 곱하면 3엑스 빼기 엑스는 4, 엑스는 2. [[k4]]2킬로미터를 걸으면 30분, 자전거로는 10분이라 20분 차이가 맞아요. 거리는 2킬로미터입니다.",
+   "actions": {
+    "k0": [
+     {
+      "type": "circle",
+      "target": "#q2",
+      "pad": 6
+     }
+    ],
+    "k1": [
+     {
+      "type": "write",
+      "id": "E1",
+      "text": "2. ① 거리 : x km",
+      "x": 1000,
+      "y": 615,
+      "size": 50,
+      "gn": 14
+     }
+    ],
+    "k2": [
+     {
+      "type": "write",
+      "id": "E2",
+      "text": "② \\f{x}{4}−\\f{x}{12}",
+      "x": 1070,
+      "y": 720,
+      "size": 50,
+      "gn": 10
+     }
+    ],
+    "k2b": [
+     {
+      "type": "write",
+      "id": "E2b",
+      "text": "=\\f{1}{3}",
+      "x": 0,
+      "y": 720,
+      "size": 50,
+      "after": "E2",
+      "gn": 4,
+      "gap": 5
+     }
+    ],
+    "k3": [
+     {
+      "type": "write",
+      "id": "E3",
+      "text": "③ 3x−x=4, x=2",
+      "x": 1070,
+      "y": 830,
+      "size": 50,
+      "gn": 13
+     }
+    ],
+    "k4": [
+     {
+      "type": "write",
+      "id": "E4",
+      "text": "④ 30분−10분=20분 (○)",
+      "x": 1070,
+      "y": 930,
+      "size": 50,
+      "gn": 17
+     },
+     {
+      "type": "write",
+      "id": "E5",
+      "text": "∴ 2km",
+      "x": 0,
+      "y": 930,
+      "size": 50,
+      "after": "E4",
+      "gn": 5,
+      "gap": 50
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "E5",
+       "from": 2,
+       "to": 4
+      },
+      "pad": 8
+     }
+    ],
+    "read_question2_1": [
+     {
+      "type": "underline",
+      "target": "#question2_1",
+      "style": "line",
+      "until": "read_question2_1_end"
+     }
+    ],
+    "read_question2_2": [
+     {
+      "type": "underline",
+      "target": "#question2_2",
+      "style": "line",
+      "until": "read_question2_2_end"
+     }
+    ]
+   }
+  },
+  {
+   "say": "오늘은 거리, 속력, 시간 문제를 풀어 봤어요. 거리는 속력 곱하기 시간, 시간은 거리 나누기 속력, 그리고 단위를 먼저 맞추는 것을 꼭 기억하세요. 다음 시간에는 도형, 농도, 일에 대한 문제를 풀어 보겠습니다.",
+   "actions": {}
+  }
+ ]
+}

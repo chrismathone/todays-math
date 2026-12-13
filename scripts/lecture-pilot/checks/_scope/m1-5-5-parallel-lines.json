@@ -1,0 +1,56 @@
+{
+  "figures": [
+    {
+      "problems": [
+        1
+      ],
+      "tag": "parallel",
+      "altText": "평행선 l과 m, 한 각의 115도와 물음에 나온 각 x, y.",
+      "actions": [
+        {
+          "segment": 10,
+          "marker": "m1"
+        }
+      ],
+      "widthMm": 69
+    },
+    {
+      "problems": [
+        3
+      ],
+      "tag": "three-lines",
+      "altText": "직선 k와 세 직선 l, m, n이 만나며 각에 80도, 72도, 80도가 표시된 그림.",
+      "actions": [
+        {
+          "segment": 12,
+          "marker": "r0",
+          "from": 1,
+          "to": 17
+        }
+      ],
+      "widthMm": 69
+    },
+    {
+      "problems": [
+        4
+      ],
+      "tag": "alternate",
+      "altText": "두 직선 p, q와 엇각으로 주어진 두 54도 표시.",
+      "actions": [
+        {
+          "segment": 13,
+          "marker": "s1"
+        },
+        {
+          "segment": 13,
+          "marker": "s2"
+        },
+        {
+          "segment": 13,
+          "marker": "s3"
+        }
+      ],
+      "widthMm": 69
+    }
+  ]
+}

@@ -1,0 +1,1130 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-5-7-rect-rhombus-square",
+    "unitCode": "J20507",
+    "grade": "중2",
+    "chapter": "5. 도형의 성질",
+    "section": "직사각형, 마름모, 정사각형"
+  },
+  "sourceRevision": "0aea093af9a4742b94c07e6f5e5bc185419bffbc198fa376b5f12cafb150a7da",
+  "editionRevision": "25b3641aa753463eb7061fd22055cb1fdc9f31b80094ded4e426fcd016dad7ab",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-5-7-rect-rhombus-square",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 4,
+        "segment": 8,
+        "marker": "q0",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1550,
+            250
+          ],
+          [
+            1550,
+            390
+          ],
+          [
+            1790,
+            390
+          ],
+          [
+            1790,
+            250
+          ]
+        ],
+        "closed": true,
+        "sides": true
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 4,
+        "segment": 8,
+        "marker": "q0",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1550,
+            250
+          ],
+          [
+            1790,
+            390
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 4,
+        "segment": 8,
+        "marker": "q0",
+        "action": 2
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1550,
+            390
+          ],
+          [
+            1790,
+            250
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 4,
+        "segment": 8,
+        "marker": "q0",
+        "action": 3
+      },
+      "data": {
+        "type": "pt",
+        "x": 1670,
+        "y": 320
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 5,
+        "segment": 11,
+        "marker": "s0-s1",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1680,
+            580
+          ],
+          [
+            1680,
+            740
+          ],
+          [
+            1840,
+            740
+          ],
+          [
+            1840,
+            580
+          ]
+        ],
+        "closed": true,
+        "sides": true
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 5,
+        "segment": 11,
+        "marker": "s0-s1",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1680,
+            580
+          ],
+          [
+            1840,
+            740
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 5,
+        "segment": 11,
+        "marker": "s0-s1",
+        "action": 2
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1680,
+            740
+          ],
+          [
+            1840,
+            580
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 5,
+        "segment": 11,
+        "marker": "s0-s1",
+        "action": 3
+      },
+      "data": {
+        "type": "pt",
+        "x": 1760,
+        "y": 660
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 5,
+        "segment": 11,
+        "marker": "s1",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1729.192388155425,
+            610.8076118445749
+          ],
+          [
+            1710.807611844575,
+            629.1923881554251
+          ]
+        ],
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 5,
+        "segment": 11,
+        "marker": "s1",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1710.807611844575,
+            690.8076118445749
+          ],
+          [
+            1729.192388155425,
+            709.1923881554251
+          ]
+        ],
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 5,
+        "segment": 11,
+        "marker": "s2",
+        "action": 0
+      },
+      "data": {
+        "type": "rightangle",
+        "x": 1760,
+        "y": 660,
+        "a1": 135,
+        "a2": 225,
+        "s": 16,
+        "color": "blue"
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 5,
+        "segment": 11,
+        "marker": "s4",
+        "action": 0
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1680,
+        "cy": 580,
+        "r": 34,
+        "a0": 270,
+        "a1": 315,
+        "color": "yellow"
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 8,
+            "marker": "q0-s1",
+            "action": 0,
+            "target": "#q1",
+            "until": "q0-s1e"
+          }
+        ]
+      },
+      "prompt": "직사각형 $ABCD$에서 두 대각선의 교점을 $O$라 하자. $\\overline{AC}=12\\,\\text{cm}$일 때, $\\overline{OB}$의 길이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{OB}=6(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 8,
+            "marker": "q7",
+            "action": 0,
+            "ref": "r1b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "6(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 8,
+            "marker": "q7",
+            "action": 1,
+            "ref": "r1b",
+            "from": 6,
+            "to": 10
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "O",
+          "source": {
+            "screen": 4,
+            "segment": 8,
+            "marker": "q0",
+            "action": 4,
+            "ref": "n4O"
+          }
+        },
+        {
+          "latex": "A",
+          "source": {
+            "screen": 4,
+            "segment": 8,
+            "marker": "q0",
+            "action": 5,
+            "ref": "n4A"
+          }
+        },
+        {
+          "latex": "B",
+          "source": {
+            "screen": 4,
+            "segment": 8,
+            "marker": "q0",
+            "action": 6,
+            "ref": "n4B"
+          }
+        },
+        {
+          "latex": "C",
+          "source": {
+            "screen": 4,
+            "segment": 8,
+            "marker": "q0",
+            "action": 7,
+            "ref": "n4C"
+          }
+        },
+        {
+          "latex": "D",
+          "source": {
+            "screen": 4,
+            "segment": 8,
+            "marker": "q0",
+            "action": 8,
+            "ref": "n4D"
+          }
+        },
+        {
+          "latex": "1. \\overline{OB}=12÷2",
+          "source": {
+            "screen": 4,
+            "segment": 8,
+            "marker": "q1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "∴ \\overline{OB}=6(cm)",
+          "source": {
+            "screen": 4,
+            "segment": 8,
+            "marker": "q7",
+            "action": 0,
+            "ref": "r1b"
+          }
+        }
+      ],
+      "id": "lecture:m2-5-7-rect-rhombus-square:1",
+      "externalId": "lecture:m2-5-7-rect-rhombus-square:1:25b3641aa753463eb7061fd2",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [
+        {
+          "id": "lecture:m2-5-7-rect-rhombus-square:figure:rectangle",
+          "role": "prompt",
+          "choiceIndex": 0,
+          "sourceWidthMm": 56,
+          "altText": "직사각형 ABCD와 대각선의 교점 O.",
+          "source": {
+            "kind": "board-actions",
+            "actions": [
+              {
+                "segment": 8,
+                "marker": "q0"
+              }
+            ]
+          },
+          "spec": {
+            "version": "board-check-1",
+            "actions": [
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1550,
+                    250
+                  ],
+                  [
+                    1550,
+                    390
+                  ],
+                  [
+                    1790,
+                    390
+                  ],
+                  [
+                    1790,
+                    250
+                  ]
+                ],
+                "closed": true,
+                "sides": true
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1550,
+                    250
+                  ],
+                  [
+                    1790,
+                    390
+                  ]
+                ]
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1550,
+                    390
+                  ],
+                  [
+                    1790,
+                    250
+                  ]
+                ]
+              },
+              {
+                "type": "pt",
+                "x": 1670,
+                "y": 320
+              },
+              {
+                "type": "write",
+                "id": "n4O",
+                "text": "O",
+                "x": 1670,
+                "y": 366.24,
+                "size": 34,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "n4A",
+                "text": "A",
+                "x": 1522.3590751712502,
+                "y": 250.43612718322925,
+                "size": 46,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "n4B",
+                "text": "B",
+                "x": 1522.3590751712502,
+                "y": 422.68387281677076,
+                "size": 46,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "n4C",
+                "text": "C",
+                "x": 1817.6409248287498,
+                "y": 422.68387281677076,
+                "size": 46,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "n4D",
+                "text": "D",
+                "x": 1817.6409248287498,
+                "y": 250.43612718322925,
+                "size": 46,
+                "gn": 1,
+                "align": "center"
+              }
+            ]
+          },
+          "svg": "<svg viewBox=\"0 0 344 251\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"scale(1.000000000)\"><g transform=\"translate(-1498 -195)\"><path d=\"M 1550.0 250.0 L 1550.0 390.0 L 1790.0 390.0 L 1790.0 250.0 Z\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1550.0 250.0 L 1790.0 390.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1550.0 390.0 L 1790.0 250.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><circle cx=\"1670.0\" cy=\"320.0\" r=\"5.5\" fill=\"#000\" /><text x=\"1670.0\" y=\"366.2\" font-size=\"34\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"O\">O</text><text x=\"1522.4\" y=\"250.4\" font-size=\"46\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"A\">A</text><text x=\"1522.4\" y=\"422.7\" font-size=\"46\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"B\">B</text><text x=\"1817.6\" y=\"422.7\" font-size=\"46\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"C\">C</text><text x=\"1817.6\" y=\"250.4\" font-size=\"46\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"D\">D</text></g></g></svg>",
+          "sha256": "2bd01216cdb7dcd638d9725ccc4b48cf4d1e8e30d0da6a9e0bdf55ad3efaa9bf",
+          "widthPx": 344,
+          "heightPx": 251
+        }
+      ],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "6센티미터"
+      },
+      "solution": {
+        "markdown": "직사각형의 대각선은 길이가 같고 서로 이등분한다. OB는 BD의 절반이므로 6센티미터다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 직사각형의 대각선은 길이가 같고 서로 이등분한다. OB는 BD의 절반이므로 6센티미터다.",
+        "네 꼭짓점은 교점 O에서 같은 거리에 있다. A와 C를 잇는 AC의 반이 바로 그 거리다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q2",
+            "action": 0,
+            "target": "#q2",
+            "until": "q2e"
+          }
+        ]
+      },
+      "prompt": "마름모 $ABCD$에서 두 대각선의 교점을 $O$라 하자. $\\angle ABO=35^\\circ$일 때, $\\angle BAO$의 크기를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ ∠BAO=55°",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q8",
+            "action": 0,
+            "ref": "r3b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "55°",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q8",
+            "action": 1,
+            "ref": "r3b",
+            "from": 7,
+            "to": 9
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. ∠AOB=90°",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q2-s1",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "∠BAO=180°−(90°+35°)",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q3",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "∴ ∠BAO=55°",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "q8",
+            "action": 0,
+            "ref": "r3b"
+          }
+        }
+      ],
+      "id": "lecture:m2-5-7-rect-rhombus-square:2",
+      "externalId": "lecture:m2-5-7-rect-rhombus-square:2:25b3641aa753463eb7061fd2",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$55^\\circ$"
+      },
+      "solution": {
+        "markdown": "마름모의 대각선이 서로 수직이므로 $\\angle AOB=90^\\circ$다. 삼각형 AOB에서 $180^\\circ-90^\\circ-35^\\circ$를 구한다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 마름모의 대각선이 서로 수직이므로 $\\angle AOB=90^\\circ$다. 삼각형 AOB에서 $180^\\circ-90^\\circ-35^\\circ$를 구한다.",
+        "B의 각을 BD가 반으로 나누므로 $\\angle B=70^\\circ$다. 이웃한 $\\angle A=110^\\circ$를 AC가 반으로 나눈다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q3"
+            ]
+          },
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "question-5-1"
+            ]
+          },
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "question-5-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 10,
+            "marker": "q4",
+            "action": 0,
+            "target": "#q3",
+            "until": "q4e"
+          },
+          {
+            "screen": 5,
+            "segment": 10,
+            "marker": "read11_1",
+            "action": 0,
+            "target": "#question-5-1",
+            "until": "read11_1e"
+          },
+          {
+            "screen": 5,
+            "segment": 10,
+            "marker": "read11_2",
+            "action": 0,
+            "target": "#question-5-2",
+            "until": "read11_2e"
+          }
+        ]
+      },
+      "prompt": "평행사변형 $ABCD$가 직사각형이 되는 조건을 모두 고르시오.",
+      "choices": [
+        {
+          "label": "①",
+          "markdown": "$\\angle A=90^\\circ$"
+        },
+        {
+          "label": "②",
+          "markdown": "$\\overline{AB}=\\overline{BC}$"
+        },
+        {
+          "label": "③",
+          "markdown": "$\\overline{AC}=\\overline{BD}$"
+        },
+        {
+          "label": "④",
+          "markdown": "$\\overline{AC}\\perp\\overline{BD}$"
+        }
+      ],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ ①, ③",
+          "source": {
+            "screen": 5,
+            "segment": 10,
+            "marker": "q6",
+            "action": 0,
+            "ref": "r6"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "①, ③",
+          "source": {
+            "screen": 5,
+            "segment": 10,
+            "marker": "q6-s1",
+            "action": 0,
+            "ref": "r6",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. ①, ③ → 직사각형의 조건",
+          "source": {
+            "screen": 5,
+            "segment": 10,
+            "marker": "q4-s1",
+            "action": 0,
+            "ref": "r4"
+          }
+        },
+        {
+          "latex": "②, ④ → 마름모의 조건",
+          "source": {
+            "screen": 5,
+            "segment": 10,
+            "marker": "q5",
+            "action": 0,
+            "ref": "r5"
+          }
+        },
+        {
+          "latex": "∴ ①, ③",
+          "source": {
+            "screen": 5,
+            "segment": 10,
+            "marker": "q6",
+            "action": 0,
+            "ref": "r6"
+          }
+        }
+      ],
+      "id": "lecture:m2-5-7-rect-rhombus-square:3",
+      "externalId": "lecture:m2-5-7-rect-rhombus-square:3:25b3641aa753463eb7061fd2",
+      "questionType": "객관식",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "①, ③"
+      },
+      "solution": {
+        "markdown": "평행사변형에 직각 하나가 있거나 대각선 길이가 같으면 직사각형이다. ②와 ④는 마름모가 되는 조건이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 평행사변형에 직각 하나가 있거나 대각선 길이가 같으면 직사각형이다. ②와 ④는 마름모가 되는 조건이다.",
+        "③에서는 공통 변과 같아진 대각선을 이용해 두 삼각형을 SSS로 겹치면 이웃한 두 각이 같고, 합 180도의 절반이 90도다. 직각이 아닌 마름모는 ②와 ④의 반례다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 3,
+            "anchors": [
+              "q4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 11,
+            "marker": "s0",
+            "action": 0,
+            "target": "#q4",
+            "until": "s0e"
+          }
+        ]
+      },
+      "prompt": "정사각형 $ABCD$에서 두 대각선의 교점을 $O$라 할 때, $\\angle OAB$의 크기를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ ∠OAB=45°",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "s5",
+            "action": 0,
+            "ref": "t4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "45°",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "s5",
+            "action": 1,
+            "ref": "t4",
+            "from": 7,
+            "to": 9
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "O",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "s0-s1",
+            "action": 4,
+            "ref": "n5O"
+          }
+        },
+        {
+          "latex": "A",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "s0-s1",
+            "action": 5,
+            "ref": "n5A"
+          }
+        },
+        {
+          "latex": "B",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "s0-s1",
+            "action": 6,
+            "ref": "n5B"
+          }
+        },
+        {
+          "latex": "C",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "s0-s1",
+            "action": 7,
+            "ref": "n5C"
+          }
+        },
+        {
+          "latex": "D",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "s0-s1",
+            "action": 8,
+            "ref": "n5D"
+          }
+        },
+        {
+          "latex": "4. \\overline{OA}=\\overline{OB},",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "s1",
+            "action": 2,
+            "ref": "t1"
+          }
+        },
+        {
+          "latex": "∠AOB=90°",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "s2",
+            "action": 1,
+            "ref": "t1b"
+          }
+        },
+        {
+          "latex": "→ 직각이등변삼각형",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "s3",
+            "action": 0,
+            "ref": "t2"
+          }
+        },
+        {
+          "latex": "∠OAB=(180°−90°)÷2",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "s4",
+            "action": 1,
+            "ref": "t3"
+          }
+        },
+        {
+          "latex": "∴ ∠OAB=45°",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "s5",
+            "action": 0,
+            "ref": "t4"
+          }
+        }
+      ],
+      "id": "lecture:m2-5-7-rect-rhombus-square:4",
+      "externalId": "lecture:m2-5-7-rect-rhombus-square:4:25b3641aa753463eb7061fd2",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [
+        {
+          "id": "lecture:m2-5-7-rect-rhombus-square:figure:square",
+          "role": "prompt",
+          "choiceIndex": 0,
+          "sourceWidthMm": 53,
+          "altText": "정사각형 ABCD와 대각선의 교점 O.",
+          "source": {
+            "kind": "board-actions",
+            "actions": [
+              {
+                "segment": 11,
+                "marker": "s0-s1"
+              }
+            ]
+          },
+          "spec": {
+            "version": "board-check-1",
+            "actions": [
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1680,
+                    580
+                  ],
+                  [
+                    1680,
+                    740
+                  ],
+                  [
+                    1840,
+                    740
+                  ],
+                  [
+                    1840,
+                    580
+                  ]
+                ],
+                "closed": true,
+                "sides": true
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1680,
+                    580
+                  ],
+                  [
+                    1840,
+                    740
+                  ]
+                ]
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1680,
+                    740
+                  ],
+                  [
+                    1840,
+                    580
+                  ]
+                ]
+              },
+              {
+                "type": "pt",
+                "x": 1760,
+                "y": 660
+              },
+              {
+                "type": "write",
+                "id": "n5O",
+                "text": "O",
+                "x": 1786,
+                "y": 678.24,
+                "size": 34,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "n5A",
+                "text": "A",
+                "x": 1657.3725830020305,
+                "y": 573.9325830020305,
+                "size": 46,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "n5B",
+                "text": "B",
+                "x": 1657.3725830020305,
+                "y": 779.1874169979694,
+                "size": 46,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "n5C",
+                "text": "C",
+                "x": 1862.6274169979695,
+                "y": 779.1874169979694,
+                "size": 46,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "n5D",
+                "text": "D",
+                "x": 1862.6274169979695,
+                "y": 573.9325830020305,
+                "size": 46,
+                "gn": 1,
+                "align": "center"
+              }
+            ]
+          },
+          "svg": "<svg viewBox=\"0 0 254 284\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"scale(1.000000000)\"><g transform=\"translate(-1633 -518)\"><path d=\"M 1680.0 580.0 L 1680.0 740.0 L 1840.0 740.0 L 1840.0 580.0 Z\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1680.0 580.0 L 1840.0 740.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1680.0 740.0 L 1840.0 580.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><circle cx=\"1760.0\" cy=\"660.0\" r=\"5.5\" fill=\"#000\" /><text x=\"1786.0\" y=\"678.2\" font-size=\"34\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"O\">O</text><text x=\"1657.4\" y=\"573.9\" font-size=\"46\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"A\">A</text><text x=\"1657.4\" y=\"779.2\" font-size=\"46\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"B\">B</text><text x=\"1862.6\" y=\"779.2\" font-size=\"46\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"C\">C</text><text x=\"1862.6\" y=\"573.9\" font-size=\"46\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"D\">D</text></g></g></svg>",
+          "sha256": "3a2c05363907e863585db9adfab8415098a1267aefbbe08d2c3eab08d0352283",
+          "widthPx": 254,
+          "heightPx": 284
+        }
+      ],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$45^\\circ$"
+      },
+      "solution": {
+        "markdown": "정사각형 대각선은 서로 수직이고 교점에서 같은 거리라 AOB는 직각이등변삼각형이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 정사각형 대각선은 서로 수직이고 교점에서 같은 거리라 AOB는 직각이등변삼각형이다.",
+        "정사각형의 대각선 AC는 꼭짓각 A를 이등분한다. $90^\\circ/2=45^\\circ$이다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "a8d3df42bfb4a2430d2797b33c38d56af6434b0277859aa439b0901691637d97"
+  }
+}

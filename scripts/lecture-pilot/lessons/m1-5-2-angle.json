@@ -1,0 +1,1593 @@
+{
+ "id": "m1-5-2-angle",
+ "title": "각",
+ "grade": "중1",
+ "chapter": "5. 기본 도형",
+ "section": "각",
+ "order": 2,
+ "unitLabel": "중1 · Ⅴ. 기본 도형",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "각",
+   "unit": "중1 · Ⅴ. 기본 도형",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>각 $AOB$</b> &nbsp;<span id=\"d-ang\">한 점 $O$에서 시작하는 두 반직선 $OA$, $OB$로 이루어진 도형</span>"
+    },
+    {
+     "kind": "line",
+     "html": "기호 &nbsp;<span id=\"d-sym\">$\\angle AOB$, $\\angle BOA$, $\\angle O$, $\\angle a$</span><br>어느 각인지 분명할 때는 $\\angle O$로도 쓴다."
+    },
+    {
+     "kind": "box",
+     "html": "<b>각의 크기</b><br><span id=\"d-size\">꼭짓점 $O$를 중심으로 $\\overrightarrow{OB}$가 $\\overrightarrow{OA}$까지 회전한 양</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-same\">$\\angle AOB$는 각의 크기도 나타낸다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "각의 분류",
+   "unit": "중1 · Ⅴ. 기본 도형",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>평각</b> &nbsp;<span id=\"k-flat\">두 변이 한 직선을 이루는 각</span> &nbsp;($180^\\circ$)"
+    },
+    {
+     "kind": "box",
+     "html": "<b>직각</b> &nbsp;<span id=\"k-right\">평각의 크기의 $\\frac{1}{2}$인 각</span> &nbsp;($90^\\circ$)"
+    },
+    {
+     "kind": "line",
+     "html": "<b>예각</b> &nbsp;<span id=\"k-acute\">$0^\\circ$보다 크고 $90^\\circ$보다 작은 각</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<b>둔각</b> &nbsp;<span id=\"k-obtuse\">$90^\\circ$보다 크고 $180^\\circ$보다 작은 각</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"k-note\">직각, 평각은 예각도 둔각도 아니다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "맞꼭지각",
+   "unit": "중1 · Ⅴ. 기본 도형",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>교각</b> &nbsp;<span id=\"t-cross\">두 직선이 한 점에서 만날 때 생기는 네 각</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<b>맞꼭지각</b> &nbsp;<span id=\"t-vert\">교각 중 서로 마주 보는 두 각</span><br>$\\angle a$와 $\\angle c$, &nbsp;$\\angle b$와 $\\angle d$"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"t-eq\">맞꼭지각의 크기는 서로 같다.</span><br>$\\angle a=\\angle c$, &nbsp;$\\angle b=\\angle d$"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "직교와 수직이등분선",
+   "unit": "중1 · Ⅴ. 기본 도형",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>직교</b> &nbsp;두 직선 $AB$, $CD$의 <span id=\"o-def\">교각이 직각</span>일 때<br>$\\overleftrightarrow{AB}\\perp\\overleftrightarrow{CD}$"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"o-sus\">서로 수직이고, 한 직선은 다른 직선의 수선이다.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<b>수직이등분선</b><br><span id=\"o-bis\">선분 $AB$의 중점 $M$을 지나고 $\\overline{AB}$에 수직인 직선 $l$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"o-both\">$l\\perp\\overline{AB}$, &nbsp;$\\overline{AM}=\\overline{MB}$</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "4",
+   "heading": "수선의 발",
+   "unit": "중1 · Ⅴ. 기본 도형",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>수선의 발</b><br><span id=\"h-foot\">직선 $l$ 밖의 점 $P$에서 $l$에 그은 수선과 $l$의 교점 $H$</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<b>점 $P$와 직선 $l$ 사이의 거리</b><br><span id=\"h-dist\">$\\overline{PH}$의 길이</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"h-short\">$\\overline{PH}$는 점 $P$와 직선 $l$ 위의 점을 잇는 선분 중 가장 짧다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 5,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중1 · Ⅴ. 기본 도형",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. 맞꼭지각인 두 각의 크기가 $(3x-10)^\\circ$, $(x+50)^\\circ$일 때, $x$의 값을 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. 세 각 $x^\\circ$, $2x^\\circ$, $(x+20)^\\circ$가 평각을 이룰 때,<br>$x$의 값을 구하시오.</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "이번 시간에는 [[a0]]각을 배워 볼게요. [[a1]]한 점 오에서 시작하는 [[a2]]두 반직선 오에이와 [[a3]]오비로 이루어진 도형을 [[a4]]각 에이오비라고 합니다. 점 오는 각의 꼭짓점, 두 반직선은 각의 변이에요.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "pt",
+      "x": 1130,
+      "y": 620
+     },
+     {
+      "type": "write",
+      "id": "o0",
+      "text": "O",
+      "x": 1096.1,
+      "y": 670.4599999999999,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "a2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1130,
+        620
+       ],
+       [
+        1750.0,
+        620.0
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "pt",
+      "x": 1530.0,
+      "y": 620.0
+     },
+     {
+      "type": "write",
+      "id": "a0",
+      "text": "A",
+      "x": 1530.0,
+      "y": 680.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "a3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1130,
+        620
+       ],
+       [
+        1559.0,
+        260.0
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "pt",
+      "x": 1436.4,
+      "y": 362.9
+     },
+     {
+      "type": "write",
+      "id": "b0",
+      "text": "B",
+      "x": 1408.1,
+      "y": 345.76,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "a4": [
+     {
+      "type": "underline",
+      "target": "#d-ang",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]각 에이오비는 기호로 이렇게 써요. 꼭짓점 오를 가운데에 씁니다. [[b2]]각 비오에이라고 써도 같은 각이에요. [[b3]]꼭짓점 오에서 어느 각을 가리키는지 분명하면 각 오라고도 써요. [[b4]]또는 각 안에 소문자 에이를 붙여 각 에이라고 불러요.",
+   "actions": {
+    "b1": [
+     {
+      "type": "write",
+      "id": "s1",
+      "text": "∠AOB",
+      "x": 1040,
+      "y": 790,
+      "size": 58,
+      "gn": 4
+     }
+    ],
+    "b2": [
+     {
+      "type": "write",
+      "id": "s2",
+      "text": "= ∠BOA",
+      "x": 0,
+      "y": 790,
+      "size": 58,
+      "after": "s1",
+      "gn": 6
+     }
+    ],
+    "b3": [
+     {
+      "type": "write",
+      "id": "s3",
+      "text": "= ∠O",
+      "x": 0,
+      "y": 790,
+      "size": 58,
+      "after": "s2",
+      "gn": 4
+     }
+    ],
+    "b4": [
+     {
+      "type": "arc",
+      "cx": 1130,
+      "cy": 620,
+      "r": 70,
+      "a0": 0,
+      "a1": 40,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "la",
+      "text": "a",
+      "x": 1228.7,
+      "y": 599.94,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "s4",
+      "text": "= ∠a",
+      "x": 0,
+      "y": 790,
+      "size": 58,
+      "after": "s3",
+      "gn": 4
+     },
+     {
+      "type": "underline",
+      "target": "#d-sym",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]각의 크기는 꼭짓점 오를 중심으로 반직선 오비가 반직선 오에이까지 돌아간 양이에요. [[c2]]기호 각 에이오비는 이 각의 크기를 나타내기도 해요. [[c3]]이 각의 크기가 40도이면, 각 에이오비는 40도라고 씁니다.",
+   "actions": {
+    "c1": [
+     {
+      "type": "underline",
+      "target": "#d-size",
+      "style": "line"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1269.8,
+        514.7
+       ],
+       [
+        1274.0,
+        520.5
+       ],
+       [
+        1277.9,
+        526.5
+       ],
+       [
+        1281.7,
+        532.7
+       ],
+       [
+        1285.1,
+        539.0
+       ],
+       [
+        1288.3,
+        545.4
+       ],
+       [
+        1291.3,
+        552.0
+       ],
+       [
+        1293.9,
+        558.7
+       ],
+       [
+        1296.3,
+        565.5
+       ],
+       [
+        1298.4,
+        572.4
+       ],
+       [
+        1300.2,
+        579.4
+       ],
+       [
+        1301.7,
+        586.4
+       ],
+       [
+        1303.0,
+        593.5
+       ],
+       [
+        1303.9,
+        600.6
+       ],
+       [
+        1304.6,
+        607.8
+       ]
+      ],
+      "arrow": true,
+      "color": "blue"
+     }
+    ],
+    "c2": [
+     {
+      "type": "underline",
+      "target": "#d-same",
+      "style": "line"
+     }
+    ],
+    "c3": [
+     {
+      "type": "write",
+      "id": "s5",
+      "text": "∠AOB=40°",
+      "x": 1040,
+      "y": 910,
+      "size": 58,
+      "gn": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d0]]이번에는 각을 크기에 따라 나누어 볼게요. [[d1]]각의 두 변이 꼭짓점을 사이에 두고 한 직선을 이루면, 이 각을 평각이라고 해요. 평각의 크기는 180도입니다. [[d2]]평각의 크기의 2분의 1, 그러니까 90도인 각은 직각이에요.",
+   "actions": {
+    "d0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "d1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1040,
+        380
+       ],
+       [
+        1380,
+        380
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "pt",
+      "x": 1210,
+      "y": 380
+     },
+     {
+      "type": "arc",
+      "cx": 1210,
+      "cy": 380,
+      "r": 40,
+      "a0": 0,
+      "a1": 180,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "f1",
+      "text": "180°",
+      "x": 1210,
+      "y": 323.12,
+      "size": 42,
+      "gn": 4,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n1",
+      "text": "평각",
+      "x": 1210,
+      "y": 498.0,
+      "size": 50,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "underline",
+      "target": "#k-flat",
+      "style": "line"
+     }
+    ],
+    "d2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1790.0,
+        420.0
+       ],
+       [
+        1530,
+        420
+       ],
+       [
+        1530.0,
+        230.0
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "rightangle",
+      "x": 1530,
+      "y": 420,
+      "a1": 0,
+      "a2": 90,
+      "s": 30
+     },
+     {
+      "type": "write",
+      "id": "f2",
+      "text": "90°",
+      "x": 1588.0,
+      "y": 377.12,
+      "size": 42,
+      "gn": 3,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n2",
+      "text": "직각",
+      "x": 1660,
+      "y": 498.0,
+      "size": 50,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "underline",
+      "target": "#k-right",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[e1]]크기가 0도보다 크고 90도보다 작은 각을 예각, [[e2]]90도보다 크고 180도보다 작은 각을 둔각이라고 합니다. [[e3]]여기서 조심할 점이 있어요. 90도인 직각은 예각도 둔각도 아니에요. 180도인 평각도 둔각이 아닙니다. 끝에 있는 값은 들어가지 않아요.",
+   "actions": {
+    "e1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1360.0,
+        830.0
+       ],
+       [
+        1080,
+        830
+       ],
+       [
+        1227.8,
+        653.8
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "arc",
+      "cx": 1080,
+      "cy": 830,
+      "r": 60,
+      "a0": 0,
+      "a1": 50,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "n3",
+      "text": "예각",
+      "x": 1210,
+      "y": 923.0,
+      "size": 50,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "underline",
+      "target": "#k-acute",
+      "style": "line"
+     }
+    ],
+    "e2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1820.0,
+        830.0
+       ],
+       [
+        1600,
+        830
+       ],
+       [
+        1473.8,
+        649.8
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "arc",
+      "cx": 1600,
+      "cy": 830,
+      "r": 50,
+      "a0": 0,
+      "a1": 125,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "n4",
+      "text": "둔각",
+      "x": 1650,
+      "y": 923.0,
+      "size": 50,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "underline",
+      "target": "#k-obtuse",
+      "style": "line"
+     }
+    ],
+    "e3": [
+     {
+      "type": "underline",
+      "target": "#k-note",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[f0]]이번에는 두 직선이 만날 때 생기는 각을 볼게요. [[f1]]두 직선이 한 점에서 만나면 [[f2]]이렇게 네 개의 각이 생겨요. 이 네 각을 두 직선의 교각이라고 합니다.",
+   "actions": {
+    "f0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "f1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1048.1,
+        317.4
+       ],
+       [
+        1611.9,
+        522.6
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1162.9,
+        619.2
+       ],
+       [
+        1497.1,
+        220.8
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "pt",
+      "x": 1330,
+      "y": 420
+     }
+    ],
+    "f2": [
+     {
+      "type": "write",
+      "id": "va",
+      "text": "a",
+      "x": 1426.6,
+      "y": 411.38,
+      "size": 48,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "vb",
+      "text": "b",
+      "x": 1306.2,
+      "y": 348.38,
+      "size": 48,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "vc",
+      "text": "c",
+      "x": 1233.4,
+      "y": 463.17999999999995,
+      "size": 48,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "vd",
+      "text": "d",
+      "x": 1353.8,
+      "y": 526.18,
+      "size": 48,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "underline",
+      "target": "#t-cross",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[g1]]교각 중에서 각 에이와 각 씨처럼 서로 마주 보는 두 각을 맞꼭지각이라고 해요. [[g2]]각 비와 각 디도 서로 마주 보니까 맞꼭지각이에요.",
+   "actions": {
+    "g1": [
+     {
+      "type": "arc",
+      "cx": 1330,
+      "cy": 420,
+      "r": 58,
+      "a0": -20,
+      "a1": 50,
+      "color": "yellow"
+     },
+     {
+      "type": "arc",
+      "cx": 1330,
+      "cy": 420,
+      "r": 58,
+      "a0": 160,
+      "a1": 230,
+      "color": "yellow"
+     },
+     {
+      "type": "underline",
+      "target": "#t-vert",
+      "style": "line"
+     }
+    ],
+    "g2": [
+     {
+      "type": "arc",
+      "cx": 1330,
+      "cy": 420,
+      "r": 36,
+      "a0": 50,
+      "a1": 160,
+      "color": "pink"
+     },
+     {
+      "type": "arc",
+      "cx": 1330,
+      "cy": 420,
+      "r": 36,
+      "a0": 230,
+      "a1": 340,
+      "color": "pink"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[h1]]맞꼭지각의 크기는 서로 같아요. 왜 그런지 볼까요? [[h2]]각 에이와 각 비는 합쳐서 평각을 이루니까 180도예요. [[h3]]각 비와 각 씨도 합쳐서 평각이니까 180도. [[h4]]둘 다 180도에서 각 비를 뺀 크기니까, 각 에이와 각 씨는 같습니다. 같은 방법으로 각 비와 각 디도 같아요.",
+   "actions": {
+    "h1": [
+     {
+      "type": "underline",
+      "target": "#t-eq",
+      "style": "line"
+     }
+    ],
+    "h2": [
+     {
+      "type": "write",
+      "id": "e1",
+      "text": "∠a+∠b=180°",
+      "x": 1080,
+      "y": 720,
+      "size": 58,
+      "gn": 10
+     }
+    ],
+    "h3": [
+     {
+      "type": "write",
+      "id": "e2",
+      "text": "∠b+∠c=180°",
+      "x": 1080,
+      "y": 820,
+      "size": 58,
+      "gn": 10
+     }
+    ],
+    "h4": [
+     {
+      "type": "write",
+      "id": "e3",
+      "text": "∠a=∠c",
+      "x": 1040,
+      "y": 930,
+      "size": 58,
+      "gn": 5
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "e3",
+       "from": 0,
+       "to": 4
+      },
+      "pad": 10
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[i0]]교각 가운데 특별한 경우가 있어요. [[i1]]두 직선 에이비와 씨디의 [[i2-s1]]교각이 [[i2]]직각일 때, 두 직선은 서로 직교한다고 해요. [[i3]]기호로는 직선 에이비 수직 직선 씨디라고 씁니다. [[i4]]이때 두 직선은 서로 수직이고, 한 직선을 다른 직선의 수선이라고 해요.",
+   "actions": {
+    "i0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "i1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1040,
+        380
+       ],
+       [
+        1460,
+        380
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1250,
+        200
+       ],
+       [
+        1250,
+        560
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "pt",
+      "x": 1090,
+      "y": 380
+     },
+     {
+      "type": "write",
+      "id": "c3A",
+      "text": "A",
+      "x": 1090.0,
+      "y": 440.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "pt",
+      "x": 1410,
+      "y": 380
+     },
+     {
+      "type": "write",
+      "id": "c3B",
+      "text": "B",
+      "x": 1410.0,
+      "y": 440.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "pt",
+      "x": 1250,
+      "y": 240
+     },
+     {
+      "type": "write",
+      "id": "c3C",
+      "text": "C",
+      "x": 1284.0,
+      "y": 256.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "pt",
+      "x": 1250,
+      "y": 520
+     },
+     {
+      "type": "write",
+      "id": "c3D",
+      "text": "D",
+      "x": 1284.0,
+      "y": 536.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "i2-s1": [
+     {
+      "type": "underline",
+      "target": "#o-def",
+      "style": "line"
+     }
+    ],
+    "i2": [
+     {
+      "type": "rightangle",
+      "x": 1250,
+      "y": 380,
+      "a1": 0,
+      "a2": 90,
+      "s": 30
+     }
+    ],
+    "i3": [
+     {
+      "type": "write",
+      "id": "pp",
+      "text": "\\l{AB} ⊥ \\l{CD}",
+      "x": 1520,
+      "y": 400,
+      "size": 60,
+      "gn": 9
+     }
+    ],
+    "i4": [
+     {
+      "type": "underline",
+      "target": "#o-sus",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[j1]]이번에는 선분 에이비가 있어요. [[j2]]선분 에이비의 중점 엠을 지나고 [[j3]]선분 에이비에 수직인 직선 엘을 선분 에이비의 수직이등분선이라고 합니다. [[j4]]그러니까 직선 엘은 선분 에이비와 수직이고, [[j5]]선분 에이엠과 선분 엠비의 길이가 같아요. 수직과 이등분, 두 가지를 모두 갖춰야 해요.",
+   "actions": {
+    "j1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1080,
+        780
+       ],
+       [
+        1480,
+        780
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "pt",
+      "x": 1080,
+      "y": 780
+     },
+     {
+      "type": "write",
+      "id": "m3A",
+      "text": "A",
+      "x": 1080.0,
+      "y": 840.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "pt",
+      "x": 1480,
+      "y": 780
+     },
+     {
+      "type": "write",
+      "id": "m3B",
+      "text": "B",
+      "x": 1480.0,
+      "y": 840.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "j2": [
+     {
+      "type": "pt",
+      "x": 1280,
+      "y": 780
+     },
+     {
+      "type": "write",
+      "id": "m3M",
+      "text": "M",
+      "x": 1316.8,
+      "y": 833.3599999999999,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1180.0,
+        793.0
+       ],
+       [
+        1180.0,
+        767.0
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1380.0,
+        793.0
+       ],
+       [
+        1380.0,
+        767.0
+       ]
+      ],
+      "color": "pink"
+     }
+    ],
+    "j3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1280,
+        620
+       ],
+       [
+        1280,
+        950
+       ]
+      ],
+      "color": "yellow",
+      "lw": 1.2
+     },
+     {
+      "type": "rightangle",
+      "x": 1280,
+      "y": 780,
+      "a1": 0,
+      "a2": 90,
+      "s": 26
+     },
+     {
+      "type": "write",
+      "id": "l3",
+      "text": "l",
+      "x": 1298,
+      "y": 650,
+      "size": 50,
+      "gn": 1,
+      "color": "yellow"
+     },
+     {
+      "type": "underline",
+      "target": "#o-bis",
+      "style": "line"
+     }
+    ],
+    "j4": [
+     {
+      "type": "write",
+      "id": "bs1",
+      "text": "l ⊥ \\o{AB}",
+      "x": 1560,
+      "y": 740,
+      "size": 58,
+      "gn": 7
+     }
+    ],
+    "j5": [
+     {
+      "type": "write",
+      "id": "bs2",
+      "text": "\\o{AM}=\\o{MB}",
+      "x": 1560,
+      "y": 860,
+      "size": 58,
+      "gn": 7
+     },
+     {
+      "type": "underline",
+      "target": "#o-both",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "이번에는 직선 밖의 점을 생각해 볼게요. [[k1]]직선 엘 위에 있지 않은 점 피에서 [[k2]]직선 엘에 수선을 그어요. [[k3]]이 수선과 직선 엘이 만나는 점 에이치를, 점 피에서 직선 엘에 내린 [[k0]]수선의 발이라고 합니다.",
+   "actions": {
+    "k1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1040,
+        620
+       ],
+       [
+        1820,
+        620
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "write",
+      "id": "l4",
+      "text": "l",
+      "x": 1800,
+      "y": 598,
+      "size": 50,
+      "gn": 1
+     },
+     {
+      "type": "pt",
+      "x": 1400,
+      "y": 300
+     },
+     {
+      "type": "write",
+      "id": "p4",
+      "text": "P",
+      "x": 1400.0,
+      "y": 276.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "k2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1400,
+        300
+       ],
+       [
+        1400,
+        620
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "rightangle",
+      "x": 1400,
+      "y": 620,
+      "a1": 0,
+      "a2": 90,
+      "s": 26
+     }
+    ],
+    "k3": [
+     {
+      "type": "pt",
+      "x": 1400,
+      "y": 620
+     },
+     {
+      "type": "write",
+      "id": "h4",
+      "text": "H",
+      "x": 1370,
+      "y": 682.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "underline",
+      "target": "#h-foot",
+      "style": "line"
+     }
+    ],
+    "k0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-4",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "[[l1]]점 피에서 직선 엘 위의 다른 점까지 선분을 그어 보면, [[l2]]모두 선분 피에이치보다 길어요. [[l3]]선분 피에이치가 가장 짧죠. 그래서 선분 피에이치의 길이를 점 피와 직선 엘 사이의 거리라고 합니다. [[l4]]선분 피에이치가 3센티미터이면, 점 피와 직선 엘 사이의 거리는 3센티미터예요.",
+   "actions": {
+    "l1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1400,
+        300
+       ],
+       [
+        1130,
+        620
+       ]
+      ],
+      "dash": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1400,
+        300
+       ],
+       [
+        1690,
+        620
+       ]
+      ],
+      "dash": true
+     },
+     {
+      "type": "pt",
+      "x": 1130,
+      "y": 620
+     },
+     {
+      "type": "pt",
+      "x": 1690,
+      "y": 620
+     }
+    ],
+    "l2": [
+     {
+      "type": "underline",
+      "target": "#h-short",
+      "style": "line"
+     }
+    ],
+    "l3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1400,
+        300
+       ],
+       [
+        1400,
+        620
+       ]
+      ],
+      "color": "yellow",
+      "lw": 1.3
+     },
+     {
+      "type": "underline",
+      "target": "#h-dist",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "hd",
+      "text": "(점 P와 직선 l 사이의 거리)=\\o{PH}",
+      "x": 1040,
+      "y": 790,
+      "size": 50,
+      "gn": 22
+     }
+    ],
+    "l4": [
+     {
+      "type": "write",
+      "id": "h3",
+      "text": "\\o{PH}=3cm → 거리 3cm",
+      "x": 1040,
+      "y": 900,
+      "size": 50,
+      "gn": 16
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[m0]]확인 문제입니다. 첫 번째, [[read_q1]]맞꼭지각인 두 각의 크기가 삼 엑스 빼기 십 도, 엑스 더하기 오십 도예요. 엑스의 값을 구해 볼게요.[[read_q1_end]] [[m1]]그림을 보면 [[m2]]맞꼭지각의 크기는 서로 같으니까 3엑스 빼기 10은 엑스 더하기 50. [[m3]]정리하면 2엑스는 60, [[m4]]엑스는 30입니다. 두 각을 더해서 180으로 놓으면 안 돼요. 맞꼭지각은 크기가 같다는 성질을 써야 합니다.",
+   "actions": {
+    "m1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1043.2,
+        313.5
+       ],
+       [
+        1476.5,
+        389.9
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1195.3,
+        500.4
+       ],
+       [
+        1308.1,
+        190.3
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "arc",
+      "cx": 1250,
+      "cy": 350,
+      "r": 52,
+      "a0": -10,
+      "a1": 70,
+      "color": "yellow"
+     },
+     {
+      "type": "arc",
+      "cx": 1250,
+      "cy": 350,
+      "r": 52,
+      "a0": 170,
+      "a1": 250,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "qa",
+      "text": "(3x-10)°",
+      "x": 1389.9,
+      "y": 277.72,
+      "size": 42,
+      "gn": 8,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "qb",
+      "text": "(x+50)°",
+      "x": 1117.6,
+      "y": 435.52,
+      "size": 42,
+      "gn": 7,
+      "align": "center"
+     }
+    ],
+    "m2": [
+     {
+      "type": "write",
+      "id": "q11",
+      "text": "3x-10=x+50",
+      "x": 1530,
+      "y": 290,
+      "size": 56,
+      "gn": 10
+     }
+    ],
+    "m3": [
+     {
+      "type": "write",
+      "id": "q12",
+      "text": "2x=60",
+      "x": 1530,
+      "y": 390,
+      "size": 56,
+      "gn": 5
+     }
+    ],
+    "m4": [
+     {
+      "type": "write",
+      "id": "q13",
+      "text": "∴ x=30",
+      "x": 1500,
+      "y": 490,
+      "size": 56,
+      "gn": 6
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "q13",
+       "from": 2,
+       "to": 5
+      },
+      "pad": 10
+     }
+    ],
+    "read_q1": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "read_q1_end"
+     }
+    ]
+   },
+   "screen": 5
+  },
+  {
+   "say": "[[n0]]두 번째, [[read_q2]]세 각 엑스 도, 이 엑스 도, 엑스 더하기 이십 도가 모여 평각을 이루고 있어요. 엑스의 값을 구해 볼게요.[[read_q2_end]] [[n1]]그림에서 [[n2]]평각은 180도니까 세 각의 크기의 합이 180도예요. [[n3]]정리하면 4엑스 더하기 20은 180, 4엑스는 160, [[n4]]엑스는 40입니다.",
+   "actions": {
+    "n1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1040,
+        870
+       ],
+       [
+        1420,
+        870
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1230,
+        870
+       ],
+       [
+        1383.2,
+        741.4
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1230,
+        870
+       ],
+       [
+        1130.0,
+        696.8
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "pt",
+      "x": 1230,
+      "y": 870
+     },
+     {
+      "type": "write",
+      "id": "r1",
+      "text": "x°",
+      "x": 1319.3,
+      "y": 852.62,
+      "size": 42,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "r2",
+      "text": "2x°",
+      "x": 1245.3,
+      "y": 798.42,
+      "size": 42,
+      "gn": 3,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "r3",
+      "text": "(x+20)°",
+      "x": 1097.6,
+      "y": 814.72,
+      "size": 42,
+      "gn": 7,
+      "align": "center"
+     }
+    ],
+    "n2": [
+     {
+      "type": "write",
+      "id": "q21",
+      "text": "x+2x+(x+20)=180",
+      "x": 1450,
+      "y": 680,
+      "size": 50,
+      "gn": 15
+     }
+    ],
+    "n3": [
+     {
+      "type": "write",
+      "id": "q22",
+      "text": "4x=160",
+      "x": 1480,
+      "y": 780,
+      "size": 56,
+      "gn": 6
+     }
+    ],
+    "n4": [
+     {
+      "type": "write",
+      "id": "q23",
+      "text": "∴ x=40",
+      "x": 1450,
+      "y": 880,
+      "size": 56,
+      "gn": 6
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "q23",
+       "from": 2,
+       "to": 5
+      },
+      "pad": 10
+     }
+    ],
+    "read_q2": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "read_q2_end"
+     }
+    ]
+   }
+  },
+  {
+   "say": "오늘은 각과 각의 분류, 맞꼭지각, 직교와 수직이등분선, 수선의 발을 배웠어요. 다음 시간에는 두 직선의 위치 관계를 배워 보겠습니다.",
+   "actions": {}
+  }
+ ]
+}

@@ -1,0 +1,651 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-5-2-angle",
+    "unitCode": "J10502",
+    "grade": "중1",
+    "chapter": "5. 기본 도형",
+    "section": "각"
+  },
+  "sourceRevision": "4003d878019bf5a019da68dd3c09c8f3022c2de89a2b3ddd7f54c8cea4426c2c",
+  "editionRevision": "8511e081256dcdd39e4eac48fbf42c49af98a7a258b340ee7fa362ac400919b2",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-5-2-angle",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "m1",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1043.2,
+            313.5
+          ],
+          [
+            1476.5,
+            389.9
+          ]
+        ],
+        "lw": 1.1
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "m1",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1195.3,
+            500.4
+          ],
+          [
+            1308.1,
+            190.3
+          ]
+        ],
+        "lw": 1.1
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "m1",
+        "action": 2
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1250,
+        "cy": 350,
+        "r": 52,
+        "a0": -10,
+        "a1": 70,
+        "color": "yellow"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "m1",
+        "action": 3
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1250,
+        "cy": 350,
+        "r": 52,
+        "a0": 170,
+        "a1": 250,
+        "color": "yellow"
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 13,
+        "marker": "n1",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1040,
+            870
+          ],
+          [
+            1420,
+            870
+          ]
+        ],
+        "lw": 1.1
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 13,
+        "marker": "n1",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1230,
+            870
+          ],
+          [
+            1383.2,
+            741.4
+          ]
+        ],
+        "lw": 1.1
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 13,
+        "marker": "n1",
+        "action": 2
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1230,
+            870
+          ],
+          [
+            1130,
+            696.8
+          ]
+        ],
+        "lw": 1.1
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 13,
+        "marker": "n1",
+        "action": 3
+      },
+      "data": {
+        "type": "pt",
+        "x": 1230,
+        "y": 870
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 12,
+            "marker": "read_q1",
+            "action": 0,
+            "target": "#q1",
+            "until": "read_q1_end"
+          }
+        ]
+      },
+      "prompt": "맞꼭지각인 두 각의 크기가 $(3x-10)^\\circ$, $(x+50)^\\circ$일 때, $x$의 값을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=30",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m4",
+            "action": 0,
+            "ref": "q13"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=30",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m4",
+            "action": 1,
+            "ref": "q13",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "(3x-10)°",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m1",
+            "action": 4,
+            "ref": "qa"
+          }
+        },
+        {
+          "latex": "(x+50)°",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m1",
+            "action": 5,
+            "ref": "qb"
+          }
+        },
+        {
+          "latex": "3x-10=x+50",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m2",
+            "action": 0,
+            "ref": "q11"
+          }
+        },
+        {
+          "latex": "2x=60",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m3",
+            "action": 0,
+            "ref": "q12"
+          }
+        },
+        {
+          "latex": "∴ x=30",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m4",
+            "action": 0,
+            "ref": "q13"
+          }
+        }
+      ],
+      "id": "lecture:m1-5-2-angle:1",
+      "externalId": "lecture:m1-5-2-angle:1:8511e081256dcdd39e4eac48",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [
+        {
+          "id": "lecture:m1-5-2-angle:figure:vertical",
+          "role": "prompt",
+          "choiceIndex": 0,
+          "sourceWidthMm": 65,
+          "altText": "서로 마주 보는 두 각에 각각 식이 붙어 있는 교차하는 두 직선.",
+          "source": {
+            "kind": "board-actions",
+            "actions": [
+              {
+                "segment": 12,
+                "marker": "m1"
+              }
+            ]
+          },
+          "spec": {
+            "version": "board-check-1",
+            "actions": [
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1043.2,
+                    313.5
+                  ],
+                  [
+                    1476.5,
+                    389.9
+                  ]
+                ],
+                "lw": 1.1
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1195.3,
+                    500.4
+                  ],
+                  [
+                    1308.1,
+                    190.3
+                  ]
+                ],
+                "lw": 1.1
+              },
+              {
+                "type": "arc",
+                "cx": 1250,
+                "cy": 350,
+                "r": 52,
+                "a0": -10,
+                "a1": 70,
+                "color": "yellow"
+              },
+              {
+                "type": "arc",
+                "cx": 1250,
+                "cy": 350,
+                "r": 52,
+                "a0": 170,
+                "a1": 250,
+                "color": "yellow"
+              },
+              {
+                "type": "write",
+                "id": "qa",
+                "text": "(3x-10)°",
+                "x": 1389.9,
+                "y": 277.72,
+                "size": 42,
+                "gn": 8,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "qb",
+                "text": "(x+50)°",
+                "x": 1117.6,
+                "y": 435.52,
+                "size": 42,
+                "gn": 7,
+                "align": "center"
+              }
+            ]
+          },
+          "svg": "<svg viewBox=\"0 0 496 329\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"scale(1.000000000)\"><g transform=\"translate(-1013 -181)\"><path d=\"M 1043.2 313.5 L 1476.5 389.9\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.53\" stroke-linejoin=\"round\" /><path d=\"M 1195.3 500.4 L 1308.1 190.3\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.53\" stroke-linejoin=\"round\" /><path d=\"M 1301.2 359.0 L 1301.7 355.4 L 1302.0 351.8 L 1302.0 348.2 L 1301.7 344.6 L 1301.2 341.0 L 1300.5 337.4 L 1299.5 333.9 L 1298.2 330.5 L 1296.7 327.2 L 1295.0 324.0 L 1293.1 320.9 L 1291.0 318.0 L 1288.6 315.2 L 1286.1 312.6 L 1283.4 310.2 L 1280.6 307.9 L 1277.6 305.9 L 1274.4 304.1 L 1271.2 302.5 L 1267.8 301.1\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1198.8 341.0 L 1198.3 344.6 L 1198.0 348.2 L 1198.0 351.8 L 1198.3 355.4 L 1198.8 359.0 L 1199.5 362.6 L 1200.5 366.1 L 1201.8 369.5 L 1203.3 372.8 L 1205.0 376.0 L 1206.9 379.1 L 1209.0 382.0 L 1211.4 384.8 L 1213.9 387.4 L 1216.6 389.8 L 1219.4 392.1 L 1222.4 394.1 L 1225.6 395.9 L 1228.8 397.5 L 1232.2 398.9\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1389.9\" y=\"277.7\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"(3x-10)°\">(3x-10)°</text><text x=\"1117.6\" y=\"435.5\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"(x+50)°\">(x+50)°</text></g></g></svg>",
+          "sha256": "408e67cbe713003ee1d29788ba2a5861848e956a0b14cca469657e107b7231a7",
+          "widthPx": 496,
+          "heightPx": 329
+        }
+      ],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=30$"
+      },
+      "solution": {
+        "markdown": "맞꼭지각은 크기가 같아 $3x-10=x+50$이다. $2x=60$을 푼다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 맞꼭지각은 크기가 같아 $3x-10=x+50$이다. $2x=60$을 푼다.",
+        "30을 각각 넣으면 $90-10=30+50=80$으로 같다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "read_q2",
+            "action": 0,
+            "target": "#q2",
+            "until": "read_q2_end"
+          }
+        ]
+      },
+      "prompt": "세 각 $x^\\circ$, $2x^\\circ$, $(x+20)^\\circ$가 평각을 이룰 때, $x$의 값을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=40",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n4",
+            "action": 0,
+            "ref": "q23"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=40",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n4",
+            "action": 1,
+            "ref": "q23",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "x°",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n1",
+            "action": 4,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "2x°",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n1",
+            "action": 5,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "(x+20)°",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n1",
+            "action": 6,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "x+2x+(x+20)=180",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n2",
+            "action": 0,
+            "ref": "q21"
+          }
+        },
+        {
+          "latex": "4x=160",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n3",
+            "action": 0,
+            "ref": "q22"
+          }
+        },
+        {
+          "latex": "∴ x=40",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n4",
+            "action": 0,
+            "ref": "q23"
+          }
+        }
+      ],
+      "id": "lecture:m1-5-2-angle:2",
+      "externalId": "lecture:m1-5-2-angle:2:8511e081256dcdd39e4eac48",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [
+        {
+          "id": "lecture:m1-5-2-angle:figure:straight",
+          "role": "prompt",
+          "choiceIndex": 0,
+          "sourceWidthMm": 65,
+          "altText": "세 각에 각각 식이 붙어 있는 평각.",
+          "source": {
+            "kind": "board-actions",
+            "actions": [
+              {
+                "segment": 13,
+                "marker": "n1"
+              }
+            ]
+          },
+          "spec": {
+            "version": "board-check-1",
+            "actions": [
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1040,
+                    870
+                  ],
+                  [
+                    1420,
+                    870
+                  ]
+                ],
+                "lw": 1.1
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1230,
+                    870
+                  ],
+                  [
+                    1383.2,
+                    741.4
+                  ]
+                ],
+                "lw": 1.1
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1230,
+                    870
+                  ],
+                  [
+                    1130,
+                    696.8
+                  ]
+                ],
+                "lw": 1.1
+              },
+              {
+                "type": "pt",
+                "x": 1230,
+                "y": 870
+              },
+              {
+                "type": "write",
+                "id": "r1",
+                "text": "x°",
+                "x": 1319.3,
+                "y": 852.62,
+                "size": 42,
+                "gn": 2,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "r2",
+                "text": "2x°",
+                "x": 1245.3,
+                "y": 798.42,
+                "size": 42,
+                "gn": 3,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "r3",
+                "text": "(x+20)°",
+                "x": 1097.6,
+                "y": 814.72,
+                "size": 42,
+                "gn": 7,
+                "align": "center"
+              }
+            ]
+          },
+          "svg": "<svg viewBox=\"0 0 436 198\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"scale(1.000000000)\"><g transform=\"translate(-993 -687)\"><path d=\"M 1040.0 870.0 L 1420.0 870.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.53\" stroke-linejoin=\"round\" /><path d=\"M 1230.0 870.0 L 1383.2 741.4\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.53\" stroke-linejoin=\"round\" /><path d=\"M 1230.0 870.0 L 1130.0 696.8\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.53\" stroke-linejoin=\"round\" /><circle cx=\"1230.0\" cy=\"870.0\" r=\"5.5\" fill=\"#000\" /><text x=\"1319.3\" y=\"852.6\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"x°\">x°</text><text x=\"1245.3\" y=\"798.4\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"2x°\">2x°</text><text x=\"1097.6\" y=\"814.7\" font-size=\"42\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"(x+20)°\">(x+20)°</text></g></g></svg>",
+          "sha256": "827fe5b2464f4bc7101145418132ccc05f29a133fe9270e2aa30ee190bd71e5d",
+          "widthPx": 436,
+          "heightPx": 198
+        }
+      ],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=40$"
+      },
+      "solution": {
+        "markdown": "평각은 $180^\\circ$이므로 $x+2x+(x+20)=180$이다. $4x=160$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 평각은 $180^\\circ$이므로 $x+2x+(x+20)=180$이다. $4x=160$이다.",
+        "각을 각각 $40^\\circ$, $80^\\circ$, $60^\\circ$로 계산하면 합은 $180^\\circ$이다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "914c833587dda794d13ed72ceb6849ecd2167e0f888d9bd49fde0f8a8b379ad4"
+  }
+}

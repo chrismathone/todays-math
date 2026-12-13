@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-3-8-number",
+    "unitCode": "J10308",
+    "grade": "중1",
+    "chapter": "3. 방정식",
+    "section": "일차방정식의 활용(수)"
+  },
+  "sourceRevision": "bd9f536dd31ce129433322574d0cc394fc6053558edbd78e397b9f1533b83962",
+  "editionRevision": "1a413a04d488d7eac404f17bcee718c6ff9da74e770d4fe9437434a0975897ed",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-3-8-number",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 0,
+            "anchors": [
+              "q1",
+              "question1_1",
+              "question1_2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 11,
+            "marker": "read_question1_1",
+            "action": 0,
+            "target": "#question1_1",
+            "until": "read_question1_1_end"
+          },
+          {
+            "screen": 3,
+            "segment": 11,
+            "marker": "read_question1_2",
+            "action": 0,
+            "target": "#question1_2",
+            "until": "read_question1_2_end"
+          }
+        ]
+      },
+      "prompt": "어떤 수의 2배에 6만큼 더한 수는 어떤 수의 5배보다 9만큼 작다. 어떤 수를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 5",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "l4",
+            "action": 1,
+            "ref": "D5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "5",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "l4",
+            "action": 2,
+            "ref": "D5",
+            "from": 2,
+            "to": 2
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. ① 어떤 수 : x",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "l1",
+            "action": 0,
+            "ref": "D1"
+          }
+        },
+        {
+          "latex": "② 2x+6=5x−9",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "l2",
+            "action": 0,
+            "ref": "D2"
+          }
+        },
+        {
+          "latex": "③ −3x=−15, x=5",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "l3",
+            "action": 0,
+            "ref": "D3"
+          }
+        },
+        {
+          "latex": "④ 16=16 (○)",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "l4",
+            "action": 0,
+            "ref": "D4"
+          }
+        },
+        {
+          "latex": "∴ 5",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "l4",
+            "action": 1,
+            "ref": "D5"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-8-number:1",
+      "externalId": "lecture:m1-3-8-number:1:1a413a04d488d7eac404f17b",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "5"
+      },
+      "solution": {
+        "markdown": "어떤 수를 $x$로 두면 $2x+6=5x-9$이다. 정리하면 $3x=15$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 어떤 수를 $x$로 두면 $2x+6=5x-9$이다. 정리하면 $3x=15$이다.",
+        "5의 두 배에 6을 더한 16은 다섯 배인 25보다 9만큼 작다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 1,
+            "anchors": [
+              "q2",
+              "question2_1",
+              "question2_2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 12,
+            "marker": "read_question2_1",
+            "action": 0,
+            "target": "#question2_1",
+            "until": "read_question2_1_end"
+          },
+          {
+            "screen": 3,
+            "segment": 12,
+            "marker": "read_question2_2",
+            "action": 0,
+            "target": "#question2_2",
+            "until": "read_question2_2_end"
+          }
+        ]
+      },
+      "prompt": "연속하는 두 짝수의 합이 50일 때, 두 짝수를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 24, 26",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "m4",
+            "action": 1,
+            "ref": "E5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "24, 26",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "m4",
+            "action": 2,
+            "ref": "E5",
+            "from": 2,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. ① 작은 짝수 : x",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "m1",
+            "action": 0,
+            "ref": "E1"
+          }
+        },
+        {
+          "latex": "② x+(x+2)=50",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "m2",
+            "action": 0,
+            "ref": "E2"
+          }
+        },
+        {
+          "latex": "③ 2x=48, x=24",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "m3",
+            "action": 0,
+            "ref": "E3"
+          }
+        },
+        {
+          "latex": "④ 24+26=50 (○)",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "m4",
+            "action": 0,
+            "ref": "E4"
+          }
+        },
+        {
+          "latex": "∴ 24, 26",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "m4",
+            "action": 1,
+            "ref": "E5"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-8-number:2",
+      "externalId": "lecture:m1-3-8-number:2:1a413a04d488d7eac404f17b",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "24와 26"
+      },
+      "solution": {
+        "markdown": "작은 짝수를 $x$로 두면 큰 짝수는 $x+2$다. $x+(x+2)=50$에서 $x=24$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 작은 짝수를 $x$로 두면 큰 짝수는 $x+2$다. $x+(x+2)=50$에서 $x=24$이다.",
+        "평균은 25이며 양쪽으로 1씩 떨어진 이웃 짝수는 24와 26이다."
+      ]
+    }
+  ]
+}

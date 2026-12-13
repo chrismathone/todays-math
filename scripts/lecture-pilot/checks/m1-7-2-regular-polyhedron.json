@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-7-2-regular-polyhedron",
+    "unitCode": "J10702",
+    "grade": "중1",
+    "chapter": "7. 입체도형",
+    "section": "정다면체"
+  },
+  "sourceRevision": "9585ad3fd7a1b252c3c5c41d6280ea2f06443f25236ad68f2453e3228373cd65",
+  "editionRevision": "45e2b1beaaea5e126fa81fe91fb1aedaaf3ab7b930e2eeed673b9ef24b81b180",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-7-2-regular-polyhedron",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 16,
+            "marker": "p0-s1",
+            "action": 0,
+            "target": "#q1",
+            "until": "p0-s1e"
+          }
+        ]
+      },
+      "prompt": "모든 면이 합동인 정삼각형이고, 각 꼭짓점에 모인 면이 4개인 정다면체를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 정팔면체",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "p1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "정팔면체",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "p1",
+            "action": 1,
+            "ref": "a1",
+            "from": 5,
+            "to": 8
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. ∴ 정팔면체",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "p1",
+            "action": 0,
+            "ref": "a1"
+          }
+        }
+      ],
+      "id": "lecture:m1-7-2-regular-polyhedron:1",
+      "externalId": "lecture:m1-7-2-regular-polyhedron:1:45e2b1beaaea5e126fa81fe9",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "정팔면체"
+      },
+      "solution": {
+        "markdown": "정삼각형으로 된 정다면체에서 한 꼭짓점에 면이 4개 모이는 것은 정팔면체다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 정삼각형으로 된 정다면체에서 한 꼭짓점에 면이 4개 모이는 것은 정팔면체다.",
+        "정사각뿔 두 개를 밑면끼리 붙이면 정삼각형 8개가 바깥에 남는다. 꼭짓점 두 곳과 가운데 네 꼭짓점에서 각각 4개가 만난다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 17,
+            "marker": "q0",
+            "action": 0,
+            "target": "#q2",
+            "until": "q0e"
+          }
+        ]
+      },
+      "prompt": "정십이면체의 모서리의 개수를 $a$, 정이십면체의 꼭짓점의 개수를 $b$라 할 때, $a+b$의 값을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ a+b=42",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "q3",
+            "action": 0,
+            "ref": "a4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "42",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "q3-s1",
+            "action": 0,
+            "ref": "a4",
+            "from": 6,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. a=12×5÷2=30",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "q1",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "latex": "b=20×3÷5=12",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "q2",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "∴ a+b=42",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "q3",
+            "action": 0,
+            "ref": "a4"
+          }
+        }
+      ],
+      "id": "lecture:m1-7-2-regular-polyhedron:2",
+      "externalId": "lecture:m1-7-2-regular-polyhedron:2:45e2b1beaaea5e126fa81fe9",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "42"
+      },
+      "solution": {
+        "markdown": "정십이면체의 각 면에는 변이 5개다. 각 모서리는 두 면에 걸쳐 세어지므로 $a=12\\times5/2=30$이다. 정이십면체의 각 꼭짓점에는 정삼각형 5개가 모이므로 $b=20\\times3/5=12$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 정십이면체의 각 면에는 변이 5개다. 각 모서리는 두 면에 걸쳐 세어지므로 $a=12\\times5/2=30$이다. 정이십면체의 각 꼭짓점에는 정삼각형 5개가 모이므로 $b=20\\times3/5=12$다.",
+        "거꾸로 모서리 30개를 두 면씩에 배정하면 면의 변 60개와 같다. 꼭짓점 12개에 정삼각형 5개씩이 모이면 면의 꼭짓점 60개와 같다."
+      ]
+    }
+  ]
+}

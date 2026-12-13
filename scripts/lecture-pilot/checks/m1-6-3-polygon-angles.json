@@ -1,0 +1,366 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-6-3-polygon-angles",
+    "unitCode": "J10603",
+    "grade": "중1",
+    "chapter": "6. 평면도형",
+    "section": "다각형의 내각과 외각"
+  },
+  "sourceRevision": "891499e35f53f802ed8fd403312d81d3d2c17b36f71dd46dcc4be29e53ebccde",
+  "editionRevision": "084e736d4f1545101b3db5b49e0beb396050b31e19c13189146f35689f6fcc89",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-6-3-polygon-angles",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 10,
+            "marker": "m0",
+            "action": 0,
+            "target": "#q1",
+            "until": "m0e"
+          }
+        ]
+      },
+      "prompt": "내각의 크기의 합이 $1260^\\circ$인 다각형의 이름을 쓰시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 구각형",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "m2",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 구각형",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "m2-s1",
+            "action": 0,
+            "ref": "a2",
+            "from": 12,
+            "to": 16
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. 180°×(n-2)=1260°",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "m1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "latex": "n-2=7, n=9, ∴ 구각형",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "m2",
+            "action": 0,
+            "ref": "a2"
+          }
+        }
+      ],
+      "id": "lecture:m1-6-3-polygon-angles:1",
+      "externalId": "lecture:m1-6-3-polygon-angles:1:084e736d4f1545101b3db5b4",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "구각형"
+      },
+      "solution": {
+        "markdown": "한 꼭짓점에서 삼각형으로 나누면 $(n-2)\\times180^\\circ=1260^\\circ$이다. 삼각형이 7개이므로 꼭짓점은 9개다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 한 꼭짓점에서 삼각형으로 나누면 $(n-2)\\times180^\\circ=1260^\\circ$이다. 삼각형이 7개이므로 꼭짓점은 9개다.",
+        "변이 아홉 개인 정다각형을 잡으면 외각은 $40^\\circ$, 내각은 $140^\\circ$이다. 9개 내각의 합은 $1260^\\circ$이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 11,
+            "marker": "n0-s1",
+            "action": 0,
+            "target": "#q2",
+            "until": "n0-s1e"
+          }
+        ]
+      },
+      "prompt": "정팔각형의 한 외각의 크기와 한 내각의 크기를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 45°",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "n0-s2",
+            "action": 0,
+            "ref": "a3c"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 45°",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "n0-s2",
+            "action": 1,
+            "ref": "a3c",
+            "from": 2,
+            "to": 6
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 135°",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "n1-s1",
+            "action": 0,
+            "ref": "a4_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 135°",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "n1-s1",
+            "action": 1,
+            "ref": "a4_answer",
+            "from": 2,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. 한 외각 :",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "n0",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "\\frac{360°}{8}",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "n0",
+            "action": 1,
+            "ref": "a3b"
+          }
+        },
+        {
+          "latex": ", ∴ 45°",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "n0-s2",
+            "action": 0,
+            "ref": "a3c"
+          }
+        },
+        {
+          "latex": "한 내각 : 180°-45°",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "n1",
+            "action": 0,
+            "ref": "a4"
+          }
+        },
+        {
+          "latex": ", ∴ 135°",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "n1-s1",
+            "action": 0,
+            "ref": "a4_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-6-3-polygon-angles:2",
+      "externalId": "lecture:m1-6-3-polygon-angles:2:084e736d4f1545101b3db5b4",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "외각 $45^\\circ$, 내각 $135^\\circ$"
+      },
+      "solution": {
+        "markdown": "정팔각형의 외각은 모두 같고 합이 $360^\\circ$이므로 하나가 $45^\\circ$이다. 내각은 $180^\\circ-45^\\circ=135^\\circ$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 정팔각형의 외각은 모두 같고 합이 $360^\\circ$이므로 하나가 $45^\\circ$이다. 내각은 $180^\\circ-45^\\circ=135^\\circ$이다.",
+        "내각 합을 삼각형 6개의 합인 $1080^\\circ$로 계산하여 8로 나누면 $135^\\circ$가 된다. 그 보각은 45도다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 12,
+            "marker": "o0",
+            "action": 0,
+            "target": "#q3",
+            "until": "o0e"
+          }
+        ]
+      },
+      "prompt": "한 외각의 크기가 $30^\\circ$인 정다각형의 이름을 쓰시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 정십이각형",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a6"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 정십이각형",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "o2",
+            "action": 1,
+            "ref": "a6",
+            "from": 0,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. 360°÷30°=12",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "o1",
+            "action": 0,
+            "ref": "a5"
+          }
+        },
+        {
+          "latex": "∴ 정십이각형",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a6"
+          }
+        }
+      ],
+      "id": "lecture:m1-6-3-polygon-angles:3",
+      "externalId": "lecture:m1-6-3-polygon-angles:3:084e736d4f1545101b3db5b4",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "정십이각형"
+      },
+      "solution": {
+        "markdown": "외각 합을 하나의 외각으로 나누면 $360^\\circ/30^\\circ=12$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 외각 합을 하나의 외각으로 나누면 $360^\\circ/30^\\circ=12$이다.",
+        "내각이 $150^\\circ$인 정다각형이므로 $150n=180(n-2)$를 풀어도 $n=12$다."
+      ]
+    }
+  ]
+}

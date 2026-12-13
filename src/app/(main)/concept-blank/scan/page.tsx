@@ -11,7 +11,10 @@ import {
 import ScanApp from "@/components/concept-blank/scan/ScanApp";
 import s from "@/components/concept-blank/scan/scan.module.css";
 
-export const metadata = { title: "개념 백지 · 답안 촬영" };
+export const metadata = {
+  referrer: "no-referrer",
+  title: "개념 백지 · 답안 촬영",
+};
 
 /** Anonymous QR landing reads neither the bank nor DB. Every subsequent API checks current ownership. */
 export default async function ScanPage({

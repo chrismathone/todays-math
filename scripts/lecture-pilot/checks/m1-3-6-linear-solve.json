@@ -1,0 +1,389 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-3-6-linear-solve",
+    "unitCode": "J10306",
+    "grade": "중1",
+    "chapter": "3. 방정식",
+    "section": "일차방정식의 풀이"
+  },
+  "sourceRevision": "a7605a25badf4eeac88796693e6c0b3727987b80a5239f10877e3008f4ad29a6",
+  "editionRevision": "863a12d8f4cda705b4a6a2cdfac7987162e35f2815acd9b74eb2f904cef30dea",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-3-6-linear-solve",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [
+    {
+      "id": "instruction-1",
+      "kind": "instruction",
+      "markdown": "다음 일차방정식을 푸시오.",
+      "problemNumbers": [
+        1,
+        2,
+        3
+      ],
+      "source": {
+        "screen": 4,
+        "block": 0,
+        "anchors": [
+          "q0"
+        ]
+      }
+    }
+  ],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [
+        "instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m1",
+            "action": 0,
+            "target": "#q1",
+            "until": "m1e"
+          }
+        ]
+      },
+      "prompt": "$7x-7=x+5$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=2",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2",
+            "action": 1,
+            "ref": "r1c"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=2",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2-s1",
+            "action": 0,
+            "ref": "r1c",
+            "from": 2,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "7x-x=5+7",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m1-s1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "→ 6x=12",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2",
+            "action": 0,
+            "ref": "r1b"
+          }
+        },
+        {
+          "latex": "∴ x=2",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2",
+            "action": 1,
+            "ref": "r1c"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-6-linear-solve:1",
+      "externalId": "lecture:m1-3-6-linear-solve:1:863a12d8f4cda705b4a6a2cd",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=2$"
+      },
+      "solution": {
+        "markdown": "$7x-x=5+7$이므로 $6x=12$, $x=2$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $7x-x=5+7$이므로 $6x=12$, $x=2$이다.",
+        "$x=2$를 원식에 넣으면 양변이 7이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [
+        "instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n1",
+            "action": 0,
+            "target": "#q2",
+            "until": "n1e"
+          }
+        ]
+      },
+      "prompt": "$3(x+2)=x-4$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=-5",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n3",
+            "action": 1,
+            "ref": "r2d"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=-5",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n3-s1",
+            "action": 0,
+            "ref": "r2d",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3x+6=x-4",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n1-s1",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "3x-x=-4-6",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n2",
+            "action": 0,
+            "ref": "r2b"
+          }
+        },
+        {
+          "latex": "2x=-10",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n3",
+            "action": 0,
+            "ref": "r2c"
+          }
+        },
+        {
+          "latex": "∴ x=-5",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n3",
+            "action": 1,
+            "ref": "r2d"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-6-linear-solve:2",
+      "externalId": "lecture:m1-3-6-linear-solve:2:863a12d8f4cda705b4a6a2cd",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=-5$"
+      },
+      "solution": {
+        "markdown": "괄호를 풀고 이항하면 $3x+6=x-4$에서 $2x=-10$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 괄호를 풀고 이항하면 $3x+6=x-4$에서 $2x=-10$이다.",
+        "$x=-5$를 넣으면 $3(-5+2)=-9$이고 $-5-4=-9$이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [
+        "instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 3,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "read_q3",
+            "action": 0,
+            "target": "#q3",
+            "until": "read_q3_end"
+          }
+        ]
+      },
+      "prompt": "$\\frac{x}{4}+2=\\frac{x}{2}$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=8",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o4",
+            "action": 1,
+            "ref": "r3d"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=8",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o4-s1",
+            "action": 0,
+            "ref": "r3d",
+            "from": 2,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "x+8=2x",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o2",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "x-2x=-8",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o3",
+            "action": 0,
+            "ref": "r3b"
+          }
+        },
+        {
+          "latex": "-x=-8",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o4",
+            "action": 0,
+            "ref": "r3c"
+          }
+        },
+        {
+          "latex": "∴ x=8",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o4",
+            "action": 1,
+            "ref": "r3d"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-6-linear-solve:3",
+      "externalId": "lecture:m1-3-6-linear-solve:3:863a12d8f4cda705b4a6a2cd",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=8$"
+      },
+      "solution": {
+        "markdown": "분모를 없애려고 양변에 4를 곱하면 $x+8=2x$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 분모를 없애려고 양변에 4를 곱하면 $x+8=2x$이다.",
+        "8을 넣으면 $8/4+2=4=8/2$다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "689b3e018933809433dd0341812475e0e9b80793aa7d04c6f38e0e5d08ceb1c1"
+  }
+}

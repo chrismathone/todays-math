@@ -6,6 +6,7 @@ import type {
 } from "@/contracts/questionFormats.contract";
 import { db } from "@/lib/db";
 import { problemVisibleWhere } from "@/lib/problemPool";
+import { generalBankWhere } from "@/lib/problemEligibility";
 import { questionIdOf } from "./questionIdentity";
 import {
   QUESTION_REVISION_SELECT,
@@ -116,7 +117,7 @@ export async function withQuestionMetadata<
   const current = await client.problem.findMany({
     where: {
       AND: [
-        problemVisibleWhere(),
+        generalBankWhere(),
         where,
         {
           OR: [
@@ -143,7 +144,7 @@ export async function withQuestionMetadata<
     const siblings = await client.problem.findMany({
       where: {
         AND: [
-          problemVisibleWhere(),
+          generalBankWhere(),
           where,
           { questionGroupKey: { in: discovered } },
         ],
@@ -210,7 +211,7 @@ export async function validateQuestionSelections(
   const rows = await client.problem.findMany({
     where: {
       AND: [
-        problemVisibleWhere(),
+        generalBankWhere("selected"),
         { id: { in: selections.map((s) => s.problemId) } },
       ],
     },

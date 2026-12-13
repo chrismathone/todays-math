@@ -1,0 +1,316 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-3-10-rate-price",
+    "unitCode": "J10310",
+    "grade": "중1",
+    "chapter": "3. 방정식",
+    "section": "일차방정식의 활용(증가와 감소, 원가와 정가)"
+  },
+  "sourceRevision": "1585f6e7ab8c5f937862eba299892e8b85153ac84625e5a74a8ac79ff84fa5de",
+  "editionRevision": "d2b319abe4bca7e3bb3507128bcd04b00990fc61c524c14558c818bd2650c8dd",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-3-10-rate-price",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1",
+              "question1_1",
+              "question1_2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read_question1_1",
+            "action": 0,
+            "target": "#question1_1",
+            "until": "read_question1_1_end"
+          },
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read_question1_2",
+            "action": 0,
+            "target": "#question1_2",
+            "until": "read_question1_2_end"
+          }
+        ]
+      },
+      "prompt": "어느 마을의 올해 인구는 작년보다 4% 감소하여 2880명이다. 작년 인구를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 3000명",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n4",
+            "action": 1,
+            "ref": "E5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 3000명",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n4",
+            "action": 2,
+            "ref": "E5",
+            "from": 0,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. ① 작년 인구 : x명",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n1",
+            "action": 0,
+            "ref": "E1"
+          }
+        },
+        {
+          "latex": "② x−0.04x=2880",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n2",
+            "action": 0,
+            "ref": "E2"
+          }
+        },
+        {
+          "latex": "③ 0.96x=2880, x=3000",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n3",
+            "action": 0,
+            "ref": "E3"
+          }
+        },
+        {
+          "latex": "④ 3000−120=2880 (○)",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n4",
+            "action": 0,
+            "ref": "E4"
+          }
+        },
+        {
+          "latex": "∴ 3000명",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n4",
+            "action": 1,
+            "ref": "E5"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-10-rate-price:1",
+      "externalId": "lecture:m1-3-10-rate-price:1:d2b319abe4bca7e3bb350712",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "3000명"
+      },
+      "solution": {
+        "markdown": "작년 인구를 $x$라 하면 $x-0.04x=2880$이다. $0.96x=2880$을 풀면 3000이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 작년 인구를 $x$라 하면 $x-0.04x=2880$이다. $0.96x=2880$을 풀면 3000이다.",
+        "3000명의 4%는 120명이다. 3000명에서 120명을 빼면 2880명이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2",
+              "question2_1",
+              "question2_2",
+              "question2_3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "read_question2_1",
+            "action": 0,
+            "target": "#question2_1",
+            "until": "read_question2_1_end"
+          },
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "read_question2_2",
+            "action": 0,
+            "target": "#question2_2",
+            "until": "read_question2_2_end"
+          },
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "read_question2_3",
+            "action": 0,
+            "target": "#question2_3",
+            "until": "read_question2_3_end"
+          }
+        ]
+      },
+      "prompt": "원가가 5000원인 물건에 원가의 30%의 이익을 붙여 정가를 정했다가, 얼마를 할인하여 팔았더니 원가의 10%만큼 이익을 얻었다. 할인한 금액을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 1000원",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o4",
+            "action": 1,
+            "ref": "F5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 1000원",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o4-s1",
+            "action": 0,
+            "ref": "F5",
+            "from": 0,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. ① 할인 금액 : x원",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "discount",
+            "action": 0,
+            "ref": "F1"
+          }
+        },
+        {
+          "latex": "정가 6500원",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o1",
+            "action": 0,
+            "ref": "F1b"
+          }
+        },
+        {
+          "latex": "② (6500−x)−5000=500",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o2",
+            "action": 0,
+            "ref": "F2"
+          }
+        },
+        {
+          "latex": "③ −x=−1000, x=1000",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o3",
+            "action": 0,
+            "ref": "F3"
+          }
+        },
+        {
+          "latex": "④ 5500−5000=500 (○)",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o4",
+            "action": 0,
+            "ref": "F4"
+          }
+        },
+        {
+          "latex": "∴ 1000원",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o4",
+            "action": 1,
+            "ref": "F5"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-10-rate-price:2",
+      "externalId": "lecture:m1-3-10-rate-price:2:d2b319abe4bca7e3bb350712",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "1000원"
+      },
+      "solution": {
+        "markdown": "정가는 6500원이고 판매 이익은 500원이다. 할인액 $x$에 대해 $(6500-x)-5000=500$이므로 $x=1000$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 정가는 6500원이고 판매 이익은 500원이다. 할인액 $x$에 대해 $(6500-x)-5000=500$이므로 $x=1000$이다.",
+        "원가 대비 이익률을 30%에서 10%로 낮췄으므로 차이 20%인 $5000\\times0.2=1000$원을 할인했다."
+      ]
+    }
+  ]
+}

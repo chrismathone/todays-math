@@ -1,0 +1,13 @@
+{
+  "unnumbered": {
+    "screen": 4,
+    "block": 0
+  },
+  "omit": [
+    {
+      "screen": 4,
+      "block": 1,
+      "reason": "발문 낭독 뒤 다음 세그먼트에서 제시하는 약수 개수 풀이 지시"
+    }
+  ]
+}

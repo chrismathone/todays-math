@@ -1,0 +1,300 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m3-2-1-poly-mult",
+    "unitCode": "J30201",
+    "grade": "중3",
+    "chapter": "2. 다항식의 곱셈과 인수분해",
+    "section": "다항식의 곱셈"
+  },
+  "sourceRevision": "d9cff03fb1ced772e0af448ec507b59c5d59911f6d6e97d32305e93fc64db3dd",
+  "editionRevision": "1b55474d2b520988578ddec284c3059a0f648c93bc59ab3af0c4492c9df53626",
+  "video": {
+    "registrationJobId": "lecture-pilot:m3-2-1-poly-mult",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [
+    {
+      "id": "instruction-1",
+      "kind": "instruction",
+      "markdown": "다음 식을 전개하시오.",
+      "problemNumbers": [
+        1,
+        2,
+        3
+      ],
+      "source": {
+        "screen": 5,
+        "block": 0,
+        "anchors": [
+          "q-expand"
+        ]
+      }
+    }
+  ],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [
+        "instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "n0",
+            "action": 0,
+            "target": "#q1",
+            "until": "n0e"
+          }
+        ]
+      },
+      "prompt": "$(3x-2)^2$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 9x^2-12x+4",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "n2",
+            "action": 0,
+            "ref": "a1b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "(3x)^2-2×3x×2+2^2",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "n1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "latex": "∴ 9x^2-12x+4",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "n2",
+            "action": 0,
+            "ref": "a1b"
+          }
+        }
+      ],
+      "id": "lecture:m3-2-1-poly-mult:1",
+      "externalId": "lecture:m3-2-1-poly-mult:1:1b55474d2b520988578ddec2",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$9x^2-12x+4$"
+      },
+      "solution": {
+        "markdown": "완전제곱식 전개에 따라 $(3x)^2-2(3x)2+2^2$로 계산한다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 완전제곱식 전개에 따라 $(3x)^2-2(3x)2+2^2$로 계산한다.",
+        "$(3x-2)$를 두 번 써서 네 항을 각각 곱하면 $9x^2,-6x,-6x,4$가 나온다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [
+        "instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 16,
+            "marker": "o0",
+            "action": 0,
+            "target": "#q2",
+            "until": "o0e"
+          }
+        ]
+      },
+      "prompt": "$(x+7)(x-3)$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x^2+4x-21",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a2b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "x^2+(7-3)x+7×(-3)",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "o1",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "latex": "∴ x^2+4x-21",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a2b"
+          }
+        }
+      ],
+      "id": "lecture:m3-2-1-poly-mult:2",
+      "externalId": "lecture:m3-2-1-poly-mult:2:1b55474d2b520988578ddec2",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x^2+4x-21$"
+      },
+      "solution": {
+        "markdown": "일차항의 계수는 $7-3=4$, 상수항은 $7(-3)=-21$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 일차항의 계수는 $7-3=4$, 상수항은 $7(-3)=-21$이다.",
+        "첫 괄호를 둘째 괄호의 두 항에 차례로 곱하면 $x^2+7x-3x-21$이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [
+        "instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 3,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 17,
+            "marker": "p0",
+            "action": 0,
+            "target": "#q3",
+            "until": "p0e"
+          }
+        ]
+      },
+      "prompt": "$(2x-3)(x+4)$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 2x^2+5x-12",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "p2",
+            "action": 0,
+            "ref": "a3b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2x^2+(8x-3x)-12",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "p1",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "∴ 2x^2+5x-12",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "p2",
+            "action": 0,
+            "ref": "a3b"
+          }
+        }
+      ],
+      "id": "lecture:m3-2-1-poly-mult:3",
+      "externalId": "lecture:m3-2-1-poly-mult:3:1b55474d2b520988578ddec2",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$2x^2+5x-12$"
+      },
+      "solution": {
+        "markdown": "분배법칙에서 이차항은 $2x^2$, 일차항은 $8x-3x$, 상수항은 -12다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 분배법칙에서 이차항은 $2x^2$, 일차항은 $8x-3x$, 상수항은 -12다.",
+        "$x(2x-3)+4(2x-3)$으로 계산해도 $2x^2-3x+8x-12$이다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "995c8991dc5a8f36294a856f6404f0a8848ef37c8beb7853ab1ff2a47d04c55f"
+  }
+}

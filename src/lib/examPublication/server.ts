@@ -23,6 +23,7 @@ import { personalViewer } from "@/lib/ownerScope";
 import { requireOwnedClass } from "@/lib/ownership";
 import { isPrismaErrorCode } from "@/lib/prismaErrors";
 import { problemIneligibleReason } from "@/lib/problemEligibility";
+import { nonLectureProblemWhere } from "@/lib/problem/lectureCheck";
 import type { SessionUser } from "@/lib/session";
 import { questionIdOf } from "@/lib/problem/questionIdentity";
 import { lockProblemRows } from "@/lib/problem/lockRows";
@@ -158,7 +159,10 @@ export async function publishExam(
 
   // 은행에 실제로 있고, 지금 낼 수 있는 문항인가(바구니 경로와 같은 판정).
   const rows = await db.problem.findMany({
-    where: { id: { in: problems.map((p) => p.problemId) } },
+    where: {
+      id: { in: problems.map((p) => p.problemId) },
+      AND: [nonLectureProblemWhere()],
+    },
     select: {
       id: true,
       unitId: true,
@@ -230,7 +234,10 @@ export async function publishExam(
       );
       await validateQuestionDraft(tx, document.payload);
       const current = await tx.problem.findMany({
-        where: { id: { in: problems.map((p) => p.problemId) } },
+        where: {
+          id: { in: problems.map((p) => p.problemId) },
+          AND: [nonLectureProblemWhere()],
+        },
         select: {
           id: true,
           questionGroupKey: true,

@@ -4,6 +4,7 @@ import { ACTUAL_FORMAT_VERSION } from "@/lib/problem/actualFormat";
 import { classifyFormat, type FormatInput } from "@/lib/problem/provenance";
 import { DEFAULT_PROBLEM_POOL } from "@/lib/problemPool";
 import { MISSING_ANSWER } from "@/lib/missingAnswer";
+import { NON_LECTURE_ROW_SQL } from "@/lib/problem/lectureCheck";
 import { type TextbookSql, uuidList } from "../sql";
 import { QUICK_CREATE_DIFFICULTIES } from "./context";
 
@@ -60,6 +61,7 @@ export async function loadQuickCreateAvailability(
             'familyKey', p.family_key) END AS fallback
       FROM "problem" p WHERE p."unit_id" IN ${uuidList("$1")} AND p."pool"::text = $2::text
         AND p."review_status"::text = 'approved' AND p."direct_use_allowed" = true AND p."answer" <> $3::text
+        AND ${NON_LECTURE_ROW_SQL}
     ), representatives AS (
       SELECT DISTINCT ON (c."unitId", d.difficulty, c.content COLLATE "C")
         c."unitId", d.difficulty, c.format, c.fallback

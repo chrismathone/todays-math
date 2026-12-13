@@ -1,0 +1,1666 @@
+{
+ "id": "m2-7-3-parallel-lines",
+ "title": "평행선 사이의 선분의 길이의 비",
+ "grade": "중2",
+ "chapter": "7. 닮음의 활용",
+ "section": "평행선 사이의 선분의 길이의 비",
+ "order": 3,
+ "unitLabel": "중2 · Ⅶ. 닮음의 활용",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "평행선과 선분의 비",
+   "unit": "중2 · Ⅶ. 닮음의 활용",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"p0\">세 개 이상의 평행선이 다른 두 직선과 만나서<br>생긴 선분의 길이의 비는 같다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"p0f\">$l\\parallel m\\parallel n$이면 $a:b=a':b'$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"p0n\">평행선 사이의 간격이 같으면<br>한 직선에서 잘린 두 선분의 길이가 같다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "성립하는 까닭",
+   "unit": "중2 · Ⅶ. 닮음의 활용",
+   "blocks": [
+    {
+     "kind": "step",
+     "html": "① <span id=\"s1\">점 $A$를 지나 직선 $DF$에 평행한 직선을 긋는다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"s2\">평행사변형이므로 $\\overline{AG}=\\overline{DE}$, $\\overline{GH}=\\overline{EF}$</span>"
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"s3\">$\\triangle ACH$에서 $\\overline{BG}\\parallel\\overline{CH}$이므로<br>$\\overline{AB}:\\overline{BC}=\\overline{AG}:\\overline{GH}=\\overline{DE}:\\overline{EF}$</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "사다리꼴과 평행선",
+   "unit": "중2 · Ⅶ. 닮음의 활용",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"t0\">사다리꼴 $ABCD$에서 $\\overline{AD}\\parallel\\overline{EF}\\parallel\\overline{BC}$일 때<br>$\\overline{AD}=6$, $\\overline{BC}=15$, $\\overline{AE}:\\overline{EB}=1:2$일 때<br>$\\overline{EF}$의 길이를 구하시오.</span>"
+    },
+    {
+     "kind": "sub",
+     "html": "방법 1 &nbsp;대각선 긋기"
+    },
+    {
+     "kind": "step",
+     "html": "① <span id=\"t1\">대각선 $AC$를 그어 $\\overline{EF}$와의 교점을 $G$라 한다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"t2\">$\\triangle ABC$에서 $\\overline{EG}$, $\\triangle ACD$에서 $\\overline{GF}$를 구한다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"t3\">$\\overline{EF}=\\overline{EG}+\\overline{GF}$</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "평행선 긋기",
+   "unit": "중2 · Ⅶ. 닮음의 활용",
+   "blocks": [
+    {
+     "kind": "sub",
+     "html": "방법 2 &nbsp;평행선 긋기"
+    },
+    {
+     "kind": "step",
+     "html": "① <span id=\"u1\">점 $A$를 지나 $\\overline{DC}$에 평행한 직선을 긋는다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"u2\">평행사변형에서 $\\overline{PF}=\\overline{QC}=\\overline{AD}$</span>"
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"u3\">$\\triangle ABQ$에서 $\\overline{EP}$를 구해 $\\overline{EF}=\\overline{EP}+\\overline{PF}$</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅶ. 닮음의 활용",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. 세 평행선이 두 직선과 만나서 생긴 선분의 길이가<br>한 직선에서 $8$, $x$, 다른 직선에서 $12$, $9$일 때 $x$의 값은?</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. $E$, $F$는 사다리꼴 $ABCD$의 변 $AB$, $DC$ 위의 점이다.<br>$\\overline{AD}\\parallel\\overline{EF}\\parallel\\overline{BC}$, $\\overline{AE}:\\overline{EB}=2:1$, $\\overline{DF}=24$일 때 $\\overline{FC}$의 길이는?</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q3\">3. 세 평행선이 한 직선을 $5$, $5$로 나누었다.<br>다른 직선을 $7$, $x$로 나누었을 때 $x$의 값은?</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "이번 시간에는 [[a0]]평행선 사이의 선분의 길이의 비를 배워 볼게요. 지난 시간까지는 삼각형 안에 그은 평행선을 봤는데, 오늘은 평행선이 셋 이상일 때예요. [[a1]]세 직선 엘, 엠, 엔이 서로 평행해요. [[a2]]이 평행선이 다른 두 직선과 만나서 선분들이 생겼어요.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1040,
+        260
+       ],
+       [
+        1640,
+        260
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "write",
+      "id": "n0l",
+      "text": "l",
+      "x": 1662,
+      "y": 274,
+      "size": 46,
+      "gn": 1,
+      "color": "blue"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1040,
+        440
+       ],
+       [
+        1640,
+        440
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "write",
+      "id": "n0m",
+      "text": "m",
+      "x": 1662,
+      "y": 454,
+      "size": 46,
+      "gn": 1,
+      "color": "blue"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1040,
+        560
+       ],
+       [
+        1640,
+        560
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "write",
+      "id": "n0n",
+      "text": "n",
+      "x": 1662,
+      "y": 574,
+      "size": 46,
+      "gn": 1,
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "w0",
+      "text": "l ∥ m ∥ n",
+      "x": 1500,
+      "y": 680,
+      "size": 50,
+      "gn": 9,
+      "color": "blue"
+     }
+    ],
+    "a2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1072.5,
+        210
+       ],
+       [
+        1292.5,
+        610
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1562.5,
+        210
+       ],
+       [
+        1542.5,
+        610
+       ]
+      ]
+     },
+     {
+      "type": "pt",
+      "x": 1100,
+      "y": 260
+     },
+     {
+      "type": "pt",
+      "x": 1199.0,
+      "y": 440
+     },
+     {
+      "type": "pt",
+      "x": 1265.0,
+      "y": 560
+     },
+     {
+      "type": "pt",
+      "x": 1560,
+      "y": 260
+     },
+     {
+      "type": "pt",
+      "x": 1551.0,
+      "y": 440
+     },
+     {
+      "type": "pt",
+      "x": 1545.0,
+      "y": 560
+     },
+     {
+      "type": "underline",
+      "target": "#p0",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]왼쪽 직선이 잘린 두 선분의 길이를 에이, 비라 하고, [[b2]]오른쪽 직선이 잘린 두 선분의 길이를 에이 프라임, 비 프라임이라 하면, [[b3]]에이 대 비는 에이 프라임 대 비 프라임과 같아요. 평행선이 두 직선을 같은 비로 나누는 거예요. [[b4]]특히 평행선 사이의 간격이 같으면 한 직선에서 잘린 선분의 길이가 같고, 다른 직선에서도 같습니다.",
+   "actions": {
+    "b1": [
+     {
+      "type": "write",
+      "id": "x1",
+      "text": "a",
+      "x": 1120.245645224784,
+      "y": 382.64989512636873,
+      "size": 46,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "x2",
+      "text": "b",
+      "x": 1202.745645224784,
+      "y": 532.6498951263686,
+      "size": 46,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     }
+    ],
+    "b2": [
+     {
+      "type": "write",
+      "id": "x3",
+      "text": "a'",
+      "x": 1593.388767158255,
+      "y": 368.45443835791275,
+      "size": 46,
+      "gn": 2,
+      "align": "center",
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "x4",
+      "text": "b'",
+      "x": 1585.888767158255,
+      "y": 518.4544383579127,
+      "size": 46,
+      "gn": 2,
+      "align": "center",
+      "color": "pink"
+     }
+    ],
+    "b3": [
+     {
+      "type": "underline",
+      "target": "#p0f",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "r0",
+      "text": "a : b = a' : b'",
+      "x": 1040,
+      "y": 690,
+      "size": 56,
+      "gn": 15
+     }
+    ],
+    "b4": [
+     {
+      "type": "underline",
+      "target": "#p0n",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]예를 들어 에이가 6, 비가 4, 에이 프라임이 9일 때 비 프라임을 엑스라 하면, [[c2]]6 대 4는 9 대 엑스, [[c3]]외항의 곱과 내항의 곱이 같으니까 6엑스는 36, [[c4]]엑스는 6이에요. 곧 비 프라임의 길이는 6입니다.",
+   "actions": {
+    "c1": [
+     {
+      "type": "write",
+      "id": "r1",
+      "text": "a=6, b=4, a'=9, b'=x",
+      "x": 1040,
+      "y": 790,
+      "size": 50,
+      "gn": 20
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "r2",
+      "text": "6 : 4 = 9 : x",
+      "x": 1040,
+      "y": 890,
+      "size": 54,
+      "gn": 13
+     }
+    ],
+    "c3": [
+     {
+      "type": "write",
+      "id": "r3",
+      "text": ",  6x=36",
+      "x": 0,
+      "y": 890,
+      "size": 54,
+      "after": "r2",
+      "gn": 8,
+      "gap": 6
+     }
+    ],
+    "c4": [
+     {
+      "type": "write",
+      "id": "r4",
+      "text": ",  x=6",
+      "x": 0,
+      "y": 890,
+      "size": 54,
+      "after": "r3",
+      "gn": 6,
+      "gap": 40
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r4",
+       "from": 3,
+       "to": 5
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d0]]왜 그런지 볼까요? [[d1]]두 직선과 평행선이 만나는 점을 에이, 비, 씨와 디, 이, 에프라고 할게요. [[d2]]점 에이를 지나고 직선 디에프에 평행한 직선을 그어, 직선 엠, 엔과 만나는 점을 지, 에이치라고 해요. [[d3]]사각형 에이지이디와 지에이치에프이는 두 쌍의 대변이 각각 평행하니까 평행사변형이에요. 그래서 [[d4]]에이지는 디이, 지에이치는 이에프와 길이가 같아요.",
+   "actions": {
+    "d0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1040,
+        260
+       ],
+       [
+        1640,
+        260
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "write",
+      "id": "n1l",
+      "text": "l",
+      "x": 1662,
+      "y": 274,
+      "size": 46,
+      "gn": 1,
+      "color": "blue"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1040,
+        440
+       ],
+       [
+        1640,
+        440
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "write",
+      "id": "n1m",
+      "text": "m",
+      "x": 1662,
+      "y": 454,
+      "size": 46,
+      "gn": 1,
+      "color": "blue"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1040,
+        560
+       ],
+       [
+        1640,
+        560
+       ]
+      ],
+      "lw": 1.1
+     },
+     {
+      "type": "write",
+      "id": "n1n",
+      "text": "n",
+      "x": 1662,
+      "y": 574,
+      "size": 46,
+      "gn": 1,
+      "color": "blue"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1072.5,
+        210
+       ],
+       [
+        1292.5,
+        610
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1562.5,
+        210
+       ],
+       [
+        1542.5,
+        610
+       ]
+      ]
+     }
+    ],
+    "d1": [
+     {
+      "type": "pt",
+      "x": 1100,
+      "y": 260
+     },
+     {
+      "type": "pt",
+      "x": 1199.0,
+      "y": 440
+     },
+     {
+      "type": "pt",
+      "x": 1265.0,
+      "y": 560
+     },
+     {
+      "type": "pt",
+      "x": 1560,
+      "y": 260
+     },
+     {
+      "type": "pt",
+      "x": 1551.0,
+      "y": 440
+     },
+     {
+      "type": "pt",
+      "x": 1545.0,
+      "y": 560
+     },
+     {
+      "type": "write",
+      "id": "m1A",
+      "text": "A",
+      "x": 1130,
+      "y": 250.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "m1B",
+      "text": "B",
+      "x": 1233.0,
+      "y": 432.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "m1C",
+      "text": "C",
+      "x": 1299.0,
+      "y": 606.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "m1D",
+      "text": "D",
+      "x": 1592,
+      "y": 250.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "m1E",
+      "text": "E",
+      "x": 1583.0,
+      "y": 432.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "m1F",
+      "text": "F",
+      "x": 1577.0,
+      "y": 606.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "d2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1100,
+        260
+       ],
+       [
+        1082.5,
+        610
+       ]
+      ],
+      "color": "pink",
+      "lw": 1.2
+     },
+     {
+      "type": "pt",
+      "x": 1091.0,
+      "y": 440
+     },
+     {
+      "type": "pt",
+      "x": 1085.0,
+      "y": 560
+     },
+     {
+      "type": "write",
+      "id": "m1G",
+      "text": "G",
+      "x": 1059.0,
+      "y": 432.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "m1H",
+      "text": "H",
+      "x": 1053.0,
+      "y": 606.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "underline",
+      "target": "#s1",
+      "style": "line"
+     }
+    ],
+    "d3": [
+     {
+      "type": "hatch",
+      "pts": [
+       [
+        1100,
+        260
+       ],
+       [
+        1091.0,
+        440
+       ],
+       [
+        1551.0,
+        440
+       ],
+       [
+        1560,
+        260
+       ]
+      ],
+      "color": "yellow"
+     },
+     {
+      "type": "hatch",
+      "pts": [
+       [
+        1091.0,
+        440
+       ],
+       [
+        1085.0,
+        560
+       ],
+       [
+        1545.0,
+        560
+       ],
+       [
+        1551.0,
+        440
+       ]
+      ],
+      "color": "blue"
+     }
+    ],
+    "d4": [
+     {
+      "type": "underline",
+      "target": "#s2",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "k1",
+      "text": "\\o{AG}=\\o{DE},  \\o{GH}=\\o{EF}",
+      "x": 1040,
+      "y": 700,
+      "size": 50,
+      "gn": 17
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[e1]]이제 삼각형 에이씨에이치를 보면 선분 비지와 선분 씨에이치가 평행하니까, 앞에서 배운 대로 에이비 대 비씨는 에이지 대 지에이치예요. [[e2]]에이지를 디이로, 지에이치를 이에프로 바꾸면 에이비 대 비씨는 디이 대 이에프입니다. 결국 평행선 문제도 삼각형 안의 평행선으로 풀리는 거예요.",
+   "actions": {
+    "e1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1100,
+        260
+       ],
+       [
+        1265.0,
+        560
+       ]
+      ],
+      "color": "pink",
+      "lw": 1.4
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1265.0,
+        560
+       ],
+       [
+        1085.0,
+        560
+       ]
+      ],
+      "color": "pink",
+      "lw": 1.4
+     },
+     {
+      "type": "underline",
+      "target": "#s3",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "k2",
+      "text": "\\o{AB} : \\o{BC} = \\o{AG} : \\o{GH}",
+      "x": 1040,
+      "y": 810,
+      "size": 50,
+      "gn": 21
+     }
+    ],
+    "e2": [
+     {
+      "type": "write",
+      "id": "k3",
+      "text": "= \\o{DE} : \\o{EF}",
+      "x": 0,
+      "y": 810,
+      "size": 50,
+      "after": "k2",
+      "gn": 11,
+      "color": "yellow",
+      "gap": 24
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "k3",
+       "from": 2,
+       "to": 10
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[f0]]이 성질은 사다리꼴에서 많이 써요. [[f1]]사다리꼴 에이비씨디에서 에이디, 이에프, 비씨가 평행하고, [[f2]]에이디는 6, 비씨는 15, 에이이 대 이비는 1 대 2예요. 이에프의 길이를 구해 볼게요.[[f1e]] [[f3]]첫 번째 방법은 대각선 에이씨를 긋는 거예요. 이에프와 만나는 점을 지라고 해요.",
+   "actions": {
+    "f0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "f1": [
+     {
+      "type": "underline",
+      "target": "#t0",
+      "style": "line",
+      "until": "f1e"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1160,
+        300
+       ],
+       [
+        1060,
+        620
+       ],
+       [
+        1600,
+        620
+       ],
+       [
+        1376,
+        300
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1126.7,
+        406.7
+       ],
+       [
+        1450.7,
+        406.7
+       ]
+      ]
+     },
+     {
+      "type": "pt",
+      "x": 1126.7,
+      "y": 406.7
+     },
+     {
+      "type": "pt",
+      "x": 1450.7,
+      "y": 406.7
+     },
+     {
+      "type": "write",
+      "id": "n2A",
+      "text": "A",
+      "x": 1136,
+      "y": 286.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n2B",
+      "text": "B",
+      "x": 1030,
+      "y": 662.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n2C",
+      "text": "C",
+      "x": 1630,
+      "y": 662.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n2D",
+      "text": "D",
+      "x": 1402,
+      "y": 286.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n2E",
+      "text": "E",
+      "x": 1092.7,
+      "y": 423.26,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n2F",
+      "text": "F",
+      "x": 1484.7,
+      "y": 423.26,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1261.5,
+        310.4
+       ],
+       [
+        1274.5,
+        300.0
+       ],
+       [
+        1261.5,
+        289.6
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1363.2,
+        417.09999999999997
+       ],
+       [
+        1376.2,
+        406.7
+       ],
+       [
+        1363.2,
+        396.3
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1323.5,
+        630.4
+       ],
+       [
+        1336.5,
+        620.0
+       ],
+       [
+        1323.5,
+        609.6
+       ]
+      ],
+      "color": "pink"
+     }
+    ],
+    "f2": [
+     {
+      "type": "write",
+      "id": "y1",
+      "text": "6",
+      "x": 1268.0,
+      "y": 283.35999999999996,
+      "size": 44,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "y2",
+      "text": "15",
+      "x": 1330.0,
+      "y": 668.32,
+      "size": 44,
+      "gn": 2,
+      "align": "center",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "y3",
+      "text": "\\o{AE} : \\o{EB} = 1 : 2",
+      "x": 1530,
+      "y": 330,
+      "size": 44,
+      "gn": 17
+     }
+    ],
+    "f3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1160,
+        300
+       ],
+       [
+        1600,
+        620
+       ]
+      ],
+      "color": "blue",
+      "lw": 1.2
+     },
+     {
+      "type": "pt",
+      "x": 1306.7,
+      "y": 406.7
+     },
+     {
+      "type": "write",
+      "id": "n2G",
+      "text": "G",
+      "x": 1312.7,
+      "y": 391.82,
+      "size": 42,
+      "gn": 1,
+      "align": "center",
+      "color": "blue"
+     },
+     {
+      "type": "underline",
+      "target": "#t1",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[g1]]삼각형 에이비씨에서 이지와 비씨가 평행하니까 이지 대 비씨는 에이이 대 에이비, 1 대 3이에요. [[g1b]]그래서 이지는 15의 3분의 1인 5. [[g2]]이번에는 삼각형 에이씨디를 봐요. 세 평행선은 대각선 에이씨도 에이지 대 지씨가 1 대 2가 되게 나누니까, 씨지의 길이는 씨에이의 3분의 2예요. 지에프는 에이디에 평행하니까 [[g2b]]지에프는 6의 3분의 2인 4예요. [[g3]]그래서 이에프는 5 더하기 4, [[g3-s1]]9입니다. 대각선이 이에프를 두 조각으로 나눈 셈이죠.",
+   "actions": {
+    "g1": [
+     {
+      "type": "underline",
+      "target": "#t2",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "z1",
+      "text": "△ABC :",
+      "x": 1040,
+      "y": 740,
+      "size": 50,
+      "gn": 6
+     }
+    ],
+    "g1b": [
+     {
+      "type": "write",
+      "id": "z1b",
+      "text": "\\o{EG}=15×\\f{1}{3}=5",
+      "x": 0,
+      "y": 740,
+      "size": 50,
+      "after": "z1",
+      "gn": 12,
+      "gap": 12
+     }
+    ],
+    "g2": [
+     {
+      "type": "write",
+      "id": "z2",
+      "text": "△ACD :",
+      "x": 1040,
+      "y": 860,
+      "size": 50,
+      "gn": 6
+     }
+    ],
+    "g2b": [
+     {
+      "type": "write",
+      "id": "z2b",
+      "text": "\\o{GF}=6×\\f{2}{3}=4",
+      "x": 0,
+      "y": 860,
+      "size": 50,
+      "after": "z2",
+      "gn": 11,
+      "gap": 12
+     }
+    ],
+    "g3": [
+     {
+      "type": "underline",
+      "target": "#t3",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "z3",
+      "text": "5+4, ∴ \\o{EF}=",
+      "x": 1040,
+      "y": 965,
+      "size": 52,
+      "gn": 11
+     },
+     {
+      "type": "write",
+      "id": "z3n",
+      "text": "9",
+      "x": 0,
+      "y": 965,
+      "size": 52,
+      "after": "z3",
+      "gn": 1,
+      "gap": 8
+     }
+    ],
+    "g3-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "z3n",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 3
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[h0]]두 번째 방법은 평행선을 긋는 거예요. 같은 사다리꼴에서 이번에는 대각선 대신 평행선을 그어 볼게요. [[h1]]점 에이를 지나고 변 디씨에 평행한 직선을 그어 이에프와 만나는 점을 피, 비씨와 만나는 점을 큐라고 해요. [[h2]]사각형 에이큐씨디와 에이피에프디는 두 쌍의 대변이 각각 평행하니까 평행사변형이에요. [[h3]]따라서 큐씨와 피에프의 길이는 모두 에이디와 같은 6이에요. [[h4]]비큐는 15 빼기 6, 9죠.",
+   "actions": {
+    "h0": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1160,
+        300
+       ],
+       [
+        1060,
+        620
+       ],
+       [
+        1600,
+        620
+       ],
+       [
+        1376,
+        300
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1126.7,
+        406.7
+       ],
+       [
+        1450.7,
+        406.7
+       ]
+      ]
+     },
+     {
+      "type": "pt",
+      "x": 1126.7,
+      "y": 406.7
+     },
+     {
+      "type": "pt",
+      "x": 1450.7,
+      "y": 406.7
+     },
+     {
+      "type": "write",
+      "id": "n3A",
+      "text": "A",
+      "x": 1136,
+      "y": 286.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n3B",
+      "text": "B",
+      "x": 1030,
+      "y": 662.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n3C",
+      "text": "C",
+      "x": 1630,
+      "y": 662.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n3D",
+      "text": "D",
+      "x": 1402,
+      "y": 286.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n3E",
+      "text": "E",
+      "x": 1092.7,
+      "y": 423.26,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n3F",
+      "text": "F",
+      "x": 1484.7,
+      "y": 423.26,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1261.5,
+        310.4
+       ],
+       [
+        1274.5,
+        300.0
+       ],
+       [
+        1261.5,
+        289.6
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1363.2,
+        417.09999999999997
+       ],
+       [
+        1376.2,
+        406.7
+       ],
+       [
+        1363.2,
+        396.3
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1323.5,
+        630.4
+       ],
+       [
+        1336.5,
+        620.0
+       ],
+       [
+        1323.5,
+        609.6
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "y4",
+      "text": "6",
+      "x": 1268.0,
+      "y": 283.35999999999996,
+      "size": 44,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "y5",
+      "text": "15",
+      "x": 1200,
+      "y": 675.84,
+      "size": 44,
+      "gn": 2,
+      "align": "center",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "y6",
+      "text": "\\o{AE} : \\o{EB} = 1 : 2",
+      "x": 1530,
+      "y": 330,
+      "size": 44,
+      "gn": 17
+     }
+    ],
+    "h1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1160,
+        300
+       ],
+       [
+        1384.0,
+        620.0
+       ]
+      ],
+      "color": "blue",
+      "lw": 1.2
+     },
+     {
+      "type": "pt",
+      "x": 1234.7,
+      "y": 406.7
+     },
+     {
+      "type": "pt",
+      "x": 1384.0,
+      "y": 620.0
+     },
+     {
+      "type": "write",
+      "id": "n3P",
+      "text": "P",
+      "x": 1204.7,
+      "y": 453.82,
+      "size": 42,
+      "gn": 1,
+      "align": "center",
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "n3Q",
+      "text": "Q",
+      "x": 1384.0,
+      "y": 675.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center",
+      "color": "blue"
+     },
+     {
+      "type": "underline",
+      "target": "#u1",
+      "style": "line"
+     }
+    ],
+    "h2": [
+     {
+      "type": "hatch",
+      "pts": [
+       [
+        1160,
+        300
+       ],
+       [
+        1384.0,
+        620.0
+       ],
+       [
+        1600,
+        620
+       ],
+       [
+        1376,
+        300
+       ]
+      ],
+      "color": "blue"
+     }
+    ],
+    "h3": [
+     {
+      "type": "underline",
+      "target": "#u2",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "o1",
+      "text": "\\o{PF}=\\o{QC}=6",
+      "x": 1040,
+      "y": 740,
+      "size": 50,
+      "gn": 9
+     }
+    ],
+    "h4": [
+     {
+      "type": "write",
+      "id": "o2",
+      "text": ",  \\o{BQ}=15−6=9",
+      "x": 0,
+      "y": 740,
+      "size": 50,
+      "after": "o1",
+      "gn": 13,
+      "gap": 6
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[i1]]삼각형 에이비큐에서 이피와 비큐가 평행하니까 이피는 비큐의 3분의 1, 3이에요. [[i2]]그래서 이에프는 3 더하기 6, [[i2-s1]]9입니다. 두 방법의 답이 같죠. 편한 방법을 고르면 돼요.",
+   "actions": {
+    "i1": [
+     {
+      "type": "underline",
+      "target": "#u3",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "o3",
+      "text": "△ABQ : \\o{EP}=9×\\f{1}{3}=3",
+      "x": 1040,
+      "y": 860,
+      "size": 50,
+      "gn": 18
+     }
+    ],
+    "i2": [
+     {
+      "type": "write",
+      "id": "o4",
+      "text": "3+6, ∴ \\o{EF}=9",
+      "x": 1040,
+      "y": 965,
+      "size": 52,
+      "gn": 12
+     }
+    ],
+    "i2-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "o4",
+       "from": 11,
+       "to": 11
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "확인 문제입니다. 첫 번째, [[q0]]세 평행선이 두 직선과 만나요. 생긴 선분의 길이는 한 직선에서 8과 엑스, 다른 직선에서 12와 9예요. 엑스의 값을 구해 볼게요.[[q0e]] 한 직선의 두 선분의 비와 다른 직선의 두 선분의 비가 같으니까 [[q1]]8 대 엑스는 12 대 9, 12엑스는 72라서 [[q2]]엑스는 6입니다.",
+   "actions": {
+    "q0": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "q0e"
+     }
+    ],
+    "q1": [
+     {
+      "type": "write",
+      "id": "a1",
+      "text": "1. 8 : x = 12 : 9,  12x=72",
+      "x": 1000,
+      "y": 290,
+      "size": 50,
+      "gn": 26
+     }
+    ],
+    "q2": [
+     {
+      "type": "write",
+      "id": "a1b",
+      "text": "∴ x=6",
+      "x": 0,
+      "y": 290,
+      "size": 50,
+      "after": "a1",
+      "gn": 5,
+      "gap": 40
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "a1b",
+       "from": 2,
+       "to": 4
+      },
+      "pad": 6
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "두 번째, [[q3]]사다리꼴 에이비씨디에서 이는 변 에이비 위에, 에프는 변 디씨 위에 있어요. 에이디, 이에프, 비씨는 서로 평행해요. 에이이 대 이비는 2 대 1이고 디에프는 24예요. 에프씨의 길이를 구해 볼게요.[[q3e]] [[q4]]변 에이비에서 에이이 대 이비가 2 대 1이니까 [[q5]]변 디씨에서 디에프 대 에프씨도 2 대 1이에요. 디에프가 24이므로 [[q6]]에프씨의 길이는 그 절반인 [[q6-s1]]12입니다.",
+   "actions": {
+    "q3": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "q3e"
+     }
+    ],
+    "q4": [
+     {
+      "type": "write",
+      "id": "a2",
+      "text": "2. \\o{AE} : \\o{EB}=2:1",
+      "x": 1000,
+      "y": 500,
+      "size": 50,
+      "gn": 16
+     }
+    ],
+    "q5": [
+     {
+      "type": "write",
+      "id": "a2b",
+      "text": "\\o{DF} : \\o{FC}=2:1",
+      "x": 1076,
+      "y": 610,
+      "size": 50,
+      "gn": 13
+     }
+    ],
+    "q6": [
+     {
+      "type": "write",
+      "id": "a2c",
+      "text": "∴ \\o{FC}=12",
+      "x": 0,
+      "y": 610,
+      "size": 50,
+      "after": "a2b",
+      "gn": 8,
+      "gap": 32
+     }
+    ],
+    "q6-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "a2c",
+       "from": 6,
+       "to": 7
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[q7]]세 평행선이 한 직선을 길이 5인 두 선분으로 나누어요. 다른 직선이 길이 7과 엑스인 두 선분으로 나뉠 때, 엑스를 구해 볼게요.[[q7e]] 한 직선이 5 대 5, 곧 1 대 1로 나뉘었으니까 다른 직선도 1 대 1로 나뉘어요. [[q8]]엑스는 7입니다. 오늘은 평행선이 두 직선을 같은 비로 나눈다는 것을 배웠어요. 다음 시간에는 삼각형의 두 변의 중점을 연결한 선분을 알아보겠습니다.",
+   "actions": {
+    "q7": [
+     {
+      "type": "underline",
+      "target": "#q3",
+      "style": "line",
+      "until": "q7e"
+     }
+    ],
+    "q8": [
+     {
+      "type": "write",
+      "id": "a3",
+      "text": "3. 5 : 5 = 7 : x",
+      "x": 1000,
+      "y": 800,
+      "size": 50,
+      "gn": 16
+     },
+     {
+      "type": "write",
+      "id": "a3b",
+      "text": "∴ x=7",
+      "x": 0,
+      "y": 800,
+      "size": 50,
+      "after": "a3",
+      "gn": 5,
+      "gap": 40
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "a3b",
+       "from": 2,
+       "to": 4
+      },
+      "pad": 6
+     }
+    ]
+   }
+  }
+ ]
+}

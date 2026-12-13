@@ -32,6 +32,21 @@ import {
   scanSubmissionAccess,
   type ScanIdentity,
 } from "./issuance";
+import {
+  checkCancelledStart,
+  rememberScanStart,
+  touchScanStart,
+  existingAssignmentSubmission,
+  loadScanAssignment,
+  removeEmptyScanStart,
+} from "./assignment";
+import {
+  beginPhotoAttempt,
+  inspectWithDeadline,
+  markPhotoUpload,
+  confirmPhotoUpload,
+  failPhotoAttempt,
+} from "./photoAttempt";
 import { inspectScanPhoto } from "./photo.server";
 import { prepareScanPhoto } from "./flatten.server";
 import type { ScanPhotoStorage } from "./storage.server";
@@ -43,6 +58,8 @@ import {
 } from "./reviewCause";
 
 export type ScanSubmissionRow = {
+  assignment_id?: string | null;
+  print_batch_id?: string | null;
   id: string;
   printed_sheet_id: string;
   student_id: string;
@@ -156,6 +173,7 @@ export async function loadScanSubmission(
     row.printed_sheet_id,
     row.student_id,
     sql,
+    row.assignment_id,
   );
   return { row, ...access };
 }
@@ -179,35 +197,109 @@ export async function scanEvidence(sql: ScanSql, submissionId: string) {
   return { photos, readings, corrections, grades };
 }
 
+/** 수동 중단은 촬영을 시작한 교사와 배정 부가 모두 일치해야 한다. */
+export async function cancelEmptyAssignedSubmission(
+  actor: ScanIdentity,
+  id: string,
+  assignmentId: string,
+  db: ScanDatabase,
+) {
+  if (actor.kind !== "teacher")
+    throw new ScanAccessError("촬영을 시작한 교사만 중단할 수 있습니다.");
+  return db
+    .transaction(async (tx) => {
+      const { row, assignment } = await loadScanSubmission(actor, id, tx, true);
+      if (
+        row.captured_teacher_id !== actor.id ||
+        assignment?.kind !== "assigned" ||
+        assignment.id !== assignmentId
+      )
+        throw new ScanAccessError("촬영한 교사와 배정 지면을 확인해 주세요.");
+      if (!(await removeEmptyScanStart(tx, id, "cancel")))
+        throw new ScanAccessError(
+          "사진을 확인 중이거나 저장한 사진이 있습니다. 같은 지면에서 답안을 확인해 주세요.",
+          409,
+        );
+      return { id };
+    })
+    .catch(scanDatabaseError);
+}
+
 export async function beginScanSubmission(
   actor: ScanIdentity,
   input: ScanStartInput,
   db: ScanDatabase,
 ) {
   const parsed = scanStartInputSchema.parse(input);
-  const studentId =
-    parsed.studentId ?? (actor.kind === "student" ? actor.id : undefined);
-  if (!studentId)
-    throw new ScanAccessError("촬영 전에 학생을 골라 주세요.", 400);
   return db
     .transaction(async (tx) => {
-      await scanSubmissionAccess(actor, parsed.printedSheetId, studentId, tx);
+      const assignment = parsed.assignmentId
+        ? await loadScanAssignment(tx, parsed.assignmentId)
+        : null;
+      if (
+        assignment &&
+        (assignment.printedSheetId !== parsed.printedSheetId ||
+          (assignment.studentId &&
+            parsed.studentId &&
+            parsed.studentId !== assignment.studentId))
+      )
+        throw new ScanAccessError(
+          "배정된 학생지를 확인해 주세요. 여분은 첫 쪽 이름을 읽고 연결합니다.",
+        );
+      // 교사는 여분에서 이름 확인을 건너뛰어 새 제출을 시작할 수 없다. 기존 부는 열람 검사 후 재개한다.
+      const readSpare =
+        assignment?.kind === "spare" && actor.kind === "teacher";
+      const [held] = readSpare
+        ? await tx.query<{ student_id: string }>(
+            "SELECT student_id FROM concept_blank_scan_submission WHERE assignment_id=$1::uuid FOR UPDATE",
+            [assignment.id],
+          )
+        : [];
+      if (
+        readSpare &&
+        (!held || (parsed.studentId && parsed.studentId !== held.student_id))
+      )
+        throw new ScanAccessError("여분은 첫 쪽 이름을 읽고 연결합니다.");
+      const studentId =
+        assignment?.studentId ??
+        held?.student_id ??
+        parsed.studentId ??
+        (actor.kind === "student" ? actor.id : undefined);
+      if (!studentId)
+        throw new ScanAccessError("촬영 전에 학생을 골라 주세요.", 400);
+      await scanSubmissionAccess(
+        actor,
+        parsed.printedSheetId,
+        studentId,
+        tx,
+        parsed.assignmentId,
+      );
+      await checkCancelledStart(tx, parsed.requestId, parsed.assignmentId);
+      const opened = async (id: string) => {
+        if (assignment) {
+          await rememberScanStart(tx, parsed.requestId, id);
+          await touchScanStart(tx, id);
+        }
+        return { id };
+      };
+      const existing = (mode: "start" | "race") =>
+        assignment
+          ? existingAssignmentSubmission(tx, assignment, studentId, mode)
+          : existingScanSubmission(tx, parsed.printedSheetId, studentId);
       const byRequest = () =>
         tx.query<ScanSubmissionRow>(
-          `SELECT * FROM concept_blank_scan_submission WHERE request_id=$1::uuid`,
+          `SELECT * FROM concept_blank_scan_submission WHERE request_id=$1::uuid FOR UPDATE`,
           [parsed.requestId],
         );
       let [row] = await byRequest();
       if (!row) {
-        // 시험지 하나 · 학생 하나에 제출은 하나 — 다시 찍으면 처음 제출을 연다(채점 뒤에도).
-        const existing = await existingScanSubmission(
-          tx,
-          parsed.printedSheetId,
-          studentId,
-        );
-        if (existing) return { id: existing };
+        // 사진 유무와 관계없이 같은 부는 이어 열고, 다른 부의 빈 촬영은 만료를 검사한다.
+        const current = await existing("start");
+        if (current) return opened(current);
+        if (readSpare)
+          throw new ScanAccessError("여분은 첫 쪽 이름을 읽고 연결합니다.");
         await tx.query(
-          `INSERT INTO concept_blank_scan_submission (id,printed_sheet_id,student_id,captured_student_id,captured_teacher_id,request_id) VALUES($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6::uuid) ON CONFLICT DO NOTHING`,
+          `INSERT INTO concept_blank_scan_submission (id,printed_sheet_id,student_id,captured_student_id,captured_teacher_id,request_id${assignment ? ",assignment_id,print_batch_id,name_match_method" : ""}) VALUES($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6::uuid${assignment ? ",$7::uuid,$8::uuid,$9::text" : ""}) ON CONFLICT DO NOTHING`,
           [
             randomUUID(),
             parsed.printedSheetId,
@@ -215,32 +307,40 @@ export async function beginScanSubmission(
             actor.kind === "student" ? actor.id : null,
             actor.kind === "teacher" ? actor.id : null,
             parsed.requestId,
+            ...(assignment
+              ? [
+                  assignment.id,
+                  assignment.batchId,
+                  assignment.kind === "assigned"
+                    ? "assigned-qr"
+                    : "student-account",
+                ]
+              : []),
           ],
         );
         [row] = await byRequest();
         if (!row) {
           // 같은 순간 다른 요청이 먼저 만들었다 — 그 제출을 연다.
-          const raced = await existingScanSubmission(
-            tx,
-            parsed.printedSheetId,
-            studentId,
-          );
-          if (raced) return { id: raced };
+          const raced = await existing("race");
+          if (raced) return opened(raced);
         }
       }
       if (
         !row ||
         row.printed_sheet_id !== parsed.printedSheetId ||
+        (row.assignment_id ?? null) !== (parsed.assignmentId ?? null) ||
         row.student_id !== studentId ||
-        (actor.kind === "student"
-          ? row.captured_student_id
-          : row.captured_teacher_id) !== actor.id
+        // 배정지는 위에서 현재 부와 학생의 열람 권한을 확인했다. 촬영자와 취소 권한은 바꾸지 않는다.
+        (!assignment &&
+          (actor.kind === "student"
+            ? row.captured_student_id
+            : row.captured_teacher_id) !== actor.id)
       )
         throw new ScanAccessError(
           "같은 요청으로 다른 제출을 만들 수 없습니다.",
           409,
         );
-      return { id: row.id };
+      return opened(row.id);
     })
     .catch(scanDatabaseError);
 }
@@ -336,6 +436,12 @@ export async function getScanSubmission(
         true,
       );
       const evidence = await scanEvidence(tx, id);
+      if (
+        row.assignment_id &&
+        row.state === "capturing" &&
+        !evidence.photos.length
+      )
+        await touchScanStart(tx, id);
       const spots = await questionSpots(tx, issue.id, issue.layout);
       const targets = new Map(
         issue.snapshot.pages.flatMap((page) =>
@@ -345,6 +451,10 @@ export async function getScanSubmission(
       return scanSubmissionViewSchema.parse({
         id: row.id,
         printedSheetId: issue.id,
+        ...(row.name_match_method === "assigned-qr"
+          ? { studentLinkMethod: "assigned-qr" }
+          : {}),
+        ...(row.assignment_id ? { assignmentId: row.assignment_id } : {}),
         student: {
           id: student.id,
           name: student.name,
@@ -364,6 +474,7 @@ export async function getScanSubmission(
           : null,
         canChangeStudent:
           actor.kind === "teacher" &&
+          row.name_match_method !== "assigned-qr" &&
           !row.captured_student_id &&
           !scanPublished(row),
         role: actor.kind,
@@ -452,31 +563,47 @@ export async function addScanPhoto(
 ) {
   const parsed = scanPhotoInputSchema.parse(input),
     now = deps.now?.() ?? new Date();
-  const initial = await loadScanSubmission(actor, id, deps.db);
-  assertScanRevision(initial.row, parsed.revision);
-  assertScanEditable(initial.row);
-  const inspected = await inspectScanPhoto(parsed.imageDataUrl, {
-    printedSheetId: initial.issue.id,
-    pageCount: initial.issue.snapshot.pageCount,
-    origin: deps.origin,
-    layout: initial.issue.layout,
-  });
-  const page = initial.issue.layout.pages.find(
-    (p) => p.part === "student" && p.number === inspected.qr.page,
-  )!;
-  const prepared = await prepareScanPhoto(inspected, page);
-  const registration = prepared.registration;
-  // 네 모서리 표식이 다 찍힌 사진만 받는다 — 아니면 다시 찍게 한다(원장님 2026-12-03).
-  if (registration.status !== "matched")
-    throw new ScanAccessError(SCAN_CORNERS_MISSING, 400);
-  const photoId = randomUUID(),
-    objectKey = `${initial.issue.userId}/${id}/${photoId}`;
-  // Stage metadata BEFORE uploading, so a crashed/failed upload still has a deletion candidate.
-  const stagedRevision = await deps.db
+  const photoId = randomUUID();
+  const initial = await deps.db
     .transaction(async (tx) => {
-      const { row } = await loadScanSubmission(actor, id, tx, true);
-      assertScanRevision(row, parsed.revision);
-      assertScanEditable(row);
+      const data = await loadScanSubmission(actor, id, tx, true);
+      assertScanRevision(data.row, parsed.revision);
+      assertScanEditable(data.row);
+      if (data.assignment) {
+        await beginPhotoAttempt(tx, id, photoId);
+        await touchScanStart(tx, id);
+      }
+      return data;
+    })
+    .catch(scanDatabaseError);
+  const assigned = !!initial.assignment;
+  let transfer: { bucket: string; key: string } | undefined;
+  const inspect = async () => {
+    const inspected = await inspectScanPhoto(parsed.imageDataUrl, {
+      printedSheetId: initial.issue.id,
+      assignmentId: initial.row.assignment_id ?? undefined,
+      pageCount: initial.issue.snapshot.pageCount,
+      origin: deps.origin,
+      layout: initial.issue.layout,
+    });
+    const page = initial.issue.layout.pages.find(
+      (p) => p.part === "student" && p.number === inspected.qr.page,
+    )!;
+    const prepared = await prepareScanPhoto(inspected, page);
+    const registration = prepared.registration;
+    // 네 모서리 표식이 다 찍힌 사진만 받는다 — 아니면 다시 찍게 한다(원장님 2026-12-03).
+    if (registration.status !== "matched")
+      throw new ScanAccessError(SCAN_CORNERS_MISSING, 400);
+
+    return { prepared, inspected };
+  };
+  try {
+    const { prepared, inspected } = await (assigned
+      ? inspectWithDeadline(inspect)
+      : inspect());
+    const registration = prepared.registration;
+    const objectKey = `${initial.issue.userId}/${id}/${photoId}`;
+    const writePhoto = async (tx: ScanSql) => {
       const [version] = await tx.query<{ next: number }>(
         `SELECT COALESCE(MAX(version),0)+1 AS next FROM concept_blank_scan_photo WHERE submission_id=$1::uuid AND page_number=$2::int`,
         [id, inspected.qr.page],
@@ -501,39 +628,70 @@ export async function addScanPhoto(
           ).toISOString(),
         ],
       );
-      await tx.query(
-        `UPDATE concept_blank_scan_submission SET revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=$1::uuid`,
-        [id],
-      );
-      return row.revision + 1;
-    })
-    .catch(scanDatabaseError);
-  await deps.storage.upload(objectKey, prepared.bytes, prepared.mime);
-  await deps.db
-    .transaction(async (tx) => {
-      const { row } = await loadScanSubmission(actor, id, tx, true);
-      assertScanRevision(row, stagedRevision);
-      assertScanEditable(row);
-      await tx.query(
-        `UPDATE concept_blank_scan_photo SET is_current=false WHERE submission_id=$1::uuid AND page_number=$2::int AND is_current`,
-        [id, inspected.qr.page],
-      );
-      await tx.query(
-        `UPDATE concept_blank_scan_photo SET is_current=true WHERE id=$1::uuid`,
-        [photoId],
-      );
-      if (inspected.qr.page === 1)
+    };
+    const stagedRevision = await deps.db
+      .transaction(async (tx) => {
+        const { row } = await loadScanSubmission(actor, id, tx, true);
+        assertScanRevision(row, parsed.revision);
+        assertScanEditable(row);
+        if (assigned) {
+          await markPhotoUpload(
+            tx,
+            id,
+            photoId,
+            deps.storage.bucket,
+            objectKey,
+          );
+          return row.revision;
+        }
+        // 옛 지면은 새 표가 없어도 전송 전에 기존 방식으로 정리 대상을 남긴다.
+        await writePhoto(tx);
         await tx.query(
-          `UPDATE concept_blank_scan_submission SET written_name=NULL,written_name_status=NULL,name_match_result=NULL WHERE id=$1::uuid`,
+          "UPDATE concept_blank_scan_submission SET revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=$1::uuid",
           [id],
         );
-      await tx.query(
-        `UPDATE concept_blank_scan_submission SET state='capturing',revision=revision+1,last_error=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=$1::uuid`,
-        [id],
+        return row.revision + 1;
+      })
+      .catch(scanDatabaseError);
+    if (assigned) transfer = { bucket: deps.storage.bucket, key: objectKey };
+    await deps.storage.upload(objectKey, prepared.bytes, prepared.mime);
+    await deps.db
+      .transaction(async (tx) => {
+        const { row } = await loadScanSubmission(actor, id, tx, true);
+        assertScanRevision(row, stagedRevision);
+        assertScanEditable(row);
+        if (assigned) {
+          await confirmPhotoUpload(tx, id, photoId);
+          await writePhoto(tx);
+        }
+        await tx.query(
+          `UPDATE concept_blank_scan_photo SET is_current=false WHERE submission_id=$1::uuid AND page_number=$2::int AND is_current`,
+          [id, inspected.qr.page],
+        );
+        await tx.query(
+          `UPDATE concept_blank_scan_photo SET is_current=true WHERE id=$1::uuid`,
+          [photoId],
+        );
+        if (inspected.qr.page === 1)
+          await tx.query(
+            `UPDATE concept_blank_scan_submission SET written_name=NULL,written_name_status=NULL,name_match_result=NULL WHERE id=$1::uuid`,
+            [id],
+          );
+        await tx.query(
+          `UPDATE concept_blank_scan_submission SET state='capturing',revision=revision+1,last_error=NULL,updated_at=clock_timestamp() WHERE id=$1::uuid`,
+          [id],
+        );
+      })
+      .catch(scanDatabaseError);
+
+    return { photoId, page: inspected.qr.page };
+  } catch (error) {
+    if (assigned)
+      await failPhotoAttempt(deps.db, id, photoId, transfer).catch(
+        scanDatabaseError,
       );
-    })
-    .catch(scanDatabaseError);
-  return { photoId, page: inspected.qr.page };
+    throw error;
+  }
 }
 
 export async function correctScanAnswer(

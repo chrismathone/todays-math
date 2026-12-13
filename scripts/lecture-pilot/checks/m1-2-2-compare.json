@@ -1,0 +1,370 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-2-2-compare",
+    "unitCode": "J10202",
+    "grade": "중1",
+    "chapter": "2. 정수와 유리수",
+    "section": "수의 대소관계"
+  },
+  "sourceRevision": "d5b570e1392c88e4faecc315f276cfe9e86bc6a9fe5c7b0c4adaa293a38e182e",
+  "editionRevision": "e59386752fd6aae81ad2f771391bedbbb4208c34196ba22a7fb829613e15a958",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-2-2-compare",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          },
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q1a",
+              "q1b"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 16,
+            "marker": "read_q1",
+            "action": 0,
+            "target": "#q1",
+            "until": "read_q1_end"
+          },
+          {
+            "screen": 4,
+            "segment": 16,
+            "marker": "read_q1a",
+            "action": 0,
+            "target": "#q1a",
+            "until": "read_q1a_end"
+          },
+          {
+            "screen": 4,
+            "segment": 16,
+            "marker": "read_q1b",
+            "action": 0,
+            "target": "#q1b",
+            "until": "read_q1b_end"
+          }
+        ]
+      },
+      "prompt": "두 수의 대소를 비교하시오. (1) $-4.2$ $\\square$ $-4$ (2) $-\\frac{2}{3}$ $\\square$ $-\\frac{3}{4}$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ −4.2 < −4",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q3",
+            "action": 0,
+            "ref": "w2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "<",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q3",
+            "action": 1,
+            "ref": "w2",
+            "from": 7,
+            "to": 7
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ −\\frac{2}{3} > −\\frac{3}{4}",
+          "source": {
+            "screen": 4,
+            "segment": 17,
+            "marker": "r4",
+            "action": 0,
+            "ref": "w5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": ">",
+          "source": {
+            "screen": 4,
+            "segment": 17,
+            "marker": "r4",
+            "action": 1,
+            "ref": "w5",
+            "from": 7,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "|−4.2| > |−4|",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q2",
+            "action": 0,
+            "ref": "w1"
+          }
+        },
+        {
+          "latex": "∴ −4.2 < −4",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q3",
+            "action": 0,
+            "ref": "w2"
+          }
+        },
+        {
+          "latex": "−\\frac{8}{12},  −\\frac{9}{12}",
+          "source": {
+            "screen": 4,
+            "segment": 17,
+            "marker": "r2",
+            "action": 0,
+            "ref": "w3"
+          }
+        },
+        {
+          "latex": "|−\\frac{8}{12}| < |−\\frac{9}{12}|",
+          "source": {
+            "screen": 4,
+            "segment": 17,
+            "marker": "r3",
+            "action": 0,
+            "ref": "w4"
+          }
+        },
+        {
+          "latex": "∴ −\\frac{2}{3} > −\\frac{3}{4}",
+          "source": {
+            "screen": 4,
+            "segment": 17,
+            "marker": "r4",
+            "action": 0,
+            "ref": "w5"
+          }
+        }
+      ],
+      "id": "lecture:m1-2-2-compare:1",
+      "externalId": "lecture:m1-2-2-compare:1:e59386752fd6aae81ad2f771",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "(1) $<$ (2) $>$"
+      },
+      "solution": {
+        "markdown": "음수는 절댓값이 클수록 작다. $4.2>4$이다. 통분하면 (2)의 두 수는 $-\\frac8{12}$, $-\\frac9{12}$이므로 앞 수가 크다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 음수는 절댓값이 클수록 작다. $4.2>4$이다. 통분하면 (2)의 두 수는 $-\\frac8{12}$, $-\\frac9{12}$이므로 앞 수가 크다.",
+        "(1) 왼쪽 수에서 오른쪽 수를 빼면 -0.2, (2)에서는 $\\frac1{12}$라서 부호로 순서를 확인할 수 있다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 18,
+            "marker": "read_q2",
+            "action": 0,
+            "target": "#q2",
+            "until": "read_q2_end"
+          }
+        ]
+      },
+      "prompt": "절댓값이 2 이하인 정수를 모두 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ −2, −1, 0, +1, +2",
+          "source": {
+            "screen": 4,
+            "segment": 18,
+            "marker": "s2",
+            "action": 0,
+            "ref": "w6"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "−2, −1, 0, +1, +2",
+          "source": {
+            "screen": 4,
+            "segment": 18,
+            "marker": "s2",
+            "action": 1,
+            "ref": "w6",
+            "from": 2,
+            "to": 18
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "∴ −2, −1, 0, +1, +2",
+          "source": {
+            "screen": 4,
+            "segment": 18,
+            "marker": "s2",
+            "action": 0,
+            "ref": "w6"
+          }
+        }
+      ],
+      "id": "lecture:m1-2-2-compare:2",
+      "externalId": "lecture:m1-2-2-compare:2:e59386752fd6aae81ad2f771",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$-2,-1,0,+1,+2$"
+      },
+      "solution": {
+        "markdown": "수직선 위에서 원점으로부터 거리가 2 이하인 정수는 -2부터 2까지다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 수직선 위에서 원점으로부터 거리가 2 이하인 정수는 -2부터 2까지다.",
+        "절댓값이 각각 0, 1, 2인 정수를 나열하면 0, ±1, ±2다. 그 밖의 정수의 거리는 적어도 3이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 3,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 19,
+            "marker": "read_q3",
+            "action": 0,
+            "target": "#q3",
+            "until": "read_q3_end"
+          }
+        ]
+      },
+      "prompt": "'$x$는 $-3$보다 크고 1보다 크지 않다.'를 부등호를 사용하여 나타내시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ −3 < x ≤ 1",
+          "source": {
+            "screen": 4,
+            "segment": 19,
+            "marker": "t3",
+            "action": 0,
+            "ref": "w7"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "<",
+          "source": {
+            "screen": 4,
+            "segment": 19,
+            "marker": "t3",
+            "action": 1,
+            "ref": "w7",
+            "from": 5,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "∴ −3 < x ≤ 1",
+          "source": {
+            "screen": 4,
+            "segment": 19,
+            "marker": "t3",
+            "action": 0,
+            "ref": "w7"
+          }
+        }
+      ],
+      "id": "lecture:m1-2-2-compare:3",
+      "externalId": "lecture:m1-2-2-compare:3:e59386752fd6aae81ad2f771",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$-3<x\\le1$"
+      },
+      "solution": {
+        "markdown": "«-3보다 크다»는 $x>-3$이고 «1보다 크지 않다»는 $x\\le1$이다. 두 조건을 이어 쓴다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. «-3보다 크다»는 $x>-3$이고 «1보다 크지 않다»는 $x\\le1$이다. 두 조건을 이어 쓴다.",
+        "범위에 -3을 넣으면 첫 조건이 성립하지 않고 1은 두 조건을 만족한다. 끝값의 포함 관계가 맞다."
+      ]
+    }
+  ]
+}

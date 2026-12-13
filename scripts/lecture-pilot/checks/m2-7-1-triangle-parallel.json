@@ -1,0 +1,334 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-7-1-triangle-parallel",
+    "unitCode": "J20701",
+    "grade": "중2",
+    "chapter": "7. 닮음의 활용",
+    "section": "삼각형에서 평행선 사이의 선분의 길이의 비"
+  },
+  "sourceRevision": "6a045b70986cf9874a1e515c6b4abb371c6e2b6324dd0dd9386a3700a2c09ccc",
+  "editionRevision": "0140e5eebff06318e1b8b0e10b6063c914d12d0e565c67898845f30416b041b6",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-7-1-triangle-parallel",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 11,
+            "marker": "q0",
+            "action": 0,
+            "target": "#q1",
+            "until": "q0e"
+          }
+        ]
+      },
+      "prompt": "$\\triangle ABC$에서 점 $D$, $E$는 각각 변 $AB$, $AC$ 위에 있다. $\\overline{BC}\\parallel\\overline{DE}$, $\\overline{AD}=8$, $\\overline{DB}=4$, $\\overline{BC}=15$일 때, $\\overline{DE}$의 길이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=10",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "q2",
+            "action": 0,
+            "ref": "a1b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=10",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "q2",
+            "action": 1,
+            "ref": "a1b",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. 8 : 12 = x : 15,  12x=120",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "q1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "latex": "∴ x=10",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "q2",
+            "action": 0,
+            "ref": "a1b"
+          }
+        }
+      ],
+      "id": "lecture:m2-7-1-triangle-parallel:1",
+      "externalId": "lecture:m2-7-1-triangle-parallel:1:0140e5eebff06318e1b8b0e1",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "10"
+      },
+      "solution": {
+        "markdown": "$AB=8+4=12$이다. 평행하므로 삼각형 ADE와 ABC는 닮았고 $8:12=\\overline{DE}:15$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $AB=8+4=12$이다. 평행하므로 삼각형 ADE와 ABC는 닮았고 $8:12=\\overline{DE}:15$이다.",
+        "D까지가 AB의 $\\frac23$이므로 BC를 같은 비율로 줄인 $15\\times\\frac23=10$이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 12,
+            "marker": "q3",
+            "action": 0,
+            "target": "#q2",
+            "until": "q3e"
+          }
+        ]
+      },
+      "prompt": "$\\triangle ABC$에서 점 $D$, $E$는 각각 변 $AB$, $AC$ 위에 있다. $\\overline{BC}\\parallel\\overline{DE}$, $\\overline{AD}=6$, $\\overline{DB}=3$, $\\overline{AE}=8$일 때, $\\overline{EC}$의 길이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=4",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "q5",
+            "action": 0,
+            "ref": "a2b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=4",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "q5",
+            "action": 1,
+            "ref": "a2b",
+            "from": 2,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. 6 : 3 = 8 : x,  6x=24",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "q4",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "latex": "∴ x=4",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "q5",
+            "action": 0,
+            "ref": "a2b"
+          }
+        }
+      ],
+      "id": "lecture:m2-7-1-triangle-parallel:2",
+      "externalId": "lecture:m2-7-1-triangle-parallel:2:0140e5eebff06318e1b8b0e1",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "4"
+      },
+      "solution": {
+        "markdown": "평행선이 두 변을 같은 비로 나누어 $6:3=8:\\overline{EC}$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 평행선이 두 변을 같은 비로 나누어 $6:3=8:\\overline{EC}$이다.",
+        "$AD/AB=6/9=\\frac23$이므로 $AE/AC=\\frac23$이다. AC는 12이고 EC는 $12-8=4$다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "q6",
+            "action": 0,
+            "target": "#q3",
+            "until": "q6e"
+          }
+        ]
+      },
+      "prompt": "점 $D$, $E$는 각각 변 $BA$, $CA$를 $A$ 쪽으로 연장한 부분 위에 있고 $\\overline{BC}\\parallel\\overline{DE}$, $\\overline{AB}=9$, $\\overline{AD}=6$, $\\overline{BC}=12$일 때, $\\overline{DE}$의 길이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=8",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "q8",
+            "action": 0,
+            "ref": "a3b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=8",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "q8",
+            "action": 1,
+            "ref": "a3b",
+            "from": 2,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. 9 : 6 = 12 : x,  9x=72",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "q7",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "∴ x=8",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "q8",
+            "action": 0,
+            "ref": "a3b"
+          }
+        }
+      ],
+      "id": "lecture:m2-7-1-triangle-parallel:3",
+      "externalId": "lecture:m2-7-1-triangle-parallel:3:0140e5eebff06318e1b8b0e1",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "8"
+      },
+      "solution": {
+        "markdown": "D는 A를 지난 쪽의 연장선에 놓인다. 평행한 두 변의 대응비에서 $9:6=12:\\overline{DE}$이므로 $\\overline{DE}=8$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. D는 A를 지난 쪽의 연장선에 놓인다. 평행한 두 변의 대응비에서 $9:6=12:\\overline{DE}$이므로 $\\overline{DE}=8$이다.",
+        "점 A를 중심으로 반대 방향에 만든 삼각형은 크기만 $\\frac69=\\frac23$로 줄어든다. BC 12에 같은 비율을 적용한다."
+      ]
+    }
+  ],
+  "textbookSupplements": [
+    {
+      "kind": "prompt",
+      "ordinal": 3,
+      "from": "점 $D$, $E$가 두 변 $AB$, $AC$의 연장선 위에 있고",
+      "to": "점 $D$, $E$는 각각 변 $BA$, $CA$를 $A$ 쪽으로 연장한 부분 위에 있고",
+      "evidence": {
+        "kind": "narration",
+        "cues": [
+          {
+            "segment": 13,
+            "marker": "q6"
+          },
+          {
+            "segment": 13,
+            "marker": "q7"
+          }
+        ],
+        "reason": "AD가 AB보다 짧고 D가 선분 밖에 있으므로 A 쪽이다. BC와 DE가 평행이어서 E도 A 쪽이다."
+      }
+    }
+  ]
+}

@@ -14,6 +14,8 @@ import { settleErrorLogWrites } from "@/lib/errorLog/withErrorLog";
 import { signedHeaders, type BindingConfig } from "@/lib/eywa/sync-contract";
 import { openScanTestDb } from "../helpers/conceptBlankScanDb";
 import { scanWorld } from "../helpers/conceptBlankScanFixture";
+import { assignmentWorld } from "../helpers/conceptBlankAssignment";
+import { beginScanSubmission } from "@/lib/concept-blank/scan/submission";
 
 const { refresh, recordErrorLog } = vi.hoisted(() => ({
   refresh: vi.fn(),
@@ -108,7 +110,7 @@ async function student(world: World, link: Binding, isTest = false) {
   );
   return { id, sourceId };
 }
-type Student = Awaited<ReturnType<typeof student>>;
+type Student = { id: string; sourceId: string };
 
 async function submission(
   world: World,
@@ -140,6 +142,7 @@ async function publish(
     epoch = link.epoch,
     isTest = null,
     published = true,
+    assigned = false,
   }: {
     basis?: "recorded" | "legacy-unknown" | "missing";
     sourceId?: string;
@@ -147,6 +150,7 @@ async function publish(
     epoch?: string;
     isTest?: boolean | null;
     published?: boolean;
+    assigned?: boolean;
   } = {},
 ) {
   if (published)
@@ -159,7 +163,7 @@ async function publish(
     `INSERT INTO concept_blank_scan_submission_context
       (submission_id,student_id,student_link_method,context_basis,eywa_binding_id,eywa_source_epoch,
        eywa_student_id,is_test,class_basis,class_id,class_name,eywa_class_id)
-     VALUES ($1::uuid,$2::uuid,'teacher-selected',$3::text,$4::uuid,$5::uuid,$6::uuid,$7::boolean,
+     VALUES ($1::uuid,$2::uuid,$12::text,$3::text,$4::uuid,$5::uuid,$6::uuid,$7::boolean,
        $8::text,$9::uuid,$10::text,$11::uuid)`,
     [
       id,
@@ -173,6 +177,7 @@ async function publish(
       sourceClassId ? world.classA : null,
       sourceClassId ? "fixture-class-name" : null,
       sourceClassId,
+      assigned ? "assigned-qr" : "teacher-selected",
     ],
   );
 }
@@ -227,6 +232,41 @@ async function withSnapshot(
   return id;
 }
 
+it("배정된 제출만 에이와에 연결 방식을 싣는다. 부별 참조와 인쇄 이름은 보내지 않는다", async () => {
+  const world = await assignmentWorld(local);
+  const link = await binding(world.branchId);
+  const { id } = await beginScanSubmission(
+    world.teacher,
+    {
+      printedSheetId: world.sheet,
+      assignmentId: world.assigned,
+      requestId: randomUUID(),
+    },
+    local.db,
+  );
+  const pupil = { id: world.studentA, sourceId: randomUUID() };
+  await local.db.query(
+    `UPDATE student SET branch_id=$2::uuid,eywa_binding_id=$3::uuid,eywa_student_id=$4::uuid WHERE id=$1::uuid`,
+    [pupil.id, world.branchId, link.config.bindingId, pupil.sourceId],
+  );
+  await local.db.query(
+    "UPDATE concept_blank_scan_submission SET state='checking',created_at=$2::timestamptz WHERE id=$1::uuid",
+    [id, midnight],
+  );
+  await grade(id, world.snapshot.pages[0].targets[0].id);
+  await publish(world, id, pupil, link, {
+    assigned: true,
+    sourceClassId: randomUUID(),
+  });
+  const report = await (await link.day()).json();
+  const list = await (await link.list(date, date)).json();
+  expect(eywaConceptBlankRecordDaySchema.parse(report).rows).toMatchObject([
+    { submissionId: id, studentLinkMethod: "assigned-qr" },
+  ]);
+  expect(list.days[0].sha256).toBe(report.sha256);
+  for (const token of [world.assigned, world.batch, "강하린", "솔빛반"])
+    expect(JSON.stringify(report)).not.toContain(token);
+});
 it("enumerates KST submission dates including empty days and hashes the exact projected rows", async () => {
   const world = await scanWorld(local);
   // Use a sheet issued before the target level writer.

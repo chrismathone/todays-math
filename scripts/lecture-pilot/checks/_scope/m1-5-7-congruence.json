@@ -1,0 +1,44 @@
+{
+  "figures": [
+    {
+      "problems": [
+        1
+      ],
+      "tag": "reflected",
+      "altText": "삼각형 ABC와 DEF. ABC에서 8센티미터와 80도, 40도가 주어진다.",
+      "actions": [
+        {
+          "segment": 6,
+          "marker": "m0"
+        }
+      ],
+      "widthMm": 95
+    },
+    {
+      "problems": [
+        3
+      ],
+      "tag": "given-angles",
+      "altText": "삼각형 두 개에 각각 7센티미터인 변과 35도, 65도인 양 끝 각이 표시돼 있다.",
+      "actions": [
+        {
+          "segment": 8,
+          "marker": "p0-s1",
+          "from": 1,
+          "to": 8
+        },
+        {
+          "segment": 8,
+          "marker": "p1",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "segment": 8,
+          "marker": "p2"
+        }
+      ],
+      "widthMm": 95
+    }
+  ]
+}

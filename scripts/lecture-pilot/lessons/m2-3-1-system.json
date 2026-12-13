@@ -1,0 +1,1194 @@
+{
+ "id": "m2-3-1-system",
+ "title": "미지수가 2개인 연립일차방정식",
+ "grade": "중2",
+ "chapter": "3. 방정식",
+ "section": "미지수가 2개인 연립일차방정식",
+ "order": 1,
+ "unitLabel": "중2 · Ⅲ. 방정식",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "미지수가 2개인 방정식",
+   "unit": "중2 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>미지수가 2개인 일차방정식</b><br><span id=\"d-eq\">$ax+by+c=0$</span> ($a$, $b$, $c$는 상수, $a\\neq0$, $b\\neq0$)"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-deg\">정리했을 때 미지수가 든 항의 차수는 모두 1이고,<br>두 미지수가 모두 나타난다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-chk\">모든 항을 좌변으로 이항하여 정리한 뒤 판단한다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "일차방정식의 해",
+   "unit": "중2 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>해(근)</b> &nbsp;<span id=\"s-def\">일차방정식을 참이 되게 하는 $x$, $y$의 값<br>또는 그 순서쌍 $(x, y)$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"s-solve\">해를 모두 구하는 것을 방정식을 푼다고 한다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"s-nat\">$x$, $y$가 자연수일 때는 구한 $y$의 값도 자연수인지 확인한다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"s-inf\">$x$, $y$의 값에 조건이 없으면 해는 무수히 많다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "연립방정식과 해",
+   "unit": "중2 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>연립일차방정식</b> (연립방정식)<br><span id=\"c-def\">미지수가 2개인 일차방정식 두 개를 한 쌍으로<br>묶어 나타낸 것</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<b>연립방정식의 해</b><br><span id=\"c-sol\">두 일차방정식을 동시에 참이 되게 하는<br>$x$, $y$의 값 또는 그 순서쌍 $(x, y)$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"c-solve\">연립방정식의 해를 구하는 것을 연립방정식을 푼다고 한다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"question-3-0-1\">1.&nbsp; $x$, $y$가 자연수일 때, 일차방정식 $x+3y=10$의</span><br><span id=\"question-3-0-2\">해를 모두 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"question-3-1-1\">2.&nbsp; 연립방정식 ① $x+y=4$, ② $3x-y=8$의 해를 고르시오.</span><br><span id=\"question-3-1-2\">$(1, 3)$, &nbsp;$(2, 2)$, &nbsp;$(3, 1)$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"question-3-2-1\">3.&nbsp; $x=5$, $y=1$이 일차방정식 $2x-ay=7$의 해일 때,</span><br><span id=\"question-3-2-2\">상수 $a$의 값을 구하시오.</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "이번 시간에는 [[a0]]미지수가 2개인 방정식부터 살펴보고, 미지수가 2개인 연립일차방정식을 배워 볼게요. 중학교 1학년 때는 미지수가 엑스 하나인 일차방정식을 풀었죠. [[a1]]어떤 농구 선수가 2점 슛 엑스 개와 1점짜리 자유투 와이 개를 넣어서 모두 8점을 얻었어요. [[a2]]이것을 식으로 나타내면 2엑스 더하기 와이는 8입니다.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "write",
+      "id": "p0",
+      "text": "2점 슛 x개, 자유투 y개 → 8점",
+      "x": 1000,
+      "y": 260,
+      "size": 46,
+      "gn": 20
+     }
+    ],
+    "a2": [
+     {
+      "type": "write",
+      "id": "e0",
+      "text": "2x+y=8",
+      "x": 1000,
+      "y": 380,
+      "size": 60,
+      "gn": 6
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]이 방정식에는 미지수 [[b1-s1]]엑스와 [[b1-s2]]와이가 있어요. 2엑스와 와이는 각각 차수가 1인 항이에요. [[b2]]우변의 8을 좌변으로 이항하면 2엑스 더하기 와이 빼기 8은 0. [[b3]]이처럼 모든 항을 한쪽에 모아 정리했을 때, 미지수가 들어 있는 항의 차수가 모두 1이고 엑스와 와이가 둘 다 나타나면 미지수가 2개인 일차방정식이라고 해요. 에이엑스 더하기 비와이 더하기 씨는 0 꼴로 나타낼 수 있고, 이때 에이와 비는 0이 아니에요.",
+   "actions": {
+    "b1": [
+     {
+      "type": "underline",
+      "target": "#d-deg",
+      "style": "line"
+     }
+    ],
+    "b1-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "e0",
+       "from": 1,
+       "to": 1
+      },
+      "pad": 2
+     }
+    ],
+    "b1-s2": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "e0",
+       "from": 3,
+       "to": 3
+      },
+      "pad": 2
+     }
+    ],
+    "b2": [
+     {
+      "type": "write",
+      "id": "e1",
+      "text": "→ 2x+y−8=0",
+      "x": 0,
+      "y": 380,
+      "size": 54,
+      "after": "e0",
+      "gn": 10,
+      "gap": 40
+     }
+    ],
+    "b3": [
+     {
+      "type": "underline",
+      "target": "#d-eq",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]몇 가지를 판단해 볼게요. 엑스 빼기 3와이는 1은 미지수가 2개인 일차방정식이에요. [[c2]]엑스와이는 6은 엑스와이의 차수가 2라서 일차방정식이 아닙니다. [[c3]]엑스 제곱 더하기 와이는 4도 엑스 제곱 항의 차수가 2라서 아니에요.",
+   "actions": {
+    "c1": [
+     {
+      "type": "write",
+      "id": "n1",
+      "text": "x−3y=1",
+      "x": 1000,
+      "y": 530,
+      "size": 54,
+      "gn": 6
+     },
+     {
+      "type": "write",
+      "id": "n1b",
+      "text": "○",
+      "x": 0,
+      "y": 530,
+      "size": 54,
+      "after": "n1",
+      "gn": 1,
+      "color": "yellow",
+      "gap": 60
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "n2",
+      "text": "xy=6",
+      "x": 1000,
+      "y": 640,
+      "size": 54,
+      "gn": 4
+     },
+     {
+      "type": "write",
+      "id": "n2b",
+      "text": "× 차수가 2",
+      "x": 0,
+      "y": 640,
+      "size": 46,
+      "after": "n2",
+      "gn": 7,
+      "color": "pink",
+      "gap": 60
+     }
+    ],
+    "c3": [
+     {
+      "type": "write",
+      "id": "n3",
+      "text": "x^2+y=4",
+      "x": 1000,
+      "y": 750,
+      "size": 54,
+      "gn": 6
+     },
+     {
+      "type": "write",
+      "id": "n3b",
+      "text": "× 차수가 2",
+      "x": 0,
+      "y": 750,
+      "size": 46,
+      "after": "n3",
+      "gn": 7,
+      "color": "pink",
+      "gap": 60
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d1]]2엑스 더하기 와이는 2엑스 빼기 3은 어떨까요? [[d2]]이항해서 정리하면 [[d2-s1]]2엑스끼리 없어지고 와이 더하기 3은 0이 남아요. 미지수가 와이 하나뿐이니까 미지수가 2개인 일차방정식이 아닙니다. [[d3]]그래서 모든 항을 좌변으로 옮겨 정리한 다음에 판단해야 해요.",
+   "actions": {
+    "d1": [
+     {
+      "type": "write",
+      "id": "n4",
+      "text": "2x+y=2x−3",
+      "x": 1000,
+      "y": 860,
+      "size": 54,
+      "gn": 9
+     }
+    ],
+    "d2": [
+     {
+      "type": "write",
+      "id": "n4b",
+      "text": "→ y+3=0 ×",
+      "x": 0,
+      "y": 860,
+      "size": 46,
+      "after": "n4",
+      "gn": 9,
+      "color": "pink",
+      "gap": 40
+     }
+    ],
+    "d2-s1": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "n4",
+       "from": 0,
+       "to": 1
+      }
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "n4",
+       "from": 5,
+       "to": 6
+      }
+     }
+    ],
+    "d3": [
+     {
+      "type": "underline",
+      "target": "#d-chk",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "이번에는 [[e0]]일차방정식의 해를 알아볼게요. [[e1]]2엑스 더하기 와이는 8에서 엑스, 와이가 자연수일 때를 생각해 봅시다. [[e2]]엑스에 1, 2, 3, 4를 차례로 넣으면 [[e3]]와이는 차례로 6, 4, 2, 마지막은 0.",
+   "actions": {
+    "e0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "e1": [
+     {
+      "type": "write",
+      "id": "s0",
+      "text": "2x+y=8 (x, y는 자연수)",
+      "x": 1000,
+      "y": 260,
+      "size": 52,
+      "gn": 18
+     }
+    ],
+    "e2": [
+     {
+      "type": "table",
+      "id": "T",
+      "x": 1000,
+      "y": 320,
+      "head": 80,
+      "col": 95,
+      "row": 72,
+      "cols": 4,
+      "rows": 2
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 0,
+      "text": "x",
+      "size": 46
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 0,
+      "text": "y",
+      "size": 46
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 1,
+      "text": "1",
+      "size": 44,
+      "id": "Tx1"
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 2,
+      "text": "2",
+      "size": 44,
+      "id": "Tx2"
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 3,
+      "text": "3",
+      "size": 44,
+      "id": "Tx3"
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 4,
+      "text": "4",
+      "size": 44,
+      "id": "Tx4"
+     }
+    ],
+    "e3": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 1,
+      "text": "6",
+      "size": 44,
+      "id": "Ty1"
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 2,
+      "text": "4",
+      "size": 44,
+      "id": "Ty2"
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 3,
+      "text": "2",
+      "size": 44,
+      "id": "Ty3"
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 4,
+      "text": "0",
+      "size": 44,
+      "id": "Ty4"
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[f1]]엑스가 4이면 와이는 [[f1-s1]]0. 그래서 자연수가 아니에요. 엑스가 4보다 커지면 와이는 0보다 더 작아지므로 나머지 후보도 뺍니다. [[f2]]엑스가 1, 와이가 6이면 2 곱하기 1 더하기 6은 8이니까 방정식이 참이 됩니다. [[f3]]이렇게 일차방정식을 참이 되게 하는 엑스, 와이의 값 또는 그 순서쌍을 그 일차방정식의 해라고 해요. [[f4]]해는 세 쌍이에요. 엑스가 1일 때 와이는 6, 엑스가 2일 때 와이는 4, 엑스가 3일 때는 와이의 값이 2로 정해져요.",
+   "actions": {
+    "f1": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "Tx4",
+       "from": 0,
+       "to": 99
+      }
+     },
+     {
+      "type": "underline",
+      "target": "#s-nat",
+      "style": "line"
+     }
+    ],
+    "f1-s1": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "Ty4",
+       "from": 0,
+       "to": 99
+      }
+     }
+    ],
+    "f2": [
+     {
+      "type": "write",
+      "id": "s1",
+      "text": "2×1+6=8 (참)",
+      "x": 1000,
+      "y": 560,
+      "size": 50,
+      "gn": 11
+     }
+    ],
+    "f3": [
+     {
+      "type": "underline",
+      "target": "#s-def",
+      "style": "line"
+     }
+    ],
+    "f4": [
+     {
+      "type": "write",
+      "id": "s2",
+      "text": "해 : (1, 6), (2, 4), (3, 2)",
+      "x": 1000,
+      "y": 680,
+      "size": 54,
+      "gn": 26
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[g1]]이렇게 해를 모두 구하는 것을 방정식을 푼다고 해요. [[g2]]만약 엑스, 와이가 자연수라는 조건이 없으면, 엑스에 어떤 수를 넣어도 와이가 하나씩 정해지니까 해는 무수히 많아요. 엑스가 0.5이면 와이는 7인 것처럼요.",
+   "actions": {
+    "g1": [
+     {
+      "type": "underline",
+      "target": "#s-solve",
+      "style": "line"
+     }
+    ],
+    "g2": [
+     {
+      "type": "underline",
+      "target": "#s-inf",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "s3",
+      "text": "조건이 없으면 → 해가 무수히 많다",
+      "x": 1000,
+      "y": 810,
+      "size": 48,
+      "gn": 19
+     },
+     {
+      "type": "write",
+      "id": "s4",
+      "text": "x=0.5, y=7 도 해",
+      "x": 1000,
+      "y": 910,
+      "size": 48,
+      "gn": 14,
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[h0]]이번에는 조건을 하나 더 붙여 볼게요. 이 선수가 넣은 골은 모두 5개였어요. [[h1]]그러면 엑스 더하기 와이는 5라는 식이 하나 더 생기죠. [[h2]]이렇게 미지수가 2개인 일차방정식 두 개를 한 쌍으로 묶어 나타낸 것을 연립일차방정식, 줄여서 연립방정식이라고 합니다. [[h3]]두 식에 1번, 2번 번호를 붙여 둘게요.",
+   "actions": {
+    "h0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "y1",
+      "text": "2x+y=8",
+      "x": 1030,
+      "y": 270,
+      "size": 56,
+      "gn": 6
+     }
+    ],
+    "h1": [
+     {
+      "type": "write",
+      "id": "y2",
+      "text": "x+y=5",
+      "x": 1030,
+      "y": 380,
+      "size": 56,
+      "gn": 5
+     }
+    ],
+    "h2": [
+     {
+      "type": "underline",
+      "target": "#c-def",
+      "style": "line"
+     }
+    ],
+    "h3": [
+     {
+      "type": "write",
+      "id": "y1n",
+      "text": "⋯ ①",
+      "x": 1260,
+      "y": 270,
+      "size": 46,
+      "gn": 3
+     },
+     {
+      "type": "write",
+      "id": "y2n",
+      "text": "⋯ ②",
+      "x": 1260,
+      "y": 380,
+      "size": 46,
+      "gn": 3
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[i1]]연립방정식의 해는 두 방정식을 동시에 참이 되게 하는 엑스, 와이의 값이에요. 엑스, 와이가 자연수일 때 각각의 해를 표로 찾아볼게요. [[i2]]1번 식에서는 엑스가 1이면 와이는 6, 엑스가 2이면 와이는 4, 엑스가 3이면 와이는 2로 정해져요. [[i3]]2번 식에서는 엑스가 1이면 와이는 4, 엑스가 2이면 와이는 3, 엑스가 3이면 와이는 2, 엑스가 4이면 와이는 1이에요.",
+   "actions": {
+    "i1": [
+     {
+      "type": "underline",
+      "target": "#c-sol",
+      "style": "line"
+     }
+    ],
+    "i2": [
+     {
+      "type": "write",
+      "id": "tA",
+      "text": "①",
+      "x": 1000,
+      "y": 520,
+      "size": 46,
+      "gn": 1
+     },
+     {
+      "type": "table",
+      "id": "A",
+      "x": 1060,
+      "y": 450,
+      "head": 80,
+      "col": 95,
+      "row": 72,
+      "cols": 3,
+      "rows": 2
+     },
+     {
+      "type": "cell",
+      "table": "A",
+      "r": 0,
+      "c": 0,
+      "text": "x",
+      "size": 46
+     },
+     {
+      "type": "cell",
+      "table": "A",
+      "r": 1,
+      "c": 0,
+      "text": "y",
+      "size": 46
+     },
+     {
+      "type": "cell",
+      "table": "A",
+      "r": 0,
+      "c": 1,
+      "text": "1",
+      "size": 44,
+      "id": "Ax1"
+     },
+     {
+      "type": "cell",
+      "table": "A",
+      "r": 1,
+      "c": 1,
+      "text": "6",
+      "size": 44,
+      "id": "Ay1"
+     },
+     {
+      "type": "cell",
+      "table": "A",
+      "r": 0,
+      "c": 2,
+      "text": "2",
+      "size": 44,
+      "id": "Ax2"
+     },
+     {
+      "type": "cell",
+      "table": "A",
+      "r": 1,
+      "c": 2,
+      "text": "4",
+      "size": 44,
+      "id": "Ay2"
+     },
+     {
+      "type": "cell",
+      "table": "A",
+      "r": 0,
+      "c": 3,
+      "text": "3",
+      "size": 44,
+      "id": "Ax3"
+     },
+     {
+      "type": "cell",
+      "table": "A",
+      "r": 1,
+      "c": 3,
+      "text": "2",
+      "size": 44,
+      "id": "Ay3"
+     }
+    ],
+    "i3": [
+     {
+      "type": "write",
+      "id": "tB",
+      "text": "②",
+      "x": 1000,
+      "y": 710,
+      "size": 46,
+      "gn": 1
+     },
+     {
+      "type": "table",
+      "id": "B",
+      "x": 1060,
+      "y": 640,
+      "head": 80,
+      "col": 95,
+      "row": 72,
+      "cols": 4,
+      "rows": 2
+     },
+     {
+      "type": "cell",
+      "table": "B",
+      "r": 0,
+      "c": 0,
+      "text": "x",
+      "size": 46
+     },
+     {
+      "type": "cell",
+      "table": "B",
+      "r": 1,
+      "c": 0,
+      "text": "y",
+      "size": 46
+     },
+     {
+      "type": "cell",
+      "table": "B",
+      "r": 0,
+      "c": 1,
+      "text": "1",
+      "size": 44,
+      "id": "Bx1"
+     },
+     {
+      "type": "cell",
+      "table": "B",
+      "r": 1,
+      "c": 1,
+      "text": "4",
+      "size": 44,
+      "id": "By1"
+     },
+     {
+      "type": "cell",
+      "table": "B",
+      "r": 0,
+      "c": 2,
+      "text": "2",
+      "size": 44,
+      "id": "Bx2"
+     },
+     {
+      "type": "cell",
+      "table": "B",
+      "r": 1,
+      "c": 2,
+      "text": "3",
+      "size": 44,
+      "id": "By2"
+     },
+     {
+      "type": "cell",
+      "table": "B",
+      "r": 0,
+      "c": 3,
+      "text": "3",
+      "size": 44,
+      "id": "Bx3"
+     },
+     {
+      "type": "cell",
+      "table": "B",
+      "r": 1,
+      "c": 3,
+      "text": "2",
+      "size": 44,
+      "id": "By3"
+     },
+     {
+      "type": "cell",
+      "table": "B",
+      "r": 0,
+      "c": 4,
+      "text": "4",
+      "size": 44,
+      "id": "Bx4"
+     },
+     {
+      "type": "cell",
+      "table": "B",
+      "r": 1,
+      "c": 4,
+      "text": "1",
+      "size": 44,
+      "id": "By4"
+     }
+    ]
+   }
+  },
+  {
+   "say": "두 표에 모두 있는 것은 엑스는 [[j1]]3, 와이는 2 하나뿐이죠. [[j2]]그래서 이 연립방정식의 해는 [[j2-s1]]엑스가 3, 와이가 2인 순서쌍이에요. [[j3]]넣어 보면 2 곱하기 3 더하기 2는 8, [[j4]]3 더하기 2는 5로 두 식이 모두 참이에요. [[j5]]1, 6은 1번 식은 참이 되지만 2번 식은 참이 되지 않으니까 연립방정식의 해가 아니에요. 두 식을 동시에 참이 되게 해야 합니다.",
+   "actions": {
+    "j1": [
+     {
+      "type": "loop",
+      "refs": [
+       {
+        "ref": "Ax3",
+        "from": 0,
+        "to": 99
+       },
+       {
+        "ref": "Ay3",
+        "from": 0,
+        "to": 99
+       }
+      ],
+      "pad": 8,
+      "color": "pink"
+     },
+     {
+      "type": "loop",
+      "refs": [
+       {
+        "ref": "Bx3",
+        "from": 0,
+        "to": 99
+       },
+       {
+        "ref": "By3",
+        "from": 0,
+        "to": 99
+       }
+      ],
+      "pad": 8,
+      "color": "pink"
+     }
+    ],
+    "j2": [
+     {
+      "type": "write",
+      "id": "y3",
+      "text": "해 : x=3, y=2",
+      "x": 1000,
+      "y": 860,
+      "size": 56,
+      "gn": 12
+     }
+    ],
+    "j2-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "y3",
+       "from": 4,
+       "to": 11
+      },
+      "pad": 8
+     }
+    ],
+    "j3": [
+     {
+      "type": "write",
+      "id": "k1",
+      "text": "2×3+2=8",
+      "x": 1480,
+      "y": 270,
+      "size": 46,
+      "gn": 7,
+      "color": "yellow"
+     }
+    ],
+    "j4": [
+     {
+      "type": "write",
+      "id": "k2",
+      "text": "3+2=5",
+      "x": 1480,
+      "y": 380,
+      "size": 46,
+      "gn": 5,
+      "color": "yellow"
+     }
+    ],
+    "j5": [
+     {
+      "type": "write",
+      "id": "y4",
+      "text": "(1, 6) : ②에서 1+6=7 → 해가 아니다",
+      "x": 1000,
+      "y": 960,
+      "size": 44,
+      "gn": 27,
+      "color": "pink"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[m0]]확인 문제입니다. 첫 번째, [[read11_1]]엑스와 와이가 자연수일 때, 엑스 더하기 3와이는 10인 일차방정식의[[read11_1e]] [[read11_2]]해를 모두 구해 봅시다.[[read11_2e]] 와이의 계수가 더 크니까 와이에 1, 2, 3을 차례로 넣는 것이 편해요. [[m1]]와이가 1이면 엑스는 7, 2이면 4, 3이면 1이에요. [[m2]]와이가 4이면 엑스의 값이 마이너스 2가 돼요. 와이가 4보다 커지면 엑스는 더 작아져서 자연수가 될 수 없어요. [[m3]]그래서 해는 세 쌍이에요. 와이의 값을 먼저 정했죠. 순서쌍에는 엑스의 값을 앞에 써요. [[m4]]엑스가 7이면 와이는 1, 엑스가 4이면 와이는 2, 엑스가 1이면 와이는 3입니다.",
+   "actions": {
+    "m1": [
+     {
+      "type": "table",
+      "id": "Q",
+      "x": 1000,
+      "y": 220,
+      "head": 80,
+      "col": 95,
+      "row": 72,
+      "cols": 4,
+      "rows": 2
+     },
+     {
+      "type": "cell",
+      "table": "Q",
+      "r": 0,
+      "c": 0,
+      "text": "y",
+      "size": 46
+     },
+     {
+      "type": "cell",
+      "table": "Q",
+      "r": 1,
+      "c": 0,
+      "text": "x",
+      "size": 46
+     },
+     {
+      "type": "cell",
+      "table": "Q",
+      "r": 0,
+      "c": 1,
+      "text": "1",
+      "size": 44,
+      "id": "Qy1"
+     },
+     {
+      "type": "cell",
+      "table": "Q",
+      "r": 1,
+      "c": 1,
+      "text": "7",
+      "size": 44,
+      "id": "Qx1"
+     },
+     {
+      "type": "cell",
+      "table": "Q",
+      "r": 0,
+      "c": 2,
+      "text": "2",
+      "size": 44,
+      "id": "Qy2"
+     },
+     {
+      "type": "cell",
+      "table": "Q",
+      "r": 1,
+      "c": 2,
+      "text": "4",
+      "size": 44,
+      "id": "Qx2"
+     },
+     {
+      "type": "cell",
+      "table": "Q",
+      "r": 0,
+      "c": 3,
+      "text": "3",
+      "size": 44,
+      "id": "Qy3"
+     },
+     {
+      "type": "cell",
+      "table": "Q",
+      "r": 1,
+      "c": 3,
+      "text": "1",
+      "size": 44,
+      "id": "Qx3"
+     },
+     {
+      "type": "cell",
+      "table": "Q",
+      "r": 0,
+      "c": 4,
+      "text": "4",
+      "size": 44,
+      "id": "Qy4"
+     },
+     {
+      "type": "cell",
+      "table": "Q",
+      "r": 1,
+      "c": 4,
+      "text": "−2",
+      "size": 44,
+      "id": "Qx4"
+     }
+    ],
+    "m2": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "Qy4",
+       "from": 0,
+       "to": 99
+      }
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "Qx4",
+       "from": 0,
+       "to": 99
+      }
+     }
+    ],
+    "m3": [
+     {
+      "type": "write",
+      "id": "r1",
+      "text": "∴ (7, 1), (4, 2), (1, 3)",
+      "x": 1000,
+      "y": 450,
+      "size": 52,
+      "gn": 24
+     }
+    ],
+    "m4": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r1",
+       "from": 2,
+       "to": 23
+      },
+      "pad": 8
+     }
+    ],
+    "read11_1": [
+     {
+      "type": "underline",
+      "target": "#question-3-0-1",
+      "style": "line",
+      "until": "read11_1e"
+     }
+    ],
+    "read11_2": [
+     {
+      "type": "underline",
+      "target": "#question-3-0-2",
+      "style": "line",
+      "until": "read11_2e"
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "두 번째, [[read12_1]]일 번 식은 엑스 더하기 와이는 4, 이 번 식은 3엑스 빼기 와이는 8이에요. 이 연립방정식의 해를 골라 봅시다.[[read12_1e]] [[read12_2]]보기는 순서쌍 1과 3, 2와 2, 3과 1이에요.[[read12_2e]] [[n1]]연립방정식의 해는 두 식을 모두 참이 되게 해야 해요. [[n2]]1, 3과 2, 2는 1번 식은 참이지만, 2번 식에 넣으면 0과 4가 나와서 거짓이에요. [[n3]]3, 1은 3 더하기 1은 4, 3 곱하기 3 빼기 1은 8로 둘 다 참이니까 [[n4]]해는 3, 1입니다.",
+   "actions": {
+    "n2": [
+     {
+      "type": "write",
+      "id": "r2",
+      "text": "(1, 3), (2, 2) : ②가 거짓",
+      "x": 1000,
+      "y": 580,
+      "size": 50,
+      "gn": 22
+     }
+    ],
+    "n3": [
+     {
+      "type": "write",
+      "id": "r3",
+      "text": "(3, 1) : 3+1=4, 9−1=8",
+      "x": 1000,
+      "y": 690,
+      "size": 50,
+      "gn": 21
+     }
+    ],
+    "n4": [
+     {
+      "type": "write",
+      "id": "r3b",
+      "text": "∴ (3, 1)",
+      "x": 0,
+      "y": 690,
+      "size": 50,
+      "after": "r3",
+      "gn": 8,
+      "gap": 50
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r3b",
+       "from": 2,
+       "to": 7
+      },
+      "pad": 8
+     }
+    ],
+    "read12_1": [
+     {
+      "type": "underline",
+      "target": "#question-3-1-1",
+      "style": "line",
+      "until": "read12_1e"
+     }
+    ],
+    "read12_2": [
+     {
+      "type": "underline",
+      "target": "#question-3-1-2",
+      "style": "line",
+      "until": "read12_2e"
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[read13_1]]엑스는 5, 와이는 1인 순서쌍이 일차방정식 2엑스 빼기 에이와이는 7의 해일 때,[[read13_1e]] [[read13_2]]상수 에이의 값을 구해 봅시다.[[read13_2e]] [[o1]]주어진 순서쌍이 해라는 뜻은 엑스가 5이고 와이가 1일 때 방정식이 참이 된다는 거예요. [[o2]]2 곱하기 5 빼기 에이 곱하기 1은 7, 10 빼기 에이는 7, [[o3]]에이는 3입니다. 오늘은 미지수가 2개인 일차방정식과 연립방정식, 그리고 그 해의 뜻을 배웠어요. 다음 시간에는 표를 만들지 않고 연립방정식을 푸는 방법을 배워 보겠습니다.",
+   "actions": {
+    "o2": [
+     {
+      "type": "write",
+      "id": "r4",
+      "text": "2×5−a×1=7, 10−a=7",
+      "x": 1000,
+      "y": 830,
+      "size": 50,
+      "gn": 17
+     }
+    ],
+    "o3": [
+     {
+      "type": "write",
+      "id": "r5",
+      "text": "∴ a=3",
+      "x": 0,
+      "y": 830,
+      "size": 50,
+      "after": "r4",
+      "gn": 5,
+      "gap": 50
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r5",
+       "from": 2,
+       "to": 4
+      },
+      "pad": 8
+     }
+    ],
+    "read13_1": [
+     {
+      "type": "underline",
+      "target": "#question-3-2-1",
+      "style": "line",
+      "until": "read13_1e"
+     }
+    ],
+    "read13_2": [
+     {
+      "type": "underline",
+      "target": "#question-3-2-2",
+      "style": "line",
+      "until": "read13_2e"
+     }
+    ]
+   }
+  }
+ ]
+}

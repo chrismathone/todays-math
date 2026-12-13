@@ -1,0 +1,1579 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-5-5-parallel-lines",
+    "unitCode": "J10505",
+    "grade": "중1",
+    "chapter": "5. 기본 도형",
+    "section": "평행선"
+  },
+  "sourceRevision": "2e27ad425b6b9e25f8f904b94c118e14f652f9edf4a5f264ef58dbed77b9b734",
+  "editionRevision": "bde3d086af2b8fdf701e122cea230fc4acccb51dfec3690ef01b271488ca25ff",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-5-5-parallel-lines",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 4,
+        "segment": 10,
+        "marker": "m1",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1040,
+            290
+          ],
+          [
+            1500,
+            290
+          ]
+        ],
+        "lw": 1.1
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 4,
+        "segment": 10,
+        "marker": "m1",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1040,
+            510
+          ],
+          [
+            1500,
+            510
+          ]
+        ],
+        "lw": 1.1
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 4,
+        "segment": 10,
+        "marker": "m1",
+        "action": 2
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1292.3,
+            199.4
+          ],
+          [
+            1100.9,
+            609.7
+          ]
+        ],
+        "lw": 1.1
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 4,
+        "segment": 10,
+        "marker": "m1",
+        "action": 3
+      },
+      "data": {
+        "type": "pt",
+        "x": 1250,
+        "y": 290
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 4,
+        "segment": 10,
+        "marker": "m1",
+        "action": 4
+      },
+      "data": {
+        "type": "pt",
+        "x": 1147.4,
+        "y": 510
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 4,
+        "segment": 10,
+        "marker": "m1",
+        "action": 7
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1250,
+        "cy": 290,
+        "r": 40,
+        "a0": 65,
+        "a1": 180,
+        "color": "yellow"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 4,
+        "segment": 10,
+        "marker": "m2",
+        "action": 0
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1147.4,
+        "cy": 510,
+        "r": 40,
+        "a0": 65,
+        "a1": 180,
+        "color": "yellow"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 4,
+        "segment": 10,
+        "marker": "m3",
+        "action": 0
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1147.4,
+        "cy": 510,
+        "r": 30,
+        "a0": 0,
+        "a1": 65,
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "r0",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1174.8,
+            589.5
+          ],
+          [
+            1237.3,
+            235
+          ]
+        ],
+        "lw": 1.1
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "r0",
+        "action": 3
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1040,
+            300
+          ],
+          [
+            1500,
+            300
+          ]
+        ],
+        "lw": 1.1
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "r0",
+        "action": 4
+      },
+      "data": {
+        "type": "pt",
+        "x": 1225.8,
+        "y": 300
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "r0",
+        "action": 6
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1225.8,
+        "cy": 300,
+        "r": 38,
+        "a0": 0,
+        "a1": 80,
+        "color": "yellow"
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "r0",
+        "action": 8
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1041.6,
+            433.2
+          ],
+          [
+            1497.1,
+            369.1
+          ]
+        ],
+        "lw": 1.1
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "r0",
+        "action": 9
+      },
+      "data": {
+        "type": "pt",
+        "x": 1206.4,
+        "y": 410
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "r0",
+        "action": 11
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1206.4,
+        "cy": 410,
+        "r": 38,
+        "a0": 8,
+        "a1": 80,
+        "color": "yellow"
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "r0",
+        "action": 13
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1040,
+            520
+          ],
+          [
+            1500,
+            520
+          ]
+        ],
+        "lw": 1.1
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "r0",
+        "action": 14
+      },
+      "data": {
+        "type": "pt",
+        "x": 1187.1,
+        "y": 520
+      }
+    },
+    {
+      "ordinal": 3,
+      "source": {
+        "screen": 5,
+        "segment": 12,
+        "marker": "r0",
+        "action": 16
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1187.1,
+        "cy": 520,
+        "r": 38,
+        "a0": 0,
+        "a1": 80,
+        "color": "yellow"
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 5,
+        "segment": 13,
+        "marker": "s1",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1050,
+            680
+          ],
+          [
+            1500,
+            680
+          ]
+        ],
+        "lw": 1.1
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 5,
+        "segment": 13,
+        "marker": "s1",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1050,
+            895
+          ],
+          [
+            1500,
+            895
+          ]
+        ],
+        "lw": 1.1
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 5,
+        "segment": 13,
+        "marker": "s1",
+        "action": 2
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1414.1,
+            619.3
+          ],
+          [
+            1178.5,
+            943.5
+          ]
+        ],
+        "lw": 1.1
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 5,
+        "segment": 13,
+        "marker": "s1",
+        "action": 3
+      },
+      "data": {
+        "type": "pt",
+        "x": 1370,
+        "y": 680
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 5,
+        "segment": 13,
+        "marker": "s1",
+        "action": 4
+      },
+      "data": {
+        "type": "pt",
+        "x": 1213.8,
+        "y": 895
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 5,
+        "segment": 13,
+        "marker": "s2",
+        "action": 0
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1370,
+        "cy": 680,
+        "r": 45,
+        "a0": 180,
+        "a1": 234,
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 4,
+      "source": {
+        "screen": 5,
+        "segment": 13,
+        "marker": "s3",
+        "action": 0
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1213.8,
+        "cy": 895,
+        "r": 45,
+        "a0": 0,
+        "a1": 54,
+        "color": "yellow"
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 10,
+            "marker": "read_q1",
+            "action": 0,
+            "target": "#q1",
+            "until": "read_q1_end"
+          }
+        ]
+      },
+      "prompt": "$l\\parallel m$일 때, $\\angle x$, $\\angle y$의 크기를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ ∠x=115°",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "m2",
+            "action": 1,
+            "ref": "qa1"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "115°",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "m2",
+            "action": 2,
+            "ref": "qa1",
+            "from": 5,
+            "to": 8
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ ∠y=65°",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "m3",
+            "action": 2,
+            "ref": "qa3"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "65°",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "m3",
+            "action": 3,
+            "ref": "qa3",
+            "from": 5,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "l",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "m1",
+            "action": 5,
+            "ref": "l4"
+          }
+        },
+        {
+          "latex": "m",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "m1",
+            "action": 6,
+            "ref": "m4"
+          }
+        },
+        {
+          "latex": "115°",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "m1",
+            "action": 8,
+            "ref": "q115"
+          }
+        },
+        {
+          "latex": "x",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "m1",
+            "action": 9,
+            "ref": "qx"
+          }
+        },
+        {
+          "latex": "y",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "m1",
+            "action": 10,
+            "ref": "qy"
+          }
+        },
+        {
+          "latex": "∴ ∠x=115°",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "m2",
+            "action": 1,
+            "ref": "qa1"
+          }
+        },
+        {
+          "latex": "∠y=180°-115°",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "m3",
+            "action": 1,
+            "ref": "qa2"
+          }
+        },
+        {
+          "latex": "∴ ∠y=65°",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "m3",
+            "action": 2,
+            "ref": "qa3"
+          }
+        }
+      ],
+      "id": "lecture:m1-5-5-parallel-lines:1",
+      "externalId": "lecture:m1-5-5-parallel-lines:1:bde3d086af2b8fdf701e122c",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [
+        {
+          "id": "lecture:m1-5-5-parallel-lines:figure:parallel",
+          "role": "prompt",
+          "choiceIndex": 0,
+          "sourceWidthMm": 69,
+          "altText": "평행선 l과 m, 한 각의 115도와 물음에 나온 각 x, y.",
+          "source": {
+            "kind": "board-actions",
+            "actions": [
+              {
+                "segment": 10,
+                "marker": "m1"
+              }
+            ]
+          },
+          "spec": {
+            "version": "board-check-1",
+            "actions": [
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1040,
+                    290
+                  ],
+                  [
+                    1500,
+                    290
+                  ]
+                ],
+                "lw": 1.1
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1040,
+                    510
+                  ],
+                  [
+                    1500,
+                    510
+                  ]
+                ],
+                "lw": 1.1
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1292.3,
+                    199.4
+                  ],
+                  [
+                    1100.9,
+                    609.7
+                  ]
+                ],
+                "lw": 1.1
+              },
+              {
+                "type": "pt",
+                "x": 1250,
+                "y": 290
+              },
+              {
+                "type": "pt",
+                "x": 1147.4,
+                "y": 510
+              },
+              {
+                "type": "write",
+                "id": "l4",
+                "text": "l",
+                "x": 1510,
+                "y": 300,
+                "size": 44,
+                "gn": 1
+              },
+              {
+                "type": "write",
+                "id": "m4",
+                "text": "m",
+                "x": 1510,
+                "y": 520,
+                "size": 44,
+                "gn": 1
+              },
+              {
+                "type": "arc",
+                "cx": 1250,
+                "cy": 290,
+                "r": 40,
+                "a0": 65,
+                "a1": 180,
+                "color": "yellow"
+              },
+              {
+                "type": "write",
+                "id": "q115",
+                "text": "115°",
+                "x": 1202.3,
+                "y": 227.38,
+                "size": 38,
+                "gn": 4,
+                "align": "center"
+              },
+              {
+                "type": "write",
+                "id": "qx",
+                "text": "x",
+                "x": 1114.5,
+                "y": 473.23999999999995,
+                "size": 44,
+                "gn": 1,
+                "align": "center",
+                "color": "yellow"
+              },
+              {
+                "type": "write",
+                "id": "qy",
+                "text": "y",
+                "x": 1203.4,
+                "y": 490.84,
+                "size": 44,
+                "gn": 1,
+                "align": "center",
+                "color": "yellow"
+              }
+            ]
+          },
+          "svg": "<svg viewBox=\"0 0 517 439\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"scale(1.000000000)\"><g transform=\"translate(-1031 -180)\"><path d=\"M 1040.0 290.0 L 1500.0 290.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.53\" stroke-linejoin=\"round\" /><path d=\"M 1040.0 510.0 L 1500.0 510.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.53\" stroke-linejoin=\"round\" /><path d=\"M 1292.3 199.4 L 1100.9 609.7\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.53\" stroke-linejoin=\"round\" /><circle cx=\"1250.0\" cy=\"290.0\" r=\"5.5\" fill=\"#000\" /><circle cx=\"1147.4\" cy=\"510.0\" r=\"5.5\" fill=\"#000\" /><text x=\"1510.0\" y=\"300.0\" font-size=\"44\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"start\" data-mj=\"l\">l</text><text x=\"1510.0\" y=\"520.0\" font-size=\"44\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"start\" data-mj=\"m\">m</text><path d=\"M 1266.9 253.7 L 1264.4 252.7 L 1261.7 251.8 L 1259.1 251.0 L 1256.4 250.5 L 1253.6 250.2 L 1250.8 250.0 L 1248.1 250.0 L 1245.3 250.3 L 1242.6 250.7 L 1239.9 251.3 L 1237.2 252.1 L 1234.6 253.1 L 1232.1 254.2 L 1229.7 255.5 L 1227.4 257.0 L 1225.1 258.7 L 1223.0 260.5 L 1221.0 262.4 L 1219.2 264.5 L 1217.5 266.7 L 1216.0 269.0 L 1214.6 271.4 L 1213.4 273.9 L 1212.4 276.4 L 1211.5 279.1 L 1210.9 281.8 L 1210.4 284.5 L 1210.1 287.2 L 1210.0 290.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1202.3\" y=\"227.4\" font-size=\"38\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"115°\">115°</text><text x=\"1114.5\" y=\"473.2\" font-size=\"44\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"x\">x</text><text x=\"1203.4\" y=\"490.8\" font-size=\"44\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"y\">y</text></g></g></svg>",
+          "sha256": "6a792dc88a0f782661971f704ffee8f50dedb4623b9fade8c3096eac636796ab",
+          "widthPx": 517,
+          "heightPx": 439
+        }
+      ],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$\\angle x=115^\\circ$, $\\angle y=65^\\circ$"
+      },
+      "solution": {
+        "markdown": "평행선에서 각 $x$는 주어진 각과 동위각이다. $x$와 $y$의 크기 합은 $180^\\circ$라서 $y$는 $65^\\circ$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 평행선에서 각 $x$는 주어진 각과 동위각이다. $x$와 $y$의 크기 합은 $180^\\circ$라서 $y$는 $65^\\circ$다.",
+        "위 교점의 115도에 이웃한 각은 65도이고, 그 각의 동위각이 아래 교점의 $y$다. 115도와 65도를 더하면 평각이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 11,
+            "marker": "q2read",
+            "action": 0,
+            "target": "#q2",
+            "until": "q2end"
+          }
+        ]
+      },
+      "prompt": "$l\\parallel m$이고 엇각인 두 각의 크기가 $(2x+14)^\\circ$, $70^\\circ$일 때, $x$의 값을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=28",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "n3",
+            "action": 0,
+            "ref": "qb4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=28",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "n3",
+            "action": 1,
+            "ref": "qb4",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2x+14=70",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "n1",
+            "action": 0,
+            "ref": "qb1"
+          }
+        },
+        {
+          "latex": "2x=56",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "n2",
+            "action": 0,
+            "ref": "qb2"
+          }
+        },
+        {
+          "latex": "∴ x=28",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "n3",
+            "action": 0,
+            "ref": "qb4"
+          }
+        }
+      ],
+      "id": "lecture:m1-5-5-parallel-lines:2",
+      "externalId": "lecture:m1-5-5-parallel-lines:2:bde3d086af2b8fdf701e122c",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=28$"
+      },
+      "solution": {
+        "markdown": "평행선의 엇각은 같아 $2x+14=70$이다. $2x=56$이므로 $x=28$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 평행선의 엇각은 같아 $2x+14=70$이다. $2x=56$이므로 $x=28$이다.",
+        "28을 넣으면 $56+14=70$으로 주어진 엇각과 같다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 12,
+            "marker": "r0-s1",
+            "action": 0,
+            "target": "#q3",
+            "until": "r0-s1e"
+          }
+        ]
+      },
+      "prompt": "직선 $k$가 세 직선 $l$, $m$, $n$과 만날 때, 평행한 두 직선을 찾아 기호로 나타내시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "ring",
+          "latex": "80°",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "r1",
+            "action": 0,
+            "ref": "k3l",
+            "from": 0,
+            "to": 99
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "80°",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "r1",
+            "action": 1,
+            "ref": "k3n",
+            "from": 0,
+            "to": 99
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "72°",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "r2",
+            "action": 0,
+            "ref": "k3m",
+            "from": 0,
+            "to": 99
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ l ∥ n",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "r3",
+            "action": 0,
+            "ref": "rq3b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "l ∥ n",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "r3",
+            "action": 1,
+            "ref": "rq3b",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "k",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "r0",
+            "action": 2,
+            "ref": "k3k"
+          }
+        },
+        {
+          "latex": "l",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "r0",
+            "action": 5,
+            "ref": "k3ln"
+          }
+        },
+        {
+          "latex": "80°",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "r0",
+            "action": 7,
+            "ref": "k3l"
+          }
+        },
+        {
+          "latex": "m",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "r0",
+            "action": 10,
+            "ref": "k3mn"
+          }
+        },
+        {
+          "latex": "72°",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "r0",
+            "action": 12,
+            "ref": "k3m"
+          }
+        },
+        {
+          "latex": "n",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "r0",
+            "action": 15,
+            "ref": "k3nn"
+          }
+        },
+        {
+          "latex": "80°",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "r0",
+            "action": 17,
+            "ref": "k3n"
+          }
+        },
+        {
+          "latex": "∴ l ∥ n",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "r3",
+            "action": 0,
+            "ref": "rq3b"
+          }
+        }
+      ],
+      "id": "lecture:m1-5-5-parallel-lines:3",
+      "externalId": "lecture:m1-5-5-parallel-lines:3:bde3d086af2b8fdf701e122c",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [
+        {
+          "id": "lecture:m1-5-5-parallel-lines:figure:three-lines",
+          "role": "prompt",
+          "choiceIndex": 0,
+          "sourceWidthMm": 69,
+          "altText": "직선 k와 세 직선 l, m, n이 만나며 각에 80도, 72도, 80도가 표시된 그림.",
+          "source": {
+            "kind": "board-actions",
+            "actions": [
+              {
+                "segment": 12,
+                "marker": "r0",
+                "from": 1,
+                "to": 17
+              }
+            ]
+          },
+          "spec": {
+            "version": "board-check-1",
+            "actions": [
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1174.8,
+                    589.5
+                  ],
+                  [
+                    1237.3,
+                    235
+                  ]
+                ],
+                "lw": 1.1
+              },
+              {
+                "type": "write",
+                "id": "k3k",
+                "text": "k",
+                "x": 1203.3,
+                "y": 259,
+                "size": 44,
+                "gn": 1
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1040,
+                    300
+                  ],
+                  [
+                    1500,
+                    300
+                  ]
+                ],
+                "lw": 1.1
+              },
+              {
+                "type": "pt",
+                "x": 1225.8,
+                "y": 300
+              },
+              {
+                "type": "write",
+                "id": "k3ln",
+                "text": "l",
+                "x": 1514,
+                "y": 314,
+                "size": 44,
+                "gn": 1
+              },
+              {
+                "type": "arc",
+                "cx": 1225.8,
+                "cy": 300,
+                "r": 38,
+                "a0": 0,
+                "a1": 80,
+                "color": "yellow"
+              },
+              {
+                "type": "write",
+                "id": "k3l",
+                "text": "80°",
+                "x": 1285.6,
+                "y": 262.86,
+                "size": 36,
+                "gn": 3,
+                "align": "center"
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1041.6,
+                    433.2
+                  ],
+                  [
+                    1497.1,
+                    369.1
+                  ]
+                ],
+                "lw": 1.1
+              },
+              {
+                "type": "pt",
+                "x": 1206.4,
+                "y": 410
+              },
+              {
+                "type": "write",
+                "id": "k3mn",
+                "text": "m",
+                "x": 1514,
+                "y": 383.1,
+                "size": 44,
+                "gn": 1
+              },
+              {
+                "type": "arc",
+                "cx": 1206.4,
+                "cy": 410,
+                "r": 38,
+                "a0": 8,
+                "a1": 80,
+                "color": "yellow"
+              },
+              {
+                "type": "write",
+                "id": "k3m",
+                "text": "72°",
+                "x": 1262.5,
+                "y": 368.76,
+                "size": 36,
+                "gn": 3,
+                "align": "center"
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1040,
+                    520
+                  ],
+                  [
+                    1500,
+                    520
+                  ]
+                ],
+                "lw": 1.1
+              },
+              {
+                "type": "pt",
+                "x": 1187.1,
+                "y": 520
+              },
+              {
+                "type": "write",
+                "id": "k3nn",
+                "text": "n",
+                "x": 1514,
+                "y": 534,
+                "size": 44,
+                "gn": 1
+              },
+              {
+                "type": "arc",
+                "cx": 1187.1,
+                "cy": 520,
+                "r": 38,
+                "a0": 0,
+                "a1": 80,
+                "color": "yellow"
+              },
+              {
+                "type": "write",
+                "id": "k3n",
+                "text": "80°",
+                "x": 1246.9,
+                "y": 482.85999999999996,
+                "size": 36,
+                "gn": 3,
+                "align": "center"
+              }
+            ]
+          },
+          "svg": "<svg viewBox=\"0 0 521 393\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"scale(1.000000000)\"><g transform=\"translate(-1031 -206)\"><path d=\"M 1174.8 589.5 L 1237.3 235.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.53\" stroke-linejoin=\"round\" /><text x=\"1203.3\" y=\"259.0\" font-size=\"44\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"start\" data-mj=\"k\">k</text><path d=\"M 1040.0 300.0 L 1500.0 300.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.53\" stroke-linejoin=\"round\" /><circle cx=\"1225.8\" cy=\"300.0\" r=\"5.5\" fill=\"#000\" /><text x=\"1514.0\" y=\"314.0\" font-size=\"44\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"start\" data-mj=\"l\">l</text><path d=\"M 1263.8 300.0 L 1263.7 297.3 L 1263.4 294.7 L 1263.0 292.1 L 1262.3 289.5 L 1261.5 287.0 L 1260.5 284.5 L 1259.4 282.2 L 1258.0 279.9 L 1256.5 277.7 L 1254.9 275.6 L 1253.1 273.6 L 1251.2 271.8 L 1249.2 270.1 L 1247.0 268.5 L 1244.8 267.1 L 1242.5 265.8 L 1240.0 264.8 L 1237.5 263.9 L 1235.0 263.1 L 1232.4 262.6\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1285.6\" y=\"262.9\" font-size=\"36\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"80°\">80°</text><path d=\"M 1041.6 433.2 L 1497.1 369.1\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.53\" stroke-linejoin=\"round\" /><circle cx=\"1206.4\" cy=\"410.0\" r=\"5.5\" fill=\"#000\" /><text x=\"1514.0\" y=\"383.1\" font-size=\"44\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"start\" data-mj=\"m\">m</text><path d=\"M 1244.0 404.7 L 1243.6 402.1 L 1242.9 399.5 L 1242.1 397.0 L 1241.1 394.5 L 1240.0 392.2 L 1238.6 389.9 L 1237.1 387.7 L 1235.5 385.6 L 1233.7 383.6 L 1231.8 381.8 L 1229.8 380.1 L 1227.6 378.5 L 1225.4 377.1 L 1223.1 375.8 L 1220.6 374.8 L 1218.1 373.9 L 1215.6 373.1 L 1213.0 372.6\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1262.5\" y=\"368.8\" font-size=\"36\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"72°\">72°</text><path d=\"M 1040.0 520.0 L 1500.0 520.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.53\" stroke-linejoin=\"round\" /><circle cx=\"1187.1\" cy=\"520.0\" r=\"5.5\" fill=\"#000\" /><text x=\"1514.0\" y=\"534.0\" font-size=\"44\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"start\" data-mj=\"n\">n</text><path d=\"M 1225.1 520.0 L 1225.0 517.3 L 1224.7 514.7 L 1224.3 512.1 L 1223.6 509.5 L 1222.8 507.0 L 1221.8 504.5 L 1220.7 502.2 L 1219.3 499.9 L 1217.8 497.7 L 1216.2 495.6 L 1214.4 493.6 L 1212.5 491.8 L 1210.5 490.1 L 1208.3 488.5 L 1206.1 487.1 L 1203.8 485.8 L 1201.3 484.8 L 1198.8 483.9 L 1196.3 483.1 L 1193.7 482.6\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1246.9\" y=\"482.9\" font-size=\"36\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"80°\">80°</text></g></g></svg>",
+          "sha256": "7498f63347b1604e9dfe6fb202236cb256d942179be217c4106bd450be8f38a2",
+          "widthPx": 521,
+          "heightPx": 393
+        }
+      ],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$l\\parallel n$"
+      },
+      "solution": {
+        "markdown": "직선 $k$와 만날 때 $l,n$에서 해당하는 동위각은 모두 $80^\\circ$이고 $m$은 $72^\\circ$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 직선 $k$와 만날 때 $l,n$에서 해당하는 동위각은 모두 $80^\\circ$이고 $m$은 $72^\\circ$다.",
+        "$l,n$의 표시 각에 이웃한 각은 각각 $100^\\circ$로 같다. $m$에서의 이웃 각은 $108^\\circ$라 방향이 다르다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "s0",
+            "action": 0,
+            "target": "#q4",
+            "until": null
+          }
+        ]
+      },
+      "prompt": "두 직선 $p$, $q$는 서로 평행한가? 엇각의 크기를 이용하여 설명하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ p ∥ q",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "s4",
+            "action": 0,
+            "ref": "rq4b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "p ∥ q",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "s4",
+            "action": 1,
+            "ref": "rq4b",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "p",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "s1",
+            "action": 5,
+            "ref": "p5"
+          }
+        },
+        {
+          "latex": "q",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "s1",
+            "action": 6,
+            "ref": "q5"
+          }
+        },
+        {
+          "latex": "54°",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "s2",
+            "action": 1,
+            "ref": "g54a"
+          }
+        },
+        {
+          "latex": "54°",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "s3",
+            "action": 1,
+            "ref": "g54b"
+          }
+        },
+        {
+          "latex": "∴ p ∥ q",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "s4",
+            "action": 0,
+            "ref": "rq4b"
+          }
+        }
+      ],
+      "id": "lecture:m1-5-5-parallel-lines:4",
+      "externalId": "lecture:m1-5-5-parallel-lines:4:bde3d086af2b8fdf701e122c",
+      "questionType": "서술형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [
+        {
+          "id": "lecture:m1-5-5-parallel-lines:figure:alternate",
+          "role": "prompt",
+          "choiceIndex": 0,
+          "sourceWidthMm": 69,
+          "altText": "두 직선 p, q와 엇각으로 주어진 두 54도 표시.",
+          "source": {
+            "kind": "board-actions",
+            "actions": [
+              {
+                "segment": 13,
+                "marker": "s1"
+              },
+              {
+                "segment": 13,
+                "marker": "s2"
+              },
+              {
+                "segment": 13,
+                "marker": "s3"
+              }
+            ]
+          },
+          "spec": {
+            "version": "board-check-1",
+            "actions": [
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1050,
+                    680
+                  ],
+                  [
+                    1500,
+                    680
+                  ]
+                ],
+                "lw": 1.1
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1050,
+                    895
+                  ],
+                  [
+                    1500,
+                    895
+                  ]
+                ],
+                "lw": 1.1
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1414.1,
+                    619.3
+                  ],
+                  [
+                    1178.5,
+                    943.5
+                  ]
+                ],
+                "lw": 1.1
+              },
+              {
+                "type": "pt",
+                "x": 1370,
+                "y": 680
+              },
+              {
+                "type": "pt",
+                "x": 1213.8,
+                "y": 895
+              },
+              {
+                "type": "write",
+                "id": "p5",
+                "text": "p",
+                "x": 1512,
+                "y": 694,
+                "size": 44,
+                "gn": 1
+              },
+              {
+                "type": "write",
+                "id": "q5",
+                "text": "q",
+                "x": 1512,
+                "y": 909,
+                "size": 44,
+                "gn": 1
+              },
+              {
+                "type": "arc",
+                "cx": 1370,
+                "cy": 680,
+                "r": 45,
+                "a0": 180,
+                "a1": 234,
+                "color": "pink"
+              },
+              {
+                "type": "write",
+                "id": "g54a",
+                "text": "54°",
+                "x": 1288,
+                "y": 735.4799999999999,
+                "size": 38,
+                "gn": 3,
+                "align": "center",
+                "color": "pink"
+              },
+              {
+                "type": "arc",
+                "cx": 1213.8,
+                "cy": 895,
+                "r": 45,
+                "a0": 0,
+                "a1": 54,
+                "color": "yellow"
+              },
+              {
+                "type": "write",
+                "id": "g54b",
+                "text": "54°",
+                "x": 1295.8,
+                "y": 866.88,
+                "size": 38,
+                "gn": 3,
+                "align": "center",
+                "color": "yellow"
+              }
+            ]
+          },
+          "svg": "<svg viewBox=\"0 0 509 343\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"scale(1.000000000)\"><g transform=\"translate(-1041 -610)\"><path d=\"M 1050.0 680.0 L 1500.0 680.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.53\" stroke-linejoin=\"round\" /><path d=\"M 1050.0 895.0 L 1500.0 895.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.53\" stroke-linejoin=\"round\" /><path d=\"M 1414.1 619.3 L 1178.5 943.5\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.53\" stroke-linejoin=\"round\" /><circle cx=\"1370.0\" cy=\"680.0\" r=\"5.5\" fill=\"#000\" /><circle cx=\"1213.8\" cy=\"895.0\" r=\"5.5\" fill=\"#000\" /><text x=\"1512.0\" y=\"694.0\" font-size=\"44\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"start\" data-mj=\"p\">p</text><text x=\"1512.0\" y=\"909.0\" font-size=\"44\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"start\" data-mj=\"q\">q</text><path d=\"M 1325.0 680.0 L 1325.1 683.0 L 1325.4 686.0 L 1325.9 689.0 L 1326.6 692.0 L 1327.5 694.9 L 1328.6 697.7 L 1329.9 700.4 L 1331.4 703.1 L 1333.0 705.6 L 1334.8 708.1 L 1336.8 710.4 L 1338.9 712.5 L 1341.2 714.5 L 1343.5 716.4\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1288.0\" y=\"735.5\" font-size=\"38\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"54°\">54°</text><path d=\"M 1258.8 895.0 L 1258.7 892.0 L 1258.4 889.0 L 1257.9 886.0 L 1257.2 883.0 L 1256.3 880.1 L 1255.2 877.3 L 1253.9 874.6 L 1252.4 871.9 L 1250.8 869.4 L 1249.0 866.9 L 1247.0 864.6 L 1244.9 862.5 L 1242.6 860.5 L 1240.3 858.6\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><text x=\"1295.8\" y=\"866.9\" font-size=\"38\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"54°\">54°</text></g></g></svg>",
+          "sha256": "664fb548373abacadce1ddd0d7c686a2a5d4affc9ad3d64d2517b43b91076a21",
+          "widthPx": 509,
+          "heightPx": 343
+        }
+      ],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$p\\parallel q$"
+      },
+      "solution": {
+        "markdown": "직선 $p,q$의 엇각의 크기가 모두 $54^\\circ$이므로 두 직선은 평행하다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 직선 $p,q$의 엇각의 크기가 모두 $54^\\circ$이므로 두 직선은 평행하다.",
+        "한 교점에서 주어진 각과 맞꼭지각의 크기가 $54^\\circ$다. 그 각과 다른 교점의 동위각이 같아서 평행이다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "e1cc339c1aaf3174bd3e3e7709363833a4c4f93e3fbf21d4cc51fe0c4119c3ee"
+  }
+}

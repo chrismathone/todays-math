@@ -122,6 +122,17 @@ describe("판정 표 — 데이터", () => {
       expect(idsOnLine(line.no).length, `줄 ${line.no}`).toBeGreaterThan(0);
   });
 
+  it("학생별 개념 백지의 배정지와 여분을 사진 검수 줄에서 확인한다", () => {
+    const id = "concept-blank-assigned-print";
+    expect(idsOnLine(4)).toContain(id);
+    expect(TRIAGE[id]?.verdict).toBe("실물");
+    const line = PAPER_SHEET.find((line) => line.no === 4);
+    expect(line?.sources.some((s) => /배정지.*여분.*채점표/.test(s.what))).toBe(
+      true,
+    );
+    expect(line?.check).toContain("배정 학생");
+  });
+
   it("확인표 밖 실물은 까닭이 적혀 있다", () => {
     for (const id of heldIds())
       expect(TRIAGE[id]?.hold?.trim(), id).toBeTruthy();

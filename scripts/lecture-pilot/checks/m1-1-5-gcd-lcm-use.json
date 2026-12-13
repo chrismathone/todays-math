@@ -1,0 +1,317 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-1-5-gcd-lcm-use",
+    "unitCode": "J10105",
+    "grade": "중1",
+    "chapter": "1. 소인수분해",
+    "section": "최대공약수와 최소공배수의 활용"
+  },
+  "sourceRevision": "254ff807f8fa93931b4356b6b63a084269ef2720050fe5495954da652c7d980e",
+  "editionRevision": "d62630ae1f9ec79356604876f2ada6aa668e9e771954644c69af263f75fcf8bd",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-1-5-gcd-lcm-use",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "read_q1",
+            "action": 0,
+            "target": "#q1",
+            "until": "read_q1_end"
+          }
+        ]
+      },
+      "prompt": "공책 55권과 연필 65자루를 가능한 한 많은 학생에게 남김없이 각각 똑같이 나누어 주려고 한다. 몇 명에게 나누어 줄 수 있는지 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 5명",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "q1_answer",
+            "action": 0,
+            "ref": "qa_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "5명",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "q1_ring",
+            "action": 0,
+            "ref": "qa_answer",
+            "from": 2,
+            "to": 3
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "55",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "q1_numbers",
+            "action": 0,
+            "ref": "qan0a"
+          }
+        },
+        {
+          "latex": "65",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "q1_numbers",
+            "action": 1,
+            "ref": "qan0b"
+          }
+        },
+        {
+          "latex": "5",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "q1_divide",
+            "action": 1,
+            "ref": "qad0"
+          }
+        },
+        {
+          "latex": "11",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "q1_quotients",
+            "action": 0,
+            "ref": "qan1a"
+          }
+        },
+        {
+          "latex": "13",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "q1_quotients",
+            "action": 1,
+            "ref": "qan1b"
+          }
+        },
+        {
+          "latex": "최대공약수 5",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "q1_work",
+            "action": 0,
+            "ref": "qa_work"
+          }
+        },
+        {
+          "latex": "∴ 5명",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "q1_answer",
+            "action": 0,
+            "ref": "qa_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-1-5-gcd-lcm-use:1",
+      "externalId": "lecture:m1-1-5-gcd-lcm-use:1:d62630ae1f9ec79356604876",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "5명"
+      },
+      "solution": {
+        "markdown": "학생 수는 55와 65를 모두 나누는 수다. 공통인 5로 나눈 몫 11과 13은 서로소이므로 최대공약수는 5다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 학생 수는 55와 65를 모두 나누는 수다. 공통인 5로 나눈 몫 11과 13은 서로소이므로 최대공약수는 5다.",
+        "55와 65의 차 10의 양의 약수는 1, 2, 5, 10이다. 두 수 모두에 들어맞는 가장 큰 값은 5다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 14,
+            "marker": "read_q2",
+            "action": 0,
+            "target": "#q2",
+            "until": "read_q2_end"
+          }
+        ]
+      },
+      "prompt": "두 버스가 지금 동시에 출발했다. 첫째 버스는 25분마다 출발하고, 둘째 버스는 35분마다 출발한다. 두 버스가 처음으로 다시 동시에 출발하는 것은 몇 분 후인가?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 175분 후",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q2_answer",
+            "action": 0,
+            "ref": "qb_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "175분 후",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q2_ring",
+            "action": 0,
+            "ref": "qb_answer",
+            "from": 2,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "25",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q2_numbers",
+            "action": 0,
+            "ref": "qbn0a"
+          }
+        },
+        {
+          "latex": "35",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q2_numbers",
+            "action": 1,
+            "ref": "qbn0b"
+          }
+        },
+        {
+          "latex": "5",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q2_divide",
+            "action": 1,
+            "ref": "qbd0"
+          }
+        },
+        {
+          "latex": "5",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q2_quotients",
+            "action": 0,
+            "ref": "qbn1a"
+          }
+        },
+        {
+          "latex": "7",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q2_quotients",
+            "action": 1,
+            "ref": "qbn1b"
+          }
+        },
+        {
+          "latex": "5×5×7=175",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q2_work",
+            "action": 0,
+            "ref": "qb_work"
+          }
+        },
+        {
+          "latex": "∴ 175분 후",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q2_answer",
+            "action": 0,
+            "ref": "qb_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-1-5-gcd-lcm-use:2",
+      "externalId": "lecture:m1-1-5-gcd-lcm-use:2:d62630ae1f9ec79356604876",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "175분 후"
+      },
+      "solution": {
+        "markdown": "두 출발 간격을 공통으로 5로 나누면 5와 7이 남는다. 최소공배수는 5×5×7=175다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 두 출발 간격을 공통으로 5로 나누면 5와 7이 남는다. 최소공배수는 5×5×7=175다.",
+        "35의 배수 35, 70, 105, 140, 175 중 처음으로 25의 배수인 값이다."
+      ]
+    }
+  ]
+}

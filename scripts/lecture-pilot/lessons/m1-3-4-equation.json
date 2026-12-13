@@ -1,0 +1,1403 @@
+{
+ "id": "m1-3-4-equation",
+ "title": "방정식과 그 해",
+ "grade": "중1",
+ "chapter": "3. 방정식",
+ "section": "방정식과 그 해",
+ "order": 4,
+ "unitLabel": "중1 · Ⅲ. 방정식",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "등식",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>등식</b> &nbsp;<span id=\"d-eq\">등호(=)를 사용하여 두 수나 식이<br>서로 같음을 나타낸 식</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"eq-false\">거짓인 식도 등식이다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-lr\">등호의 왼쪽을 <b>좌변</b>, 오른쪽을 <b>우변</b>,<br>좌변과 우변을 통틀어 <b>양변</b>이라 한다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "등식으로 나타내기",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"r-how\">문장에서 서로 같은 두 양을 찾아 등호로 잇는다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"r-ex1\">한 권에 $x$원인 공책 4권의 값은 6000원이다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"r-ex2\">길이가 50 cm인 끈에서 $x$ cm를 잘라 내면<br>남은 끈의 길이는 18 cm이다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"r-sub\">뺄셈은 빼는 순서를 바꾸면 다른 식이 된다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "방정식과 그 해",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>방정식</b> &nbsp;<span id=\"d-eqn\">미지수의 값에 따라 참이 되기도 하고<br>거짓이 되기도 하는 등식</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<b>미지수</b> &nbsp;<span id=\"d-unk\">방정식에 있는 $x$와 같은 문자</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<b>해(근)</b> &nbsp;<span id=\"d-sol\">방정식을 참이 되게 하는 미지수의 값</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-solve\">방정식의 해를 모두 구하는 것을<br>'방정식을 푼다'고 한다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "항등식",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>항등식</b> &nbsp;<span id=\"d-id\">미지수에 어떤 값을 대입해도<br>항상 참이 되는 등식</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"id-how\">양변을 정리했을 때 같은 식이면 항등식</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. [ ] 안의 수가 방정식의 해인 것을 모두 고르시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "&nbsp;&nbsp;&nbsp;<span id=\"c1\"><span id=\"c1-number\">①</span>&nbsp; $3x-1=5$ [2]</span><span style=\"display:inline-block;width:40px\"></span><span id=\"c2\">② $x+4=2x$ [3]</span>"
+    },
+    {
+     "kind": "line",
+     "html": "&nbsp;&nbsp;&nbsp;<span id=\"c3\"><span id=\"c3-number\">③</span>&nbsp; $2(x-1)=4$ [3]</span><span style=\"display:inline-block;width:40px\"></span><span id=\"c4\">④ $5-x=2x$ [$-1$]</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. $x$의 값이 1, 2, 3, 4일 때,</span><br>&nbsp;&nbsp;&nbsp;<span id=\"q2b\">방정식 $3x-2=x+4$의 해를 구하시오.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 5,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q3\">3. 다음 중 항등식인 것은?</span>"
+    },
+    {
+     "kind": "line",
+     "html": "&nbsp;&nbsp;&nbsp;<span id=\"d1\">① $x+2=5$</span><span style=\"display:inline-block;width:40px\"></span><span id=\"d2\"><span id=\"d2-number\">②</span>&nbsp; $3x-x=2x$</span><span style=\"display:inline-block;width:40px\"></span><span id=\"d3\">③ $2x+1=1+x$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q4\">4. '어떤 수 $x$에서 4를 빼면 9이다.'를 등식으로</span><br>&nbsp;&nbsp;&nbsp;<span id=\"q4b\">나타내고, $x=13$이 그 해인지 확인하시오.</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "방정식과 그 해를 배우기 위해 먼저 [[a0]]등식부터 알아볼게요. [[a1]]2 더하기 3은 5처럼, [[a2]]등호를 사용해서 두 수나 식이 서로 같음을 나타낸 식을 등식이라고 해요.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "write",
+      "id": "e1",
+      "text": "2+3=5",
+      "x": 1000,
+      "y": 270,
+      "size": 56,
+      "gn": 5
+     }
+    ],
+    "a2": [
+     {
+      "type": "underline",
+      "target": "#d-eq",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "e1b",
+      "text": "(참)",
+      "x": 0,
+      "y": 270,
+      "size": 44,
+      "after": "e1",
+      "gn": 3,
+      "gap": 30
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]4 더하기 1은 7은 어떨까요? 4 더하기 1은 5니까 [[b1b]]거짓이죠. [[b2]]하지만 등호가 있으니까 이것도 등식이에요. 참이든 거짓이든, 등호로 나타낸 식은 모두 등식입니다. [[b3]]반대로 2엑스 더하기 1에는 등호가 없으니까 등식이 아니에요.",
+   "actions": {
+    "b1": [
+     {
+      "type": "write",
+      "id": "e2",
+      "text": "4+1=7",
+      "x": 1000,
+      "y": 380,
+      "size": 56,
+      "gn": 5
+     }
+    ],
+    "b1b": [
+     {
+      "type": "write",
+      "id": "e2b",
+      "text": "(거짓)",
+      "x": 0,
+      "y": 380,
+      "size": 44,
+      "after": "e2",
+      "gn": 4,
+      "gap": 30
+     }
+    ],
+    "b2": [
+     {
+      "type": "underline",
+      "target": "#eq-false",
+      "style": "line"
+     }
+    ],
+    "b3": [
+     {
+      "type": "write",
+      "id": "e3",
+      "text": "2x+1",
+      "x": 1450,
+      "y": 270,
+      "size": 56,
+      "gn": 4
+     },
+     {
+      "type": "write",
+      "id": "e3b",
+      "text": "(등식 아님)",
+      "x": 0,
+      "y": 270,
+      "size": 44,
+      "after": "e3",
+      "gn": 7,
+      "color": "pink",
+      "gap": 30
+     }
+    ]
+   }
+  },
+  {
+   "say": "이번에는 문장을 등식으로 나타내 볼게요. [[c1]]어떤 수 엑스의 2배에 3을 더하면 11이다. 엑스의 2배는 2엑스, 3을 더하면 2엑스 더하기 3, 이것이 11과 같으니까 [[c2]]2엑스 더하기 3은 11이에요.",
+   "actions": {
+    "c1": [
+     {
+      "type": "write",
+      "id": "e4",
+      "text": "어떤 수 x의 2배에 3을 더하면 11이다.",
+      "x": 1000,
+      "y": 530,
+      "size": 46,
+      "gn": 24
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "e5",
+      "text": "2x+3=11",
+      "x": 1120,
+      "y": 730,
+      "size": 66,
+      "gn": 7
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d1]]등식에서 등호의 왼쪽을 좌변, [[d2]]오른쪽을 우변이라고 해요. [[d3]]그리고 좌변과 우변을 통틀어 양변이라고 합니다.",
+   "actions": {
+    "d1": [
+     {
+      "type": "link",
+      "a": {
+       "ref": "e5",
+       "from": 0,
+       "to": 0
+      },
+      "b": {
+       "ref": "e5",
+       "from": 3,
+       "to": 3
+      },
+      "place": "below",
+      "color": "yellow",
+      "id": "lbl1_ln"
+     },
+     {
+      "type": "write",
+      "id": "lbl1",
+      "text": "좌변",
+      "x": 0,
+      "y": 0,
+      "size": 42,
+      "over": {
+       "ref": "lbl1_ln",
+       "from": 0,
+       "to": 99
+      },
+      "place": "below",
+      "color": "yellow"
+     },
+     {
+      "type": "underline",
+      "target": "#d-lr",
+      "style": "line"
+     }
+    ],
+    "d2": [
+     {
+      "type": "link",
+      "a": {
+       "ref": "e5",
+       "from": 5,
+       "to": 5
+      },
+      "b": {
+       "ref": "e5",
+       "from": 6,
+       "to": 6
+      },
+      "place": "below",
+      "color": "yellow",
+      "id": "lbl2_ln"
+     },
+     {
+      "type": "write",
+      "id": "lbl2",
+      "text": "우변",
+      "x": 0,
+      "y": 0,
+      "size": 42,
+      "over": {
+       "ref": "lbl2_ln",
+       "from": 0,
+       "to": 99
+      },
+      "place": "below",
+      "color": "yellow"
+     }
+    ],
+    "d3": [
+     {
+      "type": "link",
+      "a": {
+       "ref": "e5",
+       "from": 0,
+       "to": 0
+      },
+      "b": {
+       "ref": "e5",
+       "from": 6,
+       "to": 6
+      },
+      "place": "above",
+      "color": "blue",
+      "id": "lbl3_ln"
+     },
+     {
+      "type": "write",
+      "id": "lbl3",
+      "text": "양변",
+      "x": 0,
+      "y": 0,
+      "size": 42,
+      "over": {
+       "ref": "lbl3_ln",
+       "from": 0,
+       "to": 99
+      },
+      "place": "above",
+      "color": "blue"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[s0]]문장을 등식으로 나타낼 때는 [[s1]]서로 같은 두 양을 찾아 등호로 이으면 돼요. [[s2]]한 권에 엑스 원인 공책 네 권의 값은 6000원이다. [[s3]]공책 네 권의 값은 4엑스 원이고, 이것이 6000원과 같으니까 [[s4]]4엑스는 6000이에요.",
+   "actions": {
+    "s0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "s1": [
+     {
+      "type": "underline",
+      "target": "#r-how",
+      "style": "line"
+     }
+    ],
+    "s2": [
+     {
+      "type": "underline",
+      "target": "#r-ex1",
+      "style": "line"
+     }
+    ],
+    "s3": [
+     {
+      "type": "write",
+      "id": "g1",
+      "text": "공책 4권 : 4x원",
+      "x": 1000,
+      "y": 280,
+      "size": 50,
+      "gn": 11
+     }
+    ],
+    "s4": [
+     {
+      "type": "write",
+      "id": "g2",
+      "text": "4x=6000",
+      "x": 1000,
+      "y": 390,
+      "size": 56,
+      "gn": 7
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "g2",
+       "from": 0,
+       "to": 6
+      },
+      "pad": 10,
+      "color": "yellow"
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[s5]]길이가 50센티미터인 끈에서 엑스 센티미터를 잘라 내면 남은 끈의 길이는 18센티미터이다. [[s6]]남은 길이는 처음 길이에서 잘라 낸 길이를 뺀 50 빼기 엑스. 이것이 18과 같으니까 [[s7]]50 빼기 엑스는 18입니다.",
+   "actions": {
+    "s5": [
+     {
+      "type": "underline",
+      "target": "#r-ex2",
+      "style": "line"
+     }
+    ],
+    "s6": [
+     {
+      "type": "write",
+      "id": "g3",
+      "text": "남은 길이 : 50-x",
+      "x": 1000,
+      "y": 550,
+      "size": 50,
+      "gn": 12
+     }
+    ],
+    "s7": [
+     {
+      "type": "write",
+      "id": "g4",
+      "text": "50-x=18",
+      "x": 1000,
+      "y": 660,
+      "size": 56,
+      "gn": 7
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "g4",
+       "from": 0,
+       "to": 6
+      },
+      "pad": 10,
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[s8]]순서를 바꿔 엑스 빼기 50으로 쓰면 안 돼요. [[s9]]잘라 낸 길이에서 처음 길이를 뺀 것이라 뜻이 달라지거든요. [[s10]]뺄셈은 빼는 순서를 바꾸면 다른 식이 됩니다.",
+   "actions": {
+    "s8": [
+     {
+      "type": "write",
+      "id": "g5",
+      "text": "x-50=18",
+      "x": 1000,
+      "y": 820,
+      "size": 56,
+      "gn": 7,
+      "color": "pink"
+     }
+    ],
+    "s9": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "g5",
+       "from": 0,
+       "to": 99
+      }
+     },
+     {
+      "type": "write",
+      "id": "g5b",
+      "text": "← 빼는 순서가 거꾸로",
+      "x": 0,
+      "y": 820,
+      "size": 44,
+      "after": "g5",
+      "gn": 12,
+      "color": "pink",
+      "gap": 40
+     }
+    ],
+    "s10": [
+     {
+      "type": "underline",
+      "target": "#r-sub",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[e0]]처음에 만든 등식 2엑스 더하기 3은 11로 돌아가서, 엑스에 여러 수를 넣어 볼게요. 표를 하나 그려서, 엑스의 값마다 좌변과 우변의 값을 비교해 봅시다. [[e1]]엑스가 1이면 좌변은 2 곱하기 1 더하기 3, 5예요. 우변 11과 다르니까 거짓이에요. [[e2]]엑스가 2이면 7, 거짓. [[e3]]엑스가 3이면 9, 거짓. [[e4]]엑스가 4이면 11, 우변과 같으니까 참이에요.",
+   "actions": {
+    "e0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "f0",
+      "text": "2x+3=11",
+      "x": 1000,
+      "y": 260,
+      "size": 56,
+      "gn": 7
+     },
+     {
+      "type": "table",
+      "id": "T",
+      "x": 1000,
+      "y": 320,
+      "head": 170,
+      "col": 130,
+      "row": 82,
+      "cols": 4,
+      "rows": 4,
+      "grid": true
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 0,
+      "text": "x",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 0,
+      "text": "좌변",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 2,
+      "c": 0,
+      "text": "우변",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 3,
+      "c": 0,
+      "text": "참/거짓",
+      "size": 44
+     }
+    ],
+    "e1": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 1,
+      "text": "1",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 1,
+      "text": "5",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 2,
+      "c": 1,
+      "text": "11",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 3,
+      "c": 1,
+      "text": "거짓",
+      "size": 44
+     }
+    ],
+    "e2": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 2,
+      "text": "2",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 2,
+      "text": "7",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 2,
+      "c": 2,
+      "text": "11",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 3,
+      "c": 2,
+      "text": "거짓",
+      "size": 44
+     }
+    ],
+    "e3": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 3,
+      "text": "3",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 3,
+      "text": "9",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 2,
+      "c": 3,
+      "text": "11",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 3,
+      "c": 3,
+      "text": "거짓",
+      "size": 44
+     }
+    ],
+    "e4": [
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 4,
+      "text": "4",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 4,
+      "text": "11",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 2,
+      "c": 4,
+      "text": "11",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 3,
+      "c": 4,
+      "text": "참",
+      "size": 44,
+      "color": "yellow"
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[f1]]이렇게 엑스의 값에 따라 참이 되기도 하고 거짓이 되기도 하는 등식을 엑스에 대한 방정식이라고 하고, [[f2]]이때 문자 엑스를 미지수라고 해요. [[f3]]그리고 방정식을 참이 되게 하는 미지수의 값을 그 방정식의 해 또는 근이라고 합니다. [[f4]]이 방정식의 해는 [[f4-s1]]엑스는 4예요.",
+   "actions": {
+    "f1": [
+     {
+      "type": "underline",
+      "target": "#d-eqn",
+      "style": "line"
+     }
+    ],
+    "f2": [
+     {
+      "type": "underline",
+      "target": "#d-unk",
+      "style": "line"
+     }
+    ],
+    "f3": [
+     {
+      "type": "underline",
+      "target": "#d-sol",
+      "style": "line"
+     }
+    ],
+    "f4": [
+     {
+      "type": "write",
+      "id": "f1",
+      "text": "해 : x=4",
+      "x": 1000,
+      "y": 760,
+      "size": 56,
+      "gn": 7
+     }
+    ],
+    "f4-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "f1",
+       "from": 4,
+       "to": 6
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[g1]]방정식의 해를 모두 구하는 것을 방정식을 푼다고 해요. 어떤 값이 해인지 확인하려면, 그 값을 대입해서 좌변과 우변이 같은지 보면 됩니다. 엑스에 4를 넣으면 [[g2]]2 곱하기 4 더하기 3이 11이니까 우변과 같아요. 다음 시간부터 방정식을 푸는 방법을 차근차근 배울 거예요.",
+   "actions": {
+    "g1": [
+     {
+      "type": "underline",
+      "target": "#d-solve",
+      "style": "line"
+     }
+    ],
+    "g2": [
+     {
+      "type": "write",
+      "id": "f2",
+      "text": "확인 : 2 × 4+3=11",
+      "x": 1000,
+      "y": 880,
+      "size": 52,
+      "gn": 15
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[h0]]그런데 어떤 등식은 엑스에 무엇을 넣어도 항상 참이에요. [[h1]]2엑스 더하기 엑스는 3엑스를 볼게요. [[h2]]엑스가 0이면 0은 0, [[h3]]1이면 3은 3, [[h4]]마이너스 2이면 마이너스 6은 마이너스 6. 언제나 참이죠.",
+   "actions": {
+    "h0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "h1": [
+     {
+      "type": "write",
+      "id": "i1",
+      "text": "2x+x=3x",
+      "x": 1000,
+      "y": 270,
+      "size": 60,
+      "gn": 7
+     }
+    ],
+    "h2": [
+     {
+      "type": "write",
+      "id": "i2",
+      "text": "x=0 : 0=0",
+      "x": 1000,
+      "y": 380,
+      "size": 50,
+      "gn": 9
+     }
+    ],
+    "h3": [
+     {
+      "type": "write",
+      "id": "i3",
+      "text": "x=1 : 3=3",
+      "x": 1000,
+      "y": 470,
+      "size": 50,
+      "gn": 9
+     }
+    ],
+    "h4": [
+     {
+      "type": "write",
+      "id": "i4",
+      "text": "x=-2 : -6=-6",
+      "x": 1000,
+      "y": 560,
+      "size": 50,
+      "gn": 12
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[i1]]이렇게 미지수에 어떤 값을 대입해도 항상 참이 되는 등식을 항등식이라고 해요. [[i2]]좌변 2엑스 더하기 엑스를 정리하면 3엑스, 우변과 똑같은 식이죠. [[i2-s1]]양변을 정리했을 때 같은 식이면 항등식입니다. [[i3]]2 괄호 엑스 빼기 1은 2엑스 빼기 2도, 좌변의 괄호를 풀면 우변과 같으니까 항등식이에요.",
+   "actions": {
+    "i1": [
+     {
+      "type": "underline",
+      "target": "#d-id",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "i1b",
+      "text": "→ 항등식",
+      "x": 0,
+      "y": 270,
+      "size": 50,
+      "after": "i1",
+      "gn": 5,
+      "color": "yellow",
+      "gap": 40
+     }
+    ],
+    "i2": [
+     {
+      "type": "loop",
+      "refs": [
+       {
+        "ref": "i1",
+        "from": 0,
+        "to": 3
+       }
+      ],
+      "pad": 8,
+      "color": "blue"
+     }
+    ],
+    "i2-s1": [
+     {
+      "type": "underline",
+      "target": "#id-how",
+      "style": "line"
+     }
+    ],
+    "i3": [
+     {
+      "type": "write",
+      "id": "i5",
+      "text": "2(x-1)=2x-2",
+      "x": 1400,
+      "y": 410,
+      "size": 54,
+      "gn": 11
+     },
+     {
+      "type": "write",
+      "id": "i5b",
+      "text": "→ 항등식",
+      "x": 1500,
+      "y": 510,
+      "size": 50,
+      "gn": 5,
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[k0]]확인 문제입니다. 첫 번째, [[k0-s1]]대괄호 안의 수가 방정식의 해인 것을 모두 골라 볼게요.[[k0-s1e]] [[read_c1]]보기 일 번, 삼 엑스 빼기 일은 오, 대괄호 안에는 이.[[read_c1_end]] [[read_c2]]이 번, 엑스 더하기 사는 이 엑스, 대괄호 안에는 삼.[[read_c2_end]] [[read_c3]]삼 번, 이 곱하기 괄호 엑스 빼기 일은 사, 대괄호 안에는 삼.[[read_c3_end]] [[read_c4]]사 번, 오 빼기 엑스는 이 엑스, 대괄호 안에는 마이너스 일.[[read_c4_end]] 괄호 안의 수를 대입해서 확인해요. [[k1]]1번, 3 곱하기 2 빼기 1은 5, 참이니까 해예요. [[k2]]2번, 좌변은 3 더하기 4, 7, 우변은 2 곱하기 3, 6, 거짓이에요. [[k3]]3번, 2 곱하기 괄호 3 빼기 1은 4, 참. [[k4]]4번, 좌변은 5 빼기 마이너스 1, 6, 우변은 마이너스 2, 거짓. [[k5]]답은 1번과 3번입니다.",
+   "actions": {
+    "k0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-4",
+      "style": "line"
+     }
+    ],
+    "k0-s1": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "k0-s1e"
+     }
+    ],
+    "k1": [
+     {
+      "type": "write",
+      "id": "q1a",
+      "text": "① 3×2-1=5 (참)",
+      "x": 1000,
+      "y": 260,
+      "size": 48,
+      "gn": 13
+     },
+     {
+      "type": "circle",
+      "target": "#c1-number",
+      "pad": 2
+     }
+    ],
+    "k2": [
+     {
+      "type": "write",
+      "id": "q1b",
+      "text": "② 7≠6 (거짓)",
+      "x": 1440,
+      "y": 260,
+      "size": 48,
+      "gn": 10
+     },
+     {
+      "type": "strike",
+      "target": "#c2"
+     }
+    ],
+    "k3": [
+     {
+      "type": "write",
+      "id": "q1c",
+      "text": "③ 2×(3-1)=4 (참)",
+      "x": 1000,
+      "y": 350,
+      "size": 48,
+      "gn": 15
+     },
+     {
+      "type": "circle",
+      "target": "#c3-number",
+      "pad": 2
+     }
+    ],
+    "k4": [
+     {
+      "type": "write",
+      "id": "q1d",
+      "text": "④ 6≠-2 (거짓)",
+      "x": 1440,
+      "y": 350,
+      "size": 48,
+      "gn": 11
+     },
+     {
+      "type": "strike",
+      "target": "#c4"
+     }
+    ],
+    "k5": [
+     {
+      "type": "write",
+      "id": "q1e",
+      "text": "1. ∴ ①, ③",
+      "x": 1000,
+      "y": 450,
+      "size": 52,
+      "gn": 9
+     }
+    ],
+    "read_c1": [
+     {
+      "type": "underline",
+      "target": "#c1",
+      "style": "line",
+      "until": "read_c1_end"
+     }
+    ],
+    "read_c2": [
+     {
+      "type": "underline",
+      "target": "#c2",
+      "style": "line",
+      "until": "read_c2_end"
+     }
+    ],
+    "read_c3": [
+     {
+      "type": "underline",
+      "target": "#c3",
+      "style": "line",
+      "until": "read_c3_end"
+     }
+    ],
+    "read_c4": [
+     {
+      "type": "underline",
+      "target": "#c4",
+      "style": "line",
+      "until": "read_c4_end"
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "[[t0]]두 번째, [[read_q2]]엑스의 값이 일, 이, 삼, 사일 때,[[read_q2_end]] [[read_q2b]]삼 엑스 빼기 이는 엑스 더하기 사인 방정식의 해를 구해 볼게요.[[read_q2b_end]] [[t0-s1]] 각 값을 넣어 좌변과 우변을 비교해요. 엑스가 1이면 좌변은 [[t1]]1, 우변은 5예요. [[t2]]2를 넣어도 좌변은 4, 우변은 6으로 달라요. [[t3]]3을 넣으면 좌변과 우변이 모두 7이에요. [[t4]]4를 넣으면 좌변이 10이고 우변이 8이라 다시 달라요. [[t5]]따라서 이 방정식의 해는 3입니다.",
+   "actions": {
+    "t0-s1": [
+     {
+      "type": "table",
+      "id": "T2",
+      "x": 1000,
+      "y": 530,
+      "head": 130,
+      "col": 100,
+      "row": 70,
+      "cols": 4,
+      "rows": 3,
+      "grid": true
+     },
+     {
+      "type": "cell",
+      "table": "T2",
+      "r": 0,
+      "c": 0,
+      "text": "x",
+      "size": 40
+     },
+     {
+      "type": "cell",
+      "table": "T2",
+      "r": 1,
+      "c": 0,
+      "text": "좌변",
+      "size": 40
+     },
+     {
+      "type": "cell",
+      "table": "T2",
+      "r": 2,
+      "c": 0,
+      "text": "우변",
+      "size": 40
+     }
+    ],
+    "t1": [
+     {
+      "type": "cell",
+      "table": "T2",
+      "r": 0,
+      "c": 1,
+      "text": "1",
+      "size": 40
+     },
+     {
+      "type": "cell",
+      "table": "T2",
+      "r": 1,
+      "c": 1,
+      "text": "1",
+      "size": 40
+     },
+     {
+      "type": "cell",
+      "table": "T2",
+      "r": 2,
+      "c": 1,
+      "text": "5",
+      "size": 40
+     }
+    ],
+    "t2": [
+     {
+      "type": "cell",
+      "table": "T2",
+      "r": 0,
+      "c": 2,
+      "text": "2",
+      "size": 40
+     },
+     {
+      "type": "cell",
+      "table": "T2",
+      "r": 1,
+      "c": 2,
+      "text": "4",
+      "size": 40
+     },
+     {
+      "type": "cell",
+      "table": "T2",
+      "r": 2,
+      "c": 2,
+      "text": "6",
+      "size": 40
+     }
+    ],
+    "t3": [
+     {
+      "type": "cell",
+      "table": "T2",
+      "r": 0,
+      "c": 3,
+      "text": "3",
+      "size": 40,
+      "color": "yellow"
+     },
+     {
+      "type": "cell",
+      "table": "T2",
+      "r": 1,
+      "c": 3,
+      "text": "7",
+      "size": 40,
+      "color": "yellow"
+     },
+     {
+      "type": "cell",
+      "table": "T2",
+      "r": 2,
+      "c": 3,
+      "text": "7",
+      "size": 40,
+      "color": "yellow"
+     }
+    ],
+    "t4": [
+     {
+      "type": "cell",
+      "table": "T2",
+      "r": 0,
+      "c": 4,
+      "text": "4",
+      "size": 40
+     },
+     {
+      "type": "cell",
+      "table": "T2",
+      "r": 1,
+      "c": 4,
+      "text": "10",
+      "size": 40
+     },
+     {
+      "type": "cell",
+      "table": "T2",
+      "r": 2,
+      "c": 4,
+      "text": "8",
+      "size": 40
+     }
+    ],
+    "t5": [
+     {
+      "type": "write",
+      "id": "q2e",
+      "text": "2. ∴ x=3",
+      "x": 1000,
+      "y": 840,
+      "size": 54,
+      "gn": 8
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "q2e",
+       "from": 5,
+       "to": 7
+      },
+      "pad": 8
+     }
+    ],
+    "read_q2": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "read_q2_end"
+     }
+    ],
+    "read_q2b": [
+     {
+      "type": "underline",
+      "target": "#q2b",
+      "style": "line",
+      "until": "read_q2b_end"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[l0]]세 번째, [[read_q3]]다음 중 항등식을 찾아볼게요.[[read_q3_end]] [[read_d1]]보기 일 번, 엑스 더하기 이는 오.[[read_d1_end]] [[read_d2]]이 번, 삼 엑스 빼기 엑스는 이 엑스.[[read_d2_end]] [[read_d3]]삼 번, 이 엑스 더하기 일은 일 더하기 엑스.[[read_d3_end]] [[l1]]2번의 좌변 3엑스 빼기 엑스를 정리하면 2엑스, 우변과 같으니까 항등식이에요. [[l2]]1번은 엑스가 0이면 2와 5로 다르고, [[l4]]3번은 엑스가 1이면 3과 2로 달라요. 항상 참은 아니니까 항등식이 아니에요. [[l3]]답은 2번입니다.",
+   "actions": {
+    "l0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-5",
+      "style": "line"
+     }
+    ],
+    "l1": [
+     {
+      "type": "write",
+      "id": "q3a",
+      "text": "② 3x-x=2x → 항등식",
+      "x": 1000,
+      "y": 280,
+      "size": 48,
+      "gn": 15
+     },
+     {
+      "type": "circle",
+      "target": "#d2-number",
+      "pad": 2
+     }
+    ],
+    "l2": [
+     {
+      "type": "write",
+      "id": "q3b",
+      "text": "① x=0 : 2≠5",
+      "x": 1000,
+      "y": 370,
+      "size": 44,
+      "gn": 11
+     },
+     {
+      "type": "strike",
+      "target": "#d1"
+     }
+    ],
+    "l4": [
+     {
+      "type": "write",
+      "id": "q3c",
+      "text": "③ x=1 : 3≠2",
+      "x": 1400,
+      "y": 370,
+      "size": 44,
+      "gn": 11
+     },
+     {
+      "type": "strike",
+      "target": "#d3"
+     }
+    ],
+    "l3": [
+     {
+      "type": "write",
+      "id": "q3e",
+      "text": "3. ∴ ②",
+      "x": 0,
+      "y": 280,
+      "size": 52,
+      "after": "q3a",
+      "gn": 6,
+      "gap": 70
+     }
+    ],
+    "read_q3": [
+     {
+      "type": "underline",
+      "target": "#q3",
+      "style": "line",
+      "until": "read_q3_end"
+     }
+    ],
+    "read_d1": [
+     {
+      "type": "underline",
+      "target": "#d1",
+      "style": "line",
+      "until": "read_d1_end"
+     }
+    ],
+    "read_d2": [
+     {
+      "type": "underline",
+      "target": "#d2",
+      "style": "line",
+      "until": "read_d2_end"
+     }
+    ],
+    "read_d3": [
+     {
+      "type": "underline",
+      "target": "#d3",
+      "style": "line",
+      "until": "read_d3_end"
+     }
+    ]
+   },
+   "screen": 5
+  },
+  {
+   "say": "네 번째, [[read_q4]]어떤 수 엑스에서 4를 빼면 9예요.[[read_q4_end]] [[read_q4b]]이 말을 등식으로 나타내고, 13이 그 해인지 확인해 볼게요.[[read_q4b_end]] [[m1]]등식으로 나타내면 엑스 빼기 4는 9예요. [[m2]]엑스에 13을 대입하면 13 빼기 4는 9, 참이니까 [[m3]]13은 이 방정식의 해입니다. 오늘은 등식과 방정식, 그 해, 그리고 항등식을 배웠어요. 다음 시간에는 방정식을 푸는 데 쓰는 등식의 성질을 배워 보겠습니다.",
+   "actions": {
+    "m1": [
+     {
+      "type": "write",
+      "id": "q4a",
+      "text": "x-4=9",
+      "x": 1000,
+      "y": 480,
+      "size": 52,
+      "gn": 5
+     }
+    ],
+    "m2": [
+     {
+      "type": "write",
+      "id": "q4c",
+      "text": "13-4=9 (참)",
+      "x": 1000,
+      "y": 590,
+      "size": 52,
+      "gn": 10
+     }
+    ],
+    "m3": [
+     {
+      "type": "write",
+      "id": "q4d",
+      "text": "4. ∴ x-4=9, 13은 해이다",
+      "x": 1000,
+      "y": 700,
+      "size": 52,
+      "gn": 19
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "q4d",
+       "from": 12,
+       "to": 18
+      },
+      "pad": 8
+     }
+    ],
+    "read_q4": [
+     {
+      "type": "underline",
+      "target": "#q4",
+      "style": "line",
+      "until": "read_q4_end"
+     }
+    ],
+    "read_q4b": [
+     {
+      "type": "underline",
+      "target": "#q4b",
+      "style": "line",
+      "until": "read_q4b_end"
+     }
+    ]
+   }
+  }
+ ]
+}

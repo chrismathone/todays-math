@@ -20,6 +20,7 @@ export async function builderSpeedPglite(
   materials: Row[] = [],
 ) {
   rows = rows.map((row) => ({
+    externalId: null,
     actualFormat: null,
     actualFormatVersion: null,
     actualFormatDigest: null,
@@ -61,6 +62,7 @@ export async function builderSpeedPglite(
     [JSON.stringify(units)],
   );
   const mapped = [
+    "externalId",
     "unitId",
     "sourceMaterialId",
     "questionGroupKey",

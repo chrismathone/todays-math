@@ -1,0 +1,886 @@
+{
+ "id": "m1-3-10-rate-price",
+ "title": "일차방정식의 활용(증가와 감소, 원가와 정가)",
+ "grade": "중1",
+ "chapter": "3. 방정식",
+ "section": "일차방정식의 활용(증가와 감소, 원가와 정가)",
+ "order": 10,
+ "unitLabel": "중1 · Ⅲ. 방정식",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "증가와 감소",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "$x$가 $a$% 증가 &nbsp;→ <span id=\"inc\">$x+\\frac{a}{100}x$</span>"
+    },
+    {
+     "kind": "box",
+     "html": "$x$가 $b$% 감소 &nbsp;→ <span id=\"dec\">$x-\\frac{b}{100}x$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"base\">몇 %인지는 처음(작년)의 양을 기준으로 한다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "회원 수의 변화",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"m-up\">어느 동아리의 회원 수가 작년보다 20% 늘어</span> <span id=\"tot\">올해 36명이 되었다.</span> <span id=\"ask\">올해 늘어난 회원 수를 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"v-key\">$x$는 작년 회원 수로 놓는다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "원가와 정가",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>원가</b> &nbsp;<span id=\"d-cost\">물건을 사 온 값</span><br><b>정가</b> &nbsp;<span id=\"d-fix\">원가에 이익을 붙여 정한 값</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"p-key\">원가 $x$원에 $a$%의 이익 → 정가 $x+\\frac{a}{100}x$(원)</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"p-dc\">정가 $y$원에서 $b$% 할인 → $y-\\frac{b}{100}y$(원)</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"p-gain\">(이익) $=$ (판매 가격) $-$ (원가)</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "원가 구하기",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"example_price\">어떤 물건의 <span id=\"r1\">원가를 기준으로 20%의 이익을 붙여 정가를 정했다.</span> <span id=\"r2\">정가에서 300원을 할인</span>하여 팔았더니 <span id=\"r3\">원가의 10%만큼 이익</span>을 얻었다. 이 물건의 원가를 구하시오.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1.</span> <span id=\"question1_1\">어느 마을의 올해 인구는 작년보다 4% 감소하여 2880명이다.</span> <span id=\"question1_2\">작년 인구를 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2.</span> <span id=\"question2_1\">원가가 5000원인 물건에 원가의 30%의 이익을 붙여 정가를 정했다가,</span> <span id=\"question2_2\">얼마를 할인하여 팔았더니 원가의 10%만큼 이익을 얻었다.</span> <span id=\"question2_3\">할인한 금액을 구하시오.</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "이번 시간에는 [[a0]]증가와 감소, 원가와 정가에 대한 문제를 풀어 볼게요. 둘 다 퍼센트가 나오는 문제예요. [[a1]]먼저 퍼센트로 늘고 주는 양부터 봅시다. 작년 학생 수가 600명이었는데 올해 5% 증가했다면, [[a2]]늘어난 양은 600의 100분의 5, 서른 명이에요.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "write",
+      "id": "A0",
+      "text": "작년 600명",
+      "x": 1000,
+      "y": 260,
+      "size": 54,
+      "gn": 7
+     }
+    ],
+    "a2": [
+     {
+      "type": "write",
+      "id": "A1",
+      "text": "600×\\f{5}{100}=30",
+      "x": 1000,
+      "y": 380,
+      "size": 54,
+      "gn": 12
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]그래서 올해 학생 수는 작년 600명에 늘어난 서른 명을 더해서 630명이 돼요. [[b2]]반대로 5% 감소했다면 600명에서 서른 명을 빼서 570명이에요. 그러니까 엑스가 에이 퍼센트 증가하면 [[b3]]엑스 더하기 100분의 에이 엑스, [[b4]]비 퍼센트 감소하면 엑스 빼기 100분의 비 엑스입니다.",
+   "actions": {
+    "b1": [
+     {
+      "type": "write",
+      "id": "A2",
+      "text": "5% 증가 : 600+30=630(명)",
+      "x": 1000,
+      "y": 500,
+      "size": 54,
+      "gn": 21
+     }
+    ],
+    "b2": [
+     {
+      "type": "write",
+      "id": "A3",
+      "text": "5% 감소 : 600−30=570(명)",
+      "x": 1000,
+      "y": 610,
+      "size": 54,
+      "gn": 21
+     }
+    ],
+    "b3": [
+     {
+      "type": "underline",
+      "target": "#inc",
+      "style": "line"
+     }
+    ],
+    "b4": [
+     {
+      "type": "underline",
+      "target": "#dec",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]여기서 몇 퍼센트는 늘 처음의 양, 작년을 기준으로 한다는 것을 기억하세요. [[c2]]올해는 작년에 늘어난 양을 더한 것이고, 늘어난 양은 작년의 몇 퍼센트로 셈해요.",
+   "actions": {
+    "c1": [
+     {
+      "type": "underline",
+      "target": "#base",
+      "style": "line"
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "A4",
+      "text": "(올해)=(작년)+(증가량)",
+      "x": 1000,
+      "y": 730,
+      "size": 54,
+      "gn": 15
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "A4",
+       "from": 5,
+       "to": 8
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d0]]이제 대표 문제예요. [[read_m_up]]어느 동아리의 회원 수가 작년보다 20% 늘어서[[read_m_up_end]] [[read_tot]]올해 서른여섯 명이 되었대요.[[read_tot_end]] [[read_ask]]구하는 것은 올해 늘어난 회원 수예요.[[read_ask_end]]",
+   "actions": {
+    "d0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "read_m_up": [
+     {
+      "type": "underline",
+      "target": "#m-up",
+      "style": "line",
+      "until": "read_m_up_end"
+     }
+    ],
+    "read_tot": [
+     {
+      "type": "underline",
+      "target": "#tot",
+      "style": "line",
+      "until": "read_tot_end"
+     }
+    ],
+    "read_ask": [
+     {
+      "type": "underline",
+      "target": "#ask",
+      "style": "line",
+      "until": "read_ask_end"
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[e1]]퍼센트의 기준이 작년이니까, 엑스는 작년 회원 수로 놓아요. [[e2]]작년 회원을 엑스 명이라 하면, 늘어난 회원은 작년의 20%니까 [[e3]]0.2엑스 명이에요. 이렇게 하나를 엑스로 놓으면 나머지도 엑스로 나타낼 수 있어요.",
+   "actions": {
+    "e1": [
+     {
+      "type": "underline",
+      "target": "#v-key",
+      "style": "line"
+     }
+    ],
+    "e2": [
+     {
+      "type": "write",
+      "id": "B1",
+      "text": "① 작년 회원 : x명",
+      "x": 1000,
+      "y": 250,
+      "size": 54,
+      "gn": 12
+     }
+    ],
+    "e3": [
+     {
+      "type": "write",
+      "id": "B1b",
+      "text": "늘어난 회원 : 0.2x명",
+      "x": 1070,
+      "y": 350,
+      "size": 52,
+      "gn": 14
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[f1]]올해 회원 수는 작년 회원 수에 늘어난 회원 수를 더한 엑스 더하기 0.2엑스예요. [[f2]]올해 회원이 서른여섯 명이니까, 엑스 더하기 0.2엑스는 36이라는 식을 세울 수 있어요.",
+   "actions": {
+    "f1": [
+     {
+      "type": "write",
+      "id": "B2",
+      "text": "② x+0.2x",
+      "x": 1000,
+      "y": 485,
+      "size": 54,
+      "gn": 8
+     },
+     {
+      "type": "write",
+      "id": "B2u",
+      "text": "증가량",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "B2",
+       "from": 4,
+       "to": 7
+      },
+      "place": "above",
+      "color": "yellow"
+     }
+    ],
+    "f2": [
+     {
+      "type": "write",
+      "id": "B2c",
+      "text": "=36",
+      "x": 0,
+      "y": 485,
+      "size": 54,
+      "after": "B2",
+      "gn": 3,
+      "gap": 0
+     },
+     {
+      "type": "write",
+      "id": "B2w",
+      "text": "올해",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "B2c",
+       "from": 1,
+       "to": 2
+      },
+      "place": "above",
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[g1]]정리하면 1.2엑스는 36, 양변을 열 배 하면 [[g2]]12엑스는 360, 엑스는 30. [[g3]]확인해 보면 서른 명의 20%는 여섯 명이고, 30 더하기 6은 36으로 맞아요.",
+   "actions": {
+    "g1": [
+     {
+      "type": "write",
+      "id": "B3",
+      "text": "③ 1.2x=36",
+      "x": 1000,
+      "y": 590,
+      "size": 54,
+      "gn": 9
+     }
+    ],
+    "g2": [
+     {
+      "type": "write",
+      "id": "B3b",
+      "text": "12x=360, x=30",
+      "x": 1070,
+      "y": 685,
+      "size": 52,
+      "gn": 13
+     }
+    ],
+    "g3": [
+     {
+      "type": "write",
+      "id": "B4",
+      "text": "④ 30+6=36 (○)",
+      "x": 1000,
+      "y": 785,
+      "size": 54,
+      "gn": 13
+     }
+    ]
+   }
+  },
+  {
+   "say": "그런데 엑스는 [[h1]]작년 회원 수예요. 여기서 서른 명이라고 답하면 틀려요. [[h2]]올해 늘어난 회원은 36 빼기 30, [[h2answer]]여섯 명입니다. 구하는 것이 무엇이었는지 끝까지 확인하는 것, 이것도 넷째 걸음에서 할 일이에요.",
+   "actions": {
+    "h1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "B1",
+       "from": 2,
+       "to": 6
+      },
+      "pad": 6
+     }
+    ],
+    "h2": [
+     {
+      "type": "write",
+      "id": "B5",
+      "text": "늘어난 회원 36−30",
+      "x": 1000,
+      "y": 890,
+      "size": 52,
+      "gn": 12
+     }
+    ],
+    "h2answer": [
+     {
+      "type": "write",
+      "id": "B5_answer",
+      "text": ", ∴ 6명",
+      "x": 0,
+      "y": 890,
+      "size": 52,
+      "after": "B5",
+      "gn": 6,
+      "gap": 4
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "B5_answer",
+       "from": 2,
+       "to": 5
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "다음은 [[i0]]원가와 정가예요. 원가는 가게에서 [[i1]]물건을 사 온 값, [[i2]]정가는 원가에 이익을 붙여서 정한 값이에요. [[i3]]예를 들어 원가가 2000원인 물건에 원가의 25%, 500원의 이익을 붙이면 [[i4]]정가는 2000원에 500원을 더한 2500원이에요. 손님에게 처음 붙여 놓는 값이 정가예요.",
+   "actions": {
+    "i0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "i1": [
+     {
+      "type": "underline",
+      "target": "#d-cost",
+      "style": "line"
+     }
+    ],
+    "i2": [
+     {
+      "type": "underline",
+      "target": "#d-fix",
+      "style": "line"
+     }
+    ],
+    "i3": [
+     {
+      "type": "underline",
+      "target": "#p-key",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "C0",
+      "text": "원가 2000원",
+      "x": 1000,
+      "y": 270,
+      "size": 54,
+      "gn": 8
+     }
+    ],
+    "i4": [
+     {
+      "type": "write",
+      "id": "C1",
+      "text": "정가 : 2000+500=2500(원)",
+      "x": 1000,
+      "y": 390,
+      "size": 54,
+      "gn": 21
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[j1]]이 정가에서 10%를 할인해서 팔면, 2500원의 10%인 250원을 빼서 [[j2]]2250원에 팔게 돼요. 이 값을 판매 가격이라고 해요. [[j3]]실제로 남는 이익은 판매 가격에서 원가를 뺀 것이니까, 2250 빼기 2000, [[j4]]250원입니다. 할인은 정가를 기준으로, 이익은 원가를 기준으로 셈한다는 것을 구별하세요.",
+   "actions": {
+    "j1": [
+     {
+      "type": "underline",
+      "target": "#p-dc",
+      "style": "line"
+     }
+    ],
+    "j2": [
+     {
+      "type": "write",
+      "id": "C2",
+      "text": "판매 가격 : 2500−250=2250(원)",
+      "x": 1000,
+      "y": 510,
+      "size": 54,
+      "gn": 24
+     }
+    ],
+    "j3": [
+     {
+      "type": "underline",
+      "target": "#p-gain",
+      "style": "line"
+     }
+    ],
+    "j4": [
+     {
+      "type": "write",
+      "id": "C3",
+      "text": "이익 : 2250−2000=250(원)",
+      "x": 1000,
+      "y": 630,
+      "size": 54,
+      "gn": 21
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "C3",
+       "from": 15,
+       "to": 20
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[k0]]이제 원가를 구하는 문제예요. [[read_example_price]]어떤 물건의 원가를 기준으로 이십 퍼센트의 이익을 붙여 정가를 정했어요. 정가에서 삼백 원을 할인해서 팔았더니 원가의 십 퍼센트만큼 이익을 얻었대요. 이 물건의 원가를 구해 볼게요.[[read_example_price_end]] [[k4]]구하는 원가를 엑스 원이라고 놓습니다.",
+   "actions": {
+    "k0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "k4": [
+     {
+      "type": "write",
+      "id": "D1",
+      "text": "① 원가 : x원",
+      "x": 1000,
+      "y": 250,
+      "size": 54,
+      "gn": 9
+     }
+    ],
+    "read_example_price": [
+     {
+      "type": "underline",
+      "target": "#example_price",
+      "style": "line",
+      "until": "read_example_price_end"
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[l1]]정가는 엑스에 엑스의 20%를 더한 1.2엑스 원, [[l2]]판매 가격은 정가에서 300원을 뺀 1.2엑스 빼기 300원이에요. [[l3]]이익은 판매 가격에서 원가를 뺀 것이고, 이것이 원가의 10%인 0.1엑스와 같아요.",
+   "actions": {
+    "l1": [
+     {
+      "type": "write",
+      "id": "D1b",
+      "text": "정가 : x+0.2x=1.2x(원)",
+      "x": 1070,
+      "y": 350,
+      "size": 52,
+      "gn": 19
+     }
+    ],
+    "l2": [
+     {
+      "type": "write",
+      "id": "D1c",
+      "text": "판매 가격 : (1.2x−300)원",
+      "x": 1070,
+      "y": 450,
+      "size": 52,
+      "gn": 19
+     }
+    ],
+    "l3": [
+     {
+      "type": "write",
+      "id": "D2",
+      "text": "② (1.2x−300)−x=0.1x",
+      "x": 1000,
+      "y": 560,
+      "size": 54,
+      "gn": 19
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[m1]]정리하면 0.2엑스 빼기 300은 0.1엑스, [[m1b]]0.1엑스는 300, [[m1c]]엑스는 3000. [[m2]]확인하면 원가 3000원, 정가 3600원, 판매 가격 3300원이고, 이익 300원은 3000원의 10%가 [[m2b]]맞아요. [[m3]]원가는 3000원입니다.",
+   "actions": {
+    "m1b": [
+     {
+      "type": "write",
+      "id": "D3",
+      "text": "③ 0.1x=300,",
+      "x": 1000,
+      "y": 670,
+      "size": 54,
+      "gn": 11
+     }
+    ],
+    "m1c": [
+     {
+      "type": "write",
+      "id": "D3x",
+      "text": "x=3000",
+      "x": 0,
+      "y": 670,
+      "size": 54,
+      "after": "D3",
+      "gn": 6,
+      "gap": 13
+     }
+    ],
+    "m2": [
+     {
+      "type": "write",
+      "id": "D4",
+      "text": "④ 3300−3000=300",
+      "x": 1000,
+      "y": 780,
+      "size": 54,
+      "gn": 15
+     }
+    ],
+    "m2b": [
+     {
+      "type": "write",
+      "id": "D4o",
+      "text": "(○)",
+      "x": 0,
+      "y": 780,
+      "size": 54,
+      "after": "D4",
+      "gn": 3,
+      "gap": 12
+     }
+    ],
+    "m3": [
+     {
+      "type": "write",
+      "id": "D5",
+      "text": "∴ 3000원",
+      "x": 0,
+      "y": 780,
+      "size": 54,
+      "after": "D4o",
+      "gn": 7,
+      "gap": 60
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "D5",
+       "from": 0,
+       "to": 6
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[n0]]확인 문제입니다. 첫 번째, [[read_question1_1]]어느 마을의 올해 인구는 작년보다 사 퍼센트 줄어서 이천팔백팔십 명이에요.[[read_question1_1_end]] [[read_question1_2]]작년 인구를 구해 볼게요.[[read_question1_2_end]] [[n1]]기준이 작년이니까 작년 인구를 엑스 명으로 놓으면, [[n2]]엑스 빼기 0.04엑스는 2880. [[n3]]0.96엑스는 2880, 엑스는 3000. [[n4]]3000명의 4%는 120명이고, 3000 빼기 120은 2880이 맞으니까 작년 인구는 3000명입니다.",
+   "actions": {
+    "n0": [
+     {
+      "type": "circle",
+      "target": "#q1",
+      "pad": 6
+     }
+    ],
+    "n1": [
+     {
+      "type": "write",
+      "id": "E1",
+      "text": "1. ① 작년 인구 : x명",
+      "x": 1000,
+      "y": 250,
+      "size": 50,
+      "gn": 15
+     }
+    ],
+    "n2": [
+     {
+      "type": "write",
+      "id": "E2",
+      "text": "② x−0.04x=2880",
+      "x": 1070,
+      "y": 340,
+      "size": 50,
+      "gn": 14
+     }
+    ],
+    "n3": [
+     {
+      "type": "write",
+      "id": "E3",
+      "text": "③ 0.96x=2880, x=3000",
+      "x": 1070,
+      "y": 430,
+      "size": 46,
+      "gn": 20
+     }
+    ],
+    "n4": [
+     {
+      "type": "write",
+      "id": "E4",
+      "text": "④ 3000−120=2880 (○)",
+      "x": 1070,
+      "y": 520,
+      "size": 50,
+      "gn": 19
+     },
+     {
+      "type": "write",
+      "id": "E5",
+      "text": "∴ 3000명",
+      "x": 0,
+      "y": 520,
+      "size": 50,
+      "after": "E4",
+      "gn": 7,
+      "gap": 50
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "E5",
+       "from": 0,
+       "to": 6
+      },
+      "pad": 8
+     }
+    ],
+    "read_question1_1": [
+     {
+      "type": "underline",
+      "target": "#question1_1",
+      "style": "line",
+      "until": "read_question1_1_end"
+     }
+    ],
+    "read_question1_2": [
+     {
+      "type": "underline",
+      "target": "#question1_2",
+      "style": "line",
+      "until": "read_question1_2_end"
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "[[o0]]두 번째, [[read_question2_1]]원가가 오천 원인 물건에 원가의 삼십 퍼센트만큼 이익을 붙여 정가를 정했어요.[[read_question2_1_end]] [[read_question2_2]]정가에서 얼마를 할인해서 팔았더니 원가의 십 퍼센트만큼 이익을 얻었어요.[[read_question2_2_end]] [[read_question2_3]]할인한 금액을 구해 볼게요.[[read_question2_3_end]] [[discount]]할인한 금액을 엑스 원으로 놓아요. [[o1]]정가는 5000원에 원가의 30%인 1500원을 더한 6500원이에요. 판매 가격은 6500원에서 엑스 원을 뺀 값이죠. [[o2]]이 판매 가격에서 원가 5000원을 빼면 이익이에요. 문제에서 이익은 원가의 10%인 500원이라고 했으니, 그 식을 500과 같다고 놓습니다. [[o3]]풀면 마이너스 엑스는 마이너스 1000, 엑스는 1000. [[o4]]5500원에 팔아 500원이 남으니까 맞아요. 할인한 금액은 [[o4-s1]]1000원입니다.",
+   "actions": {
+    "o0": [
+     {
+      "type": "circle",
+      "target": "#q2",
+      "pad": 6
+     }
+    ],
+    "read_question2_1": [
+     {
+      "type": "underline",
+      "target": "#question2_1",
+      "style": "line",
+      "until": "read_question2_1_end"
+     }
+    ],
+    "read_question2_2": [
+     {
+      "type": "underline",
+      "target": "#question2_2",
+      "style": "line",
+      "until": "read_question2_2_end"
+     }
+    ],
+    "read_question2_3": [
+     {
+      "type": "underline",
+      "target": "#question2_3",
+      "style": "line",
+      "until": "read_question2_3_end"
+     }
+    ],
+    "discount": [
+     {
+      "type": "write",
+      "id": "F1",
+      "text": "2. ① 할인 금액 : x원",
+      "x": 1000,
+      "y": 640,
+      "size": 50,
+      "gn": 15
+     }
+    ],
+    "o1": [
+     {
+      "type": "write",
+      "id": "F1b",
+      "text": "정가 6500원",
+      "x": 1600,
+      "y": 640,
+      "size": 46,
+      "gn": 8,
+      "color": "blue"
+     }
+    ],
+    "o2": [
+     {
+      "type": "write",
+      "id": "F2",
+      "text": "② (6500−x)−5000=500",
+      "x": 1070,
+      "y": 730,
+      "size": 50,
+      "gn": 19
+     }
+    ],
+    "o3": [
+     {
+      "type": "write",
+      "id": "F3",
+      "text": "③ −x=−1000, x=1000",
+      "x": 1070,
+      "y": 820,
+      "size": 50,
+      "gn": 18
+     }
+    ],
+    "o4": [
+     {
+      "type": "write",
+      "id": "F4",
+      "text": "④ 5500−5000=500 (○)",
+      "x": 1070,
+      "y": 910,
+      "size": 50,
+      "gn": 19
+     },
+     {
+      "type": "write",
+      "id": "F5",
+      "text": "∴ 1000원",
+      "x": 0,
+      "y": 910,
+      "size": 50,
+      "after": "F4",
+      "gn": 7,
+      "gap": 50
+     }
+    ],
+    "o4-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "F5",
+       "from": 0,
+       "to": 6
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "오늘은 증가와 감소, 원가와 정가 문제를 풀어 봤어요. 증가와 이익은 처음 양과 원가가 기준이고, 할인은 정가가 기준이라는 것을 꼭 확인하세요. 다음 시간에는 거리, 속력, 시간에 대한 문제를 풀어 보겠습니다.",
+   "actions": {}
+  }
+ ]
+}

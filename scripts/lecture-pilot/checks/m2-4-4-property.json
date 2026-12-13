@@ -1,0 +1,476 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-4-4-property",
+    "unitCode": "J20404",
+    "grade": "중2",
+    "chapter": "4. 함수",
+    "section": "일차함수의 그래프의 성질"
+  },
+  "sourceRevision": "4299dcc03e4977b9726f194998a01d070d9b7cbe3de5baba386defef7a5dd2a2",
+  "editionRevision": "ca830aeda155fd7046d28a2c0fc02e87b82172e4abd1fb92f9be649bb3ae5e6e",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-4-4-property",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "question-5-0"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 12,
+            "marker": "read13_1",
+            "action": 0,
+            "target": "#question-5-0",
+            "until": "read13_1e"
+          }
+        ]
+      },
+      "prompt": "$y=-2x+4$의 그래프가 지나지 않는 사분면",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 제3사분면",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m3",
+            "action": 0,
+            "ref": "s3"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "제3사분면",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m3",
+            "action": 1,
+            "ref": "s3",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "a=−2<0, b=4>0",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m1",
+            "action": 0,
+            "ref": "s1"
+          }
+        },
+        {
+          "latex": "→ 제1, 2, 4사분면",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m2",
+            "action": 0,
+            "ref": "s2"
+          }
+        },
+        {
+          "latex": "∴ 제3사분면",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "m3",
+            "action": 0,
+            "ref": "s3"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-4-property:1",
+      "externalId": "lecture:m2-4-4-property:1:ca830aeda155fd7046d28a2c",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "제3사분면"
+      },
+      "solution": {
+        "markdown": "$x<0$이면 $-2x+4>0$이다. 그래서 $x<0$, $y<0$인 제3사분면으로 가지 않는다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $x<0$이면 $-2x+4>0$이다. 그래서 $x<0$, $y<0$인 제3사분면으로 가지 않는다.",
+        "절편이 2와 4이고 직선이 오른쪽 아래로 향한다. $x=-1,1,3$을 넣으면 제2, 제1, 제4사분면을 지나는 점이 각각 나온다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "question-5-1-1",
+              "question-5-1-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "read14_1",
+            "action": 0,
+            "target": "#question-5-1-1",
+            "until": "read14_1e"
+          },
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "read14_2",
+            "action": 0,
+            "target": "#question-5-1-2",
+            "until": "read14_2e"
+          }
+        ]
+      },
+      "prompt": "그래프의 방향이 $y$축 방향에 가장 가까운 것을 고르시오.",
+      "choices": [
+        {
+          "label": null,
+          "markdown": "$y=2x+1$"
+        },
+        {
+          "label": null,
+          "markdown": "$y=-3x$"
+        },
+        {
+          "label": null,
+          "markdown": "$y=\\dfrac{1}{2}x-1$"
+        }
+      ],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ y=−3x",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n3",
+            "action": 0,
+            "ref": "s5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "y=−3x",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n3",
+            "action": 1,
+            "ref": "s5",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "절댓값 : 2, 3, \\frac{1}{2}",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n2",
+            "action": 0,
+            "ref": "s4"
+          }
+        },
+        {
+          "latex": "∴ y=−3x",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "n3",
+            "action": 0,
+            "ref": "s5"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-4-property:2",
+      "externalId": "lecture:m2-4-4-property:2:ca830aeda155fd7046d28a2c",
+      "questionType": "객관식",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$y=-3x$"
+      },
+      "solution": {
+        "markdown": "기울기의 크기는 각각 2, 3, $\\frac12$이다. 가장 큰 3인 그래프가 세로축 방향에 가장 가깝다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 기울기의 크기는 각각 2, 3, $\\frac12$이다. 가장 큰 3인 그래프가 세로축 방향에 가장 가깝다.",
+        "세로로 같은 길이 6만큼 움직일 때 가로 이동량의 크기는 각각 3, 2, 12다. 두 번째가 가장 작다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 0,
+            "anchors": [
+              "question-6-0-1",
+              "question-6-0-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 14,
+            "marker": "read15_1",
+            "action": 0,
+            "target": "#question-6-0-1",
+            "until": "read15_1e"
+          },
+          {
+            "screen": 6,
+            "segment": 14,
+            "marker": "read15_2",
+            "action": 0,
+            "target": "#question-6-0-2",
+            "until": "read15_2e"
+          }
+        ]
+      },
+      "prompt": "$y=ax+3$과 $y=-4x+1$의 그래프가 평행할 때 $a$의 값",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ a=−4",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "o2",
+            "action": 0,
+            "ref": "s7"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "a=−4",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "o2",
+            "action": 1,
+            "ref": "s7",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "평행 → 기울기가 같다",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "o1",
+            "action": 0,
+            "ref": "s6"
+          }
+        },
+        {
+          "latex": "∴ a=−4",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "o2",
+            "action": 0,
+            "ref": "s7"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-4-property:3",
+      "externalId": "lecture:m2-4-4-property:3:ca830aeda155fd7046d28a2c",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$a=-4$"
+      },
+      "solution": {
+        "markdown": "서로 평행한 두 직선의 기울기는 같다. $a=-4$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 서로 평행한 두 직선의 기울기는 같다. $a=-4$이다.",
+        "$a=-4$이면 같은 $x$에서 두 값 차가 항상 $3-1=2$다. 두 직선 사이의 세로 간격이 일정하다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 1,
+            "anchors": [
+              "question-6-1-1",
+              "question-6-1-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 15,
+            "marker": "read16_1",
+            "action": 0,
+            "target": "#question-6-1-1",
+            "until": "read16_1e"
+          },
+          {
+            "screen": 6,
+            "segment": 15,
+            "marker": "read16_2",
+            "action": 0,
+            "target": "#question-6-1-2",
+            "until": "read16_2e"
+          }
+        ]
+      },
+      "prompt": "$y=ax+2$와 $y=-3x+b$의 그래프가 일치할 때 $a$, $b$의 값",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ a=−3,",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "p2",
+            "action": 0,
+            "ref": "s9"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "일치 → 기울기·y절편 같음",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "p1",
+            "action": 0,
+            "ref": "s8"
+          }
+        },
+        {
+          "latex": "∴ a=−3,",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "p2",
+            "action": 0,
+            "ref": "s9"
+          }
+        },
+        {
+          "latex": "b=2",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "p3",
+            "action": 0,
+            "ref": "s9b"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-4-property:4",
+      "externalId": "lecture:m2-4-4-property:4:ca830aeda155fd7046d28a2c",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$a=-3$, $b=2$"
+      },
+      "solution": {
+        "markdown": "두 직선이 같으려면 기울기와 $y$절편이 각각 같다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 두 직선이 같으려면 기울기와 $y$절편이 각각 같다.",
+        "$x=0$에서 같으려면 $b=2$여야 한다. $x=1$에서 같으려면 $a+2=-3+2$여서 $a=-3$이다."
+      ]
+    }
+  ],
+  "textbookSupplements": [
+    {
+      "kind": "choices",
+      "ordinal": 2,
+      "evidence": {
+        "kind": "narration",
+        "cues": [
+          {
+            "segment": 13,
+            "marker": "read14_1"
+          },
+          {
+            "segment": 13,
+            "marker": "read14_2"
+          }
+        ]
+      },
+      "before": "그래프의 방향이 $y$축 방향에 가장 가까운 것 ",
+      "after": "",
+      "prompt": "그래프의 방향이 $y$축 방향에 가장 가까운 것을 고르시오."
+    }
+  ]
+}

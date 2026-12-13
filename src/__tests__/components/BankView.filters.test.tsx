@@ -797,6 +797,45 @@ describe("상세 모달이 변형까지 맡는다", () => {
     expect(onToggle).toHaveBeenCalledExactlyOnceWith(origin);
   });
 
+  it.each(["미리보기", "채택"] as const)(
+    "대표가 비공개이면 변형 %s의 403 사유를 그대로 보여 준다",
+    async (stage) => {
+      mount({ ...initialData, problems: [origin] });
+      fireEvent.click(screen.getByRole("button", { name: "문제 상세" }));
+      fireEvent.click(
+        within(screen.getByRole("dialog")).getByRole("button", {
+          name: "변형",
+        }),
+      );
+      const panel = within(await screen.findByRole("region", { name: "변형" }));
+      if (stage === "채택") {
+        fireEvent.click(panel.getByRole("button", { name: "변형하기" }));
+        await panel.findByText(/변형 결과/);
+      }
+      const message = "이 문항류의 대표 문항이 비공개라 변형할 수 없습니다.";
+      vi.mocked(fetch).mockResolvedValueOnce(
+        Response.json(
+          { error: { code: "FORBIDDEN", message } },
+          { status: 403 },
+        ),
+      );
+      fireEvent.click(
+        panel.getByRole("button", {
+          name: stage === "채택" ? "채택분 저장" : "변형하기",
+        }),
+      );
+      const reason = await panel.findByRole("alert");
+      expect(reason).toBeVisible();
+      expect(reason.textContent).toBe(message);
+      expect(fetch).toHaveBeenLastCalledWith(
+        stage === "채택"
+          ? "/api/problems/transform/adopt"
+          : "/api/problems/transform",
+        expect.objectContaining({ method: "POST" }),
+      );
+    },
+  );
+
   it("변형 채택분을 저장하면 보고 있던 쪽 그대로 목록을 다시 불러온다", async () => {
     // 쪽을 넘긴 뒤에도 **같은 행**이 서 있어야 한다 — 아니면 엉뚱한 행에 변형이 걸린다.
     servedProblems = [origin];

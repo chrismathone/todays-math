@@ -1,0 +1,1377 @@
+{
+ "id": "m2-4-3-slope",
+ "title": "일차함수의 그래프와 기울기",
+ "grade": "중2",
+ "chapter": "4. 함수",
+ "section": "일차함수의 그래프와 기울기",
+ "order": 3,
+ "unitLabel": "중2 · Ⅳ. 함수",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "기울기",
+   "unit": "중2 · Ⅳ. 함수",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>기울기</b><br>$x$의 값의 증가량에 대한 <span id=\"d-ratio\">$y$의 값의 증가량의 비율</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"d-form\">(기울기)</span> $=\\dfrac{(y\\text{의 값의 증가량})}{(x\\text{의 값의 증가량})}=a$"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-const\">$y=ax+b$에서 이 비율은 항상 $a$로 일정하다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "두 점과 기울기",
+   "unit": "중2 · Ⅳ. 함수",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "두 점 $(x_1, y_1)$, $(x_2, y_2)$ ($x_1\\ne x_2$)를 지나는<br><span id=\"d-two\">직선의 기울기</span><br>$=\\dfrac{y_2-y_1}{x_2-x_1}=\\dfrac{y_1-y_2}{x_1-x_2}$"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-order\">분자와 분모에서 빼는 순서를 같게 한다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "좌표가 음수일 때",
+   "unit": "중2 · Ⅳ. 함수",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"n-par\">빼는 수가 음수이면 괄호를 써서 계산한다.</span><br>예) $1-(-2)=1+2=3$"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"n-dec\">기울기가 $-\\frac{4}{3}$ → $x$의 값이 3만큼 증가할 때<br>$y$의 값은 4만큼 감소한다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "기울기로 그리기",
+   "unit": "중2 · Ⅳ. 함수",
+   "blocks": [
+    {
+     "kind": "step",
+     "html": "① <span id=\"g1\">$y$절편으로 점 $(0, b)$를 찍는다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"g2\">기울기만큼 옮겨 다른 한 점을 찍는다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"g3\">두 점을 직선으로 잇는다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"g-neg\">기울기가 음수이면 $x$의 값이 증가할 때 $y$의 값은 감소한다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅳ. 함수",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"question-4-0-1\">1.&nbsp; $y=-3x+2$에서 $x$의 값이 2만큼 증가할 때,</span><br><span id=\"question-4-0-2\">$y$의 값의 증가량</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"question-4-1\">2.&nbsp; 두 점 $(-2, 1)$, $(2, 7)$을 지나는 직선의 기울기</span>"
+    }
+   ]
+  },
+  {
+   "screen": 5,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅳ. 함수",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"question-5-0-1\">3.&nbsp; 세 점 $(1, 2)$, $(3, 6)$, $(k, 10)$이 한 직선 위에 있을 때</span><br><span id=\"question-5-0-2\">$k$의 값</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"question-5-1-1\">4.&nbsp; $x$의 값이 4만큼 증가할 때 $y$의 값은 2만큼 감소하는</span><br><span id=\"question-5-1-2\">일차함수의 그래프의 기울기</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "이번 시간에는 그래프가 얼마나 기울어졌는지를 나타내는 [[a0]]기울기를 배워 볼게요. [[a1]]와이는 2엑스 더하기 1에서 [[a2]]엑스가 0, 1, 2, 3일 때 와이의 값을 구하면 1, 3, 5, 7이에요.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "write",
+      "id": "t0",
+      "text": "y=2x+1",
+      "x": 1000,
+      "y": 250,
+      "size": 58,
+      "gn": 6
+     }
+    ],
+    "a2": [
+     {
+      "type": "table",
+      "id": "T",
+      "x": 1000,
+      "y": 330,
+      "head": 110,
+      "col": 150,
+      "row": 90,
+      "cols": 4,
+      "rows": 2
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 0,
+      "text": "x",
+      "size": 48
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 0,
+      "text": "y",
+      "size": 48
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 1,
+      "text": "0",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 2,
+      "text": "1",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 3,
+      "text": "2",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 0,
+      "c": 4,
+      "text": "3",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 1,
+      "text": "1",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 2,
+      "text": "3",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 3,
+      "text": "5",
+      "size": 44
+     },
+     {
+      "type": "cell",
+      "table": "T",
+      "r": 1,
+      "c": 4,
+      "text": "7",
+      "size": 44
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]엑스가 0에서 1로 1만큼 증가하면, [[b2]]와이는 1에서 3으로 2만큼 증가해요. [[b3]]엑스가 1에서 3으로 2만큼 증가하면, [[b4]]와이는 3에서 7로 4만큼 증가하고요.",
+   "actions": {
+    "b1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1193.0,
+        318
+       ],
+       [
+        1260.0,
+        292
+       ],
+       [
+        1327.0,
+        318
+       ]
+      ],
+      "arrow": true,
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "u1",
+      "text": "+1",
+      "x": 1260.0,
+      "y": 286,
+      "size": 40,
+      "gn": 2,
+      "align": "center",
+      "color": "pink"
+     }
+    ],
+    "b2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1193.0,
+        522
+       ],
+       [
+        1260.0,
+        548
+       ],
+       [
+        1327.0,
+        522
+       ]
+      ],
+      "arrow": true,
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "v1",
+      "text": "+2",
+      "x": 1260.0,
+      "y": 600,
+      "size": 40,
+      "gn": 2,
+      "align": "center",
+      "color": "pink"
+     }
+    ],
+    "b3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1343.0,
+        318
+       ],
+       [
+        1485.0,
+        292
+       ],
+       [
+        1627.0,
+        318
+       ]
+      ],
+      "arrow": true,
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "u2",
+      "text": "+2",
+      "x": 1485.0,
+      "y": 286,
+      "size": 40,
+      "gn": 2,
+      "align": "center",
+      "color": "pink"
+     }
+    ],
+    "b4": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1343.0,
+        522
+       ],
+       [
+        1485.0,
+        548
+       ],
+       [
+        1627.0,
+        522
+       ]
+      ],
+      "arrow": true,
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "v2",
+      "text": "+4",
+      "x": 1485.0,
+      "y": 600,
+      "size": 40,
+      "gn": 2,
+      "align": "center",
+      "color": "pink"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]엑스의 값의 증가량에 대한 [[c1-s1]]와이의 값의 증가량의 비율, 그러니까 와이의 증가량을 엑스의 증가량으로 나눈 값을 구해 보면, [[c2]]1분의 2도, 2분의 4도 값이 모두 2로 같아요. 이 일정한 비율을 [[c3]]기울기라고 합니다. [[c4]]기울기 2는 식에서 엑스의 계수 2와 같죠. 일차함수 와이는 에이엑스 더하기 비의 기울기는 항상 에이예요. 기울기가 2라는 것은 엑스가 1만큼 증가할 때 와이가 2만큼 증가한다는 뜻입니다.",
+   "actions": {
+    "c1": [
+     {
+      "type": "write",
+      "id": "t3",
+      "text": "(기울기)=\\f{y의 증가량}{x의 증가량}",
+      "x": 1000,
+      "y": 730,
+      "size": 54,
+      "gn": 19
+     }
+    ],
+    "c1-s1": [
+     {
+      "type": "underline",
+      "target": "#d-ratio",
+      "style": "line"
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "t4",
+      "text": "=\\f{2}{1}=\\f{4}{2}=2",
+      "x": 1000,
+      "y": 880,
+      "size": 58,
+      "gn": 10
+     }
+    ],
+    "c3": [
+     {
+      "type": "underline",
+      "target": "#d-form",
+      "style": "line"
+     }
+    ],
+    "c4": [
+     {
+      "type": "underline",
+      "target": "#d-const",
+      "style": "line"
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "t0",
+       "from": 2,
+       "to": 2
+      },
+      "pad": 8
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "t4",
+       "from": 9,
+       "to": 9
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d0]]이번에는 엑스좌표가 서로 다른 두 점으로 기울기를 구해 봅시다. 엑스좌표가 같으면 엑스의 증가량은 0. 이 값을 분모에 놓으면 기울기를 구할 수 없어요. [[d1]]점 에이의 좌표는 1, 1이고, 점 비의 좌표는 3, 5예요. 두 점을 지나는 직선을 살펴볼게요. [[d2]]좌표평면에 나타내면 이렇습니다.",
+   "actions": {
+    "d0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "d1": [
+     {
+      "type": "write",
+      "id": "p0",
+      "text": "A(1, 1), B(3, 5)",
+      "x": 1000,
+      "y": 260,
+      "size": 54,
+      "gn": 16
+     }
+    ],
+    "d2": [
+     {
+      "type": "axes",
+      "id": "G",
+      "ox": 1100,
+      "oy": 820,
+      "sx": 70,
+      "sy": 70,
+      "xmin": -0.6,
+      "xmax": 4.4,
+      "ymin": -0.6,
+      "ymax": 6.2,
+      "xl": "x",
+      "yl": "y"
+     },
+     {
+      "type": "dot",
+      "axes": "G",
+      "x": 1,
+      "y": 1
+     },
+     {
+      "type": "label",
+      "axes": "G",
+      "text": "A",
+      "x": 1,
+      "y": 1,
+      "dx": -28,
+      "dy": -8,
+      "size": 42
+     },
+     {
+      "type": "dot",
+      "axes": "G",
+      "x": 3,
+      "y": 5
+     },
+     {
+      "type": "label",
+      "axes": "G",
+      "text": "B",
+      "x": 3,
+      "y": 5,
+      "dx": -30,
+      "dy": -6,
+      "size": 42
+     },
+     {
+      "type": "plot",
+      "axes": "G",
+      "fn": "2*x-1",
+      "from": 0.3,
+      "to": 3.55
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[e1]]에이에서 비로 가면 엑스는 1에서 3으로, 3 빼기 1, 2만큼 증가하고, [[e2]]와이는 1에서 5로, 5 빼기 1, 4만큼 증가해요. [[e3]]그래서 기울기는 2분의 4, 계산하면 2가 돼요.",
+   "actions": {
+    "e1": [
+     {
+      "type": "dash",
+      "axes": "G",
+      "from": [
+       1,
+       1
+      ],
+      "to": [
+       3,
+       1
+      ]
+     },
+     {
+      "type": "label",
+      "axes": "G",
+      "text": "2",
+      "x": 2,
+      "y": 1,
+      "dx": 0,
+      "dy": 44,
+      "size": 42,
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "p1",
+      "text": "x : 3−1=2",
+      "x": 1460,
+      "y": 420,
+      "size": 54,
+      "gn": 9
+     }
+    ],
+    "e2": [
+     {
+      "type": "dash",
+      "axes": "G",
+      "from": [
+       3,
+       1
+      ],
+      "to": [
+       3,
+       5
+      ]
+     },
+     {
+      "type": "label",
+      "axes": "G",
+      "text": "4",
+      "x": 3,
+      "y": 3,
+      "dx": 30,
+      "dy": 14,
+      "size": 42,
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "p2",
+      "text": "y : 5−1=4",
+      "x": 1460,
+      "y": 530,
+      "size": 54,
+      "gn": 9
+     }
+    ],
+    "e3": [
+     {
+      "type": "underline",
+      "target": "#d-two",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "p3",
+      "text": "기울기=\\f{4}{2}=2",
+      "x": 1460,
+      "y": 670,
+      "size": 54,
+      "gn": 9
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[f1]]여기서 자주 하는 실수가 있어요. 분자는 5 빼기 1로 비에서 에이를 뺐는데, 분모는 1 빼기 3으로 에이에서 비를 빼면 [[f2]]마이너스 2가 나와서 틀려요. [[f3]]분자와 분모에서 빼는 순서를 꼭 같게 해야 합니다. [[f4]]둘 다 거꾸로 에이에서 비를 빼면 마이너스 2분의 마이너스 4, 똑같이 2가 나와요.",
+   "actions": {
+    "f1": [
+     {
+      "type": "write",
+      "id": "p5",
+      "text": "\\f{5−1}{1−3} ×",
+      "x": 1660,
+      "y": 830,
+      "size": 54,
+      "gn": 9
+     }
+    ],
+    "f2": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "p5",
+       "from": 0,
+       "to": 6
+      }
+     }
+    ],
+    "f3": [
+     {
+      "type": "underline",
+      "target": "#d-order",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "p4",
+      "text": "\\f{5−1}{3−1} ○",
+      "x": 1460,
+      "y": 830,
+      "size": 54,
+      "gn": 9
+     }
+    ],
+    "f4": [
+     {
+      "type": "write",
+      "id": "p6",
+      "text": "\\f{1−5}{1−3}=2 ○",
+      "x": 1460,
+      "y": 950,
+      "size": 54,
+      "gn": 11
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[w0]]좌표에 음수가 있어도 똑같이 구해요. [[w1]]점 에이의 좌표는 마이너스 2, 5이고, 점 비의 좌표는 1, 1이에요. 이 두 점을 지나는 직선이에요. [[w2]]좌표평면에 나타내면 이렇게 오른쪽으로 갈수록 내려가는 직선이죠.",
+   "actions": {
+    "w0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "w1": [
+     {
+      "type": "write",
+      "id": "n0",
+      "text": "A(−2, 5), B(1, 1)",
+      "x": 1000,
+      "y": 260,
+      "size": 54,
+      "gn": 17
+     }
+    ],
+    "w2": [
+     {
+      "type": "axes",
+      "id": "N",
+      "ox": 1208,
+      "oy": 840,
+      "sx": 60,
+      "sy": 60,
+      "xmin": -2.8,
+      "xmax": 2.2,
+      "ymin": -0.8,
+      "ymax": 6.2,
+      "xl": "x",
+      "yl": "y"
+     },
+     {
+      "type": "dot",
+      "axes": "N",
+      "x": -2,
+      "y": 5
+     },
+     {
+      "type": "label",
+      "axes": "N",
+      "text": "A",
+      "x": -2,
+      "y": 5,
+      "dx": -30,
+      "dy": -8,
+      "size": 42
+     },
+     {
+      "type": "dot",
+      "axes": "N",
+      "x": 1,
+      "y": 1
+     },
+     {
+      "type": "label",
+      "axes": "N",
+      "text": "B",
+      "x": 1,
+      "y": 1,
+      "dx": 30,
+      "dy": -6,
+      "size": 42
+     },
+     {
+      "type": "plot",
+      "axes": "N",
+      "fn": "-4/3*x+7/3",
+      "from": -2.12,
+      "to": 1.9
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[x1]]에이에서 비로 가면 엑스는 마이너스 2에서 1로, 1 빼기 괄호 마이너스 2, [[x2]]3만큼 증가해요. [[x3]]와이는 5에서 1로, 1 빼기 5, 마이너스 4만큼 증가, 곧 4만큼 감소하죠. [[x4]]그래서 기울기는 3분의 마이너스 4, 마이너스 3분의 4입니다.",
+   "actions": {
+    "x1": [
+     {
+      "type": "dash",
+      "axes": "N",
+      "from": [
+       -2,
+       5
+      ],
+      "to": [
+       1,
+       5
+      ]
+     },
+     {
+      "type": "write",
+      "id": "n1",
+      "text": "x : 1−(−2)",
+      "x": 1440,
+      "y": 400,
+      "size": 54,
+      "gn": 10
+     }
+    ],
+    "x2": [
+     {
+      "type": "label",
+      "axes": "N",
+      "text": "3",
+      "x": -0.5,
+      "y": 5,
+      "dx": 0,
+      "dy": -16,
+      "size": 42,
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "n1b",
+      "text": "=3",
+      "x": 0,
+      "y": 400,
+      "size": 54,
+      "after": "n1",
+      "gn": 2,
+      "gap": 10
+     }
+    ],
+    "x3": [
+     {
+      "type": "dash",
+      "axes": "N",
+      "from": [
+       1,
+       5
+      ],
+      "to": [
+       1,
+       1
+      ]
+     },
+     {
+      "type": "label",
+      "axes": "N",
+      "text": "−4",
+      "x": 1,
+      "y": 3,
+      "dx": 36,
+      "dy": 14,
+      "size": 42,
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "n2",
+      "text": "y : 1−5=−4",
+      "x": 1440,
+      "y": 510,
+      "size": 54,
+      "gn": 10
+     }
+    ],
+    "x4": [
+     {
+      "type": "underline",
+      "target": "#d-two",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "n3",
+      "text": "기울기=\\f{−4}{3}",
+      "x": 1440,
+      "y": 650,
+      "size": 54,
+      "gn": 8
+     },
+     {
+      "type": "write",
+      "id": "n3b",
+      "text": "  = −\\f{4}{3}",
+      "x": 0,
+      "y": 650,
+      "size": 54,
+      "after": "n3",
+      "gn": 8,
+      "gap": 10
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "n3b",
+       "from": 4,
+       "to": 7
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "여기서 자주 하는 실수가 있어요. [[y1]]1 빼기 마이너스 2에서 마이너스 부호를 빠뜨리면 분모가 마이너스 1이 되어서 [[y2]]기울기가 4로 나와요. [[y3]]빼는 수가 음수이면 꼭 괄호를 써서 1 더하기 2, 3으로 계산하세요. [[y4]]기울기가 마이너스 3분의 4라는 것은 엑스가 3만큼 증가할 때 와이가 4만큼 감소한다는 뜻이에요.",
+   "actions": {
+    "y1": [
+     {
+      "type": "write",
+      "id": "n4",
+      "text": "\\f{1−5}{1−2}",
+      "x": 1440,
+      "y": 800,
+      "size": 54,
+      "gn": 7,
+      "color": "pink"
+     }
+    ],
+    "y2": [
+     {
+      "type": "write",
+      "id": "n4b",
+      "text": "=4",
+      "x": 0,
+      "y": 800,
+      "size": 54,
+      "after": "n4",
+      "gn": 2,
+      "color": "pink",
+      "gap": 10
+     }
+    ],
+    "y3": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "n4b",
+       "from": 0,
+       "to": 99
+      }
+     },
+     {
+      "type": "underline",
+      "target": "#n-par",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "n5",
+      "text": "1−(−2)=1+2=3",
+      "x": 1440,
+      "y": 930,
+      "size": 50,
+      "gn": 12,
+      "color": "yellow"
+     }
+    ],
+    "y4": [
+     {
+      "type": "underline",
+      "target": "#n-dec",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[g0]]기울기와 와이절편을 알면 그래프를 그릴 수 있어요. [[g1]]와이는 마이너스 2분의 3 엑스 더하기 3을 그려 볼게요. [[g2]]와이절편이 3이니까 먼저 점 0, 3을 찍어요.",
+   "actions": {
+    "g0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "g1": [
+     {
+      "type": "write",
+      "id": "h0",
+      "text": "y=−\\f{3}{2}x+3",
+      "x": 1000,
+      "y": 290,
+      "size": 58,
+      "gn": 9
+     }
+    ],
+    "g2": [
+     {
+      "type": "underline",
+      "target": "#g1",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "h1",
+      "text": "y절편 3 → (0, 3)",
+      "x": 1000,
+      "y": 430,
+      "size": 50,
+      "gn": 14
+     },
+     {
+      "type": "axes",
+      "id": "H",
+      "ox": 1560,
+      "oy": 720,
+      "sx": 70,
+      "sy": 70,
+      "xmin": -0.8,
+      "xmax": 3.6,
+      "ymin": -1.4,
+      "ymax": 4.4,
+      "xl": "x",
+      "yl": "y"
+     },
+     {
+      "type": "dot",
+      "axes": "H",
+      "x": 0,
+      "y": 3
+     },
+     {
+      "type": "label",
+      "axes": "H",
+      "text": "3",
+      "x": 0,
+      "y": 3,
+      "dx": -28,
+      "dy": 14,
+      "size": 42
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[h1]]기울기가 마이너스 2분의 3이라는 것은, 엑스가 2만큼 증가할 때 와이는 마이너스 3만큼 증가한다는 뜻이에요. 즉 3만큼 감소하죠. [[h2]]점 0, 3에서 오른쪽으로 2칸, [[h3]]아래로 3칸 가면 [[h4]]점 2, 0이에요.",
+   "actions": {
+    "h1": [
+     {
+      "type": "underline",
+      "target": "#g-neg",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "h2",
+      "text": "x : 2 증가",
+      "x": 1000,
+      "y": 550,
+      "size": 50,
+      "gn": 8
+     },
+     {
+      "type": "write",
+      "id": "h3",
+      "text": "y : 3 감소",
+      "x": 1000,
+      "y": 660,
+      "size": 50,
+      "gn": 8
+     }
+    ],
+    "h2": [
+     {
+      "type": "underline",
+      "target": "#g2",
+      "style": "line"
+     },
+     {
+      "type": "dash",
+      "axes": "H",
+      "from": [
+       0,
+       3
+      ],
+      "to": [
+       2,
+       3
+      ]
+     },
+     {
+      "type": "label",
+      "axes": "H",
+      "text": "2",
+      "x": 1,
+      "y": 3,
+      "dx": 0,
+      "dy": -14,
+      "size": 42,
+      "color": "blue"
+     }
+    ],
+    "h3": [
+     {
+      "type": "dash",
+      "axes": "H",
+      "from": [
+       2,
+       3
+      ],
+      "to": [
+       2,
+       0
+      ]
+     },
+     {
+      "type": "label",
+      "axes": "H",
+      "text": "−3",
+      "x": 2,
+      "y": 1.5,
+      "dx": 34,
+      "dy": 14,
+      "size": 42,
+      "color": "blue"
+     }
+    ],
+    "h4": [
+     {
+      "type": "dot",
+      "axes": "H",
+      "x": 2,
+      "y": 0
+     },
+     {
+      "type": "label",
+      "axes": "H",
+      "text": "2",
+      "x": 2,
+      "y": 0,
+      "dx": -16,
+      "dy": 46,
+      "size": 42
+     },
+     {
+      "type": "write",
+      "id": "h4",
+      "text": "→ (2, 0)",
+      "x": 1000,
+      "y": 780,
+      "size": 50,
+      "gn": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[i1]]두 점을 직선으로 이으면 그래프가 완성됩니다. 기울기가 음수라서 오른쪽으로 갈수록 내려가는 직선이 되었어요. 분모는 엑스의 증가량, 분자는 와이의 증가량이라는 것만 기억하면 돼요.",
+   "actions": {
+    "i1": [
+     {
+      "type": "underline",
+      "target": "#g3",
+      "style": "line"
+     },
+     {
+      "type": "plot",
+      "axes": "H",
+      "fn": "-1.5*x+3",
+      "from": -0.5,
+      "to": 2.9
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[m0]]확인 문제입니다. 첫 번째, [[read13_1]]와이는 마이너스 3엑스 더하기 2에서 엑스가 2만큼 증가해요.[[read13_1e]] [[read13_2]]와이의 값의 증가량을 구해 봅시다.[[read13_2e]] 와이는 마이너스 3엑스 더하기 2의 기울기는 마이너스 3이에요. [[m1]]엑스가 2만큼 증가하면 와이의 값의 증가량은 마이너스 3 곱하기 2, [[m2]]마이너스 6입니다.",
+   "actions": {
+    "m1": [
+     {
+      "type": "write",
+      "id": "r1",
+      "text": "(y의 값의 증가량)=−3×2",
+      "x": 1000,
+      "y": 290,
+      "size": 52,
+      "gn": 16
+     }
+    ],
+    "m2": [
+     {
+      "type": "write",
+      "id": "r1b",
+      "text": "∴ −6",
+      "x": 1076,
+      "y": 390,
+      "size": 52,
+      "gn": 4
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r1b",
+       "from": 2,
+       "to": 3
+      },
+      "pad": 8
+     }
+    ],
+    "read13_1": [
+     {
+      "type": "underline",
+      "target": "#question-4-0-1",
+      "style": "line",
+      "until": "read13_1e"
+     }
+    ],
+    "read13_2": [
+     {
+      "type": "underline",
+      "target": "#question-4-0-2",
+      "style": "line",
+      "until": "read13_2e"
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "두 번째, [[read14_1]]두 점 마이너스 2와 1, 2와 7을 지나는 직선의 기울기를 구해 봅시다.[[read14_1e]] [[n1]][[n2]]7 빼기 1, 이것을 2 빼기 마이너스 2로 나누면 [[n3]]4분의 6, [[n4]]약분하면 [[n4-s1]]2분의 3이에요.",
+   "actions": {
+    "read14_1": [
+     {
+      "type": "underline",
+      "target": "#question-4-1",
+      "style": "line",
+      "until": "read14_1e"
+     }
+    ],
+    "n2": [
+     {
+      "type": "write",
+      "id": "r2",
+      "text": "\\f{7−1}{2−(−2)}",
+      "x": 1000,
+      "y": 580,
+      "size": 58,
+      "gn": 10
+     }
+    ],
+    "n3": [
+     {
+      "type": "write",
+      "id": "r3",
+      "text": "=\\f{6}{4}",
+      "x": 1160,
+      "y": 580,
+      "size": 58,
+      "gn": 4
+     }
+    ],
+    "n4": [
+     {
+      "type": "write",
+      "id": "r3b",
+      "text": "∴ \\f{3}{2}",
+      "x": 0,
+      "y": 580,
+      "size": 58,
+      "after": "r3",
+      "gn": 5,
+      "gap": 50
+     }
+    ],
+    "n4-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r3b",
+       "from": 2,
+       "to": 4
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[read15_1]]세 점 1과 2, 3과 6, 케이와 10이 한 직선 위에 있어요.[[read15_1e]] [[read15_2]]케이의 값을 구해 봅시다.[[read15_2e]] [[o1]]한 직선 위의 세 점은 어느 두 점을 골라도 기울기가 같아요. [[o2]]두 점 1, 2와 3, 6에서 기울기는 2분의 4, 2. [[o3]]두 점 3, 6과 케이, 10에서도 기울기가 2여야 하니까, 4를 케이 빼기 3으로 나눈 값이 2, [[o4]]케이 빼기 3은 2, [[o4-s1]]케이는 5입니다.",
+   "actions": {
+    "read15_1": [
+     {
+      "type": "underline",
+      "target": "#question-5-0-1",
+      "style": "line",
+      "until": "read15_1e"
+     }
+    ],
+    "read15_2": [
+     {
+      "type": "underline",
+      "target": "#question-5-0-2",
+      "style": "line",
+      "until": "read15_2e"
+     }
+    ],
+    "o2": [
+     {
+      "type": "write",
+      "id": "r4",
+      "text": "\\f{6−2}{3−1}=2",
+      "x": 1000,
+      "y": 290,
+      "size": 58,
+      "gn": 9
+     }
+    ],
+    "o3": [
+     {
+      "type": "write",
+      "id": "r5",
+      "text": "\\f{10−6}{k−3}=2",
+      "x": 1000,
+      "y": 450,
+      "size": 58,
+      "gn": 10
+     }
+    ],
+    "o4": [
+     {
+      "type": "write",
+      "id": "r6",
+      "text": "k−3=2, ∴ k=5",
+      "x": 1300,
+      "y": 450,
+      "size": 58,
+      "gn": 12
+     }
+    ],
+    "o4-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r6",
+       "from": 9,
+       "to": 11
+      },
+      "pad": 8
+     }
+    ]
+   },
+   "screen": 5
+  },
+  {
+   "say": "네 번째, [[read16_1]]엑스가 4만큼 증가할 때 와이가 2만큼 감소해요.[[read16_1e]] [[read16_2]]이 일차함수 그래프의 기울기를 구해 봅시다.[[read16_2e]] [[p1]]기울기는 와이의 값의 증가량을 엑스의 값의 증가량으로 나눈 값이에요. [[p2]]엑스의 값의 증가량은 4, 와이의 값은 2만큼 감소하니까 증가량은 [[p3]]마이너스 2가 돼요. [[p4]]그래서 기울기는 4분의 마이너스 2, 마이너스 2분의 1입니다. 오늘은 기울기를 배웠어요. 기울기는 엑스의 값의 증가량에 대한 와이의 값의 증가량의 비율이고, 두 점으로 구할 때는 빼는 순서를 같게 합니다. 다음 시간에는 기울기와 와이절편으로 그래프의 성질을 알아보겠습니다.",
+   "actions": {
+    "p1": [
+     {
+      "type": "write",
+      "id": "r7",
+      "text": "(기울기)=\\f{y의 증가량}{x의 증가량}",
+      "x": 1000,
+      "y": 680,
+      "size": 50,
+      "gn": 19
+     }
+    ],
+    "p2": [
+     {
+      "type": "write",
+      "id": "r8",
+      "text": "x : 4",
+      "x": 1000,
+      "y": 820,
+      "size": 50,
+      "gn": 5
+     }
+    ],
+    "p3": [
+     {
+      "type": "write",
+      "id": "r8b",
+      "text": "y : −2",
+      "x": 0,
+      "y": 820,
+      "size": 50,
+      "after": "r8",
+      "gn": 6,
+      "gap": 60
+     }
+    ],
+    "p4": [
+     {
+      "type": "write",
+      "id": "r9",
+      "text": "\\f{−2}{4}, ∴ −\\f{1}{2}",
+      "x": 1000,
+      "y": 950,
+      "size": 54,
+      "gn": 12
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r9",
+       "from": 8,
+       "to": 11
+      },
+      "pad": 6
+     }
+    ],
+    "read16_1": [
+     {
+      "type": "underline",
+      "target": "#question-5-1-1",
+      "style": "line",
+      "until": "read16_1e"
+     }
+    ],
+    "read16_2": [
+     {
+      "type": "underline",
+      "target": "#question-5-1-2",
+      "style": "line",
+      "until": "read16_2e"
+     }
+    ]
+   }
+  }
+ ]
+}

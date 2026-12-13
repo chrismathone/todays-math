@@ -1,0 +1,436 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-6-2-similar-triangles",
+    "unitCode": "J20602",
+    "grade": "중2",
+    "chapter": "6. 도형의 닮음",
+    "section": "삼각형의 닮음 조건"
+  },
+  "sourceRevision": "ca2bb9fc65e79334a80d6f79a93040d05602d804d36d2b90797fda25d19568e5",
+  "editionRevision": "8b1578b6f3986441735569ad83096fec9ca42ce6c8f1b7f5df5c7dea86a98e58",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-6-2-similar-triangles",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 10,
+            "marker": "q0",
+            "action": 0,
+            "target": "#q1",
+            "until": "q0e"
+          }
+        ]
+      },
+      "prompt": "$\\triangle ABC$와 $\\triangle DEF$에서 $\\overline{AB}=6$, $\\overline{BC}=9$, $\\overline{CA}=12$, $\\overline{DE}=4$, $\\overline{EF}=6$, $\\overline{FD}=8$일 때, 두 삼각형이 닮은 도형인지 알아보고 닮음 조건을 쓰시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ △ABC ∽ △DEF (SSS 닮음)",
+          "source": {
+            "screen": 5,
+            "segment": 10,
+            "marker": "q2",
+            "action": 0,
+            "ref": "t2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "SSS 닮음",
+          "source": {
+            "screen": 5,
+            "segment": 10,
+            "marker": "q2-s1",
+            "action": 0,
+            "ref": "t2",
+            "from": 15,
+            "to": 20
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. 6:4=9:6=12:8=3:2",
+          "source": {
+            "screen": 5,
+            "segment": 10,
+            "marker": "q1",
+            "action": 0,
+            "ref": "t1"
+          }
+        },
+        {
+          "latex": "∴ △ABC ∽ △DEF (SSS 닮음)",
+          "source": {
+            "screen": 5,
+            "segment": 10,
+            "marker": "q2",
+            "action": 0,
+            "ref": "t2"
+          }
+        }
+      ],
+      "id": "lecture:m2-6-2-similar-triangles:1",
+      "externalId": "lecture:m2-6-2-similar-triangles:1:8b1578b6f3986441735569ad",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$\\triangle ABC\\sim\\triangle DEF$ (SSS 닮음)"
+      },
+      "solution": {
+        "markdown": "세 쌍의 대응변 길이의 비는 $6:4=9:6=12:8=3:2$이다. 세 비가 같으므로 $\\triangle ABC\\sim\\triangle DEF$이고, 닮음 조건은 SSS 닮음이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "세 대응변의 비를 약분하면 모두 3:2.",
+        "삼각형 ABC의 세 변에 각각 2/3를 곱하면 4, 6, 8로 삼각형 DEF의 변과 차례로 일치한다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 11,
+            "marker": "q3",
+            "action": 0,
+            "target": "#q2",
+            "until": "q3e"
+          }
+        ]
+      },
+      "prompt": "$\\triangle ABC$와 $\\triangle DEF$에서 $\\angle A=70^\\circ$, $\\angle B=50^\\circ$, $\\angle D=70^\\circ$, $\\angle F=60^\\circ$일 때, 두 삼각형이 닮은 도형인지 알아보고 닮음 조건을 쓰시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ △ABC ∽ △DEF (AA 닮음)",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "q5",
+            "action": 0,
+            "ref": "t4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "AA 닮음",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "q5-s1",
+            "action": 0,
+            "ref": "t4",
+            "from": 15,
+            "to": 19
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. ∠E=180°−(70°+60°)=50°",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "q4",
+            "action": 0,
+            "ref": "t3"
+          }
+        },
+        {
+          "latex": "∴ △ABC ∽ △DEF (AA 닮음)",
+          "source": {
+            "screen": 5,
+            "segment": 11,
+            "marker": "q5",
+            "action": 0,
+            "ref": "t4"
+          }
+        }
+      ],
+      "id": "lecture:m2-6-2-similar-triangles:2",
+      "externalId": "lecture:m2-6-2-similar-triangles:2:8b1578b6f3986441735569ad",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$\\triangle ABC\\sim\\triangle DEF$ (AA 닮음)"
+      },
+      "solution": {
+        "markdown": "세 내각의 합은 $180^\\circ$이므로 $\\angle E=180^\\circ-(70^\\circ+60^\\circ)=50^\\circ$이다. $\\angle A=\\angle D$, $\\angle B=\\angle E$이므로 $\\triangle ABC\\sim\\triangle DEF$이고, 닮음 조건은 AA 닮음이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "각 E가 50도이므로 각 A와 D, 각 B와 E가 같다.",
+        "각 C는 180−70−50=60도. 각 A와 D, 각 C와 F가 같다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 12,
+            "marker": "q6",
+            "action": 0,
+            "target": "#q3",
+            "until": "q6e"
+          }
+        ]
+      },
+      "prompt": "$\\angle A=90^\\circ$인 직각삼각형 $ABC$에서 점 $D$는 꼭짓점 $A$에서 변 $BC$에 내린 수선의 발이다. $\\overline{AB}=6\\,\\text{cm}$, $\\overline{BC}=9\\,\\text{cm}$일 때, $\\overline{BD}$의 길이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{BD}=4(cm)",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "q8",
+            "action": 0,
+            "ref": "t7"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "4(cm)",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "q8",
+            "action": 1,
+            "ref": "t7",
+            "from": 6,
+            "to": 10
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. △ABC ∽ △DBA 이므로 6 : \\overline{BD} = 9 : 6",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "q6-s1",
+            "action": 0,
+            "ref": "t5"
+          }
+        },
+        {
+          "latex": "9×\\overline{BD}=36",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "q7",
+            "action": 0,
+            "ref": "t6"
+          }
+        },
+        {
+          "latex": "∴ \\overline{BD}=4(cm)",
+          "source": {
+            "screen": 5,
+            "segment": 12,
+            "marker": "q8",
+            "action": 0,
+            "ref": "t7"
+          }
+        }
+      ],
+      "id": "lecture:m2-6-2-similar-triangles:3",
+      "externalId": "lecture:m2-6-2-similar-triangles:3:8b1578b6f3986441735569ad",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [
+        {
+          "id": "lecture:m2-6-2-similar-triangles:3:figure:1",
+          "role": "prompt",
+          "choiceIndex": 0,
+          "sourceWidthMm": 53,
+          "widthPx": 285,
+          "heightPx": 203,
+          "altText": "각 A가 직각인 삼각형 ABC. D는 A에서 BC에 내린 수선의 발이고 AB는 6센티미터, BC는 9센티미터이다.",
+          "source": {
+            "kind": "prompt-diagram",
+            "block": {
+              "screen": 5,
+              "block": 2,
+              "anchors": [
+                "q3"
+              ]
+            },
+            "reference": "H1 청록 머리 띠"
+          },
+          "spec": {
+            "version": 2,
+            "points": {
+              "A": [
+                104,
+                -116.27553482998907
+              ],
+              "B": [
+                0,
+                0
+              ],
+              "C": [
+                234,
+                0
+              ],
+              "D": [
+                104,
+                0
+              ],
+              "MAB": [
+                39,
+                -58.137767414994535
+              ],
+              "MBC": [
+                117,
+                23
+              ]
+            },
+            "segments": {
+              "AB": [
+                "A",
+                "B"
+              ],
+              "AC": [
+                "A",
+                "C"
+              ],
+              "BC": [
+                "B",
+                "C"
+              ],
+              "AD": [
+                "A",
+                "D"
+              ]
+            },
+            "angles": {
+              "rA": {
+                "vertex": "A",
+                "points": [
+                  "B",
+                  "C"
+                ],
+                "right": true
+              },
+              "rD": {
+                "vertex": "D",
+                "points": [
+                  "A",
+                  "C"
+                ],
+                "right": true
+              }
+            },
+            "labels": {
+              "A": {
+                "text": "A",
+                "position": "N"
+              },
+              "B": {
+                "text": "B",
+                "position": "SW"
+              },
+              "C": {
+                "text": "C",
+                "position": "SE"
+              },
+              "D": {
+                "text": "D",
+                "position": "S"
+              },
+              "MAB": {
+                "text": "6 cm",
+                "position": "W"
+              },
+              "MBC": {
+                "text": "9 cm",
+                "position": "S"
+              }
+            }
+          },
+          "svg": "<svg viewBox=\"0 0 284.372 202.326\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"284.372\" height=\"202.326\" fill=\"#ffffff\" />\n  <g>\n    <line x1=\"129.186\" y1=\"34.95\" x2=\"25.186\" y2=\"151.226\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"129.186\" y1=\"34.95\" x2=\"259.186\" y2=\"151.226\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"25.186\" y1=\"151.226\" x2=\"259.186\" y2=\"151.226\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"129.186\" y1=\"34.95\" x2=\"129.186\" y2=\"151.226\" stroke=\"#111111\" stroke-width=\"1.9\" />\n  </g>\n  <g>\n    <path d=\"M 121.119 43.969 L 130.138 52.035 L 138.205 43.017\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.72\" />\n    <path d=\"M 129.186 139.126 L 141.286 139.126 L 141.286 151.226\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.72\" />\n  </g>\n  <g>\n    <text x=\"129.186\" y=\"29.602\" font-family=\"Cambria Math, HancomEQN, Times New Roman, serif\" font-size=\"16.8\" text-anchor=\"middle\" fill=\"#111111\" data-px=\"129.186\" data-py=\"34.95\" data-mj=\"A\"><tspan font-style=\"normal\">A</tspan></text>\n    <text x=\"17.603\" y=\"164.185\" font-family=\"Cambria Math, HancomEQN, Times New Roman, serif\" font-size=\"16.8\" text-anchor=\"middle\" fill=\"#111111\" data-px=\"25.186\" data-py=\"151.226\" data-mj=\"B\"><tspan font-style=\"normal\">B</tspan></text>\n    <text x=\"266.769\" y=\"164.185\" font-family=\"Cambria Math, HancomEQN, Times New Roman, serif\" font-size=\"16.8\" text-anchor=\"middle\" fill=\"#111111\" data-px=\"259.186\" data-py=\"151.226\" data-mj=\"C\"><tspan font-style=\"normal\">C</tspan></text>\n    <text x=\"129.186\" y=\"167.326\" font-family=\"Cambria Math, HancomEQN, Times New Roman, serif\" font-size=\"16.8\" text-anchor=\"middle\" fill=\"#111111\" data-px=\"129.186\" data-py=\"151.226\" data-mj=\"D\"><tspan font-style=\"normal\">D</tspan></text>\n    <text x=\"53.462\" y=\"98.464\" font-family=\"Cambria Math, HancomEQN, Times New Roman, serif\" font-size=\"16.8\" text-anchor=\"middle\" fill=\"#111111\" data-px=\"64.186\" data-py=\"93.088\" data-mj=\"6 cm\"><tspan font-style=\"normal\">6 cm</tspan></text>\n    <text x=\"142.186\" y=\"190.326\" font-family=\"Cambria Math, HancomEQN, Times New Roman, serif\" font-size=\"16.8\" text-anchor=\"middle\" fill=\"#111111\" data-px=\"142.186\" data-py=\"174.226\" data-mj=\"9 cm\"><tspan font-style=\"normal\">9 cm</tspan></text>\n  </g>\n</svg>",
+          "sha256": "a0c90c75c6b80c780302f938c48858657be0be3335a8b169e44bf96256e0977c"
+        }
+      ],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$4\\,\\text{cm}$"
+      },
+      "solution": {
+        "markdown": "$\\angle A=\\angle BDA=90^\\circ$이고 $\\angle ABC=\\angle DBA$이다. AA 닮음에 따라 $\\triangle ABC\\sim\\triangle DBA$이다. 대응변의 비에서 $\\overline{AB}:\\overline{BD}=\\overline{BC}:\\overline{BA}$이므로 $6:\\overline{BD}=9:6$이다. 따라서 $9\\times\\overline{BD}=36$이고 $\\overline{BD}=4\\,\\text{cm}$이다.",
+        "layout": "full-width"
+      },
+      "answerFigures": [],
+      "verification": [
+        "닮음비로 9×BD=6×6이므로 4센티미터.",
+        "중2 뒤 단원의 피타고라스 정리로 AC²=81−36=45. BD를 x로 두면 두 작은 직각삼각형에서 AD²가 같으므로 36−x²=45−(9−x)², 따라서 18x=72이고 x=4이다. 이 검산은 별책 풀이에 싣지 않는다."
+      ]
+    }
+  ]
+}

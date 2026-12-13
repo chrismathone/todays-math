@@ -1,0 +1,322 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-9-4-prob-calc",
+    "unitCode": "J20904",
+    "grade": "중2",
+    "chapter": "9. 확률",
+    "section": "확률의 계산"
+  },
+  "sourceRevision": "5995fd98e804c5d419ab3a8fab0515a5a1c01745ad6562c7ea4b9aec676096ee",
+  "editionRevision": "3c725ad751dda7e250ac74ee9bf2e23a77b29ef100ce05e6c0c3579f3fa27bdb",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-9-4-prob-calc",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o0",
+            "action": 0,
+            "target": "#q1",
+            "until": "o0e"
+          }
+        ]
+      },
+      "prompt": "1부터 20까지의 수가 적힌 카드 20장 중 한 장을 뽑을 때, 6의 배수 또는 7의 배수가 나올 확률",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\frac{1}{4}",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o3",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "\\frac{1}{4}",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o3-s1",
+            "action": 0,
+            "ref": "a3",
+            "from": 18,
+            "to": 20
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "6의 배수 : 6, 12, 18 → \\frac{3}{20}",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "latex": "7의 배수 : 7, 14 → \\frac{2}{20}",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "latex": "\\frac{3}{20}+\\frac{2}{20}=\\frac{5}{20}, ∴ \\frac{1}{4}",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o3",
+            "action": 0,
+            "ref": "a3"
+          }
+        }
+      ],
+      "id": "lecture:m2-9-4-prob-calc:1",
+      "externalId": "lecture:m2-9-4-prob-calc:1:3c725ad751dda7e250ac74ee",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$\\frac14$"
+      },
+      "solution": {
+        "markdown": "6의 배수 6, 12, 18과 7의 배수 7, 14는 서로 겹치지 않는다. 20장 중 다섯 장이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 6의 배수 6, 12, 18과 7의 배수 7, 14는 서로 겹치지 않는다. 20장 중 다섯 장이다.",
+        "두 수의 최소공배수 42가 범위 밖이라 중복은 없고, 해당하지 않는 카드는 15장이다. $1-\\frac{15}{20}=\\frac14$다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p0",
+            "action": 0,
+            "target": "#q2",
+            "until": "p0e"
+          }
+        ]
+      },
+      "prompt": "흰 공 4개, 검은 공 2개 중 한 개씩 다시 넣지 않고 두 번 꺼낼 때, 두 번 모두 흰 공일 확률",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\frac{2}{5}",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p1",
+            "action": 0,
+            "ref": "a4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "\\frac{2}{5}",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p1-s1",
+            "action": 0,
+            "ref": "a4",
+            "from": 17,
+            "to": 19
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "\\frac{4}{6}×\\frac{3}{5}=\\frac{12}{30}, ∴ \\frac{2}{5}",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p1",
+            "action": 0,
+            "ref": "a4"
+          }
+        }
+      ],
+      "id": "lecture:m2-9-4-prob-calc:2",
+      "externalId": "lecture:m2-9-4-prob-calc:2:3c725ad751dda7e250ac74ee",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$\\frac25$"
+      },
+      "solution": {
+        "markdown": "첫 공이 흰 공일 확률은 $\\frac46$이다. 그 공을 빼면 다섯 개 중 세 개가 흰 공이라 곱은 $\\frac{12}{30}=\\frac25$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 첫 공이 흰 공일 확률은 $\\frac46$이다. 그 공을 빼면 다섯 개 중 세 개가 흰 공이라 곱은 $\\frac{12}{30}=\\frac25$이다.",
+        "공에 이름을 붙이면 순서 있는 추첨은 $6\\times5=30$개, 흰 공만 쓰는 추첨은 $4\\times3=12$개다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q0",
+            "action": 0,
+            "target": "#q3",
+            "until": "q0e"
+          }
+        ]
+      },
+      "prompt": "주사위 한 개를 두 번 던질 때, 적어도 한 번은 6의 눈이 나올 확률",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\frac{11}{36}",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q2",
+            "action": 0,
+            "ref": "a6"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "\\frac{11}{36}",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q2-s1",
+            "action": 0,
+            "ref": "a6",
+            "from": 11,
+            "to": 15
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "한 번도 6이 안 나올 확률 :",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q0-s1",
+            "action": 0,
+            "ref": "a5"
+          }
+        },
+        {
+          "latex": "\\frac{5}{6}×\\frac{5}{6}=\\frac{25}{36}",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q1",
+            "action": 0,
+            "ref": "a5b"
+          }
+        },
+        {
+          "latex": "1−\\frac{25}{36}, ∴ \\frac{11}{36}",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q2",
+            "action": 0,
+            "ref": "a6"
+          }
+        }
+      ],
+      "id": "lecture:m2-9-4-prob-calc:3",
+      "externalId": "lecture:m2-9-4-prob-calc:3:3c725ad751dda7e250ac74ee",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$\\frac{11}{36}$"
+      },
+      "solution": {
+        "markdown": "6이 한 번도 나오지 않는 확률은 $\\frac56\\times\\frac56=\\frac{25}{36}$이다. 1에서 뺀다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 6이 한 번도 나오지 않는 확률은 $\\frac56\\times\\frac56=\\frac{25}{36}$이다. 1에서 뺀다.",
+        "정확히 한 번 나오는 순서쌍은 5개씩 양쪽에 있고, 두 번 나오는 $(6,6)$ 하나를 더해 36개 중 11개다."
+      ]
+    }
+  ]
+}

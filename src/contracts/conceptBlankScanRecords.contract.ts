@@ -97,6 +97,7 @@ export const scanRecordRowSchema = z.strictObject({
   printedSheetId: uuid,
   /** 지면 제목 — 비었으면 «개념 백지» */
   sheetTitle: z.string().min(1).max(200),
+  studentLinkMethod: z.literal("assigned-qr").optional(),
   student: z.strictObject({
     id: uuid,
     name: z.string().min(1).max(100),

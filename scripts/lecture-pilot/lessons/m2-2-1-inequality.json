@@ -1,0 +1,1470 @@
+{
+ "id": "m2-2-1-inequality",
+ "title": "부등식과 그 성질",
+ "grade": "중2",
+ "chapter": "2. 부등식",
+ "section": "부등식",
+ "order": 1,
+ "unitLabel": "중2 · Ⅱ. 부등식",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "부등식의 뜻",
+   "unit": "중2 · Ⅱ. 부등식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>부등식</b> &nbsp;부등호 $\\lt,\\ \\gt,\\ \\le,\\ \\ge$를 사용하여<br><span id=\"d-ineq\">수 또는 식의 대소 관계를 나타낸 식</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-side\">부등호의 왼쪽을 좌변, 오른쪽을 우변이라 한다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "예) $3\\gt-1$, &nbsp;$x\\ge2$, &nbsp;$2x+1\\lt5$"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-not\">$2x+1=5$, &nbsp;$3x-1$ → 부등식이 아니다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "부등식으로 나타내기",
+   "unit": "중2 · Ⅱ. 부등식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "$a\\gt b$ &nbsp; $a$는 $b$보다 크다. ($a$는 $b$ 초과)<br>$a\\lt b$ &nbsp; $a$는 $b$보다 작다. ($a$는 $b$ 미만)<br>$a\\ge b$ &nbsp; <span id=\"w-ge\">$a$는 $b$보다 크거나 같다.</span><br>$a\\le b$ &nbsp; <span id=\"w-le\">$a$는 $b$보다 작거나 같다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"w-ge2\">크거나 같다 = 작지 않다 = 이상</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"w-le2\">작거나 같다 = 크지 않다 = 이하</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"x1\">① $x$의 3배보다 2만큼 작은 수는 10보다 크지 않다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"x2\">② 한 개에 500원인 사탕 $x$개의 값은 3000원 이상이다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "부등식의 해",
+   "unit": "중2 · Ⅱ. 부등식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>부등식의 해</b> &nbsp;부등식을 <span id=\"d-sol\">참이 되게 하는 미지수의 값</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<b>부등식을 푼다</b> &nbsp;부등식의 <span id=\"d-solve\">해를 모두 구하는 것</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"sol-q\">$x$의 값이 1, 2, 3, 4일 때, $2x-1\\lt5$의 해</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "부등식의 성질",
+   "unit": "중2 · Ⅱ. 부등식",
+   "blocks": [
+    {
+     "kind": "step",
+     "html": "① <span id=\"p1\">양변에 같은 수를 더하거나 빼어도<br>부등호의 방향은 바뀌지 않는다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"p2\">양변에 같은 양수를 곱하거나 나누어도<br>부등호의 방향은 바뀌지 않는다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"p3\">양변에 같은 음수를 곱하거나 나누면<br>부등호의 방향이 바뀐다.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "$a\\lt b$, $c\\lt0$이면 &nbsp;$ac\\gt bc$, &nbsp;$\\frac{a}{c}\\gt\\frac{b}{c}$"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "5",
+   "heading": "성질의 이용",
+   "unit": "중2 · Ⅱ. 부등식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"u1\">(1) $a\\lt b$일 때, $-2a+3$ ○ $-2b+3$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"u2\">(2) $-1\\le x\\lt2$일 때, $2x+1$의 값의 범위</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"u-how\">$x$의 범위의 각 변에 같은 수를 차례로<br>곱하고 더하여 식을 만든다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"u-neg\">음수를 곱하면 부등호의 방향을 모두 바꾼다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 5,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅱ. 부등식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. 어떤 수 $x$에 4를 더한 수는 $x$의 2배보다 작지 않다.<br>이를 부등식으로 나타내시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. $a\\gt b$일 때, $5-2a$ ○ $5-2b$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q3\">3. $-2\\lt x\\le1$일 때, $-3x+2$의 값의 범위</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "이번 시간에는 [[a0]]부등식의 뜻과 성질을 배워 볼게요. 1학년 때는 등호로 등식을 만들었죠. 이번에는 크고 작음을 나타내는 식이에요. [[a1]]2엑스 더하기 1은 5보다 작다. 이렇게 부등호를 사용하여 [[a2]]수 또는 식의 대소 관계를 나타낸 식을 부등식이라고 합니다.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "write",
+      "id": "e1",
+      "text": "2x+1 < 5",
+      "x": 1000,
+      "y": 300,
+      "size": 64,
+      "gn": 8
+     }
+    ],
+    "a2": [
+     {
+      "type": "underline",
+      "target": "#d-ineq",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]부등호의 왼쪽을 좌변, [[b2]]오른쪽을 우변이라 하고, 좌변과 우변을 통틀어 양변이라고 해요.",
+   "actions": {
+    "b1": [
+     {
+      "type": "underline",
+      "target": "#d-side",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "e1l",
+      "text": "좌변",
+      "x": 0,
+      "y": 0,
+      "size": 40,
+      "over": {
+       "ref": "e1",
+       "from": 0,
+       "to": 3
+      },
+      "place": "below",
+      "color": "yellow"
+     }
+    ],
+    "b2": [
+     {
+      "type": "write",
+      "id": "e1r",
+      "text": "우변",
+      "x": 0,
+      "y": 0,
+      "size": 40,
+      "over": {
+       "ref": "e1",
+       "from": 7,
+       "to": 7
+      },
+      "place": "below",
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]3은 마이너스 1보다 크다, [[c2]]엑스는 2보다 크거나 같다, 이것도 모두 부등식이에요. [[c3]]반면에 2엑스 더하기 1은 5처럼 등호가 있으면 등식이고, [[c4]]3엑스 빼기 1처럼 부등호가 없으면 그냥 식이에요. 둘 다 부등식이 아닙니다.",
+   "actions": {
+    "c1": [
+     {
+      "type": "write",
+      "id": "e2",
+      "text": "3 > −1",
+      "x": 1000,
+      "y": 520,
+      "size": 58,
+      "gn": 6
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "e3",
+      "text": "x ≥ 2",
+      "x": 1330,
+      "y": 520,
+      "size": 58,
+      "gn": 5
+     },
+     {
+      "type": "write",
+      "id": "e3b",
+      "text": "부등식",
+      "x": 0,
+      "y": 520,
+      "size": 46,
+      "after": "e3",
+      "gn": 3,
+      "color": "yellow",
+      "gap": 70
+     }
+    ],
+    "c3": [
+     {
+      "type": "write",
+      "id": "e4",
+      "text": "2x+1=5",
+      "x": 1000,
+      "y": 680,
+      "size": 58,
+      "gn": 6
+     },
+     {
+      "type": "write",
+      "id": "e4b",
+      "text": "등식",
+      "x": 0,
+      "y": 680,
+      "size": 46,
+      "after": "e4",
+      "gn": 2,
+      "color": "pink",
+      "gap": 70
+     }
+    ],
+    "c4": [
+     {
+      "type": "underline",
+      "target": "#d-not",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "e5",
+      "text": "3x−1",
+      "x": 1000,
+      "y": 820,
+      "size": 58,
+      "gn": 4
+     },
+     {
+      "type": "write",
+      "id": "e5b",
+      "text": "식",
+      "x": 0,
+      "y": 820,
+      "size": 46,
+      "after": "e5",
+      "gn": 1,
+      "color": "pink",
+      "gap": 70
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d0]]부등호를 읽는 말을 정리해 볼게요. [[d1]]부등호 아래에 줄이 하나 더 있으면 크거나 같다, [[d2]]작거나 같다예요. [[d3]]크거나 같다는 작지 않다, 이상과 같은 말이고, [[d4]]작거나 같다는 크지 않다, 이하와 같은 말입니다.",
+   "actions": {
+    "d0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "d1": [
+     {
+      "type": "underline",
+      "target": "#w-ge",
+      "style": "line"
+     }
+    ],
+    "d2": [
+     {
+      "type": "underline",
+      "target": "#w-le",
+      "style": "line"
+     }
+    ],
+    "d3": [
+     {
+      "type": "underline",
+      "target": "#w-ge2",
+      "style": "line"
+     }
+    ],
+    "d4": [
+     {
+      "type": "underline",
+      "target": "#w-le2",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[e1]][[e1-s90]]엑스의 3배보다 2만큼 작은 수는 10보다 크지 않아요. 이 조건을 부등식으로 나타내 볼까요?[[e1-s90e]] [[e2]]엑스의 3배보다 2만큼 작은 수를 식으로 쓰면 3엑스 빼기 2가 돼요. [[e3]]크지 않다는 작거나 같다니까 3엑스 빼기 2는 10보다 작거나 같다. 크지 않다를 보고 작다로 쓰면 안 돼요. 10과 같을 때도 들어가니까요.",
+   "actions": {
+    "e2": [
+     {
+      "type": "write",
+      "id": "s1",
+      "text": "3x−2",
+      "x": 1050,
+      "y": 320,
+      "size": 62,
+      "gn": 4
+     }
+    ],
+    "e3": [
+     {
+      "type": "write",
+      "id": "s1ans",
+      "text": "∴",
+      "x": 1000,
+      "y": 320,
+      "size": 62,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "s1b",
+      "text": "≤ 10",
+      "x": 0,
+      "y": 320,
+      "size": 62,
+      "after": "s1",
+      "gn": 4,
+      "gap": 18
+     },
+     {
+      "type": "write",
+      "id": "s1l",
+      "text": "크지 않다",
+      "x": 0,
+      "y": 0,
+      "size": 40,
+      "over": {
+       "ref": "s1b",
+       "from": 0,
+       "to": 0
+      },
+      "place": "below",
+      "color": "yellow"
+     }
+    ],
+    "e1-s90": [
+     {
+      "type": "underline",
+      "target": "#x1",
+      "style": "line",
+      "until": "e1-s90e"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[example6_1]]한 개에 500원인 사탕 엑스 개의 값은 3000원 이상이에요. 부등식으로 나타내 볼게요.[[example6_1e]] [[f1]]한 개에 500원인 사탕 엑스 개의 값은 500엑스 원이죠. [[f2]]이것이 3000원 이상이니까 500엑스는 3000보다 크거나 같다.",
+   "actions": {
+    "f1": [
+     {
+      "type": "write",
+      "id": "s2",
+      "text": "500x",
+      "x": 1050,
+      "y": 600,
+      "size": 62,
+      "gn": 4
+     }
+    ],
+    "f2": [
+     {
+      "type": "write",
+      "id": "s2ans",
+      "text": "∴",
+      "x": 1000,
+      "y": 600,
+      "size": 62,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "s2b",
+      "text": "≥ 3000",
+      "x": 0,
+      "y": 600,
+      "size": 62,
+      "after": "s2",
+      "gn": 6,
+      "gap": 18
+     },
+     {
+      "type": "write",
+      "id": "s2l",
+      "text": "이상",
+      "x": 0,
+      "y": 0,
+      "size": 40,
+      "over": {
+       "ref": "s2b",
+       "from": 0,
+       "to": 0
+      },
+      "place": "below",
+      "color": "yellow"
+     }
+    ],
+    "example6_1": [
+     {
+      "type": "underline",
+      "target": "#x2",
+      "style": "line",
+      "until": "example6_1e"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[g0]]이번에는 [[g1]][[g1-s90]]엑스의 값이 1, 2, 3, 4일 때 그중 2엑스 빼기 1이 5보다 작다는 부등식의 해를 찾아 봅시다.[[g1-s90e]] [[g2]]엑스가 1이면 좌변은 1, 1은 5보다 작으니까 참. [[g3]]엑스가 2이면 3, 역시 참이에요.",
+   "actions": {
+    "g0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "g2": [
+     {
+      "type": "write",
+      "id": "h1",
+      "text": "x=1 : 2×1−1=1 < 5",
+      "x": 1000,
+      "y": 280,
+      "size": 54,
+      "gn": 17
+     },
+     {
+      "type": "write",
+      "id": "h1b",
+      "text": "참",
+      "x": 0,
+      "y": 280,
+      "size": 50,
+      "after": "h1",
+      "gn": 1,
+      "color": "yellow",
+      "gap": 60
+     }
+    ],
+    "g3": [
+     {
+      "type": "write",
+      "id": "h2",
+      "text": "x=2 : 2×2−1=3 < 5",
+      "x": 1000,
+      "y": 390,
+      "size": 54,
+      "gn": 17
+     },
+     {
+      "type": "write",
+      "id": "h2b",
+      "text": "참",
+      "x": 0,
+      "y": 390,
+      "size": 50,
+      "after": "h2",
+      "gn": 1,
+      "color": "yellow",
+      "gap": 60
+     }
+    ],
+    "g1-s90": [
+     {
+      "type": "underline",
+      "target": "#sol-q",
+      "style": "line",
+      "until": "g1-s90e"
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[h1]]엑스가 3이면 좌변이 5인데, 5는 5보다 작지 않죠. 같으니까 거짓이에요. [[h2]]엑스가 4이면 7, 거짓입니다.",
+   "actions": {
+    "h1": [
+     {
+      "type": "write",
+      "id": "h3",
+      "text": "x=3 : 2×3−1=5 < 5",
+      "x": 1000,
+      "y": 500,
+      "size": 54,
+      "gn": 17
+     },
+     {
+      "type": "write",
+      "id": "h3b",
+      "text": "거짓",
+      "x": 0,
+      "y": 500,
+      "size": 50,
+      "after": "h3",
+      "gn": 2,
+      "color": "pink",
+      "gap": 60
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "h3",
+       "from": 12,
+       "to": 16
+      },
+      "pad": 8,
+      "color": "pink"
+     }
+    ],
+    "h2": [
+     {
+      "type": "write",
+      "id": "h4",
+      "text": "x=4 : 2×4−1=7 < 5",
+      "x": 1000,
+      "y": 610,
+      "size": 54,
+      "gn": 17
+     },
+     {
+      "type": "write",
+      "id": "h4b",
+      "text": "거짓",
+      "x": 0,
+      "y": 610,
+      "size": 50,
+      "after": "h4",
+      "gn": 2,
+      "color": "pink",
+      "gap": 60
+     }
+    ]
+   }
+  },
+  {
+   "say": "이렇게 부등식을 [[i1]]참이 되게 하는 미지수의 값을 부등식의 해라고 해요. [[i2]]주어진 1, 2, 3, 4 가운데 해가 되는 수는 1과 2 두 개예요. 예를 들어 0도 이 부등식을 참이 되게 하므로 해입니다. [[i3]]부등식의 해를 모두 구하는 것을 부등식을 푼다고 해요. 방정식의 해는 보통 하나였지만, 부등식의 해는 이렇게 여러 개일 수 있어요.",
+   "actions": {
+    "i1": [
+     {
+      "type": "underline",
+      "target": "#d-sol",
+      "style": "line"
+     }
+    ],
+    "i2": [
+     {
+      "type": "write",
+      "id": "h5",
+      "text": "∴ 주어진 수 중 해 : 1, 2",
+      "x": 1000,
+      "y": 760,
+      "size": 58,
+      "gn": 18
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "h5",
+       "from": 14,
+       "to": 17
+      },
+      "pad": 10
+     }
+    ],
+    "i3": [
+     {
+      "type": "underline",
+      "target": "#d-solve",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "이제 [[j0]]부등식의 성질을 알아볼게요. [[j1]]2는 6보다 작죠. [[j2]]양변에 3을 더하면 5와 9, 여전히 5가 9보다 작아요. 양변에서 같은 수를 빼도 마찬가지예요. [[j3]]부등호의 방향이 바뀌지 않습니다.",
+   "actions": {
+    "j0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "j1": [
+     {
+      "type": "write",
+      "id": "p0",
+      "text": "2 < 6",
+      "x": 1420,
+      "y": 290,
+      "size": 62,
+      "gn": 5,
+      "align": "center"
+     }
+    ],
+    "j2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1370,
+        320
+       ],
+       [
+        1160,
+        430
+       ]
+      ],
+      "arrow": true
+     },
+     {
+      "type": "write",
+      "id": "pa",
+      "text": "+3",
+      "x": 1180,
+      "y": 370,
+      "size": 44,
+      "gn": 2,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "p1",
+      "text": "5 < 9",
+      "x": 1120,
+      "y": 490,
+      "size": 58,
+      "gn": 5,
+      "align": "center"
+     }
+    ],
+    "j3": [
+     {
+      "type": "underline",
+      "target": "#p1",
+      "style": "line"
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "p1",
+       "from": 2,
+       "to": 2
+      },
+      "pad": 4
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[k1]]양변을 두 배 하면 4와 12, 역시 4가 12보다 작아요. [[k2]]부등식의 양변에 같은 양수를 곱하거나, 양변을 같은 양수로 나누어도 부등호의 방향은 바뀌지 않아요.",
+   "actions": {
+    "k1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1420,
+        320
+       ],
+       [
+        1410,
+        430
+       ]
+      ],
+      "arrow": true
+     },
+     {
+      "type": "write",
+      "id": "pb",
+      "text": "×2",
+      "x": 1432,
+      "y": 380,
+      "size": 44,
+      "gn": 2,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "p2",
+      "text": "4 < 12",
+      "x": 1410,
+      "y": 490,
+      "size": 58,
+      "gn": 6,
+      "align": "center"
+     }
+    ],
+    "k2": [
+     {
+      "type": "underline",
+      "target": "#p2",
+      "style": "line"
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "p2",
+       "from": 2,
+       "to": 2
+      },
+      "pad": 4
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[l1]]그런데 양변에 곱하는 수가 마이너스 1이면 마이너스 2와 마이너스 6이 나와요. [[l2]]수직선에서 보면 2는 6보다 왼쪽에 있는데, [[l3]]마이너스를 붙이면 0을 기준으로 뒤집혀서 마이너스 2가 마이너스 6보다 오른쪽에 와요. [[l4]]그래서 마이너스 2가 마이너스 6보다 커요. 부등식의 양변에 같은 음수를 곱하거나, 양변을 같은 음수로 나누면 부등호의 방향이 바뀝니다. 가장 많이 틀리는 곳이니까 꼭 기억하세요.",
+   "actions": {
+    "l1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1470,
+        320
+       ],
+       [
+        1650,
+        430
+       ]
+      ],
+      "arrow": true
+     },
+     {
+      "type": "write",
+      "id": "pc",
+      "text": "×(−1)",
+      "x": 1610,
+      "y": 370,
+      "size": 44,
+      "gn": 5,
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "p3",
+      "text": "−2",
+      "x": 1620,
+      "y": 490,
+      "size": 58,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "p3b",
+      "text": "−6",
+      "x": 1770,
+      "y": 490,
+      "size": 58,
+      "gn": 2,
+      "align": "center"
+     }
+    ],
+    "l2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1035,
+        760
+       ],
+       [
+        1805.0,
+        760
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1090.0,
+        746
+       ],
+       [
+        1090.0,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nvt0",
+      "text": "−6",
+      "x": 1090.0,
+      "y": 822,
+      "size": 42,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1200.0,
+        746
+       ],
+       [
+        1200.0,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nvt1",
+      "text": "−4",
+      "x": 1200.0,
+      "y": 822,
+      "size": 42,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1310.0,
+        746
+       ],
+       [
+        1310.0,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nvt2",
+      "text": "−2",
+      "x": 1310.0,
+      "y": 822,
+      "size": 42,
+      "gn": 2,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1420.0,
+        746
+       ],
+       [
+        1420.0,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nvt3",
+      "text": "0",
+      "x": 1420.0,
+      "y": 822,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1530.0,
+        746
+       ],
+       [
+        1530.0,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nvt4",
+      "text": "2",
+      "x": 1530.0,
+      "y": 822,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1640.0,
+        746
+       ],
+       [
+        1640.0,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nvt5",
+      "text": "4",
+      "x": 1640.0,
+      "y": 822,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1750.0,
+        746
+       ],
+       [
+        1750.0,
+        774
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "nvt6",
+      "text": "6",
+      "x": 1750.0,
+      "y": 822,
+      "size": 42,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "pt",
+      "x": 1530.0,
+      "y": 760,
+      "r": 14.5,
+      "color": "blue"
+     },
+     {
+      "type": "pt",
+      "x": 1750.0,
+      "y": 760,
+      "r": 14.5,
+      "color": "blue"
+     }
+    ],
+    "l3": [
+     {
+      "type": "pt",
+      "x": 1310.0,
+      "y": 760,
+      "r": 14.5,
+      "color": "pink"
+     },
+     {
+      "type": "pt",
+      "x": 1090.0,
+      "y": 760,
+      "r": 14.5,
+      "color": "pink"
+     },
+     {
+      "type": "link",
+      "a": {
+       "ref": "nvt4",
+       "from": 0,
+       "to": 99
+      },
+      "b": {
+       "ref": "nvt2",
+       "from": 0,
+       "to": 99
+      },
+      "place": "below",
+      "color": "pink",
+      "curve": true,
+      "arrow": true
+     },
+     {
+      "type": "link",
+      "a": {
+       "ref": "nvt6",
+       "from": 0,
+       "to": 99
+      },
+      "b": {
+       "ref": "nvt0",
+       "from": 0,
+       "to": 99
+      },
+      "place": "below",
+      "color": "pink",
+      "curve": true,
+      "arrow": true
+     }
+    ],
+    "l4": [
+     {
+      "type": "write",
+      "id": "p3c",
+      "text": ">",
+      "x": 1695,
+      "y": 490,
+      "size": 58,
+      "gn": 1,
+      "align": "center",
+      "color": "pink"
+     },
+     {
+      "type": "underline",
+      "target": "#p3",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[m0]]부등식의 성질을 이용해 볼게요. [[m1]][[m1-s90]]에이가 비보다 작을 때, 마이너스 2에이 더하기 3과 마이너스 2비 더하기 3의 크기를 비교해 봅시다.[[m1-s90e]] [[m2]]양변에 곱할 수가 마이너스 2라서 부등호 방향이 바뀌어요. 그래서 [[m3]]마이너스 2에이는 마이너스 2비보다 커요. [[m4]]양변에 3을 더해도 방향은 그대로니까, 마이너스 2에이 더하기 3이 더 큽니다.",
+   "actions": {
+    "m0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-4",
+      "style": "line"
+     }
+    ],
+    "m1": [
+     {
+      "type": "write",
+      "id": "v1",
+      "text": "a < b",
+      "x": 1000,
+      "y": 280,
+      "size": 58,
+      "gn": 5
+     }
+    ],
+    "m2": [
+     {
+      "type": "write",
+      "id": "v1l",
+      "text": "×(−2)",
+      "x": 0,
+      "y": 0,
+      "size": 40,
+      "over": {
+       "ref": "v1",
+       "from": 0,
+       "to": 99
+      },
+      "place": "below",
+      "color": "pink"
+     }
+    ],
+    "m3": [
+     {
+      "type": "write",
+      "id": "v2",
+      "text": "−2a > −2b",
+      "x": 1000,
+      "y": 410,
+      "size": 58,
+      "gn": 9
+     }
+    ],
+    "m4": [
+     {
+      "type": "write",
+      "id": "v2l",
+      "text": "+3",
+      "x": 0,
+      "y": 0,
+      "size": 40,
+      "over": {
+       "ref": "v2",
+       "from": 0,
+       "to": 99
+      },
+      "place": "below",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "v3",
+      "text": "∴ −2a+3 > −2b+3",
+      "x": 1000,
+      "y": 540,
+      "size": 58,
+      "gn": 15
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "v3",
+       "from": 8,
+       "to": 8
+      },
+      "pad": 4
+     }
+    ],
+    "m1-s90": [
+     {
+      "type": "underline",
+      "target": "#u1",
+      "style": "line",
+      "until": "m1-s90e"
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "이번에는 [[example14_1]]엑스가 마이너스 1보다 크거나 같고 2보다 작을 때, 2엑스 더하기 1의 값의 범위를 구해 볼게요.[[example14_1e]] [[n1]]주어진 범위를 먼저 쓰고, [[n2]]각 변을 두 배 하면 [[n3]]2엑스는 마이너스 2보다 크거나 같고 4보다 작아요. 양수를 곱했으니까 방향은 그대로예요. [[n4]]각 변에 1씩 더하면 [[n5]]2엑스 더하기 1은 마이너스 1보다 크거나 같고 5보다 작습니다.",
+   "actions": {
+    "n1": [
+     {
+      "type": "write",
+      "id": "w1",
+      "text": "−1 ≤ x < 2",
+      "x": 1000,
+      "y": 680,
+      "size": 58,
+      "gn": 10
+     }
+    ],
+    "n2": [
+     {
+      "type": "underline",
+      "target": "#u-how",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "w1l",
+      "text": "×2",
+      "x": 0,
+      "y": 0,
+      "size": 40,
+      "over": {
+       "ref": "w1",
+       "from": 0,
+       "to": 99
+      },
+      "place": "below",
+      "color": "yellow"
+     }
+    ],
+    "n3": [
+     {
+      "type": "write",
+      "id": "w2",
+      "text": "−2 ≤ 2x < 4",
+      "x": 1000,
+      "y": 800,
+      "size": 58,
+      "gn": 11
+     }
+    ],
+    "n4": [
+     {
+      "type": "write",
+      "id": "w2l",
+      "text": "+1",
+      "x": 0,
+      "y": 0,
+      "size": 40,
+      "over": {
+       "ref": "w2",
+       "from": 0,
+       "to": 99
+      },
+      "place": "below",
+      "color": "yellow"
+     }
+    ],
+    "n5": [
+     {
+      "type": "write",
+      "id": "w3",
+      "text": "∴ −1 ≤ 2x+1 < 5",
+      "x": 1000,
+      "y": 920,
+      "size": 58,
+      "gn": 15
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "w3",
+       "from": 2,
+       "to": 14
+      },
+      "pad": 10
+     }
+    ],
+    "example14_1": [
+     {
+      "type": "underline",
+      "target": "#u2",
+      "style": "line",
+      "until": "example14_1e"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[o1]]음수를 곱하면 부등호 두 개의 방향을 모두 바꿔야 해요. 이건 확인 문제에서 해 볼게요.",
+   "actions": {
+    "o1": [
+     {
+      "type": "underline",
+      "target": "#u-neg",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "확인 문제입니다. 첫 번째, [[q0]]어떤 수 엑스에 4를 더한 수는 엑스의 2배보다 작지 않아요. 이를 부등식으로 써 볼게요.[[q0e]] [[q1]]작지 않다는 크거나 같다니까 [[answer16_1]]엑스 더하기 4는 2엑스보다 크거나 같다.",
+   "actions": {
+    "q0": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "q0e"
+     }
+    ],
+    "q1": [
+     {
+      "type": "write",
+      "id": "r1",
+      "text": "1. ∴ x+4 ≥ 2x",
+      "x": 1000,
+      "y": 270,
+      "size": 56,
+      "gn": 13
+     }
+    ],
+    "answer16_1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r1",
+       "from": 5,
+       "to": 12
+      },
+      "pad": 7
+     }
+    ]
+   },
+   "screen": 5
+  },
+  {
+   "say": "두 번째, [[r1]]에이가 비보다 커요. 5 빼기 2에이와 5 빼기 2비의 대소를 비교해 볼게요.[[r1e]] [[r1-s1]][[r2]]양변에 곱할 수가 마이너스 2라서 부등호 방향이 바뀌어요. 그래서 마이너스 2에이는 마이너스 2비보다 작아요. [[r3]]양변에 5를 더하면 5 빼기 2에이가 5 빼기 2비보다 작습니다.",
+   "actions": {
+    "r1": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "r1e"
+     }
+    ],
+    "r1-s1": [
+     {
+      "type": "write",
+      "id": "r2",
+      "text": "2. a > b",
+      "x": 1000,
+      "y": 400,
+      "size": 56,
+      "gn": 8
+     }
+    ],
+    "r2": [
+     {
+      "type": "write",
+      "id": "r2b",
+      "text": "→ −2a < −2b",
+      "x": 0,
+      "y": 400,
+      "size": 56,
+      "after": "r2",
+      "gn": 11,
+      "gap": 40
+     }
+    ],
+    "r3": [
+     {
+      "type": "write",
+      "id": "r3",
+      "text": "∴ 5−2a < 5−2b",
+      "x": 1060,
+      "y": 510,
+      "size": 56,
+      "gn": 13
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r3",
+       "from": 7,
+       "to": 7
+      },
+      "pad": 4
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[s1]]엑스는 마이너스 2보다 크고 1보다 작거나 같아요. 마이너스 3엑스 더하기 2의 값의 범위를 구해 볼게요.[[s1e]] [[s1-s1]][[s2]]각 변에 마이너스 3을 곱하면 방향이 모두 바뀌어서, 작은 수부터 다시 쓰면 마이너스 3엑스는 마이너스 3보다 크거나 같고 6보다 작아요. [[s3]]각 변에 2씩 더하면 마이너스 3엑스 더하기 2는 마이너스 1보다 크거나 같고 8보다 작습니다. 오늘은 부등식과 그 해, 부등식의 성질을 배웠어요. 다음 시간에는 일차부등식을 풀어 보겠습니다.",
+   "actions": {
+    "s1": [
+     {
+      "type": "underline",
+      "target": "#q3",
+      "style": "line",
+      "until": "s1e"
+     }
+    ],
+    "s1-s1": [
+     {
+      "type": "write",
+      "id": "r4",
+      "text": "3. −2 < x ≤ 1",
+      "x": 1000,
+      "y": 630,
+      "size": 56,
+      "gn": 13
+     }
+    ],
+    "s2": [
+     {
+      "type": "write",
+      "id": "r4l",
+      "text": "×(−3)",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "r4",
+       "from": 3,
+       "to": 12
+      },
+      "place": "below",
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "r5",
+      "text": "−3 ≤ −3x < 6",
+      "x": 1060,
+      "y": 750,
+      "size": 56,
+      "gn": 12
+     }
+    ],
+    "s3": [
+     {
+      "type": "write",
+      "id": "r5l",
+      "text": "+2",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "r5",
+       "from": 0,
+       "to": 99
+      },
+      "place": "below",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "r6",
+      "text": "∴ −1 ≤ −3x+2 < 8",
+      "x": 1060,
+      "y": 870,
+      "size": 56,
+      "gn": 16
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r6",
+       "from": 2,
+       "to": 15
+      },
+      "pad": 10
+     }
+    ]
+   }
+  }
+ ]
+}

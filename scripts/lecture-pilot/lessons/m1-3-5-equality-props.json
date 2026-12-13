@@ -1,0 +1,1786 @@
+{
+ "id": "m1-3-5-equality-props",
+ "title": "등식의 성질",
+ "grade": "중1",
+ "chapter": "3. 방정식",
+ "section": "등식의 성질",
+ "order": 5,
+ "unitLabel": "중1 · Ⅲ. 방정식",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "등식의 성질 (1)",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "sub",
+     "html": "$a=b$이면"
+    },
+    {
+     "kind": "step",
+     "html": "① <span id=\"p1\">$a+c=b+c$</span> &nbsp;양변에 같은 수를 더한다."
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"p2\">$a-c=b-c$</span> &nbsp;양변에서 같은 수를 뺀다."
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"p-ok\">양변에 똑같이 하면 등식은 그대로 성립한다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "등식의 성질 (2)",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "sub",
+     "html": "$a=b$이면"
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"p3\">$ac=bc$</span> &nbsp;양변에 같은 수를 곱한다."
+    },
+    {
+     "kind": "step",
+     "html": "④ <span id=\"p4\">$\\frac{a}{c}=\\frac{b}{c}$</span> &nbsp;양변을 같은 수로 나눈다. <span id=\"p4b\">(단, $c\\ne0$)</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"p5\">$a=b$이면 $b=a$이다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "등식의 성질로 풀기",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "등식의 성질을 이용하여 좌변에 $x$만 남기면<br><span id=\"s-goal\">$x=$(수)</span> 꼴이 되고, 그 수가 해이다."
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"s-add\">$x$에 더해진 수는 양변에서 뺀다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "어떤 성질을 쓸까",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "빼진 수 &nbsp;→ <span id=\"r1\">양변에 더한다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "곱해진 수 &nbsp;→ <span id=\"r2\">양변을 나눈다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "나누어진 수 &nbsp;→ <span id=\"r3\">양변에 곱한다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "5",
+   "heading": "성질을 두 번 쓰기",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "step",
+     "html": "① <span id=\"t1\">덧셈 · 뺄셈으로 상수항을 정리한다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"t2\">곱셈 · 나눗셈으로 $x$의 계수를 1로 만든다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"t-chk\">구한 해를 처음 방정식에 대입하여 확인한다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 5,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. $a=b$일 때, 다음 중 옳지 않은 것은?</span>"
+    },
+    {
+     "kind": "line",
+     "html": "&nbsp;&nbsp;&nbsp;<span id=\"c1\">① $a+2=b+2$</span><span style=\"display:inline-block;width:40px\"></span><span id=\"c2\"><span id=\"c2-number\">②</span>&nbsp; $a-3=b+3$</span><span style=\"display:inline-block;width:40px\"></span><span id=\"c3\">③ $4a=4b$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "&nbsp;&nbsp;&nbsp;<span id=\"c4\">④ $\\frac{a}{5}=\\frac{b}{5}$</span><span style=\"display:inline-block;width:40px\"></span><span id=\"c5\">⑤ $2-a=2-b$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. 등식의 성질을 이용하여 방정식을 푸시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "&nbsp;&nbsp;&nbsp;<span id=\"q2a\">(1) $\\frac{x}{3}+1=4$</span><span style=\"display:inline-block;width:40px\"></span><span id=\"q2b\">(2) $4x+3=-5$</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "오늘은 방정식의 해를 하나씩 넣어 보는 대신, [[a0]]등식의 성질로 방정식을 쉽게 푸는 방법을 배워 볼게요. [[a1]]여기 양팔 저울이 있어요. [[a2]]왼쪽에 에이, 오른쪽에 비를 올렸더니 저울이 수평을 이루었어요. [[a3]]두 무게가 같으니까 에이는 비, 등식으로 나타낼 수 있죠.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1420,
+        650
+       ],
+       [
+        1420,
+        920
+       ]
+      ],
+      "lw": 1.2
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1330,
+        920
+       ],
+       [
+        1510,
+        920
+       ]
+      ],
+      "lw": 1.2
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1404,
+        666
+       ],
+       [
+        1420,
+        640
+       ],
+       [
+        1436,
+        666
+       ]
+      ],
+      "closed": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1170.0,
+        640.0
+       ],
+       [
+        1670.0,
+        640.0
+       ]
+      ],
+      "lw": 1.3
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1170.0,
+        640.0
+       ],
+       [
+        1170.0,
+        618.0
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1065.0,
+        606.0
+       ],
+       [
+        1275.0,
+        606.0
+       ]
+      ]
+     },
+     {
+      "type": "arc",
+      "cx": 1170.0,
+      "cy": 606.0,
+      "r": 105,
+      "a0": 180,
+      "a1": 360,
+      "ry": 13
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1670.0,
+        640.0
+       ],
+       [
+        1670.0,
+        618.0
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1565.0,
+        606.0
+       ],
+       [
+        1775.0,
+        606.0
+       ]
+      ]
+     },
+     {
+      "type": "arc",
+      "cx": 1670.0,
+      "cy": 606.0,
+      "r": 105,
+      "a0": 180,
+      "a1": 360,
+      "ry": 13
+     }
+    ],
+    "a2": [
+     {
+      "type": "rect",
+      "x": 1085.0,
+      "y": 526.0,
+      "w": 80,
+      "h": 80
+     },
+     {
+      "type": "write",
+      "id": "ba",
+      "text": "a",
+      "x": 1125.0,
+      "y": 584.0,
+      "size": 50,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "rect",
+      "x": 1585.0,
+      "y": 526.0,
+      "w": 80,
+      "h": 80
+     },
+     {
+      "type": "write",
+      "id": "bb",
+      "text": "b",
+      "x": 1625.0,
+      "y": 584.0,
+      "size": 50,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "a3": [
+     {
+      "type": "write",
+      "id": "e0",
+      "text": "a=b",
+      "x": 1000,
+      "y": 280,
+      "size": 62,
+      "gn": 3
+     },
+     {
+      "type": "write",
+      "id": "lv0",
+      "text": "수평",
+      "x": 1420,
+      "y": 600,
+      "size": 40,
+      "gn": 2,
+      "align": "center",
+      "color": "blue"
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]이제 양쪽 접시에 무게가 똑같은 씨를 하나씩 더 올려 볼게요. 양쪽에 같은 무게를 더했으니까 저울은 여전히 [[b2]]수평이에요. [[b3]]그러니까 에이 더하기 씨는 비 더하기 씨. 등식의 양변에 같은 수를 더해도 등식은 성립합니다.",
+   "actions": {
+    "b1": [
+     {
+      "type": "rect",
+      "x": 1190.0,
+      "y": 546.0,
+      "w": 60,
+      "h": 60,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "bc1",
+      "text": "c",
+      "x": 1220.0,
+      "y": 591.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     },
+     {
+      "type": "rect",
+      "x": 1690.0,
+      "y": 546.0,
+      "w": 60,
+      "h": 60,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "bc2",
+      "text": "c",
+      "x": 1720.0,
+      "y": 591.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     }
+    ],
+    "b2": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "lv0",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 8,
+      "color": "blue"
+     }
+    ],
+    "b3": [
+     {
+      "type": "write",
+      "id": "e1",
+      "text": "a+c=b+c",
+      "x": 1000,
+      "y": 390,
+      "size": 56,
+      "gn": 7
+     },
+     {
+      "type": "underline",
+      "target": "#p1",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]반대로 양쪽 접시에서 같은 무게를 똑같이 내려도 저울은 수평이에요. 그래서 에이 빼기 씨는 비 빼기 씨. 양변에서 같은 수를 빼도 등식은 성립합니다. [[c2]]한쪽에만 더하거나 빼면 저울이 기울어요. 반드시 양변에 똑같이 해야 합니다.",
+   "actions": {
+    "c1": [
+     {
+      "type": "write",
+      "id": "e2",
+      "text": "a-c=b-c",
+      "x": 1450,
+      "y": 390,
+      "size": 56,
+      "gn": 7
+     },
+     {
+      "type": "underline",
+      "target": "#p2",
+      "style": "line"
+     }
+    ],
+    "c2": [
+     {
+      "type": "underline",
+      "target": "#p-ok",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d0]]이번에는 곱셈과 나눗셈이에요. [[d1]]에이와 비가 수평을 이룬 저울에서, [[d2]]양쪽 접시에 올린 것을 똑같이 두 배로 늘려도 저울은 수평이에요. [[d3]]2에이는 2비. 이처럼 양변에 같은 수를 곱해도 등식은 성립해요. [[d4]]에이 곱하기 씨는 비 곱하기 씨, 곧 [[d4-s1]]에이씨는 비씨입니다.",
+   "actions": {
+    "d0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "d1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1420,
+        650
+       ],
+       [
+        1420,
+        920
+       ]
+      ],
+      "lw": 1.2
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1330,
+        920
+       ],
+       [
+        1510,
+        920
+       ]
+      ],
+      "lw": 1.2
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1404,
+        666
+       ],
+       [
+        1420,
+        640
+       ],
+       [
+        1436,
+        666
+       ]
+      ],
+      "closed": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1170.0,
+        640.0
+       ],
+       [
+        1670.0,
+        640.0
+       ]
+      ],
+      "lw": 1.3
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1170.0,
+        640.0
+       ],
+       [
+        1170.0,
+        618.0
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1065.0,
+        606.0
+       ],
+       [
+        1275.0,
+        606.0
+       ]
+      ]
+     },
+     {
+      "type": "arc",
+      "cx": 1170.0,
+      "cy": 606.0,
+      "r": 105,
+      "a0": 180,
+      "a1": 360,
+      "ry": 13
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1670.0,
+        640.0
+       ],
+       [
+        1670.0,
+        618.0
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1565.0,
+        606.0
+       ],
+       [
+        1775.0,
+        606.0
+       ]
+      ]
+     },
+     {
+      "type": "arc",
+      "cx": 1670.0,
+      "cy": 606.0,
+      "r": 105,
+      "a0": 180,
+      "a1": 360,
+      "ry": 13
+     },
+     {
+      "type": "rect",
+      "x": 1085.0,
+      "y": 526.0,
+      "w": 80,
+      "h": 80
+     },
+     {
+      "type": "write",
+      "id": "da1",
+      "text": "a",
+      "x": 1125.0,
+      "y": 584.0,
+      "size": 50,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "rect",
+      "x": 1585.0,
+      "y": 526.0,
+      "w": 80,
+      "h": 80
+     },
+     {
+      "type": "write",
+      "id": "db1",
+      "text": "b",
+      "x": 1625.0,
+      "y": 584.0,
+      "size": 50,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "lv1",
+      "text": "수평",
+      "x": 1420,
+      "y": 600,
+      "size": 40,
+      "gn": 2,
+      "align": "center",
+      "color": "blue"
+     }
+    ],
+    "d2": [
+     {
+      "type": "rect",
+      "x": 1175.0,
+      "y": 526.0,
+      "w": 80,
+      "h": 80
+     },
+     {
+      "type": "write",
+      "id": "da2",
+      "text": "a",
+      "x": 1215.0,
+      "y": 584.0,
+      "size": 50,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "rect",
+      "x": 1675.0,
+      "y": 526.0,
+      "w": 80,
+      "h": 80
+     },
+     {
+      "type": "write",
+      "id": "db2",
+      "text": "b",
+      "x": 1715.0,
+      "y": 584.0,
+      "size": 50,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "d3": [
+     {
+      "type": "write",
+      "id": "g1",
+      "text": "2a=2b",
+      "x": 1000,
+      "y": 280,
+      "size": 56,
+      "gn": 5
+     }
+    ],
+    "d4": [
+     {
+      "type": "write",
+      "id": "g2",
+      "text": "ac=bc",
+      "x": 1000,
+      "y": 400,
+      "size": 56,
+      "gn": 5
+     }
+    ],
+    "d4-s1": [
+     {
+      "type": "underline",
+      "target": "#p3",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[e1]]반대로 양쪽을 똑같이 반으로 나누어도 수평이에요. 양변을 같은 수로 나누어도 등식은 성립합니다. [[e2]]씨분의 에이는 씨분의 비. [[e3]]단, 0으로는 나눌 수 없으니까 나누는 수 씨는 0이 아니어야 해요.",
+   "actions": {
+    "e2": [
+     {
+      "type": "write",
+      "id": "g3",
+      "text": "\\f{a}{c}=\\f{b}{c}",
+      "x": 1350,
+      "y": 280,
+      "size": 56,
+      "gn": 7
+     },
+     {
+      "type": "underline",
+      "target": "#p4",
+      "style": "line"
+     }
+    ],
+    "e3": [
+     {
+      "type": "write",
+      "id": "g3b",
+      "text": "(c≠0)",
+      "x": 0,
+      "y": 280,
+      "size": 44,
+      "after": "g3",
+      "gn": 5,
+      "color": "pink",
+      "gap": 24
+     },
+     {
+      "type": "underline",
+      "target": "#p4b",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[f1]]그리고 에이가 비이면 비도 에이예요. 등식의 좌변과 우변을 서로 바꾸어도 등식은 성립합니다.",
+   "actions": {
+    "f1": [
+     {
+      "type": "write",
+      "id": "g4",
+      "text": "a=b → b=a",
+      "x": 1350,
+      "y": 400,
+      "size": 56,
+      "gn": 9
+     },
+     {
+      "type": "underline",
+      "target": "#p5",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[g0]]이제 등식의 성질로 방정식을 풀어 볼게요. [[g1]]엑스 더하기 3은 5. [[g2]]저울로 보면 왼쪽에 엑스와 1짜리 추 세 개, [[g3]]오른쪽에 1짜리 추 다섯 개가 있어서 수평인 거예요.",
+   "actions": {
+    "g0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "g1": [
+     {
+      "type": "write",
+      "id": "h0",
+      "text": "x+3=5",
+      "x": 1000,
+      "y": 270,
+      "size": 62,
+      "gn": 5
+     }
+    ],
+    "g2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1420,
+        490
+       ],
+       [
+        1420,
+        720
+       ]
+      ],
+      "lw": 1.2
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1330,
+        720
+       ],
+       [
+        1510,
+        720
+       ]
+      ],
+      "lw": 1.2
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1404,
+        506
+       ],
+       [
+        1420,
+        480
+       ],
+       [
+        1436,
+        506
+       ]
+      ],
+      "closed": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1180.0,
+        480.0
+       ],
+       [
+        1660.0,
+        480.0
+       ]
+      ],
+      "lw": 1.3
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1180.0,
+        480.0
+       ],
+       [
+        1180.0,
+        458.0
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1068.0,
+        446.0
+       ],
+       [
+        1292.0,
+        446.0
+       ]
+      ]
+     },
+     {
+      "type": "arc",
+      "cx": 1180.0,
+      "cy": 446.0,
+      "r": 112,
+      "a0": 180,
+      "a1": 360,
+      "ry": 13
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1660.0,
+        480.0
+       ],
+       [
+        1660.0,
+        458.0
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1548.0,
+        446.0
+       ],
+       [
+        1772.0,
+        446.0
+       ]
+      ]
+     },
+     {
+      "type": "arc",
+      "cx": 1660.0,
+      "cy": 446.0,
+      "r": 112,
+      "a0": 180,
+      "a1": 360,
+      "ry": 13
+     },
+     {
+      "type": "rect",
+      "x": 1076.0,
+      "y": 382.0,
+      "w": 64,
+      "h": 64
+     },
+     {
+      "type": "write",
+      "id": "hx",
+      "text": "x",
+      "x": 1108.0,
+      "y": 430.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "arc",
+      "cx": 1170.0,
+      "cy": 431.0,
+      "r": 15,
+      "a0": 0,
+      "a1": 360,
+      "id": "wl0"
+     },
+     {
+      "type": "arc",
+      "cx": 1210.0,
+      "cy": 431.0,
+      "r": 15,
+      "a0": 0,
+      "a1": 360,
+      "id": "wl1"
+     },
+     {
+      "type": "arc",
+      "cx": 1250.0,
+      "cy": 431.0,
+      "r": 15,
+      "a0": 0,
+      "a1": 360,
+      "id": "wl2"
+     }
+    ],
+    "g3": [
+     {
+      "type": "arc",
+      "cx": 1580.0,
+      "cy": 431.0,
+      "r": 15,
+      "a0": 0,
+      "a1": 360,
+      "id": "wr0"
+     },
+     {
+      "type": "arc",
+      "cx": 1620.0,
+      "cy": 431.0,
+      "r": 15,
+      "a0": 0,
+      "a1": 360,
+      "id": "wr1"
+     },
+     {
+      "type": "arc",
+      "cx": 1660.0,
+      "cy": 431.0,
+      "r": 15,
+      "a0": 0,
+      "a1": 360,
+      "id": "wr2"
+     },
+     {
+      "type": "arc",
+      "cx": 1700.0,
+      "cy": 431.0,
+      "r": 15,
+      "a0": 0,
+      "a1": 360,
+      "id": "wr3"
+     },
+     {
+      "type": "arc",
+      "cx": 1740.0,
+      "cy": 431.0,
+      "r": 15,
+      "a0": 0,
+      "a1": 360,
+      "id": "wr4"
+     },
+     {
+      "type": "write",
+      "id": "h0b",
+      "text": "(추 1개 : 1)",
+      "x": 1500,
+      "y": 270,
+      "size": 40,
+      "gn": 10
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[h1]]엑스만 남기려면 왼쪽의 추 세 개를 내려야 해요. 수평을 지키려면 오른쪽에서도 추 세 개를 내려야겠죠. [[h2]]양변에서 삼만큼 빼는 거예요. [[h3]]그러면 왼쪽에는 엑스, 오른쪽에는 추 두 개가 남아서, [[h3-s1]]엑스는 2입니다.",
+   "actions": {
+    "h1": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "wl0",
+       "from": 0,
+       "to": 99
+      }
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "wl1",
+       "from": 0,
+       "to": 99
+      }
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "wl2",
+       "from": 0,
+       "to": 99
+      }
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "wr2",
+       "from": 0,
+       "to": 99
+      }
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "wr3",
+       "from": 0,
+       "to": 99
+      }
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "wr4",
+       "from": 0,
+       "to": 99
+      }
+     },
+     {
+      "type": "underline",
+      "target": "#s-add",
+      "style": "line"
+     }
+    ],
+    "h2": [
+     {
+      "type": "write",
+      "id": "h10",
+      "text": "x+3",
+      "x": 1000,
+      "y": 820,
+      "size": 58,
+      "gn": 3
+     },
+     {
+      "type": "write",
+      "id": "h11",
+      "text": "-3",
+      "x": 0,
+      "y": 820,
+      "size": 58,
+      "after": "h10",
+      "gn": 2,
+      "color": "yellow",
+      "gap": 2
+     },
+     {
+      "type": "write",
+      "id": "h12",
+      "text": "=5",
+      "x": 0,
+      "y": 820,
+      "size": 58,
+      "after": "h11",
+      "gn": 2,
+      "gap": 2
+     },
+     {
+      "type": "write",
+      "id": "h13",
+      "text": "-3",
+      "x": 0,
+      "y": 820,
+      "size": 58,
+      "after": "h12",
+      "gn": 2,
+      "color": "yellow",
+      "gap": 2
+     }
+    ],
+    "h3": [
+     {
+      "type": "write",
+      "id": "h2",
+      "text": "x=2",
+      "x": 1000,
+      "y": 940,
+      "size": 56,
+      "gn": 3
+     },
+     {
+      "type": "underline",
+      "target": "#s-goal",
+      "style": "line"
+     }
+    ],
+    "h3-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "h2",
+       "from": 0,
+       "to": 2
+      },
+      "pad": 10
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[i0]]저울 없이 식으로만 해 볼게요. [[i1]]엑스 빼기 4는 1에서, 엑스만 남기려면 빼기 사가 없어져야 하니까 [[i2]]양변에 사만큼 더해요. [[i3]]엑스는 1 더하기 4, 5입니다.",
+   "actions": {
+    "i0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "i1": [
+     {
+      "type": "write",
+      "id": "k0",
+      "text": "x-4=1",
+      "x": 1000,
+      "y": 270,
+      "size": 56,
+      "gn": 5
+     }
+    ],
+    "i2": [
+     {
+      "type": "underline",
+      "target": "#r1",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "k10",
+      "text": "x-4",
+      "x": 1000,
+      "y": 370,
+      "size": 58,
+      "gn": 3
+     },
+     {
+      "type": "write",
+      "id": "k11",
+      "text": "+4",
+      "x": 0,
+      "y": 370,
+      "size": 58,
+      "after": "k10",
+      "gn": 2,
+      "color": "yellow",
+      "gap": 2
+     },
+     {
+      "type": "write",
+      "id": "k12",
+      "text": "=1",
+      "x": 0,
+      "y": 370,
+      "size": 58,
+      "after": "k11",
+      "gn": 2,
+      "gap": 2
+     },
+     {
+      "type": "write",
+      "id": "k13",
+      "text": "+4",
+      "x": 0,
+      "y": 370,
+      "size": 58,
+      "after": "k12",
+      "gn": 2,
+      "color": "yellow",
+      "gap": 2
+     }
+    ],
+    "i3": [
+     {
+      "type": "write",
+      "id": "k2",
+      "text": "x=5",
+      "x": 0,
+      "y": 370,
+      "size": 58,
+      "after": "k13",
+      "gn": 3,
+      "gap": 50
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "k2",
+       "from": 0,
+       "to": 2
+      },
+      "pad": 8
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[j1]]3엑스는 12에서는 엑스에 3이 곱해져 있으니까, [[j2]]양변을 3으로 나눠요. [[j3]]엑스는 4입니다.",
+   "actions": {
+    "j1": [
+     {
+      "type": "write",
+      "id": "k3",
+      "text": "3x=12",
+      "x": 1000,
+      "y": 500,
+      "size": 56,
+      "gn": 5
+     }
+    ],
+    "j2": [
+     {
+      "type": "underline",
+      "target": "#r2",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "k40",
+      "text": "3x",
+      "x": 1000,
+      "y": 600,
+      "size": 58,
+      "gn": 2
+     },
+     {
+      "type": "write",
+      "id": "k41",
+      "text": "÷3",
+      "x": 0,
+      "y": 600,
+      "size": 58,
+      "after": "k40",
+      "gn": 2,
+      "color": "yellow",
+      "gap": 2
+     },
+     {
+      "type": "write",
+      "id": "k42",
+      "text": "=12",
+      "x": 0,
+      "y": 600,
+      "size": 58,
+      "after": "k41",
+      "gn": 3,
+      "gap": 2
+     },
+     {
+      "type": "write",
+      "id": "k43",
+      "text": "÷3",
+      "x": 0,
+      "y": 600,
+      "size": 58,
+      "after": "k42",
+      "gn": 2,
+      "color": "yellow",
+      "gap": 2
+     }
+    ],
+    "j3": [
+     {
+      "type": "write",
+      "id": "k5",
+      "text": "x=4",
+      "x": 0,
+      "y": 600,
+      "size": 58,
+      "after": "k43",
+      "gn": 3,
+      "gap": 50
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "k5",
+       "from": 0,
+       "to": 2
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[k1]]2분의 엑스는 3에서는 엑스가 2로 나누어져 있으니까, [[k2]]양변을 두 배 해요. [[k3]]엑스는 6입니다. 이렇게 등식의 성질을 써서 좌변에 엑스만 남기면, 엑스는 얼마 꼴이 되고 그 수가 바로 해예요.",
+   "actions": {
+    "k1": [
+     {
+      "type": "write",
+      "id": "k6",
+      "text": "\\f{x}{2}=3",
+      "x": 1000,
+      "y": 750,
+      "size": 56,
+      "gn": 5
+     }
+    ],
+    "k2": [
+     {
+      "type": "underline",
+      "target": "#r3",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "k70",
+      "text": "\\f{x}{2}",
+      "x": 1000,
+      "y": 880,
+      "size": 56,
+      "gn": 3
+     },
+     {
+      "type": "write",
+      "id": "k71",
+      "text": "×2",
+      "x": 0,
+      "y": 880,
+      "size": 58,
+      "after": "k70",
+      "gn": 2,
+      "color": "yellow",
+      "gap": 4
+     },
+     {
+      "type": "write",
+      "id": "k72",
+      "text": "=3",
+      "x": 0,
+      "y": 880,
+      "size": 58,
+      "after": "k71",
+      "gn": 2,
+      "gap": 2
+     },
+     {
+      "type": "write",
+      "id": "k73",
+      "text": "×2",
+      "x": 0,
+      "y": 880,
+      "size": 58,
+      "after": "k72",
+      "gn": 2,
+      "color": "yellow",
+      "gap": 2
+     }
+    ],
+    "k3": [
+     {
+      "type": "write",
+      "id": "k8",
+      "text": "x=6",
+      "x": 0,
+      "y": 880,
+      "size": 58,
+      "after": "k73",
+      "gn": 3,
+      "gap": 50
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "k8",
+       "from": 0,
+       "to": 2
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[l0]]성질을 두 번 써야 하는 방정식도 있어요. [[l1]]2엑스 빼기 5는 9. [[l2]]먼저 양변에 오만큼 더하면 [[l3]]2엑스는 14. [[l4]]다음으로 양변을 2로 나누면 [[l5]]엑스는 7이에요. 덧셈, 뺄셈으로 상수항을 먼저 정리하고, 곱셈, 나눗셈은 나중에 하면 편해요.",
+   "actions": {
+    "l0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-4",
+      "style": "line"
+     }
+    ],
+    "l1": [
+     {
+      "type": "write",
+      "id": "m0",
+      "text": "2x-5=9",
+      "x": 1000,
+      "y": 270,
+      "size": 62,
+      "gn": 6
+     }
+    ],
+    "l2": [
+     {
+      "type": "underline",
+      "target": "#t1",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "m10",
+      "text": "2x-5",
+      "x": 1000,
+      "y": 390,
+      "size": 58,
+      "gn": 4
+     },
+     {
+      "type": "write",
+      "id": "m11",
+      "text": "+5",
+      "x": 0,
+      "y": 390,
+      "size": 58,
+      "after": "m10",
+      "gn": 2,
+      "color": "yellow",
+      "gap": 2
+     },
+     {
+      "type": "write",
+      "id": "m12",
+      "text": "=9",
+      "x": 0,
+      "y": 390,
+      "size": 58,
+      "after": "m11",
+      "gn": 2,
+      "gap": 2
+     },
+     {
+      "type": "write",
+      "id": "m13",
+      "text": "+5",
+      "x": 0,
+      "y": 390,
+      "size": 58,
+      "after": "m12",
+      "gn": 2,
+      "color": "yellow",
+      "gap": 2
+     }
+    ],
+    "l3": [
+     {
+      "type": "write",
+      "id": "m2",
+      "text": "2x=14",
+      "x": 1000,
+      "y": 510,
+      "size": 56,
+      "gn": 5
+     }
+    ],
+    "l4": [
+     {
+      "type": "underline",
+      "target": "#t2",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "m30",
+      "text": "2x",
+      "x": 1000,
+      "y": 630,
+      "size": 58,
+      "gn": 2
+     },
+     {
+      "type": "write",
+      "id": "m31",
+      "text": "÷2",
+      "x": 0,
+      "y": 630,
+      "size": 58,
+      "after": "m30",
+      "gn": 2,
+      "color": "yellow",
+      "gap": 2
+     },
+     {
+      "type": "write",
+      "id": "m32",
+      "text": "=14",
+      "x": 0,
+      "y": 630,
+      "size": 58,
+      "after": "m31",
+      "gn": 3,
+      "gap": 2
+     },
+     {
+      "type": "write",
+      "id": "m33",
+      "text": "÷2",
+      "x": 0,
+      "y": 630,
+      "size": 58,
+      "after": "m32",
+      "gn": 2,
+      "color": "yellow",
+      "gap": 2
+     }
+    ],
+    "l5": [
+     {
+      "type": "write",
+      "id": "m4",
+      "text": "x=7",
+      "x": 1000,
+      "y": 750,
+      "size": 56,
+      "gn": 3
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "m4",
+       "from": 0,
+       "to": 2
+      },
+      "pad": 10
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "[[m1]]구한 해가 맞는지 확인해 볼까요? 처음 방정식에서 엑스의 자리에 넣을 수는 칠. 이 수를 넣으면 2 곱하기 7 빼기 5, 9. 우변과 같으니까 해가 맞습니다.",
+   "actions": {
+    "m1": [
+     {
+      "type": "underline",
+      "target": "#t-chk",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "m5",
+      "text": "확인 : 2×7-5=9",
+      "x": 1000,
+      "y": 890,
+      "size": 52,
+      "gn": 12
+     }
+    ]
+   }
+  },
+  {
+   "say": "확인 문제입니다. 첫 번째, [[read_q1]]에이가 비일 때 다음 중 옳지 않은 것을 찾아볼게요.[[read_q1_end]] [[read_c1]]첫 번째 보기, 에이 더하기 이는 비 더하기 이.[[read_c1_end]] [[read_c2]]두 번째 보기, 에이 빼기 삼은 비 더하기 삼.[[read_c2_end]] [[read_c3]]세 번째 보기, 사 곱하기 에이는 사 곱하기 비.[[read_c3_end]] [[read_c4]]네 번째 보기, 오분의 에이는 오분의 비.[[read_c4_end]] [[read_c5]]다섯 번째 보기, 이 빼기 에이는 이 빼기 비.[[read_c5_end]] [[n1]]첫 번째 보기의 식은 에이 더하기 이는 비 더하기 이예요.[[n1e]] 양변에 이만큼 더한 식이에요. [[n2]]세 번째 보기의 식은 사 곱하기 에이는 사 곱하기 비예요.[[n2e]] 양변을 네 배 한 식이에요. [[n3]]네 번째 보기의 식은 오분의 에이는 오분의 비예요.[[n3e]] 양변을 5로 나눈 식이에요. 지금까지 본 세 식은 모두 옳아요. [[n4]]다섯 번째 보기의 식은 이 빼기 에이는 이 빼기 비예요.[[n4e]] 양변의 부호를 바꾸고 이만큼 더한 식이라 옳아요. [[n5]]두 번째 보기는 좌변에서 삼만큼 빼고 우변에 삼만큼 더했으니 옳지 않습니다. 우변에서도 삼만큼 빼서 에이 빼기 3은 비 빼기 3으로 써야 해요.",
+   "actions": {
+    "n5": [
+     {
+      "type": "circle",
+      "target": "#c2-number",
+      "pad": 2
+     },
+     {
+      "type": "write",
+      "id": "a1",
+      "text": "∴ ②",
+      "x": 1000,
+      "y": 280,
+      "size": 56,
+      "gn": 3
+     },
+     {
+      "type": "write",
+      "id": "a1b",
+      "text": "a-3=b-3 이어야 한다.",
+      "x": 1180,
+      "y": 280,
+      "size": 46,
+      "gn": 15
+     }
+    ],
+    "read_q1": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "read_q1_end"
+     }
+    ],
+    "read_c1": [
+     {
+      "type": "underline",
+      "target": "#c1",
+      "style": "line",
+      "until": "read_c1_end"
+     }
+    ],
+    "read_c2": [
+     {
+      "type": "underline",
+      "target": "#c2",
+      "style": "line",
+      "until": "read_c2_end"
+     }
+    ],
+    "read_c3": [
+     {
+      "type": "underline",
+      "target": "#c3",
+      "style": "line",
+      "until": "read_c3_end"
+     }
+    ],
+    "read_c4": [
+     {
+      "type": "underline",
+      "target": "#c4",
+      "style": "line",
+      "until": "read_c4_end"
+     }
+    ],
+    "read_c5": [
+     {
+      "type": "underline",
+      "target": "#c5",
+      "style": "line",
+      "until": "read_c5_end"
+     }
+    ]
+   },
+   "screen": 5
+  },
+  {
+   "say": "두 번째, [[o0]]등식의 성질을 이용해서 두 방정식을 풀어 볼게요.[[o0e]] [[q2read_a]]첫 번째 식은 삼분의 엑스 더하기 일이 사. [[q2read_a_end]][[q2read_b]]두 번째 식은 사 엑스 더하기 삼이 마이너스 오예요.[[q2read_b_end]] 첫 번째 식부터 풀어요. [[o1]]양변에서 일만큼 빼면 3분의 엑스는 3, [[o2]]양변을 세 배 하면 [[o2-s1]]엑스는 9입니다.",
+   "actions": {
+    "o0": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "o0e"
+     }
+    ],
+    "q2read_a": [
+     {
+      "type": "underline",
+      "target": "#q2a",
+      "style": "line",
+      "until": "q2read_a_end"
+     }
+    ],
+    "q2read_b": [
+     {
+      "type": "underline",
+      "target": "#q2b",
+      "style": "line",
+      "until": "q2read_b_end"
+     }
+    ],
+    "o1": [
+     {
+      "type": "write",
+      "id": "a2",
+      "text": "(1) \\f{x}{3}=3",
+      "x": 1000,
+      "y": 470,
+      "size": 56,
+      "gn": 9
+     }
+    ],
+    "o2": [
+     {
+      "type": "write",
+      "id": "a3",
+      "text": "∴ x=9",
+      "x": 1060,
+      "y": 610,
+      "size": 56,
+      "gn": 5
+     }
+    ],
+    "o2-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "a3",
+       "from": 2,
+       "to": 4
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "다음으로 4엑스 더하기 3은 마이너스 5에서, [[p1]]양변에서 삼만큼 빼면 4엑스는 마이너스 8, [[p2]]양변을 4로 나누면 [[p2-s1]]엑스는 마이너스 2예요. 다음 시간에는 이 과정을 더 빠르게 하는 이항과 일차방정식의 풀이를 배워 보겠습니다.",
+   "actions": {
+    "p1": [
+     {
+      "type": "write",
+      "id": "a4",
+      "text": "(2) 4x=-8",
+      "x": 1450,
+      "y": 470,
+      "size": 56,
+      "gn": 9
+     }
+    ],
+    "p2": [
+     {
+      "type": "write",
+      "id": "a5",
+      "text": "∴ x=-2",
+      "x": 1510,
+      "y": 610,
+      "size": 56,
+      "gn": 6
+     }
+    ],
+    "p2-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "a5",
+       "from": 2,
+       "to": 5
+      },
+      "pad": 8
+     }
+    ]
+   }
+  }
+ ]
+}

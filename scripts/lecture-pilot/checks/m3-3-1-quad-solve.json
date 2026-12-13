@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m3-3-1-quad-solve",
+    "unitCode": "J30301",
+    "grade": "중3",
+    "chapter": "3. 이차방정식",
+    "section": "이차방정식의 풀이"
+  },
+  "sourceRevision": "eb948ac808f2f5538e84f1cdc381e1b2cab08b89f6d2e7eed3f96d07953e5fb2",
+  "editionRevision": "ef18624c61c8439bed16dea78f2ab57def12dd634d79303c4cad6372853763c8",
+  "video": {
+    "registrationJobId": "lecture-pilot:m3-3-1-quad-solve",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [
+    {
+      "id": "instruction-1",
+      "kind": "instruction",
+      "markdown": "다음 이차방정식을 푸시오.",
+      "problemNumbers": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "source": {
+        "screen": 6,
+        "block": 0,
+        "anchors": [
+          "q-solve"
+        ]
+      }
+    }
+  ],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [
+        "instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 1,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 17,
+            "marker": "s0",
+            "action": 0,
+            "target": "#q1",
+            "until": "s0e"
+          }
+        ]
+      },
+      "prompt": "$x^2-3x-10=0$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=−2 또는 x=5",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "s2",
+            "action": 0,
+            "ref": "a1b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "(x+2)(x−5)=0",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "s1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "latex": "∴ x=−2 또는 x=5",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "s2",
+            "action": 0,
+            "ref": "a1b"
+          }
+        }
+      ],
+      "id": "lecture:m3-3-1-quad-solve:1",
+      "externalId": "lecture:m3-3-1-quad-solve:1:ef18624c61c8439bed16dea7",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=-2$ 또는 $x=5$"
+      },
+      "solution": {
+        "markdown": "합이 -3, 곱이 -10인 2와 -5로 인수분해한다. $(x+2)(x-5)=0$에서 각 인수를 0으로 둔다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 합이 -3, 곱이 -10인 2와 -5로 인수분해한다. $(x+2)(x-5)=0$에서 각 인수를 0으로 둔다.",
+        "$x=-2$를 넣으면 $4+6-10=0$, $x=5$를 넣으면 $25-15-10=0$이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [
+        "instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 2,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 18,
+            "marker": "t0",
+            "action": 0,
+            "target": "#q2",
+            "until": "t0e"
+          }
+        ]
+      },
+      "prompt": "$x^2+10x+25=0$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=−5 (중근)",
+          "source": {
+            "screen": 6,
+            "segment": 18,
+            "marker": "t2",
+            "action": 0,
+            "ref": "a2b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "(x+5)^2=0",
+          "source": {
+            "screen": 6,
+            "segment": 18,
+            "marker": "t1",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "latex": "∴ x=−5 (중근)",
+          "source": {
+            "screen": 6,
+            "segment": 18,
+            "marker": "t2",
+            "action": 0,
+            "ref": "a2b"
+          }
+        }
+      ],
+      "id": "lecture:m3-3-1-quad-solve:2",
+      "externalId": "lecture:m3-3-1-quad-solve:2:ef18624c61c8439bed16dea7",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=-5$ (중근)"
+      },
+      "solution": {
+        "markdown": "왼쪽은 $(x+5)^2$이다. 제곱이 0이 되려면 $x+5=0$이어야 한다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 왼쪽은 $(x+5)^2$이다. 제곱이 0이 되려면 $x+5=0$이어야 한다.",
+        "근의 공식의 근호 안은 $10^2-4(25)=0$으로 두 값이 겹치고 $-10/2=-5$다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [
+        "instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 3,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 19,
+            "marker": "u0",
+            "action": 0,
+            "target": "#q3",
+            "until": "u0e"
+          }
+        ]
+      },
+      "prompt": "$2(x+1)^2=6$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=−1±\\sqrt{3}",
+          "source": {
+            "screen": 6,
+            "segment": 19,
+            "marker": "u2",
+            "action": 0,
+            "ref": "a3b"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "(x+1)^2=3",
+          "source": {
+            "screen": 6,
+            "segment": 19,
+            "marker": "u1",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "∴ x=−1±\\sqrt{3}",
+          "source": {
+            "screen": 6,
+            "segment": 19,
+            "marker": "u2",
+            "action": 0,
+            "ref": "a3b"
+          }
+        }
+      ],
+      "id": "lecture:m3-3-1-quad-solve:3",
+      "externalId": "lecture:m3-3-1-quad-solve:3:ef18624c61c8439bed16dea7",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=-1\\pm\\sqrt3$"
+      },
+      "solution": {
+        "markdown": "양변을 2로 나누면 $(x+1)^2=3$이다. $x+1$은 $\\sqrt3$ 또는 $-\\sqrt3$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 양변을 2로 나누면 $(x+1)^2=3$이다. $x+1$은 $\\sqrt3$ 또는 $-\\sqrt3$이다.",
+        "두 값 모두 1을 더한 뒤 제곱하면 3이고, 원래 좌변은 $2\\times3=6$이다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [
+        "instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 4,
+            "anchors": [
+              "q4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 20,
+            "marker": "v0",
+            "action": 0,
+            "target": "#q4",
+            "until": "v0e"
+          }
+        ]
+      },
+      "prompt": "$x^2-4x-1=0$ (완전제곱식 이용)",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=2±\\sqrt{5}",
+          "source": {
+            "screen": 6,
+            "segment": 20,
+            "marker": "v3",
+            "action": 0,
+            "ref": "a4c"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "x^2−4x+4=1+4",
+          "source": {
+            "screen": 6,
+            "segment": 20,
+            "marker": "v1",
+            "action": 0,
+            "ref": "a4"
+          }
+        },
+        {
+          "latex": "(x−2)^2=5",
+          "source": {
+            "screen": 6,
+            "segment": 20,
+            "marker": "v2",
+            "action": 0,
+            "ref": "a4b"
+          }
+        },
+        {
+          "latex": "∴ x=2±\\sqrt{5}",
+          "source": {
+            "screen": 6,
+            "segment": 20,
+            "marker": "v3",
+            "action": 0,
+            "ref": "a4c"
+          }
+        }
+      ],
+      "id": "lecture:m3-3-1-quad-solve:4",
+      "externalId": "lecture:m3-3-1-quad-solve:4:ef18624c61c8439bed16dea7",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=2\\pm\\sqrt5$"
+      },
+      "solution": {
+        "markdown": "$x^2-4x=1$의 양변에 4를 더하면 $(x-2)^2=5$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $x^2-4x=1$의 양변에 4를 더하면 $(x-2)^2=5$이다.",
+        "$x=2+s$, $s=\\pm\\sqrt5$를 원식에 넣어 전개하면 $s^2-5=0$이다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "c85cb0623c83aec961c4fc083af5cc03de04a62e3eece732e0a28bd375d30347"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "headers": [
+    {
+      "screen": 3,
+      "block": 0,
+      "problems": [
+        1,
+        2,
+        3
+      ],
+      "kind": "figure-caption"
+    }
+  ],
+  "figures": [
+    {
+      "problems": [
+        1,
+        2,
+        3
+      ],
+      "tag": "histogram",
+      "altText": "키 140에서 165센티미터까지의 계급과 학생 수를 나타낸 히스토그램.",
+      "actions": [
+        {
+          "segment": 11,
+          "marker": "m0"
+        },
+        {
+          "segment": 11,
+          "marker": "mA"
+        },
+        {
+          "segment": 11,
+          "marker": "mB"
+        }
+      ],
+      "widthMm": 98
+    }
+  ]
+}

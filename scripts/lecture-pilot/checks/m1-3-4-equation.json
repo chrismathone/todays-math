@@ -1,0 +1,843 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-3-4-equation",
+    "unitCode": "J10304",
+    "grade": "중1",
+    "chapter": "3. 방정식",
+    "section": "방정식과 그 해"
+  },
+  "sourceRevision": "b64e41e8644345f05fa16d1ba451de38fd572c0b0171d013abf540147bd03f6f",
+  "editionRevision": "1e6162d92706b07eef645af1ede12b9ba62dd9d875c04cccbee8b6e7a4ca8838",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-3-4-equation",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 4,
+        "segment": 13,
+        "marker": "t0-s1",
+        "action": 0
+      },
+      "data": {
+        "type": "table",
+        "id": "T2",
+        "x": 1000,
+        "y": 530,
+        "head": 130,
+        "col": 100,
+        "row": 70,
+        "cols": 4,
+        "rows": 3,
+        "grid": true
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 4,
+        "segment": 13,
+        "marker": "t0-s1",
+        "action": 1
+      },
+      "data": {
+        "type": "cell",
+        "table": "T2",
+        "r": 0,
+        "c": 0,
+        "text": "x",
+        "size": 40
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 4,
+        "segment": 13,
+        "marker": "t0-s1",
+        "action": 2
+      },
+      "data": {
+        "type": "cell",
+        "table": "T2",
+        "r": 1,
+        "c": 0,
+        "text": "좌변",
+        "size": 40
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 4,
+        "segment": 13,
+        "marker": "t0-s1",
+        "action": 3
+      },
+      "data": {
+        "type": "cell",
+        "table": "T2",
+        "r": 2,
+        "c": 0,
+        "text": "우변",
+        "size": 40
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 4,
+        "segment": 13,
+        "marker": "t1",
+        "action": 0
+      },
+      "data": {
+        "type": "cell",
+        "table": "T2",
+        "r": 0,
+        "c": 1,
+        "text": "1",
+        "size": 40
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 4,
+        "segment": 13,
+        "marker": "t1",
+        "action": 1
+      },
+      "data": {
+        "type": "cell",
+        "table": "T2",
+        "r": 1,
+        "c": 1,
+        "text": "1",
+        "size": 40
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 4,
+        "segment": 13,
+        "marker": "t1",
+        "action": 2
+      },
+      "data": {
+        "type": "cell",
+        "table": "T2",
+        "r": 2,
+        "c": 1,
+        "text": "5",
+        "size": 40
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 4,
+        "segment": 13,
+        "marker": "t2",
+        "action": 0
+      },
+      "data": {
+        "type": "cell",
+        "table": "T2",
+        "r": 0,
+        "c": 2,
+        "text": "2",
+        "size": 40
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 4,
+        "segment": 13,
+        "marker": "t2",
+        "action": 1
+      },
+      "data": {
+        "type": "cell",
+        "table": "T2",
+        "r": 1,
+        "c": 2,
+        "text": "4",
+        "size": 40
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 4,
+        "segment": 13,
+        "marker": "t2",
+        "action": 2
+      },
+      "data": {
+        "type": "cell",
+        "table": "T2",
+        "r": 2,
+        "c": 2,
+        "text": "6",
+        "size": 40
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 4,
+        "segment": 13,
+        "marker": "t3",
+        "action": 0
+      },
+      "data": {
+        "type": "cell",
+        "table": "T2",
+        "r": 0,
+        "c": 3,
+        "text": "3",
+        "size": 40,
+        "color": "yellow"
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 4,
+        "segment": 13,
+        "marker": "t3",
+        "action": 1
+      },
+      "data": {
+        "type": "cell",
+        "table": "T2",
+        "r": 1,
+        "c": 3,
+        "text": "7",
+        "size": 40,
+        "color": "yellow"
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 4,
+        "segment": 13,
+        "marker": "t3",
+        "action": 2
+      },
+      "data": {
+        "type": "cell",
+        "table": "T2",
+        "r": 2,
+        "c": 3,
+        "text": "7",
+        "size": 40,
+        "color": "yellow"
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 4,
+        "segment": 13,
+        "marker": "t4",
+        "action": 0
+      },
+      "data": {
+        "type": "cell",
+        "table": "T2",
+        "r": 0,
+        "c": 4,
+        "text": "4",
+        "size": 40
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 4,
+        "segment": 13,
+        "marker": "t4",
+        "action": 1
+      },
+      "data": {
+        "type": "cell",
+        "table": "T2",
+        "r": 1,
+        "c": 4,
+        "text": "10",
+        "size": 40
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 4,
+        "segment": 13,
+        "marker": "t4",
+        "action": 2
+      },
+      "data": {
+        "type": "cell",
+        "table": "T2",
+        "r": 2,
+        "c": 4,
+        "text": "8",
+        "size": 40
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          },
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "c1",
+              "c1-number",
+              "c2"
+            ]
+          },
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "c3",
+              "c3-number",
+              "c4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "k0-s1",
+            "action": 0,
+            "target": "#q1",
+            "until": "k0-s1e"
+          },
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "read_c1",
+            "action": 0,
+            "target": "#c1",
+            "until": "read_c1_end"
+          },
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "read_c2",
+            "action": 0,
+            "target": "#c2",
+            "until": "read_c2_end"
+          },
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "read_c3",
+            "action": 0,
+            "target": "#c3",
+            "until": "read_c3_end"
+          },
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "read_c4",
+            "action": 0,
+            "target": "#c4",
+            "until": "read_c4_end"
+          }
+        ]
+      },
+      "prompt": "[ ] 안의 수가 방정식의 해인 것을 모두 고르시오.",
+      "choices": [
+        {
+          "label": "①",
+          "markdown": "$3x-1=5$ [2]"
+        },
+        {
+          "label": "②",
+          "markdown": "$x+4=2x$ [3]"
+        },
+        {
+          "label": "③",
+          "markdown": "$2(x-1)=4$ [3]"
+        },
+        {
+          "label": "④",
+          "markdown": "$5-x=2x$ [$-1$]"
+        }
+      ],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ ①, ③",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "k5",
+            "action": 0,
+            "ref": "q1e"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "① 3×2-1=5 (참)",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "k1",
+            "action": 0,
+            "ref": "q1a"
+          }
+        },
+        {
+          "latex": "② 7≠6 (거짓)",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "k2",
+            "action": 0,
+            "ref": "q1b"
+          }
+        },
+        {
+          "latex": "③ 2×(3-1)=4 (참)",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "k3",
+            "action": 0,
+            "ref": "q1c"
+          }
+        },
+        {
+          "latex": "④ 6≠-2 (거짓)",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "k4",
+            "action": 0,
+            "ref": "q1d"
+          }
+        },
+        {
+          "latex": "1. ∴ ①, ③",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "k5",
+            "action": 0,
+            "ref": "q1e"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-4-equation:1",
+      "externalId": "lecture:m1-3-4-equation:1:1e6162d92706b07eef645af1",
+      "questionType": "객관식",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "①, ③"
+      },
+      "solution": {
+        "markdown": "대괄호의 수를 넣으면 ①은 $5=5$, ③은 $4=4$이다. ②는 $7\\ne6$, ④는 $6\\ne-2$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 대괄호의 수를 넣으면 ①은 $5=5$, ③은 $4=4$이다. ②는 $7\\ne6$, ④는 $6\\ne-2$이다.",
+        "네 식을 각각 풀면 $2,4,3,3$이다. 대괄호와 맞는 것은 ①과 ③이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 3,
+            "anchors": [
+              "q2",
+              "q2b"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read_q2",
+            "action": 0,
+            "target": "#q2",
+            "until": "read_q2_end"
+          },
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read_q2b",
+            "action": 0,
+            "target": "#q2b",
+            "until": "read_q2b_end"
+          }
+        ]
+      },
+      "prompt": "$x$의 값이 1, 2, 3, 4일 때, 방정식 $3x-2=x+4$의 해를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=3",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "t5",
+            "action": 0,
+            "ref": "q2e"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=3",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "t5",
+            "action": 1,
+            "ref": "q2e",
+            "from": 5,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. ∴ x=3",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "t5",
+            "action": 0,
+            "ref": "q2e"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-4-equation:2",
+      "externalId": "lecture:m1-3-4-equation:2:1e6162d92706b07eef645af1",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=3$"
+      },
+      "solution": {
+        "markdown": "1, 2, 3, 4를 대입하면 좌변은 1, 4, 7, 10, 우변은 5, 6, 7, 8이다. 3에서만 같다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 1, 2, 3, 4를 대입하면 좌변은 1, 4, 7, 10, 우변은 5, 6, 7, 8이다. 3에서만 같다.",
+        "이항하면 $2x=6$이므로 $x=3$이고 주어진 목록에 있다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q3"
+            ]
+          },
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "d1",
+              "d2",
+              "d2-number",
+              "d3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 14,
+            "marker": "read_q3",
+            "action": 0,
+            "target": "#q3",
+            "until": "read_q3_end"
+          },
+          {
+            "screen": 5,
+            "segment": 14,
+            "marker": "read_d1",
+            "action": 0,
+            "target": "#d1",
+            "until": "read_d1_end"
+          },
+          {
+            "screen": 5,
+            "segment": 14,
+            "marker": "read_d2",
+            "action": 0,
+            "target": "#d2",
+            "until": "read_d2_end"
+          },
+          {
+            "screen": 5,
+            "segment": 14,
+            "marker": "read_d3",
+            "action": 0,
+            "target": "#d3",
+            "until": "read_d3_end"
+          }
+        ]
+      },
+      "prompt": "다음 중 항등식인 것은?",
+      "choices": [
+        {
+          "label": "①",
+          "markdown": "$x+2=5$"
+        },
+        {
+          "label": "②",
+          "markdown": "$3x-x=2x$"
+        },
+        {
+          "label": "③",
+          "markdown": "$2x+1=1+x$"
+        }
+      ],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ ②",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "l3",
+            "action": 0,
+            "ref": "q3e"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "② 3x-x=2x → 항등식",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "l1",
+            "action": 0,
+            "ref": "q3a"
+          }
+        },
+        {
+          "latex": "① x=0 : 2≠5",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "l2",
+            "action": 0,
+            "ref": "q3b"
+          }
+        },
+        {
+          "latex": "③ x=1 : 3≠2",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "l4",
+            "action": 0,
+            "ref": "q3c"
+          }
+        },
+        {
+          "latex": "3. ∴ ②",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "l3",
+            "action": 0,
+            "ref": "q3e"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-4-equation:3",
+      "externalId": "lecture:m1-3-4-equation:3:1e6162d92706b07eef645af1",
+      "questionType": "객관식",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "②"
+      },
+      "solution": {
+        "markdown": "②는 $3x-x=2x$로 언제나 성립한다. ①에 0, ③에 1을 넣으면 각각 거짓이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. ②는 $3x-x=2x$로 언제나 성립한다. ①에 0, ③에 1을 넣으면 각각 거짓이다.",
+        "①과 ③을 풀면 각각 $x=3$, $x=0$에서만 성립한다. ②는 양변의 차가 언제나 0이다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "q4",
+              "q4b"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "read_q4",
+            "action": 0,
+            "target": "#q4",
+            "until": "read_q4_end"
+          },
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "read_q4b",
+            "action": 0,
+            "target": "#q4b",
+            "until": "read_q4b_end"
+          }
+        ]
+      },
+      "prompt": "'어떤 수 $x$에서 4를 빼면 9이다.'를 등식으로 나타내고, $x=13$이 그 해인지 확인하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x-4=9, 13은 해이다",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "m3",
+            "action": 0,
+            "ref": "q4d"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "13은 해이다",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "m3",
+            "action": 1,
+            "ref": "q4d",
+            "from": 12,
+            "to": 18
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "x-4=9",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "m1",
+            "action": 0,
+            "ref": "q4a"
+          }
+        },
+        {
+          "latex": "13-4=9 (참)",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "m2",
+            "action": 0,
+            "ref": "q4c"
+          }
+        },
+        {
+          "latex": "4. ∴ x-4=9, 13은 해이다",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "m3",
+            "action": 0,
+            "ref": "q4d"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-4-equation:4",
+      "externalId": "lecture:m1-3-4-equation:4:1e6162d92706b07eef645af1",
+      "questionType": "서술형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x-4=9$, 13은 해다."
+      },
+      "solution": {
+        "markdown": "말을 등식으로 옮기면 $x-4=9$이다. $13-4=9$이므로 13은 해다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 말을 등식으로 옮기면 $x-4=9$이다. $13-4=9$이므로 13은 해다.",
+        "양변에 4를 더하면 $x=9+4=13$이다."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1977 @@
+{
+ "id": "m2-5-8-trapezoid-quadrilaterals",
+ "title": "등변사다리꼴, 여러 가지 사각형",
+ "grade": "중2",
+ "chapter": "5. 도형의 성질",
+ "section": "등변사다리꼴, 여러 가지 사각형",
+ "order": 8,
+ "unitLabel": "중2 · Ⅴ. 도형의 성질",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "등변사다리꼴",
+   "unit": "중2 · Ⅴ. 도형의 성질",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>사다리꼴</b> &nbsp;<span id=\"d-trap\">한 쌍의 대변이 평행한 사각형</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<b>등변사다리꼴</b> &nbsp;<span id=\"d-iso\">아랫변의 양 끝 각의 크기가 같은<br>사다리꼴</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-ex\">$\\overline{AD}\\parallel\\overline{BC}$, $\\angle B=\\angle C$</span>"
+    },
+    {
+     "kind": "sub",
+     "html": "등변사다리꼴의 성질"
+    },
+    {
+     "kind": "line",
+     "html": "① <span id=\"p1\">두 밑변을 제외한 두 변의 길이가 같다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "② <span id=\"p2\">두 대각선의 길이가 같다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "변의 길이",
+   "unit": "중2 · Ⅴ. 도형의 성질",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"p1b\">등변사다리꼴에서 두 밑변을 제외한 두 변의<br>길이는 같다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "<span id=\"s1\">$\\overline{AB}$와 $\\overline{DC}$가 평행하지 않을 때, $D$를 지나고 $\\overline{AB}$에<br>평행한 직선이 $\\overline{BC}$와 만나는 점을 $E$라 한다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "<span id=\"s2\">$\\angle DEC=\\angle B=\\angle C$이므로 $\\triangle DEC$는 이등변삼각형</span>"
+    },
+    {
+     "kind": "step",
+     "html": "<span id=\"s3\">$\\square ABED$는 평행사변형 → $\\overline{AB}=\\overline{DE}=\\overline{DC}$</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "대각선의 길이",
+   "unit": "중2 · Ⅴ. 도형의 성질",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"p2b\">등변사다리꼴의 두 대각선의 길이는 같다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"s4\">$\\triangle ABC\\equiv\\triangle DCB$ (SAS 합동)이므로 $\\overline{AC}=\\overline{DB}$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"s5\">두 대각선이 서로 다른 것을 이등분한다고는 할 수 없다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "사각형 사이의 관계",
+   "unit": "중2 · Ⅴ. 도형의 성질",
+   "blocks": [
+    {
+     "kind": "step",
+     "html": "<span id=\"h1\">한 쌍의 대변이 평행 → 사다리꼴</span>"
+    },
+    {
+     "kind": "step",
+     "html": "<span id=\"h2\">다른 한 쌍의 대변도 평행 → 평행사변형</span>"
+    },
+    {
+     "kind": "step",
+     "html": "<span id=\"h3\">한 내각이 직각 또는 두 대각선의 길이가 같다<br>→ 직사각형</span>"
+    },
+    {
+     "kind": "step",
+     "html": "<span id=\"h4\">이웃하는 두 변의 길이가 같다 또는 두 대각선이<br>수직이다 → 마름모</span>"
+    },
+    {
+     "kind": "step",
+     "html": "<span id=\"h5\">직사각형이면서 마름모 → 정사각형</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "5",
+   "heading": "사각형의 대각선",
+   "unit": "중2 · Ⅴ. 도형의 성질",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"g1\">평행사변형 : 서로 다른 것을 이등분한다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"g2\">직사각형 : 길이가 같고, 서로 다른 것을 이등분한다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"g3\">마름모 : 서로 다른 것을 수직이등분한다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"g4\">정사각형 : 길이가 같고, 서로 다른 것을 수직이등분한다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"g5\">등변사다리꼴 : 길이가 같다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 5,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅴ. 도형의 성질",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. $\\overline{AD}\\parallel\\overline{BC}$인 등변사다리꼴 $ABCD$에서<br>$\\angle B=65^\\circ$일 때, $\\angle C$와 $\\angle A$의 크기를 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. $\\overline{AD}\\parallel\\overline{BC}$인 등변사다리꼴 $ABCD$에서 $\\overline{AB}=6\\,\\text{cm}$,<br>$\\overline{AC}=9\\,\\text{cm}$일 때, $\\overline{DC}$와 $\\overline{BD}$의 길이를 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"question-5-2-1\">3. 두 대각선이 항상 서로를 수직이등분하는 사각형을</span><br><span id=\"question-5-2-2\">모두 고르시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"question-5-3\">① 평행사변형 &nbsp;② 직사각형 &nbsp;③ 마름모 &nbsp;④ 정사각형</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"question-5-4\">⑤ 등변사다리꼴</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "이번 시간에는 [[a0]]등변사다리꼴과 여러 가지 사각형 사이의 관계를 배워 볼게요. [[a1]]한 쌍의 대변이 평행한 사각형을 사다리꼴이라고 해요. [[a2]]사다리꼴 가운데 아랫변의 양 끝 각의 크기가 같은 것을 등변사다리꼴이라고 합니다. [[a3]]변 에이디와 비씨가 평행하고, 각 비와 각 씨의 크기가 같아요.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1110,
+        290
+       ],
+       [
+        1040,
+        450
+       ],
+       [
+        1380,
+        450
+       ],
+       [
+        1240,
+        290
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "underline",
+      "target": "#d-trap",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "w0",
+      "text": "사다리꼴",
+      "x": 1210,
+      "y": 540,
+      "size": 44,
+      "gn": 4,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1197.0,
+        460.4
+       ],
+       [
+        1210.0,
+        450.0
+       ],
+       [
+        1197.0,
+        439.6
+       ]
+      ],
+      "color": "white"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1162.0,
+        300.4
+       ],
+       [
+        1175.0,
+        290.0
+       ],
+       [
+        1162.0,
+        279.6
+       ]
+      ],
+      "color": "white"
+     }
+    ],
+    "a2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1555.0,
+        290
+       ],
+       [
+        1470.0,
+        450
+       ],
+       [
+        1810.0,
+        450
+       ],
+       [
+        1725.0,
+        290
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "underline",
+      "target": "#d-iso",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "w1",
+      "text": "등변사다리꼴",
+      "x": 1640,
+      "y": 540,
+      "size": 44,
+      "gn": 6,
+      "align": "center",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "n0A",
+      "text": "A",
+      "x": 1530.2412002484448,
+      "y": 283.2576002338303,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n0B",
+      "text": "B",
+      "x": 1439.2361641251662,
+      "y": 481.0370992352159,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n0C",
+      "text": "C",
+      "x": 1840.7638358748338,
+      "y": 481.0370992352159,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n0D",
+      "text": "D",
+      "x": 1749.7587997515552,
+      "y": 283.2576002338303,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "a3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1627.0,
+        460.4
+       ],
+       [
+        1640.0,
+        450.0
+       ],
+       [
+        1627.0,
+        439.6
+       ]
+      ],
+      "color": "white"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1627.0,
+        300.4
+       ],
+       [
+        1640.0,
+        290.0
+       ],
+       [
+        1627.0,
+        279.6
+       ]
+      ],
+      "color": "white"
+     },
+     {
+      "type": "arc",
+      "cx": 1470.0,
+      "cy": 450,
+      "r": 36,
+      "a0": 0.0,
+      "a1": 62.02052561151987,
+      "color": "yellow"
+     },
+     {
+      "type": "arc",
+      "cx": 1810.0,
+      "cy": 450,
+      "r": 36,
+      "a0": 117.97947438848014,
+      "a1": 180.0,
+      "color": "yellow"
+     },
+     {
+      "type": "underline",
+      "target": "#d-ex",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "w2",
+      "text": "\\o{AD}∥\\o{BC}, ∠B=∠C",
+      "x": 1440,
+      "y": 650,
+      "size": 46,
+      "gn": 14,
+      "color": "yellow"
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]이름에 등변, 같은 변이라는 말이 들어 있죠? 등변사다리꼴은 평행한 두 밑변을 제외한 나머지 두 변의 길이가 같아요. [[b2]]또 두 대각선의 길이도 같습니다. 이 두 가지 성질을 하나씩 확인해 봐요.",
+   "actions": {
+    "b1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1501.0194956470536,
+        363.90098206249723
+       ],
+       [
+        1523.9805043529464,
+        376.09901793750277
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1756.0194956470536,
+        376.09901793750277
+       ],
+       [
+        1778.9805043529464,
+        363.90098206249723
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "w3",
+      "text": "→ \\o{AB}=\\o{DC}",
+      "x": 1440,
+      "y": 750,
+      "size": 46,
+      "gn": 9,
+      "color": "pink"
+     },
+     {
+      "type": "underline",
+      "target": "#p1",
+      "style": "line"
+     }
+    ],
+    "b2": [
+     {
+      "type": "write",
+      "id": "w4",
+      "text": "→ \\o{AC}=\\o{DB}",
+      "x": 1440,
+      "y": 850,
+      "size": 46,
+      "gn": 9,
+      "color": "blue"
+     },
+     {
+      "type": "underline",
+      "target": "#p2",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c0]]먼저 변 에이비와 디씨의 길이가 같은 이유예요. [[c1]]주어진 것은 변 에이디와 비씨가 평행하고 각 비와 각 씨의 크기가 같다는 것, [[c2]]밝힐 것은 변 에이비와 디씨의 길이가 같다는 거예요. 두 변이 서로 평행하면 평행사변형의 대변이라 길이가 같아요. 이제 그림처럼 두 변이 평행하지 않은 경우를 볼게요. 각 에이는 180도에서 각 비를, 각 디는 180도에서 각 씨를 뺀 크기라서 위쪽 두 각도 크기가 같아요. 그래서 긴 밑변을 아래에 두고 생각해도 돼요. [[c3]]점 디를 지나고 변 에이비에 평행한 직선을 그어 변 비씨와 만나는 점을 이라고 할게요. [[c4]]그러면 사각형 에이비이디는 두 쌍의 대변이 각각 평행하니까 평행사변형이고, [[c5]]변 에이비와 디이의 길이가 같아요.",
+   "actions": {
+    "c0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     },
+     {
+      "type": "underline",
+      "target": "#p1b",
+      "style": "line"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1150.0,
+        270
+       ],
+       [
+        1040.0,
+        460
+       ],
+       [
+        1460.0,
+        460
+       ],
+       [
+        1350.0,
+        270
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "write",
+      "id": "n1A",
+      "text": "A",
+      "x": 1122.4500215234123,
+      "y": 260.3875204472416,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n1B",
+      "text": "B",
+      "x": 1005.3778989321424,
+      "y": 492.222379054507,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n1C",
+      "text": "C",
+      "x": 1494.6221010678576,
+      "y": 492.222379054507,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n1D",
+      "text": "D",
+      "x": 1377.5499784765877,
+      "y": 260.3875204472416,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1384.0,
+        470.4
+       ],
+       [
+        1397.0,
+        460.0
+       ],
+       [
+        1384.0,
+        449.6
+       ]
+      ],
+      "color": "white"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1237.0,
+        280.4
+       ],
+       [
+        1250.0,
+        270.0
+       ],
+       [
+        1237.0,
+        259.6
+       ]
+      ],
+      "color": "white"
+     }
+    ],
+    "c1": [
+     {
+      "type": "arc",
+      "cx": 1040.0,
+      "cy": 460,
+      "r": 40,
+      "a0": 0.0,
+      "a1": 59.931417178137565,
+      "color": "yellow"
+     },
+     {
+      "type": "arc",
+      "cx": 1460.0,
+      "cy": 460,
+      "r": 40,
+      "a0": 120.06858282186246,
+      "a1": 179.99999999999997,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "h1",
+      "text": "주어진 것",
+      "x": 1560,
+      "y": 290,
+      "size": 42,
+      "gn": 5
+     },
+     {
+      "type": "write",
+      "id": "h1b",
+      "text": "\\o{AD}∥\\o{BC}, ∠B=∠C",
+      "x": 1560,
+      "y": 355,
+      "size": 42,
+      "gn": 14
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "h2",
+      "text": "밝힐 것",
+      "x": 1560,
+      "y": 440,
+      "size": 42,
+      "gn": 4
+     },
+     {
+      "type": "write",
+      "id": "h2b",
+      "text": "\\o{AB}=\\o{DC}",
+      "x": 1560,
+      "y": 505,
+      "size": 42,
+      "gn": 7
+     }
+    ],
+    "c3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1350.0,
+        270
+       ],
+       [
+        1240.0,
+        460
+       ]
+      ],
+      "color": "blue"
+     },
+     {
+      "type": "pt",
+      "x": 1240.0,
+      "y": 460
+     },
+     {
+      "type": "write",
+      "id": "n1E",
+      "text": "E",
+      "x": 1240.0,
+      "y": 514.4,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "underline",
+      "target": "#s1",
+      "style": "line"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1108.4869618519615,
+        362.46131892488836
+       ],
+       [
+        1106.0,
+        346.0
+       ],
+       [
+        1090.486095113954,
+        352.0397644976209
+       ]
+      ],
+      "color": "blue"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1308.4869618519615,
+        362.46131892488836
+       ],
+       [
+        1306.0,
+        346.0
+       ],
+       [
+        1290.486095113954,
+        352.0397644976209
+       ]
+      ],
+      "color": "blue"
+     }
+    ],
+    "c4": [
+     {
+      "type": "write",
+      "id": "k1",
+      "text": "□ABED는 평행사변형",
+      "x": 1040,
+      "y": 600,
+      "size": 46,
+      "gn": 12
+     }
+    ],
+    "c5": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1083.7494582887452,
+        358.48652848295785
+       ],
+       [
+        1106.2505417112548,
+        371.51347151704215
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1283.7494582887452,
+        358.48652848295785
+       ],
+       [
+        1306.2505417112548,
+        371.51347151704215
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "k1b",
+      "text": "→ \\o{AB}=\\o{DE}",
+      "x": 0,
+      "y": 600,
+      "size": 46,
+      "after": "k1",
+      "gn": 9,
+      "color": "pink",
+      "gap": 26
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[d1]]또 변 에이비와 디이가 평행하니까 각 비와 각 디이씨는 동위각으로 크기가 같아요. [[d2]]각 비와 각 씨의 크기가 같으니까 각 디이씨와 각 씨의 크기도 같죠. [[d3]]두 내각의 크기가 같으니 삼각형 디이씨는 이등변삼각형이고, 변 디이와 디씨의 길이가 같아요. [[d4]]따라서 변 에이비와 디씨의 길이가 같습니다.",
+   "actions": {
+    "d1": [
+     {
+      "type": "arc",
+      "cx": 1240.0,
+      "cy": 460,
+      "r": 40,
+      "a0": 0.0,
+      "a1": 59.93141717813756,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "k2",
+      "text": "∠B=∠DEC (동위각)",
+      "x": 1040,
+      "y": 690,
+      "size": 46,
+      "gn": 13,
+      "color": "yellow"
+     }
+    ],
+    "d2": [
+     {
+      "type": "write",
+      "id": "k2b",
+      "text": ", ∠B=∠C",
+      "x": 0,
+      "y": 690,
+      "size": 46,
+      "after": "k2",
+      "gn": 7,
+      "color": "yellow",
+      "gap": 8
+     }
+    ],
+    "d3": [
+     {
+      "type": "write",
+      "id": "k3",
+      "text": "→ ∠DEC=∠C → △DEC는 이등변삼각형",
+      "x": 1040,
+      "y": 780,
+      "size": 46,
+      "gn": 24
+     },
+     {
+      "type": "underline",
+      "target": "#s2",
+      "style": "line"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1393.7494582887452,
+        371.51347151704215
+       ],
+       [
+        1416.2505417112548,
+        358.48652848295785
+       ]
+      ],
+      "color": "pink"
+     }
+    ],
+    "d4": [
+     {
+      "type": "write",
+      "id": "k4",
+      "text": "\\o{AB}=\\o{DE}=\\o{DC}",
+      "x": 1040,
+      "y": 875,
+      "size": 50,
+      "gn": 11,
+      "color": "pink"
+     },
+     {
+      "type": "underline",
+      "target": "#s3",
+      "style": "line"
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "k4",
+       "from": 0,
+       "to": 10
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[e0]]이번에는 두 [[e0-s1]]대각선의 길이가 같은 이유예요. [[e1]]주어진 것은 앞에서와 같고, 밝힐 것은 대각선 에이씨와 디비의 길이가 같다는 거죠. [[e2]]삼각형 에이비씨와 삼각형 디씨비에서 [[e3]]방금 보인 것처럼 변 에이비와 디씨의 길이가 같고, [[e4]]각 에이비씨와 각 디씨비의 크기가 같고, [[e5]]변 비씨는 공통이에요.",
+   "actions": {
+    "e0": [
+     {
+      "type": "underline",
+      "target": "#p2b",
+      "style": "line"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1150.0,
+        270
+       ],
+       [
+        1040.0,
+        460
+       ],
+       [
+        1460.0,
+        460
+       ],
+       [
+        1350.0,
+        270
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "write",
+      "id": "n2A",
+      "text": "A",
+      "x": 1122.4500215234123,
+      "y": 260.3875204472416,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n2B",
+      "text": "B",
+      "x": 1005.3778989321424,
+      "y": 492.222379054507,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n2C",
+      "text": "C",
+      "x": 1494.6221010678576,
+      "y": 492.222379054507,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n2D",
+      "text": "D",
+      "x": 1377.5499784765877,
+      "y": 260.3875204472416,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1384.0,
+        470.4
+       ],
+       [
+        1397.0,
+        460.0
+       ],
+       [
+        1384.0,
+        449.6
+       ]
+      ],
+      "color": "white"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1237.0,
+        280.4
+       ],
+       [
+        1250.0,
+        270.0
+       ],
+       [
+        1237.0,
+        259.6
+       ]
+      ],
+      "color": "white"
+     }
+    ],
+    "e0-s1": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "e1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1150.0,
+        270
+       ],
+       [
+        1460.0,
+        460
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1350.0,
+        270
+       ],
+       [
+        1040.0,
+        460
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "h3",
+      "text": "주어진 것",
+      "x": 1560,
+      "y": 290,
+      "size": 42,
+      "gn": 5
+     },
+     {
+      "type": "write",
+      "id": "h3b",
+      "text": "\\o{AD}∥\\o{BC}, ∠B=∠C",
+      "x": 1560,
+      "y": 355,
+      "size": 42,
+      "gn": 14
+     },
+     {
+      "type": "write",
+      "id": "h4",
+      "text": "밝힐 것",
+      "x": 1560,
+      "y": 440,
+      "size": 42,
+      "gn": 4
+     },
+     {
+      "type": "write",
+      "id": "h4b",
+      "text": "\\o{AC}=\\o{DB}",
+      "x": 1560,
+      "y": 505,
+      "size": 42,
+      "gn": 7
+     }
+    ],
+    "e2": [
+     {
+      "type": "write",
+      "id": "m1",
+      "text": "△ABC와 △DCB에서",
+      "x": 1040,
+      "y": 600,
+      "size": 46,
+      "gn": 12
+     }
+    ],
+    "e3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1083.7494582887452,
+        358.48652848295785
+       ],
+       [
+        1106.2505417112548,
+        371.51347151704215
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1393.7494582887452,
+        371.51347151704215
+       ],
+       [
+        1416.2505417112548,
+        358.48652848295785
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "m2",
+      "text": "\\o{AB}=\\o{DC},",
+      "x": 1040,
+      "y": 690,
+      "size": 44,
+      "gn": 8,
+      "color": "pink"
+     }
+    ],
+    "e4": [
+     {
+      "type": "arc",
+      "cx": 1040.0,
+      "cy": 460,
+      "r": 40,
+      "a0": 0.0,
+      "a1": 59.931417178137565,
+      "color": "yellow"
+     },
+     {
+      "type": "arc",
+      "cx": 1460.0,
+      "cy": 460,
+      "r": 40,
+      "a0": 120.06858282186246,
+      "a1": 179.99999999999997,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "m3",
+      "text": "∠ABC=∠DCB,",
+      "x": 0,
+      "y": 690,
+      "size": 44,
+      "after": "m2",
+      "gn": 10,
+      "color": "yellow",
+      "gap": 22
+     }
+    ],
+    "e5": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1040.0,
+        460
+       ],
+       [
+        1460.0,
+        460
+       ]
+      ],
+      "color": "blue",
+      "lw": 1.4
+     },
+     {
+      "type": "write",
+      "id": "m4",
+      "text": "\\o{BC}는 공통",
+      "x": 0,
+      "y": 690,
+      "size": 44,
+      "after": "m3",
+      "gn": 7,
+      "color": "blue",
+      "gap": 22
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[e6]]두 변의 길이와 그 끼인각의 크기가 같으니까 에스에이에스 합동이에요. [[e7]]그래서 대응변인 대각선 에이씨와 디비의 길이가 같습니다. [[e8]]단, 등변사다리꼴이 모두 평행사변형인 것은 아니니까 두 대각선이 서로 다른 것을 이등분한다고는 할 수 없어요.",
+   "actions": {
+    "e6": [
+     {
+      "type": "write",
+      "id": "m5",
+      "text": "△ABC ≡ △DCB (SAS 합동)",
+      "x": 1040,
+      "y": 780,
+      "size": 46,
+      "gn": 20
+     }
+    ],
+    "e7": [
+     {
+      "type": "write",
+      "id": "m6",
+      "text": "→ \\o{AC}=\\o{DB}",
+      "x": 1040,
+      "y": 870,
+      "size": 50,
+      "gn": 9
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "m6",
+       "from": 2,
+       "to": 8
+      },
+      "pad": 8
+     },
+     {
+      "type": "underline",
+      "target": "#s4",
+      "style": "line"
+     }
+    ],
+    "e8": [
+     {
+      "type": "underline",
+      "target": "#s5",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[f0]]이제 지금까지 배운 사각형들의 관계를 한눈에 정리해 볼게요. 맨 위에 사각형이 있어요. [[f1]]사각형에서 한 쌍의 대변이 평행하면 사다리꼴이 됩니다. [[f2]]사다리꼴에서 나머지 한 쌍의 대변까지 평행하면, 두 쌍의 대변이 각각 평행하니까 평행사변형이에요. [[f3]]평행사변형에서 한 내각이 직각이거나 두 대각선의 길이가 같으면 직사각형이 되고, [[f4]]이웃하는 두 변의 길이가 같거나 두 대각선이 수직이면 마름모가 되죠. [[f5]]그리고 직사각형이면서 마름모인 사각형, 네 변의 길이와 네 각의 크기가 모두 같은 사각형이 정사각형이에요.",
+   "actions": {
+    "f0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "t0",
+      "text": "사각형",
+      "x": 1360,
+      "y": 270,
+      "size": 44,
+      "gn": 3,
+      "align": "center"
+     }
+    ],
+    "f1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1360,
+        290
+       ],
+       [
+        1360,
+        352
+       ]
+      ],
+      "arrow": true,
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "l1",
+      "text": "한 쌍의 대변이 평행",
+      "x": 1030,
+      "y": 335,
+      "size": 30,
+      "gn": 11,
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "t1",
+      "text": "사다리꼴",
+      "x": 1360,
+      "y": 400,
+      "size": 44,
+      "gn": 4,
+      "align": "center"
+     },
+     {
+      "type": "underline",
+      "target": "#h1",
+      "style": "line"
+     }
+    ],
+    "f2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1360,
+        420
+       ],
+       [
+        1360,
+        482
+       ]
+      ],
+      "arrow": true,
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "l2",
+      "text": "다른 한 쌍도 평행",
+      "x": 1060,
+      "y": 465,
+      "size": 30,
+      "gn": 10,
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "t2",
+      "text": "평행사변형",
+      "x": 1360,
+      "y": 530,
+      "size": 44,
+      "gn": 5,
+      "align": "center"
+     },
+     {
+      "type": "underline",
+      "target": "#h2",
+      "style": "line"
+     }
+    ],
+    "f3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1300,
+        552
+       ],
+       [
+        1185,
+        668
+       ]
+      ],
+      "arrow": true,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "l3",
+      "text": "한 내각이 직각",
+      "x": 1010,
+      "y": 615,
+      "size": 30,
+      "gn": 8,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "t3",
+      "text": "직사각형",
+      "x": 1150,
+      "y": 720,
+      "size": 44,
+      "gn": 4,
+      "align": "center"
+     },
+     {
+      "type": "underline",
+      "target": "#h3",
+      "style": "line"
+     }
+    ],
+    "f4": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1420,
+        552
+       ],
+       [
+        1535,
+        668
+       ]
+      ],
+      "arrow": true,
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "l4",
+      "text": "이웃하는 두 변이 같다",
+      "x": 1500,
+      "y": 605,
+      "size": 30,
+      "gn": 12,
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "t4",
+      "text": "마름모",
+      "x": 1570,
+      "y": 720,
+      "size": 44,
+      "gn": 3,
+      "align": "center"
+     },
+     {
+      "type": "underline",
+      "target": "#h4",
+      "style": "line"
+     }
+    ],
+    "f5": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1190,
+        742
+       ],
+       [
+        1300,
+        858
+       ]
+      ],
+      "arrow": true,
+      "color": "blue"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1530,
+        742
+       ],
+       [
+        1420,
+        858
+       ]
+      ],
+      "arrow": true,
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "t5",
+      "text": "정사각형",
+      "x": 1360,
+      "y": 910,
+      "size": 44,
+      "gn": 4,
+      "align": "center"
+     },
+     {
+      "type": "underline",
+      "target": "#h5",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[g1]]사다리꼴에서 아랫변의 양 끝 각의 크기가 같으면 등변사다리꼴이고요. [[g2]]정사각형은 [[g2-s1]]직사각형이면서 [[g2-s2]]마름모이고, [[g2-s3]]평행사변형이면서 [[g2-s4]]사다리꼴이기도 해요. 그림에서 화살표로 이어진 두 도형을 보면, 조건을 더 붙여 얻은 도형은 출발한 도형의 성질도 가집니다.",
+   "actions": {
+    "g1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1450,
+        390
+       ],
+       [
+        1575,
+        390
+       ]
+      ],
+      "arrow": true,
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "l5",
+      "text": "∠B=∠C",
+      "x": 1470,
+      "y": 368,
+      "size": 30,
+      "gn": 5,
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "t6",
+      "text": "등변사다리꼴",
+      "x": 1590,
+      "y": 402,
+      "size": 40,
+      "gn": 6
+     }
+    ],
+    "g2": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "t5",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 10
+     }
+    ],
+    "g2-s1": [
+     {
+      "type": "underline",
+      "target": {
+       "ref": "t3",
+       "from": 0,
+       "to": 99
+      },
+      "style": "line"
+     }
+    ],
+    "g2-s2": [
+     {
+      "type": "underline",
+      "target": {
+       "ref": "t4",
+       "from": 0,
+       "to": 99
+      },
+      "style": "line"
+     }
+    ],
+    "g2-s3": [
+     {
+      "type": "underline",
+      "target": {
+       "ref": "t2",
+       "from": 0,
+       "to": 99
+      },
+      "style": "line"
+     }
+    ],
+    "g2-s4": [
+     {
+      "type": "underline",
+      "target": {
+       "ref": "t1",
+       "from": 0,
+       "to": 99
+      },
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[i0]]이번에는 [[i0-s1]]사각형의 대각선의 성질을 표로 정리해 봅시다. 두 대각선이 서로 다른 것을 이등분하는지, 두 대각선의 길이가 같은지, 두 대각선이 수직인지, 이 세 가지를 살펴볼 거예요. [[i1]]평행사변형의 두 대각선은 서로 다른 것을 이등분해요. [[i2]]직사각형은 여기에 길이가 같다는 성질이 더해지고, [[i3]]마름모는 서로 다른 것을 수직이등분하죠. [[i4]]정사각형은 세 가지를 모두 가져요. [[i5]]등변사다리꼴은 두 대각선의 길이가 같습니다.",
+   "actions": {
+    "i0": [
+     {
+      "type": "table",
+      "id": "tb",
+      "x": 1010,
+      "y": 250,
+      "head": 250,
+      "col": 196,
+      "row": 92,
+      "cols": 3,
+      "rows": 6,
+      "grid": true
+     },
+     {
+      "type": "cell",
+      "table": "tb",
+      "r": 0,
+      "c": 1,
+      "text": "서로 이등분",
+      "size": 32
+     },
+     {
+      "type": "cell",
+      "table": "tb",
+      "r": 0,
+      "c": 2,
+      "text": "길이가 같다",
+      "size": 32,
+      "color": "yellow"
+     },
+     {
+      "type": "cell",
+      "table": "tb",
+      "r": 0,
+      "c": 3,
+      "text": "수직",
+      "size": 32,
+      "color": "pink"
+     }
+    ],
+    "i0-s1": [
+     {
+      "type": "underline",
+      "target": "#page-heading-4",
+      "style": "line"
+     }
+    ],
+    "i1": [
+     {
+      "type": "underline",
+      "target": "#g1",
+      "style": "line"
+     },
+     {
+      "type": "cell",
+      "table": "tb",
+      "r": 1,
+      "c": 0,
+      "text": "평행사변형",
+      "size": 38
+     },
+     {
+      "type": "cell",
+      "table": "tb",
+      "r": 1,
+      "c": 1,
+      "text": "○",
+      "size": 40
+     }
+    ],
+    "i2": [
+     {
+      "type": "underline",
+      "target": "#g2",
+      "style": "line"
+     },
+     {
+      "type": "cell",
+      "table": "tb",
+      "r": 2,
+      "c": 0,
+      "text": "직사각형",
+      "size": 38
+     },
+     {
+      "type": "cell",
+      "table": "tb",
+      "r": 2,
+      "c": 1,
+      "text": "○",
+      "size": 40
+     },
+     {
+      "type": "cell",
+      "table": "tb",
+      "r": 2,
+      "c": 2,
+      "text": "○",
+      "size": 40,
+      "color": "yellow"
+     }
+    ],
+    "i3": [
+     {
+      "type": "underline",
+      "target": "#g3",
+      "style": "line"
+     },
+     {
+      "type": "cell",
+      "table": "tb",
+      "r": 3,
+      "c": 0,
+      "text": "마름모",
+      "size": 38
+     },
+     {
+      "type": "cell",
+      "table": "tb",
+      "r": 3,
+      "c": 1,
+      "text": "○",
+      "size": 40
+     },
+     {
+      "type": "cell",
+      "table": "tb",
+      "r": 3,
+      "c": 3,
+      "text": "○",
+      "size": 40,
+      "color": "pink"
+     }
+    ],
+    "i4": [
+     {
+      "type": "underline",
+      "target": "#g4",
+      "style": "line"
+     },
+     {
+      "type": "cell",
+      "table": "tb",
+      "r": 4,
+      "c": 0,
+      "text": "정사각형",
+      "size": 38
+     },
+     {
+      "type": "cell",
+      "table": "tb",
+      "r": 4,
+      "c": 1,
+      "text": "○",
+      "size": 40
+     },
+     {
+      "type": "cell",
+      "table": "tb",
+      "r": 4,
+      "c": 2,
+      "text": "○",
+      "size": 40,
+      "color": "yellow"
+     },
+     {
+      "type": "cell",
+      "table": "tb",
+      "r": 4,
+      "c": 3,
+      "text": "○",
+      "size": 40,
+      "color": "pink"
+     }
+    ],
+    "i5": [
+     {
+      "type": "underline",
+      "target": "#g5",
+      "style": "line"
+     },
+     {
+      "type": "cell",
+      "table": "tb",
+      "r": 5,
+      "c": 0,
+      "text": "등변사다리꼴",
+      "size": 38
+     },
+     {
+      "type": "cell",
+      "table": "tb",
+      "r": 5,
+      "c": 2,
+      "text": "○",
+      "size": 40,
+      "color": "yellow"
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "[[i6]]등변사다리꼴은 평행사변형이 아닐 수 있어서 대각선이 서로를 이등분한다고 할 수 없다는 것, 자주 틀리는 부분이니 꼭 기억하세요.",
+   "actions": {
+    "i6": [
+     {
+      "type": "write",
+      "id": "i6w",
+      "text": "등변사다리꼴이 모두 평행사변형은 아니다",
+      "x": 1040,
+      "y": 900,
+      "size": 44,
+      "gn": 21,
+      "color": "pink"
+     }
+    ]
+   }
+  },
+  {
+   "say": "확인 문제입니다. 첫 번째, [[q0]]등변사다리꼴 에이비씨디에서 에이디와 비씨는 평행해요. 각 비가 65도일 때 각 씨와 각 에이의 크기를 구해 볼게요.[[q0e]] 등변사다리꼴은 아랫변의 양 끝 각의 크기가 같으니까 [[q1]]각 씨는 65도예요. [[q2]]변 에이디와 비씨가 평행하니까 각 에이와 각 비의 합은 180도, 각 에이는 115도입니다. [[q8]]답은 각 씨 [[q8-s1]]65도, 각 에이 115도예요.",
+   "actions": {
+    "q0": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "q0e"
+     }
+    ],
+    "q1": [
+     {
+      "type": "write",
+      "id": "r1",
+      "text": "1. ∠C=∠B=65°",
+      "x": 1000,
+      "y": 270,
+      "size": 50,
+      "gn": 12
+     }
+    ],
+    "q2": [
+     {
+      "type": "write",
+      "id": "r2",
+      "text": "∠A=180°−65°=115°",
+      "x": 1076,
+      "y": 365,
+      "size": 50,
+      "gn": 16
+     }
+    ],
+    "q8": [
+     {
+      "type": "write",
+      "id": "r2b",
+      "text": "∴ ∠C=65°, ∠A=115°",
+      "x": 1076,
+      "y": 460,
+      "size": 50,
+      "gn": 17
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r2b",
+       "from": 13,
+       "to": 16
+      },
+      "pad": 6
+     }
+    ],
+    "q8-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r2b",
+       "from": 5,
+       "to": 7
+      },
+      "pad": 6
+     }
+    ]
+   },
+   "screen": 5
+  },
+  {
+   "say": "두 번째, [[q3]]등변사다리꼴 에이비씨디에서 에이디와 비씨는 평행해요. 에이비가 6센티미터이고 에이씨가 9센티미터예요. 디씨와 비디의 길이를 구해 볼게요.[[q3e]] 두 밑변을 제외한 두 변의 길이가 같으니까 [[q4]]변 디씨는 변 에이비와 같은 6센티미터예요. [[q5]]또 두 대각선의 길이가 같으니까 선분 비디는 9센티미터예요. [[q9]]답은 변 디씨 6센티미터, 선분 비디 9센티미터예요.",
+   "actions": {
+    "q3": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "q3e"
+     }
+    ],
+    "q4": [
+     {
+      "type": "write",
+      "id": "r3",
+      "text": "2. \\o{DC}=\\o{AB}=6(cm)",
+      "x": 1000,
+      "y": 570,
+      "size": 50,
+      "gn": 16
+     }
+    ],
+    "q5": [
+     {
+      "type": "write",
+      "id": "r4",
+      "text": "\\o{BD}=\\o{AC}=9(cm)",
+      "x": 1076,
+      "y": 665,
+      "size": 50,
+      "gn": 13
+     }
+    ],
+    "q9": [
+     {
+      "type": "write",
+      "id": "r4b",
+      "text": "∴ \\o{DC}=6(cm), \\o{BD}=9(cm)",
+      "x": 1076,
+      "y": 760,
+      "size": 50,
+      "gn": 22
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r4b",
+       "from": 6,
+       "to": 10
+      },
+      "pad": 6
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r4b",
+       "from": 17,
+       "to": 21
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[read13_1]]두 대각선이 항상 서로를 수직이등분하는 사각형을[[read13_1e]] [[read13_2]]모두 골라 봅시다.[[read13_2e]] [[read13_3]]첫 번째는 평행사변형, 두 번째는 직사각형, 세 번째는 마름모, 네 번째는 정사각형,[[read13_3e]] [[read13_4]]다섯 번째는 등변사다리꼴이에요.[[read13_4e]] [[q6]]두 대각선이 항상 서로를 수직이등분하는지 보기마다 따져 봐요. 첫 번째 평행사변형과 두 번째 직사각형은 대각선이 서로를 이등분하지만 항상 수직인 것은 아니에요. [[q7]]세 번째 마름모와 네 번째 정사각형은 두 대각선이 수직이고 서로를 이등분해요. 다섯 번째 등변사다리꼴은 두 대각선의 길이가 같지만 서로를 수직이등분한다고 할 수 없어요. 답은 세 번째와 [[q7-s1]]네 번째 보기입니다. 오늘은 등변사다리꼴의 성질과 여러 가지 사각형 사이의 관계를 배웠어요.",
+   "actions": {
+    "read13_1": [
+     {
+      "type": "underline",
+      "target": "#question-5-2-1",
+      "style": "line",
+      "until": "read13_1e"
+     }
+    ],
+    "read13_2": [
+     {
+      "type": "underline",
+      "target": "#question-5-2-2",
+      "style": "line",
+      "until": "read13_2e"
+     }
+    ],
+    "read13_3": [
+     {
+      "type": "underline",
+      "target": "#question-5-3",
+      "style": "line",
+      "until": "read13_3e"
+     }
+    ],
+    "read13_4": [
+     {
+      "type": "underline",
+      "target": "#question-5-4",
+      "style": "line",
+      "until": "read13_4e"
+     }
+    ],
+    "q7": [
+     {
+      "type": "write",
+      "id": "r5",
+      "text": "3. 마름모, 정사각형",
+      "x": 1000,
+      "y": 880,
+      "size": 50,
+      "gn": 12
+     },
+     {
+      "type": "write",
+      "id": "r6",
+      "text": "∴ ③, ④",
+      "x": 0,
+      "y": 880,
+      "size": 52,
+      "after": "r5",
+      "gn": 6,
+      "gap": 50
+     }
+    ],
+    "q7-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r6",
+       "from": 2,
+       "to": 5
+      },
+      "pad": 8
+     }
+    ]
+   }
+  }
+ ]
+}

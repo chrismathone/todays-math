@@ -1,0 +1,507 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-5-4-incenter",
+    "unitCode": "J20504",
+    "grade": "중2",
+    "chapter": "5. 도형의 성질",
+    "section": "삼각형의 내심"
+  },
+  "sourceRevision": "1d55504c4bfe3a7617866e119891bbc6a904a63afb801eabf39f1da53f557468",
+  "editionRevision": "50899e5b96958d1a7b0a1708bd0aaa5d5b920d1df802c981fbaba845e7ab73cb",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-5-4-incenter",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q0",
+            "action": 0,
+            "target": "#q1",
+            "until": "q0e"
+          }
+        ]
+      },
+      "prompt": "점 $I$가 $\\triangle ABC$의 내심이고 $\\angle IAB=25^\\circ$, $\\angle IBC=20^\\circ$일 때, $\\angle ICA$의 크기를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ ∠ICA=45°",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q7",
+            "action": 0,
+            "ref": "r1b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "45°",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q7",
+            "action": 1,
+            "ref": "r1b",
+            "from": 7,
+            "to": 9
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. ∠ICA=90°−(25°+20°)",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "∴ ∠ICA=45°",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "q7",
+            "action": 0,
+            "ref": "r1b"
+          }
+        }
+      ],
+      "id": "lecture:m2-5-4-incenter:1",
+      "externalId": "lecture:m2-5-4-incenter:1:50899e5b96958d1a7b0a1708",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$45^\\circ$"
+      },
+      "solution": {
+        "markdown": "내심으로 잇는 선이 각을 이등분한다. 따라서 세 반각의 합은 $90^\\circ$, C의 반각은 $90^\\circ-(25^\\circ+20^\\circ)$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 내심으로 잇는 선이 각을 이등분한다. 따라서 세 반각의 합은 $90^\\circ$, C의 반각은 $90^\\circ-(25^\\circ+20^\\circ)$이다.",
+        "각 A와 B의 전체는 50도와 40도라서 각 C는 90도이며 그 절반은 45도다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q2",
+            "action": 0,
+            "target": "#q2",
+            "until": "q2e"
+          }
+        ]
+      },
+      "prompt": "점 $I$가 $\\triangle ABC$의 내심이고 $\\angle A=70^\\circ$, $\\angle B=50^\\circ$일 때, $\\angle BIC$의 크기를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 125°",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q8",
+            "action": 1,
+            "ref": "r2e"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "125°",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q8-s1",
+            "action": 0,
+            "ref": "r2e",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. ∠C=180°−(70°+50°)=60°",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q3",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "∠IBC=25°, ∠ICB=30°",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q3b",
+            "action": 0,
+            "ref": "r2b"
+          }
+        },
+        {
+          "latex": "∠BIC=180°−(25°+30°)",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q8",
+            "action": 0,
+            "ref": "r2d"
+          }
+        },
+        {
+          "latex": "∴ 125°",
+          "source": {
+            "screen": 5,
+            "segment": 15,
+            "marker": "q8",
+            "action": 1,
+            "ref": "r2e"
+          }
+        }
+      ],
+      "id": "lecture:m2-5-4-incenter:2",
+      "externalId": "lecture:m2-5-4-incenter:2:50899e5b96958d1a7b0a1708",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$125^\\circ$"
+      },
+      "solution": {
+        "markdown": "$\\angle C=180^\\circ-70^\\circ-50^\\circ=60^\\circ$이다. BIC에서 B쪽 각은 25도, C쪽 각은 30도이므로 남은 각은 125도다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $\\angle C=180^\\circ-70^\\circ-50^\\circ=60^\\circ$이다. BIC에서 B쪽 각은 25도, C쪽 각은 30도이므로 남은 각은 125도다.",
+        "B와 C의 전체 각의 합이 $110^\\circ$라 그 반각 합은 $55^\\circ$이다. BIC의 내각 합에서 이를 뺀다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 0,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 16,
+            "marker": "q4",
+            "action": 0,
+            "target": "#q3",
+            "until": "q4e"
+          }
+        ]
+      },
+      "prompt": "점 $I$가 $\\triangle ABC$의 내심이고 $\\angle IBC=30^\\circ$, $\\angle ICB=20^\\circ$일 때, $\\angle A$의 크기를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 80°",
+          "source": {
+            "screen": 6,
+            "segment": 16,
+            "marker": "q5",
+            "action": 1,
+            "ref": "r5b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "80°",
+          "source": {
+            "screen": 6,
+            "segment": 16,
+            "marker": "q6",
+            "action": 0,
+            "ref": "r5b",
+            "from": 2,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. ∠B=2×30°=60°,",
+          "source": {
+            "screen": 6,
+            "segment": 16,
+            "marker": "q4-s1",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "∠C=2×20°=40°",
+          "source": {
+            "screen": 6,
+            "segment": 16,
+            "marker": "q4b",
+            "action": 0,
+            "ref": "r3b"
+          }
+        },
+        {
+          "latex": "∠A=180°−(60°+40°)",
+          "source": {
+            "screen": 6,
+            "segment": 16,
+            "marker": "q5",
+            "action": 0,
+            "ref": "r5"
+          }
+        },
+        {
+          "latex": "∴ 80°",
+          "source": {
+            "screen": 6,
+            "segment": 16,
+            "marker": "q5",
+            "action": 1,
+            "ref": "r5b"
+          }
+        }
+      ],
+      "id": "lecture:m2-5-4-incenter:3",
+      "externalId": "lecture:m2-5-4-incenter:3:50899e5b96958d1a7b0a1708",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$80^\\circ$"
+      },
+      "solution": {
+        "markdown": "I가 내심이므로 $\\angle B=2(30^\\circ)$, $\\angle C=2(20^\\circ)$이다. 두 각의 합을 180도에서 뺀다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. I가 내심이므로 $\\angle B=2(30^\\circ)$, $\\angle C=2(20^\\circ)$이다. 두 각의 합을 180도에서 뺀다.",
+        "삼각형 ABC의 반각 합은 90도에서 B,C의 반각 합 50도를 빼면 A의 반각은 40도다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 1,
+            "anchors": [
+              "question-6-1-1",
+              "question-6-1-2",
+              "question-6-1-3",
+              "question-6-1-4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 17,
+            "marker": "read18_1",
+            "action": 0,
+            "target": "#question-6-1-1",
+            "until": "read18_1e"
+          },
+          {
+            "screen": 6,
+            "segment": 17,
+            "marker": "read18_2",
+            "action": 0,
+            "target": "#question-6-1-2",
+            "until": "read18_2e"
+          },
+          {
+            "screen": 6,
+            "segment": 17,
+            "marker": "read18_3",
+            "action": 0,
+            "target": "#question-6-1-3",
+            "until": "read18_3e"
+          },
+          {
+            "screen": 6,
+            "segment": 17,
+            "marker": "read18_4",
+            "action": 0,
+            "target": "#question-6-1-4",
+            "until": "read18_4e"
+          }
+        ]
+      },
+      "prompt": "점 $I$가 $\\triangle ABC$의 내심이고 점 $D$, $E$, $F$는 점 $I$에서 세 변에 내린 수선의 발일 때, 옳은 것을 모두 고르시오.",
+      "choices": [
+        {
+          "label": "ㄱ.",
+          "markdown": "$\\overline{IA}=\\overline{IB}=\\overline{IC}$"
+        },
+        {
+          "label": "ㄴ.",
+          "markdown": "$\\overline{ID}=\\overline{IE}=\\overline{IF}$"
+        },
+        {
+          "label": "ㄷ.",
+          "markdown": "$\\angle IAB=\\angle IAC$"
+        }
+      ],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ ㄴ, ㄷ",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "t4",
+            "action": 0,
+            "ref": "r9"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "ㄴ, ㄷ",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "t4",
+            "action": 1,
+            "ref": "r9",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "4. ㄱ : 꼭짓점까지 → ×",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "t1",
+            "action": 0,
+            "ref": "r6"
+          }
+        },
+        {
+          "latex": "ㄴ : 변까지 → ○",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "t2",
+            "action": 0,
+            "ref": "r7"
+          }
+        },
+        {
+          "latex": "ㄷ : 이등분선 → ○",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "t3",
+            "action": 0,
+            "ref": "r8"
+          }
+        },
+        {
+          "latex": "∴ ㄴ, ㄷ",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "t4",
+            "action": 0,
+            "ref": "r9"
+          }
+        }
+      ],
+      "id": "lecture:m2-5-4-incenter:4",
+      "externalId": "lecture:m2-5-4-incenter:4:50899e5b96958d1a7b0a1708",
+      "questionType": "객관식",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "ㄴ, ㄷ"
+      },
+      "solution": {
+        "markdown": "내심으로부터 세 변까지의 수직거리는 서로 같아서 ㄴ이 맞다. AI가 각 A의 이등분선이어서 ㄷ도 맞다. ㄱ은 꼭짓점까지의 거리라 보장되지 않는다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 내심으로부터 세 변까지의 수직거리는 서로 같아서 ㄴ이 맞다. AI가 각 A의 이등분선이어서 ㄷ도 맞다. ㄱ은 꼭짓점까지의 거리라 보장되지 않는다.",
+        "I를 중심으로 세 변에 접하는 원을 생각하면 ID, IE, IF가 반지름이다. 삼각형 모양이 바뀌면 세 꼭짓점까지 거리가 같을 이유가 없다."
+      ]
+    }
+  ]
+}

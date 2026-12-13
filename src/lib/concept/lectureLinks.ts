@@ -1,4 +1,5 @@
 import "server-only";
+import { LECTURE_CHECK_PREFIX } from "@/lib/problem/lectureCheck";
 import type { ConceptLectureAdmin } from "@/contracts/conceptAdmin.contract";
 import { readableEditionSql, type TextbookActor } from "@/lib/textbook/access";
 import { textbookDb } from "@/lib/textbook/server/prismaSql";
@@ -31,7 +32,7 @@ const CHECKS = `SELECT p."id", p."unit_id" AS "unitId", p."external_id" AS "exte
   p."question_number" AS "questionNumber", p."content", p."figure_svg" AS "figureSvg"
  FROM jsonb_to_recordset($1::jsonb) AS target("unitId" uuid, "lectureId" text)
  JOIN "problem" p ON p."unit_id" = target."unitId"
-  AND starts_with(p."external_id", 'lecture:' || target."lectureId" || ':')
+  AND starts_with(p."external_id", '${LECTURE_CHECK_PREFIX}' || target."lectureId" || ':')
  WHERE p."review_status" = 'approved'
    AND (p."pool" = 'shared' OR (p."pool" = 'private' AND p."source" = 'manual' AND NOT p."direct_use_allowed"))`;
 
@@ -112,7 +113,7 @@ export async function loadLectureLinks(
   const owners = new Map<string, string>();
   const ordinals = new Map<string, number>();
   for (const { id, unitId, lectureId } of targets) {
-    const prefix = "lecture:" + lectureId + ":";
+    const prefix = LECTURE_CHECK_PREFIX + lectureId + ":";
     const rows = problems.filter(
       (p) => p.unitId === unitId && p.externalId.startsWith(prefix),
     );

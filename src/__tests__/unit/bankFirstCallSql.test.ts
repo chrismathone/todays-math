@@ -71,7 +71,7 @@ beforeAll(async () => {
     CREATE TYPE difficulty AS ENUM ('기초','기본','심화');
     CREATE TABLE unit (id uuid PRIMARY KEY,grade text,order_index integer);
     CREATE TABLE source_material (id uuid PRIMARY KEY,book_id uuid,kind text);
-    CREATE TABLE problem (id uuid PRIMARY KEY,unit_id uuid,question_group_key text,family_key text,
+    CREATE TABLE problem (id uuid PRIMARY KEY,unit_id uuid,question_group_key text,family_key text,external_id text,
       difficulty difficulty,source problem_source,source_material_id uuid,review_status review_status,
       direct_use_allowed boolean,answer text,pool problem_pool,problem_code text,question_number integer,
       actual_format text,actual_format_version text);`);

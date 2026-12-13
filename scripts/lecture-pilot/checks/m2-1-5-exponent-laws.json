@@ -1,0 +1,485 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-1-5-exponent-laws",
+    "unitCode": "J20105",
+    "grade": "중2",
+    "chapter": "1. 수와 식",
+    "section": "지수법칙"
+  },
+  "sourceRevision": "3a935383f2e22f70ac0b06cc02af03b12be488605a2b7fffd76ef5edba406e73",
+  "editionRevision": "f8c37cebfff6493f297ff98d91aa00de91e58ebaa0332133f761f8736514afdc",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-1-5-exponent-laws",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [
+    {
+      "id": "textbook-instruction-1",
+      "kind": "instruction",
+      "markdown": "다음 식을 간단히 하시오.",
+      "problemNumbers": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "source": {
+        "kind": "textbook-supplement"
+      }
+    }
+  ],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [
+        "textbook-instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n0",
+            "action": 0,
+            "target": "#q1",
+            "until": "n0e"
+          }
+        ]
+      },
+      "prompt": "$x^3\\times x^5\\times x$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x^{9}",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n1",
+            "action": 1,
+            "ref": "P1b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x^{9",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n1",
+            "action": 2,
+            "ref": "P1b",
+            "from": 2,
+            "to": 3
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. x^{3+5+1}",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n1",
+            "action": 0,
+            "ref": "P1"
+          }
+        },
+        {
+          "latex": "∴ x^{9}",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n1",
+            "action": 1,
+            "ref": "P1b"
+          }
+        }
+      ],
+      "id": "lecture:m2-1-5-exponent-laws:1",
+      "externalId": "lecture:m2-1-5-exponent-laws:1:f8c37cebfff6493f297ff98d",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x^9$"
+      },
+      "solution": {
+        "markdown": "밑이 같은 거듭제곱을 곱할 때 지수를 더해 $3+5+1=9$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 밑이 같은 거듭제곱을 곱할 때 지수를 더해 $3+5+1=9$다.",
+        "곱에 있는 $x$의 개수를 블록별로 직접 세어도 3개, 5개, 1개로 모두 9개다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [
+        "textbook-instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n2",
+            "action": 0,
+            "target": "#q2",
+            "until": "n2e"
+          }
+        ]
+      },
+      "prompt": "$(a^3)^2\\div a^4$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ a^{2}",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n3",
+            "action": 1,
+            "ref": "P3b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "a^{2",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n3",
+            "action": 2,
+            "ref": "P3b",
+            "from": 2,
+            "to": 3
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. a^{6}÷a^{4}",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n2-s1",
+            "action": 0,
+            "ref": "P2"
+          }
+        },
+        {
+          "latex": "=a^{6−4}",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n3",
+            "action": 0,
+            "ref": "P3"
+          }
+        },
+        {
+          "latex": "∴ a^{2}",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n3",
+            "action": 1,
+            "ref": "P3b"
+          }
+        }
+      ],
+      "id": "lecture:m2-1-5-exponent-laws:2",
+      "externalId": "lecture:m2-1-5-exponent-laws:2:f8c37cebfff6493f297ff98d",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$a^2$"
+      },
+      "solution": {
+        "markdown": "$(a^3)^2=a^6$에서 같은 밑을 나누므로 지수는 $6-4=2$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $(a^3)^2=a^6$에서 같은 밑을 나누므로 지수는 $6-4=2$이다.",
+        "몫 $a^2$에 제수 $a^4$를 곱하면 $a^6=(a^3)^2$로 돌아온다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [
+        "textbook-instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o0",
+            "action": 0,
+            "target": "#q3",
+            "until": "o0e"
+          }
+        ]
+      },
+      "prompt": "$\\left(-\\frac{2x^2}{y}\\right)^3$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ −\\frac{8x^{6}}{y^{3}}",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o2",
+            "action": 0,
+            "ref": "P5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "−\\frac{8x^{6}}{y^{3}}",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o2",
+            "action": 1,
+            "ref": "P5",
+            "from": 2,
+            "to": 8
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. −\\frac{2^{3}x^{6}}{y^{3}}",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o1",
+            "action": 0,
+            "ref": "P4"
+          }
+        },
+        {
+          "latex": "∴ −\\frac{8x^{6}}{y^{3}}",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o2",
+            "action": 0,
+            "ref": "P5"
+          }
+        }
+      ],
+      "id": "lecture:m2-1-5-exponent-laws:3",
+      "externalId": "lecture:m2-1-5-exponent-laws:3:f8c37cebfff6493f297ff98d",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$-\\frac{8x^6}{y^3}$"
+      },
+      "solution": {
+        "markdown": "분자와 분모를 각각 세제곱한다. $(-2)^3=-8$, $(x^2)^3=x^6$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 분자와 분모를 각각 세제곱한다. $(-2)^3=-8$, $(x^2)^3=x^6$이다.",
+        "같은 분수 세 개를 곱하면 음의 인수 3개, $x$ 인수 6개, $y$ 인수 3개가 생긴다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [
+        "textbook-instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q4"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p0",
+            "action": 0,
+            "target": "#q4",
+            "until": "p0e"
+          }
+        ]
+      },
+      "prompt": "$x^2\\times x^3\\div x^7$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\frac{1}{x^{2}}",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p3",
+            "action": 0,
+            "ref": "P8"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "\\frac{1}{x^{2}}",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p3",
+            "action": 1,
+            "ref": "P8",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "4. x^{2+3}÷x^{7}=x^{5}÷x^{7}",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p1",
+            "action": 0,
+            "ref": "P6"
+          }
+        },
+        {
+          "latex": "=\\frac{1}{x^{7−5}}",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p2",
+            "action": 0,
+            "ref": "P7"
+          }
+        },
+        {
+          "latex": "∴ \\frac{1}{x^{2}}",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p3",
+            "action": 0,
+            "ref": "P8"
+          }
+        }
+      ],
+      "id": "lecture:m2-1-5-exponent-laws:4",
+      "externalId": "lecture:m2-1-5-exponent-laws:4:f8c37cebfff6493f297ff98d",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$\\frac{1}{x^2}$"
+      },
+      "solution": {
+        "markdown": "분자의 두 거듭제곱을 곱하면 $x^5$이다. $x^7$에서 $x^5$만큼 약분하면 분모에 $x^2$가 남는다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 분자의 두 거듭제곱을 곱하면 $x^5$이다. $x^7$에서 $x^5$만큼 약분하면 분모에 $x^2$가 남는다.",
+        "제수와 결과를 곱하면 $x^7/x^2=x^5$로 처음 곱과 일치한다."
+      ]
+    }
+  ],
+  "textbookSupplements": [
+    {
+      "kind": "material",
+      "id": "textbook-instruction-1",
+      "materialKind": "instruction",
+      "problems": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "markdown": "다음 식을 간단히 하시오.",
+      "evidence": {
+        "kind": "narration",
+        "cues": [
+          {
+            "segment": 13,
+            "marker": "n0"
+          },
+          {
+            "segment": 13,
+            "marker": "n2"
+          },
+          {
+            "segment": 14,
+            "marker": "o0"
+          },
+          {
+            "segment": 15,
+            "marker": "p0"
+          }
+        ]
+      }
+    }
+  ]
+}

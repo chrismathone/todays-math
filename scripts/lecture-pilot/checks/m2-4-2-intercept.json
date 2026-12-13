@@ -1,0 +1,469 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-4-2-intercept",
+    "unitCode": "J20402",
+    "grade": "중2",
+    "chapter": "4. 함수",
+    "section": "일차함수의 그래프와 절편"
+  },
+  "sourceRevision": "e241cc594aa75911007020e4b97e0ef6de7d1c5aab2ed0e3c892080da84b3468",
+  "editionRevision": "9eb534c0db77c2ce08a9a87b256bfb709dfd906db1ba7be3c57db5403012c3c6",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-4-2-intercept",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "question-5-0"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 13,
+            "marker": "read14_1",
+            "action": 0,
+            "target": "#question-5-0",
+            "until": "read14_1e"
+          }
+        ]
+      },
+      "prompt": "$y=-3x$의 그래프를 $y$축의 방향으로 5만큼 평행이동한 그래프의 식",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ y=−3x+5",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "m1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "y=−3x+5",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "m1",
+            "action": 1,
+            "ref": "r1",
+            "from": 2,
+            "to": 8
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "∴ y=−3x+5",
+          "source": {
+            "screen": 5,
+            "segment": 13,
+            "marker": "m1",
+            "action": 0,
+            "ref": "r1"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-2-intercept:1",
+      "externalId": "lecture:m2-4-2-intercept:1:9eb534c0db77c2ce08a9a87b",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$y=-3x+5$"
+      },
+      "solution": {
+        "markdown": "$y$축 방향으로 5만큼 이동하면 각 점의 $y$좌표가 5만큼 커진다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $y$축 방향으로 5만큼 이동하면 각 점의 $y$좌표가 5만큼 커진다.",
+        "기울기가 -3인 채 원점이 $(0,5)$로 가므로 절편은 5다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "question-5-1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 14,
+            "marker": "read15_1",
+            "action": 0,
+            "target": "#question-5-1",
+            "until": "read15_1e"
+          }
+        ]
+      },
+      "prompt": "$y=\\dfrac{1}{2}x+2$의 $x$절편과 $y$절편",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x절편 −4, y절편 2",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "n3",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x절편 −4, y절편 2",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "answer15_2",
+            "action": 0,
+            "ref": "r3",
+            "from": 2,
+            "to": 14
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "0=\\frac{1}{2}x+2",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "n2",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "→ x=−4",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "n2b",
+            "action": 0,
+            "ref": "r2b"
+          }
+        },
+        {
+          "latex": "∴ x절편 −4, y절편 2",
+          "source": {
+            "screen": 5,
+            "segment": 14,
+            "marker": "n3",
+            "action": 0,
+            "ref": "r3"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-2-intercept:2",
+      "externalId": "lecture:m2-4-2-intercept:2:9eb534c0db77c2ce08a9a87b",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x$절편 $-4$, $y$절편 2"
+      },
+      "solution": {
+        "markdown": "$y=0$을 대입하면 $x=-4$, $x=0$을 대입하면 $y=2$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $y=0$을 대입하면 $x=-4$, $x=0$을 대입하면 $y=2$이다.",
+        "두 교점 $(-4,0)$과 $(0,2)$로 구한 기울기는 $2/4=\\frac12$이고 세로축 교점은 2다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 0,
+            "anchors": [
+              "question-6-0"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 15,
+            "marker": "read16_1",
+            "action": 0,
+            "target": "#question-6-0",
+            "until": "read16_1e"
+          }
+        ]
+      },
+      "prompt": "$y=2x$의 그래프를 $y$축의 방향으로 $-6$만큼 평행이동한 그래프의 $x$절편과 $y$절편",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x절편 3, y절편 −6",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "o3",
+            "action": 0,
+            "ref": "r5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x절편 3, y절편 −6",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "answer16_2",
+            "action": 0,
+            "ref": "r5",
+            "from": 2,
+            "to": 14
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "y=2x−6",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "o2",
+            "action": 0,
+            "ref": "r4"
+          }
+        },
+        {
+          "latex": "∴ x절편 3, y절편 −6",
+          "source": {
+            "screen": 6,
+            "segment": 15,
+            "marker": "o3",
+            "action": 0,
+            "ref": "r5"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-2-intercept:3",
+      "externalId": "lecture:m2-4-2-intercept:3:9eb534c0db77c2ce08a9a87b",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x$절편 3, $y$절편 $-6$"
+      },
+      "solution": {
+        "markdown": "새 관계식은 $y=2x-6$이다. $y=0$, $x=0$을 각각 넣어 두 절편을 구한다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 새 관계식은 $y=2x-6$이다. $y=0$, $x=0$을 각각 넣어 두 절편을 구한다.",
+        "원래 직선 위의 $(3,6)$과 $(0,0)$을 아래로 6씩 옮기면 $(3,0)$과 $(0,-6)$이다."
+      ]
+    },
+    {
+      "ordinal": 4,
+      "displayNumber": "4.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 1,
+            "anchors": [
+              "question-6-1"
+            ]
+          },
+          {
+            "screen": 6,
+            "block": 2,
+            "anchors": [
+              "question-6-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 16,
+            "marker": "read17_1",
+            "action": 0,
+            "target": "#question-6-1",
+            "until": "read17_1e"
+          },
+          {
+            "screen": 6,
+            "segment": 16,
+            "marker": "read17_2",
+            "action": 0,
+            "target": "#question-6-2",
+            "until": "read17_2e"
+          }
+        ]
+      },
+      "prompt": "다음 중 일차함수인 것을 모두 고르시오.",
+      "choices": [
+        {
+          "label": "①",
+          "markdown": "$y=4-x$"
+        },
+        {
+          "label": "②",
+          "markdown": "$y=x^2-3$"
+        },
+        {
+          "label": "③",
+          "markdown": "$y=\\frac{6}{x}$"
+        },
+        {
+          "label": "④",
+          "markdown": "$y=\\frac{x}{2}$"
+        }
+      ],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ ①, ④",
+          "source": {
+            "screen": 6,
+            "segment": 16,
+            "marker": "q6",
+            "action": 0,
+            "ref": "r10"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "①, ④",
+          "source": {
+            "screen": 6,
+            "segment": 16,
+            "marker": "q6-s1",
+            "action": 0,
+            "ref": "r10",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "① y=−x+4 → ○",
+          "source": {
+            "screen": 6,
+            "segment": 16,
+            "marker": "q2",
+            "action": 0,
+            "ref": "r6"
+          }
+        },
+        {
+          "latex": "② 이차식 → ×",
+          "source": {
+            "screen": 6,
+            "segment": 16,
+            "marker": "q3",
+            "action": 0,
+            "ref": "r7"
+          }
+        },
+        {
+          "latex": "③ 분모에 x → ×",
+          "source": {
+            "screen": 6,
+            "segment": 16,
+            "marker": "q4",
+            "action": 0,
+            "ref": "r8"
+          }
+        },
+        {
+          "latex": "④ y=\\frac{1}{2}x → ○",
+          "source": {
+            "screen": 6,
+            "segment": 16,
+            "marker": "q5",
+            "action": 0,
+            "ref": "r9"
+          }
+        },
+        {
+          "latex": "∴ ①, ④",
+          "source": {
+            "screen": 6,
+            "segment": 16,
+            "marker": "q6",
+            "action": 0,
+            "ref": "r10"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-2-intercept:4",
+      "externalId": "lecture:m2-4-2-intercept:4:9eb534c0db77c2ce08a9a87b",
+      "questionType": "객관식",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "①, ④"
+      },
+      "solution": {
+        "markdown": "$y=ax+b$에서 $a\\ne0$이면 일차함수다. ①과 ④의 기울기는 -1과 $\\frac12$이다. ②는 이차식, ③은 분모에 $x$가 있다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $y=ax+b$에서 $a\\ne0$이면 일차함수다. ①과 ④의 기울기는 -1과 $\\frac12$이다. ②는 이차식, ③은 분모에 $x$가 있다.",
+        "①과 ④는 같은 $x$ 증가량에 대한 $y$ 증가량이 일정하다. ②와 ③은 $x$가 한 단위씩 변할 때 증가량이 달라진다."
+      ]
+    }
+  ]
+}

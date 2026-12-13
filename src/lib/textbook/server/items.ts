@@ -21,6 +21,11 @@ import type {
 } from "@/contracts/textbookExchange.contract";
 import { textbookCanonicalizationVersion } from "@/contracts/textbookPrimitives.contract";
 import { problemIneligibleReason } from "@/lib/problemEligibility";
+import {
+  type BankScope,
+  NON_LECTURE_PROBLEM_SQL,
+  NON_LECTURE_ROW_SQL,
+} from "@/lib/problem/lectureCheck";
 
 import {
   type TextbookActor,
@@ -101,10 +106,13 @@ const PROBLEM_SQL = `
 export async function loadProblemRows(
   sql: TextbookSql,
   problemIds: readonly string[],
+  scope: BankScope = "selected",
 ): Promise<Map<string, ProblemRow>> {
   if (!problemIds.length) return new Map();
+  const guard =
+    scope === "list" ? NON_LECTURE_ROW_SQL : NON_LECTURE_PROBLEM_SQL;
   const rows = await sql.query<ProblemRow>(
-    `${PROBLEM_SQL} WHERE p."id" IN ${uuidList("$1")}`,
+    `${PROBLEM_SQL} WHERE p."id" IN ${uuidList("$1")} AND ${guard}`,
     [JSON.stringify([...new Set(problemIds)])],
   );
   return new Map(rows.map((row) => [row.id, row]));

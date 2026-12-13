@@ -1,0 +1,1272 @@
+{
+ "id": "m1-1-1-prime-power",
+ "title": "소수와 거듭제곱",
+ "grade": "중1",
+ "chapter": "1. 소인수분해",
+ "section": "소수와 거듭제곱",
+ "order": 1,
+ "unitLabel": "중1 · Ⅰ. 소인수분해",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "소수와 합성수",
+   "unit": "중1 · Ⅰ. 소인수분해",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>소수</b> &nbsp;1보다 큰 자연수 중에서 <span id=\"d-prime\">1과 자기 자신만을 약수로 가지는 수</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<b>합성수</b> &nbsp;1보다 큰 자연수 중에서 <span id=\"d-comp\">소수가 아닌 수</span>"
+    },
+    {
+     "kind": "sub",
+     "html": "알아 둘 것"
+    },
+    {
+     "kind": "step",
+     "html": "① <span id=\"k1\">1은 소수도 합성수도 아니다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② 소수의 약수는 <span id=\"k2\">2개</span>, 합성수의 약수는 <span id=\"k2b\">3개 이상</span>이다."
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"k3\">짝수인 소수는 2 하나뿐이다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "1",
+   "heading": "소수 찾기",
+   "unit": "중1 · Ⅰ. 소인수분해",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "1부터 20까지의 자연수에서 소수를 찾는 방법"
+    },
+    {
+     "kind": "step",
+     "html": "① 1은 소수가 아니므로 지운다."
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"s2\">2 자신을 제외한 2의 배수</span>를 지운다."
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"s3\">3 자신을 제외한 3의 배수</span>를 지운다."
+    },
+    {
+     "kind": "step",
+     "html": "④ 5, 7, … 도 같은 방법으로 되풀이한다."
+    },
+    {
+     "kind": "line",
+     "html": "→ <span id=\"sieve\">에라토스테네스의 체</span>"
+    },
+    {
+     "kind": "box",
+     "html": "1부터 20까지의 소수<br><span id=\"s-res\">2, 3, 5, 7, 11, 13, 17, 19</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "2",
+   "heading": "거듭제곱",
+   "unit": "중1 · Ⅰ. 소인수분해",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "같은 수를 여러 번 곱한 것을 간단히 나타낸 것을 <span id=\"p-def\">거듭제곱</span>이라 한다."
+    },
+    {
+     "kind": "line",
+     "html": "$2\\times2\\times2=2^3$ &nbsp;(2의 세제곱)"
+    },
+    {
+     "kind": "line",
+     "html": "<b>밑</b> &nbsp;<span id=\"p-base\">곱한 수</span> &nbsp;&nbsp;&nbsp; <b>지수</b> &nbsp;<span id=\"p-exp\">곱한 횟수</span>"
+    },
+    {
+     "kind": "line",
+     "html": "밑이 다르면 같은 수끼리 묶는다.<br>$2\\times2\\times3\\times3\\times3=2^2\\times3^3$"
+    },
+    {
+     "kind": "sub",
+     "html": "주의"
+    },
+    {
+     "kind": "step",
+     "html": "<span id=\"p-warn\">$2^3$ 과 $2\\times3$ 은 다르다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "$5=5^1$ 로 볼 수 있다."
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중1 · Ⅰ. 소인수분해",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. 다음 중 소수를 모두 고르시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span style=\"font-size:36px;word-spacing:28px;padding-left:40px\"><span id=\"q-1\">1</span>, <span id=\"q-9\">9</span>, <span id=\"q-13\">13</span>, <span id=\"q-21\">21</span>, <span id=\"q-29\">29</span>, <span id=\"q-39\">39</span></span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. $2\\times2\\times7\\times7\\times7$ 을 거듭제곱으로 나타내시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q3\">3. $3^4$ 의 밑과 지수를 말하시오.</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "오늘은 소인수분해 단원의 첫 시간으로, [[a0]]소수와 합성수, 그리고 거듭제곱을 배워 볼게요. 먼저 약수부터 떠올려 봅시다. 어떤 수를 나누어떨어지게 하는 수를, 그 수의 약수라고 했죠.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]2의 약수는 1과 2예요. [[b2]]3의 약수는 1과 3이죠. [[b3]]4는 1, 2, 4로 나누어떨어져요. [[b4]]5의 약수는 1과 5예요. [[b5]]마지막으로 6의 약수는 1, 2, 3, 6입니다.",
+   "actions": {
+    "b1": [
+     {
+      "type": "write",
+      "id": "v2",
+      "text": "2 : 1, 2",
+      "x": 1000,
+      "y": 230,
+      "size": 58,
+      "gn": 8
+     }
+    ],
+    "b2": [
+     {
+      "type": "write",
+      "id": "v3",
+      "text": "3 : 1, 3",
+      "x": 1000,
+      "y": 330,
+      "size": 58,
+      "gn": 8
+     }
+    ],
+    "b3": [
+     {
+      "type": "write",
+      "id": "v4",
+      "text": "4 : 1, 2, 4",
+      "x": 1000,
+      "y": 430,
+      "size": 58,
+      "gn": 11
+     }
+    ],
+    "b4": [
+     {
+      "type": "write",
+      "id": "v5",
+      "text": "5 : 1, 5",
+      "x": 1000,
+      "y": 530,
+      "size": 58,
+      "gn": 8
+     }
+    ],
+    "b5": [
+     {
+      "type": "write",
+      "id": "v6",
+      "text": "6 : 1, 2, 3, 6",
+      "x": 1000,
+      "y": 630,
+      "size": 58,
+      "gn": 14
+     }
+    ]
+   }
+  },
+  {
+   "say": "약수의 개수를 세어 보면, [[c1]]2와 [[c1b]]3과 [[c1c]]5는 약수가 딱 두 개예요. [[c2]]1과 자기 자신뿐이죠. 이런 수를 소수라고 합니다.",
+   "actions": {
+    "c1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "v2",
+       "from": 0,
+       "to": 0
+      },
+      "pad": 10
+     }
+    ],
+    "c1b": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "v3",
+       "from": 0,
+       "to": 0
+      },
+      "pad": 10
+     }
+    ],
+    "c1c": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "v5",
+       "from": 0,
+       "to": 0
+      },
+      "pad": 10
+     }
+    ],
+    "c2": [
+     {
+      "type": "underline",
+      "target": "#d-prime",
+      "style": "wave",
+      "emphasisCue": "1과 자기 자신뿐이죠"
+     }
+    ]
+   }
+  },
+  {
+   "say": "반면에 [[d1]]4와 [[d1b]]6은 약수가 세 개 이상이에요. 1과 자기 자신 말고도 [[d2]]다른 약수가 있죠. 이런 수를 합성수라고 합니다.",
+   "actions": {
+    "d1": [
+     {
+      "type": "loop",
+      "refs": [
+       "v4"
+      ],
+      "pad": 12,
+      "emphasisCue": "4"
+     }
+    ],
+    "d1b": [
+     {
+      "type": "loop",
+      "refs": [
+       "v6"
+      ],
+      "pad": 12,
+      "emphasisCue": "6"
+     }
+    ],
+    "d2": [
+     {
+      "type": "underline",
+      "target": "#d-comp",
+      "style": "wave",
+      "emphasisCue": "다른 약수가 있죠"
+     }
+    ]
+   }
+  },
+  {
+   "say": "그럼 1은 어떨까요? [[e1]]1의 약수는 1 하나뿐이에요. 약수가 두 개가 아니니까 소수가 아니고, 다른 약수가 더 있는 것도 아니니까 합성수도 아니에요. 그래서 [[e2]]1은 소수도 아니고 합성수도 아닙니다.",
+   "actions": {
+    "e1": [
+     {
+      "type": "write",
+      "id": "v1",
+      "text": "1 : 1",
+      "x": 1000,
+      "y": 730,
+      "size": 58,
+      "gn": 5
+     }
+    ],
+    "e2": [
+     {
+      "type": "underline",
+      "target": "#k1",
+      "style": "line",
+      "emphasisCue": "1은 소수도 아니고 합성수도 아닙니다"
+     }
+    ]
+   }
+  },
+  {
+   "say": "정리하면, 소수는 약수가 [[f1]]두 개, 합성수는 약수가 [[f1b]]세 개 이상이에요. 그리고 [[f2]]2는 짝수인데도 소수예요. 2보다 큰 짝수는 모두 2로 나누어떨어지니까 전부 합성수죠. [[f3]]그래서 짝수인 소수는 2 하나뿐입니다.",
+   "actions": {
+    "f1": [
+     {
+      "type": "underline",
+      "target": "#k2",
+      "style": "line"
+     }
+    ],
+    "f1b": [
+     {
+      "type": "underline",
+      "target": "#k2b",
+      "style": "line"
+     }
+    ],
+    "f2": [
+     {
+      "type": "underline",
+      "target": "#k3",
+      "style": "line",
+      "emphasisCue": "2는 짝수인데도 소수예요"
+     }
+    ],
+    "f3": [
+     {
+      "type": "write",
+      "id": "ev",
+      "text": "짝수인 소수는 2뿐",
+      "x": 1000,
+      "y": 860,
+      "size": 54,
+      "gn": 10
+     }
+    ]
+   }
+  },
+  {
+   "say": "이번에는 1부터 20까지의 수 가운데 [[g1]]소수를 모두 찾아볼게요. 칠판에 수를 먼저 적겠습니다. [[g2]]첫째 줄에 1부터 5까지, [[g3]]둘째 줄에 6부터 10까지, [[g4]]셋째 줄에 11부터 15까지, [[g5]]넷째 줄에 16부터 20까지 적었어요.",
+   "actions": {
+    "g1": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line",
+      "emphasisCue": "소수를 모두 찾아볼게요"
+     }
+    ],
+    "g2": [
+     {
+      "type": "write",
+      "id": "n1",
+      "text": "1",
+      "x": 1056,
+      "y": 300,
+      "size": 62,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "n2",
+      "text": "2",
+      "x": 1221,
+      "y": 300,
+      "size": 62,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "n3",
+      "text": "3",
+      "x": 1386,
+      "y": 300,
+      "size": 62,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "n4",
+      "text": "4",
+      "x": 1551,
+      "y": 300,
+      "size": 62,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "n5",
+      "text": "5",
+      "x": 1716,
+      "y": 300,
+      "size": 62,
+      "gn": 1
+     }
+    ],
+    "g3": [
+     {
+      "type": "write",
+      "id": "n6",
+      "text": "6",
+      "x": 1056,
+      "y": 450,
+      "size": 62,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "n7",
+      "text": "7",
+      "x": 1221,
+      "y": 450,
+      "size": 62,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "n8",
+      "text": "8",
+      "x": 1386,
+      "y": 450,
+      "size": 62,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "n9",
+      "text": "9",
+      "x": 1551,
+      "y": 450,
+      "size": 62,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "n10",
+      "text": "10",
+      "x": 1700,
+      "y": 450,
+      "size": 62,
+      "gn": 2
+     }
+    ],
+    "g4": [
+     {
+      "type": "write",
+      "id": "n11",
+      "text": "11",
+      "x": 1040,
+      "y": 600,
+      "size": 62,
+      "gn": 2
+     },
+     {
+      "type": "write",
+      "id": "n12",
+      "text": "12",
+      "x": 1205,
+      "y": 600,
+      "size": 62,
+      "gn": 2
+     },
+     {
+      "type": "write",
+      "id": "n13",
+      "text": "13",
+      "x": 1370,
+      "y": 600,
+      "size": 62,
+      "gn": 2
+     },
+     {
+      "type": "write",
+      "id": "n14",
+      "text": "14",
+      "x": 1535,
+      "y": 600,
+      "size": 62,
+      "gn": 2
+     },
+     {
+      "type": "write",
+      "id": "n15",
+      "text": "15",
+      "x": 1700,
+      "y": 600,
+      "size": 62,
+      "gn": 2
+     }
+    ],
+    "g5": [
+     {
+      "type": "write",
+      "id": "n16",
+      "text": "16",
+      "x": 1040,
+      "y": 750,
+      "size": 62,
+      "gn": 2
+     },
+     {
+      "type": "write",
+      "id": "n17",
+      "text": "17",
+      "x": 1205,
+      "y": 750,
+      "size": 62,
+      "gn": 2
+     },
+     {
+      "type": "write",
+      "id": "n18",
+      "text": "18",
+      "x": 1370,
+      "y": 750,
+      "size": 62,
+      "gn": 2
+     },
+     {
+      "type": "write",
+      "id": "n19",
+      "text": "19",
+      "x": 1535,
+      "y": 750,
+      "size": 62,
+      "gn": 2
+     },
+     {
+      "type": "write",
+      "id": "n20",
+      "text": "20",
+      "x": 1700,
+      "y": 750,
+      "size": 62,
+      "gn": 2
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "먼저 [[h1]]1은 소수가 아니니까 지웁니다. [[h2]]2는 소수니까 동그라미를 치고, [[h3]]2 자신을 뺀 나머지 2의 배수는 지워요. [[h4]]4부터 [[h5]]20까지 하나 걸러 하나씩 지우면 돼요. 이 수들은 2보다 크고 2로 나누어떨어지니까 합성수예요.",
+   "actions": {
+    "h1": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "n1",
+       "from": 0,
+       "to": 99
+      }
+     }
+    ],
+    "h2": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "n2",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 14
+     }
+    ],
+    "h3": [
+     {
+      "type": "underline",
+      "target": "#s2",
+      "style": "line",
+      "emphasisCue": "2 자신을 뺀 나머지 2의 배수"
+     }
+    ],
+    "h4": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "n4",
+       "from": 0,
+       "to": 99
+      }
+     }
+    ],
+    "h5": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "n20",
+       "from": 0,
+       "to": 99
+      }
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "n6",
+       "from": 0,
+       "to": 99
+      }
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "n8",
+       "from": 0,
+       "to": 99
+      }
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "n10",
+       "from": 0,
+       "to": 99
+      }
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "n12",
+       "from": 0,
+       "to": 99
+      }
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "n14",
+       "from": 0,
+       "to": 99
+      }
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "n16",
+       "from": 0,
+       "to": 99
+      }
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "n18",
+       "from": 0,
+       "to": 99
+      }
+     }
+    ]
+   }
+  },
+  {
+   "say": "다음으로 동그라미도 없고 지워지지도 않은 수 중 가장 작은 [[i1]]3에 동그라미를 쳐요. [[i2]]3 자신을 뺀 나머지 3의 배수는 지워요. 그중 아직 남아 있는 수는 [[i3]]9와 [[i4]]15예요.",
+   "actions": {
+    "i1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "n3",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 14
+     }
+    ],
+    "i2": [
+     {
+      "type": "underline",
+      "target": "#s3",
+      "style": "line",
+      "emphasisCue": "3 자신을 뺀 나머지 3의 배수"
+     }
+    ],
+    "i3": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "n9",
+       "from": 0,
+       "to": 99
+      }
+     }
+    ],
+    "i4": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "n15",
+       "from": 0,
+       "to": 99
+      }
+     }
+    ]
+   }
+  },
+  {
+   "say": "그다음 남은 [[j1]]5에 동그라미를 칩니다. 5보다 큰 5의 배수인 10, 15, 20은 이미 지워져 있죠. 2, 3, 5 중 어느 수로도 나누어떨어지지 않는 합성수를 1보다 큰 두 수의 곱으로 나타내면, 두 수가 모두 7 이상이어야 해요. 7 곱하기 7만 해도 20을 넘으니 그런 합성수는 없어요. 그래서 나머지 [[j2]]7, [[j3]]11, [[j4]]13, [[j5]]17, [[j6]]19도 모두 소수입니다.",
+   "actions": {
+    "j1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "n5",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 14
+     }
+    ],
+    "j2": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "n7",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 12
+     }
+    ],
+    "j3": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "n11",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 12
+     }
+    ],
+    "j4": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "n13",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 12
+     }
+    ],
+    "j5": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "n17",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 12
+     }
+    ],
+    "j6": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "n19",
+       "from": 0,
+       "to": 99
+      },
+      "pad": 12
+     }
+    ]
+   }
+  },
+  {
+   "say": "이렇게 배수를 차례로 지워 가며 소수를 걸러 내는 방법을, [[k1]]에라토스테네스의 체라고 해요. 1부터 20까지의 소수는 [[k2]]2, 3, 5, 7, 11, 13, 17, 19, 모두 여덟 개입니다.",
+   "actions": {
+    "k1": [
+     {
+      "type": "underline",
+      "target": "#sieve",
+      "style": "line"
+     }
+    ],
+    "k2": [
+     {
+      "type": "underline",
+      "target": "#s-res",
+      "style": "wave"
+     }
+    ]
+   }
+  },
+  {
+   "say": "이제 [[l1]]거듭제곱입니다. [[l2]]2 곱하기 2 곱하기 2처럼 같은 수를 여러 번 곱할 때, [[l3]]이것을 간단히 2의 세제곱이라고 쓰고, 그렇게 읽어요.",
+   "actions": {
+    "l1": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "l2": [
+     {
+      "type": "write",
+      "id": "p1",
+      "text": "2×2×2",
+      "x": 1000,
+      "y": 300,
+      "size": 66,
+      "gn": 5
+     }
+    ],
+    "l3": [
+     {
+      "type": "write",
+      "id": "p2",
+      "text": "=2^3",
+      "x": 1190,
+      "y": 300,
+      "size": 66,
+      "gn": 3
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "크게 쓴 [[m1]]2를 [[m1b]]밑이라고 해요. [[m1c]]곱하는 수죠. 오른쪽 위에 작게 쓴 [[m2]]3을 [[m2b]]지수라고 하고, [[m2c]]곱한 횟수를 나타냅니다.",
+   "actions": {
+    "m1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "p2",
+       "from": 1,
+       "to": 1
+      },
+      "pad": 3
+     }
+    ],
+    "m1b": [
+     {
+      "type": "write",
+      "id": "lb",
+      "text": "밑",
+      "x": 1237,
+      "y": 405,
+      "size": 44,
+      "gn": 1
+     }
+    ],
+    "m1c": [
+     {
+      "type": "underline",
+      "target": "#p-base",
+      "style": "line",
+      "emphasisCue": "곱하는 수"
+     }
+    ],
+    "m2": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "p2",
+       "from": 2,
+       "to": 2
+      },
+      "pad": 2
+     }
+    ],
+    "m2b": [
+     {
+      "type": "write",
+      "id": "lx",
+      "text": "지수",
+      "x": 1262,
+      "y": 195,
+      "size": 44,
+      "gn": 2
+     }
+    ],
+    "m2c": [
+     {
+      "type": "underline",
+      "target": "#p-exp",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[n1]]그러니까 3의 네제곱은 3을 네 번 곱한 것이고, [[n2]]5의 제곱은 5를 두 번 곱한 거예요.",
+   "actions": {
+    "n1": [
+     {
+      "type": "write",
+      "id": "p3",
+      "text": "3×3×3×3=3^4",
+      "x": 1000,
+      "y": 520,
+      "size": 58,
+      "gn": 10
+     }
+    ],
+    "n2": [
+     {
+      "type": "write",
+      "id": "p4",
+      "text": "5×5=5^2",
+      "x": 1000,
+      "y": 630,
+      "size": 58,
+      "gn": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[o1]]밑이 다른 수가 섞여 있으면, 같은 수끼리 따로 묶어요. [[o2]]2 곱하기 2 곱하기 3 곱하기 3 곱하기 3은, [[o3]]2의 제곱 곱하기 3의 세제곱입니다.",
+   "actions": {
+    "o2": [
+     {
+      "type": "write",
+      "id": "p5",
+      "text": "2×2×3×3×3",
+      "x": 1000,
+      "y": 750,
+      "size": 58,
+      "gn": 9
+     }
+    ],
+    "o3": [
+     {
+      "type": "write",
+      "id": "p6",
+      "text": "=2^2×3^3",
+      "x": 1040,
+      "y": 850,
+      "size": 58,
+      "gn": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "여기서 많이 하는 실수가 하나 있어요. [[q1]]2의 세제곱을 2 곱하기 3으로 착각하는 거예요. [[q2]]2의 세제곱은 2를 세 번 곱하니까 [[q4]]8이고, [[q3]]2 곱하기 3은 [[q5]]6이죠. 둘은 전혀 다른 값입니다. 그리고 5처럼 한 번만 곱한 수는, 5의 1제곱으로 볼 수도 있어요.",
+   "actions": {
+    "q1": [
+     {
+      "type": "underline",
+      "target": "#p-warn",
+      "style": "line",
+      "emphasisCue": "2의 세제곱을 2 곱하기 3으로 착각하는 거예요"
+     }
+    ],
+    "q2": [
+     {
+      "type": "write",
+      "id": "w1",
+      "text": "2^3=8",
+      "x": 1000,
+      "y": 960,
+      "size": 54,
+      "gn": 4
+     }
+    ],
+    "q3": [
+     {
+      "type": "write",
+      "id": "w2",
+      "text": "2×3=6",
+      "x": 1300,
+      "y": 960,
+      "size": 54,
+      "gn": 5
+     }
+    ],
+    "q4": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "w1",
+       "from": 3,
+       "to": 3
+      },
+      "pad": 8
+     }
+    ],
+    "q5": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "w2",
+       "from": 4,
+       "to": 4
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "배운 내용을 문제로 확인해 볼게요. 첫 번째, [[r1]][[read_q1]]다음 중 소수를 모두 골라 볼게요.[[read_q1_end]] [[read_q_1]]일,[[read_q_1_end]] [[read_q_9]]구,[[read_q_9_end]] [[read_q_13]]십삼,[[read_q_13_end]] [[read_q_21]]이십일,[[read_q_21_end]] [[read_q_29]]이십구,[[read_q_29_end]] [[read_q_39]]삼십구예요.[[read_q_39_end]] [[r2]]1은 소수가 아니죠. [[r3]]9는 3으로 나누어떨어지니까 합성수예요. [[r4]]21은 3 곱하기 7, [[r5]]39는 3 곱하기 13이라서 둘 다 합성수예요. 13은 앞에서 소수로 확인했어요. 29는 2, 3, 5로 나누어떨어지지 않아요. 7 이상의 두 수를 곱하면 적어도 49이니, 29를 1보다 큰 두 수의 곱으로 만들 수 없어요. 따라서 답은 [[r6]]13과 [[r7]]29입니다[[r8]].",
+   "actions": {
+    "r2": [
+     {
+      "type": "strike",
+      "target": "#q-1"
+     }
+    ],
+    "r3": [
+     {
+      "type": "strike",
+      "target": "#q-9"
+     },
+     {
+      "type": "write",
+      "id": "t9",
+      "text": "9=3×3",
+      "x": 1000,
+      "y": 260,
+      "size": 58,
+      "gn": 5
+     }
+    ],
+    "r4": [
+     {
+      "type": "strike",
+      "target": "#q-21"
+     },
+     {
+      "type": "write",
+      "id": "t21",
+      "text": "21=3×7",
+      "x": 1000,
+      "y": 360,
+      "size": 58,
+      "gn": 6
+     }
+    ],
+    "r5": [
+     {
+      "type": "strike",
+      "target": "#q-39"
+     },
+     {
+      "type": "write",
+      "id": "t39",
+      "text": "39=3×13",
+      "x": 1000,
+      "y": 460,
+      "size": 58,
+      "gn": 7
+     }
+    ],
+    "r6": [
+     {
+      "type": "circle",
+      "target": "#q-13",
+      "pad": 8
+     }
+    ],
+    "r7": [
+     {
+      "type": "circle",
+      "target": "#q-29",
+      "pad": 8
+     }
+    ],
+    "r8": [
+     {
+      "type": "write",
+      "id": "a1",
+      "text": "∴ 13, 29",
+      "x": 1350,
+      "y": 460,
+      "size": 58,
+      "gn": 8
+     }
+    ],
+    "read_q1": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "read_q1_end"
+     }
+    ],
+    "read_q_1": [
+     {
+      "type": "underline",
+      "target": "#q-1",
+      "style": "line",
+      "until": "read_q_1_end"
+     }
+    ],
+    "read_q_9": [
+     {
+      "type": "underline",
+      "target": "#q-9",
+      "style": "line",
+      "until": "read_q_9_end"
+     }
+    ],
+    "read_q_13": [
+     {
+      "type": "underline",
+      "target": "#q-13",
+      "style": "line",
+      "until": "read_q_13_end"
+     }
+    ],
+    "read_q_21": [
+     {
+      "type": "underline",
+      "target": "#q-21",
+      "style": "line",
+      "until": "read_q_21_end"
+     }
+    ],
+    "read_q_29": [
+     {
+      "type": "underline",
+      "target": "#q-29",
+      "style": "line",
+      "until": "read_q_29_end"
+     }
+    ],
+    "read_q_39": [
+     {
+      "type": "underline",
+      "target": "#q-39",
+      "style": "line",
+      "until": "read_q_39_end"
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "두 번째, [[s1]]2 곱하기 2 곱하기 7 곱하기 7 곱하기 7을 거듭제곱으로 나타내 볼게요. [[s2]]2를 두 번 곱했으니 2의 제곱, [[s3]]7을 세 번 곱했으니 7의 세제곱. [[s4]]답은 2의 제곱 곱하기 7의 세제곱입니다.",
+   "actions": {
+    "s1": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line"
+     }
+    ],
+    "s2": [
+     {
+      "type": "write",
+      "id": "t2",
+      "text": "2×2×7×7×7",
+      "x": 1000,
+      "y": 600,
+      "size": 58,
+      "gn": 9
+     },
+     {
+      "type": "underline",
+      "target": {
+       "ref": "t2",
+       "from": 0,
+       "to": 2
+      },
+      "style": "line",
+      "emphasisCue": "2를 두 번 곱했으니"
+     }
+    ],
+    "s3": [
+     {
+      "type": "underline",
+      "target": {
+       "ref": "t2",
+       "from": 4,
+       "to": 8
+      },
+      "style": "line",
+      "emphasisCue": "7을 세 번 곱했으니"
+     }
+    ],
+    "s4": [
+     {
+      "type": "write",
+      "id": "a2",
+      "text": "∴ 2^2×7^3",
+      "x": 1000,
+      "y": 710,
+      "size": 58,
+      "gn": 7
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "a2",
+       "from": 2,
+       "to": 6
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[t1]]3의 네제곱에서 밑과 지수를 각각 말해 볼게요.[[t1e]] [[t2]]크게 쓴 3이 밑, [[t3]]오른쪽 위에 작게 쓴 4가 지수예요. 3을 네 번 곱한다는 뜻이죠.",
+   "actions": {
+    "t1": [
+     {
+      "type": "underline",
+      "target": "#q3",
+      "style": "line",
+      "emphasisCue": "3의 네제곱에서 크게 쓴 3이 밑, 오른쪽 위에 작게 쓴 4가 지수예요",
+      "until": "t1e"
+     }
+    ],
+    "t2": [
+     {
+      "type": "write",
+      "id": "a3",
+      "text": "∴ 밑 : 3",
+      "x": 1000,
+      "y": 860,
+      "size": 58,
+      "gn": 7
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "a3",
+       "from": 6,
+       "to": 6
+      },
+      "pad": 6
+     }
+    ],
+    "t3": [
+     {
+      "type": "write",
+      "id": "a4",
+      "text": "∴ 지수 : 4",
+      "x": 1350,
+      "y": 860,
+      "size": 58,
+      "gn": 8
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "a4",
+       "from": 7,
+       "to": 7
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "오늘은 소수와 합성수, 그리고 거듭제곱을 배웠어요. 다음 시간에는 오늘 배운 두 가지를 합쳐서, 자연수를 소수들의 곱으로 나타내는 소인수분해를 배워 보겠습니다.",
+   "actions": {}
+  }
+ ]
+}

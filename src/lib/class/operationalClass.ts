@@ -16,6 +16,6 @@ export function operationalClassListWhere(
   return { AND: [scope, operationalClassWhere(now)] };
 }
 
-/** 사진 채점은 Prisma 대신 SQL을 쓴다. c.closed_at은 UTC 기준 timestamp다. */
+/** 잠금 대기 전 트랜잭션 시작 시각을 쓰지 않는다. c.closed_at은 UTC 기준 timestamp다. */
 export const OPERATIONAL_CLASS_SQL =
-  "c.active AND (c.closed_at IS NULL OR c.closed_at > (CURRENT_TIMESTAMP AT TIME ZONE 'UTC'))";
+  "c.active AND (c.closed_at IS NULL OR c.closed_at > (statement_timestamp() AT TIME ZONE 'UTC'))";

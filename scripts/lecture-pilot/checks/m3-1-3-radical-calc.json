@@ -1,0 +1,342 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m3-1-3-radical-calc",
+    "unitCode": "J30103",
+    "grade": "중3",
+    "chapter": "1. 실수와 그 계산",
+    "section": "근호를 포함한 식의 계산"
+  },
+  "sourceRevision": "ada274ad0852f0c86182aa8253ff787dc768f5fe1f546388319430740fe0e641",
+  "editionRevision": "5e5a0c81dcaa0494b6e07fae3508a828b9a6fbcff323b3e920057b31c24761fd",
+  "video": {
+    "registrationJobId": "lecture-pilot:m3-1-3-radical-calc",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 17,
+            "marker": "r0",
+            "action": 0,
+            "target": "#q1",
+            "until": "r0e"
+          }
+        ]
+      },
+      "prompt": "$\\sqrt{3}\\times\\sqrt{15}$를 $a\\sqrt{b}$ 꼴로 나타내시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 3\\sqrt{5}",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "r3",
+            "action": 0,
+            "ref": "a1c"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "3\\sqrt{5}",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "r3",
+            "action": 1,
+            "ref": "a1c",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "\\sqrt{3}×\\sqrt{15}=\\sqrt{45}",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "r1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "latex": "=\\sqrt{3^2×5}",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "r2",
+            "action": 0,
+            "ref": "a1b"
+          }
+        },
+        {
+          "latex": "∴ 3\\sqrt{5}",
+          "source": {
+            "screen": 6,
+            "segment": 17,
+            "marker": "r3",
+            "action": 0,
+            "ref": "a1c"
+          }
+        }
+      ],
+      "id": "lecture:m3-1-3-radical-calc:1",
+      "externalId": "lecture:m3-1-3-radical-calc:1:5e5a0c81dcaa0494b6e07fae",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$3\\sqrt5$"
+      },
+      "solution": {
+        "markdown": "근호를 합쳐 $\\sqrt{45}=\\sqrt{9\\times5}=3\\sqrt5$로 쓴다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 근호를 합쳐 $\\sqrt{45}=\\sqrt{9\\times5}=3\\sqrt5$로 쓴다.",
+        "$3\\sqrt5$와 $\\sqrt3\\sqrt{15}$는 양수이고 제곱이 모두 45다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 18,
+            "marker": "s0",
+            "action": 0,
+            "target": "#q2",
+            "until": "s0e"
+          }
+        ]
+      },
+      "prompt": "$\\dfrac{6}{\\sqrt{3}}$의 분모를 유리화하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 2\\sqrt{3}",
+          "source": {
+            "screen": 6,
+            "segment": 18,
+            "marker": "s2",
+            "action": 0,
+            "ref": "a2b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "2\\sqrt{3}",
+          "source": {
+            "screen": 6,
+            "segment": 18,
+            "marker": "s2",
+            "action": 1,
+            "ref": "a2b",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "\\frac{6}{\\sqrt{3}}=\\frac{6\\sqrt{3}}{3}",
+          "source": {
+            "screen": 6,
+            "segment": 18,
+            "marker": "s1",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "latex": "∴ 2\\sqrt{3}",
+          "source": {
+            "screen": 6,
+            "segment": 18,
+            "marker": "s2",
+            "action": 0,
+            "ref": "a2b"
+          }
+        }
+      ],
+      "id": "lecture:m3-1-3-radical-calc:2",
+      "externalId": "lecture:m3-1-3-radical-calc:2:5e5a0c81dcaa0494b6e07fae",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$2\\sqrt3$"
+      },
+      "solution": {
+        "markdown": "분자와 분모에 $\\sqrt3$을 곱하면 $\\frac{6\\sqrt3}{3}=2\\sqrt3$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 분자와 분모에 $\\sqrt3$을 곱하면 $\\frac{6\\sqrt3}{3}=2\\sqrt3$이다.",
+        "유리화한 식에 원래 분모 $\\sqrt3$을 곱하면 6이 복원된다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 19,
+            "marker": "t0",
+            "action": 0,
+            "target": "#q3",
+            "until": "t0e"
+          }
+        ]
+      },
+      "prompt": "$\\sqrt{48}-\\sqrt{27}+\\sqrt{3}$을 계산하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 2\\sqrt{3}",
+          "source": {
+            "screen": 6,
+            "segment": 19,
+            "marker": "t3",
+            "action": 0,
+            "ref": "a3d"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "2\\sqrt{3}",
+          "source": {
+            "screen": 6,
+            "segment": 19,
+            "marker": "t3",
+            "action": 1,
+            "ref": "a3d",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "\\sqrt{48}-\\sqrt{27}+\\sqrt{3}",
+          "source": {
+            "screen": 6,
+            "segment": 19,
+            "marker": "tsetup",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "=4\\sqrt{3}-3\\sqrt{3}+\\sqrt{3}",
+          "source": {
+            "screen": 6,
+            "segment": 19,
+            "marker": "t1",
+            "action": 0,
+            "ref": "a3b"
+          }
+        },
+        {
+          "latex": "=(4-3+1)\\sqrt{3}",
+          "source": {
+            "screen": 6,
+            "segment": 19,
+            "marker": "t2",
+            "action": 0,
+            "ref": "a3c"
+          }
+        },
+        {
+          "latex": "∴ 2\\sqrt{3}",
+          "source": {
+            "screen": 6,
+            "segment": 19,
+            "marker": "t3",
+            "action": 0,
+            "ref": "a3d"
+          }
+        }
+      ],
+      "id": "lecture:m3-1-3-radical-calc:3",
+      "externalId": "lecture:m3-1-3-radical-calc:3:5e5a0c81dcaa0494b6e07fae",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$2\\sqrt3$"
+      },
+      "solution": {
+        "markdown": "$\\sqrt{48}=4\\sqrt3$, $\\sqrt{27}=3\\sqrt3$이다. 동류항의 계수는 $4-3+1=2$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $\\sqrt{48}=4\\sqrt3$, $\\sqrt{27}=3\\sqrt3$이다. 동류항의 계수는 $4-3+1=2$다.",
+        "$\\sqrt{27}-\\sqrt3=3\\sqrt3-\\sqrt3=2\\sqrt3$이다. $\\sqrt{48}=4\\sqrt3$에서 이를 빼면 같은 결과다."
+      ]
+    }
+  ]
+}

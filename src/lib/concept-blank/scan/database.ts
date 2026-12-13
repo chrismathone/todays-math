@@ -11,6 +11,15 @@ export interface ScanDatabase extends ScanSql {
   transaction<T>(run: (tx: ScanSql) => Promise<T>): Promise<T>;
 }
 
+export class ScanAccessError extends Error {
+  constructor(
+    message: string,
+    readonly status = 403,
+  ) {
+    super(message);
+    this.name = "ScanAccessError";
+  }
+}
 export class ScanUnavailableError extends Error {
   readonly status = 503;
   constructor() {

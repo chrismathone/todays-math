@@ -1,0 +1,378 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-2-7-apply-salt",
+    "unitCode": "J20207",
+    "grade": "중2",
+    "chapter": "2. 부등식",
+    "section": "일차부등식의 활용(농도)"
+  },
+  "sourceRevision": "a3b040d4001baf935aba6bffe54b615e085796be69148dd3c268c2e265dd1fe3",
+  "editionRevision": "19585cce6d10923f8ef097dc556774f1f98186b4966ef2864b151d79b7fd8cb9",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-2-7-apply-salt",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "question-4-0-1",
+              "question-4-0-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "read13_1",
+            "action": 0,
+            "target": "#question-4-0-1",
+            "until": "read13_1e"
+          },
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "read13_2",
+            "action": 0,
+            "target": "#question-4-0-2",
+            "until": "read13_2e"
+          }
+        ]
+      },
+      "prompt": "12%의 소금물 500g에 물을 넣어 농도가 10% 이하가 되게 하려면 물을 몇 g 이상 넣어야 하는가?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 100g 이상",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n2",
+            "action": 1,
+            "ref": "r2b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "100g 이상",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n2-s1",
+            "action": 0,
+            "ref": "r2b",
+            "from": 2,
+            "to": 8
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. \\frac{12}{100}×500 ≤ \\frac{10}{100}×(500+x)",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "6000 ≤ 5000+10x, x ≥ 100",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n2",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "∴ 100g 이상",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n2",
+            "action": 1,
+            "ref": "r2b"
+          }
+        }
+      ],
+      "id": "lecture:m2-2-7-apply-salt:1",
+      "externalId": "lecture:m2-2-7-apply-salt:1:19585cce6d10923f8ef097dc",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "100그램 이상"
+      },
+      "solution": {
+        "markdown": "소금은 60그램으로 일정하다. $60\\le0.10(500+x)$이므로 $500+x\\ge600$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 소금은 60그램으로 일정하다. $60\\le0.10(500+x)$이므로 $500+x\\ge600$이다.",
+        "60그램이 10%인 소금물은 600그램이다. 100그램보다 물을 덜 넣으면 같은 소금을 더 작은 양으로 나누어 10%를 넘는다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "question-4-1-1",
+              "question-4-1-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read14_1",
+            "action": 0,
+            "target": "#question-4-1-1",
+            "until": "read14_1e"
+          },
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read14_2",
+            "action": 0,
+            "target": "#question-4-1-2",
+            "until": "read14_2e"
+          }
+        ]
+      },
+      "prompt": "9%의 소금물 200g에서 물을 증발시켜 농도가 12% 이상이 되게 하려면 물을 몇 g 이상 증발시켜야 하는가?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 50g 이상",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "o2",
+            "action": 1,
+            "ref": "r4b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "50g 이상",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "o2-s1",
+            "action": 0,
+            "ref": "r4b",
+            "from": 2,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. \\frac{9}{100}×200 ≥ \\frac{12}{100}×(200−x)",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "o1b",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "1800 ≥ 2400−12x, x ≥ 50",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "o2",
+            "action": 0,
+            "ref": "r4"
+          }
+        },
+        {
+          "latex": "∴ 50g 이상",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "o2",
+            "action": 1,
+            "ref": "r4b"
+          }
+        }
+      ],
+      "id": "lecture:m2-2-7-apply-salt:2",
+      "externalId": "lecture:m2-2-7-apply-salt:2:19585cce6d10923f8ef097dc",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "50그램 이상"
+      },
+      "solution": {
+        "markdown": "소금은 18그램으로 일정하다. $18\\ge0.12(200-x)$이므로 남은 양은 150그램 이하여야 한다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 소금은 18그램으로 일정하다. $18\\ge0.12(200-x)$이므로 남은 양은 150그램 이하여야 한다.",
+        "$18/150=0.12$다. 50그램보다 덜 증발시키면 분모가 더 커져 12%보다 낮다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "question-4-2-1",
+              "question-4-2-2",
+              "question-4-2-3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "read15_1",
+            "action": 0,
+            "target": "#question-4-2-1",
+            "until": "read15_1e"
+          },
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "read15_2",
+            "action": 0,
+            "target": "#question-4-2-2",
+            "until": "read15_2e"
+          },
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "read15_3",
+            "action": 0,
+            "target": "#question-4-2-3",
+            "until": "read15_3e"
+          }
+        ]
+      },
+      "prompt": "4%의 소금물 300g에 10%의 소금물을 섞어 농도가 6% 이하가 되게 하려면 10%의 소금물을 최대 몇 g 섞을 수 있는가?",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 150g",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "p2",
+            "action": 1,
+            "ref": "r6b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "150g",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "p2-s1",
+            "action": 0,
+            "ref": "r6b",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. \\frac{4}{100}×300+\\frac{10}{100}×x ≤ \\frac{6}{100}×(300+x)",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "p1",
+            "action": 0,
+            "ref": "r5"
+          }
+        },
+        {
+          "latex": "4x ≤ 600, x ≤ 150",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "p2",
+            "action": 0,
+            "ref": "r6"
+          }
+        },
+        {
+          "latex": "∴ 150g",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "p2",
+            "action": 1,
+            "ref": "r6b"
+          }
+        }
+      ],
+      "id": "lecture:m2-2-7-apply-salt:3",
+      "externalId": "lecture:m2-2-7-apply-salt:3:19585cce6d10923f8ef097dc",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "150그램"
+      },
+      "solution": {
+        "markdown": "$12+0.10x\\le0.06(300+x)$이다. 정리하면 $0.04x\\le6$이라 최대 150그램이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $12+0.10x\\le0.06(300+x)$이다. 정리하면 $0.04x\\le6$이라 최대 150그램이다.",
+        "6%를 기준으로 묽은 쪽 300그램의 소금 부족은 6그램이다. 진한 쪽 1그램마다 0.04그램을 더하므로 $6/0.04=150$그램까지다."
+      ]
+    }
+  ]
+}

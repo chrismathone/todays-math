@@ -29,7 +29,7 @@ import { withBankReadFingerprint } from "@/lib/bankReadFingerprint";
 import { cachedBankRead, publicBankQueryKey } from "@/lib/bankReadCache";
 import { PROBLEM_CODE_PATTERN } from "@/contracts/problemCode.contract";
 import { MISSING_ANSWER } from "@/lib/missingAnswer";
-import { DEFAULT_PROBLEM_POOL, problemVisibleWhere } from "@/lib/problemPool";
+import { DEFAULT_PROBLEM_POOL } from "@/lib/problemPool";
 import { PROBLEM_BANK_ORDER_BY } from "@/lib/problem/problemOrder";
 import { isPrismaErrorCode } from "@/lib/prismaErrors";
 import { serializeProblem } from "@/lib/serializers";
@@ -44,7 +44,10 @@ import { loadQuestionCounts } from "@/lib/problem/questionCountProjection";
 import { questionBucketTally } from "@/lib/problem/questionCountBuckets";
 import { questionPageSql } from "@/lib/problem/questionCountSql";
 import type { ProblemFormat } from "@/lib/problem/provenance";
-import { problemEligibleWhere } from "@/lib/problemEligibility";
+import {
+  generalBankWhere,
+  problemEligibleWhere,
+} from "@/lib/problemEligibility";
 import { getSessionUser } from "@/lib/session";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
 
@@ -250,7 +253,7 @@ async function handleGet(request: NextRequest) {
   //    unit relation 으로 보낸다」·「chapter 가 있으면 chapterPrefix 를 무시한다」).
   //    조건을 **덧붙이기만** 하면 종전 모양이 그대로 유지된다.
   const baseAnd = [
-    problemVisibleWhere(),
+    generalBankWhere(),
     filters,
     ...(Object.keys(unitWhere).length > 0 ? [{ unit: unitWhere }] : []),
     ...rangeWhere,

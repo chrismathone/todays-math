@@ -1,0 +1,307 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-3-11-speed",
+    "unitCode": "J10311",
+    "grade": "중1",
+    "chapter": "3. 방정식",
+    "section": "일차방정식의 활용(거리, 속력, 시간)"
+  },
+  "sourceRevision": "9cd2d03fd5da8deb2258339bb85e4653234175b0320c9ea494f1d3c06d71fb57",
+  "editionRevision": "79aeeb85b685e69062a9fe9cda93875ee868671473e28f77ccf173d4ef5d9277",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-3-11-speed",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 0,
+            "anchors": [
+              "q1",
+              "question1_1",
+              "question1_2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 9,
+            "marker": "read_question1_1",
+            "action": 0,
+            "target": "#question1_1",
+            "until": "read_question1_1_end"
+          },
+          {
+            "screen": 3,
+            "segment": 9,
+            "marker": "read_question1_2",
+            "action": 0,
+            "target": "#question1_2",
+            "until": "read_question1_2_end"
+          }
+        ]
+      },
+      "prompt": "3km 떨어진 두 사람이 분속 70m, 분속 80m로 서로 마주 보고 동시에 출발하였다. 두 사람은 몇 분 후에 만나는지 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 20분 후",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "j4",
+            "action": 1,
+            "ref": "D5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "20분 후",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "j4-s1",
+            "action": 0,
+            "ref": "D5",
+            "from": 2,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. ① 걸린 시간 : x분",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "j1",
+            "action": 0,
+            "ref": "D1"
+          }
+        },
+        {
+          "latex": "② 70x+80x=3000",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "j2",
+            "action": 0,
+            "ref": "D2"
+          }
+        },
+        {
+          "latex": "③ 150x=3000, x=20",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "j3",
+            "action": 0,
+            "ref": "D3"
+          }
+        },
+        {
+          "latex": "④ 1400+1600=3000 (○)",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "j4",
+            "action": 0,
+            "ref": "D4"
+          }
+        },
+        {
+          "latex": "∴ 20분 후",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "j4",
+            "action": 1,
+            "ref": "D5"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-11-speed:1",
+      "externalId": "lecture:m1-3-11-speed:1:79aeeb85b685e69062a9fe9c",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "20분 후"
+      },
+      "solution": {
+        "markdown": "3킬로미터는 3000미터다. $x$분 동안 두 사람이 간 거리를 더하면 $70x+80x=3000$이므로 $x=20$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 3킬로미터는 3000미터다. $x$분 동안 두 사람이 간 거리를 더하면 $70x+80x=3000$이므로 $x=20$이다.",
+        "20분에 각자 1400미터와 1600미터를 이동해서 전체 거리 3000미터를 채운다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 1,
+            "anchors": [
+              "q2",
+              "question2_1",
+              "question2_2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 10,
+            "marker": "read_question2_1",
+            "action": 0,
+            "target": "#question2_1",
+            "until": "read_question2_1_end"
+          },
+          {
+            "screen": 3,
+            "segment": 10,
+            "marker": "read_question2_2",
+            "action": 0,
+            "target": "#question2_2",
+            "until": "read_question2_2_end"
+          }
+        ]
+      },
+      "prompt": "집에서 학교까지 시속 4km로 걸으면, 시속 12km로 자전거를 타고 갈 때보다 20분이 더 걸린다. 집에서 학교까지의 거리를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 2km",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k4",
+            "action": 1,
+            "ref": "E5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "2km",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k4",
+            "action": 2,
+            "ref": "E5",
+            "from": 2,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. ① 거리 : x km",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k1",
+            "action": 0,
+            "ref": "E1"
+          }
+        },
+        {
+          "latex": "② \\frac{x}{4}−\\frac{x}{12}",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k2",
+            "action": 0,
+            "ref": "E2"
+          }
+        },
+        {
+          "latex": "=\\frac{1}{3}",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k2b",
+            "action": 0,
+            "ref": "E2b"
+          }
+        },
+        {
+          "latex": "③ 3x−x=4, x=2",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k3",
+            "action": 0,
+            "ref": "E3"
+          }
+        },
+        {
+          "latex": "④ 30분−10분=20분 (○)",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k4",
+            "action": 0,
+            "ref": "E4"
+          }
+        },
+        {
+          "latex": "∴ 2km",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k4",
+            "action": 1,
+            "ref": "E5"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-11-speed:2",
+      "externalId": "lecture:m1-3-11-speed:2:79aeeb85b685e69062a9fe9c",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "2킬로미터"
+      },
+      "solution": {
+        "markdown": "거리를 $x$킬로미터로 두면 걸린 시간의 차는 $\\frac{x}4-\\frac{x}{12}=\\frac13$시간이다. 양변에 12를 곱하면 $2x=4$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 거리를 $x$킬로미터로 두면 걸린 시간의 차는 $\\frac{x}4-\\frac{x}{12}=\\frac13$시간이다. 양변에 12를 곱하면 $2x=4$다.",
+        "자전거는 걷는 속력의 3배라 시간이 3분의 1이다. 시간 차 20분은 자전거 시간의 두 배이므로 10분 동안 2킬로미터를 간다."
+      ]
+    }
+  ]
+}

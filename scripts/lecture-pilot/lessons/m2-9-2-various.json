@@ -1,0 +1,1743 @@
+{
+ "id": "m2-9-2-various",
+ "title": "여러 가지 경우의 수",
+ "grade": "중2",
+ "chapter": "9. 확률",
+ "section": "여러 가지 경우의 수",
+ "order": 2,
+ "unitLabel": "중2 · Ⅸ. 확률",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "한 줄로 세우기",
+   "unit": "중2 · Ⅸ. 확률",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b><span id=\"question-0-0-2\">4명을 한 줄로 세우는 경우의 수</span></b><br><span id=\"l-all\">$4\\times3\\times2\\times1=24$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"l-two\">4명 중 2명을 뽑아 한 줄로 : $4\\times3=12$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"l-three\">4명 중 3명을 뽑아 한 줄로 : $4\\times3\\times2=24$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"l-why\">한 자리를 채울 때마다 남은 사람이 한 명씩 준다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "조건이 있을 때",
+   "unit": "중2 · Ⅸ. 확률",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>자리가 정해진 사람</b><br><span id=\"c-fix\">그 사람을 빼고 나머지를 한 줄로 세운다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"c-tree\">나뭇가지 모양의 그림으로 확인한다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"c-all\">B, C, D가 맨 앞에 설 때도 6가지씩<br>→ 4명을 한 줄로 : $4\\times6=24$</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "자연수 만들기",
+   "unit": "중2 · Ⅸ. 확률",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "서로 다른 숫자가 적힌 카드 4장 중 2장으로<br>두 자리 자연수 만들기"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"z-no\">0이 없을 때 : 1, 2, 3, 4 → $4\\times3=12$</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"z-yes\">0이 있을 때 : 0, 1, 2, 3 → $3\\times3=9$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"z-warn\">0은 십의 자리에 올 수 없다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "대표 뽑기",
+   "unit": "중2 · Ⅸ. 확률",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>자격이 다른 대표</b> (회장 1명, 부회장 1명)<br><span id=\"r-diff\">5명 중 2명 : $5\\times4=20$</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<b>자격이 같은 대표</b> (대표 2명)<br><span id=\"r-same\">A, B, C, D 중 2명 : 6가지</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"r-why\">(A, B)와 (B, A)를 같은 경우로 본다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"r-list\">(A, B), (A, C), (A, D),<br>(B, C), (B, D), (C, D)</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅸ. 확률",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"question-4-0\">1. 5명을 한 줄로 세우는 경우의 수</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. 0, 1, 2, 3, 4가 하나씩 적힌 카드 5장 중 2장으로<br>만들 수 있는 두 자리 자연수의 개수</span>"
+    }
+   ]
+  },
+  {
+   "screen": 5,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅸ. 확률",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q3\">3. 6명 중 회장 1명, 부회장 1명을 뽑는 경우의 수</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q4\">4. A, B, C, D, E 5명 중 대표 2명을 뽑는 경우의 수</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "경우의 수를 더하거나 곱하는 방법을 배웠으니, 이번에는 [[a0]]한 줄로 세우기부터 여러 가지 경우의 수를 구해 볼게요. [[a1]][[a1-s90]]먼저 에이, 비, 씨, 디 네 명을 한 줄로 세우는 경우의 수를 구해 봅시다.[[a1-s90e]] [[a2]]자리는 네 개예요. 네 칸을 왼쪽부터 차례로 그려 놓을게요. 각 칸에는 한 명씩 세울 거예요. 첫째 자리부터 차례로, 그 자리에 설 수 있는 사람이 몇 명인지 생각해 볼게요.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "write",
+      "id": "n0",
+      "text": "A, B, C, D를 한 줄로",
+      "x": 1000,
+      "y": 240,
+      "size": 52,
+      "gn": 16
+     }
+    ],
+    "a1-s90": [
+     {
+      "type": "underline",
+      "target": "#question-0-0-2",
+      "style": "line",
+      "until": "a1-s90e"
+     }
+    ],
+    "a2": [
+     {
+      "type": "rect",
+      "x": 1060,
+      "y": 300,
+      "w": 130,
+      "h": 100
+     },
+     {
+      "type": "write",
+      "id": "s0l",
+      "text": "첫째",
+      "x": 1125.0,
+      "y": 446,
+      "size": 38,
+      "gn": 2,
+      "align": "center",
+      "color": "blue"
+     },
+     {
+      "type": "rect",
+      "x": 1250,
+      "y": 300,
+      "w": 130,
+      "h": 100
+     },
+     {
+      "type": "write",
+      "id": "s1l",
+      "text": "둘째",
+      "x": 1315.0,
+      "y": 446,
+      "size": 38,
+      "gn": 2,
+      "align": "center",
+      "color": "blue"
+     },
+     {
+      "type": "rect",
+      "x": 1440,
+      "y": 300,
+      "w": 130,
+      "h": 100
+     },
+     {
+      "type": "write",
+      "id": "s2l",
+      "text": "셋째",
+      "x": 1505.0,
+      "y": 446,
+      "size": 38,
+      "gn": 2,
+      "align": "center",
+      "color": "blue"
+     },
+     {
+      "type": "rect",
+      "x": 1630,
+      "y": 300,
+      "w": 130,
+      "h": 100
+     },
+     {
+      "type": "write",
+      "id": "s3l",
+      "text": "넷째",
+      "x": 1695.0,
+      "y": 446,
+      "size": 38,
+      "gn": 2,
+      "align": "center",
+      "color": "blue"
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]첫째 자리에는 네 명 누구나 설 수 있으니 네 가지, [[b2]]둘째 자리에는 첫째에 선 사람을 빼고 세 가지, [[b3]]셋째 자리에는 두 가지, [[b4]]넷째 자리에는 남은 한 명만 설 수 있어요.",
+   "actions": {
+    "b1": [
+     {
+      "type": "write",
+      "id": "c0",
+      "text": "4",
+      "x": 1125.0,
+      "y": 370.16,
+      "size": 56,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     }
+    ],
+    "b2": [
+     {
+      "type": "write",
+      "id": "c1",
+      "text": "3",
+      "x": 1315.0,
+      "y": 370.16,
+      "size": 56,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     }
+    ],
+    "b3": [
+     {
+      "type": "write",
+      "id": "c2",
+      "text": "2",
+      "x": 1505.0,
+      "y": 370.16,
+      "size": 56,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     }
+    ],
+    "b4": [
+     {
+      "type": "write",
+      "id": "c3",
+      "text": "1",
+      "x": 1695.0,
+      "y": 370.16,
+      "size": 56,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "각 자리를 차례로 함께 정하니까 곱하면 돼요. [[c1]]4 곱하기 3 곱하기 2 곱하기 1, [[c1-s1]]스물네 가지입니다. [[c2]]한 자리를 채울 때마다 설 수 있는 사람이 한 명씩 줄어드는 거예요.",
+   "actions": {
+    "c1": [
+     {
+      "type": "write",
+      "id": "p1",
+      "text": "4×3×2×1, ∴ 24",
+      "x": 1060,
+      "y": 580,
+      "size": 60,
+      "gn": 13
+     },
+     {
+      "type": "underline",
+      "target": "#l-all",
+      "style": "line"
+     }
+    ],
+    "c1-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "p1",
+       "from": 11,
+       "to": 12
+      },
+      "pad": 8
+     }
+    ],
+    "c2": [
+     {
+      "type": "underline",
+      "target": "#l-why",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d1]]네 명 중 두 명만 뽑아 한 줄로 세운다면 자리가 두 개뿐이니까 [[d1b]]4 곱하기 3, 열두 가지, [[d2]]세 명을 뽑아 세운다면 4 곱하기 3 곱하기 2, 스물네 가지예요. 뽑는 사람 수만큼만 곱한다고 기억하세요.",
+   "actions": {
+    "d1": [
+     {
+      "type": "write",
+      "id": "p2",
+      "text": "2명 :",
+      "x": 1060,
+      "y": 720,
+      "size": 54,
+      "gn": 4
+     }
+    ],
+    "d1b": [
+     {
+      "type": "write",
+      "id": "p2b",
+      "text": "  4×3=12",
+      "x": 0,
+      "y": 720,
+      "size": 54,
+      "after": "p2",
+      "gn": 8,
+      "gap": 20
+     },
+     {
+      "type": "underline",
+      "target": "#l-two",
+      "style": "line"
+     }
+    ],
+    "d2": [
+     {
+      "type": "write",
+      "id": "p3",
+      "text": "3명 : 4×3×2=24",
+      "x": 1060,
+      "y": 840,
+      "size": 54,
+      "gn": 13
+     },
+     {
+      "type": "underline",
+      "target": "#l-three",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[e0]]이번에는 조건이 붙은 경우예요. [[e1]]네 명 가운데 에이가 맨 앞에 서는 경우를 세어 볼게요. [[e2]]에이의 자리는 정해졌으니까, 에이를 빼고 [[e3]]나머지 세 명을 한 줄로 세우면 돼요. [[e4]]3 곱하기 2 곱하기 1, [[e4-s1]]여섯 가지입니다.",
+   "actions": {
+    "e0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "e1": [
+     {
+      "type": "rect",
+      "x": 1040,
+      "y": 250,
+      "w": 100,
+      "h": 90
+     },
+     {
+      "type": "rect",
+      "x": 1160,
+      "y": 250,
+      "w": 100,
+      "h": 90
+     },
+     {
+      "type": "rect",
+      "x": 1280,
+      "y": 250,
+      "w": 100,
+      "h": 90
+     },
+     {
+      "type": "rect",
+      "x": 1400,
+      "y": 250,
+      "w": 100,
+      "h": 90
+     }
+    ],
+    "e2": [
+     {
+      "type": "write",
+      "id": "fa",
+      "text": "A",
+      "x": 1090.0,
+      "y": 315.16,
+      "size": 56,
+      "gn": 1,
+      "align": "center",
+      "color": "pink"
+     },
+     {
+      "type": "underline",
+      "target": "#c-fix",
+      "style": "line"
+     }
+    ],
+    "e3": [
+     {
+      "type": "write",
+      "id": "f1",
+      "text": "3",
+      "x": 1210.0,
+      "y": 315.16,
+      "size": 56,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "f2",
+      "text": "2",
+      "x": 1330.0,
+      "y": 315.16,
+      "size": 56,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "f3",
+      "text": "1",
+      "x": 1450.0,
+      "y": 315.16,
+      "size": 56,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     }
+    ],
+    "e4": [
+     {
+      "type": "write",
+      "id": "f4",
+      "text": "3×2×1=6",
+      "x": 1560,
+      "y": 315,
+      "size": 56,
+      "gn": 7
+     }
+    ],
+    "e4-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "f4",
+       "from": 6,
+       "to": 6
+      },
+      "pad": 8
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "정말 여섯 가지인지 [[t0]]나뭇가지 모양의 그림으로 확인해 볼게요. [[t1]]맨 앞은 에이로 정해져 있어요. [[t2]]둘째 자리에는 비, 씨, 디 가운데 한 명이 서니까 가지가 세 개, [[t3]]셋째 자리에는 남은 두 명이라 가지가 두 개씩, [[t4]]넷째 자리에는 마지막 한 명이 서요.",
+   "actions": {
+    "t0": [
+     {
+      "type": "underline",
+      "target": "#c-tree",
+      "style": "line"
+     }
+    ],
+    "t1": [
+     {
+      "type": "write",
+      "id": "ta",
+      "text": "A",
+      "x": 1050,
+      "y": 660.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center",
+      "color": "pink"
+     }
+    ],
+    "t2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1074,
+        645.0
+       ],
+       [
+        1166,
+        465.0
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "tb0",
+      "text": "B",
+      "x": 1190,
+      "y": 480.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1074,
+        645.0
+       ],
+       [
+        1166,
+        645.0
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "tb1",
+      "text": "C",
+      "x": 1190,
+      "y": 660.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1074,
+        645.0
+       ],
+       [
+        1166,
+        825.0
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "tb2",
+      "text": "D",
+      "x": 1190,
+      "y": 840.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "t3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1214,
+        465.0
+       ],
+       [
+        1306,
+        420
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "tc0",
+      "text": "C",
+      "x": 1330,
+      "y": 435.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1214,
+        465.0
+       ],
+       [
+        1306,
+        510
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "tc1",
+      "text": "D",
+      "x": 1330,
+      "y": 525.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1214,
+        645.0
+       ],
+       [
+        1306,
+        600
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "tc2",
+      "text": "B",
+      "x": 1330,
+      "y": 615.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1214,
+        645.0
+       ],
+       [
+        1306,
+        690
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "tc3",
+      "text": "D",
+      "x": 1330,
+      "y": 705.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1214,
+        825.0
+       ],
+       [
+        1306,
+        780
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "tc4",
+      "text": "B",
+      "x": 1330,
+      "y": 795.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1214,
+        825.0
+       ],
+       [
+        1306,
+        870
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "tc5",
+      "text": "C",
+      "x": 1330,
+      "y": 885.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "t4": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1354,
+        420
+       ],
+       [
+        1446,
+        420
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "td0",
+      "text": "D",
+      "x": 1470,
+      "y": 435.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1354,
+        510
+       ],
+       [
+        1446,
+        510
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "td1",
+      "text": "C",
+      "x": 1470,
+      "y": 525.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1354,
+        600
+       ],
+       [
+        1446,
+        600
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "td2",
+      "text": "D",
+      "x": 1470,
+      "y": 615.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1354,
+        690
+       ],
+       [
+        1446,
+        690
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "td3",
+      "text": "B",
+      "x": 1470,
+      "y": 705.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1354,
+        780
+       ],
+       [
+        1446,
+        780
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "td4",
+      "text": "C",
+      "x": 1470,
+      "y": 795.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1354,
+        870
+       ],
+       [
+        1446,
+        870
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "td5",
+      "text": "B",
+      "x": 1470,
+      "y": 885.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[u1]]가지 끝을 따라 읽으면 에이비씨디, 에이비디씨처럼 [[u2]]모두 여섯 가지예요. 3 곱하기 2 곱하기 1과 같죠. [[u3]]맨 앞에 비, 씨, 디가 서는 경우도 똑같이 여섯 가지씩이에요. [[u4]]그래서 네 명을 한 줄로 세우는 경우는 4 곱하기 6, [[u4-s1]]스물네 가지예요. 앞에서 구한 것과 같죠.",
+   "actions": {
+    "u1": [
+     {
+      "type": "write",
+      "id": "tw0",
+      "text": "ABCD",
+      "x": 1540,
+      "y": 434,
+      "size": 38,
+      "gn": 4,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "tw1",
+      "text": "ABDC",
+      "x": 1540,
+      "y": 524,
+      "size": 38,
+      "gn": 4,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "tw2",
+      "text": "ACBD",
+      "x": 1540,
+      "y": 614,
+      "size": 38,
+      "gn": 4,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "tw3",
+      "text": "ACDB",
+      "x": 1540,
+      "y": 704,
+      "size": 38,
+      "gn": 4,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "tw4",
+      "text": "ADBC",
+      "x": 1540,
+      "y": 794,
+      "size": 38,
+      "gn": 4,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "tw5",
+      "text": "ADCB",
+      "x": 1540,
+      "y": 884,
+      "size": 38,
+      "gn": 4,
+      "color": "yellow"
+     }
+    ],
+    "u2": [
+     {
+      "type": "loop",
+      "refs": [
+       "tw0",
+       "tw1",
+       "tw2",
+       "tw3",
+       "tw4",
+       "tw5"
+      ],
+      "pad": 12
+     },
+     {
+      "type": "write",
+      "id": "tw6",
+      "text": "6가지",
+      "x": 1680,
+      "y": 663.0,
+      "size": 50,
+      "gn": 3,
+      "color": "blue"
+     }
+    ],
+    "u3": [
+     {
+      "type": "write",
+      "id": "tz0",
+      "text": "B, C, D가 맨 앞 → 6가지씩",
+      "x": 1040,
+      "y": 955,
+      "size": 44,
+      "gn": 19
+     },
+     {
+      "type": "underline",
+      "target": "#c-all",
+      "style": "line"
+     }
+    ],
+    "u4": [
+     {
+      "type": "write",
+      "id": "tz",
+      "text": "4×6=24",
+      "x": 0,
+      "y": 955,
+      "size": 50,
+      "after": "tz0",
+      "gn": 6,
+      "gap": 50
+     }
+    ],
+    "u4-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "tz",
+       "from": 4,
+       "to": 5
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[h0]]이번에는 카드로 자연수를 만들어 볼게요. [[h1]]1, 2, 3, 4가 하나씩 적힌 카드 네 장 중 두 장을 뽑아 [[h2]]두 자리 자연수를 만들어요. [[h3]]십의 자리에는 네 장 중 아무거나 올 수 있으니 네 가지, [[h4]]일의 자리에는 십의 자리에 쓴 카드를 빼고 세 가지예요. [[h5]]그래서 4 곱하기 3, [[h5-s1]]열두 개입니다.",
+   "actions": {
+    "h0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "h1": [
+     {
+      "type": "rect",
+      "x": 1030,
+      "y": 250,
+      "w": 62,
+      "h": 84,
+      "id": "k0"
+     },
+     {
+      "type": "write",
+      "id": "k0n",
+      "text": "1",
+      "x": 1061.0,
+      "y": 310.0,
+      "size": 50,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "rect",
+      "x": 1110,
+      "y": 250,
+      "w": 62,
+      "h": 84,
+      "id": "k1"
+     },
+     {
+      "type": "write",
+      "id": "k1n",
+      "text": "2",
+      "x": 1141.0,
+      "y": 310.0,
+      "size": 50,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "rect",
+      "x": 1190,
+      "y": 250,
+      "w": 62,
+      "h": 84,
+      "id": "k2"
+     },
+     {
+      "type": "write",
+      "id": "k2n",
+      "text": "3",
+      "x": 1221.0,
+      "y": 310.0,
+      "size": 50,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "rect",
+      "x": 1270,
+      "y": 250,
+      "w": 62,
+      "h": 84,
+      "id": "k3"
+     },
+     {
+      "type": "write",
+      "id": "k3n",
+      "text": "4",
+      "x": 1301.0,
+      "y": 310.0,
+      "size": 50,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "h2": [
+     {
+      "type": "rect",
+      "x": 1450,
+      "y": 250,
+      "w": 120,
+      "h": 90
+     },
+     {
+      "type": "write",
+      "id": "u0l",
+      "text": "십의 자리",
+      "x": 1510.0,
+      "y": 386,
+      "size": 38,
+      "gn": 5,
+      "align": "center",
+      "color": "blue"
+     },
+     {
+      "type": "rect",
+      "x": 1610,
+      "y": 250,
+      "w": 120,
+      "h": 90
+     },
+     {
+      "type": "write",
+      "id": "u1l",
+      "text": "일의 자리",
+      "x": 1670.0,
+      "y": 386,
+      "size": 38,
+      "gn": 5,
+      "align": "center",
+      "color": "blue"
+     }
+    ],
+    "h3": [
+     {
+      "type": "write",
+      "id": "u0n",
+      "text": "4",
+      "x": 1510.0,
+      "y": 315.16,
+      "size": 56,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     }
+    ],
+    "h4": [
+     {
+      "type": "write",
+      "id": "u1n",
+      "text": "3",
+      "x": 1670.0,
+      "y": 315.16,
+      "size": 56,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     }
+    ],
+    "h5": [
+     {
+      "type": "write",
+      "id": "u2",
+      "text": "4×3=12",
+      "x": 1500,
+      "y": 470,
+      "size": 58,
+      "gn": 6
+     },
+     {
+      "type": "underline",
+      "target": "#z-no",
+      "style": "line"
+     }
+    ],
+    "h5-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "u2",
+       "from": 4,
+       "to": 5
+      },
+      "pad": 8
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[i1]]카드에 적힌 숫자 중 하나가 0일 때는 달라져요. 0, 1, 2, 3이 적힌 카드로 두 자리 자연수를 만들어 볼게요. [[i2]]0은 십의 자리에 올 수 없어요. 0으로 시작하면 두 자리 자연수가 아니거든요. [[i3]]그래서 십의 자리에는 1, 2, 3 세 가지, ",
+   "actions": {
+    "i1": [
+     {
+      "type": "rect",
+      "x": 1030,
+      "y": 590,
+      "w": 62,
+      "h": 84,
+      "id": "m0"
+     },
+     {
+      "type": "write",
+      "id": "m0n",
+      "text": "0",
+      "x": 1061.0,
+      "y": 650.0,
+      "size": 50,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "rect",
+      "x": 1110,
+      "y": 590,
+      "w": 62,
+      "h": 84,
+      "id": "m1"
+     },
+     {
+      "type": "write",
+      "id": "m1n",
+      "text": "1",
+      "x": 1141.0,
+      "y": 650.0,
+      "size": 50,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "rect",
+      "x": 1190,
+      "y": 590,
+      "w": 62,
+      "h": 84,
+      "id": "m2"
+     },
+     {
+      "type": "write",
+      "id": "m2n",
+      "text": "2",
+      "x": 1221.0,
+      "y": 650.0,
+      "size": 50,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "rect",
+      "x": 1270,
+      "y": 590,
+      "w": 62,
+      "h": 84,
+      "id": "m3"
+     },
+     {
+      "type": "write",
+      "id": "m3n",
+      "text": "3",
+      "x": 1301.0,
+      "y": 650.0,
+      "size": 50,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "rect",
+      "x": 1450,
+      "y": 590,
+      "w": 120,
+      "h": 90
+     },
+     {
+      "type": "write",
+      "id": "v0l",
+      "text": "십의 자리",
+      "x": 1510.0,
+      "y": 726,
+      "size": 38,
+      "gn": 5,
+      "align": "center",
+      "color": "blue"
+     },
+     {
+      "type": "rect",
+      "x": 1610,
+      "y": 590,
+      "w": 120,
+      "h": 90
+     },
+     {
+      "type": "write",
+      "id": "v1l",
+      "text": "일의 자리",
+      "x": 1670.0,
+      "y": 726,
+      "size": 38,
+      "gn": 5,
+      "align": "center",
+      "color": "blue"
+     }
+    ],
+    "i2": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "m0n",
+       "from": 0,
+       "to": 99
+      },
+      "color": "pink"
+     },
+     {
+      "type": "underline",
+      "target": "#z-warn",
+      "style": "line"
+     }
+    ],
+    "i3": [
+     {
+      "type": "write",
+      "id": "v0n",
+      "text": "3",
+      "x": 1510.0,
+      "y": 655.16,
+      "size": 56,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[j1]]일의 자리에는 십의 자리에 쓴 카드를 빼고, 0을 포함한 나머지 세 가지가 올 수 있어요. [[j2]]그래서 3 곱하기 3, [[j2-s1]]아홉 개입니다. 0이 있을 때는 십의 자리부터 따로 생각하세요.",
+   "actions": {
+    "j1": [
+     {
+      "type": "write",
+      "id": "v1n",
+      "text": "3",
+      "x": 1670.0,
+      "y": 655.16,
+      "size": 56,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     }
+    ],
+    "j2": [
+     {
+      "type": "write",
+      "id": "v2",
+      "text": "3×3=9",
+      "x": 1500,
+      "y": 810,
+      "size": 58,
+      "gn": 5
+     },
+     {
+      "type": "underline",
+      "target": "#z-yes",
+      "style": "line"
+     }
+    ],
+    "j2-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "v2",
+       "from": 4,
+       "to": 4
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[k0]]이번에는 대표를 뽑아 볼게요. [[k1]]에이, 비, 씨, 디, 이, 이렇게 다섯 명 중에서 [[k2]]회장 한 명, 부회장 한 명을 뽑는 경우는 회장 다섯 가지, 부회장은 회장을 뺀 네 가지라서 [[k2b]]5 곱하기 4, 스무 가지예요. 한 줄로 두 명을 세우는 것과 같죠.",
+   "actions": {
+    "k0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "k1": [
+     {
+      "type": "write",
+      "id": "r0",
+      "text": "A, B, C, D, E",
+      "x": 1000,
+      "y": 250,
+      "size": 54,
+      "gn": 13
+     }
+    ],
+    "k2": [
+     {
+      "type": "write",
+      "id": "r1",
+      "text": "회장, 부회장 :",
+      "x": 1000,
+      "y": 370,
+      "size": 54,
+      "gn": 9
+     }
+    ],
+    "k2b": [
+     {
+      "type": "write",
+      "id": "r1b",
+      "text": "5×4=20",
+      "x": 0,
+      "y": 370,
+      "size": 54,
+      "after": "r1",
+      "gn": 6,
+      "gap": 20
+     },
+     {
+      "type": "underline",
+      "target": "#r-diff",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[l1]]그런데 자격이 같은 대표 두 명을 뽑을 때는 달라요. 이번에는 네 명 에이, 비, 씨, 디 중에서 대표 두 명을 뽑아 볼게요. [[l2]]에이와 비를 뽑는 것과, 비와 에이를 뽑는 것은 같은 경우거든요. 그래서 빠짐없이, 겹치지 않게 늘어놓아 세어 볼게요.",
+   "actions": {
+    "l1": [
+     {
+      "type": "write",
+      "id": "r2",
+      "text": "A, B, C, D 중 대표 2명",
+      "x": 1000,
+      "y": 500,
+      "size": 54,
+      "gn": 18
+     }
+    ],
+    "l2": [
+     {
+      "type": "write",
+      "id": "r3",
+      "text": "(A, B)=(B, A)",
+      "x": 1060,
+      "y": 600,
+      "size": 50,
+      "gn": 13,
+      "color": "blue"
+     },
+     {
+      "type": "underline",
+      "target": "#r-why",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[m1]]에이가 뽑히는 경우는 에이와 비, 에이와 씨, 에이와 디, [[m2]]에이를 빼고 비가 뽑히는 경우는 비와 씨, 비와 디, [[m3]]남은 것은 씨와 디예요. [[m4]]모두 여섯 가지입니다.",
+   "actions": {
+    "m1": [
+     {
+      "type": "write",
+      "id": "r4",
+      "text": "(A, B), (A, C), (A, D)",
+      "x": 1060,
+      "y": 700,
+      "size": 50,
+      "gn": 22
+     },
+     {
+      "type": "underline",
+      "target": "#r-list",
+      "style": "line"
+     }
+    ],
+    "m2": [
+     {
+      "type": "write",
+      "id": "r5",
+      "text": "(B, C), (B, D)",
+      "x": 1060,
+      "y": 790,
+      "size": 50,
+      "gn": 14
+     }
+    ],
+    "m3": [
+     {
+      "type": "write",
+      "id": "r6",
+      "text": "(C, D)",
+      "x": 1060,
+      "y": 880,
+      "size": 50,
+      "gn": 6
+     }
+    ],
+    "m4": [
+     {
+      "type": "write",
+      "id": "r7",
+      "text": "6가지",
+      "x": 1480,
+      "y": 790,
+      "size": 56,
+      "gn": 3
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r7",
+       "from": 0,
+       "to": 2
+      },
+      "pad": 8
+     },
+     {
+      "type": "underline",
+      "target": "#r-same",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[n0]]확인 문제입니다. 첫 번째, [[read14_1]]다섯 명을 한 줄로 세우는 경우의 수를 구해 봅시다.[[read14_1e]] [[n1]]5 곱하기 4 곱하기 3 곱하기 2 곱하기 1, [[n1-s1]]백이십 가지예요.",
+   "actions": {
+    "read14_1": [
+     {
+      "type": "underline",
+      "target": "#question-4-0",
+      "style": "line",
+      "until": "read14_1e"
+     }
+    ],
+    "n1": [
+     {
+      "type": "write",
+      "id": "a1",
+      "text": "1. 5×4×3×2×1, ∴ 120",
+      "x": 1000,
+      "y": 260,
+      "size": 54,
+      "gn": 19
+     }
+    ],
+    "n1-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "a1",
+       "from": 16,
+       "to": 18
+      },
+      "pad": 8
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "두 번째, [[o0]]0, 1, 2, 3, 4가 하나씩 적힌 카드가 5장 있어요. 그중 2장으로 만들 수 있는 두 자리 자연수는 몇 개일까요?[[o0e]] 0이 있으니까 십의 자리부터 봐요. [[o1]]십의 자리에는 0을 뺀 네 가지, [[o2]]일의 자리에는 십의 자리에 쓴 카드를 빼고 0을 포함한 네 가지예요. [[o3]]4 곱하기 4, [[o3-s1]]열여섯 개입니다.",
+   "actions": {
+    "o0": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "o0e"
+     }
+    ],
+    "o1": [
+     {
+      "type": "write",
+      "id": "a2",
+      "text": "2. 십의 자리 : 4가지",
+      "x": 1000,
+      "y": 420,
+      "size": 50,
+      "gn": 14
+     }
+    ],
+    "o2": [
+     {
+      "type": "write",
+      "id": "a3",
+      "text": "일의 자리 : 4가지",
+      "x": 1062,
+      "y": 520,
+      "size": 50,
+      "gn": 11
+     }
+    ],
+    "o3": [
+     {
+      "type": "write",
+      "id": "a4",
+      "text": "4×4, ∴ 16",
+      "x": 1480,
+      "y": 470,
+      "size": 54,
+      "gn": 9
+     }
+    ],
+    "o3-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "a4",
+       "from": 7,
+       "to": 8
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[p0]]6명 중 회장 1명, 부회장 1명을 뽑는 경우의 수를 살펴볼게요.[[p0e]] 회장은 여섯 가지, 부회장은 회장을 뺀 다섯 가지라서 [[p1]]6 곱하기 5, [[p1-s1]]서른 가지입니다.",
+   "actions": {
+    "p0": [
+     {
+      "type": "underline",
+      "target": "#q3",
+      "style": "line",
+      "until": "p0e"
+     }
+    ],
+    "p1": [
+     {
+      "type": "write",
+      "id": "a5",
+      "text": "3. 6×5, ∴ 30",
+      "x": 1000,
+      "y": 280,
+      "size": 56,
+      "gn": 12
+     }
+    ],
+    "p1-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "a5",
+       "from": 10,
+       "to": 11
+      },
+      "pad": 8
+     }
+    ]
+   },
+   "screen": 5
+  },
+  {
+   "say": "네 번째, [[s0]]에이, 비, 씨, 디, 이 5명 중 대표 2명을 뽑는 경우의 수를 살펴볼게요.[[s0e]] 자격이 같은 대표 두 명이니까 빠짐없이, 겹치지 않게 늘어놓아요. [[s1]]에이와 짝을 이루는 사람은 비, 씨, 디, 이로 네 명이에요. 에이가 없는 짝 중에서 [[s2]]비와 짝을 이루는 사람은 씨, 디, 이로 세 명이에요. [[s3]]에이와 비가 모두 없는 짝에서는 씨와 디, 씨와 이로 두 가지예요. [[s4]]남은 짝은 디와 이, 한 가지예요. [[s5]]4 더하기 3 더하기 2 더하기 1, 모두 [[s5-s1]]열 가지입니다. 오늘은 한 줄로 세우기, 자연수 만들기, 대표 뽑기를 배웠어요. 자리를 차례로 채울 때는 곱하고, 자격이 같은 대표는 늘어놓아 세어요. 다음 시간에는 이 경우의 수로 확률을 구해 보겠습니다.",
+   "actions": {
+    "s0": [
+     {
+      "type": "underline",
+      "target": "#q4",
+      "style": "line",
+      "until": "s0e"
+     }
+    ],
+    "s1": [
+     {
+      "type": "write",
+      "id": "b1",
+      "text": "4. (A, B), (A, C), (A, D), (A, E)",
+      "x": 1000,
+      "y": 420,
+      "size": 48,
+      "gn": 33
+     }
+    ],
+    "s2": [
+     {
+      "type": "write",
+      "id": "b2",
+      "text": "(B, C), (B, D), (B, E)",
+      "x": 1066,
+      "y": 510,
+      "size": 48,
+      "gn": 22
+     }
+    ],
+    "s3": [
+     {
+      "type": "write",
+      "id": "b3",
+      "text": "(C, D), (C, E)",
+      "x": 1066,
+      "y": 600,
+      "size": 48,
+      "gn": 14
+     }
+    ],
+    "s4": [
+     {
+      "type": "write",
+      "id": "b4",
+      "text": "(D, E)",
+      "x": 1066,
+      "y": 690,
+      "size": 48,
+      "gn": 6
+     }
+    ],
+    "s5": [
+     {
+      "type": "write",
+      "id": "b5",
+      "text": "4 + 3 + 2 + 1, ∴ 10",
+      "x": 1066,
+      "y": 800,
+      "size": 54,
+      "gn": 19
+     }
+    ],
+    "s5-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "b5",
+       "from": 17,
+       "to": 18
+      },
+      "pad": 8
+     }
+    ]
+   }
+  }
+ ]
+}

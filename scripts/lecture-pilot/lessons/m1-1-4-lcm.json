@@ -1,0 +1,1160 @@
+{
+ "id": "m1-1-4-lcm",
+ "title": "공배수와 최소공배수",
+ "grade": "중1",
+ "chapter": "1. 소인수분해",
+ "section": "공배수와 최소공배수",
+ "order": 4,
+ "unitLabel": "중1 · Ⅰ. 소인수분해",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "7",
+   "heading": "공배수와 최소공배수",
+   "unit": "중1 · Ⅰ. 소인수분해",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>공배수</b> &nbsp;두 개 이상의 자연수의 <span id=\"d-cm\">공통인 배수</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<b>최소공배수</b> &nbsp;공배수 중에서 <span id=\"d-lcm\">가장 작은 수</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"d-prop\">공배수는 최소공배수의 배수이다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-cp\">서로소인 두 수의 최소공배수는 두 수의 곱이다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "8",
+   "heading": "소인수분해로 최소공배수",
+   "unit": "중1 · Ⅰ. 소인수분해",
+   "blocks": [
+    {
+     "kind": "step",
+     "html": "① 각 수를 소인수분해한다."
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"l-all\">공통인 소인수와 공통이 아닌 소인수</span>를 모두 곱한다."
+    },
+    {
+     "kind": "step",
+     "html": "③ 지수가 같으면 그대로, 다르면 <span id=\"l-big\">큰 것</span>을 택한다."
+    },
+    {
+     "kind": "box",
+     "html": "최대공약수 &nbsp;공통인 것만 · 지수는 작은 것<br>최소공배수 &nbsp;<span id=\"l-cmp\">모두 · 지수는 큰 것</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "8",
+   "heading": "나눗셈으로 최소공배수",
+   "unit": "중1 · Ⅰ. 소인수분해",
+   "blocks": [
+    {
+     "kind": "step",
+     "html": "① 1이 아닌 공약수로 두 수를 나눈다."
+    },
+    {
+     "kind": "step",
+     "html": "② 몫이 서로소가 될 때까지 되풀이한다."
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"dv-all\">나눈 공약수와 마지막 몫</span>을 모두 곱한다."
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"dv-cmp\">최대공약수는 왼쪽만, 최소공배수는 왼쪽과 아래 모두</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중1 · Ⅰ. 소인수분해",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. 15와 20의 최소공배수를 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. 15와 20의 공배수 중 가장 작은 세 자리 수는?</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중1 · Ⅰ. 소인수분해",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q3\">3. $2^2\\times3$, $2\\times7$의 최소공배수를 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q4\">4. 7과 9의 최소공배수를 구하시오.</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "이번 시간에는 [[a0]]공배수와 최소공배수를 배워 볼게요. 지난 시간의 최대공약수와 짝을 이루는 개념이에요. [[a1]]4의 배수를 써 보면 4, 8, 12, 16, 20, 24, 이렇게 계속되고, [[a2]]6의 배수는 6, 12, 18, 24, 30, 36, 이렇게 계속됩니다.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "write",
+      "id": "m4",
+      "text": "4의 배수 : 4, 8, 12, 16, 20, 24",
+      "x": 1000,
+      "y": 240,
+      "size": 50,
+      "gn": 28
+     }
+    ],
+    "a2": [
+     {
+      "type": "write",
+      "id": "m6",
+      "text": "6의 배수 : 6, 12, 18, 24, 30, 36",
+      "x": 1000,
+      "y": 350,
+      "size": 50,
+      "gn": 29
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "두 수에 모두 들어 있는 배수는 [[b1]]12, [[b1-s2]]24, 그리고 36, 48처럼 끝없이 이어져요. [[b2]]이렇게 두 수의 [[b2-s1]]공통인 배수를 공배수라고 합니다.",
+   "actions": {
+    "b1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "m4",
+       "from": 14,
+       "to": 15
+      },
+      "pad": 5
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "m6",
+       "from": 11,
+       "to": 12
+      },
+      "pad": 5
+     }
+    ],
+    "b1-s2": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "m4",
+       "from": 26,
+       "to": 27
+      },
+      "pad": 5
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "m6",
+       "from": 19,
+       "to": 20
+      },
+      "pad": 5
+     }
+    ],
+    "b2": [
+     {
+      "type": "write",
+      "id": "cm",
+      "text": "공배수 : 12, 24, 36, 48",
+      "x": 1000,
+      "y": 480,
+      "size": 50,
+      "gn": 20
+     }
+    ],
+    "b2-s1": [
+     {
+      "type": "underline",
+      "target": "#d-cm",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]공배수 가운데 [[c1-s1]]가장 작은 수, [[c1-s2]]12를 최소공배수라고 해요. 공배수는 끝없이 커지니까 가장 큰 공배수는 없고, 가장 작은 것을 찾는 거예요. [[c2]]공배수 12, 24, 36, 48을 보면 모두 12의 배수죠. [[c3]]그래서 공배수는 최소공배수의 배수입니다.",
+   "actions": {
+    "c1": [
+     {
+      "type": "write",
+      "id": "lcm",
+      "text": "최소공배수 : 12",
+      "x": 1000,
+      "y": 600,
+      "size": 50,
+      "gn": 10
+     }
+    ],
+    "c1-s1": [
+     {
+      "type": "underline",
+      "target": "#d-lcm",
+      "style": "line"
+     }
+    ],
+    "c1-s2": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "lcm",
+       "from": 8,
+       "to": 9
+      },
+      "pad": 8
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "m12",
+      "text": "12의 배수 : 12, 24, 36, 48",
+      "x": 1000,
+      "y": 720,
+      "size": 50,
+      "gn": 23
+     }
+    ],
+    "c3": [
+     {
+      "type": "underline",
+      "target": "#d-prop",
+      "style": "wave"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d1]]그리고 서로소인 두 수, 예를 들어 4와 5처럼 공약수가 1뿐인 두 수는, 최소공배수가 두 수의 곱이에요. [[d2]]4와 5의 최소공배수는 20입니다.",
+   "actions": {
+    "d1": [
+     {
+      "type": "underline",
+      "target": "#d-cp",
+      "style": "line"
+     }
+    ],
+    "d2": [
+     {
+      "type": "write",
+      "id": "m45",
+      "text": "4와 5 : 최소공배수 20",
+      "x": 1000,
+      "y": 860,
+      "size": 50,
+      "gn": 15
+     }
+    ]
+   }
+  },
+  {
+   "say": "이번에도 소인수분해를 이용해 봅시다. 12와 18로 [[e1]]해 볼게요. [[e2]]12는 2의 제곱 곱하기 3, [[e3]]18은 2 곱하기 3의 제곱이에요.",
+   "actions": {
+    "e1": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "e2": [
+     {
+      "type": "write",
+      "id": "A0",
+      "text": "12=",
+      "x": 1000,
+      "y": 280,
+      "size": 58,
+      "gn": 3
+     },
+     {
+      "type": "write",
+      "id": "A2",
+      "text": "2^2",
+      "x": 1180,
+      "y": 280,
+      "size": 58,
+      "gn": 2
+     },
+     {
+      "type": "write",
+      "id": "Ax",
+      "text": "×",
+      "x": 1265,
+      "y": 280,
+      "size": 58,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "A3",
+      "text": "3",
+      "x": 1330,
+      "y": 280,
+      "size": 58,
+      "gn": 1
+     }
+    ],
+    "e3": [
+     {
+      "type": "write",
+      "id": "B0",
+      "text": "18=",
+      "x": 1000,
+      "y": 390,
+      "size": 58,
+      "gn": 3
+     },
+     {
+      "type": "write",
+      "id": "B2",
+      "text": "2",
+      "x": 1180,
+      "y": 390,
+      "size": 58,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "Bx",
+      "text": "×",
+      "x": 1265,
+      "y": 390,
+      "size": 58,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "B3",
+      "text": "3^2",
+      "x": 1330,
+      "y": 390,
+      "size": 58,
+      "gn": 2
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[f1]]최소공배수는 12로도, 18로도 나누어떨어져야 해요. 그래서 두 수에 나온 소인수를 모두 쓰고, 같은 소인수는 지수가 큰 쪽을 택합니다. [[f2]]12로 나누어떨어지려면 2가 적어도 두 번 필요하니까 2의 제곱. [[f3]]18로 나누어떨어지려면 3도 적어도 두 번 필요하니까 3의 제곱이에요. 필요한 만큼만 곱하면 2의 제곱 곱하기 3의 제곱, [[f4]]36입니다.",
+   "actions": {
+    "f1": [
+     {
+      "type": "underline",
+      "target": "#l-all",
+      "style": "line"
+     },
+     {
+      "type": "underline",
+      "target": {
+       "refs": [
+        "B0",
+        "B3"
+       ]
+      },
+      "style": "line"
+     }
+    ],
+    "f2": [
+     {
+      "type": "loop",
+      "refs": [
+       "A2",
+       "B2"
+      ],
+      "pad": 10
+     },
+     {
+      "type": "underline",
+      "target": "#l-big",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "G2",
+      "text": "2^2",
+      "x": 1180,
+      "y": 520,
+      "size": 58,
+      "gn": 2
+     }
+    ],
+    "f3": [
+     {
+      "type": "loop",
+      "refs": [
+       "A3",
+       "B3"
+      ],
+      "pad": 10
+     },
+     {
+      "type": "write",
+      "id": "Gx",
+      "text": "×",
+      "x": 1265,
+      "y": 520,
+      "size": 58,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "G3",
+      "text": "3^2",
+      "x": 1330,
+      "y": 520,
+      "size": 58,
+      "gn": 2
+     }
+    ],
+    "f4": [
+     {
+      "type": "write",
+      "id": "Ge",
+      "text": "= 36",
+      "x": 1450,
+      "y": 520,
+      "size": 58,
+      "gn": 4
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "Ge",
+       "from": 2,
+       "to": 3
+      },
+      "pad": 10
+     }
+    ]
+   }
+  },
+  {
+   "say": "36이 정말 두 수의 공배수인지 확인해 볼까요? [[v2]]36을 12로 나누면 3, [[v3]]18로 나누면 2. 둘 다 나누어떨어지니까 36은 12의 배수이면서 18의 배수예요.",
+   "actions": {
+    "v2": [
+     {
+      "type": "write",
+      "id": "v1",
+      "text": "36÷12=3",
+      "x": 1520,
+      "y": 280,
+      "size": 50,
+      "gn": 7,
+      "color": "yellow"
+     }
+    ],
+    "v3": [
+     {
+      "type": "write",
+      "id": "v2",
+      "text": "36÷18=2",
+      "x": 1520,
+      "y": 390,
+      "size": 50,
+      "gn": 7,
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[g1]]여기서 최대공약수와 헷갈리면 안 돼요. 최대공약수처럼 공통인 것만 작은 지수로 곱하면 [[g2]]2 곱하기 3, 6이에요. [[g3]]그런데 6은 12보다 작으니까 12의 배수가 될 수 없죠. [[g4]]최대공약수는 공통인 것만 지수가 작은 쪽으로, 최소공배수는 모두 다 지수가 큰 쪽으로 곱합니다.",
+   "actions": {
+    "g2": [
+     {
+      "type": "write",
+      "id": "bad",
+      "text": "2×3=6",
+      "x": 1540,
+      "y": 640,
+      "size": 50,
+      "gn": 5,
+      "color": "pink"
+     }
+    ],
+    "g3": [
+     {
+      "type": "write",
+      "id": "bad2",
+      "text": "12의 배수 아님",
+      "x": 1540,
+      "y": 740,
+      "size": 44,
+      "gn": 9,
+      "color": "pink"
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "bad",
+       "from": 0,
+       "to": 99
+      }
+     }
+    ],
+    "g4": [
+     {
+      "type": "underline",
+      "target": "#l-cmp",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[h1]]하나 더 해 볼게요. [[h2]]2의 제곱 곱하기 3 곱하기 5와, [[h3]]2 곱하기 3의 제곱의 최소공배수예요. [[h4]]2는 큰 쪽인 2의 제곱, [[h5]]3도 큰 쪽인 3의 제곱, [[h6]]5는 한쪽에만 있지만 최소공배수에서는 빼지 않고 곱해요. [[h7]]그래서 2의 제곱 곱하기 3의 제곱 곱하기 5, [[example_answer]]180입니다.",
+   "actions": {
+    "h2": [
+     {
+      "type": "write",
+      "id": "P",
+      "text": "2^2×3×5",
+      "x": 1080,
+      "y": 680,
+      "size": 58,
+      "gn": 6
+     }
+    ],
+    "h3": [
+     {
+      "type": "write",
+      "id": "Q",
+      "text": "2×3^2",
+      "x": 1080,
+      "y": 790,
+      "size": 58,
+      "gn": 4
+     }
+    ],
+    "h4": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "P",
+       "from": 0,
+       "to": 1
+      },
+      "pad": 6
+     }
+    ],
+    "h5": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "Q",
+       "from": 2,
+       "to": 3
+      },
+      "pad": 6
+     }
+    ],
+    "h6": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "P",
+       "from": 5,
+       "to": 5
+      },
+      "pad": 6
+     }
+    ],
+    "h7": [
+     {
+      "type": "write",
+      "id": "PQ",
+      "text": "2^2×3^2×5",
+      "x": 1040,
+      "y": 910,
+      "size": 58,
+      "gn": 7
+     }
+    ],
+    "example_answer": [
+     {
+      "type": "write",
+      "id": "PQ_answer",
+      "text": ", ∴ 180",
+      "x": 0,
+      "y": 910,
+      "size": 58,
+      "after": "PQ",
+      "gn": 7,
+      "gap": 2
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "PQ_answer",
+       "from": 2,
+       "to": 6
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[i1]]나눗셈으로도 구할 수 있어요. 같은 12와 18로 해 볼게요. [[i2]]둘 다 2로 나누면 [[i3]]6과 9, [[i4]]둘 다 3으로 나누면 [[i5]]2와 3. 2와 3은 서로소니까 멈춥니다.",
+   "actions": {
+    "i1": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "an0a",
+      "text": "12",
+      "x": 1150,
+      "y": 250,
+      "size": 62,
+      "gn": 2
+     },
+     {
+      "type": "write",
+      "id": "an0b",
+      "text": "18",
+      "x": 1320,
+      "y": 250,
+      "size": 62,
+      "gn": 2
+     }
+    ],
+    "i2": [
+     {
+      "type": "ladder",
+      "x": 1128,
+      "y": 250,
+      "w": 290
+     },
+     {
+      "type": "write",
+      "id": "ad0",
+      "text": "2",
+      "x": 1070,
+      "y": 250,
+      "size": 62,
+      "gn": 1
+     }
+    ],
+    "i3": [
+     {
+      "type": "write",
+      "id": "an1a",
+      "text": "6",
+      "x": 1164,
+      "y": 345,
+      "size": 62,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "an1b",
+      "text": "9",
+      "x": 1334,
+      "y": 345,
+      "size": 62,
+      "gn": 1
+     }
+    ],
+    "i4": [
+     {
+      "type": "ladder",
+      "x": 1128,
+      "y": 345,
+      "w": 290
+     },
+     {
+      "type": "write",
+      "id": "ad1",
+      "text": "3",
+      "x": 1070,
+      "y": 345,
+      "size": 62,
+      "gn": 1
+     }
+    ],
+    "i5": [
+     {
+      "type": "write",
+      "id": "an2a",
+      "text": "2",
+      "x": 1164,
+      "y": 440,
+      "size": 62,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "an2b",
+      "text": "3",
+      "x": 1334,
+      "y": 440,
+      "size": 62,
+      "gn": 1
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "최소공배수는 [[j1]]나눈 공약수와 마지막 몫을 모두 곱해요. 왼쪽의 [[j2]]2와 3, 아래의 2와 3을 모두 곱하면, [[j3]]2 곱하기 3 곱하기 2 곱하기 3, [[j3-s1]]36이에요. 소인수분해로 구한 것과 같죠.",
+   "actions": {
+    "j1": [
+     {
+      "type": "underline",
+      "target": "#dv-all",
+      "style": "line"
+     }
+    ],
+    "j2": [
+     {
+      "type": "loop",
+      "refs": [
+       "ad0",
+       "ad1"
+      ],
+      "pad": 12
+     },
+     {
+      "type": "loop",
+      "refs": [
+       "an2a",
+       "an2b"
+      ],
+      "pad": 10
+     }
+    ],
+    "j3": [
+     {
+      "type": "write",
+      "id": "r",
+      "text": "2×3×2×3=36",
+      "x": 1000,
+      "y": 640,
+      "size": 58,
+      "gn": 10
+     }
+    ],
+    "j3-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r",
+       "from": 8,
+       "to": 9
+      },
+      "pad": 10
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[k1]]같은 나눗셈에서 최대공약수는 왼쪽만 곱한 2 곱하기 3, 6이었죠. [[k2]]최대공약수는 왼쪽만, 최소공배수는 왼쪽과 아래 모두. 이렇게 기억하면 됩니다. 이제 배운 방법으로 문제를 풀어 볼게요.",
+   "actions": {
+    "k1": [
+     {
+      "type": "write",
+      "id": "g",
+      "text": "최대공약수 : 2×3=6",
+      "x": 1000,
+      "y": 770,
+      "size": 50,
+      "gn": 13
+     }
+    ],
+    "k2": [
+     {
+      "type": "underline",
+      "target": "#dv-cmp",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[n1]]확인 문제입니다. [[read_q1]][[n1-s1]]15와 20의 최소공배수를 구해 보세요.[[read_q1_end]] [[n2]]둘 다 5로 나누면 [[n3]]3과 4. 3과 4는 서로소니까 멈추고, [[n4]]최소공배수는 [[n4-s1]]5 곱하기 [[n4-s2]]3 곱하기 4, [[n4answer]]60입니다.",
+   "actions": {
+    "n1": [
+     {
+      "type": "write",
+      "id": "bn0a",
+      "text": "15",
+      "x": 1150,
+      "y": 250,
+      "size": 62,
+      "gn": 2
+     },
+     {
+      "type": "write",
+      "id": "bn0b",
+      "text": "20",
+      "x": 1320,
+      "y": 250,
+      "size": 62,
+      "gn": 2
+     }
+    ],
+    "read_q1": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "read_q1_end"
+     }
+    ],
+    "n1-s1": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line"
+     }
+    ],
+    "n2": [
+     {
+      "type": "ladder",
+      "x": 1128,
+      "y": 250,
+      "w": 290
+     },
+     {
+      "type": "write",
+      "id": "bd0",
+      "text": "5",
+      "x": 1070,
+      "y": 250,
+      "size": 62,
+      "gn": 1
+     }
+    ],
+    "n3": [
+     {
+      "type": "write",
+      "id": "bn1a",
+      "text": "3",
+      "x": 1164,
+      "y": 345,
+      "size": 62,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "bn1b",
+      "text": "4",
+      "x": 1334,
+      "y": 345,
+      "size": 62,
+      "gn": 1
+     }
+    ],
+    "n4": [
+     {
+      "type": "write",
+      "id": "r1",
+      "text": "1. 5×3×4",
+      "x": 1000,
+      "y": 560,
+      "size": 58,
+      "gn": 8
+     }
+    ],
+    "n4-s1": [
+     {
+      "type": "loop",
+      "refs": [
+       "bd0"
+      ],
+      "pad": 12
+     }
+    ],
+    "n4-s2": [
+     {
+      "type": "loop",
+      "refs": [
+       "bn1a",
+       "bn1b"
+      ],
+      "pad": 10
+     }
+    ],
+    "n4answer": [
+     {
+      "type": "write",
+      "id": "r1_answer",
+      "text": ", ∴ 60",
+      "x": 0,
+      "y": 560,
+      "size": 58,
+      "after": "r1",
+      "gn": 6,
+      "gap": 4
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r1_answer",
+       "from": 2,
+       "to": 5
+      },
+      "pad": 6
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[o1]]두 번째, [[read_q2]]15와 20의 공배수 중에서 가장 작은 세 자리 자연수를 구해 볼게요.[[read_q2_end]] 공배수는 최소공배수의 배수였죠. [[o2]]60의 배수는 60, 120, 180, 이렇게 이어지니까, [[o3]]가장 작은 세 자리 수는 [[o3-s1]]120입니다.",
+   "actions": {
+    "read_q2": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "read_q2_end"
+     }
+    ],
+    "o2": [
+     {
+      "type": "write",
+      "id": "r2",
+      "text": "60, 120, 180, 240",
+      "x": 1000,
+      "y": 700,
+      "size": 58,
+      "gn": 17
+     }
+    ],
+    "o3": [
+     {
+      "type": "write",
+      "id": "r3",
+      "text": "2. ∴ 120",
+      "x": 1000,
+      "y": 820,
+      "size": 58,
+      "gn": 8
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r3",
+       "from": 3,
+       "to": 7
+      },
+      "pad": 6
+     }
+    ],
+    "o3-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r2",
+       "from": 4,
+       "to": 6
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[p1]]2의 제곱 곱하기 3과 2 곱하기 7의 최소공배수를 구해 볼게요.[[p1e]] [[p1-s1]]소인수를 모두 곱하고 지수는 큰 쪽을 택해요. [[p2]]2는 2의 제곱과 2 중에서 큰 쪽인 2의 제곱, [[p3]]3과 7은 한쪽에만 있지만 빼지 않고 곱해요. [[p4]]그래서 2의 제곱 곱하기 3 곱하기 7, [[p4-s1]]84입니다.",
+   "actions": {
+    "p1": [
+     {
+      "type": "underline",
+      "target": "#q3",
+      "style": "line",
+      "until": "p1e"
+     }
+    ],
+    "p1-s1": [
+     {
+      "type": "underline",
+      "target": "#page-heading-4",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "P3",
+      "text": "2^2 × 3",
+      "x": 1000,
+      "y": 280,
+      "size": 56,
+      "gn": 6
+     },
+     {
+      "type": "write",
+      "id": "P4",
+      "text": "2 × 7",
+      "x": 1000,
+      "y": 390,
+      "size": 56,
+      "gn": 5
+     }
+    ],
+    "p2": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "P3",
+       "from": 0,
+       "to": 1
+      },
+      "pad": 6
+     }
+    ],
+    "p3": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "P3",
+       "from": 5,
+       "to": 5
+      },
+      "pad": 6
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "P4",
+       "from": 4,
+       "to": 4
+      },
+      "pad": 6
+     }
+    ],
+    "p4": [
+     {
+      "type": "write",
+      "id": "r4",
+      "text": "3. 2^2×3×7=84",
+      "x": 1000,
+      "y": 520,
+      "size": 56,
+      "gn": 12
+     }
+    ],
+    "p4-s1": [
+     {
+      "type": "write",
+      "id": "r4_answer",
+      "text": "∴ 84",
+      "x": 1060,
+      "y": 605,
+      "size": 56,
+      "gn": 4
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r4_answer",
+       "from": 0,
+       "to": 3
+      },
+      "pad": 6
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "네 번째, [[read_q4]]칠과 구의 최소공배수를 구해 볼게요.[[read_q4_end]] [[s1]]칠과 구는 공약수가 일뿐인 서로소죠. 공통인 소인수가 없으니까 두 수를 그대로 곱한 [[s2]]7 곱하기 9, [[s2answer]]63이 최소공배수입니다. 오늘은 공배수와 최소공배수를 배우고, 소인수분해와 나눗셈으로 최소공배수를 구해 보았어요. 다음 시간에는 최대공약수와 최소공배수를 실제 문제에 어떻게 쓰는지, 활용 문제를 풀어 보겠습니다.",
+   "actions": {
+    "read_q4": [
+     {
+      "type": "underline",
+      "target": "#q4",
+      "style": "line",
+      "until": "read_q4_end"
+     }
+    ],
+    "s1": [
+     {
+      "type": "write",
+      "id": "r5",
+      "text": "7, 9 : 서로소",
+      "x": 1000,
+      "y": 680,
+      "size": 56,
+      "gn": 10
+     }
+    ],
+    "s2": [
+     {
+      "type": "write",
+      "id": "r6",
+      "text": "4. 7×9=63",
+      "x": 1000,
+      "y": 800,
+      "size": 56,
+      "gn": 9
+     }
+    ],
+    "s2answer": [
+     {
+      "type": "write",
+      "id": "r6_answer",
+      "text": "∴ 63",
+      "x": 1060,
+      "y": 895,
+      "size": 56,
+      "gn": 4
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r6_answer",
+       "from": 0,
+       "to": 3
+      },
+      "pad": 6
+     }
+    ]
+   }
+  }
+ ]
+}

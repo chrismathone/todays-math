@@ -1,0 +1,312 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-8-6-relative-frequency",
+    "unitCode": "J10806",
+    "grade": "중1",
+    "chapter": "8. 통계",
+    "section": "상대도수"
+  },
+  "sourceRevision": "e5cdf9125b314a77fff8715dcc55ff8aca5ae17ca9d801e7777dfeedfc7d254c",
+  "editionRevision": "90ed88cbcc9b8800f5d1608a4efd747013fcb1f84733bae191801aae9d768bfa",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-8-6-relative-frequency",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m0",
+            "action": 0,
+            "target": "#q1",
+            "until": "m0e"
+          }
+        ]
+      },
+      "prompt": "어떤 계급의 도수가 10이고 상대도수가 0.25일 때, 도수의 총합을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 40",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m1answer",
+            "action": 0,
+            "ref": "m1_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 40",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m1answer",
+            "action": 1,
+            "ref": "m1_answer",
+            "from": 0,
+            "to": 3
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. 10÷0.25=40",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m1",
+            "action": 0,
+            "ref": "m1"
+          }
+        },
+        {
+          "latex": "∴ 40",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m1answer",
+            "action": 0,
+            "ref": "m1_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-8-6-relative-frequency:1",
+      "externalId": "lecture:m1-8-6-relative-frequency:1:90ed88cbcc9b8800f5d1608a",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "40"
+      },
+      "solution": {
+        "markdown": "상대도수는 계급의 도수를 전체 도수로 나눈 값이다. $10/0.25=40$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 상대도수는 계급의 도수를 전체 도수로 나눈 값이다. $10/0.25=40$이다.",
+        "0.25는 전체의 4분의 1이다. 10의 4배가 40이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n0",
+            "action": 0,
+            "target": "#q2",
+            "until": "n0e"
+          }
+        ]
+      },
+      "prompt": "도수의 총합이 50인 자료에서 상대도수가 0.12인 계급의 도수를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 6",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n1answer",
+            "action": 0,
+            "ref": "n1_answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 6",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n1answer",
+            "action": 1,
+            "ref": "n1_answer",
+            "from": 0,
+            "to": 2
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. 50×0.12=6",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n1",
+            "action": 0,
+            "ref": "n1"
+          }
+        },
+        {
+          "latex": "∴ 6",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n1answer",
+            "action": 0,
+            "ref": "n1_answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-8-6-relative-frequency:2",
+      "externalId": "lecture:m1-8-6-relative-frequency:2:90ed88cbcc9b8800f5d1608a",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "6"
+      },
+      "solution": {
+        "markdown": "전체 도수에 상대도수를 곱하면 $50\\times0.12=6$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 전체 도수에 상대도수를 곱하면 $50\\times0.12=6$이다.",
+        "$\\frac6{50}=\\frac{12}{100}=0.12$이므로 원래 상대도수와 같다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "o0",
+            "action": 0,
+            "target": "#q3",
+            "until": "o0e"
+          }
+        ]
+      },
+      "prompt": "계급이 4개인 상대도수의 분포표에서 상대도수가 0.15, 0.4, $A$, 0.2일 때, $A$의 값을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ A=0.25",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "o2",
+            "action": 0,
+            "ref": "o2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ A=0.25",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "o2",
+            "action": 1,
+            "ref": "o2",
+            "from": 0,
+            "to": 7
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. A=1−(0.15+0.4+0.2)",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "o1",
+            "action": 0,
+            "ref": "o1"
+          }
+        },
+        {
+          "latex": "∴ A=0.25",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "o2",
+            "action": 0,
+            "ref": "o2"
+          }
+        }
+      ],
+      "id": "lecture:m1-8-6-relative-frequency:3",
+      "externalId": "lecture:m1-8-6-relative-frequency:3:90ed88cbcc9b8800f5d1608a",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$A=0.25$"
+      },
+      "solution": {
+        "markdown": "전체 상대도수의 합은 1이다. $1-(0.15+0.40+0.20)=0.25$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 전체 상대도수의 합은 1이다. $1-(0.15+0.40+0.20)=0.25$이다.",
+        "백분율로 바꾸면 15%, 40%, 20%가 합쳐 75%다. 남은 25%는 0.25다."
+      ]
+    }
+  ]
+}

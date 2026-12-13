@@ -1,0 +1,18 @@
+{
+  "figures": [
+    {
+      "problems": [
+        3
+      ],
+      "tag": "lying-prism",
+      "altText": "직각삼각형이 밑면인 옆으로 놓인 삼각기둥에 6센티미터, 4센티미터, 9센티미터가 표시된 그림.",
+      "actions": [
+        {
+          "segment": 16,
+          "marker": "o1-s1"
+        }
+      ],
+      "widthMm": 75
+    }
+  ]
+}

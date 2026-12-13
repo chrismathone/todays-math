@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-3-9-salt-ratio-alloy",
+    "unitCode": "J20309",
+    "grade": "중2",
+    "chapter": "3. 방정식",
+    "section": "연립방정식의 활용(농도, 비율, 합금)"
+  },
+  "sourceRevision": "4414ae4dba3b601efec4f7283441fb875cc156ac7cfe5f64afe3a786e5c055aa",
+  "editionRevision": "f131c312038ad75ff89612b816587b5697d6466eabe72c456524aa1c8cb69392",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-3-9-salt-ratio-alloy",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 9,
+        "marker": "j4",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1090,
+            328.7
+          ],
+          [
+            1080,
+            338.7
+          ],
+          [
+            1080,
+            408.45000000000005
+          ],
+          [
+            1072,
+            422.45000000000005
+          ],
+          [
+            1080,
+            436.45000000000005
+          ],
+          [
+            1080,
+            506.20000000000005
+          ],
+          [
+            1090,
+            516.2
+          ]
+        ]
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": null,
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 0,
+            "anchors": [
+              "q1a",
+              "q1b",
+              "q1c"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 9,
+            "marker": "j1",
+            "action": 0,
+            "target": "#q1a",
+            "until": "j1e"
+          },
+          {
+            "screen": 3,
+            "segment": 9,
+            "marker": "j2",
+            "action": 0,
+            "target": "#q1b",
+            "until": "j2e"
+          },
+          {
+            "screen": 3,
+            "segment": 9,
+            "marker": "j3",
+            "action": 0,
+            "target": "#q1c",
+            "until": "j3e"
+          }
+        ]
+      },
+      "prompt": "4%의 소금물과 12%의 소금물을 섞어서 9%의 소금물 400g을 만들려고 한다. 두 소금물을 각각 몇 g씩 섞어야 하는지 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 4% 150g, 12% 250g",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k4",
+            "action": 0,
+            "ref": "D5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "4% 150g, 12% 250g",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k4",
+            "action": 1,
+            "ref": "D5",
+            "from": 2,
+            "to": 18
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "① 4% xg, 12% yg",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "j3",
+            "action": 1,
+            "ref": "D1"
+          }
+        },
+        {
+          "latex": "②",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "j4",
+            "action": 0,
+            "ref": "D2m"
+          }
+        },
+        {
+          "latex": "x+y=400",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "j4",
+            "action": 2,
+            "ref": "D21"
+          }
+        },
+        {
+          "latex": "\\frac{4}{100}x+\\frac{12}{100}y=\\frac{9}{100}×400",
+          "source": {
+            "screen": 3,
+            "segment": 9,
+            "marker": "j5",
+            "action": 0,
+            "ref": "D22"
+          }
+        },
+        {
+          "latex": "③ 4x+12y=3600 → 8y=2000",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k1",
+            "action": 0,
+            "ref": "D3"
+          }
+        },
+        {
+          "latex": "y=250, x=150",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k2",
+            "action": 0,
+            "ref": "D3b"
+          }
+        },
+        {
+          "latex": "④ 6+30=36 (○)",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k3",
+            "action": 0,
+            "ref": "D4"
+          }
+        },
+        {
+          "latex": "∴ 4% 150g, 12% 250g",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k4",
+            "action": 0,
+            "ref": "D5"
+          }
+        }
+      ],
+      "id": "lecture:m2-3-9-salt-ratio-alloy:1",
+      "externalId": "lecture:m2-3-9-salt-ratio-alloy:1:f131c312038ad75ff89612b8",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "4% 소금물 150그램, 12% 소금물 250그램"
+      },
+      "solution": {
+        "markdown": "두 양을 $x,y$라 하면 $x+y=400$이고 $4x+12y=3600$이다. 첫째 식의 네 배를 빼면 $8y=2000$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 두 양을 $x,y$라 하면 $x+y=400$이고 $4x+12y=3600$이다. 첫째 식의 네 배를 빼면 $8y=2000$이다.",
+        "150그램과 250그램의 합은 400그램이다. 소금은 $6+30=36$그램으로 전체의 9%다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "4764af40c24e84ded36b99dc8eeac5a625dddf2ba2173d2c78fd253c1477931f"
+  }
+}

@@ -1160,3 +1160,98 @@
   background: var(--learn-accent);
   color: #fff;
 }
+
+.assignmentBand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+  background: var(--learn-done-bg);
+  color: var(--learn-ink);
+  padding: 12px 14px;
+  border-radius: 12px;
+}
+.assignmentBand svg {
+  width: 32px;
+  color: var(--learn-done);
+  flex: none;
+}
+.assignmentBand > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.assignmentBand small span {
+  white-space: nowrap;
+  color: var(--learn-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.assignmentBand strong {
+  display: block;
+  font-size: 19px;
+  line-height: 1.32;
+  letter-spacing: -0.03em;
+}
+.assignmentBand small {
+  display: block;
+  color: var(--learn-muted);
+}
+.assignmentBand b {
+  background: var(--learn-surface);
+  color: var(--learn-done);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 13px;
+  margin-left: auto;
+  flex: none;
+}
+.assignmentBand[data-spare] {
+  background: var(--learn-soft);
+}
+.assignmentBand[data-spare] b {
+  color: var(--learn-ink);
+}
+.mismatch {
+  margin-inline-start: 8px;
+}
+.cameraLayer[data-assignment] {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.cameraLayer[data-assignment] .cameraShutter {
+  display: grid;
+  place-items: center;
+  color: var(--learn-on-accent);
+}
+.cameraIdentity .cameraTop {
+  position: static;
+  height: 48px;
+  background: none;
+}
+.cameraIdentity .assignmentBand {
+  margin: 0 12px 12px;
+}
+.cameraRow > .cameraFile:last-child {
+  justify-self: end;
+}
+.cameraPrivacy {
+  display: block;
+  margin: 12px auto 0;
+  text-align: center;
+  color: var(--learn-track);
+}
+@media (max-height: 550px) {
+  .cameraLayer[data-assignment] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .cameraLayer[data-assignment] .cameraStage {
+    grid-column: 1;
+    grid-row: 1/-1;
+  }
+  .cameraLayer[data-assignment] .cameraPanel {
+    overflow: auto;
+  }
+  .cameraLayer[data-assignment] .cameraPrivacy {
+    display: none;
+  }
+}

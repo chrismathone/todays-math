@@ -133,6 +133,27 @@ it("issues no savepoint or write for an empty lazy-fill batch", async () => {
   expect(writes).toEqual([]);
 });
 
+it("공용으로 풀린 강의 행에는 형식 캐시도 쓰지 않는다", async () => {
+  const external = await make(),
+    family = await make({ familyKey: "lecture:family" });
+  await pg.query(
+    "UPDATE problem SET external_id='lecture:external' WHERE id=$1",
+    [external],
+  );
+  await pg.exec("BEGIN");
+  try {
+    await loadActualFormats(
+      { id: { in: [external, family] } },
+      client,
+      new Map(),
+    );
+    for (const id of [external, family])
+      expect((await read(id)).actualFormat).toBeNull();
+  } finally {
+    await pg.exec("ROLLBACK");
+  }
+});
+
 it("locks the release fingerprint and exact SQL/TS/backfill JSON bytes across all six inputs", async () => {
   expect(formatRuleVersion()).toBe(ACTUAL_FORMAT_VERSION);
   const base: FormatInput & { questionGroupKey: string | null } = {

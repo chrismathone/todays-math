@@ -1,0 +1,369 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-4-9-system-graph",
+    "unitCode": "J20409",
+    "grade": "중2",
+    "chapter": "4. 함수",
+    "section": "일차함수의 그래프와 연립방정식의 해"
+  },
+  "sourceRevision": "4e61492c5f703fd1077bacf461772697443cefe7a4bdd228fdb44a605c9cdca7",
+  "editionRevision": "42189e1e9e69dc00b2a5c7559797be56f602e8c3c2221a5fe4a403adf57dcb78",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-4-9-system-graph",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "question-4-0-1",
+              "question-4-0-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 11,
+            "marker": "read12_1",
+            "action": 0,
+            "target": "#question-4-0-1",
+            "until": "read12_1e"
+          },
+          {
+            "screen": 4,
+            "segment": 11,
+            "marker": "read12_2",
+            "action": 0,
+            "target": "#question-4-0-2",
+            "until": "read12_2e"
+          }
+        ]
+      },
+      "prompt": "두 일차방정식 $2x-y=3$, $x+y=3$의 그래프의 교점의 좌표",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ (2, 1)",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m3",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "(2, 1)",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m3",
+            "action": 1,
+            "ref": "r2",
+            "from": 2,
+            "to": 99
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "더하면 3x=6, x=2",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m1",
+            "action": 0,
+            "ref": "r0"
+          }
+        },
+        {
+          "latex": "2+y=3, y=1",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m2",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "∴ (2, 1)",
+          "source": {
+            "screen": 4,
+            "segment": 11,
+            "marker": "m3",
+            "action": 0,
+            "ref": "r2"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-9-system-graph:1",
+      "externalId": "lecture:m2-4-9-system-graph:1:42189e1e9e69dc00b2a5c755",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$(2,1)$"
+      },
+      "solution": {
+        "markdown": "두 식을 더하면 $3x=6$이고 첫째 또는 둘째 식에 넣으면 $y=1$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 두 식을 더하면 $3x=6$이고 첫째 또는 둘째 식에 넣으면 $y=1$이다.",
+        "직선을 $y=2x-3$, $y=3-x$로 쓰면 $x=2$에서 둘 다 $y=1$이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "question-4-1-1",
+              "question-4-1-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "read13_1",
+            "action": 0,
+            "target": "#question-4-1-1",
+            "until": "read13_1e"
+          },
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "read13_2",
+            "action": 0,
+            "target": "#question-4-1-2",
+            "until": "read13_2e"
+          }
+        ]
+      },
+      "prompt": "두 일차방정식 $ax-y=1$, $x+by=5$의 그래프의 교점이 $(1, 2)$일 때, 상수 $a$, $b$의 값",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ a=3, b=2",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n3",
+            "action": 1,
+            "ref": "r5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "a=3, b=2",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "answer13_3",
+            "action": 0,
+            "ref": "r5",
+            "from": 2,
+            "to": 9
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "a−2=1, a=3",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n2",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "1+2b=5, b=2",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n3",
+            "action": 0,
+            "ref": "r4"
+          }
+        },
+        {
+          "latex": "∴ a=3, b=2",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "n3",
+            "action": 1,
+            "ref": "r5"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-9-system-graph:2",
+      "externalId": "lecture:m2-4-9-system-graph:2:42189e1e9e69dc00b2a5c755",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$a=3$, $b=2$"
+      },
+      "solution": {
+        "markdown": "교점 $(1,2)$를 두 식에 넣으면 $a-2=1$, $1+2b=5$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 교점 $(1,2)$를 두 식에 넣으면 $a-2=1$, $1+2b=5$이다.",
+        "계수를 넣어 직선을 $y=3x-1$, $y=(5-x)/2$로 정리하면 $x=1$에서 둘 다 2가 나온다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "question-4-2-1",
+              "question-4-2-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read14_1",
+            "action": 0,
+            "target": "#question-4-2-1",
+            "until": "read14_1e"
+          },
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read14_2",
+            "action": 0,
+            "target": "#question-4-2-2",
+            "until": "read14_2e"
+          }
+        ]
+      },
+      "prompt": "연립방정식 $ax+2y=4$, $3x+y=1$의 해가 없을 때, 상수 $a$의 값",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ a=6",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "o4",
+            "action": 0,
+            "ref": "r8"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "a=6",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "answer14_3",
+            "action": 0,
+            "ref": "r8",
+            "from": 2,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "y=−\\frac{a}{2}x+2, y=−3x+1",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "o2",
+            "action": 0,
+            "ref": "r6"
+          }
+        },
+        {
+          "latex": "−\\frac{a}{2}=−3",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "o3",
+            "action": 0,
+            "ref": "r7"
+          }
+        },
+        {
+          "latex": "∴ a=6",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "o4",
+            "action": 0,
+            "ref": "r8"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-9-system-graph:3",
+      "externalId": "lecture:m2-4-9-system-graph:3:42189e1e9e69dc00b2a5c755",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$a=6$"
+      },
+      "solution": {
+        "markdown": "그래프가 만나지 않으려면 두 직선의 기울기가 같고 절편은 달라야 한다. $-\\frac a2=-3$이며 절편은 2와 1이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 그래프가 만나지 않으려면 두 직선의 기울기가 같고 절편은 달라야 한다. $-\\frac a2=-3$이며 절편은 2와 1이다.",
+        "$a=6$이면 첫째 식을 2로 나눈 $3x+y=2$와 둘째 식 $3x+y=1$이 동시에 성립할 수 없다."
+      ]
+    }
+  ]
+}

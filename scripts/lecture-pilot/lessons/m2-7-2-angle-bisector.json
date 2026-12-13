@@ -1,0 +1,2069 @@
+{
+ "id": "m2-7-2-angle-bisector",
+ "title": "삼각형의 각의 이등분선",
+ "grade": "중2",
+ "chapter": "7. 닮음의 활용",
+ "section": "삼각형의 각의 이등분선",
+ "order": 2,
+ "unitLabel": "중2 · Ⅶ. 닮음의 활용",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "내각의 이등분선",
+   "unit": "중2 · Ⅶ. 닮음의 활용",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"p0\">$\\triangle ABC$에서 $\\angle A$의 이등분선이 $\\overline{BC}$와<br>만나는 점을 $D$라 하면</span><br><span id=\"p0f\">$\\overline{AB}:\\overline{AC}=\\overline{BD}:\\overline{CD}$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"p0n\">각을 낀 두 변의 길이의 비로 대변을 나눈다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "성질이 성립하는 까닭",
+   "unit": "중2 · Ⅶ. 닮음의 활용",
+   "blocks": [
+    {
+     "kind": "step",
+     "html": "① <span id=\"s1\">점 $C$를 지나 $\\overline{AD}$에 평행한 직선과<br>$\\overline{BA}$의 연장선의 교점을 $E$라 한다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"s2\">$\\angle AEC=\\angle ACE$이므로 $\\overline{AE}=\\overline{AC}$</span>"
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"s3\">$\\triangle BCE$에서 $\\overline{AD}\\parallel\\overline{EC}$이므로<br>$\\overline{AB}:\\overline{AE}=\\overline{BD}:\\overline{CD}$</span>"
+    },
+    {
+     "kind": "step",
+     "html": "④ <span id=\"s4\">$\\overline{AB}:\\overline{AC}=\\overline{BD}:\\overline{CD}$</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "넓이의 비",
+   "unit": "중2 · Ⅶ. 닮음의 활용",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"p2\">$\\triangle ABD:\\triangle ADC=\\overline{BD}:\\overline{DC}=\\overline{AB}:\\overline{AC}$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"p2n\">두 삼각형은 높이가 같으므로 넓이의 비는<br>밑변의 길이의 비와 같다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "비례식으로",
+   "unit": "중2 · Ⅶ. 닮음의 활용",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"x0\">$\\overline{AB}=10$, $\\overline{AC}=14$, $\\overline{BD}=5$일 때, $\\overline{CD}$의 길이</span>"
+    },
+    {
+     "kind": "step",
+     "html": "① <span id=\"x1\">$\\overline{AB}:\\overline{AC}=\\overline{BD}:\\overline{CD}$로 비례식을 세운다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"x2\">외항의 곱과 내항의 곱이 같음을 이용한다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"x3\">같은 쪽에 있는 변과 선분끼리 짝을 짓는다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "5",
+   "heading": "중점이 될 때",
+   "unit": "중2 · Ⅶ. 닮음의 활용",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"y1\">$\\overline{AB}=\\overline{AC}$이면 $\\overline{BD}=\\overline{CD}$이다.<br>곧 점 $D$는 $\\overline{BC}$의 중점이다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"y2\">$\\overline{AB}\\ne\\overline{AC}$이면 점 $D$는 $\\overline{BC}$의 중점이 아니다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"y3\">각을 이등분해도 대변이 늘 이등분되는 것은 아니다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 5,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅶ. 닮음의 활용",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. $\\triangle ABC$에서 점 $D$는 변 $BC$ 위에 있고,<br>$\\overline{AD}$는 $\\angle A$의 이등분선이다.<br>$\\overline{AB}=6$, $\\overline{AC}=10$, $\\overline{BC}=8$일 때, $\\overline{BD}$의 길이는?</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. $\\triangle ABC$에서 점 $D$는 변 $BC$ 위에 있고,<br>$\\overline{AD}$가 $\\angle A$의 이등분선이다. $\\overline{AB}=10$, $\\overline{AC}=6$,<br>$\\triangle ABC$의 넓이가 $32$일 때, $\\triangle ABD$의 넓이는?</span>"
+    }
+   ]
+  },
+  {
+   "screen": 6,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅶ. 닮음의 활용",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q3\">3. $\\triangle ABC$에서 점 $D$는 변 $BC$ 위에 있고,<br>$\\overline{AD}$는 $\\angle A$의 이등분선이다.<br>$\\overline{AB}=15$, $\\overline{AC}=12$, $\\overline{BD}=10$일 때, $\\overline{CD}$의 길이는?</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q4\">4. $\\triangle ABC$에서 점 $D$는 변 $BC$ 위에 있고,<br>$\\overline{AD}$는 $\\angle A$의 이등분선이다.<br>$\\overline{AB}=\\overline{AC}=13$, $\\overline{BC}=22$일 때, $\\overline{BD}$의 길이는?</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "이번 시간에는 삼각형의 [[a0]]내각의 이등분선부터 살펴보고 각의 이등분선의 성질을 알아볼게요. 지난 시간에 평행선이 삼각형의 두 변을 같은 비로 나눈다는 것을 배웠죠. 오늘은 그 성질을 써요. [[a1]]삼각형 에이비씨에서 [[a2]]각 에이를 크기가 같은 두 각으로 나누는 이등분선을 긋고, 변 비씨와 만나는 점을 디라고 해요.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        560
+       ],
+       [
+        1480,
+        560
+       ],
+       [
+        1364.5,
+        336.0
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "write",
+      "id": "n0A",
+      "text": "A",
+      "x": 1364.5,
+      "y": 316.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n0B",
+      "text": "B",
+      "x": 1030,
+      "y": 602.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n0C",
+      "text": "C",
+      "x": 1510,
+      "y": 602.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "a2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1364.5,
+        336.0
+       ],
+       [
+        1312,
+        560
+       ]
+      ]
+     },
+     {
+      "type": "underline",
+      "target": "#p0",
+      "style": "line"
+     },
+     {
+      "type": "pt",
+      "x": 1312,
+      "y": 560
+     },
+     {
+      "type": "write",
+      "id": "n0D",
+      "text": "D",
+      "x": 1312,
+      "y": 618.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "arc",
+      "cx": 1364.5,
+      "cy": 336.0,
+      "r": 58,
+      "a0": 216.33939632917023,
+      "a1": 256.8093892877931,
+      "color": "yellow"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1337.5,
+        376.9
+       ],
+       [
+        1327.6,
+        391.9
+       ]
+      ],
+      "color": "yellow"
+     },
+     {
+      "type": "arc",
+      "cx": 1364.5,
+      "cy": 336.0,
+      "r": 58,
+      "a0": 256.8093892877931,
+      "a1": 297.2767633831137,
+      "color": "yellow"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1370.5,
+        384.6
+       ],
+       [
+        1372.7,
+        402.5
+       ]
+      ],
+      "color": "yellow"
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]그러면 에이비 대 에이씨는 비디 대 씨디와 같아요. [[b1-s1]]각을 낀 두 변의 길이의 비로 마주 보는 변을 나누는 거예요. [[b2]]예를 들어 에이비가 9, 에이씨가 6, 비씨가 10이면 [[b3]]비디 대 씨디는 9 대 6, 간단히 하면 3 대 2가 돼요. [[b4]]그래서 비디의 길이를 구하면 10의 [[b4-s1]]5분의 3인 [[b4-s2]]6이 나오고[[b4-s3]], [[b5]]씨디의 길이는 나머지 4가 돼요.",
+   "actions": {
+    "b1": [
+     {
+      "type": "underline",
+      "target": "#p0f",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "r0",
+      "text": "\\o{AB} : \\o{AC} = \\o{BD} : \\o{CD}",
+      "x": 1040,
+      "y": 700,
+      "size": 54,
+      "gn": 21
+     }
+    ],
+    "b1-s1": [
+     {
+      "type": "underline",
+      "target": "#p0n",
+      "style": "line"
+     }
+    ],
+    "b2": [
+     {
+      "type": "write",
+      "id": "l1",
+      "text": "9",
+      "x": 1191.270592536713,
+      "y": 435.32111797959425,
+      "size": 44,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "l2",
+      "text": "6",
+      "x": 1450.910362955098,
+      "y": 449.0620003512776,
+      "size": 44,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "l3",
+      "text": "\\o{BC}=10",
+      "x": 1560,
+      "y": 330,
+      "size": 48,
+      "gn": 6
+     }
+    ],
+    "b3": [
+     {
+      "type": "write",
+      "id": "r1",
+      "text": "9 : 6 = 3 : 2",
+      "x": 1040,
+      "y": 810,
+      "size": 54,
+      "gn": 13
+     }
+    ],
+    "b4": [
+     {
+      "type": "write",
+      "id": "r2",
+      "text": "\\o{BD}=10×\\f{3}{5}",
+      "x": 1040,
+      "y": 935,
+      "size": 54,
+      "gn": 10
+     }
+    ],
+    "b4-s1": [
+     {
+      "type": "write",
+      "id": "r2b",
+      "text": "=6",
+      "x": 0,
+      "y": 935,
+      "size": 54,
+      "after": "r2",
+      "gn": 2,
+      "gap": 10
+     }
+    ],
+    "b4-s2": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r2b",
+       "from": 1,
+       "to": 1
+      },
+      "pad": 8
+     }
+    ],
+    "b4-s3": [
+     {
+      "type": "write",
+      "id": "l4",
+      "text": "6",
+      "x": 1186.0,
+      "y": 614.4,
+      "size": 40,
+      "gn": 1,
+      "align": "center",
+      "color": "pink"
+     }
+    ],
+    "b5": [
+     {
+      "type": "write",
+      "id": "l5",
+      "text": "4",
+      "x": 1396.0,
+      "y": 614.4,
+      "size": 40,
+      "gn": 1,
+      "align": "center",
+      "color": "pink"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c0]]왜 그런지 지난 시간의 성질로 설명해 볼게요. [[c1]]점 씨를 지나고 선분 에이디에 평행한 직선을 그어요. 비에서 에이를 지나 더 길게 그은 선과 만나면, 그 교점을 점 이로 표시해요.",
+   "actions": {
+    "c0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        640
+       ],
+       [
+        1460,
+        640
+       ],
+       [
+        1350.0,
+        426.7
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1350.0,
+        426.7
+       ],
+       [
+        1300,
+        640
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "n1A",
+      "text": "A",
+      "x": 1316.0,
+      "y": 433.26,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n1B",
+      "text": "B",
+      "x": 1030,
+      "y": 682.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n1C",
+      "text": "C",
+      "x": 1490,
+      "y": 682.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "pt",
+      "x": 1300,
+      "y": 640
+     },
+     {
+      "type": "write",
+      "id": "n1D",
+      "text": "D",
+      "x": 1300,
+      "y": 698.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "c1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1350.0,
+        426.7
+       ],
+       [
+        1543.3,
+        284.5
+       ]
+      ],
+      "dash": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1460,
+        640
+       ],
+       [
+        1543.3,
+        284.5
+       ]
+      ],
+      "color": "blue",
+      "lw": 1.2
+     },
+     {
+      "type": "pt",
+      "x": 1543.3,
+      "y": 284.5
+     },
+     {
+      "type": "write",
+      "id": "n1E",
+      "text": "E",
+      "x": 1543.3,
+      "y": 267.06,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "underline",
+      "target": "#s1",
+      "style": "line"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1333.642063909528,
+        542.051995827604
+       ],
+       [
+        1326.4834633187188,
+        527.0215454823459
+       ],
+       [
+        1313.391009453035,
+        537.3049132077041
+       ]
+      ],
+      "color": "blue"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1510.2928373314944,
+        470.9512276640326
+       ],
+       [
+        1503.1329008233029,
+        455.92141365325176
+       ],
+       [
+        1490.0413610219002,
+        466.20594502946386
+       ]
+      ],
+      "color": "blue"
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[d1]]평행선에서 각 비에이디와 각 에이이씨는 동위각이라 크기가 같고, [[d2]]각 디에이씨와 각 에이씨이는 엇각이라 크기가 같아요. [[d3]]그런데 각 비에이디와 각 디에이씨는 크기가 같으니까 각 에이이씨와 각 에이씨이도 같아요. [[d4]]그래서 삼각형 에이씨이는 이등변삼각형이고, 에이이와 에이씨의 길이가 같아요.",
+   "actions": {
+    "d1": [
+     {
+      "type": "arc",
+      "cx": 1350.0,
+      "cy": 426.7,
+      "r": 46,
+      "a0": 216.33512285612204,
+      "a1": 256.8074000167779,
+      "color": "yellow"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1329.6,
+        457.6
+       ],
+       [
+        1319.7,
+        472.6
+       ]
+      ],
+      "color": "yellow"
+     },
+     {
+      "type": "arc",
+      "cx": 1543.3,
+      "cy": 284.5,
+      "r": 46,
+      "a0": 216.3398384620553,
+      "a1": 256.8124926152224,
+      "color": "yellow"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1522.9,
+        315.4
+       ],
+       [
+        1513.0,
+        330.4
+       ]
+      ],
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "k1",
+      "text": "∠BAD=∠AEC",
+      "x": 1600,
+      "y": 330,
+      "size": 44,
+      "gn": 9,
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "k1n",
+      "text": "(동위각)",
+      "x": 1640,
+      "y": 385,
+      "size": 36,
+      "gn": 5,
+      "color": "yellow"
+     }
+    ],
+    "d2": [
+     {
+      "type": "arc",
+      "cx": 1350.0,
+      "cy": 426.7,
+      "r": 46,
+      "a0": 256.8074000167779,
+      "a1": 297.28041043062075,
+      "color": "pink"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1354.5,
+        463.4
+       ],
+       [
+        1356.7,
+        481.3
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "arc",
+      "cx": 1460,
+      "cy": 640,
+      "r": 46,
+      "a0": 76.81249261522245,
+      "a1": 117.28041043062078,
+      "color": "pink"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1455.5,
+        603.3
+       ],
+       [
+        1453.3,
+        585.4
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "k2",
+      "text": "∠DAC=∠ACE",
+      "x": 1600,
+      "y": 470,
+      "size": 44,
+      "gn": 9,
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "k2n",
+      "text": "(엇각)",
+      "x": 1640,
+      "y": 525,
+      "size": 36,
+      "gn": 4,
+      "color": "pink"
+     }
+    ],
+    "d3": [
+     {
+      "type": "write",
+      "id": "k3",
+      "text": "∠AEC=∠ACE",
+      "x": 1600,
+      "y": 620,
+      "size": 44,
+      "gn": 9
+     }
+    ],
+    "d4": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1450.3258720307563,
+        369.03458093181564
+       ],
+       [
+        1434.9189634352324,
+        348.0911531433858
+       ]
+      ],
+      "color": "white"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1458.3810365647678,
+        363.10884685661426
+       ],
+       [
+        1442.974127969244,
+        342.1654190681844
+       ]
+      ],
+      "color": "white"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1391.154209540021,
+        534.8646242234802
+       ],
+       [
+        1414.2623333875495,
+        522.9476358351628
+       ]
+      ],
+      "color": "white"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1395.7376666124505,
+        543.7523641648372
+       ],
+       [
+        1418.845790459979,
+        531.8353757765199
+       ]
+      ],
+      "color": "white"
+     },
+     {
+      "type": "underline",
+      "target": "#s2",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "k4",
+      "text": "→ \\o{AE}=\\o{AC}",
+      "x": 1600,
+      "y": 700,
+      "size": 44,
+      "gn": 9
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[e1]]이제 삼각형 비씨이에서 선분 에이디와 선분 이씨가 평행하니까 에이비 대 에이이는 비디 대 씨디예요. [[e2]]에이이 대신 길이가 같은 에이씨를 넣으면 에이비 대 에이씨는 비디 대 씨디입니다.",
+   "actions": {
+    "e1": [
+     {
+      "type": "underline",
+      "target": "#s3",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "k5",
+      "text": "\\o{AB} : \\o{AE} = \\o{BD} : \\o{CD}",
+      "x": 1040,
+      "y": 830,
+      "size": 52,
+      "gn": 21
+     }
+    ],
+    "e2": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "k5",
+       "from": 6,
+       "to": 8
+      }
+     },
+     {
+      "type": "underline",
+      "target": "#s4",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "k6",
+      "text": "\\o{AB} : \\o{AC} = \\o{BD} : \\o{CD}",
+      "x": 1040,
+      "y": 950,
+      "size": 52,
+      "gn": 21
+     }
+    ]
+   }
+  },
+  {
+   "say": "이 성질을 [[f0]]넓이로도[[f0e]] [[f0b]]볼 수 있어요. [[f1]]삼각형 에이비디와 삼각형 에이디씨는 꼭짓점 에이에서 변 비씨까지의 높이가 같아요. [[f2]]높이가 같으면 넓이의 비는 밑변의 길이의 비, 비디 대 디씨죠. [[f3]]그러니까 두 삼각형의 넓이의 비는 에이비 대 에이씨와도 같습니다.",
+   "actions": {
+    "f0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line",
+      "until": "f0e"
+     }
+    ],
+    "f0b": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        560
+       ],
+       [
+        1480,
+        560
+       ],
+       [
+        1364.5,
+        336.0
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1364.5,
+        336.0
+       ],
+       [
+        1312,
+        560
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "n2A",
+      "text": "A",
+      "x": 1364.5,
+      "y": 316.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n2B",
+      "text": "B",
+      "x": 1030,
+      "y": 602.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n2C",
+      "text": "C",
+      "x": 1510,
+      "y": 602.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "pt",
+      "x": 1312,
+      "y": 560
+     },
+     {
+      "type": "write",
+      "id": "n2D",
+      "text": "D",
+      "x": 1312,
+      "y": 618.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "f1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1364.5,
+        336.0
+       ],
+       [
+        1364.5,
+        560
+       ]
+      ],
+      "dash": true
+     },
+     {
+      "type": "rightangle",
+      "x": 1364.5,
+      "y": 560,
+      "a1": 90,
+      "a2": 180,
+      "s": 18
+     },
+     {
+      "type": "hatch",
+      "pts": [
+       [
+        1364.5,
+        336.0
+       ],
+       [
+        1060,
+        560
+       ],
+       [
+        1312,
+        560
+       ]
+      ],
+      "color": "yellow"
+     },
+     {
+      "type": "hatch",
+      "pts": [
+       [
+        1364.5,
+        336.0
+       ],
+       [
+        1312,
+        560
+       ],
+       [
+        1480,
+        560
+       ]
+      ],
+      "color": "blue"
+     }
+    ],
+    "f2": [
+     {
+      "type": "underline",
+      "target": "#p2n",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "g1",
+      "text": "△ABD : △ADC = \\o{BD} : \\o{DC}",
+      "x": 1040,
+      "y": 730,
+      "size": 50,
+      "gn": 23
+     }
+    ],
+    "f3": [
+     {
+      "type": "underline",
+      "target": "#p2",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "g2",
+      "text": "= \\o{AB} : \\o{AC}",
+      "x": 1350,
+      "y": 820,
+      "size": 50,
+      "gn": 11
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[g1]]예를 들어 에이비가 9, 에이씨가 6일 때 삼각형 에이비씨의 넓이가 30이라면, 넓이를 9 대 6, 곧 3 대 2로 나누니까 [[g2]]삼각형 에이비디의 넓이는 30의 5분의 [[g2b-s1]]3인 [[g2b]]18이 돼요. [[g3]]나머지 삼각형 에이디씨의 넓이는 12가 돼요.",
+   "actions": {
+    "g1": [
+     {
+      "type": "write",
+      "id": "m1",
+      "text": "9",
+      "x": 1191.270592536713,
+      "y": 435.32111797959425,
+      "size": 44,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "m2",
+      "text": "6",
+      "x": 1450.910362955098,
+      "y": 449.0620003512776,
+      "size": 44,
+      "gn": 1,
+      "align": "center",
+      "color": "blue"
+     }
+    ],
+    "g2": [
+     {
+      "type": "write",
+      "id": "g3",
+      "text": "△ABD=30×\\f{3}{5}",
+      "x": 1040,
+      "y": 950,
+      "size": 52,
+      "gn": 11
+     }
+    ],
+    "g2b-s1": [
+     {
+      "type": "write",
+      "id": "g3b",
+      "text": "=18",
+      "x": 0,
+      "y": 950,
+      "size": 52,
+      "after": "g3",
+      "gn": 3,
+      "gap": 8
+     }
+    ],
+    "g2b": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "g3b",
+       "from": 1,
+       "to": 2
+      },
+      "pad": 8
+     }
+    ],
+    "g3": [
+     {
+      "type": "write",
+      "id": "g4",
+      "text": "△ADC=12",
+      "x": 0,
+      "y": 950,
+      "size": 52,
+      "after": "g3b",
+      "gn": 7,
+      "color": "blue",
+      "gap": 50
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[h0]]이번에는 비례식을 세워서 길이를 구해 볼게요. [[h1]][[h1-s90]]에이비가 10, 에이씨가 14, 비디가 5일 때 씨디의 길이를 구해 봐요.[[h1-s90e]] 에이비와 비디는 꼭짓점 비 쪽, 에이씨와 씨디는 꼭짓점 씨 쪽에 있죠. 이렇게 [[h2]]같은 쪽에 있는 변과 선분끼리 짝을 지어야 해요.",
+   "actions": {
+    "h0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        520
+       ],
+       [
+        1420,
+        520
+       ],
+       [
+        1120.0,
+        226.1
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1120.0,
+        226.1
+       ],
+       [
+        1210,
+        520
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "n3A",
+      "text": "A",
+      "x": 1120.0,
+      "y": 206.66,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n3B",
+      "text": "B",
+      "x": 1030,
+      "y": 562.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n3C",
+      "text": "C",
+      "x": 1450,
+      "y": 562.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "pt",
+      "x": 1210,
+      "y": 520
+     },
+     {
+      "type": "write",
+      "id": "n3D",
+      "text": "D",
+      "x": 1210,
+      "y": 578.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "arc",
+      "cx": 1120.0,
+      "cy": 226.1,
+      "r": 74,
+      "a0": 258.4615599078189,
+      "a1": 287.0259819713303,
+      "color": "yellow"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1123.1,
+        291.0
+       ],
+       [
+        1124.0,
+        309.0
+       ]
+      ],
+      "color": "yellow"
+     },
+     {
+      "type": "arc",
+      "cx": 1120.0,
+      "cy": 226.1,
+      "r": 74,
+      "a0": 287.0259819713303,
+      "a1": 315.5884693811386,
+      "color": "yellow"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1153.8,
+        281.6
+       ],
+       [
+        1163.1,
+        297.0
+       ]
+      ],
+      "color": "yellow"
+     }
+    ],
+    "h1": [
+     {
+      "type": "write",
+      "id": "h10",
+      "text": "10",
+      "x": 1052.6660031592264,
+      "y": 380.54822453063485,
+      "size": 42,
+      "gn": 2,
+      "align": "center",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "h14",
+      "text": "14",
+      "x": 1298.8997687024162,
+      "y": 358.67040622414135,
+      "size": 42,
+      "gn": 2,
+      "align": "center",
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "h5",
+      "text": "5",
+      "x": 1135.0,
+      "y": 577.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "hx",
+      "text": "x",
+      "x": 1315.0,
+      "y": 577.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center",
+      "color": "blue"
+     }
+    ],
+    "h1-s90": [
+     {
+      "type": "underline",
+      "target": "#x0",
+      "style": "line",
+      "until": "h1-s90e"
+     }
+    ],
+    "h2": [
+     {
+      "type": "underline",
+      "target": "#x3",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[i1]]씨디를 엑스라 하면 에이비 대 에이씨는 비디 대 씨디니까 [[i2]]10 대 14는 5 대 엑스예요. [[i3]]외항의 곱과 내항의 곱이 같으니까 10엑스는 14 곱하기 5, 곧 70과 같아[[i4-s1]]서 [[i4]]엑스는 7이 돼요. [[i5]]구한 비디 대 씨디 5 대 7이 에이비 대 에이씨 10 대 14와 같은 비인지 확인하는 습관도 좋아요.",
+   "actions": {
+    "i1": [
+     {
+      "type": "underline",
+      "target": "#x1",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "v1",
+      "text": "\\o{AB} : \\o{AC} = \\o{BD} : \\o{CD}",
+      "x": 1040,
+      "y": 660,
+      "size": 50,
+      "gn": 21
+     }
+    ],
+    "i2": [
+     {
+      "type": "write",
+      "id": "v2",
+      "text": "10 : 14 = 5 : x",
+      "x": 1040,
+      "y": 765,
+      "size": 50,
+      "gn": 15
+     }
+    ],
+    "i3": [
+     {
+      "type": "underline",
+      "target": "#x2",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "v3",
+      "text": ",  10x=14×5=70",
+      "x": 0,
+      "y": 765,
+      "size": 50,
+      "after": "v2",
+      "gn": 14,
+      "gap": 4
+     }
+    ],
+    "i4-s1": [
+     {
+      "type": "write",
+      "id": "v4",
+      "text": "∴ x=7",
+      "x": 1040,
+      "y": 870,
+      "size": 50,
+      "gn": 5
+     }
+    ],
+    "i4": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "v4",
+       "from": 2,
+       "to": 4
+      },
+      "pad": 8
+     }
+    ],
+    "i5": [
+     {
+      "type": "write",
+      "id": "v5",
+      "text": "(확인) 5 : 7 = 10 : 14",
+      "x": 0,
+      "y": 870,
+      "size": 44,
+      "after": "v4",
+      "gn": 20,
+      "color": "blue",
+      "gap": 70
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[j0]]각의 이등분선은 대변도 이등분할까요? 그렇다고 생각하기 쉬운데, [[j1]]처음 예를 다시 보면 비디는 6, 씨디는 4였죠. [[j2]]비디와 씨디의 길이가 달라서 점 디는 변 비씨의 중점이 아니에요. 에이비가 에이씨보다 길어서 비디도 씨디보다 길어요.",
+   "actions": {
+    "j0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-4",
+      "style": "line"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1040,
+        520
+       ],
+       [
+        1320,
+        520
+       ],
+       [
+        1243.0,
+        370.7
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1243.0,
+        370.7
+       ],
+       [
+        1208,
+        520
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "n4A",
+      "text": "A",
+      "x": 1243.0,
+      "y": 351.26,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n4B",
+      "text": "B",
+      "x": 1010,
+      "y": 562.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n4C",
+      "text": "C",
+      "x": 1350,
+      "y": 562.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "pt",
+      "x": 1208,
+      "y": 520
+     },
+     {
+      "type": "write",
+      "id": "n4D",
+      "text": "D",
+      "x": 1208,
+      "y": 580.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "arc",
+      "cx": 1243.0,
+      "cy": 370.7,
+      "r": 44,
+      "a0": 216.333291224124,
+      "a1": 256.8065472916291,
+      "color": "yellow"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1223.7,
+        399.9
+       ],
+       [
+        1213.8,
+        414.9
+       ]
+      ],
+      "color": "yellow"
+     },
+     {
+      "type": "arc",
+      "cx": 1243.0,
+      "cy": 370.7,
+      "r": 44,
+      "a0": 256.8065472916291,
+      "a1": 297.281973726634,
+      "color": "yellow"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1247.3,
+        405.4
+       ],
+       [
+        1249.5,
+        423.3
+       ]
+      ],
+      "color": "yellow"
+     }
+    ],
+    "j1": [
+     {
+      "type": "write",
+      "id": "j9",
+      "text": "9",
+      "x": 1121.676386996247,
+      "y": 432.7962596131155,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "j6",
+      "text": "6",
+      "x": 1308.6856409495986,
+      "y": 445.72927425908176,
+      "size": 40,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "j6b",
+      "text": "6",
+      "x": 1124.0,
+      "y": 576.4,
+      "size": 40,
+      "gn": 1,
+      "align": "center",
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "j4b",
+      "text": "4",
+      "x": 1264.0,
+      "y": 576.4,
+      "size": 40,
+      "gn": 1,
+      "align": "center",
+      "color": "pink"
+     }
+    ],
+    "j2": [
+     {
+      "type": "write",
+      "id": "w1",
+      "text": "\\o{BD}≠\\o{CD}",
+      "x": 1180,
+      "y": 660,
+      "size": 48,
+      "gn": 7,
+      "align": "center",
+      "color": "pink"
+     },
+     {
+      "type": "underline",
+      "target": "#y2",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "[[k1]]그러면 에이비와 에이씨의 길이가 같은 이등변삼각형에서는 어떨까요? [[k2]]에이비 대 에이씨가 1 대 1이니까 비디 대 씨디도 1 대 1, [[k3]]곧 점 디는 변 비씨의 중점이에요. 이등변삼각형의 꼭지각의 이등분선이 밑변을 이등분한다는 성질과 같은 이야기죠. [[k4]]그러니까 각의 이등분선이 대변을 이등분하는 것은 두 변의 길이가 같을 때뿐입니다.",
+   "actions": {
+    "k1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1490,
+        520
+       ],
+       [
+        1790,
+        520
+       ],
+       [
+        1640,
+        250
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1640,
+        250
+       ],
+       [
+        1640.0,
+        520
+       ]
+      ]
+     },
+     {
+      "type": "pt",
+      "x": 1640.0,
+      "y": 520
+     },
+     {
+      "type": "write",
+      "id": "n4iA",
+      "text": "A",
+      "x": 1640,
+      "y": 232.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n4iB",
+      "text": "B",
+      "x": 1460,
+      "y": 562.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n4iC",
+      "text": "C",
+      "x": 1820,
+      "y": 562.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "n4iD",
+      "text": "D",
+      "x": 1640.0,
+      "y": 580.56,
+      "size": 46,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "arc",
+      "cx": 1640,
+      "cy": 250,
+      "r": 44,
+      "a0": 240.94539590092285,
+      "a1": 270.0,
+      "color": "yellow"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1631.2,
+        283.9
+       ],
+       [
+        1626.7,
+        301.3
+       ]
+      ],
+      "color": "yellow"
+     },
+     {
+      "type": "arc",
+      "cx": 1640,
+      "cy": 250,
+      "r": 44,
+      "a0": 270.0,
+      "a1": 299.05460409907715,
+      "color": "yellow"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1648.8,
+        283.9
+       ],
+       [
+        1653.3,
+        301.3
+       ]
+      ],
+      "color": "yellow"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1553.63595541042,
+        378.6866418946778
+       ],
+       [
+        1576.36404458958,
+        391.3133581053222
+       ]
+      ],
+      "color": "yellow"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1703.63595541042,
+        391.3133581053222
+       ],
+       [
+        1726.36404458958,
+        378.6866418946778
+       ]
+      ],
+      "color": "yellow"
+     }
+    ],
+    "k2": [
+     {
+      "type": "write",
+      "id": "w2",
+      "text": "\\o{AB} : \\o{AC} = 1 : 1",
+      "x": 1640,
+      "y": 660,
+      "size": 48,
+      "gn": 17,
+      "align": "center",
+      "color": "yellow"
+     }
+    ],
+    "k3": [
+     {
+      "type": "underline",
+      "target": "#y1",
+      "style": "line"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1560.0,
+        533.0
+       ],
+       [
+        1560.0,
+        507.0
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1570.0,
+        533.0
+       ],
+       [
+        1570.0,
+        507.0
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1710.0,
+        533.0
+       ],
+       [
+        1710.0,
+        507.0
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1720.0,
+        533.0
+       ],
+       [
+        1720.0,
+        507.0
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "w3",
+      "text": "\\o{BD}=\\o{CD}",
+      "x": 1640,
+      "y": 760,
+      "size": 48,
+      "gn": 7,
+      "align": "center",
+      "color": "yellow"
+     }
+    ],
+    "k4": [
+     {
+      "type": "underline",
+      "target": "#y3",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "w4",
+      "text": "→ \\o{AB}=\\o{AC}일 때만 중점",
+      "x": 1040,
+      "y": 890,
+      "size": 48,
+      "gn": 16,
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[qtitle]]확인 문제입니다[[qtitlee]]. 첫 번째, [[q0-s1]]삼각형 에이비씨에서 디는 변 비씨 위에 있어요. 에이디는 각 에이의 이등분선이에요. 에이비, 에이씨, 비씨의 길이는 차례로 6, 10, 8로 주어졌어요. 비디의 길이를 구해 볼게요.[[q0-s1e]] 비디 대 씨디는 6 대 10, 간단히 하면 3 대 5가 돼요[[q1]]. 비씨 8을 3 대 5로 나누니까 [[q2-s1]]비디는 8의 8분의 3, [[q2]]3이 돼요.",
+   "actions": {
+    "qtitle": [
+     {
+      "type": "underline",
+      "target": "#page-heading-5",
+      "style": "line",
+      "until": "qtitlee"
+     }
+    ],
+    "q0-s1": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "q0-s1e"
+     }
+    ],
+    "q1": [
+     {
+      "type": "write",
+      "id": "a1",
+      "text": "1. \\o{BD}=8×\\f{3}{8}",
+      "x": 1000,
+      "y": 290,
+      "size": 52,
+      "gn": 12
+     }
+    ],
+    "q2-s1": [
+     {
+      "type": "write",
+      "id": "a1b",
+      "text": "∴ \\o{BD}=3",
+      "x": 1076,
+      "y": 395,
+      "size": 52,
+      "gn": 7
+     }
+    ],
+    "q2": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "a1b",
+       "from": 6,
+       "to": 6
+      },
+      "pad": 8
+     }
+    ]
+   },
+   "screen": 5
+  },
+  {
+   "say": "두 번째, [[q3]]삼각형 에이비씨에서 디는 변 비씨 위에 있어요. 에이디는 각 에이의 이등분선이에요. 에이비와 에이씨의 길이는 각각 10과 6으로, 삼각형 에이비씨의 넓이는 32로 주어졌어요. 삼각형 에이비디의 넓이를 구해 볼게요.[[q3e]] 두 삼각형의 넓이의 비는 에이비 대 에이씨인 10 대 6이므로, 간단히 하면 5 대 3이 [[q4]]돼요. 그래서 삼각형 [[q5-s1]]에이비디는 32의 8분의 5, [[q5]]20으로 계산돼요. 삼각형 에이디씨는 32의 8분의 3이니까, 둘을 더하면 다시 32가 되죠.",
+   "actions": {
+    "q3": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "q3e"
+     }
+    ],
+    "q4": [
+     {
+      "type": "write",
+      "id": "a2",
+      "text": "2. △ABD=32×\\f{5}{8}",
+      "x": 1000,
+      "y": 520,
+      "size": 52,
+      "gn": 14
+     }
+    ],
+    "q5-s1": [
+     {
+      "type": "write",
+      "id": "a2b",
+      "text": "∴ △ABD=20",
+      "x": 1076,
+      "y": 625,
+      "size": 52,
+      "gn": 9
+     }
+    ],
+    "q5": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "a2b",
+       "from": 7,
+       "to": 8
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[q6]]삼각형 에이비씨에서 점 디는 변 비씨 위에 있어요. 에이디는 각 에이의 이등분선이에요. 에이비는 15, 에이씨는 12, 비디는 10으로 주어졌어요. 씨디의 길이를 구해 볼게요.[[q6e]] 비디 대 씨디는 15 대 12, 간단히 하면 5 대 4가 돼요. [[q7]]10 대 씨디가 5 대 4니까 5 곱하기 씨디는 4 곱하기 10, 곧 40과 같아요[[q8]]. 그래서 씨디는 [[q8-s1]]8이 돼요.",
+   "actions": {
+    "q6": [
+     {
+      "type": "underline",
+      "target": "#q3",
+      "style": "line",
+      "until": "q6e"
+     }
+    ],
+    "q7": [
+     {
+      "type": "write",
+      "id": "a3",
+      "text": "3. 10 : \\o{CD} = 5 : 4,  5×\\o{CD}=40",
+      "x": 1000,
+      "y": 290,
+      "size": 52,
+      "gn": 30
+     }
+    ],
+    "q8": [
+     {
+      "type": "write",
+      "id": "a3b",
+      "text": "∴ \\o{CD}=8",
+      "x": 1076,
+      "y": 390,
+      "size": 52,
+      "gn": 7
+     }
+    ],
+    "q8-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "a3b",
+       "from": 6,
+       "to": 6
+      },
+      "pad": 8
+     }
+    ]
+   },
+   "screen": 6
+  },
+  {
+   "say": "네 번째, [[q9]]삼각형 에이비씨에서 점 디는 변 비씨 위에 있어요. 에이디는 각 에이의 이등분선이에요. 에이비와 에이씨의 길이는 각각 13, 비씨의 길이는 22로 주어졌어요. 비디의 길이를 구해 볼게요.[[q9e]] 두 변의 길이가 같으니까 [[q10]]비디 대 씨디는 1 대 1, 점 디는 변 비씨의 [[q11]]중점이에요. 비디는 22의 절반인 [[q11-s1]]11입니다. 오늘은 각의 이등분선이 대변을 두 변의 길이의 비로 나눈다는 것을 배웠어요. 두 변의 길이가 같을 때만 대변을 이등분한다는 것도 기억하세요. 다음 시간에는 평행선 사이의 선분의 길이의 비를 알아보겠습니다.",
+   "actions": {
+    "q9": [
+     {
+      "type": "underline",
+      "target": "#q4",
+      "style": "line",
+      "until": "q9e"
+     }
+    ],
+    "q10": [
+     {
+      "type": "write",
+      "id": "a4",
+      "text": "4. \\o{BD} : \\o{CD} = 1 : 1",
+      "x": 1000,
+      "y": 520,
+      "size": 52,
+      "gn": 20
+     }
+    ],
+    "q11": [
+     {
+      "type": "write",
+      "id": "a4b",
+      "text": "22÷2, ∴ \\o{BD}=11",
+      "x": 1076,
+      "y": 625,
+      "size": 52,
+      "gn": 14
+     }
+    ],
+    "q11-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "a4b",
+       "from": 12,
+       "to": 13
+      },
+      "pad": 8
+     }
+    ]
+   }
+  }
+ ]
+}

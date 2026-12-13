@@ -19,9 +19,9 @@ import {
 } from "@/lib/bankReadCache";
 import {
   problemEligibleWhere,
+  generalBankWhere,
   problemIneligibleReason,
 } from "@/lib/problemEligibility";
-import { problemVisibleWhere } from "@/lib/problemPool";
 import { MISSING_ANSWER } from "@/lib/missingAnswer";
 import { findProblemIdsByFormat } from "@/lib/problem/formatQuery";
 import { classifyFormat } from "@/lib/problem/provenance";
@@ -175,7 +175,7 @@ export async function resolveUnifiedBankQuery(
   // Explicit status inspection may include rows that cannot be issued. Private
   // pools never become visible, and the returned eligibility controls adding.
   const visibility = reviewStatus
-    ? { AND: [problemVisibleWhere(), { reviewStatus }] }
+    ? { AND: [generalBankWhere(), { reviewStatus }] }
     : problemEligibleWhere();
   const clauses: Prisma.ProblemWhereInput[] = [visibility];
   if (unitIds) clauses.push({ unitId: { in: unitIds } });
@@ -417,6 +417,7 @@ export function toBankProblem({
   //    (`problem.contract.ts` 가 경고해 둔 그 자리, 2026-09-14 실제로 발생).
   const ineligibleReason = problemIneligibleReason({
     ...problem,
+    externalId,
     pool,
     directUseAllowed,
   });
@@ -448,7 +449,7 @@ export async function loadUnifiedBankProblem(
 ): Promise<BankProblem | null> {
   const read = async (client: Prisma.TransactionClient) => {
     const row = await client.problem.findFirst({
-      where: { AND: [{ id }, problemVisibleWhere()] },
+      where: { AND: [{ id }, generalBankWhere("selected")] },
       select: UNIFIED_PROBLEM_SELECT,
     });
     if (!row) return null;
@@ -484,7 +485,7 @@ export async function loadFilteredQuestionScopeCounts(
 ) {
   const resolved = await resolveUnifiedBankQuery(params, context);
   return loadQuestionCounts(
-    { AND: [problemVisibleWhere(), ...resolved.selection] },
+    { AND: [generalBankWhere(), ...resolved.selection] },
     tx,
     dimensions,
     resolved.format,
@@ -760,7 +761,7 @@ async function loadQuestionBank(
         const { where, format, requestedPage, pageSize, orderBy, exactIds } =
           resolved;
         const listingWhere = {
-          AND: [problemVisibleWhere(), ...resolved.selection],
+          AND: [generalBankWhere(), ...resolved.selection],
         };
         const inspection = params.has("reviewStatus");
         let total: number, page: number, ids: string[];

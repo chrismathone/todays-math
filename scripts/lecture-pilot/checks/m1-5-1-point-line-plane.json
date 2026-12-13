@@ -1,0 +1,1029 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-5-1-point-line-plane",
+    "unitCode": "J10501",
+    "grade": "중1",
+    "chapter": "5. 기본 도형",
+    "section": "점, 선, 면"
+  },
+  "sourceRevision": "37a8a7c721dbcba4e156b3b51769151954ba7cd58b7281203dfb50d02e6f6dd1",
+  "editionRevision": "c407cdc7dc3c40f2189b583f0df1a1c3df451e5c6b3cade650a69bb9e16befad",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-5-1-point-line-plane",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "q0",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1060.9,
+            490
+          ],
+          [
+            1234.1,
+            490
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "q0",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1060.9,
+            290
+          ],
+          [
+            1234.1,
+            290
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "q0",
+        "action": 2
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1234.1,
+            290
+          ],
+          [
+            1185,
+            230
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "q0",
+        "action": 3
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1060.9,
+            290
+          ],
+          [
+            1185,
+            230
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "q0",
+        "action": 4
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1234.1,
+            490
+          ],
+          [
+            1234.1,
+            290
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "q0",
+        "action": 5
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1060.9,
+            490
+          ],
+          [
+            1060.9,
+            290
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "q0",
+        "action": 6
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1234.1,
+            490
+          ],
+          [
+            1185,
+            430
+          ]
+        ],
+        "dash": true
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "q0",
+        "action": 7
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1060.9,
+            490
+          ],
+          [
+            1185,
+            430
+          ]
+        ],
+        "dash": true
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "q0",
+        "action": 8
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1185,
+            430
+          ],
+          [
+            1185,
+            230
+          ]
+        ],
+        "dash": true
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "q2",
+        "action": 0
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1060.9,
+        "cy": 490,
+        "r": 13,
+        "a0": 0,
+        "a1": 360,
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "q2",
+        "action": 1
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1234.1,
+        "cy": 490,
+        "r": 13,
+        "a0": 0,
+        "a1": 360,
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "q2",
+        "action": 2
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1185,
+        "cy": 430,
+        "r": 13,
+        "a0": 0,
+        "a1": 360,
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "q2",
+        "action": 3
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1060.9,
+        "cy": 290,
+        "r": 13,
+        "a0": 0,
+        "a1": 360,
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "q2",
+        "action": 4
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1234.1,
+        "cy": 290,
+        "r": 13,
+        "a0": 0,
+        "a1": 360,
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 5,
+        "segment": 16,
+        "marker": "q2",
+        "action": 5
+      },
+      "data": {
+        "type": "arc",
+        "cx": 1185,
+        "cy": 230,
+        "r": 13,
+        "a0": 0,
+        "a1": 360,
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 17,
+        "marker": "r0-s1",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1080,
+            610
+          ],
+          [
+            1800,
+            610
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 17,
+        "marker": "r0-s1",
+        "action": 1
+      },
+      "data": {
+        "type": "pt",
+        "x": 1080,
+        "y": 610
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 17,
+        "marker": "r0-s1",
+        "action": 3
+      },
+      "data": {
+        "type": "pt",
+        "x": 1440,
+        "y": 610
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 17,
+        "marker": "r0-s1",
+        "action": 5
+      },
+      "data": {
+        "type": "pt",
+        "x": 1620,
+        "y": 610
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 17,
+        "marker": "r0-s1",
+        "action": 7
+      },
+      "data": {
+        "type": "pt",
+        "x": 1800,
+        "y": 610
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 17,
+        "marker": "r2",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1525,
+            623
+          ],
+          [
+            1525,
+            597
+          ]
+        ],
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 17,
+        "marker": "r2",
+        "action": 2
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1535,
+            623
+          ],
+          [
+            1535,
+            597
+          ]
+        ],
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 17,
+        "marker": "r2",
+        "action": 3
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1705,
+            623
+          ],
+          [
+            1705,
+            597
+          ]
+        ],
+        "color": "pink"
+      }
+    },
+    {
+      "ordinal": 2,
+      "source": {
+        "screen": 5,
+        "segment": 17,
+        "marker": "r2",
+        "action": 4
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1715,
+            623
+          ],
+          [
+            1715,
+            597
+          ]
+        ],
+        "color": "pink"
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 16,
+            "marker": "read_q1",
+            "action": 0,
+            "target": "#q1",
+            "until": "read_q1_end"
+          }
+        ]
+      },
+      "prompt": "삼각기둥에서 교점의 개수와 교선의 개수를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 교점 6개",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "q2",
+            "action": 6,
+            "ref": "qa1"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 교점 6개",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "q2",
+            "action": 7,
+            "ref": "qa1",
+            "from": 0,
+            "to": 6
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 교선 9개",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "q3",
+            "action": 0,
+            "ref": "qa2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 교선 9개",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "q3",
+            "action": 1,
+            "ref": "qa2",
+            "from": 0,
+            "to": 6
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "∴ 교점 6개",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "q2",
+            "action": 6,
+            "ref": "qa1"
+          }
+        },
+        {
+          "latex": "∴ 교선 9개",
+          "source": {
+            "screen": 5,
+            "segment": 16,
+            "marker": "q3",
+            "action": 0,
+            "ref": "qa2"
+          }
+        }
+      ],
+      "id": "lecture:m1-5-1-point-line-plane:1",
+      "externalId": "lecture:m1-5-1-point-line-plane:1:c407cdc7dc3c40f2189b583f",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [
+        {
+          "id": "lecture:m1-5-1-point-line-plane:figure:prism",
+          "role": "prompt",
+          "choiceIndex": 0,
+          "sourceWidthMm": 45,
+          "altText": "삼각기둥. 가려진 모서리는 점선으로 표시했다.",
+          "source": {
+            "kind": "board-actions",
+            "actions": [
+              {
+                "segment": 16,
+                "marker": "q0"
+              }
+            ]
+          },
+          "spec": {
+            "version": "board-check-1",
+            "actions": [
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1060.9,
+                    490
+                  ],
+                  [
+                    1234.1,
+                    490
+                  ]
+                ]
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1060.9,
+                    290
+                  ],
+                  [
+                    1234.1,
+                    290
+                  ]
+                ]
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1234.1,
+                    290
+                  ],
+                  [
+                    1185,
+                    230
+                  ]
+                ]
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1060.9,
+                    290
+                  ],
+                  [
+                    1185,
+                    230
+                  ]
+                ]
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1234.1,
+                    490
+                  ],
+                  [
+                    1234.1,
+                    290
+                  ]
+                ]
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1060.9,
+                    490
+                  ],
+                  [
+                    1060.9,
+                    290
+                  ]
+                ]
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1234.1,
+                    490
+                  ],
+                  [
+                    1185,
+                    430
+                  ]
+                ],
+                "dash": true
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1060.9,
+                    490
+                  ],
+                  [
+                    1185,
+                    430
+                  ]
+                ],
+                "dash": true
+              },
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1185,
+                    430
+                  ],
+                  [
+                    1185,
+                    230
+                  ]
+                ],
+                "dash": true
+              }
+            ]
+          },
+          "svg": "<svg viewBox=\"0 0 193 278\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"scale(1.000000000)\"><g transform=\"translate(-1051 -221)\"><path d=\"M 1060.9 490.0 L 1234.1 490.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1060.9 290.0 L 1234.1 290.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1234.1 290.0 L 1185.0 230.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1060.9 290.0 L 1185.0 230.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1234.1 490.0 L 1234.1 290.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1060.9 490.0 L 1060.9 290.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><path d=\"M 1234.1 490.0 L 1185.0 430.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-dasharray=\"10 7\" stroke-linejoin=\"round\" /><path d=\"M 1060.9 490.0 L 1185.0 430.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-dasharray=\"10 7\" stroke-linejoin=\"round\" /><path d=\"M 1185.0 430.0 L 1185.0 230.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-dasharray=\"10 7\" stroke-linejoin=\"round\" /></g></g></svg>",
+          "sha256": "c28121c79f2d4df2cb9b3188a53d4f785f1951255a5656e73216b2773531ff7c",
+          "widthPx": 193,
+          "heightPx": 278
+        }
+      ],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "교점 6개, 교선 9개"
+      },
+      "solution": {
+        "markdown": "교점은 꼭짓점이라서 위아래로 3개씩이다. 교선은 모서리라서 위 3개, 아래 3개, 옆 3개다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 교점은 꼭짓점이라서 위아래로 3개씩이다. 교선은 모서리라서 위 3개, 아래 3개, 옆 3개다.",
+        "밑면 삼각형의 각 꼭짓점에 위·아래 점이 한 쌍씩 있다. 한 꼭짓점에 모서리가 3개이므로 끝점을 모두 세어 2로 나누면 $6\\times3/2=9$다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r0",
+            "action": 0,
+            "target": "#q2",
+            "until": "r0e"
+          }
+        ]
+      },
+      "prompt": "$\\overline{AB}=12\\,\\text{cm}$이고 점 $M$은 $\\overline{AB}$의 중점, 점 $N$은 $\\overline{MB}$의 중점일 때, $\\overline{AN}$의 길이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 9cm",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r3-s1",
+            "action": 0,
+            "ref": "qr3n"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "∴ 9cm",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r3-s1",
+            "action": 1,
+            "ref": "qr3n",
+            "from": 0,
+            "to": 4
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "A",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r0-s1",
+            "action": 2,
+            "ref": "qqA"
+          }
+        },
+        {
+          "latex": "M",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r0-s1",
+            "action": 4,
+            "ref": "qqM"
+          }
+        },
+        {
+          "latex": "N",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r0-s1",
+            "action": 6,
+            "ref": "qqN"
+          }
+        },
+        {
+          "latex": "B",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r0-s1",
+            "action": 8,
+            "ref": "qqB"
+          }
+        },
+        {
+          "latex": "\\overline{AM}=\\overline{MB}=6cm",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r1",
+            "action": 0,
+            "ref": "qr1"
+          }
+        },
+        {
+          "latex": "\\overline{MN}=3cm",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r2",
+            "action": 0,
+            "ref": "qr2"
+          }
+        },
+        {
+          "latex": "\\overline{AN}=6+3",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r3",
+            "action": 0,
+            "ref": "qr3"
+          }
+        },
+        {
+          "latex": "∴ 9cm",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r3-s1",
+            "action": 0,
+            "ref": "qr3n"
+          }
+        }
+      ],
+      "id": "lecture:m1-5-1-point-line-plane:2",
+      "externalId": "lecture:m1-5-1-point-line-plane:2:c407cdc7dc3c40f2189b583f",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [
+        {
+          "id": "lecture:m1-5-1-point-line-plane:figure:midpoints",
+          "role": "prompt",
+          "choiceIndex": 0,
+          "sourceWidthMm": 80,
+          "altText": "선분 위에 조건에 따라 차례로 표시한 점 A, M, N, B.",
+          "source": {
+            "kind": "board-actions",
+            "actions": [
+              {
+                "segment": 17,
+                "marker": "r0-s1"
+              }
+            ]
+          },
+          "spec": {
+            "version": "board-check-1",
+            "actions": [
+              {
+                "type": "line",
+                "pts": [
+                  [
+                    1080,
+                    610
+                  ],
+                  [
+                    1800,
+                    610
+                  ]
+                ]
+              },
+              {
+                "type": "pt",
+                "x": 1080,
+                "y": 610
+              },
+              {
+                "type": "write",
+                "id": "qqA",
+                "text": "A",
+                "x": 1080,
+                "y": 672.56,
+                "size": 46,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "pt",
+                "x": 1440,
+                "y": 610
+              },
+              {
+                "type": "write",
+                "id": "qqM",
+                "text": "M",
+                "x": 1440,
+                "y": 672.56,
+                "size": 46,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "pt",
+                "x": 1620,
+                "y": 610
+              },
+              {
+                "type": "write",
+                "id": "qqN",
+                "text": "N",
+                "x": 1620,
+                "y": 672.56,
+                "size": 46,
+                "gn": 1,
+                "align": "center"
+              },
+              {
+                "type": "pt",
+                "x": 1800,
+                "y": 610
+              },
+              {
+                "type": "write",
+                "id": "qqB",
+                "text": "B",
+                "x": 1800,
+                "y": 672.56,
+                "size": 46,
+                "gn": 1,
+                "align": "center"
+              }
+            ]
+          },
+          "svg": "<svg viewBox=\"0 0 640 84.1667\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"scale(0.833333333)\"><g transform=\"translate(-1056 -595)\"><path d=\"M 1080.0 610.0 L 1800.0 610.0\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.3\" stroke-linejoin=\"round\" /><circle cx=\"1080.0\" cy=\"610.0\" r=\"5.5\" fill=\"#000\" /><text x=\"1080.0\" y=\"672.6\" font-size=\"46\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"A\">A</text><circle cx=\"1440.0\" cy=\"610.0\" r=\"5.5\" fill=\"#000\" /><text x=\"1440.0\" y=\"672.6\" font-size=\"46\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"M\">M</text><circle cx=\"1620.0\" cy=\"610.0\" r=\"5.5\" fill=\"#000\" /><text x=\"1620.0\" y=\"672.6\" font-size=\"46\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"N\">N</text><circle cx=\"1800.0\" cy=\"610.0\" r=\"5.5\" fill=\"#000\" /><text x=\"1800.0\" y=\"672.6\" font-size=\"46\" font-family=\"Times New Roman, Batang, serif\" text-anchor=\"middle\" data-mj=\"B\">B</text></g></g></svg>",
+          "sha256": "b648d38c50e4905b41db9525b081ed63ddafa2c1b4b6b8231422f7a6ca1ef1a2",
+          "widthPx": 640,
+          "heightPx": 85
+        }
+      ],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "9센티미터"
+      },
+      "solution": {
+        "markdown": "$\\overline{AM}=\\overline{MB}=6$센티미터이고 $\\overline{MN}$은 $\\overline{MB}$의 반인 3센티미터다. 합하면 9센티미터다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $\\overline{AM}=\\overline{MB}=6$센티미터이고 $\\overline{MN}$은 $\\overline{MB}$의 반인 3센티미터다. 합하면 9센티미터다.",
+        "B에서 N까지는 $\\overline{AB}$의 4분의 1인 3센티미터다. 12에서 빼어 9를 얻는다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "cfbbd8907d7b7e1103e35d75e23582fef7cfdea5bfa166d987c5ba2e07e7200d"
+  }
+}

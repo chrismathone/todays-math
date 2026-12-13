@@ -7,7 +7,10 @@ import {
   type ScanRecordsQuery,
   type ScanRecordSummary,
 } from "@/contracts/conceptBlankScanRecords.contract";
-import { SCAN_REVIEW_BASIS_HEADER } from "@/contracts/conceptBlankScanApi.contract";
+import {
+  SCAN_REVIEW_BASIS_HEADER,
+  SCAN_ASSIGNMENT_HEADER,
+} from "@/contracts/conceptBlankScanApi.contract";
 import { ScanRequestError } from "@/components/concept-blank/scan/api";
 
 /**
@@ -42,7 +45,7 @@ async function get<T>(
     cache: "no-store",
     signal,
     // 요약 상세의 표지를 읽는다 — 묻지 않는 옛 화면에는 서버가 그 전 꼴로 낸다.
-    headers: { [SCAN_REVIEW_BASIS_HEADER]: "1" },
+    headers: { [SCAN_ASSIGNMENT_HEADER]: "1", [SCAN_REVIEW_BASIS_HEADER]: "1" },
   });
   // 사진 채점 API 의 봉투 — `{ data }` · `{ error: { message } }`(`scan/http.ts`).
   const body = (await response.json().catch(() => null)) as {

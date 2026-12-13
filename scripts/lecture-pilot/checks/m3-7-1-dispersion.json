@@ -1,0 +1,445 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m3-7-1-dispersion",
+    "unitCode": "J30701",
+    "grade": "중3",
+    "chapter": "7. 통계",
+    "section": "대푯값과 산포도"
+  },
+  "sourceRevision": "4239dac5bb1898ddfc64887074e1794b77278ebf1ee0bfb9c1b9747ff988283a",
+  "editionRevision": "2d0bc5712d29373e8d95044dcda3e7706e83f99d9c6167e5ca3f98241f6055a9",
+  "video": {
+    "registrationJobId": "lecture-pilot:m3-7-1-dispersion",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [
+    {
+      "id": "textbook-data-1",
+      "kind": "data",
+      "markdown": "A : 7, 8, 8, 8, 9\nB : 4, 6, 8, 10, 12",
+      "problemNumbers": [
+        1
+      ],
+      "source": {
+        "kind": "textbook-supplement"
+      }
+    }
+  ],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [
+        "textbook-data-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          },
+          {
+            "screen": 5,
+            "block": 1,
+            "anchors": [
+              "q1-data"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r-data",
+            "action": 0,
+            "target": "#q1-data",
+            "until": "r-data-e"
+          },
+          {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r0",
+            "action": 0,
+            "target": "#q1",
+            "until": "r0e"
+          }
+        ]
+      },
+      "prompt": "⟦기록 위치⟧ 두 학생 A, B의 기록의 분산을 각각 구하고, 어느 쪽이 더 고르게 모여 있는지 말하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 0.4",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r1ans",
+            "action": 0,
+            "ref": "r1-answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "0.4",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r1ans",
+            "action": 1,
+            "ref": "r1-answer",
+            "from": 2,
+            "to": 4
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 8",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r2ans",
+            "action": 0,
+            "ref": "r2-answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "8",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r2ans",
+            "action": 1,
+            "ref": "r2-answer",
+            "from": 2,
+            "to": 2
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ A가 더 고르다.",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "s1",
+            "action": 0,
+            "ref": "s1"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "A",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "s1-s1",
+            "action": 0,
+            "ref": "s1",
+            "from": 2,
+            "to": 2
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. A : \\frac{1+0+0+0+1}{5}=0.4",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r1",
+            "action": 0,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "∴ 0.4",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r1ans",
+            "action": 0,
+            "ref": "r1-answer"
+          }
+        },
+        {
+          "latex": "B : \\frac{16+4+0+4+16}{5}=8",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r2",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "∴ 8",
+          "source": {
+            "screen": 5,
+            "segment": 17,
+            "marker": "r2ans",
+            "action": 0,
+            "ref": "r2-answer"
+          }
+        },
+        {
+          "latex": "∴ A가 더 고르다.",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "s1",
+            "action": 0,
+            "ref": "s1"
+          }
+        },
+        {
+          "latex": "(B의 표준편차 = \\sqrt{8} = 2\\sqrt{2})",
+          "source": {
+            "screen": 5,
+            "segment": 18,
+            "marker": "s2",
+            "action": 0,
+            "ref": "s2"
+          }
+        }
+      ],
+      "id": "lecture:m3-7-1-dispersion:1",
+      "externalId": "lecture:m3-7-1-dispersion:1:2d0bc5712d29373e8d95044d",
+      "questionType": "서술형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "A의 분산 0.4, B의 분산 8, A의 기록이 더 고르게 모였다."
+      },
+      "solution": {
+        "markdown": "두 기록의 평균은 모두 8이다. A와 B의 편차 제곱의 합이 각각 2, 40이므로 5로 나누면 0.4와 8이다. 분산이 작은 A가 더 고르다.",
+        "layout": "full-width"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 두 기록의 평균은 모두 8이다. A와 B의 편차 제곱의 합이 각각 2, 40이므로 5로 나누면 0.4와 8이다. 분산이 작은 A가 더 고르다.",
+        "A는 평균에서 1만큼 떨어진 기록이 두 개다. B는 2만큼 떨어진 기록 두 개와 4만큼 떨어진 기록 두 개다. 제곱의 평균이 각각 $2/5$, $(2\\times4+2\\times16)/5$다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 5,
+            "block": 2,
+            "anchors": [
+              "q2"
+            ]
+          },
+          {
+            "screen": 5,
+            "block": 3,
+            "anchors": [
+              "q2-data"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 5,
+            "segment": 19,
+            "marker": "t-data",
+            "action": 0,
+            "target": "#q2-data",
+            "until": "t-data-e"
+          },
+          {
+            "screen": 5,
+            "segment": 19,
+            "marker": "t0",
+            "action": 0,
+            "target": "#q2",
+            "until": "t0e"
+          }
+        ]
+      },
+      "prompt": "네 변량의 편차가 다음과 같을 때, $x$의 값과 표준편차를 구하시오. 3, −5, $x$, 1",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=1",
+          "source": {
+            "screen": 5,
+            "segment": 19,
+            "marker": "t1",
+            "action": 0,
+            "ref": "t1"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=1",
+          "source": {
+            "screen": 5,
+            "segment": 19,
+            "marker": "t1ans",
+            "action": 0,
+            "ref": "t1",
+            "from": 20,
+            "to": 22
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴ 3",
+          "source": {
+            "screen": 5,
+            "segment": 19,
+            "marker": "t3-s1",
+            "action": 0,
+            "ref": "t3-answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "3",
+          "source": {
+            "screen": 5,
+            "segment": 19,
+            "marker": "t3-s1",
+            "action": 1,
+            "ref": "t3-answer",
+            "from": 2,
+            "to": 2
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. 3+(−5)+x+1=0   ∴ x=1",
+          "source": {
+            "screen": 5,
+            "segment": 19,
+            "marker": "t1",
+            "action": 0,
+            "ref": "t1"
+          }
+        },
+        {
+          "latex": "분산 : \\frac{9+25+1+1}{4}=9",
+          "source": {
+            "screen": 5,
+            "segment": 19,
+            "marker": "t2",
+            "action": 0,
+            "ref": "t2"
+          }
+        },
+        {
+          "latex": "표준편차 =",
+          "source": {
+            "screen": 5,
+            "segment": 19,
+            "marker": "t3label",
+            "action": 0,
+            "ref": "t3-label"
+          }
+        },
+        {
+          "latex": "\\sqrt{9}",
+          "source": {
+            "screen": 5,
+            "segment": 19,
+            "marker": "t3",
+            "action": 0,
+            "ref": "t3"
+          }
+        },
+        {
+          "latex": "∴ 3",
+          "source": {
+            "screen": 5,
+            "segment": 19,
+            "marker": "t3-s1",
+            "action": 0,
+            "ref": "t3-answer"
+          }
+        }
+      ],
+      "id": "lecture:m3-7-1-dispersion:2",
+      "externalId": "lecture:m3-7-1-dispersion:2:2d0bc5712d29373e8d95044d",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=1$, 표준편차 3"
+      },
+      "solution": {
+        "markdown": "편차의 합은 0이므로 $3-5+x+1=0$에서 $x=1$이다. 분산은 $(9+25+1+1)/4=9$이고 표준편차는 $\\sqrt9$다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 편차의 합은 0이므로 $3-5+x+1=0$에서 $x=1$이다. 분산은 $(9+25+1+1)/4=9$이고 표준편차는 $\\sqrt9$다.",
+        "$3,-5,1,1$의 합은 0이고 제곱들은 $9,25,1,1$이다. 제곱의 합 36은 $3^2$의 네 배다."
+      ]
+    }
+  ],
+  "textbookSupplements": [
+    {
+      "kind": "material",
+      "id": "textbook-data-1",
+      "materialKind": "data",
+      "problems": [
+        1
+      ],
+      "markdown": "A : 7, 8, 8, 8, 9\nB : 4, 6, 8, 10, 12",
+      "edits": [
+        {
+          "ordinal": 1,
+          "from": " A : 7, 8, 8, 8, 9 B : 4, 6, 8, 10, 12",
+          "to": ""
+        }
+      ],
+      "evidence": {
+        "kind": "narration",
+        "cues": [
+          {
+            "segment": 17,
+            "marker": "r-data"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "position",
+      "ordinal": 1,
+      "token": "⟦기록 위치⟧",
+      "target": "textbook-data-1",
+      "word": "앞의",
+      "alternatives": {
+        "before": "앞의",
+        "next": "다음"
+      },
+      "evidence": {
+        "kind": "page-layout",
+        "reason": "지면 배치"
+      }
+    }
+  ]
+}

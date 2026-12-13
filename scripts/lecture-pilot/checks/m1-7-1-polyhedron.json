@@ -1,0 +1,624 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-7-1-polyhedron",
+    "unitCode": "J10701",
+    "grade": "중1",
+    "chapter": "7. 입체도형",
+    "section": "다면체"
+  },
+  "sourceRevision": "c79d9015641a7194498baebcc530922ddd14228252f1cee66d5187f62a05c1eb",
+  "editionRevision": "277e01039cece60a41774229b655c7aa3bbc73d8a0a796c8e61c4b573049f9f5",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-7-1-polyhedron",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 13,
+        "marker": "m1",
+        "action": 0
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1088.8,
+            470.7
+          ],
+          [
+            1200.5,
+            470.7
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 13,
+        "marker": "m1",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1200.5,
+            470.7
+          ],
+          [
+            1256.2,
+            428.3
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 13,
+        "marker": "m1",
+        "action": 2
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1088.8,
+            470.7
+          ],
+          [
+            1075.5,
+            428.3
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 13,
+        "marker": "m1",
+        "action": 3
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1120.8,
+            326.9
+          ],
+          [
+            1182.3,
+            326.9
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 13,
+        "marker": "m1",
+        "action": 4
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1182.3,
+            326.9
+          ],
+          [
+            1212.9,
+            303.5
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 13,
+        "marker": "m1",
+        "action": 5
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1212.9,
+            303.5
+          ],
+          [
+            1170.5,
+            289.1
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 13,
+        "marker": "m1",
+        "action": 6
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1170.5,
+            289.1
+          ],
+          [
+            1113.5,
+            303.5
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 13,
+        "marker": "m1",
+        "action": 7
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1120.8,
+            326.9
+          ],
+          [
+            1113.5,
+            303.5
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 13,
+        "marker": "m1",
+        "action": 8
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1200.5,
+            470.7
+          ],
+          [
+            1182.3,
+            326.9
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 13,
+        "marker": "m1",
+        "action": 9
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1088.8,
+            470.7
+          ],
+          [
+            1120.8,
+            326.9
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 13,
+        "marker": "m1",
+        "action": 10
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1256.2,
+            428.3
+          ],
+          [
+            1212.9,
+            303.5
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 13,
+        "marker": "m1",
+        "action": 11
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1075.5,
+            428.3
+          ],
+          [
+            1113.5,
+            303.5
+          ]
+        ]
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 13,
+        "marker": "m1",
+        "action": 12
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1256.2,
+            428.3
+          ],
+          [
+            1179,
+            402
+          ]
+        ],
+        "dash": true
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 13,
+        "marker": "m1",
+        "action": 13
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1179,
+            402
+          ],
+          [
+            1075.5,
+            428.3
+          ]
+        ],
+        "dash": true
+      }
+    },
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 13,
+        "marker": "m1",
+        "action": 14
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1179,
+            402
+          ],
+          [
+            1170.5,
+            289.1
+          ]
+        ],
+        "dash": true
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 13,
+            "marker": "m0-s1",
+            "action": 0,
+            "target": "#q1",
+            "until": "m0-s1e"
+          }
+        ]
+      },
+      "prompt": "오각뿔대의 면, 모서리, 꼭짓점의 개수를 각각 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 면 7, 모서리 15, 꼭짓점 10",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "m2",
+            "action": 0,
+            "ref": "a1"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "오각뿔대 → n=5",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "m1",
+            "action": 15,
+            "ref": "qn"
+          }
+        },
+        {
+          "latex": "∴ 면 7, 모서리 15, 꼭짓점 10",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "m2",
+            "action": 0,
+            "ref": "a1"
+          }
+        }
+      ],
+      "id": "lecture:m1-7-1-polyhedron:1",
+      "externalId": "lecture:m1-7-1-polyhedron:1:277e01039cece60a41774229",
+      "questionType": "단답형",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "면 7개, 모서리 15개, 꼭짓점 10개"
+      },
+      "solution": {
+        "markdown": "오각뿔대의 옆면과 옆모서리는 각각 5개다. 면은 밑면을 2개 더하고, 모서리와 꼭짓점은 두 오각형에 있는 것을 합친다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 오각뿔대의 옆면과 옆모서리는 각각 5개다. 면은 밑면을 2개 더하고, 모서리와 꼭짓점은 두 오각형에 있는 것을 합친다.",
+        "면을 두 오각형과 다섯 사다리꼴로 센다. 면의 변을 2로 나누면 $(2\\times5+5\\times4)/2=15$, 두 오각형의 꼭짓점은 10개다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 14,
+            "marker": "n1",
+            "action": 0,
+            "target": "#q2",
+            "until": "n1e"
+          }
+        ]
+      },
+      "prompt": "모서리의 개수가 18인 각뿔은 몇 면체인지 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 십면체",
+          "source": {
+            "screen": 3,
+            "segment": 14,
+            "marker": "n3answer",
+            "action": 0,
+            "ref": "a3answer"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2n=18 → n=9 (구각뿔)",
+          "source": {
+            "screen": 3,
+            "segment": 14,
+            "marker": "n2",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "latex": "면 10개",
+          "source": {
+            "screen": 3,
+            "segment": 14,
+            "marker": "n3",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "∴ 십면체",
+          "source": {
+            "screen": 3,
+            "segment": 14,
+            "marker": "n3answer",
+            "action": 0,
+            "ref": "a3answer"
+          }
+        }
+      ],
+      "id": "lecture:m1-7-1-polyhedron:2",
+      "externalId": "lecture:m1-7-1-polyhedron:2:277e01039cece60a41774229",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "십면체"
+      },
+      "solution": {
+        "markdown": "각뿔에는 밑면 모서리와 꼭대기로 잇는 모서리가 같은 수씩 있다. $2n=18$, $n=9$이므로 옆면 9개와 밑면 1개다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 각뿔에는 밑면 모서리와 꼭대기로 잇는 모서리가 같은 수씩 있다. $2n=18$, $n=9$이므로 옆면 9개와 밑면 1개다.",
+        "십면체인 각뿔은 밑면이 구각형이고 꼭대기로 잇는 모서리 9개와 밑면 모서리 9개로 18개다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 15,
+            "marker": "o1",
+            "action": 0,
+            "target": "#q3",
+            "until": "o1e"
+          }
+        ]
+      },
+      "prompt": "사각뿔대, 원뿔, 육각기둥 중에서 다면체가 아닌 것을 고르시오.",
+      "choices": [
+        {
+          "label": null,
+          "markdown": "사각뿔대"
+        },
+        {
+          "label": null,
+          "markdown": "원뿔"
+        },
+        {
+          "label": null,
+          "markdown": "육각기둥"
+        }
+      ],
+      "choicePresentation": "inline",
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 원뿔",
+          "source": {
+            "screen": 3,
+            "segment": 15,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a4"
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "∴ 원뿔",
+          "source": {
+            "screen": 3,
+            "segment": 15,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a4"
+          }
+        }
+      ],
+      "id": "lecture:m1-7-1-polyhedron:3",
+      "externalId": "lecture:m1-7-1-polyhedron:3:277e01039cece60a41774229",
+      "questionType": "객관식",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "원뿔"
+      },
+      "solution": {
+        "markdown": "원뿔은 원형 밑면과 굽은 옆면이 있어 다각형 면만으로 둘러싸인 입체가 아니다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 원뿔은 원형 밑면과 굽은 옆면이 있어 다각형 면만으로 둘러싸인 입체가 아니다.",
+        "사각뿔대는 사각형들, 육각기둥은 육각형과 사각형들로 면을 모두 셀 수 있다. 해당 분류에서 원뿔만 빠진다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "dcb21e8599e911799e69d82c99d96058687263ac36e5899442952b51ea92f9e4"
+  }
+}

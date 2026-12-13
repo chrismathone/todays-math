@@ -16,7 +16,8 @@ import {
 } from "@/components/concept-blank/paper/paginate";
 import { composeSheets } from "../compose";
 import { createScanSnapshot } from "./snapshot";
-import { matchScanLayout, scanQrUrl } from "./layout";
+import type { PaperIdentity } from "@/components/concept-blank/paper/PaperParts";
+import { matchScanLayout, scanQrUrl, studentScanQr } from "./layout";
 import { scanPaperCss } from "./paperCss.server";
 import { measureScanPaper } from "./paperMeasure";
 import { withPage } from "./paperPage.server";
@@ -43,19 +44,30 @@ export function scanPublicationEdition(
     .digest("hex");
 }
 
-export async function renderScanPaper(input: {
+type PrintInput = {
   id: string;
   selection: ConceptBlankSelection;
   bank: ConceptBlankBank;
   origin: string;
-}) {
-  const snapshot = createScanSnapshot(input.selection, input.bank);
+};
+export async function prepareScanPaper(
+  input: PrintInput & {
+    assignmentId?: string;
+    identity?: PaperIdentity;
+    variant?: boolean;
+    studentOnly?: boolean;
+  },
+) {
+  const snapshot = createScanSnapshot(input.selection, input.bank, {
+    variant: input.variant,
+  });
   const sheets = composeSheets(input.selection, input.bank).filter(
     sheetHasContent,
   );
   const { renderToStaticMarkup } = await import("react-dom/server");
   const pages: ScanPaperArtifact["pages"] = [];
   for (const part of ["student", "key"] as const) {
+    if (input.studentOnly && part === "key") continue;
     const count = sheets.reduce(
       (sum, sheet) => sum + planSheet(sheet)[part].length,
       0,
@@ -63,11 +75,10 @@ export async function renderScanPaper(input: {
     // 채점표에는 QR을 싣지 않는다(원장님 2026-11-25 — 촬영 대상이 아니다).
     const qr = await Promise.all(
       Array.from({ length: part === "student" ? count : 0 }, async (_, i) => {
-        const url = scanQrUrl(input.origin, {
-          printedSheetId: input.id,
-          page: i + 1,
-          part,
-        });
+        const url = scanQrUrl(
+          input.origin,
+          studentScanQr(input.id, i + 1, input.assignmentId),
+        );
         return {
           url,
           dataUrl: await QRCode.toDataURL(url, {
@@ -80,6 +91,7 @@ export async function renderScanPaper(input: {
     );
     const nodes = issuedPaperPages({
       sheets,
+      identity: input.identity,
       part,
       code: snapshot.sheetCode ?? undefined,
       qr,
@@ -98,6 +110,11 @@ export async function renderScanPaper(input: {
     fontFingerprint: scanFontFingerprint(),
     pages,
   });
+  return { snapshot, artifact };
+}
+
+export async function renderScanPaper(input: PrintInput) {
+  const { snapshot, artifact } = await prepareScanPaper(input);
   const measured = await withPage(artifact, (page) =>
     page.evaluate(measureScanPaper, snapshot),
   );

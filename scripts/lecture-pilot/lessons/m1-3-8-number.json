@@ -1,0 +1,753 @@
+{
+ "id": "m1-3-8-number",
+ "title": "일차방정식의 활용(수)",
+ "grade": "중1",
+ "chapter": "3. 방정식",
+ "section": "일차방정식의 활용(수)",
+ "order": 8,
+ "unitLabel": "중1 · Ⅲ. 방정식",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "활용 문제 푸는 순서",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "step",
+     "html": "① <span id=\"s1\">구하려는 수나 식을 세우기 편한 수를 $x$로 놓는다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"s2\">문제의 뜻에 맞게 방정식을 세운다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"s3\">방정식을 푼다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "④ <span id=\"s4\">구한 해가 문제의 뜻에 맞는지 확인한다.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"p0a\">어떤 수의 4배에서 7만큼 뺀 수</span>는 <span id=\"p0b\">어떤 수의 2배보다 5만큼 크다</span>. <span id=\"example_ask\">어떤 수를 구하시오.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "연속하는 수",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "연속하는 세 자연수 &nbsp;<span id=\"c3\">$x-1,\\ x,\\ x+1$</span>"
+    },
+    {
+     "kind": "box",
+     "html": "연속하는 두 짝수(홀수) &nbsp;<span id=\"c2\">$x,\\ x+2$</span><br>$x$는 짝수(홀수)이다."
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"cp\">합이 57인 연속하는 세 자연수를 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"c-warn\">구하는 것은 $x$가 아니라 세 자연수이다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "자리의 숫자",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "십의 자리 숫자가 $a$, 일의 자리 숫자가 $b$인<br>두 자리 자연수 &nbsp;→ <span id=\"d-ten\">$10a+b$</span> &nbsp;예) $37=10\\times3+7$"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"d-warn\">$ab$로 쓰면 $a\\times b$가 된다.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"dp\">일의 자리 숫자가 4인 두 자리 자연수가 있다. 이 수의 십의 자리 숫자와 일의 자리 숫자를 바꾼 수는 처음 수보다 18만큼 크다.</span> <span id=\"first_number\">처음 수를 구하시오.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중1 · Ⅲ. 방정식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1.</span> <span id=\"question1_1\">어떤 수의 2배에 6만큼 더한 수는 어떤 수의 5배보다 9만큼 작다.</span> <span id=\"question1_2\">어떤 수를 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2.</span> <span id=\"question2_1\">연속하는 두 짝수의 합이 50일 때,</span> <span id=\"question2_2\">두 짝수를 구하시오.</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "오늘은 일차방정식을 써서 수에 관한 [[a0]]활용 문제를 푸는 순서를 살펴볼게요. 이런 문제는 네 걸음으로 풀어요. 구하려는 수나 식을 세우기 편한 수를 엑스로 놓고, 식을 세우고, 풀고, 마지막으로 답이 문제에 맞는지 확인해요.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "문제를 읽어 볼까요? [[b1]]어떤 수의 4배에서 7만큼 뺀 수는, [[b1-s1]]어떤 수의 2배보다 5만큼 크다고 해요.[[b1-s1e]] [[read_example_ask]]어떤 수를 구해 볼게요.[[read_example_ask_end]] [[b2]]첫째 걸음, 구하려는 것은 어떤 수니까 [[b3]]어떤 수를 엑스로 놓습니다.",
+   "actions": {
+    "b1": [
+     {
+      "type": "underline",
+      "target": "#p0a",
+      "style": "line"
+     }
+    ],
+    "b1-s1": [
+     {
+      "type": "underline",
+      "target": "#p0b",
+      "style": "line",
+      "until": "b1-s1e"
+     }
+    ],
+    "b2": [
+     {
+      "type": "underline",
+      "target": "#s1",
+      "style": "line"
+     }
+    ],
+    "b3": [
+     {
+      "type": "write",
+      "id": "A1",
+      "text": "① 어떤 수 : x",
+      "x": 1000,
+      "y": 260,
+      "size": 54,
+      "gn": 10
+     }
+    ],
+    "read_example_ask": [
+     {
+      "type": "underline",
+      "target": "#example_ask",
+      "style": "line",
+      "until": "read_example_ask_end"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]둘째 걸음, 식을 세워요. [[c2]]어떤 수의 4배에서 7만큼 뺀 수는 4엑스 빼기 7. [[c3]]이것이 2엑스보다 5만큼 크다는 것은, 2엑스에 5만큼 더한 것과 같다는 뜻이에요. 그래서 4엑스 빼기 7은 2엑스 더하기 5. 큰 쪽인 4엑스 빼기 7에 5만큼 더하는 실수가 잦으니, 어느 쪽에 더하는지 꼭 보세요.",
+   "actions": {
+    "c1": [
+     {
+      "type": "underline",
+      "target": "#s2",
+      "style": "line"
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "A2",
+      "text": "② 4x−7",
+      "x": 1000,
+      "y": 370,
+      "size": 54,
+      "gn": 6
+     }
+    ],
+    "c3": [
+     {
+      "type": "write",
+      "id": "A2b",
+      "text": "=2x+5",
+      "x": 0,
+      "y": 370,
+      "size": 54,
+      "after": "A2",
+      "gn": 5,
+      "gap": 0
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d1]]셋째 걸음, 방정식을 풀어요. 엑스가 있는 항은 왼쪽으로, 수는 오른쪽으로 이항하면 [[d2]]2엑스는 12, 엑스는 6입니다.",
+   "actions": {
+    "d1": [
+     {
+      "type": "underline",
+      "target": "#s3",
+      "style": "line"
+     }
+    ],
+    "d2": [
+     {
+      "type": "write",
+      "id": "A3",
+      "text": "③ 2x=12, x=6",
+      "x": 1000,
+      "y": 480,
+      "size": 54,
+      "gn": 12
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[e1]]마지막 걸음, 답이 문제에 맞는지 확인해요. [[e2]]6의 4배에서 7만큼 빼면 17, 6의 2배보다 5만큼 크면 17. 둘이 같으니까 맞아요. [[e3]]어떤 수는 [[e3-s1]]6입니다. 확인할 때는 계산이 맞았는지와 함께, 답이 문제의 뜻에 맞는지도 봐요. 사람 수가 분수로 나오거나 나이가 음수로 나오면, 방정식의 해라도 답이 될 수 없거든요.",
+   "actions": {
+    "e1": [
+     {
+      "type": "underline",
+      "target": "#s4",
+      "style": "line"
+     }
+    ],
+    "e2": [
+     {
+      "type": "write",
+      "id": "A4",
+      "text": "④ 4×6−7=17, 2×6+5=17 (○)",
+      "x": 1000,
+      "y": 590,
+      "size": 50,
+      "gn": 24
+     }
+    ],
+    "e3": [
+     {
+      "type": "write",
+      "id": "A5",
+      "text": "∴ 6",
+      "x": 1000,
+      "y": 710,
+      "size": 54,
+      "gn": 3
+     }
+    ],
+    "e3-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "A5",
+       "from": 2,
+       "to": 2
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "이번에는 [[f0]]연속하는 수예요. [[f1]]연속하는 세 자연수는 1씩 차이가 나니까, 가운데 수를 엑스라고 하면 엑스 빼기 1, 엑스, 엑스 더하기 1로 나타낼 수 있어요. [[f2]]연속하는 두 짝수는 작은 짝수를 엑스로 놓아 엑스와 엑스 더하기 2로 써요. 연속하는 두 홀수도 작은 홀수를 엑스로 놓으면 같은 식으로 나타낼 수 있어요.",
+   "actions": {
+    "f0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "f1": [
+     {
+      "type": "underline",
+      "target": "#c3",
+      "style": "line"
+     }
+    ],
+    "f2": [
+     {
+      "type": "underline",
+      "target": "#c2",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[g1]]문제를 봅시다. [[read_cp]]합이 오십칠인 연속하는 세 자연수를 구해 볼게요.[[read_cp_end]] [[g2]]가운데 수를 엑스로 놓으면, [[g3]]세 수는 엑스 빼기 1, 엑스, 엑스 더하기 1. [[g4]]세 수를 모두 더하면 57이니까, 식은 이렇게 됩니다.",
+   "actions": {
+    "g2": [
+     {
+      "type": "write",
+      "id": "B1",
+      "text": "① 가운데 수 : x",
+      "x": 1000,
+      "y": 260,
+      "size": 54,
+      "gn": 11
+     }
+    ],
+    "g3": [
+     {
+      "type": "write",
+      "id": "B1b",
+      "text": "세 수 : x−1, x, x+1",
+      "x": 1070,
+      "y": 360,
+      "size": 52,
+      "gn": 17
+     }
+    ],
+    "g4": [
+     {
+      "type": "write",
+      "id": "B2",
+      "text": "② (x−1)+x+(x+1)=57",
+      "x": 1000,
+      "y": 470,
+      "size": 54,
+      "gn": 18
+     }
+    ],
+    "read_cp": [
+     {
+      "type": "underline",
+      "target": "#cp",
+      "style": "line",
+      "until": "read_cp_end"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[h1]]빼기 1과 더하기 1이 지워져서 3엑스는 57, 엑스는 19. 가운데 수를 엑스로 놓으면 이렇게 식이 간단해져요. [[h2]]확인해 보면, 십팔, 십구, 이십, 이 세 수의 합은 오십칠이 맞죠. [[h3]]그런데 여기서 엑스는 19라고 쓰고 끝내면 안 돼요. 구하는 것은 세 자연수니까, [[h4]]답은 18, 19, 20입니다.",
+   "actions": {
+    "h1": [
+     {
+      "type": "write",
+      "id": "B3",
+      "text": "③ 3x=57, x=19",
+      "x": 1000,
+      "y": 580,
+      "size": 54,
+      "gn": 13
+     }
+    ],
+    "h2": [
+     {
+      "type": "write",
+      "id": "B4",
+      "text": "④ 18+19+20=57 (○)",
+      "x": 1000,
+      "y": 690,
+      "size": 54,
+      "gn": 17
+     }
+    ],
+    "h3": [
+     {
+      "type": "underline",
+      "target": "#c-warn",
+      "style": "line"
+     }
+    ],
+    "h4": [
+     {
+      "type": "write",
+      "id": "B5",
+      "text": "∴ 18, 19, 20",
+      "x": 1000,
+      "y": 800,
+      "size": 54,
+      "gn": 12
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "B5",
+       "from": 2,
+       "to": 11
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "이번에는 [[i0]]자리의 숫자에 대한 문제예요. 37은 10이 세 개, 1이 일곱 개니까 10 곱하기 3 더하기 7이죠. 그래서 십의 자리 숫자가 에이, 일의 자리 숫자가 비인 두 자리 자연수는 [[i1]]10에이 더하기 비예요. [[i2]]에이비라고 붙여 쓰면 에이 곱하기 비가 되니까 조심하세요.",
+   "actions": {
+    "i0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "i1": [
+     {
+      "type": "underline",
+      "target": "#d-ten",
+      "style": "line"
+     }
+    ],
+    "i2": [
+     {
+      "type": "underline",
+      "target": "#d-warn",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[j1]]문제를 읽어 볼게요. [[read_dp]]두 자리 자연수가 있어요. 일의 자리 숫자는 사로 정해져 있어요. 십의 자리 숫자와 일의 자리 숫자를 바꾼 수는 처음 수보다 십팔만큼 크대요.[[read_dp_end]] [[read_first_number]]처음 수를 구해 볼게요.[[read_first_number_end]] [[j2]]모르는 것은 십의 자리 숫자니까 이것을 엑스로 놓아요. [[j3]]그러면 처음 수는 10엑스 더하기 4, [[j4]]바꾼 수는 십의 자리가 4, 일의 자리가 엑스니까 40 더하기 엑스예요.",
+   "actions": {
+    "j2": [
+     {
+      "type": "write",
+      "id": "C1",
+      "text": "① 십의 자리 숫자 : x",
+      "x": 1000,
+      "y": 250,
+      "size": 54,
+      "gn": 14
+     }
+    ],
+    "j3": [
+     {
+      "type": "write",
+      "id": "C1b",
+      "text": "처음 수 : 10x+4",
+      "x": 1070,
+      "y": 345,
+      "size": 52,
+      "gn": 12
+     }
+    ],
+    "j4": [
+     {
+      "type": "write",
+      "id": "C1c",
+      "text": "바꾼 수 : 40+x",
+      "x": 1070,
+      "y": 440,
+      "size": 52,
+      "gn": 11
+     }
+    ],
+    "read_dp": [
+     {
+      "type": "underline",
+      "target": "#dp",
+      "style": "line",
+      "until": "read_dp_end"
+     }
+    ],
+    "read_first_number": [
+     {
+      "type": "underline",
+      "target": "#first_number",
+      "style": "line",
+      "until": "read_first_number_end"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[k1]]바꾼 수가 처음 수보다 18만큼 크니까, 40 더하기 엑스는 10엑스 더하기 4 더하기 18. [[k2]]정리하면 마이너스 9엑스는 마이너스 18, 엑스는 2. [[k3]]확인하면 처음 수는 24, 바꾼 수는 42이고, 42 빼기 24는 18이니까 맞아요. 엑스는 십의 자리 숫자라서 1부터 9까지의 자연수여야 하는데, 2는 여기에도 맞죠. [[k4]]구하는 것은 처음 수니까 답은 [[k4-s1]]24입니다.",
+   "actions": {
+    "k1": [
+     {
+      "type": "write",
+      "id": "C2",
+      "text": "② 40+x=(10x+4)+18",
+      "x": 1000,
+      "y": 575,
+      "size": 54,
+      "gn": 17
+     },
+     {
+      "type": "write",
+      "id": "C2u",
+      "text": "바꾼 수",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "C2",
+       "from": 2,
+       "to": 5
+      },
+      "place": "above",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "C2v",
+      "text": "처음 수",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "C2",
+       "from": 7,
+       "to": 13
+      },
+      "place": "above",
+      "color": "yellow"
+     }
+    ],
+    "k2": [
+     {
+      "type": "write",
+      "id": "C3",
+      "text": "③ −9x=−18, x=2",
+      "x": 1000,
+      "y": 685,
+      "size": 54,
+      "gn": 14
+     }
+    ],
+    "k3": [
+     {
+      "type": "write",
+      "id": "C4",
+      "text": "④ 42−24=18 (○)",
+      "x": 1000,
+      "y": 795,
+      "size": 54,
+      "gn": 14
+     }
+    ],
+    "k4": [
+     {
+      "type": "write",
+      "id": "C5",
+      "text": "∴ 24",
+      "x": 0,
+      "y": 795,
+      "size": 54,
+      "after": "C4",
+      "gn": 4,
+      "gap": 70
+     }
+    ],
+    "k4-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "C5",
+       "from": 2,
+       "to": 3
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[l0]]확인 문제입니다. 첫 번째, [[read_question1_1]]어떤 수의 두 배에 육만큼 더한 수는 어떤 수의 다섯 배보다 구만큼 작아요.[[read_question1_1_end]] [[read_question1_2]]어떤 수를 구해 볼게요.[[read_question1_2_end]] [[l1]]어떤 수를 엑스로 놓으면 [[l2]]2엑스 더하기 6은 5엑스 빼기 9. 5배보다 9만큼 작으니까 9만큼 빼는 거예요. [[l3]]풀면 마이너스 3엑스는 마이너스 15, 엑스는 5. [[l4]]확인하면 양쪽 모두 16으로 같으니까, 어떤 수는 5입니다.",
+   "actions": {
+    "l0": [
+     {
+      "type": "circle",
+      "target": "#q1",
+      "pad": 6
+     }
+    ],
+    "l1": [
+     {
+      "type": "write",
+      "id": "D1",
+      "text": "1. ① 어떤 수 : x",
+      "x": 1000,
+      "y": 250,
+      "size": 50,
+      "gn": 13
+     }
+    ],
+    "l2": [
+     {
+      "type": "write",
+      "id": "D2",
+      "text": "② 2x+6=5x−9",
+      "x": 1070,
+      "y": 340,
+      "size": 50,
+      "gn": 11
+     }
+    ],
+    "l3": [
+     {
+      "type": "write",
+      "id": "D3",
+      "text": "③ −3x=−15, x=5",
+      "x": 1070,
+      "y": 430,
+      "size": 50,
+      "gn": 14
+     }
+    ],
+    "l4": [
+     {
+      "type": "write",
+      "id": "D4",
+      "text": "④ 16=16 (○)",
+      "x": 1070,
+      "y": 520,
+      "size": 50,
+      "gn": 11
+     },
+     {
+      "type": "write",
+      "id": "D5",
+      "text": "∴ 5",
+      "x": 0,
+      "y": 520,
+      "size": 50,
+      "after": "D4",
+      "gn": 3,
+      "gap": 60
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "D5",
+       "from": 2,
+       "to": 2
+      },
+      "pad": 8
+     }
+    ],
+    "read_question1_1": [
+     {
+      "type": "underline",
+      "target": "#question1_1",
+      "style": "line",
+      "until": "read_question1_1_end"
+     }
+    ],
+    "read_question1_2": [
+     {
+      "type": "underline",
+      "target": "#question1_2",
+      "style": "line",
+      "until": "read_question1_2_end"
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[m0]]두 번째, [[read_question2_1]]연속하는 두 짝수의 합이 오십일 때,[[read_question2_1_end]] [[read_question2_2]]두 짝수를 구해 볼게요.[[read_question2_2_end]] [[m1]]작은 짝수를 엑스로 놓으면 큰 짝수는 엑스 더하기 2. [[m2]]엑스와 엑스 더하기 2의 합은 50이에요. [[m3]]2엑스는 48, 엑스는 24예요. [[m4]]24와 26은 모두 짝수이고 2만큼 차이 나요. 더해서 50도 맞으니 두 짝수는 24와 26입니다.",
+   "actions": {
+    "m0": [
+     {
+      "type": "circle",
+      "target": "#q2",
+      "pad": 6
+     }
+    ],
+    "m1": [
+     {
+      "type": "write",
+      "id": "E1",
+      "text": "2. ① 작은 짝수 : x",
+      "x": 1000,
+      "y": 640,
+      "size": 50,
+      "gn": 14
+     }
+    ],
+    "m2": [
+     {
+      "type": "write",
+      "id": "E2",
+      "text": "② x+(x+2)=50",
+      "x": 1070,
+      "y": 730,
+      "size": 50,
+      "gn": 12
+     }
+    ],
+    "m3": [
+     {
+      "type": "write",
+      "id": "E3",
+      "text": "③ 2x=48, x=24",
+      "x": 1070,
+      "y": 820,
+      "size": 50,
+      "gn": 13
+     }
+    ],
+    "m4": [
+     {
+      "type": "write",
+      "id": "E4",
+      "text": "④ 24+26=50 (○)",
+      "x": 1070,
+      "y": 910,
+      "size": 50,
+      "gn": 14
+     },
+     {
+      "type": "write",
+      "id": "E5",
+      "text": "∴ 24, 26",
+      "x": 0,
+      "y": 910,
+      "size": 50,
+      "after": "E4",
+      "gn": 8,
+      "gap": 60
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "E5",
+       "from": 2,
+       "to": 7
+      },
+      "pad": 10
+     }
+    ],
+    "read_question2_1": [
+     {
+      "type": "underline",
+      "target": "#question2_1",
+      "style": "line",
+      "until": "read_question2_1_end"
+     }
+    ],
+    "read_question2_2": [
+     {
+      "type": "underline",
+      "target": "#question2_2",
+      "style": "line",
+      "until": "read_question2_2_end"
+     }
+    ]
+   }
+  },
+  {
+   "say": "오늘은 네 걸음으로 수에 대한 문제를 풀어 봤어요. 구하려는 수나 식을 세우기 편한 수를 엑스로 놓고, 방정식을 세워 풀어요. 엑스가 묻는 값이 아니면 묻는 값을 다시 구하고, 그 값이 문제의 뜻에 맞는지 꼭 확인하세요. 다음 시간에는 나이, 과부족, 예금에 대한 문제를 풀어 보겠습니다.",
+   "actions": {}
+  }
+ ]
+}

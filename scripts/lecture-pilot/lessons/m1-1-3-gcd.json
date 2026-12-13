@@ -1,0 +1,1401 @@
+{
+ "id": "m1-1-3-gcd",
+ "title": "공약수와 최대공약수",
+ "grade": "중1",
+ "chapter": "1. 소인수분해",
+ "section": "공약수와 최대공약수",
+ "order": 3,
+ "unitLabel": "중1 · Ⅰ. 소인수분해",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "5",
+   "heading": "공약수와 최대공약수",
+   "unit": "중1 · Ⅰ. 소인수분해",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>공약수</b> &nbsp;두 개 이상의 자연수의 <span id=\"d-cd\">공통인 약수</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<b>최대공약수</b> &nbsp;공약수 중에서 <span id=\"d-gcd\">가장 큰 수</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"d-prop\">공약수는 최대공약수의 약수이다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "5",
+   "heading": "서로소",
+   "unit": "중1 · Ⅰ. 소인수분해",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<b>서로소</b> &nbsp;<span id=\"d-cp\">최대공약수가 1</span>인 두 자연수"
+    },
+    {
+     "kind": "line",
+     "html": "예) 8과 15 &nbsp;→ 공약수는 1뿐"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"cp-note\">서로소인 두 수가 꼭 소수일 필요는 없다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "6",
+   "heading": "소인수분해로 최대공약수",
+   "unit": "중1 · Ⅰ. 소인수분해",
+   "blocks": [
+    {
+     "kind": "step",
+     "html": "① 각 수를 소인수분해한다."
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"g-com\">공통인 소인수</span>를 모두 곱한다."
+    },
+    {
+     "kind": "step",
+     "html": "③ 지수가 같으면 그대로, 다르면 <span id=\"g-small\">작은 것</span>을 택한다."
+    },
+    {
+     "kind": "box",
+     "html": "$12=2^2\\times3$<br>$18=2\\times3^2$<br>최대공약수 $=2\\times3=6$"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "6",
+   "heading": "나눗셈으로 최대공약수",
+   "unit": "중1 · Ⅰ. 소인수분해",
+   "blocks": [
+    {
+     "kind": "step",
+     "html": "① 1이 아닌 <span id=\"dv-com\">공약수</span>로 두 수를 나눈다."
+    },
+    {
+     "kind": "step",
+     "html": "② 몫이 <span id=\"dv-cp\">서로소</span>가 될 때까지 되풀이한다."
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"dv-mul\">나눈 공약수를 모두 곱한다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"dv-warn\">마지막 몫은 곱하지 않는다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중1 · Ⅰ. 소인수분해",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. $2^2\\times3\\times5$, $2\\times5^2$의 최대공약수를 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. 45와 75의 최대공약수를 구하시오.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 5,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중1 · Ⅰ. 소인수분해",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q3\">3. 45와 75의 공약수를 모두 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q4\">4. 다음 중 두 수가 서로소인 것은?</span>"
+    },
+    {
+     "kind": "line",
+     "html": "&nbsp;&nbsp;&nbsp;<span id=\"c1\">① 12, 27</span><span style=\"display:inline-block;width:48px\"></span><span id=\"c2\">② 14, 25</span><span style=\"display:inline-block;width:48px\"></span><span id=\"c3\">③ 16, 30</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "이번 시간에는 [[a0]]공약수와 최대공약수를 배워 볼게요. [[a1]]12와 18의 약수를 각각 써 봅시다. 12의 약수는 1, 2, 3, 4, 6, 12, [[a2]]18의 약수는 1, 2, 3, 6, 9, 18이에요.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "write",
+      "id": "v12",
+      "text": "12 : 1, 2, 3, 4, 6, 12",
+      "x": 1000,
+      "y": 240,
+      "size": 54,
+      "gn": 22
+     }
+    ],
+    "a2": [
+     {
+      "type": "write",
+      "id": "v18",
+      "text": "18 : 1, 2, 3, 6, 9, 18",
+      "x": 1000,
+      "y": 350,
+      "size": 54,
+      "gn": 22
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]두 수에 똑같이 들어 있는 약수를 찾아보면 [[b1-s1]]1, 2, [[b1-s2]]3, [[b1-s3]]6이죠. 이렇게 두 수의 [[b2]]공통인 약수를 공약수라고 해요. [[b3]]12와 18의 공약수는 1, 2, 3, 6입니다.",
+   "actions": {
+    "b1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "v12",
+       "from": 8,
+       "to": 8
+      },
+      "pad": 5
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "v18",
+       "from": 8,
+       "to": 8
+      },
+      "pad": 5
+     }
+    ],
+    "b1-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "v12",
+       "from": 5,
+       "to": 5
+      },
+      "pad": 5
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "v18",
+       "from": 5,
+       "to": 5
+      },
+      "pad": 5
+     }
+    ],
+    "b1-s2": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "v12",
+       "from": 11,
+       "to": 11
+      },
+      "pad": 5
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "v18",
+       "from": 11,
+       "to": 11
+      },
+      "pad": 5
+     }
+    ],
+    "b1-s3": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "v12",
+       "from": 17,
+       "to": 17
+      },
+      "pad": 5
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "v18",
+       "from": 14,
+       "to": 14
+      },
+      "pad": 5
+     }
+    ],
+    "b2": [
+     {
+      "type": "underline",
+      "target": "#d-cd",
+      "style": "line"
+     }
+    ],
+    "b3": [
+     {
+      "type": "write",
+      "id": "cd",
+      "text": "공약수 : 1, 2, 3, 6",
+      "x": 1000,
+      "y": 480,
+      "size": 54,
+      "gn": 16
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c1]]공약수 가운데 [[c1-s1]]가장 큰 수, [[c1-s2]]6을 최대공약수라고 합니다. [[c2]]그런데 공약수 1, 2, 3, 6을 잘 보면, 모두 6의 약수예요. [[c3]]그러니까 공약수는 최대공약수의 약수입니다. 최대공약수만 구하면, 공약수는 그 약수를 쓰면 돼요.",
+   "actions": {
+    "c1": [
+     {
+      "type": "write",
+      "id": "gcd",
+      "text": "최대공약수 : 6",
+      "x": 1000,
+      "y": 600,
+      "size": 54,
+      "gn": 9
+     }
+    ],
+    "c1-s1": [
+     {
+      "type": "underline",
+      "target": "#d-gcd",
+      "style": "line"
+     }
+    ],
+    "c1-s2": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "gcd",
+       "from": 8,
+       "to": 8
+      },
+      "pad": 8
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "g6",
+      "text": "6의 약수 : 1, 2, 3, 6",
+      "x": 1000,
+      "y": 720,
+      "size": 54,
+      "gn": 18
+     }
+    ],
+    "c3": [
+     {
+      "type": "underline",
+      "target": "#d-prop",
+      "style": "wave"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d1]]최대공약수가 1인 두 자연수를 [[d1-s1]]서로소라고 해요. [[d2]]8의 약수는 1, 2, 4, 8, [[d3]]15의 약수는 1, 3, 5, 15. [[d4]]공통인 약수는 [[d4-s1]]1 하나뿐이니까 최대공약수가 1이죠. 그래서 8과 15는 서로소입니다.",
+   "actions": {
+    "d1": [
+     {
+      "type": "underline",
+      "target": "#d-cp",
+      "style": "line"
+     }
+    ],
+    "d1-s1": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "d2": [
+     {
+      "type": "write",
+      "id": "e8",
+      "text": "8 : 1, 2, 4, 8",
+      "x": 1000,
+      "y": 260,
+      "size": 58,
+      "gn": 14
+     }
+    ],
+    "d3": [
+     {
+      "type": "write",
+      "id": "e15",
+      "text": "15 : 1, 3, 5, 15",
+      "x": 1000,
+      "y": 370,
+      "size": 58,
+      "gn": 16
+     }
+    ],
+    "d4": [
+     {
+      "type": "write",
+      "id": "e1",
+      "text": "최대공약수 : 1",
+      "x": 1000,
+      "y": 500,
+      "size": 54,
+      "gn": 9
+     }
+    ],
+    "d4-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "e8",
+       "from": 4,
+       "to": 4
+      },
+      "pad": 6
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "e15",
+       "from": 5,
+       "to": 5
+      },
+      "pad": 6
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[e1]]여기서 조심할 점이 있어요. 8도 15도 소수가 아니죠. 서로소는 두 수가 소수라는 뜻이 아니라, 두 수 사이에 1 말고는 공약수가 없다는 뜻이에요. [[e2]]반대로 4와 6은 둘 다 2로 나누어떨어지니까, 1 말고 2도 공약수라서 서로소가 아닙니다.",
+   "actions": {
+    "e1": [
+     {
+      "type": "underline",
+      "target": "#cp-note",
+      "style": "line"
+     }
+    ],
+    "e2": [
+     {
+      "type": "write",
+      "id": "e46",
+      "text": "4와 6 : 2도 공약수",
+      "x": 1000,
+      "y": 640,
+      "size": 54,
+      "gn": 13
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[f1]]수가 커지면 약수를 다 쓰기가 힘들어요. 그래서 소인수분해를 이용합니다. [[f2]]12는 2의 제곱 곱하기 3, [[f3]]18은 2 곱하기 3의 제곱이에요. 같은 소인수끼리 위아래로 맞춰 썼어요.",
+   "actions": {
+    "f1": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "f2": [
+     {
+      "type": "write",
+      "id": "A0",
+      "text": "12=",
+      "x": 1000,
+      "y": 280,
+      "size": 58,
+      "gn": 3
+     },
+     {
+      "type": "write",
+      "id": "A2",
+      "text": "2^2",
+      "x": 1180,
+      "y": 280,
+      "size": 58,
+      "gn": 2
+     },
+     {
+      "type": "write",
+      "id": "Ax",
+      "text": "×",
+      "x": 1265,
+      "y": 280,
+      "size": 58,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "A3",
+      "text": "3",
+      "x": 1330,
+      "y": 280,
+      "size": 58,
+      "gn": 1
+     }
+    ],
+    "f3": [
+     {
+      "type": "write",
+      "id": "B0",
+      "text": "18=",
+      "x": 1000,
+      "y": 390,
+      "size": 58,
+      "gn": 3
+     },
+     {
+      "type": "write",
+      "id": "B2",
+      "text": "2",
+      "x": 1180,
+      "y": 390,
+      "size": 58,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "Bx",
+      "text": "×",
+      "x": 1265,
+      "y": 390,
+      "size": 58,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "B3",
+      "text": "3^2",
+      "x": 1330,
+      "y": 390,
+      "size": 58,
+      "gn": 2
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[g1]]두 수에 공통으로 들어 있는 소인수는 2와 3이죠. [[g2]]2를 보면, 위는 2의 제곱, 아래는 2예요. 둘 다 가지고 있는 건 2 한 번까지니까, 지수가 작은 쪽, 2를 택합니다. [[g3]]3을 보면, 위는 3, 아래는 3의 제곱이니까 역시 작은 쪽, 3을 택해요.",
+   "actions": {
+    "g1": [
+     {
+      "type": "underline",
+      "target": "#g-com",
+      "style": "line"
+     },
+     {
+      "type": "underline",
+      "target": {
+       "refs": [
+        "B0",
+        "B3"
+       ]
+      },
+      "style": "line"
+     }
+    ],
+    "g2": [
+     {
+      "type": "loop",
+      "refs": [
+       "A2",
+       "B2"
+      ],
+      "pad": 10
+     },
+     {
+      "type": "underline",
+      "target": "#g-small",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "G2",
+      "text": "2",
+      "x": 1180,
+      "y": 520,
+      "size": 58,
+      "gn": 1
+     }
+    ],
+    "g3": [
+     {
+      "type": "loop",
+      "refs": [
+       "A3",
+       "B3"
+      ],
+      "pad": 10
+     },
+     {
+      "type": "write",
+      "id": "Gx",
+      "text": "×",
+      "x": 1265,
+      "y": 520,
+      "size": 58,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "G3",
+      "text": "3",
+      "x": 1330,
+      "y": 520,
+      "size": 58,
+      "gn": 1
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[h1]]그래서 최대공약수는 2 곱하기 3, [[h1-s1]]6입니다. 앞에서 약수를 하나하나 써서 구한 것과 같죠. 공약수에는 두 수에 공통으로 들어 있는 소인수만 쓸 수 있어요. 같은 소인수도 작은 쪽 지수보다 더 많이 곱하면 그쪽 수를 나눌 수 없어요. 공통인 소인수를 각각 작은 쪽 지수만큼 곱한 수가 최대공약수입니다.",
+   "actions": {
+    "h1": [
+     {
+      "type": "write",
+      "id": "Ge",
+      "text": "= 6",
+      "x": 1430,
+      "y": 520,
+      "size": 58,
+      "gn": 3
+     }
+    ],
+    "h1-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "Ge",
+       "from": 2,
+       "to": 2
+      },
+      "pad": 10
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[i1]]하나 더 해 볼게요. [[i2]]2의 세제곱 곱하기 3의 제곱 곱하기 5와, [[i3]]2의 제곱 곱하기 3의 세제곱 곱하기 7의 최대공약수를 구해 봅시다. [[i4]]공통인 소인수는 2와 3이에요. [[i4-s1]]5와 7은 한쪽에만 있으니까 빼요. [[i5]]2는 지수가 작은 제곱, [[i6]]3도 지수가 작은 제곱. [[i7]]그래서 최대공약수는 2의 제곱 곱하기 3의 제곱, [[example_answer]]36입니다.",
+   "actions": {
+    "i2": [
+     {
+      "type": "write",
+      "id": "P",
+      "text": "2^3×3^2×5",
+      "x": 1080,
+      "y": 680,
+      "size": 58,
+      "gn": 7
+     }
+    ],
+    "i3": [
+     {
+      "type": "write",
+      "id": "Q",
+      "text": "2^2×3^3×7",
+      "x": 1080,
+      "y": 790,
+      "size": 58,
+      "gn": 7
+     }
+    ],
+    "i4": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "Q",
+       "from": 6,
+       "to": 6
+      }
+     }
+    ],
+    "i4-s1": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "P",
+       "from": 6,
+       "to": 6
+      }
+     }
+    ],
+    "i5": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "Q",
+       "from": 0,
+       "to": 1
+      },
+      "pad": 6
+     }
+    ],
+    "i6": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "P",
+       "from": 3,
+       "to": 4
+      },
+      "pad": 6
+     }
+    ],
+    "i7": [
+     {
+      "type": "write",
+      "id": "PQ",
+      "text": "2^2×3^2",
+      "x": 1040,
+      "y": 910,
+      "size": 58,
+      "gn": 5
+     }
+    ],
+    "example_answer": [
+     {
+      "type": "write",
+      "id": "PQ_answer",
+      "text": ", ∴ 36",
+      "x": 0,
+      "y": 910,
+      "size": 58,
+      "after": "PQ",
+      "gn": 6,
+      "gap": 2
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "PQ_answer",
+       "from": 2,
+       "to": 5
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[j1]]나눗셈으로도 구할 수 있어요. 24와 36으로 해 볼게요. [[j2]]두 수를 나란히 쓰고, [[j3]]둘 다 2로 나누어떨어지니까 2로 나누면 [[j4]]12와 18.",
+   "actions": {
+    "j1": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "j2": [
+     {
+      "type": "write",
+      "id": "an0a",
+      "text": "24",
+      "x": 1150,
+      "y": 250,
+      "size": 62,
+      "gn": 2
+     },
+     {
+      "type": "write",
+      "id": "an0b",
+      "text": "36",
+      "x": 1320,
+      "y": 250,
+      "size": 62,
+      "gn": 2
+     }
+    ],
+    "j3": [
+     {
+      "type": "underline",
+      "target": "#dv-com",
+      "style": "line"
+     },
+     {
+      "type": "ladder",
+      "x": 1128,
+      "y": 250,
+      "w": 290
+     },
+     {
+      "type": "write",
+      "id": "ad0",
+      "text": "2",
+      "x": 1070,
+      "y": 250,
+      "size": 62,
+      "gn": 1
+     }
+    ],
+    "j4": [
+     {
+      "type": "write",
+      "id": "an1a",
+      "text": "12",
+      "x": 1150,
+      "y": 345,
+      "size": 62,
+      "gn": 2
+     },
+     {
+      "type": "write",
+      "id": "an1b",
+      "text": "18",
+      "x": 1320,
+      "y": 345,
+      "size": 62,
+      "gn": 2
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[k1]]12와 18도 둘 다 2로 나누어떨어지니까, 2로 나누면 [[k2]]6과 9. [[k3]]6과 9는 둘 다 3으로 나누어떨어지니까, 3으로 나누면 [[k4]]2와 3.",
+   "actions": {
+    "k1": [
+     {
+      "type": "ladder",
+      "x": 1128,
+      "y": 345,
+      "w": 290
+     },
+     {
+      "type": "write",
+      "id": "ad1",
+      "text": "2",
+      "x": 1070,
+      "y": 345,
+      "size": 62,
+      "gn": 1
+     }
+    ],
+    "k2": [
+     {
+      "type": "write",
+      "id": "an2a",
+      "text": "6",
+      "x": 1164,
+      "y": 440,
+      "size": 62,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "an2b",
+      "text": "9",
+      "x": 1334,
+      "y": 440,
+      "size": 62,
+      "gn": 1
+     }
+    ],
+    "k3": [
+     {
+      "type": "ladder",
+      "x": 1128,
+      "y": 440,
+      "w": 290
+     },
+     {
+      "type": "write",
+      "id": "ad2",
+      "text": "3",
+      "x": 1070,
+      "y": 440,
+      "size": 62,
+      "gn": 1
+     }
+    ],
+    "k4": [
+     {
+      "type": "write",
+      "id": "an3a",
+      "text": "2",
+      "x": 1164,
+      "y": 535,
+      "size": 62,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "an3b",
+      "text": "3",
+      "x": 1334,
+      "y": 535,
+      "size": 62,
+      "gn": 1
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[l1]]2와 3은 1 말고는 공약수가 없는 [[l1-s1]]서로소죠. 그래서 여기서 멈춥니다. [[l2]]왼쪽에 나눈 공약수 [[l2-s1]]2, 2, 3을 모두 곱하면 [[l3]]12. 24와 36의 최대공약수는 12예요. [[l4]]마지막 몫인 2와 3은 곱하지 않는다는 것에 주의하세요.",
+   "actions": {
+    "l1": [
+     {
+      "type": "loop",
+      "refs": [
+       "an3a",
+       "an3b"
+      ],
+      "pad": 10
+     }
+    ],
+    "l1-s1": [
+     {
+      "type": "underline",
+      "target": "#dv-cp",
+      "style": "line"
+     }
+    ],
+    "l2": [
+     {
+      "type": "underline",
+      "target": "#dv-mul",
+      "style": "line"
+     }
+    ],
+    "l2-s1": [
+     {
+      "type": "loop",
+      "refs": [
+       "ad0",
+       "ad1",
+       "ad2"
+      ],
+      "pad": 12
+     }
+    ],
+    "l3": [
+     {
+      "type": "write",
+      "id": "r",
+      "text": "2×2×3=12",
+      "x": 1000,
+      "y": 700,
+      "size": 58,
+      "gn": 8
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r",
+       "from": 6,
+       "to": 7
+      },
+      "pad": 10
+     }
+    ],
+    "l4": [
+     {
+      "type": "underline",
+      "target": "#dv-warn",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "멈추는 때도 조심해야 해요. 만약 [[x1]]6과 9에서 멈추면 [[x2]]2 곱하기 2, 4가 나와요. [[x3]]그런데 6과 9는 둘 다 3으로 나누어떨어지니까 아직 서로소가 아니에요. [[x4]]실제로 12가 4보다 큰 공약수니까, 4는 최대공약수가 아닙니다. 몫이 서로소가 될 때까지 끝까지 나눠야 해요.",
+   "actions": {
+    "x1": [
+     {
+      "type": "loop",
+      "refs": [
+       "an2a",
+       "an2b"
+      ],
+      "pad": 10,
+      "color": "pink"
+     }
+    ],
+    "x2": [
+     {
+      "type": "write",
+      "id": "bad",
+      "text": "2×2=4",
+      "x": 1000,
+      "y": 840,
+      "size": 54,
+      "gn": 5,
+      "color": "pink"
+     }
+    ],
+    "x3": [
+     {
+      "type": "write",
+      "id": "bad2",
+      "text": "← 6, 9는 서로소가 아님",
+      "x": 0,
+      "y": 840,
+      "size": 44,
+      "after": "bad",
+      "gn": 15,
+      "color": "pink",
+      "gap": 50
+     }
+    ],
+    "x4": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "bad",
+       "from": 0,
+       "to": 99
+      }
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[m0]]확인 문제입니다. 첫 번째, [[m0-s1]]2의 제곱 곱하기 3 곱하기 5와 2 곱하기 5의 제곱의 최대공약수를 구해 볼게요.[[m0-s1e]] [[m1]]두 수에 공통인 소인수는 2와 5예요. [[m2]]3은 한쪽에만 있으니까 빼요. [[m3]]2는 지수가 작은 2, [[m4]]5도 지수가 작은 5. [[m5]]그래서 최대공약수는 2 곱하기 5, [[m5-s1]]10입니다.",
+   "actions": {
+    "m0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-4",
+      "style": "line"
+     }
+    ],
+    "m0-s1": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "m0-s1e"
+     }
+    ],
+    "m1": [
+     {
+      "type": "write",
+      "id": "P1",
+      "text": "2^2 × 3 × 5",
+      "x": 1000,
+      "y": 280,
+      "size": 56,
+      "gn": 10
+     },
+     {
+      "type": "write",
+      "id": "P2",
+      "text": "2 × 5^2",
+      "x": 1000,
+      "y": 390,
+      "size": 56,
+      "gn": 6
+     }
+    ],
+    "m2": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "P1",
+       "from": 5,
+       "to": 5
+      }
+     }
+    ],
+    "m3": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "P2",
+       "from": 0,
+       "to": 0
+      },
+      "pad": 6
+     }
+    ],
+    "m4": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "P1",
+       "from": 9,
+       "to": 9
+      },
+      "pad": 6
+     }
+    ],
+    "m5": [
+     {
+      "type": "write",
+      "id": "r1",
+      "text": "1. 2×5=10",
+      "x": 1400,
+      "y": 335,
+      "size": 56,
+      "gn": 9
+     }
+    ],
+    "m5-s1": [
+     {
+      "type": "write",
+      "id": "r1_answer",
+      "text": "∴ 10",
+      "x": 1400,
+      "y": 430,
+      "size": 56,
+      "gn": 4
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r1_answer",
+       "from": 0,
+       "to": 3
+      },
+      "pad": 6
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "두 번째, [[n1]]45와 75의 최대공약수를 구해 볼게요.[[n1e]] [[n1-s1]]두 수를 차례로 나누어 볼게요. [[n2]]둘 다 3으로 나누면 [[n3]]15와 25, [[n4]]둘 다 5로 나누면 [[n5]]3과 5. [[n6]]3과 5는 서로소니까 멈추고, [[n7]]최대공약수는 3 곱하기 5, [[n7-s1]]15입니다.",
+   "actions": {
+    "n1": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "n1e"
+     }
+    ],
+    "n1-s1": [
+     {
+      "type": "write",
+      "id": "bn0a",
+      "text": "45",
+      "x": 1150,
+      "y": 500,
+      "size": 62,
+      "gn": 2
+     },
+     {
+      "type": "write",
+      "id": "bn0b",
+      "text": "75",
+      "x": 1320,
+      "y": 500,
+      "size": 62,
+      "gn": 2
+     }
+    ],
+    "n2": [
+     {
+      "type": "ladder",
+      "x": 1128,
+      "y": 500,
+      "w": 290
+     },
+     {
+      "type": "write",
+      "id": "bd0",
+      "text": "3",
+      "x": 1070,
+      "y": 500,
+      "size": 62,
+      "gn": 1
+     }
+    ],
+    "n3": [
+     {
+      "type": "write",
+      "id": "bn1a",
+      "text": "15",
+      "x": 1150,
+      "y": 595,
+      "size": 62,
+      "gn": 2
+     },
+     {
+      "type": "write",
+      "id": "bn1b",
+      "text": "25",
+      "x": 1320,
+      "y": 595,
+      "size": 62,
+      "gn": 2
+     }
+    ],
+    "n4": [
+     {
+      "type": "ladder",
+      "x": 1128,
+      "y": 595,
+      "w": 290
+     },
+     {
+      "type": "write",
+      "id": "bd1",
+      "text": "5",
+      "x": 1070,
+      "y": 595,
+      "size": 62,
+      "gn": 1
+     }
+    ],
+    "n5": [
+     {
+      "type": "write",
+      "id": "bn2a",
+      "text": "3",
+      "x": 1164,
+      "y": 690,
+      "size": 62,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "bn2b",
+      "text": "5",
+      "x": 1334,
+      "y": 690,
+      "size": 62,
+      "gn": 1
+     }
+    ],
+    "n6": [
+     {
+      "type": "loop",
+      "refs": [
+       "bn2a",
+       "bn2b"
+      ],
+      "pad": 10
+     }
+    ],
+    "n7": [
+     {
+      "type": "write",
+      "id": "r2",
+      "text": "2. 3×5=15",
+      "x": 1000,
+      "y": 860,
+      "size": 56,
+      "gn": 9
+     }
+    ],
+    "n7-s1": [
+     {
+      "type": "write",
+      "id": "r2_answer",
+      "text": "∴ 15",
+      "x": 1060,
+      "y": 955,
+      "size": 56,
+      "gn": 4
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r2_answer",
+       "from": 0,
+       "to": 3
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째 문제예요. [[read_q3]]사십오와 칠십오의 공약수를 모두 구해 볼게요.[[read_q3_end]] [[o3prep]]공약수는 최대공약수의 약수였죠. 앞에서 구한 최대공약수가 십오예요. [[o2]]최대공약수 15의 약수인 1, 3, 5, 15가 [[o1-s1]]45와 75의 공약수입니다.",
+   "actions": {
+    "o3prep": [
+     {
+      "type": "underline",
+      "target": "#page-heading-5",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "r3",
+      "text": "3. 공약수 = 15의 약수",
+      "x": 1000,
+      "y": 280,
+      "size": 54,
+      "gn": 15
+     }
+    ],
+    "o2": [
+     {
+      "type": "write",
+      "id": "r3b",
+      "text": "∴ 1, 3, 5, 15",
+      "x": 1060,
+      "y": 390,
+      "size": 56,
+      "gn": 13
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r3b",
+       "from": 0,
+       "to": 12
+      },
+      "pad": 6
+     }
+    ],
+    "read_q3": [
+     {
+      "type": "underline",
+      "target": "#q3",
+      "style": "line",
+      "until": "read_q3_end"
+     }
+    ]
+   },
+   "screen": 5
+  },
+  {
+   "say": "네 번째, [[read_q4]]다음 중 두 수가 서로소인 것은 무엇일까요?[[read_q4_end]] [[read_c1]]보기 일 번은 십이와 이십칠,[[read_c1_end]] [[read_c2]]이 번은 십사와 이십오,[[read_c2_end]] [[read_c3]]삼 번은 십육과 삼십이에요.[[read_c3_end]] 두 수에 일 말고 다른 공약수가 있는지 봐요. [[p2]]12와 27은 둘 다 3으로 나누어떨어지니까, 1 말고 공약수 3이 있어요. [[p2x]]서로소가 아니죠. [[p3]]14는 2 곱하기 7, 25는 5의 제곱이라 공통인 소인수가 없으니까 최대공약수가 1이죠. [[p4]]16과 30은 둘 다 2로 나누어떨어지니까, 1 말고 공약수 2가 있어 [[p4x]]서로소가 아니에요. [[p5]]그래서 서로소인 것은 2번입니다.",
+   "actions": {
+    "p2": [
+     {
+      "type": "write",
+      "id": "r4",
+      "text": "① 3도 공약수",
+      "x": 1000,
+      "y": 540,
+      "size": 52,
+      "gn": 8
+     }
+    ],
+    "p2x": [
+     {
+      "type": "strike",
+      "target": "#c1"
+     }
+    ],
+    "p3": [
+     {
+      "type": "write",
+      "id": "r5",
+      "text": "② 14=2×7, 25=5^2 → 최대공약수 1",
+      "x": 1000,
+      "y": 640,
+      "size": 52,
+      "gn": 25
+     }
+    ],
+    "p4": [
+     {
+      "type": "write",
+      "id": "r6",
+      "text": "③ 2도 공약수",
+      "x": 1000,
+      "y": 740,
+      "size": 52,
+      "gn": 8
+     }
+    ],
+    "p4x": [
+     {
+      "type": "strike",
+      "target": "#c3"
+     }
+    ],
+    "p5": [
+     {
+      "type": "write",
+      "id": "r7",
+      "text": "4. ∴ ②",
+      "x": 1000,
+      "y": 860,
+      "size": 56,
+      "gn": 6
+     },
+     {
+      "type": "circle",
+      "target": "#c2",
+      "pad": 6
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r7",
+       "from": 3,
+       "to": 5
+      },
+      "pad": 6
+     }
+    ],
+    "read_q4": [
+     {
+      "type": "underline",
+      "target": "#q4",
+      "style": "line",
+      "until": "read_q4_end"
+     }
+    ],
+    "read_c1": [
+     {
+      "type": "underline",
+      "target": "#c1",
+      "style": "line",
+      "until": "read_c1_end"
+     }
+    ],
+    "read_c2": [
+     {
+      "type": "underline",
+      "target": "#c2",
+      "style": "line",
+      "until": "read_c2_end"
+     }
+    ],
+    "read_c3": [
+     {
+      "type": "underline",
+      "target": "#c3",
+      "style": "line",
+      "until": "read_c3_end"
+     }
+    ]
+   }
+  },
+  {
+   "say": "오늘은 공약수와 최대공약수, 서로소, 그리고 최대공약수를 구하는 두 가지 방법을 배웠어요. 다음 시간에는 공배수와 최소공배수를 배워 보겠습니다.",
+   "actions": {}
+  }
+ ]
+}

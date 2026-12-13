@@ -19,6 +19,7 @@ import {
 import { SCAN_CORNERS_MISSING } from "@/contracts/conceptBlankScanPhoto.contract";
 import { SCAN_JOB_DETAIL, ScanProgress } from "./ScanProgress";
 import type { ScanShotResult } from "./ScanCamera";
+import { ScanPhotoNotice } from "./ScanAssignmentBand";
 
 /** 화면 안 카메라(`ScanApp` 이 띄운다)가 1쪽을 이 화면의 이름 읽기로 보낼 때 쓰는 손잡이. */
 export type ScanNameBridge = {
@@ -29,12 +30,14 @@ export type ScanNameBridge = {
 
 export function ScanNameCapture({
   issueId,
+  assignmentId,
   source,
   onLinked,
   onCamera,
   bridgeRef,
 }: {
   issueId: string;
+  assignmentId?: string;
   source: ScanSource;
   onLinked: (id: string) => Promise<void>;
   /** 있으면 «1쪽 찍기»가 화면 안 카메라를 연다. */
@@ -67,7 +70,7 @@ export function ScanNameCapture({
   }, [onLinked]);
   const receive = useCallback(
     async (next: ScanNameCaptureView) => {
-      if (next.printedSheetId !== issueId)
+      if (next.printedSheetId !== issueId || next.assignmentId !== assignmentId)
         throw new Error("이 지면의 이름 촬영 기록이 아닙니다.");
       setView(next);
       if (next.submissionId && !linking.current) {
@@ -82,13 +85,14 @@ export function ScanNameCapture({
         !next.job &&
         !next.submissionId &&
         !next.suggestion &&
+        !next.lastError &&
         autoOpened.current !== next.id
       ) {
         autoOpened.current = next.id;
         setPicker(true);
       }
     },
-    [issueId],
+    [issueId, assignmentId],
   );
   useEffect(() => {
     if (!captureId) return;
@@ -137,6 +141,7 @@ export function ScanNameCapture({
         const image = await encodeScanPhoto(file);
         return await source.nameStart({
           printedSheetId: issueId,
+          ...(assignmentId ? { assignmentId } : {}),
           requestId: crypto.randomUUID(),
           imageDataUrl: image.dataUrl,
         });
@@ -243,9 +248,7 @@ export function ScanNameCapture({
         찾습니다.
       </p>
       <ScanCornerGuide />
-      <p className={s.meta}>
-        사진은 답과 이름을 읽고 채점하려고 외부 AI(Claude)로 보냅니다.
-      </p>
+      <ScanPhotoNotice kind={assignmentId ? "spare" : undefined} />
       {error ? (
         <p role="alert" className={s.error}>
           {error}
@@ -317,33 +320,41 @@ export function ScanNameCapture({
       {view?.lastError ? (
         <>
           <p role="alert">{view.lastError}</p>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() =>
-              void act(async () => {
-                await source.nameAction(captureId!, { action: "retry" });
-                await receive(await source.nameGet(captureId!));
-              })
-            }
-          >
-            다시 읽기
-          </button>
+          {!view.writtenName ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() =>
+                void act(async () => {
+                  await source.nameAction(captureId!, { action: "retry" });
+                  await receive(await source.nameGet(captureId!));
+                })
+              }
+            >
+              다시 읽기
+            </button>
+          ) : null}
         </>
       ) : null}
       {view?.writtenName && !view.submissionId ? (
         <>
           <p>
-            이름으로 학생을 정하지 못했습니다.{" "}
-            {view.writtenName.status === "blank"
-              ? "이름 칸이 비어 있습니다."
-              : view.writtenName.status === "read" && view.writtenName.text
-                ? `읽은 이름: ${view.writtenName.text} · ${
-                    view.result === "ambiguous"
-                      ? "같은 이름의 학생이 여럿입니다."
-                      : "명단에 같은 이름이 없습니다."
-                  }`
-                : "이름을 또렷하게 읽지 못했습니다."}
+            {view.lastError ? (
+              "다른 화면의 촬영을 확인한 뒤 학생을 다시 골라 주세요."
+            ) : (
+              <>
+                이름으로 학생을 정하지 못했습니다.{" "}
+                {view.writtenName.status === "blank"
+                  ? "이름 칸이 비어 있습니다."
+                  : view.writtenName.status === "read" && view.writtenName.text
+                    ? `읽은 이름: ${view.writtenName.text} · ${
+                        view.result === "ambiguous"
+                          ? "같은 이름의 학생이 여럿입니다."
+                          : "명단에 같은 이름이 없습니다."
+                      }`
+                    : "이름을 또렷하게 읽지 못했습니다."}
+              </>
+            )}
           </p>
           {view.suggestion ? (
             <>

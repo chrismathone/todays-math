@@ -394,6 +394,7 @@ describe("🔴 첫 비밀번호를 바꾼 학생 — 지나가는 것의 집합�
         ].flatMap((p) => [`GET ${p}`, `HEAD ${p}`]),
         `GET /api/learn/textbook/q/${UUID}`,
         `GET /api/concept-blank/scan/issued/${UUID}`,
+        "POST /api/concept-blank/scan/assignments",
         "POST /api/concept-blank/scan/submissions",
         `GET /api/concept-blank/scan/submissions/${UUID}`,
         `POST /api/concept-blank/scan/submissions/${UUID}/photos`,

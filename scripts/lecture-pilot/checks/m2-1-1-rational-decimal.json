@@ -1,0 +1,350 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-1-1-rational-decimal",
+    "unitCode": "J20101",
+    "grade": "중2",
+    "chapter": "1. 수와 식",
+    "section": "유리수와 소수"
+  },
+  "sourceRevision": "f063017411b165bf63150d548de4bf0b5844a33ea1885cee87aa28c29a41391c",
+  "editionRevision": "396239dcc88bef9d8669145295119d299e9f6cb008724b0133dbe3d6298152d5",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-1-1-rational-decimal",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          },
+          {
+            "screen": 3,
+            "block": 1,
+            "anchors": [
+              "question-3-1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 11,
+            "marker": "m0",
+            "action": 0,
+            "target": "#q1",
+            "until": "m0e"
+          },
+          {
+            "screen": 3,
+            "segment": 11,
+            "marker": "read12_1",
+            "action": 0,
+            "target": "#question-3-1",
+            "until": "read12_1e"
+          }
+        ]
+      },
+      "prompt": "유한소수로 나타낼 수 있는 것을 모두 고르시오.",
+      "choices": [
+        {
+          "label": null,
+          "markdown": "$\\frac{7}{40}$"
+        },
+        {
+          "label": null,
+          "markdown": "$\\frac{5}{12}$"
+        },
+        {
+          "label": null,
+          "markdown": "$\\frac{9}{24}$"
+        }
+      ],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\frac{7}{40},  \\frac{9}{24}",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n2",
+            "action": 0,
+            "ref": "q1d"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "\\frac{7}{40}",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n2-s1",
+            "action": 0,
+            "ref": "q1d",
+            "from": 2,
+            "to": 5
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "\\frac{9}{24}",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n2-s2",
+            "action": 0,
+            "ref": "q1d",
+            "from": 9,
+            "to": 12
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "\\frac{7}{40}=\\frac{7}{2^{3}×5}",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "m1",
+            "action": 0,
+            "ref": "q1a"
+          }
+        },
+        {
+          "latex": "○",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "m1b",
+            "action": 0,
+            "ref": "q1a2"
+          }
+        },
+        {
+          "latex": "\\frac{5}{12}=\\frac{5}{2^{2}×3}",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "m2",
+            "action": 0,
+            "ref": "q1b"
+          }
+        },
+        {
+          "latex": "×",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "m2b",
+            "action": 0,
+            "ref": "q1b2"
+          }
+        },
+        {
+          "latex": "\\frac{9}{24}",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n1",
+            "action": 0,
+            "ref": "q1c"
+          }
+        },
+        {
+          "latex": "=\\frac{3}{8}=\\frac{3}{2^{3}}",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n1b",
+            "action": 0,
+            "ref": "q1c1"
+          }
+        },
+        {
+          "latex": "○",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n1c",
+            "action": 0,
+            "ref": "q1c2"
+          }
+        },
+        {
+          "latex": "∴ \\frac{7}{40},  \\frac{9}{24}",
+          "source": {
+            "screen": 3,
+            "segment": 12,
+            "marker": "n2",
+            "action": 0,
+            "ref": "q1d"
+          }
+        }
+      ],
+      "id": "lecture:m2-1-1-rational-decimal:1",
+      "externalId": "lecture:m2-1-1-rational-decimal:1:396239dcc88bef9d86691452",
+      "questionType": "객관식",
+      "problemType": "개념",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$\\frac7{40}$, $\\frac9{24}$"
+      },
+      "solution": {
+        "markdown": "기약분수로 만들면 분모는 각각 $40=2^3\\times5$, $12=2^2\\times3$, $8=2^3$이다. 분모의 소인수가 2와 5뿐인 첫째와 셋째가 유한소수다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 기약분수로 만들면 분모는 각각 $40=2^3\\times5$, $12=2^2\\times3$, $8=2^3$이다. 분모의 소인수가 2와 5뿐인 첫째와 셋째가 유한소수다.",
+        "첫째는 0.175, 셋째는 0.375이다. 둘째는 12로 나눌 때 나머지가 반복되어 $0.41\\dot6$이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 2,
+            "anchors": [
+              "question-3-2-1",
+              "question-3-2-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 13,
+            "marker": "read14_1",
+            "action": 0,
+            "target": "#question-3-2-1",
+            "until": "read14_1e"
+          },
+          {
+            "screen": 3,
+            "segment": 13,
+            "marker": "read14_2",
+            "action": 0,
+            "target": "#question-3-2-2",
+            "until": "read14_2e"
+          }
+        ]
+      },
+      "prompt": "$\\frac{11}{25}$의 분모를 10의 거듭제곱으로 고쳐 유한소수로 나타내시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 0.44",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "o5",
+            "action": 0,
+            "ref": "q2d"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "0.44",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "o5",
+            "action": 1,
+            "ref": "q2d",
+            "from": 2,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "\\frac{11}{25}=\\frac{11}{5^{2}}",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "o2",
+            "action": 0,
+            "ref": "q2a"
+          }
+        },
+        {
+          "latex": "=\\frac{11×2^{2}}{5^{2}×2^{2}}",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "o3",
+            "action": 0,
+            "ref": "q2b"
+          }
+        },
+        {
+          "latex": "=\\frac{44}{100}",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "o4",
+            "action": 0,
+            "ref": "q2c"
+          }
+        },
+        {
+          "latex": "∴ 0.44",
+          "source": {
+            "screen": 3,
+            "segment": 13,
+            "marker": "o5",
+            "action": 0,
+            "ref": "q2d"
+          }
+        }
+      ],
+      "id": "lecture:m2-1-1-rational-decimal:2",
+      "externalId": "lecture:m2-1-1-rational-decimal:2:396239dcc88bef9d86691452",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$\\frac{44}{100}=0.44$"
+      },
+      "solution": {
+        "markdown": "25에 4를 곱해 100으로 만들고 분자에도 4를 곱한다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 25에 4를 곱해 100으로 만들고 분자에도 4를 곱한다.",
+        "$0.44\\times25=44\\times25/100=11$이어서 처음 분수와 같다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "9718b1f43e58e9c4b1475101051fac407d2b35c24b5ff307abf0ca4c2727a912"
+  }
+}

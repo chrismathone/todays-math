@@ -1,0 +1,909 @@
+{
+ "id": "m2-2-4-apply-number",
+ "title": "일차부등식의 활용(수, 평균, 정가)",
+ "grade": "중2",
+ "chapter": "2. 부등식",
+ "section": "일차부등식의 활용(수, 평균, 정가)",
+ "order": 4,
+ "unitLabel": "중2 · Ⅱ. 부등식",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "활용 문제 풀기",
+   "unit": "중2 · Ⅱ. 부등식",
+   "blocks": [
+    {
+     "kind": "step",
+     "html": "① <span id=\"s1\">구하려는 것을 $x$로 놓는다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"s2\">문제의 뜻에 맞게 부등식을 세운다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"s3\">부등식을 푼다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "④ <span id=\"s4\">구한 해가 문제의 뜻에 맞는지 확인한다.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"s-word\">적어도 $a$ → $a$ 이상</span> &nbsp;&nbsp; <span id=\"s-most\">많아야 $a$ → $a$ 이하</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "수에 대한 문제",
+   "unit": "중2 · Ⅱ. 부등식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"np\">연속하는 세 자연수의 합이 40보다 작을 때,<br>이와 같은 수 중에서 가장 큰 세 자연수를 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"n-how\">연속하는 세 자연수 → $x-1$, $x$, $x+1$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"n-nat\">$x$가 자연수인지 확인하고 답을 고른다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "평균에 대한 문제",
+   "unit": "중2 · Ⅱ. 부등식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"question-2-0\">수학 시험에서 두 번의 점수가 78점, 85점이었다.<br>세 번의 평균이 85점 이상이 되려면 세 번째 시험에서<br>몇 점 이상을 받아야 하는지 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"m-key\">(평균) $=$ (점수의 합) $\\div$ (횟수)</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "정가에 대한 문제",
+   "unit": "중2 · Ⅱ. 부등식",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"question-3-0\">원가가 8000원인 물건에 정가를 붙인 뒤,<br>정가의 20%를 할인하여 팔아도 원가의 10% 이상의<br>이익을 얻으려고 한다. 정가를 얼마 이상으로 정해야<br>하는지 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"c-key\">(이익) $=$ (판매 가격) $-$ (원가)</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"c-disc\">$a$%를 할인한 가격 $=$ (정가) $\\times\\left(1-\\frac{a}{100}\\right)$</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅱ. 부등식",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"question-4-0-1\">1. 연속하는 세 짝수의 합이 50보다 작을 때,</span><br><span id=\"question-4-0-2\">이와 같은 수 중에서 가장 큰 세 짝수</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"question-4-1-1\">2. 세 번의 시험 점수가 75점, 80점, 88점일 때,</span><br><span id=\"question-4-1-2\">네 번의 평균이 80점 이상이 되려면</span><br><span id=\"question-4-1-3\">네 번째 시험에서 받아야 할 점수</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"question-4-2-1\">3. 원가가 6000원인 물건을 정가의 25%를</span><br><span id=\"question-4-2-2\">할인하여 팔아도 원가의 20% 이상의 이익을</span><br><span id=\"question-4-2-3\">얻으려면 정가를 얼마 이상으로 정해야 하는가?</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "오늘은 일차부등식을 이용해 수, 평균, 정가에 관한 [[a0]]활용 문제를 풀어 볼게요. [[a1]]방정식의 활용과 순서가 같아요. 먼저 구하려는 것을 엑스로 놓고, [[a2]]문제의 뜻에 맞게 부등식을 세워요.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "underline",
+      "target": "#s1",
+      "style": "line"
+     }
+    ],
+    "a2": [
+     {
+      "type": "underline",
+      "target": "#s2",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]부등식을 풀고, 마지막으로 [[b2]]구한 해가 문제의 뜻에 맞는지 확인합니다. 개수나 사람 수처럼 자연수여야 하는 답은 특히 잘 살펴야 해요.",
+   "actions": {
+    "b1": [
+     {
+      "type": "underline",
+      "target": "#s3",
+      "style": "line"
+     }
+    ],
+    "b2": [
+     {
+      "type": "underline",
+      "target": "#s4",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c0]]부등식을 세울 때는 말을 부등호로 바꾸는 것이 중요해요. [[c1]]이상은 크거나 같다, [[c2]]이하는 작거나 같다, [[c3]]초과는 크다, 미만은 작다예요. [[c4]]적어도 얼마는 그 이상이라는 뜻이고, [[c5]]많아야 얼마는 그 이하라는 뜻입니다.",
+   "actions": {
+    "c0": [
+     {
+      "type": "write",
+      "id": "w0",
+      "text": "말 → 부등호",
+      "x": 1000,
+      "y": 280,
+      "size": 56,
+      "gn": 7,
+      "color": "yellow"
+     }
+    ],
+    "c1": [
+     {
+      "type": "write",
+      "id": "w1",
+      "text": "이상 → ≥",
+      "x": 1000,
+      "y": 400,
+      "size": 56,
+      "gn": 6
+     }
+    ],
+    "c2": [
+     {
+      "type": "write",
+      "id": "w2",
+      "text": "이하 → ≤",
+      "x": 1400,
+      "y": 400,
+      "size": 56,
+      "gn": 6
+     }
+    ],
+    "c3": [
+     {
+      "type": "write",
+      "id": "w3",
+      "text": "초과 → >",
+      "x": 1000,
+      "y": 510,
+      "size": 56,
+      "gn": 6
+     },
+     {
+      "type": "write",
+      "id": "w4",
+      "text": "미만 → <",
+      "x": 1400,
+      "y": 510,
+      "size": 56,
+      "gn": 6
+     }
+    ],
+    "c4": [
+     {
+      "type": "underline",
+      "target": "#s-word",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "w5",
+      "text": "적어도 → ≥",
+      "x": 1000,
+      "y": 640,
+      "size": 56,
+      "gn": 7
+     }
+    ],
+    "c5": [
+     {
+      "type": "underline",
+      "target": "#s-most",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "w6",
+      "text": "많아야 → ≤",
+      "x": 1400,
+      "y": 640,
+      "size": 56,
+      "gn": 7
+     }
+    ]
+   }
+  },
+  {
+   "say": "먼저 [[d0]]수에 대한 문제예요. [[d1]][[d1-s90]]연속하는 세 자연수의 합이 40보다 작을 때, 이와 같은 수 중에서 가장 큰 세 자연수를 구해 봅시다.[[d1-s90e]] [[d2]]가운데 수를 엑스로 놓으면 세 수는 엑스 빼기 1, 엑스, 엑스 더하기 1이에요. [[d3]]세 수의 합이 40보다 작으니까 이렇게 부등식을 세워요.",
+   "actions": {
+    "d0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "d1-s90": [
+     {
+      "type": "underline",
+      "target": "#np",
+      "style": "line",
+      "until": "d1-s90e"
+     }
+    ],
+    "d2": [
+     {
+      "type": "underline",
+      "target": "#n-how",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "n1",
+      "text": "① x−1, x, x+1",
+      "x": 1000,
+      "y": 280,
+      "size": 54,
+      "gn": 13
+     }
+    ],
+    "d3": [
+     {
+      "type": "write",
+      "id": "n2",
+      "text": "② (x−1)+x+(x+1) < 40",
+      "x": 1000,
+      "y": 390,
+      "size": 54,
+      "gn": 20
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[e1]]정리하면 3엑스는 40보다 작고, 엑스는 3분의 40, 곧 13과 3분의 1보다 작아요. [[e2]]엑스는 자연수이니까 가장 큰 엑스는 13이에요. [[e3]]그래서 가장 큰 세 자연수는 [[e3-s1]]12, 13, 14입니다.",
+   "actions": {
+    "e1": [
+     {
+      "type": "write",
+      "id": "n3",
+      "text": "③ 3x < 40, x < 13\\f{1}{3}",
+      "x": 1000,
+      "y": 510,
+      "size": 54,
+      "gn": 20
+     }
+    ],
+    "e2": [
+     {
+      "type": "underline",
+      "target": "#n-nat",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "n4",
+      "text": "x는 자연수 → x=13",
+      "x": 1060,
+      "y": 640,
+      "size": 54,
+      "gn": 13
+     }
+    ],
+    "e3": [
+     {
+      "type": "write",
+      "id": "n5",
+      "text": "∴ 12, 13, 14",
+      "x": 1000,
+      "y": 760,
+      "size": 56,
+      "gn": 12
+     }
+    ],
+    "e3-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "n5",
+       "from": 2,
+       "to": 11
+      },
+      "pad": 10
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[f1]]확인해 볼까요? 12 더하기 13 더하기 14는 39, 40보다 작아요. [[f2]]하나씩 더 큰 13, 14, 15는 합이 42라서 40을 넘어요. 그러니까 12, 13, 14가 가장 큰 세 수가 맞습니다.",
+   "actions": {
+    "f1": [
+     {
+      "type": "write",
+      "id": "n6",
+      "text": "④ 12+13+14=39 < 40",
+      "x": 1000,
+      "y": 880,
+      "size": 52,
+      "gn": 18
+     }
+    ],
+    "f2": [
+     {
+      "type": "write",
+      "id": "n7",
+      "text": "13+14+15=42 > 40",
+      "x": 1480,
+      "y": 945,
+      "size": 40,
+      "gn": 16,
+      "color": "pink"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[g0]]이번에는 평균이에요. [[g1]][[g1-s90]]수학 시험에서 두 번의 점수가 78점, 85점이었어요. 세 번의 평균이 85점 이상이 되려면 세 번째 시험에서 몇 점 이상을 받아야 할까요?[[g1-s90e]] [[g2]]구하려는 것이 세 번째 점수니까, 세 번째 점수를 엑스 점으로 놓을게요.",
+   "actions": {
+    "g0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "g2": [
+     {
+      "type": "write",
+      "id": "g1",
+      "text": "① 세 번째 점수 : x점",
+      "x": 1000,
+      "y": 290,
+      "size": 54,
+      "gn": 14
+     }
+    ],
+    "g1-s90": [
+     {
+      "type": "underline",
+      "target": "#question-2-0",
+      "style": "line",
+      "until": "g1-s90e"
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[h1]]평균은 점수의 합을 횟수로 나눈 것이죠. [[h2]]78점과 85점에 세 번째 점수 엑스를 더해요. 그 합 전체를 3으로 나눈 값이 85 이상이어야 해요.",
+   "actions": {
+    "h1": [
+     {
+      "type": "underline",
+      "target": "#m-key",
+      "style": "line"
+     }
+    ],
+    "h2": [
+     {
+      "type": "write",
+      "id": "g2",
+      "text": "② \\f{78+85+x}{3} ≥ 85",
+      "x": 1000,
+      "y": 450,
+      "size": 56,
+      "gn": 16
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[i1]]양변에 3을 곱하면 163 더하기 엑스는 255보다 크거나 같고, [[i2]]엑스는 92보다 크거나 같아요. [[i3]]그래서 92점 이상을 받아야 합니다. [[i4]]92점을 넣어 보면 세 점수의 합이 255, 평균이 꼭 85점이 되니까 맞아요.",
+   "actions": {
+    "i1": [
+     {
+      "type": "write",
+      "id": "g3",
+      "text": "③ 163+x ≥ 255",
+      "x": 1000,
+      "y": 600,
+      "size": 56,
+      "gn": 13
+     }
+    ],
+    "i2": [
+     {
+      "type": "write",
+      "id": "g4",
+      "text": "→ x ≥ 92",
+      "x": 0,
+      "y": 600,
+      "size": 56,
+      "after": "g3",
+      "gn": 8,
+      "gap": 40
+     }
+    ],
+    "i3": [
+     {
+      "type": "write",
+      "id": "g5",
+      "text": "∴ 92점 이상",
+      "x": 1000,
+      "y": 720,
+      "size": 56,
+      "gn": 8
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "g5",
+       "from": 2,
+       "to": 7
+      },
+      "pad": 10
+     }
+    ],
+    "i4": [
+     {
+      "type": "write",
+      "id": "g6",
+      "text": "④ \\f{78+85+92}{3}=85",
+      "x": 1000,
+      "y": 870,
+      "size": 52,
+      "gn": 15
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[j0]]이번에는 정가 문제예요. [[j1]][[j1-s90]]원가가 8000원인 물건에 정가를 붙인 뒤, 정가의 20%를 할인하여 팔아도 원가의 10% 이상의 이익을 얻으려고 해요. [[j2]]정가를 얼마 이상으로 정해야 할까요?[[j1-s90e]] [[j3]]정가를 엑스 원으로 놓을게요.",
+   "actions": {
+    "j0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "j3": [
+     {
+      "type": "write",
+      "id": "c1",
+      "text": "① 정가 : x원",
+      "x": 1000,
+      "y": 280,
+      "size": 54,
+      "gn": 9
+     }
+    ],
+    "j1-s90": [
+     {
+      "type": "underline",
+      "target": "#question-3-0",
+      "style": "line",
+      "until": "j1-s90e"
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[k1]]정가의 20%를 할인하면 정가의 80%에 파는 거예요. [[k2]]그래서 판매 가격은 0.8엑스 원이에요. [[k3]]이익은 판매 가격에서 원가를 뺀 것이니까 0.8엑스 빼기 8000이고, [[k4]]이것이 원가의 10%, 곧 800원 이상이어야 해요.",
+   "actions": {
+    "k1": [
+     {
+      "type": "underline",
+      "target": "#c-disc",
+      "style": "line"
+     }
+    ],
+    "k2": [
+     {
+      "type": "write",
+      "id": "c2",
+      "text": "판매 가격 : 0.8x원",
+      "x": 1060,
+      "y": 390,
+      "size": 54,
+      "gn": 13
+     }
+    ],
+    "k3": [
+     {
+      "type": "underline",
+      "target": "#c-key",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "c3",
+      "text": "② 0.8x−8000",
+      "x": 1000,
+      "y": 530,
+      "size": 56,
+      "gn": 11
+     },
+     {
+      "type": "write",
+      "id": "c3l",
+      "text": "이익",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "c3",
+       "from": 2,
+       "to": 10
+      },
+      "place": "below",
+      "color": "yellow"
+     }
+    ],
+    "k4": [
+     {
+      "type": "write",
+      "id": "c4",
+      "text": "≥ 800",
+      "x": 0,
+      "y": 530,
+      "size": 56,
+      "after": "c3",
+      "gn": 5,
+      "gap": 24
+     },
+     {
+      "type": "write",
+      "id": "c4l",
+      "text": "원가의 10%",
+      "x": 0,
+      "y": 0,
+      "size": 38,
+      "over": {
+       "ref": "c4",
+       "from": 2,
+       "to": 4
+      },
+      "place": "below",
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[l1]]양변에 10을 곱하면 8엑스 빼기 80000은 8000보다 크거나 같고, [[l2]]8엑스는 88000보다 크거나 같으니까 엑스는 11000보다 크거나 같아요. [[l3]]정가를 11000원 이상으로 정해야 합니다. 11000원의 80%는 8800원이니까 이익이 꼭 800원, 맞아요.",
+   "actions": {
+    "l1": [
+     {
+      "type": "write",
+      "id": "c5",
+      "text": "③ 8x−80000 ≥ 8000",
+      "x": 1000,
+      "y": 690,
+      "size": 54,
+      "gn": 17
+     }
+    ],
+    "l2": [
+     {
+      "type": "write",
+      "id": "c6",
+      "text": "8x ≥ 88000, x ≥ 11000",
+      "x": 1060,
+      "y": 800,
+      "size": 54,
+      "gn": 21
+     }
+    ],
+    "l3": [
+     {
+      "type": "write",
+      "id": "c7",
+      "text": "∴ 11000원 이상",
+      "x": 1000,
+      "y": 920,
+      "size": 56,
+      "gn": 11
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "c7",
+       "from": 2,
+       "to": 10
+      },
+      "pad": 10
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[m0]]확인 문제입니다. 첫 번째, [[read13_1]]연속하는 세 짝수의 합이 50보다 작아요.[[read13_1e]] [[read13_2]]조건을 만족하는 가장 큰 세 짝수를 구해 봅시다.[[read13_2e]] [[m1]]연속하는 세 짝수는 엑스 빼기 2, 엑스, 엑스 더하기 2로 놓아요. 합이 50보다 작으니까 3엑스는 50보다 작고, [[m2]]엑스는 16과 3분의 2보다 작아요. 엑스는 짝수니까 [[m2b]]가장 큰 엑스는 16, [[m3]]가장 큰 세 짝수는 [[m3-s1]]14, 16, 18입니다.",
+   "actions": {
+    "m0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-4",
+      "style": "line"
+     }
+    ],
+    "read13_1": [
+     {
+      "type": "underline",
+      "target": "#question-4-0-1",
+      "style": "line",
+      "until": "read13_1e"
+     }
+    ],
+    "read13_2": [
+     {
+      "type": "underline",
+      "target": "#question-4-0-2",
+      "style": "line",
+      "until": "read13_2e"
+     }
+    ],
+    "m1": [
+     {
+      "type": "write",
+      "id": "r1",
+      "text": "1. (x−2)+x+(x+2) < 50",
+      "x": 1000,
+      "y": 260,
+      "size": 52,
+      "gn": 21
+     }
+    ],
+    "m2": [
+     {
+      "type": "write",
+      "id": "r2",
+      "text": "x < 16\\f{2}{3}",
+      "x": 1060,
+      "y": 370,
+      "size": 52,
+      "gn": 9
+     }
+    ],
+    "m2b": [
+     {
+      "type": "write",
+      "id": "r2c",
+      "text": "→ x=16",
+      "x": 0,
+      "y": 370,
+      "size": 52,
+      "after": "r2",
+      "gn": 6,
+      "gap": 12
+     }
+    ],
+    "m3": [
+     {
+      "type": "write",
+      "id": "r2b",
+      "text": "∴ 14, 16, 18",
+      "x": 0,
+      "y": 370,
+      "size": 52,
+      "after": "r2c",
+      "gn": 12,
+      "gap": 50
+     }
+    ],
+    "m3-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r2b",
+       "from": 2,
+       "to": 11
+      },
+      "pad": 8
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "두 번째, [[read14_1]]세 번의 시험 점수가 75점, 80점, 88점이에요.[[read14_1e]] [[read14_2]]네 번의 평균이 80점 이상이 되려면[[read14_2e]] [[read14_3]]네 번째 시험에서 몇 점 이상을 받아야 할까요?[[read14_3e]] [[n1]]네 번째 점수를 엑스 점이라 하면 네 점수의 합을 4로 나눈 값이 80 이상이에요. [[n2]]양변에 4를 곱하면 243 더하기 엑스는 320보다 크거나 같고, [[n2b]]엑스는 77보다 크거나 같아요. [[n2c]]77점 이상입니다.",
+   "actions": {
+    "n1": [
+     {
+      "type": "write",
+      "id": "r3",
+      "text": "2. \\f{75+80+88+x}{4} ≥ 80",
+      "x": 1000,
+      "y": 530,
+      "size": 52,
+      "gn": 20
+     }
+    ],
+    "n2": [
+     {
+      "type": "write",
+      "id": "r4",
+      "text": "243+x ≥ 320",
+      "x": 1060,
+      "y": 650,
+      "size": 52,
+      "gn": 11
+     }
+    ],
+    "n2b": [
+     {
+      "type": "write",
+      "id": "r4b",
+      "text": "∴ 77점 이상",
+      "x": 0,
+      "y": 650,
+      "size": 52,
+      "after": "r4",
+      "gn": 8,
+      "gap": 50
+     }
+    ],
+    "n2c": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r4b",
+       "from": 2,
+       "to": 7
+      },
+      "pad": 8
+     }
+    ],
+    "read14_1": [
+     {
+      "type": "underline",
+      "target": "#question-4-1-1",
+      "style": "line",
+      "until": "read14_1e"
+     }
+    ],
+    "read14_2": [
+     {
+      "type": "underline",
+      "target": "#question-4-1-2",
+      "style": "line",
+      "until": "read14_2e"
+     }
+    ],
+    "read14_3": [
+     {
+      "type": "underline",
+      "target": "#question-4-1-3",
+      "style": "line",
+      "until": "read14_3e"
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[read15_1]]원가가 6000원인 물건을 정가에서 25퍼센트[[read15_1e]] [[read15_2]]할인해 팔아도 원가의 20퍼센트 이상의 이익을[[read15_2e]] [[read15_3]]얻으려면 정가를 얼마 이상으로 정해야 할까요?[[read15_3e]] [[o1]]정가를 엑스 원으로 놓아요. 25%를 할인하면 정가의 75%를 받으니 판매 가격은 0.75엑스 원이에요. [[o1b]]거기에서 원가 6000원을 뺀 것이 이익이에요. 이익은 원가의 20%인 [[o1c]]1200원 이상이어야 해요. 양변에 6000을 더하면 [[o2]]0.75엑스는 7200 이상이에요. 0.75로 나누면 정가는 [[o2-s1]]9600원 이상입니다. 다음 시간에는 개수, 예금액, 유리한 방법에 관한 문제를 풀어 보겠습니다.",
+   "actions": {
+    "read15_1": [
+     {
+      "type": "underline",
+      "target": "#question-4-2-1",
+      "style": "line",
+      "until": "read15_1e"
+     }
+    ],
+    "read15_2": [
+     {
+      "type": "underline",
+      "target": "#question-4-2-2",
+      "style": "line",
+      "until": "read15_2e"
+     }
+    ],
+    "read15_3": [
+     {
+      "type": "underline",
+      "target": "#question-4-2-3",
+      "style": "line",
+      "until": "read15_3e"
+     }
+    ],
+    "o1b": [
+     {
+      "type": "write",
+      "id": "r5",
+      "text": "3. 0.75x−6000",
+      "x": 1000,
+      "y": 790,
+      "size": 52,
+      "gn": 13
+     }
+    ],
+    "o1c": [
+     {
+      "type": "write",
+      "id": "r5b",
+      "text": "≥ 1200",
+      "x": 0,
+      "y": 790,
+      "size": 52,
+      "after": "r5",
+      "gn": 6,
+      "gap": 12
+     }
+    ],
+    "o2": [
+     {
+      "type": "write",
+      "id": "r6",
+      "text": "0.75x ≥ 7200",
+      "x": 1060,
+      "y": 900,
+      "size": 52,
+      "gn": 12
+     },
+     {
+      "type": "write",
+      "id": "r6b",
+      "text": "∴ 9600원 이상",
+      "x": 0,
+      "y": 900,
+      "size": 52,
+      "after": "r6",
+      "gn": 10,
+      "gap": 50
+     }
+    ],
+    "o2-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r6b",
+       "from": 2,
+       "to": 9
+      },
+      "pad": 8
+     }
+    ]
+   }
+  }
+ ]
+}

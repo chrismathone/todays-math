@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-3-7-price-rate-shape",
+    "unitCode": "J20307",
+    "grade": "중2",
+    "chapter": "3. 방정식",
+    "section": "연립방정식의 활용(가격, 개수, 증감, 도형)"
+  },
+  "sourceRevision": "7c13780ac04945244323d8252174e1128d30a09e60e8931212e311a4590e8a26",
+  "editionRevision": "bd056e3069a9aedf55a12ed4abebaf9dc65e170827cc06f4071e7ee93c1341d9",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-3-7-price-rate-shape",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [
+    {
+      "ordinal": 1,
+      "source": {
+        "screen": 3,
+        "segment": 10,
+        "marker": "k4",
+        "action": 1
+      },
+      "data": {
+        "type": "line",
+        "pts": [
+          [
+            1090,
+            328.7
+          ],
+          [
+            1080,
+            338.7
+          ],
+          [
+            1080,
+            398.45
+          ],
+          [
+            1072,
+            412.45
+          ],
+          [
+            1080,
+            426.45
+          ],
+          [
+            1080,
+            486.2
+          ],
+          [
+            1090,
+            496.2
+          ]
+        ]
+      }
+    }
+  ],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": null,
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 3,
+            "block": 0,
+            "anchors": [
+              "question-3-0"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 3,
+            "segment": 10,
+            "marker": "read11_1",
+            "action": 0,
+            "target": "#question-3-0",
+            "until": "read11_1e"
+          }
+        ]
+      },
+      "prompt": "닭과 토끼가 합하여 15마리 있고, 다리 수의 합은 44개이다. 닭과 토끼는 각각 몇 마리인지 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 닭 8마리, 토끼 7마리",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "l3",
+            "action": 0,
+            "ref": "D5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "닭 8마리, 토끼 7마리",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "l3",
+            "action": 1,
+            "ref": "D5",
+            "from": 2,
+            "to": 14
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "① 닭 x마리, 토끼 y마리",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k3",
+            "action": 0,
+            "ref": "D1"
+          }
+        },
+        {
+          "latex": "②",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k4",
+            "action": 0,
+            "ref": "D2m"
+          }
+        },
+        {
+          "latex": "x+y=15",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k4",
+            "action": 2,
+            "ref": "D21"
+          }
+        },
+        {
+          "latex": "2x+4y=44",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k5",
+            "action": 0,
+            "ref": "D22"
+          }
+        },
+        {
+          "latex": "닭",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k5",
+            "action": 1,
+            "ref": "D2u"
+          }
+        },
+        {
+          "latex": "토끼",
+          "source": {
+            "screen": 3,
+            "segment": 10,
+            "marker": "k5",
+            "action": 2,
+            "ref": "D2v"
+          }
+        },
+        {
+          "latex": "③ x+2y=22 → y=7, x=8",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "l1",
+            "action": 0,
+            "ref": "D3"
+          }
+        },
+        {
+          "latex": "④ 2×8+4×7=16+28=44 (○)",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "l2",
+            "action": 0,
+            "ref": "D4"
+          }
+        },
+        {
+          "latex": "∴ 닭 8마리, 토끼 7마리",
+          "source": {
+            "screen": 3,
+            "segment": 11,
+            "marker": "l3",
+            "action": 0,
+            "ref": "D5"
+          }
+        }
+      ],
+      "id": "lecture:m2-3-7-price-rate-shape:1",
+      "externalId": "lecture:m2-3-7-price-rate-shape:1:bd056e3069a9aedf55a12ed4",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "닭 8마리, 토끼 7마리"
+      },
+      "solution": {
+        "markdown": "닭을 $x$, 토끼를 $y$라 하면 $x+y=15$, $2x+4y=44$이다. 둘째 식을 2로 나누고 첫째를 빼면 $y=7$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 닭을 $x$, 토끼를 $y$라 하면 $x+y=15$, $2x+4y=44$이다. 둘째 식을 2로 나누고 첫째를 빼면 $y=7$이다.",
+        "모두 닭이면 다리가 30개다. 토끼 한 마리로 바꿀 때 2개가 늘어난다. $44-30=14$개를 채우려면 7마리를 바꾼다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "4764af40c24e84ded36b99dc8eeac5a625dddf2ba2173d2c78fd253c1477931f"
+  }
+}

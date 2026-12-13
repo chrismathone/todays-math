@@ -1,0 +1,18 @@
+{
+  "figures": [
+    {
+      "problems": [
+        2
+      ],
+      "tag": "scatter",
+      "altText": "가로축 x와 세로축 y, 관찰값을 나타낸 점 11개의 산점도.",
+      "actions": [
+        {
+          "segment": 15,
+          "marker": "p0"
+        }
+      ],
+      "widthMm": 60
+    }
+  ]
+}

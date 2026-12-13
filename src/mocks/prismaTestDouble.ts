@@ -16,6 +16,7 @@ import { questionFormatWithoutContent } from "@/lib/problem/questionFormat";
 import { ACTUAL_FORMAT_VERSION } from "@/lib/problem/actualFormat";
 import { classifyFormat, type ProblemFormat } from "@/lib/problem/provenance";
 import { questionBucketsFromRows } from "@/lib/problem/questionCountBuckets";
+import { isLectureCheck } from "@/lib/problem/lectureCheck";
 import { problemIneligibleCode } from "@/lib/problemEligibility";
 import {
   BANK_SOURCE_GROUPS,
@@ -1095,6 +1096,10 @@ function applyOrder<T extends object>(rows: T[], orderBy?: unknown): T[] {
  * 좁히므로, 가짜도 `unitId` 를 따라가 실제 Unit 행 위에서 판정해야 한다.
  */
 const PROBLEM_RELATIONS = {
+  originProblem: (row: { originProblemId: string | null }) =>
+    row.originProblemId
+      ? (problemRows.find((p) => p.id === row.originProblemId) ?? null)
+      : null,
   unit: (row: { unitId: string | null }) =>
     row.unitId === null
       ? null
@@ -1277,6 +1282,15 @@ function hydrateTestProblems(
   }));
 }
 
+type BasketProblemInclude = {
+  problem?:
+    | boolean
+    | {
+        select?: Record<string, unknown>;
+        include?: { originProblem?: { select: Record<string, unknown> } };
+      };
+};
+
 /**
  * 바구니 → 문항 붙이기. `include: { problem: true }`(조회)와
  * `include: { problem: { select: { id, unitId } } }`(시험지 만들기) 둘 다 온다.
@@ -1287,7 +1301,7 @@ function hydrateTestProblems(
  */
 function hydrateBasketItems(
   rows: BasketItemRow[],
-  include?: { problem?: boolean | { select?: Record<string, unknown> } },
+  include?: BasketProblemInclude,
 ) {
   if (!include?.problem) return rows;
   const spec = include.problem;
@@ -1297,6 +1311,13 @@ function hydrateBasketItems(
       throw new Error(
         `prismaTestDouble: 바구니가 없는 문항을 가리킨다 (${row.problemId}) — 실제 DB 는 Cascade 로 같이 지운다`,
       );
+    }
+    if (typeof spec === "object" && spec.include?.originProblem) {
+      const parent = PROBLEM_RELATIONS.originProblem(problem);
+      const originProblem = parent
+        ? applySelect([parent], spec.include.originProblem.select)[0]
+        : null;
+      return { ...row, problem: { ...problem, originProblem } };
     }
     return {
       ...row,
@@ -2128,6 +2149,15 @@ const prismaModels = {
         ),
         select,
         {
+          unit: (row, spec) => {
+            const unit = PROBLEM_RELATIONS.unit(row);
+            return unit
+              ? applySelect(
+                  [unit],
+                  (spec as { select?: Record<string, unknown> }).select,
+                )[0]
+              : null;
+          },
           sourceMaterial: (row, spec) => {
             const material = sourceMaterialRows.find(
               (item) => item.id === row.sourceMaterialId,
@@ -2258,7 +2288,7 @@ const prismaModels = {
     }: {
       where?: Record<string, unknown>;
       orderBy?: unknown;
-      include?: { problem?: boolean | { select?: Record<string, unknown> } };
+      include?: BasketProblemInclude;
       select?: Record<string, unknown>;
     } = {}) {
       const rows = applyOrder(
@@ -2277,7 +2307,7 @@ const prismaModels = {
       where?: Record<string, unknown>;
       orderBy?: unknown;
       select?: Record<string, unknown>;
-      include?: { problem?: boolean | { select?: Record<string, unknown> } };
+      include?: BasketProblemInclude;
     } = {}) {
       const rows = applyOrder(
         basketItemRows.filter((row) => matchesWhere(row, where)),
@@ -3469,6 +3499,24 @@ async function testLockQuery(query: {
   }
 
   const sql = query.sql.replace(/\s+/g, " ").trim();
+  if (sql.startsWith("/* transform-family-order */")) {
+    const [unit, family] = query.values ?? [];
+    return problemRows
+      .filter((p) => p.unitId === unit && p.familyKey === family)
+      .map(({ id, unitId, familyKey, createdAt, pool }) => ({
+        id,
+        unitId,
+        familyKey,
+        createdAt,
+        pool,
+      }));
+  }
+  if (sql.startsWith("/* lecture-check-edit */")) {
+    const row = problemRows.find((p) => p.id === query.values?.[0]);
+    return row?.pool === "private" && isLectureCheck(row)
+      ? [{ locked: true }]
+      : [];
+  }
   if (sql.startsWith("/* concept-board-latest-progress */")) {
     const classIds = JSON.parse(String(query.values?.[0])) as string[];
     return classIds.flatMap((classId) => {

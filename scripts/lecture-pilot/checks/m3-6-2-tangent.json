@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m3-6-2-tangent",
+    "unitCode": "J30602",
+    "grade": "중3",
+    "chapter": "6. 원의 성질",
+    "section": "원의 접선"
+  },
+  "sourceRevision": "6560b535370222271567d6d837abb6895366310bc48fa5d26db98947de868010",
+  "editionRevision": "24df776878fc4701834b71c7a80b9ac4eede48eed0537f1585143deffcd80492",
+  "video": {
+    "registrationJobId": "lecture-pilot:m3-6-2-tangent",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 12,
+            "marker": "n0",
+            "action": 0,
+            "target": "#q1",
+            "until": "n0e"
+          }
+        ]
+      },
+      "prompt": "원 $O$ 밖의 점 $P$에서 그은 두 접선의 접점이 $A$, $B$이고 $\\overline{PA}=8$, $\\angle APB=60^\\circ$일 때, $\\overline{AB}$의 길이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ \\overline{AB}=8",
+          "source": {
+            "screen": 6,
+            "segment": 12,
+            "marker": "n3",
+            "action": 0,
+            "ref": "w1c"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "8",
+          "source": {
+            "screen": 6,
+            "segment": 12,
+            "marker": "n3-s1",
+            "action": 0,
+            "ref": "w1c",
+            "from": 13,
+            "to": 13
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "1. \\overline{PA}=\\overline{PB} → 이등변삼각형",
+          "source": {
+            "screen": 6,
+            "segment": 12,
+            "marker": "n1",
+            "action": 0,
+            "ref": "w1"
+          }
+        },
+        {
+          "latex": "∠PAB=(180°-60°)÷2=60°",
+          "source": {
+            "screen": 6,
+            "segment": 12,
+            "marker": "n2",
+            "action": 0,
+            "ref": "w1b"
+          }
+        },
+        {
+          "latex": "정삼각형   ∴ \\overline{AB}=8",
+          "source": {
+            "screen": 6,
+            "segment": 12,
+            "marker": "n3",
+            "action": 0,
+            "ref": "w1c"
+          }
+        }
+      ],
+      "id": "lecture:m3-6-2-tangent:1",
+      "externalId": "lecture:m3-6-2-tangent:1:24df776878fc4701834b71c7",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "8"
+      },
+      "solution": {
+        "markdown": "한 점 P에서 그은 두 접선의 길이가 같아 PA=PB이다. 꼭짓각이 $60^\\circ$이면 두 밑각도 모두 $60^\\circ$라 정삼각형이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 한 점 P에서 그은 두 접선의 길이가 같아 PA=PB이다. 꼭짓각이 $60^\\circ$이면 두 밑각도 모두 $60^\\circ$라 정삼각형이다.",
+        "P의 각을 반으로 나누어 AB의 중점으로 이으면 직각삼각형의 빗변이 8, P 쪽 각이 30도다. AB의 절반은 4다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 1,
+            "anchors": [
+              "q2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 13,
+            "marker": "o0",
+            "action": 0,
+            "target": "#q2",
+            "until": "o0e"
+          }
+        ]
+      },
+      "prompt": "$\\triangle ABC$의 내접원이 $\\overline{AB}$와 점 $D$에서 접하고 $\\overline{AB}=10$, $\\overline{BC}=12$, $\\overline{CA}=6$일 때, $\\overline{AD}$의 길이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=2",
+          "source": {
+            "screen": 6,
+            "segment": 13,
+            "marker": "o2",
+            "action": 0,
+            "ref": "w2b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=2",
+          "source": {
+            "screen": 6,
+            "segment": 13,
+            "marker": "o2-s1",
+            "action": 0,
+            "ref": "w2b",
+            "from": 20,
+            "to": 22
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2. \\overline{AD}=x → B에서 10-x, C에서 6-x",
+          "source": {
+            "screen": 6,
+            "segment": 13,
+            "marker": "o1",
+            "action": 0,
+            "ref": "w2"
+          }
+        },
+        {
+          "latex": "(10-x)+(6-x)=12   ∴ x=2",
+          "source": {
+            "screen": 6,
+            "segment": 13,
+            "marker": "o2",
+            "action": 0,
+            "ref": "w2b"
+          }
+        }
+      ],
+      "id": "lecture:m3-6-2-tangent:2",
+      "externalId": "lecture:m3-6-2-tangent:2:24df776878fc4701834b71c7",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "2"
+      },
+      "solution": {
+        "markdown": "AD를 $x$로 두면 A에서 그은 다른 접선 길이도 $x$다. B와 C가 BC에서 보태는 길이는 각각 $10-x$, $6-x$이므로 $(10-x)+(6-x)=12$다.",
+        "layout": "full-width"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. AD를 $x$로 두면 A에서 그은 다른 접선 길이도 $x$다. B와 C가 BC에서 보태는 길이는 각각 $10-x$, $6-x$이므로 $(10-x)+(6-x)=12$다.",
+        "세 꼭짓점에서 내접원까지의 접선 길이를 $u,v,w$라 하면 $u+v=10$, $v+w=12$, $w+u=6$이다. 두 번째 식을 다른 두 식의 합에서 빼면 $2u=4$이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 6,
+            "block": 2,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 6,
+            "segment": 14,
+            "marker": "p0",
+            "action": 0,
+            "target": "#q3",
+            "until": "p0e"
+          }
+        ]
+      },
+      "prompt": "원 $O$에 외접하는 $\\square ABCD$에서 $\\overline{AB}=8$, $\\overline{BC}=11$, $\\overline{CD}=10$일 때, $\\overline{AD}$의 길이를 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 7",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "p2-s1",
+            "action": 0,
+            "ref": "w3b-answer"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "7",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "p2-s1",
+            "action": 1,
+            "ref": "w3b-answer",
+            "from": 2,
+            "to": 2
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3. \\overline{AD}+\\overline{BC}=\\overline{AB}+\\overline{CD}",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "p1",
+            "action": 0,
+            "ref": "w3"
+          }
+        },
+        {
+          "latex": "\\overline{AD}=8+10-11=7",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "p2",
+            "action": 0,
+            "ref": "w3b"
+          }
+        },
+        {
+          "latex": "∴ 7",
+          "source": {
+            "screen": 6,
+            "segment": 14,
+            "marker": "p2-s1",
+            "action": 0,
+            "ref": "w3b-answer"
+          }
+        }
+      ],
+      "id": "lecture:m3-6-2-tangent:3",
+      "externalId": "lecture:m3-6-2-tangent:3:24df776878fc4701834b71c7",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "7"
+      },
+      "solution": {
+        "markdown": "각 꼭짓점에서의 두 접선 길이가 같으므로 대변의 길이 합이 같다. $AD+11=8+10$에서 AD는 7이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 각 꼭짓점에서의 두 접선 길이가 같으므로 대변의 길이 합이 같다. $AD+11=8+10$에서 AD는 7이다.",
+        "꼭짓점별 접선 길이를 $a,b,c,d$라 하면 $AB=a+b$, $BC=b+c$, $CD=c+d$다. $AB+CD-BC=a+d=AD$다."
+      ]
+    }
+  ]
+}

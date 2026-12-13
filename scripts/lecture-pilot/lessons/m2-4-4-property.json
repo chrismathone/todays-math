@@ -1,0 +1,1167 @@
+{
+ "id": "m2-4-4-property",
+ "title": "일차함수의 그래프의 성질",
+ "grade": "중2",
+ "chapter": "4. 함수",
+ "section": "일차함수의 그래프의 성질",
+ "order": 4,
+ "unitLabel": "중2 · Ⅳ. 함수",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "기울기의 부호",
+   "unit": "중2 · Ⅳ. 함수",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"p-pos\">$a>0$ : 오른쪽 위로 향하는 직선</span><br>$x$의 값이 증가하면 $y$의 값도 증가"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"p-neg\">$a<0$ : 오른쪽 아래로 향하는 직선</span><br>$x$의 값이 증가하면 $y$의 값은 감소"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "기울기의 절댓값",
+   "unit": "중2 · Ⅳ. 함수",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"p-abs\">$a$의 절댓값이 클수록 직선은 $y$축 방향에 가깝다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"p-abs2\">부호와 상관없이 절댓값으로 비교한다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "y절편의 부호",
+   "unit": "중2 · Ⅳ. 함수",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"p-bpos\">$b>0$ : $y$축과 양의 부분에서 만난다.</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"p-bneg\">$b<0$ : $y$축과 음의 부분에서 만난다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"p-quad\">$a$, $b$의 부호로 지나는 사분면을 알 수 있다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "지나는 사분면",
+   "unit": "중2 · Ⅳ. 함수",
+   "blocks": [
+    {
+     "kind": "step",
+     "html": "① <span id=\"s1\">$y$절편 $b$의 부호로 $y$축과 만나는 곳을 찾는다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"s2\">기울기 $a$의 부호로 직선이 향하는 쪽을 본다.</span>"
+    },
+    {
+     "kind": "step",
+     "html": "③ <span id=\"s3\">대강의 그래프를 그려 지나는 사분면을 읽는다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "5",
+   "heading": "평행과 일치",
+   "unit": "중2 · Ⅳ. 함수",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"p-par\">기울기가 같고 $y$절편이 다르면 평행</span>"
+    },
+    {
+     "kind": "box",
+     "html": "<span id=\"p-same\">기울기가 같고 $y$절편도 같으면 일치</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"p-meet\">기울기가 다르면 한 점에서 만난다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 5,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅳ. 함수",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"question-5-0\">1.&nbsp; $y=-2x+4$의 그래프가 지나지 않는 사분면</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"question-5-1-1\">2.&nbsp; 그래프의 방향이 $y$축 방향에 가장 가까운 것</span><br><span id=\"question-5-1-2\">$y=2x+1$, &nbsp;$y=-3x$, &nbsp;$y=\\dfrac{1}{2}x-1$</span>"
+    }
+   ]
+  },
+  {
+   "screen": 6,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅳ. 함수",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"question-6-0-1\">3.&nbsp; $y=ax+3$과 $y=-4x+1$의 그래프가 평행할 때</span><br><span id=\"question-6-0-2\">$a$의 값</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"question-6-1-1\">4.&nbsp; $y=ax+2$와 $y=-3x+b$의 그래프가 일치할 때</span><br><span id=\"question-6-1-2\">$a$, $b$의 값</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "오늘은 [[a0]]기울기의 부호와 와이절편에 따라 일차함수의 그래프가 어떻게 달라지는지 알아볼게요. [[a1]]와이는 2엑스처럼 에이가 양수이면, [[a2]]엑스의 값이 증가할 때 와이의 값도 증가해요. [[a3]]그래서 그래프는 오른쪽 위로 향하는 직선이에요.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "axes",
+      "id": "L",
+      "ox": 1180,
+      "oy": 560,
+      "sx": 55,
+      "sy": 55,
+      "xmin": -2.6,
+      "xmax": 2.7,
+      "ymin": -3.2,
+      "ymax": 3.5,
+      "xl": "x",
+      "yl": "y"
+     },
+     {
+      "type": "write",
+      "id": "l0",
+      "text": "a>0",
+      "x": 1130,
+      "y": 830,
+      "size": 52,
+      "gn": 3
+     }
+    ],
+    "a2": [
+     {
+      "type": "plot",
+      "axes": "L",
+      "fn": "2*x",
+      "from": -1.5,
+      "to": 1.6
+     },
+     {
+      "type": "label",
+      "axes": "L",
+      "text": "y=2x",
+      "x": 1.6,
+      "y": 3.2,
+      "dx": 62,
+      "dy": 8,
+      "size": 40
+     }
+    ],
+    "a3": [
+     {
+      "type": "underline",
+      "target": "#p-pos",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "l1",
+      "text": "오른쪽 위로",
+      "x": 1080,
+      "y": 920,
+      "size": 46,
+      "gn": 6
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]반대로 와이는 마이너스 2엑스처럼 에이가 음수이면, [[b2]]엑스의 값이 증가할 때 와이의 값은 감소해요. [[b3]]그래프는 오른쪽 아래로 향하는 직선입니다. 기울기의 부호만 보면 직선이 올라가는지 내려가는지 바로 알 수 있어요.",
+   "actions": {
+    "b1": [
+     {
+      "type": "axes",
+      "id": "R",
+      "ox": 1620,
+      "oy": 560,
+      "sx": 55,
+      "sy": 55,
+      "xmin": -2.6,
+      "xmax": 2.7,
+      "ymin": -3.2,
+      "ymax": 3.5,
+      "xl": "x",
+      "yl": "y"
+     },
+     {
+      "type": "write",
+      "id": "r0",
+      "text": "a<0",
+      "x": 1570,
+      "y": 830,
+      "size": 52,
+      "gn": 3
+     }
+    ],
+    "b2": [
+     {
+      "type": "plot",
+      "axes": "R",
+      "fn": "-2*x",
+      "from": -1.6,
+      "to": 1.5,
+      "color": "blue"
+     },
+     {
+      "type": "label",
+      "axes": "R",
+      "text": "y=−2x",
+      "x": -1.6,
+      "y": 3.2,
+      "dx": -72,
+      "dy": 8,
+      "size": 40,
+      "color": "blue"
+     }
+    ],
+    "b3": [
+     {
+      "type": "underline",
+      "target": "#p-neg",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "r1",
+      "text": "오른쪽 아래로",
+      "x": 1500,
+      "y": 920,
+      "size": 46,
+      "gn": 7
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[c0]]이번에는 기울기의 크기를 비교해 볼게요. [[c1]]와이는 4분의 1 엑스와 [[c2]]와이는 4엑스를 한 좌표평면에 그려 보면, 기울기가 큰 4엑스가 훨씬 가파르게 올라가요. 즉 와이축에 더 가깝습니다.",
+   "actions": {
+    "c0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "c1": [
+     {
+      "type": "axes",
+      "id": "A",
+      "ox": 1400,
+      "oy": 600,
+      "sx": 58,
+      "sy": 58,
+      "xmin": -3.3,
+      "xmax": 3.3,
+      "ymin": -3.6,
+      "ymax": 3.6,
+      "xl": "x",
+      "yl": "y"
+     },
+     {
+      "type": "plot",
+      "axes": "A",
+      "fn": "0.25*x",
+      "from": -3.2,
+      "to": 3.2,
+      "color": "white"
+     },
+     {
+      "type": "label",
+      "axes": "A",
+      "text": "y=\\f{1}{4}x",
+      "x": 3.2,
+      "y": 0.8,
+      "dx": 4,
+      "dy": -40,
+      "size": 38,
+      "color": "white"
+     }
+    ],
+    "c2": [
+     {
+      "type": "plot",
+      "axes": "A",
+      "fn": "4*x",
+      "from": -0.9,
+      "to": 0.9
+     },
+     {
+      "type": "label",
+      "axes": "A",
+      "text": "y=4x",
+      "x": 0.9,
+      "y": 3.6,
+      "dx": 40,
+      "dy": -10,
+      "size": 38,
+      "color": "yellow"
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[d1]]기울기가 음수일 때도 마찬가지예요. 와이는 마이너스 엑스보다 [[d2]]와이는 마이너스 4엑스가 와이축에 더 가까워요. 마이너스 4가 마이너스 1보다 작은 수인데도요. [[d3]]그래서 와이축에 가까운 정도는 부호를 떼고, 기울기의 절댓값으로 비교합니다. 와이는 4엑스와 와이는 마이너스 4엑스는 절댓값이 4로 같아서, 와이축에 가까운 정도도 같아요.",
+   "actions": {
+    "d1": [
+     {
+      "type": "plot",
+      "axes": "A",
+      "fn": "-x",
+      "from": -3.2,
+      "to": 3.2,
+      "color": "blue"
+     },
+     {
+      "type": "label",
+      "axes": "A",
+      "text": "y=−x",
+      "x": 3.2,
+      "y": -3.2,
+      "dx": 58,
+      "dy": 12,
+      "size": 38,
+      "color": "blue"
+     }
+    ],
+    "d2": [
+     {
+      "type": "plot",
+      "axes": "A",
+      "fn": "-4*x",
+      "from": -0.9,
+      "to": 0.9,
+      "color": "pink"
+     },
+     {
+      "type": "label",
+      "axes": "A",
+      "text": "y=−4x",
+      "x": -0.9,
+      "y": 3.6,
+      "dx": -54,
+      "dy": -10,
+      "size": 38,
+      "color": "pink"
+     }
+    ],
+    "d3": [
+     {
+      "type": "underline",
+      "target": "#p-abs2",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[d4]]정리하면, 에이의 절댓값이 클수록 직선은 더 가파르고 와이축의 방향에 가까워요. 반대로 절댓값이 작을수록 엑스축의 방향에 가까워요.",
+   "actions": {
+    "d4": [
+     {
+      "type": "underline",
+      "target": "#p-abs",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "a9",
+      "text": "절댓값이 클수록 y축 방향에 가깝다",
+      "x": 1000,
+      "y": 900,
+      "size": 46,
+      "gn": 19
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[e0]]이제 와이절편 비의 부호를 볼게요. [[e1]]와이는 마이너스 엑스 더하기 2는 비가 2로 양수라서, [[e2]]와이축과 원점보다 위쪽, 양의 부분에서 만나요. [[e3]]와이는 2엑스 빼기 3은 비가 마이너스 3으로 음수라서, [[e4]]와이축과 아래쪽, 음의 부분에서 만납니다.",
+   "actions": {
+    "e0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "e1": [
+     {
+      "type": "axes",
+      "id": "B",
+      "ox": 1300,
+      "oy": 600,
+      "sx": 55,
+      "sy": 55,
+      "xmin": -3.0,
+      "xmax": 3.6,
+      "ymin": -3.8,
+      "ymax": 3.8,
+      "xl": "x",
+      "yl": "y"
+     },
+     {
+      "type": "plot",
+      "axes": "B",
+      "fn": "-x+2",
+      "from": -1.7,
+      "to": 3.5,
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "b1",
+      "text": "y=−x+2",
+      "x": 1540,
+      "y": 420,
+      "size": 48,
+      "gn": 6,
+      "color": "blue"
+     }
+    ],
+    "e2": [
+     {
+      "type": "underline",
+      "target": "#p-bpos",
+      "style": "line"
+     },
+     {
+      "type": "dot",
+      "axes": "B",
+      "x": 0,
+      "y": 2
+     },
+     {
+      "type": "label",
+      "axes": "B",
+      "text": "2",
+      "x": 0,
+      "y": 2,
+      "dx": -26,
+      "dy": -6,
+      "size": 40
+     },
+     {
+      "type": "write",
+      "id": "b2",
+      "text": "b=2>0",
+      "x": 1540,
+      "y": 510,
+      "size": 48,
+      "gn": 5
+     }
+    ],
+    "e3": [
+     {
+      "type": "plot",
+      "axes": "B",
+      "fn": "2*x-3",
+      "from": -0.4,
+      "to": 3.3
+     },
+     {
+      "type": "write",
+      "id": "b3",
+      "text": "y=2x−3",
+      "x": 1540,
+      "y": 660,
+      "size": 48,
+      "gn": 6,
+      "color": "yellow"
+     }
+    ],
+    "e4": [
+     {
+      "type": "underline",
+      "target": "#p-bneg",
+      "style": "line"
+     },
+     {
+      "type": "dot",
+      "axes": "B",
+      "x": 0,
+      "y": -3
+     },
+     {
+      "type": "label",
+      "axes": "B",
+      "text": "−3",
+      "x": 0,
+      "y": -3,
+      "dx": -42,
+      "dy": 14,
+      "size": 40
+     },
+     {
+      "type": "write",
+      "id": "b4",
+      "text": "b=−3<0",
+      "x": 1540,
+      "y": 750,
+      "size": 48,
+      "gn": 6
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[f1]]에이와 비의 부호를 같이 보면 그래프가 지나는 사분면도 알 수 있어요. 와이는 2엑스 빼기 3은 에이가 양수라서 오른쪽 위로 향하고, 비가 음수라서 와이축 아래쪽을 지나요. [[f2]]그래서 제2사분면은 지나지 않습니다. 그래프를 보면 제1, 3, 4사분면만 지나고, 왼쪽 위인 제2사분면에는 가지 않죠. 식만 보고도 그래프의 모양을 그릴 수 있는 거예요.",
+   "actions": {
+    "f1": [
+     {
+      "type": "underline",
+      "target": "#p-quad",
+      "style": "line"
+     }
+    ],
+    "f2": [
+     {
+      "type": "write",
+      "id": "b5",
+      "text": "a>0, b<0 → 제2사분면을 지나지 않는다",
+      "x": 1000,
+      "y": 910,
+      "size": 44,
+      "gn": 25
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[s0]]지나는 사분면을 하나 더 알아볼게요. [[s1]]와이는 마이너스 2분의 1 엑스 빼기 2예요. [[s2]]와이절편이 마이너스 2로 음수라서 와이축의 아래쪽에서 만나고, [[s3]]기울기가 음수라서 오른쪽 아래로 향해요.",
+   "actions": {
+    "s0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     }
+    ],
+    "s1": [
+     {
+      "type": "write",
+      "id": "q0",
+      "text": "y=−\\f{1}{2}x−2",
+      "x": 1000,
+      "y": 290,
+      "size": 56,
+      "gn": 9
+     }
+    ],
+    "s2": [
+     {
+      "type": "underline",
+      "target": "#s1",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "q1",
+      "text": "b=−2<0 → y축의 아래쪽",
+      "x": 1000,
+      "y": 420,
+      "size": 46,
+      "gn": 16
+     }
+    ],
+    "s3": [
+     {
+      "type": "underline",
+      "target": "#s2",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "q2",
+      "text": "a=−\\f{1}{2}<0 → 오른쪽 아래로",
+      "x": 1000,
+      "y": 530,
+      "size": 46,
+      "gn": 18
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[t1]]대강 그려 보면 이렇습니다. 와이축의 아래쪽 점 0, 마이너스 2에서 오른쪽 아래로 내려가는 직선이에요. [[t2]]그래서 제2, 3, 4사분면을 지나고, [[t3]]오른쪽 위인 [[t3-s1]]제1사분면은 지나지 않아요. 정확하게 그리지 않아도 대강의 모양만 그려 보면 돼요.",
+   "actions": {
+    "t1": [
+     {
+      "type": "underline",
+      "target": "#s3",
+      "style": "line"
+     },
+     {
+      "type": "axes",
+      "id": "Q",
+      "ox": 1240,
+      "oy": 740,
+      "sx": 42,
+      "sy": 42,
+      "xmin": -5.2,
+      "xmax": 3.2,
+      "ymin": -3.8,
+      "ymax": 3.0,
+      "xl": "x",
+      "yl": "y"
+     },
+     {
+      "type": "label",
+      "axes": "Q",
+      "text": "제1",
+      "x": 1.6,
+      "y": 1.8,
+      "dx": 0,
+      "dy": 0,
+      "size": 34
+     },
+     {
+      "type": "label",
+      "axes": "Q",
+      "text": "제2",
+      "x": -2.6,
+      "y": 1.8,
+      "dx": 0,
+      "dy": 0,
+      "size": 34
+     },
+     {
+      "type": "label",
+      "axes": "Q",
+      "text": "제3",
+      "x": -2.6,
+      "y": -2.8,
+      "dx": 0,
+      "dy": 0,
+      "size": 34
+     },
+     {
+      "type": "label",
+      "axes": "Q",
+      "text": "제4",
+      "x": 1.6,
+      "y": -1.2,
+      "dx": 0,
+      "dy": 0,
+      "size": 34
+     },
+     {
+      "type": "dot",
+      "axes": "Q",
+      "x": 0,
+      "y": -2
+     },
+     {
+      "type": "plot",
+      "axes": "Q",
+      "fn": "-0.5*x-2",
+      "from": -5.2,
+      "to": 3.2
+     }
+    ],
+    "t2": [
+     {
+      "type": "write",
+      "id": "q3",
+      "text": "제2, 3, 4사분면",
+      "x": 1450,
+      "y": 720,
+      "size": 46,
+      "gn": 11
+     }
+    ],
+    "t3": [
+     {
+      "type": "write",
+      "id": "q4",
+      "text": "제1사분면을",
+      "x": 1450,
+      "y": 830,
+      "size": 48,
+      "gn": 6
+     },
+     {
+      "type": "write",
+      "id": "q4b",
+      "text": "지나지 않는다",
+      "x": 1450,
+      "y": 920,
+      "size": 48,
+      "gn": 7
+     }
+    ],
+    "t3-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "q4",
+       "from": 0,
+       "to": 4
+      },
+      "pad": 8
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[g0]]마지막으로 두 그래프의 위치 관계예요. [[g1]]와이는 2엑스 더하기 2와 [[g2]]와이는 2엑스 빼기 2를 그려 보면, 기울기가 2로 같아서 똑같이 기울어져 있어요. [[g3]]와이절편이 다르니까 두 직선은 서로 만나지 않는 평행한 직선입니다.",
+   "actions": {
+    "g0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-4",
+      "style": "line"
+     }
+    ],
+    "g1": [
+     {
+      "type": "axes",
+      "id": "P",
+      "ox": 1250,
+      "oy": 600,
+      "sx": 55,
+      "sy": 55,
+      "xmin": -2.6,
+      "xmax": 2.7,
+      "ymin": -3.7,
+      "ymax": 3.8,
+      "xl": "x",
+      "yl": "y",
+      "o": [
+       -14,
+       0
+      ]
+     },
+     {
+      "type": "plot",
+      "axes": "P",
+      "fn": "2*x+2",
+      "from": -2.6,
+      "to": 0.9
+     },
+     {
+      "type": "write",
+      "id": "p1",
+      "text": "y=2x+2",
+      "x": 1520,
+      "y": 400,
+      "size": 48,
+      "gn": 6,
+      "color": "yellow"
+     }
+    ],
+    "g2": [
+     {
+      "type": "plot",
+      "axes": "P",
+      "fn": "2*x-2",
+      "from": -0.8,
+      "to": 2.6,
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "p2",
+      "text": "y=2x−2",
+      "x": 1520,
+      "y": 490,
+      "size": 48,
+      "gn": 6,
+      "color": "blue"
+     }
+    ],
+    "g3": [
+     {
+      "type": "underline",
+      "target": "#p-par",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "p3",
+      "text": "평행",
+      "x": 1520,
+      "y": 600,
+      "size": 50,
+      "gn": 2
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "왜 만나지 않을까요? 와이는 2엑스 빼기 2의 그래프는 와이는 2엑스 더하기 2의 그래프를 [[g4]]아래로 4만큼 평행이동한 직선이에요. [[g5]]같은 엑스좌표에서 두 와이좌표는 언제나 4만큼 차이가 나요. 그래서 두 직선 위에 동시에 있는 점이 없어요.",
+   "actions": {
+    "g4": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1288.5,
+        419.0
+       ],
+       [
+        1288.5,
+        627.0
+       ]
+      ],
+      "arrow": true,
+      "color": "pink"
+     },
+     {
+      "type": "label",
+      "axes": "P",
+      "text": "−4",
+      "x": 1.25,
+      "y": 2.2,
+      "dx": 0,
+      "dy": 0,
+      "size": 40,
+      "color": "pink"
+     }
+    ],
+    "g5": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1222.5,
+        551.0
+       ],
+       [
+        1222.5,
+        759.0
+       ]
+      ],
+      "arrow": true,
+      "color": "pink"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[h1]]기울기도 같고 와이절편도 같으면, 두 그래프는 완전히 겹쳐요. 이것을 일치한다고 합니다. [[h2]]그리고 기울기가 다르면 두 직선은 기울어진 정도가 달라서 반드시 한 점에서 만나요. [[h3]]평행은 기울기는 같고 와이절편은 다를 때라는 것, 꼭 둘 다 확인하세요.",
+   "actions": {
+    "h1": [
+     {
+      "type": "underline",
+      "target": "#p-same",
+      "style": "line"
+     },
+     {
+      "type": "write",
+      "id": "p4",
+      "text": "y절편도 같으면",
+      "x": 1520,
+      "y": 720,
+      "size": 46,
+      "gn": 8
+     },
+     {
+      "type": "write",
+      "id": "p5",
+      "text": "→ 일치",
+      "x": 1520,
+      "y": 800,
+      "size": 50,
+      "gn": 4
+     }
+    ],
+    "h2": [
+     {
+      "type": "underline",
+      "target": "#p-meet",
+      "style": "line"
+     }
+    ],
+    "h3": [
+     {
+      "type": "loop",
+      "refs": [
+       "p1",
+       "p2"
+      ],
+      "pad": 10
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[m0]]확인 문제입니다. 첫 번째, [[read13_1]]와이는 마이너스 2엑스 더하기 4의 그래프가 지나지 않는 사분면을 찾아 봅시다.[[read13_1e]] 와이는 마이너스 2엑스 더하기 4는 [[m1]]에이가 음수라서 오른쪽 아래로 향하고, 비가 양수라서 와이축 위쪽을 지나요. [[m2]]그래서 제1, 2, 4사분면을 지나고, [[m3]]제3사분면을 지나지 않습니다.",
+   "actions": {
+    "m1": [
+     {
+      "type": "write",
+      "id": "s1",
+      "text": "a=−2<0, b=4>0",
+      "x": 1000,
+      "y": 270,
+      "size": 52,
+      "gn": 13
+     }
+    ],
+    "m2": [
+     {
+      "type": "write",
+      "id": "s2",
+      "text": "→ 제1, 2, 4사분면",
+      "x": 1000,
+      "y": 370,
+      "size": 52,
+      "gn": 13
+     }
+    ],
+    "m3": [
+     {
+      "type": "write",
+      "id": "s3",
+      "text": "∴ 제3사분면",
+      "x": 1480,
+      "y": 320,
+      "size": 52,
+      "gn": 7
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "s3",
+       "from": 2,
+       "to": 6
+      },
+      "pad": 8
+     }
+    ],
+    "read13_1": [
+     {
+      "type": "underline",
+      "target": "#question-5-0",
+      "style": "line",
+      "until": "read13_1e"
+     }
+    ]
+   },
+   "screen": 5
+  },
+  {
+   "say": "두 번째, [[read14_1]]다음 중 그래프 방향이 와이축 방향과 가장 가까운 것을 골라 봅시다.[[read14_1e]] [[read14_2]]와이는 2엑스 더하기 1, 와이는 마이너스 3엑스, 와이는 2분의 1 엑스 빼기 1이에요.[[read14_2e]] [[n1]]기울기의 절댓값을 비교하면 [[n2]]2, 3, 2분의 1이에요. 가장 큰 것은 3이니까 [[n3]]와이는 마이너스 3엑스의 그래프가 와이축 방향에 가장 가깝습니다.",
+   "actions": {
+    "n2": [
+     {
+      "type": "write",
+      "id": "s4",
+      "text": "절댓값 : 2, 3, \\f{1}{2}",
+      "x": 1000,
+      "y": 530,
+      "size": 52,
+      "gn": 15
+     }
+    ],
+    "n3": [
+     {
+      "type": "write",
+      "id": "s5",
+      "text": "∴ y=−3x",
+      "x": 1480,
+      "y": 530,
+      "size": 52,
+      "gn": 7
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "s5",
+       "from": 2,
+       "to": 6
+      },
+      "pad": 8
+     }
+    ],
+    "read14_1": [
+     {
+      "type": "underline",
+      "target": "#question-5-1-1",
+      "style": "line",
+      "until": "read14_1e"
+     }
+    ],
+    "read14_2": [
+     {
+      "type": "underline",
+      "target": "#question-5-1-2",
+      "style": "line",
+      "until": "read14_2e"
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[read15_1]]와이는 에이엑스 더하기 3과 와이는 마이너스 4엑스 더하기 1의 그래프가 평행해요.[[read15_1e]] [[read15_2]]에이의 값을 구해 봅시다.[[read15_2e]] [[o1]]두 그래프가 평행하려면 기울기가 같아야 하니까 [[o2]]에이는 마이너스 4입니다. 와이절편은 3과 1로 다르니까 일치하지 않고 평행이 맞아요.",
+   "actions": {
+    "o1": [
+     {
+      "type": "write",
+      "id": "s6",
+      "text": "평행 → 기울기가 같다",
+      "x": 1000,
+      "y": 290,
+      "size": 52,
+      "gn": 12
+     }
+    ],
+    "o2": [
+     {
+      "type": "write",
+      "id": "s7",
+      "text": "∴ a=−4",
+      "x": 1000,
+      "y": 400,
+      "size": 52,
+      "gn": 6
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "s7",
+       "from": 2,
+       "to": 5
+      },
+      "pad": 8
+     }
+    ],
+    "read15_1": [
+     {
+      "type": "underline",
+      "target": "#question-6-0-1",
+      "style": "line",
+      "until": "read15_1e"
+     }
+    ],
+    "read15_2": [
+     {
+      "type": "underline",
+      "target": "#question-6-0-2",
+      "style": "line",
+      "until": "read15_2e"
+     }
+    ]
+   },
+   "screen": 6
+  },
+  {
+   "say": "네 번째, [[read16_1]]와이는 에이엑스 더하기 2와 와이는 마이너스 3엑스 더하기 비의 그래프가 일치해요.[[read16_1e]] [[read16_2]]에이와 비의 값을 구해 봅시다.[[read16_2e]] [[p1]]두 그래프가 일치하려면 기울기도 같고 와이절편도 같아야 해요. [[p2]]기울기가 같으니까 에이는 마이너스 3, [[p3]]와이절편이 같으니까 비는 2입니다. 오늘은 기울기와 와이절편으로 그래프의 성질을 알아봤어요. 기울기의 부호로 방향을, 절댓값으로 기울어진 정도를, 와이절편으로 와이축과 만나는 곳을 압니다. 다음 시간에는 일차함수의 식을 구해 보겠습니다.",
+   "actions": {
+    "p1": [
+     {
+      "type": "write",
+      "id": "s8",
+      "text": "일치 → 기울기·y절편 같음",
+      "x": 1000,
+      "y": 580,
+      "size": 50,
+      "gn": 15
+     }
+    ],
+    "p2": [
+     {
+      "type": "write",
+      "id": "s9",
+      "text": "∴ a=−3,",
+      "x": 1000,
+      "y": 700,
+      "size": 52,
+      "gn": 7
+     }
+    ],
+    "p3": [
+     {
+      "type": "write",
+      "id": "s9b",
+      "text": "b=2",
+      "x": 0,
+      "y": 700,
+      "size": 52,
+      "after": "s9",
+      "gn": 3,
+      "gap": 24
+     },
+     {
+      "type": "loop",
+      "refs": [
+       {
+        "ref": "s9",
+        "from": 2,
+        "to": 99
+       },
+       {
+        "ref": "s9b",
+        "from": 0,
+        "to": 99
+       }
+      ],
+      "pad": 10,
+      "color": "pink"
+     }
+    ],
+    "read16_1": [
+     {
+      "type": "underline",
+      "target": "#question-6-1-1",
+      "style": "line",
+      "until": "read16_1e"
+     }
+    ],
+    "read16_2": [
+     {
+      "type": "underline",
+      "target": "#question-6-1-2",
+      "style": "line",
+      "until": "read16_2e"
+     }
+    ]
+   }
+  }
+ ]
+}

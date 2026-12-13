@@ -61,7 +61,13 @@ async function handlePost(request: NextRequest) {
       const items = await tx.basketItem.findMany({
         where: { userId: session.id },
         orderBy: { orderIndex: "asc" },
-        include: { problem: true },
+        include: {
+          problem: {
+            include: {
+              originProblem: { select: { externalId: true, familyKey: true } },
+            },
+          },
+        },
       });
       if (!items.length)
         return jsonError(

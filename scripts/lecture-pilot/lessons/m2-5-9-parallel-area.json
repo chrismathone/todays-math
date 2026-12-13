@@ -1,0 +1,1621 @@
+{
+ "id": "m2-5-9-parallel-area",
+ "title": "평행선과 삼각형의 넓이",
+ "grade": "중2",
+ "chapter": "5. 도형의 성질",
+ "section": "평행선과 삼각형의 넓이",
+ "order": 9,
+ "unitLabel": "중2 · Ⅴ. 도형의 성질",
+ "pages": [
+  {
+   "screen": 0,
+   "badge": "1",
+   "heading": "평행선과 넓이",
+   "unit": "중2 · Ⅴ. 도형의 성질",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"p1\">$l\\parallel m$이면 $\\triangle ABC$와 $\\triangle DBC$는 밑변 $\\overline{BC}$가<br>공통이고 높이가 같으므로 넓이가 같다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"p1f\">$\\triangle ABC=\\triangle DBC=\\frac{1}{2}\\times\\overline{BC}\\times h$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"p1h\">높이 $h$는 두 평행선 사이의 거리이다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 1,
+   "badge": "2",
+   "heading": "넓이의 비",
+   "unit": "중2 · Ⅴ. 도형의 성질",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"p2\">높이가 같은 두 삼각형의 넓이의 비는<br>밑변의 길이의 비와 같다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"p2f\">$\\triangle ABD:\\triangle ADC=\\overline{BD}:\\overline{DC}$</span>"
+    }
+   ]
+  },
+  {
+   "screen": 2,
+   "badge": "3",
+   "heading": "똑같이 나누면",
+   "unit": "중2 · Ⅴ. 도형의 성질",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"e1\">밑변을 똑같이 나누면 나뉜 작은 삼각형들은<br>높이가 같으므로 넓이가 모두 같다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"e2\">$\\overline{BD}:\\overline{DC}=3:2$ → $\\triangle ABD=\\triangle ABC\\times\\frac{3}{5}$</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"e3\">분모는 비의 두 수의 합 $3+2$이다.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"e4\">$\\frac{3}{2}$을 곱하면 전체보다 커진다.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 3,
+   "badge": "4",
+   "heading": "사다리꼴에서",
+   "unit": "중2 · Ⅴ. 도형의 성질",
+   "blocks": [
+    {
+     "kind": "box",
+     "html": "<span id=\"p3\">$\\overline{AD}\\parallel\\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선의<br>교점을 $O$라 하면</span>"
+    },
+    {
+     "kind": "step",
+     "html": "① <span id=\"s1\">$\\triangle ABC=\\triangle DBC$</span>"
+    },
+    {
+     "kind": "step",
+     "html": "② <span id=\"s2\">$\\triangle ABO=\\triangle ABC-\\triangle OBC$<br>$=\\triangle DBC-\\triangle OBC=\\triangle DOC$</span>"
+    }
+   ]
+  },
+  {
+   "screen": 4,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅴ. 도형의 성질",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q1\">1. $l\\parallel m$이고 두 점 $A$, $D$는 $l$ 위에, 두 점 $B$, $C$는 $m$ 위에<br>있다. $\\triangle ABC=32\\,\\text{cm}^2$일 때, $\\triangle DBC$의 넓이를 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q2\">2. $l\\parallel m$이고 점 $D$는 $l$ 위에, 두 점 $B$, $C$는 $m$ 위에 있다.<br>$\\overline{BC}=8\\,\\text{cm}$이고 두 직선 $l$, $m$ 사이의 거리가 $7\\,\\text{cm}$일 때,<br>$\\triangle DBC$의 넓이를 구하시오.</span>"
+    }
+   ]
+  },
+  {
+   "screen": 5,
+   "badge": "Q",
+   "heading": "확인 문제",
+   "unit": "중2 · Ⅴ. 도형의 성질",
+   "blocks": [
+    {
+     "kind": "line",
+     "html": "<span id=\"q3\">3. $\\triangle ABC$에서 점 $D$는 $\\overline{BC}$ 위의 점이고<br>$\\overline{BD}:\\overline{DC}=2:3$이다. $\\triangle ABC=35\\,\\text{cm}^2$일 때,<br>$\\triangle ABD$의 넓이를 구하시오.</span>"
+    },
+    {
+     "kind": "line",
+     "html": "<span id=\"q4\">4. $\\overline{AD}\\parallel\\overline{BC}$인 사다리꼴 $ABCD$에서 두 대각선의 교점을<br>$O$라 하자. $\\triangle ABC=30\\,\\text{cm}^2$, $\\triangle OBC=18\\,\\text{cm}^2$일 때,<br>$\\triangle DOC$의 넓이를 구하시오.</span>"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "say": "이번 시간에는 [[a0]]평행선을 이용해서 넓이가 같은 삼각형을 찾아볼게요. [[a1]]두 직선 엘과 엠이 평행해요. [[a2]]직선 엠 위에 두 점 비, 씨를 잡고, [[a3]]직선 엘 위에 점 에이를 잡아 삼각형 에이비씨를 만들어요. [[a4]]밑변을 변 비씨라고 하면, 높이는 두 평행선 사이의 거리 에이치예요.",
+   "actions": {
+    "a0": [
+     {
+      "type": "underline",
+      "target": "#page-heading",
+      "style": "line"
+     }
+    ],
+    "a1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1020,
+        290
+       ],
+       [
+        1820,
+        290
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1020,
+        520
+       ],
+       [
+        1820,
+        520
+       ]
+      ]
+     },
+     {
+      "type": "write",
+      "id": "ll",
+      "text": "l",
+      "x": 1832,
+      "y": 304,
+      "size": 44,
+      "gn": 1
+     },
+     {
+      "type": "write",
+      "id": "lm",
+      "text": "m",
+      "x": 1830,
+      "y": 534,
+      "size": 44,
+      "gn": 1
+     }
+    ],
+    "a2": [
+     {
+      "type": "pt",
+      "x": 1200,
+      "y": 520
+     },
+     {
+      "type": "pt",
+      "x": 1480,
+      "y": 520
+     },
+     {
+      "type": "write",
+      "id": "nB",
+      "text": "B",
+      "x": 1200,
+      "y": 575.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "nC",
+      "text": "C",
+      "x": 1480,
+      "y": 575.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "a3": [
+     {
+      "type": "pt",
+      "x": 1270,
+      "y": 290
+     },
+     {
+      "type": "write",
+      "id": "nA",
+      "text": "A",
+      "x": 1270,
+      "y": 271.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1270,
+        290
+       ],
+       [
+        1200,
+        520
+       ],
+       [
+        1480,
+        520
+       ]
+      ],
+      "closed": true,
+      "color": "yellow"
+     }
+    ],
+    "a4": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1080,
+        290
+       ],
+       [
+        1080,
+        520
+       ]
+      ],
+      "dash": true,
+      "color": "blue"
+     },
+     {
+      "type": "rightangle",
+      "x": 1080,
+      "y": 520,
+      "a1": 0,
+      "a2": 90,
+      "s": 18
+     },
+     {
+      "type": "write",
+      "id": "hh",
+      "text": "h",
+      "x": 1094,
+      "y": 425,
+      "size": 44,
+      "gn": 1,
+      "color": "blue"
+     }
+    ]
+   },
+   "screen": 0
+  },
+  {
+   "say": "[[b1]]이번에는 직선 엘 위의 다른 점 디로 삼각형 디비씨를 만들어 볼게요. [[b2]]밑변 비씨는 같고, 높이도 두 평행선 사이의 거리 에이치로 같아요. [[b2b]]점 디에서 직선 엠에 수선을 그어 보면 그 길이도 에이치죠. 평행선 사이의 거리는 어디서 재도 같으니까요. [[b3]]그래서 두 삼각형의 넓이는 2분의 1 곱하기 밑변 비씨 곱하기 높이 에이치로 같습니다. [[b4]]꼭짓점이 직선 엘 위의 어디로 움직여도, 밑변이 같으면 넓이는 변하지 않아요. 삼각형의 모양은 달라져도 넓이는 그대로인 거죠.",
+   "actions": {
+    "b1": [
+     {
+      "type": "pt",
+      "x": 1640,
+      "y": 290
+     },
+     {
+      "type": "write",
+      "id": "nD",
+      "text": "D",
+      "x": 1640,
+      "y": 271.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1640,
+        290
+       ],
+       [
+        1200,
+        520
+       ],
+       [
+        1480,
+        520
+       ]
+      ],
+      "closed": true,
+      "color": "pink"
+     }
+    ],
+    "b2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1200,
+        520
+       ],
+       [
+        1480,
+        520
+       ]
+      ],
+      "color": "blue",
+      "lw": 1.5
+     },
+     {
+      "type": "underline",
+      "target": "#p1",
+      "style": "line"
+     }
+    ],
+    "b2b": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1640,
+        290
+       ],
+       [
+        1640,
+        520
+       ]
+      ],
+      "dash": true,
+      "color": "blue"
+     },
+     {
+      "type": "rightangle",
+      "x": 1640,
+      "y": 520,
+      "a1": 0,
+      "a2": 90,
+      "s": 18
+     },
+     {
+      "type": "write",
+      "id": "hh2",
+      "text": "h",
+      "x": 1654,
+      "y": 425,
+      "size": 44,
+      "gn": 1,
+      "color": "blue"
+     },
+     {
+      "type": "underline",
+      "target": "#p1h",
+      "style": "line"
+     }
+    ],
+    "b3": [
+     {
+      "type": "write",
+      "id": "f1",
+      "text": "△ABC=△DBC=\\f{1}{2}×\\o{BC}×h",
+      "x": 1040,
+      "y": 680,
+      "size": 52,
+      "gn": 19
+     },
+     {
+      "type": "underline",
+      "target": "#p1f",
+      "style": "line"
+     }
+    ],
+    "b4": [
+     {
+      "type": "write",
+      "id": "f2",
+      "text": "꼭짓점이 l 위를 움직여도 넓이는 같다",
+      "x": 1040,
+      "y": 810,
+      "size": 46,
+      "gn": 21,
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "높이가 같은 두 삼각형이 있으면 [[c0]]넓이의 비는 어떻게 될까요? [[c1]]삼각형 에이비씨의 변 비씨 위에 점 디를 잡아 볼게요. [[c2]]삼각형 에이비디와 삼각형 에이디씨는 꼭짓점 에이에서 변 비씨까지의 높이가 같아요. [[c3]]삼각형의 넓이는 2분의 1 곱하기 밑변 곱하기 높이니까, 높이가 같으면 넓이는 밑변의 길이에 따라 정해져요.",
+   "actions": {
+    "c0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-1",
+      "style": "line"
+     }
+    ],
+    "c1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1200,
+        270
+       ],
+       [
+        1060,
+        520
+       ],
+       [
+        1570,
+        520
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1200,
+        270
+       ],
+       [
+        1400.0,
+        520
+       ]
+      ]
+     },
+     {
+      "type": "pt",
+      "x": 1400.0,
+      "y": 520
+     },
+     {
+      "type": "write",
+      "id": "mA",
+      "text": "A",
+      "x": 1200,
+      "y": 251.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "mB",
+      "text": "B",
+      "x": 1030,
+      "y": 569.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "mC",
+      "text": "C",
+      "x": 1600,
+      "y": 569.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "mD",
+      "text": "D",
+      "x": 1400.0,
+      "y": 579.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "c2": [
+     {
+      "type": "hatch",
+      "pts": [
+       [
+        1200,
+        270
+       ],
+       [
+        1060,
+        520
+       ],
+       [
+        1400.0,
+        520
+       ]
+      ],
+      "color": "yellow"
+     },
+     {
+      "type": "hatch",
+      "pts": [
+       [
+        1200,
+        270
+       ],
+       [
+        1400.0,
+        520
+       ],
+       [
+        1570,
+        520
+       ]
+      ],
+      "color": "blue"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1200,
+        270
+       ],
+       [
+        1200,
+        520
+       ]
+      ],
+      "dash": true
+     },
+     {
+      "type": "rightangle",
+      "x": 1200,
+      "y": 520,
+      "a1": 0,
+      "a2": 90,
+      "s": 18
+     }
+    ],
+    "c3": [
+     {
+      "type": "underline",
+      "target": "#p2",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 1
+  },
+  {
+   "say": "[[d1]]그래서 삼각형 에이비디와 에이디씨의 넓이의 비는 선분 비디와 디씨의 길이의 비와 같습니다. [[d2]]예를 들어 비디와 디씨의 길이의 비가 2 대 1이면 넓이의 비도 2 대 1이에요. 삼각형 에이비씨의 넓이가 30이면 [[d3]]삼각형 에이비디의 넓이는 30의 3분의 2인 [[d4]]20이 됩니다.",
+   "actions": {
+    "d1": [
+     {
+      "type": "write",
+      "id": "g1",
+      "text": "△ABD:△ADC=\\o{BD}:\\o{DC}",
+      "x": 1040,
+      "y": 660,
+      "size": 52,
+      "gn": 17
+     },
+     {
+      "type": "underline",
+      "target": "#p2f",
+      "style": "line"
+     }
+    ],
+    "d2": [
+     {
+      "type": "write",
+      "id": "m2",
+      "text": "2",
+      "x": 1230.0,
+      "y": 580.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "m1",
+      "text": "1",
+      "x": 1485.0,
+      "y": 580.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center",
+      "color": "blue"
+     },
+     {
+      "type": "write",
+      "id": "g2",
+      "text": "=2:1",
+      "x": 1110,
+      "y": 770,
+      "size": 52,
+      "gn": 4
+     }
+    ],
+    "d3": [
+     {
+      "type": "write",
+      "id": "g3",
+      "text": "△ABD=30×\\f{2}{3}",
+      "x": 1040,
+      "y": 900,
+      "size": 52,
+      "gn": 11
+     }
+    ],
+    "d4": [
+     {
+      "type": "write",
+      "id": "g3b",
+      "text": "=20",
+      "x": 0,
+      "y": 900,
+      "size": 52,
+      "after": "g3",
+      "gn": 3,
+      "gap": 14
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "g3b",
+       "from": 1,
+       "to": 2
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[n0]]앞에서 왜 3분의 2를 곱했을까요? 다른 예로 그림을 그려 확인해 볼게요. [[n1]]삼각형 에이비씨의 넓이가 40이고, 비디 대 디씨가 3 대 2예요. [[n2]]변 비씨를 다섯 칸으로 똑같이 나누고 각 점을 꼭짓점 에이와 이으면, [[n3]]작은 삼각형 다섯 개는 밑변의 길이가 같고 높이도 같으니까 넓이가 모두 같아요.",
+   "actions": {
+    "n0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-2",
+      "style": "line"
+     }
+    ],
+    "n1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1200,
+        250
+       ],
+       [
+        1060,
+        540
+       ],
+       [
+        1560,
+        540
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1200,
+        250
+       ],
+       [
+        1360,
+        540
+       ]
+      ]
+     },
+     {
+      "type": "pt",
+      "x": 1360,
+      "y": 540
+     },
+     {
+      "type": "write",
+      "id": "kA",
+      "text": "A",
+      "x": 1200,
+      "y": 231.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "kB",
+      "text": "B",
+      "x": 1030,
+      "y": 589.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "kC",
+      "text": "C",
+      "x": 1590,
+      "y": 589.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "kD",
+      "text": "D",
+      "x": 1360,
+      "y": 599.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "k3",
+      "text": "3",
+      "x": 1210.0,
+      "y": 601.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center",
+      "color": "yellow"
+     },
+     {
+      "type": "write",
+      "id": "k2",
+      "text": "2",
+      "x": 1460.0,
+      "y": 601.12,
+      "size": 42,
+      "gn": 1,
+      "align": "center",
+      "color": "blue"
+     }
+    ],
+    "n2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1200,
+        250
+       ],
+       [
+        1160,
+        540
+       ]
+      ],
+      "lw": 0.8
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1200,
+        250
+       ],
+       [
+        1260,
+        540
+       ]
+      ],
+      "lw": 0.8
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1200,
+        250
+       ],
+       [
+        1460,
+        540
+       ]
+      ],
+      "lw": 0.8
+     },
+     {
+      "type": "pt",
+      "x": 1160,
+      "y": 540
+     },
+     {
+      "type": "pt",
+      "x": 1260,
+      "y": 540
+     },
+     {
+      "type": "pt",
+      "x": 1460,
+      "y": 540
+     }
+    ],
+    "n3": [
+     {
+      "type": "hatch",
+      "pts": [
+       [
+        1200,
+        250
+       ],
+       [
+        1060,
+        540
+       ],
+       [
+        1360,
+        540
+       ]
+      ],
+      "color": "yellow"
+     },
+     {
+      "type": "hatch",
+      "pts": [
+       [
+        1200,
+        250
+       ],
+       [
+        1360,
+        540
+       ],
+       [
+        1560,
+        540
+       ]
+      ],
+      "color": "blue"
+     },
+     {
+      "type": "underline",
+      "target": "#e1",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 2
+  },
+  {
+   "say": "[[o1]]그래서 작은 삼각형 하나의 넓이는 40 나누기 5, [[o1b]]8이에요. [[o2]]삼각형 에이비디는 작은 삼각형 세 개니까 8 곱하기 3이고, [[o3]]이것은 40에 5분의 3을 곱한 것과 같아요. 전체가 다섯 칸이고 그중 세 칸이니까요. [[o4]]그래서 삼각형 에이비디는 [[o4-s1]]24, [[o5]]삼각형 에이디씨는 두 칸이니까 16입니다.",
+   "actions": {
+    "o1": [
+     {
+      "type": "write",
+      "id": "x1",
+      "text": "40÷5",
+      "x": 1040,
+      "y": 650,
+      "size": 50,
+      "gn": 4
+     }
+    ],
+    "o1b": [
+     {
+      "type": "write",
+      "id": "x1b",
+      "text": "=8",
+      "x": 0,
+      "y": 650,
+      "size": 50,
+      "after": "x1",
+      "gn": 2,
+      "gap": 2
+     },
+     {
+      "type": "write",
+      "id": "x80",
+      "text": "8",
+      "x": 1128.0,
+      "y": 495.68,
+      "size": 38,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "x81",
+      "text": "8",
+      "x": 1208.0,
+      "y": 495.68,
+      "size": 38,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "x82",
+      "text": "8",
+      "x": 1288.0,
+      "y": 495.68,
+      "size": 38,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "x83",
+      "text": "8",
+      "x": 1368.0,
+      "y": 495.68,
+      "size": 38,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "x84",
+      "text": "8",
+      "x": 1448.0,
+      "y": 495.68,
+      "size": 38,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "o2": [
+     {
+      "type": "write",
+      "id": "x2",
+      "text": "△ABD=8×3",
+      "x": 1040,
+      "y": 755,
+      "size": 50,
+      "gn": 8
+     },
+     {
+      "type": "underline",
+      "target": "#e2",
+      "style": "line"
+     }
+    ],
+    "o3": [
+     {
+      "type": "write",
+      "id": "x2b",
+      "text": "=40×\\f{3}{5}",
+      "x": 0,
+      "y": 755,
+      "size": 50,
+      "after": "x2",
+      "gn": 7,
+      "color": "yellow",
+      "gap": 8
+     }
+    ],
+    "o4": [
+     {
+      "type": "write",
+      "id": "x2c",
+      "text": "=24",
+      "x": 0,
+      "y": 755,
+      "size": 50,
+      "after": "x2b",
+      "gn": 3,
+      "gap": 22
+     }
+    ],
+    "o4-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "x2c",
+       "from": 1,
+       "to": 2
+      },
+      "pad": 6
+     }
+    ],
+    "o5": [
+     {
+      "type": "write",
+      "id": "x3",
+      "text": "△ADC=8×2=16",
+      "x": 1040,
+      "y": 855,
+      "size": 50,
+      "gn": 11
+     }
+    ]
+   }
+  },
+  {
+   "say": "여기서 자주 하는 실수가 있어요. 3 대 2를 보고 [[p1]]40에 2분의 3을 곱하는 거예요. [[p2]]그러면 60이 나오는데, 삼각형 에이비디는 삼각형 에이비씨의 일부라서 [[p2b]]전체인 40보다 클 수 없어요. 3 대 2를 그대로 분수로 만들지 말고, [[p3]]비의 두 수를 더한 [[p3-s1]]5를 분모로 써야 합니다.",
+   "actions": {
+    "p1": [
+     {
+      "type": "write",
+      "id": "x4",
+      "text": "40×\\f{3}{2}",
+      "x": 1040,
+      "y": 955,
+      "size": 50,
+      "gn": 6,
+      "color": "pink"
+     }
+    ],
+    "p2": [
+     {
+      "type": "write",
+      "id": "x4b",
+      "text": "=60",
+      "x": 0,
+      "y": 955,
+      "size": 50,
+      "after": "x4",
+      "gn": 3,
+      "color": "pink",
+      "gap": 8
+     }
+    ],
+    "p2b": [
+     {
+      "type": "strike",
+      "target": {
+       "ref": "x4",
+       "from": 0,
+       "to": 99
+      }
+     },
+     {
+      "type": "strike",
+      "target": {
+       "ref": "x4b",
+       "from": 0,
+       "to": 99
+      }
+     },
+     {
+      "type": "write",
+      "id": "x4c",
+      "text": "← 전체 40보다 크다",
+      "x": 0,
+      "y": 955,
+      "size": 44,
+      "after": "x4b",
+      "gn": 12,
+      "color": "pink",
+      "gap": 40
+     },
+     {
+      "type": "underline",
+      "target": "#e4",
+      "style": "line"
+     }
+    ],
+    "p3": [
+     {
+      "type": "underline",
+      "target": "#e3",
+      "style": "line"
+     }
+    ],
+    "p3-s1": [
+     {
+      "type": "circle",
+      "target": {
+       "ref": "x2b",
+       "from": 6,
+       "to": 6
+      },
+      "pad": 4,
+      "color": "yellow"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[e0]]이 성질을 사다리꼴에 써 볼게요. [[e1]]변 에이디와 비씨가 평행한 사다리꼴 에이비씨디에서 두 대각선의 교점을 오라고 해요. [[e2]]삼각형 에이비씨와 [[e3]]삼각형 디비씨는 밑변 비씨가 공통이고, 꼭짓점 에이와 디가 비씨에 평행한 직선 위에 있으니까 [[e4]]넓이가 같아요.",
+   "actions": {
+    "e0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-3",
+      "style": "line"
+     },
+     {
+      "type": "underline",
+      "target": "#p3",
+      "style": "line"
+     }
+    ],
+    "e1": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1287.0,
+        280.4
+       ],
+       [
+        1300.0,
+        270.0
+       ],
+       [
+        1287.0,
+        259.6
+       ]
+      ],
+      "color": "white"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1514.5,
+        510.4
+       ],
+       [
+        1527.5,
+        500.0
+       ],
+       [
+        1514.5,
+        489.6
+       ]
+      ],
+      "color": "white"
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1180,
+        270
+       ],
+       [
+        1060,
+        500
+       ],
+       [
+        1610,
+        500
+       ],
+       [
+        1420,
+        270
+       ]
+      ],
+      "closed": true,
+      "sides": true
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1180,
+        270
+       ],
+       [
+        1610,
+        500
+       ]
+      ]
+     },
+     {
+      "type": "line",
+      "pts": [
+       [
+        1060,
+        500
+       ],
+       [
+        1420,
+        270
+       ]
+      ]
+     },
+     {
+      "type": "pt",
+      "x": 1310.6,
+      "y": 339.9
+     },
+     {
+      "type": "write",
+      "id": "oA",
+      "text": "A",
+      "x": 1170,
+      "y": 253.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "oD",
+      "text": "D",
+      "x": 1430,
+      "y": 253.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "oB",
+      "text": "B",
+      "x": 1030,
+      "y": 545.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "oC",
+      "text": "C",
+      "x": 1640,
+      "y": 545.84,
+      "size": 44,
+      "gn": 1,
+      "align": "center"
+     },
+     {
+      "type": "write",
+      "id": "oO",
+      "text": "O",
+      "x": 1310.6,
+      "y": 397.58,
+      "size": 38,
+      "gn": 1,
+      "align": "center"
+     }
+    ],
+    "e2": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1180,
+        270
+       ],
+       [
+        1060,
+        500
+       ],
+       [
+        1610,
+        500
+       ]
+      ],
+      "closed": true,
+      "color": "yellow",
+      "lw": 1.3
+     }
+    ],
+    "e3": [
+     {
+      "type": "line",
+      "pts": [
+       [
+        1420,
+        270
+       ],
+       [
+        1060,
+        500
+       ],
+       [
+        1610,
+        500
+       ]
+      ],
+      "closed": true,
+      "color": "blue",
+      "lw": 1.3
+     }
+    ],
+    "e4": [
+     {
+      "type": "write",
+      "id": "k1",
+      "text": "△ABC=△DBC",
+      "x": 1040,
+      "y": 620,
+      "size": 50,
+      "gn": 9
+     },
+     {
+      "type": "underline",
+      "target": "#s1",
+      "style": "line"
+     }
+    ]
+   },
+   "screen": 3
+  },
+  {
+   "say": "[[f1]]두 삼각형에서 똑같이 삼각형 오비씨를 빼 볼게요. [[f2]]그러면 남은 삼각형 에이비오와 [[f3]]삼각형 디오씨의 넓이가 같습니다. 겹치는 부분을 똑같이 빼도 남은 넓이는 같은 거죠.",
+   "actions": {
+    "f1": [
+     {
+      "type": "hatch",
+      "pts": [
+       [
+        1310.6,
+        339.9
+       ],
+       [
+        1060,
+        500
+       ],
+       [
+        1610,
+        500
+       ]
+      ],
+      "color": "white"
+     },
+     {
+      "type": "write",
+      "id": "k2",
+      "text": "△ABC−△OBC=△DBC−△OBC",
+      "x": 1040,
+      "y": 720,
+      "size": 50,
+      "gn": 19
+     }
+    ],
+    "f2": [
+     {
+      "type": "hatch",
+      "pts": [
+       [
+        1180,
+        270
+       ],
+       [
+        1060,
+        500
+       ],
+       [
+        1310.6,
+        339.9
+       ]
+      ],
+      "color": "pink"
+     }
+    ],
+    "f3": [
+     {
+      "type": "hatch",
+      "pts": [
+       [
+        1420,
+        270
+       ],
+       [
+        1310.6,
+        339.9
+       ],
+       [
+        1610,
+        500
+       ]
+      ],
+      "color": "pink"
+     },
+     {
+      "type": "write",
+      "id": "k3",
+      "text": "△ABO=△DOC",
+      "x": 1040,
+      "y": 820,
+      "size": 50,
+      "gn": 9,
+      "color": "pink"
+     },
+     {
+      "type": "underline",
+      "target": "#s2",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  {
+   "say": "[[q0]]확인 문제입니다. 첫 번째, [[q0-s1]]직선 엘과 엠은 평행해요. 에이와 디는 엘 위에, 비와 씨는 엠 위에 있어요. 삼각형 에이비씨의 넓이는 32제곱센티미터예요. 삼각형 디비씨의 넓이를 구해 볼게요.[[q0-s1e]] 두 삼각형은 밑변이 비씨로 같고 높이도 같으니까 [[q0b]]삼각형 디비씨와 삼각형 에이비씨는 넓이가 같아요. [[q1]]삼각형 디비씨의 넓이는 32제곱센티미터입니다.",
+   "actions": {
+    "q0": [
+     {
+      "type": "underline",
+      "target": "#page-heading-4",
+      "style": "line"
+     }
+    ],
+    "q0-s1": [
+     {
+      "type": "underline",
+      "target": "#q1",
+      "style": "line",
+      "until": "q0-s1e"
+     }
+    ],
+    "q0b": [
+     {
+      "type": "write",
+      "id": "r1",
+      "text": "1. △DBC=△ABC",
+      "x": 1000,
+      "y": 290,
+      "size": 50,
+      "gn": 12
+     }
+    ],
+    "q1": [
+     {
+      "type": "write",
+      "id": "r1b",
+      "text": "∴ △DBC=32(cm^2)",
+      "x": 1076,
+      "y": 390,
+      "size": 50,
+      "gn": 14
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r1b",
+       "from": 7,
+       "to": 13
+      },
+      "pad": 6
+     }
+    ]
+   },
+   "screen": 4
+  },
+  {
+   "say": "두 번째, [[r0]]평행한 직선 엘과 엠이 있어요. 디는 엘 위에, 비와 씨는 엠 위에 있어요. 비씨는 8센티미터, 두 직선 사이의 거리는 7센티미터예요. 삼각형 디비씨의 넓이를 구해 볼게요.[[r0e]] 삼각형 디비씨의 높이는 꼭짓점 디에서 직선 비씨에 내린 수선의 길이예요. 수선의 발이 밑변의 연장선에 있어도 같은 방법으로 높이를 재요. [[r1]]이 높이는 두 평행선 사이의 거리 7센티미터예요. [[r2]]그래서 넓이는 2분의 1 곱하기 8 곱하기 7, [[r3]]28제곱센티미터입니다. 꼭짓점 디가 직선 엘 위 어디에 있어도 넓이는 같아요.",
+   "actions": {
+    "r0": [
+     {
+      "type": "underline",
+      "target": "#q2",
+      "style": "line",
+      "until": "r0e"
+     }
+    ],
+    "r1": [
+     {
+      "type": "write",
+      "id": "r2",
+      "text": "2. (높이)=7(cm)",
+      "x": 1000,
+      "y": 560,
+      "size": 50,
+      "gn": 13
+     }
+    ],
+    "r2": [
+     {
+      "type": "write",
+      "id": "r3",
+      "text": "△DBC=\\f{1}{2}×8×7",
+      "x": 1076,
+      "y": 670,
+      "size": 50,
+      "gn": 12
+     }
+    ],
+    "r3": [
+     {
+      "type": "write",
+      "id": "r3b",
+      "text": "∴ △DBC=28(cm^2)",
+      "x": 1076,
+      "y": 780,
+      "size": 50,
+      "gn": 14
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r3b",
+       "from": 7,
+       "to": 13
+      },
+      "pad": 6
+     }
+    ]
+   }
+  },
+  {
+   "say": "세 번째, [[q2]]삼각형 에이비씨에서 디는 비씨 위의 점이에요. 비디 대 디씨는 2 대 3이고, 삼각형 에이비씨의 넓이는 35제곱센티미터예요. 삼각형 에이비디의 넓이를 구해 볼게요.[[q2e]] [[q2-s1]]높이가 같은 두 삼각형의 넓이의 비는 밑변의 길이의 비와 같아요. [[q3]]삼각형 에이비디와 에이디씨의 넓이의 비가 2 대 3이니까, 전체를 다섯 칸으로 보면 삼각형 에이비디는 그중 두 칸이에요. [[q4]]삼각형 에이비디는 35의 5분의 2인 14제곱센티미터예요.",
+   "actions": {
+    "q2": [
+     {
+      "type": "underline",
+      "target": "#q3",
+      "style": "line",
+      "until": "q2e"
+     }
+    ],
+    "q2-s1": [
+     {
+      "type": "underline",
+      "target": "#page-heading-5",
+      "style": "line"
+     }
+    ],
+    "q3": [
+     {
+      "type": "write",
+      "id": "r4",
+      "text": "3. △ABD:△ADC=2:3",
+      "x": 1000,
+      "y": 290,
+      "size": 50,
+      "gn": 16
+     }
+    ],
+    "q4": [
+     {
+      "type": "write",
+      "id": "r5",
+      "text": "35×\\f{2}{5}, ∴ △ABD=14(cm^2)",
+      "x": 1076,
+      "y": 405,
+      "size": 50,
+      "gn": 22
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r5",
+       "from": 15,
+       "to": 21
+      },
+      "pad": 6
+     }
+    ]
+   },
+   "screen": 5
+  },
+  {
+   "say": "네 번째, [[q5]]사다리꼴 에이비씨디에서 에이디와 비씨는 평행해요. 두 대각선의 교점은 오예요. 삼각형 에이비씨는 30제곱센티미터, 오비씨는 18제곱센티미터예요. 삼각형 디오씨의 넓이를 구해 볼게요.[[q5e]] 사다리꼴에서 삼각형 에이비씨와 디비씨의 넓이가 같으니까 [[q6]]삼각형 디비씨도 삼각형 에이비씨와 같은 30제곱센티미터예요. [[q7]]여기서 삼각형 오비씨를 빼면 삼각형 디오씨는 12제곱센티미터입니다. 오늘은 밑변이 같고 꼭짓점이 평행선 위에 있으면 넓이가 같다는 것, 높이가 같은 두 삼각형의 넓이의 비는 밑변의 길이의 비와 같다는 것을 배웠어요. 다음 시간부터는 도형의 닮음을 배워 보겠습니다.",
+   "actions": {
+    "q5": [
+     {
+      "type": "underline",
+      "target": "#q4",
+      "style": "line",
+      "until": "q5e"
+     }
+    ],
+    "q6": [
+     {
+      "type": "write",
+      "id": "r6",
+      "text": "4. △DBC=△ABC=30(cm^2)",
+      "x": 1000,
+      "y": 600,
+      "size": 50,
+      "gn": 20
+     }
+    ],
+    "q7": [
+     {
+      "type": "write",
+      "id": "r7",
+      "text": "30−18, ∴ △DOC=12(cm^2)",
+      "x": 1076,
+      "y": 715,
+      "size": 50,
+      "gn": 21
+     },
+     {
+      "type": "circle",
+      "target": {
+       "ref": "r7",
+       "from": 14,
+       "to": 20
+      },
+      "pad": 6
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -23,6 +23,7 @@ import {
   ERROR_LOG_HEADER,
   type ClientErrorKind,
 } from "@/contracts/errorLogValues";
+import { stripUrlDetails } from "./stripUrlDetails";
 
 /** 모았다가 보내는 간격 — 같은 오류가 쏟아지면 이 사이에 묶인다 */
 export const CLIENT_REPORT_FLUSH_MS = 2000;
@@ -58,8 +59,10 @@ type State = {
 };
 let state: State | undefined;
 
-const clip = (text: string, max: number) =>
-  text.length > max ? `${text.slice(0, max - 1)}…` : text;
+const clip = (raw: string, max: number) => {
+  const text = stripUrlDetails(raw);
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+};
 const pagePath = () =>
   clip(
     typeof location === "undefined" ? "" : location.pathname,
@@ -146,6 +149,7 @@ async function flush(current: State) {
     const response = await current.send(CLIENT_LOG_ENDPOINT, {
       method: "POST",
       keepalive: true,
+      referrerPolicy: "no-referrer",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ events }),
     });
@@ -170,12 +174,20 @@ function flushOnLeave(current: State) {
   const body = JSON.stringify({ events });
   try {
     if (
+      // 쿼리가 있으면 Referer를 끌 수 있는 keepalive 전송을 쓴다.
+      !location.search &&
+      !location.hash &&
       typeof navigator !== "undefined" &&
       typeof navigator.sendBeacon === "function"
     )
       if (navigator.sendBeacon(CLIENT_LOG_ENDPOINT, body)) return;
     void current
-      .send(CLIENT_LOG_ENDPOINT, { method: "POST", keepalive: true, body })
+      .send(CLIENT_LOG_ENDPOINT, {
+        method: "POST",
+        keepalive: true,
+        referrerPolicy: "no-referrer",
+        body,
+      })
       .catch(() => undefined);
   } catch {
     // 떠나는 중 — 조용히
@@ -212,7 +224,7 @@ function onError(event: ErrorEvent) {
   const described =
     event.error !== undefined ? describe(event.error) : { message: text };
   const where = event.filename
-    ? `\n@ ${event.filename}:${event.lineno ?? 0}:${event.colno ?? 0}`
+    ? `\n@ ${stripUrlDetails(event.filename)}:${event.lineno ?? 0}:${event.colno ?? 0}`
     : "";
   reportClientError({
     kind: "client-exception",

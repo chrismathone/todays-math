@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-3-3-various",
+    "unitCode": "J20303",
+    "grade": "중2",
+    "chapter": "3. 방정식",
+    "section": "여러 가지 연립방정식의 풀이"
+  },
+  "sourceRevision": "54d019ebe01d72a26315724cbb227a79f484742870eef25e2f972156b288d4da",
+  "editionRevision": "dbd4d1826ab20f95f4fd1b127406dd4530efdb5111f57449e4f91c098b4b9a44",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-3-3-various",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [
+    {
+      "id": "instruction-1",
+      "kind": "instruction",
+      "markdown": "다음 연립방정식을 푸시오.",
+      "problemNumbers": [
+        1,
+        2
+      ],
+      "source": {
+        "screen": 4,
+        "block": 0,
+        "anchors": [
+          "q0"
+        ]
+      }
+    }
+  ],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [
+        "instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "question-4-1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 9,
+            "marker": "read10_1",
+            "action": 0,
+            "target": "#question-4-1",
+            "until": "read10_1e"
+          }
+        ]
+      },
+      "prompt": "$0.2x+0.3y=0.8$ ⋯ ①, $\\frac{x}{2}-\\frac{y}{4}=0$ ⋯ ②",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=1, y=2",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "m3",
+            "action": 1,
+            "ref": "r4"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=1, y=2",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "m3",
+            "action": 2,
+            "ref": "r4",
+            "from": 2,
+            "to": 9
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "①×10 :",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "multiply10",
+            "action": 0,
+            "ref": "r1l"
+          }
+        },
+        {
+          "latex": "2x+3y=8",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "multiply10",
+            "action": 1,
+            "ref": "r1"
+          }
+        },
+        {
+          "latex": "②×4 :",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "m1",
+            "action": 0,
+            "ref": "r2l"
+          }
+        },
+        {
+          "latex": "2x−y=0",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "m2",
+            "action": 0,
+            "ref": "r2"
+          }
+        },
+        {
+          "latex": "빼면 4y=8, y=2",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "m3",
+            "action": 0,
+            "ref": "r3"
+          }
+        },
+        {
+          "latex": "∴ x=1, y=2",
+          "source": {
+            "screen": 4,
+            "segment": 9,
+            "marker": "m3",
+            "action": 1,
+            "ref": "r4"
+          }
+        }
+      ],
+      "id": "lecture:m2-3-3-various:1",
+      "externalId": "lecture:m2-3-3-various:1:dbd4d1826ab20f95f4fd1b12",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=1$, $y=2$"
+      },
+      "solution": {
+        "markdown": "첫 식에 10, 둘째 식에 4를 곱하면 $2x+3y=8$, $2x-y=0$이다. 둘을 빼고 대입해 해를 얻는다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 첫 식에 10, 둘째 식에 4를 곱하면 $2x+3y=8$, $2x-y=0$이다. 둘을 빼고 대입해 해를 얻는다.",
+        "원식에 넣으면 $0.2+0.6=0.8$이며 $\\frac12-\\frac24=0$이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [
+        "instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "question-4-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 10,
+            "marker": "read11_1",
+            "action": 0,
+            "target": "#question-4-2",
+            "until": "read11_1e"
+          }
+        ]
+      },
+      "prompt": "$3x-y=x+y=4$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ x=2, y=2",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "n3",
+            "action": 0,
+            "ref": "r7"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "x=2, y=2",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "n3",
+            "action": 1,
+            "ref": "r7",
+            "from": 2,
+            "to": 9
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "3x−y=4, x+y=4",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "n1",
+            "action": 0,
+            "ref": "r5"
+          }
+        },
+        {
+          "latex": "더하면 4x=8, x=2",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "n2",
+            "action": 0,
+            "ref": "r6"
+          }
+        },
+        {
+          "latex": "∴ x=2, y=2",
+          "source": {
+            "screen": 4,
+            "segment": 10,
+            "marker": "n3",
+            "action": 0,
+            "ref": "r7"
+          }
+        }
+      ],
+      "id": "lecture:m2-3-3-various:2",
+      "externalId": "lecture:m2-3-3-various:2:dbd4d1826ab20f95f4fd1b12",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$x=2$, $y=2$"
+      },
+      "solution": {
+        "markdown": "두 식을 $3x-y=4$, $x+y=4$로 놓고 더하면 $4x=8$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 두 식을 $3x-y=4$, $x+y=4$로 놓고 더하면 $4x=8$이다.",
+        "$3(2)-2=2+2=4$로 세 값이 모두 같다."
+      ]
+    }
+  ],
+  "structure": {
+    "scopeRevision": "3a82448c379ee352dd6f309ca4a014bc97d0db140614a1ee5a6f1fcab23c5f8b"
+  }
+}

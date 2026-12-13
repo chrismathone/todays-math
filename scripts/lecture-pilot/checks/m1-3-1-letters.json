@@ -1,0 +1,389 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m1-3-1-letters",
+    "unitCode": "J10301",
+    "grade": "중1",
+    "chapter": "3. 방정식",
+    "section": "문자의 사용과 식의 값"
+  },
+  "sourceRevision": "751d81a476c2548f939685862625e717cf292e323640437c4c821d334b955896",
+  "editionRevision": "d4c4361879b7bbffca29b53a82f8f9305c43050e2815040f487096665fcabc43",
+  "video": {
+    "registrationJobId": "lecture-pilot:m1-3-1-letters",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "q1"
+            ]
+          },
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "q1a",
+              "q1b"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "read_q1",
+            "action": 0,
+            "target": "#q1",
+            "until": "read_q1_end"
+          },
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "read_q1a",
+            "action": 0,
+            "target": "#q1a",
+            "until": "read_q1a_end"
+          },
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "read_q1b",
+            "action": 0,
+            "target": "#q1b",
+            "until": "read_q1b_end"
+          }
+        ]
+      },
+      "prompt": "기호를 생략하여 나타내시오. (1) $y\\times x\\times(-4)$ (2) $a\\div5\\times b$",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ -4xy",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "-4xy",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o1",
+            "action": 1,
+            "ref": "a1",
+            "from": 6,
+            "to": 9
+          }
+        },
+        {
+          "kind": "therefore",
+          "latex": "∴   \\frac{ab}{5}",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a2"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "\\frac{ab}{5}",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o2-s1",
+            "action": 0,
+            "ref": "a2",
+            "from": 19,
+            "to": 22
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "(1) ∴ -4xy",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o1",
+            "action": 0,
+            "ref": "a1"
+          }
+        },
+        {
+          "latex": "(2) \\frac{a}{5} × b    ∴   \\frac{ab}{5}",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o2",
+            "action": 0,
+            "ref": "a2"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-1-letters:1",
+      "externalId": "lecture:m1-3-1-letters:1:d4c4361879b7bbffca29b53a",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "(1) $-4xy$ (2) $\\frac{ab}{5}$"
+      },
+      "solution": {
+        "markdown": "(1) 수 -4를 앞에, 문자를 순서대로 적는다. (2) 5로 나누는 것을 분모로 쓰고 $b$를 분자에 곱한다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. (1) 수 -4를 앞에, 문자를 순서대로 적는다. (2) 5로 나누는 것을 분모로 쓰고 $b$를 분자에 곱한다.",
+        "(1) 곱셈 기호를 복원하고 순서를 바꾸면 원식이다. (2) $\\frac{ab}5$는 $a$를 5로 나눈 뒤 $b$를 곱한 값이다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "q2",
+              "q2b"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 15,
+            "marker": "read_q2",
+            "action": 0,
+            "target": "#q2",
+            "until": "read_q2_end"
+          },
+          {
+            "screen": 4,
+            "segment": 15,
+            "marker": "read_q2b",
+            "action": 0,
+            "target": "#q2b",
+            "until": "read_q2b_end"
+          }
+        ]
+      },
+      "prompt": "한 자루에 $x$원인 연필 3자루와 500원짜리 지우개 1개의 값을 식으로 나타내시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ (3x+500)원",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p2",
+            "action": 0,
+            "ref": "a5"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "(3x+500)원",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p2",
+            "action": 1,
+            "ref": "a5",
+            "from": 2,
+            "to": 10
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "연필 : 3x원",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p0-s1",
+            "action": 0,
+            "ref": "a3"
+          }
+        },
+        {
+          "latex": "지우개 : 500원",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p1",
+            "action": 0,
+            "ref": "a4"
+          }
+        },
+        {
+          "latex": "∴ (3x+500)원",
+          "source": {
+            "screen": 4,
+            "segment": 15,
+            "marker": "p2",
+            "action": 0,
+            "ref": "a5"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-1-letters:2",
+      "externalId": "lecture:m1-3-1-letters:2:d4c4361879b7bbffca29b53a",
+      "questionType": "단답형",
+      "problemType": "활용",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$(3x+500)$원"
+      },
+      "solution": {
+        "markdown": "연필 세 자루 가격은 $3x$원이다. 지우개 값 500원을 더한다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 연필 세 자루 가격은 $3x$원이다. 지우개 값 500원을 더한다.",
+        "연필 가격을 원래처럼 $x+x+x$로 풀어 쓰고 500원을 더하면 같은 식이다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 3,
+            "anchors": [
+              "q3"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 16,
+            "marker": "read_q3",
+            "action": 0,
+            "target": "#q3",
+            "until": "read_q3_end"
+          }
+        ]
+      },
+      "prompt": "$x=-3$일 때, $x^2-2x$의 값을 구하시오.",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ 15",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q3",
+            "action": 0,
+            "ref": "a8"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "15",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q3",
+            "action": 1,
+            "ref": "a8",
+            "from": 4,
+            "to": 5
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "(-3)^2-2×(-3)",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q1",
+            "action": 0,
+            "ref": "a6"
+          }
+        },
+        {
+          "latex": "=9+6",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q2",
+            "action": 0,
+            "ref": "a7"
+          }
+        },
+        {
+          "latex": "∴ 15",
+          "source": {
+            "screen": 4,
+            "segment": 16,
+            "marker": "q3",
+            "action": 0,
+            "ref": "a8"
+          }
+        }
+      ],
+      "id": "lecture:m1-3-1-letters:3",
+      "externalId": "lecture:m1-3-1-letters:3:d4c4361879b7bbffca29b53a",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "15"
+      },
+      "solution": {
+        "markdown": "$(-3)^2-2(-3)=9+6=15$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. $(-3)^2-2(-3)=9+6=15$이다.",
+        "$x(x-2)$로 묶고 -3을 넣으면 $(-3)(-5)=15$이다."
+      ]
+    }
+  ]
+}

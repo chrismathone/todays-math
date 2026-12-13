@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "lecture": {
+    "id": "m2-4-5-equation",
+    "unitCode": "J20405",
+    "grade": "중2",
+    "chapter": "4. 함수",
+    "section": "일차함수의 식 구하기"
+  },
+  "sourceRevision": "f76d0392b1902de22b69fd95b1cca7bc7a60d6a8b5a8d8ded4b5d50facd3aa42",
+  "editionRevision": "29659664d9b50db321645e474a4a796f6df2a4ca5bc366ab0c5903e6109dc7ea",
+  "video": {
+    "registrationJobId": "lecture-pilot:m2-4-5-equation",
+    "conceptLectureId": null,
+    "assetRevision": null,
+    "sourceRevision": null
+  },
+  "review": {
+    "status": "needs-independent-review",
+    "reviewedBy": null,
+    "reviewedEditionRevision": null
+  },
+  "sharedMaterials": [
+    {
+      "id": "textbook-instruction-1",
+      "kind": "instruction",
+      "markdown": "다음 직선의 방정식을 구하시오.",
+      "problemNumbers": [
+        1,
+        2,
+        3
+      ],
+      "source": {
+        "kind": "textbook-supplement"
+      }
+    }
+  ],
+  "drawingEvidence": [],
+  "problems": [
+    {
+      "ordinal": 1,
+      "displayNumber": "1.",
+      "sharedMaterialIds": [
+        "textbook-instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 0,
+            "anchors": [
+              "question-4-0"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 12,
+            "marker": "read13_1",
+            "action": 0,
+            "target": "#question-4-0",
+            "until": "read13_1e"
+          }
+        ]
+      },
+      "prompt": "기울기가 4이고 점 $(-1, 2)$를 지나는 직선",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ y=4x+6",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2",
+            "action": 0,
+            "ref": "q1b"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "y=4x+6",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2",
+            "action": 1,
+            "ref": "q1b",
+            "from": 2,
+            "to": 99
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "2=4×(−1)+b → b=6",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m1",
+            "action": 0,
+            "ref": "q1a"
+          }
+        },
+        {
+          "latex": "∴ y=4x+6",
+          "source": {
+            "screen": 4,
+            "segment": 12,
+            "marker": "m2",
+            "action": 0,
+            "ref": "q1b"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-5-equation:1",
+      "externalId": "lecture:m2-4-5-equation:1:29659664d9b50db321645e47",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$y=4x+6$"
+      },
+      "solution": {
+        "markdown": "기울기를 넣은 $y=4x+b$에 $(-1,2)$를 대입하면 $b=6$이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 기울기를 넣은 $y=4x+b$에 $(-1,2)$를 대입하면 $b=6$이다.",
+        "관계식에서 $x=-1$일 때 $y=2$이고 $x$가 한 단위 증가할 때 $y$가 4 증가한다."
+      ]
+    },
+    {
+      "ordinal": 2,
+      "displayNumber": "2.",
+      "sharedMaterialIds": [
+        "textbook-instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 1,
+            "anchors": [
+              "question-4-1"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 13,
+            "marker": "read14_1",
+            "action": 0,
+            "target": "#question-4-1",
+            "until": "read14_1e"
+          }
+        ]
+      },
+      "prompt": "두 점 $(-2, 5)$, $(1, -1)$을 지나는 직선",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ y=−2x+1",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n4",
+            "action": 0,
+            "ref": "q2d"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "y=−2x+1",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n4",
+            "action": 1,
+            "ref": "q2d",
+            "from": 2,
+            "to": 99
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "기울기=\\frac{−1−5}{1−(−2)}",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n1",
+            "action": 0,
+            "ref": "q2a"
+          }
+        },
+        {
+          "latex": "=−2",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n2",
+            "action": 0,
+            "ref": "q2b"
+          }
+        },
+        {
+          "latex": "5=−2×(−2)+b → b=1",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n3",
+            "action": 0,
+            "ref": "q2c"
+          }
+        },
+        {
+          "latex": "∴ y=−2x+1",
+          "source": {
+            "screen": 4,
+            "segment": 13,
+            "marker": "n4",
+            "action": 0,
+            "ref": "q2d"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-5-equation:2",
+      "externalId": "lecture:m2-4-5-equation:2:29659664d9b50db321645e47",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$y=-2x+1$"
+      },
+      "solution": {
+        "markdown": "두 점의 기울기는 $(-1-5)/(1-(-2))=-2$다. 첫째 점을 대입하면 절편은 1이다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 두 점의 기울기는 $(-1-5)/(1-(-2))=-2$다. 첫째 점을 대입하면 절편은 1이다.",
+        "두 $x$값 -2, 1을 답에 넣으면 각각 5, -1이 나온다."
+      ]
+    },
+    {
+      "ordinal": 3,
+      "displayNumber": "3.",
+      "sharedMaterialIds": [
+        "textbook-instruction-1"
+      ],
+      "source": {
+        "blocks": [
+          {
+            "screen": 4,
+            "block": 2,
+            "anchors": [
+              "question-4-2"
+            ]
+          }
+        ],
+        "readMarkers": [
+          {
+            "screen": 4,
+            "segment": 14,
+            "marker": "read15_1",
+            "action": 0,
+            "target": "#question-4-2",
+            "until": "read15_1e"
+          }
+        ]
+      },
+      "prompt": "$x$절편이 $-3$, $y$절편이 2인 직선",
+      "choices": [],
+      "answerCandidates": [
+        {
+          "kind": "therefore",
+          "latex": "∴ y=\\frac{2}{3}x+2",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o3",
+            "action": 0,
+            "ref": "q3c"
+          }
+        },
+        {
+          "kind": "ring",
+          "latex": "y=\\frac{2}{3}x+2",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o3",
+            "action": 1,
+            "ref": "q3c",
+            "from": 2,
+            "to": 99
+          }
+        }
+      ],
+      "writingEvidence": [
+        {
+          "latex": "(−3, 0), (0, 2)",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o1",
+            "action": 0,
+            "ref": "q3a"
+          }
+        },
+        {
+          "latex": "기울기=\\frac{2−0}{0−(−3)}=\\frac{2}{3}",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o2",
+            "action": 0,
+            "ref": "q3b"
+          }
+        },
+        {
+          "latex": "∴ y=\\frac{2}{3}x+2",
+          "source": {
+            "screen": 4,
+            "segment": 14,
+            "marker": "o3",
+            "action": 0,
+            "ref": "q3c"
+          }
+        }
+      ],
+      "id": "lecture:m2-4-5-equation:3",
+      "externalId": "lecture:m2-4-5-equation:3:29659664d9b50db321645e47",
+      "questionType": "단답형",
+      "problemType": "계산",
+      "difficulty": "기본",
+      "figures": [],
+      "answer": {
+        "kind": "text",
+        "shortMarkdown": "$y=\\frac23x+2$"
+      },
+      "solution": {
+        "markdown": "절편으로부터 두 점은 $(-3,0)$, $(0,2)$다. 기울기는 $\\frac23$, $y$절편은 2다.",
+        "layout": "two-column"
+      },
+      "answerFigures": [],
+      "verification": [
+        "칠판과 같은 풀이로 검산. 절편으로부터 두 점은 $(-3,0)$, $(0,2)$다. 기울기는 $\\frac23$, $y$절편은 2다.",
+        "$x=0$이면 $y=2$이고 $y=0$으로 두고 풀면 $x=-3$이다."
+      ]
+    }
+  ],
+  "textbookSupplements": [
+    {
+      "kind": "material",
+      "id": "textbook-instruction-1",
+      "materialKind": "instruction",
+      "problems": [
+        1,
+        2,
+        3
+      ],
+      "markdown": "다음 직선의 방정식을 구하시오.",
+      "evidence": {
+        "kind": "narration",
+        "cues": [
+          {
+            "segment": 12,
+            "marker": "read13_1"
+          },
+          {
+            "segment": 13,
+            "marker": "read14_1"
+          },
+          {
+            "segment": 14,
+            "marker": "read15_1"
+          }
+        ]
+      }
+    }
+  ]
+}
