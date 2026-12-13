@@ -22,20 +22,7 @@ const checkDir = new URL("../../lecture-pilot/checks/", import.meta.url);
 const read = (id: string) => readFileSync(new URL(id + ".json", checkDir));
 const reviewsSchema = z.record(z.string(), approval);
 
-/** 별첨은 원천 파일을 손대지 않고도 실제 검수자의 판별 승인을 받을 수 있게 한다. */
-export function parseReviews(value: unknown) {
-  const records = z
-    .array(approval.extend({ lectureId: z.string() }))
-    .parse(value);
-  const entries = records.map(
-    ({ lectureId, ...review }) => [lectureId, review] as const,
-  );
-  requireValid(
-    new Set(entries.map(([id]) => id)).size === entries.length,
-    "중복된 강의 승인이 있습니다.",
-  );
-  return Object.fromEntries(entries);
-}
+export { parseReviews } from "./projection";
 
 export function projectLecture(raw: unknown, review?: unknown) {
   const file = sourceSchema.parse(raw);

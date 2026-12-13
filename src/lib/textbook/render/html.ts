@@ -15,6 +15,7 @@ import { RECOVERY_FRAME_CSS } from "./recoveryFrameCss";
 import { SOURCE_CHAPTER_CSS } from "./sourceChapterCss";
 import { SOURCE_PROBLEM_CSS } from "./sourceProblemCss";
 import { SOURCE_ACTIVITY_CSS } from "./sourceActivityCss";
+import { LECTURE_CHECK_CSS } from "./lectureCheckCss";
 import { dialoguePageProgress } from "./dialoguePageProgress";
 import {
   renderAutomaticIntroHtml,
@@ -63,7 +64,7 @@ export function renderBlockHtml(
 ): string {
   const projected = block as EditorialBlock;
   const stage = editorialStage(projected);
-  return `<div class="tb-editorial${block.semantic || block.dialogueGuide || block.dialogueLesson ? " tb-recovery" : ""} tb-editorial-${block.kind} tb-stage-${stage}" data-editorial-stage="${stage}"${block.semantic?.source ? ` data-source-kind="${esc(block.semantic.source.kind)}"${block.semantic.source.tone ? ` data-source-tone="${block.semantic.source.tone}"` : ""}` : ""}>${renderBlockContent(projected, resources, stage)}</div>`;
+  return `<div class="tb-editorial${block.semantic || block.dialogueGuide || block.dialogueLesson ? " tb-recovery" : ""} tb-editorial-${block.kind}${block.afterLecture ? " tb-after-lecture" : ""} tb-stage-${stage}" data-editorial-stage="${stage}"${block.semantic?.source ? ` data-source-kind="${esc(block.semantic.source.kind)}"${block.semantic.source.tone ? ` data-source-tone="${block.semantic.source.tone}"` : ""}` : ""}>${renderBlockContent(projected, resources, stage)}</div>`;
 }
 function renderBlockContent(
   block: EditorialBlock,
@@ -153,6 +154,7 @@ ${TEXTBOOK_SOLUTIONS_CSS}
 .tb-teacher-answer p{margin:0}
 .tb-blank-keyword>.tb-teacher-answer{text-align:center;top:auto;bottom:.25mm;min-width:0}
 .tb-problem-head>.tb-teacher-answer{left:auto;text-align:right;max-width:48%}
+${LECTURE_CHECK_CSS}
 `;
 
 /** 실제 꼬리말과 별책의 참조가 같은 레이블을 읽는다. */
@@ -284,7 +286,9 @@ export function renderPageHtml(
     return `<div class="tb-block${p.continuation ? " tb-continuation" : ""}" data-template-key="${esc(templates.get(block.id) ?? "")}" data-block-id="${esc(block.id)}"${block.semantic ? ` data-activity="${esc(block.semantic.activity)}"` : ""}${p.itemId ? ` data-item-id="${esc(p.itemId)}"` : ""} style="left:${p.xMm - offsetX}mm;top:${p.yMm - offsetY}mm;width:${p.widthMm}mm;height:${p.heightMm}mm"><div class="tb-block-inner">${renderBlockHtml(editorialBlock(p.continuation ? { ...block, continuedPage: true } : block, blockSection), resources)}</div></div>`;
   };
   const bodyBlocks = page.blocks.filter(
-    (placement) => blocks.get(placement.blockId)?.kind !== "heading",
+    (placement) =>
+      blocks.get(placement.blockId)?.kind !== "heading" ||
+      blocks.get(placement.blockId)?.afterLecture,
   );
   const headingPlacement = page.blocks.find(
     (placement) => blocks.get(placement.blockId)?.kind === "heading",
@@ -399,7 +403,9 @@ export function renderPageHtml(
     recovered && bodyBlocks.length
       ? page.blocks
           .filter(
-            (placement) => blocks.get(placement.blockId)?.kind === "heading",
+            (placement) =>
+              blocks.get(placement.blockId)?.kind === "heading" &&
+              !blocks.get(placement.blockId)?.afterLecture,
           )
           .map((placement) => placementHtml(placement))
           .join("") +
@@ -417,10 +423,26 @@ export function measurementHtml(
 ): string {
   return `<main class="tb-measure">${model.sections
     .flatMap((section) =>
-      section.blocks.map(
-        (block) =>
-          `<div class="tb-measure-block" data-template-key="${esc(section.templateKey)}" data-measure-id="${esc(block.id)}" style="width:${blockWidthMm(model.config, block)}mm${block.measurementMinHeightMm ? `;min-height:${block.measurementMinHeightMm}mm` : ""}">${renderBlockHtml(editorialBlock(block, section), resources)}</div>`,
-      ),
+      section.blocks.map((block) => {
+        const probe = (continued: boolean) => {
+          const attr = continued
+            ? "data-lecture-continuation"
+            : `data-measure-id="${esc(block.id)}"`;
+          const content = editorialBlock(
+            continued ? { ...block, continuedPage: true } : block,
+            section,
+          );
+          return `<div class="tb-measure-block" data-template-key="${esc(section.templateKey)}" ${attr} style="width:${blockWidthMm(model.config, block)}mm${block.measurementMinHeightMm ? `;min-height:${block.measurementMinHeightMm}mm` : ""}">${renderBlockHtml(content, resources)}</div>`;
+        };
+        return (
+          probe(false) +
+          (block.kind === "problem" &&
+          block.lectureCheck &&
+          block.lectureCheck.ordinal > 1
+            ? probe(true)
+            : "")
+        );
+      }),
     )
     .join("")}</main>`;
 }

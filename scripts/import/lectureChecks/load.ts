@@ -21,7 +21,12 @@ import {
   verifyFigures,
   type FigureReader,
 } from "./figures";
-import { LoadError, requireValid, type BankRow } from "./projection";
+import {
+  bankColumns as columns,
+  LoadError,
+  requireValid,
+  type BankRow,
+} from "./projection";
 import {
   buildLectureBatch,
   parseReviews,
@@ -57,38 +62,6 @@ type Unit = {
   section: string;
 };
 type Options = { apply: boolean; readFigure: FigureReader };
-const columns = [
-  "unit_id",
-  "source_file",
-  "question_number",
-  "external_id",
-  "family_key",
-  "source",
-  "pool",
-  "direct_use_allowed",
-  "review_status",
-  "solution_source",
-  "user_id",
-  "origin_problem_id",
-  "source_material_id",
-  "question_group_key",
-  "school",
-  "subject",
-  "exam_id",
-  "score",
-  "difficulty",
-  "problem_type",
-  "question_type",
-  "content",
-  "answer",
-  "solution",
-  "figure_source",
-  "figure_svg",
-  "figure_urls",
-  "figure_dims",
-  "figure_source_mm",
-  "choice_figure_index",
-] as const satisfies readonly (keyof BankRow)[];
 // 문항 묶음 키는 별도 검증 도구만 쓴다. 기존 행에서는 NULL인지 대조만 한다.
 const insertColumns = columns.filter((name) => name !== "question_group_key");
 // Prisma 원시 질의와 PGlite 모두 열거형을 같은 텍스트 값으로 돌려준다.

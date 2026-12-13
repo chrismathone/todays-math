@@ -18,6 +18,7 @@ import { ANSWER_CASE_GRID_STYLE } from "../answerLayout";
 import { dialogueMarkdownHtml, v15DisplayMarkdown } from "./dialogue";
 import { fractionChoiceRows } from "./fractionChoiceRows";
 import { renderSourceFragments } from "./semantic";
+import { renderLectureCheck } from "./lectureCheck";
 
 /** 자리표 한 줄(`figureSlots.ts` 가 자리 줄을 바꿔 넣은 것) — 가운데 글자가 자리의 차례다. */
 const SLOT_TOKEN_LINE = new RegExp(
@@ -93,6 +94,8 @@ export function renderProblemHtml(
   block: Extract<EditorialBlock, { kind: "problem" }>,
   resources: RenderResources,
 ): string {
+  if (block.lectureCheck)
+    return renderLectureCheck(block, block.lectureCheck, resources);
   const source = block.semantic?.source;
   const prose = source
     ? (text: string) => dialogueMarkdownHtml(v15DisplayMarkdown(text))

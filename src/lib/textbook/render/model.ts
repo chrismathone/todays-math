@@ -25,6 +25,8 @@ import { frozenConceptGroups } from "../conceptRows";
 import { memoryRowMarkdown } from "../conceptRows";
 import { recallDisplayRows, type RecallDisplayRow } from "./blocks/recall";
 import { renumberSnapshotSlots } from "../snapshotSlots";
+import type { TextbookLectureCheck } from "@/contracts/textbookLectureCheck.contract";
+import { lectureQrPolicy, studentRenderAssets } from "../lectureChecks";
 
 export {
   TEXTBOOK_RENDERER_VERSION,
@@ -67,6 +69,8 @@ type BlockBase = {
   dialogueScriptTotal?: number;
   memoryContinuationTitle?: string;
   continuedPage?: boolean;
+  afterLecture?: boolean;
+  lectureLesson?: boolean;
   sourceQuestionHeadHeightMm?: number;
   sourceQuestionPromptMinHeightMm?: number;
   sourceQuestionMainMinHeightMm?: number;
@@ -74,6 +78,65 @@ type BlockBase = {
   sourceWorkMarginTopMm?: number;
   sourceQuestionMinHeightMm?: number;
 };
+export type RenderLectureCheck = Pick<
+  TextbookLectureCheck,
+  | "lectureId"
+  | "ordinal"
+  | "displayNumber"
+  | "choices"
+  | "choicePresentation"
+  | "materials"
+  | "solutionLayout"
+> & {
+  title: string;
+  seconds: number;
+  workHeightMm?: number;
+  answerFigures?: TextbookLectureCheck["answerFigures"];
+  teacherOverlay?: TextbookLectureCheck["teacherOverlay"];
+};
+
+/** 강의 원천과 답 자료의 식별자는 학생 렌더링 자료에 복사하지 않는다. */
+function projectLecture(
+  check: TextbookLectureCheck,
+  variant: TextbookVariant,
+): RenderLectureCheck {
+  const {
+    lectureId,
+    ordinal,
+    displayNumber,
+    choices,
+    choicePresentation,
+    materials,
+    video,
+    answerFigures,
+    teacherOverlay,
+  } = check;
+  return {
+    lectureId,
+    ordinal,
+    displayNumber,
+    choices,
+    choicePresentation,
+    materials,
+    title: video.title,
+    seconds: video.seconds,
+    solutionLayout: check.solutionLayout,
+    ...(!teacherOverlay && answerFigures.length
+      ? {
+          workHeightMm: Math.max(
+            ...answerFigures.map(
+              (f) => (f.sourceWidthMm * f.heightPx) / f.widthPx,
+            ),
+          ),
+        }
+      : {}),
+    ...(variant === "answers" || (variant === "teacher" && !teacherOverlay)
+      ? { answerFigures }
+      : {}),
+    ...(variant === "teacher" && teacherOverlay ? { teacherOverlay } : {}),
+  };
+}
+
 export type RenderBlock = BlockBase &
   (
     | {
@@ -137,6 +200,7 @@ export type RenderBlock = BlockBase &
         content: string;
         figures: FigureRef[];
         questionType: string | null;
+        lectureCheck?: RenderLectureCheck;
         learningStage?: TextbookItem["learningStage"];
         layout: TextbookItem["layout"];
         qr: RenderQr | null;
@@ -211,6 +275,7 @@ export function createTextbookRenderModel(
   const concepts = new Map(
     (exchange.conceptIntegration?.concepts ?? []).map((c) => [c.conceptKey, c]),
   );
+  const { skipItems, skipConcepts } = lectureQrPolicy(exchange);
   const qrs = new Map(exchange.qrTargets.map((q) => [q.qrTargetId, q]));
   const conceptQrs = new Map(
     (exchange.conceptQrTargets ?? []).map((q) => [q.conceptKey, q]),
@@ -240,7 +305,8 @@ export function createTextbookRenderModel(
     editionId: exchange.edition.editionId,
     config: exchange.config,
     variant,
-    assets: exchange.assets,
+    assets:
+      variant === "student" ? studentRenderAssets(exchange) : exchange.assets,
     sections: exchange.units.flatMap((u) =>
       u.sections.map((s): RenderSection =>
         projectEditorialSection(
@@ -514,7 +580,9 @@ export function createTextbookRenderModel(
                   case "concept": {
                     const c = concepts.get(b.conceptKey);
                     if (!c) throw new Error(`Missing concept ${b.conceptKey}`);
-                    const qr = conceptQrs.get(c.conceptKey);
+                    const qr = skipConcepts.has(c.conceptKey)
+                      ? undefined
+                      : conceptQrs.get(c.conceptKey);
                     const groups = frozenConceptGroups(c);
                     const parts = groups.length
                       ? groups.map((group) => group.body)
@@ -561,10 +629,13 @@ export function createTextbookRenderModel(
                     const snapshot = snapshots.get(item.snapshotId);
                     if (!snapshot)
                       throw new Error(`Missing snapshot ${item.snapshotId}`);
-                    const qr = item.qrTargetId
-                      ? qrs.get(item.qrTargetId)
-                      : undefined;
                     const payload = snapshot.payload;
+                    const qr =
+                      item.qrTargetId &&
+                      !skipItems.has(item.itemId) &&
+                      !(variant === "answers" && payload.lectureCheck)
+                        ? qrs.get(item.qrTargetId)
+                        : undefined;
                     // The answer book is paginated on its own: an ordinary one-column problem
                     // takes the whole row there, its answer beside the question. The student
                     // variant and the saved layout are not touched.
@@ -579,12 +650,22 @@ export function createTextbookRenderModel(
                         itemId: item.itemId,
                         displayNumber: item.displayNumber,
                         // 그림 자리 `[그림:n]` 은 은행 `figureUrls` 차례다 — 엔진 SVG 가 맨 앞인 이 배열의 차례로 옮긴다(`snapshotSlots.ts`).
-                        content: renumberSnapshotSlots(
-                          payload.content,
-                          payload.figures,
-                          snapshot.rawSource?.figureSvgAssetId,
-                          payload.figures.map((_, index) => index),
-                        ),
+                        ...(payload.lectureCheck
+                          ? {
+                              lectureCheck: projectLecture(
+                                payload.lectureCheck,
+                                variant,
+                              ),
+                            }
+                          : {}),
+                        content:
+                          payload.lectureCheck?.prompt ??
+                          renumberSnapshotSlots(
+                            payload.content,
+                            payload.figures,
+                            snapshot.rawSource?.figureSvgAssetId,
+                            payload.figures.map((_, index) => index),
+                          ),
                         figures: payload.figures,
                         questionType: payload.questionType,
                         learningStage: item.learningStage,
@@ -599,7 +680,8 @@ export function createTextbookRenderModel(
                               answer: payload.answer,
                               solution: payload.solution,
                             }
-                          : item.learningStage === "worked-example"
+                          : !payload.lectureCheck &&
+                              item.learningStage === "worked-example"
                             ? {
                                 publicWorkedExample: {
                                   answer: payload.answer,

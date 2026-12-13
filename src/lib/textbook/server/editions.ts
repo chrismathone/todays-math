@@ -161,6 +161,19 @@ export async function saveStructure(
         `SELECT "outline" FROM "textbook_edition" WHERE "id" = $1::uuid`,
         [editionId],
       );
+      // 편집기의 목차에는 누락 검사에 쓰는 강의 기대값을 고칠 권한이 없다.
+      const plans = new Map(
+        (stored?.outline.units ?? []).flatMap((unit) =>
+          unit.lectureChecks?.length
+            ? [[unit.unitKey, unit.lectureChecks] as const]
+            : [],
+        ),
+      );
+      for (const [unitKey, checks] of plans)
+        if (!unitKeys.includes(unitKey))
+          throw invalid(
+            `«${checks[0].title}» 강의 확인 문제가 있는 단원이 빠졌습니다.`,
+          );
       const refKey = (ref: { lectureId: string; conceptKey: string }) =>
         `${ref.lectureId}/${ref.conceptKey}`;
       const before = new Set(
@@ -236,6 +249,9 @@ export async function saveStructure(
           prerequisites: unit.prerequisites,
           goals: unit.goals,
           conceptLectureRefs: unit.conceptLectureRefs,
+          ...(plans.has(unit.unitKey)
+            ? { lectureChecks: plans.get(unit.unitKey)! }
+            : {}),
         })),
       };
       // 판본 행을 직접 고치는 문장이라 트리거가 올려 주지 않는다 — 집계 revision 을 여기서 같이 올린다

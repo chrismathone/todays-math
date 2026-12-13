@@ -46,6 +46,7 @@ import { EDITION_MAX_CONCEPTS } from "./conceptRows";
 import { invalid, issue } from "./errors";
 import { EDITION_MAX_ITEMS, loadProblemRows } from "./items";
 import { lectureRefFaults, lectureRefsOf } from "./lectureRefs";
+import { inspectLectures } from "./lectureComparison";
 import { type RequestKey, runOnce } from "./requests";
 import { EDITION_MAX_SECTIONS, sectionContent } from "./sections";
 import { type TextbookDb, type TextbookSql, SQL_NOW } from "./sql";
@@ -247,6 +248,15 @@ async function copyAsDraft(
       ),
     );
   if (limits.length) return rejected("copy", limits);
+  // 강의는 학생 그림부터 답 자산까지 원천 바이트의 지문을 그대로 이름으로 쓴다.
+  // 새 계정에서도 승인한 묶음 전체가 같은 판으로 확인될 때만 그 이름과 연결을 이어받는다.
+  const lecture = await inspectLectures(tx, exchange, { lock: true });
+  if (lecture.issues.length) return rejected("copy", lecture.issues);
+  const lectureAssets = new Set(
+    lecture.evidence.flatMap((plan) =>
+      plan.snapshots.flatMap((snapshot) => snapshot.assetHashes),
+    ),
+  );
 
   const issues: TextbookIssue[] = [];
   const idMap: ImportResult["idMap"] = [];
@@ -289,7 +299,11 @@ async function copyAsDraft(
       [
         actor.id,
         asset.sha256,
-        mimeType.startsWith("font/") ? "font" : "image",
+        lectureAssets.has(asset.sha256)
+          ? "figure"
+          : mimeType.startsWith("font/")
+            ? "font"
+            : "image",
         mimeType,
         asset.packagePath.split("/").at(-1)!.slice(0, 255),
         widthPx,
@@ -367,6 +381,7 @@ async function copyAsDraft(
           sourceUnitIds: unit.sourceUnitIds,
           prerequisites: unit.prerequisites,
           goals: unit.goals,
+          ...(unit.lectureChecks ? { lectureChecks: unit.lectureChecks } : {}),
           conceptLectureRefs: unit.conceptLectureRefs.filter(
             (ref) =>
               !droppedRefs.has(
@@ -388,7 +403,9 @@ async function copyAsDraft(
 
   // ── 확정본 — 은행 문항이라는 주장은 지금의 은행 문항으로 다시 캡처해 내용 해시가 같을 때만 받는다
   const claimed = exchange.snapshots.flatMap((snapshot) =>
-    snapshot.source.system === "todays-math" ? [snapshot.source.problemId] : [],
+    !snapshot.payload.lectureCheck && snapshot.source.system === "todays-math"
+      ? [snapshot.source.problemId]
+      : [],
   );
   const live = await loadProblemRows(tx, claimed);
   const snapshotRows: Array<Record<string, unknown>> = [];
@@ -423,7 +440,10 @@ async function copyAsDraft(
       originalScore: null,
     };
     let linked = false;
-    if (snapshot.source.system === "todays-math") {
+    if (snapshot.source.system === "todays-math" && payload.lectureCheck) {
+      linked = true;
+      problemId = snapshot.source.problemId;
+    } else if (snapshot.source.system === "todays-math") {
       const row = live.get(snapshot.source.problemId);
       const recaptured = row
         ? await captureProblemSnapshot(row, loadFigure)

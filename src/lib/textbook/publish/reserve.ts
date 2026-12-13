@@ -15,6 +15,7 @@ import type { TextbookExchange } from "@/contracts/textbookExchange.contract";
 
 import { type TextbookActor, requireOwnedDraft } from "../access";
 import { aggregateRevision } from "../server/editions";
+import { lectureQrPolicy } from "../lectureChecks";
 import {
   TextbookError,
   conflict,
@@ -109,6 +110,7 @@ async function reserveQrTargets(
   tx: TextbookSql,
   editionId: string,
   origin: string,
+  exchange: TextbookExchange,
 ): Promise<void> {
   const missing = await tx.query<{
     itemId: string | null;
@@ -127,17 +129,22 @@ async function reserveQrTargets(
   );
   if (!missing.length) return;
   const base = origin.replace(/\/$/, "");
-  const rows = missing.map((target) => {
-    const slug = newQrSlug();
-    return {
-      id: randomUUID(),
-      slug,
-      url: `${base}/q/${slug}`,
-      kind: target.itemId ? "item" : "concept",
-      itemId: target.itemId,
-      conceptKey: target.conceptKey,
-    };
-  });
+  const { skipItems, skipConcepts } = lectureQrPolicy(exchange);
+  const rows = missing
+    .filter(({ itemId, conceptKey }) =>
+      itemId ? !skipItems.has(itemId) : !skipConcepts.has(conceptKey!),
+    )
+    .map((target) => {
+      const slug = newQrSlug();
+      return {
+        id: randomUUID(),
+        slug,
+        url: `${base}/q/${slug}`,
+        kind: target.itemId ? "item" : "concept",
+        itemId: target.itemId,
+        conceptKey: target.conceptKey,
+      };
+    });
   await tx.execute(
     `INSERT INTO "textbook_qr_target" ("id", "slug", "url", "kind", "edition_id", "item_id", "concept_key")
      SELECT r."id", r."slug", r."url", r."kind", $1::uuid, r."itemId", r."conceptKey"
@@ -225,6 +232,7 @@ export async function reservePublish(
       editionId,
       deps,
       exportedAt,
+      true,
     );
     const sections = await tx.query<{ id: string; blocks: number }>(
       `SELECT "id", jsonb_array_length("content" -> 'blocks') AS "blocks" FROM "textbook_section" WHERE "edition_id" = $1::uuid`,
@@ -318,7 +326,7 @@ export async function reservePublish(
       [editionId, deps.renderer.rendererVersion, deps.renderer.templateVersion],
     );
 
-    await reserveQrTargets(tx, editionId, deps.officialOrigin!);
+    await reserveQrTargets(tx, editionId, deps.officialOrigin!, exchange);
 
     const ordered = (await orderedSectionIds(tx, editionId)).map((id) => ({
       id,

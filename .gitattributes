@@ -11,3 +11,9 @@ docs/design/mockups/math-prerequisite-hifi.html text eol=lf
 
 # Preserve captured review input/output bytes and their SHA-256 on Windows.
 /docs/planning/tracks/reports/concept-student-clear-20261006/** -text
+
+# 강의 확인 문제의 원천·승인 기록·교재 목록과 배치 자료는 줄바꿈 변환 없이 보존한다.
+/scripts/lecture-pilot/checks/*.json -text
+/scripts/import/lectureChecks/reviews-20261213.json -text
+/scripts/import/lectureChecks/textbook-manifest.json -text
+/scripts/import/lectureChecks/textbook-layout.json -text

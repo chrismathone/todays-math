@@ -9,6 +9,7 @@
  * 구획 밖으로 나간 배치는 싣지 않는다. 학생 응답 · 배정 · 요청 기록은 교환 형식에 없다.
  */
 import type { TextbookConcept } from "@/contracts/textbookConcept.contract";
+import { lecturePrivateFigures } from "../lectureChecks";
 import type {
   AssetRef,
   ConceptQrTarget,
@@ -140,6 +141,7 @@ export async function assembleExchange(
     prerequisites: unit.prerequisites,
     goals: unit.goals,
     conceptLectureRefs: unit.conceptLectureRefs,
+    ...(unit.lectureChecks ? { lectureChecks: unit.lectureChecks } : {}),
     sections: sections
       .filter(
         (section) =>
@@ -339,7 +341,8 @@ export async function assembleExchange(
     const conceptKeys = new Set<string>();
     const assetIds = new Set<string>();
     for (const block of blocks) {
-      for (const assetId of semanticFragmentAssetIds(block.semantic)) assetIds.add(assetId);
+      for (const assetId of semanticFragmentAssetIds(block.semantic))
+        assetIds.add(assetId);
       if (block.kind === "concept") conceptKeys.add(block.conceptKey);
       else if (block.kind === "concept-recall" && block.conceptKey)
         conceptKeys.add(block.conceptKey);
@@ -362,6 +365,8 @@ export async function assembleExchange(
     );
     for (const snapshot of snapshots) {
       for (const figure of snapshot.payload.figures)
+        assetIds.add(figure.assetId);
+      for (const figure of lecturePrivateFigures(snapshot.payload.lectureCheck))
         assetIds.add(figure.assetId);
       if (snapshot.rawSource?.figureSvgAssetId)
         assetIds.add(snapshot.rawSource.figureSvgAssetId);

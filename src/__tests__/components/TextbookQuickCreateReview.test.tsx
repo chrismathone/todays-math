@@ -253,6 +253,24 @@ describe("구성 확인", () => {
     expect(shape("book").boxes).toBeGreaterThan(0);
   });
 
+  it("첫 소단원에서 게시 강의의 일감이 다르면 한 번 알리고 초안 담기는 계속 허용한다", async () => {
+    const client = api();
+    const warning =
+      "«소수와 거듭제곱» 게시 강의의 일감이 확인 문제 원천과 달라 담지 않았습니다.";
+    client.preview.mockResolvedValueOnce({ ...preview, warnings: [warning] });
+    await open(client);
+    const aside = screen.getByRole("complementary", { name: "선택한 쪽" });
+    await within(aside).findByText("dialogue 원고");
+    expect(within(aside).getByRole("status")).toHaveTextContent(warning);
+    expect(screen.getAllByText(warning)).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "초안 담기" })).toBeEnabled();
+    fireEvent.click(card("유형·실전 문제"));
+    fireEvent.click(screen.getByRole("button", { name: "앞으로" }));
+    await waitFor(() =>
+      expect(screen.queryByText(warning)).not.toBeInTheDocument(),
+    );
+  });
+
   it("draws the chosen card with the product renderer from a read-only first-lesson preview", async () => {
     html.calls.length = 0;
     const client = await open();

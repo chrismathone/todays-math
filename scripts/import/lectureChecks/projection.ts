@@ -6,7 +6,10 @@ import { checkChoiceFigureIndex } from "../../../src/lib/problem/choiceFigureInd
 import { LECTURE_CHECK_PREFIX } from "../../../src/lib/problem/lectureCheck";
 import { FIGURE_MARKER } from "../../../src/lib/problem/figureMarker";
 import { unsafeSvgReason } from "../../../src/lib/textbook/unsafeSvgReason";
-import { sha256 } from "../../storage/shared-figures.mjs";
+import { createHash } from "node:crypto";
+
+const sha256 = (text: string) =>
+  createHash("sha256").update(text).digest("hex");
 
 /** CLI에는 여기서 직접 만든 진단만 보낸다. SQL, 연결 문자열과 원문은 출력하지 않는다. */
 export class LoadError extends Error {}
@@ -80,6 +83,21 @@ export const approval = z.strictObject({
   reviewedBy: text,
   reviewedEditionRevision: digest,
 });
+/** 별첨은 원천 파일을 손대지 않고도 실제 검수자의 판별 승인을 받을 수 있게 한다. */
+export function parseReviews(value: unknown) {
+  const records = z
+    .array(approval.extend({ lectureId: z.string() }))
+    .parse(value);
+  const entries = records.map(
+    ({ lectureId, ...review }) => [lectureId, review] as const,
+  );
+  requireValid(
+    new Set(entries.map(([id]) => id)).size === entries.length,
+    "중복된 강의 승인이 있습니다.",
+  );
+  return Object.fromEntries(entries);
+}
+
 const pending = z.strictObject({
   status: z.literal("needs-independent-review"),
   reviewedBy: z.null(),
@@ -96,6 +114,7 @@ export const sourceSchema = z.object({
     section: text,
   }),
   editionRevision: digest,
+  video: z.object({ registrationJobId: text }),
   review: z.union([approval, pending]),
   sharedMaterials: z.array(material),
   textbookSupplements: z
@@ -112,6 +131,7 @@ export const sourceSchema = z.object({
     .array(
       z.object({
         ordinal,
+        displayNumber: text.nullable(),
         id: text,
         externalId: text,
         prompt: text,
@@ -168,7 +188,7 @@ function materialText(item: Material, number: number): string {
   return rows.join("\n");
 }
 
-function questionText(file: Lecture, q: Question): string {
+export function questionPrompt(file: Lecture, q: Question): string {
   let prompt = q.prompt;
   for (const part of file.textbookSupplements ?? []) {
     if (part.kind !== "position" || part.ordinal !== q.ordinal) continue;
@@ -183,6 +203,11 @@ function questionText(file: Lecture, q: Question): string {
     prompt = prompt.replace(part.token, word);
   }
   requireValid(!/[⟦⟧]/u.test(prompt), "은행 본문에 위치 표시가 남았습니다.");
+  return prompt;
+}
+
+function questionText(file: Lecture, q: Question): string {
+  let prompt = questionPrompt(file, q);
   if (q.choicePresentation === "inline") return prompt;
   const choices = q.choiceSourceOrdinal
     ? file.problems[q.choiceSourceOrdinal - 1].choices
@@ -287,3 +312,36 @@ export function projectQuestion(file: Lecture, q: Question) {
 export type BankRow = ReturnType<typeof projectQuestion>["row"] & {
   unit_id: string;
 };
+
+export const bankColumns = [
+  "unit_id",
+  "source_file",
+  "question_number",
+  "external_id",
+  "family_key",
+  "source",
+  "pool",
+  "direct_use_allowed",
+  "review_status",
+  "solution_source",
+  "user_id",
+  "origin_problem_id",
+  "source_material_id",
+  "question_group_key",
+  "school",
+  "subject",
+  "exam_id",
+  "score",
+  "difficulty",
+  "problem_type",
+  "question_type",
+  "content",
+  "answer",
+  "solution",
+  "figure_source",
+  "figure_svg",
+  "figure_urls",
+  "figure_dims",
+  "figure_source_mm",
+  "choice_figure_index",
+] as const satisfies readonly (keyof BankRow)[];

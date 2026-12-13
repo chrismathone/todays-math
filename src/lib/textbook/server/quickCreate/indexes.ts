@@ -73,6 +73,7 @@ export async function appendIndexes(ctx: QuickCreateAssembly): Promise<void> {
     const entries: References = [];
     const seen = new Set<string>();
     for (const item of items) {
+      if (item.snapshot.payload.lectureCheck) continue;
       const unit = units.find((entry) => entry.id === item.snapshot.unitId)!;
       const key = `${unit.id}:${item.snapshot.problemType}`;
       if (seen.has(key)) continue;

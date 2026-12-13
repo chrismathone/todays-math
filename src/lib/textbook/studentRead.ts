@@ -1,4 +1,5 @@
 import "server-only";
+import { parseYouTubeId } from "@/lib/concept/youtube";
 import { fractionViewFor } from "@/components/unified/fractionDisplay";
 import {
   textbookConceptSchema,
@@ -260,7 +261,8 @@ export async function readStudentQr(
       )
     : [];
   const assets = new Map(assetRows.map((asset) => [asset.assetId, asset]));
-  const available = config.studentSolutionPolicy === "assigned";
+  const lecture = snapshot.payload.lectureCheck;
+  const available = !lecture && config.studentSolutionPolicy === "assigned";
   const shown = fractionViewFor({
     grade: snapshot.sourceMetadata?.grade ?? "",
     ...snapshot.payload,
@@ -300,7 +302,14 @@ export async function readStudentQr(
         url: `/api/learn/textbook/q/${target.slug}/assets/${asset.assetId}`,
       };
     }),
-    video: await studentQrVideo(sql, target, snapshot.contentHash),
+    video: lecture
+      ? textbookStudentVideoSchema.parse({
+          state: "ready",
+          providerVideoId: parseYouTubeId(lecture.video.videoUrl),
+          startSeconds: 0,
+          endSeconds: null,
+        })
+      : await studentQrVideo(sql, target, snapshot.contentHash),
     concepts,
   });
 }

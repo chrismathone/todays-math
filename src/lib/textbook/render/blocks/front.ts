@@ -8,7 +8,11 @@ import {
   type EditorialBlock,
   type EditorialStage,
 } from "../editorial";
-import { escapeHtml as esc, renderTextbookMarkdown as md } from "../markdown";
+import {
+  escapeHtml as esc,
+  renderTextbookLabel as label,
+  renderTextbookMarkdown as md,
+} from "../markdown";
 import type { TextbookRenderModel } from "../model";
 import { editorialImage, progressHtml, type RenderResources } from "./shared";
 
@@ -24,6 +28,10 @@ export function renderHeadingHtml(
   resources: RenderResources,
   stage: EditorialStage,
 ): string {
+  if (block.afterLecture)
+    return `<h4 class="tb-lecture-general">${esc(block.title)}</h4>`;
+  if (block.lectureLesson)
+    return `<h2 class="tb-lecture-lesson">${label(block.title)}</h2>`;
   if (stage === "unit") return unitHeading(block, resources);
   const heading = block as EditorialBlock & {
     subtitle?: string;

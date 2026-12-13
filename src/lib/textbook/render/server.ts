@@ -351,7 +351,18 @@ async function measure(page: Page): Promise<BlockMeasurement[]> {
               `Math/figure width overflow: ${element.dataset.measureId}`,
             );
         }
+        const continuation = element.nextElementSibling;
         return {
+          ...(continuation?.hasAttribute("data-lecture-continuation")
+            ? {
+                continuedHeightMm:
+                  Math.ceil(
+                    ((continuation.getBoundingClientRect().height * 25.4) /
+                      96) *
+                      100,
+                  ) / 100,
+              }
+            : {}),
           blockId: element.dataset.measureId!,
           heightMm: Math.ceil(((rect.height * 25.4) / 96) * 100) / 100,
           widthMm: (rect.width * 25.4) / 96,

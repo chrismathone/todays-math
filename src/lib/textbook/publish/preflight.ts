@@ -11,6 +11,7 @@ import type { TextbookIssue } from "@/contracts/textbookPrimitives.contract";
 import { type TextbookActor, requireOwnedEdition } from "../access";
 import { issue } from "../server/errors";
 import { assembleExchange } from "../server/exchange";
+import { inspectLectures } from "../server/lectureComparison";
 import { lectureRefFaults, lectureRefsOf } from "../server/lectureRefs";
 import type { TextbookSql } from "../server/sql";
 import { type PublishDeps, officialOriginIssue } from "./rendererAdapter";
@@ -56,6 +57,7 @@ export async function collectPreflight(
   editionId: string,
   deps: Pick<PublishDeps, "validate" | "freezeConcept" | "officialOrigin">,
   exportedAt: string,
+  lockLectures = false,
 ): Promise<{ issues: TextbookIssue[]; exchange: TextbookExchange }> {
   const issues: TextbookIssue[] = [];
   const originIssue = officialOriginIssue(deps.officialOrigin);
@@ -103,6 +105,9 @@ export async function collectPreflight(
         ),
       );
   issues.push(...placementIssues(exchange));
+  issues.push(
+    ...(await inspectLectures(sql, exchange, { lock: lockLectures })).issues,
+  );
 
   // 개념은 예약 때 굳는다 — 굳힐 수 없는 개념을 미리 알린다(여기서는 쓰지 않는다).
   // 굳힌 모양은 검증기에 넘길 «예약 뒤의 원고»에만 쓴다 — DB 에는 예약이 적는다

@@ -61,7 +61,7 @@ async function loadItems(
             s."source_ref" ->> 'problemId' AS "sourceProblemId", p."id" AS "problemId",
             s."source_ref" ->> 'problemCode' AS "problemCode", p."pool"::text AS "pool",
             p."review_status"::text AS "reviewStatus", p."direct_use_allowed" AS "directUseAllowed", p."answer",
-            NOT ${NON_LECTURE_PROBLEM_SQL} AS "lectureCheck",
+            (s."payload" ? 'lectureCheck' OR NOT ${NON_LECTURE_PROBLEM_SQL}) AS "lectureCheck",
             p."unit_id" AS "unitId", u."order_index" AS "unitOrder", i."display_number" AS "displayNumber"
        FROM "textbook_item" i
        JOIN "textbook_problem_snapshot" s ON s."id" = i."snapshot_id"

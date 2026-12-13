@@ -35,6 +35,14 @@ export async function validateTextbookIntegrity(
     return issues;
   }
   for (const [i, s] of exchange.snapshots.entries()) {
+    for (const { sha256: expected, ...material } of s.payload.lectureCheck
+      ?.materials ?? [])
+      if (canonicalHash(material) !== expected)
+        add(
+          "LECTURE_MATERIAL",
+          "강의 공통 자료의 실제 내용과 지문이 다릅니다.",
+          ["snapshots", i, "payload", "lectureCheck", "materials"],
+        );
     if (contentHash(s.payload) !== s.contentHash)
       add("CONTENT_HASH", "문항 내용 해시가 실제 원문과 다릅니다.", [
         "snapshots",

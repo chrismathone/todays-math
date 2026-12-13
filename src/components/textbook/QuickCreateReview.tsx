@@ -39,6 +39,7 @@ import {
 import { TEXTBOOK_CHARACTERS } from "@/lib/textbook/characters";
 import { newRequestId } from "@/lib/textbook/client";
 import { A4 } from "@/lib/textbook/layout/paginate";
+import { lectureJobWarning } from "@/lib/textbook/lectureChecks";
 import {
   estimateQuickCreatePages,
   pageCountLabel,
@@ -276,6 +277,8 @@ export function QuickCreateReview({
 
   /* ── large view ── */
   const [preview, setPreview] = useState<QuickCreatePreview | null>(null);
+  const lectureWarning =
+    preview && lectureJobWarning(preview.lesson.sectionTitle);
   const [loadError, setPreviewError] = useState<string | null>(null);
   // A client without the preview call draws nothing on the right and says so.
   const previewError = api.preview
@@ -599,6 +602,11 @@ export function QuickCreateReview({
                   {gradeLabel} · {chapterLabel(preview.lesson.unitTitle)} ·{" "}
                   {preview.lesson.sectionTitle} — 첫 소단원. 쪽 나눔은 PDF를
                   만들 때 정해집니다.
+                </p>
+              ) : null}
+              {lectureWarning && preview?.warnings.includes(lectureWarning) ? (
+                <p className={styles.notice} role="status">
+                  {lectureWarning}
                 </p>
               ) : null}
               {selected === "dialogue" &&

@@ -41,6 +41,7 @@ type Lesson = {
   unitTitle: string;
   title: string;
   keys: Atom[];
+  lectureAnswers: { number: string | null; page: string; text: string }[];
   rows: Atom[];
 };
 interface Reference {
@@ -183,22 +184,29 @@ function problemAnswer(
   const activity = block.learningStage
     ? STAGE_LABELS[block.learningStage]
     : undefined;
-  const title =
-    activity ??
-    (block.semantic?.activity
-      ? ACTIVITY_LABELS[block.semantic.activity]
-      : undefined) ??
-    "문항";
+  const lecture = block.lectureCheck;
+  const number = lecture ? (lecture.displayNumber ?? "") : source.number;
+  const title = lecture
+    ? "강의와 함께 풀기"
+    : (activity ??
+      (block.semantic?.activity
+        ? ACTIVITY_LABELS[block.semantic.activity]
+        : undefined) ??
+      "문항");
   const example = block.learningStage === "worked-example";
   const head =
     "<h3><strong>" +
-    esc(source.number) +
+    esc(number) +
     "</strong><b>" +
     esc(title) +
     "</b><small>학생용 " +
     esc(source.label) +
     "쪽</small></h3>";
-  const figures = block.figures
+  const figures = (
+    lecture
+      ? (lecture.answerFigures ?? []).map((f) => ({ ...f, choiceIndex: 0 }))
+      : block.figures
+  )
     .map(
       (figure) =>
         "<figure>" +
@@ -225,7 +233,11 @@ function problemAnswer(
           "</div>"
         : "") +
       (figures
-        ? '<div class="tb-solutions-figures">' + figures + "</div>"
+        ? '<div class="tb-solutions-figures' +
+          (lecture ? " tb-solutions-lecture-figure" : "") +
+          '">' +
+          figures +
+          "</div>"
         : "");
   const html =
     '<section class="tb-solutions-problem" data-solution-item="' +
@@ -247,7 +259,9 @@ function problemAnswer(
   return {
     html,
     key,
-    wide: !example && (block.learningStage === "written" || Boolean(figures)),
+    wide: lecture
+      ? lecture.solutionLayout === "full-width"
+      : !example && (block.learningStage === "written" || Boolean(figures)),
   };
 }
 
@@ -259,6 +273,39 @@ function solutionMarkdown(source: string): string {
       "$$$1$$ $$$2$$",
     ),
   );
+}
+
+/** 칠판의 표시 번호를 가로로 읽고, 쪽이 갈렸으면 실제로 찍힌 쪽을 모두 적는다. */
+function lectureTable(lesson: Lesson): Atom {
+  const answers = lesson.lectureAnswers;
+  const pages = [...new Set(answers.map((entry) => entry.page + "쪽"))].join(
+    " · ",
+  );
+  const headers = answers
+    .map(
+      (entry) =>
+        "<th>" +
+        (entry.number ? esc(entry.number.replace(/\.$/, "번")) : "정답") +
+        "</th>",
+    )
+    .join("");
+  const cells = answers
+    .map((entry) => "<td>" + label(entry.text) + "</td>")
+    .join("");
+  return {
+    key: "lecture-" + lesson.rows[0].key,
+    wide: true,
+    html:
+      '<table class="tb-solutions-table tb-solutions-lecture"><thead><tr><th>차시 · 묶음</th><th>학생용 쪽</th>' +
+      headers +
+      "</tr></thead><tbody><tr><td>" +
+      label(lesson.title) +
+      "<br>강의와 함께 풀기</td><td>" +
+      esc(pages) +
+      "</td>" +
+      cells +
+      "</tr></tbody></table>",
+  };
 }
 
 export function createSolutionsBook(
@@ -282,6 +329,7 @@ export function createSolutionsBook(
           unitTitle: section.unitTitle,
           title: section.title,
           keys: [],
+          lectureAnswers: [],
           rows: [],
         };
     const problems = new Map(
@@ -312,7 +360,13 @@ export function createSolutionsBook(
         );
       const problem = problemAnswer(block, reference, resources);
       const id = String(nextId++);
-      lesson.keys.push({ key: id, html: problem.key });
+      if (block.lectureCheck)
+        lesson.lectureAnswers.push({
+          number: block.lectureCheck.displayNumber,
+          page: reference.label,
+          text: block.answer!,
+        });
+      else lesson.keys.push({ key: id, html: problem.key });
       rows.push({ key: id, html: problem.html, wide: problem.wide });
     }
     if (!rows.length) return;
@@ -320,11 +374,14 @@ export function createSolutionsBook(
     if (!sameLesson) lessons.push(lesson);
   });
   const tables = lessons.flatMap((lesson) => {
-    const result = [];
+    const result: Atom[] = lesson.lectureAnswers.length
+      ? [lectureTable(lesson)]
+      : [];
     for (let start = 0; start < lesson.keys.length; start += 8) {
       const caption = esc(lesson.title) + (start ? " · 계속" : "");
       result.push({
         key: "key-" + lesson.keys[start]!.key,
+        ...(lesson.lectureAnswers.length ? { wide: true } : {}),
         html:
           '<table class="tb-solutions-table"><caption>' +
           caption +
@@ -500,14 +557,26 @@ export function paginateSolutions(
   for (let offset = 0; offset < book.tables.length;) {
     const tables = book.tables.slice(offset, offset + 4);
     const room = BODY_MM - height("key-heading") - 1;
-    const wide = tables.findIndex((row) => measurements.get(row.key)?.overflow);
+    const wide = tables.findIndex(
+      (row) => row.wide || measurements.get(row.key)?.overflow,
+    );
     const title = offset ? "빠른 정답표 · 계속" : "빠른 정답표";
     if (wide === 0) {
       const table = tables[0]!;
       if (height("w-" + table.key) > room)
         throw new Error("빠른 정답표의 한 구획이 쪽을 넘습니다.");
-      page("문항 답", title, table.html);
+      const contents = [table.html];
+      let used = height("w-" + table.key);
       offset++;
+      while (table.wide && book.tables[offset]?.wide) {
+        const following = book.tables[offset]!;
+        const h = height("w-" + following.key);
+        if (used + h > room) break;
+        contents.push(following.html);
+        used += h;
+        offset++;
+      }
+      page("문항 답", title, contents.join(""));
       continue;
     }
     const placement = takeColumns(

@@ -7,6 +7,7 @@ import { composeFrozenTextbookBlank } from "@/lib/concept-blank/textbookPrint";
 import { checkChoiceFigureIndex } from "@/lib/problem/choiceFigureIndex";
 import { semanticFragmentAssetIds } from "./semanticAssets";
 import { canonicalJson } from "./canonical";
+import { lecturePrivateFigures, lectureQrPolicy } from "./lectureChecks";
 
 export interface ReferenceOptions {
   mode?: "draft" | "archive" | "publish";
@@ -68,10 +69,28 @@ export function validateTextbookReferences(
     blockIds = new Set<string>(),
     usedItems = new Set<string>();
   const itemOrder: string[] = [];
-  const image = (id: string, path: (string | number)[], hash?: string) => {
+  const { skipItems, skipConcepts } = lectureQrPolicy(e);
+  const answerHashes = new Set(
+    e.snapshots.flatMap((s) =>
+      lecturePrivateFigures(s.payload.lectureCheck).map((ref) => ref.sha256),
+    ),
+  );
+  const shared = new Map<string, string>();
+  const image = (
+    id: string,
+    path: (string | number)[],
+    hash?: string,
+    teacher = false,
+  ) => {
     const a = assets.get(id);
     if (!a) add("MISSING_ASSET", `자산을 찾을 수 없습니다: ${id}`, path);
     else {
+      if (!teacher && answerHashes.has(a.sha256))
+        add(
+          "LECTURE_PRIVATE",
+          "강의 답 그림을 학생용 그림으로 사용할 수 없습니다.",
+          path,
+        );
       if (!a.mimeType.startsWith("image/"))
         add("ASSET_ROLE", "그림에는 이미지 자산이 필요합니다.", path);
       if (hash && hash !== a.sha256)
@@ -209,6 +228,43 @@ export function validateTextbookReferences(
         mappedChoices.add(f.choiceIndex);
       }
     });
+    const check = s.payload.lectureCheck;
+    if (check) {
+      const path = [...p, "payload", "lectureCheck"];
+      const student = (id: string, index: number) =>
+        s.payload.figures.some(
+          (f) => f.assetId === id && f.choiceIndex === index,
+        );
+      for (const ref of lecturePrivateFigures(check))
+        image(ref.assetId, path, ref.sha256, true);
+      if (
+        check.teacherOverlay &&
+        !student(check.teacherOverlay.targetAssetId, 0)
+      )
+        add(
+          "LECTURE_OVERLAY",
+          "답 겹침층에 대응하는 발문 그림이 없습니다.",
+          path,
+        );
+      for (const [index, choice] of check.choices.entries()) {
+        if (choice.figureAssetId && !student(choice.figureAssetId, index + 1))
+          add("LECTURE_CHOICE", "강의 보기 그림의 순서가 다릅니다.", path);
+      }
+      for (const material of check.materials) {
+        if (material.kind === "figure" && !student(material.assetId, 0))
+          add("LECTURE_FIGURE", "공통 그림이 학생용 목록에 없습니다.", path);
+        const key = [check.lectureId, check.editionRevision, material.id].join(
+          "/",
+        );
+        if (shared.has(key) && shared.get(key) !== material.sha256)
+          add(
+            "LECTURE_MATERIAL",
+            "같은 강의의 공통 자료 지문이 다릅니다.",
+            path,
+          );
+        shared.set(key, material.sha256);
+      }
+    }
     if (s.rawSource) {
       const raw = s.rawSource,
         count = raw.figureUrls.length;
@@ -302,6 +358,7 @@ export function validateTextbookReferences(
     }
     if (
       publish &&
+      !s?.payload.lectureCheck &&
       (item.videoRequired ?? e.config.videoPolicy === "required") &&
       !e.videoBindings.some(
         (b) =>
@@ -387,6 +444,14 @@ export function validateTextbookReferences(
       (!options.officialOrigin || url.origin !== options.officialOrigin)
     )
       add("QR_ORIGIN", "공식 서비스 origin의 예약 QR만 발행할 수 있습니다.", p);
+    if (
+      "itemId" in q ? skipItems.has(q.itemId) : skipConcepts.has(q.conceptKey)
+    )
+      add(
+        "LECTURE_QR",
+        "같은 강의 연결 코드는 상자 머리에 한 번만 놓으세요.",
+        p,
+      );
     if ("itemId" in q) {
       const item = items.get(q.itemId);
       if (!item || item.qrTargetId !== q.qrTargetId || qrItems.has(q.itemId))
@@ -397,7 +462,7 @@ export function validateTextbookReferences(
   });
   e.items.forEach((item, i) => {
     if (
-      (publish || item.qrTargetId) &&
+      ((publish && !skipItems.has(item.itemId)) || item.qrTargetId) &&
       !e.qrTargets.some(
         (q) => q.qrTargetId === item.qrTargetId && q.itemId === item.itemId,
       )

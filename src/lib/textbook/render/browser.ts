@@ -154,7 +154,17 @@ export async function measureTextbookPreview(
             `수식·그림이 블록 너비를 넘습니다: ${e.dataset.measureId}`,
           );
       }
+      const continuation = e.nextElementSibling;
       return {
+        ...(continuation?.hasAttribute("data-lecture-continuation")
+          ? {
+              continuedHeightMm:
+                Math.ceil(
+                  ((continuation.getBoundingClientRect().height * 25.4) / 96) *
+                    100,
+                ) / 100,
+            }
+          : {}),
         blockId: e.dataset.measureId!,
         heightMm: Math.ceil(((rect.height * 25.4) / 96) * 100) / 100,
         widthMm: (rect.width * 25.4) / 96,
