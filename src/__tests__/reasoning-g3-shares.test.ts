@@ -49,6 +49,10 @@ const terms: Record<string, string> = {
   "e3-2-4-1-c3": "묶는 방법과 분수",
   "e3-2-4-2-c1": "전체의 단위분수만큼",
   "e3-2-4-2-c2": "단위분수만큼과 나눗셈",
+  "e3-2-4-4-c2": "가분수",
+  "e3-2-4-4-c5": "가분수의 경계",
+  "e3-2-4-5-c1": "대분수",
+  "e3-2-4-5-c2": "대분수를 가분수로 바꾸기",
 };
 
 it("uses actual textbook concepts shared by the two levels of each new lesson", () => {
@@ -82,6 +86,8 @@ it("uses actual textbook concepts shared by the two levels of each new lesson", 
       "1-6-7",
       "2-4-1",
       "2-4-2",
+      "2-4-4",
+      "2-4-5",
     ]);
   }
   for (const f of families) {
@@ -859,6 +865,297 @@ it("changes the game schedule even up to reversing the order or scaling the clas
         .slice(1)
         .filter((_, i) => i % 2 === 1);
       return [ds.join(), ds.reverse().join()].sort()[0];
+    }),
+  );
+});
+
+const turns = family("turns");
+function turnedAnswer([t, b, k, f]: number[]) {
+  if (t < b || t < k || t < f) return "";
+  const pairs: string[] = [];
+  // Enumerate how many unflipped cards remain improper. The other
+  // unflipped ones remain proper both before and after the turn.
+  for (let fixed = 0; fixed <= t - k; fixed++) {
+    const up = k - (b - fixed),
+      down = k - (f - fixed),
+      same = k - up - down;
+    if (Math.min(up, down, same) < 0) continue;
+    pairs.push(tuple([up, same]));
+  }
+  return pairs.join(", ");
+}
+it.each(turns.cases)(
+  "classifies every selected and unselected card, counting equal labels on both sides %#",
+  (q) => {
+    const data = digits(q.content).slice(0, 4);
+    const [total, before, turned, after] = data;
+    expect(q.parameters).toEqual({ total, before, turned, after });
+    witnesses(
+      turns,
+      data,
+      q.answer,
+      data.map(() => span(1, 20)),
+      turnedAnswer,
+      (row) => change(q.content, [...row, 1]),
+    );
+    expect(turnedAnswer([total + 1, before, turned, after])).not.toBe(q.answer);
+    const entries = [...q.answer.matchAll(/\$\((\d+), (\d+)\)\$/g)];
+    expect(entries.length).toBeGreaterThanOrEqual(2);
+    for (const [, p, z] of entries) {
+      const turnedCards = [
+        ...Array(+p).fill([1, 2]),
+        ...Array(+z).fill([1, 1]),
+        ...Array(turned - Number(p) - Number(z)).fill([2, 1]),
+      ] as number[][];
+      const leftProper = total - before - Number(p),
+        leftLarge = total - turned - leftProper;
+      expect(leftProper).toBeGreaterThanOrEqual(0);
+      expect(leftLarge).toBeGreaterThanOrEqual(0);
+      expect(+z).toBeGreaterThan(0);
+      expect(turnedCards.filter(([a, b]) => a >= b).length + leftLarge).toBe(
+        before,
+      );
+      expect(turnedCards.filter(([a, b]) => b >= a).length + leftLarge).toBe(
+        after,
+      );
+      expect(q.steps.slice(0, -1).join(" ")).toContain(tuple([p, z]));
+    }
+    expect(() =>
+      turns.solve(change(q.content, [total, before, total + 1, after, 1])),
+    ).toThrow();
+    expect(() => turns.solve(q.content.replace("가분수", "진분수"))).toThrow();
+  },
+);
+const tiles = family("tiles");
+function assignments(values: number[]) {
+  const top = values.slice(0, 5),
+    bottom = values.slice(5);
+  const pairings = new Map<string, number[]>();
+  let twoLarger = false,
+    anotherCount = false;
+  if (new Set(top).size !== 5 || new Set(bottom).size !== 5)
+    return { answer: "", twoLarger, anotherCount };
+  for (const { order } of rankOrders) {
+    const selected = order.map((idx, i) => [top[i], bottom[idx]]);
+    const ones = selected.filter(([x, y]) => x === y);
+    const large = selected.filter(([x, y]) => x > y);
+    if (ones.length === 1 && large.length !== 1) anotherCount = true;
+    if (ones.length === 0 && large.length === 2) twoLarger = true;
+    if (ones.length !== 1 || large.length !== 1) continue;
+    const result = [ones[0][0], ...large[0]];
+    pairings.set(result.join(), result);
+  }
+  const answer = [...pairings.values()]
+    .sort(([a, b, c], [x, y, z]) => a - x || b - y || c - z)
+    .map(([t, p, q]) => tex(`(\\frac{${t}}{${t}},\\frac{${p}}{${q}})`))
+    .join(", ");
+  return { answer, twoLarger, anotherCount };
+}
+it.each(tiles.cases)(
+  "independently tests all 120 assignments, each card, and both classification clues %#",
+  (q) => {
+    const values = digits(q.content).slice(0, 10);
+    const tops = values.slice(0, 5),
+      bottoms = values.slice(5);
+    expect(q.parameters).toEqual({ tops, bottoms });
+    const page = (v: number[]) => change(q.content, [...v, 1, 1]);
+    witnesses(
+      tiles,
+      values,
+      q.answer,
+      values.map(() => span(1, 19)),
+      (v) => assignments(v).answer,
+      page,
+    );
+    expect(assignments(values)).toMatchObject({
+      anotherCount: true,
+      twoLarger: true,
+    });
+    const verified = q.steps.filter((s) => s.includes("가능한 짝에"));
+    expect(verified).toHaveLength(q.answer.split(", ").length);
+    for (const s of verified) {
+      const all = Array.from(s.matchAll(/\\frac\{(\d+)\}\{(\d+)\}/g), (m) => [
+        +m[1],
+        +m[2],
+      ]);
+      const [big, ...proper] = all;
+      const same = proper[3];
+      expect(big).toEqual(proper[4]);
+      expect(big[0]).toBeGreaterThan(big[1]);
+      expect(same[0]).toBe(same[1]);
+      expect(proper.slice(0, 3).every(([x, y]) => x < y)).toBe(true);
+      for (const [i, rack] of [tops, bottoms].entries())
+        expect(proper.map((v) => v[i]).sort((x, y) => x - y)).toEqual(rack);
+    }
+    expect(tiles.solve(page([...tops].reverse().concat(bottoms)))).toBe(
+      q.answer,
+    );
+    expect(() =>
+      tiles.solve(page([...tops, ...tops.map((n) => n + 20)])),
+    ).toThrow();
+    expect(() =>
+      tiles.solve(q.content.replace("그중 하나만", "그중 둘 다")),
+    ).toThrow();
+    expect(() => tiles.solve(q.content.replace("모두 한 번씩 ", ""))).toThrow();
+  },
+);
+it("has distinct order patterns even after relabelling and reversing the roles of the two racks", () => {
+  distinct(
+    tiles.cases.map((q) => {
+      const v = digits(q.content).slice(0, 10);
+      const sorted = [...new Set(v)].sort((x, y) => x - y);
+      const labels = v.map((n) => sorted.indexOf(n));
+      return [
+        labels.join(),
+        labels
+          .reverse()
+          .map((n) => sorted.length - 1 - n)
+          .join(),
+      ].sort()[0];
+    }),
+  );
+});
+
+const notebook = family("notebook");
+const mix = (a: number, b: number, d: number) => tex(`${a}\\frac{${b}}{${d}}`);
+function originalMixed([k, wrong, right]: number[], improper = false) {
+  if (wrong === right) return "";
+  const out: string[] = [];
+  for (let w = 1; w * k < wrong; w++)
+    for (let d = 2; d * w < right; d++) {
+      const r = right - w * d;
+      if (w * k + r === wrong && (improper ? r >= d : r < d))
+        out.push(mix(w, r, d));
+    }
+  return out.join(", ");
+}
+it.each(notebook.cases)(
+  "reconstructs the proper fraction and exposes an invalid arithmetic match %#",
+  (q) => {
+    const data = digits(q.content);
+    const [used, written, correct] = data;
+    expect(q.parameters).toEqual({ used, written, correct });
+    witnesses(
+      notebook,
+      data,
+      q.answer,
+      [span(2, 9), span(2, 65), span(2, 65)],
+      (v) => originalMixed(v),
+      (v) => change(q.content, v),
+    );
+    const wrong = originalMixed(data, true);
+    expect(wrong).toBeTruthy();
+    for (const value of wrong.split(", ")) {
+      const [, r, d] = digits(value);
+      expect(q.steps.join(" ")).toContain(frac(r, d));
+    }
+    for (const value of q.answer.split(", ")) {
+      const [w, r, d] = digits(value);
+      expect(d * w + r).toBe(correct);
+      expect(used * w + r).toBe(written);
+      expect(r).toBeGreaterThan(0);
+      expect(r).toBeLessThan(d);
+      expect(q.steps.join(" ")).toContain(frac(correct, d));
+    }
+    expect(() =>
+      notebook.solve(change(q.content, [used, written, written])),
+    ).toThrow();
+    expect(() =>
+      notebook.solve(q.content.replace("분모 대신", "분자 대신")),
+    ).toThrow();
+  },
+);
+
+const jumps = family("jumps");
+// Exhaust all binary words in increasing length, including paths that
+// cross a whole-number tick but never land on it.
+function jumpOrders([d, w, r, p, t]: number[], block = true) {
+  if (p === t || r >= d || d < 2) return;
+  const goal = w * d + r;
+  for (let len = 1; len <= 10; len++) {
+    const ways: string[] = [];
+    for (let mask = 0; mask < 2 ** len; mask++) {
+      const row = span(0, len - 1).map((i) => (mask & (1 << i) ? p : t));
+      let mark = 0;
+      if (
+        row.every((k) => {
+          mark += k;
+          return mark <= goal && (!block || mark % d !== 0);
+        }) &&
+        mark === goal
+      )
+        ways.push(tuple(row));
+    }
+    if (ways.length) return { len, ways: ways.sort() };
+  }
+}
+function jumpAnswer(row: number[]) {
+  const result = jumpOrders(row);
+  return result ? `$${result.len}$번, ${result.ways.join(", ")}` : "";
+}
+it.each(jumps.cases)(
+  "proves minimality and exhausts the order of the steps on the number line %#",
+  (q) => {
+    const [one, denominator, zero, short, long, whole, part, d] = digits(
+      q.content,
+    );
+    expect([one, zero, d]).toEqual([1, 0, denominator]);
+    const data = [denominator, whole, part, short, long];
+    expect(q.parameters).toEqual({ denominator, whole, part, short, long });
+    const page = ([d, w, r, p, t]: number[]) =>
+      change(q.content, [`\\frac{1}{${d}}`, 0, p, t, `${w}\\frac{${r}}{${d}}`]);
+    witnesses(
+      jumps,
+      data,
+      q.answer,
+      [span(2, 9), span(1, 5), span(1, d - 1), span(1, 9), span(1, 9)],
+      jumpAnswer,
+      page,
+    );
+    const normal = jumpOrders(data)!,
+      free = jumpOrders(data, false)!;
+    expect(normal).not.toEqual(free);
+    expect(normal.ways.length).toBeGreaterThanOrEqual(2);
+    for (const way of normal.ways) {
+      const trace = q.steps.find((s) => s.startsWith(way))!;
+      let at = 0;
+      for (const length of digits(way)) {
+        expect(trace).toContain(tex(`${at}+${length}=${at + length}`));
+        at += length;
+        expect(at % d).not.toBe(0);
+      }
+      expect(at).toBe(whole * d + part);
+    }
+    // Omitting "fewest" also yields a different valid length.
+    let paths = new Set([0]);
+    let extra = false;
+    for (let step = 1; paths.size; step++) {
+      paths = new Set(
+        [...paths]
+          .flatMap((x) => [x + short, x + long])
+          .filter((x) => x <= whole * d + part && x % d),
+      );
+      if (step > normal.len && paths.has(whole * d + part)) extra = true;
+    }
+    expect(extra).toBe(true);
+    expect(() => jumps.solve(page([d, whole, d, short, long]))).toThrow();
+    expect(() =>
+      jumps.solve(q.content.replace("내려서면 안 됩니다", "내려서도 됩니다")),
+    ).toThrow();
+    expect(() =>
+      jumps.solve(q.content.replace(frac(1, d), frac(1, d + 1))),
+    ).toThrow();
+  },
+);
+it("changes admissible short-long words rather than merely scaling the jumps", () => {
+  distinct(
+    jumps.cases.map((q) => {
+      const [, d, , a, b, w, r] = digits(q.content);
+      return jumpOrders([d, w, r, a, b])!.ways.map((word) =>
+        digits(word)
+          .map((x) => +(x === b))
+          .join(""),
+      );
     }),
   );
 });
