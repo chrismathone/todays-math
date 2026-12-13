@@ -6,4 +6,8 @@ export { g4MediumFamilies } from "./g4Medium";
 export { g3MediumFamilies } from "./g3Medium";
 export { g4DepthFamilies } from "./g4Depth";
 export { g3DepthFamilies } from "./g3Depth";
+export { g3SharesFamilies } from "./g3Shares";
+export { g3MeasureFamilies } from "./g3Measure";
+export { g4MotionFamilies } from "./g4Motion";
+export { g4DataRulesFamilies } from "./g4DataRules";
 export { lowerFamilies } from "./lower";

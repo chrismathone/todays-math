@@ -1,6 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
 import { labelTexts, svgLabels } from "@/lib/figure/svgLabels";
+import {
+  isStatisticsFigure,
+  matchesStatisticsFigure,
+  statisticsLabelMetrics,
+} from "@/lib/examStudy/statisticsFigure";
 import { secantsFamily } from "@/lib/examStudy/families/reasoning/secants";
 import { reasoningAuthors } from "@/lib/examStudy/families/reasoning";
 
@@ -18,7 +23,20 @@ describe("서술형 작도 · 실제 조판본 검수", () => {
         const frame = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(result.svg);
         expect(frame).toBeTruthy();
         const labels = svgLabels(result.svg);
-        const boxes = labels.map((l) => {
+        // The elementary chart renderer deliberately preserves Korean text.
+        // Check its exact source and position, then include its whole Batang
+        // layout box in the same clipping and pairwise overlap checks.
+        const statistics = isStatisticsFigure(task.figureSpec!);
+        if (statistics) {
+          expect(matchesStatisticsFigure(task.figureSpec!, result.svg)).toBe(
+            true,
+          );
+          expect(labels.some((l) => !l.typeset)).toBe(true);
+          for (const l of labels)
+            expect(l.typeset).toBe(!/[가-힣]/.test(l.text));
+        }
+        const boxes = labels.map((printed) => {
+          const l = statistics ? statisticsLabelMetrics(printed) : printed;
           if (l.width == null || l.ascent == null || l.descent == null)
             throw new Error(`${l.text} 미조판`);
           const x =

@@ -263,3 +263,111 @@ describe("등록된 추론형을 손실 없이 보관", () => {
       },
     );
 });
+
+describe("중1 통계 · 같은 개수의 표기와 도형으로 바꿔치기할 수 없다", () => {
+  it.each([
+    "score-gaps",
+    "reversed-leaves",
+    "daily-shares",
+    "retained",
+    "neighbors",
+    "meetings",
+    "mixed",
+  ])("%s · 실제 잉크와 위치, 단위, 자료의 출처까지 보존한다", async (id) => {
+    const family = families.find(
+      (f) => f.id === "reasoning-m1-statistics-" + id,
+    )!;
+    const { input, current, item } = selection(family);
+    const spec = item.figureSpec!;
+    const rendered = await renderFigureSpec(spec, { strict: true });
+    if (!rendered.ok) throw Error(rendered.error);
+    const original = rendered.svg;
+    item.figureSvg = original;
+    expect(prepareReasoningAdoption(input, current)[0].figureSvg).toBe(
+      original,
+    );
+
+    const mutations = [
+      original.replace(/data-x="[^"]+"/, 'data-x="1"'),
+      original.replace(/<path\b[^>]*>/, ""),
+      original.replace(/(<text\b[^>]*>)[^<]+/, "$1다른 글"),
+      original.replace(/data-mj="[^"]+"/, 'data-mj="다른 글"'),
+      original.replace("<text ", '<text opacity="0" '),
+      original.replace("<text ", '<text dx="120" '),
+      original.replace('font-size="13"', 'font-size="1"'),
+      original.replace("<line ", '<line transform="translate(1,1)" '),
+      original.replace(/x1="[^"]+"/, 'x1="0"'),
+      original.replace(/stroke-width="[^"]+"/, 'stroke-width="80"'),
+      original.replace(/viewBox="[^"]+"/, 'viewBox="0 0 20 20"'),
+    ];
+    if (spec.kind === "table") {
+      mutations.push(
+        original.replace(/<rect\b[^>]*>/, ""),
+        original.replace(/<rect\b[^>]*>/, "$&$&"),
+        original.replace(/height="[^"]+"/, 'height="9"'),
+        original.replace(/(<text\b[^>]+)x="[^"]+"/, '$1x="1"'),
+      );
+    } else {
+      mutations.push(
+        original.replaceAll("(분)", "(초)"),
+        // The anchor is still in frame, but the Korean unit is clipped.
+        original.replace('viewBox="0 0 240 ', 'viewBox="0 0 233 '),
+        original.replace(/<line\b[^>]*stroke-width="0.9"[^>]*>/, ""),
+        original.replace(/<line\b[^>]*stroke-width="1.3"[^>]*>/, ""),
+      );
+      if (spec.kind === "histogram") {
+        mutations.push(
+          original.replace(/<rect\b[^>]*>/, ""),
+          original.replace(/<rect\b[^>]*>/, "$&$&"),
+          original.replace(/(<rect\b[^>]* )height="[^"]+"/, '$1height="2"'),
+          original.replace(/(<rect\b[^>]* )y="[^"]+"/, '$1y="2"'),
+          original.replace('stroke-width="1.15"', 'stroke-width="80"'),
+          original.replace('fill="#c5d4e8"', 'fill="#ffffff"'),
+        );
+      } else {
+        mutations.push(
+          original.replace(/<polyline\b[^>]*>/, ""),
+          original.replace(/<polyline\b[^>]*>/, "$&$&"),
+          original.replace(/points="[^ ]+ /, 'points="1,1 '),
+          original.replace('stroke-width="1.6"', 'stroke-width="0.01"'),
+          original.replace(/cy="[^"]+"/, 'cy="1"'),
+          original.replace(/<circle\b[^>]*>/, "$&$&"),
+          original.replace(/<circle\b[^>]*>/, (tag) =>
+            tag.replace('fill="#111111"', 'fill="#ffffff"'),
+          ),
+        );
+        if (spec.series2)
+          mutations.push(
+            original.replace(' stroke-dasharray="5 3"', ""),
+            original.replace(/<line\b[^>]*stroke-width="1.5"[^>]*>/, ""),
+            original.replace(/큰 도수|작은 도수/g, (t) =>
+              t === "큰 도수" ? "작은 도수" : "큰 도수",
+            ),
+          );
+      }
+    }
+    for (const [i, svg] of mutations.entries()) {
+      expect(svg).not.toBe(original);
+      item.figureSvg = svg;
+      expect(
+        () => prepareReasoningAdoption(input, current),
+        id + " mutation " + i,
+      ).toThrow("그림");
+    }
+
+    // A different, perfectly rendered authored chart is also the wrong
+    // diagram. Recomputing the digest must not legitimize its source spec.
+    if (family.paramDomain.kind !== "finite")
+      throw Error("유한한 사례가 필요합니다.");
+    const other = Array.from({ length: family.paramDomain.size }, (_, i) =>
+      family.generate(0, i),
+    ).find((d) => JSON.stringify(d.figureSpec) !== JSON.stringify(spec))!;
+    const swapped = await renderFigureSpec(other.figureSpec, { strict: true });
+    if (!swapped.ok) throw Error(swapped.error);
+    item.figureSvg = swapped.svg;
+    expect(() => prepareReasoningAdoption(input, current)).toThrow("그림");
+    item.figureSpec = other.figureSpec;
+    item.contentDigest = contentDigest(item);
+    expect(() => prepareReasoningAdoption(input, current)).toThrow("검산");
+  });
+});
