@@ -7,6 +7,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
@@ -293,6 +294,15 @@ const NO_FILTER: Filters = {
   q: "",
 };
 const GRADES = ["중1", "중2", "중3", "고1", "고2", "고3"] as const;
+/** 목록 학제 칩의 고정 색(H1 — 에이와 학생 바퀴의 색 · 원장님 2026-12-13). 시험지가 달라도 학년은 같은 색 */
+const GRADE_TONE: Record<string, string> = {
+  중1: "#3fd3b8",
+  중2: "#16a34a",
+  중3: "#c9e03f",
+  고1: "#0a84f0",
+  고2: "#8b5cf6",
+  고3: "#f386ce",
+};
 const PAGE_SIZE = 20;
 
 const day = (iso: string) => {
@@ -554,7 +564,20 @@ export function ListScreen({
                       <td className={lib.numberCell}>
                         {total - (page - 1) * PAGE_SIZE - i}
                       </td>
-                      <td className={s.gradeCell}>{p.grade}</td>
+                      <td className={s.gradeCell}>
+                        <span
+                          className={s.gradeChip}
+                          style={
+                            GRADE_TONE[p.grade]
+                              ? ({
+                                  "--tone": GRADE_TONE[p.grade],
+                                } as CSSProperties)
+                              : undefined
+                          }
+                        >
+                          {p.grade}
+                        </span>
+                      </td>
                       <td className={lib.titleCell}>
                         <button
                           type="button"

@@ -34,6 +34,7 @@ import b from "./BasicAnalysis.module.css";
 import {
   MATH_DIFF_COLORS,
   diffColorIn,
+  inkOn,
   useExamSubject,
   type ExamAxisItem,
 } from "./examSubject";
@@ -67,8 +68,11 @@ import type { ExamFeedbackType } from "@/contracts/examAnalysisAdmin.contract";
 /** 수학의 난이도 색 계단(`examSubject.ts`) — 총평 · 학교 경향 · 관리 콘솔이 이 이름으로 읽는다.
  *  이 화면 안에서는 과목 판(`useExamSubject().diffColors`)을 쓴다(영어는 장미색 계단). */
 export const DIFF_COLORS: Record<Level, string> = MATH_DIFF_COLORS;
-export const diffInk = (lv: number) =>
-  lv < 2.5 ? "var(--learn-ink)" : "#ffffff";
+/** 난이도 칸 위 글자색 — 그 과목 색 계단의 밝기로(수학 H1 은 연두 · 금이 밝다) */
+export const diffInk = (
+  lv: number,
+  colors: Record<Level, string> = DIFF_COLORS,
+) => inkOn(diffColorIn(colors, lv));
 const LEVELS: readonly Level[] = [1, 2, 3, 4, 5];
 const DIFF_SHORT: Record<Level, string> = {
   1: "기본",
@@ -615,7 +619,7 @@ export function PaperHead({
                   <i
                     style={{
                       background: subject.diffColors[lv],
-                      color: diffInk(lv),
+                      color: diffInk(lv, subject.diffColors),
                     }}
                   >
                     {lv}
@@ -1367,6 +1371,21 @@ function AbilityRadar({ qs }: { qs: readonly AQ[] }) {
                 stroke="var(--learn-accent)"
                 strokeWidth={2}
               />
+              {/* 꼭짓점 점은 그 능력의 고정 색(H1 — 범례 점과 같은 색) */}
+              {active.map((it, i) => {
+                const [x, y] = polar(cx, cy, (R * it.value) / max, angle(i));
+                return (
+                  <circle
+                    key={it.key}
+                    cx={x}
+                    cy={y}
+                    r={4}
+                    fill={it.color}
+                    stroke="var(--learn-surface)"
+                    strokeWidth={1.5}
+                  />
+                );
+              })}
               {active.map((it, i) => {
                 // 꼭짓점 이름은 꼭짓점 «바깥» 쪽으로 붙인다 — 가운데 맞춤이면 긴 이름(«중심 내용 파악»)이 오각형 안으로 파고든다(원장님 2026-12-08)
                 const [x, y] = polar(cx, cy, R + 10, angle(i));
@@ -1433,6 +1452,7 @@ function AbilityRadar({ qs }: { qs: readonly AQ[] }) {
         <ul className={`${b.legend} ${b.legendWide}`}>
           {items.map((it) => (
             <li key={it.key}>
+              <i style={{ background: it.color }} />
               <span>{it.label}</span>
               <b>{it.value}</b>
               <small>{total ? Math.round((it.value / total) * 100) : 0}%</small>
@@ -1666,7 +1686,7 @@ function EssaySection({
                   style={{
                     width: `${Math.max((d.count / maxD) * 100, 18)}%`,
                     background: subject.diffColors[d.lv],
-                    color: diffInk(d.lv),
+                    color: diffInk(d.lv, subject.diffColors),
                   }}
                 >
                   {d.count}

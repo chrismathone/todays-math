@@ -16,14 +16,19 @@ export const levelColor = (
   return n >= 1 && n <= 5 ? colors[n as Level] : "var(--learn-track)";
 };
 
-export const levelInk = (k: string | number) =>
-  Number(k) >= 1 && Number(k) <= 5 ? diffInk(Number(k)) : "var(--learn-ink)";
+export const levelInk = (
+  k: string | number,
+  colors: Record<Level, string> = DIFF_COLORS,
+) =>
+  Number(k) >= 1 && Number(k) <= 5
+    ? diffInk(Number(k), colors)
+    : "var(--learn-ink)";
 
-/** 이 화면 과목의 난이도 색(수학 코발트 · 영어 장미색) */
+/** 이 화면 과목의 난이도 색(수학 H1 신호등 · 영어 장미색) — 글자색도 그 계단의 밝기로 */
 export function useLevelColors() {
   const { diffColors } = useExamSubject();
   return {
     levelColor: (k: string | number) => levelColor(k, diffColors),
-    levelInk,
+    levelInk: (k: string | number) => levelInk(k, diffColors),
   };
 }

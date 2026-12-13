@@ -123,6 +123,18 @@ table td.gradeCell {
   width: 64px;
   text-align: center;
 }
+/* 학제 칩 — 학년의 고정 색을 옅은 면 + 같은 색 테두리로(글자는 잉크라 연두 · 민트도 읽힌다) */
+.gradeChip {
+  --tone: var(--learn-muted);
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--tone);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--tone) 18%, var(--learn-surface));
+  color: var(--learn-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
 table th.countCell,
 table td.countCell {
   width: 64px;

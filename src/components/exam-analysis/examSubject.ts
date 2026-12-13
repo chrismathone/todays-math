@@ -45,35 +45,31 @@ export type ExamSubjectView = {
   formatLine: boolean;
 };
 
-/** 오늘의수학 결(DESIGN.md · 05 §2.2) — 난이도는 순서가 있는 값이라 코발트 한 색의 밝기 계단으로.
- *  흑백으로 복사해도 순서가 남는다. 1 · 2단계 면 위 글자는 잉크, 3 ~ 5단계는 흰 글자. */
+/** 에이와 학생 바퀴의 색(원장님 2026-12-13 Hi-fi H1 «난이도 신호등») — 난이도마다 색 하나를 **고정**한다.
+ *  쉬움 → 어려움: 민트 · 연두 · 금 · 주황 · 빨강. 시험지가 달라도 같은 단계는 같은 색이다.
+ *  칸 위 글자색은 색의 밝기로 정한다(`inkOn`) — 연두 · 금 위에 흰 글자가 오지 않게. */
 export const MATH_DIFF_COLORS: Record<Level, string> = {
-  1: "#c9d6f8",
-  2: "#93abef",
-  3: "#6283e6",
-  4: "#3159df",
-  5: "#1d3891",
+  1: "#3fd3b8",
+  2: "#c9e03f",
+  3: "#f59e0b",
+  4: "#f97316",
+  5: "#f43f5e",
 };
 
+/** 능력 · 유형 넷의 고정 색 — 바퀴의 파랑 · 초록 · 보라 · 분홍(난이도 다섯과 겹치지 않는 넷) */
+const AXIS = ["#0a84f0", "#16a34a", "#8b5cf6", "#f386ce"] as const;
+
 export const MATH_ABILITIES: readonly ExamAxisItem[] = [
-  { key: "calculation", label: "계산력", color: "var(--learn-accent)" },
-  { key: "understanding", label: "이해력", color: "var(--learn-accent)" },
-  { key: "problem_solving", label: "문제해결력", color: "var(--learn-accent)" },
-  { key: "reasoning", label: "추론력", color: "var(--learn-accent)" },
+  { key: "calculation", label: "계산력", color: AXIS[0] },
+  { key: "understanding", label: "이해력", color: AXIS[1] },
+  { key: "problem_solving", label: "문제해결력", color: AXIS[2] },
+  { key: "reasoning", label: "추론력", color: AXIS[3] },
 ];
 export const MATH_TYPES: readonly ExamAxisItem[] = [
-  { key: "number", label: "수와 연산", color: "var(--learn-accent)" },
-  {
-    key: "change_relation",
-    label: "변화와 관계",
-    color: "var(--learn-accent)",
-  },
-  { key: "shape_measure", label: "도형과 측정", color: "var(--learn-accent)" },
-  {
-    key: "data_possibility",
-    label: "자료와 가능성",
-    color: "var(--learn-accent)",
-  },
+  { key: "number", label: "수와 연산", color: AXIS[0] },
+  { key: "change_relation", label: "변화와 관계", color: AXIS[1] },
+  { key: "shape_measure", label: "도형과 측정", color: AXIS[2] },
+  { key: "data_possibility", label: "자료와 가능성", color: AXIS[3] },
 ];
 
 export const MATH_SUBJECT_VIEW: ExamSubjectView = {
@@ -113,6 +109,16 @@ export function diffColorIn(colors: Record<Level, string>, level: number) {
         .padStart(2, "0"),
     )
     .join("")}`;
+}
+/** 색 칸 위 글자색 — 잉크와 흰색 가운데 대비가 큰 쪽(상대 휘도 0.18 이 갈림점). 주황 · 빨강 위도 잉크가 더 또렷하다 */
+export function inkOn(hex: string) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return "var(--learn-ink)";
+  const lin = hexToRgb(hex).map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  const y = 0.2126 * lin[0]! + 0.7152 * lin[1]! + 0.0722 * lin[2]!;
+  return y >= 0.18 ? "var(--learn-ink)" : "#ffffff";
 }
 function hexToRgb(hex: string) {
   const v = parseInt(hex.slice(1), 16);
