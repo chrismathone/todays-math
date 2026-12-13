@@ -3115,6 +3115,31 @@ export const lessonTargets = {
     section: "2-5-5 정육면체의 전개도",
     concepts: ["e5-2-5-5-c1"],
   },
+  "g6-lesson-separated-portions": {
+    grade: "초6",
+    section: "1-1-3 (대분수)÷(자연수) 알아보기",
+    concepts: ["e6-1-1-3-c3"],
+  },
+  "g6-lesson-strip-length": {
+    grade: "초6",
+    section: "1-5-2 띠그래프로 나타내기",
+    concepts: ["e6-1-5-2-c3"],
+  },
+  "g6-lesson-check-quotient": {
+    grade: "초6",
+    section: "2-1-5 (가분수)÷(분수), (대분수)÷(분수) 알아보기",
+    concepts: ["e6-2-1-5-c3"],
+  },
+  "g6-lesson-rounded-tie": {
+    grade: "초6",
+    section: "2-2-4 몫을 반올림하여 나타내기",
+    concepts: ["e6-2-2-4-c3"],
+  },
+  "g6-lesson-circle-pair": {
+    grade: "초6",
+    section: "2-5-4 원의 넓이 구하는 방법 알아보기",
+    concepts: ["e6-2-5-4-c1", "e6-2-5-4-c3"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
