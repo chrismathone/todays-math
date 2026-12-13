@@ -4203,6 +4203,112 @@ export const lessonTargets = {
     section: "확률의 계산",
     concepts: ["m2-09-04-c2", "m2-09-04-c5"],
   },
+  "m1-lesson-middle-one-label": {
+    grade: "중1",
+    section: "정수와 유리수",
+    concepts: ["m1-02-01-c2", "m1-02-01-c4", "m1-02-01-c8"],
+  },
+  "m1-lesson-middle-lost-three": {
+    grade: "중1",
+    section: "유리수의 덧셈과 뺄셈",
+    concepts: ["m1-02-03-c3", "m1-02-03-c4", "m1-02-03-c5", "m1-02-03-c6"],
+  },
+  "m1-lesson-middle-replace-brine": {
+    grade: "중1",
+    section: "일차방정식의 활용(도형, 농도, 일)",
+    concepts: ["m1-03-12-c2", "m1-03-12-c3", "m1-03-12-c4"],
+  },
+  "m1-lesson-middle-calendar-cut": {
+    grade: "중1",
+    section: "일차방정식의 활용(비율, 시계, 규칙)",
+    concepts: ["m1-03-13-c2"],
+  },
+  "m1-lesson-middle-axis-list": {
+    grade: "중1",
+    section: "순서쌍과 좌표평면(기본)",
+    concepts: ["m1-04-01-c2", "m1-04-01-c4", "m1-04-01-c7", "m1-04-01-c8"],
+  },
+  "m1-lesson-middle-shifting-quadrants": {
+    grade: "중1",
+    section: "순서쌍과 좌표평면(응용)",
+    concepts: ["m1-04-02-c2", "m1-04-02-c3", "m1-04-02-c4", "m1-04-02-c5"],
+  },
+  "m1-lesson-middle-level-crossings": {
+    grade: "중1",
+    section: "그래프의 이해",
+    concepts: ["m1-04-03-c3", "m1-04-03-c4", "m1-04-03-c7"],
+  },
+  "m1-lesson-middle-chained-maps": {
+    grade: "중1",
+    section: "정비례 관계 y=ax의 그래프",
+    concepts: ["m1-04-04-c2", "m1-04-04-c3", "m1-04-04-c5", "m1-04-04-c7"],
+  },
+  "m1-lesson-middle-adjacent-bisectors": {
+    grade: "중1",
+    section: "각",
+    concepts: [
+      "m1-05-02-c2",
+      "m1-05-02-c3",
+      "m1-05-02-c7",
+      "m1-05-02-c8",
+      "m1-05-02-c9",
+    ],
+  },
+  "m1-lesson-middle-new-crossings": {
+    grade: "중1",
+    section: "두 직선의 위치 관계",
+    concepts: ["m1-05-03-c1", "m1-05-03-c2", "m1-05-03-c3"],
+  },
+  "m1-lesson-middle-two-floor-readings": {
+    grade: "중1",
+    section: "공간에서 평면의 위치 관계",
+    concepts: ["m1-05-04-c5", "m1-05-04-c6", "m1-05-04-c8"],
+  },
+  "m1-lesson-middle-third-transversal": {
+    grade: "중1",
+    section: "평행선",
+    concepts: ["m1-05-05-c1", "m1-05-05-c3", "m1-05-05-c4"],
+  },
+  "m1-lesson-middle-recorded-interiors": {
+    grade: "중1",
+    section: "다각형의 내각과 외각",
+    concepts: ["m1-06-03-c2", "m1-06-03-c5", "m1-06-03-c7"],
+  },
+  "m1-lesson-middle-diameter-sectors": {
+    grade: "중1",
+    section: "원과 부채꼴",
+    concepts: ["m1-06-04-c4", "m1-06-04-c7", "m1-06-04-c8"],
+  },
+  "m1-lesson-middle-ring-sector": {
+    grade: "중1",
+    section: "부채꼴의 호의 길이와 넓이",
+    concepts: ["m1-06-05-c3", "m1-06-05-c4", "m1-06-05-c5"],
+  },
+  "m1-lesson-middle-sliced-pyramid": {
+    grade: "중1",
+    section: "다면체",
+    concepts: ["m1-07-01-c6", "m1-07-01-c8", "m1-07-01-c9"],
+  },
+  "m1-lesson-middle-rod-joints": {
+    grade: "중1",
+    section: "정다면체",
+    concepts: ["m1-07-02-c2", "m1-07-02-c3", "m1-07-02-c4", "m1-07-02-c6"],
+  },
+  "m1-lesson-middle-joined-rotation": {
+    grade: "중1",
+    section: "회전체",
+    concepts: ["m1-07-03-c2", "m1-07-03-c5", "m1-07-03-c7", "m1-07-03-c8"],
+  },
+  "m1-lesson-middle-missing-generator": {
+    grade: "중1",
+    section: "뿔의 겉넓이와 부피",
+    concepts: ["m1-07-05-c3", "m1-07-05-c4", "m1-07-05-c5"],
+  },
+  "m1-lesson-middle-domed-tank": {
+    grade: "중1",
+    section: "구의 겉넓이와 부피",
+    concepts: ["m1-07-06-c1", "m1-07-06-c2", "m1-07-06-c4"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
