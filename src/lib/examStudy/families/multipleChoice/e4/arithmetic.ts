@@ -89,7 +89,7 @@ const patternFamilies = patterns.flatMap(([code, name, levels]) =>
           };
         }
         if (code === "1-6-5") {
-          const m = high ? level : 1;
+          const m = high ? level + 3 : 1;
           const right = a + k * m;
           const left = step + k * m;
           return {
