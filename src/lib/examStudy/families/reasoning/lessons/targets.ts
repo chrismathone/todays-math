@@ -2920,6 +2920,96 @@ export const lessonTargets = {
     section: "2-5-6 직육면체의 전개도",
     concepts: ["e5-2-5-6-c2"],
   },
+  "g6-lesson-unit-pieces": {
+    grade: "초6",
+    section: "1-1-1 (자연수)÷(자연수)의 몫을 분수로 나타내기",
+    concepts: ["e6-1-1-1-c1", "e6-1-1-1-c2"],
+  },
+  "g6-lesson-second-share": {
+    grade: "초6",
+    section: "1-1-2 (분수)÷(자연수) 알아보기",
+    concepts: ["e6-1-1-2-c1", "e6-1-1-2-c2"],
+  },
+  "g6-lesson-divide-whole": {
+    grade: "초6",
+    section: "1-1-3 (대분수)÷(자연수) 알아보기",
+    concepts: ["e6-1-1-3-c1", "e6-1-1-3-c2"],
+  },
+  "g6-lesson-long-prism": {
+    grade: "초6",
+    section: "1-2-1 각기둥 알아보기와 각기둥의 밑면과 옆면",
+    concepts: ["e6-1-2-1-c2", "e6-1-2-1-c3"],
+  },
+  "g6-lesson-shared-digits": {
+    grade: "초6",
+    section: "1-3-1 (소수)÷(자연수) 알아보기",
+    concepts: ["e6-1-3-1-c1", "e6-1-3-1-c3"],
+  },
+  "g6-lesson-one-share": {
+    grade: "초6",
+    section: "1-3-2 몫이 1보다 작은 (소수)÷(자연수) 알아보기",
+    concepts: ["e6-1-3-2-c1", "e6-1-3-2-c3"],
+  },
+  "g6-lesson-extend-decimal": {
+    grade: "초6",
+    section: "1-3-3 소수점 아래 0을 내려 계산하는 (소수)÷(자연수) 알아보기",
+    concepts: ["e6-1-3-3-c1", "e6-1-3-3-c2"],
+  },
+  "g6-lesson-zero-grid": {
+    grade: "초6",
+    section: "1-3-4 몫의 소수 첫째 자리에 0이 있는 (소수)÷(자연수) 알아보기",
+    concepts: ["e6-1-3-4-c1", "e6-1-3-4-c2"],
+  },
+  "g6-lesson-near-share": {
+    grade: "초6",
+    section: "1-3-5 (자연수)÷(자연수), 어림셈하여 몫의 소수점 위치 확인하기",
+    concepts: ["e6-1-3-5-c1", "e6-1-3-5-c2"],
+  },
+  "g6-lesson-layer-crate": {
+    grade: "초6",
+    section: "1-6-3 ㎥ 알아보기",
+    concepts: ["e6-1-6-3-c1", "e6-1-6-3-c2"],
+  },
+  "g6-lesson-quarter-batch": {
+    grade: "초6",
+    section: "2-1-1 분모가 같은 (분수)÷(분수) 알아보기",
+    concepts: ["e6-2-1-1-c1", "e6-2-1-1-c2"],
+  },
+  "g6-lesson-unit-bottles": {
+    grade: "초6",
+    section: "2-1-3 (자연수)÷(분수) 알아보기",
+    concepts: ["e6-2-1-3-c2", "e6-2-1-3-c3"],
+  },
+  "g6-lesson-undo-division": {
+    grade: "초6",
+    section: "2-1-4 (분수)÷(분수)를 (분수)×(분수)로 나타내기",
+    concepts: ["e6-2-1-4-c1", "e6-2-1-4-c2"],
+  },
+  "g6-lesson-mixed-ticket": {
+    grade: "초6",
+    section: "2-1-5 (가분수)÷(분수), (대분수)÷(분수) 알아보기",
+    concepts: ["e6-2-1-5-c1", "e6-2-1-5-c2"],
+  },
+  "g6-lesson-same-pour": {
+    grade: "초6",
+    section: "2-2-1 자릿수가 같은 (소수)÷(소수) 알아보기",
+    concepts: ["e6-2-2-1-c1", "e6-2-2-1-c3"],
+  },
+  "g6-lesson-same-centimeter": {
+    grade: "초6",
+    section: "2-2-2 자릿수가 다른 (소수)÷(소수) 알아보기",
+    concepts: ["e6-2-2-2-c1", "e6-2-2-2-c2"],
+  },
+  "g6-lesson-bottle-count": {
+    grade: "초6",
+    section: "2-2-3 (자연수)÷(소수) 알아보기",
+    concepts: ["e6-2-2-3-c2", "e6-2-2-3-c3"],
+  },
+  "g6-lesson-round-carry": {
+    grade: "초6",
+    section: "2-2-4 몫을 반올림하여 나타내기",
+    concepts: ["e6-2-2-4-c1", "e6-2-2-4-c2"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =

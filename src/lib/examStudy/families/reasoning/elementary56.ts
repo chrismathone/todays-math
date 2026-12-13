@@ -23,3 +23,4 @@ export { g6SpaceLessons } from "./lessons/g6Space";
 export { g6RatioTermsLessons } from "./lessons/g6RatioTerms";
 export { g6RoundLessons } from "./lessons/g6Round";
 export { g5ContrastLessons } from "./lessons/g5Contrast";
+export { g6ContrastLessons } from "./lessons/g6Contrast";
