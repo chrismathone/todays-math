@@ -1245,6 +1245,116 @@ export const lessonTargets = {
     section: "합동",
     concepts: ["m1-05-07-c9"],
   },
+  "m1-lesson-c-outline": {
+    grade: "중1",
+    section: "다각형",
+    concepts: ["m1-06-01-c1", "m1-06-01-c2"],
+  },
+  "m1-lesson-c-adjacent": {
+    grade: "중1",
+    section: "다각형",
+    concepts: ["m1-06-01-c3", "m1-06-01-c5", "m1-06-01-c6"],
+  },
+  "m1-lesson-c-diagonals": {
+    grade: "중1",
+    section: "다각형",
+    concepts: ["m1-06-01-c7", "m1-06-01-c9"],
+  },
+  "m1-lesson-c-acute": {
+    grade: "중1",
+    section: "삼각형의 내각과 외각",
+    concepts: ["m1-06-02-c2", "m1-06-02-c5"],
+  },
+  "m1-lesson-c-exterior": {
+    grade: "중1",
+    section: "삼각형의 내각과 외각",
+    concepts: ["m1-06-02-c4"],
+  },
+  "m1-lesson-c-fan": {
+    grade: "중1",
+    section: "다각형의 내각과 외각",
+    concepts: ["m1-06-03-c1", "m1-06-03-c6"],
+  },
+  "m1-lesson-c-corners": {
+    grade: "중1",
+    section: "다각형의 내각과 외각",
+    concepts: ["m1-06-03-c4", "m1-06-03-c7"],
+  },
+  "m1-lesson-c-secant": {
+    grade: "중1",
+    section: "원과 부채꼴",
+    concepts: ["m1-06-04-c1", "m1-06-04-c3", "m1-06-04-c5"],
+  },
+  "m1-lesson-c-segment": {
+    grade: "중1",
+    section: "원과 부채꼴",
+    concepts: ["m1-06-04-c2", "m1-06-04-c6"],
+  },
+  "m1-lesson-c-portion": {
+    grade: "중1",
+    section: "부채꼴의 호의 길이와 넓이",
+    concepts: ["m1-06-05-c1", "m1-06-05-c2", "m1-06-05-c6"],
+  },
+  "m1-lesson-c-polyhedron": {
+    grade: "중1",
+    section: "다면체",
+    concepts: ["m1-07-01-c1", "m1-07-01-c2", "m1-07-01-c3"],
+  },
+  "m1-lesson-c-frustum": {
+    grade: "중1",
+    section: "다면체",
+    concepts: ["m1-07-01-c4", "m1-07-01-c6", "m1-07-01-c9"],
+  },
+  "m1-lesson-c-regular": {
+    grade: "중1",
+    section: "정다면체",
+    concepts: ["m1-07-02-c1", "m1-07-02-c2", "m1-07-02-c5"],
+  },
+  "m1-lesson-c-net": {
+    grade: "중1",
+    section: "회전체",
+    concepts: ["m1-07-03-c2", "m1-07-03-c5", "m1-07-03-c11"],
+  },
+  "m1-lesson-c-sphere": {
+    grade: "중1",
+    section: "회전체",
+    concepts: ["m1-07-03-c3", "m1-07-03-c10"],
+  },
+  "m1-lesson-c-axial": {
+    grade: "중1",
+    section: "회전체",
+    concepts: ["m1-07-03-c4", "m1-07-03-c6", "m1-07-03-c9"],
+  },
+  "m1-lesson-c-lateral": {
+    grade: "중1",
+    section: "기둥의 겉넓이와 부피",
+    concepts: ["m1-07-04-c1", "m1-07-04-c4"],
+  },
+  "m1-lesson-c-bore": {
+    grade: "중1",
+    section: "기둥의 겉넓이와 부피",
+    concepts: ["m1-07-04-c5", "m1-07-04-c6"],
+  },
+  "m1-lesson-c-cut": {
+    grade: "중1",
+    section: "뿔의 겉넓이와 부피",
+    concepts: ["m1-07-05-c2", "m1-07-05-c6"],
+  },
+  "m1-lesson-c-coating": {
+    grade: "중1",
+    section: "뿔의 겉넓이와 부피",
+    concepts: ["m1-07-05-c4"],
+  },
+  "m1-lesson-c-fitting": {
+    grade: "중1",
+    section: "구의 겉넓이와 부피",
+    concepts: ["m1-07-06-c3", "m1-07-06-c5"],
+  },
+  "m1-lesson-c-half": {
+    grade: "중1",
+    section: "구의 겉넓이와 부피",
+    concepts: ["m1-07-06-c4"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
