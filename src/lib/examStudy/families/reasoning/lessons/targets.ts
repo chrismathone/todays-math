@@ -5255,6 +5255,87 @@ export const lessonTargets = {
     section: "2-6-2 그림그래프로 나타내기",
     concepts: ["e3-2-6-2-c2", "e3-2-6-2-c3"],
   },
+  "g3-lesson-middle-one-carry": {
+    grade: "초3",
+    section: "1-1-1 받아올림이 없는, 한 번 있는 (세 자리 수)+(세 자리 수)",
+    concepts: ["e3-1-1-1-c1", "e3-1-1-1-c2", "e3-1-1-1-c3"],
+  },
+  "g3-lesson-middle-carry-avalanche": {
+    grade: "초3",
+    section: "1-1-2 받아올림이 두 번, 세 번 있는 (세 자리 수)+(세 자리 수)",
+    concepts: ["e3-1-1-2-c1", "e3-1-1-2-c2", "e3-1-1-2-c3"],
+  },
+  "g3-lesson-middle-borrow-limit": {
+    grade: "초3",
+    section: "1-1-3 받아내림이 없는, 한 번 있는 (세 자리 수)-(세 자리 수)",
+    concepts: ["e3-1-1-3-c1", "e3-1-1-3-c3"],
+  },
+  "g3-lesson-middle-lend-tens": {
+    grade: "초3",
+    section: "1-1-4 받아내림이 두 번 있는 (세 자리 수)-(세 자리 수)",
+    concepts: ["e3-1-1-4-c1", "e3-1-1-4-c2", "e3-1-1-4-c3"],
+  },
+  "g3-lesson-middle-fold-corner": {
+    grade: "초3",
+    section: "1-2-2 각, 직각 알아보기",
+    concepts: [
+      "e3-1-2-2-c1",
+      "e3-1-2-2-c2",
+      "e3-1-2-2-c3",
+      "e3-1-2-2-c4",
+      "e3-1-2-2-c6",
+    ],
+  },
+  "g3-lesson-middle-triangle-turn": {
+    grade: "초3",
+    section: "1-2-3 직각삼각형 알아보기",
+    concepts: ["e3-1-2-3-c1", "e3-1-2-3-c2", "e3-1-2-3-c3"],
+  },
+  "g3-lesson-middle-frame-stock": {
+    grade: "초3",
+    section: "1-2-4 직사각형 알아보기",
+    concepts: ["e3-1-2-4-c1", "e3-1-2-4-c2", "e3-1-2-4-c3"],
+  },
+  "g3-lesson-middle-unique-facts": {
+    grade: "초3",
+    section: "1-3-2 곱셈과 나눗셈의 관계",
+    concepts: ["e3-1-3-2-c1", "e3-1-3-2-c2", "e3-1-3-2-c3"],
+  },
+  "g3-lesson-middle-factor-chain": {
+    grade: "초3",
+    section: "1-3-3 나눗셈의 몫을 곱셈식으로 구하기",
+    concepts: ["e3-1-3-3-c1", "e3-1-3-3-c2", "e3-1-3-3-c3"],
+  },
+  "g3-lesson-middle-shared-table": {
+    grade: "초3",
+    section: "1-3-4 나눗셈의 몫을 곱셈구구로 구하기",
+    concepts: ["e3-1-3-4-c1", "e3-1-3-4-c2", "e3-1-3-4-c3"],
+  },
+  "g3-lesson-middle-crate-upgrade": {
+    grade: "초3",
+    section: "1-4-1 (몇십)×(몇)",
+    concepts: ["e3-1-4-1-c1", "e3-1-4-1-c2", "e3-1-4-1-c3"],
+  },
+  "g3-lesson-middle-carry-free-cards": {
+    grade: "초3",
+    section: "1-4-2 올림이 없는 (몇십몇)×(몇)",
+    concepts: ["e3-1-4-2-c1", "e3-1-4-2-c2", "e3-1-4-2-c3"],
+  },
+  "g3-lesson-middle-hundred-window": {
+    grade: "초3",
+    section: "1-4-3 십의 자리에서 올림이 있는 (몇십몇)×(몇)",
+    concepts: ["e3-1-4-3-c1", "e3-1-4-3-c2", "e3-1-4-3-c3"],
+  },
+  "g3-lesson-middle-split-carries": {
+    grade: "초3",
+    section: "1-4-4 일의 자리에서 올림이 있는 (몇십몇)×(몇)",
+    concepts: ["e3-1-4-4-c1", "e3-1-4-4-c2", "e3-1-4-4-c3"],
+  },
+  "g3-lesson-middle-pack-hundreds": {
+    grade: "초3",
+    section: "1-4-5 십의 자리와 일의 자리에서 올림이 있는 (몇십몇)×(몇)",
+    concepts: ["e3-1-4-5-c1", "e3-1-4-5-c2", "e3-1-4-5-c3"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
