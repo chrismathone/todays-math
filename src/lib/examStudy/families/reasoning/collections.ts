@@ -44,6 +44,7 @@ function compile(source: Sources) {
     ...source.m2PlaneFamilies,
     ...source.g6SpatialFamilies,
     ...source.m3ReachFamilies,
+    ...source.m3RangeFamilies,
     ...source.g4MotionFamilies,
     ...source.g5MediumFamilies,
     ...source.g4DepthFamilies,

@@ -288,6 +288,23 @@ export const m3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m3-reach-sampled-extrema": ["m3-04-03-c3", "m3-04-03-c6"],
 };
 
+export const m3RangeAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m3-range-two-distances": ["m3-05-01-c8", "m3-05-01-c1"],
+  "reasoning-m3-range-side-squares": ["m3-05-01-c8", "m3-05-01-c7"],
+  "reasoning-m3-range-whole-legs": ["m3-05-02-c9", "m3-05-02-c3"],
+  "reasoning-m3-range-corner-lines": ["m3-05-02-c9", "m3-05-02-c1"],
+  "reasoning-m3-range-point-chords": ["m3-06-01-c7", "m3-06-01-c2"],
+  "reasoning-m3-range-joint-cuts": ["m3-06-01-c7", "m3-06-01-c3"],
+  "reasoning-m3-range-touching-rays": ["m3-06-02-c4"],
+  "reasoning-m3-range-integer-bases": ["m3-06-02-c4", "m3-06-02-c2"],
+  "reasoning-m3-range-marked-triangles": ["m3-06-03-c3", "m3-06-03-c2"],
+  "reasoning-m3-range-arc-readings": ["m3-06-03-c3", "m3-06-03-c2"],
+  "reasoning-m3-range-paired-scores": ["m3-07-02-c3", "m3-07-02-c8"],
+  "reasoning-m3-range-two-samples": ["m3-07-02-c1", "m3-07-02-c8"],
+  "reasoning-m3-range-box-insertion": ["m3-07-03-c7", "m3-07-03-c1"],
+  "reasoning-m3-range-box-records": ["m3-07-03-c7", "m3-07-03-c1"],
+};
+
 export const m3MediumAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m3-root-claim": ["m3-01-01-c1", "m3-01-01-c8"],
   "reasoning-m3-single-input": ["m3-01-01-c5", "m3-01-01-c10"],
@@ -707,6 +724,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m1EquationsAnchors,
     ...g6SpatialAnchors,
     ...m3ReachAnchors,
+    ...m3RangeAnchors,
     ...g5MediumAnchors,
     ...g4DepthAnchors,
     ...m1DepthAnchors,

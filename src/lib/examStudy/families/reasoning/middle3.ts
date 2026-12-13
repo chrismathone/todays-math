@@ -4,6 +4,7 @@ export { m3RealsFamilies } from "./m3Reals";
 export { m3RadicalsFamilies } from "./m3Radicals";
 export { m3RootsFamilies } from "./m3Roots";
 export { m3ReachFamilies } from "./m3Reach";
+export { m3RangeFamilies } from "./m3Range";
 export { m3MediumFamilies } from "./m3Medium";
 export { m3DepthFamilies } from "./m3Depth";
 export { challengeFamilies } from "./challenge";
