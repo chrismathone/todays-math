@@ -9,7 +9,7 @@ export function studentOptionalMenuForPath(
     under("/learn/lectures") ||
     under("/learn/watch") ||
     under("/api/learn/lectures") ||
-    path === "/api/learn/watch"
+    under("/api/learn/watch")
   )
     return "lectures";
   if (under("/q") || under("/learn/textbook") || under("/api/learn/textbook"))

@@ -20,6 +20,10 @@
   },
   "crons": [
     {
+      "path": "/api/lecture-watch/purge/cron",
+      "schedule": "15 19 * * *"
+    },
+    {
       "path": "/api/logs/purge/cron",
       "schedule": "30 18 * * *"
     },

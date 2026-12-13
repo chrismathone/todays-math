@@ -1,5 +1,7 @@
 "use client";
 
+import { parseYouTubeId } from "@/lib/concept/youtube";
+import { createWatchReporter } from "./watchEvidenceReporter";
 import {
   useContext,
   useEffect,
@@ -49,8 +51,10 @@ export function LecturePlayer({
   lecture,
   onProgress,
   onWatched,
+  evidenceSource,
 }: {
   lecture: ConceptLectureForStudent;
+  evidenceSource?: "list" | "student_srs";
   /** 본 곳(초 단위) · 완료가 바뀌면 — 안내 문구가 쓴다 */
   onProgress?: (progress: WatchProgress) => void;
   /** 서버가 센 시청 기록 — 상태 알약이 쓴다 */
@@ -68,6 +72,10 @@ export function LecturePlayer({
     duration: lecture.seconds,
   });
   const rateRef = useRef(1);
+  const evidenceRef = useRef<ReturnType<typeof createWatchReporter> | null>(
+    null,
+  );
+  const playbackRef = useRef(false);
   const lastTickRef = useRef<{ pos: number; at: number } | null>(null);
   const reportedRef = useRef(initialMax);
   const lastReportAtRef = useRef(0);
@@ -102,8 +110,17 @@ export function LecturePlayer({
     onProgress?.(next);
   });
 
+  const receiveEvidenceWatch = useEffectEvent((watch: Watch) => {
+    if (watch.completed && !seekRef.current.completed) {
+      seekRef.current.completed = true;
+      emitProgress();
+    }
+    onWatched?.(watch);
+  });
+
   /** 새로 본 곳이 있을 때만 보고한다. 실패하면 조용히 되돌린다 — 다음 보고가 다시 보낸다 */
   const report = useEffectEvent(async (keepalive: boolean) => {
+    if (evidenceSource) return;
     const max = seekRef.current.maxWatched;
     if (max <= reportedRef.current) return;
     const before = reportedRef.current;
@@ -145,7 +162,10 @@ export function LecturePlayer({
       seekRef.current,
     );
     if (verdict.kind === "rewind") {
+      evidenceRef.current?.report("seek", current, rateRef.current);
       player.seekTo(verdict.to);
+      if (playbackRef.current)
+        evidenceRef.current?.report("playing", verdict.to, rateRef.current);
       lastTickRef.current = { pos: verdict.to, at: now };
       setPosition(verdict.to);
       return;
@@ -162,6 +182,15 @@ export function LecturePlayer({
   });
 
   const onPlayerEvent = useEffectEvent((event: PlayerEvent) => {
+    if (event === "buffering" && !evidenceSource) return;
+    const current = playerRef.current;
+    playbackRef.current = event === "playing";
+    if (current && document.visibilityState !== "hidden")
+      evidenceRef.current?.report(
+        event,
+        current.currentTime(),
+        rateRef.current,
+      );
     if (event === "playing") {
       const player = playerRef.current;
       lastTickRef.current = player
@@ -171,6 +200,7 @@ export function LecturePlayer({
       setPlaying(true);
       return;
     }
+    if (event === "buffering") return;
     if (event === "error") {
       setPlaying(false);
       setStatus("failed");
@@ -187,6 +217,23 @@ export function LecturePlayer({
     const host = hostRef.current;
     if (!host) return;
     let alive = true;
+    const videoId = parseYouTubeId(lecture.videoUrl);
+    const evidence =
+      evidenceSource && videoId
+        ? createWatchReporter(
+            {
+              source: evidenceSource,
+              lectureId: lecture.id,
+              providerVideoId: videoId,
+            },
+            {
+              onAccepted: (watch) => {
+                if (alive) receiveEvidenceWatch(watch);
+              },
+            },
+          )
+        : null;
+    evidenceRef.current = evidence;
     let handle: PlayerHandle | null = null;
     const start = seekRef.current;
     createPlayer({
@@ -213,6 +260,7 @@ export function LecturePlayer({
           setDuration(known);
         }
         setPosition(player.currentTime());
+        evidence?.start();
         setStatus("ready");
       },
       () => {
@@ -221,10 +269,22 @@ export function LecturePlayer({
     );
     return () => {
       alive = false;
+      if (handle && playbackRef.current)
+        evidence?.report("hidden", handle.currentTime(), rateRef.current, true);
+      evidence?.close();
+      if (evidenceRef.current === evidence) evidenceRef.current = null;
+      playbackRef.current = false;
       handle?.destroy();
       if (playerRef.current === handle) playerRef.current = null;
     };
-  }, [createPlayer, lecture.videoUrl, lecture.title, attempt]);
+  }, [
+    createPlayer,
+    lecture.id,
+    lecture.videoUrl,
+    lecture.title,
+    attempt,
+    evidenceSource,
+  ]);
 
   useEffect(() => {
     if (!playing) return;
@@ -234,13 +294,31 @@ export function LecturePlayer({
 
   // 창을 가리거나 닫을 때 · 목록으로 떠날 때 — 새로 본 곳이 있으면 keepalive 로 보낸다
   useEffect(() => {
-    const onVisibility = () => {
-      if (document.visibilityState === "hidden") void report(true);
+    const signal = (kind: "playing" | "hidden" | "heartbeat") => {
+      const player = playerRef.current;
+      if (player && playbackRef.current)
+        evidenceRef.current?.report(
+          kind,
+          player.currentTime(),
+          rateRef.current,
+          kind === "hidden",
+        );
     };
-    const onPageHide = () => void report(true);
+    const onPageHide = () => {
+      signal("hidden");
+      void report(true);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") onPageHide();
+      else signal("playing");
+    };
+    const heartbeat = window.setInterval(() => {
+      if (document.visibilityState !== "hidden") signal("heartbeat");
+    }, 5000);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pagehide", onPageHide);
     return () => {
+      window.clearInterval(heartbeat);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", onPageHide);
       void report(true);
@@ -259,7 +337,16 @@ export function LecturePlayer({
     const player = playerRef.current;
     if (!player) return;
     const to = clampSeekTarget(target, seekRef.current);
+    if (playbackRef.current)
+      evidenceRef.current?.report(
+        "heartbeat",
+        player.currentTime(),
+        rateRef.current,
+      );
+    evidenceRef.current?.report("seek", to, rateRef.current);
     player.seekTo(to);
+    if (playbackRef.current)
+      evidenceRef.current?.report("playing", to, rateRef.current);
     lastTickRef.current = { pos: to, at: Date.now() };
     setPosition(to);
   }
@@ -271,6 +358,8 @@ export function LecturePlayer({
     rateRef.current = next;
     player.setRate(next);
     setRate(next);
+    if (playing)
+      evidenceRef.current?.report("rate", player.currentTime(), next);
   }
 
   const ready = status === "ready";

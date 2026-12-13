@@ -616,7 +616,7 @@ export function StudentMathSrs({
                       {state.lectures.map((lecture) => (
                         <li key={lecture.id}>
                           <Link
-                            href={`/learn/watch/${encodeURIComponent(lecture.id)}`}
+                            href={`/learn/watch/${encodeURIComponent(lecture.id)}?source=srs`}
                           >
                             <strong>{lecture.title}</strong>
                             <span className={s.muted}>

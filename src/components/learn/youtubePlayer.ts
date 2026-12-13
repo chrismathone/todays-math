@@ -41,7 +41,12 @@ interface YTNamespace {
       };
     },
   ) => YTPlayer;
-  PlayerState: { PLAYING: number; PAUSED: number; ENDED: number };
+  PlayerState: {
+    PLAYING: number;
+    PAUSED: number;
+    ENDED: number;
+    BUFFERING: number;
+  };
 }
 
 declare global {
@@ -128,6 +133,7 @@ export const createYouTubePlayer: CreatePlayer = async ({
           if (e.data === YT.PlayerState.PLAYING) onEvent("playing");
           else if (e.data === YT.PlayerState.PAUSED) onEvent("paused");
           else if (e.data === YT.PlayerState.ENDED) onEvent("ended");
+          else if (e.data === YT.PlayerState.BUFFERING) onEvent("buffering");
         },
         onError: () => {
           if (!ready) {

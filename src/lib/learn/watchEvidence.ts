@@ -8,9 +8,9 @@ const MAX_GAP_MS = 20_000;
 const POSITION_TOLERANCE_MS = 500;
 const MAX_RATE = 2;
 
-type Interval = readonly [number, number];
+export type Interval = readonly [number, number];
 type Revision = { id: string; durationMs: number };
-type Report = {
+export type WatchReport = {
   receivedAtMs: number;
   positionMs: number;
   playbackRate: number;
@@ -38,8 +38,8 @@ type Observation = {
 /** 수신 순서가 확정된 한 세션에서 서버 수신 시각으로 판단한다. */
 export function classifyReport(
   revision: Revision,
-  previous: Report | null,
-  current: Report,
+  previous: WatchReport | null,
+  current: WatchReport,
 ): Observation {
   const result: Observation = {
     revisionId: revision.id,
@@ -61,9 +61,9 @@ export function classifyReport(
   const start = clamp(previous.positionMs);
   const end = clamp(current.positionMs);
   const distance = end - start;
-  if (distance > 0) result.skip = [start, end];
-
   const elapsed = current.receivedAtMs - previous.receivedAtMs;
+  if (distance > 0 && (elapsed > 0 || current.kind === "seek"))
+    result.skip = [start, end];
   const continuous =
     previous.kind === "playing" ||
     previous.kind === "heartbeat" ||
@@ -130,24 +130,36 @@ function overlapLength(
   return total;
 }
 
-type Completion = { revisionId: string; completedAtMs: number | null };
+type StoredSummary = {
+  revisionId: string;
+  completedAtMs: number | null;
+  coveredIntervals: readonly Interval[];
+  skipIntervals: readonly Interval[];
+  playMs: number;
+  firstWatchedAtMs: number | null;
+  lastWatchedAtMs: number | null;
+};
 
-/** 한 학생의 해당 판본 전체 관측을 합산한다. 이전 요약에서는 완료 시각만 보존한다. */
+/** 최근 시간 구간은 이미 요약에 반영된 값이며 새 보고와의 겹침만 제거한다. */
 export function summarizeWatch(
   revision: Revision,
   observations: readonly Observation[],
-  previous?: Completion,
+  previous?: StoredSummary,
+  recentTimes: readonly Interval[] = [],
 ) {
-  const media: Interval[] = [];
+  const prior = previous?.revisionId === revision.id ? previous : undefined;
+  const media: Interval[] = [...(prior?.coveredIntervals ?? [])];
   const time: Interval[] = [];
-  const skipped: Interval[] = [];
-  let coveredMs = 0;
-  let playMs = 0;
-  let skippedMs = 0;
-  let completedAtMs =
-    previous?.revisionId === revision.id ? previous.completedAtMs : null;
-  let firstWatchedAtMs: number | null = null;
-  let lastWatchedAtMs: number | null = null;
+  for (const interval of prior ? recentTimes : []) addInterval(time, interval);
+  const skipped: Interval[] = [...(prior?.skipIntervals ?? [])];
+  const length = (ranges: readonly Interval[]) =>
+    ranges.reduce((total, [start, end]) => total + end - start, 0);
+  let coveredMs = length(media);
+  let playMs = prior?.playMs ?? 0;
+  let skippedMs = length(skipped);
+  let completedAtMs = prior?.completedAtMs ?? null;
+  let firstWatchedAtMs = prior?.firstWatchedAtMs ?? null;
+  let lastWatchedAtMs = prior?.lastWatchedAtMs ?? null;
 
   const ordered = observations
     .filter((event) => event.revisionId === revision.id)
@@ -161,7 +173,10 @@ export function summarizeWatch(
         firstWatchedAtMs ?? event.time[0],
         event.time[0],
       );
-      lastWatchedAtMs = event.time[1];
+      lastWatchedAtMs = Math.max(
+        lastWatchedAtMs ?? event.time[1],
+        event.time[1],
+      );
     }
     if (
       completedAtMs === null &&
@@ -176,6 +191,8 @@ export function summarizeWatch(
   return {
     revisionId: revision.id,
     coveredMs,
+    coveredIntervals: media,
+    skipIntervals: skipped,
     playMs,
     unverifiedMs,
     completedAtMs,

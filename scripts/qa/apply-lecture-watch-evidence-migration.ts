@@ -11,7 +11,7 @@ const expectedChecksum =
 class GuardError extends Error {}
 class DryRun extends Error {}
 
-type Tx = {
+export type Tx = {
   query<T extends object>(
     sql: string,
     values?: readonly unknown[],
@@ -145,7 +145,10 @@ export function readMigration() {
   return { checksum, statements };
 }
 
-async function receipt(tx: Tx, checksum: string) {
+export async function watchEvidenceReceipt(
+  tx: Tx,
+  checksum = expectedChecksum,
+) {
   const history = await tx.query<{ id: string; valid: boolean }>(
     `SELECT id, (checksum = $1 AND finished_at IS NOT NULL
        AND rolled_back_at IS NULL AND applied_steps_count = 1) AS valid
@@ -323,7 +326,7 @@ export async function migrate(tx: Tx, revert: boolean) {
     [migration],
   );
   const before = await existingCounts(tx);
-  const prior = await receipt(tx, checksum);
+  const prior = await watchEvidenceReceipt(tx, checksum);
   let result = "이미 적용됨 · 변경 없음";
   if (revert && prior === null) {
     result = "되돌릴 표와 이력 없음";
@@ -337,7 +340,7 @@ export async function migrate(tx: Tx, revert: boolean) {
        AND finished_at IS NOT NULL AND rolled_back_at IS NULL AND applied_steps_count = 1`,
       [prior, migration, checksum],
     );
-    if (removed !== 1 || (await receipt(tx, checksum)) !== null)
+    if (removed !== 1 || (await watchEvidenceReceipt(tx, checksum)) !== null)
       throw new GuardError(
         "시청 증빙 표 네 개와 이력 한 줄을 되돌리지 못했습니다.",
       );
@@ -351,7 +354,7 @@ export async function migrate(tx: Tx, revert: boolean) {
        VALUES ($1, $2, now(), $3, NULL, NULL, now(), 1)`,
       [id, checksum, migration],
     );
-    if (added !== 1 || (await receipt(tx, checksum)) !== id)
+    if (added !== 1 || (await watchEvidenceReceipt(tx, checksum)) !== id)
       throw new GuardError(
         "시청 증빙 표 네 개와 이력 한 줄을 저장하지 못했습니다.",
       );

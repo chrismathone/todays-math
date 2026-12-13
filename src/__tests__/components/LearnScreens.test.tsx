@@ -99,6 +99,18 @@ beforeEach(() => {
               404,
             );
       }
+      if (key === "POST /api/learn/watch/sessions")
+        return json({ data: { id: "시험 세션" } });
+      if (key === "POST /api/learn/watch/events") {
+        const { sequence } = JSON.parse(String(init!.body));
+        return json({
+          data: {
+            sequence,
+            accepted: true,
+            watch: { maxSeconds: 81, percent: 64, completed: false },
+          },
+        });
+      }
       if (key === "POST /api/learn/watch") {
         const b = JSON.parse(String(init!.body)) as { seconds: number };
         return json({
@@ -700,6 +712,75 @@ function playTo(fake: Fake, to: number) {
 const watchPosts = () => calls.filter((c) => c.url === "/api/learn/watch");
 
 describe("재생 (/learn/watch/<id> — 시안 sPlay)", () => {
+  it("가짜 재생기의 재생·숨김·종료를 증빙 순번으로 보낸다", async () => {
+    const fake = fakePlayer();
+    render(
+      <Wrap fake={fake}>
+        <WatchScreen lectureId={L.l5} evidenceSource="student_srs" />
+      </Wrap>,
+    );
+    const slider = await screen.findByRole("slider", { name: "재생 위치" });
+    await waitFor(() => expect(slider).toBeEnabled());
+    act(() => fake.emit("playing"));
+    fake.time = 0.3;
+    act(() => window.dispatchEvent(new Event("pagehide")));
+    fake.time = 0.5;
+    act(() => fake.emit("ended"));
+    await waitFor(() =>
+      expect(
+        calls.filter((call) => call.url.endsWith("/watch/events")),
+      ).toHaveLength(3),
+    );
+    const events = calls.filter((call) => call.url.endsWith("/watch/events"));
+    expect(events.map((call) => call.body)).toMatchObject([
+      { kind: "playing", sequence: 1 },
+      { kind: "hidden", sequence: 2 },
+      { kind: "ended", sequence: 3 },
+    ]);
+    expect(events[1]?.keepalive).toBe(true);
+    expect(
+      calls.find((call) => call.url.endsWith("/watch/sessions"))?.body,
+    ).toMatchObject({ source: "student_srs" });
+    expect(watchPosts()).toEqual([]);
+  });
+
+  it("재생 중 감기 전에 현재 위치를 보고하고 상세 GET을 다시 보내지 않는다", async () => {
+    const fake = fakePlayer();
+    render(
+      <Wrap fake={fake}>
+        <WatchScreen lectureId={L.l1} evidenceSource="list" />
+      </Wrap>,
+    );
+    const slider = await screen.findByRole("slider", { name: "재생 위치" });
+    await waitFor(() => expect(slider).toBeEnabled());
+    const initial = fake.time;
+    act(() => fake.emit("playing"));
+    fake.time = initial + 0.25;
+    fireEvent.change(slider, { target: { value: "81" } });
+    await waitFor(() =>
+      expect(
+        calls.filter((call) => call.url.endsWith("/watch/events")),
+      ).toHaveLength(4),
+    );
+    expect(
+      calls
+        .filter((call) => call.url.endsWith("/watch/events"))
+        .map((call) => call.body),
+    ).toMatchObject([
+      { kind: "playing", sequence: 1 },
+      {
+        kind: "heartbeat",
+        sequence: 2,
+        positionMs: Math.round((initial + 0.25) * 1000),
+      },
+      { kind: "seek", sequence: 3, positionMs: 81000 },
+      { kind: "playing", sequence: 4, positionMs: 81000 },
+    ]);
+    expect(
+      calls.filter((call) => call.url === `/api/learn/lectures/${L.l1}`),
+    ).toHaveLength(1);
+  });
+
   it("‹ 목록 · 제목 · 차시 · 길이 · 상태 · 감기 안내 · 다음 영상", async () => {
     await renderWatch(L.l4);
     expect(screen.getByRole("link", { name: "‹ 목록" })).toHaveAttribute(

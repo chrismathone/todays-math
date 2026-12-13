@@ -127,7 +127,7 @@ export async function loadSrsStudentContext(
       title: l.title,
       unitId: l.unitId,
       section: sections.get(l.unitId) ?? "단원",
-      href: `/learn/watch/${l.id}`,
+      href: `/learn/watch/${l.id}?source=srs`,
     })),
   };
 }

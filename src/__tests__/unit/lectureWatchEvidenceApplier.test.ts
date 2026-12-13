@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
+import { migrate as migrateIntervals } from "../../../scripts/qa/apply-lecture-watch-summary-intervals-migration";
 import { migrate } from "../../../scripts/qa/apply-lecture-watch-evidence-migration";
 import { bindPrismaPglite, prismaPgParameter } from "../helpers/prismaPglite";
 import {
@@ -29,9 +30,9 @@ afterAll(async () => {
   await db?.close();
 });
 
-function run(revert = false, rollback?: Error) {
+function run(revert = false, rollback?: Error, job = migrate) {
   return db.transaction(async (tx) => {
-    const result = await migrate(
+    const result = await job(
       {
         query: bindPrismaPglite(tx).query,
         execute: async (statement, values = []) => {
@@ -61,6 +62,64 @@ it("드라이런 롤백, 적용, 재실행, 빈 표 되돌리기를 확인한다
   await expect(run()).resolves.toContain("이미 적용됨");
   await expect(run(true)).resolves.toContain("이력을 되돌림");
   await expect(run(true)).resolves.toContain("되돌릴 표와 이력 없음");
+});
+
+it("선행 이력과 구간 칸의 적용·롤백·배열 제약을 확인한다", async () => {
+  await expect(run(false, undefined, migrateIntervals)).rejects.toThrow(
+    "기본 마이그레이션",
+  );
+  await run();
+  const rollback = new Error("구간 드라이런 시험");
+  await expect(run(false, rollback, migrateIntervals)).rejects.toBe(rollback);
+  await expect(run(false, undefined, migrateIntervals)).resolves.toContain(
+    "구간 칸 두 개",
+  );
+  await expect(run(false, undefined, migrateIntervals)).resolves.toContain(
+    "이미 적용됨",
+  );
+  const [constraint] = (
+    await db.query<{ definition: string }>(
+      `SELECT pg_get_constraintdef(oid) AS definition FROM pg_constraint
+    WHERE conname = 'lecture_watch_summary_intervals_check'`,
+    )
+  ).rows;
+  expect(constraint?.definition).toContain("jsonb_typeof(covered_intervals)");
+  expect(constraint?.definition).toContain("jsonb_typeof(skip_intervals)");
+  const [ids] = (
+    await db.query<{ student: string; revision: string }>(`WITH lecture AS (
+    INSERT INTO concept_lecture (id, unit_id, title, updated_at)
+    SELECT gen_random_uuid(), id, '구간 시험 강의', now() FROM unit LIMIT 1 RETURNING id
+  ), revision AS (
+    INSERT INTO lecture_video_revision (id, lecture_id, provider_video_id, duration_ms, published_at)
+    SELECT gen_random_uuid(), id, '영상', 1000, now() FROM lecture RETURNING id
+  )
+  SELECT student.id AS student, revision.id AS revision FROM student, revision LIMIT 1`)
+  ).rows;
+  if (!ids) throw new Error("구간 시험 행을 만들 수 없습니다.");
+  const insert = `INSERT INTO lecture_watch_summary
+    (student_id, revision_id, covered_ms, play_ms, unverified_ms, skip_intervals)
+    VALUES ($1::uuid, $2::uuid, 0, 0, 0, $3::jsonb)
+    RETURNING covered_intervals`;
+  await expect(
+    bindPrismaPglite(db).query(insert, [ids.student, ids.revision, "{}"]),
+  ).rejects.toMatchObject({
+    code: "23514",
+    constraint: "lecture_watch_summary_intervals_check",
+  });
+  await expect(
+    bindPrismaPglite(db).query(insert, [ids.student, ids.revision, "[]"]),
+  ).resolves.toEqual([{ covered_intervals: [] }]);
+  await expect(run(true, undefined, migrateIntervals)).rejects.toThrow(
+    "행이 있어",
+  );
+  await bindPrismaPglite(db).query(
+    "DELETE FROM lecture_video_revision WHERE id = $1::uuid RETURNING id::text",
+    [ids.revision],
+  );
+  await expect(run(true, undefined, migrateIntervals)).resolves.toContain(
+    "이력을 되돌림",
+  );
+  await run(true);
 });
 
 it("이력 없는 표, 권한 불일치, 데이터가 있는 상태에서 되돌리기를 거절한다", async () => {

@@ -9,7 +9,8 @@ import { createContext } from "react";
 
 import { createYouTubePlayer } from "./youtubePlayer";
 
-export type PlayerEvent = "playing" | "paused" | "ended" | "error";
+export type PlayerEvent =
+  "playing" | "paused" | "ended" | "error" | "buffering";
 
 export interface PlayerHandle {
   play(): void;

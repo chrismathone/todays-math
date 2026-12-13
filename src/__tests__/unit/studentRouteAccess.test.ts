@@ -132,6 +132,10 @@ describe("🔴 학생이 할 수 있는 것 전부 — 늘거나 넓어지면 �
       "GET /api/learn/fading/daily",
       "GET /api/learn/lectures",
       "GET /api/learn/lectures/{id}",
+      "POST /api/learn/watch/sessions",
+      "POST /api/learn/watch/events",
+      "POST /api/learn/textbook/watch/sessions",
+      "POST /api/learn/textbook/watch/events",
       "POST /api/learn/watch",
       "POST /api/learn/password",
       // 학생 화면에서 난 오류도 모은다(원장님 2026-09-22) — 보내기 하나뿐, 읽는 것은 없다
@@ -348,6 +352,10 @@ describe("학생 세션 — 허용 목록 밖은 막힌다", () => {
     for (const [m, p] of [
       ["GET", "/api/learn/lectures"],
       ["GET", "/api/learn/lectures/x"],
+      ["POST", "/api/learn/watch/sessions"],
+      ["POST", "/api/learn/watch/events"],
+      ["POST", "/api/learn/textbook/watch/sessions"],
+      ["POST", "/api/learn/textbook/watch/events"],
       ["POST", "/api/learn/watch"],
       ["POST", "/api/learn/password"],
       ["POST", "/api/learn/logout"],
@@ -377,6 +385,10 @@ describe("🔴 첫 로그인 — 비밀번호 바꾸기 외에는 못 간다 (�
   it("강의 목록·시청 기록 API 도 막힌다 — 까닭을 말한다", () => {
     for (const [m, p] of [
       ["GET", "/api/learn/lectures"],
+      ["POST", "/api/learn/watch/sessions"],
+      ["POST", "/api/learn/watch/events"],
+      ["POST", "/api/learn/textbook/watch/sessions"],
+      ["POST", "/api/learn/textbook/watch/events"],
       ["POST", "/api/learn/watch"],
     ] as const)
       expect(first(m, p), `${m} ${p}`).toStrictEqual({

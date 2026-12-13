@@ -197,3 +197,80 @@ describe("강의 시청 증빙", () => {
     expect(watchDeadlineStatus(due, cutoff)).toBe("late");
   });
 });
+
+it("원시 사건 파기 후에도 확인 구간과 미확인 해소를 이어서 계산한다", () => {
+  const revision = { id: "보존", durationMs: 120_000 };
+  const newEvent = {
+    revisionId: revision.id,
+    receivedAtMs: 200_000,
+    accepted: true,
+    media: [0, 60_000] as const,
+    time: [170_000, 200_000] as const,
+    skip: null,
+  };
+  const old = {
+    revisionId: revision.id,
+    playMs: 30_000,
+    completedAtMs: null,
+    firstWatchedAtMs: 1,
+    lastWatchedAtMs: 30_001,
+    skipIntervals: [[0, 60_000]] as const,
+  };
+  expect(
+    summarizeWatch(revision, [newEvent], {
+      ...old,
+      coveredIntervals: [[0, 60_000]],
+    }),
+  ).toMatchObject({ coveredMs: 60_000, unverifiedMs: 0 });
+  expect(
+    summarizeWatch(revision, [newEvent], {
+      ...old,
+      coveredIntervals: [[60_000, 120_000]],
+    }),
+  ).toMatchObject({
+    coveredMs: 120_000,
+    unverifiedMs: 0,
+    playMs: 60_000,
+    completedAtMs: 200_000,
+  });
+  expect(
+    summarizeWatch(
+      revision,
+      [newEvent],
+      {
+        ...old,
+        coveredIntervals: [[60_000, 120_000]],
+        completedAtMs: 100_000,
+      },
+      [[175_000, 195_000]],
+    ),
+  ).toMatchObject({ playMs: 40_000, completedAtMs: 100_000 });
+});
+
+it("감기 직전 실제 재생 구간을 확인하고 목표까지 뛴 구간만 남긴다", () => {
+  const revision = { id: "감기", durationMs: 20_000 };
+  const initial = {
+    receivedAtMs: 1000,
+    positionMs: 0,
+    playbackRate: 1,
+    kind: "playing",
+  } as const;
+  const heartbeat = {
+    ...initial,
+    receivedAtMs: 6000,
+    positionMs: 5000,
+    kind: "heartbeat",
+  } as const;
+  const seek = { ...heartbeat, positionMs: 10_000, kind: "seek" } as const;
+  expect(
+    summarizeWatch(revision, [
+      classifyReport(revision, initial, heartbeat),
+      classifyReport(revision, heartbeat, seek),
+    ]),
+  ).toMatchObject({
+    coveredMs: 5000,
+    playMs: 5000,
+    unverifiedMs: 5000,
+    skipIntervals: [[5000, 10_000]],
+  });
+});

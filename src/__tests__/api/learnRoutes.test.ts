@@ -598,6 +598,21 @@ describe("🔴 시청 기록 — POST /api/learn/watch (서버가 %를 다시 �
     );
   });
 
+  it("증빙 스위치가 켜지면 이전 화면의 끝 위치 보고로 완료를 만들 수 없다", async () => {
+    const { cookie } = await login("seo01");
+    vi.stubEnv("LECTURE_WATCH_EVIDENCE", "on");
+    try {
+      expect(await watchOf(await watch(cookie, L.a0!, 9999))).toEqual({
+        maxSeconds: 0,
+        percent: 0,
+        completed: false,
+      });
+      expect(learnRows.conceptLectureViews()).toEqual([]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("영상 길이를 넘는 지점은 길이로 접는다", async () => {
     const { cookie } = await login("seo01");
     expect(await watchOf(await watch(cookie, L.a0!, 9999))).toStrictEqual({

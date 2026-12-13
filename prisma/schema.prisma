@@ -4297,6 +4297,8 @@ model LectureWatchEvent {
 model LectureWatchSummary {
   studentId        String    @map("student_id") @db.Uuid
   revisionId       String    @map("revision_id") @db.Uuid
+  coveredIntervals Json @default("[]") @map("covered_intervals") @db.JsonB
+  skipIntervals    Json @default("[]") @map("skip_intervals") @db.JsonB
   coveredMs        Int       @map("covered_ms")
   playMs           BigInt    @map("play_ms")
   /// 미확인 영상 구간 합집합에서 확인 영상 구간 합집합을 뺀 길이(ms).
