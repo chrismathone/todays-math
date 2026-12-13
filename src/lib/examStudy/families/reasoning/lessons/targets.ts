@@ -3635,6 +3635,46 @@ export const lessonTargets = {
     section: "확률의 뜻과 성질",
     concepts: ["m2-09-03-c2", "m2-09-03-c5", "m2-09-03-c6"],
   },
+  "m3-lesson-lower-opposite-products": {
+    grade: "중3",
+    section: "다항식의 곱셈",
+    concepts: ["m3-02-01-c1", "m3-02-01-c7"],
+  },
+  "m3-lesson-lower-near-square": {
+    grade: "중3",
+    section: "인수분해의 응용",
+    concepts: ["m3-02-03-c4", "m3-02-03-c5"],
+  },
+  "m3-lesson-lower-two-signs": {
+    grade: "중3",
+    section: "이차방정식의 풀이",
+    concepts: ["m3-03-01-c3", "m3-03-01-c5", "m3-03-01-c6"],
+  },
+  "m3-lesson-lower-perimeter-sine": {
+    grade: "중3",
+    section: "삼각비의 뜻",
+    concepts: ["m3-05-01-c1", "m3-05-01-c3", "m3-05-01-c8"],
+  },
+  "m3-lesson-lower-half-chord": {
+    grade: "중3",
+    section: "원과 현",
+    concepts: ["m3-06-01-c2", "m3-06-01-c7"],
+  },
+  "m3-lesson-lower-balanced-pair": {
+    grade: "중3",
+    section: "대푯값과 산포도",
+    concepts: ["m3-07-01-c4", "m3-07-01-c6", "m3-07-01-c8"],
+  },
+  "m3-lesson-lower-shift-scatter": {
+    grade: "중3",
+    section: "산점도와 상관관계",
+    concepts: ["m3-07-02-c1", "m3-07-02-c3", "m3-07-02-c8"],
+  },
+  "m3-lesson-lower-quartile-repair": {
+    grade: "중3",
+    section: "상자그림",
+    concepts: ["m3-07-03-c5", "m3-07-03-c6", "m3-07-03-c7"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
