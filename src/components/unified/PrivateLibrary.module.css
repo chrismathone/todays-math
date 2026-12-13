@@ -333,6 +333,72 @@
   background: var(--library-soft);
   font-size: 12px;
 }
+/* 기출분석과 공유하는 .table의 셀 여백과 조작 높이를 그대로 쓴다.
+   제목·단계·작성자는 같은 행에서 독립적으로 읽고, 긴 이름과 안내는 줄바꿈한다. */
+.documentsBoard {
+  overflow-x: auto;
+}
+.kindInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.kindInfo .kindBadge {
+  padding-block: 1px;
+  line-height: 18px;
+}
+.titleLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+.titleLine .titleButton {
+  min-width: 44px;
+  min-height: 44px;
+  padding-block: 0;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.stageCell,
+.authorCell {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.authorCell small {
+  display: block;
+  font-size: 12px;
+  color: var(--library-muted);
+}
+.library .resumeButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--library-ink);
+  font-weight: 400;
+}
+.resumeButton span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--library-soft);
+  color: var(--library-accent);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.documentsTable :is(button, a):focus-visible {
+  outline-color: var(--library-accent);
+}
 .table .countCell {
   width: 82px;
   text-align: right;
@@ -362,6 +428,75 @@
   padding: 0 12px;
   color: var(--library-accent);
   font-weight: 600;
+}
+@container library (width > 800px) {
+  .documentsTable {
+    /* 좁은 창에서도 자료 이름에 두 줄로 읽을 폭을 남긴다. */
+    min-width: 916px;
+  }
+  .documentsTable[data-publish="true"] {
+    min-width: 996px;
+  }
+  .documentsTable .kindCell {
+    width: 120px;
+  }
+  .documentsTable .countCell {
+    width: 76px;
+    text-align: center;
+  }
+  .documentsTable .stageCell {
+    width: 220px;
+  }
+  .documentsTable .authorCell {
+    width: 124px;
+  }
+  .documentsTable .updatedCell {
+    width: 150px;
+  }
+  .documentsTable .actionsCell {
+    width: 172px;
+  }
+}
+@container library (800px < width < 1360px) {
+  .documentsTable :is(th, td) {
+    padding-inline: 8px;
+  }
+  .documentsTable .numberCell {
+    width: 46px;
+  }
+  .documentsTable .kindCell {
+    width: 102px;
+  }
+  .documentsTable .countCell {
+    width: 60px;
+  }
+  .documentsTable .stageCell {
+    width: 106px;
+  }
+  .documentsTable .authorCell {
+    width: 94px;
+  }
+  .documentsTable .updatedCell {
+    width: 120px;
+  }
+  .documentsTable .actionsCell {
+    width: 160px;
+  }
+  .documentsTable[data-publish="true"] .actionsCell {
+    width: 240px;
+  }
+}
+@container library (width < 1360px) {
+  .library .resumeButton {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1px;
+  }
+  .resumeButton span:last-child {
+    padding: 0;
+    background: transparent;
+  }
 }
 .actions button {
   display: inline-grid;
@@ -489,8 +624,47 @@
     grid-area: actions;
     padding-top: 4px;
   }
+  .documentsTable tbody tr {
+    grid-template-areas: "kind number" "title title" "stage author" "count updated" "actions actions";
+    grid-template-columns: minmax(0, 1fr) minmax(min-content, 1fr);
+    align-items: center;
+    padding: 12px;
+    gap: 4px 8px;
+  }
+  .documentsTable .kindInfo {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .documentsTable .stageCell {
+    grid-area: stage;
+  }
+  .documentsTable .authorCell {
+    grid-area: author;
+    text-align: right;
+  }
+  .documentsTable[data-publish="true"] .actionsCell {
+    width: auto;
+  }
+  .documentsTable .actions {
+    flex-wrap: wrap;
+  }
   .mobileLabel {
     display: inline;
+  }
+}
+/* 태블릿에서는 종류·문항 수·수정일을 한 줄에, 진행 단계와 관리 단추를 한 줄에 둔다. */
+@container library (520px <= width <= 800px) {
+  .documentsTable tbody tr {
+    grid-template-areas: "number kind count updated" "title title title title" "stage stage author actions";
+    grid-template-columns: 22px repeat(2, minmax(0, 1fr)) 224px;
+  }
+  .documentsTable .authorCell {
+    text-align: left;
+  }
+  .documentsTable .actionsCell {
+    padding-top: 0;
   }
 }
 @media (max-width: 640px) {
@@ -585,16 +759,16 @@
 /* «담은 곳» · 상태 표지(2026-12-09 «어디에서 담아서 완성한건지») — 종류 표지 아래 작은 글. 누르는 것이 아니다. */
 .originBadge,
 .statusBadge {
+  color: var(--library-muted);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.statusBadge {
   display: inline-block;
   padding: 2px 6px;
   border: 1px solid var(--library-line);
   border-radius: 6px;
-  background: white;
-  color: var(--library-muted);
-  font-size: 12px;
-  white-space: nowrap;
-}
-.statusBadge {
   background: var(--learn-neutral, #edf0f6);
 }
 
