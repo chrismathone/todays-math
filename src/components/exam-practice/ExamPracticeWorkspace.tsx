@@ -11,7 +11,13 @@ import type {
 } from "@/contracts/examStudy.contract";
 import type { WorkspaceMenu } from "@/contracts/accountAccess.contract";
 import { canUseExamStudy } from "@/lib/examStudyAccess";
-import { DIFFICULTY_LADDER, type Difficulty } from "@/contracts/difficulty";
+import {
+  DIFFICULTY_LADDER,
+  EXTENDING_DIFFICULTIES,
+  REASONING_DIFFICULTIES,
+  type Difficulty,
+  type ReasoningDifficulty,
+} from "@/contracts/difficulty";
 import WorkspacePageHeader from "@/components/unified/WorkspacePageHeader";
 import {
   DEFAULT_PRINT_META,
@@ -54,7 +60,7 @@ function startReasoningTurn(key: string) {
 type Conditions = {
   course: ExamStudyCourse;
   mode: "profile" | "general" | "reasoning";
-  reasoningLevel: "" | "심화중" | "심화상";
+  reasoningLevel: "" | "advanced" | ReasoningDifficulty;
   reasoningConcept: string;
   reasoningLesson: string;
   omittedReasoning: string[] | null;
@@ -191,10 +197,14 @@ export function ExamPracticeWorkspace({
     ? gradeRows.filter((f) => f.concepts?.some(inScope))
     : gradeRows;
   const gradeSize = catalog?.coreConceptCounts?.[conditions.course];
-  const levelRows = scopedRows.filter(
-    (item) =>
-      !conditions.reasoningLevel ||
-      item.difficulties.includes(conditions.reasoningLevel),
+  const { reasoningLevel } = conditions;
+  const levelRows = scopedRows.filter((item) =>
+    reasoningLevel === "advanced"
+      ? EXTENDING_DIFFICULTIES.some((d) => item.difficulties.includes(d))
+      : !reasoningLevel || item.difficulties.includes(reasoningLevel),
+  );
+  const coveredConcepts = new Set(
+    levelRows.flatMap((item) => item.concepts?.map((c) => c.id) ?? []),
   );
   const reasoningRows = levelRows.filter(
     (item) =>
@@ -338,8 +348,8 @@ export function ExamPracticeWorkspace({
           format: "서술형",
           maxPerFamily: 1,
           seed: start,
-          ...(conditions.reasoningLevel
-            ? { difficulty: conditions.reasoningLevel }
+          ...(reasoningLevel && reasoningLevel !== "advanced"
+            ? { difficulty: reasoningLevel }
             : {}),
         }
       : {
@@ -417,7 +427,7 @@ export function ExamPracticeWorkspace({
       setResult(next);
       setTitle(
         reasoning
-          ? `${conditions.course} 심화 서술형`
+          ? `${conditions.course} 서술형 추론`
           : `${conditions.mode === "profile" && profile ? `${profile.schoolName} · ` : ""}${conditions.course} 범위 연습`,
       );
       setPrintOptions((previous) => ({ ...previous, showAnswers: false }));
@@ -547,7 +557,7 @@ export function ExamPracticeWorkspace({
               aria-pressed={reasoning}
               onClick={() => change({ mode: "reasoning" })}
             >
-              심화 서술형
+              서술형 추론
             </button>
           </div>
           <label className={s.field}>
@@ -872,8 +882,8 @@ export function ExamPracticeWorkspace({
                   </select>
                   {gradeSize && !choice && (
                     <small>
-                      교재 기본 개념 {gradeSize}개 중 {concepts.length}개에 심화
-                      서술형이 있습니다.
+                      교재 기본 개념 {gradeSize}개 중 {coveredConcepts.size}개에
+                      선택한 난이도의 서술형이 있습니다.
                     </small>
                   )}
                 </label>
@@ -881,6 +891,7 @@ export function ExamPracticeWorkspace({
               <label className={s.field}>
                 <span>난이도</span>
                 <select
+                  aria-label="난이도"
                   value={conditions.reasoningLevel}
                   onChange={(event) =>
                     change({
@@ -890,9 +901,13 @@ export function ExamPracticeWorkspace({
                     })
                   }
                 >
-                  <option value="">심화중 · 심화상</option>
-                  <option value="심화중">심화중</option>
-                  <option value="심화상">심화상</option>
+                  <option value="">전체 (기본~심화상)</option>
+                  {REASONING_DIFFICULTIES.map((level) => (
+                    <option value={level} key={level}>
+                      {level}
+                    </option>
+                  ))}
+                  <option value="advanced">심화중 · 심화상</option>
                 </select>
               </label>
               {reasoningRows.length ? (
@@ -905,7 +920,7 @@ export function ExamPracticeWorkspace({
                     <div
                       className={s.pager}
                       role="group"
-                      aria-label="심화 서술형 빠른 선택"
+                      aria-label="서술형 추론 빠른 선택"
                     >
                       {(reasoningRows.length > 30 ? [5, 10, 30] : [5, 10])
                         .filter((n) => n <= reasoningRows.length)
@@ -961,7 +976,7 @@ export function ExamPracticeWorkspace({
                           : `전체 ${reasoningRows.length}유형 중 30유형까지 선택할 수 있습니다.`}
                     </p>
                   )}
-                  <ul className={s.list} aria-label="심화 서술형 유형">
+                  <ul className={s.list} aria-label="서술형 추론 유형">
                     {reasoningRows.map((family) => (
                       <li key={family.id}>
                         <label>
@@ -1007,7 +1022,7 @@ export function ExamPracticeWorkspace({
                     ? "선택한 개념에 이 난도의 풀이 유형이 아직 없습니다. 다른 개념이나 난도를 선택해 주세요."
                     : choice
                       ? "선택한 차시와 난도에 등록된 유형이 없습니다. 차시나 난도를 바꿔 주세요."
-                      : "이 조건에 등록된 심화 서술형이 없습니다. 초3~중3에서 학년과 난이도를 선택해 주세요."}
+                      : "이 조건에 등록된 서술형 추론 문제가 없습니다. 초3~중3에서 학년과 난이도를 선택해 주세요."}
                 </p>
               )}
             </>

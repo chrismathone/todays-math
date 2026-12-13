@@ -22,6 +22,7 @@ import type {
   ExamStudyCourse,
 } from "@/contracts/examStudy.contract";
 import { EXAM_STUDY_LIMITS } from "@/contracts/examStudy.contract";
+import { REASONING_DIFFICULTIES } from "@/contracts/difficulty";
 import type { Edition } from "./reasoning-fixture";
 
 async function prepare(q: ExamStudyDraft) {
@@ -203,7 +204,7 @@ async function checkPaper(
       window.showReasoningPaper(
         questions,
         options,
-        questions[0].course + " 심화 서술형",
+        questions[0].course + " 서술형 추론",
         edition,
       );
     },
@@ -576,7 +577,7 @@ async function main() {
             void vite
               .transformIndexHtml(
                 "/",
-                '<!doctype html><html lang="ko"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>심화 서술형</title></head><body><div id="root"></div><script type="module" src="/scripts/qa/reasoning-fixture.tsx"></script></body></html>',
+                '<!doctype html><html lang="ko"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>서술형 추론</title></head><body><div id="root"></div><script type="module" src="/scripts/qa/reasoning-fixture.tsx"></script></body></html>',
               )
               .then((html) => res.end(html));
           });
@@ -642,7 +643,7 @@ async function main() {
     };
     let page = await openPage();
     await page
-      .getByRole("button", { name: "심화 서술형", exact: true })
+      .getByRole("button", { name: "서술형 추론", exact: true })
       .click();
     const grades = [...new Set(families.map((f) => f.course))].sort().reverse();
     assert.deepEqual(grades, ["초6", "초5", "초4", "초3", "중3", "중2", "중1"]);
@@ -659,7 +660,7 @@ async function main() {
     for (const course of targets) {
       const group = families.filter((f) => f.course === course);
       await page.getByLabel("학년·과목").selectOption(course);
-      await page.getByRole("list", { name: "심화 서술형 유형" }).waitFor();
+      await page.getByRole("list", { name: "서술형 추론 유형" }).waitFor();
       const create = page.getByRole("button", {
         name: "연습 문제 만들기",
         exact: true,
@@ -670,7 +671,7 @@ async function main() {
       )!.concepts![0];
       await labels.selectOption(sample.id);
       const choices = page
-        .getByRole("list", { name: "심화 서술형 유형" })
+        .getByRole("list", { name: "서술형 추론 유형" })
         .getByRole("checkbox");
       assert.equal(
         await choices.count(),
@@ -680,6 +681,17 @@ async function main() {
         ).length,
       );
       await labels.selectOption("");
+      const level = page.getByLabel("난이도", { exact: true });
+      assert.equal(await level.locator('option[value="연산"]').count(), 0);
+      for (const difficulty of REASONING_DIFFICULTIES) {
+        await level.selectOption(difficulty);
+        const relevant = group.filter((f) =>
+          f.difficulties.includes(difficulty),
+        );
+        assert.ok(relevant.length > 0);
+        assert.equal(await choices.count(), relevant.length);
+      }
+      await level.selectOption("");
       const expected = Math.min(30, group.length);
       if (group.length > 30) {
         assert.equal(
@@ -697,7 +709,7 @@ async function main() {
           .click();
         assert.equal(
           await page
-            .getByRole("list", { name: "심화 서술형 유형" })
+            .getByRole("list", { name: "서술형 추론 유형" })
             .getByRole("checkbox", { checked: true })
             .count(),
           10,

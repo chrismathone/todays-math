@@ -4,6 +4,10 @@ import type {
   ExamStudyVerification,
 } from "@/contracts/examStudy.contract";
 import {
+  EXTENDING_DIFFICULTIES,
+  REASONING_DIFFICULTIES,
+} from "@/contracts/difficulty";
+import {
   assertNativeRubric,
   type NativeCriterionR2,
   type NativeRubricR2,
@@ -120,7 +124,15 @@ function interleave(cases: readonly ReasoningCase[]) {
 export function createReasoningFamily(
   author: ReasoningFamily,
 ): ExamStudyFamily {
-  const { id, grade, section, title, difficulty, solve } = author;
+  const { id, grade, section, title, difficulty, solve, methodEvidence } =
+    author;
+  if (!REASONING_DIFFICULTIES.includes(difficulty))
+    throw new Error(`${id} 서술형 대상 난도가 아닙니다.`);
+  if (
+    !methodEvidence &&
+    !EXTENDING_DIFFICULTIES.some((level) => difficulty === level)
+  )
+    throw new Error(`${id} 중간값 검산이 필요합니다.`);
   const original = interleave(structuredClone(author.cases));
   const sourceText = new Map<ReasoningCase, string>();
   const cases = original.map((entry) => {
@@ -204,6 +216,25 @@ export function createReasoningFamily(
       ).text;
       if (solved !== item.answer || solved !== task.answer)
         throw new Error("발문에서 다시 구한 정답과 일치하지 않습니다.");
+      if (methodEvidence) {
+        const proof = methodEvidence(item.content);
+        if (
+          proof.length !== task.methods.length ||
+          proof.some(
+            (facts, i) =>
+              !facts.length ||
+              facts.some(
+                (fact) =>
+                  !fact.trim() ||
+                  !task.methods[i].full.includes(fact) ||
+                  !task.steps.some((step) => step.includes(fact)),
+              ),
+          )
+        )
+          throw new Error(
+            "발문에서 다시 구한 중간값이 풀이 또는 채점 기준과 다릅니다.",
+          );
+      }
       const expected = draft(task);
       if (
         item.questionType !== expected.questionType ||

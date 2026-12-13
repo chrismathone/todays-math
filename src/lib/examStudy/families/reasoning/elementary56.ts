@@ -12,3 +12,5 @@ export { g5MediumFamilies } from "./g5Medium";
 export { g5DepthFamilies } from "./g5Depth";
 export { spaceFamilies } from "./space";
 export { upperFamilies } from "./upper";
+export { g5Foundations } from "./foundations/g5";
+export { g6Foundations } from "./foundations/g6";

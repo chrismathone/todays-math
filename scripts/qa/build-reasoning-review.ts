@@ -13,6 +13,7 @@ import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proof
 import { verifyDraft } from "@/lib/examStudy/evidence";
 import { checkStudyGrid } from "@/lib/examStudy/studyGrid";
 import { stableStringify, contentDigest } from "@/lib/examStudy/identity";
+import { REASONING_DIFFICULTIES } from "@/contracts/difficulty";
 
 type Term = { id: string; term: string; section: string };
 type Turn = { sectionKey: string; grade: string; conceptIds: string[] };
@@ -212,9 +213,10 @@ async function build() {
   // The offline page follows the workroom's selection order, even when
   // reviewed on a computer with no application server or internet access.
   const sets: Record<string, string[][]> = {};
+  const levels = ["전체", ...REASONING_DIFFICULTIES];
   for (const grade of new Set(rows.map((f) => f.grade))) {
     const all = rows.filter((f) => f.grade === grade);
-    for (const level of ["전체", "심화중", "심화상"]) {
+    for (const level of levels) {
       const eligible = all.filter(
         (f) => level === "전체" || level === f.difficulty,
       );
@@ -262,7 +264,10 @@ async function build() {
       }
     }
   }
-  const data = JSON.stringify({ terms, rows, sets }).replaceAll("<", "\\u003c");
+  const data = JSON.stringify({ terms, rows, sets, levels }).replaceAll(
+    "<",
+    "\\u003c",
+  );
   const html = read("scripts/qa/reasoning-review.html")
     .replace("/*fonts*/", () => css)
     .replace("/*katex*/", () => read(root + "dist/katex.min.js"))

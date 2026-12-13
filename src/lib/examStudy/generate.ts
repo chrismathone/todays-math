@@ -13,6 +13,7 @@ import {
   type StudyRequirementId,
 } from "@/contracts/examStudy.contract";
 import { circledValueRaw } from "@/lib/math/circledNumber";
+import { DIFFICULTY_LADDER } from "@/contracts/difficulty";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 import { loadStudyFamilies } from "./runtime";
 import { checkStudyGrid } from "./studyGrid";
@@ -560,11 +561,11 @@ export async function generateExamStudy(
   }
 
   if (selected.every((c) => c.family.practiceGroup === "reasoning")) {
-    // Keep the seeded order among peers, then finish with the hardest tier.
+    // Keep the seeded order among peers across all written difficulty levels.
     selected.sort(
       (a, b) =>
-        Number(a.draft.difficulty === "심화상") -
-        Number(b.draft.difficulty === "심화상"),
+        DIFFICULTY_LADDER.indexOf(a.draft.difficulty) -
+        DIFFICULTY_LADDER.indexOf(b.draft.difficulty),
     );
   }
   const questions: ExamStudyItem[] = selected.map((c) => ({

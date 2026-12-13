@@ -11,3 +11,5 @@ export { g3MeasureFamilies } from "./g3Measure";
 export { g4MotionFamilies } from "./g4Motion";
 export { g4DataRulesFamilies } from "./g4DataRules";
 export { lowerFamilies } from "./lower";
+export { g3Foundations } from "./foundations/g3";
+export { g4Foundations } from "./foundations/g4";

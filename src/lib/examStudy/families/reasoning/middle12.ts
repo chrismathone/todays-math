@@ -16,3 +16,5 @@ export { m2PlaneFamilies } from "./m2Plane";
 export { m2DepthFamilies } from "./m2Depth";
 export { exploreFamilies } from "./explore";
 export { middleFamilies } from "./middle";
+export { m1Foundations } from "./foundations/m1";
+export { m2Foundations } from "./foundations/m2";

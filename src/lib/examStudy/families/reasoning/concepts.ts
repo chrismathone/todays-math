@@ -778,9 +778,47 @@ const core: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m3-spread": ["m3-07-01-c6", "m3-07-01-c7"],
 };
 
+/** Only skills used in both branches of a new written method. */
+export const foundationAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g3-foundation-rows": ["e3-1-3-2-c1", "e3-1-3-2-c2"],
+  "reasoning-g3-foundation-legend": ["e3-2-6-2-c2", "e3-2-6-2-c3"],
+  "reasoning-g3-foundation-digits": ["e3-1-1-1-c1", "e3-1-1-1-c2"],
+  "reasoning-g4-foundation-place": ["e4-1-1-7-c2"],
+  "reasoning-g4-foundation-strip": ["e4-2-1-2-c1", "e4-2-1-2-c2"],
+  "reasoning-g4-foundation-boxes": ["e4-1-3-7-c2"],
+  "reasoning-g5-foundation-range": [
+    "e5-2-1-1-c1",
+    "e5-2-1-1-c2",
+    "e5-2-1-1-c3",
+  ],
+  "reasoning-g5-foundation-mean": ["e5-2-6-1-c2", "e5-2-6-1-c3"],
+  "reasoning-g5-foundation-crossing": ["e5-1-6-2-c1", "e5-1-6-2-c2"],
+  "reasoning-g6-foundation-apex": ["e6-1-2-5-c1", "e6-1-2-5-c6"],
+  "reasoning-g6-foundation-wheels": ["e6-2-5-2-c1", "e6-2-5-2-c2"],
+  "reasoning-g6-foundation-join": ["e6-1-6-1-c1", "e6-1-6-1-c2"],
+  "reasoning-m1-foundation-change": ["m1-02-03-c5"],
+  "reasoning-m1-foundation-points": ["m1-04-04-c2", "m1-04-04-c7"],
+  "reasoning-m1-foundation-angles": [
+    "m1-06-03-c2",
+    "m1-06-03-c3",
+    "m1-06-03-c5",
+  ],
+  "reasoning-m2-foundation-decimal": ["m2-01-01-c4", "m2-01-01-c5"],
+  "reasoning-m2-foundation-parallel": ["m2-04-05-c2", "m2-04-05-c4"],
+  "reasoning-m2-foundation-roles": ["m2-09-02-c4"],
+  "reasoning-m3-foundation-square": ["m3-02-01-c1", "m3-02-01-c2"],
+  "reasoning-m3-foundation-division": ["m3-03-01-c4", "m3-03-01-c5"],
+  "reasoning-m3-foundation-axis": [
+    "m3-04-01-c3",
+    "m3-04-01-c12",
+    "m3-04-01-c14",
+  ],
+};
+
 export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
   {
     ...core,
+    ...foundationAnchors,
     ...m2ContextAnchors,
     ...g5DivisibilityAnchors,
     ...g5ReachAnchors,

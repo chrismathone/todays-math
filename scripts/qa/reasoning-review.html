@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>오늘의 수학 · 교재 개념별 심화 서술형</title>
+<title>오늘의 수학 · 교재 개념별 서술형 추론</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!--license-->
 <style>/*fonts*/</style>
@@ -61,6 +61,8 @@ details[open]>summary{color:var(--teal)}
 .switch span{color:var(--sub);font-size:13px}
 .switch button+button{margin-left:6px}
 aside{margin:20px 0;font-size:14px;color:var(--sub)}
+#matrix{overflow-x:auto}
+#matrix table{min-width:480px}
 #back{display:block;margin:20px auto}
 table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;border-bottom:1px solid var(--line);padding:7px 5px}
 td.num,th.num{text-align:center;white-space:nowrap}
@@ -72,7 +74,7 @@ td.num,th.num{text-align:center;white-space:nowrap}
 <body>
 <main>
 <div class="logo">오늘의 수학 <span>교재 개념별 검토본</span></div>
-<h1 id="title">수학 심화 서술형</h1>
+<h1 id="title">수학 서술형 추론</h1>
 <nav aria-label="출제 범위">
 <div id="grades" role="group" aria-label="학년"></div>
 <div class="row"><div id="levels" role="group" aria-label="난도"></div><select aria-label="단원과 차시" id="lesson"></select><select aria-label="교재 개념" id="concept"></select></div>
@@ -88,8 +90,8 @@ td.num,th.num{text-align:center;white-space:nowrap}
 <script>/*katex*/</script>
 <script>
 "use strict";
-const {terms,rows,sets}=/*data*/;
-const byId=id=>document.getElementById(id),grades=["초3","초4","초5","초6","중1","중2","중3"],levels=["전체","심화중","심화상"];
+const {terms,rows,sets,levels}=/*data*/;
+const byId=id=>document.getElementById(id),grades=["초3","초4","초5","초6","중1","중2","중3"];
 const indices=new Map();
 let grade,level,concept,lesson,limit,current=[];
 let round=0,scope="";
@@ -169,9 +171,9 @@ function coverage(){
   const list=rows.filter(f=>f.ids.includes(id));
   const counts=levels.slice(1).map(l=>list.filter(f=>f.difficulty===l).length);
   const title=render(t.term);
-  return `<tr><td>${render(t.section)}</td><td>${list.length?'<button class="link" data-id="'+esc(id)+'">'+title+'</button>':title}</td><td class="num">${counts[0]||""}</td><td class="num">${counts[1]||""}</td></tr>`;
+  return `<tr><td>${render(t.section)}</td><td>${list.length?'<button class="link" data-id="'+esc(id)+'">'+title+'</button>':title}</td>${counts.map(n=>'<td class="num">'+(n||"")+'</td>').join("")}</tr>`;
  });
- holder.innerHTML='<table><thead><tr><th>차시</th><th>개념</th><th class="num">심화중</th><th class="num">심화상</th></tr></thead><tbody>'+tr.join("")+'</tbody></table>';
+ holder.innerHTML='<table><thead><tr><th>차시</th><th>개념</th>'+levels.slice(1).map(l=>'<th class="num">'+esc(l)+'</th>').join("")+'</tr></thead><tbody>'+tr.join("")+'</tbody></table>';
  holder.querySelectorAll("button").forEach(b=>b.onclick=()=>{concept=b.dataset.id;level="전체";lesson="";byId("coverage").open=false;show();window.scrollTo(0,0)});
 }
 function show(){
@@ -181,7 +183,7 @@ function show(){
  lessonOptions(all);
  const scoped=all.filter(inLesson),ids=new Set(scoped.flatMap(f=>f.ids));
  const concepts=Object.keys(terms).filter(id=>ids.has(id));
- const label=lesson.startsWith("lesson:")?scoped[0].section:lesson?scoped[0].chapter:"심화 서술형";
+ const label=lesson.startsWith("lesson:")?scoped[0].section:lesson?scoped[0].chapter:"서술형 추론";
  byId("concept").replaceChildren(new Option("교재 개념 전체",""),...concepts.map(id=>new Option(terms[id].term.replaceAll("$","")+" · "+scoped.filter(f=>f.ids.includes(id)&&atLevel(f)).length+"유형",id)));
  byId("concept").value=concept;
  byId("title").innerHTML=grade+" 수학 · "+(concept?render(terms[concept].term):render(label));

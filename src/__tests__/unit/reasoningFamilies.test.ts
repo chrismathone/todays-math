@@ -120,7 +120,12 @@ describe("서술형 추론 · 유한한 출제 영역 전체", () => {
           { solution: task.solution + " 후보를 검토하지 않는다." },
           { parameters: { seed: i } },
           { rubric: changed },
-          { difficulty: "응용" as const },
+          {
+            difficulty:
+              task.difficulty === "응용"
+                ? ("기본" as const)
+                : ("응용" as const),
+          },
           { figureSpec: task.figureSpec ? null : { version: 2 } },
           { difficultyBasis: ["긴 발문"] },
         ])

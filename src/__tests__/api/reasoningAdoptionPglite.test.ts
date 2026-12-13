@@ -206,6 +206,70 @@ async function bankPage(unitId: string, review = false) {
 }
 
 describe("새 서술형의 검수 대기와 승인 후 재사용", () => {
+  it("기본·응용·심화하 선택분만 검수 대기에 한 번 보관한다", async () => {
+    const families = [
+      "reasoning-g6-foundation-apex",
+      "reasoning-g6-foundation-wheels",
+      "reasoning-g6-foundation-join",
+      "reasoning-g6-paper-transfer",
+    ];
+    const grade = Prisma.sql`u.grade = '초6'`;
+    const { current, input } = await preview("초6", families);
+    expect(current.questions).toHaveLength(4);
+    expect(await read(pg, grade)).toEqual([]);
+    const selected = current.questions.filter(
+      (q) => q.familyId !== families[3],
+    );
+    expect(selected.map((q) => q.difficulty)).toEqual([
+      "기본",
+      "응용",
+      "심화하",
+    ]);
+    const adopt = async (submission: typeof input) => {
+      const response = await POST(
+        new Request(url, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(submission),
+        }),
+      );
+      expect(response.status).toBe(200);
+      return (await response.json()).data;
+    };
+    const choice = { ...input, itemIds: selected.map((q) => q.id) };
+    expect(await adopt(choice)).toEqual({ created: 3, existing: 0 });
+    const saved = await read(pg, grade);
+    expect(saved).toHaveLength(3);
+    for (const item of selected) {
+      const row = saved.find(
+        (r) => r.familyKey === "reasoning:" + item.familyId,
+      )!;
+      expect(row).toMatchObject({
+        pool: "shared",
+        reviewStatus: "pending",
+        directUseAllowed: true,
+        questionType: "서술형",
+        actualFormat: "descriptive",
+        difficulty: item.difficulty,
+        content: item.content,
+        answer: item.answer,
+        solution: serializeNativeSolution(item.solution, item.rubric!),
+        unit: { grade: "초6", section: item.unitSections[0] },
+      });
+      expect(problemIneligibleCode(row)).toBe("notApproved");
+      expect(await bankPage(row.unitId, true)).toEqual([{ id: row.id }]);
+      expect(await bankPage(row.unitId)).toEqual([]);
+    }
+    expect(await adopt(choice)).toEqual({ created: 0, existing: 3 });
+    const nextCycle = await preview(
+      "초6",
+      families.slice(0, 3),
+      input.recipe.seed + 16,
+    );
+    expect(await adopt(nextCycle.input)).toEqual({ created: 0, existing: 3 });
+    expect(await read(pg, grade)).toEqual(saved);
+  }, 60_000);
+
   it("keeps the selected drawing and full rubric through bank, review, exam and textbook capture", async () => {
     const { input, current } = await preview("중3", [
       "reasoning-m3-secant-areas",

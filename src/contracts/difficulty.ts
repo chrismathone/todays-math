@@ -35,6 +35,12 @@ export const DIFFICULTY_LADDER = [
 
 export type Difficulty = (typeof DIFFICULTY_LADDER)[number];
 
+/** Native written practice excludes arithmetic, including explicit bank requests. */
+export const REASONING_DIFFICULTIES = DIFFICULTY_LADDER.filter(
+  (level) => level !== "연산",
+);
+export type ReasoningDifficulty = (typeof REASONING_DIFFICULTIES)[number];
+
 /**
  * **모든 소단원이 반드시 갖는 갈래.** 여기를 못 채우면 그 소단원은 등록이 안 된다.
  *

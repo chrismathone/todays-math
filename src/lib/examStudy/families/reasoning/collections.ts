@@ -68,6 +68,13 @@ function compile(source: Sources) {
     source.parabolaFamily,
     source.spreadFamily,
     source.secantsFamily,
+    ...source.g3Foundations,
+    ...source.g4Foundations,
+    ...source.g5Foundations,
+    ...source.g6Foundations,
+    ...source.m1Foundations,
+    ...source.m2Foundations,
+    ...source.m3Foundations,
   ];
   return {
     reasoningAuthors,
