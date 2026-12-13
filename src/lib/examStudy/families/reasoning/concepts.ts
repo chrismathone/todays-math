@@ -1,3 +1,5 @@
+import { lessonAnchors } from "./lessons/targets";
+
 /**
  * Keep this index data-only: approved bank and textbook selection must not
  * import any question factories or turn a content lookup into generation.
@@ -819,6 +821,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
   {
     ...core,
     ...foundationAnchors,
+    ...lessonAnchors,
     ...m2ContextAnchors,
     ...g5DivisibilityAnchors,
     ...g5ReachAnchors,
