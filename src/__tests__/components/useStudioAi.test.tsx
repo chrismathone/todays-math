@@ -85,9 +85,16 @@ function mount(
     active: boolean;
     activePages?: readonly Pick<StudioAiPage, "sourceId" | "page">[];
     figuresDeferred?: boolean;
+    ocrDeferred?: boolean;
   }
   return renderHook(
-    ({ contextKey, active, activePages, figuresDeferred }: MountProps) => {
+    ({
+      contextKey,
+      active,
+      activePages,
+      figuresDeferred,
+      ocrDeferred,
+    }: MountProps) => {
       const [crops, setCrops] = useState(initial);
       const studio = useStudioAi({
         crops,
@@ -96,6 +103,7 @@ function mount(
         active,
         activePages,
         figuresDeferred,
+        ocrDeferred,
         onDetected,
         onRotatePage,
       });
@@ -1385,6 +1393,43 @@ describe("Studio background page queue", () => {
       expect(result.current.pageJobs[0].warnings).toContain(warning);
     },
   );
+
+  it("② 에서는 문자 인식을 미뤘다가 ③ 으로 넘어가면 그때의 크롭으로 읽는다 — 원장님 2026-12-13", async () => {
+    bridge.run.mockImplementation(async (request) =>
+      request.action === "page-ocr" ? detection(2) : response(),
+    );
+    const { result, rerender } = mount([]);
+    rerender({ contextKey: "source:1", active: true, ocrDeferred: true });
+    await act(async () => {
+      await result.current.recognizePages([task(1)]);
+    });
+    // 쪽은 바로 완료 — 크롭을 고칠 수 있다(쪽이 «인식 중»이면 크롭 수정이 막힌다)
+    await waitFor(() =>
+      expect(result.current.pageJobs[0]?.state).toBe("complete"),
+    );
+    expect(result.current.crops).toHaveLength(2);
+    const ocrCalls = () =>
+      bridge.run.mock.calls.filter(([input]) => input.action === "ocr");
+    expect(ocrCalls()).toHaveLength(0);
+    // ② 에서 크롭 하나를 지우고 하나를 고친다
+    const kept = result.current.crops[1];
+    const moved = { ...kept.rect, height: kept.rect.height / 2 };
+    act(() =>
+      result.current.setCrops((previous) =>
+        previous
+          .filter((crop) => crop.id === kept.id)
+          .map((crop) => ({ ...crop, rect: moved })),
+      ),
+    );
+    rerender({ contextKey: "source:1", active: true, ocrDeferred: true });
+    expect(ocrCalls()).toHaveLength(0);
+    rerender({ contextKey: "source:1", active: true, ocrDeferred: false });
+    await waitFor(() => expect(ocrCalls()).toHaveLength(1));
+    await waitFor(() =>
+      expect(result.current.crops[0]?.content).toBe(response().result.content),
+    );
+    expect(result.current.crops[0].rect).toEqual(moved);
+  });
 
   it("does not publish late crop warnings from an aborted page", async () => {
     const late = deferred<DevAiResponse>();
