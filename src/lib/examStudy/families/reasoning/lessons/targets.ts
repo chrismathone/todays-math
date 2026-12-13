@@ -825,6 +825,106 @@ export const lessonTargets = {
     section: "상자그림",
     concepts: ["m3-07-03-c9", "m3-07-03-c10"],
   },
+  "m1-lesson-c-sieve": {
+    grade: "중1",
+    section: "소수와 거듭제곱",
+    concepts: ["m1-01-01-c2", "m1-01-01-c4"],
+  },
+  "m1-lesson-c-power": {
+    grade: "중1",
+    section: "소수와 거듭제곱",
+    concepts: ["m1-01-01-c5", "m1-01-01-c6", "m1-01-01-c8"],
+  },
+  "m1-lesson-c-cube": {
+    grade: "중1",
+    section: "소수와 거듭제곱",
+    concepts: ["m1-01-01-c7"],
+  },
+  "m1-lesson-c-factor": {
+    grade: "중1",
+    section: "소인수분해",
+    concepts: ["m1-01-02-c1", "m1-01-02-c2"],
+  },
+  "m1-lesson-c-tree": {
+    grade: "중1",
+    section: "소인수분해",
+    concepts: ["m1-01-02-c3", "m1-01-02-c4"],
+  },
+  "m1-lesson-c-common": {
+    grade: "중1",
+    section: "공약수와 최대공약수",
+    concepts: ["m1-01-03-c1", "m1-01-03-c2", "m1-01-03-c5"],
+  },
+  "m1-lesson-c-coprime": {
+    grade: "중1",
+    section: "공약수와 최대공약수",
+    concepts: ["m1-01-03-c4"],
+  },
+  "m1-lesson-c-first": {
+    grade: "중1",
+    section: "공배수와 최소공배수",
+    concepts: ["m1-01-04-c1", "m1-01-04-c2", "m1-01-04-c4"],
+  },
+  "m1-lesson-c-route": {
+    grade: "중1",
+    section: "최대공약수와 최소공배수의 활용",
+    concepts: ["m1-01-05-c1"],
+  },
+  "m1-lesson-c-sign": {
+    grade: "중1",
+    section: "정수와 유리수",
+    concepts: ["m1-02-01-c1", "m1-02-01-c2", "m1-02-01-c3"],
+  },
+  "m1-lesson-c-line": {
+    grade: "중1",
+    section: "정수와 유리수",
+    concepts: ["m1-02-01-c5", "m1-02-01-c7"],
+  },
+  "m1-lesson-c-distance": {
+    grade: "중1",
+    section: "수의 대소관계",
+    concepts: ["m1-02-02-c1", "m1-02-02-c3"],
+  },
+  "m1-lesson-c-inclusive": {
+    grade: "중1",
+    section: "수의 대소관계",
+    concepts: ["m1-02-02-c2", "m1-02-02-c6"],
+  },
+  "m1-lesson-c-balance": {
+    grade: "중1",
+    section: "유리수의 덧셈과 뺄셈",
+    concepts: ["m1-02-03-c1", "m1-02-03-c3"],
+  },
+  "m1-lesson-c-reorder": {
+    grade: "중1",
+    section: "유리수의 덧셈과 뺄셈",
+    concepts: ["m1-02-03-c2", "m1-02-03-c4"],
+  },
+  "m1-lesson-c-minus": {
+    grade: "중1",
+    section: "유리수의 덧셈과 뺄셈",
+    concepts: ["m1-02-03-c6", "m1-02-03-c7"],
+  },
+  "m1-lesson-c-product": {
+    grade: "중1",
+    section: "유리수의 곱셈",
+    concepts: ["m1-02-04-c2", "m1-02-04-c3"],
+  },
+  "m1-lesson-c-parity": {
+    grade: "중1",
+    section: "유리수의 곱셈",
+    concepts: ["m1-02-04-c5", "m1-02-04-c6"],
+  },
+  "m1-lesson-c-reciprocal": {
+    grade: "중1",
+    section: "유리수의 나눗셈",
+    concepts: ["m1-02-05-c2", "m1-02-05-c3"],
+  },
+  "m1-lesson-c-group": {
+    grade: "중1",
+    section: "유리수의 나눗셈",
+    concepts: ["m1-02-05-c5", "m1-02-05-c6"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =

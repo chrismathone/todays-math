@@ -20,3 +20,4 @@ export { m1Foundations } from "./foundations/m1";
 export { m1Lessons } from "./lessons/m1";
 export { m2Foundations } from "./foundations/m2";
 export { m2Lessons } from "./lessons/m2";
+export { m1NumbersLessons } from "./lessons/m1Numbers";

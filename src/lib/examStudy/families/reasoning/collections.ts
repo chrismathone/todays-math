@@ -82,6 +82,7 @@ function compile(source: Sources) {
     ...source.m1Lessons,
     ...source.m2Lessons,
     ...source.m3Lessons,
+    ...source.m1NumbersLessons,
   ];
   return {
     reasoningAuthors,
