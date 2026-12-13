@@ -53,6 +53,9 @@ const terms: Record<string, string> = {
   "e3-2-4-4-c5": "가분수의 경계",
   "e3-2-4-5-c1": "대분수",
   "e3-2-4-5-c2": "대분수를 가분수로 바꾸기",
+  "e3-2-4-6-c1": "가분수의 크기 비교",
+  "e3-2-4-6-c2": "대분수의 크기 비교",
+  "e3-2-4-6-c3": "가분수와 대분수 비교",
 };
 
 it("uses actual textbook concepts shared by the two levels of each new lesson", () => {
@@ -88,6 +91,7 @@ it("uses actual textbook concepts shared by the two levels of each new lesson", 
       "2-4-2",
       "2-4-4",
       "2-4-5",
+      "2-4-6",
     ]);
   }
   for (const f of families) {
@@ -1158,4 +1162,282 @@ it("changes admissible short-long words rather than merely scaling the jumps", (
       );
     }),
   );
+});
+
+// Extract every part of every card from the printed math, including the
+// shared denominator. Preserve the original form when changing one digit.
+function cardData(content: string, record: boolean) {
+  const printed = Array.from(
+    content.matchAll(/\$([1-9])?\\frac\{(\d+)\}\{(\d+)\}\$/g),
+  );
+  expect(printed.length).toBe(6);
+  const denominator = Number(printed[0][3]);
+  expect(printed.every((m) => Number(m[3]) === denominator)).toBe(true);
+  const cards = printed.map((m) => digits(m[0]).slice(0, -1));
+  const marks = Array.from(content.matchAll(/\$(\d+)\$개/g), (m) =>
+    Number(m[1]),
+  );
+  expect(marks.length).toBe(record ? 5 : 0);
+  const input = [denominator, ...cards.flat(), ...marks];
+  const domains = [
+    span(2, 9),
+    ...cards.flatMap((c) =>
+      c.length === 1 ? [span(2, 70)] : [span(1, 9), span(1, denominator - 1)],
+    ),
+    ...marks.map(() => span(0, 5)),
+  ];
+  function decode([d, ...rest]: number[]) {
+    const faces = cards.map((c) => rest.splice(0, c.length));
+    const values = faces.map(([a, b]) => (b === undefined ? a : a * d + b));
+    const ok = faces.every(([a, b]) => (b === undefined ? a >= d : b < d));
+    const tokens = faces
+      .map(([a, b]) => (b === undefined ? frac(a, d) : mix(a, b, d)))
+      .map((t) => t.slice(1, -1));
+    return { values, ok, tokens, counts: rest };
+  }
+  function page(row: number[]) {
+    const { tokens, counts } = decode(row);
+    return change(
+      content,
+      record ? [...tokens, ...counts] : [1, 2, 6, ...tokens],
+    );
+  }
+  expect(page(input)).toBe(content);
+  return { denominator, cards, marks, input, domains, decode, page };
+}
+
+const cover = family("cover");
+// Exhaust Boolean visibility patterns. Testing all pairs of visible cards
+// avoids assuming that the two edges of the cover are the only new issue.
+function covers(values: number[], strict = false, continuous = true) {
+  const ways: number[][] = [];
+  for (let mask = 0; mask < 64; mask++) {
+    const which = span(0, 5).filter((i) => mask & (1 << i));
+    if (
+      continuous &&
+      which.length &&
+      which[which.length - 1] - which[0] + 1 !== which.length
+    )
+      continue;
+    const visible = values.filter((_, i) => !which.includes(i));
+    if (
+      visible.some((x, i) =>
+        visible.slice(i + 1).some((y) => x > y || (strict && x === y)),
+      )
+    )
+      continue;
+    ways.push(which.map((i) => i + 1));
+  }
+  const min = Math.min(...ways.map((s) => s.length));
+  if (min === 0) return "";
+  return `${tex(min)}장, ${ways
+    .filter((s) => s.length === min)
+    .map(tuple)
+    .join(", ")}`;
+}
+it.each(cover.cases)(
+  "tests all 64 coverings and needs both equality and contiguity %#",
+  (q) => {
+    const { denominator, cards, input, domains, decode, page } = cardData(
+      q.content,
+      false,
+    );
+    expect(q.parameters).toEqual({ denominator, cards });
+    const answer = (row: number[]) => {
+      const { values, ok } = decode(row);
+      return ok ? covers(values) : "";
+    };
+    witnesses(cover, input, q.answer, domains, answer, page);
+    const { values } = decode(input);
+    expect(covers(values, true)).not.toBe(q.answer);
+    expect(covers(values, false, false)).not.toBe(q.answer);
+    const proof = q.steps.slice(0, -1).join(" ");
+    const hits = values.slice(1).flatMap((x, i) => (x < values[i] ? [i] : []));
+    expect(hits).toHaveLength(2);
+    const count = digits(q.answer)[0];
+    for (let k = 2; k <= count; k++)
+      for (let start = 1; start + k <= 7; start++) {
+        const block = tuple(span(start, start + k - 1));
+        expect(proof).toContain(block);
+        if (q.answer.includes(block)) {
+          const rest = values.filter(
+            (_, i) => i + 1 < start || i + 1 >= start + k,
+          );
+          const line = rest
+            .map((v) =>
+              mix(Math.floor(v / denominator), v % denominator, denominator),
+            )
+            .join(", ");
+          expect(proof).toContain(line);
+        }
+      }
+    expect(() =>
+      cover.solve(
+        q.content.replace(
+          "같은 수가 이어져도 됩니다",
+          "같은 수가 이어지면 안 됩니다",
+        ),
+      ),
+    ).toThrow();
+    expect(() =>
+      cover.solve(q.content.replace("이웃한 여러 장", "떨어진 여러 장")),
+    ).toThrow();
+    expect(() =>
+      cover.solve(q.content.replace(/\\frac\{\d+\}/, "\\frac{0}")),
+    ).toThrow();
+    expect(() =>
+      cover.solve(
+        q.content.replace(`{${denominator}}$`, `{${denominator - 1}}$`),
+      ),
+    ).toThrow();
+    const ordered = [...values]
+      .sort((a, b) => a - b)
+      .map((x) => frac(x, denominator).slice(1, -1));
+    expect(() =>
+      cover.solve(change(q.content, [1, 2, 6, ...ordered])),
+    ).toThrow();
+  },
+);
+it("uses sixteen different rank patterns even after reflecting both the row and its order", () => {
+  distinct(
+    cover.cases.map((q) => {
+      const { input, decode } = cardData(q.content, false);
+      const { values } = decode(input);
+      const ranks = [...new Set(values)].sort((x, y) => x - y);
+      const row = values.map((x) => ranks.indexOf(x));
+      return [
+        row.join(),
+        row
+          .reverse()
+          .map((r) => ranks.length - 1 - r)
+          .join(),
+      ].sort()[0];
+    }),
+  );
+});
+
+const dots = family("dots");
+const cardNames = [..."가나다라마바"];
+// A bit chooses the recipient of the dot in each of the 15 comparisons.
+// Index all 32,768 possible records once, regardless of error count.
+function dotRecords() {
+  const byScore = new Map<
+    string,
+    { pairs: number[][][]; lengths: Set<number> }
+  >();
+  const pairs = span(0, 5).flatMap((i) => span(i + 1, 5).map((j) => [i, j]));
+  for (let mask = 0; mask < 2 ** pairs.length; mask++) {
+    const tally = [0, 0, 0, 0, 0, 0],
+      wrong: number[][] = [];
+    for (const [k, pair] of pairs.entries()) {
+      const upset = (mask & (1 << k)) !== 0;
+      if (upset) wrong.push(pair);
+      tally[pair[Number(!upset)]]++;
+    }
+    const key = tally.join();
+    let record = byScore.get(key);
+    if (!record) {
+      record = { pairs: [], lengths: new Set<number>() };
+      byScore.set(key, record);
+    }
+    record.lengths.add(wrong.length);
+    if (wrong.length === 2) record.pairs.push(wrong);
+  }
+  return byScore;
+}
+const indexOfDots = dotRecords();
+function allDotAnswers(values: number[], counts: number[]) {
+  if (new Set(values).size !== 6) return;
+  const order = span(0, 5).sort((a, b) => values[a] - values[b]);
+  const all = [...counts, 15 - counts.reduce((s, x) => s + x, 0)];
+  const sorted = order.map((i) => all[i]);
+  const record = indexOfDots.get(sorted.join());
+  if (!record?.pairs.length) return;
+  const text = record.pairs
+    .map((pairs) =>
+      pairs
+        .map(
+          (p) =>
+            `(${p
+              .map((i) => cardNames[order[i]])
+              .sort()
+              .join(", ")})`,
+        )
+        .sort()
+        .join("와 "),
+    )
+    .sort()
+    .join(" 또는 ");
+  return { sorted, text, record, all };
+}
+it.each(dots.cases)(
+  "checks every possible set of comparisons and changes only one given at a time %#",
+  (q) => {
+    const { denominator, cards, marks, input, domains, decode, page } =
+      cardData(q.content, true);
+    expect(q.parameters).toEqual({ denominator, cards, marks });
+    const answer = (row: number[]) => {
+      const { values, ok, counts } = decode(row);
+      return ok ? (allDotAnswers(values, counts)?.text ?? "") : "";
+    };
+    witnesses(dots, input, q.answer, domains, answer, page);
+    const { values } = decode(input);
+    const { record, text, all } = allDotAnswers(values, marks)!;
+    // The same marks can arise with a different number of wrong pairs.
+    expect(record.lengths.size).toBeGreaterThan(1);
+    expect(record.lengths.has(2)).toBe(true);
+    const correct = all.map((x) => tex(x) + "개").join(", ");
+    for (const expected of text.split(" 또는 ")) {
+      const line = q.steps.find(
+        (s) => s.startsWith(expected) && s.includes(correct),
+      );
+      expect(line).toBeDefined();
+      for (const [, x, y] of expected.matchAll(
+        /\(([가나다라마바]), ([가나다라마바])\)/g,
+      )) {
+        const [small, large] = [x, y]
+          .map((name) => values[cardNames.indexOf(name)])
+          .sort((a, b) => a - b);
+        expect(line).toContain(tex(`${small}<${large}`));
+      }
+    }
+    expect(() => dots.solve(q.content.replace("두 번은", "세 번은"))).toThrow();
+    expect(() =>
+      dots.solve(q.content.replace("한 번씩 비교", "두 번씩 비교")),
+    ).toThrow();
+    expect(() =>
+      dots.solve(q.content.replace("작은 쪽에", "큰 쪽에")),
+    ).toThrow();
+    expect(() =>
+      dots.solve(
+        q.content.replace(`{${denominator}}$`, `{${denominator - 1}}$`),
+      ),
+    ).toThrow();
+    const { tokens } = decode(input);
+    expect(() =>
+      dots.solve(change(q.content, [...tokens, 5, 5, 5, 5, 5])),
+    ).toThrow();
+    tokens[0] = tokens[1];
+    expect(() =>
+      dots.solve(change(q.content, [...tokens, ...marks])),
+    ).toThrow();
+  },
+);
+it("varies the score pattern even after forgetting the six names and their printed values", () => {
+  const scores = dots.cases.map((q) => {
+    const { input, decode, marks } = cardData(q.content, true);
+    return allDotAnswers(decode(input).values, marks)!.sorted;
+  });
+  distinct(scores);
+  const mirrored = scores.map(
+    (r) =>
+      [
+        r.join(),
+        [...r]
+          .reverse()
+          .map((x) => 5 - x)
+          .join(),
+      ].sort()[0],
+  );
+  expect(new Set(mirrored).size).toBeGreaterThanOrEqual(12);
 });

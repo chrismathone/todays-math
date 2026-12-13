@@ -11,6 +11,8 @@ import { turns } from "./g3Shares/turns";
 import { tiles } from "./g3Shares/tiles";
 import { notebook } from "./g3Shares/notebook";
 import { jumps } from "./g3Shares/jumps";
+import { cover } from "./g3Shares/cover";
+import { dots } from "./g3Shares/dots";
 
 export const g3SharesFamilies: readonly ReasoningFamily[] = [
   scraps,
@@ -25,6 +27,8 @@ export const g3SharesFamilies: readonly ReasoningFamily[] = [
   tiles,
   notebook,
   jumps,
+  cover,
+  dots,
 ];
 
 export const g3SharesAnchors: Readonly<Record<string, readonly string[]>> = {
@@ -40,4 +44,6 @@ export const g3SharesAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g3-shares-tiles": ["e3-2-4-4-c2", "e3-2-4-4-c5"],
   "reasoning-g3-shares-notebook": ["e3-2-4-5-c1", "e3-2-4-5-c2"],
   "reasoning-g3-shares-jumps": ["e3-2-4-5-c2"],
+  "reasoning-g3-shares-cover": ["e3-2-4-6-c2", "e3-2-4-6-c3"],
+  "reasoning-g3-shares-dots": ["e3-2-4-6-c1", "e3-2-4-6-c3"],
 };
