@@ -4309,6 +4309,107 @@ export const lessonTargets = {
     section: "구의 겉넓이와 부피",
     concepts: ["m1-07-06-c1", "m1-07-06-c2", "m1-07-06-c4"],
   },
+  "m2-lesson-middle-exact-hundredths": {
+    grade: "중2",
+    section: "유리수와 소수",
+    concepts: ["m2-01-01-c4", "m2-01-01-c5", "m2-01-01-c6"],
+  },
+  "m2-lesson-middle-matching-cycles": {
+    grade: "중2",
+    section: "순환소수",
+    concepts: ["m2-01-02-c1", "m2-01-02-c2", "m2-01-02-c5"],
+  },
+  "m2-lesson-middle-terminating-total": {
+    grade: "중2",
+    section: "순환소수를 포함한 식의 계산",
+    concepts: ["m2-01-04-c1", "m2-01-04-c3"],
+  },
+  "m2-lesson-middle-last-nonzero": {
+    grade: "중2",
+    section: "지수법칙",
+    concepts: ["m2-01-05-c4", "m2-01-05-c5", "m2-01-05-c6", "m2-01-05-c7"],
+  },
+  "m2-lesson-middle-product-quotient": {
+    grade: "중2",
+    section: "단항식의 곱셈과 나눗셈",
+    concepts: ["m2-01-06-c1", "m2-01-06-c3", "m2-01-06-c4", "m2-01-06-c5"],
+  },
+  "m2-lesson-middle-hidden-difference": {
+    grade: "중2",
+    section: "다항식의 덧셈과 뺄셈",
+    concepts: ["m2-01-07-c2", "m2-01-07-c3", "m2-01-07-c4", "m2-01-07-c5"],
+  },
+  "m2-lesson-middle-stable-choice": {
+    grade: "중2",
+    section: "다항식의 곱셈과 나눗셈",
+    concepts: ["m2-01-08-c4", "m2-01-08-c5", "m2-01-08-c6", "m2-01-08-c7"],
+  },
+  "m2-lesson-middle-middle-offer": {
+    grade: "중2",
+    section: "일차부등식의 활용(개수, 예금액, 유리한 방법)",
+    concepts: ["m2-02-05-c3", "m2-02-05-c4", "m2-02-05-c5"],
+  },
+  "m2-lesson-middle-one-absent-quadrant": {
+    grade: "중2",
+    section: "일차함수의 그래프의 성질",
+    concepts: ["m2-04-04-c1", "m2-04-04-c2", "m2-04-04-c5", "m2-04-04-c7"],
+  },
+  "m2-lesson-middle-reversed-labels": {
+    grade: "중2",
+    section: "일차함수의 식 구하기",
+    concepts: ["m2-04-05-c2", "m2-04-05-c3", "m2-04-05-c4"],
+  },
+  "m2-lesson-middle-stationary-pair": {
+    grade: "중2",
+    section: "일차함수와 일차방정식",
+    concepts: ["m2-04-08-c3", "m2-04-08-c5", "m2-04-08-c6", "m2-04-08-c7"],
+  },
+  "m2-lesson-middle-three-intersections": {
+    grade: "중2",
+    section: "일차함수의 그래프와 연립방정식의 해",
+    concepts: [
+      "m2-04-09-c1",
+      "m2-04-09-c2",
+      "m2-04-09-c3",
+      "m2-04-09-c4",
+      "m2-04-09-c6",
+    ],
+  },
+  "m2-lesson-middle-opposite-bars": {
+    grade: "중2",
+    section: "삼각형에서 평행선 사이의 선분의 길이의 비",
+    concepts: ["m2-07-01-c2", "m2-07-01-c4", "m2-07-01-c6"],
+  },
+  "m2-lesson-middle-two-bisectors": {
+    grade: "중2",
+    section: "삼각형의 각의 이등분선",
+    concepts: ["m2-07-02-c2", "m2-07-02-c4"],
+  },
+  "m2-lesson-middle-overlap-transversals": {
+    grade: "중2",
+    section: "평행선 사이의 선분의 길이의 비",
+    concepts: ["m2-07-03-c2", "m2-07-03-c3"],
+  },
+  "m2-lesson-middle-nested-parallels": {
+    grade: "중2",
+    section: "삼각형의 두 변의 중점을 연결한 선분",
+    concepts: ["m2-07-04-c2", "m2-07-04-c3"],
+  },
+  "m2-lesson-middle-nested-centres": {
+    grade: "중2",
+    section: "삼각형의 무게중심",
+    concepts: ["m2-07-05-c1", "m2-07-05-c5", "m2-07-05-c6"],
+  },
+  "m2-lesson-middle-unknown-hypotenuse": {
+    grade: "중2",
+    section: "피타고라스 정리",
+    concepts: ["m2-08-01-c1", "m2-08-01-c3", "m2-08-01-c4", "m2-08-01-c5"],
+  },
+  "m2-lesson-middle-four-places": {
+    grade: "중2",
+    section: "여러 가지 경우의 수",
+    concepts: ["m2-09-02-c1", "m2-09-02-c2"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
