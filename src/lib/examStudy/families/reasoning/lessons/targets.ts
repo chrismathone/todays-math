@@ -1145,6 +1145,106 @@ export const lessonTargets = {
     section: "상대도수",
     concepts: ["m1-08-06-c6", "m1-08-06-c8"],
   },
+  "m1-lesson-c-elements": {
+    grade: "중1",
+    section: "점, 선, 면",
+    concepts: ["m1-05-01-c1", "m1-05-01-c2", "m1-05-01-c6"],
+  },
+  "m1-lesson-c-intersection": {
+    grade: "중1",
+    section: "점, 선, 면",
+    concepts: ["m1-05-01-c3"],
+  },
+  "m1-lesson-c-line-types": {
+    grade: "중1",
+    section: "점, 선, 면",
+    concepts: ["m1-05-01-c4", "m1-05-01-c5", "m1-05-01-c7"],
+  },
+  "m1-lesson-c-ray": {
+    grade: "중1",
+    section: "점, 선, 면",
+    concepts: ["m1-05-01-c8", "m1-05-01-c11"],
+  },
+  "m1-lesson-c-mid": {
+    grade: "중1",
+    section: "점, 선, 면",
+    concepts: ["m1-05-01-c9", "m1-05-01-c10"],
+  },
+  "m1-lesson-c-turn": {
+    grade: "중1",
+    section: "각",
+    concepts: ["m1-05-02-c1", "m1-05-02-c4", "m1-05-02-c5"],
+  },
+  "m1-lesson-c-right": {
+    grade: "중1",
+    section: "각",
+    concepts: ["m1-05-02-c3", "m1-05-02-c6", "m1-05-02-c9"],
+  },
+  "m1-lesson-c-foot": {
+    grade: "중1",
+    section: "각",
+    concepts: ["m1-05-02-c10", "m1-05-02-c11", "m1-05-02-c12"],
+  },
+  "m1-lesson-c-line-plane": {
+    grade: "중1",
+    section: "두 직선의 위치 관계",
+    concepts: ["m1-05-03-c1", "m1-05-03-c6"],
+  },
+  "m1-lesson-c-two-lines": {
+    grade: "중1",
+    section: "두 직선의 위치 관계",
+    concepts: ["m1-05-03-c3"],
+  },
+  "m1-lesson-c-position": {
+    grade: "중1",
+    section: "공간에서 평면의 위치 관계",
+    concepts: ["m1-05-04-c1", "m1-05-04-c2"],
+  },
+  "m1-lesson-c-walls": {
+    grade: "중1",
+    section: "공간에서 평면의 위치 관계",
+    concepts: ["m1-05-04-c3", "m1-05-04-c4", "m1-05-04-c7"],
+  },
+  "m1-lesson-c-broken": {
+    grade: "중1",
+    section: "평행선",
+    concepts: ["m1-05-05-c2", "m1-05-05-c3", "m1-05-05-c6"],
+  },
+  "m1-lesson-c-compass": {
+    grade: "중1",
+    section: "작도",
+    concepts: ["m1-05-06-c1", "m1-05-06-c2", "m1-05-06-c5"],
+  },
+  "m1-lesson-c-opposite": {
+    grade: "중1",
+    section: "작도",
+    concepts: ["m1-05-06-c3", "m1-05-06-c4"],
+  },
+  "m1-lesson-c-unique": {
+    grade: "중1",
+    section: "작도",
+    concepts: ["m1-05-06-c8", "m1-05-06-c9"],
+  },
+  "m1-lesson-c-map": {
+    grade: "중1",
+    section: "합동",
+    concepts: ["m1-05-07-c1", "m1-05-07-c2", "m1-05-07-c4"],
+  },
+  "m1-lesson-c-asa": {
+    grade: "중1",
+    section: "합동",
+    concepts: ["m1-05-07-c5", "m1-05-07-c8"],
+  },
+  "m1-lesson-c-equal-area": {
+    grade: "중1",
+    section: "합동",
+    concepts: ["m1-05-07-c10"],
+  },
+  "m1-lesson-c-aaa": {
+    grade: "중1",
+    section: "합동",
+    concepts: ["m1-05-07-c9"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
