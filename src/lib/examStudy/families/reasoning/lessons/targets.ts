@@ -1395,6 +1395,11 @@ export const lessonTargets = {
     section: "단항식의 곱셈과 나눗셈",
     concepts: ["m2-01-06-c1", "m2-01-06-c2"],
   },
+  "m2-lesson-c-like-terms": {
+    grade: "중2",
+    section: "다항식의 덧셈과 뺄셈",
+    concepts: ["m2-01-07-c2"],
+  },
   "m2-lesson-c-inside": {
     grade: "중2",
     section: "삼각형의 내심",
@@ -1893,7 +1898,7 @@ export const lessonTargets = {
   "m2-lesson-c-nested": {
     grade: "중2",
     section: "다항식의 덧셈과 뺄셈",
-    concepts: ["m2-01-07-c2", "m2-01-07-c5"],
+    concepts: ["m2-01-07-c5"],
   },
   "m2-lesson-c-event": {
     grade: "중2",
