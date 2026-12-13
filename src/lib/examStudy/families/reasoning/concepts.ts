@@ -545,6 +545,18 @@ export const g5BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g5-bridge-cranes": ["e5-2-6-2-c2", "e5-2-6-2-c1"],
 };
 
+export const m2FunctionsAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m2-functions-repeated-inputs": ["m2-04-01-c2", "m2-04-01-c3"],
+  "reasoning-m2-functions-linear-test": ["m2-04-01-c3", "m2-04-01-c8"],
+  "reasoning-m2-functions-lost-intercept": ["m2-04-02-c4", "m2-04-02-c5"],
+  "reasoning-m2-functions-alternating-intercepts": [
+    "m2-04-02-c4",
+    "m2-04-02-c5",
+  ],
+  "reasoning-m2-functions-coordinate-cards": ["m2-04-03-c3", "m2-04-03-c7"],
+  "reasoning-m2-functions-slope-ranges": ["m2-04-03-c3", "m2-04-03-c4"],
+};
+
 export const m2GraphsAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m2-valve-order": ["m2-04-07-c2", "m2-04-07-c4"],
   "reasoning-m2-express-stops": ["m2-04-07-c1", "m2-04-07-c4"],
@@ -716,6 +728,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m3CyclicAnchors,
     ...g6ReachAnchors,
     ...m2GraphsAnchors,
+    ...m2FunctionsAnchors,
     ...g5BridgeAnchors,
     ...g4BridgeAnchors,
     ...m1BridgeAnchors,
