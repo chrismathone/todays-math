@@ -82,6 +82,11 @@ export type UseReorderOptions = {
   /** 알림 글. `false` 면 알리지 않는다(부르는 쪽이 따로 알릴 때). */
   announce?: false | ((move: ReorderMove) => string);
   disabled?: boolean;
+  /**
+   * 끄는 동안 그 항목의 반투명한 사본이 포인터를 따라온다(원장님 2026-12-13 «유령처럼 투명도되서 그대로 보이게»).
+   * 제자리의 항목은 그대로 흐리게 남는다. 사본은 같은 부모 안에 붙어 목록의 꼴을 그대로 입는다.
+   */
+  ghost?: boolean;
 };
 
 export type ReorderHandleOptions = {
@@ -259,6 +264,37 @@ function scrollerOf(root: HTMLElement, axis: ReorderAxis): Element | null {
   return axis === "y" ? document.scrollingElement : null;
 }
 
+/**
+ * 끄는 항목의 반투명한 사본 — 같은 부모 끝에 붙여 목록의 꼴을 입히고, 화면 좌표에 고정한다.
+ * 항목 표지(`data-reorder-*`) · id · 탭 자리를 걷어 놓을 자리 셈 · 초점 · 화면 읽기에 끼지 않게 한다.
+ */
+function makeGhost(element: Element): HTMLElement | null {
+  if (!(element instanceof HTMLElement) || !element.parentElement) return null;
+  const rect = element.getBoundingClientRect();
+  const ghost = element.cloneNode(true) as HTMLElement;
+  for (const node of [ghost, ...ghost.querySelectorAll<HTMLElement>("*")]) {
+    node.removeAttribute("id");
+    node.removeAttribute("data-reorder-index");
+    node.removeAttribute("data-reorder-dragging");
+    node.removeAttribute("data-reorder-handle");
+    node.removeAttribute("tabindex");
+  }
+  ghost.setAttribute("aria-hidden", "true");
+  ghost.setAttribute("inert", "");
+  ghost.setAttribute("data-reorder-ghost", "");
+  Object.assign(ghost.style, {
+    position: "fixed",
+    left: `${rect.left}px`,
+    top: `${rect.top}px`,
+    width: `${rect.width}px`,
+    height: `${rect.height}px`,
+    margin: "0",
+    boxSizing: "border-box",
+  });
+  element.parentElement.appendChild(ghost);
+  return ghost;
+}
+
 type Session = {
   from: number;
   pointerId: number;
@@ -275,6 +311,7 @@ type Session = {
   frame: number | null;
   move: ReorderMove | null;
   marked: Element[];
+  ghost: HTMLElement | null;
   root: HTMLElement | null;
   clips: Element[];
   scrollers: [Element | null, Element | null];
@@ -361,6 +398,14 @@ export function useReorder(options: UseReorderOptions) {
       bar: shown ? { rect: shown, edge: hit.edge, index: hit.index } : null,
     };
   }
+  /** 사본을 끄는 축으로 포인터만큼 옮긴다(세로 목록은 위아래로만). */
+  function placeGhost(current: Session) {
+    const ghost = current.ghost;
+    if (!ghost) return;
+    const dx = latest.current.axis === "x" ? current.x - current.startX : 0;
+    const dy = latest.current.axis === "y" ? current.y - current.startY : 0;
+    ghost.style.transform = `translate(${dx}px, ${dy}px)`;
+  }
   function update(current: Session) {
     const next = target(current);
     current.move = next?.move ?? null;
@@ -443,6 +488,9 @@ export function useReorder(options: UseReorderOptions) {
     current.marked.forEach((element) =>
       element.setAttribute("data-reorder-dragging", ""),
     );
+    if (latest.current.ghost && current.marked[0])
+      current.ghost = makeGhost(current.marked[0]);
+    placeGhost(current);
     if (s.active) document.documentElement.classList.add(s.active);
     latest.current.onStart?.(current.from);
     update(current);
@@ -464,6 +512,8 @@ export function useReorder(options: UseReorderOptions) {
     current.marked.forEach((element) =>
       element.removeAttribute("data-reorder-dragging"),
     );
+    current.ghost?.remove();
+    current.ghost = null;
     if (s.active) document.documentElement.classList.remove(s.active);
     if (store.get().bar) store.set({ bar: null });
     // 끈 뒤 따라오는 누르기는 다음 누르기(어디서든)까지 버린다
@@ -529,6 +579,7 @@ export function useReorder(options: UseReorderOptions) {
       frame: null,
       move: null,
       marked: [],
+      ghost: null,
       root: null,
       clips: [],
       scrollers: [null, null],
@@ -553,6 +604,7 @@ export function useReorder(options: UseReorderOptions) {
         start(current);
       }
       if (e.cancelable) e.preventDefault();
+      placeGhost(current);
       autoScroll(current);
       update(current);
     };

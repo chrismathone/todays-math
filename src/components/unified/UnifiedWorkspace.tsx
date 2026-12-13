@@ -1900,7 +1900,6 @@ function UnifiedWorkspaceContent({
     save,
     libraryLabel,
     restore,
-    download,
     toggle,
     move,
     reorder,

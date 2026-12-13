@@ -29,13 +29,12 @@ test("long metadata remains one line and sidebar action labels fit", async ({
   await expect(metadata).toContainText("기본");
   for (const width of [1440, 1100, 375]) {
     await page.setViewportSize({ width, height: 1000 });
+    // «작업 파일 내보내기»는 걷었다(원장님 2026-12-13) — 수학 작업실은 계정에 저장된다
     const add = page.getByRole("button", { name: "문제 더 담기" });
-    const download = page.getByRole("button", { name: "작업 파일 내보내기" });
-    expect((await add.boundingBox())!.y).toBeCloseTo(
-      (await download.boundingBox())!.y,
-      1,
-    );
-    for (const button of [add, download])
+    await expect(
+      page.getByRole("button", { name: "작업 파일 내보내기" }),
+    ).toHaveCount(0);
+    for (const button of [add])
       expect(
         await button.evaluate((el) => el.scrollWidth <= el.clientWidth),
       ).toBe(true);
@@ -116,14 +115,9 @@ for (const template of templates)
         expect(item.rect.y).toBeGreaterThanOrEqual(screen.heading.bottom);
         expect(item.rect.right).toBeLessThanOrEqual(screen.box.right);
       }
-      const add = await page
-        .getByRole("button", { name: "문제 더 담기" })
-        .boundingBox();
-      const download = await page
-        .getByRole("button", { name: "작업 파일 내보내기" })
-        .boundingBox();
-      expect(add!.y).toBeCloseTo(download!.y, 1);
-      expect(add!.x + add!.width).toBeLessThanOrEqual(download!.x);
+      expect(
+        await page.getByRole("button", { name: "문제 더 담기" }).boundingBox(),
+      ).not.toBeNull();
       await paper.screenshot({ path: testInfo.outputPath("preview.png") });
       await page.emulateMedia({ media: "print" });
       const print = await measure();

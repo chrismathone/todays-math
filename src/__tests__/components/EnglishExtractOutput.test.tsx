@@ -214,7 +214,11 @@ describe("영어 ④ — 수학 ④ 그대로", () => {
     ).toEqual(["1쪽 3번", "1쪽 4번", "1쪽 5번", "2쪽 19번"]);
     fireEvent.click(order.getByRole("button", { name: "1번 문제 빼기" }));
     expect(onRemove).toHaveBeenCalledWith(picked[0]);
-    fireEvent.click(order.getByRole("button", { name: "2번 문제 아래로" }));
+    // ↑ ↓ 단추는 걷었다 — 키보드는 줄 안 단추에서 Alt+↓
+    fireEvent.keyDown(order.getByRole("button", { name: "2번 문제 빼기" }), {
+      key: "ArrowDown",
+      altKey: true,
+    });
     expect(onReorder).toHaveBeenCalledWith([
       picked[0],
       picked[2],

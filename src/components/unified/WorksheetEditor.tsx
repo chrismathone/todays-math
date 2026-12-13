@@ -76,7 +76,7 @@ interface Props {
   save: () => void;
   /** «저장한 작업 불러오기» — 없으면 단추를 세우지 않는다(영어 «내 시험지» 메뉴가 없는 계정의 영어 ④). */
   restore?: () => void;
-  /** «작업 파일 내보내기» — 없으면 단추를 세우지 않는다(영어 ④ 는 작업 파일 길이 없다). */
+  /** «작업 파일 내보내기» — 없으면 단추를 세우지 않는다. 수학 작업실은 계정에 저장되므로 넘기지 않는다(원장님 2026-12-13). */
   download?: () => void;
   toggle: (problem: StudioProblem) => void;
   /**
@@ -163,13 +163,16 @@ export default function WorksheetEditor({
    * 놓을 자리를 그리지 않는다. 놓으면 ↑ ↓ 와 같은 `move` 를 부른다 — 미리보기 · 저장 · 「순서 초기화」가 그 길을
    * 그대로 따라온다. 끄는 것은 행 전체다(원장님 2026-12-08 «손잡이 없어도 드래그드랍가능하게» · «점 여섯개도
    * 넣지마» — 손잡이 ⠿ 를 걷었다). 마우스는 4px 움직이면, 손가락은 길게 눌러야 끌린다. 행 안의 단추(원본 편집 ·
-   * ↑ · ↓ · ×)는 누르면 제 일을 하고 끌기를 시작하지 않는다. 잡는 손 커서는 끌 수 있는 행에만(D-30).
+   * ×)는 누르면 제 일을 하고 끌기를 시작하지 않는다. 잡는 손 커서는 끌 수 있는 행에만(D-30).
+   * ↑ ↓ 단추는 걷었다(원장님 2026-12-13 «어차피 드래그로 이동할 수 있으니») — 끄는 동안 줄의 반투명한 사본이 따라온다.
    * 키보드는 행 안 어느 단추에서든 Alt+↑ ↓ — 옮긴 뒤 초점이 머물 수 있게 행은 tabIndex -1(탭 자리는 늘지 않는다).
    */
   const orderReorder = useReorder({
     axis: "y",
     count: selected.length,
     root: orderListRef,
+    // 끄는 줄의 반투명한 사본이 손을 따라온다 — ↑ ↓ 단추를 걷은 자리(원장님 2026-12-13).
+    ghost: true,
     label: (index) => `${index + 1}번 문제`,
     onMove: ({ from, offset }) => move(from, offset),
   });
@@ -637,26 +640,6 @@ export default function WorksheetEditor({
                                 <span>원본 편집</span>
                               </button>
                             )}
-                            <button
-                              type="button"
-                              className={s.orderStep}
-                              disabled={i === 0}
-                              aria-label={`${i + 1}번 문제 위로`}
-                              aria-keyshortcuts="Alt+ArrowUp"
-                              onClick={() => move(i, -1)}
-                            >
-                              ↑
-                            </button>
-                            <button
-                              type="button"
-                              className={s.orderStep}
-                              disabled={i === selected.length - 1}
-                              aria-label={`${i + 1}번 문제 아래로`}
-                              aria-keyshortcuts="Alt+ArrowDown"
-                              onClick={() => move(i, 1)}
-                            >
-                              ↓
-                            </button>
                             <button
                               type="button"
                               className={s.orderStep}

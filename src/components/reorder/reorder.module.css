@@ -38,6 +38,14 @@
 .active [data-reorder-dragging] {
   opacity: 0.35;
 }
+/* 따라오는 사본(ghost 를 켠 목록만) — 반투명하게 떠서 손을 따라온다. 누르기 · 초점은 받지 않는다. */
+.active [data-reorder-ghost] {
+  z-index: 31;
+  opacity: 0.6;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.16);
+  transition: none;
+}
 
 /* 놓을 자리 — 화면 좌표로 셈해 겹쳐 그린다. 기준점(anchor)은 화면 왼쪽 위 0 크기. */
 .anchor {

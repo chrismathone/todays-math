@@ -169,15 +169,12 @@ describe("문제 순서 칸 — 이름", () => {
   });
 });
 
-describe("문제 순서 칸 — 단추 넷", () => {
-  it("넷이 한 줄에 같은 부모로 나란히 선다", () => {
+describe("문제 순서 칸 — 단추 둘", () => {
+  it("원본 편집 · 빼기 둘이 한 줄에 같은 부모로 나란히 선다 — ↑ ↓ 는 걷었다(끌어 옮긴다)", () => {
     setup([problem("a", 1, 1), problem("b", 2, 1)]);
-    const names = [
-      "1번 원본 편집",
-      "1번 문제 위로",
-      "1번 문제 아래로",
-      "1번 문제 빼기",
-    ];
+    expect(screen.queryByRole("button", { name: /문제 위로/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /문제 아래로/ })).toBeNull();
+    const names = ["1번 원본 편집", "1번 문제 빼기"];
     const buttons = names.map((name) => screen.getByRole("button", { name }));
     const row = buttons[0].parentElement;
     expect(row?.tagName).toBe("DIV");
@@ -189,13 +186,11 @@ describe("문제 순서 칸 — 단추 넷", () => {
     const edit = screen.getByRole("button", { name: "1번 원본 편집" });
     expect(edit.className).toMatch(/orderEdit/);
   });
-  it("위로·아래로·빼기는 같은 정사각형 클래스를 함께 쓴다", () => {
+  it("빼기는 정사각형 클래스를 쓴다", () => {
     setup([problem("a", 1, 1), problem("b", 2, 1)]);
-    const squares = ["1번 문제 위로", "1번 문제 아래로", "1번 문제 빼기"].map(
-      (name) => screen.getByRole("button", { name }).className,
-    );
-    expect(new Set(squares).size).toBe(1);
-    expect(squares[0]).toMatch(/orderStep/);
+    expect(
+      screen.getByRole("button", { name: "1번 문제 빼기" }).className,
+    ).toMatch(/orderStep/);
   });
 });
 
@@ -326,6 +321,39 @@ describe("문제 순서 칸 — 끌어 옮기기", () => {
     expect(dropMark()).toBeNull();
     expect(list[0]).not.toHaveAttribute("data-reorder-dragging");
   });
+  it("끄는 동안 줄의 반투명한 사본이 손을 따라오고, 제자리 줄은 흐리게 남는다 — 놓으면 사본을 걷는다", () => {
+    const { props } = setup(four());
+    const list = rows();
+    layout();
+    const ghost = () =>
+      document.querySelector<HTMLElement>("[data-reorder-ghost]");
+    pointer("pointerDown", rowText(1), 10, 15);
+    expect(ghost()).toBeNull();
+    pointer("pointerMove", rowText(1), 10, 90);
+    const copy = ghost();
+    expect(copy).not.toBeNull();
+    expect(copy?.textContent).toBe(list[0].textContent);
+    expect(copy).toHaveAttribute("aria-hidden", "true");
+    expect(copy).not.toHaveAttribute("data-reorder-index");
+    expect(copy?.querySelector("[data-reorder-index]")).toBeNull();
+    expect(copy?.style.position).toBe("fixed");
+    expect(copy?.style.transform).toBe("translate(0px, 75px)");
+    expect(list[0]).toHaveAttribute("data-reorder-dragging");
+    // 사본은 놓을 자리 셈에 끼지 않는다
+    expect(dropMark()).toHaveAttribute("data-reorder-target", "2");
+    pointer("pointerUp", rowText(1), 10, 90);
+    expect(ghost()).toBeNull();
+    expect(props.move).toHaveBeenCalledWith(0, 2);
+  });
+  it("Esc 로 그만두어도 사본을 걷는다", () => {
+    setup(four());
+    layout();
+    pointer("pointerDown", rowText(1), 10, 15);
+    pointer("pointerMove", rowText(1), 10, 90);
+    expect(document.querySelector("[data-reorder-ghost]")).not.toBeNull();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(document.querySelector("[data-reorder-ghost]")).toBeNull();
+  });
   it("위쪽 반에 놓으면 그 문항 앞으로", () => {
     const { props } = setup(four());
     layout();
@@ -378,13 +406,12 @@ describe("문제 순서 칸 — 끌어 옮기기", () => {
     expect(props.toggle).not.toHaveBeenCalled();
     expect(props.onEditSource).not.toHaveBeenCalled();
   });
-  it("행 안의 원본 편집 · ↑ · × 를 누르면 끌지 않고, 그 단추는 제 일을 한다", () => {
+  it("행 안의 원본 편집 · × 를 누르면 끌지 않고, 그 단추는 제 일을 한다", () => {
     const { props } = setup(four());
     layout();
     const edit = screen.getByRole("button", { name: "2번 원본 편집" });
-    const up = screen.getByRole("button", { name: "2번 문제 위로" });
     const remove = screen.getByRole("button", { name: "2번 문제 빼기" });
-    for (const button of [edit, up, remove]) {
+    for (const button of [edit, remove]) {
       // 단추의 기본 동작(초점)을 막지 않는다
       expect(pointer("pointerDown", button, 250, 45)).toBe(true);
       pointer("pointerMove", button, 250, 120);
@@ -396,8 +423,7 @@ describe("문제 순서 칸 — 끌어 옮기기", () => {
     expect(props.onEditSource).toHaveBeenCalledWith(
       expect.objectContaining({ id: "b" }),
     );
-    expect(props.move).toHaveBeenCalledTimes(1);
-    expect(props.move).toHaveBeenCalledWith(1, -1);
+    expect(props.move).not.toHaveBeenCalled();
     expect(props.toggle).toHaveBeenCalledWith(
       expect.objectContaining({ id: "b" }),
     );
@@ -441,14 +467,8 @@ describe("문제 순서 칸 — 끌어 옮기기", () => {
     fireEvent.keyDown(row(4), { key: "ArrowDown", altKey: true });
     fireEvent.keyDown(row(2), { key: "ArrowDown" });
     expect(props.move).toHaveBeenCalledTimes(2);
-    // 손잡이 title 에 있던 Alt+↑ ↓ 안내는 ↑ ↓ 단추의 단축키로 읽힌다(행 title 은 단추 툴팁과 겹쳐 두지 않는다)
+    // 행 title 은 단추 툴팁과 겹쳐 두지 않는다
     expect(row(1)).not.toHaveAttribute("title");
-    expect(
-      screen.getByRole("button", { name: "1번 문제 위로" }),
-    ).toHaveAttribute("aria-keyshortcuts", "Alt+ArrowUp");
-    expect(
-      screen.getByRole("button", { name: "1번 문제 아래로" }),
-    ).toHaveAttribute("aria-keyshortcuts", "Alt+ArrowDown");
   });
   it("D-30 — 끄는 판은 행 자체: 잡는 손 커서는 공용 판 · 손잡이 선택자에만 있다", () => {
     setup(four());
