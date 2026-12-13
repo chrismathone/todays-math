@@ -2,6 +2,7 @@ import "server-only";
 
 import { CLAUDE_DEFAULT_MODEL } from "@/lib/ai/claudeModels";
 
+import { currentExamClaudeInterceptor } from "./claudeIntercept";
 import { examTokenCostNanoUsd, type ExamClaudeUsage } from "./usage";
 
 /**
@@ -138,9 +139,23 @@ const count = (value: unknown) =>
 
 type Deps = { fetch?: typeof fetch; now?: () => number };
 
-export async function callClaude(
+/**
+ * 공용 전송의 문 — 이 요청의 흐름에 가로채기(`claudeIntercept.ts` — 시연 녹화본)가 걸려 있으면 그쪽이 답하거나
+ * 실제로 보낸다. 없으면(평소 · 다른 계정 · 다른 파일) 바로 보낸다.
+ */
+export function callClaude(
   request: ExamClaudeRequest,
   deps: Deps = {},
+): Promise<ExamClaudeResult> {
+  const intercept = currentExamClaudeInterceptor();
+  return intercept
+    ? intercept(request, () => sendClaude(request, deps))
+    : sendClaude(request, deps);
+}
+
+async function sendClaude(
+  request: ExamClaudeRequest,
+  deps: Deps,
 ): Promise<ExamClaudeResult> {
   const doFetch = deps.fetch ?? fetch;
   const now = deps.now ?? Date.now;

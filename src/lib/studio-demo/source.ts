@@ -1,18 +1,90 @@
 /**
- * 문제 추출 시연의 원본 — 원장님 2026-11-11 «"[경명여고][1][공수2][26-2-중간] (원본) (꾸쌤).pdf" 를 데모 파일로,
- * 실제로 분석하지 않고 시연용으로 속도 조절해서 마치 진짜 분석하는 것처럼».
+ * 시연 원본 — 원장님 2026-11-11 «"[경명여고][1][공수2][26-2-중간] (원본) (꾸쌤).pdf" 를 데모 파일로,
+ * 실제로 분석하지 않고 시연용으로 속도 조절해서 마치 진짜 분석하는 것처럼». 2026-12-13 «[경명여고][1][공수1][26-1-기말]
+ * (원본).pdf 를 기출분석에 올리거나 문제 추출로 열면 미리 돌려 둔 결과를 지금 분석하는 것처럼» — 원본이 목록이 됐다.
  * 원본 PDF 는 저장소(git)에 두지 않는다 — 여기에는 알아보는 크기 · 지문만 둔다. 원장님 2026-11-11 «어디서든 아이디로
  * 접속해 시연»에 따라 PDF 자체는 운영 DB(`app_setting` «studio-demo-pdf:»)에 올려 두고 시연 계정에게만 내준다
  * (`scripts/studio-demo/upload-pdf.ts` · 업로드 화면의 «시연 시험지 열기»). PC 에서 같은 파일을 올려도 똑같이 알아본다.
  * 크기는 지문을 셀 파일을 고르는 데만 쓴다(모든 PDF 의 지문을 세지 않으려고).
  */
-export const STUDIO_DEMO_SOURCE = {
-  bytes: 820_633,
-  sha256: "57aee611bec88a48c2ab656be79abb35c1f0c607f4adc348a0d191505b942420",
-} as const;
+
+/** 녹화한 응답을 얼마 뒤에 돌려주나 — `실제 걸린 시간 × speed` 를 [minMs, maxMs] 안으로 자른다. */
+export interface StudioDemoPace {
+  speed: number;
+  minMs: number;
+  maxMs: number;
+}
 
 /**
- * 녹화한 응답을 실제 걸린 시간의 몇 배 뒤에 돌려주나 — 처음은 원장님 «일반 분석시간의 절반정도 속도»(0.5).
+ * 옛 시연(공수2 중간)의 빠르기 — 처음은 원장님 «일반 분석시간의 절반정도 속도»(0.5).
  * 2026-11-11 «시연속도를 30%만 줄여줘» — 실제 시간에서 30%만 줄인 0.7.
  */
 export const STUDIO_DEMO_SPEED = 0.7;
+
+/**
+ * 🔧 새 시연의 빠르기 — 원장님 2026-12-13 «실제 분석을 그대로 기다리면 너무 오래 걸린다». 호출 하나마다
+ * 실제 걸린 시간 × 0.2, 그래도 1.5초는 머물고(진행 표시가 보이게) 6초를 넘기지 않는다. 바꾸려면 이 세 값만 고친다.
+ * 문제 추출(브라우저)과 기출분석(서버)이 같은 값을 쓴다.
+ */
+export const STUDIO_DEMO_FAST_PACE: StudioDemoPace = {
+  speed: 0.2,
+  minMs: 1_500,
+  maxMs: 6_000,
+};
+
+export interface StudioDemoSource {
+  /** 알아보기 쉬운 이름(화면에 안 나온다 — 업로드 스크립트 · 보고용) */
+  label: string;
+  bytes: number;
+  sha256: string;
+  pace: StudioDemoPace;
+}
+
+/** 자르지 않는 빠르기의 상한 — 녹화 한 칸의 최대 시간(`studioDemo.contract` 의 ms 상한)과 같다. */
+export const STUDIO_DEMO_NO_CAP_MS = 900_000;
+
+/** 옛 시연 — 문제 추출만(2026-11-11 녹화본이 있다). */
+export const STUDIO_DEMO_SOURCE_LEGACY: StudioDemoSource = {
+  label: "[경명여고][1][공수2][26-2-중간] (원본) (꾸쌤).pdf",
+  bytes: 820_633,
+  sha256: "57aee611bec88a48c2ab656be79abb35c1f0c607f4adc348a0d191505b942420",
+  pace: { speed: STUDIO_DEMO_SPEED, minMs: 0, maxMs: STUDIO_DEMO_NO_CAP_MS },
+};
+
+/** 새 시연(2026-12-13) — 문제 추출 · 기출분석 둘 다. */
+export const STUDIO_DEMO_SOURCE_FINAL: StudioDemoSource = {
+  label: "[경명여고][1][공수1][26-1-기말] (원본).pdf",
+  bytes: 4_075_259,
+  sha256: "574c24db46b96e25f0fdd1247507e5b317ce797ed6158742e9f762c5584691cb",
+  pace: STUDIO_DEMO_FAST_PACE,
+};
+
+/**
+ * 시연 원본 목록 — 앞의 것이 기본이다(«시연 시험지 열기»는 서버에 올려 둔 것 가운데 맨 앞을 연다).
+ * 녹화본 · PDF 의 `app_setting` 열쇠는 원본 지문마다 따로다(`store.ts`).
+ */
+export const STUDIO_DEMO_SOURCES: readonly StudioDemoSource[] = [
+  STUDIO_DEMO_SOURCE_FINAL,
+  STUDIO_DEMO_SOURCE_LEGACY,
+];
+
+/** 기본 시연 원본(새 PDF). */
+export const STUDIO_DEMO_SOURCE = STUDIO_DEMO_SOURCES[0];
+
+export function findStudioDemoSource<T extends { sha256: string }>(
+  sha256: unknown,
+  sources: readonly T[],
+): T | null;
+export function findStudioDemoSource(sha256: unknown): StudioDemoSource | null;
+export function findStudioDemoSource(
+  sha256: unknown,
+  sources: readonly { sha256: string }[] = STUDIO_DEMO_SOURCES,
+) {
+  return sources.find((source) => source.sha256 === sha256) ?? null;
+}
+
+/** 녹화된 호출 하나를 재생할 때 기다릴 시간(ms). */
+export function studioDemoDelayMs(pace: StudioDemoPace, recordedMs: number) {
+  const scaled = Math.max(0, recordedMs) * pace.speed;
+  return Math.round(Math.min(pace.maxMs, Math.max(pace.minMs, scaled)));
+}

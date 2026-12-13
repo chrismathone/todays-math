@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import UnifiedWorkspace from "@/components/unified/UnifiedWorkspace";
 import { WORKSPACE_MENUS } from "@/contracts/accountAccess.contract";
 import { previewFetch } from "../workspace-alignment/previewData";
-import { STUDIO_DEMO_SOURCE } from "@/lib/studio-demo/source";
+import { findStudioDemoSource } from "@/lib/studio-demo/source";
 
 /**
  * 시연 계정의 서버를 흉내 낸다 — 녹화본은 이 브라우저의 localStorage 에 둔다(다른 창 · 다음 날의 재생을 흉내).
@@ -48,7 +48,7 @@ export default function Harness() {
           }
           return Response.json({ saved: body.entries.length });
         }
-        return url.searchParams.get("sha256") === STUDIO_DEMO_SOURCE.sha256
+        return findStudioDemoSource(url.searchParams.get("sha256"))
           ? Response.json({ entries: recording.entries })
           : Response.json({ error: "없음" }, { status: 404 });
       }

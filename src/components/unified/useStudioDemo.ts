@@ -9,8 +9,12 @@ import {
 } from "./studioDemo";
 import { getStudioEndpoints } from "@/lib/studio-ai/endpoints";
 import {
-  STUDIO_DEMO_SOURCE,
+  findStudioDemoSource,
+  STUDIO_DEMO_SOURCES,
+  STUDIO_DEMO_NO_CAP_MS,
   STUDIO_DEMO_SPEED,
+  studioDemoDelayMs,
+  type StudioDemoPace,
 } from "@/lib/studio-demo/source";
 import {
   StudioDemoRecordingSchema,
@@ -26,19 +30,37 @@ import {
 export function useStudioDemo(
   sources: readonly { kind: string; original?: File }[],
   {
-    source = STUDIO_DEMO_SOURCE,
+    catalog = STUDIO_DEMO_SOURCES,
     saveDelay = 1500,
-  }: { source?: { bytes: number; sha256: string }; saveDelay?: number } = {},
+  }: {
+    /** 시연 원본 목록(크기 → 지문 → 빠르기) — 시험만 갈아 끼운다 */
+    catalog?: readonly {
+      bytes: number;
+      sha256: string;
+      pace?: StudioDemoPace;
+    }[];
+    saveDelay?: number;
+  } = {},
 ) {
   const { setInterceptor } = useDevAi();
+  // 원본이 여럿이다(2026-12-13) — 크기가 맞는 첫 PDF 를 지문으로 가린다. 기출분석의 «문제 추출로 열기»가 가져온
+  // 원본도 같은 길(`importFiles` → `original`)로 들어와 똑같이 걸린다.
+  const sizes = new Set(catalog.map((item) => item.bytes));
   const file = sources.find(
-    (item) => item.kind === "pdf" && item.original?.size === source.bytes,
+    (item) =>
+      item.kind === "pdf" &&
+      item.original !== undefined &&
+      sizes.has(item.original.size),
   )?.original;
+  // 목록을 새 배열로 넘겨도 다시 묻지 않게 — 내용(지문 · 빠르기)이 같으면 같은 목록이다.
+  const catalogKey = JSON.stringify(catalog);
   useEffect(() => {
     if (!file) return;
+    const known = JSON.parse(catalogKey) as typeof catalog;
     let closed = false;
     let pending: StudioDemoEntry[] | null = null;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let matched = "";
     const endpoint = getStudioEndpoints().demo;
     const save = () => {
       timer = undefined;
@@ -48,12 +70,19 @@ export function useStudioDemo(
       void fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sha256: source.sha256, entries }),
+        body: JSON.stringify({ sha256: matched, entries }),
       }).catch(() => {});
     };
     void (async () => {
       const sha256 = await sha256OfFile(file).catch(() => "");
-      if (closed || sha256 !== source.sha256) return;
+      const source = findStudioDemoSource(sha256, known);
+      if (closed || !source) return;
+      matched = sha256;
+      const pace: StudioDemoPace = source.pace ?? {
+        speed: STUDIO_DEMO_SPEED,
+        minMs: 0,
+        maxMs: STUDIO_DEMO_NO_CAP_MS,
+      };
       const response = await fetch(`${endpoint}?sha256=${sha256}`, {
         cache: "no-store",
       }).catch(() => null);
@@ -64,7 +93,7 @@ export function useStudioDemo(
       if (closed || !recording.success) return;
       const session = createStudioDemoSession({
         entries: recording.data.entries,
-        speed: STUDIO_DEMO_SPEED,
+        delay: (ms) => studioDemoDelayMs(pace, ms),
         keysOf: studioDemoKeys,
         onRecord: (entries) => {
           pending = entries;
@@ -82,7 +111,7 @@ export function useStudioDemo(
         save();
       }
     };
-  }, [file, source.sha256, saveDelay, setInterceptor]);
+  }, [file, catalogKey, saveDelay, setInterceptor]);
 }
 
 /**
