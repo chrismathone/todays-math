@@ -22,11 +22,10 @@ for (const step of planBuild({
 })) {
   if (step.cacheFile) {
     const bytes = sizeOf(step.cacheFile);
-    console.log(
-      bytes > 0
-        ? `[build] ${step.label}: 지난 검사 기록 있음 (${(bytes / 1e6).toFixed(1)}MB) — 바뀐 곳만 다시 검사한다`
-        : `[build] ${step.label}: 지난 검사 기록 없음 — 처음부터 검사한다`,
-    );
+    const checker =
+      step.command === process.execPath ? "TypeScript 5" : "TypeScript 7";
+    const cache = bytes > 0 ? `있음 (${(bytes / 1e6).toFixed(1)}MB)` : "없음";
+    console.log(`[build] ${step.label}: 지난 검사 기록 ${cache} · ${checker}`);
   }
   const startedAt = Date.now();
   const result = spawnSync(step.command, step.args, {

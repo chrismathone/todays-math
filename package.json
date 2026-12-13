@@ -117,5 +117,8 @@
     "speech-rule-engine": {
       "@xmldom/xmldom": "0.9.12"
     }
+  },
+  "optionalDependencies": {
+    "@typescript/typescript-linux-x64": "7.0.2"
   }
 }

@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 /**
@@ -18,26 +19,46 @@ import path from "node:path";
  */
 export const TSC_BUILD_INFO = ".next/cache/tsc/tsconfig.build.tsbuildinfo";
 
-export function planBuild({ env, argv, execPath, cwd }) {
+// TS 7은 Vercel 배포 검사에만 쓴다. Next와 개발 도구의 TypeScript 5 설치 및
+// 증분 기록과 분리하고, 선택 패키지가 없는 빌드에서도 기존 검사를 반드시 실행한다.
+const NATIVE_BUILD_INFO = ".next/cache/tsc/ts7.tsbuildinfo";
+
+export function planBuild({
+  env,
+  argv,
+  execPath,
+  cwd,
+  platform = process.platform,
+  arch = process.arch,
+}) {
   // Next forwards NODE_OPTIONS to its workers; a parent-only flag can be overridden
   // by inherited options. Keep other options and scope the budget to the build.
   const nodeOptions =
     `${env.NODE_OPTIONS ?? ""} --max-old-space-size=8192`.trim();
   const base = { ...env, NODE_OPTIONS: nodeOptions };
+  const nativeTsc = path.resolve(
+    cwd,
+    "node_modules/@typescript/typescript-linux-x64/lib/tsc",
+  );
+  const native =
+    env.VERCEL === "1" &&
+    platform === "linux" &&
+    arch === "x64" &&
+    existsSync(nativeTsc);
+  const checkArgs = ["--noEmit", "--project", "tsconfig.build.json"];
   return [
     {
       label: "타입 검사",
-      args: [
-        path.resolve(cwd, "node_modules/typescript/bin/tsc"),
-        "--noEmit",
-        "--project",
-        "tsconfig.build.json",
-      ],
-      env: base,
-      cacheFile: path.resolve(cwd, TSC_BUILD_INFO),
+      command: native ? nativeTsc : execPath,
+      args: native
+        ? [...checkArgs, "--tsBuildInfoFile", NATIVE_BUILD_INFO]
+        : [path.resolve(cwd, "node_modules/typescript/bin/tsc"), ...checkArgs],
+      env: native ? { ...base, GOMAXPROCS: "2", GOMEMLIMIT: "5GiB" } : base,
+      cacheFile: path.resolve(cwd, native ? NATIVE_BUILD_INFO : TSC_BUILD_INFO),
     },
     {
       label: "next build",
+      command: execPath,
       args: [
         path.resolve(cwd, "node_modules/next/dist/bin/next"),
         "build",
@@ -48,8 +69,9 @@ export function planBuild({ env, argv, execPath, cwd }) {
     {
       // 큰 서버 청크 · 서버 소스맵 · 새 큰 청크가 다시 생기면 여기서 운다(P3a).
       label: "산출물 예산",
+      command: execPath,
       args: [path.resolve(cwd, "scripts/deploy/check-build-budget.mjs")],
       env: base,
     },
-  ].map((step) => ({ ...step, command: execPath }));
+  ];
 }
