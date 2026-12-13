@@ -17,8 +17,8 @@ export const STYLE_SCENARIOS = {
   gapHistory: "이력 중 결시",
 } as const;
 export type StyleScenario = keyof typeof STYLE_SCENARIOS;
-export const PREVIEW_HEADER = { name: "오늘의수학", line: "월말평가 성적표" };
-export const PREVIEW_FOOTER = "오늘의수학 · 문의 000-0000-0000";
+export const PREVIEW_HEADER = { name: "오늘 수학", line: "월말평가 성적표" };
+export const PREVIEW_FOOTER = "오늘 수학 · 문의 000-0000-0000";
 
 /** 기존 지어낸 픽스처를 확장한다. 실제 이력 읽기·학생·문항·연락처가 아니다. */
 export function styleFixture(scenario: StyleScenario) {

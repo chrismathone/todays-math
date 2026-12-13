@@ -827,7 +827,7 @@ export const ITEMS: PrintCheckItem[] = [
     id: "product-display-name-20261014",
     title: "오늘 수학 · 오늘 영어 — 인쇄 제품명",
     changed:
-      "수학 시험지·정답지·개념백지와 영어 시험지·듣기 지면의 제품 표시명을 오늘 수학·오늘 영어로 바꿨다. 새 학습지의 기본 제목도 오늘 수학 학습지로 표시한다.",
+      "수학 시험지·정답지·개념백지와 영어 시험지·듣기 지면의 제품 표시명을 오늘 수학·오늘 영어로 바꿨다. 새 학습지의 기본 제목도 오늘 수학 학습지로 표시한다. 2026-12-14 빠져 있던 월말평가 성적표(v1 · v2) 머리 · 꼬리의 «오늘의수학»도 «오늘 수학»으로 바꿨다(원장님 «오늘의 수학으로 적혀있는곳 전부 오늘 수학으로»).",
     look: "(제안) 첫 쪽과 이어지는 쪽의 머리·꼬리말에서 새 제품명과 띄어쓰기가 보이고 글자가 잘리지 않는지 확인한다. 기존에 저장한 학습지 제목과 사용자가 지정한 학원명은 그대로여야 한다. 문항 번호·답란·쪽 나눔이 유지되지 않으면 불합격이다.",
     lookFromSource: false,
     evidence: [
@@ -836,11 +836,13 @@ export const ITEMS: PrintCheckItem[] = [
       "src/components/concept-blank/paper/PaperParts.tsx",
       "src/components/english/print/EnglishPaper.tsx",
       "src/components/english/listening/print/ListeningPrint.tsx",
+      "src/components/exam-report/ExamReportPaper.tsx",
+      "src/components/exam-report/ExamReportV2Paper.tsx",
     ],
     scale: "수학·영어 제품명이 표시되는 인쇄 지면",
     status: "대기",
     needs:
-      "수학 시험지·정답지·개념백지와 영어 학생용·교사용·듣기 지면 각 첫 쪽 및 이어지는 쪽",
+      "수학 시험지·정답지·개념백지와 영어 학생용·교사용·듣기 지면 각 첫 쪽 및 이어지는 쪽 · 월말평가 성적표 첫 쪽",
     changedOn: "2026-10-14",
   },
   {

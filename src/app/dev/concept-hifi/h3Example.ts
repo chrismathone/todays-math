@@ -129,7 +129,7 @@ export function h3Example() {
         unitCode: code,
         seconds: seconds[code] ?? 360 + i,
         videoSha256: sha,
-        disclosure: "오늘의수학 개념 강의 · AI 음성으로 만든 보충 강의입니다.",
+        disclosure: "오늘 수학 개념 강의 · AI 음성으로 만든 보충 강의입니다.",
         upload:
           upload < 0
             ? null

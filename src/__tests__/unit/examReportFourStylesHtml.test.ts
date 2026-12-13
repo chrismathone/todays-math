@@ -16,8 +16,8 @@ describe("제품 양식 · 미리보기와 서버 PDF 정본", () => {
     async ({ id }) => {
       const { report } = styleFixture("zero");
       const options = {
-        header: { name: "오늘의수학", line: "월말평가 성적표" },
-        footer: "오늘의수학",
+        header: { name: "오늘 수학", line: "월말평가 성적표" },
+        footer: "오늘 수학",
       };
       const expected = renderToStaticMarkup(
         createElement(Fragment, null, ...styleReportPages(id, report, options)),

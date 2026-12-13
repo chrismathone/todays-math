@@ -252,7 +252,7 @@ function PaperHeader({
       className={`${s.paperHeader} ${page > 0 ? s.continuationHeader : ""}`}
     >
       <div>
-        <p className={s.academy}>오늘의수학 · 지면 시안</p>
+        <p className={s.academy}>오늘 수학 · 지면 시안</p>
         <h3>{title}</h3>
         <p className={s.paperMeta}>
           {PAPER_LABELS[paper]} · 같은 7문항 · 서술형 3문항{" "}

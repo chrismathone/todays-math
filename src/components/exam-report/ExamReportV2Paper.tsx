@@ -51,7 +51,7 @@ function Head({
   return (
     <header className={`v2-ph${small ? " v2-small" : ""}`}>
       <p className="v2-brand">
-        오늘의수학<span>월말평가 성적표</span>
+        오늘 수학<span>월말평가 성적표</span>
       </p>
       <div className="v2-row">
         <div>
@@ -97,7 +97,7 @@ function Page({
       >
         {children}
         <footer className="v2-foot">
-          <span>오늘의수학</span>
+          <span>오늘 수학</span>
           <span>
             {index + 1} / {total}쪽
           </span>

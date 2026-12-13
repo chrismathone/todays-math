@@ -91,7 +91,7 @@ export function DesktopFrame({
       <div className={h.scrollX}>
         <div className={h.desktop} style={{ height }} data-hifi-frame="desktop">
           <nav className={h.side} aria-label="작업실 메뉴(그림)">
-            <b className={h.brand}>오늘의 수학</b>
+            <b className={h.brand}>오늘 수학</b>
             <ul>
               {MENU.map((item) => (
                 <li
@@ -142,7 +142,7 @@ export function PhoneFrame({
           inert={overlay ? true : undefined}
         >
           <div className={h.phoneTop}>
-            <b>오늘의 수학</b>
+            <b>오늘 수학</b>
             <span className={h.grow} />
             <span className={h.account}>원장</span>
           </div>

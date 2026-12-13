@@ -1225,7 +1225,7 @@ export function SimpleWire() {
   return (
     <main className={s.shell}>
       <header className={s.intro}>
-        <p className={s.eyebrow}>오늘의 수학 · 시험지 만들기 · D-07 / Wire</p>
+        <p className={s.eyebrow}>오늘 수학 · 시험지 만들기 · D-07 / Wire</p>
         <h1>시험지 만들기, 간단하게</h1>
         <p>
           서로 다른 네 가지 짜임입니다. 안마다 범위 설정·문항 검토 두 장을

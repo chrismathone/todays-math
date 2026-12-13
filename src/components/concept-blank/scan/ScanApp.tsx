@@ -637,7 +637,7 @@ export default function ScanApp({
         className={`${s.surface} ${view?.role === "teacher" && published ? s.teacher : ""}`}
       >
         <header className={s.head}>
-          <p>오늘의수학 · 개념 백지</p>
+          <p>오늘 수학 · 개념 백지</p>
           <h1>{stage}</h1>
           {/* 기본 제목은 위 줄의 «개념 백지»와 같다 — 고유한 지면 제목만 보인다(Codex 협의 B3). */}
           {!issue ? (

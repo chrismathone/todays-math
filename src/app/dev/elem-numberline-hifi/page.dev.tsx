@@ -81,7 +81,7 @@ const VARIANTS: Variant[] = [
 ];
 
 const META = {
-  academyName: "오늘의수학",
+  academyName: "오늘 수학",
   title: "초5 · 10월 월말평가",
   subtitle: "수의 범위와 어림하기 — 시안",
 };

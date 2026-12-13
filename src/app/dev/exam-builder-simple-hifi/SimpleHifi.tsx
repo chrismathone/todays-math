@@ -152,7 +152,7 @@ function Frame({
       <div className={s.screen}>
         <header className={s.screenHead}>
           <div>
-            <span className={s.eyebrow}>오늘의수학</span>
+            <span className={s.eyebrow}>오늘 수학</span>
             <h3>시험지 만들기</h3>
           </div>
           <Steps id={variant.id} step={step} />
@@ -964,10 +964,7 @@ function ReviewScreen({ variant }: { variant: Variant }) {
                   {visible.map((question, index) => {
                     const position = currentPage * 6 + index;
                     return (
-                      <tr
-                        key={question.id}
-                        {...reorder.itemProps(position)}
-                      >
+                      <tr key={question.id} {...reorder.itemProps(position)}>
                         <td>
                           <button
                             type="button"

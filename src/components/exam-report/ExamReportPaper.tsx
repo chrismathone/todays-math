@@ -64,7 +64,7 @@ function Head({
   return (
     <header className="er-paperHead">
       <p className="er-brand">
-        오늘의수학 <span>월말평가 성적표</span>
+        오늘 수학 <span>월말평가 성적표</span>
       </p>
       <div className="er-titleRow">
         <div>
@@ -124,7 +124,7 @@ function Page({
       >
         {children}
         <footer className="er-footer">
-          <span>오늘의수학</span>
+          <span>오늘 수학</span>
           <span>
             {index + 1} / {total}쪽
           </span>
@@ -148,8 +148,8 @@ export function studentExamReportPages(
     if (pages.length) return pages;
   }
   return styleReportPages(options.style ?? "H1", report, {
-    header: { name: "오늘의수학", line: "월말평가 성적표" },
-    footer: "오늘의수학",
+    header: { name: "오늘 수학", line: "월말평가 성적표" },
+    footer: "오늘 수학",
     wrong: options.wrong,
     retry: options.retry,
     note: options.note,

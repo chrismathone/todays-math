@@ -37,7 +37,7 @@ function Frame({ label, children }: { label: string; children: ReactNode }) {
       <div className={h.scrollX}>
         <div className={`${h.desktop} ${k.desktop}`} data-hifi-frame="desktop">
           <nav className={h.side} aria-label="작업실 메뉴(그림)">
-            <b className={h.brand}>오늘의 수학</b>
+            <b className={h.brand}>오늘 수학</b>
             <ul>
               {MENU.map((item) => (
                 <li

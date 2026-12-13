@@ -122,7 +122,7 @@ export function ExamReportHifi() {
         >
           {node}
           <footer className={s.footer}>
-            <span>오늘의수학 · 예시 자료</span>
+            <span>오늘 수학 · 예시 자료</span>
             <span>
               {i + 1} / {nodes.length}쪽
             </span>
@@ -241,7 +241,7 @@ function Head({ data, title }: { data: Data; title: string }) {
   return (
     <header className={s.paperHead}>
       <p className={s.brand}>
-        오늘의수학 <span>월말평가 성적표</span>
+        오늘 수학 <span>월말평가 성적표</span>
       </p>
       <div className={s.titleRow}>
         <div>

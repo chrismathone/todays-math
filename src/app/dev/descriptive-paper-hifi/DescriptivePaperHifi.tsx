@@ -309,7 +309,7 @@ function PaperHeader({
     if (page > 0)
       return (
         <header className={dailyStyles.continuationHeader}>
-          <span>오늘의수학 · {title}</span>
+          <span>오늘 수학 · {title}</span>
           <span>p. {page + 1}</span>
         </header>
       );
@@ -320,7 +320,7 @@ function PaperHeader({
           data-c2-header
         >
           <div>
-            <p className={dailyStyles.academyName}>오늘의수학</p>
+            <p className={dailyStyles.academyName}>오늘 수학</p>
             <p className={dailyStyles.englishLabel}>SELF-STUDY</p>
             <h3 className={headerStyles.paperTitle}>{title}</h3>
             <p className={dailyStyles.todayGoal}>
@@ -343,7 +343,7 @@ function PaperHeader({
   return (
     <header className={pastStyles.masthead}>
       <div className={pastStyles.mastLeft}>
-        <div className={pastStyles.academy}>오늘의수학</div>
+        <div className={pastStyles.academy}>오늘 수학</div>
         <div className={pastStyles.mastEn}>
           {teacher ? "SCORING GUIDE" : "PAST PAPER"}
         </div>
