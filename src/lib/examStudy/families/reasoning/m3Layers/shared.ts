@@ -8,14 +8,12 @@ export {
   operand,
   pairs,
   ratio,
-  read,
   sequence,
   signed,
 } from "../m3Reach/shared";
 export {
   angle,
   deg,
-  line,
   point,
   questions,
   roman,

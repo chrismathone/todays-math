@@ -885,3 +885,273 @@ it("같은 자리의 합을 실제 자료로 검산하고 원래와 바뀐 자�
     ).toThrow();
   }
 });
+
+it("네 차시 모두 심화중과 심화상을 두 유형씩 제공한다", () => {
+  expect(families).toHaveLength(16);
+  for (const chapter of ["03-03", "04-02", "05-03", "07-01"]) {
+    const groups = families.filter((f) =>
+      anchors[f.id].every((id) => id.startsWith(`m3-${chapter}-c`)),
+    );
+    expect(groups).toHaveLength(4);
+    for (const level of ["심화중", "심화상"]) {
+      const matching = groups.filter((f) => f.difficulty === level);
+      expect(matching).toHaveLength(2);
+      expect(matching.flatMap((f) => f.cases).length).toBeGreaterThanOrEqual(
+        24,
+      );
+    }
+  }
+});
+
+it("종이의 두 방향을 따로 재어 실수 시각을 찾고 가로, 세로, 속력, 시간 차와 양수 조건의 영향을 확인한다", () => {
+  const f = family("moving-sheets");
+  function photos(w: number, h: number, gap: number, speed = 1) {
+    const span = (length: number, t: number) =>
+      Math.max(0, length - Math.abs(length - speed * t));
+    const area = (t: number) => span(w, t) * span(h, t);
+    const peak = Math.min(w, h) / speed;
+    let low = Math.max(0, peak - gap),
+      high = Math.min(peak, 2 * peak - gap);
+    expect(area(low)).toBeLessThan(area(low + gap));
+    expect(area(high)).toBeGreaterThan(area(high + gap));
+    // The two positive areas move in opposite directions on this interval.
+    for (let i = 0; i < 60; i++) {
+      const mid = (low + high) / 2;
+      if (area(mid) < area(mid + gap)) low = mid;
+      else high = mid;
+    }
+    expect(area(high)).toBeCloseTo(area(high + gap), 8);
+    expect(area(high)).toBeGreaterThan(0);
+    expect(area(2 * peak)).toBe(0);
+    expect(area(2 * peak + gap)).toBe(0);
+    return [high, high + gap, area(high)];
+  }
+  for (const c of f.cases) {
+    const [width, height, speed, gap] = numbers(c.content);
+    expect(c.parameters).toEqual({ width, height, gap });
+    const row = photos(width, height, gap, speed);
+    const [x, y, area] = row.map(Math.round);
+    expect(numbers(c.answer)).toEqual([x, y, area, 2]);
+    row.forEach((v, i) => expect(v).toBeCloseTo([x, y, area][i], 8));
+    for (const alt of [
+      photos(width + 1, height, gap),
+      photos(width, width + 1, gap),
+      photos(width, height, gap / 2),
+      photos(width, height, gap, speed / 2),
+    ])
+      expect(alt.some((v, i) => Math.abs(v - row[i]) > 1e-6)).toBe(true);
+    const doubled = c.content
+      .replace(`가로 $${width}`, `가로 $${2 * width}`)
+      .replace(`세로 $${height}`, `세로 $${2 * height}`)
+      .replace(`$${gap}$초`, `$${2 * gap}$초`);
+    expect(numbers(f.solve(doubled))).toEqual([2 * x, 2 * y, 4 * area, 2]);
+    expect(() => f.solve(c.content.replace("같은 양수인", "같은"))).toThrow();
+  }
+});
+
+it("함숫값의 순위를 실수 구간 양 끝과 내부에서 세며 다섯 단서 및 동점 처리마다 반례가 있다", () => {
+  const f = family("ranked-inputs");
+  function matches(
+    n: number,
+    r: number,
+    l: number,
+    s: number,
+    g: number,
+    k: number,
+    once = false,
+  ) {
+    const heights = range(1, n).map((x) => (x - k / 2) ** 2);
+    const all = once ? [...new Set(heights)] : heights;
+    return (
+      all.filter((y) => y < heights[r - 1]).length === l &&
+      all.filter((y) => y > heights[s - 1]).length === g
+    );
+  }
+  for (const c of f.cases) {
+    const [, , n, r, less, s, greater] = numbers(c.content);
+    expect(c.parameters).toEqual({ n, r, less, s, greater });
+    const [lo, hi] = numbers(c.answer),
+      [p, q] = c.answer.split("k");
+    const inAnswer = (k: number) =>
+      hi === undefined
+        ? k === lo
+        : (k > lo || (k === lo && p.includes("\\le"))) &&
+          (k < hi || (k === hi && q.includes("\\le")));
+    // Comparisons can change only at integer sums of two input values.
+    const probes = [-1000, ...range(0, 8 * (n + 3)).map((i) => i / 4), 1000];
+    for (const k of probes)
+      expect(matches(n, r, less, s, greater, k)).toBe(inAnswer(k));
+    const outside = probes.filter((k) => !inAnswer(k));
+    const values = [n, r, less, s, greater];
+    for (const i of range(0, 4)) {
+      expect(
+        range(1, n + 3).some((z) => {
+          const [size, a, u, b, v] = values.map((x, j) => (i === j ? z : x));
+          return (
+            a <= size &&
+            b <= size &&
+            a !== b &&
+            outside.some((k) => matches(size, a, u, b, v, k))
+          );
+        }),
+        c.content,
+      ).toBe(true);
+    }
+    expect(outside.some((k) => matches(n, r, less, s, greater, k, true))).toBe(
+      true,
+    );
+    // Reflect the domain around its centre. The ranks stay the same,
+    // while k becomes 2(n+1)-k, including reversed strict endpoints.
+    const mirror = c.content
+      .replace(`$x=${r}$일 때보다 작은`, `$x=${n + 1 - r}$일 때보다 작은`)
+      .replace(`$x=${s}$일 때보다 큰`, `$x=${n + 1 - s}$일 때보다 큰`);
+    const total = 2 * (n + 1);
+    const expected =
+      hi === undefined
+        ? `$k=${total - lo}$`
+        : `$${total - hi}${q.includes("\\le") ? "\\le " : "<"}k${p.includes("\\le") ? "\\le " : "<"}${total - lo}$`;
+    expect(f.solve(mirror)).toBe(expected);
+    expect(() =>
+      f.solve(c.content.replace("나온 횟수만큼", "한 번만")),
+    ).toThrow();
+  }
+});
+
+it("교점을 따라 두 대각선을 나눈 모든 경우와 각도, 길이, 세 넓이 및 중점 조건의 반례를 대조한다", () => {
+  const f = family("cross-areas");
+  const measures = (
+    sine: number,
+    a: number,
+    b: number,
+    x: number,
+    y: number,
+  ) => [
+    sine,
+    a,
+    (sine * a * b) / 2,
+    (sine * x * y) / 2,
+    (sine * (a - x) * (b - y)) / 2,
+  ];
+  for (const c of f.cases) {
+    const [angle, ac, total, small, big] = numbers(c.content);
+    expect(c.parameters).toEqual({ ac, total, areas: [small, big] });
+    const sin = Math.sin((angle * Math.PI) / 180);
+    const bd = Math.round((2 * total) / (ac * sin));
+    expect(sin).toBeCloseTo(0.5);
+    const rows: number[][] = [];
+    for (const x of range(1, ac - 1))
+      for (const y of range(1, bd - 1)) {
+        const [, , whole, p, q] = measures(0.5, ac, bd, x, y);
+        if (
+          whole === total &&
+          Math.min(p, q) === small &&
+          Math.max(p, q) === big &&
+          2 * x < ac
+        )
+          rows.push([x, y]);
+      }
+    expect(c.answer).toBe(tuples(rows));
+    const [x, y] = rows[0];
+    const facts = measures(0.5, ac, bd, x, y);
+    // For a fixed order of the areas x/ac and y/bd have both sum
+    // and product fixed. They can only interchange. Reversing both
+    // diagonals then exhausts the other order, including any real cuts.
+    const all = [
+      [x, y],
+      [(ac * y) / bd, (bd * x) / ac],
+      [ac - x, bd - y],
+      [ac - (ac * y) / bd, bd - (bd * x) / ac],
+    ];
+    expect(all.flat().every(Number.isInteger)).toBe(true);
+    for (const [u, v] of all) {
+      const [, , , p, q] = measures(0.5, ac, bd, u, v);
+      expect(sorted([p, q])).toEqual([small, big]);
+      expect(rows.some(([i, j]) => i === u && j === v)).toBe(2 * u < ac);
+    }
+    expect(all.some(([u]) => 2 * u >= ac)).toBe(true);
+    // Move the cut a little toward A and preserve either or both
+    // opposite areas with new lengths on the other diagonal.
+    const u = (x * (1 + y / bd)) / 2,
+      bo = (x * y) / u,
+      od = ((ac - x) * (bd - y)) / (ac - u);
+    expect(bo).toBeLessThan(bd);
+    expect(od).toBeLessThan(bd);
+    const alternatives = [
+      [1, ac, bd / 2, x, y / 2],
+      [0.5, 11 * ac, bd / 11, 11 * x, y / 11],
+      [0.5, ac, bo + od, u, bo],
+      [0.5, ac, bd, u, bd - od],
+      [0.5, ac, bd, u, bo],
+    ];
+    alternatives.forEach(([s, a, b, r, t], i) => {
+      expect(r > 0 && 2 * r < a && t > 0 && t < b).toBe(true);
+      expect(rows.some(([h, k]) => h === r && k === t)).toBe(false);
+      measures(s, a, b, r, t).forEach((v, j) => {
+        if (i === j) expect(v).not.toBeCloseTo(facts[j], 8);
+        else expect(v).toBeCloseTo(facts[j], 8);
+      });
+    });
+    expect(
+      f.solve(
+        c.content.replace(`$${small}$, $${big}$`, `$${big}$, $${small}$`),
+      ),
+    ).toBe(c.answer);
+    expect(() => f.solve(c.content.replace("<", "\\le "))).toThrow();
+  }
+});
+
+it("두 경기의 모든 짝을 원자료와 편차로 다시 살펴 동률까지 확인하고 점수 하나씩을 바꿔 본다", () => {
+  const f = family("second-spread");
+  // Use all five-place choices in numeric order, without using the
+  // author's neighbouring exchanges or the solver's moment formula.
+  const orders: number[][] = [];
+  for (let code = 0; code < 5 ** 5; code++) {
+    const order = range(0, 4).map((i) => Math.floor(code / 5 ** (4 - i)) % 5);
+    if (new Set(order).size === 5) orders.push(order);
+  }
+  expect(orders).toHaveLength(120);
+  function inspect(a: number[], b: number[]) {
+    const grouped = new Map<number, number[][]>();
+    for (const order of orders) {
+      const row = order.map((i) => b[i]),
+        totals = row.map((v, i) => v + a[i]);
+      const mean = totals.reduce((sum, v) => sum + v, 0) / 5;
+      const squares = totals.map((v) => (v - mean) ** 2);
+      const key = Math.round(5 * squares.reduce((sum, x) => sum + x, 0));
+      const matches = grouped.get(key) ?? [];
+      matches.push(row);
+      grouped.set(key, matches);
+    }
+    const [low, second] = sorted(grouped.keys());
+    return {
+      minimum: grouped.get(low)!,
+      spread: Math.sqrt(second) / 5,
+      rows: grouped.get(second)!,
+    };
+  }
+  for (const c of f.cases) {
+    const values = numbers(c.content),
+      first = values.slice(0, 5),
+      second = values.slice(5);
+    expect(c.parameters).toEqual({ first, second });
+    const { minimum, spread, rows } = inspect(first, second);
+    expect(minimum).toEqual([[...second].reverse()]);
+    expect(c.answer).toBe(
+      `표준편차는 $${spread}$점이고 가능한 나열은 ${tuples(rows)}이다.`,
+    );
+    expect(rows).not.toEqual(minimum);
+    for (const i of range(0, 9)) {
+      const changed = values.map((v, j) => (i === j ? v + 90 : v));
+      const alt = inspect(
+        sorted(changed.slice(0, 5)),
+        sorted(changed.slice(5)),
+      );
+      expect(alt.spread).toBeGreaterThan(spread);
+    }
+    const doubled = c.content.replace(/\d+/g, (n) => String(2 * Number(n)));
+    expect(numbers(f.solve(doubled))).toEqual(
+      numbers(c.answer).map((x) => 2 * x),
+    );
+    expect(() => f.solve(c.content.replace("두 번째", "첫 번째"))).toThrow();
+  }
+});
