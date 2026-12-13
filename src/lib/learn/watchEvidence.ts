@@ -5,7 +5,7 @@ import {
 } from "@/lib/daily/progressPlan";
 
 const MAX_GAP_MS = 20_000;
-const POSITION_TOLERANCE_MS = 500;
+export const POSITION_TOLERANCE_MS = 500;
 const MAX_RATE = 2;
 
 export type Interval = readonly [number, number];
@@ -62,12 +62,13 @@ export function classifyReport(
   const end = clamp(current.positionMs);
   const distance = end - start;
   const elapsed = current.receivedAtMs - previous.receivedAtMs;
-  if (distance > 0 && (elapsed > 0 || current.kind === "seek"))
-    result.skip = [start, end];
   const continuous =
     previous.kind === "playing" ||
     previous.kind === "heartbeat" ||
     previous.kind === "rate";
+  const skipTolerance = continuous ? 0 : POSITION_TOLERANCE_MS;
+  if (distance > skipTolerance && (elapsed > 0 || current.kind === "seek"))
+    result.skip = [start, end];
   if (
     !continuous ||
     elapsed <= 0 ||

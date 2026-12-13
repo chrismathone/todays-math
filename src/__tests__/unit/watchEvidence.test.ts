@@ -53,6 +53,23 @@ describe("강의 시청 증빙", () => {
     });
   });
 
+  it.each([
+    [500, null],
+    [501, [0, 501]],
+  ])("멈춤 뒤 %ims 전진의 건너뜀 여부를 가린다", (positionMs, skip) => {
+    expect(
+      classifyReport(
+        revision,
+        { ...playing, kind: "paused" },
+        {
+          ...report,
+          kind: "playing",
+          positionMs,
+        },
+      ),
+    ).toMatchObject({ accepted: false, media: null, time: null, skip });
+  });
+
   it("첫 보고에서 끝 위치를 보내도 진도를 얻지 않는다", () => {
     expect(classifyReport(revision, null, report)).toMatchObject({
       media: null,

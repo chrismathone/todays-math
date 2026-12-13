@@ -1,19 +1,40 @@
+import type { ConceptLecture } from "@prisma/client";
 import { beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
-const mocks = vi.hoisted(() => ({ transaction: vi.fn() }));
-vi.mock("@/lib/db", () => ({ db: { $transaction: mocks.transaction } }));
+const mocks = vi.hoisted(() => ({
+  transaction: vi.fn(),
+  revisionFindFirst: vi.fn(),
+  summaryFindUnique: vi.fn(),
+}));
+vi.mock("@/lib/db", () => ({
+  db: {
+    $transaction: mocks.transaction,
+    lectureVideoRevision: { findFirst: mocks.revisionFindFirst },
+    lectureWatchSummary: { findUnique: mocks.summaryFindUnique },
+  },
+}));
 import {
   openWatchSession,
   purgeWatchEvidence,
+  readCurrentWatch,
   saveWatchEvent,
 } from "@/lib/learn/watchEvidenceStore";
 
 let release = Promise.resolve();
 const at = (ms: number) => new Date(1_800_000_000_000 + ms);
-const lecture = {
+const lecture: ConceptLecture = {
   id: "강의",
+  unitId: "단원",
+  title: "강의 제목",
+  createdAt: at(0),
+  updatedAt: at(0),
   publishedAt: at(0),
+  reviewedAt: null,
+  createdById: null,
+  disclosure: null,
+  sourceJobId: null,
+  sortOrder: 0,
   status: "published",
   videoUrl: "https://www.youtube.com/watch?v=ABCDEFGHIJK",
   seconds: 10,
@@ -47,7 +68,7 @@ const tx = {
   $executeRaw: vi.fn(),
   conceptLecture: { findUnique: vi.fn() },
   lectureVideoRevision: {
-    findFirst: vi.fn(),
+    findFirst: mocks.revisionFindFirst,
     create: vi.fn(),
     updateMany: vi.fn(),
   },
@@ -60,10 +81,11 @@ const tx = {
   lectureWatchEvent: {
     findFirst: vi.fn(),
     findUnique: vi.fn(),
+    findMany: vi.fn(),
     create: vi.fn(),
     deleteMany: vi.fn(),
   },
-  lectureWatchSummary: { findUnique: vi.fn(), upsert: vi.fn() },
+  lectureWatchSummary: { findUnique: mocks.summaryFindUnique, upsert: vi.fn() },
   conceptLectureView: { upsert: vi.fn() },
 };
 
@@ -142,6 +164,127 @@ it("순번 재전송은 확인 응답을 유지하고 건너뜀에는 기대 순
   expect(tx.lectureWatchEvent.create).not.toHaveBeenCalled();
 });
 
+it("운영 사건열의 22ms 시작과 32ms 재개는 이어 보고 600ms 전진에서는 멈춘다", async () => {
+  const publishedLecture = { ...lecture, seconds: 400 };
+  const publishedRevision = { ...revision, durationMs: 400_000 };
+  tx.conceptLecture.findUnique.mockResolvedValue(publishedLecture);
+  tx.lectureVideoRevision.findFirst.mockResolvedValue(publishedRevision);
+  tx.lectureWatchSession.findFirst.mockResolvedValue({
+    ...session,
+    revision: publishedRevision,
+  });
+  tx.lectureWatchEvent.findFirst.mockResolvedValue(null);
+  tx.lectureWatchEvent.findMany.mockResolvedValue([]);
+  tx.lectureWatchEvent.create.mockImplementation(async ({ data }) => {
+    tx.lectureWatchEvent.findFirst.mockResolvedValue(data);
+    return data;
+  });
+  tx.lectureWatchSummary.upsert.mockImplementation(async ({ update }) => {
+    tx.lectureWatchSummary.findUnique.mockResolvedValue(update);
+    return update;
+  });
+  let sequence = 0;
+  const send = (
+    kind: Parameters<typeof saveWatchEvent>[1]["kind"],
+    positionMs: number,
+    receivedAtMs: number,
+  ) =>
+    saveWatchEvent(
+      "학생",
+      {
+        sessionId: session.id,
+        sequence: ++sequence,
+        kind,
+        positionMs,
+        playbackRate: 1,
+      },
+      at(receivedAtMs),
+    );
+
+  await send("buffering", 0, 0);
+  await send("playing", 22, 1000);
+  for (let elapsed = 5000; elapsed <= 35_000; elapsed += 5000) {
+    await expect(
+      send("heartbeat", 22 + elapsed, 1000 + elapsed),
+    ).resolves.toMatchObject({ accepted: true });
+  }
+  await expect(send("paused", 38_958, 39_936)).resolves.toMatchObject({
+    accepted: true,
+    watch: { maxSeconds: 38, percent: 9, completed: false },
+  });
+  expect(tx.lectureWatchSummary.upsert).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      update: expect.objectContaining({
+        coveredIntervals: [[22, 38_958]],
+        coveredMs: 38_936,
+        skipIntervals: [],
+        unverifiedMs: BigInt(0),
+      }),
+    }),
+  );
+
+  await send("playing", 38_990, 42_000);
+  await expect(send("paused", 43_990, 47_000)).resolves.toMatchObject({
+    accepted: true,
+    watch: { maxSeconds: 43, percent: 10 },
+  });
+  expect(tx.lectureWatchSummary.upsert).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      update: expect.objectContaining({
+        coveredIntervals: [
+          [22, 38_958],
+          [38_990, 43_990],
+        ],
+        coveredMs: 43_936,
+        skipIntervals: [],
+        unverifiedMs: BigInt(0),
+      }),
+    }),
+  );
+
+  await send("playing", 44_590, 49_000);
+  await expect(send("heartbeat", 49_590, 54_000)).resolves.toMatchObject({
+    accepted: true,
+    watch: { maxSeconds: 43, percent: 12 },
+  });
+  expect(tx.lectureWatchSummary.upsert).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      update: expect.objectContaining({
+        skipIntervals: [[43_990, 44_590]],
+        unverifiedMs: BigInt(600),
+      }),
+    }),
+  );
+  await expect(readCurrentWatch(publishedLecture, "학생")).resolves.toEqual({
+    maxSeconds: 43,
+    percent: 12,
+    completedAt: null,
+  });
+  expect(tx.conceptLectureView.upsert).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      update: { maxSeconds: 49, percent: 12, completedAt: null },
+    }),
+  );
+});
+
+it.each([
+  [500, 5],
+  [600, 0],
+])(
+  "첫 확인 구간이 %ims에서 시작하면 이어 보기 위치는 %i초다",
+  async (start, maxSeconds) => {
+    tx.lectureVideoRevision.findFirst.mockResolvedValue(revision);
+    tx.lectureWatchSummary.findUnique.mockResolvedValue({
+      coveredIntervals: [[start, 5000]],
+      coveredMs: 5000 - start,
+      completedAt: null,
+    });
+    await expect(readCurrentWatch(lecture, "학생")).resolves.toMatchObject({
+      maxSeconds,
+    });
+  },
+);
+
 it("서버 시각 역행은 0ms로 저장하고 다음 보고에서 정상 집계한다", async () => {
   let latest = event;
   tx.lectureWatchSession.findFirst.mockImplementation(async () => ({
@@ -180,7 +323,7 @@ it("서버 시각 역행은 0ms로 저장하고 다음 보고에서 정상 집�
   ).resolves.toMatchObject({
     sequence: 3,
     accepted: true,
-    watch: { maxSeconds: 0, percent: 10, completed: false },
+    watch: { maxSeconds: 1, percent: 10, completed: false },
   });
   expect(tx.lectureWatchSummary.upsert.mock.calls[0]?.[0].update.playMs).toBe(
     BigInt(1000),

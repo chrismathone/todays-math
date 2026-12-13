@@ -4,6 +4,7 @@ import { watchIntervalsSchema } from "@/contracts/lectureWatchEvidence.contract"
 import { parseYouTubeId } from "@/lib/concept/youtube";
 import { db } from "@/lib/db";
 import {
+  POSITION_TOLERANCE_MS,
   classifyReport,
   summarizeWatch,
   type WatchReport,
@@ -82,10 +83,14 @@ function currentWatchProjection(
   revision: { durationMs: number },
   summary: SummaryProjection,
 ) {
-  const first = summary.coveredIntervals[0];
+  let contiguousEnd = 0;
+  for (const [start, end] of summary.coveredIntervals) {
+    if (start - contiguousEnd > POSITION_TOLERANCE_MS) break;
+    contiguousEnd = end;
+  }
   return {
     ...compatibilityWatch(revision, summary),
-    maxSeconds: Math.floor((first?.[0] === 0 ? first[1] : 0) / 1000),
+    maxSeconds: Math.floor(contiguousEnd / 1000),
   };
 }
 
