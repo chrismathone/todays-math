@@ -12,7 +12,7 @@ export const M3_GAP_MCQ = [
     make(rng) {
       const a = intBetween(rng, 5, 14);
       const b = intBetween(rng, 2, 6);
-      const c = a * b + intBetween(rng, 2, 11);
+      const c = a * b + intBetween(rng, 2, Math.min(11, a * b - 1));
       return {
         parameters: { a, b, c },
         stem: `$(${a}x-${c})(x+${b})$를 전개했을 때 $x$의 계수는?`,
