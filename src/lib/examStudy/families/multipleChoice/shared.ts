@@ -16,16 +16,16 @@ type NumericTask = {
   solution: string;
 };
 
-type NumericFamily = {
+export type NumericFamily = {
   key: string;
   title: string;
-  grade: "중1" | "중2" | "중3";
+  grade: "초3" | "초4" | "초5" | "초6" | "중1" | "중2" | "중3";
   section: string;
   difficulty: Exclude<Difficulty, "연산">;
   basis: string;
   choiceUnit?: string;
   make: (rng: Rng) => NumericTask;
-  solve: (printedStem: string) => number;
+  solve: (printedStem: string, printedChoices: readonly number[]) => number;
 };
 
 /** Read the mathematical data from the statement served to the student. */
@@ -107,7 +107,7 @@ export function nativeNumericChoice(config: NumericFamily): ExamStudyFamily {
       const answerIndex = CHOICE_MARKS.findIndex(
         (mark) => mark === item.answer,
       );
-      if (values[answerIndex] !== config.solve(question))
+      if (values[answerIndex] !== config.solve(question, values))
         errors.push("선택지의 값이 발문을 따로 풀어 얻은 답과 다릅니다.");
       return {
         valid: errors.length === 0,
