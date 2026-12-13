@@ -172,7 +172,7 @@ export const m2ContrastLessons = [
       "한 변의 중점을 지나는 평행선이 다른 변의 중점을 지난다는 성질로 조정할 방향과 길이를 정한다.",
     branches: ["표시점을 꼭짓점에서 멀리 옮김", "표시점을 꼭짓점 쪽으로 옮김"],
     prompt:
-      "삼각형 $ABC$의 변 $AB$ 위에 $AD=DB=@$인 점 $D$가 있고 변 $AC$ 위에 $AE=@$, $EC=@$인 점 $E$가 있다. $BC=@$이다. 선분 $DE$가 $BC$와 평행하도록 $E$를 변 위에서 어느 쪽으로 얼마만큼 옮겨야 하는지, 옮긴 뒤의 선분 길이와 함께 설명하시오.",
+      "삼각형 $\\triangle\\mathrm{ABC}$의 변 $\\overline{\\mathrm{AB}}$ 위에 $\\overline{\\mathrm{AD}}=\\overline{\\mathrm{DB}}=@$인 점 $\\mathrm{D}$가 있고 변 $\\overline{\\mathrm{AC}}$ 위에 $\\overline{\\mathrm{AE}}=@$, $\\overline{\\mathrm{EC}}=@$인 점 $\\mathrm{E}$가 있다. $\\overline{\\mathrm{BC}}=@$이다. 선분 $\\overline{\\mathrm{DE}}$가 $\\overline{\\mathrm{BC}}$와 평행하도록 $\\mathrm{E}$를 변 위에서 어느 쪽으로 얼마만큼 옮겨야 하는지, 옮긴 뒤의 선분 길이와 함께 설명하시오.",
     givens(i, b) {
       const k = i + 2,
         d = b ? 1 : -1;
@@ -182,22 +182,22 @@ export const m2ContrastLessons = [
       const h = (x + y) / 2,
         d = h - x;
       return response(
-        `$${d > 0 ? "C" : "A"}$ 쪽으로 $${Math.abs(d)}$, 옮긴 뒤 길이 $${v / 2}$`,
-        `$AD=DB=${a}$이므로 $D$는 변 $AB$의 중점이다.`,
+        `$\\mathrm{${d > 0 ? "C" : "A"}}$ 쪽으로 $${Math.abs(d)}$, 옮긴 뒤 길이 $${v / 2}$`,
+        `$\\overline{\\mathrm{AD}}=\\overline{\\mathrm{DB}}=${a}$이므로 $\\mathrm{D}$는 변 $\\overline{\\mathrm{AB}}$의 중점이다.`,
         mark(
-          "한 변의 중점을 지나 다른 변과 평행한 직선은 나머지 변의 중점을 지나므로 옮긴 점은 $AC$의 중점이어야 한다.",
+          "한 변의 중점을 지나 다른 변과 평행한 직선은 나머지 변의 중점을 지나므로 옮긴 점은 $\\overline{\\mathrm{AC}}$의 중점이어야 한다.",
           "점 하나가 중점임을 밝혔다.",
           "삼각형의 닮음으로 두 부분이 같아야 함을 보여도 된다.",
           "한쪽 점만 중점이면 이미 평행하다고 보았다.",
         ),
-        `$AC=${x}+${y}=${x + y}$이므로 중점은 $A$에서 $${x + y}\\div2=${h}$만큼 떨어져 있다.`,
+        `$\\overline{\\mathrm{AC}}=${x}+${y}=${x + y}$이므로 중점은 $\\mathrm{A}$에서 $${x + y}\\div2=${h}$만큼 떨어져 있다.`,
         mark(
-          `지금 $AE=${x}$이므로 $${d > 0 ? "C" : "A"}$ 쪽으로 $${Math.max(x, h)}-${Math.min(x, h)}=${Math.abs(d)}$만큼 옮기면 양쪽 길이가 모두 $${h}$이 된다.`,
+          `지금 $\\overline{\\mathrm{AE}}=${x}$이므로 $\\mathrm{${d > 0 ? "C" : "A"}}$ 쪽으로 $${Math.max(x, h)}-${Math.min(x, h)}=${Math.abs(d)}$만큼 옮기면 양쪽 길이가 모두 $${h}$이 된다.`,
           "중점까지의 거리만 계산했다.",
           "옮기는 쪽은 줄고 다른 쪽은 늘어나는 점을 이용해도 된다.",
           "길이 차 전부를 옮겨야 한다고 보았다.",
         ),
-        `두 변의 중점을 이은 선분은 $BC$와 평행하고 길이가 절반이다. 따라서 새 길이는 $${v}\\div2=${v / 2}$이다.`,
+        `두 변의 중점을 이은 선분은 $\\overline{\\mathrm{BC}}$와 평행하고 길이가 절반이다. 따라서 새 길이는 $${v}\\div2=${v / 2}$이다.`,
       );
     },
     check([a, x, y, v]) {
@@ -205,9 +205,13 @@ export const m2ContrastLessons = [
         len = only(range(1, v).filter((n) => 2 * n === v));
       requireCondition(Math.abs(2 * a - (x + y)) < v && v < 2 * a + x + y);
       return proof(
-        `$${move > 0 ? "C" : "A"}$ 쪽으로 $${Math.abs(move)}$, 옮긴 뒤 길이 $${len}$`,
-        ["평행한 직선", "$AC$의 중점"],
-        [`$${move > 0 ? "C" : "A"}$`, `=${Math.abs(move)}$`, x + move],
+        `$\\mathrm{${move > 0 ? "C" : "A"}}$ 쪽으로 $${Math.abs(move)}$, 옮긴 뒤 길이 $${len}$`,
+        ["평행한 직선", "$\\overline{\\mathrm{AC}}$의 중점"],
+        [
+          `$\\mathrm{${move > 0 ? "C" : "A"}}$`,
+          `=${Math.abs(move)}$`,
+          x + move,
+        ],
       );
     },
   }),
