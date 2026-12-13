@@ -28,13 +28,14 @@ export const STUDIO_DEMO_FAST_PACE: StudioDemoPace = {
 };
 
 /**
- * 🔧 문제 추출 시연에서 작업 종류마다 따로 둔 빠르기 — 원장님 2026-12-13 «문제당 3~4초 · 그림도 5~10초». 여기 없는
- * 종류(쪽 인식 · 해설)는 원본의 빠르기(`STUDIO_DEMO_FAST_PACE`)를 쓴다.
+ * 🔧 문제 추출 시연에서 작업 종류마다 따로 둔 빠르기 — 원장님 2026-12-13 «전체 문제를 20초 정도 · 전체 그림을 10초».
+ * 작업실은 AI 요청을 둘씩 동시에 보낸다(`StudioAiQueue` concurrency 2) — 문자 인식 20문항 = 10차례 × 2초 ≈ 20초,
+ * 그림 서너 개 = 2차례 × 4~5초 ≈ 10초. 여기 없는 종류(쪽 인식 · 해설)는 원본의 빠르기(`STUDIO_DEMO_FAST_PACE`)를 쓴다.
  */
 export const STUDIO_DEMO_ACTION_PACE: Partial<Record<string, StudioDemoPace>> =
   {
-    ocr: { speed: 0.6, minMs: 3_000, maxMs: 4_000 },
-    "figure-redraw": { speed: 0.4, minMs: 5_000, maxMs: 10_000 },
+    ocr: { speed: 1, minMs: 2_000, maxMs: 2_000 },
+    "figure-redraw": { speed: 0.3, minMs: 4_000, maxMs: 5_000 },
   };
 
 /**
