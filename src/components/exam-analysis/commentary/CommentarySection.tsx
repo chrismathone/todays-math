@@ -480,10 +480,10 @@ export function CommentarySection({
       const handedOff =
         outcome.tone !== "error" &&
         sheetForBlog !== null &&
-        sendToNaverBlog(window, {
+        (await sendToNaverBlog(window, {
           title: naverBlogTitle(examLabel, meta.examTitle),
           ...sheetForBlog,
-        });
+        }));
       setCopyNotice({
         tone: outcome.tone,
         message: handedOff
