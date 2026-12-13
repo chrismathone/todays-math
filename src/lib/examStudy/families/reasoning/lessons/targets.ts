@@ -1397,8 +1397,8 @@ export const lessonTargets = {
   },
   "m2-lesson-c-inside": {
     grade: "중2",
-    section: "다항식의 덧셈과 뺄셈",
-    concepts: ["m2-01-07-c2", "m2-01-07-c5"],
+    section: "삼각형의 내심",
+    concepts: ["m2-05-04-c8", "m2-05-04-c9", "m2-05-04-c10"],
   },
   "m2-lesson-c-common": {
     grade: "중2",
@@ -1594,6 +1594,76 @@ export const lessonTargets = {
     grade: "중2",
     section: "일차함수의 그래프와 연립방정식의 해",
     concepts: ["m2-04-09-c5"],
+  },
+  "m2-lesson-c-isosceles": {
+    grade: "중2",
+    section: "이등변삼각형의 성질",
+    concepts: ["m2-05-01-c2", "m2-05-01-c3", "m2-05-01-c4"],
+  },
+  "m2-lesson-c-bisect-proof": {
+    grade: "중2",
+    section: "이등변삼각형의 성질",
+    concepts: ["m2-05-01-c1", "m2-05-01-c10", "m2-05-01-c12"],
+  },
+  "m2-lesson-c-base-angle": {
+    grade: "중2",
+    section: "이등변삼각형의 성질",
+    concepts: ["m2-05-01-c5", "m2-05-01-c6", "m2-05-01-c11"],
+  },
+  "m2-lesson-c-equilateral": {
+    grade: "중2",
+    section: "이등변삼각형의 성질",
+    concepts: ["m2-05-01-c13"],
+  },
+  "m2-lesson-c-rhs": {
+    grade: "중2",
+    section: "직각삼각형의 합동",
+    concepts: ["m2-05-02-c1", "m2-05-02-c3", "m2-05-02-c5"],
+  },
+  "m2-lesson-c-rha": {
+    grade: "중2",
+    section: "직각삼각형의 합동",
+    concepts: ["m2-05-02-c6", "m2-05-02-c9"],
+  },
+  "m2-lesson-c-bisect": {
+    grade: "중2",
+    section: "직각삼각형의 합동",
+    concepts: ["m2-05-02-c2", "m2-05-02-c8"],
+  },
+  "m2-lesson-c-circumcircle": {
+    grade: "중2",
+    section: "삼각형의 외심",
+    concepts: ["m2-05-03-c1", "m2-05-03-c2", "m2-05-03-c3"],
+  },
+  "m2-lesson-c-perpendicular": {
+    grade: "중2",
+    section: "삼각형의 외심",
+    concepts: ["m2-05-03-c6"],
+  },
+  "m2-lesson-c-circumcenter": {
+    grade: "중2",
+    section: "삼각형의 외심",
+    concepts: ["m2-05-03-c7", "m2-05-03-c8"],
+  },
+  "m2-lesson-c-tangent": {
+    grade: "중2",
+    section: "삼각형의 내심",
+    concepts: ["m2-05-04-c1", "m2-05-04-c2", "m2-05-04-c3"],
+  },
+  "m2-lesson-c-incircle": {
+    grade: "중2",
+    section: "삼각형의 내심",
+    concepts: ["m2-05-04-c4", "m2-05-04-c5", "m2-05-04-c6"],
+  },
+  "m2-lesson-c-inradius": {
+    grade: "중2",
+    section: "삼각형의 내심",
+    concepts: ["m2-05-04-c11"],
+  },
+  "m2-lesson-c-in-angle": {
+    grade: "중2",
+    section: "삼각형의 내심",
+    concepts: ["m2-05-04-c13"],
   },
 } as const;
 
