@@ -6959,6 +6959,117 @@ export const lessonTargets = {
     section: "1-6-3 1cm²보다 더 큰 넓이의 단위",
     concepts: ["e5-1-6-3-c1", "e5-1-6-3-c2"],
   },
+  "g5-lesson-high-best-window": {
+    grade: "초5",
+    section: "2-1-1 이상과 이하 알아보기",
+    concepts: ["e5-2-1-1-c1", "e5-2-1-1-c2", "e5-2-1-1-c3"],
+  },
+  "g5-lesson-high-stamp-thresholds": {
+    grade: "초5",
+    section: "2-1-2 초과와 미만 알아보기",
+    concepts: ["e5-2-1-2-c1", "e5-2-1-2-c2", "e5-2-1-2-c3"],
+  },
+  "g5-lesson-high-carton-receipts": {
+    grade: "초5",
+    section: "2-1-4 올림 알아보기",
+    concepts: ["e5-2-1-4-c1", "e5-2-1-4-c2", "e5-2-1-4-c3"],
+  },
+  "g5-lesson-high-ticket-points": {
+    grade: "초5",
+    section: "2-1-5 버림 알아보기",
+    concepts: ["e5-2-1-5-c1", "e5-2-1-5-c2", "e5-2-1-5-c3"],
+  },
+  "g5-lesson-high-slanted-cut": {
+    grade: "초5",
+    section: "2-3-1 도형의 합동 알아보기",
+    concepts: ["e5-2-3-1-c1", "e5-2-3-1-c2"],
+  },
+  "g5-lesson-high-six-corners": {
+    grade: "초5",
+    section: "2-3-2 합동인 도형의 성질 알아보기",
+    concepts: ["e5-2-3-2-c1", "e5-2-3-2-c3", "e5-2-3-2-c4"],
+  },
+  "g5-lesson-high-folded-notch": {
+    grade: "초5",
+    section: "2-3-3 선대칭도형과 그 성질 알아보기",
+    concepts: ["e5-2-3-3-c1", "e5-2-3-3-c2", "e5-2-3-3-c3", "e5-2-3-3-c6"],
+  },
+  "g5-lesson-high-tank-before-drain": {
+    grade: "초5",
+    section: "2-4-1 (1보다 작은 소수)×(자연수)의 계산",
+    concepts: ["e5-2-4-1-c1", "e5-2-4-1-c2", "e5-2-4-1-c3"],
+  },
+  "g5-lesson-high-scale-readings": {
+    grade: "초5",
+    section: "2-4-2 (1보다 큰 소수)×(자연수)의 계산",
+    concepts: ["e5-2-4-2-c1", "e5-2-4-2-c2", "e5-2-4-2-c3"],
+  },
+  "g5-lesson-high-two-gifts": {
+    grade: "초5",
+    section: "2-4-3 (자연수)×(1보다 작은 소수)의 계산",
+    concepts: ["e5-2-4-3-c1", "e5-2-4-3-c2", "e5-2-4-3-c3"],
+  },
+  "g5-lesson-high-scale-teams": {
+    grade: "초5",
+    section: "2-4-4 (자연수)×(1보다 큰 소수)의 계산",
+    concepts: ["e5-2-4-4-c1", "e5-2-4-4-c2", "e5-2-4-4-c3"],
+  },
+  "g5-lesson-high-decimal-pairs": {
+    grade: "초5",
+    section: "2-4-5 (1보다 작은 소수)×(1보다 작은 소수)의 계산",
+    concepts: ["e5-2-4-5-c1", "e5-2-4-5-c2"],
+  },
+  "g5-lesson-high-paired-posters": {
+    grade: "초5",
+    section: "2-4-6 (1보다 큰 소수)×(1보다 큰 소수)의 계산",
+    concepts: ["e5-2-4-6-c1", "e5-2-4-6-c2"],
+  },
+  "g5-lesson-high-three-decimal-cards": {
+    grade: "초5",
+    section: "2-4-7 곱의 소수점의 위치",
+    concepts: ["e5-2-4-7-c2", "e5-2-4-7-c4"],
+  },
+  "g5-lesson-high-trace-edges": {
+    grade: "초5",
+    section: "2-5-1 직사각형 6개로 둘러싸인 도형",
+    concepts: ["e5-2-5-1-c2", "e5-2-5-1-c3", "e5-2-5-1-c5"],
+  },
+  "g5-lesson-high-cut-rods": {
+    grade: "초5",
+    section: "2-5-2 정사각형 6개로 둘러싸인 도형",
+    concepts: ["e5-2-5-2-c1", "e5-2-5-2-c3"],
+  },
+  "g5-lesson-high-three-sums": {
+    grade: "초5",
+    section: "2-5-3 직육면체의 성질",
+    concepts: [
+      "e5-2-5-3-c1",
+      "e5-2-5-3-c2",
+      "e5-2-5-3-c3",
+      "e5-2-5-3-c4",
+      "e5-2-5-3-c5",
+    ],
+  },
+  "g5-lesson-high-wrong-dashes": {
+    grade: "초5",
+    section: "2-5-4 직육면체의 겨냥도",
+    concepts: ["e5-2-5-4-c1", "e5-2-5-4-c2", "e5-2-5-4-c3"],
+  },
+  "g5-lesson-high-cross-extension": {
+    grade: "초5",
+    section: "2-5-5 정육면체의 전개도",
+    concepts: ["e5-2-5-5-c1", "e5-2-5-5-c2", "e5-2-5-5-c3"],
+  },
+  "g5-lesson-high-faces-from-loops": {
+    grade: "초5",
+    section: "2-5-6 직육면체의 전개도",
+    concepts: ["e5-2-5-6-c1", "e5-2-5-6-c2", "e5-2-5-6-c3"],
+  },
+  "g5-lesson-high-mean-quadruple": {
+    grade: "초5",
+    section: "2-6-1 평균 알아보기",
+    concepts: ["e5-2-6-1-c1", "e5-2-6-1-c2", "e5-2-6-1-c3"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
