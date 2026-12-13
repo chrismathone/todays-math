@@ -545,6 +545,29 @@ export const g5BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g5-bridge-cranes": ["e5-2-6-2-c2", "e5-2-6-2-c1"],
 };
 
+export const m2InequalitiesAnchors: Readonly<
+  Record<string, readonly string[]>
+> = {
+  "reasoning-m2-inequalities-paired-inputs": ["m2-02-02-c6", "m2-02-02-c7"],
+  "reasoning-m2-inequalities-truth-ranges": [
+    "m2-02-02-c5",
+    "m2-02-02-c4",
+    "m2-02-02-c7",
+  ],
+  "reasoning-m2-inequalities-lost-counts": ["m2-02-03-c1", "m2-02-03-c5"],
+  "reasoning-m2-inequalities-matching-rays": [
+    "m2-02-03-c3",
+    "m2-02-03-c4",
+    "m2-02-03-c5",
+  ],
+  "reasoning-m2-inequalities-radio-stop": [
+    "m2-02-06-c1",
+    "m2-02-06-c2",
+    "m2-02-06-c5",
+  ],
+  "reasoning-m2-inequalities-frame-lengths": ["m2-02-06-c3", "m2-02-06-c4"],
+};
+
 export const m2FunctionsAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m2-functions-repeated-inputs": ["m2-04-01-c2", "m2-04-01-c3"],
   "reasoning-m2-functions-linear-test": ["m2-04-01-c3", "m2-04-01-c8"],
@@ -729,6 +752,7 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...g6ReachAnchors,
     ...m2GraphsAnchors,
     ...m2FunctionsAnchors,
+    ...m2InequalitiesAnchors,
     ...g5BridgeAnchors,
     ...g4BridgeAnchors,
     ...m1BridgeAnchors,

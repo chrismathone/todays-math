@@ -19,6 +19,7 @@ function compile(source: Sources) {
     ...source.g6ReachFamilies,
     ...source.m2GraphsFamilies,
     ...source.m2FunctionsFamilies,
+    ...source.m2InequalitiesFamilies,
     ...source.g5BridgeFamilies,
     ...source.g4BridgeFamilies,
     ...source.m1BridgeFamilies,
