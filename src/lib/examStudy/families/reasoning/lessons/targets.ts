@@ -3973,6 +3973,96 @@ export const lessonTargets = {
     section: "대푯값과 산포도",
     concepts: ["m3-07-01-c4", "m3-07-01-c6", "m3-07-01-c7"],
   },
+  "m1-lesson-access-third-multiple": {
+    grade: "중1",
+    section: "공배수와 최소공배수",
+    concepts: ["m1-01-04-c1", "m1-01-04-c3", "m1-01-04-c5"],
+  },
+  "m1-lesson-access-square-tiles": {
+    grade: "중1",
+    section: "최대공약수와 최소공배수의 활용",
+    concepts: ["m1-01-05-c1", "m1-01-05-c2", "m1-01-05-c3"],
+  },
+  "m1-lesson-access-cold-readings": {
+    grade: "중1",
+    section: "수의 대소관계",
+    concepts: ["m1-02-02-c1", "m1-02-02-c2", "m1-02-02-c4", "m1-02-02-c5"],
+  },
+  "m1-lesson-access-substitution-scope": {
+    grade: "중1",
+    section: "문자의 사용과 식의 값",
+    concepts: ["m1-03-01-c2", "m1-03-01-c4", "m1-03-01-c6", "m1-03-01-c7"],
+  },
+  "m1-lesson-access-moving-side": {
+    grade: "중1",
+    section: "일차식의 뜻Ⅰ",
+    concepts: ["m1-03-02-c2", "m1-03-02-c3", "m1-03-02-c4", "m1-03-02-c8"],
+  },
+  "m1-lesson-access-minus-brackets": {
+    grade: "중1",
+    section: "일차식의 뜻Ⅱ",
+    concepts: ["m1-03-03-c1", "m1-03-03-c2", "m1-03-03-c5"],
+  },
+  "m1-lesson-access-scale-both": {
+    grade: "중1",
+    section: "등식의 성질",
+    concepts: ["m1-03-05-c1", "m1-03-05-c3", "m1-03-05-c4"],
+  },
+  "m1-lesson-access-given-solution": {
+    grade: "중1",
+    section: "일차방정식의 활용(해의 응용)",
+    concepts: ["m1-03-07-c1"],
+  },
+  "m1-lesson-access-order-of-actions": {
+    grade: "중1",
+    section: "일차방정식의 활용(수)",
+    concepts: ["m1-03-08-c1", "m1-03-08-c2"],
+  },
+  "m1-lesson-access-speed-in-minutes": {
+    grade: "중1",
+    section: "일차방정식의 활용(거리, 속력, 시간)",
+    concepts: ["m1-03-11-c1", "m1-03-11-c2", "m1-03-11-c3"],
+  },
+  "m1-lesson-access-which-quadrants": {
+    grade: "중1",
+    section: "정비례 관계 y=ax의 그래프",
+    concepts: ["m1-04-04-c2", "m1-04-04-c4", "m1-04-04-c5", "m1-04-04-c7"],
+  },
+  "m1-lesson-access-outer-angle": {
+    grade: "중1",
+    section: "삼각형의 내각과 외각",
+    concepts: ["m1-06-02-c1", "m1-06-02-c3"],
+  },
+  "m1-lesson-access-diagonals-and-pieces": {
+    grade: "중1",
+    section: "다각형의 내각과 외각",
+    concepts: ["m1-06-03-c1", "m1-06-03-c3"],
+  },
+  "m1-lesson-access-wrap-or-fill": {
+    grade: "중1",
+    section: "기둥의 겉넓이와 부피",
+    concepts: ["m1-07-04-c1", "m1-07-04-c2", "m1-07-04-c4", "m1-07-04-c5"],
+  },
+  "m1-lesson-access-repeat-leaf": {
+    grade: "중1",
+    section: "줄기와 잎 그림",
+    concepts: ["m1-08-02-c1", "m1-08-02-c2", "m1-08-02-c3"],
+  },
+  "m1-lesson-access-cut-class": {
+    grade: "중1",
+    section: "히스토그램",
+    concepts: ["m1-08-04-c1", "m1-08-04-c2", "m1-08-04-c3"],
+  },
+  "m1-lesson-access-zero-end": {
+    grade: "중1",
+    section: "도수분포다각형",
+    concepts: ["m1-08-05-c1", "m1-08-05-c2", "m1-08-05-c3"],
+  },
+  "m1-lesson-access-different-totals": {
+    grade: "중1",
+    section: "상대도수",
+    concepts: ["m1-08-06-c1", "m1-08-06-c7"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
