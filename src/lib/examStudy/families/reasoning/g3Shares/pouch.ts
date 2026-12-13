@@ -1,6 +1,6 @@
 import type { ReasoningCase } from "../types";
 import {
-  addition,
+  additions,
   fraction,
   mark,
   minus,
@@ -41,7 +41,7 @@ const bags: readonly Facts[] = [
 
 const colors = ["빨간색", "노란색", "파란색"];
 const describe = (number: number, rows: readonly number[][]) =>
-  `$${number}$조각, 한 조각 덜 꺼내서 만들 수 없는 경우는 ${rows.map(tuple).join(", ")}`;
+  `$${number}$조각이고 한 조각 덜 꺼내서 만들 수 없는 경우는 ${rows.map(tuple).join(", ")}`;
 
 function make([whole, red, yellow, large, small]: Facts): ReasoningCase {
   const blue = whole - red - yellow;
@@ -64,11 +64,20 @@ function make([whole, red, yellow, large, small]: Facts): ReasoningCase {
     .filter((r) => sum(r) === worst)
     .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const answer = describe(worst + 1, rows);
+  // Exhibit one actual successful draw at the boundary, in addition
+  // to proving that every draw of that size works.
+  const next = rows[0].slice();
+  const add = next.findIndex((x, i) => x < stock[i]);
+  requireGivens(add !== -1);
+  next[add]++;
+  const big = next.indexOf(Math.max(...next));
+  const little = next.findIndex((v, i) => i !== big && v >= small);
+  requireGivens(next[big] >= large && little !== -1);
   const details = stock.map((count, i) => {
     const match = alone.find((a) => a.color === colors[i]);
     if (!match)
       return `${colors[i]}은 처음부터 ${count}조각뿐이므로 ${large}조각을 모을 수 없다.`;
-    return `${colors[i]}으로 ${large}조각을 모을 수 있다면, 만들지 못하는 경우에 가장 많이 꺼내는 방법은 ${tuple(match.row)}이다. 이때 모두 ${addition(match.row)}조각이다.`;
+    return `${colors[i]}으로 ${large}조각을 모으고도 다른 색이 모자라게 하려면 많아야 ${tuple(match.row)}만큼 꺼낼 수 있다. ${additions(match.row)}이므로 모두 ${sum(match.row)}조각이다.`;
   });
   return {
     parameters: { whole, red, yellow, large, small },
@@ -78,12 +87,12 @@ function make([whole, red, yellow, large, small]: Facts): ReasoningCase {
         : many > one
           ? "어느 색도 큰 몫에 못 미칠 때가 한계"
           : "한 색에만 몰릴 때가 한계",
-    content: `종이 한 장을 똑같이 나누어 한 조각에 한 색씩 칠했습니다. 빨강은 한 장의 ${fraction(red, whole)}, 노랑은 ${fraction(yellow, whole)}, 나머지는 파랑입니다. 분모는 전체 조각 수입니다. 주머니에서 조각을 보지 않고 꺼내 한 색으로 한 장의 ${fraction(large, whole)}, 다른 색으로 ${fraction(small, whole)}만큼을 꼭 만들려면 적어도 몇 조각을 꺼내야 할까요? 한 조각 덜 꺼내 실패하는 경우도 빨강, 노랑, 파랑의 조각 수로 모두 쓰고 이유를 설명하세요.`,
+    content: `종이 한 장을 똑같이 나눠 한 조각에 한 색씩 칠해 모두 주머니에 넣었습니다. 전체 조각 수를 분모로 쓰면 빨강은 ${fraction(red, whole)}, 노랑은 ${fraction(yellow, whole)}, 나머지는 파랑입니다. 보지 않고 꺼낸 조각 중 한 색으로 한 장의 ${fraction(large, whole)}, 다른 색으로 ${fraction(small, whole)}만큼을 꼭 만들려면 적어도 몇 조각을 꺼내야 할까요? 한 조각 덜 꺼내 실패하는 경우도 빨강, 노랑, 파랑 순으로 모두 쓰고 이유를 설명하세요.`,
     answer,
     steps: [
       `한 조각이 한 장의 ${fraction(1, whole)}이므로 빨강은 ${red}조각, 노랑은 ${yellow}조각이다. 두 색이 ${plus(red, yellow)}조각이므로 파랑은 ${minus(whole, red + yellow)}조각이다.`,
       `${fraction(large, whole)}만큼은 같은 색 ${large}조각, ${fraction(small, whole)}만큼은 다른 한 색 ${small}조각이다. 어떤 조각을 꺼내도 두 가지를 만들 수 있으려면, 만들지 못하면서 꺼낼 수 있는 가장 많은 수보다 한 조각 더 꺼내야 한다.`,
-      `어느 색도 ${large}조각이 안 되면 한 색마다 많아야 ${minus(large, 1)}조각이다. 처음 조각 수를 넘을 수도 없으므로 빨강, 노랑, 파랑 순서로 각각 ${short[0]}조각, ${short[1]}조각, ${short[2]}조각까지 꺼낼 수 있다. 실제로 ${tuple(short)}만큼 꺼내면 ${addition(short)}조각으로 가장 많다.`,
+      `어느 색도 ${large}조각이 안 되면 한 색마다 많아야 ${minus(large, 1)}조각이다. 처음 조각 수를 넘을 수도 없으므로 빨강, 노랑, 파랑 순서로 각각 ${short[0]}조각, ${short[1]}조각, ${short[2]}조각까지 꺼낼 수 있다. 실제로 ${tuple(short)}만큼 꺼내면 ${additions(short)}이므로 모두 ${many}조각으로 가장 많다.`,
       `어떤 한 색이 ${large}조각이 되거나 그보다 많으면 그 색으로 큰 쪽을 만들 수 있다. 이때 두 가지를 함께 만들지 못하려면 다른 두 색은 각각 ${minus(small, 1)}조각까지만 있어야 한다. 큰 쪽에 쓸 색은 모두 꺼내고 다른 색은 이 수와 처음 조각 수 중 작은 수만큼 꺼낼 때 가장 많다.`,
       ...details,
       `따라서 만들지 못하면서 꺼낼 수 있는 가장 많은 수는 ${many === one ? `두 경우 모두 ${worst}조각이다.` : `${many}조각과 ${one}조각 중 더 많은 ${worst}조각이다.`} 그 수를 채우려면 어느 색도 방금 구한 수보다 덜 꺼낼 수 없다. 덜 꺼낸 만큼 다른 색을 더 꺼낼 수 없기 때문이다.`,
@@ -92,6 +101,7 @@ function make([whole, red, yellow, large, small]: Facts): ReasoningCase {
           `${tuple([r, y, b])}은 처음의 ${tuple(stock)}에서 실제로 꺼낼 수 있다. ${Math.max(r, y, b) < large ? `어느 색도 ${large}조각에 이르지 못한다.` : `${colors[[r, y, b].findIndex((x) => x >= large)]}만 ${large}조각을 채우고 다른 두 색은 각각 ${small}조각보다 적다.`}`,
       ),
       `이보다 적게 꺼내도 위 경우에서 조각을 빼면 여전히 만들 수 없다. ${plus(worst, 1)}조각을 꺼내면 두 경우가 모두 불가능하므로 한 색에서 ${large}조각, 다른 색에서 ${small}조각을 꼭 고를 수 있다.`,
+      `예를 들어 ${tuple(rows[0])}에서 ${colors[add]} 한 조각을 더 꺼내면 그 색은 ${plus(rows[0][add], 1)}조각이 되어 ${tuple(next)}이 된다. 실제로 ${colors[big]} ${next[big]}조각 중 ${large}조각과 ${colors[little]} ${next[little]}조각 중 ${small}조각을 고르면 된다.`,
       `따라서 꺼내야 할 가장 적은 수는 ${answer}이다.`,
     ],
     methods: [
@@ -129,7 +139,7 @@ export const pouch = shares({
     const [r, n, y, d, a, u, b, v] = read(
       content,
       figure,
-      /^종이 한 장을 똑같이 나누어 한 조각에 한 색씩 칠했습니다\. 빨강은 한 장의 \$\\frac\{([1-9]\d?)\}\{([1-9]\d?)\}\$, 노랑은 \$\\frac\{([1-9]\d?)\}\{([1-9]\d?)\}\$, 나머지는 파랑입니다\. 분모는 전체 조각 수입니다\. 주머니에서 조각을 보지 않고 꺼내 한 색으로 한 장의 \$\\frac\{([1-9]\d?)\}\{([1-9]\d?)\}\$, 다른 색으로 \$\\frac\{([1-9]\d?)\}\{([1-9]\d?)\}\$만큼을 꼭 만들려면 적어도 몇 조각을 꺼내야 할까요\? 한 조각 덜 꺼내 실패하는 경우도 빨강, 노랑, 파랑의 조각 수로 모두 쓰고 이유를 설명하세요\.$/,
+      /^종이 한 장을 똑같이 나눠 한 조각에 한 색씩 칠해 모두 주머니에 넣었습니다\. 전체 조각 수를 분모로 쓰면 빨강은 \$\\frac\{([1-9]\d?)\}\{([1-9]\d?)\}\$, 노랑은 \$\\frac\{([1-9]\d?)\}\{([1-9]\d?)\}\$, 나머지는 파랑입니다\. 보지 않고 꺼낸 조각 중 한 색으로 한 장의 \$\\frac\{([1-9]\d?)\}\{([1-9]\d?)\}\$, 다른 색으로 \$\\frac\{([1-9]\d?)\}\{([1-9]\d?)\}\$만큼을 꼭 만들려면 적어도 몇 조각을 꺼내야 할까요\? 한 조각 덜 꺼내 실패하는 경우도 빨강, 노랑, 파랑 순으로 모두 쓰고 이유를 설명하세요\.$/,
     ).map(Number);
     requireGivens(
       d === n && u === n && v === n && n > r + y && a > b && n <= 30,

@@ -125,7 +125,13 @@ for (const f of families)
   describe(f.id, () => {
     it("has separate mathematical prompts, proofs, scoring and balanced branches", () => {
       expect(f.cases.length).toBeGreaterThanOrEqual(12);
-      for (const k of ["parameters", "content", "steps", "methods"] as const)
+      for (const k of [
+        "parameters",
+        "content",
+        "answer",
+        "steps",
+        "methods",
+      ] as const)
         distinct(f.cases.map((q) => q[k]));
       for (const k of ["branch", "answer"] as const) {
         const items = f.cases.map((q) => q[k]);
@@ -177,9 +183,18 @@ for (const f of families)
         expect(conceptsUsed(text)).toEqual([]);
         expect(negativeSigns(text)).toEqual([]);
         expect(josaFaults(text)).toEqual([]);
+        expect(text).not.toMatch(/\\div(?:0|\d{2})/);
+        // The shared proofreader checks particles on math itself. Counters
+        // written after the math have their own Korean final sounds.
+        expect(text).not.toMatch(
+          /\$(?:(?:쪽|장|칸|점|명|권|묶음|번|조각)(?:가|를|는|와|로)|(?:개|자루|자리|가지|봉지)(?:이|을|은|과|으로))(?![가-힣])/u,
+        );
         // Comparisons and changes of representation are allowed. Arithmetic
         // must use whole counts only, never fractions or decimal operands.
         for (const [formula] of text.matchAll(/\$[^$]+\$/g)) {
+          expect(
+            (formula.match(/[+\-]|\\(?:times|div|cdot)/g) ?? []).length,
+          ).toBeLessThanOrEqual(1);
           if (/\\frac|\d\.\d/.test(formula))
             expect(formula).not.toMatch(/[+\-]|\\(?:times|div|cdot)/);
         }
@@ -329,6 +344,8 @@ it.each(scraps.cases)(
     for (const v of values) {
       const [x, n] = digits(v);
       expect(x * (red + yellow)).not.toBe(red * n);
+      expect(q.steps.join(" ")).toContain(frac(1, n));
+      expect(q.steps.join(" ")).toContain("넓이");
       expect(q.steps.slice(0, -1).join(" ")).toContain(v);
     }
     expect(() =>
@@ -363,7 +380,7 @@ function drawAnswer([d, red, yellow, big, small]: number[]) {
       return a < big || b < small;
     });
     if (!bad.length)
-      return `$${k}$조각, 한 조각 덜 꺼내서 만들 수 없는 경우는 ${last
+      return `$${k}$조각이고 한 조각 덜 꺼내서 만들 수 없는 경우는 ${last
         .sort((a, b) => a[0] - b[0] || a[1] - b[1])
         .map(tuple)
         .join(", ")}`;
@@ -385,6 +402,7 @@ it.each(pouch.cases)(
   (q) => {
     const [red, whole, yellow, d, large, e, small, g] = digits(q.content);
     expect([d, e, g]).toEqual([whole, whole, whole]);
+    expect(q.steps.join(" ")).toContain(frac(1, whole));
     expect(q.parameters).toEqual({ whole, red, yellow, large, small });
     const page = ([n, a, b, x, y]: number[]) =>
       change(
@@ -402,6 +420,24 @@ it.each(pouch.cases)(
     );
     for (const row of q.answer.match(/\$\([^)]+\)\$/g)!)
       expect(q.steps.slice(0, -1).join(" ")).toContain(row);
+    const example = q.steps.find((s) => s.startsWith("예를 들어 "))!;
+    const [prior, next] = Array.from(example.matchAll(/\$\([^)]+\)\$/g), (m) =>
+      digits(m[0]),
+    );
+    const count = digits(q.answer)[0];
+    expect(q.answer).toContain(tuple(prior));
+    expect(next.reduce((s, x) => s + x, 0)).toBe(count);
+    expect(next.filter((x, i) => x === prior[i] + 1)).toHaveLength(1);
+    expect(
+      next.every(
+        (x, i) => x >= prior[i] && x <= [red, yellow, whole - red - yellow][i],
+      ),
+    ).toBe(true);
+    expect(
+      next.some(
+        (x, i) => x >= large && next.some((y, j) => j !== i && y >= small),
+      ),
+    ).toBe(true);
     expect(() =>
       pouch.solve(q.content.replace(frac(red, whole), frac(red, whole + 1))),
     ).toThrow();
@@ -490,6 +526,10 @@ it.each(records.cases)(
     const [left, right, position] = digits(q.content).slice(10, 13);
     const cards = values;
     expect(q.parameters).toEqual({ cards, position, shown, left, right });
+    const wholeParts = new Set(cards.map((x) => Math.floor(x / 10)));
+    expect(wholeParts.size).toBeGreaterThan(1);
+    expect(wholeParts.size).toBeLessThan(cards.length);
+    expect(q.steps[0]).toContain("오른쪽");
     const sorted = [...values].sort((a, b) => a - b);
     const printed = (rank: number[]) =>
       tuple(rank.map((r) => decimal(sorted[r])));
@@ -1120,6 +1160,23 @@ it.each(jumps.cases)(
       free = jumpOrders(data, false)!;
     expect(normal).not.toEqual(free);
     expect(normal.ways.length).toBeGreaterThanOrEqual(2);
+    const counterexample = q.steps.find((s) => s.startsWith("예를 들어 "))!;
+    const rejected = free.ways.find((word) => counterexample.includes(word))!;
+    expect(rejected).toBeDefined();
+    expect(normal.ways).not.toContain(rejected);
+    const stops: number[] = [];
+    for (const jump of digits(rejected)) {
+      const start = stops.at(-1) ?? 0;
+      stops.push(start + jump);
+      expect(counterexample).toContain(tex(`${start}+${jump}=${start + jump}`));
+    }
+    const blocked = stops.find((x) => x % d === 0);
+    expect(stops.at(-1)).toBe(whole * d + part);
+    expect(blocked).toBeDefined();
+    expect(counterexample).toContain(`${tex(blocked!)}칸째`);
+    expect(q.methods[1].error).toContain(rejected);
+    expect(q.methods[1].error).toContain(`${tex(blocked!)}칸째`);
+    expect(q.branch.includes("횟수가 늘어남")).toBe(normal.len > free.len);
     for (const way of normal.ways) {
       const trace = q.steps.find((s) => s.startsWith(way))!;
       let at = 0;

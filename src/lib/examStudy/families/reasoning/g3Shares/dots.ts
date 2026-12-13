@@ -1,5 +1,6 @@
 import type { ReasoningCase } from "../types";
 import {
+  additions,
   fraction,
   fractionOrder,
   list,
@@ -48,13 +49,6 @@ const namePair = ([i, j]: Pair) =>
 const group = (pairs: Pair[]) => pairs.map(namePair).sort().join("와 ");
 const display = (solutions: Pair[][]) =>
   solutions.map(group).sort().join(" 또는 ");
-
-function additions(xs: readonly number[]) {
-  return xs
-    .slice(1)
-    .map((v, i) => plus(sum(xs.slice(0, i + 1)), v))
-    .join(", ");
-}
 
 function make([denominator, cards, marks]: Facts): ReasoningCase {
   const d = denominator;
@@ -174,7 +168,7 @@ function make([denominator, cards, marks]: Facts): ReasoningCase {
       : shared
         ? "한 카드의 점이 두 개 달라짐"
         : "서로 다른 네 카드의 점이 달라짐",
-    content: `가, 나, 다, 라, 마, 바 카드의 수는 차례로 ${printed.join(", ")}입니다. 두 장씩 만들 수 있는 모든 짝을 한 번씩 비교했습니다. 큰 수의 카드에 점을 하나씩 찍다가 두 번은 작은 쪽에 잘못 찍었습니다. 가, 나, 다, 라, 마 카드의 점은 차례로 ${list(marks, "개")}입니다. 잘못 찍은 두 짝으로 가능한 경우를 모두 구하고 이유를 설명하세요.`,
+    content: `가, 나, 다, 라, 마, 바 카드의 수는 차례로 ${printed.join(", ")}입니다. 두 장씩 짝지어 모든 짝을 한 번씩 비교했습니다. 큰 쪽에 점을 하나씩 찍다가 두 번은 작은 쪽에 잘못 찍었습니다. 가, 나, 다, 라, 마 카드의 점은 차례로 ${list(marks, "개")}입니다. 잘못 찍은 두 짝으로 가능한 경우를 모두 구하고 이유를 설명하세요.`,
     answer,
     steps: [
       `카드마다 그 카드의 수보다 작은 수와 비교할 때 점을 하나씩 받는 것이 바른 기록이다. 가분수와 대분수를 한 가지 꼴로 바꾸면 크기를 비교하기 쉽다. 분모가 모두 ${d}이므로 ${fraction(1, d)}의 개수를 세어 가분수로 나타낼 수 있다.`,
@@ -195,7 +189,7 @@ function make([denominator, cards, marks]: Facts): ReasoningCase {
         `${printed[first]}의 자연수 부분을 빼고 분수 부분의 분자를 그대로 가분수의 분자와 비교한다.`,
       ),
       mark(
-        `각 수보다 작은 수가 몇 개인지 세어 바른 기록 ${list(normal, "개")}를 구하고 전체 ${sum(normal)}개에서 ${sum(marks)}개를 빼 바의 기록을 구한다.`,
+        `각 수보다 작은 수가 몇 개인지 세어 바른 기록 ${list(normal, "개")}를 구하고 전체 ${sum(normal)}개에서 ${sum(marks)}개를 빼 바 카드의 기록을 구한다.`,
         `가장 큰 수가 적힌 ${names[order[5]]} 카드에 바르게 찍을 점이 $5$개임을 설명한다.`,
         `${names[order[5]]} 카드를 넣은 다섯 짝부터 차례로 한 장씩 빼며 나머지 짝을 모두 적어 전체 점과 각 카드가 원래 받을 점을 센다.`,
         `잘못 찍은 두 짝에는 점이 없다고 보고 ${sum(normal)}개에서 두 개를 뺀다.`,
@@ -230,7 +224,7 @@ export const dots = shares({
     const [raw, ...marks] = read(
       content,
       figure,
-      /^가, 나, 다, 라, 마, 바 카드의 수는 차례로 (.+?)입니다\. 두 장씩 만들 수 있는 모든 짝을 한 번씩 비교했습니다\. 큰 수의 카드에 점을 하나씩 찍다가 두 번은 작은 쪽에 잘못 찍었습니다\. 가, 나, 다, 라, 마 카드의 점은 차례로 \$([0-5])\$개, \$([0-5])\$개, \$([0-5])\$개, \$([0-5])\$개, \$([0-5])\$개입니다\. 잘못 찍은 두 짝으로 가능한 경우를 모두 구하고 이유를 설명하세요\.$/,
+      /^가, 나, 다, 라, 마, 바 카드의 수는 차례로 (.+?)입니다\. 두 장씩 짝지어 모든 짝을 한 번씩 비교했습니다\. 큰 쪽에 점을 하나씩 찍다가 두 번은 작은 쪽에 잘못 찍었습니다\. 가, 나, 다, 라, 마 카드의 점은 차례로 \$([0-5])\$개, \$([0-5])\$개, \$([0-5])\$개, \$([0-5])\$개, \$([0-5])\$개입니다\. 잘못 찍은 두 짝으로 가능한 경우를 모두 구하고 이유를 설명하세요\.$/,
     );
     const values = readFaces(raw, 6).map((c) => {
       let { whole, numerator } = c;

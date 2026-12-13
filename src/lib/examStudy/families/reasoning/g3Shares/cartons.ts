@@ -57,7 +57,7 @@ function make([total, gap]: readonly [number, number]): ReasoningCase {
     }
     const delta = k - 1;
     const top = delta * boxes;
-    const detail = `${start} 한 상자에 ${divide(packs, boxes)}묶음이므로 별표 한 개마다 두 분자의 차는 ${minus(k, 1)}씩 커진다.`;
+    const detail = `${start} 한 상자에 ${divide(packs, boxes)}묶음이므로 별표가 있는 상자 한 개마다 두 분자의 차는 ${minus(k, 1)}씩 커진다.`;
     if (gap < delta) {
       trials.push(`${detail} 별표가 한 개만 있어도 차가 ${gap}보다 크다.`);
       continue;
@@ -105,10 +105,10 @@ function make([total, gap]: readonly [number, number]): ReasoningCase {
       `한 묶음에 든 책 수가 같고, 상자마다 묶음 수도 같으므로 상자마다 책 수도 같다. 첫 분수에서는 전체 묶음 수와 별표가 있는 상자 속 묶음 수를, 둘째 분수에서는 전체 상자 수와 별표를 붙인 상자 수를 각각 분모와 분자로 쓴다.`,
       `한 상자에 한 묶음씩이면 두 분자가 같아 차가 ${gap}일 수 없다. 따라서 한 상자에는 적어도 두 묶음이 들어간다. 한 상자마다 두 분모의 합에 적어도 ${plus(2, 1)}씩 들어간다.`,
       `상자가 ${max}개이면 두 분모의 합이 적어도 ${times(3, max)}이고, ${plus(max, 1)}개부터는 적어도 ${times(3, max + 1)}이므로 ${total}을 넘는다. 한 개부터 ${max}개까지 살피면 충분하다.`,
-      `별표 한 개를 붙이면 첫 분자에는 한 상자 속 묶음 수만큼, 둘째 분자에는 한 개가 더해진다. 따라서 한 상자 속 묶음 수에서 한 개를 뺀 수가 별표 하나로 생기는 차이다. 차가 ${gap}이므로 별표가 적어도 하나는 있다.`,
+      `별표가 있는 상자를 하나 더 세면 첫 분자에는 한 상자 속 묶음 수만큼, 둘째 분자에는 한 개가 더해진다. 따라서 한 상자 속 묶음 수에서 한 개를 뺀 수가 별표가 있는 상자 하나로 생기는 차이다. 차가 ${gap}이므로 별표가 적어도 하나는 있다.`,
       ...trials,
       ...check,
-      `상자 수마다 한 상자에 넣을 묶음 수가 정해지고, 별표가 늘 때마다 차도 커지므로 같은 차를 만드는 별표 수는 하나뿐이다. 따라서 가능한 두 분수의 짝은 ${answer}이다.`,
+      `전체 상자 수를 정하면 한 상자에 넣을 묶음 수도 정해진다. 이때 별표가 있는 상자를 하나씩 늘리면 차도 커지므로 주어진 차에 맞는 경우는 많아야 한 가지이다. 따라서 가능한 두 분수의 짝은 ${answer}이다.`,
     ],
     methods: [
       mark(
@@ -124,7 +124,7 @@ function make([total, gap]: readonly [number, number]): ReasoningCase {
         `첫 분자에서 ${gap}을 뺀 수를 전체 상자 수로 착각한다.`,
       ),
       mark(
-        `${rows.length}가지에서 각각 별표를 붙인 책을 묶음과 상자로 세고 분모의 합 ${total}과 분자의 차 ${gap}을 확인한다.`,
+        `${rows.length}가지에서 각각 별표가 있는 상자 속 책을 묶음과 상자로 세고 분모의 합 ${total}과 분자의 차 ${gap}을 확인한다.`,
         `${example.answer}에서 두 분모의 합을 바르게 확인한다.`,
         `한 묶음에 책을 두 권씩 담은 예를 만들고 별표를 붙인 상자 속 책과 전체 책을 두 방법으로 세어 확인한다.`,
         `묶음 수로 쓴 분수 ${fraction(example.perBox * example.marked, total - example.boxes)}와 상자 수로 쓴 분수의 자리를 바꾼다.`,

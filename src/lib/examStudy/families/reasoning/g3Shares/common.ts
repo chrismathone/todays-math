@@ -1,18 +1,20 @@
 import { n } from "@/lib/elementary/format";
-import { typeset } from "../g3Depth/shared";
+import { plus, typeset } from "../g3Depth/shared";
+import { sum } from "../g3Reach/common";
 import type { ReasoningFamily } from "../types";
 
-export { n, unitNum } from "@/lib/elementary/format";
-export { minus, only, plus, range, read, times } from "../g3Depth/shared";
+export { n };
+export { minus, plus, range, read, times } from "../g3Depth/shared";
 export { list, mark } from "../g3Medium/common";
-export {
-  addition,
-  decimal,
-  divide,
-  notation,
-  sum,
-  tuple,
-} from "../g3Reach/common";
+export { decimal, divide, notation, sum, tuple } from "../g3Reach/common";
+
+// Print every partial sum, even when one term is zero.
+export function additions(xs: readonly number[]) {
+  return xs
+    .slice(1)
+    .map((v, i) => plus(sum(xs.slice(0, i + 1)), v))
+    .join(", ");
+}
 
 export const parts = "1-6-3 분수 알아보기(2)";
 export const decimalOrder = "1-6-7 소수의 크기 비교";

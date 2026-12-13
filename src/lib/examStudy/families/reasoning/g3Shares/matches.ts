@@ -56,7 +56,7 @@ function make([size, ...denominators]: Schedule): ReasoningCase {
   const answer = result(least, overlap);
   const limit =
     other === 0
-      ? `첫 경기와 마지막 경기를 뛰는 ${ends}명만으로도 ${times(2, ends)}자리까지 맡을 수 있다. 아직 이 인원으로 실제 배치할 수 있는지는 확인해야 한다.`
+      ? `첫 경기와 마지막 경기에 나누어 출전하는 ${ends}명만으로도 ${times(2, ends)}자리까지 맡을 수 있다. 아직 이 인원으로 실제 배치할 수 있는지는 확인해야 한다.`
       : `${minus(least, 1)}명이 모두 두 번씩 뛰어도 ${times(2, least - 1)}자리로 ${visits}자리에 못 미친다. ${least}명이면 ${times(2, least)}자리까지 맡을 수 있다. 따라서 적어도 ${least}명이 필요하다.`;
   const restriction =
     other === 0
@@ -79,7 +79,7 @@ function make([size, ...denominators]: Schedule): ReasoningCase {
     return [
       `${intro} 둘째 경기에 더 필요한 ${minus(b, p)}명은 마지막 경기의 ${e}명 중에서, 넷째 경기에 더 필요한 ${minus(d, p)}명은 첫 경기의 ${a}명 중에서 뽑는다.`,
       `셋째 경기에 더 나갈 수 있는 학생은 첫 경기 쪽에 ${minus(a, fourth)}명, 마지막 경기 쪽에 ${minus(e, second)}명이다. 모두 ${plus(freeFirst, freeLast)}명 중 ${minus(c, single)}명이 더 필요하므로 첫 경기 쪽에서 ${takeFirst}명, 마지막 경기 쪽에서 ${minus(need, takeFirst)}명을 뽑으면 된다.`,
-      `이렇게 하면 둘째는 ${plus(p, second)}명, 넷째는 ${plus(p, fourth)}명이다. 셋째는 두 쪽에서 ${plus(takeFirst, need - takeFirst)}명${single ? `에 따로 뽑은 한 명을 보태어 ${plus(need, single)}명` : ""}이다. 이웃한 두 경기를 뛴 학생은 없고 둘째와 넷째에 모두 뛴 학생은 ${p}명이다.`,
+      `이렇게 하면 둘째는 ${plus(p, second)}명, 넷째는 ${plus(p, fourth)}명이다. 셋째는 두 쪽에서 ${plus(takeFirst, need - takeFirst)}명${single ? `에 따로 뽑은 한 명을 보태어 ${plus(need, single)}명` : ""}이다. 첫 경기와 마지막 경기를 함께 뛰거나 연달아 두 경기를 뛴 학생은 없고 둘째와 넷째에 모두 뛴 학생은 ${p}명이다.`,
     ];
   });
   return {

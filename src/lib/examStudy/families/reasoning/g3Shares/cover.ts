@@ -82,14 +82,14 @@ function make([denominator, cards]: Facts): ReasoningCase {
     proof.push(
       `${k}장을 이어서 가리면 마지막 카드는 첫 카드에서 오른쪽으로 ${minus(k, 1)}칸 떨어져 있다. 마지막 번호가 ${6}을 넘을 수 없으므로 첫 번호는 커도 ${minus(6, k - 1)}이다. 따라서 ${1}번부터 ${choices.at(-1)}번까지 차례로 가리기 시작한다.`,
     );
+    const untouched = new Map<number, string[]>();
+    const touching: string[] = [];
     for (const start of choices) {
       const end = start + k - 1;
       const block = range(start, end);
       const open = falls.find((i) => i + 1 < start || i > end);
       if (open) {
-        proof.push(
-          `${tuple(block)}을 가려도 ${pair(open)}이 그대로 이웃하고 ${asMixed[open - 1]}이 ${asMixed[open]}보다 크므로 안 된다.`,
-        );
+        untouched.set(open, [...(untouched.get(open) ?? []), tuple(block)]);
         continue;
       }
       const check =
@@ -101,17 +101,27 @@ function make([denominator, cards]: Facts): ReasoningCase {
           : compare(start - 1, end + 1);
       const first = `${tuple(block)}을 가리면 두 쌍이 모두 끊어진다. ${check.text}`;
       if (check.fall) {
-        proof.push(
+        touching.push(
           `${first} 새로 이웃한 두 수가 거꾸로 놓여 있으므로 안 된다.`,
         );
         continue;
       }
       const visible = asMixed.filter((_, i) => !block.includes(i + 1));
       ways.push(block);
-      proof.push(
+      touching.push(
         `${first} 실제로 ${visible.join(", ")} 순서로 보여 조건에 맞는다.`,
       );
     }
+    for (const [open, blocks] of untouched) {
+      const which =
+        blocks.length === 1
+          ? `${blocks[0]}을`
+          : `${blocks.join(", ")} 중 어느 묶음을`;
+      proof.push(
+        `${which} 가려도 ${pair(open)}이 그대로 이웃하고 ${asMixed[open - 1]}이 ${asMixed[open]}보다 크므로 안 된다.`,
+      );
+    }
+    proof.push(...touching);
     if (!ways.length)
       proof.push(
         `${k}장을 이어서 가리는 경우도 모두 안 되므로 ${k + 1}장을 살펴야 한다.`,
@@ -123,7 +133,7 @@ function make([denominator, cards]: Facts): ReasoningCase {
     parameters: { denominator, cards },
     branch: together
       ? "거꾸로 놓인 두 쌍이 한 카드를 공유함"
-      : "거꾸로 놓인 두 쌍이 서로 떨어져 있음",
+      : "거꾸로 놓인 두 쌍에 겹치는 카드가 없음",
     content: `왼쪽부터 번호가 $1$번, $2$번, …, $6$번인 카드에 차례로 ${printed.join(", ")}이 적혀 있습니다. 한 장이나 이웃한 여러 장을 이어서 가려 남은 수가 왼쪽부터 작은 순서로 보이게 합니다. 같은 수가 이어져도 됩니다. 가장 적게 가릴 때의 장수와 그때 가릴 수 있는 카드 번호의 묶음을 모두 구하고 이유를 설명하세요.`,
     answer,
     steps: [
