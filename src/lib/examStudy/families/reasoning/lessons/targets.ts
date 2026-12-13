@@ -4527,6 +4527,121 @@ export const lessonTargets = {
     section: "구의 겉넓이와 부피",
     concepts: ["m1-07-06-c1", "m1-07-06-c2", "m1-07-06-c4"],
   },
+  "m2-lesson-high-reciprocal-places": {
+    grade: "중2",
+    section: "유리수와 소수",
+    concepts: ["m2-01-01-c4", "m2-01-01-c5", "m2-01-01-c6"],
+  },
+  "m2-lesson-high-period-record": {
+    grade: "중2",
+    section: "순환소수",
+    concepts: ["m2-01-02-c2", "m2-01-02-c5"],
+  },
+  "m2-lesson-high-reversed-period": {
+    grade: "중2",
+    section: "순환소수를 포함한 식의 계산",
+    concepts: ["m2-01-04-c3", "m2-01-04-c4"],
+  },
+  "m2-lesson-high-residual-prime": {
+    grade: "중2",
+    section: "지수법칙",
+    concepts: ["m2-01-05-c4", "m2-01-05-c5", "m2-01-05-c6", "m2-01-05-c7"],
+  },
+  "m2-lesson-high-monomial-slots": {
+    grade: "중2",
+    section: "단항식의 곱셈과 나눗셈",
+    concepts: ["m2-01-06-c1", "m2-01-06-c3", "m2-01-06-c4", "m2-01-06-c5"],
+  },
+  "m2-lesson-high-nested-positions": {
+    grade: "중2",
+    section: "다항식의 덧셈과 뺄셈",
+    concepts: ["m2-01-07-c3", "m2-01-07-c4", "m2-01-07-c5"],
+  },
+  "m2-lesson-high-mirrored-input": {
+    grade: "중2",
+    section: "다항식의 곱셈과 나눗셈",
+    concepts: ["m2-01-08-c4", "m2-01-08-c5", "m2-01-08-c6", "m2-01-08-c8"],
+  },
+  "m2-lesson-high-same-quadrants": {
+    grade: "중2",
+    section: "일차함수의 그래프의 성질",
+    concepts: ["m2-04-04-c1", "m2-04-04-c2", "m2-04-04-c4", "m2-04-04-c7"],
+  },
+  "m2-lesson-high-repair-data": {
+    grade: "중2",
+    section: "일차함수의 식 구하기",
+    concepts: ["m2-04-05-c2", "m2-04-05-c3"],
+  },
+  "m2-lesson-high-integer-intercepts": {
+    grade: "중2",
+    section: "일차함수와 일차방정식",
+    concepts: ["m2-04-08-c3", "m2-04-08-c5", "m2-04-08-c6", "m2-04-08-c7"],
+  },
+  "m2-lesson-high-system-log": {
+    grade: "중2",
+    section: "일차함수의 그래프와 연립방정식의 해",
+    concepts: ["m2-04-09-c2", "m2-04-09-c4", "m2-04-09-c5", "m2-04-09-c6"],
+  },
+  "m2-lesson-high-box-missing-edge": {
+    grade: "중2",
+    section: "닮은 도형",
+    concepts: ["m2-06-01-c7", "m2-06-01-c8"],
+  },
+  "m2-lesson-high-two-projections": {
+    grade: "중2",
+    section: "삼각형의 닮음 조건",
+    concepts: ["m2-06-02-c4", "m2-06-02-c7", "m2-06-02-c9"],
+  },
+  "m2-lesson-high-crossbar-intersection": {
+    grade: "중2",
+    section: "삼각형에서 평행선 사이의 선분의 길이의 비",
+    concepts: ["m2-07-01-c2", "m2-07-01-c3", "m2-07-01-c5", "m2-07-01-c6"],
+  },
+  "m2-lesson-high-nested-bisectors": {
+    grade: "중2",
+    section: "삼각형의 각의 이등분선",
+    concepts: ["m2-07-02-c2", "m2-07-02-c3"],
+  },
+  "m2-lesson-high-two-trapezoids": {
+    grade: "중2",
+    section: "평행선 사이의 선분의 길이의 비",
+    concepts: ["m2-07-03-c2", "m2-07-03-c4"],
+  },
+  "m2-lesson-high-corner-perimeters": {
+    grade: "중2",
+    section: "삼각형의 두 변의 중점을 연결한 선분",
+    concepts: ["m2-07-04-c2"],
+  },
+  "m2-lesson-high-centroid-trade": {
+    grade: "중2",
+    section: "삼각형의 무게중심",
+    concepts: ["m2-07-05-c5", "m2-07-05-c6"],
+  },
+  "m2-lesson-high-equal-capacity": {
+    grade: "중2",
+    section: "닮은 도형의 넓이의 비와 부피의 비",
+    concepts: ["m2-07-06-c5", "m2-07-06-c6"],
+  },
+  "m2-lesson-high-moving-longest": {
+    grade: "중2",
+    section: "피타고라스 정리",
+    concepts: ["m2-08-01-c5", "m2-08-01-c9"],
+  },
+  "m2-lesson-high-rectangle-records": {
+    grade: "중2",
+    section: "피타고라스 정리의 활용",
+    concepts: ["m2-08-02-c7"],
+  },
+  "m2-lesson-high-relay-positions": {
+    grade: "중2",
+    section: "여러 가지 경우의 수",
+    concepts: ["m2-09-02-c2"],
+  },
+  "m2-lesson-high-color-return": {
+    grade: "중2",
+    section: "확률의 계산",
+    concepts: ["m2-09-04-c1", "m2-09-04-c2", "m2-09-04-c5"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =

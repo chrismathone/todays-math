@@ -43,4 +43,5 @@ export { m2AccessLessons } from "./lessons/m2Access";
 export { m1MiddleLessons } from "./lessons/m1Middle";
 export { m2MiddleLessons } from "./lessons/m2Middle";
 export { m1HighLessons } from "./lessons/m1High";
+export { m2HighLessons } from "./lessons/m2High";
 export { m2StandardLessons } from "./lessons/m2Standard";
