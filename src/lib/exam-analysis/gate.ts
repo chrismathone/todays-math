@@ -17,6 +17,7 @@ export const EXAM_ANALYSIS_API = "/api/exam-analysis";
 export function examAnalysisAllowed(
   account: Pick<AccountAccess, "approvalStatus" | "menus" | "isSuperAdmin"> & {
     id?: string | null;
+    branchId?: string | null;
   },
   open: boolean = EXAM_ANALYSIS_OPEN,
 ): boolean {

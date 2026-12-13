@@ -80,15 +80,27 @@ export const EXAM_ANALYSIS_PREVIEW_ACCOUNT_IDS: readonly string[] = [
   "af5b2c2f-f4f7-4d64-8f17-b71c6c3f290a",
 ];
 
-/** 열기 전 기출분석을 쓰는 사람인가 — 최고관리자 또는 미리 쓰는 계정 */
+/**
+ * 열기 전에 기출분석을 미리 쓰는 지점(오늘 수학 `branch.id`) — 원장님 2026-12-13 «침산지점 선생님에게는 전부
+ * 기출분석 연결시켜»(인재원 침산). 이 지점 계정은 모두 미리 쓰는 계정과 같다 — 새로 들어온 선생님도. 메뉴는 개인 ∩ 지점
+ * 메뉴대로라 개인 메뉴에서 기출분석을 끈 사람은 그대로 꺼진다.
+ */
+export const EXAM_ANALYSIS_PREVIEW_BRANCH_IDS: readonly string[] = [
+  "becaa316-e636-42e9-9d09-08b133e0b094",
+];
+
+/** 열기 전 기출분석을 쓰는 사람인가 — 최고관리자 · 미리 쓰는 계정 · 미리 쓰는 지점의 계정 */
 export function examAnalysisPreviewer(account: {
   id?: string | null;
+  branchId?: string | null;
   isSuperAdmin?: boolean | null;
 }): boolean {
   return (
     account.isSuperAdmin === true ||
     (typeof account.id === "string" &&
-      EXAM_ANALYSIS_PREVIEW_ACCOUNT_IDS.includes(account.id))
+      EXAM_ANALYSIS_PREVIEW_ACCOUNT_IDS.includes(account.id)) ||
+    (typeof account.branchId === "string" &&
+      EXAM_ANALYSIS_PREVIEW_BRANCH_IDS.includes(account.branchId))
   );
 }
 
@@ -129,7 +141,11 @@ export function englishExtractUsable(
 
 /** 아직 모두에게 열지 않은 메뉴 — 최고관리자(· 미리 쓰는 계정)가 아니면 서비스에서 끈 메뉴로 본다(지점 원장의 메뉴 고르기에도 안 보인다). */
 export function workspacePreviewMenusUnavailable(
-  account: { id?: string | null; isSuperAdmin?: boolean | null },
+  account: {
+    id?: string | null;
+    branchId?: string | null;
+    isSuperAdmin?: boolean | null;
+  },
   open: boolean = EXAM_ANALYSIS_OPEN,
 ): WorkspaceMenu[] {
   return open || examAnalysisPreviewer(account) ? [] : ["examAnalysis"];
