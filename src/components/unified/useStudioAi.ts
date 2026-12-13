@@ -26,6 +26,7 @@ import {
 
 import { StudioAiQueue } from "./studioAiQueue";
 import { growPageBoxes } from "@/lib/mathgen/growPageBoxes";
+import { studioDemoPageBoxes } from "@/lib/studio-demo/replayPage";
 import type { DevAiDetectedGrade } from "@/lib/dev-ai/contracts";
 import {
   assembleOcrText,
@@ -885,28 +886,31 @@ export function useStudioAi({
       let invalid = 0;
       // 크롭 전에 넓힌다 — 단의 마지막 문제는 아래로, 두 단 지면은 홈 쪽으로(원장님 2026-12-04 «16번»).
       // 이미 있는 크롭(원장님이 고친 영역 포함)은 바꾸지 않고 장애물로만 쓴다.
-      const probe = studioInkProbe(page.canvas);
-      const boxes = growPageBoxes(
-        recognized.map((item) => item.bbox),
-        {
-          ink: probe?.ink ?? null,
-          printInk: probe?.printInk ?? null,
-          // 보기 다섯이 다 읽힌 객관식은 아래로 넓히지 않는다 — 보기 아래 손글씨 풀이를 끌어오지 않게(원장님 2026-12-13)
-          // 서술형도 넓히지 않는다 — 발문 아래가 학생 풀이 자리라 연필 손글씨를 끌어왔다(원장님 2026-12-13 서술형 2)
-          settled: recognized.map(
-            (item) =>
-              item.questionType === "descriptive" ||
-              (item.ocr?.choiceGroups?.length === 5 &&
-                !item.ocr.choicesMissing),
-          ),
-          fixed: existing.map(({ rect }) => ({
-            left: rect.x * 1000,
-            top: rect.y * 1000,
-            width: rect.width * 1000,
-            height: rect.height * 1000,
-          })),
-        },
-      );
+      const replayBoxes = studioDemoPageBoxes(response);
+      const probe = replayBoxes ? null : studioInkProbe(page.canvas);
+      const boxes =
+        replayBoxes ??
+        growPageBoxes(
+          recognized.map((item) => item.bbox),
+          {
+            ink: probe?.ink ?? null,
+            printInk: probe?.printInk ?? null,
+            // 보기 다섯이 다 읽힌 객관식은 아래로 넓히지 않는다 — 보기 아래 손글씨 풀이를 끌어오지 않게(원장님 2026-12-13)
+            // 서술형도 넓히지 않는다 — 발문 아래가 학생 풀이 자리라 연필 손글씨를 끌어왔다(원장님 2026-12-13 서술형 2)
+            settled: recognized.map(
+              (item) =>
+                item.questionType === "descriptive" ||
+                (item.ocr?.choiceGroups?.length === 5 &&
+                  !item.ocr.choicesMissing),
+            ),
+            fixed: existing.map(({ rect }) => ({
+              left: rect.x * 1000,
+              top: rect.y * 1000,
+              width: rect.width * 1000,
+              height: rect.height * 1000,
+            })),
+          },
+        );
       for (const [index, item] of recognized.entries()) {
         const rect = studioAiRect(boxes[index]);
         if (!rect) {

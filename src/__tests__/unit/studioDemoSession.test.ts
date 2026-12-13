@@ -6,10 +6,12 @@ import {
   type StudioDemoPayload,
 } from "@/components/unified/studioDemo";
 import type { StudioDemoEntry } from "@/contracts/studioDemo.contract";
+import { studioDemoPageBoxes } from "@/lib/studio-demo/replayPage";
+import { studioAiRect } from "@/components/unified/studioAiHelpers";
+import { studioPixelRect } from "@/components/unified/studioHelpers";
 
 /**
- * 문제 추출 시연(원장님 2026-11-11) — 시연 PDF 에 대한 AI 요청은 녹화본의 응답을 **실제 걸린 시간의 절반** 뒤에
- * 돌려주고, 녹화본에 없는 요청은 실제로 보내 그 응답을 녹화본에 덧붙인다. 화면은 진짜와 같은 길을 걷는다.
+ * 이 테스트에서는 녹화 시간의 절반을 기다린다. 실제 작업별 시간은 studioDemoPace에서 검증한다.
  */
 const flat = (value: number) => Array<number>(256).fill(value);
 const hex = (char: string) => char.repeat(64);
@@ -56,6 +58,103 @@ function setup(
 const read = async (response: Response) => response.json();
 
 describe("시연 녹화본 재생", () => {
+  it("지문이 더 가까워도 문항 번호가 다르면 건너뛴다", async () => {
+    const recorded = (number: number, value: number) =>
+      entry({
+        fingerprint: flat(value),
+        body: { result: { ocr: { number } } },
+      });
+    const { session, forward } = setup([recorded(5, 100), recorded(9, 104)], {
+      image: hex("b"),
+      fingerprint: flat(100),
+      aspect: 2,
+    });
+    const response = await session.intercept(
+      payload({
+        ocr: {
+          number: 9,
+          blocks: [],
+          choiceGroups: [],
+          subQuestions: [],
+          confidence: "low",
+          choicesLayout: "auto",
+          bodyMissing: true,
+          choicesMissing: false,
+        },
+      }),
+      forward,
+      new AbortController().signal,
+    );
+    expect(await read(response)).toMatchObject({
+      result: { ocr: { number: 9 } },
+    });
+    expect(forward).not.toHaveBeenCalled();
+  });
+
+  it("재생한 쪽에만 손으로 조정한 영역을 복원하고 녹화본 자체는 바꾸지 않는다", async () => {
+    const image =
+      "267530c6e83fe6aa700f59c2df0401674504b702da29fd615b09be348165dac5";
+    const problems = [1, 2, 3, 4, 5].map((number) => ({ number }));
+    const body = {
+      action: "page-ocr",
+      result: { detectionOnly: true, problems },
+    };
+    const { session, forward, onRecord } = setup(
+      [entry({ action: "page-ocr", image, body })],
+      { image },
+    );
+    const replay = await read(
+      await session.intercept(
+        payload({ action: "page-ocr" }),
+        forward,
+        new AbortController().signal,
+      ),
+    );
+    const boxes = studioDemoPageBoxes(replay);
+    expect(boxes).toHaveLength(5);
+    // 자동으로 아래쪽이 넓어졌던 3번도 녹화할 때와 같은 픽셀에서 끝난다.
+    expect(studioPixelRect(studioAiRect(boxes![2])!, 1531, 2200)).toEqual({
+      x: 131,
+      y: 1555,
+      width: 616,
+      height: 266,
+    });
+    expect(
+      studioDemoPageBoxes({ ...replay, studioDemoPage: undefined }),
+    ).toBeNull();
+    expect(
+      studioDemoPageBoxes({ ...replay, studioDemoPage: hex("e") }),
+    ).toBeNull();
+    expect(studioDemoPageBoxes({ ...replay, action: "ocr" })).toBeNull();
+    expect(
+      studioDemoPageBoxes({
+        ...replay,
+        result: { ...replay.result, detectionOnly: false },
+      }),
+    ).toBeNull();
+    expect(
+      studioDemoPageBoxes({
+        ...replay,
+        result: { ...replay.result, problems: [...problems].reverse() },
+      }),
+    ).toBeNull();
+    expect(
+      studioDemoPageBoxes({
+        ...replay,
+        result: {
+          ...replay.result,
+          problems: [
+            { number: 1, questionType: "descriptive" },
+            ...problems.slice(1),
+          ],
+        },
+      }),
+    ).toBeNull();
+    expect(session.entries()[0].body).not.toHaveProperty("studioDemoPage");
+    expect(onRecord).not.toHaveBeenCalled();
+    expect(forward).not.toHaveBeenCalled();
+  });
+
   it("같은 그림의 요청은 녹화된 응답을 실제 시간의 절반 뒤에 돌려주고 서버로 보내지 않는다", async () => {
     const { session, waits, forward } = setup([entry()], {
       image: hex("a"),

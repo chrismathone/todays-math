@@ -27,14 +27,15 @@ export const STUDIO_DEMO_FAST_PACE: StudioDemoPace = {
 };
 
 /**
- * 🔧 문제 추출 시연에서 작업 종류마다 따로 둔 빠르기 — 원장님 2026-12-13 «전체 문제를 20초 정도 · 전체 그림을 10초».
- * 작업실은 AI 요청을 둘씩 동시에 보낸다(`StudioAiQueue` concurrency 2) — 문자 인식 20문항 = 10차례 × 2초 ≈ 20초,
- * 그림 서너 개 = 2차례 × 4~5초 ≈ 10초. 여기 없는 종류(쪽 인식 · 해설)는 원본의 빠르기(`STUDIO_DEMO_FAST_PACE`)를 쓴다.
+ * 문제 추출 녹화본도 기출분석과 비슷한 30~40초에 끝낸다. StudioAiQueue가 둘씩 처리하므로
+ * 6쪽 읽기 약 3초 + 20문항 문자 인식 21~22.5초 + 그림 서너 개 9~10초에 화면 처리 시간이 더해진다.
+ * 직접 누르는 해설 생성은 기존 원본 속도를 쓴다.
  */
 export const STUDIO_DEMO_ACTION_PACE: Partial<Record<string, StudioDemoPace>> =
   {
-    ocr: { speed: 1, minMs: 2_000, maxMs: 2_000 },
-    "figure-redraw": { speed: 0.3, minMs: 4_000, maxMs: 5_000 },
+    "page-ocr": { speed: 0.2, minMs: 1_000, maxMs: 1_200 },
+    ocr: { speed: 0.4, minMs: 2_100, maxMs: 2_250 },
+    "figure-redraw": { speed: 0.3, minMs: 4_500, maxMs: 5_000 },
   };
 
 /** 기출분석의 녹화 응답은 분석 · 메타 · 총평 모두 호출당 5초다. */
