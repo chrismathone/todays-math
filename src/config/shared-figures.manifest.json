@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "d57cb5692e3c195f6c743f4c38a22169d33717e7",
+  "sourceCommit": "6c5726aae479f5fad9a1ead4c90f38914ea77437",
   "entries": {
     "/figures-svg/1318/q10.svg": {
       "objectPath": "v1/70834fda98386e848b39a64db9af92c9350e3890c71f51dec26845f6d7c32412/figures-svg/1318/q10.svg",
@@ -5329,6 +5329,42 @@
       "mimeType": "image/svg+xml",
       "size": 30818,
       "sha256": "640599e4df6fc3d7c8dd32cf7ffbae01c2650bc594bbb7ebb2f3744b7f4bd313"
+    },
+    "/figures-svg/lecture-checks/0bd076251d6b3434c2869c782c8c1b5de68d89335fb600e4e17d784cd0739ae0.svg": {
+      "objectPath": "v1/0bd076251d6b3434c2869c782c8c1b5de68d89335fb600e4e17d784cd0739ae0/figures-svg/lecture-checks/0bd076251d6b3434c2869c782c8c1b5de68d89335fb600e4e17d784cd0739ae0.svg",
+      "mimeType": "image/svg+xml",
+      "size": 2769,
+      "sha256": "0bd076251d6b3434c2869c782c8c1b5de68d89335fb600e4e17d784cd0739ae0"
+    },
+    "/figures-svg/lecture-checks/1ba1515496b9b1bc124cd21f8fdb5da5696d7c9a716a01f7202277cf059a09c7.svg": {
+      "objectPath": "v1/1ba1515496b9b1bc124cd21f8fdb5da5696d7c9a716a01f7202277cf059a09c7/figures-svg/lecture-checks/1ba1515496b9b1bc124cd21f8fdb5da5696d7c9a716a01f7202277cf059a09c7.svg",
+      "mimeType": "image/svg+xml",
+      "size": 2769,
+      "sha256": "1ba1515496b9b1bc124cd21f8fdb5da5696d7c9a716a01f7202277cf059a09c7"
+    },
+    "/figures-svg/lecture-checks/4e9403d863beec0154c978c69f886fa63600019f2a1f4871da6db2cbf0a86b7f.svg": {
+      "objectPath": "v1/4e9403d863beec0154c978c69f886fa63600019f2a1f4871da6db2cbf0a86b7f/figures-svg/lecture-checks/4e9403d863beec0154c978c69f886fa63600019f2a1f4871da6db2cbf0a86b7f.svg",
+      "mimeType": "image/svg+xml",
+      "size": 1017,
+      "sha256": "4e9403d863beec0154c978c69f886fa63600019f2a1f4871da6db2cbf0a86b7f"
+    },
+    "/figures-svg/lecture-checks/8fb65d79612aa6f5a3a1d0ec27e31ba569b6b25301641d8385f39b908e975381.svg": {
+      "objectPath": "v1/8fb65d79612aa6f5a3a1d0ec27e31ba569b6b25301641d8385f39b908e975381/figures-svg/lecture-checks/8fb65d79612aa6f5a3a1d0ec27e31ba569b6b25301641d8385f39b908e975381.svg",
+      "mimeType": "image/svg+xml",
+      "size": 2769,
+      "sha256": "8fb65d79612aa6f5a3a1d0ec27e31ba569b6b25301641d8385f39b908e975381"
+    },
+    "/figures-svg/lecture-checks/a81eefc896306cd0a029162a3953af067a7b82aa8494b18223472a8d9b033265.svg": {
+      "objectPath": "v1/a81eefc896306cd0a029162a3953af067a7b82aa8494b18223472a8d9b033265/figures-svg/lecture-checks/a81eefc896306cd0a029162a3953af067a7b82aa8494b18223472a8d9b033265.svg",
+      "mimeType": "image/svg+xml",
+      "size": 1017,
+      "sha256": "a81eefc896306cd0a029162a3953af067a7b82aa8494b18223472a8d9b033265"
+    },
+    "/figures-svg/lecture-checks/fd568e0e4130611ff72dd3af28bf74c3d7e13d3d5de4c67f1c82d6177ffaaa25.svg": {
+      "objectPath": "v1/fd568e0e4130611ff72dd3af28bf74c3d7e13d3d5de4c67f1c82d6177ffaaa25/figures-svg/lecture-checks/fd568e0e4130611ff72dd3af28bf74c3d7e13d3d5de4c67f1c82d6177ffaaa25.svg",
+      "mimeType": "image/svg+xml",
+      "size": 1017,
+      "sha256": "fd568e0e4130611ff72dd3af28bf74c3d7e13d3d5de4c67f1c82d6177ffaaa25"
     },
     "/figures-svg/rpm/019fd1d5-409c-77cb-8cd8-c499b66e664c/0.svg": {
       "objectPath": "v1/c1b66689be5e5f9787389492283818d5c361505257491e592ff5202cf46be214/figures-svg/rpm/019fd1d5-409c-77cb-8cd8-c499b66e664c/0.svg",
