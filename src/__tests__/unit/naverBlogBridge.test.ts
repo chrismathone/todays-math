@@ -1,54 +1,114 @@
 /**
  * 총평 «복사» → 네이버 블로그 확장 넘기기(원장님 2026-12-13 «글쓰기에서 붙여넣기까지만»).
- * 확장이 없으면 아무것도 보내지 않는다 · 같은 출처로만 보낸다 · 제목 꼴.
+ * 확장이 답하면 넘긴 것 · 답이 없으면 확장이 없는 것 · 같은 출처로만 · 제목 꼴.
+ * 확장 쪽(`extensions/naver-blog/bridge.js`)을 그대로 띄워 답장까지 본다.
  */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
-  NAVER_BLOG_EXTENSION_ATTR,
   NAVER_BLOG_MAX_HTML_CHARS,
   NAVER_BLOG_MESSAGE_TYPE,
-  naverBlogExtensionReady,
   naverBlogTitle,
   sendToNaverBlog,
 } from "@/lib/exam-analysis/naverBlogBridge";
 
+const payload = { title: "제목", html: "<p>본문</p>", plain: "본문" };
+const bridgeSource = readFileSync(
+  join(process.cwd(), "extensions/naver-blog/bridge.js"),
+  "utf8",
+);
+
+/** jsdom 의 postMessage 는 source 를 안 채운다 — 브라우저처럼 같은 창을 source 로 실어 보낸다 */
+function realisticPostMessage() {
+  return vi.spyOn(window, "postMessage").mockImplementation((data: unknown) => {
+    setTimeout(() =>
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          data,
+          origin: window.location.origin,
+          source: window,
+        }),
+      ),
+    );
+  });
+}
+
+const listeners: Array<(e: MessageEvent) => void> = [];
+function installBridge(sendMessage: (m: unknown) => void) {
+  const add = vi.spyOn(window, "addEventListener");
+  new Function("chrome", bridgeSource)({ runtime: { sendMessage } });
+  for (const call of add.mock.calls)
+    if (call[0] === "message")
+      listeners.push(call[1] as (e: MessageEvent) => void);
+  add.mockRestore();
+}
+
 afterEach(() => {
-  document.documentElement.removeAttribute(NAVER_BLOG_EXTENSION_ATTR);
+  for (const l of listeners.splice(0)) window.removeEventListener("message", l);
   vi.restoreAllMocks();
 });
 
-const payload = { title: "제목", html: "<p>본문</p>", plain: "본문" };
-
 describe("naverBlogBridge", () => {
-  it("확장이 없으면 보내지 않는다", () => {
-    const post = vi.spyOn(window, "postMessage");
-    expect(naverBlogExtensionReady(document)).toBe(false);
-    expect(sendToNaverBlog(window, payload)).toBe(false);
-    expect(post).not.toHaveBeenCalled();
+  it("확장이 없으면 답이 없어 false", async () => {
+    realisticPostMessage();
+    await expect(sendToNaverBlog(window, payload, 50)).resolves.toBe(false);
   });
 
-  it("확장이 있으면 같은 출처로 한 번 보낸다", () => {
-    document.documentElement.setAttribute(NAVER_BLOG_EXTENSION_ATTR, "1");
+  it("확장이 있으면 넘기고 답을 받아 true", async () => {
+    realisticPostMessage();
+    const sendMessage = vi.fn();
+    installBridge(sendMessage);
+    await expect(sendToNaverBlog(window, payload, 500)).resolves.toBe(true);
+    expect(sendMessage).toHaveBeenCalledWith({
+      kind: "paste-to-naver-blog",
+      ...payload,
+    });
+  });
+
+  it("같은 출처로 한 번 보낸다", async () => {
     const post = vi.spyOn(window, "postMessage").mockImplementation(() => {});
-    expect(sendToNaverBlog(window, payload)).toBe(true);
+    await sendToNaverBlog(window, payload, 10);
     expect(post).toHaveBeenCalledTimes(1);
-    expect(post).toHaveBeenCalledWith(
-      { type: NAVER_BLOG_MESSAGE_TYPE, version: 1, ...payload },
-      window.location.origin,
-    );
+    expect(post.mock.calls[0][0]).toMatchObject({
+      type: NAVER_BLOG_MESSAGE_TYPE,
+      version: 1,
+      ...payload,
+    });
+    expect(post.mock.calls[0][1]).toBe(window.location.origin);
   });
 
-  it("본문이 비었거나 상한을 넘으면 보내지 않는다", () => {
-    document.documentElement.setAttribute(NAVER_BLOG_EXTENSION_ATTR, "1");
+  it("다른 창이 보낸 메시지에는 확장이 움직이지 않는다", () => {
+    const sendMessage = vi.fn();
+    installBridge(sendMessage);
+    for (const l of listeners)
+      l(
+        new MessageEvent("message", {
+          data: {
+            type: NAVER_BLOG_MESSAGE_TYPE,
+            version: 1,
+            id: "x",
+            ...payload,
+          },
+          origin: "https://evil.test",
+          source: null,
+        }),
+      );
+    expect(sendMessage).not.toHaveBeenCalled();
+  });
+
+  it("본문이 비었거나 상한을 넘으면 보내지 않는다", async () => {
     const post = vi.spyOn(window, "postMessage").mockImplementation(() => {});
-    expect(sendToNaverBlog(window, { ...payload, html: "" })).toBe(false);
-    expect(
+    await expect(
+      sendToNaverBlog(window, { ...payload, html: "" }),
+    ).resolves.toBe(false);
+    await expect(
       sendToNaverBlog(window, {
         ...payload,
         html: "x".repeat(NAVER_BLOG_MAX_HTML_CHARS + 1),
       }),
-    ).toBe(false);
+    ).resolves.toBe(false);
     expect(post).not.toHaveBeenCalled();
   });
 

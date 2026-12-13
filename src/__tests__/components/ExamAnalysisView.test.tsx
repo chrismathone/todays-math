@@ -1181,8 +1181,13 @@ describe("AI 시험 총평(ea-commentary)", () => {
           calls.filter((c) => c.url.endsWith("/article-copy")),
         ).toHaveLength(1),
       );
+      // 복사 뒤 블로그 확장의 답을 잠깐 기다린다(없으면 복사만) — 그 뒤 단추가 돌아온다
       expect(
-        within(bar).getByRole("button", { name: "블로그용 총평지" }),
+        await within(bar).findByRole(
+          "button",
+          { name: "블로그용 총평지" },
+          { timeout: 3000 },
+        ),
       ).toBeEnabled();
     } finally {
       if (heights)

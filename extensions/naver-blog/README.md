@@ -25,7 +25,7 @@
 | 파일 | 하는 일 |
 |---|---|
 | `manifest.json` | 붙는 곳: 오늘의수학(`today.aywa.co.kr` · 개발 `localhost:3000`) · 네이버 블로그 |
-| `bridge.js` | 오늘의수학 화면에서 «복사 끝» 메시지를 받아 넘긴다 |
+| `bridge.js` | 오늘의수학 화면에서 «복사 끝» 메시지를 받아 넘기고 받았다고 답한다 |
 | `background.js` | 글쓰기 탭을 열고, 열리면 `paste.js` 를 넣는다 |
 | `paste.js` | 스마트에디터 ONE 에 붙여넣기 · 안내 띠 |
 
