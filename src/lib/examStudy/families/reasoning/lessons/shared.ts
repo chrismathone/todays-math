@@ -1,4 +1,4 @@
-import type { CoreDifficulty } from "@/contracts/difficulty";
+import type { ReasoningDifficulty } from "@/contracts/difficulty";
 import { requireCondition, variants, written } from "../foundations/shared";
 import { reasoningJosa } from "../reasoningJosa";
 import type { MethodMark, ReasoningCase } from "../types";
@@ -51,7 +51,7 @@ export function range(first: number, last: number) {
 
 type Task = {
   title: string;
-  difficulty: Exclude<CoreDifficulty, "연산">;
+  difficulty: ReasoningDifficulty;
   insight: string;
   branches: readonly [string, string];
   /** Each @ is one visible number, in reading order, including inside TeX. */

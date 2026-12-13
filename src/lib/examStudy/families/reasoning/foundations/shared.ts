@@ -1,4 +1,3 @@
-import type { CoreDifficulty } from "@/contracts/difficulty";
 import { reasoningJosa } from "../reasoningJosa";
 import type { MethodMark, ReasoningCase, ReasoningFamily } from "../types";
 
@@ -33,11 +32,7 @@ type PrintedProof = {
   methods: readonly (readonly string[])[];
 };
 
-type WrittenTask = Omit<
-  ReasoningFamily,
-  "solve" | "methodEvidence" | "difficulty"
-> & {
-  difficulty: Exclude<CoreDifficulty, "연산">;
+type WrittenTask = Omit<ReasoningFamily, "solve" | "methodEvidence"> & {
   inspect(content: string): PrintedProof;
 };
 
