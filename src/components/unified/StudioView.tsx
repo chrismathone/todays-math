@@ -2312,8 +2312,10 @@ export default function StudioView({
         setInspectedPages(restored.inspectedPages);
         setGrade(restored.grade);
         setLevel(restored.level);
+        // 원본이 있는 작업을 «자료 가져오기»로 되살리지 않는다 — 원본은 열렸는데 빈 업로드 칸만 보였다(원장님 2026-12-13
+        // «문제 추출로 열기 — 아무것도 없음»: 지난 단계 요청이 «가져오기»로 돌린 상태가 그대로 저장돼 있었다).
         setStep(
-          !activePageOrder(restoredOrder).length && restored.step !== "upload"
+          restored.step === "upload" || !activePageOrder(restoredOrder).length
             ? "order"
             : restored.step,
         );

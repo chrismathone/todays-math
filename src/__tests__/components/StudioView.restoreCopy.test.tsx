@@ -122,6 +122,28 @@ describe("작업실 — 이전 작업 되살리기 문구", () => {
     );
   });
 
+  it("원본이 있는 작업은 «자료 가져오기» 단계로 저장돼 있어도 «쪽 순서»로 되살린다(2026-12-13)", async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+      new Proxy({}, { get: () => vi.fn() }) as CanvasRenderingContext2D,
+    );
+    vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue(
+      "data:image/png;base64,c291cmNl",
+    );
+    saved.current = Promise.resolve({
+      data: {
+        ...session,
+        sources: [{ id: "s1", name: "예제", kind: "sample", pages: 1 }],
+        step: "upload",
+      },
+      originals: new Map(),
+    });
+    renderStudio();
+    expect(
+      await screen.findByText("이전 문제 추출 작업을 복원했습니다."),
+    ).toBeTruthy();
+    expect(screen.queryByText("문제로 만들 자료를 가져오세요")).toBeNull();
+  });
+
   it("지점 추출 자료 저장은 비공개 기본 확인창을 거쳐 공개 범위를 전송한다", async () => {
     Object.defineProperty(HTMLDialogElement.prototype, "showModal", {
       configurable: true,
@@ -139,7 +161,7 @@ describe("작업실 — 이전 작업 되살리기 문구", () => {
       data: {
         ...session,
         sources: [{ id: "s1", name: "예제", kind: "sample", pages: 1 }],
-        step: "upload",
+        step: "crop",
       },
       originals: new Map(),
     });
