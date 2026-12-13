@@ -35,6 +35,8 @@ function compile(source: Sources) {
     ...source.g3MediumFamilies,
     ...source.m3MediumFamilies,
     ...source.g6DepthFamilies,
+    ...source.g6RatiosFamilies,
+    ...source.g3SharesFamilies,
     ...source.g5MediumFamilies,
     ...source.g4DepthFamilies,
     ...source.m1DepthFamilies,

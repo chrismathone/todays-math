@@ -115,6 +115,36 @@ export const g6DepthAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g6-tile-line": ["e6-1-4-3-c4", "e6-1-4-3-c5"],
 };
 
+export const g6RatiosAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g6-ratios-rehearsal": ["e6-1-4-5-c1", "e6-1-4-5-c3"],
+  "reasoning-g6-ratios-workshop": ["e6-1-4-5-c1", "e6-1-4-5-c4"],
+  "reasoning-g6-ratios-digit-repair": ["e6-2-4-1-c3", "e6-2-4-1-c5"],
+  "reasoning-g6-ratios-number-pairs": ["e6-2-4-1-c3", "e6-2-4-1-c6"],
+  "reasoning-g6-ratios-notebook": ["e6-2-4-2-c1", "e6-2-4-2-c3"],
+  "reasoning-g6-ratios-duet": ["e6-2-4-2-c1", "e6-2-4-2-c2"],
+  "reasoning-g6-ratios-play-boxes": ["e6-2-4-3-c1", "e6-2-4-3-c6"],
+  "reasoning-g6-ratios-dot-cards": ["e6-2-4-3-c1", "e6-2-4-3-c2"],
+  "reasoning-g6-ratios-one-entry": ["e6-2-4-4-c2", "e6-2-4-4-c3"],
+  "reasoning-g6-ratios-ordered-gaps": ["e6-2-4-4-c1", "e6-2-4-4-c2"],
+};
+
+export const g3SharesAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g3-shares-scraps": ["e3-1-6-3-c1", "e3-1-6-3-c2"],
+  "reasoning-g3-shares-pouch": ["e3-1-6-3-c1", "e3-1-6-3-c2"],
+  "reasoning-g3-shares-middle": ["e3-1-6-7-c1", "e3-1-6-7-c2"],
+  "reasoning-g3-shares-records": ["e3-1-6-7-c1", "e3-1-6-7-c2"],
+  "reasoning-g3-shares-marbles": ["e3-2-4-1-c1", "e3-2-4-1-c2"],
+  "reasoning-g3-shares-cartons": ["e3-2-4-1-c1", "e3-2-4-1-c3"],
+  "reasoning-g3-shares-misread": ["e3-2-4-2-c1", "e3-2-4-2-c2"],
+  "reasoning-g3-shares-matches": ["e3-2-4-2-c1", "e3-2-4-2-c2"],
+  "reasoning-g3-shares-turns": ["e3-2-4-4-c2", "e3-2-4-4-c5"],
+  "reasoning-g3-shares-tiles": ["e3-2-4-4-c2", "e3-2-4-4-c5"],
+  "reasoning-g3-shares-notebook": ["e3-2-4-5-c1", "e3-2-4-5-c2"],
+  "reasoning-g3-shares-jumps": ["e3-2-4-5-c2"],
+  "reasoning-g3-shares-cover": ["e3-2-4-6-c2", "e3-2-4-6-c3"],
+  "reasoning-g3-shares-dots": ["e3-2-4-6-c1", "e3-2-4-6-c3"],
+};
+
 export const m3MediumAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m3-root-claim": ["m3-01-01-c1", "m3-01-01-c8"],
   "reasoning-m3-single-input": ["m3-01-01-c5", "m3-01-01-c10"],
@@ -524,6 +554,8 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...g3MediumAnchors,
     ...m3MediumAnchors,
     ...g6DepthAnchors,
+    ...g6RatiosAnchors,
+    ...g3SharesAnchors,
     ...g5MediumAnchors,
     ...g4DepthAnchors,
     ...m1DepthAnchors,
