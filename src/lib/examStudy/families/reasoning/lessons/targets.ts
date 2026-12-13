@@ -4772,6 +4772,78 @@ export const lessonTargets = {
     section: "2-6-3 일이 일어날 가능성",
     concepts: ["e5-2-6-3-c1", "e5-2-6-3-c2", "e5-2-6-3-c5", "e5-2-6-3-c6"],
   },
+  "g6-lesson-lower-face-counts": {
+    grade: "초6",
+    section: "1-2-2 각기둥의 이름과 구성 요소",
+    concepts: ["e6-1-2-2-c1", "e6-1-2-2-c2", "e6-1-2-2-c3", "e6-1-2-2-c5"],
+  },
+  "g6-lesson-lower-prism-ends": {
+    grade: "초6",
+    section: "1-2-3 각기둥의 전개도",
+    concepts: ["e6-1-2-3-c1", "e6-1-2-3-c2", "e6-1-2-3-c3"],
+  },
+  "g6-lesson-lower-full-ride": {
+    grade: "초6",
+    section: "1-4-4 비율이 사용되는 경우",
+    concepts: ["e6-1-4-4-c1", "e6-1-4-4-c2", "e6-1-4-4-c3"],
+  },
+  "g6-lesson-lower-discount-base": {
+    grade: "초6",
+    section: "1-4-6 백분율이 사용되는 경우",
+    concepts: ["e6-1-4-6-c1", "e6-1-4-6-c2", "e6-1-4-6-c3"],
+  },
+  "g6-lesson-lower-circle-sections": {
+    grade: "초6",
+    section: "1-5-3 원그래프",
+    concepts: ["e6-1-5-3-c1", "e6-1-5-3-c2", "e6-1-5-3-c3"],
+  },
+  "g6-lesson-lower-graph-choices": {
+    grade: "초6",
+    section: "1-5-5 여러 가지 그래프 비교하기",
+    concepts: ["e6-1-5-5-c1", "e6-1-5-5-c2", "e6-1-5-5-c3"],
+  },
+  "g6-lesson-lower-packing-rows": {
+    grade: "초6",
+    section: "1-6-2 직육면체의 부피 비교와 직육면체의 부피 구하는 방법",
+    concepts: ["e6-1-6-2-c3", "e6-1-6-2-c4", "e6-1-6-2-c5", "e6-1-6-2-c6"],
+  },
+  "g6-lesson-lower-ribbon-units": {
+    grade: "초6",
+    section: "2-1-2 분모가 다른 (분수)÷(분수) 알아보기",
+    concepts: ["e6-2-1-2-c1", "e6-2-1-2-c2", "e6-2-1-2-c3"],
+  },
+  "g6-lesson-lower-side-extension": {
+    grade: "초6",
+    section: "2-3-6 여러 가지 모양 만들기",
+    concepts: ["e6-2-3-6-c1", "e6-2-3-6-c2", "e6-2-3-6-c3"],
+  },
+  "g6-lesson-lower-added-paint": {
+    grade: "초6",
+    section: "2-4-1 비의 성질 알아보기",
+    concepts: ["e6-2-4-1-c3", "e6-2-4-1-c5", "e6-2-4-1-c6"],
+  },
+  "g6-lesson-lower-mixed-ratio": {
+    grade: "초6",
+    section: "2-4-3 비례식 알아보기",
+    concepts: ["e6-2-4-3-c1", "e6-2-4-3-c2", "e6-2-4-3-c3", "e6-2-4-3-c6"],
+  },
+  "g6-lesson-lower-diameter-note": {
+    grade: "초6",
+    section: "2-5-1 원주와 원주율 알아보기",
+    concepts: [
+      "e6-2-5-1-c2",
+      "e6-2-5-1-c3",
+      "e6-2-5-1-c4",
+      "e6-2-5-1-c5",
+      "e6-2-5-1-c6",
+      "e6-2-5-1-c7",
+    ],
+  },
+  "g6-lesson-lower-cylinder-tab": {
+    grade: "초6",
+    section: "2-6-2 원기둥의 전개도 알아보기",
+    concepts: ["e6-2-6-2-c1", "e6-2-6-2-c2", "e6-2-6-2-c3"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
