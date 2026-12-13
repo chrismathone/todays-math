@@ -3892,6 +3892,87 @@ export const lessonTargets = {
     section: "삼각형의 두 변의 중점을 연결한 선분",
     concepts: ["m2-07-04-c2", "m2-07-04-c3", "m2-07-04-c4"],
   },
+  "m3-lesson-access-root-reading": {
+    grade: "중3",
+    section: "제곱근의 뜻과 성질",
+    concepts: [
+      "m3-01-01-c1",
+      "m3-01-01-c3",
+      "m3-01-01-c4",
+      "m3-01-01-c6",
+      "m3-01-01-c7",
+    ],
+  },
+  "m3-lesson-access-square-border": {
+    grade: "중3",
+    section: "제곱근의 뜻과 성질",
+    concepts: ["m3-01-01-c3", "m3-01-01-c9"],
+  },
+  "m3-lesson-access-recurrence-gap": {
+    grade: "중3",
+    section: "무리수와 실수",
+    concepts: ["m3-01-02-c1", "m3-01-02-c2", "m3-01-02-c6"],
+  },
+  "m3-lesson-access-nearer-end": {
+    grade: "중3",
+    section: "무리수와 실수",
+    concepts: ["m3-01-02-c2", "m3-01-02-c8", "m3-01-02-c10"],
+  },
+  "m3-lesson-access-like-radicals": {
+    grade: "중3",
+    section: "근호를 포함한 식의 계산",
+    concepts: ["m3-01-03-c3", "m3-01-03-c5", "m3-01-03-c7"],
+  },
+  "m3-lesson-access-share-radical": {
+    grade: "중3",
+    section: "근호를 포함한 식의 계산",
+    concepts: ["m3-01-03-c2", "m3-01-03-c4", "m3-01-03-c5"],
+  },
+  "m3-lesson-access-return-substitution": {
+    grade: "중3",
+    section: "인수분해의 응용",
+    concepts: ["m3-02-03-c2", "m3-02-03-c5"],
+  },
+  "m3-lesson-access-zero-product": {
+    grade: "중3",
+    section: "이차방정식의 풀이",
+    concepts: ["m3-03-01-c4", "m3-03-01-c5", "m3-03-01-c6"],
+  },
+  "m3-lesson-access-consecutive-naturals": {
+    grade: "중3",
+    section: "이차방정식의 활용",
+    concepts: ["m3-03-03-c2", "m3-03-03-c3"],
+  },
+  "m3-lesson-access-recording-time": {
+    grade: "중3",
+    section: "이차방정식의 활용",
+    concepts: ["m3-03-03-c1", "m3-03-03-c2", "m3-03-03-c4"],
+  },
+  "m3-lesson-access-mirror-input": {
+    grade: "중3",
+    section: "이차함수 y=ax^2+bx+c의 그래프",
+    concepts: ["m3-04-02-c2", "m3-04-02-c3", "m3-04-02-c7"],
+  },
+  "m3-lesson-access-gate-fence": {
+    grade: "중3",
+    section: "이차함수의 최댓값과 최솟값",
+    concepts: ["m3-04-03-c5", "m3-04-03-c6"],
+  },
+  "m3-lesson-access-height-not-side": {
+    grade: "중3",
+    section: "삼각비의 활용",
+    concepts: ["m3-05-03-c4", "m3-05-03-c5"],
+  },
+  "m3-lesson-access-tangent-angle": {
+    grade: "중3",
+    section: "원의 접선",
+    concepts: ["m3-06-02-c1", "m3-06-02-c2"],
+  },
+  "m3-lesson-access-signed-spread": {
+    grade: "중3",
+    section: "대푯값과 산포도",
+    concepts: ["m3-07-01-c4", "m3-07-01-c6", "m3-07-01-c7"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
