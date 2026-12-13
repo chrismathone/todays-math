@@ -338,10 +338,14 @@ describe("영어 «내 시험지» — 계정에 저장한 영어 작업 · 시�
       "AI 제작 세트에서 (0)",
     ]);
     const set = row("협력의 가치 · 외부지문 기본 훈련");
-    expect(set.getByText("AI 제작 세트")).toBeVisible();
-    expect(set.getByText("초안")).toBeVisible();
+    const cells = set.getAllByRole("cell");
+    expect(cells).toHaveLength(8);
+    expect(cells[1]).toHaveTextContent("AI 제작 세트");
+    expect(cells[1]).not.toHaveTextContent("초안");
+    expect(cells[3]).toHaveTextContent("3문항");
+    expect(cells[4]).toHaveTextContent("초안");
+    expect(cells[5]).toHaveTextContent("—");
     expect(set.getByText("침산중학교 · 중3 · 2학기 중간고사")).toBeVisible();
-    expect(set.getAllByRole("cell")[3]).toHaveTextContent("3문항");
     // 세트의 이름 고치기 · 지우기는 세트 편집 화면이 진다 — 줄에는 여는 단추만
     expect(
       set.queryByRole("button", {
@@ -349,13 +353,13 @@ describe("영어 «내 시험지» — 계정에 저장한 영어 작업 · 시�
       }),
     ).toBeNull();
     fireEvent.click(
-      set.getByRole("button", {
+      within(cells[2]).getByRole("button", {
         name: "협력의 가치 · 외부지문 기본 훈련 열기",
       }),
     );
     expect(openSet).toHaveBeenCalledWith("set-1");
     fireEvent.click(
-      set.getByRole("button", {
+      within(cells[7]).getByRole("button", {
         name: "협력의 가치 · 외부지문 기본 훈련 수정",
       }),
     );

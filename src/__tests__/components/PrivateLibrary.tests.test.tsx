@@ -117,14 +117,18 @@ describe("수학 «내 시험지» — 오늘의 테스트", () => {
     // 수학 계정 자료 줄은 그대로
     expect(row("수학 시험지").getByText("시험지")).toBeVisible();
     const auto = row("중2 기초반 · 일일테스트 12월 9일");
-    expect(auto.getByText("오늘의 테스트")).toBeVisible();
-    expect(auto.getByText("자동 출제")).toBeVisible();
-    expect(auto.getByText("초안")).toBeVisible();
+    const cells = auto.getAllByRole("cell");
+    expect(cells).toHaveLength(8);
+    expect(cells[1]).toHaveTextContent("오늘의 테스트");
+    expect(cells[1]).toHaveTextContent("자동 출제");
+    expect(cells[1]).not.toHaveTextContent("초안");
+    expect(cells[3]).toHaveTextContent("10문항");
+    expect(cells[4]).toHaveTextContent("초안");
+    expect(cells[5]).toHaveTextContent("—");
     expect(auto.getByText("시험일 2026-12-09 · 반 전체")).toBeVisible();
-    expect(auto.getAllByRole("cell")[3]).toHaveTextContent("10문항");
     const predicted = row("중3 심화반 · 확인테스트 12월 8일");
     expect(predicted.getByText("예측 문제지")).toBeVisible();
-    expect(predicted.getByText("인쇄함")).toBeVisible();
+    expect(predicted.getAllByRole("cell")[4]).toHaveTextContent("인쇄함");
     // 장바구니 · 직접 생성은 표에 가를 칸이 없다 — 표지 없음
     const student = row("동료의 반 · 일일테스트 12월 7일");
     expect(student.getByText("시험일 2026-12-07 · 학생 김학생")).toBeVisible();
@@ -134,12 +138,12 @@ describe("수학 «내 시험지» — 오늘의 테스트", () => {
     expect(auto.queryByRole("button", { name: /삭제/ })).toBeNull();
     expect(auto.queryByRole("button", { name: /정보/ })).toBeNull();
     expect(
-      auto.getByRole("button", {
+      within(cells[7]).getByRole("button", {
         name: "중2 기초반 · 일일테스트 12월 9일 수정",
       }),
     ).toHaveAttribute("title", "테스트 화면 열기");
     fireEvent.click(
-      auto.getByRole("button", {
+      within(cells[2]).getByRole("button", {
         name: "중2 기초반 · 일일테스트 12월 9일 열기",
       }),
     );
