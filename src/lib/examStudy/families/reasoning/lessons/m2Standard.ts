@@ -107,7 +107,7 @@ export const m2StandardLessons = [
       const seen = table
           .filter((t) => t.x && t.y)
           .map((t) => (t.x > 0 ? (t.y > 0 ? 1 : 4) : t.y > 0 ? 2 : 3)),
-        q = only([1, 2, 3, 4].filter((k) => !seen.includes(k)));
+        q = only(([1, 2, 3, 4] as const).filter((k) => !seen.includes(k)));
       return proof(
         `교점 한 개 $(${p.x},${p.y})$, 첫 직선은 제$${q}$사분면을 지나지 않음`,
         [`$x=${p.x}$`, 1, 2],

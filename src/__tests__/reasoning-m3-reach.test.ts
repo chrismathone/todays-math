@@ -102,7 +102,7 @@ it("실제 교재와 대본의 같은 핵심 개념에 차시마다 서로 다�
 it("기존 중삼 저작 유형과 이름·근거·수치를 지운 발문이 겹치지 않는다", () => {
   const older: ReasoningFamily[] = Object.entries(middle3)
     .filter(([name]) => name !== "m3ReachFamilies")
-    .flatMap(([, group]) => [...(Array.isArray(group) ? group : [group])]);
+    .flatMap<ReasoningFamily>(([, group]) => group);
   const shape = (s: string) => s.replace(/\s|\$/g, "").replace(/\d+/g, "#");
   const words = new Set(
     older.flatMap((f) => f.cases.map((c) => shape(c.content))),

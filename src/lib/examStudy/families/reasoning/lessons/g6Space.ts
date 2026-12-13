@@ -538,7 +538,7 @@ export const g6SpaceLessons = [
     },
     check([a, b, c, m]) {
       const positions = range(1, a)
-        .map((j) => (j > m ? 0 : 2))
+        .map<number>((j) => (j > m ? 0 : 2))
         .concat(
           range(1, b).map(() => 1),
           range(1, c).map(() => 2),
