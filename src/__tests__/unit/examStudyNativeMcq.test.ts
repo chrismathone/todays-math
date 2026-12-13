@@ -3,13 +3,21 @@ import { generateExamStudy } from "@/lib/examStudy/generate";
 import { M1_GEOMETRY_MCQ } from "@/lib/examStudy/families/multipleChoice/m1Geometry";
 import { M1_LOWER_MCQ } from "@/lib/examStudy/families/multipleChoice/m1Lower";
 import { M2_LOWER_MCQ } from "@/lib/examStudy/families/multipleChoice/m2Lower";
+import { M2_UPPER_MCQ } from "@/lib/examStudy/families/multipleChoice/m2Upper";
+import { M3_GAP_MCQ } from "@/lib/examStudy/families/multipleChoice/m3Gaps";
 import { studyCatalogFor } from "@/lib/examStudy/registryCore";
 import { loadStudyFamilies } from "@/lib/examStudy/runtime";
 import { verifyDraft } from "@/lib/examStudy/evidence";
 import { CHOICE_MARKS } from "@/lib/problem/choiceCountRule";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 
-const batch = [...M1_LOWER_MCQ, ...M1_GEOMETRY_MCQ, ...M2_LOWER_MCQ];
+const batch = [
+  ...M1_LOWER_MCQ,
+  ...M1_GEOMETRY_MCQ,
+  ...M2_LOWER_MCQ,
+  ...M2_UPPER_MCQ,
+  ...M3_GAP_MCQ,
+];
 
 describe("native lesson multiple-choice families", () => {
   it.each(batch)("$id passes independent solving across variants", (family) => {
@@ -64,7 +72,7 @@ describe("native lesson multiple-choice families", () => {
       }
       const wrongTier = await generateExamStudy({
         ...request,
-        difficulty: "기본",
+        difficulty: "연산",
       });
       expect(wrongTier.questions).toHaveLength(0);
     },
