@@ -88,6 +88,32 @@ describe("학습 대책 — 단원 · 대단원 · 채점 묶기(mathlab StudySt
     ]);
   });
 
+  it("소수 배점을 더해도 합계에 부동소수 찌꺼기가 남지 않는다(원장님 2026-12-13 «56.9000…점»)", () => {
+    // 3.3 + 3.3 + 3.3 = 9.899999999999999 — 화면에 그대로 찍히던 값
+    const topic = "중1 > 방정식과 부등식 > 일차방정식";
+    const qs = [1, 2, 3].map((n) => ({
+      ...FIXTURE_QUESTIONS[0],
+      question_number: n,
+      topic,
+      points: 3.3,
+    }));
+    const s = buildStudyStrategy(qs);
+    expect(s.topicSummaries[0].totalPoints).toBe(9.9);
+    expect(s.chapterGroups[0].totalPoints).toBe(9.9);
+
+    const g = buildGradingAnalysis(
+      qs.map((q) => ({
+        ...q,
+        is_correct: false,
+        earned_points: 0,
+        error_type: "calculation",
+      })),
+    );
+    expect(g.wrong[0].totalPoints).toBe(9.9);
+    expect(g.wrong[0].lostPoints).toBe(9.9);
+    expect(g.errors[0].totalLostPoints).toBe(9.9);
+  });
+
   it("채점 안 한 시험지는 맞춤 대책이 없다", () => {
     expect(buildGradingAnalysis(FIXTURE_QUESTIONS).hasData).toBe(false);
   });

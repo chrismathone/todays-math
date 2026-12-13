@@ -13,6 +13,10 @@ import {
 } from "./constants";
 import { findMatchingStrategies } from "@/lib/exam-analysis/data/curriculum-strategies";
 import { QuestionEvidenceList } from "./QuestionEvidenceList";
+import {
+  formatPoints,
+  integerPercents,
+} from "@/lib/exam-analysis/shared/points";
 
 /** 근거 문항 표시 상한 — 아코디언을 연 상태라도 한 단원이 10문항이면 조언이 밀려난다. */
 const EVIDENCE_LIMIT = 5;
@@ -53,6 +57,11 @@ export function LearningStrategiesSection({
   // 난이도 높은 순 정렬
   const sorted = [...topicSummaries].sort(
     (a, b) => b.avgDifficulty - a.avgDifficulty,
+  );
+  // 배점 비율 — 합이 정확히 100 인 정수(«능력 영역별 배점»과 같은 셈)
+  const shares = integerPercents(topicSummaries.map((t) => t.totalPoints));
+  const percents = new Map(
+    topicSummaries.map((t, i) => [t.topic, shares[i] ?? 0]),
   );
 
   const toggleTopic = (topic: string) => {
@@ -115,11 +124,27 @@ export function LearningStrategiesSection({
                         className="w-2.5 h-2.5 rounded-full shrink-0"
                         style={{ backgroundColor: color }}
                       />
-                      <span className="text-sm font-medium text-[var(--learn-ink)] text-left flex-1 min-w-0 truncate">
+                      <span className="text-sm font-medium text-[var(--learn-ink)] text-left min-w-0 max-w-[45%] truncate">
                         {topic.shortTopic}
                       </span>
+
+                      {/* 막대 — «능력 영역별 배점»과 같은 꼴(원장님 2026-12-13 «괄호 없애 · 막대기도») */}
+                      <span className="flex-1 min-w-6 h-1.5 rounded-sm bg-[var(--learn-bg)] overflow-hidden mx-1">
+                        <span
+                          className="block h-full rounded-sm"
+                          style={{
+                            width: `${percents.get(topic.topic) ?? 0}%`,
+                            backgroundColor: color,
+                          }}
+                        />
+                      </span>
+
                       <span className="text-xs text-[var(--learn-muted)] shrink-0 tabular-nums">
-                        ({topic.questionCount}문항 · {topic.totalPoints}점)
+                        {topic.questionCount}문항 ·{" "}
+                        {formatPoints(topic.totalPoints)}점
+                      </span>
+                      <span className="text-xs font-semibold text-[var(--learn-ink)] shrink-0 tabular-nums w-9 text-right">
+                        {percents.get(topic.topic) ?? 0}%
                       </span>
                       <span className={st.chev} data-open={isOpen || undefined}>
                         <Icon name="down" size={14} />
