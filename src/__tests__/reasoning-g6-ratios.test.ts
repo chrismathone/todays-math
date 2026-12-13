@@ -8,15 +8,7 @@ import {
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
 import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
 import { checkNumericProof } from "@/lib/examStudy/families/reasoning/numericProof";
-import {
-  g6DepthFamilies,
-  g6MediumFamilies,
-  g6BridgeFamilies,
-  g6ReachFamilies,
-  g6SpatialFamilies,
-  spaceFamilies,
-  upperFamilies,
-} from "@/lib/examStudy/families/reasoning/elementary56";
+import { reasoningAuthors } from "@/lib/examStudy/families/reasoning";
 import {
   g6RatiosFamilies,
   g6RatiosAnchors,
@@ -26,7 +18,18 @@ import type {
   ReasoningCase,
 } from "@/lib/examStudy/families/reasoning/types";
 
-const [rehearsal, workshop, digits, pairs] = g6RatiosFamilies;
+const [
+  rehearsal,
+  workshop,
+  digits,
+  pairs,
+  notebook,
+  duet,
+  boxes,
+  cards,
+  entry,
+  ordered,
+] = g6RatiosFamilies;
 const terms: Record<string, string> = {
   "e6-1-4-5-c1": "백분율",
   "e6-1-4-5-c3": "비율을 백분율로 바꾸기",
@@ -34,6 +37,15 @@ const terms: Record<string, string> = {
   "e6-2-4-1-c3": "비의 성질",
   "e6-2-4-1-c5": "비율이 같은 비의 배 관계",
   "e6-2-4-1-c6": "공약수로 나누기",
+  "e6-2-4-2-c1": "간단한 자연수의 비",
+  "e6-2-4-2-c2": "소수의 비 고치기",
+  "e6-2-4-2-c3": "분수의 비 고치기",
+  "e6-2-4-3-c1": "비례식",
+  "e6-2-4-3-c2": "비율",
+  "e6-2-4-3-c6": "비례식 판별",
+  "e6-2-4-4-c1": "양 끝의 곱과 가운데의 곱",
+  "e6-2-4-4-c2": "비례식의 성질",
+  "e6-2-4-4-c3": "비례식의 빈칸",
 };
 const numberPattern = /\d+(?:\.\d+)?/g;
 const values = (source: string) =>
@@ -98,16 +110,10 @@ it("기본 개념과 대본이 같은 차시를 가리키고 한 차시의 두 �
   }
 });
 
-it("Reach를 포함한 기존 초등 심화 발문과 겹치거나 같은 수의 배로만 바뀐 경우를 막는다", () => {
-  const prior = [
-    ...g6DepthFamilies,
-    ...g6BridgeFamilies,
-    ...g6MediumFamilies,
-    ...g6ReachFamilies,
-    ...g6SpatialFamilies,
-    ...spaceFamilies,
-    ...upperFamilies,
-  ];
+it("Reach를 포함한 전체 기존 심화 발문과 겹치거나 같은 수의 배로만 바뀐 경우를 막는다", () => {
+  // Before and after registration, compare against all other authors.
+  const prior = reasoningAuthors.filter((f) => !g6RatiosFamilies.includes(f));
+  expect(prior.some((f) => f.id.startsWith("reasoning-g6-reach-"))).toBe(true);
   const ids = new Set(prior.map((f) => f.id));
   const stems = new Set(
     prior.flatMap((f) => f.cases.map((q) => skeleton(q.content))),
@@ -460,3 +466,283 @@ it.each(pairs.cases)(
     ).toThrow();
   },
 );
+
+it.each(notebook.cases)(
+  "약분 가능한 가짜 짝과 잘못된 두 배수를 구별한다 %#",
+  (q) => {
+    const [denominator, one, left, right] = values(q.content);
+    expect(one).toBe(1);
+    const kind = q.content.includes("진분수") ? "진분수" : "가분수";
+    expect(q.parameters).toEqual({ denominator, kind, left, right });
+    const coprime = (a: number, b: number) =>
+      integers(2, Math.min(a, b)).every((i) => a % i !== 0 || b % i !== 0);
+    const possible: number[][] = [];
+    const unfiltered: number[] = [];
+    for (let i = 1; i <= 9; i++) {
+      const top = (i * left) / right;
+      if (!Number.isInteger(top) || top < denominator !== (kind === "진분수"))
+        continue;
+      unfiltered.push(top);
+      if (coprime(top, denominator)) possible.push([top, denominator, i / 10]);
+    }
+    expect(possible.length).toBeGreaterThan(1);
+    expect(possible.length).toBeLessThan(unfiltered.length);
+    const answer = values(q.answer);
+    expect(answer.slice(0, -2)).toEqual(possible.flat());
+    const [x, y] = answer.slice(-2);
+    expect(coprime(x, y)).toBe(true);
+    expect(x * right).not.toBe(y * left);
+    for (const [n, d, decimal] of possible)
+      expect(n * y * 10).toBe(x * d * Math.round(decimal * 10));
+    // Without the bound of 1, the same digit in a decimal greater
+    // than 1 fits the notebook but produces a different correct ratio.
+    const [n, d, decimal] = possible[0];
+    const digit = Math.round(decimal * 10);
+    expect(n * right).toBe(digit * left);
+    expect(n * y * 10).not.toBe(x * d * (10 + digit));
+    witness(notebook, q, [
+      q.content.replace(kind, kind === "진분수" ? "가분수" : "진분수"),
+    ]);
+    for (const i of [0, 2, 3])
+      vary(notebook, q, i, integers(1, i === 0 ? 24 : 9));
+    expect(() =>
+      notebook.solve(
+        q.content.replace("더 약분할 수 없다", "더 약분할 수 있다"),
+      ),
+    ).toThrow();
+  },
+);
+
+it.each(duet.cases)(
+  "시간순으로 각 종소리 구간 안의 북소리를 세어 최장 횟수와 지운 위치를 확인한다 %#",
+  (q) => {
+    const [bell, drum] = values(q.content);
+    expect(q.parameters).toEqual({ bell, drum });
+    const b = Math.round(100 * bell),
+      d = Math.round(100 * drum);
+    const last = integers(1, b * d).find((t) => t % b === 0 && t % d === 0)!;
+    const bells = integers(1, last / b - 1).map((i) => i * b);
+    const drums = integers(1, last / d - 1).map((i) => i * d);
+    const best = [0, 0, 0];
+    const indexes = new Set<number>();
+    for (const [i, start] of bells.entries()) {
+      for (const [j, end] of bells.entries()) {
+        if (end < start) continue;
+        const between = drums.filter((d) => start < d && d < end);
+        if (between.length > 2) continue;
+        const length = j - i + 1;
+        if (between.length === 1 && length >= best[1]) {
+          if (length > best[1]) indexes.clear();
+          indexes.add(drums.indexOf(between[0]) + 1);
+        }
+        best[between.length] = Math.max(best[between.length], length);
+      }
+    }
+    expect(best[0]).toBeLessThan(best[1]);
+    expect(best[1]).toBeLessThan(best[2]);
+    expect(indexes.size).toBeLessThan(drums.length);
+    expect(values(q.answer)).toEqual([best[1], ...indexes]);
+    for (const i of [0, 1]) vary(duet, q, i, [0.25, 0.3, 0.45, 0.6, 0.85, 0.9]);
+    expect(() => duet.solve(q.content.replace("한 번만", "두 번만"))).toThrow();
+  },
+);
+
+it.each(boxes.cases)(
+  "두 상자의 모든 최종 상태에서 한 종류만 옮긴 경우를 따로 확인한다 %#",
+  (q) => {
+    const [a, b, c, d] = values(q.content);
+    expect(q.parameters).toEqual({
+      piecesA: a,
+      diceA: b,
+      piecesB: c,
+      diceB: d,
+    });
+    const results: string[] = [];
+    let both = 0;
+    for (let x = 1; x < a + c; x++) {
+      for (let y = 1; y < b + d; y++) {
+        const z = a + c - x,
+          w = b + d - y;
+        if (x / y !== z / w) continue;
+        if ((x - a) * (y - b) > 0) both++;
+        if ((x === a) === (y === b)) continue;
+        const direction = x + y < a + b ? "가에서 나로" : "나에서 가로";
+        results.push(
+          `${direction} ${x === a ? "주사위" : "말"} $${Math.abs(x + y - a - b)}$개, $${x}:${y}=${z}:${w}$`,
+        );
+      }
+    }
+    expect(both).toBeGreaterThan(0);
+    expect(q.answer.split(" 또는 ").sort()).toEqual(results.sort());
+    for (const i of [0, 1, 2, 3]) vary(boxes, q, i, integers(2, 50));
+    expect(() =>
+      boxes.solve(q.content.replace("한 종류만", "두 종류를")),
+    ).toThrow();
+  },
+);
+
+// Choose how many classes have each possible number of dots. Compare
+// both the full deck and the visible cards to the requested observation.
+it.each(cards.cases)(
+  "점 개수별로 가능한 무리 수를 골라 가린 합을 다시 센다 %#",
+  (q) => {
+    const [groups, hidden, few, fewSeen, many, manySeen] = values(q.content);
+    expect(q.parameters).toEqual({
+      groups,
+      hidden,
+      few,
+      fewSeen,
+      many,
+      manySeen,
+    });
+    const answers = new Set<number>();
+    const total = hidden + fewSeen + manySeen;
+    function byDots(dot: number, left: number, open: number, points: number) {
+      if (left === 0 || open === 0) {
+        if (left === 0 && open === 0 && dot > many) answers.add(points);
+        return;
+      }
+      if ((dot + 1) * open > left) return;
+      const shown = dot === few ? fewSeen : dot === many ? manySeen : 0;
+      for (let count = 0; count <= open; count++) {
+        const used = count * (dot + 1);
+        if (used < shown || used > left) continue;
+        byDots(
+          dot + 1,
+          left - used,
+          open - count,
+          points + (used - shown) * dot,
+        );
+      }
+    }
+    byDots(0, total, groups, 0);
+    expect(answers.size).toBeGreaterThan(1);
+    expect(values(q.answer)).toEqual([...answers].sort((x, y) => x - y));
+    for (const i of [0, 1, 2, 3, 4, 5])
+      vary(cards, q, i, integers(1, i === 1 ? 12 : 9));
+    expect(() =>
+      cards.solve(
+        q.content.replace("비례식이 될 때마다", "비례식이 아닐 때마다"),
+      ),
+    ).toThrow();
+  },
+);
+
+it.each(entry.cases)(
+  "한 자리씩 자연수를 직접 넣어 성립하는 모든 식과 가장 작은 차를 찾는다 %#",
+  (q) => {
+    const terms = values(q.content);
+    expect(q.parameters).toEqual({ terms });
+    const [a, b, c, d] = terms;
+    const largestProduct = Math.max(a * d, b * c);
+    const solutions: { tuple: number[]; delta: number; index: number }[] = [];
+    // Every other factor is a positive integer, so a replacement cannot
+    // exceed the (unchanged) product on the other side.
+    for (const [i, old] of terms.entries()) {
+      for (let n = 1; n <= largestProduct; n++) {
+        if (n === old) continue;
+        const tuple = terms.with(i, n);
+        const [x, y, z, w] = tuple;
+        if (x / y === z / w)
+          solutions.push({ tuple, delta: Math.abs(n - old), index: i });
+      }
+      vary(entry, q, i, integers(1, 50));
+    }
+    expect(solutions.length).toBeGreaterThan(1);
+    expect(solutions.length).toBeLessThan(4);
+    const least = Math.min(...solutions.map((t) => t.delta));
+    const best = solutions.filter((t) => t.delta === least);
+    expect(best).toHaveLength(1);
+    expect(values(q.answer)).toEqual([
+      ...solutions.flatMap((t) => t.tuple),
+      ...best[0].tuple,
+      least,
+    ]);
+    expect(q.branch.startsWith("가장 큰 수와")).toBe(
+      terms[3 - best[0].index] === Math.max(...terms),
+    );
+    // Without the natural-number condition there is another exact repair.
+    const omitted = terms.findIndex(
+      (_, i) => !solutions.some((t) => t.index === i),
+    );
+    const otherProduct = omitted === 0 || omitted === 3 ? b * c : a * d;
+    expect(otherProduct % terms[3 - omitted]).not.toBe(0);
+    // Allowing two changes gives a different right pair with the same ratio.
+    const scale = Math.max(c, d) + 1;
+    expect(a / b).toBe((scale * a) / (scale * b));
+    expect(scale * a).toBeGreaterThan(c);
+    expect(scale * b).toBeGreaterThan(d);
+    expect(() =>
+      entry.solve(q.content.replace("한 수만", "두 수를")),
+    ).toThrow();
+  },
+);
+
+it.each(ordered.cases)(
+  "첫째 수와 둘째 수를 직접 나열해 모든 비례식과 상한, 순서 조건을 확인한다 %#",
+  (q) => {
+    const [span, given] = values(q.content);
+    const middle = q.content.includes("둘째 수와 셋째");
+    const from = middle ? "둘째" : "첫째";
+    expect(q.parameters).toEqual({ span, given, from });
+    const solutions: number[][] = [];
+    // a(d+a-b-c)=(b-a)(c-a)>0. Both factors on the right are
+    // smaller than span, and d+a-b-c is at least 1, so a < span².
+    for (let a = 1; a < span * span; a++) {
+      const d = a + span;
+      for (let b = a + 1; b < d - 1; b++) {
+        const c = (middle ? b : a) + given;
+        if (b < c && c < d && a * d === b * c) solutions.push([a, b, c, d]);
+      }
+    }
+    expect(solutions.length).toBeGreaterThan(1);
+    const max = Math.max(...solutions.map((t) => t[3]));
+    expect(values(q.answer)).toEqual([...solutions.flat(), max]);
+    for (const i of [0, 1]) vary(ordered, q, i, integers(1, 30));
+    witness(ordered, q, [
+      q.content.replace(
+        `${from} 수와 셋째`,
+        `${middle ? "첫째" : "둘째"} 수와 셋째`,
+      ),
+    ]);
+    // If ordering is dropped, exchange the inner terms, or arrange
+    // c=1, a=1+given, b=ad. The two absolute differences still hold.
+    const [first, second, third, last] = solutions[0];
+    const x = 1 + given;
+    const [a, b, c, d] = middle
+      ? [first, third, second, last]
+      : [x, x * (x + span), 1, x + span];
+    expect(new Set([a, b, c, d]).size).toBe(4);
+    expect(b).toBeGreaterThan(c);
+    expect(a * d).toBe(b * c);
+    expect(Math.abs(a - d)).toBe(span);
+    expect(Math.abs((middle ? b : a) - c)).toBe(given);
+    expect(() =>
+      ordered.solve(q.content.replace("커지게", "작아지게")),
+    ).toThrow();
+  },
+);
+
+it.each([
+  "$$9:6=6:4$이 성립한다.",
+  "차는 3이다.",
+  "$\\missingcommand{3}$이다.",
+  "$12\\div3=5$이다.",
+])("해설을 훼손하면 통합 교정 검사에서 거부한다 · %s", (line) => {
+  const original = entry.cases[0];
+  const bad = { ...original, steps: [...original.steps, line] };
+  expect(() => proofreadReasoningCase(entry, bad)).toThrow();
+});
+
+it("수식 뒤의 잘못된 조사를 고쳐도 지면 조건과 풀이 결과는 같다", () => {
+  const original = entry.cases[0];
+  const source = {
+    ...original,
+    steps: ["먼저 $3$를 확인한다.", ...original.steps],
+  };
+  const { corrected, changes } = proofreadReasoningCase(entry, source);
+  expect(changes.map((c) => c.role)).toEqual(["particle"]);
+  expect(corrected.steps[0]).toBe("먼저 $3$을 확인한다.");
+  expect(entry.solve(source.content)).toBe(original.answer);
+  expect(entry.solve(corrected.content)).toBe(original.answer);
+});
