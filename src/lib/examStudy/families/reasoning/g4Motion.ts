@@ -4,21 +4,18 @@ import { overlays } from "./g4Motion/overlays";
 import { stencils } from "./g4Motion/stencils";
 import { ticks } from "./g4Motion/ticks";
 import { dots } from "./g4Motion/dots";
-
 import { shutters } from "./g4Motion/shutters";
 import { limits } from "./g4Motion/limits";
-
 import { folds } from "./g4Motion/folds";
 import { ribs } from "./g4Motion/ribs";
-
 import { meeting } from "./g4Motion/meeting";
 import { itinerary } from "./g4Motion/itinerary";
-
 import { tracing } from "./g4Motion/tracing";
 import { stamp } from "./g4Motion/stamp";
-
 import { bands } from "./g4Motion/bands";
 import { sweeps } from "./g4Motion/sweeps";
+import { windows } from "./g4Motion/windows";
+import { arrows } from "./g4Motion/arrows";
 
 export const g4MotionFamilies: readonly ReasoningFamily[] = [
   overlays,
@@ -35,6 +32,8 @@ export const g4MotionFamilies: readonly ReasoningFamily[] = [
   stamp,
   bands,
   sweeps,
+  windows,
+  arrows,
 ].map((f) => ({ ...f, cases: f.cases.map(typeset) }));
 
 export const g4MotionAnchors: Readonly<Record<string, readonly string[]>> = {
@@ -52,4 +51,6 @@ export const g4MotionAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g4-motion-stamp": ["e4-1-4-2-c1", "e4-1-4-2-c3"],
   "reasoning-g4-motion-bands": ["e4-1-4-3-c3"],
   "reasoning-g4-motion-sweeps": ["e4-1-4-3-c3"],
+  "reasoning-g4-motion-windows": ["e4-1-4-4-c1", "e4-1-4-4-c2"],
+  "reasoning-g4-motion-arrows": ["e4-1-4-4-c1", "e4-1-4-4-c2"],
 };

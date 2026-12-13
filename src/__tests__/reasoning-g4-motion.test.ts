@@ -1,4 +1,9 @@
 import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { PaperProblemView } from "@/components/print/PaperProblemView";
+import { studyProblem } from "@/components/exam-practice/examStudyClient";
+import { assessSeat, seatCapacities } from "@/lib/printOverflow";
 import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
 import { checkStudyGrid } from "@/lib/examStudy/studyGrid";
 import { describe, expect, it } from "vitest";
@@ -12,7 +17,11 @@ import {
 } from "@/lib/elementary/rules";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
 import { verifyDraft } from "@/lib/examStudy/evidence";
-import { stableStringify } from "@/lib/examStudy/identity";
+import {
+  contentDigest,
+  logicalKey,
+  stableStringify,
+} from "@/lib/examStudy/identity";
 import { proofreadReasoningCase } from "@/lib/examStudy/families/reasoning/proofread";
 import {
   g4MotionFamilies as families,
@@ -42,6 +51,8 @@ const terms: Record<string, string> = {
   "e4-1-4-2-c1": "밀기",
   "e4-1-4-2-c3": "밀기의 성질",
   "e4-1-4-3-c3": "뒤집기의 성질",
+  "e4-1-4-4-c1": "돌리기",
+  "e4-1-4-4-c2": "반 바퀴 돌리기의 각도와 방향",
 };
 const previous = [
   ...g4MediumFamilies,
@@ -63,8 +74,8 @@ it("교재 두 곳에서 실제 개념과 차시 및 난도 쌍을 확인하고 
     conceptIds: string[];
     grade: string;
   }[];
-  expect(families.length).toBe(14);
-  expect(new Set(families.map((f) => f.section)).size).toBe(7);
+  expect(families.length).toBe(16);
+  expect(new Set(families.map((f) => f.section)).size).toBe(8);
   expect(Object.keys(anchors).sort()).toEqual(families.map((f) => f.id).sort());
   expect(new Set(Object.values(anchors).flat())).toEqual(
     new Set(Object.keys(terms)),
@@ -99,6 +110,7 @@ it("교재 두 곳에서 실제 개념과 차시 및 난도 쌍을 확인하고 
       expect(script.title).toBe(f.section);
       expect(script.grade).toBe("초4");
       expect(script.conceptIds).toContain(id);
+      expect(pair.every((g) => anchors[g.id].includes(id))).toBe(true);
     }
     for (const q of f.cases)
       expect(oldShapes.has(shape(q.content)), q.content).toBe(false);
@@ -173,6 +185,9 @@ for (const f of families)
           f.title,
           insight,
         ].join("\n");
+        expect(text).not.toMatch(
+          /(?:번|칸|곳|점|줄|쪽)(?:가|는|를|와)(?![가-힣])|(?:번|칸|곳|점|쪽)로(?![가-힣])|줄으로|개(?:은|이|을|과|으로)(?![가-힣])/u,
+        );
         expect(text).not.toMatch(
           /undefined|NaN|Infinity|위으로|아래으로|쪽로 |부분가 |칸를|칸는|칸가 |칸와|칸로|쪽를 |곳를|점를|점가 |\$\$|좌표|기울기|방정식|미지수|음수|평균|최댓값|최솟값|정수|구간|약수|공배수|통분|약분|비례|평행선|공식|\\(?:frac|sqrt|leq?|geq?|cdot)\b/,
         );
@@ -1216,3 +1231,281 @@ it("새 띠와 모눈에 대한 독립 풀이, 달성할 수 없는 무늬 거�
   );
   expect(() => flip([[1, 4], [2, 3], [], []])).toThrow();
 });
+
+const turns = [
+  [1, 4, 16, 13],
+  [2, 8, 15, 9],
+  [3, 12, 14, 5],
+  [6, 7, 11, 10],
+];
+function starRecords(holes: number[], backward = false) {
+  const views = [0, 1, 2, 3].map(
+    (t) =>
+      new Set(
+        holes.map((n) => {
+          const ring = turns.find((r) => r.includes(n))!;
+          return ring[(ring.indexOf(n) + (backward ? 4 - t : t)) % 4];
+        }),
+      ),
+  );
+  const entries: { pair: string; counts: number[] }[] = [];
+  for (let p = 1; p < 16; p++)
+    for (let s = p + 1; s <= 16; s++)
+      entries.push({
+        pair: `${p},${s}`,
+        counts: views.map((v) => Number(v.has(p)) + Number(v.has(s))),
+      });
+  return entries;
+}
+const fitting = (
+  options: ReturnType<typeof starRecords>,
+  record: number[],
+  omit?: number,
+) =>
+  options
+    .filter((v) => v.counts.every((n, i) => i === omit || n === record[i]))
+    .map((v) => v.pair)
+    .sort();
+it.each(family("windows").cases)(
+  "별 위치 전수와 구멍 하나씩·시계 방향·네 관찰의 독립성 및 실제 정답 변동 %#",
+  (q) => {
+    const { cols, lines, observations } = q.parameters as Pattern & {
+      observations: number[];
+    };
+    const spec = printedGrid({ cols, lines });
+    expect(q.figureSpec).toEqual(spec);
+    expect(numbers(q.content)).toEqual([90, ...observations, 1]);
+    const holes = readNumbers(lines),
+      all = starRecords(holes);
+    const solutions = fitting(all, observations);
+    expect(solutions).toEqual(tuples(q.answer));
+    expect(solutions.length).toBeGreaterThan(1);
+    const fixed = numbers(solutions[0]).filter((n) =>
+      solutions.every((s) => numbers(s).includes(n)),
+    );
+    expect(numbers(q.answer.split("이다. ")[1])).toEqual(fixed);
+    expect(fitting(starRecords(holes, true), observations)).not.toEqual(
+      solutions,
+    );
+    const f = family("windows");
+    for (const [i] of observations.entries()) {
+      const free = fitting(all, observations, i);
+      expect(free.length).toBeGreaterThan(solutions.length);
+      const alternative = all.find(
+        (entry) => free.includes(entry.pair) && !solutions.includes(entry.pair),
+      )!;
+      let next = 0;
+      const changed = q.content.replace(
+        /\$[012]\$개/g,
+        () => `$${alternative.counts[next++]}$개`,
+      );
+      expect(changed).not.toEqual(q.content);
+      expect(tuples(f.solve(changed, spec))).toEqual(
+        fitting(all, alternative.counts),
+      );
+    }
+    for (const [i, p] of holes.entries()) {
+      const revised = { ...spec, dots: spec.dots.filter((_, j) => i !== j) };
+      const actual = fitting(
+        starRecords(holes.filter((v) => v !== p)),
+        observations,
+      );
+      expect(actual).not.toEqual(solutions);
+      if (!actual.length) expect(() => f.solve(q.content, revised)).toThrow();
+      else expect(tuples(f.solve(q.content, revised))).toEqual(actual);
+    }
+  },
+);
+it("같은 궤도를 옮겨 놓거나 덮개를 돌려 놓은 경우를 구별하여 제외한다", () => {
+  const layouts = family("windows").cases.map((q) => {
+    const holes = readNumbers((q.parameters as Pattern).lines);
+    return turns
+      .map((r) => {
+        const bit = r.map((n) => Number(holes.includes(n)));
+        return bit
+          .map((_, i) => [...bit.slice(i), ...bit.slice(0, i)].join(""))
+          .sort()[0];
+      })
+      .sort()
+      .join("-");
+  });
+  expect(new Set(layouts).size).toEqual(layouts.length);
+});
+
+const compass = ["위", "오른쪽", "아래", "왼쪽"];
+const arrowState = (directions: string[]) =>
+  directions.map((d) => compass.indexOf(d));
+it.each(family("arrows").cases)(
+  "매번 뺄 화살표의 순서 전수와 첫 방향·세 개씩·시계 방향·최소 조건의 반례 %#",
+  (q) => {
+    const { directions } = q.parameters as { directions: string[] };
+    const initial = arrowState(directions);
+    const [goal, ...rotations] = numbers(q.answer);
+    const valid = new Set<string>();
+    const counts = [0, 0, 0, 0];
+    function play(rounds: number) {
+      if (initial.every((d, i) => (d + counts[i]) % 4 === 0)) {
+        valid.add([rounds, ...counts].join());
+        return;
+      }
+      if (rounds === goal) return;
+      for (let omit = 0; omit < 4; omit++) {
+        for (let i = 0; i < 4; i++) if (i !== omit) counts[i]++;
+        play(rounds + 1);
+        for (let i = 0; i < 4; i++) if (i !== omit) counts[i]--;
+      }
+    }
+    play(0);
+    expect(valid).toEqual(new Set([[goal, ...rotations].join()]));
+    const skip = q.steps
+      .find((s) => s.includes("순서로 한 차례에 하나씩"))!
+      .split("할 때 ")[1]
+      .split(" 순서")[0]
+      .split("·");
+    expect(skip).toHaveLength(goal);
+    expect(
+      ["첫째", "둘째", "셋째", "넷째"].map(
+        (name) => skip.filter((v) => v !== name).length,
+      ),
+    ).toEqual(rotations);
+    const needed = initial.map((v) => (4 - v) % 4);
+    // Removing the fixed sense of each arrow lets right turn back to up.
+    // Even opposite arrows alone can then have one idle round of net
+    // rotation by turning another arrow once each way.
+    const relaxed = initial.map((v) => (v === 3 ? 1 : v));
+    const turnsAll = relaxed.reduce((n, x) => n + x, 0);
+    let possible = false;
+    for (let n = 1; n < goal; n++) {
+      const spare = n * 3 - turnsAll;
+      const places = relaxed.reduce(
+        (acc, k) => acc + Math.floor((n - k) / 2),
+        0,
+      );
+      if (
+        relaxed.every((x) => x <= n) &&
+        spare >= 0 &&
+        spare % 2 === 0 &&
+        spare / 2 <= places
+      )
+        possible = true;
+    }
+    expect(possible).toBe(true);
+    expect(Math.max(...needed)).toBeLessThan(goal);
+    expect(rotations.reduce((n, x) => n + x, 0)).toEqual(goal * 3);
+    // Four repetitions of the same legal triple keep the final directions,
+    // but yield a different answer if the minimum is ignored.
+    expect(
+      initial.every((n, i) => (n + rotations[i] + (i === 0 ? 0 : 4)) % 4 === 0),
+    ).toBe(true);
+    for (let i = 0; i < 4; i++) {
+      const altered = directions.map((d, k) =>
+        k === i ? compass[(initial[i] + 1) % 4] : d,
+      );
+      const body = q.content.replace(directions.join(", "), altered.join(", "));
+      expect(family("arrows").solve(body)).not.toEqual(q.answer);
+    }
+  },
+);
+it("왼쪽과 오른쪽 화살표의 위치만 바꿔 유형을 늘리지 않고 시작 방향 전체에서 횟수를 독립 검산한다", () => {
+  const f = family("arrows");
+  const bands = f.cases.map((q) =>
+    (q.parameters.directions as string[]).toSorted().join(),
+  );
+  expect(new Set(bands).size).toBe(bands.length);
+  // Reverse enumeration: distribute the rounds not selected among four
+  // arrows. This covers all schedules since exactly one rests per round.
+  const answers = new Map<string, number[]>();
+  for (let rounds = 0; rounds <= 12; rounds++)
+    for (let a = 0; a <= rounds; a++)
+      for (let b = 0; b <= rounds - a; b++)
+        for (let c = 0; c <= rounds - a - b; c++) {
+          const moves = [a, b, c, rounds - a - b - c].map((v) => rounds - v);
+          const name = moves.map((n) => compass[(4 - (n % 4)) % 4]).join(", ");
+          if (!answers.has(name)) answers.set(name, [rounds, ...moves]);
+          else expect(answers.get(name)![0]).toBeLessThan(rounds);
+        }
+  expect(answers.size).toBe(4 ** 4);
+  const template = f.cases[0],
+    printed = (template.parameters.directions as string[]).join(", ");
+  for (const [name, result] of answers) {
+    expect(numbers(f.solve(template.content.replace(printed, name)))).toEqual(
+      result,
+    );
+  }
+});
+
+// Check the production paper markup and the same first-page ruler as the
+// worksheet picker. This is static rendering, not a browser height measurement.
+it.each(families)(
+  "$id · 인쇄 지면에서 발문과 그림을 다시 읽고 서술형 답안 칸까지 첫 장에 놓는다",
+  async (f) => {
+    const author = createReasoningFamily(f);
+    const digests = new Set<string>();
+    for (const [variant] of f.cases.entries()) {
+      const seed = 17;
+      const q = author.generate(seed, variant);
+      const rendered = q.figureSpec
+        ? await renderFigureSpec(q.figureSpec, { strict: true })
+        : null;
+      if (rendered && !rendered.ok) throw Error(rendered.error);
+      const digest = contentDigest(q);
+      digests.add(digest);
+      const problem = studyProblem({
+        ...q,
+        id: f.id + "-" + variant,
+        familyId: f.id,
+        familyVersion: author.version,
+        title: f.title,
+        course: author.course,
+        unitSections: author.unitSections,
+        logicalKey: logicalKey(author, q.parameters),
+        contentDigest: digest,
+        seed,
+        variant,
+        requirements: [],
+        figureSvg: rendered?.svg ?? null,
+      });
+      expect(problem.nativeDescriptive?.modelAnswer).toEqual(q.solution);
+      expect(problem.nativeDescriptive?.rubric).toEqual(q.rubric);
+      const seat = {
+        content: problem.content,
+        nativeDescriptive: problem.nativeDescriptive,
+        figureSvg: problem.figureSvg,
+      };
+      const [slot] = seatCapacities([seat]);
+      const measure = assessSeat(seat, slot);
+      expect(measure.risky).toBe(false);
+      expect(measure.figurePx > 0).toBe(Boolean(q.figureSpec));
+      const html = renderToStaticMarkup(
+        createElement(PaperProblemView, {
+          content: seat.content,
+          figureSvg: seat.figureSvg,
+          framed: false,
+          staticLayout: true,
+        }),
+      );
+      const svg = html.match(/<svg\b[^>]*>[\s\S]*?<\/svg>/g) ?? [];
+      expect(svg.length).toBe(q.figureSpec ? 1 : 0);
+      if (q.figureSpec) expect(checkStudyGrid(q.figureSpec, svg[0])).toBe(true);
+      const view = document.createElement("div");
+      view.innerHTML = html;
+      expect(view.querySelector(".katex-error")).toBeNull();
+      // Strip only display styling and non-breaking word joiners. Read the
+      // actual TeX annotation, not the duplicate HTML and MathML text.
+      for (const t of view.querySelectorAll(".katex")) {
+        const tex = t
+          .querySelector("annotation")
+          ?.textContent?.replace(/^\\displaystyle /, "");
+        expect(tex).toBeTruthy();
+        t.replaceWith("$" + tex + "$");
+      }
+      const body = [...view.querySelectorAll("p")]
+        .map((e) => e.textContent)
+        .join("\n\n")
+        .replaceAll("\u2060", "");
+      expect(body).toBe(q.content);
+      expect(f.solve(body, q.figureSpec ?? undefined)).toBe(q.answer);
+    }
+    expect(digests.size).toBe(f.cases.length);
+  },
+);

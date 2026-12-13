@@ -203,7 +203,7 @@ function make([cols, lines]: (typeof prints)[number]): ReasoningCase {
         `처음 ${wrong}번에 점을 놓을 수 있으므로 그 점이 반드시 필요하다고 했다.`,
       ),
       mark(
-        `더 필요한 점이 적어도 ${add}개임을 설명하고 ${choices}로 얻는 ${sets.length}가지 첫 무늬를 확인했다.`,
+        `더 필요한 점이 적어도 ${add}개임을 설명하고 ${choices}을 더해 얻는 ${sets.length}가지 첫 무늬를 확인했다.`,
         `처음 ${show(sets[0])}에 놓으면 제시된 자국과 일치함을 확인했다.`,
         `후보 ${available.length}곳에서 ${mandatory.length + add}개를 남기는 모든 방법과 그보다 적게 남기는 방법을 비교하여 그림과 일치하는 첫 무늬를 남겼다.`,
         `${show(sets[0])}에서 멈추고 ${show(sets[1])}도 가능함을 놓쳤다.`,
