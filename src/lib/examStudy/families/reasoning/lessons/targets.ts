@@ -2620,6 +2620,91 @@ export const lessonTargets = {
     section: "2-6-4 구 알아보기와 여러 가지 모양 만들기",
     concepts: ["e6-2-6-4-c1", "e6-2-6-4-c2"],
   },
+  "g3-lesson-first-thousand": {
+    grade: "초3",
+    section: "1-1-2 받아올림이 두 번, 세 번 있는 (세 자리 수)+(세 자리 수)",
+    concepts: ["e3-1-1-2-c1", "e3-1-1-2-c3"],
+  },
+  "g3-lesson-lend-again": {
+    grade: "초3",
+    section: "1-1-4 받아내림이 두 번 있는 (세 자리 수)-(세 자리 수)",
+    concepts: ["e3-1-1-4-c1"],
+  },
+  "g3-lesson-shared-ray": {
+    grade: "초3",
+    section: "1-2-2 각, 직각 알아보기",
+    concepts: ["e3-1-2-2-c2", "e3-1-2-2-c3", "e3-1-2-2-c5"],
+  },
+  "g3-lesson-cut-corner": {
+    grade: "초3",
+    section: "1-2-3 직각삼각형 알아보기",
+    concepts: ["e3-1-2-3-c1", "e3-1-2-3-c2"],
+  },
+  "g3-lesson-shared-packet": {
+    grade: "초3",
+    section: "1-3-3 나눗셈의 몫을 곱셈식으로 구하기",
+    concepts: ["e3-1-3-3-c1", "e3-1-3-3-c2"],
+  },
+  "g3-lesson-division-row": {
+    grade: "초3",
+    section: "1-3-4 나눗셈의 몫을 곱셈구구로 구하기",
+    concepts: ["e3-1-3-4-c1", "e3-1-3-4-c2"],
+  },
+  "g3-lesson-repack-tens": {
+    grade: "초3",
+    section: "1-4-1 (몇십)×(몇)",
+    concepts: ["e3-1-4-1-c2", "e3-1-4-1-c3"],
+  },
+  "g3-lesson-no-trade": {
+    grade: "초3",
+    section: "1-4-2 올림이 없는 (몇십몇)×(몇)",
+    concepts: ["e3-1-4-2-c2", "e3-1-4-2-c3"],
+  },
+  "g3-lesson-first-hundred": {
+    grade: "초3",
+    section: "1-4-3 십의 자리에서 올림이 있는 (몇십몇)×(몇)",
+    concepts: ["e3-1-4-3-c2", "e3-1-4-3-c3"],
+  },
+  "g3-lesson-gather-ones": {
+    grade: "초3",
+    section: "1-4-4 일의 자리에서 올림이 있는 (몇십몇)×(몇)",
+    concepts: ["e3-1-4-4-c1", "e3-1-4-4-c2"],
+  },
+  "g3-lesson-thousands-label": {
+    grade: "초3",
+    section: "2-1-2 (세 자리 수)×(한 자리 수) (2)",
+    concepts: ["e3-2-1-2-c2"],
+  },
+  "g3-lesson-array-reduction": {
+    grade: "초3",
+    section: "2-1-3 (몇십)×(몇십), (몇십몇)×(몇십), (몇)×(몇십몇)",
+    concepts: ["e3-2-1-3-c3"],
+  },
+  "g3-lesson-parts-cover": {
+    grade: "초3",
+    section: "2-1-4 (몇십몇)×(몇십몇)",
+    concepts: ["e3-2-1-4-c1", "e3-2-1-4-c3"],
+  },
+  "g3-lesson-quotient-interval": {
+    grade: "초3",
+    section: "2-2-1 내림이 없는 (몇십)÷(몇), (몇십몇)÷(몇)",
+    concepts: ["e3-2-2-1-c2", "e3-2-2-1-c3"],
+  },
+  "g3-lesson-unbundle-one": {
+    grade: "초3",
+    section: "2-2-2 내림이 있는 (몇십)÷(몇), (몇십몇)÷(몇)",
+    concepts: ["e3-2-2-2-c1", "e3-2-2-2-c3"],
+  },
+  "g3-lesson-two-records": {
+    grade: "초3",
+    section: "2-2-4 (세 자리 수)÷(한 자리 수)",
+    concepts: ["e3-2-2-4-c2", "e3-2-2-4-c3"],
+  },
+  "g3-lesson-copy-circle": {
+    grade: "초3",
+    section: "2-3-3 원 그리기",
+    concepts: ["e3-2-3-3-c1", "e3-2-3-3-c2"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =

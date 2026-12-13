@@ -105,6 +105,7 @@ function compile(source: Sources) {
     ...source.g6SpaceLessons,
     ...source.g6RatioTermsLessons,
     ...source.g6RoundLessons,
+    ...source.g3ContrastLessons,
   ];
   return {
     reasoningAuthors,
