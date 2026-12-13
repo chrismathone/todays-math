@@ -1840,6 +1840,61 @@ export const lessonTargets = {
     section: "닮은 도형의 넓이의 비와 부피의 비",
     concepts: ["m2-07-06-c8"],
   },
+  "m2-lesson-c-triples": {
+    grade: "중2",
+    section: "피타고라스 정리",
+    concepts: ["m2-08-01-c2", "m2-08-01-c3", "m2-08-01-c4"],
+  },
+  "m2-lesson-c-euclid": {
+    grade: "중2",
+    section: "피타고라스 정리",
+    concepts: ["m2-08-01-c6"],
+  },
+  "m2-lesson-c-rearrange": {
+    grade: "중2",
+    section: "피타고라스 정리",
+    concepts: ["m2-08-01-c7"],
+  },
+  "m2-lesson-c-bhaskara": {
+    grade: "중2",
+    section: "피타고라스 정리",
+    concepts: ["m2-08-01-c8"],
+  },
+  "m2-lesson-c-equal-height": {
+    grade: "중2",
+    section: "피타고라스 정리의 활용",
+    concepts: ["m2-08-02-c2"],
+  },
+  "m2-lesson-c-hyp-height": {
+    grade: "중2",
+    section: "피타고라스 정리의 활용",
+    concepts: ["m2-08-02-c3"],
+  },
+  "m2-lesson-c-kite": {
+    grade: "중2",
+    section: "피타고라스 정리의 활용",
+    concepts: ["m2-08-02-c4"],
+  },
+  "m2-lesson-c-lunes": {
+    grade: "중2",
+    section: "피타고라스 정리의 활용",
+    concepts: ["m2-08-02-c5", "m2-08-02-c8"],
+  },
+  "m2-lesson-c-four": {
+    grade: "중2",
+    section: "피타고라스 정리의 활용",
+    concepts: ["m2-08-02-c6"],
+  },
+  "m2-lesson-c-offset": {
+    grade: "중2",
+    section: "피타고라스 정리의 활용",
+    concepts: ["m2-08-02-c7"],
+  },
+  "m2-lesson-c-nested": {
+    grade: "중2",
+    section: "다항식의 덧셈과 뺄셈",
+    concepts: ["m2-01-07-c2", "m2-01-07-c5"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =

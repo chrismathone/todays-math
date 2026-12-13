@@ -31,3 +31,4 @@ export { m2GraphLessons } from "./lessons/m2Graph";
 export { m2TrianglesLessons } from "./lessons/m2Triangles";
 export { m2QuadrilateralsLessons } from "./lessons/m2Quadrilaterals";
 export { m2SimilarityLessons } from "./lessons/m2Similarity";
+export { m2PythagorasLessons } from "./lessons/m2Pythagoras";
