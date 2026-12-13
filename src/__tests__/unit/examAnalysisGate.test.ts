@@ -24,6 +24,7 @@ import {
   WORKSPACE_MENUS,
   workspaceMenuSchema,
   workspacePreviewMenusUnavailable,
+  EXAM_ANALYSIS_PREVIEW_ACCOUNT_IDS,
   type AccountAccess,
 } from "@/contracts/accountAccess.contract";
 import {
@@ -299,5 +300,35 @@ describe("올리는 자리 — 지점 없는 최고관리자는 «지점 없음�
     expect(examBranchIdOfKey("none")).toBeNull();
     expect(examBranchIdOfKey(BRANCH)).toBe(BRANCH);
     expect(EXAM_NO_BRANCH_LABEL).toBe("지점 없음");
+  });
+});
+
+describe("열기 전 미리 쓰는 계정(원장님 2026-12-13)", () => {
+  const previewId = EXAM_ANALYSIS_PREVIEW_ACCOUNT_IDS[0];
+  it("명단의 계정은 최고관리자가 아니어도 메뉴 · API 가 열린다", () => {
+    const owner = { ...account("owner"), id: previewId };
+    expect(examAnalysisAllowed(owner)).toBe(true);
+    expect(
+      accountRouteAllowed(owner, "POST", "/api/exam-analysis/p1/analyze"),
+    ).toBe(true);
+    expect(
+      workspacePreviewMenusUnavailable({ id: previewId, isSuperAdmin: false }),
+    ).toEqual([]);
+  });
+  it("명단 밖 계정 · 승인 전 · 메뉴를 끈 경우는 그대로 닫힌다", () => {
+    expect(examAnalysisAllowed({ ...account("owner"), id: "other" })).toBe(
+      false,
+    );
+    expect(
+      examAnalysisAllowed({
+        ...account("owner"),
+        id: previewId,
+        approvalStatus: "pending",
+      }),
+    ).toBe(false);
+    const off = ALL_WORKSPACE_MENUS.filter((m) => m !== "examAnalysis");
+    expect(
+      examAnalysisAllowed({ ...account("owner", off), id: previewId }),
+    ).toBe(false);
   });
 });

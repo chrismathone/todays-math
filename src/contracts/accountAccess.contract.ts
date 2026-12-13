@@ -72,6 +72,27 @@ export const ALL_WORKSPACE_MENUS: WorkspaceMenu[] = WORKSPACE_MENUS.map(
 export const EXAM_ANALYSIS_OPEN = false;
 
 /**
+ * 열기 전에 기출분석을 미리 쓰는 계정(최고관리자 밖 · 오늘 수학 `user.id`) — 원장님 2026-12-13
+ * «기출분석을 내 계정에 열어»(에이와 자동 로그인으로 들어오는 인재원 침산 원장 계정). 여기 있는 계정은 열기 전에도
+ * 최고관리자처럼 메뉴 · 화면 · API 가 열린다(지점 범위 · 개인 ∩ 지점 메뉴는 그대로). `EXAM_ANALYSIS_OPEN` 을 켜면 쓸모가 없다.
+ */
+export const EXAM_ANALYSIS_PREVIEW_ACCOUNT_IDS: readonly string[] = [
+  "af5b2c2f-f4f7-4d64-8f17-b71c6c3f290a",
+];
+
+/** 열기 전 기출분석을 쓰는 사람인가 — 최고관리자 또는 미리 쓰는 계정 */
+export function examAnalysisPreviewer(account: {
+  id?: string | null;
+  isSuperAdmin?: boolean | null;
+}): boolean {
+  return (
+    account.isSuperAdmin === true ||
+    (typeof account.id === "string" &&
+      EXAM_ANALYSIS_PREVIEW_ACCOUNT_IDS.includes(account.id))
+  );
+}
+
+/**
  * 오늘 영어 «문제 추출»(뷰 `english-studio` · API `/api/english/extract/*`)을 모두에게 열었나(2026-12-07).
  * 메뉴 값은 수학 «문제 추출»과 같은 `studio` 라 메뉴로는 가를 수 없다 — 그래서 이 값으로 막는다. 꺼져 있는 동안 옆 메뉴 ·
  * 화면 · API 를 여는 사람은 최고관리자뿐이다(② 잘라내기까지 선 화면을 원장님이 운영에서 먼저 확인하신다).
@@ -106,12 +127,12 @@ export function englishExtractUsable(
   );
 }
 
-/** 아직 모두에게 열지 않은 메뉴 — 최고관리자가 아니면 서비스에서 끈 메뉴로 본다(지점 원장의 메뉴 고르기에도 안 보인다). */
+/** 아직 모두에게 열지 않은 메뉴 — 최고관리자(· 미리 쓰는 계정)가 아니면 서비스에서 끈 메뉴로 본다(지점 원장의 메뉴 고르기에도 안 보인다). */
 export function workspacePreviewMenusUnavailable(
-  account: { isSuperAdmin?: boolean | null },
+  account: { id?: string | null; isSuperAdmin?: boolean | null },
   open: boolean = EXAM_ANALYSIS_OPEN,
 ): WorkspaceMenu[] {
-  return open || account.isSuperAdmin === true ? [] : ["examAnalysis"];
+  return open || examAnalysisPreviewer(account) ? [] : ["examAnalysis"];
 }
 /** 지점 원장 · 에이와가 고르지 않는 메뉴(열기 전 메뉴) — 지난 값은 보존한다. */
 export function workspacePreviewMenus(
