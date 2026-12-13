@@ -3140,6 +3140,81 @@ export const lessonTargets = {
     section: "2-5-4 원의 넓이 구하는 방법 알아보기",
     concepts: ["e6-2-5-4-c1", "e6-2-5-4-c3"],
   },
+  "m1-lesson-deposit-start": {
+    grade: "중1",
+    section: "일차방정식의 활용(나이, 과부족, 예금)",
+    concepts: ["m1-03-09-c4"],
+  },
+  "m1-lesson-stock-delta": {
+    grade: "중1",
+    section: "일차방정식의 활용(증가와 감소, 원가와 정가)",
+    concepts: ["m1-03-10-c6"],
+  },
+  "m1-lesson-printer-rate": {
+    grade: "중1",
+    section: "일차방정식의 활용(도형, 농도, 일)",
+    concepts: ["m1-03-12-c6"],
+  },
+  "m1-lesson-parts-difference": {
+    grade: "중1",
+    section: "일차방정식의 활용(비율, 시계, 규칙)",
+    concepts: ["m1-03-13-c4"],
+  },
+  "m1-lesson-clock-direction": {
+    grade: "중1",
+    section: "일차방정식의 활용(비율, 시계, 규칙)",
+    concepts: ["m1-03-13-c1", "m1-03-13-c3", "m1-03-13-c6"],
+  },
+  "m1-lesson-parallel-apex": {
+    grade: "중1",
+    section: "평행선",
+    concepts: ["m1-05-05-c2", "m1-05-05-c3", "m1-05-05-c6"],
+  },
+  "m1-lesson-fan-count": {
+    grade: "중1",
+    section: "다각형의 내각과 외각",
+    concepts: ["m1-06-03-c1", "m1-06-03-c6"],
+  },
+  "m1-lesson-sector-chords": {
+    grade: "중1",
+    section: "원과 부채꼴",
+    concepts: ["m1-06-04-c4", "m1-06-04-c7", "m1-06-04-c8"],
+  },
+  "m1-lesson-vertex-options": {
+    grade: "중1",
+    section: "정다면체",
+    concepts: ["m1-07-02-c2", "m1-07-02-c5"],
+  },
+  "m1-lesson-solid-sticks": {
+    grade: "중1",
+    section: "정다면체",
+    concepts: ["m1-07-02-c3", "m1-07-02-c6"],
+  },
+  "m1-lesson-drilled-wall": {
+    grade: "중1",
+    section: "기둥의 겉넓이와 부피",
+    concepts: ["m1-07-04-c5", "m1-07-04-c6"],
+  },
+  "m1-lesson-pyramid-volume": {
+    grade: "중1",
+    section: "뿔의 겉넓이와 부피",
+    concepts: ["m1-07-05-c2", "m1-07-05-c6"],
+  },
+  "m1-lesson-frustum-cover": {
+    grade: "중1",
+    section: "뿔의 겉넓이와 부피",
+    concepts: ["m1-07-05-c4"],
+  },
+  "m1-lesson-sphere-melt": {
+    grade: "중1",
+    section: "구의 겉넓이와 부피",
+    concepts: ["m1-07-06-c1", "m1-07-06-c2", "m1-07-06-c6"],
+  },
+  "m1-lesson-relative-area": {
+    grade: "중1",
+    section: "상대도수",
+    concepts: ["m1-08-06-c6", "m1-08-06-c8"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
