@@ -1898,6 +1898,28 @@ export default function ExamBuilder<T>({
                   <QuickConditions
                     value={applied}
                     total={requested}
+                    reasoningHref={
+                      selectedScopes.length === allocations.length &&
+                      applied.total !== null &&
+                      applied.total > requested
+                        ? source.reasoningHref?.(selectedScopes)
+                        : undefined
+                    }
+                    capacity={
+                      selectedScopes.length > 0 &&
+                      selectedScopes.length === allocations.length &&
+                      selectedScopes.every((s) => s.count !== undefined)
+                        ? {
+                            limit: selectedScopes.reduce(
+                              (sum, scope) => sum + (scope.count ?? 0),
+                              0,
+                            ),
+                            distinct: selectedScopes.every(
+                              (s) => s.countUnit === "갈래",
+                            ),
+                          }
+                        : undefined
+                    }
                     ladder={conditions.ladder}
                     recentDays={conditions.recentDays}
                     disabled={actionsDisabled}

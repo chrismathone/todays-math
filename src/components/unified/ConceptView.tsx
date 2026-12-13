@@ -1,19 +1,8 @@
 "use client";
 
-/**
- * 원장님 «오늘의 개념» 메뉴 — 05 §8.9 시안 1안 «작업실 그대로»(D-124 · D-125).
- *
- * 머리(제목 · 날짜 · 전체 차시 · meta.json 으로 등록) → 요약(이번 주 닿는 차시) → 반별 표 +
- * 오른쪽 차시 판. «전체 차시» 는 한 번 더 누르면 나온다(D-124 ⑴).
- *
- * 🔴 **이 화면은 계산하지 않는다.** 게시 판정(`gate`)·끝까지 본 학생 n/m·안 본 학생 이름은
- *    서버가 낸 것을 그린다(`/api/concept` — `countWatchedToEnd` · `checkPublish`). 화면이 따로
- *    세면 버튼·라우트·표가 갈라진다(브리프 §0-7). 쓰기 단추는 `canEdit`(isAdmin)일 때만 그리고,
- *    라우트가 따로 또 막는다.
- */
+/** 원장님 «오늘의 개념» H3. 게시 판정, 시청자 명단과 제작 지문은 서버가 확인한다. */
 import {
   createContext,
-  Fragment,
   useCallback,
   useContext,
   useEffect,
@@ -26,62 +15,25 @@ import {
   conceptUnitLecturesResponseSchema,
   conceptUnitsResponseSchema,
   type ConceptBoard,
-  type ConceptBoardRow,
   type ConceptLectureAction,
   type ConceptLectureAdmin,
-  type ConceptUnit,
   type ConceptUnitLectures,
   type ConceptUnits,
   type ConceptWatch,
 } from "@/contracts/conceptAdmin.contract";
 
-import { OwnerTag } from "@/components/ui/OwnerTag";
-import { hasOwners } from "@/lib/class/ownerLabel";
-
 import ConceptUnitPanel, { type PanelNotice } from "./ConceptUnitPanel";
-import ConceptUnitTree from "./ConceptUnitTree";
-import {
-  formatDay,
-  formatDayWithWeekday,
-  unitStateLabel,
-} from "./conceptFormat";
+import ConceptUnitTree, { catalogDescription } from "./ConceptUnitTree";
+import ConceptBatch from "./ConceptBatch";
+import { ConceptTabs, Flag } from "./ConceptParts";
+import { ConceptWeek } from "./ConceptWeek";
+import { formatDay, formatDayWithWeekday } from "./conceptFormat";
+import { requestJson, messageOf, type Load } from "./conceptRequest";
+import Icon from "./WorkspaceIcon";
 import WorkProgress from "./WorkProgress";
 import WorkspacePageHeader from "./WorkspacePageHeader";
 import ws from "./Workroom.module.css";
 import s from "./ConceptView.module.css";
-
-type Load<T> =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; data: T };
-
-const LOAD_ERROR = "오늘의 개념을 불러오지 못했습니다. 다시 시도해 주세요.";
-
-const messageOf = (error: unknown) =>
-  error instanceof Error && error.message ? error.message : LOAD_ERROR;
-
-/** 서버의 오류 문구(`{ error: { message } }`)를 그대로 올린다 — 화면이 이유를 지어내지 않는다 */
-async function requestJson(url: string, init?: RequestInit): Promise<unknown> {
-  const response = await fetch(url, {
-    cache: "no-store",
-    signal: AbortSignal.timeout(20_000),
-    ...init,
-  });
-  let body: unknown = null;
-  try {
-    body = await response.json();
-  } catch {
-    /* 본문 없는 응답 — 아래에서 상태 코드로 판단한다 */
-  }
-  if (!response.ok) {
-    const message = (body as { error?: { message?: unknown } } | null)?.error
-      ?.message;
-    throw new Error(
-      typeof message === "string" && message ? message : LOAD_ERROR,
-    );
-  }
-  return body;
-}
 
 const ACTION_DONE: Record<ConceptLectureAction["action"], string> = {
   publish: "게시했습니다.",
@@ -96,10 +48,7 @@ function defaultClassId(board: ConceptBoard): string | null {
     (r) =>
       r.progress && board.lectures.some((l) => l.unitId === r.progress!.unitId),
   );
-  return (
-    (withLectures ?? board.rows.find((r) => r.progress) ?? board.rows[0])
-      ?.classId ?? null
-  );
+  return (withLectures ?? board.rows.find((r) => r.progress))?.classId ?? null;
 }
 
 /** 영상 임베드를 켤까 — 기본은 켠다. 개발용 시안 페이지(가짜 영상 ID)만 끈다 */
@@ -121,6 +70,9 @@ export default function ConceptView({
   const [treeUnit, setTreeUnit] = useState<Load<ConceptUnitLectures> | null>(
     null,
   );
+  const [next, setNext] = useState(false);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [batchOpen, setBatchOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [registerOpen, setRegisterOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -130,6 +82,7 @@ export default function ConceptView({
   const writeOutcome = useRef<"saved" | "unknown">("saved");
   const boardVersion = useRef(0);
   const treeVersion = useRef(0);
+  const unitsVersion = useRef(0);
 
   const loadBoard = useCallback(async () => {
     const version = ++boardVersion.current;
@@ -151,14 +104,17 @@ export default function ConceptView({
   }, []);
 
   const loadUnits = useCallback(async () => {
+    const version = ++unitsVersion.current;
     try {
       const body = conceptUnitsResponseSchema.parse(
         await requestJson("/api/concept/units"),
       );
-      setUnits({ status: "ready", data: body.data });
+      if (version === unitsVersion.current)
+        setUnits({ status: "ready", data: body.data });
       return true;
     } catch (error) {
-      setUnits({ status: "error", message: messageOf(error) });
+      if (version === unitsVersion.current)
+        setUnits({ status: "error", message: messageOf(error) });
       return false;
     }
   }, []);
@@ -190,6 +146,10 @@ export default function ConceptView({
   const refresh = useCallback(async () => {
     const reads: Promise<unknown>[] = [loadBoard()];
     if (view === "tree") reads.push(loadUnits());
+    else {
+      unitsVersion.current++;
+      setUnits(null);
+    }
     if (view === "tree" && treeUnitId) reads.push(loadTreeUnit(treeUnitId));
     const results = await Promise.allSettled(reads);
     const failed = results.some(
@@ -233,63 +193,81 @@ export default function ConceptView({
   }
 
   const data = board.data;
-  const selectedId = classId ?? defaultClassId(data);
-  const selectedRow = data.rows.find((r) => r.classId === selectedId) ?? null;
+  const selectedId = data.rows.some((r) => r.classId === classId && r.progress)
+    ? classId
+    : defaultClassId(data);
+  const selectedRow = data.rows.find((r) => r.classId === selectedId);
   const unitById = new Map(data.units.map((u) => [u.id, u]));
-  const lectureById = new Map(data.lectures.map((l) => [l.id, l]));
-  // «담당» 열은 서버가 담당을 실어 보낼 때만(관리자 — D-132). 반 바로 뒤(Hi-fi 3).
-  const withOwner = hasOwners(data.rows);
-
-  // 오른쪽 판에 설 차시 — 표에서는 고른 반의 최근 진도 차시, 전체 차시에서는 고른 차시
-  let panelUnit: ConceptUnit | null = null;
-  let panelLectures: ConceptLectureAdmin[] = [];
-  let panelContext = "";
-  let panelWatch: ReadonlyMap<string, ConceptWatch> = new Map();
-  let panelLoading = false;
-  if (view === "board") {
-    if (selectedRow?.progress) {
-      panelUnit = unitById.get(selectedRow.progress.unitId) ?? null;
-      panelLectures = data.lectures.filter((l) => l.unitId === panelUnit?.id);
-      panelContext = `${selectedRow.className} · ${formatDay(selectedRow.progress.recordedAt)} 진도`;
-      panelWatch = new Map(selectedRow.watch.map((w) => [w.lectureId, w]));
-    } else if (selectedRow) {
-      panelContext = `${selectedRow.className} · 진도 기록 없음`;
-    }
-  } else if (treeUnitId) {
-    panelContext = "전체 차시";
-    if (treeUnit?.status === "ready" && treeUnit.data.unit.id === treeUnitId) {
-      panelUnit = treeUnit.data.unit;
-      panelLectures = treeUnit.data.lectures;
-    } else {
-      panelLoading = treeUnit?.status !== "error";
-    }
+  const recent = selectedRow?.progress
+    ? (unitById.get(selectedRow.progress.unitId) ?? null)
+    : null;
+  const inTree = view === "tree";
+  const details =
+    treeUnit?.status === "ready" && treeUnit.data.unit.id === treeUnitId
+      ? treeUnit.data
+      : null;
+  const useNext = next && !!selectedRow?.nextUnitId;
+  const panelUnit = inTree
+    ? (details?.unit ?? null)
+    : useNext
+      ? (unitById.get(selectedRow.nextUnitId!) ?? null)
+      : recent;
+  const panelLectures = inTree
+    ? (details?.lectures ?? [])
+    : data.lectures.filter((l) => l.unitId === panelUnit?.id);
+  const panelWatch = new Map<string, ConceptWatch>();
+  if (!inTree && !useNext)
+    for (const watch of selectedRow?.watch ?? [])
+      panelWatch.set(watch.lectureId, watch);
+  const context = inTree
+    ? (panelUnit?.code ?? "")
+    : selectedRow?.progress
+      ? `${selectedRow.className} · ${useNext ? "다음 차시" : formatDay(selectedRow.progress.recordedAt) + " 진도"}`
+      : "";
+  function resetPanel() {
+    setNotice(null);
+    setPicked(null);
+    setExpanded(null);
+    setRegisterOpen(false);
   }
-
-  function selectClass(id: string) {
+  function selectClass(id: string, isNext: boolean) {
     if (writing.current) return;
+    resetPanel();
     setClassId(id);
-    setRegisterOpen(false);
-    setNotice(null);
+    setNext(isNext);
   }
-
-  function openTree() {
-    if (writing.current) return;
-    setView("tree");
-    setRegisterOpen(false);
-    setNotice(null);
-    if (units?.status !== "ready") {
+  function changeTab(tab: "board" | "tree") {
+    if (writing.current || tab === view) return;
+    resetPanel();
+    setView(tab);
+    if (tab === "tree" && units?.status !== "ready") {
       setUnits({ status: "loading" });
       void loadUnits();
     }
   }
-
-  function selectTreeUnit(unitId: string) {
+  function selectTreeUnit(id: string | null) {
     if (writing.current) return;
-    setTreeUnitId(unitId);
+    resetPanel();
+    setTreeUnitId(id);
+    if (!id) {
+      treeVersion.current++;
+      setTreeUnit(null);
+      return;
+    }
     setTreeUnit({ status: "loading" });
-    setRegisterOpen(false);
-    setNotice(null);
-    void loadTreeUnit(unitId);
+    void loadTreeUnit(id);
+  }
+  function toggleWatch(id: string, lectureId: string) {
+    if (writing.current) return;
+    const closing = selectedId === id && expanded === lectureId;
+    selectClass(id, false);
+    setPicked(lectureId);
+    setExpanded(closing ? null : lectureId);
+  }
+  function openBatch() {
+    if (writing.current || !data.canEdit) return;
+    resetPanel();
+    setBatchOpen(true);
   }
 
   async function write(run: () => Promise<unknown>, done: string) {
@@ -346,378 +324,164 @@ export default function ConceptView({
       "초안으로 등록했습니다.",
     );
 
-  const showWatchNote =
-    data.watchRecords === 0 && data.rows.some((r) => r.watch.length > 0);
-
+  const retry = refreshError ? (
+    <div role="alert" className={s.errorPanel}>
+      <span>{refreshError}</span>
+      <button
+        type="button"
+        className={ws.outlineButton}
+        disabled={busy}
+        onClick={() => void refresh()}
+      >
+        최신 상태 다시 조회
+      </button>
+    </div>
+  ) : null;
+  if (batchOpen && data.canEdit) {
+    return (
+      <div className={s.concept}>
+        {retry}
+        <ConceptBatch
+          unit={panelUnit}
+          busy={busy}
+          notice={notice}
+          manual={registerOpen}
+          onManual={(open) => {
+            setRegisterOpen(open);
+            setNotice(null);
+          }}
+          onRegister={register}
+          onRefresh={async () => {
+            writeOutcome.current = "saved";
+            await refresh();
+          }}
+          onClose={() => {
+            selectTreeUnit(null);
+            setBatchOpen(false);
+            setView("board");
+          }}
+        />
+      </div>
+    );
+  }
+  const panel = (
+    <ConceptUnitPanel
+      key={`${view}:${panelUnit?.id ?? selectedId ?? "none"}`}
+      context={context}
+      unit={panelUnit}
+      lectures={panelLectures}
+      watch={panelWatch}
+      loading={inTree && treeUnit?.status === "loading"}
+      loadError={
+        inTree && treeUnit?.status === "error" ? treeUnit.message : null
+      }
+      onRetry={() => selectTreeUnit(treeUnitId)}
+      canEdit={data.canEdit}
+      videoEmbed={videoEmbed}
+      busy={busy}
+      notice={notice}
+      onOpenBatch={openBatch}
+      onAction={act}
+      picked={picked}
+      onPick={(id) => {
+        setPicked(id);
+        setExpanded(null);
+        setNotice(null);
+      }}
+      expanded={expanded}
+      onWatch={(id) => {
+        if (selectedId) toggleWatch(selectedId, id);
+      }}
+    />
+  );
+  const progressCount = data.rows.filter((r) => r.progress).length;
+  const summary = data.summary;
   return (
     <div className={s.concept}>
       <WorkspacePageHeader
         title="오늘의 개념"
         description={
-          view === "board"
-            ? `${formatDayWithWeekday(data.today)} · 이번 주 진도에 닿는 차시와 그 강의`
-            : "학년 › 단원 › 차시 전체와 차시마다 강의 상태"
+          inTree
+            ? catalogDescription(
+                units?.status === "ready" ? units.data.units : [],
+              )
+            : `${formatDayWithWeekday(data.today)} · 진도 기록 ${progressCount}개 반 · 기록 없음 ${data.rows.length - progressCount}개 반 · 최근 진도와 다음 차시에서 겹치는 차시는 한 번만 셉니다.`
         }
       >
-        {view === "board" ? (
-          <button
-            type="button"
-            className={s.quietButton}
-            onClick={openTree}
-            disabled={busy}
-          >
-            전체 차시 {data.unitTotal}
-          </button>
-        ) : (
-          <button
-            type="button"
-            className={s.quietButton}
-            disabled={busy}
-            onClick={() => {
-              if (writing.current) return;
-              setView("board");
-              setRegisterOpen(false);
-              setNotice(null);
-            }}
-          >
-            이번 주 진도
-          </button>
-        )}
-        {data.canEdit ? (
+        {data.canEdit && (
           <button
             type="button"
             className={ws.primaryButton}
             disabled={busy}
-            onClick={() => {
-              if (writing.current) return;
-              setRegisterOpen(true);
-              setNotice(null);
-            }}
+            onClick={openBatch}
           >
-            meta.json 으로 등록
+            <Icon name="plus" size={16} />
+            강의 묶음 등록
           </button>
-        ) : null}
+        )}
       </WorkspacePageHeader>
-
-      {refreshError ? (
-        <div
-          role="alert"
-          className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-control p-4 text-sm"
-        >
-          <span>{refreshError}</span>
+      {retry}
+      <ConceptTabs
+        label="오늘의 개념 보기"
+        selected={view}
+        onChange={changeTab}
+        disabled={busy}
+        items={[
+          { id: "board", name: "이번 주 진도" },
+          {
+            id: "tree",
+            name: "전체 강의 현황",
+            count: `${data.unitTotal}차시`,
+          },
+        ]}
+      >
+        {!inTree && (
+          <section className={s.summary} aria-label="이번 주 요약">
+            <b>{summary.units}차시</b>
+            <Flag tone="pub">게시 {summary.published}</Flag>
+            <Flag tone="draft">초안만 {summary.draftOnly}</Flag>
+            <Flag>미등록·내림 {summary.none}</Flag>
+          </section>
+        )}
+      </ConceptTabs>
+      {!inTree ? (
+        <div className={s.split}>
+          <ConceptWeek
+            data={data}
+            selectedId={selectedId}
+            next={useNext}
+            expanded={expanded}
+            onSelect={selectClass}
+            onWatch={toggleWatch}
+          />
+          {panel}
+        </div>
+      ) : units?.status === "ready" ? (
+        <ConceptUnitTree
+          units={units.data.units}
+          initial={recent}
+          selectedId={treeUnitId}
+          onSelect={selectTreeUnit}
+          panel={panel}
+          busy={busy}
+        />
+      ) : units?.status === "error" ? (
+        <div className={s.errorPanel}>
+          <p role="alert">{units.message}</p>
           <button
             type="button"
             className={ws.outlineButton}
-            disabled={busy}
             onClick={() => {
-              void refresh();
+              setUnits({ status: "loading" });
+              void loadUnits();
             }}
           >
-            최신 상태 다시 조회
+            전체 차시 다시 불러오기
           </button>
         </div>
-      ) : null}
-
-      {view === "board" ? (
-        <section className={s.summary} aria-label="이번 주 요약">
-          <div className={s.summaryLead}>
-            <span>이번 주 닿는 차시</span>
-            <b>{data.summary.units}</b>
-            <span>{`개 · 반 ${data.summary.classes}개`}</span>
-          </div>
-          <ul className={s.summaryParts}>
-            <li className={s.pub}>
-              <b>{data.summary.published}</b>
-              <span>게시</span>
-            </li>
-            <li className={s.draft}>
-              <b>{data.summary.draftOnly}</b>
-              <span>초안만</span>
-            </li>
-            <li className={s.none}>
-              <b>{data.summary.none}</b>
-              <span>영상 없음</span>
-            </li>
-          </ul>
-        </section>
-      ) : null}
-
-      <div className={view === "tree" ? `${s.split} ${s.splitTree}` : s.split}>
-        {view === "board" ? (
-          <div className={s.tableCard}>
-            <div className={s.tableScroll}>
-              <table className={s.table}>
-                <caption className={s.visuallyHidden}>
-                  반별 이번 주 차시
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">반</th>
-                    {withOwner ? <th scope="col">담당</th> : null}
-                    <th scope="col">최근 진도</th>
-                    <th scope="col">강의</th>
-                    <th scope="col">다음 차시</th>
-                    <th scope="col">강의</th>
-                    <th scope="col">끝까지 본 학생</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.rows.length === 0 ? (
-                    <tr>
-                      <td colSpan={withOwner ? 7 : 6} className={s.emptyCell}>
-                        반이 없습니다. «수업 · 학생 관리»에서 반을 만들면 진도
-                        차시가 여기에 나옵니다.
-                      </td>
-                    </tr>
-                  ) : null}
-                  {data.rows.map((row) => (
-                    <BoardRow
-                      key={row.classId}
-                      row={row}
-                      withOwner={withOwner}
-                      selected={row.classId === selectedId}
-                      current={
-                        row.progress
-                          ? unitById.get(row.progress.unitId)
-                          : undefined
-                      }
-                      next={
-                        row.nextUnitId
-                          ? unitById.get(row.nextUnitId)
-                          : undefined
-                      }
-                      titleOf={(id) => lectureById.get(id)?.title ?? ""}
-                      expanded={expanded}
-                      onSelect={() => selectClass(row.classId)}
-                      onToggle={(key) =>
-                        setExpanded((open) => (open === key ? null : key))
-                      }
-                    />
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {showWatchNote ? (
-              <p className={s.tableNote}>
-                아직 학생 시청 기록이 없습니다. 학생 로그인이 열리면 끝까지 본
-                학생이 여기에 쌓입니다.
-              </p>
-            ) : null}
-          </div>
-        ) : units?.status === "ready" ? (
-          <ConceptUnitTree
-            units={units.data.units}
-            selectedUnitId={treeUnitId}
-            onSelect={selectTreeUnit}
-          />
-        ) : units?.status === "error" ? (
-          <div className={s.errorPanel}>
-            <p role="alert">{units.message}</p>
-            <button
-              type="button"
-              className={ws.outlineButton}
-              onClick={() => {
-                setUnits({ status: "loading" });
-                void loadUnits();
-              }}
-            >
-              전체 차시 다시 불러오기
-            </button>
-          </div>
-        ) : (
-          <WorkProgress label="전체 차시를 불러오는 중입니다…" />
-        )}
-
-        <ConceptUnitPanel
-          key={`${view}:${panelUnit?.id ?? selectedId ?? "none"}`}
-          context={panelContext}
-          unit={panelUnit}
-          lectures={panelLectures}
-          watch={panelWatch}
-          loading={panelLoading}
-          loadError={
-            view === "tree" && treeUnit?.status === "error"
-              ? treeUnit.message
-              : null
-          }
-          onRetry={() => {
-            if (treeUnitId) {
-              setTreeUnit({ status: "loading" });
-              void loadTreeUnit(treeUnitId);
-            }
-          }}
-          emptyHint={
-            view === "tree" && !treeUnitId
-              ? "왼쪽에서 차시를 고르면 그 차시의 강의가 여기에 나옵니다."
-              : null
-          }
-          canEdit={data.canEdit}
-          videoEmbed={videoEmbed}
-          registerOpen={registerOpen}
-          busy={busy}
-          notice={notice}
-          onOpenRegister={() => {
-            setRegisterOpen(true);
-            setNotice(null);
-          }}
-          onCloseRegister={() => {
-            setRegisterOpen(false);
-            setNotice(null);
-          }}
-          onRegister={register}
-          onAction={act}
-        />
-      </div>
+      ) : (
+        <WorkProgress label="전체 차시를 불러오는 중입니다…" />
+      )}
     </div>
   );
-}
-
-function BoardRow({
-  row,
-  withOwner,
-  selected,
-  current,
-  next,
-  titleOf,
-  expanded,
-  onSelect,
-  onToggle,
-}: {
-  row: ConceptBoardRow;
-  /** «담당» 열이 섰나 — 서버가 담당을 실어 보낼 때만(관리자, D-132) */
-  withOwner: boolean;
-  selected: boolean;
-  current: ConceptUnit | undefined;
-  next: ConceptUnit | undefined;
-  titleOf: (lectureId: string) => string;
-  expanded: string | null;
-  onSelect: () => void;
-  onToggle: (key: string) => void;
-}) {
-  const open = row.watch.find(
-    (w) => expanded === `${row.classId}:${w.lectureId}`,
-  );
-  const detailId = (lectureId: string) =>
-    `concept-watch-${row.classId}-${lectureId}`;
-  return (
-    <Fragment>
-      <tr className={selected ? s.on : undefined}>
-        <td>
-          <button
-            type="button"
-            className={s.classButton}
-            aria-pressed={selected}
-            onClick={onSelect}
-          >
-            <strong>{row.className}</strong>
-            <span className={s.sub}>{row.enrolled}명</span>
-          </button>
-        </td>
-        {withOwner ? (
-          <td className={s.ownerCell}>
-            {row.owner ? <OwnerTag owner={row.owner} tone="workroom" /> : null}
-          </td>
-        ) : null}
-        <td>
-          {row.progress && current ? (
-            <>
-              <span className={s.sub}>
-                {formatDay(row.progress.recordedAt)}
-              </span>
-              <span className={s.unit}>{current.section}</span>
-            </>
-          ) : (
-            <>
-              <span className={s.dash}>—</span>
-              <span className={s.sub}>진도 기록 없음</span>
-            </>
-          )}
-        </td>
-        <td>
-          {current ? (
-            <StatePill unit={current} />
-          ) : (
-            <span className={s.dash}>—</span>
-          )}
-        </td>
-        <td>
-          {next ? (
-            <span className={s.unit}>{next.section}</span>
-          ) : (
-            <span className={s.dash}>—</span>
-          )}
-        </td>
-        <td>
-          {next ? <StatePill unit={next} /> : <span className={s.dash}>—</span>}
-        </td>
-        <td>
-          {row.watch.length === 0 ? (
-            <span className={s.dash}>—</span>
-          ) : (
-            <div className={s.watchStack}>
-              {row.watch.map((w) => {
-                const key = `${row.classId}:${w.lectureId}`;
-                if (w.total === 0)
-                  return (
-                    <span key={key} className={s.sub}>
-                      학생 없음
-                    </span>
-                  );
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    className={s.watchButton}
-                    aria-expanded={expanded === key}
-                    aria-controls={detailId(w.lectureId)}
-                    aria-label={`«${titleOf(w.lectureId)}» 끝까지 본 학생 ${w.watched}/${w.total}명`}
-                    onClick={() => onToggle(key)}
-                  >
-                    <span className={s.cells} aria-hidden="true">
-                      {Array.from({ length: w.total }, (_, i) => (
-                        <i
-                          key={i}
-                          className={i < w.watched ? s.cellOn : undefined}
-                        />
-                      ))}
-                    </span>
-                    <span className={s.seenText}>
-                      {w.watched}/{w.total}명
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </td>
-      </tr>
-      {open ? (
-        <tr className={s.detailRow}>
-          <td colSpan={6} id={detailId(open.lectureId)}>
-            <p className={s.detailTitle}>
-              «{titleOf(open.lectureId)}» 아직 끝까지 안 본 학생{" "}
-              {open.pending.length}명
-            </p>
-            {open.pending.length > 0 ? (
-              <ul
-                className={s.names}
-                aria-label={`«${titleOf(open.lectureId)}» 아직 끝까지 안 본 학생`}
-              >
-                {open.pending.map((p) => (
-                  <li key={p.id}>{p.name}</li>
-                ))}
-              </ul>
-            ) : (
-              <p className={s.sub}>모두 끝까지 봤습니다.</p>
-            )}
-          </td>
-        </tr>
-      ) : null}
-    </Fragment>
-  );
-}
-
-function StatePill({ unit }: { unit: ConceptUnit }) {
-  const state = unitStateLabel(unit.lectures);
-  return <span className={`${s.pill} ${s[state.key]}`}>{state.label}</span>;
 }

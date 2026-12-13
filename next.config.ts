@@ -197,6 +197,8 @@ const nextConfig: NextConfig = {
     "/api/students/*/math-srs/fading": ["./data/concept-blank/*.json"],
     "/api/math-ontology/assist": ["./data/concept-blank/*.json"],
     "/api/textbook/concepts/catalog": ["./data/concept-blank/*.json"],
+    "/api/exam/practice": ["./data/concept-blank/*.json"],
+    "/api/problems/reasoning/adopt": ["./data/concept-blank/*.json"],
     "/api/textbook/quick-create": [
       "./data/concept-blank/*.json",
       "./data/textbook/concept-formats/2026-12/*/*.json",

@@ -810,13 +810,18 @@ describe("B06 — 단원 · 반을 바꾸는 사이의 선택", () => {
       .fn()
       .mockResolvedValueOnce([{ id: "test-a", label: "A반 시험지" }])
       .mockImplementationOnce(() => second.promise);
+    const listClasses = vi.fn(async (purpose?: string) =>
+      purpose === "test-source"
+        ? [
+            { id: "class-a", label: "A반" },
+            { id: "class-b", label: "종강한 B반" },
+          ]
+        : [{ id: "class-a", label: "A반" }],
+    );
     await openStudio(
       api({
         captureItems,
-        listClasses: vi.fn(async () => [
-          { id: "class-a", label: "A반" },
-          { id: "class-b", label: "B반" },
-        ]),
+        listClasses,
         listStudents: vi.fn(async () => []),
         listOwnedTests,
       }),
@@ -826,6 +831,10 @@ describe("B06 — 단원 · 반을 바꾸는 사이의 선택", () => {
       screen.getByRole("button", { name: "시험지에서 가져오기" }),
     );
     await screen.findByRole("option", { name: "A반 시험지" });
+    expect(listClasses).toHaveBeenCalledWith("test-source");
+    expect(
+      screen.getByRole("option", { name: "종강한 B반" }),
+    ).toBeInTheDocument();
     fireEvent.change(screen.getByRole("combobox", { name: "반" }), {
       target: { value: "class-b" },
     });

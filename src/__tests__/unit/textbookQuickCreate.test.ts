@@ -232,6 +232,11 @@ const sum = (a: number, b: number) => ({
   answer: String(a + b),
   solution: `일의 자리부터 차례로 더하면 $${a} + ${b} = ${a + b}$ 이다.`,
 });
+const difference = (a: number, b: number) => ({
+  content: `$${a} - ${b}$ 를 계산하시오.`,
+  answer: String(a - b),
+  solution: `일의 자리부터 차례로 빼면 $${a} - ${b} = ${a - b}$ 이다.`,
+});
 const product = (a: number, b: number) => ({
   content: `$${a} \\times ${b}$ 를 계산하시오.`,
   answer: String(a * b),
@@ -295,7 +300,7 @@ beforeAll(async () => {
     ])
       await insertBankProblem(pg, id, overrides);
     // Standard tier, without figures: one recorded engine pair (same family, type, difficulty
-    // and format; different questions, answers and solutions), a word problem and a lone sum.
+    // and format; different questions, answers and solutions), a word problem and a difference.
     const shift = 10 * e3.indexOf(unit);
     await insertSourced(id, {
       ...sum(213 + shift, 325),
@@ -312,7 +317,7 @@ beforeAll(async () => {
       problemType: "활용",
       difficulty: "응용",
     });
-    await insertSourced(id, sum(124 + shift, 231));
+    await insertSourced(id, difference(324 + shift, 231));
   }
 }, 120_000);
 afterAll(async () => {
@@ -1749,19 +1754,23 @@ describe("quick create failure and idempotency", () => {
     expect(replayed.book).not.toHaveProperty("publishing");
   });
   it("missing figures reduce the count to intact alternatives and replay the saved result", async () => {
-    // Each section has eight eligible standard questions; the two with figures cannot be frozen.
+    // Eight eligible rows. Two figures cannot be frozen and the two sums count
+    // only once in practice (the example/confirmation activity is disabled).
     const body = input({ problemCountPerUnit: 8 });
     const result = await createQuickTextbook(db, actor, body, {
       ...deps,
       loadFigure: async () => null,
     });
-    expect(result.problemCount).toBe(18);
+    expect(result.problemCount).toBe(15);
     expect(
       result.warnings.filter((warning) =>
         warning.includes(
-          "요청한 최대 8문항 중 출제 가능한 서로 다른 6문항을 넣었습니다.",
+          "요청한 최대 8문항 중 출제 가능한 서로 다른 5문항을 넣었습니다.",
         ),
       ),
+    ).toHaveLength(3);
+    expect(
+      result.warnings.filter((warning) => warning.includes("숫자만 바꾼 문항")),
     ).toHaveLength(3);
     expect(
       result.warnings.filter((warning) =>
@@ -1845,9 +1854,24 @@ describe("quick create adapts to real bank availability", () => {
         problemType: "활용",
         difficulty: "응용",
       });
-      for (let k = 0; k < 5; k++)
+      const a = index + 2;
+      for (const task of [
+        product(a, 3),
+        sum(a, 4),
+        difference(15, a),
+        {
+          content: `$${3 * a} \\div 3$ 을 계산하시오.`,
+          answer: String(a),
+          solution: `$3 \\times ${a} = ${3 * a}$ 이다.`,
+        },
+        {
+          content: `$2x = ${2 * a}$ 일 때, $x$ 의 값을 구하시오.`,
+          answer: String(a),
+          solution: `양변을 $2$ 로 나누면 $x=${a}$ 이다.`,
+        },
+      ])
         await insertSourced(unitId, {
-          ...product(index + 2, k + 3),
+          ...task,
           questionType: "단답형",
         });
       await insertSourced(unitId, {
@@ -2013,7 +2037,7 @@ describe("quick create adapts to real bank availability", () => {
 
   it("written-only requests include only actual written questions and reduce the target", async () => {
     const unitId = ids.get(seedKey(m2[10]))!;
-    // Three different short answers and two different written questions.
+    // Three short answers, two number variants of one written task, and a different written task.
     for (let index = 0; index < 3; index++)
       await insertSourced(unitId, {
         ...product(index + 2, 7),
@@ -2026,7 +2050,13 @@ describe("quick create adapts to real bank availability", () => {
         solution: `양변에서 $${index + 4}$ 를 빼면 $x = ${8 - index}$ 이다.`,
         questionType: "서술형",
       });
-    // The same written question again: a repeat is not a third candidate.
+    await insertSourced(unitId, {
+      content: "$2x = 12$ 의 풀이 과정을 설명하시오.",
+      answer: "6",
+      solution: "양변을 $2$ 로 나누면 $x = 6$ 이다.",
+      questionType: "서술형",
+    });
+    // A literal duplicate is not a third candidate either.
     await insertSourced(unitId, {
       content: "$x + 4 = 12$ 의 풀이 과정을 설명하시오.",
       answer: "8",
@@ -2051,6 +2081,8 @@ describe("quick create adapts to real bank availability", () => {
       ),
     ]);
     const rows = await placed(result.book.draftEditionId!);
+    expect(rows.filter((row) => row.content.includes("x +"))).toHaveLength(1);
+    expect(result.warnings[0]).toContain("숫자만 바꾼 문항");
     expect(rows.map((row) => [row.stage, row.questionType, row.lines])).toEqual(
       [
         ["written", "서술형", 6],
@@ -2058,6 +2090,164 @@ describe("quick create adapts to real bank availability", () => {
       ],
     );
     expect(new Set(rows.map((row) => row.content)).size).toBe(2);
+  });
+
+  it("replans the whole pair after a capture failure without spending its family twice", async () => {
+    const unitId = ids.get(seedKey(m2[11]))!;
+    const familyKey = "mid:balance";
+    const broken = await insertSourced(unitId, {
+      ...equation(1, 7),
+      familyKey,
+    });
+    await pg.query(
+      `UPDATE "problem" SET "figure_urls"=ARRAY['/figures/lost.png'] WHERE "id"=$1`,
+      [broken],
+    );
+    const intact = [
+      equation(2, 10),
+      {
+        content: "$x - 3 = 12$ 일 때, $x$ 의 값을 구하시오.",
+        answer: "15",
+        solution: "양변에 $3$ 을 더하면 $x = 15$ 이다.",
+      },
+    ];
+    for (const task of intact)
+      await insertSourced(unitId, { ...task, familyKey });
+    await insertSourced(unitId, {
+      ...equation(4, 14),
+      familyKey: "mid:other-key",
+    });
+    await insertSourced(unitId, { ...sum(10, 11), familyKey, solution: null });
+    await insertSourced(unitId, product(4, 9));
+    const body = input({
+      ...scope(11),
+      problemCountPerUnit: 4,
+      components: components({ workedExamples: true, practice: true }),
+    });
+    const loadFigure = vi.fn(async () => null);
+    const result = await createQuickTextbook(db, actor, body, {
+      ...deps,
+      loadFigure,
+    });
+    expect(loadFigure).toHaveBeenCalledTimes(1);
+    expect(result.problemCount).toBe(3);
+    expect(result.warnings).toEqual([
+      expect.stringContaining("/figures/lost.png"),
+      expect.stringContaining("숫자만 바꾼 문항"),
+      expect.stringContaining(
+        "요청한 최대 4문항 중 출제 가능한 서로 다른 3문항",
+      ),
+    ]);
+    const rows = await placed(result.book.draftEditionId!);
+    expect(rows.map(({ content }) => content)).toEqual([
+      ...intact.map((task) => task.content),
+      product(4, 9).content,
+    ]);
+    const groups = exampleGroups((await saved(result)).blocks);
+    expect(groups).toHaveLength(1);
+    expect(groups[0]).toMatchObject({
+      example: rows[0].itemId,
+      confirms: [rows[1].itemId],
+    });
+    expect(
+      await createQuickTextbook(db, actor, body, { ...deps, loadFigure }),
+    ).toEqual(result);
+    expect(loadFigure).toHaveBeenCalledTimes(1);
+  });
+
+  it("prints only the verified pair when the rest of the supply is the same type or numerical stem", async () => {
+    const unitId = ids.get(seedKey(m2[12]))!;
+    for (const n of [1, 2, 3, 4])
+      await insertSourced(unitId, {
+        ...equation(n, 2 * n + 1),
+        familyKey: "mid:balance",
+      });
+    await insertSourced(unitId, {
+      ...equation(5, 13),
+      familyKey: "mid:other-key",
+      difficulty: "응용",
+    });
+    const result = await createQuickTextbook(
+      db,
+      actor,
+      input({
+        ...scope(12),
+        problemCountPerUnit: 5,
+        components: components({
+          workedExamples: true,
+          practice: true,
+          review: true,
+        }),
+      }),
+      deps,
+    );
+    expect(result.problemCount).toBe(2);
+    expect(result.warnings).toContainEqual(
+      expect.stringContaining(
+        "요청한 최대 5문항 중 출제 가능한 서로 다른 2문항",
+      ),
+    );
+    expect(result.warnings).toContainEqual(
+      expect.stringContaining("숫자만 바꾼 문항"),
+    );
+    const rows = await placed(result.book.draftEditionId!);
+    expect(rows.map(({ stage }) => stage)).toEqual([
+      "worked-example",
+      "concept-check",
+    ]);
+    expect(exampleGroups((await saved(result)).blocks)).toHaveLength(1);
+  });
+
+  it("prints advanced tiers from a code-ordered pool while excluding unapproved and out-of-level rows", async () => {
+    const unitId = ids.get(seedKey(m2[13]))!;
+    for (const [difficulty, content] of [
+      ["기본", "두 수의 합을 구하시오."],
+      ["응용", "두 수의 차를 구하시오."],
+      ["응용", "두 수의 곱을 구하시오."],
+      ["응용", "몫을 구하시오."],
+      ["응용", "분자를 구하시오."],
+      ["심화하", "분모를 구하시오."],
+      ["심화중", "기울기를 구하시오."],
+      ["심화상", "절편을 구하시오."],
+    ])
+      await insertBankProblem(pg, unitId, {
+        difficulty,
+        content,
+      });
+    for (const exclusion of [
+      { reviewStatus: "pending" as const },
+      { directUseAllowed: false },
+      { pool: "private" as const },
+      { answer: MISSING_ANSWER },
+    ])
+      await insertBankProblem(pg, unitId, {
+        difficulty: "심화상",
+        content: "제외할 문항",
+        ...exclusion,
+      });
+    const result = await createQuickTextbook(
+      db,
+      actor,
+      input({
+        ...scope(13),
+        difficulty: "challenge",
+        problemCountPerUnit: 8,
+      }),
+      deps,
+    );
+    const rows = await placed(result.book.draftEditionId!);
+    expect(rows).toHaveLength(7);
+    expect(rows.map((row) => row.difficulty).slice(0, 4)).toEqual([
+      "심화하",
+      "심화중",
+      "심화상",
+      "응용",
+    ]);
+    expect(
+      rows.every(
+        (row) => row.difficulty !== "기본" && row.content !== "제외할 문항",
+      ),
+    ).toBe(true);
   });
 });
 

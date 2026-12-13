@@ -72,6 +72,272 @@ async function open() {
 }
 
 describe("exam study generation, review and common output", () => {
+  it("시험지에서 고른 차시만 열고 다른 차시와 비어 있는 범위는 침범하지 않는다", async () => {
+    const families = ["가", "나", "다", "가"].map((section, i) => ({
+      ...studyCatalog.families[0],
+      id: "scope-" + i,
+      title: "전략 " + i,
+      practiceGroup: "reasoning",
+      concepts: [
+        {
+          id: "concept-" + i,
+          term: "개념 " + i,
+          section,
+          chapter: i === 3 ? "다른 단원" : "첫 단원",
+        },
+      ],
+      unitSections: [section],
+      difficulties: [i === 1 ? "심화중" : "심화상"],
+      formats: ["서술형"],
+      fulfills: [],
+    }));
+    fetcher.mockImplementationOnce(async () =>
+      json({ data: { ...studyCatalog, families } }),
+    );
+    render(
+      <ExamPracticeWorkspace
+        allowedMenus={["bank"]}
+        initialScope={{
+          course: "중1",
+          lessons: ["첫 단원::가", "첫 단원::나", "첫 단원::라"],
+        }}
+      />,
+    );
+    const user = userEvent.setup();
+    await screen.findByText("2유형 선택 · 서술형 2문항");
+    expect(screen.getByText("라 · 해당 유형 없음")).toBeVisible();
+    expect(screen.queryByRole("checkbox", { name: /전략 [23]/ })).toBeNull();
+    expect(fetcher.mock.calls.some((c) => c[1]?.method === "POST")).toBe(false);
+    const create = screen.getByRole("button", { name: "연습 문제 만들기" });
+    await user.click(create);
+    const body = JSON.parse(
+      String(fetcher.mock.calls.find((c) => c[1]?.method === "POST")![1].body),
+    );
+    expect(body.familyIds).toEqual(["scope-0", "scope-1"]);
+    expect(body.count).toBe(2);
+    await user.selectOptions(screen.getByLabelText("교재 차시"), "첫 단원::나");
+    await user.selectOptions(screen.getByLabelText("난이도"), "심화상");
+    expect(create).toBeDisabled();
+    expect(
+      screen.getByText(/선택한 차시와 난도에 등록된 유형이 없습니다/),
+    ).toBeVisible();
+    await user.selectOptions(
+      screen.getByLabelText("교재 차시"),
+      "chapter:첫 단원",
+    );
+    expect(screen.getByText("2유형 선택 · 서술형 2문항")).toBeVisible();
+    await user.selectOptions(screen.getByLabelText("교재 차시"), "");
+    expect(screen.getByText("3유형 선택 · 서술형 3문항")).toBeVisible();
+  });
+  it("만들어진 유형만 표시하고 미완료 유형을 다음 묶음에 남긴다", async () => {
+    const families = Array.from({ length: 51 }, (_, i) => ({
+      ...studyCatalog.families[0],
+      id: "batch-" + i,
+      practiceGroup: "reasoning",
+      title: "검증 유형 " + i,
+      unitSections: ["차시 " + (i % 3)],
+      difficulties: [i % 2 ? "심화중" : "심화상"],
+      formats: ["서술형"],
+      fulfills: [],
+    }));
+    const requested: string[][] = [];
+    fetcher.mockImplementation(async (_url: string, init?: RequestInit) => {
+      if (init?.method !== "POST")
+        return json({ data: { ...studyCatalog, families } });
+      const recipe = JSON.parse(String(init.body));
+      const r = studyGeneration(recipe);
+      const ids: string[] = recipe.familyIds;
+      requested.push(ids);
+      const delivered = requested.length === 1 ? ids.slice(1) : ids;
+      return json({
+        data: {
+          ...r,
+          deliveredCount: delivered.length,
+          questions: delivered.map((id) => ({
+            ...r.questions[0],
+            id,
+            familyId: id,
+            logicalKey: id,
+          })),
+        },
+      });
+    });
+    const user = await open();
+    await user.click(screen.getByRole("button", { name: "심화 서술형" }));
+    await user.click(screen.getByRole("button", { name: "30문항 골고루" }));
+    expect(screen.queryByText(/이 화면에서 만든 유형/)).toBeNull();
+    const make = () =>
+      user.click(screen.getByRole("button", { name: "연습 문제 만들기" }));
+    await make();
+    expect(
+      await screen.findByText(/이 화면에서 만든 유형 29\/51개/),
+    ).toBeVisible();
+    expect(requested[0]).toHaveLength(30);
+    await user.selectOptions(screen.getByLabelText("난이도"), "심화상");
+    const highCount = requested[0]
+      .slice(1)
+      .filter((id) => Number(id.split("-")[1]) % 2 === 0).length;
+    expect(
+      screen.getByText(new RegExp(`이 화면에서 만든 유형 ${highCount}/26개`)),
+    ).toBeVisible();
+    await user.selectOptions(screen.getByLabelText("난이도"), "");
+    await user.click(
+      screen.getByRole("button", { name: "새 유형 22개만 선택" }),
+    );
+    expect(requested).toHaveLength(1);
+    expect(screen.getByText("22유형 선택 · 서술형 22문항")).toBeVisible();
+    await make();
+    expect(
+      await screen.findByText(/이 범위의 유형을 모두 사용했습니다/),
+    ).toBeVisible();
+    expect(requested[1]).toHaveLength(22);
+    expect(requested[1]).toContain(requested[0][0]);
+    expect(new Set([...requested[0].slice(1), ...requested[1]]).size).toBe(51);
+    expect(
+      screen.queryByRole("button", { name: /새 유형 .*개만 선택/ }),
+    ).toBeNull();
+  }, 15000);
+  it("31유형부터는 10유형으로 시작하고 수동으로 고른 구성을 지킨다", async () => {
+    const rows = Array.from({ length: 35 }, (_, i) => ({
+      ...studyCatalog.families[0],
+      id: "wide-" + i,
+      practiceGroup: "reasoning",
+      title: "풀이 전략 " + i,
+      unitSections: ["차시 " + (i % 12)],
+      difficulties: [i % 2 ? "심화중" : "심화상"],
+      formats: ["서술형"],
+      fulfills: [],
+    }));
+    fetcher.mockImplementationOnce(async () =>
+      json({
+        data: {
+          ...studyCatalog,
+          families: [...studyCatalog.families, ...rows],
+        },
+      }),
+    );
+    const user = await open();
+    await user.click(screen.getByRole("button", { name: "심화 서술형" }));
+    const checked = () =>
+      screen.queryAllByRole("checkbox", { name: /풀이 전략/, checked: true });
+    const unchecked = () =>
+      screen.queryAllByRole("checkbox", { name: /풀이 전략/, checked: false });
+    expect(checked()).toHaveLength(10);
+    const create = screen.getByRole("button", { name: "연습 문제 만들기" });
+    expect(create).toBeEnabled();
+    const extra = unchecked()[0];
+    await user.click(extra);
+    expect(checked()).toHaveLength(11);
+    expect(extra).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "30문항 골고루" }));
+    expect(checked()).toHaveLength(30);
+    const next = unchecked()[0];
+    expect(next).toBeDisabled();
+    await user.click(checked()[1]);
+    expect(next).toBeEnabled();
+    await user.click(next);
+    expect(checked()).toHaveLength(30);
+    await user.click(screen.getByRole("button", { name: "선택 해제" }));
+    expect(create).toBeDisabled();
+    expect(checked()).toHaveLength(0);
+    await user.selectOptions(screen.getByLabelText("난이도"), "심화중");
+    expect(checked()).toHaveLength(17);
+    await user.selectOptions(screen.getByLabelText("난이도"), "");
+    expect(checked()).toHaveLength(10);
+    expect(create).toBeEnabled();
+  });
+  it("keeps written reasoning scoped to visible families, one per strategy, without changing ordinary selection", async () => {
+    const reasoning = (["심화중", "심화상"] as const).map((level, i) => ({
+      ...studyCatalog.families[0],
+      id: `written-${i}`,
+      practiceGroup: "reasoning",
+      concepts: [
+        {
+          id: "term-" + i,
+          term: i === 0 ? "공약수" : "공배수",
+          section: "약수와 배수",
+          chapter: "자연수",
+        },
+      ],
+      caseCount: 12,
+      title: `추론 유형 ${i + 1}`,
+      difficulties: [level],
+      formats: ["서술형"],
+      fulfills: [],
+    }));
+    fetcher.mockImplementationOnce(async () =>
+      json({
+        data: {
+          ...studyCatalog,
+          families: [...studyCatalog.families, ...reasoning],
+        },
+      }),
+    );
+    const user = await open();
+    await user.click(screen.getByRole("button", { name: "유형 직접 선택" }));
+    await user.click(
+      screen.getByRole("checkbox", { name: /조건에서 식 세우기/ }),
+    );
+    await user.type(
+      screen.getByRole("textbox", { name: /학교 이름/ }),
+      "기존 선택",
+    );
+    await user.click(screen.getByRole("button", { name: "심화 서술형" }));
+    expect(
+      screen.queryByRole("checkbox", { name: /조건에서 식 세우기/ }),
+    ).toBeNull();
+    expect(screen.queryByLabelText("응답 형식")).toBeNull();
+    expect(screen.getByText("2유형 선택 · 서술형 2문항")).toBeVisible();
+    const create = screen.getByRole("button", { name: "연습 문제 만들기" });
+    await user.click(create);
+    const lastRecipe = () =>
+      JSON.parse(
+        String(
+          fetcher.mock.calls.filter((c) => c[1]?.method === "POST").at(-1)?.[1]
+            .body,
+        ),
+      );
+    expect(lastRecipe()).toEqual({
+      course: "중1",
+      format: "서술형",
+      count: 2,
+      maxPerFamily: 1,
+      seed: expect.any(Number),
+      familyIds: ["written-0", "written-1"],
+    });
+    const firstTurn = lastRecipe().seed;
+    await user.selectOptions(screen.getByLabelText("교재 개념"), "term-0");
+    expect(screen.getByText("1유형 선택 · 서술형 1문항")).toBeVisible();
+    expect(screen.queryByRole("checkbox", { name: /추론 유형 2/ })).toBeNull();
+    await user.selectOptions(screen.getByLabelText("난이도"), "심화상");
+    expect(
+      screen.getByText(/선택한 개념에 이 난도의 풀이 유형이 아직 없습니다/),
+    ).toBeVisible();
+    expect(create).toBeDisabled();
+    await user.selectOptions(screen.getByLabelText("교재 개념"), "term-1");
+    await user.selectOptions(screen.getByLabelText("난이도"), "심화상");
+    await user.click(screen.getByRole("checkbox", { name: /추론 유형 2/ }));
+    expect(create).toBeDisabled();
+    await user.click(screen.getByRole("checkbox", { name: /추론 유형 2/ }));
+    await user.click(create);
+    expect(lastRecipe()).toEqual({
+      course: "중1",
+      format: "서술형",
+      count: 1,
+      maxPerFamily: 1,
+      seed: (firstTurn + 1) % 2_147_483_648,
+      familyIds: ["written-1"],
+      difficulty: "심화상",
+    });
+    await user.click(screen.getByRole("button", { name: "유형 직접 선택" }));
+    expect(
+      screen.getByRole("checkbox", { name: /조건에서 식 세우기/ }),
+    ).toBeChecked();
+    expect(screen.getByRole("textbox", { name: /학교 이름/ })).toHaveValue(
+      "기존 선택",
+    );
+  });
+
   it.each(["bank", "arithmetic", "studio", "library", "conceptBlank"] as const)(
     "enables generation for the authorized output menu %s",
     async (menu) => {

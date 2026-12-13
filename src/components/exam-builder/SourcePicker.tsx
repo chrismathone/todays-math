@@ -37,6 +37,7 @@ const n = (value: number | undefined | null) =>
 export function sourcePickerLabel(
   books: readonly UnifiedBankPickerBook[],
   pick: SourcePick,
+  materialCount = 0,
 ) {
   if (!pick.group) return "전체 출처";
   if (pick.group !== "school_textbook")
@@ -48,8 +49,11 @@ export function sourcePickerLabel(
   return [
     BANK_SOURCE_GROUP_LABEL.school_textbook,
     pick.books.length ? bookName : "책 전부",
-    pick.kinds.length ? kindsText(pick.kinds) : "자료 전부",
-  ].join(" · ");
+    pick.kinds.length ? kindsText(pick.kinds) : !materialCount && "자료 전부",
+    materialCount > 0 && `자료 ${materialCount}개`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 async function request(params: Record<string, string>, signal: AbortSignal) {
@@ -310,6 +314,17 @@ export default function SourcePicker({
     <PickerDialog
       title="출처 고르기"
       doneLabel="적용"
+      headerAction={
+        textbook
+          ? {
+              label: "모두 취소",
+              onClick: () => {
+                setBooks([]);
+                setKinds([]);
+              },
+            }
+          : undefined
+      }
       returnFocus={returnFocus}
       onClose={apply}
       onCancel={onCancel}
@@ -466,16 +481,6 @@ export default function SourcePicker({
                         / 교과서 {n(groups.sources.school_textbook)}
                       </span>
                     </span>
-                    <button
-                      type="button"
-                      className={styles.resetButton}
-                      onClick={() => {
-                        setBooks([]);
-                        setKinds([]);
-                      }}
-                    >
-                      모두 풀기
-                    </button>
                   </div>
                 </>
               )

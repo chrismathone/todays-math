@@ -1016,6 +1016,26 @@ label.sequenceLesson {
 .quickField input {
   width: 100%;
 }
+.quickShortage {
+  margin-block: 8px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--learn-warning);
+  background: var(--learn-warning-bg);
+  font-size: var(--text-caption);
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.quickShortage p {
+  margin: 4px 0 0;
+}
+.quickShortage a {
+  display: inline-block;
+  padding-block: 4px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
 .quickPresets,
 .quickSteps {
   display: grid;

@@ -1,0 +1,481 @@
+// @vitest-environment node
+/** The app's SQL, migration triggers and readers run in memory. PGlite queues
+ * transactions on one connection, so this cannot measure physical lock contention. */
+import { readFileSync } from "node:fs";
+import { NextRequest } from "next/server";
+import { Prisma, type Problem } from "@prisma/client";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+import { CURRICULUM_UNITS } from "../../../prisma/seed-data/units";
+import { bindPrismaPglite } from "../helpers/prismaPglite";
+import {
+  type Db,
+  insertBook,
+  insertSection,
+  openTextbookDb,
+  revisionOf,
+} from "../helpers/textbookPglite";
+import {
+  insertTeacher,
+  pgliteTextbookDb,
+  requestKey,
+} from "../helpers/textbookServerWorld";
+
+const local = vi.hoisted(() => ({
+  transaction: vi.fn(),
+  findUnique: vi.fn(),
+  findMany: vi.fn(),
+  auth: vi.fn(),
+}));
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/db", () => ({
+  db: {
+    $transaction: local.transaction,
+    problem: { findUnique: local.findUnique, findMany: local.findMany },
+  },
+}));
+vi.mock("@/lib/auth", () => ({ auth: local.auth }));
+vi.mock("@/lib/errorLog/record", () => ({ recordErrorLog: vi.fn() }));
+vi.mock("@/lib/mathgen-engine/transport", () => ({
+  requestEngine: () => {
+    throw new Error("Local renderer only");
+  },
+}));
+
+import { POST } from "@/app/api/problems/reasoning/adopt/route";
+import { PATCH } from "@/app/api/problems/[id]/review-status/route";
+import type { ExamStudyCourse } from "@/contracts/examStudy.contract";
+import { serializeNativeSolution } from "@/contracts/nativeDescriptive.contract";
+import { problemResponseSchema } from "@/contracts/problem.contract";
+import { reasoningAdoptionRequestSchema } from "@/contracts/reasoningAdoption.contract";
+import { prepareReasoningAdoption } from "@/lib/examStudy/adoptReasoning";
+import {
+  storeReasoningAdoption,
+  ReasoningAdoptionConflict,
+} from "@/lib/examStudy/adoptReasoningStore";
+import { REASONING_STUDY_FAMILIES } from "@/lib/examStudy/families/reasoning";
+import { generate } from "@/lib/examStudyRoutes";
+import { findEligibleProblems } from "@/lib/findEligibleProblems";
+import { balanceDifficulty } from "@/lib/generator/balanceDifficulty";
+import { ACTUAL_FORMAT_VERSION } from "@/lib/problem/actualFormat";
+import { PROBLEM_BANK_ORDER_BY } from "@/lib/problem/problemOrder";
+import {
+  actualFormatDigestSql,
+  questionPageSql,
+  questionPredicateSql,
+} from "@/lib/problem/questionCountSql";
+import { buildUnitCodePrefixes } from "@/lib/problemCode";
+import { problemIneligibleCode } from "@/lib/problemEligibility";
+import { findQueue } from "@/lib/review/queues";
+import type { TextbookActor } from "@/lib/textbook/access";
+import { captureItems } from "@/lib/textbook/server/items";
+import { toBankProblem } from "@/lib/unifiedPreview";
+
+let pg: Db;
+let teacher: TextbookActor;
+const origin = "http://localhost";
+const url = `${origin}/api/problems/reasoning/adopt`;
+const headers = { origin, "content-type": "application/json" };
+
+type Client = Pick<Db, "query">;
+type BankRow = Problem & {
+  unit: { grade: string; chapter: string; section: string };
+};
+async function read(client: Client, where: Prisma.Sql) {
+  const sql = Prisma.sql`SELECT p.*, jsonb_build_object('grade', u.grade, 'chapter', u.chapter, 'section', u.section) AS unit
+    FROM problem p JOIN unit u ON p.unit_id = u.id WHERE ${where} ORDER BY p.problem_code`;
+  const rows = await bindPrismaPglite(client).query(sql.text, sql.values);
+  return rows.map(
+    (row) =>
+      Object.fromEntries(
+        Object.entries(row).map(([key, value]) => [
+          key.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase()),
+          value,
+        ]),
+      ) as BankRow,
+  );
+}
+
+type ById = { where: { id: string } };
+function adapter(client: Client) {
+  return {
+    $queryRaw: (sql: Prisma.Sql) =>
+      bindPrismaPglite(client).query(sql.text, sql.values),
+    problem: {
+      // Only the existing review-status endpoint uses this Prisma model call.
+      async update({ where, data }: ById & { data: { reviewStatus: string } }) {
+        expect(data).toEqual({ reviewStatus: "approved" });
+        await client.query(
+          "UPDATE problem SET review_status=$2::review_status WHERE id=$1::uuid",
+          [where.id, data.reviewStatus],
+        );
+        return (await read(client, Prisma.sql`p.id = ${where.id}::uuid`))[0];
+      },
+    },
+  };
+}
+
+beforeAll(async () => {
+  vi.stubEnv("AUTH_URL", origin);
+  vi.stubEnv("VERCEL", "");
+  vi.stubEnv("STUDIO_ENGINE_URL", "");
+  pg = await openTextbookDb();
+  await pg.exec(
+    readFileSync(
+      "supabase/migrations/20261018063016_question_group_identity.sql",
+      "utf8",
+    ),
+  );
+  teacher = await insertTeacher(pg);
+  local.auth.mockResolvedValue({
+    user: {
+      ...teacher,
+      role: "director",
+      menus: ["bank", "textbook"],
+      approvalStatus: "approved",
+    },
+  });
+  local.transaction.mockImplementation(
+    (run: (tx: ReturnType<typeof adapter>) => Promise<unknown>) =>
+      pg.transaction((tx) => run(adapter(tx))),
+  );
+  local.findUnique.mockImplementation(
+    async ({ where }: ById) =>
+      (await read(pg, Prisma.sql`p.id = ${where.id}::uuid`))[0],
+  );
+  local.findMany.mockImplementation(
+    ({ where }: { where: Record<string, unknown> }) =>
+      read(pg, questionPredicateSql(where)),
+  );
+  await pg.query(
+    `INSERT INTO unit (id, grade, chapter, section, order_index, problem_code_prefix)
+    SELECT gen_random_uuid(), grade, chapter, section, "orderIndex", prefix
+    FROM jsonb_to_recordset($1::jsonb) AS u(grade text, chapter text, section text, "orderIndex" int, prefix text)`,
+    [JSON.stringify(buildUnitCodePrefixes(CURRICULUM_UNITS))],
+  );
+}, 120_000);
+afterAll(async () => {
+  vi.unstubAllEnvs();
+  await pg?.close();
+});
+
+async function preview(course: ExamStudyCourse, familyIds: string[], seed = 7) {
+  const current = await generate(new Request(url), {
+    course,
+    familyIds,
+    seed,
+    count: familyIds.length,
+    format: "서술형",
+    maxPerFamily: 1,
+  });
+  const input = reasoningAdoptionRequestSchema.parse({
+    recipe: current.recipe,
+    expectedDigest: current.digest,
+    itemIds: current.questions.map((q) => q.id),
+  });
+  return { input, current, rows: prepareReasoningAdoption(input, current) };
+}
+async function approve(id: string) {
+  const response = await PATCH(
+    new NextRequest(`${origin}/api/problems/${id}/review-status`, {
+      method: "PATCH",
+      headers,
+      body: JSON.stringify({ reviewStatus: "approved" }),
+    }),
+    { params: Promise.resolve({ id }) },
+  );
+  expect(response.status).toBe(200);
+  return problemResponseSchema.parse(await response.json()).data;
+}
+async function bankPage(unitId: string, review = false) {
+  const where = {
+    pool: "shared" as const,
+    unitId,
+    ...(review ? findQueue("pending").where : {}),
+  };
+  const sql = questionPageSql(
+    where,
+    PROBLEM_BANK_ORDER_BY,
+    !review,
+    "descriptive",
+    0,
+    30,
+    new Map(),
+  )!;
+  return bindPrismaPglite(pg).query(sql.text, sql.values);
+}
+
+describe("새 서술형의 검수 대기와 승인 후 재사용", () => {
+  it("keeps the selected drawing and full rubric through bank, review, exam and textbook capture", async () => {
+    const { input, current } = await preview("중3", [
+      "reasoning-m3-secant-areas",
+      "reasoning-m3-spread",
+    ]);
+    const item = current.questions.find((q) => q.figureSvg)!;
+    const body = JSON.stringify({ ...input, itemIds: [item.id] });
+    const adopt = () =>
+      POST(new Request(url, { method: "POST", headers, body }));
+    const response = await adopt();
+    expect(await response.json()).toEqual({
+      data: { created: 1, existing: 0 },
+    });
+    const grade = Prisma.sql`u.grade = '중3'`;
+    const all = await read(pg, grade);
+    expect(all).toHaveLength(1);
+    const [row] = all;
+    const solution = serializeNativeSolution(item.solution, item.rubric!);
+    expect(row).toMatchObject({
+      userId: teacher.id,
+      source: "manual",
+      pool: "shared",
+      reviewStatus: "pending",
+      directUseAllowed: true,
+      originProblemId: null,
+      sourceMaterialId: null,
+      sourceFile: null,
+      examId: null,
+      school: null,
+      questionGroupKey: null,
+      familyKey: `reasoning:${item.familyId}`,
+      solutionSource: "original",
+      content: item.content,
+      answer: item.answer,
+      solution,
+      difficulty: item.difficulty,
+      figureSvg: item.figureSvg,
+      figureSource: "engine",
+      figureUrls: [],
+      questionType: "서술형",
+      problemType: "서술형",
+      actualFormat: "descriptive",
+      actualFormatVersion: ACTUAL_FORMAT_VERSION,
+    });
+    const digest = Prisma.sql`SELECT p.actual_format_digest = ${actualFormatDigestSql()} AS same FROM problem p WHERE p.id = ${row.id}::uuid`;
+    expect(await adapter(pg).$queryRaw(digest)).toEqual([{ same: true }]);
+    expect(problemIneligibleCode(row)).toBe("notApproved");
+    expect(toBankProblem(row)).toMatchObject({
+      eligible: false,
+      questionType: "descriptive",
+    });
+    expect(await bankPage(row.unitId, true)).toEqual([{ id: row.id }]);
+    expect(await bankPage(row.unitId)).toEqual([]);
+    expect(await findEligibleProblems({ unitIds: [row.unitId] })).toEqual([]);
+
+    const other = await insertTeacher(pg);
+    const { editionId } = await insertBook(pg, other.id);
+    const sectionId = await insertSection(pg, editionId);
+    const capture = async () =>
+      captureItems(
+        pgliteTextbookDb(pg),
+        other,
+        editionId,
+        requestKey(other, "capture"),
+        {
+          expectedRevision: await revisionOf(pg, editionId),
+          sectionId,
+          source: { kind: "problems", problemIds: [row.id] },
+        },
+        async () => null,
+      );
+    const pending = await capture();
+    expect(pending.items).toEqual([]);
+    expect(pending.excluded[0].problemId).toBe(row.id);
+
+    const approved = await approve(row.id);
+    expect(approved).toMatchObject({
+      reviewStatus: "approved",
+      directUseAllowed: true,
+      solution,
+      figureSvg: item.figureSvg,
+    });
+    expect(toBankProblem((await read(pg, grade))[0])).toMatchObject({
+      eligible: true,
+      questionType: "descriptive",
+    });
+    expect(await bankPage(row.unitId, true)).toEqual([]);
+    expect(await bankPage(row.unitId)).toEqual([{ id: row.id }]);
+    expect(await findEligibleProblems({ unitIds: [row.unitId] })).toMatchObject(
+      [{ id: row.id }],
+    );
+    const captured = await capture();
+    expect(captured.excluded).toEqual([]);
+    expect(captured.items).toHaveLength(1);
+    const snapshot = await pg.query(
+      `SELECT s.payload, b.bytes FROM textbook_problem_snapshot s
+      JOIN textbook_blob b ON b.sha256 = s.raw_source->>'figureSvgAssetId' WHERE s.problem_id=$1`,
+      [row.id],
+    );
+    expect(snapshot.rows[0]).toMatchObject({
+      payload: {
+        content: item.content,
+        answer: item.answer,
+        solution,
+        questionType: "서술형",
+      },
+      bytes: new Uint8Array(Buffer.from(item.figureSvg!)),
+    });
+    const saved = await read(pg, grade);
+    expect(await (await adopt()).json()).toEqual({
+      data: { created: 0, existing: 1 },
+    });
+    expect(await read(pg, grade)).toEqual(saved);
+  }, 30_000);
+
+  it("deduplicates overlapping requests and regenerated IDs without consuming a D-105 number", async () => {
+    const family = "reasoning-g3-spare-beads";
+    const domain = REASONING_STUDY_FAMILIES.find(
+      (f) => f.id === family,
+    )!.paramDomain;
+    if (domain.kind !== "finite") throw new Error("Expected finite conditions");
+    const one = await preview("초3", [family]);
+    const same = await preview("초3", [family], 7 + domain.size);
+    const next = await preview("초3", [family], 8);
+    expect(one.input.itemIds).not.toEqual(same.input.itemIds);
+    expect(one.rows).toEqual(same.rows);
+    const other = await insertTeacher(pg);
+    const results = await Promise.all([
+      storeReasoningAdoption(teacher.id, one.rows),
+      storeReasoningAdoption(other.id, same.rows),
+    ]);
+    expect(results).toEqual(
+      expect.arrayContaining([
+        { created: 1, existing: 0 },
+        { created: 0, existing: 1 },
+      ]),
+    );
+    expect(await storeReasoningAdoption(teacher.id, next.rows)).toEqual({
+      created: 1,
+      existing: 0,
+    });
+    const variants = await read(
+      pg,
+      Prisma.sql`p.family_key = ${one.rows[0].familyKey}`,
+    );
+    expect(variants.map((q) => q.problemCode.slice(-7))).toEqual([
+      "A01-001",
+      "A01-002",
+    ]);
+    for (const row of variants) await approve(row.id);
+    const eligible = await findEligibleProblems({
+      unitIds: [variants[0].unitId],
+    });
+    expect(eligible).toHaveLength(2);
+    const exam = balanceDifficulty(
+      eligible,
+      { 연산: 0, 기본: 0, 응용: 0, 심화하: 0, 심화중: 2, 심화상: 0 },
+      2,
+    );
+    expect(exam.selected).toHaveLength(1);
+  }, 30_000);
+
+  it("keeps each selection complete when two teachers submit overlapping lessons in reverse order", async () => {
+    const { rows } = await preview("중1", [
+      "reasoning-m1-missing-angles",
+      "reasoning-m1-digit-insertion",
+      "reasoning-m1-bag-sets",
+    ]);
+    const other = await insertTeacher(pg);
+    const results = await Promise.all([
+      storeReasoningAdoption(teacher.id, rows.slice(0, 2)),
+      storeReasoningAdoption(other.id, rows.slice().reverse()),
+    ]);
+    expect(results.map((r) => r.created + r.existing)).toEqual([2, 3]);
+    expect(results[0].created + results[1].created).toBe(3);
+    const persisted = await read(pg, Prisma.sql`u.grade = '중1'`);
+    expect(persisted).toHaveLength(3);
+    expect(persisted.every((q) => q.reviewStatus === "pending")).toBe(true);
+    expect(persisted.map((q) => q.externalId).sort()).toEqual(
+      rows.map((q) => q.externalId).sort(),
+    );
+  });
+
+  it("rolls back the whole selection on a lock, rejection, private, edited or damaged row", async () => {
+    const { input, rows } = await preview("초5", [
+      "reasoning-g5-track-records",
+      "reasoning-g5-flash-intervals",
+    ]);
+    const [first] = rows;
+    await storeReasoningAdoption(teacher.id, [first]);
+    const before = await read(pg, Prisma.sql`u.grade = '초5'`);
+    for (const assignment of [
+      "direct_use_allowed=false",
+      "review_status='rejected'",
+      "pool='private'",
+      "solution=NULL",
+      "answer='변경'",
+      "content='발문 수정'",
+      "family_key='다른 문항류'",
+      "figure_svg='<svg/>'",
+      "external_id='reasoning:another-key'",
+    ]) {
+      await pg.query(`UPDATE problem SET ${assignment} WHERE id=$1`, [
+        before[0].id,
+      ]);
+      const changed = await read(pg, Prisma.sql`u.grade = '초5'`);
+      await expect(storeReasoningAdoption(teacher.id, rows)).rejects.toThrow(
+        ReasoningAdoptionConflict,
+      );
+      expect(await read(pg, Prisma.sql`u.grade = '초5'`)).toEqual(changed);
+      await pg.query(
+        `UPDATE problem SET direct_use_allowed=true, review_status='pending', pool='shared',
+        solution=$2, answer=$3, content=$4, family_key=$5, figure_svg=NULL, external_id=$6 WHERE id=$1`,
+        [
+          before[0].id,
+          first.solution,
+          first.answer,
+          first.content,
+          first.familyKey,
+          first.externalId,
+        ],
+      );
+    }
+    await pg.query("UPDATE problem SET direct_use_allowed=false WHERE id=$1", [
+      before[0].id,
+    ]);
+    const conflict = await POST(
+      new Request(url, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(input),
+      }),
+    );
+    expect(conflict.status).toBe(409);
+    expect(await conflict.json()).toEqual({
+      error: { code: "CONFLICT", message: expect.any(String) },
+    });
+    await pg.query("UPDATE problem SET direct_use_allowed=true WHERE id=$1", [
+      before[0].id,
+    ]);
+    expect(await storeReasoningAdoption(teacher.id, rows)).toEqual({
+      created: 1,
+      existing: 1,
+    });
+    expect(await read(pg, Prisma.sql`u.grade = '초5'`)).toHaveLength(2);
+  });
+
+  it("does not guess a lesson if grade, chapter or section differs or the exact triple is ambiguous", async () => {
+    const { rows } = await preview("초4", [
+      "reasoning-g4-partial-products",
+      "reasoning-g4-product-endings",
+    ]);
+    const [a, b] = rows;
+    for (const field of ["grade", "chapter", "section"]) {
+      await expect(
+        storeReasoningAdoption(teacher.id, [
+          a,
+          { ...b, unit: { ...b.unit, [field]: "없는 단원" } },
+        ]),
+      ).rejects.toThrow(ReasoningAdoptionConflict);
+    }
+    const { grade, chapter, section } = a.unit;
+    await pg.query(
+      `INSERT INTO unit (id, grade, chapter, section, order_index, problem_code_prefix)
+      VALUES (gen_random_uuid(), $1, $2, $3, 9999, 'E49999')`,
+      [grade, chapter, section],
+    );
+    await expect(storeReasoningAdoption(teacher.id, rows)).rejects.toThrow(
+      ReasoningAdoptionConflict,
+    );
+    expect(await read(pg, Prisma.sql`u.grade = '초4'`)).toEqual([]);
+  });
+});

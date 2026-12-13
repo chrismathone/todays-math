@@ -37,6 +37,7 @@ export function useMeasuredPages(
     key: string;
     contentKey: string;
     heights: number[];
+    openingHeight?: number;
     /** 이어 싣기 문항의 자를 자리(그 밖의 문항 · 이어 싣기를 안 쓰면 `undefined`). */
     flows: (FlowInfo | undefined)[];
     avail: { first: number; cont: number };
@@ -99,6 +100,9 @@ export function useMeasuredPages(
         ),
       );
       const heights = items.map((item) => item.getBoundingClientRect().height);
+      const openingHeight = root
+        .querySelector<HTMLElement>("[data-measure-opening] [data-measure-idx]")
+        ?.getBoundingClientRect().height;
       const flows = flowSignature.includes("1")
         ? items.map((item, index) =>
             flowSignature[index] === "1" ? measureFlowInfo(item) : undefined,
@@ -125,6 +129,7 @@ export function useMeasuredPages(
           key,
           contentKey,
           heights,
+          openingHeight,
           flows,
           avail: { first, cont },
           fontError,
@@ -205,6 +210,14 @@ export function useMeasuredPages(
                   : [],
               ),
               !answer,
+              measured.openingHeight === undefined
+                ? undefined
+                : {
+                    height: measured.openingHeight,
+                    descriptive: problems.map(
+                      (problem) => !!problem.variant.nativeDescriptive,
+                    ),
+                  },
             )
         : [],
     [contentKey, layoutError, measured, options, answer, problems],
@@ -233,6 +246,29 @@ export function useMeasuredPages(
           measure={{ columnWidthPx: width }}
         />
       </div>
+      {!answer &&
+        options.smartSpacing &&
+        options.layoutMode === "spacing" &&
+        options.columns === 2 &&
+        options.template !== "pyeongga" &&
+        !!problems[0]?.variant.nativeDescriptive && (
+          <div data-measure-opening>
+            <Template
+              {...base}
+              page={1}
+              problems={[problems[0]]}
+              columns={1}
+              options={{ ...options, columns: 1, solvingArea: "off" }}
+              measure={{
+                columnWidthPx: columnContentWidth(
+                  options.template,
+                  1,
+                  options.marginPreset,
+                ),
+              }}
+            />
+          </div>
+        )}
       <div data-measure-probe="first">
         <Template {...base} page={1} problems={[]} />
       </div>

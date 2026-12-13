@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
 import { ConceptHifiClient } from "./ConceptHifiClient";
+import { h3Example } from "./h3Example";
 
 /**
  * «오늘의 개념» 원장님 화면 — **실제 작업실 껍데기 · 실제 컴포넌트 · 실제 교육과정 735차시**로
@@ -11,6 +12,7 @@ import { ConceptHifiClient } from "./ConceptHifiClient";
  * `/api/concept/**` 요청만 이 페이지 안에서 가로채 그 픽스처로 답한다 — **DB 를 읽지도 쓰지도 않는다**
  * (브리프 §1.4: 공유 DB 에 시험용 강의를 넣지 않는다).
  *
+ *   ?h3=1      12월 13일 교재 머리띠 예시(가상 제작 목록, 미리 보기까지)
  *   ?stress=1  반 스물다섯(가장 긴 반 이름 · 진도 없는 반 · 마지막 차시 반)
  *   ?admin=0   관리자가 아닌 원장 계정(단추 대신 «관리자만 바꿀 수 있습니다»)
  *   ?views=0   학생 시청 기록 없음(빈 상태 문구)
@@ -35,6 +37,9 @@ export default async function ConceptHifiPage({
     Array.isArray(params[key]) ? params[key][0] : params[key];
   return (
     <ConceptHifiClient
+      example={
+        flag("h3") === "1" && flag("admin") !== "0" ? h3Example() : undefined
+      }
       options={{
         stress: flag("stress") === "1",
         canEdit: flag("admin") !== "0",

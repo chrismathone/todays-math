@@ -22,6 +22,7 @@ vi.mock("@/lib/session", () => ({
 
 import { GET as dailyReview } from "@/app/api/tests/daily-review/route";
 import { dailyReviewResponseSchema } from "@/contracts/test.contract";
+import * as classAccess from "@/lib/classAccess";
 import { getSessionUser } from "@/lib/session";
 import {
   CLASS_A_ID,
@@ -306,6 +307,158 @@ describe("[매일 자동 출제 ⑤] GET /api/tests/daily-review — 계획으�
     );
     expect(group?.rangeEndUnitId).toBe(MOCK_UNITS[5]!.id);
   });
+
+  const seedConfirmedReview = (classId = CLASS_A_ID) =>
+    prismaTestDouble.test.create({
+      data: {
+        userId: USER_TEACHER_ID,
+        classId,
+        studentId: STUDENT_IDS[0]!,
+        testType: "review",
+        rangeStartUnitId: MOCK_UNITS[0]!.id,
+        rangeEndUnitId: MOCK_UNITS[3]!.id,
+        status: "confirmed",
+        modified: false,
+        testDate: new Date(`${DAY}T00:00:00Z`),
+      },
+    });
+  const read = async (query: string) =>
+    dailyReviewResponseSchema.parse(await (await get(query)).json()).data;
+
+  it("한 학생의 두 시험에 요청한 반 번호를 싣고 옛 화면의 응답은 유지한다", async () => {
+    const [a] = await classAccess.loadOperationalRoster([CLASS_A_ID]);
+    const [b] = await classAccess.loadOperationalRoster([CLASS_B_ID]);
+    const roster = vi
+      .spyOn(classAccess, "loadOperationalRoster")
+      .mockResolvedValue([a!, { ...a!, classId: CLASS_B_ID, class: b!.class }]);
+    try {
+      const first = await seedConfirmedReview(CLASS_A_ID);
+      const second = await seedConfirmedReview(CLASS_B_ID);
+      const legacy = await read(`day=${DAY}`);
+      expect(legacy.todayTests).toHaveLength(2);
+      for (const test of legacy.todayTests)
+        expect(test).not.toHaveProperty("classId");
+      const current = await read(`day=${DAY}&includeClassId=1`);
+      expect(current.todayTests).toHaveLength(2);
+      for (const test of [first, second]) {
+        expect(current.todayTests).toContainEqual(
+          expect.objectContaining({
+            studentId: a!.id,
+            studentName: a!.name,
+            classId: test.classId,
+            testId: test.id,
+          }),
+        );
+      }
+    } finally {
+      roster.mockRestore();
+    }
+  });
+
+  it.each([
+    { active: false },
+    { closedAt: new Date("2026-08-21T12:00:00+09:00") },
+  ])(
+    "당일 종강 뒤에도 출석 5명과 확정 시험은 남고 출제 후보에는 운영 반만 남는다 (%j)",
+    async (state) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      try {
+        vi.setSystemTime(new Date("2026-08-21T12:00:00+09:00"));
+        await seedPlan(CLASS_A_ID);
+        await seedPlan(CLASS_B_ID);
+        await seedFamilies(
+          EMPTY_POOL_UNIT.id,
+          Array.from({ length: 9 }, (_, i) => `K${i}`),
+        );
+        const made = await seedConfirmedReview();
+        const before = await read("");
+        expect(before).toMatchObject({
+          day: DAY,
+          attended: 5,
+          todayTests: [{ testId: made.id, status: "confirmed" }],
+        });
+        expect(
+          before.auto.flatMap((g) => g.students.map((s) => s.classId)),
+        ).toContain(CLASS_A_ID);
+        await prismaTestDouble.class.update({
+          where: { id: CLASS_A_ID },
+          data: state,
+        });
+        for (const query of ["", `day=${DAY}`]) {
+          const after = await read(query);
+          expect(after.attended).toBe(5);
+          expect(after.todayTests).toEqual(before.todayTests);
+          const candidates = [...after.auto, ...after.lacking].flatMap(
+            (g) => g.students,
+          );
+          expect(candidates.map((s) => s.classId)).toEqual([
+            CLASS_B_ID,
+            CLASS_B_ID,
+          ]);
+          expect(after.examOrUnread).toEqual([]);
+          expect(after.noLessonClasses.map((c) => c.id)).not.toContain(
+            CLASS_A_ID,
+          );
+        }
+        // 마지막 계획 반이 닫혀도 검수 줄을 여는 조건은 유지한다.
+        process.env.EYWA_SYNC_OWNER_EMAIL = "someone-else@todaysmath.test";
+        await prismaTestDouble.class.update({
+          where: { id: CLASS_B_ID },
+          data: state,
+        });
+        const last = await read("");
+        expect(last).toMatchObject({
+          eywaOwner: false,
+          hasPlan: true,
+          attended: 5,
+          todayTests: before.todayTests,
+          auto: [],
+          lacking: [],
+        });
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
+
+  it.each([
+    { active: false },
+    { closedAt: new Date("2026-08-22T00:00:00+09:00") },
+  ])(
+    "종강하면 오늘 후보에서는 빠지고 어제의 확정 시험과 출석은 남는다 (%j)",
+    async (state) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      try {
+        vi.setSystemTime(new Date("2026-08-21T23:59:59.999+09:00"));
+        await seedPlan();
+        const made = await seedConfirmedReview();
+        const before = await read("");
+        expect(before).toMatchObject({
+          day: DAY,
+          attended: 3,
+          todayTests: [{ testId: made.id, status: "confirmed" }],
+        });
+        await prismaTestDouble.class.update({
+          where: { id: CLASS_A_ID },
+          data: state,
+        });
+        vi.setSystemTime(new Date("2026-08-22T00:00:00+09:00"));
+        for (const query of ["", "day=2026-08-22"]) {
+          const today = await read(query);
+          expect(today.day).toBe("2026-08-22");
+          expect(today.hasPlan).toBe(false);
+          expect(today.noLessonClasses.map((c) => c.id)).not.toContain(
+            CLASS_A_ID,
+          );
+        }
+        const past = await read(`day=${DAY}`);
+        expect(past.attended).toBe(3);
+        expect(past.todayTests).toEqual(before.todayTests);
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
 
   /** 🔴 오늘 이미 만든 시험은 화면이 건너뛴다 — 새로고침이 중복 초안을 만들지 않게. */
   it("오늘 이미 만든 학생별 시험이 todayTests 에 실린다", async () => {

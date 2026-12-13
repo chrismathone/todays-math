@@ -40,9 +40,11 @@ vi.mock("@/lib/db", () => ({
 vi.mock("@/lib/learn/studentLearningMenusStore", () => ({
   getStudentLearningMenus: vi.fn(async () => ({})),
 }));
-vi.mock("@/lib/examStudy", () => ({
+vi.mock("@/lib/examStudy/generate", () => ({
   generateExamStudy: fixture.generate,
-  getExamStudyCatalog: fixture.catalog,
+}));
+vi.mock("@/lib/examStudy/runtime", () => ({
+  loadStudyCatalog: fixture.catalog,
 }));
 vi.mock("@/lib/figure/renderFigureSpec", () => ({
   renderFigureSpec: fixture.render,
@@ -232,6 +234,48 @@ describe("exam study authenticated route boundary", () => {
 });
 
 describe("figure preparation is strict and bounded", () => {
+  it("점의 개수가 맞더라도 모눈이나 위치가 바뀐 SVG는 지면에 넣지 않는다", async () => {
+    const line = (x1: number, y1: number, x2: number, y2: number) =>
+      `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#c8d7e4" stroke-width="0.7"/>`;
+    const svg =
+      '<svg viewBox="0 0 30 30">' +
+      line(5, 5, 25, 5) +
+      line(5, 25, 25, 25) +
+      line(5, 5, 5, 25) +
+      line(25, 5, 25, 25) +
+      '<circle cx="15" cy="15" r="2.5" fill="#111111"/></svg>';
+    for (const result of [
+      svg,
+      svg.replace('cx="15"', 'cx="18"'),
+      svg.replace('y1="5"', 'y1="0"'),
+    ])
+      fixture.render.mockResolvedValueOnce({ ok: true, svg: result });
+    fixture.generate.mockImplementationOnce(
+      async (
+        input: ExamStudyGenerateRequest,
+        options: ExamStudyGenerateOptions,
+      ) => {
+        const result = studyGeneration(input);
+        const q = {
+          ...result.questions[0]!,
+          figureSpec: {
+            version: "elem-1",
+            kind: "pointGrid",
+            cols: 1,
+            rows: 1,
+            dots: [{ c: 0.5, r: 0.5, label: "" }],
+          },
+        };
+        expect((await options.prepare!(q)).ok).toBe(true);
+        expect((await options.prepare!(q)).ok).toBe(false);
+        expect((await options.prepare!(q)).ok).toBe(false);
+        return result;
+      },
+    );
+    expect((await createExamStudy(request("POST", recipe))).status).toBe(200);
+    expect(fixture.render).toHaveBeenCalledTimes(3);
+  });
+
   it("does not accept a figure when rendering dropped required dimensions", async () => {
     fixture.render.mockResolvedValueOnce({
       ok: true,

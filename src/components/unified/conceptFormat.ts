@@ -1,8 +1,11 @@
 /**
- * «오늘의 개념» 화면의 글자 모양 — 날짜 · 영상 길이 · 강의 상태 알약 문구(05 §8.9 시안 1안).
+ * «오늘의 개념» 화면의 글자 모양 — 날짜 · 영상 길이 · 강의 상태 표지(H3).
  * 계산(게시 판정·n/m)은 여기 없다 — 서버가 낸 값을 **글자로** 바꾸기만 한다.
  */
-import type { ConceptLectureCounts } from "@/contracts/conceptAdmin.contract";
+import type {
+  ConceptLectureCounts,
+  ConceptUnit,
+} from "@/contracts/conceptAdmin.contract";
 import type { ConceptLectureStatus } from "@/contracts/conceptLecture.contract";
 import { KST_OFFSET_MS } from "@/lib/kstDate";
 
@@ -24,16 +27,17 @@ export function formatDayWithWeekday(day: string): string {
   return `${p.m}월 ${p.d}일 (${p.w})`;
 }
 
-/** `2026-09-15` → «9월 15일» */
+/** 반 표의 날짜 — 월.일 */
 export function formatDay(day: string): string {
   const p = dayParts(day);
-  return `${p.m}월 ${p.d}일`;
+  return `${p.m}.${String(p.d).padStart(2, "0")}`;
 }
 
 /** 시각(ISO) → 학원 날짜(KST) «9월 12일» */
-export function formatInstantDay(iso: string): string {
+export function formatInstantDay(iso: string, includeYear = false): string {
   const kst = new Date(new Date(iso).getTime() + KST_OFFSET_MS);
-  return `${kst.getUTCMonth() + 1}월 ${kst.getUTCDate()}일`;
+  const year = includeYear ? `${kst.getUTCFullYear()}년 ` : "";
+  return `${year}${kst.getUTCMonth() + 1}월 ${kst.getUTCDate()}일`;
 }
 
 /** 초 → «2:19» */
@@ -44,16 +48,25 @@ export function mmss(seconds: number): string {
 
 export type LectureStateKey = "pub" | "draft" | "none";
 
-/** 차시의 강의 상태 알약 — 게시(코발트) · 초안(호박) · 영상 없음(회색). 내린 강의는 학생이 못 보므로 «영상 없음» */
+/** H3의 초3~6 녹음 계획. 제작 완료·등록 자료가 있으면 그 기록을 우선한다. */
+export function recordingPlanned(u: ConceptUnit) {
+  return (
+    /^초[3-6]$/.test(u.grade) &&
+    !u.production?.produced &&
+    !u.lectures.published &&
+    !u.lectures.draft &&
+    !u.lectures.archived
+  );
+}
+/** 차시의 상태는 게시, 초안, 내림 순서로 대표한다. */
 export function unitStateLabel(c: ConceptLectureCounts): {
   key: LectureStateKey;
   label: string;
 } {
-  if (c.published && c.draft)
-    return { key: "pub", label: `게시 ${c.published} · 초안 ${c.draft}` };
-  if (c.published) return { key: "pub", label: `게시 ${c.published}편` };
-  if (c.draft) return { key: "draft", label: `초안 ${c.draft}편` };
-  return { key: "none", label: "영상 없음" };
+  if (c.published) return lectureStateLabel("published");
+  if (c.draft) return lectureStateLabel("draft");
+  if (c.archived) return lectureStateLabel("archived");
+  return { key: "none", label: "미등록" };
 }
 
 /** 강의 한 편의 상태 알약 */

@@ -19,6 +19,8 @@ import {
   type PrintMeta,
   type PrintOptions,
 } from "@/components/unified/print/types";
+import { chooseReasoningSet } from "./reasoningSelection";
+import { lessonKey, type ReasoningScope } from "@/lib/examStudy/reasoningScope";
 import { ExamStudyResults } from "./ExamStudyResults";
 import {
   generateStudy,
@@ -36,9 +38,26 @@ const WorksheetEditor = dynamic(
 );
 const noop = () => {};
 const PAGE_SIZE = 20;
+
+// One local counter per grade, with no school, student or question data.
+// It advances only after successful generation. Keep it on reload in this tab.
+function startReasoningTurn(key: string) {
+  try {
+    const raw = window.sessionStorage.getItem(key);
+    if (raw && /^\d+$/.test(raw) && Number(raw) < 2_147_483_648)
+      return Number(raw);
+  } catch {
+    // A private browsing policy may disable storage.
+  }
+  return crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000_000;
+}
 type Conditions = {
   course: ExamStudyCourse;
-  mode: "profile" | "general";
+  mode: "profile" | "general" | "reasoning";
+  reasoningLevel: "" | "심화중" | "심화상";
+  reasoningConcept: string;
+  reasoningLesson: string;
+  omittedReasoning: string[] | null;
   profileId: string;
   schoolName: string;
   familyIds: string[];
@@ -55,12 +74,18 @@ type CatalogState =
 
 export function ExamPracticeWorkspace({
   allowedMenus,
+  initialScope,
 }: {
   allowedMenus: WorkspaceMenu[];
+  initialScope?: ReasoningScope;
 }) {
   const [conditions, setConditions] = useState<Conditions>({
-    course: "중1",
-    mode: "profile",
+    course: initialScope?.course ?? "중1",
+    mode: initialScope ? "reasoning" : "profile",
+    reasoningLevel: "",
+    reasoningConcept: "",
+    reasoningLesson: initialScope ? "selected" : "",
+    omittedReasoning: null,
     profileId: "",
     schoolName: "",
     familyIds: [],
@@ -71,7 +96,7 @@ export function ExamPracticeWorkspace({
     maxPerFamily: 3,
   });
   const [catalogState, setCatalogState] = useState<CatalogState>({
-    course: "중1",
+    course: initialScope?.course ?? "중1",
     status: "loading",
   });
   const [attempt, setAttempt] = useState(0);
@@ -80,6 +105,12 @@ export function ExamPracticeWorkspace({
   const [page, setPage] = useState(0);
   const deferredQuery = useDeferredValue(query.trim().toLocaleLowerCase());
   const [busy, setBusy] = useState(false);
+  const [adopting, setAdopting] = useState(false);
+  // Visits, selections and failed requests are not generated problems.
+  // Keep only completed method ids for this page, independently of bank review.
+  const [generatedMethods, setGeneratedMethods] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
   const [message, setMessage] = useState<string | null>(null);
   const [result, setResult] = useState<ExamStudyGeneration | null>(null);
   const [output, setOutput] = useState(false);
@@ -95,6 +126,8 @@ export function ExamPracticeWorkspace({
   const generation = useRef<AbortController | null>(null);
   const sequence = useRef(0);
   const seed = useRef(20261018);
+  const selectionTurn = useRef(0);
+  const reasoningTurns = useRef(new Map<string, number>());
 
   useEffect(() => {
     const controller = new AbortController();
@@ -133,6 +166,69 @@ export function ExamPracticeWorkspace({
     [];
   const families =
     catalog?.families.filter((item) => item.course === conditions.course) ?? [];
+  const reasoning = conditions.mode === "reasoning";
+  const gradeRows = families.filter(
+    (item) => item.practiceGroup === "reasoning",
+  );
+  const allConcepts = [
+    ...new Map(
+      gradeRows.flatMap((item) =>
+        (item.concepts ?? []).map((c) => [c.id, c] as const),
+      ),
+    ).values(),
+  ].sort((a, b) => a.id.localeCompare(b.id, "ko", { numeric: true }));
+  const transferred =
+    initialScope?.course === conditions.course ? initialScope.lessons : [];
+  const choice = conditions.reasoningLesson;
+  const inScope = (c: { chapter: string; section: string }) =>
+    !choice ||
+    (choice === "selected"
+      ? transferred.includes(lessonKey(c))
+      : choice === "chapter:" + c.chapter || choice === lessonKey(c));
+  const concepts = allConcepts.filter(inScope);
+  const lessons = new Map(allConcepts.map((c) => [lessonKey(c), c]));
+  const scopedRows = choice
+    ? gradeRows.filter((f) => f.concepts?.some(inScope))
+    : gradeRows;
+  const gradeSize = catalog?.coreConceptCounts?.[conditions.course];
+  const levelRows = scopedRows.filter(
+    (item) =>
+      !conditions.reasoningLevel ||
+      item.difficulties.includes(conditions.reasoningLevel),
+  );
+  const reasoningRows = levelRows.filter(
+    (item) =>
+      !conditions.reasoningConcept ||
+      item.concepts?.some((c) => c.id === conditions.reasoningConcept),
+  );
+  const remainingMethods = reasoningRows.filter(
+    (family) => !generatedMethods.has(family.id),
+  );
+  const usedInScope = reasoningRows.length - remainingMethods.length;
+  // A growing catalog should stay usable before any checkbox has been
+  // touched. Once a teacher edits the list, keep that exact selection.
+  const automatic =
+    conditions.omittedReasoning === null && reasoningRows.length > 30
+      ? chooseReasoningSet(reasoningRows, 10)
+      : null;
+  const omittedReasoning =
+    conditions.omittedReasoning ??
+    (automatic
+      ? reasoningRows
+          .filter((item) => !automatic.has(item.id))
+          .map((item) => item.id)
+      : []);
+  const reasoningIds = reasoningRows
+    .filter((item) => !omittedReasoning.includes(item.id))
+    .map((item) => item.id);
+  const validCount = reasoning
+    ? reasoningIds.length > 0 && reasoningIds.length <= 30
+    : Number.isInteger(conditions.count) &&
+      conditions.count >= 1 &&
+      conditions.count <= 30 &&
+      Number.isInteger(conditions.maxPerFamily) &&
+      conditions.maxPerFamily >= 1 &&
+      conditions.maxPerFamily <= 30;
   const sections = [...new Set(families.flatMap((item) => item.unitSections))];
   const visible = families.filter(
     (item) =>
@@ -165,11 +261,34 @@ export function ExamPracticeWorkspace({
   }
 
   function changeCourse(course: ExamStudyCourse) {
-    change({ course, profileId: "", familyIds: [], requirementIds: null });
+    change({
+      course,
+      profileId: "",
+      familyIds: [],
+      requirementIds: null,
+      omittedReasoning: null,
+      reasoningConcept: "",
+      reasoningLesson: course === initialScope?.course ? "selected" : "",
+    });
     setCatalogState({ course, status: "loading" });
     setSection("");
     setQuery("");
     setPage(0);
+  }
+
+  function pickReasoning(count: number) {
+    const chosen = chooseReasoningSet(
+      reasoningRows,
+      count,
+      reasoningIds,
+      selectionTurn.current++,
+      generatedMethods,
+    );
+    change({
+      omittedReasoning: reasoningRows
+        .filter((f) => !chosen.has(f.id))
+        .map((f) => f.id),
+    });
   }
 
   function toggleFamily(id: string) {
@@ -196,7 +315,7 @@ export function ExamPracticeWorkspace({
   }
 
   async function create() {
-    if (!catalog || !canOutput) return;
+    if (!catalog || !canOutput || !validCount) return;
     if (conditions.mode === "general" && !conditions.familyIds.length) {
       setMessage("연습할 유형을 하나 이상 선택해 주세요.");
       return;
@@ -207,26 +326,44 @@ export function ExamPracticeWorkspace({
       );
       return;
     }
-    const recipe: ExamStudyGenerateRequest = {
-      course: conditions.course,
-      count: conditions.count,
-      format: conditions.format,
-      seed: seed.current,
-      maxPerFamily: conditions.maxPerFamily,
-      ...(conditions.difficulty ? { difficulty: conditions.difficulty } : {}),
-      ...(conditions.mode === "profile" && profile
-        ? {
-            profileId: profile.id,
-            schoolName: profile.schoolName,
-            requirementIds,
-          }
-        : {
-            familyIds: conditions.familyIds,
-            ...(conditions.schoolName.trim()
-              ? { schoolName: conditions.schoolName.trim() }
-              : {}),
-          }),
-    };
+    const turnKey = `mathgen:practice:reasoning:v1:${conditions.course}`;
+    const start = reasoning
+      ? (reasoningTurns.current.get(turnKey) ?? startReasoningTurn(turnKey))
+      : seed.current;
+    const recipe: ExamStudyGenerateRequest = reasoning
+      ? {
+          course: conditions.course,
+          familyIds: reasoningIds,
+          count: reasoningIds.length,
+          format: "서술형",
+          maxPerFamily: 1,
+          seed: start,
+          ...(conditions.reasoningLevel
+            ? { difficulty: conditions.reasoningLevel }
+            : {}),
+        }
+      : {
+          course: conditions.course,
+          count: conditions.count,
+          format: conditions.format,
+          seed: seed.current,
+          maxPerFamily: conditions.maxPerFamily,
+          ...(conditions.difficulty
+            ? { difficulty: conditions.difficulty }
+            : {}),
+          ...(conditions.mode === "profile" && profile
+            ? {
+                profileId: profile.id,
+                schoolName: profile.schoolName,
+                requirementIds,
+              }
+            : {
+                familyIds: conditions.familyIds,
+                ...(conditions.schoolName.trim()
+                  ? { schoolName: conditions.schoolName.trim() }
+                  : {}),
+              }),
+        };
     generation.current?.abort();
     const controller = new AbortController();
     generation.current = controller;
@@ -242,17 +379,29 @@ export function ExamPracticeWorkspace({
       let next: ExamStudyGeneration | null = null;
       for (let attempt = 0; attempt < 3; attempt += 1) {
         const candidate = await generateStudy(
-          { ...recipe, seed: seed.current },
+          { ...recipe, seed: (start + attempt) % 2_147_483_648 },
           controller.signal,
         );
         if (current !== sequence.current || controller.signal.aborted) return;
-        seed.current = (seed.current + 1) % 2_147_483_648;
+        if (!reasoning) seed.current = (seed.current + 1) % 2_147_483_648;
         const candidateKeys = candidate.questions
           .map((item) => item.logicalKey)
           .sort()
           .join("\n");
         if (previousKeys && candidateKeys === previousKeys) continue;
         next = candidate;
+        if (reasoning && candidate.questions.length) {
+          // A rejected figure may have consumed more than one variant.
+          const used =
+            1 + Math.max(0, ...candidate.questions.map((q) => q.variant));
+          const turn = (start + attempt + used) % 2_147_483_648;
+          reasoningTurns.current.set(turnKey, turn);
+          try {
+            window.sessionStorage.setItem(turnKey, String(turn));
+          } catch {
+            // The in-memory counter remains available while this page is open.
+          }
+        }
         break;
       }
       if (!next) {
@@ -261,9 +410,15 @@ export function ExamPracticeWorkspace({
         );
         return;
       }
+      if (reasoning && next.questions.length) {
+        const delivered = next.questions.map((q) => q.familyId);
+        setGeneratedMethods((seen) => new Set([...seen, ...delivered]));
+      }
       setResult(next);
       setTitle(
-        `${conditions.mode === "profile" && profile ? `${profile.schoolName} · ` : ""}${conditions.course} 범위 연습`,
+        reasoning
+          ? `${conditions.course} 심화 서술형`
+          : `${conditions.mode === "profile" && profile ? `${profile.schoolName} · ` : ""}${conditions.course} 범위 연습`,
       );
       setPrintOptions((previous) => ({ ...previous, showAnswers: false }));
       setPrintMeta((previous) => ({
@@ -366,7 +521,11 @@ export function ExamPracticeWorkspace({
         description="검토한 학교 범위나 선택한 유형으로 새 문제를 만들고 연습합니다."
       />
       <div className={s.layout}>
-        <section className={s.panel} aria-labelledby="study-conditions-title">
+        <section
+          className={s.panel}
+          aria-labelledby="study-conditions-title"
+          inert={adopting}
+        >
           <h2 id="study-conditions-title">연습 범위</h2>
           <div className={s.mode} aria-label="범위 선택 방법">
             <button
@@ -382,6 +541,13 @@ export function ExamPracticeWorkspace({
               onClick={() => change({ mode: "general" })}
             >
               유형 직접 선택
+            </button>
+            <button
+              type="button"
+              aria-pressed={reasoning}
+              onClick={() => change({ mode: "reasoning" })}
+            >
+              심화 서술형
             </button>
           </div>
           <label className={s.field}>
@@ -607,75 +773,321 @@ export function ExamPracticeWorkspace({
               </div>
             </>
           )}
-          <div className={s.fields}>
-            <label className={s.field}>
-              <span>응답 형식</span>
-              <select
-                value={conditions.format}
-                onChange={(event) =>
-                  change({ format: event.target.value as Conditions["format"] })
-                }
-              >
-                {["혼합", "객관식", "단답형", "서술형"].map((format) => (
-                  <option key={format} value={format}>
-                    {format}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={s.field}>
-              <span>난이도</span>
-              <select
-                value={conditions.difficulty}
-                onChange={(event) =>
-                  change({
-                    difficulty: event.target.value as Conditions["difficulty"],
-                  })
-                }
-              >
-                <option value="">지원하는 난이도 모두</option>
-                {DIFFICULTY_LADDER.map((tier) => (
-                  <option key={tier} value={tier}>
-                    {tier}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={s.field}>
-              <span>문항 수</span>
-              <input
-                type="number"
-                min={1}
-                max={30}
-                value={
-                  Number.isFinite(conditions.count) ? conditions.count : ""
-                }
-                onChange={(event) =>
-                  change({ count: event.target.valueAsNumber })
-                }
-              />
-            </label>
-            <label className={s.field}>
-              <span>유형마다 최대 문항 수</span>
-              <input
-                type="number"
-                min={1}
-                max={30}
-                value={
-                  Number.isFinite(conditions.maxPerFamily)
-                    ? conditions.maxPerFamily
-                    : ""
-                }
-                onChange={(event) =>
-                  change({ maxPerFamily: event.target.valueAsNumber })
-                }
-              />
-            </label>
-          </div>
-          <p className={s.muted}>
-            형식만 다른 같은 문제는 한 번만 포함합니다. 서술형은 풀이 과정과
-            채점 기준이 있는 유형에서 제공합니다.
-          </p>
+          {reasoning && catalog && (
+            <>
+              {(lessons.size > 0 || transferred.length > 0) && (
+                <label className={s.field}>
+                  <span>교재 차시</span>
+                  <select
+                    aria-label="교재 차시"
+                    value={choice}
+                    onChange={(event) =>
+                      change({
+                        reasoningLesson: event.target.value,
+                        reasoningConcept: "",
+                        omittedReasoning: null,
+                      })
+                    }
+                  >
+                    {transferred.length > 0 && (
+                      <option value="selected">
+                        시험지에서 고른 {transferred.length}개 차시
+                      </option>
+                    )}
+                    <option value="">학년 전체</option>
+                    {[...new Set(allConcepts.map((c) => c.chapter))].map(
+                      (chapter) => (
+                        <optgroup key={chapter} label={chapter}>
+                          <option value={"chapter:" + chapter}>
+                            {chapter} 전체
+                          </option>
+                          {[...lessons]
+                            .filter(([, c]) => c.chapter === chapter)
+                            .map(([key, c]) => (
+                              <option value={key} key={key}>
+                                {c.section}
+                              </option>
+                            ))}
+                        </optgroup>
+                      ),
+                    )}
+                  </select>
+                </label>
+              )}
+              {choice === "selected" && (
+                <div className={s.notice}>
+                  <p>
+                    시험지에서 차시만 가져왔습니다. 자료와 난이도 조건은
+                    적용되지 않습니다. 만든 문항을 문제은행에 보관하면 승인 후에
+                    쓸 수 있습니다.
+                  </p>
+                  <ul>
+                    {transferred.map((key) => {
+                      const n = levelRows.filter((f) =>
+                        f.concepts?.some((c) => lessonKey(c) === key),
+                      ).length;
+                      return (
+                        <li key={key}>
+                          {key.split("::")[1]} ·{" "}
+                          {n ? n + "유형" : "해당 유형 없음"}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
+              {concepts.length > 0 && (
+                <label className={s.field}>
+                  <span>교재 개념</span>
+                  <select
+                    aria-label="교재 개념"
+                    value={conditions.reasoningConcept}
+                    onChange={(event) =>
+                      change({
+                        reasoningConcept: event.target.value,
+                        omittedReasoning: null,
+                      })
+                    }
+                  >
+                    <option value="">등록된 개념 전체</option>
+                    {[...new Set(concepts.map((c) => c.section))].map(
+                      (section) => (
+                        <optgroup label={section} key={section}>
+                          {concepts
+                            .filter((c) => c.section === section)
+                            .map((c) => (
+                              <option value={c.id} key={c.id}>
+                                {c.term.replaceAll("$", "")} ·{" "}
+                                {
+                                  levelRows.filter((item) =>
+                                    item.concepts?.some((x) => x.id === c.id),
+                                  ).length
+                                }
+                                유형
+                              </option>
+                            ))}
+                        </optgroup>
+                      ),
+                    )}
+                  </select>
+                  {gradeSize && !choice && (
+                    <small>
+                      교재 기본 개념 {gradeSize}개 중 {concepts.length}개에 심화
+                      서술형이 있습니다.
+                    </small>
+                  )}
+                </label>
+              )}
+              <label className={s.field}>
+                <span>난이도</span>
+                <select
+                  value={conditions.reasoningLevel}
+                  onChange={(event) =>
+                    change({
+                      omittedReasoning: null,
+                      reasoningLevel: event.target
+                        .value as Conditions["reasoningLevel"],
+                    })
+                  }
+                >
+                  <option value="">심화중 · 심화상</option>
+                  <option value="심화중">심화중</option>
+                  <option value="심화상">심화상</option>
+                </select>
+              </label>
+              {reasoningRows.length ? (
+                <>
+                  <p className={s.muted}>
+                    선택한 유형에서 한 문제씩 만듭니다. ‘유형 직접 선택’에서 한
+                    유형을 여러 번 연습할 수 있습니다.
+                  </p>
+                  {reasoningRows.length > 1 && (
+                    <div
+                      className={s.pager}
+                      role="group"
+                      aria-label="심화 서술형 빠른 선택"
+                    >
+                      {(reasoningRows.length > 30 ? [5, 10, 30] : [5, 10])
+                        .filter((n) => n <= reasoningRows.length)
+                        .map((n) => (
+                          <button
+                            type="button"
+                            key={n}
+                            onClick={() => pickReasoning(n)}
+                          >
+                            {n}문항 골고루
+                          </button>
+                        ))}
+                      {usedInScope > 0 && remainingMethods.length > 0 && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            pickReasoning(Math.min(30, remainingMethods.length))
+                          }
+                        >
+                          새 유형 {Math.min(30, remainingMethods.length)}개만
+                          선택
+                        </button>
+                      )}
+                      {reasoningRows.length <= 30 && (
+                        <button
+                          type="button"
+                          onClick={() => change({ omittedReasoning: [] })}
+                        >
+                          전체 선택
+                        </button>
+                      )}
+                      <button type="button" onClick={() => pickReasoning(0)}>
+                        선택 해제
+                      </button>
+                    </div>
+                  )}
+                  {usedInScope > 0 && (
+                    <p className={s.muted} role="status">
+                      이 화면에서 만든 유형 {usedInScope}/{reasoningRows.length}
+                      개.{" "}
+                      {remainingMethods.length
+                        ? `현재 범위에서 아직 만들지 않은 유형은 ${remainingMethods.length}개입니다.`
+                        : "이 범위의 유형을 모두 사용했습니다. 다시 만들면 같은 유형의 변형이 나옵니다."}
+                    </p>
+                  )}
+                  {reasoningRows.length > 30 && (
+                    <p className={s.muted} role="status">
+                      {automatic
+                        ? `${reasoningRows.length}유형 중 차시와 난이도를 고려해 10유형을 골랐습니다. 한 번에 30유형까지 선택할 수 있습니다.`
+                        : reasoningIds.length === 30
+                          ? "30유형을 선택했습니다. 다른 유형을 추가하려면 먼저 하나를 해제하세요."
+                          : `전체 ${reasoningRows.length}유형 중 30유형까지 선택할 수 있습니다.`}
+                    </p>
+                  )}
+                  <ul className={s.list} aria-label="심화 서술형 유형">
+                    {reasoningRows.map((family) => (
+                      <li key={family.id}>
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={reasoningIds.includes(family.id)}
+                            disabled={
+                              reasoningIds.length >= 30 &&
+                              !reasoningIds.includes(family.id)
+                            }
+                            onChange={(event) =>
+                              change({
+                                omittedReasoning: event.target.checked
+                                  ? omittedReasoning.filter(
+                                      (id) => id !== family.id,
+                                    )
+                                  : [...omittedReasoning, family.id],
+                              })
+                            }
+                          />
+                          <span>
+                            {family.title}
+                            <small>
+                              {family.difficulties.join(" · ")} ·{" "}
+                              {family.unitSections.join(" · ")}
+                              {family.caseCount !== undefined &&
+                                ` · 변형 포함 ${family.caseCount}문항`}
+                            </small>
+                          </span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className={s.muted} role="status">
+                    {validCount
+                      ? `${reasoningIds.length}유형 선택 · 서술형 ${reasoningIds.length}문항`
+                      : "출제할 유형을 1~30개 선택해 주세요."}
+                  </p>
+                </>
+              ) : (
+                <p className={s.notice} role="status">
+                  {conditions.reasoningConcept
+                    ? "선택한 개념에 이 난도의 풀이 유형이 아직 없습니다. 다른 개념이나 난도를 선택해 주세요."
+                    : choice
+                      ? "선택한 차시와 난도에 등록된 유형이 없습니다. 차시나 난도를 바꿔 주세요."
+                      : "이 조건에 등록된 심화 서술형이 없습니다. 초3~중3에서 학년과 난이도를 선택해 주세요."}
+                </p>
+              )}
+            </>
+          )}
+          {!reasoning && (
+            <>
+              <div className={s.fields}>
+                <label className={s.field}>
+                  <span>응답 형식</span>
+                  <select
+                    value={conditions.format}
+                    onChange={(event) =>
+                      change({
+                        format: event.target.value as Conditions["format"],
+                      })
+                    }
+                  >
+                    {["혼합", "객관식", "단답형", "서술형"].map((format) => (
+                      <option key={format} value={format}>
+                        {format}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className={s.field}>
+                  <span>난이도</span>
+                  <select
+                    value={conditions.difficulty}
+                    onChange={(event) =>
+                      change({
+                        difficulty: event.target
+                          .value as Conditions["difficulty"],
+                      })
+                    }
+                  >
+                    <option value="">지원하는 난이도 모두</option>
+                    {DIFFICULTY_LADDER.map((tier) => (
+                      <option key={tier} value={tier}>
+                        {tier}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className={s.field}>
+                  <span>문항 수</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={30}
+                    value={
+                      Number.isFinite(conditions.count) ? conditions.count : ""
+                    }
+                    onChange={(event) =>
+                      change({ count: event.target.valueAsNumber })
+                    }
+                  />
+                </label>
+                <label className={s.field}>
+                  <span>유형마다 최대 문항 수</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={30}
+                    value={
+                      Number.isFinite(conditions.maxPerFamily)
+                        ? conditions.maxPerFamily
+                        : ""
+                    }
+                    onChange={(event) =>
+                      change({ maxPerFamily: event.target.valueAsNumber })
+                    }
+                  />
+                </label>
+              </div>
+              <p className={s.muted}>
+                형식만 다른 같은 문제는 한 번만 포함합니다. 서술형은 풀이 과정과
+                채점 기준이 있는 유형에서 제공합니다.
+              </p>
+            </>
+          )}
           {message && (
             <p className={s.error} role="alert">
               {message}
@@ -684,17 +1096,7 @@ export function ExamPracticeWorkspace({
           <button
             className={s.primary}
             type="button"
-            disabled={
-              !catalog ||
-              busy ||
-              !canOutput ||
-              !Number.isInteger(conditions.count) ||
-              conditions.count < 1 ||
-              conditions.count > 30 ||
-              !Number.isInteger(conditions.maxPerFamily) ||
-              conditions.maxPerFamily < 1 ||
-              conditions.maxPerFamily > 30
-            }
+            disabled={!catalog || busy || !canOutput || !validCount}
             onClick={() => void create()}
           >
             {busy ? "문항 만드는 중…" : "연습 문제 만들기"}
@@ -707,6 +1109,10 @@ export function ExamPracticeWorkspace({
         </section>
         {result ? (
           <ExamStudyResults
+            key={result.digest}
+            allowBankReview={reasoning && allowedMenus.includes("bank")}
+            adopting={adopting}
+            setAdopting={setAdopting}
             result={result}
             busy={busy}
             onRegenerate={() => void create()}

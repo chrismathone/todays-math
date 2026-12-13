@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * 오른쪽 차시 판 — 강의 목록 · 영상 자리 · 게시 조건 · 단추 (05 §8.9 시안 1안).
+ * 오른쪽 차시 판 — 영상 · 강의와 함께 풀기 · 실린 교재 · 끝까지 본 학생(H3).
  *
  * - 게시 조건은 서버가 낸 `gate`(게시 관문 `checkPublish`)를 **그대로** 그린다. 막는 것은 ✗ 와
  *   관문의 문구, 알리는 것(끝까지 보기 — 권장)은 ! 와 관문의 문구. ✓ 는 막히지 않은 조건이다.
@@ -26,6 +26,9 @@ import {
 import { youTubeEmbedUrl } from "@/lib/concept/youtube";
 
 import { formatInstantDay, lectureStateLabel, mmss } from "./conceptFormat";
+import { ConceptChecks } from "./ConceptChecks";
+import { Flag, UnitFlag } from "./ConceptParts";
+import Icon from "./WorkspaceIcon";
 import WorkProgress from "./WorkProgress";
 import ws from "./Workroom.module.css";
 import s from "./ConceptView.module.css";
@@ -35,6 +38,10 @@ export type PanelNotice = { kind: "status" | "error"; text: string };
 type Check = { kind: "ok" | "bad" | "warn"; text: string };
 
 const SYMBOL: Record<Check["kind"], string> = { ok: "✓", bad: "✗", warn: "!" };
+
+// 보류 사유만 있던 응답도 같은 방식으로 보호한다.
+const videoHeld = (lecture: ConceptLectureAdmin) =>
+  !!(lecture.productionHeld || lecture.productionIssue);
 
 /** 게시 관문의 판정 → 조건 줄. ✗ · ! 의 문구는 관문의 것 그대로다 */
 export function publishChecks(lecture: ConceptLectureAdmin): Check[] {
@@ -55,7 +62,13 @@ export function publishChecks(lecture: ConceptLectureAdmin): Check[] {
   const video = (["video_missing", "video_invalid"] as const).find((c) =>
     blocked.has(c),
   );
-  if (video) bad(video);
+  if (videoHeld(lecture)) {
+    // 보류 안내가 영상 칸을 대신한다. 주소를 직접 넣으라는 안내를 중복하지 않는다.
+    if (video) shown.add(video);
+  } else if (video === "video_missing" && lecture.productionAction) {
+    shown.add(video);
+    out.push({ kind: "bad", text: "제작 목록에서 업로드를 확인하세요." });
+  } else if (video) bad(video);
   else out.push({ kind: "ok", text: "유튜브 주소" });
 
   if (blocked.has("disclosure")) bad("disclosure");
@@ -68,7 +81,8 @@ export function publishChecks(lecture: ConceptLectureAdmin): Check[] {
       out.push({ kind: "bad", text: b.message });
 
   const review = lecture.gate.warnings.find((w) => w.code === "review");
-  if (review) out.push({ kind: "warn", text: review.message });
+  if (review && !videoHeld(lecture))
+    out.push({ kind: "warn", text: review.message });
   else if (lecture.reviewedAt)
     out.push({
       kind: "ok",
@@ -87,15 +101,15 @@ export default function ConceptUnitPanel({
   loading,
   loadError,
   onRetry,
-  emptyHint,
   canEdit,
   videoEmbed,
-  registerOpen,
   busy,
   notice,
-  onOpenRegister,
-  onCloseRegister,
-  onRegister,
+  onOpenBatch,
+  picked,
+  onPick,
+  expanded,
+  onWatch,
   onAction,
 }: {
   context: string;
@@ -106,21 +120,20 @@ export default function ConceptUnitPanel({
   loading: boolean;
   loadError: string | null;
   onRetry: () => void;
-  emptyHint: string | null;
   canEdit: boolean;
   videoEmbed: boolean;
-  registerOpen: boolean;
   busy: boolean;
   notice: PanelNotice | null;
-  onOpenRegister: () => void;
-  onCloseRegister: () => void;
-  onRegister: (raw: string) => Promise<void>;
+  onOpenBatch: () => void;
+  picked: string | null;
+  onPick: (id: string) => void;
+  expanded: string | null;
+  onWatch: (id: string) => void;
   onAction: (
     lecture: ConceptLectureAdmin,
     action: ConceptLectureAction,
   ) => Promise<void>;
 }) {
-  const [picked, setPicked] = useState<string | null>(null);
   const selected =
     lectures.find((l) => l.id === picked) ??
     lectures.find((l) => l.status === "draft") ??
@@ -136,33 +149,51 @@ export default function ConceptUnitPanel({
     </p>
   ) : null;
 
-  if (registerOpen && canEdit) {
-    return (
-      <aside className={s.side} aria-label="차시 판">
-        <RegisterForm
-          unit={unit}
-          busy={busy}
-          onSubmit={onRegister}
-          onCancel={onCloseRegister}
-        />
-        {noticeLine}
-      </aside>
-    );
-  }
-
+  const state = selected ? lectureStateLabel(selected.status) : null;
+  const privacy = selected?.uploadPrivacy;
+  const privacyLabel = privacy
+    ? {
+        unlisted: "일부 공개",
+        private: "비공개",
+        public: "전체 공개",
+        unknown: "공개 범위 미확인",
+      }[privacy]
+    : null;
+  const currentWatch = selected ? watch.get(selected.id) : undefined;
+  const singleTitle =
+    lectures.length === 1 &&
+    selected?.title &&
+    selected.title !== unit?.section;
   return (
     <aside className={s.side} aria-label="차시 판">
-      {context ? <p className={s.sideKicker}>{context}</p> : null}
-      {unit ? (
-        <div>
-          <h2 className={s.sideTitle}>{unit.section}</h2>
-          <p className={s.sideMeta}>
-            {unit.grade} › {unit.chapter} ·{" "}
-            <span className={s.mono}>{unit.code}</span>
-          </p>
+      <header>
+        <div className={s.pair}>
+          <p className={s.sideKicker}>{context || unit?.code || "차시 판"}</p>
+          {state ? (
+            <Flag tone={state.key}>{state.label}</Flag>
+          ) : unit ? (
+            <UnitFlag unit={unit} />
+          ) : null}
         </div>
-      ) : null}
-
+        {unit && (
+          <>
+            <h2 className={s.sideTitle}>
+              {singleTitle ? selected.title : unit.section}
+            </h2>
+            <p className={s.sideMeta}>
+              {[
+                unit.grade,
+                unit.chapter,
+                singleTitle ? unit.section : null,
+                selected && mmss(selected.seconds),
+                privacyLabel && "유튜브 " + privacyLabel,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </>
+        )}
+      </header>
       {loading ? (
         <WorkProgress label="차시의 강의를 불러오는 중입니다…" />
       ) : loadError ? (
@@ -174,24 +205,27 @@ export default function ConceptUnitPanel({
         </div>
       ) : !unit ? (
         <p className={s.sideNote}>
-          {emptyHint ?? "고른 반의 진도 기록이 없어 차시를 보일 수 없습니다."}
+          고른 반의 진도 기록이 없어 차시를 표시할 수 없습니다.
         </p>
       ) : !selected ? (
         <>
           <div className={s.sideEmpty}>
-            <b>이 차시에는 강의가 없습니다.</b>
+            <b>이 차시에는 등록한 강의가 없습니다.</b>
             <span>
-              제작 도구가 만든 meta.json 을 붙이면 초안으로 들어옵니다. 지금은
-              새 강의를 만들지 않습니다.
+              {unit.production?.mismatch
+                ? "영상 불일치"
+                : unit.production?.produced
+                  ? "제작 목록에서 이 차시의 강의를 확인하세요."
+                  : "강의를 제작하면 목록에서 고를 수 있습니다."}
             </span>
           </div>
           {canEdit ? (
             <button
               type="button"
-              className={`${ws.outlineButton} ${s.block}`}
-              onClick={onOpenRegister}
+              className={ws.outlineButton}
+              onClick={onOpenBatch}
             >
-              meta.json 붙여넣어 등록
+              제작 목록 보기
             </button>
           ) : (
             <p className={s.sideNote}>관리자만 바꿀 수 있습니다.</p>
@@ -199,61 +233,136 @@ export default function ConceptUnitPanel({
         </>
       ) : (
         <>
-          <ul className={s.lectures}>
-            {lectures.map((l) => {
-              const state = lectureStateLabel(l.status);
-              return (
-                <li
-                  key={l.id}
-                  className={l.id === selected.id ? s.on : undefined}
-                >
-                  <span className={`${s.pill} ${s[state.key]}`}>
-                    {state.label}
-                  </span>
-                  <button
-                    type="button"
-                    className={s.linkButton}
-                    aria-pressed={l.id === selected.id}
-                    onClick={() => setPicked(l.id)}
-                  >
-                    {l.title}
-                  </button>
-                  <span className={s.sub}>{mmss(l.seconds)}</span>
-                </li>
-              );
-            })}
-          </ul>
-          <VideoFrame lecture={selected} embed={videoEmbed} />
-          <ul className={s.checks} aria-label="게시 조건">
-            {publishChecks(selected).map((c, i) => (
-              <li
-                key={i}
-                data-kind={c.kind}
-                className={c.kind === "ok" ? undefined : s[c.kind]}
-              >
-                <span aria-hidden="true">{SYMBOL[c.kind]}</span>
-                <span>{c.text}</span>
-              </li>
-            ))}
-          </ul>
-          {canEdit ? (
-            <LectureActions
-              key={selected.id}
-              lecture={selected}
-              watch={watch.get(selected.id)}
-              busy={busy}
-              onAction={onAction}
-            />
-          ) : (
-            <p className={s.sideNote}>관리자만 바꿀 수 있습니다.</p>
+          {lectures.length > 1 && (
+            <ul className={s.lectures}>
+              {lectures.map((l) => {
+                const label = lectureStateLabel(l.status);
+                return (
+                  <li key={l.id} data-selected={l.id === selected.id}>
+                    <Flag tone={label.key}>{label.label}</Flag>
+                    <button
+                      type="button"
+                      className={s.link}
+                      disabled={busy}
+                      aria-pressed={l.id === selected.id}
+                      onClick={() => onPick(l.id)}
+                    >
+                      {l.title || "제목 없음"}
+                    </button>
+                    <small>{mmss(l.seconds)}</small>
+                  </li>
+                );
+              })}
+            </ul>
           )}
-          <p className={s.sideNote}>
-            «AI 보충 강의» 고지는 이 화면에만 보이고 학생 화면에는 없습니다.
-          </p>
+          {videoHeld(selected) ? (
+            <p className={s.noticeError}>
+              {canEdit && selected.productionIssue
+                ? selected.productionIssue
+                : "영상 공개 보류"}
+            </p>
+          ) : (
+            <VideoFrame lecture={selected} embed={videoEmbed} />
+          )}
+          <ConceptChecks key={selected.id} lecture={selected} />
+          {currentWatch && (
+            <WatchLine
+              watch={currentWatch}
+              title={selected.title}
+              expanded={expanded === selected.id}
+              onToggle={() => onWatch(selected.id)}
+            />
+          )}
+          {selected.status !== "published" && (
+            <ul className={s.checks} aria-label="게시 조건">
+              {publishChecks(selected).map((c, i) => (
+                <li key={i} data-kind={c.kind}>
+                  <span aria-hidden="true">{SYMBOL[c.kind]}</span>
+                  <span>{c.text}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div
+            className={
+              selected.status === "published"
+                ? s.publishedActions
+                : s.draftActions
+            }
+          >
+            {selected.disclosure && (
+              <p className={s.sideNote}>{selected.disclosure}</p>
+            )}
+            {canEdit ? (
+              <LectureActions
+                key={selected.id}
+                lecture={selected}
+                onOpenBatch={onOpenBatch}
+                busy={busy}
+                onAction={onAction}
+              />
+            ) : (
+              <p className={s.sideNote}>관리자만 바꿀 수 있습니다.</p>
+            )}
+          </div>
         </>
       )}
       {noticeLine}
     </aside>
+  );
+}
+
+function WatchLine({
+  watch,
+  title,
+  expanded,
+  onToggle,
+}: {
+  watch: ConceptWatch;
+  title: string;
+  expanded: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <div className={s.watch}>
+      <div className={s.pair}>
+        <strong>끝까지 본 학생</strong>
+        <button
+          type="button"
+          className={s.link}
+          aria-expanded={expanded}
+          onClick={onToggle}
+        >
+          {watch.total <= 30 && (
+            <span className={s.meter} aria-hidden="true">
+              {Array.from({ length: watch.total }, (_, n) => (
+                <i key={n} data-done={n < watch.watched} />
+              ))}
+            </span>
+          )}
+          <span>
+            {watch.watched}/{watch.total}명
+          </span>
+          <Icon name="down" size={14} />
+        </button>
+      </div>
+      {expanded && (
+        <div className={s.pending}>
+          {watch.pending.length ? (
+            <>
+              <small>아직 끝까지 안 본 학생 {watch.pending.length}명</small>
+              <ul aria-label={`«${title}» 아직 끝까지 안 본 학생`}>
+                {watch.pending.map((student) => (
+                  <li key={student.id}>{student.name}</li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <small>모두 끝까지 봤습니다.</small>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -291,12 +400,12 @@ function VideoFrame({
 
 function LectureActions({
   lecture,
-  watch,
   busy,
   onAction,
+  onOpenBatch,
 }: {
+  onOpenBatch: () => void;
   lecture: ConceptLectureAdmin;
-  watch: ConceptWatch | undefined;
   busy: boolean;
   onAction: (
     lecture: ConceptLectureAdmin,
@@ -312,7 +421,10 @@ function LectureActions({
   const archivable = (
     LECTURE_TRANSITIONS.archive.from as readonly string[]
   ).includes(status);
-  const needsVideo = lecture.videoUrl === null;
+  const held = videoHeld(lecture);
+  const needsVideo = held || lecture.videoUrl === null;
+  const fromList = held || !!lecture.productionAction;
+  const editingVideo = videoOpen && !fromList;
 
   if (archivable) {
     return (
@@ -320,24 +432,23 @@ function LectureActions({
         <button
           type="button"
           className={ws.outlineButton}
+          title={
+            lecture.publishedAt
+              ? formatInstantDay(lecture.publishedAt) + " 게시"
+              : undefined
+          }
           disabled={busy}
           onClick={() => void onAction(lecture, { action: "archive" })}
         >
           게시 내리기
         </button>
-        <span className={s.sub}>
-          {lecture.publishedAt
-            ? `${formatInstantDay(lecture.publishedAt)} 게시`
-            : "게시"}
-          {watch ? ` · 끝까지 본 학생 ${watch.watched}명` : ""}
-        </span>
       </div>
     );
   }
 
   return (
     <>
-      {videoOpen ? (
+      {editingVideo ? (
         <form
           className={s.inlineForm}
           onSubmit={(event) => {
@@ -377,14 +488,18 @@ function LectureActions({
       <div className={s.actions}>
         {needsVideo &&
         VIDEO_EDITABLE_STATUSES.includes(status) &&
-        !videoOpen ? (
+        !editingVideo ? (
           <button
             type="button"
             className={ws.primaryButton}
             disabled={busy}
-            onClick={() => setVideoOpen(true)}
+            onClick={fromList ? onOpenBatch : () => setVideoOpen(true)}
           >
-            주소 넣기
+            {fromList
+              ? lecture.productionAction === "attach"
+                ? "묶음 등록에서 확인"
+                : "업로드 확인"
+              : "주소 넣기"}
           </button>
         ) : null}
         {!needsVideo && lecture.reviewedAt === null ? (
@@ -401,7 +516,7 @@ function LectureActions({
           <button
             type="button"
             className={needsVideo ? ws.outlineButton : ws.primaryButton}
-            disabled={busy || !lecture.gate.canPublish}
+            disabled={busy || held || !lecture.gate.canPublish}
             onClick={() => void onAction(lecture, { action: "publish" })}
           >
             {status === "archived" ? "다시 게시" : "게시"}
@@ -410,7 +525,9 @@ function LectureActions({
       </div>
       {needsVideo ? (
         <p className={s.sideNote}>
-          올린 영상의 주소를 넣으면 게시할 수 있습니다.
+          {fromList
+            ? "제작본과 일치하는 영상만 묶음 등록에서 연결합니다."
+            : "올린 영상의 주소를 넣으면 게시할 수 있습니다."}
         </p>
       ) : lecture.reviewedAt === null ? (
         <p className={s.sideNote}>
@@ -427,7 +544,7 @@ function LectureActions({
   );
 }
 
-function RegisterForm({
+export function RegisterForm({
   unit,
   busy,
   onSubmit,
@@ -447,8 +564,8 @@ function RegisterForm({
         void onSubmit(raw);
       }}
     >
-      <p className={s.sideKicker}>meta.json 으로 등록</p>
-      <h2 className={s.sideTitle}>초안으로 들어옵니다</h2>
+      <p className={s.sideKicker}>한 편만 등록</p>
+      <h2 className={s.sideTitle}>meta.json으로 초안 등록</h2>
       <p className={s.sideMeta}>
         차시는 meta.json 의 unitCode 를 따릅니다.
         {unit

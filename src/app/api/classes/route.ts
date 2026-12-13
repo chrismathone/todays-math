@@ -12,6 +12,7 @@
  * 지금 순서(`createdAt desc`) 그대로다. 관리자가 아니면 조회도 응답도 넓히기 전과 글자 그대로 같다.
  */
 import type { NextRequest } from "next/server";
+import { z } from "zod";
 
 import {
   classCreateRequestSchema,
@@ -104,21 +105,26 @@ async function handlePost(request: NextRequest) {
   );
 }
 
+// 교재 편집의 기존 시험지 출처만 종강 반을 포함한다. 권한 범위는 같다.
+const listQuery = paginationParamsSchema.extend({
+  purpose: z.literal("test-source").optional(),
+});
+
 // GET /api/classes — 소유 범위 안의 반 목록(페이지네이션, 관리자가 아니면 타 사용자 반 제외)
 async function handleGet(request: NextRequest) {
   const session = await getSessionUser();
   if (!session) return unauthorizedError();
 
   const url = new URL(request.url);
-  const parsedParams = paginationParamsSchema.safeParse(
+  const parsedParams = listQuery.safeParse(
     Object.fromEntries(url.searchParams),
   );
   if (!parsedParams.success) return validationError(parsedParams.error);
-  const { page, pageSize } = parsedParams.data;
+  const { page, pageSize, purpose } = parsedParams.data;
 
   return jsonOk(
     classListResponseSchema,
-    await listClasses(session, page, pageSize),
+    await listClasses(session, page, pageSize, purpose),
   );
 }
 

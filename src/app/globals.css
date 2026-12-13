@@ -109,6 +109,26 @@
   --learn-on-nav-muted: #bdcbe3;
   --learn-radius: 14px;
   --learn-radius-sm: 10px;
+
+  /* 오늘의 개념 H3 · 교재의 ‘강의와 함께 풀기’와 같은 머리띠 */
+  --learn-book: #086c61;
+  --learn-book-ink: #073f3b;
+  --learn-book-wash: #edf5f0;
+  --learn-book-line: #d6e4df;
+  --learn-done-line: #b9dcc8;
+  --learn-warning-line: #f0d9a8;
+  --learn-space-1: 4px;
+  --learn-space-tight: 6px;
+  --learn-space-2: 8px;
+  --learn-space-3: 12px;
+  --learn-space-4: 16px;
+  --learn-space-5: 20px;
+  --learn-space-row: 10px;
+  --learn-space-cell: 14px;
+  --learn-text-label: 15px;
+  --learn-text-number: 16px;
+  --learn-text-panel: 20px;
+  --learn-control-height: 44px;
 }
 
 /**

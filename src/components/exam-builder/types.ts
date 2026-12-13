@@ -109,6 +109,8 @@ export interface ExamBuilderSource<T> {
   };
   /** Math inventory must be confirmed before a scope can be selected. */
   requireScopeCounts?: boolean;
+  /** Optional link to inspect new written strategies in exactly these lessons. */
+  reasoningHref?: (scopes: readonly ExamScope[]) => string | undefined;
   /** Scopes already present with the selected content can be shown before effects run. */
   initialScopes?: ExamScope[];
   /**

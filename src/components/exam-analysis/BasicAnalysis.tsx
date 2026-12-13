@@ -34,6 +34,7 @@ import b from "./BasicAnalysis.module.css";
 import {
   MATH_DIFF_COLORS,
   diffColorIn,
+  inkOn,
   useExamSubject,
   type ExamAxisItem,
 } from "./examSubject";
@@ -65,10 +66,13 @@ import type { ExamFeedbackType } from "@/contracts/examAnalysisAdmin.contract";
 /* ───────────── 원본 상수 ───────────── */
 
 /** 수학의 난이도 색 계단(`examSubject.ts`) — 총평 · 학교 경향 · 관리 콘솔이 이 이름으로 읽는다.
- *  이 화면 안에서는 과목 판(`useExamSubject().diffColors`)을 쓴다(영어는 장미색 계단). */
+ *  이 화면 안에서는 과목 판(`useExamSubject().diffColors`)을 쓴다(수학 · 영어 같은 H1 신호등). */
 export const DIFF_COLORS: Record<Level, string> = MATH_DIFF_COLORS;
-export const diffInk = (lv: number) =>
-  lv < 2.5 ? "var(--learn-ink)" : "#ffffff";
+/** 난이도 칸 위 글자색 — 그 과목 색 계단의 밝기로(수학 H1 은 연두 · 금이 밝다) */
+export const diffInk = (
+  lv: number,
+  colors: Record<Level, string> = DIFF_COLORS,
+) => inkOn(diffColorIn(colors, lv));
 const LEVELS: readonly Level[] = [1, 2, 3, 4, 5];
 const DIFF_SHORT: Record<Level, string> = {
   1: "기본",
@@ -615,7 +619,7 @@ export function PaperHead({
                   <i
                     style={{
                       background: subject.diffColors[lv],
-                      color: diffInk(lv),
+                      color: diffInk(lv, subject.diffColors),
                     }}
                   >
                     {lv}
@@ -721,16 +725,49 @@ function statsOf(d: Stats): ExamStats | null {
   );
 }
 
+/** 학교 공지 지표의 막대 표지 — 본문 열기 줄과 머리 단추가 같이 쓴다 */
+export function SchoolStatsIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M3 3v18h18M8 17v-5m5 5V8m5 9v-3" />
+    </svg>
+  );
+}
+
 export function SchoolStats({
   stats,
   onSave,
+  startEditing = false,
+  onClose,
 }: {
   stats: ExamStats | null;
   /** 저장 · 지우기(null). 실패하면 문장을 던진다 — 칸은 열린 채 남는다 */
   onSave: (next: ExamStats | null) => Promise<void>;
+  /**
+   * 머리의 [학교 공지 지표 입력]으로 열 때(원장님 2026-12-13 — 본문 위 한 줄을 걷고 «문제 추출로 열기» 옆으로).
+   * 입력 칸으로 바로 열리고, 값이 없을 때 본문의 열기 줄은 그리지 않는다.
+   */
+  startEditing?: boolean;
+  /** 입력 칸이 닫힐 때(저장 · 닫기) — 머리 단추로 연 쪽이 자리를 걷는다 */
+  onClose?: () => void;
 }) {
-  const [draft, setDraft] = useState<Stats>(EMPTY);
-  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<Stats>(() =>
+    startEditing ? draftOf(stats) : EMPTY,
+  );
+  const [editing, setEditingState] = useState(startEditing);
+  const setEditing = (next: boolean) => {
+    setEditingState(next);
+    if (!next) onClose?.();
+  };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const open = () => {
@@ -872,24 +909,14 @@ export function SchoolStats({
   }
 
   if (!stats) {
+    if (onClose) return null;
     return (
       <button
         type="button"
         className={`${b.mini} ${b.statsLink}`}
         onClick={open}
       >
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          aria-hidden="true"
-        >
-          <path d="M3 3v18h18M8 17v-5m5 5V8m5 9v-3" />
-        </svg>
+        <SchoolStatsIcon />
         학교 공지 지표 입력 (과목평균·성취도 분포)
       </button>
     );
@@ -1344,6 +1371,21 @@ function AbilityRadar({ qs }: { qs: readonly AQ[] }) {
                 stroke="var(--learn-accent)"
                 strokeWidth={2}
               />
+              {/* 꼭짓점 점은 그 능력의 고정 색(H1 — 범례 점과 같은 색) */}
+              {active.map((it, i) => {
+                const [x, y] = polar(cx, cy, (R * it.value) / max, angle(i));
+                return (
+                  <circle
+                    key={it.key}
+                    cx={x}
+                    cy={y}
+                    r={4}
+                    fill={it.color}
+                    stroke="var(--learn-surface)"
+                    strokeWidth={1.5}
+                  />
+                );
+              })}
               {active.map((it, i) => {
                 // 꼭짓점 이름은 꼭짓점 «바깥» 쪽으로 붙인다 — 가운데 맞춤이면 긴 이름(«중심 내용 파악»)이 오각형 안으로 파고든다(원장님 2026-12-08)
                 const [x, y] = polar(cx, cy, R + 10, angle(i));
@@ -1410,6 +1452,7 @@ function AbilityRadar({ qs }: { qs: readonly AQ[] }) {
         <ul className={`${b.legend} ${b.legendWide}`}>
           {items.map((it) => (
             <li key={it.key}>
+              <i style={{ background: it.color }} />
               <span>{it.label}</span>
               <b>{it.value}</b>
               <small>{total ? Math.round((it.value / total) * 100) : 0}%</small>
@@ -1643,7 +1686,7 @@ function EssaySection({
                   style={{
                     width: `${Math.max((d.count / maxD) * 100, 18)}%`,
                     background: subject.diffColors[d.lv],
-                    color: diffInk(d.lv),
+                    color: diffInk(d.lv, subject.diffColors),
                   }}
                 >
                   {d.count}

@@ -8,6 +8,7 @@ import {
   PaperFrame,
   PaperHead,
   SchoolStats,
+  SchoolStatsIcon,
 } from "@/components/exam-analysis/BasicAnalysis";
 import {
   toAQ,
@@ -130,7 +131,6 @@ export default function EnglishExamAnalysisView({
         {screen.kind === "papers" && (
           <ListScreen
             api={ENGLISH_EXAM_API}
-            subjectLabel="영어"
             commentary={false}
             onCanUpload={setCanUpload}
             onOpen={(id) => setScreen({ kind: "paper", id })}
@@ -183,6 +183,8 @@ function EnglishPaperScreen({
   const [run, setRun] = useState<{ startedAt: number } | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
   const [patchError, setPatchError] = useState<string | null>(null);
+  /** 머리의 [학교 공지 지표 입력]으로 연 입력 칸(원장님 2026-12-13 — 본문 위 열기 줄을 걷었다) */
+  const [statsOpen, setStatsOpen] = useState(false);
   const uid = useId();
   const subIds: TabIds<Sub> = {
     tab: (t) => `${uid}-subtab-${t}`,
@@ -380,6 +382,16 @@ function EnglishPaperScreen({
           actions={
             <>
               {/* 수학과 같은 자리(분석 실행 옆) — 원본이 있으면 분석 상태와 상관없이 선다 */}
+              {analysis && !detail.examStats && !statsOpen && (
+                <button
+                  type="button"
+                  className={w.outlineButton}
+                  onClick={() => setStatsOpen(true)}
+                >
+                  <SchoolStatsIcon size={18} />
+                  학교 공지 지표 입력
+                </button>
+              )}
               {onOpenInStudio && detail.fileCount > 0 && (
                 <button
                   type="button"
@@ -429,7 +441,13 @@ function EnglishPaperScreen({
           )}
         {analysis && (
           <>
-            <SchoolStats stats={detail.examStats} onSave={onSaveStats} />
+            <SchoolStats
+              key={statsOpen ? "open" : "closed"}
+              stats={detail.examStats}
+              onSave={onSaveStats}
+              startEditing={statsOpen}
+              onClose={() => setStatsOpen(false)}
+            />
             <EnglishCommentarySection
               key={analysis.id}
               detail={detail}

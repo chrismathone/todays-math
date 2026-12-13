@@ -134,13 +134,13 @@ describe("구성 확인", () => {
     expect(
       within(formats).getByRole("radio", { name: "대화형" }),
     ).toHaveAttribute("aria-checked", "true");
-    // TEXTBOOK_CONCEPT_FORMATS_OPEN is closed until the formats lane is merged.
+    // TEXTBOOK_CONCEPT_FORMATS_OPEN 을 켰다(2026-12-13) — 세 형태 모두 고를 수 있다.
     expect(
-      within(formats).getByRole("radio", { name: "강의형 · 준비 중" }),
-    ).toBeDisabled();
+      within(formats).getByRole("radio", { name: "강의형" }),
+    ).toBeEnabled();
     expect(
-      within(formats).getByRole("radio", { name: "개념서형 · 준비 중" }),
-    ).toBeDisabled();
+      within(formats).getByRole("radio", { name: "개념서형" }),
+    ).toBeEnabled();
     cleanup();
     await open();
     const steps = screen.getByRole("list", { name: "교재 만들기 단계" });

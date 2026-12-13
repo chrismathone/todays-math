@@ -25,6 +25,7 @@ import {
   normalizeMathgenText,
 } from "./normalizeMathgenText";
 import { canonicalizeMathSpans, findMathSpans } from "./segments";
+import { repairPrintedGeometry } from "./geometryNotation";
 import { REPEAT_DOT_RE } from "./displayWidth";
 
 /** HTML entity 디코딩. */
@@ -1180,6 +1181,7 @@ const QUANTITY_NOUNS = [
 ];
 const LABEL_NOUNS = [
   "점",
+  "수선의 발",
   "원",
   "직선",
   "선분",
@@ -1257,6 +1259,9 @@ export const preprocessMathText = (content: string): string => {
 
   // 양의 이름인 홀 대문자(«넓이를 $S$라 할 때»)는 기울인다 — 아래 (4) 정자 규칙보다 먼저.
   out = italicizeNamedQuantities(out);
+  // Keep the wording for the declaration (e.g. 직선, 선분, 반직선) available
+  // until the role of a label is known. The math-only passes below cannot tell.
+  out = repairPrintedGeometry(out);
 
   // `$...$` / `$$...$$` inner 정규화 — applyMathInnerNormalization 한 곳에서
   // 모든 변환 (cleanMalformedLatex, dfrac→frac, unicode, uprightGeometryLabels,

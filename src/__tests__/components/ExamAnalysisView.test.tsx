@@ -200,9 +200,12 @@ describe("목록", () => {
     const table = await screen.findByRole("table", { name: "시험지 목록" });
     const rows = within(table).getAllByRole("row").slice(1);
     expect(rows).toHaveLength(2);
-    expect(
-      within(rows[0]!).getByText("중1 수학 · 2문항 · 10점 만점"),
-    ).toBeInTheDocument();
+    const cells0 = within(rows[0]!)
+      .getAllByRole("cell")
+      .map((c) => c.textContent);
+    expect(cells0).toContain("중1");
+    expect(cells0).toContain("2");
+    expect(rows[0]!.textContent).not.toMatch(/수학|만점/);
     expect(within(rows[0]!).getByText("완료")).toBeInTheDocument();
     expect(within(rows[0]!).getByText("있음")).toBeInTheDocument();
     expect(within(rows[1]!).getByText("실패")).toBeInTheDocument();

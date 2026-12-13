@@ -1,30 +1,17 @@
-import {
-  accessibleClassesWhere,
-  accessibleStudentsWhere,
-} from "@/lib/classAccess";
-import { loadRecentClasses } from "@/lib/class/recentClasses";
-import { db } from "@/lib/db";
+import { loadClassOverview } from "@/lib/class/recentClasses";
 import { authorizeStudio } from "@/lib/studio-ai/guard";
 import { withErrorLog } from "@/lib/errorLog/withErrorLog";
 
 const headers = { "Cache-Control": "private, no-store" };
 
-/**
- * A bounded, read-only home summary; no curriculum or student roster download.
- * Counts follow the owner scope (D-130 — an admin counts every class): src/lib/ownerScope.ts
- */
+/** 조회 권한이 있는 운영 반과 소속 학생을 집계한다. */
 async function handleGet(request: Request) {
   try {
     const access = await authorizeStudio(request);
     if (access.response) return access.response;
     const user = access.user!;
 
-    const [classCount, studentCount, classes] = await Promise.all([
-      db.class.count({ where: await accessibleClassesWhere(user) }),
-      db.student.count({ where: await accessibleStudentsWhere(user) }),
-      // Recent three classes; an admin also gets each class owner (D-132): src/lib/class/recentClasses.ts
-      loadRecentClasses(user),
-    ]);
+    const [classCount, studentCount, classes] = await loadClassOverview(user);
 
     return Response.json(
       {

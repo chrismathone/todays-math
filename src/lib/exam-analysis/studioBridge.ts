@@ -37,7 +37,9 @@ const PAPER_ID = /^[a-z0-9]{20,40}$/;
  * 지날 때만. 기출분석을 열기 전(`EXAM_ANALYSIS_OPEN = false`)에는 최고관리자만 참이다.
  */
 export function examAnalysisStudioBridgeOpen(
-  account: Pick<AccountAccess, "approvalStatus" | "menus" | "isSuperAdmin">,
+  account: Pick<AccountAccess, "approvalStatus" | "menus" | "isSuperAdmin"> & {
+    id?: string | null;
+  },
   open: boolean = EXAM_ANALYSIS_OPEN,
 ): boolean {
   return account.menus.includes("studio") && examAnalysisAllowed(account, open);

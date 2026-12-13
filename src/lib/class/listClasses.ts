@@ -5,6 +5,7 @@ import {
   type ClassEntity,
 } from "@/contracts/class.contract";
 import { accessibleClassesWhere } from "@/lib/classAccess";
+import { operationalClassListWhere } from "@/lib/class/operationalClass";
 import {
   CLASS_OWNER_NAME,
   showsClassOwner,
@@ -25,13 +26,19 @@ export function serializeClassWithOwner(
   return { ...serializeClass(row), owner: toClassOwner(viewer, row) };
 }
 
-/** Same authorized, paginated rows for /api/classes and the teaching bootstrap. */
+/** 반 선택창과 수업 초기 목록에 같은 권한과 페이지 규칙을 적용한다. */
 export async function listClasses(
   viewer: ScopeViewer,
   page: number,
   pageSize: number,
+  purpose: "current" | "test-source" = "current",
 ) {
-  const scope = await accessibleClassesWhere(viewer);
+  const accessible = await accessibleClassesWhere(viewer);
+  // 교재 편집에서 원본 시험지를 찾을 때는 종강한 출처도 조회한다.
+  const scope =
+    purpose === "test-source"
+      ? accessible
+      : operationalClassListWhere(accessible);
   const skip = (page - 1) * pageSize;
   let data: ClassEntity[];
   let total: number;
@@ -87,4 +94,3 @@ export async function listClasses(
     meta: { page, pageSize, total },
   });
 }
-

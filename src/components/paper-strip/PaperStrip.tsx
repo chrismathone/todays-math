@@ -438,7 +438,9 @@ function ExpandedPages({
       className={s.dialog}
       aria-labelledby={titleId}
       onCancel={(event) => {
+        // React는 대화상자의 cancel도 상위 창으로 전파한다. 확대 창만 닫고 그 쪽 단추로 돌아간다.
         event.preventDefault();
+        event.stopPropagation();
         onClose();
       }}
       onKeyDown={(event) => {

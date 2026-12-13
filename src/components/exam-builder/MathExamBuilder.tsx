@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -96,6 +97,8 @@ export default function MathExamBuilder({
     kinds: [],
   });
   const [sourceOpen, setSourceOpen] = useState(false);
+  const [extraOpen, setExtraOpen] = useState(false);
+  const extraId = useId();
   // D-111 — 기본 켜짐, 원장님이 끌 수 있다(2026-10-16). 일일테스트 경로는 늘 켜짐이다.
   const [distinctFamilies, setDistinctFamilies] = useState(true);
   const [availabilityCache] = useState<MathAvailabilityCache>(() => new Map());
@@ -203,7 +206,7 @@ export default function MathExamBuilder({
   ]);
   // W5 «이름 붙인 출제 조건» — 출처 고르기 · 자료 · 같은 문항류 규칙을 조건에 함께 담고, 적용하면 되돌린다.
   const conditionsClient = useMemo(() => createExamConditionsClient(), []);
-  const sourceLabel = sourcePickerLabel(sourceBooks, pick);
+  const sourceLabel = sourcePickerLabel(sourceBooks, pick, materialIds.length);
   const namedConditions = useMemo<ExamNamedConditions>(
     () => ({
       selection: {
@@ -212,9 +215,7 @@ export default function MathExamBuilder({
           books: pick.books,
           kinds: pick.kinds,
           materials: pick.group === "school_textbook" ? materialIds : [],
-          label: materialIds.length
-            ? `${sourceLabel} · 자료 ${materialIds.length}개`
-            : sourceLabel,
+          label: sourceLabel,
         },
         familyRule: distinctFamilies,
       },
@@ -250,47 +251,41 @@ export default function MathExamBuilder({
       canOutput={canOutput}
       scopeControls={
         <div className={s.sourceBar}>
-          <div className={s.sourceRow}>
-            <strong>출처</strong>
-            <div className={s.segments} aria-label="출처 선택">
-              <button
-                type="button"
-                aria-pressed={pick.group === ""}
-                onClick={() => {
-                  setPick({ group: "", books: [], kinds: [] });
-                  setMaterialIds([]);
-                  setMaterialOpen(false);
-                }}
-              >
-                전체
-              </button>
-              <button
-                type="button"
-                aria-pressed={pick.group === "school_textbook"}
-                onClick={() => {
-                  setPick({
-                    group: "school_textbook",
-                    books: pick.books,
-                    kinds: pick.kinds,
-                  });
-                  setMaterialOpen(false);
-                }}
-              >
-                교과서만
-              </button>
-            </div>
-          </div>
-          {pick.group === "school_textbook" && (
-            <button
-              type="button"
-              className={s.bookControl}
-              onClick={() => setSourceOpen(true)}
-            >
-              {pick.books.length ? sourceLabel : "책 · 자료 종류 고르기"}
-            </button>
-          )}
-          <details className={s.extraSources}>
-            <summary>추가 선택</summary>
+          <BankSourceField
+            text={sourceLabel}
+            compactText={
+              pick.books.length
+                ? sourcePickerLabel([], pick, materialIds.length)
+                : undefined
+            }
+            actionLabel="변경"
+            opener={opener}
+            onOpen={() => setSourceOpen(true)}
+          />
+          <button
+            type="button"
+            className={s.extraToggle}
+            aria-expanded={extraOpen}
+            aria-controls={extraId}
+            onClick={() => setExtraOpen((open) => !open)}
+          >
+            추가 선택
+          </button>
+          <div id={extraId} className={s.extraSources} hidden={!extraOpen}>
+            {materialKey && (
+              <div className={s.materialControl}>
+                <button type="button" onClick={() => setMaterialOpen(true)}>
+                  {materialIds.length
+                    ? `자료 ${materialIds.length}개 선택`
+                    : "자료 고르기"}
+                </button>
+                {materialIds.length > 0 && (
+                  <button type="button" onClick={() => setMaterialIds([])}>
+                    자료 조건 해제
+                  </button>
+                )}
+              </div>
+            )}
             <small title="현재 남아 있는 내 확정·인쇄 시험의 생성일 기준입니다. 시험 5개 이상·사용 문항 2개 이상인 차시의 상위 10위만 표시합니다.">
               {usage.unavailable
                 ? "출제 기록 확인 실패"
@@ -307,30 +302,7 @@ export default function MathExamBuilder({
               />
               같은 문항류는 1문항만
             </label>
-            <BankSourceField
-              text={sourceLabel}
-              opener={opener}
-              onOpen={() => setSourceOpen(true)}
-            />
-          </details>
-          {pick.group === "school_textbook" && (
-            <div className={s.materialControl}>
-              <button
-                disabled={!materialKey}
-                onClick={() => setMaterialOpen(true)}
-              >
-                {materialIds.length
-                  ? `자료 ${materialIds.length}개 선택`
-                  : "자료 고르기"}
-              </button>
-              {!materialKey && <small>출처에서 교과서를 먼저 고르세요.</small>}
-              {materialIds.length > 0 && (
-                <button onClick={() => setMaterialIds([])}>
-                  자료 조건 해제
-                </button>
-              )}
-            </div>
-          )}
+          </div>
           {materialOpen && materialKey && (
             <DemandMaterialPicker
               books={pick.books}

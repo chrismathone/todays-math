@@ -1,6 +1,8 @@
 import type { FlowPiece, PrintOptions } from "./types";
 
 export interface PackedPage {
+  /** A long written response can use both columns under the first-page header. */
+  fullWidthOpening?: true;
   indices: number[];
   splitIndex: number;
   scales: number[];
@@ -29,6 +31,7 @@ export function packMeasured(
   sectionStarts: number[] = [],
   /** Answer keys keep natural fixed gaps and their historical pagination. */
   questionWhitespace = true,
+  opening?: { height: number; descriptive: readonly boolean[] },
 ): PackedPage[] {
   if (sectionStarts.length) {
     const boundaries = [
@@ -112,6 +115,43 @@ export function packMeasured(
     questionWhitespace && !countMode && options.smartSpacing
       ? balanceMeasured(heights, avail, options.columns, pages, gap)
       : pages;
+  // A tall school header can leave too little room for even one prompt and
+  // its fixed-height answer grid. Use the measured full line only on that
+  // sheet. Keep the original order and the requested columns on every other
+  // sheet. Never manufacture a fit by scaling a student's writing space.
+  const first = result[0];
+  if (
+    opening?.descriptive[0] &&
+    questionWhitespace &&
+    options.smartSpacing &&
+    !countMode &&
+    options.columns === 2 &&
+    options.template !== "pyeongga" &&
+    first?.indices.some(
+      (index, i) => opening.descriptive[index] && first.scales[i] < 1,
+    ) &&
+    Number.isFinite(opening.height) &&
+    opening.height > 0
+  ) {
+    const [wide] = packMeasured([opening.height], avail, {
+      ...options,
+      columns: 1,
+    });
+    if (wide.scales[0] === 1) {
+      const rest = packMeasured(
+        heights.slice(1),
+        { first: avail.cont, cont: avail.cont },
+        options,
+      );
+      return [
+        { ...wide, fullWidthOpening: true },
+        ...rest.map((page) => ({
+          ...page,
+          indices: page.indices.map((index) => index + 1),
+        })),
+      ];
+    }
+  }
   if (questionWhitespace && !countMode)
     for (const [index, page] of result.entries()) {
       const available = Math.max(1, (index ? avail.cont : avail.first) - 12);

@@ -37,6 +37,17 @@ vi.mock("@/lib/eywa/managedAccounts", () => ({
   refreshManagedBinding: vi.fn(),
 }));
 
+import {
+  requireOwnedStudent,
+  requireOwnedStudentInClass,
+} from "@/lib/ownership";
+import { accessibleTestsWhere } from "@/lib/classAccess";
+import { teacher as listeningTeacher } from "@/lib/english/listening/runtime/database";
+import { db as prisma } from "@/lib/db";
+import {
+  listAssignments,
+  listClasses,
+} from "@/lib/english/listening/runtime/assignments";
 import { getManagedClassGrants } from "@/lib/eywa/managedAccounts";
 import { memoryPracticeCatalog } from "@/lib/english/listening/practice/catalog";
 import { prismaPracticeAccess } from "@/lib/english/listening/practice/runtime.server";
@@ -433,6 +444,56 @@ describe("운영 권한 배선 — 읽기", () => {
       klass.branchId = BB;
       superUser.branchId = BA;
     }
+  });
+
+  it("배정 후보만 운영 반으로 좁히고 지난 배정·시험과 관리 학생 단건은 원래 지점에서 읽는다", async () => {
+    const manager = await listeningTeacher(prisma, {
+      kind: "teacher",
+      userId: MANAGER_A,
+    });
+    const other = { ...manager, branchId: BB };
+    fixture.tables.class.find((row) => row.id === C_M)!.closedAt = new Date(0);
+    fixture.tables.test.push({
+      id: "issued",
+      classId: C_M,
+      userId: OWNER_A,
+      predictionRunId: null,
+    });
+    const classes = await listClasses(fixture.tx, manager);
+    expect(classes.map((c) => c.id).sort()).toEqual([C_A1, C_A2]);
+    const sql = vi.spyOn(fixture.tx, "$queryRaw");
+    await listAssignments(fixture.tx, manager);
+    expect(sql).toHaveBeenCalledWith(
+      expect.objectContaining({
+        values: expect.arrayContaining([C_A1, C_A2, C_M]),
+      }),
+    );
+    for (const who of [manager, other]) {
+      expect((await requireOwnedStudent(SM, who)).ok).toBe(who === manager);
+      expect((await requireOwnedStudentInClass(SM, C_M, who)).ok).toBe(
+        who === manager,
+      );
+      const tests = await fixture.tx.test.findMany({
+        where: await accessibleTestsWhere(who),
+      });
+      expect(tests.map((t) => t.id)).toEqual(who === manager ? ["issued"] : []);
+    }
+  });
+
+  it("종강 후에도 지점 관리자가 지난 숙제의 학생·검사표·학생과 회차 리포트를 읽는다", async () => {
+    const { homeworkId } = await create(MANAGER_A, { classIds: [C_A1] });
+    fixture.tables.class.find((row) => row.id === C_A1)!.active = false;
+    const detail = await service.getHomework(MANAGER_A, homeworkId);
+    expect(detail.students.map((s) => s.name).sort()).toEqual(["가온", "나래"]);
+    const check = await service.homeworkCheck(MANAGER_A, homeworkId, "2026-12");
+    expect(check.rows.map((s) => s.name).sort()).toEqual(["가온", "나래"]);
+    await expect(
+      service.studentReport(MANAGER_A, SA1, { homeworkId }),
+    ).resolves.toBeDefined();
+    await expect(
+      service.studentRoundReport(MANAGER_A, SA1, SET.setId),
+    ).resolves.toMatchObject({ student: { id: SA1 } });
+    await hidden(service.getHomework(TEACHER_B1, homeworkId));
   });
 
   it("검사표 · 숙제 보기 — 다른 지점으로 옮긴 학생은 빠지고 · 남의 숙제는 404", async () => {

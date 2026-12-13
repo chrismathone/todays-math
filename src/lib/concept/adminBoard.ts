@@ -267,7 +267,10 @@ export interface AssembleBoardInput extends Omit<
  * 탄다. 캡처가 제품과 다른 숫자를 보이지 않게 조립을 한 곳에 둔다.
  * 표에 나오는 차시(최근 진도 · 다음 차시)의 강의만 싣는다.
  */
-export function assembleConceptBoard(input: AssembleBoardInput): ConceptBoard {
+export function assembleConceptBoard(
+  input: AssembleBoardInput,
+  presentLecture = toAdminLecture,
+): ConceptBoard {
   const core = buildConceptBoard(input);
   const touched = new Set(core.touchedUnitIds);
   const lectures = input.lectures.filter((l) => touched.has(l.unitId));
@@ -290,7 +293,7 @@ export function assembleConceptBoard(input: AssembleBoardInput): ConceptBoard {
         lectures: countLectures(lectures, id),
       };
     }),
-    lectures: lectures.map(toAdminLecture),
+    lectures: lectures.map(presentLecture),
     watchRecords: core.watchRecords,
   };
 }

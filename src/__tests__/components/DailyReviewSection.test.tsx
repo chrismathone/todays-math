@@ -25,7 +25,7 @@ import userEvent from "@testing-library/user-event";
 
 import { DailyReviewSection } from "@/components/main/DailyReviewSection";
 import { dailyReviewResponseSchema } from "@/contracts/test.contract";
-import { CLASS_A_ID, MOCK_UNITS, STUDENT_IDS } from "@/mocks/data";
+import { CLASS_A_ID, CLASS_B_ID, MOCK_UNITS, STUDENT_IDS } from "@/mocks/data";
 import { server } from "@/mocks/server";
 
 // MainScreen 이 반 0개면 온보딩으로 보낸다(useRouter) — 여기서는 반이 있으므로 안 불린다.
@@ -104,11 +104,17 @@ function richDaily(syncRanAt: string) {
 }
 
 function useRichHandlers(opts?: { syncRanAt?: string }) {
-  const generated: Array<Record<string, unknown>> = [];
   server.use(
     http.get("/api/tests/daily-review", () =>
       HttpResponse.json(richDaily(opts?.syncRanAt ?? new Date().toISOString())),
     ),
+  );
+  return mockGenerate();
+}
+
+function mockGenerate() {
+  const generated: Array<Record<string, unknown>> = [];
+  server.use(
     http.post("/api/tests/generate", async ({ request }) => {
       const body = (await request.json()) as Record<string, unknown>;
       generated.push(body);
@@ -724,6 +730,129 @@ describe("[D-133 후속] 자동 묶음 밖 학생의 오늘 시험지 — 검수
     within(section)
       .getByText(/^출제됨 \d+명 — 검수:/)
       .closest("p")!;
+
+  const studentA = { ...st(0, "김민준"), problemCount: 12 };
+  const studentB = {
+    ...studentA,
+    classId: CLASS_B_ID,
+    className: "B반",
+    problemCount: 6,
+  };
+  const testA = {
+    classId: CLASS_A_ID,
+    studentId: studentA.id,
+    studentName: studentA.name,
+    testId: EXISTING_TEST_ID,
+    status: "confirmed",
+    autoDraft: false,
+  };
+  const testB = {
+    ...testA,
+    classId: CLASS_B_ID,
+    testId: OUTSIDE_TEST,
+    autoDraft: true,
+  };
+
+  async function renderTwoClasses(
+    tests: (typeof testA)[],
+    { bothOpen = false, legacy = false } = {},
+  ) {
+    const generated = mockGenerate();
+    const { data } = richDaily(new Date().toISOString());
+    data.auto[0] = {
+      ...data.auto[0]!,
+      students: bothOpen ? [studentA, studentB] : [studentB],
+      neededCount: bothOpen ? 12 : 6,
+      capacity: bothOpen ? 12 : 8,
+    };
+    data.attended = 2;
+    data.lacking = [];
+    data.examOrUnread = [];
+    data.delayed = [];
+    server.use(
+      http.get("/api/tests/daily-review", ({ request }) => {
+        const includeClassId =
+          new URL(request.url).searchParams.get("includeClassId") === "1";
+        const todayTests = tests.map((test) => ({
+          ...test,
+          classId: includeClassId && !legacy ? test.classId : undefined,
+        }));
+        return HttpResponse.json({ data: { ...data, todayTests } });
+      }),
+    );
+    render(<DailyReviewSection units={MOCK_UNITS} />);
+    return { section: await findSection(), generated };
+  }
+
+  const reviewLinks = (section: HTMLElement) =>
+    within(reviewLine(section))
+      .getAllByRole("link", { name: studentA.name })
+      .map((link) => link.getAttribute("href"));
+
+  it.each([
+    { first: "A", newestFirst: [testB, testA] },
+    { first: "B", newestFirst: [testA, testB] },
+  ])(
+    "한 학생의 $first 시험을 먼저 만든 뒤 A만 종강해도 두 시험의 검수 링크가 하나씩 남는다",
+    async ({ newestFirst }) => {
+      const { section } = await renderTwoClasses(newestFirst);
+      expect(reviewLinks(section).sort()).toEqual(
+        [`/tests/${testA.testId}`, `/tests/${testB.testId}`].sort(),
+      );
+      expect(
+        within(section).getByRole("button", { name: "모두 출제됨" }),
+      ).toBeDisabled();
+      expect(
+        within(reviewLine(section)).getByText("자동 출제")
+          .previousElementSibling,
+      ).toHaveAttribute("href", `/tests/${testB.testId}`);
+    },
+  );
+
+  it("종강한 A에만 시험이 있으면 같은 학생의 B 시험을 출제하고 두 링크를 남긴다", async () => {
+    const user = userEvent.setup();
+    const { section, generated } = await renderTwoClasses([testA]);
+    await user.click(
+      within(section).getByRole("button", { name: "모두 출제 (1명)" }),
+    );
+    await within(section).findByRole("button", { name: "모두 출제됨" });
+    expect(generated).toMatchObject([
+      { classId: CLASS_B_ID, studentId: studentB.id },
+    ]);
+    expect(reviewLinks(section)).toEqual([
+      "/tests/90000000-0000-4000-8000-000000000901",
+      `/tests/${testA.testId}`,
+    ]);
+    expect(section).toHaveTextContent("오늘 초안 1장");
+  });
+
+  it("같은 학생의 두 반에 한꺼번에 출제해도 방금 만든 시험을 각각 검수한다", async () => {
+    const user = userEvent.setup();
+    const { section, generated } = await renderTwoClasses([], {
+      bothOpen: true,
+    });
+    await user.click(
+      within(section).getByRole("button", { name: "모두 출제 (2명)" }),
+    );
+    await within(section).findByRole("button", { name: "모두 출제됨" });
+    expect(generated.map((body) => body.classId).sort()).toEqual(
+      [CLASS_A_ID, CLASS_B_ID].sort(),
+    );
+    expect(new Set(reviewLinks(section)).size).toBe(2);
+    expect(section).toHaveTextContent("오늘 초안 2장");
+  });
+
+  it("반 번호가 없는 옛 응답도 중복 출제를 막고 시험 번호별 링크는 모두 남긴다", async () => {
+    const { section } = await renderTwoClasses([testA, testB], {
+      legacy: true,
+    });
+    expect(
+      within(section).getByRole("button", { name: "모두 출제됨" }),
+    ).toBeDisabled();
+    expect(reviewLinks(section).sort()).toEqual(
+      [`/tests/${testA.testId}`, `/tests/${testB.testId}`].sort(),
+    );
+  });
 
   it("🔴 자동 묶음 밖 학생도 검수 줄에 이름 링크 — 아침 초안이면 «자동 출제» 표지", async () => {
     const section = await render3();

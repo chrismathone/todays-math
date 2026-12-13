@@ -1,24 +1,28 @@
 /**
  * 기출분석 메뉴 관문 — 화면 · 관문(proxy) · 라우트가 같은 판정을 쓴다(순수 함수 · 브라우저 · 서버 공용).
  *
- * 열기 전(`EXAM_ANALYSIS_OPEN = false`, `src/contracts/accountAccess.contract.ts`)에는 최고관리자만 연다 —
+ * 열기 전(`EXAM_ANALYSIS_OPEN = false`, `src/contracts/accountAccess.contract.ts`)에는 최고관리자(· 미리 쓰는 계정
+ * `EXAM_ANALYSIS_PREVIEW_ACCOUNT_IDS`)만 연다 —
  * 개발 서버(NODE_ENV !== "production")에서도 같다. 연 뒤로는 계정의 실제 메뉴(개인 ∩ 지점)에 `examAnalysis` 가 있어야 한다.
  * 세션 메뉴는 이미 같은 규칙으로 걸러져 오지만(`workspaceMenuPolicy.server.ts`), 판정을 메뉴에만 맡기지 않는다.
  */
 import {
   EXAM_ANALYSIS_OPEN,
+  examAnalysisPreviewer,
   type AccountAccess,
 } from "@/contracts/accountAccess.contract";
 
 export const EXAM_ANALYSIS_API = "/api/exam-analysis";
 
 export function examAnalysisAllowed(
-  account: Pick<AccountAccess, "approvalStatus" | "menus" | "isSuperAdmin">,
+  account: Pick<AccountAccess, "approvalStatus" | "menus" | "isSuperAdmin"> & {
+    id?: string | null;
+  },
   open: boolean = EXAM_ANALYSIS_OPEN,
 ): boolean {
   return (
     account.approvalStatus === "approved" &&
-    (open || account.isSuperAdmin === true) &&
+    (open || examAnalysisPreviewer(account)) &&
     account.menus.includes("examAnalysis")
   );
 }

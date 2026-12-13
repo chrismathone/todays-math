@@ -170,8 +170,20 @@ const ENGINE_PREFIX: ReadonlyArray<readonly [string, ProblemOrigin]> = [
   ["elem:", "elem_engine"],
   ["mid:", "middle_engine"],
 ];
+// Approved and pending written exercises use the same school-level badges.
+// Keep them out of the legacy short-answer inference and its SQL predicate.
+const ORIGIN_PREFIX: ReadonlyArray<readonly [string, ProblemOrigin]> = [
+  ...ENGINE_PREFIX,
+  ...[3, 4, 5, 6].map(
+    (grade) => ["reasoning:reasoning-g" + grade + "-", "elem_engine"] as const,
+  ),
+  ...[1, 2, 3].map(
+    (grade) =>
+      ["reasoning:reasoning-m" + grade + "-", "middle_engine"] as const,
+  ),
+];
 /** 엔진 표지(`familyKey` 머리) — 조사 도구가 «엔진 표지 없는 manual» 을 셀 때 같은 목록을 쓴다. */
-export const ENGINE_FAMILY_PREFIXES: readonly string[] = ENGINE_PREFIX.map(
+export const ENGINE_FAMILY_PREFIXES: readonly string[] = ORIGIN_PREFIX.map(
   ([prefix]) => prefix,
 );
 
@@ -207,7 +219,7 @@ export function classifyOrigin(problem: ProvenanceInput): ProblemOrigin {
   if (problem.source === "past_exam") return "past_exam";
 
   const family = problem.familyKey ?? "";
-  for (const [prefix, origin] of ENGINE_PREFIX) {
+  for (const [prefix, origin] of ORIGIN_PREFIX) {
     if (family.startsWith(prefix)) return origin;
   }
   // `manual` 인데 엔진 표지가 없다 = 사람이 넣었거나, 표지가 생기기 전의 옛 행이다.
