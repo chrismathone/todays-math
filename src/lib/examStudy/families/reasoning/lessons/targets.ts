@@ -3520,6 +3520,121 @@ export const lessonTargets = {
     section: "도수분포다각형",
     concepts: ["m1-08-05-c2", "m1-08-05-c3", "m1-08-05-c5"],
   },
+  "m2-lesson-lower-decimal-swap": {
+    grade: "중2",
+    section: "순환소수의 분수 표현",
+    concepts: ["m2-01-03-c2", "m2-01-03-c3", "m2-01-03-c4"],
+  },
+  "m2-lesson-lower-negative-bound": {
+    grade: "중2",
+    section: "일차부등식의 풀이",
+    concepts: ["m2-02-02-c4", "m2-02-02-c6", "m2-02-02-c7"],
+  },
+  "m2-lesson-lower-integer-agreement": {
+    grade: "중2",
+    section: "일차부등식의 응용",
+    concepts: ["m2-02-03-c3", "m2-02-03-c5"],
+  },
+  "m2-lesson-lower-discount-limit": {
+    grade: "중2",
+    section: "일차부등식의 활용(수, 평균, 정가)",
+    concepts: ["m2-02-04-c1", "m2-02-04-c4", "m2-02-04-c5"],
+  },
+  "m2-lesson-lower-cancel-choice": {
+    grade: "중2",
+    section: "연립방정식의 풀이",
+    concepts: ["m2-03-02-c3", "m2-03-02-c4", "m2-03-02-c6"],
+  },
+  "m2-lesson-lower-chained-values": {
+    grade: "중2",
+    section: "여러 가지 연립방정식의 풀이",
+    concepts: ["m2-03-03-c2", "m2-03-03-c5"],
+  },
+  "m2-lesson-lower-ratio-coefficient": {
+    grade: "중2",
+    section: "연립방정식의 풀이의 응용",
+    concepts: ["m2-03-04-c1", "m2-03-04-c2", "m2-03-04-c3"],
+  },
+  "m2-lesson-lower-exceptional-value": {
+    grade: "중2",
+    section: "해가 특수한 연립방정식",
+    concepts: ["m2-03-05-c2", "m2-03-05-c3", "m2-03-05-c5"],
+  },
+  "m2-lesson-lower-group-swap": {
+    grade: "중2",
+    section: "연립방정식의 활용(수, 평균, 나이)",
+    concepts: ["m2-03-06-c1", "m2-03-06-c4"],
+  },
+  "m2-lesson-lower-shared-work": {
+    grade: "중2",
+    section: "연립방정식의 활용(일, 속력)",
+    concepts: ["m2-03-08-c1"],
+  },
+  "m2-lesson-lower-water-change": {
+    grade: "중2",
+    section: "연립방정식의 활용(농도, 비율, 합금)",
+    concepts: ["m2-03-09-c1", "m2-03-09-c2"],
+  },
+  "m2-lesson-lower-constant-rule": {
+    grade: "중2",
+    section: "함수와 함숫값",
+    concepts: ["m2-04-01-c2", "m2-04-01-c3", "m2-04-01-c8"],
+  },
+  "m2-lesson-lower-candles-cross": {
+    grade: "중2",
+    section: "일차함수의 활용(온도, 길이)",
+    concepts: ["m2-04-06-c4", "m2-04-06-c5", "m2-04-06-c6"],
+  },
+  "m2-lesson-lower-nested-base": {
+    grade: "중2",
+    section: "이등변삼각형의 성질",
+    concepts: ["m2-05-01-c3", "m2-05-01-c7"],
+  },
+  "m2-lesson-lower-two-feet": {
+    grade: "중2",
+    section: "직각삼각형의 합동",
+    concepts: ["m2-05-02-c4", "m2-05-02-c5", "m2-05-02-c7"],
+  },
+  "m2-lesson-lower-circumcenter-record": {
+    grade: "중2",
+    section: "삼각형의 외심",
+    concepts: ["m2-05-03-c4", "m2-05-03-c5", "m2-05-03-c7"],
+  },
+  "m2-lesson-lower-diagonal-perimeters": {
+    grade: "중2",
+    section: "평행사변형의 성질",
+    concepts: ["m2-05-05-c5", "m2-05-05-c7"],
+  },
+  "m2-lesson-lower-areas-to-midpoints": {
+    grade: "중2",
+    section: "평행사변형이 되는 조건",
+    concepts: ["m2-05-06-c5", "m2-05-06-c8"],
+  },
+  "m2-lesson-lower-rectangle-cross": {
+    grade: "중2",
+    section: "직사각형, 마름모, 정사각형",
+    concepts: ["m2-05-07-c4", "m2-05-07-c9"],
+  },
+  "m2-lesson-lower-frame-scale": {
+    grade: "중2",
+    section: "닮은 도형",
+    concepts: ["m2-06-01-c5", "m2-06-01-c6"],
+  },
+  "m2-lesson-lower-two-scales": {
+    grade: "중2",
+    section: "닮은 도형의 넓이의 비와 부피의 비",
+    concepts: ["m2-07-06-c1", "m2-07-06-c3", "m2-07-06-c4"],
+  },
+  "m2-lesson-lower-even-code": {
+    grade: "중2",
+    section: "경우의 수",
+    concepts: ["m2-09-01-c4", "m2-09-01-c5", "m2-09-01-c6"],
+  },
+  "m2-lesson-lower-at-least-one": {
+    grade: "중2",
+    section: "확률의 뜻과 성질",
+    concepts: ["m2-09-03-c2", "m2-09-03-c5", "m2-09-03-c6"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =

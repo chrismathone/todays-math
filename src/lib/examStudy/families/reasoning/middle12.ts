@@ -37,4 +37,5 @@ export { m1ContrastLessons } from "./lessons/m1Contrast";
 export { m2ContrastLessons } from "./lessons/m2Contrast";
 export { m1StandardLessons } from "./lessons/m1Standard";
 export { m1LowerLessons } from "./lessons/m1Lower";
+export { m2LowerLessons } from "./lessons/m2Lower";
 export { m2StandardLessons } from "./lessons/m2Standard";
