@@ -6779,6 +6779,41 @@ export const lessonTargets = {
     section: "2-6-2 평균을 이용하여 문제해결하기",
     concepts: ["e5-2-6-2-c1", "e5-2-6-2-c2"],
   },
+  "g5-lesson-middle-divide-brackets": {
+    grade: "초5",
+    section: "1-1-1 덧셈과 뺄셈 / 곱셈과 나눗셈이 섞여 있는 식",
+    concepts: ["e5-1-1-1-c3", "e5-1-1-1-c4", "e5-1-1-1-c5"],
+  },
+  "g5-lesson-middle-tie-price": {
+    grade: "초5",
+    section: "1-1-2 덧셈, 뺄셈, 곱셈(나눗셈)이 섞여 있는 식",
+    concepts: ["e5-1-1-2-c1", "e5-1-1-2-c3"],
+  },
+  "g5-lesson-middle-uncover-lot": {
+    grade: "초5",
+    section: "1-1-3 덧셈, 뺄셈, 곱셈, 나눗셈이 섞여 있는 식",
+    concepts: ["e5-1-1-3-c1", "e5-1-1-3-c2", "e5-1-1-3-c3"],
+  },
+  "g5-lesson-middle-ordered-factors": {
+    grade: "초5",
+    section: "1-2-2 약수와 배수의 관계",
+    concepts: ["e5-1-2-2-c1", "e5-1-2-2-c2"],
+  },
+  "g5-lesson-middle-paired-trays": {
+    grade: "초5",
+    section: "1-3-3 생활 속에서 대응 관계를 찾아 식으로 나타내기",
+    concepts: ["e5-1-3-3-c1", "e5-1-3-3-c2"],
+  },
+  "g5-lesson-middle-corner-growth": {
+    grade: "초5",
+    section: "1-6-2 1cm², 직사각형과 정사각형의 넓이",
+    concepts: ["e5-1-6-2-c2", "e5-1-6-2-c3", "e5-1-6-2-c4"],
+  },
+  "g5-lesson-middle-mat-roll": {
+    grade: "초5",
+    section: "1-6-3 1cm²보다 더 큰 넓이의 단위",
+    concepts: ["e5-1-6-3-c1", "e5-1-6-3-c2"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
