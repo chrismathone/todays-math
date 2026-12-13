@@ -66,7 +66,7 @@ import type { ExamFeedbackType } from "@/contracts/examAnalysisAdmin.contract";
 /* ───────────── 원본 상수 ───────────── */
 
 /** 수학의 난이도 색 계단(`examSubject.ts`) — 총평 · 학교 경향 · 관리 콘솔이 이 이름으로 읽는다.
- *  이 화면 안에서는 과목 판(`useExamSubject().diffColors`)을 쓴다(영어는 장미색 계단). */
+ *  이 화면 안에서는 과목 판(`useExamSubject().diffColors`)을 쓴다(수학 · 영어 같은 H1 신호등). */
 export const DIFF_COLORS: Record<Level, string> = MATH_DIFF_COLORS;
 /** 난이도 칸 위 글자색 — 그 과목 색 계단의 밝기로(수학 H1 은 연두 · 금이 밝다) */
 export const diffInk = (

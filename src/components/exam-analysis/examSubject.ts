@@ -56,8 +56,17 @@ export const MATH_DIFF_COLORS: Record<Level, string> = {
   5: "#f43f5e",
 };
 
-/** 능력 · 유형 넷의 고정 색 — 바퀴의 파랑 · 초록 · 보라 · 분홍(난이도 다섯과 겹치지 않는 넷) */
-const AXIS = ["#0a84f0", "#16a34a", "#8b5cf6", "#f386ce"] as const;
+/** 능력 · 유형의 고정 색 — 바퀴의 파랑 · 초록 · 보라 · 분홍(난이도 다섯과 겹치지 않는 넷) · 하늘 · 회청.
+ *  수학 · 영어가 같이 쓴다(원장님 2026-12-13 «영어도 같은 색 · 강조색만 과목마다»). 자리는 항목 이름에 묶는다 */
+export const EXAM_AXIS_COLORS = [
+  "#0a84f0",
+  "#16a34a",
+  "#8b5cf6",
+  "#f386ce",
+  "#0ea5e9",
+  "#64748b",
+] as const;
+const AXIS = EXAM_AXIS_COLORS;
 
 export const MATH_ABILITIES: readonly ExamAxisItem[] = [
   { key: "calculation", label: "계산력", color: AXIS[0] },
