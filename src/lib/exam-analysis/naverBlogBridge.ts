@@ -19,6 +19,11 @@ export const NAVER_BLOG_EXTENSION_ZIP_URL =
   "/downloads/todays-math-naver-blog.zip";
 export const NAVER_BLOG_MESSAGE_TYPE = "todays-math:naver-blog-paste";
 export const NAVER_BLOG_ACK_TYPE = "todays-math:naver-blog-ack";
+/** 화면이 «확장 있나»를 묻는 것 · 확장이 붙자마자 알리는 것(1.0.2 부터) */
+export const NAVER_BLOG_PING_TYPE = "todays-math:naver-blog-ping";
+export const NAVER_BLOG_READY_TYPE = "todays-math:naver-blog-ready";
+/** 확장은 페이지가 다 그려진 뒤 붙는다 — 몇 번 물어 본다 */
+export const NAVER_BLOG_PING_AT_MS = [0, 800, 2_500] as const;
 export const NAVER_BLOG_MESSAGE_VERSION = 1;
 /** 확장의 답을 기다리는 시간 */
 export const NAVER_BLOG_ACK_WAIT_MS = 600;
@@ -82,4 +87,44 @@ export function sendToNaverBlog(
     };
     win.postMessage(message, win.location.origin);
   });
+}
+
+/**
+ * 확장이 이 화면에 붙어 있는지 지켜본다 — 확장이 답하거나(PING → ACK) 붙었다고 알리면(READY) `onFound` 를 한 번 부른다.
+ * 답이 없으면 아무것도 부르지 않는다(«없음»은 부르는 쪽이 기다림이 끝난 뒤 정한다). 돌려준 함수로 그만 듣는다.
+ */
+export function watchNaverBlogExtension(
+  win: Window,
+  onFound: () => void,
+): () => void {
+  const id = `ping-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+  let done = false;
+  const timers: number[] = [];
+  const stop = () => {
+    done = true;
+    for (const t of timers) win.clearTimeout(t);
+    win.removeEventListener("message", onMessage);
+  };
+  function onMessage(event: MessageEvent) {
+    if (event.source !== win || event.origin !== win.location.origin) return;
+    const data = event.data as { type?: unknown; id?: unknown } | null;
+    const found =
+      data?.type === NAVER_BLOG_READY_TYPE ||
+      (data?.type === NAVER_BLOG_ACK_TYPE && data.id === id);
+    if (!found || done) return;
+    stop();
+    onFound();
+  }
+  win.addEventListener("message", onMessage);
+  for (const at of NAVER_BLOG_PING_AT_MS)
+    timers.push(
+      win.setTimeout(() => {
+        if (!done)
+          win.postMessage(
+            { type: NAVER_BLOG_PING_TYPE, id },
+            win.location.origin,
+          );
+      }, at),
+    );
+  return stop;
 }

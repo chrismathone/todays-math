@@ -12,6 +12,7 @@ import {
   NAVER_BLOG_MESSAGE_TYPE,
   naverBlogTitle,
   sendToNaverBlog,
+  watchNaverBlogExtension,
 } from "@/lib/exam-analysis/naverBlogBridge";
 
 const payload = { title: "제목", html: "<p>본문</p>", plain: "본문" };
@@ -119,5 +120,37 @@ describe("naverBlogBridge", () => {
     expect(naverBlogTitle("", "공수1 기말")).toBe("공수1 기말 시험 총평");
     expect(naverBlogTitle(" ", " ")).toBe("시험 총평");
     expect(naverBlogTitle("가".repeat(200), "").length).toBe(100);
+  });
+});
+
+describe("확장 있나 지켜보기(watchNaverBlogExtension)", () => {
+  it("확장이 묻는 말에 답하면 한 번 알린다", async () => {
+    realisticPostMessage();
+    installBridge(vi.fn());
+    const found = vi.fn();
+    const stop = watchNaverBlogExtension(window, found);
+    await vi.waitFor(() => expect(found).toHaveBeenCalledTimes(1));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(found).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
+  it("확장이 없으면 알리지 않는다", async () => {
+    realisticPostMessage();
+    const found = vi.fn();
+    const stop = watchNaverBlogExtension(window, found);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(found).not.toHaveBeenCalled();
+    stop();
+  });
+
+  it("확장이 나중에 붙어도 «붙었다» 알림으로 안다", async () => {
+    realisticPostMessage();
+    const found = vi.fn();
+    const stop = watchNaverBlogExtension(window, found);
+    await new Promise((r) => setTimeout(r, 20));
+    installBridge(vi.fn()); // 붙자마자 READY 를 보낸다
+    await vi.waitFor(() => expect(found).toHaveBeenCalledTimes(1));
+    stop();
   });
 });

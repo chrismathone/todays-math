@@ -5,7 +5,7 @@
  * 글쓰기 창은 틀(주소창의 페이지) 안에 편집기 프레임(mainFrame)을 품기도, 바로 편집기이기도 하다 —
  * 모든 프레임에 들어가 편집기가 있는 곳에서만 일한다.
  * 붙여넣기는 차례로 해 보고, 붙었는지 편집기 내용으로 확인한다:
- *   ① 붙여넣기 이벤트에 글을 실어 보낸다 → ② 브라우저의 실제 붙여넣기(클립보드 — 오늘의수학이 이미 넣어 두었다)
+ *   ① 붙여넣기 이벤트에 글을 실어 보낸다 → ② 브라우저의 실제 붙여넣기(클립보드 — 오늘 수학이 이미 넣어 두었다)
  *   → ③ 안 되면 «본문 자리를 누르고 붙여넣으세요» 안내만 띄운다(복사는 되어 있다).
  * 작성 중이던 글 알림 같은 창이 떠 있으면 원장님이 답할 때까지 기다린다(대신 누르지 않는다).
  */
@@ -51,7 +51,7 @@
         "max-width:560px;";
       document.body.appendChild(banner);
     }
-    banner.textContent = `오늘의수학 · ${text}`;
+    banner.textContent = `오늘 수학 · ${text}`;
     banner.style.background = tone === "warn" ? "#fff4e5" : "#eef6ff";
     banner.style.color = tone === "warn" ? "#8a4b00" : "#123a66";
     banner.style.border = `1px solid ${tone === "warn" ? "#f3c27a" : "#b5d3f5"}`;

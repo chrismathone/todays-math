@@ -31,7 +31,7 @@ describe("네이버 블로그 확장 zip", () => {
       ).toBe(true);
   });
 
-  it("zip 안에 manifest.json 이 있고 붙는 곳은 오늘의수학 · 네이버 블로그뿐", () => {
+  it("zip 안에 manifest.json 이 있고 붙는 곳은 오늘 수학 · 네이버 블로그뿐", () => {
     const manifest = JSON.parse(
       readFileSync(join(dir, "manifest.json"), "utf8"),
     );

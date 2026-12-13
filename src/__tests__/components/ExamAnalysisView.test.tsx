@@ -1126,6 +1126,10 @@ describe("AI 시험 총평(ea-commentary)", () => {
   it("[확장 설치] — 블로그 붙여넣기 확장 zip 내려받기와 설치 차례 · 시크릿 창 안내", async () => {
     await openPaper(detail(), templateRoute);
     const bar = screen.getByRole("region", { name: "AI 시험 총평" });
+    // 확장이 없으면 강조된 «확장 설치»
+    expect(
+      within(bar).getByRole("button", { name: "확장 설치" }).className,
+    ).toMatch(/extNeeded/);
     fireEvent.click(within(bar).getByRole("button", { name: "확장 설치" }));
     const dialog = within(bar).getByRole("dialog", {
       name: "네이버 블로그 붙여넣기 확장",

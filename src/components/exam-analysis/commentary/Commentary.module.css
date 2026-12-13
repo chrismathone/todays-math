@@ -181,3 +181,10 @@ button.templateBtn[aria-pressed="true"] {
   background: var(--learn-neutral);
   font-size: 12px;
 }
+/* 확장이 없을 때 «확장 설치»를 강조 — 파란 테두리 · 진한 글자(흰 바탕은 그대로).
+   BasicAnalysis 의 `.root .ghostBtn`(0,2,0)을 이겨야 해서 클래스를 겹쳐 적는다 */
+.extNeeded.extNeeded.extNeeded {
+  box-shadow: inset 0 0 0 1px var(--learn-accent);
+  color: var(--learn-accent);
+  font-weight: 700;
+}
