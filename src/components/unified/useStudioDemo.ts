@@ -11,8 +11,7 @@ import { getStudioEndpoints } from "@/lib/studio-ai/endpoints";
 import {
   findStudioDemoSource,
   STUDIO_DEMO_SOURCES,
-  STUDIO_DEMO_NO_CAP_MS,
-  STUDIO_DEMO_SPEED,
+  STUDIO_DEMO_FAST_PACE,
   studioDemoDelayMs,
   type StudioDemoPace,
 } from "@/lib/studio-demo/source";
@@ -78,11 +77,7 @@ export function useStudioDemo(
       const source = findStudioDemoSource(sha256, known);
       if (closed || !source) return;
       matched = sha256;
-      const pace: StudioDemoPace = source.pace ?? {
-        speed: STUDIO_DEMO_SPEED,
-        minMs: 0,
-        maxMs: STUDIO_DEMO_NO_CAP_MS,
-      };
+      const pace: StudioDemoPace = source.pace ?? STUDIO_DEMO_FAST_PACE;
       const response = await fetch(`${endpoint}?sha256=${sha256}`, {
         cache: "no-store",
       }).catch(() => null);

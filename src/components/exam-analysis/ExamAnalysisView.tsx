@@ -522,8 +522,14 @@ export function ListScreen({
           </p>
         ) : (
           rows.length > 0 && (
-            <div className={lib.board} aria-busy={loading || undefined}>
-              <table className={lib.table} aria-label="시험지 목록">
+            <div
+              className={`${lib.board} ${s.listBoard}`}
+              aria-busy={loading || undefined}
+            >
+              <table
+                className={`${lib.table} ${s.listTable}`}
+                aria-label="시험지 목록"
+              >
                 <thead>
                   <tr>
                     <th scope="col" className={lib.numberCell}>

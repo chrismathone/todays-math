@@ -24,7 +24,6 @@ import {
 import {
   STUDIO_DEMO_FAST_PACE,
   STUDIO_DEMO_SOURCE_FINAL,
-  STUDIO_DEMO_SOURCE_LEGACY,
   studioDemoDelayMs,
 } from "@/lib/studio-demo/source";
 import type { ExamDemoEntry } from "@/contracts/studioDemo.contract";
@@ -120,7 +119,7 @@ afterEach(() => {
 });
 
 describe("재생 빠르기(한 곳의 상수)", () => {
-  it("새 시연은 실제 × 0.2 를 1.5초 ~ 6초로 자르고, 옛 공수2 시연은 0.7 그대로다", () => {
+  it("새 시연은 실제 × 0.2 를 1.5초 ~ 6초로 자른다", () => {
     expect(STUDIO_DEMO_FAST_PACE).toEqual({
       speed: 0.2,
       minMs: 1500,
@@ -129,9 +128,6 @@ describe("재생 빠르기(한 곳의 상수)", () => {
     expect(studioDemoDelayMs(STUDIO_DEMO_FAST_PACE, 3_000)).toBe(1_500);
     expect(studioDemoDelayMs(STUDIO_DEMO_FAST_PACE, 20_000)).toBe(4_000);
     expect(studioDemoDelayMs(STUDIO_DEMO_FAST_PACE, 120_000)).toBe(6_000);
-    expect(studioDemoDelayMs(STUDIO_DEMO_SOURCE_LEGACY.pace, 10_000)).toBe(
-      7_000,
-    );
   });
 });
 

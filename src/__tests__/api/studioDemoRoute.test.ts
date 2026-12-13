@@ -16,10 +16,7 @@ import {
   readStudioDemoPdf,
   writeStudioDemo,
 } from "@/lib/studio-demo/store";
-import {
-  STUDIO_DEMO_SOURCE,
-  STUDIO_DEMO_SOURCE_LEGACY,
-} from "@/lib/studio-demo/source";
+import { STUDIO_DEMO_SOURCE } from "@/lib/studio-demo/source";
 
 /**
  * 문제 추출 시연의 녹화본 — 원장님 2026-11-11 «chrismathone@gmail.com 이 로그인해서 문제 추출 탭에 들어가면
@@ -87,11 +84,15 @@ describe("시연 녹화본 읽기", () => {
     expect(readStudioDemo).not.toHaveBeenCalled();
   });
 
-  it("원본이 여럿이다(2026-12-13) — 옛 공수2 시연의 녹화본도 제 지문 칸에서 읽는다", async () => {
-    const legacy = STUDIO_DEMO_SOURCE_LEGACY.sha256;
-    expect(legacy).not.toBe(sha);
-    expect((await get(legacy)).status).toBe(200);
-    expect(readStudioDemo).toHaveBeenCalledWith(legacy);
+  it("옛 공수2 시연은 걷었다(원장님 2026-12-13 «이번 새 파일만») — 그 지문은 404", async () => {
+    signIn("chrismathone@gmail.com");
+    expect(
+      (
+        await get(
+          "57aee611bec88a48c2ab656be79abb35c1f0c607f4adc348a0d191505b942420",
+        )
+      ).status,
+    ).toBe(404);
   });
 
   it("로그인하지 않으면 401", async () => {
@@ -124,18 +125,6 @@ describe("시연 시험지 파일 — 어디서든 아이디로(원장님 2026-1
     expect(body.headers.get("cache-control")).toContain("no-store");
     expect(Buffer.from(await body.arrayBuffer()).equals(pdf)).toBe(true);
     expect(readStudioDemoPdf).toHaveBeenCalledWith(sha);
-  });
-
-  it("새 PDF 를 아직 안 올렸으면 옛 시연 시험지를 연다(단추는 하나 그대로)", async () => {
-    vi.mocked(readStudioDemoPdf).mockImplementation(async (hash) =>
-      hash === STUDIO_DEMO_SOURCE_LEGACY.sha256
-        ? { name: "옛 시험지.pdf", bytes: new Uint8Array(pdf) }
-        : null,
-    );
-    expect(await (await file("info")).json()).toMatchObject({
-      name: "옛 시험지.pdf",
-    });
-    expect(vi.mocked(readStudioDemoPdf).mock.calls[0]![0]).toBe(sha);
   });
 
   it("다른 계정은 없는 것처럼 404 이고 파일을 읽지도 않는다 · 올려 둔 파일이 없어도 404", async () => {

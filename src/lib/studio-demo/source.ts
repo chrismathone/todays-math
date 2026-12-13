@@ -2,6 +2,7 @@
  * 시연 원본 — 원장님 2026-11-11 «"[경명여고][1][공수2][26-2-중간] (원본) (꾸쌤).pdf" 를 데모 파일로,
  * 실제로 분석하지 않고 시연용으로 속도 조절해서 마치 진짜 분석하는 것처럼». 2026-12-13 «[경명여고][1][공수1][26-1-기말]
  * (원본).pdf 를 기출분석에 올리거나 문제 추출로 열면 미리 돌려 둔 결과를 지금 분석하는 것처럼» — 원본이 목록이 됐다.
+ * 같은 날 «이전 만든 문제 추출 시연은 지워버려. 이번 새 파일만» — 옛 공수2 원본과 녹화본을 걷었다.
  * 원본 PDF 는 저장소(git)에 두지 않는다 — 여기에는 알아보는 크기 · 지문만 둔다. 원장님 2026-11-11 «어디서든 아이디로
  * 접속해 시연»에 따라 PDF 자체는 운영 DB(`app_setting` «studio-demo-pdf:»)에 올려 두고 시연 계정에게만 내준다
  * (`scripts/studio-demo/upload-pdf.ts` · 업로드 화면의 «시연 시험지 열기»). PC 에서 같은 파일을 올려도 똑같이 알아본다.
@@ -14,12 +15,6 @@ export interface StudioDemoPace {
   minMs: number;
   maxMs: number;
 }
-
-/**
- * 옛 시연(공수2 중간)의 빠르기 — 처음은 원장님 «일반 분석시간의 절반정도 속도»(0.5).
- * 2026-11-11 «시연속도를 30%만 줄여줘» — 실제 시간에서 30%만 줄인 0.7.
- */
-export const STUDIO_DEMO_SPEED = 0.7;
 
 /**
  * 🔧 새 시연의 빠르기 — 원장님 2026-12-13 «실제 분석을 그대로 기다리면 너무 오래 걸린다». 호출 하나마다
@@ -43,14 +38,6 @@ export interface StudioDemoSource {
 /** 자르지 않는 빠르기의 상한 — 녹화 한 칸의 최대 시간(`studioDemo.contract` 의 ms 상한)과 같다. */
 export const STUDIO_DEMO_NO_CAP_MS = 900_000;
 
-/** 옛 시연 — 문제 추출만(2026-11-11 녹화본이 있다). */
-export const STUDIO_DEMO_SOURCE_LEGACY: StudioDemoSource = {
-  label: "[경명여고][1][공수2][26-2-중간] (원본) (꾸쌤).pdf",
-  bytes: 820_633,
-  sha256: "57aee611bec88a48c2ab656be79abb35c1f0c607f4adc348a0d191505b942420",
-  pace: { speed: STUDIO_DEMO_SPEED, minMs: 0, maxMs: STUDIO_DEMO_NO_CAP_MS },
-};
-
 /** 새 시연(2026-12-13) — 문제 추출 · 기출분석 둘 다. */
 export const STUDIO_DEMO_SOURCE_FINAL: StudioDemoSource = {
   label: "[경명여고][1][공수1][26-1-기말] (원본).pdf",
@@ -65,7 +52,6 @@ export const STUDIO_DEMO_SOURCE_FINAL: StudioDemoSource = {
  */
 export const STUDIO_DEMO_SOURCES: readonly StudioDemoSource[] = [
   STUDIO_DEMO_SOURCE_FINAL,
-  STUDIO_DEMO_SOURCE_LEGACY,
 ];
 
 /** 기본 시연 원본(새 PDF). */
