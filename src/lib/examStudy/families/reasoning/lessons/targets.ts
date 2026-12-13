@@ -5657,6 +5657,132 @@ export const lessonTargets = {
     section: "1-6-5 등호(=)를 사용하여 나타내기",
     concepts: ["e4-1-6-5-c1", "e4-1-6-5-c2"],
   },
+  "g4-lesson-lower-fraction-split": {
+    grade: "초4",
+    section: "2-1-1 진분수의 덧셈",
+    concepts: ["e4-2-1-1-c1", "e4-2-1-1-c2"],
+  },
+  "g4-lesson-lower-removed-fraction": {
+    grade: "초4",
+    section: "2-1-2 진분수의 뺄셈",
+    concepts: ["e4-2-1-2-c1", "e4-2-1-2-c2"],
+  },
+  "g4-lesson-lower-whole-reserve": {
+    grade: "초4",
+    section: "2-1-3 대분수의 덧셈",
+    concepts: ["e4-2-1-3-c1", "e4-2-1-3-c2"],
+  },
+  "g4-lesson-lower-sevenths-repair": {
+    grade: "초4",
+    section: "2-1-4 대분수의 뺄셈",
+    concepts: ["e4-2-1-4-c1", "e4-2-1-4-c2"],
+  },
+  "g4-lesson-lower-pair-count": {
+    grade: "초4",
+    section: "2-2-1 삼각형을 변의 길이에 따라 분류하기",
+    concepts: ["e4-2-2-1-c1", "e4-2-2-1-c2", "e4-2-2-1-c3"],
+  },
+  "g4-lesson-lower-apex-label": {
+    grade: "초4",
+    section: "2-2-2 이등변삼각형의 성질",
+    concepts: ["e4-2-2-2-c1", "e4-2-2-2-c2", "e4-2-2-2-c3"],
+  },
+  "g4-lesson-lower-paper-corner": {
+    grade: "초4",
+    section: "2-2-3 정삼각형의 성질",
+    concepts: ["e4-2-2-3-c1", "e4-2-2-3-c2", "e4-2-2-3-c3"],
+  },
+  "g4-lesson-lower-two-names": {
+    grade: "초4",
+    section: "2-2-5 삼각형을 두 가지 기준으로 분류하기",
+    concepts: ["e4-2-2-5-c1", "e4-2-2-5-c2"],
+  },
+  "g4-lesson-lower-decimal-dots": {
+    grade: "초4",
+    section: "2-3-1 소수 두 자리 수, 세 자리 수 알아보기",
+    concepts: ["e4-2-3-1-c1", "e4-2-3-1-c2", "e4-2-3-1-c3", "e4-2-3-1-c4"],
+  },
+  "g4-lesson-lower-decimal-tie": {
+    grade: "초4",
+    section: "2-3-2 소수의 크기 비교하기",
+    concepts: ["e4-2-3-2-c1", "e4-2-3-2-c2"],
+  },
+  "g4-lesson-lower-tiny-tokens": {
+    grade: "초4",
+    section: "2-3-3 소수 사이의 관계",
+    concepts: ["e4-2-3-3-c1", "e4-2-3-3-c2", "e4-2-3-3-c3"],
+  },
+  "g4-lesson-lower-tenth-target": {
+    grade: "초4",
+    section: "2-3-4 소수 한 자리 수의 덧셈",
+    concepts: ["e4-2-3-4-c1", "e4-2-3-4-c2"],
+  },
+  "g4-lesson-lower-distance-change": {
+    grade: "초4",
+    section: "2-3-5 소수 한 자리 수의 뺄셈",
+    concepts: ["e4-2-3-5-c1", "e4-2-3-5-c2"],
+  },
+  "g4-lesson-lower-two-place-add": {
+    grade: "초4",
+    section: "2-3-6 소수 두 자리 수의 덧셈",
+    concepts: ["e4-2-3-6-c1", "e4-2-3-6-c2"],
+  },
+  "g4-lesson-lower-missing-height": {
+    grade: "초4",
+    section: "2-3-7 소수 두 자리 수의 뺄셈",
+    concepts: ["e4-2-3-7-c1", "e4-2-3-7-c2"],
+  },
+  "g4-lesson-lower-parallel-roads": {
+    grade: "초4",
+    section: "2-4-2 평행과 평행선",
+    concepts: ["e4-2-4-2-c1", "e4-2-4-2-c2", "e4-2-4-2-c3"],
+  },
+  "g4-lesson-lower-strip-width": {
+    grade: "초4",
+    section: "2-4-3 평행선 사이의 거리",
+    concepts: ["e4-2-4-3-c1", "e4-2-4-3-c2"],
+  },
+  "g4-lesson-lower-trapezoid-overlap": {
+    grade: "초4",
+    section: "2-4-4 사다리꼴",
+    concepts: ["e4-2-4-4-c1", "e4-2-4-4-c2"],
+  },
+  "g4-lesson-lower-three-sides": {
+    grade: "초4",
+    section: "2-4-5 평행사변형",
+    concepts: ["e4-2-4-5-c1", "e4-2-4-5-c2"],
+  },
+  "g4-lesson-lower-rhombus-trim": {
+    grade: "초4",
+    section: "2-4-6 마름모",
+    concepts: ["e4-2-4-6-c1"],
+  },
+  "g4-lesson-lower-swap-graph": {
+    grade: "초4",
+    section: "2-5-1 꺾은선그래프 알아보기",
+    concepts: ["e4-2-5-1-c1", "e4-2-5-1-c2"],
+  },
+  "g4-lesson-lower-broken-scale": {
+    grade: "초4",
+    section: "2-5-2 꺾은선그래프 내용 알아보기",
+    concepts: ["e4-2-5-2-c1", "e4-2-5-2-c2"],
+  },
+  "g4-lesson-lower-forecast-dot": {
+    grade: "초4",
+    section: "2-5-3 꺾은선그래프 그리기와 활용하기",
+    concepts: ["e4-2-5-3-c1", "e4-2-5-3-c2"],
+  },
+  "g4-lesson-lower-polygon-pins": {
+    grade: "초4",
+    section: "2-6-1 다각형",
+    concepts: [
+      "e4-2-6-1-c2",
+      "e4-2-6-1-c3",
+      "e4-2-6-1-c4",
+      "e4-2-6-1-c5",
+      "e4-2-6-1-c6",
+    ],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
