@@ -237,6 +237,38 @@ export const m2PlaneAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m2-plane-marked-cuts": ["m2-05-09-c4", "m2-05-09-c7"],
 };
 
+export const g6SpatialAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-g6-spatial-second-look": ["e6-2-3-1-c1", "e6-2-3-1-c3"],
+  "reasoning-g6-spatial-three-sides": ["e6-2-3-1-c2", "e6-2-3-1-c3"],
+  "reasoning-g6-spatial-empty-place": ["e6-2-3-2-c2", "e6-2-3-2-c3"],
+  "reasoning-g6-spatial-uncovered": ["e6-2-3-2-c2", "e6-2-3-2-c3"],
+  "reasoning-g6-spatial-misprint": ["e6-2-3-3-c1", "e6-2-3-3-c3"],
+  "reasoning-g6-spatial-steady": ["e6-2-3-3-c2", "e6-2-3-3-c3"],
+  "reasoning-g6-spatial-gap": ["e6-2-3-5-c2", "e6-2-3-5-c3"],
+  "reasoning-g6-spatial-inverted": ["e6-2-3-5-c1", "e6-2-3-5-c3"],
+  "reasoning-g6-spatial-branches": ["e6-2-3-6-c2", "e6-2-3-6-c3"],
+  "reasoning-g6-spatial-wall": ["e6-2-3-6-c2"],
+  "reasoning-g6-spatial-crease": ["e6-2-6-2-c2"],
+  "reasoning-g6-spatial-cover": ["e6-2-6-2-c2", "e6-2-6-2-c3"],
+};
+
+export const m3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m3-reach-swapped-terms": ["m3-02-01-c7"],
+  "reasoning-m3-reach-largest-coefficient": ["m3-02-01-c7"],
+  "reasoning-m3-reach-two-repairs": ["m3-02-02-c8"],
+  "reasoning-m3-reach-square-cost": ["m3-02-02-c8"],
+  "reasoning-m3-reach-paired-values": ["m3-02-03-c4", "m3-02-03-c2"],
+  "reasoning-m3-reach-common-multiple": ["m3-02-03-c4", "m3-02-03-c5"],
+  "reasoning-m3-reach-shared-solution": ["m3-03-01-c2", "m3-03-01-c6"],
+  "reasoning-m3-reach-repeated-roots": ["m3-03-01-c2", "m3-03-01-c7"],
+  "reasoning-m3-reach-root-transfer": ["m3-03-02-c6"],
+  "reasoning-m3-reach-integer-above": ["m3-03-02-c6"],
+  "reasoning-m3-reach-scrambled-values": ["m3-04-01-c15", "m3-04-01-c16"],
+  "reasoning-m3-reach-graph-band": ["m3-04-01-c15", "m3-04-01-c16"],
+  "reasoning-m3-reach-window-range": ["m3-04-03-c5", "m3-04-03-c6"],
+  "reasoning-m3-reach-sampled-extrema": ["m3-04-03-c3", "m3-04-03-c6"],
+};
+
 export const m3MediumAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-m3-root-claim": ["m3-01-01-c1", "m3-01-01-c8"],
   "reasoning-m3-single-input": ["m3-01-01-c5", "m3-01-01-c10"],
@@ -653,6 +685,8 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...g5PartsAnchors,
     ...g4MotionAnchors,
     ...m2PlaneAnchors,
+    ...g6SpatialAnchors,
+    ...m3ReachAnchors,
     ...g5MediumAnchors,
     ...g4DepthAnchors,
     ...m1DepthAnchors,
