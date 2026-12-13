@@ -140,7 +140,7 @@ export type LibraryExtraRow = {
   updatedAt: string;
   /** 상태 표지(영어 세트의 «초안 · 검토 중 · 검토 완료») */
   status?: string;
-  /** 이름 아래 작은 줄 — 영어 세트는 «학교 · 학년 · 시험» */
+  /** 이름에 덧붙이는 정보 — 영어 세트는 «학교 · 학년 · 시험» */
   context?: string;
   /** `groups` 의 id — 좁히기 칸이 고른 값과 같을 때만 남는다 */
   group?: string;
@@ -776,14 +776,14 @@ function PrivateLibraryContent({
       {publications && (
         <PendingGradingStrip publications={publications.publications} />
       )}
-      <div className={s.board} aria-busy={loading}>
+      <div className={`${s.board} ${s.documentsBoard}`} aria-busy={loading}>
         {loading || (extrasLoading && !filtered.length) ? (
           <div className={s.loading}>
             <WorkProgress label="저장한 자료를 불러오는 중입니다…" />
           </div>
         ) : filtered.length ? (
           <table
-            className={s.table}
+            className={`${s.table} ${s.documentsTable}`}
             aria-label="저장한 자료 목록"
             role="table"
             data-publish={publications ? "true" : undefined}
@@ -801,6 +801,12 @@ function PrivateLibraryContent({
                 </th>
                 <th scope="col" className={s.countCell}>
                   문항 수
+                </th>
+                <th scope="col" className={s.stageCell}>
+                  진행 단계
+                </th>
+                <th scope="col" className={s.authorCell}>
+                  작성자
                 </th>
                 <th scope="col" className={s.updatedCell}>
                   최근 수정
@@ -830,7 +836,6 @@ function PrivateLibraryContent({
                     item={item}
                     origin={entry.origin}
                     owned={owned(item)}
-                    showAuthor
                     showVisibility={Boolean(branchId)}
                     readOnlyReason={
                       item.kind === "arithmeticSheet" && !arithmeticWritable
@@ -942,6 +947,31 @@ function PrivateLibraryContent({
   );
 }
 
+function KindCell({
+  kind,
+  label,
+  origin,
+}: {
+  kind: DocumentKind | "extra";
+  label: string;
+  origin?: LibraryOrigin;
+}) {
+  return (
+    <td className={s.kindCell} role="cell">
+      <span className={s.kindInfo}>
+        <span className={s.kindBadge} data-kind={kind}>
+          {label}
+        </span>
+        {origin && (
+          <span className={s.originBadge} data-origin={origin.id}>
+            {origin.label}
+          </span>
+        )}
+      </span>
+    </td>
+  );
+}
+
 /** 과목 쪽이 더한 줄(영어 AI 제작 세트 · 듣기 세트) — 계정 자료 줄과 같은 칸 · 같은 모양. 여는 단추만 세운다. */
 function ExtraItem({
   row,
@@ -959,37 +989,33 @@ function ExtraItem({
       <td className={s.numberCell} role="cell">
         {number}
       </td>
-      <td className={s.kindCell} role="cell">
-        <span className={o.kindStack}>
-          <span className={s.kindBadge} data-kind="extra">
-            {kindLabel}
-          </span>
-          {origin && (
-            <span className={s.originBadge} data-origin={origin.id}>
-              {origin.label}
-            </span>
-          )}
-          {row.status && <span className={s.statusBadge}>{row.status}</span>}
-        </span>
-      </td>
+      <KindCell kind="extra" label={kindLabel} origin={origin} />
       <td className={s.titleCell} role="cell">
-        {row.onOpen ? (
-          <button
-            className={s.titleButton}
-            aria-label={`${row.title} 열기`}
-            onClick={row.onOpen}
-          >
-            {row.title}
-          </button>
-        ) : (
-          <span className={s.titleText}>{row.title}</span>
-        )}
+        <div className={s.titleLine}>
+          {row.onOpen ? (
+            <button
+              className={s.titleButton}
+              aria-label={`${row.title} 열기`}
+              onClick={row.onOpen}
+            >
+              {row.title}
+            </button>
+          ) : (
+            <span className={s.titleText}>{row.title}</span>
+          )}
+          {row.context && <small>{row.context}</small>}
+        </div>
         {!row.onOpen && <small>열기 권한 없음</small>}
-        {row.context && <small>{row.context}</small>}
       </td>
       <td className={s.countCell} role="cell">
         {row.problemCount}
         <span className={s.mobileLabel}>문항</span>
+      </td>
+      <td className={s.stageCell} role="cell">
+        {row.status ? <span className={s.statusBadge}>{row.status}</span> : "—"}
+      </td>
+      <td className={s.authorCell} role="cell">
+        —
       </td>
       <td className={s.updatedCell} role="cell">
         <span className={s.mobileLabel}>수정 </span>
@@ -1017,7 +1043,6 @@ function LibraryItem({
   item,
   origin,
   owned,
-  showAuthor,
   showVisibility,
   readOnlyReason,
   number,
@@ -1039,7 +1064,6 @@ function LibraryItem({
   /** 어디서 담아 만들었나 — 시험지가 기록한 출처 길(없으면 표지 없음) */
   origin?: LibraryOrigin;
   owned: boolean;
-  showAuthor: boolean;
   /** 학원 소속일 때만 공개 범위를 붙인다 — 혼자 쓰는 계정에는 뜻이 없다. */
   showVisibility: boolean;
   /** 있으면 이 행은 읽기만 된다 — 이름 변경 · 삭제 · 사본을 잠그고 까닭을 옆에 적는다. */
@@ -1064,6 +1088,8 @@ function LibraryItem({
     useState<PrivateDocument<StoredLibraryKind> | null>(null);
   /** 영어 종류는 짝인 수학 종류의 규칙 · 모양으로(이름 상한 · 수정 풀이 · 종류 띠의 색) */
   const kind = pairedDocumentKind(item.kind);
+  const stage = item.workflow && STAGE_LABEL[item.workflow.step];
+  const stageId = useId();
   const [detailsLoading, setDetailsLoading] = useState(false);
   const detailsRequest = useRef(0);
   const renameButton = useRef<HTMLButtonElement>(null);
@@ -1098,7 +1124,7 @@ function LibraryItem({
       if (request === detailsRequest.current) setDetailsLoading(false);
     }
   };
-  const perform = async (work: () => Promise<void>) => {
+  const perform = async (work: () => void | Promise<void>) => {
     setBusy(true);
     setError("");
     try {
@@ -1115,16 +1141,26 @@ function LibraryItem({
       <td className={s.numberCell} role="cell">
         {number}
       </td>
-      <td className={s.kindCell} role="cell">
-        <span className={o.kindStack}>
-          <span className={s.kindBadge} data-kind={kind}>
-            {storedDocumentKindLabel(item.kind)}
-          </span>
-          {origin && (
-            <span className={s.originBadge} data-origin={origin.id}>
-              {origin.label}
-            </span>
+      <KindCell
+        kind={kind}
+        label={storedDocumentKindLabel(item.kind)}
+        origin={origin}
+      />
+      <td className={s.titleCell} role="cell">
+        <div className={s.titleLine}>
+          {onOpen ? (
+            <button
+              className={s.titleButton}
+              aria-label={`${item.title} ${owned ? "열기" : "사본으로 열기"}`}
+              disabled={busy}
+              onClick={() => void perform(onOpen)}
+            >
+              {item.title}
+            </button>
+          ) : (
+            <span className={s.titleText}>{item.title}</span>
           )}
+          {!owned && onOpen && <small>사본으로 열기</small>}
           {item.tag && (
             <span className={o.tagBadge} data-sheet-tag>
               {item.tag}
@@ -1133,58 +1169,11 @@ function LibraryItem({
           {publish && publish.issued > 0 && (
             <span className={p.issuedBadge}>{publish.issued}개 반에 냄</span>
           )}
-        </span>
-      </td>
-      <td className={s.titleCell} role="cell">
-        {onOpen ? (
-          <button
-            className={s.titleButton}
-            aria-label={`${item.title} ${owned ? "열기" : "사본으로 열기"}`}
-            disabled={busy}
-            onClick={() =>
-              void perform(async () => {
-                await onOpen();
-              })
-            }
-          >
-            {item.title}
-          </button>
-        ) : (
-          <span className={s.titleText}>{item.title}</span>
-        )}
+          {publish && <GradedExamReportLinks publications={publish.reports} />}
+        </div>
         {!onOpen && (
           <small>
             {!owned && readOnlyReason ? readOnlyReason : "열기 권한 없음"}
-          </small>
-        )}
-        {publish && <GradedExamReportLinks publications={publish.reports} />}
-        {item.workflow && (
-          <div className={s.progressLine}>
-            <span>{STAGE_LABEL[item.workflow.step]}</span>
-            {owned && onResume && (
-              <button
-                type="button"
-                disabled={busy}
-                aria-label={`${item.title} 이어서 작업`}
-                onClick={() =>
-                  void perform(async () => {
-                    await onResume();
-                  })
-                }
-              >
-                이어서 작업 <Icon name="arrow" size={14} />
-              </button>
-            )}
-          </div>
-        )}
-        {showAuthor && (
-          <small>
-            작성자: {item.ownerName ?? "선생님"}
-            {owned ? " (나)" : ""}
-            {showVisibility
-              ? ` · ${item.visibility === "branch" ? "학원에 공개" : "학원에 비공개"}`
-              : ""}
-            {!owned && onOpen ? " · 사본으로 열기" : ""}
           </small>
         )}
         {owned && readOnlyReason && <small>{readOnlyReason}</small>}
@@ -1198,6 +1187,36 @@ function LibraryItem({
       <td className={s.countCell} role="cell">
         {item.problemCount}
         <span className={s.mobileLabel}>문항</span>
+      </td>
+      <td className={s.stageCell} role="cell">
+        {stage && owned && onResume ? (
+          <button
+            type="button"
+            className={s.resumeButton}
+            disabled={busy}
+            aria-label={`${item.title} 이어서 작업`}
+            aria-describedby={stageId}
+            onClick={() => void perform(onResume)}
+          >
+            <span id={stageId}>{stage}</span>
+            <span>
+              이어서 작업 <Icon name="arrow" size={14} />
+            </span>
+          </button>
+        ) : (
+          (stage ?? "—")
+        )}
+      </td>
+      <td className={s.authorCell} role="cell">
+        <span>
+          {item.ownerName ?? "선생님"}
+          {owned ? " (나)" : ""}
+        </span>
+        {showVisibility && (
+          <small>
+            {item.visibility === "branch" ? "학원에 공개" : "학원에 비공개"}
+          </small>
+        )}
       </td>
       <td className={s.updatedCell} role="cell">
         <span className={s.mobileLabel}>수정 </span>
@@ -1231,11 +1250,7 @@ function LibraryItem({
               aria-label={`${item.title} 수정`}
               title={owned ? EDIT_TITLE[kind] : "사본으로 수정"}
               disabled={busy}
-              onClick={() =>
-                void perform(async () => {
-                  await onOpen();
-                })
-              }
+              onClick={() => void perform(onOpen)}
             >
               <Icon name="edit" />
             </button>

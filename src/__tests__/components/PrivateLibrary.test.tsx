@@ -180,6 +180,7 @@ describe("private library board", () => {
   it("separates working documents and resumes the saved stage while edit opens output", async () => {
     const working = {
       ...boardItems[0],
+      ownerName: "김민지",
       workflow: { source: "bank" as const, step: "review" as const },
     };
     vi.stubGlobal(
@@ -198,9 +199,21 @@ describe("private library board", () => {
       ),
     ).toBeVisible();
     expect(screen.queryByText(/자동저장/)).toBeNull();
-    expect(screen.getByText("2 문항 검토")).toBeVisible();
+    const cells = boardRow(working.title).getAllByRole("cell");
+    expect(cells).toHaveLength(8);
+    const [, , title, , stage, author, , actions] = cells;
+    expect(
+      within(title).getByRole("button", { name: "Alpha 학습지 열기" }),
+    ).toBeVisible();
+    expect(title).not.toHaveTextContent(
+      /2 문항 검토|이어서 작업|김민지|\(나\)/,
+    );
+    expect(stage).toHaveTextContent("2 문항 검토");
+    expect(author).toHaveTextContent(working.ownerName);
+    expect(author).toHaveTextContent("(나)");
+    expect(author).not.toHaveTextContent(/학원에 (비)?공개/);
     fireEvent.click(
-      screen.getByRole("button", { name: "Alpha 학습지 이어서 작업" }),
+      within(stage).getByRole("button", { name: "Alpha 학습지 이어서 작업" }),
     );
     await waitFor(() =>
       expect(props.onOpenDraft).toHaveBeenCalledWith("alpha", {
@@ -208,12 +221,11 @@ describe("private library board", () => {
         workflow: working.workflow,
       }),
     );
-    await waitFor(() =>
-      expect(
-        screen.getByRole("button", { name: "Alpha 학습지 수정" }),
-      ).toBeEnabled(),
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Alpha 학습지 수정" }));
+    const edit = within(actions).getByRole("button", {
+      name: "Alpha 학습지 수정",
+    });
+    await waitFor(() => expect(edit).toBeEnabled());
+    fireEvent.click(edit);
     await waitFor(() =>
       expect(props.onOpenDraft).toHaveBeenLastCalledWith("alpha"),
     );
@@ -222,7 +234,7 @@ describe("private library board", () => {
     const mine = {
       ...boardItems[0],
       ownerId: "owner-a",
-      ownerName: "나",
+      ownerName: "김민지",
       visibility: "private" as const,
     };
     const colleague = {
@@ -255,14 +267,22 @@ describe("private library board", () => {
     const shared = await screen.findByRole("button", {
       name: "공개 시험지 사본으로 열기",
     });
-    expect(screen.getByText(/작성자: 동료/)).toBeVisible();
+    const sharedRow = within(shared.closest("tr")!);
+    const sharedCells = sharedRow.getAllByRole("cell");
+    expect(sharedCells).toHaveLength(8);
+    expect(sharedCells[2]).toContainElement(shared);
+    expect(sharedCells[2]).not.toHaveTextContent(/동료|학원에 공개/);
+    expect(sharedCells[5]).toHaveTextContent(colleague.ownerName);
+    expect(sharedCells[5]).toHaveTextContent("학원에 공개");
+    expect(sharedCells[5]).not.toHaveTextContent("(나)");
+    expect(sharedRow.queryByRole("button", { name: /삭제/ })).toBeNull();
+    const ownCells = boardRow(mine.title).getAllByRole("cell");
+    expect(ownCells[2]).not.toHaveTextContent(/김민지|\(나\)|학원에 비공개/);
+    expect(ownCells[5]).toHaveTextContent(mine.ownerName);
+    expect(ownCells[5]).toHaveTextContent("(나)");
+    expect(ownCells[5]).toHaveTextContent("학원에 비공개");
     expect(
-      within(shared.closest("tr")!).queryByRole("button", {
-        name: /삭제/,
-      }),
-    ).toBeNull();
-    expect(
-      boardRow(mine.title).getByRole("button", { name: /정보/ }),
+      within(ownCells[7]).getByRole("button", { name: "Alpha 학습지 정보" }),
     ).toBeVisible();
     fireEvent.click(shared);
     await waitFor(() =>
@@ -293,24 +313,49 @@ describe("private library board", () => {
     );
     const props = boardProps();
     const view = render(<PrivateLibrary {...props} branchId="branch-a" />);
-    await screen.findByText(/작성자: 동료/);
+    await screen.findByRole("cell", { name: /동료/ });
     view.rerender(<PrivateLibrary {...props} branchId={null} />);
     expect(screen.getByRole("heading", { name: "내 시험지" })).toBeVisible();
-    expect(screen.queryByText(/작성자: 동료/)).toBeNull();
+    expect(screen.queryByRole("cell", { name: /동료/ })).toBeNull();
     // 학원 소속이 아니면 «보기»는 둘 — 내 자료만은 없다(늘 내 자료만 받아 온다).
     expect(options("보기 범위")).toEqual(["내 자료 전체", "내 작업 중만 (0)"]);
   });
 
-  it("shows six columns, counts, newest order and client-side search, kind and sorting without writes", async () => {
+  it.each([null, "branch-a"])(
+    "uses eight columns even for documents without a recorded stage (branch %s)",
+    async (branchId) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => listResponse(boardItems)),
+      );
+      render(<PrivateLibrary {...boardProps()} branchId={branchId} />);
+      const table = await screen.findByRole("table", {
+        name: "저장한 자료 목록",
+      });
+      expect(
+        within(table)
+          .getAllByRole("columnheader")
+          .map((cell) => cell.textContent),
+      ).toEqual([
+        "번호",
+        "종류",
+        "자료 이름",
+        "문항 수",
+        "진행 단계",
+        "작성자",
+        "최근 수정",
+        "관리",
+      ]);
+      expect(boardRow("Alpha 학습지").getAllByRole("cell")).toHaveLength(8);
+    },
+  );
+
+  it("shows counts, newest order and client-side search, kind and sorting without writes", async () => {
     const transport = vi.fn<typeof fetch>(async () => listResponse(boardItems));
     vi.stubGlobal("fetch", transport);
     render(<PrivateLibrary {...boardProps()} />);
     await screen.findByRole("table");
-    expect(
-      screen.getAllByRole("columnheader").map((cell) => cell.textContent),
-    ).toEqual(["번호", "종류", "자료 이름", "문항 수", "최근 수정", "관리"]);
     expect(titles()).toEqual(["beta 평가", "Gamma 추출 자료", "Alpha 학습지"]);
-    expect(boardRow("Alpha 학습지").getAllByRole("cell")).toHaveLength(6);
     expect(shownCount()).toBe("3개");
 
     fireEvent.change(screen.getByRole("combobox", { name: "자료 정렬" }), {
@@ -1317,7 +1362,7 @@ describe("private library kinds · status · intersections (2026-10-16 review)",
       ...five[0],
       id: "c1",
       ownerId: "owner-b",
-      ownerName: "동료",
+      ownerName: "박지훈",
       title: "동료 작업 중",
       visibility: "branch" as const,
     };
@@ -1335,14 +1380,17 @@ describe("private library kinds · status · intersections (2026-10-16 review)",
       ),
     );
     render(<PrivateLibrary {...boardProps()} branchId="branch-a" />);
-    await screen.findByText(/작성자: 동료/);
+    const author = await screen.findByRole("cell", { name: /박지훈/ });
+    const sharedRow = within(author.closest("tr")!);
+    expect(sharedRow.getAllByRole("cell")[4]).toHaveTextContent("2 문항 검토");
+    expect(sharedRow.queryByRole("button", { name: /이어서 작업/ })).toBeNull();
     expect(options("자료 종류")[0]).toBe("전체 자료 (6)");
     expect(workingOption()).toBe("내 작업 중만 (3)");
     choose("보기 범위", "working");
-    await waitFor(() => expect(screen.queryByText(/작성자: 동료/)).toBeNull());
-    expect(
-      screen.queryByRole("button", { name: "동료 작업 중 이어서 작업" }),
-    ).toBeNull();
+    await waitFor(() =>
+      expect(screen.queryByRole("cell", { name: /박지훈/ })).toBeNull(),
+    );
+    expect(screen.queryByText(colleague.title)).toBeNull();
     choose("보기 범위", "mine");
     await waitFor(() => expect(options("자료 종류")[0]).toBe("전체 자료 (5)"));
   });
