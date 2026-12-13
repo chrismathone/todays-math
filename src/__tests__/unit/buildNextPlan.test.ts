@@ -7,9 +7,16 @@
  * 그래서 타입 검사는 Next 밖에서 **먼저, 따로** 돌리고, 그것이 통과한 빌드에서만
  * Next 가 같은 검사를 건너뛴다. 타입 오류가 운영 빌드를 막는 것은 그대로다.
  */
-import { readFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   TSC_BUILD_INFO,
   planBuild,
@@ -89,4 +96,92 @@ describe("production build plan", () => {
     );
     expect(nextConfig.experimental?.turbopackSourceMaps).toBe(false);
   });
+});
+
+describe("native Vercel type check", () => {
+  const execPath = "/usr/bin/node";
+  let cwd: string;
+  let nativeTsc: string;
+
+  beforeEach(() => {
+    cwd = mkdtempSync(path.join(tmpdir(), "build-next-plan-"));
+    nativeTsc = path.join(
+      cwd,
+      "node_modules/@typescript/typescript-linux-x64/lib/tsc",
+    );
+    mkdirSync(path.dirname(nativeTsc), { recursive: true });
+    writeFileSync(nativeTsc, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+  });
+
+  afterEach(() => rmSync(cwd, { recursive: true, force: true }));
+
+  function planFor(
+    vercel: string | undefined,
+    platform: NodeJS.Platform = "linux",
+    arch: NodeJS.Architecture = "x64",
+  ) {
+    const options = {
+      cwd,
+      execPath,
+      env: { VERCEL: vercel, NODE_OPTIONS: "--foo" },
+      argv: ["--debug"],
+      platform,
+      arch,
+    };
+    return planBuild(options);
+  }
+
+  it("runs the installed Linux x64 compiler with its own cache and Go limits", () => {
+    const [typeCheck, ...remaining] = planFor("1");
+    const [, ...fallbackRemaining] = planFor("1", "linux", "arm64");
+
+    expect(typeCheck!.command).toBe(nativeTsc);
+    expect(typeCheck!.args).toContain("--noEmit");
+    expect(typeCheck!.args.join(" ")).toContain(
+      "--project tsconfig.build.json",
+    );
+    const cacheFlag = typeCheck!.args.indexOf("--tsBuildInfoFile");
+    expect(cacheFlag).toBeGreaterThanOrEqual(0);
+    const cacheFile = path.resolve(cwd, typeCheck!.args[cacheFlag + 1]!);
+    expect(path.dirname(cacheFile)).toBe(path.join(cwd, ".next/cache/tsc"));
+    expect(cacheFile).toBe(typeCheck!.cacheFile);
+    expect(cacheFile).not.toBe(path.resolve(cwd, TSC_BUILD_INFO));
+    expect(typeCheck!.env).toMatchObject({
+      GOMEMLIMIT: "5GiB",
+      GOMAXPROCS: "2",
+    });
+    expect(typeCheck!.env.NEXT_BUILD_TYPECHECKED).toBeUndefined();
+
+    expect(remaining).toEqual(fallbackRemaining);
+    for (const step of remaining) {
+      expect(step.command).toBe(execPath);
+      expect(step.env.GOMEMLIMIT).toBeUndefined();
+      expect(step.env.GOMAXPROCS).toBeUndefined();
+    }
+  });
+
+  it.each([
+    ["local Linux x64", undefined, "linux", "x64", true],
+    ["a VERCEL value other than 1", "true", "linux", "x64", true],
+    ["Vercel on macOS", "1", "darwin", "x64", true],
+    ["Vercel on ARM64", "1", "linux", "arm64", true],
+    ["Vercel without the binary", "1", "linux", "x64", false],
+  ] as const)(
+    "keeps Node tsc for %s",
+    (_, vercel, platform, arch, installed) => {
+      if (!installed) rmSync(nativeTsc);
+
+      const [typeCheck] = planFor(vercel, platform, arch);
+      expect(typeCheck!.command).toBe(execPath);
+      expect(typeCheck!.args).toEqual([
+        path.join(cwd, "node_modules/typescript/bin/tsc"),
+        "--noEmit",
+        "--project",
+        "tsconfig.build.json",
+      ]);
+      expect(typeCheck!.cacheFile).toBe(path.resolve(cwd, TSC_BUILD_INFO));
+      expect(typeCheck!.env.GOMEMLIMIT).toBeUndefined();
+      expect(typeCheck!.env.GOMAXPROCS).toBeUndefined();
+    },
+  );
 });
