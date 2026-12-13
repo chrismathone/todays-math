@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AccountReview from "@/components/admin/AccountReview";
 import AdminBranches from "@/components/admin/AdminBranches";
@@ -472,23 +478,49 @@ describe("branch management scope and explicit saves", () => {
     ).toBeDisabled();
   });
   it("preserves branch creation and the one-time initial password flow", async () => {
-    fetchMock.mockImplementation(async (_url, init) =>
-      init?.method === "POST"
-        ? json({
-            data: {
-              branch: { id: branchId, name: "새 학원" },
-              owner: {
-                id: owner.id,
-                name: "새 원장",
-                email: "new@example.com",
-              },
-              initialPassword: "created-password",
-            },
-          })
-        : json(branchList()),
-    );
+    const createdOwner = {
+      id: "88888888-8888-4888-8888-888888888888",
+      name: "새 원장",
+      email: "new@example.com",
+    };
+    const createdBranch: BranchSummary = {
+      ...branch,
+      id: "77777777-7777-4777-8777-777777777777",
+      name: "새 학원",
+      menuRevision: 1,
+      pendingCount: 0,
+      _count: { users: 1 },
+      users: [{ ...createdOwner, suspendedAt: null }],
+    };
+    let created = false;
+    fetchMock.mockImplementation(async (_url, init) => {
+      if (init?.method !== "POST") {
+        return json(
+          branchList(
+            created ? [branch, destination, createdBranch] : undefined,
+          ),
+        );
+      }
+      created = true;
+      return json({
+        data: {
+          branch: { id: createdBranch.id, name: createdBranch.name },
+          owner: createdOwner,
+          initialPassword: "created-password",
+        },
+      });
+    });
     render(<AdminBranches identity={adminIdentity} />);
-    await screen.findAllByRole("link", { name: "지점 관리 →" });
+    await screen.findByText(branch.name);
+    const newBranchButton = screen.getByRole("button", {
+      name: "새 지점",
+      expanded: false,
+    });
+    expect(screen.queryByRole("textbox", { name: "지점명" })).toBeNull();
+    fireEvent.click(newBranchButton);
+    expect(
+      screen.getByRole("button", { name: "새 지점", expanded: true }),
+    ).toBeVisible();
     fireEvent.change(screen.getByRole("textbox", { name: "지점명" }), {
       target: { value: "새 학원" },
     });
@@ -499,10 +531,12 @@ describe("branch management scope and explicit saves", () => {
       target: { value: "new@example.com" },
     });
     fireEvent.click(screen.getByRole("button", { name: "지점 만들기" }));
-    await screen.findByText("created-password");
+    await screen.findByText(createdBranch.name);
+    expect(screen.getByText("created-password")).toBeVisible();
     const post = fetchMock.mock.calls.find(
       ([, init]) => init?.method === "POST",
     )!;
+    expect(post[0]).toBe("/api/admin/branches");
     expect(JSON.parse(String(post[1]?.body))).toEqual({
       branchName: "새 학원",
       ownerName: "새 원장",
@@ -517,11 +551,48 @@ describe("branch management scope and explicit saves", () => {
     );
     render(<AdminBranches identity={adminIdentity} />);
     fireEvent.click(await screen.findByRole("button", { name: "지점명 변경" }));
-    const inputs = screen.getAllByRole("textbox", { name: "지점명" });
-    fireEvent.change(inputs[1], { target: { value: "새 지점명" } });
+    const name = screen.getByRole("textbox", { name: "지점명" });
+    expect(name).toHaveValue(branch.name);
+    fireEvent.change(name, { target: { value: "새 지점명" } });
     fireEvent.click(screen.getByRole("button", { name: "저장" }));
     await screen.findByText("지점명을 변경했습니다.");
+    expect(screen.getByText("새 지점명")).toBeVisible();
+    expect(patches()).toHaveLength(1);
+    expect(patches()[0][0]).toBe(`/api/admin/branches/${branchId}`);
     expect(payload()).toEqual({ name: "새 지점명" });
+  });
+  it("cancels branch creation without submitting", async () => {
+    render(<AdminBranches identity={adminIdentity} />);
+    await screen.findByText(branch.name);
+    fireEvent.click(screen.getByRole("button", { name: "새 지점" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "지점명" }), {
+      target: { value: "작성 중인 지점" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "취소" }));
+    expect(
+      screen.getByRole("button", { name: "새 지점", expanded: false }),
+    ).toBeVisible();
+    expect(screen.queryByRole("textbox", { name: "지점명" })).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalledWith(
+      "/api/admin/branches",
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
+  it("cancels an inline rename and reopens with the current name", async () => {
+    fetchMock.mockResolvedValue(json(branchList([branch])));
+    render(<AdminBranches identity={adminIdentity} />);
+    fireEvent.click(await screen.findByRole("button", { name: "지점명 변경" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "지점명" }), {
+      target: { value: "저장하지 않은 이름" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "취소" }));
+    expect(screen.queryByRole("textbox", { name: "지점명" })).toBeNull();
+    expect(screen.getByText(branch.name)).toBeVisible();
+    expect(patches()).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "지점명 변경" }));
+    expect(screen.getByRole("textbox", { name: "지점명" })).toHaveValue(
+      branch.name,
+    );
   });
   it("keeps the menu draft on a failed save and permits an explicit retry", async () => {
     let writes = 0;
@@ -544,7 +615,7 @@ describe("branch management scope and explicit saves", () => {
     await screen.findByText(/지점 사용 메뉴를 저장했습니다/);
     expect(patches()).toHaveLength(2);
   });
-  it("branch cards use management links, current counts, and a counted unassigned entry", async () => {
+  it("branch rows show management links and grouped counts, with unassigned last", async () => {
     fetchMock.mockResolvedValue(
       json(
         branchList([
@@ -554,20 +625,78 @@ describe("branch management scope and explicit saves", () => {
       ),
     );
     render(<AdminBranches identity={adminIdentity} />);
-    const links = await screen.findAllByRole("link", { name: "지점 관리 →" });
-    expect(links[0]).toHaveAttribute("href", `/admin/branches/${branchId}`);
-    expect(links[0].parentElement).toHaveTextContent(
-      "계정 2명 · 승인 대기 1명 · 사용 메뉴 2개",
+    const rows = await within(screen.getByRole("main")).findAllByRole(
+      "listitem",
     );
-    expect(links[1].parentElement).toHaveTextContent("사용 메뉴 0개");
-    const unassigned = screen.getByRole("link", { name: "미소속 계정 관리 →" });
-    expect(unassigned).toHaveAttribute("href", "/admin/branches/unassigned");
-    expect(unassigned.parentElement).toHaveTextContent(
-      "계정 4명 · 승인 대기 2명",
+    const branchItem = screen.getByText(branch.name).closest("li")!;
+    expect(rows).toContain(branchItem);
+    const branchRow = within(branchItem);
+    expect(branchRow.getByRole("link", { name: "지점 관리" })).toHaveAttribute(
+      "href",
+      `/admin/branches/${branchId}`,
     );
+    const [branchOwner] = branch.users;
+    expect(
+      branchRow.getByRole("link", {
+        name: (name) =>
+          name.includes(branchOwner.name) && name.includes(branchOwner.email),
+      }),
+    ).toHaveAttribute(
+      "href",
+      `/admin/branches/${branchId}/users/${branchOwner.id}`,
+    );
+    expect(
+      branchRow.getByRole("button", { name: "지점명 변경" }),
+    ).toBeVisible();
+
+    const metric = (text: RegExp) => (_: string, element: Element | null) =>
+      text.test(element?.textContent ?? "");
+    expect(branchRow.getByText(metric(/^\s*계정\s*2\s*명\s*$/))).toBeVisible();
+    expect(
+      branchRow.getByText(metric(/^\s*승인\s+대기\s*1\s*명\s*$/)),
+    ).toBeVisible();
+    expect(
+      branchRow.getByText(metric(/^\s*사용\s+메뉴\s*2\s*개\s*$/)),
+    ).toBeVisible();
+    const destinationRow = within(
+      screen.getByText(destination.name).closest("li")!,
+    );
+    expect(
+      destinationRow.getByText(metric(/^\s*사용\s+메뉴\s*0\s*개\s*$/)),
+    ).toBeVisible();
+
+    const unassignedRow = within(rows.at(-1)!);
+    expect(
+      unassignedRow.getByRole("link", { name: "미소속 계정 관리" }),
+    ).toHaveAttribute("href", "/admin/branches/unassigned");
+    expect(
+      unassignedRow.getByText(metric(/^\s*계정\s*4\s*명\s*$/)),
+    ).toBeVisible();
+    expect(
+      unassignedRow.getByText(metric(/^\s*승인\s+대기\s*2\s*명\s*$/)),
+    ).toBeVisible();
     expect(
       screen.queryByRole("link", { name: "계정 관리" }),
     ).not.toBeInTheDocument();
+  });
+  it("shows loading before an empty branch result and keeps unassigned accessible", async () => {
+    fetchMock.mockResolvedValue(json(branchList([])));
+    render(<AdminBranches identity={adminIdentity} />);
+    expect(screen.getByRole("status")).toHaveTextContent(/지점을 불러오는 중/);
+    expect(await screen.findByText(/등록된 지점이 없/)).toBeVisible();
+    expect(screen.queryByText(/지점을 불러오는 중/)).toBeNull();
+    expect(
+      screen.getByRole("link", { name: "미소속 계정 관리" }),
+    ).toHaveAttribute("href", "/admin/branches/unassigned");
+  });
+  it("exposes a failed branch list request as an alert", async () => {
+    fetchMock.mockResolvedValue(
+      json({ message: "지점 목록 조회에 실패했습니다." }, 500),
+    );
+    render(<AdminBranches identity={adminIdentity} />);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "지점 목록 조회에 실패했습니다.",
+    );
   });
   it("account URLs, search, status, pagination and displayed counts keep the current branch", async () => {
     fetchMock.mockResolvedValue(
