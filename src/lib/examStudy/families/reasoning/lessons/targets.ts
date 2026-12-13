@@ -2440,6 +2440,71 @@ export const lessonTargets = {
     section: "2-6-3 일이 일어날 가능성",
     concepts: ["e5-2-6-3-c5", "e5-2-6-3-c6"],
   },
+  "g6-lesson-c-prism": {
+    grade: "초6",
+    section: "1-2-1 각기둥 알아보기와 각기둥의 밑면과 옆면",
+    concepts: ["e6-1-2-1-c1"],
+  },
+  "g6-lesson-c-frames": {
+    grade: "초6",
+    section: "1-2-2 각기둥의 이름과 구성 요소",
+    concepts: ["e6-1-2-2-c2", "e6-1-2-2-c3"],
+  },
+  "g6-lesson-c-height": {
+    grade: "초6",
+    section: "1-2-2 각기둥의 이름과 구성 요소",
+    concepts: ["e6-1-2-2-c4"],
+  },
+  "g6-lesson-c-net": {
+    grade: "초6",
+    section: "1-2-3 각기둥의 전개도",
+    concepts: ["e6-1-2-3-c1"],
+  },
+  "g6-lesson-c-base": {
+    grade: "초6",
+    section: "1-2-4 각뿔 알아보기와 각뿔의 밑면과 옆면",
+    concepts: ["e6-1-2-4-c2"],
+  },
+  "g6-lesson-c-peaks": {
+    grade: "초6",
+    section: "1-2-5 각뿔의 이름과 구성 요소",
+    concepts: ["e6-1-2-5-c2", "e6-1-2-5-c3", "e6-1-2-5-c4"],
+  },
+  "g6-lesson-c-plumb": {
+    grade: "초6",
+    section: "1-2-5 각뿔의 이름과 구성 요소",
+    concepts: ["e6-1-2-5-c5"],
+  },
+  "g6-lesson-c-surface": {
+    grade: "초6",
+    section: "1-6-1 직육면체의 겉넓이 구하는 방법",
+    concepts: ["e6-1-6-1-c3", "e6-1-6-1-c4"],
+  },
+  "g6-lesson-c-volume": {
+    grade: "초6",
+    section: "1-6-2 직육면체의 부피 비교와 직육면체의 부피 구하는 방법",
+    concepts: ["e6-1-6-2-c1", "e6-1-6-2-c2"],
+  },
+  "g6-lesson-c-cube": {
+    grade: "초6",
+    section: "1-6-2 직육면체의 부피 비교와 직육면체의 부피 구하는 방법",
+    concepts: ["e6-1-6-2-c3", "e6-1-6-2-c5", "e6-1-6-2-c6"],
+  },
+  "g6-lesson-c-blocks": {
+    grade: "초6",
+    section: "2-3-2 쌓은 모양과 쌓기나무의 개수 알아보기 (1)",
+    concepts: ["e6-2-3-2-c1"],
+  },
+  "g6-lesson-c-top": {
+    grade: "초6",
+    section: "2-3-4 쌓은 모양과 쌓기나무의 개수 알아보기 (3)",
+    concepts: ["e6-2-3-4-c1"],
+  },
+  "g6-lesson-c-move-block": {
+    grade: "초6",
+    section: "2-3-6 여러 가지 모양 만들기",
+    concepts: ["e6-2-3-6-c1"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
