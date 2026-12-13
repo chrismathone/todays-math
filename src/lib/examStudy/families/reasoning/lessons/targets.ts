@@ -3785,6 +3785,113 @@ export const lessonTargets = {
     section: "히스토그램",
     concepts: ["m1-08-04-c2", "m1-08-04-c3", "m1-08-04-c5"],
   },
+  "m2-lesson-lower-two-terminations": {
+    grade: "중2",
+    section: "유리수와 소수",
+    concepts: ["m2-01-01-c4", "m2-01-01-c5", "m2-01-01-c6"],
+  },
+  "m2-lesson-lower-cut-cycle": {
+    grade: "중2",
+    section: "순환소수",
+    concepts: ["m2-01-02-c1", "m2-01-02-c2", "m2-01-02-c5"],
+  },
+  "m2-lesson-lower-mean-of-cycles": {
+    grade: "중2",
+    section: "순환소수를 포함한 식의 계산",
+    concepts: ["m2-01-04-c3", "m2-01-04-c4"],
+  },
+  "m2-lesson-lower-balance-factors": {
+    grade: "중2",
+    section: "지수법칙",
+    concepts: ["m2-01-05-c4", "m2-01-05-c5", "m2-01-05-c7"],
+  },
+  "m2-lesson-lower-divide-product": {
+    grade: "중2",
+    section: "단항식의 곱셈과 나눗셈",
+    concepts: ["m2-01-06-c1", "m2-01-06-c3", "m2-01-06-c5"],
+  },
+  "m2-lesson-lower-vanishing-linear": {
+    grade: "중2",
+    section: "다항식의 덧셈과 뺄셈",
+    concepts: ["m2-01-07-c3", "m2-01-07-c5", "m2-01-07-c6"],
+  },
+  "m2-lesson-lower-constant-quotient": {
+    grade: "중2",
+    section: "다항식의 곱셈과 나눗셈",
+    concepts: ["m2-01-08-c4", "m2-01-08-c5", "m2-01-08-c8"],
+  },
+  "m2-lesson-lower-reflected-limits": {
+    grade: "중2",
+    section: "부등식",
+    concepts: ["m2-02-01-c7", "m2-02-01-c9", "m2-02-01-c10"],
+  },
+  "m2-lesson-lower-pack-upgrade": {
+    grade: "중2",
+    section: "일차부등식의 활용(개수, 예금액, 유리한 방법)",
+    concepts: ["m2-02-05-c1", "m2-02-05-c3"],
+  },
+  "m2-lesson-lower-triangle-fence": {
+    grade: "중2",
+    section: "일차부등식의 활용(속력, 도형, 기타)",
+    concepts: ["m2-02-06-c3"],
+  },
+  "m2-lesson-lower-order-swap": {
+    grade: "중2",
+    section: "미지수가 2개인 연립일차방정식",
+    concepts: ["m2-03-01-c2", "m2-03-01-c8", "m2-03-01-c9"],
+  },
+  "m2-lesson-lower-net-enrollment": {
+    grade: "중2",
+    section: "연립방정식의 활용(가격, 개수, 증감, 도형)",
+    concepts: ["m2-03-07-c2", "m2-03-07-c4"],
+  },
+  "m2-lesson-lower-translated-zero": {
+    grade: "중2",
+    section: "일차함수의 그래프와 절편",
+    concepts: [
+      "m2-04-02-c1",
+      "m2-04-02-c2",
+      "m2-04-02-c3",
+      "m2-04-02-c5",
+      "m2-04-02-c7",
+    ],
+  },
+  "m2-lesson-lower-unequal-scales": {
+    grade: "중2",
+    section: "일차함수의 그래프와 기울기",
+    concepts: ["m2-04-03-c3", "m2-04-03-c4", "m2-04-03-c5"],
+  },
+  "m2-lesson-lower-intercept-factor": {
+    grade: "중2",
+    section: "일차함수의 식 구하기",
+    concepts: ["m2-04-05-c2", "m2-04-05-c5"],
+  },
+  "m2-lesson-lower-new-billing": {
+    grade: "중2",
+    section: "일차함수의 활용(속력, 도형, 기타)",
+    concepts: ["m2-04-07-c3", "m2-04-07-c4"],
+  },
+  "m2-lesson-lower-lost-coefficient": {
+    grade: "중2",
+    section: "일차함수와 일차방정식",
+    concepts: [
+      "m2-04-08-c3",
+      "m2-04-08-c4",
+      "m2-04-08-c5",
+      "m2-04-08-c6",
+      "m2-04-08-c7",
+    ],
+  },
+  "m2-lesson-lower-exceptional-line": {
+    grade: "중2",
+    section: "일차함수의 그래프와 연립방정식의 해",
+    concepts: ["m2-04-09-c2", "m2-04-09-c4", "m2-04-09-c5", "m2-04-09-c7"],
+  },
+  "m2-lesson-lower-between-diagonals": {
+    grade: "중2",
+    section: "삼각형의 두 변의 중점을 연결한 선분",
+    concepts: ["m2-07-04-c2", "m2-07-04-c3", "m2-07-04-c4"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
