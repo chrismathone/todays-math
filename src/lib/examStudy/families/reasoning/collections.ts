@@ -100,6 +100,7 @@ function compile(source: Sources) {
     ...source.g3FractionTermsLessons,
     ...source.g4TermsLessons,
     ...source.g5NumbersLessons,
+    ...source.g5GeometryLessons,
   ];
   return {
     reasoningAuthors,

@@ -17,3 +17,4 @@ export { g5Lessons } from "./lessons/g5";
 export { g6Foundations } from "./foundations/g6";
 export { g6Lessons } from "./lessons/g6";
 export { g5NumbersLessons } from "./lessons/g5Numbers";
+export { g5GeometryLessons } from "./lessons/g5Geometry";

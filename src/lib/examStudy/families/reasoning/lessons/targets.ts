@@ -2325,6 +2325,81 @@ export const lessonTargets = {
     section: "2-4-7 곱의 소수점의 위치",
     concepts: ["e5-2-4-7-c1", "e5-2-4-7-c3"],
   },
+  "g5-lesson-c-regular": {
+    grade: "초5",
+    section: "1-6-1 정다각형과 사각형의 둘레",
+    concepts: ["e5-1-6-1-c2"],
+  },
+  "g5-lesson-c-perimeters": {
+    grade: "초5",
+    section: "1-6-1 정다각형과 사각형의 둘레",
+    concepts: ["e5-1-6-1-c4", "e5-1-6-1-c5"],
+  },
+  "g5-lesson-c-fence": {
+    grade: "초5",
+    section: "1-6-1 정다각형과 사각형의 둘레",
+    concepts: ["e5-1-6-1-c6"],
+  },
+  "g5-lesson-c-tiles": {
+    grade: "초5",
+    section: "1-6-2 1cm², 직사각형과 정사각형의 넓이",
+    concepts: ["e5-1-6-2-c3", "e5-1-6-2-c4"],
+  },
+  "g5-lesson-c-square-km": {
+    grade: "초5",
+    section: "1-6-3 1cm²보다 더 큰 넓이의 단위",
+    concepts: ["e5-1-6-3-c3", "e5-1-6-3-c4"],
+  },
+  "g5-lesson-c-hundredfold": {
+    grade: "초5",
+    section: "1-6-3 1cm²보다 더 큰 넓이의 단위",
+    concepts: ["e5-1-6-3-c5"],
+  },
+  "g5-lesson-c-base-height": {
+    grade: "초5",
+    section: "1-6-4 평행사변형과 삼각형의 넓이",
+    concepts: ["e5-1-6-4-c1", "e5-1-6-4-c3"],
+  },
+  "g5-lesson-c-triangle-area": {
+    grade: "초5",
+    section: "1-6-4 평행사변형과 삼각형의 넓이",
+    concepts: ["e5-1-6-4-c5"],
+  },
+  "g5-lesson-c-trapezoid": {
+    grade: "초5",
+    section: "1-6-5 마름모와 사다리꼴의 넓이",
+    concepts: ["e5-1-6-5-c3", "e5-1-6-5-c4", "e5-1-6-5-c5"],
+  },
+  "g5-lesson-c-double-area": {
+    grade: "초5",
+    section: "1-6-5 마름모와 사다리꼴의 넓이",
+    concepts: ["e5-1-6-5-c6", "e5-1-6-5-c8"],
+  },
+  "g5-lesson-c-correspond": {
+    grade: "초5",
+    section: "2-3-2 합동인 도형의 성질 알아보기",
+    concepts: ["e5-2-3-2-c1", "e5-2-3-2-c5"],
+  },
+  "g5-lesson-c-fold": {
+    grade: "초5",
+    section: "2-3-3 선대칭도형과 그 성질 알아보기",
+    concepts: ["e5-2-3-3-c1", "e5-2-3-3-c3"],
+  },
+  "g5-lesson-c-matching-edges": {
+    grade: "초5",
+    section: "2-3-3 선대칭도형과 그 성질 알아보기",
+    concepts: ["e5-2-3-3-c4", "e5-2-3-3-c5", "e5-2-3-3-c7"],
+  },
+  "g5-lesson-c-pivot": {
+    grade: "초5",
+    section: "2-3-4 점대칭도형과 그 성질 알아보기",
+    concepts: ["e5-2-3-4-c1", "e5-2-3-4-c6"],
+  },
+  "g5-lesson-c-turn": {
+    grade: "초5",
+    section: "2-3-4 점대칭도형과 그 성질 알아보기",
+    concepts: ["e5-2-3-4-c4", "e5-2-3-4-c5", "e5-2-3-4-c7"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
