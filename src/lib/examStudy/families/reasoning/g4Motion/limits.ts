@@ -67,6 +67,8 @@ function make([acute, obtuse, total, lowerMaximum]: Bundle): ReasoningCase {
     : Math.floor(threshold / vary);
   const row = Array.from({ length: vary }, (_, i) => edge + unit * i);
   const near = edge + unit;
+  const quotient = Math.floor(threshold / vary);
+  const remainder = threshold - quotient * vary;
   const whole = sum(row) + sum(anchored);
   const excess = Math.abs(whole - total);
   const maxOrMin = down ? "가장 크게" : "가장 작게";
@@ -122,11 +124,18 @@ function make([acute, obtuse, total, lowerMaximum]: Bundle): ReasoningCase {
     answer,
     steps: [
       `직각인 ${deg(90)}는 예각도 둔각도 아니다. ${endpoint} 각은 ${changing}이다. ${changing}의 합이 어디까지 ${down ? "작아" : "커"}질 수 있는지 알려면 나머지 ${fixed}의 합을 ${maxOrMin} 잡아야 한다.`,
-      `${fixed}을 ${maxOrMin} 잡으면 직각에서 ${deg(1)}씩 떨어진 ${measures(anchored)}이다. 이때 ${fixed}의 합은 ${running(anchored)}이다. 따라서 ${changing}의 합은 ${degreeDiff(total, sum(anchored))}보다 ${all} 한다.`,
+      `${fixed}을 ${maxOrMin} 잡으려면 직각에 가장 가까운 것부터 ${deg(1)}씩 차례로 ${down ? "작아져야" : "커져야"} 한다. ${anchored.map((_, i) => jump(90 + i * unit, 1)).join(", ")}이므로 ${measures(anchored)}이다. 이때 ${fixed}의 합은 ${running(anchored)}이다. 따라서 ${changing}의 합은 ${degreeDiff(total, sum(anchored))}보다 ${all} 한다.`,
       `${changing}을 ${endpoint} 것부터 나열하면 바로 앞의 각과 적어도 ${deg(1)}씩 차이가 난다. 모든 각을 첫 각과 같게 만들려면 둘째 각부터 차례로 적어도 ${measures(steps)}씩 ${same}야 한다. 그 합은 ${running(steps)}이다.`,
-      `따라서 ${endpoint} 각을 ${vary}개 모은 크기는 ${down ? degreeSum(remain, sum(steps)) : degreeDiff(remain, sum(steps))}보다 ${all} 한다. ${multiple(near)}로는 이 조건에 맞지 않고, 그보다 더 ${toward} 값은 합이 더 ${scarcity}진다. ${multiple(edge)}이므로 처음 살필 값은 ${deg(edge)}이다.`,
-      `이 값으로 ${changing}들을 ${maxOrMin} 잡으면 ${measures(row)}이고 합은 ${running(row)}이다. 두 종류의 합은 ${degreeSum(sum(anchored), sum(row))}이다. 주어진 합에 맞추려면 모두 합쳐 ${degreeDiff(Math.max(whole, total), Math.min(whole, total))}만큼 ${change}.`,
-      `각 종류에서 크기순으로 같은 자리를 비교하면 방금 정한 값보다 더 ${down ? "커" : "작아"}질 수 있는 각은 없다. 따라서 ${down ? "더 크게 바꾼 각이 있으면 한계를 넘는다" : "더 작게 바꾼 각이 있으면 한계에 못 미친다"}. 같은 종류에서 이웃한 각이 ${deg(1)}씩 차이 나므로 ${first}부터 바꾸어야 같은 크기의 각이 생기지 않는다.`,
+      `따라서 ${endpoint} 각을 ${vary}개 모은 크기는 ${down ? degreeSum(remain, sum(steps)) : degreeDiff(remain, sum(steps))}보다 ${all} 한다.`,
+      `${deg(threshold)}를 ${vary}개로 나눌 때 ${multiple(quotient)}이고 ${degreeDiff(threshold, quotient * vary)}가 남는다. ${degreeDiff(threshold, remainder)}이고 $${quotient * vary}^\\circ\\div${vary}=${quotient}^\\circ$이다. 여기에 ${deg(1)}씩 더 보태면 ${degreeSum(quotient, 1)}이고 ${multiple(quotient + 1)}이다.`,
+      `따라서 ${deg(near)}로는 이 조건에 맞지 않고, 그보다 더 ${toward} 값은 합이 더 ${scarcity}진다. 처음 살필 값은 ${deg(edge)}이다.`,
+      `이 값으로 ${changing}을 ${maxOrMin} 잡으면 ${row
+        .slice(1)
+        .map((_, i) => jump(row[i], 1))
+        .join(
+          ", ",
+        )}이므로 ${measures(row)}이다. 합은 ${running(row)}이다. 두 종류의 합은 ${degreeSum(sum(anchored), sum(row))}이다. 주어진 합에 맞추려면 모두 합쳐 ${degreeDiff(Math.max(whole, total), Math.min(whole, total))}만큼 ${change}.`,
+      `각 종류에서 크기순으로 같은 자리를 비교하면 방금 정한 값보다 더 ${down ? "커" : "작아"}질 수 있는 각은 없다. 같은 종류에서는 이웃한 두 각이 ${deg(1)}씩 차이 난다. 크기순을 지키면서 ${first}을 그대로 두고 다른 각부터 바꾸면 같은 크기가 되거나 순서가 뒤바뀐다. 따라서 바꾸는 쪽에서는 ${first}부터 바꾸어야 한다.`,
       excess === 1
         ? `${fixed} 또는 ${changing} 중 한 종류의 ${first}에서 한 각만 ${deg(1)}만큼 ${change}.`
         : `${deg(2)}를 한 각에서 모두 바꾸거나, ${degreeSum(1, 1)}이므로 두 각에서 나누어 바꾼다. 두 각은 같은 종류의 ${first} 두 각이거나 두 종류에서 끝의 한 각씩이다.${fix === 1 ? ` ${fixed}은 한 개뿐이므로 ${fixed} 두 개를 바꾸는 경우는 없다.` : ""}`,

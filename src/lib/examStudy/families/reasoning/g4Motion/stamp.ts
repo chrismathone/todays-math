@@ -85,7 +85,8 @@ const prints = [
 const labels = (row: number[]) => row.map((n) => `$${n}$번`).join(", ");
 const result = (sets: number[][]) =>
   `가장 적은 점은 $${sets[0].length}$개, 처음 찍힌 칸 번호의 모음은 ${sets
-    .toSorted((a, b) => {
+    .slice()
+    .sort((a, b) => {
       const i = a.findIndex((v, index) => v !== b[index]);
       return i < 0 ? 0 : a[i] - b[i];
     })

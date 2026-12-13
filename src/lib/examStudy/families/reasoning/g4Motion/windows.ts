@@ -77,7 +77,7 @@ function make([holes, observations]: number[][]): ReasoningCase {
   const third = reverse(holes),
     fourth = reverse(second);
   const windows = [holes, second, third, fourth].map((xs) =>
-    xs.toSorted(bySize),
+    xs.slice().sort(bySize),
   );
   const changes = (a: number[], b: number[]) =>
     a.map((v, i) => `${v}번은 ${b[i]}번`).join(", ");

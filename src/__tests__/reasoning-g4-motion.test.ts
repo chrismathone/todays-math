@@ -189,7 +189,7 @@ for (const f of families)
           /(?:번|칸|곳|점|줄|쪽)(?:가|는|를|와)(?![가-힣])|(?:번|칸|곳|점|쪽)로(?![가-힣])|줄으로|개(?:은|이|을|과|으로)(?![가-힣])/u,
         );
         expect(text).not.toMatch(
-          /undefined|NaN|Infinity|위으로|아래으로|쪽로 |부분가 |칸를|칸는|칸가 |칸와|칸로|쪽를 |곳를|점를|점가 |\$\$|좌표|기울기|방정식|미지수|음수|평균|최댓값|최솟값|정수|구간|약수|공배수|통분|약분|비례|평행선|공식|\\(?:frac|sqrt|leq?|geq?|cdot)\b/,
+          /undefined|NaN|Infinity|같므로|위으로|아래으로|쪽로 |부분가 |칸를|칸는|칸가 |칸와|칸로|쪽를 |곳를|점를|점가 |\$\$|좌표|기울기|방정식|미지수|음수|평균|최댓값|최솟값|정수|구간|약수|공배수|통분|약분|비례|평행선|공식|\\(?:frac|sqrt|leq?|geq?|cdot)\b/,
         );
         for (const guard of [
           bareNumbers,
@@ -443,6 +443,16 @@ it.each(family("dots").cases)(
     };
     expect(bestDots(angles, side, count)).toEqual(numbers(q.answer));
     expect(bestDots(angles, side)).not.toEqual(numbers(q.answer));
+    const flipped = side === "왼쪽" ? "오른쪽" : "왼쪽";
+    const other = bestDots(angles, flipped, count);
+    expect(other).not.toEqual(numbers(q.answer));
+    expect(
+      numbers(
+        family("dots").solve(
+          q.content.replace(side + " $0$에서 시작", flipped + " $0$에서 시작"),
+        ),
+      ),
+    ).toEqual(other);
     for (const removed of angles)
       expect(
         bestDots(
@@ -476,7 +486,7 @@ it("새로 인쇄한 비교·눈금 조건을 사례표 없이 다시 푼다", (
 });
 
 it.each(family("shutters").cases)(
-  "각도기에서 직각, 완전히 접히거나 펴진 때를 빼고 각 조건이 필요한지 확인한다 %#",
+  "두 부채에서 직각, 완전히 접히거나 펴진 때를 빼고 각 조건이 필요한지 확인한다 %#",
   (q) => {
     type Fan = [number, boolean, number, string];
     const { red, blue } = q.parameters as { red: Fan; blue: Fan };
@@ -978,7 +988,10 @@ it("생성 목록에 없는 점 배치에서도 지면에서 읽은 조건으로
     const { cols, lines } = q.parameters as Pattern;
     return printedGrid({
       cols,
-      lines: lines.toReversed().map((row) => [...row]),
+      lines: lines
+        .slice()
+        .reverse()
+        .map((row) => [...row]),
     });
   };
   for (const id of ["meeting", "itinerary", "tracing", "stamp"]) {
@@ -1154,6 +1167,33 @@ it.each(family("sweeps").cases)(
     ]);
     expect(report(top)).not.toEqual(report(all));
     expect(report(left)).not.toEqual(report(all));
+    // Replay the actual published witnesses, including every intermediate
+    // dot, rather than trusting that finding the right first move suffices.
+    const start = q.steps.findIndex((s) => s.startsWith("다음은 실제로"));
+    expect(start).toBeGreaterThan(0);
+    const opening = new Set<number>();
+    for (const example of q.steps.slice(start + 1, -1)) {
+      let before = original;
+      const frames = [
+        ...example.matchAll(
+          /((?:가로|세로) [가-힣]+ 줄)을 뒤집으면 (.+?) 옮겨져 점은 (.+?)에 있다\./g,
+        ),
+      ];
+      expect(frames).toHaveLength(all.count);
+      for (const [i, [, name, changes, after]] of frames.entries()) {
+        const index = stripNames.indexOf(name);
+        if (i === 0) opening.add(index);
+        const next = flipCells(before, exchanges[index]);
+        expect(numbers(after)).toEqual(next);
+        const shifted = before.filter((n) => !next.includes(n));
+        expect(changes.split(", ").map(numbers)).toEqual(
+          shifted.map((n) => [n, ...flipCells([n], exchanges[index])]),
+        );
+        before = next;
+      }
+      expect(before).toEqual([1, 2, 5, 6]);
+    }
+    expect(opening).toEqual(all.first);
     // Swapping only one pair of cells per turn cannot achieve the bound.
     const crossings =
       original.filter((v) => v > 8).length +
@@ -1409,7 +1449,7 @@ it.each(family("arrows").cases)(
 it("왼쪽과 오른쪽 화살표의 위치만 바꿔 유형을 늘리지 않고 시작 방향 전체에서 횟수를 독립 검산한다", () => {
   const f = family("arrows");
   const bands = f.cases.map((q) =>
-    (q.parameters.directions as string[]).toSorted().join(),
+    (q.parameters.directions as string[]).slice().sort().join(),
   );
   expect(new Set(bands).size).toBe(bands.length);
   // Reverse enumeration: distribute the rounds not selected among four
@@ -1509,3 +1549,41 @@ it.each(families)(
     expect(digests.size).toBe(f.cases.length);
   },
 );
+
+it("점의 위치만 옮기거나 줄을 바꾸거나 도장의 가로와 세로를 바꿔 이동의 같은 조건을 반복하지 않는다", () => {
+  const meetings = family("meeting").cases.map((q) => {
+    const { rows, left, right } = twoPositions(q);
+    const edge = q.parameters.up ? 1 : rows;
+    const [a, b] = numbers(q.content);
+    const allowances = [
+      a - Math.abs(left.row - edge),
+      b - Math.abs(right.row - edge),
+    ].sort(numeric);
+    return [right.col - left.col, ...allowances].join(",");
+  });
+  const routes = family("itinerary").cases.map((q) => {
+    const moves = numbers(q.content);
+    return [moves.join(","), moves.slice().reverse().join(",")].sort()[0];
+  });
+  const trace = family("tracing").cases.map((q) => {
+    const { lines } = q.parameters as Pattern;
+    return lines
+      .map((line) =>
+        line
+          .flatMap((a, i) => line.slice(i + 1).map((b) => b - a))
+          .sort(numeric)
+          .join(","),
+      )
+      .sort()
+      .join("/");
+  });
+  const prints = family("stamp").cases.map((q) => {
+    const { cols, lines } = q.parameters as Pattern;
+    const transpose = Array.from({ length: cols }, (_, i) =>
+      lines.flatMap((r, k) => (r.includes(i + 1) ? [k + 1] : [])),
+    );
+    return [stableStringify(lines), stableStringify(transpose)].sort()[0];
+  });
+  for (const layouts of [meetings, routes, trace, prints])
+    expect(new Set(layouts).size).toBe(layouts.length);
+});

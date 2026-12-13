@@ -24,7 +24,7 @@ const order = ["첫째", "둘째", "셋째", "넷째"];
 const line = (n: number) => `${n < 4 ? "가로" : "세로"} ${order[n % 4]} 줄`;
 const cells = (ns: number[]) => ns.map((n) => `$${n}$번`).join("·");
 const format = (n: number, starts: number[]) =>
-  `가장 적은 횟수는 $${n}$번, 처음 뒤집을 수 있는 줄은 ${starts.toSorted(bySize).map(line).join(", ")}`;
+  `가장 적은 횟수는 $${n}$번, 처음 뒤집을 수 있는 줄은 ${starts.slice().sort(bySize).map(line).join(", ")}`;
 
 // A vertical reversal never takes a dot out of its pair of rows.
 // The analogous statement for columns gives an independent lower bound.
