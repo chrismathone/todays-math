@@ -50,28 +50,34 @@ async function pickFirstFile(name: string) {
 }
 
 describe("기출분석 수학 시험지 업로드", () => {
-  it("첫 파일의 정보로 양식을 채우고 괄호 접미사를 뺀 제목으로 제출한다", async () => {
-    const { submit } = await pickFirstFile(filename);
-    expect(screen.getByRole("textbox", { name: "학교명" })).toHaveValue(
-      "경명여고",
-    );
-    expect(dropdown(/학년/)).toHaveValue("고1");
-    expect(dropdown("세부 과목")).toHaveValue("공통수학1");
-    expect(dropdown("연도")).toHaveDisplayValue("2026년");
-    expect(dropdown("학기")).toHaveDisplayValue("1학기");
-    expect(dropdown("시험 종류")).toHaveDisplayValue("기말고사");
-    expect(screen.getByRole("textbox", { name: /제목/ })).toHaveValue(title);
+  it.each(["NFC", "NFD"])(
+    "%s 파일명에서 시험 정보를 채우고 괄호 접미사를 뺀 제목으로 제출한다",
+    async (form) => {
+      const original = filename.normalize(form);
+      const { submit } = await pickFirstFile(original);
+      expect(screen.getByTitle(original)).toBeVisible();
+      expect(screen.getByRole("textbox", { name: "학교명" })).toHaveValue(
+        "경명여고",
+      );
+      expect(dropdown(/학년/)).toHaveValue("고1");
+      expect(dropdown("세부 과목")).toHaveValue("공통수학1");
+      expect(dropdown("연도")).toHaveDisplayValue("2026년");
+      expect(dropdown("학기")).toHaveDisplayValue("1학기");
+      expect(dropdown("시험 종류")).toHaveDisplayValue("기말고사");
+      expect(screen.getByRole("textbox", { name: /제목/ })).toHaveValue(title);
 
-    expect(await submit()).toMatchObject({
-      schoolName: "경명여고",
-      grade: "고1",
-      category: "공통수학1",
-      examYear: 2026,
-      examSemester: 1,
-      examCategory: "FINAL",
-      title,
-    });
-  });
+      expect(await submit()).toMatchObject({
+        schoolName: "경명여고",
+        grade: "고1",
+        category: "공통수학1",
+        examYear: 2026,
+        examSemester: 1,
+        examCategory: "FINAL",
+        examScope: null,
+        title,
+      });
+    },
+  );
 
   it("자동으로 채운 항목을 직접 수정하면 수정한 값으로 제출한다", async () => {
     const { user, submit } = await pickFirstFile(filename);

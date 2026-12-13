@@ -126,6 +126,10 @@
 - 목록은 이름 있는 초점 가능한 스크롤 영역이다. 기본 최대 `min(60vh,40rem)`, 좁은 화면 18rem이며 선택 자료에도 접근할 수 있어야 한다.
 - 출처·이용 조건·권리와 사용 이력은 필수 정보다. 권한 없는 듣기 탭을 숨기고 변경 중 이탈 보호를 유지한다.
 
+### 기출분석 시험지 업로드 — `examAnalysis` (2026-12-13)
+
+[시험지 업로드](../../src/components/exam-analysis/UploadForm.tsx)는 첫 파일의 한글 이름을 NFC로 정규화해 시험 정보를 채운다. 수학 단원과 영어 레슨의 [출제범위 선택 칸](../../src/components/exam-analysis/PickField.module.css)은 양식 너비를 모두 쓰고 다른 입력 칸과 같이 최소 높이 44px로 표시한다. 목록의 ‘만든 사람’ 필터는 기존 가로 배치를 유지한다.
+
 ### 오늘 개념 — `concept` (2026-12-13)
 
 수학 작업실 메뉴·권한·[화면 제목](../../src/components/unified/ConceptView.tsx)은 ‘오늘 개념’으로 표시한다. [이번 주 진도 표](../../src/components/unified/ConceptWeek.tsx)의 반 이름 열은 148–184px이며 긴 이름은 말줄임 없이 줄바꿈한다. [우측 차시 카드](../../src/components/unified/ConceptView.module.css)는 가용 폭의 35%(315–560px)를 쓰고, 895px 이하에서는 표 아래로 이동한다. 표가 화면보다 넓으면 표 안에서만 가로로 스크롤한다.

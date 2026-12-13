@@ -243,8 +243,8 @@ function parseFilename(
   filename: string,
   rules: UploadFileNameRules = MATH_FILE_NAMES,
 ): ParsedMetadata | null {
-  // 확장자 제거
-  const nameWithoutExt = filename.replace(/\.[^/.]+$/, "");
+  // macOS에서 자모가 분리된 파일명도 같은 한글로 읽는다. 원본 파일 이름은 유지한다.
+  const nameWithoutExt = filename.normalize("NFC").replace(/\.[^/.]+$/, "");
   // (원본), (복사본), (SK), (1) 등 괄호 접미사 모두 제거
   const cleaned = nameWithoutExt.replace(/\s*\([^)]*\)\s*/g, " ").trim();
 
