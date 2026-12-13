@@ -4965,6 +4965,96 @@ export const lessonTargets = {
     section: "1-6-6 소수 알아보기",
     concepts: ["e3-1-6-6-c2", "e3-1-6-6-c3", "e3-1-6-6-c4"],
   },
+  "g3-lesson-lower-empty-tens": {
+    grade: "초3",
+    section: "2-1-1 (세 자리 수)×(한 자리 수) (1)",
+    concepts: ["e3-2-1-1-c1", "e3-2-1-1-c2", "e3-2-1-1-c3"],
+  },
+  "g3-lesson-lower-last-unit": {
+    grade: "초3",
+    section: "2-1-2 (세 자리 수)×(한 자리 수) (2)",
+    concepts: ["e3-2-1-2-c1", "e3-2-1-2-c2", "e3-2-1-2-c3"],
+  },
+  "g3-lesson-lower-hundred-bundles": {
+    grade: "초3",
+    section: "2-1-3 (몇십)×(몇십), (몇십몇)×(몇십), (몇)×(몇십몇)",
+    concepts: ["e3-2-1-3-c1", "e3-2-1-3-c2", "e3-2-1-3-c3"],
+  },
+  "g3-lesson-lower-restore-partials": {
+    grade: "초3",
+    section: "2-1-4 (몇십몇)×(몇십몇)",
+    concepts: ["e3-2-1-4-c1", "e3-2-1-4-c2", "e3-2-1-4-c3"],
+  },
+  "g3-lesson-lower-quotient-switch": {
+    grade: "초3",
+    section: "2-2-1 내림이 없는 (몇십)÷(몇), (몇십몇)÷(몇)",
+    concepts: ["e3-2-2-1-c1", "e3-2-2-1-c2", "e3-2-2-1-c3"],
+  },
+  "g3-lesson-lower-bundle-choice": {
+    grade: "초3",
+    section: "2-2-2 내림이 있는 (몇십)÷(몇), (몇십몇)÷(몇)",
+    concepts: ["e3-2-2-2-c1", "e3-2-2-2-c2", "e3-2-2-2-c3"],
+  },
+  "g3-lesson-lower-final-deal": {
+    grade: "초3",
+    section: "2-2-3 나머지가 있는 (몇십몇)÷(몇)",
+    concepts: ["e3-2-2-3-c1", "e3-2-2-3-c3", "e3-2-2-3-c4"],
+  },
+  "g3-lesson-lower-circle-memo": {
+    grade: "초3",
+    section: "2-3-2 원의 성질",
+    concepts: ["e3-2-3-2-c1", "e3-2-3-2-c2", "e3-2-3-2-c3"],
+  },
+  "g3-lesson-lower-compass-rings": {
+    grade: "초3",
+    section: "2-3-3 원 그리기",
+    concepts: ["e3-2-3-3-c1", "e3-2-3-3-c2", "e3-2-3-3-c3"],
+  },
+  "g3-lesson-lower-bundle-fraction": {
+    grade: "초3",
+    section: "2-4-1 분수로 나타내기",
+    concepts: ["e3-2-4-1-c1", "e3-2-4-1-c2", "e3-2-4-1-c3"],
+  },
+  "g3-lesson-lower-first-improper": {
+    grade: "초3",
+    section: "2-4-4 진분수와 가분수 알아보기",
+    concepts: ["e3-2-4-4-c1", "e3-2-4-4-c2", "e3-2-4-4-c4", "e3-2-4-4-c5"],
+  },
+  "g3-lesson-lower-mixed-lineup": {
+    grade: "초3",
+    section: "2-4-6 분모가 같은 분수의 크기 비교",
+    concepts: ["e3-2-4-6-c1", "e3-2-4-6-c2", "e3-2-4-6-c3"],
+  },
+  "g3-lesson-lower-cup-standard": {
+    grade: "초3",
+    section: "2-5-1 들이 비교하기",
+    concepts: ["e3-2-5-1-c1", "e3-2-5-1-c3", "e3-2-5-1-c4"],
+  },
+  "g3-lesson-lower-juice-batch": {
+    grade: "초3",
+    section: "2-5-3 들이의 합과 차",
+    concepts: ["e3-2-5-3-c1", "e3-2-5-3-c2", "e3-2-5-3-c3"],
+  },
+  "g3-lesson-lower-scale-removal": {
+    grade: "초3",
+    section: "2-5-4 무게 비교하기",
+    concepts: ["e3-2-5-4-c2", "e3-2-5-4-c3"],
+  },
+  "g3-lesson-lower-pack-weight": {
+    grade: "초3",
+    section: "2-5-6 무게의 합과 차",
+    concepts: ["e3-2-5-6-c1", "e3-2-5-6-c2", "e3-2-5-6-c3"],
+  },
+  "g3-lesson-lower-icon-total": {
+    grade: "초3",
+    section: "2-6-1 그림그래프 알아보기",
+    concepts: ["e3-2-6-1-c2", "e3-2-6-1-c3", "e3-2-6-1-c4"],
+  },
+  "g3-lesson-lower-one-icon": {
+    grade: "초3",
+    section: "2-6-2 그림그래프로 나타내기",
+    concepts: ["e3-2-6-2-c1", "e3-2-6-2-c2", "e3-2-6-2-c3"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
