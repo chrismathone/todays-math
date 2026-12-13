@@ -2235,6 +2235,96 @@ export const lessonTargets = {
     section: "2-6-3 대각선",
     concepts: ["e4-2-6-3-c2"],
   },
+  "g5-lesson-c-product-order": {
+    grade: "초5",
+    section: "1-1-1 덧셈과 뺄셈 / 곱셈과 나눗셈이 섞여 있는 식",
+    concepts: ["e5-1-1-1-c3", "e5-1-1-1-c4"],
+  },
+  "g5-lesson-c-division-order": {
+    grade: "초5",
+    section: "1-1-2 덧셈, 뺄셈, 곱셈(나눗셈)이 섞여 있는 식",
+    concepts: ["e5-1-1-2-c2"],
+  },
+  "g5-lesson-c-finite": {
+    grade: "초5",
+    section: "1-2-1 약수와 배수",
+    concepts: ["e5-1-2-1-c3"],
+  },
+  "g5-lesson-c-direction": {
+    grade: "초5",
+    section: "1-2-2 약수와 배수의 관계",
+    concepts: ["e5-1-2-2-c1"],
+  },
+  "g5-lesson-c-greatest": {
+    grade: "초5",
+    section: "1-2-3 공약수와 최대공약수",
+    concepts: ["e5-1-2-3-c2"],
+  },
+  "g5-lesson-c-table": {
+    grade: "초5",
+    section: "1-3-1 두 양 사이의 대응 관계",
+    concepts: ["e5-1-3-1-c2"],
+  },
+  "g5-lesson-c-symbols": {
+    grade: "초5",
+    section: "1-3-2 대응 관계를 식으로 나타내기",
+    concepts: ["e5-1-3-2-c2"],
+  },
+  "g5-lesson-c-compare": {
+    grade: "초5",
+    section: "1-4-4 분수의 크기 비교",
+    concepts: ["e5-1-4-4-c3"],
+  },
+  "g5-lesson-c-places": {
+    grade: "초5",
+    section: "1-4-5 분수와 소수의 크기 비교",
+    concepts: ["e5-1-4-5-c1"],
+  },
+  "g5-lesson-c-parts": {
+    grade: "초5",
+    section: "1-5-4 대분수의 뺄셈",
+    concepts: ["e5-1-5-4-c1"],
+  },
+  "g5-lesson-c-dots": {
+    grade: "초5",
+    section: "2-1-3 수의 범위를 알고 문제 해결하기",
+    concepts: ["e5-2-1-3-c1"],
+  },
+  "g5-lesson-c-rounding": {
+    grade: "초5",
+    section: "2-1-6 반올림 알아보기와 어림의 활용",
+    concepts: ["e5-2-1-6-c2"],
+  },
+  "g5-lesson-c-before": {
+    grade: "초5",
+    section: "2-2-1 (분수)×(자연수)의 계산",
+    concepts: ["e5-2-2-1-c3"],
+  },
+  "g5-lesson-c-shrink": {
+    grade: "초5",
+    section: "2-2-2 (자연수)×(분수)의 계산",
+    concepts: ["e5-2-2-2-c3"],
+  },
+  "g5-lesson-c-overlap": {
+    grade: "초5",
+    section: "2-2-3 진분수의 곱셈",
+    concepts: ["e5-2-2-3-c1", "e5-2-2-3-c3"],
+  },
+  "g5-lesson-c-cancel": {
+    grade: "초5",
+    section: "2-2-4 여러 가지 분수의 곱셈",
+    concepts: ["e5-2-2-4-c3"],
+  },
+  "g5-lesson-c-digits": {
+    grade: "초5",
+    section: "2-4-5 (1보다 작은 소수)×(1보다 작은 소수)의 계산",
+    concepts: ["e5-2-4-5-c1"],
+  },
+  "g5-lesson-c-move": {
+    grade: "초5",
+    section: "2-4-7 곱의 소수점의 위치",
+    concepts: ["e5-2-4-7-c1", "e5-2-4-7-c3"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
