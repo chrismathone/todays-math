@@ -15,6 +15,8 @@ const destination = fileURLToPath(
 );
 const devices = {
   pc: { width: 1280, height: 800 },
+  // 원장님 창(2026-12-13 사진 폭) — 1240 아래라 글꼴 목록이 머리 아래 띠로 선다.
+  laptop: { width: 1175, height: 760 },
   phone: { width: 390, height: 844 },
 };
 const boards = { chalk: "칠판", white: "화이트보드" };
@@ -52,13 +54,27 @@ async function enter(device, board) {
   return page;
 }
 
+// PC 는 화면 맨 위부터, 폰은 시연 도구를 위로 밀어 두고 진행 줄이 화면 맨 위에 와요.
+async function studentTop(page) {
+  return page.evaluate(() => ({
+    pageTop: window.visualViewport?.pageTop ?? 0,
+    segmentTop:
+      document
+        .querySelector('[aria-label="오늘의 차례"]')
+        ?.getBoundingClientRect().top ?? null,
+  }));
+}
+
 async function capture(page, name) {
   await page.evaluate(() => document.fonts.ready);
   const screenshot = await page.screenshot();
-  const viewportTop = await page.evaluate(
-    () => window.visualViewport?.pageTop ?? 0,
-  );
-  assert.equal(viewportTop, 0, `${name}: 첫 화면 위치`);
+  const top = await studentTop(page);
+  if (name.startsWith("phone"))
+    assert(
+      top.segmentTop !== null && top.segmentTop >= 0 && top.segmentTop < 24,
+      `${name}: 진행 줄이 화면 맨 위 ${top.segmentTop}`,
+    );
+  else assert.equal(top.pageTop, 0, `${name}: 첫 화면 위치`);
   await sharp(screenshot)
     .webp({ quality: 90 })
     .toFile(join(destination, `${name}.webp`));
@@ -85,18 +101,21 @@ async function measure(page, device, board, scene) {
   await page.evaluate(() => document.fonts.ready);
   const label = `${device}-${board}-${scene}`;
   const size = await page.evaluate(() => ({
+    // 폰은 내용이 넓으면 화면을 줄여(innerWidth 가 커져) 넘침이 0 으로 보인다 — 기기 폭과 견준다.
     width: document.documentElement.scrollWidth - window.innerWidth,
+    innerWidth: window.innerWidth,
     height: document.documentElement.scrollHeight - window.innerHeight,
     scrollY: window.scrollY,
   }));
-  if (size.width > 0) issues.horizontal.push(`${label}: ${size.width}px`);
-  if (device === "pc" && size.height > 0)
+  if (size.width > 0 || size.innerWidth !== devices[device].width)
+    issues.horizontal.push(`${label}: ${size.width}px · 폭 ${size.innerWidth}`);
+  if (device !== "phone" && size.height > 0)
     issues.desktopVertical.push(`${label}: ${size.height}px`);
 
   const equations = page.locator("[data-equation]");
   await checkAxis(page, label);
 
-  if (device === "pc") {
+  if (device !== "phone") {
     const boardHeading = page.getByRole("heading", {
       name: /^(풀 방정식|줄마다 쓴 힌트)$/,
     });
@@ -112,7 +131,6 @@ async function measure(page, device, board, scene) {
     );
     measurements.push({ scene: label, boardHeight: Math.round(left.height) });
   } else if (scene !== "end") {
-    assert.equal(size.scrollY, 0, `${label}: 풀이판의 처음 위치`);
     await expect(input(page)).toHaveAttribute("inputmode", "none");
     const left = await page
       .getByRole("heading", { name: "풀 방정식" })
@@ -134,6 +152,7 @@ async function measure(page, device, board, scene) {
     );
     measurements.push({
       scene: label,
+      boardHeight: Math.round(left.height),
       fieldY: Math.round(field.y),
       keypadBottom: Math.round(keypad.y + keypad.height),
     });

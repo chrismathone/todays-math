@@ -261,6 +261,8 @@
   }
   .fontListTitle { display: none; }
   .fontButton { flex: 0 0 auto; }
+  /* 줄 쓰기 화면은 세로 flex 라 margin auto 인 띠가 글꼴 단추 폭만큼 넓어졌다 — 폰이 81% 로 줄고 1175px PC 는 옆으로 밀렸다. */
+  .writingRoot .fontList { width: 100%; }
 }
 /* 손글씨 수식 — 숫자 · 기호를 그 글꼴로, 분수는 위아래로 */
 .hand { line-height: 1.35; }
@@ -639,6 +641,8 @@ button.writeControl {
 .writeKeypad[hidden] { display: none; }
 .writeKeypad .writeControl { padding: 0 2px; font-size: 17px; }
 .writeKeypad .writeControl:last-child { grid-column: span 2; font-size: 13px; }
+/* 자판의 수 · x · 기호도 판의 식과 같은 글꼴로 — x 는 기운 꼴(입력 칸과 같은 얼굴). */
+.writeKeypad .writeControl:not(:last-child) { font: 400 20px/1 "Stepwise Italic X", KaTeX_Main, serif; }
 .hintLadder { display: grid; gap: 4px; min-width: 0; }
 .hintLadder .writeControl { justify-self: end; margin-top: 3px; }
 .hintRow {
@@ -654,6 +658,9 @@ button.writeControl {
 .hintRow > span { color: var(--board-tag); font-weight: 700; }
 .hintRow[data-open="false"] > div { opacity: .75; }
 @media (max-width: 720px) {
+  /* 폰: 머리의 시연 도구는 위로 밀어 두고(들어올 때 본문으로 스크롤), 진행 줄과 두 판이 화면 높이를 다 써요. */
+  .writingRoot { height: auto; }
+  .writingRoot .body { flex: none; height: 100dvh; }
   .writingRoot .topTools { display: contents; }
   .writingRoot .top { justify-content: flex-start; gap: 7px 10px; }
   .writingRoot .top > .brand { margin-right: auto; }

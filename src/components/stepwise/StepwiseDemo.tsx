@@ -421,12 +421,19 @@ export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
   const writingView =
     view === "student" && st.phase !== "dayDone" && Boolean(st.writing);
   const scope = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLElement>(null);
   const lastAction = useRef(0);
   useAnswerKeys(scope);
 
   useLayoutEffect(() => {
     // 긴 보기 화면에서 넘어와도 판의 문제부터 보여요.
-    if (writingView) scope.current?.scrollIntoView?.({ block: "start" });
+    // 폰에서는 머리의 시연 도구(판 · 보기 · 글꼴)를 위로 밀어 두고 진행 줄과 두 판이 화면을 채워요
+    // (원장님 2026-12-13 «처음부터 칠판을 좀 여유롭게» — 시연 도구가 폰 칠판을 160px 로 줄였다).
+    if (!writingView) return;
+    const narrow = window.matchMedia?.("(max-width: 720px)").matches;
+    (narrow ? body.current : scope.current)?.scrollIntoView?.({
+      block: "start",
+    });
   }, [writingView]);
 
   const choose = useCallback((pick: number) => {
@@ -603,7 +610,7 @@ export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
         </div>
       </header>
       <FontList fontId={fontId} onPick={pickFont} />
-      <main className={s.body}>
+      <main className={s.body} ref={body}>
         {view === "teacher" ? (
           <Teacher st={st} />
         ) : (
