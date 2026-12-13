@@ -1745,6 +1745,101 @@ export const lessonTargets = {
     section: "평행선과 삼각형의 넓이",
     concepts: ["m2-05-09-c6"],
   },
+  "m2-lesson-c-scale": {
+    grade: "중2",
+    section: "닮은 도형",
+    concepts: ["m2-06-01-c1", "m2-06-01-c2"],
+  },
+  "m2-lesson-c-correspond": {
+    grade: "중2",
+    section: "닮은 도형",
+    concepts: ["m2-06-01-c3", "m2-06-01-c4"],
+  },
+  "m2-lesson-c-solid": {
+    grade: "중2",
+    section: "닮은 도형",
+    concepts: ["m2-06-01-c7", "m2-06-01-c8"],
+  },
+  "m2-lesson-c-always": {
+    grade: "중2",
+    section: "닮은 도형",
+    concepts: ["m2-06-01-c9", "m2-06-01-c10"],
+  },
+  "m2-lesson-c-sss": {
+    grade: "중2",
+    section: "삼각형의 닮음 조건",
+    concepts: ["m2-06-02-c1", "m2-06-02-c2", "m2-06-02-c5"],
+  },
+  "m2-lesson-c-aa": {
+    grade: "중2",
+    section: "삼각형의 닮음 조건",
+    concepts: ["m2-06-02-c4", "m2-06-02-c6"],
+  },
+  "m2-lesson-c-altitude": {
+    grade: "중2",
+    section: "삼각형의 닮음 조건",
+    concepts: ["m2-06-02-c7", "m2-06-02-c8"],
+  },
+  "m2-lesson-c-part": {
+    grade: "중2",
+    section: "삼각형에서 평행선 사이의 선분의 길이의 비",
+    concepts: ["m2-07-01-c1", "m2-07-01-c6"],
+  },
+  "m2-lesson-c-extend": {
+    grade: "중2",
+    section: "삼각형에서 평행선 사이의 선분의 길이의 비",
+    concepts: ["m2-07-01-c4"],
+  },
+  "m2-lesson-c-outer": {
+    grade: "중2",
+    section: "삼각형의 각의 이등분선",
+    concepts: ["m2-07-02-c4"],
+  },
+  "m2-lesson-c-inner": {
+    grade: "중2",
+    section: "삼각형의 각의 이등분선",
+    concepts: ["m2-07-02-c5"],
+  },
+  "m2-lesson-c-cross": {
+    grade: "중2",
+    section: "평행선 사이의 선분의 길이의 비",
+    concepts: ["m2-07-03-c5"],
+  },
+  "m2-lesson-c-strip": {
+    grade: "중2",
+    section: "평행선 사이의 선분의 길이의 비",
+    concepts: ["m2-07-03-c4"],
+  },
+  "m2-lesson-c-mid": {
+    grade: "중2",
+    section: "삼각형의 두 변의 중점을 연결한 선분",
+    concepts: ["m2-07-04-c3", "m2-07-04-c4"],
+  },
+  "m2-lesson-c-centroid": {
+    grade: "중2",
+    section: "삼각형의 무게중심",
+    concepts: ["m2-07-05-c2", "m2-07-05-c3", "m2-07-05-c4"],
+  },
+  "m2-lesson-c-thirds": {
+    grade: "중2",
+    section: "삼각형의 무게중심",
+    concepts: ["m2-07-05-c7"],
+  },
+  "m2-lesson-c-map": {
+    grade: "중2",
+    section: "닮은 도형의 넓이의 비와 부피의 비",
+    concepts: ["m2-07-06-c2", "m2-07-06-c3", "m2-07-06-c7"],
+  },
+  "m2-lesson-c-powers": {
+    grade: "중2",
+    section: "닮은 도형의 넓이의 비와 부피의 비",
+    concepts: ["m2-07-06-c5", "m2-07-06-c6"],
+  },
+  "m2-lesson-c-area": {
+    grade: "중2",
+    section: "닮은 도형의 넓이의 비와 부피의 비",
+    concepts: ["m2-07-06-c8"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =

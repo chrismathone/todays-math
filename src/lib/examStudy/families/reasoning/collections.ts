@@ -92,6 +92,7 @@ function compile(source: Sources) {
     ...source.m2GraphLessons,
     ...source.m2TrianglesLessons,
     ...source.m2QuadrilateralsLessons,
+    ...source.m2SimilarityLessons,
   ];
   return {
     reasoningAuthors,
