@@ -424,3 +424,257 @@ it("두 자료의 각 표준편차와 전체 평균 및 표준편차를 원자�
     ).toContain(tuples(rows.map((row) => row.map((x) => x + 1))));
   }
 });
+
+it("실제 비행 시각에서 두 공의 높이를 비교하고 시간의 양 끝과 네 단서를 확인한다", () => {
+  const f = family("air-time");
+  for (const c of f.cases) {
+    const [, , speed, , , height, gap, overlap] = numbers(c.content);
+    expect(c.parameters).toEqual({ speed, height, gap, overlap });
+    const redSpeeds = range(1, 200).filter((v) =>
+      range(1, 40).some(
+        (x) =>
+          v * x - 5 * x * x === height &&
+          v * (x + gap) - 5 * (x + gap) ** 2 === height,
+      ),
+    );
+    expect(redSpeeds).toHaveLength(1);
+    const [red] = redSpeeds;
+    const [lo, hi] = Array.from(c.answer.matchAll(/-?\d+/g), (m) => +m[0]);
+    const whole = c.answer.includes("\\le");
+    // On these flights all crossings are integral, so each half-second
+    // block lies on just one side of each threshold for the sampled d.
+    const above = (v: number, t: number) => t * (v - 5 * t) >= height;
+    for (const i of range(-80, 80)) {
+      const d = i / 2;
+      let duration = 0;
+      for (let t = 0.25; t < 40; t += 0.5)
+        if (above(red, t) && above(speed, t - d)) duration += 0.5;
+      expect(duration === overlap).toBe(
+        d === lo || d === hi || (whole && lo < d && d < hi),
+      );
+    }
+    // Alter one datum at a time. Construct a launch giving exactly the
+    // specified overlap, then check the two heights at its four endpoints.
+    for (const [v, h, g, l] of [
+      [speed + 5, height, gap, overlap],
+      [speed, height - 5, gap, overlap],
+      [speed, height, gap + 1, overlap],
+      [speed, height, gap, overlap / 2],
+    ]) {
+      const a = (Math.sqrt(g * g + (4 * h) / 5) - g) / 2,
+        b = a + g,
+        s = (v + Math.sqrt(v * v - 20 * h)) / 10,
+        r = v / 5 - s;
+      const vr = 5 * (a + b);
+      for (const t of [a, b]) expect(t * (vr - 5 * t)).toBeCloseTo(h);
+      for (const t of [r, s]) expect(t * (v - 5 * t)).toBeCloseTo(h);
+      const trials = [a + l - s, b - l - r];
+      for (const d of trials)
+        expect(Math.min(b, s + d) - Math.max(a, r + d)).toBeCloseTo(l);
+      expect(
+        trials.some(
+          (d) =>
+            d < lo - 1e-8 ||
+            d > hi + 1e-8 ||
+            (!whole && Math.min(Math.abs(lo - d), Math.abs(hi - d)) > 1e-8),
+        ),
+      ).toBe(true);
+    }
+    expect(() =>
+      f.solve(c.content.replace("모두 이 높이 이상", "하나만 이 높이 이상")),
+    ).toThrow();
+  }
+});
+
+it("꼭짓점과 절편의 부호, 절댓값의 두 방향을 모두 복원하고 단서별로 다른 계수를 만든다", () => {
+  const f = family("vertex-readings");
+  function candidates(
+    p: number,
+    q: number,
+    x: number,
+    k: number,
+    opposite = true,
+  ) {
+    return [k, 1 / k]
+      .map((factor) => {
+        const multiplier = opposite ? -factor : factor;
+        const a = (q * (multiplier - 1)) / ((x - p) ** 2 - multiplier * p * p);
+        return [a, -2 * p * a, q + p * p * a];
+      })
+      .filter(([a]) => Number.isFinite(a))
+      .sort(([a], [b]) => a - b);
+  }
+  for (const c of f.cases) {
+    const [, p, q, x, k] = numbers(c.content);
+    expect(c.parameters).toEqual({ vertex: [p, q], x, k });
+    const rows = candidates(p, q, x, k).map((row) => row.map(Math.round));
+    expect(c.answer).toBe(tuples(rows));
+    for (const [a, b, z] of rows) {
+      const v = a * x * x + b * x + z;
+      expect(a * p * p + b * p + z).toBe(q);
+      expect(2 * p * a + b).toBe(0);
+      expect(v * z).toBeLessThan(0);
+      expect(Math.max(Math.abs(v), Math.abs(z))).toBe(
+        k * Math.min(Math.abs(v), Math.abs(z)),
+      );
+    }
+    for (const [i, j, t, r, sign] of [
+      [p + 2, q, x, k, 1],
+      [p, q + 1, x, k, 1],
+      [p, q, x + 3 === 2 * p ? x + 4 : x + 3, k, 1],
+      [p, q, x, k + 1, 1],
+      [p, q, x, k, 0],
+    ]) {
+      // If a shifted point has the same height by symmetry, shift it again.
+      const axis = t === 2 * i ? i + 1 : i;
+      const alt = candidates(axis, j, t, r, !!sign);
+      expect(
+        alt.some(([a, b, z]) => {
+          const value = a * t * t + b * t + z;
+          return (
+            value * z < 0 === !!sign &&
+            Math.abs(
+              Math.max(Math.abs(value), Math.abs(z)) -
+                r * Math.min(Math.abs(value), Math.abs(z)),
+            ) < 1e-6 &&
+            rows.every(
+              ([u, v, w]) =>
+                Math.abs(u - a) + Math.abs(v - b) + Math.abs(w - z) > 1e-6,
+            )
+          );
+        }),
+      ).toBe(true);
+    }
+    const doubled = c.content.replace(`$(${p},${q})$`, `$(${p},${2 * q})$`);
+    expect(f.solve(doubled)).toBe(
+      tuples(rows.map((row) => row.map((v) => 2 * v))),
+    );
+  }
+});
+
+it("두 대각선의 중점에서 실제 재는 거리와 넓이를 대조하고 하나씩 다른 평행사변형을 만든다", () => {
+  const f = family("parallelogram");
+  const measures = (a: number, b: number, s: number) => [
+    2 * (a + b),
+    a * b * s,
+    ((a + b) * s) / 2,
+  ];
+  for (const c of f.cases) {
+    const [perimeter, area, distance] = numbers(c.content);
+    expect(c.parameters).toEqual({ perimeter, area, distance });
+    const [a, b] = numbers(c.answer),
+      sum = a + b,
+      product = a * b,
+      sine = area / product;
+    expect(sine).toBeGreaterThan(0);
+    expect(sine).toBeLessThanOrEqual(1);
+    expect(measures(a, b, sine)).toEqual([perimeter, area, distance]);
+    expect(c.answer.includes("마름모이지만")).toBe(a === b);
+    expect(c.answer.includes("직사각형이지만")).toBe(product === area);
+    // Increase the sum and product together, vary only the product, and
+    // finally trade product for sine with both perimeter and area fixed.
+    const edge = sum - Math.sqrt(sum * sum - 2 * product);
+    const shorter = a === b ? a - 0.5 : sum / 2,
+      longer = sum - shorter;
+    const altSine = area / (shorter * longer);
+    expect(altSine).toBeLessThanOrEqual(1);
+    [
+      measures(edge, 2 * sum - edge, sine / 2),
+      measures(shorter, longer, sine),
+      measures(shorter, longer, altSine),
+    ].forEach((facts, i) => {
+      facts.forEach((v, j) => {
+        if (i === j) expect(v).not.toBeCloseTo([perimeter, area, distance][j]);
+        else expect(v).toBeCloseTo([perimeter, area, distance][j], 8);
+      });
+    });
+    // Dropping the midpoint lets the same distance sum occur away from
+    // the centre of the other shape, at this fraction along a diagonal.
+    const fraction = distance / (sum * altSine);
+    expect(fraction).toBeGreaterThan(0);
+    expect(fraction).toBeLessThan(1);
+    expect(fraction).not.toBeCloseTo(0.5, 9);
+    expect(() =>
+      f.solve(c.content.replace("두 대각선의 교점", "임의의 점")),
+    ).toThrow();
+  }
+});
+
+it("기준 이상인 개수의 상한과 가능한 최솟값을 실제 정수 자료로 검사하고 각 단서를 뺀 반례를 만든다", () => {
+  const f = family("upper-count");
+  // The least sum of squares at a fixed sum occurs at adjacent integers:
+  // replacing x,y with x+1,y-1 saves 2(y-x-1) whenever y-x>1.
+  const least = (n: number, sum: number) => {
+    const q = Math.floor(sum / n),
+      r = sum - n * q;
+    return (n - r) * q * q + r * (q + 1) ** 2;
+  };
+  for (const c of f.cases) {
+    const [n, m, v, bound] = numbers(c.content);
+    expect(c.parameters).toEqual({ n, mean: m, variance: v, lower: bound });
+    const t = bound - m,
+      ss = n * v;
+    const k = range(1, n - 1)
+      .filter((i) => i * t * t + least(n - i, -i * t) <= ss)
+      .at(-1)!;
+    const msize = n - k;
+    expect(
+      (k - 1) * t * t + (t + 1) ** 2 + least(msize, -k * t - 1),
+    ).toBeGreaterThan(ss);
+    const witnesses: number[][] = [];
+    function fill(row: number[], sum: number, squares: number) {
+      const left = msize - row.length;
+      if (!left) {
+        if (!sum && !squares) witnesses.push([...row, ...Array(k).fill(t)]);
+        return;
+      }
+      if (least(left, sum) > squares) return;
+      const start = row.at(-1) ?? -Math.floor(Math.sqrt(squares));
+      for (let x = start; x < t && left * x <= sum; x++)
+        fill([...row, x], sum - x, squares - x * x);
+    }
+    fill([], -k * t, ss - k * t * t);
+    const minima = sorted(witnesses.map((row) => row[0] + m));
+    expect(numbers(c.answer)).toEqual([k, ...minima]);
+    for (const row of witnesses) {
+      expect(row).toHaveLength(n);
+      expect(row.reduce((a, b) => a + b, 0)).toBe(0);
+      expect(row.reduce((a, b) => a + b * b, 0)).toBe(ss);
+      expect(row.filter((d) => d >= t)).toHaveLength(k);
+    }
+    const w = witnesses[0];
+    // Remove n, the mean, the variance, and the threshold in turn.
+    expect([...w, ...w].filter((d) => d >= t)).toHaveLength(2 * k);
+    expect(w.map((d) => d + t - w[0]).filter((d) => d >= t)).toHaveLength(n);
+    const different = [-(n - 1) * t, ...Array<number>(n - 1).fill(t)];
+    expect(different.reduce((a, b) => a + b, 0)).toBe(0);
+    expect(different.filter((d) => d >= t).length).toBeGreaterThan(k);
+    expect(w.filter((d) => d >= t + 1)).toHaveLength(0);
+    // Reflect three smaller entries around their own mean to retain
+    // both moments but introduce a previously impossible fractional min.
+    const extra = witnesses.some((row) => {
+      for (let i = 0; i < msize - 2; i++)
+        for (let j = i + 1; j < msize - 1; j++)
+          for (let l = j + 1; l < msize; l++) {
+            const centre = (row[i] + row[j] + row[l]) / 3;
+            const alt = row.map((x, h) =>
+              [i, j, l].includes(h) ? 2 * centre - x : x,
+            );
+            if (
+              Number.isInteger(Math.min(...alt)) ||
+              alt.filter((d) => d >= t).length !== k
+            )
+              continue;
+            expect(alt.reduce((a, b) => a + b, 0)).toBeCloseTo(0);
+            expect(alt.reduce((a, b) => a + b * b, 0)).toBeCloseTo(ss);
+            return true;
+          }
+      return false;
+    });
+    expect(extra).toBe(true);
+    const shifted = c.content
+      .replace(`평균은 $${m}$`, `평균은 $${m + 1}$`)
+      .replace(`$${bound}$ 이상`, `$${bound + 1}$ 이상`);
+    expect(numbers(f.solve(shifted))).toEqual([k, ...minima.map((x) => x + 1)]);
+  }
+});
