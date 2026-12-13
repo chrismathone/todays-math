@@ -41,6 +41,7 @@ const terms: Record<string, string> = {
   "e4-1-4-1-c2": "이동한 위치 찾기",
   "e4-1-4-2-c1": "밀기",
   "e4-1-4-2-c3": "밀기의 성질",
+  "e4-1-4-3-c3": "뒤집기의 성질",
 };
 const previous = [
   ...g4MediumFamilies,
@@ -62,8 +63,8 @@ it("교재 두 곳에서 실제 개념과 차시 및 난도 쌍을 확인하고 
     conceptIds: string[];
     grade: string;
   }[];
-  expect(families.length).toBe(12);
-  expect(new Set(families.map((f) => f.section)).size).toBe(6);
+  expect(families.length).toBe(14);
+  expect(new Set(families.map((f) => f.section)).size).toBe(7);
   expect(Object.keys(anchors).sort()).toEqual(families.map((f) => f.id).sort());
   expect(new Set(Object.values(anchors).flat())).toEqual(
     new Set(Object.keys(terms)),
@@ -1008,4 +1009,210 @@ it("생성 목록에 없는 점 배치에서도 지면에서 읽은 조건으로
         [6, 7],
       ]);
   }
+});
+
+it.each(family("bands").cases)(
+  "띠의 부분을 모두 골라 양 끝의 짝을 검산하고 연속 조건을 버린 반례를 찾는다 %#",
+  (q) => {
+    const { cols, lines } = q.parameters as Pattern;
+    const [before, after] = lines;
+    const spec = printedGrid({ cols, lines });
+    expect(q.figureSpec).toEqual(spec);
+    const runs = new Set<string>(),
+      gaps = new Set<string>();
+    for (let mask = 1; mask < 2 ** cols; mask++) {
+      const selected = Array.from({ length: cols }, (_, i) => i + 1).filter(
+        (n) => mask & (1 << (n - 1)),
+      );
+      const final = before
+        .map((n) => {
+          const pos = selected.indexOf(n);
+          return pos === -1 ? n : selected[selected.length - 1 - pos];
+        })
+        .sort(numeric);
+      if (final.join() !== after.join()) continue;
+      const a = selected[0],
+        b = selected.at(-1)!;
+      (selected.length === b - a + 1 ? runs : gaps).add(`${a},${b}`);
+    }
+    expect([...runs].sort()).toEqual(tuples(q.answer));
+    expect(runs.size).toBeGreaterThan(1);
+    expect([...gaps].some((key) => !runs.has(key))).toBe(true);
+    // A vertical flip of a single strip would leave every cell unchanged.
+    expect(before).not.toEqual(after);
+    for (const [i] of spec.dots.entries())
+      expect(() =>
+        family("bands").solve(q.content, {
+          ...spec,
+          dots: spec.dots.filter((_, j) => i !== j),
+        }),
+      ).toThrow();
+  },
+);
+
+const exchanges = [
+  [
+    [1, 4],
+    [2, 3],
+  ],
+  [
+    [5, 8],
+    [6, 7],
+  ],
+  [
+    [9, 12],
+    [10, 11],
+  ],
+  [
+    [13, 16],
+    [14, 15],
+  ],
+  [
+    [1, 13],
+    [5, 9],
+  ],
+  [
+    [2, 14],
+    [6, 10],
+  ],
+  [
+    [3, 15],
+    [7, 11],
+  ],
+  [
+    [4, 16],
+    [8, 12],
+  ],
+];
+const stripNames = ["가로", "세로"].flatMap((d) =>
+  ["첫째", "둘째", "셋째", "넷째"].map((t) => d + " " + t + " 줄"),
+);
+function flipCells(old: number[], swaps: number[][]) {
+  const next = [...old];
+  for (const [a, b] of swaps) {
+    const i = next.indexOf(a),
+      j = next.indexOf(b);
+    if (i !== -1) next[i] = b;
+    if (j !== -1) next[j] = a;
+  }
+  return next.sort(numeric);
+}
+const readNumbers = (lines: number[][]) =>
+  lines.flatMap((row, i) => row.map((n) => i * 4 + n));
+type Best = { count: number; first: Set<number> };
+it.each(family("sweeps").cases)(
+  "뒤집기 순서 전수와 전체 줄·가로·세로·최소 조건별 반례 %#",
+  (q) => {
+    const { cols, lines } = q.parameters as Pattern;
+    const spec = printedGrid({ cols, lines });
+    expect(q.figureSpec).toEqual(spec);
+    const original = readNumbers(lines);
+    const result: Best[] = Array.from({ length: 3 }, () => ({
+      count: Infinity,
+      first: new Set<number>(),
+    }));
+    function trial(dots: number[], n: number, first: number) {
+      const top = dots.every((x) => x <= 8),
+        left = dots.every((x) => [1, 2, 5, 6, 9, 10, 13, 14].includes(x));
+      for (const [i, ok] of [top && left, top, left].entries()) {
+        const item = result[i];
+        if (!ok || n > item.count) continue;
+        if (n < item.count) {
+          item.count = n;
+          item.first.clear();
+        }
+        item.first.add(first);
+      }
+      if (n === 4) return;
+      for (const [i, swaps] of exchanges.entries())
+        trial(flipCells(dots, swaps), n + 1, n === 0 ? i : first);
+    }
+    trial(original, 0, -1);
+    const report = ({ count, first }: Best) => [
+      count,
+      ...[...first].sort(numeric).map((i) => stripNames[i]),
+    ];
+    const [all, top, left] = result;
+    expect(report(all)).toEqual([
+      numbers(q.answer)[0],
+      ...q.answer.split("줄은 ")[1].split(", "),
+    ]);
+    expect(report(top)).not.toEqual(report(all));
+    expect(report(left)).not.toEqual(report(all));
+    // Swapping only one pair of cells per turn cannot achieve the bound.
+    const crossings =
+      original.filter((v) => v > 8).length +
+      original.filter((v) => [3, 4, 7, 8, 11, 12, 15, 16].includes(v)).length;
+    expect(crossings).toBeGreaterThan(all.count);
+    // Without the minimum, two applications of any disallowed first move
+    // give the original board from which an optimal sequence still works.
+    const wrong = exchanges.find((_, i) => !all.first.has(i))!;
+    expect(flipCells(flipCells(original, wrong), wrong)).toEqual(original);
+    for (const [i] of spec.dots.entries())
+      expect(() =>
+        family("sweeps").solve(q.content, {
+          ...spec,
+          dots: spec.dots.filter((_, j) => i !== j),
+        }),
+      ).toThrow();
+  },
+);
+it("띠의 좌우·앞뒤 교환 및 줄 짝의 단순 이름 바꾸기로 새 사례를 만들지 않는다", () => {
+  const shapes = family("bands").cases.map((q) => {
+    const { cols, lines } = q.parameters as Pattern;
+    const variants: string[] = [];
+    for (const reverse of [false, true])
+      for (const invert of [false, true]) {
+        const bits = lines.map((r) =>
+          Array.from({ length: cols }, (_, i) =>
+            Number(r.includes(reverse ? cols - i : i + 1) !== invert),
+          ).join(""),
+        );
+        variants.push(bits.sort().join("/"));
+      }
+    return variants.sort()[0];
+  });
+  expect(new Set(shapes).size).toBe(shapes.length);
+  const boards = family("sweeps").cases.map((q) => {
+    const { lines } = q.parameters as Pattern;
+    const variants: string[] = [];
+    for (const transpose of [true, false])
+      for (const horizontal of [0, 1])
+        for (const vertical of [0, 1]) {
+          const dots = readNumbers(lines).map((n) => {
+            const r = Math.floor((n - 1) / 4) ^ vertical,
+              c = ((n - 1) % 4) ^ horizontal;
+            return transpose ? 4 * c + r : 4 * r + c;
+          });
+          variants.push(dots.sort(numeric).join(","));
+        }
+    return variants.sort()[0];
+  });
+  expect(new Set(boards).size).toBe(boards.length);
+});
+it("새 띠와 모눈에 대한 독립 풀이, 달성할 수 없는 무늬 거부", () => {
+  const strip = family("bands"),
+    square = family("sweeps");
+  const band = (lines: number[][]) =>
+    strip.solve(strip.cases[0].content, printedGrid({ cols: 7, lines }));
+  expect(
+    tuples(
+      band([
+        [2, 4],
+        [4, 6],
+      ]),
+    ),
+  ).toEqual(["1,7", "2,6"]);
+  expect(() =>
+    band([
+      [1, 3],
+      [2, 6],
+    ]),
+  ).toThrow();
+  const flip = (lines: number[][]) =>
+    square.solve(square.cases[0].content, printedGrid({ cols: 4, lines }));
+  expect(flip([[3, 4], [1, 2], [], []])).toBe(
+    "가장 적은 횟수는 $1$번, 처음 뒤집을 수 있는 줄은 가로 첫째 줄",
+  );
+  expect(() => flip([[1, 4], [2, 3], [], []])).toThrow();
 });

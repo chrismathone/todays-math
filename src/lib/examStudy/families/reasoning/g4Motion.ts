@@ -17,6 +17,9 @@ import { itinerary } from "./g4Motion/itinerary";
 import { tracing } from "./g4Motion/tracing";
 import { stamp } from "./g4Motion/stamp";
 
+import { bands } from "./g4Motion/bands";
+import { sweeps } from "./g4Motion/sweeps";
+
 export const g4MotionFamilies: readonly ReasoningFamily[] = [
   overlays,
   stencils,
@@ -30,6 +33,8 @@ export const g4MotionFamilies: readonly ReasoningFamily[] = [
   itinerary,
   tracing,
   stamp,
+  bands,
+  sweeps,
 ].map((f) => ({ ...f, cases: f.cases.map(typeset) }));
 
 export const g4MotionAnchors: Readonly<Record<string, readonly string[]>> = {
@@ -45,4 +50,6 @@ export const g4MotionAnchors: Readonly<Record<string, readonly string[]>> = {
   "reasoning-g4-motion-itinerary": ["e4-1-4-1-c1", "e4-1-4-1-c2"],
   "reasoning-g4-motion-tracing": ["e4-1-4-2-c1", "e4-1-4-2-c3"],
   "reasoning-g4-motion-stamp": ["e4-1-4-2-c1", "e4-1-4-2-c3"],
+  "reasoning-g4-motion-bands": ["e4-1-4-3-c3"],
+  "reasoning-g4-motion-sweeps": ["e4-1-4-3-c3"],
 };
