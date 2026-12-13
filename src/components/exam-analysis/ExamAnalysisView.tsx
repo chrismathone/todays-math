@@ -22,7 +22,6 @@ import w from "@/components/unified/Workroom.module.css";
 import type {
   ExamCommentaryState,
   ExamPaperDetail,
-  ExamPaperListItem,
   ExamPaperListResponse,
   ExamPaperStatus,
 } from "@/contracts/examAnalysis.contract";
@@ -42,6 +41,7 @@ import {
   PaperFrame,
   PaperHead,
   SchoolStats,
+  SchoolStatsIcon,
 } from "./BasicAnalysis";
 import { CommentarySection } from "./commentary/CommentarySection";
 import { prepareCommentaryAfterAnalysis } from "./commentary/commentaryRuns";
@@ -299,28 +299,20 @@ const day = (iso: string) => {
   const d = new Date(iso);
   return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
 };
-function subLine(p: ExamPaperListItem, subjectLabel: string) {
-  const parts = [`${p.grade} ${p.category ?? subjectLabel}`];
-  if (p.totalQuestions) parts.push(`${p.totalQuestions}문항`);
-  if (p.totalPoints) parts.push(`${p.totalPoints}점 만점`);
-  return parts.join(" · ");
-}
 
 /**
- * 시험지 목록 — 오늘 영어 «기출분석»(2026-12-08)도 쓴다: 과목 API(`api`) · 과목 이름(`subjectLabel` — 세부 과목이 없을 때의 줄) ·
+ * 시험지 목록 — 오늘 영어 «기출분석»(2026-12-08)도 쓴다: 과목 API(`api`) ·
  * 총평 칸(`commentary` — 영어 총평은 아직 없다).
  */
 export function ListScreen({
   onOpen,
   onCanUpload,
   api,
-  subjectLabel = "수학",
   commentary = true,
 }: {
   onOpen: (id: string) => void;
   onCanUpload: (can: boolean) => void;
   api?: string;
-  subjectLabel?: string;
   commentary?: boolean;
 }) {
   const [filters, setFilters] = useState<Filters>(NO_FILTER);
@@ -527,8 +519,15 @@ export function ListScreen({
                     <th scope="col" className={lib.numberCell}>
                       번호
                     </th>
+                    {/* 학제 · 문항은 따로 열 — 제목 아래 줄을 걷어 행을 한 줄로. 과목과 만점(전부 100점)은 안 적는다(원장님 2026-12-13). */}
+                    <th scope="col" className={s.gradeCell}>
+                      학제
+                    </th>
                     <th scope="col" className={lib.titleCell}>
                       시험지
+                    </th>
+                    <th scope="col" className={s.countCell}>
+                      문항
                     </th>
                     <th scope="col" className={s.statusCell}>
                       분석
@@ -555,6 +554,7 @@ export function ListScreen({
                       <td className={lib.numberCell}>
                         {total - (page - 1) * PAGE_SIZE - i}
                       </td>
+                      <td className={s.gradeCell}>{p.grade}</td>
                       <td className={lib.titleCell}>
                         <button
                           type="button"
@@ -564,7 +564,9 @@ export function ListScreen({
                         >
                           {p.title}
                         </button>
-                        <small>{subLine(p, subjectLabel)}</small>
+                      </td>
+                      <td className={s.countCell}>
+                        {p.totalQuestions ? p.totalQuestions : "—"}
                       </td>
                       <td className={s.statusCell}>
                         <Badge status={ANALYSIS_BADGE[p.status]} />
@@ -815,6 +817,8 @@ function PaperScreen({
   const [run, setRun] = useState<{ startedAt: number } | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
   const [patchError, setPatchError] = useState<string | null>(null);
+  /** 머리의 [학교 공지 지표 입력]으로 연 입력 칸(원장님 2026-12-13 — 본문 위 열기 줄을 걷었다) */
+  const [statsOpen, setStatsOpen] = useState(false);
   const uid = useId();
   const subIds: TabIds<Sub> = {
     tab: (t) => `${uid}-subtab-${t}`,
@@ -994,6 +998,16 @@ function PaperScreen({
           <>
             {/* A안(원장님 2026-12-07) — mathlab «문제은행에 추가» 자리. 공용 문제은행 대신 이 시험지 원본을 «문제 추출»로 연다.
                 문제 추출은 분석 결과를 쓰지 않으므로 원본이 있으면 분석 상태와 상관없이 선다(시안 `/dev/exam-analysis-hifi`). */}
+            {analysis && !detail.examStats && !statsOpen && (
+              <button
+                type="button"
+                className={w.outlineButton}
+                onClick={() => setStatsOpen(true)}
+              >
+                <SchoolStatsIcon size={18} />
+                학교 공지 지표 입력
+              </button>
+            )}
             {onOpenInStudio && detail.fileCount > 0 && (
               <button
                 type="button"
@@ -1043,7 +1057,13 @@ function PaperScreen({
         )}
       {analysis && (
         <>
-          <SchoolStats stats={detail.examStats} onSave={onSaveStats} />
+          <SchoolStats
+            key={statsOpen ? "open" : "closed"}
+            stats={detail.examStats}
+            onSave={onSaveStats}
+            startEditing={statsOpen}
+            onClose={() => setStatsOpen(false)}
+          />
           <CommentarySection
             key={detail.id}
             detail={detail}

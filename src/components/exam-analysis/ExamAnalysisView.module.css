@@ -117,6 +117,18 @@
 .statusCell {
   width: 100px;
 }
+/* 학제 · 문항 — 제목 아래 줄을 걷고 따로 선 칸(2026-12-13). 표 틀의 th 왼쪽 맞춤을 이기려고 table 을 붙인다 */
+table th.gradeCell,
+table td.gradeCell {
+  width: 64px;
+  text-align: center;
+}
+table th.countCell,
+table td.countCell {
+  width: 64px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
 .ownerCell {
   width: 96px;
 }

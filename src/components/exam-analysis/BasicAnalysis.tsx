@@ -721,16 +721,49 @@ function statsOf(d: Stats): ExamStats | null {
   );
 }
 
+/** 학교 공지 지표의 막대 표지 — 본문 열기 줄과 머리 단추가 같이 쓴다 */
+export function SchoolStatsIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M3 3v18h18M8 17v-5m5 5V8m5 9v-3" />
+    </svg>
+  );
+}
+
 export function SchoolStats({
   stats,
   onSave,
+  startEditing = false,
+  onClose,
 }: {
   stats: ExamStats | null;
   /** 저장 · 지우기(null). 실패하면 문장을 던진다 — 칸은 열린 채 남는다 */
   onSave: (next: ExamStats | null) => Promise<void>;
+  /**
+   * 머리의 [학교 공지 지표 입력]으로 열 때(원장님 2026-12-13 — 본문 위 한 줄을 걷고 «문제 추출로 열기» 옆으로).
+   * 입력 칸으로 바로 열리고, 값이 없을 때 본문의 열기 줄은 그리지 않는다.
+   */
+  startEditing?: boolean;
+  /** 입력 칸이 닫힐 때(저장 · 닫기) — 머리 단추로 연 쪽이 자리를 걷는다 */
+  onClose?: () => void;
 }) {
-  const [draft, setDraft] = useState<Stats>(EMPTY);
-  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<Stats>(() =>
+    startEditing ? draftOf(stats) : EMPTY,
+  );
+  const [editing, setEditingState] = useState(startEditing);
+  const setEditing = (next: boolean) => {
+    setEditingState(next);
+    if (!next) onClose?.();
+  };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const open = () => {
@@ -872,24 +905,14 @@ export function SchoolStats({
   }
 
   if (!stats) {
+    if (onClose) return null;
     return (
       <button
         type="button"
         className={`${b.mini} ${b.statsLink}`}
         onClick={open}
       >
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          aria-hidden="true"
-        >
-          <path d="M3 3v18h18M8 17v-5m5 5V8m5 9v-3" />
-        </svg>
+        <SchoolStatsIcon />
         학교 공지 지표 입력 (과목평균·성취도 분포)
       </button>
     );

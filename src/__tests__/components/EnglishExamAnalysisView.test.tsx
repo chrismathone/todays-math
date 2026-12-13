@@ -208,10 +208,13 @@ describe("목록", () => {
         .getAllByRole("columnheader")
         .map((th) => th.textContent),
     ).not.toContain("총평");
-    expect(
-      within(rows[1]!).getByText("고1 공통영어1 · 3문항 · 15점 만점"),
-    ).toBeInTheDocument();
-    expect(within(rows[2]!).getByText("중2 영어")).toBeInTheDocument();
+    const cells1 = within(rows[1]!)
+      .getAllByRole("cell")
+      .map((c) => c.textContent);
+    expect(cells1).toContain("고1");
+    expect(cells1).toContain("3");
+    expect(rows[1]!.textContent).not.toMatch(/공통영어1|만점/);
+    expect(within(rows[2]!).getByText("중2")).toBeInTheDocument();
     expect(
       screen.queryByRole("combobox", { name: "총평" }),
     ).not.toBeInTheDocument();
