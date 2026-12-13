@@ -3045,6 +3045,26 @@ export const lessonTargets = {
     section: "정다면체",
     concepts: ["m1-07-02-c1", "m1-07-02-c4"],
   },
+  "m2-lesson-first-mismatch": {
+    grade: "중2",
+    section: "순환소수를 포함한 식의 계산",
+    concepts: ["m2-01-04-c4"],
+  },
+  "m2-lesson-minus-scope": {
+    grade: "중2",
+    section: "단항식의 곱셈과 나눗셈",
+    concepts: ["m2-01-06-c1", "m2-01-06-c2", "m2-01-06-c4"],
+  },
+  "m2-lesson-rebuild-dividend": {
+    grade: "중2",
+    section: "다항식의 곱셈과 나눗셈",
+    concepts: ["m2-01-08-c4", "m2-01-08-c5"],
+  },
+  "m2-lesson-adjust-midpoint": {
+    grade: "중2",
+    section: "삼각형의 두 변의 중점을 연결한 선분",
+    concepts: ["m2-07-04-c1", "m2-07-04-c2", "m2-07-04-c3"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
