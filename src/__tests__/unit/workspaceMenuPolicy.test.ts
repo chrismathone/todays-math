@@ -100,11 +100,11 @@ describe("effective workspace menu policy", () => {
     const open = { ...staff, branch: { disabledMenus: [], menuRevision: 1 } };
     const allowed = effectiveWorkspaceMenuPolicy(open);
     expect(allowed.menus).toContain("english-listening");
-    // 기출분석은 열기 전(EXAM_ANALYSIS_OPEN)이라 최고관리자 밖에는 서비스에서 끈 메뉴다(2026-12-07)
-    expect(allowed.unavailableMenus).toEqual(["examAnalysis"]);
+    // 기출분석은 연 뒤(2026-12-13)라 서비스에서 끈 메뉴가 아니다
+    expect(allowed.unavailableMenus).toEqual([]);
     const capped = effectiveWorkspaceMenuPolicy(staff);
     expect(capped.menus).not.toContain("english-listening");
-    expect(capped.unavailableMenus).toEqual(["examAnalysis"]);
+    expect(capped.unavailableMenus).toEqual([]);
     expect(
       effectiveWorkspaceMenuPolicy({
         ...open,
@@ -115,11 +115,7 @@ describe("effective workspace menu policy", () => {
     for (const account of [open, { ...open, isSuperAdmin: true }]) {
       const off = effectiveWorkspaceMenuPolicy(account);
       expect(off.menus).not.toContain("english-listening");
-      expect(off.unavailableMenus).toEqual(
-        "isSuperAdmin" in account && account.isSuperAdmin
-          ? ["english-listening"]
-          : ["english-listening", "examAnalysis"],
-      );
+      expect(off.unavailableMenus).toEqual(["english-listening"]);
       expect(off.configuredMenus).toContain("english-listening");
     }
   });
