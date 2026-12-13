@@ -532,7 +532,7 @@ export async function generateExamStudy(
             ) {
               incompleteGrid = true;
               reason =
-                "그림의 모눈과 점 또는 직선의 위치가 조건과 맞지 않습니다.";
+                "그림의 모눈, 점과 직선 또는 통계 자료가 조건과 맞지 않습니다.";
             } else {
               prepared.set(candidate.key, result.figureSvg);
               ready = true;
@@ -636,7 +636,7 @@ export async function generateExamStudy(
     );
     if (incompleteGrid)
       warnings.push(
-        "모눈 위의 점이나 직선의 위치를 확인할 수 없는 문항은 제외했습니다.",
+        "모눈 위의 점이나 직선의 위치 또는 통계 자료를 확인할 수 없는 문항은 제외했습니다.",
       );
     else if (incompleteFigure)
       warnings.push("풀이에 필요한 그림을 완성하지 못한 문항은 제외했습니다.");
