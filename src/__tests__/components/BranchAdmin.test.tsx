@@ -628,6 +628,9 @@ describe("branch management scope and explicit saves", () => {
     const rows = await within(screen.getByRole("main")).findAllByRole(
       "listitem",
     );
+    expect(
+      screen.getByText("지점 2곳 · 전체 계정 8명 · 승인 대기 4명"),
+    ).toBeVisible();
     const branchItem = screen.getByText(branch.name).closest("li")!;
     expect(rows).toContain(branchItem);
     const branchRow = within(branchItem);

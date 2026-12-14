@@ -172,6 +172,10 @@
 
 `/dev/exam-report-styles`는 요약 한 장·숫자만 두 구성을 비교한다. 후보의 풀이 블록은 제거했다. [구현·검증 기록](../planning/tracks/reports/exam-report-no-solutions-codex-20261019.md)에 로컬 화면·인쇄 지면 검증과 실물 검수 범위를 구분한다.
 
+### 최고관리자 지점 관리 — `/admin/branches` (2026-12-14)
+
+[AdminBranches](../../src/components/admin/AdminBranches.tsx)와 [목록 CSS](../../src/components/admin/branches.module.css)는 지점명·원장·계정·승인 대기·사용 메뉴·관리를 행으로 정렬한다. 미소속 계정은 마지막 행에 표시하고 전체 계정과 승인 대기 합계에 포함한다. 지점 수에는 포함하지 않는다. 새 지점 개설은 제목 옆에서 펼치고 이름 변경은 해당 행에서 진행한다. 목록 너비 880px 이하에서는 수량에 라벨을 붙이고 640px 이하에서는 수량을 행 아래로 내린다. 지점 상세 경로와 권한, 최초 임시 비밀번호 전달 방식은 유지한다.
+
 ### 지점관리 — `/branch` (2026-10-19)
 
 독립 관리 셸과 기존 권한을 유지하며, 세부 메뉴는 **반 관리 → 학생 반 배정 → 계정 관리** 순서다. [BranchAccounts](../../src/components/branch/BranchAccounts.tsx)의 직원 목록은 이름·계정 유형·이메일, 담당 강사 목록은 반 이름·학년·학생 수·담당 강사를 표의 열로 맞춘다. [CSS](../../src/components/branch/BranchAccounts.module.css)는 기존 토큰을 사용하고, 가용 컨테이너 600px 이하에서는 열 이름을 각 값에 붙여 아래로 접는다. 행에는 hover 배경이나 손가락 커서를 주지 않는다.
