@@ -76,6 +76,17 @@ afterEach(() => {
   window.localStorage.removeItem(LEARNING_MOTION_KEY);
 });
 
+/** 꺼진 블록은 식을, 켜진 블록은 답을 보인다 — 식은 화면 읽기 글에 늘 남는다. */
+function tileOf(text: string) {
+  return screen
+    .queryAllByRole("listitem")
+    .find(
+      (item) =>
+        item.textContent?.startsWith(text + ",") ||
+        item.textContent?.includes(`, ${text} 답 `),
+    );
+}
+
 describe("계산 블록 깨기 화면", () => {
   it("24개 블록의 식과 켜짐 상태를 읽을 수 있고 처음에 답에 초점이 있다", () => {
     render(<CrushGame grade="초3" seed={1} onDone={vi.fn()} />);
@@ -94,9 +105,8 @@ describe("계산 블록 깨기 화면", () => {
     render(<CrushGame grade="초3" seed={1} onDone={vi.fn()} />);
     await user.type(input(), "２{Enter}");
     expect(screen.getByRole("status")).toHaveTextContent("1+1 블록이 켜졌어요");
-    expect(screen.getByText("1+1").closest("li")).toHaveTextContent(
-      "빨강, 켜짐",
-    );
+    expect(tileOf("1+1")).toHaveTextContent("빨강, 켜짐, 1+1 답 2");
+    expect(within(tileOf("1+1")!).getByText("2")).toBeInTheDocument();
     expect(screen.getByText("9−2").closest("li")).toHaveTextContent(
       "빨강, 안 켜짐",
     );
@@ -207,7 +217,7 @@ describe("계산 블록 깨기 화면", () => {
       [one(6, "purple", false, ["green", "teal"])],
     ]);
     render(<CrushGame grade="초3" seed={1} onDone={vi.fn()} />);
-    const tile = (text: string) => screen.getByText(text).closest("li")!;
+    const tile = (text: string) => tileOf(text)!;
     expect(tile("3+3")).toHaveAttribute("data-mix", "2");
     expect(tile("3+3")).toHaveTextContent("빨강 · 파랑 섞임, 안 켜짐");
     expect(
@@ -223,6 +233,13 @@ describe("계산 블록 깨기 화면", () => {
     fireEvent.change(input(), { target: { value: "6" } });
     fireEvent.submit(input().closest("form")!);
     expect(screen.getByRole("status")).toHaveTextContent("블록 5개가 터졌어요");
+    // 섞인 블록에는 함께 터지는 묶음 색(빨강 — 먼저 찾은 묶음)이 차오르고, 한 색 블록에는 없다.
+    expect(
+      [...tile("3+3").querySelectorAll("[data-color]")].map((slice) =>
+        slice.getAttribute("data-color"),
+      ),
+    ).toEqual(["red", "blue", "red"]);
+    expect(tile("1+1").querySelectorAll("[data-color]")).toHaveLength(0);
     expect(
       within(board())
         .getAllByRole("listitem")
@@ -283,7 +300,7 @@ describe("계산 블록 깨기 화면", () => {
     render(<CrushGame grade="초3" seed={1} onDone={vi.fn()} />);
     fireEvent.change(input(), { target: { value: "2" } });
     fireEvent.submit(input().closest("form")!);
-    const tile = () => screen.queryByText("1+1")?.closest("li");
+    const tile = () => tileOf("1+1");
     expect(tile()).toHaveTextContent("빨강, 켜짐");
     expect(tile()).not.toHaveAttribute("data-fading");
     act(() => vi.advanceTimersByTime(CRUSH_LIT_MS - 7_000));

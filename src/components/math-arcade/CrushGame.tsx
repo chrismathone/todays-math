@@ -343,6 +343,16 @@ export function CrushGame({
   const bursting = (stage?.groups.flat() ?? []).filter(
     ({ block }) => !burstingIds.has(block.id) && burstingIds.add(block.id),
   );
+  // 섞인 블록이 터질 때는 함께 터지는 묶음의 색이 아래에서 차오른다(원장님 12-15).
+  const fillColorOf = new Map<number, string>();
+  for (const group of stage?.groups ?? []) {
+    const shared = group
+      .map(({ block }) => crushColorsOf(block))
+      .reduce((left, right) => left.filter((color) => right.includes(color)));
+    for (const { block } of group)
+      if (crushColorsOf(block).length > 1 && !fillColorOf.has(block.id))
+        fillColorOf.set(block.id, shared[0]);
+  }
   const chain =
     stageIndex !== null && stageIndex > 0 && stage ? stageIndex + 1 : null;
   const message = reason
@@ -427,9 +437,23 @@ export function CrushGame({
                         aria-hidden="true"
                       />
                     ))}
-                  <span className={s.equation}>{cell.block.item.text}</span>
+                  {burstingIds.has(cell.block.id) &&
+                    fillColorOf.has(cell.block.id) && (
+                      <span
+                        className={s.fill}
+                        data-color={fillColorOf.get(cell.block.id)}
+                        aria-hidden="true"
+                      />
+                    )}
+                  {cell.block.lit ? (
+                    <span className={`${s.equation} ${s.solved}`}>
+                      {cell.block.item.answer}
+                    </span>
+                  ) : (
+                    <span className={s.equation}>{cell.block.item.text}</span>
+                  )}
                   <span className={s.srOnly}>
-                    {`, ${colorName(cell.block)}, ${cell.block.lit ? "켜짐" : "안 켜짐"}, 위에서 ${CRUSH_ROWS - cell.row}줄 왼쪽에서 ${cell.column + 1}칸`}
+                    {`, ${colorName(cell.block)}, ${cell.block.lit ? `켜짐, ${cell.block.item.text} 답 ${cell.block.item.answer}` : "안 켜짐"}, 위에서 ${CRUSH_ROWS - cell.row}줄 왼쪽에서 ${cell.column + 1}칸`}
                   </span>
                 </li>
               );

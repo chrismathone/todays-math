@@ -233,37 +233,37 @@
  * (가장 가까운 짝 CIEDE2000 36.6). 켜짐은 색을 바래지 않고 제 색 그대로 밝힌 데다 안쪽 빛줄을 둘러,
  * 켜진 블록이 늘 제 색의 꺼진 블록과 가장 가깝다. `--light` 는 켜진 면과 같은 색상의 밝은 값.
  */
-:is(.tile, .slice)[data-color="red"] {
+:is(.tile, .slice, .fill)[data-color="red"] {
   --art: url("../../../public/images/arcade/crush-block-red.webp");
   --art-lit: url("../../../public/images/arcade/crush-block-red-lit.webp");
   --light: #ff867a;
 }
 
-:is(.tile, .slice)[data-color="yellow"] {
+:is(.tile, .slice, .fill)[data-color="yellow"] {
   --art: url("../../../public/images/arcade/crush-block-yellow.webp");
   --art-lit: url("../../../public/images/arcade/crush-block-yellow-lit.webp");
   --light: #ffe576;
 }
 
-:is(.tile, .slice)[data-color="green"] {
+:is(.tile, .slice, .fill)[data-color="green"] {
   --art: url("../../../public/images/arcade/crush-block-green.webp");
   --art-lit: url("../../../public/images/arcade/crush-block-green-lit.webp");
   --light: #70eea4;
 }
 
-:is(.tile, .slice)[data-color="blue"] {
+:is(.tile, .slice, .fill)[data-color="blue"] {
   --art: url("../../../public/images/arcade/crush-block-blue.webp");
   --art-lit: url("../../../public/images/arcade/crush-block-blue-lit.webp");
   --light: #78a0ff;
 }
 
-:is(.tile, .slice)[data-color="purple"] {
+:is(.tile, .slice, .fill)[data-color="purple"] {
   --art: url("../../../public/images/arcade/crush-block-purple.webp");
   --art-lit: url("../../../public/images/arcade/crush-block-purple-lit.webp");
   --light: #ff9af0;
 }
 
-:is(.tile, .slice)[data-color="teal"] {
+:is(.tile, .slice, .fill)[data-color="teal"] {
   --art: url("../../../public/images/arcade/crush-block-teal.webp");
   --art-lit: url("../../../public/images/arcade/crush-block-teal-lit.webp");
   --light: #e0fdff;
@@ -339,6 +339,12 @@
   white-space: nowrap;
 }
 
+/* 켜진 블록은 식 대신 답을 크게 — 원장님 L3 «답이 보인다»(12-15). 색이 아니라 글 모양으로 켜짐이 갈린다. */
+.solved {
+  font-size: clamp(20px, 5.2cqw, 30px);
+  letter-spacing: 0;
+}
+
 @container (max-width: 330px) {
   .equation {
     transform: scaleX(0.83);
@@ -357,8 +363,29 @@
   animation-name: settle, light-on, none;
 }
 
+/* 터지는 블록은 모두 같은 때 사라진다 — 섞인 블록에 묶음 색이 다 차오른 뒤(터짐 단계 420ms 안). */
 .tile:where([data-bursting="true"]) {
   animation-name: none, light-on, dissolve;
+  animation-duration: 310ms, 180ms, 130ms;
+  animation-delay: 0ms, 0ms, 270ms;
+}
+
+/* 섞인 블록이 다른 색 묶음과 함께 터질 때 — 그 묶음 색의 켜진 그림이 아래에서 위로 차오른다(원장님 12-15). */
+.fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--art-lit) center / 100% 100% no-repeat;
+  animation: fill-up 260ms linear both;
+}
+
+@keyframes fill-up {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
 }
 
 @keyframes light-on {
@@ -518,7 +545,8 @@
 }
 
 .cabinet[data-reduced-motion="true"] .tile,
-.cabinet[data-reduced-motion="true"] .burst {
+.cabinet[data-reduced-motion="true"] .burst,
+.cabinet[data-reduced-motion="true"] .fill {
   animation: none;
   transition: none;
 }
@@ -526,7 +554,8 @@
 @media (prefers-reduced-motion: reduce) {
   .cabinet,
   .tile,
-  .burst {
+  .burst,
+  .fill {
     animation: none;
     transition: none;
   }
