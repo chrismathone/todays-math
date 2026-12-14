@@ -49,7 +49,7 @@ describe("학년별 추론 유형에 연결한 교재 핵심 개념", () => {
       );
       const entries = linked.families.filter((f) => f.course === grade);
       expect(new Set(entries.flatMap((f) => f.difficulties))).toEqual(
-        new Set(["심화중", "심화상"]),
+        new Set(["기본", "응용", "심화하", "심화중", "심화상"]),
       );
       for (const family of entries) {
         expect(family.concepts?.map((c) => c.id)).toEqual(

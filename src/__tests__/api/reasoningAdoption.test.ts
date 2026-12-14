@@ -113,6 +113,43 @@ afterEach(() => {
 });
 
 describe("교사가 선택한 서술형 보관", () => {
+  it.each([
+    ["기본", "rows"],
+    ["응용", "legend"],
+    ["심화하", "digits"],
+  ])(
+    "%s · 실제 유형의 난도와 맞는 요청만 재생성해 보관한다",
+    async (difficulty, suffix) => {
+      const current = await generateExamStudy({
+        ...recipe,
+        difficulty,
+        familyIds: ["reasoning-g3-foundation-" + suffix],
+        count: 1,
+      });
+      const item = current.questions[0];
+      const input = {
+        recipe: current.recipe,
+        expectedDigest: current.digest,
+        itemIds: [item.id],
+      };
+      for (const wrong of ["심화상", "연산"]) {
+        const result = await POST(
+          request({ ...input, recipe: { ...input.recipe, difficulty: wrong } }),
+        );
+        expect(result.status).toBe(400);
+      }
+      expect(fixture.store).not.toHaveBeenCalled();
+      expect((await POST(request(input))).status).toBe(200);
+      expect(fixture.store).toHaveBeenCalledWith(teacher.id, [
+        expect.objectContaining({
+          difficulty,
+          content: item.content,
+          solution: serializeNativeSolution(item.solution, item.rubric!),
+        }),
+      ]);
+    },
+  );
+
   it("packages the core concept files needed to verify exact lessons", () => {
     expect(config.outputFileTracingIncludes?.[path]).toContain(
       "./data/concept-blank/*.json",

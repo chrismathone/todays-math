@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { DIFFICULTY_LADDER } from "@/contracts/difficulty";
 import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
 import {
   EXAM_STUDY_LIMITS,
@@ -26,7 +27,7 @@ async function prepare({ figureSpec }: ExamStudyDraft) {
   return { ok: true as const, figureSvg: svg };
 }
 
-describe("심화 서술형 · 유형별 순환과 명시적 선택", () => {
+describe("서술형 추론 · 유형별 순환과 명시적 선택", () => {
   for (const course of grades) {
     const all = families
       .filter((f) => f.course === course)
@@ -79,7 +80,7 @@ describe("심화 서술형 · 유형별 순환과 명시적 선택", () => {
           );
           expect(result.questions).toHaveLength(group.length);
           const order = result.questions.map((q) =>
-            Number(q.difficulty === "심화상"),
+            DIFFICULTY_LADDER.indexOf(q.difficulty),
           );
           expect(order).toEqual([...order].sort());
           expect(new Set(result.questions.map((q) => q.familyId)).size).toBe(
