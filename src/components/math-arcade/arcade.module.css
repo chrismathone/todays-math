@@ -433,6 +433,22 @@ button.soundToggle[aria-pressed="true"]:hover {
   border-radius: 9px;
   background: #f1f6fc;
 }
+/*
+ * 고를 것이 넷 이상이면(블록 깨기 다섯 단계 — 2026-12-14) 좁은 화면에서는 한 줄에 하나씩 쌓는다.
+ * 다섯 칸을 한 줄에 두면 폰에서 «아주 쉬움» · «아주 어려움»이 잘린다. 셋까지는 지금처럼 한 줄.
+ */
+@media (max-width: 820px) {
+  .setupOptions[data-many] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .setupOptions[data-many] .setupOption {
+    grid-template-columns: 7.4em minmax(0, 1fr);
+    align-items: center;
+    column-gap: 8px;
+    padding: 5px 8px;
+  }
+}
 .setupOption:has(input:checked) {
   border-color: #1d5890;
   background: #dcefff;

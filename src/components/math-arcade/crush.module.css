@@ -227,40 +227,93 @@
   opacity: calc(1 - 0.72 * var(--fade, 0));
 }
 
-.tile[data-color="red"] {
-  --tile-art: url("../../../public/images/arcade/crush-block-red.webp");
+/* 색마다 그림 한 벌(꺼짐 · 켜짐). 섞인 블록의 조각(.slice)도 같은 그림을 쓴다. */
+:is(.tile, .slice)[data-color="red"] {
+  --art: url("../../../public/images/arcade/crush-block-red.webp");
+  --art-lit: url("../../../public/images/arcade/crush-block-red-lit.webp");
+  --light: #ff5b75;
 }
 
-.tile[data-color="yellow"] {
-  --tile-art: url("../../../public/images/arcade/crush-block-yellow.webp");
+:is(.tile, .slice)[data-color="yellow"] {
+  --art: url("../../../public/images/arcade/crush-block-yellow.webp");
+  --art-lit: url("../../../public/images/arcade/crush-block-yellow-lit.webp");
+  --light: #ffd457;
 }
 
-.tile[data-color="green"] {
-  --tile-art: url("../../../public/images/arcade/crush-block-green.webp");
+:is(.tile, .slice)[data-color="green"] {
+  --art: url("../../../public/images/arcade/crush-block-green.webp");
+  --art-lit: url("../../../public/images/arcade/crush-block-green-lit.webp");
+  --light: #5bee9a;
 }
 
-.tile[data-color="blue"] {
-  --tile-art: url("../../../public/images/arcade/crush-block-blue.webp");
+:is(.tile, .slice)[data-color="blue"] {
+  --art: url("../../../public/images/arcade/crush-block-blue.webp");
+  --art-lit: url("../../../public/images/arcade/crush-block-blue-lit.webp");
+  --light: #60bfff;
 }
 
-.tile[data-color="red"][data-lit="true"] {
-  --tile-art: url("../../../public/images/arcade/crush-block-red-lit.webp");
-  --tile-light: #ff5b75;
+:is(.tile, .slice)[data-color="purple"] {
+  --art: url("../../../public/images/arcade/crush-block-purple.webp");
+  --art-lit: url("../../../public/images/arcade/crush-block-purple-lit.webp");
+  --light: #c08bff;
 }
 
-.tile[data-color="yellow"][data-lit="true"] {
-  --tile-art: url("../../../public/images/arcade/crush-block-yellow-lit.webp");
-  --tile-light: #ffd457;
+:is(.tile, .slice)[data-color="teal"] {
+  --art: url("../../../public/images/arcade/crush-block-teal.webp");
+  --art-lit: url("../../../public/images/arcade/crush-block-teal-lit.webp");
+  --light: #5cf0ec;
 }
 
-.tile[data-color="green"][data-lit="true"] {
-  --tile-art: url("../../../public/images/arcade/crush-block-green-lit.webp");
-  --tile-light: #5bee9a;
+.tile {
+  --tile-art: var(--art);
 }
 
-.tile[data-color="blue"][data-lit="true"] {
-  --tile-art: url("../../../public/images/arcade/crush-block-blue-lit.webp");
-  --tile-light: #60bfff;
+.tile[data-lit="true"] {
+  --tile-art: var(--art-lit);
+  --tile-light: var(--light);
+}
+
+/*
+ * 섞인 블록(원장님 2026-12-14 «두세가지 색상을 같이 커버하는 블록») — 제 색 그림을 비스듬히 잘라 이어 붙인다.
+ * 그림은 색마다 한 벌뿐이고 자르기만 CSS 가 한다. 켜지면 조각마다 제 색의 켜진 그림 · 빛은 금빛.
+ */
+.tile[data-mix] {
+  --tile-art: none;
+}
+
+.tile[data-mix][data-lit="true"] {
+  --tile-light: #ffe27a;
+}
+
+.slice {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--art) center / 100% 100% no-repeat;
+}
+
+.tile[data-lit="true"] .slice {
+  background-image: var(--art-lit);
+}
+
+.tile[data-mix="2"] .slice:nth-child(1) {
+  clip-path: polygon(0 0, 58% 0, 42% 100%, 0 100%);
+}
+
+.tile[data-mix="2"] .slice:nth-child(2) {
+  clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%);
+}
+
+.tile[data-mix="3"] .slice:nth-child(1) {
+  clip-path: polygon(0 0, 40% 0, 27% 100%, 0 100%);
+}
+
+.tile[data-mix="3"] .slice:nth-child(2) {
+  clip-path: polygon(40% 0, 73% 0, 60% 100%, 27% 100%);
+}
+
+.tile[data-mix="3"] .slice:nth-child(3) {
+  clip-path: polygon(73% 0, 100% 0, 100% 100%, 60% 100%);
 }
 
 .tile[data-lit="true"] {

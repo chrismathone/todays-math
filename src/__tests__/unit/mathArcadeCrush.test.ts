@@ -2,14 +2,20 @@
 import { describe, expect, it } from "vitest";
 import {
   CRUSH_BLOCKS_PER_LEVEL,
+  CRUSH_COLORS,
   CRUSH_COLUMNS,
+  CRUSH_DIFFICULTIES,
+  CRUSH_DIFFICULTY_IDS,
   CRUSH_DROP_MS,
   CRUSH_DURATION_MS,
   CRUSH_LIT_MS,
   CRUSH_REFILL_BELOW,
   CRUSH_ROWS,
   crushAdvance,
+  crushColorsOf,
+  crushDifficulty,
   crushGroups,
+  crushPalette,
   crushStart,
   crushSubmit,
   crushSummary,
@@ -458,44 +464,47 @@ describe("계산 블록 판", () => {
     expect(crushSummary(end)?.reason).toBe("time");
   });
 
-  it("일곱 학년 700개 씨앗에서 첫 60초 내 3개 묶음이 없는 판이 1% 이하다", () => {
-    let noGroup = 0;
-    let total = 0;
-    for (const grade of RAIN_GRADES) {
-      for (let seed = 1; seed <= 100; seed++) {
-        let state = crushStart(grade, seed);
-        const hasSupply = () =>
-          crushGroups(
-            state.columns.map((pile) =>
-              pile.map((block) => ({ ...block, lit: true })),
-            ),
-          ).some((group) => group.length >= 3);
-        let found = hasSupply();
-        for (
-          let time = CRUSH_DROP_MS[0];
-          !found && !state.reason && time <= 60_000;
-          time += CRUSH_DROP_MS[0]
-        ) {
-          state = crushAdvance(state, time);
-          found = hasSupply();
+  it.each(CRUSH_DIFFICULTY_IDS)(
+    "일곱 학년 700개 씨앗에서 첫 60초 내 3개 묶음이 없는 판이 1% 이하다 — %s",
+    (difficulty) => {
+      let noGroup = 0;
+      let total = 0;
+      for (const grade of RAIN_GRADES) {
+        for (let seed = 1; seed <= 100; seed++) {
+          let state = crushStart(grade, seed, difficulty);
+          const hasSupply = () =>
+            crushGroups(
+              state.columns.map((pile) =>
+                pile.map((block) => ({ ...block, lit: true })),
+              ),
+            ).some((group) => group.length >= 3);
+          let found = hasSupply();
+          for (
+            let time = CRUSH_DROP_MS[0];
+            !found && !state.reason && time <= 60_000;
+            time += CRUSH_DROP_MS[0]
+          ) {
+            state = crushAdvance(state, time);
+            found = hasSupply();
+          }
+          noGroup += Number(!found);
+          total++;
         }
-        noGroup += Number(!found);
-        total++;
       }
-    }
-    expect(noGroup / total).toBeLessThanOrEqual(0.01);
-  });
+      expect(noGroup / total).toBeLessThanOrEqual(0.01);
+    },
+  );
 
   // 원장님 2026-12-12 «같은 답이 화면에 없도록 — 운 좋게 여러 번 답을 입력하지 않게».
   // 한 번 계산한 답(또는 흔한 수)을 되풀이해 치는 것만으로 블록이 켜지면 안 된다. 켜진 블록도 화면에 있으니 같이 센다.
-  it("판 위의 블록은 켜진 것까지 답이 모두 다르다 — 일곱 학년 · 세 난이도 · 넘칠 때까지", () => {
+  it("판 위의 블록은 켜진 것까지 답이 모두 다르다 — 일곱 학년 · 다섯 난이도 · 넘칠 때까지", () => {
     const duplicates: string[] = [];
     const check = (state: CrushState, where: string) => {
       const answers = state.columns.flat().map(({ item }) => item.answer);
       if (new Set(answers).size !== answers.length) duplicates.push(where);
     };
     for (const grade of RAIN_GRADES) {
-      for (const difficulty of ["easy", "normal", "hard"] as const) {
+      for (const difficulty of CRUSH_DIFFICULTY_IDS) {
         for (let seed = 1; seed <= 6; seed++) {
           // 짝수 씨앗은 아무것도 안 치는 학생(판이 넘칠 때까지 찬다) · 홀수는 3초마다 아무 블록이나 켜는 학생.
           const rng = arcadeRng(seed * 31);
@@ -524,6 +533,205 @@ describe("계산 블록 판", () => {
     const answers = state.columns.flat().map(({ item }) => item.answer);
     expect(answers.length).toBeGreaterThan(38);
     expect(new Set(answers).size).toBe(answers.length);
+  });
+});
+
+// 원장님 2026-12-14 «난이도를 5단계로» · «난이도 올라갈수록 블럭색상 다양하게» ·
+// «색상 섞인 블록도 있어서 두세가지 색상을 같이 커버하는 블록도» → 색 3 · 4 · 4 · 5 · 6, 보통부터 섞인 블록.
+describe("다섯 단계 · 블록 색 · 섞인 블록", () => {
+  const mixed = (
+    id: number,
+    colors: CrushBlock["color"][],
+    answer = id,
+    lit = false,
+  ): CrushBlock => ({
+    ...block(id, colors[0]!, answer, lit, lit ? 0 : undefined),
+    also: colors.slice(1),
+  });
+  /** 그 단계의 판에 나온 블록 — 시작 판과, 넘칠 때까지 떨어진 블록. */
+  const dealt = (difficulty: (typeof CRUSH_DIFFICULTY_IDS)[number]) => {
+    const blocks: CrushBlock[] = [];
+    for (let seed = 1; seed <= 40; seed++) {
+      let state = crushStart("초5", seed, difficulty);
+      const seen = new Set<number>();
+      for (let time = 0; !state.reason && time <= 120_000; time += 2_000) {
+        state = crushAdvance(state, time);
+        for (const cell of state.columns.flat()) {
+          if (seen.has(cell.id)) continue;
+          seen.add(cell.id);
+          blocks.push(cell);
+        }
+      }
+    }
+    return blocks;
+  };
+
+  it("다섯 단계의 이름 · 차례 · 색 수가 정해져 있고 모르는 값은 보통이다", () => {
+    expect(CRUSH_DIFFICULTY_IDS).toEqual([
+      "veryEasy",
+      "easy",
+      "normal",
+      "hard",
+      "veryHard",
+    ]);
+    expect(
+      CRUSH_DIFFICULTY_IDS.map((id) => CRUSH_DIFFICULTIES[id].label),
+    ).toEqual(["아주 쉬움", "쉬움", "보통", "어려움", "아주 어려움"]);
+    expect(CRUSH_DIFFICULTY_IDS.map((id) => crushPalette(id).length)).toEqual([
+      3, 4, 4, 5, 6,
+    ]);
+    expect(crushPalette("veryEasy")).toEqual(["red", "yellow", "blue"]);
+    expect(crushPalette("veryHard")).toEqual(CRUSH_COLORS);
+    for (const id of CRUSH_DIFFICULTY_IDS) expect(crushDifficulty(id)).toBe(id);
+    expect(crushDifficulty("extreme")).toBe("normal");
+    expect(crushDifficulty(undefined)).toBe("normal");
+  });
+
+  it("단계가 오를수록 시작 줄은 같거나 많고 모든 낙하 간격은 같거나 짧다", () => {
+    CRUSH_DIFFICULTY_IDS.slice(1).forEach((id, i) => {
+      const lower = CRUSH_DIFFICULTIES[CRUSH_DIFFICULTY_IDS[i]!];
+      const upper = CRUSH_DIFFICULTIES[id];
+      expect(upper.startRows).toBeGreaterThanOrEqual(lower.startRows);
+      upper.dropMs.forEach((ms, level) =>
+        expect(ms).toBeLessThan(lower.dropMs[level]!),
+      );
+    });
+  });
+
+  it("판에는 그 단계의 색만 나오고 색을 다 쓴다 · 섞인 블록은 보통부터 · 세 색은 아주 어려움에만", () => {
+    for (const difficulty of CRUSH_DIFFICULTY_IDS) {
+      const palette = crushPalette(difficulty);
+      const blocks = dealt(difficulty);
+      const colors = new Set(blocks.flatMap((cell) => crushColorsOf(cell)));
+      expect([...colors].sort(), difficulty).toEqual([...palette].sort());
+      const sizes = new Set(blocks.map((cell) => crushColorsOf(cell).length));
+      const expected =
+        difficulty === "veryHard"
+          ? [1, 2, 3]
+          : difficulty === "normal" || difficulty === "hard"
+            ? [1, 2]
+            : [1];
+      expect([...sizes].sort(), difficulty).toEqual(expected);
+      for (const cell of blocks) {
+        const own = crushColorsOf(cell);
+        // 섞인 블록의 색은 서로 다르고 그 단계의 색 안에 있다.
+        expect(new Set(own).size).toBe(own.length);
+        expect(own.every((color) => palette.includes(color))).toBe(true);
+        if (own.length === 1) expect(cell.also).toBeUndefined();
+      }
+    }
+  });
+
+  it("섞인 블록은 가끔 나온다 — 블록 백에 넷에서 스물 사이(보통 · 어려움 · 아주 어려움)", () => {
+    for (const difficulty of ["normal", "hard", "veryHard"] as const) {
+      const blocks = dealt(difficulty);
+      const share =
+        blocks.filter((cell) => crushColorsOf(cell).length > 1).length /
+        blocks.length;
+      expect(share, difficulty).toBeGreaterThan(0.04);
+      expect(share, difficulty).toBeLessThan(0.2);
+    }
+  });
+
+  it("섞인 블록은 가진 색 어느 묶음에도 들어 두 묶음이 함께 터지고, 터진 블록은 한 번만 센다", () => {
+    // 빨강 둘 · [빨강 · 파랑] · 파랑 둘이 한 줄. 가운데를 켜면 빨강 셋 · 파랑 셋이 함께 터진다.
+    const start = game([
+      [block(1, "red", 11, true)],
+      [block(2, "red", 12, true)],
+      [mixed(3, ["red", "blue"], 13)],
+      [block(4, "blue", 14, true)],
+      [block(5, "blue", 15, true)],
+    ]);
+    const result = crushSubmit(start, "13");
+    expect(result.kind).toBe("burst");
+    if (result.kind !== "burst") return;
+    expect(result.stages).toHaveLength(1);
+    expect(
+      result.stages[0]!.groups.map((group) =>
+        group.map(({ block: cell }) => cell.id).sort(),
+      ),
+    ).toEqual([
+      [1, 2, 3],
+      [3, 4, 5],
+    ]);
+    expect(result.state).toMatchObject({
+      clearedBlocks: 5,
+      clearedGroups: 2,
+      largestGroup: 3,
+      score: 60,
+    });
+    expect(count(result.state)).toBe(0);
+  });
+
+  it("섞인 블록이 두 색을 하나로 잇지는 않는다 — 빨강 · [빨강 · 파랑] · 파랑은 터지지 않는다", () => {
+    const start = game([
+      [block(1, "red", 11, true)],
+      [mixed(2, ["red", "blue"], 12)],
+      [block(3, "blue", 13, true)],
+    ]);
+    const result = crushSubmit(start, "12");
+    expect(result.kind).toBe("lit");
+    expect(
+      crushGroups(result.state.columns).map((group) => group.length),
+    ).toEqual([2, 2]);
+  });
+
+  it("세 색 블록은 세 묶음 어디에도 들고 다른 섞인 블록과도 같은 색으로 이어진다", () => {
+    const start = game([
+      [mixed(1, ["green", "purple"], 11, true)],
+      [mixed(2, ["red", "green", "teal"], 12)],
+      [block(3, "green", 13, true)],
+      [block(4, "teal", 14, true)],
+    ]);
+    const result = crushSubmit(start, "12");
+    expect(result.kind).toBe("burst");
+    if (result.kind !== "burst") return;
+    expect(
+      result.stages[0]!.groups.map((group) =>
+        group.map(({ block: cell }) => cell.id).sort(),
+      ),
+    ).toEqual([[1, 2, 3]]);
+    expect(count(result.state)).toBe(1);
+  });
+
+  it("같은 답이면 켜진 이웃과 색을 하나라도 나눠 가진 블록을 먼저 켠다", () => {
+    const start = game([
+      [block(1, "red", 7)],
+      [mixed(2, ["yellow", "blue"], 7)],
+      [block(3, "blue", 9, true)],
+    ]);
+    expect(crushSubmit(start, "7")).toMatchObject({
+      kind: "lit",
+      block: { id: 2 },
+    });
+  });
+
+  it("섞인 블록을 켜면 그 블록이 든 묶음 모두의 기다림을 새로 센다", () => {
+    const start = {
+      ...game([
+        [block(1, "red", 11, true, 0)],
+        [mixed(2, ["red", "blue"], 12)],
+        [block(3, "blue", 13, true, 0)],
+      ]),
+      elapsedMs: 5_000,
+    };
+    const result = crushSubmit(start, "12");
+    expect(
+      result.state.columns.flat().map((cell) => [cell.id, cell.litAtMs]),
+    ).toEqual([
+      [1, 5_000],
+      [2, 5_000],
+      [3, 5_000],
+    ]);
+  });
+
+  it("쉬움은 다섯 단계 전의 쉬움과 같다 — 네 색 · 섞임 없음", () => {
+    expect(CRUSH_DIFFICULTIES.easy).toMatchObject({
+      startRows: 3,
+      dropMs: [8700, 7700, 6700, 5800, 5100, 4500, 3900],
+      colors: 4,
+      mixChance: 0,
+    });
   });
 });
 

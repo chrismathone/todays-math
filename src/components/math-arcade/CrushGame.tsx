@@ -16,6 +16,7 @@ import {
   CRUSH_DIFFICULTIES,
   CRUSH_DURATION_MS,
   CRUSH_ROWS,
+  crushColorsOf,
   crushFadeAtMs,
   crushStart,
   crushSubmit,
@@ -46,7 +47,16 @@ const COLOR_NAME: Record<CrushColor, string> = {
   yellow: "노랑",
   green: "초록",
   blue: "파랑",
+  purple: "보라",
+  teal: "청록",
 };
+
+/** 화면 읽기 프로그램에 읽히는 색 — 섞인 블록은 «빨강 · 파랑 섞임». */
+function colorName(block: CrushBlock): string {
+  const colors = crushColorsOf(block);
+  const names = colors.map((color) => COLOR_NAME[color]).join(" · ");
+  return colors.length > 1 ? `${names} 섞임` : names;
+}
 const TICK_MS = 100;
 const BURST_STAGE_MS = 420;
 const FINISH_HOLD_MS = 650;
@@ -328,8 +338,11 @@ export function CrushGame({
     pile.map((block, row) => ({ block, column, row })),
   );
   blocks.sort((a, b) => b.row - a.row || a.column - b.column);
-  const bursting = stage?.groups.flat() ?? [];
-  const burstingIds = new Set(bursting.map(({ block }) => block.id));
+  // 섞인 블록은 두 묶음에 함께 들 수 있다 — 터지는 블록은 한 번씩만.
+  const burstingIds = new Set<number>();
+  const bursting = (stage?.groups.flat() ?? []).filter(
+    ({ block }) => !burstingIds.has(block.id) && burstingIds.add(block.id),
+  );
   const chain =
     stageIndex !== null && stageIndex > 0 && stage ? stageIndex + 1 : null;
   const message = reason
@@ -392,20 +405,31 @@ export function CrushGame({
           >
             {blocks.map((cell) => {
               const fade = fadeOf(cell.block, state.elapsedMs);
+              const colors = crushColorsOf(cell.block);
               return (
                 <li
                   key={cell.block.id}
                   className={s.tile}
                   data-color={cell.block.color}
+                  data-mix={colors.length > 1 ? colors.length : undefined}
                   data-lit={cell.block.lit}
                   data-dropped={cell.block.id > startingBlocks || undefined}
                   data-bursting={burstingIds.has(cell.block.id) || undefined}
                   data-fading={fade ? true : undefined}
                   style={cellStyle(cell, fade)}
                 >
+                  {colors.length > 1 &&
+                    colors.map((color) => (
+                      <span
+                        key={color}
+                        className={s.slice}
+                        data-color={color}
+                        aria-hidden="true"
+                      />
+                    ))}
                   <span className={s.equation}>{cell.block.item.text}</span>
                   <span className={s.srOnly}>
-                    {`, ${COLOR_NAME[cell.block.color]}, ${cell.block.lit ? "켜짐" : "안 켜짐"}, 위에서 ${CRUSH_ROWS - cell.row}줄 왼쪽에서 ${cell.column + 1}칸`}
+                    {`, ${colorName(cell.block)}, ${cell.block.lit ? "켜짐" : "안 켜짐"}, 위에서 ${CRUSH_ROWS - cell.row}줄 왼쪽에서 ${cell.column + 1}칸`}
                   </span>
                 </li>
               );

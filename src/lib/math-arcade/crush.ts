@@ -8,31 +8,69 @@ export const CRUSH_DURATION_MS = 180_000;
 export const CRUSH_DROP_MS = [
   8000, 7000, 6000, 5100, 4400, 3800, 3200,
 ] as const;
+/**
+ * 다섯 단계(원장님 2026-12-14 «난이도를 5단계로» · «난이도 올라갈수록 블럭색상 다양하게» ·
+ * «색상 섞인 블록도 있어서 두세가지 색상을 같이 커버하는 블록도»).
+ * 색은 3 → 4 → 4 → 5 → 6 으로 늘고, 보통부터 두 색 블록 · 아주 어려움에는 세 색 블록이 섞여 나온다.
+ * 섞인 블록은 가진 색 어느 묶음에도 든다 — 색이 늘어 묶음이 어려워진 만큼 다리가 된다.
+ * 쉬움은 다섯 단계 전의 «쉬움» 그대로다(네 색 · 섞임 없음 · 같은 씨앗이면 같은 판).
+ */
 export const CRUSH_DIFFICULTIES = {
+  veryEasy: {
+    label: "아주 쉬움",
+    description: "세 가지 색이 아주 천천히 내려와요.",
+    startRows: 3,
+    dropMs: [9400, 8400, 7400, 6500, 5800, 5200, 4600],
+    colors: 3,
+    mixChance: 0,
+    tripleShare: 0,
+  },
   easy: {
     label: "쉬움",
-    description: "블록이 적고 천천히 내려와요.",
+    description: "네 가지 색이 천천히 내려와요.",
     startRows: 3,
     dropMs: [8700, 7700, 6700, 5800, 5100, 4500, 3900],
+    colors: 4,
+    mixChance: 0,
+    tripleShare: 0,
   },
   normal: {
     label: "보통",
-    description: "네 줄에서 시작해요.",
+    description: "두 색이 섞인 블록도 나와요.",
     startRows: CRUSH_START_ROWS,
     dropMs: CRUSH_DROP_MS,
+    colors: 4,
+    mixChance: 0.1,
+    tripleShare: 0,
   },
   hard: {
     label: "어려움",
-    description: "블록이 많고 빠르게 내려와요.",
+    description: "다섯 가지 색이 빠르게 내려와요.",
     startRows: 5,
     dropMs: [7300, 6300, 5300, 4400, 3700, 3100, 2500],
+    colors: 5,
+    mixChance: 0.12,
+    tripleShare: 0,
+  },
+  veryHard: {
+    label: "아주 어려움",
+    description: "여섯 가지 색 · 세 색 블록도 나와요.",
+    startRows: 5,
+    dropMs: [7000, 6000, 5000, 4200, 3500, 2900, 2400],
+    colors: 6,
+    mixChance: 0.15,
+    tripleShare: 0.35,
   },
 } as const;
 export type CrushDifficulty = keyof typeof CRUSH_DIFFICULTIES;
 export const CRUSH_LEVELS = CRUSH_DROP_MS.length;
 
+export const CRUSH_DIFFICULTY_IDS = Object.keys(
+  CRUSH_DIFFICULTIES,
+) as CrushDifficulty[];
+
 export function crushDifficulty(value: string | undefined): CrushDifficulty {
-  return value === "easy" || value === "hard" ? value : "normal";
+  return CRUSH_DIFFICULTY_IDS.find((id) => id === value) ?? "normal";
 }
 
 export const CRUSH_BLOCKS_PER_LEVEL = 7;
@@ -52,12 +90,31 @@ export const CRUSH_LIT_MS = 20_000;
  * 블록이 적으면 같은 색 셋이 이어지기 어려워 켠 블록이 묶음을 못 이루고 사라진다.
  */
 export const CRUSH_REFILL_BELOW = 12;
-const COLORS = ["red", "yellow", "green", "blue"] as const;
+/** 단계마다 앞에서부터 이만큼 쓴다(`colors`). 세 색은 빨강 · 노랑 · 파랑 — 가장 잘 갈리는 셋. */
+export const CRUSH_COLORS = [
+  "red",
+  "yellow",
+  "green",
+  "blue",
+  "purple",
+  "teal",
+] as const;
+const THREE_COLORS = ["red", "yellow", "blue"] as const;
 
-export type CrushColor = (typeof COLORS)[number];
+export type CrushColor = (typeof CRUSH_COLORS)[number];
+
+export function crushPalette(
+  difficulty: CrushDifficulty,
+): readonly CrushColor[] {
+  const { colors } = CRUSH_DIFFICULTIES[difficulty];
+  return colors === 3 ? THREE_COLORS : CRUSH_COLORS.slice(0, colors);
+}
+
 export type CrushBlock = {
   readonly id: number;
+  /** 첫 색. 섞인 블록이면 `also` 에 나머지 색(한두 개)이 있다. */
   readonly color: CrushColor;
+  readonly also?: readonly CrushColor[];
   readonly item: CrushItem;
   readonly lit: boolean;
   /** 켠 시각(판 시작부터 ms). 켜진 블록에만 있다 — 없으면 0으로 본다. */
@@ -137,30 +194,45 @@ function neighbors(
   });
 }
 
-/** 상하좌우로 이어진 같은 색의 켜진 블록만 묶는다. */
+export const crushColorsOf = (block: CrushBlock): readonly CrushColor[] =>
+  block.also?.length ? [block.color, ...block.also] : [block.color];
+
+const hasColor = (block: CrushBlock, color: CrushColor) =>
+  block.color === color || (block.also?.includes(color) ?? false);
+
+const shareColor = (a: CrushBlock, b: CrushBlock) =>
+  crushColorsOf(a).some((color) => hasColor(b, color));
+
+/**
+ * 상하좌우로 이어진 같은 색의 켜진 블록을 색마다 묶는다. 섞인 블록은 가진 색마다 그 색 묶음에 든다 —
+ * 빨강 · 파랑 블록 하나가 빨강 묶음과 파랑 묶음에 함께 들 수 있다(두 묶음이 같이 터진다).
+ * 한 색만 가진 블록은 꼭 한 묶음에 든다(하나짜리 묶음 포함).
+ */
 export function crushGroups(board: CrushBoard): CrushPosition[][] {
   const groups: CrushPosition[][] = [];
-  const seen = new Set<number>();
-  board.forEach((blocks, column) => {
-    blocks.forEach((block, row) => {
-      if (!block.lit || seen.has(block.id)) return;
-      const group: CrushPosition[] = [{ column, row, block }];
-      seen.add(block.id);
-      for (const position of group) {
-        for (const next of neighbors(board, position.column, position.row)) {
-          if (
-            !next.block.lit ||
-            next.block.color !== block.color ||
-            seen.has(next.block.id)
-          )
-            continue;
-          seen.add(next.block.id);
-          group.push(next);
+  for (const color of CRUSH_COLORS) {
+    const seen = new Set<number>();
+    board.forEach((blocks, column) => {
+      blocks.forEach((block, row) => {
+        if (!block.lit || !hasColor(block, color) || seen.has(block.id)) return;
+        const group: CrushPosition[] = [{ column, row, block }];
+        seen.add(block.id);
+        for (const position of group) {
+          for (const next of neighbors(board, position.column, position.row)) {
+            if (
+              !next.block.lit ||
+              !hasColor(next.block, color) ||
+              seen.has(next.block.id)
+            )
+              continue;
+            seen.add(next.block.id);
+            group.push(next);
+          }
         }
-      }
-      groups.push(group);
+        groups.push(group);
+      });
     });
-  });
+  }
   return groups;
 }
 
@@ -177,17 +249,31 @@ function addBlock(
   const pile = state.columns[column]!;
   if (pile.length === CRUSH_ROWS) return { ...state, reason: "overflow" };
   const nearby = neighbors(state.columns, column, pile.length);
-  const color =
-    nearby.length && rng.next() < CRUSH_NEIGHBOR_CHANCE
-      ? rng.pick(nearby).block.color
-      : rng.pick(COLORS);
+  const { mixChance, tripleShare } = CRUSH_DIFFICULTIES[state.difficulty];
+  const palette = crushPalette(state.difficulty);
+  let color: CrushColor;
+  if (nearby.length && rng.next() < CRUSH_NEIGHBOR_CHANCE) {
+    // 섞인 이웃이면 그 색 가운데 하나를 잇는다. 한 색 이웃은 난수를 더 쓰지 않는다(쉬움은 옛 판 그대로).
+    const colors = crushColorsOf(rng.pick(nearby).block);
+    color = colors.length === 1 ? colors[0]! : rng.pick(colors);
+  } else color = rng.pick(palette);
+  // 섞임이 없는 단계는 난수를 더 쓰지 않는다.
+  let also: CrushColor[] | undefined;
+  if (mixChance > 0 && rng.next() < mixChance) {
+    const size = tripleShare > 0 && rng.next() < tripleShare ? 2 : 1;
+    const rest = palette.filter((other) => other !== color);
+    also = [];
+    while (also.length < size && rest.length)
+      also.push(...rest.splice(rng.int(0, rest.length - 1), 1));
+  }
   // 판에 있는 답(켜진 블록 포함)은 다시 내지 않는다 — 같은 답을 되풀이해 치는 것만으로 켜지지 않게.
   const taken = new Set(
     state.columns.flatMap((blocks) => blocks.map(({ item }) => item.answer)),
   );
-  const block = {
+  const block: CrushBlock = {
     id: state.nextId,
     color,
+    ...(also ? { also } : {}),
     item: crushItem(state.grade, rng, taken),
     lit: false,
   };
@@ -253,7 +339,10 @@ function dropInterval(state: CrushState, level = state.level): number {
   return CRUSH_DIFFICULTIES[state.difficulty].dropMs[level - 1]!;
 }
 
-/** 켜진 같은 색 3개 이상 묶음을 연쇄가 멎을 때까지 터뜨리고, 집계 · 레벨 · 다음 낙하 시각을 맞춘다. */
+/**
+ * 켜진 같은 색 3개 이상 묶음을 연쇄가 멎을 때까지 터뜨리고, 집계 · 레벨 · 다음 낙하 시각을 맞춘다.
+ * 섞인 블록이 두 묶음에 함께 들면 묶음마다 점수를 매기고, 터진 블록 수는 한 번만 센다.
+ */
 function settle(
   state: CrushState,
   board: CrushBoard,
@@ -409,8 +498,7 @@ function answerPosition(
       const position = { column, row, block };
       if (
         neighbors(board, column, row).some(
-          ({ block: adjacent }) =>
-            adjacent.lit && adjacent.color === block.color,
+          ({ block: adjacent }) => adjacent.lit && shareColor(adjacent, block),
         )
       ) {
         return position;
@@ -447,10 +535,12 @@ export function crushSubmit(state: CrushState, raw: string): CrushResult {
   );
   // 같은 색으로 이어진 켜진 묶음이 자랐다 — 묶음 전체의 기다림을 새로 센다.
   // 묶음을 키워 가는 학생은 기다리게 하고, 더 자랄 수 없는 블록만 시간이 지나 사라진다.
+  // 섞인 블록이면 그 블록이 든 묶음(색마다 하나)을 모두 새로 센다.
   const grown = new Set(
     crushGroups(lit)
-      .find((group) => group.some((cell) => cell.block.id === block.id))
-      ?.map((cell) => cell.block.id),
+      .filter((group) => group.some((cell) => cell.block.id === block.id))
+      .flat()
+      .map((cell) => cell.block.id),
   );
   const columns = lit.map((pile) =>
     pile.map((cell) =>

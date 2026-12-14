@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CrushArcadeEnd } from "@/components/math-arcade/ArcadeEnd";
 import {
   CRUSH_DIFFICULTIES,
+  CRUSH_DIFFICULTY_IDS,
   crushAdvance,
   crushStart,
   type CrushSummary,
@@ -39,7 +40,7 @@ describe("계산 블록 깨기의 오락실 연결", () => {
     expect(ARCADE_GAMES.crush?.name).toBe("계산 블록 깨기");
   });
 
-  it("보통 판은 그대로이고 쉬움과 어려움은 시작 줄과 모든 낙하 간격이 다르다", () => {
+  it("보통 판의 속도는 그대로이고 쉬움과 어려움은 시작 줄과 모든 낙하 간격이 다르다 · 다섯 단계 모두 시작 줄대로 놓인다", () => {
     expect(CRUSH_DIFFICULTIES.normal).toMatchObject({
       startRows: 4,
       dropMs: [8000, 7000, 6000, 5100, 4400, 3800, 3200],
@@ -52,7 +53,7 @@ describe("계산 블록 깨기의 오락실 연결", () => {
       expect(easy.dropMs[i]).toBeGreaterThan(ms);
       expect(hard.dropMs[i]).toBeLessThan(ms);
     });
-    for (const difficulty of ["easy", "normal", "hard"] as const) {
+    for (const difficulty of CRUSH_DIFFICULTY_IDS) {
       const settings = CRUSH_DIFFICULTIES[difficulty];
       const start = crushStart("초5", 920, difficulty);
       const count = settings.startRows * 6;
@@ -68,11 +69,12 @@ describe("계산 블록 깨기의 오락실 연결", () => {
 
   it("학년과 난이도별로 결과를 저장하고 새 열쇠에서 점수로 최고 기록을 보존한다", () => {
     const condition = crushRecordCondition("초5", "hard");
+    // v3 — 2026-12-14 다섯 단계 · 섞인 블록으로 같은 이름의 단계도 규칙이 바뀌었다.
     expect(arcadeRecordKey("crush", condition)).toBe(
-      "math-arcade:v2:crush:초5::hard",
+      "math-arcade:v3:crush:초5::hard",
     );
     localStorage.setItem(
-      "math-arcade:v1:crush:초5::hard",
+      "math-arcade:v2:crush:초5::hard",
       JSON.stringify({ best: summary, last: summary }),
     );
     expect(readCrushRecord(localStorage, condition)).toBeNull();

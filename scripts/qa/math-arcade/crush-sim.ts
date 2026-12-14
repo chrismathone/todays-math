@@ -1,8 +1,10 @@
 import {
   CRUSH_DIFFICULTIES,
+  CRUSH_DIFFICULTY_IDS,
   CRUSH_DURATION_MS,
   CRUSH_LEVELS,
   crushAdvance,
+  crushColorsOf,
   crushStart,
   crushSubmit,
   type CrushDifficulty,
@@ -29,7 +31,14 @@ function answerChoices({ columns }: CrushState) {
         columns[column + 1]?.[row],
       ];
       if (
-        neighbors.some((other) => other?.lit && other.color === block.color)
+        // 섞인 블록은 색을 하나라도 나눠 가지면 이웃이다(2026-12-14).
+        neighbors.some(
+          (other) =>
+            other?.lit &&
+            crushColorsOf(other).some((color) =>
+              crushColorsOf(block).includes(color),
+            ),
+        )
       ) {
         adjacent.push(block.item.answer);
       }
@@ -140,7 +149,7 @@ for (const seconds of answerSeconds) {
   console.log(
     "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
   );
-  for (const difficulty of ["easy", "normal", "hard"] as const) {
+  for (const difficulty of CRUSH_DIFFICULTY_IDS) {
     for (const targetNeighbors of [false, true]) {
       const rounds = Array.from({ length: ROUNDS }, (_, index) =>
         play(index + 1, difficulty, targetNeighbors, seconds * 1_000),

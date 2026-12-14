@@ -347,10 +347,12 @@ describe("오락실의 준비, 확정 전이와 이 기기의 효과음", () => 
       fireEvent.change(field, { target: { value } });
       fireEvent.submit(field.closest("form")!);
     }
-    // 판에는 같은 답이 둘 없다 — 파란 6×8(48)이 연쇄의 둘째 단계를 잇는다.
-    for (const value of ["17", "7", "42", "22", "30", "48", "3"]) answer(value);
+    // 판에는 같은 답이 둘 없다. 보통 판은 2026-12-14 부터 섞인 블록이 나와 판이 바뀌었다 —
+    // 이 일곱을 켜 두면 «6»이 빨강 묶음을 터뜨리고, 그 자리로 내려온 켜진 블록이 둘째 단계를 잇는다
+    // (씨앗 1 · 초5 · 보통 판에서 엔진으로 찾은 차례).
+    for (const value of ["4", "38", "5", "15", "9", "16", "25"]) answer(value);
     expect(world.played).toEqual(Array(7).fill(SOUND_URLS.correct));
-    answer("10");
+    answer("6");
     const streaks = () =>
       world.played.filter((cue) => cue === sample("streak"));
     expect(streaks()).toHaveLength(1);

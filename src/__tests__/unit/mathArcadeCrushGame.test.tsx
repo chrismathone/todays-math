@@ -182,6 +182,58 @@ describe("계산 블록 깨기 화면", () => {
     },
   );
 
+  // 원장님 2026-12-14 «색상 섞인 블록도 있어서 두세가지 색상을 같이 커버하는 블록도».
+  it("섞인 블록은 색마다 조각을 그리고 «빨강 · 파랑 섞임»으로 읽힌다 · 두 묶음이 함께 터져도 블록은 한 번씩 센다", () => {
+    vi.useFakeTimers();
+    const one = (
+      id: number,
+      color: CrushBlock["color"],
+      lit: boolean,
+      also?: CrushBlock["also"],
+    ): CrushBlock => ({
+      id,
+      color,
+      ...(also ? { also } : {}),
+      lit,
+      ...(lit ? { litAtMs: 0 } : {}),
+      item: { text: `${id}+${id}`, answer: id * 2, kind: "test" },
+    });
+    fixture([
+      [one(1, "red", true)],
+      [one(2, "red", true)],
+      [one(3, "red", false, ["blue"])],
+      [one(4, "blue", true)],
+      [one(5, "blue", true)],
+      [one(6, "purple", false, ["green", "teal"])],
+    ]);
+    render(<CrushGame grade="초3" seed={1} onDone={vi.fn()} />);
+    const tile = (text: string) => screen.getByText(text).closest("li")!;
+    expect(tile("3+3")).toHaveAttribute("data-mix", "2");
+    expect(tile("3+3")).toHaveTextContent("빨강 · 파랑 섞임, 안 켜짐");
+    expect(
+      [...tile("3+3").querySelectorAll("[data-color]")].map((slice) =>
+        slice.getAttribute("data-color"),
+      ),
+    ).toEqual(["red", "blue"]);
+    expect(tile("6+6")).toHaveAttribute("data-mix", "3");
+    expect(tile("6+6")).toHaveTextContent("보라 · 초록 · 청록 섞임");
+    expect(tile("1+1")).not.toHaveAttribute("data-mix");
+    expect(tile("1+1").querySelectorAll("[data-color]")).toHaveLength(0);
+
+    fireEvent.change(input(), { target: { value: "6" } });
+    fireEvent.submit(input().closest("form")!);
+    expect(screen.getByRole("status")).toHaveTextContent("블록 5개가 터졌어요");
+    expect(
+      within(board())
+        .getAllByRole("listitem")
+        .filter((item) => item.hasAttribute("data-bursting")),
+    ).toHaveLength(5);
+    expect(screen.getByText("점수").nextElementSibling).toHaveTextContent("60");
+    act(() => vi.advanceTimersByTime(420));
+    expect(within(board()).getAllByRole("listitem")).toHaveLength(1);
+    expect(screen.getByRole("status")).toHaveTextContent("블록 5개가 터졌어요");
+  });
+
   it("헛입력은 블록 하나를 떨어뜨리고 틀을 흔든다 · 연달아 틀려도 다시 흔든다", async () => {
     fixture(BLOCKS.map((block) => [block]));
     const user = userEvent.setup();

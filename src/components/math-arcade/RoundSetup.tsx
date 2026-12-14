@@ -102,6 +102,7 @@ export function RoundSetup({
               <legend>{label}</legend>
               <div
                 className={s.setupOptions}
+                data-many={options.length > 3 || undefined}
                 style={
                   {
                     "--setup-option-count": options.length,
