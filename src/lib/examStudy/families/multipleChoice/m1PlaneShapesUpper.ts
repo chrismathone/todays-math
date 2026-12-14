@@ -20,7 +20,7 @@ export const M1_PLANE_SHAPES_UPPER_MCQ = [
         stem: `두 직선이 점 $\\mathrm{O}$에서 만난다. 한 직선 위에 점 $\\mathrm{A},\\mathrm{O},\\mathrm{D}$가 이 순서로 있고, 다른 직선 위에 점 $\\mathrm{B},\\mathrm{O},\\mathrm{C}$가 이 순서로 있다. $\\overline{\\mathrm{OA}}=\\overline{\\mathrm{OD}}=${a}$, $\\overline{\\mathrm{OB}}=\\overline{\\mathrm{OC}}=${b}$이고 삼각형 $\\mathrm{AOB}$의 둘레가 $${P}$일 때, $\\overline{\\mathrm{CD}}+\\overline{\\mathrm{AD}}$는?`,
         answer: c + 2 * a,
         distractors: [c, c + a, P, P + a],
-        solution: `$\\angle\\mathrm{AOB}$와 $\\angle\\mathrm{DOC}$는 맞꼭지각이고, 그 각을 끼는 두 변은 각각 길이가 같다. 따라서 $\triangle\\mathrm{AOB}\\cong\triangle\\mathrm{DOC}$이다. $\\overline{\\mathrm{AB}}=${P}-${a}-${b}=${c}$이며 대응변인 $\\overline{\\mathrm{CD}}$도 $${c}$이다. $\\overline{\\mathrm{AD}}=\\overline{\\mathrm{AO}}+\\overline{\\mathrm{OD}}=${2 * a}$이므로 두 길이의 합은 $${c + 2 * a}$이다.`,
+        solution: `$\\angle\\mathrm{AOB}$와 $\\angle\\mathrm{DOC}$는 맞꼭지각이고, 그 각을 끼는 두 변은 각각 길이가 같다. 따라서 $\\triangle\\mathrm{AOB}\\cong\\triangle\\mathrm{DOC}$이다. $\\overline{\\mathrm{AB}}=${P}-${a}-${b}=${c}$이며 대응변인 $\\overline{\\mathrm{CD}}$도 $${c}$이다. $\\overline{\\mathrm{AD}}=\\overline{\\mathrm{AO}}+\\overline{\\mathrm{OD}}=${2 * a}$이므로 두 길이의 합은 $${c + 2 * a}$이다.`,
       };
     },
     solve(stem) {

@@ -27,9 +27,9 @@ import type {
   PracticeRunView,
 } from "./types";
 import type { SendRun } from "./PracticeItemFlow";
-import { sameLetter } from "./dictationInput";
+import { hangulToKeys, sameLetter } from "./dictationInput";
 import { showSpeakers, speakerName } from "./labels";
-import { Step } from "./parts";
+import { SpeedPicker, Step } from "./parts";
 import s from "./practice.module.css";
 
 type Sheet = NonNullable<PracticeRunView["dictation"]>["sheet"][number];
@@ -239,6 +239,8 @@ export function PracticeDictation({
   const dictation = run.dictation!;
   const sheet = dictation.sheet;
   const advanced = dictation.form === "advanced";
+  // 수정안은 한글 자판으로 쳐도 같은 자리의 영문 키로 받는다(원장님 2026-12-14) — 안내 줄 없이
+  const convertHangul = run.revised === true;
   const scored = sheet.filter((x) => x.answers.length > 0).map((x) => x.index);
   const side = sideOf(sheet.map((x) => x.speaker));
   const named = showSpeakers(sheet.map((x) => x.speaker));
@@ -365,7 +367,7 @@ export function PracticeDictation({
     let next = cursorRef.current;
     let foreignSeen = false;
     let typed = false;
-    for (const ch of Array.from(text)) {
+    for (const ch of Array.from(convertHangul ? hangulToKeys(text) : text)) {
       if (/\s/.test(ch)) continue;
       if (isForeign(ch)) {
         foreignSeen = true;
@@ -421,7 +423,8 @@ export function PracticeDictation({
       composing.current ||
       (event.nativeEvent as InputEvent).isComposing === true
     ) {
-      if (Array.from(event.target.value).some(isForeign)) setForeign(true);
+      if (!convertHangul && Array.from(event.target.value).some(isForeign))
+        setForeign(true);
       return;
     }
     // 폰 자판은 keydown 이 «Unidentified» 라 글자는 여기서 받는다 · 칸은 늘 비워 둔다
@@ -461,6 +464,7 @@ export function PracticeDictation({
     <>
       {header}
       <Step>받아쓰기 · {advanced ? "심화형" : "기본형"}</Step>
+      {convertHangul ? <SpeedPicker player={player} /> : null}
       <div ref={chatRef} className={`${s.grow} ${s.chat}`}>
         {/* 입력 칸은 하나 — 지금 말풍선의 자리로 옮겨 다닌다(말풍선의 글줄은 label 로 이 칸을 가리킨다) */}
         <input
@@ -525,6 +529,8 @@ export function PracticeDictation({
               ) : (
                 <Line sheet={x} advanced={advanced} mode={mode} />
               )}
+              {/* 수정안 — 해석을 처음부터(원장님 2026-12-14) */}
+              {x.ko ? <p className={s.ko}>{x.ko}</p> : null}
               {isCurrent ? (
                 <>
                   {foreign ? (

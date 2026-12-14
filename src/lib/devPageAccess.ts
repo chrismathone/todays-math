@@ -24,15 +24,29 @@
  */
 import { auth } from "@/lib/auth";
 import { canUseDevLauncher } from "@/lib/devLauncher/access";
+import { isListeningDemoViewer } from "@/lib/listeningDemoViewer";
 
 export async function devPageVisible(
   opts: { directorOnly?: boolean } = {},
-  { requireSuperAdmin = false } = {},
+  {
+    requireSuperAdmin = false,
+    listeningDemo = false,
+  }: {
+    requireSuperAdmin?: boolean;
+    /** 듣기평가 연습 시연 — `LISTENING_DEMO_VIEWER_IDS` 의 계정도 연다(`listeningDemoViewer.ts`) */
+    listeningDemo?: boolean;
+  } = {},
 ): Promise<boolean> {
   // 운영 자료를 읽는 시연은 검수 스위치와 개발 서버에서도 원장 세션을 확인한다.
   if (requireSuperAdmin) {
     const user = (await auth())?.user;
-    return Boolean(user?.id && canUseDevLauncher(user));
+    return Boolean(
+      user?.id &&
+      (canUseDevLauncher(user) ||
+        (listeningDemo &&
+          user.role !== "reviewer" &&
+          isListeningDemoViewer(user.id))),
+    );
   }
   // 개발·시험에서는 늘 연다 — 이 화면들의 본래 자리다.
   if (process.env.NODE_ENV !== "production") return true;

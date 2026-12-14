@@ -41,6 +41,10 @@ export interface SegmentPlayer {
   stop(): void;
   /** 누름 안에서 불러 소리를 깨운다 — 폰 브라우저는 누름 밖의 첫 재생을 막는다. 한 번 깨면 다시 하지 않는다. */
   unlock(): void;
+  /** 빠르기(수정안의 배속 — 원장님 2026-12-14) · 틀고 있는 것에도 바로. 없는 재생기(시험의 가짜)는 1배속 */
+  setRate?(rate: number): void;
+  /** 지금 빠르기 */
+  rate?(): number;
 }
 
 /** 구간 끝을 이만큼 앞에서 끊는다 — 다음 문장의 첫소리가 새지 않게(재생기 시각은 수십 ms 늦게 온다) */
@@ -61,6 +65,7 @@ const SILENT =
 export function createAudioSegmentPlayer(): SegmentPlayer {
   let audio: HTMLAudioElement | null = null;
   let unlocked = false;
+  let speed = 1;
   // 깨우기의 멈춤은 그 뒤에 진짜 재생이 없었을 때만 — 늦게 풀린 깨우기가 막 시작한 문장을 끊었다(2026-12-11 실측)
   let plays = 0;
   /** 지금 재생을 끝내는 손 — 끝(true) · 멈춤(false) · 실패(거절) */
@@ -104,6 +109,14 @@ export function createAudioSegmentPlayer(): SegmentPlayer {
       audio?.pause();
       current?.finish(false);
     },
+    setRate(rate) {
+      speed = rate;
+      if (audio) {
+        audio.defaultPlaybackRate = rate;
+        audio.playbackRate = rate;
+      }
+    },
+    rate: () => speed,
     play(url, startMs, endMs, onTick) {
       plays++;
       const a = element();
@@ -169,6 +182,8 @@ export function createAudioSegmentPlayer(): SegmentPlayer {
           if (timer) clearTimeout(timer);
           timer = null;
           a.currentTime = startMs / 1000;
+          a.defaultPlaybackRate = speed;
+          a.playbackRate = speed;
           a.play().then(
             () => {
               if (current !== own) return;

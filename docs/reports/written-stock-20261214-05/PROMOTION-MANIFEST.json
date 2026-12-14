@@ -1,0 +1,429 @@
+{
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/problems/reasoning/adopt",
+    "contentType": "application/json"
+  },
+  "requests": [
+    {
+      "grade": "중1",
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 9,
+          "course": "중1",
+          "familyIds": [
+            "reasoning-m1-stock-linked-multiples"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화하"
+        },
+        "expectedDigest": "56b51ce84f308ecd733077f93f467cf45a7a0cc1852bf6a3a98573610d1cb1b9",
+        "itemIds": [
+          "exam-study:c73587d2494ae3736964ccb706b93201"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:dadd6dc86a0e532996532333f7af13dc18eb32ba3d6793bbbb9c11555997e812",
+          "lessonKey": "중1::1. 소인수분해::공배수와 최소공배수",
+          "contentDigest": "f1daa364df1e200dd75daadf5c1cb2880b873fb4ec546ef1af709fd4411dae7b",
+          "difficulty": "심화하"
+        }
+      ]
+    },
+    {
+      "grade": "중2",
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 8,
+          "course": "중2",
+          "familyIds": [
+            "reasoning-m2-stock-restore-cycle"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화하"
+        },
+        "expectedDigest": "ef404e26698bfc68569c63ec5d6284298b3d75a6cf630d2150e5bd8ff9ac891c",
+        "itemIds": [
+          "exam-study:6be815379b1dbe6b6a6e33eeabd3e671"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:0e8f741430617822feab50b1df3fa79f342d51b0e3bc71df74ed9e706e4d4290",
+          "lessonKey": "중2::1. 수와 식::순환소수",
+          "contentDigest": "451517453ca9e38d0697d040d5028e0871bee6fc13ba44ac8d6f9028174eccaa",
+          "difficulty": "심화하"
+        }
+      ]
+    },
+    {
+      "grade": "중3",
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 8,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-box-counterexamples"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화하"
+        },
+        "expectedDigest": "0d8f31d23ec86436f20a5ec25be0eb2da333c06f75753959c34010d6a715c98a",
+        "itemIds": [
+          "exam-study:9047e198ac02447aff2f59b4da11ef6a"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:f8d1c2c7843d7861151ecf6cd260865ded360201bc3fa1201fe655246efef0b1",
+          "lessonKey": "중3::7. 통계::상자그림",
+          "contentDigest": "d197fcc9163cb533cbded53be988b908094d532b33d972c2290e0e7afcc77040",
+          "difficulty": "심화하"
+        }
+      ]
+    },
+    {
+      "grade": "중2",
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 6,
+          "course": "중2",
+          "familyIds": [
+            "reasoning-m2-stock-system-checksum"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화하"
+        },
+        "expectedDigest": "e3feef5873520fff06b907adefec0e116e4ea9bee055a47fa97a159a9bfe5f59",
+        "itemIds": [
+          "exam-study:1a7af6ce771578015ea96b325e0a804f"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:1cfb2359ba7cf10f59ca42639f8516eb6c9324b9877874e18352e0e0928fe35f",
+          "lessonKey": "중2::3. 방정식::연립방정식의 풀이의 응용",
+          "contentDigest": "26e9ac4e79bdf638a6061539d8a0e895dca649a148aec1393b42e0d04392ab04",
+          "difficulty": "심화하"
+        }
+      ]
+    },
+    {
+      "grade": "중2",
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 8,
+          "course": "중2",
+          "familyIds": [
+            "reasoning-m2-stock-system-trace"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화하"
+        },
+        "expectedDigest": "9beac998d9b1c4dc9a3adaad5332275128fc0e2ae1d598c38c07bb59eded7b8b",
+        "itemIds": [
+          "exam-study:e9a59006b25f5abf4ed88125c6eb75a1"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:91d8c0c0e31241eab93f36811a937d4b9af964cd09d446e9bf9e415da9064fa9",
+          "lessonKey": "중2::3. 방정식::연립방정식의 풀이의 응용",
+          "contentDigest": "107c8c18f004b528a0537979a473317ab56827ea04b7c6688eba2da8df901680",
+          "difficulty": "심화하"
+        }
+      ]
+    },
+    {
+      "grade": "중1",
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 4,
+          "course": "중1",
+          "familyIds": [
+            "reasoning-m1-stock-proportion-offset-readout"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화하"
+        },
+        "expectedDigest": "02a022e7a2d8ad6220cde361eae5794228370fdc0e2a3e58d5be22bf79d921fa",
+        "itemIds": [
+          "exam-study:a1b940ba995eacacc8aaaabf48d957d9"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:70a403d241bc36561393738f4e760d92bb40ebb603a3c842fef0dbc457922807",
+          "lessonKey": "중1::4. 그래프와 비례::정비례 관계 y=ax의 그래프",
+          "contentDigest": "094625dd6134b1539f49918db29a536d2584a0b2b71c41c7f5dafb5411a2b992",
+          "difficulty": "심화하"
+        }
+      ]
+    },
+    {
+      "grade": "중1",
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 9,
+          "course": "중1",
+          "familyIds": [
+            "reasoning-m1-stock-frequency-split"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화하"
+        },
+        "expectedDigest": "6e9a0e40fb8f8a5561983decb9ac04ff118182a509ce92db8be6a5cffb0dc879",
+        "itemIds": [
+          "exam-study:fb077b29390d58f8b2bf6f287fa6ca98"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:cb4192a787debc5b9df84ef4ea82fa555803f951c29da317cf959fde69b34c4a",
+          "lessonKey": "중1::8. 통계::도수분포표",
+          "contentDigest": "990d76860388be2c07bfbd2348fccdac54fab612b209de230fc1527376da0566",
+          "difficulty": "심화하"
+        }
+      ]
+    },
+    {
+      "grade": "중3",
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 4,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-parabola-swapped-intervals"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화하"
+        },
+        "expectedDigest": "3a80d603cc5d6faa48c5ed5df48b899b1ed428b36c2421e3de6d6990932ace4e",
+        "itemIds": [
+          "exam-study:f8ba3e1f2fbac3b0a534acf72ca31fb9"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:ff79ae1387d8de6ebd2005f08824578ae5f5d51714df133963c6f7ba3efa950b",
+          "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+          "contentDigest": "193dfb87200cd6ac198c77265965d43466f8c215392a41a9e356df7b40cc8020",
+          "difficulty": "심화하"
+        }
+      ]
+    },
+    {
+      "grade": "중3",
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 4,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-scatter-label-switch"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화하"
+        },
+        "expectedDigest": "29ad68a1289cae2279a553a6fabd829e4d17f1420c30d4857aa8a1aef71d4646",
+        "itemIds": [
+          "exam-study:1947f217888f2b375afbdb294b224518"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:bcceaba75383199a136c48109b10d0f3cd7a321ec4b3db946ce75fea27388101",
+          "lessonKey": "중3::7. 통계::산점도와 상관관계",
+          "contentDigest": "df08465056cf73b9b4c70efa078a124b219238ec6a28d990e1286e45cd9c5cd6",
+          "difficulty": "심화하"
+        }
+      ]
+    },
+    {
+      "grade": "중1",
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 5,
+          "course": "중1",
+          "familyIds": [
+            "reasoning-m1-stock-division-swapped-or-doubled"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화하"
+        },
+        "expectedDigest": "d09e071db0934128e9d5ddedb40450cc75bbc65e226f27539c0d123b3baafc77",
+        "itemIds": [
+          "exam-study:754287af88d77ea09b020e891bb6829b"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:18716a43b95def0f1f0b1f3bc8be367f15392cacef634bf06c29b59b4ef30d45",
+          "lessonKey": "중1::2. 정수와 유리수::유리수의 나눗셈",
+          "contentDigest": "dbd9066cd1bdd76bf6e600159b8f5dee385a8669314d6cce0358891d25f8e4a8",
+          "difficulty": "심화하"
+        }
+      ]
+    },
+    {
+      "grade": "중1",
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 10,
+          "course": "중1",
+          "familyIds": [
+            "reasoning-m1-stock-lines-shared-perpendicular"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화하"
+        },
+        "expectedDigest": "d771f6a1a0f997d8f8fc73e3cb6af59fb1b9d306865cc4bd860090a75c0f39a9",
+        "itemIds": [
+          "exam-study:0edc1567bb1abed596a255a1edf86e36"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:c1d42f31e0e9f29e8aa5449df95c45a0f8e90c81c22e53878c0f2df7d6c93a01",
+          "lessonKey": "중1::5. 기본 도형::두 직선의 위치 관계",
+          "contentDigest": "b6a9b41195ac517e73e84f97e21ab872e98567703c2eb116e55ae6b80fbfa811",
+          "difficulty": "심화하"
+        }
+      ]
+    },
+    {
+      "grade": "중2",
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 4,
+          "course": "중2",
+          "familyIds": [
+            "reasoning-m2-stock-parallel-height-from-split-areas"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화하"
+        },
+        "expectedDigest": "d4b5df89d71ce38e64c3f8fcf0627cc68de76e5548ff1e425a9791c900b529af",
+        "itemIds": [
+          "exam-study:67df4b2824ac93fb6c9f6e3536072ea1"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:d3bb9342f2bd632750be9957f53922d0b40da871dfc723bff99da1e2aa7e5396",
+          "lessonKey": "중2::5. 도형의 성질::평행선과 삼각형의 넓이",
+          "contentDigest": "95e28efe5ca6c0f5eaeb338053019118d98a15af36fb5a97983476c49725aec0",
+          "difficulty": "심화하"
+        }
+      ]
+    },
+    {
+      "grade": "중2",
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 4,
+          "course": "중2",
+          "familyIds": [
+            "reasoning-m2-stock-probability-restore-die-threshold"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화하"
+        },
+        "expectedDigest": "9ce6d600909d26f30314a080490106bf2e6b6e790027d1f348dfc3a1691faf87",
+        "itemIds": [
+          "exam-study:98727b2fa45c57ab090100f70209bcce"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:041ff10d11b72d37a40b03bc2db3dc4ae8e235b70fa22ef363487d855ae723a9",
+          "lessonKey": "중2::9. 확률::확률의 계산",
+          "contentDigest": "ff9fd66af49dba8a69009dade245662e64954186923b01f0e107faa442cf4f7a",
+          "difficulty": "심화하"
+        }
+      ]
+    },
+    {
+      "grade": "중3",
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 11,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-tangent-radius-and-contact-chord"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화하"
+        },
+        "expectedDigest": "76dd2ee6876abef8384d80c2f28264d3ca268e9cf0c85e830055d43c4c58d314",
+        "itemIds": [
+          "exam-study:638265046ea4396cbff61ed709f9d9cf"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:958c814b2b57c220f969b40cebf6c7e5191694a7f0a2b35356607da8ab01f8f9",
+          "lessonKey": "중3::6. 원의 성질::원의 접선",
+          "contentDigest": "e4a7446fcd860df56d9ad2889720e62e0a4e9126b92d916ec1832ae1aa9dccfc",
+          "difficulty": "심화하"
+        }
+      ]
+    },
+    {
+      "grade": "중3",
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 3,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-variance-restore-two-records"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화하"
+        },
+        "expectedDigest": "fbbb0cbf1fdcd75c7216bc0171c69dbc957a906ab1ed568606d2a23736871f2c",
+        "itemIds": [
+          "exam-study:656428c454cdea156425a8bd27a4993a"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:7d42f745b350fd7f64923a40521eb638894409bb9ab03d22adb224ebdec9b048",
+          "lessonKey": "중3::7. 통계::대푯값과 산포도",
+          "contentDigest": "eb2222b654d126d2709e9089812e8097f5b791a8718cf36462f07535ab0268b6",
+          "difficulty": "심화하"
+        }
+      ]
+    }
+  ]
+}

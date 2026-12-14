@@ -38,6 +38,12 @@ export interface ItemFlowPolicy {
    * 종류 기본값). 이 칸이 없는 옛 상태는 `manual`.
    */
   relistenAdvance?: PracticeRelistenAdvance;
+  /**
+   * 수정안(원장님 2026-12-14 · 시연 «수정안» 줄에서만 켠다) — 듣는 동안 문제와 보기를 보이고 듣는 도중에도 답한다.
+   * 맞히면 끝 · 틀리면 문장 다시 듣기 없이 곧장 받아쓰기(해석을 처음부터 보인다) · 받아쓰기는 기본형만.
+   * 없으면 지금 흐름 그대로.
+   */
+  revised?: boolean;
 }
 
 export interface ItemShape {
@@ -128,10 +134,23 @@ const reject = (code: ItemFlowRejection): ItemFlowResult => ({
 
 export function startItem(
   item: ItemShape,
-  policy: ItemFlowPolicy,
+  given: ItemFlowPolicy,
   now: string,
   carried?: { examId: string },
 ): ItemFlowState {
+  // 수정안은 받아쓰기 기본형만(원장님 2026-12-14 «받아쓰기 심화형 제거»)
+  const policy: ItemFlowPolicy = given.revised
+    ? { ...given, dictationForm: "basic" }
+    : given;
+  // 수정안에서 실전의 틀린 문항을 잇는 판은 곧장 받아쓰기부터
+  if (carried && policy.revised)
+    return {
+      ...startItem(item, { ...policy, revised: false }, now, carried),
+      policy,
+      phase: policy.dictationScope === "none" ? "done" : "dictation",
+      practice: null,
+      finishedAt: policy.dictationScope === "none" ? now : null,
+    };
   return {
     v: 1,
     // 실전에서 틀린 문항을 잇는 판은 다시 듣기 첫 라운드부터(학생 Hi-fi 최종 17 — 실전에서 이미 들었다 · 검토 B1)
@@ -178,15 +197,22 @@ export function advanceItem(
   switch (event.type) {
     case "listened":
       if (state.phase !== "listen") return reject("OUT_OF_ORDER");
+      // 수정안은 배속(최대 1.75배)이 있어 음원 길이보다 일찍 끝난다 — 이른 한계를 보지 않는다
       if (
+        !state.policy.revised &&
         ms(now) <
-        ms(state.startedAt) + state.item.audioMs - PRACTICE_AUDIO_TOLERANCE_MS
+          ms(state.startedAt) + state.item.audioMs - PRACTICE_AUDIO_TOLERANCE_MS
       )
         return reject("TOO_EARLY");
       return { ok: true, state: { ...state, phase: "question" } };
 
     case "answer": {
-      if (state.phase !== "question") return reject("OUT_OF_ORDER");
+      // 수정안은 실전처럼 듣는 도중에도 답한다(원장님 2026-12-14 «듣기 · 문제 함께»)
+      if (
+        state.phase !== "question" &&
+        !(state.phase === "listen" && state.policy.revised)
+      )
+        return reject("OUT_OF_ORDER");
       if (
         !Number.isInteger(event.choice) ||
         event.choice < 1 ||
@@ -199,6 +225,23 @@ export function advanceItem(
       const firstAnsweredAt = state.firstAnsweredAt ?? now;
       if (event.choice !== state.item.answer) {
         const wrongCount = state.wrongCount + 1;
+        // 수정안 — 문장 다시 듣기 없이 곧장 받아쓰기(다시 풀지 않는다)
+        if (state.policy.revised) {
+          const wrong = {
+            ...state,
+            answers,
+            firstTryCorrect,
+            firstAnsweredAt,
+            wrongCount,
+            practice: null,
+          };
+          return {
+            ok: true,
+            state: needsDictation(wrong)
+              ? { ...wrong, phase: "dictation" }
+              : finish(wrong, now),
+          };
+        }
         return {
           ok: true,
           state: {
@@ -224,7 +267,8 @@ export function advanceItem(
         firstAnsweredAt,
         practice: null,
       };
-      if (!needsDictation(answered))
+      // 수정안은 맞히면 받아쓰기 없이 끝(원장님 2026-12-14 «맞힌 뒤 받아쓰기 없애»)
+      if (state.policy.revised || !needsDictation(answered))
         return { ok: true, state: finish(answered, now) };
       return { ok: true, state: { ...answered, phase: "dictation" } };
     }

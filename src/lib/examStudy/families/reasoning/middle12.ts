@@ -45,3 +45,5 @@ export { m2MiddleLessons } from "./lessons/m2Middle";
 export { m1HighLessons } from "./lessons/m1High";
 export { m2HighLessons } from "./lessons/m2High";
 export { m2StandardLessons } from "./lessons/m2Standard";
+export { m1StockFamilies } from "./stock/m1";
+export { m2StockFamilies } from "./stock/m2";

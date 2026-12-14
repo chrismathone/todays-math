@@ -30,7 +30,7 @@ import {
   type LocalPracticeSets,
 } from "./practiceLocalSource";
 
-export type PracticeDevStageGroup = "self" | "exam" | "homework";
+export type PracticeDevStageGroup = "self" | "exam" | "revised" | "homework";
 
 /** 단계 — 차례가 곧 띠의 차례 */
 export const PRACTICE_DEV_STAGES = [
@@ -51,6 +51,11 @@ export const PRACTICE_DEV_STAGES = [
   { id: "exam-pair", group: "exam", label: "한 화면 두 물음" },
   { id: "exam-end", group: "exam", label: "실전 결과" },
   { id: "exam-wrong", group: "exam", label: "틀린 문항 연습" },
+  // 수정안(원장님 2026-12-14) — 듣는 동안 문제 · 틀리면 곧장 받아쓰기(해석 처음부터) · 기본형만. 혼자 연습 · 실전처럼은 그대로
+  { id: "rev-start", group: "revised", label: "처음부터 · 학생처럼" },
+  { id: "rev-listen", group: "revised", label: "듣기 · 문제 함께" },
+  { id: "rev-wrong", group: "revised", label: "틀린 뒤 받아쓰기 · 해석" },
+  { id: "rev-item-end", group: "revised", label: "문항 끝 · 기록" },
   { id: "homework", group: "homework", label: "숙제 시작" },
   { id: "homework-dictation-retry", group: "homework", label: "받아쓰기 다시" },
 ] as const satisfies readonly {
@@ -86,7 +91,7 @@ export function devStageAvailable(
   set: PracticeDevSetSummary | undefined,
   homework: LocalPracticeHomework | null,
 ): boolean {
-  if (stage === "list") return true;
+  if (stage === "list" || stage === "rev-start") return true;
   if (stage === "homework" || stage === "homework-dictation-retry")
     return !!homework;
   if (!set) return false;
@@ -98,6 +103,8 @@ export interface PreparedDevStage {
   source: PracticeSource;
   /** 화면이 그 자리에서 열 것 — 목록이면 null */
   open: PracticeDevOpen | null;
+  /** 수정안을 학생처럼 처음부터 — 화면 전체를 수정안으로 연다 */
+  revised?: boolean;
 }
 
 /**
@@ -149,6 +156,7 @@ export async function prepareDevStage(
   };
 
   if (input.stage === "list") return { source, open: null };
+  if (input.stage === "rev-start") return { source, open: null, revised: true };
   if (input.stage === "homework") return { source, open: { at: "homework" } };
 
   const summaries = await catalog.summaries();
@@ -254,7 +262,31 @@ export async function prepareDevStage(
     form,
   });
 
+  const revisedStart = (itemId: string) =>
+    local.startRun({ setId, itemId, dictationForm: "basic", revised: true });
+  const forRevised = (): PracticeDevOpen => ({
+    at: "item",
+    setId,
+    number: item!.number,
+    form: "basic",
+    revised: true,
+  });
+
   switch (input.stage) {
+    case "rev-listen":
+      return { source, open: forRevised() };
+    case "rev-wrong": {
+      const run = await revisedStart(item!.itemId);
+      await ev(run, { type: "answer", choice: wrongOf(item!.itemId) });
+      return { source, open: forRevised() };
+    }
+    case "rev-item-end": {
+      let run = await revisedStart(item!.itemId);
+      run = await ev(run, { type: "answer", choice: wrongOf(item!.itemId) });
+      if (run.phase === "dictation") run = await dictate(run, "half");
+      pinned = { itemId: run.itemId, runId: run.runId };
+      return { source, open: forRevised() };
+    }
     case "listen":
       return { source, open: forItem() };
     case "question":
