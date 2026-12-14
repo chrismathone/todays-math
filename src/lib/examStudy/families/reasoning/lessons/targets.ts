@@ -7348,6 +7348,131 @@ export const lessonTargets = {
     section: "1-6-1 직육면체의 겉넓이 구하는 방법",
     concepts: ["e6-1-6-1-c1", "e6-1-6-1-c2", "e6-1-6-1-c3"],
   },
+  "g6-lesson-access-fraction-pieces": {
+    grade: "초6",
+    section: "2-1-2 분모가 다른 (분수)÷(분수) 알아보기",
+    concepts: ["e6-2-1-2-c1", "e6-2-1-2-c2", "e6-2-1-2-c3"],
+  },
+  "g6-lesson-access-correct-leftover": {
+    grade: "초6",
+    section: "2-2-5 나누어 주고 남는 양 알아보기",
+    concepts: ["e6-2-2-5-c1", "e6-2-2-5-c2", "e6-2-2-5-c3"],
+  },
+  "g6-lesson-access-last-carton": {
+    grade: "초6",
+    section: "2-2-5 나누어 주고 남는 양 알아보기",
+    concepts: ["e6-2-2-5-c1", "e6-2-2-5-c2"],
+  },
+  "g6-lesson-access-brick-wall": {
+    grade: "초6",
+    section: "2-3-1 어느 방향에서 보았는지 알아보기",
+    concepts: ["e6-2-3-1-c1", "e6-2-3-1-c2"],
+  },
+  "g6-lesson-access-reversed-outline": {
+    grade: "초6",
+    section: "2-3-1 어느 방향에서 보았는지 알아보기",
+    concepts: ["e6-2-3-1-c1", "e6-2-3-1-c2", "e6-2-3-1-c3"],
+  },
+  "g6-lesson-access-unseen-support": {
+    grade: "초6",
+    section: "2-3-2 쌓은 모양과 쌓기나무의 개수 알아보기 (1)",
+    concepts: ["e6-2-3-2-c2", "e6-2-3-2-c3"],
+  },
+  "g6-lesson-access-footprint-profile": {
+    grade: "초6",
+    section: "2-3-3 쌓은 모양과 쌓기나무의 개수 알아보기 (2)",
+    concepts: ["e6-2-3-3-c1", "e6-2-3-3-c2"],
+  },
+  "g6-lesson-access-elbow-height": {
+    grade: "초6",
+    section: "2-3-3 쌓은 모양과 쌓기나무의 개수 알아보기 (2)",
+    concepts: ["e6-2-3-3-c1", "e6-2-3-3-c2", "e6-2-3-3-c3"],
+  },
+  "g6-lesson-access-top-label-total": {
+    grade: "초6",
+    section: "2-3-4 쌓은 모양과 쌓기나무의 개수 알아보기 (3)",
+    concepts: ["e6-2-3-4-c1", "e6-2-3-4-c2"],
+  },
+  "g6-lesson-access-upper-row": {
+    grade: "초6",
+    section: "2-3-5 쌓은 모양과 쌓기나무의 개수 알아보기 (4)",
+    concepts: ["e6-2-3-5-c1", "e6-2-3-5-c2", "e6-2-3-5-c3"],
+  },
+  "g6-lesson-access-level-rebuild": {
+    grade: "초6",
+    section: "2-3-5 쌓은 모양과 쌓기나무의 개수 알아보기 (4)",
+    concepts: ["e6-2-3-5-c2", "e6-2-3-5-c3"],
+  },
+  "g6-lesson-access-join-bars": {
+    grade: "초6",
+    section: "2-3-6 여러 가지 모양 만들기",
+    concepts: ["e6-2-3-6-c1", "e6-2-3-6-c2"],
+  },
+  "g6-lesson-access-same-rate": {
+    grade: "초6",
+    section: "2-4-1 비의 성질 알아보기",
+    concepts: ["e6-2-4-1-c3", "e6-2-4-1-c5"],
+  },
+  "g6-lesson-access-simplify-pair": {
+    grade: "초6",
+    section: "2-4-2 간단한 자연수의 비로 나타내기",
+    concepts: ["e6-2-4-2-c1", "e6-2-4-2-c2", "e6-2-4-2-c3"],
+  },
+  "g6-lesson-access-matching-length-units": {
+    grade: "초6",
+    section: "2-4-2 간단한 자연수의 비로 나타내기",
+    concepts: ["e6-2-4-2-c1", "e6-2-4-2-c2"],
+  },
+  "g6-lesson-access-equal-ratios": {
+    grade: "초6",
+    section: "2-4-3 비례식 알아보기",
+    concepts: ["e6-2-4-3-c1", "e6-2-4-3-c2", "e6-2-4-3-c3", "e6-2-4-3-c6"],
+  },
+  "g6-lesson-access-inside-outside": {
+    grade: "초6",
+    section: "2-4-4 비례식의 성질 알아보기",
+    concepts: ["e6-2-4-4-c1", "e6-2-4-4-c2", "e6-2-4-4-c3"],
+  },
+  "g6-lesson-access-photo-proportion": {
+    grade: "초6",
+    section: "2-4-4 비례식의 성질 알아보기",
+    concepts: ["e6-2-4-4-c1", "e6-2-4-4-c2", "e6-2-4-4-c3"],
+  },
+  "g6-lesson-access-team-shares": {
+    grade: "초6",
+    section: "2-4-5 비례배분",
+    concepts: ["e6-2-4-5-c1", "e6-2-4-5-c2", "e6-2-4-5-c3"],
+  },
+  "g6-lesson-access-unequal-allocation": {
+    grade: "초6",
+    section: "2-4-5 비례배분",
+    concepts: ["e6-2-4-5-c1", "e6-2-4-5-c3"],
+  },
+  "g6-lesson-access-rim-and-radius": {
+    grade: "초6",
+    section: "2-5-2 원주와 지름 구하기",
+    concepts: ["e6-2-5-2-c1", "e6-2-5-2-c2", "e6-2-5-2-c3"],
+  },
+  "g6-lesson-access-circle-between": {
+    grade: "초6",
+    section: "2-5-3 원의 넓이 어림하기",
+    concepts: ["e6-2-5-3-c2"],
+  },
+  "g6-lesson-access-circle-grid": {
+    grade: "초6",
+    section: "2-5-3 원의 넓이 어림하기",
+    concepts: ["e6-2-5-3-c1", "e6-2-5-3-c3"],
+  },
+  "g6-lesson-access-radius-twice": {
+    grade: "초6",
+    section: "2-5-4 원의 넓이 구하는 방법 알아보기",
+    concepts: ["e6-2-5-4-c2"],
+  },
+  "g6-lesson-access-cylinder-paper": {
+    grade: "초6",
+    section: "2-6-2 원기둥의 전개도 알아보기",
+    concepts: ["e6-2-6-2-c1", "e6-2-6-2-c2", "e6-2-6-2-c3"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
