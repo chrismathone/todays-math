@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { mkdir, readFile } from "node:fs/promises";
+import { basename, dirname, resolve } from "node:path";
 import { verifyDraft } from "@/lib/examStudy/evidence";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
-import { contentDigest } from "@/lib/examStudy/identity";
-import { basename, dirname } from "node:path";
+import { contentDigest, sha256 } from "@/lib/examStudy/identity";
 import {
   candidateId,
   editorialSolution,
@@ -14,17 +13,21 @@ import {
 } from "./catalog";
 import { prototypes } from "./prototypes";
 import { additionalThinLessonTasks } from "./additionalThinLessons";
+import { groupedThinLessonTasks } from "./groupedThinLessons";
+import { readObjectiveStock } from "./objectiveStock";
 import { thinLessonTasks } from "./thinLessons";
 import { writeArtifact } from "./review";
 import { matchesTaskShape, possibleRepeat, statementKeys } from "./shape";
 
 async function main() {
-  const [destination, base, retained] = process.argv.slice(2);
+  const [destination, base, retained, later, objectivePath] =
+    process.argv.slice(2);
   assert(
     destination,
     "Provide an output directory and optionally the 02 baseline directory.",
   );
   const folder = resolve(destination);
+  if (later) assert(base && retained && objectivePath);
   const baseline = base ? resolve(base) : folder;
   if (base) assert.notEqual(folder, baseline);
   type EarlierRow = {
@@ -42,32 +45,40 @@ async function main() {
       difficulty: string;
       secured: number;
       remaining: number;
+      distinctBank: number;
     }[];
     candidates: EarlierRow[];
   } = JSON.parse(await readFile(resolve(baseline, "batch.json"), "utf8"));
-  const retainedRows = retained
-    ? (JSON.parse(await readFile(retained, "utf8")) as {
-        summary: { sourceBatch: string; cumulative: number };
-        candidates: (EarlierRow & { reviewStatus: string })[];
-      })
-    : undefined;
-  const settled =
-    retainedRows?.candidates.filter((row) => row.reviewStatus === "pending") ??
-    [];
+  const retainedPaths = [retained, later].filter(Boolean);
+  const settled: EarlierRow[] = [];
+  for (const path of retainedPaths) {
+    const previous = JSON.parse(await readFile(path, "utf8")) as {
+      summary: { sourceBatch: string; cumulative: number };
+      candidates: (EarlierRow & { reviewStatus: string })[];
+    };
+    assert.equal(previous.summary.sourceBatch, batch.tag);
+    settled.push(
+      ...previous.candidates.filter((row) => row.reviewStatus === "pending"),
+    );
+    assert.equal(
+      previous.summary.cumulative,
+      batch.candidates.length + settled.length,
+    );
+  }
   const earlierRows = [...batch.candidates, ...settled];
-  if (retainedRows) {
-    assert.equal(retainedRows.summary.sourceBatch, batch.tag);
-    assert.equal(retainedRows.summary.cumulative, earlierRows.length);
+  if (retained) {
     assert.equal(
       new Set(earlierRows.map(({ id }) => id)).size,
       earlierRows.length,
     );
   }
-  const authored = retained
-    ? additionalThinLessonTasks
-    : base
-      ? thinLessonTasks
-      : prototypes;
+  const authored = later
+    ? groupedThinLessonTasks
+    : retained
+      ? additionalThinLessonTasks
+      : base
+        ? thinLessonTasks
+        : prototypes;
   const proposed = authored.map((spec) => {
     const { author, anchors, cues } = spec;
     const family = createReasoningFamily(author);
@@ -137,12 +148,63 @@ async function main() {
   if (base) assert.equal(batch.candidates.length, batch.totals.secured);
   const { readBank } = await import("./bank");
   const { safeCode } = await import("../../db/problem-actual-format");
-  const evidence = await readBank(
-    [...new Set(proposed.map((row) => row.lessonKey))],
-    proposed,
-  ).catch((error: unknown) => {
-    throw Error(safeCode(error));
-  });
+  const query = (rows: typeof proposed) =>
+    readBank([...new Set(rows.map(({ lessonKey }) => lessonKey))], rows).catch(
+      (error: unknown) => {
+        throw Error(safeCode(error));
+      },
+    );
+  const objective = objectivePath
+    ? await readObjectiveStock(objectivePath)
+    : undefined;
+  await mkdir(folder, { recursive: true });
+  const gradeChecks: Awaited<ReturnType<typeof readBank>>[] = [];
+  if (later) {
+    for (const [index, grade] of grades.entries()) {
+      const local = proposed.filter((row) => row.grade === grade);
+      const path = resolve(folder, `BANK-M${index + 1}.json`);
+      const fingerprint = sha256(
+        local.map(({ id, digest, lessonKey, cues }) => [
+          id,
+          digest,
+          lessonKey,
+          cues.map((axis) => axis.map((cue) => cue.source)),
+        ]),
+      );
+      const cached = await readFile(path, "utf8").catch(
+        (error: NodeJS.ErrnoException) => {
+          if (error.code !== "ENOENT") throw error;
+          return undefined;
+        },
+      );
+      if (cached) {
+        const checkpoint: {
+          fingerprint: string;
+          bank: Awaited<ReturnType<typeof readBank>>;
+        } = JSON.parse(cached);
+        if (checkpoint.fingerprint === fingerprint) {
+          gradeChecks.push(checkpoint.bank);
+          continue;
+        }
+      }
+      const bank = await query(local);
+      await writeArtifact(
+        path,
+        JSON.stringify({ grade, fingerprint, bank }, null, 2) + "\n",
+      );
+      gradeChecks.push(bank);
+    }
+  } else {
+    gradeChecks.push(await query(proposed));
+  }
+  const evidence = {
+    observedAt: gradeChecks
+      .map(({ observedAt }) => observedAt)
+      .sort()
+      .at(-1)!,
+    isolation: gradeChecks[0].isolation,
+    comparisons: gradeChecks.flatMap(({ comparisons }) => comparisons),
+  };
   const rows = proposed.map(({ keys, cues, draft, print, ...item }) => {
     const bank = evidence.comparisons.find((row) => row.id === item.id)!;
     const earlier = earlierRows.filter(
@@ -168,6 +230,7 @@ async function main() {
           return signal ? [{ id: row.id, signal }] : [];
         })
       : [];
+    const objectiveCheck = objective?.compare(item.lessonKey, keys);
     return {
       ...item,
       parameters: draft.parameters,
@@ -178,6 +241,7 @@ async function main() {
       rubric: draft.rubric!,
       bank,
       stockMatches,
+      ...(objectiveCheck ? { objectiveCheck } : {}),
       ...(base ? { draftMatches, stockCompared: earlier.length } : {}),
       cueGroups: cues.map((axis) => axis.map((cue) => cue.source)),
       reviewStatus:
@@ -186,32 +250,55 @@ async function main() {
         bank.diagram ||
         bank.taskShape ||
         stockMatches.length ||
-        draftMatches.length
+        draftMatches.length ||
+        objectiveCheck?.matches.length
           ? "duplicate-review"
           : "pending",
     };
   });
   const added = rows.filter((row) => row.reviewStatus === "pending");
+  const deficits = batch.deficits?.map(
+    ({ lessonKey, difficulty, secured, remaining, distinctBank }) => {
+      const count = (
+        group: readonly Pick<EarlierRow, "lessonKey" | "difficulty">[],
+      ) =>
+        group.filter(
+          (row) => row.lessonKey === lessonKey && row.difficulty === difficulty,
+        ).length;
+      const retainedCount = count(settled),
+        newCount = count(added);
+      return {
+        lessonKey,
+        difficulty,
+        distinctBank,
+        previous: secured + retainedCount,
+        added: newCount,
+        cumulative: secured + retainedCount + newCount,
+        priorRemaining: Math.max(0, remaining - retainedCount),
+        remaining: Math.max(0, remaining - retainedCount - newCount),
+      };
+    },
+  );
   const remainingByGrade = retained
     ? grades.map((grade) => {
-        let prior = 0;
-        let current = 0;
-        for (const cell of batch.deficits.filter(({ lessonKey }) =>
+        const local = deficits.filter(({ lessonKey }) =>
           lessonKey.startsWith(`${grade}::`),
-        )) {
-          const count = (
-            group: readonly Pick<EarlierRow, "lessonKey" | "difficulty">[],
-          ) =>
-            group.filter(
-              (row) =>
-                row.lessonKey === cell.lessonKey &&
-                row.difficulty === cell.difficulty,
-            ).length;
-          const priorRemaining = Math.max(0, cell.remaining - count(settled));
-          prior += priorRemaining;
-          current += Math.max(0, priorRemaining - count(added));
-        }
-        return { grade, prior, current };
+        );
+        const low = local.filter(({ difficulty }) => difficulty === "심화하");
+        return {
+          grade,
+          prior: local.reduce((sum, row) => sum + row.priorRemaining, 0),
+          current: local.reduce((sum, row) => sum + row.remaining, 0),
+          candidateCells: local.filter(({ cumulative }) => cumulative > 0)
+            .length,
+          targetMetCells: local.filter(({ remaining }) => remaining === 0)
+            .length,
+          remainingCells: local.filter(({ remaining }) => remaining > 0).length,
+          lowCandidateCells: low.filter(({ cumulative }) => cumulative > 0)
+            .length,
+          lowRemainingCells: low.filter(({ remaining }) => remaining > 0)
+            .length,
+        };
       })
     : [];
   const summary = base
@@ -222,7 +309,9 @@ async function main() {
         cumulative: earlierRows.length + added.length,
         ...(retained
           ? {
-              retainedBatch: basename(dirname(retained)),
+              retainedBatch: retainedPaths
+                .map((path) => basename(dirname(path)))
+                .join(" · "),
               remainingByGrade,
               priorRemaining: remainingByGrade.reduce(
                 (sum, row) => sum + row.prior,
@@ -258,6 +347,13 @@ async function main() {
     JSON.stringify(
       {
         bankObservedAt: evidence.observedAt,
+        ...(objective
+          ? {
+              objectiveCandidates: objective.count,
+              objectiveFingerprint: objective.fingerprint,
+              bankCheckpoints: gradeChecks.map(({ observedAt }) => observedAt),
+            }
+          : {}),
         ...(summary ? { summary, bankIsolation: evidence.isolation } : {}),
         candidates: rows,
       },
@@ -265,6 +361,29 @@ async function main() {
       2,
     ) + "\n",
   );
+  if (later) {
+    await writeArtifact(
+      resolve(folder, "DEFICITS.json"),
+      JSON.stringify({ source: batch.tag, cells: deficits }, null, 2) + "\n",
+    );
+    for (const [index, grade] of grades.entries()) {
+      const local = rows.filter((row) => row.grade === grade);
+      await writeArtifact(
+        resolve(folder, `THIN-M${index + 1}.json`),
+        JSON.stringify(
+          {
+            grade,
+            bankObservedAt: gradeChecks[index].observedAt,
+            objectiveCandidates: objective?.count,
+            added: local.filter((row) => row.reviewStatus === "pending").length,
+            candidates: local,
+          },
+          null,
+          2,
+        ) + "\n",
+      );
+    }
+  }
   const markdown = [
     "# 우선 차시 심화하 · 새 문형 초안",
     "",
@@ -283,6 +402,12 @@ async function main() {
       ),
       "",
       `은행 읽기 전용 조회 시각은 ${new Date(evidence.observedAt).toLocaleString("sv-SE", { timeZone: "Asia/Seoul" })} KST다. 이전 묶음과 같은 차시의 모든 난도를 대조하고 새 초안끼리도 비교했다.`,
+      ...(objective
+        ? [
+            "",
+            `객관식 후보 ${objective.count}개 중 같은 차시의 문항을 대조했다.`,
+          ]
+        : []),
     );
     if (summary.remainingByGrade)
       markdown.push(
@@ -344,6 +469,11 @@ async function main() {
       ...(base
         ? [
             `이전 같은 차시 발문 ${row.stockCompared}건 대조 · 이번 초안 간 검토 신호 ${row.draftMatches!.length}건 · ${row.reviewStatus === "pending" ? "순증에 포함" : "추가 검토에 보류"}`,
+          ]
+        : []),
+      ...(row.objectiveCheck
+        ? [
+            `객관식 후보 ${row.objectiveCheck.compared}건 대조 · 검토 신호 ${row.objectiveCheck.matches.length}건`,
           ]
         : []),
     );

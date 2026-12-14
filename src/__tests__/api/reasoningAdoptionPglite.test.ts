@@ -268,7 +268,11 @@ it.skipIf(!stockManifest)(
       expect(firstResult).toEqual({
         data: { created: group.expected.length, existing: 0 },
       });
-      const saved = await read(pg, Prisma.sql`u.grade = ${group.grade}`);
+      const ids = new Set(group.expected.map((item) => item.stockId));
+      const bankBeforeRetry = await read(pg, Prisma.sql`TRUE`);
+      const saved = bankBeforeRetry.filter(
+        (row) => row.externalId && ids.has(row.externalId),
+      );
       expect(saved).toHaveLength(group.expected.length);
       for (const [index, expected] of group.expected.entries()) {
         const row = saved.find((row) => row.externalId === expected.stockId);
@@ -288,7 +292,9 @@ it.skipIf(!stockManifest)(
           [row!.unit.grade, row!.unit.chapter, row!.unit.section].join("::"),
         ).toBe(expected.lessonKey);
         expect(problemIneligibleCode(row!)).toBe("notApproved");
-        expect(await bankPage(row!.unitId, true)).toEqual([{ id: row!.id }]);
+        expect(await bankPage(row!.unitId, true)).toContainEqual({
+          id: row!.id,
+        });
         expect(await bankPage(row!.unitId)).toEqual([]);
         expect(await findEligibleProblems({ unitIds: [row!.unitId] })).toEqual(
           [],
@@ -300,9 +306,7 @@ it.skipIf(!stockManifest)(
       expect(retryResult).toEqual({
         data: { created: 0, existing: saved.length },
       });
-      expect(await read(pg, Prisma.sql`u.grade = ${group.grade}`)).toEqual(
-        saved,
-      );
+      expect(await read(pg, Prisma.sql`TRUE`)).toEqual(bankBeforeRetry);
       evidence.push({
         grade: group.grade,
         first: firstResult.data,

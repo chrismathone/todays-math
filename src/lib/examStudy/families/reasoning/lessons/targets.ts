@@ -7764,6 +7764,81 @@ export const lessonTargets = {
     section: "2-6-4 구 알아보기와 여러 가지 모양 만들기",
     concepts: ["e6-2-6-4-c1", "e6-2-6-4-c2", "e6-2-6-4-c3", "e6-2-6-4-c4"],
   },
+  "m1-stock-linked-multiples": {
+    grade: "중1",
+    section: "공배수와 최소공배수",
+    concepts: ["m1-01-04-c2", "m1-01-04-c5"],
+  },
+  "m2-stock-restore-cycle": {
+    grade: "중2",
+    section: "순환소수",
+    concepts: ["m2-01-02-c2", "m2-01-02-c5"],
+  },
+  "m3-stock-box-counterexamples": {
+    grade: "중3",
+    section: "상자그림",
+    concepts: ["m3-07-03-c2", "m3-07-03-c9"],
+  },
+  "m2-stock-system-checksum": {
+    grade: "중2",
+    section: "연립방정식의 풀이의 응용",
+    concepts: ["m2-03-04-c1", "m2-03-04-c5"],
+  },
+  "m2-stock-system-trace": {
+    grade: "중2",
+    section: "연립방정식의 풀이의 응용",
+    concepts: ["m2-03-04-c1", "m2-03-04-c4"],
+  },
+  "m1-stock-proportion-offset-readout": {
+    grade: "중1",
+    section: "정비례 관계 y=ax의 그래프",
+    concepts: ["m1-04-04-c2", "m1-04-04-c3", "m1-04-04-c4"],
+  },
+  "m1-stock-frequency-split": {
+    grade: "중1",
+    section: "도수분포표",
+    concepts: ["m1-08-03-c1", "m1-08-03-c3", "m1-08-03-c6"],
+  },
+  "m3-stock-parabola-swapped-intervals": {
+    grade: "중3",
+    section: "이차함수의 최댓값과 최솟값",
+    concepts: ["m3-04-03-c1", "m3-04-03-c3", "m3-04-03-c6"],
+  },
+  "m3-stock-scatter-label-switch": {
+    grade: "중3",
+    section: "산점도와 상관관계",
+    concepts: ["m3-07-02-c1", "m3-07-02-c3", "m3-07-02-c4"],
+  },
+  "m1-stock-division-swapped-or-doubled": {
+    grade: "중1",
+    section: "유리수의 나눗셈",
+    concepts: ["m1-02-05-c1", "m1-02-05-c4"],
+  },
+  "m1-stock-lines-shared-perpendicular": {
+    grade: "중1",
+    section: "두 직선의 위치 관계",
+    concepts: ["m1-05-03-c2", "m1-05-03-c4", "m1-05-03-c6"],
+  },
+  "m2-stock-parallel-height-from-split-areas": {
+    grade: "중2",
+    section: "평행선과 삼각형의 넓이",
+    concepts: ["m2-05-09-c1", "m2-05-09-c3", "m2-05-09-c4"],
+  },
+  "m2-stock-probability-restore-die-threshold": {
+    grade: "중2",
+    section: "확률의 계산",
+    concepts: ["m2-09-04-c1", "m2-09-04-c2", "m2-09-04-c3"],
+  },
+  "m3-stock-tangent-radius-and-contact-chord": {
+    grade: "중3",
+    section: "원의 접선",
+    concepts: ["m3-06-02-c2", "m3-06-02-c3", "m3-06-02-c6"],
+  },
+  "m3-stock-variance-restore-two-records": {
+    grade: "중3",
+    section: "대푯값과 산포도",
+    concepts: ["m3-07-01-c4", "m3-07-01-c6", "m3-07-01-c8"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =

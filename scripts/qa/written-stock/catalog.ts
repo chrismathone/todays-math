@@ -90,7 +90,8 @@ export function collectCatalog() {
     let independent = 0,
       editorial = 0,
       invalid = 0,
-      proofMissing = 0;
+      proofMissing = 0,
+      rotationOnly = 0;
     function candidate(
       draft: ExamStudyDraft,
       index: number,
@@ -150,6 +151,12 @@ export function collectCatalog() {
           editorial++;
           continue;
         }
+        // These families already have a reviewed source ID. The promotion
+        // manifest maps it to the matching server case without adding stock.
+        if (/^reasoning-m[123]-stock-/.test(family.id)) {
+          rotationOnly++;
+          continue;
+        }
         const item = candidate(draft, index, id, verification);
         // A different outcome or branch label alone cannot make a template
         // into a separately reviewed task. Preserve distinct math/wording
@@ -172,6 +179,7 @@ export function collectCatalog() {
       editorial,
       invalid,
       proofMissing,
+      rotationOnly,
       options: [...unique.values()],
     };
   });

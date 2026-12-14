@@ -1,0 +1,128 @@
+{
+  "grade": "중1",
+  "fingerprint": "5391edcc3d2cb7e98acfa499b55c6f8179da3dd141ee181bbacd3f092608d5a3",
+  "bank": {
+    "observedAt": "2026-12-14T07:25:15.783Z",
+    "isolation": "repeatable read, read only",
+    "eligibleStatements": 773,
+    "unclassified": 0,
+    "cells": [
+      {
+        "lessonKey": "중1::8. 통계::히스토그램",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::8. 통계::히스토그램",
+        "difficulty": "응용",
+        "bankRows": 2,
+        "distinctBank": 2
+      },
+      {
+        "lessonKey": "중1::8. 통계::히스토그램",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::8. 통계::히스토그램",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::8. 통계::히스토그램",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::8. 통계::도수분포다각형",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::8. 통계::도수분포다각형",
+        "difficulty": "응용",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::8. 통계::도수분포다각형",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::8. 통계::도수분포다각형",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::8. 통계::도수분포다각형",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::8. 통계::상대도수",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::8. 통계::상대도수",
+        "difficulty": "응용",
+        "bankRows": 3,
+        "distinctBank": 3
+      },
+      {
+        "lessonKey": "중1::8. 통계::상대도수",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::8. 통계::상대도수",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::8. 통계::상대도수",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "id": "reasoning:6bb2350aa4837a930508056a9b30c10ae16e68dc472fd2f22de372b5af9db8a6",
+        "scanned": 220,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:7fafcc83770659b8dd851b90249eef580984f8f4fe2bca111855fe1f53e9155c",
+        "scanned": 226,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:9558b50d6b73e66b1e4d639e325ba33dea312451327d3270bdeac1c95f7e68c6",
+        "scanned": 327,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      }
+    ]
+  }
+}

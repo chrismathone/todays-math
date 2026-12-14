@@ -1,0 +1,128 @@
+{
+  "grade": "중2",
+  "fingerprint": "6e2db18f31e3b60d028d324c91f262b1875b78aad47e172e42441f3b6ff4ef3a",
+  "bank": {
+    "observedAt": "2026-12-14T07:25:16.136Z",
+    "isolation": "repeatable read, read only",
+    "eligibleStatements": 1202,
+    "unclassified": 0,
+    "cells": [
+      {
+        "lessonKey": "중2::2. 부등식::일차부등식의 활용(수, 평균, 정가)",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::2. 부등식::일차부등식의 활용(수, 평균, 정가)",
+        "difficulty": "응용",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::2. 부등식::일차부등식의 활용(수, 평균, 정가)",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::2. 부등식::일차부등식의 활용(수, 평균, 정가)",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::2. 부등식::일차부등식의 활용(수, 평균, 정가)",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::2. 부등식::일차부등식의 활용(개수, 예금액, 유리한 방법)",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::2. 부등식::일차부등식의 활용(개수, 예금액, 유리한 방법)",
+        "difficulty": "응용",
+        "bankRows": 1,
+        "distinctBank": 1
+      },
+      {
+        "lessonKey": "중2::2. 부등식::일차부등식의 활용(개수, 예금액, 유리한 방법)",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::2. 부등식::일차부등식의 활용(개수, 예금액, 유리한 방법)",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::2. 부등식::일차부등식의 활용(개수, 예금액, 유리한 방법)",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::2. 부등식::일차부등식의 활용(농도)",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::2. 부등식::일차부등식의 활용(농도)",
+        "difficulty": "응용",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::2. 부등식::일차부등식의 활용(농도)",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::2. 부등식::일차부등식의 활용(농도)",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::2. 부등식::일차부등식의 활용(농도)",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "id": "reasoning:bc3ebfec9311479e26db7053db024cdf3900d82670a547949f997660895ed5a8",
+        "scanned": 492,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:9297723d49efad45316c513ac773b1d74b8bcaef88734dbbd6c4253cc81ffaec",
+        "scanned": 286,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:31c3b243589ddc469f70636ce294d0fea1c98e567434ea6422f48605e49e4e31",
+        "scanned": 424,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      }
+    ]
+  }
+}

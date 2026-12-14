@@ -144,6 +144,9 @@ function compile(source: Sources) {
     ...source.g6AccessLessons,
     ...source.g6MiddleLessons,
     ...source.g6HighLessons,
+    ...source.m1StockFamilies,
+    ...source.m2StockFamilies,
+    ...source.m3StockFamilies,
   ];
   return {
     reasoningAuthors,

@@ -67,3 +67,31 @@ node --conditions=react-server --env-file=<existing-local-env> --import tsx scri
 ```
 
 [04 전량 재현 결과와 신규 문항](../../../docs/reports/written-stock-20261214-04/README.md)
+
+## 05 문형 등록과 학년별 보강
+
+`promotionManifest.ts`는 04 판정에 들어 있는 단일 사례의 ID를 정상 등록부의 학년형 ID로 매핑한다. 발문, 정답, 해설, 채점 기준과 매개변수가 동일한 사례를 찾아 실제 서비스 요청과 매니페스트를 만든다. 모든 회전 사례에 독립 검산을 적용하고, 대표 사례를 같은 차시의 객관식 후보와 대조한다. 기존 887개의 증거는 문형 버전이 일치하는지 확인하여 재사용한다. 등록한 문형의 회전 사례는 재고 자동 집계에서 제외하며, 기존 대표 원본은 한 번만 센다.
+
+```sh
+node --conditions=react-server --import tsx scripts/qa/written-stock/promotionManifest.ts \
+  <04-dir>/ADOPTION-DECISIONS.ndjson <objective-stock>/questions.json <05-dir>
+WRITTEN_STOCK_ADOPTION_MANIFEST=<05-dir>/PROMOTION-MANIFEST.json \
+WRITTEN_STOCK_ADOPTION_PROOF=<05-dir>/PROMOTION-DRY-RUN.json \
+npx vitest run src/__tests__/api/reasoningAdoptionPglite.test.ts -t 'replays the stock manifest'
+```
+
+등록부가 늘면 같은 문항도 전체 등록부 해시에 연결된 요청 토큰이 바뀐다. `refreshAdoptionRequests.ts`는 기존 레시피로 서비스와 채택 준비를 다시 실행하여 새 요청 토큰을 적고 내용 해시, 보관 ID, 정확한 차시가 유지되는지 확인한다. 완료한 회차를 저장하며 이전 은행·중복 대조 증거는 그대로 사용한다.
+
+```sh
+node --conditions=react-server --import tsx scripts/qa/written-stock/refreshAdoptionRequests.ts \
+  <04-dir>/ADOPTION-DECISIONS.ndjson <05-dir>/refresh
+```
+
+중1 통계, 중2 일차부등식 활용, 중3 원의 성질의 별도 초안은 병합한 서술형 재고·객관식 재고·출제 가능 은행에 대조한다. `BANK-M1.json`부터 `BANK-M3.json`까지 각 학년의 읽기 전용 조회를 보존하므로 같은 출력 폴더에서 발문과 비교 단서가 같으면 완료한 학년을 재사용한다. 필요하면 새 출력 폴더에서 은행을 다시 조회한다.
+
+```sh
+node --conditions=react-server --env-file=<existing-local-env> --import tsx scripts/qa/written-stock/checkPrototypes.ts \
+  <05-dir> <02-dir> <03-dir>/THIN-LESSONS.json <04-dir>/THIN-LESSONS.json <objective-stock>/questions.json
+```
+
+[05 문형 등록 결과와 학년별 보강](../../../docs/reports/written-stock-20261214-05/README.md)
