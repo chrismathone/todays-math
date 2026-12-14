@@ -14,7 +14,13 @@
  * ⚠️ 「해설 생성」·「그림 다시 그리기」는 아직 라우트가 없다. 시안에는 있지만
  *    여기 안 붙였다 — **눌러도 아무 일도 안 하는 단추**는 검수자를 속인다.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { MathText, SolutionText } from "@/components/math/MathText";
 import { PaperProblemView } from "@/components/print/PaperProblemView";
 import {
@@ -63,11 +69,13 @@ export function ReviewConsole({
   initialKey,
   initialRows,
   reviewedByMe,
+  stockImportLink,
 }: {
   queues: ConsoleQueue[];
   initialKey: ReviewQueueKey;
   initialRows: ConsoleProblem[];
   reviewedByMe: number;
+  stockImportLink?: ReactNode;
 }) {
   const [qs, setQs] = useState(queues);
   const [key, setKey] = useState<ReviewQueueKey>(initialKey);
@@ -240,6 +248,7 @@ export function ReviewConsole({
       subtitle={`지금까지 ${n(total)}문항을 봤습니다.`}
       account={<ReviewAccountMenu />}
     >
+      {stockImportLink}
       <div className={shell.board}>
         <section className={shell.problemColumn} aria-label="검수할 문항">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

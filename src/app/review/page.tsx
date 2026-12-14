@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 
 import { ReviewConsole } from "@/components/review/ReviewConsole";
 import type {
@@ -6,6 +7,8 @@ import type {
   ConsoleQueue,
 } from "@/components/review/ReviewConsole";
 import type { ReviewQueueKey } from "@/contracts/review.contract";
+import { getAccountAccess } from "@/lib/accountAccess";
+import { accountRouteAllowed } from "@/lib/accountRouteAccess";
 import { db } from "@/lib/db";
 import { toConsoleRow } from "@/lib/review/consoleRow";
 import { REVIEW_QUEUES, unreviewedWhere } from "@/lib/review/queues";
@@ -27,6 +30,12 @@ const FIRST_BATCH = 10;
 export default async function ReviewPage() {
   const session = await getSessionUser();
   if (!session) redirect("/login");
+  const account = await getAccountAccess();
+  const canImport =
+    account?.role === "director" &&
+    account?.approvalStatus === "approved" &&
+    accountRouteAllowed(account, "POST", "/api/problems/reasoning/adopt") &&
+    accountRouteAllowed(account, "POST", "/api/problems/choice-stock/adopt");
 
   const summaries: ConsoleQueue[] = await Promise.all(
     REVIEW_QUEUES.map(async (q) => ({
@@ -70,6 +79,16 @@ export default async function ReviewPage() {
       initialKey={initialKey}
       initialRows={initialRows}
       reviewedByMe={reviewedByMe}
+      stockImportLink={
+        canImport ? (
+          <Link
+            className="mb-4 inline-flex min-h-11 items-center rounded-lg border border-control bg-surface px-4 font-medium hover:bg-side"
+            href="/review/stock"
+          >
+            준비된 수학 문항 가져오기
+          </Link>
+        ) : undefined
+      }
     />
   );
 }
