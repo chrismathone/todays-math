@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  EXAM_ANALYSIS_MAX_FILES,
   examAnalysisStudioBridgeOpen,
   examPaperExtractionId,
   examPaperIdOfExtraction,
   examPaperStudioFiles,
-  studioFilesForExamAnalysis,
 } from "@/lib/exam-analysis/studioBridge";
 import { documentIdSchema } from "@/contracts/privateWorkspace.contract";
 import {
@@ -16,7 +14,7 @@ import {
 
 /**
  * 기출분석 ↔ 문제 추출 양방향(검토서 §6 A안 · 원장님 2026-12-07).
- * 화면 없이 정할 수 있는 규칙 — 두 메뉴가 다 켜졌나 · 시험지와 «추출한 자료»의 짝 · 넘기는 파일과 차례.
+ * 화면 없이 정할 수 있는 규칙 — 두 메뉴가 다 켜졌나 · 시험지와 «추출한 자료»의 짝.
  */
 describe("두 길이 서는 조건 — 계정의 실제 메뉴에 둘 다", () => {
   const account = (
@@ -98,82 +96,6 @@ describe("시험지 ↔ 추출한 자료의 짝 — 마이그레이션 없이 �
       "a-b",
     ])
       expect(examPaperExtractionId(bad)).toBeNull();
-  });
-});
-
-describe("문제 추출 → 기출분석: 이 작업의 파일 전부", () => {
-  const file = (name: string, type = "image/jpeg") =>
-    new File([name], name, { type });
-
-  it("원본이 없는(예제) 자료는 넘기지 않는다", () => {
-    expect(
-      studioFilesForExamAnalysis(
-        [{ id: "s", name: "예제", kind: "sample" }],
-        [{ sourceId: "s", page: 1 }],
-      ),
-    ).toEqual([]);
-  });
-
-  it("쪽 순서에서 처음 나오는 차례로 — 쪽 순서에서 사진을 바꿔 놓았으면 그 차례다", () => {
-    const one = file("1.jpg");
-    const two = file("2.jpg");
-    const pdf = file("본문.pdf", "application/pdf");
-    const files = studioFilesForExamAnalysis(
-      [
-        { id: "a", name: "1.jpg", kind: "image", original: one },
-        { id: "b", name: "2.jpg", kind: "image", original: two },
-        { id: "c", name: "본문.pdf", kind: "pdf", original: pdf },
-      ],
-      [
-        { sourceId: "b", page: 1 },
-        { sourceId: "c", page: 2 },
-        { sourceId: "a", page: 1 },
-        { sourceId: "c", page: 1 },
-      ],
-    );
-    expect(files.map((f) => f.name)).toEqual(["2.jpg", "본문.pdf", "1.jpg"]);
-    expect(files[0]).toBe(two);
-  });
-
-  it("쪽 순서에 없는 파일도 빠뜨리지 않는다 — 가져온 차례로 뒤에 붙인다", () => {
-    const files = studioFilesForExamAnalysis(
-      [
-        { id: "a", name: "1.jpg", kind: "image", original: file("1.jpg") },
-        { id: "b", name: "2.jpg", kind: "image", original: file("2.jpg") },
-        { id: "c", name: "3.jpg", kind: "image", original: file("3.jpg") },
-      ],
-      [{ sourceId: "c", page: 1 }],
-    );
-    expect(files.map((f) => f.name)).toEqual(["3.jpg", "1.jpg", "2.jpg"]);
-  });
-
-  it("되살린 원본(Blob)은 원본 이름 그대로의 파일로 넘긴다 — 업로드 양식이 이름에서 정보를 채운다", () => {
-    const blob = new Blob(["x"], { type: "application/pdf" });
-    const [only] = studioFilesForExamAnalysis(
-      [
-        {
-          id: "a",
-          name: "[가람중][2학년][중2-1][25-1-중간].pdf",
-          kind: "pdf",
-          original: blob,
-        },
-      ],
-      [],
-    );
-    expect(only).toBeInstanceOf(File);
-    expect(only.name).toBe("[가람중][2학년][중2-1][25-1-중간].pdf");
-    expect(only.type).toBe("application/pdf");
-  });
-
-  it("열 개를 넘어도 자르지 않는다 — 고르는 것은 업로드 양식에서(기출분석은 한 번에 10개까지)", () => {
-    const sources = Array.from({ length: 12 }, (_, i) => ({
-      id: `s${i}`,
-      name: `${i}.jpg`,
-      kind: "image" as const,
-      original: file(`${i}.jpg`),
-    }));
-    expect(studioFilesForExamAnalysis(sources, [])).toHaveLength(12);
-    expect(EXAM_ANALYSIS_MAX_FILES).toBe(10);
   });
 });
 

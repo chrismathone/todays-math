@@ -13,9 +13,7 @@ import type { StudioSessionData } from "@/components/unified/studioSessionStore"
 
 /**
  * 문제 추출 ↔ 기출분석(검토서 §6 A안 · 원장님 2026-12-07 «길의 모양» 안 1).
- * - 단계 띠 «새로 시작» 왼쪽에 [기출분석 하기] — 원본이 있을 때만. 이 작업의 파일 전부를 넘긴다.
- * - 메뉴를 모르는 작업실은 단추를 내려받을 때만(`onExamAnalysis`) 세운다 — 두 메뉴가 다 켜지지 않은
- *   계정에는 껍데기가 넘기지 않으므로 아무것도 안 보인다.
+ * - 문제 추출 → 기출분석 [기출분석 하기]는 걷었다(원장님 2026-12-14 «기출만 추출하는 게 아니다»). 원본이 있어도 없다.
  * - 기출분석 시험지에서 연 자료가 아직 없으면(`newDocumentFiles`) 시험지 원본으로 새 작업을 시작한다.
  * 유료 AI 는 부르지 않는다(AI 상태 응답만 돌려준다).
  */
@@ -135,64 +133,21 @@ async function importPdfs(...names: string[]) {
 }
 
 const restart = () => screen.getByRole("button", { name: "새로 시작" });
-const examButton = () =>
-  screen.queryByRole("button", { name: "기출분석 하기" });
+const examButton = () => screen.queryByRole("button", { name: /기출분석/ });
 
-describe("[기출분석 하기] — 단계 띠 «새로 시작» 왼쪽", () => {
-  it("기출분석 길을 내려받지 않으면(두 메뉴가 다 켜지지 않은 계정) 원본이 있어도 아무것도 안 보인다", async () => {
+describe("문제 추출에는 [기출분석 하기]가 없다(원장님 2026-12-14)", () => {
+  it("원본을 가져와 시작해도 단계 띠에 기출분석 단추가 없다", async () => {
     open();
-    await importPdfs("가.pdf");
+    await importPdfs("[가람중][2학년][중2-1][25-1-중간].pdf");
     fireEvent.click(screen.getByRole("button", { name: "이 순서로 시작 →" }));
     await waitFor(() => expect(restart()).toBeVisible());
     expect(examButton()).toBeNull();
-    expect(screen.queryByText(/기출분석/)).toBeNull();
   });
 
-  it("원본이 없으면 서지 않는다 — 원본을 가져오면 «새로 시작» 바로 왼쪽에 선다", async () => {
-    const onExamAnalysis = vi.fn();
-    open({ onExamAnalysis });
-    await waitFor(() =>
-      expect(
-        screen.getByLabelText("PDF 또는 이미지 파일 가져오기"),
-      ).toBeEnabled(),
-    );
-    expect(examButton()).toBeNull();
-    await importPdfs("[가람중][2학년][중2-1][25-1-중간].pdf");
-    // 쪽 순서 단계에서는 «새로 시작»처럼 숨는다(그 단계의 띠는 되돌리기 · 처음 차례로 · 이 순서로 시작).
-    expect(examButton()).toBeNull();
+  it("영어판도 없다", async () => {
+    open({ subject: "english" });
+    await importPdfs("가람고 영어.pdf");
     fireEvent.click(screen.getByRole("button", { name: "이 순서로 시작 →" }));
-    await waitFor(() => expect(examButton()).toBeVisible());
-    expect(examButton()!.nextElementSibling).toBe(restart());
-    expect(examButton()!.closest("[data-studio-band]")).not.toBeNull();
-  });
-
-  it("누르면 이 작업의 파일 전부를 쪽 순서 차례로 넘긴다", async () => {
-    const onExamAnalysis = vi.fn();
-    open({ onExamAnalysis });
-    await importPdfs("1쪽.pdf", "2쪽.pdf", "3쪽.pdf");
-    fireEvent.click(screen.getByRole("button", { name: "맨 뒤" }));
-    fireEvent.click(screen.getByRole("button", { name: "이 순서로 시작 →" }));
-    await waitFor(() => expect(examButton()).toBeVisible());
-    fireEvent.click(examButton()!);
-    expect(onExamAnalysis).toHaveBeenCalledTimes(1);
-    const files = onExamAnalysis.mock.calls[0][0] as File[];
-    expect(files.map((file) => file.name)).toEqual([
-      "2쪽.pdf",
-      "3쪽.pdf",
-      "1쪽.pdf",
-    ]);
-    expect(files.every((file) => file instanceof File)).toBe(true);
-  });
-
-  it("예제로 시작한 작업(원본 없음)에는 서지 않는다", async () => {
-    open({ onExamAnalysis: vi.fn() });
-    const sample = await screen.findByRole("button", {
-      name: /예제 지면 둘러보기/,
-    });
-    await waitFor(() => expect(sample).toBeEnabled());
-    await act(async () => {
-      fireEvent.click(sample);
-    });
     await waitFor(() => expect(restart()).toBeVisible());
     expect(examButton()).toBeNull();
   });
@@ -257,26 +212,6 @@ describe("기출분석 시험지에서 연 자료 — 없으면 시험지 원본
 });
 
 describe("영어 «문제 추출»(오늘 영어 · 계획 문서 §4 6단계) — 수학과 같은 규칙", () => {
-  it("[기출분석 하기]도 내려받을 때만 · 원본이 있으면 «새로 시작» 왼쪽 · 파일 전부를 넘긴다", async () => {
-    const onExamAnalysis = vi.fn();
-    open({ subject: "english", onExamAnalysis });
-    await importPdfs("가람고 영어.pdf");
-    fireEvent.click(screen.getByRole("button", { name: "이 순서로 시작 →" }));
-    await waitFor(() => expect(examButton()).toBeVisible());
-    expect(examButton()!.nextElementSibling).toBe(restart());
-    fireEvent.click(examButton()!);
-    const files = onExamAnalysis.mock.calls[0][0] as File[];
-    expect(files.map((file) => file.name)).toEqual(["가람고 영어.pdf"]);
-  });
-
-  it("내려받지 않으면 서지 않는다", async () => {
-    open({ subject: "english" });
-    await importPdfs("가.pdf");
-    fireEvent.click(screen.getByRole("button", { name: "이 순서로 시작 →" }));
-    await waitFor(() => expect(restart()).toBeVisible());
-    expect(examButton()).toBeNull();
-  });
-
   it("영어 기출분석 시험지에서 연 자료가 아직 없으면 그 원본으로 새로 — 영어 작업 종류 그대로", async () => {
     const newDocumentFiles = vi.fn(async () => [pdf("가람고 영어.pdf")]);
     open({

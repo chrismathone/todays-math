@@ -23,11 +23,9 @@ const seen = vi.hoisted(() => ({
   studio: [] as {
     subject?: string;
     documentId?: string;
-    onExamAnalysis?: (files: File[]) => void;
     newDocumentFiles?: () => Promise<File[]>;
   }[],
   exam: [] as {
-    initialUpload?: readonly File[];
     onOpenInStudio?: (paperId: string) => void;
   }[],
   loaded: [] as { paperId: string; api?: string }[],
@@ -71,18 +69,6 @@ vi.mock("@/components/unified/StudioView", () => ({
         <p>
           {props.subject ?? "math"} 자료 {props.documentId ?? "없음"}
         </p>
-        {props.onExamAnalysis && (
-          <button
-            type="button"
-            onClick={() =>
-              props.onExamAnalysis!([
-                new File(["%PDF"], "가.pdf", { type: "application/pdf" }),
-              ])
-            }
-          >
-            대역: 기출분석 하기
-          </button>
-        )}
       </section>
     );
   },
@@ -92,10 +78,6 @@ vi.mock("@/components/english/exam-analysis/EnglishExamAnalysisView", () => ({
     seen.exam.push(props);
     return (
       <section aria-label="영어 기출분석 대역">
-        <p>
-          붙은 파일{" "}
-          {props.initialUpload?.map((f) => f.name).join(",") ?? "없음"}
-        </p>
         {props.onOpenInStudio && (
           <button type="button" onClick={() => props.onOpenInStudio!(paperId)}>
             대역: 문제 추출로 열기
@@ -174,14 +156,16 @@ const englishStudio = () =>
 const lastExam = () => seen.exam.at(-1)!;
 
 describe("🔴 두 메뉴가 다 켜지지 않은 계정에는 어느 길도 없다", () => {
-  it("«기출분석»이 꺼진 최고관리자 — 영어 문제 추출에 [기출분석 하기] 길이 없다", async () => {
+  it("«기출분석»이 꺼진 최고관리자 — 영어 문제 추출에 기출분석으로 넘기는 길이 없다", async () => {
     open(
       "english-studio",
       both.filter((menu) => menu !== "examAnalysis"),
       { isSuperAdmin: true, branchId: BRANCH },
     );
     await screen.findByLabelText("english 문제 추출 대역");
-    expect(englishStudio().onExamAnalysis).toBeUndefined();
+    expect(
+      (englishStudio() as Record<string, unknown>).onExamAnalysis,
+    ).toBeUndefined();
     expect(englishStudio().newDocumentFiles).toBeUndefined();
   });
 
@@ -193,27 +177,10 @@ describe("🔴 두 메뉴가 다 켜지지 않은 계정에는 어느 길도 없
     );
     await screen.findByLabelText("영어 기출분석 대역");
     expect(lastExam().onOpenInStudio).toBeUndefined();
-    expect(lastExam().initialUpload).toBeUndefined();
   });
 });
 
 describe("두 메뉴가 다 켜진 계정(열기 전에는 최고관리자)", () => {
-  it("영어 [기출분석 하기] — 그 파일을 붙인 영어 «시험지 업로드»로 간다(수학 기출분석이 아니다)", async () => {
-    open("english-studio", both, { isSuperAdmin: true, branchId: BRANCH });
-    fireEvent.click(
-      await screen.findByRole("button", { name: "대역: 기출분석 하기" }),
-    );
-    expect(await screen.findByText("붙은 파일 가.pdf")).toBeVisible();
-    expect(window.location.hash).toBe("#english-exam-analysis");
-  });
-
-  it("🔴 지점이 없는 최고관리자도 선다 — «지점 없음» 시험지로 올린다", async () => {
-    open("english-studio", both, { isSuperAdmin: true, branchId: null });
-    expect(
-      await screen.findByRole("button", { name: "대역: 기출분석 하기" }),
-    ).toBeInTheDocument();
-  });
-
   it("영어 [문제 추출로 열기] — 시험지마다 정해진 자료(exam-{시험지 id})로 영어 문제 추출을 연다 · 원본은 영어 주소에서", async () => {
     open("english-exam-analysis", both, {
       isSuperAdmin: true,
