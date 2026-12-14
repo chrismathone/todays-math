@@ -7473,6 +7473,77 @@ export const lessonTargets = {
     section: "2-6-2 원기둥의 전개도 알아보기",
     concepts: ["e6-2-6-2-c1", "e6-2-6-2-c2", "e6-2-6-2-c3"],
   },
+  "g6-lesson-middle-bread-redistribution": {
+    grade: "초6",
+    section: "1-1-1 (자연수)÷(자연수)의 몫을 분수로 나타내기",
+    concepts: ["e6-1-1-1-c1", "e6-1-1-1-c2", "e6-1-1-1-c3"],
+  },
+  "g6-lesson-middle-first-ribbon-match": {
+    grade: "초6",
+    section: "1-1-2 (분수)÷(자연수) 알아보기",
+    concepts: ["e6-1-1-2-c1", "e6-1-1-2-c2", "e6-1-1-2-c3"],
+  },
+  "g6-lesson-middle-whole-portions": {
+    grade: "초6",
+    section: "1-1-3 (대분수)÷(자연수) 알아보기",
+    concepts: ["e6-1-1-3-c1", "e6-1-1-3-c2", "e6-1-1-3-c3"],
+  },
+  "g6-lesson-middle-prism-window": {
+    grade: "초6",
+    section: "1-2-1 각기둥 알아보기와 각기둥의 밑면과 옆면",
+    concepts: ["e6-1-2-1-c1", "e6-1-2-1-c2", "e6-1-2-1-c3", "e6-1-2-1-c4"],
+  },
+  "g6-lesson-middle-painted-pyramid": {
+    grade: "초6",
+    section: "1-2-4 각뿔 알아보기와 각뿔의 밑면과 옆면",
+    concepts: ["e6-1-2-4-c1", "e6-1-2-4-c2", "e6-1-2-4-c3"],
+  },
+  "g6-lesson-middle-split-pyramid": {
+    grade: "초6",
+    section: "1-2-5 각뿔의 이름과 구성 요소",
+    concepts: [
+      "e6-1-2-5-c1",
+      "e6-1-2-5-c2",
+      "e6-1-2-5-c3",
+      "e6-1-2-5-c4",
+      "e6-1-2-5-c6",
+    ],
+  },
+  "g6-lesson-middle-tick-mark-cut": {
+    grade: "초6",
+    section: "1-3-1 (소수)÷(자연수) 알아보기",
+    concepts: ["e6-1-3-1-c1", "e6-1-3-1-c3"],
+  },
+  "g6-lesson-middle-less-than-one": {
+    grade: "초6",
+    section: "1-3-2 몫이 1보다 작은 (소수)÷(자연수) 알아보기",
+    concepts: ["e6-1-3-2-c1", "e6-1-3-2-c2", "e6-1-3-2-c3"],
+  },
+  "g6-lesson-middle-decimal-log": {
+    grade: "초6",
+    section: "1-3-3 소수점 아래 0을 내려 계산하는 (소수)÷(자연수) 알아보기",
+    concepts: ["e6-1-3-3-c1", "e6-1-3-3-c2", "e6-1-3-3-c3"],
+  },
+  "g6-lesson-middle-faulty-scale": {
+    grade: "초6",
+    section: "1-3-4 몫의 소수 첫째 자리에 0이 있는 (소수)÷(자연수) 알아보기",
+    concepts: ["e6-1-3-4-c1", "e6-1-3-4-c2", "e6-1-3-4-c3"],
+  },
+  "g6-lesson-middle-estimate-missing-count": {
+    grade: "초6",
+    section: "1-3-5 (자연수)÷(자연수), 어림셈하여 몫의 소수점 위치 확인하기",
+    concepts: ["e6-1-3-5-c1", "e6-1-3-5-c2", "e6-1-3-5-c3"],
+  },
+  "g6-lesson-middle-slab-cut": {
+    grade: "초6",
+    section: "1-6-1 직육면체의 겉넓이 구하는 방법",
+    concepts: ["e6-1-6-1-c1", "e6-1-6-1-c2"],
+  },
+  "g6-lesson-middle-factory-layer": {
+    grade: "초6",
+    section: "1-6-3 ㎥ 알아보기",
+    concepts: ["e6-1-6-3-c1", "e6-1-6-3-c2", "e6-1-6-3-c3"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
