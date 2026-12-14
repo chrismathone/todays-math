@@ -32,7 +32,7 @@ import {
   registeredTypes,
 } from "../../src/lib/middle/generate";
 
-import { deadBackslashHits } from "@/lib/problem/latexIntegrity";
+import { bareCommands, deadBackslashHits } from "@/lib/problem/latexIntegrity";
 export {
   bareCommands,
   controlChars,
@@ -130,16 +130,15 @@ function main(): void {
           ["정답", p.answer],
           ["해설", p.solution ?? ""],
         ] as const) {
-          for (const token of bareCommands(text)) {
-            const chunk = [...text.matchAll(CHUNK)].find(
-              (m) => bareCommands(m[0]!).length > 0,
-            );
-            rows.push({
-              key: t.key,
-              where,
-              token,
-              sample: (chunk?.[0] ?? text).slice(0, 70),
-            });
+          for (const [formula] of text.matchAll(/\$[^$]*\$/g)) {
+            for (const token of bareCommands(formula)) {
+              rows.push({
+                key: t.key,
+                where,
+                token,
+                sample: formula.slice(0, 70),
+              });
+            }
           }
         }
       }
