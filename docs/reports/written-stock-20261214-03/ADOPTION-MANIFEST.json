@@ -1,0 +1,178 @@
+{
+  "sourceTag": "written-stock-20261214-m1-m3-02",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/problems/reasoning/adopt",
+    "contentType": "application/json"
+  },
+  "scope": "local-dry-run",
+  "sourceCandidates": 896,
+  "catalogEligibleForReproductionSearch": 887,
+  "unselectedSearchCandidates": 881,
+  "alreadyExcludedFromSource": [
+    {
+      "familyId": "legacy:native:m3-factor-error-proof-r1",
+      "cases": 43,
+      "reason": "독립 풀이 또는 서술형 채점 기준 검증 없음"
+    },
+    {
+      "familyId": "legacy:native:m3-statistics-shift-spread-r1",
+      "cases": 44,
+      "reason": "독립 풀이 또는 서술형 채점 기준 검증 없음"
+    }
+  ],
+  "excluded": [
+    {
+      "stockId": "reasoning:a9344b4ec0f810d1495376a8e9884c5c19750fb9a0c0a406cf912339f3dece40",
+      "familyId": "study-middle-dependent-formula-min-time",
+      "reason": "기출 대비 생성기에는 있으나 기존 서술형 채택 등록부의 대상 아님"
+    },
+    {
+      "stockId": "reasoning:1b868bbeaefffe2bed8663a053ac4f2f437be4f161776fee6ce860dbe302a7f5",
+      "familyId": "study-middle-signed-inverse-trapezoid",
+      "reason": "기출 대비 생성기에는 있으나 기존 서술형 채택 등록부의 대상 아님"
+    },
+    {
+      "stockId": "reasoning:35740c9611f7e1eb7a5721ced69315c9d48599abadd8675eff2fb5cd065f7581",
+      "familyId": "study-middle-two-work-rates",
+      "reason": "기출 대비 생성기에는 있으나 기존 서술형 채택 등록부의 대상 아님"
+    },
+    {
+      "stockId": "reasoning:a502695a50faf702046f05be52fa32d549388b6e5755cf0357dfc55a8b508bd6",
+      "familyId": "study-middle-linear-fuel-model",
+      "reason": "기출 대비 생성기에는 있으나 기존 서술형 채택 등록부의 대상 아님"
+    },
+    {
+      "stockId": "reasoning:079dfcf1160023ed0e8fb9cab72792c6b36b338a40bb413ee62cac083ba80b3f",
+      "familyId": "study-middle-stopped-travel",
+      "reason": "기출 대비 생성기에는 있으나 기존 서술형 채택 등록부의 대상 아님"
+    },
+    {
+      "stockId": "reasoning:0c41f2e71c9335dd14b4c7ac47367508ae479444082645eac990761c4d046999",
+      "familyId": "legacy:native:m3-quadratic-domain-r1",
+      "reason": "기출 대비 생성기에는 있으나 기존 서술형 채택 등록부의 대상 아님"
+    },
+    {
+      "stockId": "reasoning:f56d05101cbf07e67b435e1632f526acdad046a37ad28119ffe4f65eac399875",
+      "familyId": "reasoning-stock-m1-linked-multiples",
+      "reason": "검토용 새 문형이며 서버 생성 레시피 없음"
+    },
+    {
+      "stockId": "reasoning:c884d93ab29915fa744cc6f900a1e0280ab3062e1aae92c68869dd6712e4e6a7",
+      "familyId": "reasoning-stock-m2-restore-cycle",
+      "reason": "검토용 새 문형이며 서버 생성 레시피 없음"
+    },
+    {
+      "stockId": "reasoning:5e83a47164b3d2d2ec31b0823d29f7a139a6afd920ed6e82ef45c287c080d482",
+      "familyId": "reasoning-stock-m3-box-counterexamples",
+      "reason": "검토용 새 문형이며 서버 생성 레시피 없음"
+    }
+  ],
+  "requests": [
+    {
+      "grade": "중1",
+      "request": {
+        "recipe": {
+          "count": 2,
+          "seed": 0,
+          "course": "중1",
+          "familyIds": [
+            "reasoning-m1-lesson-c-bore",
+            "reasoning-m1-lesson-c-histogram"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1
+        },
+        "expectedDigest": "ec04790a6ce5dfc5b6351d86369459dbb77ac65daa94c7027a0c7cddc7a26166",
+        "itemIds": [
+          "exam-study:b9b9b784385e4073cc156aeffd64ac48",
+          "exam-study:6aa6582c9183be7692d514aef241e941"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:197ff112009d58ae71582db1a38f3cea0fa316bdd8907041196588f5b04e6069",
+          "lessonKey": "중1::7. 입체도형::기둥의 겉넓이와 부피",
+          "difficulty": "심화하",
+          "contentDigest": "3310b27c2720fc6f5483ce66ba41c43f7bae2ea770b7e74ea2e28aeee3a44cf4"
+        },
+        {
+          "stockId": "reasoning:c2762882c971cd093bef73b0bb5543fdcb7e344ae16429336557123c52c4ea09",
+          "lessonKey": "중1::8. 통계::히스토그램",
+          "difficulty": "기본",
+          "contentDigest": "1adcae950117dfb57dd56e25d654db0cbc49aa104a92e10d84e998c9049cf17a"
+        }
+      ]
+    },
+    {
+      "grade": "중2",
+      "request": {
+        "recipe": {
+          "count": 2,
+          "seed": 0,
+          "course": "중2",
+          "familyIds": [
+            "reasoning-m2-lesson-c-base",
+            "reasoning-m2-lesson-lower-chained-values"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1
+        },
+        "expectedDigest": "1c284bdaf40b992714846d9b3a087ab5b014b3066b5b2738dc99cec69e9cad31",
+        "itemIds": [
+          "exam-study:85a0cae9cbecb57d6a42446e631741d4",
+          "exam-study:4603fbe10b8da2f7a3d19801d42d768c"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:4c4ab99840494fa20156ca3bd449f17d015d486eba9fbe76547ae7b99250954c",
+          "lessonKey": "중2::3. 방정식::여러 가지 연립방정식의 풀이",
+          "difficulty": "심화하",
+          "contentDigest": "3c971b637e34cf9e8fc6a2728a24cc52f3cf21325e76eb9f0f62070bd105bd8a"
+        },
+        {
+          "stockId": "reasoning:9d365840ef4a549da3d1d6faff78462949e2fcdc4516f9c4df54aea97be96eb5",
+          "lessonKey": "중2::1. 수와 식::지수법칙",
+          "difficulty": "기본",
+          "contentDigest": "d9ca50b173440a7099f71ffbc416820210f63a667d8fc08113a0067c16f1b6ec"
+        }
+      ]
+    },
+    {
+      "grade": "중3",
+      "request": {
+        "recipe": {
+          "count": 2,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-lesson-common",
+            "reasoning-m3-lesson-lower-half-chord"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1
+        },
+        "expectedDigest": "c538cdeec4975c46aafb1e4853affd098de770d53c8ec108804ee3e86867118c",
+        "itemIds": [
+          "exam-study:c0d81e853faea609881f9fbad6765f41",
+          "exam-study:d3613276af51e4ed8f6b7db408a30952"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:d690506289f39b8f35041c40b1b853aca17b093efa998628a2d7d626c3fc0077",
+          "lessonKey": "중3::6. 원의 성질::원과 현",
+          "difficulty": "심화하",
+          "contentDigest": "132b3a6e8089801ad5c2e11315353d528a1156a4b2ec24afe02b14abf7d7d46f"
+        },
+        {
+          "stockId": "reasoning:839f37febd7fe5643ae0ecfc159aa93ecd45abfb4131b8f0b18d9397a5ab1dac",
+          "lessonKey": "중3::2. 다항식의 곱셈과 인수분해::인수분해",
+          "difficulty": "기본",
+          "contentDigest": "31ac597fae947141fe7cbc76a72b886d7c43c8caf66f5f656e0aabb28285e39e"
+        }
+      ]
+    }
+  ]
+}

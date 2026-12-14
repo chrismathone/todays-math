@@ -30,3 +30,22 @@ node --conditions=react-server --import tsx scripts/qa/written-stock/expand.ts r
 ```
 
 새 문형 초안의 개별 대조는 `PROTOTYPES.md`와 `PROTOTYPES.json`에 남긴다. 마지막 오프라인 실행에서 은행과 누적 후보 대조를 통과한 초안만 순증의 새 문형 칸에 합산한다.
+
+## 대표 문항 채택 드라이런과 부족 차시 새 문형
+
+`adoptionManifest.ts`는 02의 확보 후보에서 학년별 대표 두 문항을 골라 기존 채택 계약의 요청을 만든다. 각 요청이 원래 문항 ID·내용 해시·차시를 되살리는지 확인한다. 매니페스트를 지정한 PGlite 검증은 기존 route handler의 권한, 검수 대기 저장, 재시도, 출제 조회를 메모리에서 실행한다.
+
+```sh
+node --conditions=react-server --import tsx scripts/qa/written-stock/adoptionManifest.ts <02-dir>/batch.json <03-dir>/ADOPTION-MANIFEST.json
+WRITTEN_STOCK_ADOPTION_MANIFEST=<03-dir>/ADOPTION-MANIFEST.json \
+WRITTEN_STOCK_ADOPTION_PROOF=<03-dir>/ADOPTION-DRY-RUN.json \
+npx vitest run src/__tests__/api/reasoningAdoptionPglite.test.ts -t 'replays the stock manifest'
+```
+
+`checkPrototypes.ts`에 03 출력 폴더와 02 기준 폴더를 함께 전달하면 확보 후보가 0~1개인 심화하 차시의 `thinLessons.ts` 문항을 대조한다. 검산과 채점 계약을 통과한 완성 문항을 02의 같은 차시 후보, 이번 초안, 읽기 전용 문제은행과 비교한다. 결과는 `THIN-LESSONS.md`와 `THIN-LESSONS.json`에 남긴다.
+
+```sh
+node --conditions=react-server --env-file=<existing-local-env> --import tsx scripts/qa/written-stock/checkPrototypes.ts <03-dir> <02-dir>
+```
+
+[03 결과와 로컬 증거](../../../docs/reports/written-stock-20261214-03/README.md)
