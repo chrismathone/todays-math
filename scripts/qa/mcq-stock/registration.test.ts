@@ -7,9 +7,12 @@ import {
   type StockItem,
   collisionDecisions,
   proveRegistration,
-} from "./registration";
-import { REGISTRATION_CONSTRUCTIONS } from "./registrationConstructions";
-import { candidateId, verifyCandidate } from "./verifyCandidate";
+} from "@/lib/examStudy/choiceStock/registration";
+import { REGISTRATION_CONSTRUCTIONS } from "@/lib/examStudy/choiceStock/registrationConstructions";
+import {
+  candidateId,
+  verifyCandidate,
+} from "@/lib/examStudy/choiceStock/verifyCandidate";
 
 const [family] = REGISTRATION_CONSTRUCTIONS;
 const authored = new Map([[family.id, family]]);

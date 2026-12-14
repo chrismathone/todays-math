@@ -9,7 +9,7 @@ import { CURRICULUM_UNITS } from "../../../prisma/seed-data/units";
 import {
   collisionDecisions,
   type Registration,
-} from "../../../scripts/qa/mcq-stock/registration";
+} from "@/lib/examStudy/choiceStock/registration";
 
 vi.unmock("@/lib/db");
 vi.mock("@/lib/session", () => ({

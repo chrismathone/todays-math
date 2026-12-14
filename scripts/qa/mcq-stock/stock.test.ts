@@ -3,18 +3,21 @@ import { test } from "node:test";
 import { verifyDraft } from "@/lib/examStudy/evidence";
 import { loadStudyFamilies } from "@/lib/examStudy/runtime";
 import { CHOICE_MARKS } from "@/lib/problem/choiceCountRule";
-import { ADDITIONAL_CONSTRUCTIONS } from "./additionalConstructions";
-import { STOCK_CONSTRUCTIONS } from "./constructions";
-import { reviewedDemand } from "./distinctDemands";
-import { FOLLOW_UP_CONSTRUCTIONS } from "./followUpConstructions";
-import { numericOnlyKey, stockKeys } from "./keys";
+import { ADDITIONAL_CONSTRUCTIONS } from "@/lib/examStudy/choiceStock/additionalConstructions";
+import { STOCK_CONSTRUCTIONS } from "@/lib/examStudy/choiceStock/constructions";
+import { reviewedDemand } from "@/lib/examStudy/choiceStock/distinctDemands";
+import { FOLLOW_UP_CONSTRUCTIONS } from "@/lib/examStudy/choiceStock/followUpConstructions";
+import { numericOnlyKey, stockKeys } from "@/lib/examStudy/choiceStock/keys";
 import {
   BOUNDED_SOLUTIONS_FAMILY,
   extendStockLegacy,
   NEGATIVE_ROOT_FAMILY,
-} from "./legacyChoices";
-import { coordinateGeometryViolation } from "./scope";
-import { REGISTRATION_CONSTRUCTIONS } from "./registrationConstructions";
+} from "@/lib/examStudy/choiceStock/legacyChoices";
+import { coordinateGeometryViolation } from "@/lib/examStudy/choiceStock/scope";
+import { LESSON_BATCH_A } from "@/lib/examStudy/choiceStock/lessonBatchA";
+import { LESSON_BATCH_B } from "@/lib/examStudy/choiceStock/lessonBatchB";
+import { LESSON_BATCH_C } from "@/lib/examStudy/choiceStock/lessonBatchC";
+import { REGISTRATION_CONSTRUCTIONS } from "@/lib/examStudy/choiceStock/registrationConstructions";
 
 const row = (question: string, choices: string[], familyKey = "one") =>
   stockKeys({
@@ -223,6 +226,9 @@ for (const family of [
   ...FOLLOW_UP_CONSTRUCTIONS,
   ...ADDITIONAL_CONSTRUCTIONS,
   ...REGISTRATION_CONSTRUCTIONS,
+  ...LESSON_BATCH_A,
+  ...LESSON_BATCH_B,
+  ...LESSON_BATCH_C,
 ]) {
   test(
     family.id + " solves the printed prompt and rejects all four distractors",

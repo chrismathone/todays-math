@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { REASONING_DIFFICULTIES } from "@/contracts/difficulty";
 import type { ExamStudyFamily } from "@/contracts/examStudy.contract";
+import type { ChoiceStockRecipe } from "@/contracts/choiceStockAdoption.contract";
 import { problemCreateRequestSchema } from "@/contracts/problem.contract";
 import { deriveQuestionType } from "@/lib/ai/questionType";
 import { BLANK_SECTIONS, sectionKeyOf } from "@/lib/concept-blank/sections";
@@ -10,12 +11,16 @@ import { CHOICE_MARKS } from "@/lib/problem/choiceCountRule";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 import { classifyFormat } from "@/lib/problem/provenance";
 import { problemIneligibleCode } from "@/lib/problemEligibility";
-import { deadBackslashHits } from "../probe-middle-raw-latex";
 import { reviewedDemand, reviewedOverlapReason } from "./distinctDemands";
 import { numericOnlyKey, stockKeys } from "./keys";
 import { extendStockLegacy } from "./legacyChoices";
 import { coordinateGeometryViolation } from "./scope";
-import { candidateId, selectionKey, verifyCandidate } from "./verifyCandidate";
+import {
+  candidateId,
+  invalidPrintedMath,
+  selectionKey,
+  verifyCandidate,
+} from "./verifyCandidate";
 
 const idSchema = z.string().regex(/^mcq-stock-[a-f0-9]{64}$/);
 const text = z.string().min(1).max(10_000);
@@ -103,7 +108,7 @@ export function proveRegistration(
   if (coordinateGeometryViolation(row)) throw Error("D100_COORDINATE_GEOMETRY");
   if (
     [row.question, ...row.choices, row.answer, row.solution].some(
-      (part) => deadBackslashHits(part).length,
+      invalidPrintedMath,
     )
   )
     throw Error("MALFORMED_PRINTED_LATEX");
@@ -163,7 +168,7 @@ export function proveRegistration(
     chapter: row.chapter,
     section: row.lesson,
   };
-  const origin = native
+  const origin: ChoiceStockRecipe["origin"] = native
     ? "registered-replay"
     : author
       ? "separately-authored"
@@ -245,16 +250,34 @@ export function collisionDecisions(
     ({ row }) => row.unitId,
   );
   const byExternalId = new Set(bank.map(({ externalId }) => externalId));
-  const stockTasks = Map.groupBy(candidates, (entry) => {
-    const { question, choices } = parseProblemContent(entry.body.content);
-    return numericOnlyKey("", question, choices);
+  const keyed = candidates.map((entry) => {
+    const printed = {
+      ...entry.body,
+      id: entry.id,
+      familyKey: entry.selectionFamilyKey,
+    };
+    const keys = toCollisionKeys(printed);
+    const { question, choices } = parseProblemContent(printed.content);
+    return {
+      entry,
+      keys,
+      acrossLessons: numericOnlyKey("", question, choices, keys.role),
+    };
   });
+  const stockTasks = Map.groupBy(
+    keyed.flatMap(({ entry, keys, acrossLessons }) =>
+      [keys.family, keys.textbookStem, keys.conditions, acrossLessons].map(
+        (key, kind) => ({ id: entry.id, key: kind + ":" + key }),
+      ),
+    ),
+    ({ key }) => key,
+  );
   const duplicateIds = new Set(
     [...stockTasks.values()]
       .filter((rows) => rows.length > 1)
       .flatMap((rows) => rows.map(({ id }) => id)),
   );
-  return candidates.map((entry) => {
+  return keyed.map(({ entry, keys }) => {
     const decide = (state: string, matches = 0, reason?: string) => ({
       id: entry.id,
       candidateDigest: entry.candidateDigest,
@@ -274,11 +297,6 @@ export function collisionDecisions(
       return decide("bank-external-id-conflict", 1);
 
     const { body } = entry;
-    const keys = toCollisionKeys({
-      ...body,
-      id: entry.id,
-      familyKey: entry.selectionFamilyKey,
-    });
     const conflicts = (byUnit.get(entry.unit.id) ?? []).filter(
       ({ keys: existing, row }) =>
         row.content === body.content ||

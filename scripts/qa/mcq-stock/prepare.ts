@@ -38,16 +38,24 @@ import {
 } from "@/lib/textbook/server/quickCreate/variety";
 import { readOnly, safeCode } from "../../db/problem-actual-format";
 
-import { numericOnlyKey, stockKeys, type StockKeys } from "./keys";
-import { extendStockLegacy } from "./legacyChoices";
+import {
+  numericOnlyKey,
+  stockKeys,
+  type StockKeys,
+} from "@/lib/examStudy/choiceStock/keys";
+import { extendStockLegacy } from "@/lib/examStudy/choiceStock/legacyChoices";
 import {
   hasReviewedDemands,
   reviewedDemand,
   reviewedOverlapReason,
-} from "./distinctDemands";
-import { coordinateGeometryViolation } from "./scope";
-import { constructionsForStock } from "./stockConstructions";
-import { candidateId, selectionKey, verifyCandidate } from "./verifyCandidate";
+} from "@/lib/examStudy/choiceStock/distinctDemands";
+import { coordinateGeometryViolation } from "@/lib/examStudy/choiceStock/scope";
+import { constructionsForStock } from "@/lib/examStudy/choiceStock/stockConstructions";
+import {
+  candidateId,
+  selectionKey,
+  verifyCandidate,
+} from "@/lib/examStudy/choiceStock/verifyCandidate";
 
 const grades = ["중1", "중2", "중3"] as const;
 const priority = ["심화하", "심화중", "심화상", "기본", "응용"] as const;

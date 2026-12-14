@@ -1,0 +1,84 @@
+import { z } from "zod";
+import { uuidSchema } from "./common.contract";
+import { REASONING_DIFFICULTIES } from "./difficulty";
+import { EXAM_STUDY_LIMITS } from "./examStudy.contract";
+
+export const choiceStockId = z.string().regex(/^mcq-stock-[a-f0-9]{64}$/);
+const digest = z.string().regex(/^[a-f0-9]{64}$/);
+const selection = z.strictObject({
+  id: choiceStockId,
+  candidateDigest: digest,
+  proofDigest: digest,
+});
+
+export const choiceStockAdoptionRequestSchema = z.strictObject({
+  manifestDigest: digest,
+  items: z
+    .array(selection)
+    .min(1)
+    .max(EXAM_STUDY_LIMITS.maxQuestions)
+    .refine(
+      (items) => new Set(items.map(({ id }) => id)).size === items.length,
+    ),
+});
+export type ChoiceStockAdoptionRequest = z.infer<
+  typeof choiceStockAdoptionRequestSchema
+>;
+
+const recipe = selection.extend({
+  unit: z.strictObject({
+    id: uuidSchema,
+    grade: z.enum(["중1", "중2", "중3"]),
+    chapter: z.string().min(1),
+    section: z.string().min(1),
+  }),
+  difficulty: z.enum(REASONING_DIFFICULTIES),
+  familyKey: z.string().min(1),
+  familyVersion: z.string().min(1),
+  seed: z.number().int(),
+  variant: z.number().int().nonnegative(),
+  origin: z.enum([
+    "registered-replay",
+    "separately-authored",
+    "stock-only-adaptation",
+  ]),
+});
+
+export const choiceStockManifestSchema = z.strictObject({
+  version: z.literal(1),
+  stockSnapshot: z.iso.datetime(),
+  manifestDigest: digest,
+  entries: z
+    .array(recipe)
+    .min(1)
+    .refine(
+      (entries) => new Set(entries.map(({ id }) => id)).size === entries.length,
+    ),
+});
+export type ChoiceStockManifest = z.infer<typeof choiceStockManifestSchema>;
+export type ChoiceStockRecipe = z.infer<typeof recipe>;
+
+export const choiceStockAdoptionResponseSchema = z.strictObject({
+  data: z
+    .strictObject({
+      created: z.number().int().nonnegative(),
+      existing: z.number().int().nonnegative(),
+      items: z
+        .array(
+          z.strictObject({
+            externalId: choiceStockId,
+            problemId: uuidSchema,
+            reviewStatus: z.enum(["pending", "approved"]),
+          }),
+        )
+        .min(1)
+        .max(EXAM_STUDY_LIMITS.maxQuestions),
+    })
+    .refine(
+      ({ created, existing, items }) =>
+        created + existing === items.length &&
+        new Set(items.map(({ externalId }) => externalId)).size ===
+          items.length &&
+        new Set(items.map(({ problemId }) => problemId)).size === items.length,
+    ),
+});

@@ -21,8 +21,8 @@ import {
   excludedExport,
   proveRegistration,
   stockExport,
-} from "./registration";
-import { constructionsForStock } from "./stockConstructions";
+} from "@/lib/examStudy/choiceStock/registration";
+import { constructionsForStock } from "@/lib/examStudy/choiceStock/stockConstructions";
 
 const readJson = (file: string): unknown =>
   JSON.parse(readFileSync(file, "utf8"));

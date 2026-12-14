@@ -10,9 +10,14 @@ import { normalizeTaskText, seedFrom, sha256 } from "@/lib/examStudy/identity";
 import { CHOICE_MARKS } from "@/lib/problem/choiceCountRule";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 import { classifyFormat } from "@/lib/problem/provenance";
-import { deadBackslashHits } from "../probe-middle-raw-latex";
+import { deadBackslashHits } from "@/lib/problem/latexIntegrity";
 import { withLegacyDistractors } from "./legacyChoices";
 import { coordinateGeometryViolation } from "./scope";
+
+export function invalidPrintedMath(part: string) {
+  const delimiters = part.match(/(?<!\\)\$/g)?.length ?? 0;
+  return delimiters % 2 !== 0 || deadBackslashHits(part).length !== 0;
+}
 
 export function selectionKey(
   familyKey: string,
@@ -76,11 +81,7 @@ export function verifyCandidate(
   )
     return;
   const { question, choices } = parseProblemContent(item.content);
-  if (
-    [item.content, item.answer, item.solution].some(
-      (part) => deadBackslashHits(part).length,
-    )
-  )
+  if ([item.content, item.answer, item.solution].some(invalidPrintedMath))
     return;
   if (
     coordinateGeometryViolation({
