@@ -1,0 +1,128 @@
+{
+  "grade": "중3",
+  "fingerprint": "251b8dcc5237cb599866c172755062868cc1d0c9a75c628c2efd34461ea6d89f",
+  "bank": {
+    "observedAt": "2026-12-14T07:25:16.791Z",
+    "isolation": "repeatable read, read only",
+    "eligibleStatements": 1190,
+    "unclassified": 0,
+    "cells": [
+      {
+        "lessonKey": "중3::6. 원의 성질::원과 현",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::6. 원의 성질::원과 현",
+        "difficulty": "응용",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::6. 원의 성질::원과 현",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::6. 원의 성질::원과 현",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::6. 원의 성질::원과 현",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::6. 원의 성질::원주각",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::6. 원의 성질::원주각",
+        "difficulty": "응용",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::6. 원의 성질::원주각",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::6. 원의 성질::원주각",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::6. 원의 성질::원주각",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+        "difficulty": "응용",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "id": "reasoning:be5b86193c505be7a45e53441037c7a847f1c67067f15e1e00ec3c4b10448911",
+        "scanned": 160,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:15f1e01bd24bae47a416b07d6c70233025a622f31425ad60f4ef357a45bc5e28",
+        "scanned": 336,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:ad7c73ea2aa915f139bac6a038a2e02ffc6d1e049b2454e4b5fa0ea3b1ce61d0",
+        "scanned": 694,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      }
+    ]
+  }
+}

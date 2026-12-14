@@ -1,7 +1,7 @@
 // @vitest-environment node
 /** The app's SQL, migration triggers and readers run in memory. PGlite queues
  * transactions on one connection, so this cannot measure physical lock contention. */
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { NextRequest } from "next/server";
 import { Prisma, type Problem } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -204,6 +204,140 @@ async function bankPage(unitId: string, review = false) {
   )!;
   return bindPrismaPglite(pg).query(sql.text, sql.values);
 }
+
+const stockManifest = process.env.WRITTEN_STOCK_ADOPTION_MANIFEST;
+it.skipIf(!stockManifest)(
+  "replays the stock manifest through the director-only route on an empty local bank",
+  async () => {
+    const manifest: {
+      endpoint: { method: string; path: string; contentType: string };
+      requests: {
+        grade: string;
+        request: unknown;
+        expected: {
+          stockId: string;
+          lessonKey: string;
+          difficulty: string;
+          contentDigest: string;
+        }[];
+      }[];
+    } = JSON.parse(readFileSync(stockManifest!, "utf8"));
+    expect(manifest.endpoint).toEqual({
+      method: "POST",
+      path: new URL(url).pathname,
+      contentType: "application/json",
+    });
+    expect(await read(pg, Prisma.sql`TRUE`)).toEqual([]);
+    const submit = (value: unknown) =>
+      POST(
+        new Request(url, {
+          method: manifest.endpoint.method,
+          headers,
+          body: JSON.stringify(value),
+        }),
+      );
+    local.auth.mockResolvedValueOnce({
+      user: {
+        ...teacher,
+        role: "teacher",
+        menus: ["bank", "textbook"],
+        approvalStatus: "approved",
+      },
+    });
+    const denied = await submit(manifest.requests[0].request);
+    expect(denied.status).toBe(403);
+    expect(await read(pg, Prisma.sql`TRUE`)).toEqual([]);
+
+    const evidence = [];
+    for (const group of manifest.requests) {
+      const body = reasoningAdoptionRequestSchema.parse(group.request);
+      const current = await generate(new Request(url), body.recipe);
+      const selected = prepareReasoningAdoption(body, current);
+      expect(selected.map((item) => item.externalId)).toEqual(
+        group.expected.map((item) => item.stockId),
+      );
+      expect(
+        body.itemIds.map(
+          (id) =>
+            current.questions.find((item) => item.id === id)?.contentDigest,
+        ),
+      ).toEqual(group.expected.map((item) => item.contentDigest));
+      const first = await submit(body);
+      expect(first.status).toBe(200);
+      const firstResult = await first.json();
+      expect(firstResult).toEqual({
+        data: { created: group.expected.length, existing: 0 },
+      });
+      const ids = new Set(group.expected.map((item) => item.stockId));
+      const bankBeforeRetry = await read(pg, Prisma.sql`TRUE`);
+      const saved = bankBeforeRetry.filter(
+        (row) => row.externalId && ids.has(row.externalId),
+      );
+      expect(saved).toHaveLength(group.expected.length);
+      for (const [index, expected] of group.expected.entries()) {
+        const row = saved.find((row) => row.externalId === expected.stockId);
+        expect(row).toBeDefined();
+        const { content, answer, solution, figureSvg } = selected[index];
+        expect(row).toMatchObject({
+          pool: "shared",
+          reviewStatus: "pending",
+          difficulty: expected.difficulty,
+          actualFormat: "descriptive",
+          content,
+          answer,
+          solution,
+          figureSvg,
+        });
+        expect(
+          [row!.unit.grade, row!.unit.chapter, row!.unit.section].join("::"),
+        ).toBe(expected.lessonKey);
+        expect(problemIneligibleCode(row!)).toBe("notApproved");
+        expect(await bankPage(row!.unitId, true)).toContainEqual({
+          id: row!.id,
+        });
+        expect(await bankPage(row!.unitId)).toEqual([]);
+        expect(await findEligibleProblems({ unitIds: [row!.unitId] })).toEqual(
+          [],
+        );
+      }
+      const retry = await submit(body);
+      expect(retry.status).toBe(200);
+      const retryResult = await retry.json();
+      expect(retryResult).toEqual({
+        data: { created: 0, existing: saved.length },
+      });
+      expect(await read(pg, Prisma.sql`TRUE`)).toEqual(bankBeforeRetry);
+      evidence.push({
+        grade: group.grade,
+        first: firstResult.data,
+        retry: retryResult.data,
+        pending: saved.length,
+        eligible: 0,
+      });
+    }
+    expect((await read(pg, Prisma.sql`TRUE`)).length).toBe(
+      manifest.requests.flatMap((group) => group.expected).length,
+    );
+    const proof = process.env.WRITTEN_STOCK_ADOPTION_PROOF;
+    if (proof)
+      writeFileSync(
+        proof,
+        JSON.stringify(
+          {
+            store: "in-memory PGlite",
+            nonDirectorStatus: denied.status,
+            requests: evidence,
+          },
+          null,
+          2,
+        ) + "\n",
+        { mode: 0o600 },
+      );
+    // Keep this optional manifest replay independent of the older route fixtures.
+    await pg.exec("DELETE FROM problem");
+  },
+  60_000,
+);
 
 describe("새 서술형의 검수 대기와 승인 후 재사용", () => {
   it("기본·응용·심화하 선택분만 검수 대기에 한 번 보관한다", async () => {
