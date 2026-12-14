@@ -1,0 +1,36 @@
+.switch {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 890;
+  display: flex;
+  padding: 4px;
+  gap: 4px;
+  border: 1px solid #c9d3e6;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(16 33 63 / 18%);
+  font-size: 14px;
+  font-weight: 700;
+}
+.on,
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  text-decoration: none;
+}
+.on {
+  background: #4f7cf7;
+  color: #fff;
+}
+.link {
+  color: #33415c;
+}
+@media (hover: hover) {
+  .link:hover {
+    background: #eef2fb;
+  }
+}

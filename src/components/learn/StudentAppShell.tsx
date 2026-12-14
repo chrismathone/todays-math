@@ -14,12 +14,15 @@ export function StudentAppShell({
   enabled = [],
   preview = false,
   previewPath = "/learn",
+  hideNav = false,
   children,
 }: {
   student: Pick<StudentSession, "name">;
   enabled?: readonly StudentOptionalMenu[];
   preview?: boolean;
   previewPath?: string;
+  /** 미리보기 전용 — 메뉴 단추(탐험 · 도감 · 영어 듣기)를 숨긴다(듣기 시연 계정 · 2026-12-14) */
+  hideNav?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -57,14 +60,18 @@ export function StudentAppShell({
         <LearnTopBar student={student} />
       </StudentChromeContext.Provider>
       <StudentChromeContext.Provider value={chrome}>
-        <div className={s.navigation}>
-          <StudentMobileNav
-            previewPath={preview ? previewPath : undefined}
-            desktop
-          />
-        </div>
+        {preview && hideNav ? null : (
+          <div className={s.navigation}>
+            <StudentMobileNav
+              previewPath={preview ? previewPath : undefined}
+              desktop
+            />
+          </div>
+        )}
         <div className={s.content}>{children}</div>
-        <StudentMobileNav previewPath={preview ? previewPath : undefined} />
+        {preview && hideNav ? null : (
+          <StudentMobileNav previewPath={preview ? previewPath : undefined} />
+        )}
       </StudentChromeContext.Provider>
     </div>
   );

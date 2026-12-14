@@ -15,6 +15,8 @@ import workroom from "@/components/unified/Workroom.module.css";
 import studio from "@/components/english/listening/ListeningTeacherWorkspace.module.css";
 import tabs from "@/components/english/EnglishTabs.module.css";
 import f from "./devFrame.module.css";
+import { practiceDirectorPreviewPaths } from "@/lib/english/listening/practice/mediaPaths";
+import { ListeningRoleSwitch } from "../listening-practice/RoleSwitch";
 
 const MEDIA = "/dev/listening-practice/media";
 const encodeKey = (key: string) =>
@@ -46,6 +48,7 @@ export function PracticeTeacherDevClient({
   originNote,
   scene = "default",
   today,
+  stored = false,
 }: {
   real: DemoSet[];
   originNote: string;
@@ -53,6 +56,8 @@ export function PracticeTeacherDevClient({
   scene?: "default" | "big";
   /** 오늘로 볼 학원 날짜(없으면 시연 기본) */
   today?: string;
+  /** 세트 저장소의 운영 세트(원장 전용 preview 길)로 읽는다 — 개발 폴더가 없을 때 · 운영 */
+  stored?: boolean;
 }) {
   // 원천은 한 번만 짓는다 — 걸어 둔 숙제 · 한마디가 다시 그릴 때 사라지지 않게
   const [source] = useState(() =>
@@ -62,15 +67,22 @@ export function PracticeTeacherDevClient({
       today,
       fetchReal: async (setId, signal) => {
         const res = await fetch(
-          `/dev/listening-practice-teacher/set/${setId}`,
-          { signal },
+          stored
+            ? practiceDirectorPreviewPaths.set(setId)
+            : `/dev/listening-practice-teacher/set/${setId}`,
+          { signal, cache: "no-store" },
         );
         if (!res.ok) throw new Error(`세트를 읽지 못했습니다(${res.status}).`);
         return ((await res.json()) as { set: ListeningPracticeSet }).set;
       },
-      audioUrl: (_setId, assetId) =>
-        `${MEDIA}/audio/${encodeURIComponent(assetId)}`,
-      imageUrl: (_setId, key) => `${MEDIA}/image/${encodeKey(key)}`,
+      audioUrl: (setId, assetId) =>
+        stored
+          ? practiceDirectorPreviewPaths.audio(setId, assetId)
+          : `${MEDIA}/audio/${encodeURIComponent(assetId)}`,
+      imageUrl: (setId, key) =>
+        stored
+          ? practiceDirectorPreviewPaths.image(setId, key)
+          : `${MEDIA}/image/${encodeKey(key)}`,
     }),
   );
   const [area, setArea] = useState<Area>("practice");
@@ -81,6 +93,7 @@ export function PracticeTeacherDevClient({
       data-product="english"
       data-dev-practice-teacher=""
     >
+      <ListeningRoleSwitch at="teacher" />
       <aside className={f.side} aria-label="옆 메뉴(모양만)">
         <p className={f.brand}>
           <span className={f.mark} aria-hidden="true">

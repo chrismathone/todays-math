@@ -466,6 +466,45 @@ label.opt:has(input:enabled) {
   color: var(--learn-muted);
 }
 
+/* 수정안 — 듣는 동안의 한 줄(문제 위) */
+.listenLine {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+.listenRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.listenRow b {
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.listenBar {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--learn-accent) var(--p),
+    var(--learn-track) 0
+  );
+}
+
+/* 수정안 — 배속 */
+.speed {
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 360px;
+  margin: 8px 0 2px;
+}
+.speed button {
+  min-height: 36px;
+  font-size: 13px;
+}
+
 /* 문제 */
 .legend {
   margin: 14px 0 12px;

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 /** 듣기평가 연습 — 여러 장면이 같이 쓰는 부품(머리 · 듣기 원 · 보기 · 점). */
 import type { ListeningPracticeChoice } from "@/contracts/listeningPractice.contract";
 import { CIRCLED, clock, isNumberOnly } from "./labels";
@@ -93,6 +94,62 @@ export function ListenRing({
         <b>{clock(remainingMs)}</b>
         <span>남은 시간</span>
       </div>
+    </div>
+  );
+}
+
+/** 수정안의 듣는 동안 한 줄(문제 위) — «대화를 한 번 들려줍니다.» · 남은 시간 · 얇은 띠(원장님 2026-12-14) */
+export function ListenLine({
+  remainingMs,
+  totalMs,
+}: {
+  remainingMs: number;
+  totalMs: number;
+}) {
+  const fraction = totalMs > 0 ? Math.max(0, remainingMs) / totalMs : 0;
+  return (
+    <div className={s.listenLine}>
+      <div className={s.listenRow}>
+        <span className={s.listenNote}>대화를 한 번 들려줍니다.</span>
+        <b role="timer" aria-label="남은 시간">
+          {clock(remainingMs)}
+        </b>
+      </div>
+      <span
+        className={s.listenBar}
+        style={{ ["--p" as string]: `${Math.round(fraction * 1000) / 10}%` }}
+        aria-hidden="true"
+      />
+    </div>
+  );
+}
+
+export const PLAYBACK_RATES = [0.5, 1, 1.5, 2] as const;
+
+/** 수정안의 배속 — 0.5 · 1 · 1.5 · 2(원장님 2026-12-14). 값은 재생기가 쥔다(문항 · 단계를 넘어도 그대로) */
+export function SpeedPicker({
+  player,
+}: {
+  player: { setRate?(rate: number): void; rate?(): number };
+}) {
+  const [rate, setRate] = useState(() => player.rate?.() ?? 1);
+  if (!player.setRate) return null;
+  return (
+    <div className={`${s.seg} ${s.speed}`} role="group" aria-label="빠르기">
+      {PLAYBACK_RATES.map((r) => (
+        <button
+          key={r}
+          type="button"
+          aria-pressed={rate === r}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => {
+            player.setRate?.(r);
+            setRate(r);
+          }}
+        >
+          {r}배속
+        </button>
+      ))}
     </div>
   );
 }

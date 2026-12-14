@@ -187,11 +187,17 @@ export function workspaceMenusFromDisabled(
   disabledMenus: readonly string[],
 ): WorkspaceMenu[] {
   const disabled = new Set(normalizeWorkspaceMenus(disabledMenus));
+  // 옛 값(듣기 · 자료은행 메뉴가 생기기 전에 저장)만 넓힌다 — 듣기나 자료은행을 적어 둔 값은 그 두 메뉴를 이미 정한 것이다
+  // («영어듣기만» 계정 — 2026-12-14. 운영 계정 중 이 규칙에 걸리는 13개는 두 메뉴를 다 적어 두어 결과가 같다)
+  const decided =
+    disabledMenus.includes("english-listening") ||
+    disabledMenus.includes("english-bank");
   if (
-    disabledMenus.includes("english") ||
-    ["english-school", "english-maker", "english-library"].every((menu) =>
-      disabledMenus.includes(menu),
-    )
+    !decided &&
+    (disabledMenus.includes("english") ||
+      ["english-school", "english-maker", "english-library"].every((menu) =>
+        disabledMenus.includes(menu),
+      ))
   ) {
     disabled.add("english-listening");
     disabled.add("english-bank");

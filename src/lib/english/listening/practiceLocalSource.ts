@@ -423,10 +423,11 @@ export function createLocalPracticeSource(
         carried = { examId: exam.id };
       }
       const policy: ItemFlowPolicy = homework
-        ? homework.policy
+        ? { ...homework.policy, ...(start.revised ? { revised: true } : {}) }
         : {
             ...SELF_POLICY,
             dictationForm: start.dictationForm as PracticeDictationForm,
+            ...(start.revised ? { revised: true } : {}),
           };
       const row: RunRow = {
         id: newId(),

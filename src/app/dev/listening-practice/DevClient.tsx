@@ -1,6 +1,7 @@
 "use client";
 
 /** `/dev/listening-practice` 의 손 — 메모리 원천을 짓고 학생 화면을 띄운다(학생 앱의 판 · 토큰 안에서). */
+import { ListeningRoleSwitch } from "./RoleSwitch";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   listeningPracticeSetSchema,
@@ -92,6 +93,8 @@ interface StageView {
   stage: PracticeDevStageId;
   source: PracticeSource;
   open: PracticeDevOpen | null;
+  /** 수정안을 학생처럼 처음부터 */
+  revised?: boolean;
   nonce: number;
 }
 
@@ -106,6 +109,7 @@ export function ListeningPracticeDevClient({
   startNo,
   startStage = null,
   fake = false,
+  demoViewer = false,
 }: {
   labels: Record<string, string>;
   grade: ListeningPracticeGrade;
@@ -117,6 +121,8 @@ export function ListeningPracticeDevClient({
   startStage?: string | null;
   /** `?fake=1` 로 열었다 — 바로 열기 · 목록이 지어낸 세트를 지킨다(검토 S11 — 실제 세트의 글로 바뀌지 않게) */
   fake?: boolean;
+  /** 시연 계정(최고관리자 아님) — 학생 메뉴 단추를 숨긴다 */
+  demoViewer?: boolean;
 } & (
   | { sets: ListeningPracticeSet[]; storedSets?: never }
   | { sets?: never; storedSets: PracticeDevSetSummary[] }
@@ -260,12 +266,14 @@ export function ListeningPracticeDevClient({
           student={{ name: "시연 학생" }}
           enabled={["english-listening"]}
           preview
+          hideNav={demoViewer}
           previewPath="/learn/english-listening/practice"
         >
           <ListeningPracticeApp
             source={view.source}
             originNote={originNote}
             devOpen={view.open ?? undefined}
+            revised={view.revised}
             onPosition={onPosition}
           />
         </StudentAppShell>
@@ -274,6 +282,7 @@ export function ListeningPracticeDevClient({
           student={{ name: "시연 학생" }}
           enabled={["english-listening"]}
           preview
+          hideNav={demoViewer}
           previewPath="/learn/english-listening/practice"
         >
           <ListeningPracticeApp
@@ -284,6 +293,7 @@ export function ListeningPracticeDevClient({
           />
         </StudentAppShell>
       )}
+      <ListeningRoleSwitch at="student" />
       <DevJump
         formRef={jumpForm}
         onSetChange={setBaseSetId}
@@ -389,6 +399,7 @@ function DevJump({
 const GROUP_NAME: Record<PracticeDevStageGroup, string> = {
   self: "혼자 연습",
   exam: "실전처럼",
+  revised: "수정안",
   homework: "숙제",
 };
 
