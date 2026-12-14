@@ -77,7 +77,7 @@ export const practiceDirectorPreview = createPracticeMedia<undefined>({
     if (
       !(await devPageVisible(
         { directorOnly: true },
-        { requireSuperAdmin: true },
+        { requireSuperAdmin: true, listeningDemo: true },
       ))
     )
       throw practiceNotFound();

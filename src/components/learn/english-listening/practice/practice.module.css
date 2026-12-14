@@ -466,6 +466,39 @@ label.opt:has(input:enabled) {
   color: var(--learn-muted);
 }
 
+/* 수정안 — 머리의 2단(위 «1 / 20» + 문항 막대 · 아래 남은 시간 + 대화 막대 — 같은 글꼴 · 같은 색) */
+.stack {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 4px;
+}
+.stack .prog {
+  flex: none;
+}
+.audioBar {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--learn-accent) var(--p),
+    var(--learn-track) 0
+  );
+}
+
+/* 수정안 — 배속 */
+.speed {
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 360px;
+  margin: 8px 0 2px;
+}
+.speed button {
+  min-height: 36px;
+  font-size: 13px;
+}
+
 /* 문제 */
 .legend {
   margin: 14px 0 12px;

@@ -32,6 +32,7 @@ import {
   Choices,
   Dots,
   ListenRing,
+  SpeedPicker,
   SolveHeader,
   Step,
 } from "./parts";
@@ -56,6 +57,8 @@ export interface SessionSpec {
   homeworkId?: string;
   homeworkDate?: string;
   fromExamId?: string;
+  /** 수정안(시연 «수정안» 줄 · 원장님 2026-12-14) — 듣는 동안 문제 · 틀리면 곧장 받아쓰기(해석) · 기본형만 */
+  revised?: boolean;
 }
 
 const LISTENED_RETRIES = 5;
@@ -167,6 +170,7 @@ export function PracticeItemFlow({
           ? { homeworkId: spec.homeworkId, homeworkDate: spec.homeworkDate }
           : { dictationForm: spec.form ?? "basic" }),
         ...(spec.fromExamId ? { fromExamId: spec.fromExamId } : {}),
+        ...(spec.revised ? { revised: true } : {}),
       })
       .then(
         (view) => {
@@ -197,6 +201,7 @@ export function PracticeItemFlow({
     spec.form,
     spec.fromExamId,
     spec.mode,
+    spec.revised,
   ]);
 
   const pause = useCallback(
@@ -475,16 +480,18 @@ export function PracticeItemFlow({
     };
   }, [relistening, cursor, playSentence]);
 
-  async function confirm() {
-    if (selected === null || busy) return;
+  async function confirm(choice: number | null = selected) {
+    if (choice === null || busy) return;
     setBusy(true);
     try {
       const before = runRef.current?.answers.length ?? 0;
       const view = await send(
-        { type: "answer", choice: selected },
+        { type: "answer", choice },
         { landed: (v) => v.answers.length > before },
       );
       if (!view) return;
+      // 수정안은 듣는 도중에 답할 수 있다 — 판이 듣기를 떠났으면 틀던 대화를 멈춘다
+      if (view.phase !== "listen") player.stop();
       setSelected(null);
       if (view.phase === "practice") {
         player.stop();
@@ -496,6 +503,12 @@ export function PracticeItemFlow({
     } finally {
       if (alive.current) setBusy(false);
     }
+  }
+
+  /** 보기를 고른다 — 수정안은 고르면 바로 낸다(원장님 2026-12-14 «번호를 고르면 넘어가게») */
+  function pick(choice: number) {
+    setSelected(choice);
+    if (runRef.current?.revised) void confirm(choice);
   }
 
   function startRelisten() {
@@ -534,11 +547,21 @@ export function PracticeItemFlow({
       no={index + 1}
       of={spec.items.length}
       tag={
-        spec.mode === "wrong"
-          ? "틀린 문항"
-          : spec.mode === "homework"
-            ? "숙제"
-            : undefined
+        spec.revised
+          ? "수정안"
+          : spec.mode === "wrong"
+            ? "틀린 문항"
+            : spec.mode === "homework"
+              ? "숙제"
+              : undefined
+      }
+      audio={
+        run?.revised && run.phase === "listen"
+          ? {
+              remainingMs: remaining ?? run.audio.endMs - run.audio.startMs,
+              totalMs: run.audio.endMs - run.audio.startMs,
+            }
+          : undefined
       }
       onExit={exit}
     />
@@ -574,7 +597,57 @@ export function PracticeItemFlow({
         {alert}
       </>
     );
-  else if (run.phase === "listen") {
+  else if (run.phase === "listen" && run.revised && run.question) {
+    // 수정안 — 실전처럼 듣는 동안 문제와 보기를 보고 고른다. 듣는 도중에도 [확인]
+    const q = run.question;
+    body = (
+      <>
+        {header}
+        <Step>듣기</Step>
+        <div className={s.grow}>
+          <SpeedPicker player={player} />
+          <p className={s.legend} id={`${name}-stem`}>
+            {q.number}. {q.stemKo}
+          </p>
+          {q.stemImage ? (
+            // eslint-disable-next-line @next/next/no-img-element -- 회차 그림은 원천의 주소 그대로
+            <img
+              className={s.stemImage}
+              src={source.imageUrl(run.setId, run.setVersion, q.stemImage.key)}
+              alt={q.stemImage.alt ?? `${q.number}번 그림`}
+              width={q.stemImage.width}
+              height={q.stemImage.height}
+            />
+          ) : null}
+          <Choices
+            name={name}
+            choices={q.choices}
+            value={selected}
+            onChange={pick}
+            imageUrl={(key) => source.imageUrl(run.setId, run.setVersion, key)}
+            labelledBy={`${name}-stem`}
+          />
+        </div>
+        {alert}
+        {blocked || listenTrouble?.retry ? (
+          <button
+            type="button"
+            className={`${s.btn} ${s.pri} ${s.wide} ${s.big} ${s.bottom}`}
+            onClick={() => {
+              player.unlock();
+              listen(blocked ? undefined : listenTrouble?.resumeAt);
+            }}
+          >
+            {blocked
+              ? "듣기 시작"
+              : listenTrouble?.resumeAt !== undefined
+                ? "이어 듣기"
+                : "다시 듣기"}
+          </button>
+        ) : null}
+      </>
+    );
+  } else if (run.phase === "listen") {
     const total = run.audio.endMs - run.audio.startMs;
     body = (
       <>
@@ -627,20 +700,22 @@ export function PracticeItemFlow({
             name={name}
             choices={q.choices}
             value={selected}
-            onChange={setSelected}
+            onChange={pick}
             imageUrl={(key) => source.imageUrl(run.setId, run.setVersion, key)}
             labelledBy={`${name}-stem`}
           />
         </div>
         {alert}
-        <button
-          type="button"
-          className={`${s.btn} ${s.pri} ${s.wide} ${s.big} ${s.bottom}`}
-          disabled={selected === null || busy}
-          onClick={() => void confirm()}
-        >
-          확인
-        </button>
+        {run.revised ? null : (
+          <button
+            type="button"
+            className={`${s.btn} ${s.pri} ${s.wide} ${s.big} ${s.bottom}`}
+            disabled={selected === null || busy}
+            onClick={() => void confirm()}
+          >
+            확인
+          </button>
+        )}
       </>
     );
   } else if (run.phase === "practice" && run.practice && wrongIntro) {

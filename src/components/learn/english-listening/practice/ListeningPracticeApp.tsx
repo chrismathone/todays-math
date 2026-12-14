@@ -188,6 +188,8 @@ export type PracticeDevOpen =
       setId: string;
       number: number;
       form: PracticeDictationForm;
+      /** 수정안 판으로(시연 «수정안» 줄) */
+      revised?: boolean;
     }
   | { at: "roundEnd"; setId: string }
   | { at: "examPicker"; setId: string }
@@ -206,6 +208,7 @@ export function ListeningPracticeApp({
   devOpen,
   onPosition,
   owner,
+  revised: revisedApp = false,
   clock = realClock,
 }: {
   source: PracticeSource;
@@ -228,6 +231,11 @@ export function ListeningPracticeApp({
    * 표지를 묻고 걷지 않게). 시연은 없음.
    */
   owner?: string;
+  /**
+   * 시연 화면 전용 — 수정안(원장님 2026-12-14)을 학생처럼 처음부터. 이 화면에서 여는 혼자 연습 · 실전의 틀린 문항 연습이
+   * 모두 수정안 판(듣는 동안 문제 · 틀리면 곧장 받아쓰기 · 해석 · 기본형만)이다.
+   */
+  revised?: boolean;
 }) {
   const examKey = openExamKey(owner);
   // 재생기는 한 벌 — memo 값은 React 가 버릴 수 있어 state 로 쥔다(검토 S12)
@@ -277,6 +285,7 @@ export function ListeningPracticeApp({
       set: PracticeSetSummary,
       form: PracticeDictationForm,
       from?: number,
+      revised?: boolean,
     ) => {
       remember(FORM_KEY, form);
       player.unlock();
@@ -304,7 +313,8 @@ export function ListeningPracticeApp({
           spec: {
             mode: "self",
             title: `${roundTitle(set.year, set.round)} · ${gradeLabel(set.grade)} · ${KIND_LONG[set.kind]}`,
-            form,
+            form: revised || revisedApp ? "basic" : form,
+            ...(revised || revisedApp ? { revised: true } : {}),
             items: ordered.map((i) => ({
               setId: set.setId,
               itemId: i.itemId,
@@ -319,7 +329,7 @@ export function ListeningPracticeApp({
         setError(practiceErrorLine(reason));
       }
     },
-    [player, source, onPosition],
+    [player, source, onPosition, revisedApp],
   );
 
   useEffect(() => {
@@ -426,6 +436,7 @@ export function ListeningPracticeApp({
         title: set ? titleOf(set) : homeworkTitle(first) || "숙제",
         homeworkId: portion.homework.homeworkId,
         homeworkDate: portion.date,
+        ...(revisedApp ? { revised: true } : {}),
         items: items.map((i) => ({
           setId: i.setId,
           itemId: i.itemId,
@@ -495,6 +506,7 @@ export function ListeningPracticeApp({
         title,
         form: remembered(FORM_KEY, ["basic", "advanced"] as const) ?? "basic",
         fromExamId: view.examId,
+        ...(revisedApp ? { revised: true } : {}),
         items: wrong.map((w) => ({
           setId: view.setId,
           itemId: w.itemId,
@@ -542,7 +554,7 @@ export function ListeningPracticeApp({
       }
       case "item": {
         const set = setOf(devOpen.setId);
-        if (set) void start(set, devOpen.form, devOpen.number);
+        if (set) void start(set, devOpen.form, devOpen.number, devOpen.revised);
         return;
       }
       case "roundEnd": {
@@ -932,6 +944,7 @@ export function ListeningPracticeApp({
           grade={grade}
           returnFocus={roundButton}
           onClose={() => setPicker(null)}
+          noForm={revisedApp}
           onStart={(set, form) => void start(set, form)}
         />
       ) : null}
@@ -945,12 +958,15 @@ function RoundPicker({
   returnFocus,
   onClose,
   onStart,
+  noForm,
 }: {
   group: RoundGroup;
   grade: ListeningPracticeGrade;
   returnFocus: React.RefObject<HTMLButtonElement | null>;
   onClose: () => void;
   onStart: (set: PracticeSetSummary, form: PracticeDictationForm) => void;
+  /** 수정안 — 받아쓰기는 기본형만이라 형 고르기를 숨긴다 */
+  noForm?: boolean;
 }) {
   const [kind, setKind] = useState<ListeningPracticeSetKind | null>(
     () => resumeKind(group) ?? KINDS.find((k) => group.kinds[k]) ?? null,
@@ -998,23 +1014,27 @@ function RoundPicker({
             </label>
           );
         })}
-        <p className={s.sub}>받아쓰기</p>
-        <div className={s.seg}>
-          {(["basic", "advanced"] as const).map((f) => (
-            <button
-              key={f}
-              type="button"
-              aria-pressed={form === f}
-              onClick={() => setForm(f)}
-            >
-              {f === "basic" ? "기본형" : "심화형"}
-            </button>
-          ))}
-        </div>
-        <p className={`${s.muted}`} style={{ fontSize: 12 }}>
-          기본형은 핵심어만 빈칸, 심화형은 문장 전체가 빈칸입니다. 이 회차 동안
-          그대로 갑니다.
-        </p>
+        {noForm ? null : (
+          <>
+            <p className={s.sub}>받아쓰기</p>
+            <div className={s.seg}>
+              {(["basic", "advanced"] as const).map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  aria-pressed={form === f}
+                  onClick={() => setForm(f)}
+                >
+                  {f === "basic" ? "기본형" : "심화형"}
+                </button>
+              ))}
+            </div>
+            <p className={`${s.muted}`} style={{ fontSize: 12 }}>
+              기본형은 핵심어만 빈칸, 심화형은 문장 전체가 빈칸입니다. 이 회차
+              동안 그대로 갑니다.
+            </p>
+          </>
+        )}
       </div>
     </PickerDialog>
   );

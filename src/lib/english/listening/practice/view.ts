@@ -44,6 +44,8 @@ export interface PracticeRunView {
   phase: ItemFlowState["phase"];
   /** 이 판의 받아쓰기 형 — 판을 열 때 정해진다. 열린 판을 다른 형으로 다시 열어도 이 값이 온다(검토 S2) */
   dictationForm: "basic" | "advanced";
+  /** 수정안 판이면 true(`ItemFlowPolicy.revised`) — 화면이 듣기에서 문제를 같이 그린다 · 아니면 칸 없음 */
+  revised?: true;
   /**
    * 다시 듣기 넘어가기(원장님 2026-12-11) — 판을 열 때 정해져 판 동안 바뀌지 않는다(숙제 판은 숙제의 값 · 혼자 연습은 종류
    * 기본값). `manual` = 한 문장 끝나면 멈춤 · `auto` = 0.8초 쉬고 다음 문장. 이 값이 없던 옛 판은 `manual`.
@@ -78,6 +80,8 @@ export interface PracticeRunView {
       speaker: string;
       parts: DictationPart[];
       answers: string[];
+      /** 수정안만 — 그 문장의 해석 */
+      ko?: string;
     }[];
   } | null;
   result: {
@@ -130,8 +134,10 @@ export function projectRun(
       startMs: s.startMs,
       endMs: s.endMs,
     })),
+    // 수정안은 듣는 동안에도 문제와 보기를 보인다(원장님 2026-12-14 «실전처럼»)
+    ...(state.policy.revised ? { revised: true as const } : {}),
     question:
-      state.phase === "listen"
+      state.phase === "listen" && !state.policy.revised
         ? null
         : {
             number: item.number,
@@ -171,6 +177,8 @@ export function projectRun(
                 speaker: s.speaker,
                 parts: sheet.parts,
                 answers: sheet.answers,
+                // 수정안은 받아쓰기에서 해석을 처음부터 보인다
+                ...(state.policy.revised ? { ko: s.ko } : {}),
               };
             }),
           }

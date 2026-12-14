@@ -139,15 +139,26 @@ describe("personal menu write compatibility", () => {
       accountUpdateSchema.safeParse({ ...base, name: "Teacher" }).success,
     ).toBe(true);
   });
+  // 2026-12-14 «영어듣기만» 계정 — 듣기 · 자료은행을 적어 둔 값은 옛 «영어 전체 차단» 넓히기를 타지 않는다
   it.each(["english-bank", "english-listening"])(
-    "explicitly rejects unrepresentable %s-only personal selection",
+    "accepts a %s-only personal selection and keeps it as saved",
     (menu) => {
-      const result = accountUpdateSchema.safeParse({ ...base, menus: [menu] });
-      expect(result.success).toBe(false);
-      if (!result.success)
-        expect(result.error.issues[0].path).toEqual(["menus"]);
+      expect(
+        accountUpdateSchema.safeParse({ ...base, menus: [menu] }).success,
+      ).toBe(true);
+      const disabled = ALL_WORKSPACE_MENUS.filter((m) => m !== menu);
+      expect(workspaceMenusFromDisabled(disabled)).toEqual([menu]);
     },
   );
+  it("old values without the listening and bank keys still block all English", () => {
+    const menus = workspaceMenusFromDisabled([
+      "english-school",
+      "english-maker",
+      "english-library",
+    ]);
+    expect(menus).not.toContain("english-listening");
+    expect(menus).not.toContain("english-bank");
+  });
   it("accepts representable new menus and rejects response-only fields", () => {
     expect(
       accountUpdateSchema.safeParse({

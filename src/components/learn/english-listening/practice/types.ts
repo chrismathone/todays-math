@@ -80,6 +80,8 @@ export interface PracticeRunView {
   homeworkId: string | null;
   homeworkDate: string | null;
   phase: PracticePhase;
+  /** 수정안 판(원장님 2026-12-14 — 시연 «수정안» 줄) · 듣는 동안 문제를 같이 그린다 */
+  revised?: true;
   /** 이 판의 받아쓰기 형 — 열린 판을 다른 형으로 다시 열면 열린 판의 형이 온다(연습 서버 4차 · feature.md §0-2) */
   dictationForm: PracticeDictationForm;
   /**
@@ -109,6 +111,8 @@ export interface PracticeRunView {
       speaker: string;
       parts: PracticeDictationPart[];
       answers: string[];
+      /** 수정안만 — 해석을 처음부터 */
+      ko?: string;
     }[];
   } | null;
   result: {
@@ -306,4 +310,6 @@ export interface PracticeRunStart {
   homeworkDate?: string;
   dictationForm?: PracticeDictationForm;
   fromExamId?: string;
+  /** 수정안 판으로 연다 — 시연의 메모리 원천만 읽는다(운영 API 는 이 칸을 받지 않는다) */
+  revised?: boolean;
 }

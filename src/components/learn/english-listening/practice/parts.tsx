@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 /** 듣기평가 연습 — 여러 장면이 같이 쓰는 부품(머리 · 듣기 원 · 보기 · 점). */
 import type { ListeningPracticeChoice } from "@/contracts/listeningPractice.contract";
 import { CIRCLED, clock, isNumberOnly } from "./labels";
@@ -11,10 +12,13 @@ export function SolveHeader({
   tag,
   right,
   onExit,
+  audio,
 }: {
   no: number;
   of: number;
   tag?: string;
+  /** 수정안의 듣기 — 문항 막대 아래 둘째 막대로 대화의 남은 시간(원장님 2026-12-14 «2단 막대») */
+  audio?: { remainingMs: number; totalMs: number };
   /** 나가기 대신 놓을 것(실전처럼의 경과 시간) */
   right?: React.ReactNode;
   onExit?: () => void;
@@ -22,15 +26,48 @@ export function SolveHeader({
   return (
     <div className={s.hd}>
       {tag ? <span className={s.tag}>{tag}</span> : null}
-      <span className={s.no}>
-        <b>{no}</b>
-        <small>/ {of}</small>
-      </span>
-      <span className={s.prog} aria-hidden="true">
-        {Array.from({ length: of }, (_, i) => (
-          <i key={i} data-on={i < no ? "true" : undefined} />
-        ))}
-      </span>
+      {audio ? (
+        // 수정안 — 2단: 위 «1 / 20» + 문항 막대 · 아래 남은 시간 + 대화 막대(같은 글꼴 · 같은 색 — 원장님 2026-12-14)
+        <span className={s.stack}>
+          <span className={s.no}>
+            <b>{no}</b>
+            <small>/ {of}</small>
+          </span>
+          <span className={s.prog} aria-hidden="true">
+            {Array.from({ length: of }, (_, i) => (
+              <i key={i} data-on={i < no ? "true" : undefined} />
+            ))}
+          </span>
+          <span className={s.no} role="timer" aria-label="남은 시간">
+            <b>{clock(audio.remainingMs)}</b>
+          </span>
+          <span
+            className={s.audioBar}
+            style={{
+              ["--p" as string]: `${
+                audio.totalMs > 0
+                  ? Math.round(
+                      (Math.max(0, audio.remainingMs) / audio.totalMs) * 1000,
+                    ) / 10
+                  : 0
+              }%`,
+            }}
+            aria-hidden="true"
+          />
+        </span>
+      ) : (
+        <>
+          <span className={s.no}>
+            <b>{no}</b>
+            <small>/ {of}</small>
+          </span>
+          <span className={s.prog} aria-hidden="true">
+            {Array.from({ length: of }, (_, i) => (
+              <i key={i} data-on={i < no ? "true" : undefined} />
+            ))}
+          </span>
+        </>
+      )}
       {right ??
         (onExit ? (
           <button type="button" className={`${s.btn} ${s.sm}`} onClick={onExit}>
@@ -93,6 +130,36 @@ export function ListenRing({
         <b>{clock(remainingMs)}</b>
         <span>남은 시간</span>
       </div>
+    </div>
+  );
+}
+
+export const PLAYBACK_RATES = [0.5, 1, 1.5, 1.75] as const;
+
+/** 수정안의 배속 — 0.5 · 1 · 1.5 · 1.75(원장님 2026-12-14 · 2배속은 뺌). 값은 재생기가 쥔다(문항 · 단계를 넘어도 그대로) */
+export function SpeedPicker({
+  player,
+}: {
+  player: { setRate?(rate: number): void; rate?(): number };
+}) {
+  const [rate, setRate] = useState(() => player.rate?.() ?? 1);
+  if (!player.setRate) return null;
+  return (
+    <div className={`${s.seg} ${s.speed}`} role="group" aria-label="빠르기">
+      {PLAYBACK_RATES.map((r) => (
+        <button
+          key={r}
+          type="button"
+          aria-pressed={rate === r}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => {
+            player.setRate?.(r);
+            setRate(r);
+          }}
+        >
+          {r}배속
+        </button>
+      ))}
     </div>
   );
 }

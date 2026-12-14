@@ -17,6 +17,8 @@ import {
   KIND_LONG,
   roundTitle,
 } from "@/components/learn/english-listening/practice/labels";
+import { auth } from "@/lib/auth";
+import { canUseDevLauncher } from "@/lib/devLauncher/access";
 import { devPageVisible } from "@/lib/devPageAccess";
 import { summarizeDevSet } from "@/lib/english/listening/practiceDevStages";
 import {
@@ -45,7 +47,7 @@ export default async function ListeningPracticeDevPage({
   if (
     !(await devPageVisible(
       { directorOnly: true },
-      { requireSuperAdmin: !useFolder },
+      { requireSuperAdmin: !useFolder, listeningDemo: true },
     ))
   )
     notFound();
@@ -92,6 +94,7 @@ export default async function ListeningPracticeDevPage({
       startNo={jumpSet?.items.some((i) => i.number === jumpNo) ? jumpNo : null}
       startStage={typeof params.stage === "string" ? params.stage : null}
       fake={fake}
+      demoViewer={!useFolder && !canUseDevLauncher((await auth())?.user)}
     />
   );
 }
