@@ -1,0 +1,4034 @@
+{
+  "summary": {
+    "previous": 917,
+    "cumulative": 941,
+    "previousReproducible": 902,
+    "reproducible": 923,
+    "promoted": 9,
+    "branchAdded": 12,
+    "newAdded": 12,
+    "priorRemaining": 5363,
+    "remaining": 5339,
+    "targetMet": 6,
+    "notMet": 644,
+    "candidateCells": 649,
+    "objectiveCandidates": 228,
+    "objectiveFingerprint": "3f8ed89cc910c7b4aea8f19c1dec9617a3c9559760dad3ab447333ea3aa50b7d"
+  },
+  "bankObservedAt": [
+    "2026-12-14T07:49:03.566Z",
+    "2026-12-14T07:49:04.162Z",
+    "2026-12-14T07:49:04.773Z"
+  ],
+  "candidates": [
+    {
+      "id": "reasoning:800f59546ab5d2d1a0da818d26401eb4be6c59770fd72c50ef01f7fa056151b6",
+      "source": "engine-branch",
+      "grade": "중1",
+      "lessonKey": "중1::1. 소인수분해::공배수와 최소공배수",
+      "title": "두 최소공배수와 합으로 수의 쌍 복원",
+      "familyId": "reasoning-m1-stock-linked-multiples",
+      "familyVersion": "1-2a2acfdc1199",
+      "caseIndex": 1,
+      "digest": "4b1193b8cffbfd5f0a4df27330d12e1ee8edace0fed52bd8426a1932a4b393be",
+      "difficulty": "심화하",
+      "branch": "차를 고정하고 합이 가장 작은 짝 고르기",
+      "shape": {
+        "givens": "서로 다른 두 최소공배수와 두 수의 차",
+        "unknown": "가능한 쌍 중 합이 가장 작은 쌍",
+        "reasoning": "각 최소공배수의 약수 목록에서 고정된 차를 맞춘 뒤 두 수의 합을 비교한다."
+      },
+      "distinction": "기존 사례는 합으로 쌍을 고정하고 배수 여부로 거른다. 이 갈래는 차로 후보를 복원하고 합의 최소를 판단한다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "$7$"
+        ],
+        [
+          "$(14,7)$"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:800f59546ab5d2d1a0da818d26401eb4be6c59770fd72c50ef01f7fa056151b6",
+        "scanned": 330,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 5,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 2,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "자연수 두 수에서 $12$와 첫째 수의 최소공배수는 $84$이고 $18$과 둘째 수의 최소공배수는 $126$이다. 첫째 수가 둘째 수보다 $7$만큼 클 때 가능한 순서쌍을 모두 구하시오. 그중 합이 가장 작은 순서쌍도 구하여 이유를 설명하시오.",
+      "answer": "가능한 순서쌍은 $(14,7)$, $(21,14)$, $(28,21)$이고, 고른 순서쌍은 $(14,7)$이다.",
+      "solution": "두 최소공배수는 각각 $12\\times7$과 $18\\times7$이다. 두 원래 수에는 소인수 $7$이 없다.\n\n따라서 두 후보 모두 $7$의 배수이다. 첫째 수를 $7$로 나눈 몫은 $12$의 약수, 둘째 수의 몫은 $18$의 약수이다.\n\n몫 두 개의 차는 $7\\div7=1$이다. 첫째 몫에서 $1$을 뺀 값이 둘째 목록에 있는지 조사한다.\n\n조건에 맞는 순서쌍은 $(14,7)$, $(21,14)$, $(28,21)$이다. 이 중 합이 가장 작은 순서쌍은 $(14,7)$이다.\n\n모든 후보는 각 최소공배수의 약수 목록에 있으므로 이 대조에서 빠진 순서쌍은 없다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "따라서 두 후보 모두 $7$의 배수이다. 첫째 수를 $7$로 나눈 몫은 $12$의 약수, 둘째 수의 몫은 $18$의 약수이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "각각 최소공배수의 약수를 직접 확인한다."
+            ],
+            "errors": [
+              "두 수를 모두 같은 약수 목록에서 고른다."
+            ],
+            "scoring": {
+              "full": "따라서 두 후보 모두 $7$의 배수이다. 첫째 수를 $7$로 나눈 몫은 $12$의 약수, 둘째 수의 몫은 $18$의 약수이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한 후보 목록만 제한한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "조건에 맞는 순서쌍은 $(14,7)$, $(21,14)$, $(28,21)$이다. 이 중 합이 가장 작은 순서쌍은 $(14,7)$이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "둘째 후보 목록에서 시작한다."
+            ],
+            "errors": [
+              "순서쌍의 순서를 바꾸어도 같은 경우로 센다."
+            ],
+            "scoring": {
+              "full": "조건에 맞는 순서쌍은 $(14,7)$, $(21,14)$, $(28,21)$이다. 이 중 합이 가장 작은 순서쌍은 $(14,7)$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "가능한 순서쌍 또는 추가 결론만 맞힌다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "가능한 순서쌍은 $(14,7)$, $(21,14)$, $(28,21)$이고, 고른 순서쌍은 $(14,7)$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:12afa8ca2df14621ff17dc196eb52bc8e5627e065984026502effab5e4a2f9c6",
+      "source": "engine-branch",
+      "grade": "중2",
+      "lessonKey": "중2::1. 수와 식::순환소수",
+      "title": "서로 떨어진 자리 기록을 이용해 순환마디 복원",
+      "familyId": "reasoning-m2-stock-restore-cycle",
+      "familyVersion": "1-0a573800847b",
+      "caseIndex": 1,
+      "digest": "271a2bc226c86c857973b74d7b96ba9a0a9d29aa19a3f10d6f503e5270645a26",
+      "difficulty": "심화하",
+      "branch": "한 자리 정정에 따라 가능한 주기 다시 판단하기",
+      "shape": {
+        "givens": "처음 네 숫자와 마지막 숫자 하나를 정정한 기록",
+        "unknown": "정정 전후의 순환마디",
+        "reasoning": "주기별 같은 자리를 두 기록에 각각 적용해 허용 주기가 바뀌는 이유를 밝힌다."
+      },
+      "distinction": "기존 사례와 02 상위 문형은 한 기록에서 멀리 떨어진 자리를 복원한다. 이 갈래는 한 자리 정정에 따른 주기 전환을 확인한다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "$2$",
+          "길이"
+        ],
+        [
+          "121",
+          "12"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:12afa8ca2df14621ff17dc196eb52bc8e5627e065984026502effab5e4a2f9c6",
+        "scanned": 310,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 5,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 4,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "소수점 아래 첫 네 자리의 숫자는 차례로 $1$,$2$,$1$,$1$이고 제$1$자리부터 같은 순환마디가 반복된다. 가장 짧은 순환마디 길이가 $2$ 또는 $3$일 때 이 기록의 순환마디를 구하시오. 넷째 자리를 $2$로 고쳐 쓴다면 어떤 순환마디가 조건에 맞는지도 설명하시오.",
+      "answer": "처음 순환마디는 $121$이고, 고친 뒤에는 $12$이다.",
+      "solution": "첫 자리부터 반복한다는 조건으로 길이별로 같은 위치를 짝지을 수 있다.\n\n길이가 $2$라면 둘째와 넷째 자리가 같아야 한다. 처음에는 $2$와 $1$로 다르다. 길이 $3$이라면 첫째와 넷째가 같아야 하므로 처음은 길이 $3$이다.\n\n넷째 자리를 $2$로 바꾸면 둘째 자리와 같고 첫째 자리와는 다르다.\n\n따라서 처음 순환마디 $121$이 길이 $3$으로 반복되던 규칙은 더 이상 맞지 않고, 고친 뒤에는 길이 $2$인 $12$가 반복된다.\n\n순환마디에 서로 다른 숫자가 들어 있으므로 길이가 일인 마디로 줄어들지 않는다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "길이가 $2$라면 둘째와 넷째 자리가 같아야 한다. 처음에는 $2$와 $1$로 다르다. 길이 $3$이라면 첫째와 넷째가 같아야 하므로 처음은 길이 $3$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "앞에서부터 자리 번호에 순환마디 칸을 표시한다."
+            ],
+            "errors": [
+              "처음 한 번 나오는 숫자까지 순환마디에 넣는다."
+            ],
+            "scoring": {
+              "full": "길이가 $2$라면 둘째와 넷째 자리가 같아야 한다. 처음에는 $2$와 $1$로 다르다. 길이 $3$이라면 첫째와 넷째가 같아야 하므로 처음은 길이 $3$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한 길이의 같은 위치를 정확히 찾아낸다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "따라서 처음 순환마디 $121$이 길이 $3$으로 반복되던 규칙은 더 이상 맞지 않고, 고친 뒤에는 길이 $2$인 $12$가 반복된다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "앞에서 필요한 자리까지 반복해 써서 비교한다."
+            ],
+            "errors": [
+              "몫을 순환마디 안의 위치로 사용한다."
+            ],
+            "scoring": {
+              "full": "따라서 처음 순환마디 $121$이 길이 $3$으로 반복되던 규칙은 더 이상 맞지 않고, 고친 뒤에는 길이 $2$인 $12$가 반복된다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "순환마디 하나 또는 먼 자리 숫자를 정확히 찾는다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "처음 순환마디는 $121$이고, 고친 뒤에는 $12$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:4c9002fc2da4447261de886b6d54e021e89b49e1259c5a6e234d89dd2ed11e05",
+      "source": "engine-branch",
+      "grade": "중3",
+      "lessonKey": "중3::7. 통계::상자그림",
+      "title": "같은 상자그림에서 달라지는 구간 도수",
+      "familyId": "reasoning-m3-stock-box-counterexamples",
+      "familyVersion": "1-74cd194c0e0b",
+      "caseIndex": 1,
+      "digest": "9a7d261b273ffe6076eac63601dd746797bf62b9a6803e1bca92ceb7144f92ee",
+      "difficulty": "심화하",
+      "branch": "사분위수 세 개에서 전체 평균이 정해지는지 판단하기",
+      "shape": {
+        "givens": "순서가 있는 여덟 값의 다섯 대표값",
+        "unknown": "전체 평균이 유일한지와 그 값",
+        "reasoning": "가운데 세 쌍과 양 끝이 전체를 빠짐없이 나누므로 사분위수에서 전체 합을 얻는다."
+      },
+      "distinction": "원본은 상자그림에서 정해지지 않는 구간 도수의 예를 만든다. 이 갈래는 개별 값이 달라도 전체 평균이 고정됨을 보인다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "$12$",
+          "$32$"
+        ],
+        [
+          "$89$",
+          "\\frac{89}{8}"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:4c9002fc2da4447261de886b6d54e021e89b49e1259c5a6e234d89dd2ed11e05",
+        "scanned": 264,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 8,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 3,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "서로 다른 자연수 $8$개의 상자그림에 필요한 다섯 수를 기록했다. 최솟값과 최댓값은 $2$,$21$이고 제$1$사분위수, 중앙값, 제$3$사분위수는 각각 $6$,$11$,$16$이다. 여덟 수의 평균이 하나로 정해지는지 판단하시오. 정해진다면 값을 구하고 이 다섯 수로 어떤 합을 알 수 있는지 설명하시오.",
+      "answer": "평균은 $\\frac{89}{8}$로 하나로 정해진다.",
+      "solution": "작은 순서로 놓으면 첫째 값과 여덟째 값은 상자그림에서 바로 읽을 수 있다.\n\n둘째와 셋째 값의 합은 $12$, 넷째와 다섯째 값의 합은 $22$, 여섯째와 일곱째 값의 합은 $32$이다. 각 사분위수 또는 중앙값을 두 배로 했다.\n\n이 세 쌍에는 겹치는 위치가 없고 양 끝 값만 빠져 있다.\n\n양 끝 $2$와 $21$을 더한 전체 합은 $89$이다. 따라서 평균은 $\\frac{89}{8}$이고 값의 배치가 달라져도 이 합은 같다.\n\n개별 값이 달라질 수 있어도 이 경우에는 평균을 구하는 데 필요한 합이 정해진다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "둘째와 셋째 값의 합은 $12$, 넷째와 다섯째 값의 합은 $22$, 여섯째와 일곱째 값의 합은 $32$이다. 각 사분위수 또는 중앙값을 두 배로 했다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "여덟 값을 위치별로 놓아 짝을 표시해도 된다."
+            ],
+            "errors": [
+              "두 값의 평균을 그 두 값의 합이라고 본다."
+            ],
+            "scoring": {
+              "full": "둘째와 셋째 값의 합은 $12$, 넷째와 다섯째 값의 합은 $22$, 여섯째와 일곱째 값의 합은 $32$이다. 각 사분위수 또는 중앙값을 두 배로 했다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "가운데 세 쌍 중 한 쌍의 합을 찾는다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "양 끝 $2$와 $21$을 더한 전체 합은 $89$이다. 따라서 평균은 $\\frac{89}{8}$이고 값의 배치가 달라져도 이 합은 같다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "여덟 값의 합을 위치별 평균의 두 배로 묶어 계산한다."
+            ],
+            "errors": [
+              "상자 안의 수가 네 개뿐이라서 전체 평균을 알 수 없다고 한다."
+            ],
+            "scoring": {
+              "full": "양 끝 $2$와 $21$을 더한 전체 합은 $89$이다. 따라서 평균은 $\\frac{89}{8}$이고 값의 배치가 달라져도 이 합은 같다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "전체 합이나 평균 중 하나만 바르게 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "평균은 $\\frac{89}{8}$로 하나로 정해진다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:dfd05657092642098b0df1412fa349b10a72ea83d2985e5217e7b0fcd094bda5",
+      "source": "engine-branch",
+      "grade": "중2",
+      "lessonKey": "중2::3. 방정식::연립방정식의 풀이의 응용",
+      "title": "두 오답을 대입해 잘못 옮긴 계수 찾기",
+      "familyId": "reasoning-m2-stock-system-checksum",
+      "familyVersion": "1-ab6e3598f289",
+      "caseIndex": 1,
+      "digest": "89416ccbb9e58228f39469832394f6c16cb92372ac97e23377e42c4c9e1258dd",
+      "difficulty": "심화하",
+      "branch": "반대 방향으로 옮긴 상수를 두 기록의 가운데 값으로 찾기",
+      "shape": {
+        "givens": "한 식의 오른쪽 수를 같은 양만큼 서로 반대로 옮긴 해 두 쌍",
+        "unknown": "원래 오른쪽 수와 원래 해",
+        "reasoning": "각 해로 두 상수를 복원하고 가운데 값으로 원래 상수를 얻는다."
+      },
+      "distinction": "계수의 정수성으로 오기 위치를 가르는 원본과 달리, 두 기록의 같은 양 변화에서 상수를 복원한다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "$36$",
+          "$44$",
+          "$40$"
+        ],
+        [
+          "8,8"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:dfd05657092642098b0df1412fa349b10a72ea83d2985e5217e7b0fcd094bda5",
+        "scanned": 535,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 9,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 1,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "연립방정식의 첫 식은 $x+y=16$이고 둘째 식은 $2x+3y$에 어떤 수를 등호로 연결한 식이다. 한 학생은 그 수를 일정한 양만큼 작게, 다른 학생은 같은 양만큼 크게 옮겼고, 나머지는 모두 바르게 썼다. 두 학생이 얻은 해가 각각 $(12,4)$, $(4,12)$일 때 둘째 식의 원래 오른쪽 수와 원래 해를 구하시오.",
+      "answer": "원래 오른쪽 수는 $40$이고, 해는 $(8,8)$이다.",
+      "solution": "두 학생은 둘째 식의 왼쪽을 정확히 썼으므로 각 해를 왼쪽에 대입하면 학생이 적은 오른쪽 수를 알 수 있다.\n\n두 기록에 대입한 값은 차례로 $36$과 $44$이다. 두 기록은 원래 수에서 같은 양만큼 작고 크므로 가운데 값인 $40$이 원래 오른쪽 수이다.\n\n첫 식의 두 배를 올바른 둘째 식에서 빼면 $y=8$이다.\n\n첫 식에서 $x=8$이므로 원래 해는 $(8,8)$이다.\n\n원래 두 식에 해를 대입하면 두 등식이 성립한다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "두 기록에 대입한 값은 차례로 $36$과 $44$이다. 두 기록은 원래 수에서 같은 양만큼 작고 크므로 가운데 값인 $40$이 원래 오른쪽 수이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "두 기록의 차를 반으로 나누어 더 작은 수에 더해도 된다."
+            ],
+            "errors": [
+              "오른쪽 수 두 개의 차를 원래 수로 본다."
+            ],
+            "scoring": {
+              "full": "두 기록에 대입한 값은 차례로 $36$과 $44$이다. 두 기록은 원래 수에서 같은 양만큼 작고 크므로 가운데 값인 $40$이 원래 오른쪽 수이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "오른쪽 수를 하나만 복원한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "첫 식에서 $x=8$이므로 원래 해는 $(8,8)$이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "첫 식에서 변수를 하나만 남겨 둘째 식에 대입한다."
+            ],
+            "errors": [
+              "오기 기록 중 하나를 원래 해로 선택한다."
+            ],
+            "scoring": {
+              "full": "첫 식에서 $x=8$이므로 원래 해는 $(8,8)$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "첫 식이나 둘째 식 중 하나로 변수 한 개를 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "원래 오른쪽 수는 $40$이고, 해는 $(8,8)$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:4f9e836a0e9fc988133ac88c1ae68cac027fc63932fb01687eb35826490d9827",
+      "source": "engine-branch",
+      "grade": "중2",
+      "lessonKey": "중2::3. 방정식::연립방정식의 풀이의 응용",
+      "title": "두 계산 기록 중 원래 해를 보존하는 기록 찾기",
+      "familyId": "reasoning-m2-stock-system-trace",
+      "familyVersion": "1-637c78ee7974",
+      "caseIndex": 1,
+      "digest": "eaf3ba1a88ecd28b2bff81362a7763fea267df68ddeaafb8758d16be0556bf19",
+      "difficulty": "심화하",
+      "branch": "두 식의 합과 차를 반으로 나누어 복원하기",
+      "shape": {
+        "givens": "두 일차식의 합과 차",
+        "unknown": "두 원래 식과 해, 합의 배수가 대신할 수 있는지",
+        "reasoning": "합과 차를 다시 더하고 빼어 각 식을 두 배로 복원한다."
+      },
+      "distinction": "원본은 첫 식이 남은 기록에서 배수를 빼지만, 여기서는 원래 두 식이 모두 없고 합과 차를 반으로 나눠 되살린다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "2x+y=20",
+          "x+2y=22"
+        ],
+        [
+          "6,8",
+          "배수 관계"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:4f9e836a0e9fc988133ac88c1ae68cac027fc63932fb01687eb35826490d9827",
+        "scanned": 535,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 9,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 1,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "연립방정식 두 식을 변끼리 더한 결과는 $3x+3y=42$이고, 첫 식에서 둘째 식을 변끼리 뺀 결과는 $x-y=-2$이다. 두 원래 식과 그 해를 구하시오. 합으로 만든 식 하나의 양변에 두 배를 한 기록만을 더 제공했을 때에도 원래 해를 정할 수 있는지 설명하시오.",
+      "answer": "원래 두 식은 $2x+y=20$과 $x+2y=22$이고 해는 $(6,8)$이다. 합의 두 배만 더 알면 해를 하나로 정할 수 없다.",
+      "solution": "합으로 만든 식에 차로 만든 식을 더하면 둘째 식이 없어지고 첫 식이 두 배가 된다.\n\n그 결과를 반으로 나누면 첫 식 $2x+y=20$이다. 반대로 합으로 만든 식에서 차로 만든 식을 빼고 반으로 나누면 둘째 식 $x+2y=22$이다.\n\n합의 식을 $3$으로 나누면 $x+y=14$이므로 차의 식을 이용해 $x=6$, $y=8$을 얻는다.\n\n원래 해는 $(6,8)$이다. 합과 그 두 배만 알면 두 기록이 서로 배수 관계이므로 합을 만족하는 여러 순서쌍 중 하나를 결정할 근거가 없다.\n\n복원된 두 식을 다시 더하거나 빼면 처음 두 기록이 나온다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "그 결과를 반으로 나누면 첫 식 $2x+y=20$이다. 반대로 합으로 만든 식에서 차로 만든 식을 빼고 반으로 나누면 둘째 식 $x+2y=22$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "원래 식 두 개를 각각 문자 대신 말로 적어 연산을 되짚을 수 있다."
+            ],
+            "errors": [
+              "더한 결과와 뺀 결과를 원래 식으로 그대로 쓴다."
+            ],
+            "scoring": {
+              "full": "그 결과를 반으로 나누면 첫 식 $2x+y=20$이다. 반대로 합으로 만든 식에서 차로 만든 식을 빼고 반으로 나누면 둘째 식 $x+2y=22$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "두 식 중 하나를 복원한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "원래 해는 $(6,8)$이다. 합과 그 두 배만 알면 두 기록이 서로 배수 관계이므로 합을 만족하는 여러 순서쌍 중 하나를 결정할 근거가 없다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "합이 같은 서로 다른 순서쌍을 예로 들어도 된다."
+            ],
+            "errors": [
+              "같은 식의 배수에서 새 정보가 생긴다고 본다."
+            ],
+            "scoring": {
+              "full": "원래 해는 $(6,8)$이다. 합과 그 두 배만 알면 두 기록이 서로 배수 관계이므로 합을 만족하는 여러 순서쌍 중 하나를 결정할 근거가 없다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "해나 두 배 기록의 문제점 중 한 가지를 찾는다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "원래 두 식은 $2x+y=20$과 $x+2y=22$이고 해는 $(6,8)$이다. 합의 두 배만 더 알면 해를 하나로 정할 수 없다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:2d92ef18a65139fa0d72f66c703c418b87119476626ae3d51bca4469059f50e1",
+      "source": "engine-branch",
+      "grade": "중1",
+      "lessonKey": "중1::4. 그래프와 비례::정비례 관계 y=ax의 그래프",
+      "title": "같은 눈금 오차가 섞인 두 정비례 기록",
+      "familyId": "reasoning-m1-stock-proportion-offset-readout",
+      "familyVersion": "1-ac0bc9a2d1a5",
+      "caseIndex": 1,
+      "digest": "b00a75d2b1059b31ecdad0e5895eb57f5b6f76e33b89d1430a917eb333e6b29f",
+      "difficulty": "심화하",
+      "branch": "센서별 보정을 되돌려 같은 기록을 만드는 입력 찾기",
+      "shape": {
+        "givens": "서로 다른 일정한 보정을 가진 센서 두 개와 한쪽의 알려진 보정",
+        "unknown": "다른 센서의 보정과 서로 같은 기록을 내는 입력",
+        "reasoning": "한쪽 기록을 역보정해 정비례 상수를 구한 뒤 다른 장치에 필요한 입력을 역산한다."
+      },
+      "distinction": "기존 사례의 같은 센서 안 차 비교 대신, 알려진 보정을 제거하고 두 센서 기록의 입력을 맞춘다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "y=4x"
+        ],
+        [
+          "$4$",
+          "$6$"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:2d92ef18a65139fa0d72f66c703c418b87119476626ae3d51bca4469059f50e1",
+        "scanned": 532,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 8,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 2,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "실제 값 $y$는 입력 $x$에 정비례한다. 가 센서는 실제 값에 항상 $8$을 더한다. $x=2$일 때 가의 기록이 $16$이다. 나 센서도 실제 값에 항상 같은 수를 더하며, $x=4$일 때 나의 기록은 $20$이다. 실제 식과 나의 보정을 구하시오. 가의 $x=5$ 기록을 얻으려면 나에 어떤 $x$를 넣어야 하는지도 설명하시오.",
+      "answer": "실제 식은 $y=4x$이다. 나의 보정은 $4$이고 넣을 입력은 $6$이다.",
+      "solution": "가 센서의 기록에서 알려진 보정을 빼면 실제 값이 된다.\n\n$x=2$의 실제 값은 $16-8=8$이다. 따라서 실제 식은 $y=4x$이다.\n\n$x=4$의 실제 값은 $16$이므로 나에서 더한 수는 $20-16=4$이다.\n\n가의 $x=5$ 기록은 $20+8=28$이다. 나의 보정 $4$를 빼고 정비례 상수로 나누면 입력은 $6$이다.\n\n나에 구한 입력을 넣으면 가의 기록과 같은 값이 나온다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "$x=2$의 실제 값은 $16-8=8$이다. 따라서 실제 식은 $y=4x$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "정비례 상수를 문자로 놓아 실제 값을 나타낸다."
+            ],
+            "errors": [
+              "센서가 기록한 수를 그대로 실제 값으로 사용한다."
+            ],
+            "scoring": {
+              "full": "$x=2$의 실제 값은 $16-8=8$이다. 따라서 실제 식은 $y=4x$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "실제 값이나 입력의 차를 먼저 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "가의 $x=5$ 기록은 $20+8=28$이다. 나의 보정 $4$를 빼고 정비례 상수로 나누면 입력은 $6$이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "입력과 실제 값과 기록을 각각 한 줄의 표로 정리한다."
+            ],
+            "errors": [
+              "센서에 넣을 입력을 기록값과 같은 것으로 본다."
+            ],
+            "scoring": {
+              "full": "가의 $x=5$ 기록은 $20+8=28$이다. 나의 보정 $4$를 빼고 정비례 상수로 나누면 입력은 $6$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "보정값이나 마지막 입력 조건 중 하나를 옳게 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "실제 식은 $y=4x$이다. 나의 보정은 $4$이고 넣을 입력은 $6$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:3486ee51b773c6bb03a336b0cd0b32fbf02480a51d24c8e8c3185a135f321ea3",
+      "source": "engine-branch",
+      "grade": "중1",
+      "lessonKey": "중1::8. 통계::도수분포표",
+      "title": "두 묶음의 경계가 달라 달라지는 도수 범위",
+      "familyId": "reasoning-m1-stock-frequency-split",
+      "familyVersion": "1-817dcca6d06a",
+      "caseIndex": 1,
+      "digest": "06fc09c18d91eac806769e88c658063a57a96972d30295965de3d0b55298ac05",
+      "difficulty": "심화하",
+      "branch": "새 도수 기록을 이용해 하위 구간 배치 복원하기",
+      "shape": {
+        "givens": "겹치는 계급과 별도 구간에 대한 도수 기록",
+        "unknown": "별도 기록의 가능성과 끝 구간 도수",
+        "reasoning": "부분합의 차로 내부 도수를 정하고 나머지 계급을 복원한다."
+      },
+      "distinction": "원본은 간격 안의 도수 양끝을 구성하는 데 초점을 둔다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "=6$"
+        ],
+        [
+          "$3$"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:3486ee51b773c6bb03a336b0cd0b32fbf02480a51d24c8e8c3185a135f321ea3",
+        "scanned": 500,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 7,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 3,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "held",
+      "reason": "02 심화중에는 경계가 다른 두 도수표의 부분합을 차감해 안쪽·바깥쪽 도수를 복원하는 문항이 이미 있다.",
+      "content": "운동 시간은 모두 $0$분 이상 $30$분 미만이다. $0$분 이상 $10$분 미만은 $4$명, $10$분 이상 $20$분 미만은 $7$명, $20$분 이상 $30$분 미만은 $5$명이다. $0$분 이상 $15$분 미만은 총 $5$명이다. 새 기록에 $15$분 이상 $25$분 미만이 $8$명으로 적혀 있다. 이 기록이 가능한지 판단하고, 가능할 때 $25$분 이상인 학생이 몇 명인지 구하시오.",
+      "answer": "기록은 가능하고 $25$분 이상은 $3$명이다.",
+      "solution": "$10$분부터 $20$분까지의 계급은 $15$분을 기준으로 둘로 나뉜다.\n\n앞쪽 도수는 $5-4=1$이다. 그러므로 $15$분 이상 $20$분 미만은 $7-1=6$명이다.\n\n$20$분 이상 $30$분 미만인 $5$명은 $25$분을 사이에 둔 두 구간에 나누어 들어갈 수 있다.\n\n새 기록을 만족하려면 $20$분 이상 $25$분 미만에 $8-6=2$명이 필요하다. 이 수는 주어진 도수 안에 있으므로 가능하고 나머지 $3$명은 $25$분 이상이다.\n\n이 배치에서 처음에 주어진 계급별 합은 모두 유지된다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "앞쪽 도수는 $5-4=1$이다. 그러므로 $15$분 이상 $20$분 미만은 $7-1=6$명이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "경계를 모두 표시한 표로 비교할 수 있다."
+            ],
+            "errors": [
+              "$15$분인 학생을 두 구간에서 모두 센다."
+            ],
+            "scoring": {
+              "full": "앞쪽 도수는 $5-4=1$이다. 그러므로 $15$분 이상 $20$분 미만은 $7-1=6$명이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "둘로 나눈 도수 중 한쪽만 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "새 기록을 만족하려면 $20$분 이상 $25$분 미만에 $8-6=2$명이 필요하다. 이 수는 주어진 도수 안에 있으므로 가능하고 나머지 $3$명은 $25$분 이상이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "나머지 도수를 따로 써 구간 합을 확인한다."
+            ],
+            "errors": [
+              "계급 안 도수가 두 구간에 똑같이 배분된다고 가정한다."
+            ],
+            "scoring": {
+              "full": "새 기록을 만족하려면 $20$분 이상 $25$분 미만에 $8-6=2$명이 필요하다. 이 수는 주어진 도수 안에 있으므로 가능하고 나머지 $3$명은 $25$분 이상이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한 구간의 필요한 도수나 한쪽 극단 배치만 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "기록은 가능하고 $25$분 이상은 $3$명이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:22c0d1d7cba476801546af337e8d8d477c52fe6014d48278f7fb639154b57023",
+      "source": "engine-branch",
+      "grade": "중3",
+      "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+      "title": "두 구간의 극값이 같아지는 대칭축",
+      "familyId": "reasoning-m3-stock-parabola-swapped-intervals",
+      "familyVersion": "1-3d227c0fc399",
+      "caseIndex": 1,
+      "digest": "9f0440089e484881ae6b17dfe26b2eaa1f717d1ecad0503f7524e748f90d45b9",
+      "difficulty": "심화하",
+      "branch": "바깥쪽 끝의 최솟값을 같게 하여 축 찾기",
+      "shape": {
+        "givens": "축이 고정 구간 두 개 사이이고 한 종류의 극값이 같음",
+        "unknown": "축과 공통 극값, 다른 극값 대소",
+        "reasoning": "극값을 주는 끝점 사이의 가운데가 대칭축임을 사용한다."
+      },
+      "distinction": "끝점 중 먼 쪽을 먼저 본다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "x=7"
+        ],
+        [
+          "12",
+          "20"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:22c0d1d7cba476801546af337e8d8d477c52fe6014d48278f7fb639154b57023",
+        "scanned": 195,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 6,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 3,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "held",
+      "reason": "원본의 가까운 끝과 먼 끝 순서만 바꾼 대칭축 복원이라 두 경우가 같은 추론으로 해결된다.",
+      "content": "이차함수 $y=21-(x-a)^2$의 대칭축이 두 구간 $2\\le x\\le 4$와 $8\\le x\\le 12$ 사이에 있다. 두 구간의 최솟값이 같을 때 대칭축과 공통 최솟값을 구하고 두 최댓값을 비교하시오.",
+      "answer": "대칭축은 $x=7$이고 공통 최솟값은 $-4$이다. 나머지 극값은 왼쪽이 $12$, 오른쪽이 $20$이다.",
+      "solution": "아래로 열린 포물선에서 축에 가까운 점일수록 함숫값은 크다.\n\n최솟값은 축에서 더 먼 끝점 $x=2$와 $x=12$에서 얻는다. 두 값이 같아 축에서의 거리도 같으므로 축은 두 끝점의 가운데인 $x=7$이다.\n\n같은 극값은 $x=2$를 식에 넣은 값인 $-4$이다.\n\n다른 극값은 왼쪽 끝점 $x=4$에서 $12$, 오른쪽 끝점 $x=8$에서 $20$이므로 서로 다르다.\n\n대칭 여부는 어떤 두 끝점까지의 거리를 비교하는지에 따라 달라진다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "최솟값은 축에서 더 먼 끝점 $x=2$와 $x=12$에서 얻는다. 두 값이 같아 축에서의 거리도 같으므로 축은 두 끝점의 가운데인 $x=7$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "두 함숫값을 같다고 놓아 축을 구한다."
+            ],
+            "errors": [
+              "각 구간 안에 꼭짓점이 있다고 본다."
+            ],
+            "scoring": {
+              "full": "최솟값은 축에서 더 먼 끝점 $x=2$와 $x=12$에서 얻는다. 두 값이 같아 축에서의 거리도 같으므로 축은 두 끝점의 가운데인 $x=7$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "올바른 두 끝점 또는 중심만 찾는다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "다른 극값은 왼쪽 끝점 $x=4$에서 $12$, 오른쪽 끝점 $x=8$에서 $20$이므로 서로 다르다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "축으로부터 두 끝점까지의 거리를 각각 계산해 비교한다."
+            ],
+            "errors": [
+              "한 종류의 극값이 같으면 나머지 극값도 같다고 본다."
+            ],
+            "scoring": {
+              "full": "다른 극값은 왼쪽 끝점 $x=4$에서 $12$, 오른쪽 끝점 $x=8$에서 $20$이므로 서로 다르다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "다른 극값 중 한쪽만 옳게 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "대칭축은 $x=7$이고 공통 최솟값은 $-4$이다. 나머지 극값은 왼쪽이 $12$, 오른쪽이 $20$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:8ba44b07f8f1c7789d554c404d4b150736ce5f9d075ec0747ba91f6f90602128",
+      "source": "engine-branch",
+      "grade": "중3",
+      "lessonKey": "중3::7. 통계::산점도와 상관관계",
+      "title": "좌표 짝을 바꾼 기록에서 보존되는 것 판단",
+      "familyId": "reasoning-m3-stock-scatter-label-switch",
+      "familyVersion": "1-20a948a23596",
+      "caseIndex": 1,
+      "digest": "dd6df271e93dd6e4203d1ce6814d6c56dad12229b53b0c22169d8dbcb8c8bb39",
+      "difficulty": "심화하",
+      "branch": "세로 값의 목록으로 반대 경향을 각각 구성하기",
+      "shape": {
+        "givens": "짝이 주어지지 않은 두 값 목록",
+        "unknown": "상반된 단조 방향을 갖는 순서쌍 구성과 평균의 한계",
+        "reasoning": "세로 값을 앞에서부터 오름차순과 내림차순으로 배치해 반례 두 가지를 만든다."
+      },
+      "distinction": "원본은 오기로 뒤바뀐 묶음을 복원한다. 이 갈래는 짝을 스스로 구성해 평균이 방향을 정하지 못음을 보인다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "$(1,11)$, $(2,12)$, $(3,18)$, $(4,19)$",
+          "$(1,19)$, $(2,18)$, $(3,12)$, $(4,11)$"
+        ],
+        [
+          "평균"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:8ba44b07f8f1c7789d554c404d4b150736ce5f9d075ec0747ba91f6f90602128",
+        "scanned": 240,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 6,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 2,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "서로 다른 네 학생의 가로 값은 $1,2,3,4$이고 세로 값의 목록은 순서 없이 $12$,$19$,$11$,$18$이다. 두 목록에서 값을 각각 한 번씩 써서 한 자료에서는 산점도가 계속 올라가고, 다른 자료에서는 계속 내려가게 짝지으시오. 두 자료의 순서쌍을 모두 쓰고 세로 값의 평균으로 두 방향을 구별할 수 있는지 설명하시오.",
+      "answer": "올라가는 자료는 $(1,11)$, $(2,12)$, $(3,18)$, $(4,19)$이고 내려가는 자료는 $(1,19)$, $(2,18)$, $(3,12)$, $(4,11)$이다. 두 평균으로 방향을 구별할 수 없다.",
+      "solution": "가로 값은 그대로 두고 세로 값을 어느 가로 값에 대응시키는지 살펴본다.\n\n세로 값을 작은 순서로 놓으면 $(1,11)$, $(2,12)$, $(3,18)$, $(4,19)$이다. 큰 순서로 놓으면 $(1,19)$, $(2,18)$, $(3,12)$, $(4,11)$이므로 반대 방향이 된다.\n\n가로 값이 늘어날 때 세로 값이 한 자료에서는 늘고 다른 자료에서는 준다.\n\n세로 값 자체와 개수가 같으므로 평균은 같다. 따라서 평균만으로 두 방향을 구별할 수 없다.\n\n산점도의 방향을 읽으려면 각 가로 값과 세로 값의 짝을 알아야 한다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "세로 값을 작은 순서로 놓으면 $(1,11)$, $(2,12)$, $(3,18)$, $(4,19)$이다. 큰 순서로 놓으면 $(1,19)$, $(2,18)$, $(3,12)$, $(4,11)$이므로 반대 방향이 된다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "두 열을 따로 놓고 가로 값 밑에 세로 값을 대응해도 된다."
+            ],
+            "errors": [
+              "가로 값도 세로 값과 함께 옮긴다."
+            ],
+            "scoring": {
+              "full": "세로 값을 작은 순서로 놓으면 $(1,11)$, $(2,12)$, $(3,18)$, $(4,19)$이다. 큰 순서로 놓으면 $(1,19)$, $(2,18)$, $(3,12)$, $(4,11)$이므로 반대 방향이 된다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한 자료의 순서쌍만 맞히거나 한 묶음만 복원한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "세로 값 자체와 개수가 같으므로 평균은 같다. 따라서 평균만으로 두 방향을 구별할 수 없다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "두 자료의 세로 값 합이 같은지 직접 계산해도 된다."
+            ],
+            "errors": [
+              "세로 값의 평균이 같으면 산점도의 방향도 같다고 본다."
+            ],
+            "scoring": {
+              "full": "세로 값 자체와 개수가 같으므로 평균은 같다. 따라서 평균만으로 두 방향을 구별할 수 없다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "상관관계의 방향 또는 평균 중 하나만 설명한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "올라가는 자료는 $(1,11)$, $(2,12)$, $(3,18)$, $(4,19)$이고 내려가는 자료는 $(1,19)$, $(2,18)$, $(3,12)$, $(4,11)$이다. 두 평균으로 방향을 구별할 수 없다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:a5f86b97e0d9324310931fad35d28d2542b073c84af178a6e69cb76522c20044",
+      "source": "engine-branch",
+      "grade": "중1",
+      "lessonKey": "중1::2. 정수와 유리수::유리수의 나눗셈",
+      "title": "두 잘못된 나눗셈 기록에서 원래 몫 복원",
+      "familyId": "reasoning-m1-stock-division-swapped-or-doubled",
+      "familyVersion": "1-a9f8c4510d2e",
+      "caseIndex": 1,
+      "digest": "2d4f850c094782cbaac2ec764e6de1af2c9bbef66f83c7adab9a5db9357c707c",
+      "difficulty": "심화하",
+      "branch": "순서를 뒤집은 결과와 같은 나눗셈의 배율 찾기",
+      "shape": {
+        "givens": "원래 몫과 순서를 뒤집는 조작",
+        "unknown": "뒤집은 몫과 같은 결과를 내는 나누는 수의 배율",
+        "reasoning": "역수를 구한 뒤 원래 몫을 역수로 나눠 배율을 찾는다."
+      },
+      "distinction": "원본의 기록과 범위 중 고르기 대신, 두 변환이 같은 결과를 내도록 배율을 구한다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "-\\frac{2}{7}"
+        ],
+        [
+          "\\frac{49}{4}"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:a5f86b97e0d9324310931fad35d28d2542b073c84af178a6e69cb76522c20044",
+        "scanned": 613,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 6,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 2,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "$-12$를 어떤 양수로 나눈 몫이 $-\\frac{7}{2}$이다. 두 수의 순서를 바꿔 나눈 몫을 구하시오. 원래 계산에서 나누는 수에 어떤 양수를 곱해야 그 몫과 같은지도 구하고 이유를 설명하시오.",
+      "answer": "뒤집은 몫은 $-\\frac{2}{7}$이고 곱하는 수는 $\\frac{49}{4}$이다.",
+      "solution": "나눗셈의 순서를 바꾸면 원래 몫과 바꾼 몫을 곱했을 때 일이 되므로 두 몫은 서로 역수이다.\n\n원래 몫이 $-\\frac{7}{2}$이므로 뒤집은 몫은 $-\\frac{2}{7}$이다.\n\n나누는 수에 양수를 곱하면 몫은 그 양수로 나눈 값이 된다.\n\n곱하는 수는 원래 몫을 뒤집은 몫으로 나눈 값인 $\\frac{49}{4}$이다.\n\n구한 값을 처음 조건에 다시 넣으면 두 계산의 몫이 모두 맞는다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "원래 몫이 $-\\frac{7}{2}$이므로 뒤집은 몫은 $-\\frac{2}{7}$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "두 몫을 곱해 일이 되는지 검산한다."
+            ],
+            "errors": [
+              "순서를 바꾸어도 몫이 그대로라고 본다."
+            ],
+            "scoring": {
+              "full": "원래 몫이 $-\\frac{7}{2}$이므로 뒤집은 몫은 $-\\frac{2}{7}$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "역수 또는 원래 몫의 후보 하나를 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "곱하는 수는 원래 몫을 뒤집은 몫으로 나눈 값인 $\\frac{49}{4}$이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "바꾼 몫에 배율을 곱해 원래 몫이 되는지 확인한다."
+            ],
+            "errors": [
+              "나누는 수를 늘리면 몫의 절댓값도 커진다고 본다."
+            ],
+            "scoring": {
+              "full": "곱하는 수는 원래 몫을 뒤집은 몫으로 나눈 값인 $\\frac{49}{4}$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "곱하는 수나 범위 선택 중 한 가지의 근거를 쓴다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "뒤집은 몫은 $-\\frac{2}{7}$이고 곱하는 수는 $\\frac{49}{4}$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:27349eca75869aa21092dfd7a44de4d6a280242ee97f8bfe962672e30540e295",
+      "source": "engine-branch",
+      "grade": "중1",
+      "lessonKey": "중1::5. 기본 도형::두 직선의 위치 관계",
+      "title": "같은 직선에 수직인 모서리들의 위치 관계",
+      "familyId": "reasoning-m1-stock-lines-shared-perpendicular",
+      "familyVersion": "1-f4422a04d716",
+      "caseIndex": 1,
+      "digest": "16ef9e457484d4df4ea7175c88cc6a2362bf41e331655729d9b97d644034eeb5",
+      "difficulty": "심화하",
+      "branch": "면이 교차하는 모서리와 만나지 않는 직선 구별하기",
+      "shape": {
+        "givens": "직육면체의 밑면과 옆면, 정해진 세 모서리",
+        "unknown": "공유 모서리와 평행 또는 꼬인 위치",
+        "reasoning": "공면 여부를 검사한다."
+      },
+      "distinction": "공유 모서리 찾기가 추가된다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "ㄱㄴ",
+          "$12$"
+        ],
+        [
+          "ㄱㄹㅇㅁ",
+          "꼬인 위치"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:27349eca75869aa21092dfd7a44de4d6a280242ee97f8bfe962672e30540e295",
+        "scanned": 172,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 8,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 2,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "held",
+      "reason": "원본과 02의 평행·꼬인 위치 분류에서 필요한 핵심 판단과 동일하고, 이미 명시된 공유 모서리를 찾는 보조 질문만 추가된다.",
+      "content": "직육면체의 바닥 꼭짓점은 둘레를 따라 ㄱ, ㄴ, ㄷ, ㄹ이고 바로 위에는 차례로 ㅁ, ㅂ, ㅅ, ㅇ이 있다. 모서리 ㄱㄴ은 $12$센티미터이고 ㄱㄹ은 $5$센티미터이다. 바닥과 옆면 ㄱㄴㅂㅁ이 공유하는 모서리를 찾아 그 길이를 구하시오. 직선 ㄱㄹ에 대하여 직선 ㅁㅂ과 직선 ㄴㄷ의 위치 관계가 왜 다른지 설명하시오.",
+      "answer": "공유 모서리는 ㄱㄴ이며 길이는 $12$센티미터이다. ㄱㄹ과 ㅁㅂ은 꼬인 위치이고 ㄱㄹ과 ㄴㄷ은 평행이다.",
+      "solution": "주어진 꼭짓점 순서로 두 면이나 두 모서리가 함께 지나는 점을 확인한다.\n\n두 면의 교선에 놓인 모서리는 ㄱㄴ이다. 길이는 $12$센티미터이다.\n\nㄱㄹ과 ㄴㄷ은 같은 바닥 직사각형의 마주 보는 변에 놓인다.\n\nㄱㄹ과 ㄴㄷ은 평행이다. ㄱㄹ을 포함하고 점 ㅁ을 지나는 면은 ㄱㄹㅇㅁ인데 점 ㅂ은 그 면에 없으므로 ㄱㄹ과 ㅁㅂ은 꼬인 위치이다.\n\n따라서 방향 외에도 같은 평면에 놓이는지 확인해야 한다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "두 면의 교선에 놓인 모서리는 ㄱㄴ이다. 길이는 $12$센티미터이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "바닥과 옆면의 모서리 목록을 각각 써 볼 수 있다."
+            ],
+            "errors": [
+              "만나지 않는 직선들이 수직이라고 본다."
+            ],
+            "scoring": {
+              "full": "두 면의 교선에 놓인 모서리는 ㄱㄴ이다. 길이는 $12$센티미터이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "공유 모서리나 직각이 되는 모서리를 한 개 찾는다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "ㄱㄹ과 ㄴㄷ은 평행이다. ㄱㄹ을 포함하고 점 ㅁ을 지나는 면은 ㄱㄹㅇㅁ인데 점 ㅂ은 그 면에 없으므로 ㄱㄹ과 ㅁㅂ은 꼬인 위치이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "세 점이 정하는 평면에 나머지 점이 들어가는지 조사한다."
+            ],
+            "errors": [
+              "만나지 않는 두 직선은 항상 평행이라고 판단한다."
+            ],
+            "scoring": {
+              "full": "ㄱㄹ과 ㄴㄷ은 평행이다. ㄱㄹ을 포함하고 점 ㅁ을 지나는 면은 ㄱㄹㅇㅁ인데 점 ㅂ은 그 면에 없으므로 ㄱㄹ과 ㅁㅂ은 꼬인 위치이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "평행 또는 꼬인 위치 중 한 가지를 근거와 함께 판단한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "공유 모서리는 ㄱㄴ이며 길이는 $12$센티미터이다. ㄱㄹ과 ㅁㅂ은 꼬인 위치이고 ㄱㄹ과 ㄴㄷ은 평행이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:23e66a59245e9b4fd61b17f0bbf817078b4aed22c918ca82920c8c51fd9ccd4c",
+      "source": "engine-branch",
+      "grade": "중2",
+      "lessonKey": "중2::5. 도형의 성질::평행선과 삼각형의 넓이",
+      "title": "두 삼각형의 넓이로 밑변의 나눈 점 복원",
+      "familyId": "reasoning-m2-stock-parallel-height-from-split-areas",
+      "familyVersion": "1-149d94e7dbda",
+      "caseIndex": 1,
+      "digest": "3ebca205c6775db189a1ff3344974f1d79bb146a293a35336f6d4fabec564c58",
+      "difficulty": "심화하",
+      "branch": "높이가 절반인 삼각형의 밑변을 넓이 조건으로 복원하기",
+      "shape": {
+        "givens": "같은 기준선에서 서로 다른 높이의 두 삼각형과 공통 넓이",
+        "unknown": "절반 높이에서 필요한 밑변 및 공통 넓이",
+        "reasoning": "높이 비의 역비가 밑변에 필요한 이유를 이용한다."
+      },
+      "distinction": "기존 문제들은 동일 높이에서 밑변을 비교한다. 이 갈래는 절반 높이에서 같은 넓이를 만들 밑변을 구한다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "$6$",
+          "$3$"
+        ],
+        [
+          "$8$",
+          "=12$"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:23e66a59245e9b4fd61b17f0bbf817078b4aed22c918ca82920c8c51fd9ccd4c",
+        "scanned": 502,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 7,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 1,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "두 평행선 사이의 거리는 $6$센티미터이다. 낮은 직선에 놓인 두 밑변 중 왼쪽 밑변의 길이는 $4$센티미터이다. 왼쪽 삼각형의 꼭짓점은 위 직선에 있다. 오른쪽 삼각형의 꼭짓점은 두 직선에 모두 같은 거리인 중간에 있다. 두 삼각형의 넓이가 같을 때 오른쪽 밑변과 공통 넓이를 구하시오.",
+      "answer": "오른쪽 밑변은 $8$센티미터이고 공통 넓이는 $12$제곱센티미터이다.",
+      "solution": "낮은 직선부터 각 꼭짓점까지의 수선 길이가 높이이다.\n\n왼쪽 높이는 $6$이고 오른쪽 높이는 그 절반인 $3$이다.\n\n넓이가 같으려면 밑변과 높이의 곱이 같아야 한다.\n\n따라서 오른쪽 밑변은 왼쪽의 두 배인 $8$이다. 공통 넓이는 왼쪽에서 구하면 $4\\times6\\div2=12$이다.\n\n오른쪽 밑변과 그 높이를 사용해도 같은 넓이가 나온다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "왼쪽 높이는 $6$이고 오른쪽 높이는 그 절반인 $3$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "두 평행선에 모두 수직인 선을 그어 높이를 비교한다."
+            ],
+            "errors": [
+              "오른쪽 높이도 평행선 사이 거리 전체라고 본다."
+            ],
+            "scoring": {
+              "full": "왼쪽 높이는 $6$이고 오른쪽 높이는 그 절반인 $3$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한쪽 높이만 정확히 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "따라서 오른쪽 밑변은 왼쪽의 두 배인 $8$이다. 공통 넓이는 왼쪽에서 구하면 $4\\times6\\div2=12$이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "공통 넓이를 먼저 구한 뒤 오른쪽 높이로 나누어도 된다."
+            ],
+            "errors": [
+              "높이가 작아지면 같은 넓이를 위해 밑변도 짧아진다고 한다."
+            ],
+            "scoring": {
+              "full": "따라서 오른쪽 밑변은 왼쪽의 두 배인 $8$이다. 공통 넓이는 왼쪽에서 구하면 $4\\times6\\div2=12$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "밑변 또는 공통 넓이 중 하나만 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "오른쪽 밑변은 $8$센티미터이고 공통 넓이는 $12$제곱센티미터이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:64998d942eb7106844aeed06984aeec6532316a7735883c70127c1df51c07ddb",
+      "source": "engine-branch",
+      "grade": "중2",
+      "lessonKey": "중2::9. 확률::확률의 계산",
+      "title": "빨간 공의 확률로 주머니 선택 규칙 복원",
+      "familyId": "reasoning-m2-stock-probability-restore-die-threshold",
+      "familyVersion": "1-3f349d43b6cc",
+      "caseIndex": 1,
+      "digest": "1949e879d03ae052fd79627ed5d51a3b3b1fc11e75c42772ebb17992ae37537b",
+      "difficulty": "심화하",
+      "branch": "경계가 정해질 때 한 주머니의 공 개수 복원하기",
+      "shape": {
+        "givens": "주사위의 선택 경계가 정해진 두 주머니, 한 주머니의 총 공 수와 전체 색 확률",
+        "unknown": "공 색의 도수와 해당 경로의 다른 색 확률",
+        "reasoning": "확정 경로를 먼저 빼고 주머니 선택 확률을 되돌려 공 수를 역산한다."
+      },
+      "distinction": "원본은 확률로 주사위의 경계를 찾는다. 이 갈래는 경계를 고정하고 주머니 안의 구성을 찾는다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "\\frac{1}{6}"
+        ],
+        [
+          "$1$",
+          "\\frac{1}{2}"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:64998d942eb7106844aeed06984aeec6532316a7735883c70127c1df51c07ddb",
+        "scanned": 321,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 6,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 3,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "주사위를 던져 눈이 $2$ 이하이면 주머니 가, 아니면 주머니 나에서 공을 하나 뽑는다. 주사위 눈과 각 주머니 안의 공은 각각 같은 가능성으로 나온다. 가의 공은 빨간 공과 파란 공이 한 개씩이며, 나에는 빨간 공과 파란 공이 모두 $4$개 있다. 전체 빨간 공 확률이 $\\frac{8}{24}$일 때 나의 빨간 공 수와 나를 골라 파란 공을 뽑을 확률을 구하시오.",
+      "answer": "나의 빨간 공은 $1$개이고 나를 골라 파란 공을 뽑을 확률은 $\\frac{1}{2}$이다.",
+      "solution": "가와 나는 주사위 눈으로 나뉘어 동시에 선택되는 일이 없다.\n\n가를 골라 빨간 공을 뽑을 확률은 $\\frac{1}{3}\\times\\frac{1}{2}=\\frac{1}{6}$이다. 따라서 나의 빨간 공 경로에서는 전체 확률 $\\frac{8}{24}$에서 $\\frac{1}{6}$을 빼야 한다.\n\n나를 선택할 확률은 삼분의 이이므로 나의 빨간 공 비율을 되찾을 수 있다.\n\n두 확률을 비교하면 나의 빨간 공은 $1$개이다. 나에 남은 파란 공 $3$개에 대한 선택 경로의 확률은 $\\frac{1}{2}$이다.\n\n나를 선택해야 공을 뽑을 수 있으므로 파란 공의 비율에도 나를 고를 확률을 곱한다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "가를 골라 빨간 공을 뽑을 확률은 $\\frac{1}{3}\\times\\frac{1}{2}=\\frac{1}{6}$이다. 따라서 나의 빨간 공 경로에서는 전체 확률 $\\frac{8}{24}$에서 $\\frac{1}{6}$을 빼야 한다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "모든 경로를 같은 분모로 나타내도 된다."
+            ],
+            "errors": [
+              "가를 고르는 확률을 빼고 시작한다."
+            ],
+            "scoring": {
+              "full": "가를 골라 빨간 공을 뽑을 확률은 $\\frac{1}{3}\\times\\frac{1}{2}=\\frac{1}{6}$이다. 따라서 나의 빨간 공 경로에서는 전체 확률 $\\frac{8}{24}$에서 $\\frac{1}{6}$을 빼야 한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "가를 골라 빨간 공을 뽑는 확률을 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "두 확률을 비교하면 나의 빨간 공은 $1$개이다. 나에 남은 파란 공 $3$개에 대한 선택 경로의 확률은 $\\frac{1}{2}$이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "나의 빨간 공 개수를 하나씩 넣어 전체 확률과 비교한다."
+            ],
+            "errors": [
+              "나의 파란 공 비율을 바로 전체 경로 확률로 쓴다."
+            ],
+            "scoring": {
+              "full": "두 확률을 비교하면 나의 빨간 공은 $1$개이다. 나에 남은 파란 공 $3$개에 대한 선택 경로의 확률은 $\\frac{1}{2}$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "빨간 공 수 또는 파란 공 경로 확률 중 하나를 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "나의 빨간 공은 $1$개이고 나를 골라 파란 공을 뽑을 확률은 $\\frac{1}{2}$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:d520367f2882087f0157499b41c179ab75c85526fa0c493c15b0dd99548045b8",
+      "source": "engine-branch",
+      "grade": "중3",
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "title": "접선과 원까지의 거리로 반지름과 접점 사이 길이 복원",
+      "familyId": "reasoning-m3-stock-tangent-radius-and-contact-chord",
+      "familyVersion": "1-ed0ffdf2d187",
+      "caseIndex": 1,
+      "digest": "8322a3b1e8e82364133b583c4d3be5996159d2c026a83ef7f0487f6622923394",
+      "difficulty": "심화하",
+      "branch": "접점 현과 중심 거리로 반지름 및 접선 구별하기",
+      "shape": {
+        "givens": "접점 사이 거리와 바깥 점부터 중심까지의 거리, 두 길이의 대소",
+        "unknown": "반지름과 접선 길이",
+        "reasoning": "직각삼각형 넓이로 두 길이의 곱을, 피타고라스로 두 제곱의 합을 얻어 길이를 구별한다."
+      },
+      "distinction": "원본은 접선과 원까지 재어 반지름을 먼저 구한다. 이 갈래는 접점 현과 중심 거리에서 방정식 두 개를 얻는다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "$240$",
+          "$676$"
+        ],
+        [
+          "$10$",
+          "$24$"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:d520367f2882087f0157499b41c179ab75c85526fa0c493c15b0dd99548045b8",
+        "scanned": 490,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 8,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 2,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "원 밖의 한 점에서 그은 두 접선의 접점을 잇는 선분의 길이가 $\\frac{240}{13}$이고, 그 점과 원의 중심 사이의 거리는 $26$이다. 반지름이 접선의 길이보다 짧다. 반지름과 접선의 길이를 각각 구하시오.",
+      "answer": "반지름은 $10$이고 접선의 길이는 $24$이다.",
+      "solution": "두 접점은 중심과 바깥 점을 잇는 직선에 대하여 대칭이다. 따라서 한 접점에서 그 직선까지의 거리는 두 접점 사이 거리의 절반이다.\n\n직각삼각형의 넓이를 두 방법으로 계산하면 반지름과 접선 길이의 곱은 $240$이다. 피타고라스 정리에 따라 두 길이 제곱의 합은 $676$이다.\n\n두 길이 제곱의 합에 곱의 두 배를 더하거나 빼면 합의 제곱과 차의 제곱을 얻는다. 두 길이의 합은 $34$, 차는 $14$이다.\n\n합과 차에서 두 길이를 구하면 $10$과 $24$이다. 반지름이 더 짧으므로 반지름은 $10$, 접선은 $24$이다.\n\n구한 두 길이는 같은 접점 현과 같은 중심 거리를 만든다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "직각삼각형의 넓이를 두 방법으로 계산하면 반지름과 접선 길이의 곱은 $240$이다. 피타고라스 정리에 따라 두 길이 제곱의 합은 $676$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "두 접점이 만드는 사각형의 넓이로 곱을 구할 수도 있다."
+            ],
+            "errors": [
+              "접점 사이 거리를 반지름으로 사용한다."
+            ],
+            "scoring": {
+              "full": "직각삼각형의 넓이를 두 방법으로 계산하면 반지름과 접선 길이의 곱은 $240$이다. 피타고라스 정리에 따라 두 길이 제곱의 합은 $676$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "두 길이의 곱이나 제곱의 합 중 하나를 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "합과 차에서 두 길이를 구하면 $10$과 $24$이다. 반지름이 더 짧으므로 반지름은 $10$, 접선은 $24$이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "제곱의 합에 맞는 직각삼각형에서 두 길이의 곱을 확인해도 된다."
+            ],
+            "errors": [
+              "더 큰 길이를 반지름으로 선택한다."
+            ],
+            "scoring": {
+              "full": "합과 차에서 두 길이를 구하면 $10$과 $24$이다. 반지름이 더 짧으므로 반지름은 $10$, 접선은 $24$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "두 길이는 맞지만 어느 쪽이 반지름인지 밝히지 않는다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "반지름은 $10$이고 접선의 길이는 $24$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:9729ce2a37672276e789b221d03a08c797659ae3b22f2df71c65812e3104f1e0",
+      "source": "engine-branch",
+      "grade": "중3",
+      "lessonKey": "중3::7. 통계::대푯값과 산포도",
+      "title": "평균과 분산으로 지운 두 점수 복원",
+      "familyId": "reasoning-m3-stock-variance-restore-two-records",
+      "familyVersion": "1-fd6e249cbc12",
+      "caseIndex": 1,
+      "digest": "d64e195dfa7db4b26acaeb6c5db587875b3321f9759350320c65cc99f9a9b273",
+      "difficulty": "심화하",
+      "branch": "평균이 달라져도 같은 분산을 만드는 바꾼 점수 찾기",
+      "shape": {
+        "givens": "다섯 점수 중 하나만 바꿨으나 분산이 동일",
+        "unknown": "다른 점수와 바뀐 평균",
+        "reasoning": "나머지 네 자료의 중심을 기준으로 편차 제곱을 비교하고 초기 점수를 제외한다."
+      },
+      "distinction": "원본은 평균과 분산을 모두 고정해 두 빈 점수를 찾는다. 이 갈래는 한 점만 바꿔 분산을 유지하고 평균 변화도 구한다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "4+\\frac{4t^2}{25}"
+        ],
+        [
+          "$6$",
+          "$10$"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:9729ce2a37672276e789b221d03a08c797659ae3b22f2df71c65812e3104f1e0",
+        "scanned": 289,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 9,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 2,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "네 학생의 점수는 $8$,$10$,$12$,$14$이다. 여기에 점수 $16$을 더해 다섯 점수의 분산을 계산했다. 마지막 점수만 그것과 다른 정수로 바꾸고 다시 분산을 구했더니 처음과 같았다. 바뀐 점수와 바꾼 뒤 다섯 점수의 평균을 구하시오.",
+      "answer": "바뀐 점수는 $6$이고 새 평균은 $10$이다.",
+      "solution": "처음 네 점수의 평균인 $11$을 기준으로 보면 네 차이는 $-3,-1,1,3$이고 제곱의 합은 $20$이다.\n\n다섯째 점수와 기준점의 차를 $t$라 두면 다섯 점수의 평균은 $11+\\frac{t}{5}$이다. 실제 편차를 제곱해 더할 때 일차항이 지워져 분산은 $4+\\frac{4t^2}{25}$이다.\n\n처음 점수 $16$에서는 $t=5$이므로 분산은 $8$이다. 같은 분산이려면 $t^2=25$이다.\n\n처음과 다른 점수를 쓰므로 $t=-5$이다. 바뀐 점수는 $6$이고 새 평균은 $10$이다.\n\n두 후보는 기준점에서 같은 거리만큼 떨어져 있으므로 각각의 평균에서 잰 분산도 같다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "다섯째 점수와 기준점의 차를 $t$라 두면 다섯 점수의 평균은 $11+\\frac{t}{5}$이다. 실제 편차를 제곱해 더할 때 일차항이 지워져 분산은 $4+\\frac{4t^2}{25}$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "각 점수에서 새 평균을 직접 빼서 제곱의 합을 구할 수 있다."
+            ],
+            "errors": [
+              "다섯째 점수를 바꾸어도 평균이 그대로라고 놓는다."
+            ],
+            "scoring": {
+              "full": "다섯째 점수와 기준점의 차를 $t$라 두면 다섯 점수의 평균은 $11+\\frac{t}{5}$이다. 실제 편차를 제곱해 더할 때 일차항이 지워져 분산은 $4+\\frac{4t^2}{25}$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "다섯 점수의 평균을 식으로 나타낸다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "처음과 다른 점수를 쓰므로 $t=-5$이다. 바뀐 점수는 $6$이고 새 평균은 $10$이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "기준점에 대하여 모든 점수를 뒤집으면 네 점수는 그대로이고 편차의 제곱은 같다고 설명해도 된다."
+            ],
+            "errors": [
+              "원래의 다섯째 점수도 새로운 답에 포함한다."
+            ],
+            "scoring": {
+              "full": "처음과 다른 점수를 쓰므로 $t=-5$이다. 바뀐 점수는 $6$이고 새 평균은 $10$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "바뀐 점수나 새 평균 하나를 정확히 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "바뀐 점수는 $6$이고 새 평균은 $10$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:4f37f38b84ecd6d54e0558a640424c4f6883c86597adf0265fd22ece964e3e10",
+      "source": "new-draft",
+      "grade": "중2",
+      "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리의 활용",
+      "title": "붙인 두 직사각형의 대각선으로 가로와 높이 복원",
+      "familyId": "reasoning-stock-m2-panel-common-height",
+      "familyVersion": "1-013778b3cef8",
+      "caseIndex": 0,
+      "digest": "6063900988ad37c3fc08898d8ee8465f4b25a0d4abde07a1fd740377a10dd700",
+      "difficulty": "심화하",
+      "shape": {
+        "givens": "같은 높이인 두 직사각형의 가로 합과 두 대각선",
+        "unknown": "각 가로 길이와 공통 높이",
+        "reasoning": "두 대각선의 제곱에서 공통 높이 항을 제거해 가로 길이의 차를 찾는다."
+      },
+      "distinction": "기존의 직사각형 내부 한 점에서 꼭짓점까지 거리를 복원하는 문항과 달리, 두 직사각형의 길이 합과 대각선 차를 결합한다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "56",
+          "4"
+        ],
+        [
+          "5",
+          "9",
+          "12"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:4f37f38b84ecd6d54e0558a640424c4f6883c86597adf0265fd22ece964e3e10",
+        "scanned": 197,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 10,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 2,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "공통 높이를 가진 두 직사각형 판을 나란히 붙였다. 두 가로 길이의 합은 $14$이고, 두 대각선의 길이는 왼쪽부터 $13$, $15$이다. 각 판의 가로 길이와 공통 높이를 구하시오. 두 대각선 길이의 제곱의 차를 어떻게 이용하는지 설명하시오.",
+      "answer": "가로 길이는 왼쪽 $5$, 오른쪽 $9$이고 공통 높이는 $12$이다.",
+      "solution": "왼쪽 가로를 $x$, 오른쪽 가로를 $y$, 공통 높이를 $h$라 하면 $x+y=14$이다.\n\n피타고라스 정리에 따라 $x^2+h^2=169$, $y^2+h^2=225$이다.\n\n둘째 식에서 첫째 식을 빼면 $(y-x)(y+x)=56$이다. $y+x=14$이므로 $y-x=4$이다.\n\n합과 차를 이용하면 $x=5$, $y=9$이다. 첫째 식에서 $h^2=169-25=144$이므로 $h=12$이다.\n\n오른쪽 판에서도 $9^2+12^2=225$이므로 대각선 길이가 $15$인지 확인된다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "대각선 제곱의 차 $56$으로 공통 높이 항을 지우고 가로 차 $4$를 구한다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "$y=14-x$를 먼저 대입해 식을 빼도 된다."
+            ],
+            "errors": [
+              "대각선의 길이 차를 가로 길이의 차로 사용한다."
+            ],
+            "scoring": {
+              "full": "대각선 제곱의 차 $56$으로 공통 높이 항을 지우고 가로 차 $4$를 구한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "피타고라스 식 두 개만 올바르게 쓴다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "가로 $5$, $9$와 공통 높이 $12$를 구하고 두 식과 맞는지 확인한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "오른쪽 판을 사용해 공통 높이를 구해도 된다."
+            ],
+            "errors": [
+              "높이 제곱을 높이로 적는다."
+            ],
+            "scoring": {
+              "full": "가로 $5$, $9$와 공통 높이 $12$를 구하고 두 식과 맞는지 확인한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "가로 길이 또는 높이 중 한 종류만 정확히 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "가로 길이는 왼쪽 $5$, 오른쪽 $9$이고 공통 높이는 $12$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:0a25ce8ff7d545743047e326e124681de523e62343ebbdfcf40fce802af77e18",
+      "source": "new-draft",
+      "grade": "중2",
+      "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리의 활용",
+      "title": "밑변이 다른 두 이등변삼각형의 같은 넓이와 옆변",
+      "familyId": "reasoning-stock-m2-isosceles-same-area-side-audit",
+      "familyVersion": "1-f7bfdafb97ef",
+      "caseIndex": 0,
+      "digest": "c50099fa3d5b9ace248af5c420c58b8f12372b5e1c05cadf79a4f8b56429b610",
+      "difficulty": "심화하",
+      "shape": {
+        "givens": "서로 다른 밑변과 같은 넓이, 첫 삼각형의 옆변",
+        "unknown": "둘째 높이와 둘째 옆변 및 길이 같음 판정",
+        "reasoning": "밑변을 이등분해 첫 높이를 구한 뒤 공통 넓이로 둘째 높이를 복원한다."
+      },
+      "distinction": "기존 문항은 한 이등변삼각형에서 밑변과 옆변으로 높이만 찾는다. 여기서는 넓이를 중간 조건으로 연결해 둘째 옆변을 비교한다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "8",
+          "48"
+        ],
+        [
+          "6",
+          "10"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:0a25ce8ff7d545743047e326e124681de523e62343ebbdfcf40fce802af77e18",
+        "scanned": 197,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 10,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 2,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "두 이등변삼각형의 넓이가 같다. 가의 밑변은 $12$이고 같은 두 변은 각각 $10$이다. 나의 밑변은 $16$이다. 나의 높이와 밑변을 제외한 두 옆변의 길이를 구하고, 가와 나의 옆변 길이가 같은지 비교하시오.",
+      "answer": "나의 높이는 $6$이고 두 옆변의 길이는 각각 $10$이다. 가와 나의 옆변 길이는 같다.",
+      "solution": "가의 꼭짓점에서 밑변에 내린 수선은 밑변을 둘로 나눈다. 따라서 반쪽 밑변의 길이는 $6$이다.\n\n빗변이 $10$인 직각삼각형에서 높이의 제곱은 $100-36=64$이다. 가의 높이는 $8$, 넓이는 $12\\times8\\div2=48$이다.\n\n나도 넓이가 $48$이고 밑변이 $16$이므로 높이는 $48\\times2\\div16=6$이다.\n\n나의 반쪽 밑변은 $8$이다. 피타고라스 정리로 옆변의 제곱은 $8^2+6^2=100$이므로 두 옆변은 각각 $10$이다.\n\n따라서 밑변과 높이는 서로 다르지만 가와 나의 옆변 길이는 이 조건에서 같다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "반쪽 밑변 $6$으로 가의 높이 $8$과 넓이 $48$을 구한다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "두 반쪽 삼각형의 넓이를 먼저 계산해도 된다."
+            ],
+            "errors": [
+              "밑변 전체를 직각삼각형의 변으로 사용한다."
+            ],
+            "scoring": {
+              "full": "반쪽 밑변 $6$으로 가의 높이 $8$과 넓이 $48$을 구한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "가의 높이 또는 넓이만 정확히 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "공통 넓이로 나의 높이 $6$, 반쪽 밑변 $8$을 적용해 옆변 $10$을 구하고 두 옆변을 비교한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "밑변과 높이의 곱이 일정하다는 점으로 두 높이를 비교한다."
+            ],
+            "errors": [
+              "넓이가 같으므로 높이도 같다고 가정한다."
+            ],
+            "scoring": {
+              "full": "공통 넓이로 나의 높이 $6$, 반쪽 밑변 $8$을 적용해 옆변 $10$을 구하고 두 옆변을 비교한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "나의 높이나 옆변 중 하나만 맞힌다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "나의 높이는 $6$이고 두 옆변의 길이는 각각 $10$이다. 가와 나의 옆변 길이는 같다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:ce38bd94fe007412417e599a0a708d8fe7e1f73e9ae379265a140940bf9e4d33",
+      "source": "new-draft",
+      "grade": "중2",
+      "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리의 활용",
+      "title": "높이와 빗변 한 조각으로 남은 조각 복원",
+      "familyId": "reasoning-stock-m2-altitude-one-projection",
+      "familyVersion": "1-05f8824bf327",
+      "caseIndex": 0,
+      "digest": "1345e089e2ec5f88616551e32c05872c19028fe37bd0c973d84179f62759714e",
+      "difficulty": "심화하",
+      "shape": {
+        "givens": "빗변 위 높이와 수선의 발이 만드는 한 조각",
+        "unknown": "다른 빗변 조각 및 원래 두 직각변",
+        "reasoning": "두 작은 삼각형에서 구한 직각변 제곱의 합을 큰 빗변 제곱에 대입해 다른 조각을 찾는다."
+      },
+      "distinction": "기존 응용은 두 직각변을 주고 높이를 구한다. 이 문형은 알려진 높이를 두 작은 삼각형과 큰 삼각형의 제곱식에 동시에 사용한다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "18x=288"
+        ],
+        [
+          "16",
+          "15",
+          "20"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:ce38bd94fe007412417e599a0a708d8fe7e1f73e9ae379265a140940bf9e4d33",
+        "scanned": 197,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 10,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 2,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "직각삼각형에서 직각 꼭짓점부터 빗변까지 내린 수선의 길이는 $12$이다. 수선의 발이 나눈 빗변 한 조각의 길이는 $9$이다. 나머지 조각의 길이와 원래 삼각형의 두 직각변을 구하시오. 세 직각삼각형에 피타고라스 정리를 적용해 설명하시오.",
+      "answer": "나머지 조각의 길이는 $16$이고 원래 두 직각변의 길이는 $15$, $20$이다.",
+      "solution": "빗변의 나머지 조각을 $x$라 하면 원래 빗변은 $9+x$이다.\n\n작은 두 직각삼각형에서 원래 두 직각변의 제곱은 $9^2+12^2$와 $x^2+12^2$이다.\n\n큰 삼각형에 피타고라스 정리를 쓰면 $(9+x)^2=(9^2+12^2)+(x^2+12^2)$이다.\n\n제곱을 풀어 같은 항을 빼면 $18x=288$이므로 $x=16$이다.\n\n제곱해서 각각 $225$, $400$이 되는 길이는 $15$, $20$이다. 이들의 제곱 합은 빗변 $25$의 제곱과 같다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "두 작은 직각삼각형의 제곱을 큰 삼각형에 대입해 $18x=288$을 얻는다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "세 삼각형의 제곱식을 나란히 써 공통 항을 지운다."
+            ],
+            "errors": [
+              "높이를 원래 삼각형의 직각변으로 놓는다."
+            ],
+            "scoring": {
+              "full": "두 작은 직각삼각형의 제곱을 큰 삼각형에 대입해 $18x=288$을 얻는다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "작은 두 직각삼각형 중 한 식을 맞게 쓴다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "빗변의 조각 $16$과 원래 직각변 $15$, $20$을 구한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "세 길이가 피타고라스 정리를 만족하는지 다시 확인한다."
+            ],
+            "errors": [
+              "빗변 조각을 그대로 직각변으로 적는다."
+            ],
+            "scoring": {
+              "full": "빗변의 조각 $16$과 원래 직각변 $15$, $20$을 구한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "빗변 조각 또는 직각변 한 값만 맞힌다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "나머지 조각의 길이는 $16$이고 원래 두 직각변의 길이는 $15$, $20$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:61ed97151a1be1068678da915d26278ab739d0b4af050fcdc7671d21ba4db5de",
+      "source": "new-draft",
+      "grade": "중2",
+      "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리의 활용",
+      "title": "건널 지점이 두 곳뿐인 최단 경로 비교",
+      "familyId": "reasoning-stock-m2-two-fixed-crossings",
+      "familyVersion": "1-15b28b902d1e",
+      "caseIndex": 0,
+      "digest": "d4a9446a796db64fb143123112c4ac6b7a6a3267531f2dbd2319d2d775c2dbec",
+      "difficulty": "심화하",
+      "shape": {
+        "givens": "경계를 사이에 둔 두 점과 경계를 건널 수 있는 두 수선의 발",
+        "unknown": "허용된 두 최단 경로 거리와 더 짧은 쪽",
+        "reasoning": "정해진 경유점이 있어 전체 직선 거리를 사용할 수 없으므로 각 경유점에서 직각삼각형을 따로 구성한다."
+      },
+      "distinction": "기존 겉면 최단 경로는 면 전개 중 자유롭게 모서리를 지날 수 있다. 여기서는 경계 위 불연속적인 통로 두 곳만 사용한다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "15",
+          "20"
+        ],
+        [
+          "13",
+          "22"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:61ed97151a1be1068678da915d26278ab739d0b4af050fcdc7671d21ba4db5de",
+        "scanned": 197,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 10,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 2,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "두 지점 ㄱ과 ㄴ은 곧은 울타리의 서로 반대쪽에 있다. ㄱ과 ㄴ에서 울타리에 내린 수선의 길이는 각각 $5$, $9$이다. 두 수선의 발 사이 거리는 $12$이고 울타리에서 두 수선의 발 두 곳만 통로이다. 두 통로 중 어느 곳을 이용하는 것이 더 짧은지 두 경로의 거리를 각각 구해 설명하시오.",
+      "answer": "ㄱ 쪽 수선의 발을 이용하면 $20$, ㄴ 쪽 수선의 발을 이용하면 $22$이다. ㄱ 쪽을 이용하는 것이 더 짧다.",
+      "solution": "통로를 하나 정하면 ㄱ에서 통로까지와 통로에서 ㄴ까지 각각 직선으로 가는 길이 가장 짧다.\n\nㄱ 쪽 통로까지는 수선 길이 $5$이다. 그 통로에서 ㄴ까지는 두 직각변이 $12$, $9$여서 $15$이다.\n\n따라서 ㄱ 쪽 통로를 이용하는 경로는 $5+15=20$이다.\n\nㄴ 쪽 통로를 이용하면 ㄱ에서 통로까지는 두 직각변이 $12$, $5$인 삼각형의 빗변 $13$이고, 그 뒤 수선 길이는 $9$이다. 전체는 $13+9=22$이다.\n\n경로 두 개 모두 허용된 통로를 지나므로 그중 실제로 더 짧은 것은 ㄱ 쪽의 $20$이다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "ㄱ 쪽 통로로 갈 때 직각삼각형의 빗변 $15$와 전체 거리 $20$을 구한다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "울타리와 수선으로 만든 직각을 표시한다."
+            ],
+            "errors": [
+              "울타리가 없는 것처럼 두 지점을 바로 잇는다."
+            ],
+            "scoring": {
+              "full": "ㄱ 쪽 통로로 갈 때 직각삼각형의 빗변 $15$와 전체 거리 $20$을 구한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "빗변이나 두 구간 중 한 값만 정확히 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "다른 통로의 두 거리 $13$, $9$를 더한 $22$와 비교해 ㄱ 쪽이 짧다고 판단한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "두 경로를 각각 선분으로 표시해 합을 비교한다."
+            ],
+            "errors": [
+              "수선 길이만 비교해 경로를 고른다."
+            ],
+            "scoring": {
+              "full": "다른 통로의 두 거리 $13$, $9$를 더한 $22$와 비교해 ㄱ 쪽이 짧다고 판단한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "ㄴ 쪽 경로의 한 구간만 맞힌다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "ㄱ 쪽 수선의 발을 이용하면 $20$, ㄴ 쪽 수선의 발을 이용하면 $22$이다. ㄱ 쪽을 이용하는 것이 더 짧다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:62c704562fc1770c37d085e3e808207c22932c3eeaaf6963b247d9a236794b0d",
+      "source": "new-draft",
+      "grade": "중2",
+      "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리의 활용",
+      "title": "상자 속 막대에 필요한 최소 높이 찾기",
+      "familyId": "reasoning-stock-m2-box-rod-clearance",
+      "familyVersion": "1-fa27d24b8e12",
+      "caseIndex": 0,
+      "digest": "d3fc98c8f3422451096712b8ea88d09539e471bbeaf528d5019c50e1c39097a8",
+      "difficulty": "심화하",
+      "shape": {
+        "givens": "직육면체의 밑면 두 변과 막대 길이, 침범할 수 없는 윗공간 두께",
+        "unknown": "막대를 넣기 위한 상자의 최소 정수 높이",
+        "reasoning": "쓸 수 있는 내부 높이를 구별하고 평면 대각선과 공간 대각선을 차례로 적용한다."
+      },
+      "distinction": "기존 문항은 겉면 위에서 가장 짧은 경로를 구한다. 이 문형은 내부 직선의 최대 길이와 막대를 넣을 수 있는 공간을 구한다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "5",
+          "H-1"
+        ],
+        [
+          "169",
+          "13"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:62c704562fc1770c37d085e3e808207c22932c3eeaaf6963b247d9a236794b0d",
+        "scanned": 197,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 10,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 2,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "밑면이 가로 $3$, 세로 $4$인 직육면체 상자 안에 길이 $13$인 곧은 막대를 넣는다. 윗면에 평행하고 윗면에서 $1$만큼 아래인 면보다 위에는 막대가 들어가면 안 된다. 막대 끝이 그 면에 닿아도 된다. 상자 높이가 양의 정수라면 넣을 수 있는 최소 높이와 더 낮은 상자가 불가능한 이유를 구하시오.",
+      "answer": "상자의 최소 높이는 $13$이다.",
+      "solution": "막대가 들어갈 영역은 상자의 밑에서 윗면보다 $1$ 낮은 위치까지이다. 상자 높이를 $H$라 하면 쓸 수 있는 높이는 $H-1$이다.\n\n밑면에서 가장 먼 두 점의 거리는 대각선 $5$이다. 가로 방향 거리는 $3$ 이하, 세로 방향 거리는 $4$ 이하이므로 밑면에서 그보다 더 긴 선분은 없다.\n\n공간에서도 두 점 사이의 수평 거리는 $5$ 이하이고 수직 거리는 $H-1$ 이하이다. 두 거리가 모두 최대일 때는 사용 영역의 서로 마주 보는 꼭짓점을 잇는다.\n\n그때 거리의 제곱은 $25+(H-1)^2$이다. 막대 길이 $13$의 제곱인 $169$ 이상이려면 $H-1\\ge12$이다.\n\n상자 높이가 $13$이면 허용 영역의 대각선에 정확히 들어간다. 더 낮으면 그 대각선조차 막대보다 짧다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "밑면 최대 거리 $5$와 사용 가능한 수직 길이 $H-1$을 써 허용 영역의 최대 직선 거리를 설명한다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "서로 마주 보는 꼭짓점에서 두 직각삼각형을 그려도 된다."
+            ],
+            "errors": [
+              "상자 전체 높이 $H$를 사용한다."
+            ],
+            "scoring": {
+              "full": "밑면 최대 거리 $5$와 사용 가능한 수직 길이 $H-1$을 써 허용 영역의 최대 직선 거리를 설명한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "밑면 대각선 또는 사용 높이 중 하나를 맞힌다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "$25+(H-1)^2\\ge169$로 최소 높이 $13$을 구하고 가능한 배치와 최소성을 확인한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "높이 두 값에서 공간 대각선을 계산해 경계를 검사한다."
+            ],
+            "errors": [
+              "밑면 둘레와 높이의 합을 최대 거리로 사용한다."
+            ],
+            "scoring": {
+              "full": "$25+(H-1)^2\\ge169$로 최소 높이 $13$을 구하고 가능한 배치와 최소성을 확인한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "최소 높이만 맞히지만 불가능한 높이의 설명이 빠진다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "상자의 최소 높이는 $13$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:1732f091f57115f5ddc6c789db9de3581e95cd1f9990de74ee3466d4c5fc7b5d",
+      "source": "new-draft",
+      "grade": "중2",
+      "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리의 활용",
+      "title": "두 끝점까지의 거리에서 바깥쪽 수선의 발 찾기",
+      "familyId": "reasoning-stock-m2-foot-outside-endpoints",
+      "familyVersion": "1-2981c810dc9e",
+      "caseIndex": 0,
+      "digest": "425c71d4543ae4ff260fc84b5dad9f1c272ca2554e07960cb79522bd885f9230",
+      "difficulty": "심화하",
+      "shape": {
+        "givens": "고정한 선분 두 끝점까지의 거리와 선분 길이",
+        "unknown": "수선의 발이 선분 안인지 어느 쪽 연장인지 및 높이",
+        "reasoning": "끝점까지 거리 제곱에서 높이 제곱을 없애고, 내부 배치라면 가능한 차의 상한을 적용한다."
+      },
+      "distinction": "기존 직사각형 문항에서는 점이 내부라고 미리 주어진다. 여기서는 수선의 발 위치가 미지이며 가능한 배치를 식으로 걸러낸다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "56",
+          "16"
+        ],
+        [
+          "5",
+          "12"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:1732f091f57115f5ddc6c789db9de3581e95cd1f9990de74ee3466d4c5fc7b5d",
+        "scanned": 197,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 10,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 2,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "선분 ㄱㄴ의 길이는 $4$이다. 직선 ㄱㄴ 밖의 점 ㅁ에서 ㄱ까지의 거리는 $13$, ㄴ까지의 거리는 $15$이다. 점 ㅁ에서 직선 ㄱㄴ에 내린 수선의 발은 선분 안에 있는지 밖에 있는지 구하시오. 밖이라면 어느 끝점 쪽이며, 수선의 길이는 얼마인지 두 거리 제곱을 이용하여 설명하시오.",
+      "answer": "수선의 발은 ㄱ 쪽 연장선에서 ㄱ과 $5$만큼 떨어져 있고 수선의 길이는 $12$이다.",
+      "solution": "수선의 발을 ㄷ이라 하면 ㄱ과 ㄴ에서 ㄷ까지의 거리 제곱의 차는 $15^2-13^2=56$이다. 두 직각삼각형에 공통인 수선 길이의 제곱은 빠진다.\n\nㄷ이 선분 안이나 끝점에 있으면 두 거리 모두 $4$ 이하이므로 거리 제곱의 차는 $16$을 넘지 못한다.\n\n따라서 ㄷ은 선분 밖에 있다. ㄱ까지의 거리가 더 작으므로 ㄷ에서 ㄱ이 더 가까워야 한다. ㄷ은 ㄱ 쪽으로 연장한 직선 위에 있다.\n\nㄷ부터 ㄱ까지를 $u$라 두면 ㄴ까지는 $u+4$이다. $(u+4)^2-u^2=56$이므로 $8u+16=56$에서 $u=5$이다.\n\n수선 길이의 제곱은 $13^2-5^2=144$이다. 따라서 수선 길이는 $12$이다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "두 거리 제곱의 차 $56$을 구하고 안쪽이면 $16$을 넘지 못함을 보여 ㄱ 쪽 연장선으로 판정한다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "직선 위에 좌표를 두고 수선의 발의 좌표가 음수임을 보여도 된다."
+            ],
+            "errors": [
+              "끝점까지 거리의 차를 수선의 발과 끝점 거리 차로 바로 사용한다."
+            ],
+            "scoring": {
+              "full": "두 거리 제곱의 차 $56$을 구하고 안쪽이면 $16$을 넘지 못함을 보여 ㄱ 쪽 연장선으로 판정한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "제곱의 차 또는 ㄱ 쪽이라는 판단 중 하나만 설명한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "연장선으로부터 거리 $5$를 복원하고 피타고라스 정리로 수선 길이 $12$를 구한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "ㄴ과 ㄷ으로 만든 직각삼각형에서도 수선 길이를 계산한다."
+            ],
+            "errors": [
+              "수선 길이를 점 ㅁ에서 ㄱ까지의 거리와 같다고 본다."
+            ],
+            "scoring": {
+              "full": "연장선으로부터 거리 $5$를 복원하고 피타고라스 정리로 수선 길이 $12$를 구한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한 거리만 정확히 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "수선의 발은 ㄱ 쪽 연장선에서 ㄱ과 $5$만큼 떨어져 있고 수선의 길이는 $12$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:d1d086d9df5c8ca9262b17a38135513b27b1c18e24b32c71ce499181ca11be30",
+      "source": "new-draft",
+      "grade": "중2",
+      "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리",
+      "title": "같은 빗변에서 직각변 하나가 커질 때",
+      "familyId": "reasoning-stock-m2-same-hypotenuse-other-legs",
+      "familyVersion": "1-2d2c5df4a4a3",
+      "caseIndex": 0,
+      "digest": "cd84bea460c277d9738f70181b022247753ffc4a642ba4cfb6fec58f163bfbc1",
+      "difficulty": "심화하",
+      "shape": {
+        "givens": "같은 빗변을 갖는 두 직각삼각형, 첫 직각변과 두 번째 한 직각변의 증가량",
+        "unknown": "공통 빗변, 두 번째 남은 직각변, 직각변이 모두 늘어나는지",
+        "reasoning": "피타고라스의 고정된 제곱 합에서 늘어난 길이의 제곱만큼 다른 제곱은 줄어야 한다."
+      },
+      "distinction": "기존의 한 직각삼각형에서 자연수 변을 복원하는 문항과 달리 공통 빗변에 따른 제곱 합 보존과 두 변의 변화를 비교한다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "625",
+          "25"
+        ],
+        [
+          "20",
+          "제곱의 합"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:d1d086d9df5c8ca9262b17a38135513b27b1c18e24b32c71ce499181ca11be30",
+        "scanned": 225,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 8,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 1,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "두 직각삼각형의 빗변은 같다. 첫째 삼각형의 직각변은 $7$, $24$이다. 둘째 삼각형의 직각변 하나는 첫째의 짧은 직각변보다 $8$만큼 더 길다. 공통 빗변과 둘째의 다른 직각변의 길이를 구하시오. 둘째 삼각형에서 두 직각변이 모두 길어질 수 있는지 제곱의 합으로 설명하시오.",
+      "answer": "공통 빗변은 $25$이고 둘째의 다른 직각변은 $20$이다. 두 직각변이 모두 길어질 수 없다.",
+      "solution": "첫째 삼각형의 두 직각변을 제곱해 더하면 $7^2+24^2=625$이다.\n\n따라서 공통 빗변은 $25$이다.\n\n둘째의 한 직각변은 $7+8=15$이므로 다른 직각변의 제곱은 $625-225=400$이다.\n\n둘째의 다른 직각변은 $20$이어서 첫째의 긴 직각변 $24$보다 짧다.\n\n공통 빗변의 제곱이 고정이다. 한 직각변의 제곱이 커졌는데 다른 직각변의 제곱도 커지면 두 제곱의 합이 고정값을 넘으므로 둘 다 길어질 수 없다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "$7^2+24^2=625$로 공통 빗변 $25$를 구한다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "피타고라스 수인지 제곱으로 직접 확인해도 된다."
+            ],
+            "errors": [
+              "직각변 두 길이의 합을 빗변으로 구한다."
+            ],
+            "scoring": {
+              "full": "$7^2+24^2=625$로 공통 빗변 $25$를 구한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "두 직각변 제곱의 합은 구하지만 빗변을 구하지 못한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "둘째의 다른 직각변 $20$을 구하고 제곱의 합이 고정임을 근거로 두 직각변을 동시에 늘릴 수 없음을 밝힌다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "늘어난 제곱만큼 다른 직각변의 제곱이 줄어드는지 확인한다."
+            ],
+            "errors": [
+              "같은 빗변이면 두 직각변 길이의 합이 동일하다고 본다."
+            ],
+            "scoring": {
+              "full": "둘째의 다른 직각변 $20$을 구하고 제곱의 합이 고정임을 근거로 두 직각변을 동시에 늘릴 수 없음을 밝힌다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "둘째 직각변 또는 제곱의 합에 대한 판단 중 하나만 맞힌다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "공통 빗변은 $25$이고 둘째의 다른 직각변은 $20$이다. 두 직각변이 모두 길어질 수 없다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:6af2887008e6e0de07ab9965f60f5592197af11e37715495533ff9ab6a451739",
+      "source": "new-draft",
+      "grade": "중2",
+      "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리",
+      "title": "짧은 두 변의 합을 고정했을 때 각의 종류 분류",
+      "familyId": "reasoning-stock-m2-fixed-sum-triangle-classification",
+      "familyVersion": "1-2aa18f5b856e",
+      "caseIndex": 0,
+      "digest": "bab3d7a533033e4e9f233f082afe8e043fbf9d8c7bf346763e00d5dc44c7c593",
+      "difficulty": "심화하",
+      "shape": {
+        "givens": "최장 변 길이와 나머지 두 자연수 길이의 합",
+        "unknown": "가능한 쌍 전부와 쌍별 예각·직각·둔각 분류",
+        "reasoning": "최장 변과 순서 조건으로 후보를 제한한 뒤 짧은 변 각각이 바뀔 때 제곱 합을 비교한다."
+      },
+      "distinction": "기존 심화상은 두 변을 고정하고 한 변이 최장인지 바뀌는 문제다. 여기서는 최장 변을 고정하고 나머지 두 변이 함께 변한다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "(5,9)",
+          "(6,8)",
+          "(7,7)"
+        ],
+        [
+          "106",
+          "100",
+          "98"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:6af2887008e6e0de07ab9965f60f5592197af11e37715495533ff9ab6a451739",
+        "scanned": 225,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 8,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 1,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "가장 긴 변의 길이가 $10$인 삼각형에서 나머지 두 변은 각각 $10$보다 작은 자연수이고 두 길이의 합은 $14$이다. 순서를 구별하지 않을 때 가능한 두 변의 길이를 모두 구하고 각각 예각삼각형, 직각삼각형, 둔각삼각형 중 어디에 해당하는지 설명하시오.",
+      "answer": "$(5,9)$이면 예각삼각형, $(6,8)$이면 직각삼각형, $(7,7)$이면 둔각삼각형이다.",
+      "solution": "작은 쪽이 $4$ 이하이면 다른 쪽이 $10$ 이상이므로 탈락한다. 작은 쪽이 $8$ 이상이면 합은 적어도 $16$이다.\n\n따라서 작은 쪽은 $5$, $6$, $7$이고 두 길이의 쌍은 $(5,9)$, $(6,8)$, $(7,7)$이다. 어느 경우나 두 짧은 변의 합이 $14$여서 가장 긴 변보다 크다.\n\n가장 긴 변의 제곱 $100$을 각 쌍의 제곱 합과 비교한다. 첫 쌍의 합은 $25+81=106$이므로 가장 큰 각도 예각이다.\n\n둘째 쌍의 합은 $36+64=100$으로 같아 직각삼각형이다.\n\n셋째 쌍의 합은 $49+49=98$로 더 작으므로 가장 큰 각이 둔각이다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "최장 변과 합 조건으로 가능한 쌍 $(5,9)$, $(6,8)$, $(7,7)$ 전부를 구한다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "작은 변의 범위를 표에 적고 다른 길이를 계산한다."
+            ],
+            "errors": [
+              "나머지 변에 길이 $10$이나 순서를 바꾼 같은 쌍을 포함한다."
+            ],
+            "scoring": {
+              "full": "최장 변과 합 조건으로 가능한 쌍 $(5,9)$, $(6,8)$, $(7,7)$ 전부를 구한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "가능한 쌍을 일부만 찾아낸다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "제곱의 합 $106$, $100$, $98$을 최장 변의 제곱과 비교해 세 종류를 바르게 분류한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "최장 변을 빗변으로 하는 직각의 경계와 비교해 설명한다."
+            ],
+            "errors": [
+              "두 짧은 변 길이의 합이 같으므로 각의 종류도 같다고 본다."
+            ],
+            "scoring": {
+              "full": "제곱의 합 $106$, $100$, $98$을 최장 변의 제곱과 비교해 세 종류를 바르게 분류한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "세 쌍 중 일부만 바르게 분류한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "$(5,9)$이면 예각삼각형, $(6,8)$이면 직각삼각형, $(7,7)$이면 둔각삼각형이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:4a135fb11c0c1889e9386196d794b9a27b73940d2183d73786088734de082011",
+      "source": "new-draft",
+      "grade": "중2",
+      "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리",
+      "title": "세 정사각형 중 더 크게 적힌 넓이 판별",
+      "familyId": "reasoning-stock-m2-square-area-entry-correction",
+      "familyVersion": "1-ece835a053a4",
+      "caseIndex": 0,
+      "digest": "03b0802ac5e0f03c7fa1af1077d4bdae80388d3adcc479f8262217a9d6513628",
+      "difficulty": "심화하",
+      "shape": {
+        "givens": "직각삼각형의 세 변 위 정사각형 넓이 중 하나만 일정량 크게 옮긴 기록",
+        "unknown": "오기 위치와 정정 후 세 변",
+        "reasoning": "각 넓이의 수정이 피타고라스의 불일치를 키우는지 줄이는지 비교한다."
+      },
+      "distinction": "기존 넓이 증명 문항은 주어진 직각변으로 관계를 보인다. 여기서는 규칙을 역으로 써 한 데이터 오기의 위치를 판별한다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "95",
+          "105"
+        ],
+        [
+          "100",
+          "6,8,10"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:4a135fb11c0c1889e9386196d794b9a27b73940d2183d73786088734de082011",
+        "scanned": 225,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 8,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 1,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "직각삼각형의 세 변을 한 변으로 하여 만든 세 정사각형의 넓이를 $36,64,105$로 기록했다. 그중 하나만 실제보다 $5$만큼 크게 옮겼다. 어떤 넓이를 얼마로 고쳐야 하는지, 직각삼각형의 세 변의 길이는 얼마인지 설명하시오.",
+      "answer": "넓이 $105$를 $100$으로 고쳐야 한다. 세 변의 길이는 $6,8,10$이다.",
+      "solution": "세 기록 중 가장 큰 넓이는 $105$이다. 가능한 어느 기록에서든 $5$를 빼도 가장 큰 넓이에 해당하는 위치는 바뀌지 않는다.\n\n직각삼각형이라면 빗변에 세운 정사각형의 넓이가 나머지 두 넓이의 합과 같아야 한다.\n\n현재 두 작은 넓이의 합은 $36+64=100$이다. 작은 쪽에서 $5$를 빼면 합이 $95$가 되므로 $105$와 더 멀어진다.\n\n큰 기록을 $105-5=100$으로 고치면 두 작은 넓이의 합과 정확히 같아진다.\n\n제곱해서 각각의 넓이가 되는 길이는 $6,8,10$이다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "작은 기록의 합 $100$에서 더 빼면 $95$가 되어 $105$와 같아질 수 없음을 설명한다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "작은 기록을 하나씩 줄여 살펴볼 수 있다."
+            ],
+            "errors": [
+              "작은 쪽 넓이에 $5$를 더한다."
+            ],
+            "scoring": {
+              "full": "작은 기록의 합 $100$에서 더 빼면 $95$가 되어 $105$와 같아질 수 없음을 설명한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "넓이 합 $100$을 정확히 계산한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "큰 기록 $105$를 $100$으로 고치고 변 길이를 $6,8,10$으로 구한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "세 변을 다시 제곱하여 고친 넓이를 확인한다."
+            ],
+            "errors": [
+              "정사각형의 넓이를 변 길이로 적는다."
+            ],
+            "scoring": {
+              "full": "큰 기록 $105$를 $100$으로 고치고 변 길이를 $6,8,10$으로 구한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "고친 넓이나 세 변 중 하나만 맞힌다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "넓이 $105$를 $100$으로 고쳐야 한다. 세 변의 길이는 $6,8,10$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:2d91cf7a9b1452d014879ecf5b119dc3ab739d4d140f42a11f8954105b67b751",
+      "source": "new-draft",
+      "grade": "중1",
+      "lessonKey": "중1::7. 입체도형::다면체",
+      "title": "같은 세 정육면체를 배치했을 때 면·모서리·꼭짓점 비교",
+      "familyId": "reasoning-stock-m1-three-cubes-l-footprint",
+      "familyVersion": "1-7d9c0571c93c",
+      "caseIndex": 0,
+      "digest": "af820652875692b4dbdcd1d87291fec9c24f1fe83987d4d9cf720388bee3f549",
+      "difficulty": "심화하",
+      "shape": {
+        "givens": "합동 정육면체 세 개의 직선 배치와 꺾인 배치, 이어진 공면 조각을 한 면으로 취급",
+        "unknown": "두 다면체의 면·모서리·꼭짓점 수",
+        "reasoning": "겉보기 작은 면 개수 대신 평면 밑면의 꺾인 경계를 세어 각기둥의 개수 관계를 적용한다."
+      },
+      "distinction": "기존 각기둥과 각뿔 붙이기와 달리 큐브를 배치한 뒤 공면 조각을 합쳐 실제 외곽 변 수를 비교한다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "4",
+          "6"
+        ],
+        [
+          "n+2",
+          "3n",
+          "2n"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:2d91cf7a9b1452d014879ecf5b119dc3ab739d4d140f42a11f8954105b67b751",
+        "scanned": 317,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 6,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 4,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "같은 정육면체 세 개를 같은 바닥 위에 놓고 옆면 전체를 맞붙인다. 가는 가로로 한 줄에 놓는다. 나는 처음 두 개를 한 줄에 놓고 첫째 것의 앞 옆면에 나머지 하나를 붙여 ㄱ자 모양으로 놓는다. 바깥에서 같은 평면에 있고 한 변을 공유하는 부분은 하나의 면으로 센다. 두 입체의 면, 모서리, 꼭짓점 수를 각각 구하시오.",
+      "answer": "가는 면 $6$, 모서리 $12$, 꼭짓점 $8$이다. 나는 면 $8$, 모서리 $18$, 꼭짓점 $12$이다.",
+      "solution": "세 조각의 높이가 같으므로 위에서 본 바닥의 테두리가 위쪽 테두리에도 그대로 나타난다.\n\n가는 한 줄 모양이다. 일직선 부분을 합치면 바닥에 직사각형이 남아 변과 꼭짓점은 각각 $4$개이다.\n\n나는 꺾인 자리에서 테두리가 한 번 안으로 들어갔다가 이어진다. 일직선으로 잇닿은 부분을 합쳐 바닥의 변을 세면 $6$개이다.\n\n밑면의 변이 $n$개라면 각 변에 옆면 하나가 대응한다. 위아래 면 두 개를 더해 면은 $n+2$개이다. 위아래 테두리와 수직 모서리는 각각 $n$개여서 모서리는 $3n$개이고 꼭짓점은 $2n$개이다.\n\n따라서 가는 $6,12,8$, 나는 $8,18,12$이다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "이어지는 평면을 묶어 가의 바닥 변 $4$, 나의 변 $6$을 올바르게 센다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "두 바닥 윤곽을 그리고 꺾이는 점을 차례로 표시한다."
+            ],
+            "errors": [
+              "정육면체의 밑면 세 개를 겉의 세 면으로 센다."
+            ],
+            "scoring": {
+              "full": "이어지는 평면을 묶어 가의 바닥 변 $4$, 나의 변 $6$을 올바르게 센다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한 배치의 밑면 변 개수만 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "면·모서리·꼭짓점이 각각 $n+2$, $3n$, $2n$임을 적용해 두 입체를 비교한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "위아래의 변과 수직 모서리를 따로 표시해도 된다."
+            ],
+            "errors": [
+              "맞닿은 안쪽 면을 겉면으로 센다."
+            ],
+            "scoring": {
+              "full": "면·모서리·꼭짓점이 각각 $n+2$, $3n$, $2n$임을 적용해 두 입체를 비교한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한 입체의 수만 정확하거나 두 입체의 한 종류만 잘 센다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "가는 면 $6$, 모서리 $12$, 꼭짓점 $8$이다. 나는 면 $8$, 모서리 $18$, 꼭짓점 $12$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:1a92157ba0b87ff8bf55a8d8780909806271a9e8e7402f793878d6dacda2c917",
+      "source": "new-draft",
+      "grade": "중1",
+      "lessonKey": "중1::7. 입체도형::회전체",
+      "title": "축의 위치가 단면에 구멍을 만드는지 판단",
+      "familyId": "reasoning-stock-m1-off-axis-vs-center-spin",
+      "familyVersion": "1-67ff20ca72f7",
+      "caseIndex": 0,
+      "digest": "140cf6dcaddd3130c2accf11e225c12e91ebe3491abeb3d15693fb57eb12a3e3",
+      "difficulty": "심화하",
+      "shape": {
+        "givens": "같은 직사각형과 두 축의 위치, 직사각형 밖과 가운데",
+        "unknown": "수직 단면의 구멍 유무와 반지름 및 축을 포함한 단면의 갈라짐",
+        "reasoning": "축까지의 거리 중 가장 작고 큰 값을 각 경우의 회전으로 추적한다."
+      },
+      "distinction": "기존 문항은 이미 입체에 홈이 있거나 한 변을 축으로 돌린다. 이 문형은 같은 평면도형에서 축 위치를 바꾸어 구멍의 생성 원인을 판별한다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "2",
+          "6",
+          "두 조각"
+        ],
+        [
+          "2",
+          "한 조각"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:1a92157ba0b87ff8bf55a8d8780909806271a9e8e7402f793878d6dacda2c917",
+        "scanned": 514,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 7,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 2,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "짧은 변이 $4$, 긴 변이 $6$인 직사각형을 한 바퀴 돌린다. 가에서는 긴 변과 평행하며 직사각형 바깥쪽에서 가까운 긴 변과 거리가 $2$인 직선을 축으로 한다. 나에서는 긴 변과 평행하고 직사각형의 한가운데를 지나는 직선을 축으로 한다. 각 경우 축에 수직인 가운데 단면의 구멍 유무와 반지름을 구하고, 축을 포함하는 단면이 한 조각인지 두 조각인지 설명하시오.",
+      "answer": "가는 안쪽 반지름 $2$, 바깥 반지름 $6$인 고리이며 축을 포함한 단면은 두 조각이다. 나는 반지름 $2$인 원이며 축을 포함한 단면은 한 조각이다.",
+      "solution": "회전축으로부터 같은 거리에 있는 점은 축 주위의 원을 그리며 돈다.\n\n가에서 직사각형의 점은 모두 축에서 $2$ 이상 $6$ 이하의 거리에 있다. 수직인 가운데 단면은 안쪽 반지름 $2$, 바깥 반지름 $6$인 고리이다.\n\n가에서는 축을 포함한 평면에서도 축 가까이에는 점이 없다. 따라서 그 단면은 축 양쪽의 떨어진 두 직사각형인 두 조각이다.\n\n나에서는 직사각형이 축을 지나고 각 긴 변은 축에서 $2$ 떨어져 있다. 수직 단면에서는 중심부터 반지름 $2$까지 모두 채워진다.\n\n나의 축을 포함한 단면은 축을 지나 한 조각으로 이어진 직사각형이다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "가에서 축까지 거리가 $2$부터 $6$까지여서 고리가 되며 축을 포함한 단면이 두 조각임을 설명한다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "축을 포함한 단면에서 가장 안쪽과 바깥쪽 경계를 표시한다."
+            ],
+            "errors": [
+              "회전하면 중심까지 자동으로 모두 채워진다고 본다."
+            ],
+            "scoring": {
+              "full": "가에서 축까지 거리가 $2$부터 $6$까지여서 고리가 되며 축을 포함한 단면이 두 조각임을 설명한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "가의 두 반지름만 맞게 찾는다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "나는 축을 지나 반지름 $2$의 원이 되고 축을 포함한 단면은 한 조각임을 설명한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "직사각형의 절반만 돌려도 같은 입체임을 이용한다."
+            ],
+            "errors": [
+              "짧은 변 전체 $4$를 반지름으로 본다."
+            ],
+            "scoring": {
+              "full": "나는 축을 지나 반지름 $2$의 원이 되고 축을 포함한 단면은 한 조각임을 설명한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "나의 반지름과 구멍 중 하나만 올바르게 판단한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "가는 안쪽 반지름 $2$, 바깥 반지름 $6$인 고리이며 축을 포함한 단면은 두 조각이다. 나는 반지름 $2$인 원이며 축을 포함한 단면은 한 조각이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reasoning:65f2f67c2a520dfbf2b16a5be97dafc13344d4b825e1e7b72be253c1bba9aadf",
+      "source": "new-draft",
+      "grade": "중1",
+      "lessonKey": "중1::7. 입체도형::기둥의 겉넓이와 부피",
+      "title": "같은 부피로 나눌 때 방향에 따라 늘어나는 겉넓이 비교",
+      "familyId": "reasoning-stock-m1-prism-cut-fixed-halves",
+      "familyVersion": "1-0359eae17a04",
+      "caseIndex": 0,
+      "digest": "39ea58ea06903169be32b010d2ec8faf7e75fb0a03301841ca69183ce4a20b67",
+      "difficulty": "심화하",
+      "shape": {
+        "givens": "직육면체의 세 변 길이와 서로 부피가 같은 두 조각을 만드는 평행 절단",
+        "unknown": "겉넓이 증가를 최대화하는 절단 방향과 증가량, 각 부피",
+        "reasoning": "전체 부피는 같으나 새로 바깥으로 드러난 절단면 두 장의 넓이가 방향에 따라 달라짐을 비교한다."
+      },
+      "distinction": "기존 구멍 문항은 제거한 부피와 새 벽의 면적을 구한다. 이 문형은 두 조각을 모두 남기고 평행 절단 방향만 바꾸어 전체 겉넓이를 비교한다.",
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "independentFacts": [
+        [
+          "24",
+          "40",
+          "60"
+        ],
+        [
+          "120",
+          "120"
+        ]
+      ],
+      "bank": {
+        "id": "reasoning:65f2f67c2a520dfbf2b16a5be97dafc13344d4b825e1e7b72be253c1bba9aadf",
+        "scanned": 376,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "writtenCompared": 6,
+      "written": [],
+      "objectiveCheck": {
+        "compared": 1,
+        "matches": []
+      },
+      "peer": [],
+      "reviewStatus": "pending",
+      "content": "세 변이 $4$, $6$, $10$인 직육면체를 어느 한 면과 평행하게 한 번 잘라 두 조각의 부피를 같게 한다. 두 조각을 떼어 놓을 때 겉넓이의 합이 가장 많이 늘려면 어느 크기의 면과 평행하게 잘라야 하는지, 증가량과 각 조각의 부피를 구하시오.",
+      "answer": "$6$과 $10$인 변으로 이루어진 면과 평행하게 자른다. 두 겉넓이의 합은 $120$만큼 늘고 각 조각의 부피는 $120$이다.",
+      "solution": "한 면과 평행하게 자르면 같은 단면 넓이가 계속되므로 그 방향의 길이를 절반으로 나눌 때 두 부피가 같다.\n\n원래 바깥 면은 두 조각에 나뉘어 남는다. 새 겉넓이는 두 조각에서 서로 마주 보던 절단면 두 장의 넓이만큼 늘어난다.\n\n절단면 넓이는 방향에 따라 $4\\times6=24$, $4\\times10=40$, $6\\times10=60$이다.\n\n따라서 넓이가 $60$인 면과 평행하게 자르면 최대이고 증가량은 $60\\times2=120$이다.\n\n원래 부피 $4\\times6\\times10=240$의 절반씩 남으므로 각 조각의 부피는 $120$이다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "절단면 두 장이 새로 생기는 이유와 가능한 절단면의 넓이 $24$, $40$, $60$을 비교한다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "각 방향으로 잘라 두 조각의 겉넓이 합을 비교해도 된다."
+            ],
+            "errors": [
+              "원래 겉넓이 자체가 절단 방향에 따라 달라진다고 본다."
+            ],
+            "scoring": {
+              "full": "절단면 두 장이 새로 생기는 이유와 가능한 절단면의 넓이 $24$, $40$, $60$을 비교한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "절단면 넓이 비교 또는 두 장이 생긴다는 설명 중 하나를 한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "평행한 면의 변 $6$, $10$을 고르고 겉넓이 증가량과 각 조각의 부피 $120$을 각각 구한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "절단면에 수직인 변을 절반으로 줄여 각 조각의 부피를 구해도 된다."
+            ],
+            "errors": [
+              "절단면 한 장만을 겉넓이 증가량으로 센다."
+            ],
+            "scoring": {
+              "full": "평행한 면의 변 $6$, $10$을 고르고 겉넓이 증가량과 각 조각의 부피 $120$을 각각 구한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "최대 증가 방향 또는 두 값 중 하나를 맞힌다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "$6$과 $10$인 변으로 이루어진 면과 평행하게 자른다. 두 겉넓이의 합은 $120$만큼 늘고 각 조각의 부피는 $120$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

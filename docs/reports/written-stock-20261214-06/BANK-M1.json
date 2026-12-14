@@ -1,0 +1,318 @@
+{
+  "grade": "중1",
+  "fingerprint": "698ce997101cbf6828d7371383e81da0583ddb8a29af27dd8fde19f5b14c049a",
+  "bank": {
+    "observedAt": "2026-12-14T07:49:03.566Z",
+    "isolation": "repeatable read, read only",
+    "eligibleStatements": 3354,
+    "unclassified": 7,
+    "cells": [
+      {
+        "lessonKey": "중1::1. 소인수분해::공배수와 최소공배수",
+        "difficulty": "기본",
+        "bankRows": 1,
+        "distinctBank": 1
+      },
+      {
+        "lessonKey": "중1::1. 소인수분해::공배수와 최소공배수",
+        "difficulty": "응용",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::1. 소인수분해::공배수와 최소공배수",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::1. 소인수분해::공배수와 최소공배수",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::1. 소인수분해::공배수와 최소공배수",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::4. 그래프와 비례::정비례 관계 y=ax의 그래프",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::4. 그래프와 비례::정비례 관계 y=ax의 그래프",
+        "difficulty": "응용",
+        "bankRows": 6,
+        "distinctBank": 6
+      },
+      {
+        "lessonKey": "중1::4. 그래프와 비례::정비례 관계 y=ax의 그래프",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::4. 그래프와 비례::정비례 관계 y=ax의 그래프",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::4. 그래프와 비례::정비례 관계 y=ax의 그래프",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::8. 통계::도수분포표",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::8. 통계::도수분포표",
+        "difficulty": "응용",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::8. 통계::도수분포표",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::8. 통계::도수분포표",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::8. 통계::도수분포표",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::2. 정수와 유리수::유리수의 나눗셈",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::2. 정수와 유리수::유리수의 나눗셈",
+        "difficulty": "응용",
+        "bankRows": 5,
+        "distinctBank": 5
+      },
+      {
+        "lessonKey": "중1::2. 정수와 유리수::유리수의 나눗셈",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::2. 정수와 유리수::유리수의 나눗셈",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::2. 정수와 유리수::유리수의 나눗셈",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::5. 기본 도형::두 직선의 위치 관계",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::5. 기본 도형::두 직선의 위치 관계",
+        "difficulty": "응용",
+        "bankRows": 1,
+        "distinctBank": 1
+      },
+      {
+        "lessonKey": "중1::5. 기본 도형::두 직선의 위치 관계",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::5. 기본 도형::두 직선의 위치 관계",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::5. 기본 도형::두 직선의 위치 관계",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::7. 입체도형::다면체",
+        "difficulty": "기본",
+        "bankRows": 1,
+        "distinctBank": 1
+      },
+      {
+        "lessonKey": "중1::7. 입체도형::다면체",
+        "difficulty": "응용",
+        "bankRows": 1,
+        "distinctBank": 1
+      },
+      {
+        "lessonKey": "중1::7. 입체도형::다면체",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::7. 입체도형::다면체",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::7. 입체도형::다면체",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::7. 입체도형::회전체",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::7. 입체도형::회전체",
+        "difficulty": "응용",
+        "bankRows": 1,
+        "distinctBank": 1
+      },
+      {
+        "lessonKey": "중1::7. 입체도형::회전체",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::7. 입체도형::회전체",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::7. 입체도형::회전체",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::7. 입체도형::기둥의 겉넓이와 부피",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::7. 입체도형::기둥의 겉넓이와 부피",
+        "difficulty": "응용",
+        "bankRows": 3,
+        "distinctBank": 3
+      },
+      {
+        "lessonKey": "중1::7. 입체도형::기둥의 겉넓이와 부피",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::7. 입체도형::기둥의 겉넓이와 부피",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중1::7. 입체도형::기둥의 겉넓이와 부피",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "id": "reasoning:800f59546ab5d2d1a0da818d26401eb4be6c59770fd72c50ef01f7fa056151b6",
+        "scanned": 330,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:2d92ef18a65139fa0d72f66c703c418b87119476626ae3d51bca4469059f50e1",
+        "scanned": 532,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:3486ee51b773c6bb03a336b0cd0b32fbf02480a51d24c8e8c3185a135f321ea3",
+        "scanned": 500,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:a5f86b97e0d9324310931fad35d28d2542b073c84af178a6e69cb76522c20044",
+        "scanned": 613,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:27349eca75869aa21092dfd7a44de4d6a280242ee97f8bfe962672e30540e295",
+        "scanned": 172,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:2d91cf7a9b1452d014879ecf5b119dc3ab739d4d140f42a11f8954105b67b751",
+        "scanned": 317,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:1a92157ba0b87ff8bf55a8d8780909806271a9e8e7402f793878d6dacda2c917",
+        "scanned": 514,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:65f2f67c2a520dfbf2b16a5be97dafc13344d4b825e1e7b72be253c1bba9aadf",
+        "scanned": 376,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      }
+    ]
+  }
+}

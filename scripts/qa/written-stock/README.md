@@ -95,3 +95,20 @@ node --conditions=react-server --env-file=<existing-local-env> --import tsx scri
 ```
 
 [05 문형 등록 결과와 학년별 보강](../../../docs/reports/written-stock-20261214-05/README.md)
+
+## 06 등록, 풀이 갈래 비교, 전체 채택 묶음
+
+05의 신규 9개만 등록할 때에는 04 판정과 05의 문항·등록 인덱스를 인수로 전달한다. `reviewStock06.ts`는 이전 문형 15개의 두 번째 갈래에서 한 사례씩 골라 02~05와 객관식 누적 후보, 읽기 전용 은행을 확인하고 별도 집필한 문항과 함께 결과를 기록한다. `BANK-M1.json`부터 `BANK-M3.json`까지는 같은 발문과 단서에서 재사용한다.
+
+```sh
+node --conditions=react-server --import tsx scripts/qa/written-stock/promotionManifest.ts \
+  <04-dir>/ADOPTION-DECISIONS.ndjson <objective-dir>/questions.json <06-dir> <05-dir>/THIN-LESSONS.json <05-dir>/PROMOTION-INDEX.json
+node --conditions=react-server --env-file=<existing-local-env> --import tsx scripts/qa/written-stock/reviewStock06.ts \
+  <06-dir> <02-dir>/batch.json <03-dir>/THIN-LESSONS.json <objective-dir>/questions.json
+node --conditions=react-server --import tsx scripts/qa/written-stock/refreshAdoptionRequests.ts \
+  <05-dir>/REFRESHED-REQUESTS.ndjson <06-dir>/refresh <05-dir>/PROMOTION-MANIFEST.json <05-dir>/PROMOTION-INDEX.json
+node --conditions=react-server --import tsx scripts/qa/written-stock/packAdoptionQueue.ts \
+  <06-dir> <06-dir>/refresh/REFRESHED-REQUESTS.ndjson
+```
+
+`ADOPTION-READY.ndjson`은 이 등록부 버전의 전체 요청이다. `queue/`에는 학년·회차별 요청 JSON을 저장한다. 로컬 PGlite에 새로 연결한 원본과 대표만 재현하려면 `WRITTEN_STOCK_ADOPTION_MANIFEST`에 `DELTA-MANIFEST.json`을 지정한다. [06 결과와 예시](../../../docs/reports/written-stock-20261214-06/README.md)

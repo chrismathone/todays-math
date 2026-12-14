@@ -29,7 +29,8 @@ type Refreshed = Omit<Prior, "request"> & {
 };
 
 async function main() {
-  const [baseline, output] = process.argv.slice(2);
+  const [baseline, output, promotionManifest, promotionIndex] =
+    process.argv.slice(2);
   assert(
     baseline && output,
     "Provide the 04 decisions and an output directory.",
@@ -44,13 +45,55 @@ async function main() {
     .split("\n")
     .map((line) => JSON.parse(line) as Prior)
     .filter((row) => row.request);
+  if (promotionManifest) {
+    assert(promotionIndex);
+    const manifest: {
+      requests: {
+        grade: string;
+        request: unknown;
+        expected: {
+          stockId: string;
+          contentDigest: string;
+          lessonKey: string;
+        }[];
+      }[];
+    } = JSON.parse(await readFile(promotionManifest, "utf8"));
+    const index: {
+      registration: { stockId: string; familyVersion: string }[];
+    } = JSON.parse(await readFile(promotionIndex, "utf8"));
+    const versions = new Map(
+      index.registration.map((row) => [row.stockId, row.familyVersion]),
+    );
+    const nextRounds = new Map(
+      [...Map.groupBy(selected, (row) => row.grade)].map(([grade, rows]) => [
+        grade,
+        Math.max(...rows.map((row) => row.round)) + 1,
+      ]),
+    );
+    for (const group of manifest.requests) {
+      const [expected] = group.expected;
+      assert.equal(group.expected.length, 1);
+      const familyVersion = versions.get(expected.stockId),
+        round = nextRounds.get(group.grade);
+      assert(familyVersion && round);
+      selected.push({
+        ...expected,
+        grade: group.grade,
+        round,
+        familyVersion,
+        request: group.request,
+        previousRepresentative: false,
+      });
+    }
+    assert.equal(manifest.requests.length, index.registration.length);
+  }
   assert.equal(
     new Set(selected.map((row) => row.stockId)).size,
     selected.length,
   );
   const families = await loadStudyFamilies();
   const manifestVersion = studyManifestVersion(families);
-  const fingerprint = sha256([source, manifestVersion]);
+  const fingerprint = sha256([selected, manifestVersion]);
   const checks = await loadReasoningChecks();
   await mkdir(output, { recursive: true });
   const endpoint = {

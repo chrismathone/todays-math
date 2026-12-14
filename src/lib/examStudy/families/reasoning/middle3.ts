@@ -19,3 +19,4 @@ export { m3StandardLessons } from "./lessons/m3Standard";
 export { m3LowerLessons } from "./lessons/m3Lower";
 export { m3AccessLessons } from "./lessons/m3Access";
 export { m3StockFamilies } from "./stock/m3";
+export { m3FollowupStockFamilies } from "./stock/m3Followup";

@@ -7839,6 +7839,51 @@ export const lessonTargets = {
     section: "대푯값과 산포도",
     concepts: ["m3-07-01-c4", "m3-07-01-c6", "m3-07-01-c8"],
   },
+  "m1-stock-histogram-two-scale-audit": {
+    grade: "중1",
+    section: "히스토그램",
+    concepts: ["m1-08-04-c1", "m1-08-04-c2"],
+  },
+  "m1-stock-frequency-collinear-correction": {
+    grade: "중1",
+    section: "도수분포다각형",
+    concepts: ["m1-08-05-c1", "m1-08-05-c2", "m1-08-05-c4"],
+  },
+  "m1-stock-relative-pooling-reversal": {
+    grade: "중1",
+    section: "상대도수",
+    concepts: ["m1-08-06-c1", "m1-08-06-c4", "m1-08-06-c7"],
+  },
+  "m2-stock-two-mean-thresholds": {
+    grade: "중2",
+    section: "일차부등식의 활용(수, 평균, 정가)",
+    concepts: ["m2-02-04-c1", "m2-02-04-c3"],
+  },
+  "m2-stock-included-visits-budget": {
+    grade: "중2",
+    section: "일차부등식의 활용(개수, 예금액, 유리한 방법)",
+    concepts: ["m2-02-05-c3", "m2-02-05-c4", "m2-02-05-c5"],
+  },
+  "m2-stock-replace-same-mass-salt-range": {
+    grade: "중2",
+    section: "일차부등식의 활용(농도)",
+    concepts: ["m2-02-07-c1", "m2-02-07-c2", "m2-02-07-c5"],
+  },
+  "m3-stock-parallel-chords-signed-separation": {
+    grade: "중3",
+    section: "원과 현",
+    concepts: ["m3-06-01-c2", "m3-06-01-c5", "m3-06-01-c7"],
+  },
+  "m3-stock-arc-observers-two-sides": {
+    grade: "중3",
+    section: "원주각",
+    concepts: ["m3-06-03-c2", "m3-06-03-c3", "m3-06-03-c4", "m3-06-03-c5"],
+  },
+  "m3-stock-cyclic-opposite-angles-split": {
+    grade: "중3",
+    section: "원주각의 활용",
+    concepts: ["m3-06-04-c1", "m3-06-04-c2"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =

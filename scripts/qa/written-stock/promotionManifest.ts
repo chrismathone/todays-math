@@ -15,6 +15,7 @@ import { loadStudyFamilies } from "@/lib/examStudy/runtime";
 import { generate } from "@/lib/examStudy/serve";
 import { additionalThinLessonTasks } from "./additionalThinLessons";
 import { candidateId, editorialSolution } from "./catalog";
+import { groupedThinLessonTasks } from "./groupedThinLessons";
 import { readObjectiveStock } from "./objectiveStock";
 import { prototypes } from "./prototypes";
 import { writeArtifact } from "./review";
@@ -33,7 +34,8 @@ type BaselineRow = {
 };
 
 async function main() {
-  const [baseline, objectivePath, folder] = process.argv.slice(2);
+  const [baseline, objectivePath, folder, followupReview, priorPromotion] =
+    process.argv.slice(2);
   assert(
     baseline && objectivePath && folder,
     "Provide 04 decisions, objective questions and an output directory.",
@@ -61,6 +63,49 @@ async function main() {
       row.familyVersion,
       row.familyId,
     );
+  let previousCandidates = old.length;
+  let previousReproducible = prior.length;
+  if (followupReview) {
+    assert(
+      priorPromotion,
+      "Provide the previous promotion index for follow-up cases.",
+    );
+    const previous: {
+      registration: { familyId: string; familyVersion: string }[];
+      cumulativeReproducible: number;
+    } = JSON.parse(await readFile(priorPromotion, "utf8"));
+    const followed: {
+      summary: { previous: number; cumulative: number };
+      candidates: {
+        id: string;
+        familyId: string;
+        familyVersion: string;
+        lessonKey: string;
+        digest: string;
+        reviewStatus: string;
+      }[];
+    } = JSON.parse(await readFile(followupReview, "utf8"));
+    assert.equal(followed.summary.previous, old.length);
+    assert.equal(
+      previous.cumulativeReproducible,
+      prior.length + previous.registration.length,
+    );
+    for (const row of previous.registration)
+      assert.equal(families.get(row.familyId)?.version, row.familyVersion);
+    for (const row of followed.candidates.filter(
+      (row) => row.reviewStatus === "pending",
+    )) {
+      assert(!byId.has(row.familyId));
+      byId.set(row.familyId, {
+        ...row,
+        stockId: row.id,
+        contentDigest: row.digest,
+        source: "written-stock-20261214-05",
+      });
+    }
+    previousCandidates = followed.summary.cumulative;
+    previousReproducible = previous.cumulativeReproducible;
+  }
   const registration = [];
   const requests = [];
   const examples = new Map<
@@ -68,11 +113,10 @@ async function main() {
     { title: string; problem: string; answer: string; solution: string }
   >();
   const path = "/api/problems/reasoning/adopt";
-  for (const { author } of [
-    ...prototypes,
-    ...thinLessonTasks,
-    ...additionalThinLessonTasks,
-  ]) {
+  const selected = followupReview
+    ? groupedThinLessonTasks
+    : [...prototypes, ...thinLessonTasks, ...additionalThinLessonTasks];
+  for (const { author } of selected) {
     const record = byId.get(author.id);
     assert(record && !record.request);
     const original = createReasoningFamily(author);
@@ -229,13 +273,13 @@ async function main() {
     );
   }
   const report = {
-    previousCandidates: old.length,
-    previousReproducible: prior.length,
+    previousCandidates,
+    previousReproducible,
     newlyReproducible: registration.length,
-    cumulativeReproducible: prior.length + registration.length,
+    cumulativeReproducible: previousReproducible + registration.length,
     objectiveCandidates: objective.count,
     objectiveFingerprint: objective.fingerprint,
-    previousProofReused: prior.length,
+    previousProofReused: previousReproducible,
     outsideRegistry: excluded.map(({ familyId, reason }) => ({
       familyId,
       reason,

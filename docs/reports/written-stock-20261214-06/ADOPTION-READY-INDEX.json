@@ -1,0 +1,247 @@
+{
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/problems/reasoning/adopt",
+    "contentType": "application/json"
+  },
+  "previouslyVerified": 902,
+  "promoted": 9,
+  "newRepresentatives": 12,
+  "total": 923,
+  "rounds": [
+    {
+      "grade": "중1",
+      "round": 1,
+      "packet": "m1-01.json",
+      "count": 24
+    },
+    {
+      "grade": "중1",
+      "round": 2,
+      "packet": "m1-02.json",
+      "count": 24
+    },
+    {
+      "grade": "중1",
+      "round": 3,
+      "packet": "m1-03.json",
+      "count": 24
+    },
+    {
+      "grade": "중1",
+      "round": 4,
+      "packet": "m1-04.json",
+      "count": 24
+    },
+    {
+      "grade": "중1",
+      "round": 5,
+      "packet": "m1-05.json",
+      "count": 24
+    },
+    {
+      "grade": "중1",
+      "round": 6,
+      "packet": "m1-06.json",
+      "count": 24
+    },
+    {
+      "grade": "중1",
+      "round": 7,
+      "packet": "m1-07.json",
+      "count": 24
+    },
+    {
+      "grade": "중1",
+      "round": 8,
+      "packet": "m1-08.json",
+      "count": 24
+    },
+    {
+      "grade": "중1",
+      "round": 9,
+      "packet": "m1-09.json",
+      "count": 24
+    },
+    {
+      "grade": "중1",
+      "round": 10,
+      "packet": "m1-10.json",
+      "count": 24
+    },
+    {
+      "grade": "중1",
+      "round": 11,
+      "packet": "m1-11.json",
+      "count": 24
+    },
+    {
+      "grade": "중1",
+      "round": 12,
+      "packet": "m1-12.json",
+      "count": 24
+    },
+    {
+      "grade": "중1",
+      "round": 13,
+      "packet": "m1-13.json",
+      "count": 24
+    },
+    {
+      "grade": "중1",
+      "round": 14,
+      "packet": "m1-14.json",
+      "count": 22
+    },
+    {
+      "grade": "중2",
+      "round": 1,
+      "packet": "m2-01.json",
+      "count": 24
+    },
+    {
+      "grade": "중2",
+      "round": 2,
+      "packet": "m2-02.json",
+      "count": 24
+    },
+    {
+      "grade": "중2",
+      "round": 3,
+      "packet": "m2-03.json",
+      "count": 24
+    },
+    {
+      "grade": "중2",
+      "round": 4,
+      "packet": "m2-04.json",
+      "count": 24
+    },
+    {
+      "grade": "중2",
+      "round": 5,
+      "packet": "m2-05.json",
+      "count": 24
+    },
+    {
+      "grade": "중2",
+      "round": 6,
+      "packet": "m2-06.json",
+      "count": 24
+    },
+    {
+      "grade": "중2",
+      "round": 7,
+      "packet": "m2-07.json",
+      "count": 24
+    },
+    {
+      "grade": "중2",
+      "round": 8,
+      "packet": "m2-08.json",
+      "count": 24
+    },
+    {
+      "grade": "중2",
+      "round": 9,
+      "packet": "m2-09.json",
+      "count": 24
+    },
+    {
+      "grade": "중2",
+      "round": 10,
+      "packet": "m2-10.json",
+      "count": 24
+    },
+    {
+      "grade": "중2",
+      "round": 11,
+      "packet": "m2-11.json",
+      "count": 24
+    },
+    {
+      "grade": "중2",
+      "round": 12,
+      "packet": "m2-12.json",
+      "count": 24
+    },
+    {
+      "grade": "중2",
+      "round": 13,
+      "packet": "m2-13.json",
+      "count": 24
+    },
+    {
+      "grade": "중2",
+      "round": 14,
+      "packet": "m2-14.json",
+      "count": 24
+    },
+    {
+      "grade": "중2",
+      "round": 15,
+      "packet": "m2-15.json",
+      "count": 24
+    },
+    {
+      "grade": "중2",
+      "round": 16,
+      "packet": "m2-16.json",
+      "count": 21
+    },
+    {
+      "grade": "중3",
+      "round": 1,
+      "packet": "m3-01.json",
+      "count": 24
+    },
+    {
+      "grade": "중3",
+      "round": 2,
+      "packet": "m3-02.json",
+      "count": 24
+    },
+    {
+      "grade": "중3",
+      "round": 3,
+      "packet": "m3-03.json",
+      "count": 24
+    },
+    {
+      "grade": "중3",
+      "round": 4,
+      "packet": "m3-04.json",
+      "count": 24
+    },
+    {
+      "grade": "중3",
+      "round": 5,
+      "packet": "m3-05.json",
+      "count": 24
+    },
+    {
+      "grade": "중3",
+      "round": 6,
+      "packet": "m3-06.json",
+      "count": 24
+    },
+    {
+      "grade": "중3",
+      "round": 7,
+      "packet": "m3-07.json",
+      "count": 24
+    },
+    {
+      "grade": "중3",
+      "round": 8,
+      "packet": "m3-08.json",
+      "count": 24
+    },
+    {
+      "grade": "중3",
+      "round": 9,
+      "packet": "m3-09.json",
+      "count": 16
+    }
+  ]
+}

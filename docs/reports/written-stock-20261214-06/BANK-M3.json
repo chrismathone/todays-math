@@ -1,0 +1,204 @@
+{
+  "grade": "중3",
+  "fingerprint": "0acbde984c248f96eea12e2bfed341ae3c69bd3f81686cc645cc3d03ae55a985",
+  "bank": {
+    "observedAt": "2026-12-14T07:49:04.773Z",
+    "isolation": "repeatable read, read only",
+    "eligibleStatements": 1478,
+    "unclassified": 0,
+    "cells": [
+      {
+        "lessonKey": "중3::7. 통계::상자그림",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::7. 통계::상자그림",
+        "difficulty": "응용",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::7. 통계::상자그림",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::7. 통계::상자그림",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::7. 통계::상자그림",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+        "difficulty": "응용",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::7. 통계::산점도와 상관관계",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::7. 통계::산점도와 상관관계",
+        "difficulty": "응용",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::7. 통계::산점도와 상관관계",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::7. 통계::산점도와 상관관계",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::7. 통계::산점도와 상관관계",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::6. 원의 성질::원의 접선",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::6. 원의 성질::원의 접선",
+        "difficulty": "응용",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::6. 원의 성질::원의 접선",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::6. 원의 성질::원의 접선",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::6. 원의 성질::원의 접선",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::7. 통계::대푯값과 산포도",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::7. 통계::대푯값과 산포도",
+        "difficulty": "응용",
+        "bankRows": 5,
+        "distinctBank": 2
+      },
+      {
+        "lessonKey": "중3::7. 통계::대푯값과 산포도",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::7. 통계::대푯값과 산포도",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중3::7. 통계::대푯값과 산포도",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "id": "reasoning:4c9002fc2da4447261de886b6d54e021e89b49e1259c5a6e234d89dd2ed11e05",
+        "scanned": 264,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:22c0d1d7cba476801546af337e8d8d477c52fe6014d48278f7fb639154b57023",
+        "scanned": 195,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:8ba44b07f8f1c7789d554c404d4b150736ce5f9d075ec0747ba91f6f90602128",
+        "scanned": 240,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:d520367f2882087f0157499b41c179ab75c85526fa0c493c15b0dd99548045b8",
+        "scanned": 490,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:9729ce2a37672276e789b221d03a08c797659ae3b22f2df71c65812e3104f1e0",
+        "scanned": 289,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      }
+    ]
+  }
+}
