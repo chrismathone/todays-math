@@ -466,27 +466,21 @@ label.opt:has(input:enabled) {
   color: var(--learn-muted);
 }
 
-/* 수정안 — 듣는 동안의 한 줄(문제 위) */
-.listenLine {
+/* 수정안 — 머리의 2단(위 «1 / 20» + 문항 막대 · 아래 남은 시간 + 대화 막대 — 같은 글꼴 · 같은 색) */
+.stack {
+  flex: 1;
   display: grid;
-  gap: 6px;
-  margin: 10px 0 4px;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 4px;
 }
-.listenRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+.stack .prog {
+  flex: none;
 }
-.listenRow b {
-  font-size: 15px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-.listenBar {
-  display: block;
-  height: 4px;
-  border-radius: 2px;
+.audioBar {
+  height: 6px;
+  border-radius: 3px;
   background: linear-gradient(
     to right,
     var(--learn-accent) var(--p),

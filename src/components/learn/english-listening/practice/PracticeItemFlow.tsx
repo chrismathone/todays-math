@@ -31,7 +31,6 @@ import {
   AlertLine,
   Choices,
   Dots,
-  ListenLine,
   ListenRing,
   SpeedPicker,
   SolveHeader,
@@ -481,13 +480,13 @@ export function PracticeItemFlow({
     };
   }, [relistening, cursor, playSentence]);
 
-  async function confirm() {
-    if (selected === null || busy) return;
+  async function confirm(choice: number | null = selected) {
+    if (choice === null || busy) return;
     setBusy(true);
     try {
       const before = runRef.current?.answers.length ?? 0;
       const view = await send(
-        { type: "answer", choice: selected },
+        { type: "answer", choice },
         { landed: (v) => v.answers.length > before },
       );
       if (!view) return;
@@ -504,6 +503,12 @@ export function PracticeItemFlow({
     } finally {
       if (alive.current) setBusy(false);
     }
+  }
+
+  /** 보기를 고른다 — 수정안은 고르면 바로 낸다(원장님 2026-12-14 «번호를 고르면 넘어가게») */
+  function pick(choice: number) {
+    setSelected(choice);
+    if (runRef.current?.revised) void confirm(choice);
   }
 
   function startRelisten() {
@@ -550,6 +555,14 @@ export function PracticeItemFlow({
               ? "숙제"
               : undefined
       }
+      audio={
+        run?.revised && run.phase === "listen"
+          ? {
+              remainingMs: remaining ?? run.audio.endMs - run.audio.startMs,
+              totalMs: run.audio.endMs - run.audio.startMs,
+            }
+          : undefined
+      }
       onExit={exit}
     />
   );
@@ -587,13 +600,11 @@ export function PracticeItemFlow({
   else if (run.phase === "listen" && run.revised && run.question) {
     // 수정안 — 실전처럼 듣는 동안 문제와 보기를 보고 고른다. 듣는 도중에도 [확인]
     const q = run.question;
-    const total = run.audio.endMs - run.audio.startMs;
     body = (
       <>
         {header}
         <Step>듣기</Step>
         <div className={s.grow}>
-          <ListenLine remainingMs={remaining ?? total} totalMs={total} />
           <SpeedPicker player={player} />
           <p className={s.legend} id={`${name}-stem`}>
             {q.number}. {q.stemKo}
@@ -612,7 +623,7 @@ export function PracticeItemFlow({
             name={name}
             choices={q.choices}
             value={selected}
-            onChange={setSelected}
+            onChange={pick}
             imageUrl={(key) => source.imageUrl(run.setId, run.setVersion, key)}
             labelledBy={`${name}-stem`}
           />
@@ -633,16 +644,7 @@ export function PracticeItemFlow({
                 ? "이어 듣기"
                 : "다시 듣기"}
           </button>
-        ) : (
-          <button
-            type="button"
-            className={`${s.btn} ${s.pri} ${s.wide} ${s.big} ${s.bottom}`}
-            disabled={selected === null || busy}
-            onClick={() => void confirm()}
-          >
-            확인
-          </button>
-        )}
+        ) : null}
       </>
     );
   } else if (run.phase === "listen") {
@@ -698,20 +700,22 @@ export function PracticeItemFlow({
             name={name}
             choices={q.choices}
             value={selected}
-            onChange={setSelected}
+            onChange={pick}
             imageUrl={(key) => source.imageUrl(run.setId, run.setVersion, key)}
             labelledBy={`${name}-stem`}
           />
         </div>
         {alert}
-        <button
-          type="button"
-          className={`${s.btn} ${s.pri} ${s.wide} ${s.big} ${s.bottom}`}
-          disabled={selected === null || busy}
-          onClick={() => void confirm()}
-        >
-          확인
-        </button>
+        {run.revised ? null : (
+          <button
+            type="button"
+            className={`${s.btn} ${s.pri} ${s.wide} ${s.big} ${s.bottom}`}
+            disabled={selected === null || busy}
+            onClick={() => void confirm()}
+          >
+            확인
+          </button>
+        )}
       </>
     );
   } else if (run.phase === "practice" && run.practice && wrongIntro) {

@@ -12,10 +12,13 @@ export function SolveHeader({
   tag,
   right,
   onExit,
+  audio,
 }: {
   no: number;
   of: number;
   tag?: string;
+  /** 수정안의 듣기 — 문항 막대 아래 둘째 막대로 대화의 남은 시간(원장님 2026-12-14 «2단 막대») */
+  audio?: { remainingMs: number; totalMs: number };
   /** 나가기 대신 놓을 것(실전처럼의 경과 시간) */
   right?: React.ReactNode;
   onExit?: () => void;
@@ -23,15 +26,48 @@ export function SolveHeader({
   return (
     <div className={s.hd}>
       {tag ? <span className={s.tag}>{tag}</span> : null}
-      <span className={s.no}>
-        <b>{no}</b>
-        <small>/ {of}</small>
-      </span>
-      <span className={s.prog} aria-hidden="true">
-        {Array.from({ length: of }, (_, i) => (
-          <i key={i} data-on={i < no ? "true" : undefined} />
-        ))}
-      </span>
+      {audio ? (
+        // 수정안 — 2단: 위 «1 / 20» + 문항 막대 · 아래 남은 시간 + 대화 막대(같은 글꼴 · 같은 색 — 원장님 2026-12-14)
+        <span className={s.stack}>
+          <span className={s.no}>
+            <b>{no}</b>
+            <small>/ {of}</small>
+          </span>
+          <span className={s.prog} aria-hidden="true">
+            {Array.from({ length: of }, (_, i) => (
+              <i key={i} data-on={i < no ? "true" : undefined} />
+            ))}
+          </span>
+          <span className={s.no} role="timer" aria-label="남은 시간">
+            <b>{clock(audio.remainingMs)}</b>
+          </span>
+          <span
+            className={s.audioBar}
+            style={{
+              ["--p" as string]: `${
+                audio.totalMs > 0
+                  ? Math.round(
+                      (Math.max(0, audio.remainingMs) / audio.totalMs) * 1000,
+                    ) / 10
+                  : 0
+              }%`,
+            }}
+            aria-hidden="true"
+          />
+        </span>
+      ) : (
+        <>
+          <span className={s.no}>
+            <b>{no}</b>
+            <small>/ {of}</small>
+          </span>
+          <span className={s.prog} aria-hidden="true">
+            {Array.from({ length: of }, (_, i) => (
+              <i key={i} data-on={i < no ? "true" : undefined} />
+            ))}
+          </span>
+        </>
+      )}
       {right ??
         (onExit ? (
           <button type="button" className={`${s.btn} ${s.sm}`} onClick={onExit}>
@@ -94,32 +130,6 @@ export function ListenRing({
         <b>{clock(remainingMs)}</b>
         <span>남은 시간</span>
       </div>
-    </div>
-  );
-}
-
-/** 수정안의 듣는 동안 한 줄(문제 위) — «대화를 한 번 들려줍니다.» · 남은 시간 · 얇은 띠(원장님 2026-12-14) */
-export function ListenLine({
-  remainingMs,
-  totalMs,
-}: {
-  remainingMs: number;
-  totalMs: number;
-}) {
-  const fraction = totalMs > 0 ? Math.max(0, remainingMs) / totalMs : 0;
-  return (
-    <div className={s.listenLine}>
-      <div className={s.listenRow}>
-        <span className={s.listenNote}>대화를 한 번 들려줍니다.</span>
-        <b role="timer" aria-label="남은 시간">
-          {clock(remainingMs)}
-        </b>
-      </div>
-      <span
-        className={s.listenBar}
-        style={{ ["--p" as string]: `${Math.round(fraction * 1000) / 10}%` }}
-        aria-hidden="true"
-      />
     </div>
   );
 }
