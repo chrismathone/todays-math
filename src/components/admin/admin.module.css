@@ -178,11 +178,13 @@
 }
 .filters {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(max-content, 1fr));
+  overflow-x: auto;
   gap: 4px;
   padding: 0 20px 16px;
 }
 .filters button {
+  min-width: 44px;
   min-height: 44px;
   padding: 8px 5px;
   color: var(--muted);
@@ -191,6 +193,10 @@
   border-radius: 8px;
   font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
+}
+.shell .filters button:focus-visible {
+  outline-offset: -3px;
 }
 .filters button span {
   margin-left: 7px;
