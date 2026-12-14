@@ -212,7 +212,7 @@
   justify-content: center;
   isolation: isolate;
   background: var(--tile-art) center / 100% 100% no-repeat;
-  color: #202138;
+  color: #ffffff;
   animation-duration: 310ms, 180ms, 125ms;
   animation-timing-function:
     cubic-bezier(0.45, 0.12, 0.88, 0.65), ease-out, ease-out;
@@ -227,41 +227,46 @@
   opacity: calc(1 - 0.72 * var(--fade, 0));
 }
 
-/* 색마다 그림 한 벌(꺼짐 · 켜짐). 섞인 블록의 조각(.slice)도 같은 그림을 쓴다. */
+/*
+ * 색마다 그림 한 벌(꺼짐 · 켜짐). 섞인 블록의 조각(.slice)도 같은 그림을 쓴다.
+ * 2026-12-14 원장님이 고르신 B4 «고전 오락실 벽돌» — 테두리와 면이 한 색이고, 여섯 색은 서로 가장 멀게 다시 잡았다
+ * (가장 가까운 짝 CIEDE2000 36.6). 켜짐은 색을 바래지 않고 제 색 그대로 밝힌 데다 안쪽 빛줄을 둘러,
+ * 켜진 블록이 늘 제 색의 꺼진 블록과 가장 가깝다. `--light` 는 켜진 면과 같은 색상의 밝은 값.
+ */
 :is(.tile, .slice)[data-color="red"] {
   --art: url("../../../public/images/arcade/crush-block-red.webp");
   --art-lit: url("../../../public/images/arcade/crush-block-red-lit.webp");
-  --light: #ff5b75;
+  --light: #ff867a;
 }
 
 :is(.tile, .slice)[data-color="yellow"] {
   --art: url("../../../public/images/arcade/crush-block-yellow.webp");
   --art-lit: url("../../../public/images/arcade/crush-block-yellow-lit.webp");
-  --light: #ffd457;
+  --light: #ffe576;
 }
 
 :is(.tile, .slice)[data-color="green"] {
   --art: url("../../../public/images/arcade/crush-block-green.webp");
   --art-lit: url("../../../public/images/arcade/crush-block-green-lit.webp");
-  --light: #5bee9a;
+  --light: #70eea4;
 }
 
 :is(.tile, .slice)[data-color="blue"] {
   --art: url("../../../public/images/arcade/crush-block-blue.webp");
   --art-lit: url("../../../public/images/arcade/crush-block-blue-lit.webp");
-  --light: #60bfff;
+  --light: #78a0ff;
 }
 
 :is(.tile, .slice)[data-color="purple"] {
   --art: url("../../../public/images/arcade/crush-block-purple.webp");
   --art-lit: url("../../../public/images/arcade/crush-block-purple-lit.webp");
-  --light: #c08bff;
+  --light: #ff9af0;
 }
 
 :is(.tile, .slice)[data-color="teal"] {
   --art: url("../../../public/images/arcade/crush-block-teal.webp");
   --art-lit: url("../../../public/images/arcade/crush-block-teal-lit.webp");
-  --light: #5cf0ec;
+  --light: #e0fdff;
 }
 
 .tile {
@@ -321,8 +326,11 @@
   filter: drop-shadow(0 0 3px var(--tile-light));
 }
 
+/* 한 색 벽돌 위 글씨 — 흰 글씨에 진한 외곽선(가운데 선 3px 의 바깥 절반 1.5px 가 보인다). 밝은 노랑 · 청록에서도 읽힌다. */
 .equation {
   flex: none;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px #202138;
   font-size: clamp(14px, 3.5cqw, 20px);
   font-weight: 850;
   font-variant-numeric: lining-nums tabular-nums;
