@@ -32,4 +32,5 @@ export { g5MiddleLessons } from "./lessons/g5Middle";
 export { g5HighLessons } from "./lessons/g5High";
 export { g6AccessLessons } from "./lessons/g6Access";
 export { g6MiddleLessons } from "./lessons/g6Middle";
+export { g6HighLessons } from "./lessons/g6High";
 export { g6StandardLessons } from "./lessons/g6Standard";
