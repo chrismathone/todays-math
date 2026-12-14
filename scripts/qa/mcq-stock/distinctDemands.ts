@@ -5,6 +5,11 @@ import {
   NEGATIVE_ROOT_FAMILY,
 } from "./legacyChoices";
 
+export function reviewedOverlapReason(familyKey: string) {
+  if (familyKey === "mcq:중3:stock-variance-of-two-merged-groups")
+    return "두 묶음의 평균·분산에서 전체 분산을 구하는 기존 merged-groups-variance 문항과 같은 요구";
+}
+
 export function hasReviewedDemands(family: string) {
   return (
     family === NEGATIVE_ROOT_FAMILY ||

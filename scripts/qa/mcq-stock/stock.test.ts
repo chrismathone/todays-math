@@ -14,6 +14,7 @@ import {
   NEGATIVE_ROOT_FAMILY,
 } from "./legacyChoices";
 import { coordinateGeometryViolation } from "./scope";
+import { REGISTRATION_CONSTRUCTIONS } from "./registrationConstructions";
 
 const row = (question: string, choices: string[], familyKey = "one") =>
   stockKeys({
@@ -221,6 +222,7 @@ for (const family of [
   ...STOCK_CONSTRUCTIONS,
   ...FOLLOW_UP_CONSTRUCTIONS,
   ...ADDITIONAL_CONSTRUCTIONS,
+  ...REGISTRATION_CONSTRUCTIONS,
 ]) {
   test(
     family.id + " solves the printed prompt and rejects all four distractors",

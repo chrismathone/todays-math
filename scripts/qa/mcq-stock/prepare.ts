@@ -16,19 +16,13 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import katex from "katex";
 import {
   REASONING_DIFFICULTIES,
   type ReasoningDifficulty,
 } from "@/contracts/difficulty";
-import type {
-  ExamStudyDraft,
-  ExamStudyFamily,
-} from "@/contracts/examStudy.contract";
+import type { ExamStudyFamily } from "@/contracts/examStudy.contract";
 import { BLANK_SECTIONS, sectionKeyOf } from "@/lib/concept-blank/sections";
-import { deriveStudyMultipleChoice } from "@/lib/examStudy/adapters";
-import { verifyDraft } from "@/lib/examStudy/evidence";
-import { normalizeTaskText, seedFrom, sha256 } from "@/lib/examStudy/identity";
+import { seedFrom, sha256 } from "@/lib/examStudy/identity";
 import { loadStudyFamilies } from "@/lib/examStudy/runtime";
 import { familyIdOf } from "@/lib/generator/familyKey";
 import { CHOICE_MARKS } from "@/lib/problem/choiceCountRule";
@@ -43,19 +37,17 @@ import {
   type LessonProblem,
 } from "@/lib/textbook/server/quickCreate/variety";
 import { readOnly, safeCode } from "../../db/problem-actual-format";
-import { ADDITIONAL_CONSTRUCTIONS } from "./additionalConstructions";
-import { STOCK_CONSTRUCTIONS } from "./constructions";
-import { FOLLOW_UP_CONSTRUCTIONS } from "./followUpConstructions";
-import { numericOnlyKey, stockKeys, type StockKeys } from "./keys";
-import { extendStockLegacy, withLegacyDistractors } from "./legacyChoices";
-import { hasReviewedDemands, reviewedDemand } from "./distinctDemands";
-import { coordinateGeometryViolation } from "./scope";
 
-const constructionsForStock = [
-  ...STOCK_CONSTRUCTIONS,
-  ...FOLLOW_UP_CONSTRUCTIONS,
-  ...ADDITIONAL_CONSTRUCTIONS,
-];
+import { numericOnlyKey, stockKeys, type StockKeys } from "./keys";
+import { extendStockLegacy } from "./legacyChoices";
+import {
+  hasReviewedDemands,
+  reviewedDemand,
+  reviewedOverlapReason,
+} from "./distinctDemands";
+import { coordinateGeometryViolation } from "./scope";
+import { constructionsForStock } from "./stockConstructions";
+import { candidateId, selectionKey, verifyCandidate } from "./verifyCandidate";
 
 const grades = ["중1", "중2", "중3"] as const;
 const priority = ["심화하", "심화중", "심화상", "기본", "응용"] as const;
@@ -123,23 +115,6 @@ function locks(keys: BankKeys[] = []): LockSets {
     conditions: new Set(keys.map((k) => k.conditions)),
     numericOnly: new Set(keys.map((key) => key.numericOnly)),
   };
-}
-
-function selectionKey(familyKey: string, demand: Candidate["distinctDemand"]) {
-  const source = familyKey.replace(/^legacy:(?=mid:)/, "");
-  return demand ? source + ":stock-demand:" + demand.key : source;
-}
-
-function candidateId(
-  cell: Cell,
-  family: ExamStudyFamily,
-  question: string,
-  choices: readonly string[],
-) {
-  return (
-    "mcq-stock-" +
-    sha256([cell.key, family.id, family.version, question, [...choices].sort()])
-  );
 }
 
 function effectiveFamily(candidate: Candidate, unitId: string) {
@@ -351,102 +326,6 @@ async function collectBank(): Promise<Snapshot> {
   }
 }
 
-function verifyCandidate(
-  family: ExamStudyFamily,
-  base: ExamStudyDraft,
-  seed: number,
-  variant: number,
-  cell: Cell,
-) {
-  base = withLegacyDistractors(family.id, base);
-  if (
-    coordinateGeometryViolation({
-      ...parseProblemContent(base.content),
-      solution: base.solution,
-      figureKind: base.figureSpec?.kind,
-    })
-  )
-    return;
-  const verification = verifyDraft(family, base);
-  if (
-    !verification.valid ||
-    !verification.checks.includes("independent-solution")
-  )
-    return;
-  // The first review batch is text-only. A legacy short answer may be
-  // repackaged only if its generator supplies the four intentional mistakes.
-  if (base.figureSpec || base.difficulty !== cell.tier) return;
-  if (base.questionType === "서술형") return;
-  const derived = base.questionType === "단답형";
-  if (derived && base.distractors?.length !== 4) return;
-  const item = derived
-    ? deriveStudyMultipleChoice(
-        base,
-        family.id,
-        seedFrom([seed, variant, "choices"]),
-      )
-    : base;
-  if (
-    classifyFormat({ ...item, familyKey: family.id, problemType: "활용" }) !==
-    "multiple_choice"
-  )
-    return;
-  const { question, choices } = parseProblemContent(item.content);
-  if (
-    coordinateGeometryViolation({
-      question,
-      choices,
-      solution: item.solution,
-      figureKind: item.figureSpec?.kind,
-    })
-  )
-    return;
-  const correctChoice =
-    choices[CHOICE_MARKS.findIndex((mark) => mark === item.answer)];
-  const cleanChoices = choices.map(normalizeTaskText);
-  if (
-    !correctChoice ||
-    choices.length !== 5 ||
-    new Set(cleanChoices).size !== 5
-  )
-    return;
-  if (derived) {
-    const intended = new Set(
-      [base.answer, ...base.distractors!].map(normalizeTaskText),
-    );
-    if (
-      intended.size !== 5 ||
-      cleanChoices.some((choice) => !intended.has(choice)) ||
-      normalizeTaskText(correctChoice) !== normalizeTaskText(base.answer) ||
-      choices.some(
-        (answer, i) =>
-          CHOICE_MARKS[i] !== item.answer &&
-          verifyDraft(family, { ...base, answer }).valid,
-      )
-    )
-      return;
-  } else if (
-    CHOICE_MARKS.some(
-      (answer) =>
-        answer !== item.answer &&
-        verifyDraft(family, { ...item, answer }).valid,
-    )
-  ) {
-    return;
-  }
-  for (const [, math] of `${item.content}\n${item.solution}`.matchAll(
-    /\$([^$\n]+)\$/g,
-  ))
-    katex.renderToString(math, { throwOnError: true });
-  return {
-    item,
-    question,
-    choices,
-    correctChoice,
-    verification: verification.checks,
-  };
-}
-
 function prepareCell(
   cell: Cell,
   families: readonly ExamStudyFamily[],
@@ -458,6 +337,7 @@ function prepareCell(
   for (const family of families) {
     if (candidates.length >= seats) break;
     if (
+      reviewedOverlapReason(family.id) ||
       family.course !== cell.grade ||
       !family.unitSections.includes(cell.lesson) ||
       (family.difficulties.length &&
@@ -477,11 +357,17 @@ function prepareCell(
       ]);
       try {
         const base = family.generate(seed, variant);
-        const verified = verifyCandidate(family, base, seed, variant, cell);
+        const verified = verifyCandidate(
+          family,
+          base,
+          seed,
+          variant,
+          cell.tier,
+        );
         if (!verified) continue;
         const { item, question, choices, correctChoice, verification } =
           verified;
-        const id = candidateId(cell, family, question, choices);
+        const id = candidateId(cell.key, family, question, choices);
         const distinctDemand = reviewedDemand(family.id, question);
         const sourceFamilyKey = family.id.replace(/^legacy:(?=mid:)/, "");
         const selectionFamilyKey = selectionKey(family.id, distinctDemand);
@@ -687,6 +573,8 @@ function auditCandidate(
   });
   const fields = coordinateGeometryViolation(candidate);
   if (fields) return hold("D-100(3) 좌표평면 도형 계량", fields);
+  const overlap = reviewedOverlapReason(familyKey);
+  if (overlap) return hold(overlap);
   if (!family || family.version !== candidate.familyVersion)
     return hold("생성 원본을 다시 확인해야 합니다.");
   try {
@@ -695,7 +583,7 @@ function auditCandidate(
       family.generate(seed, variant),
       seed,
       variant,
-      cell,
+      cell.tier,
     );
     if (
       !verified ||
@@ -705,7 +593,7 @@ function auditCandidate(
       verified.item.solution !== candidate.solution ||
       sha256(verified.choices) !== sha256(candidate.choices) ||
       candidate.id !==
-        candidateId(cell, family, verified.question, verified.choices) ||
+        candidateId(cell.key, family, verified.question, verified.choices) ||
       sha256(reviewedDemand(family.id, candidate.question) ?? null) !==
         sha256(candidate.distinctDemand ?? null)
     )
