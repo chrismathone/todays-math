@@ -4,6 +4,9 @@ import { FOLLOW_UP_CONSTRUCTIONS } from "./followUpConstructions";
 import { LESSON_BATCH_A } from "./lessonBatchA";
 import { LESSON_BATCH_B } from "./lessonBatchB";
 import { LESSON_BATCH_C } from "./lessonBatchC";
+import { EXTENSION_LOWER } from "./extensionLower";
+import { EXTENSION_MIDDLE } from "./extensionMiddle";
+import { EXTENSION_UPPER } from "./extensionUpper";
 import { REGISTRATION_CONSTRUCTIONS } from "./registrationConstructions";
 
 export const constructionsForStock = [
@@ -14,4 +17,7 @@ export const constructionsForStock = [
   ...LESSON_BATCH_A,
   ...LESSON_BATCH_B,
   ...LESSON_BATCH_C,
+  ...EXTENSION_LOWER,
+  ...EXTENSION_MIDDLE,
+  ...EXTENSION_UPPER,
 ];

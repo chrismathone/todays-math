@@ -17,6 +17,9 @@ import { coordinateGeometryViolation } from "@/lib/examStudy/choiceStock/scope";
 import { LESSON_BATCH_A } from "@/lib/examStudy/choiceStock/lessonBatchA";
 import { LESSON_BATCH_B } from "@/lib/examStudy/choiceStock/lessonBatchB";
 import { LESSON_BATCH_C } from "@/lib/examStudy/choiceStock/lessonBatchC";
+import { EXTENSION_LOWER } from "@/lib/examStudy/choiceStock/extensionLower";
+import { EXTENSION_MIDDLE } from "@/lib/examStudy/choiceStock/extensionMiddle";
+import { EXTENSION_UPPER } from "@/lib/examStudy/choiceStock/extensionUpper";
 import { REGISTRATION_CONSTRUCTIONS } from "@/lib/examStudy/choiceStock/registrationConstructions";
 
 const row = (question: string, choices: string[], familyKey = "one") =>
@@ -229,6 +232,9 @@ for (const family of [
   ...LESSON_BATCH_A,
   ...LESSON_BATCH_B,
   ...LESSON_BATCH_C,
+  ...EXTENSION_LOWER,
+  ...EXTENSION_MIDDLE,
+  ...EXTENSION_UPPER,
 ]) {
   test(
     family.id + " solves the printed prompt and rejects all four distractors",

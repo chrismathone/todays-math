@@ -1,0 +1,517 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-14T07:27:40.156Z",
+  "entries": [
+    {
+      "id": "mcq-stock-0c115454457b332c0a4bee66495da49af904552590a8217cf31db4a6d09f7bbe",
+      "candidateDigest": "bb40e2bafb375ef044992eabc34f9c21c58c43322c204f1b26fb8560d736519d",
+      "proofDigest": "a89026b5d55309e3a4b461614ec0b7a7427aa25a4d659873a668d48e52366463",
+      "unit": {
+        "id": "b107b8ef-1798-4878-aaaf-7bdf4eac5489",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "해가 특수한 연립방정식"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중2:stock-dependent-system-plus-recorded-solution",
+      "familyVersion": "1",
+      "seed": 1497435280,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-18bd4f3e071509f92934a66036e94b3546d27bede006a04f112154a06d24d6c3",
+      "candidateDigest": "4836a8b1166b1f2a9b13bdbd1318e45ccce03d0758f68d8ec2f7055f6645c4c9",
+      "proofDigest": "d0fb05c7f3421d88c30c4d50d17fd20b6e66b23e290eef3f261b6b8c4d9993b4",
+      "unit": {
+        "id": "172e11d6-b5c4-4f3f-8b4f-dacc43fb4110",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "문자의 사용과 식의 값"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:stock-expression-value-from-a-single-combination",
+      "familyVersion": "1",
+      "seed": 505088535,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-2f126e9ac8c5cc89869dcdc90da6dbf73b6c0ebe2f767c6621c7e8b6551335ba",
+      "candidateDigest": "72f87d7750cbf69c30143bda5dc300c110e0cc5d4957bc3e87f9a7adc5286546",
+      "proofDigest": "b0892a1616a4218ae855720aee8702f7e0bd0d2a986754867f7a0912250c3f4d",
+      "unit": {
+        "id": "71bd9c28-143d-4afb-959a-fb3c1d37b9ff",
+        "grade": "중1",
+        "chapter": "8. 통계",
+        "section": "도수분포표"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:stock-distinct-integers-minimum-in-frequency-table",
+      "familyVersion": "1",
+      "seed": 1884956813,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-368f79fe227ee393bd85fb451bcb5bf9ed3d7e2b1799af447643ce82360e6006",
+      "candidateDigest": "e74c54b1554c1f5fef1e7b385763a0a3fe5292beaa42b694e883f8218375f566",
+      "proofDigest": "791ff5bed37eae80aa7e41b1bfeb38ab8f35d903c5ca6dcc94bbc81b421d0762",
+      "unit": {
+        "id": "7d66ac49-0f88-4815-9bb2-abadd3ccb626",
+        "grade": "중2",
+        "chapter": "9. 확률",
+        "section": "여러 가지 경우의 수"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중2:stock-fixed-book-block-and-endpoint",
+      "familyVersion": "1",
+      "seed": 378538481,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-43bef426009e69a5be83260ec850bd7cfa4de669e658587ada4213758958b1b0",
+      "candidateDigest": "0fbdd7f1b6d854c5ab28c7d19b28dba2da4752a8b2f081d81000973f0777150c",
+      "proofDigest": "f3e5890d12c0289fda603fd00bf0864f0a436cfa6c28018ec55690913511e38a",
+      "unit": {
+        "id": "e3645b9f-56bb-4548-9015-d86b32d89057",
+        "grade": "중3",
+        "chapter": "4. 이차함수",
+        "section": "이차함수의 최댓값과 최솟값"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중3:stock-two-parabolas-vertex-inside-one-interval",
+      "familyVersion": "1",
+      "seed": 980261569,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-46d177eb2b53ba667b1b6243e863542144cfbfb6ee42dd1f39691de95f7b86bb",
+      "candidateDigest": "b507e69ce933c1628f01e9896625e9bab81f476141ad3f6d4bf2fe35a58c8f95",
+      "proofDigest": "cff9c8b4e6398bad9825bab59c90eb979862f7258af9c80abb5d079480850473",
+      "unit": {
+        "id": "478e42ea-5098-4da8-947b-f47e6ae1ed90",
+        "grade": "중1",
+        "chapter": "6. 평면도형",
+        "section": "다각형"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:stock-overlap-of-diagonals-from-non-neighbor-vertices",
+      "familyVersion": "1",
+      "seed": 2013167806,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-4a3311a33466efcf64d4ede8fb087941a53152486d42682ad9b4504115fe6186",
+      "candidateDigest": "011591fd9265fb6659a8ee51567d56db8c03c2effe498c98c3b283ab4176183f",
+      "proofDigest": "c2121dc127d2bf0a257a47718af176a133081c5fa05c371250f23449688dd93d",
+      "unit": {
+        "id": "82399e51-340d-4165-b016-3e941e65f810",
+        "grade": "중3",
+        "chapter": "3. 이차방정식",
+        "section": "이차방정식의 풀이"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중3:stock-factor-pair-with-a-larger-positive-root",
+      "familyVersion": "1",
+      "seed": 922543126,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-4ff3a8896d7ed717f6f31d62a72677bb735b84df99a3351410f525d017b7621b",
+      "candidateDigest": "c5672f2acbfebb5647dc8cbd1db1fd6790d91f596c121c1b3240f5e834a6cae9",
+      "proofDigest": "79aa431a59b085ac1ed59ec3678a599148f50ff677e7c63c5a059a17da4b0e8c",
+      "unit": {
+        "id": "c1fe36b6-8f97-46e5-be13-f022636211f8",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "부등식"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중2:stock-negative-pair-product-under-order",
+      "familyVersion": "1",
+      "seed": 1487223336,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-516fa6c1112151ca42f8627234f3da296bfa90e75c4f9ab9b4ee707f5d42dc3a",
+      "candidateDigest": "165f807a14eae3e12cc75e1ba73ddb68f4c7fdef962bdec226692e6b1bb5e44c",
+      "proofDigest": "20fedc4b1ef9cd45bc7296e99deaefeb8dcfa05dcb89a56ff8db0927f00b3619",
+      "unit": {
+        "id": "7312b8af-1611-4d9a-af6a-03ecb9360e31",
+        "grade": "중1",
+        "chapter": "7. 입체도형",
+        "section": "구의 겉넓이와 부피"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:stock-sphere-recasting-after-reserving-metal",
+      "familyVersion": "1",
+      "seed": 786207247,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-524c5efb9f085951135efe2f7f99fe4be44c95c1b21c3be32a69bc9db3cbce8f",
+      "candidateDigest": "390b3aa46b24ef0c03d28e737a0b0b1050723c54863dd2174c1480f597a564cc",
+      "proofDigest": "d51d3d3f17aaebfc7909648b6df1571e42a2df2802de3f37682c0472a7f4d4e7",
+      "unit": {
+        "id": "6209acdc-9fcf-498a-af2e-13f614d0f277",
+        "grade": "중3",
+        "chapter": "7. 통계",
+        "section": "산점도와 상관관계"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중3:stock-scatter-compare-group-averages-after-revision",
+      "familyVersion": "1",
+      "seed": 1473549187,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-58b2f9fb6f75109855a920b8c6b3dda2524757fcd0392100a04e81acf72eee37",
+      "candidateDigest": "e11bb7dd232624cb427d5d33eda0c32cf8cce3539f924fa023554febad54ced4",
+      "proofDigest": "69ab73d0e226bd0dfa6b90c1ad42b3fb3c7b5911b14832c90a25d6343ce6da68",
+      "unit": {
+        "id": "f846b0fb-671b-4e5a-96e9-015fd4245444",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "소수와 거듭제곱"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:stock-same-prime-written-with-two-bases",
+      "familyVersion": "1",
+      "seed": 472795704,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-5fbda6008c658bbd3324d73a2cdcb417309264b79079f0f30f991c117adc3bd2",
+      "candidateDigest": "efcacd7c6128d25cdf1777413d0db5da73736202bb0fee0c9459add526ab7792",
+      "proofDigest": "0a78d308f0fe479825d0a73649e256be132528b10bf34d17e3efb1e9c4270ac9",
+      "unit": {
+        "id": "aac676fa-c37c-4517-850d-36ee73eb2e8c",
+        "grade": "중2",
+        "chapter": "4. 함수",
+        "section": "일차함수의 그래프의 성질"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중2:stock-signs-of-linear-readings-on-either-side",
+      "familyVersion": "1",
+      "seed": 907490281,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-60c2ce5136c3c98a0f0717a0eb0d6e134e3003e7b005f9d06867b1de8faeace9",
+      "candidateDigest": "886152cddbc9a7e7706a04c94231913a45d9cb68011165afd8155e402eabc379",
+      "proofDigest": "7b9dbca8a9968546e47efdb42f10b7e039483f4bbaafe7c4251fd6b2ed9d1706",
+      "unit": {
+        "id": "635abab8-4a87-452b-ad6c-d59065822f29",
+        "grade": "중3",
+        "chapter": "6. 원의 성질",
+        "section": "원의 접선"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중3:stock-two-exterior-points-on-one-tangent-ray",
+      "familyVersion": "1",
+      "seed": 1892341181,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-688dc8cf031d834d7b8122eeccfafb799fbf42015efe83bc9882b1154f8ba8ae",
+      "candidateDigest": "734e0581863275654690463601987084f87b59461bbbf78d760f0f1e3bbf7414",
+      "proofDigest": "a45ac9c78a0c5935597fdcabb710e777337f1dd7d2b74685d3ad65d3c252fb33",
+      "unit": {
+        "id": "15c4bdd0-5dba-4c07-9552-66cf1e62a500",
+        "grade": "중2",
+        "chapter": "5. 도형의 성질",
+        "section": "직사각형, 마름모, 정사각형"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중2:stock-rhombus-half-diagonal-sum-and-area",
+      "familyVersion": "1",
+      "seed": 1150851285,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-6dcac11333539d8b1e052d383c2970ee2a9e34c65a4e2ee7cbebd5f29ea0b1bb",
+      "candidateDigest": "cb66d4fedb9677b04bbb549af0313049eca59e0d1884b276b041b1ffb7e357a3",
+      "proofDigest": "1be994f83885f0808a51b6495d9ec4b6f9a8b589001083931b3b692781e9177a",
+      "unit": {
+        "id": "bd644a48-6edd-44ac-96b9-0595c0ed4d70",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 풀이"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중2:stock-sum-and-difference-hidden-in-system",
+      "familyVersion": "1",
+      "seed": 1416308013,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-8f506a1e2696a2274b30141af5834a8892afabaa551b66f50e1e279aa6e83eed",
+      "candidateDigest": "2ecd90034e57d64617754bcbb4b6d31009a4bcc9bd73c2f61a363595d7a3a27f",
+      "proofDigest": "68ceb66f89f9f0312b45a19ec5ef0786e239290a8c0f9830e482e9c059924079",
+      "unit": {
+        "id": "a1e32f75-aa48-4740-aa9e-935e1d02ae13",
+        "grade": "중3",
+        "chapter": "3. 이차방정식",
+        "section": "이차방정식의 근의 공식과 응용"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중3:stock-coefficient-from-difference-of-two-quadratic-roots",
+      "familyVersion": "1",
+      "seed": 674811759,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-9baa03e0cb21883632bd5ec92d09e470d00771a588ad5f34bdd2a2fe4cdcecf7",
+      "candidateDigest": "239f89c2247f790c4dd1616f6b58227d173020383f3281e0a5ecf099fa2d2bc6",
+      "proofDigest": "21ba9949cd98a7d3150e455e84fa71fb824934a3e8aa5ad95780f23df69a0556",
+      "unit": {
+        "id": "91b815cc-6fcd-4d22-898c-17f127ed010a",
+        "grade": "중1",
+        "chapter": "5. 기본 도형",
+        "section": "점, 선, 면"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:stock-planes-generated-by-collinear-base-points",
+      "familyVersion": "1",
+      "seed": 2044516880,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-9e293d50ce5e262af117241612364f3aa8ad6755339063cff8164befd38ee192",
+      "candidateDigest": "f7932b8a1a7015e67abe07daed0fb8db4956bc0baa4d2dbab8d919c17f2389a2",
+      "proofDigest": "054e8bc4b1f806f776e00219c1f7434a1a7c4286703459d2d359af0e001f48b8",
+      "unit": {
+        "id": "caebb044-12e8-4de8-ba6a-a72e4af0fcdf",
+        "grade": "중2",
+        "chapter": "5. 도형의 성질",
+        "section": "직각삼각형의 합동"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중2:stock-right-triangles-corresponding-legs-in-different-order",
+      "familyVersion": "1",
+      "seed": 1344309802,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-a1a76ee67ab6897ed39729614b69d82b3ecbd6ba50495c32077cc912a715bc3f",
+      "candidateDigest": "dc30eb14f499d96eb9ca3a622d27536fc8a80cc6670fdf9dcdcdcdc6b6728559",
+      "proofDigest": "b744d3c1d34ee872b49476116f0da979b040a59a4f4aea36c68db531e5c13d84",
+      "unit": {
+        "id": "7e443597-c3a3-4e5e-bc82-ae5b43a507d2",
+        "grade": "중2",
+        "chapter": "7. 닮음의 활용",
+        "section": "닮은 도형의 넓이의 비와 부피의 비"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중2:stock-similar-containers-with-preexisting-fill",
+      "familyVersion": "1",
+      "seed": 1000955757,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-a87aadf1787f38828c5e55d2a1a5d76dfd154e37088ab449eb9c2d82aa659af6",
+      "candidateDigest": "80d9c414f0935dcacefcc117e290c1292755816f622c09966211dff0daef1c88",
+      "proofDigest": "e9c739ad58b2ab52f4642e444c754f5e0a06d6c217c1e9376f2df7a809d0ab33",
+      "unit": {
+        "id": "1682f01b-5293-4672-91cd-07fc02e305ac",
+        "grade": "중3",
+        "chapter": "1. 실수와 그 계산",
+        "section": "제곱근의 뜻과 성질"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중3:stock-signed-square-roots-with-an-upper-bound",
+      "familyVersion": "1",
+      "seed": 1382786028,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-b8fafb4d4f1acdaaa5676de07374b8a6ed3bdce8be4131816ab6470b629eeaaf",
+      "candidateDigest": "9345188e10a243ef10e535362f795ae5b01f5e36fea91b32c09d385bc1f10bbd",
+      "proofDigest": "57dc360bc0de73a67eda82bfdd6c9c051032973852b9f7f610c0ce960607352f",
+      "unit": {
+        "id": "ee97d9ac-cab6-4152-b2c2-e1827e5efacd",
+        "grade": "중2",
+        "chapter": "5. 도형의 성질",
+        "section": "평행사변형의 성질"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중2:stock-parallelogram-three-angle-ratio-by-diagonal",
+      "familyVersion": "1",
+      "seed": 2006198775,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-b9a3c73b02626a785b4cd5c6b4b6c9eb8524378b02164d7af042a8b39e41ca21",
+      "candidateDigest": "0894485d7be868dea56081fe2c29dde945147a6bc7c52c2d63004a732aabfe3e",
+      "proofDigest": "182360b5bf4df261d5a70f7afbbfe75a6ed635b2c9f0633efefdef3182336237",
+      "unit": {
+        "id": "fff04fb8-2723-4865-a06a-c5fb5c37e263",
+        "grade": "중1",
+        "chapter": "8. 통계",
+        "section": "줄기와 잎 그림"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:stock-read-repeated-leaf-as-two-observations",
+      "familyVersion": "1",
+      "seed": 314263080,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-c058723cfa780749e25f629a1f5ad60ff0d1dcf82d6c44d154b153d724eba405",
+      "candidateDigest": "c0754b3071bbc131be790b2b36107f8b7ee928dc3d060b85a743abb204809bff",
+      "proofDigest": "d7f1eed2e581540a7fb9d50a7d4cb113bcac6ea291303922250778d2e2060a2f",
+      "unit": {
+        "id": "3b9f9110-2b31-4ed7-a44f-f5d2e8a1f4e7",
+        "grade": "중3",
+        "chapter": "5. 삼각비",
+        "section": "삼각비의 값"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중3:stock-two-tangents-of-complementary-angles",
+      "familyVersion": "1",
+      "seed": 1658958038,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-c7d57b03fa5f4722beba8a19f79c1df0f751965bcd2291bd70d65549abd0f0b4",
+      "candidateDigest": "14352a569b1dd7153dcdf81927b2fb95d5399f268e35cf22640b461e5f7088f4",
+      "proofDigest": "48490ed26471d3351d5afe725083776ce58e90550d41214666bc047a8a57639b",
+      "unit": {
+        "id": "a2a83df3-1209-4e35-bc8e-06ac918e6736",
+        "grade": "중1",
+        "chapter": "4. 그래프와 비례",
+        "section": "반비례 관계 y=a/x의 그래프"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:stock-inverse-work-rate-with-stopped-taps",
+      "familyVersion": "1",
+      "seed": 234632908,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-e20ae247f6a7d9e1f8a508dc18e349e46c4a3e36f232f278b8a9e9e5e5bec77a",
+      "candidateDigest": "aa2aa2c58bbc87076a6eb04577565b3399794d53171ada036ce4daf30941a72d",
+      "proofDigest": "b01198201247f30dffa0bc993a570c60be22e426ab2e35ad12ad7bf0fc714137",
+      "unit": {
+        "id": "5d61c69e-052f-42e2-862f-45116e66761b",
+        "grade": "중2",
+        "chapter": "4. 함수",
+        "section": "일차함수의 식 구하기"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중2:stock-linear-function-from-sum-and-change-of-readings",
+      "familyVersion": "1",
+      "seed": 1097895314,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-e61b718dd3bb0dfae9729a3e2d1c64102d3fd6a4a14153f9730bf97a618879f4",
+      "candidateDigest": "971e20a08d1d05fa5a81d0ab7548cec085b2ac2a2b969529bd9fbb1d56bf271f",
+      "proofDigest": "906a748f5eacda684df948a1558aafec79a93cd3fe0e00cd1d2f606f7de2dce2",
+      "unit": {
+        "id": "0164d4c6-beaf-4496-bb44-bf8b82946613",
+        "grade": "중1",
+        "chapter": "2. 정수와 유리수",
+        "section": "유리수의 나눗셈"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:stock-two-full-bottle-counts-from-the-same-liquid",
+      "familyVersion": "1",
+      "seed": 890194738,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-ecead40dee693ec309f9dbfdac83138aa737125111086d9408f656aa87e2d872",
+      "candidateDigest": "d41d6d5b15731dfef76967b8f9e22e4f3b49fe196a3b4982fe662ff0bdcfebf6",
+      "proofDigest": "eda1628710d76fbc66be57475b02032ff062bdfd0b02775b7188781dedc07718",
+      "unit": {
+        "id": "8c976c58-49fe-4a11-acca-cc2e10eb9f2c",
+        "grade": "중1",
+        "chapter": "5. 기본 도형",
+        "section": "두 직선의 위치 관계"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:stock-all-skew-edge-pairs-in-square-pyramid",
+      "familyVersion": "1",
+      "seed": 220874466,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-ee7807d16cc3b46ba14d49bd2da16711b724055d7830989781a87f6c867b62cc",
+      "candidateDigest": "6f9998441a7b537fe9af62fbc42db939cc6ea793069ae9131f92ecb60f001c41",
+      "proofDigest": "69202d3cd2370f7793fcfe984f7f9bba25d6ef53f79fd483d5946a207fda44e9",
+      "unit": {
+        "id": "5fce621a-7280-4e0b-9e53-2c52025fc1a1",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 활용(가격, 개수, 증감, 도형)"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중2:stock-two-receipts-with-opposite-price-changes",
+      "familyVersion": "1",
+      "seed": 2000947235,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-f307a7ba365be453a13563ccac3fbe00ef6fff401d45d99c53c412610d2a5b70",
+      "candidateDigest": "e89a43f831332f925742c500f4aacfc2708ca99964f3ec9198caa1fd2cbae772",
+      "proofDigest": "bcc514960cad91237e00c3f599a1f916e35322f8e2d37396fcfc74dadd701a8c",
+      "unit": {
+        "id": "b69987d0-996c-4944-b85c-20ec0a9242a8",
+        "grade": "중1",
+        "chapter": "7. 입체도형",
+        "section": "회전체"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중1:stock-cone-axes-swapped-from-one-triangle",
+      "familyVersion": "1",
+      "seed": 520075501,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-fb9ca50ba95115f213f22067710193de9ffd375cd631c7b955ae3fa17b7820e1",
+      "candidateDigest": "4fa8ad647b662dda43cd4b46d6fac5a01e3fce21cfd9a783b609ac6ee0a4fa10",
+      "proofDigest": "9a09eb0ecfb780482e7e7e5236c9c5784ac1683472295f6184b05a942871c979",
+      "unit": {
+        "id": "74103a7e-ab11-4103-a171-3cb2bbabbbeb",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "일차부등식의 풀이"
+      },
+      "difficulty": "심화하",
+      "familyKey": "mcq:중2:stock-two-sided-inequality-with-reversed-sign",
+      "familyVersion": "1",
+      "seed": 1712944018,
+      "variant": 0,
+      "origin": "separately-authored"
+    }
+  ],
+  "manifestDigest": "d438cbe22f98ca8a482a07d6fdc49a042e63c03136d7b3509fddf039255c5fd8"
+}

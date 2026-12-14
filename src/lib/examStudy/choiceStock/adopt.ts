@@ -8,19 +8,32 @@ import {
   PendingAdoptionConflict,
 } from "../storePendingAdoption";
 import manifestJson from "./review-manifest.json";
+import extensionJson from "./review-manifest-extension-20261214.json";
 import { readChoiceStockManifest } from "./manifest";
 import { collisionDecisions, type BankRow } from "./registration";
 import { loadStockReplay } from "./replay";
 
-const manifest = readChoiceStockManifest(manifestJson);
-const byId = new Map(manifest.entries.map((recipe) => [recipe.id, recipe]));
+const manifests = new Map(
+  [manifestJson, extensionJson].map((raw) => {
+    const { manifestDigest, entries } = readChoiceStockManifest(raw);
+    return [
+      manifestDigest,
+      new Map(entries.map((recipe) => [recipe.id, recipe])),
+    ];
+  }),
+);
+const liveIds = [...manifests.values()].flatMap((entries) => [
+  ...entries.keys(),
+]);
+if (new Set(liveIds).size !== liveIds.length)
+  throw Error("MCQ_MANIFEST_ID_OVERLAP");
 let replayIndex: ReturnType<typeof loadStockReplay> | undefined;
 
 export async function prepareChoiceStockAdoption(
   request: ChoiceStockAdoptionRequest,
 ) {
-  if (request.manifestDigest !== manifest.manifestDigest)
-    throw Error("MCQ_MANIFEST_STALE");
+  const byId = manifests.get(request.manifestDigest);
+  if (!byId) throw Error("MCQ_MANIFEST_STALE");
   const recipes = request.items.map((item) => {
     const recipe = byId.get(item.id);
     if (
