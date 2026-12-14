@@ -11,7 +11,7 @@ type Construction = Omit<NumericFamily, "make"> & {
   distractors: [number, number, number, number];
 };
 
-function construction({
+export function construction({
   stem,
   solution,
   answer,
@@ -146,31 +146,6 @@ export const STOCK_CONSTRUCTIONS = [
         for (let b = 1; b <= sum; b++)
           if (b === -ratio * a && b - a === sum) hits.push(a * b);
       return hits.length === 1 ? hits[0] : NaN;
-    },
-  }),
-  construction({
-    key: "rectangle-across-axes",
-    title: "두 축으로 나눈 직사각형의 사분면 넓이",
-    grade: "중1",
-    section: "순서쌍과 좌표평면(응용)",
-    difficulty: "심화하",
-    basis:
-      "대각선 맞은편 꼭짓점을 이용하여 두 축으로 잘린 부분의 가로와 세로를 복원한다.",
-    stem: "각 변이 좌표축과 평행한 직사각형에서 대각선의 두 끝점은 $(-5,-3)$, $(4,7)$이다. 이 직사각형을 $x$축과 $y$축으로 나눌 때, 제2사분면 부분의 넓이는 제4사분면 부분의 넓이보다 얼마나 큰가?",
-    answer: 23,
-    distractors: [17, 15, 47, 7],
-    solution:
-      "제2사분면 부분은 $x$가 $-5$에서 $0$, $y$가 $0$에서 $7$까지여서 넓이가 $5\\times 7=35$이다. 제4사분면 부분은 $x$가 $0$에서 $4$, $y$가 $-3$에서 $0$까지여서 넓이가 $4\\times 3=12$이다. 넓이의 차는 $35-12=23$이다.",
-    solve(stem) {
-      const [left, bottom, right, top] = readNumbers(
-        stem,
-        /\$\((-?\d+),(-?\d+)\)\$, \$\((\d+),(\d+)\)\$/,
-      );
-      let balance = 0;
-      for (let x = left; x < right; x++)
-        for (let y = bottom; y < top; y++)
-          balance += Number(x < 0 && y >= 0) - Number(x >= 0 && y < 0);
-      return balance;
     },
   }),
   construction({

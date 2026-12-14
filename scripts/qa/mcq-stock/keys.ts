@@ -84,3 +84,22 @@ export function stockKeys(row: Row) {
 }
 
 export type StockKeys = ReturnType<typeof stockKeys>;
+
+/** A second comparison for the review pool. Numeric signs and decimal
+ * spelling can vary between two implementations of the same printed task. */
+export function numericOnlyKey(
+  unitId: string,
+  question: string,
+  choices: readonly string[],
+  role = choiceRole(question, choices),
+) {
+  const skeleton = (text: string) =>
+    condition(text)
+      .replace(/[+-]#/g, "#")
+      .replace(/[−‐‑–]#/gu, "#");
+  return sha256([
+    unitId,
+    skeleton(question),
+    role === "material-conditions" ? choices.map(skeleton).sort() : [],
+  ]);
+}
