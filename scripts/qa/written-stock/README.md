@@ -49,3 +49,21 @@ node --conditions=react-server --env-file=<existing-local-env> --import tsx scri
 ```
 
 [03 결과와 로컬 증거](../../../docs/reports/written-stock-20261214-03/README.md)
+
+## 기존 채택 경로 전량 재현과 04 문형 대조
+
+`adoptionAudit.ts`는 서술형 생성·채택 경로가 함께 사용하는 서비스 함수로 후보를 한 건씩 재현한다. 기존 HTTP 계약과 채택 준비 검사를 통과하고 내용 해시, 보관 ID, 학년·장·차시가 일치한 요청만 기록한다. 학년별로 최대 24건을 한 회차에 기록하고, 완료한 회차는 입력 지문과 후보 ID가 같으면 재사용한다. 중단 후 같은 명령으로 재개한다. 검토 자료나 레시피 검증 코드가 바뀌면 다른 출력 폴더를 사용한다. `INDEX.json`에 회차·합계·제외 사유를, 각 회차 JSON과 `DECISIONS.ndjson`에 선별 근거와 재현 요청을 저장한다.
+
+```sh
+node --conditions=react-server --import tsx scripts/qa/written-stock/adoptionAudit.ts \
+  <audit-dir> <03-dir>/ADOPTION-MANIFEST.json <02-dir>/batch.json <03-dir>/THIN-LESSONS.json <04-dir>/THIN-LESSONS.json
+```
+
+04의 새 문형은 02 전체 묶음과 03에서 대조를 통과한 후보를 함께 읽는다. 같은 차시의 조건·질문·판단을 비교하고, 출제 가능 은행을 읽기 전용으로 대조한다. 전체 부족 수는 02 은행 재고를 기준으로 03·04의 검토 후보를 반영한 수다.
+
+```sh
+node --conditions=react-server --env-file=<existing-local-env> --import tsx scripts/qa/written-stock/checkPrototypes.ts \
+  <04-dir> <02-dir> <03-dir>/THIN-LESSONS.json
+```
+
+[04 전량 재현 결과와 신규 문항](../../../docs/reports/written-stock-20261214-04/README.md)

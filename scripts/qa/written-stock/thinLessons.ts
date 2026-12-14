@@ -25,7 +25,7 @@ type Spec = {
   };
 };
 
-function task(spec: Spec) {
+export function task(spec: Spec) {
   const author: ReasoningFamily = {
     id: "reasoning-stock-" + spec.code,
     grade: spec.grade,
@@ -56,7 +56,7 @@ function task(spec: Spec) {
   };
 }
 
-const mark = (
+export const mark = (
   full: string,
   partial: string,
   alternative: string,

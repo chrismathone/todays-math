@@ -12,9 +12,8 @@ import {
   prepareReasoningAdoption,
 } from "@/lib/examStudy/adoptReasoning";
 import { REASONING_STUDY_FAMILIES } from "@/lib/examStudy/families/reasoning";
-import { generateExamStudy } from "@/lib/examStudy/generate";
 import { seedFrom } from "@/lib/examStudy/identity";
-import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
+import { generate } from "@/lib/examStudy/serve";
 import { writeArtifact } from "./review";
 
 type Row = {
@@ -109,17 +108,10 @@ async function main() {
         maxPerFamily: 1 as const,
       };
       if (!isReasoningRecipe(recipe)) continue;
-      const current = await generateExamStudy(recipe, {
-        prepare: async (item) => {
-          if (!item.figureSpec) return { ok: true, figureSvg: null };
-          const figure = await renderFigureSpec(item.figureSpec, {
-            strict: true,
-          });
-          return figure.ok && !figure.droppedDimensions?.length
-            ? { ok: true, figureSvg: figure.svg }
-            : { ok: false, reason: "Strict figure validation failed" };
-        },
-      });
+      const current = await generate(
+        new Request(`http://localhost${route}`),
+        recipe,
+      );
       if (
         current.status !== "complete" ||
         current.questions.length !== rows.length
