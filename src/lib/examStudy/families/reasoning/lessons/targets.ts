@@ -7167,6 +7167,112 @@ export const lessonTargets = {
     section: "1-6-3 ㎥ 알아보기",
     concepts: ["e6-1-6-3-c1", "e6-1-6-3-c2", "e6-1-6-3-c3"],
   },
+  "g6-lesson-lower-scoop-threshold": {
+    grade: "초6",
+    section: "2-1-1 분모가 같은 (분수)÷(분수) 알아보기",
+    concepts: ["e6-2-1-1-c1", "e6-2-1-1-c2"],
+  },
+  "g6-lesson-lower-unit-portions": {
+    grade: "초6",
+    section: "2-1-3 (자연수)÷(분수) 알아보기",
+    concepts: ["e6-2-1-3-c1", "e6-2-1-3-c2", "e6-2-1-3-c3"],
+  },
+  "g6-lesson-lower-flip-shortcut": {
+    grade: "초6",
+    section: "2-1-4 (분수)÷(분수)를 (분수)×(분수)로 나타내기",
+    concepts: ["e6-2-1-4-c1", "e6-2-1-4-c2", "e6-2-1-4-c3"],
+  },
+  "g6-lesson-lower-class-pitchers": {
+    grade: "초6",
+    section: "2-2-1 자릿수가 같은 (소수)÷(소수) 알아보기",
+    concepts: ["e6-2-2-1-c1", "e6-2-2-1-c2", "e6-2-2-1-c3"],
+  },
+  "g6-lesson-lower-rounds-on-cord": {
+    grade: "초6",
+    section: "2-2-2 자릿수가 다른 (소수)÷(소수) 알아보기",
+    concepts: ["e6-2-2-2-c1", "e6-2-2-2-c2", "e6-2-2-2-c3"],
+  },
+  "g6-lesson-lower-whole-pitch": {
+    grade: "초6",
+    section: "2-2-3 (자연수)÷(소수) 알아보기",
+    concepts: ["e6-2-2-3-c1", "e6-2-2-3-c2", "e6-2-2-3-c3"],
+  },
+  "g6-lesson-lower-reserved-juice": {
+    grade: "초6",
+    section: "2-2-5 나누어 주고 남는 양 알아보기",
+    concepts: ["e6-2-2-5-c1", "e6-2-2-5-c2", "e6-2-2-5-c3"],
+  },
+  "g6-lesson-lower-red-view": {
+    grade: "초6",
+    section: "2-3-1 어느 방향에서 보았는지 알아보기",
+    concepts: ["e6-2-3-1-c1", "e6-2-3-1-c2", "e6-2-3-1-c3"],
+  },
+  "g6-lesson-lower-back-stack": {
+    grade: "초6",
+    section: "2-3-2 쌓은 모양과 쌓기나무의 개수 알아보기 (1)",
+    concepts: ["e6-2-3-2-c2", "e6-2-3-2-c3"],
+  },
+  "g6-lesson-lower-shared-peak": {
+    grade: "초6",
+    section: "2-3-3 쌓은 모양과 쌓기나무의 개수 알아보기 (2)",
+    concepts: ["e6-2-3-3-c1", "e6-2-3-3-c2", "e6-2-3-3-c3"],
+  },
+  "g6-lesson-lower-swapped-labels": {
+    grade: "초6",
+    section: "2-3-4 쌓은 모양과 쌓기나무의 개수 알아보기 (3)",
+    concepts: ["e6-2-3-4-c1", "e6-2-3-4-c2", "e6-2-3-4-c3"],
+  },
+  "g6-lesson-lower-layer-stamps": {
+    grade: "초6",
+    section: "2-3-5 쌓은 모양과 쌓기나무의 개수 알아보기 (4)",
+    concepts: ["e6-2-3-5-c1", "e6-2-3-5-c2", "e6-2-3-5-c3"],
+  },
+  "g6-lesson-lower-same-recipe": {
+    grade: "초6",
+    section: "2-4-2 간단한 자연수의 비로 나타내기",
+    concepts: ["e6-2-4-2-c1", "e6-2-4-2-c2", "e6-2-4-2-c3"],
+  },
+  "g6-lesson-lower-paired-scales": {
+    grade: "초6",
+    section: "2-4-4 비례식의 성질 알아보기",
+    concepts: ["e6-2-4-4-c1", "e6-2-4-4-c2", "e6-2-4-4-c3"],
+  },
+  "g6-lesson-lower-organizer-share": {
+    grade: "초6",
+    section: "2-4-5 비례배분",
+    concepts: ["e6-2-4-5-c1", "e6-2-4-5-c2", "e6-2-4-5-c3"],
+  },
+  "g6-lesson-lower-rim-width": {
+    grade: "초6",
+    section: "2-5-2 원주와 지름 구하기",
+    concepts: ["e6-2-5-2-c1", "e6-2-5-2-c2", "e6-2-5-2-c3", "e6-2-5-2-c4"],
+  },
+  "g6-lesson-lower-round-grid": {
+    grade: "초6",
+    section: "2-5-3 원의 넓이 어림하기",
+    concepts: ["e6-2-5-3-c1", "e6-2-5-3-c2", "e6-2-5-3-c3"],
+  },
+  "g6-lesson-lower-rolling-can": {
+    grade: "초6",
+    section: "2-6-1 원기둥 알아보기",
+    concepts: ["e6-2-6-1-c1", "e6-2-6-1-c2", "e6-2-6-1-c3", "e6-2-6-1-c4"],
+  },
+  "g6-lesson-lower-cone-frame": {
+    grade: "초6",
+    section: "2-6-3 원뿔 알아보기",
+    concepts: [
+      "e6-2-6-3-c1",
+      "e6-2-6-3-c4",
+      "e6-2-6-3-c5",
+      "e6-2-6-3-c6",
+      "e6-2-6-3-c7",
+    ],
+  },
+  "g6-lesson-lower-tangent-balls": {
+    grade: "초6",
+    section: "2-6-4 구 알아보기와 여러 가지 모양 만들기",
+    concepts: ["e6-2-6-4-c1", "e6-2-6-4-c2", "e6-2-6-4-c3", "e6-2-6-4-c4"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
