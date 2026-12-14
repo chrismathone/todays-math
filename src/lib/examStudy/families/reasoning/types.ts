@@ -1,4 +1,5 @@
 import type { CanonicalParams } from "@/contracts/examStudy.contract";
+import type { ReasoningDifficulty } from "@/contracts/difficulty";
 
 /** One whole response with a distinct mark for its final conclusion. */
 export const REASONING_REQUIREMENT_ID = "reasoning-explain";
@@ -35,11 +36,13 @@ export interface ReasoningFamily {
   /** Only points in the diagram and possible auxiliary construction. */
   geometryPoints?: string;
   title: string;
-  difficulty: "심화중" | "심화상";
+  difficulty: ReasoningDifficulty;
   /** Why the shortest grade-appropriate solution needs this inference. */
   insight: string;
   cases: readonly ReasoningCase[];
   /** Re-solve using only visible givens. Reject malformed prompts by throwing.
    * Do not consult cases, generator answers, seeds, or the author's solving helper. */
   solve(content: string, figureSpec?: Record<string, unknown>): string;
+  /** Ordered mathematical evidence for each method, derived from the printed givens. */
+  methodEvidence?(content: string): readonly (readonly string[])[];
 }

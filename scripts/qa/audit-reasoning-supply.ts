@@ -30,6 +30,7 @@ import { verifyDraft } from "@/lib/examStudy/evidence";
 import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
 import { serializeNativeSolution } from "@/contracts/nativeDescriptive.contract";
 import { conceptsOfStrategy } from "@/lib/examStudy/families/reasoning/concepts";
+import { REASONING_DIFFICULTIES as tiers } from "@/contracts/difficulty";
 
 const grades = ["초3", "초4", "초5", "초6", "중1", "중2", "중3"];
 const sections = BLANK_SECTIONS.filter((s) => grades.includes(s.grade));
@@ -47,7 +48,6 @@ const activities = [
   "assessment",
   "written",
 ] as const;
-const tiers = ["기본", "응용", "심화하", "심화중", "심화상"] as const;
 const countUnique = (a: unknown[]) => new Set(a).size;
 const csv = (file: string, rows: (string | number)[][]) => {
   const quote = (v: string | number) => {
@@ -215,12 +215,11 @@ async function audit() {
       "7활동 모두 배정",
       "심화 배정 서술형 수",
       "탐색 한도 도달",
-      "신규 심화중 유형",
-      "신규 심화상 유형",
+      ...tiers.map((t) => "신규 " + t + " 유형"),
       "신규 유형 변형 포함",
       "연결 개념 수",
-      "두 난도 모두 연결한 개념 수",
-      "난도마다 2유형 이상인 개념 수",
+      "심화중·상 모두 연결한 개념 수",
+      "심화중·상 각각 2유형 이상인 개념 수",
       "가정 · 신규 유형별 한 문제 승인 시 중복 제외 순증",
       "가정 · 승인 시 교재 심화 8문항 배정",
       "가정 · 승인 시 7활동 모두 배정",
@@ -235,12 +234,9 @@ async function audit() {
       "소단원",
       "교재 개념 ID",
       "교재 개념",
-      "심화중 유형",
-      "심화상 유형",
-      "심화중 변형 포함",
-      "심화상 변형 포함",
-      "심화중 유형명",
-      "심화상 유형명",
+      ...tiers.map((t) => t + " 유형"),
+      ...tiers.map((t) => t + " 변형 포함"),
+      ...tiers.map((t) => t + " 유형명"),
     ],
   ];
   const byActivity: (string | number)[][] = [
@@ -251,8 +247,7 @@ async function audit() {
       "활동",
       "승인 문제로 배정",
       "신규 유형 1문제씩 승인 가정 시 배정",
-      "그중 신규 심화중",
-      "그중 신규 심화상",
+      ...tiers.map((t) => "그중 신규 " + t),
     ],
   ];
   const catalog = new Set<string>();
@@ -283,8 +278,9 @@ async function audit() {
       const hits = links.filter((f) =>
         conceptsOfStrategy(f.id).includes(term.id),
       );
-      const mid = hits.filter((f) => f.difficulty === "심화중"),
-        high = hits.filter((f) => f.difficulty === "심화상");
+      const byTier = tiers.map((t) => hits.filter((f) => f.difficulty === t));
+      const mid = byTier[tiers.indexOf("심화중")],
+        high = byTier[tiers.indexOf("심화상")];
       if (mid.length && high.length) both++;
       if (mid.length >= 2 && high.length >= 2) multiple++;
       if (hits.length) covered++;
@@ -294,12 +290,9 @@ async function audit() {
         section,
         term.id,
         term.term,
-        mid.length,
-        high.length,
-        sum(mid),
-        sum(high),
-        mid.map((f) => f.title).join(" / "),
-        high.map((f) => f.title).join(" / "),
+        ...byTier.map((group) => group.length),
+        ...byTier.map(sum),
+        ...byTier.map((group) => group.map((f) => f.title).join(" / ")),
       ]);
     }
     const desc = rows.filter((r) => classifyFormat(r) === "descriptive");
@@ -326,7 +319,6 @@ async function audit() {
     const descriptive = selected
       .flat()
       .filter((p) => classifyFormat(p.row) === "descriptive").length;
-    const mid = links.filter((f) => f.difficulty === "심화중").length;
     const sample = links.map((f) => ({ unitId, ...additions.get(f.id)! }));
     const expanded: LessonProblem[] = [...rows, ...sample];
     const gain = sample.length ? seats(expanded) - capacity : 0;
@@ -353,8 +345,9 @@ async function audit() {
         ACTIVITY_LABELS[tag],
         selected[i].length,
         trial.selected[i].length,
-        extras.filter((e) => e.row.difficulty === "심화중").length,
-        extras.filter((e) => e.row.difficulty === "심화상").length,
+        ...tiers.map(
+          (t) => extras.filter((e) => e.row.difficulty === t).length,
+        ),
       ]);
     });
     bank.push([
@@ -375,8 +368,7 @@ async function audit() {
       allActivities ? "예" : "아니요",
       descriptive,
       searchLimited ? "예" : "아니요",
-      mid,
-      links.length - mid,
+      ...tiers.map((t) => links.filter((f) => f.difficulty === t).length),
       sum(links),
       covered,
       both,

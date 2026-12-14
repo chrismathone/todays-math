@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { EXTENDING_DIFFICULTIES } from "./difficulty";
+import { REASONING_DIFFICULTIES } from "./difficulty";
 import {
   EXAM_STUDY_LIMITS,
   examStudyCourseSchema,
@@ -24,7 +24,7 @@ const recipe = examStudyGenerateRequestSchema
     familyIds: examStudyGenerateRequestSchema.shape.familyIds.unwrap(),
     format: z.literal("서술형"),
     maxPerFamily: z.literal(1),
-    difficulty: z.enum(EXTENDING_DIFFICULTIES).optional(),
+    difficulty: z.enum(REASONING_DIFFICULTIES).optional(),
   })
   .refine((r) => r.count <= r.familyIds.length);
 

@@ -558,7 +558,7 @@ describe("H2 빠른 구성 조건", () => {
       "100문항 요청 · 55문항 배정 · 45문항 부족",
     ).parentElement;
     const link = allocations().getByRole("link", {
-      name: /같은 차시의 심화 서술형/,
+      name: /같은 차시의 서술형 추론 문제/,
     });
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("href", reasoningScopeHref(scopes));

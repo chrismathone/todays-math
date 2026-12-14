@@ -11,6 +11,7 @@ import {
 import { familyCoverage } from "./evidence";
 import { ADVANCED_STUDY_FAMILIES } from "./families/advanced";
 import { MIDDLE_STUDY_FAMILIES } from "./families/middle";
+import { NATIVE_MC_STUDY_FAMILIES } from "./families/multipleChoice";
 import { sha256, stableStringify } from "./identity";
 import { EXAM_STUDY_PROFILES } from "./profiles";
 import { STUDY_REQUIREMENTS } from "./requirements";
@@ -104,6 +105,7 @@ export function defaultStudyFamilies(
     const combined = [
       ...reasoning,
       ...MIDDLE_STUDY_FAMILIES,
+      ...NATIVE_MC_STUDY_FAMILIES,
       ...ADVANCED_STUDY_FAMILIES,
       ...legacyStudyFamilies(),
     ];

@@ -96,7 +96,7 @@ export default function QuickConditions({
           {reasoningHref && !disabled && (
             <p>
               <a href={reasoningHref} target="_blank" rel="noopener noreferrer">
-                같은 차시의 심화 서술형 보기 (새 창)
+                같은 차시의 서술형 추론 문제 보기 (새 창)
               </a>
               <br />새 문제는 검수 후 승인해야 시험지에 쓸 수 있습니다.
             </p>

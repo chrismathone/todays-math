@@ -1,0 +1,68 @@
+import type { ExamStudyFamily } from "@/contracts/examStudy.contract";
+import { E3_MCQ } from "./e3";
+import { E4_MCQ } from "./e4";
+import { E5_MCQ } from "./e5";
+import { E6_MCQ } from "./e6";
+import { M1_COVERAGE_MCQ } from "./m1Coverage";
+import { M1_EQUATIONS_UPPER_MCQ } from "./m1EquationsUpper";
+import { M1_GEOMETRY_MCQ } from "./m1Geometry";
+import { M1_GRAPHS_UPPER_MCQ } from "./m1GraphsUpper";
+import { M1_LINES_UPPER_MCQ } from "./m1LinesUpper";
+import { M1_LOWER_MCQ } from "./m1Lower";
+import { M1_MODELS_UPPER_MCQ } from "./m1ModelsUpper";
+import { M1_NUMBERS_UPPER_MCQ } from "./m1NumbersUpper";
+import { M1_PLANE_SHAPES_UPPER_MCQ } from "./m1PlaneShapesUpper";
+import { M1_SIGNED_ALGEBRA_MCQ } from "./m1SignedAlgebra";
+import { M1_STATISTICS_UPPER_MCQ } from "./m1StatisticsUpper";
+import { M1_SOLIDS_UPPER_MCQ } from "./m1SolidsUpper";
+import { M1_UPPER_MCQ } from "./m1Upper";
+import { M2_LOWER_MCQ } from "./m2Lower";
+import { M2_FUNCTIONS_UPPER_MCQ } from "./m2FunctionsUpper";
+import { M2_INEQUALITIES_UPPER_MCQ } from "./m2InequalitiesUpper";
+import { M2_NUMBERS_UPPER_MCQ } from "./m2NumbersUpper";
+import { M2_PYTH_PROBABILITY_UPPER_MCQ } from "./m2PythProbabilityUpper";
+import { M2_SIMILARITY_UPPER_MCQ } from "./m2SimilarityUpper";
+import { M2_SYSTEMS_UPPER_MCQ } from "./m2SystemsUpper";
+import { M2_TRIANGLE_QUAD_UPPER_MCQ } from "./m2TriangleQuadUpper";
+import { M2_UPPER_MCQ } from "./m2Upper";
+import { M3_ALGEBRA_MCQ } from "./m3Algebra";
+import { M3_FINAL_MCQ } from "./m3Final";
+import { M3_GAP_MCQ } from "./m3Gaps";
+import { M3_GEOMETRY_UPPER_MCQ } from "./m3GeometryUpper";
+import { M3_QUADRATICS_MCQ } from "./m3Quadratics";
+import { M3_STATISTICS_MCQ } from "./m3Statistics";
+
+export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
+  ...E3_MCQ,
+  ...E4_MCQ,
+  ...E5_MCQ,
+  ...E6_MCQ,
+  ...M1_COVERAGE_MCQ,
+  ...M1_EQUATIONS_UPPER_MCQ,
+  ...M1_GEOMETRY_MCQ,
+  ...M1_GRAPHS_UPPER_MCQ,
+  ...M1_LINES_UPPER_MCQ,
+  ...M1_LOWER_MCQ,
+  ...M1_MODELS_UPPER_MCQ,
+  ...M1_NUMBERS_UPPER_MCQ,
+  ...M1_PLANE_SHAPES_UPPER_MCQ,
+  ...M1_SIGNED_ALGEBRA_MCQ,
+  ...M1_STATISTICS_UPPER_MCQ,
+  ...M1_SOLIDS_UPPER_MCQ,
+  ...M1_UPPER_MCQ,
+  ...M2_LOWER_MCQ,
+  ...M2_FUNCTIONS_UPPER_MCQ,
+  ...M2_INEQUALITIES_UPPER_MCQ,
+  ...M2_NUMBERS_UPPER_MCQ,
+  ...M2_PYTH_PROBABILITY_UPPER_MCQ,
+  ...M2_SIMILARITY_UPPER_MCQ,
+  ...M2_SYSTEMS_UPPER_MCQ,
+  ...M2_TRIANGLE_QUAD_UPPER_MCQ,
+  ...M2_UPPER_MCQ,
+  ...M3_ALGEBRA_MCQ,
+  ...M3_FINAL_MCQ,
+  ...M3_GAP_MCQ,
+  ...M3_GEOMETRY_UPPER_MCQ,
+  ...M3_QUADRATICS_MCQ,
+  ...M3_STATISTICS_MCQ,
+];

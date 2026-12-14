@@ -69,7 +69,7 @@ it("실제 교재와 수업 대본에 함께 있는 개념만 해당 차시에 �
 it("기존 중삼 유형과 새 유형 사이에 수치만 다른 발문이나 같은 난도 근거를 허용하지 않는다", () => {
   const older: ReasoningFamily[] = Object.entries(middle3)
     .filter(([key]) => key !== "m3LayersFamilies")
-    .flatMap(([, value]) => (Array.isArray(value) ? value : [value]));
+    .flatMap<ReasoningFamily>(([, value]) => value);
   const shape = (text: string) =>
     text.replace(/\d+/g, "#").replace(/\s|\$/g, "");
   const prompts = new Set(

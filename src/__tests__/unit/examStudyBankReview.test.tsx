@@ -21,9 +21,19 @@ const json = (body: unknown, status = 200) =>
     status,
     headers: { "Content-Type": "application/json" },
   });
-const rows = REASONING_STUDY_FAMILIES.filter(
-  (f) => f.course === "중1" && f.representation === "text",
-).slice(0, 2);
+// Keep an advanced problem in the same preview. Selecting the new basic
+// problem must never save its neighbour together with it.
+const rows = [
+  REASONING_STUDY_FAMILIES.find(
+    (f) =>
+      f.course === "중1" &&
+      f.difficulties.includes("심화중") &&
+      f.representation === "text",
+  )!,
+  REASONING_STUDY_FAMILIES.find(
+    (f) => f.id === "reasoning-m1-foundation-change",
+  )!,
+];
 async function open(menus: AccountAccess["menus"] = ["bank"]) {
   const user = userEvent.setup();
   const save = vi
@@ -68,7 +78,7 @@ async function open(menus: AccountAccess["menus"] = ["bank"]) {
   });
   vi.stubGlobal("fetch", fetcher);
   render(<ExamPracticeWorkspace allowedMenus={menus} />);
-  await user.click(screen.getByRole("button", { name: "심화 서술형" }));
+  await user.click(screen.getByRole("button", { name: "서술형 추론" }));
   const generate = screen.getByRole("button", { name: "연습 문제 만들기" });
   await waitFor(() => expect(generate).toBeEnabled());
   await user.click(generate);
@@ -79,7 +89,7 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
-describe("심화 문항의 검수 대기 담기", () => {
+describe("서술형 추론 문항의 검수 대기 담기", () => {
   it("문제은행 메뉴가 있는 승인된 원장의 요청만 허용한다", () => {
     const a: AccountAccess = {
       name: "검사",
