@@ -7544,6 +7544,77 @@ export const lessonTargets = {
     section: "1-6-3 ㎥ 알아보기",
     concepts: ["e6-1-6-3-c1", "e6-1-6-3-c2", "e6-1-6-3-c3"],
   },
+  "g6-lesson-middle-pool-leftovers": {
+    grade: "초6",
+    section: "2-1-1 분모가 같은 (분수)÷(분수) 알아보기",
+    concepts: ["e6-2-1-1-c1", "e6-2-1-1-c2"],
+  },
+  "g6-lesson-middle-unit-tea": {
+    grade: "초6",
+    section: "2-1-3 (자연수)÷(분수) 알아보기",
+    concepts: ["e6-2-1-3-c1", "e6-2-1-3-c2", "e6-2-1-3-c3"],
+  },
+  "g6-lesson-middle-changing-pump": {
+    grade: "초6",
+    section: "2-1-4 (분수)÷(분수)를 (분수)×(분수)로 나타내기",
+    concepts: ["e6-2-1-4-c1", "e6-2-1-4-c2", "e6-2-1-4-c3"],
+  },
+  "g6-lesson-middle-overlap-trim": {
+    grade: "초6",
+    section: "2-1-5 (가분수)÷(분수), (대분수)÷(분수) 알아보기",
+    concepts: ["e6-2-1-5-c1", "e6-2-1-5-c2", "e6-2-1-5-c3"],
+  },
+  "g6-lesson-middle-refill-shelf": {
+    grade: "초6",
+    section: "2-2-1 자릿수가 같은 (소수)÷(소수) 알아보기",
+    concepts: ["e6-2-2-1-c1", "e6-2-2-1-c2", "e6-2-2-1-c3"],
+  },
+  "g6-lesson-middle-stamping-machine": {
+    grade: "초6",
+    section: "2-2-2 자릿수가 다른 (소수)÷(소수) 알아보기",
+    concepts: ["e6-2-2-2-c1", "e6-2-2-2-c2", "e6-2-2-2-c3"],
+  },
+  "g6-lesson-middle-flash-clock": {
+    grade: "초6",
+    section: "2-2-3 (자연수)÷(소수) 알아보기",
+    concepts: ["e6-2-2-3-c1", "e6-2-2-3-c2", "e6-2-2-3-c3"],
+  },
+  "g6-lesson-middle-reverse-hundredth": {
+    grade: "초6",
+    section: "2-2-4 몫을 반올림하여 나타내기",
+    concepts: ["e6-2-2-4-c1", "e6-2-2-4-c2", "e6-2-2-4-c3"],
+  },
+  "g6-lesson-middle-two-hidden-counts": {
+    grade: "초6",
+    section: "2-3-4 쌓은 모양과 쌓기나무의 개수 알아보기 (3)",
+    concepts: ["e6-2-3-4-c1", "e6-2-3-4-c2", "e6-2-3-4-c3"],
+  },
+  "g6-lesson-middle-stadium-lane": {
+    grade: "초6",
+    section: "2-5-2 원주와 지름 구하기",
+    concepts: ["e6-2-5-2-c1", "e6-2-5-2-c2", "e6-2-5-2-c3"],
+  },
+  "g6-lesson-middle-stacked-cans": {
+    grade: "초6",
+    section: "2-6-1 원기둥 알아보기",
+    concepts: ["e6-2-6-1-c1", "e6-2-6-1-c2", "e6-2-6-1-c3", "e6-2-6-1-c4"],
+  },
+  "g6-lesson-middle-axis-section": {
+    grade: "초6",
+    section: "2-6-3 원뿔 알아보기",
+    concepts: [
+      "e6-2-6-3-c3",
+      "e6-2-6-3-c4",
+      "e6-2-6-3-c5",
+      "e6-2-6-3-c6",
+      "e6-2-6-3-c7",
+    ],
+  },
+  "g6-lesson-middle-off-center-bead": {
+    grade: "초6",
+    section: "2-6-4 구 알아보기와 여러 가지 모양 만들기",
+    concepts: ["e6-2-6-4-c1", "e6-2-6-4-c2", "e6-2-6-4-c3", "e6-2-6-4-c4"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
