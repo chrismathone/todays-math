@@ -1042,49 +1042,30 @@ function checkFiles(newFiles: readonly File[]): {
 export function UploadForm({
   onDone,
   onCancel,
-  initialFiles,
   subject = MATH_UPLOAD,
 }: {
   /** 만든 시험지의 id */
   onDone: (id: string) => void;
   onCancel: () => void;
-  /**
-   * 문제 추출의 [기출분석 하기]가 넘긴 파일(검토서 §6 A안 · 원장님 2026-12-07) — 붙인 채 열고 첫 파일 이름에서 정보를 채운다
-   * (고른 파일과 같은 규칙). 열 개를 넘어도 자르지 않는다 — 무엇을 뺄지는 선생님이 고르고, 그 전에는 올리지 않는다.
-   * 분석은 지금처럼 선생님이 [업로드] 뒤 시험지 화면에서 시작한다. 처음 그릴 때만 읽는다.
-   */
-  initialFiles?: readonly File[];
   /** 과목 판 — 없으면 수학 */
   subject?: UploadSubject;
 }) {
   const headId = useId();
-  const [initial] = useState(() => {
-    const { valid, errors } = checkFiles(initialFiles ?? []);
-    return {
-      files: valid,
-      errors,
-      parsed: valid[0] ? parseFilename(valid[0].name, subject.fileNames) : null,
-    };
-  });
-  const [files, setFiles] = useState<File[]>(initial.files);
-  const [title, setTitle] = useState(initial.parsed?.title ?? "");
-  const [grade, setGrade] = useState(initial.parsed?.grade ?? "");
-  const [category, setCategory] = useState(initial.parsed?.category ?? "");
-  const [schoolName, setSchoolName] = useState(initial.parsed?.school ?? "");
-  const [examYear, setExamYear] = useState(initial.parsed?.examYear ?? ""); // "2024"
-  const [examSemester, setExamSemester] = useState(
-    initial.parsed?.examSemester ?? "",
-  ); // "1" | "2"
-  const [examCategory, setExamCategory] = useState(
-    initial.parsed?.examCategory ?? "",
-  ); // MIDTERM | FINAL | MOCK | OTHER
+  const [files, setFiles] = useState<File[]>([]);
+  const [title, setTitle] = useState("");
+  const [grade, setGrade] = useState("");
+  const [category, setCategory] = useState("");
+  const [schoolName, setSchoolName] = useState("");
+  const [examYear, setExamYear] = useState(""); // "2024"
+  const [examSemester, setExamSemester] = useState(""); // "1" | "2"
+  const [examCategory, setExamCategory] = useState(""); // MIDTERM | FINAL | MOCK | OTHER
   const [examScope, setExamScope] = useState<string[]>([]);
   // 영어 — 교과서(mathlab 영어 갈래). 수학은 쓰지 않는다
   const [textbookId, setTextbookId] = useState("");
   const [isDragging, setIsDragging] = useState(false);
-  const [autoFilled, setAutoFilled] = useState(initial.parsed !== null);
+  const [autoFilled, setAutoFilled] = useState(false);
   // 원본은 토스트 — 시안은 자리에 글로 둔다. 파일 거절은 올린 자리 밑에, 제출 검사는 단추 위에.
-  const [fileErrors, setFileErrors] = useState<string[]>(initial.errors);
+  const [fileErrors, setFileErrors] = useState<string[]>([]);
   const [issue, setIssue] = useState<Issue | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);

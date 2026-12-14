@@ -6,7 +6,7 @@ import { createWatchReporter } from "../watchEvidenceReporter";
 import { LectureFrame } from "../LectureFrame";
 import s from "./textbookLearn.module.css";
 
-/** Uses the same player adapter as lectures. A clip never submits a fabricated lecture watch record. */
+/** 개념 강의와 같은 재생기를 쓰는 교재 QR 해설 영상. */
 export function TextbookVideo({
   video,
   title,
@@ -113,6 +113,17 @@ export function TextbookVideo({
     slug,
     studentId,
   ]);
+
+  function togglePlay() {
+    const current = player.current;
+    if (status !== "ready" || !current) return;
+    if (playing) current.pause();
+    else {
+      if (end !== null && current.currentTime() >= end) current.seekTo(start);
+      current.play();
+    }
+  }
+
   if (video.state !== "ready")
     return (
       <p className={s.muted}>
@@ -123,34 +134,25 @@ export function TextbookVideo({
     );
   return (
     <section aria-label="교재 해설 영상" className={s.block}>
-      <LectureFrame title={title}>
+      <LectureFrame
+        title={title}
+        playback={{ playing, ready: status === "ready", toggle: togglePlay }}
+        onRetry={
+          status === "failed"
+            ? () => {
+                setStatus("loading");
+                setRetry((value) => value + 1);
+              }
+            : undefined
+        }
+      >
         <div ref={host} className={s.playerHost} />
       </LectureFrame>
-      {status === "failed" ? (
-        <>
-          <p role="alert">영상을 불러오지 못했습니다.</p>
-          <button
-            onClick={() => {
-              setStatus("loading");
-              setRetry((value) => value + 1);
-            }}
-          >
-            다시 불러오기
-          </button>
-        </>
-      ) : (
+      {status !== "failed" && (
         <button
+          type="button"
           disabled={status !== "ready"}
-          onClick={() => {
-            const current = player.current;
-            if (!current) return;
-            if (playing) current.pause();
-            else {
-              if (end !== null && current.currentTime() >= end)
-                current.seekTo(start);
-              current.play();
-            }
-          }}
+          onClick={togglePlay}
         >
           {status === "loading"
             ? "영상 준비 중…"

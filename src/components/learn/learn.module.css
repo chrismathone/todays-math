@@ -378,6 +378,21 @@
   height: 100%;
   border: 0;
 }
+.frame > button.frameToggle {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.frame > button.frameToggle:enabled {
+  cursor: pointer;
+}
+.frame > button.frameToggle:focus-visible {
+  outline: 3px solid var(--learn-focus);
+  outline-offset: -3px;
+}
 
 /* ── 재생 (sPlay) ────────────────────────────────────────── */
 .back {
@@ -520,6 +535,7 @@ a.next:hover b {
 .failed {
   position: absolute;
   inset: 0;
+  z-index: 3;
   display: grid;
   place-content: center;
   justify-items: center;

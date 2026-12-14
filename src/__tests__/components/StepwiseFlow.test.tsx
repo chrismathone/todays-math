@@ -133,35 +133,15 @@ describe("안내 풀이 — 다음 줄 쓰기", () => {
     await user.click(screen.getByRole("button", { name: "아직 모르겠어요" }));
     await user.click(screen.getByRole("button", { name: "선생님 보기" }));
     expect(screen.getByText(/틀린 줄/)).toBeInTheDocument();
-    expect(screen.getByText("연 힌트 · 그 줄")).toBeInTheDocument();
+    expect(screen.getByText("힌트 · 그 줄")).toBeInTheDocument();
     expect(screen.getByText("쌍둥이 · 멈췄어요")).toBeInTheDocument();
   });
 });
 
-describe("진행 표시 — H1 기본, 드롭다운으로 H3", () => {
-  it("처음에는 H1 이름표 줄 — 구간 다섯, 지금은 몸풀기", () => {
+describe("진행 표시 — H3 기본(원장님 2026-12-14), 드롭다운으로 H1", () => {
+  it("처음에는 왼쪽 판 구석에 «오늘 할 것» — 구간 다섯, 지금은 몸풀기", () => {
     render(<StepwiseDemo initialSeed={7} />);
-    expect(screen.getByRole("combobox")).toHaveValue("h1");
-    const row = screen.getByRole("list", { name: "오늘의 차례" });
-    expect(
-      within(row)
-        .getAllByRole("listitem")
-        .map((li) => li.textContent),
-    ).toEqual(["몸풀기", "핵심", "섞어 오르기", "혼자 풀기", "다시"]);
-    expect(within(row).getByText("몸풀기").closest("li")).toHaveAttribute(
-      "aria-current",
-      "step",
-    );
-    expect(screen.queryByLabelText("오늘 할 것")).toBeNull();
-    // 식 · 활용 토글은 흐름이 둘을 섞으므로 없다
-    expect(screen.queryByRole("button", { name: "활용" })).toBeNull();
-  });
-
-  it("H3 를 고르면 이름표 줄 대신 왼쪽 판 구석에 «오늘 할 것»", () => {
-    render(<StepwiseDemo initialSeed={7} />);
-    fireEvent.change(screen.getByRole("combobox"), {
-      target: { value: "h3" },
-    });
+    expect(screen.getByRole("combobox")).toHaveValue("h3");
     expect(screen.queryByRole("list", { name: "오늘의 차례" })).toBeNull();
     const corner = screen.getByLabelText("오늘 할 것");
     expect(
@@ -173,12 +153,36 @@ describe("진행 표시 — H1 기본, 드롭다운으로 H3", () => {
         .getByText("핵심")
         .closest("[aria-current]"),
     ).not.toBeNull();
+    // 식 · 활용 토글은 흐름이 둘을 섞으므로 없다
+    expect(screen.queryByRole("button", { name: "활용" })).toBeNull();
+  });
+
+  it("H1 을 고르면 판 구석 대신 이름표 줄", () => {
+    render(<StepwiseDemo initialSeed={7} />);
+    fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: "h1" },
+    });
+    const row = screen.getByRole("list", { name: "오늘의 차례" });
+    expect(
+      within(row)
+        .getAllByRole("listitem")
+        .map((li) => li.textContent),
+    ).toEqual(["몸풀기", "핵심", "섞어 오르기", "혼자 풀기", "다시"]);
+    expect(within(row).getByText("몸풀기").closest("li")).toHaveAttribute(
+      "aria-current",
+      "step",
+    );
+    expect(screen.queryByLabelText("오늘 할 것")).toBeNull();
   });
 });
 
 describe("혼자 풀기 · 끝 화면", () => {
   it("혼자 풀기는 첨삭 없이 넷, 그 뒤 «다시», 30분이면 끝 화면에 ○ × 와 «더 풀기»", async () => {
     render(<StepwiseDemo initialSeed={7} />);
+    // 구간 이름은 H1 이름표 줄에서 읽는다
+    fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: "h1" },
+    });
     skip(); // 핵심
     skip(); // 섞어 오르기
     skip(); // 혼자 풀기

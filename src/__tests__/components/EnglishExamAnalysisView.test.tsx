@@ -675,36 +675,7 @@ describe("학교 경향(계획 문서 §4 5단계) — 수학과 같은 자리 �
   });
 });
 
-describe("문제 추출 ↔ 기출분석 다리(계획 문서 §4 6단계) — 두 메뉴가 다 켜질 때만 작업실이 넘긴다", () => {
-  const pdf = (name: string) =>
-    new File(["%PDF"], name, { type: "application/pdf" });
-
-  it("넘겨받은 파일이 붙은 «시험지 업로드»로 열린다 — 올리기 전에는 아무것도 보내지 않는다", () => {
-    routes = papersRoute;
-    render(
-      <EnglishExamAnalysisView initialUpload={[pdf("가람고 영어.pdf")]} />,
-    );
-    expect(
-      screen.getByRole("heading", { name: "시험지 업로드" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "가람고 영어.pdf 제거" }),
-    ).toBeInTheDocument();
-    expect(calls.filter((c) => c.method !== "GET")).toEqual([]);
-  });
-
-  it("취소하면 목록 — 다시 [시험지 올리기]를 누르면 빈 양식", async () => {
-    routes = papersRoute;
-    render(<EnglishExamAnalysisView initialUpload={[pdf("가.pdf")]} />);
-    fireEvent.click(screen.getByRole("button", { name: "취소" }));
-    fireEvent.click(
-      await screen.findByRole("button", { name: "시험지 올리기" }),
-    );
-    expect(
-      screen.queryByRole("button", { name: "가.pdf 제거" }),
-    ).not.toBeInTheDocument();
-  });
-
+describe("기출분석 → 문제 추출 다리(계획 문서 §4 6단계) — 두 메뉴가 다 켜질 때만 작업실이 넘긴다", () => {
   it("시험지 머리의 [문제 추출로 열기] — 그 시험지 id 를 넘긴다", async () => {
     const onOpenInStudio = vi.fn();
     routes = (c) =>

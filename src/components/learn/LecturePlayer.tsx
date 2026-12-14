@@ -327,7 +327,7 @@ export function LecturePlayer({
 
   function togglePlay() {
     const player = playerRef.current;
-    if (!player) return;
+    if (status !== "ready" || !player) return;
     if (playing) player.pause();
     else player.play();
   }
@@ -368,23 +368,19 @@ export function LecturePlayer({
 
   return (
     <div className={s.player}>
-      <LectureFrame title={lecture.title}>
-        <div ref={hostRef} className={s.frameHost} />
-        {status === "failed" ? (
-          <div className={s.failed} role="alert">
-            <span>영상을 불러오지 못했습니다.</span>
-            <button
-              type="button"
-              className={s.playButton}
-              onClick={() => {
+      <LectureFrame
+        title={lecture.title}
+        playback={{ playing, ready, toggle: togglePlay }}
+        onRetry={
+          status === "failed"
+            ? () => {
                 setStatus("loading");
                 setAttempt((n) => n + 1);
-              }}
-            >
-              다시 시도
-            </button>
-          </div>
-        ) : null}
+              }
+            : undefined
+        }
+      >
+        <div ref={hostRef} className={s.frameHost} />
       </LectureFrame>
       <div className={s.bar}>
         <button

@@ -89,7 +89,6 @@ import { ENGLISH_WORKSPACE_TITLE, holdDocumentTitle } from "./workspaceTitle";
 import type { WorkspaceIdentity } from "./WorkspaceAccount";
 import type { FadingGate } from "@/lib/fading/enabled";
 import { SrsWorkspaceView } from "@/components/fading/teacher/SrsWorkspaceView";
-import { examAnalysisCanUpload } from "@/lib/exam-analysis/gate";
 import {
   examAnalysisStudioBridgeOpen,
   examPaperExtractionId,
@@ -866,16 +865,6 @@ function UnifiedWorkspaceContent({
   // 기출분석에서 옆 메뉴 «기출분석»을 다시 누르면 목록으로(시험지 화면에 «목록으로» 단추를 두지 않는다 — 원장님 2026-12-07)
   const [examAnalysisHome, setExamAnalysisHome] = useState(0);
   const [englishExamAnalysisHome, setEnglishExamAnalysisHome] = useState(0);
-  /** 문제 추출의 [기출분석 하기]가 넘긴 파일 — 그 판(`home`)의 기출분석 화면만 «시험지 업로드»에 붙여 연다 */
-  const [examUpload, setExamUpload] = useState<{
-    home: number;
-    files: File[];
-  }>();
-  /** 영어 «문제 추출»의 [기출분석 하기]가 넘긴 파일 — 영어 기출분석의 그 판만(수학과 같다 · 2026-12-08) */
-  const [englishExamUpload, setEnglishExamUpload] = useState<{
-    home: number;
-    files: File[];
-  }>();
   const [bankEntry, setBankEntry] = useState<{
     q?: string;
     grade?: string;
@@ -1745,14 +1734,6 @@ function UnifiedWorkspaceContent({
     setImportRequest({ id: Date.now(), files });
     navigate("studio");
   }
-  /** 문제 추출의 [기출분석 하기] — 그 파일을 붙인 «시험지 업로드»로 간다. 올리기 · 분석은 선생님이 누를 때. */
-  function sendToExamAnalysis(files: File[]) {
-    if (!examStudioBridge || !files.length) return;
-    const home = examAnalysisHome + 1;
-    setExamAnalysisHome(home);
-    setExamUpload({ home, files });
-    navigate("examAnalysis");
-  }
   /**
    * 기출분석 시험지의 [문제 추출로 열기] — 시험지마다 정해진 «추출한 자료»(`exam-{시험지 id}`)를 연다.
    * 전에 만든 것이 있으면 그것을, 없으면 문제 추출이 시험지 원본으로 새로 시작한다(`newDocumentFiles`).
@@ -1775,13 +1756,6 @@ function UnifiedWorkspaceContent({
    */
   const englishExamStudioBridge =
     examStudioBridge && can("english-studio") && can("english-exam-analysis");
-  function sendToEnglishExamAnalysis(files: File[]) {
-    if (!englishExamStudioBridge || !files.length) return;
-    const home = englishExamAnalysisHome + 1;
-    setEnglishExamAnalysisHome(home);
-    setEnglishExamUpload({ home, files });
-    navigate("english-exam-analysis");
-  }
   /** 영어 기출분석 시험지의 [문제 추출로 열기] — 영어 작업 `exam-{시험지 id}` 를 연다(없으면 원본으로 새로) */
   function openEnglishExamPaperInStudio(paperId: string) {
     const id = examPaperExtractionId(paperId);
@@ -2487,17 +2461,6 @@ function UnifiedWorkspaceContent({
                       storageScope={storageScope}
                       documentId={extraction.id}
                       newDocumentFiles={examPaperFiles}
-                      onExamAnalysis={
-                        // 지점이 없는 일반 계정은 시험지를 올리지 못한다 — 막히는 길 대신 단추를 세우지 않는다.
-                        // 지점 없는 최고관리자는 «지점 없음» 시험지로 올린다(원장님 2026-12-08)
-                        examStudioBridge &&
-                        examAnalysisCanUpload({
-                          branchId: branchId ?? null,
-                          isSuperAdmin: currentUser?.isSuperAdmin === true,
-                        })
-                          ? sendToExamAnalysis
-                          : undefined
-                      }
                       branchId={branchId}
                       onDocumentChange={(id) => {
                         if (!storageScope) return;
@@ -2524,7 +2487,7 @@ function UnifiedWorkspaceContent({
               {can("concept") &&
                 (opened.has("concept") || view === "concept") && (
                   <main hidden={view !== "concept"} className={s.viewContent}>
-                    <ConceptView />
+                    <ConceptView active={view === "concept"} />
                   </main>
                 )}
               {can("conceptBlank") &&
@@ -2562,11 +2525,6 @@ function UnifiedWorkspaceContent({
                   >
                     <ExamAnalysisView
                       key={examAnalysisHome}
-                      initialUpload={
-                        examUpload?.home === examAnalysisHome
-                          ? examUpload.files
-                          : undefined
-                      }
                       onOpenInStudio={
                         examStudioBridge ? openExamPaperInStudio : undefined
                       }
@@ -2582,11 +2540,6 @@ function UnifiedWorkspaceContent({
                   >
                     <EnglishExamAnalysisView
                       key={englishExamAnalysisHome}
-                      initialUpload={
-                        englishExamUpload?.home === englishExamAnalysisHome
-                          ? englishExamUpload.files
-                          : undefined
-                      }
                       onOpenInStudio={
                         englishExamStudioBridge
                           ? openEnglishExamPaperInStudio
@@ -2657,16 +2610,6 @@ function UnifiedWorkspaceContent({
                       storageScope={storageScope}
                       documentId={englishExtraction.id}
                       newDocumentFiles={englishExamPaperFiles}
-                      onExamAnalysis={
-                        // 수학과 같다 — 지점이 없는 일반 계정은 올리지 못한다(지점 없는 최고관리자는 «지점 없음»)
-                        englishExamStudioBridge &&
-                        examAnalysisCanUpload({
-                          branchId: branchId ?? null,
-                          isSuperAdmin: currentUser?.isSuperAdmin === true,
-                        })
-                          ? sendToEnglishExamAnalysis
-                          : undefined
-                      }
                       branchId={branchId}
                       onDocumentChange={changeEnglishExtraction}
                     />

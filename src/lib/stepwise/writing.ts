@@ -17,6 +17,14 @@ import type { QuestionRecord, WritingHint } from "./round";
 
 export const WRITING_HINT_NAMES = ["없음", "목표", "방법", "그 줄"] as const;
 
+/**
+ * 판 · 선생님 보기의 «이 줄에서 연 힌트» — 낱말 «힌트»를 같이 쓴다
+ * (원장님 2026-12-14 «우측의 없음은 뭐야?» — 줄 옆 «없음»만으로는 뜻이 안 보였다).
+ */
+export function writtenHintLabel(hint: WritingHint): string {
+  return hint === 0 ? "힌트 없이" : `힌트 · ${WRITING_HINT_NAMES[hint]}`;
+}
+
 const goalTail: Record<StepKind, (before: Eq) => string> = {
   distribute: () => "$x$가 괄호 안에 묶여 있어요.",
   combine: () => "한쪽에 같은 종류의 항이 둘 이상 있어요.",

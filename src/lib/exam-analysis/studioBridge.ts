@@ -5,9 +5,8 @@
  * - 기출분석 시험지 화면의 [문제 추출로 열기]: 그 시험지 원본으로 «문제 추출»을 연다. 결과는 «추출한 자료»
  *   (계정의 `workspace_document`, kind `extraction`). mathlab «문제은행에 추가»는 공용 문제은행 · `mathlab_question`
  *   어느 쪽에도 넣지 않는다.
- * - 문제 추출 단계 띠의 [기출분석 하기]: 이 작업의 파일 전부를 기출분석 «시험지 업로드» 양식에 붙여 연다.
- *   분석은 선생님이 [업로드]를 눌러야 시작한다.
- * - 🔴 두 길 모두 계정의 실제 메뉴(개인 ∩ 지점)에 `studio` 와 `examAnalysis` 가 둘 다 켜졌을 때만 선다
+ * - 문제 추출 → 기출분석으로 넘기는 길([기출분석 하기])은 걷었다(원장님 2026-12-14 «이건 잇을 필요 없어»).
+ * - 🔴 이 길은 계정의 실제 메뉴(개인 ∩ 지점)에 `studio` 와 `examAnalysis` 가 둘 다 켜졌을 때만 선다
  *   (원장님 «지점마다 온/오프가 다르니까 둘다 온 되는 경우에만»).
  */
 import {
@@ -15,9 +14,6 @@ import {
   type AccountAccess,
 } from "@/contracts/accountAccess.contract";
 import { examAnalysisAllowed } from "./gate";
-
-/** 기출분석은 한 번에 10개까지 — mathlab `signed-upload-urls` 의 `MAX_FILES_PER_REQUEST`. */
-export const EXAM_ANALYSIS_MAX_FILES = 10;
 
 /**
  * 시험지 ↔ «추출한 자료»의 짝 — **마이그레이션 없이 자료 id 로 둔다.**
@@ -66,50 +62,6 @@ export type ExamPaperOriginalsResponse = {
   data: { title: string; files: { url: string; name: string }[] };
 };
 
-export interface StudioBridgeSource {
-  id: string;
-  name: string;
-  kind: "image" | "pdf" | "sample";
-  /** 가져온 원본 — 예제에는 없다. 계정 저장소에서 되살린 것은 Blob 일 수 있다. */
-  original?: Blob;
-}
-
-export interface StudioBridgePage {
-  sourceId: string;
-  page: number;
-}
-
-/**
- * 문제 추출 → 기출분석: 넘길 파일(«이 작업의 파일 전부» — 사진 여러 장 = 한 시험지).
- * 차례는 쪽 순서에서 그 파일이 처음 나오는 자리다(뺀 쪽도 차례에는 든다 — 파일은 하나다).
- * 쪽 순서에 없는 파일은 가져온 차례로 뒤에 붙인다. 열 개를 넘어도 자르지 않는다 —
- * 무엇을 뺄지는 업로드 양식에서 선생님이 고른다(양식이 열 개 상한을 알린다).
- */
-export function studioFilesForExamAnalysis(
-  sources: readonly StudioBridgeSource[],
-  pageOrder: readonly StudioBridgePage[],
-): File[] {
-  const first = new Map<string, number>();
-  pageOrder.forEach((page, index) => {
-    if (!first.has(page.sourceId)) first.set(page.sourceId, index);
-  });
-  return sources
-    .map((source, index) => ({ source, index }))
-    .filter(({ source }) => source.kind !== "sample" && source.original)
-    .sort(
-      (a, b) =>
-        (first.get(a.source.id) ?? pageOrder.length + a.index) -
-        (first.get(b.source.id) ?? pageOrder.length + b.index),
-    )
-    .map(({ source }) => asFile(source.original!, source.name));
-}
-
-function asFile(blob: Blob, name: string): File {
-  return blob instanceof File && blob.name === name
-    ? blob
-    : new File([blob], name, { type: blob.type });
-}
-
 /** 기출분석이 받는 형식(mathlab `ALLOWED_EXTENSIONS` · `FILE_EXTENSIONS`) — 문제 추출도 다 연다. */
 const EXTENSION_OF_TYPE: Readonly<Record<string, string>> = {
   "application/pdf": "pdf",
@@ -141,7 +93,7 @@ function fileTitle(title: string): string {
 /**
  * 기출분석 → 문제 추출: 시험지 원본(비공개 버킷에서 읽은 것)을 문제 추출이 여는 파일로.
  * 이름은 시험지 제목 — 문제 추출의 «추출한 자료» 이름이 첫 파일 이름을 따른다. 여러 장이면 « (1)» « (2)» 를
- * 붙인다(mathlab 파일명 해석이 괄호 꼬리를 떼므로, 이 파일로 다시 [기출분석 하기]를 눌러도 제목이 그대로 읽힌다).
+ * 붙인다.
  * 형식은 저장소가 알려 준 것, 없으면 키의 확장자.
  */
 export function examPaperStudioFiles(

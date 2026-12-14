@@ -54,14 +54,11 @@ async function enter(device, board) {
   return page;
 }
 
-// PC 는 화면 맨 위부터, 폰은 시연 도구를 위로 밀어 두고 진행 줄이 화면 맨 위에 와요.
+// PC 는 화면 맨 위부터, 폰은 시연 도구를 위로 밀어 두고 본문(진행 표시 · 두 판)이 화면 맨 위에 와요.
 async function studentTop(page) {
   return page.evaluate(() => ({
     pageTop: window.visualViewport?.pageTop ?? 0,
-    segmentTop:
-      document
-        .querySelector('[aria-label="오늘의 차례"]')
-        ?.getBoundingClientRect().top ?? null,
+    segmentTop: document.querySelector("main")?.getBoundingClientRect().top ?? null,
   }));
 }
 
@@ -72,7 +69,7 @@ async function capture(page, name) {
   if (name.startsWith("phone"))
     assert(
       top.segmentTop !== null && top.segmentTop >= 0 && top.segmentTop < 24,
-      `${name}: 진행 줄이 화면 맨 위 ${top.segmentTop}`,
+      `${name}: 본문이 화면 맨 위 ${top.segmentTop}`,
     );
   else assert.equal(top.pageTop, 0, `${name}: 첫 화면 위치`);
   await sharp(screenshot)
@@ -119,7 +116,7 @@ async function measure(page, device, board, scene) {
     const boardHeading = page.getByRole("heading", {
       name: /^(풀 방정식|줄마다 쓴 힌트)$/,
     });
-    const left = await boardHeading.locator("../..").boundingBox();
+    const left = await boardHeading.locator("../../..").boundingBox();
     const right = await page
       .getByRole("region", { name: "지금 물음" })
       .boundingBox();
@@ -134,7 +131,7 @@ async function measure(page, device, board, scene) {
     await expect(input(page)).toHaveAttribute("inputmode", "none");
     const left = await page
       .getByRole("heading", { name: "풀 방정식" })
-      .locator("../..")
+      .locator("../../..")
       .boundingBox();
     const problem = await equations.first().boundingBox();
     assert(
@@ -291,7 +288,7 @@ async function keyboardAndComposition() {
     );
     const left = await page
       .getByRole("heading", { name: "풀 방정식" })
-      .locator("../..")
+      .locator("../../..")
       .boundingBox();
     const right = await page
       .getByRole("region", { name: "지금 물음" })

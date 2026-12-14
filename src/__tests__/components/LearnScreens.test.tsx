@@ -46,6 +46,7 @@ import {
 } from "@/components/learn/playerAdapter";
 import { StudentLoginForm } from "@/components/learn/StudentLoginForm";
 import { StudentPasswordForm } from "@/components/learn/StudentPasswordForm";
+import { TextbookVideo } from "@/components/learn/textbook/TextbookVideo";
 import { WatchScreen } from "@/components/learn/WatchScreen";
 import { STUDENT_LOGIN_MESSAGES } from "@/contracts/studentAccount.contract";
 
@@ -712,6 +713,74 @@ function playTo(fake: Fake, to: number) {
 const watchPosts = () => calls.filter((c) => c.url === "/api/learn/watch");
 
 describe("재생 (/learn/watch/<id> — 시안 sPlay)", () => {
+  it.each([false, true])(
+    "영상 위 단추와 아래 단추가 같은 재생·멈춤을 실행한다 (교재 QR: %s)",
+    async (textbook) => {
+      const fake = fakePlayer();
+      const create = fake.create;
+      const play = vi.fn();
+      const pause = vi.fn();
+      const { promise, resolve } = Promise.withResolvers<void>();
+      fake.create = async (input) => {
+        const handle = await create(input);
+        await promise;
+        return {
+          ...handle,
+          play: () => {
+            play();
+            handle.play();
+          },
+          pause: () => {
+            pause();
+            handle.pause();
+          },
+        };
+      };
+      render(
+        <Wrap fake={fake}>
+          {textbook ? (
+            <TextbookVideo
+              title="교재 해설"
+              video={{
+                state: "ready",
+                providerVideoId: "hifiLect006",
+                startSeconds: 10,
+                endSeconds: 30,
+              }}
+            />
+          ) : (
+            <WatchScreen lectureId={L.l5} />
+          )}
+        </Wrap>,
+      );
+      await waitFor(() => expect(fake.created).toBe(1));
+      const frameButton = screen.getAllByRole("button", { name: "재생" })[0]!;
+      expect(frameButton).toHaveAttribute("aria-label", "재생");
+      expect(frameButton).toBeDisabled();
+      fireEvent.click(frameButton);
+      expect(play).not.toHaveBeenCalled();
+
+      await act(async () => resolve());
+      if (textbook) fake.time = 30;
+      fireEvent.click(frameButton);
+      if (textbook) expect(fake.seekTo).toEqual([10]);
+      expect(play).toHaveBeenCalledTimes(1);
+      expect(frameButton).toHaveAccessibleName("멈춤");
+      fireEvent.click(screen.getByText(textbook ? "일시 정지" : "멈춤"));
+      expect(pause).toHaveBeenCalledTimes(1);
+      fireEvent.click(screen.getByText(textbook ? "해설 재생" : "재생"));
+      fireEvent.click(frameButton);
+      expect(play).toHaveBeenCalledTimes(2);
+      expect(pause).toHaveBeenCalledTimes(2);
+
+      act(() => fake.emit("error"));
+      expect(frameButton).toBeDisabled();
+      fireEvent.click(frameButton);
+      expect(play).toHaveBeenCalledTimes(2);
+      expect(screen.getByRole("button", { name: "다시 시도" })).toBeEnabled();
+    },
+  );
+
   it("가짜 재생기의 재생·숨김·종료를 증빙 순번으로 보낸다", async () => {
     const fake = fakePlayer();
     render(

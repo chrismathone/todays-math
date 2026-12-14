@@ -79,24 +79,15 @@ type Screen =
   | { kind: "paper"; id: string; autoStart?: boolean };
 
 export default function ExamAnalysisView({
-  initialUpload,
   onOpenInStudio,
 }: {
-  /**
-   * 문제 추출의 [기출분석 하기]가 넘긴 파일(검토서 §6 A안 · 원장님 2026-12-07) — 이 파일을 붙인 «시험지 업로드»로 연다.
-   * 처음 그릴 때만 읽는다(작업실은 그때 이 화면을 새로 그린다 — `key`). 취소하거나 올리면 다시 붙이지 않는다.
-   */
-  initialUpload?: readonly File[];
   /**
    * 시험지 원본을 «문제 추출»로 연다(같은 A안). 🔴 «문제 추출»과 «기출분석»이 둘 다 켜진 계정에만 작업실이 넘긴다 —
    * 없으면 [문제 추출로 열기]를 그리지 않는다.
    */
   onOpenInStudio?: (paperId: string) => void;
 } = {}) {
-  const [screen, setScreen] = useState<Screen>(
-    initialUpload?.length ? { kind: "upload" } : { kind: "papers" },
-  );
-  const [carried, setCarried] = useState(initialUpload);
+  const [screen, setScreen] = useState<Screen>({ kind: "papers" });
   // 목록이 알려 준다(지점이 없는 계정은 올리지 못한다). 처음 읽기 전에는 단추 자리를 비워 둔다.
   const [canUpload, setCanUpload] = useState<boolean | null>(null);
   const uid = useId();
@@ -138,15 +129,8 @@ export default function ExamAnalysisView({
         {screen.kind === "trends" && <SchoolTrendsPanel />}
         {screen.kind === "upload" && (
           <UploadForm
-            initialFiles={carried}
-            onDone={(id) => {
-              setCarried(undefined);
-              setScreen({ kind: "paper", id, autoStart: true });
-            }}
-            onCancel={() => {
-              setCarried(undefined);
-              setScreen({ kind: "papers" });
-            }}
+            onDone={(id) => setScreen({ kind: "paper", id, autoStart: true })}
+            onCancel={() => setScreen({ kind: "papers" })}
           />
         )}
       </section>

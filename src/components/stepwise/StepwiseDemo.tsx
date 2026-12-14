@@ -58,7 +58,7 @@ import {
   startWritingTwin,
   stopWritingTwin,
   submitWritten,
-  WRITING_HINT_NAMES,
+  writtenHintLabel,
   type WritingSession,
 } from "@/lib/stepwise/writing";
 import {
@@ -413,7 +413,8 @@ export function StepwiseDemo({ initialSeed }: { initialSeed: number }) {
   const [st, setSt] = useState<State>(() => freshState(initialSeed));
   const [view, setView] = useState<"student" | "teacher">("student");
   const [board, setBoard] = useState<Board>("chalk");
-  const [display, setDisplay] = useState<Display>("h1");
+  // 원장님 2026-12-14 «h3이 좋을듯» — 진행 표시의 기본은 칠판 구석(H3). H1 이름표 줄은 고르기에 남겨요.
+  const [display, setDisplay] = useState<Display>("h3");
   const fontId = useSyncExternalStore(subscribeFont, readFont, () => "default");
   const font = BOARD_FONTS.find((f) => f.id === fontId) ?? BOARD_FONTS[0]!;
   const pickFont = useCallback((id: string) => writeFont(id), []);
@@ -890,10 +891,14 @@ function WriteLines({
   className,
   text,
   delayMs = 0,
+  children,
 }: {
   className?: string;
+  /** 쓸 글 — children 이 있으면 다시 쓰기의 열쇠로만 써요. */
   text: string;
   delayMs?: number;
+  /** 여러 줄을 한 덩어리로 — 윗줄(접힌 줄까지)을 다 쓴 뒤 아랫줄을 써요. */
+  children?: React.ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -901,11 +906,20 @@ function WriteLines({
     if (!el || typeof el.animate !== "function") return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const box = el.getBoundingClientRect();
+    // 글자 상자만 모은다 — 감싼 div · KaTeX 받침 상자는 두 줄에 걸쳐 있어 두 줄을 한 줄로 묶어 버린다
+    // (원장님 2026-12-14 «한번에 생기게하지말고 윗줄부터 순서대로» — 접힌 둘째 줄이 첫 줄과 같이 써졌다).
     const range = document.createRange();
-    range.selectNodeContents(el);
+    const glyphs: DOMRect[] = [];
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (!n.textContent?.trim() || n.parentElement?.closest(".katex-mathml"))
+        continue;
+      range.selectNodeContents(n);
+      glyphs.push(...Array.from(range.getClientRects()));
+    }
     // 글자 상자를 줄로 묶는다 — 세로로 겹치면 같은 줄
     const rows: { top: number; bottom: number; right: number }[] = [];
-    for (const r of Array.from(range.getClientRects())) {
+    for (const r of glyphs) {
       if (r.width === 0 || r.height === 0) continue;
       const top = r.top - box.top;
       const bottom = r.bottom - box.top;
@@ -954,7 +968,7 @@ function WriteLines({
   }, [text, delayMs]);
   return (
     <div ref={ref} className={className}>
-      <Ink text={text} />
+      {children ?? <Ink text={text} />}
     </div>
   );
 }
@@ -1110,6 +1124,9 @@ function BoardFinish({ st }: { st: State }) {
             note={it.solutionNotes[i]}
             eq={l}
             circled={i === it.solution.length - 1}
+            delayMs={it.solution
+              .slice(0, i)
+              .reduce((t, e, k) => t + noteLineMs(it.solutionNotes[k], e), 0)}
           />
         ))}
       </ol>
@@ -1148,33 +1165,53 @@ function BoardFinish({ st }: { st: State }) {
           </span>
         </div>
         {/* 대입은 동그라미 친 보기에 두 쪽 값이 이미 있다 — 첫 줄(값)은 되풀이하지 않는다 */}
-        {(it.form === "substitute" ? it.explain.slice(1) : it.explain).map(
-          (line, i) => (
-            <div
-              key={i}
-              className={s.write}
-              style={writeStyle(line, 300 + i * 300)}
-            >
-              <Ink text={line} />
-            </div>
-          ),
-        )}
+        <ExplainLines
+          lines={it.form === "substitute" ? it.explain.slice(1) : it.explain}
+          delayMs={300}
+        />
       </div>
     );
   else if (it.type === "concept")
     body = (
       <div className={s.boardNote}>
-        {it.explain.map((line, i) => (
-          <div key={i} className={s.write} style={writeStyle(line, i * 300)}>
-            <Ink text={line} />
-          </div>
-        ))}
+        <ExplainLines lines={it.explain} />
       </div>
     );
   return <>{body}</>;
 }
 
+/**
+ * 판에 적는 설명 여러 줄 — 한꺼번에 생기지 않고 윗줄부터 차례로(원장님 2026-12-14 «한번에 생기게하지말고
+ * 윗줄부터 순서대로» · 11-27 과 같은 뜻). 접혀서 두 줄이 된 문장도 윗줄을 다 쓴 뒤 아랫줄을 써요.
+ */
+function ExplainLines({
+  lines,
+  delayMs = 0,
+}: {
+  lines: readonly string[];
+  delayMs?: number;
+}) {
+  return (
+    <WriteLines
+      className={s.explainLines}
+      text={lines.join("\n")}
+      delayMs={delayMs}
+    >
+      {lines.map((line, i) => (
+        <div key={i}>
+          <Ink text={line} />
+        </div>
+      ))}
+    </WriteLines>
+  );
+}
+
 /** 풀이 한 줄 — 쓴 규칙 · 한 일, 그 아래 식. 실제 풀이처럼. */
+/** 풀이 한 줄(규칙 줄 → 식 줄)을 다 쓰는 시간. */
+function noteLineMs(note: StepNote | undefined, eq: Eq): number {
+  return (note ? writeMs(note.rule + note.act) : 0) + writeMs(toLatex(eq));
+}
+
 function NoteLine({
   note,
   eq,
@@ -1182,7 +1219,10 @@ function NoteLine({
   tone,
   circled,
   auto,
+  delayMs = 0,
 }: {
+  /** 여러 줄을 한꺼번에 판에 올릴 때 — 윗줄을 다 쓴 뒤에 이 줄을 써요. */
+  delayMs?: number;
   note?: StepNote;
   eq: Eq;
   mark?: string;
@@ -1199,7 +1239,7 @@ function NoteLine({
         {note && (
           <span
             className={`${s.stepNote} ${s.write}`}
-            style={writeStyle(note.rule + note.act)}
+            style={writeStyle(note.rule + note.act, delayMs)}
           >
             {auto && <AiLabel />}
             <span className={s.rule}>{note.rule}</span> <Ink text={note.act} />
@@ -1207,7 +1247,10 @@ function NoteLine({
         )}
         <span
           className={`${s.lineMath} ${s.write}`}
-          style={writeStyle(toLatex(eq), note ? 450 : 0)}
+          style={writeStyle(
+            toLatex(eq),
+            delayMs + (note ? writeMs(note.rule + note.act) : 0),
+          )}
         >
           {circled ? (
             <span className={s.circled}>
@@ -2076,7 +2119,7 @@ function RecordLine({ r, item }: { r: QuestionRecord; item: RoundItem }) {
             틀린 줄 · <MathText text={attempts.map(m).join(" · ")} />
           </div>
         )}
-        {!twin && <p>연 힌트 · {WRITING_HINT_NAMES[hint]}</p>}
+        {!twin && <p>{writtenHintLabel(hint)}</p>}
         {outcome && (
           <p>쌍둥이 · {outcome === "solved" ? "풀었어요" : "멈췄어요"}</p>
         )}

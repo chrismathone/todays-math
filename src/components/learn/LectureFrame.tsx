@@ -11,10 +11,14 @@ export function LectureFrame({
   title,
   mini = false,
   children,
+  playback,
+  onRetry,
 }: {
   title: string;
   mini?: boolean;
   children?: ReactNode;
+  playback?: { playing: boolean; ready: boolean; toggle: () => void };
+  onRetry?: () => void;
 }) {
   return (
     <div className={mini ? `${s.frame} ${s.frameMini}` : s.frame}>
@@ -22,6 +26,23 @@ export function LectureFrame({
         <span className={s.frameTitle}>{title}</span>
       </div>
       {children}
+      {playback && (
+        <button
+          type="button"
+          className={s.frameToggle}
+          aria-label={playback.playing ? "멈춤" : "재생"}
+          disabled={!playback.ready}
+          onClick={playback.toggle}
+        />
+      )}
+      {onRetry && (
+        <div className={s.failed} role="alert">
+          <span>영상을 불러오지 못했습니다.</span>
+          <button type="button" className={s.playButton} onClick={onRetry}>
+            다시 시도
+          </button>
+        </div>
+      )}
     </div>
   );
 }
