@@ -197,7 +197,7 @@ export function advanceItem(
   switch (event.type) {
     case "listened":
       if (state.phase !== "listen") return reject("OUT_OF_ORDER");
-      // 수정안은 배속(최대 2배)이 있어 음원 길이보다 일찍 끝난다 — 이른 한계를 보지 않는다
+      // 수정안은 배속(최대 1.75배)이 있어 음원 길이보다 일찍 끝난다 — 이른 한계를 보지 않는다
       if (
         !state.policy.revised &&
         ms(now) <

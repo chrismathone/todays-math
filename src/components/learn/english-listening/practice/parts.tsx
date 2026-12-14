@@ -124,9 +124,9 @@ export function ListenLine({
   );
 }
 
-export const PLAYBACK_RATES = [0.5, 1, 1.5, 2] as const;
+export const PLAYBACK_RATES = [0.5, 1, 1.5, 1.75] as const;
 
-/** 수정안의 배속 — 0.5 · 1 · 1.5 · 2(원장님 2026-12-14). 값은 재생기가 쥔다(문항 · 단계를 넘어도 그대로) */
+/** 수정안의 배속 — 0.5 · 1 · 1.5 · 1.75(원장님 2026-12-14 · 2배속은 뺌). 값은 재생기가 쥔다(문항 · 단계를 넘어도 그대로) */
 export function SpeedPicker({
   player,
 }: {
