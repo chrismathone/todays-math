@@ -225,7 +225,10 @@ export default function AdminAccounts({
         계정 관리로 바로가기
       </a>
       {embedded ? null : <AdminHeader identity={identity} />}
-      <div className={embedded ? undefined : s.main} id="admin-main">
+      <div
+        className={embedded ? s.accountsPage : `${s.main} ${s.accountsPage}`}
+        id="admin-main"
+      >
         <div className={s.titleRow}>
           <div>
             <p className={s.eyebrow}>ADMIN / ACCOUNTS</p>
@@ -252,36 +255,31 @@ export default function AdminAccounts({
                 id: "all",
                 label: "전체 계정",
                 value: result?.meta.counts.all,
-                hint: "활성 목록",
               },
               {
                 id: "pending",
                 label: "승인 대기",
                 value: result?.meta.counts.pending,
-                hint: "검토 필요",
               },
               {
                 id: "approved",
                 label: "승인 완료",
                 value: result?.meta.counts.approved,
-                hint: "사용 가능",
               },
               {
                 id: "suspended",
                 label: "정지 계정",
                 value: result?.meta.lifecycleCounts?.suspended,
-                hint: "접속 중지",
               },
             ] as const
           ).map((item) => (
             <div key={item.id} className={s.summaryCard}>
               <span>{item.label}</span>
               <strong>{item.value?.toLocaleString("ko-KR") ?? "—"}</strong>
-              <small>{item.hint}</small>
             </div>
           ))}
         </section>
-        <div className={s.workspace}>
+        <div className={s.accountWorkspace}>
           <section className={s.directory} aria-labelledby="directory-title">
             <div className={s.directoryHeading}>
               <h2 id="directory-title">가입 계정</h2>
@@ -519,7 +517,9 @@ export default function AdminAccounts({
           </section>
           <div
             id="account-detail"
-            className={s.detailSlot}
+            className={
+              selected ? `${s.detailSlot} ${s.openAccountReview}` : s.detailSlot
+            }
             onKeyDown={(event) => {
               if (event.key === "Escape" && !locked && selected) {
                 event.preventDefault();
@@ -573,13 +573,9 @@ export default function AdminAccounts({
                 </span>
                 <h2>검토할 계정을 선택하세요</h2>
                 <p>
-                  승인 상태와 사용 가능한 메뉴를
-                  <br />
-                  이곳에서 함께 확인할 수 있습니다.
+                  계정 목록에서 ‘검토’를 누르면 계정과 메뉴 설정을 확인할 수
+                  있습니다.
                 </p>
-                <span className={s.placeholderFoot}>
-                  계정 목록에서 ‘검토’를 눌러주세요.
-                </span>
               </section>
             )}
           </div>
