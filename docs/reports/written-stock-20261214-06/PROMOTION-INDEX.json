@@ -1,0 +1,262 @@
+{
+  "previousCandidates": 917,
+  "previousReproducible": 902,
+  "newlyReproducible": 9,
+  "cumulativeReproducible": 911,
+  "objectiveCandidates": 228,
+  "objectiveFingerprint": "3f8ed89cc910c7b4aea8f19c1dec9617a3c9559760dad3ab447333ea3aa50b7d",
+  "previousProofReused": 902,
+  "outsideRegistry": [
+    {
+      "familyId": "study-middle-dependent-formula-min-time",
+      "reason": "기존 채택 등록부 대상 밖"
+    },
+    {
+      "familyId": "study-middle-signed-inverse-trapezoid",
+      "reason": "기존 채택 등록부 대상 밖"
+    },
+    {
+      "familyId": "study-middle-two-work-rates",
+      "reason": "기존 채택 등록부 대상 밖"
+    },
+    {
+      "familyId": "study-middle-linear-fuel-model",
+      "reason": "기존 채택 등록부 대상 밖"
+    },
+    {
+      "familyId": "study-middle-stopped-travel",
+      "reason": "기존 채택 등록부 대상 밖"
+    },
+    {
+      "familyId": "legacy:native:m3-quadratic-domain-r1",
+      "reason": "기존 채택 등록부 대상 밖"
+    }
+  ],
+  "registration": [
+    {
+      "previousStockId": "reasoning:6bb2350aa4837a930508056a9b30c10ae16e68dc472fd2f22de372b5af9db8a6",
+      "previousSource": "written-stock-20261214-05",
+      "familyId": "reasoning-m1-stock-histogram-two-scale-audit",
+      "familyVersion": "1-1048887aba30",
+      "stockId": "reasoning:f7f507656b39f1d7a92ef11787036ed0c324cef1db916e6c1d2f65d8c1062ade",
+      "lessonKey": "중1::8. 통계::히스토그램",
+      "contentDigest": "02f39472f2233f23df6f67059c5de4cdcf02aa1f95ecd6bdde35a02c13c0e5c8",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "총인원으로 서로 다른 세로 눈금 복원하기",
+          "cases": 6
+        },
+        {
+          "branch": "알려진 막대 한 개와 총인원으로 빠진 막대 복원하기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 2,
+      "rotationObjectiveComparisons": 24,
+      "rotationObjectiveSignals": []
+    },
+    {
+      "previousStockId": "reasoning:7fafcc83770659b8dd851b90249eef580984f8f4fe2bca111855fe1f53e9155c",
+      "previousSource": "written-stock-20261214-05",
+      "familyId": "reasoning-m1-stock-frequency-collinear-correction",
+      "familyVersion": "1-d8bfd9053b48",
+      "stockId": "reasoning:22fef14e62431ef1a1b69b5c17bd321f90bf53dd3285cb0fc2b02c81b0518226",
+      "lessonKey": "중1::8. 통계::도수분포다각형",
+      "contentDigest": "37a1b0f1565a4e5e76f823949a023703d42f4bd1e596f7d0dcad924cc219fd3d",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "하나 틀린 도수의 위치 가려내기",
+          "cases": 6
+        },
+        {
+          "branch": "양 끝점 사이 두 개의 보이지 않는 도수 복원하기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 2,
+      "rotationObjectiveComparisons": 24,
+      "rotationObjectiveSignals": []
+    },
+    {
+      "previousStockId": "reasoning:9558b50d6b73e66b1e4d639e325ba33dea312451327d3270bdeac1c95f7e68c6",
+      "previousSource": "written-stock-20261214-05",
+      "familyId": "reasoning-m1-stock-relative-pooling-reversal",
+      "familyVersion": "1-ae7f5b27847e",
+      "stockId": "reasoning:1818e91d93b715f5653832268f78d21c70530b09a7ba10df0b5f4278be4c8958",
+      "lessonKey": "중1::8. 통계::상대도수",
+      "contentDigest": "199d7daef3038bf2e1d94d304a7fd5aa3011646214bba6ef4bdc1b27deed3bb9",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "모둠별 대소가 합친 뒤 뒤집히는지 판단하기",
+          "cases": 6
+        },
+        {
+          "branch": "합친 상대도수에서 한 모둠의 도수 복원하기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 2,
+      "rotationObjectiveComparisons": 24,
+      "rotationObjectiveSignals": []
+    },
+    {
+      "previousStockId": "reasoning:bc3ebfec9311479e26db7053db024cdf3900d82670a547949f997660895ed5a8",
+      "previousSource": "written-stock-20261214-05",
+      "familyId": "reasoning-m2-stock-two-mean-thresholds",
+      "familyVersion": "1-4b5103ae8d3b",
+      "stockId": "reasoning:1b76a50214c289378a024b20904dd93e7edfd13847185e01601e721a0cd39939",
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(수, 평균, 정가)",
+      "contentDigest": "e7ac534a834f79656053fc7c57240a16f604b6fd5c88ec9540a34c0d1b3f1aad",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "첫 조건으로 제거할 최저 점수를 결정하기",
+          "cases": 6
+        },
+        {
+          "branch": "한 점수 제거 전후 평균의 대소를 비교하기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 1,
+      "rotationObjectiveComparisons": 12,
+      "rotationObjectiveSignals": []
+    },
+    {
+      "previousStockId": "reasoning:9297723d49efad45316c513ac773b1d74b8bcaef88734dbbd6c4253cc81ffaec",
+      "previousSource": "written-stock-20261214-05",
+      "familyId": "reasoning-m2-stock-included-visits-budget",
+      "familyVersion": "1-e0b626353b1a",
+      "stockId": "reasoning:db99c3eed849e6e6748709a72bc4b1636aa74805297efc3a3f4d9f058566b287",
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(개수, 예금액, 유리한 방법)",
+      "contentDigest": "81e533bd79fb32a30fcd0ee3d942ea191b0583f27e6c4d6abece7409d7e7e12d",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "포함 횟수 안팎에서 저렴하고 예산에 맞는 횟수 찾기",
+          "cases": 6
+        },
+        {
+          "branch": "할인 시작 직전·직후와 동점 횟수 비교하기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 1,
+      "rotationObjectiveComparisons": 12,
+      "rotationObjectiveSignals": []
+    },
+    {
+      "previousStockId": "reasoning:31c3b243589ddc469f70636ce294d0fea1c98e567434ea6422f48605e49e4e31",
+      "previousSource": "written-stock-20261214-05",
+      "familyId": "reasoning-m2-stock-replace-same-mass-salt-range",
+      "familyVersion": "1-ecb38713f639",
+      "stockId": "reasoning:d7d6909df344ecdeff1f78b7ad701a301cfd350ac411c867e7c70c446c3d2292",
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(농도)",
+      "contentDigest": "7c86800306c5402296f0fdc223daf072e6eacf5c86e2ce09a1bb6941738b8626",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "같은 무게의 소금물을 교체해 농도 경계 구하기",
+          "cases": 6
+        },
+        {
+          "branch": "같은 무게의 물만 증발시켜 순증 농도 구하기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 1,
+      "rotationObjectiveComparisons": 12,
+      "rotationObjectiveSignals": []
+    },
+    {
+      "previousStockId": "reasoning:be5b86193c505be7a45e53441037c7a847f1c67067f15e1e00ec3c4b10448911",
+      "previousSource": "written-stock-20261214-05",
+      "familyId": "reasoning-m3-stock-parallel-chords-signed-separation",
+      "familyVersion": "1-eb7a192ce304",
+      "stockId": "reasoning:aca79006b3b01c5ee1e57965535835bbfb49372f9e346b3868229652d0025e06",
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "contentDigest": "919f68918db7fe963bb596a77a2ffc8a6b0474b5db39e624d802550078aef401",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "두 현의 길이에서 간격 후보와 배치 고르기",
+          "cases": 6
+        },
+        {
+          "branch": "간격이 정해질 때 가능한 거리와 길이 구별하기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 3,
+      "rotationObjectiveComparisons": 36,
+      "rotationObjectiveSignals": []
+    },
+    {
+      "previousStockId": "reasoning:15f1e01bd24bae47a416b07d6c70233025a622f31425ad60f4ef357a45bc5e28",
+      "previousSource": "written-stock-20261214-05",
+      "familyId": "reasoning-m3-stock-arc-observers-two-sides",
+      "familyVersion": "1-552c500a2e4c",
+      "stockId": "reasoning:d47db6e6dba92af18aa0fb7da4a26aabacf9a42ceb841ad68dcd2943144176fe",
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "contentDigest": "a43305c323886575152cffb010eac30731d9cdc7222501cb5997e8ea77a21a0d",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "관찰각에서 관찰점의 호와 길이 복원하기",
+          "cases": 6
+        },
+        {
+          "branch": "짧은 호와 긴 호의 비로 가능한 관찰각 판단하기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 1,
+      "rotationObjectiveComparisons": 12,
+      "rotationObjectiveSignals": []
+    },
+    {
+      "previousStockId": "reasoning:ad7c73ea2aa915f139bac6a038a2e02ffc6d1e049b2454e4b5fa0ea3b1ce61d0",
+      "previousSource": "written-stock-20261214-05",
+      "familyId": "reasoning-m3-stock-cyclic-opposite-angles-split",
+      "familyVersion": "1-06d83fe6140c",
+      "stockId": "reasoning:f7cc24b2d7100e8c7e9551c11f9fe566dace5cbabf8c93096cfebbac5373a271",
+      "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+      "contentDigest": "da2ebc19ee0c3b28b09e5bfe3a82fab3e45a8e08348da6e7d685e997aab8f93d",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "마주 보는 각을 먼저 정하고 두 삼각형에서 각 복원하기",
+          "cases": 6
+        },
+        {
+          "branch": "대각선 한쪽의 미지 각이 내접 조건을 맞추는지 판별하기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 2,
+      "rotationObjectiveComparisons": 24,
+      "rotationObjectiveSignals": []
+    }
+  ]
+}

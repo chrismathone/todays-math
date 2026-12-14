@@ -1,0 +1,306 @@
+{
+  "grade": "중2",
+  "fingerprint": "292cf4af7eee9110ca15374de4b6793958c5240daed0e3c8182d9a035d3274bd",
+  "bank": {
+    "observedAt": "2026-12-14T07:49:04.162Z",
+    "isolation": "repeatable read, read only",
+    "eligibleStatements": 2090,
+    "unclassified": 3,
+    "cells": [
+      {
+        "lessonKey": "중2::1. 수와 식::순환소수",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::1. 수와 식::순환소수",
+        "difficulty": "응용",
+        "bankRows": 2,
+        "distinctBank": 2
+      },
+      {
+        "lessonKey": "중2::1. 수와 식::순환소수",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::1. 수와 식::순환소수",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::1. 수와 식::순환소수",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::3. 방정식::연립방정식의 풀이의 응용",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::3. 방정식::연립방정식의 풀이의 응용",
+        "difficulty": "응용",
+        "bankRows": 3,
+        "distinctBank": 3
+      },
+      {
+        "lessonKey": "중2::3. 방정식::연립방정식의 풀이의 응용",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::3. 방정식::연립방정식의 풀이의 응용",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::3. 방정식::연립방정식의 풀이의 응용",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::5. 도형의 성질::평행선과 삼각형의 넓이",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::5. 도형의 성질::평행선과 삼각형의 넓이",
+        "difficulty": "응용",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::5. 도형의 성질::평행선과 삼각형의 넓이",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::5. 도형의 성질::평행선과 삼각형의 넓이",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::5. 도형의 성질::평행선과 삼각형의 넓이",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::9. 확률::확률의 계산",
+        "difficulty": "기본",
+        "bankRows": 1,
+        "distinctBank": 1
+      },
+      {
+        "lessonKey": "중2::9. 확률::확률의 계산",
+        "difficulty": "응용",
+        "bankRows": 10,
+        "distinctBank": 9
+      },
+      {
+        "lessonKey": "중2::9. 확률::확률의 계산",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::9. 확률::확률의 계산",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::9. 확률::확률의 계산",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리의 활용",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리의 활용",
+        "difficulty": "응용",
+        "bankRows": 7,
+        "distinctBank": 7
+      },
+      {
+        "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리의 활용",
+        "difficulty": "심화하",
+        "bankRows": 1,
+        "distinctBank": 1
+      },
+      {
+        "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리의 활용",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리의 활용",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리",
+        "difficulty": "기본",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리",
+        "difficulty": "응용",
+        "bankRows": 3,
+        "distinctBank": 3
+      },
+      {
+        "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리",
+        "difficulty": "심화하",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리",
+        "difficulty": "심화중",
+        "bankRows": 0,
+        "distinctBank": 0
+      },
+      {
+        "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리",
+        "difficulty": "심화상",
+        "bankRows": 0,
+        "distinctBank": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "id": "reasoning:12afa8ca2df14621ff17dc196eb52bc8e5627e065984026502effab5e4a2f9c6",
+        "scanned": 310,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:dfd05657092642098b0df1412fa349b10a72ea83d2985e5217e7b0fcd094bda5",
+        "scanned": 535,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:4f9e836a0e9fc988133ac88c1ae68cac027fc63932fb01687eb35826490d9827",
+        "scanned": 535,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:23e66a59245e9b4fd61b17f0bbf817078b4aed22c918ca82920c8c51fd9ccd4c",
+        "scanned": 502,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:64998d942eb7106844aeed06984aeec6532316a7735883c70127c1df51c07ddb",
+        "scanned": 321,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:4f37f38b84ecd6d54e0558a640424c4f6883c86597adf0265fd22ece964e3e10",
+        "scanned": 197,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:0a25ce8ff7d545743047e326e124681de523e62343ebbdfcf40fce802af77e18",
+        "scanned": 197,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:ce38bd94fe007412417e599a0a708d8fe7e1f73e9ae379265a140940bf9e4d33",
+        "scanned": 197,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:61ed97151a1be1068678da915d26278ab739d0b4af050fcdc7671d21ba4db5de",
+        "scanned": 197,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:62c704562fc1770c37d085e3e808207c22932c3eeaaf6963b247d9a236794b0d",
+        "scanned": 197,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:1732f091f57115f5ddc6c789db9de3581e95cd1f9990de74ee3466d4c5fc7b5d",
+        "scanned": 197,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:d1d086d9df5c8ca9262b17a38135513b27b1c18e24b32c71ce499181ca11be30",
+        "scanned": 225,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:6af2887008e6e0de07ab9965f60f5592197af11e37715495533ff9ab6a451739",
+        "scanned": 225,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      {
+        "id": "reasoning:4a135fb11c0c1889e9386196d794b9a27b73940d2183d73786088734de082011",
+        "scanned": 225,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      }
+    ]
+  }
+}
