@@ -53,3 +53,13 @@ test("a distractor or shared formula alone cannot classify a task shape", () => 
     false,
   );
 });
+
+test("a change of surface wording still raises a mathematical role for review", () => {
+  const a = keys(
+    "정다각형의 외각을 더하다 한 곳에서 내각을 대신 적었다. 변의 수를 구하시오.",
+  );
+  const b = keys(
+    "정다각형에서 외각 합을 재는 실험에 내각 하나를 잘못 포함시켰다. 이 도형이 몇 각형인지 고르시오.",
+  );
+  assert.equal(possibleRepeat(a, b), "task-shape-review");
+});

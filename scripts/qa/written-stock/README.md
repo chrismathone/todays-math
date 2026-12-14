@@ -15,3 +15,18 @@ node --conditions=react-server --import tsx --test scripts/qa/written-stock/shap
 ```
 
 `bank-borderline`은 유사한 문장, 같은 발문에 붙은 그림, 또는 관계·미지수·추론 검토 신호다. 사람이 확인하기 전에는 재고에서 차감하지 않는다. 문장과 구조 단서는 다른 표현의 수학적 동치를 완전하게 판정할 수 없으므로 검토자는 발문과 풀이 구조를 함께 확인한다. `remaining`은 후보가 모두 검수를 통과할 때 이 배치의 기준 재고에서 추가로 필요한 수다. 운영에서 당장 필요한 수는 `before`다. 이 명령에는 등록이나 승인 동작이 없다.
+
+## 중등 전체 생성기 대조
+
+`expand.ts`는 중등 서술형을 내는 전체 등록부를 읽는다. 유한 생성기는 전 사례를, 표본 생성기는 선언된 시도 범위를 확인한다. 독립 풀이와 채점 근거를 검증한 사례만 은행과 대조한다. 결과가 바뀐 숫자 변형과 구조 차이가 확인되지 않은 같은 문형의 사례를 보류한다. 같은 문형에서 조건의 종류가 다르다는 근거가 있으면 `additionalRoles`에 사례별 근거를 기록한다.
+
+이전 검토본을 기준으로 지정하면 기존 문항 ID가 이번 순증에 들어가지 않는다. `REVIEW.md`에서 난도별 누적 수, `DEFICITS.csv`에서 차시별 은행 재고·이전 확보·순증·누적·부족 수, `batch.json`에서 생성기별 순회 결과와 문항별 검토 신호·후속 설계를 볼 수 있다. 학년별 검토본의 풀이 문단은 번호를 붙이지 않는다. 문항 원본의 풀이는 계약 검증 뒤에 검토용 문단으로 출력한다.
+
+```sh
+node --conditions=react-server --env-file=<existing-local-env> --import tsx scripts/qa/written-stock/expand.ts bank .qa-artifacts/<next-tag> .qa-artifacts/<first-tag>
+node --conditions=react-server --import tsx scripts/qa/written-stock/expand.ts review .qa-artifacts/<next-tag> .qa-artifacts/<first-tag>
+node --conditions=react-server --env-file=<existing-local-env> --import tsx scripts/qa/written-stock/checkPrototypes.ts .qa-artifacts/<next-tag>
+node --conditions=react-server --import tsx scripts/qa/written-stock/expand.ts review .qa-artifacts/<next-tag> .qa-artifacts/<first-tag>
+```
+
+새 문형 초안의 개별 대조는 `PROTOTYPES.md`와 `PROTOTYPES.json`에 남긴다. 마지막 오프라인 실행에서 은행과 누적 후보 대조를 통과한 초안만 순증의 새 문형 칸에 합산한다.

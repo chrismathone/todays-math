@@ -16,7 +16,7 @@ export type BankProbe = {
   id: string;
   lessonKey: string;
   keys: StatementKeys;
-  cues: CueGroups;
+  cues?: CueGroups;
 };
 
 function uniqueQuestions(rows: readonly [string, string][]) {
@@ -118,7 +118,11 @@ export async function readBank(
             if (match === "numeric-stem") result.numericStem++;
             if (match === "diagram-review") result.diagram++;
             if (match === "similar-wording") result.wording++;
-            if (matchesTaskShape(probe.cues, row.content)) result.taskShape++;
+            if (
+              match === "task-shape-review" ||
+              (probe.cues && matchesTaskShape(probe.cues, row.content))
+            )
+              result.taskShape++;
           }
         }
         comparisons.push(...results);

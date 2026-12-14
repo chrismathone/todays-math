@@ -1,6 +1,7 @@
 import { normalizeTaskText, sha256 } from "@/lib/examStudy/identity";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 import { textbookVarietyKeys } from "@/lib/textbook/server/quickCreate/variety";
+import { taskRoles } from "./taskRoles";
 
 export type TaskShape = {
   givens: string;
@@ -53,10 +54,40 @@ export function statementKeys(row: Statement) {
     .replace(/\d+(?:\.\d+)?/gu, "#")
     .replace(responseOnly, "")
     .replace(/[\s$`.,!?]/gu, "");
+  // Fold common typesetting and response language while keeping the displayed
+  // relation, inequality direction, variable positions and conceptual choices.
+  const core = prose.replace(
+    /(?:[.!?]\s*|,\s*|\s+)(?:(?:그|풀이|계산|구한)\s*)?(?:과정|이유|근거)(?:를|을)\s*(?:쓰시오|설명하시오|설명하세요|쓰세요)[.!?]?$/u,
+    "",
+  );
+  const structure = sha256(
+    core
+      .replace(/\\(?:mathrm|mathbf|mathit)\{([A-Za-z]+)\}/gu, "$1")
+      .replace(/\\[dt]frac\b/gu, "\\frac")
+      .replace(/\\(?:leq?|geq?)\b/gu, (m) => (m.startsWith("\\l") ? "≤" : "≥"))
+      .replace(/\\longleftrightarrow|\\leftrightarrow/gu, "↔")
+      .replace(/대하여|대해/gu, "대해")
+      .replace(/구하시오|구하세요|구하여라|구해라|구해 봐/gu, "구함")
+      .replace(/설명하시오|설명하세요|설명해 봐|설명하여라/gu, "설명함")
+      .replace(
+        /\^\s*(?:\{\s*(-?\d+)\s*\}|(-?\d+))|\d+(?:\.\d+)?/gu,
+        (_, brace: string | undefined, bare: string | undefined) =>
+          brace !== undefined || bare !== undefined ? `^${brace ?? bare}` : "#",
+      )
+      .replace(/[\s$`.,!?]/gu, ""),
+  );
   const grams = new Set<string>();
   for (let i = 0; i < comparable.length - 2; i++)
     grams.add(comparable.slice(i, i + 3));
-  return { stem, figure, representation, comparable, grams };
+  return {
+    stem,
+    figure,
+    representation,
+    comparable,
+    structure,
+    grams,
+    roles: taskRoles(prose),
+  };
 }
 
 export type StatementKeys = ReturnType<typeof statementKeys>;
@@ -73,14 +104,19 @@ export function matchesTaskShape(cues: CueGroups, content: string) {
 export function similarity(a: StatementKeys, b: StatementKeys) {
   if (a.comparable === b.comparable) return 1;
   if (!a.grams.size || !b.grams.size) return 0;
+  const [small, large] =
+    a.grams.size < b.grams.size ? [a.grams, b.grams] : [b.grams, a.grams];
+  if ((2 * small.size) / (small.size + large.size) < 0.78) return 0;
   let common = 0;
-  for (const gram of a.grams) if (b.grams.has(gram)) common++;
+  for (const gram of small) if (large.has(gram)) common++;
   return (2 * common) / (a.grams.size + b.grams.size);
 }
 
 export function possibleRepeat(a: StatementKeys, b: StatementKeys) {
-  if (a.stem === b.stem)
+  if (a.stem === b.stem || a.structure === b.structure)
     return a.figure || b.figure ? "diagram-review" : "numeric-stem";
+  if (a.roles.some((role) => b.roles.includes(role)))
+    return "task-shape-review";
   // This is a review cue only. Even a very similar sentence can move a
   // variable to a different known/unknown role or give different choices.
   return similarity(a, b) >= 0.78 ? "similar-wording" : null;
