@@ -1,0 +1,1570 @@
+{
+  "bankObservedAt": "2026-12-14T07:25:16.791Z",
+  "objectiveCandidates": 198,
+  "objectiveFingerprint": "4b1c99895ede60066d139a6babaf0138ac4fdafec3408f65cc29aa3a5a8a75bf",
+  "bankCheckpoints": [
+    "2026-12-14T07:25:15.783Z",
+    "2026-12-14T07:25:16.136Z",
+    "2026-12-14T07:25:16.791Z"
+  ],
+  "summary": {
+    "sourceBatch": "written-stock-20261214-m1-m3-02",
+    "previous": 908,
+    "added": 9,
+    "cumulative": 917,
+    "retainedBatch": "written-stock-20261214-m1-m3-03 · written-stock-20261214-04",
+    "remainingByGrade": [
+      {
+        "grade": "중1",
+        "prior": 2160,
+        "current": 2157,
+        "candidateCells": 260,
+        "targetMetCells": 0,
+        "remainingCells": 260,
+        "lowCandidateCells": 52,
+        "lowRemainingCells": 52
+      },
+      {
+        "grade": "중2",
+        "prior": 2322,
+        "current": 2319,
+        "candidateCells": 279,
+        "targetMetCells": 4,
+        "remainingCells": 276,
+        "lowCandidateCells": 56,
+        "lowRemainingCells": 56
+      },
+      {
+        "grade": "중3",
+        "prior": 890,
+        "current": 887,
+        "candidateCells": 110,
+        "targetMetCells": 1,
+        "remainingCells": 109,
+        "lowCandidateCells": 22,
+        "lowRemainingCells": 22
+      }
+    ],
+    "priorRemaining": 5372,
+    "remaining": 5363,
+    "byLesson": [
+      {
+        "lessonKey": "중1::8. 통계::히스토그램",
+        "previous": 1,
+        "added": 1,
+        "cumulative": 2
+      },
+      {
+        "lessonKey": "중1::8. 통계::도수분포다각형",
+        "previous": 1,
+        "added": 1,
+        "cumulative": 2
+      },
+      {
+        "lessonKey": "중1::8. 통계::상대도수",
+        "previous": 1,
+        "added": 1,
+        "cumulative": 2
+      },
+      {
+        "lessonKey": "중2::2. 부등식::일차부등식의 활용(수, 평균, 정가)",
+        "previous": 1,
+        "added": 1,
+        "cumulative": 2
+      },
+      {
+        "lessonKey": "중2::2. 부등식::일차부등식의 활용(개수, 예금액, 유리한 방법)",
+        "previous": 1,
+        "added": 1,
+        "cumulative": 2
+      },
+      {
+        "lessonKey": "중2::2. 부등식::일차부등식의 활용(농도)",
+        "previous": 1,
+        "added": 1,
+        "cumulative": 2
+      },
+      {
+        "lessonKey": "중3::6. 원의 성질::원과 현",
+        "previous": 1,
+        "added": 1,
+        "cumulative": 2
+      },
+      {
+        "lessonKey": "중3::6. 원의 성질::원주각",
+        "previous": 1,
+        "added": 1,
+        "cumulative": 2
+      },
+      {
+        "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+        "previous": 1,
+        "added": 1,
+        "cumulative": 2
+      }
+    ]
+  },
+  "bankIsolation": "repeatable read, read only",
+  "candidates": [
+    {
+      "id": "reasoning:6bb2350aa4837a930508056a9b30c10ae16e68dc472fd2f22de372b5af9db8a6",
+      "lessonKey": "중1::8. 통계::히스토그램",
+      "difficulty": "심화하",
+      "familyId": "reasoning-stock-m1-histogram-two-scale-audit",
+      "familyVersion": "1-0321fef92cf7",
+      "digest": "02f39472f2233f23df6f67059c5de4cdcf02aa1f95ecd6bdde35a02c13c0e5c8",
+      "grade": "중1",
+      "title": "세로 눈금이 지워진 두 히스토그램 비교",
+      "anchors": [
+        "m1-08-04-c1",
+        "m1-08-04-c2"
+      ],
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "shape": {
+        "givens": "같은 계급과 서로 다른 세로 눈금을 사용한 두 히스토그램의 높이와 총인원",
+        "unknown": "두 세로축 단위와 가운데 계급의 실제 도수 비교",
+        "reasoning": "전체 높이로 각 눈금의 단위를 복원한 뒤 막대의 육안 높이와 실제 도수를 따로 판정한다."
+      },
+      "distinction": "02의 넓이 문형은 가로 계급의 폭을 찾아 막대 넓이를 해석한다. 여기서는 세로 눈금이 서로 달라 가로 폭이 같아도 막대 높이만으로 도수의 대소를 판단할 수 없다.",
+      "previousSecured": 1,
+      "parameters": {
+        "statement": "가 반과 나 반의 같은 세 계급을 히스토그램으로 그렸다. 가 반의 막대 높이는 왼쪽부터 $2,3,4$칸이고 전체는 $27$명이다. 나 반의 높이는 $2,4,5$칸이고 전체는 $22$명이다. 각각의 세로축은 한 칸이 나타내는 인원수가 일정하다. 두 히스토그램에서 세로 한 칸이 몇 명인지 구하시오. ‘나 반의 가운데 막대가 더 높아서 나 반의 가운데 계급 도수가 더 크다.’라는 주장도 확인하시오."
+      },
+      "difficultyBasis": [
+        "한 그래프 안에서는 도수에 대한 세로 눈금의 간격이 일정하나 그래프 사이에는 단위가 다를 수 있다."
+      ],
+      "content": "가 반과 나 반의 같은 세 계급을 히스토그램으로 그렸다. 가 반의 막대 높이는 왼쪽부터 $2,3,4$칸이고 전체는 $27$명이다. 나 반의 높이는 $2,4,5$칸이고 전체는 $22$명이다. 각각의 세로축은 한 칸이 나타내는 인원수가 일정하다. 두 히스토그램에서 세로 한 칸이 몇 명인지 구하시오. ‘나 반의 가운데 막대가 더 높아서 나 반의 가운데 계급 도수가 더 크다.’라는 주장도 확인하시오.",
+      "answer": "가 반의 한 칸은 $3$명이고 나 반의 한 칸은 $2$명이다. 가운데 계급은 가 반이 $9$명, 나 반이 $8$명이므로 주장은 틀리다.",
+      "solution": "한 히스토그램의 모든 막대에 같은 세로 단위가 적용되므로 높이의 칸 수를 더한 뒤 전체 인원과 비교한다.\n\n가 반의 칸 수 합은 $2+3+4=9$이다. 전체가 $27$명이므로 한 칸은 $27\\div9=3$명이다.\n\n나 반의 칸 수 합은 $2+4+5=11$이다. 전체가 $22$명이므로 한 칸은 $22\\div11=2$명이다.\n\n가운데 계급은 가 반이 $3\\times3=9$명이고 나 반이 $4\\times2=8$명이다.\n\n나 반의 막대는 칸 수로 더 높지만 한 칸의 단위가 더 작다. 실제 도수는 가 반이 더 크므로 주장은 틀리다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "가 반의 칸 수 합 $9$와 나 반의 칸 수 합 $11$에서 한 칸이 각각 $3$명과 $2$명임을 구한다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "각 반의 한 칸 단위를 문자로 두어 전체 도수를 나타낸다."
+            ],
+            "errors": [
+              "두 그래프의 한 칸이 같은 인원수를 뜻한다고 가정한다."
+            ],
+            "scoring": {
+              "full": "가 반의 칸 수 합 $9$와 나 반의 칸 수 합 $11$에서 한 칸이 각각 $3$명과 $2$명임을 구한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한 반의 눈금 단위만 바르게 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "가운데 도수 $9$명과 $8$명을 비교하여 주장이 틀림을 설명한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "두 그래프의 세로축을 한 칸에 한 명으로 맞춰도 된다."
+            ],
+            "errors": [
+              "높이의 칸 수 $3$과 $4$를 그대로 인원수로 비교한다."
+            ],
+            "scoring": {
+              "full": "가운데 도수 $9$명과 $8$명을 비교하여 주장이 틀림을 설명한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한 반의 가운데 도수만 정확히 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "가 반의 한 칸은 $3$명이고 나 반의 한 칸은 $2$명이다. 가운데 계급은 가 반이 $9$명, 나 반이 $8$명이므로 주장은 틀리다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "bank": {
+        "id": "reasoning:6bb2350aa4837a930508056a9b30c10ae16e68dc472fd2f22de372b5af9db8a6",
+        "scanned": 220,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "stockMatches": [],
+      "objectiveCheck": {
+        "compared": 2,
+        "matches": []
+      },
+      "draftMatches": [],
+      "stockCompared": 5,
+      "cueGroups": [
+        [
+          "히스토그램",
+          "눈금|세로축"
+        ],
+        [
+          "한 칸",
+          "두 반|가 반|나 반"
+        ],
+        [
+          "가운데",
+          "높|비교"
+        ]
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "reasoning:7fafcc83770659b8dd851b90249eef580984f8f4fe2bca111855fe1f53e9155c",
+      "lessonKey": "중1::8. 통계::도수분포다각형",
+      "difficulty": "심화하",
+      "familyId": "reasoning-stock-m1-frequency-collinear-correction",
+      "familyVersion": "1-c7ee57cba772",
+      "digest": "37a1b0f1565a4e5e76f823949a023703d42f4bd1e596f7d0dcad924cc219fd3d",
+      "grade": "중1",
+      "title": "한 직선 위의 점에서 잘못 옮긴 도수 찾기",
+      "anchors": [
+        "m1-08-05-c1",
+        "m1-08-05-c2",
+        "m1-08-05-c4"
+      ],
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "shape": {
+        "givens": "같은 간격의 네 계급값과 한 점만 틀린 네 도수, 네 점이 한 직선 위에 있어야 함",
+        "unknown": "잘못된 계급의 도수, 정정 후 전체 도수",
+        "reasoning": "세 점이 등간격 변화를 만족하는지 검토하여 한 점만 정정하고 가로축 위의 끝점과 실계급을 구별한다."
+      },
+      "distinction": "02의 끝점 문형은 닫힌 도형의 넓이로 빠진 끝을 복원한다. 이 문형에서는 실제 네 계급의 점 가운데 하나가 틀려 연결 규칙으로 그 계급을 가려낸다.",
+      "previousSecured": 1,
+      "parameters": {
+        "statement": "가로축 위 양 끝점을 제외한 도수분포다각형의 네 점의 계급값은 $5,15,25,35$이고 도수를 각각 $3,5,9,9$로 옮겨 적었다. 도수를 잘못 옮긴 곳은 한 곳뿐이며, 올바른 네 점은 한 직선 위에 놓인다. 어느 계급의 도수를 얼마로 고쳐야 하는지와 전체 도수를 구하시오. 양 끝의 도수가 영인 점을 이 조건에 넣지 않는 이유도 설명하시오."
+      },
+      "difficultyBasis": [
+        "계급값이 일정한 간격이고 점들이 한 직선 위에 있으면 인접한 도수의 차도 일정하다."
+      ],
+      "content": "가로축 위 양 끝점을 제외한 도수분포다각형의 네 점의 계급값은 $5,15,25,35$이고 도수를 각각 $3,5,9,9$로 옮겨 적었다. 도수를 잘못 옮긴 곳은 한 곳뿐이며, 올바른 네 점은 한 직선 위에 놓인다. 어느 계급의 도수를 얼마로 고쳐야 하는지와 전체 도수를 구하시오. 양 끝의 도수가 영인 점을 이 조건에 넣지 않는 이유도 설명하시오.",
+      "answer": "계급값 $25$의 도수를 $7$로 고쳐야 한다. 전체 도수는 $24$이다.",
+      "solution": "계급값은 일정한 간격으로 늘어난다. 네 점이 한 직선 위에 있으려면 도수도 같은 만큼씩 바뀌어야 한다.\n\n마지막 두 도수는 $9$로 같다. 두 도수가 모두 맞다면 모든 도수가 $9$여야 하는데 앞의 두 도수가 모두 $9$와 다르므로 한 곳만 틀렸다는 조건에 맞지 않는다.\n\n따라서 앞의 두 도수 $3,5$는 맞다. 한 칸의 가로 간격마다 도수가 $2$씩 늘어야 하므로 올바른 도수는 $3,5,7,9$이다.\n\n계급값 $25$의 도수를 $7$로 고치고 네 도수를 더하면 전체는 $24$이다.\n\n가로축 위 양 끝점은 선을 닫기 위해 붙인 가상의 빈 계급의 점이다. 실제 네 계급이 만드는 직선 조건에는 포함되지 않는다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "두 $9$가 모두 맞으면 두 곳을 고쳐야 하므로 모순임을 보이고, $3$과 $5$가 옳아 공통 증가량이 $2$임을 판단한다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "네 곳 중 어느 한 곳을 뺀 세 점의 변화량을 비교한다."
+            ],
+            "errors": [
+              "기록에 있는 $9$가 두 번이라서 옳다고 본다."
+            ],
+            "scoring": {
+              "full": "두 $9$가 모두 맞으면 두 곳을 고쳐야 하므로 모순임을 보이고, $3$과 $5$가 옳아 공통 증가량이 $2$임을 판단한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "앞 두 점에서 증가량을 구하되 다른 가능성을 제외하지 못한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "계급값 $25$의 도수를 $7$로 고쳐 전체 도수 $24$를 구하고 양 끝은 가상의 빈 계급임을 설명한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "정정한 네 좌표를 표로 확인한다."
+            ],
+            "errors": [
+              "가로축 위의 양 끝점도 같은 직선에 있어야 한다고 본다."
+            ],
+            "scoring": {
+              "full": "계급값 $25$의 도수를 $7$로 고쳐 전체 도수 $24$를 구하고 양 끝은 가상의 빈 계급임을 설명한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "고친 도수와 전체 도수 또는 양 끝 처리 중 한쪽을 설명한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "계급값 $25$의 도수를 $7$로 고쳐야 한다. 전체 도수는 $24$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "bank": {
+        "id": "reasoning:7fafcc83770659b8dd851b90249eef580984f8f4fe2bca111855fe1f53e9155c",
+        "scanned": 226,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "stockMatches": [],
+      "objectiveCheck": {
+        "compared": 2,
+        "matches": []
+      },
+      "draftMatches": [],
+      "stockCompared": 5,
+      "cueGroups": [
+        [
+          "도수분포다각형",
+          "계급값"
+        ],
+        [
+          "잘못",
+          "전체 도수"
+        ],
+        [
+          "같은 만큼|한 직선",
+          "한 곳|한 개"
+        ]
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "reasoning:9558b50d6b73e66b1e4d639e325ba33dea312451327d3270bdeac1c95f7e68c6",
+      "lessonKey": "중1::8. 통계::상대도수",
+      "difficulty": "심화하",
+      "familyId": "reasoning-stock-m1-relative-pooling-reversal",
+      "familyVersion": "1-cb8df379083a",
+      "digest": "199d7daef3038bf2e1d94d304a7fd5aa3011646214bba6ef4bdc1b27deed3bb9",
+      "grade": "중1",
+      "title": "두 모둠에서의 대소와 합친 뒤 대소 비교",
+      "anchors": [
+        "m1-08-06-c1",
+        "m1-08-06-c4",
+        "m1-08-06-c7"
+      ],
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "shape": {
+        "givens": "오전·오후 성공 도수와 총인원이 다른 두 반의 자료",
+        "unknown": "모둠별 상대도수의 대소와 전체에서의 대소가 같은지",
+        "reasoning": "모둠별 비율을 비교하고 분자·분모를 따로 합쳐 왜 비교가 뒤집히는지 설명한다."
+      },
+      "distinction": "02의 심화상은 합친 상대도수의 비교 조건을 주고 오전반 인원 범위를 역산한다. 여기서는 두 모둠 모두에서 성립한 상대도수의 대소가 합친 뒤 뒤집히는 이유를 판정한다.",
+      "previousSecured": 1,
+      "parameters": {
+        "statement": "독서 목표를 달성한 학생을 센다. 가 반의 오전 모둠은 $10$명 중 $9$명, 오후 모둠은 $100$명 중 $50$명이 달성했다. 나 반의 오전 모둠은 $100$명 중 $80$명, 오후 모둠은 $10$명 중 $4$명이 달성했다. 학생은 한 모둠에만 속한다. 오전끼리와 오후끼리 비교하여 달성자의 상대도수가 더 큰 반을 각각 말하시오. 각 반에서 두 모둠을 합친 상대도수도 구하고 비교가 어떻게 달라지는지 두 반의 모둠 구성으로 설명하시오."
+      },
+      "difficultyBasis": [
+        "합친 상대도수는 두 상대도수의 단순 평균이 아니라 두 집단의 분자·분모 합으로 계산한다."
+      ],
+      "content": "독서 목표를 달성한 학생을 센다. 가 반의 오전 모둠은 $10$명 중 $9$명, 오후 모둠은 $100$명 중 $50$명이 달성했다. 나 반의 오전 모둠은 $100$명 중 $80$명, 오후 모둠은 $10$명 중 $4$명이 달성했다. 학생은 한 모둠에만 속한다. 오전끼리와 오후끼리 비교하여 달성자의 상대도수가 더 큰 반을 각각 말하시오. 각 반에서 두 모둠을 합친 상대도수도 구하고 비교가 어떻게 달라지는지 두 반의 모둠 구성으로 설명하시오.",
+      "answer": "오전끼리와 오후끼리 비교하면 모두 가 반의 상대도수가 더 크다. 합치면 가 반은 $\\frac{59}{110}$, 나 반은 $\\frac{84}{110}$이므로 나 반이 더 크다.",
+      "solution": "오전 모둠끼리 비교하면 가 반의 $\\frac{9}{10}$가 나 반의 $\\frac{80}{100}$보다 크다.\n\n오후 모둠끼리 비교해도 가 반의 $\\frac{50}{100}$이 나 반의 $\\frac{4}{10}$보다 크다.\n\n가 반 전체의 상대도수는 달성자 $9+50=59$명을 전체 $110$명으로 나눈 $\\frac{59}{110}$이다.\n\n나 반 전체의 상대도수는 달성자 $80+4=84$명을 전체 $110$명으로 나눈 $\\frac{84}{110}$이다. 합친 뒤에는 나 반이 더 크다.\n\n두 반 모두 오전 모둠의 달성 비율이 높다. 나 반은 인원이 많은 쪽이 오전이고 가 반은 인원이 많은 쪽이 오후라서 합친 비교가 달라진다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "오전 $\\frac{9}{10}$와 $\\frac{80}{100}$, 오후 $\\frac{50}{100}$과 $\\frac{4}{10}$를 비교하여 두 모둠 모두 가 반의 비율이 더 큼을 보인다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "오전과 오후 모두 분모를 백으로 맞춰 비교할 수 있다."
+            ],
+            "errors": [
+              "달성자 수만 비교하여 상대도수를 정한다."
+            ],
+            "scoring": {
+              "full": "오전 $\\frac{9}{10}$와 $\\frac{80}{100}$, 오후 $\\frac{50}{100}$과 $\\frac{4}{10}$를 비교하여 두 모둠 모두 가 반의 비율이 더 큼을 보인다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한 시간대의 두 상대도수만 맞게 비교한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "합친 상대도수 $\\frac{59}{110}$와 $\\frac{84}{110}$를 구해 나 반이 더 크며, 비율이 높은 오전 모둠이 나 반에서 더 큰 비중임을 설명한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "모둠별 달성자 수를 전체 인원수에 대한 비율로 바꿔 더해도 된다."
+            ],
+            "errors": [
+              "서로 다른 인원수의 모둠 비율을 단순 평균한다."
+            ],
+            "scoring": {
+              "full": "합친 상대도수 $\\frac{59}{110}$와 $\\frac{84}{110}$를 구해 나 반이 더 크며, 비율이 높은 오전 모둠이 나 반에서 더 큰 비중임을 설명한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "합친 상대도수와 대소는 맞지만 모둠 구성은 설명하지 않는다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "오전끼리와 오후끼리 비교하면 모두 가 반의 상대도수가 더 크다. 합치면 가 반은 $\\frac{59}{110}$, 나 반은 $\\frac{84}{110}$이므로 나 반이 더 크다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "bank": {
+        "id": "reasoning:9558b50d6b73e66b1e4d639e325ba33dea312451327d3270bdeac1c95f7e68c6",
+        "scanned": 327,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "stockMatches": [],
+      "objectiveCheck": {
+        "compared": 2,
+        "matches": []
+      },
+      "draftMatches": [],
+      "stockCompared": 6,
+      "cueGroups": [
+        [
+          "상대도수",
+          "합치|합친"
+        ],
+        [
+          "오전|오후",
+          "더 크|더 큰"
+        ],
+        [
+          "두 반|두 학교",
+          "구성|인원수|전체"
+        ]
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "reasoning:bc3ebfec9311479e26db7053db024cdf3900d82670a547949f997660895ed5a8",
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(수, 평균, 정가)",
+      "difficulty": "심화하",
+      "familyId": "reasoning-stock-m2-two-mean-thresholds",
+      "familyVersion": "1-278dcfea80c9",
+      "digest": "e7ac534a834f79656053fc7c57240a16f604b6fd5c88ec9540a34c0d1b3f1aad",
+      "grade": "중2",
+      "title": "전체 평균과 상위 평균으로 점수 범위 찾기",
+      "anchors": [
+        "m2-02-04-c1",
+        "m2-02-04-c3"
+      ],
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "shape": {
+        "givens": "세 점수와 전체 평균 하한, 최저 점수를 빼고 다시 계산한 평균의 엄격한 상한",
+        "unknown": "빠진 정수 점수의 전 범위",
+        "reasoning": "첫 부등식으로 미지수가 최저 점수가 아님을 확정하고, 배제할 고정값이 정해진 뒤 두 번째 부등식을 세운다."
+      },
+      "distinction": "02의 평균 문형은 연속된 값 중 하나를 지운 기록에서 빠진 수를 복원한다. 이 문형은 첫 평균 조건이 둘째 평균에서 제거할 값을 결정한다.",
+      "previousSecured": 1,
+      "parameters": {
+        "statement": "네 학생의 정수 점수 중 세 점수는 $67,72,81$이고 나머지 점수는 $x$이다. 네 점수의 평균은 $76$ 이상이다. 가장 낮은 점수를 하나 빼고 계산한 세 점수의 평균은 $82$ 미만이다. 두 조건을 만족하는 $x$의 값을 모두 구하고 가장 낮은 점수로 어느 값을 빼야 하는지 설명하시오."
+      },
+      "difficultyBasis": [
+        "평균을 다시 계산할 때 제거할 값이 미지수인지부터 판단해야 올바른 부등식이 된다."
+      ],
+      "content": "네 학생의 정수 점수 중 세 점수는 $67,72,81$이고 나머지 점수는 $x$이다. 네 점수의 평균은 $76$ 이상이다. 가장 낮은 점수를 하나 빼고 계산한 세 점수의 평균은 $82$ 미만이다. 두 조건을 만족하는 $x$의 값을 모두 구하고 가장 낮은 점수로 어느 값을 빼야 하는지 설명하시오.",
+      "answer": "가장 낮은 점수 $67$을 뺀다. 가능한 $x$는 $84$ 이상 $92$ 이하인 모든 정수이다.",
+      "solution": "네 점수의 합은 $220+x$이다. 평균이 $76$ 이상이므로 $220+x\\ge304$이고 $x\\ge84$이다.\n\n따라서 $x$는 알려진 세 점수보다 높다. 가장 낮은 점수는 $67$이므로 다시 평균을 낼 때 이 점수를 뺀다.\n\n남은 점수의 합은 $153+x$이다. 평균이 $82$ 미만이므로 $153+x<246$이고 $x<93$이다.\n\n두 부등식을 함께 만족하는 정수는 $84$부터 $92$까지이다.\n\n$x=84$에서 전체 평균은 $76$이어서 포함된다. $x=93$에서는 남은 세 점수의 평균이 $82$여서 포함되지 않는다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "네 점수 평균에서 $x\\ge84$를 얻고 최저 점수가 $67$임을 판단한다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "필요한 총점에서 알려진 세 점수의 합을 뺀다."
+            ],
+            "errors": [
+              "최저 점수가 $x$라고 가정한 채 둘째 식을 세운다."
+            ],
+            "scoring": {
+              "full": "네 점수 평균에서 $x\\ge84$를 얻고 최저 점수가 $67$임을 판단한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "첫 부등식 또는 최저 점수를 맞힌다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "남은 세 점수 평균에서 $x<93$을 얻어 가능한 정수 $84$부터 $92$까지를 제시한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "첫 번째로 허용되지 않는 점수의 평균을 직접 대입한다."
+            ],
+            "errors": [
+              "평균이 $82$인 점수를 미만 조건에 포함한다."
+            ],
+            "scoring": {
+              "full": "남은 세 점수 평균에서 $x<93$을 얻어 가능한 정수 $84$부터 $92$까지를 제시한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "둘째 부등식이나 범위의 한 끝만 정확하다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "가장 낮은 점수 $67$을 뺀다. 가능한 $x$는 $84$ 이상 $92$ 이하인 모든 정수이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "bank": {
+        "id": "reasoning:bc3ebfec9311479e26db7053db024cdf3900d82670a547949f997660895ed5a8",
+        "scanned": 492,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "stockMatches": [],
+      "objectiveCheck": {
+        "compared": 1,
+        "matches": []
+      },
+      "draftMatches": [],
+      "stockCompared": 5,
+      "cueGroups": [
+        [
+          "평균",
+          "점수"
+        ],
+        [
+          "가장 낮|상위",
+          "이상",
+          "미만"
+        ],
+        [
+          "모든 정수|가능한 점수|값을 모두",
+          "두 조건"
+        ]
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "reasoning:9297723d49efad45316c513ac773b1d74b8bcaef88734dbbd6c4253cc81ffaec",
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(개수, 예금액, 유리한 방법)",
+      "difficulty": "심화하",
+      "familyId": "reasoning-stock-m2-included-visits-budget",
+      "familyVersion": "1-3bb3d5f15ed0",
+      "digest": "81e533bd79fb32a30fcd0ee3d942ea191b0583f27e6c4d6abece7409d7e7e12d",
+      "grade": "중2",
+      "title": "포함 횟수가 있는 이용권의 예산과 대소 비교",
+      "anchors": [
+        "m2-02-05-c3",
+        "m2-02-05-c4",
+        "m2-02-05-c5"
+      ],
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "shape": {
+        "givens": "정액권에 무료 포함 횟수가 있고 한도 후 추가요금, 낱회 요금, 예산 상한이 주어짐",
+        "unknown": "예산 안에서 정액권이 낱회권보다 싼 모든 정수 횟수",
+        "reasoning": "포함 횟수 안팎의 비용식을 나누고 더 싼 조건과 예산 조건을 함께 적용한다."
+      },
+      "distinction": "02의 요금 문형은 같은 횟수 전 범위에 하나의 요금식을 적용한다. 이 문형에서는 포함 횟수 경계에서 이용권의 요금식 자체가 바뀐다.",
+      "previousSecured": 1,
+      "parameters": {
+        "statement": "한 달에 체육관을 $x$번 이용할 계획이다. 이용권 가격은 $7500$원이고 이용 $5$회가 포함되어 있다. $5$회를 초과하면 초과 한 번마다 $700$원을 더 낸다. 이용권 없이 한 번씩 내면 회당 $1600$원이다. 총예산은 $10300$원이다. 예산 안에서 이용권을 쓰는 편이 한 번씩 내는 것보다 더 싼 자연수 $x$를 모두 구하시오. 포함 횟수 안팎을 나누어 설명하시오."
+      },
+      "difficultyBasis": [
+        "포함 횟수는 추가요금이 붙는 구간의 시작을 정한다. 두 구간의 부등식 조건을 따로 적용한다."
+      ],
+      "content": "한 달에 체육관을 $x$번 이용할 계획이다. 이용권 가격은 $7500$원이고 이용 $5$회가 포함되어 있다. $5$회를 초과하면 초과 한 번마다 $700$원을 더 낸다. 이용권 없이 한 번씩 내면 회당 $1600$원이다. 총예산은 $10300$원이다. 예산 안에서 이용권을 쓰는 편이 한 번씩 내는 것보다 더 싼 자연수 $x$를 모두 구하시오. 포함 횟수 안팎을 나누어 설명하시오.",
+      "answer": "가능한 이용 횟수는 $5$회부터 $9$회까지이다.",
+      "solution": "$x$가 $5$ 이하이면 이용권 비용은 $7500$원이다. 한 번씩 내는 비용은 $1600x$원이므로 $4$회 이하에서는 최대 $6400$원이다.\n\n$5$회에는 한 번씩 내면 $8000$원이므로 이용권이 더 싸고 예산에도 맞는다.\n\n$5$회를 넘으면 이용권 비용은 $7500+700(x-5)=4000+700x$원이다.\n\n이 구간에서 $4000+700x<1600x$는 $900x>4000$이므로 모든 $6$회 이상에서 이용권이 더 싸다. 예산 조건 $4000+700x\\le10300$에서는 $x\\le9$이다.\n\n두 구간을 합하면 $5$회부터 $9$회까지이다. $10$회에서는 이용권 비용이 $11000$원으로 예산을 넘는다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "포함 구간 비용 $7500$을 적용해 $4$회까지는 불리하고 $5$회는 유리함을 보인다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "포함 구간에서 부등식을 정수로 풀어 가능한 값 하나를 고른다."
+            ],
+            "errors": [
+              "포함된 이용 횟수에도 초과 요금을 붙인다."
+            ],
+            "scoring": {
+              "full": "포함 구간 비용 $7500$을 적용해 $4$회까지는 불리하고 $5$회는 유리함을 보인다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "포함 구간의 한 경계만 맞게 비교한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "초과 구간 비용 $4000+700x$에서 낱회보다 더 싸고 예산에 맞는 $6$회부터 $9$회까지를 구하여 합친다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "예산을 최초로 넘는 횟수를 두 경계 사이에서 검산한다."
+            ],
+            "errors": [
+              "더 싸다는 조건에 두 비용이 같은 경우도 넣는다."
+            ],
+            "scoring": {
+              "full": "초과 구간 비용 $4000+700x$에서 낱회보다 더 싸고 예산에 맞는 $6$회부터 $9$회까지를 구하여 합친다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "초과 구간의 요금식 또는 예산 상한만 옳다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "가능한 이용 횟수는 $5$회부터 $9$회까지이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "bank": {
+        "id": "reasoning:9297723d49efad45316c513ac773b1d74b8bcaef88734dbbd6c4253cc81ffaec",
+        "scanned": 286,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "stockMatches": [],
+      "objectiveCheck": {
+        "compared": 1,
+        "matches": []
+      },
+      "draftMatches": [],
+      "stockCompared": 6,
+      "cueGroups": [
+        [
+          "이용권",
+          "포함"
+        ],
+        [
+          "예산",
+          "더 (?:싼|저렴)"
+        ],
+        [
+          "기본|다섯|5",
+          "횟수"
+        ]
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "reasoning:31c3b243589ddc469f70636ce294d0fea1c98e567434ea6422f48605e49e4e31",
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(농도)",
+      "difficulty": "심화하",
+      "familyId": "reasoning-stock-m2-replace-same-mass-salt-range",
+      "familyVersion": "1-feaaeb040147",
+      "digest": "7c86800306c5402296f0fdc223daf072e6eacf5c86e2ce09a1bb6941738b8626",
+      "grade": "중2",
+      "title": "같은 양을 빼고 채운 소금물의 농도 범위",
+      "anchors": [
+        "m2-02-07-c1",
+        "m2-02-07-c2",
+        "m2-02-07-c5"
+      ],
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "shape": {
+        "givens": "묽은 용액 일부를 덜고 같은 질량의 더 진한 용액으로 채우며 목표 농도는 반열린 구간임",
+        "unknown": "가능한 교체 질량을 정해진 눈금 단위로 모두 제시",
+        "reasoning": "총 질량은 고정이고 소금의 순증이 두 농도의 차에 비례한다는 관계에서 두 경계를 구한다."
+      },
+      "distinction": "02의 심화하는 물만 더해 전체 질량이 늘어나는 문제다. 여기서는 같은 양을 교체하여 전체 질량이 일정하고, 소금의 순증과 엄격한 상한을 고려한다.",
+      "previousSecured": 1,
+      "parameters": {
+        "statement": "농도가 $8\\%$인 소금물 $300$그램에서 $x$그램을 덜어 낸 뒤, 덜어 낸 것과 같은 양의 농도 $20\\%$ 소금물로 채워 섞는다. 덜어 내는 양은 $25$그램 단위이고 새 농도는 $12\\%$ 이상 $14\\%$ 미만이어야 한다. 가능한 덜어 내는 양을 모두 구하고, 정확히 경계에 해당하는 두 양의 포함 여부를 설명하시오."
+      },
+      "difficultyBasis": [
+        "덜어 낸 쪽과 채운 쪽의 소금량을 각각 계산하여 전체 질량은 그대로이고 소금만 변함을 알아낸다."
+      ],
+      "content": "농도가 $8\\%$인 소금물 $300$그램에서 $x$그램을 덜어 낸 뒤, 덜어 낸 것과 같은 양의 농도 $20\\%$ 소금물로 채워 섞는다. 덜어 내는 양은 $25$그램 단위이고 새 농도는 $12\\%$ 이상 $14\\%$ 미만이어야 한다. 가능한 덜어 내는 양을 모두 구하고, 정확히 경계에 해당하는 두 양의 포함 여부를 설명하시오.",
+      "answer": "가능한 양은 $100$그램과 $125$그램이다. $100$그램은 포함되고 $150$그램은 제외된다.",
+      "solution": "처음 소금은 $300\\times0.08=24$그램이다. 덜어 내는 소금은 $0.08x$그램이고 채우는 소금은 $0.20x$그램이다.\n\n소금은 $0.12x$그램 늘어 최종 $24+0.12x$그램이다. 같은 양을 빼고 채웠으므로 최종 소금물은 여전히 $300$그램이다.\n\n목표 농도는 소금량이 $36$그램 이상 $42$그램 미만임을 뜻한다. 따라서 $36\\le24+0.12x<42$이고, $100\\le x<150$이다.\n\n이 구간에 속하는 $25$의 배수는 $100$과 $125$이다.\n\n$100$그램을 덜면 농도는 $12\\%$여서 포함되고 $150$그램을 덜면 $14\\%$여서 미만 조건에 맞지 않는다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "소금이 $24+0.12x$그램이 되고 전체 소금물은 $300$그램으로 유지됨을 설명한다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "교체한 양에 두 농도의 차를 곱해 소금의 변화량을 구한다."
+            ],
+            "errors": [
+              "물의 양을 뺀다고 생각해 처음 소금량을 그대로 둔다."
+            ],
+            "scoring": {
+              "full": "소금이 $24+0.12x$그램이 되고 전체 소금물은 $300$그램으로 유지됨을 설명한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "덜어 내거나 채운 소금의 양 하나만 바르게 계산한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "$100\\le x<150$을 얻고 $25$그램 단위의 $100$과 $125$를 고르며 $150$ 제외 이유를 설명한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "가능한 질량을 아래 경계부터 단위별로 직접 대입한다."
+            ],
+            "errors": [
+              "미만인 위 경계를 포함한다."
+            ],
+            "scoring": {
+              "full": "$100\\le x<150$을 얻고 $25$그램 단위의 $100$과 $125$를 고르며 $150$ 제외 이유를 설명한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한쪽 경계나 가능한 양 한 가지만 맞힌다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "가능한 양은 $100$그램과 $125$그램이다. $100$그램은 포함되고 $150$그램은 제외된다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "bank": {
+        "id": "reasoning:31c3b243589ddc469f70636ce294d0fea1c98e567434ea6422f48605e49e4e31",
+        "scanned": 424,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "stockMatches": [],
+      "objectiveCheck": {
+        "compared": 1,
+        "matches": []
+      },
+      "draftMatches": [],
+      "stockCompared": 5,
+      "cueGroups": [
+        [
+          "소금물",
+          "덜어|빼고",
+          "같은 양|같은 무게"
+        ],
+        [
+          "이상",
+          "미만",
+          "모두 구"
+        ],
+        [
+          "농도",
+          "건너|단위"
+        ]
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "reasoning:be5b86193c505be7a45e53441037c7a847f1c67067f15e1e00ec3c4b10448911",
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화하",
+      "familyId": "reasoning-stock-m3-parallel-chords-signed-separation",
+      "familyVersion": "1-b5d067188490",
+      "digest": "919f68918db7fe963bb596a77a2ffc8a6b0474b5db39e624d802550078aef401",
+      "grade": "중3",
+      "title": "평행한 두 현의 간격과 중심 위치 판별",
+      "anchors": [
+        "m3-06-01-c2",
+        "m3-06-01-c5",
+        "m3-06-01-c7"
+      ],
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "shape": {
+        "givens": "같은 원의 두 평행한 현의 길이와 반지름, 나중에 받은 두 현 사이 실제 거리",
+        "unknown": "두 현 사이 거리 후보와 실제 거리에서 중심 위치",
+        "reasoning": "두 수직거리의 합과 차를 실제 배치별로 구하고 관측값으로 중심이 사이에 있는지 판단한다."
+      },
+      "distinction": "02의 한 현 문형은 거리와 반현의 합에서 한 길이를 구한다. 이 문형은 어느 쪽에 놓이는지에 따라 한 원의 두 평행한 현 사이 간격이 달라진다.",
+      "previousSecured": 1,
+      "parameters": {
+        "statement": "반지름이 $13$인 한 원에서 길이가 $24$인 첫째 현과 길이가 $10$인 둘째 현이 평행하다. 두 현이 놓인 직선 사이 거리로 가능한 값을 모두 구하시오. 실제로 잰 거리가 $17$이라면 중심이 두 현 사이에 있는지, 두 현이 중심의 같은 쪽에 있는지 판단하고 이유를 쓰시오."
+      },
+      "difficultyBasis": [
+        "같은 수직선 위에서 중심을 기준으로 현의 위치에 부호를 붙이면 간격이 합이 될지 차가 될지 결정된다."
+      ],
+      "content": "반지름이 $13$인 한 원에서 길이가 $24$인 첫째 현과 길이가 $10$인 둘째 현이 평행하다. 두 현이 놓인 직선 사이 거리로 가능한 값을 모두 구하시오. 실제로 잰 거리가 $17$이라면 중심이 두 현 사이에 있는지, 두 현이 중심의 같은 쪽에 있는지 판단하고 이유를 쓰시오.",
+      "answer": "두 직선 사이 거리는 $7$ 또는 $17$이다. 거리가 $17$일 때 중심은 두 현 사이에 있다.",
+      "solution": "중심에서 현에 내린 수선은 현을 이등분하므로 두 반현의 길이는 $12,5$이다.\n\n중심부터 각 현까지의 거리의 제곱은 반지름의 제곱에서 반현의 제곱을 빼어 구한다. 첫째까지는 $5$, 둘째까지는 $12$이다.\n\n두 현은 평행하다. 중심을 지나는 공통 수직선으로 보면, 두 현이 중심의 같은 쪽에 있을 때 간격은 $12-5=7$이다.\n\n중심이 두 현 사이에 있으면 두 거리를 더한 $12+5=17$이다.\n\n실제 간격이 $17$이므로 현이 중심의 서로 반대쪽에 있고 중심은 두 현 사이에 있다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "두 반현이 $12,5$이고 피타고라스 정리로 중심에서 각 현까지 거리가 각각 $5,12$임을 구한다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "반지름과 반현을 두 변으로 하는 직각삼각형을 각각 그린다."
+            ],
+            "errors": [
+              "현 전체를 직각삼각형의 한 변으로 넣는다."
+            ],
+            "scoring": {
+              "full": "두 반현이 $12,5$이고 피타고라스 정리로 중심에서 각 현까지 거리가 각각 $5,12$임을 구한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한 현의 수직거리만 맞힌다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "중심의 같은 쪽이면 차 $7$, 반대쪽이면 합 $17$임을 보이고 실제 측정에서 중심은 두 현 사이에 있음을 판정한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "공통 수직선에 중심을 원점으로 잡고 부호를 붙인다."
+            ],
+            "errors": [
+              "두 현의 길이 차를 직선 사이 거리로 본다."
+            ],
+            "scoring": {
+              "full": "중심의 같은 쪽이면 차 $7$, 반대쪽이면 합 $17$임을 보이고 실제 측정에서 중심은 두 현 사이에 있음을 판정한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한 가지 배치와 간격만 바르게 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "두 직선 사이 거리는 $7$ 또는 $17$이다. 거리가 $17$일 때 중심은 두 현 사이에 있다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "bank": {
+        "id": "reasoning:be5b86193c505be7a45e53441037c7a847f1c67067f15e1e00ec3c4b10448911",
+        "scanned": 160,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "stockMatches": [],
+      "objectiveCheck": {
+        "compared": 3,
+        "matches": []
+      },
+      "draftMatches": [],
+      "stockCompared": 5,
+      "cueGroups": [
+        [
+          "평행",
+          "두 현|첫째 현"
+        ],
+        [
+          "거리",
+          "모두 구"
+        ],
+        [
+          "중심",
+          "같은 쪽|사이"
+        ]
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "reasoning:15f1e01bd24bae47a416b07d6c70233025a622f31425ad60f4ef357a45bc5e28",
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화하",
+      "familyId": "reasoning-stock-m3-arc-observers-two-sides",
+      "familyVersion": "1-1acdf50f387c",
+      "digest": "a43305c323886575152cffb010eac30731d9cdc7222501cb5997e8ea77a21a0d",
+      "grade": "중3",
+      "title": "두 원주각 기록으로 긴 호와 짧은 호 분류",
+      "anchors": [
+        "m3-06-03-c2",
+        "m3-06-03-c3",
+        "m3-06-03-c4",
+        "m3-06-03-c5"
+      ],
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "shape": {
+        "givens": "같은 두 끝점을 서로 다른 세 관찰점에서 본 원주각의 기록과 원둘레",
+        "unknown": "각 관찰점이 놓인 호와 두 호의 실제 길이",
+        "reasoning": "원주각이 바라보는 호와 꼭짓점이 놓인 호가 서로 다름을 이용하고 호의 비를 둘레에 적용한다."
+      },
+      "distinction": "02의 응용은 한 원주각을 주고 같은 호의 다른 위치나 두 배 길이인 호를 본 각을 구한다. 이 문형은 두 크기의 관측 기록으로 관찰자들의 호를 분류하고 두 호의 길이까지 복원한다.",
+      "previousSecured": 1,
+      "parameters": {
+        "statement": "한 원 위의 두 점 ㄱ과 ㄴ이 원둘레를 길이가 다른 두 호로 나눈다. 원 위의 서로 다른 세 점 ㄷ, ㄹ, ㅁ에서 ㄱ과 ㄴ을 잇는 두 선분이 이루는 원주각은 차례로 $42^{\\circ},138^{\\circ},138^{\\circ}$이다. 원둘레의 길이는 $60$이다. 어느 점이 짧은 호 위에 놓이는지 모두 밝히고, 짧은 호와 긴 호의 길이를 각각 구하시오."
+      },
+      "difficultyBasis": [
+        "같은 현을 양쪽 호에서 바라보면 원주각은 서로 다른 호를 바라보므로 두 그룹으로 나뉜다."
+      ],
+      "content": "한 원 위의 두 점 ㄱ과 ㄴ이 원둘레를 길이가 다른 두 호로 나눈다. 원 위의 서로 다른 세 점 ㄷ, ㄹ, ㅁ에서 ㄱ과 ㄴ을 잇는 두 선분이 이루는 원주각은 차례로 $42^{\\circ},138^{\\circ},138^{\\circ}$이다. 원둘레의 길이는 $60$이다. 어느 점이 짧은 호 위에 놓이는지 모두 밝히고, 짧은 호와 긴 호의 길이를 각각 구하시오.",
+      "answer": "짧은 호 위에 놓인 점은 ㄹ과 ㅁ이다. 짧은 호의 길이는 $14$, 긴 호의 길이는 $46$이다.",
+      "solution": "원주각이 바라보는 호는 각의 꼭짓점을 포함하지 않는 쪽의 호이다.\n\n$42^{\\circ}$의 원주각이 바라보는 호의 중심각은 $84^{\\circ}$이다. 따라서 ㄷ은 짧은 호를 바라보고 긴 호 위에 놓인다.\n\n$138^{\\circ}$의 원주각이 바라보는 쪽은 중심각 $276^{\\circ}$에 해당하는 긴 호이다. 따라서 ㄹ과 ㅁ은 짧은 호 위에 놓인다.\n\n같은 원에서는 호의 길이가 중심각의 크기에 비례하므로 짧은 호의 길이는 $60\\times\\frac{84}{360}=14$이다.\n\n두 호의 길이 합은 원둘레이므로 긴 호의 길이는 $60-14=46$이다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "원주각에 대응하는 중심각 $84^{\\circ}$와 $276^{\\circ}$를 구하고 바라보는 호와 꼭짓점이 놓이는 호를 구별하여 ㄹ과 ㅁ을 밝힌다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "큰 원주각은 긴 호를 바라본다는 점으로 위치를 먼저 정할 수도 있다."
+            ],
+            "errors": [
+              "꼭짓점이 바라보는 바로 그 호 위에 놓인다고 본다."
+            ],
+            "scoring": {
+              "full": "원주각에 대응하는 중심각 $84^{\\circ}$와 $276^{\\circ}$를 구하고 바라보는 호와 꼭짓점이 놓이는 호를 구별하여 ㄹ과 ㅁ을 밝힌다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한 기록의 중심각 또는 관찰점이 놓인 호만 맞힌다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "중심각의 비와 원둘레를 이용해 짧은 호 $14$와 긴 호 $46$을 구한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "두 각의 비를 그대로 호의 길이의 비로 사용해도 된다."
+            ],
+            "errors": [
+              "원주각을 삼백육십도로 직접 나누어 호 길이를 구한다."
+            ],
+            "scoring": {
+              "full": "중심각의 비와 원둘레를 이용해 짧은 호 $14$와 긴 호 $46$을 구한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "두 호 길이 중 한 값만 정확히 구한다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "짧은 호 위에 놓인 점은 ㄹ과 ㅁ이다. 짧은 호의 길이는 $14$, 긴 호의 길이는 $46$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "bank": {
+        "id": "reasoning:15f1e01bd24bae47a416b07d6c70233025a622f31425ad60f4ef357a45bc5e28",
+        "scanned": 336,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "stockMatches": [],
+      "objectiveCheck": {
+        "compared": 1,
+        "matches": []
+      },
+      "draftMatches": [],
+      "stockCompared": 5,
+      "cueGroups": [
+        [
+          "원주각",
+          "짧은 호",
+          "긴 호"
+        ],
+        [
+          "둘레",
+          "길이"
+        ],
+        [
+          "같은 호|호 위",
+          "어느"
+        ]
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "reasoning:ad7c73ea2aa915f139bac6a038a2e02ffc6d1e049b2454e4b5fa0ea3b1ce61d0",
+      "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+      "difficulty": "심화하",
+      "familyId": "reasoning-stock-m3-cyclic-opposite-angles-split",
+      "familyVersion": "1-12c01b765542",
+      "digest": "da2ebc19ee0c3b28b09e5bfe3a82fab3e45a8e08348da6e7d685e997aab8f93d",
+      "grade": "중3",
+      "title": "내접사각형의 대각선 양쪽 각 복원",
+      "anchors": [
+        "m3-06-04-c1",
+        "m3-06-04-c2"
+      ],
+      "proof": {
+        "valid": true,
+        "checks": [
+          "independent-solution",
+          "native-rubric"
+        ],
+        "errors": []
+      },
+      "shape": {
+        "givens": "내접사각형의 마주 보는 두 내각 비와 대각선이 한 꼭짓점에서 나눈 두 각",
+        "unknown": "마주 보는 두 내각 및 다른 꼭짓점에서 대각선이 나눈 두 각",
+        "reasoning": "마주 보는 내각의 합으로 두 각을 먼저 구하고 대각선 양쪽의 삼각형 내각 합을 따로 적용한다."
+      },
+      "distinction": "02의 두 원 문형은 접선으로 전달되는 각과 평행을 판단한다. 여기서는 한 내접사각형에서 대각선을 공유하는 두 삼각형을 나누어 각을 복원한다.",
+      "previousSecured": 1,
+      "parameters": {
+        "statement": "한 원에 내접하는 볼록사각형 ㄱㄴㄷㄹ에서 내각 ㄴ의 크기는 내각 ㄹ의 두 배이다. 대각선 ㄱㄷ이 내각 ㄱ을 각 ㄴㄱㄷ $25^{\\circ}$와 각 ㄷㄱㄹ $40^{\\circ}$로 나눈다. 내각 ㄴ과 내각 ㄹ을 구하고, 대각선이 나눈 두 삼각형에서 각 ㄱㄷㄴ과 각 ㄹㄷㄱ을 각각 구하시오. 두 각을 더한 결과가 내각 ㄱ과 어떤 관계인지 설명하시오."
+      },
+      "difficultyBasis": [
+        "마주 보는 각의 합을 써서 두 삼각형의 한 각씩을 동시에 정한 뒤 각각의 내각 합을 쓴다."
+      ],
+      "content": "한 원에 내접하는 볼록사각형 ㄱㄴㄷㄹ에서 내각 ㄴ의 크기는 내각 ㄹ의 두 배이다. 대각선 ㄱㄷ이 내각 ㄱ을 각 ㄴㄱㄷ $25^{\\circ}$와 각 ㄷㄱㄹ $40^{\\circ}$로 나눈다. 내각 ㄴ과 내각 ㄹ을 구하고, 대각선이 나눈 두 삼각형에서 각 ㄱㄷㄴ과 각 ㄹㄷㄱ을 각각 구하시오. 두 각을 더한 결과가 내각 ㄱ과 어떤 관계인지 설명하시오.",
+      "answer": "내각 ㄴ은 $120^{\\circ}$, 내각 ㄹ은 $60^{\\circ}$이다. 각 ㄱㄷㄴ은 $35^{\\circ}$이고 각 ㄹㄷㄱ은 $80^{\\circ}$이다. 두 각의 합과 내각 ㄱ의 합은 $180^{\\circ}$이다.",
+      "solution": "내접사각형의 내각 ㄴ과 내각 ㄹ은 서로 마주 보므로 합이 $180^{\\circ}$이다.\n\n내각 ㄴ이 내각 ㄹ의 두 배이므로 내각 ㄹ은 $60^{\\circ}$, 내각 ㄴ은 $120^{\\circ}$이다.\n\n삼각형 ㄱㄴㄷ에서 각 ㄱㄷㄴ은 $180^{\\circ}-120^{\\circ}-25^{\\circ}=35^{\\circ}$이다.\n\n삼각형 ㄱㄷㄹ에서 각 ㄹㄷㄱ은 $180^{\\circ}-60^{\\circ}-40^{\\circ}=80^{\\circ}$이다.\n\n이 두 각의 합은 내각 ㄷ인 $115^{\\circ}$이고 내각 ㄱ은 $25^{\\circ}+40^{\\circ}=65^{\\circ}$이다. 두 내각의 합은 $180^{\\circ}$이다.",
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "마주 보는 각의 합 $180^{\\circ}$와 두 배 조건으로 내각 ㄴ과 ㄹ이 각각 $120^{\\circ}$와 $60^{\\circ}$임을 구한다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "내각 ㄹ을 문자로 놓아 두 각의 합에 대한 식을 세운다."
+            ],
+            "errors": [
+              "마주 보는 두 각이 항상 같다고 본다."
+            ],
+            "scoring": {
+              "full": "마주 보는 각의 합 $180^{\\circ}$와 두 배 조건으로 내각 ㄴ과 ㄹ이 각각 $120^{\\circ}$와 $60^{\\circ}$임을 구한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "마주 보는 내각의 합 또는 한 각의 크기를 정확히 쓴다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "두 삼각형에서 $35^{\\circ}$와 $80^{\\circ}$를 구하고 두 각의 합과 내각 ㄱ의 합이 $180^{\\circ}$임을 설명한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "내각 ㄷ 전체를 먼저 구하고 두 조각 중 하나를 빼도 된다."
+            ],
+            "errors": [
+              "삼각형을 나누지 않고 ㄷ의 두 각을 같다고 놓는다."
+            ],
+            "scoring": {
+              "full": "두 삼각형에서 $35^{\\circ}$와 $80^{\\circ}$를 구하고 두 각의 합과 내각 ㄱ의 합이 $180^{\\circ}$임을 설명한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한 삼각형의 각만 구하거나 마지막 관계가 빠진다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "내각 ㄴ은 $120^{\\circ}$, 내각 ㄹ은 $60^{\\circ}$이다. 각 ㄱㄷㄴ은 $35^{\\circ}$이고 각 ㄹㄷㄱ은 $80^{\\circ}$이다. 두 각의 합과 내각 ㄱ의 합은 $180^{\\circ}$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "bank": {
+        "id": "reasoning:ad7c73ea2aa915f139bac6a038a2e02ffc6d1e049b2454e4b5fa0ea3b1ce61d0",
+        "scanned": 694,
+        "numericStem": 0,
+        "wording": 0,
+        "diagram": 0,
+        "taskShape": 0
+      },
+      "stockMatches": [],
+      "objectiveCheck": {
+        "compared": 2,
+        "matches": []
+      },
+      "draftMatches": [],
+      "stockCompared": 18,
+      "cueGroups": [
+        [
+          "내접",
+          "대각선|ㄱㄷ"
+        ],
+        [
+          "두 배",
+          "내각"
+        ],
+        [
+          "두 삼각형|나뉘",
+          "구하"
+        ]
+      ],
+      "reviewStatus": "pending"
+    }
+  ]
+}

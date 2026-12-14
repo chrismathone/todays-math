@@ -1,0 +1,6505 @@
+{
+  "source": "written-stock-20261214-m1-m3-02",
+  "cells": [
+    {
+      "lessonKey": "중1::1. 소인수분해::소수와 거듭제곱",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::소수와 거듭제곱",
+      "difficulty": "응용",
+      "distinctBank": 2,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::소수와 거듭제곱",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::소수와 거듭제곱",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::소수와 거듭제곱",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::소인수분해",
+      "difficulty": "기본",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::소인수분해",
+      "difficulty": "응용",
+      "distinctBank": 5,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 4,
+      "remaining": 4
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::소인수분해",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::소인수분해",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::소인수분해",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::공약수와 최대공약수",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::공약수와 최대공약수",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::공약수와 최대공약수",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::공약수와 최대공약수",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::공약수와 최대공약수",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::공배수와 최소공배수",
+      "difficulty": "기본",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::공배수와 최소공배수",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::공배수와 최소공배수",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::공배수와 최소공배수",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::공배수와 최소공배수",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::최대공약수와 최소공배수의 활용",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::최대공약수와 최소공배수의 활용",
+      "difficulty": "응용",
+      "distinctBank": 6,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 3,
+      "remaining": 3
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::최대공약수와 최소공배수의 활용",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::최대공약수와 최소공배수의 활용",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 4,
+      "added": 0,
+      "cumulative": 4,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중1::1. 소인수분해::최대공약수와 최소공배수의 활용",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 4,
+      "added": 0,
+      "cumulative": 4,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::정수와 유리수",
+      "difficulty": "기본",
+      "distinctBank": 1,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::정수와 유리수",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::정수와 유리수",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::정수와 유리수",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::정수와 유리수",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::수의 대소관계",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::수의 대소관계",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::수의 대소관계",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::수의 대소관계",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::수의 대소관계",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::유리수의 덧셈과 뺄셈",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::유리수의 덧셈과 뺄셈",
+      "difficulty": "응용",
+      "distinctBank": 4,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 5,
+      "remaining": 5
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::유리수의 덧셈과 뺄셈",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::유리수의 덧셈과 뺄셈",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::유리수의 덧셈과 뺄셈",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::유리수의 곱셈",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::유리수의 곱셈",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::유리수의 곱셈",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::유리수의 곱셈",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::유리수의 곱셈",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::유리수의 나눗셈",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::유리수의 나눗셈",
+      "difficulty": "응용",
+      "distinctBank": 5,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 4,
+      "remaining": 4
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::유리수의 나눗셈",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::유리수의 나눗셈",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::2. 정수와 유리수::유리수의 나눗셈",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::문자의 사용과 식의 값",
+      "difficulty": "기본",
+      "distinctBank": 1,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중1::3. 방정식::문자의 사용과 식의 값",
+      "difficulty": "응용",
+      "distinctBank": 3,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중1::3. 방정식::문자의 사용과 식의 값",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::문자의 사용과 식의 값",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::문자의 사용과 식의 값",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차식의 뜻Ⅰ",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차식의 뜻Ⅰ",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차식의 뜻Ⅰ",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차식의 뜻Ⅰ",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차식의 뜻Ⅰ",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차식의 뜻Ⅱ",
+      "difficulty": "기본",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차식의 뜻Ⅱ",
+      "difficulty": "응용",
+      "distinctBank": 3,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 5,
+      "remaining": 5
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차식의 뜻Ⅱ",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차식의 뜻Ⅱ",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차식의 뜻Ⅱ",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::3. 방정식::방정식과 그 해",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::방정식과 그 해",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::방정식과 그 해",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::방정식과 그 해",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::방정식과 그 해",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::등식의 성질",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::등식의 성질",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::등식의 성질",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::등식의 성질",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::등식의 성질",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 풀이",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 풀이",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 풀이",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 풀이",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 풀이",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(해의 응용)",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(해의 응용)",
+      "difficulty": "응용",
+      "distinctBank": 3,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(해의 응용)",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(해의 응용)",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(해의 응용)",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(수)",
+      "difficulty": "기본",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(수)",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(수)",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(수)",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(수)",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(나이, 과부족, 예금)",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(나이, 과부족, 예금)",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(나이, 과부족, 예금)",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(나이, 과부족, 예금)",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(나이, 과부족, 예금)",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(증가와 감소, 원가와 정가)",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(증가와 감소, 원가와 정가)",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(증가와 감소, 원가와 정가)",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(증가와 감소, 원가와 정가)",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(증가와 감소, 원가와 정가)",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(거리, 속력, 시간)",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(거리, 속력, 시간)",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(거리, 속력, 시간)",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(거리, 속력, 시간)",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(거리, 속력, 시간)",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(도형, 농도, 일)",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(도형, 농도, 일)",
+      "difficulty": "응용",
+      "distinctBank": 2,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 5,
+      "remaining": 5
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(도형, 농도, 일)",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(도형, 농도, 일)",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(도형, 농도, 일)",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(비율, 시계, 규칙)",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(비율, 시계, 규칙)",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(비율, 시계, 규칙)",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(비율, 시계, 규칙)",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::3. 방정식::일차방정식의 활용(비율, 시계, 규칙)",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::순서쌍과 좌표평면(기본)",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::순서쌍과 좌표평면(기본)",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::순서쌍과 좌표평면(기본)",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::순서쌍과 좌표평면(기본)",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::순서쌍과 좌표평면(기본)",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::순서쌍과 좌표평면(응용)",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::순서쌍과 좌표평면(응용)",
+      "difficulty": "응용",
+      "distinctBank": 5,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 3,
+      "remaining": 3
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::순서쌍과 좌표평면(응용)",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::순서쌍과 좌표평면(응용)",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::순서쌍과 좌표평면(응용)",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::그래프의 이해",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::그래프의 이해",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::그래프의 이해",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::그래프의 이해",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::그래프의 이해",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::정비례 관계 y=ax의 그래프",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::정비례 관계 y=ax의 그래프",
+      "difficulty": "응용",
+      "distinctBank": 6,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 1,
+      "remaining": 1
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::정비례 관계 y=ax의 그래프",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::정비례 관계 y=ax의 그래프",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::정비례 관계 y=ax의 그래프",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::반비례 관계 y=a/x의 그래프",
+      "difficulty": "기본",
+      "distinctBank": 3,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::반비례 관계 y=a/x의 그래프",
+      "difficulty": "응용",
+      "distinctBank": 4,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 5,
+      "remaining": 5
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::반비례 관계 y=a/x의 그래프",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::반비례 관계 y=a/x의 그래프",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::4. 그래프와 비례::반비례 관계 y=a/x의 그래프",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::점, 선, 면",
+      "difficulty": "기본",
+      "distinctBank": 1,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::점, 선, 면",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::점, 선, 면",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::점, 선, 면",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::점, 선, 면",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::각",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::각",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::각",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::각",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::각",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::두 직선의 위치 관계",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::두 직선의 위치 관계",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::두 직선의 위치 관계",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::두 직선의 위치 관계",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::두 직선의 위치 관계",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::공간에서 평면의 위치 관계",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::공간에서 평면의 위치 관계",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::공간에서 평면의 위치 관계",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::공간에서 평면의 위치 관계",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::공간에서 평면의 위치 관계",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::평행선",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::평행선",
+      "difficulty": "응용",
+      "distinctBank": 3,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 5,
+      "remaining": 5
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::평행선",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::평행선",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::평행선",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::작도",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::작도",
+      "difficulty": "응용",
+      "distinctBank": 2,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::작도",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::작도",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::작도",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::합동",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::합동",
+      "difficulty": "응용",
+      "distinctBank": 7,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 1,
+      "remaining": 1
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::합동",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::합동",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::5. 기본 도형::합동",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::다각형",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::다각형",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::다각형",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::다각형",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::다각형",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::삼각형의 내각과 외각",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::삼각형의 내각과 외각",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::삼각형의 내각과 외각",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::삼각형의 내각과 외각",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::삼각형의 내각과 외각",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::다각형의 내각과 외각",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::다각형의 내각과 외각",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::다각형의 내각과 외각",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::다각형의 내각과 외각",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::다각형의 내각과 외각",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::원과 부채꼴",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::원과 부채꼴",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::원과 부채꼴",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::원과 부채꼴",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::원과 부채꼴",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::부채꼴의 호의 길이와 넓이",
+      "difficulty": "기본",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::부채꼴의 호의 길이와 넓이",
+      "difficulty": "응용",
+      "distinctBank": 6,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 2,
+      "remaining": 2
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::부채꼴의 호의 길이와 넓이",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::부채꼴의 호의 길이와 넓이",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::6. 평면도형::부채꼴의 호의 길이와 넓이",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::다면체",
+      "difficulty": "기본",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::다면체",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::다면체",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::다면체",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::다면체",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::정다면체",
+      "difficulty": "기본",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::정다면체",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::정다면체",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::정다면체",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::정다면체",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::회전체",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::회전체",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::회전체",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::회전체",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::회전체",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::기둥의 겉넓이와 부피",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::기둥의 겉넓이와 부피",
+      "difficulty": "응용",
+      "distinctBank": 3,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 5,
+      "remaining": 5
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::기둥의 겉넓이와 부피",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::기둥의 겉넓이와 부피",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::기둥의 겉넓이와 부피",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::뿔의 겉넓이와 부피",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::뿔의 겉넓이와 부피",
+      "difficulty": "응용",
+      "distinctBank": 4,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 4,
+      "remaining": 4
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::뿔의 겉넓이와 부피",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::뿔의 겉넓이와 부피",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::뿔의 겉넓이와 부피",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::구의 겉넓이와 부피",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::구의 겉넓이와 부피",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::구의 겉넓이와 부피",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::구의 겉넓이와 부피",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::7. 입체도형::구의 겉넓이와 부피",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::8. 통계::대푯값",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::8. 통계::대푯값",
+      "difficulty": "응용",
+      "distinctBank": 2,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중1::8. 통계::대푯값",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::8. 통계::대푯값",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::8. 통계::대푯값",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::8. 통계::줄기와 잎 그림",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::8. 통계::줄기와 잎 그림",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::8. 통계::줄기와 잎 그림",
+      "difficulty": "심화하",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::8. 통계::줄기와 잎 그림",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::8. 통계::줄기와 잎 그림",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::8. 통계::도수분포표",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::8. 통계::도수분포표",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::8. 통계::도수분포표",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::8. 통계::도수분포표",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::8. 통계::도수분포표",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::8. 통계::히스토그램",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::8. 통계::히스토그램",
+      "difficulty": "응용",
+      "distinctBank": 2,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중1::8. 통계::히스토그램",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 1,
+      "cumulative": 2,
+      "priorRemaining": 9,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::8. 통계::히스토그램",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::8. 통계::히스토그램",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::8. 통계::도수분포다각형",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::8. 통계::도수분포다각형",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::8. 통계::도수분포다각형",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 1,
+      "cumulative": 2,
+      "priorRemaining": 9,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::8. 통계::도수분포다각형",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::8. 통계::도수분포다각형",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::8. 통계::상대도수",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::8. 통계::상대도수",
+      "difficulty": "응용",
+      "distinctBank": 3,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 5,
+      "remaining": 5
+    },
+    {
+      "lessonKey": "중1::8. 통계::상대도수",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 1,
+      "cumulative": 2,
+      "priorRemaining": 9,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중1::8. 통계::상대도수",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중1::8. 통계::상대도수",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::유리수와 소수",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::유리수와 소수",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::유리수와 소수",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::유리수와 소수",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::유리수와 소수",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::순환소수",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::순환소수",
+      "difficulty": "응용",
+      "distinctBank": 2,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::순환소수",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::순환소수",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::순환소수",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::순환소수의 분수 표현",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::순환소수의 분수 표현",
+      "difficulty": "응용",
+      "distinctBank": 6,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 3,
+      "remaining": 3
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::순환소수의 분수 표현",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::순환소수의 분수 표현",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::순환소수의 분수 표현",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::순환소수를 포함한 식의 계산",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::순환소수를 포함한 식의 계산",
+      "difficulty": "응용",
+      "distinctBank": 2,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::순환소수를 포함한 식의 계산",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::순환소수를 포함한 식의 계산",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::순환소수를 포함한 식의 계산",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::지수법칙",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::지수법칙",
+      "difficulty": "응용",
+      "distinctBank": 3,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::지수법칙",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::지수법칙",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::지수법칙",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::단항식의 곱셈과 나눗셈",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::단항식의 곱셈과 나눗셈",
+      "difficulty": "응용",
+      "distinctBank": 2,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::단항식의 곱셈과 나눗셈",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::단항식의 곱셈과 나눗셈",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::단항식의 곱셈과 나눗셈",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::다항식의 덧셈과 뺄셈",
+      "difficulty": "기본",
+      "distinctBank": 1,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::다항식의 덧셈과 뺄셈",
+      "difficulty": "응용",
+      "distinctBank": 3,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 5,
+      "remaining": 5
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::다항식의 덧셈과 뺄셈",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::다항식의 덧셈과 뺄셈",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::다항식의 덧셈과 뺄셈",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::다항식의 곱셈과 나눗셈",
+      "difficulty": "기본",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::다항식의 곱셈과 나눗셈",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::다항식의 곱셈과 나눗셈",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::다항식의 곱셈과 나눗셈",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::1. 수와 식::다항식의 곱셈과 나눗셈",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::부등식",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중2::2. 부등식::부등식",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::부등식",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::부등식",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::부등식",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 풀이",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 풀이",
+      "difficulty": "응용",
+      "distinctBank": 2,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 풀이",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 풀이",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 풀이",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 응용",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 응용",
+      "difficulty": "응용",
+      "distinctBank": 3,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 응용",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 응용",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 응용",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(수, 평균, 정가)",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(수, 평균, 정가)",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(수, 평균, 정가)",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 1,
+      "cumulative": 2,
+      "priorRemaining": 9,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(수, 평균, 정가)",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(수, 평균, 정가)",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(개수, 예금액, 유리한 방법)",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(개수, 예금액, 유리한 방법)",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(개수, 예금액, 유리한 방법)",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 1,
+      "cumulative": 2,
+      "priorRemaining": 9,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(개수, 예금액, 유리한 방법)",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(개수, 예금액, 유리한 방법)",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(속력, 도형, 기타)",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(속력, 도형, 기타)",
+      "difficulty": "응용",
+      "distinctBank": 3,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(속력, 도형, 기타)",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(속력, 도형, 기타)",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(속력, 도형, 기타)",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(농도)",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(농도)",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(농도)",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 1,
+      "cumulative": 2,
+      "priorRemaining": 9,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(농도)",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::2. 부등식::일차부등식의 활용(농도)",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::미지수가 2개인 연립일차방정식",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::3. 방정식::미지수가 2개인 연립일차방정식",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::미지수가 2개인 연립일차방정식",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::미지수가 2개인 연립일차방정식",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::미지수가 2개인 연립일차방정식",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 풀이",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 풀이",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 풀이",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 풀이",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 풀이",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::여러 가지 연립방정식의 풀이",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::여러 가지 연립방정식의 풀이",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::여러 가지 연립방정식의 풀이",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::여러 가지 연립방정식의 풀이",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::여러 가지 연립방정식의 풀이",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 풀이의 응용",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 풀이의 응용",
+      "difficulty": "응용",
+      "distinctBank": 3,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 풀이의 응용",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 풀이의 응용",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 풀이의 응용",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중2::3. 방정식::해가 특수한 연립방정식",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::해가 특수한 연립방정식",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 0,
+      "added": 0,
+      "cumulative": 0,
+      "priorRemaining": 10,
+      "remaining": 10
+    },
+    {
+      "lessonKey": "중2::3. 방정식::해가 특수한 연립방정식",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::해가 특수한 연립방정식",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::해가 특수한 연립방정식",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 활용(수, 평균, 나이)",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 활용(수, 평균, 나이)",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 활용(수, 평균, 나이)",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 활용(수, 평균, 나이)",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 활용(수, 평균, 나이)",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 활용(가격, 개수, 증감, 도형)",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 활용(가격, 개수, 증감, 도형)",
+      "difficulty": "응용",
+      "distinctBank": 2,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 활용(가격, 개수, 증감, 도형)",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 활용(가격, 개수, 증감, 도형)",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 활용(가격, 개수, 증감, 도형)",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 활용(일, 속력)",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 활용(일, 속력)",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 활용(일, 속력)",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 활용(일, 속력)",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 활용(일, 속력)",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 활용(농도, 비율, 합금)",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 활용(농도, 비율, 합금)",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 활용(농도, 비율, 합금)",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 활용(농도, 비율, 합금)",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::3. 방정식::연립방정식의 활용(농도, 비율, 합금)",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::함수와 함숫값",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::함수와 함숫값",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::함수와 함숫값",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::함수와 함숫값",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::함수와 함숫값",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 그래프와 절편",
+      "difficulty": "기본",
+      "distinctBank": 1,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 그래프와 절편",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 그래프와 절편",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 그래프와 절편",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 그래프와 절편",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 그래프와 기울기",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 그래프와 기울기",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 그래프와 기울기",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 그래프와 기울기",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 그래프와 기울기",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 그래프의 성질",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 그래프의 성질",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 그래프의 성질",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 그래프의 성질",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 그래프의 성질",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 식 구하기",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 식 구하기",
+      "difficulty": "응용",
+      "distinctBank": 3,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 4,
+      "remaining": 4
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 식 구하기",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 식 구하기",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 식 구하기",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 활용(온도, 길이)",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 활용(온도, 길이)",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 활용(온도, 길이)",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 활용(온도, 길이)",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 활용(온도, 길이)",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 활용(속력, 도형, 기타)",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 활용(속력, 도형, 기타)",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 활용(속력, 도형, 기타)",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 활용(속력, 도형, 기타)",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 10,
+      "added": 0,
+      "cumulative": 10,
+      "priorRemaining": 0,
+      "remaining": 0
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 활용(속력, 도형, 기타)",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 10,
+      "added": 0,
+      "cumulative": 10,
+      "priorRemaining": 0,
+      "remaining": 0
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수와 일차방정식",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수와 일차방정식",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수와 일차방정식",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수와 일차방정식",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수와 일차방정식",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 그래프와 연립방정식의 해",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 그래프와 연립방정식의 해",
+      "difficulty": "응용",
+      "distinctBank": 2,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 그래프와 연립방정식의 해",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 그래프와 연립방정식의 해",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::4. 함수::일차함수의 그래프와 연립방정식의 해",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::이등변삼각형의 성질",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::이등변삼각형의 성질",
+      "difficulty": "응용",
+      "distinctBank": 2,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 5,
+      "remaining": 5
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::이등변삼각형의 성질",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::이등변삼각형의 성질",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::이등변삼각형의 성질",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::직각삼각형의 합동",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::직각삼각형의 합동",
+      "difficulty": "응용",
+      "distinctBank": 3,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 4,
+      "remaining": 4
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::직각삼각형의 합동",
+      "difficulty": "심화하",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::직각삼각형의 합동",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::직각삼각형의 합동",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::삼각형의 외심",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::삼각형의 외심",
+      "difficulty": "응용",
+      "distinctBank": 3,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::삼각형의 외심",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::삼각형의 외심",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::삼각형의 외심",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::삼각형의 내심",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 4,
+      "added": 0,
+      "cumulative": 4,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::삼각형의 내심",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::삼각형의 내심",
+      "difficulty": "심화하",
+      "distinctBank": 1,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::삼각형의 내심",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::삼각형의 내심",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::평행사변형의 성질",
+      "difficulty": "기본",
+      "distinctBank": 2,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::평행사변형의 성질",
+      "difficulty": "응용",
+      "distinctBank": 3,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 5,
+      "remaining": 5
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::평행사변형의 성질",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::평행사변형의 성질",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::평행사변형의 성질",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::평행사변형이 되는 조건",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::평행사변형이 되는 조건",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::평행사변형이 되는 조건",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::평행사변형이 되는 조건",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::평행사변형이 되는 조건",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::직사각형, 마름모, 정사각형",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::직사각형, 마름모, 정사각형",
+      "difficulty": "응용",
+      "distinctBank": 2,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::직사각형, 마름모, 정사각형",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::직사각형, 마름모, 정사각형",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::직사각형, 마름모, 정사각형",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::등변사다리꼴, 여러 가지 사각형",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::등변사다리꼴, 여러 가지 사각형",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::등변사다리꼴, 여러 가지 사각형",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::등변사다리꼴, 여러 가지 사각형",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::등변사다리꼴, 여러 가지 사각형",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::평행선과 삼각형의 넓이",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::평행선과 삼각형의 넓이",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::평행선과 삼각형의 넓이",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::평행선과 삼각형의 넓이",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::5. 도형의 성질::평행선과 삼각형의 넓이",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::6. 도형의 닮음::닮은 도형",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::6. 도형의 닮음::닮은 도형",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::6. 도형의 닮음::닮은 도형",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::6. 도형의 닮음::닮은 도형",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::6. 도형의 닮음::닮은 도형",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::6. 도형의 닮음::삼각형의 닮음 조건",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::6. 도형의 닮음::삼각형의 닮음 조건",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중2::6. 도형의 닮음::삼각형의 닮음 조건",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::6. 도형의 닮음::삼각형의 닮음 조건",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::6. 도형의 닮음::삼각형의 닮음 조건",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::삼각형에서 평행선 사이의 선분의 길이의 비",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::삼각형에서 평행선 사이의 선분의 길이의 비",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::삼각형에서 평행선 사이의 선분의 길이의 비",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::삼각형에서 평행선 사이의 선분의 길이의 비",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::삼각형에서 평행선 사이의 선분의 길이의 비",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::삼각형의 각의 이등분선",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::삼각형의 각의 이등분선",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::삼각형의 각의 이등분선",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::삼각형의 각의 이등분선",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::삼각형의 각의 이등분선",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::평행선 사이의 선분의 길이의 비",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::평행선 사이의 선분의 길이의 비",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::평행선 사이의 선분의 길이의 비",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::평행선 사이의 선분의 길이의 비",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::평행선 사이의 선분의 길이의 비",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::삼각형의 두 변의 중점을 연결한 선분",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::삼각형의 두 변의 중점을 연결한 선분",
+      "difficulty": "응용",
+      "distinctBank": 1,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::삼각형의 두 변의 중점을 연결한 선분",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::삼각형의 두 변의 중점을 연결한 선분",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::삼각형의 두 변의 중점을 연결한 선분",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::삼각형의 무게중심",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::삼각형의 무게중심",
+      "difficulty": "응용",
+      "distinctBank": 4,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 5,
+      "remaining": 5
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::삼각형의 무게중심",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::삼각형의 무게중심",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::삼각형의 무게중심",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::닮은 도형의 넓이의 비와 부피의 비",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::닮은 도형의 넓이의 비와 부피의 비",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::닮은 도형의 넓이의 비와 부피의 비",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::닮은 도형의 넓이의 비와 부피의 비",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::7. 닮음의 활용::닮은 도형의 넓이의 비와 부피의 비",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리",
+      "difficulty": "응용",
+      "distinctBank": 3,
+      "previous": 4,
+      "added": 0,
+      "cumulative": 4,
+      "priorRemaining": 3,
+      "remaining": 3
+    },
+    {
+      "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리의 활용",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리의 활용",
+      "difficulty": "응용",
+      "distinctBank": 7,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 0,
+      "remaining": 0
+    },
+    {
+      "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리의 활용",
+      "difficulty": "심화하",
+      "distinctBank": 1,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리의 활용",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::8. 피타고라스 정리::피타고라스 정리의 활용",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::9. 확률::경우의 수",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::9. 확률::경우의 수",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::9. 확률::경우의 수",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::9. 확률::경우의 수",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::9. 확률::경우의 수",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::9. 확률::여러 가지 경우의 수",
+      "difficulty": "기본",
+      "distinctBank": 3,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중2::9. 확률::여러 가지 경우의 수",
+      "difficulty": "응용",
+      "distinctBank": 3,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중2::9. 확률::여러 가지 경우의 수",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::9. 확률::여러 가지 경우의 수",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::9. 확률::여러 가지 경우의 수",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::9. 확률::확률의 뜻과 성질",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중2::9. 확률::확률의 뜻과 성질",
+      "difficulty": "응용",
+      "distinctBank": 3,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중2::9. 확률::확률의 뜻과 성질",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::9. 확률::확률의 뜻과 성질",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::9. 확률::확률의 뜻과 성질",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::9. 확률::확률의 계산",
+      "difficulty": "기본",
+      "distinctBank": 1,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::9. 확률::확률의 계산",
+      "difficulty": "응용",
+      "distinctBank": 9,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 0,
+      "remaining": 0
+    },
+    {
+      "lessonKey": "중2::9. 확률::확률의 계산",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중2::9. 확률::확률의 계산",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중2::9. 확률::확률의 계산",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::1. 실수와 그 계산::제곱근의 뜻과 성질",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::1. 실수와 그 계산::제곱근의 뜻과 성질",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::1. 실수와 그 계산::제곱근의 뜻과 성질",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::1. 실수와 그 계산::제곱근의 뜻과 성질",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 9,
+      "added": 0,
+      "cumulative": 9,
+      "priorRemaining": 1,
+      "remaining": 1
+    },
+    {
+      "lessonKey": "중3::1. 실수와 그 계산::제곱근의 뜻과 성질",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 9,
+      "added": 0,
+      "cumulative": 9,
+      "priorRemaining": 1,
+      "remaining": 1
+    },
+    {
+      "lessonKey": "중3::1. 실수와 그 계산::무리수와 실수",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::1. 실수와 그 계산::무리수와 실수",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::1. 실수와 그 계산::무리수와 실수",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::1. 실수와 그 계산::무리수와 실수",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 9,
+      "added": 0,
+      "cumulative": 9,
+      "priorRemaining": 1,
+      "remaining": 1
+    },
+    {
+      "lessonKey": "중3::1. 실수와 그 계산::무리수와 실수",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 10,
+      "added": 0,
+      "cumulative": 10,
+      "priorRemaining": 0,
+      "remaining": 0
+    },
+    {
+      "lessonKey": "중3::1. 실수와 그 계산::근호를 포함한 식의 계산",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::1. 실수와 그 계산::근호를 포함한 식의 계산",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::1. 실수와 그 계산::근호를 포함한 식의 계산",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::1. 실수와 그 계산::근호를 포함한 식의 계산",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 7,
+      "added": 0,
+      "cumulative": 7,
+      "priorRemaining": 3,
+      "remaining": 3
+    },
+    {
+      "lessonKey": "중3::1. 실수와 그 계산::근호를 포함한 식의 계산",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 8,
+      "added": 0,
+      "cumulative": 8,
+      "priorRemaining": 2,
+      "remaining": 2
+    },
+    {
+      "lessonKey": "중3::2. 다항식의 곱셈과 인수분해::다항식의 곱셈",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중3::2. 다항식의 곱셈과 인수분해::다항식의 곱셈",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중3::2. 다항식의 곱셈과 인수분해::다항식의 곱셈",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::2. 다항식의 곱셈과 인수분해::다항식의 곱셈",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::2. 다항식의 곱셈과 인수분해::다항식의 곱셈",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::2. 다항식의 곱셈과 인수분해::인수분해",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중3::2. 다항식의 곱셈과 인수분해::인수분해",
+      "difficulty": "응용",
+      "distinctBank": 4,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 4,
+      "remaining": 4
+    },
+    {
+      "lessonKey": "중3::2. 다항식의 곱셈과 인수분해::인수분해",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::2. 다항식의 곱셈과 인수분해::인수분해",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::2. 다항식의 곱셈과 인수분해::인수분해",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::2. 다항식의 곱셈과 인수분해::인수분해의 응용",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::2. 다항식의 곱셈과 인수분해::인수분해의 응용",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::2. 다항식의 곱셈과 인수분해::인수분해의 응용",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::2. 다항식의 곱셈과 인수분해::인수분해의 응용",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::2. 다항식의 곱셈과 인수분해::인수분해의 응용",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::3. 이차방정식::이차방정식의 풀이",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::3. 이차방정식::이차방정식의 풀이",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중3::3. 이차방정식::이차방정식의 풀이",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::3. 이차방정식::이차방정식의 풀이",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::3. 이차방정식::이차방정식의 풀이",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::3. 이차방정식::이차방정식의 근의 공식과 응용",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::3. 이차방정식::이차방정식의 근의 공식과 응용",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중3::3. 이차방정식::이차방정식의 근의 공식과 응용",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::3. 이차방정식::이차방정식의 근의 공식과 응용",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::3. 이차방정식::이차방정식의 근의 공식과 응용",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::3. 이차방정식::이차방정식의 활용",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::3. 이차방정식::이차방정식의 활용",
+      "difficulty": "응용",
+      "distinctBank": 2,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 6,
+      "remaining": 6
+    },
+    {
+      "lessonKey": "중3::3. 이차방정식::이차방정식의 활용",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::3. 이차방정식::이차방정식의 활용",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중3::3. 이차방정식::이차방정식의 활용",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중3::4. 이차함수::이차함수와 그래프",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중3::4. 이차함수::이차함수와 그래프",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::4. 이차함수::이차함수와 그래프",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::4. 이차함수::이차함수와 그래프",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::4. 이차함수::이차함수와 그래프",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::4. 이차함수::이차함수 y=ax^2+bx+c의 그래프",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::4. 이차함수::이차함수 y=ax^2+bx+c의 그래프",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::4. 이차함수::이차함수 y=ax^2+bx+c의 그래프",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::4. 이차함수::이차함수 y=ax^2+bx+c의 그래프",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중3::4. 이차함수::이차함수 y=ax^2+bx+c의 그래프",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 값",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 값",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 값",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 값",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 값",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 활용",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 활용",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 활용",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 활용",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 활용",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 1,
+      "cumulative": 2,
+      "priorRemaining": 9,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 1,
+      "cumulative": 2,
+      "priorRemaining": 9,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 1,
+      "cumulative": 2,
+      "priorRemaining": 9,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 7,
+      "added": 0,
+      "cumulative": 7,
+      "priorRemaining": 3,
+      "remaining": 3
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 7,
+      "added": 0,
+      "cumulative": 7,
+      "priorRemaining": 3,
+      "remaining": 3
+    },
+    {
+      "lessonKey": "중3::7. 통계::대푯값과 산포도",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::7. 통계::대푯값과 산포도",
+      "difficulty": "응용",
+      "distinctBank": 2,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중3::7. 통계::대푯값과 산포도",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중3::7. 통계::대푯값과 산포도",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중3::7. 통계::대푯값과 산포도",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중3::7. 통계::산점도와 상관관계",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::7. 통계::산점도와 상관관계",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::7. 통계::산점도와 상관관계",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중3::7. 통계::산점도와 상관관계",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::7. 통계::산점도와 상관관계",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::7. 통계::상자그림",
+      "difficulty": "기본",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::7. 통계::상자그림",
+      "difficulty": "응용",
+      "distinctBank": 0,
+      "previous": 2,
+      "added": 0,
+      "cumulative": 2,
+      "priorRemaining": 8,
+      "remaining": 8
+    },
+    {
+      "lessonKey": "중3::7. 통계::상자그림",
+      "difficulty": "심화하",
+      "distinctBank": 0,
+      "previous": 3,
+      "added": 0,
+      "cumulative": 3,
+      "priorRemaining": 7,
+      "remaining": 7
+    },
+    {
+      "lessonKey": "중3::7. 통계::상자그림",
+      "difficulty": "심화중",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    },
+    {
+      "lessonKey": "중3::7. 통계::상자그림",
+      "difficulty": "심화상",
+      "distinctBank": 0,
+      "previous": 1,
+      "added": 0,
+      "cumulative": 1,
+      "priorRemaining": 9,
+      "remaining": 9
+    }
+  ]
+}

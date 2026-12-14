@@ -178,7 +178,7 @@ function prepareItem(item: ExamStudyItem, family: ExamStudyFamily) {
     ...text,
     familyKey: `reasoning:${family.id}`,
     questionType: item.questionType,
-    problemType: "서술형",
+    problemType: "서술형" as const,
   };
   const actualFormat = classifyFormat(fields);
   if (actualFormat !== "descriptive")

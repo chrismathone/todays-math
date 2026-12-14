@@ -1,0 +1,412 @@
+{
+  "previousCandidates": 908,
+  "previousReproducible": 887,
+  "newlyReproducible": 15,
+  "cumulativeReproducible": 902,
+  "objectiveCandidates": 198,
+  "objectiveFingerprint": "4b1c99895ede60066d139a6babaf0138ac4fdafec3408f65cc29aa3a5a8a75bf",
+  "previousProofReused": 887,
+  "outsideRegistry": [
+    {
+      "familyId": "study-middle-dependent-formula-min-time",
+      "reason": "기존 채택 등록부 대상 밖"
+    },
+    {
+      "familyId": "study-middle-signed-inverse-trapezoid",
+      "reason": "기존 채택 등록부 대상 밖"
+    },
+    {
+      "familyId": "study-middle-two-work-rates",
+      "reason": "기존 채택 등록부 대상 밖"
+    },
+    {
+      "familyId": "study-middle-linear-fuel-model",
+      "reason": "기존 채택 등록부 대상 밖"
+    },
+    {
+      "familyId": "study-middle-stopped-travel",
+      "reason": "기존 채택 등록부 대상 밖"
+    },
+    {
+      "familyId": "legacy:native:m3-quadratic-domain-r1",
+      "reason": "기존 채택 등록부 대상 밖"
+    }
+  ],
+  "registration": [
+    {
+      "previousStockId": "reasoning:f56d05101cbf07e67b435e1632f526acdad046a37ad28119ffe4f65eac399875",
+      "previousSource": "written-stock-20261214-m1-m3-02",
+      "familyId": "reasoning-m1-stock-linked-multiples",
+      "familyVersion": "1-2a2acfdc1199",
+      "stockId": "reasoning:dadd6dc86a0e532996532333f7af13dc18eb32ba3d6793bbbb9c11555997e812",
+      "lessonKey": "중1::1. 소인수분해::공배수와 최소공배수",
+      "contentDigest": "f1daa364df1e200dd75daadf5c1cb2880b873fb4ec546ef1af709fd4411dae7b",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "합을 고정하고 추가 조건으로 거르기",
+          "cases": 6
+        },
+        {
+          "branch": "차를 고정하고 합이 가장 작은 짝 고르기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 2,
+      "rotationObjectiveComparisons": 24,
+      "rotationObjectiveSignals": []
+    },
+    {
+      "previousStockId": "reasoning:c884d93ab29915fa744cc6f900a1e0280ab3062e1aae92c68869dd6712e4e6a7",
+      "previousSource": "written-stock-20261214-m1-m3-02",
+      "familyId": "reasoning-m2-stock-restore-cycle",
+      "familyVersion": "1-0a573800847b",
+      "stockId": "reasoning:0e8f741430617822feab50b1df3fa79f342d51b0e3bc71df74ed9e706e4d4290",
+      "lessonKey": "중2::1. 수와 식::순환소수",
+      "contentDigest": "451517453ca9e38d0697d040d5028e0871bee6fc13ba44ac8d6f9028174eccaa",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "떨어진 자리 기록으로 주기 복원하기",
+          "cases": 6
+        },
+        {
+          "branch": "한 자리 정정에 따라 가능한 주기 다시 판단하기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 4,
+      "rotationObjectiveComparisons": 48,
+      "rotationObjectiveSignals": []
+    },
+    {
+      "previousStockId": "reasoning:5e83a47164b3d2d2ec31b0823d29f7a139a6afd920ed6e82ef45c287c080d482",
+      "previousSource": "written-stock-20261214-m1-m3-02",
+      "familyId": "reasoning-m3-stock-box-counterexamples",
+      "familyVersion": "1-74cd194c0e0b",
+      "stockId": "reasoning:f8d1c2c7843d7861151ecf6cd260865ded360201bc3fa1201fe655246efef0b1",
+      "lessonKey": "중3::7. 통계::상자그림",
+      "contentDigest": "d197fcc9163cb533cbded53be988b908094d532b33d972c2290e0e7afcc77040",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "상자그림에서 경계 미만의 두 극단 구성하기",
+          "cases": 6
+        },
+        {
+          "branch": "사분위수 세 개에서 전체 평균이 정해지는지 판단하기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 3,
+      "rotationObjectiveComparisons": 36,
+      "rotationObjectiveSignals": []
+    },
+    {
+      "previousStockId": "reasoning:416fe5035c4b925d8b0a2c5fea4af926c015f5a63eea2f46e4a4f6b060790dcf",
+      "previousSource": "written-stock-20261214-m1-m3-03",
+      "familyId": "reasoning-m2-stock-system-checksum",
+      "familyVersion": "1-ab6e3598f289",
+      "stockId": "reasoning:1cfb2359ba7cf10f59ca42639f8516eb6c9324b9877874e18352e0e0928fe35f",
+      "lessonKey": "중2::3. 방정식::연립방정식의 풀이의 응용",
+      "contentDigest": "26e9ac4e79bdf638a6061539d8a0e895dca649a148aec1393b42e0d04392ab04",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "정수 조건과 다른 위치로 바뀐 계수 판별하기",
+          "cases": 6
+        },
+        {
+          "branch": "반대 방향으로 옮긴 상수를 두 기록의 가운데 값으로 찾기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 1,
+      "rotationObjectiveComparisons": 12,
+      "rotationObjectiveSignals": []
+    },
+    {
+      "previousStockId": "reasoning:2f545c320afe64cac11fb22b1cedadf3971952b387988a941e2ad8a50fb205d4",
+      "previousSource": "written-stock-20261214-m1-m3-03",
+      "familyId": "reasoning-m2-stock-system-trace",
+      "familyVersion": "1-637c78ee7974",
+      "stockId": "reasoning:91d8c0c0e31241eab93f36811a937d4b9af964cd09d446e9bf9e415da9064fa9",
+      "lessonKey": "중2::3. 방정식::연립방정식의 풀이의 응용",
+      "contentDigest": "107c8c18f004b528a0537979a473317ab56827ea04b7c6688eba2da8df901680",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "한 원래 식과 더한 식으로 소거하기",
+          "cases": 6
+        },
+        {
+          "branch": "두 식의 합과 차를 반으로 나누어 복원하기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 1,
+      "rotationObjectiveComparisons": 12,
+      "rotationObjectiveSignals": []
+    },
+    {
+      "previousStockId": "reasoning:803ae3173fb5c58e7569e3f3ce25030345cb69be126d209a7491f12caf58e073",
+      "previousSource": "written-stock-20261214-m1-m3-03",
+      "familyId": "reasoning-m1-stock-proportion-offset-readout",
+      "familyVersion": "1-ac0bc9a2d1a5",
+      "stockId": "reasoning:70a403d241bc36561393738f4e760d92bb40ebb603a3c842fef0dbc457922807",
+      "lessonKey": "중1::4. 그래프와 비례::정비례 관계 y=ax의 그래프",
+      "contentDigest": "094625dd6134b1539f49918db29a536d2584a0b2b71c41c7f5dafb5411a2b992",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "같은 보정값을 차로 없애기",
+          "cases": 6
+        },
+        {
+          "branch": "센서별 보정을 되돌려 같은 기록을 만드는 입력 찾기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 2,
+      "rotationObjectiveComparisons": 24,
+      "rotationObjectiveSignals": []
+    },
+    {
+      "previousStockId": "reasoning:75071335bfc7a4bda61491c91908eca2dfa4437353996ab4eae9f7c6b1773a78",
+      "previousSource": "written-stock-20261214-m1-m3-03",
+      "familyId": "reasoning-m1-stock-frequency-split",
+      "familyVersion": "1-817dcca6d06a",
+      "stockId": "reasoning:cb4192a787debc5b9df84ef4ea82fa555803f951c29da317cf959fde69b34c4a",
+      "lessonKey": "중1::8. 통계::도수분포표",
+      "contentDigest": "990d76860388be2c07bfbd2348fccdac54fab612b209de230fc1527376da0566",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "나뉜 경계의 최솟값과 최댓값 구하기",
+          "cases": 6
+        },
+        {
+          "branch": "새 도수 기록을 이용해 하위 구간 배치 복원하기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 2,
+      "rotationObjectiveComparisons": 24,
+      "rotationObjectiveSignals": []
+    },
+    {
+      "previousStockId": "reasoning:45babf19cbab3459923a29f7d8a88c1bdb6dc5d99e4e1578ece7950a999e4f46",
+      "previousSource": "written-stock-20261214-m1-m3-03",
+      "familyId": "reasoning-m3-stock-parabola-swapped-intervals",
+      "familyVersion": "1-3d227c0fc399",
+      "stockId": "reasoning:ff79ae1387d8de6ebd2005f08824578ae5f5d51714df133963c6f7ba3efa950b",
+      "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+      "contentDigest": "193dfb87200cd6ac198c77265965d43466f8c215392a41a9e356df7b40cc8020",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "안쪽 끝의 최댓값을 같게 하여 축 찾기",
+          "cases": 6
+        },
+        {
+          "branch": "바깥쪽 끝의 최솟값을 같게 하여 축 찾기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 2,
+      "rotationObjectiveComparisons": 24,
+      "rotationObjectiveSignals": []
+    },
+    {
+      "previousStockId": "reasoning:9b1adf2ac6dc8419bbcb6fe6c114133871086a5fa5229232aa9c4184f0e8ec12",
+      "previousSource": "written-stock-20261214-m1-m3-03",
+      "familyId": "reasoning-m3-stock-scatter-label-switch",
+      "familyVersion": "1-20a948a23596",
+      "stockId": "reasoning:bcceaba75383199a136c48109b10d0f3cd7a321ec4b3db946ce75fea27388101",
+      "lessonKey": "중3::7. 통계::산점도와 상관관계",
+      "contentDigest": "df08465056cf73b9b4c70efa078a124b219238ec6a28d990e1286e45cd9c5cd6",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "잘못 맞바꾼 두 묶음을 복원하기",
+          "cases": 6
+        },
+        {
+          "branch": "세로 값의 목록으로 반대 경향을 각각 구성하기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 1,
+      "rotationObjectiveComparisons": 12,
+      "rotationObjectiveSignals": []
+    },
+    {
+      "previousStockId": "reasoning:006ade1345ff5e89238f1b406d17e531de2cecfee951fb58be1a042e3e709871",
+      "previousSource": "written-stock-20261214-m1-m3-04",
+      "familyId": "reasoning-m1-stock-division-swapped-or-doubled",
+      "familyVersion": "1-a9f8c4510d2e",
+      "stockId": "reasoning:18716a43b95def0f1f0b1f3bc8be367f15392cacef634bf06c29b59b4ef30d45",
+      "lessonKey": "중1::2. 정수와 유리수::유리수의 나눗셈",
+      "contentDigest": "dbd9066cd1bdd76bf6e600159b8f5dee385a8669314d6cce0358891d25f8e4a8",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "두 기록의 역할을 범위로 판별하기",
+          "cases": 6
+        },
+        {
+          "branch": "순서를 뒤집은 결과와 같은 나눗셈의 배율 찾기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 1,
+      "rotationObjectiveComparisons": 12,
+      "rotationObjectiveSignals": []
+    },
+    {
+      "previousStockId": "reasoning:cec2719a368e9fed890ad11a971c97e7dd913453485c4daebb03ef888e653ed2",
+      "previousSource": "written-stock-20261214-m1-m3-04",
+      "familyId": "reasoning-m1-stock-lines-shared-perpendicular",
+      "familyVersion": "1-f4422a04d716",
+      "stockId": "reasoning:c1d42f31e0e9f29e8aa5449df95c45a0f8e90c81c22e53878c0f2df7d6c93a01",
+      "lessonKey": "중1::5. 기본 도형::두 직선의 위치 관계",
+      "contentDigest": "b6a9b41195ac517e73e84f97e21ab872e98567703c2eb116e55ae6b80fbfa811",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "공통 수직선이 있는 직선 쌍 고르기",
+          "cases": 6
+        },
+        {
+          "branch": "면이 교차하는 모서리와 만나지 않는 직선 구별하기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 1,
+      "rotationObjectiveComparisons": 12,
+      "rotationObjectiveSignals": []
+    },
+    {
+      "previousStockId": "reasoning:bf52a7427d9ddf0e3d278bf688b8740658d9daae3c5d826f8c07d96f4d77a336",
+      "previousSource": "written-stock-20261214-m1-m3-04",
+      "familyId": "reasoning-m2-stock-parallel-height-from-split-areas",
+      "familyVersion": "1-149d94e7dbda",
+      "stockId": "reasoning:d3bb9342f2bd632750be9957f53922d0b40da871dfc723bff99da1e2aa7e5396",
+      "lessonKey": "중2::5. 도형의 성질::평행선과 삼각형의 넓이",
+      "contentDigest": "95e28efe5ca6c0f5eaeb338053019118d98a15af36fb5a97983476c49725aec0",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "높이가 같은 두 넓이로 거리 복원하기",
+          "cases": 6
+        },
+        {
+          "branch": "높이가 절반인 삼각형의 밑변을 넓이 조건으로 복원하기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 1,
+      "rotationObjectiveComparisons": 12,
+      "rotationObjectiveSignals": []
+    },
+    {
+      "previousStockId": "reasoning:9f31ea27970db3b9aa0b6eb2d6cc031836f38918dbe4cad70cc0992ed4369126",
+      "previousSource": "written-stock-20261214-m1-m3-04",
+      "familyId": "reasoning-m2-stock-probability-restore-die-threshold",
+      "familyVersion": "1-3f349d43b6cc",
+      "stockId": "reasoning:041ff10d11b72d37a40b03bc2db3dc4ae8e235b70fa22ef363487d855ae723a9",
+      "lessonKey": "중2::9. 확률::확률의 계산",
+      "contentDigest": "ff9fd66af49dba8a69009dade245662e64954186923b01f0e107faa442cf4f7a",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "전체 확률로 주사위의 경계 찾기",
+          "cases": 6
+        },
+        {
+          "branch": "경계가 정해질 때 한 주머니의 공 개수 복원하기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 3,
+      "rotationObjectiveComparisons": 36,
+      "rotationObjectiveSignals": []
+    },
+    {
+      "previousStockId": "reasoning:d33e10e87d40c7476e8d566003babe5421d89c0c56d11b5f32a97fccec4b5c32",
+      "previousSource": "written-stock-20261214-m1-m3-04",
+      "familyId": "reasoning-m3-stock-tangent-radius-and-contact-chord",
+      "familyVersion": "1-ed0ffdf2d187",
+      "stockId": "reasoning:958c814b2b57c220f969b40cebf6c7e5191694a7f0a2b35356607da8ab01f8f9",
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "contentDigest": "e4a7446fcd860df56d9ad2889720e62e0a4e9126b92d916ec1832ae1aa9dccfc",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "접선과 원까지의 거리에서 반지름 복원하기",
+          "cases": 6
+        },
+        {
+          "branch": "접점 현과 중심 거리로 반지름 및 접선 구별하기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 1,
+      "rotationObjectiveComparisons": 12,
+      "rotationObjectiveSignals": []
+    },
+    {
+      "previousStockId": "reasoning:463a846108e21db588dc11e6374e88dca8dd334af9ef7ea3ed9068d273178d58",
+      "previousSource": "written-stock-20261214-m1-m3-04",
+      "familyId": "reasoning-m3-stock-variance-restore-two-records",
+      "familyVersion": "1-fd6e249cbc12",
+      "stockId": "reasoning:7d42f745b350fd7f64923a40521eb638894409bb9ab03d22adb224ebdec9b048",
+      "lessonKey": "중3::7. 통계::대푯값과 산포도",
+      "contentDigest": "eb2222b654d126d2709e9089812e8097f5b791a8718cf36462f07535ab0268b6",
+      "difficulty": "심화하",
+      "rotationCases": 12,
+      "rotationBranches": [
+        {
+          "branch": "고정된 평균과 분산으로 누락 점수 복원하기",
+          "cases": 6
+        },
+        {
+          "branch": "평균이 달라져도 같은 분산을 만드는 바꾼 점수 찾기",
+          "cases": 6
+        }
+      ],
+      "previousCaseIndex": 0,
+      "objectiveCompared": 2,
+      "rotationObjectiveComparisons": 24,
+      "rotationObjectiveSignals": []
+    }
+  ]
+}

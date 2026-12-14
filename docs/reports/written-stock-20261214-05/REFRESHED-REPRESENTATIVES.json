@@ -1,0 +1,177 @@
+{
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/problems/reasoning/adopt",
+    "contentType": "application/json"
+  },
+  "requests": [
+    {
+      "grade": "중1",
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중1",
+          "familyIds": [
+            "reasoning-m1-lesson-c-bore"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화하"
+        },
+        "expectedDigest": "b18755b1f1385a760c9dbef534530c6dbd852f7625eabe9a633f9ce4d88be2e0",
+        "itemIds": [
+          "exam-study:addb91f788eec4b19b4ead64147e6335"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:197ff112009d58ae71582db1a38f3cea0fa316bdd8907041196588f5b04e6069",
+          "lessonKey": "중1::7. 입체도형::기둥의 겉넓이와 부피",
+          "contentDigest": "3310b27c2720fc6f5483ce66ba41c43f7bae2ea770b7e74ea2e28aeee3a44cf4",
+          "difficulty": "심화하"
+        }
+      ]
+    },
+    {
+      "grade": "중1",
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중1",
+          "familyIds": [
+            "reasoning-m1-lesson-c-histogram"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "기본"
+        },
+        "expectedDigest": "d2d65d22a63e3fb14b37c7a6d198ab4172961bd485ed47d0b00b24d690f073c6",
+        "itemIds": [
+          "exam-study:4c444de6e4e4dec4b8bda06177744e90"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:c2762882c971cd093bef73b0bb5543fdcb7e344ae16429336557123c52c4ea09",
+          "lessonKey": "중1::8. 통계::히스토그램",
+          "contentDigest": "1adcae950117dfb57dd56e25d654db0cbc49aa104a92e10d84e998c9049cf17a",
+          "difficulty": "기본"
+        }
+      ]
+    },
+    {
+      "grade": "중2",
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중2",
+          "familyIds": [
+            "reasoning-m2-lesson-lower-chained-values"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화하"
+        },
+        "expectedDigest": "e175ea5542a2f20e820dc18e6cc4df3c41261731bad45ddcd6ab0b68bae76e9b",
+        "itemIds": [
+          "exam-study:85acd57d67c3188ea24f74ae6fba9400"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:4c4ab99840494fa20156ca3bd449f17d015d486eba9fbe76547ae7b99250954c",
+          "lessonKey": "중2::3. 방정식::여러 가지 연립방정식의 풀이",
+          "contentDigest": "3c971b637e34cf9e8fc6a2728a24cc52f3cf21325e76eb9f0f62070bd105bd8a",
+          "difficulty": "심화하"
+        }
+      ]
+    },
+    {
+      "grade": "중2",
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중2",
+          "familyIds": [
+            "reasoning-m2-lesson-c-base"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "기본"
+        },
+        "expectedDigest": "6e01b8a2311cd6db9cd1cb761e524ec4735b620f542ad13b682a3ba6c0e16143",
+        "itemIds": [
+          "exam-study:130efa774ec0294789e5c7b160b6a855"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:9d365840ef4a549da3d1d6faff78462949e2fcdc4516f9c4df54aea97be96eb5",
+          "lessonKey": "중2::1. 수와 식::지수법칙",
+          "contentDigest": "d9ca50b173440a7099f71ffbc416820210f63a667d8fc08113a0067c16f1b6ec",
+          "difficulty": "기본"
+        }
+      ]
+    },
+    {
+      "grade": "중3",
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-lesson-lower-half-chord"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화하"
+        },
+        "expectedDigest": "1075e800ffea681c832fec4d1db09f632bb4ba6f1bedbb3d07339c91f0c479b2",
+        "itemIds": [
+          "exam-study:83e221e14941e2531fd4c2725d755e72"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:d690506289f39b8f35041c40b1b853aca17b093efa998628a2d7d626c3fc0077",
+          "lessonKey": "중3::6. 원의 성질::원과 현",
+          "contentDigest": "132b3a6e8089801ad5c2e11315353d528a1156a4b2ec24afe02b14abf7d7d46f",
+          "difficulty": "심화하"
+        }
+      ]
+    },
+    {
+      "grade": "중3",
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-lesson-common"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "기본"
+        },
+        "expectedDigest": "97ee58f2b1691cf1cc7f85f6459b536754184318401d67b5d7c5c76d29a0715b",
+        "itemIds": [
+          "exam-study:f2d6634aadbe5c7b071f020c05826e8e"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:839f37febd7fe5643ae0ecfc159aa93ecd45abfb4131b8f0b18d9397a5ab1dac",
+          "lessonKey": "중3::2. 다항식의 곱셈과 인수분해::인수분해",
+          "contentDigest": "31ac597fae947141fe7cbc76a72b886d7c43c8caf66f5f656e0aabb28285e39e",
+          "difficulty": "기본"
+        }
+      ]
+    }
+  ]
+}
