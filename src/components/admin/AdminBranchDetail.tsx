@@ -1,6 +1,7 @@
 "use client";
 
 import BackLink from "@/components/ui/BackLink";
+import WorkspaceIcon from "@/components/unified/WorkspaceIcon";
 import { useEffect, useState } from "react";
 import { replaceScreenQuery, useScreenQuery } from "@/hooks/useScreenQuery";
 import { countWorkspaceMenus } from "@/contracts/accountAccess.contract";
@@ -109,13 +110,14 @@ export default function AdminBranchDetail({
             변경을 저장하거나 취소한 뒤 다른 화면으로 이동하세요.
           </p>
         ) : null}
-        <div className={s.menuTabs} role="group" aria-label="지점 관리 영역">
+        <div className={s.branchNav} role="group" aria-label="지점 관리 영역">
           <button
             type="button"
             aria-pressed={tab === "accounts"}
             disabled={locked && tab !== "accounts"}
             onClick={() => setTab("accounts")}
           >
+            <WorkspaceIcon name="paper" size={18} />
             교직원 계정
           </button>
           {branchId !== "unassigned" ? (
@@ -126,6 +128,7 @@ export default function AdminBranchDetail({
                 disabled={locked && tab !== "students"}
                 onClick={() => setTab("students")}
               >
+                <WorkspaceIcon name="class" size={18} />
                 학생 계정
               </button>
               <button
@@ -134,7 +137,7 @@ export default function AdminBranchDetail({
                 disabled={locked && tab !== "classes"}
                 onClick={() => setTab("classes")}
               >
-                반 관리
+                <WorkspaceIcon name="school" size={18} />반 관리
               </button>
               <button
                 type="button"
@@ -142,6 +145,7 @@ export default function AdminBranchDetail({
                 disabled={locked && tab !== "menus"}
                 onClick={() => setTab("menus")}
               >
+                <WorkspaceIcon name="layout" size={18} />
                 사용 메뉴
               </button>
             </>
