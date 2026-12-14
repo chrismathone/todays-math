@@ -7273,6 +7273,81 @@ export const lessonTargets = {
     section: "2-6-4 구 알아보기와 여러 가지 모양 만들기",
     concepts: ["e6-2-6-4-c1", "e6-2-6-4-c2", "e6-2-6-4-c3", "e6-2-6-4-c4"],
   },
+  "g6-lesson-access-prism-stamps": {
+    grade: "초6",
+    section: "1-2-3 각기둥의 전개도",
+    concepts: ["e6-1-2-3-c1", "e6-1-2-3-c2"],
+  },
+  "g6-lesson-access-difference-multiple": {
+    grade: "초6",
+    section: "1-4-1 두 수 비교하기",
+    concepts: ["e6-1-4-1-c1", "e6-1-4-1-c2"],
+  },
+  "g6-lesson-access-paired-trays": {
+    grade: "초6",
+    section: "1-4-1 두 수 비교하기",
+    concepts: ["e6-1-4-1-c1", "e6-1-4-1-c3"],
+  },
+  "g6-lesson-access-audience-ratio": {
+    grade: "초6",
+    section: "1-4-2 비",
+    concepts: ["e6-1-4-2-c1", "e6-1-4-2-c2", "e6-1-4-2-c3"],
+  },
+  "g6-lesson-access-fabric-fraction": {
+    grade: "초6",
+    section: "1-4-3 비율",
+    concepts: ["e6-1-4-3-c1", "e6-1-4-3-c2", "e6-1-4-3-c3", "e6-1-4-3-c4"],
+  },
+  "g6-lesson-access-bag-unit": {
+    grade: "초6",
+    section: "1-4-4 비율이 사용되는 경우",
+    concepts: ["e6-1-4-4-c1", "e6-1-4-4-c3"],
+  },
+  "g6-lesson-access-hundred-reference": {
+    grade: "초6",
+    section: "1-4-5 백분율",
+    concepts: ["e6-1-4-5-c1", "e6-1-4-5-c3", "e6-1-4-5-c4"],
+  },
+  "g6-lesson-access-receipt-share": {
+    grade: "초6",
+    section: "1-4-6 백분율이 사용되는 경우",
+    concepts: ["e6-1-4-6-c1"],
+  },
+  "g6-lesson-access-strip-remainder": {
+    grade: "초6",
+    section: "1-5-1 띠그래프",
+    concepts: ["e6-1-5-1-c1", "e6-1-5-1-c2"],
+  },
+  "g6-lesson-access-strip-multiple": {
+    grade: "초6",
+    section: "1-5-1 띠그래프",
+    concepts: ["e6-1-5-1-c1", "e6-1-5-1-c3"],
+  },
+  "g6-lesson-access-gallery-boundary": {
+    grade: "초6",
+    section: "1-5-2 띠그래프로 나타내기",
+    concepts: ["e6-1-5-2-c1", "e6-1-5-2-c2", "e6-1-5-2-c3"],
+  },
+  "g6-lesson-access-circle-compare": {
+    grade: "초6",
+    section: "1-5-3 원그래프",
+    concepts: ["e6-1-5-3-c1", "e6-1-5-3-c3"],
+  },
+  "g6-lesson-access-wheel-caption": {
+    grade: "초6",
+    section: "1-5-4 원그래프로 나타내기",
+    concepts: ["e6-1-5-4-c1", "e6-1-5-4-c2", "e6-1-5-4-c3"],
+  },
+  "g6-lesson-access-which-chart": {
+    grade: "초6",
+    section: "1-5-5 여러 가지 그래프 비교하기",
+    concepts: ["e6-1-5-5-c1"],
+  },
+  "g6-lesson-access-face-pair": {
+    grade: "초6",
+    section: "1-6-1 직육면체의 겉넓이 구하는 방법",
+    concepts: ["e6-1-6-1-c1", "e6-1-6-1-c2", "e6-1-6-1-c3"],
+  },
 } as const;
 
 export const lessonAnchors: Readonly<Record<string, readonly string[]>> =
