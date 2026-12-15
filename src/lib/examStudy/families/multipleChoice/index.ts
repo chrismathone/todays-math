@@ -67,6 +67,7 @@ import { M2_TRIANGLE_QUAD_UPPER_MCQ } from "./m2TriangleQuadUpper";
 import { M2_PARALLELOGRAM_PROPERTIES_STRATEGIES_MCQ } from "./m2ParallelogramPropertiesStrategies";
 import { M2_ADVANCED_ISOSCELES_MCQ } from "./m2AdvancedIsosceles";
 import { M2_UPPER_MCQ } from "./m2Upper";
+import { M2_EXPONENT_MEDIUM_STRATEGIES_MCQ } from "./m2ExponentMediumStrategies";
 import { M3_ALGEBRA_MCQ } from "./m3Algebra";
 import { M3_FINAL_MCQ } from "./m3Final";
 import { M3_GAP_MCQ } from "./m3Gaps";
@@ -162,6 +163,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M2_TRIANGLE_QUAD_UPPER_MCQ,
   ...M2_PARALLELOGRAM_PROPERTIES_STRATEGIES_MCQ,
   ...M2_UPPER_MCQ,
+  ...M2_EXPONENT_MEDIUM_STRATEGIES_MCQ,
   ...M2_ADVANCED_ISOSCELES_MCQ,
   ...M3_ALGEBRA_MCQ,
   ...M3_FINAL_MCQ,
