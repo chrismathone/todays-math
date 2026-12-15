@@ -130,6 +130,7 @@ function compile(source: Sources) {
     ...source.m3LowerLessons,
     ...source.m3LowerTrigMeaning,
     ...source.m3LowerTrigValues,
+    ...source.m3LowerTangents,
     ...source.m3LowerQuadraticFormula,
     ...source.m3LowerFactorizationApplications,
     ...source.m3AccessLessons,

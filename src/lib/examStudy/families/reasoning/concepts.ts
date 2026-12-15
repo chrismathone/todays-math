@@ -904,6 +904,14 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m1EquationsAnchors,
     ...g6SpatialAnchors,
     ...m3ReachAnchors,
+    "reasoning-m3-lower-tangent-chord-center-angle": [
+      "m3-06-02-c1",
+      "m3-06-02-c3",
+    ],
+    "reasoning-m3-lower-tangent-bisector-foot": [
+      "m3-06-02-c1",
+      "m3-06-02-c4",
+    ],
     "reasoning-m3-lower-trig-values-rhombus-diagonals": [
       "m3-05-02-c3",
       "m3-05-02-c6",
