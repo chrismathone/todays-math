@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T16:01:36.552Z",
+  "entries": [
+    {
+      "id": "mcq-stock-15f7adab16b17c4f8329a47c2f420fd32e531bd52733cbb293d501d7b3db8b0a",
+      "candidateDigest": "c9e0597226df83938f97b7b316049fe950f4db3513f19d2cdbbdac16acc368be",
+      "proofDigest": "37a8e7208b08839609200f999f02c90a217ff1611d42358a5dfbb95a97800cc5",
+      "unit": {
+        "id": "64fbd429-e956-4efe-bc6a-fa2719b038fe",
+        "grade": "중1",
+        "chapter": "8. 통계",
+        "section": "대푯값"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:mode-frequency-from-median-split",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-9af7aba3ca83427458a59bc60b8750d02f3e35def966adc0d4d6b75e68ffdbc6",
+      "candidateDigest": "370b94cc0fed59c1f7b4ace3f674166c98a5ff666d1966d48dc37afe7722d9ac",
+      "proofDigest": "c901853652c1f26e3987f0a6dd0c2450acf3adb29ee052c690c02ad72659ab63",
+      "unit": {
+        "id": "64fbd429-e956-4efe-bc6a-fa2719b038fe",
+        "grade": "중1",
+        "chapter": "8. 통계",
+        "section": "대푯값"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:overlap-mean-from-prefix-and-suffix",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "70815b8e67c0084e56e82c430d683a4faf606a45ed8b510ea377320bf1b62460"
+}
