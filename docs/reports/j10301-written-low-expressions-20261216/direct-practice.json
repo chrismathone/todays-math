@@ -1,0 +1,68 @@
+[
+  {
+    "course": "중1",
+    "difficulty": "심화하",
+    "seed": 1,
+    "digest": "a78559dbe76107a60fff00c80bfbd2e997f92b11a67a1f5bb4797b3e7ba8b32f",
+    "counts": {
+      "reasoning-m1-lesson-lower-negative-table": 4,
+      "reasoning-m1-lower-expression-reserve-and-share": 3,
+      "reasoning-m1-lower-expression-directed-marker-moves": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "심화하",
+    "seed": 18,
+    "digest": "2d20573039f076aaffcfa7a0a20441defa1378f32aa9438c7bf72ce2528ba5a7",
+    "counts": {
+      "reasoning-m1-lower-expression-reserve-and-share": 4,
+      "reasoning-m1-lesson-lower-negative-table": 3,
+      "reasoning-m1-lower-expression-directed-marker-moves": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "심화하",
+    "seed": 79,
+    "digest": "b299ccdfef23c9cf12b7bf60dff46d48a145fc29ae3b7b73a52141ae03f0d711",
+    "counts": {
+      "reasoning-m1-lower-expression-reserve-and-share": 4,
+      "reasoning-m1-lesson-lower-negative-table": 3,
+      "reasoning-m1-lower-expression-directed-marker-moves": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "심화하",
+    "seed": 3,
+    "digest": "36537275f8d01be08434c5f43b912c0eac8f9485b053a6061f5db173e3a345b2",
+    "counts": {
+      "reasoning-m1-lower-expression-reserve-and-share": 4,
+      "reasoning-m1-lesson-lower-negative-table": 3,
+      "reasoning-m1-lower-expression-directed-marker-moves": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "심화하",
+    "seed": 37,
+    "digest": "0cd1b134826d2826116970f3f33ecf0677837c1b3ef05160a10ef15ca05c6e6c",
+    "counts": {
+      "reasoning-m1-lower-expression-directed-marker-moves": 4,
+      "reasoning-m1-lower-expression-reserve-and-share": 3,
+      "reasoning-m1-lesson-lower-negative-table": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "심화하",
+    "seed": 102,
+    "digest": "f8f69b2d966bc9652843ebd33e0b4742d17b2f788e61d975cdfbb50638f98939",
+    "counts": {
+      "reasoning-m1-lesson-lower-negative-table": 4,
+      "reasoning-m1-lower-expression-directed-marker-moves": 3,
+      "reasoning-m1-lower-expression-reserve-and-share": 3
+    }
+  }
+]

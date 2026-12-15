@@ -1,0 +1,253 @@
+{
+  "questions": [
+    {
+      "questionType": "서술형",
+      "difficulty": "심화하",
+      "difficultyBasis": [
+        "양의 방향을 기준으로 두 움직임에 서로 다른 부호를 붙인다. 처음 위치와 옮긴 위치의 대소를 비교해 어느 위치에서 어느 위치를 빼야 거리인지 판단한다."
+      ],
+      "content": "한 직선 길에서 기준점을 원점으로 하고 오른쪽을 양의 방향으로 정해 위치를 수로 나타낸다. 처음에 가 표지와 나 표지의 위치를 나타내는 수는 각각 $x$, $y$이다. 가 표지를 왼쪽으로 $3.5$미터, 나 표지를 오른쪽으로 $1.5$미터 옮겼다. 옮긴 뒤 두 표지의 위치를 나타내는 식을 각각 쓰시오. $x=4.5$, $y=-2.5$일 때 처음과 비교해 두 표지의 순서가 바뀌는지 판단하고, 옮긴 뒤 두 표지 사이의 거리를 구하시오.",
+      "answer": "옮긴 뒤 위치를 나타내는 식은 가 표지 $x-3.5$, 나 표지 $y+1.5$이다. 주어진 수를 넣으면 두 위치는 각각 $1$, $-1$이고, 처음과 비교해 두 표지의 순서는 그대로이다. 두 표지 사이의 거리는 $2$미터이다.",
+      "solution": "기준점에서 오른쪽으로 갈수록 위치를 나타내는 수가 커지고, 왼쪽으로 갈수록 작아진다.\n가 표지는 왼쪽으로 $3.5$미터 옮기므로 처음 위치 $x$에서 $3.5$를 뺀 $x-3.5$에 놓인다. 나 표지는 오른쪽으로 $1.5$미터 옮기므로 처음 위치 $y$에 $1.5$를 더한 $y+1.5$에 놓인다.\n처음에는 $-2.5<4.5$이므로 가 표지가 나 표지보다 오른쪽에 있다. 두 표지 사이의 거리는 오른쪽에 놓인 표지의 위치에서 왼쪽에 놓인 표지의 위치를 뺀 값이다.\n가 표지의 새 위치는 $4.5-3.5=1$이고, 나 표지의 새 위치는 $(-2.5)+1.5=-1$이다. 따라서 $-1<1$이므로 가 표지가 나 표지보다 여전히 오른쪽에 있다. 두 새 위치 사이의 거리는 $1-(-1)=2$미터이다.\n처음에는 가 표지가 오른쪽에 있었으므로 두 표지의 순서는 그대로이다. 옮긴 뒤 거리는 $2$미터이다.",
+      "parameters": {
+        "left": 3.5,
+        "right": 1.5,
+        "x": 4.5,
+        "y": -2.5
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "가 표지는 왼쪽으로 $3.5$미터 옮기므로 처음 위치 $x$에서 $3.5$를 뺀 $x-3.5$에 놓인다. 나 표지는 오른쪽으로 $1.5$미터 옮기므로 처음 위치 $y$에 $1.5$를 더한 $y+1.5$에 놓인다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "왼쪽 이동을 음수를 더하는 식으로 나타내도 된다."
+            ],
+            "errors": [
+              "이동 방향을 확인하지 않고 두 위치에서 같은 방향으로 수를 더하거나 뺐다."
+            ],
+            "scoring": {
+              "full": "가 표지는 왼쪽으로 $3.5$미터 옮기므로 처음 위치 $x$에서 $3.5$를 뺀 $x-3.5$에 놓인다. 나 표지는 오른쪽으로 $1.5$미터 옮기므로 처음 위치 $y$에 $1.5$를 더한 $y+1.5$에 놓인다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "두 표지 중 하나의 이동 방향에 맞게 옮긴 뒤의 위치를 식으로 썼다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "가 표지의 새 위치는 $4.5-3.5=1$이고, 나 표지의 새 위치는 $(-2.5)+1.5=-1$이다. 따라서 $-1<1$이므로 가 표지가 나 표지보다 여전히 오른쪽에 있다. 두 새 위치 사이의 거리는 $1-(-1)=2$미터이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "두 새 위치의 차에 절댓값을 씌워 거리를 구해도 된다."
+            ],
+            "errors": [
+              "처음 위치의 순서로 뺄셈 순서를 정했다."
+            ],
+            "scoring": {
+              "full": "가 표지의 새 위치는 $4.5-3.5=1$이고, 나 표지의 새 위치는 $(-2.5)+1.5=-1$이다. 따라서 $-1<1$이므로 가 표지가 나 표지보다 여전히 오른쪽에 있다. 두 새 위치 사이의 거리는 $1-(-1)=2$미터이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "두 위치 중 하나를 올바르게 계산했거나, 새 위치를 둘 다 구해 대소를 바르게 비교했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "옮긴 뒤 위치를 나타내는 식은 가 표지 $x-3.5$, 나 표지 $y+1.5$이다. 주어진 수를 넣으면 두 위치는 각각 $1$, $-1$이고, 처음과 비교해 두 표지의 순서는 그대로이다. 두 표지 사이의 거리는 $2$미터이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:85d68f19ce8fd4ffc9af5490cd3c9d0d",
+      "familyId": "reasoning-m1-lower-expression-directed-marker-moves",
+      "familyVersion": "1-7811fd18e51e",
+      "title": "반대 방향으로 옮긴 두 표지의 위치와 거리",
+      "course": "중1",
+      "unitSections": [
+        "문자의 사용과 식의 값"
+      ],
+      "logicalKey": "reasoning-m1-lower-expression-directed-marker-moves@1-7811fd18e51e:{\"left\":3.5,\"right\":1.5,\"x\":4.5,\"y\":-2.5}",
+      "contentDigest": "8986aa23b49cd716beab9132db98298b5ab298b05a797742509d43700800601e",
+      "seed": 14,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    },
+    {
+      "questionType": "서술형",
+      "difficulty": "심화하",
+      "difficultyBasis": [
+        "합친 전체에 분수를 적용하고 남은 양을 나눈다. 마지막 변화는 전체에 한 번 넣는 양과 각 통에 넣는 양을 구별해 나눗셈 밖에 쓴다."
+      ],
+      "content": "큰 통에 물 $x$리터가 있고 여기에 물 $y$리터를 더 부었다. 섞은 전체의 $\\dfrac{1}{3}$을 따로 보관한다. 큰 통에 남은 물을 작은 통 $3$개에 똑같이 나누어 담고, 각 작은 통에 물 $0.5$리터씩 더 붓는다. 작은 통 하나에 든 물의 양을 $x$, $y$를 써서 식으로 나타내고, $x=3.5$, $y=14.5$일 때의 값을 구하시오. 보관할 물을 덜어 낸 뒤, 작은 통 한 개에 더 부을 양만 큰 통에 붓고 나누면 왜 결과가 달라지는지도 설명하시오.",
+      "answer": "작은 통 하나에 든 양을 나타내는 식은 $\\dfrac{(x+y)-(x+y)\\times\\dfrac{1}{3}}{3}+0.5$이고, 주어진 수를 대입하면 $4.5$리터이다. 큰 통에 한 번만 물을 더 부으면 그 양도 $3$등분되므로 작은 통 하나에는 $0.5$리터보다 적게 더해진다.",
+      "solution": "물을 섞으면 전체는 $(x+y)$리터이다. 따로 보관하는 비율은 합친 전체에 적용하므로 보관하는 양은 $(x+y)\\times\\dfrac{1}{3}$리터이다.\n남은 $(x+y)-(x+y)\\times\\dfrac{1}{3}$리터를 $3$개에 똑같이 나눈다. $0.5$리터는 각 통에 나눈 뒤 따로 더하므로, 작은 통 하나의 양은 $\\dfrac{(x+y)-(x+y)\\times\\dfrac{1}{3}}{3}+0.5$리터이다.\n$x=3.5$, $y=14.5$를 대입하면 섞은 전체는 $3.5+14.5=18$리터이고, 따로 보관하는 양은 $18\\times\\dfrac{1}{3}=6$리터이다.\n남은 양은 $18-6=12$리터이다. 작은 통에 나누어 담으면 한 통에 $12\\div3=4$리터가 들어간다. 여기에 더 부으면 한 통에 $4+0.5=4.5$리터가 된다.\n각 작은 통에 $0.5$리터씩 넣으려면 추가하는 양의 합이 $3\\times0.5=1.5$리터여야 한다. 나누기 전에 $0.5$리터를 한 번만 넣으면 그보다 적은 물을 같은 수의 통에 나누므로 한 통의 양도 더 적어진다. 지시대로 하면 한 통에는 $4.5$리터가 들어간다.",
+      "parameters": {
+        "denominator": 3,
+        "count": 3,
+        "extra": 0.5,
+        "x": 3.5,
+        "y": 14.5
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "남은 $(x+y)-(x+y)\\times\\dfrac{1}{3}$리터를 $3$개에 똑같이 나눈다. $0.5$리터는 각 통에 나눈 뒤 따로 더하므로, 작은 통 하나의 양은 $\\dfrac{(x+y)-(x+y)\\times\\dfrac{1}{3}}{3}+0.5$리터이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "남은 양을 합친 전체에 남는 비율을 곱한 식으로 나타내도 된다."
+            ],
+            "errors": [
+              "나중에 더하는 한 통의 양을 나눗셈 안에 넣었다."
+            ],
+            "scoring": {
+              "full": "남은 $(x+y)-(x+y)\\times\\dfrac{1}{3}$리터를 $3$개에 똑같이 나눈다. $0.5$리터는 각 통에 나눈 뒤 따로 더하므로, 작은 통 하나의 양은 $\\dfrac{(x+y)-(x+y)\\times\\dfrac{1}{3}}{3}+0.5$리터이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "합친 전체에서 보관하는 양을 뺀 식이나, 나누어 담은 뒤 통마다 일정량을 더하는 식을 바르게 세웠다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "남은 양은 $18-6=12$리터이다. 작은 통에 나누어 담으면 한 통에 $12\\div3=4$리터가 들어간다. 여기에 더 부으면 한 통에 $4+0.5=4.5$리터가 된다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "구한 식에 값을 한 번에 대입하되 분자의 계산과 나눗셈을 차례로 보여도 된다."
+            ],
+            "errors": [
+              "보관한 양을 다시 더하거나 통 수로 나누는 계산을 빼먹었다."
+            ],
+            "scoring": {
+              "full": "남은 양은 $18-6=12$리터이다. 작은 통에 나누어 담으면 한 통에 $12\\div3=4$리터가 들어간다. 여기에 더 부으면 한 통에 $4+0.5=4.5$리터가 된다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "보관하고 남은 양을 구했거나, 통 하나에 나누어 담는 양까지 바르게 계산했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "작은 통 하나에 든 양을 나타내는 식은 $\\dfrac{(x+y)-(x+y)\\times\\dfrac{1}{3}}{3}+0.5$이고, 주어진 수를 대입하면 $4.5$리터이다. 큰 통에 한 번만 물을 더 부으면 그 양도 $3$등분되므로 작은 통 하나에는 $0.5$리터보다 적게 더해진다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:0700c47134378b0f4b725f291faeecdc",
+      "familyId": "reasoning-m1-lower-expression-reserve-and-share",
+      "familyVersion": "1-32932b870245",
+      "title": "전체에서 따로 보관하고 통마다 더 부은 양",
+      "course": "중1",
+      "unitSections": [
+        "문자의 사용과 식의 값"
+      ],
+      "logicalKey": "reasoning-m1-lower-expression-reserve-and-share@1-32932b870245:{\"count\":3,\"denominator\":3,\"extra\":0.5,\"x\":3.5,\"y\":14.5}",
+      "contentDigest": "98477f0c26ac0ae65832e3d1d5d7a7b142b7c21272239cfb762ed6eb04722b13",
+      "seed": 9,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    }
+  ]
+}

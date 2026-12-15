@@ -267,6 +267,14 @@ export const m2PlaneAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m1EquationsAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m1-lower-expression-directed-marker-moves": [
+    "m1-03-01-c1",
+    "m1-03-01-c4",
+  ],
+  "reasoning-m1-lower-expression-reserve-and-share": [
+    "m1-03-01-c1",
+    "m1-03-01-c6",
+  ],
   "reasoning-m1-equations-arrangements": ["m1-03-01-c4", "m1-03-01-c7"],
   "reasoning-m1-equations-observations": ["m1-03-01-c4", "m1-03-01-c7"],
   "reasoning-m1-equations-powers": ["m1-03-02-c4", "m1-03-02-c8"],

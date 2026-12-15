@@ -121,6 +121,7 @@ function compile(source: Sources) {
     ...source.m2StandardLessons,
     ...source.m3StandardLessons,
     ...source.m1LowerLessons,
+    ...source.m1LowerExpressions,
     ...source.m1LowerRepresentatives,
     ...source.m1LowerCircleSectors,
     ...source.m1LowerParallelLines,
