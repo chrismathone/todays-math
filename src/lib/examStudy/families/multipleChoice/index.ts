@@ -55,6 +55,7 @@ import { M2_NUMBERS_UPPER_MCQ } from "./m2NumbersUpper";
 import { M2_REPEATING_OPERATION_STRATEGIES_MCQ } from "./m2RepeatingOperationStrategies";
 import { M2_RATIONAL_DECIMAL_STRATEGIES_MCQ } from "./m2RationalDecimalStrategies";
 import { M2_ADVANCED_PROBABILITY_MCQ } from "./m2AdvancedProbability";
+import { M2_PROBABILITY_CALCULATION_MEDIUM_STRATEGIES_MCQ } from "./m2ProbabilityCalculationMediumStrategies";
 import { M2_PROBABILITY_CORE_MCQ } from "./m2ProbabilityCore";
 import { M2_PYTH_PROBABILITY_UPPER_MCQ } from "./m2PythProbabilityUpper";
 import { M2_RIGHT_CONGRUENCE_STRATEGIES_MCQ } from "./m2RightCongruenceStrategies";
@@ -158,6 +159,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M2_REPEATING_OPERATION_STRATEGIES_MCQ,
   ...M2_RATIONAL_DECIMAL_STRATEGIES_MCQ,
   ...M2_PROBABILITY_CORE_MCQ,
+  ...M2_PROBABILITY_CALCULATION_MEDIUM_STRATEGIES_MCQ,
   ...M2_ADVANCED_PROBABILITY_MCQ,
   ...M2_PYTH_PROBABILITY_UPPER_MCQ,
   ...M2_RIGHT_CONGRUENCE_STRATEGIES_MCQ,
