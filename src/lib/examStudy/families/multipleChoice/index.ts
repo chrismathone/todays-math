@@ -49,6 +49,7 @@ import { M2_SYSTEM_CONSTRAINTS_MCQ } from "./m2SystemConstraints";
 import { M2_SYSTEM_READINGS_MCQ } from "./m2SystemReadings";
 import { M2_ADVANCED_SPECIAL_SYSTEMS_MCQ } from "./m2AdvancedSpecialSystems";
 import { M2_SYSTEMS_UPPER_MCQ } from "./m2SystemsUpper";
+import { M2_WORK_SPEED_STRATEGIES_MCQ } from "./m2WorkSpeedStrategies";
 import { M2_MIXTURE_SYSTEMS_STRATEGIES_MCQ } from "./m2MixtureSystemsStrategies";
 import { M2_TRIANGLE_QUAD_UPPER_MCQ } from "./m2TriangleQuadUpper";
 import { M2_ADVANCED_ISOSCELES_MCQ } from "./m2AdvancedIsosceles";
@@ -122,6 +123,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M2_SYSTEM_CONSTRAINTS_MCQ,
   ...M2_SYSTEM_READINGS_MCQ,
   ...M2_SYSTEMS_UPPER_MCQ,
+  ...M2_WORK_SPEED_STRATEGIES_MCQ,
   ...M2_ADVANCED_SPECIAL_SYSTEMS_MCQ,
   ...M2_MIXTURE_SYSTEMS_STRATEGIES_MCQ,
   ...M2_TRIANGLE_QUAD_UPPER_MCQ,
