@@ -94,6 +94,7 @@ import { M3_ADVANCED_QUADRATIC_FORMULA_MCQ } from "./m3AdvancedQuadraticFormula"
 import { M3_SCATTER_DIRECTIONS_MCQ } from "./m3ScatterDirections";
 import { M3_ADVANCED_SPREAD_MCQ } from "./m3AdvancedSpread";
 import { M3_STATISTICS_MCQ } from "./m3Statistics";
+import { M3_CENTER_SPREAD_STRATEGIES_MCQ } from "./m3CenterSpreadStrategies";
 import { M3_ADVANCED_BOX_PLOTS_MCQ } from "./m3AdvancedBoxPlots";
 
 export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
@@ -191,6 +192,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M3_ADVANCED_QUADRATIC_FORMULA_MCQ,
   ...M3_SCATTER_DIRECTIONS_MCQ,
   ...M3_STATISTICS_MCQ,
+  ...M3_CENTER_SPREAD_STRATEGIES_MCQ,
   ...M3_ADVANCED_BOX_PLOTS_MCQ,
   ...M3_ADVANCED_SPREAD_MCQ,
 ];
