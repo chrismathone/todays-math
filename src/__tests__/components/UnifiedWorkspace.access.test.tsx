@@ -48,6 +48,34 @@ const mocks = vi.hoisted(() => ({
   englishSetOpened: vi.fn(),
 }));
 
+vi.mock("@/components/exam-practice/ExamPracticeWorkspace", () => ({
+  ExamPracticeWorkspace: () => <h1>기출 대비 연습 화면</h1>,
+}));
+
+it("shows exam practice in the shared workroom only with the original access", async () => {
+  window.history.replaceState(null, "", "/#exam-practice");
+  const { rerender } = render(
+    <UnifiedWorkspace
+      initialData={initialData}
+      allowedMenus={["home", "bank"]}
+    />,
+  );
+  expect(screen.queryByRole("button", { name: "기출 대비 연습" })).toBeNull();
+  rerender(
+    <UnifiedWorkspace
+      initialData={initialData}
+      allowedMenus={["home", "library"]}
+      examPracticeAllowed
+    />,
+  );
+  await userEvent.click(screen.getByRole("button", { name: "기출 대비 연습" }));
+  expect(
+    await screen.findByRole("heading", { name: "기출 대비 연습 화면" }),
+  ).toBeVisible();
+  expect(window.location.hash).toBe("#exam-practice");
+  expect(screen.queryByRole("link", { name: "오늘의시험" })).toBeNull();
+});
+
 describe.each([
   {
     view: "srs" as const,

@@ -6,14 +6,17 @@ import { assignedPrintEnabled } from "@/lib/concept-blank/scan/printGate";
 import { fadingGate } from "@/lib/fading/enabled";
 import { listeningPracticeEnabled } from "@/lib/listeningPilot";
 import { WORKSPACE_PRODUCT_BOOT_SCRIPT } from "./workspaceProductBoot";
+import type { ReasoningScope } from "@/lib/examStudy/reasoningScope";
 
 /** Shared authenticated entry for the main page and existing /studio links. */
 export default async function WorkspacePage({
   user,
   examReportTestId,
+  examPracticeScope,
 }: {
   user: SessionUser;
   examReportTestId?: string;
+  examPracticeScope?: ReasoningScope;
 }) {
   const account = await getAccountAccess();
   // Bank consumers load their metadata through the existing authenticated API.
@@ -41,6 +44,10 @@ export default async function WorkspacePage({
         fadingGate={fadingGate()}
         listeningPractice={listeningPracticeEnabled()}
         examReportTestId={examReportTestId}
+        examPracticeAllowed={
+          account?.role === "director" && account.approvalStatus === "approved"
+        }
+        examPracticeScope={examPracticeScope}
         currentUser={{
           ...user,
           branchId: account?.branchId ?? null,
