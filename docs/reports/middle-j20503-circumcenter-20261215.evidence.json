@@ -1,0 +1,322 @@
+{
+  "baselineCommit": "3c63de2d8ff22cbc39c3d2a1d3f2c80ae566b147",
+  "lesson": "J20503",
+  "difficulty": "심화상",
+  "practice": {
+    "direct": {
+      "seeds": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 54,
+        79, 302, 20261215, 2147483647
+      ],
+      "perRequestDistribution": {
+        "3 / 3 / 4": 22,
+        "2 / 4 / 4": 2
+      },
+      "representativeSheets": [
+        {
+          "seed": 1,
+          "digest": "08af3cecadf616a2d52e980b14ee160fbb06202ae50b4ac26c6a296522a4bf5e",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:circumcenter-congruent-half-chord-reconstruction": 3,
+            "mcq:중2:circumcenter-parallel-angle-chain": 4,
+            "mcq:중2:two-circumcenter-sides-triangle-areas": 3
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "21e5f9a0a707375b987ce5869610bde97a75c54fdc9b83b3b8940adc0dc8e68b",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:circumcenter-congruent-half-chord-reconstruction": 3,
+            "mcq:중2:circumcenter-parallel-angle-chain": 3,
+            "mcq:중2:two-circumcenter-sides-triangle-areas": 4
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "ea83d0bae9436204a79073b41c41022bbb77c4663ba49b5eac81b644af017291",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:circumcenter-congruent-half-chord-reconstruction": 3,
+            "mcq:중2:circumcenter-parallel-angle-chain": 4,
+            "mcq:중2:two-circumcenter-sides-triangle-areas": 3
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "812e60f4a6c253f45208439f817547d8cc82fa72d89e4b0a19ed8b7c9457acfd",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:circumcenter-congruent-half-chord-reconstruction": 4,
+            "mcq:중2:circumcenter-parallel-angle-chain": 3,
+            "mcq:중2:two-circumcenter-sides-triangle-areas": 3
+          }
+        }
+      ]
+    },
+    "preferDistinctFamilies": {
+      "seeds": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 54,
+        79, 302, 20261215, 2147483647
+      ],
+      "perRequestDistribution": {
+        "3 / 3 / 4": 24
+      },
+      "representativeSheets": [
+        {
+          "seed": 1,
+          "digest": "6697f04f0de59f6fc997e54506bc39721a2e0c9882a081373e713a36978c4300",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:circumcenter-congruent-half-chord-reconstruction": 3,
+            "mcq:중2:circumcenter-parallel-angle-chain": 4,
+            "mcq:중2:two-circumcenter-sides-triangle-areas": 3
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "b8b5d9e61a5e921df8bb4171051f3f74676692fac71aac3ac1cc8b3787ed70b9",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:circumcenter-congruent-half-chord-reconstruction": 3,
+            "mcq:중2:circumcenter-parallel-angle-chain": 3,
+            "mcq:중2:two-circumcenter-sides-triangle-areas": 4
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "53b3ca6614eb759073dfff4e66ed7e983e00ced572cccbf9a816059d34e9b257",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:circumcenter-congruent-half-chord-reconstruction": 3,
+            "mcq:중2:circumcenter-parallel-angle-chain": 4,
+            "mcq:중2:two-circumcenter-sides-triangle-areas": 3
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "5f14c23f667127635befd85b9421c71ca5128945c40b4dee827eeefb30c22f8e",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:circumcenter-congruent-half-chord-reconstruction": 4,
+            "mcq:중2:circumcenter-parallel-angle-chain": 3,
+            "mcq:중2:two-circumcenter-sides-triangle-areas": 3
+          }
+        }
+      ]
+    }
+  },
+  "previousExplicitResponsesByteIdentical": 48,
+  "printVerified": {
+    "newSeeds": [1, 18, 79],
+    "oldSeeds": [18]
+  },
+  "validatedOptionsAndOverlap": {
+    "releaseCount": 453,
+    "writtenReleaseCompared": 6,
+    "existingCompared": 151,
+    "comparisons": 309248,
+    "hits": 0,
+    "verified": [
+      {
+        "id": "mcq:중2:circumcenter-parallel-angle-chain",
+        "attempts": 1024,
+        "uniquePromptAndFigure": 167,
+        "rejectedWrongChoices": 4096
+      },
+      {
+        "id": "mcq:중2:circumcenter-congruent-half-chord-reconstruction",
+        "attempts": 1024,
+        "uniquePromptAndFigure": 51,
+        "rejectedWrongChoices": 4096
+      }
+    ],
+    "renderedFigures": [2, 1]
+  },
+  "independentGeometryAndConditionRemovalCases": 512,
+  "regressionTestsPassed": 141,
+  "usage": {
+    "start": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 20,
+      "session": null
+    },
+    "draft": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 20,
+      "session": null
+    },
+    "final": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 20,
+      "session": null
+    }
+  },
+  "digests": {
+    "before.json": "1aecc64f744918244ebf99f515d4e9253bc7530cce4edbe63bf3e9d26220d3b8",
+    "before-balanced.json": "e386a2eb8b416934bdbc7d50f4ee39010bd94b1e9134915cf5344b4f8ffc4570",
+    "after.json": "d6f02e1fc941971e34cf40ec381b0ef0d1c9c7f070288ff010ff887b56915785",
+    "after-balanced.json": "6793efd31ffb4d0e5347dd97cae38b35153ce6c40e77686f56adf9b823f90666",
+    "after-old.json": "1aecc64f744918244ebf99f515d4e9253bc7530cce4edbe63bf3e9d26220d3b8",
+    "after-old-balanced.json": "e386a2eb8b416934bdbc7d50f4ee39010bd94b1e9134915cf5344b4f8ffc4570",
+    "review-candidate-manifest.json": "6a7789b244b1fc8d881c236576147794946e5879bc30295c8a4cfa18cc69f2b0",
+    "review-adoption-request.json": "9607dfcf0673054cfd23faaef548dafeba63258052938f1780ffd097f591195a",
+    "review-representatives.json": "eb22d24f183364f3f81bb9516c00234f9d8de11a7a805eec1a4b0462120427f9",
+    "middle-j20503-circumcenter-20261215.0.svg": "2e1e45ac8254dac3aa40750d28612f2a2b158ff72e25bfe92c6cc158af4b1580",
+    "middle-j20503-circumcenter-20261215.1.svg": "16eb3020739f7541494d6e3a5c3c6b4a190fd97ab47ef3f6a35759957b865ef5"
+  },
+  "candidateManifest": {
+    "version": 1,
+    "stockSnapshot": "2026-12-14T07:04:43.008Z",
+    "entries": [
+      {
+        "id": "mcq-stock-900356efd0a7ddfcf7d20ac2876b8ebd4dee46b295559d0acc525a3a54560a7f",
+        "unit": {
+          "id": "097f7812-d185-46c3-8579-a4942a1962f3",
+          "grade": "중2",
+          "chapter": "5. 도형의 성질",
+          "section": "삼각형의 외심"
+        },
+        "familyKey": "mcq:중2:circumcenter-parallel-angle-chain",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "8675c949c5ddd80338574fa8a9c37c5ea610af813c3756af9619b032886c6310",
+        "proofDigest": "028df398cafad28640af13faa22c8c85504b0d485376f24f048eebc69f43f433",
+        "difficulty": "심화상"
+      },
+      {
+        "id": "mcq-stock-56f81260b8ae4567c0f9d5a43618274d476044577110d335424be677de1dda38",
+        "unit": {
+          "id": "097f7812-d185-46c3-8579-a4942a1962f3",
+          "grade": "중2",
+          "chapter": "5. 도형의 성질",
+          "section": "삼각형의 외심"
+        },
+        "familyKey": "mcq:중2:circumcenter-congruent-half-chord-reconstruction",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "ebdff779fa878491956a24223acf8ac1150fe54f2d3948adb26cfc19158434e8",
+        "proofDigest": "1429536a1983e0f0f313911fd5a046bd2d5169d081bdbc6bdd703950bb20a034",
+        "difficulty": "심화상"
+      }
+    ],
+    "manifestDigest": "7dcbe4fb969157f57a62b258e86b45593e057ff6fe0f6738ca6c73be5b7eeda0"
+  },
+  "adoptionRequest": {
+    "manifestDigest": "7dcbe4fb969157f57a62b258e86b45593e057ff6fe0f6738ca6c73be5b7eeda0",
+    "items": [
+      {
+        "id": "mcq-stock-900356efd0a7ddfcf7d20ac2876b8ebd4dee46b295559d0acc525a3a54560a7f",
+        "candidateDigest": "8675c949c5ddd80338574fa8a9c37c5ea610af813c3756af9619b032886c6310",
+        "proofDigest": "028df398cafad28640af13faa22c8c85504b0d485376f24f048eebc69f43f433"
+      },
+      {
+        "id": "mcq-stock-56f81260b8ae4567c0f9d5a43618274d476044577110d335424be677de1dda38",
+        "candidateDigest": "ebdff779fa878491956a24223acf8ac1150fe54f2d3948adb26cfc19158434e8",
+        "proofDigest": "1429536a1983e0f0f313911fd5a046bd2d5169d081bdbc6bdd703950bb20a034"
+      }
+    ]
+  },
+  "representatives": [
+    {
+      "recipe": {
+        "id": "mcq-stock-900356efd0a7ddfcf7d20ac2876b8ebd4dee46b295559d0acc525a3a54560a7f",
+        "unit": {
+          "id": "097f7812-d185-46c3-8579-a4942a1962f3",
+          "grade": "중2",
+          "chapter": "5. 도형의 성질",
+          "section": "삼각형의 외심"
+        },
+        "familyKey": "mcq:중2:circumcenter-parallel-angle-chain",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "8675c949c5ddd80338574fa8a9c37c5ea610af813c3756af9619b032886c6310",
+        "proofDigest": "028df398cafad28640af13faa22c8c85504b0d485376f24f048eebc69f43f433",
+        "difficulty": "심화상"
+      },
+      "proof": {
+        "correctChoice": "$144^\\circ$",
+        "rejectedChoiceMarks": ["①", "②", "③", "④"],
+        "checks": [
+          "independent-solution",
+          "visual-information",
+          "five-distinct-choices",
+          "four-distractors-rejected",
+          "d100-3",
+          "latex-escapes",
+          "katex"
+        ],
+        "difficultyBasis": [
+          "두 이등변삼각형에서 한 꼭짓점에 모이는 각을 얻고, 외심의 수직이등분선과 평행하게 옮긴 반직선의 방향을 함께 적용한다."
+        ]
+      },
+      "body": {
+        "unitId": "097f7812-d185-46c3-8579-a4942a1962f3",
+        "source": "manual",
+        "difficulty": "심화상",
+        "problemType": "활용",
+        "content": "삼각형 $\\mathrm{ABC}$의 내부에 외심 $\\mathrm{O}$가 있고, $\\mathrm{M}$은 변 $\\overline{\\mathrm{AB}}$의 중점이다. $\\mathrm{O}$에서 $\\overline{\\mathrm{AC}}$와 평행하게 그은 반직선 $\\overrightarrow{\\mathrm{OX}}$의 방향은 $\\overrightarrow{\\mathrm{AC}}$와 같다. $\\angle\\mathrm{ABO}=21^\\circ$, $\\angle\\mathrm{AOC}=114^\\circ$일 때 $\\angle\\mathrm{MOX}$의 크기는? 그림은 점과 선의 위치 관계를 나타낸다.\n\n① $90^\\circ$\n② $111^\\circ$\n③ $36^\\circ$\n④ $123^\\circ$\n⑤ $144^\\circ$",
+        "answer": "⑤",
+        "solution": "외심에서 세 꼭짓점까지의 거리는 같으므로 $\\overline{\\mathrm{OA}}=\\overline{\\mathrm{OB}}=\\overline{\\mathrm{OC}}$이다. 이등변삼각형 $\\triangle\\mathrm{AOB}$에서 $\\angle\\mathrm{BAO}=\\angle\\mathrm{ABO}=21^\\circ$이다. 이등변삼각형 $\\triangle\\mathrm{AOC}$에서는 두 밑각이 같으므로 $\\angle\\mathrm{OAC}=(180^\\circ-114^\\circ)\\div2=33^\\circ$이다. 외심이 삼각형의 내부에 있으므로 $\\overrightarrow{\\mathrm{AO}}$는 $\\angle\\mathrm{BAC}$의 안쪽에 있다. 따라서 $\\angle\\mathrm{BAC}=21^\\circ+33^\\circ=54^\\circ$이다.\n\n외심은 $\\overline{\\mathrm{AB}}$의 수직이등분선 위에 있으므로 중점 $\\mathrm{M}$을 잇는 $\\overline{\\mathrm{OM}}$은 $\\overline{\\mathrm{AB}}$와 수직이다. $\\mathrm{O}$에서 $\\overrightarrow{\\mathrm{AB}}$와 같은 방향의 평행한 반직선을 그으면, 이 반직선과 $\\overrightarrow{\\mathrm{OM}}$이 이루는 각은 $90^\\circ$이다. $\\overrightarrow{\\mathrm{AC}}$와 같은 방향으로 그은 평행한 반직선은 이 기준 반직선과 $\\angle\\mathrm{BAC}=54^\\circ$를 이룬다. 이 각과 $\\overrightarrow{\\mathrm{OM}}$은 기준 반직선의 서로 다른 쪽에 있으므로, $\\overrightarrow{\\mathrm{OM}}$에서 $\\overrightarrow{\\mathrm{AC}}$와 같은 방향의 반직선까지의 각은 $90^\\circ+54^\\circ=144^\\circ$이다.\n\n$\\overrightarrow{\\mathrm{OX}}$가 $\\overrightarrow{\\mathrm{AC}}$와 같은 방향이므로 $\\angle\\mathrm{MOX}=144^\\circ$이다.",
+        "pool": "shared"
+      },
+      "pendingGate": "notApproved"
+    },
+    {
+      "recipe": {
+        "id": "mcq-stock-56f81260b8ae4567c0f9d5a43618274d476044577110d335424be677de1dda38",
+        "unit": {
+          "id": "097f7812-d185-46c3-8579-a4942a1962f3",
+          "grade": "중2",
+          "chapter": "5. 도형의 성질",
+          "section": "삼각형의 외심"
+        },
+        "familyKey": "mcq:중2:circumcenter-congruent-half-chord-reconstruction",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "ebdff779fa878491956a24223acf8ac1150fe54f2d3948adb26cfc19158434e8",
+        "proofDigest": "1429536a1983e0f0f313911fd5a046bd2d5169d081bdbc6bdd703950bb20a034",
+        "difficulty": "심화상"
+      },
+      "proof": {
+        "correctChoice": "$28\\,\\mathrm{cm}$",
+        "rejectedChoiceMarks": ["①", "②", "③", "⑤"],
+        "checks": [
+          "independent-solution",
+          "visual-information",
+          "five-distinct-choices",
+          "four-distractors-rejected",
+          "d100-3",
+          "latex-escapes",
+          "katex"
+        ],
+        "difficultyBasis": [
+          "수직이등분선이 만드는 직각삼각형의 합동에서 두 변을 같게 놓고, 공통변이 소거되는 둘레 차를 반지름과 연결한다."
+        ]
+      },
+      "body": {
+        "unitId": "097f7812-d185-46c3-8579-a4942a1962f3",
+        "source": "manual",
+        "difficulty": "심화상",
+        "problemType": "활용",
+        "content": "삼각형 $\\mathrm{ABC}$의 외심을 $\\mathrm{O}$라 하고, 변 $\\overline{\\mathrm{AB}}$와 $\\overline{\\mathrm{BC}}$의 중점을 각각 $\\mathrm{M}$과 $\\mathrm{N}$이라 한다. $\\overline{\\mathrm{OM}}=\\overline{\\mathrm{ON}}$이다. 삼각형 $\\mathrm{AOB}$의 둘레는 $89\\,\\mathrm{cm}$이고, 삼각형 $\\mathrm{ABC}$의 둘레는 삼각형 $\\mathrm{AOC}$의 둘레보다 $10\\,\\mathrm{cm}$만큼 길다. 삼각형 $\\mathrm{ABC}$의 외접원 반지름의 길이는? 그림은 점과 선의 위치 관계를 나타낸다.\n\n① $38\\,\\mathrm{cm}$\n② $33\\,\\mathrm{cm}$\n③ $56\\,\\mathrm{cm}$\n④ $28\\,\\mathrm{cm}$\n⑤ $23\\,\\mathrm{cm}$",
+        "answer": "④",
+        "solution": "$\\mathrm{O}$는 $\\overline{\\mathrm{AB}}$와 $\\overline{\\mathrm{BC}}$의 수직이등분선 위에 있으므로 $\\overline{\\mathrm{OM}}$과 $\\overline{\\mathrm{ON}}$은 각각 $\\overline{\\mathrm{AB}}$와 $\\overline{\\mathrm{BC}}$에 수직이다. $\\triangle\\mathrm{BMO}$와 $\\triangle\\mathrm{BNO}$에서 직각의 맞은편에 있는 빗변은 공통인 $\\overline{\\mathrm{BO}}$이다. 또한 두 직각변 $\\overline{\\mathrm{OM}}$과 $\\overline{\\mathrm{ON}}$의 길이가 같으므로 두 직각삼각형은 합동이다. 따라서 $\\overline{\\mathrm{BM}}=\\overline{\\mathrm{BN}}$이고, 두 선분이 각각 변의 절반이므로 $\\overline{\\mathrm{AB}}=\\overline{\\mathrm{BC}}$이다.\n\n외접원 반지름을 $r\\,\\mathrm{cm}$, $\\overline{\\mathrm{AB}}$의 길이를 $s\\,\\mathrm{cm}$라 하면 $\\overline{\\mathrm{OA}}=\\overline{\\mathrm{OB}}=\\overline{\\mathrm{OC}}$이므로 $\\triangle\\mathrm{AOB}$의 둘레에서 $s+2r=89$이다. $\\triangle\\mathrm{ABC}$와 $\\triangle\\mathrm{AOC}$의 둘레를 비교하면 공통으로 더해지는 $\\overline{\\mathrm{AC}}$가 없어지고, $\\triangle\\mathrm{ABC}$ 쪽의 $\\overline{\\mathrm{AB}}+\\overline{\\mathrm{BC}}$에서 $\\triangle\\mathrm{AOC}$ 쪽의 $\\overline{\\mathrm{OA}}+\\overline{\\mathrm{OC}}$를 뺀 차만 남는다. 따라서 $2s-2r=10$이다.\n\n$s-r=10\\div2=5$이므로 $s=r+5$이다. 이 값을 첫 번째 식에 대입하면 $r+5+2r=89$이므로 $3r=89-5=84$이다. 따라서 외접원 반지름의 길이는 $28\\,\\mathrm{cm}$이다.",
+        "pool": "shared"
+      },
+      "pendingGate": "notApproved"
+    }
+  ]
+}
