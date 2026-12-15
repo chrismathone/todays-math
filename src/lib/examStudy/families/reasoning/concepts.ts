@@ -612,6 +612,11 @@ export const g5BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
 export const m2InequalitiesAnchors: Readonly<
   Record<string, readonly string[]>
 > = {
+  "reasoning-m2-basic-inequality-translate-both-sides": ["m2-02-02-c2"],
+  "reasoning-m2-basic-inequality-endpoint-inclusion": [
+    "m2-02-02-c3",
+    "m2-02-02-c4",
+  ],
   "reasoning-m2-inequalities-paired-inputs": ["m2-02-02-c6", "m2-02-02-c7"],
   "reasoning-m2-inequalities-truth-ranges": [
     "m2-02-02-c5",

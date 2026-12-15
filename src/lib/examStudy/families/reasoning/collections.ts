@@ -129,6 +129,7 @@ function compile(source: Sources) {
     ...source.m2LowerLessons,
     ...source.m2LowerInequalityApplications,
     ...source.m2BasicRepeatingDecimals,
+    ...source.m2BasicInequalitySolving,
     ...source.m2LowerCircumcenter,
     ...source.m2LowerGraphSystem,
     ...source.m2LowerParallelogramProperties,

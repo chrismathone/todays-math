@@ -1,0 +1,252 @@
+{
+  "questions": [
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "상수항의 덧셈에 대한 역을 찾아 양변에 더한다. 양변의 차가 그대로이므로 부등호와 등호의 유무가 유지됨을 설명한다."
+      ],
+      "content": "부등식 $4x+2\\le 8$에서 왼쪽의 상수항을 없애려고 한다. 양변에 더할 수를 쓰고, 더한 뒤의 부등식을 나타내시오. 부등호의 방향을 어떻게 정했는지 설명하시오.",
+      "answer": "양변에 더할 수는 $-2$이다. 다음 줄은 $4x\\le 6$이다.",
+      "solution": "왼쪽의 상수항은 $2$이다. 이 항을 없애려면 더해서 $0$이 되는 수를 찾아야 한다.\n$2+(-2)=0$이므로 더할 수는 $-2$이다. 양변에 이 수를 똑같이 더한다.\n양쪽에 같은 수를 더하면 오른쪽에서 왼쪽을 뺀 차가 그대로이다. 따라서 대소 관계와 양변이 같은 경우가 모두 그대로이다.\n왼쪽은 $4x+(2)+(-2)=4x$이고, 오른쪽은 $8+(-2)=6$이다. 양변의 차가 바뀌지 않으므로 부등호 $\\le$를 유지한다.\n양변에 더할 수는 $-2$이다. 다음 줄은 $4x\\le 6$이다.",
+      "parameters": {
+        "a": 4,
+        "b": 2,
+        "c": 8,
+        "inclusive": true
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "$2+(-2)=0$이므로 더할 수는 $-2$이다. 양변에 이 수를 똑같이 더한다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "양변에서 주어진 상수항을 빼는 것으로 설명해도 된다."
+            ],
+            "errors": [
+              "상수항과 같은 부호의 수를 더하거나 왼쪽에만 더했다."
+            ],
+            "scoring": {
+              "full": "$2+(-2)=0$이므로 더할 수는 $-2$이다. 양변에 이 수를 똑같이 더한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "상수항과 더해 영이 되는 수를 바르게 적었다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "왼쪽은 $4x+(2)+(-2)=4x$이고, 오른쪽은 $8+(-2)=6$이다. 양변의 차가 바뀌지 않으므로 부등호 $\\le$를 유지한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "양변을 수직선에서 같은 방향으로 같은 거리만큼 옮긴다고 설명해도 된다."
+            ],
+            "errors": [
+              "더하는 수가 음수라서 부등호를 뒤집었다."
+            ],
+            "scoring": {
+              "full": "왼쪽은 $4x+(2)+(-2)=4x$이고, 오른쪽은 $8+(-2)=6$이다. 양변의 차가 바뀌지 않으므로 부등호 $\\le$를 유지한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "오른쪽의 합을 계산하거나 같은 수를 더하면 대소 관계가 유지됨을 설명했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "양변에 더할 수는 $-2$이다. 다음 줄은 $4x\\le 6$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:cdf2b8dc8283312bcac1d8867435454e",
+      "familyId": "reasoning-m2-basic-inequality-translate-both-sides",
+      "familyVersion": "1-1eb82c2354f3",
+      "title": "상수항을 없애도록 양변에 더할 수",
+      "course": "중2",
+      "unitSections": [
+        "일차부등식의 풀이"
+      ],
+      "logicalKey": "reasoning-m2-basic-inequality-translate-both-sides@1-1eb82c2354f3:{\"a\":4,\"b\":2,\"c\":8,\"inclusive\":true}",
+      "contentDigest": "f34559c897279962ff67450405d493a58a9e33ea740b1d2e4ce30a3ec63d7617",
+      "seed": 11,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    },
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "같은 두 식을 같은 방향으로 비교할 때 등호를 포함하는지에 따라 판정이 달라지는 유일한 경우를 찾아, 그 값을 원래 부등식에서 확인한다."
+      ],
+      "content": "두 부등식은 $4x+3\\le 11$, $4x+3\\lt 11$이다. 첫째 부등식은 참이고 둘째 부등식은 거짓이 되는 $x$의 값을 구하시오. 등호가 있는 부등호와 없는 부등호의 차이를 이용하여 그 값만 가능한 까닭을 설명하시오.",
+      "answer": "첫째 부등식만 참이 되는 값은 $x=2$이다.",
+      "solution": "두 부등식에서 왼쪽은 $4x+3$이고 오른쪽은 $11$이다. 왼쪽이 오른쪽보다 작으면 두 부등식이 모두 참이고, 반대이면 둘 다 거짓이다.\n양변이 같으면 등호를 포함하는 $\\le$만 성립한다. 따라서 첫째 부등식만 참이 되려면 $4x+3=11$이어야 한다.\n양변에서 상수항 $3$만큼 빼면 $4x=11-3=8$이다. 미지수의 계수는 $4$이다. 이 수로 양변을 나누면 $x=2$ 하나만 얻는다.\n구한 값을 원래 식에 대입하면 $4\\times(2)+3=11$이다. 첫째의 비교 $11\\le 11$에는 등호가 포함되어 참이다. 둘째의 비교 $11\\lt 11$에는 등호가 없어 거짓이다.\n첫째 부등식만 참이 되는 값은 $x=2$이다.",
+      "parameters": {
+        "a": 4,
+        "b": 3,
+        "value": 2,
+        "greater": false
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "양변이 같으면 등호를 포함하는 $\\le$만 성립한다. 따라서 첫째 부등식만 참이 되려면 $4x+3=11$이어야 한다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "작은 경우, 같은 경우, 큰 경우로 나누어 두 부등식의 참과 거짓을 적어도 된다."
+            ],
+            "errors": [
+              "양변이 같을 때 두 부등식이 모두 참이라고 했다."
+            ],
+            "scoring": {
+              "full": "양변이 같으면 등호를 포함하는 $\\le$만 성립한다. 따라서 첫째 부등식만 참이 되려면 $4x+3=11$이어야 한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "첫째 부등식에만 등호가 포함됨을 설명했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "구한 값을 원래 식에 대입하면 $4\\times(2)+3=11$이다. 첫째의 비교 $11\\le 11$에는 등호가 포함되어 참이다. 둘째의 비교 $11\\lt 11$에는 등호가 없어 거짓이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "등식의 양변에 같은 수를 빼고 같은 양수로 나눈 과정을 한 줄로 정리해도 된다."
+            ],
+            "errors": [
+              "경계값을 구한 뒤 두 부등식에 모두 들어간다고 했다."
+            ],
+            "scoring": {
+              "full": "구한 값을 원래 식에 대입하면 $4\\times(2)+3=11$이다. 첫째의 비교 $11\\le 11$에는 등호가 포함되어 참이다. 둘째의 비교 $11\\lt 11$에는 등호가 없어 거짓이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "경계값을 구하는 중간식을 쓰거나 대입하여 양변이 같음을 확인했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "첫째 부등식만 참이 되는 값은 $x=2$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:b51af06f14fff53d79b3ac1993fb20a7",
+      "familyId": "reasoning-m2-basic-inequality-endpoint-inclusion",
+      "familyVersion": "1-22cd0c37ba7c",
+      "title": "등호가 있을 때만 해가 되는 값",
+      "course": "중2",
+      "unitSections": [
+        "일차부등식의 풀이"
+      ],
+      "logicalKey": "reasoning-m2-basic-inequality-endpoint-inclusion@1-22cd0c37ba7c:{\"a\":4,\"b\":3,\"greater\":false,\"value\":2}",
+      "contentDigest": "34615154ac10e8df48ec72d3a0cd7929b9268472ef8f801d6a329c6dac0b7d2b",
+      "seed": 10,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    }
+  ]
+}
