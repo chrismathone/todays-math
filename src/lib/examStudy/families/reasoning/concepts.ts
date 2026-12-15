@@ -168,6 +168,14 @@ export const g3MeasureAnchors: Readonly<Record<string, readonly string[]>> = {
 
 export const m1StatisticsAnchors: Readonly<Record<string, readonly string[]>> =
   {
+    "reasoning-m2-lower-circumcenter-recover-second-midpoint": [
+      "m2-05-03-c4",
+      "m2-05-03-c5",
+    ],
+    "reasoning-m2-lower-circumcenter-select-on-bisector": [
+      "m2-05-03-c4",
+      "m2-05-03-c7",
+    ],
     "reasoning-m1-lower-representatives-equal-pair-average": [
       "m1-08-01-c3",
       "m1-08-01-c6",
