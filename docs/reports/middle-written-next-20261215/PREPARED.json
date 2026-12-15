@@ -1,0 +1,563 @@
+{
+  "release": {
+    "written": 935,
+    "choice": 228,
+    "signature": "2758f98b60234a61dae55690c4d2caaacd03983f1ec18c72a6a596fbf062953c",
+    "relevantWritten": 80
+  },
+  "comparisons": [
+    {
+      "familyId": "reasoning-m3-stock-inset-square-half",
+      "id": "reasoning:ac9712442ea31d32fc765b632cf4b6644f01b1c5c52cebb94f98d0695b821cba",
+      "lessonCode": "J30103",
+      "lessonKey": "중3::1. 실수와 그 계산::근호를 포함한 식의 계산",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "정사각형",
+          "안쪽|가운데|액자",
+          "넓이"
+        ],
+        [
+          "폭|너비|두께"
+        ],
+        [
+          "절반|반|비",
+          "테두리|둘레|안쪽"
+        ]
+      ],
+      "writtenCompared": 18,
+      "choiceCompared": 2,
+      "peerCompared": 20,
+      "writtenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-conjugate-reciprocal-threshold",
+      "id": "reasoning:173ffe617a66142cf005b08dc6bd4457566515fd2fc451b8186f6c0746452823",
+      "lessonCode": "J30103",
+      "lessonKey": "중3::1. 실수와 그 계산::근호를 포함한 식의 계산",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "\\\\sqrt",
+          "\\\\frac|\\\\dfrac"
+        ],
+        [
+          "가장 작은|최소|경계",
+          "자연수|정수"
+        ],
+        [
+          "1\\}\\{n|1\\/n|역수|유리화"
+        ]
+      ],
+      "writtenCompared": 18,
+      "choiceCompared": 2,
+      "peerCompared": 20,
+      "writtenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-radical-balance-four-cards",
+      "id": "reasoning:bc5ad01daa99fb883e6002ffa5964fecd7a0d391547820af5075a01c00179557",
+      "lessonCode": "J30103",
+      "lessonKey": "중3::1. 실수와 그 계산::근호를 포함한 식의 계산",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "카드",
+          "\\\\sqrt"
+        ],
+        [
+          "묶|짝",
+          "합"
+        ],
+        [
+          "같게|같을|같으|동일"
+        ]
+      ],
+      "writtenCompared": 18,
+      "choiceCompared": 2,
+      "peerCompared": 20,
+      "writtenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-graph-display-procedures",
+      "id": "reasoning:36b2272dc841feb5a8192ae5e8d3d056f0d0673e83bf85a7ad9aaad5b06c3b83",
+      "lessonCode": "J30401",
+      "lessonKey": "중3::4. 이차함수::이차함수와 그래프",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "그래프",
+          "좌표",
+          "배"
+        ],
+        [
+          "방법|옮긴 점|이동한 점|점의 좌표"
+        ],
+        [
+          "x.*y|y.*x",
+          "각각|모두|서로|비교"
+        ]
+      ],
+      "writtenCompared": 7,
+      "choiceCompared": 2,
+      "peerCompared": 20,
+      "writtenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-opposite-parabola-one-crossing",
+      "id": "reasoning:3d293e213268b85f5a2ffad9ab4b67fb4902aecbaa7f5935c4a85ef10ebe4415",
+      "lessonCode": "J30401",
+      "lessonKey": "중3::4. 이차함수::이차함수와 그래프",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "포물선|이차함수",
+          "대칭",
+          "이동"
+        ],
+        [
+          "교점|한 점"
+        ],
+        [
+          "한 점|접하는|정확히"
+        ]
+      ],
+      "writtenCompared": 7,
+      "choiceCompared": 2,
+      "peerCompared": 20,
+      "writtenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-quadratic-even-odd-readings",
+      "id": "reasoning:0519ee1dec808ff2bfd85804654d04caa80eaa92538e073b2b77b11b3606b4ea",
+      "lessonCode": "J30402",
+      "lessonKey": "중3::4. 이차함수::이차함수 y=ax^2+bx+c의 그래프",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "이차함수|ax\\^2",
+          "f\\(-\\d"
+        ],
+        [
+          "계수|함수.*구하|식.*구하"
+        ],
+        [
+          "f\\(\\d\\)\\+f\\(-\\d\\)",
+          "f\\(\\d\\)-f\\(-\\d\\)"
+        ]
+      ],
+      "writtenCompared": 8,
+      "choiceCompared": 3,
+      "peerCompared": 20,
+      "writtenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-quadratic-sign-only-samples",
+      "id": "reasoning:e13ca577011e59b269838eedde44363115f3d33f81ffea5f63beec74b012e9b6",
+      "lessonCode": "J30402",
+      "lessonKey": "중3::4. 이차함수::이차함수 y=ax^2+bx+c의 그래프",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "ax\\^2|bx\\+c",
+          "양수|양의"
+        ],
+        [
+          "순서쌍|계수",
+          "정수"
+        ],
+        [
+          "음수|음의",
+          "f\\(-|x=-"
+        ]
+      ],
+      "writtenCompared": 8,
+      "choiceCompared": 3,
+      "peerCompared": 20,
+      "writtenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-extrema-open-end-attainment",
+      "id": "reasoning:139f1a4b0e0d8772d451dd93f79f5beaae2025222815e93c591046edd7d868e4",
+      "lessonCode": "J30403",
+      "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "최댓값",
+          "최솟값"
+        ],
+        [
+          "범위|값이 존재"
+        ],
+        [
+          "미만|초과|0<x|\\\\lt|\\\\gt"
+        ]
+      ],
+      "writtenCompared": 6,
+      "choiceCompared": 3,
+      "peerCompared": 20,
+      "writtenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-extrema-output-deviation",
+      "id": "reasoning:fcd8342d60f63462f453288497c80575b9e0ed885aeefcd40d3d57e856e593ed",
+      "lessonCode": "J30403",
+      "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "정수",
+          "이차함수|x.*\\^2"
+        ],
+        [
+          "최솟값|가장 작|가장 가까"
+        ],
+        [
+          "거리|절댓값|오차",
+          "0\\$"
+        ]
+      ],
+      "writtenCompared": 6,
+      "choiceCompared": 3,
+      "peerCompared": 20,
+      "writtenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-altitude-sine-area-share",
+      "id": "reasoning:2f8ba3fba42b0e8de8d01d3e0a56f91739c4b56dc0487cf2176ff1b8985933c2",
+      "lessonCode": "J30501",
+      "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "sin|사인",
+          "수선"
+        ],
+        [
+          "넓이",
+          "비"
+        ],
+        [
+          "빗변",
+          "수선의 발|이등분|나눈"
+        ]
+      ],
+      "writtenCompared": 5,
+      "choiceCompared": 1,
+      "peerCompared": 20,
+      "writtenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-trig-smaller-angle-records",
+      "id": "reasoning:cb5854a5a31aa845f3ea8c76cf50b61a0f7aea8b528dd988ebd1681ef9c43f00",
+      "lessonCode": "J30501",
+      "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "직각삼각형",
+          "sin|사인",
+          "tan|탄젠트"
+        ],
+        [
+          "둘레|세 변의 합"
+        ],
+        [
+          "작은 각|작은 예각|더 작"
+        ]
+      ],
+      "writtenCompared": 5,
+      "choiceCompared": 1,
+      "peerCompared": 20,
+      "writtenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-trig-rounded-limit-reversal",
+      "id": "reasoning:3a45090e2282bee211e639a8ef2d11dcb4c35cd7840ef4b29ab9ce304be98470",
+      "lessonCode": "J30502",
+      "lessonKey": "중3::5. 삼각비::삼각비의 값",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "tan|탄젠트",
+          "표|어림"
+        ],
+        [
+          "최대|가장 큰"
+        ],
+        [
+          "수평|경사",
+          "이하|제한"
+        ]
+      ],
+      "writtenCompared": 7,
+      "choiceCompared": 2,
+      "peerCompared": 20,
+      "writtenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-trig-cancel-compare-special",
+      "id": "reasoning:5132cce49ae26d2205c58140f3974cd0cdda2da24d6cfaf33c445a6605e08540",
+      "lessonCode": "J30502",
+      "lessonKey": "중3::5. 삼각비::삼각비의 값",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "tan|탄젠트",
+          "sin|사인",
+          "cos|코사인"
+        ],
+        [
+          "큰지|대소|어느 각|큰 각"
+        ],
+        [
+          "예각",
+          "어림|크기|비교"
+        ]
+      ],
+      "writtenCompared": 7,
+      "choiceCompared": 2,
+      "peerCompared": 20,
+      "writtenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-trig-shadow-union-topology",
+      "id": "reasoning:d2e6b1ae3beacaec41cc6dd516d1ab2724164c67036d19096f5e94524ede9355",
+      "lessonCode": "J30503",
+      "lessonKey": "중3::5. 삼각비::삼각비의 활용",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "그림자",
+          "기둥|막대"
+        ],
+        [
+          "전체 길이|끝|합|모두"
+        ],
+        [
+          "겹치|사이|두 그림자"
+        ]
+      ],
+      "writtenCompared": 8,
+      "choiceCompared": 1,
+      "peerCompared": 20,
+      "writtenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-trig-two-screen-line-of-sight",
+      "id": "reasoning:1dec4cc069a25135d0e408fa85b084329108a9bfd1e8972b4e2c159296a753a6",
+      "lessonCode": "J30503",
+      "lessonKey": "중3::5. 삼각비::삼각비의 활용",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "시선|내려다",
+          "가림판",
+          "표적"
+        ],
+        [
+          "최소|가장 낮",
+          "높이"
+        ],
+        [
+          "수평",
+          "엄격|위로|이상|초과"
+        ]
+      ],
+      "writtenCompared": 8,
+      "choiceCompared": 1,
+      "peerCompared": 20,
+      "writtenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-chords-shared-endpoint-projection",
+      "id": "reasoning:f1f0940b52eacda239f03e700632bb1804d5c0f52b5cbfbbb335d967335184fa",
+      "lessonCode": "J30601",
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "현",
+          "같은 길이|길이가 같|길이는.*="
+        ],
+        [
+          "현.*길이|길이.*현"
+        ],
+        [
+          "중심|지름",
+          "지나는지|사이|같은 쪽|반대쪽"
+        ]
+      ],
+      "writtenCompared": 6,
+      "choiceCompared": 3,
+      "peerCompared": 20,
+      "writtenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-chords-even-spacing-centre-side",
+      "id": "reasoning:3dba2782fa8dfdbf3489f8a6ab10e13f93775ae72254bbd43f9e3ee5f01ea242",
+      "lessonCode": "J30601",
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "평행",
+          "세 현|현 세|현.*현.*현"
+        ],
+        [
+          "간격|거리"
+        ],
+        [
+          "서로 같|등간격|일정",
+          "중심"
+        ]
+      ],
+      "writtenCompared": 6,
+      "choiceCompared": 3,
+      "peerCompared": 20,
+      "writtenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-tangents-two-circles-label-recovery",
+      "id": "reasoning:4f2a8c07c850c4a9c0e0ce946ed93d62538e433fbb1baf4fe7454e4be00001f2",
+      "lessonCode": "J30602",
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "두 원",
+          "접선|접하는 직선",
+          "접점"
+        ],
+        [
+          "반지름"
+        ],
+        [
+          "같은 쪽|같은 편|외공통",
+          "반대쪽|반대편|내공통"
+        ]
+      ],
+      "writtenCompared": 9,
+      "choiceCompared": 2,
+      "peerCompared": 20,
+      "writtenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-tangent-finite-corner-contacts",
+      "id": "reasoning:c8c60e9e5c313cb0c823250b607d329e8c609071e7ccb993eac31b449c6563ab",
+      "lessonCode": "J30602",
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "반직선|직각",
+          "수선",
+          "접하"
+        ],
+        [
+          "반지름"
+        ],
+        [
+          "선분|접점",
+          "두 반직선|두 변"
+        ]
+      ],
+      "writtenCompared": 9,
+      "choiceCompared": 2,
+      "peerCompared": 20,
+      "writtenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-inscribed-angle-joint-observer",
+      "id": "reasoning:d7132b7f6f7b04ddc1c87afc968b73c71cfb3e31493751420db2ac69e5bcd0e5",
+      "lessonCode": "J30603",
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "원 위|원주|원둘레",
+          "중심각|호"
+        ],
+        [
+          "순서쌍|동시에|둔각"
+        ],
+        [
+          "가능",
+          "움직|같은 원|사이"
+        ]
+      ],
+      "writtenCompared": 6,
+      "choiceCompared": 1,
+      "peerCompared": 20,
+      "writtenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-inscribed-acute-triangles-gaps",
+      "id": "reasoning:2bbcf9b6cb09edd674e365620b7e1d95ab60969e9c34bcf0862843a361a4c427",
+      "lessonCode": "J30603",
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "원둘레|원주|원 위",
+          "간격|등분|정다각"
+        ],
+        [
+          "조합|몇 가지|개수"
+        ],
+        [
+          "예각",
+          "세 점|점 세|삼각형"
+        ]
+      ],
+      "writtenCompared": 6,
+      "choiceCompared": 1,
+      "peerCompared": 20,
+      "writtenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    }
+  ]
+}

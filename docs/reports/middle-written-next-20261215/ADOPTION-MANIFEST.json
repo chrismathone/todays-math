@@ -1,0 +1,619 @@
+{
+  "manifestVersion": "exam-study-manifest-a6ca395086093f067ecbe012",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/problems/reasoning/adopt",
+    "contentType": "application/json"
+  },
+  "requests": [
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inset-square-half"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "32fe63a5948b86e0e763fc6b2bee9e1a3227cb282af13783787cb6d2ab32c9f8",
+        "itemIds": [
+          "exam-study:6684c146a5b9d828d05f7c9b351a70ac"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:ac9712442ea31d32fc765b632cf4b6644f01b1c5c52cebb94f98d0695b821cba",
+          "lessonKey": "중3::1. 실수와 그 계산::근호를 포함한 식의 계산",
+          "difficulty": "심화중",
+          "familyVersion": "1-abed5ad54ac1",
+          "contentDigest": "ec10558f2a38250bf4939fb56bf7c7bc7f18c436ba0d69e525a3fa0d64c962ca"
+        }
+      ],
+      "grade": "중3"
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-conjugate-reciprocal-threshold"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "c6ad498f76d2012387350030a224e94b0d2c825a80d15ad2c9d43d1dc94fd8ed",
+        "itemIds": [
+          "exam-study:5ec15c4a1ff365fe9ce919a4bb3533d2"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:173ffe617a66142cf005b08dc6bd4457566515fd2fc451b8186f6c0746452823",
+          "lessonKey": "중3::1. 실수와 그 계산::근호를 포함한 식의 계산",
+          "difficulty": "심화상",
+          "familyVersion": "1-e54bd1735a20",
+          "contentDigest": "2cc11237751a8f5812808aad0ccfec4beb1cecbe5877b5d29d9e56ad202fc90f"
+        }
+      ],
+      "grade": "중3"
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-radical-balance-four-cards"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "2f9355a5ccb91660593183b751a446b7a99de07b9b6b0957ba51c4e4652525f3",
+        "itemIds": [
+          "exam-study:d6e3000bc353f3d315fcf5d0c08a4cf8"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:bc5ad01daa99fb883e6002ffa5964fecd7a0d391547820af5075a01c00179557",
+          "lessonKey": "중3::1. 실수와 그 계산::근호를 포함한 식의 계산",
+          "difficulty": "심화상",
+          "familyVersion": "1-dd44d3df8a34",
+          "contentDigest": "a388e7494fc8888e165b5ac2fe666146567e00812a6cc6d9b723ffacf240da8b"
+        }
+      ],
+      "grade": "중3"
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-graph-display-procedures"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "801be961355e2fc83fbaa8dd10f89c9dfd9e6522a2f78e5a4858b8c1e2beaf81",
+        "itemIds": [
+          "exam-study:8ec54311ccd790e5c71688f0ff4476c2"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:36b2272dc841feb5a8192ae5e8d3d056f0d0673e83bf85a7ad9aaad5b06c3b83",
+          "lessonKey": "중3::4. 이차함수::이차함수와 그래프",
+          "difficulty": "심화중",
+          "familyVersion": "1-b03c0517a7ff",
+          "contentDigest": "96596839d48b35d7af15a700e7f71e75de9064324fd2f5616eed3e61943a5388"
+        }
+      ],
+      "grade": "중3"
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-opposite-parabola-one-crossing"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "ea90caa51b0d76d0931b23be1bc68385aeac26adb3063253b780ad0b17c4472d",
+        "itemIds": [
+          "exam-study:6ca3ecee998ae4200dbd09b205189a78"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:3d293e213268b85f5a2ffad9ab4b67fb4902aecbaa7f5935c4a85ef10ebe4415",
+          "lessonKey": "중3::4. 이차함수::이차함수와 그래프",
+          "difficulty": "심화상",
+          "familyVersion": "1-ac151379cf4f",
+          "contentDigest": "366e57e8e36a5500403d899d889ae3b6e950d5d0e757870326fc52d97468fef1"
+        }
+      ],
+      "grade": "중3"
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-quadratic-even-odd-readings"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "4ec8cba509c137c388f66babac23d10ebbb6946459501bf5edfcf0a22ec03d71",
+        "itemIds": [
+          "exam-study:0b295f226b935119e00ed25015519474"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:0519ee1dec808ff2bfd85804654d04caa80eaa92538e073b2b77b11b3606b4ea",
+          "lessonKey": "중3::4. 이차함수::이차함수 y=ax^2+bx+c의 그래프",
+          "difficulty": "심화중",
+          "familyVersion": "1-b54d50c7bb63",
+          "contentDigest": "0cc74781be0de0df697ce9338535ef479fdb40671db06c51b2fc66853f144f23"
+        }
+      ],
+      "grade": "중3"
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-quadratic-sign-only-samples"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "e48d2d3f03649d5eb781e7aad7239e3627d41270b5476c107c81a6b3cffeb7e5",
+        "itemIds": [
+          "exam-study:d31a6d3f1b4638c9d06e06d0263a3bc0"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:e13ca577011e59b269838eedde44363115f3d33f81ffea5f63beec74b012e9b6",
+          "lessonKey": "중3::4. 이차함수::이차함수 y=ax^2+bx+c의 그래프",
+          "difficulty": "심화상",
+          "familyVersion": "1-92c6f0ba7618",
+          "contentDigest": "9ce22ec362033680d758b4b7ebe418bbd9e517d6e207e25614936e68a686d40c"
+        }
+      ],
+      "grade": "중3"
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-extrema-open-end-attainment"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "4b0177879200ee69b1f6af17fc403265f7560da69936aba400f3da3f4bca8496",
+        "itemIds": [
+          "exam-study:0dce8505fa92004963b47375c43e8c2f"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:139f1a4b0e0d8772d451dd93f79f5beaae2025222815e93c591046edd7d868e4",
+          "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+          "difficulty": "심화상",
+          "familyVersion": "1-c00275e144ec",
+          "contentDigest": "b9f144cb6817d0bb51adf6137622cb6f480eb1e635bb8723a15ffbfb01fa90f4"
+        }
+      ],
+      "grade": "중3"
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-extrema-output-deviation"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "b0094371e791b69331e9ad8e3941dc8a1a5d7fc6c4fdc5c043da693a8087264f",
+        "itemIds": [
+          "exam-study:72b9f60bd7f7ff03dcf1fee2b3fb376e"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:fcd8342d60f63462f453288497c80575b9e0ed885aeefcd40d3d57e856e593ed",
+          "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+          "difficulty": "심화중",
+          "familyVersion": "1-7c50e9d2c3d7",
+          "contentDigest": "af222f67a3b4e1a9ff0a438c68384c411a83faabe9290014c635cdccbde77b1e"
+        }
+      ],
+      "grade": "중3"
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-altitude-sine-area-share"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "81b2ab426116368e092802570f70d12dd829e47984e70fca24e8a938873e368b",
+        "itemIds": [
+          "exam-study:7a7db0a060717371db43afe00a93b690"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:2f8ba3fba42b0e8de8d01d3e0a56f91739c4b56dc0487cf2176ff1b8985933c2",
+          "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+          "difficulty": "심화상",
+          "familyVersion": "1-a1a8e9a3a5d0",
+          "contentDigest": "b1e4651d319662165f1a3000357736cc7cebf2f22e8edec47b42285ee333ee8e"
+        }
+      ],
+      "grade": "중3"
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-trig-smaller-angle-records"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "74629722bcabfed8469dff34b7ed7a5209a3a4f5c4582468bc240d2dc017e89f",
+        "itemIds": [
+          "exam-study:13f631dda5fed1ffbc78e02ae5562a8f"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:cb5854a5a31aa845f3ea8c76cf50b61a0f7aea8b528dd988ebd1681ef9c43f00",
+          "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+          "difficulty": "심화중",
+          "familyVersion": "1-c05971368cff",
+          "contentDigest": "1d70894ef9b86c7396fbd45d142aac1e101113520e14a6998690bd1e0d45a552"
+        }
+      ],
+      "grade": "중3"
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-trig-rounded-limit-reversal"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "8c58ddd90709dfb35844b061aa068ab8bce7434a638b8c01569e4b4d474bc02b",
+        "itemIds": [
+          "exam-study:0a922a8a9468698b1dccdde62115a1f5"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:3a45090e2282bee211e639a8ef2d11dcb4c35cd7840ef4b29ab9ce304be98470",
+          "lessonKey": "중3::5. 삼각비::삼각비의 값",
+          "difficulty": "심화중",
+          "familyVersion": "1-b42c4169b0dc",
+          "contentDigest": "ddc1cd357ca2ea91890e81f160c13fc46eb973bd8c17b15457bdb3fb60d5e769"
+        }
+      ],
+      "grade": "중3"
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-trig-cancel-compare-special"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "135889600011b70b8866d4c981d6ff8c2ebdb0098877bcb3deaf0e975acdfd56",
+        "itemIds": [
+          "exam-study:ded5aff620ca0cac96d9f049bdc557ae"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:5132cce49ae26d2205c58140f3974cd0cdda2da24d6cfaf33c445a6605e08540",
+          "lessonKey": "중3::5. 삼각비::삼각비의 값",
+          "difficulty": "심화상",
+          "familyVersion": "1-a558182f79dc",
+          "contentDigest": "00c57d1046bfb0c7391eb1b1ad6a514db3497af4cf6aad0240b6f76939634f0b"
+        }
+      ],
+      "grade": "중3"
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-trig-shadow-union-topology"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "4c3af8f0752b8c5ba30e54f6de98e60914e912d6f478c4c9cee66f61c2ff4f85",
+        "itemIds": [
+          "exam-study:9ee4a29244a6a43582dcb076861c0e9a"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:d2e6b1ae3beacaec41cc6dd516d1ab2724164c67036d19096f5e94524ede9355",
+          "lessonKey": "중3::5. 삼각비::삼각비의 활용",
+          "difficulty": "심화중",
+          "familyVersion": "1-7130d790a5c8",
+          "contentDigest": "5e5a2359a29fb3c5fcd2cd400c31fc8b455d7a2a2f1ac8157c598800941905db"
+        }
+      ],
+      "grade": "중3"
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-trig-two-screen-line-of-sight"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "03f775c266cb08d866c3ee069eac7b22e859ed30ee4a6cbe4c98574c37ab4e76",
+        "itemIds": [
+          "exam-study:a4bd0a90e18c77e7ea2d7670ee76a7c9"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:1dec4cc069a25135d0e408fa85b084329108a9bfd1e8972b4e2c159296a753a6",
+          "lessonKey": "중3::5. 삼각비::삼각비의 활용",
+          "difficulty": "심화상",
+          "familyVersion": "1-84a83c525842",
+          "contentDigest": "997517869f3f3441d419be6a0c8d31b1d8ec855ae123a81dece87abf884a35c1"
+        }
+      ],
+      "grade": "중3"
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-chords-shared-endpoint-projection"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "c1e70db8665ce9aff77a02911500c9079377eeffd999cf7688d3814f900bcfc9",
+        "itemIds": [
+          "exam-study:5aeb4c6123ebf649e5af23a88806494c"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:f1f0940b52eacda239f03e700632bb1804d5c0f52b5cbfbbb335d967335184fa",
+          "lessonKey": "중3::6. 원의 성질::원과 현",
+          "difficulty": "심화중",
+          "familyVersion": "1-b70ccebc2eba",
+          "contentDigest": "0315ab6d4c2a76d7392f2ef7a281cbfa77f4ece7c1aa1b51a478af628ee61ffc"
+        }
+      ],
+      "grade": "중3"
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-chords-even-spacing-centre-side"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "91d61a158a0037f6be6c2cba6cbfcfb3d6359ab08eca8bbf4250f95a8e606663",
+        "itemIds": [
+          "exam-study:3344df7b4a432b77d2ba8c0999444c77"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:3dba2782fa8dfdbf3489f8a6ab10e13f93775ae72254bbd43f9e3ee5f01ea242",
+          "lessonKey": "중3::6. 원의 성질::원과 현",
+          "difficulty": "심화상",
+          "familyVersion": "1-055158d5e7de",
+          "contentDigest": "a3a83e14bbe5683d262a82664e0f43dcab982e3274cf9bece7194bc97e4546a5"
+        }
+      ],
+      "grade": "중3"
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-tangents-two-circles-label-recovery"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "d27dfa866678e0133163e962ca7d22191f8c4811b8c99a2dd3f2f414ccc27a24",
+        "itemIds": [
+          "exam-study:f7799afc9b993e87ae0839cf69e22973"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:4f2a8c07c850c4a9c0e0ce946ed93d62538e433fbb1baf4fe7454e4be00001f2",
+          "lessonKey": "중3::6. 원의 성질::원의 접선",
+          "difficulty": "심화상",
+          "familyVersion": "1-e01e0557da15",
+          "contentDigest": "9ef9f2728e493d6eec47da43162735ff825e70368b0812ac314c6ec38ef93a12"
+        }
+      ],
+      "grade": "중3"
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-tangent-finite-corner-contacts"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "e54e0e7fc4d952a4a84fab0b11cb068ebe628cf5233350a9b5aa9bf705c173c3",
+        "itemIds": [
+          "exam-study:5da5185746c24008d52c0e8b079eb520"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:c8c60e9e5c313cb0c823250b607d329e8c609071e7ccb993eac31b449c6563ab",
+          "lessonKey": "중3::6. 원의 성질::원의 접선",
+          "difficulty": "심화중",
+          "familyVersion": "1-6fff9aa9bc57",
+          "contentDigest": "55401035a9d066faaf44643056d32d0d319535a61601e84c45f800458d073106"
+        }
+      ],
+      "grade": "중3"
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-angle-joint-observer"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "3a18d84cab826e28870fb80edd3b8c3d0d7f19350d597922817096d681f0461e",
+        "itemIds": [
+          "exam-study:de35ea18a3241b6ff1272dba095dca0f"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:d7132b7f6f7b04ddc1c87afc968b73c71cfb3e31493751420db2ac69e5bcd0e5",
+          "lessonKey": "중3::6. 원의 성질::원주각",
+          "difficulty": "심화중",
+          "familyVersion": "1-6907a465d434",
+          "contentDigest": "78f8a0fd9c7b3eec821fe3b288b4b2cece9ac556fdfb16d0b1c8d45f72da0ad3"
+        }
+      ],
+      "grade": "중3"
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-inscribed-acute-triangles-gaps"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화상"
+        },
+        "expectedDigest": "064a0b056144606f0174ed6980d4a320871b7d4db6489f32772c24391e223419",
+        "itemIds": [
+          "exam-study:f3a78b0763a4b9a1212da861040a1242"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:2bbcf9b6cb09edd674e365620b7e1d95ab60969e9c34bcf0862843a361a4c427",
+          "lessonKey": "중3::6. 원의 성질::원주각",
+          "difficulty": "심화상",
+          "familyVersion": "1-bb8fd6725552",
+          "contentDigest": "4f0848e15dd6fca05117d8c3b1e7df0b16fd5eba26cf24877a611924b59aee7e"
+        }
+      ],
+      "grade": "중3"
+    }
+  ]
+}

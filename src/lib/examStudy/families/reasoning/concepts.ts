@@ -908,6 +908,80 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
       "m1-07-03-c8",
     ],
     "reasoning-m1-stock-prism-cut-fixed-halves": ["m1-07-04-c2", "m1-07-04-c3"],
+    "reasoning-m3-stock-inset-square-half": ["m3-01-03-c3", "m3-01-03-c5"],
+    "reasoning-m3-stock-conjugate-reciprocal-threshold": [
+      "m3-01-03-c2",
+      "m3-01-03-c4",
+    ],
+    "reasoning-m3-stock-radical-balance-four-cards": [
+      "m3-01-03-c5",
+      "m3-01-03-c7",
+    ],
+    "reasoning-m3-stock-graph-display-procedures": ["m3-04-01-c8"],
+    "reasoning-m3-stock-opposite-parabola-one-crossing": [
+      "m3-04-01-c6",
+      "m3-04-01-c15",
+      "m3-04-01-c16",
+    ],
+    "reasoning-m3-stock-quadratic-even-odd-readings": [
+      "m3-04-02-c1",
+      "m3-04-02-c5",
+    ],
+    "reasoning-m3-stock-quadratic-sign-only-samples": [
+      "m3-04-02-c1",
+      "m3-04-02-c6",
+    ],
+    "reasoning-m3-stock-extrema-open-end-attainment": [
+      "m3-04-03-c3",
+      "m3-04-03-c4",
+    ],
+    "reasoning-m3-stock-extrema-output-deviation": [
+      "m3-04-03-c3",
+      "m3-04-03-c6",
+    ],
+    "reasoning-m3-stock-altitude-sine-area-share": [
+      "m3-05-01-c1",
+      "m3-05-01-c7",
+    ],
+    "reasoning-m3-stock-trig-smaller-angle-records": [
+      "m3-05-01-c3",
+      "m3-05-01-c8",
+    ],
+    "reasoning-m3-stock-trig-rounded-limit-reversal": [
+      "m3-05-02-c2",
+      "m3-05-02-c3",
+    ],
+    "reasoning-m3-stock-trig-cancel-compare-special": [
+      "m3-05-02-c3",
+      "m3-05-02-c9",
+    ],
+    "reasoning-m3-stock-trig-shadow-union-topology": ["m3-05-03-c1"],
+    "reasoning-m3-stock-trig-two-screen-line-of-sight": ["m3-05-03-c1"],
+    "reasoning-m3-stock-chords-shared-endpoint-projection": [
+      "m3-06-01-c2",
+      "m3-06-01-c6",
+      "m3-06-01-c7",
+    ],
+    "reasoning-m3-stock-chords-even-spacing-centre-side": [
+      "m3-06-01-c2",
+      "m3-06-01-c7",
+    ],
+    "reasoning-m3-stock-tangents-two-circles-label-recovery": [
+      "m3-06-02-c2",
+      "m3-06-02-c3",
+    ],
+    "reasoning-m3-stock-tangent-finite-corner-contacts": [
+      "m3-06-02-c2",
+      "m3-06-02-c4",
+    ],
+    "reasoning-m3-stock-inscribed-angle-joint-observer": [
+      "m3-06-03-c2",
+      "m3-06-03-c3",
+    ],
+    "reasoning-m3-stock-inscribed-acute-triangles-gaps": [
+      "m3-06-03-c2",
+      "m3-06-03-c3",
+    ],
   };
 
 export function conceptsOfStrategy(familyId: string): readonly string[] {

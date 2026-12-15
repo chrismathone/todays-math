@@ -1,3 +1,6 @@
+import * as decemberAlgebra from "./stock/m3DecemberAlgebra";
+import * as decemberGeometry from "./stock/m3DecemberGeometry";
+
 export { m3CyclicFamilies } from "./m3Cyclic";
 export { m3IntervalsFamilies } from "./m3Intervals";
 export { m3RealsFamilies } from "./m3Reals";
@@ -20,3 +23,27 @@ export { m3LowerLessons } from "./lessons/m3Lower";
 export { m3AccessLessons } from "./lessons/m3Access";
 export { m3StockFamilies } from "./stock/m3";
 export { m3FollowupStockFamilies } from "./stock/m3Followup";
+
+export const m3DecemberStockFamilies = [
+  decemberAlgebra.border,
+  decemberAlgebra.reciprocal,
+  decemberAlgebra.equalCards,
+  decemberAlgebra.stretch,
+  decemberAlgebra.meeting,
+  decemberAlgebra.twoSums,
+  decemberAlgebra.signs,
+  decemberAlgebra.openWindow,
+  decemberAlgebra.deviation,
+  decemberGeometry.splitTriangle,
+  decemberGeometry.smallAcute,
+  decemberGeometry.roundedRamp,
+  decemberGeometry.angleComparison,
+  decemberGeometry.shadows,
+  decemberGeometry.clearSight,
+  decemberGeometry.equalChords,
+  decemberGeometry.evenlySpaced,
+  decemberGeometry.twoRadii,
+  decemberGeometry.finiteCorner,
+  decemberGeometry.arcJoint,
+  decemberGeometry.acutePolygons,
+];

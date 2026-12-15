@@ -3,6 +3,8 @@ import type { ReasoningCase, ReasoningFamily } from "../types";
 type Spec = {
   code: string;
   grade: ReasoningFamily["grade"];
+  difficulty?: ReasoningFamily["difficulty"];
+  geometryPoints?: string;
   section: string;
   title: string;
   insight: string;
@@ -21,8 +23,9 @@ export function task(spec: Spec) {
     id: "reasoning-stock-" + spec.code,
     grade: spec.grade,
     section: spec.section,
+    geometryPoints: spec.geometryPoints,
     title: spec.title,
-    difficulty: "심화하",
+    difficulty: spec.difficulty ?? "심화하",
     insight: spec.insight,
     cases: [
       {
@@ -39,6 +42,14 @@ export function task(spec: Spec) {
     methodEvidence: (visible) => spec.calculate(visible).facts,
   };
   return author;
+}
+
+export function m3StockTask(spec: Omit<Spec, "grade">) {
+  const author = task({ ...spec, grade: "중3" });
+  return {
+    ...author,
+    id: author.id.replace(/^reasoning-stock-m3-/, "reasoning-m3-stock-"),
+  };
 }
 
 export const mark = (
