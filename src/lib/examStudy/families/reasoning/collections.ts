@@ -136,6 +136,7 @@ function compile(source: Sources) {
     ...source.m2BasicLinearFunction,
     ...source.m2BasicVariedSystems,
     ...source.m2BasicSpecialSystems,
+    ...source.m2BasicGraphSystems,
     ...source.m2LowerCircumcenter,
     ...source.m2LowerGraphSystem,
     ...source.m2LowerParallelogramProperties,

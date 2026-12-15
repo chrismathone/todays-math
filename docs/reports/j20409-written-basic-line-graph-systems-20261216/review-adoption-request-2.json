@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 3,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-graph-system-axis-and-sum"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "eb77aeea451c2d638a138ba7b8a5a203fea9d3283180d32077738e69a6a5b20c",
+  "itemIds": [
+    "exam-study:3b036d6c6c283aa5a83f051ca9f12a39"
+  ]
+}

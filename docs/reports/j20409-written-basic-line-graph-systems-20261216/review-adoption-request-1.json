@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 3,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-graph-system-point-records"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "2f3beb9ff94ec1917175f047a7fa4e0c4e95c6406fdec75575bbf904ce801c0c",
+  "itemIds": [
+    "exam-study:225f6c527b46523658045dd35b3ad3f1"
+  ]
+}
