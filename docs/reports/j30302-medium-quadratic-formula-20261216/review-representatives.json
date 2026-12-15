@@ -1,0 +1,102 @@
+[
+  {
+    "recipe": {
+      "id": "mcq-stock-4b79936605163547a82df9095f840fd500fac75226947416c9237e401aa0dbf8",
+      "unit": {
+        "id": "a1e32f75-aa48-4740-aa9e-935e1d02ae13",
+        "grade": "중3",
+        "chapter": "3. 이차방정식",
+        "section": "이차방정식의 근의 공식과 응용"
+      },
+      "familyKey": "mcq:중3:quadratic-formula-restore-constant-from-two-edits",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "4c0fc0f793aa07f60a875368dbb61522a0e251908bddacaf98b39456248399f6",
+      "proofDigest": "89bc0e4ba847da662ea4639b7d4eadefca8b458034d1a4db338112f1d6ab4677",
+      "difficulty": "심화중"
+    },
+    "proof": {
+      "correctChoice": "$351$",
+      "rejectedChoiceMarks": [
+        "①",
+        "②",
+        "④",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "중근 조건으로 상수항을 없앤 뒤, 주어진 수가 큰 근인지 작은 근인지를 두 후보에서 판별한다."
+      ]
+    },
+    "body": {
+      "unitId": "a1e32f75-aa48-4740-aa9e-935e1d02ae13",
+      "source": "manual",
+      "difficulty": "심화중",
+      "problemType": "활용",
+      "content": "이차방정식 $x^2-2bx+c=0$에서 $b$, $c$는 상수이다. 원래 식에서 상수항만 $10$만큼 늘려 만든 방정식은 중근을 갖는다. 원래 식에서 $x$의 계수만 $2$만큼 줄여 만든 방정식은 서로 다른 두 실근을 갖고, 그중 큰 근이 $27$이다. 원래 식의 상수항 $c$의 값을 구하시오.\n\n① $19$\n② $1215$\n③ $351$\n④ $361$\n⑤ $371$",
+      "answer": "③",
+      "solution": "상수항만 $10$만큼 늘린 식은 $x^2-2bx+c+10=0$이다. 완전제곱식으로 정리하면 $(x-b)^2=b^2-c-10$이다. 이 식이 중근을 가지려면 오른쪽이 $0$이어야 하므로 $c=b^2-10$이다.\n\n$x$의 계수만 $2$만큼 줄인 식은 $x^2-2(b+1)x+c=0$이다. 이 식에 $x=27$를 대입하고 $c=b^2-10$를 쓰면 $729-54(b+1)+b^2-10=0$이다. 정리하면 $(b-27)^2=54+10=64$이므로 $b=19$ 또는 $b=35$이다.\n\n$x$의 계수를 줄인 식에 근의 공식을 적용하면 $x=b+1\\pm\\sqrt{(b+1)^2-c}$이다. 서로 다른 두 실근 중 큰 근은 두 근의 가운데인 $b+1$보다 커야 한다. $b=19$일 때 가운데는 $20$이므로 $27$가 큰 근이다. $b=35$일 때 가운데는 $36$이므로 $27$는 작은 근이다. 따라서 $b=19$이고 원래 상수항은 $c=19^2-10=351$이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  },
+  {
+    "recipe": {
+      "id": "mcq-stock-bff2a58302609d816df862865e817543a4e8d1170d1d46035a08cb2c33d89ec6",
+      "unit": {
+        "id": "a1e32f75-aa48-4740-aa9e-935e1d02ae13",
+        "grade": "중3",
+        "chapter": "3. 이차방정식",
+        "section": "이차방정식의 근의 공식과 응용"
+      },
+      "familyKey": "mcq:중3:quadratic-formula-absolute-equation-integer-sum",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "736f6f90028bf51565d85432eac1f3d3a1e3180a993bc00abc15443a6a708e88",
+      "proofDigest": "25eaa758c8901d554c9d7be93fb5c3c23e5b875815d9bd0745b4ea487041ad9b",
+      "difficulty": "심화중"
+    },
+    "proof": {
+      "correctChoice": "$119$",
+      "rejectedChoiceMarks": [
+        "①",
+        "③",
+        "④",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "절댓값의 두 경우를 근의 공식으로 풀고, 우변의 부호를 만족하는 근만 남겨 인접한 완전제곱으로 정수 범위를 판정한다."
+      ]
+    },
+    "body": {
+      "unitId": "a1e32f75-aa48-4740-aa9e-935e1d02ae13",
+      "source": "manual",
+      "difficulty": "심화중",
+      "problemType": "활용",
+      "content": "방정식 $\\left|(x-9)^2-55\\right|=6(x-9)+3$을 만족하는 두 실수를 각각 $u$, $v$라 하자. $u<v$일 때, $u$보다 크고 $v$보다 작은 모든 정수의 합을 구하시오.\n\n① $105$\n② $119$\n③ $56$\n④ $140$\n⑤ $204$",
+      "answer": "②",
+      "solution": "$t=x-9$라 하면 원래 식은 $|t^2-55|=6t+3$이다. 왼쪽은 음수가 아니므로 $t\\ge -\\dfrac{3}{6}$여야 한다. 이 조건에서 $t^2-55=6t+3$ 또는 $t^2-55=-(6t+3)$이면 원래 식도 성립한다.\n\n이를 정리하면 $t^2-6t-58=0$ 또는 $t^2+6t-52=0$이다. 근의 공식으로 첫째 식의 근은 $t=3\\pm\\sqrt{9+58}=3\\pm\\sqrt{67}$이고, 둘째 식의 근은 $t=-3\\pm\\sqrt{9+52}=-3\\pm\\sqrt{61}$이다.\n\n$49<61<64<67<81$이므로 $7<\\sqrt{61}<8$이고 $8<\\sqrt{67}<9$이다. 두 식에서 제곱근을 뺀 근은 모두 $-1$보다 작고, $-\\dfrac{3}{6}>-1$이므로 조건을 만족하지 않는다. 제곱근을 더한 근은 모두 양수이므로 조건을 만족한다. $3+\\sqrt{67}$가 $-3+\\sqrt{61}$보다 크다.\n\n$x=t+9$이므로 작은 근은 $u=6+\\sqrt{61}$, 큰 근은 $v=12+\\sqrt{67}$이다. 앞의 제곱근 범위를 이용하면 $13<u<14$, $20<v<21$을 얻는다. 두 근 사이의 정수는 $14$부터 $20$까지 $7$개이다. 처음과 끝의 평균이 $\\dfrac{14+20}2=17$이므로 그 합은 $7\\times 17=119$이다.",
+      "pool": "shared"
+    },
+    "pendingGate": "notApproved"
+  }
+]

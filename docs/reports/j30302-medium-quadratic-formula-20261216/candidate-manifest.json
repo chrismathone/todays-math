@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T23:03:26.827Z",
+  "entries": [
+    {
+      "id": "mcq-stock-4b79936605163547a82df9095f840fd500fac75226947416c9237e401aa0dbf8",
+      "candidateDigest": "4c0fc0f793aa07f60a875368dbb61522a0e251908bddacaf98b39456248399f6",
+      "proofDigest": "89bc0e4ba847da662ea4639b7d4eadefca8b458034d1a4db338112f1d6ab4677",
+      "unit": {
+        "id": "a1e32f75-aa48-4740-aa9e-935e1d02ae13",
+        "grade": "중3",
+        "chapter": "3. 이차방정식",
+        "section": "이차방정식의 근의 공식과 응용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:quadratic-formula-restore-constant-from-two-edits",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-bff2a58302609d816df862865e817543a4e8d1170d1d46035a08cb2c33d89ec6",
+      "candidateDigest": "736f6f90028bf51565d85432eac1f3d3a1e3180a993bc00abc15443a6a708e88",
+      "proofDigest": "25eaa758c8901d554c9d7be93fb5c3c23e5b875815d9bd0745b4ea487041ad9b",
+      "unit": {
+        "id": "a1e32f75-aa48-4740-aa9e-935e1d02ae13",
+        "grade": "중3",
+        "chapter": "3. 이차방정식",
+        "section": "이차방정식의 근의 공식과 응용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:quadratic-formula-absolute-equation-integer-sum",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "22922a8a5324e5aa7c689ca77ad70b6eb09d7389f35a52d97f3f122ca94392dd"
+}
