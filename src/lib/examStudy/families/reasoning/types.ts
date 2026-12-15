@@ -33,6 +33,8 @@ export interface ReasoningFamily {
   id: string;
   grade: ReasoningGrade;
   section: string;
+  /** Exclude this family from versioning recipes that cannot select it. */
+  directSelectionOnly?: true;
   /** Only points in the diagram and possible auxiliary construction. */
   geometryPoints?: string;
   title: string;
