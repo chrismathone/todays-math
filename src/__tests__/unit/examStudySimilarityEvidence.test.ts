@@ -144,7 +144,9 @@ describe("J20602 advanced similarity evidence", () => {
         expect(family.verify(item).valid).toBe(true);
         for (const mark of CHOICE_MARKS.filter((mark) => mark !== item.answer))
           expect(family.verify({ ...item, answer: mark }).valid).toBe(false);
-        expect(item.solution.split("\n\n")).toHaveLength(2);
+        expect(item.solution.split("\n\n")).toHaveLength(
+          family === observations ? 3 : 2,
+        );
         for (const [, math] of `${item.content}\n${item.solution}`.matchAll(
           /\$([^$\n]+)\$/g,
         ))
