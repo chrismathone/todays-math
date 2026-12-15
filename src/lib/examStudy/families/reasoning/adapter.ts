@@ -217,7 +217,10 @@ export function createReasoningFamily(
       if (solved !== item.answer || solved !== task.answer)
         throw new Error("발문에서 다시 구한 정답과 일치하지 않습니다.");
       if (methodEvidence) {
-        const proof = methodEvidence(item.content);
+        const proof = methodEvidence(
+          item.content,
+          item.figureSpec ?? undefined,
+        );
         if (
           proof.length !== task.methods.length ||
           proof.some(

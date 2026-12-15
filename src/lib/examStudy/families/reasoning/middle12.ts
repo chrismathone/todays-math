@@ -45,6 +45,7 @@ export { m1BasicSectorMeasure } from "./m1BasicSectorMeasure";
 export { m1BasicParallelLines } from "./m1BasicParallelLines";
 export { m1BasicDirectProportionGraph } from "./m1BasicDirectProportionGraph";
 export { m1BasicInverseProportionGraph } from "./m1BasicInverseProportionGraph";
+export { m1BasicGraphReading } from "./m1BasicGraphReading";
 export { m1LowerRepresentatives } from "./m1LowerRepresentatives";
 export { m1LowerLessons } from "./lessons/m1Lower";
 export { m1LowerExpressions } from "./m1LowerExpressions";

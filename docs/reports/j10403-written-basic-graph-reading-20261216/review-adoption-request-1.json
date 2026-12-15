@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 8,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-basic-graph-equal-endpoints"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "0fa197603b97a2fe2edc06ec127f81b10e87cb3b7c7e58e2464aa98378d019c1",
+  "itemIds": [
+    "exam-study:0396b39d7ee5be3e9da4c1518180f4d9"
+  ]
+}

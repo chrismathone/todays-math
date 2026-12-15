@@ -46,5 +46,8 @@ export interface ReasoningFamily {
    * Do not consult cases, generator answers, seeds, or the author's solving helper. */
   solve(content: string, figureSpec?: Record<string, unknown>): string;
   /** Ordered mathematical evidence for each method, derived from the printed givens. */
-  methodEvidence?(content: string): readonly (readonly string[])[];
+  methodEvidence?(
+    content: string,
+    figureSpec?: Record<string, unknown>,
+  ): readonly (readonly string[])[];
 }

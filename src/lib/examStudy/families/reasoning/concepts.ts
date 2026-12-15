@@ -797,6 +797,11 @@ export const g3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m1ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m1-basic-graph-equal-endpoints": ["m1-04-03-c3", "m1-04-03-c4"],
+  "reasoning-m1-basic-graph-reading-gap-and-change": [
+    "m1-04-03-c3",
+    "m1-04-03-c4",
+  ],
   "reasoning-m1-basic-inverse-proportion-record-rejection": [
     "m1-04-05-c2",
     "m1-04-05-c3",

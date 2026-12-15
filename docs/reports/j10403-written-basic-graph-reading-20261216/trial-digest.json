@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m1-basic-graph-equal-endpoints",
+      "generationDigest": "0fa197603b97a2fe2edc06ec127f81b10e87cb3b7c7e58e2464aa98378d019c1",
+      "contentDigest": "6bb73f9cc3c3b1b7caf9c7c08841b4f61bd1b422074e42ffa97dcec69354a468",
+      "rowDigest": "184708db2f4e63ff39cece9fd4bba15bdd0cd765d6bbf743c4ac09bd0a165326",
+      "stockId": "reasoning:c3cdc8f0fa7094d9227e4fdee540a335b26cbf8fd74f9cfc0c282bc696ef3bca"
+    },
+    {
+      "familyId": "reasoning-m1-basic-graph-reading-gap-and-change",
+      "generationDigest": "198b3006bccff3bacb6675105c1a6f8134eff0952343c05e18e6e65472229baf",
+      "contentDigest": "6a5633e7571f0afb43445586d7d764464abe8092bf6f02eebd4621d46873bd6f",
+      "rowDigest": "3fd11cc7eb640ca5182c24463b64b9aae8c0292ee0560432f624717c9742c692",
+      "stockId": "reasoning:919f3dbc9624eb8d911fad6c39f2c645f6ed51a18aa10457796104a46d999903"
+    }
+  ],
+  "digest": "24f7178dbcd02d027ded08acef5da7548d15b5b8d92eea374d407a440765d989"
+}

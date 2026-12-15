@@ -1,0 +1,1063 @@
+{
+  "questions": [
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "끝 높이가 같은 두 구간 중 중간 값이 달라지는 구간을 찾아 반례를 들고, 수평인 구간의 두 시각을 읽는다."
+      ],
+      "content": "그래프는 무대 장치가 움직이기 시작한 뒤의 시간(분)과 바닥으로부터의 높이($\\mathrm{m}$)를 나타낸다. 처음 기록한 높이는 $5\\,\\mathrm{m}$이다. $3$분에 다시 기록했고 마지막 기록은 $6$분이다. 표시된 네 점을 시간 순서대로 선분으로 이었다. 점 $\\mathrm{P}$에서 점 $\\mathrm{R}$까지와 점 $\\mathrm{R}$에서 점 $\\mathrm{S}$까지는 모두 양 끝의 높이가 같다. 두 구간 중 높이가 줄곧 일정한 구간의 시작 시각과 끝 시각을 쓰고, 다른 구간에서 높이가 같지 않은 두 시각과 그때의 높이를 들어 설명하시오.",
+      "answer": "높이가 줄곧 일정한 구간은 $5$분부터 $6$분까지이다. 다른 구간은 $1$분에 $5\\,\\mathrm{m}$, $3$분에 $4\\,\\mathrm{m}$이므로 높이가 일정하지 않다.",
+      "solution": "가로 좌표는 움직이기 시작한 뒤의 시간이고, 세로 좌표는 그때 바닥으로부터의 높이이다.\n높이가 내내 일정한 구간에서는 두 끝과 그 사이의 모든 점의 세로 좌표가 같다.\n점 $\\mathrm{P}$는 $(1,5)$, 점 $\\mathrm{Q}$는 $(3,4)$이다. $1$분의 높이 $5\\,\\mathrm{m}$와 $3$분의 높이 $4\\,\\mathrm{m}$가 서로 다르다. 점 $\\mathrm{R}$에서 처음 높이로 돌아오므로 두 끝의 높이는 같아도 그 사이의 높이는 달라졌다.\n점 $\\mathrm{R}$의 좌표는 $(5,5)$, 점 $\\mathrm{S}$의 좌표는 $(6,5)$이다. 두 점을 잇는 선분은 수평이므로 $5$분부터 $6$분까지 높이는 $5\\,\\mathrm{m}$로 일정하다.\n높이가 줄곧 일정한 구간은 $5$분부터 $6$분까지이다. 다른 구간은 $1$분에 $5\\,\\mathrm{m}$, $3$분에 $4\\,\\mathrm{m}$이므로 높이가 일정하지 않다.",
+      "parameters": {
+        "base": 5,
+        "offset": -1,
+        "qTime": 3
+      },
+      "figureSpec": {
+        "version": 2,
+        "style": {
+          "padding": 16,
+          "font_size": 16
+        },
+        "points": {
+          "origin": [
+            0,
+            0
+          ],
+          "time": [
+            210,
+            0
+          ],
+          "value": [
+            0,
+            -138
+          ],
+          "x1": [
+            30,
+            0
+          ],
+          "top1": [
+            30,
+            -115
+          ],
+          "x2": [
+            60,
+            0
+          ],
+          "top2": [
+            60,
+            -115
+          ],
+          "x3": [
+            90,
+            0
+          ],
+          "top3": [
+            90,
+            -115
+          ],
+          "x4": [
+            120,
+            0
+          ],
+          "top4": [
+            120,
+            -115
+          ],
+          "x5": [
+            150,
+            0
+          ],
+          "top5": [
+            150,
+            -115
+          ],
+          "x6": [
+            180,
+            0
+          ],
+          "top6": [
+            180,
+            -115
+          ],
+          "y1": [
+            0,
+            -23
+          ],
+          "right1": [
+            180,
+            -23
+          ],
+          "y2": [
+            0,
+            -46
+          ],
+          "right2": [
+            180,
+            -46
+          ],
+          "y3": [
+            0,
+            -69
+          ],
+          "right3": [
+            180,
+            -69
+          ],
+          "y4": [
+            0,
+            -92
+          ],
+          "right4": [
+            180,
+            -92
+          ],
+          "y5": [
+            0,
+            -115
+          ],
+          "right5": [
+            180,
+            -115
+          ],
+          "P": {
+            "x": 30,
+            "y": -115,
+            "dot": true
+          },
+          "Q": {
+            "x": 90,
+            "y": -92,
+            "dot": true
+          },
+          "R": {
+            "x": 150,
+            "y": -115,
+            "dot": true
+          },
+          "S": {
+            "x": 180,
+            "y": -115,
+            "dot": true
+          }
+        },
+        "segments": {
+          "timeAxis": {
+            "points": [
+              "origin",
+              "time"
+            ],
+            "arrows": "end"
+          },
+          "valueAxis": {
+            "points": [
+              "origin",
+              "value"
+            ],
+            "arrows": "end"
+          },
+          "gridtop1": {
+            "points": [
+              "x1",
+              "top1"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridtop2": {
+            "points": [
+              "x2",
+              "top2"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridtop3": {
+            "points": [
+              "x3",
+              "top3"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridtop4": {
+            "points": [
+              "x4",
+              "top4"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridtop5": {
+            "points": [
+              "x5",
+              "top5"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridtop6": {
+            "points": [
+              "x6",
+              "top6"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridright1": {
+            "points": [
+              "y1",
+              "right1"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridright2": {
+            "points": [
+              "y2",
+              "right2"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridright3": {
+            "points": [
+              "y3",
+              "right3"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridright4": {
+            "points": [
+              "y4",
+              "right4"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridright5": {
+            "points": [
+              "y5",
+              "right5"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "reading1": {
+            "points": [
+              "P",
+              "Q"
+            ],
+            "stroke_width": 2.4
+          },
+          "reading2": {
+            "points": [
+              "Q",
+              "R"
+            ],
+            "stroke_width": 2.4
+          },
+          "reading3": {
+            "points": [
+              "R",
+              "S"
+            ],
+            "stroke_width": 2.4
+          }
+        },
+        "labels": {
+          "origin": {
+            "text": "0",
+            "dx": -13,
+            "dy": 15
+          },
+          "time": {
+            "text": "시간(분)",
+            "dx": -7,
+            "dy": 33
+          },
+          "value": {
+            "text": "높이(m)",
+            "dx": 13,
+            "dy": -12
+          },
+          "x1": {
+            "text": "1",
+            "dy": 18
+          },
+          "x2": {
+            "text": "2",
+            "dy": 18
+          },
+          "x3": {
+            "text": "3",
+            "dy": 18
+          },
+          "x4": {
+            "text": "4",
+            "dy": 18
+          },
+          "x5": {
+            "text": "5",
+            "dy": 18
+          },
+          "x6": {
+            "text": "6",
+            "dy": 18
+          },
+          "y1": {
+            "text": "1",
+            "dx": -13
+          },
+          "y2": {
+            "text": "2",
+            "dx": -13
+          },
+          "y3": {
+            "text": "3",
+            "dx": -13
+          },
+          "y4": {
+            "text": "4",
+            "dx": -13
+          },
+          "y5": {
+            "text": "5",
+            "dx": -13
+          },
+          "P": {
+            "text": "P"
+          },
+          "Q": {
+            "text": "Q"
+          },
+          "R": {
+            "text": "R"
+          },
+          "S": {
+            "text": "S"
+          }
+        }
+      },
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "점 $\\mathrm{P}$는 $(1,5)$, 점 $\\mathrm{Q}$는 $(3,4)$이다. $1$분의 높이 $5\\,\\mathrm{m}$와 $3$분의 높이 $4\\,\\mathrm{m}$가 서로 다르다. 점 $\\mathrm{R}$에서 처음 높이로 돌아오므로 두 끝의 높이는 같아도 그 사이의 높이는 달라졌다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "점 $\\mathrm{Q}$의 시각과 높이를 점 $\\mathrm{R}$의 값과 비교해도 된다."
+            ],
+            "errors": [
+              "두 끝의 높이를 비교한 것만으로 중간의 높이가 일정하다고 했다."
+            ],
+            "scoring": {
+              "full": "점 $\\mathrm{P}$는 $(1,5)$, 점 $\\mathrm{Q}$는 $(3,4)$이다. $1$분의 높이 $5\\,\\mathrm{m}$와 $3$분의 높이 $4\\,\\mathrm{m}$가 서로 다르다. 점 $\\mathrm{R}$에서 처음 높이로 돌아오므로 두 끝의 높이는 같아도 그 사이의 높이는 달라졌다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "점 하나의 시각과 높이를 바르게 읽거나, 중간의 높이가 두 끝과 다름을 설명했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "점 $\\mathrm{R}$의 좌표는 $(5,5)$, 점 $\\mathrm{S}$의 좌표는 $(6,5)$이다. 두 점을 잇는 선분은 수평이므로 $5$분부터 $6$분까지 높이는 $5\\,\\mathrm{m}$로 일정하다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "두 점을 곧게 이은 선분에서 세로 좌표가 변하지 않음을 설명해도 된다."
+            ],
+            "errors": [
+              "수평인 선분의 양 끝 시각을 읽을 때 세로축의 수를 사용했다."
+            ],
+            "scoring": {
+              "full": "점 $\\mathrm{R}$의 좌표는 $(5,5)$, 점 $\\mathrm{S}$의 좌표는 $(6,5)$이다. 두 점을 잇는 선분은 수평이므로 $5$분부터 $6$분까지 높이는 $5\\,\\mathrm{m}$로 일정하다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "수평인 선분을 찾거나 그 두 끝의 시각을 바르게 읽었다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "높이가 줄곧 일정한 구간은 $5$분부터 $6$분까지이다. 다른 구간은 $1$분에 $5\\,\\mathrm{m}$, $3$분에 $4\\,\\mathrm{m}$이므로 높이가 일정하지 않다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:0396b39d7ee5be3e9da4c1518180f4d9",
+      "familyId": "reasoning-m1-basic-graph-equal-endpoints",
+      "familyVersion": "1-444e56e2b14e",
+      "title": "같은 끝 높이와 일정한 구간 구별하기",
+      "course": "중1",
+      "unitSections": [
+        "그래프의 이해"
+      ],
+      "logicalKey": "reasoning-m1-basic-graph-equal-endpoints@1-444e56e2b14e:{\"base\":5,\"offset\":-1,\"qTime\":3}",
+      "contentDigest": "6bb73f9cc3c3b1b7caf9c7c08841b4f61bd1b422074e42ffa97dcec69354a468",
+      "seed": 20,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": "<svg viewBox=\"0 0 282.288 230.52\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"282.288\" height=\"230.52\" fill=\"#ffffff\" />\n  <g>\n    <line x1=\"33.96\" y1=\"172.88\" x2=\"243.96\" y2=\"172.88\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <polygon points=\"243.96,172.88 235.96,176.48 235.96,169.28\" fill=\"#111111\" />\n    <line x1=\"33.96\" y1=\"172.88\" x2=\"33.96\" y2=\"34.88\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <polygon points=\"33.96,34.88 37.56,42.88 30.36,42.88\" fill=\"#111111\" />\n    <line x1=\"63.96\" y1=\"172.88\" x2=\"63.96\" y2=\"57.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"93.96\" y1=\"172.88\" x2=\"93.96\" y2=\"57.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"123.96\" y1=\"172.88\" x2=\"123.96\" y2=\"57.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"153.96\" y1=\"172.88\" x2=\"153.96\" y2=\"57.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"183.96\" y1=\"172.88\" x2=\"183.96\" y2=\"57.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"213.96\" y1=\"172.88\" x2=\"213.96\" y2=\"57.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"33.96\" y1=\"149.88\" x2=\"213.96\" y2=\"149.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"33.96\" y1=\"126.88\" x2=\"213.96\" y2=\"126.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"33.96\" y1=\"103.88\" x2=\"213.96\" y2=\"103.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"33.96\" y1=\"80.88\" x2=\"213.96\" y2=\"80.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"33.96\" y1=\"57.88\" x2=\"213.96\" y2=\"57.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"63.96\" y1=\"57.88\" x2=\"123.96\" y2=\"80.88\" stroke=\"#111111\" stroke-width=\"2.4\" />\n    <line x1=\"123.96\" y1=\"80.88\" x2=\"183.96\" y2=\"57.88\" stroke=\"#111111\" stroke-width=\"2.4\" />\n    <line x1=\"183.96\" y1=\"57.88\" x2=\"213.96\" y2=\"57.88\" stroke=\"#111111\" stroke-width=\"2.4\" />\n  </g>\n  <g>\n    <circle cx=\"63.96\" cy=\"57.88\" r=\"2.1\" fill=\"#111111\" />\n    <circle cx=\"123.96\" cy=\"80.88\" r=\"2.1\" fill=\"#111111\" />\n    <circle cx=\"183.96\" cy=\"57.88\" r=\"2.1\" fill=\"#111111\" />\n    <circle cx=\"213.96\" cy=\"57.88\" r=\"2.1\" fill=\"#111111\" />\n  </g>\n  <g>\n    <g data-label=\"P\" data-anchor=\"middle\" data-x=\"50.256\" data-y=\"49.296\" data-base=\"49.296\" data-px=\"63.960\" data-py=\"57.880\" data-fs=\"16.000\" data-w=\"10.896\" data-a=\"10.928\" data-d=\"0.000\" transform=\"translate(44.808 49.296) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"50\" d=\"M130 622Q123 629 119 631T103 634T60 637H27V683H214Q237 683 276 683T331 684Q419 684 471 671T567 616Q624 563 624 489Q624 421 573 372T451 307Q429 302 328 301H234V181Q234 62 237 58Q245 47 304 46H337V0H326Q305 3 182 3Q47 3 38 0H27V46H60Q102 47 111 49T130 61V622ZM507 488Q507 514 506 528T500 564T483 597T450 620T397 635Q385 637 307 637H286Q237 637 234 628Q231 624 231 483V342H302H339Q390 342 423 349T481 382Q507 411 507 488Z\"></path></g></g></g></g></g>\n    <g data-label=\"Q\" data-anchor=\"middle\" data-x=\"137.664\" data-y=\"99.704\" data-base=\"99.704\" data-px=\"123.960\" data-py=\"80.880\" data-fs=\"16.000\" data-w=\"12.448\" data-a=\"11.280\" data-d=\"3.088\" transform=\"translate(131.440 99.704) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"51\" d=\"M56 341Q56 499 157 602T388 705Q521 705 621 601T722 341Q722 275 703 218T660 127T603 63T555 25T525 9Q524 8 524 8H523Q524 5 526 -1T537 -21T555 -47T581 -67T615 -76Q653 -76 678 -56T706 -3Q707 10 716 10Q721 10 728 5L727 -13Q727 -88 697 -140T606 -193Q563 -193 538 -166T498 -83Q483 -23 483 -8L471 -11Q459 -14 435 -18T388 -22Q254 -22 155 81T56 341ZM607 339Q607 429 586 496T531 598T461 649T390 665T318 649T248 598T192 496T170 339Q170 143 277 57Q301 39 305 39L304 42Q304 44 304 46Q301 53 301 68Q301 101 325 128T391 155Q454 155 495 70L501 58Q549 91 578 164Q607 234 607 339ZM385 18Q404 18 425 23T459 33T472 40Q471 47 468 57T449 88T412 115Q398 117 386 117Q367 117 353 102T338 67Q338 48 351 33T385 18Z\"></path></g></g></g></g></g>\n    <g data-label=\"R\" data-anchor=\"middle\" data-x=\"183.960\" data-y=\"52.420\" data-base=\"52.420\" data-px=\"183.960\" data-py=\"57.880\" data-fs=\"16.000\" data-w=\"11.776\" data-a=\"10.928\" data-d=\"0.352\" transform=\"translate(178.072 52.420) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"52\" d=\"M130 622Q123 629 119 631T103 634T60 637H27V683H202H236H300Q376 683 417 677T500 648Q595 600 609 517Q610 512 610 501Q610 468 594 439T556 392T511 361T472 343L456 338Q459 335 467 332Q497 316 516 298T545 254T559 211T568 155T578 94Q588 46 602 31T640 16H645Q660 16 674 32T692 87Q692 98 696 101T712 105T728 103T732 90Q732 59 716 27T672 -16Q656 -22 630 -22Q481 -16 458 90Q456 101 456 163T449 246Q430 304 373 320L363 322L297 323H231V192L232 61Q238 51 249 49T301 46H334V0H323Q302 3 181 3Q59 3 38 0H27V46H60Q102 47 111 49T130 61V622ZM491 499V509Q491 527 490 539T481 570T462 601T424 623T362 636Q360 636 340 636T304 637H283Q238 637 234 628Q231 624 231 492V360H289Q390 360 434 378T489 456Q491 467 491 499Z\"></path></g></g></g></g></g>\n    <g data-label=\"S\" data-anchor=\"middle\" data-x=\"224.540\" data-y=\"63.000\" data-base=\"63.000\" data-px=\"213.960\" data-py=\"57.880\" data-fs=\"16.000\" data-w=\"8.896\" data-a=\"11.280\" data-d=\"0.352\" transform=\"translate(220.092 63.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"53\" d=\"M55 507Q55 590 112 647T243 704H257Q342 704 405 641L426 672Q431 679 436 687T446 700L449 704Q450 704 453 704T459 705H463Q466 705 472 699V462L466 456H448Q437 456 435 459T430 479Q413 605 329 646Q292 662 254 662Q201 662 168 626T135 542Q135 508 152 480T200 435Q210 431 286 412T370 389Q427 367 463 314T500 191Q500 110 448 45T301 -21Q245 -21 201 -4T140 27L122 41Q118 36 107 21T87 -7T78 -21Q76 -22 68 -22H64Q61 -22 55 -16V101Q55 220 56 222Q58 227 76 227H89Q95 221 95 214Q95 182 105 151T139 90T205 42T305 24Q352 24 386 62T420 155Q420 198 398 233T340 281Q284 295 266 300Q261 301 239 306T206 314T174 325T141 343T112 367T85 402Q55 451 55 507Z\"></path></g></g></g></g></g>\n    <g data-label=\"0\" data-anchor=\"middle\" data-x=\"20.960\" data-y=\"193.000\" data-base=\"193.000\" data-px=\"33.960\" data-py=\"172.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.656\" data-d=\"0.352\" transform=\"translate(16.960 193.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"30\" d=\"M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z\"></path></g></g></g></g>\n    <text x=\"236.96\" y=\"211\" font-family=\"Cambria Math, HancomEQN, Times New Roman, serif\" font-size=\"16\" text-anchor=\"middle\" fill=\"#111111\" data-px=\"243.96\" data-py=\"172.88\" data-mj=\"시간(분)\"><tspan font-style=\"normal\">시간(분)</tspan></text>\n    <text x=\"46.96\" y=\"28\" font-family=\"Cambria Math, HancomEQN, Times New Roman, serif\" font-size=\"16\" text-anchor=\"middle\" fill=\"#111111\" data-px=\"33.96\" data-py=\"34.88\" data-mj=\"높이(m)\"><tspan font-style=\"normal\">높이(</tspan><tspan font-style=\"italic\" font-family=\"Cambria, Times New Roman, serif\">m</tspan><tspan font-style=\"normal\">)</tspan></text>\n    <g data-label=\"1\" data-anchor=\"middle\" data-x=\"63.960\" data-y=\"196.000\" data-base=\"196.000\" data-px=\"63.960\" data-py=\"172.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.656\" data-d=\"0.000\" transform=\"translate(59.960 196.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"31\" d=\"M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z\"></path></g></g></g></g>\n    <g data-label=\"2\" data-anchor=\"middle\" data-x=\"93.960\" data-y=\"196.000\" data-base=\"196.000\" data-px=\"93.960\" data-py=\"172.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.656\" data-d=\"0.000\" transform=\"translate(89.960 196.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"32\" d=\"M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z\"></path></g></g></g></g>\n    <g data-label=\"3\" data-anchor=\"middle\" data-x=\"123.960\" data-y=\"196.000\" data-base=\"196.000\" data-px=\"123.960\" data-py=\"172.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.640\" data-d=\"0.352\" transform=\"translate(119.960 196.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"33\" d=\"M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z\"></path></g></g></g></g>\n    <g data-label=\"4\" data-anchor=\"middle\" data-x=\"153.960\" data-y=\"196.000\" data-base=\"196.000\" data-px=\"153.960\" data-py=\"172.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.832\" data-d=\"0.000\" transform=\"translate(149.960 196.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"34\" d=\"M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z\"></path></g></g></g></g>\n    <g data-label=\"5\" data-anchor=\"middle\" data-x=\"183.960\" data-y=\"196.000\" data-base=\"196.000\" data-px=\"183.960\" data-py=\"172.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.656\" data-d=\"0.352\" transform=\"translate(179.960 196.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"35\" d=\"M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z\"></path></g></g></g></g>\n    <g data-label=\"6\" data-anchor=\"middle\" data-x=\"213.960\" data-y=\"196.000\" data-base=\"196.000\" data-px=\"213.960\" data-py=\"172.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.656\" data-d=\"0.352\" transform=\"translate(209.960 196.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"36\" d=\"M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z\"></path></g></g></g></g>\n    <g data-label=\"1\" data-anchor=\"middle\" data-x=\"20.960\" data-y=\"155.000\" data-base=\"155.000\" data-px=\"33.960\" data-py=\"149.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.656\" data-d=\"0.000\" transform=\"translate(16.960 155.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"31\" d=\"M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z\"></path></g></g></g></g>\n    <g data-label=\"2\" data-anchor=\"middle\" data-x=\"20.960\" data-y=\"132.000\" data-base=\"132.000\" data-px=\"33.960\" data-py=\"126.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.656\" data-d=\"0.000\" transform=\"translate(16.960 132.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"32\" d=\"M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z\"></path></g></g></g></g>\n    <g data-label=\"3\" data-anchor=\"middle\" data-x=\"20.960\" data-y=\"109.000\" data-base=\"109.000\" data-px=\"33.960\" data-py=\"103.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.640\" data-d=\"0.352\" transform=\"translate(16.960 109.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"33\" d=\"M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z\"></path></g></g></g></g>\n    <g data-label=\"4\" data-anchor=\"middle\" data-x=\"20.960\" data-y=\"86.000\" data-base=\"86.000\" data-px=\"33.960\" data-py=\"80.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.832\" data-d=\"0.000\" transform=\"translate(16.960 86.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"34\" d=\"M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z\"></path></g></g></g></g>\n    <g data-label=\"5\" data-anchor=\"middle\" data-x=\"20.960\" data-y=\"63.000\" data-base=\"63.000\" data-px=\"33.960\" data-py=\"57.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.656\" data-d=\"0.352\" transform=\"translate(16.960 63.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"35\" d=\"M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z\"></path></g></g></g></g>\n  </g>\n</svg>"
+    },
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "이웃한 기록의 가로 좌표 차로 후보를 좁히고, 세로 좌표가 변하는 방향으로 하나를 골라 변화량을 읽는다."
+      ],
+      "content": "그래프는 냉장고의 전원을 켠 뒤의 시간(분)과 내부 온도(섭씨)를 나타낸다. 처음 기록한 시각은 $1$분이고 온도는 섭씨 $7$도이다. 점 $\\mathrm{P}$, $\\mathrm{Q}$, $\\mathrm{R}$, $\\mathrm{S}$는 각 시각에 기록한 온도를 나타낸다. 시간 순서에서 이웃한 기록 두 개 사이의 간격이 $3$분이고, 그 두 기록을 비교하면 온도가 낮아졌다. 두 기록의 시각과 온도가 변한 크기를 구하고, 다른 이웃한 기록 쌍이 조건에 맞지 않는 이유를 설명하시오.",
+      "answer": "두 기록의 시각은 $1$분과 $4$분이며 온도가 섭씨 $2$도 낮아졌다.",
+      "solution": "가로축에서 각 기록의 시각을 읽고, 세로축에서 그 시각에 기록한 온도를 읽는다.\n시간 간격은 나중 시각에서 먼저 기록한 시각을 빼서 구한다. 온도가 높아졌는지는 나중 온도가 더 큰지 확인한다.\n이웃한 기록 사이의 간격은 각각 $4-1=3$분, $7-4=3$분, $11-7=4$분이다. 따라서 마지막 기록 쌍을 빼고 앞의 두 기록 쌍을 비교한다.\n점 $\\mathrm{Q}$에서 점 $\\mathrm{R}$까지는 온도가 섭씨 $5$도에서 섭씨 $8$도로 높아졌으므로 조건에 맞지 않는다. 점 $\\mathrm{P}$에서 점 $\\mathrm{Q}$까지는 온도가 섭씨 $7$도에서 섭씨 $5$도로 변해 $7-5=2$도 낮아진다.\n두 기록의 시각은 $1$분과 $4$분이며 온도가 섭씨 $2$도 낮아졌다.",
+      "parameters": {
+        "base": 7,
+        "minutes": 3,
+        "first": true,
+        "rising": false
+      },
+      "figureSpec": {
+        "version": 2,
+        "style": {
+          "padding": 16,
+          "font_size": 16
+        },
+        "points": {
+          "origin": [
+            0,
+            0
+          ],
+          "time": [
+            360,
+            0
+          ],
+          "value": [
+            0,
+            -207
+          ],
+          "x1": [
+            30,
+            0
+          ],
+          "top1": [
+            30,
+            -184
+          ],
+          "x2": [
+            60,
+            0
+          ],
+          "top2": [
+            60,
+            -184
+          ],
+          "x3": [
+            90,
+            0
+          ],
+          "top3": [
+            90,
+            -184
+          ],
+          "x4": [
+            120,
+            0
+          ],
+          "top4": [
+            120,
+            -184
+          ],
+          "x5": [
+            150,
+            0
+          ],
+          "top5": [
+            150,
+            -184
+          ],
+          "x6": [
+            180,
+            0
+          ],
+          "top6": [
+            180,
+            -184
+          ],
+          "x7": [
+            210,
+            0
+          ],
+          "top7": [
+            210,
+            -184
+          ],
+          "x8": [
+            240,
+            0
+          ],
+          "top8": [
+            240,
+            -184
+          ],
+          "x9": [
+            270,
+            0
+          ],
+          "top9": [
+            270,
+            -184
+          ],
+          "x10": [
+            300,
+            0
+          ],
+          "top10": [
+            300,
+            -184
+          ],
+          "x11": [
+            330,
+            0
+          ],
+          "top11": [
+            330,
+            -184
+          ],
+          "y1": [
+            0,
+            -23
+          ],
+          "right1": [
+            330,
+            -23
+          ],
+          "y2": [
+            0,
+            -46
+          ],
+          "right2": [
+            330,
+            -46
+          ],
+          "y3": [
+            0,
+            -69
+          ],
+          "right3": [
+            330,
+            -69
+          ],
+          "y4": [
+            0,
+            -92
+          ],
+          "right4": [
+            330,
+            -92
+          ],
+          "y5": [
+            0,
+            -115
+          ],
+          "right5": [
+            330,
+            -115
+          ],
+          "y6": [
+            0,
+            -138
+          ],
+          "right6": [
+            330,
+            -138
+          ],
+          "y7": [
+            0,
+            -161
+          ],
+          "right7": [
+            330,
+            -161
+          ],
+          "y8": [
+            0,
+            -184
+          ],
+          "right8": [
+            330,
+            -184
+          ],
+          "P": {
+            "x": 30,
+            "y": -161,
+            "dot": true
+          },
+          "Q": {
+            "x": 120,
+            "y": -115,
+            "dot": true
+          },
+          "R": {
+            "x": 210,
+            "y": -184,
+            "dot": true
+          },
+          "S": {
+            "x": 330,
+            "y": -161,
+            "dot": true
+          }
+        },
+        "segments": {
+          "timeAxis": {
+            "points": [
+              "origin",
+              "time"
+            ],
+            "arrows": "end"
+          },
+          "valueAxis": {
+            "points": [
+              "origin",
+              "value"
+            ],
+            "arrows": "end"
+          },
+          "gridtop1": {
+            "points": [
+              "x1",
+              "top1"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridtop2": {
+            "points": [
+              "x2",
+              "top2"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridtop3": {
+            "points": [
+              "x3",
+              "top3"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridtop4": {
+            "points": [
+              "x4",
+              "top4"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridtop5": {
+            "points": [
+              "x5",
+              "top5"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridtop6": {
+            "points": [
+              "x6",
+              "top6"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridtop7": {
+            "points": [
+              "x7",
+              "top7"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridtop8": {
+            "points": [
+              "x8",
+              "top8"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridtop9": {
+            "points": [
+              "x9",
+              "top9"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridtop10": {
+            "points": [
+              "x10",
+              "top10"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridtop11": {
+            "points": [
+              "x11",
+              "top11"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridright1": {
+            "points": [
+              "y1",
+              "right1"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridright2": {
+            "points": [
+              "y2",
+              "right2"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridright3": {
+            "points": [
+              "y3",
+              "right3"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridright4": {
+            "points": [
+              "y4",
+              "right4"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridright5": {
+            "points": [
+              "y5",
+              "right5"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridright6": {
+            "points": [
+              "y6",
+              "right6"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridright7": {
+            "points": [
+              "y7",
+              "right7"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "gridright8": {
+            "points": [
+              "y8",
+              "right8"
+            ],
+            "stroke_width": 0.8,
+            "dash": "1 4"
+          },
+          "reading1": {
+            "points": [
+              "P",
+              "Q"
+            ],
+            "stroke_width": 2.4
+          },
+          "reading2": {
+            "points": [
+              "Q",
+              "R"
+            ],
+            "stroke_width": 2.4
+          },
+          "reading3": {
+            "points": [
+              "R",
+              "S"
+            ],
+            "stroke_width": 2.4
+          }
+        },
+        "labels": {
+          "origin": {
+            "text": "0",
+            "dx": -13,
+            "dy": 15
+          },
+          "time": {
+            "text": "시간(분)",
+            "dx": -7,
+            "dy": 33
+          },
+          "value": {
+            "text": "온도(℃)",
+            "dx": 13,
+            "dy": -12
+          },
+          "x1": {
+            "text": "1",
+            "dy": 18
+          },
+          "x2": {
+            "text": "2",
+            "dy": 18
+          },
+          "x3": {
+            "text": "3",
+            "dy": 18
+          },
+          "x4": {
+            "text": "4",
+            "dy": 18
+          },
+          "x5": {
+            "text": "5",
+            "dy": 18
+          },
+          "x6": {
+            "text": "6",
+            "dy": 18
+          },
+          "x7": {
+            "text": "7",
+            "dy": 18
+          },
+          "x8": {
+            "text": "8",
+            "dy": 18
+          },
+          "x9": {
+            "text": "9",
+            "dy": 18
+          },
+          "x10": {
+            "text": "10",
+            "dy": 18
+          },
+          "x11": {
+            "text": "11",
+            "dy": 18
+          },
+          "y1": {
+            "text": "1",
+            "dx": -13
+          },
+          "y2": {
+            "text": "2",
+            "dx": -13
+          },
+          "y3": {
+            "text": "3",
+            "dx": -13
+          },
+          "y4": {
+            "text": "4",
+            "dx": -13
+          },
+          "y5": {
+            "text": "5",
+            "dx": -13
+          },
+          "y6": {
+            "text": "6",
+            "dx": -13
+          },
+          "y7": {
+            "text": "7",
+            "dx": -13
+          },
+          "y8": {
+            "text": "8",
+            "dx": -13
+          },
+          "P": {
+            "text": "P"
+          },
+          "Q": {
+            "text": "Q"
+          },
+          "R": {
+            "text": "R"
+          },
+          "S": {
+            "text": "S"
+          }
+        }
+      },
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "이웃한 기록 사이의 간격은 각각 $4-1=3$분, $7-4=3$분, $11-7=4$분이다. 따라서 마지막 기록 쌍을 빼고 앞의 두 기록 쌍을 비교한다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "가로축에서 두 기록 사이의 눈금을 세어도 된다."
+            ],
+            "errors": [
+              "두 기록의 가로 좌표를 더하거나 세로 좌표의 차를 시간 간격으로 읽었다."
+            ],
+            "scoring": {
+              "full": "이웃한 기록 사이의 간격은 각각 $4-1=3$분, $7-4=3$분, $11-7=4$분이다. 따라서 마지막 기록 쌍을 빼고 앞의 두 기록 쌍을 비교한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "이웃한 두 점의 가로 좌표를 빼서 간격 하나 이상을 바르게 구했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "점 $\\mathrm{Q}$에서 점 $\\mathrm{R}$까지는 온도가 섭씨 $5$도에서 섭씨 $8$도로 높아졌으므로 조건에 맞지 않는다. 점 $\\mathrm{P}$에서 점 $\\mathrm{Q}$까지는 온도가 섭씨 $7$도에서 섭씨 $5$도로 변해 $7-5=2$도 낮아진다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "두 선분이 오른쪽으로 갈 때 향하는 방향을 비교해도 된다."
+            ],
+            "errors": [
+              "시간 간격만으로 앞의 두 기록 쌍이 모두 맞는다고 했다."
+            ],
+            "scoring": {
+              "full": "점 $\\mathrm{Q}$에서 점 $\\mathrm{R}$까지는 온도가 섭씨 $5$도에서 섭씨 $8$도로 높아졌으므로 조건에 맞지 않는다. 점 $\\mathrm{P}$에서 점 $\\mathrm{Q}$까지는 온도가 섭씨 $7$도에서 섭씨 $5$도로 변해 $7-5=2$도 낮아진다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "두 후보 중 하나의 변화 방향을 바르게 읽거나 온도가 변한 크기를 바르게 구했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "두 기록의 시각은 $1$분과 $4$분이며 온도가 섭씨 $2$도 낮아졌다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:45eb156d03e3a7f5fad64b179639a17f",
+      "familyId": "reasoning-m1-basic-graph-reading-gap-and-change",
+      "familyVersion": "1-3fd3e13ce30d",
+      "title": "시간 간격과 온도 변화로 기록 두 개 고르기",
+      "course": "중1",
+      "unitSections": [
+        "그래프의 이해"
+      ],
+      "logicalKey": "reasoning-m1-basic-graph-reading-gap-and-change@1-3fd3e13ce30d:{\"base\":7,\"first\":true,\"minutes\":3,\"rising\":false}",
+      "contentDigest": "6a5633e7571f0afb43445586d7d764464abe8092bf6f02eebd4621d46873bd6f",
+      "seed": 29,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": "<svg viewBox=\"0 0 432.288 299.52\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"432.288\" height=\"299.52\" fill=\"#ffffff\" />\n  <g>\n    <line x1=\"33.96\" y1=\"241.88\" x2=\"393.96\" y2=\"241.88\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <polygon points=\"393.96,241.88 385.96,245.48 385.96,238.28\" fill=\"#111111\" />\n    <line x1=\"33.96\" y1=\"241.88\" x2=\"33.96\" y2=\"34.88\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <polygon points=\"33.96,34.88 37.56,42.88 30.36,42.88\" fill=\"#111111\" />\n    <line x1=\"63.96\" y1=\"241.88\" x2=\"63.96\" y2=\"57.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"93.96\" y1=\"241.88\" x2=\"93.96\" y2=\"57.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"123.96\" y1=\"241.88\" x2=\"123.96\" y2=\"57.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"153.96\" y1=\"241.88\" x2=\"153.96\" y2=\"57.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"183.96\" y1=\"241.88\" x2=\"183.96\" y2=\"57.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"213.96\" y1=\"241.88\" x2=\"213.96\" y2=\"57.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"243.96\" y1=\"241.88\" x2=\"243.96\" y2=\"57.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"273.96\" y1=\"241.88\" x2=\"273.96\" y2=\"57.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"303.96\" y1=\"241.88\" x2=\"303.96\" y2=\"57.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"333.96\" y1=\"241.88\" x2=\"333.96\" y2=\"57.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"363.96\" y1=\"241.88\" x2=\"363.96\" y2=\"57.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"33.96\" y1=\"218.88\" x2=\"363.96\" y2=\"218.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"33.96\" y1=\"195.88\" x2=\"363.96\" y2=\"195.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"33.96\" y1=\"172.88\" x2=\"363.96\" y2=\"172.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"33.96\" y1=\"149.88\" x2=\"363.96\" y2=\"149.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"33.96\" y1=\"126.88\" x2=\"363.96\" y2=\"126.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"33.96\" y1=\"103.88\" x2=\"363.96\" y2=\"103.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"33.96\" y1=\"80.88\" x2=\"363.96\" y2=\"80.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"33.96\" y1=\"57.88\" x2=\"363.96\" y2=\"57.88\" stroke=\"#111111\" stroke-width=\"0.8\" stroke-dasharray=\"1 4\" />\n    <line x1=\"63.96\" y1=\"80.88\" x2=\"153.96\" y2=\"126.88\" stroke=\"#111111\" stroke-width=\"2.4\" />\n    <line x1=\"153.96\" y1=\"126.88\" x2=\"243.96\" y2=\"57.88\" stroke=\"#111111\" stroke-width=\"2.4\" />\n    <line x1=\"243.96\" y1=\"57.88\" x2=\"363.96\" y2=\"80.88\" stroke=\"#111111\" stroke-width=\"2.4\" />\n  </g>\n  <g>\n    <circle cx=\"63.96\" cy=\"80.88\" r=\"2.1\" fill=\"#111111\" />\n    <circle cx=\"153.96\" cy=\"126.88\" r=\"2.1\" fill=\"#111111\" />\n    <circle cx=\"243.96\" cy=\"57.88\" r=\"2.1\" fill=\"#111111\" />\n    <circle cx=\"363.96\" cy=\"80.88\" r=\"2.1\" fill=\"#111111\" />\n  </g>\n  <g>\n    <g data-label=\"P\" data-anchor=\"middle\" data-x=\"50.256\" data-y=\"72.296\" data-base=\"72.296\" data-px=\"63.960\" data-py=\"80.880\" data-fs=\"16.000\" data-w=\"10.896\" data-a=\"10.928\" data-d=\"0.000\" transform=\"translate(44.808 72.296) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"50\" d=\"M130 622Q123 629 119 631T103 634T60 637H27V683H214Q237 683 276 683T331 684Q419 684 471 671T567 616Q624 563 624 489Q624 421 573 372T451 307Q429 302 328 301H234V181Q234 62 237 58Q245 47 304 46H337V0H326Q305 3 182 3Q47 3 38 0H27V46H60Q102 47 111 49T130 61V622ZM507 488Q507 514 506 528T500 564T483 597T450 620T397 635Q385 637 307 637H286Q237 637 234 628Q231 624 231 483V342H302H339Q390 342 423 349T481 382Q507 411 507 488Z\"></path></g></g></g></g></g>\n    <g data-label=\"Q\" data-anchor=\"middle\" data-x=\"167.664\" data-y=\"145.704\" data-base=\"145.704\" data-px=\"153.960\" data-py=\"126.880\" data-fs=\"16.000\" data-w=\"12.448\" data-a=\"11.280\" data-d=\"3.088\" transform=\"translate(161.440 145.704) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"51\" d=\"M56 341Q56 499 157 602T388 705Q521 705 621 601T722 341Q722 275 703 218T660 127T603 63T555 25T525 9Q524 8 524 8H523Q524 5 526 -1T537 -21T555 -47T581 -67T615 -76Q653 -76 678 -56T706 -3Q707 10 716 10Q721 10 728 5L727 -13Q727 -88 697 -140T606 -193Q563 -193 538 -166T498 -83Q483 -23 483 -8L471 -11Q459 -14 435 -18T388 -22Q254 -22 155 81T56 341ZM607 339Q607 429 586 496T531 598T461 649T390 665T318 649T248 598T192 496T170 339Q170 143 277 57Q301 39 305 39L304 42Q304 44 304 46Q301 53 301 68Q301 101 325 128T391 155Q454 155 495 70L501 58Q549 91 578 164Q607 234 607 339ZM385 18Q404 18 425 23T459 33T472 40Q471 47 468 57T449 88T412 115Q398 117 386 117Q367 117 353 102T338 67Q338 48 351 33T385 18Z\"></path></g></g></g></g></g>\n    <g data-label=\"R\" data-anchor=\"middle\" data-x=\"243.960\" data-y=\"52.420\" data-base=\"52.420\" data-px=\"243.960\" data-py=\"57.880\" data-fs=\"16.000\" data-w=\"11.776\" data-a=\"10.928\" data-d=\"0.352\" transform=\"translate(238.072 52.420) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"52\" d=\"M130 622Q123 629 119 631T103 634T60 637H27V683H202H236H300Q376 683 417 677T500 648Q595 600 609 517Q610 512 610 501Q610 468 594 439T556 392T511 361T472 343L456 338Q459 335 467 332Q497 316 516 298T545 254T559 211T568 155T578 94Q588 46 602 31T640 16H645Q660 16 674 32T692 87Q692 98 696 101T712 105T728 103T732 90Q732 59 716 27T672 -16Q656 -22 630 -22Q481 -16 458 90Q456 101 456 163T449 246Q430 304 373 320L363 322L297 323H231V192L232 61Q238 51 249 49T301 46H334V0H323Q302 3 181 3Q59 3 38 0H27V46H60Q102 47 111 49T130 61V622ZM491 499V509Q491 527 490 539T481 570T462 601T424 623T362 636Q360 636 340 636T304 637H283Q238 637 234 628Q231 624 231 492V360H289Q390 360 434 378T489 456Q491 467 491 499Z\"></path></g></g></g></g></g>\n    <g data-label=\"S\" data-anchor=\"middle\" data-x=\"374.540\" data-y=\"86.000\" data-base=\"86.000\" data-px=\"363.960\" data-py=\"80.880\" data-fs=\"16.000\" data-w=\"8.896\" data-a=\"11.280\" data-d=\"0.352\" transform=\"translate(370.092 86.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"53\" d=\"M55 507Q55 590 112 647T243 704H257Q342 704 405 641L426 672Q431 679 436 687T446 700L449 704Q450 704 453 704T459 705H463Q466 705 472 699V462L466 456H448Q437 456 435 459T430 479Q413 605 329 646Q292 662 254 662Q201 662 168 626T135 542Q135 508 152 480T200 435Q210 431 286 412T370 389Q427 367 463 314T500 191Q500 110 448 45T301 -21Q245 -21 201 -4T140 27L122 41Q118 36 107 21T87 -7T78 -21Q76 -22 68 -22H64Q61 -22 55 -16V101Q55 220 56 222Q58 227 76 227H89Q95 221 95 214Q95 182 105 151T139 90T205 42T305 24Q352 24 386 62T420 155Q420 198 398 233T340 281Q284 295 266 300Q261 301 239 306T206 314T174 325T141 343T112 367T85 402Q55 451 55 507Z\"></path></g></g></g></g></g>\n    <g data-label=\"0\" data-anchor=\"middle\" data-x=\"20.960\" data-y=\"262.000\" data-base=\"262.000\" data-px=\"33.960\" data-py=\"241.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.656\" data-d=\"0.352\" transform=\"translate(16.960 262.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"30\" d=\"M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z\"></path></g></g></g></g>\n    <text x=\"386.96\" y=\"280\" font-family=\"Cambria Math, HancomEQN, Times New Roman, serif\" font-size=\"16\" text-anchor=\"middle\" fill=\"#111111\" data-px=\"393.96\" data-py=\"241.88\" data-mj=\"시간(분)\"><tspan font-style=\"normal\">시간(분)</tspan></text>\n    <text x=\"46.96\" y=\"28\" font-family=\"Cambria Math, HancomEQN, Times New Roman, serif\" font-size=\"16\" text-anchor=\"middle\" fill=\"#111111\" data-px=\"33.96\" data-py=\"34.88\" data-mj=\"온도(℃)\"><tspan font-style=\"normal\">온도(</tspan><tspan font-style=\"italic\" font-family=\"Cambria, Times New Roman, serif\">℃</tspan><tspan font-style=\"normal\">)</tspan></text>\n    <g data-label=\"1\" data-anchor=\"middle\" data-x=\"63.960\" data-y=\"265.000\" data-base=\"265.000\" data-px=\"63.960\" data-py=\"241.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.656\" data-d=\"0.000\" transform=\"translate(59.960 265.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"31\" d=\"M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z\"></path></g></g></g></g>\n    <g data-label=\"10\" data-anchor=\"middle\" data-x=\"333.960\" data-y=\"265.000\" data-base=\"265.000\" data-px=\"333.960\" data-py=\"241.880\" data-fs=\"16.000\" data-w=\"16.000\" data-a=\"10.656\" data-d=\"0.352\" transform=\"translate(325.960 265.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"31\" d=\"M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z\"></path><path data-c=\"30\" d=\"M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z\" transform=\"translate(500,0)\"></path></g></g></g></g>\n    <g data-label=\"11\" data-anchor=\"middle\" data-x=\"363.960\" data-y=\"265.000\" data-base=\"265.000\" data-px=\"363.960\" data-py=\"241.880\" data-fs=\"16.000\" data-w=\"16.000\" data-a=\"10.656\" data-d=\"0.000\" transform=\"translate(355.960 265.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"31\" d=\"M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z\"></path><path data-c=\"31\" d=\"M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z\" transform=\"translate(500,0)\"></path></g></g></g></g>\n    <g data-label=\"2\" data-anchor=\"middle\" data-x=\"93.960\" data-y=\"265.000\" data-base=\"265.000\" data-px=\"93.960\" data-py=\"241.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.656\" data-d=\"0.000\" transform=\"translate(89.960 265.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"32\" d=\"M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z\"></path></g></g></g></g>\n    <g data-label=\"3\" data-anchor=\"middle\" data-x=\"123.960\" data-y=\"265.000\" data-base=\"265.000\" data-px=\"123.960\" data-py=\"241.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.640\" data-d=\"0.352\" transform=\"translate(119.960 265.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"33\" d=\"M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z\"></path></g></g></g></g>\n    <g data-label=\"4\" data-anchor=\"middle\" data-x=\"153.960\" data-y=\"265.000\" data-base=\"265.000\" data-px=\"153.960\" data-py=\"241.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.832\" data-d=\"0.000\" transform=\"translate(149.960 265.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"34\" d=\"M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z\"></path></g></g></g></g>\n    <g data-label=\"5\" data-anchor=\"middle\" data-x=\"183.960\" data-y=\"265.000\" data-base=\"265.000\" data-px=\"183.960\" data-py=\"241.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.656\" data-d=\"0.352\" transform=\"translate(179.960 265.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"35\" d=\"M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z\"></path></g></g></g></g>\n    <g data-label=\"6\" data-anchor=\"middle\" data-x=\"213.960\" data-y=\"265.000\" data-base=\"265.000\" data-px=\"213.960\" data-py=\"241.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.656\" data-d=\"0.352\" transform=\"translate(209.960 265.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"36\" d=\"M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z\"></path></g></g></g></g>\n    <g data-label=\"7\" data-anchor=\"middle\" data-x=\"243.960\" data-y=\"265.000\" data-base=\"265.000\" data-px=\"243.960\" data-py=\"241.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.816\" data-d=\"0.352\" transform=\"translate(239.960 265.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"37\" d=\"M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z\"></path></g></g></g></g>\n    <g data-label=\"8\" data-anchor=\"middle\" data-x=\"273.960\" data-y=\"265.000\" data-base=\"265.000\" data-px=\"273.960\" data-py=\"241.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.656\" data-d=\"0.352\" transform=\"translate(269.960 265.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"38\" d=\"M70 417T70 494T124 618T248 666Q319 666 374 624T429 515Q429 485 418 459T392 417T361 389T335 371T324 363L338 354Q352 344 366 334T382 323Q457 264 457 174Q457 95 399 37T249 -22Q159 -22 101 29T43 155Q43 263 172 335L154 348Q133 361 127 368Q70 417 70 494ZM286 386L292 390Q298 394 301 396T311 403T323 413T334 425T345 438T355 454T364 471T369 491T371 513Q371 556 342 586T275 624Q268 625 242 625Q201 625 165 599T128 534Q128 511 141 492T167 463T217 431Q224 426 228 424L286 386ZM250 21Q308 21 350 55T392 137Q392 154 387 169T375 194T353 216T330 234T301 253T274 270Q260 279 244 289T218 306L210 311Q204 311 181 294T133 239T107 157Q107 98 150 60T250 21Z\"></path></g></g></g></g>\n    <g data-label=\"9\" data-anchor=\"middle\" data-x=\"303.960\" data-y=\"265.000\" data-base=\"265.000\" data-px=\"303.960\" data-py=\"241.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.656\" data-d=\"0.352\" transform=\"translate(299.960 265.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"39\" d=\"M352 287Q304 211 232 211Q154 211 104 270T44 396Q42 412 42 436V444Q42 537 111 606Q171 666 243 666Q245 666 249 666T257 665H261Q273 665 286 663T323 651T370 619T413 560Q456 472 456 334Q456 194 396 97Q361 41 312 10T208 -22Q147 -22 108 7T68 93T121 149Q143 149 158 135T173 96Q173 78 164 65T148 49T135 44L131 43Q131 41 138 37T164 27T206 22H212Q272 22 313 86Q352 142 352 280V287ZM244 248Q292 248 321 297T351 430Q351 508 343 542Q341 552 337 562T323 588T293 615T246 625Q208 625 181 598Q160 576 154 546T147 441Q147 358 152 329T172 282Q197 248 244 248Z\"></path></g></g></g></g>\n    <g data-label=\"1\" data-anchor=\"middle\" data-x=\"20.960\" data-y=\"224.000\" data-base=\"224.000\" data-px=\"33.960\" data-py=\"218.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.656\" data-d=\"0.000\" transform=\"translate(16.960 224.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"31\" d=\"M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z\"></path></g></g></g></g>\n    <g data-label=\"2\" data-anchor=\"middle\" data-x=\"20.960\" data-y=\"201.000\" data-base=\"201.000\" data-px=\"33.960\" data-py=\"195.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.656\" data-d=\"0.000\" transform=\"translate(16.960 201.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"32\" d=\"M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z\"></path></g></g></g></g>\n    <g data-label=\"3\" data-anchor=\"middle\" data-x=\"20.960\" data-y=\"178.000\" data-base=\"178.000\" data-px=\"33.960\" data-py=\"172.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.640\" data-d=\"0.352\" transform=\"translate(16.960 178.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"33\" d=\"M127 463Q100 463 85 480T69 524Q69 579 117 622T233 665Q268 665 277 664Q351 652 390 611T430 522Q430 470 396 421T302 350L299 348Q299 347 308 345T337 336T375 315Q457 262 457 175Q457 96 395 37T238 -22Q158 -22 100 21T42 130Q42 158 60 175T105 193Q133 193 151 175T169 130Q169 119 166 110T159 94T148 82T136 74T126 70T118 67L114 66Q165 21 238 21Q293 21 321 74Q338 107 338 175V195Q338 290 274 322Q259 328 213 329L171 330L168 332Q166 335 166 348Q166 366 174 366Q202 366 232 371Q266 376 294 413T322 525V533Q322 590 287 612Q265 626 240 626Q208 626 181 615T143 592T132 580H135Q138 579 143 578T153 573T165 566T175 555T183 540T186 520Q186 498 172 481T127 463Z\"></path></g></g></g></g>\n    <g data-label=\"4\" data-anchor=\"middle\" data-x=\"20.960\" data-y=\"155.000\" data-base=\"155.000\" data-px=\"33.960\" data-py=\"149.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.832\" data-d=\"0.000\" transform=\"translate(16.960 155.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"34\" d=\"M462 0Q444 3 333 3Q217 3 199 0H190V46H221Q241 46 248 46T265 48T279 53T286 61Q287 63 287 115V165H28V211L179 442Q332 674 334 675Q336 677 355 677H373L379 671V211H471V165H379V114Q379 73 379 66T385 54Q393 47 442 46H471V0H462ZM293 211V545L74 212L183 211H293Z\"></path></g></g></g></g>\n    <g data-label=\"5\" data-anchor=\"middle\" data-x=\"20.960\" data-y=\"132.000\" data-base=\"132.000\" data-px=\"33.960\" data-py=\"126.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.656\" data-d=\"0.352\" transform=\"translate(16.960 132.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"35\" d=\"M164 157Q164 133 148 117T109 101H102Q148 22 224 22Q294 22 326 82Q345 115 345 210Q345 313 318 349Q292 382 260 382H254Q176 382 136 314Q132 307 129 306T114 304Q97 304 95 310Q93 314 93 485V614Q93 664 98 664Q100 666 102 666Q103 666 123 658T178 642T253 634Q324 634 389 662Q397 666 402 666Q410 666 410 648V635Q328 538 205 538Q174 538 149 544L139 546V374Q158 388 169 396T205 412T256 420Q337 420 393 355T449 201Q449 109 385 44T229 -22Q148 -22 99 32T50 154Q50 178 61 192T84 210T107 214Q132 214 148 197T164 157Z\"></path></g></g></g></g>\n    <g data-label=\"6\" data-anchor=\"middle\" data-x=\"20.960\" data-y=\"109.000\" data-base=\"109.000\" data-px=\"33.960\" data-py=\"103.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.656\" data-d=\"0.352\" transform=\"translate(16.960 109.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"36\" d=\"M42 313Q42 476 123 571T303 666Q372 666 402 630T432 550Q432 525 418 510T379 495Q356 495 341 509T326 548Q326 592 373 601Q351 623 311 626Q240 626 194 566Q147 500 147 364L148 360Q153 366 156 373Q197 433 263 433H267Q313 433 348 414Q372 400 396 374T435 317Q456 268 456 210V192Q456 169 451 149Q440 90 387 34T253 -22Q225 -22 199 -14T143 16T92 75T56 172T42 313ZM257 397Q227 397 205 380T171 335T154 278T148 216Q148 133 160 97T198 39Q222 21 251 21Q302 21 329 59Q342 77 347 104T352 209Q352 289 347 316T329 361Q302 397 257 397Z\"></path></g></g></g></g>\n    <g data-label=\"7\" data-anchor=\"middle\" data-x=\"20.960\" data-y=\"86.000\" data-base=\"86.000\" data-px=\"33.960\" data-py=\"80.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.816\" data-d=\"0.352\" transform=\"translate(16.960 86.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"37\" d=\"M55 458Q56 460 72 567L88 674Q88 676 108 676H128V672Q128 662 143 655T195 646T364 644H485V605L417 512Q408 500 387 472T360 435T339 403T319 367T305 330T292 284T284 230T278 162T275 80Q275 66 275 52T274 28V19Q270 2 255 -10T221 -22Q210 -22 200 -19T179 0T168 40Q168 198 265 368Q285 400 349 489L395 552H302Q128 552 119 546Q113 543 108 522T98 479L95 458V455H55V458Z\"></path></g></g></g></g>\n    <g data-label=\"8\" data-anchor=\"middle\" data-x=\"20.960\" data-y=\"63.000\" data-base=\"63.000\" data-px=\"33.960\" data-py=\"57.880\" data-fs=\"16.000\" data-w=\"8.000\" data-a=\"10.656\" data-d=\"0.352\" transform=\"translate(16.960 63.000) scale(0.016000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"mn\"><path data-c=\"38\" d=\"M70 417T70 494T124 618T248 666Q319 666 374 624T429 515Q429 485 418 459T392 417T361 389T335 371T324 363L338 354Q352 344 366 334T382 323Q457 264 457 174Q457 95 399 37T249 -22Q159 -22 101 29T43 155Q43 263 172 335L154 348Q133 361 127 368Q70 417 70 494ZM286 386L292 390Q298 394 301 396T311 403T323 413T334 425T345 438T355 454T364 471T369 491T371 513Q371 556 342 586T275 624Q268 625 242 625Q201 625 165 599T128 534Q128 511 141 492T167 463T217 431Q224 426 228 424L286 386ZM250 21Q308 21 350 55T392 137Q392 154 387 169T375 194T353 216T330 234T301 253T274 270Q260 279 244 289T218 306L210 311Q204 311 181 294T133 239T107 157Q107 98 150 60T250 21Z\"></path></g></g></g></g>\n  </g>\n</svg>"
+    }
+  ]
+}

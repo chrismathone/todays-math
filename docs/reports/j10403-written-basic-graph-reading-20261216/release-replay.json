@@ -1,0 +1,14 @@
+{
+  "requests": 1078,
+  "requestedItems": 1101,
+  "matchedItems": 1101,
+  "unresolved": [],
+  "proofDigest": "441fabab47801b56b0cb7b27747b27d02b41c4053996e871cfa2e5cf52f3b361",
+  "targetRowsByDifficulty": {
+    "심화하": 1,
+    "기본": 1,
+    "응용": 3,
+    "심화중": 1,
+    "심화상": 1
+  }
+}
