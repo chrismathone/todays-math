@@ -1,0 +1,214 @@
+{
+  "release": {
+    "written": 1039,
+    "choice": 399,
+    "signature": "4051ccf9fff51735cc6cf5d6246b1c6456d2f427f390926944154bff5c1b6444",
+    "relevantWritten": 123,
+    "priorWritten": 104,
+    "newestChoice": 12,
+    "newestChoiceLessons": [
+      "중1::3. 방정식::일차방정식의 활용(도형, 농도, 일)",
+      "중1::3. 방정식::일차방정식의 활용(비율, 시계, 규칙)",
+      "중2::3. 방정식::연립방정식의 활용(가격, 개수, 증감, 도형)",
+      "중2::3. 방정식::연립방정식의 활용(농도, 비율, 합금)",
+      "중2::3. 방정식::연립방정식의 활용(일, 속력)"
+    ],
+    "newestChoiceManifestDigest": "b21e0cfefc6e4fecf592dadbe940114ecf8f81efb525f6bba47b92b69914cb4d"
+  },
+  "comparisons": [
+    {
+      "familyId": "reasoning-m3-stock-cyclic-tangent-secant-two-distances",
+      "id": "reasoning:c1adf710af79ecbe8d5101b1a74e803443bf74f2f0a390a3e3310429809b30e1",
+      "lessonCode": "J30604",
+      "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "원 밖",
+          "접선",
+          "다른 반직선"
+        ],
+        [
+          "PA",
+          "PB",
+          "각각 구"
+        ],
+        [
+          "PT",
+          "AB",
+          "각을 이용"
+        ]
+      ],
+      "writtenCompared": 19,
+      "priorWrittenCompared": 104,
+      "choiceCompared": 4,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-cyclic-parallel-bases-leg-projection-options",
+      "id": "reasoning:cbfc970cffd176741a1752d0e293eea3aff163e16714cff0d32c45a75386dd04",
+      "lessonCode": "J30604",
+      "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "볼록사각형",
+          "평행",
+          "두 옆변"
+        ],
+        [
+          "DC",
+          "가능한",
+          "다른 길이"
+        ],
+        [
+          "직선 사이 거리",
+          "네 꼭짓점이 한 원"
+        ]
+      ],
+      "writtenCompared": 19,
+      "priorWrittenCompared": 104,
+      "choiceCompared": 4,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-cyclic-two-circles-tangents-opposite-ends",
+      "id": "reasoning:eadd4c259fc4bae4f4c6e7c1017848d9297e01e3d2f5ef80f656a05cb096a599",
+      "lessonCode": "J30604",
+      "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "서로 다른 두 원",
+          "만나고",
+          "같은 쪽에 놓이며"
+        ],
+        [
+          "같은 쪽인지 반대쪽인지",
+          "AT",
+          "BT"
+        ],
+        [
+          "첫째 원에서",
+          "둘째 원에서",
+          "접선의 교점"
+        ]
+      ],
+      "writtenCompared": 19,
+      "priorWrittenCompared": 104,
+      "choiceCompared": 4,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-cyclic-diameter-diagonals-two-leg-assignments",
+      "id": "reasoning:57e5b69eceafb092e838737431755406988aa7defeab69de4b5bc28547ad3196",
+      "lessonCode": "J30604",
+      "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "지름",
+          "두 직각변",
+          "이 순서로"
+        ],
+        [
+          "BD",
+          "가능한 길이"
+        ],
+        [
+          "순서를 따지지 않으면",
+          "원주각",
+          "닮음"
+        ]
+      ],
+      "writtenCompared": 19,
+      "priorWrittenCompared": 104,
+      "choiceCompared": 4,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-cyclic-three-feet-two-diameter-circles",
+      "id": "reasoning:bd2f3a2294a4dcd7a30d5ebd4bc05dbfebaf21fe00525f49cf048cc789959e5f",
+      "lessonCode": "J30604",
+      "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "외접원",
+          "수선의 발",
+          "각각"
+        ],
+        [
+          "한 직선 위",
+          "BZX"
+        ],
+        [
+          "BC",
+          "CA",
+          "AB"
+        ]
+      ],
+      "writtenCompared": 19,
+      "priorWrittenCompared": 104,
+      "choiceCompared": 4,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-cyclic-three-corner-circles-common-point",
+      "id": "reasoning:0bbb27de94180a380b491c6e06a4f6726e30e38dd170d07b45809a433e67a271",
+      "lessonCode": "J30604",
+      "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "다른 점",
+          "세 점.*지나는 원",
+          "삼각형.*내부"
+        ],
+        [
+          "원에도 놓이는지",
+          "DPE"
+        ],
+        [
+          "DEF",
+          "두 원|원이",
+          "만난다"
+        ]
+      ],
+      "writtenCompared": 19,
+      "priorWrittenCompared": 104,
+      "choiceCompared": 4,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    }
+  ]
+}

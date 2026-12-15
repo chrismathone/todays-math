@@ -1,0 +1,89 @@
+{
+  "observedAt": "2026-12-15T07:47:51.799Z",
+  "isolation": "repeatable read, read only",
+  "eligibleStatements": 0,
+  "pendingStatements": 23,
+  "unclassified": 0,
+  "cells": [
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+      "difficulty": "기본",
+      "bankRows": 2,
+      "distinctBank": 2
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+      "difficulty": "응용",
+      "bankRows": 1,
+      "distinctBank": 1
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+      "difficulty": "심화하",
+      "bankRows": 2,
+      "distinctBank": 2
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+      "difficulty": "심화중",
+      "bankRows": 7,
+      "distinctBank": 7
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각의 활용",
+      "difficulty": "심화상",
+      "bankRows": 7,
+      "distinctBank": 7
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "reasoning:c1adf710af79ecbe8d5101b1a74e803443bf74f2f0a390a3e3310429809b30e1",
+      "scanned": 23,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:cbfc970cffd176741a1752d0e293eea3aff163e16714cff0d32c45a75386dd04",
+      "scanned": 23,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:eadd4c259fc4bae4f4c6e7c1017848d9297e01e3d2f5ef80f656a05cb096a599",
+      "scanned": 23,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:57e5b69eceafb092e838737431755406988aa7defeab69de4b5bc28547ad3196",
+      "scanned": 23,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:bd2f3a2294a4dcd7a30d5ebd4bc05dbfebaf21fe00525f49cf048cc789959e5f",
+      "scanned": 23,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:0bbb27de94180a380b491c6e06a4f6726e30e38dd170d07b45809a433e67a271",
+      "scanned": 23,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    }
+  ]
+}

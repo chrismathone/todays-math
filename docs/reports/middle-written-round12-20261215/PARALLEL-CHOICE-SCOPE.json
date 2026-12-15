@@ -1,0 +1,100 @@
+{
+  "observedAt": "2026-12-15T07:50:22.700107+00:00",
+  "state": "authored draft sources only",
+  "targetAndAdjacentSections": [
+    "원주각",
+    "원주각의 활용"
+  ],
+  "draftsChecked": 14,
+  "sameOrAdjacentLesson": 0,
+  "sources": [
+    {
+      "path": "src/lib/examStudy/choiceStock/december15CoordinateReadings.ts",
+      "sha256": "493616b12c3b0d5b2a98c179d2a66f64cf813e2784f5a25c2394dd0988518c80",
+      "drafts": [
+        {
+          "title": "원점이 한 번 나오는 두 좌표 목록에서 점의 모임 세기",
+          "grade": "중1",
+          "section": "순서쌍과 좌표평면(기본)"
+        },
+        {
+          "title": "두 좌표축에 점 하나씩 놓일 때 남은 점의 좌표 합 비교",
+          "grade": "중1",
+          "section": "순서쌍과 좌표평면(기본)"
+        },
+        {
+          "title": "두 좌표축에 각각 대칭시켰을 때 새로 표시하는 점의 개수",
+          "grade": "중1",
+          "section": "순서쌍과 좌표평면(응용)"
+        },
+        {
+          "title": "세 점을 같은 방식으로 옮길 때 두 점만 제4사분면에 드는 경우",
+          "grade": "중1",
+          "section": "순서쌍과 좌표평면(응용)"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/examStudy/choiceStock/december15GraphsAndFunctionValues.ts",
+      "sha256": "3040abaf9f23f0b631048cc7e6774b83ce24ac7519c0666e9ec9981f88d7227d",
+      "drafts": [
+        {
+          "title": "반복 그래프를 중간부터 읽어 기준량 이상인 시간 더하기",
+          "grade": "중1",
+          "section": "그래프의 이해"
+        },
+        {
+          "title": "들어온 양과 빠져나간 양의 두 그래프에서 처음 물의 양으로 돌아온 시각",
+          "grade": "중1",
+          "section": "그래프의 이해"
+        },
+        {
+          "title": "함숫값이 서로 다른 세 종류가 되도록 대응표 만들기",
+          "grade": "중2",
+          "section": "함수와 함숫값"
+        },
+        {
+          "title": "두 기록의 함숫값 합이 같을 때 반복해서 쓰인 입력 찾기",
+          "grade": "중2",
+          "section": "함수와 함숫값"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/examStudy/choiceStock/december15InterceptsAndSlopes.ts",
+      "sha256": "55f8b215f441b9600d30356605878ab0645e3bca13b0a4ec99d67c86884742c5",
+      "drafts": [
+        {
+          "title": "위로 옮겼을 때 서로 바뀐 두 절편으로 원래 절편 구하기",
+          "grade": "중2",
+          "section": "일차함수의 그래프와 절편"
+        },
+        {
+          "title": "반대 방향으로 두 번 옮긴 그래프의 절편으로 원래 절편 복원",
+          "grade": "중2",
+          "section": "일차함수의 그래프와 절편"
+        },
+        {
+          "title": "일차함수 그래프에서 가로 방향을 되돌렸을 때 세로좌표 비교",
+          "grade": "중2",
+          "section": "일차함수의 그래프와 기울기"
+        },
+        {
+          "title": "눈금이 다른 두 그래프에서 처음 세로축의 한 칸 값 복원",
+          "grade": "중2",
+          "section": "일차함수의 그래프와 기울기"
+        },
+        {
+          "title": "입력을 다른 배수로 바꾸어 만든 두 그래프에서 새 기울기 구하기",
+          "grade": "중2",
+          "section": "일차함수의 그래프와 기울기"
+        },
+        {
+          "title": "반올림한 세 좌표로 가능 기울기 찾기",
+          "grade": "중2",
+          "section": "일차함수의 그래프와 기울기"
+        }
+      ]
+    }
+  ]
+}
