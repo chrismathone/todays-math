@@ -1,0 +1,70 @@
+{
+  "queriedAt": "2026-12-15T22:29:34.824Z",
+  "lesson": "J30303",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 0,
+    "pending": 4
+  },
+  "bankRowsCompared": 510,
+  "rowsByDifficulty": {
+    "기본": 62,
+    "심화상": 29,
+    "심화중": 6,
+    "응용": 284,
+    "심화하": 83,
+    "연산": 46
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-2c4330b2847b6368681ec22224b81584d98dcdeb730e3e1c57a126ff4bcaed16",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-bd6cfce1aa1ad627ac8b99c9f111642017f61fd8ce1e4682b1975abf547dc0d9",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 348,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-2c4330b2847b6368681ec22224b81584d98dcdeb730e3e1c57a126ff4bcaed16",
+        "fixedLengthWallRod": false,
+        "signalPeriodsAndPhotoInterval": true
+      },
+      {
+        "id": "mcq-stock-bd6cfce1aa1ad627ac8b99c9f111642017f61fd8ce1e4682b1975abf547dc0d9",
+        "fixedLengthWallRod": true,
+        "signalPeriodsAndPhotoInterval": false
+      }
+    ],
+    "matches": {
+      "fixedLengthWallRod": 0,
+      "signalPeriodsAndPhotoInterval": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": [
+      "mcq:중3:rectangle-change-original-perimeter",
+      "mcq:중3:stock-recover-first-draw-from-two-different-refills-and-a-retained-fraction",
+      "mcq:중3:stock-recover-group-awards-from-a-size-dependent-rate-and-a-group-bound",
+      "mcq:중3:stock-recover-riding-speed-from-swapped-segments-and-a-time-gap"
+    ]
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중3:quadratic-applications-sliding-rod-two-pythagorean-equations",
+      "attempts": 1024,
+      "comparedTo": 510,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중3:quadratic-applications-periods-from-common-flash-and-count",
+      "attempts": 1024,
+      "comparedTo": 510,
+      "hits": 0
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "representatives": [
+    {
+      "id": "mcq-stock-bd6cfce1aa1ad627ac8b99c9f111642017f61fd8ce1e4682b1975abf547dc0d9",
+      "answer": 114,
+      "candidateRoots": [
+        114,
+        -120
+      ],
+      "physicalPositions": {
+        "before": [
+          114,
+          352
+        ],
+        "after": [
+          120,
+          350
+        ],
+        "commonLengthSquared": 136900
+      },
+      "counterexamples": {
+        "negativeRootRejected": -120,
+        "removeFixedLength": {
+          "distance": 115,
+          "height": 355,
+          "lengthSquared": 139250
+        }
+      },
+      "distractors": {
+        "①": "움직인 후의 높이를 씀",
+        "②": "움직인 후의 바닥 쪽 거리를 씀",
+        "③": "원래 거리에서 다시 이동량을 뺌",
+        "⑤": "움직이기 전의 높이를 씀"
+      }
+    },
+    {
+      "id": "mcq-stock-2c4330b2847b6368681ec22224b81584d98dcdeb730e3e1c57a126ff4bcaed16",
+      "answer": 14,
+      "orderedRootCandidates": [
+        [
+          12,
+          14
+        ],
+        [
+          14,
+          12
+        ]
+      ],
+      "schedulesExcludingStart": [
+        [
+          14,
+          28,
+          42,
+          56,
+          70,
+          84
+        ],
+        [
+          12,
+          24,
+          36,
+          48,
+          60,
+          72,
+          84
+        ]
+      ],
+      "counterexamples": {
+        "removePhotoInterval": [
+          7,
+          84,
+          7
+        ],
+        "removeFlashCount": [
+          2,
+          84,
+          41
+        ],
+        "removeFirstReunion": [
+          8,
+          18,
+          72
+        ],
+        "removeSingleSignalObservation": [
+          12,
+          14
+        ]
+      },
+      "distractors": {
+        "①": "초 단위 주기 대신 촬영 횟수 단위의 값을 씀",
+        "②": "두 근의 신호 이름을 서로 바꿈",
+        "④": "관측 시각이 가 신호의 첫 점등이라고 봄",
+        "⑤": "촬영 간격을 가 신호의 주기로 봄"
+      }
+    }
+  ],
+  "independentlyEnumeratedQuestions": {
+    "new": 158,
+    "new-balanced": 159
+  },
+  "manifestDigest": "12828091ec5d277bd69b8bd4afb4768b3e6af71e43aaeb3b7aad8666208659e1",
+  "orderedItems": [
+    {
+      "id": "mcq-stock-2c4330b2847b6368681ec22224b81584d98dcdeb730e3e1c57a126ff4bcaed16",
+      "candidateDigest": "6fe8ecc08998dbe67dc0a858df4e90bce01e9aeec989e080e9a626fff58d24e1",
+      "proofDigest": "91664a835fe153c3766a9008b25df55c2c3a2733b65551c004eb56cbbe784b3d"
+    },
+    {
+      "id": "mcq-stock-bd6cfce1aa1ad627ac8b99c9f111642017f61fd8ce1e4682b1975abf547dc0d9",
+      "candidateDigest": "18be316a018e44581a20a22b860640605f82051bf8bb07278e67701453dd3387",
+      "proofDigest": "7dfbdc7a86c1a1a5f34cfecfd9b002771ae8fa9edc1bb56b2e104233058e8bd2"
+    }
+  ],
+  "pendingOnly": true,
+  "trialDigest": "d652d8ff310edaca53878e628413c3f3ea83d612a665c642e70e61cecd42b449",
+  "separateRequestDigests": [
+    "a3e0c2c24430f591274e46600125b58fb56341680d5b8af15d98f45be172daed",
+    "bb6e4eaac6135ea6581abd52dec5d15cb13b23f1f90b9cddd83d16bfddab0c30"
+  ]
+}

@@ -1,0 +1,103 @@
+[
+  {
+    "promptAndChoicesMath": [
+      "370\\,\\mathrm{cm}",
+      "6\\,\\mathrm{cm}",
+      "2\\,\\mathrm{cm}",
+      "350\\,\\mathrm{cm}",
+      "120\\,\\mathrm{cm}",
+      "108\\,\\mathrm{cm}",
+      "114\\,\\mathrm{cm}",
+      "352\\,\\mathrm{cm}"
+    ],
+    "solutionMath": [
+      "x\\,\\mathrm{cm}",
+      "y\\,\\mathrm{cm}",
+      "x>0",
+      "y>2",
+      "(x+6)\\,\\mathrm{cm}",
+      "(y-2)\\,\\mathrm{cm}",
+      "x^2+y^2=136900",
+      "(x+6)^2+(y-2)^2=136900",
+      "12x-4y+40=0",
+      "4y=12x+40",
+      "4",
+      "y=3x+10",
+      "x^2+(3x+10)^2=136900",
+      "10x^2+60x-136800=0",
+      "10",
+      "x^2+6x-13680=0",
+      "(x-114)(x+120)=0",
+      "x=114",
+      "x=-120",
+      "x=-120",
+      "x=114",
+      "114\\,\\mathrm{cm}",
+      "352\\,\\mathrm{cm}",
+      "120\\,\\mathrm{cm}",
+      "350\\,\\mathrm{cm}",
+      "114^2+352^2=120^2+350^2=136900",
+      "114\\,\\mathrm{cm}"
+    ],
+    "questionText": "수평인 바닥과 수직인 벽에 길이가 370 cm\\displaystyle 370\\,\\mathrm{cm}370cm⁠인 곧은 막대의 양끝을 각각 댔다. 두 끝을 바닥과 벽에서 떼지 않고 움직였더니, 바닥 쪽 끝은 벽에서 6 cm\\displaystyle 6\\,\\mathrm{cm}6cm 더 멀어지고 벽 쪽 끝은 2 cm\\displaystyle 2\\,\\mathrm{cm}2cm 내려갔다. 움직이기 전과 움직인 후에 두 끝은 모두 벽과 바닥이 만나는 곳에서 떨어져 있다. 움직이기 전 바닥 쪽 끝과 벽 사이의 거리를 구하시오.①350 cm\\displaystyle 350\\,\\mathrm{cm}350cm②120 cm\\displaystyle 120\\,\\mathrm{cm}120cm③108 cm\\displaystyle 108\\,\\mathrm{cm}108cm④114 cm\\displaystyle 114\\,\\mathrm{cm}114cm⑤352 cm\\displaystyle 352\\,\\mathrm{cm}352cm",
+    "printedChoices": [
+      "①350 cm\\displaystyle 350\\,\\mathrm{cm}350cm",
+      "②120 cm\\displaystyle 120\\,\\mathrm{cm}120cm",
+      "③108 cm\\displaystyle 108\\,\\mathrm{cm}108cm",
+      "④114 cm\\displaystyle 114\\,\\mathrm{cm}114cm",
+      "⑤352 cm\\displaystyle 352\\,\\mathrm{cm}352cm"
+    ]
+  },
+  {
+    "promptAndChoicesMath": [
+      "84",
+      "11",
+      "2",
+      "56",
+      "7\\,",
+      "12\\,",
+      "14\\,",
+      "56\\,",
+      "2\\,"
+    ],
+    "solutionMath": [
+      "x",
+      "y",
+      "x",
+      "y",
+      "2",
+      "84",
+      "xy=2\\times84=168",
+      "\\dfrac{84}{x}",
+      "\\dfrac{84}{y}",
+      "11+2=13",
+      "\\dfrac{84}{x}+\\dfrac{84}{y}=13",
+      "xy=168",
+      "\\dfrac{84(x+y)}{168}=\\dfrac{x+y}{2}=13",
+      "x+y=2\\times13=26",
+      "y=26-x",
+      "x(26-x)=168",
+      "x^2-26x+168=0",
+      "(x-14)(x-12)=0",
+      "x=14",
+      "x=12",
+      "56",
+      "14",
+      "12",
+      "14",
+      "12",
+      "2",
+      "84",
+      "(6-1)+(7-1)=11",
+      "14"
+    ],
+    "questionText": "가 신호와 나 신호는 시작 시각에 함께 한 번씩 켜지고, 그 뒤로는 각자의 주기마다 순간적으로 한 번씩 켜진다. 두 주기는 초 단위의 자연수이다. 다시 함께 켜진 첫 시각은 시작하고 84\\displaystyle 8484초 후이다. 시작 시각과 그 첫 재회 시각을 제외하면 그동안 두 신호가 켜진 횟수의 합은 11\\displaystyle 1111회이다. 시작 시각부터 자연수 초 간격으로 사진을 찍어 두 신호가 켜지는 모든 시각을 빠짐없이 찍을 수 있는 가장 긴 촬영 간격은 2\\displaystyle 22초이다. 시작하고 56\\displaystyle 5656초 후에는 가 신호만 켜졌다. 가 신호의 주기를 구하시오.①7 \\displaystyle 7\\,7초②12 \\displaystyle 12\\,12초③14 \\displaystyle 14\\,14초④56 \\displaystyle 56\\,56초⑤2 \\displaystyle 2\\,2초",
+    "printedChoices": [
+      "①7 \\displaystyle 7\\,7초",
+      "②12 \\displaystyle 12\\,12초",
+      "③14 \\displaystyle 14\\,14초",
+      "④56 \\displaystyle 56\\,56초",
+      "⑤2 \\displaystyle 2\\,2초"
+    ]
+  }
+]
