@@ -79,6 +79,7 @@ import { M3_ADVANCED_RADICAL_CALCULATION_MCQ } from "./m3AdvancedRadicalCalculat
 import { M3_RADICAL_CALCULATION_STRATEGIES_MCQ } from "./m3RadicalCalculationStrategies";
 import { M3_ADVANCED_INSCRIBED_APPLICATIONS_MCQ } from "./m3AdvancedInscribedApplications";
 import { M3_ADVANCED_TANGENTS_MCQ } from "./m3AdvancedTangents";
+import { M3_TANGENT_MEDIUM_STRATEGIES_MCQ } from "./m3TangentMediumStrategies";
 import { M3_ADVANCED_PARABOLA_MCQ } from "./m3AdvancedParabola";
 import { M3_ADVANCED_QUADRATIC_APPLICATIONS_MCQ } from "./m3AdvancedQuadraticApplications";
 import { M3_ADVANCED_TRIG_APPLICATIONS_MCQ } from "./m3AdvancedTrigApplications";
@@ -176,6 +177,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M3_ADVANCED_TRIG_APPLICATIONS_MCQ,
   ...M3_TRIG_APPLICATION_STRATEGIES_MCQ,
   ...M3_ADVANCED_TANGENTS_MCQ,
+  ...M3_TANGENT_MEDIUM_STRATEGIES_MCQ,
   ...M3_ADVANCED_INSCRIBED_APPLICATIONS_MCQ,
   ...M3_ADVANCED_RADICAL_CALCULATION_MCQ,
   ...M3_RADICAL_CALCULATION_STRATEGIES_MCQ,
