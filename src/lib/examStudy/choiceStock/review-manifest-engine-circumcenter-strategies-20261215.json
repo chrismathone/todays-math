@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T13:47:21.667Z",
+  "entries": [
+    {
+      "id": "mcq-stock-56f81260b8ae4567c0f9d5a43618274d476044577110d335424be677de1dda38",
+      "candidateDigest": "ebdff779fa878491956a24223acf8ac1150fe54f2d3948adb26cfc19158434e8",
+      "proofDigest": "1429536a1983e0f0f313911fd5a046bd2d5169d081bdbc6bdd703950bb20a034",
+      "unit": {
+        "id": "097f7812-d185-46c3-8579-a4942a1962f3",
+        "grade": "중2",
+        "chapter": "5. 도형의 성질",
+        "section": "삼각형의 외심"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:circumcenter-congruent-half-chord-reconstruction",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-900356efd0a7ddfcf7d20ac2876b8ebd4dee46b295559d0acc525a3a54560a7f",
+      "candidateDigest": "8675c949c5ddd80338574fa8a9c37c5ea610af813c3756af9619b032886c6310",
+      "proofDigest": "028df398cafad28640af13faa22c8c85504b0d485376f24f048eebc69f43f433",
+      "unit": {
+        "id": "097f7812-d185-46c3-8579-a4942a1962f3",
+        "grade": "중2",
+        "chapter": "5. 도형의 성질",
+        "section": "삼각형의 외심"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:circumcenter-parallel-angle-chain",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "4f88bddab427a3b673d9b32197e79b5344f72ce577c0c6311be4a70dbd1895a5"
+}
