@@ -62,6 +62,20 @@ const BURST_STAGE_MS = 420;
 const FINISH_HOLD_MS = 650;
 /** 사라지기 전 이만큼 동안 흐려진다(`crush.module.css` 의 `--fade`). 그 전에는 또렷하다. */
 const FADE_SPAN_MS = 6_000;
+/** 덤 점수는 붙은 것만 «연쇄 +80 · 한번에 +30 · 콤보 +20» 처럼 잇는다. */
+function bonusText(stages: readonly CrushBurstStage[]): string {
+  const sum = (key: "chainBonus" | "manyBonus") =>
+    stages.reduce((total, stage) => total + stage[key], 0);
+  return [
+    ["연쇄", sum("chainBonus")],
+    ["한번에", sum("manyBonus")],
+  ]
+    .filter(([, points]) => Number(points) > 0)
+    .map(([label, points]) => ` · ${label} +${points}`)
+    .join("");
+}
+const comboText = (state: CrushState, points: number) =>
+  points > 0 ? ` · 콤보 ${state.combo} +${points}` : "";
 const remainingSeconds = (state: CrushState) =>
   Math.ceil((CRUSH_DURATION_MS - state.elapsedMs) / 1000);
 
@@ -102,7 +116,7 @@ function feedbackFor(
       return {
         id,
         kind: "lit",
-        text: `${result.block.item.text} 블록이 켜졌어요`,
+        text: `${result.block.item.text} 블록이 켜졌어요${comboText(result.state, result.comboBonus)}`,
         stages: [],
       };
     case "burst":
@@ -110,7 +124,9 @@ function feedbackFor(
         id,
         kind: "burst",
         text:
-          `블록 ${result.state.clearedBlocks - previous.clearedBlocks}개가 터졌어요` +
+          `블록 ${result.state.clearedBlocks - previous.clearedBlocks}개가 터졌어요 +${result.state.score - previous.score}` +
+          bonusText(result.stages) +
+          comboText(result.state, result.comboBonus) +
           (result.refilled.length ? " · 새 줄이 내려왔어요" : ""),
         stages: result.stages,
       };
@@ -156,6 +172,7 @@ function updateScene(
         feedbackFor(
           {
             kind: "burst",
+            comboBonus: 0,
             state,
             stages: tick.stages,
             refilled: tick.refilled,
@@ -358,7 +375,7 @@ export function CrushGame({
   const message = reason
     ? crushEndText(reason)
     : stage
-      ? `${chain ? `연쇄 ${chain} · ` : ""}블록 ${bursting.length}개가 터졌어요`
+      ? `블록 ${bursting.length}개가 터졌어요 +${stage.score}${bonusText([stage])}`
       : (feedback?.text ?? crushRuleText);
   // 틀리면 틀을 흔든다. 연달아 틀려도 다시 흔들리도록 이름을 번갈아 준다(같은 이름이면 애니메이션이 다시 안 돈다).
   const shake =

@@ -142,7 +142,7 @@ describe("계산 블록 깨기 화면", () => {
     render(<CrushGame grade="초3" seed={1} onDone={vi.fn()} />);
     await user.type(input(), "12{Enter}");
     expect(screen.getByRole("status")).toHaveTextContent(
-      "블록 3개가 터졌어요 · 새 줄이 내려왔어요",
+      "블록 3개가 터졌어요 +30 · 새 줄이 내려왔어요",
     );
     // 0개 → 한 줄(6) → 아직 문턱(12) 아래라 한 줄 더.
     expect(within(board()).getAllByRole("listitem")).toHaveLength(12);
@@ -232,7 +232,9 @@ describe("계산 블록 깨기 화면", () => {
 
     fireEvent.change(input(), { target: { value: "6" } });
     fireEvent.submit(input().closest("form")!);
-    expect(screen.getByRole("status")).toHaveTextContent("블록 5개가 터졌어요");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "블록 5개가 터졌어요 +120 · 한번에 +60",
+    );
     // 섞인 블록에는 함께 터지는 묶음 색(빨강 — 먼저 찾은 묶음)이 차오르고, 한 색 블록에는 없다.
     expect(
       [...tile("3+3").querySelectorAll("[data-color]")].map((slice) =>
@@ -245,10 +247,14 @@ describe("계산 블록 깨기 화면", () => {
         .getAllByRole("listitem")
         .filter((item) => item.hasAttribute("data-bursting")),
     ).toHaveLength(5);
-    expect(screen.getByText("점수").nextElementSibling).toHaveTextContent("60");
+    expect(screen.getByText("점수").nextElementSibling).toHaveTextContent(
+      "120",
+    );
     act(() => vi.advanceTimersByTime(420));
     expect(within(board()).getAllByRole("listitem")).toHaveLength(1);
-    expect(screen.getByRole("status")).toHaveTextContent("블록 5개가 터졌어요");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "블록 5개가 터졌어요 +120 · 한번에 +60",
+    );
   });
 
   it("헛입력은 블록 하나를 떨어뜨리고 틀을 흔든다 · 연달아 틀려도 다시 흔든다", async () => {
