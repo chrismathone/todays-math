@@ -84,6 +84,7 @@ describe("J30201 advanced polynomial products", () => {
             family.difficulties.includes(difficulty)),
       )
       .map(({ id }) => id);
+    const existingId = "legacy:mid:3-1|다항식의 곱셈|52V";
     for (const seed of representativeSeeds) {
       const response = await POST(
         practiceRequest({
@@ -118,6 +119,24 @@ describe("J30201 advanced polynomial products", () => {
         expect(await printed.json()).toEqual({
           data: { digest: result.digest, deliveredCount: 10 },
         });
+        const mixed = await POST(
+          practiceRequest({ ...result.recipe, preferDistinctFamilies: true }),
+        );
+        expect(mixed.status).toBe(200);
+        const { data: spread }: { data: ExamStudyGeneration } =
+          await mixed.json();
+        expect(spread.status).toBe("complete");
+        const counts = [existingId, twoValues.id, twoInequalities.id]
+          .map((id) => spread.questions.filter((q) => q.familyId === id).length)
+          .sort((a, b) => a - b);
+        expect(counts).toEqual([3, 3, 4]);
+        const output = await resolve(
+          practiceRequest(
+            { recipe: spread.recipe, expectedDigest: spread.digest },
+            true,
+          ),
+        );
+        expect(output.status).toBe(200);
       }
     }
     const onePerFamily = await POST(
@@ -137,11 +156,7 @@ describe("J30201 advanced polynomial products", () => {
     expect(partial.status).toBe("partial");
     expect(partial.questions).toHaveLength(3);
     expect(new Set(partial.questions.map((item) => item.familyId))).toEqual(
-      new Set([
-        "legacy:mid:3-1|다항식의 곱셈|52V",
-        twoValues.id,
-        twoInequalities.id,
-      ]),
+      new Set([existingId, twoValues.id, twoInequalities.id]),
     );
   }, 30_000);
 
