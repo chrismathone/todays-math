@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T22:02:26.509Z",
+  "entries": [
+    {
+      "id": "mcq-stock-67fc9f4f099b5eeff1b6fc7ecc16645095bb3cac0ce875e5e9e4594cb8527357",
+      "candidateDigest": "904e4c757bcf5dd0862d33352e31d7d964dfba5a0bf3f50dd79bbbccdeba00ed",
+      "proofDigest": "c80bd245561a8846d1e552a4d0f65e19c8c616230e3a01f5c3f13615ae25c4e7",
+      "unit": {
+        "id": "17b77ecc-bed4-46e4-af24-9b8da95b5359",
+        "grade": "중2",
+        "chapter": "9. 확률",
+        "section": "확률의 계산"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:probability-recover-card-counts-from-both-and-neither",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-adca5693d230939dd8b41989294c7e05946b5cc7be299e5e09f2fa6e05c74f63",
+      "candidateDigest": "f92a3f9648d4848c2189710ea2996d76f357bbef8ff4330ed55a934fea000f4d",
+      "proofDigest": "0941edd64077c7c2c908056d9dcf628ef151a29d3dde4552dd1332b08fdfaca0",
+      "unit": {
+        "id": "17b77ecc-bed4-46e4-af24-9b8da95b5359",
+        "grade": "중2",
+        "chapter": "9. 확률",
+        "section": "확률의 계산"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:probability-symmetric-tickets-within-sum-range",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "ec855ca7e1d35ff036efebd3aaa2b0646f1080549e26b8decdf83d407865f05a"
+}
