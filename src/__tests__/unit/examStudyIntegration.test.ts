@@ -76,6 +76,43 @@ const request = (body: unknown, resolve = false) =>
   );
 
 describe("integrated registered exam-study generation", () => {
+  it("requires the exterior angle to compare the two polyhedron routes", () => {
+    const family = M1_POLYHEDRA_MCQ.find(({ id }) =>
+      id.endsWith("shortest-boundary-walk-with-two-crossings"),
+    )!;
+    const observed = new Set<string>();
+    for (let seed = 0; seed < 128; seed++) {
+      const draft = family.generate(seed, 0);
+      const exterior = Number(draft.parameters.exterior);
+      const destination = Number(draft.parameters.destination);
+      const first = Number(draft.parameters.first);
+      const second = Number(draft.parameters.second);
+      const sides = 360 / exterior;
+      expect(family.verify(draft).valid).toBe(true);
+      const alternatives = [15, 18, 20, 24, 30].filter(
+        (size) => size >= second && size !== sides,
+      );
+      expect(
+        alternatives.some((size) => {
+          const content = draft.content.replace(
+            `$${exterior}^\\circ$`,
+            `$${360 / size}^\\circ$`,
+          );
+          return !family.verify({ ...draft, content }).valid;
+        }),
+      ).toBe(true);
+      const rim = (x: number, y: number) => {
+        const difference = Math.abs(x - y);
+        return Math.min(difference, sides - difference);
+      };
+      const firstEdges = rim(1, first) + rim(first, destination);
+      const secondEdges = rim(1, second) + rim(second, destination);
+      expect(firstEdges).not.toBe(secondEdges);
+      observed.add(firstEdges < secondEdges ? "first" : "second");
+    }
+    expect(observed).toEqual(new Set(["first", "second"]));
+  });
+
   it("serves ten J10701 questions from three types and resolves the print recipe", async () => {
     const section = "다면체";
     const course = "중1";
@@ -636,9 +673,13 @@ describe("integrated registered exam-study generation", () => {
         const dots = svg.match(/<circle\b[^>]*>/g) ?? [];
         expect(dots).toHaveLength(points.length);
         expect(checkStudyGrid(figure, svg)).toBe(true);
-        expect(checkStudyGrid(figure, svg.replace(dots[0], ""))).toBe(false);
-        const moved = dots[0].replace(/cx="[\d.]+"/, 'cx="100"');
-        expect(checkStudyGrid(figure, svg.replace(dots[0], moved))).toBe(false);
+        const [firstDot] = dots;
+        if (!firstDot) throw new Error("산점도에 이동해 검산할 점이 없습니다.");
+        expect(checkStudyGrid(figure, svg.replace(firstDot, ""))).toBe(false);
+        const moved = firstDot.replace(/cx="[\d.]+"/, 'cx="100"');
+        expect(checkStudyGrid(figure, svg.replace(firstDot, moved))).toBe(
+          false,
+        );
         expect(
           checkStudyGrid({ ...figure, xLabel: "(점)", yLabel: "(점)" }, svg),
         ).toBeNull();
