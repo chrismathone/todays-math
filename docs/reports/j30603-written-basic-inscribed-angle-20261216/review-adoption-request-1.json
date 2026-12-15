@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 8,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-basic-inscribed-joined-arc-diameter"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "fc6f558dcf3e02782b4c890848c9fcf555e56b4c327f90642ab71c1589084add",
+  "itemIds": [
+    "exam-study:373cc3a8c9f10534a9981dbc4a05b7ef"
+  ]
+}
