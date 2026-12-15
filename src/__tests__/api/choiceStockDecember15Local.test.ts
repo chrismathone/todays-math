@@ -12,6 +12,7 @@ import round2Json from "@/lib/examStudy/choiceStock/review-manifest-middle-20261
 import round3Json from "@/lib/examStudy/choiceStock/review-manifest-middle-20261215-round3.json";
 import round4Json from "@/lib/examStudy/choiceStock/review-manifest-middle-20261215-round4.json";
 import round5Json from "@/lib/examStudy/choiceStock/review-manifest-middle-20261215-round5.json";
+import round6Json from "@/lib/examStudy/choiceStock/review-manifest-middle-20261215-round6.json";
 import baseJson from "@/lib/examStudy/choiceStock/review-manifest.json";
 import extensionJson from "@/lib/examStudy/choiceStock/review-manifest-extension-20261214.json";
 import { buildUnitCodePrefixes } from "@/lib/problemCode";
@@ -31,6 +32,7 @@ it.skipIf(process.env.MCQ_DECEMBER15_LOCAL !== "1")(
       round3Json,
       round4Json,
       round5Json,
+      round6Json,
     ];
     const round = Number(process.env.MCQ_DECEMBER15_ROUND ?? 1);
     expect(
