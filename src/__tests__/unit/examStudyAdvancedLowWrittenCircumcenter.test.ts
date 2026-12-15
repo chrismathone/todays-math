@@ -180,6 +180,11 @@ function checkCandidates(item: ExamStudyDraft) {
       item.answer,
     )!;
 
+  const requested = beyond ? "PC" : "QC";
+  expect(item.content).toContain(
+    `선분 $\\overline{\\mathrm{${requested}}}$의 길이를 구하시오.`,
+  );
+
   // Reconstruct a valid triangle from the given distances. From the common
   // half-base, QB²-PA²=(MQ-MP)(MQ+MP); solve for both candidate heights.
   const heightP = ((qb * qb - pa * pa) / gap - gap) / 2;

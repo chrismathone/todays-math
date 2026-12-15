@@ -3,40 +3,7 @@
     "course": "중2",
     "difficulty": "심화하",
     "seed": 1,
-    "digest": "05c55ddf0de2320fbcf62709fc9a759ee0b92e35f8eeb973d155fd0372059da2",
-    "counts": {
-      "reasoning-m2-lower-circumcenter-recover-second-midpoint": 4,
-      "reasoning-m2-lesson-lower-circumcenter-record": 3,
-      "reasoning-m2-lower-circumcenter-select-on-bisector": 3
-    }
-  },
-  {
-    "course": "중2",
-    "difficulty": "심화하",
-    "seed": 18,
-    "digest": "7c2dc2683d3c9d68da86ca05bc434988ae0f8ce47eaa01a494135e995ecf8e58",
-    "counts": {
-      "reasoning-m2-lower-circumcenter-recover-second-midpoint": 4,
-      "reasoning-m2-lesson-lower-circumcenter-record": 3,
-      "reasoning-m2-lower-circumcenter-select-on-bisector": 3
-    }
-  },
-  {
-    "course": "중2",
-    "difficulty": "심화하",
-    "seed": 79,
-    "digest": "09ff854199eaee008295d174e7bb957b938e467f4eb9646077a89eb6ea1bf029",
-    "counts": {
-      "reasoning-m2-lesson-lower-circumcenter-record": 4,
-      "reasoning-m2-lower-circumcenter-select-on-bisector": 3,
-      "reasoning-m2-lower-circumcenter-recover-second-midpoint": 3
-    }
-  },
-  {
-    "course": "중2",
-    "difficulty": "심화하",
-    "seed": 3,
-    "digest": "11625f08d36163d70c3249c964e7c97e93ea49e48f68b529407888bbdff5ec25",
+    "digest": "861b567e365593ae1276d660edbe42fe0f69a1a95f512004013872ccbc3e199b",
     "counts": {
       "reasoning-m2-lesson-lower-circumcenter-record": 4,
       "reasoning-m2-lower-circumcenter-recover-second-midpoint": 3,
@@ -46,8 +13,30 @@
   {
     "course": "중2",
     "difficulty": "심화하",
-    "seed": 37,
-    "digest": "f56dafea18b0a35598838f259a2ba56778fa1a166e75df459eb7b7ed1754e351",
+    "seed": 18,
+    "digest": "815defc101e3f227c7c50ac9f22a613ef4c5e60b8be723799cc2b79b05e39ce2",
+    "counts": {
+      "reasoning-m2-lower-circumcenter-select-on-bisector": 4,
+      "reasoning-m2-lesson-lower-circumcenter-record": 3,
+      "reasoning-m2-lower-circumcenter-recover-second-midpoint": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "심화하",
+    "seed": 79,
+    "digest": "5a8c5cc64c86f422363a11d28ce230ed5efd620be9c0069db8252ba5389c15bb",
+    "counts": {
+      "reasoning-m2-lower-circumcenter-recover-second-midpoint": 4,
+      "reasoning-m2-lesson-lower-circumcenter-record": 3,
+      "reasoning-m2-lower-circumcenter-select-on-bisector": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "심화하",
+    "seed": 3,
+    "digest": "ff42dedcd5d458ade3cbfd8827ee3f36f970fa273b094f33be37890b71134d12",
     "counts": {
       "reasoning-m2-lower-circumcenter-select-on-bisector": 4,
       "reasoning-m2-lower-circumcenter-recover-second-midpoint": 3,
@@ -57,8 +46,19 @@
   {
     "course": "중2",
     "difficulty": "심화하",
+    "seed": 37,
+    "digest": "b1bd191087e895a311201df64ab7c78bde11dc882bec649d04f210a3ec52d3d6",
+    "counts": {
+      "reasoning-m2-lower-circumcenter-recover-second-midpoint": 4,
+      "reasoning-m2-lesson-lower-circumcenter-record": 3,
+      "reasoning-m2-lower-circumcenter-select-on-bisector": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "심화하",
     "seed": 102,
-    "digest": "3dea3d3778eeed5ff35681deeb7ee4acf65908d918fc18f49a14f15c6fad16da",
+    "digest": "a82ee9307d553b5686151242f100ba72a1a70ab387891e7e1cee2b8203d6391b",
     "counts": {
       "reasoning-m2-lesson-lower-circumcenter-record": 4,
       "reasoning-m2-lower-circumcenter-select-on-bisector": 3,

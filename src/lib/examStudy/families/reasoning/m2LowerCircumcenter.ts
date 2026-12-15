@@ -193,12 +193,14 @@ const profiles = [
 ] as const;
 
 function readCandidate(content: string) {
-  const [order, givenSide, leftRadius, rightRadius, gap, end] = read(
-    content,
-    /^삼각형 \$\\mathrm\{ABC\}\$에서 점 \$\\mathrm\{M\}\$은 선분 \$\\overline\{\\mathrm\{AB\}\}\$의 중점이다\. 점 \$\\mathrm\{P\}\$, \$\\mathrm\{Q\}\$, \$\\mathrm\{C\}\$는 모두 \$\\overline\{\\mathrm\{AB\}\}\$의 수직이등분선 위에 있다\. 이 직선 위에서 점의 순서는 (\$\\mathrm\{M\}\$, \$\\mathrm\{P\}\$, \$\\mathrm\{Q\}\$, \$\\mathrm\{C\}\$|\$\\mathrm\{C\}\$, \$\\mathrm\{M\}\$, \$\\mathrm\{P\}\$, \$\\mathrm\{Q\}\$)이다\. 네 선분 \$\\overline\{\\mathrm\{PA\}\}\$, \$\\overline\{\\mathrm\{QB\}\}\$, \$\\overline\{\\mathrm\{PQ\}\}\$, \$\\overline\{\\mathrm\{([PQ])C\}\}\$의 길이는 차례로 \$(\d+)\$, \$(\d+)\$, \$(\d+)\$, \$(\d+)\$이다\. \$\\overline\{\\mathrm\{PC\}\}\$와 \$\\overline\{\\mathrm\{QC\}\}\$의 길이를 각각 구하시오\. 또한 \$\\mathrm\{P\}\$와 \$\\mathrm\{Q\}\$ 중 외심을 고르고 외접원의 반지름을 구하시오\. 고르지 않은 점을 제외하는 이유도 설명하시오\. 그림은 점과 선분의 위치 관계를 나타낸다\.$/,
-  );
+  const [order, givenSide, leftRadius, rightRadius, gap, end, requestedSide] =
+    read(
+      content,
+      /^삼각형 \$\\mathrm\{ABC\}\$에서 점 \$\\mathrm\{M\}\$은 선분 \$\\overline\{\\mathrm\{AB\}\}\$의 중점이다\. 점 \$\\mathrm\{P\}\$, \$\\mathrm\{Q\}\$, \$\\mathrm\{C\}\$는 모두 \$\\overline\{\\mathrm\{AB\}\}\$의 수직이등분선 위에 있다\. 이 직선 위에서 점의 순서는 (\$\\mathrm\{M\}\$, \$\\mathrm\{P\}\$, \$\\mathrm\{Q\}\$, \$\\mathrm\{C\}\$|\$\\mathrm\{C\}\$, \$\\mathrm\{M\}\$, \$\\mathrm\{P\}\$, \$\\mathrm\{Q\}\$)이다\. 네 선분 \$\\overline\{\\mathrm\{PA\}\}\$, \$\\overline\{\\mathrm\{QB\}\}\$, \$\\overline\{\\mathrm\{PQ\}\}\$, \$\\overline\{\\mathrm\{([PQ])C\}\}\$의 길이는 차례로 \$(\d+)\$, \$(\d+)\$, \$(\d+)\$, \$(\d+)\$이다\. 선분 \$\\overline\{\\mathrm\{([PQ])C\}\}\$의 길이를 구하시오\. 또한 \$\\mathrm\{P\}\$와 \$\\mathrm\{Q\}\$ 중 외심을 고르고 외접원의 반지름을 구하시오\. 고르지 않은 점을 제외하는 이유도 설명하시오\. 그림은 점과 선분의 위치 관계를 나타낸다\.$/,
+    );
   const beyondQ = order === orderText(true);
   requireCondition(givenSide === (beyondQ ? "Q" : "P"));
+  requireCondition(requestedSide === (beyondQ ? "P" : "Q"));
   const [rP, rQ, d, length] = [leftRadius, rightRadius, gap, end].map(Number);
   requireCondition(d > 0 && length > 0);
   const c = beyondQ ? d + length : -length;
@@ -248,7 +250,7 @@ const selectOnBisector: ReasoningFamily = {
               ? "두 후보가 꼭짓점과 밑변 사이에 있음"
               : "꼭짓점과 두 후보가 밑변의 서로 다른 쪽에 있음",
             figureSpec: candidateFigure(beyondQ),
-            content: tex`삼각형 $${roman("ABC")}$에서 점 $${M}$은 선분 $${ab}$의 중점이다. 점 $${P}$, $${Q}$, $${C}$는 모두 $${ab}$의 수직이등분선 위에 있다. 이 직선 위에서 점의 순서는 ${orderText(beyondQ)}이다. 네 선분 $${pa}$, $${qb}$, $${pq}$, $${next}$의 길이는 차례로 $${left}$, $${right}$, $${gap}$, $${end}$이다. $${pc}$와 $${qc}$의 길이를 각각 구하시오. 또한 $${P}$와 $${Q}$ 중 외심을 고르고 외접원의 반지름을 구하시오. 고르지 않은 점을 제외하는 이유도 설명하시오. 그림은 점과 선분의 위치 관계를 나타낸다.`,
+            content: tex`삼각형 $${roman("ABC")}$에서 점 $${M}$은 선분 $${ab}$의 중점이다. 점 $${P}$, $${Q}$, $${C}$는 모두 $${ab}$의 수직이등분선 위에 있다. 이 직선 위에서 점의 순서는 ${orderText(beyondQ)}이다. 네 선분 $${pa}$, $${qb}$, $${pq}$, $${next}$의 길이는 차례로 $${left}$, $${right}$, $${gap}$, $${end}$이다. 선분 $${beyondQ ? pc : qc}$의 길이를 구하시오. 또한 $${P}$와 $${Q}$ 중 외심을 고르고 외접원의 반지름을 구하시오. 고르지 않은 점을 제외하는 이유도 설명하시오. 그림은 점과 선분의 위치 관계를 나타낸다.`,
             ...response(
               candidateAnswer(isP, radius, fromP, fromQ),
               tex`외심은 삼각형의 세 꼭짓점까지 거리가 모두 같은 점이다.`,
