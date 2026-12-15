@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T11:15:15.708Z",
+  "entries": [
+    {
+      "id": "mcq-stock-22ffa45860b28136334bc8d3f18f9311541549abb5eba1747c3b40092a43b67b",
+      "candidateDigest": "2129e5ffd1d33227929a744cf33f1171114e27773efe2f1170b8d5a1d6c34eeb",
+      "proofDigest": "ba913013a38cf986a523ec211d4b2d6b0aa783075f9a908a0f0877c2c4381322",
+      "unit": {
+        "id": "f846b0fb-671b-4e5a-96e9-015fd4245444",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "소수와 거듭제곱"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:recover-power-exponent-from-two-sum-readings",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-76f5d32468b52bfca249b2902358f0e3cf5da050e783b7a67bc75bd2c70193d8",
+      "candidateDigest": "b6869c7d7cc3bbd4ca37498370e5acbe65bfd39ef135038c684bd5241d96453a",
+      "proofDigest": "698332ec413ef0bd5776cd53713ee655213a543ea19b907a5d7325fc610312a7",
+      "unit": {
+        "id": "bd644a48-6edd-44ac-96b9-0595c0ed4d70",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 풀이"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:recover-quotients-with-two-carries",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-d02ab9e09dcd87611da92c115900096c5cc1016dc3cdcbaad088ba225fba9f7d",
+      "candidateDigest": "35dfd035f07dd110eec035defa82b3c9283fbcc53500481048c2fa65732c89f8",
+      "proofDigest": "0e35eef74c8f4681481aa91eafa57ec3cad368d92b5c51382f1cf8d5c1af0fdd",
+      "unit": {
+        "id": "bd644a48-6edd-44ac-96b9-0595c0ed4d70",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 풀이"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:balance-two-reading-errors-with-fixed-sum",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-d24eec250fcf5c3dab20258e3c74fbd91a23f621c3c8d9c203f5455e9a400155",
+      "candidateDigest": "aed04c77091cf9d875f4016d5562f7bdfe10d8d65a6eb474f5e75e4d3638e08e",
+      "proofDigest": "692f6243b557aec568747c482d2b3846d68a7a54f7c811b9889b9616a77c1f5a",
+      "unit": {
+        "id": "f846b0fb-671b-4e5a-96e9-015fd4245444",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "소수와 거듭제곱"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:compatible-power-order-after-exponent-swap",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "3d02ee6ef030de490ec2c304f582f37d1eed7217773bb455af900df0cee00d78"
+}
