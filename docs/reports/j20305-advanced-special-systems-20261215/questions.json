@@ -1,0 +1,63 @@
+{
+  "queriedAt": "2026-12-15T14:34:43.000Z",
+  "questions": [
+    {
+      "id": "mcq-stock-30fad14f1fbae9c81ea010798ca07ca07eea0f40c6978357e8c78fa7b17a008d",
+      "unitId": "b107b8ef-1798-4878-aaaf-7bdf4eac5489",
+      "grade": "중2",
+      "chapter": "3. 방정식",
+      "lesson": "해가 특수한 연립방정식",
+      "tier": "심화상",
+      "format": "객관식",
+      "status": "pending-review",
+      "familyKey": "mcq:중2:infer-two-exceptional-settings-from-the-unique-setting-sum",
+      "familyVersion": "1",
+      "selectionFamilyKey": "mcq:중2:infer-two-exceptional-settings-from-the-unique-setting-sum",
+      "seed": 524051668,
+      "variant": 0,
+      "question": "두 정수 $a,b$는 $b-a=5$를 만족한다. $0\\le t\\le14$인 각 정수 $t$에 대하여 두 식 $(t-a)(x+3y)=5(t-a)$, $2x+(t-b)y=11$을 함께 만족하는 해 $(x,y)$를 살폈다. 이 범위에서 해가 무수히 많은 $t$와 해가 없는 $t$가 각각 있다. 해가 한 쌍인 모든 $t$의 합이 $92$일 때, 해가 없는 $t$의 값을 구하시오.",
+      "choices": [
+        "$12$",
+        "$11$",
+        "$1$",
+        "$6$",
+        "$7$"
+      ],
+      "answer": "①",
+      "correctChoice": "$12$",
+      "solution": "$t=a$일 때 첫째 식은 $0=0$이다. 둘째 식에서 $x$의 계수는 $2$로 $0$이 아니므로, $y$를 아무 수로 정할 때 $x$가 정해져 해가 무수히 많다. $t\\ne a$일 때는 첫째 식의 양변을 $t-a$로 나눌 수 있으므로 $x+3y=5$로 정리된다.\n\n둘째 식에서 이 식의 $2$배를 빼면 $(t-b-6)y=11-10=1$이다. $t=b+6$이면 $0=1$이 되어 해가 없다. 그 밖에는 $y$가 하나로 정해지고 첫째 식에 대입해 $x$도 하나로 정해진다. $b-a=5>0$이므로 $a$와 $b+6$는 서로 다르다. 따라서 $0$부터 $14$까지에서 이 두 값만 빼면 해가 한 쌍인 설정값이 된다.\n\n$0$부터 $14$까지의 정수의 합은 $\\dfrac{14\\times15}{2}=105$이다. 그중 해가 한 쌍인 값의 합은 $92$이므로 나머지 두 값의 합은 $a+(b+6)=105-92=13$이다. 또한 $(b+6)-a=5+6=11$이다. 두 식을 더하면 $2(b+6)=13+11=24$이므로 해가 없는 $t$는 $12$이다.",
+      "difficultyBasis": [
+        "한 식 전체가 항등식이 되는 설정과 두 식을 빼 모순이 생기는 설정을 구별하고, 나머지 정수들의 합에서 두 설정값을 복원한다."
+      ]
+    },
+    {
+      "id": "mcq-stock-1a16633afc82dfc6bad6d8607d2b7670243606967a1f8b16a6072258c4eddc93",
+      "unitId": "b107b8ef-1798-4878-aaaf-7bdf4eac5489",
+      "grade": "중2",
+      "chapter": "3. 방정식",
+      "lesson": "해가 특수한 연립방정식",
+      "tier": "심화상",
+      "format": "객관식",
+      "status": "pending-review",
+      "familyKey": "mcq:중2:count-contradictory-integer-coefficient-pairs-inside-two-bounds",
+      "familyVersion": "1",
+      "selectionFamilyKey": "mcq:중2:count-contradictory-integer-coefficient-pairs-inside-two-bounds",
+      "seed": 1103884203,
+      "variant": 0,
+      "question": "정수 $a,b$가 $-5\\le a\\le5$, $0\\le b\\le20$를 만족한다. 두 식 $ax+(a+2)y=3$, $(b-6)x+(b-6+4)y=6+a$를 연립한다. 이 연립방정식의 해가 없도록 하는 순서쌍 $(a,b)$의 개수를 구하시오.",
+      "choices": [
+        "$7$",
+        "$8$",
+        "$9$",
+        "$10$",
+        "$6$"
+      ],
+      "answer": "②",
+      "correctChoice": "$8$",
+      "solution": "둘째 식에서 첫째 식의 두 배를 빼면 $(b-6-2a)(x+y)=a$이다. $b-6-2a$가 $0$이 아니면 $x+y$가 하나로 정해진다. 첫째 식을 $a(x+y)+2y=3$로 쓰면 $y$의 계수 $2$로 나눌 수 있으므로 $y$와 $x$가 각각 하나로 정해진다. 이 과정에서는 $a$나 $a+2$가 $0$이어도 나눗셈에 문제가 없다.\n\n$b=2a+6$이면 두 식을 뺀 결과는 $0=a$이다. $a=0$이면 $0=0$이어서 첫째 식만 남는다. 그 식의 왼쪽 두 계수는 차가 $2$라 동시에 $0$이 되지 않으므로 해가 무수히 많다. 반대로 $a\\ne0$이면 두 식을 뺀 결과가 모순이므로 해가 없다.\n\n$b$의 범위에 $b=2a+6$를 대입하면 $0\\le 2a+6\\le20$, 즉 $-6\\le 2a\\le14$이다. $a$가 정수이고 $14\\le 14<16$이므로 $-3\\le a\\le7$이다. 여기에 원래 범위 $-5\\le a\\le5$를 함께 적용하면 $-3\\le a\\le5$이다. 이 $9$개의 $a$마다 $b$가 하나씩 정해진다.\n\n그중 $a=0$, $b=2\\times(0)+6=6$인 한 쌍에서는 해가 무수히 많다. 이를 빼면 해가 없는 경우는 $9-1=8$개이다. 그 밖의 $(a,b)$는 해가 한 쌍이다.",
+      "difficultyBasis": [
+        "식의 차에서 x+y의 계수가 사라지는 조건을 얻고, 두 정수 범위를 함께 적용한 뒤 우변까지 0인 경우를 제외한다."
+      ]
+    }
+  ]
+}
