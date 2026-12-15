@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T16:56:27.015Z",
+  "unitCode": "J10801",
+  "totalLessonRowsCompared": 366,
+  "sharedAdvancedLowWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m1-lesson-lower-mean-middle"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m1-lower-representatives-equal-pair-average",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m1-lower-representatives-floor-unique-mode",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

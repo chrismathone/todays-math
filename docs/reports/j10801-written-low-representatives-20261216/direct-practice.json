@@ -1,0 +1,68 @@
+[
+  {
+    "course": "중1",
+    "difficulty": "심화하",
+    "seed": 1,
+    "digest": "24ca2914318852f2405adcb84e7c4a9296f754caf6b4a45701d7c2b1c2aa6f63",
+    "counts": {
+      "reasoning-m1-lower-representatives-equal-pair-average": 4,
+      "reasoning-m1-lower-representatives-floor-unique-mode": 3,
+      "reasoning-m1-lesson-lower-mean-middle": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "심화하",
+    "seed": 18,
+    "digest": "fe3fae7c375125ca1a9d4a84fc77714e2080c1ccf522a759a0cfb601210f8d44",
+    "counts": {
+      "reasoning-m1-lower-representatives-floor-unique-mode": 4,
+      "reasoning-m1-lesson-lower-mean-middle": 3,
+      "reasoning-m1-lower-representatives-equal-pair-average": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "심화하",
+    "seed": 79,
+    "digest": "37409cc6dd2fa3db1ac70c45972725dae9ecda024933562af66d0233654506e1",
+    "counts": {
+      "reasoning-m1-lesson-lower-mean-middle": 4,
+      "reasoning-m1-lower-representatives-equal-pair-average": 3,
+      "reasoning-m1-lower-representatives-floor-unique-mode": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "심화하",
+    "seed": 3,
+    "digest": "42d85b07fd8f4c4d82145781078c8d8362b3b2111b6d6116c2c0b552b0a4d7fe",
+    "counts": {
+      "reasoning-m1-lower-representatives-floor-unique-mode": 4,
+      "reasoning-m1-lower-representatives-equal-pair-average": 3,
+      "reasoning-m1-lesson-lower-mean-middle": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "심화하",
+    "seed": 37,
+    "digest": "f022a5bc8d7debb3eff9acf8e296ddefd97acc71bc706f96d08486c111c30b94",
+    "counts": {
+      "reasoning-m1-lower-representatives-equal-pair-average": 4,
+      "reasoning-m1-lesson-lower-mean-middle": 3,
+      "reasoning-m1-lower-representatives-floor-unique-mode": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "심화하",
+    "seed": 102,
+    "digest": "35ec1d82eafa9bae45f4e999172e611dad65a10cde3b1a031afe8d88c4c7b0da",
+    "counts": {
+      "reasoning-m1-lesson-lower-mean-middle": 4,
+      "reasoning-m1-lower-representatives-floor-unique-mode": 3,
+      "reasoning-m1-lower-representatives-equal-pair-average": 3
+    }
+  }
+]

@@ -168,6 +168,14 @@ export const g3MeasureAnchors: Readonly<Record<string, readonly string[]>> = {
 
 export const m1StatisticsAnchors: Readonly<Record<string, readonly string[]>> =
   {
+    "reasoning-m1-lower-representatives-equal-pair-average": [
+      "m1-08-01-c3",
+      "m1-08-01-c6",
+    ],
+    "reasoning-m1-lower-representatives-floor-unique-mode": [
+      "m1-08-01-c3",
+      "m1-08-01-c5",
+    ],
     "reasoning-m1-statistics-corrections": ["m1-08-01-c5", "m1-08-01-c6"],
     "reasoning-m1-statistics-mode-totals": ["m1-08-01-c5", "m1-08-01-c7"],
     "reasoning-m1-statistics-score-gaps": ["m1-08-02-c3", "m1-08-02-c4"],
