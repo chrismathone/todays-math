@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { studyProblem } from "@/components/exam-practice/examStudyClient";
 import { chooseReasoningSet } from "@/components/exam-practice/reasoningSelection";
 import type {
   ExamStudyGenerateRequest,
@@ -41,6 +42,14 @@ import {
   resolveExamStudy,
   examStudyCatalog,
 } from "@/lib/examStudyRoutes";
+import {
+  GET as practiceGet,
+  POST as practicePost,
+} from "@/app/api/exam/practice/route";
+import { POST as practiceResolve } from "@/app/api/exam/practice/resolve/route";
+import { buildUnitCodePrefixes } from "@/lib/problemCode";
+import { parseProblemContent } from "@/lib/problem/parseProblemContent";
+import { CURRICULUM_UNITS } from "../../../prisma/seed-data/units";
 
 beforeEach(() => {
   // Keep the real same-origin guard independent of the runner's deployment URL.
@@ -63,6 +72,98 @@ const request = (body: unknown, resolve = false) =>
   );
 
 describe("integrated registered exam-study generation", () => {
+  it.each([
+    {
+      course: "중1",
+      section: "그래프의 이해",
+      prefix: "J10403",
+      difficulty: "심화중",
+      familyIds: [
+        "mcq:중1:graph-overlapping-thresholds-on-two-clocks",
+        "mcq:중1:graph-equal-readings-at-paired-observation-times",
+      ],
+    },
+    {
+      course: "중2",
+      section: "일차함수의 그래프와 기울기",
+      prefix: "J20403",
+      difficulty: "심화상",
+      familyIds: ["mcq:중2:linear-slope-from-three-unchanged-readings"],
+    },
+  ])(
+    "generates and resolves registered graph questions for $prefix",
+    async ({ course, section, prefix, difficulty, familyIds }) => {
+      const catalogRes = await practiceGet(
+        new Request(
+          `http://localhost/api/exam/practice?course=${encodeURIComponent(course)}`,
+        ),
+      );
+      expect(catalogRes.status).toBe(200);
+      const {
+        data: catalog,
+      }: { data: ReturnType<typeof getExamStudyCatalog> } =
+        await catalogRes.json();
+      expect(catalog.families.filter((f) => familyIds.includes(f.id))).toEqual(
+        familyIds.map((id) =>
+          expect.objectContaining({
+            id,
+            course,
+            version: "1",
+            unitSections: [section],
+            formats: ["객관식"],
+            difficulties: [difficulty],
+          }),
+        ),
+      );
+      const lesson = buildUnitCodePrefixes(CURRICULUM_UNITS).find(
+        (unit) => unit.prefix === prefix,
+      );
+      expect(lesson).toMatchObject({ grade: course, section });
+
+      async function generate(seed: number, requestDifficulty = difficulty) {
+        const response = await practicePost(
+          request({
+            course,
+            familyIds,
+            difficulty: requestDifficulty,
+            seed,
+            format: "객관식",
+            maxPerFamily: 3,
+            count: familyIds.length * 3,
+          }),
+        );
+        expect(response.status).toBe(200);
+        return ((await response.json()) as { data: ExamStudyGeneration }).data;
+      }
+      const result = await generate(18);
+      const other = await generate(79);
+      expect(await generate(18)).toEqual(result);
+      expect(result.status).toBe("complete");
+      expect(other.status).toBe("complete");
+      expect(result.digest).not.toBe(other.digest);
+      expect(new Set(result.questions.map((item) => item.familyId))).toEqual(
+        new Set(familyIds),
+      );
+      for (const item of [...result.questions, ...other.questions]) {
+        expect(studyProblem(item)).toMatchObject({
+          grade: course,
+          section,
+          difficulty,
+          questionType: "multiple-choice",
+        });
+        expect(parseProblemContent(item.content).choices).toHaveLength(5);
+      }
+      expect((await generate(18, "연산")).deliveredCount).toBe(0);
+      const resolved = await practiceResolve(
+        request({ recipe: result.recipe, expectedDigest: result.digest }, true),
+      );
+      expect(resolved.status).toBe(200);
+      expect(await resolved.json()).toEqual({
+        data: { digest: result.digest, deliveredCount: result.deliveredCount },
+      });
+    },
+  );
+
   it("keeps all nine courses available without multiplying authored families by response format", () => {
     const catalog = getExamStudyCatalog();
     expect(catalog.courses).toHaveLength(9);
