@@ -78,6 +78,7 @@ import engineTangentMediumStrategiesJson from "./review-manifest-engine-tangent-
 import engineExponentMediumStrategiesJson from "./review-manifest-engine-exponent-medium-strategies-20261216.json";
 import engineInscribedArcStrategiesJson from "./review-manifest-engine-inscribed-arc-strategies-20261216.json";
 import engineCenterSpreadStrategiesJson from "./review-manifest-engine-center-spread-strategies-20261216.json";
+import engineRepeatingOperationsJson from "./review-manifest-engine-repeating-operation-strategies-20261216.json";
 import { readChoiceStockManifest } from "./manifest";
 import { collisionDecisions, type BankRow } from "./registration";
 import { loadStockReplay } from "./replay";
@@ -154,6 +155,7 @@ const manifests = new Map(
     engineExponentMediumStrategiesJson,
     engineInscribedArcStrategiesJson,
     engineCenterSpreadStrategiesJson,
+    engineRepeatingOperationsJson,
   ].map((raw) => {
     const { manifestDigest, entries } = readChoiceStockManifest(raw);
     return [
