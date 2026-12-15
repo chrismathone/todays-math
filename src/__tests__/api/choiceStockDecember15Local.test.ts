@@ -11,6 +11,7 @@ import manifestJson from "@/lib/examStudy/choiceStock/review-manifest-middle-202
 import round2Json from "@/lib/examStudy/choiceStock/review-manifest-middle-20261215-round2.json";
 import round3Json from "@/lib/examStudy/choiceStock/review-manifest-middle-20261215-round3.json";
 import round4Json from "@/lib/examStudy/choiceStock/review-manifest-middle-20261215-round4.json";
+import round5Json from "@/lib/examStudy/choiceStock/review-manifest-middle-20261215-round5.json";
 import baseJson from "@/lib/examStudy/choiceStock/review-manifest.json";
 import extensionJson from "@/lib/examStudy/choiceStock/review-manifest-extension-20261214.json";
 import { buildUnitCodePrefixes } from "@/lib/problemCode";
@@ -24,7 +25,13 @@ vi.mock("@/lib/auth", () => ({ auth: fixture.auth }));
 it.skipIf(process.env.MCQ_DECEMBER15_LOCAL !== "1")(
   "stores the request as pending once under concurrent retry and preserves earlier manifests",
   async () => {
-    const rounds = [manifestJson, round2Json, round3Json, round4Json];
+    const rounds = [
+      manifestJson,
+      round2Json,
+      round3Json,
+      round4Json,
+      round5Json,
+    ];
     const round = Number(process.env.MCQ_DECEMBER15_ROUND ?? 1);
     expect(
       Number.isInteger(round) && round >= 1 && round <= rounds.length,

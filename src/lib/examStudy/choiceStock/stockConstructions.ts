@@ -20,6 +20,9 @@ import { DECEMBER_15_REAL_PRODUCT_CONSTRUCTIONS } from "./december15RealProducts
 import { DECEMBER_15_RATIONAL_OPERATION_CONSTRUCTIONS } from "./december15RationalOperations";
 import { DECEMBER_15_DECIMAL_AND_POLYNOMIAL_OPERATION_CONSTRUCTIONS } from "./december15DecimalAndPolynomialOperations";
 import { DECEMBER_15_RADICAL_AND_FACTOR_CONSTRUCTIONS } from "./december15RadicalsAndFactors";
+import { DECEMBER_15_DIVISION_AND_EXPRESSION_CONSTRUCTIONS } from "./december15DivisionAndExpressions";
+import { DECEMBER_15_INEQUALITY_CONSTRUCTIONS } from "./december15Inequalities";
+import { DECEMBER_15_QUADRATIC_APPLICATION_AND_GRAPH_CONSTRUCTIONS } from "./december15QuadraticApplicationsAndGraphs";
 
 export const december15Constructions = [
   ...DECEMBER_15_NUMBER_CONSTRUCTIONS,
@@ -45,6 +48,12 @@ export const december15FourthConstructions = [
   ...DECEMBER_15_RADICAL_AND_FACTOR_CONSTRUCTIONS,
 ];
 
+export const december15FifthConstructions = [
+  ...DECEMBER_15_DIVISION_AND_EXPRESSION_CONSTRUCTIONS,
+  ...DECEMBER_15_INEQUALITY_CONSTRUCTIONS,
+  ...DECEMBER_15_QUADRATIC_APPLICATION_AND_GRAPH_CONSTRUCTIONS,
+];
+
 export const constructionsForStock = [
   ...STOCK_CONSTRUCTIONS,
   ...FOLLOW_UP_CONSTRUCTIONS,
@@ -60,4 +69,5 @@ export const constructionsForStock = [
   ...december15SecondConstructions,
   ...december15ThirdConstructions,
   ...december15FourthConstructions,
+  ...december15FifthConstructions,
 ];
