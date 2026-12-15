@@ -31,8 +31,9 @@ export async function generate(
     if (next) next();
     else active -= 1;
   };
-  const prepare = async (item: ExamStudyDraft) => {
-    if (!item.figureSpec) return { ok: true as const, figureSvg: null };
+  const render = async (
+    figureSpec: NonNullable<ExamStudyDraft["figureSpec"]>,
+  ) => {
     if (
       controller.signal.aborted ||
       renders >=
@@ -60,34 +61,60 @@ export async function generate(
           reason: "그림 생성 시간이 초과되었습니다.",
         };
       renders += 1;
-      const result = await renderFigureSpec(item.figureSpec, {
+      const result = await renderFigureSpec(figureSpec, {
         strict: true,
         signal: controller.signal,
       });
       if (
         !result.ok ||
         result.droppedDimensions?.length ||
-        (isDotGrid(item.figureSpec) &&
-          !matchesDotGrid(item.figureSpec, result.svg)) ||
-        (item.figureSpec.version === 2 &&
-          item.figureSpec.kind === "scatterPlot" &&
-          !matchesStatisticsFigure(item.figureSpec, result.svg))
+        (isDotGrid(figureSpec) && !matchesDotGrid(figureSpec, result.svg)) ||
+        (figureSpec.version === 2 &&
+          figureSpec.kind === "scatterPlot" &&
+          !matchesStatisticsFigure(figureSpec, result.svg))
       )
         return {
           ok: false as const,
           reason: "필요한 그림을 완성하지 못해 해당 문항을 제외했습니다.",
         };
-      const size = Buffer.byteLength(result.svg, "utf8");
-      if (bytes + size > MAX_RENDER_BYTES)
+      return { ok: true as const, figureSvg: result.svg };
+    } finally {
+      release();
+    }
+  };
+  // Several independently generated questions can share a schematic. Reuse
+  // its validated SVG within this request while counting every delivered copy.
+  const figures = new Map<string, ReturnType<typeof render>>();
+  const prepare = async ({ figureSpec }: ExamStudyDraft) => {
+    if (!figureSpec) return { ok: true as const, figureSvg: null };
+    if (controller.signal.aborted)
+      return { ok: false as const, reason: "그림 생성 시간이 초과되었습니다." };
+    const key = JSON.stringify(figureSpec);
+    let pending = figures.get(key);
+    if (!pending) {
+      pending = render(figureSpec);
+      figures.set(key, pending);
+    }
+    try {
+      const result = await pending;
+      if (!result.ok) {
+        if (figures.get(key) === pending) figures.delete(key);
+        return result;
+      }
+      const size = Buffer.byteLength(result.figureSvg, "utf8");
+      if (bytes + size > MAX_RENDER_BYTES) {
+        if (figures.get(key) === pending) figures.delete(key);
         return {
           ok: false as const,
           reason:
             "그림 용량 한도에 도달했습니다. 문항 수를 줄여 다시 만들어 주세요.",
         };
+      }
       bytes += size;
-      return { ok: true as const, figureSvg: result.svg };
-    } finally {
-      release();
+      return result;
+    } catch (error) {
+      if (figures.get(key) === pending) figures.delete(key);
+      throw error;
     }
   };
   try {

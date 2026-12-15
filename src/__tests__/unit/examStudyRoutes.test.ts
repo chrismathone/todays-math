@@ -293,9 +293,9 @@ describe("figure preparation is strict and bounded", () => {
       line(25, 5, 25, 25) +
       '<circle cx="15" cy="15" r="2.5" fill="#111111"/></svg>';
     for (const result of [
-      svg,
       svg.replace('cx="15"', 'cx="18"'),
       svg.replace('y1="5"', 'y1="0"'),
+      svg,
     ])
       fixture.render.mockResolvedValueOnce({ ok: true, svg: result });
     fixture.generate.mockImplementationOnce(
@@ -314,9 +314,9 @@ describe("figure preparation is strict and bounded", () => {
             dots: [{ c: 0.5, r: 0.5, label: "" }],
           },
         };
+        expect((await options.prepare!(q)).ok).toBe(false);
+        expect((await options.prepare!(q)).ok).toBe(false);
         expect((await options.prepare!(q)).ok).toBe(true);
-        expect((await options.prepare!(q)).ok).toBe(false);
-        expect((await options.prepare!(q)).ok).toBe(false);
         return result;
       },
     );
@@ -381,7 +381,12 @@ describe("figure preparation is strict and bounded", () => {
           figureSpec: { version: "graph-1" },
         };
         const prepared = await Promise.all(
-          Array.from({ length: 7 }, () => options.prepare!(item)),
+          Array.from({ length: 7 }, (_, index) =>
+            options.prepare!({
+              ...item,
+              figureSpec: { ...item.figureSpec, index },
+            }),
+          ),
         );
         expect(prepared.every((row) => row.ok)).toBe(true);
         return result;
@@ -389,6 +394,37 @@ describe("figure preparation is strict and bounded", () => {
     );
     expect((await createExamStudy(request("POST", recipe))).status).toBe(200);
     expect(maximum).toBe(2);
+  });
+
+  it("renders a shared schematic once per request and charges each copy to the output budget", async () => {
+    const svg = `<svg>${" ".repeat(1024 * 1024)}</svg>`;
+    fixture.render.mockResolvedValue({ ok: true, svg });
+    fixture.generate.mockImplementation(
+      async (
+        input: ExamStudyGenerateRequest,
+        options: ExamStudyGenerateOptions,
+      ) => {
+        const result = studyGeneration(input);
+        const item: ExamStudyDraft = {
+          ...result.questions[0]!,
+          figureSpec: { version: "graph-1", index: 1 },
+        };
+        const copies = await Promise.all([
+          options.prepare!(item),
+          options.prepare!({
+            ...item,
+            figureSpec: { version: "graph-1", index: 1 },
+          }),
+        ]);
+        expect(copies[0]).toEqual({ ok: true, figureSvg: svg });
+        expect(copies[1]).toMatchObject({ ok: false });
+        return result;
+      },
+    );
+    expect((await createExamStudy(request("POST", recipe))).status).toBe(200);
+    expect(fixture.render).toHaveBeenCalledTimes(1);
+    expect((await createExamStudy(request("POST", recipe))).status).toBe(200);
+    expect(fixture.render).toHaveBeenCalledTimes(2);
   });
 
   it("refuses oversized SVG instead of delivering a figureless replacement", async () => {
