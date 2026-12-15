@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T21:58:16.356Z",
+  "unitCode": "J20501",
+  "totalLessonRowsCompared": 343,
+  "sharedBasicWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m2-lesson-c-isosceles"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m2-basic-isosceles-exterior-record",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m2-basic-isosceles-two-bisector-candidates",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

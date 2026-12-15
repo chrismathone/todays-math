@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 79,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-isosceles-two-bisector-candidates"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "9748ba1afa3180a93709246a476a093e7129410f3fa9868866655a94f613487c",
+  "itemIds": [
+    "exam-study:c79b5ebd92d7eba08b39693091b78b8d"
+  ]
+}

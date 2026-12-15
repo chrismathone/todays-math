@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m2-basic-isosceles-exterior-record",
+      "generationDigest": "f5ce1126a6e67826a28c8f4354eebd5017a0c547ee767e6d3784ef929871bf63",
+      "contentDigest": "3f40cca6a51f309d8c8b5b59d7c05a938cad4f88e98e9765c40332230b6c3f3c",
+      "rowDigest": "7f4351a4b9389bc8128d7d9d10a43f4b0c492a1770ef6a0c5866a21ad7c3b0f7",
+      "stockId": "reasoning:31fe4d66182f1eb017fd098d3beecd4f984ab394c8f9861125472e34e093515b"
+    },
+    {
+      "familyId": "reasoning-m2-basic-isosceles-two-bisector-candidates",
+      "generationDigest": "9748ba1afa3180a93709246a476a093e7129410f3fa9868866655a94f613487c",
+      "contentDigest": "999281da8cb26d26527550e255860e8058c9fb5137f8c52f434e21e4dda6776f",
+      "rowDigest": "a9c0906fe0ff4e464e737ad56d2bf7ae4a35b0af9340acfedf1476193d863b94",
+      "stockId": "reasoning:aa3e375aa368c91d3c62e0cab38ec645be46d58db594816a92074af0e31251f4"
+    }
+  ],
+  "digest": "ac3df9cd5332d0e959b3ba4a4e4da361225b4bd801eb987239f3f62744c1c788"
+}
