@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T21:35:43.065Z",
+  "entries": [
+    {
+      "id": "mcq-stock-652f2cab20f2e9490e967d750d2b771ef9c384076e318a92d37479e5f58f0f71",
+      "candidateDigest": "caae03514486f6b25d08fefdd1e01c43145e3985eb0a5e5412ff84221e74e562",
+      "proofDigest": "0c05b7e141d118919e912e48c9d5910cb659c14fa07905c29e86463379ccdf1e",
+      "unit": {
+        "id": "fff04fb8-2723-4865-a06a-c5fb5c37e263",
+        "grade": "중1",
+        "chapter": "8. 통계",
+        "section": "줄기와 잎 그림"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stem-leaf-forced-ranks-across-views",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-ff860ce4ef5161be5f1baee44dfc148412c97b477e44ffb605bdc438d19f5c74",
+      "candidateDigest": "124431ed90a61c9a1f74789a40dcf736266238c2ace340e69a631858b7196900",
+      "proofDigest": "9f7349a0a1991d305bb7906bde0cc94e8f06414ef3d654056306cb81f88f3d96",
+      "unit": {
+        "id": "fff04fb8-2723-4865-a06a-c5fb5c37e263",
+        "grade": "중1",
+        "chapter": "8. 통계",
+        "section": "줄기와 잎 그림"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stem-leaf-unit-key-and-digit-carries",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "20664d0721258f1fb782cf3e03ca2e4339c79aa9d5c9c3409691e7d731eb6c4c"
+}

@@ -1,0 +1,67 @@
+{
+  "queriedAt": "2026-12-15T21:41:20.146Z",
+  "lesson": "J10802",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "bankRowsCompared": 453,
+  "rowsByDifficulty": {
+    "기본": 228,
+    "심화중": 2,
+    "심화하": 31,
+    "연산": 82,
+    "응용": 85,
+    "심화상": 25
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-652f2cab20f2e9490e967d750d2b771ef9c384076e318a92d37479e5f58f0f71",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-ff860ce4ef5161be5f1baee44dfc148412c97b477e44ffb605bdc438d19f5c74",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 93,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-652f2cab20f2e9490e967d750d2b771ef9c384076e318a92d37479e5f58f0f71",
+        "uniformCarryFromTwoStems": false,
+        "unavoidableRanksFromPooledView": true
+      },
+      {
+        "id": "mcq-stock-ff860ce4ef5161be5f1baee44dfc148412c97b477e44ffb605bdc438d19f5c74",
+        "uniformCarryFromTwoStems": true,
+        "unavoidableRanksFromPooledView": false
+      }
+    ],
+    "matches": {
+      "uniformCarryFromTwoStems": 0,
+      "unavoidableRanksFromPooledView": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": [
+      "mcq:중1:missing-leaf-order-statistics"
+    ]
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중1:stem-leaf-unit-key-and-digit-carries",
+      "attempts": 1024,
+      "comparedTo": 453,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중1:stem-leaf-forced-ranks-across-views",
+      "attempts": 1024,
+      "comparedTo": 453,
+      "hits": 0
+    }
+  ]
+}
