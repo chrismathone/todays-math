@@ -1,0 +1,22 @@
+{
+  "releaseCount": 543,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 7,
+  "existingCompared": 228,
+  "comparisons": 466944,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중2:probability-recover-card-counts-from-both-and-neither",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 286,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중2:probability-symmetric-tickets-within-sum-range",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 412,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

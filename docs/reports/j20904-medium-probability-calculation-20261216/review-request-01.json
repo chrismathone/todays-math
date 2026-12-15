@@ -1,0 +1,10 @@
+{
+  "manifestDigest": "ec855ca7e1d35ff036efebd3aaa2b0646f1080549e26b8decdf83d407865f05a",
+  "items": [
+    {
+      "id": "mcq-stock-67fc9f4f099b5eeff1b6fc7ecc16645095bb3cac0ce875e5e9e4594cb8527357",
+      "candidateDigest": "904e4c757bcf5dd0862d33352e31d7d964dfba5a0bf3f50dd79bbbccdeba00ed",
+      "proofDigest": "c80bd245561a8846d1e552a4d0f65e19c8c616230e3a01f5c3f13615ae25c4e7"
+    }
+  ]
+}
