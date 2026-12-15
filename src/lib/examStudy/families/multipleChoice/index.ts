@@ -64,6 +64,7 @@ import { M2_UPPER_MCQ } from "./m2Upper";
 import { M3_ALGEBRA_MCQ } from "./m3Algebra";
 import { M3_FINAL_MCQ } from "./m3Final";
 import { M3_GAP_MCQ } from "./m3Gaps";
+import { M3_CIRCLE_CHORD_STRATEGIES_MCQ } from "./m3CircleChordStrategies";
 import { M3_GEOMETRY_UPPER_MCQ } from "./m3GeometryUpper";
 import { M3_INSCRIBED_ANGLE_MEDIUM_MCQ } from "./m3InscribedAngleMedium";
 import { M3_ADVANCED_EXTREMA_MCQ } from "./m3AdvancedExtrema";
@@ -150,6 +151,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M3_ALGEBRA_MCQ,
   ...M3_FINAL_MCQ,
   ...M3_GAP_MCQ,
+  ...M3_CIRCLE_CHORD_STRATEGIES_MCQ,
   ...M3_GEOMETRY_UPPER_MCQ,
   ...M3_INSCRIBED_ANGLE_MEDIUM_MCQ,
   ...M3_POLYNOMIAL_PRODUCTS_MCQ,
