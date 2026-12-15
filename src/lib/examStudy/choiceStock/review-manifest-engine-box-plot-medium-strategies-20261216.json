@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-14T07:04:43.008Z",
+  "entries": [
+    {
+      "id": "mcq-stock-98340197db4129563e76ebce5f90ae2f02db8d95ce03c54e7042b18dc57238df",
+      "unit": {
+        "id": "81710710-e029-49d3-9e50-b3e23f882464",
+        "grade": "중3",
+        "chapter": "7. 통계",
+        "section": "상자그림"
+      },
+      "familyKey": "mcq:중3:count-hidden-quartile-pair-with-adjacent-gap-limit",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "dab45158c5d69ede38e31b8e0bd019b8600b26c6bd3d7a0d4617e63681759209",
+      "proofDigest": "c67e7dc239abe90c67dad0a1b0820d784a839d69fb6ad1e8a0ee2692e3561b7b",
+      "difficulty": "심화중"
+    },
+    {
+      "id": "mcq-stock-9e039a02137feccbf944e0d93a10e7ff5b778e646086cf9f1ba2b21a28a1220e",
+      "unit": {
+        "id": "81710710-e029-49d3-9e50-b3e23f882464",
+        "grade": "중3",
+        "chapter": "7. 통계",
+        "section": "상자그림"
+      },
+      "familyKey": "mcq:중3:match-box-plot-among-mixed-size-records",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "c3a6eb85b4c988ad8e069a161d5a2b4fa27c5c27f7833f72466bbab4e97ad087",
+      "proofDigest": "283d454e3f5b6bacf78dd004a7abdb672498f1dec26a0dc77ee5e2d8b6594448",
+      "difficulty": "심화중"
+    }
+  ],
+  "manifestDigest": "718fcc3328341d289a31e4c9c283615019a49ff77537f7f18d14a5e2a52078c8"
+}
