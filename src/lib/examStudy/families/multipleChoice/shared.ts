@@ -28,7 +28,7 @@ export type NumericFamily = {
   directSelectionOnly?: true;
   basis: string;
   choiceUnit?: string;
-  figure?: "figure-v2";
+  figure?: "figure-v2" | "elem-1";
   make: (rng: Rng) => NumericTask;
   solve: (
     printedStem: string,
@@ -120,7 +120,8 @@ export function nativeNumericChoice(config: NumericFamily): ExamStudyFamily {
       const answerIndex = CHOICE_MARKS.findIndex(
         (mark) => mark === item.answer,
       );
-      if (config.figure && item.figureSpec?.version !== 2)
+      const figureVersion = config.figure === "figure-v2" ? 2 : config.figure;
+      if (figureVersion && item.figureSpec?.version !== figureVersion)
         errors.push("필요한 도형을 확인할 수 없습니다.");
       if (
         values[answerIndex] !== config.solve(question, values, item.figureSpec)
