@@ -149,7 +149,10 @@ function independentCut(item: ExamStudyDraft) {
   expect(D[1]).toBe(E[1]);
   expect(F).toEqual([E[0], 0]);
   expect(E[0] / C[0] + E[1] / B[1]).toBeCloseTo(1, 9);
-  expect(((B[1] - D[1]) * height) / B[1]).toBeCloseTo(x, 9);
+  const drawnFraction = (B[1] - D[1]) / B[1];
+  expect(drawnFraction).toBeCloseTo(topLarger ? 3 / 4 : 1 / 3, 9);
+  expect(Math.floor(drawnFraction * height)).not.toBe(answer);
+  expect(question).toContain("그림은 점과 선분의 위치 관계를 보여 준다.");
   expect(spec.angles).toEqual({
     corner: { vertex: "A", points: ["B", "C"], right: true },
     foot: { vertex: "F", points: ["C", "E"], right: true },

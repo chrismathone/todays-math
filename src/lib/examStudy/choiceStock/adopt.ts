@@ -37,6 +37,8 @@ import engineInequalityStrategiesJson from "./review-manifest-engine-inequality-
 import engineCircleTangentsJson from "./review-manifest-engine-circle-tangents-20261215.json";
 import engineConstructionStrategiesJson from "./review-manifest-engine-construction-strategies-20261215.json";
 import engineRadicalCalculationJson from "./review-manifest-engine-radical-calculation-20261215.json";
+import engineRightCongruenceJson from "./review-manifest-engine-right-congruence-20261215.json";
+import engineQuadraticApplicationsJson from "./review-manifest-engine-quadratic-applications-20261215.json";
 import { readChoiceStockManifest } from "./manifest";
 import { collisionDecisions, type BankRow } from "./registration";
 import { loadStockReplay } from "./replay";
@@ -72,6 +74,8 @@ const manifests = new Map(
     engineCircleTangentsJson,
     engineConstructionStrategiesJson,
     engineRadicalCalculationJson,
+    engineRightCongruenceJson,
+    engineQuadraticApplicationsJson,
   ].map((raw) => {
     const { manifestDigest, entries } = readChoiceStockManifest(raw);
     return [

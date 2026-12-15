@@ -1,8 +1,8 @@
 {
-  "queriedAt": "2026-12-15T12:51:23.000Z",
+  "queriedAt": "2026-12-15T13:05:09.958Z",
   "questions": [
     {
-      "id": "mcq-stock-7f1e987fd4b1bc91b09bcaa603aca6c0f1a287572a29416c55fefba86c7cb8fc",
+      "id": "mcq-stock-21f2a3b2d62cec10d9c948b84be93fa301e4f112a11ded7d1c4f16a7fa2f3960",
       "unitId": "f7cf8f63-e727-4923-b46b-091804472a32",
       "grade": "중3",
       "chapter": "3. 이차방정식",
@@ -15,7 +15,7 @@
       "selectionFamilyKey": "mcq:중3:rectangle-and-two-triangle-areas-pick-the-quadratic-root",
       "seed": 38331122,
       "variant": 0,
-      "question": "직각삼각형 $\\mathrm{ABC}$에서 $\\angle\\mathrm{BAC}=90^{\\circ}$, $\\overline{\\mathrm{AB}}=27$, $\\overline{\\mathrm{AC}}=54$이다. 변 $\\overline{\\mathrm{AB}}$의 내부에 점 $\\mathrm{D}$를 잡고, $\\mathrm{D}$를 지나 $\\overline{\\mathrm{AC}}$에 평행한 직선이 $\\overline{\\mathrm{BC}}$와 만나는 점을 $\\mathrm{E}$라 하자. $\\mathrm{E}$에서 변 $\\overline{\\mathrm{AC}}$에 내린 수선의 발은 $\\mathrm{F}$이다. 직사각형 $\\mathrm{ADEF}$의 넓이는 $\\triangle\\mathrm{BDE}$의 넓이보다 $75$만큼 크고, $\\triangle\\mathrm{BDE}$의 넓이는 $\\triangle\\mathrm{EFC}$의 넓이보다 크다. $\\overline{\\mathrm{BD}}$의 길이 이하인 가장 큰 정수는?",
+      "question": "직각삼각형 $\\mathrm{ABC}$에서 $\\angle\\mathrm{BAC}=90^{\\circ}$, $\\overline{\\mathrm{AB}}=27$, $\\overline{\\mathrm{AC}}=54$이다. 변 $\\overline{\\mathrm{AB}}$의 내부에 점 $\\mathrm{D}$를 잡고, $\\mathrm{D}$를 지나 $\\overline{\\mathrm{AC}}$에 평행한 직선이 $\\overline{\\mathrm{BC}}$와 만나는 점을 $\\mathrm{E}$라 하자. $\\mathrm{E}$에서 변 $\\overline{\\mathrm{AC}}$에 내린 수선의 발은 $\\mathrm{F}$이다. 직사각형 $\\mathrm{ADEF}$의 넓이는 $\\triangle\\mathrm{BDE}$의 넓이보다 $75$만큼 크고, $\\triangle\\mathrm{BDE}$의 넓이는 $\\triangle\\mathrm{EFC}$의 넓이보다 크다. $\\overline{\\mathrm{BD}}$의 길이 이하인 가장 큰 정수는? 그림은 점과 선분의 위치 관계를 보여 준다.",
       "choices": [
         "$16$",
         "$15$",

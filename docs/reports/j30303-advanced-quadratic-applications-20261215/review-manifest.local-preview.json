@@ -1,7 +1,24 @@
 {
   "version": 1,
-  "stockSnapshot": "2026-12-15T12:51:23.000Z",
+  "stockSnapshot": "2026-12-15T13:05:09.958Z",
   "entries": [
+    {
+      "id": "mcq-stock-21f2a3b2d62cec10d9c948b84be93fa301e4f112a11ded7d1c4f16a7fa2f3960",
+      "candidateDigest": "6d1ebd3877c155b13307616c28147e6e9d6c5ccf03b4b8787982df44ea4613d6",
+      "proofDigest": "bab3d49601b7f81fdea0b1a1fa20074df17a576202f4379d419c3a2eed065fe9",
+      "unit": {
+        "id": "f7cf8f63-e727-4923-b46b-091804472a32",
+        "grade": "중3",
+        "chapter": "3. 이차방정식",
+        "section": "이차방정식의 활용"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:rectangle-and-two-triangle-areas-pick-the-quadratic-root",
+      "familyVersion": "1",
+      "seed": 38331122,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
     {
       "id": "mcq-stock-60995335eae3a56275de92b01934774cfa31f3f76694ca745a60fc5eee7f59e0",
       "candidateDigest": "17c299ae87c9bb6bfb8336559d4759def1c1198f8bb1638b57c0b519080094c4",
@@ -18,24 +35,7 @@
       "seed": 1501308990,
       "variant": 0,
       "origin": "registered-replay"
-    },
-    {
-      "id": "mcq-stock-7f1e987fd4b1bc91b09bcaa603aca6c0f1a287572a29416c55fefba86c7cb8fc",
-      "candidateDigest": "cf182f2088575e2a41770b6959e680f6957a6cb8b2dcbf2fcdd39b161551d461",
-      "proofDigest": "bab3d49601b7f81fdea0b1a1fa20074df17a576202f4379d419c3a2eed065fe9",
-      "unit": {
-        "id": "f7cf8f63-e727-4923-b46b-091804472a32",
-        "grade": "중3",
-        "chapter": "3. 이차방정식",
-        "section": "이차방정식의 활용"
-      },
-      "difficulty": "심화상",
-      "familyKey": "mcq:중3:rectangle-and-two-triangle-areas-pick-the-quadratic-root",
-      "familyVersion": "1",
-      "seed": 38331122,
-      "variant": 0,
-      "origin": "registered-replay"
     }
   ],
-  "manifestDigest": "184e152116bc392f36060b7709b5630a3c56c425cf48c0e505d1a1ea11c9ae86"
+  "manifestDigest": "f95410b56c02a19300fd2ff03217864c679630adc409415781a95c9c72a259da"
 }

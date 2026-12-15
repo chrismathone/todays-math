@@ -23,10 +23,11 @@ const cutCases = [5, 6, 7, 8, 9].flatMap((m) =>
   }).flat(),
 );
 
-function cutFigure(height: number, x: number) {
-  const scale = 180 / height;
-  const inset = (height - x) * scale;
-  const reach = 2 * x * scale;
+function cutFigure(topLarger: boolean) {
+  // Show which region is larger without encoding the unknown length.
+  const cut = topLarger ? 135 : 60;
+  const inset = 180 - cut;
+  const reach = 2 * cut;
   return {
     version: 2,
     points: {
@@ -52,9 +53,9 @@ function cutFigure(height: number, x: number) {
   };
 }
 
-function checksCutFigure(figure: unknown, height: number, x: number) {
+function checksCutFigure(figure: unknown, topLarger: boolean) {
   try {
-    return stableStringify(figure) === stableStringify(cutFigure(height, x));
+    return stableStringify(figure) === stableStringify(cutFigure(topLarger));
   } catch {
     return false;
   }
@@ -95,11 +96,10 @@ export const M3_ADVANCED_QUADRATIC_APPLICATIONS_MCQ = [
       const direction = upper ? "크다" : "작다";
       const side = upper ? ">" : "<";
       const rootSign = upper ? "+" : "-";
-      const val = upper ? m + Math.sqrt(d) : m - Math.sqrt(d);
       return {
         parameters: { height, difference, upper: Number(upper) },
-        figureSpec: cutFigure(height, val),
-        stem: tex`직각삼각형 $\mathrm{ABC}$에서 $\angle\mathrm{BAC}=90^{\circ}$, $${seg("AB")}=${height}$, $${seg("AC")}=${width}$이다. 변 $${seg("AB")}$의 내부에 점 $\mathrm{D}$를 잡고, $\mathrm{D}$를 지나 $${seg("AC")}$에 평행한 직선이 $${seg("BC")}$와 만나는 점을 $\mathrm{E}$라 하자. $\mathrm{E}$에서 변 $${seg("AC")}$에 내린 수선의 발은 $\mathrm{F}$이다. 직사각형 $\mathrm{ADEF}$의 넓이는 $${triangle("BDE")}$의 넓이보다 $${difference}$만큼 크고, $${triangle("BDE")}$의 넓이는 $${triangle("EFC")}$의 넓이보다 ${direction}. $${seg("BD")}$의 길이 이하인 가장 큰 정수는?`,
+        figureSpec: cutFigure(upper),
+        stem: tex`직각삼각형 $\mathrm{ABC}$에서 $\angle\mathrm{BAC}=90^{\circ}$, $${seg("AB")}=${height}$, $${seg("AC")}=${width}$이다. 변 $${seg("AB")}$의 내부에 점 $\mathrm{D}$를 잡고, $\mathrm{D}$를 지나 $${seg("AC")}$에 평행한 직선이 $${seg("BC")}$와 만나는 점을 $\mathrm{E}$라 하자. $\mathrm{E}$에서 변 $${seg("AC")}$에 내린 수선의 발은 $\mathrm{F}$이다. 직사각형 $\mathrm{ADEF}$의 넓이는 $${triangle("BDE")}$의 넓이보다 $${difference}$만큼 크고, $${triangle("BDE")}$의 넓이는 $${triangle("EFC")}$의 넓이보다 ${direction}. $${seg("BD")}$의 길이 이하인 가장 큰 정수는? 그림은 점과 선분의 위치 관계를 보여 준다.`,
         answer,
         distractors: [wrong[0]!, wrong[1]!, wrong[2]!, wrong[3]!],
         solution: tex`$${seg("BD")}=x$라 하면 $0<x<${height}$이다. $${seg("DE")}$와 $${seg("AC")}$가 평행이므로 $${triangle("BDE")}\sim ${triangle("BAC")}$이다. 따라서 $${seg("DE")}:${seg("BD")}=${width}:${height}=2:1$에서 $${seg("DE")}=2x$이다. 또 $${seg("AD")}=${height}-x$이므로 직사각형의 넓이는 $2x(${height}-x)$이고, $${triangle("BDE")}$의 넓이는 $\dfrac{2x\cdot x}{2}=x^2$이다.
@@ -122,7 +122,7 @@ $${rootFloor}^2=${rootFloor ** 2}<${d}<${(rootFloor + 1) ** 2}=${rootFloor + 1}^
       );
       const upper = stem.includes(tex`\triangle\mathrm{EFC}$의 넓이보다 크다`);
       const x = center + (upper ? displacement : -displacement);
-      return checksCutFigure(figure, height, x) ? Math.floor(x) : NaN;
+      return checksCutFigure(figure, upper) ? Math.floor(x) : NaN;
     },
   }),
   nativeNumericChoice({
