@@ -33,6 +33,7 @@ import { M2_FUNCTIONS_UPPER_MCQ } from "./m2FunctionsUpper";
 import { M2_INEQUALITIES_UPPER_MCQ } from "./m2InequalitiesUpper";
 import { M2_INEQUALITY_STRATEGIES_MCQ } from "./m2InequalityStrategies";
 import { M2_NUMBERS_UPPER_MCQ } from "./m2NumbersUpper";
+import { M2_ADVANCED_PROBABILITY_MCQ } from "./m2AdvancedProbability";
 import { M2_PROBABILITY_CORE_MCQ } from "./m2ProbabilityCore";
 import { M2_PYTH_PROBABILITY_UPPER_MCQ } from "./m2PythProbabilityUpper";
 import { M2_RIGHT_CONGRUENCE_STRATEGIES_MCQ } from "./m2RightCongruenceStrategies";
@@ -100,6 +101,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M2_INEQUALITY_STRATEGIES_MCQ,
   ...M2_NUMBERS_UPPER_MCQ,
   ...M2_PROBABILITY_CORE_MCQ,
+  ...M2_ADVANCED_PROBABILITY_MCQ,
   ...M2_PYTH_PROBABILITY_UPPER_MCQ,
   ...M2_RIGHT_CONGRUENCE_STRATEGIES_MCQ,
   ...M2_PARALLEL_CHECKS_MCQ,
