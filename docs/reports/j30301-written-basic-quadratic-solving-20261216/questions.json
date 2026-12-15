@@ -1,0 +1,248 @@
+{
+  "questions": [
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "상수항을 빼서 제곱만 남기고 그 값의 부호를 읽는다. 양수이면 반대 부호인 두 제곱근을 찾고, 음수이면 해가 없다고 판단한다."
+      ],
+      "content": "이차방정식 $x^2+9=18$에서 $x^2$만 왼쪽에 남도록 정리하고, 제곱근의 뜻을 이용해 해가 있는지 설명하시오. 해가 있으면 모두 구해 원래 식에 대입하여 확인하시오.",
+      "answer": "해는 $x=-3$ 또는 $x=3$이다.",
+      "solution": "왼쪽에서 상수항을 없애려면 양변에서 $9$를 뺀다. 그러면 $x^2=18-9=9$이다.\n따라서 제곱해서 $9$가 되는 실수를 모두 찾으면 된다.\n제곱해서 $9$가 되는 수는 양수 $3$과 그 반대인 음수 $-3$이다. $3^2=9$이고 $(-3)^2=9$이므로 $x=-3$ 또는 $x=3$이다.\n원래 식에 $x=-3$을 넣으면 왼쪽은 $(-3)^2+9=9+9=18$이다. $x=3$을 넣어도 왼쪽은 $3^2+9=9+9=18$이다. 각각 오른쪽과 같으므로 두 값 모두 해이다.\n해는 $x=-3$ 또는 $x=3$이다.",
+      "parameters": {
+        "offset": 9,
+        "target": 18
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "제곱해서 $9$가 되는 수는 양수 $3$과 그 반대인 음수 $-3$이다. $3^2=9$이고 $(-3)^2=9$이므로 $x=-3$ 또는 $x=3$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "제곱값이 양수인 경우 제곱근을 두 부호로 한꺼번에 써도 된다."
+            ],
+            "errors": [
+              "제곱값이 양수일 때 양의 제곱근만 해로 보거나, 음수의 제곱이 음수라고 생각했다."
+            ],
+            "scoring": {
+              "full": "제곱해서 $9$가 되는 수는 양수 $3$과 그 반대인 음수 $-3$이다. $3^2=9$이고 $(-3)^2=9$이므로 $x=-3$ 또는 $x=3$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "상수항을 빼어 제곱만 남겼거나, 두 제곱근 중 한 값을 바르게 구했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "원래 식에 $x=-3$을 넣으면 왼쪽은 $(-3)^2+9=9+9=18$이다. $x=3$을 넣어도 왼쪽은 $3^2+9=9+9=18$이다. 각각 오른쪽과 같으므로 두 값 모두 해이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "두 해의 제곱이 같다는 점을 이용해 원래 식에서 두 값의 검산을 한꺼번에 써도 된다."
+            ],
+            "errors": [
+              "음의 해라고 해서 원래 식에 넣지 않아도 틀린 해라고 보았다."
+            ],
+            "scoring": {
+              "full": "원래 식에 $x=-3$을 넣으면 왼쪽은 $(-3)^2+9=9+9=18$이다. $x=3$을 넣어도 왼쪽은 $3^2+9=9+9=18$이다. 각각 오른쪽과 같으므로 두 값 모두 해이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "두 후보 중 한 값을 원래 식에 대입하여 등식이 성립함을 확인했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "해는 $x=-3$ 또는 $x=3$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:d3ac52262b4debae34944a7eae32896a",
+      "familyId": "reasoning-m3-basic-quadratic-square-sign",
+      "familyVersion": "1-1bd646ef7493",
+      "title": "제곱만 남겨 해의 부호와 존재를 판단하기",
+      "course": "중3",
+      "unitSections": [
+        "이차방정식의 풀이"
+      ],
+      "logicalKey": "reasoning-m3-basic-quadratic-square-sign@1-1bd646ef7493:{\"offset\":9,\"target\":18}",
+      "contentDigest": "81f868742070df856f566b5a80b2ffe57a48931025b8ec3c3a272d96b9324c93",
+      "seed": 4,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    },
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "양변에서 같은 상수를 빼어 오른쪽을 $0$으로 만들고 옮긴 항의 부호를 바로잡는다. 합과 곱이 맞는 두 수로 인수분해한 뒤 원래 식에 대입한다."
+      ],
+      "content": "이차방정식 $x^2+3x=40$의 풀이 기록에 $x^2+3x+40=0$이라고 쓰여 있다. 옮긴 상수항의 부호를 바르게 고치고, 인수분해로 해를 모두 구하시오. 구한 해를 원래 식에 대입하여 확인하시오.",
+      "answer": "바르게 정리한 식은 $x^2+3x-40=0$이다. 해는 $x=-8$ 또는 $x=5$이다.",
+      "solution": "오른쪽을 $0$으로 만들어 인수분해하면 곱이 $0$이 되는 조건을 쓸 수 있다.\n양변에서 $40$을 빼면 오른쪽은 $40-40=0$이다. 왼쪽에도 같은 수를 빼야 하므로 상수항은 $+40$에서 $-40$으로 고쳐야 한다. 따라서 $x^2+3x-40=0$이다.\n두 수 $-5$와 $8$의 합은 $-5+8=3$이고 곱은 $(-5)\\times8=-40$이다.\n따라서 좌변을 인수분해하면 $(x-5)(x+8)=0$이다. 두 인수의 곱이 $0$이므로 $x-5=0$ 또는 $x+8=0$이다. 여기에서 $x=-8$ 또는 $x=5$를 구한다. 원래 식에 $x=-8$을 넣으면 왼쪽은 $(-8)^2+3\\times(-8)=64-24=40$이다. $x=5$를 넣으면 왼쪽은 $5^2+3\\times5=25+15=40$이다. 두 경우 모두 오른쪽과 같다.\n해는 $x=-8$ 또는 $x=5$이다.",
+      "parameters": {
+        "coefficient": 3,
+        "target": 40
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "양변에서 $40$을 빼면 오른쪽은 $40-40=0$이다. 왼쪽에도 같은 수를 빼야 하므로 상수항은 $+40$에서 $-40$으로 고쳐야 한다. 따라서 $x^2+3x-40=0$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "오른쪽의 양의 상수항을 왼쪽으로 이항하면 음의 상수항이 된다고 설명해도 된다."
+            ],
+            "errors": [
+              "오른쪽은 $0$으로 만들고 왼쪽에는 같은 수를 더한다고 했다."
+            ],
+            "scoring": {
+              "full": "양변에서 $40$을 빼면 오른쪽은 $40-40=0$이다. 왼쪽에도 같은 수를 빼야 하므로 상수항은 $+40$에서 $-40$으로 고쳐야 한다. 따라서 $x^2+3x-40=0$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "양변에서 같은 수를 빼야 한다고 설명했거나 상수항의 부호를 바르게 고쳤다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "따라서 좌변을 인수분해하면 $(x-5)(x+8)=0$이다. 두 인수의 곱이 $0$이므로 $x-5=0$ 또는 $x+8=0$이다. 여기에서 $x=-8$ 또는 $x=5$를 구한다. 원래 식에 $x=-8$을 넣으면 왼쪽은 $(-8)^2+3\\times(-8)=64-24=40$이다. $x=5$를 넣으면 왼쪽은 $5^2+3\\times5=25+15=40$이다. 두 경우 모두 오른쪽과 같다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "고친 식을 전개하여 인수의 곱과 같은지 확인해도 된다."
+            ],
+            "errors": [
+              "두 인수가 동시에 $0$이어야 한다고 생각하거나, 인수에서 해를 읽을 때 부호를 바꾸지 않았다."
+            ],
+            "scoring": {
+              "full": "따라서 좌변을 인수분해하면 $(x-5)(x+8)=0$이다. 두 인수의 곱이 $0$이므로 $x-5=0$ 또는 $x+8=0$이다. 여기에서 $x=-8$ 또는 $x=5$를 구한다. 원래 식에 $x=-8$을 넣으면 왼쪽은 $(-8)^2+3\\times(-8)=64-24=40$이다. $x=5$를 넣으면 왼쪽은 $5^2+3\\times5=25+15=40$이다. 두 경우 모두 오른쪽과 같다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "인수분해를 바르게 했거나, 해를 모두 찾았으나 원래 식에서의 대입 확인이 빠졌다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "바르게 정리한 식은 $x^2+3x-40=0$이다. 해는 $x=-8$ 또는 $x=5$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:f824ac59f4b1f8e9139eb0dd25860fac",
+      "familyId": "reasoning-m3-basic-quadratic-moving-constant",
+      "familyVersion": "1-a4e7e6fa5481",
+      "title": "옮긴 상수항의 부호를 고쳐 인수분해하기",
+      "course": "중3",
+      "unitSections": [
+        "이차방정식의 풀이"
+      ],
+      "logicalKey": "reasoning-m3-basic-quadratic-moving-constant@1-a4e7e6fa5481:{\"coefficient\":3,\"target\":40}",
+      "contentDigest": "55a87a5c052d0a1dc07e495782d88da00217419543ded77d4f867b41bef61e62",
+      "seed": 18,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    }
+  ]
+}

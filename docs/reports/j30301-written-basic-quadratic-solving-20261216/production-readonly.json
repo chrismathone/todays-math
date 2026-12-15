@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T18:50:28.414Z",
+  "unitCode": "J30301",
+  "totalLessonRowsCompared": 444,
+  "sharedBasicWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m3-lesson-access-zero-product"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m3-basic-quadratic-square-sign",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m3-basic-quadratic-moving-constant",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}
