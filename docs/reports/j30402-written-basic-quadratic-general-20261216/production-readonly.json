@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T23:34:00.943Z",
+  "unitCode": "J30402",
+  "totalLessonRowsCompared": 299,
+  "sharedBasicWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m3-lesson-standard"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m3-basic-quadratic-match-axes",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m3-basic-quadratic-shift-intercept-level",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

@@ -137,6 +137,7 @@ function compile(source: Sources) {
     ...source.m3BasicScatterplot,
     ...source.m3BasicCenterSpread,
     ...source.m3BasicBoxplot,
+    ...source.m3BasicQuadraticGeneral,
     ...source.m1LowerParallelLines,
     ...source.m2LowerLessons,
     ...source.m2LowerInequalityApplications,
