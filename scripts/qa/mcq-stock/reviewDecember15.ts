@@ -17,7 +17,10 @@ import {
   type StockItem,
 } from "@/lib/examStudy/choiceStock/registration";
 import { loadStockReplay } from "@/lib/examStudy/choiceStock/replay";
-import { december15Constructions } from "@/lib/examStudy/choiceStock/stockConstructions";
+import {
+  december15Constructions,
+  december15SecondConstructions,
+} from "@/lib/examStudy/choiceStock/stockConstructions";
 import {
   candidateId,
   selectionKey,
@@ -30,11 +33,10 @@ import { readOnly, safeCode } from "../../db/problem-actual-format";
 import release from "../../../src/app/review/stock/release-20261214.json";
 import originalManifest from "../../../src/lib/examStudy/choiceStock/review-manifest.json";
 import extensionManifest from "../../../src/lib/examStudy/choiceStock/review-manifest-extension-20261214.json";
+import firstDecemberManifest from "../../../src/lib/examStudy/choiceStock/review-manifest-middle-20261215.json";
+import secondDecemberManifest from "../../../src/lib/examStudy/choiceStock/review-manifest-middle-20261215-round2.json";
 import { readChoiceStockManifest } from "@/lib/examStudy/choiceStock/manifest";
 
-const sections = new Set(
-  december15Constructions.flatMap((family) => family.unitSections),
-);
 const variant = 0;
 
 function comparePrepared(
@@ -183,7 +185,17 @@ function bankNeighbors(
 }
 
 async function main() {
-  const [, , output, priorChoiceFile, ...extra] = process.argv;
+  const args = process.argv.slice(2);
+  const secondRound = args.includes("--round=2");
+  const [output, priorChoiceFile, ...extra] = args.filter(
+    (arg) => arg !== "--round=2",
+  );
+  const constructions = secondRound
+    ? december15SecondConstructions
+    : december15Constructions;
+  const sections = new Set(
+    constructions.flatMap((family) => family.unitSections),
+  );
   const url = process.env.DIRECT_URL;
   if (!output || extra.length || !url)
     throw Error("REVIEW_ARGS_OR_READ_DB_MISSING");
@@ -233,14 +245,17 @@ async function main() {
       await db.$disconnect();
     }
   })();
-  const questions = december15Constructions.map((family): StockItem => {
+  const questions = constructions.map((family): StockItem => {
     const units = bank.units.filter(
       ({ grade, section }) =>
         grade === family.course && family.unitSections.includes(section),
     );
     if (units.length !== 1) throw Error("STOCK_UNIT_MISMATCH");
     const [{ id: unitId, grade, chapter, section: lesson }] = units;
-    const seed = seedFrom(["middle-choice-20261215", family.id]);
+    const seed = seedFrom([
+      secondRound ? "middle-choice-20261215-round2" : "middle-choice-20261215",
+      family.id,
+    ]);
     const draft = family.generate(seed, variant);
     if (draft.difficulty !== "심화중" && draft.difficulty !== "심화상")
       throw Error("STOCK_DIFFICULTY_MISMATCH");
@@ -287,7 +302,12 @@ async function main() {
   );
   const bankDecisions = collisionDecisions(receipts, bank.units, bank.rows);
   const manifests = new Map(
-    [originalManifest, extensionManifest].map((raw) => {
+    [
+      originalManifest,
+      extensionManifest,
+      firstDecemberManifest,
+      secondDecemberManifest,
+    ].map((raw) => {
       const manifest = readChoiceStockManifest(raw);
       return [
         manifest.manifestDigest,
@@ -306,7 +326,11 @@ async function main() {
         recipe.candidateDigest !== item.candidateDigest
       )
         throw Error("RELEASE_CHOICE_PROOF_MISMATCH");
-      if (!sections.has(recipe.unit.section)) return [];
+      if (
+        !sections.has(recipe.unit.section) ||
+        questions.some(({ id }) => id === recipe.id)
+      )
+        return [];
       const entry = replay(recipe);
       return [
         {
@@ -389,12 +413,33 @@ async function main() {
       [id.replace(/^legacy:/, ""), family.title],
     ]),
   );
+  const previousRound = secondRound
+    ? readChoiceStockManifest(firstDecemberManifest).entries.map(replay)
+    : [];
+  const previousRoundKeys = previousRound.map((proof) => {
+    const { question, choices } = parseProblemContent(proof.body.content);
+    return {
+      label: proof.familyKey,
+      key: numericOnlyKey("", question, choices),
+    };
+  });
+  const previousRoundHits = questions.flatMap((item) => {
+    const key = numericOnlyKey("", item.question, item.choices);
+    return previousRoundKeys
+      .filter((peer) => peer.key === key)
+      .map((peer) => ({ candidate: item.familyKey, peer: peer.label }));
+  });
   const comparisons = {
     choiceReleaseCount,
     writtenReleaseCount,
     choiceRelease: comparePrepared(questions, existingChoice),
     earlierChoiceDrafts: comparePrepared(questions, extraChoice),
     writtenRelease: comparePrepared(questions, existingWritten),
+    previousRound: {
+      count: previousRound.length,
+      pairs: previousRound.length * questions.length,
+      hits: previousRoundHits,
+    },
   };
   save("comparisons.json", {
     bankAt: bank.at,
@@ -426,6 +471,7 @@ async function main() {
           comparisons.choiceRelease,
           comparisons.earlierChoiceDrafts,
           comparisons.writtenRelease,
+          comparisons.previousRound,
         ].flatMap(({ hits }) => hits),
       },
       null,

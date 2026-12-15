@@ -21,7 +21,10 @@ import { EXTENSION_LOWER } from "@/lib/examStudy/choiceStock/extensionLower";
 import { EXTENSION_MIDDLE } from "@/lib/examStudy/choiceStock/extensionMiddle";
 import { EXTENSION_UPPER } from "@/lib/examStudy/choiceStock/extensionUpper";
 import { REGISTRATION_CONSTRUCTIONS } from "@/lib/examStudy/choiceStock/registrationConstructions";
-import { december15Constructions } from "@/lib/examStudy/choiceStock/stockConstructions";
+import {
+  december15Constructions,
+  december15SecondConstructions,
+} from "@/lib/examStudy/choiceStock/stockConstructions";
 
 const row = (question: string, choices: string[], familyKey = "one") =>
   stockKeys({
@@ -237,6 +240,7 @@ for (const family of [
   ...EXTENSION_MIDDLE,
   ...EXTENSION_UPPER,
   ...december15Constructions,
+  ...december15SecondConstructions,
 ]) {
   test(
     family.id + " solves the printed prompt and rejects all four distractors",

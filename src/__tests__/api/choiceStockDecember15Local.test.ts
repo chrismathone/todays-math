@@ -8,6 +8,7 @@ import {
 } from "@/contracts/choiceStockAdoption.contract";
 import { readChoiceStockManifest } from "@/lib/examStudy/choiceStock/manifest";
 import manifestJson from "@/lib/examStudy/choiceStock/review-manifest-middle-20261215.json";
+import round2Json from "@/lib/examStudy/choiceStock/review-manifest-middle-20261215-round2.json";
 import baseJson from "@/lib/examStudy/choiceStock/review-manifest.json";
 import extensionJson from "@/lib/examStudy/choiceStock/review-manifest-extension-20261214.json";
 import { buildUnitCodePrefixes } from "@/lib/problemCode";
@@ -19,10 +20,13 @@ vi.unmock("@/lib/db");
 vi.mock("@/lib/auth", () => ({ auth: fixture.auth }));
 
 it.skipIf(process.env.MCQ_DECEMBER15_LOCAL !== "1")(
-  "stores the request as pending once under concurrent retry and preserves both earlier manifests",
+  "stores the request as pending once under concurrent retry and preserves earlier manifests",
   async () => {
-    const target =
-      "postgresql://stock_adoption@127.0.0.1:55496/mcq_december15_probe";
+    const round2 = process.env.MCQ_DECEMBER15_ROUND === "2";
+    const database = round2
+      ? "mcq_december15_round2_probe"
+      : "mcq_december15_probe";
+    const target = `postgresql://stock_adoption@127.0.0.1:55496/${database}`;
     expect(process.env.DATABASE_URL).toBe(target);
     expect(process.env.DIRECT_URL).toBe(target);
     const { db } = await import("@/lib/db");
@@ -30,8 +34,10 @@ it.skipIf(process.env.MCQ_DECEMBER15_LOCAL !== "1")(
     try {
       expect(
         await db.$queryRaw`SELECT current_database() AS db, current_user AS role`,
-      ).toEqual([{ db: "mcq_december15_probe", role: "stock_adoption" }]);
-      const manifest = readChoiceStockManifest(manifestJson);
+      ).toEqual([{ db: database, role: "stock_adoption" }]);
+      const manifest = readChoiceStockManifest(
+        round2 ? round2Json : manifestJson,
+      );
       const request = choiceStockAdoptionRequestSchema.parse(
         JSON.parse(readFileSync(process.env.MCQ_DECEMBER15_REQUEST!, "utf8")),
       );
@@ -84,9 +90,10 @@ it.skipIf(process.env.MCQ_DECEMBER15_LOCAL !== "1")(
         proofDigest,
       });
       const oldRetries = [];
-      for (const previous of [baseJson, extensionJson].map(
-        readChoiceStockManifest,
-      )) {
+      const previousLists = round2
+        ? [baseJson, extensionJson, manifestJson]
+        : [baseJson, extensionJson];
+      for (const previous of previousLists.map(readChoiceStockManifest)) {
         const saved = await db.problem.findFirstOrThrow({
           where: {
             externalId: { in: previous.entries.map(({ id }) => id) },

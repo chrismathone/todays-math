@@ -10,18 +10,21 @@ import {
 import manifestJson from "./review-manifest.json";
 import extensionJson from "./review-manifest-extension-20261214.json";
 import december15Json from "./review-manifest-middle-20261215.json";
+import december15Round2Json from "./review-manifest-middle-20261215-round2.json";
 import { readChoiceStockManifest } from "./manifest";
 import { collisionDecisions, type BankRow } from "./registration";
 import { loadStockReplay } from "./replay";
 
 const manifests = new Map(
-  [manifestJson, extensionJson, december15Json].map((raw) => {
-    const { manifestDigest, entries } = readChoiceStockManifest(raw);
-    return [
-      manifestDigest,
-      new Map(entries.map((recipe) => [recipe.id, recipe])),
-    ];
-  }),
+  [manifestJson, extensionJson, december15Json, december15Round2Json].map(
+    (raw) => {
+      const { manifestDigest, entries } = readChoiceStockManifest(raw);
+      return [
+        manifestDigest,
+        new Map(entries.map((recipe) => [recipe.id, recipe])),
+      ];
+    },
+  ),
 );
 const liveIds = [...manifests.values()].flatMap((entries) => [
   ...entries.keys(),

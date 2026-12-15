@@ -1,0 +1,347 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T05:18:51.091Z",
+  "entries": [
+    {
+      "id": "mcq-stock-0561b37363e67ab9fb4e8466adea625f3cdf82df33e3f224de4e2c049b3ee388",
+      "candidateDigest": "eb3883ac45ba6c126d409b32c90428b7ba1dd1f45596c916a8a95c1d951bdf9a",
+      "proofDigest": "f606e714d6a98e6c827ba1c28b916fb13460db9c93ff33ecd145ac6aa05d92a0",
+      "unit": {
+        "id": "359d4bdc-c93c-41e0-ac08-c93c56050614",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "공배수와 최소공배수"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-common-multiple-of-three-after-exactly-one-doubling",
+      "familyVersion": "1",
+      "seed": 232014960,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-06a1a033ec963bea449f448e2186dd5bf18e32b91520dd53c7dfc3b79faefc3e",
+      "candidateDigest": "01b6dfe3aabd3153e46a3c3074ccb923238cb984903ac4568e1325214610e389",
+      "proofDigest": "2dae50790a7c2ca340369f4b6acc75d141ff0653b4899ccd33120b2b11ab1b4c",
+      "unit": {
+        "id": "6badebaa-2ab6-4a95-aee6-17d0f7e843e3",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "공약수와 최대공약수"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-minimum-sum-compatible-with-three-pairwise-gcds",
+      "familyVersion": "1",
+      "seed": 1272785934,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-0a303a64578f0ca3ce20591674b3817c147e53f4a4ca8dd102965cd8e3c7d963",
+      "candidateDigest": "1537862030d8ed3963ef095bb714b7aba73cee84c5aa1e9ed222466f8628a503",
+      "proofDigest": "2644e9e78467559533e04af0eee1168749afcebd01a38282c3261feea4c1d7c2",
+      "unit": {
+        "id": "a1e32f75-aa48-4740-aa9e-935e1d02ae13",
+        "grade": "중3",
+        "chapter": "3. 이차방정식",
+        "section": "이차방정식의 근의 공식과 응용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-align-the-midpoint-of-reciprocal-roots",
+      "familyVersion": "1",
+      "seed": 1983379092,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-2db82be842fe929ade314e01ea07d35143ff78477681cd1a3f254d274ecb1a7e",
+      "candidateDigest": "63ea5e772912b15d71ce651a41c74d14739cd17aed616f4bf9b79e6b4e4a1679",
+      "proofDigest": "02111191122a9efffac9bac5bf73041792c4d0fa77ac2a1ede0e638fe2b73bb4",
+      "unit": {
+        "id": "d5a2925a-1191-4cb6-be1b-3aac59dbb59a",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "순환소수의 분수 표현"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-closest-two-digit-repeating-fraction-with-a-digit-condition",
+      "familyVersion": "1",
+      "seed": 1671023944,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-584f9ce7c0bd3387322a10a912e51ab5b6dfbf62be9d8cf9b1dd304a4ac1943d",
+      "candidateDigest": "f94a82dab35e0b28828bc5f742aef04690c8cd1c163c442ad4be12663edd8c07",
+      "proofDigest": "00b487cf926d940a402d86b6c6c276f528bfb840655c0950066fd4d4f8e382f2",
+      "unit": {
+        "id": "044e4b67-5014-444d-8177-8efc976e3152",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "단항식의 곱셈과 나눗셈"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-count-exponents-for-a-sign-independent-of-variable-signs",
+      "familyVersion": "1",
+      "seed": 214726935,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-682393208191bd20864cac2e794f44c4055193288d907bc62bbca1febf55771f",
+      "candidateDigest": "3edc704455ebd30232d399e44f10d8dc1a71b6c96a79130424d0529bb8f89765",
+      "proofDigest": "fb1d69397432c11e9fcff4ba1291f9e520a26a88e6fac63378536ac5f1a49d54",
+      "unit": {
+        "id": "1682f01b-5293-4672-91cd-07fc02e305ac",
+        "grade": "중3",
+        "chapter": "1. 실수와 그 계산",
+        "section": "제곱근의 뜻과 성질"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-when-doubling-and-discarding-root-decimals-do-not-commute",
+      "familyVersion": "1",
+      "seed": 161579543,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-6e3462eb40e737157198442462447c3f3e0aa21a56582b713a321cfa524a8951",
+      "candidateDigest": "aef105a9ae891311a17d3f239158f92a6a0b29684233d5b5e30f7e38cca1c964",
+      "proofDigest": "0678326a25b8f9367e35ef68d72c97101031ed15efbeea35f9b08f072ae6ab45",
+      "unit": {
+        "id": "a1e32f75-aa48-4740-aa9e-935e1d02ae13",
+        "grade": "중3",
+        "chapter": "3. 이차방정식",
+        "section": "이차방정식의 근의 공식과 응용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-one-shared-root-for-an-integer-linear-coefficient",
+      "familyVersion": "1",
+      "seed": 913703134,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-77280d610f887b32f518d1ef0f7514f7ceb361e6b1dba40fa9c9b0baa5073227",
+      "candidateDigest": "2378dbbb0397c9c70d00cffd5d412ae27a572c99c264ca1ae0a3a8fdbe481b30",
+      "proofDigest": "7138cb48e2217bd9362c41509c6b6e93f90157bc1f01e9e3826e86cdda11a5e7",
+      "unit": {
+        "id": "359d4bdc-c93c-41e0-ac08-c93c56050614",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "공배수와 최소공배수"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-shortest-period-of-the-union-of-three-multiples",
+      "familyVersion": "1",
+      "seed": 219000955,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-79d4f04ef6c134d619d8a8afebb9bcd105c4825477fd47316437286a7faa1824",
+      "candidateDigest": "924a94dde60a1dafd6e262ee44252e49d0e56b7dbd5c360745e1b257b41ba8eb",
+      "proofDigest": "2297619769223784337f82057e2e250702233e6a89552348f648dca818dda806",
+      "unit": {
+        "id": "1682f01b-5293-4672-91cd-07fc02e305ac",
+        "grade": "중3",
+        "chapter": "1. 실수와 그 계산",
+        "section": "제곱근의 뜻과 성질"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-exactly-two-integer-square-root-iterations",
+      "familyVersion": "1",
+      "seed": 912821463,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-80360f55c90367314ed7edd3f33618fb8c5127e995a2a21f5d46f492f24431d2",
+      "candidateDigest": "b9a04474a45b6261d5d0759075eb5a06ea12a6c4e6435f193d1858d7f77e3e70",
+      "proofDigest": "cd1a880bca85262afb730b77f9f41175044155cd788db6ffef4c4f946bd53b18",
+      "unit": {
+        "id": "a1e32f75-aa48-4740-aa9e-935e1d02ae13",
+        "grade": "중3",
+        "chapter": "3. 이차방정식",
+        "section": "이차방정식의 근의 공식과 응용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-product-of-two-images-of-quadratic-roots",
+      "familyVersion": "1",
+      "seed": 1743232686,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-82ec47b29c6853ff850b3448a31efee498093b1c54a18c88f78c25d693806178",
+      "candidateDigest": "adaa04e420a82cd61fbdaec42ac536b0feb0b063c813ac6b1b8f6ee3eb0c633b",
+      "proofDigest": "a3bc6c69ca1337add791537f0f059076a761ec80c1e2d357e76352a375c7e955",
+      "unit": {
+        "id": "359d4bdc-c93c-41e0-ac08-c93c56050614",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "공배수와 최소공배수"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-offset-signals-with-an-open-start-and-closed-end",
+      "familyVersion": "1",
+      "seed": 915018659,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-9403c4804591f53774ab9a9037da6b940b87f167d7cba34ab909edc77a256b95",
+      "candidateDigest": "b17897871bcf07909b50a2563d51c525d2c2780e403d9f83ea8533fc6a464947",
+      "proofDigest": "2eccf6a879bd874326366f53994be98bce51d463688e6f58a70cc187b1bd22fa",
+      "unit": {
+        "id": "6badebaa-2ab6-4a95-aee6-17d0f7e843e3",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "공약수와 최대공약수"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-maximize-common-group-size-by-transferring-stock",
+      "familyVersion": "1",
+      "seed": 852901057,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-b3bea5d3ac7a7230412faa1923de5df4e490eb922a68ae11bd57636f680235ab",
+      "candidateDigest": "910bd0d07a0bd382e57291547101997c211ceb0040b617dda75d768435292879",
+      "proofDigest": "2717cf6bd61724a9977fbdc0f61736b34a90d7d4a2bc87a5e7eafd741bf176a9",
+      "unit": {
+        "id": "d5a2925a-1191-4cb6-be1b-3aac59dbb59a",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "순환소수의 분수 표현"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-three-digit-periods-whose-product-terminates",
+      "familyVersion": "1",
+      "seed": 1418759560,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-b664d232e631402db89bd3f74eddf4e79dff7cfa972a1b7fd62e39779a86c1ad",
+      "candidateDigest": "f1efde8af4ed5d2e7e385c15c6c29dc0ae079e8612a846bf0ed02cce94cdcbcd",
+      "proofDigest": "d38a86af22ffe60b8aed076f4614e80f401258b9f70f40d880559f449d315e98",
+      "unit": {
+        "id": "a1e32f75-aa48-4740-aa9e-935e1d02ae13",
+        "grade": "중3",
+        "chapter": "3. 이차방정식",
+        "section": "이차방정식의 근의 공식과 응용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-both-roots-in-an-asymmetric-open-interval",
+      "familyVersion": "1",
+      "seed": 1895313396,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-ba192653a2dbdc4025af82c7ad20e05e38a9d58614d183afbe6bc857cb95b6b7",
+      "candidateDigest": "0c16c47b37142c58b6543c67a2c80e9591876261a2ac0a37936a4ba9c015b07e",
+      "proofDigest": "9e57aa2596db57dbaddc6df9ad336e093bf17eb8c3c60341329f7f98afb95d62",
+      "unit": {
+        "id": "d5a2925a-1191-4cb6-be1b-3aac59dbb59a",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "순환소수의 분수 표현"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-first-truncation-within-an-exact-fractional-error",
+      "familyVersion": "1",
+      "seed": 403064352,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-c87894b469ccfa85ff296e7ef67d96ee7a7d60fdb93a4e000f9217191720c0a7",
+      "candidateDigest": "cb8ac9ec0da8835d5fd53e4b3f5424cf968cc5d2959bca74d1342f964be34ec7",
+      "proofDigest": "d088d124bcf2544ac6b7bfb14f9ff14457677a2f01833c797ed870321f0277e6",
+      "unit": {
+        "id": "6badebaa-2ab6-4a95-aee6-17d0f7e843e3",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "공약수와 최대공약수"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-square-tiling-around-an-offset-rectangle",
+      "familyVersion": "1",
+      "seed": 1022957904,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-d59db1bc38f4872c1c1a9a1beb638286407851d336e61836db288054c6faf0a7",
+      "candidateDigest": "2240a6d9d49eebe29f68c85cb602a21ab6c092ca61860325564e0f0d13f8a88b",
+      "proofDigest": "22a5a9288e577ab1e101bbb2a86b76504d53e5541ed5e1b09069031cfba0d038",
+      "unit": {
+        "id": "6badebaa-2ab6-4a95-aee6-17d0f7e843e3",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "공약수와 최대공약수"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-compare-common-group-sizes-after-removing-one-row",
+      "familyVersion": "1",
+      "seed": 384533391,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-e6cfb4357aa0dca02e005e03ffe2cbced37d2a5456429fc33e31b334c8e17f3e",
+      "candidateDigest": "84b684b5279c70d3cafb7c155ea733a5a90189a5cd7c3d757ac374487db6dba4",
+      "proofDigest": "6788754c6dd6c0520d76345030c65c82d693780eed16bb0f3308a1e48502fa2c",
+      "unit": {
+        "id": "044e4b67-5014-444d-8177-8efc976e3152",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "단항식의 곱셈과 나눗셈"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-factor-a-monomial-with-asymmetric-conditions-on-both-factors",
+      "familyVersion": "1",
+      "seed": 1053668827,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-f5f62c01e05e5cd5e2cfced14ea8656cd7ec13a998aeb5f042be010f19cd7628",
+      "candidateDigest": "0b982080fe9e28780ae14932330306b8366964e35681893aab96f736d3b80b2c",
+      "proofDigest": "3727dbbdb33bf192edb48c5df27afb43d3ae764807e02d0a95ff3cee121e7322",
+      "unit": {
+        "id": "044e4b67-5014-444d-8177-8efc976e3152",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "단항식의 곱셈과 나눗셈"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-balance-given-monomial-values-to-get-a-third",
+      "familyVersion": "1",
+      "seed": 1065701232,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-fb31c6f6c882b821703ed0741c06a6f07c99a0ac0279304d4c2327a2b4d4411b",
+      "candidateDigest": "dde08eb5d9526817796d4d8d8a6418075581f77f726c8be60bbc71b061e52fee",
+      "proofDigest": "b309656f9eff9ed132f361a8e4d104ac9129a1c2c3163a904d29ba21474d9d34",
+      "unit": {
+        "id": "044e4b67-5014-444d-8177-8efc976e3152",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "단항식의 곱셈과 나눗셈"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-fractional-coefficient-with-no-letters-in-the-denominator",
+      "familyVersion": "1",
+      "seed": 2017274986,
+      "variant": 0,
+      "origin": "separately-authored"
+    }
+  ],
+  "manifestDigest": "beeb477dd61fbd2c13ab1cde2a7500a0a5edd2c65da5fc30ac16298e368e521c"
+}
