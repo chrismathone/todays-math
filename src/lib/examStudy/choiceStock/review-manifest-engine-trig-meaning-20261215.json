@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T12:13:35.439Z",
+  "entries": [
+    {
+      "id": "mcq-stock-956106835402b64b55f59ddcea91c07ea3a1ea96d85d49564e267a6812ff3510",
+      "candidateDigest": "744d30dd6466f534ef8d1b95238059ca830190f0f986bf3b6d3d881bc67f9523",
+      "proofDigest": "60351970a9d94aa4636810f300e8c478d2cc917f7cd4cc0033d19ba6d8b1ae48",
+      "unit": {
+        "id": "3e93bf73-4493-4299-b8a3-c4f5247e4413",
+        "grade": "중3",
+        "chapter": "5. 삼각비",
+        "section": "삼각비의 뜻"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:right-triangle-perimeter-from-bisected-angle-sine",
+      "familyVersion": "1",
+      "seed": 70102541,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-e40415a247dff0aef18c04a85ab2fa6e5ad8c5d767593d9d141ea3691753f02e",
+      "candidateDigest": "0ff3f214f004e311eb0616d44f344fabaf8e8c15c9e665767fe855897aa1cc2e",
+      "proofDigest": "028c856e3a3604967d749f1545f4d487d553d408dfab65acab5edb32977dec25",
+      "unit": {
+        "id": "3e93bf73-4493-4299-b8a3-c4f5247e4413",
+        "grade": "중3",
+        "chapter": "5. 삼각비",
+        "section": "삼각비의 뜻"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:fixed-sine-and-circle-intersections-on-ray",
+      "familyVersion": "1",
+      "seed": 1279679377,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "1c3f91325b0f8a36289e5420332ca44a86608514033255a81033ad4c23f14a6d"
+}
