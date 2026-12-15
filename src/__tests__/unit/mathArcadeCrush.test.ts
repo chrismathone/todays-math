@@ -945,7 +945,7 @@ describe("덤 점수 — 콤보 · 한번에 · 연쇄(원장님 12-15)", () => 
     expect(again).toMatchObject({ kind: "lit", comboBonus: 0 });
   });
 
-  it("콤보 덤은 열 번째부터 더 오르지 않는다", () => {
+  it("콤보 덤은 열한 번째(+100)부터 더 오르지 않는다", () => {
     expect(
       [1, 2, 3, 10, 11, 12, 30].map((combo) => crushComboPoints(combo)),
     ).toEqual([0, 10, 20, 90, 100, 100, 100]);
