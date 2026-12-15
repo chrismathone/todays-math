@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 18,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-inequality-endpoint-inclusion",
+      "reasoning-m2-basic-inequality-translate-both-sides"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "0f2df38baf21f049e992b7282b9234f99003b1792da78f93bee076890a41d8a5",
+  "itemIds": [
+    "exam-study:cdf2b8dc8283312bcac1d8867435454e",
+    "exam-study:b51af06f14fff53d79b3ac1993fb20a7"
+  ]
+}

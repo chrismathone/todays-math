@@ -1,0 +1,68 @@
+[
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 1,
+    "digest": "09d57c3bda977f98d7c1728235e810a9c461f41073f00b9e8fd29c7bd75e2e2c",
+    "counts": {
+      "reasoning-m2-basic-inequality-endpoint-inclusion": 4,
+      "reasoning-m2-basic-inequality-translate-both-sides": 3,
+      "reasoning-m2-lesson-access-negative-direction": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 18,
+    "digest": "f5d07bf2609af5442900f83d7606ea2df28184377fc0cfad5d301eb37d7721db",
+    "counts": {
+      "reasoning-m2-lesson-access-negative-direction": 4,
+      "reasoning-m2-basic-inequality-translate-both-sides": 3,
+      "reasoning-m2-basic-inequality-endpoint-inclusion": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 79,
+    "digest": "0c66457e614335dfb53dd60292320f842e887e1a8c89155bd8b2fa0816da3e15",
+    "counts": {
+      "reasoning-m2-basic-inequality-endpoint-inclusion": 4,
+      "reasoning-m2-lesson-access-negative-direction": 3,
+      "reasoning-m2-basic-inequality-translate-both-sides": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 3,
+    "digest": "b7b1960467edb9df8896b83d4dc3c3e8f751afca01fc4ff75c9a35c4daf62477",
+    "counts": {
+      "reasoning-m2-basic-inequality-translate-both-sides": 4,
+      "reasoning-m2-basic-inequality-endpoint-inclusion": 3,
+      "reasoning-m2-lesson-access-negative-direction": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 37,
+    "digest": "10ccf85738383d402b3ea80512db9c8e457114e5c266c2ef18f868da8ff02e8e",
+    "counts": {
+      "reasoning-m2-basic-inequality-endpoint-inclusion": 4,
+      "reasoning-m2-lesson-access-negative-direction": 3,
+      "reasoning-m2-basic-inequality-translate-both-sides": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 102,
+    "digest": "dd63c848bd961450d3948bffecf45ab8b2b6bf6d9b55ba343df29526c09d5bb1",
+    "counts": {
+      "reasoning-m2-basic-inequality-endpoint-inclusion": 4,
+      "reasoning-m2-lesson-access-negative-direction": 3,
+      "reasoning-m2-basic-inequality-translate-both-sides": 3
+    }
+  }
+]
