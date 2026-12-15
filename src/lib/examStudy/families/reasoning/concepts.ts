@@ -1096,6 +1096,38 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
       "m3-06-03-c3",
     ],
     "reasoning-m3-stock-trig-two-routes-synchronized-height": ["m3-05-03-c1"],
+    "reasoning-m3-stock-trig-opposite-rays-perpendicular": [
+      "m3-05-01-c1",
+      "m3-05-01-c8",
+    ],
+    "reasoning-m3-stock-trig-projection-shortfall-equation": [
+      "m3-05-01-c1",
+      "m3-05-01-c3",
+    ],
+    "reasoning-m3-stock-trig-fifteen-from-triangle-area": [
+      "m3-05-02-c3",
+      "m3-05-02-c7",
+    ],
+    "reasoning-m3-stock-inscribed-common-chord-centers": [
+      "m3-06-03-c2",
+      "m3-06-03-c3",
+    ],
+    "reasoning-m3-stock-inscribed-area-observers-tangent-limit": [
+      "m3-06-03-c2",
+      "m3-06-03-c3",
+    ],
+    "reasoning-m3-stock-quadratic-single-wrong-reading": [
+      "m3-04-02-c1",
+      "m3-04-02-c7",
+    ],
+    "reasoning-m3-stock-quadratic-vertex-trace-from-linear-coefficient": [
+      "m3-04-02-c3",
+      "m3-04-02-c5",
+    ],
+    "reasoning-m3-stock-trig-supplementary-parallelogram-diagonal": [
+      "m3-05-03-c5",
+      "m3-05-03-c7",
+    ],
   };
 
 export function conceptsOfStrategy(familyId: string): readonly string[] {

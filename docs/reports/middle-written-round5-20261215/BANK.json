@@ -1,0 +1,224 @@
+{
+  "observedAt": "2026-12-15T06:07:07.578Z",
+  "isolation": "repeatable read, read only",
+  "eligibleStatements": 1419,
+  "unclassified": 0,
+  "cells": [
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+      "difficulty": "기본",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+      "difficulty": "응용",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+      "difficulty": "심화하",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+      "difficulty": "심화중",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+      "difficulty": "심화상",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 값",
+      "difficulty": "기본",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 값",
+      "difficulty": "응용",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 값",
+      "difficulty": "심화하",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 값",
+      "difficulty": "심화중",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 값",
+      "difficulty": "심화상",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "기본",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "응용",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화하",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화중",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화상",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::4. 이차함수::이차함수 y=ax^2+bx+c의 그래프",
+      "difficulty": "기본",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::4. 이차함수::이차함수 y=ax^2+bx+c의 그래프",
+      "difficulty": "응용",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::4. 이차함수::이차함수 y=ax^2+bx+c의 그래프",
+      "difficulty": "심화하",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::4. 이차함수::이차함수 y=ax^2+bx+c의 그래프",
+      "difficulty": "심화중",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::4. 이차함수::이차함수 y=ax^2+bx+c의 그래프",
+      "difficulty": "심화상",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 활용",
+      "difficulty": "기본",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 활용",
+      "difficulty": "응용",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 활용",
+      "difficulty": "심화하",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 활용",
+      "difficulty": "심화중",
+      "bankRows": 0,
+      "distinctBank": 0
+    },
+    {
+      "lessonKey": "중3::5. 삼각비::삼각비의 활용",
+      "difficulty": "심화상",
+      "bankRows": 0,
+      "distinctBank": 0
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "reasoning:00379ace7a3626fa9572d42dc0ab87676e2ad5f197b9fb5eafcd57d43df38f01",
+      "scanned": 264,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:be18344e93d12f66339684b8f8cfff8a4c82a3849f52dc4027c879c96c708596",
+      "scanned": 264,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:5bb19852c603c087f921c22f77eefcb2eaac33fc23135c43b421e1fa68f3cc8e",
+      "scanned": 217,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:f29e8f0322c6fd9d0f2487ed9e09af16d2b91eea0e8bc5549ab8c7bfdd048e28",
+      "scanned": 336,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:ce73fbb549ac0d9993e64e03f29e6aec2f108cbb562e8c4fde7da9e660bfa750",
+      "scanned": 336,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:d4718b5d293b5052a177a2a6e4735ba9ab1a0713b36f16c4e9d5e9c4733067cb",
+      "scanned": 274,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:a01f92c6224438d962c4f83fa2e438dc6878f604a7f91d9645baf457b703f66e",
+      "scanned": 274,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    },
+    {
+      "id": "reasoning:c5d5244e5bc5795cef2de4eea160dda564fcf23ffa485d60ce6bb830df845784",
+      "scanned": 328,
+      "numericStem": 0,
+      "wording": 0,
+      "diagram": 0,
+      "taskShape": 0
+    }
+  ]
+}

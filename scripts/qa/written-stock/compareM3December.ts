@@ -18,6 +18,7 @@ import { candidateId, lessons, lessonTerms } from "./catalog";
 import { secondSubjects } from "./m3DecemberSecondShapes";
 import { thirdSubjects } from "./m3DecemberThirdShapes";
 import { fourthSubjects } from "./m3DecemberFourthShapes";
+import { fifthSubjects } from "./m3DecemberFifthShapes";
 import { writeArtifact } from "./review";
 import {
   matchesTaskShape,
@@ -28,10 +29,6 @@ import {
 
 const releasePath = "src/app/review/stock/release-20261214.json";
 const [mode, output, selection, parallelChoicePath] = process.argv.slice(2);
-const second = selection === "round2";
-const third = selection === "round3";
-const fourth = selection === "round4";
-const followUp = second || third || fourth;
 const subjects = [
   [
     algebra.border,
@@ -182,40 +179,45 @@ const subjects = [
   ],
 ] as const;
 
-const targets = (
-  fourth
-    ? fourthSubjects
-    : third
-      ? thirdSubjects
-      : second
-        ? secondSubjects
-        : subjects
-).map(([author, lessonCode, relation, unknown, inference]) => {
-  const cues: CueGroups = [relation, unknown, inference];
-  const family = createReasoningFamily(author);
-  const draft = family.generate(0, 0);
-  const id = candidateId(family, draft);
-  const proof = verifyDraft(family, draft);
-  assert(
-    proof.valid &&
-      proof.checks.includes("independent-solution") &&
-      proof.checks.includes("native-rubric"),
-    author.id,
-  );
-  const lessonKey = lessons.find(
-    (key) => key.startsWith("중3::") && key.endsWith("::" + author.section),
-  );
-  assert(lessonKey && matchesTaskShape(cues, draft.content), author.id);
-  return {
-    author,
-    lessonCode,
-    id,
-    draft,
-    lessonKey,
-    cues,
-    keys: statementKeys(draft),
-  };
-});
+const batches = [
+  subjects,
+  secondSubjects,
+  thirdSubjects,
+  fourthSubjects,
+  fifthSubjects,
+];
+const roundMatch = /^round([2-9])$/u.exec(selection ?? "");
+const batchIndex = roundMatch ? Number(roundMatch[1]) - 1 : 0;
+assert(batchIndex < batches.length, "Unknown written review batch.");
+const followUp = batchIndex > 0;
+const targets = batches[batchIndex].map(
+  ([author, lessonCode, relation, unknown, inference]) => {
+    const cues: CueGroups = [relation, unknown, inference];
+    const family = createReasoningFamily(author);
+    const draft = family.generate(0, 0);
+    const id = candidateId(family, draft);
+    const proof = verifyDraft(family, draft);
+    assert(
+      proof.valid &&
+        proof.checks.includes("independent-solution") &&
+        proof.checks.includes("native-rubric"),
+      author.id,
+    );
+    const lessonKey = lessons.find(
+      (key) => key.startsWith("중3::") && key.endsWith("::" + author.section),
+    );
+    assert(lessonKey && matchesTaskShape(cues, draft.content), author.id);
+    return {
+      author,
+      lessonCode,
+      id,
+      draft,
+      lessonKey,
+      cues,
+      keys: statementKeys(draft),
+    };
+  },
+);
 
 const endpoint = {
   method: "POST",
@@ -282,14 +284,9 @@ async function main() {
     "A parallel choice shares a target lesson. Include its release to replay and compare its prompts.",
   );
   const priorIds = new Set(
-    (fourth
-      ? [...subjects, ...secondSubjects, ...thirdSubjects]
-      : third
-        ? [...subjects, ...secondSubjects]
-        : second
-          ? subjects
-          : []
-    ).map(([author]) => author.id),
+    batches
+      .slice(0, batchIndex)
+      .flatMap((batch) => batch.map(([author]) => author.id)),
   );
   const prepared: {
     id: string;

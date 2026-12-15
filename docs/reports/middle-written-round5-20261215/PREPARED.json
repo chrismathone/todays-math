@@ -1,0 +1,276 @@
+{
+  "release": {
+    "written": 992,
+    "choice": 307,
+    "signature": "cbaeaedc6899aed2859f30652c71189e093a6353b07f9432b9a19edd7ab5e890",
+    "relevantWritten": 91,
+    "priorWritten": 57,
+    "newestChoice": 19,
+    "newestChoiceLessons": [
+      "중1::2. 정수와 유리수::유리수의 곱셈",
+      "중1::2. 정수와 유리수::유리수의 덧셈과 뺄셈",
+      "중2::1. 수와 식::다항식의 곱셈과 나눗셈",
+      "중2::1. 수와 식::순환소수를 포함한 식의 계산",
+      "중3::1. 실수와 그 계산::근호를 포함한 식의 계산",
+      "중3::2. 다항식의 곱셈과 인수분해::인수분해"
+    ],
+    "newestChoiceManifestDigest": "0e2348f9e2d174634d367a18047e623caa8208f8f6b5179c40a7cc9623ca14d0",
+    "parallelChoice": {
+      "count": 18,
+      "manifestDigest": "4926c8e700f74679349f241af66394db0046b5553e71c521e94969470e7d2bf6",
+      "lessons": [
+        "중1::2. 정수와 유리수::유리수의 나눗셈",
+        "중1::3. 방정식::문자의 사용과 식의 값",
+        "중2::2. 부등식::부등식",
+        "중2::2. 부등식::일차부등식의 풀이",
+        "중3::3. 이차방정식::이차방정식의 활용",
+        "중3::4. 이차함수::이차함수와 그래프"
+      ]
+    }
+  },
+  "comparisons": [
+    {
+      "familyId": "reasoning-m3-stock-trig-opposite-rays-perpendicular",
+      "id": "reasoning:00379ace7a3626fa9572d42dc0ab87676e2ad5f197b9fb5eafcd57d43df38f01",
+      "lessonCode": "J30501",
+      "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "탄젠트",
+          "사인",
+          "수선의 발"
+        ],
+        [
+          "수직인지",
+          "\\\\overline\\{\\\\mathrm\\{HK\\}\\}"
+        ],
+        [
+          "반대쪽",
+          "같은 수직 단면"
+        ]
+      ],
+      "writtenCompared": 5,
+      "priorWrittenCompared": 57,
+      "choiceCompared": 1,
+      "newestChoiceCompared": 0,
+      "peerCompared": 7,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-trig-projection-shortfall-equation",
+      "id": "reasoning:be18344e93d12f66339684b8f8cfff8a4c82a3849f52dc4027c879c96c708596",
+      "lessonCode": "J30501",
+      "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "빗변",
+          "직각변",
+          "길이 차"
+        ],
+        [
+          "탄젠트",
+          "사인"
+        ],
+        [
+          "두 배",
+          "영"
+        ]
+      ],
+      "writtenCompared": 5,
+      "priorWrittenCompared": 57,
+      "choiceCompared": 1,
+      "newestChoiceCompared": 0,
+      "peerCompared": 7,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-trig-fifteen-from-triangle-area",
+      "id": "reasoning:5bb19852c603c087f921c22f77eefcb2eaac33fc23135c43b421e1fa68f3cc8e",
+      "lessonCode": "J30502",
+      "lessonKey": "중3::5. 삼각비::삼각비의 값",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "30",
+          "45",
+          "수직선"
+        ],
+        [
+          "\\\\sin",
+          "넓이"
+        ],
+        [
+          "두 가지 밑변"
+        ]
+      ],
+      "writtenCompared": 7,
+      "priorWrittenCompared": 57,
+      "choiceCompared": 2,
+      "newestChoiceCompared": 0,
+      "peerCompared": 7,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-inscribed-common-chord-centers",
+      "id": "reasoning:f29e8f0322c6fd9d0f2487ed9e09af16d2b91eea0e8bc5549ab8c7bfdd048e28",
+      "lessonCode": "J30603",
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "공통인 현",
+          "두 원"
+        ],
+        [
+          "반지름",
+          "중심 사이 거리"
+        ],
+        [
+          "서로 반대쪽",
+          "\\\\angle.*\\\\angle"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 57,
+      "choiceCompared": 1,
+      "newestChoiceCompared": 0,
+      "peerCompared": 7,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-inscribed-area-observers-tangent-limit",
+      "id": "reasoning:ce73fbb549ac0d9993e64e03f29e6aec2f108cbb562e8c4fde7da9e660bfa750",
+      "lessonCode": "J30603",
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "원 위의 점",
+          "넓이"
+        ],
+        [
+          "개수",
+          "\\\\angle"
+        ],
+        [
+          "삼각형",
+          "반지름"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 57,
+      "choiceCompared": 1,
+      "newestChoiceCompared": 0,
+      "peerCompared": 7,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-quadratic-single-wrong-reading",
+      "id": "reasoning:d4718b5d293b5052a177a2a6e4735ba9ab1a0713b36f16c4e9d5e9c4733067cb",
+      "lessonCode": "J30402",
+      "lessonKey": "중3::4. 이차함수::이차함수 y=ax^2+bx+c의 그래프",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "이차함수",
+          "함숫값",
+          "기록"
+        ],
+        [
+          "틀린 입력",
+          "올바른 함숫값"
+        ],
+        [
+          "한 칸",
+          "다른 칸|다른 경우"
+        ]
+      ],
+      "writtenCompared": 8,
+      "priorWrittenCompared": 57,
+      "choiceCompared": 3,
+      "newestChoiceCompared": 0,
+      "peerCompared": 7,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-quadratic-vertex-trace-from-linear-coefficient",
+      "id": "reasoning:a01f92c6224438d962c4f83fa2e438dc6878f604a7f91d9645baf457b703f66e",
+      "lessonCode": "J30402",
+      "lessonKey": "중3::4. 이차함수::이차함수 y=ax^2+bx+c의 그래프",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "이차함수",
+          "실수.*b"
+        ],
+        [
+          "꼭짓점 전체",
+          "그래프의 식"
+        ],
+        [
+          "모든 점",
+          "높이가.*0"
+        ]
+      ],
+      "writtenCompared": 8,
+      "priorWrittenCompared": 57,
+      "choiceCompared": 3,
+      "newestChoiceCompared": 0,
+      "peerCompared": 7,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-trig-supplementary-parallelogram-diagonal",
+      "id": "reasoning:c5d5244e5bc5795cef2de4eea160dda564fcf23ffa485d60ce6bb830df845784",
+      "lessonCode": "J30503",
+      "lessonKey": "중3::5. 삼각비::삼각비의 활용",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "평행사변형",
+          "150"
+        ],
+        [
+          "대각선",
+          "제곱의 차"
+        ],
+        [
+          "넓이가 같은지",
+          "30"
+        ]
+      ],
+      "writtenCompared": 8,
+      "priorWrittenCompared": 57,
+      "choiceCompared": 1,
+      "newestChoiceCompared": 0,
+      "peerCompared": 7,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    }
+  ]
+}

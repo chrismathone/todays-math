@@ -6,6 +6,9 @@ import * as decemberSecondTrig from "./stock/m3DecemberSecondTrig";
 import * as decemberThirdCircles from "./stock/m3DecemberThirdCircles";
 import * as decemberThirdExtrema from "./stock/m3DecemberThirdExtrema";
 import * as decemberThirdTrig from "./stock/m3DecemberThirdTrig";
+import * as decemberFifthCircles from "./stock/m3DecemberFifthCircles";
+import * as decemberFifthGraphs from "./stock/m3DecemberFifthGraphs";
+import * as decemberFifthTrig from "./stock/m3DecemberFifthTrig";
 import * as decemberFourthCircles from "./stock/m3DecemberFourthCircles";
 import * as decemberFourthTrig from "./stock/m3DecemberFourthTrig";
 
@@ -71,4 +74,10 @@ export const m3DecemberThirdStockFamilies = [
 export const m3DecemberFourthStockFamilies = [
   ...Object.values(decemberFourthTrig),
   ...Object.values(decemberFourthCircles),
+];
+
+export const m3DecemberFifthStockFamilies = [
+  ...Object.values(decemberFifthTrig),
+  ...Object.values(decemberFifthCircles),
+  ...Object.values(decemberFifthGraphs),
 ];
