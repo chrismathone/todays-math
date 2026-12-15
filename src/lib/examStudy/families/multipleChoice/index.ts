@@ -23,6 +23,7 @@ import { M1_STATISTICS_UPPER_MCQ } from "./m1StatisticsUpper";
 import { M1_SOLIDS_UPPER_MCQ } from "./m1SolidsUpper";
 import { M1_UPPER_MCQ } from "./m1Upper";
 import { M2_LOWER_MCQ } from "./m2Lower";
+import { M2_ADVANCED_EQUATION_GRAPHS_MCQ } from "./m2AdvancedEquationGraphs";
 import { M2_FUNCTIONS_UPPER_MCQ } from "./m2FunctionsUpper";
 import { M2_INEQUALITIES_UPPER_MCQ } from "./m2InequalitiesUpper";
 import { M2_NUMBERS_UPPER_MCQ } from "./m2NumbersUpper";
@@ -76,6 +77,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M1_UPPER_MCQ,
   ...M2_LOWER_MCQ,
   ...M2_FUNCTIONS_UPPER_MCQ,
+  ...M2_ADVANCED_EQUATION_GRAPHS_MCQ,
   ...M2_INEQUALITIES_UPPER_MCQ,
   ...M2_NUMBERS_UPPER_MCQ,
   ...M2_PROBABILITY_CORE_MCQ,
