@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 12,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-basic-scatter-directions-by-group"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "13b1ea451105e2ab64aa040844d297a5683fdfd020cc1d0611062b0f2163a409",
+  "itemIds": [
+    "exam-study:eae58bece04df919b8a11e0b852829b3"
+  ]
+}

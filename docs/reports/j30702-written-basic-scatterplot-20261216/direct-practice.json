@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-scatter-coordinate-counterexample",
+        "reasoning-m3-basic-scatter-directions-by-group",
+        "reasoning-m3-lesson-trend"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "4bfde38e47d2524b5864d4fedb9c212f72aaaa96baba404770804b12ccb37c1a",
+    "counts": {
+      "reasoning-m3-basic-scatter-coordinate-counterexample": 4,
+      "reasoning-m3-basic-scatter-directions-by-group": 3,
+      "reasoning-m3-lesson-trend": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-scatter-coordinate-counterexample",
+      "reasoning-m3-basic-scatter-directions-by-group",
+      "reasoning-m3-lesson-trend"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-scatter-coordinate-counterexample",
+        "reasoning-m3-basic-scatter-directions-by-group",
+        "reasoning-m3-lesson-trend"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "4f5f16ed8ddeec162320e21ac01a949b421fa49f5d5f2b36cc67cce7e3b25612",
+    "counts": {
+      "reasoning-m3-lesson-trend": 4,
+      "reasoning-m3-basic-scatter-coordinate-counterexample": 3,
+      "reasoning-m3-basic-scatter-directions-by-group": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-trend",
+      "reasoning-m3-basic-scatter-coordinate-counterexample",
+      "reasoning-m3-basic-scatter-directions-by-group"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-scatter-coordinate-counterexample",
+        "reasoning-m3-basic-scatter-directions-by-group",
+        "reasoning-m3-lesson-trend"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "a9fdc74387f54a5cf5cf24a23584425a79ced7d09893ab5a5347d32979a155f0",
+    "counts": {
+      "reasoning-m3-lesson-trend": 4,
+      "reasoning-m3-basic-scatter-coordinate-counterexample": 3,
+      "reasoning-m3-basic-scatter-directions-by-group": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-trend",
+      "reasoning-m3-basic-scatter-coordinate-counterexample",
+      "reasoning-m3-basic-scatter-directions-by-group"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-scatter-coordinate-counterexample",
+        "reasoning-m3-basic-scatter-directions-by-group",
+        "reasoning-m3-lesson-trend"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "75399f741d433034c210fbc6faf0efe83e2e3c9ef6fd3bd1243f3a20e522b4fb",
+    "counts": {
+      "reasoning-m3-lesson-trend": 4,
+      "reasoning-m3-basic-scatter-directions-by-group": 3,
+      "reasoning-m3-basic-scatter-coordinate-counterexample": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-trend",
+      "reasoning-m3-basic-scatter-directions-by-group",
+      "reasoning-m3-basic-scatter-coordinate-counterexample"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-scatter-coordinate-counterexample",
+        "reasoning-m3-basic-scatter-directions-by-group",
+        "reasoning-m3-lesson-trend"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "ef7d60395d79af15631bc2e45c144fd247611acd44ef2a502416683df1cb9f20",
+    "counts": {
+      "reasoning-m3-basic-scatter-coordinate-counterexample": 4,
+      "reasoning-m3-lesson-trend": 3,
+      "reasoning-m3-basic-scatter-directions-by-group": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-scatter-coordinate-counterexample",
+      "reasoning-m3-lesson-trend",
+      "reasoning-m3-basic-scatter-directions-by-group"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-scatter-coordinate-counterexample",
+        "reasoning-m3-basic-scatter-directions-by-group",
+        "reasoning-m3-lesson-trend"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "825f021e17b6a121cfc071365a27b956ad2a0fcbccb980abbe828975dd332d68",
+    "counts": {
+      "reasoning-m3-basic-scatter-directions-by-group": 4,
+      "reasoning-m3-lesson-trend": 3,
+      "reasoning-m3-basic-scatter-coordinate-counterexample": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-scatter-directions-by-group",
+      "reasoning-m3-lesson-trend",
+      "reasoning-m3-basic-scatter-coordinate-counterexample"
+    ]
+  }
+]
