@@ -67,6 +67,8 @@ function fixture(
 const board = () => screen.getByRole("list", { name: "계산 블록 판" });
 const input = () => screen.getByRole("textbox", { name: "계산 답" });
 const submit = () => screen.getByRole("button", { name: "입력" });
+const bonus = (kind: "combo" | "many" | "chain") =>
+  document.querySelector(`[data-crush-bonus="${kind}"]`);
 
 beforeEach(() => vi.mocked(crushStart).mockReset());
 afterEach(() => {
@@ -112,6 +114,23 @@ describe("계산 블록 깨기 화면", () => {
     );
     expect(input()).toHaveValue("");
     expect(input()).toHaveFocus();
+  });
+
+  it("터지지 않아도 콤보 2부터 보너스 문구를 잠깐 보인다", () => {
+    vi.useFakeTimers();
+    fixture(BLOCKS.map((block) => [block]));
+    render(<CrushGame grade="초3" seed={1} onDone={vi.fn()} />);
+    fireEvent.change(input(), { target: { value: "2" } });
+    fireEvent.submit(input().closest("form")!);
+    expect(bonus("combo")).toBeNull();
+    fireEvent.change(input(), { target: { value: "7" } });
+    fireEvent.submit(input().closest("form")!);
+    expect(bonus("combo")).toHaveTextContent("콤보 2 +10");
+    expect(bonus("combo")).toHaveAttribute("data-level", "2");
+    expect(bonus("combo")).toHaveAttribute("data-tier", "1");
+    expect(bonus("many")).toBeNull();
+    act(() => vi.advanceTimersByTime(700));
+    expect(bonus("combo")).toBeNull();
   });
 
   it("마지막 답에 묶음이 터지고 계기는 올라가며 판과 입력 요소를 유지한다", async () => {
@@ -176,21 +195,67 @@ describe("계산 블록 깨기 화면", () => {
       if (!reduce) {
         expect(score).toHaveTextContent("30");
         expect(within(board()).getAllByRole("listitem")).toHaveLength(6);
-        expect(screen.queryByText("연쇄 2")).toBeNull();
+        expect(bonus("chain")).toBeNull();
         expect(input()).toHaveAttribute("readonly");
         expect(input()).toHaveFocus();
         act(() => vi.advanceTimersByTime(420));
-        expect(screen.getByText("연쇄 2")).toBeVisible();
+        expect(bonus("chain")).toBeVisible();
+        expect(bonus("chain")).toHaveTextContent("연쇄 2 +30");
+        expect(bonus("chain")).toHaveAttribute("data-level", "2");
+        expect(bonus("chain")).toHaveAttribute("data-tier", "1");
         expect(within(board()).getAllByRole("listitem")).toHaveLength(3);
         expect(score).toHaveTextContent("90");
         act(() => vi.advanceTimersByTime(420));
+      } else {
+        expect(bonus("chain")).toHaveTextContent("연쇄 2 +30");
+        act(() => vi.advanceTimersByTime(510));
       }
-      expect(screen.queryByText("연쇄 2")).toBeNull();
+      expect(bonus("chain")).toBeNull();
       expect(within(board()).queryAllByRole("listitem")).toHaveLength(0);
       expect(input()).not.toHaveAttribute("readonly");
       expect(score).toHaveTextContent("90");
     },
   );
+
+  it("넷을 한 번에 깨는 두 번째 단계에서 해당 정답의 세 덤을 같이 보인다", () => {
+    vi.useFakeTimers();
+    const tile = (
+      id: number,
+      color: CrushBlock["color"],
+      lit = true,
+    ): CrushBlock => ({
+      id,
+      color,
+      lit,
+      litAtMs: lit ? 0 : undefined,
+      item: { text: `${id}+${id}`, answer: id * 2, kind: "test" },
+    });
+    fixture(
+      [
+        [tile(1, "red"), tile(2, "blue"), tile(3, "blue")],
+        [
+          tile(4, "red", false),
+          tile(5, "red"),
+          tile(6, "red"),
+          tile(7, "blue"),
+          tile(8, "blue"),
+        ],
+      ],
+      { combo: 2 },
+    );
+    render(<CrushGame grade="초3" seed={1} onDone={vi.fn()} />);
+    fireEvent.change(input(), { target: { value: "8" } });
+    fireEvent.submit(input().closest("form")!);
+    expect(bonus("many")).toHaveTextContent("한번에 4개 +20");
+    expect(bonus("many")).toHaveAttribute("data-level", "4");
+    expect(bonus("many")).toHaveAttribute("data-tier", "1");
+    expect(bonus("chain")).toBeNull();
+    expect(bonus("combo")).toBeNull();
+    act(() => vi.advanceTimersByTime(420));
+    expect(bonus("many")).toHaveTextContent("한번에 4개 +20");
+    expect(bonus("chain")).toHaveTextContent("연쇄 2 +80");
+    expect(bonus("combo")).toHaveTextContent("콤보 3 +20");
+  });
 
   // 원장님 2026-12-14 «색상 섞인 블록도 있어서 두세가지 색상을 같이 커버하는 블록도».
   it("섞인 블록은 색마다 조각을 그리고 «빨강 · 파랑 섞임»으로 읽힌다 · 두 묶음이 함께 터져도 블록은 한 번씩 센다", () => {
@@ -235,6 +300,9 @@ describe("계산 블록 깨기 화면", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "블록 5개가 터졌어요 +120 · 한번에 +60",
     );
+    expect(bonus("many")).toHaveTextContent("한번에 5개 +60");
+    expect(bonus("many")).toHaveAttribute("data-level", "5");
+    expect(bonus("many")).toHaveAttribute("data-tier", "2");
     // 섞인 블록에는 함께 터지는 묶음 색(빨강 — 먼저 찾은 묶음)이 차오르고, 한 색 블록에는 없다.
     expect(
       [...tile("3+3").querySelectorAll("[data-color]")].map((slice) =>

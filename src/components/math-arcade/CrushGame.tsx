@@ -91,6 +91,7 @@ type Feedback = {
   text: string;
   kind: "miss" | "lit" | "burst";
   stages: CrushBurstStage[];
+  combo?: { level: number; points: number };
 };
 type Scene = {
   state: CrushState;
@@ -104,6 +105,10 @@ function feedbackFor(
   id: number,
   previous: CrushState,
 ): Feedback {
+  const combo =
+    result.kind !== "miss" && result.comboBonus > 0
+      ? { level: result.state.combo, points: result.comboBonus }
+      : undefined;
   switch (result.kind) {
     case "miss":
       return {
@@ -118,6 +123,7 @@ function feedbackFor(
         kind: "lit",
         text: `${result.block.item.text} 블록이 켜졌어요${comboText(result.state, result.comboBonus)}`,
         stages: [],
+        combo,
       };
     case "burst":
       return {
@@ -129,6 +135,7 @@ function feedbackFor(
           comboText(result.state, result.comboBonus) +
           (result.refilled.length ? " · 새 줄이 내려왔어요" : ""),
         stages: result.stages,
+        combo,
       };
   }
 }
@@ -204,6 +211,191 @@ function cellStyle(
     "--row": row,
     ...(fade ? { "--fade": fade.toFixed(3) } : {}),
   } as CSSProperties;
+}
+
+function clearedCells(stage?: CrushBurstStage) {
+  return [
+    ...new Map(
+      stage?.groups.flat().map((cell) => [cell.block.id, cell]),
+    ).values(),
+  ];
+}
+
+function clearBounds(cells: readonly CrushPosition[]) {
+  return {
+    left: Math.min(...cells.map(({ column }) => column)),
+    right: Math.max(...cells.map(({ column }) => column)) + 1,
+    top: CRUSH_ROWS - 1 - Math.max(...cells.map(({ row }) => row)),
+    bottom: CRUSH_ROWS - Math.min(...cells.map(({ row }) => row)),
+  };
+}
+
+type BonusKind = "combo" | "many" | "chain";
+const BONUS_LEVELS = {
+  combo: [2, 3, 5, 10],
+  many: [4, 5, 6, 7],
+  chain: [2, 3, 4],
+};
+// 글자를 읽을 만큼은 머문다. 한번에 · 연쇄는 그 터짐 단계(420ms)가 끝나면 함께 걷힌다.
+const BONUS_DURATION = {
+  combo: [700, 760, 840, 920],
+  many: [400, 410, 420, 420],
+  chain: [400, 410, 420],
+};
+const bonusTier = (kind: BonusKind, level: number) =>
+  BONUS_LEVELS[kind].findLastIndex((threshold) => level >= threshold) + 1;
+
+/** Put the wave caption above the clear, or in the upper-left rail when the stack reaches it. */
+function placeManyBonus(
+  element: HTMLSpanElement,
+  bounds: ReturnType<typeof clearBounds>,
+) {
+  const field = element.parentElement;
+  const board = field?.querySelector("[data-arcade-rect='board']");
+  if (!field || !board) return;
+  const rail = Number.parseFloat(
+    getComputedStyle(field).getPropertyValue("--fx-rail"),
+  );
+  const wave = element.getBoundingClientRect();
+  const frame = field.getBoundingClientRect();
+  const grid = board.getBoundingClientRect();
+  const x = frame.left + field.clientLeft;
+  const y = frame.top + field.clientTop;
+  const cellWidth = grid.width / CRUSH_COLUMNS;
+  const cellHeight = grid.height / CRUSH_ROWS;
+  const hitX = grid.left - x + ((bounds.left + bounds.right) / 2) * cellWidth;
+  const hitTop = grid.top - y + bounds.top * cellHeight;
+  const tiles = [...board.children]
+    .map((tile) => tile.getBoundingClientRect())
+    .filter((tile) => tile.bottom > y + rail);
+  let best: { left: number; top: number; distance: number } | undefined;
+  for (const offset of [0, -1, 1, -2, 2]) {
+    const left = Math.max(
+      5,
+      Math.min(
+        hitX + offset * cellWidth - wave.width / 2,
+        field.clientWidth - wave.width - 5,
+      ),
+    );
+    const top =
+      Math.min(
+        hitTop,
+        ...tiles
+          .filter(
+            (tile) =>
+              tile.left - x < left + wave.width + 4 &&
+              tile.right - x > left - 4,
+          )
+          .map((tile) => Math.max(tile.top - y, rail)),
+      ) -
+      wave.height -
+      6;
+    if (top < rail) continue;
+    const distance = hitTop - top + Math.abs(left + wave.width / 2 - hitX);
+    if (!best || distance < best.distance) best = { left, top, distance };
+  }
+  element.style.setProperty("--fx-many-x", `${best?.left ?? 4}px`);
+  element.style.setProperty("--fx-many-y", `${best?.top ?? 3}px`);
+}
+
+function BonusPlate({
+  kind,
+  level,
+  points,
+  reduceMotion,
+  bounds,
+}: {
+  kind: BonusKind;
+  level: number;
+  points: number;
+  reduceMotion: boolean;
+  bounds?: ReturnType<typeof clearBounds>;
+}) {
+  const plate = useRef<HTMLSpanElement>(null);
+  const [visible, setVisible] = useState(true);
+  const tier = bonusTier(kind, level);
+  const duration = reduceMotion
+    ? kind === "combo"
+      ? 320
+      : 510
+    : BONUS_DURATION[kind][tier - 1]!;
+  const label =
+    kind === "many"
+      ? `한번에 ${level}개`
+      : `${kind === "combo" ? "콤보" : "연쇄"} ${level}`;
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setVisible(false), duration);
+    return () => window.clearTimeout(timer);
+  }, [duration]);
+
+  const left = bounds?.left;
+  const right = bounds?.right;
+  const top = bounds?.top;
+  const bottom = bounds?.bottom;
+  useLayoutEffect(() => {
+    const element = plate.current;
+    const field = element?.parentElement;
+    if (
+      !element ||
+      !field ||
+      left === undefined ||
+      right === undefined ||
+      top === undefined ||
+      bottom === undefined
+    )
+      return;
+    const place = () => placeManyBonus(element, { left, right, top, bottom });
+    place();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(place);
+    observer.observe(field);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [left, right, top, bottom, visible]);
+
+  if (!visible) return null;
+  return (
+    <span
+      ref={plate}
+      className={s.bonus}
+      data-crush-bonus={kind}
+      data-level={level}
+      data-tier={tier}
+      aria-hidden="true"
+      style={{ "--fx-duration": `${duration}ms` } as CSSProperties}
+    >
+      <span className={s.bonusWords} data-crush-bonus-words="">
+        <strong>{label}</strong> <small>+{points}</small>
+      </span>
+    </span>
+  );
+}
+
+function ManyWave({ cells }: { cells: readonly CrushPosition[] }) {
+  const bounds = clearBounds(cells);
+  const col = 100 / CRUSH_COLUMNS;
+  const row = 100 / CRUSH_ROWS;
+  return cells.map(({ block, column, row: fromBottom }) => (
+    <span
+      key={block.id}
+      className={s.waveClip}
+      data-tier={bonusTier("many", cells.length)}
+      style={{
+        clipPath: `inset(${(CRUSH_ROWS - 1 - fromBottom) * row}% ${(CRUSH_COLUMNS - 1 - column) * col}% ${fromBottom * row}% ${column * col}%)`,
+      }}
+    >
+      <span
+        className={s.wave}
+        style={{
+          left: `${bounds.left * col}%`,
+          top: `${bounds.top * row}%`,
+          width: `${(bounds.right - bounds.left) * col}%`,
+          height: `${(bounds.bottom - bounds.top) * row}%`,
+        }}
+      />
+    </span>
+  ));
 }
 
 export function CrushGame({
@@ -356,10 +548,8 @@ export function CrushGame({
   );
   blocks.sort((a, b) => b.row - a.row || a.column - b.column);
   // 섞인 블록은 두 묶음에 함께 들 수 있다 — 터지는 블록은 한 번씩만.
-  const burstingIds = new Set<number>();
-  const bursting = (stage?.groups.flat() ?? []).filter(
-    ({ block }) => !burstingIds.has(block.id) && burstingIds.add(block.id),
-  );
+  const bursting = clearedCells(stage);
+  const burstingIds = new Set(bursting.map(({ block }) => block.id));
   // 섞인 블록이 터질 때는 함께 터지는 묶음의 색이 아래에서 차오른다(원장님 12-15).
   const fillColorOf = new Map<number, string>();
   for (const group of stage?.groups ?? []) {
@@ -370,8 +560,28 @@ export function CrushGame({
       if (crushColorsOf(block).length > 1 && !fillColorOf.has(block.id))
         fillColorOf.set(block.id, shared[0]);
   }
-  const chain =
-    stageIndex !== null && stageIndex > 0 && stage ? stageIndex + 1 : null;
+  // In reduced motion the board settles at once, so use the largest clear and last chain from this answer.
+  const stages = feedback?.stages ?? [];
+  const manyStage = reduceMotion
+    ? stages.reduce<CrushBurstStage | undefined>(
+        (largest, candidate) =>
+          candidate.manyBonus > (largest?.manyBonus ?? 0) ? candidate : largest,
+        undefined,
+      )
+    : stage;
+  const manyCells = reduceMotion ? clearedCells(manyStage) : bursting;
+  const chainStage = reduceMotion ? stages.at(-1) : stage;
+  const chainLevel = reduceMotion ? stages.length : (stageIndex ?? -1) + 1;
+  // Award the visible combo once. If this answer produces a stage with both other bonuses, show all three together.
+  const sharedBonusStage = stages.findIndex(
+    ({ chainBonus, manyBonus }) => chainBonus > 0 && manyBonus > 0,
+  );
+  const combo =
+    reduceMotion ||
+    !stages.length ||
+    stageIndex === Math.max(0, sharedBonusStage)
+      ? feedback?.combo
+      : undefined;
   const message = reason
     ? crushEndText(reason)
     : stage
@@ -423,74 +633,99 @@ export function CrushGame({
           score={score}
           ended={reason !== null}
         />
-        <div className={s.field}>
-          <ul
-            className={s.board}
-            role="list"
-            aria-label="계산 블록 판"
-            data-arcade-rect="board"
-          >
-            {blocks.map((cell) => {
-              const fade = fadeOf(cell.block, state.elapsedMs);
-              const colors = crushColorsOf(cell.block);
-              return (
-                <li
-                  key={cell.block.id}
-                  className={s.tile}
-                  data-color={cell.block.color}
-                  data-mix={colors.length > 1 ? colors.length : undefined}
-                  data-lit={cell.block.lit}
-                  data-dropped={cell.block.id > startingBlocks || undefined}
-                  data-bursting={burstingIds.has(cell.block.id) || undefined}
-                  data-fading={fade ? true : undefined}
-                  style={cellStyle(cell, fade)}
-                >
-                  {colors.length > 1 &&
-                    colors.map((color) => (
-                      <span
-                        key={color}
-                        className={s.slice}
-                        data-color={color}
-                        aria-hidden="true"
-                      />
-                    ))}
-                  {burstingIds.has(cell.block.id) &&
-                    fillColorOf.has(cell.block.id) && (
-                      <span
-                        className={s.fill}
-                        data-color={fillColorOf.get(cell.block.id)}
-                        aria-hidden="true"
-                      />
+        <div className={s.field} data-arcade-rect="field">
+          <div className={s.playfield}>
+            <ul
+              className={s.board}
+              role="list"
+              aria-label="계산 블록 판"
+              data-arcade-rect="board"
+            >
+              {blocks.map((cell) => {
+                const fade = fadeOf(cell.block, state.elapsedMs);
+                const colors = crushColorsOf(cell.block);
+                return (
+                  <li
+                    key={cell.block.id}
+                    className={s.tile}
+                    data-color={cell.block.color}
+                    data-mix={colors.length > 1 ? colors.length : undefined}
+                    data-lit={cell.block.lit}
+                    data-dropped={cell.block.id > startingBlocks || undefined}
+                    data-bursting={burstingIds.has(cell.block.id) || undefined}
+                    data-fading={fade ? true : undefined}
+                    style={cellStyle(cell, fade)}
+                  >
+                    {colors.length > 1 &&
+                      colors.map((color) => (
+                        <span
+                          key={color}
+                          className={s.slice}
+                          data-color={color}
+                          aria-hidden="true"
+                        />
+                      ))}
+                    {burstingIds.has(cell.block.id) &&
+                      fillColorOf.has(cell.block.id) && (
+                        <span
+                          className={s.fill}
+                          data-color={fillColorOf.get(cell.block.id)}
+                          aria-hidden="true"
+                        />
+                      )}
+                    {cell.block.lit ? (
+                      <span className={`${s.equation} ${s.solved}`}>
+                        {cell.block.item.answer}
+                      </span>
+                    ) : (
+                      <span className={s.equation}>{cell.block.item.text}</span>
                     )}
-                  {cell.block.lit ? (
-                    <span className={`${s.equation} ${s.solved}`}>
-                      {cell.block.item.answer}
+                    <span className={s.srOnly}>
+                      {`, ${colorName(cell.block)}, ${cell.block.lit ? `켜짐, ${cell.block.item.text} 답 ${cell.block.item.answer}` : "안 켜짐"}, 위에서 ${CRUSH_ROWS - cell.row}줄 왼쪽에서 ${cell.column + 1}칸`}
                     </span>
-                  ) : (
-                    <span className={s.equation}>{cell.block.item.text}</span>
-                  )}
-                  <span className={s.srOnly}>
-                    {`, ${colorName(cell.block)}, ${cell.block.lit ? `켜짐, ${cell.block.item.text} 답 ${cell.block.item.answer}` : "안 켜짐"}, 위에서 ${CRUSH_ROWS - cell.row}줄 왼쪽에서 ${cell.column + 1}칸`}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          {stage && (
-            <div key={stageIndex} className={s.effects} aria-hidden="true">
-              {bursting.map((cell) => (
-                <span
-                  key={cell.block.id}
-                  className={s.burst}
-                  style={cellStyle(cell)}
-                />
-              ))}
-            </div>
+                  </li>
+                );
+              })}
+            </ul>
+            {stage && (
+              <div key={stageIndex} className={s.effects} aria-hidden="true">
+                {bursting.map((cell) => (
+                  <span
+                    key={cell.block.id}
+                    className={s.burst}
+                    style={cellStyle(cell)}
+                  />
+                ))}
+                {stage.manyBonus > 0 && <ManyWave cells={bursting} />}
+              </div>
+            )}
+          </div>
+          {!reason && combo && (
+            <BonusPlate
+              key={`combo:${feedback?.id}`}
+              kind="combo"
+              {...combo}
+              reduceMotion={reduceMotion}
+            />
           )}
-          {chain && (
-            <p className={s.chain} aria-hidden="true">
-              연쇄 {chain}
-            </p>
+          {!reason && manyStage && manyStage.manyBonus > 0 && (
+            <BonusPlate
+              key={`many:${feedback?.id}:${stageIndex}`}
+              kind="many"
+              level={manyCells.length}
+              points={manyStage.manyBonus}
+              reduceMotion={reduceMotion}
+              bounds={clearBounds(manyCells)}
+            />
+          )}
+          {!reason && chainStage && chainStage.chainBonus > 0 && (
+            <BonusPlate
+              key={`chain:${feedback?.id}:${chainLevel}`}
+              kind="chain"
+              level={chainLevel}
+              points={chainStage.chainBonus}
+              reduceMotion={reduceMotion}
+            />
           )}
         </div>
         <form className={s.console} onSubmit={submit}>
