@@ -1,0 +1,318 @@
+{
+  "release": {
+    "written": 972,
+    "choice": 288,
+    "signature": "9831b3550367a6bfeb384e543388b3913dad847a99332f591bd371171c6465c9",
+    "relevantWritten": 84,
+    "priorWritten": 37,
+    "newestChoice": 20,
+    "newestChoiceLessons": [
+      "중1::2. 정수와 유리수::수의 대소관계",
+      "중1::2. 정수와 유리수::정수와 유리수",
+      "중2::1. 수와 식::다항식의 덧셈과 뺄셈",
+      "중2::1. 수와 식::유리수와 소수",
+      "중3::1. 실수와 그 계산::무리수와 실수",
+      "중3::2. 다항식의 곱셈과 인수분해::다항식의 곱셈"
+    ],
+    "newestChoiceManifestDigest": "f01dea0663951d5a602127d0c7b4c7abdb77394e06f34f64c51039aaeb9f37df"
+  },
+  "comparisons": [
+    {
+      "familyId": "reasoning-m3-stock-extrema-capped-linear-bonus",
+      "id": "reasoning:6f4367685179b703c9c797ecb4e8caeff880720fa261850aa4f4ad119610a630",
+      "lessonCode": "J30403",
+      "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "점수",
+          "보너스"
+        ],
+        [
+          "최댓값|최대"
+        ],
+        [
+          "한도|넘으면|구간"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 37,
+      "choiceCompared": 8,
+      "newestChoiceCompared": 0,
+      "peerCompared": 9,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-extrema-restore-score-weight",
+      "id": "reasoning:f66b2e3b23f26c3373007475420e2a1e673a3e80e6644a7036e16cc7fe207ad9",
+      "lessonCode": "J30403",
+      "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "두 과제|두 점수|두 이차함수",
+          "점수"
+        ],
+        [
+          "w|가중",
+          "최댓값|최대"
+        ],
+        [
+          "곱하고|가중",
+          "가장 컸"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 37,
+      "choiceCompared": 8,
+      "newestChoiceCompared": 0,
+      "peerCompared": 9,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-extrema-total-two-target-errors",
+      "id": "reasoning:81877786dcb1a7ac903e9b3f9ccbbdd8f081e4b8b47e90d0e9c5666d504f4870",
+      "lessonCode": "J30403",
+      "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "함수",
+          "목표.*높이"
+        ],
+        [
+          "합의 최솟값",
+          "범위"
+        ],
+        [
+          "거리",
+          "두 목표"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 37,
+      "choiceCompared": 8,
+      "newestChoiceCompared": 0,
+      "peerCompared": 9,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-extrema-uniform-correction-balance",
+      "id": "reasoning:688d04f4a03c83b00241daeaa9d3acb1a68d01c330cc55735cbd6742b66ff36f",
+      "lessonCode": "J30403",
+      "lessonKey": "중3::4. 이차함수::이차함수의 최댓값과 최솟값",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "오차",
+          "보정"
+        ],
+        [
+          "절댓값",
+          "작게"
+        ],
+        [
+          "같은 실수|일정",
+          "빼서|모든 입력"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 37,
+      "choiceCompared": 8,
+      "newestChoiceCompared": 0,
+      "peerCompared": 9,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-trig-two-ratios-one-length",
+      "id": "reasoning:6672d49e48554e6354de32d4ab0fd9655680b8042e50fcf3188e5182f0bb27a5",
+      "lessonCode": "J30501",
+      "lessonKey": "중3::5. 삼각비::삼각비의 뜻",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "직각삼각형",
+          "\\\\sin",
+          "\\\\cos"
+        ],
+        [
+          "빗변.*합|빗변.*더"
+        ],
+        [
+          "맞은편",
+          "두 개|둘째|두 빗변"
+        ]
+      ],
+      "writtenCompared": 5,
+      "priorWrittenCompared": 37,
+      "choiceCompared": 1,
+      "newestChoiceCompared": 0,
+      "peerCompared": 9,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-trig-quarter-product-bound",
+      "id": "reasoning:dc4a9c88ebb232d64678644a8249b2bb95e59f3d55be9ef551c4028588230123",
+      "lessonCode": "J30502",
+      "lessonKey": "중3::5. 삼각비::삼각비의 값",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "사분원",
+          "수선"
+        ],
+        [
+          "곱",
+          "가장 클|최댓값"
+        ],
+        [
+          "가로 반지름",
+          "수선의 발"
+        ]
+      ],
+      "writtenCompared": 7,
+      "priorWrittenCompared": 37,
+      "choiceCompared": 2,
+      "newestChoiceCompared": 0,
+      "peerCompared": 9,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-trig-reconstruct-synchronized-legs",
+      "id": "reasoning:f79fa59384b9e231d2732300c07fc3ae9dfa0f16ea0ccc2a8155627a3bfb5a6f",
+      "lessonCode": "J30503",
+      "lessonKey": "중3::5. 삼각비::삼각비의 활용",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "수직",
+          "두 벽|지지대"
+        ],
+        [
+          "교차점|교점",
+          "높이"
+        ],
+        [
+          "탄젠트|\\\\tan",
+          "바닥"
+        ]
+      ],
+      "writtenCompared": 8,
+      "priorWrittenCompared": 37,
+      "choiceCompared": 1,
+      "newestChoiceCompared": 0,
+      "peerCompared": 9,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-chords-distance-to-fixed-point",
+      "id": "reasoning:f82bd4808f2354bb2a5976e67ab43e16d55dca9de278abca8a0393e0503428c4",
+      "lessonCode": "J30601",
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "현",
+          "중점"
+        ],
+        [
+          "최솟값",
+          "최댓값"
+        ],
+        [
+          "내부",
+          "움직"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 37,
+      "choiceCompared": 3,
+      "newestChoiceCompared": 0,
+      "peerCompared": 9,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-tangents-shared-altitude-inradii",
+      "id": "reasoning:c02fa72defe54ae279aae8468b70e81ce23c815208f5852096032f37b2215474",
+      "lessonCode": "J30602",
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "내접원",
+          "수직"
+        ],
+        [
+          "반지름",
+          "더 큰"
+        ],
+        [
+          "중점",
+          "같은.*방향"
+        ]
+      ],
+      "writtenCompared": 9,
+      "priorWrittenCompared": 37,
+      "choiceCompared": 2,
+      "newestChoiceCompared": 0,
+      "peerCompared": 9,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-inscribed-two-angle-bisector-arcs",
+      "id": "reasoning:4833187a1d518599c7ffaac9cc354aaa15c7593af3529a9cb156a30dd4b86960",
+      "lessonCode": "J30603",
+      "lessonKey": "중3::6. 원의 성질::원주각",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "원 위",
+          "이등분선"
+        ],
+        [
+          "각.*크기|\\\\angle.*크기"
+        ],
+        [
+          "각각 원과|다시 만나",
+          "호"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 37,
+      "choiceCompared": 1,
+      "newestChoiceCompared": 0,
+      "peerCompared": 9,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    }
+  ]
+}

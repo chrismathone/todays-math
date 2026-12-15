@@ -15,6 +15,7 @@ import { safeCode } from "../../db/problem-actual-format";
 import { readBank } from "./bank";
 import { candidateId, lessons, lessonTerms } from "./catalog";
 import { secondSubjects } from "./m3DecemberSecondShapes";
+import { thirdSubjects } from "./m3DecemberThirdShapes";
 import { writeArtifact } from "./review";
 import {
   matchesTaskShape,
@@ -26,6 +27,8 @@ import {
 const releasePath = "src/app/review/stock/release-20261214.json";
 const [mode, output, selection] = process.argv.slice(2);
 const second = selection === "round2";
+const third = selection === "round3";
+const followUp = second || third;
 const subjects = [
   [
     algebra.border,
@@ -176,34 +179,34 @@ const subjects = [
   ],
 ] as const;
 
-const targets = (second ? secondSubjects : subjects).map(
-  ([author, lessonCode, relation, unknown, inference]) => {
-    const cues: CueGroups = [relation, unknown, inference];
-    const family = createReasoningFamily(author);
-    const draft = family.generate(0, 0);
-    const id = candidateId(family, draft);
-    const proof = verifyDraft(family, draft);
-    assert(
-      proof.valid &&
-        proof.checks.includes("independent-solution") &&
-        proof.checks.includes("native-rubric"),
-      author.id,
-    );
-    const lessonKey = lessons.find(
-      (key) => key.startsWith("중3::") && key.endsWith("::" + author.section),
-    );
-    assert(lessonKey && matchesTaskShape(cues, draft.content), author.id);
-    return {
-      author,
-      lessonCode,
-      id,
-      draft,
-      lessonKey,
-      cues,
-      keys: statementKeys(draft),
-    };
-  },
-);
+const targets = (
+  third ? thirdSubjects : second ? secondSubjects : subjects
+).map(([author, lessonCode, relation, unknown, inference]) => {
+  const cues: CueGroups = [relation, unknown, inference];
+  const family = createReasoningFamily(author);
+  const draft = family.generate(0, 0);
+  const id = candidateId(family, draft);
+  const proof = verifyDraft(family, draft);
+  assert(
+    proof.valid &&
+      proof.checks.includes("independent-solution") &&
+      proof.checks.includes("native-rubric"),
+    author.id,
+  );
+  const lessonKey = lessons.find(
+    (key) => key.startsWith("중3::") && key.endsWith("::" + author.section),
+  );
+  assert(lessonKey && matchesTaskShape(cues, draft.content), author.id);
+  return {
+    author,
+    lessonCode,
+    id,
+    draft,
+    lessonKey,
+    cues,
+    keys: statementKeys(draft),
+  };
+});
 
 const endpoint = {
   method: "POST",
@@ -227,13 +230,13 @@ async function main() {
     choices: unknown[];
   };
   // The first review compared the released 935/228 before either new batch.
-  const writtenRequests = second
+  const writtenRequests = followUp
     ? release.written
     : release.written.slice(0, 935);
   const choiceRequests = (
-    second ? release.choices : release.choices.slice(0, 8)
+    followUp ? release.choices : release.choices.slice(0, 8)
   ).map((value) => choiceStockAdoptionRequestSchema.parse(value));
-  if (!second) {
+  if (!followUp) {
     assert(selection, "Provide the prepared choice-stock questions.json.");
     const snapshot = (await readJson(selection)) as {
       questions: { id: string }[];
@@ -253,9 +256,11 @@ async function main() {
   const newestChoiceIds = new Set(
     choiceRequests.at(-1)?.items.map((x) => x.id),
   );
-  const priorIds = second
-    ? new Set(subjects.map(([author]) => author.id))
-    : new Set<string>();
+  const priorIds = new Set(
+    (third ? [...subjects, ...secondSubjects] : second ? subjects : []).map(
+      ([author]) => author.id,
+    ),
+  );
   const prepared: {
     id: string;
     familyId?: string;
@@ -390,6 +395,7 @@ async function main() {
                 .map((x) => x.lessonKey),
             ),
           ].sort(),
+          newestChoiceManifestDigest: choiceRequests.at(-1)?.manifestDigest,
         },
         comparisons,
       },

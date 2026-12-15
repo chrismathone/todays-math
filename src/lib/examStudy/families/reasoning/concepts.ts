@@ -1034,6 +1034,31 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
       "m3-06-03-c2",
       "m3-06-03-c3",
     ],
+    "reasoning-m3-stock-extrema-capped-linear-bonus": ["m3-04-03-c6"],
+    "reasoning-m3-stock-extrema-restore-score-weight": ["m3-04-03-c5"],
+    "reasoning-m3-stock-extrema-total-two-target-errors": ["m3-04-03-c6"],
+    "reasoning-m3-stock-extrema-uniform-correction-balance": [
+      "m3-04-03-c3",
+      "m3-04-03-c6",
+    ],
+    "reasoning-m3-stock-trig-two-ratios-one-length": [
+      "m3-05-01-c1",
+      "m3-05-01-c2",
+    ],
+    "reasoning-m3-stock-trig-quarter-product-bound": [
+      "m3-05-02-c5",
+      "m3-05-02-c7",
+    ],
+    "reasoning-m3-stock-trig-reconstruct-synchronized-legs": ["m3-05-03-c1"],
+    "reasoning-m3-stock-chords-distance-to-fixed-point": [
+      "m3-06-01-c2",
+      "m3-06-01-c7",
+    ],
+    "reasoning-m3-stock-tangents-shared-altitude-inradii": ["m3-06-02-c7"],
+    "reasoning-m3-stock-inscribed-two-angle-bisector-arcs": [
+      "m3-06-03-c2",
+      "m3-06-03-c4",
+    ],
   };
 
 export function conceptsOfStrategy(familyId: string): readonly string[] {
