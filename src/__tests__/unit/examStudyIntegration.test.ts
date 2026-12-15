@@ -76,6 +76,112 @@ const request = (body: unknown, resolve = false) =>
 
 describe("integrated registered exam-study generation", () => {
   it.each([
+    {
+      course: "중1",
+      section: "다각형의 내각과 외각",
+      difficulty: "심화하",
+      format: "객관식",
+    },
+    {
+      course: "중3",
+      section: "대푯값과 산포도",
+      difficulty: "심화중",
+      format: "서술형",
+    },
+  ])(
+    "continues ten-question batches and pins the print for $course $format",
+    async ({ course, section, difficulty, format }) => {
+      const catalogue = await practiceGet(
+        new Request(
+          `http://localhost/api/exam/practice?course=${encodeURIComponent(course)}`,
+        ),
+      );
+      expect(catalogue.status).toBe(200);
+      const {
+        data: catalog,
+      }: { data: ReturnType<typeof getExamStudyCatalog> } =
+        await catalogue.json();
+      const familyIds = catalog.families
+        .filter(
+          (family) =>
+            family.unitSections.includes(section) &&
+            (!family.difficulties.length ||
+              family.difficulties.some((tier) => tier === difficulty)) &&
+            family.formats.some((type) => type === format),
+        )
+        .map(({ id }) => id);
+      const recipe = {
+        course,
+        difficulty,
+        format,
+        familyIds,
+        count: 10,
+        seed: 17,
+        maxPerFamily: 10,
+      };
+      const served = async (input: unknown) => {
+        const response = await practicePost(request(input));
+        expect(response.status).toBe(200);
+        return ((await response.json()) as { data: ExamStudyGeneration }).data;
+      };
+      const seen = new Set<string>();
+      let second: ExamStudyGeneration | undefined;
+      for (const seed of [17, 17, 18]) {
+        const history = [...seen];
+        const result = await served({
+          ...recipe,
+          seed,
+          excludeContentDigests: history,
+        });
+        expect(result.status).toBe("complete");
+        expect(result.deliveredCount).toBe(10);
+        for (const item of result.questions) {
+          expect(item).toMatchObject({
+            course,
+            difficulty,
+            questionType: format,
+          });
+          expect(item.unitSections).toContain(section);
+          expect(seen.has(item.contentDigest)).toBe(false);
+          seen.add(item.contentDigest);
+        }
+        if (history.length === 10) second = result;
+      }
+      expect(seen.size).toBe(30);
+      expect(second).toBeDefined();
+      const reordered = {
+        ...second!.recipe,
+        excludeContentDigests: [
+          ...second!.recipe.excludeContentDigests!,
+        ].reverse(),
+      };
+      expect(await served(reordered)).toEqual(second);
+      const print = await practiceResolve(
+        request({ recipe: reordered, expectedDigest: second!.digest }, true),
+      );
+      expect(print.status).toBe(200);
+      expect(await print.json()).toEqual({
+        data: { digest: second!.digest, deliveredCount: 10 },
+      });
+      const changed = {
+        ...reordered,
+        excludeContentDigests: [
+          ...reordered.excludeContentDigests,
+          second!.questions[0].contentDigest,
+        ],
+      };
+      expect(
+        (
+          await practiceResolve(
+            request({ recipe: changed, expectedDigest: second!.digest }, true),
+          )
+        ).status,
+      ).toBe(409);
+    },
+    60_000,
+  );
+
+  it.each([
     { code: "J10501", families: M1_INCIDENCE_MCQ, visual: false },
     { code: "J20602", families: M2_SIMILARITY_CONDITION_MCQ, visual: true },
   ])(

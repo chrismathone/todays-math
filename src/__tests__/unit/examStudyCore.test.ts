@@ -146,6 +146,98 @@ const distinctFactory = (
   });
 };
 
+describe("exam study continuation", () => {
+  it("filters candidates without changing the IDs of surviving questions", async () => {
+    const family = factory("series");
+    const input = request({ count: 2, maxPerFamily: 2, format: "객관식" });
+    const cfg = options([family]);
+    const first = await generateExamStudy(input, cfg);
+    const skipped = first.questions[0].contentDigest;
+    const unknown = "f".repeat(64);
+
+    expect(
+      await generateExamStudy({ ...input, excludeContentDigests: [] }, cfg),
+    ).toEqual(first);
+    const continued = await generateExamStudy(
+      { ...input, excludeContentDigests: [unknown, skipped] },
+      cfg,
+    );
+    expect(continued.status).toBe("complete");
+    expect(continued.questions).toHaveLength(2);
+    expect(
+      continued.questions.some(
+        ({ contentDigest }) => contentDigest === skipped,
+      ),
+    ).toBe(false);
+    expect(continued.questions).toContainEqual(first.questions[1]);
+    expect(continued.recipe.excludeContentDigests).toEqual(
+      [skipped, unknown].sort(),
+    );
+    expect(
+      await generateExamStudy(
+        { ...input, excludeContentDigests: [skipped, unknown] },
+        cfg,
+      ),
+    ).toEqual(continued);
+
+    const noMatch = await generateExamStudy(
+      { ...input, excludeContentDigests: [unknown] },
+      cfg,
+    );
+    expect(noMatch.questions).toEqual(first.questions);
+    expect(noMatch.digest).not.toBe(first.digest);
+  });
+
+  it("keeps the native task excluded after format conversion and reports tier exhaustion", async () => {
+    const base = factory("basic-series");
+    const rendered = vi.fn(() => ({
+      ...base.generate(17, 0),
+      difficulty: "응용" as const,
+      content: "제곱해서 4가 되는 양수를 구하시오.",
+    }));
+    const other = factory("other-tier", [], {
+      difficulties: [],
+      generate: rendered,
+      verify: () => ({
+        valid: true,
+        checks: ["independent-solution"],
+        errors: [],
+      }),
+    });
+    const cfg = options([base, other]);
+    const input = request({ count: 3, maxPerFamily: 3, difficulty: "기본" });
+    const native = await generateExamStudy({ ...input, format: "단답형" }, cfg);
+    const [a, b, c] = native.questions.map(
+      ({ contentDigest }) => contentDigest,
+    );
+
+    const partial = await generateExamStudy(
+      { ...input, format: "객관식", excludeContentDigests: [a, b] },
+      cfg,
+    );
+    expect(partial.status).toBe("partial");
+    expect(
+      partial.questions.map(({ difficulty, questionType, contentDigest }) => ({
+        difficulty,
+        questionType,
+        contentDigest,
+      })),
+    ).toEqual([
+      { difficulty: "기본", questionType: "객관식", contentDigest: c },
+    ]);
+    const exhausted = await generateExamStudy(
+      { ...input, format: "객관식", excludeContentDigests: [a, b, c] },
+      cfg,
+    );
+    expect(exhausted.status).toBe("unavailable");
+    expect(exhausted.questions).toEqual([]);
+    expect(exhausted.warnings).toContain(
+      "이전 문항을 제외한 뒤 요청 범위에서 새 문항이 부족합니다.",
+    );
+    expect(rendered).toHaveBeenCalled();
+  });
+});
+
 describe("exam study strict boundary", () => {
   it.each([
     { count: 0 },

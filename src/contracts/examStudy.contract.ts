@@ -186,6 +186,7 @@ export interface ExamStudyProfile {
 export const EXAM_STUDY_LIMITS = {
   maxQuestions: 30,
   maxFamilies: 40,
+  maxExcludedContentDigests: 120,
   maxAttempts: 360,
   maxRenderRetries: 2,
   maxConcurrentRenders: 2,
@@ -193,6 +194,7 @@ export const EXAM_STUDY_LIMITS = {
 } as const;
 
 const unique = (xs: readonly string[]) => new Set(xs).size === xs.length;
+const examStudyDigest = z.string().regex(/^[a-f0-9]{64}$/);
 export const examStudyGenerateRequestSchema = z
   .object({
     course: examStudyCourseSchema,
@@ -215,6 +217,12 @@ export const examStudyGenerateRequestSchema = z
     format: z.enum(["혼합", "객관식", "단답형", "서술형"]).default("혼합"),
     difficulty: z.enum(DIFFICULTY_LADDER).optional(),
     seed: z.number().int().min(0).max(2_147_483_647),
+    /** Request-local history from previously delivered questions in this practice series. */
+    excludeContentDigests: z
+      .array(examStudyDigest)
+      .max(EXAM_STUDY_LIMITS.maxExcludedContentDigests)
+      .refine(unique)
+      .optional(),
     /** Explicit practice repetition; logical/content duplicates remain prohibited. */
     maxPerFamily: z
       .number()
@@ -316,6 +324,6 @@ export interface ExamStudyGenerateOptions {
 export const examStudyResolveRequestSchema = z
   .object({
     recipe: examStudyGenerateRequestSchema,
-    expectedDigest: z.string().regex(/^[a-f0-9]{64}$/),
+    expectedDigest: examStudyDigest,
   })
   .strict();

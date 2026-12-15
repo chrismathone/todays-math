@@ -6,6 +6,7 @@ import type {
   ExamStudyGenerateOptions,
   ExamStudyGenerateRequest,
 } from "@/contracts/examStudy.contract";
+import { EXAM_STUDY_LIMITS } from "@/contracts/examStudy.contract";
 
 const fixture = vi.hoisted(() => ({
   session: null as unknown,
@@ -134,6 +135,53 @@ describe("exam study authenticated route boundary", () => {
     expect(response.status, await response.clone().text()).toBe(200);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect((await response.json()).data.questions).toHaveLength(1);
+  });
+
+  it("accepts bounded request history on preview and print under the existing role and origin rules", async () => {
+    const excludeContentDigests = Array.from(
+      { length: EXAM_STUDY_LIMITS.maxExcludedContentDigests },
+      (_, i) => i.toString(16).padStart(64, "0"),
+    );
+    const continued = { ...recipe, excludeContentDigests };
+    const printPath = "/api/exam/practice/resolve";
+    const printBody = { recipe: continued, expectedDigest: "b".repeat(64) };
+    expect((await createExamStudy(request("POST", continued))).status).toBe(
+      200,
+    );
+    expect(
+      (await resolveExamStudy(request("POST", printBody, printPath))).status,
+    ).toBe(200);
+    expect(fixture.generate.mock.calls.map(([input]) => input)).toEqual([
+      continued,
+      continued,
+    ]);
+
+    fixture.generate.mockClear();
+    expect(
+      (
+        await createExamStudy(
+          request("POST", {
+            ...continued,
+            excludeContentDigests: [...excludeContentDigests, "f".repeat(64)],
+          }),
+        )
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await resolveExamStudy(
+          request("POST", printBody, printPath, "https://external.example"),
+        )
+      ).status,
+    ).toBe(403);
+    fixture.session = { user: { ...teacher, role: "reviewer" } };
+    expect((await createExamStudy(request("POST", continued))).status).toBe(
+      403,
+    );
+    expect(
+      (await resolveExamStudy(request("POST", printBody, printPath))).status,
+    ).toBe(403);
+    expect(fixture.generate).not.toHaveBeenCalled();
   });
 
   it("uses the same-origin mutation guard even when the menu is available", async () => {

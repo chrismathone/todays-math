@@ -220,8 +220,11 @@ export async function generateExamStudy(
         `원자료에서 미확인 또는 판독이 확정되지 않은 문항 ${profile.scope.unknownCount}개는 검토 범위 충족에 포함하지 않습니다.`,
       );
   }
-  const recipe: ExamStudyGenerateRequest = {
-    ...request,
+  const { excludeContentDigests, ...generationRequest } = request;
+  const excluded = new Set([...(excludeContentDigests ?? [])].sort(sortText));
+  const history = excluded.size ? { excludeContentDigests: [...excluded] } : {};
+  const generationRecipe: ExamStudyGenerateRequest = {
+    ...generationRequest,
     ...(profile ? { profileId: profile.id } : {}),
     ...(request.familyIds
       ? { familyIds: [...request.familyIds].sort(sortText) }
@@ -230,7 +233,7 @@ export async function generateExamStudy(
       ? { requirementIds: [...request.requirementIds].sort(sortText) }
       : {}),
   };
-  const { schoolName: _displayOnly, ...mathRecipe } = recipe;
+  const { schoolName: _displayOnly, ...mathRecipe } = generationRecipe;
   void _displayOnly;
   const profileMath = profile
     ? {
@@ -240,6 +243,8 @@ export async function generateExamStudy(
         requirements: selectedRequirements,
       }
     : null;
+  // History filters the candidate stream. Keeping it out of the seed preserves
+  // the identity of questions that are still eligible in the same recipe.
   const seedMaterial = {
     manifestVersion,
     recipe: mathRecipe,
@@ -433,6 +438,10 @@ export async function generateExamStudy(
         }
         const key = logicalKey(family, params),
           digest = contentDigest(base);
+        if (excluded.has(digest)) {
+          note(family, "이전 회차에서 생성한 문항을 제외했습니다.");
+          continue;
+        }
         if (keys.has(key) || digests.has(digest)) {
           note(family, "동일 논리 문항 또는 같은 과제의 형식·별칭 중복입니다.");
           continue;
@@ -635,6 +644,10 @@ export async function generateExamStudy(
     warnings.push(
       `요청한 ${request.count}문항 중 ${questions.length}문항을 만들었습니다. 같은 유형의 출제 한도와 중복 제한을 유지했습니다.`,
     );
+    if (excluded.size)
+      warnings.push(
+        "이전 문항을 제외한 뒤 요청 범위에서 새 문항이 부족합니다.",
+      );
     if (incompleteGrid)
       warnings.push(
         "모눈 위의 점이나 직선의 위치 또는 통계 자료를 확인할 수 없는 문항은 제외했습니다.",
@@ -653,7 +666,7 @@ export async function generateExamStudy(
   const digest = sha256({
     engineVersion: EXAM_STUDY_ENGINE_VERSION,
     manifestVersion,
-    recipe: mathRecipe,
+    recipe: { ...mathRecipe, ...history },
     profile: profileMath,
     status,
     questions: questions.map((q) => ({
@@ -682,7 +695,7 @@ export async function generateExamStudy(
     manifestVersion,
     profileId: profile?.id ?? null,
     profileVersion: profile?.version ?? null,
-    recipe,
+    recipe: { ...generationRecipe, ...history },
     digest,
     status,
     requestedCount: request.count,
