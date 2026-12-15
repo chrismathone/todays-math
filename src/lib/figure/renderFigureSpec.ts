@@ -93,7 +93,13 @@ export async function renderFigureSpec(
   const dims = (spec as { dimensions?: unknown }).dimensions;
   const names =
     dims !== null && typeof dims === "object" ? Object.keys(dims) : [];
-  let current = spec;
+  const record = spec as Record<string, unknown>;
+  // Keep the versioned practice contract while using the same scatter renderer
+  // for both local Python and the remote engine.
+  let current =
+    record.version === 2 && record.kind === "scatterPlot"
+      ? { ...record, version: "elem-1" }
+      : spec;
   const dropped: string[] = [];
   // 치수 개수만큼만 돈다 — 사유가 매번 다른 이름을 대야 한 걸음씩 준다.
   for (let round = 0; round <= names.length; round += 1) {

@@ -7,6 +7,7 @@ import {
 import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
 import { generateExamStudy } from "./generate";
 import { isDotGrid, matchesDotGrid } from "./pointGrid";
+import { matchesStatisticsFigure } from "./statisticsFigure";
 
 const MAX_RENDER_MS = 20_000;
 const MAX_RENDER_BYTES = 2 * 1024 * 1024;
@@ -67,7 +68,10 @@ export async function generate(
         !result.ok ||
         result.droppedDimensions?.length ||
         (isDotGrid(item.figureSpec) &&
-          !matchesDotGrid(item.figureSpec, result.svg))
+          !matchesDotGrid(item.figureSpec, result.svg)) ||
+        (item.figureSpec.version === 2 &&
+          item.figureSpec.kind === "scatterPlot" &&
+          !matchesStatisticsFigure(item.figureSpec, result.svg))
       )
         return {
           ok: false as const,

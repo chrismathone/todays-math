@@ -5,15 +5,17 @@ type Spec = Record<string, unknown>;
 type Point = [number, number];
 
 export function isStatisticsFigure(spec: Spec) {
+  const elementary = spec.version === "elem-1";
   return (
-    spec.version === "elem-1" &&
-    (spec.kind === "table" ||
-      spec.kind === "histogram" ||
-      spec.kind === "freqPolygon" ||
-      // Legacy practice charts use measured-unit axes and retain their own path.
-      (spec.kind === "scatterPlot" &&
-        spec.xLabel === "x" &&
-        spec.yLabel === "y"))
+    (elementary &&
+      (spec.kind === "table" ||
+        spec.kind === "histogram" ||
+        spec.kind === "freqPolygon")) ||
+    // Legacy measured-unit charts retain their existing verification path.
+    ((elementary || spec.version === 2) &&
+      spec.kind === "scatterPlot" &&
+      spec.xLabel === "x" &&
+      spec.yLabel === "y")
   );
 }
 
