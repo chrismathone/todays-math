@@ -1,0 +1,269 @@
+{
+  "asOf": "2026-12-15T22:13:49.334Z",
+  "transaction": "read only",
+  "lessons": [
+    {
+      "code": "J30101",
+      "section": "제곱근의 뜻과 성질",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 43
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 43
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 41
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 41
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 206
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 215
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 84
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 87
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 9
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 3
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 9
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 35
+        },
+        {
+          "difficulty": "심화상",
+          "format": "short_answer",
+          "rows": 36
+        }
+      ]
+    },
+    {
+      "code": "J30102",
+      "section": "무리수와 실수",
+      "counts": [
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 39
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 24
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 60
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 84
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 13
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 9
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화중",
+          "format": "short_answer",
+          "rows": 12
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 10
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 4
+        }
+      ]
+    },
+    {
+      "code": "J30103",
+      "section": "근호를 포함한 식의 계산",
+      "counts": [
+        {
+          "difficulty": "연산",
+          "format": "multiple_choice",
+          "rows": 24
+        },
+        {
+          "difficulty": "연산",
+          "format": "short_answer",
+          "rows": 24
+        },
+        {
+          "difficulty": "기본",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "기본",
+          "format": "multiple_choice",
+          "rows": 16
+        },
+        {
+          "difficulty": "기본",
+          "format": "short_answer",
+          "rows": 16
+        },
+        {
+          "difficulty": "기본",
+          "format": null,
+          "rows": 3
+        },
+        {
+          "difficulty": "응용",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "응용",
+          "format": "multiple_choice",
+          "rows": 80
+        },
+        {
+          "difficulty": "응용",
+          "format": "short_answer",
+          "rows": 80
+        },
+        {
+          "difficulty": "심화하",
+          "format": "descriptive",
+          "rows": 1
+        },
+        {
+          "difficulty": "심화하",
+          "format": "multiple_choice",
+          "rows": 39
+        },
+        {
+          "difficulty": "심화하",
+          "format": "short_answer",
+          "rows": 40
+        },
+        {
+          "difficulty": "심화중",
+          "format": "descriptive",
+          "rows": 8
+        },
+        {
+          "difficulty": "심화중",
+          "format": "multiple_choice",
+          "rows": 5
+        },
+        {
+          "difficulty": "심화상",
+          "format": "descriptive",
+          "rows": 10
+        },
+        {
+          "difficulty": "심화상",
+          "format": "multiple_choice",
+          "rows": 10
+        },
+        {
+          "difficulty": "심화상",
+          "format": "short_answer",
+          "rows": 8
+        }
+      ]
+    }
+  ]
+}
