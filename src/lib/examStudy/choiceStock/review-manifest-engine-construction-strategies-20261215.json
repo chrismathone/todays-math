@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T12:50:59.571Z",
+  "entries": [
+    {
+      "id": "mcq-stock-511d82f233ec78298ce3d98359cd1f06d261b7aa1635fecdd8b5695f336452d6",
+      "candidateDigest": "d32004657883c1cd17f811e54a2692fa306bf0190aa37edca9b49b0350b7b0e7",
+      "proofDigest": "83a977ce5b8ffa8760ce076b5bcaa1d38296fb14380042c218855b91751be1b9",
+      "unit": {
+        "id": "47afab47-8727-4185-8832-8942cecc9562",
+        "grade": "중1",
+        "chapter": "5. 기본 도형",
+        "section": "작도"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:construction-two-contacts-recover-openings",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-7378ca128c1bf2c94ce7c97ca09f3778b7a7d005c34c13f7531efe09a4696be7",
+      "candidateDigest": "d9673e73d8c9764459d1bf1967a39b131e53690ea96d5ad872e358cd00b09900",
+      "proofDigest": "4ac06f7a797e6489e4cd5a6a1ca0a071e9e2199eb85a3b46b5535e6f628f0179",
+      "unit": {
+        "id": "47afab47-8727-4185-8832-8942cecc9562",
+        "grade": "중1",
+        "chapter": "5. 기본 도형",
+        "section": "작도"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:construction-copied-length-on-circle-arc",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "60aee2f477163f62d90573817fd6744347854ccc7ab1dcbfa06d2ca77a244173"
+}

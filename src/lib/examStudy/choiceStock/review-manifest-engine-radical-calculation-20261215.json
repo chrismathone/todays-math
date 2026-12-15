@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T12:51:08.587Z",
+  "entries": [
+    {
+      "id": "mcq-stock-391a22b3a621d46f1e19247c9357d7665950f2b004bf31775d90bc9f772f0a96",
+      "candidateDigest": "8ec3dfe70ba6611db92a76dcb21532f717e61858ebe4c3e19a5299ec4b075a39",
+      "proofDigest": "d2d236125035d8fe2e6127ce99414bf350f51bfd02dd2f01135d4da4c100c15f",
+      "unit": {
+        "id": "99ca37c0-1df4-40b1-bd25-c2b0bbd7fcf1",
+        "grade": "중3",
+        "chapter": "1. 실수와 그 계산",
+        "section": "근호를 포함한 식의 계산"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:bounded-radical-quotient-across-a-sign-change",
+      "familyVersion": "1",
+      "seed": 837675363,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-4ef33638557c80bb236342a1571fcc4432410085ab63f4200de091859674c676",
+      "candidateDigest": "4d60e7cbaba97021c1517b6aacdf573b34473a86c4c882adcb0cc79e7ffa090a",
+      "proofDigest": "d9b7f4f8f18fbb3184bab53a0e3ac6a1292b318a4fbd3a5afe360a70059cde8a",
+      "unit": {
+        "id": "99ca37c0-1df4-40b1-bd25-c2b0bbd7fcf1",
+        "grade": "중3",
+        "chapter": "1. 실수와 그 계산",
+        "section": "근호를 포함한 식의 계산"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:radical-cancellation-and-integer-value-of-pair",
+      "familyVersion": "1",
+      "seed": 1528804874,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "c1dc81d217626ae532437efd6ecb0595dd7aad1c8e464123215d723047942fd0"
+}
