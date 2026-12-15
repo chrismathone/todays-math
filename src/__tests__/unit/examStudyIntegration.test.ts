@@ -48,6 +48,7 @@ import {
 } from "@/app/api/exam/practice/route";
 import { POST as practiceResolve } from "@/app/api/exam/practice/resolve/route";
 import { buildUnitCodePrefixes } from "@/lib/problemCode";
+import { checkStudyGrid } from "@/lib/examStudy/studyGrid";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 import { CURRICULUM_UNITS } from "../../../prisma/seed-data/units";
 
@@ -257,6 +258,108 @@ describe("integrated registered exam-study generation", () => {
       });
     },
   );
+
+  it("generates J30702 written tasks across the difficulty ladder and renders the seeded scatterplots", async () => {
+    const course = "중3";
+    const section = "산점도와 상관관계";
+    const response = await practiceGet(
+      new Request(
+        "http://localhost/api/exam/practice?course=" +
+          encodeURIComponent(course),
+      ),
+    );
+    expect(response.status).toBe(200);
+    const { data } = (await response.json()) as {
+      data: ReturnType<typeof getExamStudyCatalog>;
+    };
+    const written = data.families.filter(
+      (family) =>
+        family.unitSections.includes(section) &&
+        family.formats.includes("서술형"),
+    );
+    const configurations = [
+      ["기본", "reasoning-m3-lesson-trend"],
+      ["응용", "reasoning-m3-lesson-causal"],
+      ["심화하", "reasoning-m3-lesson-lower-shift-scatter"],
+      ["심화하", "reasoning-m3-stock-scatter-label-switch"],
+      ["심화중", "reasoning-m3-range-paired-scores"],
+      ["심화중", "reasoning-m3-scatter-minimum-deletion"],
+      ["심화상", "reasoning-m3-range-two-samples"],
+      ["심화상", "reasoning-m3-scatter-minimum-strip"],
+    ] as const;
+    for (const [difficulty, id] of configurations) {
+      const entry = written.find((family) => family.id === id);
+      expect(entry?.difficulties).toContain(difficulty);
+      const seeded = id.startsWith("reasoning-m3-scatter-");
+      async function run(seed: number) {
+        const reply = await practicePost(
+          request({
+            course,
+            difficulty,
+            format: "서술형",
+            familyIds: [id],
+            count: 1,
+            maxPerFamily: 1,
+            seed,
+          }),
+        );
+        expect(reply.status).toBe(200);
+        const { data: result } = (await reply.json()) as {
+          data: ExamStudyGeneration;
+        };
+        expect(result.status).toBe("complete");
+        expect(result.questions[0]).toMatchObject({
+          familyId: id,
+          questionType: "서술형",
+          difficulty,
+        });
+        return result.questions[0];
+      }
+      const first = await run(20261215);
+      if (!seeded) continue;
+      const next = await run(20261216);
+      expect(next.content).not.toBe(first.content);
+      expect(next.contentDigest).not.toBe(first.contentDigest);
+      expect(await run(20261215)).toEqual(first);
+      for (const question of [first, next]) {
+        const figure = question.figureSpec!;
+        const points = figure.points as [number, number][];
+        const svg = question.figureSvg!;
+        expect(figure.kind).toBe("scatterPlot");
+        const coordinates = (tag: string, attribute: string) =>
+          Number(new RegExp(`\\b${attribute}="([0-9.]+)"`).exec(tag)?.[1]);
+        const lines = (svg.match(/<line\b[^>]*>/g) ?? []).map((tag) =>
+          ["x1", "y1", "x2", "y2"].map((attr) => coordinates(tag, attr)),
+        );
+        const axes = lines.filter(
+          ([x1, y1, x2, y2]) => Math.hypot(x2 - x1, y2 - y1) > 80,
+        );
+        const left = Math.min(...axes.flatMap(([x1, , x2]) => [x1, x2]));
+        const right = Math.max(...axes.flatMap(([x1, , x2]) => [x1, x2]));
+        const top = Math.min(...axes.flatMap(([, y1, , y2]) => [y1, y2]));
+        const bottom = Math.max(...axes.flatMap(([, y1, , y2]) => [y1, y2]));
+        const dots = svg.match(/<circle\b[^>]*>/g) ?? [];
+        expect(dots).toHaveLength(points.length);
+        expect(checkStudyGrid(figure, svg)).toBe(true);
+        expect(checkStudyGrid(figure, svg.replace(dots[0], ""))).toBe(false);
+        const moved = dots[0].replace(/cx="[\d.]+"/, 'cx="100"');
+        expect(checkStudyGrid(figure, svg.replace(dots[0], moved))).toBe(false);
+        expect(
+          checkStudyGrid({ ...figure, xLabel: "(점)", yLabel: "(점)" }, svg),
+        ).toBeNull();
+        for (const [i, [x, y]] of points.entries()) {
+          expect(coordinates(dots[i], "cx")).toBeCloseTo(
+            left + (x / Number(figure.xMax)) * (right - left),
+            1,
+          );
+          expect(coordinates(dots[i], "cy")).toBeCloseTo(
+            bottom - (y / Number(figure.yMax)) * (bottom - top),
+            1,
+          );
+        }
+      }
+    }
+  }, 45000);
 
   it("serves both J30701 generated written strategies per difficulty and varies each across seeds", async () => {
     const catalog = await practiceGet(

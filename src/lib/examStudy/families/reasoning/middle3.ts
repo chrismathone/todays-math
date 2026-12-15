@@ -41,6 +41,7 @@ export { m3RadicalsFamilies } from "./m3Radicals";
 export { m3RootsFamilies } from "./m3Roots";
 export { m3ReachFamilies } from "./m3Reach";
 export { m3RangeFamilies } from "./m3Range";
+export { m3ScatterFamilies } from "./m3Scatter";
 export { m3LayersFamilies } from "./m3Layers";
 export { m3MediumFamilies } from "./m3Medium";
 export { m3DepthFamilies } from "./m3Depth";
