@@ -1,0 +1,133 @@
+{
+  "engineCases": 64,
+  "caseCounts": [
+    32,
+    32
+  ],
+  "representatives": [
+    {
+      "seed": 1,
+      "firstExpandedFromData": "y=3x-12",
+      "secondExpandedFromData": "y=2x-8",
+      "samples": [
+        {
+          "x": 3,
+          "heights": [
+            -3,
+            -2
+          ]
+        },
+        {
+          "x": 4,
+          "heights": [
+            0,
+            0
+          ]
+        },
+        {
+          "x": 5,
+          "heights": [
+            3,
+            2
+          ]
+        }
+      ],
+      "answer": "공통 가로절편 4의 왼쪽에서는 둘째, 오른쪽에서는 첫째 그래프가 더 위에 있다.",
+      "conditionRemoval": [
+        {
+          "omit": "두 그래프가 x축 위의 같은 점을 지남",
+          "witness": "둘째 그래프를 y=2x-6으로 바꾸면 기울기는 같지만 x=3과 x=5에서 모두 둘째 그래프가 더 위에 있다."
+        },
+        {
+          "omit": "둘째 기울기",
+          "witness": "둘째 그래프가 y=4x-16이어도 (4,0)을 지나고 증가하지만 가로절편 양쪽의 위아래는 각각 바뀐다."
+        }
+      ]
+    },
+    {
+      "seed": 12,
+      "original": "y=2x+10",
+      "horizontalMove": 3,
+      "pointsMovedHorizontally": [
+        {
+          "from": [
+            0,
+            10
+          ],
+          "to": [
+            3,
+            10
+          ]
+        },
+        {
+          "from": [
+            1,
+            12
+          ],
+          "to": [
+            4,
+            12
+          ]
+        },
+        {
+          "from": [
+            -3,
+            4
+          ],
+          "to": [
+            0,
+            4
+          ]
+        }
+      ],
+      "pointsMovedVertically": [
+        {
+          "from": [
+            3,
+            16
+          ],
+          "to": [
+            3,
+            10
+          ]
+        },
+        {
+          "from": [
+            4,
+            18
+          ],
+          "to": [
+            4,
+            12
+          ]
+        },
+        {
+          "from": [
+            0,
+            10
+          ],
+          "to": [
+            0,
+            4
+          ]
+        }
+      ],
+      "requiredVerticalMove": -6,
+      "conditionRemoval": [
+        {
+          "omit": "가로 이동의 방향",
+          "witness": "왼쪽으로 3만큼 옮기면 세로 이동은 위로 6만큼이어야 한다."
+        },
+        {
+          "omit": "원래 기울기",
+          "witness": "원래 그래프가 y=4x+10이라면 아래로 12만큼 옮겨야 두 방법의 결과가 같아진다."
+        },
+        {
+          "omit": "그래프의 일치",
+          "witness": "아래로 5만큼 옮긴 그래프도 가로로 옮긴 그래프와 기울기가 같지만 y절편은 5로 4와 다르다."
+        }
+      ],
+      "originalInterceptRole": "원래 절편은 새 절편을 검산하는 데 쓰인다. 두 방법의 결과를 일치시키는 세로 이동량은 절편을 바꾸어도 그대로다."
+    }
+  ]
+}
