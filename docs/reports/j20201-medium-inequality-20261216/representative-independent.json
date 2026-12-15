@@ -1,0 +1,116 @@
+{
+  "shift": {
+    "id": "mcq-stock-d7a1437404d8afa23378a6c221bd7f359814531193e2459584f5f8e44461d817",
+    "allAllowedShifts": [
+      -7,
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1
+    ],
+    "boundaryCounterexamples": {
+      "-8": "-47/2",
+      "0": "20"
+    },
+    "closeOriginallyOpenLeftEnd": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1
+    ],
+    "openOriginallyClosedRightEnd": [
+      -7,
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0
+    ],
+    "choiceValues": {
+      "①": -7,
+      "②": -9,
+      "③": -8,
+      "④": 36,
+      "⑤": -6
+    },
+    "answer": -8
+  },
+  "reports": {
+    "id": "mcq-stock-ba2e0fdf3e0ace445be88aa29fae4cb37e420df82bc9bc1dec61ddf6306dc875",
+    "allAllowedIntegerIntervals": [
+      [
+        -5,
+        8
+      ]
+    ],
+    "removeOneClaim": [
+      {
+        "omittedClaim": 1,
+        "endpoints": [
+          "-6",
+          "8"
+        ],
+        "truth": [
+          false,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "omittedClaim": 2,
+        "endpoints": [
+          "-4",
+          "8"
+        ],
+        "truth": [
+          true,
+          false,
+          true,
+          true
+        ]
+      },
+      {
+        "omittedClaim": 3,
+        "endpoints": [
+          "-5",
+          "9"
+        ],
+        "truth": [
+          true,
+          true,
+          false,
+          true
+        ]
+      },
+      {
+        "omittedClaim": 4,
+        "endpoints": [
+          "-5",
+          "7"
+        ],
+        "truth": [
+          true,
+          true,
+          true,
+          false
+        ]
+      }
+    ],
+    "leftEndpointIfAllowedNonInteger": "-39/8",
+    "choiceValues": {
+      "①": 2,
+      "②": 3,
+      "③": 13,
+      "④": 4,
+      "⑤": -13
+    },
+    "answer": 3
+  }
+}

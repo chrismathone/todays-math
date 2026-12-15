@@ -42,6 +42,7 @@ import { M2_ADVANCED_EQUATION_GRAPHS_MCQ } from "./m2AdvancedEquationGraphs";
 import { M2_FUNCTIONS_UPPER_MCQ } from "./m2FunctionsUpper";
 import { M2_GRAPH_SYSTEM_STRATEGIES_MCQ } from "./m2GraphSystemStrategies";
 import { M2_INEQUALITIES_UPPER_MCQ } from "./m2InequalitiesUpper";
+import { M2_INEQUALITY_MEDIUM_STRATEGIES_MCQ } from "./m2InequalityMediumStrategies";
 import { M2_MEAN_PRICE_INEQUALITY_STRATEGIES_MCQ } from "./m2MeanPriceInequalityStrategies";
 import { M2_INEQUALITY_APPLICATION_STRATEGIES_MCQ } from "./m2InequalityApplicationStrategies";
 import { M2_INEQUALITY_STRATEGIES_MCQ } from "./m2InequalityStrategies";
@@ -201,4 +202,5 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M3_BOX_PLOT_MEDIUM_STRATEGIES_MCQ,
   ...M3_ADVANCED_SPREAD_MCQ,
   ...M3_QUADRATIC_GRAPH_STRATEGIES_MCQ,
+  ...M2_INEQUALITY_MEDIUM_STRATEGIES_MCQ,
 ];
