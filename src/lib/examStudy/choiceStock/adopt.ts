@@ -29,6 +29,7 @@ import enginePowerReadingsJson from "./review-manifest-engine-power-system-readi
 import engineLinearScatterJson from "./review-manifest-engine-linear-scatter-20261215.json";
 import engineParallelProductsJson from "./review-manifest-engine-parallel-products-20261215.json";
 import engineSimilarityExtremaJson from "./review-manifest-engine-similarity-extrema-20261215.json";
+import engineDirectProportionJson from "./review-manifest-engine-direct-proportion-20261215.json";
 import { readChoiceStockManifest } from "./manifest";
 import { collisionDecisions, type BankRow } from "./registration";
 import { loadStockReplay } from "./replay";
@@ -56,6 +57,7 @@ const manifests = new Map(
     engineLinearScatterJson,
     engineParallelProductsJson,
     engineSimilarityExtremaJson,
+    engineDirectProportionJson,
   ].map((raw) => {
     const { manifestDigest, entries } = readChoiceStockManifest(raw);
     return [

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T12:11:24.130Z",
+  "entries": [
+    {
+      "id": "mcq-stock-4bc5e8a40c03986b4903094cc083e00a3ddb17c84625f5e982c4d3aa752ff809",
+      "candidateDigest": "10eee14e63bdd984326cc0dfd778631a03e03983d485970e839a3139186399f7",
+      "proofDigest": "2921ae7472f291546d4f14b29733d82927e1910a83b029965236194feb2c6fe2",
+      "unit": {
+        "id": "54dea160-6962-4c89-a0ce-730b6b99a977",
+        "grade": "중1",
+        "chapter": "4. 그래프와 비례",
+        "section": "정비례 관계 y=ax의 그래프"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:direct-proportion-order-with-shared-correction",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-6ecde8daac53a4ab75bdb89086233b9c9ad013c6883dbd61cc73885c1e2537a8",
+      "candidateDigest": "a46e150e66c2a5c06d582dd5ab5d429444df16fe850889bf3c78fec5e34df757",
+      "proofDigest": "efac634afce4a80b03a8c08a4bb0a144ea6d4999068728efd72a06e4b8782370",
+      "unit": {
+        "id": "54dea160-6962-4c89-a0ce-730b6b99a977",
+        "grade": "중1",
+        "chapter": "4. 그래프와 비례",
+        "section": "정비례 관계 y=ax의 그래프"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:direct-proportion-signed-ordinates-with-offset",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "6aba6cae429aa16a9d9a7f86274e0f4c8136589fb3e59da43059da48845373f4"
+}
