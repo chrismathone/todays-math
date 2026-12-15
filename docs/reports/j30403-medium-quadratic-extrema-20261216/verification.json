@@ -1,0 +1,22 @@
+{
+  "releaseCount": 549,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 49,
+  "existingCompared": 1249,
+  "comparisons": 2557952,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 897,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중3:quadratic-extrema-divisible-outputs",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 976,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

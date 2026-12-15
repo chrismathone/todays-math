@@ -1,0 +1,427 @@
+{
+  "base": "90d99b5a1",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "a10d9ccfcde401dcf35c44561dc81f129b15113a712644898c7304328490cfbd",
+      "bytes": 208232
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "bb1e7dd2f01937a449e60224352a8f94ea98f2b0161bb7bed200e38af2d5a6c4",
+      "bytes": 209192
+    },
+    "reviewedStock": {
+      "count": 549,
+      "sha256": "371342d3828f837ac59bfb73068d428bbdfe08675be1e4cfd93a58566c4a28db",
+      "bytes": 183369
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "82ceb28dcffea6459d11681db3a199574a0451546040bcfaeed1eaa7a41d8018",
+          "familyCounts": {
+            "mcq:중3:quadratic-ends-from-range": 4,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "75ec0f342b635b97e4a0551811841de3db2440241774bb5cbb044f4bc3386a50",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-divisible-outputs": 4,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3,
+            "mcq:중3:quadratic-ends-from-range": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "cb9ee84a000171f30ebb5926930c43999c4fd96ae8c914918df17abf02dc15db",
+          "familyCounts": {
+            "mcq:중3:quadratic-ends-from-range": 4,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "8771d17914cd7f67f68f298335a2c8bc4d41ba4d204ed46e40bacab7c609fc87",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "4905ea17d9cfd75f5f06d046701b2dd9f67fbe559179e32b94d0d2f6d94aabce",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-divisible-outputs": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "cce9cee19065d8f5e4d5ee71a78c23d2ddd75cf02bbcc1b71c0ff5d4d940ed09",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 4,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3,
+            "mcq:중3:quadratic-ends-from-range": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "a2cbcf0618ee44179c48a24c24b80d8b632a6ec586af1711856a550a11b377c8",
+          "familyCounts": {
+            "mcq:중3:quadratic-ends-from-range": 4,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "613d23c5d401635701993bc08aa03d8088c112649aae56ff3d2700132470e85b",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-divisible-outputs": 4,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3,
+            "mcq:중3:quadratic-ends-from-range": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "a8087c1096c66ac8a81c637259fd6e7614dc41c611cfb983cbb6e8d4d227fbeb",
+          "familyCounts": {
+            "mcq:중3:quadratic-ends-from-range": 4,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "dd1b3391a6a0816976d6b18f6f9e9cdd32d58e23cd7ea942d98a2a9ab8122440",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "1a6ed5cdb332f33526038937abd6ec414c1e6d502109fa7e91af9391562c5030",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 4,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3,
+            "mcq:중3:quadratic-ends-from-range": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "84bc9f560f9682c860492d34e11721666a698509eb4bbf4b2f06343cf9336927",
+          "familyCounts": {
+            "mcq:중3:quadratic-ends-from-range": 4,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "b7a264f57ef1d46e3555f2200e86546679f53bcf2b367751c491f540dc5269b9",
+          "familyCounts": {
+            "mcq:중3:quadratic-ends-from-range": 4,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "5276d07f7dcaece4a4625232cd28959a5f588c6d9771b266bf710f3e9602cf42",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "6931a9008f5adc89136675c9af5c430d2199fb45f37073d74cbf8a0c48b48221",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-divisible-outputs": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "6087d8b01ac13577b2373e410c552344a0d584a04cde523ba642b27fa74c3492",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "a4b499973e7760a13b8596964a906d0922fae7435c814683030b0f24fdcb6728",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "ba8ca7ff1000a2eaae789c9d10950ffe53befa6e3306495e25c212e853d2c44b",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "af39f0ee757c9e1d5bab52864cb66a01256ff6af07bff2f85e3269013eb1ebf6",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "3ecbb73e33b17e9fd2982dd80efa0be5fb06c20d3fec4586944061f165763bc0",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "a883e5177264318f7a79f7cc32a3d7d772dacfae383951823bea709dd20d90ab",
+          "familyCounts": {
+            "mcq:중3:quadratic-ends-from-range": 4,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "62e4d80aa0a700db7251af6cb6603399c61bd982f0811abc06e1c031741d46ce",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-divisible-outputs": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "d4d7170c3859bdfb83c13ab02e1e1388f928fb034432dcfaf702564ca537940d",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-divisible-outputs": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "102c6c579d6f1ab35e483c4e7423f99da1445d412fed87ae773eb3a199f43ef0",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 4,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3,
+            "mcq:중3:quadratic-ends-from-range": 3
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "5013673c61ca0e5166c24841c77de579ff53e3053bcfac1226fbb64eb6654c6c",
+          "familyCounts": {
+            "mcq:중3:quadratic-ends-from-range": 4,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "89c1be75ed8652a3c9a15e9e1ed28bdb299068c1946e137d5627a825b95c7b69",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-divisible-outputs": 4,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3,
+            "mcq:중3:quadratic-ends-from-range": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "87ddb689c596853cfe31c60aa331360762562a3dfd17c660d1c5b38b0e72a1f8",
+          "familyCounts": {
+            "mcq:중3:quadratic-ends-from-range": 4,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "288cec4031c19addeaf7acc54c80fb7bf24cdf06b32db11d33848601891d32e8",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "4d508686f411660ee72c885fa5aa86db9d5b1487b655a36a40da6e1d10f9b78b",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-divisible-outputs": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "d93a6ec95f6db019214c0a8d5859b60f5d04489fc6544b7501b254a6abe29c25",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 4,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3,
+            "mcq:중3:quadratic-ends-from-range": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "6ca5f83312063ce5c0efc4bbcbe4d6e23fa94a5a35b68bb3af194e3a73b2cce2",
+          "familyCounts": {
+            "mcq:중3:quadratic-ends-from-range": 4,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "0b3515aae2f75487fdf43edecb37d94910e66a5fc390081a3ee6884cc2ebf6dd",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-divisible-outputs": 4,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3,
+            "mcq:중3:quadratic-ends-from-range": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "fe39c9fa8e112a570464d169d7e2b573d804694ed672090e49bc0d50e85b4308",
+          "familyCounts": {
+            "mcq:중3:quadratic-ends-from-range": 4,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "45687d9a3a80fd411d1350c466bdb9443f156931b566d87765936cc1055d3a3d",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "9c5aacb59d442818fba6908709f1684ee88c10a583898f1cc469cc5a5a45811e",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 4,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3,
+            "mcq:중3:quadratic-ends-from-range": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "aaed92638246b7f97cea96b16c60fc992e7a680d39592f63bcdd0b1b836a6023",
+          "familyCounts": {
+            "mcq:중3:quadratic-ends-from-range": 4,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "ed8792f5e14378a3153bbd4da940733527811726746167148afaec0492ef8954",
+          "familyCounts": {
+            "mcq:중3:quadratic-ends-from-range": 4,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "6875c519eba6bac6cd58e94f4d5747b3452195a956a94fd1f4542e2ec5f4f915",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "4962ddff0ba95974ce4b12a48f38737dff8c2f8874c14d142d6619a6a885ae19",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-divisible-outputs": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "386553fbff32a752b0f71519d46c9bf9f05aa76db3444a9b7f2c6d9894ec9422",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "f884a4c97669ab41357a1c870aad8c5854abe107aaaf30597170fee7fe91351f",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "fbeeb062e92d77022ace6b660ac30e8124f00ecfe43360a265b9baeb8c1de938",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "63027c6ee17748fc431320a366b445c054aa7b0d94dbc914efeccbc057c45749",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "1fca436fd815d0f610e797d7ed7ec54e60c3070e671f5c182a64668dbbd79a98",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "c141d681f3f35230560ce643827e1c2d75c5d61b22a63ca0b367407b87d56c83",
+          "familyCounts": {
+            "mcq:중3:quadratic-ends-from-range": 4,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "0f6179bf486da3e1599335cf6a1a01d583a24b9fbc1f640615eef0e8eb67f985",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-divisible-outputs": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "d0d7e2009185e43b05a7d31d272ada6efef0b8f386c2073d49675cbce70df149",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-divisible-outputs": 4,
+            "mcq:중3:quadratic-ends-from-range": 3,
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "5a64699f68a897ffff56097a19ff9597f738e907acdc06afdb2f1c3e1f95804f",
+          "familyCounts": {
+            "mcq:중3:quadratic-extrema-fixed-spacing-absolute-gap": 4,
+            "mcq:중3:quadratic-extrema-divisible-outputs": 3,
+            "mcq:중3:quadratic-ends-from-range": 3
+          }
+        }
+      }
+    }
+  }
+}

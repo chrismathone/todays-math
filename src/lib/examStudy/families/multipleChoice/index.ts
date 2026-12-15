@@ -84,6 +84,7 @@ import { M3_CIRCLE_CHORD_STRATEGIES_MCQ } from "./m3CircleChordStrategies";
 import { M3_GEOMETRY_UPPER_MCQ } from "./m3GeometryUpper";
 import { M3_INSCRIBED_ANGLE_MEDIUM_MCQ } from "./m3InscribedAngleMedium";
 import { M3_INSCRIBED_ARC_STRATEGIES_MCQ } from "./m3InscribedArcStrategies";
+import { M3_QUADRATIC_EXTREMA_MEDIUM_STRATEGIES_MCQ } from "./m3QuadraticExtremaMediumStrategies";
 import { M3_ADVANCED_EXTREMA_MCQ } from "./m3AdvancedExtrema";
 import { M3_ADVANCED_PRODUCT_MCQ } from "./m3AdvancedProducts";
 import { M3_ADVANCED_RADICAL_CALCULATION_MCQ } from "./m3AdvancedRadicalCalculation";
@@ -193,6 +194,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M3_POLYNOMIAL_PRODUCTS_MCQ,
   ...M3_ADVANCED_PRODUCT_MCQ,
   ...M3_ADVANCED_EXTREMA_MCQ,
+  ...M3_QUADRATIC_EXTREMA_MEDIUM_STRATEGIES_MCQ,
   ...M3_ADVANCED_TRIG_MEANING_MCQ,
   ...M3_ADVANCED_TRIG_VALUES_MCQ,
   ...M3_ADVANCED_TRIG_APPLICATIONS_MCQ,
