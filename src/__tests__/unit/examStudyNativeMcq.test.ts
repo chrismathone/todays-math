@@ -6,6 +6,7 @@ import { M2_PROBABILITY_CORE_MCQ } from "@/lib/examStudy/families/multipleChoice
 import { studyCatalogFor } from "@/lib/examStudy/registryCore";
 import { loadStudyFamilies } from "@/lib/examStudy/runtime";
 import { verifyDraft } from "@/lib/examStudy/evidence";
+import { mathematicalFigure, stableStringify } from "@/lib/examStudy/identity";
 import { CHOICE_MARKS } from "@/lib/problem/choiceCountRule";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 
@@ -22,7 +23,10 @@ describe("native lesson multiple-choice families", () => {
         expect(result.checks).toContain("independent-solution");
         const { question, choices } = parseProblemContent(item.content);
         expect(new Set(choices).size).toBe(5);
-        questions.add(question);
+        // Printed figure data can provide givens even when the words match.
+        questions.add(
+          stableStringify([question, mathematicalFigure(item.figureSpec)]),
+        );
         positions.add(item.answer);
 
         const wrongAnswer = CHOICE_MARKS.find((mark) => mark !== item.answer)!;
