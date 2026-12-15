@@ -1,0 +1,34 @@
+{
+  "manifestsReplayed": 32,
+  "legacyCandidatesReplayed": 449,
+  "frozenCandidatesInTargetLesson": 5,
+  "newProofs": 2,
+  "frozenComparison": [
+    {
+      "id": "mcq-stock-ae96f205f0b5a2dc31c8793b7dc39270fcb46578ea79cfc316f2edb7783f364f",
+      "candidateDigest": "6ba48c8d3276384a75c047804418303fdbcbce557b135f9087c794eb3a07e00d",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-aa18fc436cbbdbfdda33f60b194b7f9d8210c03b0ff1f922b6b84b4660beac73",
+      "candidateDigest": "f3de3dab2bb897c448f61e69e3496d9b9c2fde56e5fe3a8bf03765290578bc96",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "hypotheticalEligibility": [
+    {
+      "unit": "이차함수 y=ax^2+bx+c의 그래프",
+      "tier": "심화상",
+      "pendingGate": "notApproved",
+      "approvedGate": "eligible"
+    },
+    {
+      "unit": "이차함수 y=ax^2+bx+c의 그래프",
+      "tier": "심화상",
+      "pendingGate": "notApproved",
+      "approvedGate": "eligible"
+    }
+  ]
+}
