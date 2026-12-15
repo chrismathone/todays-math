@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T14:34:16.356Z",
+  "entries": [
+    {
+      "id": "mcq-stock-47051419e39073d10389cd3a1c983f3fb7b17426c19d73e2ce155aa12c36b69d",
+      "candidateDigest": "003304290e2dd1ec45c0d98f5a3e0ede3a2846dc56f4c00725eb77b949168ea2",
+      "proofDigest": "18294e383177f3856742ec1490352457c5a6288f808d38f8f5d059a613ce3684",
+      "unit": {
+        "id": "063a81fa-a34f-4744-9ab4-a60b41184735",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 활용(농도, 비율, 합금)"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:alloy-component-ratio-and-tin-share",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-d3d973328a3c02d754afb11f7ddd146235803652a7e727706760e56d4e2696b6",
+      "candidateDigest": "ace2bd299dc30f502916d5b1fa206257b2a294b627f781835c0bec3dcb1b0e3e",
+      "proofDigest": "d52946a699a5b74cba54902551d92fa668117ea0fb4c1f5e4815c550c78064cf",
+      "unit": {
+        "id": "063a81fa-a34f-4744-9ab4-a60b41184735",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 활용(농도, 비율, 합금)"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:mixture-two-withdrawals-and-refills",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "04e31b361c45c66a83b04bd3c09c81ceb212494e8acd20dca9fa08f5e8cd9a33"
+}

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T14:34:26.677Z",
+  "entries": [
+    {
+      "id": "mcq-stock-2ba79df97b8de109f21f482724fa04bd008cba98eeb70133b30aea70c5c747f0",
+      "candidateDigest": "38e2afef3f3a343930a49e685bba1d9c87c22d44b77bcfe1976bb7e9f603642d",
+      "proofDigest": "75497487955aa46fe3d810f5b79aed0dd840cbea0db34927610cd882ada35c15",
+      "unit": {
+        "id": "468b8d96-7097-4ef3-8ccf-42c53d90b45f",
+        "grade": "중3",
+        "chapter": "7. 통계",
+        "section": "대푯값과 산포도"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:recover-group-mean-from-combined-spread-and-order",
+      "familyVersion": "1",
+      "seed": 84000064,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-956775bfd217282e336a3f54c19489a7841ac6e30833db58a24a0b31215ae287",
+      "candidateDigest": "42104faf843d3ec6899b95455a1644fda78ae112b2e040e0251ff9aee8f7802f",
+      "proofDigest": "28e92262e031ec20266508be34c82685fa010464e3f850a4c1724cc790dd587b",
+      "unit": {
+        "id": "468b8d96-7097-4ef3-8ccf-42c53d90b45f",
+        "grade": "중3",
+        "chapter": "7. 통계",
+        "section": "대푯값과 산포도"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:restore-middle-record-from-two-variance-corrections",
+      "familyVersion": "1",
+      "seed": 2107064440,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "96d73f5c86f71b753589e20938a64479f6be90ad89f653bcbc16581645a32294"
+}
