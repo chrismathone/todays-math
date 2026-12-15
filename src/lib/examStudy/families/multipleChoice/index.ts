@@ -70,6 +70,7 @@ import { M3_ADVANCED_TRIG_APPLICATIONS_MCQ } from "./m3AdvancedTrigApplications"
 import { M3_ADVANCED_TRIG_MEANING_MCQ } from "./m3AdvancedTrigMeaning";
 import { M3_POLYNOMIAL_PRODUCTS_MCQ } from "./m3PolynomialProducts";
 import { M3_QUADRATICS_MCQ } from "./m3Quadratics";
+import { M3_ADVANCED_QUADRATIC_FORMULA_MCQ } from "./m3AdvancedQuadraticFormula";
 import { M3_SCATTER_DIRECTIONS_MCQ } from "./m3ScatterDirections";
 import { M3_ADVANCED_SPREAD_MCQ } from "./m3AdvancedSpread";
 import { M3_STATISTICS_MCQ } from "./m3Statistics";
@@ -147,6 +148,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M3_ADVANCED_QUADRATIC_APPLICATIONS_MCQ,
   ...M3_ADVANCED_PARABOLA_MCQ,
   ...M3_QUADRATICS_MCQ,
+  ...M3_ADVANCED_QUADRATIC_FORMULA_MCQ,
   ...M3_SCATTER_DIRECTIONS_MCQ,
   ...M3_STATISTICS_MCQ,
   ...M3_ADVANCED_BOX_PLOTS_MCQ,

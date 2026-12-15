@@ -1,0 +1,63 @@
+{
+  "queriedAt": "2026-12-15T15:03:09.000Z",
+  "questions": [
+    {
+      "id": "mcq-stock-c7fa26bc1636bb66a1ae0fbe603c2eec11ef6e5654ce9578bd558e3b057edb66",
+      "unitId": "a1e32f75-aa48-4740-aa9e-935e1d02ae13",
+      "grade": "중3",
+      "chapter": "3. 이차방정식",
+      "lesson": "이차방정식의 근의 공식과 응용",
+      "tier": "심화상",
+      "format": "객관식",
+      "status": "pending-review",
+      "familyKey": "mcq:중3:recover-signed-coefficients-from-squared-roots",
+      "familyVersion": "1",
+      "selectionFamilyKey": "mcq:중3:recover-signed-coefficients-from-squared-roots",
+      "seed": 598078085,
+      "variant": 0,
+      "question": "이차방정식 $x^2+bx+c=0$의 두 실근을 $u,v$라 하자. $u<0<v$이고 $u^2$은 $v^2$보다 크다. 두 수 $u^2,v^2$가 이차방정식 $y^2-41y+64=0$의 두 근일 때, $b+c$의 값을 구하시오.",
+      "choices": [
+        "$-3$",
+        "$-13$",
+        "$-8$",
+        "$3$",
+        "$13$"
+      ],
+      "answer": "①",
+      "correctChoice": "$-3$",
+      "solution": "$y$에 대한 식에서 두 근이 $u^2,v^2$이므로 왼쪽은 $(y-u^2)(y-v^2)$이다. 전개하여 계수를 맞추면 $u^2+v^2=41$, $u^2v^2=64$이다.\n\n원래 식에 근의 공식을 쓰면 $u=\\dfrac{-b-\\sqrt{b^2-4c}}2$, $v=\\dfrac{-b+\\sqrt{b^2-4c}}2$이다. 두 식을 더하면 $u+v=-b$이고, 곱하면 $uv=\\dfrac{b^2-(b^2-4c)}4=c$이다. 따라서 $c^2=(uv)^2=u^2v^2=64$이다. $u<0<v$에서 $uv<0$이므로 $c=-8$이다.\n\n또 $(u+v)^2=u^2+v^2+2uv$이므로 $b^2=41+2\\times(-8)=25$이다. $u<0<v$이고 $u^2$이 $v^2$보다 크므로 $-u>v$이다. 따라서 $u+v<0$이고 $b=-(u+v)>0$이다. 이에 따라 $b=5$이다. 이 계수로 근의 공식을 적용하면 근호 안은 $57$로 양수이고 두 근의 곱은 $-8$이다. 두 근의 제곱합과 제곱의 곱은 처음 식의 계수와 맞고, $b$의 부호에 따라 제곱의 순서도 맞는다. 따라서 $b+c=5-8=-3$이다.",
+      "difficultyBasis": [
+        "두 근을 제곱하면 사라지는 부호를 근의 공식에서 얻은 세 관계와 원래 두 근의 부호 조건으로 복원한다."
+      ]
+    },
+    {
+      "id": "mcq-stock-57e2466883287b85d1bd85a2dc164c813b53426463108e1fc524d8be2b6d20b3",
+      "unitId": "a1e32f75-aa48-4740-aa9e-935e1d02ae13",
+      "grade": "중3",
+      "chapter": "3. 이차방정식",
+      "lesson": "이차방정식의 근의 공식과 응용",
+      "tier": "심화상",
+      "format": "객관식",
+      "status": "pending-review",
+      "familyKey": "mcq:중3:count-positive-common-roots-when-quadratics-coincide",
+      "familyVersion": "1",
+      "selectionFamilyKey": "mcq:중3:count-positive-common-roots-when-quadratics-coincide",
+      "seed": 1463257687,
+      "variant": 0,
+      "question": "$t$는 정수이고 $P(x)=2x^2-16x+3t+20$이다. 두 방정식 $P(x)=0$, $P(x)+(t+7)(x-t)=0$을 모두 만족시키는 양의 실수 $x$가 정확히 하나인 경우의 $t$를 모두 더한 값을 구하시오.",
+      "choices": [
+        "$-4$",
+        "$11$",
+        "$-3$",
+        "$-7$",
+        "$4$"
+      ],
+      "answer": "③",
+      "correctChoice": "$-3$",
+      "solution": "둘째 방정식에서 첫째 방정식을 빼면 $(t+7)(x-t)=0$이다. $t\\ne-7$이면 $x=t$만 두 방정식의 공통근이 될 수 있다. $P(t)=2t^2-16t+3t+20$이므로 $P(t)=0$을 정리하면 $2t^2-13t+20=(t-4)(2t-5)=0$이다. 이 식의 해는 $t=4$와 $t=\\dfrac{5}2$이다. $5$는 홀수이므로 뒤의 값은 정수가 아니다. $t=4$는 $-7$과 다르고, 이때 양의 실수 $x=4$가 두 방정식을 만족한다.\n\n$t=-7$이면 두 방정식이 같은 식이다. $P(x)$의 상수항은 $3\\times(-7)+20=-1$이다. 근의 공식에서 근호 안을 정리하면 $(-16)^2-8\\times(-1)=4\\times(66)$이다. 따라서 실근은 $\\dfrac{8\\pm\\sqrt{66}}{2}$로 주어진다. $66>8^2$이므로 $\\sqrt{66}>8$이다. 뺀 쪽은 음수이고 더한 쪽은 양수이다.\n\n따라서 조건을 만족하는 정수는 $4$와 $-7$이고, 그 합은 $4+(-7)=-3$이다.",
+      "difficultyBasis": [
+        "두 식의 차가 항상 0인 경우와 공통근이 하나로 제한되는 경우를 나누고, 근의 공식의 제곱근과 정수 조건을 각각 적용한다."
+      ]
+    }
+  ]
+}
