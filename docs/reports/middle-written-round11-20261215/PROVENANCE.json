@@ -1,0 +1,78 @@
+{
+  "baselineCommit": "dd57431789640b8b65f01ba81ee8c51760ccbd08",
+  "generatorCommit": "3935d0fb28bd7b47f5517b97956101169d7a57cd",
+  "generatorSourceTree": "e1df993b4496184ebe43bbf1af2e364a35b5a34f",
+  "validationScriptTree": "90510bab9458a6d3133eceabdd70391876e54933",
+  "sharedRelease": {
+    "path": "src/app/review/stock/release-20261214.json",
+    "sha256": "5fd983554b973e689a692753f18fbde170764974b78dd1494ad6ba3233e1c0af",
+    "canonicalDigest": "1e3c40e13a258f4a40d0dc0ddfc027bbbf8c1840bf8d9363723af29d84a3af49"
+  },
+  "choiceManifest": {
+    "path": "src/lib/examStudy/choiceStock/review-manifest-middle-20261215-round10.json",
+    "sha256": "903a49e1cc0d108893ea46257ac8790ca57fd8e1b7e1eddf4fa78decf51519fb",
+    "canonicalDigest": "d38a13459d55d3455f1e7b4580b1d6f6145e9d8d2cc33ec41f5c43b742c73ae4"
+  },
+  "round9ChoiceGeometry": {
+    "manifestPath": "src/lib/examStudy/choiceStock/review-manifest-middle-20261215-round9.json",
+    "manifestSha256": "9a6a4d80fd609d60f8359c4257901753474a226344d904aaf285f97e5500b9cb",
+    "sourcePath": "src/lib/examStudy/choiceStock/december15InscribedAngles.ts",
+    "sourceSha256": "00cddf62de81e0135f425c0d39a78cca76a4d816a0a20324e482afbe1434ea25",
+    "compared": [
+      {
+        "section": "원주각의 활용",
+        "familyKey": "mcq:중3:stock-combine-interior-and-exterior-intersections-of-the-same-four-circle-points",
+        "difficulty": "심화중"
+      },
+      {
+        "section": "원주각",
+        "familyKey": "mcq:중3:stock-count-ordered-viewpoint-pairs-with-directed-inscribed-angle-constraints",
+        "difficulty": "심화상"
+      },
+      {
+        "section": "원주각",
+        "familyKey": "mcq:중3:stock-infer-two-nonadjacent-arcs-from-overlapping-inscribed-angle-readings",
+        "difficulty": "심화중"
+      },
+      {
+        "section": "원주각의 활용",
+        "familyKey": "mcq:중3:stock-infer-a-length-from-the-incenter-and-the-opposite-arc-midpoint",
+        "difficulty": "심화중"
+      }
+    ]
+  },
+  "previousRegistryVersion": "exam-study-manifest-2b1d2c765be7c40b2d9afaea",
+  "finalRegistryVersion": "exam-study-manifest-c7f764c88ff0104c6b69297e",
+  "baselineIdentities": {
+    "file": "기준-등록부-내용-확인.json",
+    "count": 1031,
+    "sha256": "b2041001c8775ee367d71747259d04384f1cf7e736e85abe22f80f4c32fd78be"
+  },
+  "reissuedRequests": {
+    "file": "서술형-기존-1031-재발급.json",
+    "count": 1031,
+    "sha256": "ccc545a9bc8fc25e32197bccc395417a5e89a36c1b087dce3c2f51a28b534733",
+    "changedRequestItemIds": 1031,
+    "changedExpectedDigests": 1031,
+    "verifiedUnchanged": [
+      "stockId",
+      "lessonKey",
+      "difficulty",
+      "familyVersion",
+      "contentDigest"
+    ]
+  },
+  "reviewPacket": {
+    "file": "문항-풀이-채점표.md",
+    "sha256": "9ea36495d3d8bbde75cae6593e4aabdc85d41954b6a0e9d60a6c08e6d7189c4f"
+  },
+  "evidenceSha256": {
+    "ADOPTION-MANIFEST.json": "e430b89a4aea73b2ab5ede1dd54dbd484fac83247c83d6561fd6f945b75921a6",
+    "ADOPTION-PROOF.json": "0f07fc7e22b3e3616d9e66d9d8db0311333c958b7f8e287222bfb0071d99502f",
+    "TOKENS.json": "f4ea48f85218b4508220053e49aa168fd775a6d7c611213df7a468aa20b091b2",
+    "PREPARED.json": "4e4fd0793ec9e1391e95c41eca2baab558dfada82f21acdd34659fd4434e4eeb",
+    "BANK.json": "55173d65b773be0b45c426e0189f2c26abbe2be99240eedb892309b74ac35641",
+    "BANK-PENDING.json": "abbe836600cbc7c2800cc301d7b11f4aa5b6d32ed45baadc9f5db2d6af51d491",
+    "PARALLEL-CHOICE-SCOPE.json": "35b879f5ae7632d1e9b2dac54409abf964589a522099a5d3c119377ae6d3108f"
+  }
+}

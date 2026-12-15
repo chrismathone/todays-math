@@ -1,0 +1,64 @@
+{
+  "observedAt": "2026-12-15T07:36:02.053167+00:00",
+  "state": "authored draft sources only",
+  "targetAndAdjacentSections": [
+    "원주각",
+    "원주각의 활용"
+  ],
+  "draftsChecked": 8,
+  "sameOrAdjacentLesson": 0,
+  "sources": [
+    {
+      "path": "src/lib/examStudy/choiceStock/december15PatternsAndPurchases.ts",
+      "sha256": "7121045a2dbbed18c36046153fcab4dd26ead4c3bb3cdc7434e1f3cf397f0676",
+      "drafts": [
+        {
+          "title": "시침과 분침의 앞뒤가 바뀌기 전 두 바늘의 각",
+          "grade": "중1",
+          "section": "일차방정식의 활용(비율, 시계, 규칙)"
+        },
+        {
+          "title": "두 규칙이 겹치는 표시를 빼고 한 가지 색의 개수 비 비교",
+          "grade": "중1",
+          "section": "일차방정식의 활용(비율, 시계, 규칙)"
+        },
+        {
+          "title": "짧은 변과 긴 변을 맞붙인 두 배열에서 종이 한 장 넓이 찾기",
+          "grade": "중2",
+          "section": "연립방정식의 활용(가격, 개수, 증감, 도형)"
+        },
+        {
+          "title": "짝을 이룬 두 상품만 할인할 때 가능한 총개수 비교",
+          "grade": "중2",
+          "section": "연립방정식의 활용(가격, 개수, 증감, 도형)"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/examStudy/choiceStock/december15ShapeMixtureAndWork.ts",
+      "sha256": "01c4d80572169a69f1164419c2cfb751de70990563c42558f96bd577730808ef",
+      "drafts": [
+        {
+          "title": "가장자리를 파낸 종이에서 둘레로 남은 넓이 구하기",
+          "grade": "중1",
+          "section": "일차방정식의 활용(도형, 농도, 일)"
+        },
+        {
+          "title": "인쇄 속도와 재인쇄 시간을 함께 써서 불량 장수 구하기",
+          "grade": "중1",
+          "section": "일차방정식의 활용(도형, 농도, 일)"
+        },
+        {
+          "title": "한쪽에는 물을 더하고 다른 쪽에서는 증발시킨 뒤 처음 배분량 구하기",
+          "grade": "중1",
+          "section": "일차방정식의 활용(도형, 농도, 일)"
+        },
+        {
+          "title": "칸막이 너머에서 물에 잠긴 고체를 고려해 높이 복원",
+          "grade": "중1",
+          "section": "일차방정식의 활용(도형, 농도, 일)"
+        }
+      ]
+    }
+  ]
+}
