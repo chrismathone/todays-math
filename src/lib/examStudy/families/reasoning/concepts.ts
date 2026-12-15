@@ -893,6 +893,14 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
       "m1-05-05-c2",
       "m1-05-05-c3",
     ],
+    "reasoning-m1-lower-sector-perimeter-difference": [
+      "m1-06-04-c4",
+      "m1-06-04-c7",
+    ],
+    "reasoning-m1-lower-sector-exterior-chord-angle": [
+      "m1-06-04-c4",
+      "m1-06-04-c7",
+    ],
     "reasoning-m2-lower-parallelogram-diagonal-angle-differences": [
       "m2-05-05-c8",
       "m2-05-05-c9",
