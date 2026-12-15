@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 8,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-basic-direct-proportion-origin-record"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "23f77dd4e989010a2c4bbdf53a11b149434cd452248fcd5d3d49b80336841428",
+  "itemIds": [
+    "exam-study:221b187246adf76c4a9b80c67f44e73c"
+  ]
+}

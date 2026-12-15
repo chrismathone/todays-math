@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-basic-direct-proportion-origin-record",
+        "reasoning-m1-basic-direct-proportion-signed-horizontal-span",
+        "reasoning-m1-lesson-access-which-quadrants"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "6a8715a183d46304fcf6dbb7a8605700ebc5d8e0add5b00f84f6c8b4c476fbb2",
+    "counts": {
+      "reasoning-m1-basic-direct-proportion-origin-record": 4,
+      "reasoning-m1-basic-direct-proportion-signed-horizontal-span": 3,
+      "reasoning-m1-lesson-access-which-quadrants": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-basic-direct-proportion-origin-record",
+      "reasoning-m1-basic-direct-proportion-signed-horizontal-span",
+      "reasoning-m1-lesson-access-which-quadrants"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-basic-direct-proportion-origin-record",
+        "reasoning-m1-basic-direct-proportion-signed-horizontal-span",
+        "reasoning-m1-lesson-access-which-quadrants"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "06a0bbad266f54c04fe7487a4c421b9ff9ad7fe69dff293308a6f325d38a5f6d",
+    "counts": {
+      "reasoning-m1-lesson-access-which-quadrants": 4,
+      "reasoning-m1-basic-direct-proportion-signed-horizontal-span": 3,
+      "reasoning-m1-basic-direct-proportion-origin-record": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-access-which-quadrants",
+      "reasoning-m1-basic-direct-proportion-signed-horizontal-span",
+      "reasoning-m1-basic-direct-proportion-origin-record"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-basic-direct-proportion-origin-record",
+        "reasoning-m1-basic-direct-proportion-signed-horizontal-span",
+        "reasoning-m1-lesson-access-which-quadrants"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "4294e2cfa3677cd639029d0d854bdb38bd8383857c04ef83c0f93b231ec6a1b0",
+    "counts": {
+      "reasoning-m1-basic-direct-proportion-origin-record": 4,
+      "reasoning-m1-basic-direct-proportion-signed-horizontal-span": 3,
+      "reasoning-m1-lesson-access-which-quadrants": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-basic-direct-proportion-origin-record",
+      "reasoning-m1-basic-direct-proportion-signed-horizontal-span",
+      "reasoning-m1-lesson-access-which-quadrants"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-basic-direct-proportion-origin-record",
+        "reasoning-m1-basic-direct-proportion-signed-horizontal-span",
+        "reasoning-m1-lesson-access-which-quadrants"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "7a47735d360aa01d5ba6a6403630d1c2b4b4ef75cb2ea77b0acbe758047022f3",
+    "counts": {
+      "reasoning-m1-basic-direct-proportion-signed-horizontal-span": 4,
+      "reasoning-m1-basic-direct-proportion-origin-record": 3,
+      "reasoning-m1-lesson-access-which-quadrants": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-basic-direct-proportion-signed-horizontal-span",
+      "reasoning-m1-basic-direct-proportion-origin-record",
+      "reasoning-m1-lesson-access-which-quadrants"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-basic-direct-proportion-origin-record",
+        "reasoning-m1-basic-direct-proportion-signed-horizontal-span",
+        "reasoning-m1-lesson-access-which-quadrants"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "137fd45c78834305eabecc6807e52e58212a9b0885cbd032eff5355e6fa240eb",
+    "counts": {
+      "reasoning-m1-basic-direct-proportion-signed-horizontal-span": 4,
+      "reasoning-m1-basic-direct-proportion-origin-record": 3,
+      "reasoning-m1-lesson-access-which-quadrants": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-basic-direct-proportion-signed-horizontal-span",
+      "reasoning-m1-basic-direct-proportion-origin-record",
+      "reasoning-m1-lesson-access-which-quadrants"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-basic-direct-proportion-origin-record",
+        "reasoning-m1-basic-direct-proportion-signed-horizontal-span",
+        "reasoning-m1-lesson-access-which-quadrants"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "7df19b0f80599dd081cf092db423b22799b396ee3d6db1a7077ccc59391bb91d",
+    "counts": {
+      "reasoning-m1-basic-direct-proportion-origin-record": 4,
+      "reasoning-m1-lesson-access-which-quadrants": 3,
+      "reasoning-m1-basic-direct-proportion-signed-horizontal-span": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-basic-direct-proportion-origin-record",
+      "reasoning-m1-lesson-access-which-quadrants",
+      "reasoning-m1-basic-direct-proportion-signed-horizontal-span"
+    ]
+  }
+]

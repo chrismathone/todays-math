@@ -127,6 +127,7 @@ function compile(source: Sources) {
     ...source.m1BasicTriangleAngles,
     ...source.m1BasicSectorMeasure,
     ...source.m1BasicParallelLines,
+    ...source.m1BasicDirectProportionGraph,
     ...source.m1LowerParallelLines,
     ...source.m2LowerLessons,
     ...source.m2LowerInequalityApplications,
