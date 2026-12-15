@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-tangent-locate-second-contact",
+        "reasoning-m3-basic-tangent-test-three-lengths",
+        "reasoning-m3-lesson-access-tangent-angle"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "41bf8263fe2f9669fa3adad71239c953da3b7e8b97e8278494b3c1de3ac663c2",
+    "counts": {
+      "reasoning-m3-basic-tangent-locate-second-contact": 4,
+      "reasoning-m3-basic-tangent-test-three-lengths": 3,
+      "reasoning-m3-lesson-access-tangent-angle": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-tangent-locate-second-contact",
+      "reasoning-m3-basic-tangent-test-three-lengths",
+      "reasoning-m3-lesson-access-tangent-angle"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-tangent-locate-second-contact",
+        "reasoning-m3-basic-tangent-test-three-lengths",
+        "reasoning-m3-lesson-access-tangent-angle"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "a3c6e1923dfb20ffe106135d9e08813c65de4a2e7b93fb0cfb2156f8cb706db6",
+    "counts": {
+      "reasoning-m3-basic-tangent-locate-second-contact": 4,
+      "reasoning-m3-basic-tangent-test-three-lengths": 3,
+      "reasoning-m3-lesson-access-tangent-angle": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-tangent-locate-second-contact",
+      "reasoning-m3-basic-tangent-test-three-lengths",
+      "reasoning-m3-lesson-access-tangent-angle"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-tangent-locate-second-contact",
+        "reasoning-m3-basic-tangent-test-three-lengths",
+        "reasoning-m3-lesson-access-tangent-angle"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "012fffe5b65cff4f062b36300b0415480cdbff6a84ade38cc5411e6900bc0313",
+    "counts": {
+      "reasoning-m3-lesson-access-tangent-angle": 4,
+      "reasoning-m3-basic-tangent-locate-second-contact": 3,
+      "reasoning-m3-basic-tangent-test-three-lengths": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-access-tangent-angle",
+      "reasoning-m3-basic-tangent-locate-second-contact",
+      "reasoning-m3-basic-tangent-test-three-lengths"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-tangent-locate-second-contact",
+        "reasoning-m3-basic-tangent-test-three-lengths",
+        "reasoning-m3-lesson-access-tangent-angle"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "72619fff18082ac5f5446003e82e096cd4e98da166ac8005abe2b4588416a45f",
+    "counts": {
+      "reasoning-m3-basic-tangent-test-three-lengths": 4,
+      "reasoning-m3-basic-tangent-locate-second-contact": 3,
+      "reasoning-m3-lesson-access-tangent-angle": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-tangent-test-three-lengths",
+      "reasoning-m3-basic-tangent-locate-second-contact",
+      "reasoning-m3-lesson-access-tangent-angle"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-tangent-locate-second-contact",
+        "reasoning-m3-basic-tangent-test-three-lengths",
+        "reasoning-m3-lesson-access-tangent-angle"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "4238f7c0ee8232e4f10d8e163ba069e1dd016f3549a097d4616484018e17c79b",
+    "counts": {
+      "reasoning-m3-basic-tangent-test-three-lengths": 4,
+      "reasoning-m3-lesson-access-tangent-angle": 3,
+      "reasoning-m3-basic-tangent-locate-second-contact": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-tangent-test-three-lengths",
+      "reasoning-m3-lesson-access-tangent-angle",
+      "reasoning-m3-basic-tangent-locate-second-contact"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-tangent-locate-second-contact",
+        "reasoning-m3-basic-tangent-test-three-lengths",
+        "reasoning-m3-lesson-access-tangent-angle"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "26a30e671908ebb2ab71cf0c225973aceab684e3b737af1617339fb51519a1c3",
+    "counts": {
+      "reasoning-m3-lesson-access-tangent-angle": 4,
+      "reasoning-m3-basic-tangent-locate-second-contact": 3,
+      "reasoning-m3-basic-tangent-test-three-lengths": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-access-tangent-angle",
+      "reasoning-m3-basic-tangent-locate-second-contact",
+      "reasoning-m3-basic-tangent-test-three-lengths"
+    ]
+  }
+]

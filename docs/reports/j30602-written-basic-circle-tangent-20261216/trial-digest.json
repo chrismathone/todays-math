@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m3-basic-tangent-test-three-lengths",
+      "generationDigest": "ffd0f41fb2ebeb553fc9c376398d8604ee853e9d34eba125c04de7a6765d7d0c",
+      "contentDigest": "ee7877ecb68427ab58dd0aa43300eb90fd909d5792237788bd1f1ef8fd75fbba",
+      "rowDigest": "94dd375313006ac234c1dbbfbdb32f0f7775e9ef0f4e34a070055ff04a6f91e8",
+      "stockId": "reasoning:3a81249fdc9e0d64cf259585c16876405466249855d99570415068f6837e6ef7"
+    },
+    {
+      "familyId": "reasoning-m3-basic-tangent-locate-second-contact",
+      "generationDigest": "cfc0b2c77932f7b5749e61eb2f765f878c515bcfe2a10251be1fbf48b586d5aa",
+      "contentDigest": "6c85cf17262b10d805a01740261fdb303f9640c36a344f1faa4e97a74594d91e",
+      "rowDigest": "ba75e0d7ca3dd535f302b301e76976a1c220d923cd9703209d3c11a4ccf62678",
+      "stockId": "reasoning:2f215f331453821a23da5d853f3926f1f1fccd5f248a0083b0a2ef318d3dcd34"
+    }
+  ],
+  "digest": "829edf5786176c05b7230496187294fbd0d7da61f6d36af198be34d6be290bdd"
+}

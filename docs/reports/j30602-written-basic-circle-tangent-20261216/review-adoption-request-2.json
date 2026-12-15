@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 12,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-basic-tangent-locate-second-contact"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "cfc0b2c77932f7b5749e61eb2f765f878c515bcfe2a10251be1fbf48b586d5aa",
+  "itemIds": [
+    "exam-study:c8ab59979884566b58d712d3f087c24a"
+  ]
+}

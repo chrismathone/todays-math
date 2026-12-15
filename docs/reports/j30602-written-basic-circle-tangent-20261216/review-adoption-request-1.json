@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 1,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-basic-tangent-test-three-lengths"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "ffd0f41fb2ebeb553fc9c376398d8604ee853e9d34eba125c04de7a6765d7d0c",
+  "itemIds": [
+    "exam-study:7664d482c72f0d1d456daeb383e43e1b"
+  ]
+}

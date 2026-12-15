@@ -309,6 +309,11 @@ export const g6SpatialAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m3-basic-tangent-test-three-lengths": ["m3-06-02-c1", "m3-06-02-c2"],
+  "reasoning-m3-basic-tangent-locate-second-contact": [
+    "m3-06-02-c3",
+    "m3-06-02-c4",
+  ],
   "reasoning-m3-basic-inscribed-joined-arc-diameter": [
     "m3-06-03-c2",
     "m3-06-03-c3",

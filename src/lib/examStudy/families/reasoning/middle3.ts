@@ -58,6 +58,7 @@ export { m3LowerTrigValues } from "./m3LowerTrigValues";
 export { m3LowerTrigMeaning } from "./m3LowerTrigMeaning";
 export { m3BasicTrigMeaning } from "./m3BasicTrigMeaning";
 export { m3BasicInscribedAngle } from "./m3BasicInscribedAngle";
+export { m3BasicCircleTangent } from "./m3BasicCircleTangent";
 export { m3LowerLessons } from "./lessons/m3Lower";
 export { m3BasicQuadraticSolving } from "./m3BasicQuadraticSolving";
 export { m3BasicQuadraticExtrema } from "./m3BasicQuadraticExtrema";
