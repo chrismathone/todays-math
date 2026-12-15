@@ -1,0 +1,428 @@
+{
+  "base": "cd1dfeb14",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "65d5f747173e687f4d8425b9ecff9f9ed154a5bb41563d7417123cff0c026a36",
+      "bytes": 189529
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "2845711773e41691bb362d411dd610e14718f0297fa3308a14e1d4f734666ff1",
+      "bytes": 190489
+    },
+    "reviewedStock": {
+      "count": 551,
+      "sha256": "ad18ea2115134e3de43fd1b06d0a9f1ad5721970600969b121a086072e172d5b",
+      "bytes": 184037
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 23,
+        "2,4,4": 1
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "61019e9c9b65aabf94212bf476a8858a2bf24d96a4a3696b616a22249395bf13",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-root-gap": 3,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "94694b854dd3229438d281db643549c77dfc74bb2ffef5e541c1791870aa26e1",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3,
+            "mcq:중3:quadratic-formula-root-gap": 4,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "488a772673fe1179927cec6edc9ea378b4ae3678eadb7a0005b2db20abda5486",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-root-gap": 4,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "a44ba1a187f65084fe652cad37caf81779ef71cbf5451db4d512f802d3e4a90b",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-root-gap": 4,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "4aca0cdba9cd96c8d95966957faa807f5f73bfadb4afb0a6c48c5e38cbc85634",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3,
+            "mcq:중3:quadratic-formula-root-gap": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "ffa4615af89731c4cd8de1fa7b04f4ca74000d0e002d3771460310a2cfb16144",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-root-gap": 3,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "8ad0cae3cdce142afca42ead48ab578838acf01731aa5196d74e86309c351ad6",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-root-gap": 3,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "0924508dc8d6c8a08ee8d4de0e6290cd7836d580a66a21a1dcbfc70004ba21bf",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 4,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3,
+            "mcq:중3:quadratic-formula-root-gap": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "27a6da9f59c1e661705f8198b1301e131aaa0ddacd3b87890eb47349ce89a31c",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 4,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3,
+            "mcq:중3:quadratic-formula-root-gap": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "bbf5efb999aba50887f913ce35b7b13bd5d2036ac060b57cb01813cc43007349",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-root-gap": 4,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "daad665e6a838363235a36f4cfeb0dd1782fdea1650513a70137700fd22acd4e",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-root-gap": 4,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 2
+          }
+        },
+        "11": {
+          "sheetDigest": "4697830ab7c41aad10f683105f9997f2f56d3c9f3191ae5a125e024ef4a94d8f",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-root-gap": 4,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "851cafce5b3cbf8561eee81152506c5192640faf524090401401413cd4b307c3",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3,
+            "mcq:중3:quadratic-formula-root-gap": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "5f8e23180f28d89d9fa37cbd296a66f9fb3cc3926ca6387d2b5ac6de9c1a81ff",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 4,
+            "mcq:중3:quadratic-formula-root-gap": 3,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "d460e80806873485a489455da3ff3f3e64d6045d1a2c25d250c4efb4099effa6",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3,
+            "mcq:중3:quadratic-formula-root-gap": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "17897a8d5ea39ba0c091627a293a162cd9269685a0650e54228943e2bc168649",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-root-gap": 4,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "b1803693195e9817ef3d96de4b3011ceeb5b3cb084463075b1f8241bcf305bfa",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 4,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3,
+            "mcq:중3:quadratic-formula-root-gap": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "d26f5d9819150286c77bcf4c67cedf2c87edf8904cb600eb3132daadc0f90bd5",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-root-gap": 3,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "26bb7feeade194e393748a121730445ff4acc12e7250b993e50927f31e487ee2",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-root-gap": 4,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "d8555660f30b1aae3f1a15619cbede6de69cb6dac3a42f6aed37d0903c94d57b",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3,
+            "mcq:중3:quadratic-formula-root-gap": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "5c29d805a52f38cf10404b30febd3bd7fc48147f8ed41a9fcdd0c31e6aa81b24",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-root-gap": 4,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "990ed2529f8d815dadc58d9cbf8ae4fc58edfe2596c6a02bb8ca4ef1afd2aaf7",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-root-gap": 3,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "e11492c25ac3d6682a88aef31927fa93b2408cee03cc767b6200e6879a7eb0ea",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3,
+            "mcq:중3:quadratic-formula-root-gap": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "4fc132ddc0202628d6a410a5a3df6158fee85d9806a84325aa0cca0657d46b13",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-root-gap": 3,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "9c336de1f24a86ba564ccd80a12a24ee6be2a6e64e34eec7ac0b63092469f7df",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-root-gap": 3,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "4cd59f0417501852c0022a87ed9828065557b7051ae676dc3741abc8ecb76978",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3,
+            "mcq:중3:quadratic-formula-root-gap": 4,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "552fbbcbfd7bcce1687fa0b4742089bc92554388771f648cc975550f6b5ce6ad",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-root-gap": 4,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "30e675afc8c2e0afd193bf4f7acfb767b88d804111141077c185f12f3e4ed079",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-root-gap": 4,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "6c49361b731e4511f93bb7112cbc2106700ee8a47a7e5a070bc24da035775ee2",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3,
+            "mcq:중3:quadratic-formula-root-gap": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "abaa9ba17ced9e35ac17910d2ca2577e3cb13b4557d09d33553d202ca4930381",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-root-gap": 3,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "06cd8b26be6e34d5a5c4ef17ad76e53fac4a09322d8fb1fc0cb0af2302beb688",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-root-gap": 3,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "edf75bdfbd622f099737a1b472ff619b0f7f3f3662bd8cd04182c4f2f8dc1536",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 4,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3,
+            "mcq:중3:quadratic-formula-root-gap": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "f0bff9029142161479ac25d73c8100f72a95e8d3495bdfcba0de9ac6e56791a1",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 4,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3,
+            "mcq:중3:quadratic-formula-root-gap": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "6998aa6ad3009adf46af629de41217ee40140f7bfb2df7a2a59ee31969d58625",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-root-gap": 4,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "05f8bf13087fa18e31bb2fc87463fbe5300e36a8f829209af19c6530f76aac00",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-root-gap": 4,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "59f6569f7697ae44973c0ec867a00537c2829ffe8bfcdb954460e33a3758e8c2",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-root-gap": 4,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "19e808814d602e62d54669b1116a5e12cdcb332a72963a22a2a6f8ca7cc4f354",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3,
+            "mcq:중3:quadratic-formula-root-gap": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "7c94ff46b2db862a36d897588b804c704f7913544d90b56e9d4a019ef5875c8c",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 4,
+            "mcq:중3:quadratic-formula-root-gap": 3,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "02953885cf8c56828186a5bf0e0701051727031cea9e332697bca64bdb3758bb",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3,
+            "mcq:중3:quadratic-formula-root-gap": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "1edcab27d1f5e4e866397a3d2cd4701e0d60cc79798d9829706a0196d6490b08",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-root-gap": 4,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "0ae04480f82754fa9e26441f5b586ccb1ded80b3f27b2002210788c62e4a66a2",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 4,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3,
+            "mcq:중3:quadratic-formula-root-gap": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "25c3ca8753147d90c6232c70d4be445652e0381eafbbfda8ad8f29d7487c35ee",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-root-gap": 3,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "95df0e2e95d67dddd9d73f6665898d4b97c8cb46e3fe12571afb615d994be0ba",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-root-gap": 4,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "5228143a0376c5e5be720320ff415e007c894dc08cb3e63964998a055b0e9299",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3,
+            "mcq:중3:quadratic-formula-root-gap": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "eb59607d053dd99f01bb29b49895c99fe0fbedbf91c121433173854ef72cb5c8",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-root-gap": 4,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3,
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "de515f30b6cd5f18dab3e3d0dcddd6471ee7768f648c430437d682385ad7b412",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-root-gap": 3,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "cb2fcca34b22d70167aa0c7ebee033462c236c3ec4fe90af1e4c888d4c4569a0",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3,
+            "mcq:중3:quadratic-formula-root-gap": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "f830639ac3a5ff43f71f52c1f70538e30b13ac33316dd2f8fa6163a992cc5003",
+          "familyCounts": {
+            "mcq:중3:quadratic-formula-absolute-equation-integer-sum": 4,
+            "mcq:중3:quadratic-formula-root-gap": 3,
+            "mcq:중3:quadratic-formula-restore-constant-from-two-edits": 3
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "queriedAt": "2026-12-15T23:08:06.729Z",
+  "lesson": "J30302",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 0,
+    "pending": 5
+  },
+  "bankRowsCompared": 277,
+  "rowsByDifficulty": {
+    "기본": 50,
+    "심화상": 27,
+    "심화중": 6,
+    "심화하": 28,
+    "응용": 142,
+    "연산": 24
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-4b79936605163547a82df9095f840fd500fac75226947416c9237e401aa0dbf8",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-bff2a58302609d816df862865e817543a4e8d1170d1d46035a08cb2c33d89ec6",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 266,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-4b79936605163547a82df9095f840fd500fac75226947416c9237e401aa0dbf8",
+        "twoEditsWithRootOrder": true,
+        "absoluteEquationIntegerSum": false
+      },
+      {
+        "id": "mcq-stock-bff2a58302609d816df862865e817543a4e8d1170d1d46035a08cb2c33d89ec6",
+        "twoEditsWithRootOrder": false,
+        "absoluteEquationIntegerSum": true
+      }
+    ],
+    "matches": {
+      "twoEditsWithRootOrder": 0,
+      "absoluteEquationIntegerSum": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": [
+      "mcq:중3:quadratic-formula-root-gap",
+      "mcq:중3:stock-align-the-midpoint-of-reciprocal-roots",
+      "mcq:중3:stock-both-roots-in-an-asymmetric-open-interval",
+      "mcq:중3:stock-one-shared-root-for-an-integer-linear-coefficient",
+      "mcq:중3:stock-product-of-two-images-of-quadratic-roots"
+    ]
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중3:quadratic-formula-restore-constant-from-two-edits",
+      "attempts": 1024,
+      "comparedTo": 277,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중3:quadratic-formula-absolute-equation-integer-sum",
+      "attempts": 1024,
+      "comparedTo": 277,
+      "hits": 0
+    }
+  ]
+}
