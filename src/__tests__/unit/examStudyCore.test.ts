@@ -866,6 +866,60 @@ describe("logical/content deduplication and strict visual delivery", () => {
     expect(scoped.requirements[0]!.status).toBe("unavailable");
     expect(general.questions).toEqual([]);
   });
+  it("tries another variant of a preferred family after render failure and fills from a usable family if needed", async () => {
+    const visual = visualFactory();
+    const text = distinctFactory("text", []);
+    const invalid = {
+      ...distinctFactory("invalid", []),
+      verify: () => ({ valid: false, checks: [], errors: ["bad answer"] }),
+    };
+    const families = [text, visual, invalid];
+    const input = request({
+      count: 2,
+      maxPerFamily: 2,
+      familyIds: families.map(({ id }) => id),
+      preferDistinctFamilies: true,
+    });
+    const failedFigure = { ok: false, reason: "label omitted" } as const;
+    const recovered = await generateExamStudy(
+      input,
+      options(families, {
+        prepare: async (item) =>
+          item.parameters.n === 2
+            ? failedFigure
+            : { ok: true, figureSvg: "<svg/>" },
+      }),
+    );
+    expect(recovered.status).toBe("complete");
+    expect(new Set(recovered.questions.map(({ familyId }) => familyId))).toEqual(
+      new Set([text.id, visual.id]),
+    );
+    expect(
+      recovered.questions.find(({ familyId }) => familyId === visual.id),
+    ).toMatchObject({ parameters: { n: 3 }, figureSvg: "<svg/>" });
+    const prepare = vi.fn(async () => failedFigure);
+    const fallback = await generateExamStudy(input, options(families, { prepare }));
+    expect(fallback.status).toBe("complete");
+    expect(fallback.questions.map(({ familyId }) => familyId)).toEqual([
+      text.id,
+      text.id,
+    ]);
+    expect(prepare).toHaveBeenCalledTimes(3);
+  });
+  it("requires explicit families and excludes reviewed or requirement-based practice from the new option", async () => {
+    for (const conditions of [
+      {},
+      { familyIds: ["fixture"], profileId: "reviewed" },
+      { familyIds: ["fixture"], requirementIds: [A] },
+    ]) {
+      await expect(
+        generateExamStudy(
+          request({ ...conditions, preferDistinctFamilies: true }),
+          options([]),
+        ),
+      ).rejects.toMatchObject({ code: "invalid-request" });
+    }
+  });
   it("bounds render retry, refuses empty success, and continues to alternate parameters", async () => {
     const f = visualFactory();
     const fail = vi.fn(async () => ({

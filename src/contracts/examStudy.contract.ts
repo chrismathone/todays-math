@@ -232,6 +232,8 @@ export const examStudyGenerateRequestSchema = z
       .min(1)
       .max(EXAM_STUDY_LIMITS.maxQuestions)
       .default(1),
+    /** Opt in for direct family practice; omitted recipes keep their selection order. */
+    preferDistinctFamilies: z.literal(true).optional(),
   })
   .strict();
 export type ExamStudyGenerateRequest = z.infer<

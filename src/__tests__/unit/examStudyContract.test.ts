@@ -5,6 +5,7 @@ import {
   EXAM_STUDY_LIMITS,
   STUDY_REQUIREMENT_IDS,
 } from "@/contracts/examStudy.contract";
+import { reasoningAdoptionRequestSchema } from "@/contracts/reasoningAdoption.contract";
 
 const request = { course: "중1", count: 10, seed: 17 };
 const historyAtLimit = Array.from(
@@ -14,7 +15,7 @@ const historyAtLimit = Array.from(
 
 describe("original exam-study request boundary", () => {
   it("accepts bounded generation without a stored original or a school", () => {
-    expect(examStudyGenerateRequestSchema.parse(request)).toMatchObject({
+    expect(examStudyGenerateRequestSchema.parse(request)).toEqual({
       ...request,
       format: "혼합",
       maxPerFamily: 1,
@@ -33,6 +34,8 @@ describe("original exam-study request boundary", () => {
     { course: "미상" },
     { format: "계산을 서술형으로" },
     { maxPerFamily: 0 },
+    { preferDistinctFamilies: false },
+    { preferDistinctFamilies: "true" },
     { familyIds: ["a", "a"] },
     { requirementIds: ["학교이름으로추측"] },
     { requirementIds: [STUDY_REQUIREMENT_IDS[0], STUDY_REQUIREMENT_IDS[0]] },
@@ -90,6 +93,21 @@ describe("original exam-study request boundary", () => {
         ...resolve,
         expectedDigest: "old",
       }).success,
+    ).toBe(false);
+  });
+
+  it("keeps the selection option outside the review-adoption recipe", () => {
+    const recipe = {
+      ...request,
+      count: 1,
+      familyIds: ["fixture-reasoning"],
+      format: "서술형",
+      maxPerFamily: 1,
+    };
+    const adoptionRecipe = reasoningAdoptionRequestSchema.shape.recipe;
+    expect(adoptionRecipe.parse(recipe)).toEqual(recipe);
+    expect(
+      adoptionRecipe.safeParse({ ...recipe, preferDistinctFamilies: true }).success,
     ).toBe(false);
   });
 });

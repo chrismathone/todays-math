@@ -175,6 +175,14 @@ export async function generateExamStudy(
   options: ExamStudyGenerateOptions = {},
 ): Promise<ExamStudyGeneration> {
   const request = parseExamStudyRequest(input);
+  if (
+    request.preferDistinctFamilies &&
+    (!request.familyIds || request.profileId || request.requirementIds)
+  )
+    throw new ExamStudyRequestError(
+      "invalid-request",
+      "문형을 고르게 섞으려면 일반 연습 유형을 직접 선택해 주세요.",
+    );
   const all = options.families ?? (await loadStudyFamilies());
   if (options.families) validateStudyFamilies(all);
   const profiles = options.profiles ?? EXAM_STUDY_PROFILES;
@@ -234,6 +242,7 @@ export async function generateExamStudy(
   };
   const { schoolName: _displayOnly, ...mathRecipe } = generationRecipe;
   void _displayOnly;
+  const { preferDistinctFamilies, ...seedRecipe } = mathRecipe;
   const profileMath = profile
     ? {
         id: profile.id,
@@ -287,11 +296,11 @@ export async function generateExamStudy(
       (family) => !family.recipeScopedVersion || eligible.includes(family),
     ),
   );
-  // History filters the candidate stream. Keeping it out of the seed preserves
-  // the identity of questions that are still eligible in the same recipe.
+  // History filters candidates, and selection orders them. Keep both out of
+  // the seed so retained questions keep their IDs, but bind both to print replay.
   const seedMaterial = {
     manifestVersion,
-    recipe: mathRecipe,
+    recipe: seedRecipe,
     profile: profileMath,
   };
   const intentScore = (f: ExamStudyFamily) =>
@@ -483,7 +492,7 @@ export async function generateExamStudy(
     selected.forEach((c) =>
       familyCounts.set(c.family.id, (familyCounts.get(c.family.id) ?? 0) + 1),
     );
-    const rest = pool.filter((c) => !selected.includes(c));
+    let rest = pool.filter((c) => !selected.includes(c));
     // Fill only within selected mathematical demands. Such practice never meets
     // full quotas merely because a count or a component label is available.
     rest.sort(
@@ -492,6 +501,17 @@ export async function generateExamStudy(
         (b.family.source === "authored" ? 1 : 0) -
           (a.family.source === "authored" ? 1 : 0),
     );
+    if (preferDistinctFamilies) {
+      const seen = new Set(familyCounts.keys());
+      const firstPerFamily: Candidate[] = [];
+      const repeats: Candidate[] = [];
+      for (const candidate of rest) {
+        const id = candidate.family.id;
+        (seen.has(id) ? repeats : firstPerFamily).push(candidate);
+        seen.add(id);
+      }
+      rest = [...firstPerFamily, ...repeats];
+    }
     for (const candidate of rest) {
       if (selected.length >= request.count) break;
       if (

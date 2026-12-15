@@ -124,6 +124,7 @@ describe("exam study generation, review and common output", () => {
       count: 2,
     });
     expect(recipe).not.toHaveProperty("difficulty");
+    expect(recipe).not.toHaveProperty("preferDistinctFamilies");
     expect(fetcher.mock.calls.some(([url]) => url.includes("/adopt"))).toBe(
       false,
     );
@@ -428,11 +429,13 @@ describe("exam study generation, review and common output", () => {
       await screen.findByRole("heading", { name: "만든 연습 1문항" }),
     ).toBeVisible();
     const post = fetcher.mock.calls.find((call) => call[1]?.method === "POST")!;
-    expect(JSON.parse(String(post[1].body))).toMatchObject({
+    const body = JSON.parse(String(post[1].body));
+    expect(body).toMatchObject({
       profileId: "fixture-profile",
       requirementIds: ["algebra.linear-model"],
       format: "혼합",
     });
+    expect(body).not.toHaveProperty("preferDistinctFamilies");
     expect(screen.getByText(/현재 제공할 수 있는 범위/)).toBeVisible();
     expect(screen.getByText("$5$")).not.toBeVisible();
     await user.click(screen.getByText("정답·풀이 보기"));
@@ -475,6 +478,7 @@ describe("exam study generation, review and common output", () => {
       familyIds: ["fixture-model"],
       schoolName: "미검토학교",
       format: "단답형",
+      preferDistinctFamilies: true,
     });
     expect(body.profileId).toBeUndefined();
   });

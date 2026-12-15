@@ -371,6 +371,7 @@ export function ExamPracticeWorkspace({
               }
             : {
                 familyIds: conditions.familyIds,
+                preferDistinctFamilies: true,
                 ...(conditions.schoolName.trim()
                   ? { schoolName: conditions.schoolName.trim() }
                   : {}),
