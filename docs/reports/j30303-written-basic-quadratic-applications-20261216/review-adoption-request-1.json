@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 1,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-basic-quadratic-opposite-rail-starts"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "dc3bc6377f8e3d6132a5bc0459204b7d0e6083e57f559e709b3cb0385dd67466",
+  "itemIds": [
+    "exam-study:0a709d54507b93097bfb6babaa4c5ea2"
+  ]
+}

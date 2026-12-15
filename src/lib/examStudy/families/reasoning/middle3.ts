@@ -63,6 +63,7 @@ export { m3BasicScatterplot } from "./m3BasicScatterplot";
 export { m3BasicCenterSpread } from "./m3BasicCenterSpread";
 export { m3BasicBoxplot } from "./m3BasicBoxplot";
 export { m3BasicQuadraticGeneral } from "./m3BasicQuadraticGeneral";
+export { m3BasicQuadraticApplications } from "./m3BasicQuadraticApplications";
 export { m3LowerLessons } from "./lessons/m3Lower";
 export { m3BasicQuadraticSolving } from "./m3BasicQuadraticSolving";
 export { m3BasicQuadraticExtrema } from "./m3BasicQuadraticExtrema";
