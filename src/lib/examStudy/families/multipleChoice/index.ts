@@ -16,6 +16,7 @@ import { M1_INCIDENCE_MCQ } from "./m1Incidence";
 import { M1_INVERSE_PROPORTION_STRATEGIES_MCQ } from "./m1InverseProportionStrategies";
 import { M1_CONSTRUCTION_STRATEGIES_MCQ } from "./m1ConstructionStrategies";
 import { M1_LINES_UPPER_MCQ } from "./m1LinesUpper";
+import { M1_SPATIAL_LINE_STRATEGIES_MCQ } from "./m1SpatialLineStrategies";
 import { M1_PARALLEL_LINE_STRATEGIES_MCQ } from "./m1ParallelLineStrategies";
 import { M1_LOWER_MCQ } from "./m1Lower";
 import { M1_MODELS_UPPER_MCQ } from "./m1ModelsUpper";
@@ -101,6 +102,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M1_GRAPHS_UPPER_MCQ,
   ...M1_GRAPH_OBSERVATION_MCQ,
   ...M1_LINES_UPPER_MCQ,
+  ...M1_SPATIAL_LINE_STRATEGIES_MCQ,
   ...M1_PARALLEL_LINE_STRATEGIES_MCQ,
   ...M1_INCIDENCE_MCQ,
   ...M1_INVERSE_PROPORTION_STRATEGIES_MCQ,
