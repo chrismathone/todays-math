@@ -1128,6 +1128,34 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
       "m3-05-03-c5",
       "m3-05-03-c7",
     ],
+    "reasoning-m3-stock-trig-table-average-angle-order": [
+      "m3-05-02-c3",
+      "m3-05-02-c9",
+    ],
+    "reasoning-m3-stock-trig-two-small-chords-tape-threshold": [
+      "m3-05-02-c1",
+      "m3-05-02-c3",
+    ],
+    "reasoning-m3-stock-trig-triangular-plot-largest-rectangle": [
+      "m3-05-03-c3",
+      "m3-05-03-c6",
+    ],
+    "reasoning-m3-stock-trig-reflection-shortest-stop": [
+      "m3-05-03-c1",
+      "m3-05-03-c6",
+    ],
+    "reasoning-m3-stock-trig-inclined-trough-fill-branches": [
+      "m3-05-03-c1",
+      "m3-05-03-c8",
+    ],
+    "reasoning-m3-stock-tangent-wedge-two-touching-circles": [
+      "m3-06-02-c2",
+      "m3-06-02-c4",
+    ],
+    "reasoning-m3-stock-chords-perpendicular-half-square-invariant": [
+      "m3-06-01-c2",
+      "m3-06-01-c7",
+    ],
   };
 
 export function conceptsOfStrategy(familyId: string): readonly string[] {

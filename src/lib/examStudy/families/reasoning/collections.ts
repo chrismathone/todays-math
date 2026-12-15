@@ -156,6 +156,7 @@ function compile(source: Sources) {
     ...source.m3DecemberThirdStockFamilies,
     ...source.m3DecemberFourthStockFamilies,
     ...source.m3DecemberFifthStockFamilies,
+    ...source.m3DecemberSixthStockFamilies,
   ];
   return {
     reasoningAuthors,

@@ -19,6 +19,7 @@ import { secondSubjects } from "./m3DecemberSecondShapes";
 import { thirdSubjects } from "./m3DecemberThirdShapes";
 import { fourthSubjects } from "./m3DecemberFourthShapes";
 import { fifthSubjects } from "./m3DecemberFifthShapes";
+import { sixthSubjects } from "./m3DecemberSixthShapes";
 import { writeArtifact } from "./review";
 import {
   matchesTaskShape,
@@ -185,6 +186,7 @@ const batches = [
   thirdSubjects,
   fourthSubjects,
   fifthSubjects,
+  sixthSubjects,
 ];
 const roundMatch = /^round([2-9])$/u.exec(selection ?? "");
 const batchIndex = roundMatch ? Number(roundMatch[1]) - 1 : 0;
