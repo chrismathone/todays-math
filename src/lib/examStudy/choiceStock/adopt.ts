@@ -57,6 +57,8 @@ import engineWorkSpeedStrategiesJson from "./review-manifest-engine-work-speed-s
 import engineBoxPlotsJson from "./review-manifest-engine-box-plots-20261215.json";
 import engineRationalOrderStrategiesJson from "./review-manifest-engine-rational-order-strategies-20261216.json";
 import engineQuadraticFormulaStrategiesJson from "./review-manifest-engine-quadratic-formula-strategies-20261216.json";
+import engineParallelLineStrategiesJson from "./review-manifest-engine-parallel-line-strategies-20261216.json";
+import engineTrigValueStrategiesJson from "./review-manifest-engine-trig-value-strategies-20261216.json";
 import { readChoiceStockManifest } from "./manifest";
 import { collisionDecisions, type BankRow } from "./registration";
 import { loadStockReplay } from "./replay";
@@ -112,6 +114,8 @@ const manifests = new Map(
     engineBoxPlotsJson,
     engineRationalOrderStrategiesJson,
     engineQuadraticFormulaStrategiesJson,
+    engineParallelLineStrategiesJson,
+    engineTrigValueStrategiesJson,
   ].map((raw) => {
     const { manifestDigest, entries } = readChoiceStockManifest(raw);
     return [
