@@ -1,6 +1,7 @@
 import type { Difficulty } from "@/contracts/difficulty";
 import type {
   CanonicalParams,
+  ExamStudyDraft,
   ExamStudyFamily,
 } from "@/contracts/examStudy.contract";
 import { createRng, intBetween } from "@/lib/elementary/rng";
@@ -14,6 +15,7 @@ export type NumericTask = {
   answer: number;
   distractors: readonly [number, number, number, number];
   solution: string;
+  figureSpec?: Record<string, unknown>;
 };
 
 export type NumericFamily = {
@@ -24,8 +26,13 @@ export type NumericFamily = {
   difficulty: Exclude<Difficulty, "연산">;
   basis: string;
   choiceUnit?: string;
+  figure?: "figure-v2";
   make: (rng: Rng) => NumericTask;
-  solve: (printedStem: string, printedChoices: readonly number[]) => number;
+  solve: (
+    printedStem: string,
+    printedChoices: readonly number[],
+    figure: ExamStudyDraft["figureSpec"],
+  ) => number;
 };
 
 /** Read the mathematical data from the statement served to the student. */
@@ -52,8 +59,8 @@ export function nativeNumericChoice(config: NumericFamily): ExamStudyFamily {
     fulfills: [],
     formats: ["객관식"],
     difficulties: [config.difficulty],
-    representation: "text",
-    figureKinds: [],
+    representation: config.figure ? "figure-required" : "text",
+    figureKinds: config.figure ? [config.figure] : [],
     paramDomain: {
       kind: "sampled",
       description: "정수 조건을 바꾸는 객관식 문형",
@@ -80,7 +87,7 @@ export function nativeNumericChoice(config: NumericFamily): ExamStudyFamily {
         difficultyBasis: [config.basis],
         questionType: "객관식",
         parameters: t.parameters,
-        figureSpec: null,
+        figureSpec: t.figureSpec ?? null,
       };
     },
     canonicalParams: (item) => item.parameters,
@@ -107,11 +114,17 @@ export function nativeNumericChoice(config: NumericFamily): ExamStudyFamily {
       const answerIndex = CHOICE_MARKS.findIndex(
         (mark) => mark === item.answer,
       );
-      if (values[answerIndex] !== config.solve(question, values))
+      if (config.figure && item.figureSpec?.version !== 2)
+        errors.push("필요한 도형을 확인할 수 없습니다.");
+      if (
+        values[answerIndex] !== config.solve(question, values, item.figureSpec)
+      )
         errors.push("선택지의 값이 발문을 따로 풀어 얻은 답과 다릅니다.");
       return {
         valid: errors.length === 0,
-        checks: ["independent-solution"],
+        checks: config.figure
+          ? ["independent-solution", "visual-information"]
+          : ["independent-solution"],
         errors,
       };
     },

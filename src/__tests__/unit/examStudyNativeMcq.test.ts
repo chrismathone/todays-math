@@ -55,7 +55,12 @@ describe("native lesson multiple-choice families", () => {
         count: 5,
         maxPerFamily: 5,
       };
-      const generated = await generateExamStudy(request);
+      const generated = await generateExamStudy(request, {
+        prepare: async () => ({
+          ok: true,
+          figureSvg: '<svg xmlns="http://www.w3.org/2000/svg"/>',
+        }),
+      });
       expect(generated.questions).toHaveLength(request.count);
       for (const item of generated.questions) {
         expect(item.familyId).toBe(family.id);

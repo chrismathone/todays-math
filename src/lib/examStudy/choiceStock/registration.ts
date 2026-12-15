@@ -86,6 +86,7 @@ function replay(
     row.variant,
     row.tier,
     allowStockDistractors,
+    !allowStockDistractors,
   );
   if (
     verified?.question === row.question &&
@@ -128,7 +129,8 @@ export function proveRegistration(
     row.selectionFamilyKey !== selectionKey(family.id, demand)
   )
     throw Error("STOCK_IDENTITY_MISMATCH");
-  if (figurelessPointer(false, verified.item.content))
+  const figureSpec = verified.item.figureSpec;
+  if (figurelessPointer(!!figureSpec, verified.item.content))
     throw Error("MISSING_REQUIRED_FIGURE");
 
   const body = problemCreateRequestSchema.parse({
@@ -187,7 +189,13 @@ export function proveRegistration(
   };
   return {
     ...identity,
-    candidateDigest: sha256(["mcq-pending-registration-v1", identity, body]),
+    candidateDigest: sha256([
+      "mcq-pending-registration-v1",
+      identity,
+      body,
+      ...(figureSpec ? [figureSpec] : []),
+    ]),
+    ...(figureSpec && { figureSpec }),
     pendingGate,
     body,
     proof: {

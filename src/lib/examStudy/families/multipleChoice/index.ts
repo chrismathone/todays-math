@@ -9,6 +9,7 @@ import { M1_GEOMETRY_MCQ } from "./m1Geometry";
 import { M1_GRAPH_OBSERVATION_MCQ } from "./m1GraphObservations";
 import { M1_GRAPHS_UPPER_MCQ } from "./m1GraphsUpper";
 import { M1_LINE_RELATIONSHIP_MCQ } from "./m1LineRelationships";
+import { M1_INCIDENCE_MCQ } from "./m1Incidence";
 import { M1_LINES_UPPER_MCQ } from "./m1LinesUpper";
 import { M1_LOWER_MCQ } from "./m1Lower";
 import { M1_MODELS_UPPER_MCQ } from "./m1ModelsUpper";
@@ -25,6 +26,7 @@ import { M2_INEQUALITIES_UPPER_MCQ } from "./m2InequalitiesUpper";
 import { M2_NUMBERS_UPPER_MCQ } from "./m2NumbersUpper";
 import { M2_PROBABILITY_CORE_MCQ } from "./m2ProbabilityCore";
 import { M2_PYTH_PROBABILITY_UPPER_MCQ } from "./m2PythProbabilityUpper";
+import { M2_SIMILARITY_CONDITION_MCQ } from "./m2SimilarityConditions";
 import { M2_SIMILARITY_UPPER_MCQ } from "./m2SimilarityUpper";
 import { M2_SLOPE_OBSERVATION_MCQ } from "./m2SlopeObservations";
 import { M2_SYSTEMS_UPPER_MCQ } from "./m2SystemsUpper";
@@ -48,6 +50,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M1_GRAPHS_UPPER_MCQ,
   ...M1_GRAPH_OBSERVATION_MCQ,
   ...M1_LINES_UPPER_MCQ,
+  ...M1_INCIDENCE_MCQ,
   ...M1_LINE_RELATIONSHIP_MCQ,
   ...M1_LOWER_MCQ,
   ...M1_MODELS_UPPER_MCQ,
@@ -65,6 +68,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M2_PROBABILITY_CORE_MCQ,
   ...M2_PYTH_PROBABILITY_UPPER_MCQ,
   ...M2_SIMILARITY_UPPER_MCQ,
+  ...M2_SIMILARITY_CONDITION_MCQ,
   ...M2_SLOPE_OBSERVATION_MCQ,
   ...M2_SYSTEMS_UPPER_MCQ,
   ...M2_TRIANGLE_QUAD_UPPER_MCQ,

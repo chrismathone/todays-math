@@ -50,6 +50,8 @@ import { POST as practiceResolve } from "@/app/api/exam/practice/resolve/route";
 import { buildUnitCodePrefixes } from "@/lib/problemCode";
 import { checkStudyGrid } from "@/lib/examStudy/studyGrid";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
+import { M1_INCIDENCE_MCQ } from "@/lib/examStudy/families/multipleChoice/m1Incidence";
+import { M2_SIMILARITY_CONDITION_MCQ } from "@/lib/examStudy/families/multipleChoice/m2SimilarityConditions";
 import { CURRICULUM_UNITS } from "../../../prisma/seed-data/units";
 
 beforeEach(() => {
@@ -73,6 +75,112 @@ const request = (body: unknown, resolve = false) =>
   );
 
 describe("integrated registered exam-study generation", () => {
+  it.each([
+    { code: "J10501", families: M1_INCIDENCE_MCQ, visual: false },
+    { code: "J20602", families: M2_SIMILARITY_CONDITION_MCQ, visual: true },
+  ])(
+    "serves and resolves ten questions for $code",
+    async ({ code, families, visual }) => {
+      const {
+        course,
+        unitSections: [section],
+      } = families[0];
+      const catalogue = await practiceGet(
+        new Request(
+          `http://localhost/api/exam/practice?course=${encodeURIComponent(course)}`,
+        ),
+      );
+      expect(catalogue.status).toBe(200);
+      const { data }: { data: ReturnType<typeof getExamStudyCatalog> } =
+        await catalogue.json();
+      const lesson = buildUnitCodePrefixes(CURRICULUM_UNITS).find(
+        (unit) => unit.prefix === code,
+      );
+      expect(lesson).toMatchObject({ grade: course, section });
+      const familyIds = families.map(({ id }) => id);
+      for (const id of familyIds) {
+        expect(data.families.find((family) => family.id === id)).toMatchObject({
+          unitSections: [section],
+          representation: visual ? "figure-required" : "text",
+          difficulties: ["심화하"],
+          formats: ["객관식"],
+        });
+      }
+      if (visual) {
+        for (const family of families) {
+          const draft = family.generate(0, 0);
+          const spec = structuredClone(draft.figureSpec)!;
+          const angles = spec.angles as Record<string, { vertex: string }>;
+          angles.second.vertex = angles.first.vertex;
+          expect(family.verify({ ...draft, figureSpec: spec }).valid).toBe(
+            false,
+          );
+          expect(family.verify({ ...draft, figureSpec: null }).valid).toBe(
+            false,
+          );
+        }
+      }
+      const generate = async (seed: number, maxPerFamily: number) => {
+        const res = await practicePost(
+          request({
+            course,
+            count: 10,
+            difficulty: "심화하",
+            familyIds,
+            format: "객관식",
+            maxPerFamily,
+            seed,
+          }),
+        );
+        expect(res.status).toBe(200);
+        return ((await res.json()) as { data: ExamStudyGeneration }).data;
+      };
+      for (const seed of [18, 79, 302]) {
+        const served = await generate(seed, 5);
+        expect(served.status).toBe("complete");
+        expect(served.questions).toHaveLength(10);
+        for (const id of familyIds)
+          expect(
+            served.questions.filter((item) => item.familyId === id),
+          ).toHaveLength(5);
+        for (const item of served.questions) {
+          expect(studyProblem(item)).toMatchObject({
+            grade: course,
+            section,
+            difficulty: "심화하",
+            questionType: "multiple-choice",
+          });
+          if (visual) {
+            expect(item.figureSvg).toMatch(/^<svg\b/);
+            expect(item.figureSvg!.match(/<path d="M [^"]+ A /g)).toHaveLength(
+              2,
+            );
+            const labels = item.familyId === familyIds[0] ? "ABCDO" : "ABCDEF";
+            for (const point of labels)
+              expect(item.figureSvg).toContain(`data-label="${point}"`);
+          }
+        }
+        const single = await generate(seed, 1);
+        expect(single.questions.map((item) => item.familyId).sort()).toEqual(
+          [...familyIds].sort(),
+        );
+        if (seed === 18) {
+          const resolved = await practiceResolve(
+            request(
+              { recipe: served.recipe, expectedDigest: served.digest },
+              true,
+            ),
+          );
+          expect(resolved.status).toBe(200);
+          expect(await resolved.json()).toEqual({
+            data: { digest: served.digest, deliveredCount: 10 },
+          });
+        }
+      }
+    },
+    60_000,
+  );
+
   it.each([
     {
       prefix: "J10503",

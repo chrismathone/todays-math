@@ -3,9 +3,11 @@ import "server-only";
 import { Prisma } from "@prisma/client";
 import type { ChoiceStockAdoptionRequest } from "@/contracts/choiceStockAdoption.contract";
 import { actualFormatDigest } from "@/lib/problem/actualFormat";
+import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
 import {
   storePendingAdoption,
   PendingAdoptionConflict,
+  type PendingAdoptionItem,
 } from "../storePendingAdoption";
 import manifestJson from "./review-manifest.json";
 import extensionJson from "./review-manifest-extension-20261214.json";
@@ -79,27 +81,45 @@ export async function storeChoiceStockAdoption(
   teacherId: string,
   entries: Awaited<ReturnType<typeof prepareChoiceStockAdoption>>,
 ) {
-  const rows = entries.map(
-    ({ body, id, unit, questionType, actualFormat, selectionFamilyKey }) => {
-      const facts = {
-        content: body.content,
-        answer: body.answer,
-        solution: body.solution!,
-        questionType,
-        problemType: "활용" as const,
-        familyKey: selectionFamilyKey,
-      };
-      return {
-        ...facts,
-        externalId: id,
-        unit,
-        difficulty: body.difficulty,
-        figureSvg: null,
-        actualFormat,
-        actualFormatDigest: actualFormatDigest(facts),
-      };
-    },
-  );
+  const rows: PendingAdoptionItem[] = [];
+  const signal = AbortSignal.timeout(20_000);
+  for (const {
+    body,
+    id,
+    unit,
+    questionType,
+    actualFormat,
+    selectionFamilyKey,
+    figureSpec,
+  } of entries) {
+    let figureSvg = null;
+    if (figureSpec) {
+      const rendered = await renderFigureSpec(figureSpec, {
+        strict: true,
+        signal,
+      });
+      if (!rendered.ok || rendered.droppedDimensions?.length)
+        throw Error("MCQ_REVIEW_FIGURE_UNAVAILABLE");
+      figureSvg = rendered.svg;
+    }
+    const facts = {
+      content: body.content,
+      answer: body.answer,
+      solution: body.solution!,
+      questionType,
+      problemType: "활용" as const,
+      familyKey: selectionFamilyKey,
+    };
+    rows.push({
+      ...facts,
+      externalId: id,
+      unit,
+      difficulty: body.difficulty,
+      figureSvg,
+      actualFormat,
+      actualFormatDigest: actualFormatDigest(facts),
+    });
+  }
   const unitIds = [...new Set(rows.map(({ unit }) => unit.id))];
   const externalIds = new Set(rows.map(({ externalId }) => externalId));
   return storePendingAdoption(teacherId, rows, async (tx, units) => {

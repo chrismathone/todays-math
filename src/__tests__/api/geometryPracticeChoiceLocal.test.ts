@@ -21,6 +21,8 @@ import {
 } from "@/lib/examStudy/choiceStock/verifyCandidate";
 import { M1_LINE_RELATIONSHIP_MCQ } from "@/lib/examStudy/families/multipleChoice/m1LineRelationships";
 import { M1_POLYGON_ANGLE_MCQ } from "@/lib/examStudy/families/multipleChoice/m1PolygonAngles";
+import { M1_INCIDENCE_MCQ } from "@/lib/examStudy/families/multipleChoice/m1Incidence";
+import { M2_SIMILARITY_CONDITION_MCQ } from "@/lib/examStudy/families/multipleChoice/m2SimilarityConditions";
 import { buildUnitCodePrefixes } from "@/lib/problemCode";
 import { CURRICULUM_UNITS } from "../../../prisma/seed-data/units";
 
@@ -29,10 +31,15 @@ vi.unmock("@/lib/db");
 vi.mock("@/lib/auth", () => ({ auth: fixture.auth }));
 vi.mock("@/lib/errorLog/record", () => ({ recordErrorLog: vi.fn() }));
 
-it.skipIf(process.env.MCQ_GEOMETRY_LOCAL !== "1")(
+const selection = process.env.MCQ_GEOMETRY_LOCAL;
+const incidenceAndSimilarity = selection === "incidence-similarity";
+
+it.skipIf(selection !== "1" && !incidenceAndSimilarity)(
   "replays practice questions into the existing choice review writer and the approved DB selector",
   async () => {
-    const database = "mcq_geometry_practice_probe";
+    const database = incidenceAndSimilarity
+      ? "mcq_incidence_similarity_probe"
+      : "mcq_geometry_practice_probe";
     const target = `postgresql://stock_adoption@127.0.0.1:55536/${database}`;
     expect(process.env.DATABASE_URL).toBe(target);
     expect(process.env.DIRECT_URL).toBe(target);
@@ -72,6 +79,7 @@ it.skipIf(process.env.MCQ_GEOMETRY_LOCAL !== "1")(
         digest: string;
       }[] = [];
       const entries = [];
+      const previewFigures = new Map<string, string | null>();
       const unitIds: string[] = [];
       const difficulty = "심화하";
       const request = (path: string, body: unknown, method = "POST") =>
@@ -80,10 +88,16 @@ it.skipIf(process.env.MCQ_GEOMETRY_LOCAL !== "1")(
           headers: { origin, "content-type": "application/json" },
           body: JSON.stringify(body),
         });
-      for (const group of [M1_LINE_RELATIONSHIP_MCQ, M1_POLYGON_ANGLE_MCQ]) {
-        const section = group[0].unitSections[0];
+      const groups = incidenceAndSimilarity
+        ? [M1_INCIDENCE_MCQ, M2_SIMILARITY_CONDITION_MCQ]
+        : [M1_LINE_RELATIONSHIP_MCQ, M1_POLYGON_ANGLE_MCQ];
+      for (const group of groups) {
+        const {
+          course,
+          unitSections: [section],
+        } = group[0];
         const placement = curriculum.find(
-          (u) => u.grade === "중1" && u.section === section,
+          (u) => u.grade === course && u.section === section,
         )!;
         const { grade, chapter, orderIndex, prefix } = placement;
         const unit = await db.unit.upsert({
@@ -100,7 +114,7 @@ it.skipIf(process.env.MCQ_GEOMETRY_LOCAL !== "1")(
         unitIds.push(unit.id);
         const response = await practice(
           request("/api/exam/practice", {
-            course: "중1",
+            course,
             difficulty,
             format: "객관식",
             familyIds: group.map((family) => family.id),
@@ -122,20 +136,23 @@ it.skipIf(process.env.MCQ_GEOMETRY_LOCAL !== "1")(
             item.variant,
             difficulty,
             false,
+            incidenceAndSimilarity,
           )!;
           expect(verified).toBeDefined();
           const demand = reviewedDemand(family.id, verified.question);
+          const id = candidateId(
+            sectionKeyOf(grade, chapter, section) + "::" + difficulty,
+            family,
+            verified.question,
+            verified.choices,
+          );
+          previewFigures.set(id, item.figureSvg);
           entries.push(
             proveRegistration(
               {
-                id: candidateId(
-                  sectionKeyOf(grade, chapter, section) + "::" + difficulty,
-                  family,
-                  verified.question,
-                  verified.choices,
-                ),
+                id,
                 unitId: unit.id,
-                grade: "중1",
+                grade: course as "중1" | "중2",
                 chapter,
                 lesson: section,
                 tier: difficulty,
@@ -191,6 +208,24 @@ it.skipIf(process.env.MCQ_GEOMETRY_LOCAL !== "1")(
       ).toBe(409);
 
       const replayed = manifest.entries.map(replay);
+      if (incidenceAndSimilarity) {
+        expect(replayed.filter((entry) => entry.figureSpec)).toHaveLength(2);
+        await expect(
+          storeChoiceStockAdoption(
+            user.id,
+            replayed.map((entry) =>
+              entry.figureSpec
+                ? { ...entry, figureSpec: { version: -1 } }
+                : entry,
+            ),
+          ),
+        ).rejects.toThrow("MCQ_REVIEW_FIGURE_UNAVAILABLE");
+        expect(
+          await db.problem.count({
+            where: { externalId: { in: replayed.map(({ id }) => id) } },
+          }),
+        ).toBe(0);
+      }
       const first = await storeChoiceStockAdoption(user.id, replayed);
       expect(first.created).toBe(4);
       expect(first.items.every((item) => item.reviewStatus === "pending")).toBe(
@@ -200,6 +235,10 @@ it.skipIf(process.env.MCQ_GEOMETRY_LOCAL !== "1")(
       expect(retry).toEqual({ created: 0, existing: 4, items: first.items });
       const ids = first.items.map(({ problemId }) => problemId);
       const rows = await db.problem.findMany({ where: { id: { in: ids } } });
+      for (const row of rows) {
+        expect(row.figureSvg).toBe(previewFigures.get(row.externalId!));
+        if (row.figureSvg) expect(row.figureSource).toBe("engine");
+      }
       expect(new Set(rows.map((row) => row.familyKey))).toEqual(
         new Set(entries.map((entry) => entry.selectionFamilyKey)),
       );
@@ -217,7 +256,9 @@ it.skipIf(process.env.MCQ_GEOMETRY_LOCAL !== "1")(
           ids.includes(row.id),
         ),
       ).toEqual([]);
-      const fixtureId = ids[0];
+      const fixtureId = incidenceAndSimilarity
+        ? rows.find((row) => row.figureSvg)!.id
+        : ids[0];
       const approved = await review(
         request(
           `/api/problems/${fixtureId}/review-status`,
@@ -244,6 +285,12 @@ it.skipIf(process.env.MCQ_GEOMETRY_LOCAL !== "1")(
               intake,
               first,
               retry,
+              savedFigures: rows
+                .filter((row) => row.figureSvg)
+                .map(({ externalId, figureSvg }) => ({
+                  externalId,
+                  figureSvg,
+                })),
               eligibleBefore: 0,
               approvedFixture: fixtureId,
               eligibleAfter: eligible.map((row) => row.id),

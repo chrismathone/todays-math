@@ -33,6 +33,7 @@ export async function loadStockReplay() {
       recipe.variant,
       recipe.difficulty,
       recipe.origin !== "registered-replay",
+      recipe.origin === "registered-replay",
     );
     if (!regenerated) throw Error("MCQ_REPLAY_INVALID");
     const { question, choices, item, correctChoice } = regenerated;
