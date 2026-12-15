@@ -1,0 +1,63 @@
+{
+  "queriedAt": "2026-12-15T14:10:42.000Z",
+  "questions": [
+    {
+      "id": "mcq-stock-d4c116dc051d13e156279146d7d0e2544ba5a3a156ad74d105e9ac7d503e2414",
+      "unitId": "b6d4dc2e-0db8-44fe-a763-7214284d9bea",
+      "grade": "중3",
+      "chapter": "6. 원의 성질",
+      "lesson": "원주각의 활용",
+      "tier": "심화상",
+      "format": "객관식",
+      "status": "pending-review",
+      "familyKey": "mcq:중3:three-tangents-vertex-ratio-and-inscribed-reading",
+      "familyVersion": "1",
+      "selectionFamilyKey": "mcq:중3:three-tangents-vertex-ratio-and-inscribed-reading",
+      "seed": 548314969,
+      "variant": 0,
+      "question": "중심이 $\\mathrm{O}$인 원 밖의 점 $\\mathrm{P}$에서 원에 그은 두 접선의 접점을 $\\mathrm{A},\\mathrm{B}$라 한다. 짧은 호 $\\mathrm{AB}$의 내부에 점 $\\mathrm{C}$를 잡는다. $\\mathrm{C}$에서의 접선은 선분 $\\overline{\\mathrm{PA}}$와 $\\overline{\\mathrm{PB}}$에 각각 $\\mathrm{U},\\mathrm{V}$에서 만나고 $\\mathrm{C}$는 두 점 사이에 있다. 점 $\\mathrm{D}$는 긴 호 $\\mathrm{AB}$의 내부에 있다. $\\angle\\mathrm{PUV}$가 $\\angle\\mathrm{PVU}$의 $3$배이고 $\\angle\\mathrm{UPV}+\\angle\\mathrm{CDB}=96^\\circ$일 때, $\\angle\\mathrm{AUC}$의 크기를 구하시오. 그림은 위치 관계를 나타내며 각의 크기에 비례하지 않는다.",
+      "choices": [
+        "$108^\\circ$",
+        "$156^\\circ$",
+        "$168^\\circ$",
+        "$24^\\circ$",
+        "$12^\\circ$"
+      ],
+      "answer": "①",
+      "correctChoice": "$108^\\circ$",
+      "solution": "$\\angle\\mathrm{CDB}=x^\\circ$라 하자. $\\mathrm{D}$는 긴 호 $\\mathrm{AB}$ 위에 있으므로 이 각이 보는 호는 짧은 호 $\\mathrm{AB}$ 안의 호 $\\mathrm{CB}$이다. 원주각의 성질에 따라 $\\angle\\mathrm{COB}=2x^\\circ$이다. 접점으로 그은 반지름 $\\overline{\\mathrm{OC}}$와 $\\overline{\\mathrm{OB}}$는 각각 접선에 수직이므로 사각형 $\\mathrm{OCVB}$에서 $\\angle\\mathrm{BVC}+\\angle\\mathrm{COB}=180^\\circ$이다. 또한 $\\mathrm{V}$에서 $\\mathrm{P}$와 $\\mathrm{B}$는 서로 반대 방향에 있고 $\\mathrm{C}$는 선분 $\\overline{\\mathrm{VU}}$ 위에 있으므로 $\\angle\\mathrm{PVU}+\\angle\\mathrm{BVC}=180^\\circ$이다. 따라서 $\\angle\\mathrm{PVU}=\\angle\\mathrm{COB}=2x^\\circ$이다.\n\n$\\angle\\mathrm{PUV}$는 그 $3$배이므로 $6x^\\circ$이다. $\\triangle\\mathrm{PUV}$의 내각의 합에서 $\\angle\\mathrm{UPV}=\\bigl(180-8x\\bigr)^\\circ$이다. 여기에 $\\angle\\mathrm{CDB}=x^\\circ$를 더한 값이 $96^\\circ$이므로 $180-7x=96$이다. 따라서 $7x=84$에서 $x=12$이고 $\\angle\\mathrm{PUV}=6\\times12^\\circ=72^\\circ$이다.\n\n점 $\\mathrm{P},\\mathrm{U},\\mathrm{A}$는 이 순서로 놓이고, 반직선 $\\overrightarrow{\\mathrm{UC}}$와 $\\overrightarrow{\\mathrm{UV}}$의 방향은 같다. 따라서 $\\angle\\mathrm{AUC}$와 $\\angle\\mathrm{PUV}$의 합은 $180^\\circ$이다. 구하는 각은 $\\angle\\mathrm{AUC}=(180-72)^\\circ=108^\\circ$이다.",
+      "difficultyBasis": [
+        "접점 반지름과 접선이 직각인 사각형, 선분 위의 점 순서, 같은 호의 중심각과 원주각을 이어 한 삼각형의 각의 비를 역으로 구한다."
+      ]
+    },
+    {
+      "id": "mcq-stock-7439a8ca74a30cfe418f2b5688c81fe8932f94f3de5c2dc4fcbfadb74c3a9831",
+      "unitId": "b6d4dc2e-0db8-44fe-a763-7214284d9bea",
+      "grade": "중3",
+      "chapter": "6. 원의 성질",
+      "lesson": "원주각의 활용",
+      "tier": "심화상",
+      "format": "객관식",
+      "status": "pending-review",
+      "familyKey": "mcq:중3:orthocenter-reflection-and-crossing-chord-length",
+      "familyVersion": "1",
+      "selectionFamilyKey": "mcq:중3:orthocenter-reflection-and-crossing-chord-length",
+      "seed": 137985380,
+      "variant": 0,
+      "question": "예각삼각형 $\\mathrm{ABC}$의 외접원을 그린다. $\\mathrm{B}$에서 변 $\\overline{\\mathrm{AC}}$에 내린 수선의 발은 $\\mathrm{E}$이다. $\\mathrm{C}$에서 변 $\\overline{\\mathrm{AB}}$에 내린 수선이 선분 $\\overline{\\mathrm{BE}}$와 만나는 점은 $\\mathrm{H}$이다. 직선 $\\overleftrightarrow{\\mathrm{BE}}$가 외접원과 다시 만나는 점을 $\\mathrm{D}$라 하면 네 점은 $\\mathrm{B},\\mathrm{H},\\mathrm{E},\\mathrm{D}$ 순서로 놓인다. $\\overline{\\mathrm{AE}}=16$, $\\overline{\\mathrm{EC}}=20$, $\\overline{\\mathrm{BH}}=32$일 때, $\\overline{\\mathrm{BD}}$의 길이를 구하시오. 그림은 위치 관계를 나타내며 길이에 비례하지 않는다.",
+      "choices": [
+        "$48$",
+        "$16$",
+        "$8$",
+        "$56$",
+        "$40$"
+      ],
+      "answer": "①",
+      "correctChoice": "$48$",
+      "solution": "$\\angle\\mathrm{BAC}=\\alpha$라 하자. $\\overleftrightarrow{\\mathrm{CH}}$는 $\\overline{\\mathrm{AB}}$에 수직이고 $\\mathrm{H}$가 삼각형 내부에 있으므로 $\\angle\\mathrm{HCE}=90^\\circ-\\alpha$이다. 또 $\\triangle\\mathrm{ABE}$는 $\\mathrm{E}$에서 직각이고 $\\mathrm{B}$에서 $\\mathrm{D}$로 향하는 방향과 $\\mathrm{E}$로 향하는 방향이 같다. 따라서 $\\angle\\mathrm{ABD}=\\angle\\mathrm{ABE}=90^\\circ-\\alpha$이다. $\\angle\\mathrm{ABD}$와 $\\angle\\mathrm{ACD}$는 같은 호 $\\mathrm{AD}$를 보는 원주각이므로 같다. $\\mathrm{E}$는 변 $\\overline{\\mathrm{AC}}$ 위에 있어 $\\angle\\mathrm{DCE}=\\angle\\mathrm{ACD}=90^\\circ-\\alpha$이다.\n\n$\\triangle\\mathrm{CHE}$와 $\\triangle\\mathrm{CDE}$는 $\\mathrm{C}$에서의 각이 같고 $\\mathrm{E}$에서 모두 직각이다. 두 각 사이의 변 $\\overline{\\mathrm{CE}}$도 공통이므로 두 삼각형은 합동이다. 따라서 $\\overline{\\mathrm{HE}}=\\overline{\\mathrm{ED}}$이다.\n\n$\\triangle\\mathrm{AEB}$와 $\\triangle\\mathrm{DEC}$에서 $\\angle\\mathrm{AEB}$와 $\\angle\\mathrm{DEC}$는 맞꼭지각이다. 또 $\\angle\\mathrm{EAB}$와 $\\angle\\mathrm{EDC}$는 각각 $\\angle\\mathrm{CAB}$와 $\\angle\\mathrm{BDC}$이고, 두 원주각은 같은 호 $\\mathrm{BC}$를 본다. 따라서 두 삼각형은 이 순서로 닮았다. 대응변의 비 $\\overline{\\mathrm{EA}}:\\overline{\\mathrm{ED}}=\\overline{\\mathrm{EB}}:\\overline{\\mathrm{EC}}$에서 $\\overline{\\mathrm{EA}}\\times\\overline{\\mathrm{EC}}=\\overline{\\mathrm{EB}}\\times\\overline{\\mathrm{ED}}$이다.\n\n$\\overline{\\mathrm{HE}}=\\overline{\\mathrm{ED}}=t$라 하면 $\\overline{\\mathrm{EB}}=\\overline{\\mathrm{BH}}+\\overline{\\mathrm{HE}}=32+t$이다. 닮음에서 얻은 식에 대입하면 $16\\times20=t(32+t)$이고, 전개해 이항하면 $t^2+32t-320=0$이다. 인수분해하면 $(t-8)(t+40)=0$이다. $t$는 양의 길이이므로 $t=8$만 가능하다. 따라서 $\\overline{\\mathrm{BD}}=\\overline{\\mathrm{BH}}+\\overline{\\mathrm{HE}}+\\overline{\\mathrm{ED}}=32+8+8=48$이다.",
+      "difficultyBasis": [
+        "같은 현을 보는 원주각으로 수심과 현의 끝점이 변에 대해 대칭임을 보이고, 교차하는 현에서 찾은 닮음과 이차방정식으로 길이를 결정한다."
+      ]
+    }
+  ]
+}
