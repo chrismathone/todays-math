@@ -1,0 +1,63 @@
+{
+  "queriedAt": "2026-12-15T15:17:03.000Z",
+  "questions": [
+    {
+      "id": "mcq-stock-8caf96c357fb42a46c704b6087fd32e4635e29ddc1045ddba4e4d0bca72af973",
+      "unitId": "3b9f9110-2b31-4ed7-a44f-f5d2e8a1f4e7",
+      "grade": "중3",
+      "chapter": "5. 삼각비",
+      "lesson": "삼각비의 값",
+      "tier": "심화상",
+      "format": "객관식",
+      "status": "pending-review",
+      "familyKey": "mcq:중3:common-hypotenuse-from-sine-and-tangent-equality",
+      "familyVersion": "1",
+      "selectionFamilyKey": "mcq:중3:common-hypotenuse-from-sine-and-tangent-equality",
+      "seed": 291125819,
+      "variant": 0,
+      "question": "두 직각삼각형의 빗변 길이는 모두 $h$이다. 첫째 삼각형의 한 예각을 $u$, 둘째 삼각형의 한 예각을 $v$라 하자. $u$에 접한 직각변의 길이는 $4$이고 $v$에 접한 직각변의 길이는 $7$이다. $\\sin u=\\tan v$일 때, $h$보다 큰 가장 작은 자연수를 구하시오.",
+      "choices": [
+        "$10$",
+        "$11$",
+        "$12$",
+        "$9$",
+        "$8$"
+      ],
+      "answer": "①",
+      "correctChoice": "$10$",
+      "solution": "첫째 삼각형에서 $u$의 맞은편 직각변의 길이는 피타고라스 정리에 따라 $\\sqrt{h^2-16}$이고, 둘째에서 $v$의 맞은편 직각변의 길이는 $\\sqrt{h^2-49}$이다. 사인의 분모는 빗변 길이이고 탄젠트의 분모는 각에 접한 직각변의 길이이므로 $\\sin u=\\dfrac{\\sqrt{h^2-16}}{h}$, $\\tan v=\\dfrac{\\sqrt{h^2-49}}{7}$이다.\n\n두 값이 양수이므로 같다는 조건을 양변을 제곱한 식으로 바꾸어도 된다. $H=h^2$이라 놓으면 $\\dfrac{H-16}{H}=\\dfrac{H-49}{49}$이므로 $49(H-16)=H(H-49)$이다. 전개하면 $H^2-2\\times49H+49\\times16=0$이고, 완전제곱식으로 정리하면 $(H-49)^2=49(\\,49-16\\,)=49\\times33$이다. $h$는 둘째 삼각형의 빗변이므로 $h>7$이다. 따라서 $H-49$은 양수이며, 양의 제곱근을 취해 $H-49=7\\sqrt{33}$를 얻는다. 이 $H$는 $16$와 $49$보다 크므로 두 맞은편 변의 길이가 모두 양수이고, 제곱하기 전의 조건도 성립한다.\n\n$9^2-49=32$이고 $10^2-49=51$이다. 이 두 값은 음수가 아니고 $32^2<49\\times33<51^2$이다. 따라서 $32<H-49<51$이고, 양변에 $49$을 더해 제곱근을 취하면 $9<h<10$이다. $h$보다 커야 하므로 필요한 자연수는 $10$이다.",
+      "difficultyBasis": [
+        "피타고라스 정리로 두 삼각비를 같은 빗변 길이로 나타내고, 제곱해서 생긴 두 경우 중 빗변 조건에 맞는 쪽을 고른다."
+      ]
+    },
+    {
+      "id": "mcq-stock-60f24e13af2cac9694a684600389a840153bdb2421ade942a446b3cd72800831",
+      "unitId": "3b9f9110-2b31-4ed7-a44f-f5d2e8a1f4e7",
+      "grade": "중3",
+      "chapter": "5. 삼각비",
+      "lesson": "삼각비의 값",
+      "tier": "심화상",
+      "format": "객관식",
+      "status": "pending-review",
+      "familyKey": "mcq:중3:one-of-sine-cosine-exceeds-reference-triangle-sine",
+      "familyVersion": "1",
+      "selectionFamilyKey": "mcq:중3:one-of-sine-cosine-exceeds-reference-triangle-sine",
+      "seed": 1265175151,
+      "variant": 0,
+      "question": "첫째 직각삼각형의 한 예각을 $u$라 한다. $u$에 접한 직각변의 길이는 $6$이고 맞은편 직각변의 길이는 자연수 $n$이다. 둘째 직각삼각형의 한 예각 $v$에 접한 직각변의 길이는 $2$이고 맞은편 직각변의 길이는 $3$이다. $2\\le n\\le12$일 때, $\\sin u$와 $\\cos u$ 중 정확히 하나만 $\\sin v$보다 큰 $n$의 개수를 구하시오.",
+      "choices": [
+        "$4$",
+        "$2$",
+        "$5$",
+        "$3$",
+        "$11$"
+      ],
+      "answer": "③",
+      "correctChoice": "$5$",
+      "solution": "피타고라스 정리로 첫째 삼각형의 빗변은 $\\sqrt{36+n^2}$이고 둘째 삼각형의 빗변은 $\\sqrt{4+9}$이다. 따라서 $\\sin u=\\dfrac{n}{\\sqrt{36+n^2}}$, $\\cos u=\\dfrac{6}{\\sqrt{36+n^2}}$, $\\sin v=\\dfrac{3}{\\sqrt{13}}$이다.\n\n세 값은 모두 양수이므로 제곱한 값의 대소를 비교해도 된다. $\\sin u>\\sin v$의 양변을 제곱한 다음 두 분모를 곱하면 $(9+4)n^2>9(36+n^2)$이다. 양변에서 $9n^2$을 빼고 양의 제곱근을 비교하면 $2n>18$, 즉 $n>\\dfrac{18}{2}$이다. $\\cos u>\\sin v$에서는 $(9+4)\\times36>9(36+n^2)$이므로 $4\\times36>9n^2$이다. 같은 방법으로 $12>3n$, 즉 $n<\\dfrac{12}{3}$이다.\n\n$\\dfrac{12}{3}<\\dfrac{18}{2}$이다. 작은 경계 미만에서는 코사인만 크고, 큰 경계 초과에서는 사인만 크다. 그 사이와 두 경계에서는 둘 다 기준보다 크지 않다. 따라서 주어진 자연수 범위에서 $2\\le n\\le3$ 또는 $10\\le n\\le12$이다. 이 두 범위는 겹치지 않으므로 모두 $(3-2+1)+(12-10+1)=2+3=5$개이다.",
+      "difficultyBasis": [
+        "두 빗변을 피타고라스 정리로 구한 뒤 기준 사인의 두 비교에서 생긴 정수 구간을 겹침과 경계에 따라 판정한다."
+      ]
+    }
+  ]
+}
