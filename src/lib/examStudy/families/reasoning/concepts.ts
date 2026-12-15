@@ -1264,6 +1264,29 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
       "m3-06-03-c2",
       "m3-06-03-c4",
     ],
+    "reasoning-m3-stock-cyclic-tangent-secant-two-distances": [
+      "m3-06-04-c1",
+      "m3-06-04-c2",
+    ],
+    "reasoning-m3-stock-cyclic-parallel-bases-leg-projection-options": [
+      "m3-06-04-c6",
+    ],
+    "reasoning-m3-stock-cyclic-two-circles-tangents-opposite-ends": [
+      "m3-06-04-c1",
+      "m3-06-04-c7",
+    ],
+    "reasoning-m3-stock-cyclic-diameter-diagonals-two-leg-assignments": [
+      "m3-06-04-c5",
+      "m3-06-04-c6",
+    ],
+    "reasoning-m3-stock-cyclic-three-feet-two-diameter-circles": [
+      "m3-06-04-c5",
+      "m3-06-04-c6",
+    ],
+    "reasoning-m3-stock-cyclic-three-corner-circles-common-point": [
+      "m3-06-04-c6",
+      "m3-06-04-c7",
+    ],
   };
 
 export function conceptsOfStrategy(familyId: string): readonly string[] {

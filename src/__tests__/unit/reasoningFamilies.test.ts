@@ -25,6 +25,7 @@ import {
   m3DecemberStockFamilies,
   m3DecemberTenthStockFamilies,
   m3DecemberThirdStockFamilies,
+  m3DecemberTwelfthStockFamilies,
 } from "@/lib/examStudy/families/reasoning/middle3";
 import { m1m2ReviewedGeometryStock } from "@/lib/examStudy/families/reasoning/stock/reviewed07";
 
@@ -42,6 +43,7 @@ const singleQuestionStock = new Set(
     ...m3DecemberNinthStockFamilies,
     ...m3DecemberTenthStockFamilies,
     ...m3DecemberEleventhStockFamilies,
+    ...m3DecemberTwelfthStockFamilies,
   ].map(({ id }) => id),
 );
 

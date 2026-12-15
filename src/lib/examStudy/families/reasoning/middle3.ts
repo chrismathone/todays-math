@@ -6,6 +6,8 @@ import * as decemberNinthChords from "./stock/m3DecemberNinthChords";
 import * as decemberNinthTangents from "./stock/m3DecemberNinthTangents";
 import * as decemberTenthChords from "./stock/m3DecemberTenthChords";
 import * as decemberTenthTangents from "./stock/m3DecemberTenthTangents";
+import * as decemberTwelfthHighCyclic from "./stock/m3DecemberTwelfthHighCyclic";
+import * as decemberTwelfthMediumCyclic from "./stock/m3DecemberTwelfthMediumCyclic";
 import * as decemberSeventhChords from "./stock/m3DecemberSeventhChords";
 import * as decemberSeventhTangents from "./stock/m3DecemberSeventhTangents";
 import * as decemberAlgebra from "./stock/m3DecemberAlgebra";
@@ -122,4 +124,9 @@ export const m3DecemberTenthStockFamilies = [
 export const m3DecemberEleventhStockFamilies = [
   ...Object.values(decemberEleventhMediumAngles),
   ...Object.values(decemberEleventhHighAngles),
+];
+
+export const m3DecemberTwelfthStockFamilies = [
+  ...Object.values(decemberTwelfthMediumCyclic),
+  ...Object.values(decemberTwelfthHighCyclic),
 ];
