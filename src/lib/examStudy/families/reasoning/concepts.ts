@@ -320,6 +320,14 @@ export const m3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
     "m3-07-03-c7",
     "m3-07-03-c8",
   ],
+  "reasoning-m3-basic-quadratic-opposite-rail-starts": [
+    "m3-03-03-c1",
+    "m3-03-03-c2",
+  ],
+  "reasoning-m3-basic-quadratic-opposite-price-percents": [
+    "m3-03-03-c1",
+    "m3-03-03-c2",
+  ],
   "reasoning-m3-basic-quadratic-match-axes": ["m3-04-02-c3", "m3-04-02-c5"],
   "reasoning-m3-basic-quadratic-shift-intercept-level": [
     "m3-04-02-c2",

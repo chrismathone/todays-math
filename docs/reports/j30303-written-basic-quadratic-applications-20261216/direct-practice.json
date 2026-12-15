@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-quadratic-opposite-price-percents",
+        "reasoning-m3-basic-quadratic-opposite-rail-starts",
+        "reasoning-m3-lesson-access-consecutive-naturals"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "d92a5d872b087a08509f6e62d5076744fb2e9dce470b7179881435be1ed46988",
+    "counts": {
+      "reasoning-m3-lesson-access-consecutive-naturals": 4,
+      "reasoning-m3-basic-quadratic-opposite-rail-starts": 3,
+      "reasoning-m3-basic-quadratic-opposite-price-percents": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-access-consecutive-naturals",
+      "reasoning-m3-basic-quadratic-opposite-rail-starts",
+      "reasoning-m3-basic-quadratic-opposite-price-percents"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-quadratic-opposite-price-percents",
+        "reasoning-m3-basic-quadratic-opposite-rail-starts",
+        "reasoning-m3-lesson-access-consecutive-naturals"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "848923d260624155c880a6ae281ef95f76757644243448a201813e7e0b4a85e8",
+    "counts": {
+      "reasoning-m3-basic-quadratic-opposite-rail-starts": 4,
+      "reasoning-m3-basic-quadratic-opposite-price-percents": 3,
+      "reasoning-m3-lesson-access-consecutive-naturals": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-quadratic-opposite-rail-starts",
+      "reasoning-m3-basic-quadratic-opposite-price-percents",
+      "reasoning-m3-lesson-access-consecutive-naturals"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-quadratic-opposite-price-percents",
+        "reasoning-m3-basic-quadratic-opposite-rail-starts",
+        "reasoning-m3-lesson-access-consecutive-naturals"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "40cb56f63d1ddb2f30ac60a1cbaef8d59e9b5c0e543b756bf3b2a5b916051b8b",
+    "counts": {
+      "reasoning-m3-basic-quadratic-opposite-price-percents": 4,
+      "reasoning-m3-basic-quadratic-opposite-rail-starts": 3,
+      "reasoning-m3-lesson-access-consecutive-naturals": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-quadratic-opposite-price-percents",
+      "reasoning-m3-basic-quadratic-opposite-rail-starts",
+      "reasoning-m3-lesson-access-consecutive-naturals"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-quadratic-opposite-price-percents",
+        "reasoning-m3-basic-quadratic-opposite-rail-starts",
+        "reasoning-m3-lesson-access-consecutive-naturals"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "d8cc9e5ab9a2cc770e82628f4283cb1b790b7ab3f344f7928db9e938d0543572",
+    "counts": {
+      "reasoning-m3-lesson-access-consecutive-naturals": 4,
+      "reasoning-m3-basic-quadratic-opposite-rail-starts": 3,
+      "reasoning-m3-basic-quadratic-opposite-price-percents": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-access-consecutive-naturals",
+      "reasoning-m3-basic-quadratic-opposite-rail-starts",
+      "reasoning-m3-basic-quadratic-opposite-price-percents"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-quadratic-opposite-price-percents",
+        "reasoning-m3-basic-quadratic-opposite-rail-starts",
+        "reasoning-m3-lesson-access-consecutive-naturals"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "c7f8f077e554e940d68c4b0434b798f75df82368c8928114a63f3c110a94b161",
+    "counts": {
+      "reasoning-m3-lesson-access-consecutive-naturals": 4,
+      "reasoning-m3-basic-quadratic-opposite-price-percents": 3,
+      "reasoning-m3-basic-quadratic-opposite-rail-starts": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-access-consecutive-naturals",
+      "reasoning-m3-basic-quadratic-opposite-price-percents",
+      "reasoning-m3-basic-quadratic-opposite-rail-starts"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-quadratic-opposite-price-percents",
+        "reasoning-m3-basic-quadratic-opposite-rail-starts",
+        "reasoning-m3-lesson-access-consecutive-naturals"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "4fa58ea2b0f923c987a61a1e6868140f97745ad2dc96e19d4635cda85665ef38",
+    "counts": {
+      "reasoning-m3-basic-quadratic-opposite-price-percents": 4,
+      "reasoning-m3-lesson-access-consecutive-naturals": 3,
+      "reasoning-m3-basic-quadratic-opposite-rail-starts": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-quadratic-opposite-price-percents",
+      "reasoning-m3-lesson-access-consecutive-naturals",
+      "reasoning-m3-basic-quadratic-opposite-rail-starts"
+    ]
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m3-basic-quadratic-opposite-rail-starts",
+      "generationDigest": "dc3bc6377f8e3d6132a5bc0459204b7d0e6083e57f559e709b3cb0385dd67466",
+      "contentDigest": "63af6a886631284d623913393d6442b700e6991cebfb9b76741d445098adfa59",
+      "rowDigest": "451e1ac8f301b3ce1a4b4e402bc0e7721b0a0585403a145bd1e7d4dd60d7d9c6",
+      "stockId": "reasoning:119b3ee1a06c4236bfca9eb0063687dc8b30d494f14eb7b996ee2a443a18b52c"
+    },
+    {
+      "familyId": "reasoning-m3-basic-quadratic-opposite-price-percents",
+      "generationDigest": "b0266e623083a1a04834ece903ac96ceaa55de8703fda2ecb1fea53804928818",
+      "contentDigest": "95f406333a8bf859204100c06f7611d35e53ddb119c944dd3d72a538e149654e",
+      "rowDigest": "3c35c4a9ad670c9a26e46e011205102cd9fd42cb5a1f50586f104f238f64829f",
+      "stockId": "reasoning:b2cf218c4f1058bd0ea55c2863e4679fa8e24cafabe1398ceac9e2f978251f24"
+    }
+  ],
+  "digest": "ac1ec6aaaadc040cc9b1ee5d11e7c65f255a72e67f815bbf6002d5a44b1bfb27"
+}
