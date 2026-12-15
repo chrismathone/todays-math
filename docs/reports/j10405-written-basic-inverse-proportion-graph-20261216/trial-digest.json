@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m1-basic-inverse-proportion-record-rejection",
+      "generationDigest": "cbb303f6f519e74b3d65e4e8a3fdd942ba949a8be8ba432f1b13a87231eef033",
+      "contentDigest": "9543715ba7e68510fa3728ddeffe760a8a9265bce0b3781e6b5daec1cb228b81",
+      "rowDigest": "8d5613a6e435313a1ad014c56eddf4c8e1243ec13f4b5cf4a53bdb706d8840f8",
+      "stockId": "reasoning:a2d5f6d0b82c850f6143678f7c1a01f93e5bc7c888db719f72fc6282099a076d"
+    },
+    {
+      "familyId": "reasoning-m1-basic-inverse-proportion-ordinate-window",
+      "generationDigest": "19463a014599469bf715908f2751ea8d9fb8f8c5b831a5bffabf7025913f5191",
+      "contentDigest": "180894367ca2cc6647ffdb8b1c80630ba0fa04ac7da06b60909d92a7ca127f1f",
+      "rowDigest": "2c76856b36274ee7db600bf499ecab0a486dc40a1d0adf047ddf3fa0aee5e617",
+      "stockId": "reasoning:316947d71917ebd53c16f550d477a53c645cda53f6778401381c65886d08a60e"
+    }
+  ],
+  "digest": "01648b8699b1e7cdb466d616f6399a24319f9103cc97d93c5bb2f41697d2bbd3"
+}
