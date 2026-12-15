@@ -1,0 +1,63 @@
+{
+  "queriedAt": "2026-12-15T11:59:20.000Z",
+  "questions": [
+    {
+      "id": "mcq-stock-e40415a247dff0aef18c04a85ab2fa6e5ad8c5d767593d9d141ea3691753f02e",
+      "unitId": "3e93bf73-4493-4299-b8a3-c4f5247e4413",
+      "grade": "중3",
+      "chapter": "5. 삼각비",
+      "lesson": "삼각비의 뜻",
+      "tier": "심화상",
+      "format": "객관식",
+      "status": "pending-review",
+      "familyKey": "mcq:중3:fixed-sine-and-circle-intersections-on-ray",
+      "familyVersion": "1",
+      "selectionFamilyKey": "mcq:중3:fixed-sine-and-circle-intersections-on-ray",
+      "seed": 1279679377,
+      "variant": 0,
+      "question": "반직선 $\\overrightarrow{\\mathrm{AX}}$ 밖에 점 $\\mathrm{B}$가 있다. $\\angle\\mathrm{BAX}$는 예각이고 $\\sin\\angle\\mathrm{BAX}=\\dfrac{8}{17}$, $\\overline{\\mathrm{AB}}=102$이다. 이 반직선 위에서 $0<\\overline{\\mathrm{AC}}\\le 153$이고 $\\overline{\\mathrm{BC}}=80$인 점 $\\mathrm{C}$를 찾는다. 가능한 $\\overline{\\mathrm{AC}}$의 길이를 모두 더한 값은?",
+      "choices": [
+        "$180$",
+        "$102$",
+        "$154$",
+        "$90$",
+        "$26$"
+      ],
+      "answer": "⑤",
+      "correctChoice": "$26$",
+      "solution": "점 $\\mathrm{B}$에서 직선 $\\overleftrightarrow{\\mathrm{AX}}$에 내린 수선의 발을 $\\mathrm{D}$라 하자. $\\angle\\mathrm{BAX}$가 예각이므로 $\\mathrm{D}$는 반직선 $\\overrightarrow{\\mathrm{AX}}$ 위에 있고 $\\angle\\mathrm{BAD}=\\angle\\mathrm{BAX}$이다. 이 각의 맞은편 직각변은 $\\overline{\\mathrm{BD}}$이고 빗변은 $\\overline{\\mathrm{AB}}$이므로 $\\overline{\\mathrm{BD}}=102\\times\\dfrac{8}{17}=48$이다. 피타고라스 정리에서 $\\overline{\\mathrm{AD}}=\\sqrt{102^2-48^2}=90$이다.\n\n$\\mathrm{C}$가 $\\mathrm{D}$와 다르므로 직각삼각형 $\\mathrm{BDC}$에서 $\\overline{\\mathrm{DC}}=\\sqrt{80^2-48^2}=64$이다. 따라서 $\\mathrm{C}$는 $\\mathrm{D}$의 양쪽에서 이 거리만큼 떨어진 두 위치 중 하나이다.\n\n$\\mathrm{D}$에서 $\\mathrm{A}$ 쪽으로 가면 $\\mathrm{A}$로부터의 위치를 $90-64=26$로 나타낼 수 있다. $0<26\\le 153$이므로 이 길이는 가능하다. 반대쪽의 길이는 $90+64=154$이다. $154>153$이므로 이 길이는 제외한다. 가능한 길이는 $26$ 하나이다.",
+      "difficultyBasis": [
+        "기준각의 사인으로 수선의 길이를 복원하고, 피타고라스 정리로 생긴 두 위치를 반직선의 시작점과 길이 상한으로 판별한다."
+      ]
+    },
+    {
+      "id": "mcq-stock-956106835402b64b55f59ddcea91c07ea3a1ea96d85d49564e267a6812ff3510",
+      "unitId": "3e93bf73-4493-4299-b8a3-c4f5247e4413",
+      "grade": "중3",
+      "chapter": "5. 삼각비",
+      "lesson": "삼각비의 뜻",
+      "tier": "심화상",
+      "format": "객관식",
+      "status": "pending-review",
+      "familyKey": "mcq:중3:right-triangle-perimeter-from-bisected-angle-sine",
+      "familyVersion": "1",
+      "selectionFamilyKey": "mcq:중3:right-triangle-perimeter-from-bisected-angle-sine",
+      "seed": 70102541,
+      "variant": 0,
+      "question": "직각삼각형 $\\mathrm{ABC}$에서 $\\angle\\mathrm{ACB}=90^{\\circ}$이다. $\\angle\\mathrm{BAC}$의 이등분선이 변 $\\overline{\\mathrm{BC}}$와 만나는 점을 $\\mathrm{D}$라 하자. $\\sin\\angle\\mathrm{CAD}=\\dfrac{8}{17}$이고 $\\overline{\\mathrm{AD}}=714$일 때, 삼각형 $\\mathrm{ABC}$의 둘레는?",
+      "choices": [
+        "$1680$",
+        "$2520$",
+        "$2700$",
+        "$5400$",
+        "$1890$"
+      ],
+      "answer": "③",
+      "correctChoice": "$2700$",
+      "solution": "직각삼각형 $\\mathrm{ACD}$에서 $\\angle\\mathrm{CAD}$의 맞은편 변은 $\\overline{\\mathrm{CD}}$이고 빗변은 $\\overline{\\mathrm{AD}}$이다. 따라서 $\\overline{\\mathrm{CD}}=714\\times\\dfrac{8}{17}=336$이다. 피타고라스 정리에서 $\\overline{\\mathrm{AC}}=\\sqrt{714^2-336^2}=630$이다.\n\n$\\mathrm{D}$에서 $\\overline{\\mathrm{AB}}$에 내린 수선의 발을 $\\mathrm{E}$라 한다. $\\angle\\mathrm{DAB}$와 $\\angle\\mathrm{ABD}$가 모두 예각이어서 $\\mathrm{E}$는 $\\overline{\\mathrm{AB}}$의 양 끝점 사이에 있다. 두 직각삼각형 $\\mathrm{ADE}$와 $\\mathrm{ADC}$는 빗변 $\\overline{\\mathrm{AD}}$를 공유하고 이등분선으로 인해 $\\mathrm{A}$에서의 예각이 같다. 따라서 두 삼각형은 합동이어서 $\\overline{\\mathrm{AE}}=\\overline{\\mathrm{AC}}=630$이고 $\\overline{\\mathrm{DE}}=\\overline{\\mathrm{DC}}=336$이다.\n\n$\\overline{\\mathrm{BC}}=x$, $\\overline{\\mathrm{BE}}=y$라 한다. 직각삼각형 $\\mathrm{BED}$와 $\\mathrm{BCA}$는 $\\mathrm{B}$에서 같은 예각을 가지므로 닮았다. 따라서 $y:x=336:630=8:15$이고 $y=\\dfrac{8}{15}x$이다. 또 $\\overline{\\mathrm{BD}}=x-336$이다. 삼각형 $\\mathrm{BED}$에서 피타고라스 정리를 쓰면 $(x-336)^2=\\left(\\dfrac{8}{15}x\\right)^2+336^2$이다.\n\n이 식을 전개하고 정리하면 $x^2-y^2=672x$이다. 즉 $(x-y)(x+y)=672x$이고 $x-y=\\dfrac{7}{15}x$이다. $x>0$이므로 양변에서 $x$를 약분하여 $x+y=\\dfrac{10080}{7}=1440$를 얻는다. 따라서 둘레는 $630+x+(630+y)=1260+1440=2700$이다.",
+      "difficultyBasis": [
+        "이등분각의 사인으로 작은 직각삼각형을 정하고, 이등분선의 대칭과 닮음으로 옮긴 변의 비를 피타고라스 식에 연결한다."
+      ]
+    }
+  ]
+}
