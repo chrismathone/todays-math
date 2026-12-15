@@ -1,0 +1,316 @@
+{
+  "baselineCommit": "01566859ca3c675c77313a4f616aae9a848e48b1",
+  "lesson": "J10102",
+  "difficulty": "심화상",
+  "practice": {
+    "direct": {
+      "seeds": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 54,
+        79, 302, 20261215, 2147483647
+      ],
+      "perRequestDistribution": {
+        "2 / 4 / 4": 24
+      },
+      "representativeSheets": [
+        {
+          "seed": 1,
+          "digest": "28e9fb52885cffb854c6ae9219974d08af52f83e7e94e6fd1f4407c9be5b9ba5",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:1-1|소인수분해|42U": 2,
+            "mcq:중1:prime-factors-two-division-stops": 4,
+            "mcq:중1:prime-factors-unlabeled-pair-products": 4
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "dfa1049075e91561f15f499ebc4823f684673c21e3908bcde5f336a89b739132",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:1-1|소인수분해|42U": 2,
+            "mcq:중1:prime-factors-two-division-stops": 4,
+            "mcq:중1:prime-factors-unlabeled-pair-products": 4
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "17bc9247bbda955137b4dbd87c42732878057c80f77f4bd7e0406aac419a2548",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:1-1|소인수분해|42U": 2,
+            "mcq:중1:prime-factors-two-division-stops": 4,
+            "mcq:중1:prime-factors-unlabeled-pair-products": 4
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "a6727d967728914759cce5a5a3b52b87b90e3261a410e26929aeb2005475862d",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:1-1|소인수분해|42U": 2,
+            "mcq:중1:prime-factors-two-division-stops": 4,
+            "mcq:중1:prime-factors-unlabeled-pair-products": 4
+          }
+        }
+      ]
+    },
+    "preferDistinctFamilies": {
+      "seeds": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 54,
+        79, 302, 20261215, 2147483647
+      ],
+      "perRequestDistribution": {
+        "3 / 3 / 4": 24
+      },
+      "representativeSheets": [
+        {
+          "seed": 1,
+          "digest": "ad46d0b03b232e5de4cd4d6c4cedb0d16efea4cff087ec25d4f0a4bb1c5896c0",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:1-1|소인수분해|42U": 3,
+            "mcq:중1:prime-factors-two-division-stops": 3,
+            "mcq:중1:prime-factors-unlabeled-pair-products": 4
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "16b000c65cffc00494b44b627a9cfb8bd249e845dc62394d6094f8718e7b61bf",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:1-1|소인수분해|42U": 3,
+            "mcq:중1:prime-factors-two-division-stops": 3,
+            "mcq:중1:prime-factors-unlabeled-pair-products": 4
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "3edfe7e65fd0b259d4bd2cf1f246dcc078845e3cda37ec2dad6beb4b56ebe8d9",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:1-1|소인수분해|42U": 3,
+            "mcq:중1:prime-factors-two-division-stops": 3,
+            "mcq:중1:prime-factors-unlabeled-pair-products": 4
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "54c5e1e008e2f45f6e0c5725becd845e6b190a4df25538259107d51b504d526c",
+          "delivered": 10,
+          "families": {
+            "legacy:mid:1-1|소인수분해|42U": 3,
+            "mcq:중1:prime-factors-two-division-stops": 3,
+            "mcq:중1:prime-factors-unlabeled-pair-products": 4
+          }
+        }
+      ]
+    }
+  },
+  "previousExplicitResponsesByteIdentical": 48,
+  "printVerified": {
+    "newSeeds": [1, 18, 79],
+    "oldSeeds": [18]
+  },
+  "validatedOptionsAndOverlap": {
+    "releaseCount": 449,
+    "writtenReleaseCompared": 5,
+    "existingCompared": 226,
+    "comparisons": 462848,
+    "hits": 0,
+    "verified": [
+      {
+        "id": "mcq:중1:prime-factors-unlabeled-pair-products",
+        "attempts": 1024,
+        "uniquePromptAndFigure": 949,
+        "rejectedWrongChoices": 4096
+      },
+      {
+        "id": "mcq:중1:prime-factors-two-division-stops",
+        "attempts": 1024,
+        "uniquePromptAndFigure": 160,
+        "rejectedWrongChoices": 4096
+      }
+    ]
+  },
+  "independentFactorizationAndConditionRemovalCases": 512,
+  "regressionTestsPassed": 140,
+  "usage": {
+    "start": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 19,
+      "session": null
+    },
+    "draft": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 20,
+      "session": null
+    },
+    "final": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 20,
+      "session": null
+    }
+  },
+  "digests": {
+    "before.json": "def7bffec232b0d60845bb8443d2f46c461738661f0c11ca8729b9fde440b89e",
+    "before-balanced.json": "78aa115e1a1f1888ede7e95ed006e8b4d791ad1f3d6b90be241d47ef7da43c9c",
+    "after.json": "f5aab80c648e831b52c78b06166bb50eb7fd7a797a7f90f0e79d9a195f2cc35c",
+    "after-balanced.json": "9dd9ceca75377017981c46ae3d257c9751e77c781472c46cdfa1a8977d54c1ae",
+    "after-old.json": "def7bffec232b0d60845bb8443d2f46c461738661f0c11ca8729b9fde440b89e",
+    "after-old-balanced.json": "78aa115e1a1f1888ede7e95ed006e8b4d791ad1f3d6b90be241d47ef7da43c9c",
+    "review-candidate-manifest.json": "20051215631fa337f2526a8170b9c69de162182f19994075248045db3eb96538",
+    "review-adoption-request.json": "36ae8c0e531c4a4693a952c3fd8026631bb77c422d4f6ce2dfc10be280b1a2ba",
+    "review-representatives.json": "cb48656151daaed906bf9bcdd7e29ab8005ba31050e4a9476d1a6e7cce7b2d39"
+  },
+  "candidateManifest": {
+    "version": 1,
+    "stockSnapshot": "2026-12-14T07:04:43.008Z",
+    "entries": [
+      {
+        "id": "mcq-stock-d132ec31379127de5c79bc1faaf12ac5d778193a6132baed81132bfc44612b3f",
+        "unit": {
+          "id": "9f485e43-b90b-4c19-b6fb-e485a51b7fe2",
+          "grade": "중1",
+          "chapter": "1. 소인수분해",
+          "section": "소인수분해"
+        },
+        "familyKey": "mcq:중1:prime-factors-unlabeled-pair-products",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "97277bb1a80c179b431ca913243162d164454368f4698dbd9bddab98431d1068",
+        "proofDigest": "66d4f756838843c5aac06406aeb7f07329dd41095f2e73ea39d8c60a8692b959",
+        "difficulty": "심화상"
+      },
+      {
+        "id": "mcq-stock-f6cc5e2f686af63bfc4ccc5d8a4da26cbce61b03232609d469948f9101f3eb0e",
+        "unit": {
+          "id": "9f485e43-b90b-4c19-b6fb-e485a51b7fe2",
+          "grade": "중1",
+          "chapter": "1. 소인수분해",
+          "section": "소인수분해"
+        },
+        "familyKey": "mcq:중1:prime-factors-two-division-stops",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "aecade6ff51160f7a3385bec31991533275b127f04dee9d25cdaf7f90aa41236",
+        "proofDigest": "227d94dfa988e16349d6d16362917131aced8f4660fde4e45d59e624eeb8a9c8",
+        "difficulty": "심화상"
+      }
+    ],
+    "manifestDigest": "894bbd80dec0976e0183caf5271acbd542181fabc6e5f33284431e09c07c2de0"
+  },
+  "adoptionRequest": {
+    "manifestDigest": "894bbd80dec0976e0183caf5271acbd542181fabc6e5f33284431e09c07c2de0",
+    "items": [
+      {
+        "id": "mcq-stock-d132ec31379127de5c79bc1faaf12ac5d778193a6132baed81132bfc44612b3f",
+        "candidateDigest": "97277bb1a80c179b431ca913243162d164454368f4698dbd9bddab98431d1068",
+        "proofDigest": "66d4f756838843c5aac06406aeb7f07329dd41095f2e73ea39d8c60a8692b959"
+      },
+      {
+        "id": "mcq-stock-f6cc5e2f686af63bfc4ccc5d8a4da26cbce61b03232609d469948f9101f3eb0e",
+        "candidateDigest": "aecade6ff51160f7a3385bec31991533275b127f04dee9d25cdaf7f90aa41236",
+        "proofDigest": "227d94dfa988e16349d6d16362917131aced8f4660fde4e45d59e624eeb8a9c8"
+      }
+    ]
+  },
+  "representatives": [
+    {
+      "recipe": {
+        "id": "mcq-stock-d132ec31379127de5c79bc1faaf12ac5d778193a6132baed81132bfc44612b3f",
+        "unit": {
+          "id": "9f485e43-b90b-4c19-b6fb-e485a51b7fe2",
+          "grade": "중1",
+          "chapter": "1. 소인수분해",
+          "section": "소인수분해"
+        },
+        "familyKey": "mcq:중1:prime-factors-unlabeled-pair-products",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "97277bb1a80c179b431ca913243162d164454368f4698dbd9bddab98431d1068",
+        "proofDigest": "66d4f756838843c5aac06406aeb7f07329dd41095f2e73ea39d8c60a8692b959",
+        "difficulty": "심화상"
+      },
+      "proof": {
+        "correctChoice": "$180$",
+        "rejectedChoiceMarks": ["①", "③", "④", "⑤"],
+        "checks": [
+          "independent-solution",
+          "five-distinct-choices",
+          "four-distractors-rejected",
+          "d100-3",
+          "latex-escapes",
+          "katex"
+        ],
+        "difficultyBasis": [
+          "홀수인 인수를 이용해 소인수 2의 지수로 두 곱을 구별하고, 겹쳐 곱해진 소인수의 지수를 빼어 원래 수를 복원한다."
+        ]
+      },
+      "body": {
+        "unitId": "9f485e43-b90b-4c19-b6fb-e485a51b7fe2",
+        "source": "manual",
+        "difficulty": "심화상",
+        "problemType": "활용",
+        "content": "세 카드에 자연수 $x,y,z$가 각각 적혀 있다. 두 카드씩 골라 곱해 보니 $xz=2^{2}\\times3^{3}\\times5^{3}$이었다. 나머지 두 곱 $xy$와 $yz$는 $2^{4}\\times3^{4}\\times5^{5}$, $2^{2}\\times3^{3}\\times5^{6}$이다. 이 두 값이 어느 곱에 해당하는지는 따로 적지 않았다. $z$가 홀수일 때, $x$의 값은?\n\n① $13500$\n② $180$\n③ $360$\n④ $22500$\n⑤ $75$",
+        "answer": "②",
+        "solution": "$z$는 홀수이므로 $z$에는 소인수 $2$가 없다. 따라서 $xz$에 있는 소인수 $2$는 모두 $x$에서 왔고, $x$에서 $2$의 지수는 $2$이다. $yz$에서 $2$의 지수는 $y$에서 온 지수와 같고, $xy$에서 $2$의 지수는 그보다 $2$만큼 더 크다. 나머지 두 곱의 소인수 $2$의 지수를 순서대로 쓰면 $4,2$이다. 따라서 $xy=2^{4}\\times3^{4}\\times5^{5}$이고 $yz=2^{2}\\times3^{3}\\times5^{6}$이다.\n\n$xy$와 $xz$를 곱하면 $x$는 두 번, $y$와 $z$는 한 번씩 곱해져 $x^2\\times yz$가 된다. 따라서 두 곱을 곱한 뒤 $yz$로 나누어 $x^2$의 소인수 지수를 구할 수 있다. $2$의 지수는 $4+2-2=4$, $3$의 지수는 $4+3-3=4$, $5$의 지수는 $5+3-6=2$이다.\n\n$x^2$는 $x$를 두 번 곱한 것이므로 이 지수들을 각각 $2$로 나누면 $x$에서의 지수를 얻는다. 따라서 $x=2^{2}\\times3^{2}\\times5^{1}=180$이다.",
+        "pool": "shared"
+      },
+      "pendingGate": "notApproved"
+    },
+    {
+      "recipe": {
+        "id": "mcq-stock-f6cc5e2f686af63bfc4ccc5d8a4da26cbce61b03232609d469948f9101f3eb0e",
+        "unit": {
+          "id": "9f485e43-b90b-4c19-b6fb-e485a51b7fe2",
+          "grade": "중1",
+          "chapter": "1. 소인수분해",
+          "section": "소인수분해"
+        },
+        "familyKey": "mcq:중1:prime-factors-two-division-stops",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "aecade6ff51160f7a3385bec31991533275b127f04dee9d25cdaf7f90aa41236",
+        "proofDigest": "227d94dfa988e16349d6d16362917131aced8f4660fde4e45d59e624eeb8a9c8",
+        "difficulty": "심화상"
+      },
+      "proof": {
+        "correctChoice": "$88$",
+        "rejectedChoiceMarks": ["①", "③", "④", "⑤"],
+        "checks": [
+          "independent-solution",
+          "five-distinct-choices",
+          "four-distractors-rejected",
+          "d100-3",
+          "latex-escapes",
+          "katex"
+        ],
+        "difficultyBasis": [
+          "다른 방법에서 성공한 횟수로 멈춘 원인이 된 소인수를 구별하고, 마지막 수의 배수 여부로 두 지수를 확정한다."
+        ]
+      },
+      "body": {
+        "unitId": "9f485e43-b90b-4c19-b6fb-e485a51b7fe2",
+        "source": "manual",
+        "difficulty": "심화상",
+        "problemType": "활용",
+        "content": "자연수 $N=2^a\\times5^b$에서 $a,b$는 자연수이다. 가 방법의 나누는 수는 $20$이고, 나 방법의 나누는 수는 $50$이다. 두 방법 모두 처음의 $N$에서 시작하여 지정한 수로 나누어떨어질 때마다 몫을 그 수로 다시 나눈다. 나누어떨어지지 않으면 멈춘다. 가 방법에서는 $5$번, 나 방법에서는 $4$번 나누어떨어졌다. 가 방법의 마지막 수는 $2$의 배수이다. 나 방법의 마지막 수는 $5$의 배수가 아니다. $a\\times b$의 값은?\n\n① $80$\n② $88$\n③ $90$\n④ $99$\n⑤ $120$",
+        "answer": "②",
+        "solution": "$20=2^2\\times5$이므로 가 방법은 한 번 나눌 때마다 $2$의 지수를 $2$, $5$의 지수를 $1$씩 줄인다. $50=2\\times5^2$이므로 나 방법은 반대로 $2$의 지수를 $1$, $5$의 지수를 $2$씩 줄인다. 가 방법이 $5$번 성공했으므로 $a\\geq2\\times5=10$이고, 나 방법이 $4$번 성공했으므로 $b\\geq2\\times4=8$이다.\n\n가 방법으로 $5$번 나눈 뒤에도 $5$의 지수는 $b-5\\geq8-5=3$이다. 따라서 소인수 $5$가 적어도 하나 남는다. 그런데 더 나눌 수 없으므로 $2$의 지수가 $2$보다 작아야 한다. 즉 남은 지수 $a-10$의 값은 $0$ 또는 $1$이다. 가 방법의 마지막 수는 $2$의 배수이다. 따라서 남은 $2$의 지수는 $1$이고 $a=10+1=11$이다.\n\n나 방법으로 $4$번 나눈 뒤에도 $2$의 지수는 $a-4\\geq10-4=6$이다. 따라서 소인수 $2$가 적어도 하나 남는다. 더 나눌 수 없으므로 $5$의 지수가 $2$보다 작다. 즉 남은 지수 $b-8$의 값은 $0$ 또는 $1$이다. 나 방법의 마지막 수는 $5$의 배수가 아니다. 따라서 남은 $5$의 지수는 $0$이고 $b=8+0=8$이다. 따라서 $a\\times b=11\\times8=88$이다.",
+        "pool": "shared"
+      },
+      "pendingGate": "notApproved"
+    }
+  ]
+}
