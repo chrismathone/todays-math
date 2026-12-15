@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 3,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-basic-parallel-alternate-and-adjacent",
+      "reasoning-m1-basic-parallel-vertical-to-corresponding"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "c111ee7f22895a87ef59eeb55984b5a70ccaad0230279ed1b4a560094cadc943",
+  "itemIds": [
+    "exam-study:9832e6e978cea81c793bb8b1616ad9d0",
+    "exam-study:99456d6e9f19eb8fd5da9d4023764b64"
+  ]
+}

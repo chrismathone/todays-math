@@ -1,0 +1,68 @@
+[
+  {
+    "course": "중1",
+    "difficulty": "기본",
+    "seed": 1,
+    "digest": "c3d19ea633d99b47aa903ba1a9ab3edc6baaedc8075673f65086311facc3fc5e",
+    "counts": {
+      "reasoning-m1-basic-parallel-vertical-to-corresponding": 4,
+      "reasoning-m1-lesson-three-crossings": 3,
+      "reasoning-m1-basic-parallel-alternate-and-adjacent": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "기본",
+    "seed": 18,
+    "digest": "6b87cabb67cc62afe75c1453ca2a8ed1d106352c18d1c17ca3ee5821ffd34d7d",
+    "counts": {
+      "reasoning-m1-basic-parallel-vertical-to-corresponding": 4,
+      "reasoning-m1-lesson-three-crossings": 3,
+      "reasoning-m1-basic-parallel-alternate-and-adjacent": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "기본",
+    "seed": 79,
+    "digest": "584aad3f5081df951284ff3db3f32c52a3a3643c37ffaacbc3ad3f583f1895f9",
+    "counts": {
+      "reasoning-m1-basic-parallel-alternate-and-adjacent": 4,
+      "reasoning-m1-basic-parallel-vertical-to-corresponding": 3,
+      "reasoning-m1-lesson-three-crossings": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "기본",
+    "seed": 3,
+    "digest": "911872c128bb587bca69aca6c186ed9844e448818d0712a7e63d7d18811a050c",
+    "counts": {
+      "reasoning-m1-lesson-three-crossings": 4,
+      "reasoning-m1-basic-parallel-vertical-to-corresponding": 3,
+      "reasoning-m1-basic-parallel-alternate-and-adjacent": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "기본",
+    "seed": 37,
+    "digest": "1678ed70053c57df54550a820d9da3aa617a5e9e0aae479295e11b50f7079082",
+    "counts": {
+      "reasoning-m1-basic-parallel-alternate-and-adjacent": 4,
+      "reasoning-m1-lesson-three-crossings": 3,
+      "reasoning-m1-basic-parallel-vertical-to-corresponding": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "기본",
+    "seed": 102,
+    "digest": "ac20d9b04775604198a99c57089efd1d89ea18b91c2f24e1665f220ec18d7684",
+    "counts": {
+      "reasoning-m1-lesson-three-crossings": 4,
+      "reasoning-m1-basic-parallel-alternate-and-adjacent": 3,
+      "reasoning-m1-basic-parallel-vertical-to-corresponding": 3
+    }
+  }
+]

@@ -1,0 +1,142 @@
+[
+  {
+    "unitCode": "J10502",
+    "section": "각",
+    "eligible": 1,
+    "pending": 7,
+    "families": [
+      {
+        "id": "reasoning:reasoning-m1-lesson-lower-six-rays",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-lesson-c-turn",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-lesson-cross",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-lesson-c-foot",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-lesson-c-right",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-lesson-middle-adjacent-bisectors",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-lesson-high-all-obtuse",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "unitCode": "J10503",
+    "section": "두 직선의 위치 관계",
+    "eligible": 1,
+    "pending": 8,
+    "families": [
+      {
+        "id": "reasoning:reasoning-m1-lesson-lower-skew-layers",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-lesson-through-point",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-lesson-c-two-lines",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-lesson-c-line-plane",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-lesson-skew",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-lesson-middle-new-crossings",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-lesson-high-distinct-planes",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-stock-lines-shared-perpendicular",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "unitCode": "J10504",
+    "section": "공간에서 평면의 위치 관계",
+    "eligible": 0,
+    "pending": 6,
+    "families": [
+      {
+        "id": "reasoning:reasoning-m1-lesson-lower-plane-families",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-lesson-plane",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-lesson-c-position",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-lesson-c-walls",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-lesson-middle-two-floor-readings",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-lesson-high-three-plane-groups",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "unitCode": "J10506",
+    "section": "작도",
+    "eligible": 2,
+    "pending": 6,
+    "families": [
+      {
+        "id": "reasoning:reasoning-m1-lesson-lower-compass-contact",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-lesson-c-opposite",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-lesson-c-unique",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-lesson-c-compass",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-shared-base",
+        "count": 1
+      },
+      {
+        "id": "reasoning:reasoning-m1-bridge-construction",
+        "count": 1
+      }
+    ]
+  }
+]
