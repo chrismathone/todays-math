@@ -1,0 +1,104 @@
+[
+  {
+    "horizontalGaps": [
+      66.21783447265625,
+      66.28076171875,
+      66.72137451171875
+    ],
+    "headers": [
+      "줄기",
+      "잎"
+    ],
+    "cells": [
+      {
+        "label": "4",
+        "printedDigits": "4"
+      },
+      {
+        "label": "1 2 5 5",
+        "printedDigits": "1255"
+      },
+      {
+        "label": "5",
+        "printedDigits": "5"
+      },
+      {
+        "label": "2 4 4 6",
+        "printedDigits": "2446"
+      },
+      {
+        "label": "6",
+        "printedDigits": "6"
+      },
+      {
+        "label": "1 2 7",
+        "printedDigits": "127"
+      }
+    ],
+    "rowCount": 4,
+    "dividerCount": 1,
+    "keyMath": [
+      "4\\mid3",
+      "4.3"
+    ]
+  },
+  {
+    "horizontalGaps": [
+      28.935546875,
+      108.045166015625,
+      29.5211181640625,
+      93.8814697265625,
+      29.9786376953125,
+      108.20989990234375
+    ],
+    "headers": [
+      "줄기",
+      "가 모둠의 잎",
+      "전체의 잎"
+    ],
+    "cells": [
+      {
+        "label": "3",
+        "printedDigits": "3"
+      },
+      {
+        "label": "4 6",
+        "printedDigits": "46"
+      },
+      {
+        "label": "1 1 1 4 4 4 6",
+        "printedDigits": "1114446"
+      },
+      {
+        "label": "4",
+        "printedDigits": "4"
+      },
+      {
+        "label": "1 1 7",
+        "printedDigits": "117"
+      },
+      {
+        "label": "1 1 1 1 2 2 7",
+        "printedDigits": "1111227"
+      },
+      {
+        "label": "5",
+        "printedDigits": "5"
+      },
+      {
+        "label": "1 5",
+        "printedDigits": "15"
+      },
+      {
+        "label": "1 1 1 4 5",
+        "printedDigits": "11145"
+      }
+    ],
+    "rowCount": 4,
+    "dividerCount": 2,
+    "keyMath": [
+      "3\\mid3",
+      "33"
+    ]
+  }
+]

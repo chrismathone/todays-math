@@ -1,0 +1,218 @@
+{
+  "representatives": [
+    {
+      "id": "mcq-stock-ff860ce4ef5161be5f1baee44dfc148412c97b477e44ffb605bdc438d19f5c74",
+      "svgBytes": "c2d1ad6552cf5011abd30475cfa8a1f821e3c83d0949dc4c2dc62741b5446597",
+      "exactRows": [
+        [
+          [
+            4
+          ],
+          [
+            1,
+            2,
+            5,
+            5
+          ]
+        ],
+        [
+          [
+            5
+          ],
+          [
+            2,
+            4,
+            4,
+            6
+          ]
+        ],
+        [
+          [
+            6
+          ],
+          [
+            1,
+            2,
+            7
+          ]
+        ]
+      ],
+      "answer": 5,
+      "trials": {
+        "1": [
+          0,
+          0
+        ],
+        "2": [
+          0,
+          0
+        ],
+        "3": [
+          0,
+          0
+        ],
+        "4": [
+          0,
+          1
+        ],
+        "5": [
+          2,
+          1
+        ],
+        "6": [
+          2,
+          3
+        ],
+        "7": [
+          2,
+          3
+        ],
+        "8": [
+          3,
+          4
+        ],
+        "9": [
+          4,
+          4
+        ]
+      },
+      "counterexamples": {
+        "firstStemConditionRemoved": 4,
+        "secondStemConditionRemoved": 6,
+        "dropMultiplicityAtCorrectK": [
+          1,
+          1
+        ]
+      },
+      "distractors": {
+        "①": "둘째 줄기의 가장 큰 기록도 넘어가지 않는 양",
+        "③": "첫째 줄기에서 세 번째 큰 기록도 넘어가는 경계를 포함",
+        "④": "둘째 줄기만 맞추고 첫째 줄기의 문턱 누락",
+        "⑤": "둘째 줄기에서 같은 잎 두 개도 도달하는 경계를 포함"
+      }
+    },
+    {
+      "id": "mcq-stock-652f2cab20f2e9490e967d750d2b771ef9c384076e318a92d37479e5f58f0f71",
+      "svgBytes": "c434f6ff8e90e7b5c4be9049d9f042b1948a6cdbdd6f77cb7b0af7435d27d359",
+      "exactRows": [
+        [
+          [
+            3
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            1,
+            1,
+            1,
+            4,
+            4,
+            4,
+            6
+          ]
+        ],
+        [
+          [
+            4
+          ],
+          [
+            1,
+            1,
+            7
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            7
+          ]
+        ],
+        [
+          [
+            5
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            1,
+            1,
+            4,
+            5
+          ]
+        ]
+      ],
+      "answer": 6,
+      "forcedPositions": [
+        1,
+        2,
+        3,
+        12,
+        13,
+        18
+      ],
+      "tieArrangementsChecked": 54,
+      "counterexamples": {
+        "fixedTieOrder": 12,
+        "possibleARanksWithoutSubsetView": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "countEachRepeatedValueOnce": 3
+      },
+      "distractors": {
+        "①": "나 모둠이 한 명이라도 있는 기록의 자리 전체를 셈",
+        "②": "반복된 기록의 자리를 모두 제외",
+        "③": "나 모둠만 나온 서로 다른 기록 종류만 계산",
+        "④": "나 모둠 인원 전체가 개별 자리마다 확정된다고 셈"
+      }
+    }
+  ],
+  "batchGlyphsAndTableGeometry": {
+    "new": 163,
+    "new-balanced": 162
+  },
+  "manifestDigest": "20664d0721258f1fb782cf3e03ca2e4339c79aa9d5c9c3409691e7d731eb6c4c",
+  "orderedItems": [
+    {
+      "id": "mcq-stock-652f2cab20f2e9490e967d750d2b771ef9c384076e318a92d37479e5f58f0f71",
+      "candidateDigest": "caae03514486f6b25d08fefdd1e01c43145e3985eb0a5e5412ff84221e74e562",
+      "proofDigest": "0c05b7e141d118919e912e48c9d5910cb659c14fa07905c29e86463379ccdf1e"
+    },
+    {
+      "id": "mcq-stock-ff860ce4ef5161be5f1baee44dfc148412c97b477e44ffb605bdc438d19f5c74",
+      "candidateDigest": "124431ed90a61c9a1f74789a40dcf736266238c2ace340e69a631858b7196900",
+      "proofDigest": "9f7349a0a1991d305bb7906bde0cc94e8f06414ef3d654056306cb81f88f3d96"
+    }
+  ],
+  "pendingOnly": true,
+  "trialDigest": "0249f5915dade8aecc9209656a7fa3d1c7da7301033c05e162b4b8b1dc038f82",
+  "separateRequestDigests": [
+    "7756b1c56561de31f27b9e8a9b2287fdf47219bc30c80800d289569a7512f8db",
+    "5c7c55ead629d4025d66e3ac720495dd6b8c4cfe69d44e53a734c249bc22f97a"
+  ]
+}
