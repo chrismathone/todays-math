@@ -502,15 +502,16 @@ export async function generateExamStudy(
           (a.family.source === "authored" ? 1 : 0),
     );
     if (preferDistinctFamilies) {
-      const seen = new Set(familyCounts.keys());
-      const firstPerFamily: Candidate[] = [];
-      const repeats: Candidate[] = [];
-      for (const candidate of rest) {
-        const id = candidate.family.id;
-        (seen.has(id) ? repeats : firstPerFamily).push(candidate);
-        seen.add(id);
-      }
-      rest = [...firstPerFamily, ...repeats];
+      const nextTurn = new Map(familyCounts);
+      rest = rest
+        .map((candidate) => {
+          const id = candidate.family.id;
+          const turn = nextTurn.get(id) ?? 0;
+          nextTurn.set(id, turn + 1);
+          return { candidate, turn };
+        })
+        .sort((a, b) => a.turn - b.turn)
+        .map(({ candidate }) => candidate);
     }
     for (const candidate of rest) {
       if (selected.length >= request.count) break;

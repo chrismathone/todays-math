@@ -203,8 +203,8 @@ describe("integrated registered exam-study generation", () => {
         ({ prefix }) => prefix === "J20703",
       ),
     ).toMatchObject({ grade: course, section });
-    const familyIds = getExamStudyCatalog(course).families
-      .filter(
+    const familyIds = getExamStudyCatalog(course)
+      .families.filter(
         (family) =>
           family.unitSections.includes(section) &&
           family.formats.includes(format) &&
@@ -216,7 +216,13 @@ describe("integrated registered exam-study generation", () => {
     const trapezoid = "legacy:mid:2-2|평행선 사이의 선분의 길이의 비|138X";
     for (const seed of [1, 18, 79]) {
       const input = {
-        course, difficulty, format, familyIds, seed, count: 10, maxPerFamily: 10,
+        course,
+        difficulty,
+        format,
+        familyIds,
+        seed,
+        count: 10,
+        maxPerFamily: 10,
       };
       const legacyResponse = await practicePost(request(input));
       const response = await practicePost(
@@ -234,21 +240,22 @@ describe("integrated registered exam-study generation", () => {
       );
       expect(result.recipe.preferDistinctFamilies).toBe(true);
       expect(result.status).toBe("complete");
-      expect(result.questions.map(({ familyId }) => familyId)).toEqual([
-        authored,
-        trapezoid,
-        ...Array(8).fill(authored),
-      ]);
+      expect(result.questions.map(({ familyId }) => familyId)).toEqual(
+        Array.from({ length: 5 }, () => [authored, trapezoid]).flat(),
+      );
       expect(
-        new Set(result.questions.map(({ contentDigest }) => contentDigest)).size,
+        new Set(result.questions.map(({ contentDigest }) => contentDigest))
+          .size,
       ).toBe(10);
       expect(
         result.questions.filter(({ familyId }) => familyId === authored),
-      ).toEqual(
-        legacy.questions.slice(0, 9),
-      );
+      ).toEqual(legacy.questions.slice(0, 5));
       for (const item of result.questions) {
-        expect(item).toMatchObject({ course, difficulty, questionType: format });
+        expect(item).toMatchObject({
+          course,
+          difficulty,
+          questionType: format,
+        });
         expect(parseProblemContent(item.content).choices).toHaveLength(5);
       }
       for (const generation of [legacy, result]) {
@@ -265,7 +272,10 @@ describe("integrated registered exam-study generation", () => {
       }
       if (seed === 18) {
         const wrongSelection = await practiceResolve(
-          request({ recipe: legacy.recipe, expectedDigest: result.digest }, true),
+          request(
+            { recipe: legacy.recipe, expectedDigest: result.digest },
+            true,
+          ),
         );
         expect(wrongSelection.status).toBe(409);
       }

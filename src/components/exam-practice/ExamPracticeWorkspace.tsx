@@ -371,7 +371,9 @@ export function ExamPracticeWorkspace({
               }
             : {
                 familyIds: conditions.familyIds,
-                preferDistinctFamilies: true,
+                ...(["중1", "중2", "중3"].includes(conditions.course)
+                  ? { preferDistinctFamilies: true }
+                  : {}),
                 ...(conditions.schoolName.trim()
                   ? { schoolName: conditions.schoolName.trim() }
                   : {}),
