@@ -1213,6 +1213,27 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
       "m3-06-02-c2",
       "m3-06-02-c3",
     ],
+    "reasoning-m3-stock-chords-circumcenters-three-apex-heights": [
+      "m3-06-01-c2",
+    ],
+    "reasoning-m3-stock-chords-disjoint-regular-polygons-marked-circle": [
+      "m3-06-01-c6",
+    ],
+    "reasoning-m3-stock-chords-two-arch-rises-common-radius": [
+      "m3-06-01-c2",
+      "m3-06-01-c7",
+    ],
+    "reasoning-m3-stock-tangent-common-tangent-intersections-distance": [
+      "m3-06-02-c2",
+      "m3-06-02-c4",
+    ],
+    "reasoning-m3-stock-tangent-reconstruct-disc-between-parallel-rails": [
+      "m3-06-02-c2",
+    ],
+    "reasoning-m3-stock-tangent-parallel-second-lines-on-common-base": [
+      "m3-06-02-c2",
+      "m3-06-02-c4",
+    ],
   };
 
 export function conceptsOfStrategy(familyId: string): readonly string[] {
