@@ -1,0 +1,48 @@
+{
+  "mode": "isolated-local-allowlist-fixture",
+  "first": {
+    "created": 2,
+    "existing": 0,
+    "items": [
+      {
+        "externalId": "mcq-stock-735980263dafe36c5e2a767b94e88b73f655ebc2558770e56de71d802ed5c374",
+        "problemId": "1d292acd-6f8f-4e6e-b64f-ee53fa3b45b0",
+        "reviewStatus": "pending"
+      },
+      {
+        "externalId": "mcq-stock-a24a758a13d63d4e1cde59eb60ccceccefb3fdceafefeb8ece3867e8c2c35d33",
+        "problemId": "82525401-5970-40a8-8f03-4a15556ff84f",
+        "reviewStatus": "pending"
+      }
+    ]
+  },
+  "repeated": {
+    "created": 0,
+    "existing": 2,
+    "items": [
+      {
+        "externalId": "mcq-stock-735980263dafe36c5e2a767b94e88b73f655ebc2558770e56de71d802ed5c374",
+        "problemId": "1d292acd-6f8f-4e6e-b64f-ee53fa3b45b0",
+        "reviewStatus": "pending"
+      },
+      {
+        "externalId": "mcq-stock-a24a758a13d63d4e1cde59eb60ccceccefb3fdceafefeb8ece3867e8c2c35d33",
+        "problemId": "82525401-5970-40a8-8f03-4a15556ff84f",
+        "reviewStatus": "pending"
+      }
+    ]
+  },
+  "statuses": [
+    {
+      "problemId": "1d292acd-6f8f-4e6e-b64f-ee53fa3b45b0",
+      "reviewStatus": "pending",
+      "gate": "notApproved"
+    },
+    {
+      "problemId": "82525401-5970-40a8-8f03-4a15556ff84f",
+      "reviewStatus": "pending",
+      "gate": "notApproved"
+    }
+  ],
+  "eligible": 0
+}

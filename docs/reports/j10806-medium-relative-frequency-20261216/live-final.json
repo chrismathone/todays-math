@@ -1,0 +1,65 @@
+{
+  "queriedAt": "2026-12-15T21:02:37.985Z",
+  "lesson": "J10806",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 12,
+    "pending": 0
+  },
+  "bankRowsCompared": 345,
+  "rowsByDifficulty": {
+    "기본": 28,
+    "심화상": 4,
+    "응용": 188,
+    "심화하": 73,
+    "연산": 27,
+    "심화중": 25
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-735980263dafe36c5e2a767b94e88b73f655ebc2558770e56de71d802ed5c374",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-a24a758a13d63d4e1cde59eb60ccceccefb3fdceafefeb8ece3867e8c2c35d33",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 274,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-735980263dafe36c5e2a767b94e88b73f655ebc2558770e56de71d802ed5c374",
+        "overlapAmongParticipants": true,
+        "sharedNewGroupForEqualReports": false
+      },
+      {
+        "id": "mcq-stock-a24a758a13d63d4e1cde59eb60ccceccefb3fdceafefeb8ece3867e8c2c35d33",
+        "overlapAmongParticipants": false,
+        "sharedNewGroupForEqualReports": true
+      }
+    ],
+    "matches": {
+      "overlapAmongParticipants": 0,
+      "sharedNewGroupForEqualReports": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": []
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중1:relative-frequency-of-overlap-among-participants",
+      "attempts": 1024,
+      "comparedTo": 345,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중1:shared-new-group-from-equal-relative-frequencies",
+      "attempts": 1024,
+      "comparedTo": 345,
+      "hits": 0
+    }
+  ]
+}
