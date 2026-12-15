@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T19:33:00.231Z",
+  "unitCode": "J10605",
+  "totalLessonRowsCompared": 430,
+  "sharedBasicWritten": {
+    "eligible": 1,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m1-lesson-equal-arc"
+  ],
+  "families": [
+    {
+      "familyId": "reasoning-m1-basic-sector-area-share-to-angle",
+      "variants": 32,
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0
+    },
+    {
+      "familyId": "reasoning-m1-basic-sector-radius-scale-from-arc",
+      "variants": 32,
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0
+    }
+  ]
+}

@@ -1,0 +1,249 @@
+{
+  "questions": [
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "부채꼴의 넓이를 원 전체의 넓이로 나누어 그 몫을 정한다. 한 원에서 넓이와 호의 길이가 중심각에 정비례하는 성질로 각과 호를 구한다."
+      ],
+      "content": "$\\overline{\\mathrm{OA}}=\\overline{\\mathrm{OB}}=15$센티미터인 원 $\\mathrm{O}$에서 작은 부채꼴 $\\mathrm{OAB}$의 넓이는 $75\\pi$제곱센티미터이다. 이 부채꼴이 원 전체 넓이의 얼마만큼인지 설명하고, 중심각 $\\angle \\mathrm{AOB}$의 크기와 호 $\\overset{\\frown}{\\mathrm{AB}}$의 길이를 구하시오.",
+      "answer": "부채꼴은 원 넓이의 $\\frac{1}{3}$이다. 중심각의 크기는 $120^\\circ$이고, 호 $\\overset{\\frown}{\\mathrm{AB}}$의 길이는 $10\\pi$센티미터이다.",
+      "solution": "반지름이 $15$센티미터이므로 원 전체의 넓이는 $\\pi\\times 15^2=225\\pi$제곱센티미터이다.\n부채꼴의 넓이를 전체 넓이로 나누면 $\\frac{75\\pi}{225\\pi}=\\frac{1}{3}$이다. 같은 부채꼴 $3$개가 원 한 개를 채우는 몫이다.\n한 원에서 부채꼴의 넓이와 호의 길이는 모두 중심각의 크기에 정비례한다. 따라서 중심각은 한 바퀴인 $360^\\circ$의 $\\frac{1}{3}$이고, 호의 길이도 원의 둘레의 $\\frac{1}{3}$이다.\n중심각의 크기는 $360^\\circ\\div 3=120^\\circ$이다. 원의 둘레는 $2\\pi\\times 15=30\\pi$센티미터이므로 호의 길이는 $30\\pi\\div 3=10\\pi$센티미터이다.\n부채꼴은 원 넓이의 $\\frac{1}{3}$이다. 중심각의 크기는 $120^\\circ$이고, 호 $\\overset{\\frown}{\\mathrm{AB}}$의 길이는 $10\\pi$센티미터이다.",
+      "parameters": {
+        "radius": 15,
+        "parts": 3
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "부채꼴의 넓이를 전체 넓이로 나누면 $\\frac{75\\pi}{225\\pi}=\\frac{1}{3}$이다. 같은 부채꼴 $3$개가 원 한 개를 채우는 몫이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "전체 넓이에 들어가는 같은 부채꼴의 개수를 먼저 구하여도 된다."
+            ],
+            "errors": [
+              "부채꼴의 넓이를 원의 둘레로 나누었다."
+            ],
+            "scoring": {
+              "full": "부채꼴의 넓이를 전체 넓이로 나누면 $\\frac{75\\pi}{225\\pi}=\\frac{1}{3}$이다. 같은 부채꼴 $3$개가 원 한 개를 채우는 몫이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "원 전체의 넓이를 바르게 구하거나 부채꼴의 넓이를 전체 넓이로 나누는 식을 적었다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "중심각의 크기는 $360^\\circ\\div 3=120^\\circ$이다. 원의 둘레는 $2\\pi\\times 15=30\\pi$센티미터이므로 호의 길이는 $30\\pi\\div 3=10\\pi$센티미터이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "중심각을 먼저 구한 뒤 호의 길이가 원의 둘레에서 차지하는 비율을 사용해도 된다."
+            ],
+            "errors": [
+              "부채꼴의 넓이 자체를 각으로 사용하거나 원의 둘레 대신 반지름을 나누었다."
+            ],
+            "scoring": {
+              "full": "중심각의 크기는 $360^\\circ\\div 3=120^\\circ$이다. 원의 둘레는 $2\\pi\\times 15=30\\pi$센티미터이므로 호의 길이는 $30\\pi\\div 3=10\\pi$센티미터이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "구한 몫으로 중심각 또는 호의 길이 중 하나를 바르게 계산했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "부채꼴은 원 넓이의 $\\frac{1}{3}$이다. 중심각의 크기는 $120^\\circ$이고, 호 $\\overset{\\frown}{\\mathrm{AB}}$의 길이는 $10\\pi$센티미터이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:88ac0e9995bafe0f47c969f60e02feaa",
+      "familyId": "reasoning-m1-basic-sector-area-share-to-angle",
+      "familyVersion": "1-e28770414f43",
+      "title": "부채꼴이 원에서 차지하는 몫으로 중심각과 호 구하기",
+      "course": "중1",
+      "unitSections": [
+        "부채꼴의 호의 길이와 넓이"
+      ],
+      "logicalKey": "reasoning-m1-basic-sector-area-share-to-angle@1-e28770414f43:{\"parts\":3,\"radius\":15}",
+      "contentDigest": "317256a57a89d153035a79438980c00aba6243b18ce300cc82357bd3b22e65e3",
+      "seed": 16,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    },
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "중심각을 고정하면 호가 원의 둘레에서 차지하는 몫이 같다. 호의 길이의 비로 반지름의 배율을 찾고, 넓이가 반지름의 제곱에 따라 달라짐을 이용한다."
+      ],
+      "content": "어느 부채꼴의 호의 길이는 $2\\pi$센티미터이고 넓이는 $4\\pi$제곱센티미터이다. 중심각의 크기는 그대로 두고 반지름의 길이를 바꾸었더니 새 부채꼴의 호의 길이는 $4\\pi$센티미터이다. 반지름의 길이가 처음의 몇 배가 되었는지와 새 부채꼴의 넓이를 구하고, 두 가지 배율이 어떻게 정해지는지 설명하시오.",
+      "answer": "반지름의 길이는 처음의 $2$배이고, 새 부채꼴의 넓이는 $16\\pi$제곱센티미터이다.",
+      "solution": "두 부채꼴의 중심각이 같으므로 각 호는 자기 원의 둘레에서 같은 비율을 차지한다. 원의 둘레는 반지름에 정비례하므로 호의 길이도 반지름에 정비례한다.\n새 호의 길이를 처음 호의 길이로 나누면 $\\frac{4\\pi}{2\\pi}=2$이다. 따라서 반지름의 길이도 처음의 $2$배이다.\n원의 넓이는 반지름의 제곱에 정비례한다. 부채꼴의 넓이가 각 원에서 차지하는 비율도 두 중심각이 같아서 그대로이다.\n따라서 부채꼴의 넓이는 $2^2=4$배가 된다. 새 부채꼴의 넓이는 $4\\pi\\times 4=16\\pi$제곱센티미터이다.\n반지름의 길이는 처음의 $2$배이고, 새 부채꼴의 넓이는 $16\\pi$제곱센티미터이다.",
+      "parameters": {
+        "before": 2,
+        "area": 4,
+        "after": 4
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "새 호의 길이를 처음 호의 길이로 나누면 $\\frac{4\\pi}{2\\pi}=2$이다. 따라서 반지름의 길이도 처음의 $2$배이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "두 호의 길이의 비를 약분하여 두 반지름의 비로 적어도 된다."
+            ],
+            "errors": [
+              "중심각이 같다는 조건을 쓰지 않고 호의 길이의 차만 비교했다."
+            ],
+            "scoring": {
+              "full": "새 호의 길이를 처음 호의 길이로 나누면 $\\frac{4\\pi}{2\\pi}=2$이다. 따라서 반지름의 길이도 처음의 $2$배이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "호의 길이의 배율을 바르게 구했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "따라서 부채꼴의 넓이는 $2^2=4$배가 된다. 새 부채꼴의 넓이는 $4\\pi\\times 4=16\\pi$제곱센티미터이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "호의 길이와 반지름이 각각 같은 배율로 변하므로 두 배율을 곱해도 된다."
+            ],
+            "errors": [
+              "넓이의 배율을 반지름의 배율과 같다고 보았다."
+            ],
+            "scoring": {
+              "full": "따라서 부채꼴의 넓이는 $2^2=4$배가 된다. 새 부채꼴의 넓이는 $4\\pi\\times 4=16\\pi$제곱센티미터이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "넓이의 배율을 반지름의 배율의 제곱으로 구했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "반지름의 길이는 처음의 $2$배이고, 새 부채꼴의 넓이는 $16\\pi$제곱센티미터이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:da2d13aea8ac9b9aab86996b21941432",
+      "familyId": "reasoning-m1-basic-sector-radius-scale-from-arc",
+      "familyVersion": "1-87b59c22c429",
+      "title": "호의 길이 변화에서 반지름과 넓이 변화 구하기",
+      "course": "중1",
+      "unitSections": [
+        "부채꼴의 호의 길이와 넓이"
+      ],
+      "logicalKey": "reasoning-m1-basic-sector-radius-scale-from-arc@1-87b59c22c429:{\"after\":4,\"area\":4,\"before\":2}",
+      "contentDigest": "a1d031d23c65b1f83e634232bf9b9eb9df2a01aa3f577f82c2c2cd78f45cb297",
+      "seed": 18,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    }
+  ]
+}
