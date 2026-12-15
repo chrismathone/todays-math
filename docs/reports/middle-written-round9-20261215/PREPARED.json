@@ -1,0 +1,212 @@
+{
+  "release": {
+    "written": 1019,
+    "choice": 363,
+    "signature": "baef45233043d709a6d34d59066b6135183fd189e1dead2202e5b19552ebce69",
+    "relevantWritten": 99,
+    "priorWritten": 84,
+    "newestChoice": 13,
+    "newestChoiceLessons": [
+      "중1::3. 방정식::일차방정식의 풀이",
+      "중1::3. 방정식::일차방정식의 활용(해의 응용)",
+      "중2::2. 부등식::일차부등식의 활용(농도)",
+      "중2::3. 방정식::연립방정식의 풀이",
+      "중3::6. 원의 성질::원과 현",
+      "중3::6. 원의 성질::원의 접선"
+    ],
+    "newestChoiceManifestDigest": "4405649514ae23def2bb29a92ea92ca9f6dd52b25178f76ad1cd4e270aadfc11"
+  },
+  "comparisons": [
+    {
+      "familyId": "reasoning-m3-stock-chords-matching-fixed-length-marked-ends",
+      "id": "reasoning:d33cde771e4301efec5629eea0a6cacb182b1fd8a7d7cf415a681fd9a231dc15",
+      "lessonCode": "J30601",
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "원둘레",
+          "표시점",
+          "같은 길이"
+        ],
+        [
+          "가장 많이|최대",
+          "방법의 수|가지"
+        ],
+        [
+          "한 표시점|각 표시점",
+          "끝만|한 번",
+          "교차해도|교차 허용"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 84,
+      "choiceCompared": 6,
+      "newestChoiceCompared": 3,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-chords-parallel-crossed-diagonals-position",
+      "id": "reasoning:f57dc4fa33fb3a35d93dedaed24a2ebde69a8d598f2e555dce7ef21945c80790",
+      "lessonCode": "J30601",
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "평행한 두 현|두 현.*평행",
+          "반대쪽"
+        ],
+        [
+          "교점",
+          "어느 현 쪽|중심.*얼마나"
+        ],
+        [
+          "AC",
+          "BD",
+          "교점"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 84,
+      "choiceCompared": 6,
+      "newestChoiceCompared": 3,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-chords-rectangle-frame-corners-count",
+      "id": "reasoning:603df49e49afbbdd0c3bc487f6b6316f960546317ba8c224eaae4af3db433dde",
+      "lessonCode": "J30601",
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "직사각형.*틀",
+          "원의 중심|중심을 내부"
+        ],
+        [
+          "오른쪽",
+          "현의 길이",
+          "꼭짓점의 개수"
+        ],
+        [
+          "위아래",
+          "왼쪽",
+          "틀의 넓이"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 84,
+      "choiceCompared": 6,
+      "newestChoiceCompared": 3,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-tangent-two-triangles-shared-base-contact",
+      "id": "reasoning:790a662eb0d2904803571cfbc45d9b930871ed488b9ce015297a4fd7a3616a14",
+      "lessonCode": "J30602",
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "두 개의 삼각형|삼각형.*삼각형",
+          "공통 밑변",
+          "두 개가 서로.*접"
+        ],
+        [
+          "AQ",
+          "BQ",
+          "각각.*구"
+        ],
+        [
+          "둘레",
+          "반대쪽",
+          "내접원"
+        ]
+      ],
+      "writtenCompared": 9,
+      "priorWrittenCompared": 84,
+      "choiceCompared": 4,
+      "newestChoiceCompared": 2,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-tangent-disc-center-path-outer-corner",
+      "id": "reasoning:88da96d37d1f1958fe7629c7b6f55e2f42062487746d2655a558e92a15623935",
+      "lessonCode": "J30602",
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "벽",
+          "원판",
+          "모서리"
+        ],
+        [
+          "반지름",
+          "경로.*사용할 수 없는"
+        ],
+        [
+          "닿는 점",
+          "중심이 움직인 전체 길이"
+        ]
+      ],
+      "writtenCompared": 9,
+      "priorWrittenCompared": 84,
+      "choiceCompared": 4,
+      "newestChoiceCompared": 2,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-tangent-enclose-center-with-one-arc",
+      "id": "reasoning:6ee28466c91490f54954bf8798798eee01b7e8b89b733235600172213a6a4eb7",
+      "lessonCode": "J30602",
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "원 밖",
+          "두 접선",
+          "두 호 중 하나"
+        ],
+        [
+          "어느 호|긴 호|짧은 호",
+          "전체의 길이"
+        ],
+        [
+          "줄",
+          "둘러싸인 영역",
+          "들어가"
+        ]
+      ],
+      "writtenCompared": 9,
+      "priorWrittenCompared": 84,
+      "choiceCompared": 4,
+      "newestChoiceCompared": 2,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    }
+  ]
+}
