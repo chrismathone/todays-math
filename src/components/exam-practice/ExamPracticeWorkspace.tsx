@@ -2,6 +2,7 @@
 
 import { useDeferredValue, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { EXAM_STUDY_LIMITS } from "@/contracts/examStudy.contract";
 import type {
   ExamStudyCatalog,
   ExamStudyCourse,
@@ -134,6 +135,7 @@ export function ExamPracticeWorkspace({
   const seed = useRef(20261018);
   const selectionTurn = useRef(0);
   const reasoningTurns = useRef(new Map<string, number>());
+  const previousQuestions = useRef(new Map<string, string[]>());
 
   useEffect(() => {
     const controller = new AbortController();
@@ -325,7 +327,7 @@ export function ExamPracticeWorkspace({
   }
 
   async function create() {
-    if (!catalog || !canOutput || !validCount) return;
+    if (!catalog || busy || adopting || !canOutput || !validCount) return;
     if (conditions.mode === "general" && !conditions.familyIds.length) {
       setMessage("연습할 유형을 하나 이상 선택해 주세요.");
       return;
@@ -374,6 +376,15 @@ export function ExamPracticeWorkspace({
                   : {}),
               }),
         };
+    const scope = JSON.stringify([
+      recipe.course,
+      recipe.profileId,
+      recipe.format,
+      recipe.difficulty,
+      recipe.familyIds?.slice().sort(),
+      recipe.requirementIds?.slice().sort(),
+    ]);
+    const previousDigests = previousQuestions.current.get(scope) ?? [];
     generation.current?.abort();
     const controller = new AbortController();
     generation.current = controller;
@@ -389,7 +400,13 @@ export function ExamPracticeWorkspace({
       let next: ExamStudyGeneration | null = null;
       for (let attempt = 0; attempt < 3; attempt += 1) {
         const candidate = await generateStudy(
-          { ...recipe, seed: (start + attempt) % 2_147_483_648 },
+          {
+            ...recipe,
+            seed: (start + attempt) % 2_147_483_648,
+            ...(previousDigests.length
+              ? { excludeContentDigests: previousDigests }
+              : {}),
+          },
           controller.signal,
         );
         if (current !== sequence.current || controller.signal.aborted) return;
@@ -398,7 +415,11 @@ export function ExamPracticeWorkspace({
           .map((item) => item.logicalKey)
           .sort()
           .join("\n");
-        if (previousKeys && candidateKeys === previousKeys) continue;
+        if (
+          (previousDigests.length && !candidate.questions.length) ||
+          (previousKeys && candidateKeys === previousKeys)
+        )
+          continue;
         next = candidate;
         if (reasoning && candidate.questions.length) {
           // A rejected figure may have consumed more than one variant.
@@ -419,6 +440,17 @@ export function ExamPracticeWorkspace({
           "현재 조건에서 다른 문항 조합을 찾지 못했습니다. 유형이나 문항 수를 바꾸면 다른 범위를 연습할 수 있습니다.",
         );
         return;
+      }
+      if (next.questions.length) {
+        previousQuestions.current.set(
+          scope,
+          [
+            ...new Set([
+              ...previousDigests,
+              ...next.questions.map((q) => q.contentDigest),
+            ]),
+          ].slice(-EXAM_STUDY_LIMITS.maxExcludedContentDigests),
+        );
       }
       if (reasoning && next.questions.length) {
         const delivered = next.questions.map((q) => q.familyId);
@@ -1111,7 +1143,7 @@ export function ExamPracticeWorkspace({
           <button
             className={s.primary}
             type="button"
-            disabled={!catalog || busy || !canOutput || !validCount}
+            disabled={!catalog || busy || adopting || !canOutput || !validCount}
             onClick={() => void create()}
           >
             {busy ? "문항 만드는 중…" : "연습 문제 만들기"}

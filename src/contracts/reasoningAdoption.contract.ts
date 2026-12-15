@@ -10,7 +10,7 @@ import {
 // The generated recipe carries these fields explicitly. No generation defaults,
 // school context, client-authored material or approval fields at this boundary.
 const recipe = examStudyGenerateRequestSchema
-  .pick({ count: true, seed: true })
+  .pick({ count: true, seed: true, excludeContentDigests: true })
   .extend({
     course: examStudyCourseSchema.extract([
       "초3",

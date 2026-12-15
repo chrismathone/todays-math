@@ -438,7 +438,7 @@ describe("exam study generation, review and common output", () => {
     await user.click(screen.getByText("정답·풀이 보기"));
     expect(screen.getByText("$5$")).toBeVisible();
     await user.click(
-      screen.getByRole("button", { name: "다른 조건으로 다시 만들기" }),
+      screen.getByRole("button", { name: "이어서 새 문항 만들기" }),
     );
     await waitFor(() =>
       expect(
@@ -479,6 +479,79 @@ describe("exam study generation, review and common output", () => {
     expect(body.profileId).toBeUndefined();
   });
 
+  it("연속 출제에서 앞선 문항들을 제외하고 소진되면 마지막 묶음과 출력용 레시피를 유지한다", async () => {
+    const first = "a".repeat(64);
+    const second = "b".repeat(64);
+    fetcher.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (init?.method !== "POST") return json({ data: studyCatalog });
+      const body = JSON.parse(String(init.body));
+      if (url.endsWith("/resolve"))
+        return json({
+          data: { digest: body.expectedDigest, deliveredCount: 1 },
+        });
+      const generated = studyGeneration(body);
+      if (body.excludeContentDigests?.length === 2)
+        return json({
+          data: {
+            ...generated,
+            questions: [],
+            deliveredCount: 0,
+            status: "unavailable",
+          },
+        });
+      const [item] = generated.questions;
+      return json({
+        data: {
+          ...generated,
+          questions: [
+            {
+              ...item,
+              contentDigest: body.excludeContentDigests ? second : first,
+            },
+          ],
+        },
+      });
+    });
+    const user = await open();
+    await user.click(screen.getByRole("button", { name: "연습 문제 만들기" }));
+    await screen.findByRole("heading", { name: "만든 연습 1문항" });
+    const next = () =>
+      user.click(screen.getByRole("button", { name: "이어서 새 문항 만들기" }));
+    await next();
+    await next();
+    await screen.findByRole("alert");
+    const requests = fetcher.mock.calls
+      .filter(
+        ([url, init]) =>
+          url === "/api/exam/practice" && init?.method === "POST",
+      )
+      .map(([, init]) => JSON.parse(String(init.body)).excludeContentDigests);
+    expect(requests).toEqual([
+      undefined,
+      [first],
+      [first, second],
+      [first, second],
+      [first, second],
+    ]);
+    expect(
+      screen.getByRole("heading", { name: "만든 연습 1문항" }),
+    ).toBeVisible();
+    await user.click(
+      screen.getByRole("button", { name: "양식 구성·출력으로" }),
+    );
+    await screen.findByText("공통 시험지 양식");
+    await act(() => editor.props!.beforeOutput!("pdf"));
+    await waitFor(() => {
+      const resolve = fetcher.mock.calls.find(([url]) =>
+        url.endsWith("/resolve"),
+      );
+      expect(
+        resolve &&
+          JSON.parse(String(resolve[1].body)).recipe.excludeContentDigests,
+      ).toEqual([first]);
+    });
+  });
+
   it("does not present a repeated logical set as different conditions and bounds its retry", async () => {
     fetcher.mockImplementation(async (url: string, init?: RequestInit) => {
       if (init?.method !== "POST") return json({ data: studyCatalog });
@@ -497,7 +570,7 @@ describe("exam study generation, review and common output", () => {
     await user.click(screen.getByRole("button", { name: "연습 문제 만들기" }));
     await screen.findByRole("heading", { name: "만든 연습 1문항" });
     await user.click(
-      screen.getByRole("button", { name: "다른 조건으로 다시 만들기" }),
+      screen.getByRole("button", { name: "이어서 새 문항 만들기" }),
     );
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "다른 문항 조합을 찾지 못했습니다",

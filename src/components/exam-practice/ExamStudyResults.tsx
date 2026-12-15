@@ -41,6 +41,7 @@ export function ExamStudyResults({
     allowBankReview &&
     setAdopting &&
     !scope &&
+    result.status === "complete" &&
     result.recipe.format === "서술형" &&
     result.recipe.maxPerFamily === 1 &&
     !!result.questions.length &&
@@ -137,7 +138,7 @@ export function ExamStudyResults({
           onClick={onRegenerate}
           disabled={busy || adopting}
         >
-          다른 조건으로 다시 만들기
+          이어서 새 문항 만들기
         </button>
       </header>
       {scope && (
