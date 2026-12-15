@@ -888,6 +888,14 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m1EquationsAnchors,
     ...g6SpatialAnchors,
     ...m3ReachAnchors,
+    "reasoning-m2-lower-graph-system-added-line": [
+      "m2-04-09-c1",
+      "m2-04-09-c2",
+    ],
+    "reasoning-m2-lower-graph-system-axis-reflection": [
+      "m2-04-09-c1",
+      "m2-04-09-c3",
+    ],
     "reasoning-m3-lower-quadratic-root-distance-location": [
       "m3-03-02-c5",
       "m3-03-02-c6",

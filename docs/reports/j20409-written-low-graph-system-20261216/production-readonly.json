@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T16:34:39.427Z",
+  "unitCode": "J20409",
+  "totalLessonRowsCompared": 595,
+  "sharedAdvancedLowWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m2-lesson-lower-exceptional-line"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m2-lower-graph-system-added-line",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m2-lower-graph-system-axis-reflection",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

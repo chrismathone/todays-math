@@ -1,0 +1,68 @@
+[
+  {
+    "course": "중2",
+    "difficulty": "심화하",
+    "seed": 1,
+    "digest": "506ecfd54119b272db7b1766b3567710d45b6ed2a58171fb5c107e3d020ffc91",
+    "counts": {
+      "reasoning-m2-lesson-lower-exceptional-line": 4,
+      "reasoning-m2-lower-graph-system-axis-reflection": 3,
+      "reasoning-m2-lower-graph-system-added-line": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "심화하",
+    "seed": 18,
+    "digest": "168e3ea406dc269918b138c31ebe645e83b6f5682f25d7d5b1425357546a8c92",
+    "counts": {
+      "reasoning-m2-lower-graph-system-added-line": 4,
+      "reasoning-m2-lower-graph-system-axis-reflection": 3,
+      "reasoning-m2-lesson-lower-exceptional-line": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "심화하",
+    "seed": 79,
+    "digest": "4fcbcaea1d30665f008050f285780c803d87a3d706312004a2679d7d8f292e53",
+    "counts": {
+      "reasoning-m2-lower-graph-system-added-line": 4,
+      "reasoning-m2-lesson-lower-exceptional-line": 3,
+      "reasoning-m2-lower-graph-system-axis-reflection": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "심화하",
+    "seed": 3,
+    "digest": "0aedea5ec518321ce05f754eda4b9b380a6afce3d5c6601485a42a095bb868a9",
+    "counts": {
+      "reasoning-m2-lower-graph-system-axis-reflection": 4,
+      "reasoning-m2-lower-graph-system-added-line": 3,
+      "reasoning-m2-lesson-lower-exceptional-line": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "심화하",
+    "seed": 37,
+    "digest": "8e72a5a3f0935869839e1a86b6da9083f990c455214c3a0334574a0adddf36b0",
+    "counts": {
+      "reasoning-m2-lower-graph-system-added-line": 4,
+      "reasoning-m2-lower-graph-system-axis-reflection": 3,
+      "reasoning-m2-lesson-lower-exceptional-line": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "심화하",
+    "seed": 102,
+    "digest": "3bb16c7c54f8532abe26d45a3e22cc3542bd7c1bcc53baa8f98e69ff25d91249",
+    "counts": {
+      "reasoning-m2-lesson-lower-exceptional-line": 4,
+      "reasoning-m2-lower-graph-system-axis-reflection": 3,
+      "reasoning-m2-lower-graph-system-added-line": 3
+    }
+  }
+]

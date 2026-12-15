@@ -14,6 +14,7 @@ export { m1StatisticsFamilies } from "./m1Statistics";
 export { m1EquationsFamilies } from "./m1Equations";
 export { m2PlaneFamilies } from "./m2Plane";
 export { m1LowerParallelLines } from "./m1LowerParallelLines";
+export { m2LowerGraphSystem } from "./m2LowerGraphSystem";
 export { m2LowerParallelogramProperties } from "./m2LowerParallelogramProperties";
 export { m2DepthFamilies } from "./m2Depth";
 export { exploreFamilies } from "./explore";

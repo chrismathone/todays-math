@@ -123,6 +123,7 @@ function compile(source: Sources) {
     ...source.m1LowerLessons,
     ...source.m1LowerParallelLines,
     ...source.m2LowerLessons,
+    ...source.m2LowerGraphSystem,
     ...source.m2LowerParallelogramProperties,
     ...source.m3LowerLessons,
     ...source.m3LowerQuadraticFormula,
