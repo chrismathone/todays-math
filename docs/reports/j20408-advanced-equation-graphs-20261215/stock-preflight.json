@@ -1,0 +1,34 @@
+{
+  "manifestsReplayed": 22,
+  "legacyCandidatesReplayed": 429,
+  "frozenCandidatesInTargetLesson": 1,
+  "newProofs": 2,
+  "frozenComparison": [
+    {
+      "id": "mcq-stock-781d5f27776520318273143d361aa542b40f0b2e4122df0f5b8f07f6ee64b2e1",
+      "candidateDigest": "a70c57620f521506a4e5b6817ed7e266d7e62933b51747e0da96a5c7037d6c6b",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-8b47a29c507137711a5f4b4c85f3c92b23446dbe863b30c854c7805604b02443",
+      "candidateDigest": "2acb01cdb80cb341380b5132e2ef34774017934aeacde5e29c096e938969d166",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "hypotheticalEligibility": [
+    {
+      "unit": "일차함수와 일차방정식",
+      "tier": "심화상",
+      "pendingGate": "notApproved",
+      "approvedGate": "eligible"
+    },
+    {
+      "unit": "일차함수와 일차방정식",
+      "tier": "심화상",
+      "pendingGate": "notApproved",
+      "approvedGate": "eligible"
+    }
+  ]
+}
