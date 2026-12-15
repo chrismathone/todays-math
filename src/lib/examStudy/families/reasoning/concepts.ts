@@ -1234,6 +1234,36 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
       "m3-06-02-c2",
       "m3-06-02-c4",
     ],
+    "reasoning-m3-stock-inscribed-two-leg-diameters-second-intersection": [
+      "m3-06-03-c5",
+    ],
+    "reasoning-m3-stock-inscribed-exterior-bisector-arc-endpoint": [
+      "m3-06-03-c2",
+      "m3-06-03-c5",
+    ],
+    "reasoning-m3-stock-inscribed-reflect-viewpoints-across-chord": [
+      "m3-06-03-c2",
+      "m3-06-03-c4",
+    ],
+    "reasoning-m3-stock-inscribed-right-angle-threshold-on-ray": [
+      "m3-06-03-c5",
+    ],
+    "reasoning-m3-stock-inscribed-two-viewing-angles-maximal-areas": [
+      "m3-06-03-c2",
+      "m3-06-03-c4",
+    ],
+    "reasoning-m3-stock-inscribed-two-loci-crossing-perpendiculars": [
+      "m3-06-03-c2",
+      "m3-06-03-c4",
+    ],
+    "reasoning-m3-stock-inscribed-pentagon-record-feasibility-interval": [
+      "m3-06-03-c2",
+      "m3-06-03-c3",
+    ],
+    "reasoning-m3-stock-inscribed-three-chords-complementary-observers": [
+      "m3-06-03-c2",
+      "m3-06-03-c4",
+    ],
   };
 
 export function conceptsOfStrategy(familyId: string): readonly string[] {
