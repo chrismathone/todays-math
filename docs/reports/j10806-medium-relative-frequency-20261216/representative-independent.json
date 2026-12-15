@@ -1,0 +1,142 @@
+{
+  "activities": {
+    "id": "mcq-stock-735980263dafe36c5e2a767b94e88b73f655ebc2558770e56de71d802ed5c374",
+    "normalizedTable": {
+      "cells": [
+        28,
+        35,
+        12,
+        25
+      ],
+      "readings": [
+        40,
+        47,
+        25
+      ],
+      "amongParticipatingPercent": "16"
+    },
+    "counterexamplesWithoutOneCondition": {
+      "withoutReadingShare": {
+        "cells": [
+          28,
+          34,
+          13,
+          25
+        ],
+        "readings": [
+          41,
+          47,
+          25
+        ],
+        "amongParticipatingPercent": "52/3"
+      },
+      "withoutArtShare": {
+        "cells": [
+          27,
+          35,
+          13,
+          25
+        ],
+        "readings": [
+          40,
+          48,
+          25
+        ],
+        "amongParticipatingPercent": "52/3"
+      },
+      "withoutNeitherShare": {
+        "cells": [
+          27,
+          34,
+          13,
+          26
+        ],
+        "readings": [
+          40,
+          47,
+          26
+        ],
+        "amongParticipatingPercent": "650/37"
+      }
+    },
+    "percentWithOriginalDenominator": 12,
+    "choices": {
+      "①": 40,
+      "②": 12,
+      "③": 16,
+      "④": 84,
+      "⑤": 75
+    },
+    "correct": "③"
+  },
+  "schools": {
+    "id": "mcq-stock-a24a758a13d63d4e1cde59eb60ccceccefb3fdceafefeb8ece3867e8c2c35d33",
+    "allEqualizingCounts": [
+      23
+    ],
+    "firstReport": [
+      51,
+      119
+    ],
+    "secondReport": [
+      57,
+      133
+    ],
+    "commonRelativeFrequency": "3/7",
+    "counterexamplesWithoutOneCondition": {
+      "differentNewGroupSize": {
+        "newTotal": 63,
+        "validCount": 29
+      },
+      "withoutIdenticalAddedRecords": {
+        "independentCounts": [
+          [
+            6,
+            4
+          ],
+          [
+            40,
+            42
+          ]
+        ]
+      },
+      "withoutEqualRelativeFrequencies": {
+        "count": 22,
+        "first": "50/119",
+        "second": "8/19"
+      },
+      "withoutFirstSchoolYesCount": {
+        "changedInitialAndNewCounts": [
+          [
+            26,
+            42
+          ],
+          [
+            30,
+            4
+          ]
+        ]
+      },
+      "withoutSecondSchoolYesCount": {
+        "changedInitialAndNewCounts": [
+          [
+            32,
+            6
+          ],
+          [
+            36,
+            40
+          ]
+        ]
+      }
+    },
+    "choices": {
+      "①": 21,
+      "②": 2,
+      "③": 29,
+      "④": 23,
+      "⑤": 26
+    },
+    "correct": "④"
+  }
+}

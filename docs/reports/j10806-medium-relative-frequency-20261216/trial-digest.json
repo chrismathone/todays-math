@@ -1,0 +1,19 @@
+{
+  "trialDigest": "3dc8e144ebe8f944dfd79d062ba30cf5bc3124cd9e4540b90765bc73c0beb1e3",
+  "inputDigest": "f1f3dcdb53d8e4d979b8788355241efb1ea5dff57d82d53272bd41b02f50a280",
+  "manifestDigest": "60ed5059b4821627b8d5cb9087341af3dfc4b065561298bbc9fe0896412b2103",
+  "requestMatchesExactManifest": true,
+  "expectedReviewStatus": "pending",
+  "items": [
+    {
+      "id": "mcq-stock-735980263dafe36c5e2a767b94e88b73f655ebc2558770e56de71d802ed5c374",
+      "candidateDigest": "8402350e0cbb12e5a63c3664481096989c59ab14970dd566f395c39cf6705d91",
+      "proofDigest": "0c750db5dd676753e9911b4596ebae6b180b46c5a298855e7ccaae8d517924d1"
+    },
+    {
+      "id": "mcq-stock-a24a758a13d63d4e1cde59eb60ccceccefb3fdceafefeb8ece3867e8c2c35d33",
+      "candidateDigest": "aa30dc93d6d821ea9ef5daec219a11804b68ae520078efde3ff89e05070fbbda",
+      "proofDigest": "6f400c7b60204cee17b2645a95347dd63b0ba65cf3e6423273afaf921673c110"
+    }
+  ]
+}
