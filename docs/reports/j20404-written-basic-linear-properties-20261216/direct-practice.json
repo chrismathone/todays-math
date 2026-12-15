@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves",
+        "reasoning-m2-basic-linear-order-across-shared-zero",
+        "reasoning-m2-lesson-table-sign"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "57d42e315462c34b9f7c9aabb73b8ddc148c497bc1a77a3564746099956433f6",
+    "counts": {
+      "reasoning-m2-basic-linear-order-across-shared-zero": 4,
+      "reasoning-m2-lesson-table-sign": 3,
+      "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-linear-order-across-shared-zero",
+      "reasoning-m2-lesson-table-sign",
+      "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves",
+        "reasoning-m2-basic-linear-order-across-shared-zero",
+        "reasoning-m2-lesson-table-sign"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "d209bc544aeee67ea7355d02b0503b1efb65edf1312879ff09fe944d3735af07",
+    "counts": {
+      "reasoning-m2-lesson-table-sign": 4,
+      "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves": 3,
+      "reasoning-m2-basic-linear-order-across-shared-zero": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-lesson-table-sign",
+      "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves",
+      "reasoning-m2-basic-linear-order-across-shared-zero"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves",
+        "reasoning-m2-basic-linear-order-across-shared-zero",
+        "reasoning-m2-lesson-table-sign"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "291be88e8558de938e930c94a57f8b112ccc8e4199cc9144a5819cd49c5b3cf4",
+    "counts": {
+      "reasoning-m2-basic-linear-order-across-shared-zero": 4,
+      "reasoning-m2-lesson-table-sign": 3,
+      "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-linear-order-across-shared-zero",
+      "reasoning-m2-lesson-table-sign",
+      "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves",
+        "reasoning-m2-basic-linear-order-across-shared-zero",
+        "reasoning-m2-lesson-table-sign"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "786be5a4bd2059164122c088982ff80ad96258d1e276f5d1c0a42dc3126cd62d",
+    "counts": {
+      "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves": 4,
+      "reasoning-m2-basic-linear-order-across-shared-zero": 3,
+      "reasoning-m2-lesson-table-sign": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves",
+      "reasoning-m2-basic-linear-order-across-shared-zero",
+      "reasoning-m2-lesson-table-sign"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves",
+        "reasoning-m2-basic-linear-order-across-shared-zero",
+        "reasoning-m2-lesson-table-sign"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "f879fb2a2e21a030ba72aec11b24238f2ed2d936e9fc61c60d6317ad078ebd1f",
+    "counts": {
+      "reasoning-m2-basic-linear-order-across-shared-zero": 4,
+      "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves": 3,
+      "reasoning-m2-lesson-table-sign": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-linear-order-across-shared-zero",
+      "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves",
+      "reasoning-m2-lesson-table-sign"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves",
+        "reasoning-m2-basic-linear-order-across-shared-zero",
+        "reasoning-m2-lesson-table-sign"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "a9f2f5d2e11b449e7bad0d901e99e8289ef511c6a6178c6498632423e8cb582e",
+    "counts": {
+      "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves": 4,
+      "reasoning-m2-lesson-table-sign": 3,
+      "reasoning-m2-basic-linear-order-across-shared-zero": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves",
+      "reasoning-m2-lesson-table-sign",
+      "reasoning-m2-basic-linear-order-across-shared-zero"
+    ]
+  }
+]

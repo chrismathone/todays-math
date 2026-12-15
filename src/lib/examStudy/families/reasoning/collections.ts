@@ -146,6 +146,7 @@ function compile(source: Sources) {
     ...source.m2BasicInequalitySolving,
     ...source.m2BasicPolynomialOperations,
     ...source.m2BasicLinearFunction,
+    ...source.m2BasicLinearProperties,
     ...source.m2BasicVariedSystems,
     ...source.m2BasicSpecialSystems,
     ...source.m2BasicGraphSystems,

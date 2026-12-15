@@ -1,0 +1,32 @@
+{
+  "store": "in-memory PGlite",
+  "nonDirectorStatus": 403,
+  "requests": [
+    {
+      "grade": "중2",
+      "first": {
+        "created": 1,
+        "existing": 0
+      },
+      "retry": {
+        "created": 0,
+        "existing": 1
+      },
+      "pending": 1,
+      "eligible": 0
+    },
+    {
+      "grade": "중2",
+      "first": {
+        "created": 1,
+        "existing": 0
+      },
+      "retry": {
+        "created": 0,
+        "existing": 1
+      },
+      "pending": 1,
+      "eligible": 0
+    }
+  ]
+}

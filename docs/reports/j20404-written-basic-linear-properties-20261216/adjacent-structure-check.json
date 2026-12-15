@@ -1,0 +1,68 @@
+[
+  {
+    "unitCode": "J20402",
+    "totalLessonRowsCompared": 358,
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-linear-order-across-shared-zero",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  },
+  {
+    "unitCode": "J20403",
+    "totalLessonRowsCompared": 276,
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-linear-order-across-shared-zero",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  },
+  {
+    "unitCode": "J20405",
+    "totalLessonRowsCompared": 590,
+    "byFamily": [
+      {
+        "id": "reasoning-m2-basic-linear-equivalent-horizontal-vertical-moves",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      },
+      {
+        "id": "reasoning-m2-basic-linear-order-across-shared-zero",
+        "variants": 32,
+        "exactPrinted": 0,
+        "numericStructure": 0,
+        "fullConditionDemandMethod": 0,
+        "coarseCueHits": 0
+      }
+    ]
+  }
+]
