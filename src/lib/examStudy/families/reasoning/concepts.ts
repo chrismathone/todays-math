@@ -872,6 +872,42 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m3DepthAnchors,
     ...m2DepthAnchors,
     ...g5DepthAnchors,
+    "reasoning-m2-stock-panel-common-height": ["m2-08-02-c1", "m2-08-02-c7"],
+    "reasoning-m2-stock-isosceles-same-area-side-audit": [
+      "m2-08-02-c2",
+      "m2-08-02-c6",
+    ],
+    "reasoning-m2-stock-altitude-one-projection": [
+      "m2-08-02-c3",
+      "m2-08-02-c6",
+    ],
+    "reasoning-m2-stock-two-fixed-crossings": ["m2-08-02-c1", "m2-08-02-c9"],
+    "reasoning-m2-stock-box-rod-clearance": ["m2-08-02-c1", "m2-08-02-c6"],
+    "reasoning-m2-stock-foot-outside-endpoints": ["m2-08-02-c1", "m2-08-02-c6"],
+    "reasoning-m2-stock-same-hypotenuse-other-legs": [
+      "m2-08-01-c2",
+      "m2-08-01-c3",
+      "m2-08-01-c4",
+    ],
+    "reasoning-m2-stock-fixed-sum-triangle-classification": [
+      "m2-08-01-c5",
+      "m2-08-01-c9",
+    ],
+    "reasoning-m2-stock-square-area-entry-correction": [
+      "m2-08-01-c1",
+      "m2-08-01-c5",
+    ],
+    "reasoning-m1-stock-three-cubes-l-footprint": [
+      "m1-07-01-c2",
+      "m1-07-01-c4",
+      "m1-07-01-c7",
+    ],
+    "reasoning-m1-stock-off-axis-vs-center-spin": [
+      "m1-07-03-c1",
+      "m1-07-03-c7",
+      "m1-07-03-c8",
+    ],
+    "reasoning-m1-stock-prism-cut-fixed-halves": ["m1-07-04-c2", "m1-07-04-c3"],
   };
 
 export function conceptsOfStrategy(familyId: string): readonly string[] {

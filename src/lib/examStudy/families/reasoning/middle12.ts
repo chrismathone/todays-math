@@ -49,3 +49,5 @@ export { m1StockFamilies } from "./stock/m1";
 export { m2StockFamilies } from "./stock/m2";
 export { m1FollowupStockFamilies } from "./stock/m1Followup";
 export { m2FollowupStockFamilies } from "./stock/m2Followup";
+
+export { m1m2ReviewedGeometryStock } from "./stock/reviewed07";
