@@ -1,0 +1,68 @@
+{
+  "queriedAt": "2026-12-15T21:53:47.691Z",
+  "lesson": "J10803",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 0,
+    "pending": 2
+  },
+  "bankRowsCompared": 521,
+  "rowsByDifficulty": {
+    "기본": 278,
+    "심화중": 4,
+    "심화하": 51,
+    "응용": 62,
+    "심화상": 27,
+    "연산": 99
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-4a1a08aae5b198c5b38555b33439ab455b28d2603621116b3c4e7a726b3f97bc",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-f52564f808d6cc38401846f1cc4f3628b9ce519ed3e8e13071f627888177ff64",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 36,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-4a1a08aae5b198c5b38555b33439ab455b28d2603621116b3c4e7a726b3f97bc",
+        "distinctNonmultipleCapacity": false,
+        "tripleMultiplicityAfterDedup": true
+      },
+      {
+        "id": "mcq-stock-f52564f808d6cc38401846f1cc4f3628b9ce519ed3e8e13071f627888177ff64",
+        "distinctNonmultipleCapacity": true,
+        "tripleMultiplicityAfterDedup": false
+      }
+    ],
+    "matches": {
+      "distinctNonmultipleCapacity": 0,
+      "tripleMultiplicityAfterDedup": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": [
+      "mcq:중1:combined-frequency-with-partial-totals",
+      "mcq:중1:stock-frequency-additions-constrained-from-two-sides"
+    ]
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중1:frequency-table-minimum-multiples-by-capacity",
+      "attempts": 1024,
+      "comparedTo": 521,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중1:frequency-table-tripled-values-from-two-views",
+      "attempts": 1024,
+      "comparedTo": 521,
+      "hits": 0
+    }
+  ]
+}
