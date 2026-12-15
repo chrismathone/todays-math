@@ -56,6 +56,7 @@ import { M3_ADVANCED_RADICAL_CALCULATION_MCQ } from "./m3AdvancedRadicalCalculat
 import { M3_ADVANCED_TANGENTS_MCQ } from "./m3AdvancedTangents";
 import { M3_ADVANCED_PARABOLA_MCQ } from "./m3AdvancedParabola";
 import { M3_ADVANCED_QUADRATIC_APPLICATIONS_MCQ } from "./m3AdvancedQuadraticApplications";
+import { M3_ADVANCED_TRIG_APPLICATIONS_MCQ } from "./m3AdvancedTrigApplications";
 import { M3_ADVANCED_TRIG_MEANING_MCQ } from "./m3AdvancedTrigMeaning";
 import { M3_POLYNOMIAL_PRODUCTS_MCQ } from "./m3PolynomialProducts";
 import { M3_QUADRATICS_MCQ } from "./m3Quadratics";
@@ -118,6 +119,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M3_ADVANCED_PRODUCT_MCQ,
   ...M3_ADVANCED_EXTREMA_MCQ,
   ...M3_ADVANCED_TRIG_MEANING_MCQ,
+  ...M3_ADVANCED_TRIG_APPLICATIONS_MCQ,
   ...M3_ADVANCED_TANGENTS_MCQ,
   ...M3_ADVANCED_RADICAL_CALCULATION_MCQ,
   ...M3_ADVANCED_QUADRATIC_APPLICATIONS_MCQ,
