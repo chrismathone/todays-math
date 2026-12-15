@@ -1,0 +1,63 @@
+{
+  "queriedAt": "2026-12-15T13:05:38.000Z",
+  "questions": [
+    {
+      "id": "mcq-stock-f5563b0f7ed6761fca353b1a64edb1c6bb7c7c7e8613c1263d8a9e8f600a6b9f",
+      "unitId": "8454ebb1-e405-4c44-8b29-5b18852255ba",
+      "grade": "중2",
+      "chapter": "5. 도형의 성질",
+      "lesson": "이등변삼각형의 성질",
+      "tier": "심화상",
+      "format": "객관식",
+      "status": "pending-review",
+      "familyKey": "mcq:중2:isosceles-parallel-exterior-weighted-angle",
+      "familyVersion": "1",
+      "selectionFamilyKey": "mcq:중2:isosceles-parallel-exterior-weighted-angle",
+      "seed": 1733363508,
+      "variant": 0,
+      "question": "삼각형 $\\mathrm{ABC}$에서 점 $\\mathrm{D}$는 변 $\\overline{\\mathrm{BC}}$의 내부에 있고, 점 $\\mathrm{E}$는 변 $\\overline{\\mathrm{AC}}$의 내부에 있다. $\\overline{\\mathrm{DE}}$와 $\\overline{\\mathrm{AB}}$는 평행하고, $\\overline{\\mathrm{AB}}=\\overline{\\mathrm{AD}}$, $\\overline{\\mathrm{CD}}=\\overline{\\mathrm{DE}}$이다. 점 $\\mathrm{F}$는 반직선 $\\overrightarrow{\\mathrm{BC}}$ 위에 있고, $\\mathrm{C}$는 선분 $\\overline{\\mathrm{BF}}$의 내부에 있다. $\\angle\\mathrm{ECF}+4\\angle\\mathrm{BAD}=270^\\circ$일 때, $\\angle\\mathrm{DAC}$의 크기를 구하시오. 그림은 점과 선분의 위치 관계를 나타내며 각의 크기에 비례하지 않는다.",
+      "choices": [
+        "$36^\\circ$",
+        "$18^\\circ$",
+        "$54^\\circ$",
+        "$108^\\circ$",
+        "$72^\\circ$"
+      ],
+      "answer": "②",
+      "correctChoice": "$18^\\circ$",
+      "solution": "$\\angle\\mathrm{ABC}=x^\\circ$라 하자. $\\overline{\\mathrm{DE}}$와 $\\overline{\\mathrm{AB}}$는 평행하고 $\\mathrm{B},\\mathrm{D},\\mathrm{C}$는 이 순서로 한 직선 위에 있으므로 동위각 $\\angle\\mathrm{CDE}$도 $x^\\circ$이다. $\\overline{\\mathrm{CD}}=\\overline{\\mathrm{DE}}$이므로 $\\triangle\\mathrm{CDE}$의 두 밑각 $\\angle\\mathrm{DCE}$와 $\\angle\\mathrm{CED}$는 각각 $\\left(\\dfrac{180-x}{2}\\right)^\\circ$이다. $\\overrightarrow{\\mathrm{CD}}$와 $\\overrightarrow{\\mathrm{CF}}$는 $\\mathrm{C}$에서 서로 반대 방향이므로 $\\angle\\mathrm{ECF}=\\left(180-\\dfrac{180-x}{2}\\right)^\\circ=\\left(90+\\dfrac{x}{2}\\right)^\\circ$이다.\n\n한편 $\\overline{\\mathrm{AB}}=\\overline{\\mathrm{AD}}$이므로 $\\triangle\\mathrm{ABD}$의 두 밑각 $\\angle\\mathrm{ABD}$와 $\\angle\\mathrm{ADB}$는 각각 $x^\\circ$이다. 따라서 그 꼭짓각 $\\angle\\mathrm{BAD}$는 $(180-2x)^\\circ$이다. 주어진 각의 합에 대입하면 $90+\\dfrac{x}{2}+4(180-2x)=270$이다. 양변에 $2$를 곱하고 정리하면 $15x=1620-540=1080$이므로 $x=72$이다.\n\n$\\overrightarrow{\\mathrm{CD}}$와 $\\overrightarrow{\\mathrm{CB}}$는 $\\mathrm{C}$에서 같은 방향이고 $\\overrightarrow{\\mathrm{CE}}$와 $\\overrightarrow{\\mathrm{CA}}$도 같은 방향이므로 $\\angle\\mathrm{BCA}=\\angle\\mathrm{DCE}=\\left(\\dfrac{180-72}{2}\\right)^\\circ=54^\\circ$이다. $\\triangle\\mathrm{ABC}$의 내각의 합에서 $\\angle\\mathrm{BAC}=(180-72-54)^\\circ=54^\\circ$이다. $\\mathrm{D}$가 변 $\\overline{\\mathrm{BC}}$의 내부에 있으므로 $\\angle\\mathrm{BAC}=\\angle\\mathrm{BAD}+\\angle\\mathrm{DAC}$이다. $\\angle\\mathrm{BAD}=(180-2\\times72)^\\circ=36^\\circ$이므로 $\\angle\\mathrm{DAC}=(54-36)^\\circ=18^\\circ$이다.",
+      "difficultyBasis": [
+        "평행선의 동위각으로 두 이등변삼각형의 각을 연결하고, 외각과 꼭짓각의 가중합에서 두 선분이 나누는 각을 복원한다."
+      ]
+    },
+    {
+      "id": "mcq-stock-b211fc18af115d5595fa1cccd69a3e310c28ae23e358391b3a0466aaec71a0ca",
+      "unitId": "8454ebb1-e405-4c44-8b29-5b18852255ba",
+      "grade": "중2",
+      "chapter": "5. 도형의 성질",
+      "lesson": "이등변삼각형의 성질",
+      "tier": "심화상",
+      "format": "객관식",
+      "status": "pending-review",
+      "familyKey": "mcq:중2:isosceles-crossed-cevians-perimeter-length",
+      "familyVersion": "1",
+      "selectionFamilyKey": "mcq:중2:isosceles-crossed-cevians-perimeter-length",
+      "seed": 937247135,
+      "variant": 0,
+      "question": "$\\overline{\\mathrm{AB}}=\\overline{\\mathrm{AC}}$인 삼각형 $\\mathrm{ABC}$가 있다. 변 $\\overline{\\mathrm{AB}}$와 $\\overline{\\mathrm{AC}}$의 내부에 각각 점 $\\mathrm{D}$와 $\\mathrm{E}$를 잡아 $\\overline{\\mathrm{BD}}=\\overline{\\mathrm{CE}}$가 되게 한다. 선분 $\\overline{\\mathrm{BE}}$와 $\\overline{\\mathrm{CD}}$의 교점을 $\\mathrm{P}$라 하자. $\\overline{\\mathrm{BC}}=180$, $\\overline{\\mathrm{CD}}=390$이고, $\\triangle\\mathrm{PBC}$의 둘레가 $648$일 때, $\\overline{\\mathrm{PE}}$의 길이를 구하시오. 그림은 점과 선분의 위치 관계를 나타내며 길이에 비례하지 않는다.",
+      "choices": [
+        "$156$",
+        "$234$",
+        "$390$",
+        "$468$",
+        "$624$"
+      ],
+      "answer": "①",
+      "correctChoice": "$156$",
+      "solution": "$\\overline{\\mathrm{AB}}=\\overline{\\mathrm{AC}}$이고 $\\overline{\\mathrm{BD}}=\\overline{\\mathrm{CE}}$이다. 같은 길이에서 각각 같은 길이를 빼면 $\\overline{\\mathrm{AD}}=\\overline{\\mathrm{AB}}-\\overline{\\mathrm{BD}}=\\overline{\\mathrm{AC}}-\\overline{\\mathrm{CE}}=\\overline{\\mathrm{AE}}$이다. $\\angle\\mathrm{BAE}$와 $\\angle\\mathrm{CAD}$는 모두 꼭짓각 $\\angle\\mathrm{BAC}$이므로 같다. 따라서 두 변과 그 끼인각이 각각 같아 $\\triangle\\mathrm{ABE}\\cong\\triangle\\mathrm{ACD}$이다. 대응하는 변과 각을 비교하면 $\\overline{\\mathrm{BE}}=\\overline{\\mathrm{CD}}=390$이고 $\\angle\\mathrm{ABE}=\\angle\\mathrm{ACD}$이다.\n\n$\\triangle\\mathrm{ABC}$에서 $\\overline{\\mathrm{AB}}=\\overline{\\mathrm{AC}}$이므로 $\\angle\\mathrm{ABC}=\\angle\\mathrm{BCA}$이다. $\\mathrm{P}$는 선분 $\\overline{\\mathrm{BE}}$와 $\\overline{\\mathrm{CD}}$의 내부에 있으므로 $\\angle\\mathrm{PBC}=\\angle\\mathrm{ABC}-\\angle\\mathrm{ABE}$이고 $\\angle\\mathrm{BCP}=\\angle\\mathrm{BCA}-\\angle\\mathrm{ACD}$이다. 같았던 두 밑각에서 서로 같은 각을 뺐으므로 $\\angle\\mathrm{PBC}=\\angle\\mathrm{BCP}$이다. 두 각이 같은 $\\triangle\\mathrm{PBC}$에서 그 각의 맞은편 변 $\\overline{\\mathrm{PC}}$와 $\\overline{\\mathrm{PB}}$의 길이는 같다.\n\n$\\triangle\\mathrm{PBC}$의 둘레에서 변 $\\overline{\\mathrm{BC}}$의 길이를 빼면 $\\overline{\\mathrm{PB}}+\\overline{\\mathrm{PC}}=648-180=468$이다. 두 길이가 같으므로 $\\overline{\\mathrm{PB}}=\\dfrac{468}{2}=234$이다. $\\mathrm{P}$가 선분 $\\overline{\\mathrm{BE}}$의 내부에 있으므로 $\\overline{\\mathrm{PE}}=\\overline{\\mathrm{BE}}-\\overline{\\mathrm{PB}}=390-234=156$이다.",
+      "difficultyBasis": [
+        "같은 두 변에서 같은 부분을 빼 SAS 합동을 얻고, 대응각을 각각 같은 밑각에서 빼 새 이등변삼각형을 판정해 교차 선분의 부분 길이를 복원한다."
+      ]
+    }
+  ]
+}
