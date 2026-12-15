@@ -1,0 +1,63 @@
+{
+  "queriedAt": "2026-12-15T12:51:23.000Z",
+  "questions": [
+    {
+      "id": "mcq-stock-7f1e987fd4b1bc91b09bcaa603aca6c0f1a287572a29416c55fefba86c7cb8fc",
+      "unitId": "f7cf8f63-e727-4923-b46b-091804472a32",
+      "grade": "중3",
+      "chapter": "3. 이차방정식",
+      "lesson": "이차방정식의 활용",
+      "tier": "심화상",
+      "format": "객관식",
+      "status": "pending-review",
+      "familyKey": "mcq:중3:rectangle-and-two-triangle-areas-pick-the-quadratic-root",
+      "familyVersion": "1",
+      "selectionFamilyKey": "mcq:중3:rectangle-and-two-triangle-areas-pick-the-quadratic-root",
+      "seed": 38331122,
+      "variant": 0,
+      "question": "직각삼각형 $\\mathrm{ABC}$에서 $\\angle\\mathrm{BAC}=90^{\\circ}$, $\\overline{\\mathrm{AB}}=27$, $\\overline{\\mathrm{AC}}=54$이다. 변 $\\overline{\\mathrm{AB}}$의 내부에 점 $\\mathrm{D}$를 잡고, $\\mathrm{D}$를 지나 $\\overline{\\mathrm{AC}}$에 평행한 직선이 $\\overline{\\mathrm{BC}}$와 만나는 점을 $\\mathrm{E}$라 하자. $\\mathrm{E}$에서 변 $\\overline{\\mathrm{AC}}$에 내린 수선의 발은 $\\mathrm{F}$이다. 직사각형 $\\mathrm{ADEF}$의 넓이는 $\\triangle\\mathrm{BDE}$의 넓이보다 $75$만큼 크고, $\\triangle\\mathrm{BDE}$의 넓이는 $\\triangle\\mathrm{EFC}$의 넓이보다 크다. $\\overline{\\mathrm{BD}}$의 길이 이하인 가장 큰 정수는?",
+      "choices": [
+        "$16$",
+        "$15$",
+        "$17$",
+        "$9$",
+        "$1$"
+      ],
+      "answer": "①",
+      "correctChoice": "$16$",
+      "solution": "$\\overline{\\mathrm{BD}}=x$라 하면 $0<x<27$이다. $\\overline{\\mathrm{DE}}$와 $\\overline{\\mathrm{AC}}$가 평행이므로 $\\triangle\\mathrm{BDE}\\sim \\triangle\\mathrm{BAC}$이다. 따라서 $\\overline{\\mathrm{DE}}:\\overline{\\mathrm{BD}}=54:27=2:1$에서 $\\overline{\\mathrm{DE}}=2x$이다. 또 $\\overline{\\mathrm{AD}}=27-x$이므로 직사각형의 넓이는 $2x(27-x)$이고, $\\triangle\\mathrm{BDE}$의 넓이는 $\\dfrac{2x\\cdot x}{2}=x^2$이다.\n\n두 넓이의 차가 $75$이므로 $2x(27-x)-x^2=75$이다. 이를 정리해 $3$으로 나누면 $x^2-18x+25=0$이고, $(x-9)^2=81-25=56$이다. 따라서 $x=9-\\sqrt{56}$ 또는 $x=9+\\sqrt{56}$이다. $56<81=9^2$이므로 두 근 모두 $0$보다 크고 $18$보다 작아 길이의 범위를 만족한다.\n\n$\\overline{\\mathrm{FC}}=54-2x=2(27-x)$이고 $\\overline{\\mathrm{EF}}=27-x$이므로 $\\triangle\\mathrm{EFC}$의 넓이는 $(27-x)^2$이다. $x$와 $27-x$가 모두 양수이므로 넓이 조건 $x^2>(27-x)^2$에서 $x>27-x$, 즉 $2x>27$이다. 한편 $4\\times 56=224>81$이므로 $2\\sqrt{56}>9$이다. 따라서 $2(9-\\sqrt{56})<27<2(9+\\sqrt{56})$이고, 조건에 맞는 근은 $x=9+\\sqrt{56}$이다.\n\n$7^2=49<56<64=8^2$이므로 $7<\\sqrt{56}<8$이다. 각 항에 $9$만큼 더하면 $16<x<17$이다. 따라서 $\\overline{\\mathrm{BD}}$의 길이 이하인 가장 큰 정수는 $16$이다.",
+      "difficultyBasis": [
+        "닮음으로 직사각형과 두 삼각형의 넓이를 연결하고, 양수인 두 근을 넓이의 대소로 가린 뒤 근호를 연속한 두 정수와 비교한다."
+      ]
+    },
+    {
+      "id": "mcq-stock-60995335eae3a56275de92b01934774cfa31f3f76694ca745a60fc5eee7f59e0",
+      "unitId": "f7cf8f63-e727-4923-b46b-091804472a32",
+      "grade": "중3",
+      "chapter": "3. 이차방정식",
+      "lesson": "이차방정식의 활용",
+      "tier": "심화상",
+      "format": "객관식",
+      "status": "pending-review",
+      "familyKey": "mcq:중3:two-urn-rates-select-a-quadratic-composition",
+      "familyVersion": "1",
+      "selectionFamilyKey": "mcq:중3:two-urn-rates-select-a-quadratic-composition",
+      "seed": 1501308990,
+      "variant": 0,
+      "question": "빨간 공과 파란 공만 든 상자 $\\mathrm{A},\\mathrm{B}$가 있다. 공은 $\\mathrm{A}$에 $14$개, $\\mathrm{B}$에 $16$개 있고, 두 상자의 빨간 공은 합해서 $11$개이다. 각 상자에서 $1$개씩 무작위로 뽑을 때 빨간 공이 정확히 $1$개일 확률은 $\\dfrac{53}{112}$이다. 처음 상태에서 별도로 $\\mathrm{A}$만 사용해 공 $2$개를 동시에 무작위로 뽑을 때, 둘 다 빨간 공일 확률은 $\\dfrac{10}{91}$보다 크다. 처음 $\\mathrm{A}$에 든 빨간 공은 몇 개인가?",
+      "choices": [
+        "$8$",
+        "$4$",
+        "$6$",
+        "$5$",
+        "$7$"
+      ],
+      "answer": "③",
+      "correctChoice": "$6$",
+      "solution": "$\\mathrm{A}$의 빨간 공을 $x$개라 하면 $\\mathrm{A}$의 파란 공은 $14-x$개이다. $\\mathrm{B}$의 빨간 공은 $11-x$개, 파란 공은 $16-(11-x)$개이다. 빨간 공이 정확히 한 개가 되려면 $\\mathrm{A}$에서 빨강, $\\mathrm{B}$에서 파랑을 뽑거나 $\\mathrm{A}$에서 파랑, $\\mathrm{B}$에서 빨강을 뽑아야 한다.\n\n전체 선택의 수는 $14\\times 16=224$이고, 확률이 $\\dfrac{53}{112}$이므로 빨간 공이 정확히 한 개 나오는 선택의 수는 $224\\times \\dfrac{53}{112}=106$이다. 따라서 $x\\{16-(11-x)\\}+(14-x)(11-x)=106$이다. 전개해 이항하면 $2x^2-20x+48=0$이다. 양변을 $2$로 나눈 뒤 인수분해하면 $(x-4)(x-6)=0$이므로 $x=4$ 또는 $6$이다. $\\mathrm{B}$의 빨간 공은 각각 $7$개, $5$개이므로 두 후보 모두 상자에 들어 있는 공의 수와 맞는다.\n\n$\\mathrm{A}$에서 두 개를 뽑을 때 각 선택을 두 순서로 모두 세어도 확률은 같다. 순서를 붙여 세면 전체는 $14\\times 13=182$가지이고 둘 다 빨간 공인 경우는 $x(x-1)$가지이다. $x=4$이면 그 확률은 $\\dfrac{12}{182}$, $x=6$이면 $\\dfrac{30}{182}$이다. 주어진 기준을 같은 분모로 나타내면 $\\dfrac{20}{182}$이고 $12<20<30$이다. 따라서 확률이 기준보다 큰 경우는 $x=6$뿐이어서 처음 $\\mathrm{A}$의 빨간 공은 $6$개이다.",
+      "difficultyBasis": [
+        "한 상자씩 뽑을 때 정확히 한 번 나오는 경우를 두 곱으로 세어 이차방정식을 만들고, 한 상자에서 두 개를 뽑는 경우의 확률로 두 근을 구별한다."
+      ]
+    }
+  ]
+}
