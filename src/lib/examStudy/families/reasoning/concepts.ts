@@ -797,6 +797,15 @@ export const g3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m1ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m1-basic-inverse-proportion-record-rejection": [
+    "m1-04-05-c2",
+    "m1-04-05-c3",
+    "m1-04-05-c4",
+  ],
+  "reasoning-m1-basic-inverse-proportion-ordinate-window": [
+    "m1-04-05-c2",
+    "m1-04-05-c3",
+  ],
   "reasoning-m1-basic-direct-proportion-origin-record": [
     "m1-04-04-c2",
     "m1-04-04-c3",

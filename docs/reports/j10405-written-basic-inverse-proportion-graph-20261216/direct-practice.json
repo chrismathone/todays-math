@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-basic-inverse-proportion-ordinate-window",
+        "reasoning-m1-basic-inverse-proportion-record-rejection",
+        "reasoning-m1-lesson-c-inverse"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "6347b5c0ddf06e658a617c42a37cd44dcd8f85760e4018bc413b089da2f1ac1f",
+    "counts": {
+      "reasoning-m1-lesson-c-inverse": 4,
+      "reasoning-m1-basic-inverse-proportion-ordinate-window": 3,
+      "reasoning-m1-basic-inverse-proportion-record-rejection": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-c-inverse",
+      "reasoning-m1-basic-inverse-proportion-ordinate-window",
+      "reasoning-m1-basic-inverse-proportion-record-rejection"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-basic-inverse-proportion-ordinate-window",
+        "reasoning-m1-basic-inverse-proportion-record-rejection",
+        "reasoning-m1-lesson-c-inverse"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "80d8f855cddf5a0754ad522604235e128272e7bca91a3be91287de44e86c5461",
+    "counts": {
+      "reasoning-m1-basic-inverse-proportion-ordinate-window": 4,
+      "reasoning-m1-basic-inverse-proportion-record-rejection": 3,
+      "reasoning-m1-lesson-c-inverse": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-basic-inverse-proportion-ordinate-window",
+      "reasoning-m1-basic-inverse-proportion-record-rejection",
+      "reasoning-m1-lesson-c-inverse"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-basic-inverse-proportion-ordinate-window",
+        "reasoning-m1-basic-inverse-proportion-record-rejection",
+        "reasoning-m1-lesson-c-inverse"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "2f33edacc7da11618cf9a28c22b07f48b1d40d8c6cfa91d652c9ca972bb32e22",
+    "counts": {
+      "reasoning-m1-basic-inverse-proportion-record-rejection": 4,
+      "reasoning-m1-lesson-c-inverse": 3,
+      "reasoning-m1-basic-inverse-proportion-ordinate-window": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-basic-inverse-proportion-record-rejection",
+      "reasoning-m1-lesson-c-inverse",
+      "reasoning-m1-basic-inverse-proportion-ordinate-window"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-basic-inverse-proportion-ordinate-window",
+        "reasoning-m1-basic-inverse-proportion-record-rejection",
+        "reasoning-m1-lesson-c-inverse"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "459e29714306318b2b03732797fdf5b4590525cd1250a8c64cb03140b7e04e85",
+    "counts": {
+      "reasoning-m1-basic-inverse-proportion-ordinate-window": 4,
+      "reasoning-m1-lesson-c-inverse": 3,
+      "reasoning-m1-basic-inverse-proportion-record-rejection": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-basic-inverse-proportion-ordinate-window",
+      "reasoning-m1-lesson-c-inverse",
+      "reasoning-m1-basic-inverse-proportion-record-rejection"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-basic-inverse-proportion-ordinate-window",
+        "reasoning-m1-basic-inverse-proportion-record-rejection",
+        "reasoning-m1-lesson-c-inverse"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "f3ba2a917e12b97d355be8f06f5481bd5b201c7010f3cd8f9ac09dc3219dccfa",
+    "counts": {
+      "reasoning-m1-basic-inverse-proportion-record-rejection": 4,
+      "reasoning-m1-basic-inverse-proportion-ordinate-window": 3,
+      "reasoning-m1-lesson-c-inverse": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-basic-inverse-proportion-record-rejection",
+      "reasoning-m1-basic-inverse-proportion-ordinate-window",
+      "reasoning-m1-lesson-c-inverse"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-basic-inverse-proportion-ordinate-window",
+        "reasoning-m1-basic-inverse-proportion-record-rejection",
+        "reasoning-m1-lesson-c-inverse"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "b70eebc452495ce8fc3d4769cbfab100dff1c5c3f6f16d54cfa4d81df0114c7d",
+    "counts": {
+      "reasoning-m1-basic-inverse-proportion-ordinate-window": 4,
+      "reasoning-m1-lesson-c-inverse": 3,
+      "reasoning-m1-basic-inverse-proportion-record-rejection": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-basic-inverse-proportion-ordinate-window",
+      "reasoning-m1-lesson-c-inverse",
+      "reasoning-m1-basic-inverse-proportion-record-rejection"
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 8,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-basic-inverse-proportion-record-rejection"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "cbb303f6f519e74b3d65e4e8a3fdd942ba949a8be8ba432f1b13a87231eef033",
+  "itemIds": [
+    "exam-study:e4bb9c3d18b24ee461a8af416f08d4a2"
+  ]
+}

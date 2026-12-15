@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 79,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-basic-inverse-proportion-ordinate-window"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "19463a014599469bf715908f2751ea8d9fb8f8c5b831a5bffabf7025913f5191",
+  "itemIds": [
+    "exam-study:6f979ff00c47bde2f6eb8a48e3bc7835"
+  ]
+}

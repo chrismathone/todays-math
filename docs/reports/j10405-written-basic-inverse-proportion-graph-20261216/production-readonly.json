@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T21:23:37.492Z",
+  "unitCode": "J10405",
+  "totalLessonRowsCompared": 546,
+  "sharedBasicWritten": {
+    "eligible": 3,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m1-lesson-c-inverse"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m1-basic-inverse-proportion-record-rejection",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m1-basic-inverse-proportion-ordinate-window",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}
