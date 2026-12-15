@@ -14,6 +14,9 @@ import { DECEMBER_15_QUADRATIC_CONSTRUCTIONS } from "./december15Quadratics";
 import { DECEMBER_15_DIVISIBILITY_CONSTRUCTIONS } from "./december15Divisibility";
 import { DECEMBER_15_EXPRESSION_CONSTRUCTIONS } from "./december15Expressions";
 import { DECEMBER_15_ROOT_CONSTRUCTIONS } from "./december15Roots";
+import { DECEMBER_15_RATIONAL_CONSTRUCTIONS } from "./december15Rationals";
+import { DECEMBER_15_DECIMAL_AND_SUM_CONSTRUCTIONS } from "./december15DecimalsAndSums";
+import { DECEMBER_15_REAL_PRODUCT_CONSTRUCTIONS } from "./december15RealProducts";
 
 export const december15Constructions = [
   ...DECEMBER_15_NUMBER_CONSTRUCTIONS,
@@ -25,6 +28,12 @@ export const december15SecondConstructions = [
   ...DECEMBER_15_DIVISIBILITY_CONSTRUCTIONS,
   ...DECEMBER_15_EXPRESSION_CONSTRUCTIONS,
   ...DECEMBER_15_ROOT_CONSTRUCTIONS,
+];
+
+export const december15ThirdConstructions = [
+  ...DECEMBER_15_RATIONAL_CONSTRUCTIONS,
+  ...DECEMBER_15_DECIMAL_AND_SUM_CONSTRUCTIONS,
+  ...DECEMBER_15_REAL_PRODUCT_CONSTRUCTIONS,
 ];
 
 export const constructionsForStock = [
@@ -40,4 +49,5 @@ export const constructionsForStock = [
   ...EXTENSION_UPPER,
   ...december15Constructions,
   ...december15SecondConstructions,
+  ...december15ThirdConstructions,
 ];

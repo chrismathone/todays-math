@@ -20,6 +20,7 @@ import { loadStockReplay } from "@/lib/examStudy/choiceStock/replay";
 import {
   december15Constructions,
   december15SecondConstructions,
+  december15ThirdConstructions,
 } from "@/lib/examStudy/choiceStock/stockConstructions";
 import {
   candidateId,
@@ -35,9 +36,30 @@ import originalManifest from "../../../src/lib/examStudy/choiceStock/review-mani
 import extensionManifest from "../../../src/lib/examStudy/choiceStock/review-manifest-extension-20261214.json";
 import firstDecemberManifest from "../../../src/lib/examStudy/choiceStock/review-manifest-middle-20261215.json";
 import secondDecemberManifest from "../../../src/lib/examStudy/choiceStock/review-manifest-middle-20261215-round2.json";
+import thirdDecemberManifest from "../../../src/lib/examStudy/choiceStock/review-manifest-middle-20261215-round3.json";
 import { readChoiceStockManifest } from "@/lib/examStudy/choiceStock/manifest";
 
 const variant = 0;
+const batches = [
+  {
+    flag: "--round=1",
+    seed: "middle-choice-20261215",
+    families: december15Constructions,
+    prior: [],
+  },
+  {
+    flag: "--round=2",
+    seed: "middle-choice-20261215-round2",
+    families: december15SecondConstructions,
+    prior: [firstDecemberManifest],
+  },
+  {
+    flag: "--round=3",
+    seed: "middle-choice-20261215-round3",
+    families: december15ThirdConstructions,
+    prior: [firstDecemberManifest, secondDecemberManifest],
+  },
+];
 
 function comparePrepared(
   questions: StockItem[],
@@ -186,13 +208,15 @@ function bankNeighbors(
 
 async function main() {
   const args = process.argv.slice(2);
-  const secondRound = args.includes("--round=2");
+  const roundArgs = args.filter((arg) => arg.startsWith("--round="));
+  const batch = roundArgs.length
+    ? batches.find(({ flag }) => flag === roundArgs[0])
+    : batches[0];
+  if (!batch || roundArgs.length > 1) throw Error("REVIEW_ROUND_INVALID");
   const [output, priorChoiceFile, ...extra] = args.filter(
-    (arg) => arg !== "--round=2",
+    (arg) => arg !== batch.flag,
   );
-  const constructions = secondRound
-    ? december15SecondConstructions
-    : december15Constructions;
+  const constructions = batch.families;
   const sections = new Set(
     constructions.flatMap((family) => family.unitSections),
   );
@@ -252,10 +276,7 @@ async function main() {
     );
     if (units.length !== 1) throw Error("STOCK_UNIT_MISMATCH");
     const [{ id: unitId, grade, chapter, section: lesson }] = units;
-    const seed = seedFrom([
-      secondRound ? "middle-choice-20261215-round2" : "middle-choice-20261215",
-      family.id,
-    ]);
+    const seed = seedFrom([batch.seed, family.id]);
     const draft = family.generate(seed, variant);
     if (draft.difficulty !== "심화중" && draft.difficulty !== "심화상")
       throw Error("STOCK_DIFFICULTY_MISMATCH");
@@ -307,6 +328,7 @@ async function main() {
       extensionManifest,
       firstDecemberManifest,
       secondDecemberManifest,
+      thirdDecemberManifest,
     ].map((raw) => {
       const manifest = readChoiceStockManifest(raw);
       return [
@@ -413,9 +435,9 @@ async function main() {
       [id.replace(/^legacy:/, ""), family.title],
     ]),
   );
-  const previousRound = secondRound
-    ? readChoiceStockManifest(firstDecemberManifest).entries.map(replay)
-    : [];
+  const previousRound = batch.prior.flatMap((raw) =>
+    readChoiceStockManifest(raw).entries.map(replay),
+  );
   const previousRoundKeys = previousRound.map((proof) => {
     const { question, choices } = parseProblemContent(proof.body.content);
     return {
