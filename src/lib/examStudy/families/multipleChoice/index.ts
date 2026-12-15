@@ -4,6 +4,7 @@ import { E4_MCQ } from "./e4";
 import { E5_MCQ } from "./e5";
 import { E6_MCQ } from "./e6";
 import { M1_COVERAGE_MCQ } from "./m1Coverage";
+import { M1_DIRECT_PROPORTION_STRATEGIES_MCQ } from "./m1DirectProportionStrategies";
 import { M1_EQUATIONS_UPPER_MCQ } from "./m1EquationsUpper";
 import { M1_GEOMETRY_MCQ } from "./m1Geometry";
 import { M1_GRAPH_OBSERVATION_MCQ } from "./m1GraphObservations";
@@ -54,6 +55,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...E5_MCQ,
   ...E6_MCQ,
   ...M1_COVERAGE_MCQ,
+  ...M1_DIRECT_PROPORTION_STRATEGIES_MCQ,
   ...M1_EQUATIONS_UPPER_MCQ,
   ...M1_GEOMETRY_MCQ,
   ...M1_GRAPHS_UPPER_MCQ,

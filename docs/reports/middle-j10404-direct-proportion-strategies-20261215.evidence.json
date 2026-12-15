@@ -1,0 +1,402 @@
+{
+  "baseCommit": "ab66eb3c0",
+  "lessonCode": "J10404",
+  "difficulty": "심화상",
+  "directPractice": [
+    {
+      "seed": 0,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 3,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 3,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 4
+      },
+      "generationDigest": "f77bed68eda541c680e53fef7de3f93b8cb31adefd34f06f9c5a1ad5c9f51f33"
+    },
+    {
+      "seed": 1,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 3,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 3,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 4
+      },
+      "generationDigest": "83bb495db209df42bdc87eb7251fccdb440ee615d31bd51471c8f111bbe03fe9"
+    },
+    {
+      "seed": 2,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 3,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 4,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 3
+      },
+      "generationDigest": "b53297c38772af1bc05caeec0e5bf4dfcc8f3cd00a8f0dde75db1b610a4d9278"
+    },
+    {
+      "seed": 3,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 3,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 3,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 4
+      },
+      "generationDigest": "025096e5cd2e7cf6f81a73b6f6bd63e94d48fa05c9d55c14d8bda863460397ee"
+    },
+    {
+      "seed": 4,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 3,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 4,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 3
+      },
+      "generationDigest": "0e8aa2c8b9ee1edc586e9185d72a0902d2a28a03e26fae17a6a9ca9f64a40ad3"
+    },
+    {
+      "seed": 5,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 3,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 4,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 3
+      },
+      "generationDigest": "45393cb54811a6d238d48326de15593f2d49a55c74b6057261968322e02a688b"
+    },
+    {
+      "seed": 6,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 3,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 4,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 3
+      },
+      "generationDigest": "b72bc28d626fcf207b3f7c487447a199403461b602771f21deb9ff10f12e8a12"
+    },
+    {
+      "seed": 7,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 4,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 3,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 3
+      },
+      "generationDigest": "c8cd253aa938912a40b2ce8d8c4f033bc9b484b45a2333d7089c8da12f6b648e"
+    },
+    {
+      "seed": 8,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 3,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 4,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 3
+      },
+      "generationDigest": "575ee013db8d8cb76ec0326d8da8f6891492a07d8d3eec26cdbd2284bff946a2"
+    },
+    {
+      "seed": 9,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 4,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 3,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 3
+      },
+      "generationDigest": "f304e5e9f7ad838ec91e0e1f0b824d7219ea9434f9268260d8e11e8fb3afc714"
+    },
+    {
+      "seed": 10,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 3,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 4,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 3
+      },
+      "generationDigest": "2f8d90043ed3fc14ecdbbeb3e51368cc0ee1bd9ad4604fa900bc9a54ec8f2bf6"
+    },
+    {
+      "seed": 11,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 3,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 4,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 3
+      },
+      "generationDigest": "6cf8d6ea600f7b96139c215689526b9598724b872995e22fc44949b32c7f26ef"
+    },
+    {
+      "seed": 12,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 3,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 4,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 3
+      },
+      "generationDigest": "dca4c2fb311af865ef48f86e7e3fdce6279f7cd85a356d9f6e39b9477a3afcde"
+    },
+    {
+      "seed": 13,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 4,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 3,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 3
+      },
+      "generationDigest": "69e1c67fd5d0aca84c2fbb32dc8c3b491cf67cc95a38dfc30c219a6f5393617e"
+    },
+    {
+      "seed": 14,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 3,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 3,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 4
+      },
+      "generationDigest": "a226ca7c9b039e826a4f2256aa25c7881bee1e04fd9cbc5e4a4d990c1e103eb1"
+    },
+    {
+      "seed": 15,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 3,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 3,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 4
+      },
+      "generationDigest": "bb07700fe1990626d8da4d27ba3b1925592399fffcb6ed824784181882274706"
+    },
+    {
+      "seed": 16,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 3,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 4,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 3
+      },
+      "generationDigest": "a6858d97df92dade28e430b10f8e8c57c4954ac25360114f3a55f581451ae6ef"
+    },
+    {
+      "seed": 17,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 3,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 4,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 3
+      },
+      "generationDigest": "3875d672fa078ee62143d08a8f547245420200bdc3ebfdc7643273672b21380a"
+    },
+    {
+      "seed": 54,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 3,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 3,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 4
+      },
+      "generationDigest": "c342a93a9b3b66ff2e7017c312a8af68466a4c59d27532c953666a914768fdcc"
+    },
+    {
+      "seed": 79,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 4,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 3,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 3
+      },
+      "generationDigest": "0f0c46fd442c77a1942e26af6ce5647cab3d791c745c68113511e8a48f2b913a"
+    },
+    {
+      "seed": 302,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 3,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 3,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 4
+      },
+      "generationDigest": "21802a4d62dc97ddd76ede05a591e40f374930f83c80698f26f126c793fa960c"
+    },
+    {
+      "seed": 20261215,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 3,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 4,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 3
+      },
+      "generationDigest": "9611c50ca2ab1f5dd3bf3ae51e3d21427de8b5558c62ffb9a93e798243969747"
+    },
+    {
+      "seed": 2147483647,
+      "questionCount": 10,
+      "familyCounts": {
+        "mcq:중1:direct-proportion-order-with-shared-correction": 4,
+        "mcq:중1:direct-proportion-signed-ordinates-with-offset": 3,
+        "mcq:중1:two-direct-proportions-integer-ordinate-sums": 3
+      },
+      "generationDigest": "0f37cd859073f9006cd025bddb05423dcb3fde81934ed6ab13bf8aaeed4bce87"
+    }
+  ],
+  "previousRequestComparisons": [
+    {
+      "preferDistinctFamilies": false,
+      "identicalResponses": 23,
+      "responseFileSha256": "30a4043d4596c5689c44eb89359a1ff146d2f6d6eb6da3ac91664defeb09a630"
+    },
+    {
+      "preferDistinctFamilies": true,
+      "identicalResponses": 23,
+      "responseFileSha256": "8652538c335630ee2339dce55af7cd9f864c117db5b39778f57caeae2267b56e"
+    }
+  ],
+  "independentChecks": {
+    "releaseCount": 425,
+    "existingCompared": 186,
+    "comparisons": 380928,
+    "hits": 0,
+    "verified": [
+      {
+        "id": "mcq:중1:direct-proportion-signed-ordinates-with-offset",
+        "attempts": 1024,
+        "uniquePromptAndFigure": 615,
+        "rejectedWrongChoices": 4096
+      },
+      {
+        "id": "mcq:중1:direct-proportion-order-with-shared-correction",
+        "attempts": 1024,
+        "uniquePromptAndFigure": 953,
+        "rejectedWrongChoices": 4096
+      }
+    ]
+  },
+  "localReviewCandidateManifest": {
+    "version": 1,
+    "stockSnapshot": "2026-12-14T07:04:43.008Z",
+    "entries": [
+      {
+        "id": "mcq-stock-6ecde8daac53a4ab75bdb89086233b9c9ad013c6883dbd61cc73885c1e2537a8",
+        "unit": {
+          "id": "54dea160-6962-4c89-a0ce-730b6b99a977",
+          "grade": "중1",
+          "chapter": "4. 그래프와 비례",
+          "section": "정비례 관계 y=ax의 그래프"
+        },
+        "familyKey": "mcq:중1:direct-proportion-signed-ordinates-with-offset",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "a46e150e66c2a5c06d582dd5ab5d429444df16fe850889bf3c78fec5e34df757",
+        "proofDigest": "efac634afce4a80b03a8c08a4bb0a144ea6d4999068728efd72a06e4b8782370",
+        "difficulty": "심화상"
+      },
+      {
+        "id": "mcq-stock-4bc5e8a40c03986b4903094cc083e00a3ddb17c84625f5e982c4d3aa752ff809",
+        "unit": {
+          "id": "54dea160-6962-4c89-a0ce-730b6b99a977",
+          "grade": "중1",
+          "chapter": "4. 그래프와 비례",
+          "section": "정비례 관계 y=ax의 그래프"
+        },
+        "familyKey": "mcq:중1:direct-proportion-order-with-shared-correction",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "10eee14e63bdd984326cc0dfd778631a03e03983d485970e839a3139186399f7",
+        "proofDigest": "2921ae7472f291546d4f14b29733d82927e1910a83b029965236194feb2c6fe2",
+        "difficulty": "심화상"
+      }
+    ],
+    "manifestDigest": "bbd19d6b8d24c00c962a75c82847b98a0a138dcb4e4373d6fa8cd52b2917be6c"
+  },
+  "reviewRepresentatives": [
+    {
+      "recipe": {
+        "id": "mcq-stock-6ecde8daac53a4ab75bdb89086233b9c9ad013c6883dbd61cc73885c1e2537a8",
+        "unit": {
+          "id": "54dea160-6962-4c89-a0ce-730b6b99a977",
+          "grade": "중1",
+          "chapter": "4. 그래프와 비례",
+          "section": "정비례 관계 y=ax의 그래프"
+        },
+        "familyKey": "mcq:중1:direct-proportion-signed-ordinates-with-offset",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "a46e150e66c2a5c06d582dd5ab5d429444df16fe850889bf3c78fec5e34df757",
+        "proofDigest": "efac634afce4a80b03a8c08a4bb0a144ea6d4999068728efd72a06e4b8782370",
+        "difficulty": "심화상"
+      },
+      "proof": {
+        "correctChoice": "$-224$",
+        "rejectedChoiceMarks": ["①", "②", "④", "⑤"],
+        "checks": [
+          "independent-solution",
+          "five-distinct-choices",
+          "four-distractors-rejected",
+          "d100-3",
+          "latex-escapes",
+          "katex"
+        ],
+        "difficultyBasis": [
+          "서로 다른 가로좌표의 부호가 바뀌는 범위를 나누고, 정비례식과 유리수의 절댓값을 일차방정식으로 연결한다."
+        ]
+      },
+      "body": {
+        "unitId": "54dea160-6962-4c89-a0ce-730b6b99a977",
+        "source": "manual",
+        "difficulty": "심화상",
+        "problemType": "활용",
+        "content": "점 $\\mathrm{P}$는 정비례 그래프 $y=-\\dfrac{3x}{13}$ 위에 있고, 점 $\\mathrm{Q}$는 정비례 그래프 $y=\\dfrac{5x}{13}$ 위에 있다. 점 $\\mathrm{P}$의 가로좌표가 $t$일 때 점 $\\mathrm{Q}$의 가로좌표는 $t+16$이다. 두 점의 세로좌표의 절댓값의 합은 $\\dfrac{144}{13}$이다. 가능한 두 $t$의 곱은?\n\n① $-144$\n② $224$\n③ $-224$\n④ $-64$\n⑤ $-192$",
+        "answer": "③",
+        "solution": "두 정비례식에 가로좌표를 넣으면 세로좌표는 $-\\dfrac{3t}{13}$와 $\\dfrac{5(t+16)}{13}$이다. 절댓값의 합을 나타낸 식의 양변을 $13$배 하면 $3|t|+5|t+16|=144$이 된다. $-16\\leq t\\leq0$이면 좌변은 $(5-3)t+80$이다. 이 값은 $80$ 이하이고 $144$보다 작으므로 이 범위에는 해가 없다.\n\n$t>0$이면 두 절댓값 안의 수가 양수여서 $8t+80=144$이다. 따라서 $t=(144-80)\\div8=8$이다. $t<-16$이면 두 수 모두 음수여서 $-8t-80=144$이다. 따라서 $t=-(144+80)\\div8=-28$이다. 두 값이 각 범위에 들어 있으므로 가능한 두 값의 곱은 $8\\times(-28)=-224$이다.",
+        "pool": "shared"
+      },
+      "pendingGate": "notApproved"
+    },
+    {
+      "recipe": {
+        "id": "mcq-stock-4bc5e8a40c03986b4903094cc083e00a3ddb17c84625f5e982c4d3aa752ff809",
+        "unit": {
+          "id": "54dea160-6962-4c89-a0ce-730b6b99a977",
+          "grade": "중1",
+          "chapter": "4. 그래프와 비례",
+          "section": "정비례 관계 y=ax의 그래프"
+        },
+        "familyKey": "mcq:중1:direct-proportion-order-with-shared-correction",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "10eee14e63bdd984326cc0dfd778631a03e03983d485970e839a3139186399f7",
+        "proofDigest": "2921ae7472f291546d4f14b29733d82927e1910a83b029965236194feb2c6fe2",
+        "difficulty": "심화상"
+      },
+      "proof": {
+        "correctChoice": "$200$",
+        "rejectedChoiceMarks": ["①", "③", "④", "⑤"],
+        "checks": [
+          "independent-solution",
+          "five-distinct-choices",
+          "four-distractors-rejected",
+          "d100-3",
+          "latex-escapes",
+          "katex"
+        ],
+        "difficultyBasis": [
+          "정비례 그래프를 읽을 때마다 비례상수를 곱한다. 중간에 더한 수에 곱해지는 비례상수만 달라짐을 이용해 미지의 비례상수와 처음 입력을 차례로 복원한다."
+        ]
+      },
+      "body": {
+        "unitId": "54dea160-6962-4c89-a0ce-730b6b99a977",
+        "source": "manual",
+        "difficulty": "심화상",
+        "problemType": "활용",
+        "content": "정비례 그래프 가의 식은 $y=\\dfrac{2}{5}x$이고, 나의 식은 $y=ax$이다. 두 경우 모두 같은 정수 $t$에서 출발한다. 가에서 $x=t$인 점의 $y$좌표에 $(-10)$을 더해 나의 가로좌표로 넣으면 마지막 세로좌표는 $84$이다. 반대로 나에서 $x=t$인 점의 $y$좌표에 같은 수를 더해 가의 가로좌표로 넣으면 마지막 세로좌표는 $92$이다. 처음 수 $t$는?\n\n① $40$\n② $200$\n③ $225$\n④ $-200$\n⑤ $175$",
+        "answer": "②",
+        "solution": "정비례 그래프의 세로좌표는 가로좌표에 비례상수를 곱한 값이다. 가를 먼저 읽을 때 마지막 값은 $a\\left(\\dfrac{2}{5}t+(-10)\\right)=\\dfrac{2}{5}at+(-10)a$이다. 나를 먼저 읽을 때 마지막 값은 $\\left(\\dfrac{2}{5}\\right)(at+(-10))=\\dfrac{2}{5}at+(-4)$이다. 앞의 값에서 뒤의 값을 빼면 두 식의 $t$가 들어간 항이 없어져 $(-10)a-(-4)= 84-92=-8$이다. 따라서 $a=(-8+(-4))\\div(-10)=\\dfrac{6}{5}$이다.\n\n나를 먼저 읽었을 때의 식에 이 값을 넣으면 $\\left(\\dfrac{12}{25}\\right)t+(-4)=92$이다. 따라서 $t=(92-(-4))\\div\\left(\\dfrac{12}{25}\\right)=200$이다.",
+        "pool": "shared"
+      },
+      "pendingGate": "notApproved"
+    }
+  ]
+}
