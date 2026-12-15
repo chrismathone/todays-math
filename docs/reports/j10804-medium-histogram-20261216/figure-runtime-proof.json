@@ -1,0 +1,14 @@
+[
+  {
+    "id": "mcq:중1:histogram-split-by-overlapping-group-totals",
+    "localAndLoopbackSvgMatch": true,
+    "printInputSvgMatches": true,
+    "svgSha256": "cd3cbf87835b711b55d48c12ba3188f78476ac5ec20f7aa9ae8a3ed087d8d74e"
+  },
+  {
+    "id": "mcq:중1:histogram-infer-boundaries-after-endpoint-switch",
+    "localAndLoopbackSvgMatch": true,
+    "printInputSvgMatches": true,
+    "svgSha256": "d544047da7c97d8639a38f742be2375719c515f54883a15f7d57bf2803d9187c"
+  }
+]

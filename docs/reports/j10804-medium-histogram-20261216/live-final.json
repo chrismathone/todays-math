@@ -1,0 +1,65 @@
+{
+  "queriedAt": "2026-12-15T21:14:30.834Z",
+  "lesson": "J10804",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 5,
+    "pending": 0
+  },
+  "bankRowsCompared": 235,
+  "rowsByDifficulty": {
+    "기본": 89,
+    "심화상": 2,
+    "심화하": 23,
+    "응용": 90,
+    "연산": 20,
+    "심화중": 11
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-10a7bc6079ae1c7590af758da15a4dd78a8624900650848348ba70f6cf459a27",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-9fc6362d224fe43351097f9f5a61ef32c8fdfc4a8bc5741b6a3e96a233eaa6a0",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 111,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-10a7bc6079ae1c7590af758da15a4dd78a8624900650848348ba70f6cf459a27",
+        "overlappingGroupTotals": true,
+        "inclusiveBoundarySwitch": false
+      },
+      {
+        "id": "mcq-stock-9fc6362d224fe43351097f9f5a61ef32c8fdfc4a8bc5741b6a3e96a233eaa6a0",
+        "overlappingGroupTotals": false,
+        "inclusiveBoundarySwitch": true
+      }
+    ],
+    "matches": {
+      "overlappingGroupTotals": 0,
+      "inclusiveBoundarySwitch": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": []
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중1:histogram-split-by-overlapping-group-totals",
+      "attempts": 1024,
+      "comparedTo": 235,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중1:histogram-infer-boundaries-after-endpoint-switch",
+      "attempts": 1024,
+      "comparedTo": 235,
+      "hits": 0
+    }
+  ]
+}
