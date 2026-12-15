@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T19:26:57.421Z",
+  "unitCode": "J30403",
+  "totalLessonRowsCompared": 223,
+  "sharedBasicWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m3-lesson-table-limit"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m3-basic-extrema-vertex-or-endpoint",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m3-basic-extrema-match-opposite-value",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

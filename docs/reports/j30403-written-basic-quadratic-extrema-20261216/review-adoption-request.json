@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 18,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-basic-extrema-match-opposite-value",
+      "reasoning-m3-basic-extrema-vertex-or-endpoint"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "a3040652bc0da45c74859cba49fd9916e05f05c5115939fb10f28a99f3c1cb63",
+  "itemIds": [
+    "exam-study:933be3edeb56c8efd2bc3f93440f3ff4",
+    "exam-study:5335ce0c4319be15d1838f6248fa56e7"
+  ]
+}
