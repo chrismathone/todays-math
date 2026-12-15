@@ -1,7 +1,7 @@
 import { intBetween, pick } from "@/lib/elementary/rng";
 import { nativeNumericChoice, readNumbers } from "./shared";
 
-const platonic = [
+export const platonic = [
   { name: "정사면체", faces: 4, sides: 3, edges: 6, vertices: 4 },
   { name: "정육면체", faces: 6, sides: 4, edges: 12, vertices: 8 },
   { name: "정팔면체", faces: 8, sides: 3, edges: 12, vertices: 6 },

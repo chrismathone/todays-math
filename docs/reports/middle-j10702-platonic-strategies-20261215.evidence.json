@@ -1,0 +1,320 @@
+{
+  "baselineCommit": "2e4131458047f400df642e16f11b7c5792121400",
+  "lesson": "J10702",
+  "difficulty": "심화상",
+  "practice": {
+    "direct": {
+      "seeds": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 54,
+        79, 302, 20261215, 2147483647
+      ],
+      "perRequestDistribution": {
+        "3 / 3 / 4": 22,
+        "2 / 4 / 4": 2
+      },
+      "representativeSheets": [
+        {
+          "seed": 1,
+          "digest": "9cd453b53d89ed2ab4a510f44bea01a7f178e08fe2c91bfb704e2aedc5d00343",
+          "delivered": 10,
+          "families": {
+            "mcq:중1:platonic-dual-inspection": 4,
+            "mcq:중1:platonic-painted-base-face-incidences": 3,
+            "mcq:중1:two-platonic-solids-face-edge-budget": 3
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "012bc8f1a4a30c76f5df0b81ac78a436ee5f1dfebff42c8f00c65cd14d3ff6f6",
+          "delivered": 10,
+          "families": {
+            "mcq:중1:platonic-dual-inspection": 3,
+            "mcq:중1:platonic-painted-base-face-incidences": 4,
+            "mcq:중1:two-platonic-solids-face-edge-budget": 3
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "371527adb9871efe9deb0dc4ee9ed68dbf658fd7bad969d213bdf59e894d5d97",
+          "delivered": 10,
+          "families": {
+            "mcq:중1:platonic-dual-inspection": 3,
+            "mcq:중1:platonic-painted-base-face-incidences": 3,
+            "mcq:중1:two-platonic-solids-face-edge-budget": 4
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "300da598daca829b2801d83ede7ed22a9a9da2f0cfbefd63347b5beecc4f3fca",
+          "delivered": 10,
+          "families": {
+            "mcq:중1:platonic-dual-inspection": 4,
+            "mcq:중1:platonic-painted-base-face-incidences": 3,
+            "mcq:중1:two-platonic-solids-face-edge-budget": 3
+          }
+        }
+      ]
+    },
+    "preferDistinctFamilies": {
+      "seeds": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 54,
+        79, 302, 20261215, 2147483647
+      ],
+      "perRequestDistribution": {
+        "3 / 3 / 4": 24
+      },
+      "representativeSheets": [
+        {
+          "seed": 1,
+          "digest": "7521ec185ada070a6e0e0c927ef3753786f8f387918f1f6496c3d07178e9dcbe",
+          "delivered": 10,
+          "families": {
+            "mcq:중1:platonic-dual-inspection": 4,
+            "mcq:중1:platonic-painted-base-face-incidences": 3,
+            "mcq:중1:two-platonic-solids-face-edge-budget": 3
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "a5a4055ca7b039419affb0687196ca3d5514d8f07f7bea3c22be91589db70d88",
+          "delivered": 10,
+          "families": {
+            "mcq:중1:platonic-dual-inspection": 3,
+            "mcq:중1:platonic-painted-base-face-incidences": 4,
+            "mcq:중1:two-platonic-solids-face-edge-budget": 3
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "ae02e856ace703657538bea6e4c998938b82a7d736dbd3c86b73a0b988cac6bc",
+          "delivered": 10,
+          "families": {
+            "mcq:중1:platonic-dual-inspection": 3,
+            "mcq:중1:platonic-painted-base-face-incidences": 3,
+            "mcq:중1:two-platonic-solids-face-edge-budget": 4
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "ba242f72cf2ad47ef7e796348b07285c873ca7ee8ec54acfc740468237c8bb75",
+          "delivered": 10,
+          "families": {
+            "mcq:중1:platonic-dual-inspection": 4,
+            "mcq:중1:platonic-painted-base-face-incidences": 3,
+            "mcq:중1:two-platonic-solids-face-edge-budget": 3
+          }
+        }
+      ]
+    }
+  },
+  "previousExplicitResponsesByteIdentical": 48,
+  "printVerified": {
+    "newSeeds": [1, 18, 79],
+    "oldSeeds": [18]
+  },
+  "validatedOptionsAndOverlap": {
+    "releaseCount": 461,
+    "writtenReleaseCompared": 7,
+    "existingCompared": 169,
+    "comparisons": 346112,
+    "hits": 0,
+    "verified": [
+      {
+        "id": "mcq:중1:platonic-painted-base-face-incidences",
+        "attempts": 1024,
+        "uniquePromptAndFigure": 44,
+        "rejectedWrongChoices": 4096
+      },
+      {
+        "id": "mcq:중1:platonic-dual-inspection",
+        "attempts": 1024,
+        "uniquePromptAndFigure": 96,
+        "rejectedWrongChoices": 4096
+      }
+    ],
+    "checkedFaceSides": [3, 4, 5]
+  },
+  "independentFaceAdjacencyAndConditionRemovalCases": 512,
+  "regressionTestsPassed": 141,
+  "usage": {
+    "start": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 21,
+      "session": null
+    },
+    "draft": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 21,
+      "session": null
+    },
+    "final": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 21,
+      "session": null
+    }
+  },
+  "digests": {
+    "before.json": "ed3971a4d19dbf1a2d5e04ad714aae0aa3bd93a4fe9b79901879064ac58e37a9",
+    "before-balanced.json": "456f14e9b1c28563862df46b626873e550f85e912723c5bab08f9ed2172bafb6",
+    "after.json": "90b37d4eaf0e68de1ef1a762b32e87f47fee4e79a9c422be4d3f21b8adbc606d",
+    "after-balanced.json": "46c48e61e46c33c0bd81dd73d6ba515e5c768ff83b56bdfff32a9a965ac9ab67",
+    "after-old.json": "ed3971a4d19dbf1a2d5e04ad714aae0aa3bd93a4fe9b79901879064ac58e37a9",
+    "after-old-balanced.json": "456f14e9b1c28563862df46b626873e550f85e912723c5bab08f9ed2172bafb6",
+    "review-candidate-manifest.json": "7fa8f850d8f24b3f97c4f3ca33769fc064ed7b7c3739df7bc308e5357ff1ce67",
+    "review-adoption-request.json": "9df2bc19c2152bcae3bb24eb931a602c0b405ccca66e1e34492ac5d2c4aa9ab6",
+    "review-representatives.json": "d6278a82e19f8703fd57a358454e4e3aa910b186469b20a1e594257d300a0844",
+    "middle-j10702-platonic-strategies-20261215.svg": "2215bfb52badfb0f393769b26462a44e19eb7be97cdd3d5ce61e04223437a889"
+  },
+  "candidateManifest": {
+    "version": 1,
+    "stockSnapshot": "2026-12-14T07:04:43.008Z",
+    "entries": [
+      {
+        "id": "mcq-stock-98962d53a519094c3186ea82c61fc0f15aef8d7d7584eabf577462b98708059b",
+        "unit": {
+          "id": "a7eda341-963f-40ff-835b-8efb3f465533",
+          "grade": "중1",
+          "chapter": "7. 입체도형",
+          "section": "정다면체"
+        },
+        "familyKey": "mcq:중1:platonic-painted-base-face-incidences",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "b49a6941c807ff19a8437511315db08bd17cfeedc920c62e826ef81aed5b07c3",
+        "proofDigest": "7d9150c187a59e8f2655bc71e3ca2c4f31f8c2663de63e42d52d0c6b3f8afe6f",
+        "difficulty": "심화상"
+      },
+      {
+        "id": "mcq-stock-39ff396bc9ea23c00174ba2825dc2ac45c904adaf35ed3b702714a0ff4881c95",
+        "unit": {
+          "id": "a7eda341-963f-40ff-835b-8efb3f465533",
+          "grade": "중1",
+          "chapter": "7. 입체도형",
+          "section": "정다면체"
+        },
+        "familyKey": "mcq:중1:platonic-dual-inspection",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "258dfd705f99e134408cc52618f43c497cc8b74fdfa2905c3b224834c45defef",
+        "proofDigest": "f80e947dda71069c50a145a0d712fea6b913322bd8962d6901462d57e65c4c0f",
+        "difficulty": "심화상"
+      }
+    ],
+    "manifestDigest": "449bd8a6355774e860f1efea010b9808e55eb57c1674e2c58a557ea52cfc541d"
+  },
+  "adoptionRequest": {
+    "manifestDigest": "449bd8a6355774e860f1efea010b9808e55eb57c1674e2c58a557ea52cfc541d",
+    "items": [
+      {
+        "id": "mcq-stock-98962d53a519094c3186ea82c61fc0f15aef8d7d7584eabf577462b98708059b",
+        "candidateDigest": "b49a6941c807ff19a8437511315db08bd17cfeedc920c62e826ef81aed5b07c3",
+        "proofDigest": "7d9150c187a59e8f2655bc71e3ca2c4f31f8c2663de63e42d52d0c6b3f8afe6f"
+      },
+      {
+        "id": "mcq-stock-39ff396bc9ea23c00174ba2825dc2ac45c904adaf35ed3b702714a0ff4881c95",
+        "candidateDigest": "258dfd705f99e134408cc52618f43c497cc8b74fdfa2905c3b224834c45defef",
+        "proofDigest": "f80e947dda71069c50a145a0d712fea6b913322bd8962d6901462d57e65c4c0f"
+      }
+    ]
+  },
+  "representatives": [
+    {
+      "recipe": {
+        "id": "mcq-stock-98962d53a519094c3186ea82c61fc0f15aef8d7d7584eabf577462b98708059b",
+        "unit": {
+          "id": "a7eda341-963f-40ff-835b-8efb3f465533",
+          "grade": "중1",
+          "chapter": "7. 입체도형",
+          "section": "정다면체"
+        },
+        "familyKey": "mcq:중1:platonic-painted-base-face-incidences",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "b49a6941c807ff19a8437511315db08bd17cfeedc920c62e826ef81aed5b07c3",
+        "proofDigest": "7d9150c187a59e8f2655bc71e3ca2c4f31f8c2663de63e42d52d0c6b3f8afe6f",
+        "difficulty": "심화상"
+      },
+      "proof": {
+        "correctChoice": "$4$",
+        "rejectedChoiceMarks": ["①", "②", "④", "⑤"],
+        "checks": [
+          "independent-solution",
+          "visual-information",
+          "five-distinct-choices",
+          "four-distractors-rejected",
+          "d100-3",
+          "latex-escapes",
+          "katex"
+        ],
+        "difficultyBasis": [
+          "한 꼭짓점에서 모이는 내각의 합으로 면의 수를 얻고, 선택한 면의 변을 따라 표지 두 개를 함께 가진 면을 찾아 중복을 제거한다."
+        ]
+      },
+      "body": {
+        "unitId": "a7eda341-963f-40ff-835b-8efb3f465533",
+        "source": "manual",
+        "difficulty": "심화상",
+        "problemType": "활용",
+        "content": "정다면체의 면 하나가 그림과 같다. 정다면체의 한 꼭짓점에 모인 면들의 내각을 그 꼭짓점에서 모두 더한 값은 $240^\\circ$이다. 그림에 나타난 면에서 표시한 꼭짓점은 $\\mathrm{B},\\mathrm{C}$이다. 이 면을 제외했을 때, 표시한 꼭짓점이 정확히 하나인 면은 몇 개인가?\n\n① $1$\n② $6$\n③ $4$\n④ $5$\n⑤ $8$",
+        "answer": "③",
+        "solution": "그림의 면은 정삼각형이다. 한 내각의 크기는 $180^\\circ\\times(3-2)\\div3=60^\\circ$이다. 한 꼭짓점에 모이는 내각의 합은 $240^\\circ$이므로 그 꼭짓점에 모이는 면은 $240\\div60=4$개이다.\n\n표시한 꼭짓점 하나마다 그림의 면을 빼고 $4-1=3$개의 면을 센다. 표시한 꼭짓점이 $2$개이므로 이렇게 센 횟수는 $2\\times3=6$회이다. 정다면체에서 서로 다른 두 면은 한 모서리 또는 한 꼭짓점에서 만날 수 있다. 따라서 그림의 면에 있는 표지 두 개가 다른 한 면에서 함께 나타나려면, 두 꼭짓점이 그림의 면의 한 변을 이루어야 한다. 그 변마다 그림의 면 이외의 면이 정확히 하나 붙어 있다.\n\n그림에서 표시한 꼭짓점끼리 이어진 변은 $\\overline{\\mathrm{CB}}$이다. 이렇게 이어진 변은 $1$개이고, 각 변에 붙은 다른 면은 앞에서 두 번씩 세었다. 이 면들은 표시가 두 개이므로 센 횟수를 모두 빼야 한다. 따라서 표시가 정확히 하나인 면은 $6-2\\times1=4$개이다.",
+        "pool": "shared"
+      },
+      "pendingGate": "notApproved"
+    },
+    {
+      "recipe": {
+        "id": "mcq-stock-39ff396bc9ea23c00174ba2825dc2ac45c904adaf35ed3b702714a0ff4881c95",
+        "unit": {
+          "id": "a7eda341-963f-40ff-835b-8efb3f465533",
+          "grade": "중1",
+          "chapter": "7. 입체도형",
+          "section": "정다면체"
+        },
+        "familyKey": "mcq:중1:platonic-dual-inspection",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "258dfd705f99e134408cc52618f43c497cc8b74fdfa2905c3b224834c45defef",
+        "proofDigest": "f80e947dda71069c50a145a0d712fea6b913322bd8962d6901462d57e65c4c0f",
+        "difficulty": "심화상"
+      },
+      "proof": {
+        "correctChoice": "$140$",
+        "rejectedChoiceMarks": ["①", "②", "③", "④"],
+        "checks": [
+          "independent-solution",
+          "five-distinct-choices",
+          "four-distractors-rejected",
+          "d100-3",
+          "latex-escapes",
+          "katex"
+        ],
+        "difficultyBasis": [
+          "원래 면과 꼭짓점이 새 모형에서 맞바뀌는 대응을 이용해 내각 기록이 같은 모형을 구별하고 표지 수를 계산한다."
+        ]
+      },
+      "body": {
+        "unitId": "a7eda341-963f-40ff-835b-8efb3f465533",
+        "source": "manual",
+        "difficulty": "심화상",
+        "problemType": "활용",
+        "content": "정다면체의 각 면 중심에 점을 하나씩 찍고, 모서리를 공유하는 두 면의 중심끼리 선분으로 연결해 새 정다면체를 만들었다. 원래의 한 꼭짓점에 모였던 면들의 중심을 차례로 이은 다각형 하나가 새 정다면체의 한 면이다. 원래 정다면체의 면 한 개의 내각의 합을 $2$번, 새 정다면체의 면 한 개의 내각의 합을 $2$번 더하였더니 모두 $1440^\\circ$이었다. 새 정다면체의 면은 원래 정다면체의 면보다 적다. 새 정다면체의 꼭짓점마다 표지를 하나씩 붙이고 각 모서리의 양 끝 사이에 표지를 $4$개씩 더 붙일 때 표지는 모두 몇 개인가?\n\n① $110$\n② $68$\n③ $132$\n④ $50$\n⑤ $140$",
+        "answer": "⑤",
+        "solution": "원래 정다면체의 각 면 중심이 새 정다면체의 꼭짓점 하나가 된다. 원래 정다면체에서 한 꼭짓점에 면이 $q$개 모이면, 그 면의 중심을 차례로 이은 새 면에는 변이 $q$개 있다. 따라서 원래 정다면체의 꼭짓점 하나가 새 면 하나에 대응한다. 또한 원래의 모서리 하나를 공유하는 두 면을 잇는 선분이 새 모서리 하나이므로 두 모형의 모서리 수는 같다.\n\n원래 면이 정$p$각형이면 원래의 면 한 개의 내각의 합은 $180^\\circ(p-2)$이고, 새 면 한 개의 내각의 합은 $180^\\circ(q-2)$이다. 기록한 합을 $180^\\circ$로 나누면 $2(p-2)+2(q-2)=8$이다. 다섯 정다면체의 $(p,q)$는 정사면체부터 정육면체, 정팔면체, 정십이면체, 정이십면체 순서로 $(3,3),(4,3),(3,4),(5,3),(3,5)$이다. 이 식에 맞는 두 경우를 살펴보면 다음과 같다. 정십이면체는 한 면이 정$5$각형이고 한 꼭짓점에 면이 $3$개씩 모여서, 기록한 내각 합은 $2\\times540+2\\times180=1440$도이다. 이때 원래 면은 $12$개, 새 면은 $20$개이다. 정이십면체는 한 면이 정$3$각형이고 한 꼭짓점에 면이 $5$개씩 모여서, 기록한 내각 합은 $2\\times180+2\\times540=1440$도이다. 이때 원래 면은 $20$개, 새 면은 $12$개이다.\n\n새 면이 원래 면보다 적으므로 원래 정다면체는 정이십면체이다. 원래의 면 $20$개는 새 꼭짓점 $20$개에 대응하고 원래의 모서리 $30$개는 새 모서리 $30$개에 대응한다. 따라서 표지는 꼭짓점에 $20$개, 모서리 사이에 $4\\times30$개를 붙여 모두 $20+4\\times30=140$개이다.",
+        "pool": "shared"
+      },
+      "pendingGate": "notApproved"
+    }
+  ]
+}
