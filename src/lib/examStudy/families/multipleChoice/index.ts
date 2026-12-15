@@ -60,6 +60,7 @@ import { M2_SYSTEMS_UPPER_MCQ } from "./m2SystemsUpper";
 import { M2_WORK_SPEED_STRATEGIES_MCQ } from "./m2WorkSpeedStrategies";
 import { M2_MIXTURE_SYSTEMS_STRATEGIES_MCQ } from "./m2MixtureSystemsStrategies";
 import { M2_TRIANGLE_QUAD_UPPER_MCQ } from "./m2TriangleQuadUpper";
+import { M2_PARALLELOGRAM_PROPERTIES_STRATEGIES_MCQ } from "./m2ParallelogramPropertiesStrategies";
 import { M2_ADVANCED_ISOSCELES_MCQ } from "./m2AdvancedIsosceles";
 import { M2_UPPER_MCQ } from "./m2Upper";
 import { M3_ALGEBRA_MCQ } from "./m3Algebra";
@@ -148,6 +149,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M2_ADVANCED_SPECIAL_SYSTEMS_MCQ,
   ...M2_MIXTURE_SYSTEMS_STRATEGIES_MCQ,
   ...M2_TRIANGLE_QUAD_UPPER_MCQ,
+  ...M2_PARALLELOGRAM_PROPERTIES_STRATEGIES_MCQ,
   ...M2_UPPER_MCQ,
   ...M2_ADVANCED_ISOSCELES_MCQ,
   ...M3_ALGEBRA_MCQ,
