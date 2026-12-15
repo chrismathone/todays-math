@@ -53,6 +53,7 @@ export { spreadFamily } from "./spread";
 export { m3Foundations } from "./foundations/m3";
 export { m3Lessons } from "./lessons/m3";
 export { m3StandardLessons } from "./lessons/m3Standard";
+export { m3LowerTangents } from "./m3LowerTangents";
 export { m3LowerTrigValues } from "./m3LowerTrigValues";
 export { m3LowerTrigMeaning } from "./m3LowerTrigMeaning";
 export { m3LowerLessons } from "./lessons/m3Lower";
