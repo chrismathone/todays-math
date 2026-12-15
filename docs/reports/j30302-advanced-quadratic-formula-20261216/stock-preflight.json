@@ -1,0 +1,42 @@
+{
+  "manifestsReplayed": 46,
+  "legacyCandidatesReplayed": 477,
+  "frozenCandidatesInTargetLesson": 6,
+  "frozenTargetFamilies": [
+    "mcq:중3:stock-coefficient-from-difference-of-two-quadratic-roots",
+    "mcq:중3:stock-align-the-midpoint-of-reciprocal-roots",
+    "mcq:중3:stock-one-shared-root-for-an-integer-linear-coefficient",
+    "mcq:중3:stock-product-of-two-images-of-quadratic-roots",
+    "mcq:중3:stock-both-roots-in-an-asymmetric-open-interval",
+    "mcq:중3:quadratic-formula-root-gap"
+  ],
+  "newProofs": 2,
+  "frozenComparison": [
+    {
+      "id": "mcq-stock-c7fa26bc1636bb66a1ae0fbe603c2eec11ef6e5654ce9578bd558e3b057edb66",
+      "candidateDigest": "6fc097c00fad97a130e8b68d9677975339a714f88fe9f98259e12fcce046c8f6",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-57e2466883287b85d1bd85a2dc164c813b53426463108e1fc524d8be2b6d20b3",
+      "candidateDigest": "0c6e4216c7afb9c72d5ecdda78203d7f3eaec47ce93b6e7095623918ccec3712",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "hypotheticalEligibility": [
+    {
+      "unit": "이차방정식의 근의 공식과 응용",
+      "tier": "심화상",
+      "pendingGate": "notApproved",
+      "approvedGate": "eligible"
+    },
+    {
+      "unit": "이차방정식의 근의 공식과 응용",
+      "tier": "심화상",
+      "pendingGate": "notApproved",
+      "approvedGate": "eligible"
+    }
+  ]
+}
