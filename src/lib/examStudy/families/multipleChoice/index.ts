@@ -8,11 +8,13 @@ import { M1_EQUATIONS_UPPER_MCQ } from "./m1EquationsUpper";
 import { M1_GEOMETRY_MCQ } from "./m1Geometry";
 import { M1_GRAPH_OBSERVATION_MCQ } from "./m1GraphObservations";
 import { M1_GRAPHS_UPPER_MCQ } from "./m1GraphsUpper";
+import { M1_LINE_RELATIONSHIP_MCQ } from "./m1LineRelationships";
 import { M1_LINES_UPPER_MCQ } from "./m1LinesUpper";
 import { M1_LOWER_MCQ } from "./m1Lower";
 import { M1_MODELS_UPPER_MCQ } from "./m1ModelsUpper";
 import { M1_NUMBERS_UPPER_MCQ } from "./m1NumbersUpper";
 import { M1_PLANE_SHAPES_UPPER_MCQ } from "./m1PlaneShapesUpper";
+import { M1_POLYGON_ANGLE_MCQ } from "./m1PolygonAngles";
 import { M1_SIGNED_ALGEBRA_MCQ } from "./m1SignedAlgebra";
 import { M1_STATISTICS_UPPER_MCQ } from "./m1StatisticsUpper";
 import { M1_SOLIDS_UPPER_MCQ } from "./m1SolidsUpper";
@@ -46,10 +48,12 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M1_GRAPHS_UPPER_MCQ,
   ...M1_GRAPH_OBSERVATION_MCQ,
   ...M1_LINES_UPPER_MCQ,
+  ...M1_LINE_RELATIONSHIP_MCQ,
   ...M1_LOWER_MCQ,
   ...M1_MODELS_UPPER_MCQ,
   ...M1_NUMBERS_UPPER_MCQ,
   ...M1_PLANE_SHAPES_UPPER_MCQ,
+  ...M1_POLYGON_ANGLE_MCQ,
   ...M1_SIGNED_ALGEBRA_MCQ,
   ...M1_STATISTICS_UPPER_MCQ,
   ...M1_SOLIDS_UPPER_MCQ,

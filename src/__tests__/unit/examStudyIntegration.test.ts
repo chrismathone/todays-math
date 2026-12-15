@@ -74,6 +74,100 @@ const request = (body: unknown, resolve = false) =>
 describe("integrated registered exam-study generation", () => {
   it.each([
     {
+      prefix: "J10503",
+      section: "두 직선의 위치 관계",
+      keys: [
+        "coplanar-crossings-after-overlaying-line-sheets",
+        "face-diagonals-skew-to-body-diagonal",
+      ],
+    },
+    {
+      prefix: "J10603",
+      section: "다각형의 내각과 외각",
+      keys: [
+        "regular-polygon-entry-count-after-mixing-interior-and-exterior",
+        "polygon-diagonal-split-from-difference-of-interior-angle-sums",
+      ],
+    },
+  ])(
+    "delivers ten grade-one geometry questions for $prefix across seeds",
+    async ({ prefix, section, keys }) => {
+      const course = "중1";
+      const difficulty = "심화하";
+      const format = "객관식";
+      const catalogRes = await practiceGet(
+        new Request(
+          `http://localhost/api/exam/practice?course=${encodeURIComponent(course)}`,
+        ),
+      );
+      expect(catalogRes.status).toBe(200);
+      const {
+        data: catalog,
+      }: { data: ReturnType<typeof getExamStudyCatalog> } =
+        await catalogRes.json();
+      const lesson = buildUnitCodePrefixes(CURRICULUM_UNITS).find(
+        (unit) => unit.prefix === prefix,
+      );
+      expect(lesson).toMatchObject({ grade: course, section });
+      const eligibleIds = catalog.families
+        .filter(
+          (family) =>
+            family.unitSections.includes(section) &&
+            (!family.difficulties.length ||
+              family.difficulties.includes(difficulty)) &&
+            family.formats.includes(format),
+        )
+        .map(({ id }) => id);
+      const newIds = keys.map((key) => `mcq:${course}:${key}`);
+      expect(eligibleIds).toEqual(expect.arrayContaining(newIds));
+      const results: ExamStudyGeneration[] = [];
+      for (const seed of [18, 79, 302]) {
+        const response = await practicePost(
+          request({
+            course,
+            difficulty,
+            format,
+            familyIds: eligibleIds,
+            seed,
+            count: 10,
+            maxPerFamily: 5,
+          }),
+        );
+        expect(response.status).toBe(200);
+        const { data: result }: { data: ExamStudyGeneration } =
+          await response.json();
+        expect(result.status).toBe("complete");
+        expect(result.questions).toHaveLength(10);
+        expect(
+          new Set(result.questions.map(({ logicalKey }) => logicalKey)).size,
+        ).toBe(10);
+        for (const item of result.questions) {
+          expect(studyProblem(item)).toMatchObject({
+            grade: course,
+            section,
+            difficulty,
+            questionType: "multiple-choice",
+          });
+          expect(parseProblemContent(item.content).choices).toHaveLength(5);
+        }
+        results.push(result);
+      }
+      expect(new Set(results.map(({ digest }) => digest)).size).toBe(3);
+      expect(
+        results.flatMap(({ questions }) =>
+          questions.map(({ familyId }) => familyId),
+        ),
+      ).toEqual(expect.arrayContaining(newIds));
+      const first = results[0];
+      const resolved = await practiceResolve(
+        request({ recipe: first.recipe, expectedDigest: first.digest }, true),
+      );
+      expect(resolved.status).toBe(200);
+    },
+  );
+
+  it.each([
+    {
       course: "중1",
       section: "그래프의 이해",
       prefix: "J10403",
