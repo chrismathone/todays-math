@@ -1,0 +1,68 @@
+[
+  {
+    "course": "중1",
+    "difficulty": "기본",
+    "seed": 1,
+    "digest": "7bcc3cc21df4800e8094696d06a0369881707b83618f5a3a196d1c3d24125bb0",
+    "counts": {
+      "reasoning-m1-basic-triangle-adjacent-exterior": 4,
+      "reasoning-m1-basic-triangle-interior-record": 3,
+      "reasoning-m1-lesson-access-outer-angle": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "기본",
+    "seed": 18,
+    "digest": "1f5b3432c80b66a9d5e110338ee4c0869bc1aaa53169ab826bae68952dad3711",
+    "counts": {
+      "reasoning-m1-basic-triangle-adjacent-exterior": 4,
+      "reasoning-m1-lesson-access-outer-angle": 3,
+      "reasoning-m1-basic-triangle-interior-record": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "기본",
+    "seed": 79,
+    "digest": "bff3fd86d9ae6cacdd8f30829c42336108369decb19ae2b426822de589de1f0b",
+    "counts": {
+      "reasoning-m1-basic-triangle-interior-record": 4,
+      "reasoning-m1-basic-triangle-adjacent-exterior": 3,
+      "reasoning-m1-lesson-access-outer-angle": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "기본",
+    "seed": 3,
+    "digest": "02dc591b0649fec4840b04f1d716283673770393b37100139bc06f31a219ba71",
+    "counts": {
+      "reasoning-m1-basic-triangle-interior-record": 4,
+      "reasoning-m1-basic-triangle-adjacent-exterior": 3,
+      "reasoning-m1-lesson-access-outer-angle": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "기본",
+    "seed": 37,
+    "digest": "d20a8fa43d05ee33ee5c3a024cfc7133e0af60acbd5bd3f9af0bb92ad193076a",
+    "counts": {
+      "reasoning-m1-basic-triangle-interior-record": 4,
+      "reasoning-m1-lesson-access-outer-angle": 3,
+      "reasoning-m1-basic-triangle-adjacent-exterior": 3
+    }
+  },
+  {
+    "course": "중1",
+    "difficulty": "기본",
+    "seed": 102,
+    "digest": "ec6abc0da2e240ff372b2a1a92b8a02c3b88a74283d9a0c707ab406f2351dcf5",
+    "counts": {
+      "reasoning-m1-lesson-access-outer-angle": 4,
+      "reasoning-m1-basic-triangle-interior-record": 3,
+      "reasoning-m1-basic-triangle-adjacent-exterior": 3
+    }
+  }
+]
