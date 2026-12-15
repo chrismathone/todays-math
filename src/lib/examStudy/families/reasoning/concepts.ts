@@ -872,6 +872,14 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...g4MotionAnchors,
     ...g4DataRulesAnchors,
     ...m2PlaneAnchors,
+    "reasoning-m2-lower-parallelogram-diagonal-angle-differences": [
+      "m2-05-05-c8",
+      "m2-05-05-c9",
+    ],
+    "reasoning-m2-lower-parallelogram-offset-triangle-congruence": [
+      "m2-05-05-c5",
+      "m2-05-05-c6",
+    ],
     ...m1EquationsAnchors,
     ...g6SpatialAnchors,
     ...m3ReachAnchors,

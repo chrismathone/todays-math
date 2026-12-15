@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 18,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-lower-parallelogram-diagonal-angle-differences",
+      "reasoning-m2-lower-parallelogram-offset-triangle-congruence"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "심화하"
+  },
+  "expectedDigest": "b97192b6ce268c0fd36402978fa1df98fa670c1afbb30dc04102fd0f950531d6",
+  "itemIds": [
+    "exam-study:6a3d5c55339da8dc44283892612f83df",
+    "exam-study:0a97bff4039f706cbde7bd9c99ecae06"
+  ]
+}
