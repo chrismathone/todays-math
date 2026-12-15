@@ -19,7 +19,7 @@ export const M2_SYSTEM_READINGS_MCQ = [
     grade: "중2",
     section: "연립방정식의 풀이",
     difficulty: "심화중",
-    recipeScopedVersion: true,
+    directSelectionOnly: true,
     basis:
       "고정된 합을 대입한 뒤 한 오차가 커지고 다른 오차가 작아지는 범위에서 두 오차가 같아지는 지점을 찾아 인접한 정수를 비교한다.",
     make(rng) {
@@ -81,7 +81,7 @@ export const M2_SYSTEM_READINGS_MCQ = [
     grade: "중2",
     section: "연립방정식의 풀이",
     difficulty: "심화중",
-    recipeScopedVersion: true,
+    directSelectionOnly: true,
     basis:
       "두 원래 수를 몫과 나머지로 나타내고, 나머지의 합에서 생긴 몫을 각각 빼서 두 원래 몫의 연립방정식을 만든다.",
     make(rng) {
