@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-14T07:04:43.008Z",
+  "entries": [
+    {
+      "id": "mcq-stock-3c175c4264bafb690eff7045fbf2d3f70779b9ac82bac55a1f90446b2d00b446",
+      "unit": {
+        "id": "99ca37c0-1df4-40b1-bd25-c2b0bbd7fcf1",
+        "grade": "중3",
+        "chapter": "1. 실수와 그 계산",
+        "section": "근호를 포함한 식의 계산"
+      },
+      "familyKey": "mcq:중3:common-addend-for-two-integer-roots",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "b8f197c864329b683bea25dca0e53fb204a88212c4cad30153a14d58c60c7011",
+      "proofDigest": "87d912dfc99601671c664942038a589f49ce9a36769d19f4cb404f9a441d1b55",
+      "difficulty": "심화중"
+    },
+    {
+      "id": "mcq-stock-3783a59a8bd48cfc201f106d3243c3bf30ecd6c443ff5ed1c6407c953dc2067d",
+      "unit": {
+        "id": "99ca37c0-1df4-40b1-bd25-c2b0bbd7fcf1",
+        "grade": "중3",
+        "chapter": "1. 실수와 그 계산",
+        "section": "근호를 포함한 식의 계산"
+      },
+      "familyKey": "mcq:중3:reverse-square-scaling-extension-order",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "bd468045c0ef23909d154681f344b8a2f0e7ee3f7c9796c64312b0a2830b61e9",
+      "proofDigest": "28c80abafbf39a1146384a707a49a3218912b5a0b65d63e1ee9ffa8a28fba833",
+      "difficulty": "심화중"
+    }
+  ],
+  "manifestDigest": "651c2f61d35349e2788799ccff93f8092899e3cf90fd8f8dc28cb889a7123f1c"
+}
