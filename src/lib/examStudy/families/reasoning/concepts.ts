@@ -699,6 +699,8 @@ export const m2SystemsAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m2FunctionsAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m2-basic-linear-unequal-table-input": ["m2-04-05-c2", "m2-04-05-c3"],
+  "reasoning-m2-basic-linear-shared-axis-scaled-change": ["m2-04-05-c1"],
   "reasoning-m2-functions-repeated-inputs": ["m2-04-01-c2", "m2-04-01-c3"],
   "reasoning-m2-functions-linear-test": ["m2-04-01-c3", "m2-04-01-c8"],
   "reasoning-m2-functions-lost-intercept": ["m2-04-02-c4", "m2-04-02-c5"],

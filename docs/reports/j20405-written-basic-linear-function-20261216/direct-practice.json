@@ -1,0 +1,68 @@
+[
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 1,
+    "digest": "64bf20af43d3c904c0d10bc20469cba2cffa90d658de25932f2df81780af7dc7",
+    "counts": {
+      "reasoning-m2-lesson-access-point-or-intercept": 4,
+      "reasoning-m2-basic-linear-shared-axis-scaled-change": 3,
+      "reasoning-m2-basic-linear-unequal-table-input": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 18,
+    "digest": "95848d0dc3459fcdc9398c71876b488ba1ccdedf9d836b51419d59cbb30686d7",
+    "counts": {
+      "reasoning-m2-lesson-access-point-or-intercept": 4,
+      "reasoning-m2-basic-linear-unequal-table-input": 3,
+      "reasoning-m2-basic-linear-shared-axis-scaled-change": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 79,
+    "digest": "e9abf28b1e99c848a7058ab16eb8959438e55045cb5eac618b8e7fa31d0280d2",
+    "counts": {
+      "reasoning-m2-basic-linear-unequal-table-input": 4,
+      "reasoning-m2-lesson-access-point-or-intercept": 3,
+      "reasoning-m2-basic-linear-shared-axis-scaled-change": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 3,
+    "digest": "7e91c5883664b9afadeb4e430e9c3ef026fdd6eb5345d6c8625ff0471753202d",
+    "counts": {
+      "reasoning-m2-basic-linear-unequal-table-input": 4,
+      "reasoning-m2-basic-linear-shared-axis-scaled-change": 3,
+      "reasoning-m2-lesson-access-point-or-intercept": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 37,
+    "digest": "41949ccd2e9411cac0449944e12589ef2ccd153a4aacbf06f46409096235f2d9",
+    "counts": {
+      "reasoning-m2-basic-linear-unequal-table-input": 4,
+      "reasoning-m2-basic-linear-shared-axis-scaled-change": 3,
+      "reasoning-m2-lesson-access-point-or-intercept": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 102,
+    "digest": "7421274a0a1a1d79670ab8cae420c61eac5b4f82fa1ba2698e039ca32ce688af",
+    "counts": {
+      "reasoning-m2-basic-linear-shared-axis-scaled-change": 4,
+      "reasoning-m2-lesson-access-point-or-intercept": 3,
+      "reasoning-m2-basic-linear-unequal-table-input": 3
+    }
+  }
+]

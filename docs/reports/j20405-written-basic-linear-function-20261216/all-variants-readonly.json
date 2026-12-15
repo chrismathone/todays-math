@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T20:08:26.707Z",
+  "unitCode": "J20405",
+  "totalLessonRowsCompared": 588,
+  "sharedBasicWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m2-lesson-access-point-or-intercept"
+  ],
+  "families": [
+    {
+      "familyId": "reasoning-m2-basic-linear-shared-axis-scaled-change",
+      "variants": 32,
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0
+    },
+    {
+      "familyId": "reasoning-m2-basic-linear-unequal-table-input",
+      "variants": 32,
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0
+    }
+  ]
+}
