@@ -1,0 +1,19 @@
+{
+  "recipe": {
+    "count": 2,
+    "seed": 18,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-basic-triangle-adjacent-exterior",
+      "reasoning-m1-basic-triangle-interior-record"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "bcf8d341354c09d5bed40e02b4cd97f3236eced79bb888b8df4cf16f5e71d536",
+  "itemIds": [
+    "exam-study:aeee50af1dd522f36138abcb42833a92",
+    "exam-study:fb552a261bc2761887f07b475f5f81ec"
+  ]
+}
