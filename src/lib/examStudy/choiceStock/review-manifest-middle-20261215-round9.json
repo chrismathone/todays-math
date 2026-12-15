@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T07:08:41.583Z",
+  "entries": [
+    {
+      "id": "mcq-stock-074eeb3d6c4de5ccb72972173a91d9c7ad909adc1d66dc8845a03af3d85ed86c",
+      "candidateDigest": "92af1d16633c0f63227d7f1778dbe6d8dbf7610ee45300cf653f7f633c9ad452",
+      "proofDigest": "ab49d8521ebbc3765bf8a06620d7374317d7223608988de34e73220a7a463b43",
+      "unit": {
+        "id": "b6d4dc2e-0db8-44fe-a763-7214284d9bea",
+        "grade": "중3",
+        "chapter": "6. 원의 성질",
+        "section": "원주각의 활용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-combine-interior-and-exterior-intersections-of-the-same-four-circle-points",
+      "familyVersion": "1",
+      "seed": 959644670,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-0a812754715c71952c4e17fd6f18b570e64daa7a3948407301d1e0e4af19c424",
+      "candidateDigest": "0c4c8836ffb22c36b6f706ac93bc1fdce60098d6ecf6169f7cca12795c87a5a4",
+      "proofDigest": "1b9cb4c7129bf8f2286f9783ce164121ece60afe65c791a9dd7cbe66c75f8f7a",
+      "unit": {
+        "id": "d9672d49-05ca-49bd-b3c1-407747b66e9f",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차방정식의 활용(수)"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stock-recover-the-end-of-overlapping-consecutive-lists-from-union-and-intersection-sums",
+      "familyVersion": "1",
+      "seed": 1488894701,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-231a5fad74f580a72c6d27b9e06dbdc2a4410e606680e9e182a810c51a7a0a4d",
+      "candidateDigest": "0fca2b6e974160b75119984e7a241e1ced9c2eb8d015abf8d67165505a443122",
+      "proofDigest": "c147d51d3257ec6ec6db3365c2bd51dc2fb295768a53beb64afbc28e53e02a15",
+      "unit": {
+        "id": "0741200c-e491-461b-b5fa-4a942c818489",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 풀이의 응용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-match-opposite-changes-in-the-sum-of-solutions-by-altering-one-right-side",
+      "familyVersion": "1",
+      "seed": 146462896,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-3243415447e0a815032f47d964f47c751718770d6b0b65bcf260a4f47803fb74",
+      "candidateDigest": "4bc61e5c6f6339d42405b6da30eefdcbcb21b4e272a8585c3f1144b1c1bb8e8b",
+      "proofDigest": "f9ba0a0480ef6ef4ed76fc28888fdc5610d2bf9edf1ff1d54ddbbdb6ebd8dd32",
+      "unit": {
+        "id": "310bf61e-bcfd-408a-8b1c-cd92c6ddaf0f",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차방정식의 활용(나이, 과부족, 예금)"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stock-recover-initial-stock-from-returned-items-and-leftovers-for-a-new-group",
+      "familyVersion": "1",
+      "seed": 325735224,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-61ff125103f4034acdca3b725870de26b29f01693b54ad13d42e3578c87caf77",
+      "candidateDigest": "6301a4ed0ac0293a8454ca8b84bc5572ab011feec7d9719d4601b2f29e7e5b87",
+      "proofDigest": "a61ce3be3df25f5c66abeae4f0175bfa672142779db255704c47f1f8352c5a0e",
+      "unit": {
+        "id": "0741200c-e491-461b-b5fa-4a942c818489",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 풀이의 응용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-recover-two-counts-from-an-exact-total-and-two-rounded-linear-readings",
+      "familyVersion": "1",
+      "seed": 256692954,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-6f4aaafd00d0113d6209f835d38fd56f898d7b8d461bc0afbd54631fd221b730",
+      "candidateDigest": "638eb384465f2bbc1c96216a1433e7bafa25481f17c02aedaf6fcb9f61fb9fbe",
+      "proofDigest": "89fae894de44700d0a6a97737b69c587c53b5ba3f6a3035dd767201dc2cd4eb7",
+      "unit": {
+        "id": "bd2f6e4b-2822-421c-a67d-855ab4a60103",
+        "grade": "중3",
+        "chapter": "6. 원의 성질",
+        "section": "원주각"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-count-ordered-viewpoint-pairs-with-directed-inscribed-angle-constraints",
+      "familyVersion": "1",
+      "seed": 1944760603,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-814bafa100a8daba3fd235c04769fbbdfe5cae519a0fa55173c5ec868d4f786d",
+      "candidateDigest": "5abe2620f28e203524591e66f1accbe28f43dded1e7887a79b7eec8848427760",
+      "proofDigest": "0ec72a8474854b1c9089a3df318bdcc15203f2ddc3a37b3c25841341aa6fe9b1",
+      "unit": {
+        "id": "761fad1c-913a-45e4-9639-93b4291390fd",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "여러 가지 연립방정식의 풀이"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-predict-a-third-area-change-after-canceling-the-original-area-twice",
+      "familyVersion": "1",
+      "seed": 1172771294,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-c2f63e3d8dc6927fc4c39d5bdd1d8c70774977d790d15b3fb9d7d7fa2fda6e96",
+      "candidateDigest": "891ec1c02d8ed2b81603277611447c0b88e3c70fae75e750c31dfa4467e21008",
+      "proofDigest": "c63a5a61980485c3c8b520479bdecf696b7c943928f4122c535a962018190b43",
+      "unit": {
+        "id": "bd2f6e4b-2822-421c-a67d-855ab4a60103",
+        "grade": "중3",
+        "chapter": "6. 원의 성질",
+        "section": "원주각"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-infer-two-nonadjacent-arcs-from-overlapping-inscribed-angle-readings",
+      "familyVersion": "1",
+      "seed": 503229140,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-caed83f52be325e11bb5ea6c79c4371c2209992bec237ebbf6742f1c8bb144c6",
+      "candidateDigest": "900d02c1f7c3e5f8c5ad66fcfdaa0996454b0f57af86d5fc5808b471b8d9174d",
+      "proofDigest": "bc247400bd5b219384192f17a6c29802accf3bc9baa786a81b8cf4b3334e07a5",
+      "unit": {
+        "id": "761fad1c-913a-45e4-9639-93b4291390fd",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "여러 가지 연립방정식의 풀이"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-solve-a-system-in-reciprocals-of-the-sum-and-difference",
+      "familyVersion": "1",
+      "seed": 946734107,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-f2bdbe835f04153512afff2edef5b5e724fac68da4f9768f21239e42e34c612e",
+      "candidateDigest": "690ee3c8c59be90c24081b521d710874d6a678e6b08186c627f034a0ab42e878",
+      "proofDigest": "8995b48bf68ba02645a7bfed0c3b2af5af63918b7446188830f86c5ff35912ec",
+      "unit": {
+        "id": "310bf61e-bcfd-408a-8b1c-cd92c6ddaf0f",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차방정식의 활용(나이, 과부족, 예금)"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stock-determine-the-week-of-a-balance-when-every-third-entry-is-a-withdrawal",
+      "familyVersion": "1",
+      "seed": 1186636119,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-f6b79314b0825db2a2952865f0491b5c2c71708b341a487b146102e8f172a3d9",
+      "candidateDigest": "16f8193a22f020d48393123f8c799601013fc8592ee1d5928e6da7b281f65ea2",
+      "proofDigest": "a6bcbcb6ec12ae1ecc650a76991a79e8153c1944d79ef08f5043989761c91897",
+      "unit": {
+        "id": "d9672d49-05ca-49bd-b3c1-407747b66e9f",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "일차방정식의 활용(수)"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중1:stock-recover-a-number-from-a-quotient-sum-and-a-remainder-comparison",
+      "familyVersion": "1",
+      "seed": 1862870854,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-fa808abb301e1ddaf19eefa04152e1e5e064fe3e039f5473fff89b493e2faeee",
+      "candidateDigest": "7f49f3e02ce704b792dd6e0165e71b4e087f87f1129313f071be78270906a9db",
+      "proofDigest": "67b436e7ea6a65ac8e4b63f8c957823ba8f71aca1bc4fd8f8c30b9c27cadde94",
+      "unit": {
+        "id": "b6d4dc2e-0db8-44fe-a763-7214284d9bea",
+        "grade": "중3",
+        "chapter": "6. 원의 성질",
+        "section": "원주각의 활용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-infer-a-length-from-the-incenter-and-the-opposite-arc-midpoint",
+      "familyVersion": "1",
+      "seed": 1695087063,
+      "variant": 0,
+      "origin": "separately-authored"
+    }
+  ],
+  "manifestDigest": "9ba990045b3501b30ad575926218eb839fad4ad9d311cc815883febb4ea55e84"
+}
