@@ -9,12 +9,13 @@ import {
 } from "../storePendingAdoption";
 import manifestJson from "./review-manifest.json";
 import extensionJson from "./review-manifest-extension-20261214.json";
+import december15Json from "./review-manifest-middle-20261215.json";
 import { readChoiceStockManifest } from "./manifest";
 import { collisionDecisions, type BankRow } from "./registration";
 import { loadStockReplay } from "./replay";
 
 const manifests = new Map(
-  [manifestJson, extensionJson].map((raw) => {
+  [manifestJson, extensionJson, december15Json].map((raw) => {
     const { manifestDigest, entries } = readChoiceStockManifest(raw);
     return [
       manifestDigest,
