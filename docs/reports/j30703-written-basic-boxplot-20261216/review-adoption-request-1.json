@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 1,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-basic-box-quartiles-as-observations"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "98b06ae8cbe3085427e74861e918c06d4445e11bebf415711710238e532e6897",
+  "itemIds": [
+    "exam-study:8f6fd7993cbdd8d54ba48fcfeab5e5eb"
+  ]
+}

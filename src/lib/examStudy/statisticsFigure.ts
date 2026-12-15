@@ -7,6 +7,7 @@ type Point = [number, number];
 export function isStatisticsFigure(spec: Spec) {
   const elementary = spec.version === "elem-1";
   return (
+    (spec.version === 2 && spec.kind === "boxPlot") ||
     (elementary &&
       (spec.kind === "table" ||
         spec.kind === "histogram" ||
@@ -190,6 +191,26 @@ function readInk(svg: string, scatter: boolean) {
   return { width, height, labels: bounds, lines, boxes, dots, curves };
 }
 type Ink = NonNullable<ReturnType<typeof readInk>>;
+
+function takeSegment(
+  strokes: string[],
+  a: number,
+  b: number,
+  c: number,
+  d: number,
+  weight: number,
+) {
+  const index = strokes.findIndex(
+    (tag) =>
+      num(tag, "stroke-width") === weight &&
+      !attr(tag, "stroke-dasharray") &&
+      at(point(tag, "x1", "y1"), a, b) &&
+      at(point(tag, "x2", "y2"), c, d),
+  );
+  if (index < 0) return false;
+  strokes.splice(index, 1);
+  return true;
+}
 
 function tableMatches(
   { headers, rows, align }: Spec,
@@ -473,18 +494,13 @@ function scatterMatches(
   const px = (x: number) => left + (x / xMax) * (right - left);
   const py = (y: number) => bottom - (y / yMax) * (bottom - top);
   const strokes = [...lines];
-  function segment(a: number, b: number, c: number, d: number, weight: number) {
-    const i = strokes.findIndex(
-      (tag) =>
-        num(tag, "stroke-width") === weight &&
-        !attr(tag, "stroke-dasharray") &&
-        at(point(tag, "x1", "y1"), a, b) &&
-        at(point(tag, "x2", "y2"), c, d),
-    );
-    if (i < 0) return false;
-    strokes.splice(i, 1);
-    return true;
-  }
+  const segment = (
+    a: number,
+    b: number,
+    c: number,
+    d: number,
+    weight: number,
+  ) => takeSegment(strokes, a, b, c, d, weight);
   const hasLabel = (
     text: string,
     anchor: SvgLabel["anchor"],
@@ -546,6 +562,124 @@ function scatterMatches(
   );
 }
 
+function boxPlotMatches(
+  spec: Spec,
+  { width, height, labels, lines, boxes, dots, curves }: Ink,
+) {
+  const { axisMin, axisMax, axisStep, series2, xLabel } = spec;
+  if (
+    typeof axisMin !== "number" ||
+    typeof axisMax !== "number" ||
+    typeof axisStep !== "number" ||
+    ![axisMin, axisMax, axisStep].every(Number.isInteger) ||
+    axisMin < 0 ||
+    axisMax <= axisMin ||
+    axisStep <= 0 ||
+    (axisMax - axisMin) % axisStep !== 0 ||
+    spec.axisLabelStep !== undefined ||
+    spec.xLabelPosition !== "below" ||
+    typeof xLabel !== "string" ||
+    !xLabel ||
+    typeof series2 !== "object" ||
+    series2 === null ||
+    dots.length ||
+    curves.length ||
+    boxes.length !== 2
+  )
+    return false;
+
+  const axes = lines.filter((tag) => num(tag, "stroke-width") === 1);
+  if (axes.length !== 1) return false;
+  const [left, baseline] = point(axes[0], "x1", "y1");
+  const [right, endY] = point(axes[0], "x2", "y2");
+  const intervals = (axisMax - axisMin) / axisStep;
+  if (
+    !(
+      left > 0 &&
+      right > left &&
+      right < width &&
+      baseline > 80 &&
+      baseline + 32 < height
+    ) ||
+    !near(baseline, endY) ||
+    labels.length !== intervals + 4
+  )
+    return false;
+
+  const px = (value: number) =>
+    left + ((value - axisMin) * (right - left)) / (axisMax - axisMin);
+  const strokes = [...lines];
+  const segment = (
+    a: number,
+    b: number,
+    c: number,
+    d: number,
+    weight: number,
+  ) => takeSegment(strokes, a, b, c, d, weight);
+  const hasLabel = (
+    text: string,
+    anchor: SvgLabel["anchor"],
+    x: number,
+    y: number,
+  ) =>
+    labels.some(
+      (label) =>
+        label.text === text &&
+        label.anchor === anchor &&
+        at([label.x, label.y], x, y),
+    );
+  if (
+    !segment(left, baseline, right, baseline, 1) ||
+    !hasLabel(xLabel, "middle", (left + right) / 2, baseline + 32)
+  )
+    return false;
+  for (let i = 0; i <= intervals; i++) {
+    const value = axisMin + i * axisStep;
+    const x = px(value);
+    if (
+      !segment(x, baseline, x, baseline + 4, 0.9) ||
+      !hasLabel(String(value), "middle", x, baseline + 14)
+    )
+      return false;
+  }
+
+  // Box, cap and row heights from the elementary renderer's box-plot layout.
+  const matched = [spec, series2 as Spec].every(({ values, label }, index) => {
+    if (
+      typeof label !== "string" ||
+      !label ||
+      !Array.isArray(values) ||
+      values.length !== 5 ||
+      !values.every(
+        (value, i) =>
+          typeof value === "number" &&
+          Number.isFinite(value) &&
+          value >= axisMin &&
+          value <= axisMax &&
+          (i === 0 || value > values[i - 1]),
+      )
+    )
+      return false;
+    const [minimum, q1, median, q3, maximum] = values.map(px);
+    const y = baseline - (index === 0 ? 60 : 20);
+    const box = boxes[index];
+    return (
+      hasLabel(label, "end", left - 8, y) &&
+      at(point(box, "x", "y"), q1, y - 10) &&
+      at(point(box, "width", "height"), q3 - q1, 20) &&
+      num(box, "rx") === 0 &&
+      num(box, "stroke-width") === 1.4 &&
+      attr(box, "fill") === "#ffffff" &&
+      segment(minimum, y, q1, y, 1.3) &&
+      segment(q3, y, maximum, y, 1.3) &&
+      segment(minimum, y - 6, minimum, y + 6, 1.3) &&
+      segment(maximum, y - 6, maximum, y + 6, 1.3) &&
+      segment(median, y - 10, median, y + 10, 1.4)
+    );
+  });
+  return matched && strokes.length === 0;
+}
+
 /** The family solver already checked the exact source spec. Check the
  * independent stored drawing against those givens, including repeated cells
  * and the series legend. These figures have no v2 labels/points arrays. */
@@ -554,6 +688,7 @@ export function matchesStatisticsFigure(spec: Spec, svg: string) {
   const ink = readInk(svg, spec.kind === "scatterPlot");
   if (!ink) return false;
   if (spec.kind === "scatterPlot") return scatterMatches(spec, ink);
+  if (spec.kind === "boxPlot") return boxPlotMatches(spec, ink);
   return spec.kind === "table"
     ? tableMatches(spec, ink)
     : chartMatches(spec, ink);

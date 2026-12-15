@@ -1,0 +1,20 @@
+[
+  {
+    "unit": "J30701",
+    "section": "대푯값과 산포도",
+    "rows": 324,
+    "familyCount": 40
+  },
+  {
+    "unit": "J30702",
+    "section": "산점도와 상관관계",
+    "rows": 261,
+    "familyCount": 29
+  },
+  {
+    "unit": "J30703",
+    "section": "상자그림",
+    "rows": 282,
+    "familyCount": 27
+  }
+]

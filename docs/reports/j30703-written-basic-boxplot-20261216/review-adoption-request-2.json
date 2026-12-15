@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 12,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-basic-box-full-and-middle-spread"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "163ee5926764a078dea0a6a63b8eb8a59afa520cc0583abd2e63c70337eb67a5",
+  "itemIds": [
+    "exam-study:e88797c55f2d8ef70a270b42d257d21b"
+  ]
+}
