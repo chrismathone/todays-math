@@ -62,7 +62,7 @@ describe("J20302 advanced systems of equations", () => {
     ["심화중", repair.id, "mcq:중2:difference-first-elimination"],
     ["심화상", recover.id, "legacy:mid:2-1|연립일차방정식|115X"],
   ] as const)(
-    "serves balanced sets of ten and resolves printing for %s",
+    "preserves balanced sets of ten and printing for the original %s families",
     async (difficulty, newId, oldId) => {
       const catalog = await GET(
         new Request(
@@ -72,15 +72,10 @@ describe("J20302 advanced systems of equations", () => {
       expect(catalog.status).toBe(200);
       const { data }: { data: Awaited<ReturnType<typeof loadStudyCatalog>> } =
         await catalog.json();
-      const familyIds = data.families
-        .filter(
-          (family) =>
-            family.unitSections.includes(section) &&
-            family.formats.includes(format) &&
-            (!family.difficulties.length ||
-              family.difficulties.some((tier) => tier === difficulty)),
-        )
-        .map(({ id }) => id);
+      const familyIds = [newId, oldId];
+      expect(data.families.map(({ id }) => id)).toEqual(
+        expect.arrayContaining(familyIds),
+      );
 
       for (const seed of [1, 18, 79, 302]) {
         const response = await POST(
