@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T22:07:14.050Z",
+  "unitCode": "J30501",
+  "totalLessonRowsCompared": 303,
+  "sharedBasicWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m3-lesson-sides"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m3-basic-trig-tangent-reference-record",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m3-basic-trig-tangent-angle-match",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

@@ -1,0 +1,310 @@
+{
+  "questions": [
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "두 직각변이 분자와 분모에 적힌 순서에서 기준각을 역으로 찾는다. 다른 예각을 기준으로 삼으면 두 직각변의 역할이 서로 바뀐다."
+      ],
+      "content": "직각삼각형 $\\triangle \\mathrm{ABC}$에서 $\\angle \\mathrm{ACB}=90^{\\circ}$, $\\overline{\\mathrm{AC}}=28$, $\\overline{\\mathrm{BC}}=96$이다. 기준각을 적지 않은 탄젠트 기록에 $\\tan x=\\frac{\\overline{\\mathrm{AC}}}{\\overline{\\mathrm{BC}}}$가 남아 있다. 기록을 보고 두 예각 $\\angle \\mathrm{BAC}$와 $\\angle \\mathrm{ABC}$ 중 $x$를 골라 그 이유를 설명하고, 두 예각의 탄젠트를 각각 구하시오.",
+      "answer": "기준각 $x$는 $\\angle \\mathrm{ABC}$이다. $\\tan\\angle \\mathrm{BAC}=\\frac{24}{7}$, $\\tan\\angle \\mathrm{ABC}=\\frac{7}{24}$이다.",
+      "solution": "탄젠트는 기준각에 마주 보는 직각변의 길이를 그 각에 붙은 직각변의 길이로 나눈 비이다.\n기록의 분자는 $\\overline{\\mathrm{AC}}$의 길이이고 분모는 $\\overline{\\mathrm{BC}}$의 길이이다. 변 $\\overline{\\mathrm{AC}}$와 마주 보며 변 $\\overline{\\mathrm{BC}}$를 끼고 있는 예각은 $\\angle \\mathrm{ABC}$이므로 이 각이 기준각 $x$이다.\n다른 예각인 $\\angle \\mathrm{BAC}$를 기준으로 하면 마주 보는 직각변은 $\\overline{\\mathrm{BC}}$가 되고, 그 각에 붙은 직각변은 $\\overline{\\mathrm{AC}}$가 된다.\n따라서 $\\tan\\angle \\mathrm{BAC}=\\frac{\\overline{\\mathrm{BC}}}{\\overline{\\mathrm{AC}}}=\\frac{96}{28}=\\frac{24}{7}$이고 $\\tan\\angle \\mathrm{ABC}=\\frac{\\overline{\\mathrm{AC}}}{\\overline{\\mathrm{BC}}}=\\frac{28}{96}=\\frac{7}{24}$이다. 두 직각변의 길이가 다르므로 두 값도 서로 다르다.\n기준각 $x$는 $\\angle \\mathrm{ABC}$이다. $\\tan\\angle \\mathrm{BAC}=\\frac{24}{7}$, $\\tan\\angle \\mathrm{ABC}=\\frac{7}{24}$이다.",
+      "parameters": {
+        "horizontal": 28,
+        "vertical": 96,
+        "fromA": false
+      },
+      "figureSpec": {
+        "version": 2,
+        "style": {
+          "padding": 15,
+          "font_size": 17
+        },
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            49,
+            -168
+          ],
+          "C": [
+            49,
+            0
+          ]
+        },
+        "segments": {
+          "AB": [
+            "A",
+            "B"
+          ],
+          "AC": [
+            "A",
+            "C"
+          ],
+          "BC": [
+            "B",
+            "C"
+          ]
+        },
+        "labels": {
+          "A": {
+            "text": "A",
+            "position": "SW"
+          },
+          "B": {
+            "text": "B",
+            "position": "NE"
+          },
+          "C": {
+            "text": "C",
+            "position": "SE"
+          }
+        },
+        "angles": {
+          "rightC": {
+            "vertex": "C",
+            "points": [
+              "A",
+              "B"
+            ],
+            "right": true,
+            "radius": 11
+          }
+        }
+      },
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "기록의 분자는 $\\overline{\\mathrm{AC}}$의 길이이고 분모는 $\\overline{\\mathrm{BC}}$의 길이이다. 변 $\\overline{\\mathrm{AC}}$와 마주 보며 변 $\\overline{\\mathrm{BC}}$를 끼고 있는 예각은 $\\angle \\mathrm{ABC}$이므로 이 각이 기준각 $x$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "먼저 분자에 적힌 변과 마주 보는 각을 찾아 분모의 변이 그 예각에 붙는지 확인해도 된다."
+            ],
+            "errors": [
+              "탄젠트의 분모를 빗변으로 보았다."
+            ],
+            "scoring": {
+              "full": "기록의 분자는 $\\overline{\\mathrm{AC}}$의 길이이고 분모는 $\\overline{\\mathrm{BC}}$의 길이이다. 변 $\\overline{\\mathrm{AC}}$와 마주 보며 변 $\\overline{\\mathrm{BC}}$를 끼고 있는 예각은 $\\angle \\mathrm{ABC}$이므로 이 각이 기준각 $x$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "기록의 분자와 분모 중 하나가 기준각에 대해 어떤 변을 나타내는지 밝혔다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "따라서 $\\tan\\angle \\mathrm{BAC}=\\frac{\\overline{\\mathrm{BC}}}{\\overline{\\mathrm{AC}}}=\\frac{96}{28}=\\frac{24}{7}$이고 $\\tan\\angle \\mathrm{ABC}=\\frac{\\overline{\\mathrm{AC}}}{\\overline{\\mathrm{BC}}}=\\frac{28}{96}=\\frac{7}{24}$이다. 두 직각변의 길이가 다르므로 두 값도 서로 다르다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "기준각을 바꾸면 직각변의 역할이 서로 바뀌므로 앞에서 구한 값의 역수를 써도 된다."
+            ],
+            "errors": [
+              "기준각을 바꾼 뒤에도 같은 변의 길이를 분자에 넣었다."
+            ],
+            "scoring": {
+              "full": "따라서 $\\tan\\angle \\mathrm{BAC}=\\frac{\\overline{\\mathrm{BC}}}{\\overline{\\mathrm{AC}}}=\\frac{96}{28}=\\frac{24}{7}$이고 $\\tan\\angle \\mathrm{ABC}=\\frac{\\overline{\\mathrm{AC}}}{\\overline{\\mathrm{BC}}}=\\frac{28}{96}=\\frac{7}{24}$이다. 두 직각변의 길이가 다르므로 두 값도 서로 다르다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "두 예각 중 하나의 탄젠트를 바르게 구했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "기준각 $x$는 $\\angle \\mathrm{ABC}$이다. $\\tan\\angle \\mathrm{BAC}=\\frac{24}{7}$, $\\tan\\angle \\mathrm{ABC}=\\frac{7}{24}$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:4774fd437e73b49b68c8a4fca639458e",
+      "familyId": "reasoning-m3-basic-trig-tangent-reference-record",
+      "familyVersion": "1-2294ffd00e0a",
+      "title": "탄젠트 기록에서 빠진 기준각 복원하기",
+      "course": "중3",
+      "unitSections": [
+        "삼각비의 뜻"
+      ],
+      "logicalKey": "reasoning-m3-basic-trig-tangent-reference-record@1-2294ffd00e0a:{\"fromA\":false,\"horizontal\":28,\"vertical\":96}",
+      "contentDigest": "bd50a129bde1bc4af2071338c0ee5b5552fdcec2a13fcbb8f29f7b71c688a47d",
+      "seed": 31,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": "<svg viewBox=\"0 0 106.729 225.185\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"106.729\" height=\"225.185\" fill=\"#ffffff\" />\n  <g>\n    <line x1=\"28.983\" y1=\"196.779\" x2=\"77.983\" y2=\"28.779\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"28.983\" y1=\"196.779\" x2=\"77.983\" y2=\"196.779\" stroke=\"#111111\" stroke-width=\"1.9\" />\n    <line x1=\"77.983\" y1=\"28.779\" x2=\"77.983\" y2=\"196.779\" stroke=\"#111111\" stroke-width=\"1.9\" />\n  </g>\n  <g>\n    <path d=\"M 71.933 196.779 L 71.933 190.729 L 77.983 190.729\" fill=\"none\" stroke=\"#111111\" stroke-width=\"0.72\" />\n  </g>\n  <g>\n    <g data-label=\"A\" data-anchor=\"middle\" data-x=\"21.375\" data-y=\"209.828\" data-base=\"209.828\" data-px=\"28.983\" data-py=\"196.779\" data-fs=\"17.000\" data-w=\"12.750\" data-a=\"12.172\" data-d=\"0.000\" transform=\"translate(15.000 209.828) scale(0.017000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"41\" d=\"M255 0Q240 3 140 3Q48 3 39 0H32V46H47Q119 49 139 88Q140 91 192 245T295 553T348 708Q351 716 366 716H376Q396 715 400 709Q402 707 508 390L617 67Q624 54 636 51T687 46H717V0H708Q699 3 581 3Q458 3 437 0H427V46H440Q510 46 510 64Q510 66 486 138L462 209H229L209 150Q189 91 189 85Q189 72 209 59T259 46H264V0H255ZM447 255L345 557L244 256Q244 255 345 255H447Z\"></path></g></g></g></g></g>\n    <g data-label=\"B\" data-anchor=\"middle\" data-x=\"85.592\" data-y=\"26.611\" data-base=\"26.611\" data-px=\"77.983\" data-py=\"28.779\" data-fs=\"17.000\" data-w=\"12.036\" data-a=\"11.611\" data-d=\"0.000\" transform=\"translate(79.574 26.611) scale(0.017000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"42\" d=\"M131 622Q124 629 120 631T104 634T61 637H28V683H229H267H346Q423 683 459 678T531 651Q574 627 599 590T624 512Q624 461 583 419T476 360L466 357Q539 348 595 302T651 187Q651 119 600 67T469 3Q456 1 242 0H28V46H61Q103 47 112 49T131 61V622ZM511 513Q511 560 485 594T416 636Q415 636 403 636T371 636T333 637Q266 637 251 636T232 628Q229 624 229 499V374H312L396 375L406 377Q410 378 417 380T442 393T474 417T499 456T511 513ZM537 188Q537 239 509 282T430 336L329 337H229V200V116Q229 57 234 52Q240 47 334 47H383Q425 47 443 53Q486 67 511 104T537 188Z\"></path></g></g></g></g></g>\n    <g data-label=\"C\" data-anchor=\"middle\" data-x=\"85.592\" data-y=\"209.828\" data-base=\"209.828\" data-px=\"77.983\" data-py=\"196.779\" data-fs=\"17.000\" data-w=\"12.274\" data-a=\"11.985\" data-d=\"0.357\" transform=\"translate(79.455 209.828) scale(0.017000)\"><g fill=\"#111111\" stroke=\"none\" transform=\"scale(1,-1)\"><g data-mml-node=\"math\"><g data-mml-node=\"TeXAtom\" data-mjx-texclass=\"ORD\"><g data-mml-node=\"mi\"><path data-c=\"43\" d=\"M56 342Q56 428 89 500T174 615T283 681T391 705Q394 705 400 705T408 704Q499 704 569 636L582 624L612 663Q639 700 643 704Q644 704 647 704T653 705H657Q660 705 666 699V419L660 413H626Q620 419 619 430Q610 512 571 572T476 651Q457 658 426 658Q322 658 252 588Q173 509 173 342Q173 221 211 151Q232 111 263 84T328 45T384 29T428 24Q517 24 571 93T626 244Q626 251 632 257H660L666 251V236Q661 133 590 56T403 -21Q262 -21 159 83T56 342Z\"></path></g></g></g></g></g>\n  </g>\n</svg>"
+    },
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "두 직각변의 비를 비교하고, 그 비가 같으면 끼인 직각을 이용한 닮음으로 예각의 같음을 설명한다."
+      ],
+      "content": "두 직각삼각형 $\\triangle \\mathrm{ABC}$와 $\\triangle \\mathrm{DEF}$에서 $\\angle \\mathrm{ACB}=\\angle \\mathrm{DFE}=90^{\\circ}$이다. $\\overline{\\mathrm{AC}}=7$, $\\overline{\\mathrm{BC}}=24$, $\\overline{\\mathrm{DF}}=14$, $\\overline{\\mathrm{EF}}=48$이다. 예각 $\\angle \\mathrm{BAC}$와 $\\angle \\mathrm{EDF}$의 탄젠트를 각각 구하시오. 두 변의 비와 삼각형의 닮음을 근거로 두 예각의 크기가 같은지도 설명하시오.",
+      "answer": "$\\tan\\angle \\mathrm{BAC}=\\frac{24}{7}$, $\\tan\\angle \\mathrm{EDF}=\\frac{24}{7}$이다. 두 예각의 크기는 서로 같다.",
+      "solution": "두 삼각형에서 직각의 위치를 확인하고 각 기준각의 맞은편 직각변과 그 각에 붙은 직각변을 짝지어 읽는다.\n$\\angle \\mathrm{BAC}$의 탄젠트는 $\\tan\\angle \\mathrm{BAC}=\\frac{\\overline{\\mathrm{BC}}}{\\overline{\\mathrm{AC}}}=\\frac{24}{7}$이다. $\\angle \\mathrm{EDF}$의 탄젠트는 $\\tan\\angle \\mathrm{EDF}=\\frac{\\overline{\\mathrm{EF}}}{\\overline{\\mathrm{DF}}}=\\frac{48}{14}=\\frac{24}{7}$이다.\n두 직각변의 비를 비교하면 $24\\times14=336$이고 $48\\times7=336$이므로 두 탄젠트는 같다.\n대응하는 직각변끼리의 길이의 비도 $\\frac{\\overline{\\mathrm{DF}}}{\\overline{\\mathrm{AC}}}=2$와 $\\frac{\\overline{\\mathrm{EF}}}{\\overline{\\mathrm{BC}}}=2$로 같다. 그 두 변이 이루는 각은 모두 직각이므로 두 삼각형은 $\\mathrm{SAS}$ 닮음이다. $\\angle \\mathrm{BAC}$와 $\\angle \\mathrm{EDF}$는 대응하는 각이므로 크기가 같다.\n$\\tan\\angle \\mathrm{BAC}=\\frac{24}{7}$, $\\tan\\angle \\mathrm{EDF}=\\frac{24}{7}$이다. 두 예각의 크기는 서로 같다.",
+      "parameters": {
+        "a": 7,
+        "b": 24,
+        "c": 14,
+        "d": 48
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "$\\angle \\mathrm{BAC}$의 탄젠트는 $\\tan\\angle \\mathrm{BAC}=\\frac{\\overline{\\mathrm{BC}}}{\\overline{\\mathrm{AC}}}=\\frac{24}{7}$이다. $\\angle \\mathrm{EDF}$의 탄젠트는 $\\tan\\angle \\mathrm{EDF}=\\frac{\\overline{\\mathrm{EF}}}{\\overline{\\mathrm{DF}}}=\\frac{48}{14}=\\frac{24}{7}$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "관련 직각변 두 개의 길이의 비를 적고 약분해도 된다."
+            ],
+            "errors": [
+              "기준각에 붙은 직각변을 분자로 놓았다."
+            ],
+            "scoring": {
+              "full": "$\\angle \\mathrm{BAC}$의 탄젠트는 $\\tan\\angle \\mathrm{BAC}=\\frac{\\overline{\\mathrm{BC}}}{\\overline{\\mathrm{AC}}}=\\frac{24}{7}$이다. $\\angle \\mathrm{EDF}$의 탄젠트는 $\\tan\\angle \\mathrm{EDF}=\\frac{\\overline{\\mathrm{EF}}}{\\overline{\\mathrm{DF}}}=\\frac{48}{14}=\\frac{24}{7}$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "한 예각의 탄젠트를 바르게 구했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "대응하는 직각변끼리의 길이의 비도 $\\frac{\\overline{\\mathrm{DF}}}{\\overline{\\mathrm{AC}}}=2$와 $\\frac{\\overline{\\mathrm{EF}}}{\\overline{\\mathrm{BC}}}=2$로 같다. 그 두 변이 이루는 각은 모두 직각이므로 두 삼각형은 $\\mathrm{SAS}$ 닮음이다. $\\angle \\mathrm{BAC}$와 $\\angle \\mathrm{EDF}$는 대응하는 각이므로 크기가 같다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "같은 방향에 놓이도록 두 삼각형을 돌려 대응하는 각과 변을 짝지어도 된다."
+            ],
+            "errors": [
+              "직각삼각형이라는 사실만으로 바로 닮음이라고 했다."
+            ],
+            "scoring": {
+              "full": "대응하는 직각변끼리의 길이의 비도 $\\frac{\\overline{\\mathrm{DF}}}{\\overline{\\mathrm{AC}}}=2$와 $\\frac{\\overline{\\mathrm{EF}}}{\\overline{\\mathrm{BC}}}=2$로 같다. 그 두 변이 이루는 각은 모두 직각이므로 두 삼각형은 $\\mathrm{SAS}$ 닮음이다. $\\angle \\mathrm{BAC}$와 $\\angle \\mathrm{EDF}$는 대응하는 각이므로 크기가 같다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "대응하는 두 쌍의 길이의 비가 같음을 확인하거나, 끼인 직각을 이용하는 닮음 조건을 밝혔다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "$\\tan\\angle \\mathrm{BAC}=\\frac{24}{7}$, $\\tan\\angle \\mathrm{EDF}=\\frac{24}{7}$이다. 두 예각의 크기는 서로 같다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:c1f24e188ae470eff4354e0ab5800525",
+      "familyId": "reasoning-m3-basic-trig-tangent-angle-match",
+      "familyVersion": "1-34e67d21dadf",
+      "title": "두 직각삼각형의 탄젠트로 예각 비교하기",
+      "course": "중3",
+      "unitSections": [
+        "삼각비의 뜻"
+      ],
+      "logicalKey": "reasoning-m3-basic-trig-tangent-angle-match@1-34e67d21dadf:{\"a\":7,\"b\":24,\"c\":14,\"d\":48}",
+      "contentDigest": "2c6ae2e4398890302a422f3ae1ff7b2d061049e90b49b9fe51b78820788ccdc3",
+      "seed": 24,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    }
+  ]
+}

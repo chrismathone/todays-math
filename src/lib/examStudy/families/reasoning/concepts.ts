@@ -309,6 +309,14 @@ export const g6SpatialAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m3-basic-trig-tangent-reference-record": [
+    "m3-05-01-c3",
+    "m3-05-01-c6",
+  ],
+  "reasoning-m3-basic-trig-tangent-angle-match": [
+    "m3-05-01-c3",
+    "m3-05-01-c7",
+  ],
   "reasoning-m3-basic-chord-midpoint-and-radius": [
     "m3-06-01-c2",
     "m3-06-01-c7",
