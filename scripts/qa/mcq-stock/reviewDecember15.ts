@@ -28,6 +28,7 @@ import {
   december15EighthConstructions,
   december15NinthConstructions,
   december15TenthConstructions,
+  december15EleventhConstructions,
 } from "@/lib/examStudy/choiceStock/stockConstructions";
 import {
   candidateId,
@@ -51,6 +52,7 @@ import seventhDecemberManifest from "../../../src/lib/examStudy/choiceStock/revi
 import eighthDecemberManifest from "../../../src/lib/examStudy/choiceStock/review-manifest-middle-20261215-round8.json";
 import ninthDecemberManifest from "../../../src/lib/examStudy/choiceStock/review-manifest-middle-20261215-round9.json";
 import tenthDecemberManifest from "../../../src/lib/examStudy/choiceStock/review-manifest-middle-20261215-round10.json";
+import eleventhDecemberManifest from "../../../src/lib/examStudy/choiceStock/review-manifest-middle-20261215-round11.json";
 import { readChoiceStockManifest } from "@/lib/examStudy/choiceStock/manifest";
 
 const variant = 0;
@@ -162,6 +164,23 @@ const batches = [
       seventhDecemberManifest,
       eighthDecemberManifest,
       ninthDecemberManifest,
+    ],
+  },
+  {
+    flag: "--round=11",
+    seed: "middle-choice-20261215-round11",
+    families: december15EleventhConstructions,
+    prior: [
+      firstDecemberManifest,
+      secondDecemberManifest,
+      thirdDecemberManifest,
+      fourthDecemberManifest,
+      fifthDecemberManifest,
+      sixthDecemberManifest,
+      seventhDecemberManifest,
+      eighthDecemberManifest,
+      ninthDecemberManifest,
+      tenthDecemberManifest,
     ],
   },
 ];
@@ -441,6 +460,7 @@ async function main() {
       eighthDecemberManifest,
       ninthDecemberManifest,
       tenthDecemberManifest,
+      eleventhDecemberManifest,
     ].map((raw) => {
       const manifest = readChoiceStockManifest(raw);
       return [
