@@ -1,0 +1,14 @@
+[
+  {
+    "id": "mcq:중1:frequency-polygon-max-disjoint-symmetric-pairs",
+    "localAndLoopbackSvgMatch": true,
+    "printInputSvgMatches": true,
+    "svgSha256": "61b2ad4e8ecac27f6ca640b29e938d6786400189837561e36dbfa1b24f676a63"
+  },
+  {
+    "id": "mcq:중1:frequency-polygon-count-rank-trims",
+    "localAndLoopbackSvgMatch": true,
+    "printInputSvgMatches": true,
+    "svgSha256": "403ef0e8c8ba9c76143c5ce63c0131511e52c6fa1d2e51feca3c17c61a2a7006"
+  }
+]
