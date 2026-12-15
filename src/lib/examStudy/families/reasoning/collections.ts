@@ -134,6 +134,7 @@ function compile(source: Sources) {
     ...source.m3BasicTrigMeaning,
     ...source.m3BasicInscribedAngle,
     ...source.m3BasicCircleTangent,
+    ...source.m3BasicScatterplot,
     ...source.m1LowerParallelLines,
     ...source.m2LowerLessons,
     ...source.m2LowerInequalityApplications,
