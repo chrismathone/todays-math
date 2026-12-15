@@ -262,6 +262,10 @@ export function createReasoningFamily(
   return {
     id,
     practiceGroup: "reasoning",
+    ...(author.directSelectionOnly && {
+      directSelectionOnly: true,
+      recipeScopedVersion: true,
+    }),
     version: `1-${sha256({ id, grade, section, title, difficulty, insight, cases }).slice(0, 12)}`,
     title,
     course: grade,

@@ -123,6 +123,7 @@ function compile(source: Sources) {
     ...source.m1LowerLessons,
     ...source.m2LowerLessons,
     ...source.m3LowerLessons,
+    ...source.m3LowerFactorizationApplications,
     ...source.m3AccessLessons,
     ...source.m1AccessLessons,
     ...source.m2AccessLessons,

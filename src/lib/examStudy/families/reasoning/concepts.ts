@@ -875,6 +875,11 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m1EquationsAnchors,
     ...g6SpatialAnchors,
     ...m3ReachAnchors,
+    "reasoning-m3-lower-regrouped-product-bounds": ["m3-02-03-c4"],
+    "reasoning-m3-lower-rectangle-extension-from-area-polynomials": [
+      "m3-02-03-c4",
+      "m3-02-03-c5",
+    ],
     ...m3RangeAnchors,
     ...m3LayersAnchors,
     ...m3SpreadAnchors,
