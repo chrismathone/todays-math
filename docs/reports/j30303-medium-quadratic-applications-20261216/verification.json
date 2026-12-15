@@ -1,0 +1,22 @@
+{
+  "releaseCount": 547,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 8,
+  "existingCompared": 246,
+  "comparisons": 503808,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중3:quadratic-applications-sliding-rod-two-pythagorean-equations",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 52,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중3:quadratic-applications-periods-from-common-flash-and-count",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 556,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}

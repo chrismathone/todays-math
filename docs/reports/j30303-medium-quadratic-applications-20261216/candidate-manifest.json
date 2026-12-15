@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T22:25:22.639Z",
+  "entries": [
+    {
+      "id": "mcq-stock-2c4330b2847b6368681ec22224b81584d98dcdeb730e3e1c57a126ff4bcaed16",
+      "candidateDigest": "6fe8ecc08998dbe67dc0a858df4e90bce01e9aeec989e080e9a626fff58d24e1",
+      "proofDigest": "91664a835fe153c3766a9008b25df55c2c3a2733b65551c004eb56cbbe784b3d",
+      "unit": {
+        "id": "f7cf8f63-e727-4923-b46b-091804472a32",
+        "grade": "중3",
+        "chapter": "3. 이차방정식",
+        "section": "이차방정식의 활용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:quadratic-applications-periods-from-common-flash-and-count",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-bd6cfce1aa1ad627ac8b99c9f111642017f61fd8ce1e4682b1975abf547dc0d9",
+      "candidateDigest": "18be316a018e44581a20a22b860640605f82051bf8bb07278e67701453dd3387",
+      "proofDigest": "7dfbdc7a86c1a1a5f34cfecfd9b002771ae8fa9edc1bb56b2e104233058e8bd2",
+      "unit": {
+        "id": "f7cf8f63-e727-4923-b46b-091804472a32",
+        "grade": "중3",
+        "chapter": "3. 이차방정식",
+        "section": "이차방정식의 활용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:quadratic-applications-sliding-rod-two-pythagorean-equations",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "12828091ec5d277bd69b8bd4afb4768b3e6af71e43aaeb3b7aad8666208659e1"
+}

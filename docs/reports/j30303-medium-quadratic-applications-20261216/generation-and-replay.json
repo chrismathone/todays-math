@@ -1,0 +1,100 @@
+{
+  "baseline": "708ea8778",
+  "lesson": "J30303",
+  "selectionLimitPerFamily": 4,
+  "beforeSeed18": {
+    "counts": {
+      "mcq:중3:rectangle-change-original-perimeter": 4
+    },
+    "printDigest": "cf46dbf1fcf3c6a6a847230a882fe1709ca6fa2deb61a0928a24633d39f4a860"
+  },
+  "batches": {
+    "new": {
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        54,
+        79,
+        302,
+        20261215,
+        2147483647
+      ],
+      "completeSheets": 24,
+      "patterns": {
+        "3/3/4": 22,
+        "2/4/4": 2
+      },
+      "seed18": {
+        "counts": {
+          "mcq:중3:quadratic-applications-periods-from-common-flash-and-count": 3,
+          "mcq:중3:quadratic-applications-sliding-rod-two-pythagorean-equations": 3,
+          "mcq:중3:rectangle-change-original-perimeter": 4
+        },
+        "printDigest": "211562f0f9dabe30755407649faffd4e967291e0e18e64ebc7b2536eea592420"
+      }
+    },
+    "new-balanced": {
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        54,
+        79,
+        302,
+        20261215,
+        2147483647
+      ],
+      "completeSheets": 24,
+      "patterns": {
+        "3/3/4": 24
+      },
+      "seed18": {
+        "counts": {
+          "mcq:중3:quadratic-applications-periods-from-common-flash-and-count": 3,
+          "mcq:중3:quadratic-applications-sliding-rod-two-pythagorean-equations": 3,
+          "mcq:중3:rectangle-change-original-perimeter": 4
+        },
+        "printDigest": "3f9466fe130fe75101a1228fda7d685d1e924e3df50ad452af18ea5b0eb18d26"
+      }
+    }
+  },
+  "oldRecipeByteHashes": {
+    "ordinary": "9c9a2284ea5d5f7e5e2c9f57341b6f7571f495c1391634db767a16d91615ffad",
+    "balanced": "83440b69b9d4cc2b1d0b30a22fba52b1a002849047eabfb920f31eeb0a222003"
+  },
+  "oldReplayStockCount": 547,
+  "oldReplayStockByteHash": "a9215579cc7258dad3ae83cdb2605521a2a2e2384fa390a4f0eefdbe39a4dce7"
+}
