@@ -1,0 +1,255 @@
+{
+  "questions": [
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "편차 제곱의 합과 부호 있는 편차의 합이 각각 무엇을 알려 주는지 이용해 개별 측정값을 판단한다."
+      ],
+      "content": "같은 단위로 잰 측정값이 가 자료와 나 자료에 각각 $4$개씩 있다. 두 자료의 평균은 모두 $19$이고, 분산은 가 자료가 $0$, 나 자료가 $16$이다. 모든 측정값이 같은 자료를 고르고 그 측정값을 구하시오. 다른 자료에는 $19$보다 큰 값과 작은 값이 각각 반드시 있는지 편차를 이용해 설명하시오.",
+      "answer": "가 자료의 모든 측정값은 $19$이다. 나 자료에는 $19$보다 큰 값과 작은 값이 각각 반드시 있다.",
+      "solution": "각 측정값에서 평균 $19$를 빼면 그 값의 편차가 된다. 분산은 편차를 제곱한 값들의 평균이다.\n가 자료의 편차 제곱의 합은 $0\\times4=0$이다. 각 제곱은 음수가 아니므로 합이 $0$이 되려면 모든 편차가 $0$이어야 한다. 따라서 모든 측정값은 평균인 $19$이다.\n나 자료의 편차 제곱의 합은 $16\\times4=64>0$이다. 따라서 $0$이 아닌 편차가 적어도 하나 있다.\n한 자료에서 편차의 합은 $0$이다. $0$이 아닌 편차가 있으므로 음의 편차가 없으면 합은 양수가 되고 양의 편차가 없으면 합은 음수가 된다. 합이 $0$이 되려면 양의 편차와 음의 편차가 모두 있어야 한다.\n가 자료의 모든 측정값은 $19$이다. 나 자료에는 $19$보다 큰 값과 작은 값이 각각 반드시 있다.",
+      "parameters": {
+        "count": 4,
+        "mean": 19,
+        "gaVariance": 0,
+        "naVariance": 16
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "가 자료의 편차 제곱의 합은 $0\\times4=0$이다. 각 제곱은 음수가 아니므로 합이 $0$이 되려면 모든 편차가 $0$이어야 한다. 따라서 모든 측정값은 평균인 $19$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "평균과 다른 값이 하나라도 있으면 편차 제곱의 합이 양수가 됨을 보여도 된다."
+            ],
+            "errors": [
+              "두 자료의 평균이 같다는 사실만으로 모든 값이 같다고 판단했다."
+            ],
+            "scoring": {
+              "full": "가 자료의 편차 제곱의 합은 $0\\times4=0$이다. 각 제곱은 음수가 아니므로 합이 $0$이 되려면 모든 편차가 $0$이어야 한다. 따라서 모든 측정값은 평균인 $19$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "편차 제곱의 합이 $0$임을 구했으나 각각의 편차가 왜 $0$인지 설명하지 못했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "한 자료에서 편차의 합은 $0$이다. $0$이 아닌 편차가 있으므로 음의 편차가 없으면 합은 양수가 되고 양의 편차가 없으면 합은 음수가 된다. 합이 $0$이 되려면 양의 편차와 음의 편차가 모두 있어야 한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "측정값이 모두 평균 이상이거나 모두 평균 이하라고 가정해 합으로 모순을 보여도 된다."
+            ],
+            "errors": [
+              "편차의 합과 편차 제곱의 합을 같은 값으로 보았다."
+            ],
+            "scoring": {
+              "full": "한 자료에서 편차의 합은 $0$이다. $0$이 아닌 편차가 있으므로 음의 편차가 없으면 합은 양수가 되고 양의 편차가 없으면 합은 음수가 된다. 합이 $0$이 되려면 양의 편차와 음의 편차가 모두 있어야 한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "편차의 합이 $0$임을 밝혔거나 두 부호 중 한 부호가 빠지면 합이 $0$일 수 없음을 설명했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "가 자료의 모든 측정값은 $19$이다. 나 자료에는 $19$보다 큰 값과 작은 값이 각각 반드시 있다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:be9cefb5407db36ae7ae822f0c503365",
+      "familyId": "reasoning-m3-basic-spread-zero-and-both-sides",
+      "familyVersion": "1-d60ad0401124",
+      "title": "분산으로 평균 양쪽의 측정값 판단하기",
+      "course": "중3",
+      "unitSections": [
+        "대푯값과 산포도"
+      ],
+      "logicalKey": "reasoning-m3-basic-spread-zero-and-both-sides@1-d60ad0401124:{\"count\":4,\"gaVariance\":0,\"mean\":19,\"naVariance\":16}",
+      "contentDigest": "59eaff703586b5c220bc0ca075969d743cc3c9f192abea1b343e180147dac14b",
+      "seed": 20,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    },
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "자료에서 앞뒤의 개수가 같게 나누려면 순위를, 같은 값으로 바꾸어 총합을 보존하려면 합계를 읽어야 한다."
+      ],
+      "content": "한 모둠의 다섯 날 종이 사용량은 차례로 $22, 12, 32, 18, 16$장이다. 실제 기록 중 그 값보다 적게 쓴 날과 많이 쓴 날의 수가 같은 기준값을 구하시오. 또한 다섯 날 사용량의 총합을 유지하면서 매일 같은 장수를 쓴다면 하루에 몇 장을 써야 하는지 구하시오. 평균, 중앙값, 분산 중 어느 값을 각 목적에 써야 하는지 이유와 함께 설명하시오.",
+      "answer": "적게 쓴 날과 많이 쓴 날의 수를 같게 하는 기준은 중앙값 $18$장이다. 총합을 유지하는 하루 사용량은 평균 $20$장이다.",
+      "solution": "적게 쓴 날과 많이 쓴 날의 수를 비교할 때는 기록을 작은 값부터 크기순으로 놓는다.\n크기순으로 정리하면 $12, 16, 18, 22, 32$이다. 가운데인 셋째 값 $18$장보다 작은 기록은 두 개이고 큰 기록도 두 개이다. 이 값이 중앙값이므로 날 수를 양쪽에 같게 나누는 기준이 된다.\n다섯 날의 사용량 합계는 $22+12+32+18+16=100$장이다. 합계를 바꾸지 않고 다섯 날에 똑같이 나누면 $\\frac{100}{5}=20$장이다. 총합을 유지하는 데 쓰이는 대푯값은 평균이다.\n분산은 사용량이 평균 주위에서 얼마나 흩어져 있는지를 나타낸다. 기록의 가운데 위치나 총합을 맞추는 기준은 각각 순위와 합계에서 구한다.\n적게 쓴 날과 많이 쓴 날의 수를 같게 하는 기준은 중앙값 $18$장이다. 총합을 유지하는 하루 사용량은 평균 $20$장이다.",
+      "parameters": {
+        "records": [
+          22,
+          12,
+          32,
+          18,
+          16
+        ]
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "크기순으로 정리하면 $12, 16, 18, 22, 32$이다. 가운데인 셋째 값 $18$장보다 작은 기록은 두 개이고 큰 기록도 두 개이다. 이 값이 중앙값이므로 날 수를 양쪽에 같게 나누는 기준이 된다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "각 기록을 기준으로 양쪽 날 수를 세어 두 수가 같은 기록을 찾아도 된다."
+            ],
+            "errors": [
+              "기록한 순서에서 가운데인 값을 중앙값으로 삼았다."
+            ],
+            "scoring": {
+              "full": "크기순으로 정리하면 $12, 16, 18, 22, 32$이다. 가운데인 셋째 값 $18$장보다 작은 기록은 두 개이고 큰 기록도 두 개이다. 이 값이 중앙값이므로 날 수를 양쪽에 같게 나누는 기준이 된다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "크기순으로 바르게 놓았거나 중앙값을 바르게 구했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "다섯 날의 사용량 합계는 $22+12+32+18+16=100$장이다. 합계를 바꾸지 않고 다섯 날에 똑같이 나누면 $\\frac{100}{5}=20$장이다. 총합을 유지하는 데 쓰이는 대푯값은 평균이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "같은 장수에 $5$를 곱한 결과가 총합이 되도록 구해도 된다."
+            ],
+            "errors": [
+              "중앙값을 다섯 번 더하면 원래의 총합이 된다고 생각했다."
+            ],
+            "scoring": {
+              "full": "다섯 날의 사용량 합계는 $22+12+32+18+16=100$장이다. 합계를 바꾸지 않고 다섯 날에 똑같이 나누면 $\\frac{100}{5}=20$장이다. 총합을 유지하는 데 쓰이는 대푯값은 평균이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "다섯 날의 사용량 합계를 바르게 구했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "적게 쓴 날과 많이 쓴 날의 수를 같게 하는 기준은 중앙값 $18$장이다. 총합을 유지하는 하루 사용량은 평균 $20$장이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:ebea0f919faf6041a463163be280771c",
+      "familyId": "reasoning-m3-basic-center-rank-and-total",
+      "familyVersion": "1-859485ad1d4d",
+      "title": "날 수의 균형과 총합 보존에 맞는 대푯값 고르기",
+      "course": "중3",
+      "unitSections": [
+        "대푯값과 산포도"
+      ],
+      "logicalKey": "reasoning-m3-basic-center-rank-and-total@1-859485ad1d4d:{\"records\":[22,12,32,18,16]}",
+      "contentDigest": "9e2f723ad277e8f64843ee5b8e902ec1ef5f3047dbc607fbff7c4d8ef1836af8",
+      "seed": 11,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    }
+  ]
+}
