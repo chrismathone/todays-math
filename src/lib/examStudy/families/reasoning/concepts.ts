@@ -756,6 +756,8 @@ export const m3CyclicAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m2ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m2-basic-system-distribution-sign-repair": ["m2-03-03-c1"],
+  "reasoning-m2-basic-system-isolate-after-collecting": ["m2-03-03-c1"],
   "reasoning-m2-reach-image-range": ["m2-02-01-c9", "m2-02-01-c10"],
   "reasoning-m2-reach-universal": ["m2-02-01-c9", "m2-02-01-c10"],
   "reasoning-m2-reach-recorded-mean": ["m2-02-04-c2", "m2-02-04-c3"],

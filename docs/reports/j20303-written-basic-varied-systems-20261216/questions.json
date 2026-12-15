@@ -1,0 +1,254 @@
+{
+  "questions": [
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "괄호 안의 음수에도 괄호 밖의 음수를 곱해 상수항의 부호를 고친다. 두 식의 같은 y항을 빼고 처음 식에 대입해 해를 확인한다."
+      ],
+      "content": "연립방정식의 첫째 식은 $-3(x-5)+y=49$이고, 둘째 식은 $x+y=8$이다. 민지는 첫째 식의 괄호를 풀어 $-3x-15+y=49$라고 썼다. 부호를 잘못 쓴 항을 찾아 고치고, 그 이유를 설명하시오. 고친 식을 이용해 가감법으로 연립방정식의 해를 구하시오.",
+      "answer": "고친 식은 $-3x+15+y=49$이고, 해는 $(x,y)=(-6.5,14.5)$이다.",
+      "solution": "분배법칙에 따라 괄호 안의 두 항에 각각 괄호 밖의 음수를 곱한다. $(-3)\\times(-5)=15$이므로 민지가 상수항에 쓴 값의 부호를 바꾸어야 한다. 따라서 첫째 식은 $-3x+15+y=49$이다.\n고친 첫째 식의 양변에서 $15$를 빼면 $-3x+y=34$이다. 둘째 식과 이 식에서 $y$의 계수가 같으므로 둘째 식에서 정리한 첫째 식을 빼면 $y$가 사라진다.\n$x-(-3x)=4x$이므로 $4x=8-34=-26$이다. 양변을 $x$의 계수로 나누면 $x=-6.5$이고, $x+y=8$에 대입하면 $y=8-(-6.5)=14.5$이다.\n원래 첫째 식의 좌변은 $-3((-6.5)-5)+14.5=49$이고, 둘째 식의 좌변은 $-6.5+14.5=8$이므로 두 식을 모두 만족한다.\n고친 식은 $-3x+15+y=49$이고, 해는 $(x,y)=(-6.5,14.5)$이다.",
+      "parameters": {
+        "p": 3,
+        "q": 5,
+        "first": 49,
+        "sum": 8
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "분배법칙에 따라 괄호 안의 두 항에 각각 괄호 밖의 음수를 곱한다. $(-3)\\times(-5)=15$이므로 민지가 상수항에 쓴 값의 부호를 바꾸어야 한다. 따라서 첫째 식은 $-3x+15+y=49$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "음수를 곱한 두 항을 모두 전개해 고친 식을 구해도 된다."
+            ],
+            "errors": [
+              "괄호 밖의 음수를 상수항에 곱하지 않거나 곱의 부호를 음수로 썼다."
+            ],
+            "scoring": {
+              "full": "분배법칙에 따라 괄호 안의 두 항에 각각 괄호 밖의 음수를 곱한다. $(-3)\\times(-5)=15$이므로 민지가 상수항에 쓴 값의 부호를 바꾸어야 한다. 따라서 첫째 식은 $-3x+15+y=49$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "잘못된 상수항을 찾아 바른 부호를 쓰거나, 두 음수를 곱하는 식을 바르게 적었다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "$x-(-3x)=4x$이므로 $4x=8-34=-26$이다. 양변을 $x$의 계수로 나누면 $x=-6.5$이고, $x+y=8$에 대입하면 $y=8-(-6.5)=14.5$이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "정리한 첫째 식에서 둘째 식을 빼어도 된다."
+            ],
+            "errors": [
+              "두 식을 빼면서 한쪽 변만 빼거나 음수인 항의 부호를 바꾸지 않았다."
+            ],
+            "scoring": {
+              "full": "$x-(-3x)=4x$이므로 $4x=8-34=-26$이다. 양변을 $x$의 계수로 나누면 $x=-6.5$이고, $x+y=8$에 대입하면 $y=8-(-6.5)=14.5$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "두 식을 빼서 얻는 미지수 하나의 방정식을 세우거나, 가감으로 미지수 하나의 값을 바르게 구했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "고친 식은 $-3x+15+y=49$이고, 해는 $(x,y)=(-6.5,14.5)$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:1438e88d44f6fc859bbad639bd2ef707",
+      "familyId": "reasoning-m2-basic-system-distribution-sign-repair",
+      "familyVersion": "1-5a11ba731a8d",
+      "title": "음수의 분배 오류를 고치고 가감법으로 풀기",
+      "course": "중2",
+      "unitSections": [
+        "여러 가지 연립방정식의 풀이"
+      ],
+      "logicalKey": "reasoning-m2-basic-system-distribution-sign-repair@1-5a11ba731a8d:{\"first\":49,\"p\":3,\"q\":5,\"sum\":8}",
+      "contentDigest": "b07ceec65e4c3889c599472aa62af49007d2176d84313031f06f41cef6ac5a9f",
+      "seed": 23,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    },
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "양변의 동류항을 모은 뒤 계수가 $1$인 미지수를 찾는다. 그 미지수를 다른 문자로 표시해 둘째 식에 식 전체를 대입한다."
+      ],
+      "content": "연립방정식의 첫째 식은 $4x+3y=7x+2y+6$이고, 둘째 식은 $2x+3y=51$이다. 첫째 식에서 미지수 항을 왼쪽으로 모았을 때 계수가 $1$이 되는 미지수를 찾아 나머지 미지수에 대한 식으로 나타내시오. 이 식을 둘째 식에 대입하고 정리하여 나오는 일차방정식과 연립방정식의 해를 구하시오.",
+      "answer": "대입에 쓸 식은 $y=3x+6$이고, 둘째 식에 대입하여 정리한 식은 $11x=33$이다. 해는 $(x,y)=(3,15)$이다.",
+      "solution": "첫째 식의 양변에서 $7x$와 $2y$를 각각 빼면 $(4-7)x+(3-2)y=6$이므로 $-3x+y=6$이다.\n정리한 식에서 $y$의 계수가 $1$이므로 양변에 $3x$를 더하면 $y=3x+6$이 된다. 이 식으로 $y$를 바꾸어 넣으면 다른 미지수만 남는다.\n둘째 식에서 $y$ 자리에 식 전체를 넣으면 $2x+3(3x+6)=51$이다. 분배법칙을 적용하면 $9x+2x+18=51$이다.\n동류항을 모으고 상수항을 오른쪽으로 옮기면 우변은 $51-18=33$이다. 따라서 $11x=33$이다. 양변을 $x$의 계수로 나누면 $x=3$이며, 이를 $y=3x+6$에 넣어 $y=3\\times3+6=15$를 얻는다.\n원래 첫째 식에 대입하면 좌변과 우변이 각각 $4\\times3+3\\times15=57$, $7\\times3+2\\times15+6=57$이다. 둘째 식에서도 $2\\times3+3\\times15=51$이므로 두 식을 만족한다.\n대입에 쓸 식은 $y=3x+6$이고, 둘째 식에 대입하여 정리한 식은 $11x=33$이다. 해는 $(x,y)=(3,15)$이다.",
+      "parameters": {
+        "leftX": 4,
+        "leftY": 3,
+        "rightX": 7,
+        "rightY": 2,
+        "k": 6,
+        "total": 51
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "정리한 식에서 $y$의 계수가 $1$이므로 양변에 $3x$를 더하면 $y=3x+6$이 된다. 이 식으로 $y$를 바꾸어 넣으면 다른 미지수만 남는다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "양변에서 같은 항을 빼고 더하는 대신 이항으로 정리해도 된다."
+            ],
+            "errors": [
+              "동류항을 옮길 때 부호를 유지하거나 계수가 $1$이 되는 문자를 바꾸어 골랐다."
+            ],
+            "scoring": {
+              "full": "정리한 식에서 $y$의 계수가 $1$이므로 양변에 $3x$를 더하면 $y=3x+6$이 된다. 이 식으로 $y$를 바꾸어 넣으면 다른 미지수만 남는다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "양변의 동류항을 바르게 정리하거나 계수가 $1$로 남는 미지수를 바르게 골랐다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "동류항을 모으고 상수항을 오른쪽으로 옮기면 우변은 $51-18=33$이다. 따라서 $11x=33$이다. 양변을 $x$의 계수로 나누면 $x=3$이며, 이를 $y=3x+6$에 넣어 $y=3\\times3+6=15$를 얻는다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "대입한 식에서 상수항을 먼저 이항한 뒤 동류항을 모아도 된다."
+            ],
+            "errors": [
+              "대입한 식의 상수항에 계수를 곱하지 않았다."
+            ],
+            "scoring": {
+              "full": "동류항을 모으고 상수항을 오른쪽으로 옮기면 우변은 $51-18=33$이다. 따라서 $11x=33$이다. 양변을 $x$의 계수로 나누면 $x=3$이며, 이를 $y=3x+6$에 넣어 $y=3\\times3+6=15$를 얻는다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "둘째 식에 식 전체를 괄호로 넣거나, 대입 후 미지수 하나의 일차방정식으로 바르게 정리했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "대입에 쓸 식은 $y=3x+6$이고, 둘째 식에 대입하여 정리한 식은 $11x=33$이다. 해는 $(x,y)=(3,15)$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:67f71c500053d467f8003a593d2a11e8",
+      "familyId": "reasoning-m2-basic-system-isolate-after-collecting",
+      "familyVersion": "1-ca97dffada41",
+      "title": "양변의 미지수 항을 모아 대입할 식 찾기",
+      "course": "중2",
+      "unitSections": [
+        "여러 가지 연립방정식의 풀이"
+      ],
+      "logicalKey": "reasoning-m2-basic-system-isolate-after-collecting@1-ca97dffada41:{\"k\":6,\"leftX\":4,\"leftY\":3,\"rightX\":7,\"rightY\":2,\"total\":51}",
+      "contentDigest": "3a75020cba710a85ba3b5ac5bd034f33be4152394e6e2f19aa42b5c68efa4059",
+      "seed": 11,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    }
+  ]
+}

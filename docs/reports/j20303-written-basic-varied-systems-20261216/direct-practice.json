@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-system-distribution-sign-repair",
+        "reasoning-m2-basic-system-isolate-after-collecting",
+        "reasoning-m2-lesson-access-clear-fractions"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "568f53f5a9f917dd68582473693919391eb4187cf0a288bce46861103e0dabb1",
+    "counts": {
+      "reasoning-m2-basic-system-distribution-sign-repair": 4,
+      "reasoning-m2-basic-system-isolate-after-collecting": 3,
+      "reasoning-m2-lesson-access-clear-fractions": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-system-distribution-sign-repair",
+      "reasoning-m2-basic-system-isolate-after-collecting",
+      "reasoning-m2-lesson-access-clear-fractions"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-system-distribution-sign-repair",
+        "reasoning-m2-basic-system-isolate-after-collecting",
+        "reasoning-m2-lesson-access-clear-fractions"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "7565487ae0d1b005116738768add4f6d54eb7d8759bb807242dfc61e46c40317",
+    "counts": {
+      "reasoning-m2-basic-system-isolate-after-collecting": 4,
+      "reasoning-m2-lesson-access-clear-fractions": 3,
+      "reasoning-m2-basic-system-distribution-sign-repair": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-system-isolate-after-collecting",
+      "reasoning-m2-lesson-access-clear-fractions",
+      "reasoning-m2-basic-system-distribution-sign-repair"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-system-distribution-sign-repair",
+        "reasoning-m2-basic-system-isolate-after-collecting",
+        "reasoning-m2-lesson-access-clear-fractions"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "f21b5cc188a3849df1410a97171778491cdd6f402d78baec440b8a54a48f6ddb",
+    "counts": {
+      "reasoning-m2-basic-system-distribution-sign-repair": 4,
+      "reasoning-m2-lesson-access-clear-fractions": 3,
+      "reasoning-m2-basic-system-isolate-after-collecting": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-system-distribution-sign-repair",
+      "reasoning-m2-lesson-access-clear-fractions",
+      "reasoning-m2-basic-system-isolate-after-collecting"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-system-distribution-sign-repair",
+        "reasoning-m2-basic-system-isolate-after-collecting",
+        "reasoning-m2-lesson-access-clear-fractions"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "5a6467015737ad8f7fc1704844c3d776220be36e30e9e1c2f5a988bd6842fd0f",
+    "counts": {
+      "reasoning-m2-basic-system-isolate-after-collecting": 4,
+      "reasoning-m2-lesson-access-clear-fractions": 3,
+      "reasoning-m2-basic-system-distribution-sign-repair": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-basic-system-isolate-after-collecting",
+      "reasoning-m2-lesson-access-clear-fractions",
+      "reasoning-m2-basic-system-distribution-sign-repair"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-system-distribution-sign-repair",
+        "reasoning-m2-basic-system-isolate-after-collecting",
+        "reasoning-m2-lesson-access-clear-fractions"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "d1088e9649ec6b105523e851f6c22aa5630925963bdab142ad236250fb94ae84",
+    "counts": {
+      "reasoning-m2-lesson-access-clear-fractions": 4,
+      "reasoning-m2-basic-system-distribution-sign-repair": 3,
+      "reasoning-m2-basic-system-isolate-after-collecting": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-lesson-access-clear-fractions",
+      "reasoning-m2-basic-system-distribution-sign-repair",
+      "reasoning-m2-basic-system-isolate-after-collecting"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중2",
+      "familyIds": [
+        "reasoning-m2-basic-system-distribution-sign-repair",
+        "reasoning-m2-basic-system-isolate-after-collecting",
+        "reasoning-m2-lesson-access-clear-fractions"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "e2e50e2d1f267701e55cd40b2136303dd032c7f30f32eb560bf18c28ddd78f57",
+    "counts": {
+      "reasoning-m2-lesson-access-clear-fractions": 4,
+      "reasoning-m2-basic-system-distribution-sign-repair": 3,
+      "reasoning-m2-basic-system-isolate-after-collecting": 3
+    },
+    "firstFamilies": [
+      "reasoning-m2-lesson-access-clear-fractions",
+      "reasoning-m2-basic-system-distribution-sign-repair",
+      "reasoning-m2-basic-system-isolate-after-collecting"
+    ]
+  }
+]
