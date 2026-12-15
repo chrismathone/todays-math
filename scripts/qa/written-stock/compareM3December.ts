@@ -4,6 +4,7 @@ import { reasoningAdoptionRequestSchema } from "@/contracts/reasoningAdoption.co
 import { choiceStockAdoptionRequestSchema } from "@/contracts/choiceStockAdoption.contract";
 import { loadReasoningChecks } from "@/lib/examStudy/adoptReasoningCore";
 import { prepareChoiceStockAdoption } from "@/lib/examStudy/choiceStock/adopt";
+import { readChoiceStockManifest } from "@/lib/examStudy/choiceStock/manifest";
 import { verifyDraft } from "@/lib/examStudy/evidence";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
 import { conceptsOfStrategy } from "@/lib/examStudy/families/reasoning/concepts";
@@ -16,6 +17,7 @@ import { readBank } from "./bank";
 import { candidateId, lessons, lessonTerms } from "./catalog";
 import { secondSubjects } from "./m3DecemberSecondShapes";
 import { thirdSubjects } from "./m3DecemberThirdShapes";
+import { fourthSubjects } from "./m3DecemberFourthShapes";
 import { writeArtifact } from "./review";
 import {
   matchesTaskShape,
@@ -25,10 +27,11 @@ import {
 } from "./shape";
 
 const releasePath = "src/app/review/stock/release-20261214.json";
-const [mode, output, selection] = process.argv.slice(2);
+const [mode, output, selection, parallelChoicePath] = process.argv.slice(2);
 const second = selection === "round2";
 const third = selection === "round3";
-const followUp = second || third;
+const fourth = selection === "round4";
+const followUp = second || third || fourth;
 const subjects = [
   [
     algebra.border,
@@ -180,7 +183,13 @@ const subjects = [
 ] as const;
 
 const targets = (
-  third ? thirdSubjects : second ? secondSubjects : subjects
+  fourth
+    ? fourthSubjects
+    : third
+      ? thirdSubjects
+      : second
+        ? secondSubjects
+        : subjects
 ).map(([author, lessonCode, relation, unknown, inference]) => {
   const cues: CueGroups = [relation, unknown, inference];
   const family = createReasoningFamily(author);
@@ -256,10 +265,31 @@ async function main() {
   const newestChoiceIds = new Set(
     choiceRequests.at(-1)?.items.map((x) => x.id),
   );
+  const parallelChoice = parallelChoicePath
+    ? readChoiceStockManifest(await readJson(parallelChoicePath))
+    : undefined;
+  const parallelLessons = parallelChoice
+    ? [
+        ...new Set(
+          parallelChoice.entries.map(({ unit }) =>
+            [unit.grade, unit.chapter, unit.section].join("::"),
+          ),
+        ),
+      ].sort()
+    : [];
+  assert(
+    parallelLessons.every((lesson) => !selectedLessons.includes(lesson)),
+    "A parallel choice shares a target lesson. Include its release to replay and compare its prompts.",
+  );
   const priorIds = new Set(
-    (third ? [...subjects, ...secondSubjects] : second ? subjects : []).map(
-      ([author]) => author.id,
-    ),
+    (fourth
+      ? [...subjects, ...secondSubjects, ...thirdSubjects]
+      : third
+        ? [...subjects, ...secondSubjects]
+        : second
+          ? subjects
+          : []
+    ).map(([author]) => author.id),
   );
   const prepared: {
     id: string;
@@ -396,6 +426,13 @@ async function main() {
             ),
           ].sort(),
           newestChoiceManifestDigest: choiceRequests.at(-1)?.manifestDigest,
+          ...(parallelChoice && {
+            parallelChoice: {
+              count: parallelChoice.entries.length,
+              manifestDigest: parallelChoice.manifestDigest,
+              lessons: parallelLessons,
+            },
+          }),
         },
         comparisons,
       },

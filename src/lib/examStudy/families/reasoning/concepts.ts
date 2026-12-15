@@ -1059,6 +1059,43 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
       "m3-06-03-c2",
       "m3-06-03-c4",
     ],
+    "reasoning-m3-stock-trig-equal-areas-hypotenuses": [
+      "m3-05-01-c3",
+      "m3-05-01-c7",
+    ],
+    "reasoning-m3-stock-trig-unequal-stretch-two-measurements": [
+      "m3-05-01-c3",
+      "m3-05-01-c7",
+    ],
+    "reasoning-m3-stock-trig-perimeter-product-invariant": [
+      "m3-05-01-c1",
+      "m3-05-01-c2",
+    ],
+    "reasoning-m3-stock-trig-weighted-path-inclination": [
+      "m3-05-02-c3",
+      "m3-05-02-c9",
+    ],
+    "reasoning-m3-stock-trig-two-projections-different-horizontal": [
+      "m3-05-02-c1",
+      "m3-05-02-c3",
+    ],
+    "reasoning-m3-stock-trig-equivalent-expressions-boundary": [
+      "m3-05-02-c4",
+      "m3-05-02-c6",
+    ],
+    "reasoning-m3-stock-inscribed-observer-count-identifies-chord": [
+      "m3-06-03-c2",
+      "m3-06-03-c3",
+    ],
+    "reasoning-m3-stock-inscribed-ray-order-from-three-readings": [
+      "m3-06-03-c2",
+      "m3-06-03-c5",
+    ],
+    "reasoning-m3-stock-inscribed-arc-sweeps-past-observer": [
+      "m3-06-03-c2",
+      "m3-06-03-c3",
+    ],
+    "reasoning-m3-stock-trig-two-routes-synchronized-height": ["m3-05-03-c1"],
   };
 
 export function conceptsOfStrategy(familyId: string): readonly string[] {
