@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-14T07:04:43.008Z",
+  "entries": [
+    {
+      "id": "mcq-stock-a3eee287446318c1d28b3421dc5d63ee87f449f5c965cc2c87fc62f1759dfb69",
+      "unit": {
+        "id": "0741200c-e491-461b-b5fa-4a942c818489",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 풀이의 응용"
+      },
+      "familyKey": "mcq:중2:select-feasible-second-linear-reading",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "2ec329a6c53333b109aa53465e92c37fb0249861dc44352690da17ed32d516c3",
+      "proofDigest": "971d92b26778e5c320f3fdaf7e2ba2facb0fb382bedba8064bbd2dc9e41c7a1e",
+      "difficulty": "심화중"
+    },
+    {
+      "id": "mcq-stock-146e8bd86f766758ad56e74896eef9fbbcbb62f9613e3452d35358f9d7b41b0a",
+      "unit": {
+        "id": "0741200c-e491-461b-b5fa-4a942c818489",
+        "grade": "중2",
+        "chapter": "3. 방정식",
+        "section": "연립방정식의 풀이의 응용"
+      },
+      "familyKey": "mcq:중2:choose-elimination-under-multiplier-limit",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "f1ba2266634a2fd44e101b83c1ef3f791c13d41107090be994c34a948ce2b22d",
+      "proofDigest": "86cc81bac4f97f96ac8bc580734edfd04b4e2f6659364d179e0be9197f5169c6",
+      "difficulty": "심화중"
+    }
+  ],
+  "manifestDigest": "3ed627451d8d69914164d0f3e820141138810e5d48788c3236e7ddf411f401d6"
+}
