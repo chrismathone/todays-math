@@ -1,0 +1,71 @@
+{
+  "queriedAt": "2026-12-15T23:27:42.236Z",
+  "lesson": "J30202",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 0,
+    "pending": 5
+  },
+  "bankRowsCompared": 311,
+  "rowsByDifficulty": {
+    "기본": 40,
+    "심화중": 6,
+    "심화하": 50,
+    "연산": 96,
+    "응용": 94,
+    "심화상": 25
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-2b97077ac35c4a94c6cf27b45bcc07f5313cb75c64eaa35d1c54a2474647344f",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-8d1b9bcc442a8d700e00201ffdff06c4c5227bb544d96813c221651cc5f5c404",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 286,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-2b97077ac35c4a94c6cf27b45bcc07f5313cb75c64eaa35d1c54a2474647344f",
+        "quarticSquareWithSignedLinearTerm": false,
+        "factorAllocationByGcdRatio": true
+      },
+      {
+        "id": "mcq-stock-8d1b9bcc442a8d700e00201ffdff06c4c5227bb544d96813c221651cc5f5c404",
+        "quarticSquareWithSignedLinearTerm": true,
+        "factorAllocationByGcdRatio": false
+      }
+    ],
+    "matches": {
+      "quarticSquareWithSignedLinearTerm": 0,
+      "factorAllocationByGcdRatio": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": [
+      "mcq:중3:shifted-polynomials-share-known-factors",
+      "mcq:중3:stock-factor-two-multivariate-expressions-before-reading-quotient-values",
+      "mcq:중3:stock-regroup-four-factors-to-match-two-linear-coefficients",
+      "mcq:중3:stock-repeated-linear-factor-from-both-sides-of-a-square-difference",
+      "mcq:중3:stock-shared-factor-from-the-constant-gap-and-the-two-other-roots"
+    ]
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중3:factorization-square-with-balanced-terms",
+      "attempts": 1024,
+      "comparedTo": 311,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중3:factorization-distribute-common-content-between-factors",
+      "attempts": 1024,
+      "comparedTo": 311,
+      "hits": 0
+    }
+  ]
+}

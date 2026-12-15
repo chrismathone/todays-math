@@ -78,6 +78,7 @@ import { M2_UPPER_MCQ } from "./m2Upper";
 import { M2_EXPONENT_MEDIUM_STRATEGIES_MCQ } from "./m2ExponentMediumStrategies";
 import { M3_REAL_NUMBERS_MEDIUM_STRATEGIES_MCQ } from "./m3RealNumbersMediumStrategies";
 import { M3_ALGEBRA_MCQ } from "./m3Algebra";
+import { M3_FACTORIZATION_MEDIUM_STRATEGIES_MCQ } from "./m3FactorizationMediumStrategies";
 import { M3_FACTORIZATION_APPLICATIONS_MEDIUM_STRATEGIES_MCQ } from "./m3FactorizationApplicationsMediumStrategies";
 import { M3_FINAL_MCQ } from "./m3Final";
 import { M3_GAP_MCQ } from "./m3Gaps";
@@ -189,6 +190,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M3_REAL_NUMBERS_MEDIUM_STRATEGIES_MCQ,
   ...M3_FINAL_MCQ,
   ...M3_FACTORIZATION_APPLICATIONS_MEDIUM_STRATEGIES_MCQ,
+  ...M3_FACTORIZATION_MEDIUM_STRATEGIES_MCQ,
   ...M3_GAP_MCQ,
   ...M3_CIRCLE_CHORD_STRATEGIES_MCQ,
   ...M3_GEOMETRY_UPPER_MCQ,

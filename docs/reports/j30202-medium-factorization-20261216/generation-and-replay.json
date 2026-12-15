@@ -1,0 +1,427 @@
+{
+  "base": "c142a3fc4",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "e065d09910a957a6405a0a841e43df3339b91dc4999a22d829aa531f63fe0afb",
+      "bytes": 193163
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "03eb1f7c6ad6ddf7109c7842dbbccc8f1cb229bd08756e0c9539594dbb1b9d3c",
+      "bytes": 194123
+    },
+    "reviewedStock": {
+      "count": 555,
+      "sha256": "251a866c38d0426bd4aca2bcbba7e21f835374bc301b87b9dbc1820ab5bcdf18",
+      "bytes": 185373
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "97e9b5db91441a252bf88690c02d33ae52f455e1555dc928c9c6c7db57410a53",
+          "familyCounts": {
+            "mcq:중3:shifted-polynomials-share-known-factors": 4,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3,
+            "mcq:중3:factorization-square-with-balanced-terms": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "8b522dccb5f87462aed8e00ea3ca44efec1ff7a4027b428e7cd35c50a32c9fb4",
+          "familyCounts": {
+            "mcq:중3:factorization-square-with-balanced-terms": 4,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "f13e2668a6ae6a982c9406e32e08ae3229d422960f7a9986eec918c8ad2ec9e8",
+          "familyCounts": {
+            "mcq:중3:factorization-square-with-balanced-terms": 4,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "22a26e61c950c5e55d1624b1fefafe9e6abba0d53f425fb585a336eb1576ad5d",
+          "familyCounts": {
+            "mcq:중3:factorization-square-with-balanced-terms": 4,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "f5aac03284c4a5de778d8552a3582c27948b76609ed80f3d694d05080b8695ee",
+          "familyCounts": {
+            "mcq:중3:factorization-square-with-balanced-terms": 4,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "dca5004f89d2964ca4068003707a0e5dee1e37ab7916db2026147b9b1672cba9",
+          "familyCounts": {
+            "mcq:중3:factorization-square-with-balanced-terms": 4,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "6f3648f9808453cda48d029c952c7e39f341c55cef26e8aea1ff21910c925006",
+          "familyCounts": {
+            "mcq:중3:factorization-distribute-common-content-between-factors": 4,
+            "mcq:중3:factorization-square-with-balanced-terms": 3,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "4ceac9540d8a13d98be5830c2cc34316e523d81afd1c55fb7b56346c719d2939",
+          "familyCounts": {
+            "mcq:중3:factorization-distribute-common-content-between-factors": 4,
+            "mcq:중3:factorization-square-with-balanced-terms": 3,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "9a6b65979b08b5e6f3d8fc517d76a8f1f4f862f1c7c15ab6067706e0e70c870e",
+          "familyCounts": {
+            "mcq:중3:factorization-distribute-common-content-between-factors": 4,
+            "mcq:중3:factorization-square-with-balanced-terms": 3,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "5d825d12dfde4818c1fb88535400ba0874220c5b7c5250aad5683e3e9b05ccbe",
+          "familyCounts": {
+            "mcq:중3:shifted-polynomials-share-known-factors": 4,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3,
+            "mcq:중3:factorization-square-with-balanced-terms": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "2314105362fd71df157f92eb75997cab8f791528c6916079322e0585462eae55",
+          "familyCounts": {
+            "mcq:중3:factorization-distribute-common-content-between-factors": 4,
+            "mcq:중3:factorization-square-with-balanced-terms": 3,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "4b7d2b1b1c19a36b4c468ec398532ccfba42f80d9b16fad4fb746a6d671b8d81",
+          "familyCounts": {
+            "mcq:중3:shifted-polynomials-share-known-factors": 4,
+            "mcq:중3:factorization-square-with-balanced-terms": 3,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "df4907fde8b08439075843599a6a1eee2a21fb68964481d896aea2a32b3de395",
+          "familyCounts": {
+            "mcq:중3:factorization-distribute-common-content-between-factors": 4,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3,
+            "mcq:중3:factorization-square-with-balanced-terms": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "66a85311f1991fe5dcce225421ef96475cb41f38a73c537f83360cbed9c2bdb8",
+          "familyCounts": {
+            "mcq:중3:shifted-polynomials-share-known-factors": 4,
+            "mcq:중3:factorization-square-with-balanced-terms": 3,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "c52a65f462a058610bee0d69ab9692260f4ab4de7d15a7b43dfafd374298621c",
+          "familyCounts": {
+            "mcq:중3:factorization-distribute-common-content-between-factors": 4,
+            "mcq:중3:factorization-square-with-balanced-terms": 3,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "424e30687a27976aed33c417e87bbddd57d2f18782f8251df6060ed2c7a23169",
+          "familyCounts": {
+            "mcq:중3:factorization-square-with-balanced-terms": 4,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "9cc0339a1318c562403d6aa599328c04b2a4b4d79eb4c18fa3484d3cf0c4c507",
+          "familyCounts": {
+            "mcq:중3:factorization-distribute-common-content-between-factors": 4,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3,
+            "mcq:중3:factorization-square-with-balanced-terms": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "0cbe39842a887d840e1db202740be3ed2835e5038f18266ca742995694770b00",
+          "familyCounts": {
+            "mcq:중3:factorization-distribute-common-content-between-factors": 4,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3,
+            "mcq:중3:factorization-square-with-balanced-terms": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "242d49a02cdaf821c6419a166fa3136a4d84f5b1f19dd788b3b935a5f320946e",
+          "familyCounts": {
+            "mcq:중3:factorization-square-with-balanced-terms": 4,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "f65a7bb323fab377394e3d86e94b3f951dada9dbb698c3720df471618ef4d21c",
+          "familyCounts": {
+            "mcq:중3:shifted-polynomials-share-known-factors": 4,
+            "mcq:중3:factorization-square-with-balanced-terms": 3,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "73b79482de61a45a2c37b30e38fc364b29924a4ceb0aa5f00b9f6f15f9d1760f",
+          "familyCounts": {
+            "mcq:중3:shifted-polynomials-share-known-factors": 4,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3,
+            "mcq:중3:factorization-square-with-balanced-terms": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "ff7589cc7494ef50adc5f2a5482002dbf38cf4f0bd63f6e01c48af5cd4272909",
+          "familyCounts": {
+            "mcq:중3:factorization-square-with-balanced-terms": 4,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "8e3cb9b2aa42ec45cf242cd64315bda993628cbe5ea8aba06afead24b6aa3b4b",
+          "familyCounts": {
+            "mcq:중3:shifted-polynomials-share-known-factors": 4,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3,
+            "mcq:중3:factorization-square-with-balanced-terms": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "d8ee01d9f6c05a02806692adf39996649d1e06ccc3d87a17a429ed1ef42349ff",
+          "familyCounts": {
+            "mcq:중3:factorization-distribute-common-content-between-factors": 4,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3,
+            "mcq:중3:factorization-square-with-balanced-terms": 3
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "7a5d3e6248faf5e922d10467be0d1c593fca13c25defa4a71ad1f7ac7188e3b2",
+          "familyCounts": {
+            "mcq:중3:shifted-polynomials-share-known-factors": 4,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3,
+            "mcq:중3:factorization-square-with-balanced-terms": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "78a09cb17133fdac0a584ecbe72d3cc4d0deffdc714bf5aabecf39a7878bad05",
+          "familyCounts": {
+            "mcq:중3:factorization-square-with-balanced-terms": 4,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "ab39833ada6da3c2a13ff54a7270dffb64207c76f1e121f83797bbbd1bd84d19",
+          "familyCounts": {
+            "mcq:중3:factorization-square-with-balanced-terms": 4,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "a50e22431400c77a3e2a89160e0b7adcd50131c364bf0336a232319f009ec81e",
+          "familyCounts": {
+            "mcq:중3:factorization-square-with-balanced-terms": 4,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "d9d1691589cfd54450c326f20fa4e9fc9b9d0d0b8df4771ece036929e56028df",
+          "familyCounts": {
+            "mcq:중3:factorization-square-with-balanced-terms": 4,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "7282306b86fe72eabfa75df96089b8a5034b6a9e67a15d48b1bcf91dfbb4e3d2",
+          "familyCounts": {
+            "mcq:중3:factorization-square-with-balanced-terms": 4,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "da779f7b3c98e5305f7bcfdf28a0659b8e61fd47d563961951e057e630293781",
+          "familyCounts": {
+            "mcq:중3:factorization-distribute-common-content-between-factors": 4,
+            "mcq:중3:factorization-square-with-balanced-terms": 3,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "d8c8548556360954c30b3e1323df3508ef8febeb0d4a4d2e998d939722eacdbd",
+          "familyCounts": {
+            "mcq:중3:factorization-distribute-common-content-between-factors": 4,
+            "mcq:중3:factorization-square-with-balanced-terms": 3,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "9193f753a4dbe2a80d0fdb1cbb0a7a0004709f8bedf7d3d4471d137582d9d1d6",
+          "familyCounts": {
+            "mcq:중3:factorization-distribute-common-content-between-factors": 4,
+            "mcq:중3:factorization-square-with-balanced-terms": 3,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "a9d0309a1298818ef2a4decf95def7260c18e7faca88d40070399074c4195acb",
+          "familyCounts": {
+            "mcq:중3:shifted-polynomials-share-known-factors": 4,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3,
+            "mcq:중3:factorization-square-with-balanced-terms": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "76b7fda96ca8f4f40531885d8eaed09e4606ac56e44bcd4332cc9528c81b758f",
+          "familyCounts": {
+            "mcq:중3:factorization-distribute-common-content-between-factors": 4,
+            "mcq:중3:factorization-square-with-balanced-terms": 3,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "b869fa426db4058427ff070f4f6679298b895b8285bfec762a19c0618ab94817",
+          "familyCounts": {
+            "mcq:중3:shifted-polynomials-share-known-factors": 4,
+            "mcq:중3:factorization-square-with-balanced-terms": 3,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "f27d932066fa14657486323fa5c035ec3f9ead79823ddf22407ce69c05101b3a",
+          "familyCounts": {
+            "mcq:중3:factorization-distribute-common-content-between-factors": 4,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3,
+            "mcq:중3:factorization-square-with-balanced-terms": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "f46f8104fdc34ad3cb75170997697d7afc5aa8bb8ba21b8d4777db1d658b8187",
+          "familyCounts": {
+            "mcq:중3:shifted-polynomials-share-known-factors": 4,
+            "mcq:중3:factorization-square-with-balanced-terms": 3,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "148d04b6e9d22101c15818d285680b9430037bb604f1169d6f998adbf0a727e2",
+          "familyCounts": {
+            "mcq:중3:factorization-distribute-common-content-between-factors": 4,
+            "mcq:중3:factorization-square-with-balanced-terms": 3,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "d5c97d113edf84a703e233f6e41d935290009c5b7a4967b26833f1f7d689775f",
+          "familyCounts": {
+            "mcq:중3:factorization-square-with-balanced-terms": 4,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "4a6b1361b702322662ed277834f37af8d6078dc0dde1cea795bf2d2a3d5207bf",
+          "familyCounts": {
+            "mcq:중3:factorization-distribute-common-content-between-factors": 4,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3,
+            "mcq:중3:factorization-square-with-balanced-terms": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "aad0fcb6efc9d1f6e6e396d74420df83c085a6996b5fe99b638e84336e8ac494",
+          "familyCounts": {
+            "mcq:중3:factorization-distribute-common-content-between-factors": 4,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3,
+            "mcq:중3:factorization-square-with-balanced-terms": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "afb86c6aeba694fa04a71cb45d9153a76e53885b69c549cacc9f75ef9ea8eefd",
+          "familyCounts": {
+            "mcq:중3:factorization-square-with-balanced-terms": 4,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "35cf1cccf84c3e04c9ab5cf726a782fa076439051051115ce0060cc4f77589a3",
+          "familyCounts": {
+            "mcq:중3:shifted-polynomials-share-known-factors": 4,
+            "mcq:중3:factorization-square-with-balanced-terms": 3,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "36835408ca5dfc12279ca5e23d06fd078f70b7843ef14fabdfffbcd336cfc0a5",
+          "familyCounts": {
+            "mcq:중3:shifted-polynomials-share-known-factors": 4,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3,
+            "mcq:중3:factorization-square-with-balanced-terms": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "1cfb390b5dff4e77fc20acdff1f3b5d56ed910111bfd565c56786b9bbe2022e5",
+          "familyCounts": {
+            "mcq:중3:factorization-square-with-balanced-terms": 4,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "e7f952895cae5cceda24e9c513beea99ea3357ff37a938b7471e0aec90aa1907",
+          "familyCounts": {
+            "mcq:중3:shifted-polynomials-share-known-factors": 4,
+            "mcq:중3:factorization-distribute-common-content-between-factors": 3,
+            "mcq:중3:factorization-square-with-balanced-terms": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "30da91164c9e8c4304477ccd08249d6a4ddfcefeb536035ad6d906bcaffff815",
+          "familyCounts": {
+            "mcq:중3:factorization-distribute-common-content-between-factors": 4,
+            "mcq:중3:shifted-polynomials-share-known-factors": 3,
+            "mcq:중3:factorization-square-with-balanced-terms": 3
+          }
+        }
+      }
+    }
+  }
+}
