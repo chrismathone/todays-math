@@ -26,6 +26,9 @@ import { DECEMBER_15_QUADRATIC_APPLICATION_AND_GRAPH_CONSTRUCTIONS } from "./dec
 import { DECEMBER_15_LINEAR_EXPRESSION_CONSTRUCTIONS } from "./december15LinearExpressions";
 import { DECEMBER_15_INEQUALITY_APPLICATION_CONSTRUCTIONS } from "./december15InequalityApplications";
 import { DECEMBER_15_GRAPH_AND_TRIGONOMETRY_CONSTRUCTIONS } from "./december15GraphsAndTrigonometry";
+import { DECEMBER_15_EQUATION_AND_EQUALITY_CONSTRUCTIONS } from "./december15EquationsAndEquality";
+import { DECEMBER_15_PLANNING_INEQUALITY_CONSTRUCTIONS } from "./december15PlanningInequalities";
+import { DECEMBER_15_SPECIAL_ANGLE_AND_USE_CONSTRUCTIONS } from "./december15SpecialAnglesAndUses";
 
 export const december15Constructions = [
   ...DECEMBER_15_NUMBER_CONSTRUCTIONS,
@@ -63,6 +66,12 @@ export const december15SixthConstructions = [
   ...DECEMBER_15_GRAPH_AND_TRIGONOMETRY_CONSTRUCTIONS,
 ];
 
+export const december15SeventhConstructions = [
+  ...DECEMBER_15_EQUATION_AND_EQUALITY_CONSTRUCTIONS,
+  ...DECEMBER_15_PLANNING_INEQUALITY_CONSTRUCTIONS,
+  ...DECEMBER_15_SPECIAL_ANGLE_AND_USE_CONSTRUCTIONS,
+];
+
 export const constructionsForStock = [
   ...STOCK_CONSTRUCTIONS,
   ...FOLLOW_UP_CONSTRUCTIONS,
@@ -80,4 +89,5 @@ export const constructionsForStock = [
   ...december15FourthConstructions,
   ...december15FifthConstructions,
   ...december15SixthConstructions,
+  ...december15SeventhConstructions,
 ];

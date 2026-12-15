@@ -15,6 +15,7 @@ import december15Round3Json from "./review-manifest-middle-20261215-round3.json"
 import december15Round4Json from "./review-manifest-middle-20261215-round4.json";
 import december15Round5Json from "./review-manifest-middle-20261215-round5.json";
 import december15Round6Json from "./review-manifest-middle-20261215-round6.json";
+import december15Round7Json from "./review-manifest-middle-20261215-round7.json";
 import { readChoiceStockManifest } from "./manifest";
 import { collisionDecisions, type BankRow } from "./registration";
 import { loadStockReplay } from "./replay";
@@ -29,6 +30,7 @@ const manifests = new Map(
     december15Round4Json,
     december15Round5Json,
     december15Round6Json,
+    december15Round7Json,
   ].map((raw) => {
     const { manifestDigest, entries } = readChoiceStockManifest(raw);
     return [

@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T06:37:11.965Z",
+  "entries": [
+    {
+      "id": "mcq-stock-0d462572fd8c56c7d1a5430f7b9af51979619f74e625c629ba92c842e1f6229e",
+      "candidateDigest": "3eb9e45aef068f4f8246645261c3680aa4181137bf4fa7ab75bdfcba0ea1af0b",
+      "proofDigest": "a26e0349cd16a8b71af0e85185ffed495a72776a85e380a1784a63f8b7ee4ecc",
+      "unit": {
+        "id": "dda70c48-94a2-4802-800f-4b09ceea0120",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "일차부등식의 활용(개수, 예금액, 유리한 방법)"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-bound-two-account-balances-after-a-final-fractional-transfer",
+      "familyVersion": "1",
+      "seed": 2077106013,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-23feacbaf6e9939834f9fde06dd04432e1ff06a57dba404b1f749e2e9270316c",
+      "candidateDigest": "36ee6a960119a92c093355e754cdaaaedf84caffe04b2b1e60b3708d7b27ac7f",
+      "proofDigest": "79f01e160d8c5e54856d7409a7ec173a338b8e423c9b69b0d8f5b0b9b6466e0b",
+      "unit": {
+        "id": "3b9f9110-2b31-4ed7-a44f-f5d2e8a1f4e7",
+        "grade": "중3",
+        "chapter": "5. 삼각비",
+        "section": "삼각비의 값"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-infer-the-invariant-angle-sum-from-a-product-of-special-tangents",
+      "familyVersion": "1",
+      "seed": 1934951657,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-258d4bb767e450cceee0c56c8ecfff36c705ed8d99377cbb47f29c1b8349832b",
+      "candidateDigest": "4da10351dd5b2499b739d9184e62a63a36febbbbd8471b1d470ce87d2b9f7b3e",
+      "proofDigest": "f5fb7b86471e70c795f0357103e18b364e2f43f9bad7d10ac4913321bfa4e1ad",
+      "unit": {
+        "id": "99086a79-6c0c-4a0f-9005-c3657b700303",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "방정식과 그 해"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-collect-natural-roots-as-an-equation-coefficient-ranges-across-zero",
+      "familyVersion": "1",
+      "seed": 1806951188,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-92b1ae36ea945e56093d5a11c02d5aa0e069bd45eca58c225ca6a5ec8f17a67d",
+      "candidateDigest": "4f3b814ba4c2a50187068aff7afd48a8d4b6ad4457cbf8b4daf6a0832398cc51",
+      "proofDigest": "9bd2ba913768bf876c11d649a4748ee69f2b0a97860eeb8309da60746f650fb0",
+      "unit": {
+        "id": "dda70c48-94a2-4802-800f-4b09ceea0120",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "일차부등식의 활용(개수, 예금액, 유리한 방법)"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:stock-prepare-kits-under-two-inventory-limits-and-a-leftover-comparison",
+      "familyVersion": "1",
+      "seed": 1682481266,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-957b795e0e8bde5df460d4d0833132e5f8214f2cf451ef7fcd661525900ac571",
+      "candidateDigest": "389610897a92a84b97a995615801449efe2eb0497efb72bea308a989ec0bdd8b",
+      "proofDigest": "f19d922c808b0f43ccfe0b650790814a157310c48837f4a74c278dd9b3fa6478",
+      "unit": {
+        "id": "d9477f71-58e7-4d2f-8ab7-1c7beb3dbce1",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "일차부등식의 활용(속력, 도형, 기타)"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-infer-a-slow-segment-length-from-an-arrival-window-between-two-routes",
+      "familyVersion": "1",
+      "seed": 629096058,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-97f64f19672d993c4a44260bb08cb09fd1ab10ae81955639fb18fcbe758edd30",
+      "candidateDigest": "e0cf7341f2907d8ae0b2ed05ef955f642e4e2d10641fff612ef4243215b99190",
+      "proofDigest": "915c24ec1a00ed60665d5ece6f9b3b6a262a1fa4c36408e828d169384721cd95",
+      "unit": {
+        "id": "0245e8f0-6ef9-476f-985e-44437a909efb",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "등식의 성질"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-restore-an-equality-by-moving-a-load-while-preserving-the-total",
+      "familyVersion": "1",
+      "seed": 1105974308,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-b8beb5aeff6abb97aa4aeb4d73b5d896a58e4ef19c67d1dca5a8742f1edcbf7b",
+      "candidateDigest": "edd0efa1dbe7f272d089840a3dd6aaab863ebbbeab952a7559a72f1b9846e9eb",
+      "proofDigest": "d3303a80e0af760be30cac46e4d0a4fcff68ee6bbf6ead529face6d49904f60d",
+      "unit": {
+        "id": "0245e8f0-6ef9-476f-985e-44437a909efb",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "등식의 성질"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-align-a-shared-quantity-in-two-equalities-with-different-multipliers",
+      "familyVersion": "1",
+      "seed": 1156196587,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-c1d1a94d01c1adf7661a4af90c68070109d8d756f0493a07d9b610066b848580",
+      "candidateDigest": "178adfeda280f97c1e7773424a5ff20ba8a762091fec10703e90a89ede33abe5",
+      "proofDigest": "87195ed9050e5b46c9d9536ae765ed646f659527b63b952016d3c3142988a928",
+      "unit": {
+        "id": "0bf7d13f-6e7a-490d-bf0c-ba54a76e2e54",
+        "grade": "중3",
+        "chapter": "5. 삼각비",
+        "section": "삼각비의 활용"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:stock-maximize-a-point-lamp-height-under-complete-shadow-containment",
+      "familyVersion": "1",
+      "seed": 2065628247,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-d138f11aa9f3802741a4da11adc87f08dd8376a7f8d1fc23597ee639bf0eee46",
+      "candidateDigest": "61f4300b03cae607d2a89b9d570d86b5e33845d5955b52fc461a8e2876b3f802",
+      "proofDigest": "1bfc857faff1a756e14699485c0a27b09c8ee0f86cc4e01d887b4abdef7b36bd",
+      "unit": {
+        "id": "99086a79-6c0c-4a0f-9005-c3657b700303",
+        "grade": "중1",
+        "chapter": "3. 방정식",
+        "section": "방정식과 그 해"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:stock-fit-a-third-equation-root-at-any-position-in-an-equally-spaced-list",
+      "familyVersion": "1",
+      "seed": 1506510309,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-daa0f924de837911851d27a241601dc22bf22580c6a803eda5dd645d1c74dcf8",
+      "candidateDigest": "2daf109d52ef2328d4f8f83cebd6438f7b670e7c1d007d89ddbf51a46d0efd82",
+      "proofDigest": "f0b2e3d203854a72d864e31a8d39f451f09af537d02d55b0a77cfdcb6376d896",
+      "unit": {
+        "id": "3b9f9110-2b31-4ed7-a44f-f5d2e8a1f4e7",
+        "grade": "중3",
+        "chapter": "5. 삼각비",
+        "section": "삼각비의 값"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-optimize-a-special-angle-expression-with-complement-and-order-constraints",
+      "familyVersion": "1",
+      "seed": 466063835,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-dca3dfb716e862a4519cf8dfe0f4434d15fb6710cb548d505869ebc571ca4cfa",
+      "candidateDigest": "95a57eb4e25246f43366f9e8113358122546d669e264807756987c63430dd19f",
+      "proofDigest": "61744a86f9567cad5f63666c9c835140cad423d83f71c058a5a5b930ed365a5d",
+      "unit": {
+        "id": "0bf7d13f-6e7a-490d-bf0c-ba54a76e2e54",
+        "grade": "중3",
+        "chapter": "5. 삼각비",
+        "section": "삼각비의 활용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-choose-a-hinged-cover-angle-under-independent-width-and-height-limits",
+      "familyVersion": "1",
+      "seed": 2012494444,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-e7153fddc1a1056b55e2412060b950a56cc7a42cdacc4e5f249a87b280ad912d",
+      "candidateDigest": "e9ecbdce5130c2b3b873ac9ee8d106410db7a88c041d9ccae50d8ff1755c4d38",
+      "proofDigest": "2c63775274ab36b32e8daac2fd00ec0135bdbccbf50ceb6da46f68c12674a3b4",
+      "unit": {
+        "id": "d9477f71-58e7-4d2f-8ab7-1c7beb3dbce1",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "일차부등식의 활용(속력, 도형, 기타)"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:stock-limit-the-change-in-total-area-after-revising-two-rectangles",
+      "familyVersion": "1",
+      "seed": 944575641,
+      "variant": 0,
+      "origin": "separately-authored"
+    },
+    {
+      "id": "mcq-stock-e7c7e4f1b08d08bdf441a733bad2c7fbaf98a7fe1f1cd08d40a8a1571462cad6",
+      "candidateDigest": "e8c846f3dc385f4f4433c489329e8a2ad4c7460e4a293f63e084587b506dfa99",
+      "proofDigest": "9efb943f89b0556b529b2f3bb9903b11f5dcb46392f42bb23b455e71f67bf822",
+      "unit": {
+        "id": "0bf7d13f-6e7a-490d-bf0c-ba54a76e2e54",
+        "grade": "중3",
+        "chapter": "5. 삼각비",
+        "section": "삼각비의 활용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:stock-place-a-sloped-load-under-a-cable-with-a-vertical-clearance",
+      "familyVersion": "1",
+      "seed": 1764461476,
+      "variant": 0,
+      "origin": "separately-authored"
+    }
+  ],
+  "manifestDigest": "c399db6b9f472f5ab24c457685a8648266451c9975f5fd3cc95f9c809bbf22a0"
+}

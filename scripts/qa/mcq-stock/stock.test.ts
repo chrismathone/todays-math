@@ -28,6 +28,7 @@ import {
   december15FourthConstructions,
   december15FifthConstructions,
   december15SixthConstructions,
+  december15SeventhConstructions,
 } from "@/lib/examStudy/choiceStock/stockConstructions";
 
 const row = (question: string, choices: string[], familyKey = "one") =>
@@ -249,6 +250,7 @@ for (const family of [
   ...december15FourthConstructions,
   ...december15FifthConstructions,
   ...december15SixthConstructions,
+  ...december15SeventhConstructions,
 ]) {
   test(
     family.id + " solves the printed prompt and rejects all four distractors",
