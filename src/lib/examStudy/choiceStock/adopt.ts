@@ -84,6 +84,7 @@ import engineQuadraticGraphMediumJson from "./review-manifest-engine-quadratic-g
 import engineInequalityMediumJson from "./review-manifest-engine-inequality-medium-20261216.json";
 import engineTrigValuesMediumJson from "./review-manifest-engine-trig-values-medium-20261216.json";
 import engineRelativeFrequencyMediumJson from "./review-manifest-engine-relative-frequency-medium-20261216.json";
+import engineHistogramMediumJson from "./review-manifest-engine-histogram-medium-20261216.json";
 import { readChoiceStockManifest } from "./manifest";
 import { collisionDecisions, type BankRow } from "./registration";
 import { loadStockReplay } from "./replay";
@@ -166,6 +167,7 @@ const manifests = new Map(
     engineInequalityMediumJson,
     engineTrigValuesMediumJson,
     engineRelativeFrequencyMediumJson,
+    engineHistogramMediumJson,
   ].map((raw) => {
     const { manifestDigest, entries } = readChoiceStockManifest(raw);
     return [
