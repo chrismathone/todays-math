@@ -1,0 +1,67 @@
+{
+  "queriedAt": "2026-12-15T21:28:36.901Z",
+  "lesson": "J10805",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "bankRowsCompared": 242,
+  "rowsByDifficulty": {
+    "기본": 68,
+    "심화하": 23,
+    "심화중": 2,
+    "응용": 118,
+    "연산": 20,
+    "심화상": 11
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-e0f4f32ba11e9cbd99178644eb7e4cc7703fed7341ba60000ef29a2272666a30",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-b77948505897c49ea34d63eb3cf07b4957e25956c4444b3ad8253a944dfa81b3",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 79,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-e0f4f32ba11e9cbd99178644eb7e4cc7703fed7341ba60000ef29a2272666a30",
+        "symmetricDisjointPairs": true,
+        "symmetricRankTrims": false
+      },
+      {
+        "id": "mcq-stock-b77948505897c49ea34d63eb3cf07b4957e25956c4444b3ad8253a944dfa81b3",
+        "symmetricDisjointPairs": false,
+        "symmetricRankTrims": true
+      }
+    ],
+    "matches": {
+      "symmetricDisjointPairs": 0,
+      "symmetricRankTrims": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": [
+      "mcq:중1:stock-frequency-polygon-transfer-and-ratio"
+    ]
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중1:frequency-polygon-max-disjoint-symmetric-pairs",
+      "attempts": 1024,
+      "comparedTo": 242,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중1:frequency-polygon-count-rank-trims",
+      "attempts": 1024,
+      "comparedTo": 242,
+      "hits": 0
+    }
+  ]
+}

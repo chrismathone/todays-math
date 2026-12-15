@@ -31,6 +31,7 @@ import { M1_POLYGON_ANGLE_MCQ } from "./m1PolygonAngles";
 import { M1_PRIME_FACTORIZATION_STRATEGIES_MCQ } from "./m1PrimeFactorizationStrategies";
 import { M1_RELATIVE_FREQUENCY_STRATEGIES_MCQ } from "./m1RelativeFrequencyStrategies";
 import { M1_RELATIVE_FREQUENCY_MEDIUM_STRATEGIES_MCQ } from "./m1RelativeFrequencyMediumStrategies";
+import { M1_FREQUENCY_POLYGON_MEDIUM_STRATEGIES_MCQ } from "./m1FrequencyPolygonMediumStrategies";
 import { M1_HISTOGRAM_MEDIUM_STRATEGIES_MCQ } from "./m1HistogramMediumStrategies";
 import { M1_SIGNED_ALGEBRA_MCQ } from "./m1SignedAlgebra";
 import { M1_STATISTICS_UPPER_MCQ } from "./m1StatisticsUpper";
@@ -209,4 +210,5 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M3_TRIG_VALUES_MEDIUM_STRATEGIES_MCQ,
   ...M1_RELATIVE_FREQUENCY_MEDIUM_STRATEGIES_MCQ,
   ...M1_HISTOGRAM_MEDIUM_STRATEGIES_MCQ,
+  ...M1_FREQUENCY_POLYGON_MEDIUM_STRATEGIES_MCQ,
 ];
