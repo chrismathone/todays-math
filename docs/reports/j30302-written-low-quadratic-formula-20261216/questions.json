@@ -1,0 +1,253 @@
+{
+  "questions": [
+    {
+      "questionType": "서술형",
+      "difficulty": "심화하",
+      "difficultyBasis": [
+        "근의 공식과 근호의 대소를 이용해 거리로 가능한 근을 고르고, 같은 거리의 두 위치 중 어느 쪽이 기준점에 더 가까운지 가운데 수로 판정한다."
+      ],
+      "content": "수직선에서 수 $x$와 $8$ 사이의 거리를 $y$라 한다. $y^2+2y-17=0$이고, $x$는 $5$에 $13$보다 더 가깝다. $y$에 대한 이차방정식의 두 근과 조건을 만족하는 $x$를 각각 구하고 그 까닭을 설명하시오.",
+      "answer": "두 근 $y=-1-3\\sqrt{2},-1+3\\sqrt{2}$, 조건을 만족하는 값 $x=9-3\\sqrt{2}$",
+      "solution": "일차항 계수의 절반이 $1$이므로 일차항 계수가 짝수일 때의 근의 공식을 쓰면 $y=-1\\pm\\sqrt{1^2+17}=-1\\pm\\sqrt{18}$이다. $18=3^2\\times2$이므로 $\\sqrt{18}=3\\sqrt{2}$이다.\n따라서 두 근은 $y=-1-3\\sqrt{2},-1+3\\sqrt{2}$이다. 제곱근을 뺀 근은 음수이다. $18>1^2$이므로 $\\sqrt{18}>1$이고, 제곱근을 더한 근은 양수이다. 거리는 음수가 될 수 없으므로 $y=-1+3\\sqrt{2}$만 거리로 쓸 수 있다.\n수 $8$에서 같은 거리만큼 왼쪽과 오른쪽으로 떨어진 두 후보는 $x=8-y=9-3\\sqrt{2}$와 $x=8+y=7+3\\sqrt{2}$이다.\n$5$와 $13$의 가운데는 $(5+13)\\div 2=9$이다. $18>(1+1)^2=4$이므로 $y=\\sqrt{18}-1>1$이다. 따라서 $8-y<9<8+y$이다. $5$에 더 가까운 쪽은 가운데 수의 왼쪽이다. 두 기준점 사이에서는 가운데를 기준으로 한쪽 거리가 줄어드는 만큼 다른 쪽 거리는 늘어난다. 두 기준점 바깥에서는 같은 쪽 기준점을 지나야 다른 기준점에 닿는다. 따라서 $x=9-3\\sqrt{2}$이다.\n고른 위치에서 $8$까지의 거리는 양의 근 $3\\sqrt{2}-1$이고 가까운 쪽 조건도 맞으므로, 이 위치 하나만 가능하다.",
+      "parameters": {
+        "b": 1,
+        "constant": 17,
+        "center": 8,
+        "left": 5,
+        "right": 13,
+        "chooseLeft": true
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "따라서 두 근은 $y=-1-3\\sqrt{2},-1+3\\sqrt{2}$이다. 제곱근을 뺀 근은 음수이다. $18>1^2$이므로 $\\sqrt{18}>1$이고, 제곱근을 더한 근은 양수이다. 거리는 음수가 될 수 없으므로 $y=-1+3\\sqrt{2}$만 거리로 쓸 수 있다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "완전제곱식으로 나타낸 뒤 양과 음의 제곱근을 취해도 된다."
+            ],
+            "errors": [
+              "음수인 근도 수직선 위의 거리로 사용했다."
+            ],
+            "scoring": {
+              "full": "따라서 두 근은 $y=-1-3\\sqrt{2},-1+3\\sqrt{2}$이다. 제곱근을 뺀 근은 음수이다. $18>1^2$이므로 $\\sqrt{18}>1$이고, 제곱근을 더한 근은 양수이다. 거리는 음수가 될 수 없으므로 $y=-1+3\\sqrt{2}$만 거리로 쓸 수 있다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "근의 공식을 적용해 두 근을 얻었거나, 구한 근 중 음수인 것을 거리 조건으로 제외했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "$5$와 $13$의 가운데는 $(5+13)\\div 2=9$이다. $18>(1+1)^2=4$이므로 $y=\\sqrt{18}-1>1$이다. 따라서 $8-y<9<8+y$이다. $5$에 더 가까운 쪽은 가운데 수의 왼쪽이다. 두 기준점 사이에서는 가운데를 기준으로 한쪽 거리가 줄어드는 만큼 다른 쪽 거리는 늘어난다. 두 기준점 바깥에서는 같은 쪽 기준점을 지나야 다른 기준점에 닿는다. 따라서 $x=9-3\\sqrt{2}$이다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "두 후보에서 기준점까지의 거리를 각각 비교해 가까운 쪽을 골라도 된다."
+            ],
+            "errors": [
+              "기준점까지의 거리 차이를 확인하지 않고 두 위치를 모두 답에 썼다."
+            ],
+            "scoring": {
+              "full": "$5$와 $13$의 가운데는 $(5+13)\\div 2=9$이다. $18>(1+1)^2=4$이므로 $y=\\sqrt{18}-1>1$이다. 따라서 $8-y<9<8+y$이다. $5$에 더 가까운 쪽은 가운데 수의 왼쪽이다. 두 기준점 사이에서는 가운데를 기준으로 한쪽 거리가 줄어드는 만큼 다른 쪽 거리는 늘어난다. 두 기준점 바깥에서는 같은 쪽 기준점을 지나야 다른 기준점에 닿는다. 따라서 $x=9-3\\sqrt{2}$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "거리에 맞는 두 위치를 모두 나타냈거나 두 기준점의 가운데 수를 바르게 구했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "두 근 $y=-1-3\\sqrt{2},-1+3\\sqrt{2}$, 조건을 만족하는 값 $x=9-3\\sqrt{2}$",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:382c4345bba7d13d6920b097d394bbc4",
+      "familyId": "reasoning-m3-lower-quadratic-root-distance-location",
+      "familyVersion": "1-edd46f9cf5d1",
+      "title": "근으로 구한 거리와 두 기준점으로 수직선의 위치 판정",
+      "course": "중3",
+      "unitSections": [
+        "이차방정식의 근의 공식과 응용"
+      ],
+      "logicalKey": "reasoning-m3-lower-quadratic-root-distance-location@1-edd46f9cf5d1:{\"b\":1,\"center\":8,\"chooseLeft\":true,\"constant\":17,\"left\":5,\"right\":13}",
+      "contentDigest": "b4ea23e9b6c405c202c42465e8189cb75d474fb5317fd497d9638f93a351af13",
+      "seed": 2,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    },
+    {
+      "questionType": "서술형",
+      "difficulty": "심화하",
+      "difficultyBasis": [
+        "영이 될 수 있는 인수로 나눌 때 제외되는 값을 먼저 검사하고, 인수분해와 근의 공식으로 두 경우의 원래 실근을 각각 확인한다."
+      ],
+      "content": "$k=0$과 $k=-7$인 두 경우에 이차방정식 $(x-5)(x-11)=k$를 푼다. 각 경우에 원래 식의 실근을 모두 구하시오. 또 양변을 $x-5$로 나누어 $x\\ne5$인 값만 조사하면 어느 경우에 근을 빠뜨리는지 이유를 설명하시오.",
+      "answer": "$k=0$에서는 $x=5,11$이고 $5$를 놓친다. $k=-7$에서는 $x=8-\\sqrt{2},8+\\sqrt{2}$이고 빠지는 근이 없다.",
+      "solution": "$x-5$로 나누려면 $x\\ne5$이어야 한다. 그러므로 나누기 전에 $x=5$가 원래 식에 맞는지 확인해야 한다.\n$k=0$에서는 $(x-5)(x-11)=0$이므로 실근은 $x=5,11$이다. $x\\ne5$인 값만 조사하면 $x-11=0$인 $x=11$만 남는다. 따라서 원래 식에 맞는 $x=5$를 빠뜨린다.\n$k=-7$에서는 $x=5$를 원래 식에 넣으면 왼쪽은 $0$인데 오른쪽은 $-7$이다. 따라서 $x=5$는 근이 아니어서 나누어도 빠지는 근이 없다.\n이 경우의 식을 전개하면 $x^2-16x+62=0$이다. 일차항 계수의 절반을 이용해 근의 공식을 쓰면 $x=8\\pm\\sqrt{8^2-62}=8\\pm\\sqrt{2}$이다. 따라서 서로 다른 두 근은 $x=8-\\sqrt{2},8+\\sqrt{2}$이고, 나누기 전에 대입으로 확인했듯 어느 쪽도 $5$가 아니다.\n두 근은 각각 $x-8=\\pm\\sqrt{2}$이므로 원래 곱 $(x-5)(x-11)=(x-8)^2-9$의 값이 $2-9=-7$이 된다. 근이 빠지는 경우는 $k=0$일 때뿐이다.",
+      "parameters": {
+        "p": 5,
+        "q": 11,
+        "second": -7
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "$k=0$에서는 $(x-5)(x-11)=0$이므로 실근은 $x=5,11$이다. $x\\ne5$인 값만 조사하면 $x-11=0$인 $x=11$만 남는다. 따라서 원래 식에 맞는 $x=5$를 빠뜨린다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "나눗셈을 하기 전과 후의 근을 각각 적어 비교해도 된다."
+            ],
+            "errors": [
+              "나누는 식이 영이 되는 경우를 조사하지 않고 두 방정식의 근이 같다고 보았다."
+            ],
+            "scoring": {
+              "full": "$k=0$에서는 $(x-5)(x-11)=0$이므로 실근은 $x=5,11$이다. $x\\ne5$인 값만 조사하면 $x-11=0$인 $x=11$만 남는다. 따라서 원래 식에 맞는 $x=5$를 빠뜨린다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "$k=0$인 식의 두 근을 구했거나 $x=5$에서 나누는 식이 영이 되므로 그 값은 따로 확인해야 한다고 설명했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "이 경우의 식을 전개하면 $x^2-16x+62=0$이다. 일차항 계수의 절반을 이용해 근의 공식을 쓰면 $x=8\\pm\\sqrt{8^2-62}=8\\pm\\sqrt{2}$이다. 따라서 서로 다른 두 근은 $x=8-\\sqrt{2},8+\\sqrt{2}$이고, 나누기 전에 대입으로 확인했듯 어느 쪽도 $5$가 아니다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "이차식을 완전제곱 꼴로 바꿔 제곱근을 취하고, 나누는 식이 영이 되는 값을 따로 검사해도 된다."
+            ],
+            "errors": [
+              "근의 공식에서 제곱근을 더한 근과 뺀 근 중 하나만 구했다."
+            ],
+            "scoring": {
+              "full": "이 경우의 식을 전개하면 $x^2-16x+62=0$이다. 일차항 계수의 절반을 이용해 근의 공식을 쓰면 $x=8\\pm\\sqrt{8^2-62}=8\\pm\\sqrt{2}$이다. 따라서 서로 다른 두 근은 $x=8-\\sqrt{2},8+\\sqrt{2}$이고, 나누기 전에 대입으로 확인했듯 어느 쪽도 $5$가 아니다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "근호 안의 값을 바르게 구했거나 $k=-7$에서 $x=5$가 근이 아님을 원래 식에 대입해 확인했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "$k=0$에서는 $x=5,11$이고 $5$를 놓친다. $k=-7$에서는 $x=8-\\sqrt{2},8+\\sqrt{2}$이고 빠지는 근이 없다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:9de6bd00ff5e731711e8d19c7d660835",
+      "familyId": "reasoning-m3-lower-quadratic-division-by-a-root-factor",
+      "familyVersion": "1-9b4090f4f542",
+      "title": "문자를 포함한 식으로 나눌 때 빠지는 근 판정",
+      "course": "중3",
+      "unitSections": [
+        "이차방정식의 근의 공식과 응용"
+      ],
+      "logicalKey": "reasoning-m3-lower-quadratic-division-by-a-root-factor@1-9b4090f4f542:{\"p\":5,\"q\":11,\"second\":-7}",
+      "contentDigest": "aa7c53dc886987aa045238c5aa634fac1d06eafcb7006220c962f484b3ef4d61",
+      "seed": 26,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    }
+  ]
+}
