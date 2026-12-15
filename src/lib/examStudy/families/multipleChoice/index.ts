@@ -37,6 +37,7 @@ import { M3_ALGEBRA_MCQ } from "./m3Algebra";
 import { M3_FINAL_MCQ } from "./m3Final";
 import { M3_GAP_MCQ } from "./m3Gaps";
 import { M3_GEOMETRY_UPPER_MCQ } from "./m3GeometryUpper";
+import { M3_POLYNOMIAL_PRODUCTS_MCQ } from "./m3PolynomialProducts";
 import { M3_QUADRATICS_MCQ } from "./m3Quadratics";
 import { M3_STATISTICS_MCQ } from "./m3Statistics";
 
@@ -79,6 +80,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M3_FINAL_MCQ,
   ...M3_GAP_MCQ,
   ...M3_GEOMETRY_UPPER_MCQ,
+  ...M3_POLYNOMIAL_PRODUCTS_MCQ,
   ...M3_QUADRATICS_MCQ,
   ...M3_STATISTICS_MCQ,
 ];
