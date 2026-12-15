@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-15T13:17:26.622Z",
+  "totalLessonRowsCompared": 341,
+  "sharedAdvancedHighMultipleChoice": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingDemand": [
+    {
+      "possibleValues": true,
+      "exteriorAngle": false,
+      "parallel": false,
+      "perimeter": false,
+      "intersect": false
+    }
+  ],
+  "collisions": [
+    {
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ]
+}

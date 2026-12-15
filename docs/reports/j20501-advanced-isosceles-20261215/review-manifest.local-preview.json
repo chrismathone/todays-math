@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T13:05:38.000Z",
+  "entries": [
+    {
+      "id": "mcq-stock-b211fc18af115d5595fa1cccd69a3e310c28ae23e358391b3a0466aaec71a0ca",
+      "candidateDigest": "a0e777e2aa8c646ded9594b1fc1b382cc1201c6e6a0969b880741ecf8128ab08",
+      "proofDigest": "12f53a76c93adfdd007d9ba9ae97df06fb16a3f483c95ce41b51bf41e6d7867a",
+      "unit": {
+        "id": "8454ebb1-e405-4c44-8b29-5b18852255ba",
+        "grade": "중2",
+        "chapter": "5. 도형의 성질",
+        "section": "이등변삼각형의 성질"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:isosceles-crossed-cevians-perimeter-length",
+      "familyVersion": "1",
+      "seed": 937247135,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-f5563b0f7ed6761fca353b1a64edb1c6bb7c7c7e8613c1263d8a9e8f600a6b9f",
+      "candidateDigest": "700f683199374615db0833a358e9af349acd2cadceb665a667f9d412697a7644",
+      "proofDigest": "b068c84355f73ebdfdb8fd11dc3a19eb3b19b9458177d35230ee1d8c65758b06",
+      "unit": {
+        "id": "8454ebb1-e405-4c44-8b29-5b18852255ba",
+        "grade": "중2",
+        "chapter": "5. 도형의 성질",
+        "section": "이등변삼각형의 성질"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중2:isosceles-parallel-exterior-weighted-angle",
+      "familyVersion": "1",
+      "seed": 1733363508,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "ba0572f8f62a927a0a6a9ebb0bee21f2a4fd87cb5c8a333e7edac6ebb8a3dc7d"
+}
