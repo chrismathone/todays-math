@@ -66,6 +66,7 @@ import { M3_ADVANCED_TRIG_MEANING_MCQ } from "./m3AdvancedTrigMeaning";
 import { M3_POLYNOMIAL_PRODUCTS_MCQ } from "./m3PolynomialProducts";
 import { M3_QUADRATICS_MCQ } from "./m3Quadratics";
 import { M3_SCATTER_DIRECTIONS_MCQ } from "./m3ScatterDirections";
+import { M3_ADVANCED_SPREAD_MCQ } from "./m3AdvancedSpread";
 import { M3_STATISTICS_MCQ } from "./m3Statistics";
 
 export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
@@ -137,4 +138,5 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M3_QUADRATICS_MCQ,
   ...M3_SCATTER_DIRECTIONS_MCQ,
   ...M3_STATISTICS_MCQ,
+  ...M3_ADVANCED_SPREAD_MCQ,
 ];

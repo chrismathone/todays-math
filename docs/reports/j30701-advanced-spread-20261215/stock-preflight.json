@@ -1,0 +1,34 @@
+{
+  "manifestsReplayed": 40,
+  "legacyCandidatesReplayed": 465,
+  "frozenCandidatesInTargetLesson": 4,
+  "newProofs": 2,
+  "frozenComparison": [
+    {
+      "id": "mcq-stock-956775bfd217282e336a3f54c19489a7841ac6e30833db58a24a0b31215ae287",
+      "candidateDigest": "42104faf843d3ec6899b95455a1644fda78ae112b2e040e0251ff9aee8f7802f",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-2ba79df97b8de109f21f482724fa04bd008cba98eeb70133b30aea70c5c747f0",
+      "candidateDigest": "38e2afef3f3a343930a49e685bba1d9c87c22d44b77bcfe1976bb7e9f603642d",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "hypotheticalEligibility": [
+    {
+      "unit": "대푯값과 산포도",
+      "tier": "심화상",
+      "pendingGate": "notApproved",
+      "approvedGate": "eligible"
+    },
+    {
+      "unit": "대푯값과 산포도",
+      "tier": "심화상",
+      "pendingGate": "notApproved",
+      "approvedGate": "eligible"
+    }
+  ]
+}
