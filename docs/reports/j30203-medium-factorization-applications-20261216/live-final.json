@@ -1,0 +1,68 @@
+{
+  "queriedAt": "2026-12-15T23:18:35.640Z",
+  "lesson": "J30203",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 0,
+    "pending": 3
+  },
+  "bankRowsCompared": 351,
+  "rowsByDifficulty": {
+    "기본": 6,
+    "응용": 217,
+    "심화하": 99,
+    "심화중": 4,
+    "심화상": 25
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-0adfc300e89290bd65b2e7c8dfc795d3eaebab1734d043d3d76ccc04a5465fc6",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-caf2c74ea9875e367540cc144c57ab07739ad56cdaf1772f0fe0e98d61cbb26d",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 250,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-0adfc300e89290bd65b2e7c8dfc795d3eaebab1734d043d3d76ccc04a5465fc6",
+        "nestedDifferenceQuotient": true,
+        "twoPolynomialRemainderIntersection": false
+      },
+      {
+        "id": "mcq-stock-caf2c74ea9875e367540cc144c57ab07739ad56cdaf1772f0fe0e98d61cbb26d",
+        "nestedDifferenceQuotient": false,
+        "twoPolynomialRemainderIntersection": true
+      }
+    ],
+    "matches": {
+      "nestedDifferenceQuotient": 0,
+      "twoPolynomialRemainderIntersection": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": [
+      "mcq:중3:stock-factor-the-difference-to-order-two-area-expressions",
+      "mcq:중3:stock-recover-final-factor-from-telescoping-square-differences",
+      "mcq:중3:two-squares-area-via-factor-pairs"
+    ]
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중3:factorization-applications-nested-difference-quotient",
+      "attempts": 1024,
+      "comparedTo": 351,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중3:factorization-applications-intersect-prime-remainders",
+      "attempts": 1024,
+      "comparedTo": 351,
+      "hits": 0
+    }
+  ]
+}
