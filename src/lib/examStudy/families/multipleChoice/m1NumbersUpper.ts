@@ -1,4 +1,5 @@
 import { intBetween } from "@/lib/elementary/rng";
+import { M1_POWER_INFERENCE_MCQ } from "./m1PowerInference";
 import { M1_PRIME_POWER_MCQ } from "./m1PrimePowers";
 import { nativeNumericChoice, readNumbers } from "./shared";
 
@@ -6,6 +7,7 @@ const sumMultiples = (lo: number, hi: number, each: number) =>
   Math.floor(hi / each) - Math.floor((lo - 1) / each);
 
 export const M1_NUMBERS_UPPER_MCQ = [
+  ...M1_POWER_INFERENCE_MCQ,
   ...M1_PRIME_POWER_MCQ,
   nativeNumericChoice({
     key: "power-of-two-window",
