@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T18:04:15.185Z",
+  "unitCode": "J20203",
+  "totalLessonRowsCompared": 508,
+  "sharedAdvancedLowWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m2-lesson-lower-integer-agreement"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m2-lower-print-pause-capacity",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m2-lower-water-level-alarm",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

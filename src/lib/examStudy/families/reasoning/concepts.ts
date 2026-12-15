@@ -596,6 +596,8 @@ export const m2InequalitiesAnchors: Readonly<
     "m2-02-02-c7",
   ],
   "reasoning-m2-inequalities-lost-counts": ["m2-02-03-c1", "m2-02-03-c5"],
+  "reasoning-m2-lower-print-pause-capacity": ["m2-02-03-c1", "m2-02-03-c5"],
+  "reasoning-m2-lower-water-level-alarm": ["m2-02-03-c1", "m2-02-03-c5"],
   "reasoning-m2-inequalities-matching-rays": [
     "m2-02-03-c3",
     "m2-02-03-c4",
