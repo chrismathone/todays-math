@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T16:45:50.029Z",
+  "unitCode": "J30501",
+  "totalLessonRowsCompared": 301,
+  "sharedAdvancedLowWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m3-lesson-lower-perimeter-sine"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m3-lower-trig-parallel-cross-section",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m3-lower-trig-extended-base",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}
