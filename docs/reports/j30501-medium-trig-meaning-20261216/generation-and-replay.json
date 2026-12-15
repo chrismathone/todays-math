@@ -1,0 +1,427 @@
+{
+  "base": "ad81728c1",
+  "before": {
+    "sheets": 24,
+    "itemsPerSheet": 4,
+    "familiesPerSheet": 1
+  },
+  "replay": {
+    "oldDirect": {
+      "count": 24,
+      "sha256": "23ddac6624ac92c7aa9b5508cab9dee3cb5da289e21800985ade65cbe482ea28",
+      "bytes": 291670
+    },
+    "oldBalanced": {
+      "count": 24,
+      "sha256": "8e07ae06d17774821ca0a5af1967a6cdd26e21ef045c8ce37c050b6dfc801f60",
+      "bytes": 292630
+    },
+    "reviewedStock": {
+      "count": 555,
+      "sha256": "251a866c38d0426bd4aca2bcbba7e21f835374bc301b87b9dbc1820ab5bcdf18",
+      "bytes": 185373
+    }
+  },
+  "newDirectSelection": {
+    "new": {
+      "sheets": 24,
+      "patterns": {
+        "2,4,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "04f68fb94eb8cc74f8e5bc94bb74565316dd2059a0410994e1c84b5b61d92824",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "1": {
+          "sheetDigest": "2353aa3896f2a9ff0681f1c544b7312288b29df228d37ec84929cbe6277c3536",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "2": {
+          "sheetDigest": "0bc816512a907c3c93a7295738ef55ae51697ea3dc360c3c82256618b9f22a79",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "3": {
+          "sheetDigest": "e0472e456c11e749ecf855a6015f14d0e97ebd465b88f3e7969c4e2a837d2574",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "4": {
+          "sheetDigest": "7c856d4c6f6a6b9c97e588775c89e9cabf176bc1546bcd5384593ec6279422a9",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "5": {
+          "sheetDigest": "968b6c291b428b8b7f00813ee9d163b363ffa444090b7a553a65c49d4ea51be4",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "6": {
+          "sheetDigest": "35e01024c1094d0b66ed1ac91bc17201e01b9ca2825b15b43bd2c3e96520841e",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "7": {
+          "sheetDigest": "ab4379b3b4a3fbfe34aa0e73a7de094bd5df3b1398a1f92f05db936b92d446c6",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "8": {
+          "sheetDigest": "83dd76857f38bcf0773dafca2a88ad2dccb7e3292edbec185afb25085623af38",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "9": {
+          "sheetDigest": "25c85d039e90dac5fbe285f12a46d3126705740434a16d3664048ff18c0274b7",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "10": {
+          "sheetDigest": "14da5887ae760ffa0831d543999d580a84079f7cbe9a79b88d4283a4287d68f8",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "11": {
+          "sheetDigest": "f2ad1da1054d70cba1d70bd7fadd40d2b3450237c60bfa4e7327990147cfd62d",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "12": {
+          "sheetDigest": "93d6ae30241579576c0129f3820a1dcd3aa853ef2ceba3d3a74e5ea820855a91",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "13": {
+          "sheetDigest": "b9f4899db2714e9cd1416a869f06c44dc1652eff459b44df82a5dc51a0b44e9c",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "14": {
+          "sheetDigest": "a8599e69ae0bfd5b5b0fc2c4ec76be34ad5a7cb1f2db495c87dbbfb13c4e4002",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "15": {
+          "sheetDigest": "2f477b28dc55321cb2a311df3fe168cc089e498cad8d5ff59fc55fef1b50a356",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "16": {
+          "sheetDigest": "55233a8732814101a42399b812f5d813f1f782b67ecbe7c26173b4c4b9722653",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "17": {
+          "sheetDigest": "b375cae2e803fd16a1a7e9ac5bd7a923946779bdbd6ae5db4e14dacda212e863",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "18": {
+          "sheetDigest": "7133eabce0f9f9e419b46683b803623f8e1e76af7795d7d31fb0d3d2c4289594",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "54": {
+          "sheetDigest": "390d6869f89f8edcd9ace4700a050748ade1ec2f30f394865109d464931ae68e",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "79": {
+          "sheetDigest": "b7e3f684bb075558864e857f46b83ace87781fdddc77baf713e84a3856d20b5d",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "302": {
+          "sheetDigest": "ee0fb4478571237a290605e974e8c75ffb8591b5bbd85760b8ef7397334daaac",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "20261215": {
+          "sheetDigest": "d439100d27a9afa9d6147e61afe19af32d222d36c7a15aa7f3b68a8b7d944002",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "28d871e3d91063696930d4d504a0f5436044b70195daf65cbecac8a97ac2f0aa",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "legacy:mid:3-2|삼각비|44U": 2
+          }
+        }
+      }
+    },
+    "new-balanced": {
+      "sheets": 24,
+      "patterns": {
+        "3,3,4": 24
+      },
+      "bySeed": {
+        "0": {
+          "sheetDigest": "4268a99d427925630093edac08c249264ee94db81ed5eb70b87827c554cf1c82",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 3,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "1": {
+          "sheetDigest": "3e808f4195a89f769f43c850df3d7b7316bd09c888690898a647f767441f3400",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "2": {
+          "sheetDigest": "0fe50dcda2ae3997839856bcb0553d9c089dee669ff6d977fb6451684da4281b",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "3": {
+          "sheetDigest": "47cd6e03a398c5eef4dd52ef0d5b30d4e33f8af0a3e2037e961df2a034d98ea3",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "4": {
+          "sheetDigest": "e5707f4ba114ae98834eb0eba5a15e57313179d290778ed842343d8b06c02e8d",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "5": {
+          "sheetDigest": "46ab61a942bdc1748147ca693055c45e43058aba00036d474aca1347a2f95d95",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "6": {
+          "sheetDigest": "0f36ce68cdec47a6e51b2dc638f63ebafa369417cde3396ddc55ece54a4ee950",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "7": {
+          "sheetDigest": "4b5332af70ef84f47f594850c32ba066d22399b947d0d71dbd2d9287c762c50b",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "8": {
+          "sheetDigest": "be808643b37ef737d0b99baa87341be46ae7335f7de561ba83c069c88abb0c0d",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "9": {
+          "sheetDigest": "4f4e92e520cfc455eabc340ec53f5199eb2a1d0ae5dc3c8bc9f9eb57f2e2df5a",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "10": {
+          "sheetDigest": "6f355cebdeb68a2e967ae409fee2088f03264a0cacbd25e0fef6a4670927001e",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "11": {
+          "sheetDigest": "aa88c88e9dbb721d3f0faff0f431044b1190500cf7a036b5c8443b8172a50922",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "12": {
+          "sheetDigest": "72147ecc2cc57e97c5bff994a0b5856f249817016f4dd8f5e71bac137f29b2f1",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "13": {
+          "sheetDigest": "1bebd1e723b3aec4ecaa704e5266952505e74be72222f10cc3f8e4aefc2eca91",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "14": {
+          "sheetDigest": "ccd8b60b403330d93de87b2ce17aeb8b3e6bb685ce078681ac5af5c4872977b6",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "15": {
+          "sheetDigest": "d0b9b7788c148c60f03524cc3ca6d62d6be218754c904d6b577af422f2001d5f",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "16": {
+          "sheetDigest": "198a4c8f1816b8a499c4993c119dc23c27b265d202cbcc34b2d8cff61bd7243c",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "17": {
+          "sheetDigest": "7aa83592561a8e892e9529b203f1d2b361bd57766c3f69b8ddd913f52ddc2124",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "18": {
+          "sheetDigest": "2a2f195416f11c1d62fc471ed637634310a8dfab6fb1d653245df5f05a47ea91",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "54": {
+          "sheetDigest": "ff6d9a37a8cd1c4ff23d2380e31a5d06c941f623abc6310619e58baba862103c",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "79": {
+          "sheetDigest": "7ff8c5e752e29bb84af9904c32af092e618a227a3cfd100ee622980053240696",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "302": {
+          "sheetDigest": "1fc2925a569808c5c583077de8179554bcbc4b034f316af4e32a98d71dc1265f",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "20261215": {
+          "sheetDigest": "dc561a25cc5d6bfc6294f2fb30f8b98c0caff5b885bf687063034bdb068025f9",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 4,
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        },
+        "2147483647": {
+          "sheetDigest": "6c986da4b70f85f3ab11bec1ecab15cd98b2dd5882677f0191e8c2656d9383fb",
+          "familyCounts": {
+            "mcq:중3:trig-meaning-centroid-projection-hypotenuse": 4,
+            "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent": 3,
+            "legacy:mid:3-2|삼각비|44U": 3
+          }
+        }
+      }
+    }
+  }
+}

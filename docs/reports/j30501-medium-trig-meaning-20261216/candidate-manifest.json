@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T23:33:59.931Z",
+  "entries": [
+    {
+      "id": "mcq-stock-331785f5cf01f3acb47d417abdf1cbce036ca00bbed479e76dae33c01485b31f",
+      "candidateDigest": "1e795d3d56626ebe82cf3bede19cb18c0f7f9e544463832bdab34a2f701bf86e",
+      "proofDigest": "31651e3efe358b4281bf1e2055198148a955a948bc06be127e428aa194ad7fa8",
+      "unit": {
+        "id": "3e93bf73-4493-4299-b8a3-c4f5247e4413",
+        "grade": "중3",
+        "chapter": "5. 삼각비",
+        "section": "삼각비의 뜻"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:trig-meaning-centroid-projection-hypotenuse",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-64aea5735511c10d28fa6d9c04e0fc7a7eeedff1b3ebeb7b169afac855ce6473",
+      "candidateDigest": "4a951c65f11c07bcafad03c877c8ecd51ad97688d6eacf8c477c2e4c309d3f99",
+      "proofDigest": "445f053e620c7800b321a5d1a46a0d48196f42cfee5ca971b8419c0f4721022b",
+      "unit": {
+        "id": "3e93bf73-4493-4299-b8a3-c4f5247e4413",
+        "grade": "중3",
+        "chapter": "5. 삼각비",
+        "section": "삼각비의 뜻"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "0ea6748227060fb4abe3bfff14797bbe5daa9b90f878cbc9b2097dd294f177fb"
+}

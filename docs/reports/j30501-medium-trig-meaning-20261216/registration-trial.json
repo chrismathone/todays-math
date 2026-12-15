@@ -1,0 +1,27 @@
+{
+  "inputDigest": "aa59c76012ae410b74d6f451bfae8893156c66f1b0f36c04617a264e94cedc78",
+  "checkedAt": "2026-12-15T23:41:05.974Z",
+  "unitCount": 130,
+  "rowsCompared": 305,
+  "decisions": [
+    {
+      "id": "mcq-stock-331785f5cf01f3acb47d417abdf1cbce036ca00bbed479e76dae33c01485b31f",
+      "candidateDigest": "1e795d3d56626ebe82cf3bede19cb18c0f7f9e544463832bdab34a2f701bf86e",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-64aea5735511c10d28fa6d9c04e0fc7a7eeedff1b3ebeb7b169afac855ce6473",
+      "candidateDigest": "4a951c65f11c07bcafad03c877c8ecd51ad97688d6eacf8c477c2e4c309d3f99",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "origins": {
+    "registered-replay": 2
+  },
+  "states": {
+    "manual-pending-input": 2
+  },
+  "invalid": []
+}

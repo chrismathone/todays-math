@@ -1,0 +1,248 @@
+[
+  {
+    "recipe": {
+      "id": "mcq-stock-331785f5cf01f3acb47d417abdf1cbce036ca00bbed479e76dae33c01485b31f",
+      "unit": {
+        "id": "3e93bf73-4493-4299-b8a3-c4f5247e4413",
+        "grade": "중3",
+        "chapter": "5. 삼각비",
+        "section": "삼각비의 뜻"
+      },
+      "familyKey": "mcq:중3:trig-meaning-centroid-projection-hypotenuse",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "1e795d3d56626ebe82cf3bede19cb18c0f7f9e544463832bdab34a2f701bf86e",
+      "proofDigest": "31651e3efe358b4281bf1e2055198148a955a948bc06be127e428aa194ad7fa8",
+      "difficulty": "심화중"
+    },
+    "proof": {
+      "correctChoice": "$610$",
+      "rejectedChoiceMarks": [
+        "①",
+        "②",
+        "③",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "visual-information",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "탄젠트로 수선의 발 위치를 구하고, 무게중심의 내분비를 닮은 삼각형에 옮겨 다른 직각변을 복원한다."
+      ]
+    },
+    "body": {
+      "unitId": "3e93bf73-4493-4299-b8a3-c4f5247e4413",
+      "source": "manual",
+      "difficulty": "심화중",
+      "problemType": "활용",
+      "content": "직각삼각형 $\\mathrm{ABC}$에서 $\\angle\\mathrm{ACB}=90^{\\circ}$이다. 삼각형의 무게중심을 $\\mathrm{G}$라 하고, $\\mathrm{G}$에서 선분 $\\overline{\\mathrm{AC}}$에 내린 수선의 발을 $\\mathrm{H}$라 하자. $\\overline{\\mathrm{GH}}=200$이고 $\\tan\\angle\\mathrm{GCH}=\\dfrac{20}{11}$일 때, $\\overline{\\mathrm{BH}}$의 길이를 구하시오. 그림은 위치 관계를 나타낸다.\n\n① $710$\n② $110$\n③ $330$\n④ $610$\n⑤ $600$",
+      "answer": "④",
+      "solution": "직각삼각형 $\\mathrm{CHG}$에서 $\\angle\\mathrm{GCH}$의 맞은편 직각변은 $\\overline{\\mathrm{GH}}$이고, 각에 붙은 직각변은 $\\overline{\\mathrm{CH}}$이다. 따라서 $\\dfrac{200}{\\overline{\\mathrm{CH}}}=\\dfrac{20}{11}$이므로 $\\overline{\\mathrm{CH}}=200\\times\\dfrac{11}{20}=110$이다.\n\n빗변 $\\overline{\\mathrm{AB}}$의 중점을 $\\mathrm{M}$이라 하고, $\\mathrm{M}$에서 $\\overline{\\mathrm{AC}}$에 내린 수선의 발을 $\\mathrm{N}$이라 하자. $\\angle\\mathrm{ANM}=\\angle\\mathrm{ACB}=90^{\\circ}$이고 $\\angle\\mathrm{MAN}=\\angle\\mathrm{BAC}$이므로 $\\triangle\\mathrm{ANM}\\sim\\triangle\\mathrm{ACB}$이다. $\\overline{\\mathrm{AM}}$은 $\\overline{\\mathrm{AB}}$의 절반이므로 $\\overline{\\mathrm{MN}}=\\dfrac12\\overline{\\mathrm{BC}}$이다.\n\n$\\mathrm{G}$는 중선 $\\overline{\\mathrm{CM}}$을 $\\overline{\\mathrm{CG}}:\\overline{\\mathrm{GM}}=2:1$로 나눈다. $\\triangle\\mathrm{CHG}$와 $\\triangle\\mathrm{CNM}$은 각 $\\angle\\mathrm{GCH}$와 $\\angle\\mathrm{MCN}$이 같고 각각 직각이 있어 닮음이다. 따라서 $\\overline{\\mathrm{GH}}=\\dfrac23\\overline{\\mathrm{MN}}=\\dfrac13\\overline{\\mathrm{BC}}$이므로 $\\overline{\\mathrm{BC}}=3\\times 200=600$이다.\n\n$\\mathrm{H}$가 $\\overline{\\mathrm{AC}}$ 위에 있으므로 $\\angle\\mathrm{BCH}$는 직각이다. 두 직각변 $110$, $600$은 각각 $11$, $60$의 $10$배이다. 피타고라스 정리에 따라 $\\overline{\\mathrm{BH}}^2=10^2(11^2+60^2)=10^2\\times 3721$이다. 길이는 양수이므로 $\\overline{\\mathrm{BH}}=10\\times 61=610$이다.",
+      "pool": "shared"
+    },
+    "figureSpec": {
+      "version": 2,
+      "points": {
+        "A": [
+          270,
+          0
+        ],
+        "B": [
+          0,
+          210
+        ],
+        "C": [
+          0,
+          0
+        ],
+        "G": [
+          90,
+          70
+        ],
+        "H": [
+          90,
+          0
+        ]
+      },
+      "segments": {
+        "AB": [
+          "A",
+          "B"
+        ],
+        "AC": [
+          "A",
+          "C"
+        ],
+        "BC": [
+          "B",
+          "C"
+        ],
+        "CG": [
+          "C",
+          "G"
+        ],
+        "GH": [
+          "G",
+          "H"
+        ],
+        "BH": [
+          "B",
+          "H"
+        ]
+      },
+      "angles": {
+        "ACB": {
+          "vertex": "C",
+          "points": [
+            "A",
+            "B"
+          ],
+          "right": true
+        },
+        "CHG": {
+          "vertex": "H",
+          "points": [
+            "C",
+            "G"
+          ],
+          "right": true
+        }
+      },
+      "labels": {
+        "A": "A",
+        "B": "B",
+        "C": "C",
+        "G": "G",
+        "H": "H"
+      }
+    },
+    "pendingGate": "notApproved"
+  },
+  {
+    "recipe": {
+      "id": "mcq-stock-64aea5735511c10d28fa6d9c04e0fc7a7eeedff1b3ebeb7b169afac855ce6473",
+      "unit": {
+        "id": "3e93bf73-4493-4299-b8a3-c4f5247e4413",
+        "grade": "중3",
+        "chapter": "5. 삼각비",
+        "section": "삼각비의 뜻"
+      },
+      "familyKey": "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "4a951c65f11c07bcafad03c877c8ecd51ad97688d6eacf8c477c2e4c309d3f99",
+      "proofDigest": "445f053e620c7800b321a5d1a46a0d48196f42cfee5ca971b8419c0f4721022b",
+      "difficulty": "심화중"
+    },
+    "proof": {
+      "correctChoice": "$27$",
+      "rejectedChoiceMarks": [
+        "①",
+        "②",
+        "④",
+        "⑤"
+      ],
+      "checks": [
+        "independent-solution",
+        "visual-information",
+        "five-distinct-choices",
+        "four-distractors-rejected",
+        "d100-3",
+        "latex-escapes",
+        "katex"
+      ],
+      "difficultyBasis": [
+        "서로 다른 변을 밑변으로 잡아 높이가 같은 삼각형의 넓이비를 두 번 쓰고, 남은 두 직각변으로 기준각을 바꾸어 탄젠트를 구한다."
+      ]
+    },
+    "body": {
+      "unitId": "3e93bf73-4493-4299-b8a3-c4f5247e4413",
+      "source": "manual",
+      "difficulty": "심화중",
+      "problemType": "활용",
+      "content": "직각삼각형 $\\mathrm{ABC}$에서 $\\angle\\mathrm{ACB}=90^{\\circ}$이다. 점 $\\mathrm{D}$는 선분 $\\overline{\\mathrm{AC}}$의 내부에, 점 $\\mathrm{E}$는 선분 $\\overline{\\mathrm{BC}}$의 내부에 있다. 삼각형 $\\mathrm{ABD}$의 넓이는 삼각형 $\\mathrm{ABC}$의 넓이의 $\\dfrac{1}{11}$배이고, 삼각형 $\\mathrm{ABE}$의 넓이는 삼각형 $\\mathrm{ABC}$의 넓이의 $\\dfrac{2}{11}$배이다. $\\tan\\angle\\mathrm{BAC}=\\dfrac{3}{5}$일 때, $\\tan\\angle\\mathrm{CDE}$를 기약분수로 나타낸 분자를 구하시오. 그림은 위치 관계를 나타낸다.\n\n① $2$\n② $50$\n③ $27$\n④ $3$\n⑤ $6$",
+      "answer": "③",
+      "solution": "삼각형 $\\mathrm{ABD}$와 $\\mathrm{ABC}$는 각각 $\\overline{\\mathrm{AD}}$와 $\\overline{\\mathrm{AC}}$를 밑변으로 잡으면, 꼭짓점 $\\mathrm{B}$에서 내린 높이가 같다. 따라서 $\\dfrac{\\overline{\\mathrm{AD}}}{\\overline{\\mathrm{AC}}}=\\dfrac{1}{11}$이고 $\\dfrac{\\overline{\\mathrm{CD}}}{\\overline{\\mathrm{AC}}}=1-\\dfrac{1}{11}=\\dfrac{10}{11}$이다.\n\n삼각형 $\\mathrm{ABE}$와 $\\mathrm{ABC}$는 각각 $\\overline{\\mathrm{BE}}$와 $\\overline{\\mathrm{BC}}$를 밑변으로 잡으면, 꼭짓점 $\\mathrm{A}$에서 내린 높이가 같다. 따라서 $\\dfrac{\\overline{\\mathrm{BE}}}{\\overline{\\mathrm{BC}}}=\\dfrac{2}{11}$이고 $\\dfrac{\\overline{\\mathrm{CE}}}{\\overline{\\mathrm{BC}}}=1-\\dfrac{2}{11}=\\dfrac{9}{11}$이다.\n\n$\\angle\\mathrm{BAC}$에서 맞은편 직각변과 각에 붙은 직각변의 길이 비는 $\\dfrac{\\overline{\\mathrm{BC}}}{\\overline{\\mathrm{AC}}}=\\dfrac{3}{5}$이다. 직각삼각형 $\\mathrm{DCE}$에서 $\\angle\\mathrm{CDE}$의 맞은편 직각변은 $\\overline{\\mathrm{CE}}$이고 각에 붙은 직각변은 $\\overline{\\mathrm{CD}}$이다. 따라서 $\\tan\\angle\\mathrm{CDE}=\\dfrac{\\overline{\\mathrm{CE}}}{\\overline{\\mathrm{CD}}}=\\dfrac{9}{10}\\times\\dfrac{3}{5}=\\dfrac{27}{50}$이다. 분자와 분모를 최대공약수 $1$로 나누면 $\\dfrac{27}{50}$이므로 구하는 분자는 $27$이다.",
+      "pool": "shared"
+    },
+    "figureSpec": {
+      "version": 2,
+      "points": {
+        "A": [
+          260,
+          0
+        ],
+        "B": [
+          0,
+          200
+        ],
+        "C": [
+          0,
+          0
+        ],
+        "D": [
+          110,
+          0
+        ],
+        "E": [
+          0,
+          120
+        ]
+      },
+      "segments": {
+        "AB": [
+          "A",
+          "B"
+        ],
+        "AC": [
+          "A",
+          "C"
+        ],
+        "BC": [
+          "B",
+          "C"
+        ],
+        "BD": [
+          "B",
+          "D"
+        ],
+        "AE": [
+          "A",
+          "E"
+        ],
+        "DE": [
+          "D",
+          "E"
+        ]
+      },
+      "angles": {
+        "ACB": {
+          "vertex": "C",
+          "points": [
+            "A",
+            "B"
+          ],
+          "right": true
+        }
+      },
+      "labels": {
+        "A": "A",
+        "B": "B",
+        "C": "C",
+        "D": "D",
+        "E": "E"
+      }
+    },
+    "pendingGate": "notApproved"
+  }
+]

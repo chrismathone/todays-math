@@ -1,0 +1,65 @@
+{
+  "queriedAt": "2026-12-15T23:41:14.007Z",
+  "lesson": "J30501",
+  "transaction": "read only",
+  "stock": {
+    "eligible": 12,
+    "pending": 0
+  },
+  "bankRowsCompared": 305,
+  "rowsByDifficulty": {
+    "기본": 84,
+    "심화상": 11,
+    "응용": 105,
+    "심화하": 51,
+    "연산": 24,
+    "심화중": 30
+  },
+  "duplicates": [
+    {
+      "id": "mcq-stock-331785f5cf01f3acb47d417abdf1cbce036ca00bbed479e76dae33c01485b31f",
+      "state": "manual-pending-input",
+      "matches": 0
+    },
+    {
+      "id": "mcq-stock-64aea5735511c10d28fa6d9c04e0fc7a7eeedff1b3ebeb7b169afac855ce6473",
+      "state": "manual-pending-input",
+      "matches": 0
+    }
+  ],
+  "structureScreen": {
+    "broadScreenForManualComparison": 172,
+    "confirmedSignalsOnCandidates": [
+      {
+        "id": "mcq-stock-331785f5cf01f3acb47d417abdf1cbce036ca00bbed479e76dae33c01485b31f",
+        "centroidProjectionAndTangent": true,
+        "twoAreaSharesAndInteriorTangent": false
+      },
+      {
+        "id": "mcq-stock-64aea5735511c10d28fa6d9c04e0fc7a7eeedff1b3ebeb7b169afac855ce6473",
+        "centroidProjectionAndTangent": false,
+        "twoAreaSharesAndInteriorTangent": true
+      }
+    ],
+    "matches": {
+      "centroidProjectionAndTangent": 0,
+      "twoAreaSharesAndInteriorTangent": 0
+    },
+    "sources": [],
+    "pendingFamilyKeys": []
+  },
+  "generatedChecks": [
+    {
+      "familyId": "mcq:중3:trig-meaning-centroid-projection-hypotenuse",
+      "attempts": 1024,
+      "comparedTo": 305,
+      "hits": 0
+    },
+    {
+      "familyId": "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent",
+      "attempts": 1024,
+      "comparedTo": 305,
+      "hits": 0
+    }
+  ]
+}

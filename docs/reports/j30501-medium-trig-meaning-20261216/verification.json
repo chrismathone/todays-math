@@ -1,0 +1,22 @@
+{
+  "releaseCount": 555,
+  "unresolvedReleaseManifestIds": [],
+  "writtenReleaseCompared": 55,
+  "existingCompared": 996,
+  "comparisons": 2039808,
+  "hits": 0,
+  "verified": [
+    {
+      "id": "mcq:중3:trig-meaning-centroid-projection-hypotenuse",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 281,
+      "rejectedWrongChoices": 4096
+    },
+    {
+      "id": "mcq:중3:trig-meaning-two-shared-altitudes-to-interior-tangent",
+      "attempts": 1024,
+      "uniquePromptAndFigure": 792,
+      "rejectedWrongChoices": 4096
+    }
+  ]
+}
