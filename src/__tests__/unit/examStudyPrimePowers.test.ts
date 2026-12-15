@@ -7,6 +7,7 @@ import type {
   ExamStudyGeneration,
 } from "@/contracts/examStudy.contract";
 import { M1_PRIME_POWER_MCQ } from "@/lib/examStudy/families/multipleChoice/m1PrimePowers";
+import { M1_POWER_INFERENCE_MCQ } from "@/lib/examStudy/families/multipleChoice/m1PowerInference";
 import type { loadStudyCatalog } from "@/lib/examStudy/runtime";
 import { CHOICE_MARKS } from "@/lib/problem/choiceCountRule";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
@@ -213,7 +214,8 @@ describe("J10101 prime and power strategies", () => {
             entry.unitSections.includes(section) &&
             entry.formats.includes(format) &&
             (!entry.difficulties.length ||
-              entry.difficulties.includes(difficulty)),
+              entry.difficulties.includes(difficulty)) &&
+            !M1_POWER_INFERENCE_MCQ.some(({ id }) => id === entry.id),
         )
         .map(({ id }) => id);
       for (const seed of seeds) {
@@ -298,4 +300,222 @@ describe("J10101 prime and power strategies", () => {
       ),
     ).toBe(true);
   });
+});
+
+function independentlyCheckSumReadings(item: ExamStudyDraft) {
+  const { question, values, selected } = readItem(item);
+  const [base, , before, , , after] = [...question.matchAll(/\$(\d+)\$/g)].map(
+    (match) => Number(match[1]),
+  );
+  const powers: number[] = [];
+  for (let value = base; value <= Math.max(before, base * after); value *= base)
+    powers.push(value);
+  const initialOnly = new Set<number>();
+  const changedOnly = new Set<number>();
+  const both = new Set<number>();
+  for (const [index, first] of powers.entries()) {
+    for (const second of powers.slice(1)) {
+      const firstReading = first + second === before;
+      const changedReading = first * base + second / base === after;
+      if (firstReading && changedReading) both.add(index + 1);
+      else if (firstReading) initialOnly.add(index + 1);
+      else if (changedReading) changedOnly.add(index + 1);
+    }
+  }
+  expect([...both]).toEqual([selected]);
+  expect(values.some((value) => initialOnly.has(value))).toBe(true);
+  expect(values.some((value) => changedOnly.has(value))).toBe(true);
+}
+
+function independentlyCheckPowerOrders(item: ExamStudyDraft) {
+  const { question, values, selected } = readItem(item);
+  const [words, table] = question.split("\n\n");
+  const [bases, exponents, originalOrder, firstSwap, secondSwap, swappedOrder] =
+    [...words.matchAll(/\$([\d,]+)\$/g)].map((match) =>
+      match[1].split(",").map(Number),
+    );
+  const printedRows = /\\hline(.*)\\end\{array\}/
+    .exec(table)![1]
+    .split("\\\\")
+    .map((row) => row.split("&").map(Number));
+  expect(printedRows).toEqual(
+    bases.map((base) => [
+      base,
+      ...exponents.map((exponent) =>
+        Array.from({ length: exponent }).reduce<number>(
+          (value) => value * base,
+          1,
+        ),
+      ),
+    ]),
+  );
+  const placements = new Map<string, { order: number[]; total: number }>();
+  for (const x of exponents) {
+    for (const y of exponents) {
+      if (y === x) continue;
+      const z = exponents.find((exponent) => exponent !== x && exponent !== y)!;
+      const triple = [x, y, z];
+      const ordered = printedRows
+        .map(([base, ...row], index) => ({
+          base,
+          value: row[exponents.indexOf(triple[index])],
+        }))
+        .sort((a, b) => a.value - b.value);
+      placements.set(triple.join(","), {
+        order: ordered.map(({ base }) => base),
+        total: ordered.reduce((sum, { value }) => sum + value, 0),
+      });
+    }
+  }
+  const sortedBefore = new Set<string>();
+  const reversedAfter = new Set<string>();
+  const [left, right] = [
+    bases.indexOf(firstSwap[0]),
+    bases.indexOf(secondSwap[0]),
+  ];
+  for (const [key, { order }] of placements) {
+    if (order.toString() === originalOrder.toString()) sortedBefore.add(key);
+    if (order.toString() === swappedOrder.toString()) {
+      const recovered = key.split(",");
+      [recovered[left], recovered[right]] = [recovered[right], recovered[left]];
+      reversedAfter.add(recovered.join(","));
+    }
+  }
+  expect(sortedBefore.size).toBeGreaterThan(1);
+  expect(reversedAfter.size).toBeGreaterThan(1);
+  const common = [...sortedBefore].filter((key) => reversedAfter.has(key));
+  expect(common).toHaveLength(1);
+  expect(placements.get(common[0])!.total).toBe(selected);
+  expect(
+    values.some((value) =>
+      [...sortedBefore].some(
+        (key) =>
+          !reversedAfter.has(key) && placements.get(key)!.total === value,
+      ),
+    ),
+  ).toBe(true);
+  expect(
+    values.some((value) =>
+      [...reversedAfter].some(
+        (key) => !sortedBefore.has(key) && placements.get(key)!.total === value,
+      ),
+    ),
+  ).toBe(true);
+}
+
+describe("J10101 advanced inverse and compatibility strategies", () => {
+  const [sumReadings, powerOrders] = M1_POWER_INFERENCE_MCQ;
+  it("exhausts both generated domains, validates every distractor and finds alternatives after removing either observation", () => {
+    for (const [family, domainSize, independentlyCheck] of [
+      [sumReadings, 39, independentlyCheckSumReadings],
+      [powerOrders, 68, independentlyCheckPowerOrders],
+    ] as const) {
+      expect(family.directSelectionOnly).toBe(true);
+      const seen = new Set<string>();
+      for (let seed = 0; seed < 1024 && seen.size < domainSize; seed++) {
+        const item = family.generate(seed, 0);
+        const { question } = parseProblemContent(item.content);
+        if (seen.has(question)) continue;
+        seen.add(question);
+        independentlyCheck(item);
+        expect(family.verify(item).valid).toBe(true);
+        expect(item.solution.split("\n\n")).toHaveLength(2);
+        expect(item.solution).not.toMatch(/(^|\n)\s*(?:\d+[.)]|[①-⑤])|\?/);
+        for (const mark of CHOICE_MARKS) {
+          if (mark !== item.answer)
+            expect(family.verify({ ...item, answer: mark }).valid).toBe(false);
+        }
+        if (seen.size <= 8) {
+          for (const [, expression] of (item.content + item.solution).matchAll(
+            /\$([^$]+)\$/g,
+          ))
+            expect(() =>
+              katex.renderToString(expression, { strict: "error" }),
+            ).not.toThrow();
+        }
+      }
+      expect(seen.size).toBe(domainSize);
+    }
+  });
+
+  it("serves four strategies across ten advanced questions and replays each print recipe", async () => {
+    const catalog = await GET(
+      new Request(
+        "http://localhost/api/exam/practice?course=" +
+          encodeURIComponent(course),
+      ),
+    );
+    expect(catalog.status).toBe(200);
+    const { data }: { data: Awaited<ReturnType<typeof loadStudyCatalog>> } =
+      await catalog.json();
+    const difficulty = "심화상";
+    const familyIds = data.families
+      .filter(
+        (entry) =>
+          entry.unitSections.includes(section) &&
+          entry.formats.includes(format) &&
+          (!entry.difficulties.length ||
+            entry.difficulties.includes(difficulty)),
+      )
+      .map(({ id }) => id);
+    const expected = [
+      "mcq:중1:power-of-two-window",
+      squareAndCube.id,
+      sumReadings.id,
+      powerOrders.id,
+    ];
+    for (const seed of seeds) {
+      const response = await POST(
+        practiceRequest({
+          course,
+          difficulty,
+          format,
+          familyIds,
+          seed,
+          count: 10,
+          maxPerFamily: 10,
+          preferDistinctFamilies: true,
+        }),
+      );
+      expect(response.status).toBe(200);
+      const { data: result }: { data: ExamStudyGeneration } =
+        await response.json();
+      expect(result.status).toBe("complete");
+      expect(result.questions).toHaveLength(10);
+      expect(
+        new Set(result.questions.slice(0, 4).map(({ familyId }) => familyId)),
+      ).toEqual(new Set(expected));
+      expect(
+        expected
+          .map(
+            (id) =>
+              result.questions.filter(({ familyId }) => id === familyId).length,
+          )
+          .sort((a, b) => a - b),
+      ).toEqual([2, 2, 3, 3]);
+      expect(
+        new Set(result.questions.map(({ contentDigest }) => contentDigest))
+          .size,
+      ).toBe(10);
+      for (const item of result.questions) {
+        if (item.familyId === sumReadings.id)
+          independentlyCheckSumReadings(item);
+        if (item.familyId === powerOrders.id)
+          independentlyCheckPowerOrders(item);
+      }
+      const output = await resolve(
+        practiceRequest(
+          {
+            recipe: result.recipe,
+            expectedDigest: result.digest,
+          },
+          true,
+        ),
+      );
+      expect(output.status).toBe(200);
+      expect(await output.json()).toEqual({
+        data: { digest: result.digest, deliveredCount: 10 },
+      });
+    }
+  }, 30_000);
 });
