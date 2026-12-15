@@ -1,0 +1,3 @@
+{"before":"before.json","after":"after-old.json","sha256":"1f64a7c34d6f5331298b5a41162050ce6331b6780f44b1fce508dc86bf117571","bytes":257594,"byteEqual":true}
+{"before":"before-balanced.json","after":"after-old-balanced.json","sha256":"4437c155770d16f8910e6e1b9857af7675273632d30f4e14c107a8a27811ad3f","bytes":258554,"byteEqual":true}
+{"before":"stock-before.json","after":"stock-after.json","sha256":"c97b46ade9ce97db5b70898792e79e088c9132ec29770809811caea5d623b745","bytes":107390,"byteEqual":true}

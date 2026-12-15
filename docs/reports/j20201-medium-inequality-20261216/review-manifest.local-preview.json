@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T20:33:49.695Z",
+  "entries": [
+    {
+      "id": "mcq-stock-ba2e0fdf3e0ace445be88aa29fae4cb37e420df82bc9bc1dec61ddf6306dc875",
+      "candidateDigest": "66732c78cc6e2283bd685982dd879636d507ff4f2dc8e29e6a40899a4d2f6eb7",
+      "proofDigest": "9aad55ed4121eb5e3f6b4792ed34d0f87a31868cd23fe4529be8cb10b9ecaa46",
+      "unit": {
+        "id": "c1fe36b6-8f97-46e5-be13-f022636211f8",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "부등식"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:recover-interval-from-universal-and-existential-reports",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-d7a1437404d8afa23378a6c221bd7f359814531193e2459584f5f8e44461d817",
+      "candidateDigest": "59613e4395bc6f0a419b250d2116c7af455537a8c4b2f73f33d64bdd142c972c",
+      "proofDigest": "affcaa304a7a59a7de7fc11baca1f6a3e0493f68469b24668bd59a025becfbf6",
+      "unit": {
+        "id": "c1fe36b6-8f97-46e5-be13-f022636211f8",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "부등식"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:integer-shifts-that-fit-a-signed-band",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "d2452589ad4c6505a8683015c67c7e0f36670438dce6ed1b6aa2af0fbc7582de"
+}
