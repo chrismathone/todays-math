@@ -19,6 +19,7 @@ import { secondSubjects } from "./m3DecemberSecondShapes";
 import { thirdSubjects } from "./m3DecemberThirdShapes";
 import { fourthSubjects } from "./m3DecemberFourthShapes";
 import { fifthSubjects } from "./m3DecemberFifthShapes";
+import { seventhSubjects } from "./m3DecemberSeventhShapes";
 import { sixthSubjects } from "./m3DecemberSixthShapes";
 import { writeArtifact } from "./review";
 import {
@@ -187,6 +188,7 @@ const batches = [
   fourthSubjects,
   fifthSubjects,
   sixthSubjects,
+  seventhSubjects,
 ];
 const roundMatch = /^round([2-9])$/u.exec(selection ?? "");
 const batchIndex = roundMatch ? Number(roundMatch[1]) - 1 : 0;
@@ -232,9 +234,16 @@ const readJson = async (path: string) =>
 const selectedLessons = [...new Set(targets.map((p) => p.lessonKey))];
 
 async function main() {
-  assert(output && (mode === "bank" || mode === "prepared"));
-  if (mode === "bank") {
-    const bank = await readBank(selectedLessons, targets);
+  assert(
+    output &&
+      (mode === "bank" || mode === "bank-pending" || mode === "prepared"),
+  );
+  if (mode === "bank" || mode === "bank-pending") {
+    const bank = await readBank(
+      selectedLessons,
+      targets,
+      mode === "bank-pending" ? "pending" : "eligible",
+    );
     await writeArtifact(output, JSON.stringify(bank, null, 2) + "\n");
     return;
   }
@@ -442,7 +451,8 @@ async function main() {
 }
 
 main().catch((error: unknown) => {
-  if (process.argv[2] === "bank") console.error(safeCode(error));
+  if (mode === "bank" || mode === "bank-pending")
+    console.error(safeCode(error));
   else console.error(error);
   process.exitCode = 1;
 });

@@ -1,0 +1,95 @@
+{
+  "observedAt": "2026-12-15T06:36:10.002513+00:00",
+  "state": "authored draft sources only",
+  "targetSections": [
+    "원과 현",
+    "원의 접선"
+  ],
+  "draftsChecked": 13,
+  "sameLesson": 0,
+  "sources": [
+    {
+      "path": "src/lib/examStudy/choiceStock/december15EquationsAndEquality.ts",
+      "sha256": "a072234db5bcc6d33a49c95f6da34079cfdcc6e6f6f0e7e36b1a42e15849b35f",
+      "drafts": [
+        {
+          "title": "일차항의 계수가 0을 지날 때 가능한 자연수 해 모으기",
+          "grade": "중1",
+          "section": "방정식과 그 해"
+        },
+        {
+          "title": "서로 간격이 같은 세 해에서 미정인 방정식의 상수 복원",
+          "grade": "중1",
+          "section": "방정식과 그 해"
+        },
+        {
+          "title": "두 등식에서 공통인 양의 배수를 맞춰 세 양 비교하기",
+          "grade": "중1",
+          "section": "등식의 성질"
+        },
+        {
+          "title": "추를 옮겨 양쪽 무게의 합을 유지하면서 다시 맞추기",
+          "grade": "중1",
+          "section": "등식의 성질"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/examStudy/choiceStock/december15PlanningInequalities.ts",
+      "sha256": "26052c42be6abaebf5d533eeea3f1048301a1662db6e0a8091f722e015327af3",
+      "drafts": [
+        {
+          "title": "마지막에 잔액 일부를 이체할 때 두 통장 조건 맞추기",
+          "grade": "중2",
+          "section": "일차부등식의 활용(개수, 예금액, 유리한 방법)"
+        },
+        {
+          "title": "꾸러미를 정해진 개수만큼 만들고 남은 두 재료 비교하기",
+          "grade": "중2",
+          "section": "일차부등식의 활용(개수, 예금액, 유리한 방법)"
+        },
+        {
+          "title": "두 직사각형의 설계를 함께 바꾸면서 넓이 증가량 제한하기",
+          "grade": "중2",
+          "section": "일차부등식의 활용(속력, 도형, 기타)"
+        },
+        {
+          "title": "도착 시각의 차가 정해진 범위 안에 드는 공사 구간 길이",
+          "grade": "중2",
+          "section": "일차부등식의 활용(속력, 도형, 기타)"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/examStudy/choiceStock/december15SpecialAnglesAndUses.ts",
+      "sha256": "9119785fce4c310b16e4a41f7501d57d7c2049cb1f0b7a0f759e87854bc1a37f",
+      "drafts": [
+        {
+          "title": "일곱 특수각의 탄젠트 곱에서 각도의 합 결정하기",
+          "grade": "중3",
+          "section": "삼각비의 값"
+        },
+        {
+          "title": "여각 관계와 각의 순서를 적용해 삼각비 식의 최댓값 찾기",
+          "grade": "중3",
+          "section": "삼각비의 값"
+        },
+        {
+          "title": "가로와 높이 제한을 모두 지키는 덮개의 열림 각도",
+          "grade": "중3",
+          "section": "삼각비의 활용"
+        },
+        {
+          "title": "기울기가 다른 짐과 케이블 사이에 필요한 여유 확보하기",
+          "grade": "중3",
+          "section": "삼각비의 활용"
+        },
+        {
+          "title": "뒤 기둥의 그림자를 전부 가리는 점광원의 최대 높이",
+          "grade": "중3",
+          "section": "삼각비의 활용"
+        }
+      ]
+    }
+  ]
+}

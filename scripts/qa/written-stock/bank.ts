@@ -1,6 +1,9 @@
 import { PrismaClient } from "@prisma/client";
 import { REASONING_DIFFICULTIES } from "@/contracts/difficulty";
-import { problemEligibleWhere } from "@/lib/problemEligibility";
+import {
+  generalBankWhere,
+  problemEligibleWhere,
+} from "@/lib/problemEligibility";
 import { classifyFormat } from "@/lib/problem/provenance";
 import { questionIdOf } from "@/lib/problem/questionIdentity";
 import { readOnly } from "../../db/problem-actual-format";
@@ -39,6 +42,7 @@ function uniqueQuestions(rows: readonly [string, string][]) {
 export async function readBank(
   lessonKeys: readonly string[],
   probes: readonly BankProbe[],
+  status: "eligible" | "pending" = "eligible",
 ) {
   const db = new PrismaClient({
     log: [],
@@ -67,7 +71,12 @@ export async function readBank(
         throw Error("LESSON_KEY_MISMATCH");
       const cells = [];
       const comparisons = [];
-      const totals = { eligibleStatements: 0, unclassified: 0 };
+      const eligibility =
+        status === "pending"
+          ? { AND: [generalBankWhere(), { reviewStatus: "pending" as const }] }
+          : problemEligibleWhere();
+      let statementCount = 0;
+      let unclassified = 0;
       for (const lessonKey of lessonKeys) {
         const unitId = byKey.get(lessonKey)!.id;
         const localProbes = probes.filter(
@@ -86,7 +95,7 @@ export async function readBank(
           rows: [] as [string, string][],
         }));
         const rows = await tx.problem.findMany({
-          where: { AND: [problemEligibleWhere(), { unitId }] },
+          where: { AND: [eligibility, { unitId }] },
           select: {
             id: true,
             questionGroupKey: true,
@@ -101,10 +110,10 @@ export async function readBank(
             choiceFigureIndex: true,
           },
         });
-        totals.eligibleStatements += rows.length;
+        statementCount += rows.length;
         for (const row of rows) {
           const format = classifyFormat(row);
-          if (format === "unknown") totals.unclassified++;
+          if (format === "unknown") unclassified++;
           const tier =
             format === "descriptive" &&
             tiers.find((cell) => cell.difficulty === row.difficulty);
@@ -138,7 +147,9 @@ export async function readBank(
       return {
         observedAt: new Date().toISOString(),
         isolation: "repeatable read, read only",
-        ...totals,
+        eligibleStatements: status === "eligible" ? statementCount : 0,
+        ...(status === "pending" && { pendingStatements: statementCount }),
+        unclassified,
         cells,
         comparisons,
       };
