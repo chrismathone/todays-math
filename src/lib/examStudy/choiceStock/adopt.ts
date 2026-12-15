@@ -51,6 +51,8 @@ import enginePlatonicStrategiesJson from "./review-manifest-engine-platonic-stra
 import engineInscribedApplicationsJson from "./review-manifest-engine-inscribed-applications-20261215.json";
 import engineMixtureSystemsStrategiesJson from "./review-manifest-engine-mixture-systems-strategies-20261215.json";
 import engineAdvancedSpreadJson from "./review-manifest-engine-advanced-spread-20261215.json";
+import engineCommonMultipleStrategiesJson from "./review-manifest-engine-common-multiple-strategies-20261215.json";
+import engineSpecialSystemsJson from "./review-manifest-engine-special-systems-20261215.json";
 import { readChoiceStockManifest } from "./manifest";
 import { collisionDecisions, type BankRow } from "./registration";
 import { loadStockReplay } from "./replay";
@@ -100,6 +102,8 @@ const manifests = new Map(
     engineInscribedApplicationsJson,
     engineMixtureSystemsStrategiesJson,
     engineAdvancedSpreadJson,
+    engineCommonMultipleStrategiesJson,
+    engineSpecialSystemsJson,
   ].map((raw) => {
     const { manifestDigest, entries } = readChoiceStockManifest(raw);
     return [

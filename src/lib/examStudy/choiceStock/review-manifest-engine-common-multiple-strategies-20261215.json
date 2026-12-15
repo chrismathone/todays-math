@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T14:47:43.729Z",
+  "entries": [
+    {
+      "id": "mcq-stock-3ad80a8b603bd9b34a5b1810d18011d2fda81c3655cd2d4b96bcf381e819df09",
+      "candidateDigest": "d6d4b3f791399505d42b328865fc2c6d15eca8cddb273019cab33feac2400dc7",
+      "proofDigest": "a7d94ef16b7b63f5aa890ad2c017f7764b94697c9d84c993b2120f355bdcb8c3",
+      "unit": {
+        "id": "00b288e3-0b5e-419a-842d-cb018796022f",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "최대공약수와 최소공배수의 활용"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:gcd-lcm-group-and-return",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-7df720c042534c10cde81c5cbf50974ae5c52b70a9cfc620f2e7ac09c7af9475",
+      "candidateDigest": "8c63ff3d6e75219954c4960bb6491d6944d506310b1744afe4a2fc80f929015a",
+      "proofDigest": "11bcaad32f6e0dd8f3f4906950c457636f6a4df60fa1437a145862ffd0e48a67",
+      "unit": {
+        "id": "00b288e3-0b5e-419a-842d-cb018796022f",
+        "grade": "중1",
+        "chapter": "1. 소인수분해",
+        "section": "최대공약수와 최소공배수의 활용"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중1:gcd-lcm-hidden-schedules",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "8e4daa9cc6552d7bcdd38852753811339de8a58bc5170832414eb951a8670056"
+}
