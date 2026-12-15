@@ -5,11 +5,14 @@ import {
   type ExamStudyGenerateRequest,
 } from "@/contracts/examStudy.contract";
 import { renderFigureSpec } from "@/lib/figure/renderFigureSpec";
+import { M1_PRIME_POWER_MCQ } from "./families/multipleChoice/m1PrimePowers";
 import { generateExamStudy } from "./generate";
 import { isDotGrid, matchesDotGrid } from "./pointGrid";
+import { loadStudyFamilies } from "./runtime";
 
 const MAX_RENDER_MS = 20_000;
 const MAX_RENDER_BYTES = 2 * 1024 * 1024;
+const directPrimePowerIds = new Set(M1_PRIME_POWER_MCQ.map(({ id }) => id));
 
 /** Per-request render budget. Required figures never silently lose dimensions or disappear. */
 export async function generate(
@@ -87,7 +90,18 @@ export async function generate(
     }
   };
   try {
-    return await generateExamStudy(recipe, { prepare });
+    // Old grade-wide recipes omitted family IDs. These new strategies are
+    // offered by the direct picker and must not enter that old replay pool.
+    const families =
+      recipe.course === "중1" && !recipe.familyIds
+        ? (await loadStudyFamilies()).filter(
+            ({ id }) => !directPrimePowerIds.has(id),
+          )
+        : undefined;
+    return await generateExamStudy(recipe, {
+      prepare,
+      ...(families && { families }),
+    });
   } finally {
     clearTimeout(timer);
     request.signal.removeEventListener("abort", cancel);

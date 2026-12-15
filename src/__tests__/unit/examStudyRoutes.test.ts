@@ -46,6 +46,7 @@ vi.mock("@/lib/examStudy/generate", () => ({
 }));
 vi.mock("@/lib/examStudy/runtime", () => ({
   loadStudyCatalog: fixture.catalog,
+  loadStudyFamilies: async () => [],
 }));
 vi.mock("@/lib/figure/renderFigureSpec", () => ({
   renderFigureSpec: fixture.render,
