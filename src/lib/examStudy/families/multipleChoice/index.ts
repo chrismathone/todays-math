@@ -98,6 +98,7 @@ import { M3_ADVANCED_PARABOLA_MCQ } from "./m3AdvancedParabola";
 import { M3_ADVANCED_QUADRATIC_APPLICATIONS_MCQ } from "./m3AdvancedQuadraticApplications";
 import { M3_ADVANCED_TRIG_APPLICATIONS_MCQ } from "./m3AdvancedTrigApplications";
 import { M3_TRIG_APPLICATION_STRATEGIES_MCQ } from "./m3TrigApplicationStrategies";
+import { M3_TRIG_MEANING_MEDIUM_STRATEGIES_MCQ } from "./m3TrigMeaningMediumStrategies";
 import { M3_ADVANCED_TRIG_MEANING_MCQ } from "./m3AdvancedTrigMeaning";
 import { M3_ADVANCED_TRIG_VALUES_MCQ } from "./m3AdvancedTrigValues";
 import { M3_TRIG_VALUES_MEDIUM_STRATEGIES_MCQ } from "./m3TrigValuesMediumStrategies";
@@ -201,6 +202,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M3_ADVANCED_EXTREMA_MCQ,
   ...M3_QUADRATIC_EXTREMA_MEDIUM_STRATEGIES_MCQ,
   ...M3_ADVANCED_TRIG_MEANING_MCQ,
+  ...M3_TRIG_MEANING_MEDIUM_STRATEGIES_MCQ,
   ...M3_ADVANCED_TRIG_VALUES_MCQ,
   ...M3_ADVANCED_TRIG_APPLICATIONS_MCQ,
   ...M3_TRIG_APPLICATION_STRATEGIES_MCQ,
