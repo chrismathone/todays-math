@@ -1,0 +1,286 @@
+{
+  "manifestVersion": "exam-study-manifest-2b1d2c765be7c40b2d9afaea",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/problems/reasoning/adopt",
+    "contentType": "application/json"
+  },
+  "requests": [
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-chords-circumcenters-three-apex-heights"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "1c758aa4173d9e24800ad6674f7747c5988c21982be6448c6a99c8e45dd556be",
+        "itemIds": [
+          "exam-study:abca5dd5101bc4c932bdeb186e6a470a"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:dd5ff079c84956b1327c9e80edcd2d2cad42bf98255f131bcab9dcb0c66df92d",
+          "lessonKey": "중3::6. 원의 성질::원과 현",
+          "difficulty": "심화중",
+          "familyVersion": "1-31a77eeb12d9",
+          "contentDigest": "ee60feafc8de58abee30902e41eae5a6e2ba7c8888925c197bf86db1d3ff7c21"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-chords-circumcenters-three-apex-heights"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "156766ee53c47449369fb05f96257ea28d86b400d4473ef242a535a8914848af",
+        "itemIds": [
+          "exam-study:b893c4924836f5ca8ac9d8f739948db1"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-chords-disjoint-regular-polygons-marked-circle"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "49a5c880b45179f810024ea39e8b8984b762110aa8849d0b45446d2ae244a463",
+        "itemIds": [
+          "exam-study:a0509de2eca60c6508386434cb2d3495"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:71dc4f5b8674af5a1225c098449b3a2f062eabbce2d4bb44e647a35769a0a4c1",
+          "lessonKey": "중3::6. 원의 성질::원과 현",
+          "difficulty": "심화중",
+          "familyVersion": "1-52fb23e4bdf3",
+          "contentDigest": "6402147620d551f4a87a7cd5761694942a1a5c1b7cd2c2e67114c3cafa8b217e"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-chords-disjoint-regular-polygons-marked-circle"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "772743e80a83c3fb05bf7b58125705fd96e2a2c81aff11d346cdce43df4449ef",
+        "itemIds": [
+          "exam-study:154ed1187e4c9bf8596003ed666164d8"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-chords-two-arch-rises-common-radius"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "1c162ff2f0a0b1d9b07a0d72e7901758f1e6b5e7a64842fdcb2e2df0dc5f2539",
+        "itemIds": [
+          "exam-study:8c499ea1bc2434055bd8079561649602"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:28e167cac277f1beef56b3ab6580be7bcb500b9ce4ade8f3d55fb78e266cea0c",
+          "lessonKey": "중3::6. 원의 성질::원과 현",
+          "difficulty": "심화중",
+          "familyVersion": "1-5c4597bcaf8e",
+          "contentDigest": "44b1f9eb7f2e1c2c1dd34dfc8ff8646bb68c9f0b909dfb61fb5f70e464648054"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-chords-two-arch-rises-common-radius"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "807471bc2f46d97281ab794228f9dd6071461681b20804ff8e6bfbe7dd483a56",
+        "itemIds": [
+          "exam-study:cef1d468f4695657a0c7fc2bd5bdc0f4"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-tangent-common-tangent-intersections-distance"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "532692d171a261da7b2855e33f3c28ede44c9ff3cd0a0369840d74104f5e27ff",
+        "itemIds": [
+          "exam-study:57ee1babef9256cc47dbe3b4df39ac43"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:4fcc0595e322fe1c7107044662a91d8d72913ca0a1805006ccb2f5c5a3fbda2b",
+          "lessonKey": "중3::6. 원의 성질::원의 접선",
+          "difficulty": "심화중",
+          "familyVersion": "1-89e01a82e05c",
+          "contentDigest": "ae95b87f43243d4863c73ffd870119b3f57b7fefba35fadc7706e9663f1798e6"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-tangent-common-tangent-intersections-distance"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "0a143a681e796e4d174e742167fcfad0cd7d4e988a0990685196850c50a3c25d",
+        "itemIds": [
+          "exam-study:84ed039f4363339cfbdfe4fffcf78c9d"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-tangent-reconstruct-disc-between-parallel-rails"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "3c1472e263a4cfff1c2532a52e0d136abd2feb24ffa7fc16b3e9db70c77e16eb",
+        "itemIds": [
+          "exam-study:3e9bc6c942021ae5e804dc353c9eec58"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:7705e679d5a34cd3931c823f587d11bda10488e62c3668986ef378158312ce17",
+          "lessonKey": "중3::6. 원의 성질::원의 접선",
+          "difficulty": "심화중",
+          "familyVersion": "1-3c6d6af37572",
+          "contentDigest": "ee8609dc229b3168d3289030542bf8691157d05c5cbcb4092f8b5a3461a85cff"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-tangent-reconstruct-disc-between-parallel-rails"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "c117b4a4a9ec349ed8cade73411ff4b0abd10d2ef1b7c00058e42c862e617d99",
+        "itemIds": [
+          "exam-study:14cb944d421e518c2359b57964c52b86"
+        ]
+      }
+    },
+    {
+      "request": {
+        "recipe": {
+          "count": 1,
+          "seed": 0,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-tangent-parallel-second-lines-on-common-base"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "f2580ca75a783ba8d31b6833ff11008381e4f03307c2f04e22f70f1daf4d0362",
+        "itemIds": [
+          "exam-study:561ebd145e965f0bf2419c354ae9dbd1"
+        ]
+      },
+      "expected": [
+        {
+          "stockId": "reasoning:0ce9cfed1b8d04ce582f10905f28e17d57e7b957b327c144c66f520149a345ff",
+          "lessonKey": "중3::6. 원의 성질::원의 접선",
+          "difficulty": "심화중",
+          "familyVersion": "1-6551f410444d",
+          "contentDigest": "d83c342384afdb2fe3355749ccf5d3fee366339993127290b2a1308e13c84f04"
+        }
+      ],
+      "grade": "중3",
+      "reseededRequest": {
+        "recipe": {
+          "count": 1,
+          "seed": 1,
+          "course": "중3",
+          "familyIds": [
+            "reasoning-m3-stock-tangent-parallel-second-lines-on-common-base"
+          ],
+          "format": "서술형",
+          "maxPerFamily": 1,
+          "difficulty": "심화중"
+        },
+        "expectedDigest": "242ca8203fef29075825d67952dceb1d79dfedebbe27cfc4f888f7828c81252c",
+        "itemIds": [
+          "exam-study:0eb30855bceb7800ebbf8c790f937a73"
+        ]
+      }
+    }
+  ]
+}

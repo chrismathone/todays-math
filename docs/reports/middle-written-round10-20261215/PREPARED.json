@@ -1,0 +1,212 @@
+{
+  "release": {
+    "written": 1025,
+    "choice": 375,
+    "signature": "d77a8391fb1fa05d8d1f3d9c2d51a7bf61c05a25a82ab80e3d488881201b4610",
+    "relevantWritten": 105,
+    "priorWritten": 90,
+    "newestChoice": 12,
+    "newestChoiceLessons": [
+      "중1::3. 방정식::일차방정식의 활용(나이, 과부족, 예금)",
+      "중1::3. 방정식::일차방정식의 활용(수)",
+      "중2::3. 방정식::여러 가지 연립방정식의 풀이",
+      "중2::3. 방정식::연립방정식의 풀이의 응용",
+      "중3::6. 원의 성질::원주각",
+      "중3::6. 원의 성질::원주각의 활용"
+    ],
+    "newestChoiceManifestDigest": "9ba990045b3501b30ad575926218eb839fad4ad9d311cc815883febb4ea55e84"
+  },
+  "comparisons": [
+    {
+      "familyId": "reasoning-m3-stock-chords-circumcenters-three-apex-heights",
+      "id": "reasoning:dd5ff079c84956b1327c9e80edcd2d2cad42bf98255f131bcab9dcb0c66df92d",
+      "lessonCode": "J30601",
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "세 점.*지나는 원|외접원",
+          "중점",
+          "수직"
+        ],
+        [
+          "중심",
+          "변 위",
+          "반지름이 가장 작은|최소 반지름"
+        ],
+        [
+          "HP|높이",
+          "경우 각각|세 경우"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 90,
+      "choiceCompared": 6,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-chords-disjoint-regular-polygons-marked-circle",
+      "id": "reasoning:71dc4f5b8674af5a1225c098449b3a2f062eabbce2d4bb44e647a35769a0a4c1",
+      "lessonCode": "J30601",
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "원둘레",
+          "표시점",
+          "정삼각형",
+          "정오각형"
+        ],
+        [
+          "최소 개수|최소한",
+          "정오각형의 개수"
+        ],
+        [
+          "꼭짓점.*겹",
+          "먼저 고정|하나를 고정"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 90,
+      "choiceCompared": 6,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-chords-two-arch-rises-common-radius",
+      "id": "reasoning:28e167cac277f1beef56b3ab6580be7bcb500b9ce4ade8f3d55fb78e266cea0c",
+      "lessonCode": "J30601",
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "두 현",
+          "중점",
+          "짧은 호"
+        ],
+        [
+          "호의 높이",
+          "반지름"
+        ],
+        [
+          "수직",
+          "높이.*배"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 90,
+      "choiceCompared": 6,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-tangent-common-tangent-intersections-distance",
+      "id": "reasoning:4fcc0595e322fe1c7107044662a91d8d72913ca0a1805006ccb2f5c5a3fbda2b",
+      "lessonCode": "J30602",
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "두 원",
+          "같은 쪽",
+          "반대쪽",
+          "공통접선"
+        ],
+        [
+          "두 중심 사이의 거리",
+          "네 점.*순서"
+        ],
+        [
+          "교점.*교점",
+          "EI"
+        ]
+      ],
+      "writtenCompared": 9,
+      "priorWrittenCompared": 90,
+      "choiceCompared": 4,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-tangent-reconstruct-disc-between-parallel-rails",
+      "id": "reasoning:7705e679d5a34cd3931c823f587d11bda10488e62c3668986ef378158312ce17",
+      "lessonCode": "J30602",
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "두 평행선|위아래",
+          "아래쪽 직선.*접",
+          "두 점"
+        ],
+        [
+          "반지름",
+          "접점의 위치",
+          "있는지"
+        ],
+        [
+          "접선 길이의 제곱",
+          "기록.*두 가지"
+        ]
+      ],
+      "writtenCompared": 9,
+      "priorWrittenCompared": 90,
+      "choiceCompared": 4,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-tangent-parallel-second-lines-on-common-base",
+      "id": "reasoning:0ce9cfed1b8d04ce582f10905f28e17d57e7b957b327c144c66f520149a345ff",
+      "lessonCode": "J30602",
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "심화중",
+      "cues": [
+        [
+          "접선 위에",
+          "나머지 접선",
+          "서로 평행"
+        ],
+        [
+          "AQ",
+          "같은 쪽인지 반대쪽인지"
+        ],
+        [
+          "PB",
+          "QC",
+          "나머지 접선"
+        ]
+      ],
+      "writtenCompared": 9,
+      "priorWrittenCompared": 90,
+      "choiceCompared": 4,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    }
+  ]
+}
