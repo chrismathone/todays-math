@@ -1,0 +1,328 @@
+{
+  "base": "8fe347e5d89a1f0e6eb8bd74f46a7105fed4253b",
+  "unit": {
+    "lessonId": "J10202",
+    "grade": "중1",
+    "section": "수의 대소관계",
+    "difficulty": "심화상",
+    "format": "객관식",
+    "productionEligibleProvided": 0,
+    "pendingReviewProvided": 4
+  },
+  "generation": {
+    "seeds": [
+      0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 54, 79,
+      302, 20261215, 2147483647
+    ],
+    "requestedCount": 10,
+    "maxPerFamily": 4,
+    "matchedLegacyResponses": 48,
+    "baselineSha256": {
+      "default": "5a06670aedb11cf8284b5e6b3eca4496c6e7b0c7d8ee4251003af8d7ff8a5a6b",
+      "preferDistinctFamilies": "e270175d6c391ffab423c6fb5eac9f49a36c687aa54c020f3619aa9612c81ed4"
+    },
+    "newResponseSha256": {
+      "default": "43af1997b40e78151d49f7e8c022add26f69a5cca35fc37bdde4bdd3384c3adf",
+      "preferDistinctFamilies": "84ee93a29a06f45e851065fc730a318ce8d6ecbcee4a301059ef7cdffbba6f55"
+    },
+    "sampleResponses": {
+      "before": [
+        {
+          "seed": 1,
+          "digest": "170bdeeeeee05f41dca6371f841d41f04b170989d10d4966410787857a3cab24",
+          "counts": {
+            "mcq:중1:two-rational-windows": 4
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "6a61fb4fd55c62ede9d61dd6efb749813c9818bfa3c7e4cce7dcd3ac281f77ef",
+          "counts": {
+            "mcq:중1:two-rational-windows": 4
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "c83fe1c1a0188c1066a7e207988c3ff6b055bb8aa1c0a1d6fe3e3eda8dfee2eb",
+          "counts": {
+            "mcq:중1:two-rational-windows": 4
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "b674c2de69f1609ad9d74b2f9612506aa12c1d98b8dd4f23497329e93a29cc8b",
+          "counts": {
+            "mcq:중1:two-rational-windows": 4
+          }
+        }
+      ],
+      "after": [
+        {
+          "seed": 1,
+          "digest": "dccf39d152116cd22fae5c822a131b399afc5140c611075b3c5109608f1a75b7",
+          "counts": {
+            "mcq:중1:recover-negative-card-from-pair-count": 3,
+            "mcq:중1:smallest-signed-card-span": 4,
+            "mcq:중1:two-rational-windows": 3
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "7df7f1eb23abaf8966de1bc66130a7a9c103674772745b700bf890224b3d9f04",
+          "counts": {
+            "mcq:중1:recover-negative-card-from-pair-count": 3,
+            "mcq:중1:smallest-signed-card-span": 4,
+            "mcq:중1:two-rational-windows": 3
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "ba9f2aca94f907e870820cb5b6b813e3c0116c3056120322e956bdfa297a4dfd",
+          "counts": {
+            "mcq:중1:recover-negative-card-from-pair-count": 3,
+            "mcq:중1:smallest-signed-card-span": 4,
+            "mcq:중1:two-rational-windows": 3
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "e61f51e9a7c70363ed4d95fca9a9adb02c8973d4e327094e77481180c7ffa8ac",
+          "counts": {
+            "mcq:중1:recover-negative-card-from-pair-count": 3,
+            "mcq:중1:smallest-signed-card-span": 4,
+            "mcq:중1:two-rational-windows": 3
+          }
+        }
+      ],
+      "after-balanced": [
+        {
+          "seed": 1,
+          "digest": "3da4614ac61f7cb2949aa4bc287bbbddb4546c598232764d093057f2ec99967a",
+          "counts": {
+            "mcq:중1:recover-negative-card-from-pair-count": 3,
+            "mcq:중1:smallest-signed-card-span": 4,
+            "mcq:중1:two-rational-windows": 3
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "ed0fe50afffc4d6b18023258dbcaf80c90fc981c2579e1f8b5ac719cbe02ffa1",
+          "counts": {
+            "mcq:중1:recover-negative-card-from-pair-count": 3,
+            "mcq:중1:smallest-signed-card-span": 4,
+            "mcq:중1:two-rational-windows": 3
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "0f6e3177e75f2f3a257fda661e42ea4bac28b93f6a1479133bf840228278b077",
+          "counts": {
+            "mcq:중1:recover-negative-card-from-pair-count": 3,
+            "mcq:중1:smallest-signed-card-span": 4,
+            "mcq:중1:two-rational-windows": 3
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "93c9bc8e06c9b258ee47ef1d93ac57ae7099f568587efcdb5c723427a528c69b",
+          "counts": {
+            "mcq:중1:recover-negative-card-from-pair-count": 3,
+            "mcq:중1:smallest-signed-card-span": 4,
+            "mcq:중1:two-rational-windows": 3
+          }
+        }
+      ]
+    }
+  },
+  "verification": {
+    "releaseCount": 477,
+    "writtenReleaseCompared": 6,
+    "existingCompared": 220,
+    "comparisons": 450560,
+    "hits": 0,
+    "verified": [
+      {
+        "id": "mcq:중1:smallest-signed-card-span",
+        "attempts": 1024,
+        "uniquePromptAndFigure": 1023,
+        "rejectedWrongChoices": 4096
+      },
+      {
+        "id": "mcq:중1:recover-negative-card-from-pair-count",
+        "attempts": 1024,
+        "uniquePromptAndFigure": 1023,
+        "rejectedWrongChoices": 4096
+      }
+    ],
+    "independentExamples": 512,
+    "regressionTestsPassed": 166
+  },
+  "usage": {
+    "start": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 23,
+      "session": null
+    },
+    "draft": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 23,
+      "session": null
+    },
+    "final": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 23,
+      "session": null
+    }
+  },
+  "candidateManifest": {
+    "version": 1,
+    "stockSnapshot": "2026-12-14T07:04:43.008Z",
+    "entries": [
+      {
+        "id": "mcq-stock-ea9c865daeb142dd771dcd5569ed1696bed87572fe5efc1fa5d41d0a9b50e8ec",
+        "unit": {
+          "id": "a4041e55-fe49-4875-8bf2-e725486a22b8",
+          "grade": "중1",
+          "chapter": "2. 정수와 유리수",
+          "section": "수의 대소관계"
+        },
+        "familyKey": "mcq:중1:smallest-signed-card-span",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "98a88b20f43aee6e1e9a1612137f48869e79ed271e25bc0dd7510825a1fc54a8",
+        "proofDigest": "0cc44637f953e03652aa37d26970a80199093bf0c4afc16694a4fefc6a19a34a",
+        "difficulty": "심화상"
+      },
+      {
+        "id": "mcq-stock-ddf13acfeee138dcac3b3e4fd8b8f11d87360f1a6e31d206648914f2641db7ce",
+        "unit": {
+          "id": "a4041e55-fe49-4875-8bf2-e725486a22b8",
+          "grade": "중1",
+          "chapter": "2. 정수와 유리수",
+          "section": "수의 대소관계"
+        },
+        "familyKey": "mcq:중1:recover-negative-card-from-pair-count",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "6c721d7a63d77c58c2f56c1e0c34e2ab9a3608a3e45f98b8843d924a640b7f7f",
+        "proofDigest": "f77402cc3e69af3914a688ce580446160474a5608767d995399504084fdebc25",
+        "difficulty": "심화상"
+      }
+    ],
+    "manifestDigest": "4104c2fd7a274ebe7060011cf496d5644bd1fe224087d70c6927e00494f681ad"
+  },
+  "adoptionRequest": {
+    "manifestDigest": "4104c2fd7a274ebe7060011cf496d5644bd1fe224087d70c6927e00494f681ad",
+    "items": [
+      {
+        "id": "mcq-stock-ea9c865daeb142dd771dcd5569ed1696bed87572fe5efc1fa5d41d0a9b50e8ec",
+        "candidateDigest": "98a88b20f43aee6e1e9a1612137f48869e79ed271e25bc0dd7510825a1fc54a8",
+        "proofDigest": "0cc44637f953e03652aa37d26970a80199093bf0c4afc16694a4fefc6a19a34a"
+      },
+      {
+        "id": "mcq-stock-ddf13acfeee138dcac3b3e4fd8b8f11d87360f1a6e31d206648914f2641db7ce",
+        "candidateDigest": "6c721d7a63d77c58c2f56c1e0c34e2ab9a3608a3e45f98b8843d924a640b7f7f",
+        "proofDigest": "f77402cc3e69af3914a688ce580446160474a5608767d995399504084fdebc25"
+      }
+    ]
+  },
+  "representatives": [
+    {
+      "recipe": {
+        "id": "mcq-stock-ea9c865daeb142dd771dcd5569ed1696bed87572fe5efc1fa5d41d0a9b50e8ec",
+        "unit": {
+          "id": "a4041e55-fe49-4875-8bf2-e725486a22b8",
+          "grade": "중1",
+          "chapter": "2. 정수와 유리수",
+          "section": "수의 대소관계"
+        },
+        "familyKey": "mcq:중1:smallest-signed-card-span",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "98a88b20f43aee6e1e9a1612137f48869e79ed271e25bc0dd7510825a1fc54a8",
+        "proofDigest": "0cc44637f953e03652aa37d26970a80199093bf0c4afc16694a4fefc6a19a34a",
+        "difficulty": "심화상"
+      },
+      "proof": {
+        "correctChoice": "$37$",
+        "rejectedChoiceMarks": ["①", "③", "④", "⑤"],
+        "checks": [
+          "independent-solution",
+          "five-distinct-choices",
+          "four-distractors-rejected",
+          "d100-3",
+          "latex-escapes",
+          "katex"
+        ],
+        "difficultyBasis": [
+          "원점 양편에서 가장 멀리 놓이는 카드를 찾고, 가장 큰 절댓값을 음수로 둘 때와 양수로 둘 때의 최소 간격을 각각 비교한다."
+        ]
+      },
+      "body": {
+        "unitId": "a4041e55-fe49-4875-8bf2-e725486a22b8",
+        "source": "manual",
+        "difficulty": "심화상",
+        "problemType": "활용",
+        "content": "카드 여섯 장에 적힌 수는 각각 $\\dfrac{5}{6},\\dfrac{1}{3},\\dfrac{11}{9},\\dfrac{1}{2},1,\\dfrac{5}{9}$이다. 이 중 정확히 두 장을 골라 적힌 수의 부호를 반대로 바꾼 뒤, 여섯 수를 수직선에 표시한다. $\\dfrac{5}{6}$가 적혀 있던 카드는 반드시 부호를 바꾼다. 가장 왼쪽 점과 가장 오른쪽 점의 거리를 최소로 하려면, $\\dfrac{1}{18}$ 간격이 몇 개 들어가는 거리가 되어야 하는가?\n\n① $40$\n② $37$\n③ $32$\n④ $28$\n⑤ $31$",
+        "answer": "②",
+        "solution": "각 수를 분모가 $18$인 분수로 바꾸면, 원점에서 떨어진 거리를 $\\dfrac{1}{18}$ 간격의 개수로 셀 수 있다. 그 개수를 작은 것부터 쓰면 $6,9,10,15,18,22$이고, 반드시 음수가 되는 카드에는 $15$가 대응한다. 음수는 절댓값이 클수록 더 왼쪽, 양수는 절댓값이 클수록 더 오른쪽에 놓인다. 따라서 양 끝 사이의 간격 개수는 가장 왼쪽과 가장 오른쪽에서 원점까지의 간격 개수를 더한 것이다.\n\n절댓값이 가장 큰 카드가 음수가 되면 다른 음수 카드는 정해진 $\\dfrac{5}{6}$뿐이다. 왼쪽 끝은 원점에서 $22$간격, 나머지 네 양수 중 오른쪽 끝은 원점에서 $18$간격 떨어져 있으므로 둘 사이는 $22+18=40$간격이다.\n\n절댓값이 가장 큰 카드가 양수로 남으면 오른쪽 끝은 원점에서 $22$간격 떨어진다. 왼쪽 끝은 적어도 $15$간격 떨어져 있고, 정해진 카드와 함께 절댓값이 가장 작은 카드를 음수로 바꾸면 정확히 $15$간격이다. 이 경우의 최소는 $22+15=37$간격이다. 두 경우 중 더 작은 값은 $37$이다.",
+        "pool": "shared"
+      },
+      "pendingGate": "notApproved"
+    },
+    {
+      "recipe": {
+        "id": "mcq-stock-ddf13acfeee138dcac3b3e4fd8b8f11d87360f1a6e31d206648914f2641db7ce",
+        "unit": {
+          "id": "a4041e55-fe49-4875-8bf2-e725486a22b8",
+          "grade": "중1",
+          "chapter": "2. 정수와 유리수",
+          "section": "수의 대소관계"
+        },
+        "familyKey": "mcq:중1:recover-negative-card-from-pair-count",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "6c721d7a63d77c58c2f56c1e0c34e2ab9a3608a3e45f98b8843d924a640b7f7f",
+        "proofDigest": "f77402cc3e69af3914a688ce580446160474a5608767d995399504084fdebc25",
+        "difficulty": "심화상"
+      },
+      "proof": {
+        "correctChoice": "$-10$",
+        "rejectedChoiceMarks": ["①", "③", "④", "⑤"],
+        "checks": [
+          "independent-solution",
+          "five-distinct-choices",
+          "four-distractors-rejected",
+          "d100-3",
+          "latex-escapes",
+          "katex"
+        ],
+        "difficultyBasis": [
+          "절댓값이 서로 다른 한 쌍은 원점에서 더 먼 카드가 음수일 때만 두 대소 관계가 반대가 됨을 보이고, 음수마다 짝의 수를 세어 숨은 부호를 복원한다."
+        ]
+      },
+      "body": {
+        "unitId": "a4041e55-fe49-4875-8bf2-e725486a22b8",
+        "source": "manual",
+        "difficulty": "심화상",
+        "problemType": "활용",
+        "content": "카드 다섯 장에 적힌 수의 절댓값은 각각 $\\dfrac{5}{9},\\dfrac{1}{3},1,\\dfrac{1}{2},\\dfrac{5}{6}$이다. 이 다섯 장 중 한 장에 적힌 수만 음수이고 나머지는 양수이다. 여기에 적힌 수가 각각 $0,-\\dfrac{5}{9},-\\dfrac{5}{6}$인 카드 세 장을 더 놓아 모두 여덟 장으로 만들었다. 여덟 장에서 두 장씩 짝을 지어, 나타내는 수가 더 큰 카드의 절댓값이 더 작을 때 그 짝을 센다. 나타내는 수가 같거나 절댓값이 같은 짝은 세지 않으며, 같은 두 장은 한 번만 센다. 이렇게 센 짝은 모두 $11$쌍이다. 처음 다섯 장 중 음수가 적힌 카드의 수를 분모가 $18$인 분수로 나타낼 때, 분자는?\n\n① $-18$\n② $-10$\n③ $-15$\n④ $-6$\n⑤ $-9$",
+        "answer": "②",
+        "solution": "절댓값이 서로 다른 두 카드에서 절댓값이 큰 카드를 먼저 살핀다. 이 카드의 수가 음수이면 원점의 왼쪽에 있다. 다른 카드가 음수라 해도 절댓값이 더 작으므로 그보다 오른쪽에 있다. 다른 카드가 $0$ 또는 양수인 때도 그보다 오른쪽이다. 반대로 절댓값이 큰 카드의 수가 양수이면 다른 카드가 그보다 왼쪽에 놓인다. 따라서 절댓값이 더 큰 카드가 음수인 짝만 세고, 절댓값이 같은 짝은 제외한다.\n\n절댓값을 분모 $18$인 분수로 쓰면 처음 다섯 장의 분자는 작은 것부터 $6,9,10,15,18$이다. 더 놓은 세 장의 절댓값에 해당하는 분자는 $0,10,15$이다. 처음 다섯 장에서 각 절댓값보다 작은 절댓값을 가진 카드 수는 차례로 $1,2,3,5,7$이다. 이때 같은 절댓값이 여러 번 나오면, 그보다 더 큰 절댓값과 짝지을 때는 카드마다 따로 센다.\n\n더 놓은 카드 중 두 음수는 각각 $3$쌍과 $5$쌍을 만들어 합하면 $8$쌍이다. 각 짝은 절댓값이 큰 음수 카드에만 속하므로 중복해서 세지 않았다. 처음 다섯 장의 음수 카드가 만드는 짝은 $11-8=3$쌍이다. 이 개수에 해당하는 분자는 절댓값을 나타낸 목록에서 $10$뿐이므로 구하는 분자는 $-10$이다.",
+        "pool": "shared"
+      },
+      "pendingGate": "notApproved"
+    }
+  ]
+}

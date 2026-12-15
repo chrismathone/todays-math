@@ -29,6 +29,7 @@ import { M1_SIGNED_ALGEBRA_MCQ } from "./m1SignedAlgebra";
 import { M1_STATISTICS_UPPER_MCQ } from "./m1StatisticsUpper";
 import { M1_SOLIDS_UPPER_MCQ } from "./m1SolidsUpper";
 import { M1_UPPER_MCQ } from "./m1Upper";
+import { M1_RATIONAL_ORDER_STRATEGIES_MCQ } from "./m1RationalOrderStrategies";
 import { M2_LOWER_MCQ } from "./m2Lower";
 import { M2_CIRCUMCENTER_STRATEGIES_MCQ } from "./m2CircumcenterStrategies";
 import { M2_ADVANCED_EQUATION_GRAPHS_MCQ } from "./m2AdvancedEquationGraphs";
@@ -105,6 +106,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M1_STATISTICS_UPPER_MCQ,
   ...M1_SOLIDS_UPPER_MCQ,
   ...M1_UPPER_MCQ,
+  ...M1_RATIONAL_ORDER_STRATEGIES_MCQ,
   ...M2_LOWER_MCQ,
   ...M2_CIRCUMCENTER_STRATEGIES_MCQ,
   ...M2_FUNCTIONS_UPPER_MCQ,
