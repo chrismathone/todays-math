@@ -1,0 +1,68 @@
+[
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 1,
+    "digest": "2f4e5b26cab39726f5a289a7a68aaae37f9d1eabc388d92d69725813e85ebd90",
+    "counts": {
+      "reasoning-m2-lesson-access-zero-before-cycle": 4,
+      "reasoning-m2-basic-repeating-subtract-integer-parts": 3,
+      "reasoning-m2-basic-repeating-match-first-shift": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 18,
+    "digest": "612dd7e99db63cdb0666e24ab58aed9def77bf89cd742598c92b7aece47d7e30",
+    "counts": {
+      "reasoning-m2-basic-repeating-match-first-shift": 4,
+      "reasoning-m2-basic-repeating-subtract-integer-parts": 3,
+      "reasoning-m2-lesson-access-zero-before-cycle": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 79,
+    "digest": "ab77ae0aedd8bbe32bb7be5ca01ff74ccbc0d26b483aaf0315c005dc0f74d6cc",
+    "counts": {
+      "reasoning-m2-lesson-access-zero-before-cycle": 4,
+      "reasoning-m2-basic-repeating-subtract-integer-parts": 3,
+      "reasoning-m2-basic-repeating-match-first-shift": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 3,
+    "digest": "d95ea9c72e6993bf34dc963db930dad841297842f6b5d959bc07bedc7333245c",
+    "counts": {
+      "reasoning-m2-lesson-access-zero-before-cycle": 4,
+      "reasoning-m2-basic-repeating-subtract-integer-parts": 3,
+      "reasoning-m2-basic-repeating-match-first-shift": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 37,
+    "digest": "41f8e67b94808914158cb318895bc928a518ea3f7db251d95814249c81e938c0",
+    "counts": {
+      "reasoning-m2-lesson-access-zero-before-cycle": 4,
+      "reasoning-m2-basic-repeating-subtract-integer-parts": 3,
+      "reasoning-m2-basic-repeating-match-first-shift": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 102,
+    "digest": "a8ec0588b7a12b5f3133caaf98b2c5f84d92e0c444deb5fa4d0aa139cc9240a8",
+    "counts": {
+      "reasoning-m2-basic-repeating-match-first-shift": 4,
+      "reasoning-m2-lesson-access-zero-before-cycle": 3,
+      "reasoning-m2-basic-repeating-subtract-integer-parts": 3
+    }
+  }
+]

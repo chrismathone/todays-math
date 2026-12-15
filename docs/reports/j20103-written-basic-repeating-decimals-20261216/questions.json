@@ -1,0 +1,247 @@
+{
+  "questions": [
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "계산 기록에 있는 두 소수의 꼬리가 같음을 확인한다. 양쪽에서 같은 소수 부분을 뺀 뒤 남는 두 정수의 차로 분자를 바로잡는다."
+      ],
+      "content": "어떤 학생의 계산 기록에 $x=5.222\\cdots$, $10x=52.222\\cdots$가 쓰여 있다. 그 아래에 적힌 두 식의 뺄셈 결과는 $9x=52$이다. 소수 부분이 없어지는 이유를 설명하고, 뺄셈 결과를 고쳐 $x$를 약분하기 전의 분수로 나타내시오.",
+      "answer": "바르게 뺀 결과는 $9x=47$이다. 약분하기 전의 분수는 $\\dfrac{47}{9}$이다.",
+      "solution": "$x$와 $10x$를 소수점에 맞추어 놓으면 정수 부분은 각각 $5$, $52$이다.\n두 수의 소수 부분은 모두 $0.222\\cdots$로, $2$가 처음 자리부터 끝없이 반복된다. 같은 소수 부분끼리 빼면 그 차는 $0$이다.\n소수 부분이 없어지고 두 정수 부분의 차만 남는다.\n$10x-x=9x$이고 정수 부분의 차는 $52-5=47$이다. 계산 기록에서 $x$의 정수 부분 $5$도 빼어 $9x=47$로 고쳐야 한다.\n$9x=47$의 양변을 $9$로 나누면 약분하기 전의 분수는 $x=\\dfrac{47}{9}$이다.",
+      "parameters": {
+        "whole": 5,
+        "digit": 2
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "두 수의 소수 부분은 모두 $0.222\\cdots$로, $2$가 처음 자리부터 끝없이 반복된다. 같은 소수 부분끼리 빼면 그 차는 $0$이다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "두 식을 세로로 써서 소수점 아래의 각 자리가 같음을 보여도 된다."
+            ],
+            "errors": [
+              "처음 한 자리만 같으면 소수 부분이 없어진다고 보았다."
+            ],
+            "scoring": {
+              "full": "두 수의 소수 부분은 모두 $0.222\\cdots$로, $2$가 처음 자리부터 끝없이 반복된다. 같은 소수 부분끼리 빼면 그 차는 $0$이다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "두 식의 소수 부분이 같다는 사실을 적었다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "$10x-x=9x$이고 정수 부분의 차는 $52-5=47$이다. 계산 기록에서 $x$의 정수 부분 $5$도 빼어 $9x=47$로 고쳐야 한다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "두 수에서 공통인 소수 부분을 각각 제외한 뒤 남은 정수를 빼도 된다."
+            ],
+            "errors": [
+              "큰 수의 정수 부분을 그대로 적고 작은 수의 정수 부분을 빼지 않았다."
+            ],
+            "scoring": {
+              "full": "$10x-x=9x$이고 정수 부분의 차는 $52-5=47$이다. 계산 기록에서 $x$의 정수 부분 $5$도 빼어 $9x=47$로 고쳐야 한다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "정수 부분 두 개를 올바른 순서로 빼는 식을 세웠다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "바르게 뺀 결과는 $9x=47$이다. 약분하기 전의 분수는 $\\dfrac{47}{9}$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:f3a14211017f229d8537c02cb3ade0d8",
+      "familyId": "reasoning-m2-basic-repeating-subtract-integer-parts",
+      "familyVersion": "1-9a579ac32656",
+      "title": "같은 순환 부분을 없앨 때 남는 정수 부분",
+      "course": "중2",
+      "unitSections": [
+        "순환소수의 분수 표현"
+      ],
+      "logicalKey": "reasoning-m2-basic-repeating-subtract-integer-parts@1-9a579ac32656:{\"digit\":2,\"whole\":5}",
+      "contentDigest": "50667cacbca65b4c756b292051b418c58ffce941f35fa328b308feb505e6242c",
+      "seed": 16,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    },
+    {
+      "questionType": "서술형",
+      "difficulty": "기본",
+      "difficultyBasis": [
+        "두 자리 또는 세 자리 순환마디에서 소수점 아래 첫 숫자를 비교한다. 한 마디만큼 옮기면 원래와 같은 순서로 이어지므로, 처음 가능한 배수를 고른다."
+      ],
+      "content": "순환소수 $x=0.246246\\cdots$를 분수로 고치기 위해 같은 소수 부분끼리 빼려고 한다. $10x$, $100x$, $1000x$ 중에서 $x$와 소수 부분이 같은 식을 찾아 그중 배수가 가장 작은 것을 고르시오. 고른 식을 소수로 나타내고, 소수점을 옮겼을 때의 반복되는 숫자를 근거로 설명하시오.",
+      "answer": "$x$와 소수 부분이 같은 것 중 가장 작은 배수는 $1000x$이다. 소수로 쓰면 $246.246246\\cdots$이다.",
+      "solution": "$x$의 소수점 아래에는 $246$이 순서대로 반복되며 첫 자리는 $2$이다.\n$10$배와 $100$배를 하면 소수점이 각각 한 자리, 두 자리 오른쪽으로 이동한다. $10x$의 소수점 아래 첫 자리는 $4$이고 $100x$의 첫 자리는 $6$이다. 둘 다 $x$의 첫 자리인 $2$와 다르다.\n소수점을 오른쪽으로 $3$자리 옮기면 순환마디 한 번이 정수 부분으로 넘어간다.\n$1000x=246.246246\\cdots$이다. 소수점 아래에 다시 $246$이 같은 순서로 끝없이 이어지므로 $x$와 소수 부분이 같다.\n$x$와 소수 부분이 같은 것 중 가장 작은 배수는 $1000x$이다. 소수로 쓰면 $246.246246\\cdots$이다.",
+      "parameters": {
+        "cycle": "246"
+      },
+      "figureSpec": null,
+      "rubric": {
+        "revision": 2,
+        "totalPoints": 5,
+        "criteria": [
+          {
+            "criterionId": "method-1",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-1",
+            "points": 2,
+            "expected": "$10$배와 $100$배를 하면 소수점이 각각 한 자리, 두 자리 오른쪽으로 이동한다. $10x$의 소수점 아래 첫 자리는 $4$이고 $100x$의 첫 자리는 $6$이다. 둘 다 $x$의 첫 자리인 $2$와 다르다.",
+            "evidence": "풀이 근거 1",
+            "alternatives": [
+              "더 작은 배수의 소수 부분을 몇 자리 적어 비교해도 된다."
+            ],
+            "errors": [
+              "소수점 이동 뒤에도 소수 부분의 첫 자리가 그대로라고 보았다."
+            ],
+            "scoring": {
+              "full": "$10$배와 $100$배를 하면 소수점이 각각 한 자리, 두 자리 오른쪽으로 이동한다. $10x$의 소수점 아래 첫 자리는 $4$이고 $100x$의 첫 자리는 $6$이다. 둘 다 $x$의 첫 자리인 $2$와 다르다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "더 작은 배수 중 하나의 소수점 이동이나 이동 뒤 첫 자리를 바르게 설명했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "method-2",
+            "requirementId": "reasoning-explain",
+            "role": "method",
+            "factKey": "step-2",
+            "points": 2,
+            "expected": "$1000x=246.246246\\cdots$이다. 소수점 아래에 다시 $246$이 같은 순서로 끝없이 이어지므로 $x$와 소수 부분이 같다.",
+            "evidence": "풀이 근거 2",
+            "alternatives": [
+              "처음 순환마디를 표시한 뒤 소수점이 놓이는 자리를 보여도 된다."
+            ],
+            "errors": [
+              "소수점이 한 순환마디만큼 이동한 뒤에도 다른 숫자부터 반복된다고 했다."
+            ],
+            "scoring": {
+              "full": "$1000x=246.246246\\cdots$이다. 소수점 아래에 다시 $246$이 같은 순서로 끝없이 이어지므로 $x$와 소수 부분이 같다.",
+              "partial": [
+                {
+                  "points": 1,
+                  "condition": "해당 배수를 찾아 소수점 아래에 원래 순환마디가 이어진다는 점을 설명했다."
+                }
+              ],
+              "zero": "해당 판단의 근거를 찾을 수 없다."
+            },
+            "carryForward": {
+              "fromFactKeys": [
+                "step-1"
+              ],
+              "rule": "preserve-method-points",
+              "condition": "앞에서 얻은 값으로 이 단계를 바르게 추론한 경우"
+            }
+          },
+          {
+            "criterionId": "answer",
+            "requirementId": "reasoning-explain",
+            "role": "answer",
+            "factKey": "answer",
+            "points": 1,
+            "expected": "$x$와 소수 부분이 같은 것 중 가장 작은 배수는 $1000x$이다. 소수로 쓰면 $246.246246\\cdots$이다.",
+            "evidence": "발문에서 요구한 결론",
+            "alternatives": [
+              "같은 뜻을 나타내는 다른 수학적 표현"
+            ],
+            "errors": [
+              "답의 일부가 빠지거나 조건에 맞지 않는 답을 포함함"
+            ],
+            "scoring": {
+              "full": "요구한 답을 빠짐없이 정확히 썼다.",
+              "partial": [],
+              "zero": "답이 없거나 결론이 틀렸다."
+            },
+            "carryForward": {
+              "fromFactKeys": [],
+              "rule": "preserve-method-points",
+              "condition": "결론과 풀이 과정은 각각 채점한다."
+            }
+          }
+        ]
+      },
+      "id": "exam-study:88467af13d68a6d01cb4cf88a74c0ee9",
+      "familyId": "reasoning-m2-basic-repeating-match-first-shift",
+      "familyVersion": "1-66913769752a",
+      "title": "원래 소수 부분과 처음 일치하는 배수 찾기",
+      "course": "중2",
+      "unitSections": [
+        "순환소수의 분수 표현"
+      ],
+      "logicalKey": "reasoning-m2-basic-repeating-match-first-shift@1-66913769752a:{\"cycle\":\"246\"}",
+      "contentDigest": "796c77d2925b3337e79ff05b0f781a8aa6bc46dc0623e5bc4b22e4862f03a547",
+      "seed": 7,
+      "variant": 0,
+      "requirements": [],
+      "figureSvg": null
+    }
+  ]
+}

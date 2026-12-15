@@ -518,6 +518,11 @@ export const g6BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m2BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m2-basic-repeating-subtract-integer-parts": [
+    "m2-01-03-c2",
+    "m2-01-03-c4",
+  ],
+  "reasoning-m2-basic-repeating-match-first-shift": ["m2-01-03-c2"],
   "reasoning-m2-bridge-fraction-window": ["m2-01-03-c2", "m2-01-03-c3"],
   "reasoning-m2-bridge-last-digit": ["m2-01-03-c2", "m2-01-03-c4"],
   "reasoning-m2-bridge-same-pair": ["m2-03-04-c4", "m2-03-04-c1"],
