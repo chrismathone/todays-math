@@ -59,6 +59,7 @@ export { m3LowerTrigMeaning } from "./m3LowerTrigMeaning";
 export { m3LowerLessons } from "./lessons/m3Lower";
 export { m3BasicQuadraticSolving } from "./m3BasicQuadraticSolving";
 export { m3BasicQuadraticExtrema } from "./m3BasicQuadraticExtrema";
+export { m3BasicCircleChords } from "./m3BasicCircleChords";
 export { m3LowerQuadraticFormula } from "./m3LowerQuadraticFormula";
 export { m3LowerFactorizationApplications } from "./m3LowerFactorizationApplications";
 export { m3AccessLessons } from "./lessons/m3Access";

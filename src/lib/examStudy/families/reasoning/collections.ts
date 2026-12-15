@@ -140,6 +140,7 @@ function compile(source: Sources) {
     ...source.m3LowerLessons,
     ...source.m3BasicQuadraticSolving,
     ...source.m3BasicQuadraticExtrema,
+    ...source.m3BasicCircleChords,
     ...source.m3LowerTrigMeaning,
     ...source.m3LowerTrigValues,
     ...source.m3LowerTangents,
