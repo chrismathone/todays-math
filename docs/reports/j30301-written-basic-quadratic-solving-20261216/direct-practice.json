@@ -1,0 +1,68 @@
+[
+  {
+    "course": "중3",
+    "difficulty": "기본",
+    "seed": 1,
+    "digest": "6b37a3d2cf79779e6250a463101e20c4de85693481c103c9ddf6eeb24d94a2a5",
+    "counts": {
+      "reasoning-m3-basic-quadratic-moving-constant": 4,
+      "reasoning-m3-lesson-access-zero-product": 3,
+      "reasoning-m3-basic-quadratic-square-sign": 3
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "기본",
+    "seed": 18,
+    "digest": "2d57fa066767398a81134aa09de7f08207f8ab7be4101d6455cd6e763ab4d7e8",
+    "counts": {
+      "reasoning-m3-lesson-access-zero-product": 4,
+      "reasoning-m3-basic-quadratic-square-sign": 3,
+      "reasoning-m3-basic-quadratic-moving-constant": 3
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "기본",
+    "seed": 79,
+    "digest": "5424d03fc5746fb1c61401199cc806686f9405c766ab7d0d3ce46ffa76d38314",
+    "counts": {
+      "reasoning-m3-basic-quadratic-square-sign": 4,
+      "reasoning-m3-lesson-access-zero-product": 3,
+      "reasoning-m3-basic-quadratic-moving-constant": 3
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "기본",
+    "seed": 3,
+    "digest": "2be6cc7e9508d81f101fe5ecf7b4f50353fe57505aded4fd1b7ff911e0efc01f",
+    "counts": {
+      "reasoning-m3-lesson-access-zero-product": 4,
+      "reasoning-m3-basic-quadratic-square-sign": 3,
+      "reasoning-m3-basic-quadratic-moving-constant": 3
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "기본",
+    "seed": 37,
+    "digest": "49f7efa141e882021db4689fec673791cd8f84d22d4eab7141d6d2fd14346b25",
+    "counts": {
+      "reasoning-m3-basic-quadratic-square-sign": 4,
+      "reasoning-m3-basic-quadratic-moving-constant": 3,
+      "reasoning-m3-lesson-access-zero-product": 3
+    }
+  },
+  {
+    "course": "중3",
+    "difficulty": "기본",
+    "seed": 102,
+    "digest": "d64fefda9dac5eef589d86f1ba518d81f9f8b190544233452397ff1a37f96b81",
+    "counts": {
+      "reasoning-m3-basic-quadratic-moving-constant": 4,
+      "reasoning-m3-basic-quadratic-square-sign": 3,
+      "reasoning-m3-lesson-access-zero-product": 3
+    }
+  }
+]

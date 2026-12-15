@@ -309,6 +309,14 @@ export const g6SpatialAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m3-basic-quadratic-square-sign": [
+    "m3-03-01-c2",
+    "m3-03-01-c7",
+  ],
+  "reasoning-m3-basic-quadratic-moving-constant": [
+    "m3-03-01-c2",
+    "m3-03-01-c5",
+  ],
   "reasoning-m3-reach-swapped-terms": ["m3-02-01-c7"],
   "reasoning-m3-reach-largest-coefficient": ["m3-02-01-c7"],
   "reasoning-m3-reach-two-repairs": ["m3-02-02-c8"],

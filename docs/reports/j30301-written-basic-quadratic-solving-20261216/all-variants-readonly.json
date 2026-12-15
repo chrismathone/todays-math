@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-15T18:50:42.599Z",
+  "unitCode": "J30301",
+  "totalLessonRowsCompared": 444,
+  "matches": [
+    {
+      "familyId": "reasoning-m3-basic-quadratic-moving-constant",
+      "variants": 32,
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "variantsWithCoarseCues": 0
+    },
+    {
+      "familyId": "reasoning-m3-basic-quadratic-square-sign",
+      "variants": 32,
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "variantsWithCoarseCues": 0
+    }
+  ]
+}
