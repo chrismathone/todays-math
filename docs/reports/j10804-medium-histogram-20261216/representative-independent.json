@@ -1,0 +1,157 @@
+{
+  "groupTotals": {
+    "id": "mcq-stock-10a7bc6079ae1c7590af758da15a4dd78a8624900650848348ba70f6cf459a27",
+    "renderedChart": {
+      "cuts": [
+        0,
+        5,
+        10,
+        15,
+        20
+      ],
+      "heights": [
+        9,
+        8,
+        10,
+        8
+      ],
+      "yTicks": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12
+      ],
+      "units": {
+        "end": "(명)",
+        "start": "(분)"
+      }
+    },
+    "firstGroupThreeBins": [
+      3,
+      3,
+      5
+    ],
+    "secondGroupThreeBins": [
+      6,
+      5,
+      5
+    ],
+    "relaxations": [
+      {
+        "removedReading": 1,
+        "firstGroupCounts": [
+          0,
+          0,
+          8
+        ],
+        "secondGroupSecondBin": 8
+      },
+      {
+        "removedReading": 2,
+        "firstGroupCounts": [
+          0,
+          6,
+          8
+        ],
+        "secondGroupSecondBin": 2
+      },
+      {
+        "removedReading": 3,
+        "firstGroupCounts": [
+          0,
+          6,
+          2
+        ],
+        "secondGroupSecondBin": 2
+      }
+    ],
+    "withoutPlottedSecondBinHeight": {
+      "increasedHeight": 9,
+      "secondGroupSecondBin": 6
+    },
+    "choiceValues": {
+      "①": 8,
+      "②": 1,
+      "③": 11,
+      "④": 5,
+      "⑤": 3
+    },
+    "answer": 5
+  },
+  "rightClosedBins": {
+    "id": "mcq-stock-9fc6362d224fe43351097f9f5a61ef32c8fdfc4a8bc5741b6a3e96a233eaa6a0",
+    "renderedChart": {
+      "cuts": [
+        0,
+        5,
+        10,
+        15,
+        20
+      ],
+      "heights": [
+        6,
+        6,
+        11,
+        7
+      ],
+      "yTicks": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12
+      ],
+      "units": {
+        "end": "(명)",
+        "start": "(분)"
+      }
+    },
+    "numbersAtTargetBoundaries": [
+      3,
+      5
+    ],
+    "reconstructedRightClosedExample": [
+      9,
+      8,
+      6,
+      7
+    ],
+    "withoutFirstNewHeight": {
+      "boundaryCounts": [
+        4,
+        6
+      ],
+      "newHeights": [
+        10,
+        8,
+        5,
+        7
+      ]
+    },
+    "withoutSecondNewHeight": {
+      "boundaryCounts": [
+        3,
+        6
+      ],
+      "newHeights": [
+        9,
+        9,
+        5,
+        7
+      ]
+    },
+    "choiceValues": {
+      "①": 5,
+      "②": 3,
+      "③": 17,
+      "④": 8,
+      "⑤": 2
+    },
+    "answer": 8
+  }
+}
