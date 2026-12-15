@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 3,
+    "course": "중2",
+    "familyIds": [
+      "reasoning-m2-basic-special-system-zero-multiplier"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "97a7f2bf9e482dbb6ba7d21e3ad63d3b984aadd2096bc53899a03165447483f3",
+  "itemIds": [
+    "exam-study:c392260198d73fd33d793d817ef2529c"
+  ]
+}

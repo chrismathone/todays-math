@@ -54,6 +54,7 @@ export { m2BasicInequalitySolving } from "./m2BasicInequalitySolving";
 export { m2BasicPolynomialOperations } from "./m2BasicPolynomialOperations";
 export { m2BasicLinearFunction } from "./m2BasicLinearFunction";
 export { m2BasicVariedSystems } from "./m2BasicVariedSystems";
+export { m2BasicSpecialSystems } from "./m2BasicSpecialSystems";
 export { m1AccessLessons } from "./lessons/m1Access";
 export { m2AccessLessons } from "./lessons/m2Access";
 export { m1MiddleLessons } from "./lessons/m1Middle";

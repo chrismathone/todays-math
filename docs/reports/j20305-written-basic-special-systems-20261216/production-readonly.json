@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T20:49:13.164Z",
+  "unitCode": "J20305",
+  "totalLessonRowsCompared": 297,
+  "sharedBasicWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m2-lesson-access-zero-sentence"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m2-basic-special-system-zero-multiplier",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m2-basic-special-system-shared-coordinate-witnesses",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}
