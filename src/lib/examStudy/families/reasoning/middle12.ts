@@ -42,6 +42,7 @@ export { m1StandardLessons } from "./lessons/m1Standard";
 export { m1LowerCircleSectors } from "./m1LowerCircleSectors";
 export { m1BasicTriangleAngles } from "./m1BasicTriangleAngles";
 export { m1BasicSectorMeasure } from "./m1BasicSectorMeasure";
+export { m1BasicParallelLines } from "./m1BasicParallelLines";
 export { m1LowerRepresentatives } from "./m1LowerRepresentatives";
 export { m1LowerLessons } from "./lessons/m1Lower";
 export { m1LowerExpressions } from "./m1LowerExpressions";

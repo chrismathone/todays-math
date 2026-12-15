@@ -574,6 +574,15 @@ export const g3BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m1BridgeAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m1-basic-parallel-alternate-and-adjacent": [
+    "m1-05-05-c2",
+    "m1-05-05-c3",
+    "m1-05-05-c5",
+  ],
+  "reasoning-m1-basic-parallel-vertical-to-corresponding": [
+    "m1-05-05-c1",
+    "m1-05-05-c4",
+  ],
   "reasoning-m1-bridge-panels": ["m1-04-05-c3", "m1-04-05-c7"],
   "reasoning-m1-bridge-offset": ["m1-04-05-c3", "m1-04-05-c7"],
   "reasoning-m1-bridge-sign-rows": ["m1-02-04-c1", "m1-02-04-c4"],
