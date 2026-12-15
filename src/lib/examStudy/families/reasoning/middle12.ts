@@ -50,6 +50,7 @@ export { m2LowerLessons } from "./lessons/m2Lower";
 export { m2LowerInequalityApplications } from "./m2LowerInequalityApplications";
 export { m2BasicRepeatingDecimals } from "./m2BasicRepeatingDecimals";
 export { m2BasicInequalitySolving } from "./m2BasicInequalitySolving";
+export { m2BasicPolynomialOperations } from "./m2BasicPolynomialOperations";
 export { m1AccessLessons } from "./lessons/m1Access";
 export { m2AccessLessons } from "./lessons/m2Access";
 export { m1MiddleLessons } from "./lessons/m1Middle";

@@ -1,0 +1,68 @@
+[
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 1,
+    "digest": "b55e11b656f8626107f9d5ef2f98f74c7f4fdca5db5654d857aa6aac9ae4ffcf",
+    "counts": {
+      "reasoning-m2-basic-polynomial-cancel-like-terms": 4,
+      "reasoning-m2-basic-polynomial-division-valid-input": 3,
+      "reasoning-m2-lesson-rebuild-dividend": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 18,
+    "digest": "066b5a3e86a601512b990b24e8df92ad0af25e0f75175f9e94ac1c2d14973210",
+    "counts": {
+      "reasoning-m2-basic-polynomial-cancel-like-terms": 4,
+      "reasoning-m2-lesson-rebuild-dividend": 3,
+      "reasoning-m2-basic-polynomial-division-valid-input": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 79,
+    "digest": "3e63b27ccf573914d0125020d21d65e4ffca7c9f9a8e8803000f3013a1ff9b09",
+    "counts": {
+      "reasoning-m2-basic-polynomial-division-valid-input": 4,
+      "reasoning-m2-lesson-rebuild-dividend": 3,
+      "reasoning-m2-basic-polynomial-cancel-like-terms": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 3,
+    "digest": "1668df706aea5f8e3c3f5d08cb36aba2e3fc8a34a2f13229f919e8902f54b6fd",
+    "counts": {
+      "reasoning-m2-basic-polynomial-division-valid-input": 4,
+      "reasoning-m2-lesson-rebuild-dividend": 3,
+      "reasoning-m2-basic-polynomial-cancel-like-terms": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 37,
+    "digest": "c5d8427169ad38295c095f0f20f82ac274ceeab5fef37707adae3eb8ef3525f2",
+    "counts": {
+      "reasoning-m2-basic-polynomial-cancel-like-terms": 4,
+      "reasoning-m2-lesson-rebuild-dividend": 3,
+      "reasoning-m2-basic-polynomial-division-valid-input": 3
+    }
+  },
+  {
+    "course": "중2",
+    "difficulty": "기본",
+    "seed": 102,
+    "digest": "c3cf249c3aeab9ebbf873a2bce7a703ed60eacfc32105c938dc0d9f1edd740bb",
+    "counts": {
+      "reasoning-m2-basic-polynomial-cancel-like-terms": 4,
+      "reasoning-m2-lesson-rebuild-dividend": 3,
+      "reasoning-m2-basic-polynomial-division-valid-input": 3
+    }
+  }
+]

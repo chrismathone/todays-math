@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T19:46:55.640Z",
+  "unitCode": "J20108",
+  "totalLessonRowsCompared": 635,
+  "sharedBasicWritten": {
+    "eligible": 1,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m2-lesson-rebuild-dividend"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m2-basic-polynomial-cancel-like-terms",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m2-basic-polynomial-division-valid-input",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}
