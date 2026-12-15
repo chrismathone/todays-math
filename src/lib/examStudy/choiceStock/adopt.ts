@@ -26,9 +26,11 @@ import engineGeometryJson from "./review-manifest-engine-geometry-20261215.json"
 import engineIncidenceJson from "./review-manifest-engine-incidence-20261215.json";
 import engineMiddleStarterJson from "./review-manifest-engine-primes-systems-20261215.json";
 import enginePowerReadingsJson from "./review-manifest-engine-power-system-readings-20261215.json";
+import engineLinearScatterJson from "./review-manifest-engine-linear-scatter-20261215.json";
 import { readChoiceStockManifest } from "./manifest";
 import { collisionDecisions, type BankRow } from "./registration";
 import { loadStockReplay } from "./replay";
+import { matchesStatisticsFigure } from "../statisticsFigure";
 
 const manifests = new Map(
   [
@@ -49,6 +51,7 @@ const manifests = new Map(
     engineIncidenceJson,
     engineMiddleStarterJson,
     enginePowerReadingsJson,
+    engineLinearScatterJson,
   ].map((raw) => {
     const { manifestDigest, entries } = readChoiceStockManifest(raw);
     return [
@@ -104,7 +107,13 @@ export async function storeChoiceStockAdoption(
         strict: true,
         signal,
       });
-      if (!rendered.ok || rendered.droppedDimensions?.length)
+      if (
+        !rendered.ok ||
+        rendered.droppedDimensions?.length ||
+        (figureSpec.version === 2 &&
+          figureSpec.kind === "scatterPlot" &&
+          !matchesStatisticsFigure(figureSpec, rendered.svg))
+      )
         throw Error("MCQ_REVIEW_FIGURE_UNAVAILABLE");
       figureSvg = rendered.svg;
     }
