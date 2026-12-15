@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T16:10:18.927Z",
+  "unitCode": "J10505",
+  "totalLessonRowsCompared": 370,
+  "sharedAdvancedLowWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m1-lesson-c-broken"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m1-lower-parallel-interior-sector-ratios",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m1-lower-parallel-strip-unseen-intersection",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}
