@@ -1,0 +1,63 @@
+{
+  "queriedAt": "2026-12-15T13:30:38.000Z",
+  "questions": [
+    {
+      "id": "mcq-stock-67f68134eb1dd0e06ae04f6d50323382ff02e01f389605f4e32c96f5bf8ccc88",
+      "unitId": "0bf7d13f-6e7a-490d-bf0c-ba54a76e2e54",
+      "grade": "중3",
+      "chapter": "5. 삼각비",
+      "lesson": "삼각비의 활용",
+      "tier": "심화상",
+      "format": "객관식",
+      "status": "pending-review",
+      "familyKey": "mcq:중3:levelled-rail-midpoint-and-two-laser-ranges",
+      "familyVersion": "1",
+      "selectionFamilyKey": "mcq:중3:levelled-rail-midpoint-and-two-laser-ranges",
+      "seed": 1797960479,
+      "variant": 0,
+      "question": "평평한 바닥 위에 관측점 $\\mathrm{A}$, 기둥의 밑점 $\\mathrm{D}$, 수직 안내 레일의 밑점 $\\mathrm{B}$가 이 순서로 한 직선 위에 있다. 수직 기둥의 꼭대기는 $\\mathrm{E}$이다. 레일의 $\\mathrm{B}$ 위쪽에 표시점 $\\mathrm{P}$와 $\\mathrm{Q}$가 있고, $\\mathrm{P}$가 $\\mathrm{Q}$보다 낮다. 선분 $\\overline{\\mathrm{PQ}}$의 중점 $\\mathrm{M}$과 $\\mathrm{E}$의 높이는 같다. $\\overline{\\mathrm{AD}}=40$이고 $\\tan\\angle\\mathrm{DAE}=\\dfrac{9}{5}$이다. $\\mathrm{A}$에서 레이저로 잰 거리가 $\\overline{\\mathrm{AP}}=100$, $\\overline{\\mathrm{AQ}}=116$일 때, 두 표시점 사이 거리 $\\overline{\\mathrm{PQ}}$를 구하시오. 길이의 단위는 $\\mathrm{m}$이다. 그림은 위치 관계를 나타내며 길이에 비례하지 않는다.",
+      "choices": [
+        "$24$",
+        "$160$",
+        "$48$",
+        "$16$",
+        "$144$"
+      ],
+      "answer": "①",
+      "correctChoice": "$24$",
+      "solution": "점 $\\mathrm{A},\\mathrm{D},\\mathrm{B}$는 같은 수평선 위에 있고 기둥은 바닥에 수직이다. 직각삼각형 $\\triangle\\mathrm{ADE}$에서 $\\tan\\angle\\mathrm{DAE}=\\dfrac{\\overline{\\mathrm{DE}}}{\\overline{\\mathrm{AD}}}$이므로 $\\overline{\\mathrm{DE}}=40\\times\\dfrac{9}{5}=72$이다. 점 $\\mathrm{E}$와 $\\mathrm{M}$의 높이가 같아 $\\overline{\\mathrm{BM}}=\\overline{\\mathrm{DE}}=72$이다. 중점 $\\mathrm{M}$의 아래와 위로 나뉜 길이가 같으므로 $\\overline{\\mathrm{BP}}+\\overline{\\mathrm{BQ}}=2\\overline{\\mathrm{BM}}=144$이다.\n\n레일이 바닥과 수직이므로 직각삼각형 $\\triangle\\mathrm{ABP}$와 $\\triangle\\mathrm{ABQ}$에 피타고라스 정리를 적용하면 $100^2=\\overline{\\mathrm{AB}}^2+\\overline{\\mathrm{BP}}^2$, $116^2=\\overline{\\mathrm{AB}}^2+\\overline{\\mathrm{BQ}}^2$이다. 두 식의 차에는 공통 수평거리의 제곱이 없어져 $\\overline{\\mathrm{BQ}}^2-\\overline{\\mathrm{BP}}^2=116^2-100^2=3456$이다.\n\n제곱의 차를 인수분해하면 $(\\overline{\\mathrm{BQ}}-\\overline{\\mathrm{BP}})(\\overline{\\mathrm{BQ}}+\\overline{\\mathrm{BP}})=3456$이다. 점 $\\mathrm{B},\\mathrm{P},\\mathrm{Q}$가 이 순서로 레일 위에 있으므로 첫 번째 인수는 $\\overline{\\mathrm{PQ}}$이고, 두 번째 인수는 앞에서 구한 $144$이다. 따라서 $\\overline{\\mathrm{PQ}}=\\dfrac{3456}{144}=24$이므로 두 표시점 사이의 거리는 $24\\,\\mathrm{m}$이다.",
+      "difficultyBasis": [
+        "한 탄젠트로 다른 위치의 중점 높이를 얻고, 수평 거리가 같은 두 직각삼각형의 피타고라스 식을 빼 원하는 수직 간격만 남긴다."
+      ]
+    },
+    {
+      "id": "mcq-stock-5a99c927b5f0a8b55d38c78ad863dcdde3cd5e8e7131ee3504883f1fe9e3b126",
+      "unitId": "0bf7d13f-6e7a-490d-bf0c-ba54a76e2e54",
+      "grade": "중3",
+      "chapter": "5. 삼각비",
+      "lesson": "삼각비의 활용",
+      "tier": "심화상",
+      "format": "객관식",
+      "status": "pending-review",
+      "familyKey": "mcq:중3:perpendicular-paths-shortcut-from-foot-offset",
+      "familyVersion": "1",
+      "selectionFamilyKey": "mcq:중3:perpendicular-paths-shortcut-from-foot-offset",
+      "seed": 1126466080,
+      "variant": 0,
+      "question": "평평한 공원에서 곧은 산책로 $\\overline{\\mathrm{AB}}$와 $\\overline{\\mathrm{BC}}$는 $\\mathrm{B}$에서 서로 수직이다. $\\mathrm{A}$와 $\\mathrm{C}$를 바로 잇는 곧은 지름길을 만들고, $\\mathrm{B}$에서 지름길 $\\overline{\\mathrm{AC}}$에 내린 수선의 발을 $\\mathrm{D}$라 한다. $\\sin\\angle\\mathrm{BAC}=\\dfrac{5}{13}$이고 $\\overline{\\mathrm{AD}}$와 $\\overline{\\mathrm{DC}}$의 길이 차는 $238\\,\\mathrm{m}$이다. $\\mathrm{A}$에서 $\\mathrm{B}$를 거쳐 $\\mathrm{C}$로 가는 길과 비교하여 지름길로 절약되는 거리를 $\\mathrm{m}$ 단위로 구하시오. 그림은 위치 관계를 나타내며 길이와 각의 크기에 비례하지 않는다.",
+      "choices": [
+        "$442$",
+        "$338$",
+        "$50$",
+        "$288$",
+        "$104$"
+      ],
+      "answer": "⑤",
+      "correctChoice": "$104$",
+      "solution": "직각삼각형 $\\triangle\\mathrm{ABC}$에서 $\\sin\\angle\\mathrm{BAC}=\\dfrac{\\overline{\\mathrm{BC}}}{\\overline{\\mathrm{AC}}}=\\dfrac{5}{13}$이다. 따라서 양수 $t$에 대하여 $\\overline{\\mathrm{BC}}=5t$, $\\overline{\\mathrm{AC}}=13t$로 놓을 수 있다. 피타고라스 정리에 의해 $\\overline{\\mathrm{AB}}^2=(13t)^2-(5t)^2=144t^2$이므로 $\\overline{\\mathrm{AB}}=12t$이다.\n\n$\\triangle\\mathrm{ADB}$와 $\\triangle\\mathrm{ABC}$는 각각 $\\mathrm{D}$와 $\\mathrm{B}$에서 직각이고, $\\mathrm{A}$에서의 각이 같으므로 두 각이 각각 같아 닮음이다. 대응하는 변의 비에서 $\\dfrac{\\overline{\\mathrm{AD}}}{\\overline{\\mathrm{AB}}}=\\dfrac{\\overline{\\mathrm{AB}}}{\\overline{\\mathrm{AC}}}$이므로 $\\overline{\\mathrm{AD}}=\\dfrac{144}{13}t$이다. 수선의 발 $\\mathrm{D}$는 지름길 안에 있으므로 $\\overline{\\mathrm{DC}}=\\overline{\\mathrm{AC}}-\\overline{\\mathrm{AD}}=13t-\\dfrac{144}{13}t=\\dfrac{25}{13}t$이다.\n\n$t>0$이고 $144>25$이므로 $\\overline{\\mathrm{AD}}$ 쪽이 더 길다. 따라서 $\\overline{\\mathrm{AD}}-\\overline{\\mathrm{DC}}=\\dfrac{119}{13}t=238$에서 $t=26$이다. 두 산책로의 길이는 각각 $\\overline{\\mathrm{AB}}=312$, $\\overline{\\mathrm{BC}}=130$이고 지름길은 $\\overline{\\mathrm{AC}}=338$이다. 그러므로 지름길로 가면 $312+130-338=104$에서 $104\\,\\mathrm{m}$를 덜 걷는다.",
+      "difficultyBasis": [
+        "사인과 피타고라스 정리로 직각변의 비를 얻고, 수선이 만든 닮음에서 빗변의 두 부분이 직각변의 제곱에 비례함을 이용한다."
+      ]
+    }
+  ]
+}
