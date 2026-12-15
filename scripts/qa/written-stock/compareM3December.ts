@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { reasoningAdoptionRequestSchema } from "@/contracts/reasoningAdoption.contract";
+import { choiceStockAdoptionRequestSchema } from "@/contracts/choiceStockAdoption.contract";
 import { loadReasoningChecks } from "@/lib/examStudy/adoptReasoningCore";
+import { prepareChoiceStockAdoption } from "@/lib/examStudy/choiceStock/adopt";
 import { verifyDraft } from "@/lib/examStudy/evidence";
 import { createReasoningFamily } from "@/lib/examStudy/families/reasoning/adapter";
 import { conceptsOfStrategy } from "@/lib/examStudy/families/reasoning/concepts";
@@ -12,6 +14,7 @@ import { generate } from "@/lib/examStudy/serve";
 import { safeCode } from "../../db/problem-actual-format";
 import { readBank } from "./bank";
 import { candidateId, lessons, lessonTerms } from "./catalog";
+import { secondSubjects } from "./m3DecemberSecondShapes";
 import { writeArtifact } from "./review";
 import {
   matchesTaskShape,
@@ -21,6 +24,8 @@ import {
 } from "./shape";
 
 const releasePath = "src/app/review/stock/release-20261214.json";
+const [mode, output, selection] = process.argv.slice(2);
+const second = selection === "round2";
 const subjects = [
   [
     algebra.border,
@@ -171,7 +176,7 @@ const subjects = [
   ],
 ] as const;
 
-const targets = subjects.map(
+const targets = (second ? secondSubjects : subjects).map(
   ([author, lessonCode, relation, unknown, inference]) => {
     const cues: CueGroups = [relation, unknown, inference];
     const family = createReasoningFamily(author);
@@ -211,37 +216,46 @@ const readJson = async (path: string) =>
 const selectedLessons = [...new Set(targets.map((p) => p.lessonKey))];
 
 async function main() {
-  const [mode, output, choiceStockPath] = process.argv.slice(2);
   assert(output && (mode === "bank" || mode === "prepared"));
   if (mode === "bank") {
     const bank = await readBank(selectedLessons, targets);
     await writeArtifact(output, JSON.stringify(bank, null, 2) + "\n");
     return;
   }
-  assert(choiceStockPath, "Provide the prepared choice-stock questions.json.");
-  const releaseWritten = (await readJson(releasePath)).written as unknown[];
-  type Choice = {
-    id: string;
-    grade: string;
-    chapter: string;
-    lesson: string;
-    question: string;
-    choices: string[];
+  const release = (await readJson(releasePath)) as {
+    written: unknown[];
+    choices: unknown[];
   };
-  const choiceIds = new Set<string>(
-    (await readJson(releasePath)).choices.flatMap(
-      (batch: { items: { id: string }[] }) =>
-        batch.items.map((item) => item.id),
-    ),
+  // The first review compared the released 935/228 before either new batch.
+  const writtenRequests = second
+    ? release.written
+    : release.written.slice(0, 935);
+  const choiceRequests = (
+    second ? release.choices : release.choices.slice(0, 8)
+  ).map((value) => choiceStockAdoptionRequestSchema.parse(value));
+  if (!second) {
+    assert(selection, "Provide the prepared choice-stock questions.json.");
+    const snapshot = (await readJson(selection)) as {
+      questions: { id: string }[];
+    };
+    const ids = new Set(snapshot.questions.map((row) => row.id));
+    assert.equal(writtenRequests.length, 935);
+    assert.equal(
+      choiceRequests.flatMap((request) => request.items).length,
+      228,
+    );
+    assert(
+      choiceRequests.every((request) =>
+        request.items.every((item) => ids.has(item.id)),
+      ),
+    );
+  }
+  const newestChoiceIds = new Set(
+    choiceRequests.at(-1)?.items.map((x) => x.id),
   );
-  const localChoice = new Map<string, Choice>(
-    ((await readJson(choiceStockPath)).questions as Choice[]).map((row) => [
-      row.id,
-      row,
-    ]),
-  );
-  assert.equal(releaseWritten.length, 935);
-  assert.equal(choiceIds.size, 228);
+  const priorIds = second
+    ? new Set(subjects.map(([author]) => author.id))
+    : new Set<string>();
   const prepared: {
     id: string;
     familyId?: string;
@@ -249,20 +263,20 @@ async function main() {
     content: string;
     figureSvg?: string | null;
   }[] = [];
-  for (const id of choiceIds) {
-    const row = localChoice.get(id);
-    assert(row, "Missing prepared choice " + id);
-    prepared.push({
-      id,
-      lessonKey: [row.grade, row.chapter, row.lesson].join("::"),
-      content: [
-        row.question,
-        ...row.choices.map(
-          (choice, index) => Array.from("①②③④⑤")[index] + " " + choice,
+  for (const request of choiceRequests) {
+    const choices = await prepareChoiceStockAdoption(request);
+    prepared.push(
+      ...choices.map((row) => ({
+        id: row.id,
+        lessonKey: [row.unit.grade, row.unit.chapter, row.unit.section].join(
+          "::",
         ),
-      ].join("\n"),
-    });
+        content: row.body.content,
+      })),
+    );
   }
+  const choiceCount = prepared.length;
+  assert.equal(new Set(prepared.map((row) => row.id)).size, choiceCount);
   const checks = await loadReasoningChecks();
   const localAnchors = new Set(
     selectedLessons.flatMap((lesson) =>
@@ -270,12 +284,14 @@ async function main() {
     ),
   );
   let checkedWritten = 0;
-  for (const raw of releaseWritten) {
+  for (const raw of writtenRequests) {
     const old = reasoningAdoptionRequestSchema.parse(raw);
     if (
       old.recipe.course !== "중3" ||
-      !old.recipe.familyIds.some((id) =>
-        conceptsOfStrategy(id).some((anchor) => localAnchors.has(anchor)),
+      !old.recipe.familyIds.some(
+        (id) =>
+          priorIds.has(id) ||
+          conceptsOfStrategy(id).some((anchor) => localAnchors.has(anchor)),
       )
     )
       continue;
@@ -303,9 +319,16 @@ async function main() {
     checkedWritten++;
   }
   assert(checkedWritten > 0);
+  const prior = prepared.filter(
+    (row) => row.familyId && priorIds.has(row.familyId),
+  );
+  assert.equal(prior.length, priorIds.size);
   const comparisons = targets.map((p) => {
     const written = prepared.filter(
-      (row) => row.familyId && row.lessonKey === p.lessonKey,
+      (row) =>
+        row.familyId &&
+        !priorIds.has(row.familyId) &&
+        row.lessonKey === p.lessonKey,
     );
     const choice = prepared.filter(
       (row) => !row.familyId && row.lessonKey === p.lessonKey,
@@ -333,9 +356,13 @@ async function main() {
       difficulty: p.draft.difficulty,
       cues: p.cues.map((axis) => axis.map((cue) => cue.source)),
       writtenCompared: written.length,
+      priorWrittenCompared: prior.length,
       choiceCompared: choice.length,
+      newestChoiceCompared: choice.filter((x) => newestChoiceIds.has(x.id))
+        .length,
       peerCompared: peers.length,
       writtenSignals: written.flatMap((row) => compare(row)),
+      priorWrittenSignals: prior.flatMap((row) => compare(row)),
       choiceSignals: choice.flatMap((row) => compare(row)),
       peerSignals: peers.flatMap((q) =>
         compare(
@@ -350,10 +377,19 @@ async function main() {
     JSON.stringify(
       {
         release: {
-          written: releaseWritten.length,
-          choice: choiceIds.size,
-          signature: sha256([releaseWritten, [...choiceIds]]),
+          written: writtenRequests.length,
+          choice: choiceCount,
+          signature: sha256(release),
           relevantWritten: checkedWritten,
+          priorWritten: prior.length,
+          newestChoice: newestChoiceIds.size,
+          newestChoiceLessons: [
+            ...new Set(
+              prepared
+                .filter((x) => newestChoiceIds.has(x.id))
+                .map((x) => x.lessonKey),
+            ),
+          ].sort(),
         },
         comparisons,
       },

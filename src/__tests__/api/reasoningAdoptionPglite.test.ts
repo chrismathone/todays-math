@@ -214,6 +214,7 @@ it.skipIf(!stockManifest)(
       requests: {
         grade: string;
         request: unknown;
+        reseededRequest?: unknown;
         expected: {
           stockId: string;
           lessonKey: string;
@@ -307,10 +308,26 @@ it.skipIf(!stockManifest)(
         data: { created: 0, existing: saved.length },
       });
       expect(await read(pg, Prisma.sql`TRUE`)).toEqual(bankBeforeRetry);
+      let reseededResult;
+      if (group.reseededRequest !== undefined) {
+        const reseeded = reasoningAdoptionRequestSchema.parse(
+          group.reseededRequest,
+        );
+        expect(reseeded.recipe.seed).not.toEqual(body.recipe.seed);
+        expect(reseeded.expectedDigest).not.toEqual(body.expectedDigest);
+        const response = await submit(reseeded);
+        expect(response.status).toBe(200);
+        reseededResult = await response.json();
+        expect(reseededResult).toEqual({
+          data: { created: 0, existing: saved.length },
+        });
+        expect(await read(pg, Prisma.sql`TRUE`)).toEqual(bankBeforeRetry);
+      }
       evidence.push({
         grade: group.grade,
         first: firstResult.data,
         retry: retryResult.data,
+        ...(reseededResult ? { reseeded: reseededResult.data } : {}),
         pending: saved.length,
         eligible: 0,
       });

@@ -1,0 +1,118 @@
+import * as graphs from "@/lib/examStudy/families/reasoning/stock/m3DecemberSecondGraphs";
+import * as trig from "@/lib/examStudy/families/reasoning/stock/m3DecemberSecondTrig";
+import * as circles from "@/lib/examStudy/families/reasoning/stock/m3DecemberSecondCircles";
+
+export const secondSubjects = [
+  [
+    graphs.spanRatio,
+    "J30401",
+    [/포물선|이차함수/, /높이/],
+    [/좌표 차|교점 사이|가로.*차/],
+    [/배/, /차의 합|합이/],
+  ],
+  [
+    graphs.clippedDisplay,
+    "J30401",
+    [/x-p|포물선|이차함수/, /화면|표시|잘린/],
+    [/가능한.*a|계수.*범위/],
+    [/이하/, /이상/, /실제/],
+  ],
+  [
+    graphs.integerOutputs,
+    "J30401",
+    [/f\(x\)|포물선/, /정수/],
+    [/가능한.*p|이동/, /구별/],
+    [/등장|횟수|입력을 지우/],
+  ],
+  [
+    graphs.movingMean,
+    "J30401",
+    [/f\(x.*f\(x/, /평균/],
+    [/평행이동|옮긴/],
+    [/범위|구간/, /낮|높|비교/],
+  ],
+  [
+    graphs.separatedSquares,
+    "J30403",
+    [/x\+y|두.*합/, /제곱|x\^2/],
+    [/최솟값|가장 작은/],
+    [/차.*이상|차이가.*이상/],
+  ],
+  [
+    graphs.medianOfReadings,
+    "J30403",
+    [/함숫값/, /세|3/],
+    [/최솟값|가장 작은/],
+    [/가운데|중앙값/, /나열|순서/],
+  ],
+  [
+    trig.sameLegChange,
+    "J30501",
+    [/직각변/, /사인|\\sin/],
+    [/얼마|변화량|늘리|줄인/],
+    [/같은 양|같은 길이.*더|같은 길이.*빼/],
+  ],
+  [
+    trig.bisectedAngle,
+    "J30501",
+    [/각.*이등분선/, /직각|90/],
+    [/\\sin|사인/],
+    [/절반|반|두 배/, /큰지|작은지|비교/],
+  ],
+  [
+    trig.projectionPairs,
+    "J30502",
+    [/가로/, /수직|세로/, /30/],
+    [/조합|순서쌍/],
+    [/합/, /곱/, /60/],
+  ],
+  [
+    trig.roundedPair,
+    "J30502",
+    [/사인/, /코사인/, /반올림/],
+    [/가능|옳을|성립/],
+    [/기록/, /고치는|수정|바꾸/],
+  ],
+  [
+    circles.nestedBands,
+    "J30601",
+    [/같은.*중심|중심이 같은|동심원/, /접하는/, /현/],
+    [/넓이/, /비/],
+    [/세 원|큰 원/, /작은 원/, /중간 원/],
+  ],
+  [
+    circles.chordMidpoints,
+    "J30601",
+    [/원/, /현/, /중점/],
+    [/평행/],
+    [/서로 다른/, /세 개|세 현/, /사이/],
+  ],
+  [
+    circles.tangentArc,
+    "J30602",
+    [/내접원/, /접점|닿는 점/],
+    [/짧은 호|호.*길이/],
+    [/원둘레/, /각|\\angle/],
+  ],
+  [
+    circles.cutCorner,
+    "J30602",
+    [/직각/, /접선/, /반직선/],
+    [/삼각형.*넓이/],
+    [/내부|사이/, /\\overline/],
+  ],
+  [
+    circles.parallelByAngles,
+    "J30603",
+    [/원 위|원주/, /\\angle/],
+    [/평행/],
+    [/길이.*같|더 긴/, /중심각/],
+  ],
+  [
+    circles.crossingArcs,
+    "J30603",
+    [/교점|교차/, /두 현/],
+    [/중심각/, /\\angle/],
+    [/길이 비|호.*비/, /이 순서/],
+  ],
+] as const;

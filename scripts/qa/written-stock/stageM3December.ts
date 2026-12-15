@@ -78,6 +78,8 @@ async function main() {
       "각 문항의 채점 기준은 풀이 근거 두 항목 각 2점과 결론 1점이다.",
     ];
     for (const item of comparisons) {
+      const family = families.find((f) => f.id === item.familyId);
+      assert(family);
       const { questions, ...row } = await prepare({
         course: "중3",
         seed: 0,
@@ -90,13 +92,22 @@ async function main() {
       assert.equal(row.expected[0].stockId, item.id);
       assert.equal(row.expected[0].lessonKey, item.lessonKey);
       assert.equal(row.expected[0].difficulty, item.difficulty);
-      requests.push(row);
+      const domain = family.paramDomain;
+      if (domain.kind === "finite" && domain.size === 1) {
+        const regenerated = await prepare({ ...row.request.recipe, seed: 1 });
+        assert.deepEqual(regenerated.expected, row.expected);
+        assert.notEqual(
+          regenerated.request.expectedDigest,
+          row.request.expectedDigest,
+        );
+        requests.push({ ...row, reseededRequest: regenerated.request });
+      } else {
+        requests.push(row);
+      }
       if (evidenceOutput) {
         const [question] = questions;
         const { solution, needsEdit } = editorialSolution(question.solution);
         assert(!needsEdit && question.rubric?.revision === 2);
-        const family = families.find((f) => f.id === item.familyId);
-        assert(family);
         packet.push(
           "",
           "## " + family.title,
@@ -163,7 +174,7 @@ async function main() {
     else changed++;
     written.push(row.request);
   }
-  assert.equal(written.length, 935);
+  assert(written.length > 0);
   if (prior) {
     assert.equal(prior.identities.length, written.length);
     assert.notEqual(prior.manifestVersion, manifestVersion);

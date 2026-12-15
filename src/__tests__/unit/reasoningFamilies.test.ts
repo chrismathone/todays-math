@@ -13,13 +13,18 @@ import {
   reasoningAuthors,
   REASONING_STUDY_FAMILIES,
 } from "@/lib/examStudy/families/reasoning";
-import { m3DecemberStockFamilies } from "@/lib/examStudy/families/reasoning/middle3";
+import {
+  m3DecemberSecondStockFamilies,
+  m3DecemberStockFamilies,
+} from "@/lib/examStudy/families/reasoning/middle3";
 import { m1m2ReviewedGeometryStock } from "@/lib/examStudy/families/reasoning/stock/reviewed07";
 
 const singleQuestionStock = new Set(
-  [...m1m2ReviewedGeometryStock, ...m3DecemberStockFamilies].map(
-    ({ id }) => id,
-  ),
+  [
+    ...m1m2ReviewedGeometryStock,
+    ...m3DecemberStockFamilies,
+    ...m3DecemberSecondStockFamilies,
+  ].map(({ id }) => id),
 );
 
 function checkTypesetting(text: string) {

@@ -982,6 +982,58 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
       "m3-06-03-c2",
       "m3-06-03-c3",
     ],
+    "reasoning-m3-stock-level-spans-ratio": ["m3-04-01-c3", "m3-04-01-c15"],
+    "reasoning-m3-stock-clipped-graph-table": ["m3-04-01-c4", "m3-04-01-c15"],
+    "reasoning-m3-stock-graph-erased-integer-inputs": [
+      "m3-04-01-c3",
+      "m3-04-01-c13",
+    ],
+    "reasoning-m3-stock-graph-shift-from-moving-mean": [
+      "m3-04-01-c15",
+      "m3-04-01-c16",
+    ],
+    "reasoning-m3-stock-extrema-fixed-total-separated": ["m3-04-03-c6"],
+    "reasoning-m3-stock-extrema-median-shifted-inputs": ["m3-04-03-c6"],
+    "reasoning-m3-stock-trig-shared-leg-extension": [
+      "m3-05-01-c1",
+      "m3-05-01-c8",
+    ],
+    "reasoning-m3-stock-trig-bisector-sine-comparison": [
+      "m3-05-01-c1",
+      "m3-05-01-c6",
+    ],
+    "reasoning-m3-stock-trig-projection-balance-pairs": [
+      "m3-05-02-c1",
+      "m3-05-02-c3",
+    ],
+    "reasoning-m3-stock-trig-rounding-two-readings": [
+      "m3-05-02-c2",
+      "m3-05-02-c4",
+    ],
+    "reasoning-m3-stock-chords-concentric-bands": [
+      "m3-06-01-c2",
+      "m3-06-01-c7",
+    ],
+    "reasoning-m3-stock-chords-midpoint-network-parallel": [
+      "m3-06-01-c2",
+      "m3-06-01-c6",
+    ],
+    "reasoning-m3-stock-tangent-triangle-shortest-arc": [
+      "m3-06-02-c2",
+      "m3-06-02-c7",
+    ],
+    "reasoning-m3-stock-tangent-cut-corner-excircle": [
+      "m3-06-02-c3",
+      "m3-06-02-c6",
+    ],
+    "reasoning-m3-stock-inscribed-angles-parallel-counterexample": [
+      "m3-06-03-c2",
+      "m3-06-03-c3",
+    ],
+    "reasoning-m3-stock-inscribed-crossing-exterior-arcs": [
+      "m3-06-03-c2",
+      "m3-06-03-c3",
+    ],
   };
 
 export function conceptsOfStrategy(familyId: string): readonly string[] {
