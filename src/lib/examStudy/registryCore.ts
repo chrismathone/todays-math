@@ -128,6 +128,7 @@ export function studyManifestVersion(
         version: f.version,
         course: f.course,
         ...(f.practiceGroup && { practiceGroup: f.practiceGroup }),
+        ...(f.recipeScopedVersion && { recipeScopedVersion: true }),
         source: f.source,
         fulfills: f.fulfills,
         formats: f.formats,
@@ -158,7 +159,11 @@ export function studyCatalogFor(
     throw new Error("Unsupported study course");
   return {
     engineVersion: EXAM_STUDY_ENGINE_VERSION,
-    manifestVersion: studyManifestVersion(all),
+    manifestVersion: studyManifestVersion(
+      all.filter(
+        (f) => !f.recipeScopedVersion || !course || f.course === course,
+      ),
+    ),
     courses: EXAM_STUDY_COURSES,
     families: all
       .filter((f) => course === undefined || f.course === course)

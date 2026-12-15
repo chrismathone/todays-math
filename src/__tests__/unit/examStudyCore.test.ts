@@ -146,6 +146,30 @@ const distinctFactory = (
   });
 };
 
+it("preserves replay identity when a scoped addition is outside the recipe", async () => {
+  const original = factory("original-practice");
+  const addition = factory("new-advanced-practice", [], {
+    recipeScopedVersion: true,
+    difficulties: ["응용"],
+    generate(seed, variant) {
+      return { ...original.generate(seed, variant), difficulty: "응용" };
+    },
+  });
+  const input = request({ difficulty: "기본" });
+  const before = await generateExamStudy(input, options([original]));
+  const expanded = options([original, addition]);
+  expect(await generateExamStudy(input, expanded)).toEqual(before);
+  const added = await generateExamStudy(
+    request({ difficulty: "응용", familyIds: [addition.id] }),
+    expanded,
+  );
+  expect(added.questions.map(({ familyId }) => familyId)).toEqual([
+    addition.id,
+  ]);
+  expect(added.manifestVersion).not.toBe(before.manifestVersion);
+  expect(await generateExamStudy(added.recipe, expanded)).toEqual(added);
+});
+
 describe("exam study continuation", () => {
   it("filters candidates without changing the IDs of surviving questions", async () => {
     const family = factory("series");

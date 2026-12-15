@@ -24,6 +24,7 @@ export type NumericFamily = {
   grade: "초3" | "초4" | "초5" | "초6" | "중1" | "중2" | "중3";
   section: string;
   difficulty: Exclude<Difficulty, "연산">;
+  recipeScopedVersion?: true;
   basis: string;
   choiceUnit?: string;
   figure?: "figure-v2";
@@ -56,6 +57,7 @@ export function nativeNumericChoice(config: NumericFamily): ExamStudyFamily {
     unitIds: [`${config.grade}|${config.section}`],
     unitSections: [config.section],
     version: "1",
+    ...(config.recipeScopedVersion && { recipeScopedVersion: true }),
     fulfills: [],
     formats: ["객관식"],
     difficulties: [config.difficulty],

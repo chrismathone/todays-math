@@ -15,6 +15,7 @@ import { M1_LOWER_MCQ } from "./m1Lower";
 import { M1_MODELS_UPPER_MCQ } from "./m1ModelsUpper";
 import { M1_NUMBERS_UPPER_MCQ } from "./m1NumbersUpper";
 import { M1_PLANE_SHAPES_UPPER_MCQ } from "./m1PlaneShapesUpper";
+import { M1_POLYHEDRA_MCQ } from "./m1Polyhedra";
 import { M1_POLYGON_ANGLE_MCQ } from "./m1PolygonAngles";
 import { M1_SIGNED_ALGEBRA_MCQ } from "./m1SignedAlgebra";
 import { M1_STATISTICS_UPPER_MCQ } from "./m1StatisticsUpper";
@@ -57,6 +58,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M1_NUMBERS_UPPER_MCQ,
   ...M1_PLANE_SHAPES_UPPER_MCQ,
   ...M1_POLYGON_ANGLE_MCQ,
+  ...M1_POLYHEDRA_MCQ,
   ...M1_SIGNED_ALGEBRA_MCQ,
   ...M1_STATISTICS_UPPER_MCQ,
   ...M1_SOLIDS_UPPER_MCQ,

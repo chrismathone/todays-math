@@ -180,7 +180,6 @@ export async function generateExamStudy(
   const profiles = options.profiles ?? EXAM_STUDY_PROFILES;
   validateProfiles(profiles);
   const profile = resolveProfile(request, profiles);
-  const manifestVersion = studyManifestVersion(all);
   const byId = new Map(all.map((f) => [f.id, f]));
   if (request.familyIds) {
     for (const id of request.familyIds) {
@@ -243,13 +242,6 @@ export async function generateExamStudy(
         requirements: selectedRequirements,
       }
     : null;
-  // History filters the candidate stream. Keeping it out of the seed preserves
-  // the identity of questions that are still eligible in the same recipe.
-  const seedMaterial = {
-    manifestVersion,
-    recipe: mathRecipe,
-    profile: profileMath,
-  };
   const familyCap = (family: ExamStudyFamily) =>
     Math.min(
       request.count,
@@ -290,6 +282,18 @@ export async function generateExamStudy(
     }
     return true;
   });
+  const manifestVersion = studyManifestVersion(
+    all.filter(
+      (family) => !family.recipeScopedVersion || eligible.includes(family),
+    ),
+  );
+  // History filters the candidate stream. Keeping it out of the seed preserves
+  // the identity of questions that are still eligible in the same recipe.
+  const seedMaterial = {
+    manifestVersion,
+    recipe: mathRecipe,
+    profile: profileMath,
+  };
   const intentScore = (f: ExamStudyFamily) =>
     ids.reduce(
       (s, id) =>

@@ -52,6 +52,7 @@ import { checkStudyGrid } from "@/lib/examStudy/studyGrid";
 import { parseProblemContent } from "@/lib/problem/parseProblemContent";
 import { M1_INCIDENCE_MCQ } from "@/lib/examStudy/families/multipleChoice/m1Incidence";
 import { M2_SIMILARITY_CONDITION_MCQ } from "@/lib/examStudy/families/multipleChoice/m2SimilarityConditions";
+import { M1_POLYHEDRA_MCQ } from "@/lib/examStudy/families/multipleChoice/m1Polyhedra";
 import { CURRICULUM_UNITS } from "../../../prisma/seed-data/units";
 
 beforeEach(() => {
@@ -75,6 +76,86 @@ const request = (body: unknown, resolve = false) =>
   );
 
 describe("integrated registered exam-study generation", () => {
+  it("serves ten J10701 questions from three types and resolves the print recipe", async () => {
+    const section = "다면체";
+    const course = "중1";
+    const difficulty = "심화하";
+    const format = "객관식";
+    const catalog = await practiceGet(
+      new Request(
+        `http://localhost/api/exam/practice?course=${encodeURIComponent(course)}`,
+      ),
+    );
+    expect(catalog.status).toBe(200);
+    const { data }: { data: ReturnType<typeof getExamStudyCatalog> } =
+      await catalog.json();
+    expect(
+      buildUnitCodePrefixes(CURRICULUM_UNITS).find(
+        (unit) => unit.prefix === "J10701",
+      ),
+    ).toMatchObject({ grade: course, section });
+    const familyIds = data.families
+      .filter(
+        (family) =>
+          family.unitSections.includes(section) &&
+          family.formats.includes(format) &&
+          (!family.difficulties.length ||
+            family.difficulties.includes(difficulty)),
+      )
+      .map(({ id }) => id);
+    const types = [
+      "mcq:중1:prism-pyramid-incidence",
+      ...M1_POLYHEDRA_MCQ.map(({ id }) => id),
+    ];
+    for (const seed of [1, 18, 79, 302]) {
+      const response = await practicePost(
+        request({
+          course,
+          difficulty,
+          format,
+          familyIds,
+          seed,
+          count: 10,
+          maxPerFamily: 10,
+        }),
+      );
+      expect(response.status).toBe(200);
+      const { data: result }: { data: ExamStudyGeneration } =
+        await response.json();
+      expect(result.status).toBe("complete");
+      expect(result.questions).toHaveLength(10);
+      expect(new Set(result.questions.map(({ familyId }) => familyId))).toEqual(
+        new Set(types),
+      );
+      expect(
+        new Set(result.questions.map(({ contentDigest }) => contentDigest))
+          .size,
+      ).toBe(10);
+      for (const question of result.questions) {
+        expect(question).toMatchObject({
+          course,
+          difficulty,
+          questionType: format,
+          figureSpec: null,
+        });
+        expect(question.unitSections).toContain(section);
+        expect(parseProblemContent(question.content).choices).toHaveLength(5);
+      }
+      if (seed === 18) {
+        const printed = await practiceResolve(
+          request(
+            { recipe: result.recipe, expectedDigest: result.digest },
+            true,
+          ),
+        );
+        expect(printed.status).toBe(200);
+        expect(await printed.json()).toEqual({
+          data: { digest: result.digest, deliveredCount: 10 },
+        });
+      }
+    }
+  });
+
   it.each([
     {
       course: "중1",
