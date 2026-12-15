@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T14:48:10.000Z",
+  "entries": [
+    {
+      "id": "mcq-stock-99350f2bc3312bd7b3d2233c7ee57ce573438d23e9e04081a2477209d2e4d3be",
+      "candidateDigest": "4e755c9c1e1c65577eeba5d668f44a73fb5af90724432a0c9c008c79dc152bdd",
+      "proofDigest": "28f7063d46f64e19feeabb0a623ab3882ffafe429a9d3cf2ac470f03aa345aaf",
+      "unit": {
+        "id": "81710710-e029-49d3-9e50-b3e23f882464",
+        "grade": "중3",
+        "chapter": "7. 통계",
+        "section": "상자그림"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:maximize-variance-under-two-quartile-block-sums",
+      "familyVersion": "1",
+      "seed": 1233372095,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-ca10131667355e1f43747eb8733edda6e89d2987b6cddd42c0123b185db9519e",
+      "candidateDigest": "a3b556c6612dc738fe88d74cb016af7a95c81c76b9b2447f66cd5033fd268208",
+      "proofDigest": "af2b87d948cd6566b7eda0e08c257bd8330b7926a91f64a8d0d1f7d8f0b18ebb",
+      "unit": {
+        "id": "81710710-e029-49d3-9e50-b3e23f882464",
+        "grade": "중3",
+        "chapter": "7. 통계",
+        "section": "상자그림"
+      },
+      "difficulty": "심화상",
+      "familyKey": "mcq:중3:recover-replacement-score-range-from-paired-box-plots",
+      "familyVersion": "1",
+      "seed": 1697308661,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "b0f50372194d8fc0d7c8b25a7441b53e9d5833db8654e643f0a0c6c7e8d36c8a"
+}

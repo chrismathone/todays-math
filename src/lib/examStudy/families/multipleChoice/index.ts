@@ -71,6 +71,7 @@ import { M3_QUADRATICS_MCQ } from "./m3Quadratics";
 import { M3_SCATTER_DIRECTIONS_MCQ } from "./m3ScatterDirections";
 import { M3_ADVANCED_SPREAD_MCQ } from "./m3AdvancedSpread";
 import { M3_STATISTICS_MCQ } from "./m3Statistics";
+import { M3_ADVANCED_BOX_PLOTS_MCQ } from "./m3AdvancedBoxPlots";
 
 export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...E3_MCQ,
@@ -144,5 +145,6 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M3_QUADRATICS_MCQ,
   ...M3_SCATTER_DIRECTIONS_MCQ,
   ...M3_STATISTICS_MCQ,
+  ...M3_ADVANCED_BOX_PLOTS_MCQ,
   ...M3_ADVANCED_SPREAD_MCQ,
 ];
