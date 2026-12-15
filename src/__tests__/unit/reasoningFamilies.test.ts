@@ -14,6 +14,7 @@ import {
   REASONING_STUDY_FAMILIES,
 } from "@/lib/examStudy/families/reasoning";
 import {
+  m3DecemberEighthStockFamilies,
   m3DecemberFifthStockFamilies,
   m3DecemberFourthStockFamilies,
   m3DecemberSecondStockFamilies,
@@ -34,6 +35,7 @@ const singleQuestionStock = new Set(
     ...m3DecemberFifthStockFamilies,
     ...m3DecemberSixthStockFamilies,
     ...m3DecemberSeventhStockFamilies,
+    ...m3DecemberEighthStockFamilies,
   ].map(({ id }) => id),
 );
 

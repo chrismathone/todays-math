@@ -1,0 +1,64 @@
+{
+  "observedAt": "2026-12-15T06:49:37.745866+00:00",
+  "state": "authored draft sources only",
+  "targetSections": [
+    "원과 현",
+    "원의 접선"
+  ],
+  "draftsChecked": 8,
+  "sameLesson": 0,
+  "sources": [
+    {
+      "path": "src/lib/examStudy/choiceStock/december15LinearEquationSolutions.ts",
+      "sha256": "6a84efde0d05ebef5836536a1088e805dd64bfab6a82074ed098d348afcaf411",
+      "drafts": [
+        {
+          "title": "괄호의 위치에 따라 달라지는 방정식의 자연수 해",
+          "grade": "중1",
+          "section": "일차방정식의 풀이"
+        },
+        {
+          "title": "서로 다른 분모를 잘못 읽고 구한 두 해로 원래 방정식 복원",
+          "grade": "중1",
+          "section": "일차방정식의 풀이"
+        },
+        {
+          "title": "서로 다른 상수를 두 배로 바꿔 푼 두 기록에서 원래 해 복원",
+          "grade": "중1",
+          "section": "일차방정식의 활용(해의 응용)"
+        },
+        {
+          "title": "해와 해의 두 배를 반올림한 두 기록으로 상수 찾기",
+          "grade": "중1",
+          "section": "일차방정식의 활용(해의 응용)"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/examStudy/choiceStock/december15MixturesAndSystems.ts",
+      "sha256": "501caca2899ad11d453cd2338b4acd50186d00fe847a4b7dd5d476b47b59d6fe",
+      "drafts": [
+        {
+          "title": "먼저 섞은 소금물의 일부를 되돌려 두 통의 농도 맞추기",
+          "grade": "중2",
+          "section": "일차부등식의 활용(농도)"
+        },
+        {
+          "title": "물을 증발시킨 뒤 일정량을 덜어 묽게 할 때 필요한 증발량",
+          "grade": "중2",
+          "section": "일차부등식의 활용(농도)"
+        },
+        {
+          "title": "두 해의 차의 절댓값에서 나뉘는 연립방정식",
+          "grade": "중2",
+          "section": "연립방정식의 풀이"
+        },
+        {
+          "title": "공통으로 쓴 주머니의 무게를 없애고 다시 복원하기",
+          "grade": "중2",
+          "section": "연립방정식의 풀이"
+        }
+      ]
+    }
+  ]
+}

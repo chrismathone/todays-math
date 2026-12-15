@@ -1170,6 +1170,29 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
       "m3-06-02-c2",
       "m3-06-02-c3",
     ],
+    "reasoning-m3-stock-chords-from-opposite-diameter-ends": [
+      "m3-06-01-c2",
+      "m3-06-01-c6",
+    ],
+    "reasoning-m3-stock-chords-integer-inscribed-rectangle-sides": [
+      "m3-06-01-c2",
+      "m3-06-01-c6",
+    ],
+    "reasoning-m3-stock-chords-crossing-lines-center-count": [
+      "m3-06-01-c2",
+      "m3-06-01-c7",
+    ],
+    "reasoning-m3-stock-tangent-opposite-base-circles-restore-triangle": [
+      "m3-06-02-c2",
+      "m3-06-02-c7",
+    ],
+    "reasoning-m3-stock-tangent-perpendicular-lines-two-observers": [
+      "m3-06-02-c2",
+    ],
+    "reasoning-m3-stock-tangent-ratio-one-point-two-circles": [
+      "m3-06-02-c2",
+      "m3-06-02-c3",
+    ],
   };
 
 export function conceptsOfStrategy(familyId: string): readonly string[] {

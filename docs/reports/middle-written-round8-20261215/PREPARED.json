@@ -1,0 +1,223 @@
+{
+  "release": {
+    "written": 1013,
+    "choice": 337,
+    "signature": "d2ee99789875146f247eb20bdbad5795573a956d72233812ce0968d57a689b42",
+    "relevantWritten": 93,
+    "priorWritten": 78,
+    "newestChoice": 12,
+    "newestChoiceLessons": [
+      "중1::3. 방정식::일차식의 뜻Ⅰ",
+      "중1::3. 방정식::일차식의 뜻Ⅱ",
+      "중2::2. 부등식::일차부등식의 응용",
+      "중2::2. 부등식::일차부등식의 활용(수, 평균, 정가)",
+      "중3::4. 이차함수::이차함수 y=ax^2+bx+c의 그래프",
+      "중3::5. 삼각비::삼각비의 뜻"
+    ],
+    "newestChoiceManifestDigest": "8894f3dd7611080f7bb8d27f0ba02845c7335168f25a12ccceabd2d3bf0f3ec5",
+    "parallelChoice": {
+      "count": 13,
+      "manifestDigest": "c399db6b9f472f5ab24c457685a8648266451c9975f5fd3cc95f9c809bbf22a0",
+      "lessons": [
+        "중1::3. 방정식::등식의 성질",
+        "중1::3. 방정식::방정식과 그 해",
+        "중2::2. 부등식::일차부등식의 활용(개수, 예금액, 유리한 방법)",
+        "중2::2. 부등식::일차부등식의 활용(속력, 도형, 기타)",
+        "중3::5. 삼각비::삼각비의 값",
+        "중3::5. 삼각비::삼각비의 활용"
+      ]
+    }
+  },
+  "comparisons": [
+    {
+      "familyId": "reasoning-m3-stock-chords-from-opposite-diameter-ends",
+      "id": "reasoning:98dc8d43b91837e7de08a8f69cdaf303e5d38193e0e1518a78b4812948e131ce",
+      "lessonCode": "J30601",
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "지름",
+          "두 현",
+          "AB.*CD"
+        ],
+        [
+          "MN",
+          "가능한 길이",
+          "교차"
+        ],
+        [
+          "중점",
+          "현 자체|선분.*교차"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 78,
+      "choiceCompared": 3,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-chords-integer-inscribed-rectangle-sides",
+      "id": "reasoning:424a85138d9d8b4698537bfd298f04f15cb5e4f155d772d154825cf81c1ac5f5",
+      "lessonCode": "J30601",
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "직사각형",
+          "네 꼭짓점",
+          "원 위|내접"
+        ],
+        [
+          "변 길이 조합",
+          "가장 큰|최댓값",
+          "둘레"
+        ],
+        [
+          "양의 정수",
+          "가로와 세로만 바꾼|같은 것으로"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 78,
+      "choiceCompared": 3,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-chords-crossing-lines-center-count",
+      "id": "reasoning:72360ce8b88947d905534824408d31a6e3ae6af47d642c463d407d9afe3cd191",
+      "lessonCode": "J30601",
+      "lessonKey": "중3::6. 원의 성질::원과 현",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "두 직선",
+          "예각",
+          "현"
+        ],
+        [
+          "서로 다른 원|원의 개수",
+          "현 자체",
+          "몇 개"
+        ],
+        [
+          "첫째 직선",
+          "둘째 직선",
+          "교차"
+        ]
+      ],
+      "writtenCompared": 6,
+      "priorWrittenCompared": 78,
+      "choiceCompared": 3,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-tangent-opposite-base-circles-restore-triangle",
+      "id": "reasoning:1924ef05d0a7e73af83cd03a827f02a22505fddb3705f9011028f534453b530d",
+      "lessonCode": "J30602",
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "이등변삼각형",
+          "반지름.*반지름",
+          "밑변에 접|밑변.*접점"
+        ],
+        [
+          "BC|밑변.*길이",
+          "넓이"
+        ],
+        [
+          "반대쪽",
+          "연장한 두 옆변|옆변.*연장"
+        ]
+      ],
+      "writtenCompared": 9,
+      "priorWrittenCompared": 78,
+      "choiceCompared": 2,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-tangent-perpendicular-lines-two-observers",
+      "id": "reasoning:d0b373e8f5ef5c437736a3b5e9b4a441c79d48e8905bb6b146f8dcd64c82f398",
+      "lessonCode": "J30602",
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "한 원의 밖|두 외부점",
+          "한 직선",
+          "접선.*수직"
+        ],
+        [
+          "반지름",
+          "선분.*놓이는지"
+        ],
+        [
+          "OA.*OB",
+          "각각 위에|접선분"
+        ]
+      ],
+      "writtenCompared": 9,
+      "priorWrittenCompared": 78,
+      "choiceCompared": 2,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    },
+    {
+      "familyId": "reasoning-m3-stock-tangent-ratio-one-point-two-circles",
+      "id": "reasoning:08b5ec5e4c68615f2aced4069775b3a601779a1b594676c571b32c8d9b4369ca",
+      "lessonCode": "J30602",
+      "lessonKey": "중3::6. 원의 성질::원의 접선",
+      "difficulty": "심화상",
+      "cues": [
+        [
+          "중심",
+          "반지름.*반지름",
+          "두 원.*바깥"
+        ],
+        [
+          "점의 개수|몇 개",
+          "어느 쪽|위치"
+        ],
+        [
+          "접선의 길이.*접선의 길이",
+          "배|길이의 비"
+        ]
+      ],
+      "writtenCompared": 9,
+      "priorWrittenCompared": 78,
+      "choiceCompared": 2,
+      "newestChoiceCompared": 0,
+      "peerCompared": 5,
+      "writtenSignals": [],
+      "priorWrittenSignals": [],
+      "choiceSignals": [],
+      "peerSignals": []
+    }
+  ]
+}
