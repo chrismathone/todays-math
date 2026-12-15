@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m3-basic-box-quartiles-as-observations",
+      "generationDigest": "98b06ae8cbe3085427e74861e918c06d4445e11bebf415711710238e532e6897",
+      "contentDigest": "b8b4e27a4d2a6705064cde60a2fd46cba725b223b4a590944b83c4edac82b9ec",
+      "rowDigest": "40d858548f0457aae24dfd7b5fe3a2e29a3d7f3df06658a44f44a2e02bd6f5eb",
+      "stockId": "reasoning:5bc845536d464120a877cd0bda9c844b75bc8f090f51b8fc69cbd64dadbc9eef"
+    },
+    {
+      "familyId": "reasoning-m3-basic-box-full-and-middle-spread",
+      "generationDigest": "163ee5926764a078dea0a6a63b8eb8a59afa520cc0583abd2e63c70337eb67a5",
+      "contentDigest": "d86366958a43abc7265c10e7d407192db0844c5ff419fe7ba3879decc4c49742",
+      "rowDigest": "0dbc9ec4f8ff811007551efeed0a622bfbd82d92caaf09683360c8cac317968b",
+      "stockId": "reasoning:3ec7b332e3f0440210574798aad4baf729f82f3414278126e9e1cf2ebf5b22c5"
+    }
+  ],
+  "digest": "8efaa54bd501b050fc7349cc51fbe845cccf6275d85fe5c03e41d958bbe54801"
+}

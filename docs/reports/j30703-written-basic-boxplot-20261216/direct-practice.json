@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-box-full-and-middle-spread",
+        "reasoning-m3-basic-box-quartiles-as-observations",
+        "reasoning-m3-lesson-intervals"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "b98d1f8e1ce0100021642f26951738585de06fb59d1b61d398355d0eab3c6304",
+    "counts": {
+      "reasoning-m3-basic-box-quartiles-as-observations": 4,
+      "reasoning-m3-lesson-intervals": 3,
+      "reasoning-m3-basic-box-full-and-middle-spread": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-box-quartiles-as-observations",
+      "reasoning-m3-lesson-intervals",
+      "reasoning-m3-basic-box-full-and-middle-spread"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-box-full-and-middle-spread",
+        "reasoning-m3-basic-box-quartiles-as-observations",
+        "reasoning-m3-lesson-intervals"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "fca2b1444c3e1d428fe0b1ac8aa433b328ea9850139483f8e56068af37af454a",
+    "counts": {
+      "reasoning-m3-basic-box-quartiles-as-observations": 4,
+      "reasoning-m3-basic-box-full-and-middle-spread": 3,
+      "reasoning-m3-lesson-intervals": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-box-quartiles-as-observations",
+      "reasoning-m3-basic-box-full-and-middle-spread",
+      "reasoning-m3-lesson-intervals"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-box-full-and-middle-spread",
+        "reasoning-m3-basic-box-quartiles-as-observations",
+        "reasoning-m3-lesson-intervals"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "184b898f9c92dd40be10f21137eccf7d4d6c39fddce84646d81c30538ac5fb43",
+    "counts": {
+      "reasoning-m3-lesson-intervals": 4,
+      "reasoning-m3-basic-box-full-and-middle-spread": 3,
+      "reasoning-m3-basic-box-quartiles-as-observations": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-intervals",
+      "reasoning-m3-basic-box-full-and-middle-spread",
+      "reasoning-m3-basic-box-quartiles-as-observations"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-box-full-and-middle-spread",
+        "reasoning-m3-basic-box-quartiles-as-observations",
+        "reasoning-m3-lesson-intervals"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "58b3442581e8f74a5fc585064a305645b3eb3b1c1edbed1fcfcd885c0c464b5b",
+    "counts": {
+      "reasoning-m3-lesson-intervals": 4,
+      "reasoning-m3-basic-box-full-and-middle-spread": 3,
+      "reasoning-m3-basic-box-quartiles-as-observations": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-intervals",
+      "reasoning-m3-basic-box-full-and-middle-spread",
+      "reasoning-m3-basic-box-quartiles-as-observations"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-box-full-and-middle-spread",
+        "reasoning-m3-basic-box-quartiles-as-observations",
+        "reasoning-m3-lesson-intervals"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "ea19188c2166208d6fb7d1d572937afa6cd95d06eebb21c853610e9c5305bce5",
+    "counts": {
+      "reasoning-m3-lesson-intervals": 4,
+      "reasoning-m3-basic-box-full-and-middle-spread": 3,
+      "reasoning-m3-basic-box-quartiles-as-observations": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-intervals",
+      "reasoning-m3-basic-box-full-and-middle-spread",
+      "reasoning-m3-basic-box-quartiles-as-observations"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-box-full-and-middle-spread",
+        "reasoning-m3-basic-box-quartiles-as-observations",
+        "reasoning-m3-lesson-intervals"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "f63186cd516e3182317bc71b03c62c8a0aa4739fe7b0da98e0a1e76cf9330d10",
+    "counts": {
+      "reasoning-m3-lesson-intervals": 4,
+      "reasoning-m3-basic-box-full-and-middle-spread": 3,
+      "reasoning-m3-basic-box-quartiles-as-observations": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-intervals",
+      "reasoning-m3-basic-box-full-and-middle-spread",
+      "reasoning-m3-basic-box-quartiles-as-observations"
+    ]
+  }
+]
