@@ -888,6 +888,14 @@ export const reasoningConceptIds: Readonly<Record<string, readonly string[]>> =
     ...m1EquationsAnchors,
     ...g6SpatialAnchors,
     ...m3ReachAnchors,
+    "reasoning-m3-lower-quadratic-root-distance-location": [
+      "m3-03-02-c5",
+      "m3-03-02-c6",
+    ],
+    "reasoning-m3-lower-quadratic-division-by-a-root-factor": [
+      "m3-03-02-c3",
+      "m3-03-02-c4",
+    ],
     "reasoning-m3-lower-regrouped-product-bounds": ["m3-02-03-c4"],
     "reasoning-m3-lower-rectangle-extension-from-area-polynomials": [
       "m3-02-03-c4",

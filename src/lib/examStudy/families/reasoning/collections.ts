@@ -125,6 +125,7 @@ function compile(source: Sources) {
     ...source.m2LowerLessons,
     ...source.m2LowerParallelogramProperties,
     ...source.m3LowerLessons,
+    ...source.m3LowerQuadraticFormula,
     ...source.m3LowerFactorizationApplications,
     ...source.m3AccessLessons,
     ...source.m1AccessLessons,
