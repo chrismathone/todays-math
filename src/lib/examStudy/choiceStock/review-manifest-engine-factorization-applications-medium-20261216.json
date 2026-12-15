@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T23:12:24.658Z",
+  "entries": [
+    {
+      "id": "mcq-stock-0adfc300e89290bd65b2e7c8dfc795d3eaebab1734d043d3d76ccc04a5465fc6",
+      "candidateDigest": "6f4d7888263ef5376f5069b4a19ca95903d630bd26d15a2c9bd120b047c5609a",
+      "proofDigest": "4c3ec0c330d3a6f3596e07ba02386708f40dee0b291efa9a4352d98d47ff2ec4",
+      "unit": {
+        "id": "40a7b4e1-88d2-4cc6-8097-6d1b5f0bbbf9",
+        "grade": "중3",
+        "chapter": "2. 다항식의 곱셈과 인수분해",
+        "section": "인수분해의 응용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:factorization-applications-nested-difference-quotient",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-caf2c74ea9875e367540cc144c57ab07739ad56cdaf1772f0fe0e98d61cbb26d",
+      "candidateDigest": "a80518935c8edf0363eaba8f20e6826f866779e3ceb943edef20d51cf49c99fc",
+      "proofDigest": "af9cdf1ffacdb621faaee7973ae250327bd498df7b61d400e8d2c1d49c4ab607",
+      "unit": {
+        "id": "40a7b4e1-88d2-4cc6-8097-6d1b5f0bbbf9",
+        "grade": "중3",
+        "chapter": "2. 다항식의 곱셈과 인수분해",
+        "section": "인수분해의 응용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중3:factorization-applications-intersect-prime-remainders",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "4d13f867ec3d320a2086f25d7f8d594216259e7b92e46196ccb06dd0bb57cc30"
+}
