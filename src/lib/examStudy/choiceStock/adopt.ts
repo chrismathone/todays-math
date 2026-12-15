@@ -45,6 +45,8 @@ import enginePrimeFactorizationStrategiesJson from "./review-manifest-engine-pri
 import engineParabolaJson from "./review-manifest-engine-parabola-20261215.json";
 import engineCircumcenterStrategiesJson from "./review-manifest-engine-circumcenter-strategies-20261215.json";
 import engineTrigApplicationsJson from "./review-manifest-engine-trig-applications-20261215.json";
+import engineRelativeFrequencyStrategiesJson from "./review-manifest-engine-relative-frequency-strategies-20261215.json";
+import engineProbabilityCalculationJson from "./review-manifest-engine-probability-calculation-20261215.json";
 import { readChoiceStockManifest } from "./manifest";
 import { collisionDecisions, type BankRow } from "./registration";
 import { loadStockReplay } from "./replay";
@@ -88,6 +90,8 @@ const manifests = new Map(
     engineParabolaJson,
     engineCircumcenterStrategiesJson,
     engineTrigApplicationsJson,
+    engineRelativeFrequencyStrategiesJson,
+    engineProbabilityCalculationJson,
   ].map((raw) => {
     const { manifestDigest, entries } = readChoiceStockManifest(raw);
     return [
