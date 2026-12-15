@@ -129,6 +129,7 @@ function compile(source: Sources) {
     ...source.m1BasicParallelLines,
     ...source.m1BasicDirectProportionGraph,
     ...source.m1BasicInverseProportionGraph,
+    ...source.m1BasicGraphReading,
     ...source.m1LowerParallelLines,
     ...source.m2LowerLessons,
     ...source.m2LowerInequalityApplications,

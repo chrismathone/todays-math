@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 79,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-basic-graph-reading-gap-and-change"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "198b3006bccff3bacb6675105c1a6f8134eff0952343c05e18e6e65472229baf",
+  "itemIds": [
+    "exam-study:45eb156d03e3a7f5fad64b179639a17f"
+  ]
+}

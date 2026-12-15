@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-basic-graph-equal-endpoints",
+        "reasoning-m1-basic-graph-reading-gap-and-change",
+        "reasoning-m1-lesson-flat-water"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "4f080ad195c515d241559971624f801e4ba20ac16e6b86cc9986b3648514dee5",
+    "counts": {
+      "reasoning-m1-basic-graph-equal-endpoints": 4,
+      "reasoning-m1-basic-graph-reading-gap-and-change": 3,
+      "reasoning-m1-lesson-flat-water": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-basic-graph-equal-endpoints",
+      "reasoning-m1-basic-graph-reading-gap-and-change",
+      "reasoning-m1-lesson-flat-water"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-basic-graph-equal-endpoints",
+        "reasoning-m1-basic-graph-reading-gap-and-change",
+        "reasoning-m1-lesson-flat-water"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "48df32fe9a9c4dd4676d7ca399bc263d5914b8356e008ec5c6342e2c1a473d94",
+    "counts": {
+      "reasoning-m1-lesson-flat-water": 4,
+      "reasoning-m1-basic-graph-equal-endpoints": 3,
+      "reasoning-m1-basic-graph-reading-gap-and-change": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-lesson-flat-water",
+      "reasoning-m1-basic-graph-equal-endpoints",
+      "reasoning-m1-basic-graph-reading-gap-and-change"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-basic-graph-equal-endpoints",
+        "reasoning-m1-basic-graph-reading-gap-and-change",
+        "reasoning-m1-lesson-flat-water"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "a78ddcd7a492f028a11193c26e1fa082eeceba4958aeba6729073b3b9936e8e7",
+    "counts": {
+      "reasoning-m1-basic-graph-equal-endpoints": 4,
+      "reasoning-m1-basic-graph-reading-gap-and-change": 3,
+      "reasoning-m1-lesson-flat-water": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-basic-graph-equal-endpoints",
+      "reasoning-m1-basic-graph-reading-gap-and-change",
+      "reasoning-m1-lesson-flat-water"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-basic-graph-equal-endpoints",
+        "reasoning-m1-basic-graph-reading-gap-and-change",
+        "reasoning-m1-lesson-flat-water"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "37abc0d5d0043b379c5acd574b8bf750a16ed53c9d58c7dc4aee4528bdff91ce",
+    "counts": {
+      "reasoning-m1-basic-graph-equal-endpoints": 4,
+      "reasoning-m1-lesson-flat-water": 3,
+      "reasoning-m1-basic-graph-reading-gap-and-change": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-basic-graph-equal-endpoints",
+      "reasoning-m1-lesson-flat-water",
+      "reasoning-m1-basic-graph-reading-gap-and-change"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-basic-graph-equal-endpoints",
+        "reasoning-m1-basic-graph-reading-gap-and-change",
+        "reasoning-m1-lesson-flat-water"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "638685793b65bdfa7ba101b456ad8442d8c0431acfde0d6eef6bc5175a4969fe",
+    "counts": {
+      "reasoning-m1-basic-graph-equal-endpoints": 4,
+      "reasoning-m1-lesson-flat-water": 3,
+      "reasoning-m1-basic-graph-reading-gap-and-change": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-basic-graph-equal-endpoints",
+      "reasoning-m1-lesson-flat-water",
+      "reasoning-m1-basic-graph-reading-gap-and-change"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중1",
+      "familyIds": [
+        "reasoning-m1-basic-graph-equal-endpoints",
+        "reasoning-m1-basic-graph-reading-gap-and-change",
+        "reasoning-m1-lesson-flat-water"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "be932096d090c93fb37505cbd1d69c29d25a0555824e9413623b709534fba22f",
+    "counts": {
+      "reasoning-m1-basic-graph-reading-gap-and-change": 4,
+      "reasoning-m1-basic-graph-equal-endpoints": 3,
+      "reasoning-m1-lesson-flat-water": 3
+    },
+    "firstFamilies": [
+      "reasoning-m1-basic-graph-reading-gap-and-change",
+      "reasoning-m1-basic-graph-equal-endpoints",
+      "reasoning-m1-lesson-flat-water"
+    ]
+  }
+]
