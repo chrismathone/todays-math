@@ -46,6 +46,7 @@ import { M2_MEAN_PRICE_INEQUALITY_STRATEGIES_MCQ } from "./m2MeanPriceInequality
 import { M2_INEQUALITY_APPLICATION_STRATEGIES_MCQ } from "./m2InequalityApplicationStrategies";
 import { M2_INEQUALITY_STRATEGIES_MCQ } from "./m2InequalityStrategies";
 import { M2_NUMBERS_UPPER_MCQ } from "./m2NumbersUpper";
+import { M2_REPEATING_OPERATION_STRATEGIES_MCQ } from "./m2RepeatingOperationStrategies";
 import { M2_RATIONAL_DECIMAL_STRATEGIES_MCQ } from "./m2RationalDecimalStrategies";
 import { M2_ADVANCED_PROBABILITY_MCQ } from "./m2AdvancedProbability";
 import { M2_PROBABILITY_CORE_MCQ } from "./m2ProbabilityCore";
@@ -145,6 +146,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M2_INEQUALITY_APPLICATION_STRATEGIES_MCQ,
   ...M2_INEQUALITY_STRATEGIES_MCQ,
   ...M2_NUMBERS_UPPER_MCQ,
+  ...M2_REPEATING_OPERATION_STRATEGIES_MCQ,
   ...M2_RATIONAL_DECIMAL_STRATEGIES_MCQ,
   ...M2_PROBABILITY_CORE_MCQ,
   ...M2_ADVANCED_PROBABILITY_MCQ,
