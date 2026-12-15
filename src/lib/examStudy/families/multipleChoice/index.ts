@@ -98,6 +98,7 @@ import { M3_STATISTICS_MCQ } from "./m3Statistics";
 import { M3_CENTER_SPREAD_STRATEGIES_MCQ } from "./m3CenterSpreadStrategies";
 import { M3_ADVANCED_BOX_PLOTS_MCQ } from "./m3AdvancedBoxPlots";
 import { M3_BOX_PLOT_MEDIUM_STRATEGIES_MCQ } from "./m3BoxPlotMediumStrategies";
+import { M3_QUADRATIC_GRAPH_STRATEGIES_MCQ } from "./m3QuadraticGraphStrategies";
 
 export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...E3_MCQ,
@@ -199,4 +200,5 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M3_ADVANCED_BOX_PLOTS_MCQ,
   ...M3_BOX_PLOT_MEDIUM_STRATEGIES_MCQ,
   ...M3_ADVANCED_SPREAD_MCQ,
+  ...M3_QUADRATIC_GRAPH_STRATEGIES_MCQ,
 ];
