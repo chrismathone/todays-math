@@ -1,0 +1,102 @@
+{
+  "representatives": [
+    {
+      "id": "mcq-stock-0adfc300e89290bd65b2e7c8dfc795d3eaebab1734d043d3d76ccc04a5465fc6",
+      "answer": 480,
+      "witnessInputs": {
+        "numerators": [
+          "12+sqrt(12)",
+          "12-sqrt(12)"
+        ],
+        "denominator": 2
+      },
+      "exactPolynomialEvaluations": {
+        "rationalPart": "40",
+        "radicalCoefficients": [
+          "3",
+          "-3"
+        ]
+      },
+      "counterexamples": {
+        "removeSum": {
+          "alternativeSum": -28,
+          "quotient": -21760
+        },
+        "removeShiftedSquares": {
+          "alternativeRadicand": 14,
+          "quotient": 486
+        }
+      },
+      "distractors": {
+        "①": "약분한 뒤 남는 x+y-k를 빠뜨림",
+        "②": "옮겨서 잰 제곱합을 원래 제곱합으로 사용",
+        "④": "P(x)+P(y)에서 상수항을 한 번만 더함",
+        "⑤": "분자의 두 제곱을 반대 순서로 뺌"
+      }
+    },
+    {
+      "id": "mcq-stock-caf2c74ea9875e367540cc144c57ab07739ad56cdaf1772f0fe0e98d61cbb26d",
+      "answer": 22,
+      "remainderCandidatesFromExpandedPolynomials": {
+        "P": [
+          22,
+          26,
+          52,
+          61
+        ],
+        "Q": [
+          8,
+          22,
+          47,
+          48
+        ]
+      },
+      "commonRemaindersByPrime": {
+        "5": [
+          2
+        ],
+        "13": [
+          9
+        ]
+      },
+      "witness": {
+        "x": 87,
+        "P": 9100,
+        "Q": 10920
+      },
+      "counterexamples": {
+        "removePDivisibility": 8,
+        "removeQDivisibility": 26
+      },
+      "distractors": {
+        "①": "소수별로 P의 다른 인수를 고르되 두 선택을 서로 바꿈",
+        "②": "P의 첫 인수만 두 소수의 배수로 놓고 Q를 확인하지 않음",
+        "④": "P의 둘째 인수만 두 소수의 배수로 놓고 Q를 확인하지 않음",
+        "⑤": "Q의 첫 인수만 두 소수의 배수로 놓고 P를 확인하지 않음"
+      }
+    }
+  ],
+  "independentlyEnumeratedQuestions": {
+    "new": 160,
+    "new-balanced": 160
+  },
+  "manifestDigest": "4d13f867ec3d320a2086f25d7f8d594216259e7b92e46196ccb06dd0bb57cc30",
+  "orderedItems": [
+    {
+      "id": "mcq-stock-0adfc300e89290bd65b2e7c8dfc795d3eaebab1734d043d3d76ccc04a5465fc6",
+      "candidateDigest": "6f4d7888263ef5376f5069b4a19ca95903d630bd26d15a2c9bd120b047c5609a",
+      "proofDigest": "4c3ec0c330d3a6f3596e07ba02386708f40dee0b291efa9a4352d98d47ff2ec4"
+    },
+    {
+      "id": "mcq-stock-caf2c74ea9875e367540cc144c57ab07739ad56cdaf1772f0fe0e98d61cbb26d",
+      "candidateDigest": "a80518935c8edf0363eaba8f20e6826f866779e3ceb943edef20d51cf49c99fc",
+      "proofDigest": "af9cdf1ffacdb621faaee7973ae250327bd498df7b61d400e8d2c1d49c4ab607"
+    }
+  ],
+  "pendingOnly": true,
+  "trialDigest": "db35e44faa5b1af91499618dab322326b85130fbab79395f841e24c370fc2b31",
+  "separateRequestDigests": [
+    "8dfc89cb21d76a08ca5d4fb2977a4e90a8ae63b5dbbdfaf66d0e7df4583835d0",
+    "e44c4cd46f3c1add6a3c99e36ca7fe132b81f0b78fc0ff16875c53d78e19918c"
+  ]
+}
