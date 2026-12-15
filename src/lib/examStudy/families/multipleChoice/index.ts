@@ -20,6 +20,7 @@ import { M2_LOWER_MCQ } from "./m2Lower";
 import { M2_FUNCTIONS_UPPER_MCQ } from "./m2FunctionsUpper";
 import { M2_INEQUALITIES_UPPER_MCQ } from "./m2InequalitiesUpper";
 import { M2_NUMBERS_UPPER_MCQ } from "./m2NumbersUpper";
+import { M2_PROBABILITY_CORE_MCQ } from "./m2ProbabilityCore";
 import { M2_PYTH_PROBABILITY_UPPER_MCQ } from "./m2PythProbabilityUpper";
 import { M2_SIMILARITY_UPPER_MCQ } from "./m2SimilarityUpper";
 import { M2_SYSTEMS_UPPER_MCQ } from "./m2SystemsUpper";
@@ -54,6 +55,7 @@ export const NATIVE_MC_STUDY_FAMILIES: readonly ExamStudyFamily[] = [
   ...M2_FUNCTIONS_UPPER_MCQ,
   ...M2_INEQUALITIES_UPPER_MCQ,
   ...M2_NUMBERS_UPPER_MCQ,
+  ...M2_PROBABILITY_CORE_MCQ,
   ...M2_PYTH_PROBABILITY_UPPER_MCQ,
   ...M2_SIMILARITY_UPPER_MCQ,
   ...M2_SYSTEMS_UPPER_MCQ,

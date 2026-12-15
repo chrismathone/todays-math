@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import katex from "katex";
 import { generateExamStudy } from "@/lib/examStudy/generate";
 import { NATIVE_MC_STUDY_FAMILIES } from "@/lib/examStudy/families/multipleChoice";
+import { M2_PROBABILITY_CORE_MCQ } from "@/lib/examStudy/families/multipleChoice/m2ProbabilityCore";
 import { studyCatalogFor } from "@/lib/examStudy/registryCore";
 import { loadStudyFamilies } from "@/lib/examStudy/runtime";
 import { verifyDraft } from "@/lib/examStudy/evidence";
@@ -76,4 +77,33 @@ describe("native lesson multiple-choice families", () => {
       expect(wrongTier.questions).toHaveLength(0);
     },
   );
+});
+
+it("중2 확률의 계산 기본을 서로 다른 두 문형으로 10문항 출제한다", async () => {
+  const request = {
+    course: "중2",
+    familyIds: M2_PROBABILITY_CORE_MCQ.map((family) => family.id),
+    format: "객관식",
+    difficulty: "기본",
+    count: 10,
+    maxPerFamily: 5,
+  };
+  const first = await generateExamStudy({ ...request, seed: 1 });
+  const second = await generateExamStudy({ ...request, seed: 20261215 });
+  for (const result of [first, second]) {
+    expect(result.status).toBe("complete");
+    expect(result.questions).toHaveLength(10);
+    expect(
+      new Set(result.questions.map((item) => item.contentDigest)).size,
+    ).toBe(10);
+    for (const familyId of request.familyIds) {
+      expect(
+        result.questions.filter((item) => item.familyId === familyId),
+      ).toHaveLength(5);
+    }
+  }
+  expect(
+    new Set(first.questions.map((item) => item.contentDigest)),
+  ).not.toEqual(new Set(second.questions.map((item) => item.contentDigest)));
+  expect((await generateExamStudy(first.recipe)).digest).toBe(first.digest);
 });
