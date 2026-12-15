@@ -13,6 +13,7 @@ export { m1DepthFamilies } from "./m1Depth";
 export { m1StatisticsFamilies } from "./m1Statistics";
 export { m1EquationsFamilies } from "./m1Equations";
 export { m2PlaneFamilies } from "./m2Plane";
+export { m2LowerParallelogramProperties } from "./m2LowerParallelogramProperties";
 export { m2DepthFamilies } from "./m2Depth";
 export { exploreFamilies } from "./explore";
 export { middleFamilies } from "./middle";

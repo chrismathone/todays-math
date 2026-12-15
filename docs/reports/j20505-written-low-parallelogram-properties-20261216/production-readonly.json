@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-15T15:58:29.527Z",
+  "unitCode": "J20505",
+  "totalLessonRowsCompared": 629,
+  "sharedAdvancedLowWritten": {
+    "eligible": 0,
+    "pending": 1
+  },
+  "pendingFamilies": [
+    "reasoning:reasoning-m2-lesson-lower-diagonal-perimeters"
+  ],
+  "matches": [
+    {
+      "familyId": "reasoning-m2-lower-parallelogram-diagonal-angle-differences",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    },
+    {
+      "familyId": "reasoning-m2-lower-parallelogram-offset-triangle-congruence",
+      "exactPrinted": 0,
+      "numericStructure": 0,
+      "fullConditionDemandMethod": 0,
+      "coarseReviewCues": {}
+    }
+  ]
+}

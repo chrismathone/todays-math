@@ -1,0 +1,81 @@
+{
+  "strict": true,
+  "diagrams": [
+    {
+      "familyId": "reasoning-m2-lower-parallelogram-diagonal-angle-differences",
+      "specDigest": "6b6743bb6917ac1ce58e2c3b5707451f91782046a1f69d3df8f106e6d1a37f2c",
+      "svgDigest": "f21d6d76761e8143789ad307aabb9b9f963761c520e9d17765db2009de0fb227",
+      "names": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m2-lower-parallelogram-diagonal-angle-differences",
+      "specDigest": "5ca96a736f8eb502df4e80f4aa134c1d72c49247bb7949937bb963dfb72cedad",
+      "svgDigest": "cd0f8451c40d142698e3cdc07a080b187b4d63a94a39e8a500518f948c84cac2",
+      "names": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m2-lower-parallelogram-diagonal-angle-differences",
+      "specDigest": "10f0887318b48cc7daaeff5d066539fb387f7a92aa3880454751c69e03c05cd1",
+      "svgDigest": "47c2e62594c97a45940d1361aa5e37970cc67f46c7b691df7ec65f9dba6baf17",
+      "names": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m2-lower-parallelogram-diagonal-angle-differences",
+      "specDigest": "f3b83d91b05c01b7485f944c1e516e0ba45f0fcd5599a3bbd23a09fc358b5c5f",
+      "svgDigest": "4a10ba8b3736f8415c501e4401b393c0c7a67daa1e43cfbcb45c128444467606",
+      "names": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "lines": 5
+    },
+    {
+      "familyId": "reasoning-m2-lower-parallelogram-offset-triangle-congruence",
+      "specDigest": "46f334aa4ce85640ae044877d8ba9bbe72f2769ce8c2a226653d36dd1353a151",
+      "svgDigest": "2597b911640de5e53e44f1f7380288e19d2f06cf7e50787e789bdb4888016dc6",
+      "names": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "lines": 6
+    },
+    {
+      "familyId": "reasoning-m2-lower-parallelogram-offset-triangle-congruence",
+      "specDigest": "6c9a910cf13773836be27b01e4ca134c84a853b7ae44cabbaaef852c92fe6ed7",
+      "svgDigest": "752dec6b23eb0dd6ce71b6b0f830c5e61f6c58054b5150964e69bfc40c05e303",
+      "names": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "lines": 6
+    }
+  ]
+}
