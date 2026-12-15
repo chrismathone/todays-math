@@ -756,6 +756,16 @@ export const m3CyclicAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m2ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m2-basic-isosceles-exterior-record": [
+    "m2-05-01-c5",
+    "m2-05-01-c7",
+    "m2-05-01-c9",
+  ],
+  "reasoning-m2-basic-isosceles-two-bisector-candidates": [
+    "m2-05-01-c1",
+    "m2-05-01-c8",
+    "m2-05-01-c10",
+  ],
   "reasoning-m2-basic-graph-system-point-records": ["m2-04-09-c1"],
   "reasoning-m2-basic-graph-system-axis-and-sum": ["m2-04-09-c1"],
   "reasoning-m2-basic-special-system-zero-multiplier": [
