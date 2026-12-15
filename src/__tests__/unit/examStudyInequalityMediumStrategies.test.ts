@@ -16,6 +16,10 @@ import {
   type loadStudyCatalog,
 } from "@/lib/examStudy/runtime";
 import { generateExamStudy } from "@/lib/examStudy/generate";
+import { choiceStockAdoptionRequestSchema } from "@/contracts/choiceStockAdoption.contract";
+import { prepareChoiceStockAdoption } from "@/lib/examStudy/choiceStock/adopt";
+import release from "@/app/review/stock/release-20261214.json";
+import manifest from "@/lib/examStudy/choiceStock/review-manifest-engine-inequality-medium-20261216.json";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({
@@ -322,6 +326,21 @@ describe("J20201 inequality properties, medium challenge", () => {
     }
   });
 });
+
+it("replays the registered inequality representatives from the stock review release", async () => {
+  const released = release.choices.find((request) =>
+    request.items.some((item) => item.id === manifest.entries[0].id),
+  );
+  const request = choiceStockAdoptionRequestSchema.parse(released);
+  const entries = await prepareChoiceStockAdoption(request);
+
+  expect(entries.map((entry) => entry.id)).toEqual(
+    request.items.map((item) => item.id),
+  );
+  expect(entries.map((entry) => entry.selectionFamilyKey).sort()).toEqual(
+    manifest.entries.map((entry) => entry.familyKey).sort(),
+  );
+}, 60_000);
 
 function publishedValue(item: { content: string; answer: string }) {
   const mark = CHOICE_MARKS.find((candidate) => candidate === item.answer)!;
