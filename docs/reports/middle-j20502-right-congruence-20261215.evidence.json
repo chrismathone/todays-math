@@ -1,0 +1,322 @@
+{
+  "baselineCommit": "cbbd394a964675d189fd9fc1148f3e2d4097ba17",
+  "lesson": "J20502",
+  "difficulty": "심화상",
+  "practice": {
+    "direct": {
+      "seeds": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 54,
+        79, 302, 20261215, 2147483647
+      ],
+      "perRequestDistribution": {
+        "3 / 3 / 4": 23,
+        "2 / 4 / 4": 1
+      },
+      "representativeSheets": [
+        {
+          "seed": 1,
+          "digest": "89cc76ea92ca659c65011c2fe501e968aff88c863f7b897362a9553c3fcb9fdf",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:right-congruence-crossed-legs-isosceles-extension": 4,
+            "mcq:중2:right-congruence-parallel-opposite-rays": 3,
+            "mcq:중2:right-triangle-congruence-branch-legs": 3
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "1919da576f2fe9663f1fc75d7fee64d995e37bddf64d9cfda2058700c27a9da3",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:right-congruence-crossed-legs-isosceles-extension": 3,
+            "mcq:중2:right-congruence-parallel-opposite-rays": 4,
+            "mcq:중2:right-triangle-congruence-branch-legs": 3
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "79a7440a3083fc789feb465cd88298370e4f65fd59a557a6783a78717ebc86e8",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:right-congruence-crossed-legs-isosceles-extension": 3,
+            "mcq:중2:right-congruence-parallel-opposite-rays": 3,
+            "mcq:중2:right-triangle-congruence-branch-legs": 4
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "64101471ba74a707cbeb49422335931d82e7173a0942d6ca482f7d60bbf69a33",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:right-congruence-crossed-legs-isosceles-extension": 3,
+            "mcq:중2:right-congruence-parallel-opposite-rays": 4,
+            "mcq:중2:right-triangle-congruence-branch-legs": 3
+          }
+        }
+      ]
+    },
+    "preferDistinctFamilies": {
+      "seeds": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 54,
+        79, 302, 20261215, 2147483647
+      ],
+      "perRequestDistribution": {
+        "3 / 3 / 4": 24
+      },
+      "representativeSheets": [
+        {
+          "seed": 1,
+          "digest": "a4dddef48acf1600d1e8f6774b9057e37467da32811283a3584c4c0fbbf0018d",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:right-congruence-crossed-legs-isosceles-extension": 4,
+            "mcq:중2:right-congruence-parallel-opposite-rays": 3,
+            "mcq:중2:right-triangle-congruence-branch-legs": 3
+          }
+        },
+        {
+          "seed": 18,
+          "digest": "8649c45b0d5a159ae94fc3351a6e361915efd2fc68a8e9c7d27d8327a2f9930b",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:right-congruence-crossed-legs-isosceles-extension": 3,
+            "mcq:중2:right-congruence-parallel-opposite-rays": 4,
+            "mcq:중2:right-triangle-congruence-branch-legs": 3
+          }
+        },
+        {
+          "seed": 79,
+          "digest": "7e0c94ddcc5bf734107fcf583804e55021683f74655ef31ddc0d424958dc01a8",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:right-congruence-crossed-legs-isosceles-extension": 3,
+            "mcq:중2:right-congruence-parallel-opposite-rays": 3,
+            "mcq:중2:right-triangle-congruence-branch-legs": 4
+          }
+        },
+        {
+          "seed": 302,
+          "digest": "ab93075b74becfcb4a7e30b3d9085da0c62079290aa641eba55708ceb76a9148",
+          "delivered": 10,
+          "families": {
+            "mcq:중2:right-congruence-crossed-legs-isosceles-extension": 3,
+            "mcq:중2:right-congruence-parallel-opposite-rays": 4,
+            "mcq:중2:right-triangle-congruence-branch-legs": 3
+          }
+        }
+      ]
+    }
+  },
+  "previousExplicitResponsesByteIdentical": 48,
+  "printVerified": {
+    "newSeeds": [1, 18, 79],
+    "oldSeeds": [18]
+  },
+  "validatedOptionsAndOverlap": {
+    "releaseCount": 441,
+    "writtenReleaseCompared": 7,
+    "existingCompared": 169,
+    "comparisons": 346112,
+    "hits": 0,
+    "verified": [
+      {
+        "id": "mcq:중2:right-congruence-parallel-opposite-rays",
+        "attempts": 1024,
+        "uniquePromptAndFigure": 144,
+        "rejectedWrongChoices": 4096
+      },
+      {
+        "id": "mcq:중2:right-congruence-crossed-legs-isosceles-extension",
+        "attempts": 1024,
+        "uniquePromptAndFigure": 23,
+        "rejectedWrongChoices": 4096
+      }
+    ],
+    "renderedFigures": [144, 23]
+  },
+  "independentGeometryAndConditionRemovalCases": 512,
+  "regressionTestsPassed": 141,
+  "usage": {
+    "start": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 19,
+      "session": null
+    },
+    "draft": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 19,
+      "session": null
+    },
+    "final": {
+      "account": "chrismathone",
+      "accountsMatch": true,
+      "weekly": 19,
+      "session": null
+    }
+  },
+  "digests": {
+    "before.json": "0cbc516caa4fc34af7012527667f28fee650043659f291402b7ab50febb988a0",
+    "before-balanced.json": "23b689d300ce37fee2c5c66a7d3c0b2d8603dbe1d2e4044a11d798472e413037",
+    "after.json": "c69ad3ea83d85654c86732ab5607fff414bb5ac2a4a59771b908673d4f0fd51d",
+    "after-balanced.json": "a85c063fb32d18bb2007900a63ab74d8fe1887113d62add4ecf712598a0dbfbd",
+    "after-old.json": "0cbc516caa4fc34af7012527667f28fee650043659f291402b7ab50febb988a0",
+    "after-old-balanced.json": "23b689d300ce37fee2c5c66a7d3c0b2d8603dbe1d2e4044a11d798472e413037",
+    "review-candidate-manifest.json": "7602abb89d4b5d9594a8b5ca6d5fccb57ffe42b4639881680d4678e47e6b04be",
+    "review-adoption-request.json": "48c24e06492ab803e930ccb8e9b4e387677982eb1bae7e025729665411cb860a",
+    "review-representatives.json": "6d8c1dce3e1dd6ba0129c73404c28d911baf0be42dc6f528267859795ce2fbe7",
+    "middle-j20502-right-congruence-20261215.0.svg": "1b09ac9752bfc08e356901d5a8b1eeade374e7b08070f4b38e4da06e372286ff",
+    "middle-j20502-right-congruence-20261215.1.svg": "fe724b64a2f34f16e2e77ac8c531e36fea4f68f11c7879fca395c38630384969"
+  },
+  "candidateManifest": {
+    "version": 1,
+    "stockSnapshot": "2026-12-14T07:04:43.008Z",
+    "entries": [
+      {
+        "id": "mcq-stock-6a48b507b2536efb3da86ad51eb9bf3a0ae63f64a360a2ad20e760fc457c27eb",
+        "unit": {
+          "id": "caebb044-12e8-4de8-ba6a-a72e4af0fcdf",
+          "grade": "중2",
+          "chapter": "5. 도형의 성질",
+          "section": "직각삼각형의 합동"
+        },
+        "familyKey": "mcq:중2:right-congruence-parallel-opposite-rays",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "d63f20e11c063f801c7694be4e6713fbf0191e94e7c5701c35bc0db4a18d9dac",
+        "proofDigest": "d50ce82c87447d0f89d08407f68d42f16e48c1b398c6d5406b348b6983ca8a27",
+        "difficulty": "심화상"
+      },
+      {
+        "id": "mcq-stock-4a84c854c6a580743d016f71a408b7dbdcb9212b50c96b38e7a335555e1efce1",
+        "unit": {
+          "id": "caebb044-12e8-4de8-ba6a-a72e4af0fcdf",
+          "grade": "중2",
+          "chapter": "5. 도형의 성질",
+          "section": "직각삼각형의 합동"
+        },
+        "familyKey": "mcq:중2:right-congruence-crossed-legs-isosceles-extension",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "c7bb6f4d5bed2a23ea98a84cffb79e9114e9eb41c97113f00b81ef6d4d688bcb",
+        "proofDigest": "2bb7054f6d768947091f840f482b378c2f467fa59bf743481524ab5909c58eec",
+        "difficulty": "심화상"
+      }
+    ],
+    "manifestDigest": "631054cf4463b5fb231b1d18db52667169d6e5a0d409c47c14b6d3f48bc0b51d"
+  },
+  "adoptionRequest": {
+    "manifestDigest": "631054cf4463b5fb231b1d18db52667169d6e5a0d409c47c14b6d3f48bc0b51d",
+    "items": [
+      {
+        "id": "mcq-stock-6a48b507b2536efb3da86ad51eb9bf3a0ae63f64a360a2ad20e760fc457c27eb",
+        "candidateDigest": "d63f20e11c063f801c7694be4e6713fbf0191e94e7c5701c35bc0db4a18d9dac",
+        "proofDigest": "d50ce82c87447d0f89d08407f68d42f16e48c1b398c6d5406b348b6983ca8a27"
+      },
+      {
+        "id": "mcq-stock-4a84c854c6a580743d016f71a408b7dbdcb9212b50c96b38e7a335555e1efce1",
+        "candidateDigest": "c7bb6f4d5bed2a23ea98a84cffb79e9114e9eb41c97113f00b81ef6d4d688bcb",
+        "proofDigest": "2bb7054f6d768947091f840f482b378c2f467fa59bf743481524ab5909c58eec"
+      }
+    ]
+  },
+  "representatives": [
+    {
+      "recipe": {
+        "id": "mcq-stock-6a48b507b2536efb3da86ad51eb9bf3a0ae63f64a360a2ad20e760fc457c27eb",
+        "unit": {
+          "id": "caebb044-12e8-4de8-ba6a-a72e4af0fcdf",
+          "grade": "중2",
+          "chapter": "5. 도형의 성질",
+          "section": "직각삼각형의 합동"
+        },
+        "familyKey": "mcq:중2:right-congruence-parallel-opposite-rays",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "d63f20e11c063f801c7694be4e6713fbf0191e94e7c5701c35bc0db4a18d9dac",
+        "proofDigest": "d50ce82c87447d0f89d08407f68d42f16e48c1b398c6d5406b348b6983ca8a27",
+        "difficulty": "심화상"
+      },
+      "proof": {
+        "correctChoice": "$10\\,\\mathrm{cm}$",
+        "rejectedChoiceMarks": ["①", "②", "③", "④"],
+        "checks": [
+          "independent-solution",
+          "visual-information",
+          "five-distinct-choices",
+          "four-distractors-rejected",
+          "d100-3",
+          "latex-escapes",
+          "katex"
+        ],
+        "difficultyBasis": [
+          "평행선의 엇각과 같은 빗변에서 수선 길이를 얻고, 다른 직각삼각형의 합동으로 옮긴 길이를 점의 순서에 맞게 더하거나 뺀다."
+        ]
+      },
+      "body": {
+        "unitId": "caebb044-12e8-4de8-ba6a-a72e4af0fcdf",
+        "source": "manual",
+        "difficulty": "심화상",
+        "problemType": "활용",
+        "content": "그림에서 평행한 두 직선 위에 점 $\\mathrm{A},\\mathrm{H},\\mathrm{B}$와 점 $\\mathrm{K},\\mathrm{C},\\mathrm{D}$가 각각 적힌 순서대로 놓여 있다. 선분 $\\overline{\\mathrm{AD}}$와 $\\overline{\\mathrm{HK}}$는 점 $\\mathrm{P}$에서 만나고, $\\overline{\\mathrm{HK}}$는 두 평행선에 수직이다. $\\overline{\\mathrm{AP}}=\\overline{\\mathrm{DP}}$이고 $\\angle\\mathrm{BPH}=\\angle\\mathrm{CPK}$이다. $\\overline{\\mathrm{AB}}=32\\,\\mathrm{cm}$, $\\overline{\\mathrm{BH}}=11\\,\\mathrm{cm}$일 때 $\\overline{\\mathrm{CD}}$의 길이는?\n\n① $54\\,\\mathrm{cm}$\n② $21\\,\\mathrm{cm}$\n③ $32\\,\\mathrm{cm}$\n④ $43\\,\\mathrm{cm}$\n⑤ $10\\,\\mathrm{cm}$",
+        "answer": "⑤",
+        "solution": "$\\triangle\\mathrm{AHP}$와 $\\triangle\\mathrm{DKP}$는 각각 $\\mathrm{H}$와 $\\mathrm{K}$에서 직각이다. 직각의 맞은편에 있는 빗변은 $\\overline{\\mathrm{AP}}$와 $\\overline{\\mathrm{DP}}$이고, 두 빗변의 길이는 주어진 조건에 따라 같다. 평행한 두 직선에 $\\overline{\\mathrm{AD}}$가 가로질러 있으므로 엇각인 $\\angle\\mathrm{HAP}$와 $\\angle\\mathrm{KDP}$의 크기도 같다. 빗변과 한 예각이 각각 같으므로 두 직각삼각형은 합동이다. 대응하는 변의 길이는 같아서 $\\overline{\\mathrm{PH}}=\\overline{\\mathrm{PK}}$이고, $\\overline{\\mathrm{KD}}=\\overline{\\mathrm{AH}}=32-11=21\\,\\mathrm{cm}$이다.\n\n이제 $\\triangle\\mathrm{BHP}$와 $\\triangle\\mathrm{CKP}$에서 $\\angle\\mathrm{BHP}=\\angle\\mathrm{CKP}=90^\\circ$이고, 주어진 조건에서 $\\angle\\mathrm{BPH}=\\angle\\mathrm{CPK}$이다. 두 각 사이의 변 $\\overline{\\mathrm{HP}}$와 $\\overline{\\mathrm{KP}}$의 길이도 같으므로 두 삼각형은 한 변과 그 양 끝 각에 의해 합동이다. 따라서 $\\overline{\\mathrm{CK}}=\\overline{\\mathrm{BH}}=11\\,\\mathrm{cm}$이다.\n\n점 $\\mathrm{C}$는 $\\mathrm{K}$와 $\\mathrm{D}$ 사이에 있으므로 $\\overline{\\mathrm{CD}}=\\overline{\\mathrm{KD}}-\\overline{\\mathrm{KC}}=21-11=10\\,\\mathrm{cm}$이다.",
+        "pool": "shared"
+      },
+      "pendingGate": "notApproved"
+    },
+    {
+      "recipe": {
+        "id": "mcq-stock-4a84c854c6a580743d016f71a408b7dbdcb9212b50c96b38e7a335555e1efce1",
+        "unit": {
+          "id": "caebb044-12e8-4de8-ba6a-a72e4af0fcdf",
+          "grade": "중2",
+          "chapter": "5. 도형의 성질",
+          "section": "직각삼각형의 합동"
+        },
+        "familyKey": "mcq:중2:right-congruence-crossed-legs-isosceles-extension",
+        "familyVersion": "1",
+        "seed": 18,
+        "variant": 0,
+        "origin": "registered-replay",
+        "candidateDigest": "c7bb6f4d5bed2a23ea98a84cffb79e9114e9eb41c97113f00b81ef6d4d688bcb",
+        "proofDigest": "2bb7054f6d768947091f840f482b378c2f467fa59bf743481524ab5909c58eec",
+        "difficulty": "심화상"
+      },
+      "proof": {
+        "correctChoice": "$29^\\circ$",
+        "rejectedChoiceMarks": ["①", "②", "③", "⑤"],
+        "checks": [
+          "independent-solution",
+          "visual-information",
+          "five-distinct-choices",
+          "four-distractors-rejected",
+          "d100-3",
+          "latex-escapes",
+          "katex"
+        ],
+        "difficultyBasis": [
+          "공통 빗변과 엇갈리게 주어진 직각변에서 대응각을 찾고, 이등변삼각형의 중점과 반직선 방향을 이용해 구하는 각을 판별한다."
+        ]
+      },
+      "body": {
+        "unitId": "caebb044-12e8-4de8-ba6a-a72e4af0fcdf",
+        "source": "manual",
+        "difficulty": "심화상",
+        "problemType": "활용",
+        "content": "그림에서 점 $\\mathrm{P},\\mathrm{Q}$는 직선 $\\overleftrightarrow{\\mathrm{AB}}$의 같은 쪽에 있다. $\\angle\\mathrm{APB}=\\angle\\mathrm{BQA}=90^\\circ$이고 $\\overline{\\mathrm{AP}}=\\overline{\\mathrm{BQ}}$이다. 반직선 $\\overrightarrow{\\mathrm{AP}}$와 $\\overrightarrow{\\mathrm{BQ}}$의 교점을 $\\mathrm{X}$라 한다. 두 반직선 위의 점은 각각 $\\mathrm{A},\\mathrm{P},\\mathrm{X}$와 $\\mathrm{B},\\mathrm{Q},\\mathrm{X}$의 순서로 놓여 있다. $\\mathrm{M}$이 선분 $\\overline{\\mathrm{AB}}$의 중점이고 $\\angle\\mathrm{ABP}=29^\\circ$일 때, $\\angle\\mathrm{QXM}$의 크기는?\n\n① $119^\\circ$\n② $151^\\circ$\n③ $90^\\circ$\n④ $29^\\circ$\n⑤ $61^\\circ$",
+        "answer": "④",
+        "solution": "$\\triangle\\mathrm{APB}$와 $\\triangle\\mathrm{BQA}$에서 직각은 각각 $\\mathrm{P}$와 $\\mathrm{Q}$에 있고, 직각의 맞은편 변은 모두 $\\overline{\\mathrm{AB}}$이다. 공통인 빗변과 한 직각변 $\\overline{\\mathrm{AP}}$, $\\overline{\\mathrm{BQ}}$의 길이가 각각 같으므로 두 직각삼각형은 합동이다. 이에 따라 꼭짓점 $\\mathrm{A}$와 $\\mathrm{B}$, $\\mathrm{P}$와 $\\mathrm{Q}$, $\\mathrm{B}$와 $\\mathrm{A}$가 차례로 대응하므로 $\\angle\\mathrm{PAB}=\\angle\\mathrm{QBA}$이다. $\\triangle\\mathrm{APB}$에서 $\\angle\\mathrm{PAB}=90^\\circ-29^\\circ=61^\\circ$이다.\n\n$\\mathrm{X}$는 두 반직선 위에 있으므로 $\\angle\\mathrm{XAB}=\\angle\\mathrm{XBA}=61^\\circ$이다. 밑각이 같은 $\\triangle\\mathrm{XAB}$는 $\\overline{\\mathrm{XA}}=\\overline{\\mathrm{XB}}$인 이등변삼각형이다. $\\mathrm{M}$은 밑변의 중점이므로 $\\overline{\\mathrm{AM}}=\\overline{\\mathrm{BM}}$이고 $\\overline{\\mathrm{XM}}$은 공통이다. 따라서 $\\triangle\\mathrm{XAM}$과 $\\triangle\\mathrm{XBM}$은 세 변의 길이가 각각 같아 합동이고, $\\overline{\\mathrm{XM}}$은 꼭짓각을 이등분한다. $\\angle\\mathrm{AXB}=180^\\circ-2\\times61^\\circ=58^\\circ$이므로 $\\angle\\mathrm{BXM}=58^\\circ\\div2=29^\\circ$이다.\n\n점 $\\mathrm{Q}$가 $\\mathrm{B}$와 $\\mathrm{X}$ 사이에 있어 반직선 $\\overrightarrow{\\mathrm{XB}}$와 $\\overrightarrow{\\mathrm{XQ}}$는 같은 반직선이다. 따라서 $\\angle\\mathrm{QXM}=\\angle\\mathrm{BXM}=29^\\circ$이다.",
+        "pool": "shared"
+      },
+      "pendingGate": "notApproved"
+    }
+  ]
+}
