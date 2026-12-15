@@ -124,6 +124,7 @@ function compile(source: Sources) {
     ...source.m1LowerRepresentatives,
     ...source.m1LowerParallelLines,
     ...source.m2LowerLessons,
+    ...source.m2LowerCircumcenter,
     ...source.m2LowerGraphSystem,
     ...source.m2LowerParallelogramProperties,
     ...source.m3LowerLessons,

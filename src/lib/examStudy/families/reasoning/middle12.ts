@@ -41,6 +41,7 @@ export { m2ContrastLessons } from "./lessons/m2Contrast";
 export { m1StandardLessons } from "./lessons/m1Standard";
 export { m1LowerRepresentatives } from "./m1LowerRepresentatives";
 export { m1LowerLessons } from "./lessons/m1Lower";
+export { m2LowerCircumcenter } from "./m2LowerCircumcenter";
 export { m2LowerLessons } from "./lessons/m2Lower";
 export { m1AccessLessons } from "./lessons/m1Access";
 export { m2AccessLessons } from "./lessons/m2Access";
