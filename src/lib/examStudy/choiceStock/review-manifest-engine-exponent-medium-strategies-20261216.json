@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-14T07:04:43.008Z",
+  "entries": [
+    {
+      "id": "mcq-stock-ecd1c899529c4036f854312d02552cb023ccb08dc78f884382448a285bbd9860",
+      "unit": {
+        "id": "23c0d8b3-9fb0-4b8f-b76c-42c8db879e3c",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "지수법칙"
+      },
+      "familyKey": "mcq:중2:least-multiplier-for-perfect-power",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "afc94fd6d5aee7f44e2e2c5be7879f1625765cced416cb6f42220fd869ac2cde",
+      "proofDigest": "ce26e52b1a02037b2ed96b870756eec927d85e48111de3415f8c7bb7db456544",
+      "difficulty": "심화중"
+    },
+    {
+      "id": "mcq-stock-b823c2efa9d0d7d176d5b7400024b0fce46c8c0e5582282b2a044d3c5dac6cd6",
+      "unit": {
+        "id": "23c0d8b3-9fb0-4b8f-b76c-42c8db879e3c",
+        "grade": "중2",
+        "chapter": "1. 수와 식",
+        "section": "지수법칙"
+      },
+      "familyKey": "mcq:중2:term-count-from-shifted-power-sums",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "624e90548074d318a65ded71e2d68b9fe3d5587725933a032f0bd6de1de9446d",
+      "proofDigest": "8fa98c786897d9aaada28badac5efd071e58940163beb04c4c8997aeaecfda02",
+      "difficulty": "심화중"
+    }
+  ],
+  "manifestDigest": "b4dfb347748c7e71a7cd843061e45582b3a5674f2758a3ff5d39f5c611e3c243"
+}
