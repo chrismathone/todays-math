@@ -94,10 +94,10 @@ export async function renderFigureSpec(
   const names =
     dims !== null && typeof dims === "object" ? Object.keys(dims) : [];
   const record = spec as Record<string, unknown>;
-  // Keep the versioned practice contract while using the same scatter renderer
-  // for both local Python and the remote engine.
+  // Keep versioned practice plots on the same renderer locally and remotely.
   let current =
-    record.version === 2 && record.kind === "scatterPlot"
+    record.version === 2 &&
+    (record.kind === "scatterPlot" || record.kind === "boxPlot")
       ? { ...record, version: "elem-1" }
       : spec;
   const dropped: string[] = [];

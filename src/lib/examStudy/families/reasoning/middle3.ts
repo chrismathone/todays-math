@@ -61,6 +61,7 @@ export { m3BasicInscribedAngle } from "./m3BasicInscribedAngle";
 export { m3BasicCircleTangent } from "./m3BasicCircleTangent";
 export { m3BasicScatterplot } from "./m3BasicScatterplot";
 export { m3BasicCenterSpread } from "./m3BasicCenterSpread";
+export { m3BasicBoxplot } from "./m3BasicBoxplot";
 export { m3LowerLessons } from "./lessons/m3Lower";
 export { m3BasicQuadraticSolving } from "./m3BasicQuadraticSolving";
 export { m3BasicQuadraticExtrema } from "./m3BasicQuadraticExtrema";
