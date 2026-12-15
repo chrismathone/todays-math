@@ -34,6 +34,7 @@ import engineTrigMeaningJson from "./review-manifest-engine-trig-meaning-2026121
 import engineInverseProportionJson from "./review-manifest-engine-inverse-proportion-20261215.json";
 import engineEquationGraphsJson from "./review-manifest-engine-equation-graphs-20261215.json";
 import engineInequalityStrategiesJson from "./review-manifest-engine-inequality-strategies-20261215.json";
+import engineCircleTangentsJson from "./review-manifest-engine-circle-tangents-20261215.json";
 import { readChoiceStockManifest } from "./manifest";
 import { collisionDecisions, type BankRow } from "./registration";
 import { loadStockReplay } from "./replay";
@@ -66,6 +67,7 @@ const manifests = new Map(
     engineInverseProportionJson,
     engineEquationGraphsJson,
     engineInequalityStrategiesJson,
+    engineCircleTangentsJson,
   ].map((raw) => {
     const { manifestDigest, entries } = readChoiceStockManifest(raw);
     return [
