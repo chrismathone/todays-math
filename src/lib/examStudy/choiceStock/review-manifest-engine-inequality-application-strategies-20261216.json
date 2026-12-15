@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-15T16:22:25.970Z",
+  "entries": [
+    {
+      "id": "mcq-stock-84e78010638830c94cfecce9c26af0b3402be09903b54253b12a488c21483390",
+      "candidateDigest": "f9f7cceb6ce85408c5379ff6c6977779bff87d6de320591077851d6b111b2993",
+      "proofDigest": "4669fafe2eaef5f564fb1925bb4c1c299d21ed51db1d9b9a2e735941cceeb0c6",
+      "unit": {
+        "id": "8c236b87-c017-4979-892d-9d161e5c6cd6",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "일차부등식의 응용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:triangle-after-transferring-length",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    },
+    {
+      "id": "mcq-stock-ffbbe3f7b8e373088863262e00c7e2a157e5709ad6b4c306918a804ceae44b13",
+      "candidateDigest": "158fd18c6a6c093d37317a50274206addce9094a0cbc510e89b68730d3fb4aa6",
+      "proofDigest": "4cda4d514b8ebba1324f3889937520e3fd25f5f2cf8ed46fdefb7d3e0acf3b62",
+      "unit": {
+        "id": "8c236b87-c017-4979-892d-9d161e5c6cd6",
+        "grade": "중2",
+        "chapter": "2. 부등식",
+        "section": "일차부등식의 응용"
+      },
+      "difficulty": "심화중",
+      "familyKey": "mcq:중2:least-correction-for-all-readings",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay"
+    }
+  ],
+  "manifestDigest": "a6ecfa9f52c01253b7b7096600c17391aa20566233a61ce355615bfc7be7f8b3"
+}

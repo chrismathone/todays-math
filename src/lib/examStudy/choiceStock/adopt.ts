@@ -62,6 +62,7 @@ import engineTrigValueStrategiesJson from "./review-manifest-engine-trig-value-s
 import engineGraphSystemStrategiesJson from "./review-manifest-engine-graph-system-strategies-20261216.json";
 import engineCentralValueStrategiesJson from "./review-manifest-engine-central-value-strategies-20261216.json";
 import engineInscribedAngleMediumJson from "./review-manifest-engine-inscribed-angle-medium-20261216.json";
+import engineInequalityApplicationStrategiesJson from "./review-manifest-engine-inequality-application-strategies-20261216.json";
 import { readChoiceStockManifest } from "./manifest";
 import { collisionDecisions, type BankRow } from "./registration";
 import { loadStockReplay } from "./replay";
@@ -122,6 +123,7 @@ const manifests = new Map(
     engineGraphSystemStrategiesJson,
     engineCentralValueStrategiesJson,
     engineInscribedAngleMediumJson,
+    engineInequalityApplicationStrategiesJson,
   ].map((raw) => {
     const { manifestDigest, entries } = readChoiceStockManifest(raw);
     return [
