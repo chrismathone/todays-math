@@ -74,6 +74,7 @@ import engineRadicalDepthStrategiesJson from "./review-manifest-engine-radical-d
 import engineGcdLcmApplicationStrategiesJson from "./review-manifest-engine-gcd-lcm-application-strategies-20261216.json";
 import engineSystemSolutionApplicationStrategiesJson from "./review-manifest-engine-system-solution-application-strategies-20261216.json";
 import engineTrigApplicationStrategiesJson from "./review-manifest-engine-trig-application-strategies-20261216.json";
+import engineTangentMediumStrategiesJson from "./review-manifest-engine-tangent-medium-strategies-20261216.json";
 import { readChoiceStockManifest } from "./manifest";
 import { collisionDecisions, type BankRow } from "./registration";
 import { loadStockReplay } from "./replay";
@@ -146,6 +147,7 @@ const manifests = new Map(
     engineGcdLcmApplicationStrategiesJson,
     engineSystemSolutionApplicationStrategiesJson,
     engineTrigApplicationStrategiesJson,
+    engineTangentMediumStrategiesJson,
   ].map((raw) => {
     const { manifestDigest, entries } = readChoiceStockManifest(raw);
     return [

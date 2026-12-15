@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stockSnapshot": "2026-12-14T07:04:43.008Z",
+  "entries": [
+    {
+      "id": "mcq-stock-926397ffd1f8c5dc1dec2577ba24004171a820a10dbfe60a04879ce35e40a63a",
+      "unit": {
+        "id": "635abab8-4a87-452b-ad6c-d59065822f29",
+        "grade": "중3",
+        "chapter": "6. 원의 성질",
+        "section": "원의 접선"
+      },
+      "familyKey": "mcq:중3:integer-sites-with-a-tangent-length-window",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "79fbeab03f1490e818efc187564f50718d4459be18a6738f38cc2468eef3ea30",
+      "proofDigest": "7da160136f9f5ee9d811a715ad8c9b13511374d4f7ad7f3698a6e2546b73d396",
+      "difficulty": "심화중"
+    },
+    {
+      "id": "mcq-stock-13b0305657e9dbe6a33b1a1db412c9c383a3b7851c07a2da23b62d3bda6ae072",
+      "unit": {
+        "id": "635abab8-4a87-452b-ad6c-d59065822f29",
+        "grade": "중3",
+        "chapter": "6. 원의 성질",
+        "section": "원의 접선"
+      },
+      "familyKey": "mcq:중3:two-tangent-walks-locate-a-contact",
+      "familyVersion": "1",
+      "seed": 18,
+      "variant": 0,
+      "origin": "registered-replay",
+      "candidateDigest": "46ebfac6269a02ab015a16cc00e5815c95697a4904bac6bf82744167b78e152c",
+      "proofDigest": "44203c89cfcdf9831809fe80a31ddafb285e61ca1d62164d9278ea9c8a60b1b8",
+      "difficulty": "심화중"
+    }
+  ],
+  "manifestDigest": "784cacdbcd306836b9b4495e9b08d948ebf4abe70b768e9f6f625bed1f8961d9"
+}
