@@ -135,6 +135,7 @@ function compile(source: Sources) {
     ...source.m3BasicInscribedAngle,
     ...source.m3BasicCircleTangent,
     ...source.m3BasicScatterplot,
+    ...source.m3BasicCenterSpread,
     ...source.m1LowerParallelLines,
     ...source.m2LowerLessons,
     ...source.m2LowerInequalityApplications,

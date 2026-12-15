@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 1,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-center-rank-and-total",
+        "reasoning-m3-basic-spread-zero-and-both-sides",
+        "reasoning-m3-lesson-access-signed-spread"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 1,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "0e53a133143043bf14f6e2ea36ccdc6949c1731d7a56ad0ae0b2bd130a3b44b0",
+    "counts": {
+      "reasoning-m3-basic-center-rank-and-total": 4,
+      "reasoning-m3-lesson-access-signed-spread": 3,
+      "reasoning-m3-basic-spread-zero-and-both-sides": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-center-rank-and-total",
+      "reasoning-m3-lesson-access-signed-spread",
+      "reasoning-m3-basic-spread-zero-and-both-sides"
+    ]
+  },
+  {
+    "seed": 18,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-center-rank-and-total",
+        "reasoning-m3-basic-spread-zero-and-both-sides",
+        "reasoning-m3-lesson-access-signed-spread"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 18,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "db2c3208a13e256f86ec10ff796b461bc0f3cc25563ad4e81dc103588ba0ad4c",
+    "counts": {
+      "reasoning-m3-lesson-access-signed-spread": 4,
+      "reasoning-m3-basic-center-rank-and-total": 3,
+      "reasoning-m3-basic-spread-zero-and-both-sides": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-access-signed-spread",
+      "reasoning-m3-basic-center-rank-and-total",
+      "reasoning-m3-basic-spread-zero-and-both-sides"
+    ]
+  },
+  {
+    "seed": 79,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-center-rank-and-total",
+        "reasoning-m3-basic-spread-zero-and-both-sides",
+        "reasoning-m3-lesson-access-signed-spread"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 79,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "0165295299a406b36e5eb00ecbc68ca85930dfa7b64acd887a85d25b5300a5dd",
+    "counts": {
+      "reasoning-m3-lesson-access-signed-spread": 4,
+      "reasoning-m3-basic-spread-zero-and-both-sides": 3,
+      "reasoning-m3-basic-center-rank-and-total": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-access-signed-spread",
+      "reasoning-m3-basic-spread-zero-and-both-sides",
+      "reasoning-m3-basic-center-rank-and-total"
+    ]
+  },
+  {
+    "seed": 3,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-center-rank-and-total",
+        "reasoning-m3-basic-spread-zero-and-both-sides",
+        "reasoning-m3-lesson-access-signed-spread"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 3,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "d9602e21bbbb5f9f3a7383f680aff01b47e18a240935c0a869731c86fd76384e",
+    "counts": {
+      "reasoning-m3-lesson-access-signed-spread": 4,
+      "reasoning-m3-basic-center-rank-and-total": 3,
+      "reasoning-m3-basic-spread-zero-and-both-sides": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-lesson-access-signed-spread",
+      "reasoning-m3-basic-center-rank-and-total",
+      "reasoning-m3-basic-spread-zero-and-both-sides"
+    ]
+  },
+  {
+    "seed": 37,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-center-rank-and-total",
+        "reasoning-m3-basic-spread-zero-and-both-sides",
+        "reasoning-m3-lesson-access-signed-spread"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 37,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "21decda0e52331e3ecb8829cb11366be49b34327e5208815e0ee0adc8aa05956",
+    "counts": {
+      "reasoning-m3-basic-center-rank-and-total": 4,
+      "reasoning-m3-lesson-access-signed-spread": 3,
+      "reasoning-m3-basic-spread-zero-and-both-sides": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-center-rank-and-total",
+      "reasoning-m3-lesson-access-signed-spread",
+      "reasoning-m3-basic-spread-zero-and-both-sides"
+    ]
+  },
+  {
+    "seed": 102,
+    "recipe": {
+      "course": "중3",
+      "familyIds": [
+        "reasoning-m3-basic-center-rank-and-total",
+        "reasoning-m3-basic-spread-zero-and-both-sides",
+        "reasoning-m3-lesson-access-signed-spread"
+      ],
+      "count": 10,
+      "format": "서술형",
+      "difficulty": "기본",
+      "seed": 102,
+      "maxPerFamily": 4,
+      "preferDistinctFamilies": true
+    },
+    "digest": "2deb38f1913d1d08533a2f788048bf2ca580f3b3fd0c736c22542470fd9c85fe",
+    "counts": {
+      "reasoning-m3-basic-spread-zero-and-both-sides": 4,
+      "reasoning-m3-basic-center-rank-and-total": 3,
+      "reasoning-m3-lesson-access-signed-spread": 3
+    },
+    "firstFamilies": [
+      "reasoning-m3-basic-spread-zero-and-both-sides",
+      "reasoning-m3-basic-center-rank-and-total",
+      "reasoning-m3-lesson-access-signed-spread"
+    ]
+  }
+]

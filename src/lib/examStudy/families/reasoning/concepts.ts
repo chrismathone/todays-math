@@ -309,6 +309,11 @@ export const g6SpatialAnchors: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const m3ReachAnchors: Readonly<Record<string, readonly string[]>> = {
+  "reasoning-m3-basic-spread-zero-and-both-sides": [
+    "m3-07-01-c4",
+    "m3-07-01-c6",
+  ],
+  "reasoning-m3-basic-center-rank-and-total": ["m3-07-01-c3"],
   "reasoning-m3-basic-scatter-coordinate-counterexample": [
     "m3-07-02-c1",
     "m3-07-02-c2",
