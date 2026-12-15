@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 12,
+    "course": "중3",
+    "familyIds": [
+      "reasoning-m3-basic-quadratic-shift-intercept-level"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "2fe48d109bc486beb384f22c70b306ddb53d2c43b39392567a0a54c90071d3b5",
+  "itemIds": [
+    "exam-study:933c67be80feb07b69e2c2eb317a8ee7"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "replay": [
+    {
+      "familyId": "reasoning-m3-basic-quadratic-match-axes",
+      "generationDigest": "3bca9d1405ba45a0972fa34be4e8b20eee88f2984c17356193ef4c9a47e31259",
+      "contentDigest": "04cce51b01fb11ca51a4454df026eedc2ed9230230d38d09bec61e612c7363fc",
+      "rowDigest": "2b7fb06ed9ef611dfa95873b6e9437d32b379e03912517e3f6bbab9a303e6981",
+      "stockId": "reasoning:7420955a76f097d1e565b5063247fdf817582d6fc2258cf2b2445f18f6f881ee"
+    },
+    {
+      "familyId": "reasoning-m3-basic-quadratic-shift-intercept-level",
+      "generationDigest": "2fe48d109bc486beb384f22c70b306ddb53d2c43b39392567a0a54c90071d3b5",
+      "contentDigest": "f4767bea6a98ff0db194d0f0a6290c5b5ea1f8a5643c4bafe1b90daa6d41c57c",
+      "rowDigest": "effd8982eb6d449bc654e844c8aeaa9e2d2d83c662860d99e6c290fc200d90c3",
+      "stockId": "reasoning:9e7fb7e2c40e100fe10fae54f69a8240cd88a1c16c1e8775ee18ba04022d6f33"
+    }
+  ],
+  "digest": "62b2d1522d8456f488e8d196f1f2bf39aeeec7772fef0bee5a2f70b825550db6"
+}
