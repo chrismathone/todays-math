@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "count": 1,
+    "seed": 79,
+    "course": "중1",
+    "familyIds": [
+      "reasoning-m1-basic-direct-proportion-signed-horizontal-span"
+    ],
+    "format": "서술형",
+    "maxPerFamily": 1,
+    "difficulty": "기본"
+  },
+  "expectedDigest": "d7c994b24d3d783ae4ecaf98ba3d28ef98eed915cc89e19c3c98c613fce25d03",
+  "itemIds": [
+    "exam-study:9b0977378a30a8f7f00ddc939cf4e909"
+  ]
+}
