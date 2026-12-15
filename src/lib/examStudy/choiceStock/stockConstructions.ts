@@ -35,6 +35,9 @@ import { DECEMBER_15_CHORD_AND_TANGENT_CONSTRUCTIONS } from "./december15ChordAn
 import { DECEMBER_15_NUMBER_AND_SAVING_CONSTRUCTIONS } from "./december15NumberAndSavingApplications";
 import { DECEMBER_15_SYSTEM_TRANSFORMATION_CONSTRUCTIONS } from "./december15SystemTransformations";
 import { DECEMBER_15_INSCRIBED_ANGLE_CONSTRUCTIONS } from "./december15InscribedAngles";
+import { DECEMBER_15_PRICE_AND_MOTION_CONSTRUCTIONS } from "./december15PriceAndMotion";
+import { DECEMBER_15_SPECIAL_SYSTEM_AND_GROUP_CONSTRUCTIONS } from "./december15SpecialSystemsAndGroups";
+import { DECEMBER_15_STATISTICS_AND_SCATTER_CONSTRUCTIONS } from "./december15StatisticsAndScatter";
 
 export const december15Constructions = [
   ...DECEMBER_15_NUMBER_CONSTRUCTIONS,
@@ -90,6 +93,12 @@ export const december15NinthConstructions = [
   ...DECEMBER_15_INSCRIBED_ANGLE_CONSTRUCTIONS,
 ];
 
+export const december15TenthConstructions = [
+  ...DECEMBER_15_PRICE_AND_MOTION_CONSTRUCTIONS,
+  ...DECEMBER_15_SPECIAL_SYSTEM_AND_GROUP_CONSTRUCTIONS,
+  ...DECEMBER_15_STATISTICS_AND_SCATTER_CONSTRUCTIONS,
+];
+
 export const constructionsForStock = [
   ...STOCK_CONSTRUCTIONS,
   ...FOLLOW_UP_CONSTRUCTIONS,
@@ -110,4 +119,5 @@ export const constructionsForStock = [
   ...december15SeventhConstructions,
   ...december15EighthConstructions,
   ...december15NinthConstructions,
+  ...december15TenthConstructions,
 ];
