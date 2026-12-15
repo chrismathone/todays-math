@@ -1,0 +1,129 @@
+{
+  "parallelArea": {
+    "id": "mcq-stock-bc5d24e14df0a47260bc22a971ae3b0f45f39d34e8fb50dc0b8cbb4066950a4c",
+    "position": {
+      "A": [
+        0,
+        0
+      ],
+      "C": [
+        60,
+        0
+      ],
+      "B": [
+        60,
+        "240"
+      ],
+      "D": [
+        "15",
+        0
+      ],
+      "E": [
+        "15",
+        60
+      ]
+    },
+    "areaRatioForEachChoice": {
+      "①": "8",
+      "②": "None",
+      "③": "None",
+      "④": "255",
+      "⑤": "15"
+    },
+    "tangent": "4",
+    "correctChoice": "⑤",
+    "counterexamples": {
+      "withoutParallel": {
+        "D_x": "45/4",
+        "E_x": "20",
+        "E_y_squared": "56375/16",
+        "newTangentSquared": "2255/256"
+      },
+      "withoutRightAngle": {
+        "B": [
+          "204",
+          "192"
+        ],
+        "newTangent": "16/17"
+      },
+      "withoutAreaRatio": {
+        "newSimilarityMultiplier": 5,
+        "newTangent": "5"
+      },
+      "withoutInnerLength": {
+        "newDE": 61,
+        "newTangent": "61/15"
+      },
+      "withoutAdjacentLength": {
+        "newAC": 120,
+        "newTangent": "2"
+      }
+    }
+  },
+  "nestedHypotenuses": {
+    "id": "mcq-stock-8831f23d463155e74159b8dcba294e6270abac1e168841003dd1399af40ba126",
+    "BCAngleIsRight": {
+      "A": [
+        12,
+        0
+      ],
+      "C": [
+        0,
+        0
+      ],
+      "B": [
+        0,
+        21
+      ],
+      "D": [
+        4,
+        0
+      ]
+    },
+    "ratioOfSquaredTrigValues": "585/457",
+    "tangent": "7/4",
+    "choices": {
+      "①": 16,
+      "②": 4,
+      "③": 7,
+      "④": 21,
+      "⑤": 49
+    },
+    "correctChoice": "③",
+    "counterexamples": {
+      "withoutThreefoldRelation": {
+        "AC_over_CD": 4,
+        "newTangentSquared": "6727/2048"
+      },
+      "withoutRightAngle": {
+        "C": [
+          0,
+          0
+        ],
+        "D": [
+          1,
+          0
+        ],
+        "A": [
+          3,
+          0
+        ],
+        "B_x": 1,
+        "B_y_squared": "1243/128",
+        "newTangentSquared": "1243/512"
+      },
+      "withoutDOnAC": {
+        "D": [
+          0,
+          1
+        ],
+        "AC": 3,
+        "BC_squared": "4113/128",
+        "newTangentSquared": "457/128"
+      },
+      "withoutTrigEquality": {
+        "newTangent": "2"
+      }
+    }
+  }
+}
